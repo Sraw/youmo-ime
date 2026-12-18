@@ -246,6 +246,12 @@ final class KeyboardPanels {
     var states: [String: [String]] { expanded.states }
 
     /// 筛选方式 the other way: the page's bar, a line drawn on the keys and the bar's 调 all follow.
+    /// The `toolbar` command: as the menu key's tap.
+    func toggleToolbar() {
+        Self.fold.menuTapped()
+        toolbar.setNeedsLayout()
+    }
+
     func flipFilterKind() {
         UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
         keys.statesChanged()

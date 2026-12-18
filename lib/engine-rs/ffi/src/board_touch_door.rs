@@ -15,9 +15,12 @@ use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
 use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::stroke_shape::classify;
+use youmo_board::swipe_slots::Way;
 use youmo_board::tone_shape;
+use youmo_board::two_finger::{self, Gestures};
 
 use crate::jni_door::method;
+use crate::policy_door::{In, Out as Answer};
 use crate::touch_door::{Lent, bind, guarded, ids, thrown};
 
 const REFUSED: jint = -1;
@@ -30,6 +33,7 @@ const ASK_LONG_PRESS_MS: i32 = 4;
 const ASK_STROKE_LIFT: i32 = 5;
 const ASK_KEY_HOLDS: i32 = 6;
 const ASK_DENSITY: i32 = 7;
+const ASK_TWO_FINGERS: i32 = 8;
 
 const AT_OWN_WAYS: i32 = 0;
 const AT_WRITING_AREA: i32 = 1;
@@ -50,6 +54,7 @@ const TRACE_OTHER_FINGER: f32 = 10.0;
 const TRACE_READ: f32 = 11.0;
 const TRACE_TAPPED: f32 = 12.0;
 const TRACE_UP: f32 = 13.0;
+const TWO_FINGER: f32 = 14.0;
 
 ids! {
     ask: c"ask", c"(I)D";
@@ -172,6 +177,15 @@ impl Port for Caller<'_> {
 
     fn key_holds(&self) -> bool {
         self.ask(ASK_KEY_HOLDS)
+    }
+
+    fn two_fingers(&self) -> bool {
+        self.ask(ASK_TWO_FINGERS)
+    }
+
+    // by the way's order; Kotlin runs the command it has stored
+    fn two_finger(&mut self, way: Way) {
+        self.acts.extend([TWO_FINGER, way as usize as f32]);
     }
 
     fn writes(&self) -> bool {
@@ -616,5 +630,27 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         let Some(ids) = Ids::of(env, class) else { return false };
         let _ = IDS.set(ids);
         bind(env, c"org/fcitx/fcitx5/android/engine/rs/RustScrollTouch", &column).is_some()
+    }
+}
+
+/// 两指手势's setting (`two_finger_gestures`) read and changed for Kotlin, through `KeyPolicyDoor.ask`.
+pub(crate) fn gestures_answer(op: i32, i: &mut In) -> Answer {
+    let o = Answer(Vec::new());
+    let way = |n: i64| Way::ALL.get(n as usize).copied();
+    match op {
+        // what each way runs now, none while off
+        520 => o.all(Gestures::parse(&i.text()).commands(), |o, c| o.maybe(c.map(|c| c.key()))),
+        // on, then each way as the page shows it
+        521 => {
+            let g = Gestures::parse(&i.text());
+            o.flag(g.on).all(Way::ALL, |o, w| o.text(g.shown(w)))
+        }
+        // a way set to a command's key, or (none) turned on or off
+        522 => {
+            let (stored, n, key) = (i.text(), i.number(), i.text());
+            o.text(&two_finger::with(&stored, way(n).map_or("", Way::key), &key))
+        }
+        523 => o.all(two_finger::offered(), |o, c| o.text(c.key())),
+        _ => o,
     }
 }

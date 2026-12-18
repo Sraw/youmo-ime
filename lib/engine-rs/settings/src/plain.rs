@@ -100,6 +100,13 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("scroll_lists", Store::App, Kind::Text(TextRule::Free), text("@1"), EVERY),
         plain("pet_actions", Store::App, Kind::Text(TextRule::Free), text("@1"), EVERY),
         plain("pet_spots", Store::App, Kind::Text(TextRule::Free), text("@1"), EVERY),
+        plain(
+            "two_finger_gestures",
+            Store::App,
+            Kind::Text(TextRule::Free),
+            text("on;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind"),
+            EVERY,
+        ),
         plain("toolbar_buttons", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("toolbar_handwriting_looked", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain("punctuation_reset_061", Store::App, Kind::Bool, Value::Bool(false), EVERY),

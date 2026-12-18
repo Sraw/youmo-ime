@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.QuickPhraseFragment
 import org.fcitx.fcitx5.android.ui.main.settings.RareCharsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.ui.main.settings.ToolbarButtonsFragment
+import org.fcitx.fcitx5.android.ui.main.settings.GestureSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.UserWordsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.VoiceWritingFragment
 import org.fcitx.fcitx5.android.ui.main.settings.behavior.BackupFragment
@@ -106,6 +107,10 @@ object SettingsPages {
         SettingsRoute.ToolbarButtons::class.java to Source.Hand(
             SettingsRoute.ToolbarButtons, R.string.toolbar_buttons, ToolbarButtonsFragment, under = listOf(R.string.virtual_keyboard),
             summary = R.string.toolbar_buttons_summary,
+        ),
+        SettingsRoute.Gestures::class.java to Source.Hand(
+            SettingsRoute.Gestures, R.string.gestures, GestureSettingsFragment, under = listOf(R.string.virtual_keyboard),
+            summary = R.string.gestures_summary,
         ),
         SettingsRoute.SwipeMarkPlaces::class.java to Source.Elsewhere("its row, 滑动图标位置, with 按键's settings"),
         // its card is no setting: not searched

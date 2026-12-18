@@ -236,7 +236,7 @@ abstract class BaseKeyboard(
             longPressMillis = { longPressDelay.toLong() },
             down = down,
             strokes = ::drawsStrokes, tones = { typingTouches.tones(keysIm) },
-            stroked = { path -> KeyAction.SymAction.drawn(path, typingTouches.tones(keysIm))?.let(::onAction) },
+            act = ::onAction,
             keyOnly = { x, y -> typingTouches.keyOnly { swipes.hasDownCommand(sceneKeys.touch?.find(x, y)?.key?.def) } },
             tapKey = { x, y -> sceneKeys.touch?.find(x, y)?.takeIf { it.enabled }?.let { it.key.tap(it.cell, x, y) } },
             // the keys drawn: not a scene remade for a change not drawn yet

@@ -1235,3 +1235,30 @@
 - **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；划的时候线是按键文字的颜色，候选栏最左边有个小字「调」。换回笔画后竖直往下是「丨」，线回到强调色，「调」不见了。
 - **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
 - **iOS**：`TypingHarnessTests.testToneFilterOnTheKeys`。**鸿蒙**：`KeySwipesHarness/withTonesChosenALineDrawnIsATone`。
+
+### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调
+- **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；筛选方式是笔画（0.8.0 起的默认）；**按键 → 手势** 是默认的。
+- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑。
+- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong，s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画。
+- **JVM**：`TwoFingerUatTest.twoFingersLeftFlipToTonesAndALineIsATone`；Rust `two_finger` 的各方向和阈值、`board_touch::tests::two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch`、`key_touches::tests::two_fingers_swiped_together_run_their_command_and_type_nothing`。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`。**鸿蒙**：`KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone`。
+
+### KB-452 [P1] 两指下滑收起键盘；设成「无」后不收
+- **前提**：B0，点「普通」框，没在打字。
+- **操作**：两指按在 s、k 上一起往下滑；键盘弹回来后在 **按键 → 手势** 把 **两指下滑** 设成 **无**，再滑一次；再把 **两指手势** 关掉，再滑一次。
+- **预期**：第一次键盘收起，什么也没打出；后两次键盘不收，也什么都不打。
+- **JVM**：`TwoFingerUatTest.twoFingersDownHideTheKeyboardTillSetToNone`；Rust `two_finger::tests` 的存取。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（设成无的那一半）。
+
+### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
+- **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
+- **操作**：两个拇指交替快打（前一个还没抬，后一个已经落下），打一段英文和一段拼音。
+- **预期**：每个键都按顺序打出，没有一次收起键盘、切筛选方式或开工具栏；打字不变慢。
+- **JVM**：`TwoFingerUatTest.twoThumbsTypingTypeBothKeysInTurn`；Rust `board/tests/two_finger_typing.rs`（ime-eval 英文和拼音聊天文本模拟两拇指快打、乱打，各 15 万多键，三种 **在键上划**，0 次误认）、`replay` 的 `no_two_finger_swipe_is_read_in_the_board_scripts`（parity 录下的 632 次第二指落下，0 次误认）。
+- **iOS**：`TypingHarnessTests.testOverlappingTaps`。**鸿蒙**：`KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn`。
+
+### KB-454 [P2] 键上滑动的快捷命令：一声…四声、切换笔画/声调筛选
+- **前提**：B0，拼音全键盘；**按键字符和快捷键** 里 q 的下滑设成 **二声**（键上画 ˊ），p 的下滑设成 **切换笔画/声调筛选**；**在键上划** 关。
+- **操作**：打 zhong；下滑 q；下滑 p。
+- **预期**：下滑 q 编码行多出 ˊ，候选按二声筛；下滑 p 提示条说「声调筛选」，筛选方式换成声调（展开候选底栏的 **调/笔** 跟着变）。
+- **JVM**：`TwoFingerUatTest.aKeysSwipeFiltersByAToneOrFlipsTheFilter`。

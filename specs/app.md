@@ -809,6 +809,20 @@ from where the letters are, so only the 26 keys split have it), passed to `Glide
 a tap there still does nothing, and a glide starts on a letter only. A stroke starts on the keys `BaseKeyboard.glideInput`'s
 `writesAlso` adds for 手写 too, Shift's but (`GlideInput.strokeKeys`, by the key's drawn cell, as the letters): `T9Keyboard`'s 1, the 3×3;
 a tap there that key's (the separator while typing), a glide never.
+两指手势 (0.8.0): the board crate's `two_finger::TwoFinger`, asked first by `BoardTouch::dispatch` where the port says
+`two_fingers()` (any way runs a command: the internal pref `two_finger_gestures`, `two_finger::Gestures`, read by
+`RustTwoFinger`; none while TalkBack explores by touch, VoiceOver or HarmonyOS's 读屏 runs). Both fingers down on letters
+within 250ms, the first still (0.3 key widths) and holding no key, not drawing nor written on; both moved the same way
+(35° apart at most) 0.8 key widths across or 0.5 key heights down, their gap changed by under 40%, within a second: the
+keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the port told the way (`Port::two_finger`;
+Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
+key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
+`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `tone_1`–`tone_4`
+the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
+down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
+`board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
+reads as one. The settings pages (`GestureSettingsFragment`, iOS `GestureSettingsView`, HarmonyOS `pages/Gestures`)
+offer `two_finger::offered` (all but 划动选择, of what the platform does) and write through `two_finger::with`.
 展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
 `expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
 the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed

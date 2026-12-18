@@ -129,7 +129,9 @@ final class SceneTouches {
                   strokeLift: strokeLift, plainKeys: settings.plainKeys, tones: strokeLift != nil && tones(),
                   left: settings.left, right: settings.right,
                   glideSetting: settings.glide, guard: settings.guardTyping, nine: view.shownBoard == "Nine",
-                  composing: view.composing, password: password)
+                  composing: view.composing, password: password,
+                  // VoiceOver takes two fingers itself
+                  gestures: UIAccessibility.isVoiceOverRunning ? nil : settings.gestures)
     }
 
     private func ms(_ t: TimeInterval) -> Int64 { Int64(t * 1000) }
@@ -292,7 +294,7 @@ final class SceneTouches {
         case let .deleteMove(steps): view.gesture(.deleteMove(Int(steps)))
         case .deleteEnd: view.gesture(.deleteEnd)
         case .reset: view.gesture(.reset)
-        case .stroke, .tone, .trail, .trailGone, .glided: break
+        case .stroke, .tone, .twoFinger, .trail, .trailGone, .glided: break
         }
     }
 
@@ -324,6 +326,7 @@ final class SceneTouches {
         case let .glided(path, centres): view.glided(path, centres)
         case let .stroke(stroke): view.gesture(.stroke(stroke))
         case let .tone(tone): view.gesture(.tone(Int(tone)))
+        case let .twoFinger(command): view.gesture(.command(command))
         default: break
         }
     }

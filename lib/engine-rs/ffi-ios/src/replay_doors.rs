@@ -35,6 +35,7 @@ fn live(composing: bool) -> TouchLive {
         glide: l.glide,
         stroke_lift: l.strokes.then(|| format!("{:?}", l.stroke_lift)),
         tones: l.tones,
+        gestures: None,
         plain_keys: l.plain_keys,
         left: l.left,
         right: l.right,

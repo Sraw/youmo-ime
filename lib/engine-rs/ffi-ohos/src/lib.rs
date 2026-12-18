@@ -144,6 +144,8 @@ mod toolbar;
 mod touch_door;
 #[cfg(target_env = "ohos")]
 mod trad_simp_door;
+#[cfg(any(target_env = "ohos", test))]
+mod two_finger_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod unicode_door;
 pub mod voice;

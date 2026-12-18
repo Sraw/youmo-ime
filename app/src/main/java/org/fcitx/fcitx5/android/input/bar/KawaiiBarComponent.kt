@@ -572,6 +572,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     /** A key's shortcut (KeyShortcutRunner). */
     fun chooseKeyboard() = panelActions.chooseKeyboard(view)
 
+    /** The `toolbar` quick command: as the menu button's tap. */
+    fun toggleToolbar() {
+        idleUi.menuButton.performClick()
+    }
+
     /** Not again as the 双拼 scheme changes: that changes which keyboards are offered, never whether any are. */
     private fun arrangeButtons() {
         val situation = ToolbarConfig.Situation(

@@ -1,0 +1,56 @@
+//! 手势's page (Android's GestureSettingsFragment): what each way of a two-finger swipe runs (`two_finger_gestures`),
+//! by board's two_finger so the keyboard reads the same.
+use crate::scene::DONE;
+use youmo_board::swipe_slots::Way;
+use youmo_board::two_finger::{self, Gestures};
+
+/// `two_finger_gestures` read: on or off, then each way (up, down, left, right) as shown: a command's key, `none`, or
+/// a later version's.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+pub struct TwoFingerShown {
+    pub on: bool,
+    pub ways: Vec<String>,
+}
+
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn two_finger_shown(stored: String) -> TwoFingerShown {
+    let g = Gestures::parse(&stored);
+    TwoFingerShown { on: g.on, ways: Way::ALL.iter().map(|w| g.shown(*w).to_string()).collect() }
+}
+
+/// [stored] with [way] (`up` and the others) set to the command of [key] (`none`: none); [way] '': turned on or off by
+/// [key] `on`/`off`.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn two_finger_with(stored: String, way: String, key: String) -> String {
+    two_finger::with(&stored, &way, &key)
+}
+
+/// The commands a way may run here ([DONE]'s), as keys, in the picker's order after 无.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn two_finger_offered() -> Vec<String> {
+    two_finger::offered().into_iter().filter(|c| DONE.contains(c)).map(|c| c.key().to_string()).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use youmo_board::two_finger::DEFAULT;
+
+    #[test]
+    fn a_way_is_set_and_read_back() {
+        let shown = two_finger_shown(String::new());
+        assert!(shown.on);
+        assert_eq!(shown.ways, ["toolbar", "hide_keyboard", "filter_kind", "filter_kind"]);
+        let none = two_finger_with(DEFAULT.into(), "down".into(), "none".into());
+        assert_eq!(two_finger_shown(none.clone()).ways[1], "none");
+        let off = two_finger_with(none, String::new(), "off".into());
+        assert!(!two_finger_shown(off).on);
+    }
+
+    #[test]
+    fn what_this_keyboard_cannot_do_is_not_offered() {
+        let offered = two_finger_offered();
+        assert!(offered.iter().all(|k| DONE.iter().any(|c| c.key() == k)));
+        assert!(offered.contains(&"filter_kind".to_string()) && !offered.contains(&"swipe_select".to_string()));
+    }
+}

@@ -101,10 +101,19 @@ pub enum KeyCommand {
     StrokePie,
     StrokeDian,
     StrokeZhe,
+    /// 筛选方式 the other way, strokes or tones ([crate::filter_kind]): said above the keys.
+    FilterKind,
+    /// A tone for 声调筛选, as one drawn on the keys with tones chosen; nothing where the input method has none.
+    Tone1,
+    Tone2,
+    Tone3,
+    Tone4,
+    /// The toolbar opened, or closed again, as its expand button does.
+    Toolbar,
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 36] = [
+    pub const ALL: [(KeyCommand, &str, Group); 42] = [
         (KeyCommand::SelectAll, "select_all", Group::Edit),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -141,6 +150,12 @@ impl KeyCommand {
         (KeyCommand::StrokePie, "stroke_p", Group::Stroke),
         (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
         (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
+        (KeyCommand::FilterKind, "filter_kind", Group::Stroke),
+        (KeyCommand::Tone1, "tone_1", Group::Stroke),
+        (KeyCommand::Tone2, "tone_2", Group::Stroke),
+        (KeyCommand::Tone3, "tone_3", Group::Stroke),
+        (KeyCommand::Tone4, "tone_4", Group::Stroke),
+        (KeyCommand::Toolbar, "toolbar", Group::Panel),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -158,6 +173,11 @@ impl KeyCommand {
     /// `h s p n z`.
     pub fn stroke(self) -> Option<char> {
         self.key().strip_prefix("stroke_")?.chars().next()
+    }
+
+    /// 1–4.
+    pub fn tone(self) -> Option<i32> {
+        self.key().strip_prefix("tone_")?.parse().ok()
     }
 
     /// Not run in a password, which the editor will not give.

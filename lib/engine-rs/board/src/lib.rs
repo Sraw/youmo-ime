@@ -133,6 +133,7 @@ pub mod text;
 pub mod theme_layout_switch;
 pub mod tone_shape;
 pub mod toolbar;
+pub mod two_finger;
 pub mod typing;
 pub mod view_rebuild;
 pub mod watched;

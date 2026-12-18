@@ -525,7 +525,50 @@ final class TypingHarnessTests: HarnessCase {
         waitPreedit("ˉˊˋ")
         UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
         drag("t", 0, 80)
-        waitPreedit("ˉˊˋ丨")
+        // the engine shows strokes before tones
+        waitPreedit("丨ˉˊˋ")
+    }
+
+    // two fingers on s and k, the second 30 ms after, swiped together by dx, dy points
+    private func twoFingers(_ dx: CGFloat, _ dy: CGFloat) {
+        let a = at("s"), b = at("k")
+        func path(_ p: CGPoint, _ t0: TimeInterval) -> KeyboardHarness.TimedFinger {
+            var points: KeyboardHarness.TimedFinger = [(p.x, p.y, t0)]
+            for i in 1...10 {
+                let f = CGFloat(i) / 10
+                points.append((p.x + dx * f, p.y + dy * f, 0.03 + 0.016 * Double(i)))
+            }
+            points.append((p.x + dx, p.y + dy, 0.25))
+            return points
+        }
+        h.touches([path(a, 0), path(b, 0.03)])
+    }
+
+    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down hides the keyboard till set
+    /// to none; nothing typed by either.
+    func testTwoFingerSwipes() throws {
+        try launch(options: "key_drawing=StrokeFilter")
+        UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
+        type("zhong")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let width = app.buttons["key-s"].frame.width
+        twoFingers(-2.5 * width, 0)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "expanded_filter_kind"), "Tone")
+        // the notice takes the bar's place, the preedit's too
+        XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["notice"].label, "声调筛选")
+        drag("x", 80, -60)
+        waitPreedit("ˊ")
+        let height = app.buttons["key-s"].frame.height
+        app.buttons["key-space"].tap()
+        twoFingers(0, 0.9 * height)
+        XCTAssertEqual(h.system.dismissed, 1)
+        try launch(options: "two_finger_gestures=on;down=none")
+        let dismissed = h.system.dismissed
+        twoFingers(0, 0.9 * height)
+        XCTAssertEqual(h.system.dismissed, dismissed)
+        XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's

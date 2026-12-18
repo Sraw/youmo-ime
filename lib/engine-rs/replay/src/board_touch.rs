@@ -25,6 +25,9 @@ struct Board {
     top: i32,
     set: Vec<String>,
     log: TapLog,
+    // 两指手势 on, and the swipes read: told nothing, the golden files having none
+    gestures: bool,
+    read: usize,
 }
 
 impl Board {
@@ -141,6 +144,14 @@ impl Port for Board {
             self.say(&line, &[]);
         }
     }
+
+    fn two_fingers(&self) -> bool {
+        self.gestures
+    }
+
+    fn two_finger(&mut self, _way: youmo_board::swipe_slots::Way) {
+        self.read += 1;
+    }
 }
 
 /// `StrokeTapTrace`, which stays Kotlin's: its line holds all a touch told it. Density 1, touch slop 20.
@@ -228,8 +239,19 @@ impl TapLog {
 }
 
 pub(crate) fn board_touch(lines: &[&str]) -> Vec<String> {
+    board_touch_with(lines, &mut Board::default())
+}
+
+/// The scripts' touches again with 两指手势 on: how many second fingers came down, and how many swipes were read.
+#[cfg(test)]
+pub(crate) fn two_fingers_read(lines: &[&str]) -> (usize, usize) {
+    let mut board = Board { gestures: true, ..Board::default() };
+    board_touch_with(lines, &mut board);
+    (lines.iter().filter(|l| l.starts_with("POINTER_DOWN")).count(), board.read)
+}
+
+fn board_touch_with(lines: &[&str], board: &mut Board) -> Vec<String> {
     let mut touch = BoardTouch::new(0.0, 0.0, false);
-    let mut board = Board::default();
     let mut now = 1000;
     words(lines, |f| {
         let n = |i: usize| f[i].parse::<f32>().unwrap();
@@ -248,11 +270,11 @@ pub(crate) fn board_touch(lines: &[&str]) -> Vec<String> {
                 board.set = f.iter().map(|s| s.to_string()).collect();
                 "-".into()
             }
-            "gap" => touch.in_gap(n(1), n(2), &board).to_string(),
+            "gap" => touch.in_gap(n(1), n(2), board).to_string(),
             "wake" => {
                 let at = touch.wake_at();
                 now += f[1].parse::<i64>().unwrap();
-                touch.wake(now, &mut board);
+                touch.wake(now, board);
                 at.to_string()
             }
             "forget" => {
@@ -282,7 +304,7 @@ pub(crate) fn board_touch(lines: &[&str]) -> Vec<String> {
                 };
                 let index = f[1].parse().unwrap();
                 let event = Event { action, index, time: now, pointers: &pointers, history: &history };
-                match touch.dispatch(&event, &mut board) {
+                match touch.dispatch(&event, board) {
                     Out::Taken => "TAKEN",
                     Out::Redraw => "REDRAW",
                     Out::Keys => "KEYS",
@@ -353,4 +375,34 @@ pub(crate) fn draws(lines: &[&str]) -> Vec<String> {
         let draws = Draws { chosen: on(0), composing: on(3), filters: on(5), writes };
         format!("{} {} {writing}", draws.keys(), offered(f[11], on(1)))
     })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::two_fingers_read;
+
+    // made-up touches of several fingers and a phone's recorded ones: no second finger is a swipe of two
+    #[test]
+    fn no_two_finger_swipe_is_read_in_the_board_scripts() {
+        let path = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/touch/board-touch-in.txt");
+        let text = std::fs::read_to_string(path).unwrap();
+        let lines: Vec<&str> = text.lines().collect();
+        let (downs, read) = two_fingers_read(&lines);
+        eprintln!("board-touch-in.txt: {downs} second fingers down, {read} read as a two-finger swipe");
+        assert!(downs > 600);
+        assert_eq!(read, 0);
+        // and one that is: e and o swiped a key left together
+        let swipe = [
+            "new 0.8 33.0 0",
+            "keys q 0",
+            "set 0 0 0 0 0 0 0 0 40.0",
+            "DOWN 0 0 0:270.0,90.0",
+            "POINTER_DOWN 1 50 0:270.0,90.0;1:918.0,90.0",
+            "MOVE 0 16 0:220.0,90.0;1:868.0,90.0",
+            "MOVE 0 16 0:170.0,92.0;1:818.0,90.0",
+            "POINTER_UP 1 16 0:170.0,92.0;1:818.0,90.0",
+            "UP 0 16 0:170.0,92.0",
+        ];
+        assert_eq!(two_fingers_read(&swipe), (1, 1));
+    }
 }

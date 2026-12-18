@@ -14,6 +14,8 @@ extension SettingTexts {
                 SettingItem(id: "toolbar_buttons", title: "工具栏按钮",
                             summary: "键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单",
                             look: .link { AnyView(ToolbarButtonsView()) }),
+                SettingItem(id: "two_finger_gestures", title: "手势", summary: "两指在字母键上一起滑：每个方向做什么",
+                            look: .link { AnyView(GestureSettingsView()) }),
                 SettingItem(id: "key_swipes", title: "按键字符和快捷键",
                             summary: "长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字",
                             look: .link { AnyView(SwipeKeysView()) }),

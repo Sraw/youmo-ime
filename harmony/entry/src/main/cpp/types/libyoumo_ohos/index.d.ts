@@ -295,9 +295,11 @@ export interface TouchLive {
   inField: boolean;
   multiLine: boolean;
   password: boolean;
+  /** 两指手势 as stored (two_finger_gestures); none: none, as with the screen reader on, which takes two fingers itself. */
+  gestures?: string;
 }
 
-/** What the keyboard is to do, kind by kind of the Rust Act. */
+/** What the keyboard is to do, kind by kind of the Rust Act ('two-finger': a command's key in text, run as a swipe's). */
 export interface TouchAct {
   key: number;
   kind: string;
@@ -2881,6 +2883,20 @@ export interface TextVariableRow {
 }
 
 export function textVariableRows(clock: number): TextVariableRow[];
+
+/** 手势's page: two_finger_gestures read, each way (up, down, left, right) a command's key, 'none' or a later version's. */
+export interface TwoFingerShown {
+  on: boolean;
+  ways: string[];
+}
+
+export function twoFingerShown(stored: string): TwoFingerShown;
+
+/** stored with way ('up' and the others) set to key's command ('none': none); way '': turned on or off by key 'on'/'off'. */
+export function twoFingerWith(stored: string, way: string, key: string): string;
+
+/** The commands a way may run here, as keys, after 无. */
+export function twoFingerOffered(): string[];
 
 /** pet_actions read: each gesture's command key (tap, double, swipe in turn), '' for none; newer: a later version's. */
 export interface PetActionsRead {

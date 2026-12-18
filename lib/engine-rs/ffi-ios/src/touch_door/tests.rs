@@ -50,6 +50,7 @@ impl Board {
             glide,
             stroke_lift: None,
             tones: false,
+            gestures: None,
             plain_keys: false,
             left: false,
             right: false,

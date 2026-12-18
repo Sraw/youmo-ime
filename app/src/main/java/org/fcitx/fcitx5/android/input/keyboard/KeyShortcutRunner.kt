@@ -44,6 +44,8 @@ class KeyShortcutRunner(
     private val symbols: () -> Unit,
     private val numberPad: () -> Unit,
     private val candidateReading: () -> Unit,
+    /** The menu button's tap: the toolbar opened or closed. */
+    private val toolbar: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {
@@ -117,6 +119,7 @@ class KeyShortcutRunner(
 
     private fun passOn(command: KeyCommand) {
         BUTTONS[command]?.let { return press(it) }
+        own[command]?.let { return it() }
         when (command) {
             KeyCommand.Paste -> service.performContextMenuAction(android.R.id.paste)
             KeyCommand.Undo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true)
@@ -143,17 +146,28 @@ class KeyShortcutRunner(
             // its menu opens as the swipe passes its threshold; a lift that got here without it, 🌐's picker
             KeyCommand.ChooseInputMethod -> chooseInputMethod()
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
-            // BUTTONS'
+            // BUTTONS' and own's
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
+            KeyCommand.FilterKind, KeyCommand.Toolbar,
             // CommonKeyActionListener's, on the engine's thread
             KeyCommand.Chaizi,
             // the field's commands are KeyShortcutCommands' own, never passed on
             KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
             KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
             KeyCommand.SwipeSelect, KeyCommand.StrokeHeng, KeyCommand.StrokeShu, KeyCommand.StrokePie,
-            KeyCommand.StrokeDian, KeyCommand.StrokeZhe,
+            KeyCommand.StrokeDian, KeyCommand.StrokeZhe, KeyCommand.Tone1, KeyCommand.Tone2, KeyCommand.Tone3, KeyCommand.Tone4,
             -> {}
         }
+    }
+
+    private val own = mapOf(KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() })
+
+    // the bar's 调/笔 key, the page's and the lines on the keys all read it; said, as nothing else shows it with no page open
+    private fun flipFilterKind() {
+        val kind = AppPrefs.getInstance().internal.expandedFilterKind
+        val tones = kind.getValue() != AppPrefs.FILTER_TONE
+        kind.setValue(if (tones) AppPrefs.FILTER_TONE else AppPrefs.FILTER_STROKE)
+        service.say(service.getString(if (tones) R.string.filter_kind_tones else R.string.filter_kind_strokes))
     }
 
     companion object {

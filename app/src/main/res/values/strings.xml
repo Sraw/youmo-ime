@@ -1078,6 +1078,8 @@
     <string name="aux_code_glyph" translatable="false">形</string>
     <string name="filter_tones_mark">Tone</string>
     <string name="filter_tones_said">Drawn lines filter by tone</string>
+    <string name="filter_kind_tones">Tone filter</string>
+    <string name="filter_kind_strokes">Stroke filter</string>
     <string name="stroke_mode_head">First character\'s order</string>
     <string name="stroke_mode_per_char">One per character</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>
@@ -1580,6 +1582,12 @@
     <string name="shortcut_stroke_p">Stroke: left-falling</string>
     <string name="shortcut_stroke_n">Stroke: dot</string>
     <string name="shortcut_stroke_z">Stroke: turning</string>
+    <string name="shortcut_filter_kind">Switch stroke/tone filter</string>
+    <string name="shortcut_tone_1">Tone 1</string>
+    <string name="shortcut_tone_2">Tone 2</string>
+    <string name="shortcut_tone_3">Tone 3</string>
+    <string name="shortcut_tone_4">Tone 4</string>
+    <string name="shortcut_toolbar">Show/hide toolbar</string>
     <string name="shortcut_mark_select_all">SelAll</string>
     <string name="shortcut_mark_copy">Copy</string>
     <string name="shortcut_mark_cut">Cut</string>
@@ -1617,6 +1625,12 @@
     <string name="shortcut_mark_stroke_p"></string>
     <string name="shortcut_mark_stroke_n"></string>
     <string name="shortcut_mark_stroke_z"></string>
+    <string name="shortcut_mark_filter_kind">Filter</string>
+    <string name="shortcut_mark_tone_1"></string>
+    <string name="shortcut_mark_tone_2"></string>
+    <string name="shortcut_mark_tone_3"></string>
+    <string name="shortcut_mark_tone_4"></string>
+    <string name="shortcut_mark_toolbar">Tools</string>
     <string name="shortcut_as_text">Draw as text</string>
     <string name="shortcut_summary_as_text">%1$s (as text)</string>
     <string name="shortcut_label">Shown as</string>
@@ -2149,4 +2163,15 @@
     <string name="input_methods_order">🌐 goes round them in this order; a long press on it chooses one</string>
     <string name="quick_switch_input_methods">Switch between the two in use</string>
     <string name="quick_switch_input_methods_summary">🌐 pressed after a pause goes back to the input method used before (as Alt+Tab); pressed again soon it goes on down the list. Ctrl+Shift too</string>
+    <string name="gestures">Gestures</string>
+    <string name="gestures_summary">Two fingers swiped together over the letters: what each way does</string>
+    <string name="two_finger_gestures">Two-finger gestures</string>
+    <string name="two_finger_gestures_summary">Two fingers on the letters, swiped the same way together. Typing with two thumbs never sets one off</string>
+    <string name="two_finger_up">Two fingers up</string>
+    <string name="two_finger_down">Two fingers down</string>
+    <string name="two_finger_left">Two fingers left</string>
+    <string name="two_finger_right">Two fingers right</string>
+    <string name="two_finger_none">None</string>
+    <string name="two_finger_later">A newer version\'s command</string>
+    <string name="two_finger_screen_reader">With a screen reader on, two fingers are the system\'s and these gestures do nothing. Each command has another way in: a quick command on a key, the toolbar, the Tone/Stroke key on the expanded candidates.</string>
 </resources>

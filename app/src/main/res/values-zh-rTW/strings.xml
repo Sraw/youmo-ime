@@ -1049,6 +1049,8 @@
     <string name="aux_code_button">輔助碼</string>
     <string name="filter_tones_mark">調</string>
     <string name="filter_tones_said">在鍵上劃聲調篩選</string>
+    <string name="filter_kind_tones">聲調篩選</string>
+    <string name="filter_kind_strokes">筆畫篩選</string>
     <string name="stroke_mode_head">首字筆順</string>
     <string name="stroke_mode_per_char">逐字（每字一筆）</string>
     <string name="status_punctuation_chinese">中文標點</string>
@@ -1544,6 +1546,12 @@
     <string name="shortcut_stroke_p">筆畫：撇</string>
     <string name="shortcut_stroke_n">筆畫：點</string>
     <string name="shortcut_stroke_z">筆畫：折</string>
+    <string name="shortcut_filter_kind">切換筆畫/聲調篩選</string>
+    <string name="shortcut_tone_1">一聲</string>
+    <string name="shortcut_tone_2">二聲</string>
+    <string name="shortcut_tone_3">三聲</string>
+    <string name="shortcut_tone_4">四聲</string>
+    <string name="shortcut_toolbar">展開/收起工具列</string>
     <string name="shortcut_mark_select_all">全選</string>
     <string name="shortcut_mark_copy">複製</string>
     <string name="shortcut_mark_cut">剪下</string>
@@ -1580,6 +1588,12 @@
     <string name="shortcut_mark_stroke_p">撇</string>
     <string name="shortcut_mark_stroke_n">點</string>
     <string name="shortcut_mark_stroke_z">折</string>
+    <string name="shortcut_mark_filter_kind">調筆</string>
+    <string name="shortcut_mark_tone_1">ˉ</string>
+    <string name="shortcut_mark_tone_2">ˊ</string>
+    <string name="shortcut_mark_tone_3">ˇ</string>
+    <string name="shortcut_mark_tone_4">ˋ</string>
+    <string name="shortcut_mark_toolbar">工具</string>
     <string name="shortcut_as_text">顯示成文字</string>
     <string name="shortcut_summary_as_text">%1$s（顯示成文字）</string>
     <string name="shortcut_label">顯示為</string>
@@ -2111,4 +2125,15 @@
     <string name="input_methods_order">地球鍵按這個順序切換，長按它可以直接選</string>
     <string name="quick_switch_input_methods">在常用的兩個之間切換</string>
     <string name="quick_switch_input_methods_summary">隔一會兒再按地球鍵，回到上一個用的輸入法（像電腦的 Alt+Tab）；連著按照舊按列表順序往下換。實體鍵盤的 Ctrl+Shift 也這樣</string>
+    <string name="gestures">手勢</string>
+    <string name="gestures_summary">兩指在字母鍵上一起滑：每個方向做什麼</string>
+    <string name="two_finger_gestures">兩指手勢</string>
+    <string name="two_finger_gestures_summary">兩指放在字母鍵上，朝同一個方向一起滑。兩個拇指打字不會誤觸</string>
+    <string name="two_finger_up">兩指上滑</string>
+    <string name="two_finger_down">兩指下滑</string>
+    <string name="two_finger_left">兩指左滑</string>
+    <string name="two_finger_right">兩指右滑</string>
+    <string name="two_finger_none">無</string>
+    <string name="two_finger_later">新版本的命令</string>
+    <string name="two_finger_screen_reader">讀螢幕開著時兩指歸系統，這些手勢用不了。這些功能都另有入口：按鍵的快捷命令、工具列、展開候選頁的 調/筆 鍵。</string>
 </resources>

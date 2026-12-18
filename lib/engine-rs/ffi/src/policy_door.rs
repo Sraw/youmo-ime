@@ -243,6 +243,7 @@ fn answer(op: jint, i: &mut In) -> Out {
         80..100 => popup_door::answer(op, i),
         100..120 => floating_door::answer(op, i),
         120..140 => scene_door::answer(op, i),
+        520..530 => crate::board_touch_door::gestures_answer(op, i),
         _ => panel_door::answer(op, i),
     }
 }

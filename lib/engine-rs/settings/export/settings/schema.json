@@ -48,6 +48,7 @@
 {"key":"scroll_lists","store":"app","type":"text","text":"free","default":"@1","platforms":["android","ios","ohos"]},
 {"key":"pet_actions","store":"app","type":"text","text":"free","default":"@1","platforms":["android","ios","ohos"]},
 {"key":"pet_spots","store":"app","type":"text","text":"free","default":"@1","platforms":["android","ios","ohos"]},
+{"key":"two_finger_gestures","store":"app","type":"text","text":"free","default":"on;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind","platforms":["android","ios","ohos"]},
 {"key":"toolbar_buttons","store":"app","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
 {"key":"toolbar_handwriting_looked","store":"app","type":"bool","default":false,"platforms":["android","ios","ohos"],"local":true},
 {"key":"punctuation_reset_061","store":"app","type":"bool","default":false,"platforms":["android","ios","ohos"],"local":true},

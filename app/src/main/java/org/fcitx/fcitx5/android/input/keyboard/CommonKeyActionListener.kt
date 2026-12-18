@@ -100,6 +100,7 @@ class CommonKeyActionListener :
             symbols = { keyboardWindow.switchLayout(PickerWindow.Key.Symbol.name) },
             numberPad = { showKeyboard(NumberKeyboard.Name) },
             candidateReading = bar::toggleCandidateReading,
+            toolbar = bar::toggleToolbar,
         ) { !preeditState.isEmpty }
     }
 
@@ -358,12 +359,12 @@ class CommonKeyActionListener :
                     KeyCommand.SwipeSelect -> {}
                     // as 🌐: what is typed left to the host's switch, not committed first
                     KeyCommand.SwitchInputMethod, KeyCommand.ChooseInputMethod -> shortcutRunner.run(action.shortcut)
-                    // the engine's stroke key whatever 在键上划 is; it does nothing with nothing typed
-                    else -> when (val stroke = command?.stroke) {
+                    // the engine's stroke or tone key whatever 在键上划 is; it does nothing with nothing typed
+                    else -> when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
                         null -> afterPendingInput {
                             ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
                         }
-                        else -> listener.onKeyAction(SymAction.stroke(stroke), source)
+                        else -> listener.onKeyAction(key, source)
                     }
                 }
                 is QuickPhraseAction -> afterPendingInput { triggerQuickPhrase() }

@@ -116,6 +116,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val keySwipes = string(KEY_SWIPES, "")
 
+        /** 两指手势: `on` or `off`, then each way's command (the board crate's `two_finger`, RustTwoFinger). */
+        val twoFingerGestures = string("two_finger_gestures", TWO_FINGER_GESTURES)
+
         /**
          * Every key's long press the user set, of every keyboard ([org.fcitx.fcitx5.android.input.keys.KeyLists],
          * `@2` first; 060-keys-unify §2, 060-row-unlock §1.2): 0.5's [POPUP_OVERRIDES] and [T9_SYMBOLS] moved here
@@ -876,6 +879,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 internal.editorInfoInspector,
                 // every key's swipe: a password may be typed with it before the first unlock (its long press below)
                 internal.keySwipes,
+                internal.twoFingerGestures,
                 // the bar is there before the first unlock too
                 internal.toolbarButtons,
                 // the nine keys' and the number pad's column, there before the first unlock too
@@ -1160,6 +1164,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         // 0.6's swipe slots (060-swipe-slots), and the 0.5 settings they took the place of
         const val KEY_SWIPES = "key_swipes"
+        const val TWO_FINGER_GESTURES = "on;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind"
         const val SWIPE_UP = "swipe_up"
         const val SWIPE_DOWN = "swipe_down"
         const val SWIPE_GUARD_TYPING = "swipe_guard_typing"

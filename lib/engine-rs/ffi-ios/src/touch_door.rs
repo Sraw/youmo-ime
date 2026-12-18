@@ -15,13 +15,40 @@ use youmo_board::scroll_column::rest_item;
 use youmo_board::shortcut::KeyCommand;
 use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::swipe_slots::Way;
+use youmo_board::two_finger::{self, Gestures};
+
+/// 手势's page: on or off, then each way (up, down, left, right) as shown: a command's key, `none`, or a later version's.
+#[derive(Clone, Debug, PartialEq, uniffi::Record)]
+pub struct TwoFingerShown {
+    pub on: bool,
+    pub ways: Vec<String>,
+}
+
+#[uniffi::export]
+pub fn two_finger_shown(stored: String) -> TwoFingerShown {
+    let g = Gestures::parse(&stored);
+    TwoFingerShown { on: g.on, ways: Way::ALL.iter().map(|w| g.shown(*w).to_string()).collect() }
+}
+
+/// [stored] with [way] (`up` and the others) set to the command of [key] (`none`: none); [way] empty: turned on or off
+/// by [key] `on`/`off`.
+#[uniffi::export]
+pub fn two_finger_with(stored: String, way: String, key: String) -> String {
+    two_finger::with(&stored, &way, &key)
+}
+
+/// The commands a way may run here ([DONE]'s), as keys, in the picker's order after 无.
+#[uniffi::export]
+pub fn two_finger_offered() -> Vec<String> {
+    two_finger::offered().into_iter().filter(|c| DONE.contains(c)).map(|c| c.key().to_string()).collect()
+}
 
 #[cfg(test)]
 mod tests;
 
 /// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
 /// keyboard are not here.
-pub const DONE: [KeyCommand; 27] = [
+pub const DONE: [KeyCommand; 33] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -49,6 +76,12 @@ pub const DONE: [KeyCommand; 27] = [
     KeyCommand::StrokePie,
     KeyCommand::StrokeDian,
     KeyCommand::StrokeZhe,
+    KeyCommand::FilterKind,
+    KeyCommand::Tone1,
+    KeyCommand::Tone2,
+    KeyCommand::Tone3,
+    KeyCommand::Tone4,
+    KeyCommand::Toolbar,
 ];
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -158,6 +191,9 @@ pub struct TouchLive {
     pub nine: bool,
     pub composing: bool,
     pub password: bool,
+    /// 两指手势 as stored (`two_finger_gestures`); nil: none, as with VoiceOver on, which takes two fingers itself.
+    #[uniffi(default = None)]
+    pub gestures: Option<String>,
 }
 
 #[derive(uniffi::Record)]
@@ -234,6 +270,10 @@ pub enum TouchAct {
         stroke: String,
     },
     /// 声调筛选's, 1–4.
+    /// A two-finger swipe's command, by its name.
+    TwoFinger {
+        command: String,
+    },
     Tone {
         tone: i32,
     },
@@ -322,6 +362,7 @@ impl Inner {
             Act::Reset => TouchAct::Reset,
             Act::Stroke(stroke) => TouchAct::Stroke { stroke: stroke.into() },
             Act::Tone(tone) => TouchAct::Tone { tone },
+            Act::TwoFinger(command) => TouchAct::TwoFinger { command: command.into() },
             Act::Trail(line) if line.is_empty() => {
                 self.trail = 0;
                 TouchAct::TrailGone
@@ -378,6 +419,7 @@ impl KeyTouches {
             strokes: live.stroke_lift.is_some(),
             stroke_lift: StrokeLift::of(live.stroke_lift.as_deref().unwrap_or_default()),
             tones: live.tones,
+            two_fingers: live.gestures.map_or([None; 4], |g| Gestures::parse(&g).commands()),
             plain_keys: live.plain_keys,
             guard: live.guard,
             nine: live.nine,

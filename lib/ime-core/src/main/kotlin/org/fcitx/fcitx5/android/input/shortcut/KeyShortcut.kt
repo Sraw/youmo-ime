@@ -88,9 +88,24 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     StrokeShu("stroke_s", Group.Stroke, 's'),
     StrokePie("stroke_p", Group.Stroke, 'p'),
     StrokeDian("stroke_n", Group.Stroke, 'n'),
-    StrokeZhe("stroke_z", Group.Stroke, 'z');
+    StrokeZhe("stroke_z", Group.Stroke, 'z'),
+
+    /** 筛选方式 the other way, strokes or tones; said above the keys. */
+    FilterKind("filter_kind", Group.Stroke),
+
+    /* A tone for 声调筛选, as one drawn on the keys with tones chosen; nothing where the input method has none. */
+    Tone1("tone_1", Group.Stroke),
+    Tone2("tone_2", Group.Stroke),
+    Tone3("tone_3", Group.Stroke),
+    Tone4("tone_4", Group.Stroke),
+
+    /** The toolbar opened, or closed again, as its expand button does. */
+    Toolbar("toolbar", Group.Panel);
 
     enum class Group { Edit, Panel, Switch, Stroke }
+
+    /** 1–4 for [Tone1]…[Tone4]. */
+    val tone: Int? get() = key.removePrefix("tone_").takeIf { it != key }?.toIntOrNull()
 
     /** Not run in a password, which the editor will not give. */
     val readsField: Boolean get() = this == Copy || this == Cut
