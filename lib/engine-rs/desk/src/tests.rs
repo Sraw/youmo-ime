@@ -55,7 +55,8 @@ struct Room {
 impl Room {
     fn new(name: &str) -> Room {
         let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
-        assert!(desk.set(settings(r#"{"PageSize": 5}"#)).unwrap().is_empty());
+        // next words on, as on a phone, for the tests of what follows a pick
+        assert!(desk.set(settings(r#"{"PageSize": 5, "Prediction": true}"#)).unwrap().is_empty());
         let mut room = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0 };
         room.hello(1, 11);
         room

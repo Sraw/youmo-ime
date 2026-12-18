@@ -222,7 +222,8 @@ fn settings_are_read_as_they_change_and_a_first_file_is_made() {
     let path = root.join(SETTINGS);
     assert_eq!(std::fs::read_to_string(&path).unwrap(), settings::first());
     std::fs::write(&path, r#"{"PageSize": 5}"#).unwrap();
-    assert_eq!(h.settings().unwrap().unwrap().options, [("PageSize".to_owned(), "5".to_owned())]);
+    let options = [("Prediction".to_owned(), "False".to_owned()), ("PageSize".to_owned(), "5".to_owned())];
+    assert_eq!(h.settings().unwrap().unwrap().options, options);
     std::fs::write(&path, r#"{"PageSize": 5"#).unwrap();
     assert!(h.settings().unwrap().is_err());
     assert_eq!(h.settings(), None, "said once");

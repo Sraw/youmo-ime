@@ -682,7 +682,8 @@ fn killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before() {
     let root = scratch("manage-killed");
     let theirs = phones(&root, learning("manage-killed-words"));
     let mut e = Engine::open(&root);
-    e.ok(json!({"do": "settings.set", "values": {"PageSize": 5}}));
+    // the phone's backup turns next words off, which a desk has off by default
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 5, "Prediction": true}}));
     e.ok(json!({"do": "words.put", "text": "默认", "pinyin": "mo ren"}));
     let mut typist = Vec::new();
     make_a_word_in(&mut e, &mut typist);

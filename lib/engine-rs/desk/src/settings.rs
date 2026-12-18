@@ -42,11 +42,15 @@ pub struct Settings {
     pub wrong: Vec<String>,
 }
 
+/// Where a desktop's default is not a phone's: the next words offered after each pick suit a phone's keyboard more than
+/// typing at a desk. A setting not in settings.json is this; a backup taken back to a phone has the phone's.
+const DESK_DEFAULTS: [(&str, bool); 1] = [("Prediction", false)];
+
 impl Default for Settings {
     fn default() -> Settings {
         let methods = [im::PINYIN, im::ENGLISH].map(str::to_owned).to_vec();
         Settings {
-            options: Vec::new(),
+            options: DESK_DEFAULTS.iter().map(|(key, on)| ((*key).to_owned(), text(&Value::Bool(*on)))).collect(),
             methods,
             use_habits: true,
             auto_backup: true,
@@ -93,6 +97,7 @@ impl Settings {
                     if key == READING {
                         out.reads = value == "Pinyin";
                     }
+                    out.options.retain(|(k, _)| k != key);
                     out.options.push((key.clone(), value));
                 }
                 (_, Value::Bool(on), HABITS) => out.use_habits = *on,
@@ -134,7 +139,12 @@ pub fn file(all: &Map<String, Json>) -> String {
 
 /// The settings a desktop has.
 pub fn here() -> impl Iterator<Item = SettingDef> {
-    schema::schema().into_iter().filter(|d| d.on(WINDOWS))
+    schema::schema().into_iter().filter(|d| d.on(WINDOWS)).map(|mut d| {
+        if let Some((_, on)) = DESK_DEFAULTS.iter().find(|(key, _)| *key == d.key) {
+            d.default = Some(Value::Bool(*on));
+        }
+        d
+    })
 }
 
 pub(crate) fn value(json: &Json) -> Option<Value> {
@@ -217,7 +227,10 @@ mod tests {
         )
         .unwrap();
         assert_eq!(s.methods, ["engine-wubi", "keyboard-us"]);
-        assert_eq!(options(&s), [("Fuzzy/L_N", "True"), ("PageSize", "5"), ("WubiVersion", "98")]);
+        assert_eq!(
+            options(&s),
+            [("Prediction", "False"), ("Fuzzy/L_N", "True"), ("PageSize", "5"), ("WubiVersion", "98")]
+        );
         assert!(!s.use_habits && !s.switching && s.wrong.is_empty());
         assert_eq!(Settings::read(b"{}"), Ok(Settings::default()));
     }
@@ -241,6 +254,25 @@ mod tests {
         );
         assert!(Settings::read(b"{\"PageSize\": 5,}").unwrap_err().contains("line 1"));
         assert!(Settings::read(b"[]").is_err());
+    }
+
+    #[test]
+    fn next_words_are_off_on_a_desk_until_the_user_turns_them_on() {
+        let prediction = |json: &str| {
+            let options = Settings::read(json.as_bytes()).unwrap().options;
+            let all: Vec<_> = options.iter().filter(|(k, _)| k == "Prediction").map(|(_, v)| v.clone()).collect();
+            all
+        };
+        assert_eq!(prediction("{}"), ["False"]);
+        assert_eq!(prediction(r#"{"Prediction": true}"#), ["True"]);
+        assert_eq!(prediction(r#"{"Prediction": "yes"}"#), ["False"]);
+        let def = here().find(|d| d.key == "Prediction").unwrap();
+        assert_eq!(def.default, Some(Value::Bool(false)));
+        // a phone's own default is untouched
+        assert_eq!(
+            schema::schema().into_iter().find(|d| d.key == "Prediction").unwrap().default,
+            Some(Value::Bool(true))
+        );
     }
 
     #[test]
