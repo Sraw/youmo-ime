@@ -1530,6 +1530,7 @@
     <string name="shortcut_clipboard">剪貼簿</string>
     <string name="shortcut_emoji">表情</string>
     <string name="shortcut_voice">語音輸入</string>
+    <string name="shortcut_symbols">符號面板</string>
     <string name="shortcut_trad_simp">切簡繁</string>
     <string name="shortcut_choose_keyboard">切鍵盤</string>
     <string name="shortcut_switch_input_method">切輸入法</string>
@@ -1559,7 +1560,15 @@
     <string name="shortcut_mark_quick_input">快速</string>
     <string name="shortcut_mark_emoji">表情</string>
     <string name="shortcut_mark_voice">語音</string>
+    <string name="shortcut_mark_symbols">符號</string>
+    <string name="shortcut_mark_number_pad">數字</string>
+    <string name="shortcut_mark_chaizi">拆字</string>
     <string name="shortcut_mark_trad_simp">簡繁</string>
+    <string name="shortcut_mark_full_width">全形</string>
+    <string name="shortcut_mark_punctuation">標點</string>
+    <string name="shortcut_mark_candidate_reading">注音</string>
+    <string name="shortcut_mark_handwriting">手寫</string>
+    <string name="shortcut_mark_floating">懸浮</string>
     <string name="shortcut_mark_choose_keyboard">鍵盤</string>
     <string name="shortcut_mark_switch_input_method">切換</string>
     <string name="shortcut_mark_choose_input_method">輸入法</string>
@@ -1574,6 +1583,10 @@
     <string name="shortcut_label">顯示為</string>
     <string name="shortcut_summary_label">%1$s（顯示為「%2$s」）</string>
     <string name="field_cleared">已清除</string>
+    <string name="candidate_reading_off_said">候選詞注音：關</string>
+    <string name="candidate_reading_pinyin_said">候選詞注音：拼音</string>
+    <string name="candidate_reading_zhuyin_said">候選詞注音：注音符號</string>
+    <string name="chaizi_not_here">這裡不能拆字：只有拼音和雙拼能拆，設定裡的「拆字」也要開著</string>
     <string name="nothing_to_restore">沒有可恢復的內容</string>
     <string name="nothing_to_copy">沒有內容可以複製</string>
     <string name="cannot_select_here">這個輸入框不能選取文字</string>

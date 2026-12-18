@@ -199,11 +199,11 @@ impl SwipePage {
         self.change_slots(|s| s.reset(keys))
     }
 
-    /// Whether a key's dialog offers 重置这个键: a slot of `slot_key` set, or `long_press`'s list.
+    /// Whether a key's dialog offers 重置这个键: a slot of `slot_key` set, a later version's too, or `long_press`'s list.
     pub fn can_reset_key(&self, slot_key: &str, long_press: Option<&KeyId>) -> bool {
         let slots = self.slots();
         let listed = !self.lists_read_only() && long_press.is_some_and(|id| self.lists().get(id).is_some());
-        listed || Way::ALL.into_iter().any(|w| slots.is_set_way(slot_key, w))
+        listed || slots.holds_later(slot_key) || Way::ALL.into_iter().any(|w| slots.is_set_way(slot_key, w))
     }
 
     pub fn reset_key(&mut self, slot_key: &str, long_press: Option<&KeyId>) -> bool {
@@ -219,8 +219,8 @@ impl SwipePage {
         })
     }
 
-    /// A key's dialog's OK: the slots of the ways it shows (left and right taken only where [sideways]) and, where the
-    /// key has one, its long press. The list is untouched while the editor holds what it started with, and none is kept
+    /// A key's dialog's OK: the slots of the ways it shows that are not as they were (left and right taken only where
+    /// [sideways]), as a later version's command shows as the preset; and, where the key has one, its long press. The list is untouched while the editor holds what it started with, and none is kept
     /// where it equals the key's default.
     pub fn save_key(&mut self, slot_key: &str, ways: Vec<(Way, SwipeSlot)>, long_press: Option<LongPress>) -> bool {
         self.change(false, |p| {
@@ -229,7 +229,7 @@ impl SwipePage {
             }
             let mut slots = p.slots();
             for (way, slot) in ways {
-                if way.vertical() || sideways(slot_key) {
+                if (way.vertical() || sideways(slot_key)) && slots.resolve_way(slot_key, way) != slot {
                     slots.set_way(slot_key, way, slot);
                 }
             }

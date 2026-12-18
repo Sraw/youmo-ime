@@ -7,7 +7,7 @@
 use youmo_scene::keys::KeyId;
 
 use crate::key_lists::KeyLists;
-use crate::swipe_slots::SwipeSlots;
+use crate::swipe_slots::{SwipeSlots, Way};
 
 /// Old names and their new ones.
 pub type Renames = [(String, String)];
@@ -42,10 +42,8 @@ pub fn key_swipes(text: &str, renames: &Renames) -> Option<String> {
 fn renamed_swipes(slots: &SwipeSlots, renames: &Renames) -> SwipeSlots {
     let mut out = slots.clone();
     for (old, new) in renames {
-        for up in [true, false] {
-            if slots.is_set(old, up) && !out.is_set(new, up) {
-                out.set(new, up, slots.resolve(old, up));
-            }
+        for way in [Way::Up, Way::Down] {
+            out.copy_way(slots, old, new, way);
         }
     }
     out
@@ -101,5 +99,26 @@ impl KeyCopy {
         let mut out = renamed_swipes(&slots, &self.renames());
         out.mark_copied(self.mark());
         Some(out.serialize())
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // as ime-core's
+    #[test]
+    fn a_later_versions_command_goes_along_to_the_new_name() {
+        let renames = vec![("full/q".to_string(), "own/q".to_string())];
+        let out = key_swipes("@1\tfirst-up\nfull/q.up\tnext_thing\nfull/q.up.look\ttext", &renames);
+        let both =
+            "@1\tfirst-up\nfull/q.up\tnext_thing\nfull/q.up.look\ttext\nown/q.up\tnext_thing\nown/q.up.look\ttext";
+        assert_eq!(out.as_deref(), Some(both));
+        assert_eq!(key_swipes("@1\tfirst-up\nfull/q.up\tnext_thing\nown/q.up\tnone", &renames), None, "the user's own");
+        assert_eq!(
+            key_swipes("@1\tfirst-up\nfull/q.up\tnone\nown/q.up\tnext_thing", &renames),
+            None,
+            "a later version's too"
+        );
     }
 }

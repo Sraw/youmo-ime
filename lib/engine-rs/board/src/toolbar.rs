@@ -247,6 +247,16 @@ pub fn feedback_flipped(mode: &str, system: Option<bool>) -> &'static str {
 
 const FEEDBACK_OFF: &str = "Disabled";
 
+/// The 候选词注音 command's: the engine's `CandidateReading` from `now`, off, or back to the style it `last` had (拼音 by
+/// default).
+pub fn reading_flipped(now: &str, last: &str) -> &'static str {
+    match (now, last) {
+        ("Pinyin" | "Zhuyin", _) => "Off",
+        (_, "Zhuyin") => "Zhuyin",
+        _ => "Pinyin",
+    }
+}
+
 /// Whether a user-arranged `raw` predates 手写 on the list: 0.6.0's (none in it), or with `first_look` the first test
 /// build's (unticked before the divider). One the user moved or unticked since stays so.
 pub fn handwriting_never_offered(raw: &str, first_look: bool) -> bool {

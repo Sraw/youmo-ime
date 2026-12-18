@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.HideSwipe
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -37,6 +38,18 @@ class RustBarTest {
             listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI, InputMethodCatalog.STROKE, InputMethodCatalog.ENGLISH).map(RustBar::filterBar),
         )
         assertEquals(80, RustBar.filterBarHeight(100))
+    }
+
+    // toolbar.rs' reading_flipped and letter_board.rs' chaizi_key through the door
+    @Test
+    fun theCandidateReadingAndChaiziCommands() {
+        assertEquals(listOf("Pinyin", "Zhuyin", "Off"), listOf("Off" to "", "Off" to "Zhuyin", "Zhuyin" to "").map { (now, last) -> RustBarRules.readingFlipped(now, last) })
+        fun key(im: String, layout: ImKeyboards.Layout, groups: List<String>? = null, on: Boolean = true) = RustBarRules.chaiziKey(im, ImKeyboards.TypedWith(layout, null, groups), on)
+        assertEquals('u'.code, key(InputMethodCatalog.PINYIN, ImKeyboards.Layout.TEXT))
+        assertEquals('U'.code, key(InputMethodCatalog.SHUANGPIN, ImKeyboards.Layout.TEXT))
+        assertTrue(key(InputMethodCatalog.PINYIN, ImKeyboards.Layout.PINYIN_NINE)!! > Char.MAX_VALUE.code)
+        assertEquals(null, key(InputMethodCatalog.WUBI, ImKeyboards.Layout.TEXT))
+        assertEquals(null, key(InputMethodCatalog.PINYIN, ImKeyboards.Layout.TEXT, on = false))
     }
 
     @Test

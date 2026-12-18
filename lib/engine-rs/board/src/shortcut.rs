@@ -51,7 +51,7 @@ pub enum Group {
     Stroke,
 }
 
-/// By the stored `key`, never renamed (a line with an unknown key is skipped and dropped on the next save); offered in
+/// By the stored `key`, never renamed (0.7.3 skips a line with an unknown key and drops it on its next save); offered in
 /// [KeyCommand::ALL]'s order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
 pub enum KeyCommand {
@@ -75,7 +75,19 @@ pub enum KeyCommand {
     QuickInput,
     Emoji,
     Voice,
+    Symbols,
+    NumberPad,
+    /// 拆字, as a long press's U ([chaizi_key](crate::letter_board::chaizi_key)).
+    Chaizi,
+    /// This and the two after it are the toolbar's, as [Handwriting](Self::Handwriting) and [Floating](Self::Floating)
+    /// are: one action, one icon.
     TradSimp,
+    FullWidth,
+    Punctuation,
+    /// 候选词注音 off, and back on in the style it last had.
+    CandidateReading,
+    Handwriting,
+    Floating,
     ChooseKeyboard,
     /// As 🌐's tap.
     SwitchInputMethod,
@@ -92,7 +104,7 @@ pub enum KeyCommand {
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 28] = [
+    pub const ALL: [(KeyCommand, &str, Group); 36] = [
         (KeyCommand::SelectAll, "select_all", Group::Edit),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -111,7 +123,15 @@ impl KeyCommand {
         (KeyCommand::QuickInput, "quick_input", Group::Panel),
         (KeyCommand::Emoji, "emoji", Group::Panel),
         (KeyCommand::Voice, "voice", Group::Panel),
+        (KeyCommand::Symbols, "symbols", Group::Panel),
+        (KeyCommand::NumberPad, "number_pad", Group::Panel),
+        (KeyCommand::Chaizi, "chaizi", Group::Panel),
         (KeyCommand::TradSimp, "trad_simp", Group::Switch),
+        (KeyCommand::FullWidth, "full_width", Group::Switch),
+        (KeyCommand::Punctuation, "punctuation", Group::Switch),
+        (KeyCommand::CandidateReading, "candidate_reading", Group::Switch),
+        (KeyCommand::Handwriting, "handwriting", Group::Switch),
+        (KeyCommand::Floating, "floating", Group::Switch),
         (KeyCommand::ChooseKeyboard, "choose_keyboard", Group::Switch),
         (KeyCommand::SwitchInputMethod, "switch_input_method", Group::Switch),
         (KeyCommand::ChooseInputMethod, "choose_input_method", Group::Switch),

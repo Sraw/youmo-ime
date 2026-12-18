@@ -11,8 +11,8 @@ import { PET_SPOTS } from './FxSettings';
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
 type Put = [string, preferences.ValueType];
 
-// the bar's 单词提示 and ⋯'s 不用我的输入习惯 are written the same way (InputMethods' storedAs, Settings' USE_HABITS)
-export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits'];
+// the bar's 单词提示, ⋯'s 不用我的输入习惯 and the 候选词注音 command's are written the same way (InputMethods' storedAs, Settings' USE_HABITS)
+export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits', 'engine/CandidateReading'];
 // a scroll column's long press menu writes its list the same way (Settings' SCROLL_LISTS)
 export const COLUMN_KEYS: string[] = ['scroll_lists'];
 export const KEYBOARD_KEYS: string[] = [PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, ENGLISH_KEYBOARD,

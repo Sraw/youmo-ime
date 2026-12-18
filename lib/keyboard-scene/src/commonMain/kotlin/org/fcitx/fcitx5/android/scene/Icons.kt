@@ -17,7 +17,8 @@ object Icons {
     /** A shortcut's command's (TextBoardScene.icon of each KeyCommand). */
     val COMMANDS = listOf(
         "select-all", "content-copy", "content-cut", "content-paste", "undo", "redo", "delete-sweep", "restore",
-        "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "clipboard", "quick-input", "emoji", "voice", "trad-simp",
+        "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "clipboard", "quick-input", "emoji", "voice",
+        "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
         "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z",
     )
@@ -34,8 +35,8 @@ object Icons {
      * candidate bar's and the floating keyboard's strip's. Keys may name them too.
      */
     val TOOLBAR = listOf(
-        "toolbar-expand", "toolbar-collapse", "trad-simp-off", "more", "floating", "one-handed", "habits-off", "clear-recent",
-        "theme", "input-method-settings", "handwriting", "candidates-expand", "candidates-collapse", "predictions-close",
+        "toolbar-expand", "toolbar-collapse", "trad-simp-off", "more", "one-handed", "habits-off", "clear-recent",
+        "theme", "input-method-settings", "candidates-expand", "candidates-collapse", "predictions-close",
         "floating-dock", "floating-resize", "one-handed-exit", "touch-keyboard", "candidates-prev", "candidates-next",
         "clipboard-search", "word-hint", "word-hint-off", "number-row", "cursor-left", "cursor-right", "key-sound", "key-sound-off", "vibration",
         "vibration-off",
@@ -43,7 +44,7 @@ object Icons {
 
     /** The status panel's own (§2.8): its cells the bar has no button of, the engine's toggles on and off, its gear. */
     val PANEL = listOf(
-        "keyboard-settings", "punctuation", "punctuation-off", "full-width", "full-width-off", "prediction", "prediction-off",
+        "keyboard-settings", "punctuation-off", "full-width-off", "prediction", "prediction-off",
         "app-settings",
     )
 
@@ -59,10 +60,12 @@ object Icons {
         "arrow-downward" to Ink(4.0, 4.0, 20.0, 20.0),
         "arrow-upward" to Ink(4.0, 4.0, 20.0, 20.0),
         "backspace" to Ink(0.0, 3.0, 24.0, 21.0),
+        "candidate-reading" to Ink(5.0, 3.0, 19.4, 21.0),
         "candidates-collapse" to Ink(6.0, 8.0, 18.0, 15.41),
         "candidates-expand" to Ink(6.0, 8.59, 18.0, 16.0),
         "candidates-next" to Ink(10.0, 7.0, 15.0, 17.0),
         "candidates-prev" to Ink(9.0, 7.0, 14.0, 17.0),
+        "chaizi" to Ink(3.0, 3.0, 21.0, 21.0),
         "choose-input-method" to Ink(1.0, 2.0, 23.0, 22.0),
         "choose-keyboard" to Ink(2.0, 5.0, 22.0, 19.0),
         "clear-recent" to Ink(2.0, 4.0, 22.0, 20.0),
@@ -129,6 +132,7 @@ object Icons {
         "stroke-s" to Ink(10.75, 3.5, 13.25, 20.5),
         "stroke-z" to Ink(5.0, 5.0, 20.71, 20.15),
         "swipe-select" to Ink(2.0, 2.0, 22.0, 23.0),
+        "symbols" to Ink(6.0, 3.0, 21.0, 21.0),
         "theme" to Ink(2.0, 2.0, 22.0, 22.0),
         "toolbar-collapse" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-expand" to Ink(6.0, 8.59, 18.0, 16.0),

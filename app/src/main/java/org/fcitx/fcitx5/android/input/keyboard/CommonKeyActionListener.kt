@@ -12,21 +12,26 @@ import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceSwipe
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustDoubleSpace
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.RustSwipeSelection
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.input.BoardLog
 import org.fcitx.fcitx5.android.input.MainWake
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
@@ -88,11 +93,47 @@ class CommonKeyActionListener :
 
     private val shortcutRunner by lazy {
         KeyShortcutRunner(
-            service, windowManager, bar::tradSimp, bar::chooseKeyboard,
+            service, windowManager, bar::press, bar::chooseKeyboard,
             switchInputMethod = { listener.onKeyAction(LangSwitchAction, KeyActionListener.Source.Keyboard) },
             chooseInputMethod = { listener.onKeyAction(ShowInputMethodPickerAction, KeyActionListener.Source.Keyboard) },
             voice = { voiceTap() },
+            symbols = { keyboardWindow.switchLayout(PickerWindow.Key.Symbol.name) },
+            numberPad = { showKeyboard(NumberKeyboard.Name) },
+            candidateReading = bar::toggleCandidateReading,
         ) { !preeditState.isEmpty }
+    }
+
+    private val keyboardWindow get() = windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow
+
+    // as a panel's 123 and its letters key do
+    private fun showKeyboard(name: String) {
+        val window = keyboardWindow
+        window.switchLayout(name)
+        // its switch waits a turn of the main thread
+        ContextCompat.getMainExecutor(context).execute {
+            if (!windowManager.isAttached(window)) windowManager.attachWindow(KeyboardWindow)
+        }
+    }
+
+    // what is typed goes in and its key begins the look-up in one job: a key pressed straight after comes after it
+    private fun chaizi() {
+        val im = imName
+        val board = KeyShortcutRunner.keyboardOf(im)
+        val password = service.inPasswordField
+        val address = service.inAddressField
+        service.postFcitxJob {
+            val on = imOptions(InputMethodCatalog.PINYIN)?.get(EngineSettings.CHAIZI) != EngineOptions.FALSE
+            val key = if (password) null else RustBarRules.chaiziKey(im, board, on)
+            if (key != null) {
+                with(service) { commitAndReset(address) }
+                // full pinyin's u and 双拼's U are the letters, a grouped keyboard's a code
+                if (key < Char.MAX_VALUE.code) sendKey(key.toChar().toString(), KeyStates.Virtual.states) else sendKey(KeySym(UNICODE + key), KeyStates.Virtual)
+            }
+            ContextCompat.getMainExecutor(context).execute {
+                if (key == null) service.say(R.string.chaizi_not_here) else showKeyboard(TextKeyboard.Name)
+            }
+        }
+        tellTyped()
     }
 
     private var lastPickerType by AppPrefs.getInstance().internal.lastPickerType
@@ -312,6 +353,7 @@ class CommonKeyActionListener :
                     KeyCommand.Restore -> shortcutRunner.restore()
                     // as 符's long press: on the host's thread straight after, no key let in between
                     KeyCommand.QuickInput -> afterPendingInput { triggerQuickPhrase() }
+                    KeyCommand.Chaizi -> chaizi()
                     // only a swipe's selects (BeginSwipeSelectAction): a tap's is nothing
                     KeyCommand.SwipeSelect -> {}
                     // as 🌐: what is typed left to the host's switch, not committed first

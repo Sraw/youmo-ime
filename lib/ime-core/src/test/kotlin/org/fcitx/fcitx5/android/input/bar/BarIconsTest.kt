@@ -62,7 +62,8 @@ class BarIconsTest {
     fun aNameIsOneThingDone() {
         val shared = all.map { it.name }.filter { it in Icons.COMMANDS }.toSet()
         assertEquals(
-            setOf("undo", "redo", "cursor-move", "clipboard", "quick-input", "emoji", "voice", "hide-keyboard", "choose-keyboard", "trad-simp"),
+            setOf("undo", "redo", "cursor-move", "clipboard", "quick-input", "emoji", "voice", "hide-keyboard", "choose-keyboard", "trad-simp",
+                "full-width", "punctuation", "handwriting", "floating"),
             shared,
         )
         for ((name, icons) in all.groupBy { it.name }) assertEquals(name, 1, icons.map { it.fallback }.distinct().size)

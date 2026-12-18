@@ -10,16 +10,16 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy, ResizeKept, resizeField } from 'libyoumo_ohos.so';
+  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, readingFlipped, ResizeKept, resizeField } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
-  ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
+  ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
-  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, Settings, settingsAfter, SettingsStore, Writer,
+  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
@@ -264,6 +264,8 @@ const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
   ['select_all', inputMethodEngine.ExtendAction.SELECT_ALL], ['cut', inputMethodEngine.ExtendAction.CUT],
   ['copy', inputMethodEngine.ExtendAction.COPY], ['paste', inputMethodEngine.ExtendAction.PASTE]
 ]);
+
+const READING_SAID: Map<string, string> = new Map([['Pinyin', '拼音'], ['Zhuyin', '注音符号']]);
 
 export class Typing {
   static shown: Shown = new Shown();
@@ -2509,7 +2511,8 @@ export class Typing {
     }
   }
 
-  private static commitFirst(): void {
+  /** What is typed put in as its first candidate. */
+  static commitFirst(): void {
     const engine = Typing.shownBy();
     if (engine !== undefined) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
@@ -2571,6 +2574,25 @@ export class Typing {
     }
     const on = !Typing.wordHintOn();
     Typing.flip(storedAs(ENGLISH_SUGGEST), on ? 'True' : 'False', on ? '单词提示：开' : '单词提示：关（逐个字母上屏）', done);
+  }
+
+  /** The 候选词注音 command's: off, the style kept, or back on in it. */
+  static flipCandidateReading(): void {
+    if (Typing.composing()) {
+      Typing.commitFirst();
+    }
+    const now = optionIn(Typing.settings.options, CANDIDATE_READING);
+    const to = readingFlipped(now, Typing.settings.readingLast);
+    if (to === 'Off') {
+      Typing.store?.put(READING_LAST, now).catch((e: Object) => hilog.error(DOMAIN, TAG, 'reading: %{public}s', messageOf(e)));
+    }
+    Typing.flip(storedAs(CANDIDATE_READING), to, `候选词注音：${READING_SAID.get(to) ?? '关'}`, () => {});
+  }
+
+  /** The letter that opens 拆字 here ('u', 'U'), null where nothing does: an address's keys type themselves. */
+  static chaiziPick(): string | null {
+    return Typing.plainField ? null :
+      chaiziPick(Typing.shown.im, Typing.shown.letters, optionIn(Typing.settings.options, CHAIZI) !== 'False');
   }
 
   /** 按键音 (sound) or 振动 lit on the bar as the keys have it: 跟随系统 by the system's switch. */

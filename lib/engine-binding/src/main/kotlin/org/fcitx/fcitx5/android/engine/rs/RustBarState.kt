@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 
 // Each of these is kept or answered by the board crate (`bar_state`, `idle_bar`, `hide_swipe`, `toolbar`, `calculation`)
@@ -175,6 +176,13 @@ object RustBarRules {
         ?: ToolbarConfig.Layout(listOf(ToolbarButton.More), listOf(ToolbarButton.Hide))
 
     fun wordHintOffered(im: String, capabilities: Long): Boolean = KeyPolicyDoor.ask(46) { text(im).number(capabilities) }?.flag() == true
+
+    /** The 候选词注音 command's, by the engine's stored values (ReadingStyle's keys): off, or back to the one it [last] had. */
+    fun readingFlipped(now: String, last: String): String = KeyPolicyDoor.ask(50) { text(now).text(last) }?.text() ?: now
+
+    /** What the 拆字 command types on [im]'s keyboard; null where nothing opens it, [on] the setting's. */
+    fun chaiziKey(im: String, typed: ImKeyboards.TypedWith, on: Boolean): Int? =
+        KeyPolicyDoor.ask(51) { text(im).number(typed.layout.ordinal).flag(typed.groups != null).flag(on) }?.number()?.takeIf { it >= 0 }
 
     /** 按键音's or 振动's mode (InputFeedbackMode's name) a toolbar tap sets, [systemOn] the system's switch; [mode] kept where the library did not load. */
     fun feedbackFlipped(mode: String, systemOn: Boolean): String = KeyPolicyDoor.ask(48) { text(mode).flag(systemOn) }?.text() ?: mode

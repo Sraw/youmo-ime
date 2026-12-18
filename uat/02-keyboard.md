@@ -1173,6 +1173,30 @@
 - **预期**：o 上横划筛「横」（o 的右滑是空的）；i 上右划是它自己的命令，筛「竖」，不是「横」；没打出字母。**只从没有下滑命令的键起笔** 开着时，i 的右滑卡片底下写「这个键以后不能起笔画」，右关掉后不写；设置说明写「设了下滑、左滑或右滑命令的键」。
 - **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `a_strokes_own_ways_and_the_guard_go_four_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。
 
+### KB-390 [P1] 快捷命令：符号面板、数字键盘，工具栏上有的命令和按钮同名同图标
+- **前提**：B0，拼音全键盘；q 的上滑设成 **符号面板**，w 的上滑设成 **数字键盘**。
+- **操作**：打 ni，上滑 q；返回字母键盘，上滑 w；在 **按键字符和快捷键** 里点 q 打开命令列表看一遍。
+- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写**、**悬浮键盘** 接在 **切简繁** 后面；和工具栏按钮同名的，键角画的也是按钮的图标。
+- **JVM**：`ToolbarCommandsHostTest.aCommandOfTheToolbarsHasItsButtonsNameAndIcon`、`theSymbolPanelAndTheNumberPadOpen`、`theSymbolPanelIsRememberedAsItsKeysIs`、`theNumberPadOpens`。
+
+### KB-391 [P1] 快捷命令：拆字
+- **前提**：B0，拼音全键盘；空格的下滑设成 **拆字**。
+- **操作**：下滑空格，打 niuniuniu；清空，下滑空格后马上按 n；清空，打 ni 后下滑空格；拼音换成九键，下滑空格再按 648648648；换成五笔，下滑空格；**通用输入** 里关掉 **拆字** 再在拼音上滑一次。
+- **预期**：全键盘编码行出 `u`，接着打出「犇」；马上按的 n 排在 u 后面（`un`）；打着 ni 时先上屏首选再出 `u`；九键编码行出 `U`，出「犇」；五笔上、关掉拆字后什么都不打，打着的也不上屏，键盘上方提示「这里不能拆字」。邮箱框里拼音下安卓、iPhone 照样出 `u`；鸿蒙的网址、邮箱框直接打字母，提示「这里不能拆字」，框里不多一个 u。
+- **JVM**：`ToolbarCommandsHostTest.chaiziTypesUOnFullPinyinWhatIsTypedInFirst`、`chaiziSaysWhereNothingOpensIt`、`chaiziOffInTheSettingsIsSaid`、`aKeyPressedStraightAfterChaiziComesAfterItsLetter`、`chaiziWorksInAnEmailField`；Rust `the_chaizi_command_types_what_opens_it_on_each_keyboard`。
+
+### KB-392 [P1] 快捷命令：候选词注音、手写、悬浮键盘、全角、中英文标点
+- **前提**：B0，拼音全键盘；q、e、r、t 的上滑依次设成候选词注音、悬浮键盘、全角、中英文标点，w 的上滑和逗号键的上滑都设成手写；候选词注音设成 **注音符号**。
+- **操作**：上滑 q 两次，各打 ni 看候选；上滑 e 两次；上滑 r 看工具栏的 **全角**；上滑 t 点逗号；上滑 w，再上滑逗号键；切到英文再上滑 w；回到拼音，打着 hao 时把这五个各滑一次；把数字键盘 1 的上滑设成候选词注音，在数字键盘上滑一次。
+- **预期**：q 第一次关掉注音、第二次回到注音符号，键盘上方各说一次现在是哪种；w 开手写（这时在字母键上滑是写字），上滑逗号键关掉；e 键盘浮起来、再回到底部；r 后是全角，t 后逗号打英文的；英文里上滑 w 提示「这里不能手写」；打着 hao 时先上屏「好」再执行，不丢字；在数字键盘上滑 1 后还是数字键盘。
+- **JVM**：`ToolbarCommandsHostTest.candidateReadingGoesOffAndBackToItsStyle`、`handwritingFlipsAndIsSaidWhereItDoesNotWrite`、`floatingFloats`、`fullWidthAndPunctuationFlipTheEnginesToggles`。
+
+### KB-393 [P1] 快捷命令：不认识的命令和这个平台没有的命令都留着
+- **前提**：滑动设置里有一个这一版不认识的命令（从更新的版本恢复）。
+- **操作**：打开 **按键字符和快捷键** 改另一个键，再看设置里存的内容；再在那个键的对话框里什么都不改点 **确定**，只改另一个方向点 **确定**；然后改那个键的那个方向。
+- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。
+- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
+
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。

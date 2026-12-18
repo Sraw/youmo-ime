@@ -104,6 +104,8 @@ export const SWIPE_GUARD_TYPING = 'swipe_guard_typing';
 // the toolbar's 手写: the keyboard's, as `<HANDWRITING_RESTORED then>:<on>`, and what a restore brought in the app's file,
 // which holds till it is turned again
 export const HANDWRITING_OPEN = 'handwriting_open';
+// the style 候选词注音 had as its command turned it off
+export const READING_LAST = 'candidate_reading_last';
 const HANDWRITING_RESTORED = 'handwriting_restored';
 export const HANDWRITING_PAUSE = 'handwriting_pause';
 // HandwritingPause, by its names: what the setting says and the pause in ms
@@ -174,7 +176,7 @@ export const WORDS_GEN = 'words_gen';
 export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST];
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -325,6 +327,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   letterCase: string = 'Shift';
   // 九键's 按键字母 as Android stores it; empty: a phone's
   nineLetters: string = '';
+  // READING_LAST's; empty: none
+  readingLast: string = '';
   handwriting: boolean = false;
   handwritingRestored: number = 0;
   // of PAUSES
@@ -500,6 +504,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.fx = FxSettings.from(chosen(app, ime));
     s.nineLetters = text(app, NINE_LETTERS);
     s.letterCase = LETTER_CASES.find((c: string[]) => c[0] === text(app, LETTER_CASE))?.[0] ?? 'Shift';
+    s.readingLast = text(ime, READING_LAST);
     s.handwritingRestored = time(app, HANDWRITING_RESTORED);
     s.handwriting = [true, false].find((on: boolean) => ime(HANDWRITING_OPEN, '') === s.handwritingKept(on)) ??
       app(HANDWRITING_OPEN, false) === true;

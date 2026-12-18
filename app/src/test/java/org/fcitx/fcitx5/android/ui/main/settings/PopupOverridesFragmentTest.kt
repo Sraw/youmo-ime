@@ -323,6 +323,35 @@ class PopupOverridesFragmentTest {
             assertEquals(SwipeSlots.Default, slots())
         }
 
+        // a later version's command is shown as the preset: OK keeps it while its way is as it was opened
+        @Test
+        @Uat("KB-393")
+        fun theDialogsOkWritesTheWaysChangedAlone() {
+            val stored = "@1\tfirst-up\nfull/q.down\tnext_thing"
+            fun q(): AlertDialog {
+                keyCalled("q").performClick()
+                st.idle()
+                return ShadowDialog.getLatestDialog() as AlertDialog
+            }
+            fun AlertDialog.press(button: Int) {
+                getButton(button).performClick()
+                st.idle()
+            }
+            prefs.set(slotsPref, stored)
+            st.activity
+            st.open(SettingsRoute.PopupOverrides)
+            q().press(AlertDialog.BUTTON_POSITIVE)
+            assertEquals(stored, slotsPref.getValue())
+            q().run {
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().toList()[2].performClick()
+                press(AlertDialog.BUTTON_POSITIVE)
+            }
+            assertEquals("@1\tfirst-up\nfull/q.up\tnone\nfull/q.down\tnext_thing", slotsPref.getValue())
+            undo()
+            q().press(AlertDialog.BUTTON_NEUTRAL)
+            assertEquals("@1\tfirst-up", slotsPref.getValue())
+        }
+
         // a field auto-focusing once chose 文字 and lost a kept command on 确定; only typing chooses it
         @Test
         @Uat("ST-97")

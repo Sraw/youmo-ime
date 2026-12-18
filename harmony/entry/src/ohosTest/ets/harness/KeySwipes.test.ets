@@ -5,6 +5,7 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { CANDIDATE_READING, optionIn } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
 const UP = -1.5;
@@ -86,6 +87,69 @@ export default function keySwipesHarnessTest() {
         expect(one > 0 && one < 300).assertTrue();
         expect(two).assertEqual(one);
       }));
+    // 0.8.0's: what is typed put in first; 拆字 is u on full pinyin, from the number pad too
+    it('panelAndToggleCommands', 0, async () => harnessCase('KeySwipesHarness/panelAndToggleCommands', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes',
+        '@1\tfirst-up\nfull/a.up\tsymbols\nfull/s.up\tnumber_pad\nfull/d.up\tchaizi\nfull/f.up\tcandidate_reading']));
+      h.type('hao');
+      h.swipe('a', 0, UP);
+      const symbols = h.acts.board;
+      const first = field.text;
+      h.acts.showLayout('Text');
+      h.settle();
+      h.swipe('s', 0, UP);
+      const numbers = h.acts.board;
+      h.acts.chaizi();
+      h.settle();
+      const letters = h.acts.board;
+      const code = h.preedit();
+      h.acts.showLayout('Text');
+      h.swipe('f', 0, UP);
+      // the store answers in its own time
+      await h.until(() => optionIn(Typing.settingsNow().options, CANDIDATE_READING) === 'Pinyin', 5000);
+      h.close();
+      expect(symbols).assertEqual('Symbol');
+      expect(first).assertEqual('好');
+      expect(numbers).assertEqual('Number');
+      expect(letters).assertEqual('Text');
+      expect(code).assertEqual('u');
+    }));
+    // what is typed goes in first, as before every command
+    // @Uat("KB-392")
+    it('toggleCommandsCommitFirst', 0, async () => harnessCase('KeySwipesHarness/toggleCommandsCommitFirst', async () => {
+      const left: string[] = [];
+      for (const name of ['full_width', 'punctuation', 'candidate_reading', 'handwriting', 'floating']) {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.type('hao');
+        h.acts.command(name);
+        h.settle();
+        if (h.preedit() !== '' || field.text !== '好') {
+          left.push(`${name}: ${field.text}|${h.preedit()}`);
+        }
+        h.close();
+      }
+      expect(left.join(', ')).assertEqual('');
+    }));
+    // an address types its keys as they are, so nothing there opens 拆字
+    // @Uat("KB-391")
+    it('noChaiziInAnAddress', 0, async () => harnessCase('KeySwipesHarness/noChaiziInAnAddress', async () => {
+      const typed: string[] = [];
+      // the engine opens in a field that types Chinese
+      const h = await KeyboardHarness.typing(new FakeField());
+      for (const pattern of [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI]) {
+        const field = new FakeField(pattern);
+        h.switchField(field);
+        h.settle();
+        h.acts.chaizi();
+        h.settle();
+        typed.push(`${field.text}|${Typing.shown.said}`);
+      }
+      h.close();
+      const said = '|这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着';
+      expect(typed.join('\n')).assertEqual(`${said}\n${said}`);
+    }));
     // @Uat("KB-163")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb163
     it('swipeSelectUpALine', 0, async () => harnessCase('KeySwipesHarness/swipeSelectUpALine', async () => {

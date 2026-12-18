@@ -15,6 +15,8 @@ final class KeyboardPanels {
         let hide: () -> Void
         /// A setting changed: the field started anew with it.
         let restart: () -> Void
+        /// A setting changed with nothing typed: read again, the field and its board left as they are.
+        let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
         let hush: () -> Void
         /// What is typed goes in before a panel of its own opens.
@@ -369,6 +371,18 @@ final class KeyboardPanels {
         let on = !wordHintOn
         Shared.settings?.set(on, forKey: Self.wordHintKey)
         flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
+    }
+
+    /// The 候选词注音 command's: off, the style kept, or back on in it.
+    func flipCandidateReading() {
+        let key = "CandidateReading", lastKey = "candidate_reading_last"
+        let now = EngineOptions.set([key], in: Shared.settings)[key] ?? "Off"
+        let to = readingFlipped(now: now, last: Shared.settings?.string(forKey: lastKey) ?? "")
+        if to == "Off" { Shared.settings?.set(now, forKey: lastKey) }
+        Shared.settings?.set(to, forKey: key)
+        // a swipe's, on any board: the keys stay
+        host.reread()
+        turn.run { [host] in host.say("候选词注音：" + (["Pinyin": "拼音", "Zhuyin": "注音符号"][to] ?? "关"), nil) }
     }
 
     /// 按键音 or 振动 as the keys have it (the settings page's switch, Android's names), lit on the bar.

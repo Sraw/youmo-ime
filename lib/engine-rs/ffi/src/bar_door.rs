@@ -15,7 +15,9 @@ use youmo_board::calculation::{self, Worked};
 use youmo_board::expanded_layout::{self as expanded, Spans};
 use youmo_board::hide_swipe::{self, Does};
 use youmo_board::idle_bar::{self, Display, IdleBar};
+use youmo_board::im_keyboards::Layout;
 use youmo_board::key_gesture::{Event, GestureType};
+use youmo_board::letter_board::chaizi_key;
 use youmo_board::toolbar::{self, Button, Situation, ToolbarConfig};
 use youmo_engine::reading::ReadingStyle;
 
@@ -63,6 +65,11 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable)
         }
         46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
+        50 => o.text(toolbar::reading_flipped(&i.text(), &i.text())),
+        51 => {
+            let (im, kind) = (i.text(), Layout::ALL[i.number() as usize]);
+            o.number(chaizi_key(&im, kind, i.flag(), i.flag()).unwrap_or(-1))
+        }
         48 | 49 => {
             let (mode, system) = (i.text(), Some(i.flag()));
             if op == 48 {

@@ -2346,6 +2346,12 @@ export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;
 /** 按键音's or 振动's stored mode (FollowingSystem, Enabled, Disabled) a bar tap sets; systemOn the system's switch. */
 export const feedbackFlipped: (mode: string, systemOn: boolean) => string;
+
+/** The 候选词注音 command's CandidateReading: off, or back to [last]'s. */
+export const readingFlipped: (now: string, last: string) => string;
+
+/** The letter the 拆字 command picks on the keyboard [kind] (Layout's name); null where nothing opens it. */
+export const chaiziPick: (im: string, kind: string, on: boolean) => string | null;
 /** 按键音 or 振动 as the keys have it now (跟随系统 the system's switch, systemOn), lit on the bar. */
 export const feedbackOn: (mode: string, systemOn: boolean) => boolean;
 

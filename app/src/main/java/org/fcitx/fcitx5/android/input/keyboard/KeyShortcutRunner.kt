@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustShortcutCommands
 import org.fcitx.fcitx5.android.host.Retyping
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.clipboard.ClipboardWindow
 import org.fcitx.fcitx5.android.input.editing.InputConnectionEditor
 import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
@@ -31,13 +32,18 @@ import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 class KeyShortcutRunner(
     private val service: FcitxInputMethodService,
     private val windowManager: InputWindowManager,
-    private val tradSimp: () -> Unit,
+    /** A bar button's tap, which the command of its name is. */
+    private val press: (ToolbarButton) -> Unit,
     private val chooseKeyboard: () -> Unit,
     /** 🌐's tap. */
     private val switchInputMethod: () -> Unit,
     /** 🌐's long press. */
     private val chooseInputMethod: () -> Unit,
     private val voice: () -> Unit,
+    /** 符's tap. */
+    private val symbols: () -> Unit,
+    private val numberPad: () -> Unit,
+    private val candidateReading: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {
@@ -110,6 +116,7 @@ class KeyShortcutRunner(
     fun restore() = commands.restore()
 
     private fun passOn(command: KeyCommand) {
+        BUTTONS[command]?.let { return press(it) }
         when (command) {
             KeyCommand.Paste -> service.performContextMenuAction(android.R.id.paste)
             KeyCommand.Undo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true)
@@ -128,12 +135,18 @@ class KeyShortcutRunner(
             }
             KeyCommand.Emoji -> windowManager.attachWindow(PickerWindow.Key.Emoji)
             KeyCommand.Voice -> voice()
-            KeyCommand.TradSimp -> tradSimp()
+            KeyCommand.Symbols -> symbols()
+            KeyCommand.NumberPad -> numberPad()
+            KeyCommand.CandidateReading -> candidateReading()
             KeyCommand.ChooseKeyboard -> chooseKeyboard()
             KeyCommand.SwitchInputMethod -> switchInputMethod()
             // its menu opens as the swipe passes its threshold; a lift that got here without it, 🌐's picker
             KeyCommand.ChooseInputMethod -> chooseInputMethod()
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
+            // BUTTONS'
+            KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
+            // CommonKeyActionListener's, on the engine's thread
+            KeyCommand.Chaizi,
             // the field's commands are KeyShortcutCommands' own, never passed on
             KeyCommand.SelectAll, KeyCommand.Copy, KeyCommand.Cut, KeyCommand.Clear, KeyCommand.Restore,
             KeyCommand.FieldStart, KeyCommand.FieldEnd, KeyCommand.SelectToStart, KeyCommand.SelectToEnd,
@@ -144,6 +157,15 @@ class KeyShortcutRunner(
     }
 
     companion object {
+        /** The commands that are a tap of the toolbar's button. */
+        private val BUTTONS = mapOf(
+            KeyCommand.TradSimp to ToolbarButton.TradSimp,
+            KeyCommand.FullWidth to ToolbarButton.FullWidth,
+            KeyCommand.Punctuation to ToolbarButton.Punctuation,
+            KeyCommand.Handwriting to ToolbarButton.Handwriting,
+            KeyCommand.Floating to ToolbarButton.Floating,
+        )
+
         /** What was typed is typed again on the same alone, as the host does it. */
         fun keyboardOf(im: String): ImKeyboards.TypedWith =
             RustImKeyboards.typedWith(im, AppPrefs.getInstance().keyboard.imKeyboards(), EngineState.shuangpinScheme)

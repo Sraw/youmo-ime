@@ -556,7 +556,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private fun statusEntry(button: ToolbarButton) = statusEntries.firstOrNull { it.name == PanelActions.action(button) }
 
     /** A key's shortcut (KeyShortcutRunner). */
-    fun tradSimp() = tap(ToolbarButton.TradSimp)(view)
+    fun press(button: ToolbarButton) = tap(button)(view)
+
+    /** A key's shortcut (KeyShortcutRunner). */
+    fun toggleCandidateReading() = panelActions.toggleCandidateReading()
 
     /** A key's shortcut (KeyShortcutRunner). */
     fun chooseKeyboard() = panelActions.chooseKeyboard(view)

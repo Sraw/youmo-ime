@@ -132,6 +132,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** What tapping, double-tapping and swiping the theme's pet, wherever it stands, run ([PetActionStore]); not `hidden`, as [keyLists]. */
         val petActions = string(PET_ACTIONS, PetActionStore.HEADER)
 
+        /** The style 候选词注音 had as its quick command turned it off, which that turns back on. */
+        val lastCandidateReading = string("candidate_reading_last", "")
+
         /** Where the user dragged the pet ([PetSpotStore]), whatever the theme; not `hidden`, as [keyLists]. */
         val petSpots = string(PET_SPOTS, PetSpotStore.HEADER)
 

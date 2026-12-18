@@ -105,6 +105,7 @@ object LayoutCheck {
         "zhuyin" to "0.7.3", "luan17" to "0.7.3",
         // the bar's flags and actions: an older app reads neither the board nor them
         "expanded-bottom" to "0.7.3",
+        "commands-080" to "0.8.0",
     )
 
     /** Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it). */
@@ -242,6 +243,7 @@ object LayoutCheck {
         listOf("table-lookup", BoardOnly.BACKSPACE_TOP).filterTo(this) { usesFlag(layout, it) }
         // an older app reads the name as nothing: a dead key, no refusal
         if (actions(layout).any { it.second in COMMANDS_063 }) add("commands-063")
+        if (actions(layout).any { it.second in COMMANDS_080 }) add("commands-080")
         if (ownCells(layout).any { it is Slot && it.kind == LayoutReader.SCROLL }) add("scroll")
         if (layout.family == "number" && actions(layout).any { it.second == "panel-lock" }) add("number-lock")
         // a user's (a .theme's own stand in for the app's, which any app reads)
@@ -252,6 +254,11 @@ object LayoutCheck {
 
     private val COMMANDS_063 = setOf(
         "shortcut:switch_input_method", "shortcut:choose_input_method", "shortcut:select_to_start", "shortcut:select_to_end",
+    )
+
+    private val COMMANDS_080 = setOf(
+        "shortcut:symbols", "shortcut:number_pad", "shortcut:chaizi", "shortcut:full_width", "shortcut:punctuation",
+        "shortcut:candidate_reading", "shortcut:handwriting", "shortcut:floating",
     )
 
     private fun usesFlag(layout: Layout, flag: String): Boolean = conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }

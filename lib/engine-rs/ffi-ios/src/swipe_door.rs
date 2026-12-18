@@ -1,6 +1,7 @@
 //! 按键字符和快捷键 for the app: board's [SwipePage] (Android's `PopupOverridesFragment` without its views), its keys'
 //! long-press lists edited through [PopupEditor], each key's built-in list from the built-in board it is on.
 
+use crate::touch_door::DONE;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::key_lists::{ItemMark, KeyLists};
@@ -178,16 +179,22 @@ pub fn mark_places(on: Vec<bool>, positions: Vec<String>) -> Vec<MarkPlace> {
     places.into_iter().map(|(position, way)| MarkPlace { position: position.into(), way }).collect()
 }
 
-/// Every command a way can run, by its stored key, in the order offered.
+// those done here, and the one `stored`: another platform's is kept, and shown as what it is
+fn offered_here(commands: impl IntoIterator<Item = KeyCommand>, stored: Option<&str>) -> Vec<String> {
+    let commands = commands.into_iter().filter(|c| DONE.contains(c) || Some(c.key()) == stored);
+    commands.map(|c| c.key().to_string()).collect()
+}
+
+/// Every command a way can run, by its stored key, in the order offered; `stored` the way's own.
 #[uniffi::export]
-pub fn swipe_commands() -> Vec<String> {
-    KeyCommand::ALL.iter().map(|(_, key, _)| key.to_string()).collect()
+pub fn swipe_commands(stored: Option<String>) -> Vec<String> {
+    offered_here(KeyCommand::ALL.into_iter().map(|c| c.0), stored.as_deref())
 }
 
 /// The commands a scroll list's 加命令… offers.
 #[uniffi::export]
 pub fn scroll_commands() -> Vec<String> {
-    scroll_list_store::commands().into_iter().map(|c| c.key().to_string()).collect()
+    offered_here(scroll_list_store::commands(), None)
 }
 
 // the marks fcitx's Chinese punctuation turns (punc.mb.zh_CN): an item of one may be kept as it is
@@ -602,10 +609,10 @@ pub struct PetRow {
     pub command: Option<String>,
 }
 
-/// What a pet's gesture may run, in its picker's order.
+/// What a pet's gesture may run, in its picker's order; `stored` what it runs now.
 #[uniffi::export]
-pub fn pet_commands() -> Vec<String> {
-    youmo_board::pet_stores::offered().into_iter().map(|c| c.key().into()).collect()
+pub fn pet_commands(stored: Option<String>) -> Vec<String> {
+    offered_here(youmo_board::pet_stores::offered(), stored.as_deref())
 }
 
 // a function key's slot key has its long press under the key's name, where it has one
@@ -679,6 +686,19 @@ mod tests {
         now = e.settings();
         now.up = !now.up;
         assert!(!SwipeEditor::new(now, e.undo_step()).can_undo());
+    }
+
+    // a document proxy selects and undoes nothing, and 手写 and 悬浮键盘 are not here
+    #[test]
+    fn only_what_is_done_here_is_offered_and_one_stored_stays_shown() {
+        let offered = [swipe_commands(None), scroll_commands(), pet_commands(None)];
+        for key in ["handwriting", "floating", "select_all", "undo", "voice"] {
+            assert!(offered.iter().all(|l| !l.iter().any(|c| c == key)), "{key}: {offered:?}");
+        }
+        assert_eq!(offered[0].len(), DONE.len());
+        assert!(offered.iter().all(|l| l.iter().any(|c| c == "symbols")), "{offered:?}");
+        let here = |l: Vec<String>| l.contains(&"handwriting".to_string());
+        assert!(here(swipe_commands(Some("handwriting".into()))) && here(pet_commands(Some("handwriting".into()))));
     }
 
     #[test]
