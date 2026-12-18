@@ -2457,16 +2457,17 @@ resets it and ends the engine's window.
   Its labels are the whole clip's, tagged once by voice-eval, not the app's: on the phone the tagger sees only the
   window it is asked about (`VoicePolishStream.WINDOW`, 64 characters, nothing after it), so a clip longer than a window
   is scored with labels that saw more context than the app's would. The run's `tagged:` line counts those clips (`long=`).
-- `VoiceLive` (ime-core) keeps the closed segments and the one being said: joined with nothing where neither has a
+- The talk's post-processing is the voice crate's (`lib/engine-rs/voice`: `live.rs`, `polish.rs`, `numbers.rs`, `text.rs`,
+  `writing.rs`; the app runs only the tagger's model for it). `VoiceLive` keeps the closed segments and the one being said: joined with nothing where neither has a
   mark (a mark at a pause is the tagger's, its after and num heads: the owner's decision 2026-11-10; the tagger's
   training data, voice-eval `fusion_exp.py`'s `joined`, still has a 「，」 there, retraining is a later task), a
   space between English words or numbers in digits, and a segment that starts with a mark (the recognizer's context
   outliving the reset) ends the one before with it, not two marks in a row. 语音整理 is always on (no switch; `voice_polish` retired): its
   `VoicePolishStream` (K = 16, window 64) runs the polish tagger (`VoicePolisher`: ELECTRA-small int8 through
-  `OrtModel.runLongs`, `voice/polish-tagger.ort` + `.json`; outputs op, after and num) on the text as it grows,
+  `OrtModel.runLongs`, its ids and labels by the crate's `VoicePolishVocab`, `voice/polish-tagger.ort` + `.json`; outputs op, after and num) on the text as it grows,
   freezing each character's three labels once 16 characters follow. Numbers are the tagger's alone: adjacent
   characters of a num class not none (deleted ones skipped) are one run, written as its majority class by
-  `ChineseNumbers.written` (value, digits, date, time, money, percent, model, ratio; conversion only, no rules on
+  `numbers::written` (value, digits, date, time, money, percent, model, ratio; conversion only, no rules on
   whether; a time's 半, 刻, 整 and a bare hour stay characters: 8点半, 7点整, 8点; hour and minutes 10:15). `VoiceText.clean` (spaces, spelled letters, noise) runs after it. A tagger that fails to load, or
   fails at the end, leaves the raw recognized text typed, numbers in characters.
 - What is heard so far is the field's composing text (`FcitxInputMethodService.composeVoice`): voice's text is the
@@ -2546,7 +2547,7 @@ resets it and ends the engine's window.
   `VoiceOddsInput`), silero's `compute` scoring each window; a sensitivity hears speech at its threshold for 0.16 s.
   It shows silero alone: the base voice still types soft text the detector missed under −50 dB (`VoiceQuiet`'s SOFT),
   the enhanced one's cut needs 0.25 s.
-- 语音写法 (`VoiceWriting`, ime-core; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
+- 语音写法 (`writing.rs`; the file and the page's checks through engine-binding's `VoiceWriting`; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
   the end mark, over all `VoiceTalk` gives out (each part typed, the composing tail, `rest`, the card's `shown`), never
   over the heard text it keeps, which the raw text is matched against when the polish fails. 单位写成符号
   (`keyboard.voiceUnitSymbols`, off) writes the preset's units (毫克 mg … 摄氏度 ℃; no 度, 秒 or 百分之) right after a

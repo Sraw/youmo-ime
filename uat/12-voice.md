@@ -46,13 +46,13 @@
 - **前提**：B0-语音。
 - **操作**：按住空格说"二零零二年"，松开；再按住说"百分之五十七"，松开。再分别说"十二万三千""一百二十三万四千五百六十七"。
 - **预期**：框里是「2002年57%」（或中间带标点）；后两句写成「12.3万」「1234567」（万、亿后面还有数时最多两位小数，两位不够精确就写全）。整理模型加载失败或出错时（真机上难造，只在 JVM 测）：照识别的原样上屏、数字保持汉字，语音卡片或那一层上提示一次「语音整理没有生效」，之后同一原因不再提示（直到输入法进程重启）。口语钱数（「十二块五」）可能保持汉字，是已知问题。
-- **JVM**：`VoiceHoldUatTest.numbersAreWrittenInDigits`（识别出的「二零零二年」「百分之五十七」经整理模型的数字头（测试里的小标注器）和 ChineseNumbers 上屏为「2002年57%」；`aTaggerFailingTypesTheRawText`：整理失败时原样上屏「二零零二年」，卡片上提示「语音整理没有生效」，同一原因（出错、模型没加载）只提示一次（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；数字写法的细则（「二十四点半」「二十四点三十」「八点五」「三点两」照说的，「一九二点一六八」写作 192.168，十二万三千 → 12.3万、一百二十三万四千五百六十七 → 1234567）见 `ChineseNumbersTest.whatDoesNotReadAsItsKindStaysAsSaid`、`ChineseNumbersTest.moreAfterABigPlaceIsItsDecimalOfAtMostTwoPlaces`、`ChineseNumbersTest.digitsAreDigitByDigit`（`lib/ime-core`）；设备上不跑。听不听得出是 `~/voice-eval` 的基准。
+- **JVM**：`VoiceHoldUatTest.numbersAreWrittenInDigits`（识别出的「二零零二年」「百分之五十七」经整理模型的数字头（测试里的小标注器）和数字写法（Rust `numbers.rs`）上屏为「2002年57%」；`aTaggerFailingTypesTheRawText`：整理失败时原样上屏「二零零二年」，卡片上提示「语音整理没有生效」，同一原因（出错、模型没加载）只提示一次（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；数字写法的细则（「二十四点半」「二十四点三十」「八点五」「三点两」照说的，「一九二点一六八」写作 192.168，十二万三千 → 12.3万、一百二十三万四千五百六十七 → 1234567）见 Rust `what_does_not_read_as_its_kind_stays_as_said`、Rust `more_after_a_big_place_is_its_decimal_of_at_most_two_places`、Rust `digits_are_digit_by_digit`（`lib/engine-rs/voice`）；设备上不跑。听不听得出是 `~/voice-eval` 的基准。
 
 ### VO-07 [P1] 不是数字的不乱改
 - **前提**：B0-语音。
 - **操作**：按住空格说"这个电影十分有趣"，松开。再分别说"十全十美是不可能的""天慢慢一点一点黑下来了"。
 - **预期**：框里是「这个电影十分有趣」，"十分"没被写成 10 分。后两句照说的写：「十全十美」不写成「10全十美」，「一点一点」两个「一」都在。
-- **JVM**：`VoiceHoldUatTest.wordsWithNumeralsAreLeftAlone`（整理模型一个字都没标成数字时，「十分有趣」原样上屏（假识别器加一个什么都不标的小标注器，其后整条链是 App 的；`:app:testDebugUnitTest`））；`VoicePolishTest.aNumbersCharacterIsNeverDeletedNorAnIdiomMarkedANumber`（模型删数字的字不删、成语里标成数字的不转，和模型无关；`lib/ime-core`）。「十分」算不算数字由整理模型判断，在 voice-eval 的 `num-data/cases-N.tsv` 里量；设备上不跑。
+- **JVM**：`VoiceHoldUatTest.wordsWithNumeralsAreLeftAlone`（整理模型一个字都没标成数字时，「十分有趣」原样上屏（假识别器加一个什么都不标的小标注器，其后整条链是 App 的；`:app:testDebugUnitTest`））；Rust `a_numbers_character_is_never_deleted_nor_an_idiom_marked_a_number`（模型删数字的字不删、成语里标成数字的不转，和模型无关；`lib/engine-rs/voice`）。「十分」算不算数字由整理模型判断，在 voice-eval 的 `num-data/cases-N.tsv` 里量；设备上不跑。
 
 ### VO-08 [P1] 中英夹杂
 - **前提**：B0-语音。
@@ -64,7 +64,7 @@
 - **前提**：B0-语音。
 - **操作**：按住空格，只咳嗽一声，松开；再按住空格，什么都不说，听 3 秒房间里的底噪，松开。
 - **预期**：两次都显示"没有听清"，框里为空（小声也听得出的增益不把底噪抬成字）。
-- **JVM**：`VoiceHoldUatTest.aCoughTypesNothing`（识别器把噪声写成「嗯。」这类：显示「没有听清」，不上屏（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；咳嗽这一步设备上不跑。VAD 和模型对咳嗽的反应是声学的，由 `~/voice-eval` 的 noise 集（`noise_app.py`）量：识别成「咳咳咳」「哼哼哼」「Huh,」「Ah」的也不打字（`VoiceTextTest.mouthNoisesTypeNothing`）。
+- **JVM**：`VoiceHoldUatTest.aCoughTypesNothing`（识别器把噪声写成「嗯。」这类：显示「没有听清」，不上屏（假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的；`:app:testDebugUnitTest`））；咳嗽这一步设备上不跑。VAD 和模型对咳嗽的反应是声学的，由 `~/voice-eval` 的 noise 集（`noise_app.py`）量：识别成「咳咳咳」「哼哼哼」「Huh,」「Ah」的也不打字（Rust `mouth_noises_type_nothing`）。
 - **模拟器**：只跑第二步：按住 6 s，一直播 `room-long`（10 s 粉红噪声，约 −60 dBFS，两端 50 ms 淡入淡出；数字静音测不到增益），边播边抬手，不上屏，抬手后显示过「没有听清」；调试日志里 env 峰值要在 −70 到 −50 dBFS 之间。再按住 6 s 播 `noise-throat`（一声清嗓子，FSD50K 的 cough-240276，第 3 响的窗口 −30 dBFS，前后各 0.5 s 静音；识别器写出「咳咳咳咳咳咳」；离线按这段片段本身、8 个窗口落点算，silero v6.3 在 0.35、最短人声 0.16 s 下一个人声窗都没有，v5 也没有。golden 的 `cough-fsd` 是同一声，但叠在白噪声 −66 dBFS 上，8 个落点里有 1 个出 9 个人声窗、会打字；底噪 −60 时 8 个里 4 个：屋里有底噪时这声清嗓子可能上屏，本例前后是数字静音，不在边缘上），不上屏，`voice segments:` 一行的 `dropped` 至少 1（识别器写出了字、被 VoiceQuiet 当成噪声拦下：VoiceQuiet 被去掉时本例失败；2026-11-27 模拟器上试的四段噪声里，三段 FSD50K 的咳嗽和清嗓子两次都拦下 1 到 3 段，DEMAND 公交车噪声的两段（golden 的 noise-26 和原来的 noise-bus）识别器在模拟器上 6 次只出字 1 次）。两次的 `voice capture:` 一行 `vadWindows` 都要大于 0（APK 里的 silero 没加载上时一律上屏，别的用例看不出来）。
 
 ### VO-10 [P1] 屏蔽的词不出现在语音结果里
@@ -216,7 +216,7 @@
 - **前提**：B0-语音，多行的「句子」框（textarea）。
 - **操作**：点工具栏上的麦克风，连着说几句（中间正常停顿），比如"今天天气很好 我们出去走走 晚上回来吃饭"，说的时候看框里，等最后几个字显示出来再点麦克风结束（点了只上屏已经显示的）。
 - **预期**：说着的时候，前面已经定下来的句子变成普通文字（没有下划线），只有最后还在变的一段带下划线；结束后整段是说的话，没有重复、没有漏字，句末按输入框加不加句号（只在结束时加）。说着的时候点框里别的位置：带下划线的那段撤掉，接着说的从新位置开始，结束后不重复。在聊天框里说着时应用把框清空（发出去了）：已经说过的不会再上屏一遍；接着说下去，新的一句从头开始，开头没有「，」，发出去的部分（包括还没说完的那一段里已经说过的字）不再上屏。一分钟没说话自动结束时整理失败（退回原文）也只补后面的，不重复；已经用数字上屏的（如「3个苹果」「50%」「8:05」，原文是汉字）后整理失败也一样。说着的时候转屏或切深色模式（键盘的 View 重建）：结束后整段只出现一次。
-- **JVM**：`VoiceTapUatTest.whatIsSettledIsTypedAsItIsSaid`（一段话在下一段开始前整段待定，下一段一来前一段连标点上屏，最后只补剩下的、句号只在结束时加）、`VoiceTapUatTest.polishedTheFrozenPartIsTypedAsItIsSaid`（语音整理冻结的部分边说边上屏）、`VoiceTapUatTest.polishedThenThePolishFailingAtTheEndOnlyWhatFollowsIsTyped`（已上屏「我到了。」，一分钟没说话自动结束时整理失败、原文「嗯我到了马上走」，只补「马上走」）、`VoiceTapUatTest.underEnglishWhatIsSaidIsTypedOnce`（英文输入法：结束时不把待定文字原地定成文字再上屏一遍）、`VoiceTapUatTest.theCursorMovedWhileTalkingTheTailComposesWhereItWent`、`VoiceTapUatTest.whatTheAppSentIsNotTypedAgain`（说着时框被清空，结束后框还是空的）、`VoiceTapUatTest.whatTheAppRewroteIsNotTypedAgainTheTalkGoesOn`、`VoiceTapUatTest.afterTheAppSentItWhatIsSaidNextStartsAfresh`、`VoiceTapUatTest.afterTheAppSentMidSegmentWhatThePolishRewroteIsNotTypedAgain`（发出去后接着说：新的一句从头开始，不带「，」，整理改写过的尾巴不再上屏）、`VoiceHoldUatTest.afterTheAppSentWhileHoldingWhatIsSaidNextStartsAfresh`（按住说时发送，框清空，restartInput 与否都一样）、`VoiceTapUatTest.afterTheAppSentWhatTheRecognizerHeardBeforeItKnewIsNotLost`、`VoiceTapUatTest.afterTheAppSentTheLastUtterancesTextAtTheEndTypesNothing`、`VoiceLiveTest.segmentsJoinedWithNothingWhereTheyHaveNoMark`（段与段之间不再自动加「，」，停顿处的标点由整理模型定）、`VoiceLiveTest.digitsAcrossAPauseStayOneNumberWhenTheTaggerSaysSo`、`VoiceTapUatTest.theViewsMadeAnewWhileTalkingTheTailIsTypedOnce`（说着时转屏、换主题：重建 View 时撤掉待定的尾巴，结束后只上屏一次）、`VoiceLiveTest`；上面的 `VoiceTapUatTest` 等用假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的（`:app:testDebugUnitTest`）；真机上照"操作"跑一遍（整理冻结的时机看真的模型；微信里发送后框清空；转屏：`adb shell settings put system user_rotation 1`）。
+- **JVM**：`VoiceTapUatTest.whatIsSettledIsTypedAsItIsSaid`（一段话在下一段开始前整段待定，下一段一来前一段连标点上屏，最后只补剩下的、句号只在结束时加）、`VoiceTapUatTest.polishedTheFrozenPartIsTypedAsItIsSaid`（语音整理冻结的部分边说边上屏）、`VoiceTapUatTest.polishedThenThePolishFailingAtTheEndOnlyWhatFollowsIsTyped`（已上屏「我到了。」，一分钟没说话自动结束时整理失败、原文「嗯我到了马上走」，只补「马上走」）、`VoiceTapUatTest.underEnglishWhatIsSaidIsTypedOnce`（英文输入法：结束时不把待定文字原地定成文字再上屏一遍）、`VoiceTapUatTest.theCursorMovedWhileTalkingTheTailComposesWhereItWent`、`VoiceTapUatTest.whatTheAppSentIsNotTypedAgain`（说着时框被清空，结束后框还是空的）、`VoiceTapUatTest.whatTheAppRewroteIsNotTypedAgainTheTalkGoesOn`、`VoiceTapUatTest.afterTheAppSentItWhatIsSaidNextStartsAfresh`、`VoiceTapUatTest.afterTheAppSentMidSegmentWhatThePolishRewroteIsNotTypedAgain`（发出去后接着说：新的一句从头开始，不带「，」，整理改写过的尾巴不再上屏）、`VoiceHoldUatTest.afterTheAppSentWhileHoldingWhatIsSaidNextStartsAfresh`（按住说时发送，框清空，restartInput 与否都一样）、`VoiceTapUatTest.afterTheAppSentWhatTheRecognizerHeardBeforeItKnewIsNotLost`、`VoiceTapUatTest.afterTheAppSentTheLastUtterancesTextAtTheEndTypesNothing`、Rust `segments_joined_with_nothing_where_they_have_no_mark`（段与段之间不再自动加「，」，停顿处的标点由整理模型定）、Rust `digits_across_a_pause_stay_one_number_when_the_tagger_says_so`、`VoiceTapUatTest.theViewsMadeAnewWhileTalkingTheTailIsTypedOnce`（说着时转屏、换主题：重建 View 时撤掉待定的尾巴，结束后只上屏一次）；上面的 `VoiceTapUatTest` 等用假识别器在 sherpa-onnx 处把识别结果交给真的 VoiceSession，其后整条链是 App 的（`:app:testDebugUnitTest`）；真机上照"操作"跑一遍（整理冻结的时机看真的模型；微信里发送后框清空；转屏：`adb shell settings put system user_rotation 1`）。
 
 ### VO-30 [P1] 点麦克风说话时换输入框、收起键盘
 - **前提**：B0-语音。
@@ -247,13 +247,13 @@
 - **前提**：B0-语音（**语音输入 → 句末句号** 是默认的"按输入框"）。
 - **操作**：在测试页的「聊天」框、「搜索」框（单行）、多行的「句子」框里各长按空格说"嗯 我到了"，松开；再说"你到了吗"；在句子框里再说"我已经到公司楼下了"、"二零二六"和英文的"OK"。把 **语音输入 → 句末句号** 改成"照说的保留（单行框仍不加）"、再改成"都不加"，在三个框里各说一遍"我到了"，句子框里再说一遍"OK"。
 - **预期**：口头禅「嗯」不上屏。默认时：聊天框里是「我到了」（句号去掉）、「你到了吗？」（问号保留）；搜索框里句末不带任何标点（「我到了」「你到了吗」）；句子框里长句照说的「我已经到公司楼下了。」，一次只说五个字以内的「我到了」或只有数字的「2026」，句末不加句号（边说边上屏的长段落最后一句短，仍带句号）；说的英文短回复也一样，是「OK」，不是「OK.」或「OK。」。"照说的保留（单行框仍不加）"时聊天框、句子框都是「我到了。」（短句也照说的保留），句子框里的 OK 照识别出来的保留（加了句号就是「OK.」），搜索框仍不带标点；"都不加"时三个框都是「我到了」，OK 也不带句号。
-- **JVM**：`VoicePolishTest.appliesAsPython`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/ime-core`）；真机上照"操作"跑一遍（真的模型）。
+- **JVM**：Rust `norms_applies_and_freezes_as_python`（语音整理去掉口头禅、加标点，和评测脚本逐字一致；`lib/engine-rs/voice`）；真机上照"操作"跑一遍（真的模型）。
 
 ### VO-36 [P1] 英文听写的标点是英文的
 - **前提**：B0-语音。
 - **操作**：长按空格说 "Yes, I know."，松开；再长按空格说"我买了 iPhone，很好用"，松开。
 - **预期**：框里是「Yes, I know.」：逗号和句号是半角 `,` `.`，逗号后有空格；没有「，」「。」，也没有「。。」。中文句里英文词后面说的全角逗号保持全角（「我买了iPhone，很好用」）。
-- **JVM**：`VoicePolishTest.aMarkKeepsTheWidthTheRecognizerWroteItIn`（半角、全角照识别器写的）、`VoicePolishTest.nothingIsWrittenAfterAFullStop`（句号后不再加，没有「。。」）（`lib/ime-core`）；设备上不跑（还没有英文整句的语音片段）。
+- **JVM**：Rust `a_mark_keeps_the_width_the_recognizer_wrote_it_in`（半角、全角照识别器写的）、Rust `nothing_is_written_after_a_full_stop`（句号后不再加，没有「。。」）（`lib/engine-rs/voice`）；设备上不跑（还没有英文整句的语音片段）。
 
 ### VO-38 [P1] 同音的字换成你的词
 <!-- learning: 060-voice-userdict.md；用户 2026-11-10 定「同意你语音的方案」 -->
@@ -466,7 +466,7 @@
 - **前提**：B0-语音（两种语音包都一样）。
 - **操作**：按住空格说"这个东西可能有两三种可能吧"，松开；删光，说"可能可能可能是这样"。
 - **预期**：第一次两个「可能」都在；第二次紧挨着的重复删掉，只剩一个「可能」。「嗯」「啊」这类声音再说一遍照样删。
-- **JVM**：ime-core `VoicePolishTest.aWordSaidAgainApartIsKeptAStutterStillGoes`（20 个字以内说过、中间隔着不是声音的字的保留，前一遍被删了也保留；叠词「妈妈」、A不A「喜欢不喜欢」保留；紧挨着的、两份并排里的、中间只隔「嗯」的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`；`youmo-eval voice-post --source tagged --guard off|on` 量整个守卫（F2-1000：增强包 blk12 写法 CER 14.30 → 13.92%，基础包 14.15 → 13.67%）。设备上手工跑。
+- **JVM**：Rust `a_word_said_again_apart_is_kept_a_stutter_still_goes`（20 个字以内说过、中间隔着不是声音的字的保留，前一遍被删了也保留；叠词「妈妈」、A不A「喜欢不喜欢」保留；紧挨着的、两份并排里的、中间只隔「嗯」的、声音、超过 20 个字的照删；第一次出现在上一个窗口里也认得）；Rust `a_sentence_said_again_after_a_stop_or_a_pause_is_kept`；`youmo-eval voice-post --source tagged --guard off|on` 量整个守卫（F2-1000：增强包 blk12 写法 CER 14.30 → 13.92%，基础包 14.15 → 13.67%）。设备上手工跑。
 
 ### VO-69 [P1] 增强语音包：识别没写句末标点时补上
 - **前提**：同 VO-60；**语音输入 → 句末句号** 先用默认「按输入框」，再改成「照说的保留」。
@@ -490,7 +490,7 @@
 - **前提**：B0-语音；`uat/fixtures/voice-writing.txt` 放进手机的「下载」（三行：`微信<Tab>WeChat`、`微 信<Tab>x`、`公斤<Tab>kg<Tab>数字后`）。
 - **操作**：**语音输入 → 语音写法 → ⋮ → 导入**，选这个文件，看确认框，点确定；看列表；回到「普通文本」框按住空格说"发微信给我"，再点麦克风说三遍（每遍中间停 2.5 秒）。两种语音包各跑一遍。再点 **+** 加一条说法带空格的（「微 信」），看提示；**⋮ → 导出** 存一份看内容。
 - **预期**：确认框写「新增 2 条，更新 0 条，跳过 1 行」，下面「第 3 行「微 信	x」：说法里不能有空格和标点」；列表里「微信 → WeChat」和「公斤 → kg」（下面一行「只在数字后面换」）。说出来是「发WeChat给我」，点麦克风说的三句也都是（三句都留着），说着时不出现「微信」。基础语音包要识别器把三句分成三段（`voice talk:` 的 `kept=3`）才算数，没有 `voice talk:` 一行算失败：停得太短连成一段时，同一段里说两遍算口吃、删掉一遍，这是规定如此，不算失败。在这一页改了写法以后很快离开、回来再改再离开，存下的是最后一次改的；存不进去（比如手机没空间）时提示存失败，这一页仍显示没存进去的那些，下次离开这一页时再存一次（只在 JVM 上断言）。加的那条在说法框下提示「说法里不能有空格和标点」、不加进去。导出的文件第一行 `# youmo-voice-writing 1`，后面一行一条。手机上的文件有读不懂的行时（新版本存的、手改坏的），那几行不用、其余照常，键盘上方提示一次，这一页顶上写着有几行读不懂；新版本存的这一页不打开、不写（只在 JVM 上断言）。**备份全部** 带着它，从旧备份（0.7.0 以前）恢复后没有语音写法（只在 JVM 上断言，和 WD-55 的生僻字屏蔽同一套备份规则）。
-- **JVM**：`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、`VoicePolishRepeatTest.aSentenceSaidAgainAfterAStopOrAPauseIsKept`／／；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.savesOneAfterAnotherGoInAsMade`（连着离开几次，留下的是最后一次改的）、`.aSaveThatFailedIsMadeAgainAtTheNextLeave`（存失败时提示，下次离开再存）、`VoiceTapUatTest.whatIsSaidIsWrittenByTheRulesTheListenerHandedOver`（说出来的按交给识别那边的写法换）、`VoiceWritingPageUatTest.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
+- **JVM**：`.aRuleIsCheckedAsTheFileAndThePageKeepIt`、`.theFileReadsBackAsWritten`、`.linesThatDoNotReadAreSkippedAndKeptTheRestRead`、`.aLaterVersionReadsAsNone`、`.atMostSoManyRules`、`.anImportReplacesTheSameSaidAndAddsTheRestTillFull`、Rust `a_sentence_said_again_after_a_stop_or_a_pause_is_kept`／／；app `VoiceWritingManagerTest`（写了读回来、读不懂的行留着、新版本的不写）、`VoiceWritingPageUatTest.aRuleIsEditedAndDeletedInItsDialog`、`.savesOneAfterAnotherGoInAsMade`（连着离开几次，留下的是最后一次改的）、`.aSaveThatFailedIsMadeAgainAtTheNextLeave`（存失败时提示，下次离开再存）、`VoiceTapUatTest.whatIsSaidIsWrittenByTheRulesTheListenerHandedOver`（说出来的按交给识别那边的写法换）、`VoiceWritingPageUatTest.aLaterVersionsFileIsNotOpened`（新版本存的：提示后退出这一页，文件不变）、`.theKeyboardSaysOnceWhatDoesNotRead`（读不懂几行、新版本的、读不了的，键盘上方各提示一次）、`.aSaveTheFileTimeMissesIsReadAll`、`.theFlagWrittenInTraditionalCharactersReadsAndIsWrittenBackSimplified`、`.theHeaderIsFoundUnderCommentsAndLinesNotReadAreKeptAsTheyWere`、`UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories`／`.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay`（`data/voice/writing.txt` 跟着备份走）；模拟器上跑导入和说。
 
 ### VO-73 [P1] 增强语音包：只有底噪不打字
 - **前提**：同 VO-60。

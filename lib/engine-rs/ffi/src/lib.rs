@@ -40,6 +40,7 @@ mod swipe_door;
 mod text;
 mod touch_door;
 mod voice_door;
+mod voice_text_door;
 mod words_door;
 
 #[cfg(test)]
