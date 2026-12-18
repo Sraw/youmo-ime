@@ -696,7 +696,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-win-common 的 `task::tests`（在 Windows 上）。
 
 ### HK-W67 [P0] Windows：开着程序升级、装旧版、原样再装一遍
-- **前提**：B0-Windows（用安装包装的旧一个版本），学过几个词；记事本和 Edge 开着、都打过字。
+- **前提**：B0-Windows（用安装包装的旧一个版本），学过几个词；记事本和 Edge 开着、都打过字；没装过开发版，或装过但之后注销过（开发版的引擎开着时新文本服务不认它，这个会话到注销都打不了中文）。
 - **操作**：装新版；不关那两个程序接着打字；新开一个记事本打字；重启，登录后一个字都没打就再升级一次。再装回旧版，再把同一个安装包装两遍。
 - **预期**：两个程序不崩，几秒内接着能打中文（不用等 30 秒）；旧引擎自己结束，只剩新文件夹里的那个；学到的词和设置都在；任务栏上一直是输入法的图标，不变成「简体」两个字；重启后 `Program Files\Youmo` 里只剩一个版本的文件夹。
 - **Rust**：youmo-win-common 的 `installed::tests`（在 Windows 上）。
@@ -723,8 +723,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W72 [P0] Windows：别的用户在 `\Youmo` 里放了任务，卸载照样做完，引擎照样起来
 - **前提**：B0-Windows（用安装包装的）；另有一个标准用户 B。
-- **操作**：没装时（`\Youmo` 还不存在，由 B 建出来）和装过之后各做一次：以 B 的身份 `schtasks /create /tn \Youmo\x /tr notepad /sc once /st 23:59`，再以 B 的身份建 `\Youmo\Engine-<另一个用户的 SID>`（principal 写 B）；装一遍；登录那个用户打字；卸载。
-- **预期**：装好后 `\Youmo` 的所有者是 Administrators（B 先建的那个连同里面的任务被删掉重建）；`Engine-<那个用户>` 的运行身份是那个用户本人，B 改不了也删不了它；那个用户登录后引擎自己起来、能打中文；卸载做完，`\Youmo` 文件夹和里面 B 放的任务都没有了，应用列表里也没有了。
+- **操作**：没装时（`\Youmo` 还不存在，由 B 建出来）和装过之后各做一次：以 B 的身份 `schtasks /create /tn \Youmo\x /tr notepad /sc once /st 23:59` 和 `/tn \Youmo\a\b`（文件夹里再套一个文件夹），再以 B 的身份建 `\Youmo\Engine-<另一个用户的 SID>`（principal 写 B）；装一遍；登录那个用户打字；卸载。
+- **预期**：装好后 `\Youmo` 的所有者是 Administrators（B 先建的那个连同里面的任务和文件夹被删掉重建；删不掉时安装程序说文件夹被另一个用户占着、要删哪个文件夹，什么都不改）；`Engine-<那个用户>` 的运行身份是那个用户本人，B 改不了也删不了它；那个用户登录后引擎自己起来、能打中文；卸载做完，`\Youmo` 文件夹和里面 B 放的任务都没有了，应用列表里也没有了。
 - **Rust**：youmo-win-common 的 `task::tests::every_task_in_the_folder_goes_with_it_whoever_made_it`、`only_a_users_sid_is_one_a_task_is_made_for`、`a_folder_a_user_made_first_is_made_anew`（在 Windows 上）。
 
 ### HK-W73 [P0] Windows：注册表少了东西、任务计划程序停着，卸载照样做完
