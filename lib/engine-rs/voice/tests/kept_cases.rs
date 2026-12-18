@@ -8,7 +8,7 @@ mod common;
 
 use common::{golden, tags};
 use youmo_voice::jtext::Text;
-use youmo_voice::live::VoiceLive;
+use youmo_voice::live::{self, VoiceLive};
 use youmo_voice::numbers::{self, Kind};
 use youmo_voice::polish::{self, Labels, NoTagger, Tagger, VoicePolishStream, VoicePolishTags};
 use youmo_voice::text;
@@ -390,4 +390,458 @@ fn digits_across_a_pause_stay_one_number_when_the_tagger_says_so() {
     live.closed(&t("一二三四五"), false, &mut tagger);
     live.closed(&t("六七"), false, &mut tagger);
     assert_eq!(live.finish(&mut tagger).flatten().map(|t| s(&t)).as_deref(), Some("1234567"));
+}
+
+fn stream_of(tags: VoicePolishTags, freeze_after: usize, window: usize, add_marks: bool) -> VoicePolishStream {
+    VoicePolishStream::with_window(tags, freeze_after, window, true, add_marks)
+}
+
+fn shown(stream: &mut VoicePolishStream, raw: &str, tagger: &mut dyn Tagger) -> (String, String) {
+    let (a, b) = stream.update(&t(raw), &[], tagger).unwrap();
+    (s(&a), s(&b))
+}
+
+fn pair(a: &str, b: &str) -> (String, String) {
+    (a.to_string(), b.to_string())
+}
+
+// the model's worst: every number character but 点 a number
+fn every_number(w: &[u32]) -> Labels {
+    Labels {
+        op: vec![0; w.len()],
+        after: vec![0; w.len()],
+        num: w
+            .iter()
+            .map(|&c| i32::from(c != '点' as u32 && polish::NUMBER_CHARS.chars().any(|n| n as u32 == c)))
+            .collect(),
+    }
+}
+
+// @Uat("VO-38")
+#[test]
+fn the_users_words_voice_put_in_are_no_number() {
+    let with = |words: &[&str], raw: &str| {
+        let mut stream = VoicePolishStream::new(num_tags(), true, true);
+        stream.words = words.iter().map(|w| t(w)).collect();
+        finished(&mut stream, raw, &mut By(every_number))
+    };
+    // none put in: numbers, as the model says
+    assert_eq!(with(&[], "十一郎有三个"), "11郎有3个");
+    // 十一郎 put in: as it is, the number after it still one
+    assert_eq!(with(&["十一郎"], "十一郎有三个"), "十一郎有3个");
+    assert_eq!(with(&["一帆"], "一帆说了三遍"), "一帆说了3遍");
+    // a word put in once the stream began: read as the talk puts them in
+    let mut stream = VoicePolishStream::new(num_tags(), true, true);
+    let _ = stream.update(&t("好"), &[], &mut By(every_number));
+    stream.words.push(t("十一郎"));
+    assert_eq!(finished(&mut stream, "好十一郎来了", &mut By(every_number)), "好十一郎来了");
+    // a word put in that is cut by a window's start: still kept
+    let raw = format!("{}十一郎{}", "好".repeat(28), "好".repeat(70));
+    assert_eq!(with(&["十一郎"], &raw), raw);
+}
+
+#[test]
+fn a_hotwords_digits_are_never_deleted() {
+    let tags = tags(&golden());
+    // the vocabulary has ASCII digits 1–8 alone (0 and 9 are <unk>): digits the recognizer wrote are kept
+    let deletes_digits = |raw: &str| {
+        let mut tagger = By(|w: &[u32]| {
+            let op = w.iter().map(|&c| if (0x30..=0x39).contains(&c) || c == '嗯' as u32 { DEL } else { 0 }).collect();
+            labels(op, vec![0; w.len()])
+        });
+        finished(&mut VoicePolishStream::new(tags.clone(), true, true), raw, &mut tagger)
+    };
+    assert_eq!(deletes_digits("嗯我想买一个iPhone15"), "我想买一个iPhone15");
+    assert_eq!(deletes_digits("我住在3号楼2单元"), "我住在3号楼2单元");
+    assert_eq!(deletes_digits("嗯在B站2233看到的"), "在B站2233看到的");
+    // a digit's replacement still applies: only deleting it is undone
+    let two = polish::norm(&t("2个"));
+    let mut op = vec![tags.ops.iter().position(|o| *o == t("两")).unwrap() as i32, 0];
+    let mut after = vec![0; 2];
+    tags.guarded(&two, &mut op, &mut after, None, &[], &[], None);
+    assert_eq!(applied(&tags, &two, &op, &after, None), "两个");
+}
+
+// Fun-ASR writes some numbers in digits itself: the characters next to them are no part of a number the tagger marks
+#[test]
+fn characters_next_to_the_recognizers_digits_stay_as_said() {
+    let num_tags = num_tags();
+    let guarded_num = |raw: &str, marked: &str| {
+        let text = polish::norm(&t(raw));
+        let (mut op, mut after) = (vec![0; text.len()], vec![0; text.len()]);
+        let mut num: Vec<i32> = raw.chars().map(|c| i32::from(marked.contains(c))).collect();
+        num_tags.guarded(&text, &mut op, &mut after, Some(&mut num), &[], &[], None);
+        applied(&num_tags, &text, &op, &after, Some(&num))
+    };
+    assert_eq!(guarded_num("3十个人", "3十"), "3十个人");
+    assert_eq!(guarded_num("十5个", "十5"), "十5个");
+    assert_eq!(guarded_num("3个和二十个", "3二十"), "3个和20个");
+    assert_eq!(guarded_num("2002年", "2002"), "2002年");
+    // digits ending the frozen part before it count too
+    let text = polish::norm(&t("十个"));
+    let mut num = vec![1, 0];
+    num_tags.guarded(&text, &mut [0, 0], &mut [0, 0], Some(&mut num), &polish::norm(&t("3")), &[], None);
+    assert_eq!(num, vec![0, 0]);
+}
+
+#[test]
+fn fun_marks_stripped_leave_what_the_tagger_reads() {
+    assert_eq!(s(&polish::unmarked(&t("他说：“好的。”我们走吧！"))), "他说好的我们走吧");
+}
+
+// the tagger trained on text without marks: with add_marks off it reads Fun-ASR's text without them, and Fun's marks are
+// typed
+#[test]
+fn without_add_marks_the_recognizers_marks_are_written_in_place_of_the_taggers() {
+    let read = std::cell::RefCell::new(Vec::<String>::new());
+    // 嗯 deleted, 。 after 了 (never written here), 二零二六 a date
+    let mut tagger = By(|w: &[u32]| {
+        read.borrow_mut().push(w.iter().map(|&c| char::from_u32(c).unwrap()).collect());
+        Labels {
+            op: w.iter().map(|&c| if c == '嗯' as u32 { DEL } else { KEEP }).collect(),
+            after: w.iter().map(|&c| if c == '了' as u32 { 2 } else { 0 }).collect(),
+            num: w.iter().map(|&c| if "二零六".chars().any(|n| n as u32 == c) { 3 } else { 0 }).collect(),
+        }
+    });
+    let stream = || stream_of(num_tags(), 2, 8, false);
+    // the tagger reads no mark; Fun's comma stays, the tagger's 。 is not written
+    assert_eq!(finished(&mut stream(), "我到了，二零二六年见。", &mut tagger), "我到了，2026年见。");
+    assert!(read.borrow().iter().all(|w| !w.contains(['，', '。'])), "{:?}", read.borrow());
+    // a deleted sound's mark at the start goes, inside it is one mark
+    assert_eq!(finished(&mut stream(), "嗯，我，嗯，想", &mut tagger), "我，想");
+    assert_eq!(finished(&mut stream(), "我们走吧。嗯，好的", &mut tagger), "我们走吧。好的");
+    assert_eq!(finished(&mut stream(), "今天很好，嗯。", &mut tagger), "今天很好。");
+    // an English word's ASCII mark stays ASCII
+    assert_eq!(finished(&mut stream(), "OK, 好的", &mut tagger), "OK,好的");
+    // a point between sentences is a mark with its space, inside a number or e.g part of it
+    assert_eq!(finished(&mut stream(), "OK. Thanks.", &mut tagger), "OK. Thanks.");
+    assert_eq!(finished(&mut stream(), "Windows 11. Next", &mut tagger), "Windows 11. Next");
+    assert_eq!(finished(&mut stream(), "3.5个e.g", &mut tagger), "3.5个e.g");
+    // a spaced ... is one 「…」 as the tagger reads it, the number's point after it still the number's
+    let r = VoicePolishTags::read(&t("等等. .. 3.5个"), true);
+    assert_eq!(r.text.iter().map(|&c| char::from_u32(c).unwrap()).collect::<String>(), "等等3.5个");
+    assert_eq!(s(&r.marks.unwrap()[1]), "…");
+    // what is not frozen shows with its marks, the frozen part counted without them
+    let mut st = stream();
+    assert_eq!(shown(&mut st, "我到，了吗？", &mut tagger), pair("我到，", "了吗？"));
+    assert_eq!(shown(&mut st, "我到，了吗？你，好", &mut tagger), pair("我到，了吗？", "你，好"));
+    assert_eq!(s(&st.frozen_prefix(&t("我到，"))), "我到，");
+    // a mark changed inside the frozen part shows changed
+    let mut st = stream();
+    let _ = st.update(&t("我到，了吗？你好"), &[], &mut tagger);
+    assert_eq!(shown(&mut st, "我到、了吗？你好", &mut tagger), pair("我到、了吗？", "你好"));
+}
+
+#[test]
+fn the_space_between_two_english_words_is_kept_polished() {
+    let tags = tags(&golden());
+    let raw = t("用 Google Maps 和 3 D 打印");
+    let normed = polish::norm(&raw);
+    let spaced = polish::spaces(&raw, &normed);
+    // before M and D only: a space beside a Chinese character is not one between words
+    let at: String = (0..normed.len()).filter(|&i| spaced[i]).map(|i| char::from_u32(normed[i]).unwrap()).collect();
+    assert_eq!(at, "MD");
+    let keep = vec![0; normed.len()];
+    assert_eq!(s(&tags.apply(&normed, &keep, &keep, Some(&spaced), None, None, None, false)), "用Google Maps和3 D打印");
+    // a word deleted before: no space at the start
+    let mut op = keep.clone();
+    op[1..=6].fill(DEL);
+    assert_eq!(s(&tags.apply(&normed, &op, &keep, Some(&spaced), None, None, None, false)), "用Maps和3 D打印");
+}
+
+#[test]
+fn adjacent_marked_characters_are_one_number_of_their_most_class() {
+    let num_tags = num_tags();
+    let text = cps("涨了百分之三点五共十二个");
+    let none = vec![0; text.len()];
+    // 百分之三点五 percent but 五 value: most are percent
+    assert_eq!(applied(&num_tags, &text, &none, &none, Some(&classes("..666661.11."))), "涨了3.5%共12个");
+    // a mark after a character ends the number there: two runs, 点五 no number
+    let mut after = none.clone();
+    after[5] = 1;
+    assert_eq!(applied(&num_tags, &text, &none, &after, Some(&classes("..666661.11."))), "涨了3%，点五共12个");
+    assert_eq!(applied(&num_tags, &text, &none, &none, None), "涨了百分之三点五共十二个");
+    assert!(std::panic::catch_unwind(|| applied(&num_tags, &text, &none, &none, Some(&[0]))).is_err());
+    assert!(std::panic::catch_unwind(|| VoicePolishTags::new(&["keep", "del"], &[""], &["value"])).is_err());
+}
+
+#[test]
+fn a_deleted_character_is_in_no_number_and_leaves_it_whole() {
+    let num_tags = num_tags();
+    // 「幺三八，幺二三四」: the recognizer's pause comma deleted inside a phone number
+    let text = cps("幺三八，幺二三四");
+    let mut op = vec![0; text.len()];
+    op[3] = DEL;
+    let none = vec![0; text.len()];
+    assert_eq!(applied(&num_tags, &text, &op, &none, Some(&classes("22202222"))), "1381234");
+    // kept, the comma breaks the run though marked
+    assert_eq!(applied(&num_tags, &text, &none, &none, Some(&classes("22222222"))), "138，1234");
+}
+
+#[test]
+fn a_shorter_text_drops_what_went_and_normed_marks_are_one() {
+    let mut tagger = By(|w: &[u32]| labels(vec![0; w.len()], vec![1; w.len()]));
+    let mut stream = stream_of(tags(&golden()), 1, 8, true);
+    assert_eq!(shown(&mut stream, "我想去", &mut tagger), pair("我，想，", "去"));
+    assert_eq!(shown(&mut stream, "我", &mut tagger), pair("我，", ""));
+    // . then ...: one 「…」 in place of the 「.」, tagged again; the frozen 好 keeps its labels
+    assert_eq!(shown(&mut stream, "好.", &mut tagger), pair("好，", "."));
+    assert_eq!(shown(&mut stream, "好...", &mut tagger), pair("好，", "…"));
+    assert_eq!(finished(&mut stream, "好...", &mut tagger), "好……，");
+}
+
+#[test]
+fn a_revised_character_is_tagged_again_frozen_or_not() {
+    let mark = std::cell::Cell::new(1);
+    let mut tagger = By(|w: &[u32]| labels(vec![0; w.len()], vec![mark.get(); w.len()]));
+    let mut stream = stream_of(tags(&golden()), 1, 8, true);
+    assert_eq!(shown(&mut stream, "我想去", &mut tagger), pair("我，想，", "去"));
+    mark.set(2);
+    // the recogniser wrote 想 again as 要: from there on tagged again, the frozen 想 too
+    assert_eq!(shown(&mut stream, "我要去", &mut tagger), pair("我，要。", "去"));
+    assert_eq!(finished(&mut stream, "我要去", &mut tagger), "我，要。去。");
+}
+
+#[test]
+fn the_stream_freezes_number_classes_with_the_rest() {
+    let kind = std::cell::Cell::new(3);
+    let mut tagger = By(|w: &[u32]| Labels {
+        op: vec![0; w.len()],
+        after: vec![0; w.len()],
+        num: w.iter().map(|&c| if c == '年' as u32 { 0 } else { kind.get() }).collect(),
+    });
+    let mut stream = stream_of(num_tags(), 1, 8, true);
+    assert_eq!(shown(&mut stream, "二零二六年", &mut tagger), pair("2026", "年"));
+    // tagged again as no number: the frozen digits keep their date
+    kind.set(0);
+    assert_eq!(finished(&mut stream, "二零二六年", &mut tagger), "2026年");
+    assert_eq!(s(&stream.frozen_prefix_of(4)), "2026");
+}
+
+#[test]
+fn english_letters_are_kept_and_a_full_stop_gets_no_mark_after() {
+    let tags = tags(&golden());
+    let op_of = |o: &str| tags.ops.iter().position(|x| *x == t(o)).unwrap() as i32;
+    let stop = tags.afters.iter().position(|a| *a == t("。")).unwrap() as i32;
+    // the tagger on a 6T labelled del on the second r and 。 after the full stop: 「I'm sory」 once the end's marks went
+    let text = polish::norm(&t("I'm sorry."));
+    let mut op = vec![0; text.len()];
+    op[6] = DEL;
+    op[0] = op_of("的");
+    let mut after = vec![0; text.len()];
+    after[text.len() - 1] = stop;
+    tags.guarded(&text, &mut op, &mut after, None, &[], &[], None);
+    // no spaces passed: the letters and marks only
+    assert_eq!(applied(&tags, &text, &op, &after, None), "I'msorry.");
+    // a Chinese character's labels still apply, a digit's too (「2个」 to 「两个」)
+    let zh = polish::norm(&t("嗯2个"));
+    let mut zop = vec![DEL, op_of("两"), 0];
+    let mut zafter = vec![0, 0, stop];
+    tags.guarded(&zh, &mut zop, &mut zafter, None, &[], &[], None);
+    assert_eq!(applied(&tags, &zh, &zop, &zafter, None), "两个。");
+    let r_and_stop = |w: &[u32]| {
+        labels(
+            w.iter().map(|&c| if c == 'r' as u32 { DEL } else { 0 }).collect(),
+            w.iter().map(|&c| if c == '.' as u32 { stop } else { 0 }).collect(),
+        )
+    };
+    assert_eq!(
+        finished(&mut VoicePolishStream::new(tags.clone(), true, true), "I'm sorry.", &mut By(r_and_stop)),
+        "I'm sorry."
+    );
+    let r_only =
+        |w: &[u32]| labels(w.iter().map(|&c| if c == 'r' as u32 { DEL } else { 0 }).collect(), vec![0; w.len()]);
+    assert_eq!(finished(&mut VoicePolishStream::new(tags, false, true), "I'm sorry.", &mut By(r_only)), "I'm soy.");
+}
+
+#[test]
+fn vocabulary_encodes_code_points_between_cls_and_sep() {
+    let vocab = polish::VoicePolishVocab::new(&[t("[PAD]"), t("[UNK]"), t("好"), t("😀")], 4, 5, 1);
+    assert_eq!(vocab.encode(&cps("好😀吗")), vec![4, 2, 3, 1, 5]);
+    assert_eq!(polish::VoicePolishVocab::best(&[0.0, 1.0, 3.0, 5.0, -1.0, 2.0], 2, 3), vec![2, 0]);
+}
+
+#[test]
+fn a_segment_starting_with_a_mark_ends_the_one_before_with_it() {
+    let mut live = VoiceLive::new(None);
+    for raw in ["然后就教我们", "。然后那会", "，还小"] {
+        live.closed(&t(raw), false, &mut NoTagger);
+    }
+    assert_eq!(s(&live.raw()), "然后就教我们。然后那会，还小");
+    let mut marked = VoiceLive::new(None);
+    marked.closed(&t("可以直接付款，"), false, &mut NoTagger);
+    marked.closed(&t("。而且"), false, &mut NoTagger);
+    assert_eq!(s(&marked.raw()), "可以直接付款。而且");
+}
+
+#[test]
+fn english_words_across_segments_keep_a_space() {
+    let join = |a: &str, b: &str| s(&live::join(&t(a), &t(b)));
+    assert_eq!(join("hello", "world"), "hello world");
+    assert_eq!(join("你好", "world"), "你好world");
+    // numbers in digits too: glued, 2026 and 11 would be one
+    assert_eq!(join("2026", "11"), "2026 11");
+    assert_eq!(join("你好", "世界"), "你好世界");
+    assert_eq!(join("hello。", "你好"), "hello。你好");
+    assert_eq!(join("", "你好"), "你好");
+    assert_eq!(join("你好", ""), "你好");
+    // an English sentence's mark is followed by a space
+    assert_eq!(join("OK.", "Thanks"), "OK. Thanks");
+    assert_eq!(join("Yes,", "I"), "Yes, I");
+    assert_eq!(join("好。", "Thanks"), "好。Thanks");
+    assert_eq!(join("OK.", "好的"), "OK.好的");
+}
+
+fn live_tags() -> VoicePolishTags {
+    VoicePolishTags::new(&["keep", "del"], &["", "，", "。"], &["none", "value", "digits", "date"])
+}
+
+#[test]
+fn english_words_keep_their_space_polished() {
+    let mut keep = By(|w: &[u32]| labels(vec![0; w.len()], vec![0; w.len()]));
+    let mut live = VoiceLive::new(Some(stream_of(live_tags(), 2, 8, true)));
+    live.closed(&t("我用 Google Maps 找"), false, &mut keep);
+    assert_eq!(live.finish(&mut keep).flatten().map(|t| s(&t)).as_deref(), Some("我用Google Maps找"));
+}
+
+#[test]
+fn settled_polished_is_the_frozen_part_only() {
+    // 嗯 deleted, a 。 after 了, digits a date
+    let mut tagger = By(|w: &[u32]| Labels {
+        op: w.iter().map(|&c| if c == '嗯' as u32 { DEL } else { KEEP }).collect(),
+        after: w.iter().map(|&c| if c == '了' as u32 { 2 } else { 0 }).collect(),
+        num: w.iter().map(|&c| if "零一二三四五六七八九".chars().any(|n| n as u32 == c) { 3 } else { 0 }).collect(),
+    });
+    let mut live = VoiceLive::new(Some(stream_of(live_tags(), 2, 8, true)));
+    let heard = live.closed(&t("嗯我到了马上走"), false, &mut tagger).unwrap();
+    assert_eq!(s(&heard.whole), "我到了。马上走");
+    // 「我到了。马」 frozen (two after it): up to its mark
+    assert_eq!(s(&heard.whole[..heard.settled]), "我到了。");
+}
+
+#[test]
+fn settled_end_is_after_a_mark_followed_by_text() {
+    let end = |s: &str| live::settled_end(&t(s));
+    assert_eq!(end(""), 0);
+    assert_eq!(end("你好，"), 0);
+    assert_eq!(end("你好，我"), 3);
+    assert_eq!(end("你好！？我"), 4);
+    // a space after it, a colon or a decimal point: not there
+    assert_eq!(end("hello, world"), 0);
+    assert_eq!(end("如下：一"), 0);
+    assert_eq!(end("3.5"), 0);
+}
+
+#[test]
+fn nothing_settled_where_what_shows_does_not_start_with_what_stays() {
+    let settled = |whole: &str, fixed: &str| live::settled(&t(whole), &t(fixed));
+    assert_eq!(settled("你好，我们", "你好，我"), 3);
+    // the frozen text and what shows out of step: nothing typed, rather than the wrong thing
+    assert_eq!(settled("您好，我们", "你好，我"), 0);
+    assert_eq!(settled("你好", "你好，我"), 0);
+}
+
+#[test]
+fn times_are_hour_and_minutes_or_keep_their_characters() {
+    written(
+        Kind::Time,
+        &[
+            ("十点十五", "10:15"),
+            ("八点十", "8:10"),
+            ("三点四十", "3:40"),
+            ("八点五分", "8:05"),
+            ("十点零五分", "10:05"),
+            ("八点半", "8点半"),
+            ("八点一刻", "8点一刻"),
+            ("八点", "8点"),
+            ("七点整", "7点整"),
+            ("十一", "11"),
+            // an hour alone, 24 too
+            ("二十四点", "24点"),
+            // past a day's hours or an hour's minutes, or 分 with no minutes: as said
+            ("二十五点十分", "二十五点十分"),
+            ("八点六十", "八点六十"),
+            ("八点分", "八点分"),
+            ("二零二六点", "二零二六点"),
+        ],
+    );
+}
+
+#[test]
+fn money_percent_model_and_ratio() {
+    written(Kind::Money, &[("三百五十", "350"), ("五千九百九十九", "5999")]);
+    written(Kind::Percent, &[("百分之三点五", "3.5%"), ("百分之二十", "20%"), ("百分之九十九", "99%")]);
+    written(
+        Kind::Model,
+        &[("一点二三", "1.23"), ("二点一点三", "2.1.3"), ("四", "4"), ("十五", "15"), ("三点十二", "3.12")],
+    );
+    written(Kind::Ratio, &[("四分之三", "3/4"), ("三比二", "3:2")]);
+}
+
+#[test]
+fn values_are_integers_and_decimals_with_their_big_places() {
+    written(
+        Kind::Value,
+        &[
+            ("四十五", "45"),
+            ("一亿七万", "100070000"),
+            ("三十亿五万", "3000050000"),
+            ("一亿零七万", "100070000"),
+            ("一百二十三", "123"),
+            ("二十八", "28"),
+            ("十", "10"),
+            ("十二", "12"),
+            ("四千五", "4500"),
+            ("一千二百", "1200"),
+            ("三十三万六千零五", "336005"),
+            // 万 and 亿 at the end stay characters
+            ("十四亿", "14亿"),
+            ("五万", "5万"),
+            ("三十三万", "33万"),
+            ("三万亿", "3万亿"),
+            ("十二点五", "12.5"),
+            ("零点五", "0.5"),
+            ("三点五亿", "3.5亿"),
+        ],
+    );
+}
+
+#[test]
+fn dates_without_a_place_are_digit_by_digit() {
+    written(Kind::Date, &[("二零二六", "2026"), ("九八", "98"), ("十一", "11"), ("二十四", "24"), ("八", "8")]);
+}
+
+#[test]
+fn a_sound_with_other_words_still_types() {
+    let long = "m".repeat(65);
+    for said in [
+        "哼。",
+        "哼哈哈",
+        "嗯哼因为感觉香港好多深圳人",
+        "阿牛哥，晒命通告最好表贴酱大张，哼哼。",
+        "这时，刘志冷哼一声，咳嗽了几下。",
+        "咳咳，大家好",
+        "Huh, really?",
+        "哎呦喂。",
+        "hummus",
+        // one letter past the longest sound is a word, not a hum
+        long.as_str(),
+    ] {
+        assert_eq!(text::clean(&t(said)).map(|c| s(&c)).as_deref(), Some(said), "{said}");
+    }
+}
+
+#[test]
+fn spelled_letters_are_one_abbreviation() {
+    assert_eq!(text::clean(&t("订了 C E P 的票")).map(|c| s(&c)).as_deref(), Some("订了CEP的票"));
+    assert_eq!(text::clean(&t("an A B test")).map(|c| s(&c)).as_deref(), Some("an AB test"));
+}
+
+#[test]
+fn stretches_are_cleaned_and_joined_as_a_hold_types_them() {
+    let raw: Vec<Text> = ["嗯。", "订了 C E P 的票，", "hello", "world", "二零二六年"].iter().map(|r| t(r)).collect();
+    assert_eq!(
+        youmo_voice::post::text(&raw, None, &mut NoTagger).map(|t| s(&t)).as_deref(),
+        Some("订了CEP的票，hello world二零二六年")
+    );
 }
