@@ -123,7 +123,8 @@ mod tests {
             assert!(matches!(say(&mut b, c, hello, true), Some(Answer::Welcome { .. })));
         }
         let letter = |c: u8| Key { sym: i32::from(c), ..Key::default() };
-        let focus = |secret| Request::Focus { context: Some(1), field: Field { secret, private: secret } };
+        let focus =
+            |secret| Request::Focus { context: Some(1), field: Field { secret, private: secret, address: false } };
         let nothing = (String::new(), String::new());
         assert_eq!(typed(&mut b, 1, letter(b'n'), true), nothing, "no field known");
         say(&mut b, 1, focus(true), true);

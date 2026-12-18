@@ -55,7 +55,7 @@ type Pressed = (WPARAM, LPARAM, bool);
 const SAME_KEY_MS: i64 = 100;
 
 // of a field that does not say what it is yet
-const UNTOLD: message::Field = message::Field { secret: false, private: true };
+const UNTOLD: message::Field = message::Field { secret: false, private: true, address: false };
 
 #[cfg(test)]
 pub mod tests;

@@ -848,3 +848,27 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：和以前一样：自动改正、选词后加空格并联想下一个词、两下空格变句号。电脑上的改动不影响手机。
 - **Rust**：youmo-engine 的 `english_auto_space` 测试和英文 golden 文件不变。
 
+### HK-W95 [P0] Windows：英文打着词按 Ctrl、Alt 组合键，字母先上屏
+- **前提**：B0-Windows，切到英文。
+- **操作**：在记事本里打 `teh` 后按 `Ctrl+A`；再打 `teh` 按 `Ctrl+S`（取消保存框）；在 Edge 的网页输入框里打 `teh` 按 `Ctrl+Enter`；打 `teh` 按 `↓`。
+- **预期**：每次 `teh` 都先原样上屏、列表收起，组合键或方向键再照常起作用（全选、保存框、网页收到 Ctrl+Enter、光标下移），没有残留的半截字母。
+- **Rust**：youmo-desk 的 `tests::a_shortcut_puts_in_the_english_typed_first_and_is_the_programs`、`tests::an_arrow_puts_in_the_english_typed_and_moves_no_highlight`。
+
+### HK-W96 [P0] Windows：网址框和邮箱框里英文不出列表
+- **前提**：B0-Windows，切到英文。
+- **操作**：在 Edge 地址栏打 `web3.com`；在一个邮箱输入框（`type=email`）里打 `user1@x.com`。
+- **预期**：都不出列表，字母和数字原样上屏，地址栏里是 `web3.com`，邮箱框里是 `user1@x.com`。
+- **Rust**：youmo-desk 的 `tests::english_offers_nothing_in_a_web_address_and_its_digits_go_in`；youmo-wire 的 `message::tests::a_frame_cut_short_or_with_more_after_it_is_no_message`（旧版文字服务的 Focus 照收）。
+
+### HK-W97 [P1] Windows：英文列表里没有的数字照常打出
+- **前提**：B0-Windows，切到英文，记事本。
+- **操作**：打一个列表只有两三个词的生造词（如 `qzxv`），按 `9`。
+- **预期**：`qzxv9` 上屏，列表收起。
+- **Rust**：youmo-engine 的 `english_desk::a_digit_past_the_list_puts_in_what_was_typed_and_is_the_apps`。
+
+### HK-W98 [P1] Windows：终端里打的字不学
+- **前提**：B0-Windows，Windows Terminal。
+- **操作**：在终端里用拼音打一个生造词组（逐字选出）并上屏，再在记事本里打同样的拼音。
+- **预期**：记事本里这个词组没有因为终端里打过而排到前面；用户词库「学到的」里没有它。
+- **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`。
+

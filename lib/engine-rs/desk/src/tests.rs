@@ -37,7 +37,7 @@ fn settings(json: &str) -> Settings {
 }
 
 fn told(context: u32, secret: bool, private: bool) -> Request {
-    Request::Focus { context: Some(context), field: Kind { secret, private } }
+    Request::Focus { context: Some(context), field: Kind { secret, private, address: false } }
 }
 
 // a desk and the connections talking to it
@@ -1315,12 +1315,28 @@ fn a_shortcut_puts_in_the_english_typed_first_and_is_the_programs() {
     let mut r = Room::new("english-shortcut");
     r.shown(1, told(1, false, false));
     r.shift(1);
-    for (sym, states) in [(KeySyms::RETURN, KeyStates::CTRL), ('a' as i32, KeyStates::CTRL), ('f' as i32, KeyStates::ALT)] {
+    for (sym, states) in
+        [(KeySyms::RETURN, KeyStates::CTRL), ('a' as i32, KeyStates::CTRL), ('f' as i32, KeyStates::ALT)]
+    {
         r.typed(1, "teh");
         let s = r.press(1, sym, states, false);
-        assert_eq!((s.commit.as_str(), s.taken, s.preedit.as_str(), s.candidates.len()), ("teh", false, "", 0), "{sym}");
+        assert_eq!(
+            (s.commit.as_str(), s.taken, s.preedit.as_str(), s.candidates.len()),
+            ("teh", false, "", 0),
+            "{sym}"
+        );
         r.press(1, sym, states, true);
     }
+}
+
+#[test]
+fn english_offers_nothing_in_a_web_address_and_its_digits_go_in() {
+    let mut r = Room::new("english-address");
+    r.shown(1, Request::Focus { context: Some(1), field: Kind { secret: false, private: false, address: true } });
+    r.shift(1);
+    let s = r.typed(1, "user");
+    assert_eq!((s.preedit.as_str(), s.candidates.len()), ("", 0), "{s:?}");
+    assert!(!r.tap(1, '1' as i32).taken, "a digit is the program's");
 }
 
 #[test]
@@ -1351,4 +1367,24 @@ fn english_offers_nothing_in_a_terminal_or_a_password_box() {
     r.shift(1);
     assert_eq!(r.typed(1, "hi"), Shown::default());
     assert!(is_terminal("conhost.exe") && is_terminal(r"C:\x\OpenConsole.EXE") && !is_terminal(r"C:\x\notepad.exe"));
+}
+
+#[test]
+fn an_arrow_puts_in_the_english_typed_and_moves_no_highlight() {
+    let mut r = Room::new("english-arrow");
+    r.shown(1, told(1, false, false));
+    r.shift(1);
+    r.typed(1, "teh");
+    let s = r.tap(1, 0xff54);
+    assert_eq!((s.commit.as_str(), s.taken, s.preedit.as_str(), s.candidates.len()), ("teh", false, "", 0));
+    assert!(!r.tap(1, KeySyms::SPACE).taken, "nothing is left for Space to pick");
+}
+
+#[test]
+fn nothing_is_learned_in_a_terminal() {
+    let mut r = Room::new("terminal-learns");
+    r.shown(1, told(1, false, false));
+    let notepad = r.desk.learns();
+    r.desk.told_program(1, r"C:\Windows\System32\conhost.exe");
+    assert!(notepad && !r.desk.learns());
 }

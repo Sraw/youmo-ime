@@ -919,7 +919,10 @@ impl<'d> EnglishSession<'d> {
     // a computer's key after a word: a digit or Tab picks from the bar; any other puts the word in as it is (or as
     // corrected, where the user wants that) and is the app's, with nothing added after it
     fn ended_on_desk(&mut self, c: u16) -> Snapshot {
-        if let Some(d) = (c as u32).checked_sub(b'0' as u32).filter(|&d| d < 10) {
+        // a digit past the list is typed (mp3), as any other key
+        if let Some(d) = (c as u32).checked_sub(b'0' as u32).filter(|&d| d < 10)
+            && self.pager.at((d as i32 + 9) % 10) >= 0
+        {
             return self.select((d as i32 + 9) % 10);
         }
         let typed = self.typed_word();

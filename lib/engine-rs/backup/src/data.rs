@@ -510,7 +510,11 @@ mod tests {
             settings_json(&v)
         };
         let restored = |json: &str, from: &str| {
-            settings(json.as_bytes(), &schema(), WINDOWS, from, &|_, t| Some(t.to_owned())).unwrap().0.get("Prediction").cloned()
+            settings(json.as_bytes(), &schema(), WINDOWS, from, &|_, t| Some(t.to_owned()))
+                .unwrap()
+                .0
+                .get("Prediction")
+                .cloned()
         };
         // the computer's own, never set: not in its backup, so a restore to a computer leaves it off
         let untouched = own(r#"{"v":1,"values":{"PageSize":5}}"#);
@@ -523,7 +527,8 @@ mod tests {
         assert_eq!(restored(&phone(true), "android"), None, "a phone's default leaves the computer's off");
         assert_eq!(restored(&phone(false), "android"), Some(Value::Bool(false)));
         // a phone's own backup still has it
-        let (v, _) = own_settings(b"{\"v\":1,\"values\":{}}", &schema(), "android", &|_, t| Some(t.to_owned())).unwrap();
+        let (v, _) =
+            own_settings(b"{\"v\":1,\"values\":{}}", &schema(), "android", &|_, t| Some(t.to_owned())).unwrap();
         assert_eq!(v.get("Prediction"), Some(&Value::Bool(true)));
     }
 

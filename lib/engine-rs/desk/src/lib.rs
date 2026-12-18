@@ -29,7 +29,7 @@ const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
 const CTRLS: [i32; 2] = [0xffe3, 0xffe4];
 
 // a field not told of: typed in, and nothing learned of it
-const UNTOLD: Kind = Kind { secret: false, private: true };
+const UNTOLD: Kind = Kind { secret: false, private: true, address: false };
 
 // input methods of a touch screen: the nine keys, and strokes, which filter pinyin's words here
 const TOUCH: [&str; 2] = [im::T9, im::STROKE];
@@ -459,7 +459,17 @@ impl Desk {
 
     // not what a program types that the user is not in, as any may where no field is held
     fn learns(&self) -> bool {
-        self.front && !self.kind().secret && !self.kind().private
+        self.front && !self.kind().secret && !self.kind().private && !self.in_terminal()
+    }
+
+    fn in_terminal(&self) -> bool {
+        self.focus.is_some_and(|f| self.clients.values().any(|c| c.id == f.0 && c.terminal))
+    }
+
+    // words offered and learning, as the field and its program are
+    fn told_field(&mut self) {
+        self.typist.set_word_hints(!self.in_terminal() && !self.kind().address);
+        let _ = self.typist.tell_field_kind(self.learns());
     }
 
     /// Whether the connection has greeted.
@@ -498,9 +508,7 @@ impl Desk {
         if self.focus != Some(field) {
             self.leave();
             self.focus = Some(field);
-            let terminal = self.clients.values().any(|c| c.id == field.0 && c.terminal);
-            self.typist.set_word_hints(!terminal);
-            let _ = self.typist.tell_field_kind(self.learns());
+            self.told_field();
             let _ = self.typist.field("", true, self.learns());
         }
     }
@@ -509,6 +517,10 @@ impl Desk {
     pub fn told_program(&mut self, connection: u32, file: &str) {
         if let Some(c) = self.clients.get_mut(&connection) {
             c.terminal = is_terminal(file);
+            let id = c.id;
+            if self.focus.is_some_and(|f| f.0 == id) {
+                self.told_field();
+            }
         }
     }
 

@@ -88,6 +88,16 @@ fn a_digit_picks_with_no_space_and_nothing_is_offered_after() {
 }
 
 #[test]
+fn a_digit_past_the_list_puts_in_what_was_typed_and_is_the_apps() {
+    let mut s = session(true, false);
+    typed(&mut s, "qzxv");
+    let n = words(&mut s).len();
+    assert!(n < 9, "{n}");
+    assert_eq!(then(&mut s, &key('9')), ("qzxv".to_owned(), false));
+    assert!(words(&mut s).is_empty());
+}
+
+#[test]
 fn tab_picks_the_best_word_other_than_what_was_typed_else_puts_it_in() {
     let mut s = session(true, false);
     typed(&mut s, "becuase");

@@ -22,6 +22,8 @@ pub struct Field {
     pub secret: bool,
     /// Typed in as any, and nothing is learned of it.
     pub private: bool,
+    /// A web address's, an email's or a number's: English offers no words, so a digit goes in as itself.
+    pub address: bool,
 }
 
 /// What the text service asks. `context` is one of its fields, by a number of its own.
@@ -448,6 +450,7 @@ impl Envelope {
                 w.option(*context);
                 w.bool(field.secret);
                 w.bool(field.private);
+                w.bool(field.address);
             }
             Request::Reset { context } => {
                 w.u8(6);
@@ -494,7 +497,12 @@ impl Envelope {
             2 => r.key().map(|(context, key)| Request::Key { context, key })?,
             3 => r.key().map(|(context, key)| Request::Seen { context, key })?,
             4 => Request::Pick { context: r.u32()?, page: r.u32()?, index: r.u32()? },
-            5 => Request::Focus { context: r.option()?, field: Field { secret: r.bool()?, private: r.bool()? } },
+            5 => {
+                let (context, secret, private) = (r.option()?, r.bool()?, r.bool()?);
+                // a text service of the version before says nothing more
+                let address = if r.0.is_empty() { false } else { r.bool()? };
+                Request::Focus { context, field: Field { secret, private, address } }
+            }
             6 => Request::Reset { context: r.u32()? },
             7 => Request::Note(r.text()?),
             8 => Request::Mode { context: r.option()?, chinese: r.bool()? },
@@ -636,8 +644,8 @@ mod tests {
             Request::Key { context: 2, key: Key::default() },
             Request::Seen { context: u32::MAX, key },
             Request::Pick { context: 3, page: 5, index: 4 },
-            Request::Focus { context: Some(0), field: Field { secret: true, private: false } },
-            Request::Focus { context: None, field: Field { secret: false, private: true } },
+            Request::Focus { context: Some(0), field: Field { secret: true, private: false, address: false } },
+            Request::Focus { context: None, field: Field { secret: false, private: true, address: true } },
             Request::Reset { context: 9 },
             Request::Note("key 120 us".into()),
             Request::Mode { context: Some(3), chinese: true },
@@ -722,12 +730,23 @@ mod tests {
     #[test]
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
-            let frame = Envelope { seq: 7, expires_ms: 9, request }.frame();
-            for cut in 4..frame.len() {
+            let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
+            // a Focus without its last byte is the version before's
+            let last = if matches!(request, Request::Focus { .. }) { frame.len() - 1 } else { frame.len() };
+            for cut in 4..last {
                 assert_eq!(Envelope::read(&frame[4..cut]), None);
             }
             assert_eq!(Envelope::read(&[&frame[4..], &[0]].concat()), None);
         }
+        let older = Envelope {
+            seq: 7,
+            expires_ms: 9,
+            request: requests().into_iter().rfind(|r| matches!(r, Request::Focus { .. })).unwrap(),
+        }
+        .frame();
+        let field = Field { secret: false, private: true, address: false };
+        let request = Request::Focus { context: None, field };
+        assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
         for answer in answers() {
             let frame = Reply { seq: 7, engine_us: 9, answer }.frame();
             for cut in 4..frame.len() {

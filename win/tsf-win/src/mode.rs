@@ -75,8 +75,8 @@ impl Mode {
 
     pub fn set(&self, chinese: bool) {
         let turned = self.chinese.replace(chinese) != chinese;
-        // a taskbar turned light or dark while no window of ours heard it
-        if !self.recoloured() && turned {
+        // a taskbar turned light or dark while no window of ours heard it; read on a turn alone, not on every key
+        if turned && !self.recoloured() {
             self.update();
         }
     }
