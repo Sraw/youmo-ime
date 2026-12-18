@@ -23,5 +23,5 @@ object Capability {
     const val PASSWORD_OR_SENSITIVE = PASSWORD or SENSITIVE
 
     /** Where English never suggests words, its 单词提示 on or off. */
-    const val NO_WORD_HINTS = PASSWORD or NO_SPELL_CHECK or URL or EMAIL
+    const val NO_WORD_HINTS = PASSWORD or NO_SPELL_CHECK or URL or EMAIL or TERMINAL
 }

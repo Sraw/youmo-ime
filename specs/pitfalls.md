@@ -371,4 +371,7 @@ is sent and keeps no cursor of the keyboard's, so: a pair's closing half would s
 `performContextMenuAction` does nothing (Termux's is a plain `BaseInputConnection`), so 粘贴 commits the clip;
 Ctrl+Z stops the program running, so 撤销 and 重做 send nothing and say so. `CapabilityFlags.fromEditorInfo` marks it
 `Terminal` and `Sensitive`: nothing is learned there, and the host's punctuation module keeps
-a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`).
+a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`); the start keys a fresh host draws stay by the saved toggle. `TERMINAL` is one of
+`NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). A paste of lines is kept out
+(`pasteText`): a terminal runs each line it is sent, and only its own paste brackets them. Anything of no class counts
+(remote desktops, emulators, old games): there the toolbar's undo only says it can't.

@@ -32,7 +32,7 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 - **前提**：Termux。
 - **操作**：用拼音打几个没学过的词组并选上屏；回测试页「普通文本」框打同样的拼音。
 - **预期**：终端里选过的不排前面，和没在终端里打过一样（同密码框、无痕，见 PRV 那几条）。
-- **JVM**：`TerminalUatTest.aTerminalIsKeptFromLearning`、`CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`（Termux 的 TYPE_NULL、ConnectBot 的「没有类别、只有显示密码变体」都算终端、都不学）；设备上手工照做。
+- **JVM**：`TerminalUatTest.aTerminalIsKeptFromLearning`、`CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`（Termux 的 TYPE_NULL、ConnectBot 的「没有类别、只有显示密码变体」都算终端、都不学）。JVM 只查到终端带上了「不学」的标志；不学本身是密码框那道门（PRV 那几条），排序不变要在设备上手工照做。
 
 ### TM-05 [P1] 中文标点默认半角，切换只管终端
 - **前提**：Termux。
@@ -63,3 +63,21 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 - **操作**：用拼音打「你好」，点「，」，点回车。
 - **预期**：终端里显示「你好,」并换行；没有「没写进去」的提示。
 - 设备上手工照做。
+
+### TM-10 [P1] 多行内容不打进终端
+- **前提**：Termux，剪贴板里是两行 `cd /` 和 `ls`。
+- **操作**：打开编辑面板点 **粘贴**；下滑 v；打开剪贴板面板点这一条。
+- **预期**：终端什么都没收到（不然每一行当场就执行了）；键盘上方说「多行内容请用终端自己的粘贴（长按）」。长按终端用它自己的粘贴照常粘进来、不执行。
+- **JVM**：`TerminalUatTest.linesAreNotPastedIn`；设备上手工照做。
+
+### TM-11 [P2] 终端里的语音
+- **前提**：Termux，导入了语音包。
+- **操作**：点麦克风说「你好」，停下。
+- **预期**：说的时候字在键盘上方，不进终端；说完「你好」整个上屏，终端收到一次。
+- **JVM**：`TerminalUatTest.voiceComposesNothingInATerminal`；设备上手工照做（模拟器的麦克风没有声音，没在设备上试过）。
+
+### TM-12 [P1] 终端里英文不大写、不改
+- **前提**：Termux。
+- **操作**：切到英文，点 l s 空格，点 t e h 空格。
+- **预期**：收到 `ls teh `：不大写成 Ls，不改成 the，栏上也不出单词提示（和网址、邮箱框一样）。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut`、`cargo test` 的 `only_a_password_a_url_or_an_email_is_code`；设备上手工照做。

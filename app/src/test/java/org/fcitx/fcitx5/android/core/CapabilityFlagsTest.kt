@@ -71,7 +71,7 @@ class CapabilityFlagsTest {
                 Triple("one asking no suggestions", text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true),
                 Triple("Chrome's spellcheck=false textarea", 0xa00a1, true),
                 Triple("a multi-line chat box asking none", text or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true),
-                Triple("TYPE_NULL", InputType.TYPE_NULL, true),
+                Triple("TYPE_NULL", InputType.TYPE_NULL, false),
                 Triple("a number", InputType.TYPE_CLASS_NUMBER, true),
                 Triple("a phone", InputType.TYPE_CLASS_PHONE, true),
                 Triple("a date", InputType.TYPE_CLASS_DATETIME, true),

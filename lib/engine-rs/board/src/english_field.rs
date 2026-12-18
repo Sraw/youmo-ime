@@ -7,9 +7,9 @@
 
 use crate::auto_caps::CapsMode;
 
-/// fcitx's bits, the host's `Capability::NO_WORD_HINTS`: password, email, URL and NoSpellCheck, which Android sets for
+/// fcitx's bits, the host's `Capability::NO_WORD_HINTS`: password, email, URL, a terminal and NoSpellCheck, which Android sets for
 /// a shown password alone (Password would turn the input method off) and the typist for a field its platform calls code.
-pub const CODE_FIELD: i64 = 1 << 3 | 1 << 7 | 1 << 12 | 1 << 17;
+pub const CODE_FIELD: i64 = 1 << 3 | 1 << 7 | 1 << 12 | 1 << 17 | 1 << 42;
 
 pub fn is_code(capabilities: i64) -> bool {
     capabilities & CODE_FIELD != 0
@@ -27,9 +27,15 @@ mod tests {
 
     #[test]
     fn only_a_password_a_url_or_an_email_is_code() {
-        for (bit, code) in
-            [(1 << 3, true), (1 << 7, true), (1 << 12, true), (1 << 17, true), (1 << 36, false), (0, false)]
-        {
+        for (bit, code) in [
+            (1 << 3, true),
+            (1 << 7, true),
+            (1 << 12, true),
+            (1 << 17, true),
+            (1 << 42, true),
+            (1 << 36, false),
+            (0, false),
+        ] {
             assert_eq!(code, is_code(bit | 1 << 1), "{bit:#x}");
         }
     }

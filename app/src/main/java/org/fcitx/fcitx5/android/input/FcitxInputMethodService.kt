@@ -845,7 +845,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     fun paste() {
         if (currentInputEditorInfo?.isClassNull() != true) return performContextMenuAction(android.R.id.paste)
         val clip = getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
-        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { commitOverEngine(it) }
+        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { pasteText(it) }
+    }
+
+    /** A terminal runs each line it is sent, and its own paste's bracketing is out of the keyboard's reach: lines stay out. */
+    fun pasteText(text: String): Boolean {
+        if (currentInputEditorInfo?.isClassNull() == true && text.any { it == '\n' || it == '\r' }) {
+            say(R.string.paste_lines_in_terminal)
+            return false
+        }
+        commitOverEngine(text)
+        return true
     }
 
     /** A terminal takes Ctrl+Z as stopping the program that runs: there 撤销 and 重做 only say so. */
@@ -1766,8 +1776,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.updateComposingText(text) { it.toSpannedString(highlightColor) }
     }
 
+    // a terminal shows no composing text (Termux's buffer is sent only on a commit)
     val voiceComposes get() = !editingSession.hasComposingText && !inPasswordField &&
-        currentInputEditorInfo?.isTypeNull() == false
+        currentInputEditorInfo?.isClassNull() == false
 
     val voiceOwnsComposing get() = !editingSession.hasComposingText || editingSession.provisional
 

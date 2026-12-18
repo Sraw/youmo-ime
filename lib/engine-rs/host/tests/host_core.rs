@@ -393,6 +393,7 @@ fn a_terminal_types_half_width_marks_its_toggle_its_own_and_not_saved() {
     m.open(Capability::CLIENT_UNFOCUS_COMMIT | Capability::TERMINAL);
     assert!(m.last_status().2.is_empty(), "half width in a terminal");
     assert!(m.core.punctuation_keys().is_empty());
+    assert_eq!(start_marks(), marks(&m.core.start_punctuation_keys()), "a fresh host's keys by the saved toggle");
     assert_eq!("fcitx-punc-inactive", m.icon("punctuation"));
     m.act("punctuation");
     assert_eq!(start_marks(), m.last_status().2, "toggled by hand there");

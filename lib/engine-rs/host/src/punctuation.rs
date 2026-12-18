@@ -347,12 +347,16 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
 
     /// `keys`: a key's first mark, none where off or without the toggle; drawn on the keys, sent with the status.
     pub fn keys(&self, area: &StatusArea<C>, ic: C) -> Vec<(Text, Text)> {
-        self.keys_with(self.in_white_list(area, ic))
+        self.marks(self.enabled() && self.in_white_list(area, ic))
     }
 
-    /// `keys(hasToggle)`: before a context exists (the host's start).
+    /// `keys(hasToggle)`: before a context exists (the host's start), so by the saved toggle, not a terminal's.
     pub fn keys_with(&self, has_toggle: bool) -> Vec<(Text, Text)> {
-        if !self.enabled() || !has_toggle {
+        self.marks(self.config.enabled && has_toggle)
+    }
+
+    fn marks(&self, on: bool) -> Vec<(Text, Text)> {
+        if !on {
             return Vec::new();
         }
         let mut out: Vec<(Text, Text)> = Vec::new();

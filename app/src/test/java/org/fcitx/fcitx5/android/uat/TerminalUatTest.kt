@@ -109,6 +109,31 @@ class TerminalUatTest {
         h.waitFor("pasted") { h.field.text.toString() == clip }
     }
 
+    // a terminal runs each line it is sent: a pasted script would run as it went in
+    @Test
+    @Uat("TM-10")
+    fun linesAreNotPastedIn() {
+        termux()
+        h.copied("cd /\nrm -rf x\n")
+        expand()
+        h.tap(h.described(s(R.string.text_editing)))
+        h.tap(button(h.service.getString(android.R.string.paste)))
+        h.idle()
+        val said = h.noticeTexts()
+        assertTrue("$said", s(R.string.paste_lines_in_terminal) in said)
+        assertEquals("", h.field.text.toString())
+    }
+
+    // Termux keeps composing text unseen till a commit: voice's words go in whole
+    @Test
+    @Uat("TM-11")
+    fun voiceComposesNothingInATerminal() {
+        termux()
+        assertTrue(!h.service.voiceComposes)
+        h.start()
+        assertTrue(h.service.voiceComposes)
+    }
+
     // a terminal's commands and blind passwords: learned from no more than a password field
     @Test
     @Uat("TM-04")
