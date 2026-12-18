@@ -1629,6 +1629,12 @@
     <string name="nothing_to_copy">Nothing to copy</string>
     <string name="cannot_select_here">This field can\'t select text</string>
     <string name="nothing_to_cut">Nothing to cut</string>
+    <string name="shortcut_group_edit">Edit</string>
+    <string name="shortcut_group_cursor">Cursor and selection</string>
+    <string name="shortcut_group_panel">Panels</string>
+    <string name="shortcut_group_keyboard">Input method and keyboard</string>
+    <string name="shortcut_group_switch">Switches</string>
+    <string name="shortcut_group_stroke">Strokes</string>
     <string name="shortcut_command">Command</string>
     <string name="shortcut_command_is">%1$s: %2$s</string>
     <string name="shortcut_text">Text</string>

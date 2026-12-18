@@ -1037,6 +1037,16 @@ impl Typist {
         Ok(self.candidates_read(from, count)?.0)
     }
 
+    /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
+    pub fn quick_list_folders(&self) -> Result<Vec<String>, String> {
+        self.host.quick_list_folders().map_err(|e| describe(&e))
+    }
+
+    /// The candidates of the whole list of [folder]'s entries, ＋添加 last.
+    pub fn quick_list_rows(&self, folder: &str) -> Result<Vec<i32>, String> {
+        self.host.quick_list_rows(folder.to_string()).map_err(|e| describe(&e))
+    }
+
     /// [candidates] with their readings, as [Reply::readings].
     pub fn candidates_read(&self, from: i32, count: i32) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
         let list = self.host.candidates(self.time(), from, count);

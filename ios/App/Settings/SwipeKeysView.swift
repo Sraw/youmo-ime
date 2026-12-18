@@ -522,7 +522,11 @@ private struct KeyDialog: View {
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
             case "command":
                 Picker("命令", selection: w.command) {
-                    ForEach(swipeCommands(stored: stored(id)), id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
+                    ForEach(swipeCommandGroups(stored: stored(id)), id: \.group) { g in
+                        Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
+                            ForEach(g.commands, id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
+                        }
+                    }
                 }
                 .accessibilityIdentifier("wayCommand-\(id)")
                 Toggle("显示成文字", isOn: w.asText)
@@ -566,8 +570,12 @@ private struct ScrollDialog: View {
                 Section {
                     ItemsEditor(editor: list, long: false, asIs: row.keepsAsIs, version: $version)
                     Menu("加命令…") {
-                        ForEach(scrollCommands(), id: \.self) { c in
-                            Button(SwipeKeysView.commandNames[c] ?? c) { _ = list.addCommand(key: c); version += 1 }
+                        ForEach(scrollCommandGroups(), id: \.group) { g in
+                            Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
+                                ForEach(g.commands, id: \.self) { c in
+                                    Button(SwipeKeysView.commandNames[c] ?? c) { _ = list.addCommand(key: c); version += 1 }
+                                }
+                            }
                         }
                     }
                     Text("点一项选中，再用上面的按钮挪动、删除。").font(.caption).foregroundStyle(.secondary)

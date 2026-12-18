@@ -11,7 +11,7 @@ use youmo_board::key_resolver::{KeyEdit, KeyResolver, KeyState};
 use youmo_board::key_slots::{self, now_of};
 use youmo_board::popup_editor::{self, PopupEditor};
 use youmo_board::scroll_list_store;
-use youmo_board::shortcut::{KeyCommand, MAX_TEXT, clip};
+use youmo_board::shortcut::{self, KeyCommand, MAX_TEXT, clip};
 use youmo_board::shortcut_pages::{self, Page};
 use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage, function_key};
 use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way, label_of};
@@ -140,6 +140,14 @@ pub struct SwipeEditorState {
 pub struct SwipeAdded {
     pub code: String,
     pub full: bool,
+}
+
+/// A command group's key (`edit`, `cursor`, `panel`, `keyboard`, `switch`, `stroke`) and its commands' keys.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
+#[derive(Clone, Debug, PartialEq)]
+pub struct SwipeCommandGroup {
+    pub group: String,
+    pub commands: Vec<String>,
 }
 
 /// A scroll list's row: `set` where changed.
@@ -735,6 +743,19 @@ impl SwipeDoor {
     /// What a way's 命令 offers, in `KeyCommand::ALL`'s order; `stored` the way's own as its dialog opened.
     pub fn swipe_commands(stored: Option<&str>) -> Vec<String> {
         crate::scene::offered_here(youmo_board::shortcut::KeyCommand::ALL.into_iter().map(|c| c.0), stored)
+    }
+
+    /// [Self::swipe_commands] (or, `scroll`, [Self::scroll_commands]) under their groups, in the order shown.
+    pub fn command_groups(scroll: bool, stored: Option<&str>) -> Vec<SwipeCommandGroup> {
+        let offered = if scroll { Self::scroll_commands() } else { Self::swipe_commands(stored) };
+        let groups = shortcut::grouped(offered.iter().filter_map(|k| KeyCommand::of_key(k)));
+        groups
+            .into_iter()
+            .map(|(g, c)| SwipeCommandGroup {
+                group: g.key().into(),
+                commands: c.iter().map(|c| c.key().into()).collect(),
+            })
+            .collect()
     }
 
     pub fn lists_newer(&self) -> bool {
