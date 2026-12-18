@@ -737,14 +737,20 @@ impl SwipeDoor {
 
     /// What 加命令… offers, as `KeyCommand` keys.
     pub fn scroll_commands() -> Vec<String> {
-        scroll_list_store::commands().into_iter().map(|c| c.key().into()).collect()
+        crate::scene::offered_here(scroll_list_store::commands(), None)
     }
 
-    /// Every command a way offers (or, `scroll`, 加命令…) under its group, in the order shown.
-    pub fn command_groups(scroll: bool) -> Vec<SwipeCommandGroup> {
-        let offered = if scroll { scroll_list_store::commands() } else { KeyCommand::ALL.map(|c| c.0).to_vec() };
-        let groups = shortcut::grouped(offered).into_iter();
+    /// What a way's 命令 offers, in `KeyCommand::ALL`'s order; `stored` the way's own as its dialog opened.
+    pub fn swipe_commands(stored: Option<&str>) -> Vec<String> {
+        crate::scene::offered_here(youmo_board::shortcut::KeyCommand::ALL.into_iter().map(|c| c.0), stored)
+    }
+
+    /// [Self::swipe_commands] (or, `scroll`, [Self::scroll_commands]) under their groups, in the order shown.
+    pub fn command_groups(scroll: bool, stored: Option<&str>) -> Vec<SwipeCommandGroup> {
+        let offered = if scroll { Self::scroll_commands() } else { Self::swipe_commands(stored) };
+        let groups = shortcut::grouped(offered.iter().filter_map(|k| KeyCommand::of_key(k)));
         groups
+            .into_iter()
             .map(|(g, c)| SwipeCommandGroup {
                 group: g.key().into(),
                 commands: c.iter().map(|c| c.key().into()).collect(),

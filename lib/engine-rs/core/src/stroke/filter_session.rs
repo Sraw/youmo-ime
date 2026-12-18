@@ -4,7 +4,7 @@
 //! `StrokeFilter` as a session: 笔画筛选 over another input method's session.
 
 use super::Strokes;
-use super::aux_code::AuxTable;
+use super::aux_code::{AuxKeys, AuxTable};
 use super::filter::{CandidateSource, StrokeFilter, TONES};
 use crate::learn::Commit;
 use crate::pinyin::NineKeyLetters;
@@ -99,9 +99,12 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         }
     }
 
-    /// 辅助码 over this input method's candidates, its table from [source].
-    pub fn with_aux(mut self, source: AuxSource<'s>) -> Self {
+    /// 辅助码 over this input method's candidates, its table from [source], typed on [keys].
+    pub fn with_aux(mut self, source: AuxSource<'s>, keys: AuxKeys) -> Self {
         self.aux_source = Some(source);
+        if let Some(f) = self.filter.as_mut() {
+            f.set_aux_keys(keys);
+        }
         self
     }
 
@@ -150,11 +153,11 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         self.under.as_ref().is_some_and(typing) && self.filter.as_ref().is_some_and(|f| f.aux_table().is_some())
     }
 
-    // an aux code's letters: a–z (a capital as its small one), a grouped key's all; None for any other key
-    fn aux_keys(c: u16) -> Option<Vec<u16>> {
+    // an aux code's letters: a–z by [keys] (a capital as its small one), a grouped key's all; None for any other key
+    fn aux_keys(c: u16, keys: AuxKeys) -> Option<Vec<u16>> {
         match c {
-            _ if (b'a' as u16..=b'z' as u16).contains(&c) => Some(vec![c]),
-            _ if (b'A' as u16..=b'Z' as u16).contains(&c) => Some(vec![c + 32]),
+            _ if (b'a' as u16..=b'z' as u16).contains(&c) => Some(keys.letters(c)),
+            _ if (b'A' as u16..=b'Z' as u16).contains(&c) => Some(keys.letters(c + 32)),
             _ => [NineKeyLetters::g14(), NineKeyLetters::g18()]
                 .into_iter()
                 .find(|k| k.is_code(c))
@@ -164,8 +167,8 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
 
     // a key while the aux code is typed: a letter goes into it (none past its longest, the key taken all the same)
     fn aux_key(&mut self, c: u16) -> Option<Snapshot> {
-        let keys = Self::aux_keys(c)?;
         let f = self.filter.as_mut()?;
+        let keys = Self::aux_keys(c, f.aux_keys())?;
         if !f.aux_letter(keys) {
             return Some(if self.filtering() { self.snapshot() } else { self.unchanged() });
         }
@@ -645,21 +648,22 @@ mod tests {
 
     #[test]
     fn an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all() {
+        let aux_keys = |c| Filtered::aux_keys(c, AuxKeys::Letters);
         let g14 = NineKeyLetters::g14();
         let jk = *g14.codes.iter().find(|&&c| g14.letters(c) == [b'j' as u16, b'k' as u16]).unwrap();
-        assert_eq!(Filtered::aux_keys(b'j' as u16), Some(vec![b'j' as u16]));
-        assert_eq!(Filtered::aux_keys(b'J' as u16), Some(vec![b'j' as u16]));
-        assert_eq!(Filtered::aux_keys(jk), Some(vec![b'j' as u16, b'k' as u16]));
-        assert_eq!(Filtered::aux_keys(b';' as u16), None);
-        assert_eq!(Filtered::aux_keys(b'1' as u16), None);
+        assert_eq!(aux_keys(b'j' as u16), Some(vec![b'j' as u16]));
+        assert_eq!(aux_keys(b'J' as u16), Some(vec![b'j' as u16]));
+        assert_eq!(aux_keys(jk), Some(vec![b'j' as u16, b'k' as u16]));
+        assert_eq!(aux_keys(b';' as u16), None);
+        assert_eq!(aux_keys(b'1' as u16), None);
     }
 
     #[test]
-    fn aux_codes_are_typed_on_the_26_14_and_18_keys_but_not_the_nine_nor_luan17() {
+    fn aux_codes_are_typed_on_the_26_14_and_18_keys_and_luan17s_but_not_the_nine() {
         let luan17 = crate::runtime::settings::LUAN17;
         assert!(im::takes_aux_code(im::PINYIN, luan17) && im::takes_aux_code(im::PINYIN_KEYS18, "Ziranma"));
         assert!(im::takes_aux_code(im::SHUANGPIN, "Ziranma") && im::takes_aux_code(im::SHUANGPIN_KEYS14, "Ziranma"));
-        assert!(!im::takes_aux_code(im::SHUANGPIN, luan17) && !im::takes_aux_code(im::SHUANGPIN_KEYS18, luan17));
+        assert!(im::takes_aux_code(im::SHUANGPIN, luan17) && !im::takes_aux_code(im::SHUANGPIN_KEYS18, luan17));
         assert!(!im::takes_aux_code(im::T9, "Ziranma") && !im::takes_aux_code(im::SHUANGPIN_NINE, "Ziranma"));
         assert!(!im::takes_aux_code(im::PINYIN_KEYS_OWN, "") && !im::takes_aux_code(im::WUBI, ""));
     }

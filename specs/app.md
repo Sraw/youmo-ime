@@ -286,8 +286,8 @@ icon, so neither says nor does anything else where it cannot act. What is typed 
 not there while typing), but for 简繁 on iOS and HarmonyOS, which leaves it. 符号面板 is 符's `KeyboardWindow.switchLayout`, remembered as its is. 拆字 asks `letter_board::chaizi_key` what opens it on the keyboard the
 input method types on: u on full pinyin's, 双拼's U, or a grouped keyboard's code as a long press's U sends; none is said
 (`chaizi_not_here`), nothing put in. Its letter is sent in the job that puts in what is typed, so a key pressed straight after comes after it. 笔画查字 has no command: the same u or U opens it. 候选词注音 writes pinyin's `CandidateReading` by
-`toolbar::reading_flipped`, the style turned off kept in `candidate_reading_last`. What a platform has not (`touch_door::DONE`, `scene::DONE`)
-is not offered there and does nothing, the line kept (the iOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
+`toolbar::reading_flipped`, the style turned off kept in `candidate_reading_last`. What a platform has not (`touch_door::DONE`, `scene::DONE`: HarmonyOS's IME Kit undoes nothing)
+is not offered there (`offered_here`) and does nothing, the line kept (the iOS and HarmonyOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
 unknown (from 0.8.0; 0.7.3 drops it as it saves) till that way of the key is set (a dialog's OK writes the ways changed alone) or the key reset, and a key renamed takes it along; the pet's and the scroll lists' stores always have.
 Every platform's command pickers (a way's, a scroll list's 加命令…) list the commands under the board crate's `shortcut::Group`s
 (编辑, 光标与选择, 面板, 输入法与键盘, 开关, 笔画; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:

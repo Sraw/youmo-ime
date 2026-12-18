@@ -201,8 +201,13 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
-    pub fn command_groups(&self, scroll: bool) -> Vec<SwipeCommandGroup> {
-        SwipeDoor::command_groups(scroll)
+    pub fn swipe_commands(&self, stored: Option<String>) -> Vec<String> {
+        SwipeDoor::swipe_commands(stored.as_deref())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn command_groups(&self, scroll: bool, stored: Option<String>) -> Vec<SwipeCommandGroup> {
+        SwipeDoor::command_groups(scroll, stored.as_deref())
     }
 
     #[napi(catch_unwind)]

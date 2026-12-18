@@ -213,13 +213,24 @@ fn a_scroll_list_is_edited_without_an_undo_step_and_reset_all_takes_it_back_in_o
     assert!(door.reset_scroll("number"));
     assert!(SwipeDoor::scroll_commands().contains(&"copy".to_string()));
     assert!(!SwipeDoor::scroll_commands().contains(&"stroke_h".to_string()));
-    let groups = SwipeDoor::command_groups(false);
+    let sorted = |mut v: Vec<String>| {
+        v.sort();
+        v
+    };
+    let flat = |g: Vec<SwipeCommandGroup>| sorted(g.into_iter().flat_map(|g| g.commands).collect());
+    let groups = SwipeDoor::command_groups(false, None);
     let names: Vec<&str> = groups.iter().map(|g| g.group.as_str()).collect();
     assert_eq!(names, ["edit", "cursor", "panel", "keyboard", "switch", "stroke"]);
-    assert_eq!(groups.iter().map(|g| g.commands.len()).sum::<usize>(), 36);
     assert_eq!(groups[1].commands[0], "select_all");
-    let scroll: Vec<String> = SwipeDoor::command_groups(true).into_iter().flat_map(|g| g.commands).collect();
-    assert_eq!(scroll.len(), SwipeDoor::scroll_commands().len());
+    // what is offered here, grouped: IME Kit undoes nothing
+    let offered = flat(groups);
+    assert_eq!(offered, sorted(SwipeDoor::swipe_commands(None)));
+    assert!(!offered.contains(&"undo".to_string()) && !offered.contains(&"redo".to_string()));
+    // a way's own stays offered
+    assert!(flat(SwipeDoor::command_groups(false, Some("undo"))).contains(&"undo".to_string()));
+    let scroll = flat(SwipeDoor::command_groups(true, None));
+    assert_eq!(scroll, sorted(SwipeDoor::scroll_commands()));
+    assert!(!scroll.contains(&"stroke_h".to_string()) && !scroll.contains(&"undo".to_string()));
 }
 
 #[test]

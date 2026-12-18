@@ -1033,13 +1033,14 @@
     <string name="stroke_mode">笔画筛选方式</string>
     <string name="stroke_mode_summary">画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔</string>
     <string name="aux_code">辅助码</string>
-    <string name="aux_code_summary">打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键</string>
+    <string name="aux_code_summary">打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）</string>
     <string name="aux_code_off">关</string>
     <string name="aux_code_ziranma">自然码</string>
     <string name="aux_code_imported">导入的码表</string>
     <string name="aux_code_import">导入辅助码码表</string>
     <string name="aux_code_import_none">还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的</string>
     <string name="aux_code_import_count">已导入 %1$d 个字；再导入一个文件就替换</string>
+    <string name="aux_code_import_not_luan17">乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）</string>
     <string name="aux_code_import_done">导入了 %1$d 个字（%2$d 个码），%3$d 行读不懂跳过了</string>
     <string name="aux_code_import_too_large">没有导入：文件太大</string>
     <string name="aux_code_import_empty">没有导入：没有一行是「字=码」</string>
