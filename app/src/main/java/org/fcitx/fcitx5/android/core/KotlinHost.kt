@@ -415,6 +415,8 @@ class KotlinHost(
         Unit
     }
     override suspend fun quickPhraseAt(index: Int) = onHost { quickPhraseAt(index) }
+    override suspend fun quickListFolders() = onHost { quickListFolders() }
+    override suspend fun quickListRows(folder: String) = onHost { quickListRows(folder) }
     override suspend fun triggerUnicode() = onHost { triggerUnicode(); Unit }
     override suspend fun focus(focus: Boolean) = onHost { focus(focus) }
     override suspend fun focusOutIn() = onHost { focusOutIn() }

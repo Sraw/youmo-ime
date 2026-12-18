@@ -96,6 +96,12 @@ interface TypingApi {
 
     /** Null for ＋添加, or none shown. */
     suspend fun quickPhraseAt(index: Int): QuickPhraseBook.Found?
+
+    /** The folders 快速输入's open list can be viewed by ("" 未分类): none where its entries are all in one. */
+    suspend fun quickListFolders(): List<String>
+
+    /** The candidates of 快速输入's open list whose entries are in [folder], ＋添加 last. */
+    suspend fun quickListRows(folder: String): List<Int>
     suspend fun triggerUnicode()
 
     suspend fun focus(focus: Boolean = true)

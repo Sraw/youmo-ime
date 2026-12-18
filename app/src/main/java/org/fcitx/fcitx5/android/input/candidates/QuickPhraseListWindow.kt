@@ -4,18 +4,26 @@
  */
 package org.fcitx.fcitx5.android.input.candidates
 
+import android.graphics.Typeface
+import android.graphics.drawable.ColorDrawable
 import android.text.SpannableStringBuilder
+import android.text.TextUtils
 import android.text.Spanned
 import android.text.style.ForegroundColorSpan
 import android.text.style.RelativeSizeSpan
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
+import android.widget.HorizontalScrollView
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.core.graphics.ColorUtils
 import androidx.core.view.isVisible
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.paging.PagingDataAdapter
+import androidx.paging.PagingSource
+import androidx.paging.PagingState
 import androidx.recyclerview.widget.DiffUtil
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -47,14 +55,21 @@ import splitties.dimensions.dp
 import splitties.views.backgroundColor
 import splitties.views.dsl.core.add
 import splitties.views.dsl.core.frameLayout
+import splitties.views.dsl.core.horizontalLayout
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import splitties.views.dsl.core.textView
+import splitties.views.dsl.core.verticalLayout
+import splitties.views.dsl.core.view
 import splitties.views.dsl.core.wrapContent
 import splitties.views.dsl.recyclerview.recyclerView
 import splitties.views.setPaddingDp
 
-/** 快速输入's phrases one to a row in place of the keys, as the clipboard's panel lists its entries; a tap commits one. */
+/**
+ * 快速输入's phrases one to a row in place of the keys, as the clipboard's panel lists its entries; a tap commits one.
+ * Where they are in more than one folder, a row of tabs over them shows one folder's at a time (全部 all of them), as
+ * the host tells them.
+ */
 class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWindow>(), InputBroadcastReceiver {
 
     private val theme by manager.theme()
@@ -70,6 +85,11 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     private var quick = true
     private var typedEmpty = true
 
+    // the host's, read anew with the candidates; null: 全部, else the folder chosen while it has any
+    private var folders = emptyList<String>()
+    private var folder: String? = null
+    private var rows: List<Int>? = null
+
     private class Row(val ui: ClipboardEntryUi) : RecyclerView.ViewHolder(ui.root) {
         var index = -1
         var candidate = CandidateWord.Empty
@@ -78,7 +98,7 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     private val look by lazy { ScenePanels.clipboard(context, theme) }
 
     private val adapter by lazy {
-        object : PagingDataAdapter<CandidateWord, Row>(SAME) {
+        object : PagingDataAdapter<Pair<Int, CandidateWord>, Row>(SAME) {
             override fun onCreateViewHolder(parent: ViewGroup, viewType: Int) =
                 Row(ClipboardEntryUi(parent.context, theme, look, ScenePanels.clipboardRadius(context, look))).apply {
                     // a list's default is as wide as its content, which is the card's own width: none
@@ -94,8 +114,8 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
                 }
 
             override fun onBindViewHolder(holder: Row, position: Int) {
-                val word = getItem(position) ?: CandidateWord.Empty
-                holder.index = position
+                val (index, word) = getItem(position) ?: (-1 to CandidateWord.Empty)
+                holder.index = index
                 holder.candidate = word
                 holder.ui.textView.text = row(word, holder.ui.textView.currentTextColor)
                 holder.ui.root.contentDescription = word.textWithComment()
@@ -115,7 +135,97 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     }
 
     private val pager by lazy {
-        Pager(PagingConfig(pageSize = 48, enablePlaceholders = false)) { CandidatesPagingSource(fcitx, total, offset = 0) }
+        Pager(PagingConfig(pageSize = 48, enablePlaceholders = false)) { Source(rows, total) }
+    }
+
+    // each candidate with its place in the whole list, which a tap and a long press go by: of [rows] alone where given
+    private inner class Source(private val rows: List<Int>?, private val total: Int) : PagingSource<Int, Pair<Int, CandidateWord>>() {
+        override suspend fun load(params: LoadParams<Int>): LoadResult<Int, Pair<Int, CandidateWord>> {
+            val start = params.key ?: 0
+            val size = params.loadSize
+            val words = fcitx.runOnReady {
+                rows?.drop(start)?.take(size)?.mapNotNull { i -> getCandidates(i, 1).firstOrNull()?.let { i to it } }
+                    ?: getCandidates(start, size).mapIndexed { i, w -> start + i to w }
+            }
+            val next = if (rows == null) CandidatesPagingSource.nextKey(start, words.size, size, total) else (start + size).takeIf { it < rows.size }
+            return LoadResult.Page(words, null, next)
+        }
+
+        override fun getRefreshKey(state: PagingState<Int, Pair<Int, CandidateWord>>) = null
+    }
+
+    // the clipboard's tabs' colours, the emoji panel's
+    private val tabLook by lazy { ScenePanels.picker(context, theme, side = false) }
+
+    private val tabs by lazy { context.horizontalLayout { setPaddingDp(4, 0, 4, 0) } }
+
+    private val tabRow by lazy {
+        context.view(::HorizontalScrollView) {
+            isHorizontalScrollBarEnabled = false
+            add(tabs, lParams(wrapContent, matchParent))
+            visibility = View.GONE
+        }
+    }
+
+    private fun tab(name: String, of: String?) = context.textView {
+        text = name
+        textSize = 15f
+        gravity = Gravity.CENTER
+        maxLines = 1
+        ellipsize = TextUtils.TruncateAt.END
+        maxWidth = dp(140)
+        setPaddingDp(12, 0, 12, 0)
+        tag = of ?: ALL
+        setOnClickListener { choose(of) }
+    }
+
+    private fun showTabs(now: List<String>) {
+        if (now != folders) {
+            folders = now
+            tabs.removeAllViews()
+            for (f in listOf<String?>(null) + now) {
+                val name = when (f) {
+                    null -> context.getString(R.string.quick_phrase_all)
+                    "" -> context.getString(R.string.quick_phrase_unfiled)
+                    else -> f
+                }
+                tabs.addView(tab(name, f), LinearLayout.LayoutParams(ViewGroup.LayoutParams.WRAP_CONTENT, ViewGroup.LayoutParams.MATCH_PARENT))
+            }
+            tabRow.isVisible = now.isNotEmpty()
+        }
+        for (i in 0 until tabs.childCount) {
+            val t = tabs.getChildAt(i) as TextView
+            val on = t.tag == (folder ?: ALL)
+            t.setTextColor((if (on) tabLook.selected else tabLook.categories).color.value)
+            t.typeface = if (on) Typeface.DEFAULT_BOLD else Typeface.DEFAULT
+            t.background = tabLook.selected.fill?.takeIf { on }?.let { ColorDrawable(it.value) }
+            t.isSelected = on
+        }
+    }
+
+    private fun choose(of: String?) {
+        if (of == folder) return
+        folder = of
+        reload(toTop = true)
+    }
+
+    private var reloadJob: Job? = null
+
+    // the folders and the chosen one's rows asked again, then the list
+    private fun reload(toTop: Boolean = false) {
+        reloadJob?.cancel()
+        reloadJob = imeScope.launch {
+            val wanted = folder
+            val (now, chosenRows) = fcitx.runOnReady {
+                val now = quickListFolders()
+                now to wanted?.takeIf { it in now }?.let { quickListRows(it) }
+            }
+            folder = wanted?.takeIf { it in now }
+            rows = chosenRows
+            showTabs(now)
+            adapter.refresh()
+            if (toTop) list.scrollToPosition(0)
+        }
     }
 
     private var submitJob: Job? = null
@@ -140,7 +250,13 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
 
     override fun onCreateView(): View = context.frameLayout {
         ThemeColors.panel(ThemeManager.shownLook(theme).palette, ThemeManager.shownLook(theme).keys)?.let { backgroundColor = it }
-        add(list, lParams(matchParent, matchParent))
+        add(
+            verticalLayout {
+                add(tabRow, lParams(matchParent, dp(TAB_ROW_DP)))
+                add(list, lParams(matchParent, 0) { weight = 1f })
+            },
+            lParams(matchParent, matchParent),
+        )
         add(empty, lParams(matchParent, wrapContent) { gravity = Gravity.CENTER })
     }
 
@@ -151,17 +267,22 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     override fun onAttached() {
         total = horizontalCandidate.adapter.total
         showEmpty()
+        // each time opened on 全部
+        folder = null
+        rows = null
         submitJob = imeScope.launch { pager.flow.collectLatest { adapter.submitData(it) } }
+        reload()
     }
 
     override fun onDetached() {
         submitJob?.cancel()
+        reloadJob?.cancel()
     }
 
     override fun onCandidateUpdate(data: HostEvent.Candidates) {
         total = data.total
         showEmpty()
-        adapter.refresh()
+        reload()
     }
 
     override fun onInputPanelUpdate(data: HostEvent.InputPanel) {
@@ -181,10 +302,15 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     override val title: String by lazy { context.getString(R.string.quick_phrases) }
 
     private companion object {
+        const val TAB_ROW_DP = 40
+
+        // a tab's tag for 全部: a folder's own is its name, "" 未分类's
+        const val ALL = "\u0000"
+
         // rebound each time, its index kept up to date
-        val SAME = object : DiffUtil.ItemCallback<CandidateWord>() {
-            override fun areItemsTheSame(oldItem: CandidateWord, newItem: CandidateWord) = false
-            override fun areContentsTheSame(oldItem: CandidateWord, newItem: CandidateWord) = false
+        val SAME = object : DiffUtil.ItemCallback<Pair<Int, CandidateWord>>() {
+            override fun areItemsTheSame(oldItem: Pair<Int, CandidateWord>, newItem: Pair<Int, CandidateWord>) = false
+            override fun areContentsTheSame(oldItem: Pair<Int, CandidateWord>, newItem: Pair<Int, CandidateWord>) = false
         }
     }
 }

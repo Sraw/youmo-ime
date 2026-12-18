@@ -1176,7 +1176,7 @@
 ### KB-390 [P1] 快捷命令：符号面板、数字键盘，工具栏上有的命令和按钮同名同图标
 - **前提**：B0，拼音全键盘；q 的上滑设成 **符号面板**，w 的上滑设成 **数字键盘**。
 - **操作**：打 ni，上滑 q；返回字母键盘，上滑 w；在 **按键字符和快捷键** 里点 q 打开命令列表看一遍。
-- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写**、**悬浮键盘** 接在 **切简繁** 后面；和工具栏按钮同名的，键角画的也是按钮的图标。
+- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在「面板」组的 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写** 接在「开关」组的 **切简繁** 后面，**悬浮键盘** 是「输入法与键盘」组的第一个；和工具栏按钮同名的，键角画的也是按钮的图标。
 - **JVM**：`ToolbarCommandsHostTest.aCommandOfTheToolbarsHasItsButtonsNameAndIcon`、`theSymbolPanelAndTheNumberPadOpen`、`theSymbolPanelIsRememberedAsItsKeysIs`、`theNumberPadOpens`。
 
 ### KB-391 [P1] 快捷命令：拆字
@@ -1197,6 +1197,14 @@
 - **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。
 - **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
 
+
+### KB-394 [P1] 选命令的列表分组：三个平台同一份分组
+- **前提**：B0。
+- **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，从头滚到尾看命令列表；再到滑动列里点一行，点 **加命令…** 看一遍。iPhone、鸿蒙上同样看。
+- **预期**：命令分在六个标题下，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标与选择」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「输入法与键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画」（横竖撇点折）；标题点不了，当前的命令照旧选中。加命令… 一样分组，没有滑选和笔画。界面是英文、繁体时标题跟着换。iPhone 上只列做得到的，空的组不出现。宠物的手势列表不分组，次序照旧。
+- **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
+- **iOS**：手工照做（命令的选择器和「加命令…」菜单里的分节标题）。
+- **鸿蒙**：手工照做（标题 id `swipes-group-<组>`）。
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。

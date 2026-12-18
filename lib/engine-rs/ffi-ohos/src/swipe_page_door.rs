@@ -9,8 +9,8 @@ use youmo_board::swipe_editor::Step;
 use youmo_scene::wire::LayoutText;
 
 use crate::swipe_page::{
-    SwipeAdded, SwipeDoor, SwipeEditorState, SwipeKeyOpen, SwipeScrollRow, SwipeSlotData, SwipeStored, SwipeTab,
-    SwipeVariables,
+    SwipeAdded, SwipeCommandGroup, SwipeDoor, SwipeEditorState, SwipeKeyOpen, SwipeScrollRow, SwipeSlotData,
+    SwipeStored, SwipeTab, SwipeVariables,
 };
 
 /// A layout given a tab: its id (`luan17`, `stroke`, a user layout's), its name and its file's text; `user`: a layout of
@@ -198,6 +198,11 @@ impl SwipePageDoor {
     #[napi(catch_unwind)]
     pub fn scroll_commands(&self) -> Vec<String> {
         SwipeDoor::scroll_commands()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn command_groups(&self, scroll: bool) -> Vec<SwipeCommandGroup> {
+        SwipeDoor::command_groups(scroll)
     }
 
     #[napi(catch_unwind)]

@@ -6,7 +6,7 @@ import { display, KeyboardAvoidMode, LengthMetricsUnit, promptAction } from '@ki
 import { fileIo } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  readLayout, SceneLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeSlotData, SwipeStored,
+  readLayout, SceneLayout, SceneTheme, SwipeEditorState, SwipeItem, SwipeKey, SwipeKeyOpen, SwipePageDoor, SwipeScrollRow, SwipeCommandGroup, SwipeSlotData, SwipeStored,
   SizeSettings, keyboardRoom, keyStyle, boardShown, codeStripDp, SwipeLayoutTab, SwipeTab, swipeVariablesNow, TextVariableRow, textVariableRows, PetActionsRead,
   petActionsOffered, petActionsRead, petOf, petActionsSet, petSpotsCleared, petSpotsSet
 } from 'libyoumo_ohos.so';
@@ -21,7 +21,7 @@ import { DRAWS_GLIDE, DRAWS_STROKES, Settings, SettingsStore, Writer } from '../
 import { PET_ACTIONS, PET_SPOTS } from '../common/FxSettings';
 import { PanelAsk } from '../common/QuickPhrases';
 import {
-  COMMANDS, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
+  commandGroupName, commandMark, commandName, functionLabel, PET_FORM, SCROLL_FORM, SCROLL_NAMES, slotShort, slotSummary, storedOf,
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
@@ -1683,15 +1683,26 @@ struct KeySwipesPage {
     .width('100%')
   }
 
-  // all of Android's, so a backup's swipes read alike everywhere; those the keyboard cannot do here say so
+  // a swipe's: all of Android's, so a backup's swipes read alike everywhere; under their groups, as a scroll list's
+  private commandGroups(): SwipeCommandGroup[] {
+    if (this.petGesture() >= 0) {
+      return [{ group: '', commands: [''].concat(petActionsOffered()) }];
+    }
+    return this.door?.commandGroups(this.mode === 'command-scroll') ?? [];
+  }
+
+  // those the keyboard cannot do here say so
   @Builder
   commandForm() {
     Column() {
       Text(this.mode === 'command-scroll' ? '加命令…' : this.petGesture() >= 0 ? PET_GESTURES[this.petGesture()] : '命令')
         .fontSize(22).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
-      ForEach(this.mode === 'command-scroll' ? (this.door?.scrollCommands() ?? []) :
-        this.petGesture() >= 0 ? [''].concat(petActionsOffered()) : COMMANDS.map((c: string[]) => c[0]),
-        (command: string) => {
+      ForEach(this.commandGroups(), (g: SwipeCommandGroup) => {
+        if (g.group !== '') {
+          Text(commandGroupName(g.group)).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium)
+            .margin({ top: 16, bottom: 4 }).id(`swipes-group-${g.group}`)
+        }
+        ForEach(g.commands, (command: string) => {
           Row() {
             Column({ space: 2 }) {
               Text(command.length > 0 ? commandName(command) : '不做什么').fontSize(16)
@@ -1711,6 +1722,7 @@ struct KeySwipesPage {
           .onClick(() => this.pickCommand(command))
           .id(`swipes-command-${command.length > 0 ? command : 'none'}`)
         }, (command: string) => command)
+      }, (g: SwipeCommandGroup) => g.group)
     }
     .alignItems(HorizontalAlign.Start)
     .padding(24)

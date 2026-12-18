@@ -213,6 +213,13 @@ fn a_scroll_list_is_edited_without_an_undo_step_and_reset_all_takes_it_back_in_o
     assert!(door.reset_scroll("number"));
     assert!(SwipeDoor::scroll_commands().contains(&"copy".to_string()));
     assert!(!SwipeDoor::scroll_commands().contains(&"stroke_h".to_string()));
+    let groups = SwipeDoor::command_groups(false);
+    let names: Vec<&str> = groups.iter().map(|g| g.group.as_str()).collect();
+    assert_eq!(names, ["edit", "cursor", "panel", "keyboard", "switch", "stroke"]);
+    assert_eq!(groups.iter().map(|g| g.commands.len()).sum::<usize>(), 36);
+    assert_eq!(groups[1].commands[0], "select_all");
+    let scroll: Vec<String> = SwipeDoor::command_groups(true).into_iter().flat_map(|g| g.commands).collect();
+    assert_eq!(scroll.len(), SwipeDoor::scroll_commands().len());
 }
 
 #[test]

@@ -1,7 +1,8 @@
 import UIKit
 
 /// 快速输入 as a list (QuickPhraseListWindow): the phrases one to a row in place of the keys, as the clipboard lists its
-/// entries; a tap commits one, 返回 gives the keys back for a keyword.
+/// entries; a tap commits one, 返回 gives the keys back for a keyword. Where they are in more than one folder, a row of
+/// tabs over them shows one folder's at a time (全部 all of them), as the engine tells them.
 final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     var picked: (_ index: Int, _ text: String) -> Void = { _, _ in }
     var held: (_ index: Int, _ text: String) -> Void = { _, _ in }
@@ -14,6 +15,13 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     private var notes: [String] = []
     private let colors: [String: UInt32]
     private var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
+    private var engine: QuickFolders = .none
+    private let tabs = UIStackView()
+    private let tabRow = UIScrollView()
+    private var folders: [String] = []
+    // nil: 全部; the candidates (of the whole list) of the one chosen
+    private var folder: String?
+    private var rows: [Int]?
     // fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
     private var done = true
     private static let batch = 100
@@ -31,11 +39,26 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         list.register(UITableViewCell.self, forCellReuseIdentifier: "row")
         list.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(press(_:))))
         list.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(list)
+        tabs.spacing = 4
+        tabs.translatesAutoresizingMaskIntoConstraints = false
+        tabRow.showsHorizontalScrollIndicator = false
+        tabRow.translatesAutoresizingMaskIntoConstraints = false
+        tabRow.addSubview(tabs)
+        let column = UIStackView(arrangedSubviews: [tabRow, list])
+        column.axis = .vertical
+        column.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(column)
         NSLayoutConstraint.activate([
-            list.leadingAnchor.constraint(equalTo: leadingAnchor), list.trailingAnchor.constraint(equalTo: trailingAnchor),
-            list.topAnchor.constraint(equalTo: topAnchor), list.bottomAnchor.constraint(equalTo: bottomAnchor),
+            column.leadingAnchor.constraint(equalTo: leadingAnchor), column.trailingAnchor.constraint(equalTo: trailingAnchor),
+            column.topAnchor.constraint(equalTo: topAnchor), column.bottomAnchor.constraint(equalTo: bottomAnchor),
+            tabRow.heightAnchor.constraint(equalToConstant: 36),
+            tabs.leadingAnchor.constraint(equalTo: tabRow.contentLayoutGuide.leadingAnchor, constant: 4),
+            tabs.trailingAnchor.constraint(equalTo: tabRow.contentLayoutGuide.trailingAnchor, constant: -4),
+            tabs.topAnchor.constraint(equalTo: tabRow.contentLayoutGuide.topAnchor),
+            tabs.bottomAnchor.constraint(equalTo: tabRow.contentLayoutGuide.bottomAnchor),
+            tabs.heightAnchor.constraint(equalTo: tabRow.frameLayoutGuide.heightAnchor),
         ])
+        tabRow.isHidden = true
         let back = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in self?.back() })
         back.setTitle("返回", for: .normal)
         back.titleLabel?.font = .systemFont(ofSize: 15)
@@ -54,14 +77,74 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
 
     private func color(_ name: String, _ system: UIColor) -> UIColor { colors[name].map { UIColor(argb: $0) } ?? system }
 
-    /// The host's candidates as they are now; [hints] the bar's notes for its first ones.
-    func show(_ fetch: @escaping (_ from: Int, _ count: Int) -> [String], hints: [String]) {
+    /// The host's candidates as they are now; [hints] the bar's notes for its first ones; [engine] the folders they are
+    /// in. A folder chosen stays while it has any.
+    func show(_ fetch: @escaping (_ from: Int, _ count: Int) -> [String], hints: [String], engine: QuickFolders) {
         self.fetch = fetch
-        items = fetch(0, Self.batch)
-        done = items.count < Self.batch
+        self.engine = engine
         notes = hints
+        let now = engine.folders()
+        if let f = folder, !now.contains(f) { folder = nil }
+        if now != folders {
+            folders = now
+            makeTabs()
+        }
+        rows = folder.map(engine.rows)
+        items = []
+        done = false
+        more(near: -1)
         list.reloadData()
+        paintTabs()
     }
+
+    private func makeTabs() {
+        tabs.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        tabRow.isHidden = folders.isEmpty
+        for (i, name) in ([nil] + folders.map(Optional.some)).enumerated() {
+            let tab = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in self?.choose(name) })
+            tab.setTitle(name.map { $0.isEmpty ? "未分类" : $0 } ?? "全部", for: .normal)
+            tab.titleLabel?.font = .systemFont(ofSize: 15)
+            tab.titleLabel?.lineBreakMode = .byTruncatingTail
+            tab.contentEdgeInsets = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
+            tab.layer.cornerRadius = 6
+            tab.widthAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true
+            tab.accessibilityIdentifier = "quick-tab-\(i)"
+            tab.accessibilityTraits.insert(.tabBar)
+            tabs.addArrangedSubview(tab)
+        }
+    }
+
+    private func paintTabs() {
+        for (i, v) in tabs.arrangedSubviews.enumerated() {
+            guard let tab = v as? UIButton else { continue }
+            let on = i == 0 ? folder == nil : folder == folders[i - 1]
+            tab.setTitleColor(color(on ? "keyText" : "altKeyText", on ? .label : .secondaryLabel), for: .normal)
+            tab.titleLabel?.font = on ? .boldSystemFont(ofSize: 15) : .systemFont(ofSize: 15)
+            tab.backgroundColor = on ? color("clipboardEntry", .systemBackground) : .clear
+            tab.isSelected = on
+        }
+    }
+
+    private func choose(_ name: String?) {
+        guard name != folder else { return }
+        folder = name
+        rows = name.map(engine.rows)
+        items = []
+        done = false
+        more(near: -1)
+        list.reloadData()
+        list.setContentOffset(.zero, animated: false)
+        paintTabs()
+    }
+
+    // the whole list's [count] from the [from]th row shown: a folder's by their places in it
+    private func page(_ from: Int, _ count: Int) -> [String] {
+        guard let rows else { return fetch(from, count) }
+        return rows.dropFirst(from).prefix(count).map { fetch($0, 1).first ?? "" }
+    }
+
+    // a row's place in the whole list, which a tap and the notes go by
+    private func index(_ row: Int) -> Int { rows?[row] ?? row }
 
     func tableView(_ v: UITableView, willDisplay cell: UITableViewCell, forRowAt at: IndexPath) {
         // not inside the table's own pass; a row shown again before then asks no second batch
@@ -70,10 +153,10 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
 
     private func more(near row: Int) {
         guard !done, row >= items.count - 20 else { return }
-        let next = fetch(items.count, Self.batch)
+        let next = page(items.count, Self.batch)
         done = next.count < Self.batch
         items += next
-        list.reloadData()
+        if row >= 0 { list.reloadData() }
     }
 
     func tableView(_ v: UITableView, numberOfRowsInSection section: Int) -> Int { items.count }
@@ -81,7 +164,8 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
     func tableView(_ v: UITableView, cellForRowAt at: IndexPath) -> UITableViewCell {
         let cell = v.dequeueReusableCell(withIdentifier: "row", for: at)
         var c = cell.defaultContentConfiguration()
-        let note = at.row < notes.count ? notes[at.row] : ""
+        let i = index(at.row)
+        let note = i < notes.count ? notes[i] : ""
         c.text = items[at.row]
         c.textProperties.numberOfLines = 4
         c.textProperties.color = color("keyText", .label)
@@ -96,11 +180,20 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
 
     func tableView(_ v: UITableView, didSelectRowAt at: IndexPath) {
         v.deselectRow(at: at, animated: false)
-        picked(at.row, items[at.row])
+        picked(index(at.row), items[at.row])
     }
 
     @objc private func press(_ g: UILongPressGestureRecognizer) {
         guard g.state == .began, let at = list.indexPathForRow(at: g.location(in: list)) else { return }
-        held(at.row, items[at.row])
+        held(index(at.row), items[at.row])
     }
+}
+
+/// The engine's folders of 快速输入's open list ("" 未分类; none where its entries are all in one) and the candidates of
+/// one; none without an engine.
+struct QuickFolders {
+    let folders: () -> [String]
+    let rows: (String) -> [Int]
+
+    static let none = QuickFolders(folders: { [] }, rows: { _ in [] })
 }

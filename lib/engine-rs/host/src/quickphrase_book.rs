@@ -159,6 +159,19 @@ impl QuickPhraseBook {
         self.state.lock().unwrap().1.clone()
     }
 
+    /// The folders the user's entries are in, as the settings page has them: "" (none, 未分类) first, then the file's
+    /// order; one without an entry is not here.
+    pub fn folders(&self) -> Vec<String> {
+        let mut out: Vec<String> = Vec::new();
+        for e in &self.entries {
+            if !out.contains(&e.folder) {
+                out.push(e.folder.clone());
+            }
+        }
+        out.sort_by_key(|f| !f.is_empty());
+        out
+    }
+
     /// One not in the book is left alone.
     pub fn use_entry(&self, entry: &QuickPhraseEntry, at: i64) {
         if !self.entries.contains(entry) {

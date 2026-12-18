@@ -732,6 +732,10 @@ export class Engine {
   candidates(from: number, count: number): string[];
   /** candidates with their readings, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
+  /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
+  quickListFolders(): string[];
+  /** The candidates (of the whole list) of folder's entries, ＋添加 last. */
+  quickListRows(folder: string): number[];
   /** Whether the input method reads a glide. */
   glides(): boolean;
   /** Strokes drawn (the keys 'stroke:h' s p n z) keep some of what is offered: 笔画筛选. */
@@ -2629,6 +2633,12 @@ export interface SwipeAdded {
   full: boolean;
 }
 
+/** KeyCommand's group (its key: 'edit', 'cursor', 'panel', 'keyboard', 'switch', 'stroke') and its commands' keys. */
+export interface SwipeCommandGroup {
+  group: string;
+  commands: string[];
+}
+
 export interface SwipeScrollRow {
   id: string;
   set: boolean;
@@ -2686,6 +2696,8 @@ export class SwipePageDoor {
   scrollNewer(): boolean;
   scrollRows(): SwipeScrollRow[];
   scrollCommands(): string[];
+  /** The commands a way (or, scroll, a scroll list's 加命令…) offers, under their groups in the order shown. */
+  commandGroups(scroll: boolean): SwipeCommandGroup[];
   canUndo(): boolean;
   /** The last action was refused: key_swipes would have gone past what a backup restores. */
   tooLong(): boolean;

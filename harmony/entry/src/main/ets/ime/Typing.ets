@@ -1435,6 +1435,26 @@ export class Typing {
     }
   }
 
+  /** 快速输入's open list's folders ('' 未分类); none without an engine, or where its entries are all in one. */
+  static quickFolders(): string[] {
+    try {
+      return Typing.shownBy()?.quickListFolders() ?? [];
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'quick folders: %{public}s', messageOf(e));
+      return [];
+    }
+  }
+
+  /** The candidates of the whole list of folder's entries, ＋添加 last. */
+  static quickRows(folder: string): number[] {
+    try {
+      return Typing.shownBy()?.quickListRows(folder) ?? [];
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'quick rows: %{public}s', messageOf(e));
+      return [];
+    }
+  }
+
   /** The whole list's candidates from the from-th (the expanded grid); none without an engine. */
   static candidatesFrom(from: number, count: number): CandidatePage {
     const engine = Typing.shownBy();

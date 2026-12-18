@@ -1591,6 +1591,12 @@
     <string name="nothing_to_copy">沒有內容可以複製</string>
     <string name="cannot_select_here">這個輸入框不能選取文字</string>
     <string name="nothing_to_cut">沒有內容可以剪下</string>
+    <string name="shortcut_group_edit">編輯</string>
+    <string name="shortcut_group_cursor">游標與選取</string>
+    <string name="shortcut_group_panel">面板</string>
+    <string name="shortcut_group_keyboard">輸入法與鍵盤</string>
+    <string name="shortcut_group_switch">開關</string>
+    <string name="shortcut_group_stroke">筆畫</string>
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>
