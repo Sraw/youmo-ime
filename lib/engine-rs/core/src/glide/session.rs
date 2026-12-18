@@ -441,6 +441,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.picks_held()
     }
 
+    fn piece_held(&self) -> Option<usize> {
+        self.session.piece_held()
+    }
+
     fn typed(&mut self, text: &[u16]) {
         self.session.typed(text);
     }

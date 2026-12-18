@@ -110,7 +110,7 @@ final class CandidateBar: UIView {
     deinit { Self.alive -= 1 }
     #endif
 
-    private let preedit = UILabel()
+    private let preedit = CodeLabel()
     /// A tap or a hold on the code: the code point the cursor goes before.
     var codeTapped: ((UInt32) -> Void)?
     /// The code row grown for editing, or back.
@@ -173,6 +173,8 @@ final class CandidateBar: UIView {
         preedit.textColor = .secondaryLabel
         preedit.accessibilityIdentifier = "preedit"
         preedit.isUserInteractionEnabled = true
+        // its start cut, not its end: the cursor is mostly at the end
+        preedit.lineBreakMode = .byTruncatingHead
         preedit.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(codeTap(_:))))
         let hold = UILongPressGestureRecognizer(target: self, action: #selector(codeHold(_:)))
         hold.allowableMovement = .greatestFiniteMagnitude
@@ -345,9 +347,12 @@ final class CandidateBar: UIView {
     private func edge(at x: CGFloat) -> Int {
         let text = (preedit.text ?? "") as NSString
         let font = preedit.font ?? .systemFont(ofSize: 13)
+        let width = { (t: String) in t.size(withAttributes: [.font: font]).width }
+        // past the row's width the start is cut off: x counts from where the whole would begin
+        let x0 = x + max(0, width(text as String) - preedit.bounds.width)
         var (best, gap, i) = (0, CGFloat.greatestFiniteMagnitude, 0)
         while true {
-            let d = abs(text.substring(to: i).size(withAttributes: [.font: font]).width - x)
+            let d = abs(width(text.substring(to: i)) - x0)
             if d < gap { (best, gap) = (i, d) }
             if i >= text.length { return best }
             i = NSMaxRange(text.rangeOfComposedCharacterSequence(at: i))
@@ -522,4 +527,10 @@ private final class RowButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.insetBy(dx: -7, dy: -6).contains(point)
     }
+}
+
+/// The code row: a screen reader's double tap is not a tap at its middle (that would move the cursor, go back to a
+/// pick and grow the row); the space bar and the arrows move its cursor.
+private final class CodeLabel: UILabel {
+    override func accessibilityActivate() -> Bool { true }
 }

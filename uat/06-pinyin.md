@@ -461,16 +461,16 @@
 ### PY-354 [P1] 点编码行放大，光标回到末尾恢复
 - **前提**：B0。
 - **操作**：打 nihaozaijian；点拼音行中间（hao 和 zai 之间）；接着打 m；点候选第一个；再打 nihao，点拼音行中间，按 End（或空格右滑到底），再打 a。另在深色主题、系统大字体下各点一次。
-- **预期**：点了以后这一行马上变高、字变大（行高约 44dp，字约 1.6 倍），候选栏和键盘整体往上让出地方，不盖键；光标在中间打字时一直大着；选词上屏、或光标回到末尾再打字，恢复原来的高度；深色主题下颜色照主题；系统大字体不影响这一行（字号固定）。鸿蒙同样；iPhone 上候选栏一起变高。
+- **预期**：点了以后这一行马上变高、字变大（行高约 44dp，字约 1.6 倍），候选栏和键盘整体往上让出地方，不盖键；光标在中间打字时一直大着；选词上屏、或光标回到末尾再打字，恢复原来的高度；深色主题下颜色照主题；系统大字体不影响这一行（字号固定）。iPhone 上候选栏一起变高；鸿蒙的键盘不变高，这一行向上长、盖住 App 底下一点（盖住的地方点了归键盘）。拼音长得一行放不下时，开头省略、结尾留着，点行尾光标落在拼音末尾附近（三个平台都是）。
 - **JVM**：`CodeRowEditTest.aTapGrowsTheRowWhichStaysSoTillTheCursorIsAtTheEnd`（Robolectric）；`youmo-board` `code_row` 的 `the_row_grows_when_touched_and_stays_so_while_the_cursor_is_amid_the_code`。
 - **设备**：手工看（截图 `dev/shots/reselect/`）。
 
 ### PY-355 [P1] 长按编码行左右滑：光标跟手，上方放大镜
 - **前提**：B0；按键振动开着。
 - **操作**：打 nihaozaijian；长按拼音行，不松手左右慢慢滑；松手。再点「你好」后长按滑过「你好」。开着读屏时试一次。
-- **预期**：长按后行放大，手指上方（iPhone 在候选栏上）出现圆角小窗，放大显示光标两边各 4 个字，光标是强调色的竖线；手指每跨过一个字母光标走一格、轻振一下（振动关着时不振）；小窗跟着手指左右走，不出键盘左右边；松手小窗消失、光标留在松手处，行仍是放大的。滑过已选的词时进入回去重选（候选换成那个词的）。读屏时这一行照旧读出，移光标用空格滑动或方向键。
+- **预期**：长按后行放大，手指上方（iPhone、鸿蒙多半盖在候选栏上：键盘窗口上方放不下）出现圆角小窗，放大显示光标两边各 4 个字，光标是强调色的竖线；手指每跨过一个字母光标走一格、轻振一下（振动关着时不振）；小窗跟着手指左右走，不出键盘左右边；松手小窗消失、光标留在松手处，行仍是放大的。滑过已选的词时进入回去重选（候选换成那个词的）。读屏时这一行照旧读出，移光标用空格滑动或方向键。
 - **JVM**：`CodeRowEditTest.aFingerHeldMovesTheCursorStepByStepUnderAMagnifierGoneAsItLifts`（Robolectric）；`code_row` 的 `the_magnifier_shows_a_few_each_side_of_the_cursor`、`the_magnifier_goes_above_the_row_where_there_is_room_and_else_below_it`。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testCodeRowTapAndHold（长按从头滑到尾，放大镜 ` hao|`，松手收起；不经 UIKit 的手势识别）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testCodeRowTapAndHold（长按从头滑到尾，放大镜 ` hao|`，松手收起；不经 UIKit 的手势识别）；`testLongCodeRow`（长拼音开头省略，点行尾落在末尾附近；读屏激活不动光标）。
 - **设备**：手工看（截图 `dev/shots/reselect/`）。
 
 ### PY-43 [P1] 笔画查字里改笔画

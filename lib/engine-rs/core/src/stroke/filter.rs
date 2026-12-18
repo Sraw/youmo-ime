@@ -334,10 +334,18 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             used.drawn.clear();
             used.chosen.retain(|&c| c == Chosen::Tone);
         }
+        // one a pick: a pick made again in a pick's place replaces what that one had used
+        self.used.retain(|u| u.picks != picks);
         if picks > 0 && !used.chosen.is_empty() {
-            self.used.push(used);
+            let at = self.used.partition_point(|u| u.picks < picks);
+            self.used.insert(at, used);
         }
         self.clear_kept();
+    }
+
+    /// What the pick that made [picks] picks used returns no more: it was made again.
+    pub fn unpicked(&mut self, picks: usize) {
+        self.used.retain(|u| u.picks != picks);
     }
 
     /// [picks] picks stand now: what those taken back had used is chosen again, before the rest.

@@ -394,3 +394,21 @@ fn a_commit_for_the_user_never_loses_what_was_picked() {
         assert_eq!(commit(e, WUBI).0, "段长是");
     });
 }
+
+#[test]
+fn a_pick_gone_back_to_and_made_again_does_not_return_what_the_old_one_used() {
+    world().run(|e| {
+        typed(e, "ppn");
+        pick(e, PINYIN, "段长");
+        let back_to = e.press(PINYIN, event::CURSOR, 1);
+        let other = back_to
+            .candidates
+            .iter()
+            .map(|c| youmo_engine::text::lossy(c))
+            .find(|t| t.chars().count() == 2 && t != "段长");
+        let other = other.expect("another of two characters");
+        assert_eq!(code(&pick(e, PINYIN, &other)), format!("{other}shi"));
+        let s = (0..3).map(|_| back(e)).last().unwrap();
+        assert_eq!(code(&s), "duan zhang", "段长's 丿丿 went with it");
+    });
+}

@@ -63,6 +63,9 @@ pub(super) struct Read {
     pub ranks: HashMap<ById, Rank>,
     // the preedit's places read other than as typed
     pub marks: Vec<(i32, i32)>,
+    // a piece gone back to: the list as the engine offers it, before what the piece is now goes first; a pick is a
+    // correction of the engine's first, not of the user's last
+    pub offered: Option<Vec<Cand>>,
 }
 
 impl Default for PreeditPlaces {
@@ -115,6 +118,7 @@ impl Read {
             rest_shown: self.rest_shown,
             places: self.places,
             unsettled: now.unsettled,
+            offered: self.offered,
             aside,
             ranks,
             marks: self.marks,
@@ -482,7 +486,8 @@ impl<'d> PinyinSession<'d> {
             }
         };
         by_keys_read(&mut shown_order, |c| demoted.contains(&ById(c.clone())));
-        // a piece gone back to: what it is now first, learned as nothing
+        // a piece gone back to: what it is now first
+        let offered = self.held.as_ref().map(|_| shown_order.clone());
         if let Some(h) = &self.held {
             let now = lossy(&h.pieces[0].text);
             let c = match shown_order.iter().position(|c| c.text == now && c.end == rest) {
@@ -548,6 +553,7 @@ impl<'d> PinyinSession<'d> {
             aside,
             ranks,
             marks,
+            offered,
         };
         if let Some(n) = self.nine_keys.as_mut() {
             for (from, ends, syllables) in notes {
@@ -988,7 +994,7 @@ fn lead_of(input: &[u16], from: usize, cursor: usize, is_key: &dyn Fn(u16) -> bo
 /// was learned orders only those reading as many, and those put back by the user stay after the rest.
 fn by_keys_read(list: &mut [Cand], demoted: impl Fn(&Cand) -> bool) {
     if let Some((_, rest)) = list.split_first_mut() {
-        rest.sort_by_key(|c| (demoted(c), std::cmp::Reverse(c.end)));
+        rest.sort_by_cached_key(|c| (demoted(c), std::cmp::Reverse(c.end)));
     }
 }
 

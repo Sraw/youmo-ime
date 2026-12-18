@@ -207,6 +207,12 @@ impl PressedKeys {
     /// The runs from place [at] on, taken off.
     pub fn split_off(&mut self, at: usize) -> PressedKeys {
         let i = self.index_at(at);
+        // a pick ends on a syllable's edge, so on a run's: one across it would leave the keys and the input apart
+        debug_assert_eq!(
+            self.runs[..i].iter().map(|r| r.length).sum::<usize>(),
+            at.min(self.length()),
+            "a run across {at}"
+        );
         PressedKeys { runs: self.runs.split_off(i) }
     }
 

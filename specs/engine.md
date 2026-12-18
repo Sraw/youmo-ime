@@ -310,8 +310,11 @@ its learning still its own), and handwriting and the tables keep the text before
    set aside in `Held` (the preedit drawn as it was), the piece's own keys read alone with what it is now first, as
    nothing learned (`pinyin_read`, after `by_keys_read`). A pick there as long keeps the pieces after it, a shorter one
    leaves their keys to read; Backspace there, or at the input's start with no hold (`pieces.pop`), takes the pick
-   back with no key deleted; a key typed goes in after the piece, the later pieces back to keys (`let_go`). The
-   stroke filter keeps what a pick used through it (`Cursor`, `Step` keep `used`). The code row's tap, its growing
+   back with no key deleted; a key typed goes in after the piece, the later pieces back to keys (`let_go`). A pick
+   there is learned as a correction of the engine's own first for those keys (`Read::offered`), not of what the piece
+   was. A hand back (`hand_back`, 拼 in a table) puts the held pieces and keys back first. The stroke filter keeps what
+   a pick used through it (`Cursor`, `Step` keep `used`); a pick made again replaces what the old one used
+   (`Filter::unpicked`, `Session::piece_held`). The code row's tap, its growing
    while the cursor is amid the code and the magnifier of a finger held on it are `youmo_board::code_row`'s
    (`tap_at`, `enlarged`, `magnified`, `magnifier_top`, `magnifier_left`), the same on the three platforms.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the

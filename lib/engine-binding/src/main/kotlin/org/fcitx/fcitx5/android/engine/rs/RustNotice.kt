@@ -220,9 +220,9 @@ object RustCodeRow {
     fun magnifierLeft(x: Int, own: Int, width: Int): Int =
         KeyPolicyDoor.figures(73, x.toDouble(), own.toDouble(), width.toDouble())?.get(0)?.toInt() ?: 0
 
-    /** `code_row::ENLARGED_DP`, `ENLARGED_TEXT`. */
-    const val ENLARGED_DP = 44
-    const val ENLARGED_TEXT = 1.6f
+    /** `code_row::ENLARGED_DP`, `ENLARGED_TEXT`: the row grown, its least height and its text's scale. */
+    val ENLARGED_DP: Int get() = KeyPolicyDoor.figures(74, 0.0, 0.0)?.get(0)?.toInt() ?: 0
+    val ENLARGED_TEXT: Float get() = KeyPolicyDoor.figures(74, 0.0, 0.0)?.get(1)?.toFloat() ?: 1f
 
     private val Boolean.d get() = if (this) 1.0 else 0.0
 }

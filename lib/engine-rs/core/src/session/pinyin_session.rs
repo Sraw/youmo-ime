@@ -1510,7 +1510,7 @@ impl<'d> PinyinSession<'d> {
             from,
             rest,
             entries.as_deref(),
-            &read.candidates,
+            read.offered.as_deref().unwrap_or(&read.candidates),
             &aside,
             &text,
             taken,
@@ -2008,7 +2008,12 @@ impl Session for PinyinSession<'_> {
         self.pieces.len() + self.held.as_ref().map_or(0, |h| h.pieces.len())
     }
 
+    fn piece_held(&self) -> Option<usize> {
+        self.held.as_ref().map(|_| self.pieces.len())
+    }
+
     fn hand_back(&mut self) -> HandedBack {
+        self.put_back_read();
         self.sync();
         let keys = self.p.segmenter.typed_or_self(&self.input[self.read_from()..]);
         if !self.pieces.is_empty() {

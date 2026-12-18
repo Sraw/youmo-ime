@@ -94,6 +94,10 @@ impl Session for Box<dyn EngineSession + '_> {
         (**self).picks_held()
     }
 
+    fn piece_held(&self) -> Option<usize> {
+        (**self).piece_held()
+    }
+
     fn unfilter_rest(&mut self) -> Option<Snapshot> {
         (**self).unfilter_rest()
     }

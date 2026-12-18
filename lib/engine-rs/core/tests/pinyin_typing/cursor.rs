@@ -475,3 +475,77 @@ fn a_tap_past_a_character_of_two_units_goes_where_it_was() {
     }
     assert_eq!(*asked.borrow(), [3, 4]);
 }
+
+fn ni_hao(l: &crate::typist::Learner) -> Typist {
+    let mut s = l.letters(|_| {});
+    let page = s.keys("nihaozaijian");
+    s.tap(&page, "你好");
+    s
+}
+
+fn learner() -> crate::typist::Learner {
+    let words = [
+        ("你好", -3.0, "ni hao"),
+        ("拟好", -6.0, "ni hao"),
+        ("你", -2.0, "ni"),
+        ("好", -2.5, "hao"),
+        ("再见", -3.0, "zai jian"),
+    ];
+    crate::typist::Learner::new(crate::typist::lexicon(&words, &[]))
+}
+
+// what each row of the commit learned: its words and what it corrects
+fn learned(l: &crate::typist::Learner) -> Vec<(String, String)> {
+    let commits = l.commits();
+    let rows = &commits.last().expect("a commit").rows;
+    rows.iter().map(|r| (youmo_engine::text::lossy(&r.words.text), youmo_engine::text::lossy(&r.shown))).collect()
+}
+
+#[test]
+fn a_piece_picked_again_is_learned_against_what_the_engine_offered_not_the_last_pick() {
+    let l = learner();
+    let mut s = ni_hao(&l);
+    let page = s.cursor(1);
+    assert_eq!(first(&page), "你好");
+    s.tap(&page, "拟好");
+    let page = s.end();
+    s.tap(&page, "再见");
+    assert!(learned(&l).contains(&("拟好".into(), "你好".into())), "{:?}", learned(&l));
+    // back to 拟好 and away from it to the engine's own first: no correction of 拟好
+    let l = learner();
+    let mut s = ni_hao(&l);
+    let page = s.cursor(1);
+    s.tap(&page, "拟好");
+    let page = s.cursor(1);
+    assert_eq!(first(&page), "拟好");
+    s.tap(&page, "你好");
+    let page = s.end();
+    s.tap(&page, "再见");
+    assert!(learned(&l).iter().all(|(_, shown)| shown != "拟好"), "{:?}", learned(&l));
+}
+
+#[test]
+fn enter_on_a_piece_gone_back_to_commits_the_whole_line() {
+    let mut s = picked_twice();
+    s.cursor(1);
+    assert_eq!(youmo_engine::text::lossy(&s.act(Action::CommitRaw).commit), "你好再jian");
+}
+
+#[test]
+fn a_reset_on_a_piece_gone_back_to_leaves_nothing_held() {
+    let mut s = picked_twice();
+    s.cursor(1);
+    s.act(Action::Reset);
+    assert_eq!(code(&s.keys("ma")), "ma");
+}
+
+#[test]
+fn a_piece_gone_back_to_hands_back_the_pieces_after_it_and_the_keys() {
+    let mut s = picked_twice();
+    s.cursor(1);
+    let h = s.s.hand_back();
+    assert_eq!(
+        (youmo_engine::text::lossy(&h.picked), youmo_engine::text::lossy(&h.keys)),
+        ("你好再".into(), "jian".into())
+    );
+}

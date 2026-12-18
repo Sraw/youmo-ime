@@ -163,6 +163,25 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(b.codeHeight, normal, "back as the cursor is at the end again")
     }
 
+    /// A code longer than the row is cut at its start: a tap at the row's end is at the code's end. A screen reader's
+    /// activation of the row moves nothing.
+    // @Uat("PY-354")
+    func testLongCodeRow() throws {
+        try launch()
+        type("womenmingtianzaijianbayihoujiubujianlewomenmingtianzaijianbayihouzaishuo")
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        func row(in v: UIView) -> UILabel? { v.accessibilityIdentifier == "preedit" ? v as? UILabel : v.subviews.lazy.compactMap(row).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        let code = try XCTUnwrap(row(in: h.controller.view))
+        let shown = app.staticTexts["preedit"].label
+        XCTAssertTrue(code.accessibilityActivate())
+        XCTAssertEqual(app.staticTexts["preedit"].label, shown)
+        b.tapCode(atX: code.bounds.width - 30)
+        waitFor(app.staticTexts["preedit"], "label CONTAINS '|'")
+        let label = app.staticTexts["preedit"].label
+        XCTAssertTrue(label.hasSuffix("shuo") && label.suffix(12).contains("|"), label)
+    }
+
     /// The expanded page's bar: a tone keeps the candidates by it, ✕ brings them back, 单 lists lone characters; a tap picks.
     // @From("testFilterBar")
     func testFilterBar() throws {

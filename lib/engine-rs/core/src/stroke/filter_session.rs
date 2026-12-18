@@ -283,9 +283,11 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
         };
         // by character, as the filter matched them; an emoji's or a phrase's never count: it reads all that is left
         let chars = self.kept_at(index).map_or(0, |k| char::decode_utf16(k.choice.text).count());
+        let back = self.session.piece_held();
         let s = self.session.apply(&Action::Pick(k));
         if typing(&s) {
-            let picks = self.session.picks_held();
+            // a pick gone back to and picked again: what it used is the new pick's, those after it keep theirs
+            let picks = back.map_or_else(|| self.session.picks_held(), |k| k + 1);
             if let Some(f) = self.filter.as_mut() {
                 f.picked(chars, picks);
             }
@@ -379,7 +381,12 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             if !keeps && let Some(f) = self.filter.as_mut() {
                 f.forget_used();
             }
+            let back = self.session.piece_held().filter(|_| matches!(action, Action::Select(_) | Action::Pick(_)));
             let s = self.session.apply(action);
+            // picked again with no strokes: what the old pick used goes with it
+            if let (Some(k), Some(f)) = (back, self.filter.as_mut()) {
+                f.unpicked(k + 1);
+            }
             return self.listed(s);
         }
         match action {
@@ -559,6 +566,10 @@ impl<S: Session> Session for StrokeFilterSession<'_, '_, S> {
 
     fn picks_held(&self) -> usize {
         self.session.picks_held()
+    }
+
+    fn piece_held(&self) -> Option<usize> {
+        self.session.piece_held()
     }
 
     fn unfilter_rest(&mut self) -> Option<Snapshot> {
