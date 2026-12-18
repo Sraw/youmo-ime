@@ -739,6 +739,13 @@ impl TextService_Impl {
     }
 
     fn did(&self, did: Did) {
+        if matches!(did, Did::Themed) {
+            let mode = self.on.borrow().as_ref().map(|on| on.mode.clone());
+            mode.inspect(|m| {
+                m.recoloured();
+            });
+            return;
+        }
         let Some(context) = self.field().map(|f| f.number) else { return };
         if matches!(did, Did::Picked { .. }) {
             engine::may_open();
@@ -750,6 +757,7 @@ impl TextService_Impl {
             Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
             Did::Turned { next } => return self.turn_page(next),
             Did::Moved => return self.place_again(),
+            Did::Themed => return,
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.apply(shown);

@@ -12,15 +12,22 @@ use windows::Win32::Graphics::Gdi::{
     GdiFlush, GetTextExtentPoint32W, HDC, OUT_DEFAULT_PRECIS, SelectObject, SetBkMode, SetTextColor, TRANSPARENT,
     TextOutW,
 };
+use windows::Win32::Graphics::Gdi::{COLOR_WINDOWTEXT, GetSysColor};
 use windows::Win32::System::Ole::CONNECT_E_ADVISELIMIT;
 use windows::Win32::System::Ole::CONNECT_E_NOCONNECTION;
+use windows::Win32::System::Registry::HKEY_CURRENT_USER;
+use windows::Win32::UI::Accessibility::{HCF_HIGHCONTRASTON, HIGHCONTRASTW};
 use windows::Win32::UI::TextServices::{
     GUID_LBI_INPUTMODE, ITfLangBarItem, ITfLangBarItem_Impl, ITfLangBarItemButton, ITfLangBarItemButton_Impl,
     ITfLangBarItemSink, ITfMenu, ITfSource, ITfSource_Impl, TF_LANGBARITEMINFO, TF_LBI_CLK_LEFT, TF_LBI_ICON,
     TF_LBI_STYLE_BTN_BUTTON, TF_LBI_STYLE_SHOWNINTRAY, TF_LBI_STYLE_TEXTCOLORICON, TF_LBI_TOOLTIP, TfLBIClick,
 };
-use windows::Win32::UI::WindowsAndMessaging::{CreateIconIndirect, GetSystemMetrics, HICON, ICONINFO, SM_CXSMICON};
+use windows::Win32::UI::WindowsAndMessaging::{
+    CreateIconIndirect, GetSystemMetrics, HICON, ICONINFO, SM_CXSMICON, SPI_GETHIGHCONTRAST,
+    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
+};
 use windows::core::{BOOL, BSTR, GUID, IUnknown, Interface, Ref, Result, implement, w};
+use youmo_win_common::registry::{Key, View};
 
 // the one connection there can be
 const COOKIE: u32 = 1;
@@ -40,6 +47,8 @@ pub struct Mode {
     chinese: Here<Cell<bool>>,
     sink: Here<RefCell<Option<ITfLangBarItemSink>>>,
     clicked: Here<RefCell<Option<Click>>>,
+    // the glyph's colour last told, 0x00bbggrr
+    colour: Here<Cell<u32>>,
     _alive: Alive,
 }
 
@@ -49,6 +58,7 @@ impl Mode {
             chinese: Here::new(Cell::new(true)),
             sink: Here::new(RefCell::default()),
             clicked: Here::new(RefCell::default()),
+            colour: Here::new(Cell::new(taskbar_text())),
             _alive: Alive::new(),
         }
     }
@@ -64,12 +74,28 @@ impl Mode {
     }
 
     pub fn set(&self, chinese: bool) {
-        if self.chinese.replace(chinese) != chinese {
-            let sink = self.sink.borrow().clone();
-            if let Some(sink) = sink {
-                // SAFETY: the taskbar's own sink; it asks for the icon anew.
-                let _ = unsafe { sink.OnUpdate(TF_LBI_ICON | TF_LBI_TOOLTIP) };
-            }
+        let turned = self.chinese.replace(chinese) != chinese;
+        // a taskbar turned light or dark while no window of ours heard it
+        if !self.recoloured() && turned {
+            self.update();
+        }
+    }
+
+    /// The taskbar may have turned light or dark: the icon is drawn anew where its colour changed.
+    pub fn recoloured(&self) -> bool {
+        let now = taskbar_text();
+        let changed = self.colour.replace(now) != now;
+        if changed {
+            self.update();
+        }
+        changed
+    }
+
+    fn update(&self) {
+        let sink = self.sink.borrow().clone();
+        if let Some(sink) = sink {
+            // SAFETY: the taskbar's own sink; it asks for the icon anew.
+            let _ = unsafe { sink.OnUpdate(TF_LBI_ICON | TF_LBI_TOOLTIP) };
         }
     }
 
@@ -134,7 +160,7 @@ impl ITfLangBarItemButton_Impl for Mode_Impl {
 
     fn GetIcon(&self) -> Result<HICON> {
         // SAFETY: a metric by its index.
-        guard(|| draw(self.name(), unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16)))
+        guard(|| draw(self.name(), unsafe { GetSystemMetrics(SM_CXSMICON) }.max(16), self.colour.get()))
     }
 
     fn GetText(&self) -> Result<BSTR> {
@@ -163,9 +189,42 @@ impl ITfSource_Impl for Mode_Impl {
     }
 }
 
-// The character in black on nothing, which the taskbar turns to its own text's colour (TEXTCOLORICON): drawn white on
-// black, so each pixel's brightness is how much of it the character covers.
-fn draw(text: &str, size: i32) -> Result<HICON> {
+/// The glyph's colour, 0x00bbggrr: the taskbar's text's. Windows 11's taskbar draws the icon as it is, whatever
+/// TEXTCOLORICON says, and the taskbar is light or dark by the system's mode, not the apps'.
+pub fn glyph_colour(light_taskbar: Option<bool>, high_contrast_text: Option<u32>) -> u32 {
+    match (high_contrast_text, light_taskbar) {
+        (Some(text), _) => text & 0xff_ffff,
+        // the taskbar is dark unless told otherwise, as Windows 11 starts
+        (None, Some(true)) => 0,
+        (None, _) => 0xff_ffff,
+    }
+}
+
+fn taskbar_text() -> u32 {
+    let mut contrast = HIGHCONTRASTW { cbSize: size_of::<HIGHCONTRASTW>() as u32, ..Default::default() };
+    // SAFETY: the structure with its size set, as SPI_GETHIGHCONTRAST takes it.
+    let asked = unsafe {
+        SystemParametersInfoW(
+            SPI_GETHIGHCONTRAST,
+            contrast.cbSize,
+            Some((&raw mut contrast).cast()),
+            SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS(0),
+        )
+    };
+    // SAFETY: a colour by its index.
+    let high = (asked.is_ok() && contrast.dwFlags.contains(HCF_HIGHCONTRASTON))
+        .then(|| unsafe { GetSysColor(COLOR_WINDOWTEXT) });
+    let light =
+        Key::open(HKEY_CURRENT_USER, r"Software\Microsoft\Windows\CurrentVersion\Themes\Personalize", View::Own)
+            .ok()
+            .and_then(|k| k.number("SystemUsesLightTheme"))
+            .map(|n| n != 0);
+    glyph_colour(light, high)
+}
+
+// The character in `colour` on nothing: drawn white on black first, so each pixel's brightness is how much of it the
+// character covers, its alpha.
+fn draw(text: &str, size: i32, colour: u32) -> Result<HICON> {
     let text: Vec<u16> = text.encode_utf16().collect();
     let info = BITMAPINFO {
         bmiHeader: BITMAPINFOHEADER {
@@ -210,7 +269,9 @@ fn draw(text: &str, size: i32) -> Result<HICON> {
         // the text may still wait to be drawn
         let _ = GdiFlush();
         for pixel in std::slice::from_raw_parts_mut(pixels.cast::<u32>(), (size * size) as usize) {
-            *pixel = (*pixel & 0xff) << 24;
+            // BGRA, not premultiplied, as an icon's pixels are
+            let rgb = (colour & 0xff) << 16 | (colour & 0xff00) | (colour >> 16 & 0xff);
+            *pixel = (*pixel & 0xff) << 24 | rgb;
         }
         SelectObject(screen, font_before);
         SelectObject(screen, bitmap_before);
@@ -222,5 +283,19 @@ fn draw(text: &str, size: i32) -> Result<HICON> {
         }
         let _ = DeleteDC(screen);
         icon
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::glyph_colour;
+
+    #[test]
+    fn the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text() {
+        assert_eq!(glyph_colour(Some(false), None), 0xff_ffff);
+        assert_eq!(glyph_colour(Some(true), None), 0);
+        assert_eq!(glyph_colour(None, None), 0xff_ffff, "Windows 11's taskbar starts dark");
+        assert_eq!(glyph_colour(Some(false), Some(0x00_ffff)), 0x00_ffff);
+        assert_eq!(glyph_colour(Some(true), Some(0xff00_0000 | 0xff_ffff)), 0xff_ffff);
     }
 }
