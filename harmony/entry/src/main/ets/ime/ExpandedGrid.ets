@@ -111,8 +111,8 @@ export interface GridZones {
   // px: how far a finger goes on the left before it draws (笔画筛选灵敏度), and the whole page's width
   line: number;
   wide: number;
-  // the trail's colour, ARGB
-  ink: number;
+  // the trail's colour, ARGB, as 筛选方式 is now
+  ink: () => number;
   tones: () => boolean;
   // the bar's key of the filter the line names (`stroke-p`, `tone-4`)
   drawn: (key: string) => void;
@@ -219,7 +219,7 @@ export struct ExpandedGrid {
           .height('100%')
           .points(this.trail)
           .fillOpacity(0)
-          .stroke(css(this.zones.ink))
+          .stroke(css(this.zones.ink()))
           .strokeOpacity(0.7)
           .strokeWidth(6)
           .strokeLineCap(LineCapStyle.Round)

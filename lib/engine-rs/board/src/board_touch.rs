@@ -382,7 +382,8 @@ impl BoardTouch {
     // ahead of the rest: once read, every event the gesture's to the last lift; a tap waiting made as it can be no gesture
     fn two_fingers(&mut self, event: &Event, port: &mut impl Port) -> Option<Out> {
         let last = matches!(event.action, Action::Up | Action::Cancel);
-        if self.two.taken() {
+        // a down is a new touch, though a lift went untold
+        if self.two.taken() && event.action != Action::Down {
             self.two.lifted(last);
             return Some(Out::Taken);
         }

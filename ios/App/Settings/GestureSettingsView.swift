@@ -33,7 +33,7 @@ struct GestureSettingsView: View {
             }
             Section {
                 Button {
-                    // the keyboard reads the group's first (KeyboardPanels.hintStored)
+                    // "", not removed: the keyboard reads the group's first and falls back to its own (KeyboardPanels.hintStored)
                     Shared.settings?.set("", forKey: "expanded_zones_hint_seen")
                     hintAgain = true
                 } label: {

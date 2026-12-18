@@ -75,10 +75,13 @@ class TwoFingerUatTest {
     @Uat("KB-451")
     fun twoFingersLeftFlipToTonesAndALineIsATone() {
         start()
+        assertTrue("zhong typed", h.api.composingCached)
         assertEquals(AppPrefs.FILTER_STROKE, kind.getValue())
         swipe(-2.5f, 0f)
         assertEquals(AppPrefs.FILTER_TONE, kind.getValue())
         assertEquals(emptyList<String>(), keysSent())
+        // zhong stays for the tone to filter, as on iOS and HarmonyOS
+        assertEquals(emptyList<String>(), committed())
         val x = h.key("x")
         h.drag(x, x.bounds.exactCenterX() + 2 * x.bounds.width(), x.bounds.exactCenterY() - 1.5f * x.bounds.height())
         h.advance(200)
@@ -87,7 +90,13 @@ class TwoFingerUatTest {
         swipe(2.5f, 0f)
         assertEquals(AppPrefs.FILTER_STROKE, kind.getValue())
         assertEquals(emptyList<String>(), keysSent())
+        // the toolbar pulled down over what is typed, nothing committed
+        swipe(0f, 0.9f)
+        assertTrue(toolbarOpen())
+        assertEquals(emptyList<String>(), committed() + keysSent())
     }
+
+    private fun committed() = h.api.calls.filter { it.startsWith("commitFirst") || it.startsWith("select(") }
 
     @Test
     @Uat("KB-452")

@@ -2,6 +2,7 @@
 // 26-key, symbol or number layout in the built-in theme, drawn on a canvas. A tap goes to the key whose box it lands in, and on to Typing.
 import { FrameCallback, LengthMetricsUnit, display } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
+import { settings } from '@kit.BasicServicesKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
@@ -181,6 +182,8 @@ struct KeyboardPage {
   private zonesMaskAt: number = 0;
   private zonesMaskTimer: number = -1;
   private zonesMaskStored: string = '';
+  // fading out: a touch then is told no more
+  private zonesMaskLeaving: boolean = false;
 
   // split while strokes or tones filter what is typed and 笔画筛选 draws on the keys; a screen reader's finger explores
   private gridZones(): GridZones | undefined {
@@ -191,7 +194,7 @@ struct KeyboardPage {
     return {
       line: expandedLine(lift, CANDIDATES.row?.height ?? 0, PANEL_ROOM.density),
       wide: this.acts.pxWidth,
-      ink: this.colors[this.tonesShown() ? 'keyText' : 'accentKey'] ?? 0xFF808080,
+      ink: () => this.colors[this.tonesShown() ? 'keyText' : 'accentKey'] ?? 0xFF808080,
       tones: () => this.tonesShown(),
       drawn: (key: string) => {
         const filter = key.startsWith('tone-') ? `tone:${key.substring(5)}` : `stroke:${key.substring(7)}`;
@@ -211,24 +214,48 @@ struct KeyboardPage {
       CANDIDATES.look?.panel ?? this.colors['background'] ?? 0xFFF1F3F4);
     const times = expandedZones();
     this.zonesMask = true;
+    this.zonesMaskLeaving = false;
     this.zonesMaskAt = Clock.now();
-    this.zonesMaskOpacity = 0;
-    this.getUIContext().animateTo({ duration: times.fadeInMs }, () => {
-      this.zonesMaskOpacity = 1;
-    });
+    this.zonesMaskOpacity = this.animates() ? 0 : 1;
+    if (this.animates()) {
+      this.getUIContext().animateTo({ duration: times.fadeInMs }, () => {
+        this.zonesMaskOpacity = 1;
+      });
+    }
     this.zonesMaskTimer = Clock.later(() => this.zonesMaskGone(false), times.fadeInMs + times.stayMs);
+  }
+
+  // the system's animations off (动画时长缩放 0): the mask comes and goes at once
+  private animates(): boolean {
+    const context = Typing.contextOf();
+    try {
+      return context === undefined || settings.getValueSync(context, settings.display.ANIMATOR_DURATION_SCALE, '1') !== '0';
+    } catch (e) {
+      return true;
+    }
   }
 
   // gone by itself, or at a touch, which still does what it does
   private zonesMaskGone(touched: boolean): void {
-    if (!this.zonesMask) {
+    if (!this.zonesMask || this.zonesMaskLeaving) {
       return;
     }
+    this.zonesMaskLeaving = true;
     Clock.stop(this.zonesMaskTimer);
     if (touched) {
       Typing.keepZonesHint(zonesHintShown(this.zonesMaskStored, Clock.now() - this.zonesMaskAt));
     }
-    this.zonesMask = false;
+    if (!this.animates()) {
+      this.zonesMask = false;
+      return;
+    }
+    this.getUIContext().animateTo({
+      duration: expandedZones().fadeOutMs, onFinish: () => {
+        this.zonesMask = false;
+      }
+    }, () => {
+      this.zonesMaskOpacity = 0;
+    });
   }
 
   @Builder

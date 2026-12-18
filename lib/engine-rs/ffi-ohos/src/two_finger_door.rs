@@ -40,7 +40,8 @@ mod tests {
     fn a_way_is_set_and_read_back() {
         let shown = two_finger_shown(String::new());
         assert!(shown.on);
-        assert_eq!(shown.ways, ["toolbar", "hide_keyboard", "filter_kind", "filter_kind"]);
+        let g = Gestures::default();
+        assert_eq!(shown.ways, Way::ALL.map(|w| g.shown(w).to_string()));
         let none = two_finger_with(DEFAULT.into(), "down".into(), "none".into());
         assert_eq!(two_finger_shown(none.clone()).ways[1], "none");
         let off = two_finger_with(none, String::new(), "off".into());

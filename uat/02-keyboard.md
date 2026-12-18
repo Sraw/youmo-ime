@@ -1238,8 +1238,8 @@
 
 ### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调
 - **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；筛选方式是笔画（0.8.0 起的默认）；**按键 → 手势** 是默认的。
-- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑。
-- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong，s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画。
+- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑；再两指一起往下滑。
+- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong（「中」没有先上屏），s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画；下滑展开工具栏，编码行还在，什么都没上屏。
 - **JVM**：`TwoFingerUatTest.twoFingersLeftFlipToTonesAndALineIsATone`；Rust `two_finger` 的各方向和阈值、`board_touch::tests::two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch`、`key_touches::tests::two_fingers_swiped_together_run_their_command_and_type_nothing`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`。**鸿蒙**：`KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone`。
 

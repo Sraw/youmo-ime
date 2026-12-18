@@ -221,6 +221,27 @@ fn two_fingers_swiped_together_run_their_command_and_type_nothing() {
 }
 
 #[test]
+fn a_down_after_a_gesture_no_lift_ended_types_as_ever() {
+    let mut b = Board::new(&["a", "b", "c", "d", "e", "f", "g", "h"]);
+    b.live.two_fingers = Gestures::default().commands();
+    b.down(0, 2.5, &[0]);
+    b.live.now += 40;
+    b.down(1, 6.5, &[0, 1]);
+    for i in 1..=6 {
+        b.live.now += 16;
+        let left = 0.25 * i as f32;
+        b.event(&[(0, 2.5 - left, 75.0), (1, 6.5 - left, 75.0)], &[]);
+    }
+    assert!(b.took().contains("two filter_kind"));
+    // no lift told (the keyboard hidden by the command, a platform's cleanup missed): the next down is a new touch
+    b.live.now += 500;
+    b.down(2, 4.5, &[2]);
+    b.live.now += 60;
+    b.up(2, 4.5, 75.0);
+    assert!(b.typed.contains(&"e".to_string()), "{:?}", b.typed);
+}
+
+#[test]
 fn a_key_redrawn_under_the_finger_still_types() {
     let mut b = Board::new(&["a", "shift"]);
     b.down(0, 1.5, &[0]);

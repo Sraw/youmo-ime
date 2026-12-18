@@ -269,11 +269,11 @@ pub enum TouchAct {
     Stroke {
         stroke: String,
     },
-    /// 声调筛选's, 1–4.
     /// A two-finger swipe's command, by its name.
     TwoFinger {
         command: String,
     },
+    /// 声调筛选's, 1–4.
     Tone {
         tone: i32,
     },
