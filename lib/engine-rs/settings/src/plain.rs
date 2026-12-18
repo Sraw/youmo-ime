@@ -1,9 +1,10 @@
 //! The settings without a condition, as AppPrefs and ThemePrefs declare them (SettingsSchemaTest holds them so).
 
-use crate::schema::{Check, Kind, SettingDef, Store, TOUCH, TextRule, Value};
+use crate::schema::{Check, Kind, SettingDef, Store, TOUCH, TextRule, Value, WINDOWS};
 
 const NOT_IOS: &[&str] = &["android", "ohos"];
 const ANDROID_ONLY: &[&str] = &["android"];
+const WINDOWS_ONLY: &[&str] = &[WINDOWS];
 
 /// [SettingDef::local]: what this install ran, was told, counted or last had open. Every default is in a backup, so
 /// another platform's would run an upgrade's step or the guide again here.
@@ -135,6 +136,8 @@ pub(crate) fn all() -> Vec<SettingDef> {
             TOUCH,
         ),
         plain("learning.auto_backup", Store::App, Kind::Bool, Value::Bool(true), TOUCH),
+        // a phone's English always corrects
+        plain("desk_english_autocorrect", Store::App, Kind::Bool, Value::Bool(false), WINDOWS_ONLY),
         plain("learning.voice_ask_remember", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
         plain(
             "learning.voice_ask_shown",

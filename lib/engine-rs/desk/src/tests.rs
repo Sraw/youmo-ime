@@ -1311,6 +1311,19 @@ fn english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is() {
 }
 
 #[test]
+fn a_shortcut_puts_in_the_english_typed_first_and_is_the_programs() {
+    let mut r = Room::new("english-shortcut");
+    r.shown(1, told(1, false, false));
+    r.shift(1);
+    for (sym, states) in [(KeySyms::RETURN, KeyStates::CTRL), ('a' as i32, KeyStates::CTRL), ('f' as i32, KeyStates::ALT)] {
+        r.typed(1, "teh");
+        let s = r.press(1, sym, states, false);
+        assert_eq!((s.commit.as_str(), s.taken, s.preedit.as_str(), s.candidates.len()), ("teh", false, "", 0), "{sym}");
+        r.press(1, sym, states, true);
+    }
+}
+
+#[test]
 fn english_learns_what_goes_in_and_corrects_only_when_asked() {
     let mut r = Room::new("english-learns");
     r.shown(1, told(1, false, false));

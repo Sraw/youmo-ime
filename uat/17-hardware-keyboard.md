@@ -788,8 +788,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W84 [P1] Windows：联想下一个词默认关
 - **前提**：全新安装，设置没动过。
 - **操作**：在记事本里打 `nihao` 选「你好」。设置 → 输入法看「联想下一个词」。再打开它，重复。
-- **预期**：开关是关的，选完不出联想；打开后选完出联想。从手机恢复的备份里没改过这一项的，电脑上仍是关，备份回手机是开。
-- **Rust**：youmo-desk 的 `settings::tests::next_words_are_off_on_a_desk_until_the_user_turns_them_on`。
+- **预期**：开关是关的，选完不出联想；打开后选完出联想。关着时备份全部，再从这个备份恢复，仍是关；从手机上没改过这一项的备份恢复，仍是关。
+- **Rust**：youmo-desk 的 `settings::tests::next_words_are_off_on_a_desk_until_the_user_turns_them_on`；youmo-backup 的 `data::tests::next_words_stay_off_on_a_computer_through_a_backup`。
 
 ### HK-W85 [P1] Windows：每个输入法有自己的设置页
 - **前提**：B0-Windows。

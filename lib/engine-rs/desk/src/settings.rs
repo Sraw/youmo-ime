@@ -20,7 +20,7 @@ const FOLLOW: &str = "follow_system_dark_mode";
 const LIGHT: &str = "light_mode_theme";
 const DARK: &str = "dark_mode_theme";
 const NORMAL: &str = "normal_mode_theme";
-/// A computer's own: a phone's English always corrects, and a backup taken there keeps it unread.
+/// A computer's own (the schema has it on Windows alone): a backup carries it, and a phone restoring one skips it.
 pub const AUTOCORRECT: &str = "desk_english_autocorrect";
 
 #[derive(Clone, Debug, PartialEq)]
@@ -160,22 +160,7 @@ pub fn file(all: &Map<String, Json>) -> String {
 
 /// The settings a desktop has.
 pub fn here() -> impl Iterator<Item = SettingDef> {
-    let autocorrect = SettingDef {
-        key: AUTOCORRECT,
-        store: Store::App,
-        kind: Kind::Bool,
-        default: Some(Value::Bool(false)),
-        page: "",
-        section: "",
-        enabled_when: None,
-        disabled_note: "",
-        shown_when: None,
-        via: "",
-        platforms: &[WINDOWS],
-        renamed_from: &[],
-        local: false,
-    };
-    schema::schema().into_iter().filter(|d| d.on(WINDOWS)).chain([autocorrect]).map(|mut d| {
+    schema::schema().into_iter().filter(|d| d.on(WINDOWS)).map(|mut d| {
         if let Some((_, on)) = DESK_DEFAULTS.iter().find(|(key, _)| *key == d.key) {
             d.default = Some(Value::Bool(*on));
         }

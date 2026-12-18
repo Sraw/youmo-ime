@@ -72,6 +72,7 @@
 {"key":"floating_portrait_width_dp","store":"app","type":"float","min":-1.0,"max":4096.0,"default":-1.0,"platforms":["android","ios","ohos"]},
 {"key":"floating_landscape_width_dp","store":"app","type":"float","min":-1.0,"max":4096.0,"default":-1.0,"platforms":["android","ios","ohos"]},
 {"key":"learning.auto_backup","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos","windows"]},
+{"key":"desk_english_autocorrect","store":"app","type":"bool","default":false,"platforms":["windows"]},
 {"key":"learning.voice_ask_remember","store":"app","type":"bool","default":true,"platforms":["android","ohos"]},
 {"key":"learning.voice_ask_shown","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":0,"platforms":["android","ohos"],"local":true},
 {"key":"learning.voice_ask_taken","store":"app","type":"int","min":-2147483648,"max":2147483647,"step":1,"default":0,"platforms":["android","ohos"],"local":true},

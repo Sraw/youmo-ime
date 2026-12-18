@@ -144,7 +144,10 @@ pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -
 fn never_saved(d: &SettingDef, v: &Value, platform: &str, from: &str) -> bool {
     match d.key {
         "keyboard_layouts_offered" => matches!(v, Value::Text(t) if t.is_empty()),
-        "candidates_window_font_size" => platform == WINDOWS && from != WINDOWS && d.default.as_ref() == Some(v),
+        // a computer's default is not a phone's: a phone's untouched one, or none, leaves the computer's as it is
+        "candidates_window_font_size" | "Prediction" => {
+            platform == WINDOWS && from != WINDOWS && d.default.as_ref() == Some(v)
+        }
         _ => false,
     }
 }
@@ -414,7 +417,8 @@ mod tests {
 
     #[test]
     fn every_setting_takes_its_default_and_no_value_of_another_kind_or_range() {
-        for d in schema().iter().filter(|d| d.carried()) {
+        // read as a phone's, so a computer's own are hidden
+        for d in schema().iter().filter(|d| d.carried() && d.on("android")) {
             let mut bad = vec!["null".to_owned(), "[1]".into(), "{\"a\":1}".into()];
             match &d.kind {
                 Kind::Bool => bad.extend(["1".into(), "\"true\"".into()]),
@@ -487,7 +491,8 @@ mod tests {
         let back = own(&values);
         assert_eq!(back.get("keyboard_long_press_delay"), Some(&Value::Int(450)));
         assert_eq!(back.get("PageSize"), Some(&Value::Int(5)));
-        assert_eq!(back.get("Prediction"), Some(&Value::Bool(true)), "its own at their defaults");
+        assert_eq!(back.get("Prediction"), None, "the phone's default is not the computer's");
+        assert_eq!(back.get("PageSize"), Some(&Value::Int(5)), "its own at their defaults");
         assert!(!back.contains_key("swipe_up") && !back.contains_key("candidates_window_font_size"));
         assert_eq!(
             own(r#"{"v":1,"values":{"candidates_window_font_size":20}}"#).get("candidates_window_font_size"),
@@ -496,6 +501,30 @@ mod tests {
         );
         let (theirs, _) = settings(json.as_bytes(), &schema(), WINDOWS, WINDOWS, &|_, _| None).unwrap();
         assert_eq!(theirs.get("candidates_window_font_size"), Some(&Value::Int(20)));
+    }
+
+    #[test]
+    fn next_words_stay_off_on_a_computer_through_a_backup() {
+        let own = |json: &str| {
+            let (v, _) = own_settings(json.as_bytes(), &schema(), WINDOWS, &|_, t| Some(t.to_owned())).unwrap();
+            settings_json(&v)
+        };
+        let restored = |json: &str, from: &str| {
+            settings(json.as_bytes(), &schema(), WINDOWS, from, &|_, t| Some(t.to_owned())).unwrap().0.get("Prediction").cloned()
+        };
+        // the computer's own, never set: not in its backup, so a restore to a computer leaves it off
+        let untouched = own(r#"{"v":1,"values":{"PageSize":5}}"#);
+        assert!(!untouched.contains("\"Prediction\""), "{untouched}");
+        assert_eq!(restored(&untouched, WINDOWS), None);
+        // turned on at the computer: back on
+        assert_eq!(restored(&own(r#"{"v":1,"values":{"Prediction":true}}"#), WINDOWS), Some(Value::Bool(true)));
+        // a phone's, at its default or not
+        let phone = |on: bool| format!("{{\"v\":1,\"values\":{{\"Prediction\":{on}}}}}");
+        assert_eq!(restored(&phone(true), "android"), None, "a phone's default leaves the computer's off");
+        assert_eq!(restored(&phone(false), "android"), Some(Value::Bool(false)));
+        // a phone's own backup still has it
+        let (v, _) = own_settings(b"{\"v\":1,\"values\":{}}", &schema(), "android", &|_, t| Some(t.to_owned())).unwrap();
+        assert_eq!(v.get("Prediction"), Some(&Value::Bool(true)));
     }
 
     #[test]
