@@ -58,6 +58,14 @@ fn logs_into(zip: &mut ZipWriter<File>, dir: &Path, into: &str) -> std::io::Resu
     Ok(())
 }
 
+// Windows 11 still names itself Windows 10 there; its builds start at 22000
+fn product(name: &str, build: &str) -> String {
+    match build.parse::<u32>() {
+        Ok(22000..) => name.replacen("Windows 10", "Windows 11", 1),
+        _ => name.to_owned(),
+    }
+}
+
 fn about(engine: &Engine) -> String {
     let windows = Key::open(HKEY_LOCAL_MACHINE, r"SOFTWARE\Microsoft\Windows NT\CurrentVersion", View::Bits64).ok();
     let read = |name: &str| windows.as_ref().and_then(|k| k.text(name)).unwrap_or_default();
@@ -68,7 +76,7 @@ fn about(engine: &Engine) -> String {
         format!("engine {}", serde_json::to_string(&state).unwrap_or_default()),
         format!(
             "windows {} {} build {}.{ubr} ({})",
-            read("ProductName"),
+            product(&read("ProductName"), &read("CurrentBuild")),
             read("DisplayVersion"),
             read("CurrentBuild"),
             std::env::var("PROCESSOR_ARCHITECTURE").unwrap_or_default()
@@ -110,4 +118,16 @@ fn cpu() -> String {
     let path = youmo_engine_kernel::Simd::best().kind().name();
     let cores = std::thread::available_parallelism().map_or(0, |n| n.get());
     format!("cpu {cores} cores, has [{}], best loop the engine has here: {path}", has.join(" "))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::product;
+
+    #[test]
+    fn windows_11_is_called_so() {
+        assert_eq!(product("Windows 10 Enterprise", "26100"), "Windows 11 Enterprise");
+        assert_eq!(product("Windows 10 Pro", "19045"), "Windows 10 Pro");
+        assert_eq!(product("Windows 10 Pro", ""), "Windows 10 Pro");
+    }
 }
