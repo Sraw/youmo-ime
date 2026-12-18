@@ -17,6 +17,11 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note) \(format): \(e.exists ? e.label : "not there")")
     }
 
+    private func waitPreedit(_ end: String) {
+        let there = Expect(predicate: NSPredicate { _, _ in self.preedit.hasSuffix(end) }, object: nil)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(preedit), not ending \(end)")
+    }
+
     private func openToolbar() {
         if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
     }
@@ -138,6 +143,8 @@ final class TypingHarnessTests: HarnessCase {
     // @From("testFilterBar")
     func testFilterBar() throws {
         try launch()
+        UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
         type("shi")
         XCTAssertTrue(app.buttons["expand"].waitForExistence(timeout: 5))
         app.buttons["expand"].tap()
@@ -502,6 +509,23 @@ final class TypingHarnessTests: HarnessCase {
         let others = Expect(predicate: NSPredicate { _, _ in self.app.buttons["cand-0"].label != first }, object: nil)
         XCTAssertEqual(waiter([others], timeout: 5), .completed)
         XCTAssertTrue(preedit.hasPrefix(typed), preedit)
+    }
+
+    /// 筛选方式 tones: lines drawn are ˉ ˊ ˋ, straight down nothing; strokes again once flipped back. @Uat KB-450
+    func testToneFilterOnTheKeys() throws {
+        try launch(options: "key_drawing=StrokeFilter")
+        UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
+        type("zhong")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        drag("w", 110, 0)
+        drag("x", 80, -60)
+        drag("e", 60, 70)
+        drag("t", 0, 80)
+        waitPreedit("ˉˊˋ")
+        UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
+        drag("t", 0, 80)
+        waitPreedit("ˉˊˋ丨")
     }
 
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's

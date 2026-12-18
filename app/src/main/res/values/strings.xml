@@ -1076,6 +1076,8 @@
     <string name="aux_code_import_failed">Not imported: it could not be saved</string>
     <string name="aux_code_button">Auxiliary code</string>
     <string name="aux_code_glyph" translatable="false">形</string>
+    <string name="filter_tones_mark">Tone</string>
+    <string name="filter_tones_said">Drawn lines filter by tone</string>
     <string name="stroke_mode_head">First character\'s order</string>
     <string name="stroke_mode_per_char">One per character</string>
     <string name="status_punctuation_chinese">Chinese punctuation</string>

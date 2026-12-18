@@ -49,6 +49,7 @@ impl Board {
             space_moves: true,
             glide,
             stroke_lift: None,
+            tones: false,
             plain_keys: false,
             left: false,
             right: false,

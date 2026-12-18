@@ -288,7 +288,11 @@ class RustBoardTouch<P>(
         /** `h s p n z` of a path drawn, x and y in turn; null for none. */
         fun strokeOf(path: FloatArray): Char? = if (TouchLibrary.loaded) letter(shape(path)) else null
 
+        /** 1–4, the tone a path drawn is (声调筛选); null for none. */
+        fun toneOf(path: FloatArray): Int? = if (TouchLibrary.loaded) tone(path).takeIf { it > 0 } else null
+
         @JvmStatic private external fun shape(path: FloatArray): Int
+        @JvmStatic private external fun tone(path: FloatArray): Int
         @JvmStatic private external fun make(downKeys: Float, strokeStart: Float, traced: Boolean): Long
         @JvmStatic private external fun release(handle: Long)
     }

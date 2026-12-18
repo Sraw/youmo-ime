@@ -246,6 +246,7 @@ struct KeyboardPage {
           if (context !== undefined) {
             chooseTones(context, !this.tonesShown());
           }
+          CANDIDATES.tones = this.acts.tonesDrawn();
           this.buildFilters();
           break;
         }
@@ -1108,7 +1109,7 @@ struct KeyboardPage {
     const c = this.popCtx;
     c.save();
     c.globalAlpha = TRAIL_ALPHA;
-    c.strokeStyle = css(this.colors['accentKey'] ?? 0);
+    c.strokeStyle = css(this.colors[this.acts.tonesDrawn() ? 'keyText' : 'accentKey'] ?? 0);
     c.lineWidth = this.acts.px(TRAIL_DP);
     c.lineCap = 'round';
     c.lineJoin = 'round';

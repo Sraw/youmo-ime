@@ -6,6 +6,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
   scenePopupKeys, scenePreview, strokeKey } from 'libyoumo_ohos.so';
+import { CANDIDATES } from './CandidateBar';
+import { tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
 import { filledIn, KeyResolvings, keysState } from './KeyResolvings';
 import { KEY_EFFECTS } from './KeyEffects';
@@ -213,6 +215,7 @@ export class KeyboardActs {
     // a key just typed may have turned Shift into 分词: the finger presses what is drawn now, not what was
     this.preeditChanged();
     this.strokeLift = STROKED.includes(this.shownBoard()) ? Typing.strokeLift() : undefined;
+    CANDIDATES.tones = this.tonesDrawn();
     this.glides = ['Text', 'Nine'].includes(this.shownBoard()) && Typing.glides();
     // the event's clock may not count the time asleep as nowMs's does: an age past any queue's is that, and none
     this.downAgo = ago >= 0 && ago <= DOWN_AGE_MOST_MS ? ago : 0;
@@ -507,11 +510,18 @@ export class KeyboardActs {
     return Math.floor(dp * this.density);
   }
 
+  /** 筛选方式 is tones where strokes are drawn: a line on the keys is a tone, its trail in the keys' text colour. */
+  tonesDrawn(): boolean {
+    const context = Typing.contextOf();
+    return this.strokeLift !== undefined && context !== undefined && tonesChosen(context);
+  }
+
   live(): TouchLive {
     const keys = Typing.keySettings();
     return {
       now: nowMs(), clock: clockOf(new Date()), longPressMs: keys.longPressMs, up: keys.swipeUp, down: keys.swipeDown, spaceMoves: keys.spaceMoves,
-      glide: this.glides, strokeLift: this.strokeLift, plainKeys: keys.strokePlainKeys, guard: keys.swipeGuardTyping,
+      glide: this.glides, strokeLift: this.strokeLift, tones: this.tonesDrawn(), plainKeys: keys.strokePlainKeys,
+      guard: keys.swipeGuardTyping,
       left: keys.swipeLeft, right: keys.swipeRight, glideSetting: keys.drawing === DRAWS_GLIDE,
       nine: NINES.includes(this.shownBoard()),
       writes: this.shown.writing, written: Typing.ink?.written() ?? false,
@@ -615,6 +625,10 @@ export class KeyboardActs {
     }
     if (act.kind === 'stroke') {
       this.inTurn('engine', () => Typing.key(`stroke:${act.text}`, ''));
+      return;
+    }
+    if (act.kind === 'tone') {
+      this.inTurn('engine', () => Typing.key(`filter:tone:${act.n}`, ''));
       return;
     }
     const line = act.path ?? [];

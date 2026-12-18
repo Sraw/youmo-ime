@@ -59,6 +59,10 @@ final class KeyboardPanels {
         bar.expandHeld = host.hide
         bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
         bar.auxCode = { [weak self] in self?.filter("aux") }
+        bar.tonesDrawn = { [weak self, weak keys] in
+            guard let self, let keys else { return false }
+            return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.tones
+        }
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         offers.picked = { text, replacing in
@@ -210,9 +214,7 @@ final class KeyboardPanels {
         case "action:page-down": expanded.page(down: true)
         // drawn as the engine answers: a tap it does not take changes nothing
         case "action:filter-singles": filter("singles:\(bar.shown.singlesOnly ? "off" : "on")")
-        case "action:filter-kind":
-            UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
-            keys.statesChanged()
+        case "action:filter-kind": flipFilterKind()
         case "action:filter-clear": filter("clear")
         // the bar's own while the page is open; the stroke keyboard's strokes are typed
         case _ where expanded.open && name.hasPrefix(Self.tone): filter("tone:" + name.dropFirst(Self.tone.count))
@@ -243,6 +245,13 @@ final class KeyboardPanels {
 
     var states: [String: [String]] { expanded.states }
 
+    /// 筛选方式 the other way: the page's bar, a line drawn on the keys and the bar's 调 all follow.
+    func flipFilterKind() {
+        UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
+        keys.statesChanged()
+        bar.showToneMark()
+    }
+
     // MARK: the expanded page's bar
 
     private static let tone = "action:tone-", stroke = "action:stroke-"
@@ -250,7 +259,7 @@ final class KeyboardPanels {
     private static let filterKind = "expanded_filter_kind", toneKind = "Tone", strokeKind = "Stroke"
 
     private var bars: Int32 { filterBar(im: Typing.shared.engineIm) }
-    private var tonesShown: Bool { UserDefaults.standard.string(forKey: Self.filterKind) != Self.strokeKind }
+    var tonesShown: Bool { UserDefaults.standard.string(forKey: Self.filterKind) == Self.toneKind }
 
     /// The bar's flags for the scene: which keys it shows and how; none while nothing is typed (联想).
     var input: [String: Any] {

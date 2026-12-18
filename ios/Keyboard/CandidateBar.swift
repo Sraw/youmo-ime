@@ -16,6 +16,9 @@ final class CandidateBar: UIView {
     var auxCode: (() -> Void)?
     private let auxKey = UIButton(type: .system)
     private let auxChip = UILabel()
+    /// 筛选方式 is tones while lines are drawn on the keys: 调 before the words, as a drawn line is no stroke then.
+    var tonesDrawn: () -> Bool = { false }
+    private let toneMark = UILabel()
     /// ⌄ held: the keyboard hidden.
     var expandHeld: (() -> Void)?
     var expanded = false {
@@ -228,8 +231,13 @@ final class CandidateBar: UIView {
             width.isActive = true
             v.isHidden = true
         }
+        toneMark.text = "调"
+        toneMark.font = .systemFont(ofSize: 11)
+        toneMark.accessibilityIdentifier = "tone-mark"
+        toneMark.accessibilityLabel = "在键上划声调筛选"
+        toneMark.isHidden = true
         // 形 where × stands: 联想 has nothing typed to give a code to
-        [petLead, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
+        [petLead, toneMark, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
         line.spacing = 4
         let rows = UIStackView(arrangedSubviews: [preedit, line])
         rows.axis = .vertical
@@ -364,12 +372,19 @@ final class CandidateBar: UIView {
         nextPage.isHidden = !shown.hasNextPage || expanded
         dropKey.isHidden = !shown.predicting || shown.candidates.isEmpty || expanded
         auxKey.isHidden = !shown.auxCodeOffered || expanded
+        showToneMark()
         auxChip.backgroundColor = shown.auxCodeOn ? color("accentKey") ?? .systemBlue : color("altKey") ?? .systemGray4
         auxChip.textColor = shown.auxCodeOn ? color("accentKeyText") ?? .white : color("altKeyText") ?? .label
         auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
         expandKey.isHidden = shown.candidates.isEmpty
         // its place kept with one page, so × and it do not move
         expandKey.alpha = shown.hasPreviousPage || shown.hasNextPage || expanded ? 1 : 0
+    }
+
+    /// Again as 筛选方式 changes, nothing else on the bar changed.
+    func showToneMark() {
+        toneMark.isHidden = shown.preedit.isEmpty || shown.predicting || expanded || !tonesDrawn()
+        toneMark.textColor = color("altKeyText") ?? .secondaryLabel
     }
 
     private func showExpandKey() {

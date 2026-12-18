@@ -171,8 +171,11 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val handwritingRetiredUnseen = string("handwriting_retired_unseen", "")
 
-        /** 展开候选's bar: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]) beside its 调/笔 key, as last chosen. */
-        val expandedFilterKind = string("expanded_filter_kind", FILTER_TONE)
+        /**
+         * 筛选方式: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]), as 展开候选's 调/笔 key, a two-finger swipe or the quick
+         * command last chose; a line drawn on the keys reads it too, so strokes by default as 笔画筛选 always drew.
+         */
+        val expandedFilterKind = string("expanded_filter_kind", FILTER_STROKE)
 
         /** Whether 0.6.0's 键盘手写 (在键上划, now 关) is still to be told it is the toolbar's 手写 ([migrateKeyHandwriting]). */
         val keyHandwritingUnseen = bool("key_handwriting_unseen", false)

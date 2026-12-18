@@ -84,6 +84,10 @@ impl Board {
                 self.typed.push(format!("stroke {stroke}"));
                 continue;
             }
+            if let Act::Tone(tone) = &act {
+                self.typed.push(format!("tone {tone}"));
+                continue;
+            }
             if let Act::Trail(line) = &act {
                 self.trail = line.len() / 2;
                 continue;
@@ -370,6 +374,30 @@ fn strokes_drawn_while_typing() {
     assert_eq!(draw(1.2, 1.6, 75.0), "s");
     // the user's own swipe goes first, the preset's does not
     assert_eq!(draw(2.5, 2.5, 200.0), "d BubbleCommand(\"select_all\"); d Command(\"select_all\")");
+}
+
+#[test]
+fn a_line_drawn_is_a_tone_where_the_filter_is_by_tones() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.live = Live { strokes: true, tones: true, stroke_lift: StrokeLift::High, guard: false, ..b.live };
+    b.touches.typed(true);
+    let mut draw = |from: (f32, f32), to: (f32, f32)| {
+        b.down(0, from.0, &[0]);
+        for i in 1..=8 {
+            b.live.now += 12;
+            let part = i as f32 / 8.0;
+            b.moved(0, from.0 + (to.0 - from.0) * part, from.1 + (to.1 - from.1) * part);
+        }
+        b.up(0, to.0, to.1);
+        b.live.now += 500;
+        let took = b.took();
+        took.split("; ").filter(|t| !t.contains("PopupUp")).collect::<Vec<_>>().join("; ")
+    };
+    assert_eq!(draw((0.3, 75.0), (1.5, 75.0)), "tone 1");
+    assert_eq!(draw((0.3, 130.0), (1.5, 20.0)), "tone 2");
+    assert_eq!(draw((0.3, 20.0), (1.5, 130.0)), "tone 4");
+    // straight down is no tone: nothing typed, the key let go
+    assert_eq!(draw((1.5, 20.0), (1.5, 200.0)), "");
 }
 
 #[test]

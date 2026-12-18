@@ -142,6 +142,9 @@ pub struct TouchLive {
     pub stroke_lift: Option<String>,
     /// 只从没有下滑命令的键起笔.
     pub plain_keys: bool,
+    /// 筛选方式 is tones and the input method has them: a line drawn is read as a tone.
+    #[uniffi(default = false)]
+    pub tones: bool,
     /// 左滑, 右滑: a character key's.
     #[uniffi(default = false)]
     pub left: bool,
@@ -230,6 +233,10 @@ pub enum TouchAct {
     Stroke {
         stroke: String,
     },
+    /// 声调筛选's, 1–4.
+    Tone {
+        tone: i32,
+    },
     /// A glide's line goes on by [points] (x and y in turn) after its first [from] numbers.
     Trail {
         from: u32,
@@ -314,6 +321,7 @@ impl Inner {
             Act::DeleteEnd => TouchAct::DeleteEnd,
             Act::Reset => TouchAct::Reset,
             Act::Stroke(stroke) => TouchAct::Stroke { stroke: stroke.into() },
+            Act::Tone(tone) => TouchAct::Tone { tone },
             Act::Trail(line) if line.is_empty() => {
                 self.trail = 0;
                 TouchAct::TrailGone
@@ -369,6 +377,7 @@ impl KeyTouches {
             glide_setting: live.glide_setting,
             strokes: live.stroke_lift.is_some(),
             stroke_lift: StrokeLift::of(live.stroke_lift.as_deref().unwrap_or_default()),
+            tones: live.tones,
             plain_keys: live.plain_keys,
             guard: live.guard,
             nine: live.nine,

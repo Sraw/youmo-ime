@@ -57,6 +57,8 @@ class GlideInput(
     private val writes: () -> Boolean = { false },
     // the letters' hit areas and Shift's
     private val writingArea: (x: Float, y: Float) -> Boolean = { _, _ -> false },
+    // 筛选方式 is tones: the line drawn in another colour, so the kind shows as it is drawn
+    private val tones: () -> Boolean = { false },
     private val glided: (path: FloatArray, layout: GlideLayout) -> Unit,
 ) {
     private val trail = Path()
@@ -98,6 +100,9 @@ class GlideInput(
             }
         },
     )
+
+    private val strokeColor = theme.accentKeyBackgroundColor
+    private val toneColor = theme.keyTextColor
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -190,6 +195,8 @@ class GlideInput(
         trail.rewind()
         trail.moveTo(p[0], p[1])
         for (k in 2 until touch.count step 2) trail.lineTo(p[k], p[k + 1])
+        paint.color = if (strokes() && tones()) toneColor else strokeColor
+        paint.alpha = TRAIL_ALPHA
         canvas.drawPath(trail, paint)
     }
 

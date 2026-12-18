@@ -1228,3 +1228,10 @@
 - **前提**：鸿蒙；窄的屏（折叠屏外屏，或系统 **字体大小** 调到最大）再做一遍。
 - **操作**：打开 **设置 → 按键**，翻到 **滑动方向**，勾上 **右滑**，接着往下翻。
 - **预期**：**上滑**、**下滑**、**左滑**、**右滑** 四个都完整看得到，一行放不下时换到第二行，不切掉；这一行下面紧接着就是下一项，没有空白；勾上后照样能点掉。
+
+### KB-450 [P1] 筛选方式选声调：在键上划的是声调
+- **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；展开候选底栏点 **调/笔** 换到声调（或 0.8.0 起两指左右滑）。
+- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；再把筛选方式换回笔画，竖直往下划一下。
+- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；划的时候线是按键文字的颜色，候选栏最左边有个小字「调」。换回笔画后竖直往下是「丨」，线回到强调色，「调」不见了。
+- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
+- **iOS**：`TypingHarnessTests.testToneFilterOnTheKeys`。**鸿蒙**：`KeySwipesHarness/withTonesChosenALineDrawnIsATone`。

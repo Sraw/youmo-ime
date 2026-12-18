@@ -34,6 +34,7 @@ extension KeyboardViewController: GestureField {
         case let .command(name): gestures.command(name)
         case let .method(im): choose(im)
         case let .stroke(s): stroke(s)
+        case let .tone(t): if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(t)")) }
         case let .glide(path, centres, shift, capsLock):
             // ends English's word before it, which is corrected only where the field is sure to have it
             _ = reground(key: Typing.shared.english ? "space" : "a")

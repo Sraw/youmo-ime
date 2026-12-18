@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.keyboard
 
 import android.os.SystemClock
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustTypingClock
 
 /** What typing means to one keyboard's touches: 打字时不触发编辑类滑动, 只从没有下滑命令的键起笔, strokes while typing. */
@@ -35,6 +36,9 @@ internal class KeyboardTyping(
         prefs.keyboard.swipeGuardTyping.getValue() && (clock?.read(SystemClock.uptimeMillis()) ?: composing()) && strokeKey(def)
 
     fun keyOnly(hasDownCommand: () -> Boolean) = prefs.keyboard.strokePlainKeys.getValue() && hasDownCommand()
+
+    /** 筛选方式 is tones and [im] has them: a line drawn on the keys is a tone. */
+    fun tones(im: String) = prefs.internal.expandedFilterKind.getValue() == AppPrefs.FILTER_TONE && InputMethodCatalog.filtersByStrokes(im)
 
     // a typing key's tap carries its place; 九键's digits none
     fun tapped(action: KeyAction) {

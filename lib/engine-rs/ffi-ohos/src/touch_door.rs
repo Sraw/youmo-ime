@@ -51,6 +51,8 @@ pub struct TouchLive {
     /// 笔画筛选灵敏度 as stored (High, Medium, Low); none: no strokes in this field and input method, typed or not
     /// ([KeyTouches::typed] tells when).
     pub stroke_lift: Option<String>,
+    /// 筛选方式 is tones and the input method has them; none: strokes.
+    pub tones: Option<bool>,
     /// 只从没有下滑命令的键起笔.
     pub plain_keys: Option<bool>,
     /// 打字时不触发编辑类滑动; none: on.
@@ -79,6 +81,7 @@ impl From<TouchLive> for Live {
             glide_setting: l.glide_setting.unwrap_or(false),
             strokes: l.stroke_lift.is_some(),
             stroke_lift: StrokeLift::of(l.stroke_lift.as_deref().unwrap_or_default()),
+            tones: l.tones.unwrap_or(false),
             plain_keys: l.plain_keys.unwrap_or(false),
             guard: l.guard.unwrap_or(true),
             nine: l.nine,
@@ -159,6 +162,7 @@ fn told((key, act): (u32, Act)) -> TouchAct {
         Act::DeleteEnd => n("delete-end", 0),
         Act::Reset => n("reset", 0),
         Act::Stroke(stroke) => TouchAct { path: Some(Vec::new()), ..text("stroke", stroke.into()) },
+        Act::Tone(tone) => TouchAct { path: Some(Vec::new()), ..n("tone", tone) },
         Act::Trail(line) => TouchAct { path: Some(wide(line)), ..n("trail", 0) },
         Act::Ink(Ink::Down(x, y)) => at("ink-down", x, y),
         Act::Ink(Ink::Move(x, y)) => at("ink-move", x, y),

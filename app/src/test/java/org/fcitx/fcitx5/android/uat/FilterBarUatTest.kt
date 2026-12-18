@@ -112,6 +112,9 @@ class FilterBarUatTest {
     @Test
     @Uat("PY-145", "AX-20")
     fun theBarsKeysFilterByToneStrokeAndLoneCharactersThePageStaying() {
+        // strokes unless tones were chosen: the lines drawn on the keys read as the bar's kind
+        assertEquals(AppPrefs.FILTER_STROKE, kind.getValue())
+        prefs.set(kind, AppPrefs.FILTER_TONE)
         start()
         page()
         val tones = listOf(R.string.a11y_filter_tone_1, R.string.a11y_filter_tone_2, R.string.a11y_filter_tone_3, R.string.a11y_filter_tone_4)
@@ -147,6 +150,7 @@ class FilterBarUatTest {
     @Test
     @Uat("PY-145")
     fun loneCharactersLastTillWhatIsTypedEndsTheKindChosenAfterIt() {
+        prefs.set(kind, AppPrefs.FILTER_TONE)
         start()
         page()
         tap(R.string.a11y_filter_singles_off)
@@ -257,6 +261,7 @@ class FilterBarUatTest {
     @Uat("LS-52")
     @Config(qualifiers = "w851dp-h393dp-land-440dpi")
     fun inLandscapeTheBarIsUnderTheListAndTheKeysAcrossThePage() {
+        prefs.set(kind, AppPrefs.FILTER_TONE)
         start()
         page()
         val bar = h.box(bar()!!)

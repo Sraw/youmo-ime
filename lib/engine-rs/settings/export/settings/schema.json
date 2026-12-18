@@ -54,7 +54,7 @@
 {"key":"handwriting_open","store":"app","type":"bool","default":false,"platforms":["android","ohos"]},
 {"key":"handwriting_retired","store":"app","type":"bool","default":false,"platforms":["android","ohos"],"local":true},
 {"key":"handwriting_retired_unseen","store":"app","type":"text","text":"free","default":"","platforms":["android","ohos"],"local":true},
-{"key":"expanded_filter_kind","store":"app","type":"text","text":"free","default":"Tone","platforms":["android","ios","ohos"],"local":true},
+{"key":"expanded_filter_kind","store":"app","type":"text","text":"free","default":"Stroke","platforms":["android","ios","ohos"],"local":true},
 {"key":"key_handwriting_unseen","store":"app","type":"bool","default":false,"platforms":["android","ios","ohos"],"local":true},
 {"key":"zhuyin_traditional_told","store":"app","type":"bool","default":false,"platforms":["android","ios","ohos"],"local":true},
 {"key":"theme_layouts_unseen","store":"app","type":"text","text":"free","default":"","platforms":["android","ios","ohos"],"local":true},

@@ -278,6 +278,8 @@ export interface TouchLive {
   glideSetting?: boolean;
   /** 笔画筛选灵敏度 as stored (High, Medium, Low) where strokes may be drawn in this field and input method; typed() tells when. */
   strokeLift?: string;
+  /** 筛选方式 is tones and the input method has them; none: strokes. */
+  tones?: boolean;
   /** 只从没有下滑命令的键起笔. */
   plainKeys?: boolean;
   /** 打字时不触发编辑类滑动; none: on. */

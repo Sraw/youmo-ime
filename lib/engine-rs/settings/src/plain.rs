@@ -106,7 +106,7 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("handwriting_open", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("handwriting_retired", Store::App, Kind::Bool, Value::Bool(false), NOT_IOS),
         plain("handwriting_retired_unseen", Store::App, Kind::Text(TextRule::Free), text(""), NOT_IOS),
-        plain("expanded_filter_kind", Store::App, Kind::Text(TextRule::Free), text("Tone"), EVERY),
+        plain("expanded_filter_kind", Store::App, Kind::Text(TextRule::Free), text("Stroke"), EVERY),
         plain("key_handwriting_unseen", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain("zhuyin_traditional_told", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain("theme_layouts_unseen", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),

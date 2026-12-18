@@ -15,6 +15,7 @@ use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
 use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::stroke_shape::classify;
+use youmo_board::tone_shape;
 
 use crate::jni_door::method;
 use crate::touch_door::{Lent, bind, guarded, ids, thrown};
@@ -425,6 +426,24 @@ unsafe extern "system" fn shape(env: *mut JNIEnv, _: jclass, path: jfloatArray) 
     }
 }
 
+/// 1–4, 0 for none.
+///
+/// # Safety
+/// [path] a live float[].
+unsafe extern "system" fn tone(env: *mut JNIEnv, _: jclass, path: jfloatArray) -> jint {
+    let mut floats = Vec::new();
+    // SAFETY: as above
+    unsafe {
+        guarded(env, 0, || {
+            let n = ((**env).GetArrayLength.unwrap())(env, path) as usize;
+            if !read(env, path, n, &mut floats) {
+                return 0;
+            }
+            tone_shape::classify(&floats).unwrap_or(0)
+        })
+    }
+}
+
 // what is held is Kotlin's, which says whether it is there still
 type Column = ScrollColumnTouch<()>;
 
@@ -575,6 +594,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"points\0", b"(J[F)I\0", points as *mut c_void),
         method(b"inGap\0", b"(JFF)Z\0", in_gap as *mut c_void),
         method(b"shape\0", b"([F)I\0", shape as *mut c_void),
+        method(b"tone\0", b"([F)I\0", tone as *mut c_void),
     ];
     let column = [
         method(b"make\0", b"(I)J\0", column_make as *mut c_void),
