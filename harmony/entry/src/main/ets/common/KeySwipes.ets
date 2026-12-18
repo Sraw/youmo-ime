@@ -22,7 +22,7 @@ export const COMMANDS: string[][] = [
   ['choose_keyboard', '切键盘', '键盘'], ['switch_input_method', '切输入法', '切换'],
   ['choose_input_method', '选输入法', '输入法'], ['hide_keyboard', '收起键盘', '收起'],
   ['stroke_h', '笔画：横', '横'], ['stroke_s', '笔画：竖', '竖'], ['stroke_p', '笔画：撇', '撇'], ['stroke_n', '笔画：点', '点'],
-  ['stroke_z', '笔画：折', '折']
+  ['stroke_z', '笔画：折', '折'], ['toolbar', '展开/收起工具栏', '工具']
 ];
 
 export function commandName(key: string): string {

@@ -52,7 +52,8 @@ class ToolbarCursorUatTest {
     @Test
     @Uat("TB-355")
     fun theArrowsMoveTheCursorACharacterAndGoOnHeld() {
-        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "cursor_left,cursor_right,undo,|,emoji,handwriting,voice,hide")
+        // pinned: on the toolbar a hold is the button's menu
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "undo,|,cursor_left,cursor_right,emoji,handwriting,voice,hide")
         h.start()
         h.field.setText("今天天气很好")
         h.field.setSelection(6)

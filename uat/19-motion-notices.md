@@ -184,7 +184,7 @@
 - **前提**：导入 `offset-x="16dp" offset-y="32dp"` 的站上面的宠物主题并选用；另做一次：不用 `offset`，把宠物拖到右头偏左一点、往下沉进栏里松手；再做一次：主题写 `align="top-start" offset-x="16dp" offset-y="24dp"`（放在起始端，沉进栏的左头）。
 - **操作**：看工具栏；打 n i h a o 出候选。
 - **预期**：两次宠物都挪到 ⌄ 左边紧挨着它、下半截沉进候选栏，不盖住 ⌄ 也不盖住别的按钮；⌄ 和宠物站着时一样在栏的最右头，打字前后都不动；候选字在宠物左边结束，滑得到最后一个；没候选时右边的常驻按钮按整格往左让，顺序不变。放在起始端（`top-start`）时宠物在栏的左头，没打字时空闲条的中段、打字时的候选字都从宠物右边开始，不被它盖住。
-- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`sunkIntoTheBarsStartTheWordsAndTheIdleMiddleBeginPastIt`（主题放在起始端：候选和空闲中部从宠物之后开始）、`ToolbarConfigTest`；设备上不跑。
+- **JVM**：`PetAboveUatTest.sunkIntoTheBarsEndItStandsInsideTheEndButtonWhichStays`（主题的 offset 和拖过的位置各一次）、`sunkIntoTheBarsStartTheWordsAndTheIdleMiddleBeginPastIt`（主题放在起始端：候选和空闲中部从宠物之后开始）、`RustBarTest.theToolbar`；设备上不跑。
 
 ### MN-40 [P0] 站在聊天 App 的「发送」上：透明处和变淡时点到的是 App
 - **前提**：B0-设置，导入只在框的右下四分之一画了东西的 `size="64dp"` 站上面的宠物主题（`scripts/19-motion-notices.py` 现画）并选用；装好输入测试台（uat/TESTBED.md 的 `chat` 页）。

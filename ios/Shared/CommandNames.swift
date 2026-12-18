@@ -8,6 +8,6 @@ enum CommandNames {
         "trad_simp": "切简繁", "full_width": "全角", "punctuation": "中英文标点", "candidate_reading": "候选词注音",
         "handwriting": "手写", "floating": "悬浮键盘", "choose_keyboard": "切键盘", "switch_input_method": "切输入法",
         "choose_input_method": "选输入法", "hide_keyboard": "收起键盘", "stroke_h": "笔画：横", "stroke_s": "笔画：竖",
-        "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折",
+        "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折", "toolbar": "展开/收起工具栏",
     ]
 }

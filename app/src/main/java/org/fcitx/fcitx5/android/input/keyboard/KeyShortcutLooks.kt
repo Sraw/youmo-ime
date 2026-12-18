@@ -54,6 +54,7 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.StrokePie -> KeyShortcutLooks(R.string.shortcut_stroke_p, R.drawable.ic_stroke_p, R.string.shortcut_mark_stroke_p)
             KeyCommand.StrokeDian -> KeyShortcutLooks(R.string.shortcut_stroke_n, R.drawable.ic_stroke_n, R.string.shortcut_mark_stroke_n)
             KeyCommand.StrokeZhe -> KeyShortcutLooks(R.string.shortcut_stroke_z, R.drawable.ic_stroke_z, R.string.shortcut_mark_stroke_z)
+            KeyCommand.Toolbar -> KeyShortcutLooks(R.string.shortcut_toolbar, R.drawable.ic_baseline_expand_more_24, R.string.shortcut_mark_toolbar)
         }
 
         // SwipeFates reads it off the main thread: a list swapped whole, at worst a map made twice

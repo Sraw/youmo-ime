@@ -15,7 +15,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.host.HandwritingRetire
 import org.fcitx.fcitx5.android.host.ModuleConfigs
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -157,7 +157,7 @@ class KotlinHostHandwritingTest {
         internal.handwritingRetired.setValue(true)
         internal.handwritingOpen.setValue(false)
         // the user took 手写 off the bar since
-        val buttons = ToolbarConfig(ToolbarConfig.DEFAULT.items.filterNot { it is ToolbarConfig.Item.Button && it.button == ToolbarButton.Handwriting }).serialize()
+        val buttons = RustBarRules.toolbarStored(RustBarRules.toolbarConfig(""), "").split(',').filterNot { it.removePrefix("-") == ToolbarButton.Handwriting.key }.joinToString(",")
         internal.toolbarButtons.setValue(buttons)
         try {
             start()
@@ -179,7 +179,7 @@ class KotlinHostHandwritingTest {
         zeroSixInstalled(first = true)
         internal.handwritingRetired.setValue(true)
         internal.handwritingOpen.setValue(false)
-        internal.toolbarButtons.setValue(ToolbarConfig(ToolbarConfig.DEFAULT.items.filterNot { it is ToolbarConfig.Item.Button && it.button == ToolbarButton.Handwriting }).serialize())
+        internal.toolbarButtons.setValue(RustBarRules.toolbarStored(RustBarRules.toolbarConfig(""), "").split(',').filterNot { it.removePrefix("-") == ToolbarButton.Handwriting.key }.joinToString(","))
         try {
             // an old prefs file has neither key
             rawPrefs().edit().remove(internal.handwritingRetired.key).remove(internal.toolbarButtons.key).commit()
@@ -189,8 +189,8 @@ class KotlinHostHandwritingTest {
             assertEquals(listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.ENGLISH), fcitx.enabledIme().map { it.uniqueName })
             assertTrue(internal.handwritingOpen.getValue())
             assertTrue(internal.handwritingRetired.getValue())
-            val bar = internal.toolbarButtons.getValue().ifEmpty { null }?.let(ToolbarConfig::parse) ?: ToolbarConfig.DEFAULT
-            assertTrue(bar.toString(), bar.items.any { it is ToolbarConfig.Item.Button && it.button == ToolbarButton.Handwriting && it.shown })
+            val bar = internal.toolbarButtons.getValue()
+            assertTrue(bar, RustBarRules.toolbarShows(bar, ToolbarButton.Handwriting))
             assertEquals(listOf(appContext.getString(R.string.handwriting_retired, appContext.getString(R.string.handwriting_retired_moved))), said)
         } finally {
             internal.toolbarButtons.setValue("")

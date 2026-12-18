@@ -159,7 +159,8 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::ChooseKeyboard
         | KeyCommand::SwitchInputMethod
         | KeyCommand::ChooseInputMethod
-        | KeyCommand::HideKeyboard => port.pass(command),
+        | KeyCommand::HideKeyboard
+        | KeyCommand::Toolbar => port.pass(command),
     }
 }
 

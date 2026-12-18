@@ -101,10 +101,12 @@ pub enum KeyCommand {
     StrokePie,
     StrokeDian,
     StrokeZhe,
+    /// The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar.
+    Toolbar,
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 36] = [
+    pub const ALL: [(KeyCommand, &str, Group); 37] = [
         (KeyCommand::SelectAll, "select_all", Group::Edit),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -141,6 +143,7 @@ impl KeyCommand {
         (KeyCommand::StrokePie, "stroke_p", Group::Stroke),
         (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
         (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
+        (KeyCommand::Toolbar, "toolbar", Group::Panel),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {

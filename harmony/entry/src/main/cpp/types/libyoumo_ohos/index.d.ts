@@ -2274,20 +2274,31 @@ export interface BarButton {
   icon: string;
 }
 
-// one of the setting's, in its order; pinned: at the bar's right
-export interface BarItem {
-  button: BarButton;
+// a line of 工具栏: a button by its key, or a section's heading ('|left', '|toolbar', '|right'), the buttons under it
+// that section's
+export interface BarPageRow {
+  key: string;
   shown: boolean;
-  pinned: boolean;
 }
 
-// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself
+// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself;
+// menu: the menu key has the first slot, left after it; pinned: at the right
 export interface BarSlots {
   cell: number;
   toolbar: BarButton[];
   pinned: BarButton[];
+  left: BarButton[];
   overflow: BarButton[];
   moreOnly: boolean;
+  menu: boolean;
+}
+
+// a long press where the setting has it: place 'toolbar', 'left' or 'right'; menu: the menu of choices ('pin_left',
+// 'pin_right', 'unpin', 'remove', 'settings'), else the button's own
+export interface BarPress {
+  place: string;
+  menu: boolean;
+  choices: string[];
 }
 
 // whether the toolbar is open, as the user left it
@@ -2295,6 +2306,8 @@ export class BarFold {
   open(moreOnly: boolean): boolean;
   /** now: uptime ms, which a clip's hint is timed by */
   menuTapped(now?: number): void;
+  /** A swipe across the empty bar or the open toolbar: the menu key's tap there; whether it changed anything. */
+  swiped(now?: number): boolean;
   // a password field is told as any: its toolbar opens only for a number row's button, which this keyboard has not
   fieldStarted(): void;
   /** After a write ending in =: before (read for sumRead() units) with a sum at its end offers its result while the
@@ -2338,9 +2351,22 @@ export interface SumTaken {
   replacing: string;
 }
 
-export const toolbarItems: (stored: string) => BarItem[];
-export const toolbarStored: (items: BarItem[]) => string;
-export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number) => BarSlots;
+/** The buttons of stored this keyboard works with, in order, under the three headings. */
+export const toolbarRows: (stored: string, works: string[]) => BarPageRow[];
+/** stored with this keyboard's buttons as rows has them, the others where they were. */
+export const toolbarArranged: (stored: string, works: string[], rows: BarPageRow[]) => string;
+/** menuHidden: the menu key taken off and no screen reader on (barMenuShown). */
+export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number,
+  menuHidden?: boolean) => BarSlots;
+/** The menu key on the bar: as set, and always for the screen reader. */
+export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
+export const barPress: (stored: string, key: string) => BarPress;
+/** The setting after choice on key; undefined where a pin leaves less than two slots between the bar's sides. */
+export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
+  menu: boolean) => string | undefined;
+export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
+/** A finger moved x and y vp on the bar: a swipe across it. */
+export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;

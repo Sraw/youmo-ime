@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 36] = [
+pub const COMMANDS: [&str; 37] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -29,6 +29,7 @@ pub const COMMANDS: [&str; 36] = [
     "candidate-reading",
     "handwriting",
     "floating",
+    "toolbar",
     "choose-keyboard",
     "language",
     "choose-input-method",
@@ -104,7 +105,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 87] = [
+pub const INK: [(&str, Ink); 88] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -183,6 +184,7 @@ pub const INK: [(&str, Ink); 87] = [
     ("swipe-select", Ink(2.0, 2.0, 22.0, 23.0)),
     ("symbols", Ink(6.0, 3.0, 21.0, 21.0)),
     ("theme", Ink(2.0, 2.0, 22.0, 22.0)),
+    ("toolbar", Ink(6.0, 8.59, 18.0, 16.0)),
     ("toolbar-collapse", Ink(6.0, 8.59, 18.0, 16.0)),
     ("toolbar-expand", Ink(6.0, 8.59, 18.0, 16.0)),
     ("touch-keyboard", Ink(2.0, 5.0, 22.0, 19.0)),
