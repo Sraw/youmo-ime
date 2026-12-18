@@ -476,6 +476,11 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
             let _ = reply.send(Reply { seq: envelope.seq, engine_us, answer });
             if hello {
                 note(format!("{connection} hello"));
+                // a terminal's: English offers no words there
+                let file = youmo_win_common::who::process(process).and_then(|p| youmo_win_common::engine::file(&p));
+                if let (Some(desk), Ok(file)) = (&mut work.desk, file) {
+                    desk.told_program(connection, &file.to_string_lossy());
+                }
             }
         }
         work.opens_settings(&mut note);

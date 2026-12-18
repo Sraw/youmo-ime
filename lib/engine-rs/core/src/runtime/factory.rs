@@ -755,7 +755,9 @@ fn english<'d>(s: &EngineSettings, parts: &Parts<'d>) -> EnglishSession<'d> {
     p.page_size = s.page_size;
     p.coarse_words = coarse_list().to_vec();
     p.nine_keys = s.nine_keys.clone();
-    p.auto_space = s.english_auto_space;
+    p.auto_space = s.english_auto_space && !s.english_desk;
+    p.desk = s.english_desk;
+    p.autocorrect = !s.english_desk || s.english_desk_autocorrect;
     let clock = parts.clock.clone();
     let now = Box::new(move || {
         let [y, mo, d, h, mi, sec] = clock.now.get();

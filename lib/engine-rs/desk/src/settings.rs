@@ -20,6 +20,8 @@ const FOLLOW: &str = "follow_system_dark_mode";
 const LIGHT: &str = "light_mode_theme";
 const DARK: &str = "dark_mode_theme";
 const NORMAL: &str = "normal_mode_theme";
+/// A computer's own: a phone's English always corrects, and a backup taken there keeps it unread.
+pub const AUTOCORRECT: &str = "desk_english_autocorrect";
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Settings {
@@ -38,6 +40,8 @@ pub struct Settings {
     pub font_size: Option<u16>,
     /// Readings stand over the candidates; zhuyin stands beside them.
     pub reads: bool,
+    /// English corrects a word not in the dictionary as it goes in (自动纠错); off, what was typed goes in.
+    pub autocorrect: bool,
     /// What was left out, and why.
     pub wrong: Vec<String>,
 }
@@ -68,6 +72,7 @@ impl Default for Settings {
             vertical: None,
             font_size: None,
             reads: false,
+            autocorrect: false,
             wrong: Vec::new(),
         }
     }
@@ -88,6 +93,13 @@ impl Settings {
                 continue;
             }
             if key == METHODS_AWAY {
+                continue;
+            }
+            if key == AUTOCORRECT {
+                match json.as_bool() {
+                    Some(on) => out.autocorrect = on,
+                    None => out.wrong.push(format!("{key}: {json} is not true or false")),
+                }
                 continue;
             }
             let Some(def) =
@@ -148,7 +160,22 @@ pub fn file(all: &Map<String, Json>) -> String {
 
 /// The settings a desktop has.
 pub fn here() -> impl Iterator<Item = SettingDef> {
-    schema::schema().into_iter().filter(|d| d.on(WINDOWS)).map(|mut d| {
+    let autocorrect = SettingDef {
+        key: AUTOCORRECT,
+        store: Store::App,
+        kind: Kind::Bool,
+        default: Some(Value::Bool(false)),
+        page: "",
+        section: "",
+        enabled_when: None,
+        disabled_note: "",
+        shown_when: None,
+        via: "",
+        platforms: &[WINDOWS],
+        renamed_from: &[],
+        local: false,
+    };
+    schema::schema().into_iter().filter(|d| d.on(WINDOWS)).chain([autocorrect]).map(|mut d| {
         if let Some((_, on)) = DESK_DEFAULTS.iter().find(|(key, _)| *key == d.key) {
             d.default = Some(Value::Bool(*on));
         }

@@ -6,7 +6,8 @@ use youmo_wire::message::Card;
 
 const NOW: u64 = 1_000;
 
-const CODED: [&str; 6] = [
+const CODED: [&str; 7] = [
+    "engine/english.data",
     "engine/stroke.data",
     "engine/table/wbx.data",
     "engine/table/wbpy.data",
@@ -149,7 +150,7 @@ impl Android {
     fn new(name: &str) -> Android {
         let mut typist = typist(name);
         typist.hardware_paging(true).unwrap();
-        typist.set_word_hints(false);
+        typist.set_desk_english(Some(false)).unwrap();
         typist.field("", true, false).unwrap();
         let keys = HardwareKeys::default();
         let mut switching = keys.switching();
@@ -389,8 +390,9 @@ fn shift_tapped_goes_to_english_and_back_and_the_letters_go_in() {
     let s = r.shift(1);
     assert_eq!((s.commit.as_str(), s.chinese, s.taken), ("ni", false, false));
     let s = r.typed(1, "hi");
-    assert_eq!((s.taken, s.commit.as_str()), (false, ""));
-    assert!(r.shift(1).chinese);
+    assert_eq!((s.taken, s.commit.as_str(), s.preedit.as_str()), (true, "", "hi"), "English's word");
+    let s = r.shift(1);
+    assert_eq!((s.commit.as_str(), s.chinese), ("hi", true));
     assert_eq!(r.typed(1, "ni").preedit, "ni");
     // another key between: no tap, though the program had it
     r.tap(1, KeySyms::ESCAPE);
@@ -1270,4 +1272,70 @@ fn quick_inputs_adding_opens_the_settings() {
     assert_eq!(r.desk.opens_settings(), None);
     r.shown(1, Request::Pick { context: 7, page: open.page, index: at as u32 });
     assert_eq!(r.desk.opens_settings(), Some("quick"));
+}
+
+#[test]
+fn english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is() {
+    let mut r = Room::new("english-words");
+    r.shown(1, told(1, false, false));
+    assert!(!r.shift(1).chinese);
+    let s = r.typed(1, "teh");
+    assert_eq!(
+        (s.preedit.as_str(), s.candidates[0].text.as_str(), s.candidates[1].label.as_str()),
+        ("teh", "teh", "2")
+    );
+    let second = s.candidates[1].text.clone();
+    let s = r.tap(1, KeySyms::SPACE);
+    // the key typed after the word here, so it cannot go in before it
+    assert_eq!((s.commit.as_str(), s.taken, s.candidates.len()), ("teh ", true, 0), "the space as it is");
+    assert_eq!(
+        r.tap(1, KeySyms::SPACE),
+        Shown { chinese: false, ..Shown::default() },
+        "a space after it, no full stop"
+    );
+    r.typed(1, "teh");
+    let s = r.tap(1, ',' as i32);
+    assert_eq!((s.commit.as_str(), s.taken), ("teh,", true));
+    r.typed(1, "teh");
+    let s = r.tap(1, KeySyms::ESCAPE);
+    assert_eq!((s.commit.as_str(), s.taken, s.candidates.len()), ("teh", true, 0), "Esc keeps the letters");
+    assert!(!r.tap(1, '3' as i32).taken, "a digit then is a digit");
+    r.typed(1, "teh");
+    let s = r.tap(1, '2' as i32);
+    assert_eq!((s.commit.as_str(), s.taken, s.candidates.len()), (second.as_str(), true, 0), "no space, no next words");
+    r.typed(1, "teh");
+    assert_eq!(r.tap(1, KeySyms::TAB).commit, second, "Tab: the first other than what was typed");
+    r.typed(1, "teh");
+    let s = r.tap(1, KeySyms::RETURN);
+    assert_eq!((s.commit.as_str(), s.taken), ("teh", false), "Return puts it in and is the program's");
+}
+
+#[test]
+fn english_learns_what_goes_in_and_corrects_only_when_asked() {
+    let mut r = Room::new("english-learns");
+    r.shown(1, told(1, false, false));
+    r.shift(1);
+    r.typed(1, "qzxv");
+    r.tap(1, KeySyms::SPACE);
+    let s = r.typed(1, "qzx");
+    assert!(s.candidates.iter().any(|c| c.text == "qzxv"), "{s:?}");
+    r.tap(1, KeySyms::ESCAPE);
+    assert!(r.desk.set(settings(r#"{"PageSize": 5, "desk_english_autocorrect": true}"#)).unwrap().is_empty());
+    let s = r.typed(1, "becuase");
+    assert_eq!(s.candidates[0].text, "because");
+    assert_eq!(r.tap(1, KeySyms::SPACE).commit, "because ");
+}
+
+#[test]
+fn english_offers_nothing_in_a_terminal_or_a_password_box() {
+    let mut r = Room::new("english-terminal");
+    r.desk.told_program(1, r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe");
+    r.shift(1);
+    let s = r.typed(1, "hi");
+    assert_eq!((s.taken, s.preedit.as_str(), s.candidates.len()), (false, "", 0));
+    let mut r = Room::new("english-password");
+    r.shown(1, told(1, true, false));
+    r.shift(1);
+    assert_eq!(r.typed(1, "hi"), Shown::default());
+    assert!(is_terminal("conhost.exe") && is_terminal(r"C:\x\OpenConsole.EXE") && !is_terminal(r"C:\x\notepad.exe"));
 }

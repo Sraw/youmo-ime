@@ -817,3 +817,34 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：设置 → 个性化 → 颜色，「选择模式」切深色，回记事本看任务栏右下角；切浅色再看；按一下 Shift 再看；开高对比度（左 Alt+左 Shift+PrtScn）再看；最后切到微软拼音对比。
 - **预期**：深色任务栏上「中」「英」是白字，浅色上是黑字，跟微软拼音的「拼」一样，切换后不用打字就变（回到记事本就变）；高对比度下和任务栏别的文字同色。
 - **Rust**：youmo-tip 的 `mode::tests::the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text`（在 Windows 上跑）。
+
+### HK-W90 [P0] Windows：英文打字母出单词，打的排第一，空格回车标点原样上屏
+- **前提**：B0-Windows，设置没动过；记事本和 Edge 的地址栏/搜索框。
+- **操作**：单按 Shift 切到英文，打 `teh`；看列表；按空格。再打 `teh`，分别按 `,`、`.`、回车、`)`。打 `hello` 空格后再按一次空格，再打 `,`。
+- **预期**：光标旁出列表，第一个是 `teh`，后面有改正和补全，编号 1、2、3…。空格后上屏 `teh `，列表收起，不出下一个词；标点和回车都是 `teh` 加那个键本身。两下空格是两个空格不变句号；`hello  ,` 的逗号留在空格后面，空格不挪。
+- **Rust**：youmo-desk 的 `tests::english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is`；youmo-engine 的 `english_desk` 测试。
+
+### HK-W91 [P0] Windows：英文数字键选词、Tab 选第一个不同的词、Esc 原样上屏
+- **前提**：同 HK-W90。
+- **操作**：打 `teh` 按 `2`；打 `becuase` 按 `Tab`；打 `mp` 按 `Esc` 再打 `3`；打 `teh` 后按 `Esc`。
+- **预期**：`2` 上屏第二个词，后面不加空格；`Tab` 上屏 `because`；`Esc` 后 `mp` 原样上屏、列表收起，接着的 `3` 就是数字 3，得到 `mp3`；`Esc` 不传给程序（对话框不会被关掉）。
+- **Rust**：youmo-desk 的 `tests::english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is`；youmo-engine 的 `english_desk::tab_picks_the_best_word_other_than_what_was_typed_else_puts_it_in`。
+
+### HK-W92 [P1] Windows：英文学打过的词；自动纠错默认关，打开后才改
+- **前提**：同 HK-W90。
+- **操作**：英文里打 `qzxv` 空格；再打 `qzx`。设置 → 输入法 → 英文的 **›**，看两个开关，打开「自动纠错」；回记事本打 `becuase` 空格。关掉「单词提示」，打 `teh`。
+- **预期**：第二次 `qzxv` 在列表里。英文页有「单词提示」（开）和「自动纠错」（关）。开了自动纠错，列表第一个是 `because`，空格上屏 `because `。关了单词提示，字母直接上屏、没有列表，「自动纠错」变灰。
+- **Rust**：youmo-desk 的 `tests::english_learns_what_goes_in_and_corrects_only_when_asked`。
+
+### HK-W93 [P0] Windows：密码框和终端里英文不出列表
+- **前提**：B0-Windows，切到英文。
+- **操作**：在 Edge 打开一个有密码框的网页，在密码框里打 `abc`；打开 Windows Terminal（PowerShell）和「命令提示符」，各打 `dir`、`git status`。
+- **预期**：密码框和两个终端里都没有列表，字母直接上屏，回车照常执行命令。
+- **Rust**：youmo-desk 的 `tests::english_offers_nothing_in_a_terminal_or_a_password_box`。
+
+### HK-W94 [P1] Windows：手机上英文照旧
+- **前提**：安卓真机或模拟器，屏幕键盘和接实体键盘各一次。
+- **操作**：英文里打 `teh` 空格；`te` 选一个词；两下空格。
+- **预期**：和以前一样：自动改正、选词后加空格并联想下一个词、两下空格变句号。电脑上的改动不影响手机。
+- **Rust**：youmo-engine 的 `english_auto_space` 测试和英文 golden 文件不变。
+

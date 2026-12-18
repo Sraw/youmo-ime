@@ -58,6 +58,8 @@ struct Client {
     told: Option<(u32, Kind)>,
     // its own, as another's would tell how much was typed there
     page: Page,
+    // a terminal's window: a shell's words are no dictionary's, so English offers none there
+    terminal: bool,
 }
 
 /// What its number in the answers stands for.
@@ -133,6 +135,7 @@ impl Desk {
     /// Types by `settings` from now on, what is typed going in as at a switch, so best where [Desk::rests]. Gives back
     /// what could not be had. Another list of input methods starts with its first.
     pub fn set(&mut self, settings: Settings) -> Result<Vec<String>, String> {
+        self.typist.set_desk_english(Some(settings.autocorrect))?;
         self.typist.set_options(&self.level, &settings.options)?;
         self.level_waits = false;
         self.typist.set_use_habits(settings.use_habits)?;
@@ -479,7 +482,7 @@ impl Desk {
         self.clients.retain(|_, c| c.id != id);
         // past any number it had before: it heard no more pages than it asked
         let page = Page { number: seq as u32, words: Vec::new(), card: None };
-        self.clients.insert(connection, Client { id, last: seq, told: None, page });
+        self.clients.insert(connection, Client { id, last: seq, told: None, page, terminal: false });
         if self.focus.is_some_and(|f| f.0 == id) {
             self.leave();
         }
@@ -495,7 +498,17 @@ impl Desk {
         if self.focus != Some(field) {
             self.leave();
             self.focus = Some(field);
+            let terminal = self.clients.values().any(|c| c.id == field.0 && c.terminal);
+            self.typist.set_word_hints(!terminal);
+            let _ = self.typist.tell_field_kind(self.learns());
             let _ = self.typist.field("", true, self.learns());
+        }
+    }
+
+    /// The file of the program the connection is from, as the platform found it on its greeting.
+    pub fn told_program(&mut self, connection: u32, file: &str) {
+        if let Some(c) = self.clients.get_mut(&connection) {
+            c.terminal = is_terminal(file);
         }
     }
 
@@ -803,8 +816,30 @@ fn held(shortcut: &mut TakenKey, key: &Key, take: impl FnOnce() -> bool) -> bool
 // as a hardware keyboard has it, with no keys of the screen's to say anything on
 fn fit(typist: &mut Typist) -> Result<(), String> {
     typist.hardware_paging(true)?;
-    typist.set_word_hints(false);
     Ok(())
+}
+
+// Terminals by their program's file name: a console program's window is its console host's.
+const TERMINALS: [&str; 14] = [
+    "windowsterminal.exe",
+    "openconsole.exe",
+    "conhost.exe",
+    "mintty.exe",
+    "alacritty.exe",
+    "wezterm-gui.exe",
+    "tabby.exe",
+    "putty.exe",
+    "kitty.exe",
+    "mobaxterm.exe",
+    "conemu.exe",
+    "conemu64.exe",
+    "hyper.exe",
+    "warp.exe",
+];
+
+fn is_terminal(file: &str) -> bool {
+    let name = file.rsplit(['\\', '/']).next().unwrap_or(file).to_ascii_lowercase();
+    TERMINALS.contains(&name.as_str())
 }
 
 fn taken(now: Shown) -> Shown {

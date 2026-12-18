@@ -92,6 +92,11 @@ pub struct EngineSettings {
     pub english_suggest: bool,
     /// 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it.
     pub english_auto_space: bool,
+    /// A computer's English: what was typed goes in as it is, by any key that ends it, with nothing added or offered
+    /// after it; the bar's words are picked by digit, Tab or a click.
+    pub english_desk: bool,
+    /// On a computer, a word not in the dictionary corrected as on a phone (自动纠错); a phone's always is.
+    pub english_desk_autocorrect: bool,
     /// 候选词注音.
     pub candidate_reading: ReadingStyle,
     /// 首页单字.
@@ -127,6 +132,8 @@ impl Default for EngineSettings {
             own_keys: None,
             english_suggest: true,
             english_auto_space: true,
+            english_desk: false,
+            english_desk_autocorrect: false,
             candidate_reading: ReadingStyle::Off,
             stroke_singles: STROKE_SINGLES,
             stroke_mode: StrokeMode::Head,
@@ -165,6 +172,8 @@ impl PartialEq for EngineSettings {
             && self.own_keys == o.own_keys
             && self.english_suggest == o.english_suggest
             && self.english_auto_space == o.english_auto_space
+            && self.english_desk == o.english_desk
+            && self.english_desk_autocorrect == o.english_desk_autocorrect
             && self.candidate_reading == o.candidate_reading
             && self.stroke_singles == o.stroke_singles
             && self.stroke_mode == o.stroke_mode

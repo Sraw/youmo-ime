@@ -94,8 +94,8 @@ fn on_desktop(d: &SettingDef) -> bool {
         "dark_mode_theme",
         "normal_mode_theme",
     ];
-    const SCREENS: [&str; 5] =
-        ["StrokeSingles", "StrokeMode", "EnglishSuggest", "EnglishAutoSpace", "ShuangpinKeysShown"];
+    // a computer's English suggests too, but never puts in a space of its own
+    const SCREENS: [&str; 4] = ["StrokeSingles", "StrokeMode", "EnglishAutoSpace", "ShuangpinKeysShown"];
     const SCREENS_PARTS: [&str; 2] = ["/KeyLabels", "/OfferWords"];
     match d.store {
         Store::Engine => {

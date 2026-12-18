@@ -112,6 +112,8 @@ export const ANDROID = {
   im_top_on_next: ["再按接不上的键时顶第一个上屏", "Commit the first when a key cannot go on"],
   im_top_on_next_summary: ["编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", "A key past a full code or leading nowhere commits the first candidate"],
   im_typos: ["纠正错拼和按偏的键", "Fix typos and slipped keys"],
+  im_word_hint: ["单词提示", "Word suggestions"],
+  im_word_hint_summary: ["显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏", "Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves"],
   im_wubi: ["五笔", "Wubi"],
   im_wubi_about: ["字形码，86 版或 98 版", "A shape code, version 86 or 98"],
   im_wubi_version: ["版本", "Version"],

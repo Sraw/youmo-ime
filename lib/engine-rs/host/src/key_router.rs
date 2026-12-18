@@ -116,11 +116,13 @@ pub trait RouterHost {
 pub struct RouterOptions {
     pub page_size: i32,
     pub english_suggest: bool,
+    /// A computer's: English suggests on its hardware keys too, Escape puts the word in, Tab picks.
+    pub hardware_english: bool,
 }
 
 impl Default for RouterOptions {
     fn default() -> Self {
-        Self { page_size: DEFAULT_PAGE_SIZE, english_suggest: true }
+        Self { page_size: DEFAULT_PAGE_SIZE, english_suggest: true, hardware_english: false }
     }
 }
 
@@ -602,6 +604,21 @@ impl KeyRouter {
         // 九键's 重输, the screen's Clear: the input method's Escape, never the app's; an Escape key (a layout's, a
         // hardware one) the input method leaves is the app's
         let retype = e.is_virtual && key.sym == KeySyms::CLEAR;
+        let english_typed = !ic.panel.client_preedit.is_empty() || !ic.panel.preedit.is_empty();
+        if !chinese && !e.is_virtual && self.options.hardware_english && english_typed {
+            // Escape keeps the letters and closes the bar; Tab picks the best word other than them, else goes on
+            if key.sym == KeySyms::ESCAPE {
+                self.send(ic, im_name, event::ENTER, 0, None, sv);
+                e.filter_and_accept();
+                return;
+            }
+            if key.sym == KeySyms::TAB {
+                if self.send(ic, im_name, event::CHAR, b'\t' as i32, None, sv) {
+                    e.filter_and_accept();
+                }
+                return;
+            }
+        }
         if !chinese && !self.suggests_english(ic, e.is_virtual) {
             if retype {
                 e.filter_and_accept();
@@ -655,12 +672,13 @@ impl KeyRouter {
 
     /// Whether [`key_event`](Self::key_event) has anything to do with the press of a hardware `key`, normalized: takes
     /// it, or ends what is shown. `session` as [`HostCore::would_take`](crate::host_core::HostCore::would_take)'s;
-    /// `marks`: whether the character types a Chinese mark.
+    /// `marks`: whether the character types a Chinese mark; `english`: whether English suggests on this key.
     pub fn would_take(
         ic: &InputContext,
         im_name: &str,
         key: Key,
         shows: bool,
+        english: bool,
         session: impl FnOnce(&str, i32, i32) -> bool,
         marks: impl FnOnce(i32) -> bool,
     ) -> bool {
@@ -671,7 +689,10 @@ impl KeyRouter {
             return ic.panel.candidate_list == Some(PanelList::Temp(TempOwner::Punctuation));
         }
         if shows || !is_chinese(im_name) {
-            return shows;
+            // a word still typed ends on the next key, shown or not (past every suggestion, under quick input left):
+            // the session says so to Return, which it takes only then
+            let letter = u8::try_from(KeySyms::to_unicode(key.sym)).is_ok_and(|c| c.is_ascii_alphabetic());
+            return shows || english && (letter || session(im_name, event::ENTER, 0));
         }
         // a temp mode left again leaves a panel with nothing on it over what is still typed
         let (event, arg) = event_of(key);
@@ -729,8 +750,10 @@ impl KeyRouter {
         }
     }
 
-    fn suggests_english(&self, ic: &InputContext, is_virtual: bool) -> bool {
-        self.options.english_suggest && is_virtual && !ic.has(Capability::NO_WORD_HINTS)
+    pub(crate) fn suggests_english(&self, ic: &InputContext, is_virtual: bool) -> bool {
+        self.options.english_suggest
+            && (is_virtual || self.options.hardware_english)
+            && !ic.has(Capability::NO_WORD_HINTS)
     }
 
     /// `AndroidEngine::invokeActionImpl`: a tap in the composed text moves the session's cursor; untaken, it does

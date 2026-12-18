@@ -190,7 +190,7 @@
 {"key":"Fuzzy/L_R","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos","windows"]},
 {"key":"Fuzzy/S_SH","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos","windows"]},
 {"key":"Fuzzy/Z_ZH","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos","windows"]},
-{"key":"EnglishSuggest","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
+{"key":"EnglishSuggest","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos","windows"]},
 {"key":"EnglishAutoSpace","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"CandidateReading","store":"engine","type":"choice","values":["Off","Pinyin","Zhuyin"],"default":"Off","platforms":["android","ios","ohos","windows"]},
 {"key":"ShuangpinKeysShown","store":"engine","type":"bool","default":false,"platforms":["android","ios","ohos"]},

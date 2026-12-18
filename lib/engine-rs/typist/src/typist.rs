@@ -876,6 +876,17 @@ impl Typist {
         self.word_hints = on;
     }
 
+    /// The field's kind told now, not at the next key: [Typist::would_take] reads it.
+    pub fn tell_field_kind(&mut self, learning: bool) -> Result<(), String> {
+        self.capabilities(learning)
+    }
+
+    /// English as a computer has it, `Some(autocorrect)`: the hardware keys get suggestions, what was typed goes in as
+    /// it is and nothing is added after it; None: a phone's.
+    pub fn set_desk_english(&self, desk: Option<bool>) -> Result<(), String> {
+        self.told([self.host.set_desk_english(self.time(), desk)]).map(|_| ())
+    }
+
     /// The text before the cursor where the engine did not put it: a field [started], the cursor moved, text typed past
     /// the engine, an input method switched to. At least its last 64 characters where there are as many; not told for a
     /// field that must not be read (a password's).

@@ -1073,6 +1073,11 @@ impl RustHost {
         Ok(RsHostOut { answer, events, answered, settings, next_due })
     }
 
+    /// A computer's English, `Some(autocorrect)` ([`HostCore::set_desk_english`]); no platform binding has it.
+    pub fn set_desk_english(&self, time: Time, desk: Option<bool>) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_desk_english(desk))
+    }
+
     fn act(&self, time: Time, f: impl FnOnce(&mut HostCore<'static>)) -> Result<RsHostOut, EngineError> {
         self.run(time, |c| {
             f(c);

@@ -136,6 +136,10 @@ export const OWN = {
   export_words_warning: ['用这台电脑的人都能拷走这个文件，里面有你常打的字。', 'Anyone using this computer can copy the file, and with it what you type often.'],
   learning_backups_summary: ['从自动备份恢复，或退回上次恢复前', 'Restore an auto backup, or go back to before the last restore'],
   learning_restore_confirm: ['把 %1$s 的备份（%2$s）和这台电脑上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以这台电脑上的为准。恢复前会先另存一份现在的，后悔了可以退回。', 'Merge the backup of %1$s (%2$s) with what this computer has learned? Each count takes the larger of the two; where pins, blocks and first choices differ, this computer’s stay. What is here now is saved first, to go back to.'],
+  english_suggest_desk_summary: ['打字母时旁边列出单词：打的字母排第一，空格、回车和标点照原样上屏；数字键选词，Tab 选第一个不同的词，Esc 收起。密码框和终端里不出', 'Words listed as you type letters: what you typed comes first, and Space, Return and punctuation put it in as it is; a digit picks a word, Tab the first other one, Esc closes the list. Never in password boxes or terminals'],
+  english_autocorrect_desk: ['自动纠错', 'Autocorrect'],
+  english_autocorrect_desk_summary: ['打错的词按空格或标点时换成改正后的词，列表里它排第一', 'A misspelt word is replaced by its correction on Space or punctuation, which then comes first in the list'],
+  english_autocorrect_desk_off: ['单词提示关着时不改', 'Nothing is corrected while word suggestions are off'],
   english_words_summary_here: ['打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改', 'Words you typed or added, offered as you type them; those added, or whose correction you took back once, are never corrected'],
   words_by_use: ['常用的在前', 'Most used first'],
 

@@ -95,11 +95,18 @@ const table = (app, of, name) => section(t(name),
   row({ title: t('im_order_by_use'), summary: t('im_order_by_use_summary') },
     toggle(`${t('im_order_by_use')} ${t(name)}`, app.is(`${of}/OrderPolicy`) !== 'No', (on) => app.set({ [`${of}/OrderPolicy`]: on ? 'Freq' : 'No' }))));
 
+// a computer's English: suggestions while a word is typed, picked by digit or Tab; correcting is its own choice here
+const english = (app) => section(t('im_english'),
+  switchRow(app, 'EnglishSuggest', 'im_word_hint', { summary: 'english_suggest_desk_summary' }),
+  switchRow(app, 'desk_english_autocorrect', 'english_autocorrect_desk',
+    app.is('EnglishSuggest') ? {} : { off: true, summary: 'english_autocorrect_desk_off' }));
+
 // each input method's own page, as on the phones: the list's › opens it
 const PAGES = {
   'engine-pinyin': (app) => pinyin(app),
   // 双拼 reads its syllables as pinyin does
   'engine-shuangpin': (app) => [shuangpin(app), pinyin(app)],
+  'keyboard-us': (app) => english(app),
   ...Object.fromEntries(TABLES.map(([id, of, name]) => [id, (app) => table(app, of, name)])),
 };
 

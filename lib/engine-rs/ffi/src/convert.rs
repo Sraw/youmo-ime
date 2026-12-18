@@ -540,6 +540,9 @@ impl From<&RsSettings> for EngineSettings {
             own_keys: s.own_keys.clone(),
             english_suggest: s.english_suggest,
             english_auto_space: s.english_auto_space,
+            // a computer's English is set on the host itself, never by a platform's copy
+            english_desk: false,
+            english_desk_autocorrect: false,
             candidate_reading: match s.candidate_reading.as_str() {
                 "PINYIN" => ReadingStyle::Pinyin,
                 "ZHUYIN" => ReadingStyle::Zhuyin,

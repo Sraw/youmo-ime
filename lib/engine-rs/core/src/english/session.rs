@@ -46,6 +46,7 @@ const EDGE_CHARS: usize = 128;
 const SPACE: u16 = b' ' as u16;
 const APOSTROPHE: u16 = b'\'' as u16;
 const HYPHEN: u16 = b'-' as u16;
+const TAB: u16 = b'\t' as u16;
 
 fn among(set: &str, c: u16) -> bool {
     set.encode_utf16().any(|x| x == c)
@@ -354,6 +355,10 @@ pub struct EnglishParts<'d> {
     pub blocks: Option<Rc<RefCell<EnglishBlocks>>>,
     /// A word picked, or typed before punctuation, takes a space after it.
     pub auto_space: bool,
+    /// A computer's ([EngineSettings::english_desk](crate::runtime::settings::EngineSettings::english_desk)).
+    pub desk: bool,
+    /// A word not in the dictionary is corrected; off, what was typed is first and goes in.
+    pub autocorrect: bool,
 }
 
 impl<'d> EnglishParts<'d> {
@@ -370,6 +375,8 @@ impl<'d> EnglishParts<'d> {
             phrases: EnglishPhrases::none(),
             blocks: None,
             auto_space: true,
+            desk: false,
+            autocorrect: true,
         }
     }
 }
@@ -427,6 +434,8 @@ pub struct EnglishSession<'d> {
     auto_space: bool,
     // [auto_space] off, a word just picked: the space the user types after it is taken as the session's own
     picked_bare: bool,
+    desk: bool,
+    autocorrect: bool,
 }
 
 impl<'d> EnglishSession<'d> {
@@ -486,6 +495,8 @@ impl<'d> EnglishSession<'d> {
             learning: true,
             glided: None,
             auto_space: parts.auto_space,
+            desk: parts.desk,
+            autocorrect: parts.autocorrect,
             picked_bare: false,
         }
     }
@@ -567,7 +578,7 @@ impl<'d> EnglishSession<'d> {
             return self.snapshot(Text::new(), false, 0);
         }
         let typed = self.typed_word();
-        let mut s = self.commit(&typed, false, &typed, None, false);
+        let mut s = self.commit(&typed, false, &typed, None, self.desk);
         s.handled = false;
         s
     }
@@ -869,6 +880,9 @@ impl<'d> EnglishSession<'d> {
             self.set(Vec::new());
             return self.snapshot(vec![c], true, 1);
         }
+        if !self.input.is_empty() && self.desk {
+            return self.ended_on_desk(c);
+        }
         if !self.input.is_empty() {
             let typed = self.typed_word();
             let dotted = c == b'.' as u16 && in_address(&cat(&self.edge, &typed));
@@ -900,6 +914,26 @@ impl<'d> EnglishSession<'d> {
             return self.snapshot(word, false, 0);
         }
         self.after_own_space(c)
+    }
+
+    // a computer's key after a word: a digit or Tab picks from the bar; any other puts the word in as it is (or as
+    // corrected, where the user wants that) and is the app's, with nothing added after it
+    fn ended_on_desk(&mut self, c: u16) -> Snapshot {
+        if let Some(d) = (c as u32).checked_sub(b'0' as u32).filter(|&d| d < 10) {
+            return self.select((d as i32 + 9) % 10);
+        }
+        let typed = self.typed_word();
+        if c == TAB
+            && let Some(at) = self.candidates.iter().position(|w| *w != typed)
+        {
+            return self.pick(at as i32);
+        }
+        let word = if c == SPACE || among(SWAPPED, c) { self.correction.clone() } else { None };
+        let mut s = self.commit(&word.unwrap_or_else(|| typed.clone()), false, &typed, None, true);
+        self.last = Text::new();
+        self.wrote(&[c]);
+        s.handled = false;
+        s
     }
 
     fn spaced_after(&self, c: u16) -> bool {
@@ -1037,7 +1071,7 @@ impl<'d> EnglishSession<'d> {
             if spaced {
                 s.commit = cat(&[SPACE], &s.commit);
             }
-            if self.auto_space {
+            if self.auto_space || self.desk {
                 return s;
             }
             // the next word offered all the same: the panel stays, so the user's space reaches the session
@@ -1226,7 +1260,7 @@ impl<'d> EnglishSession<'d> {
         let theirs = self.user.never_corrected(&typed) || self.user.never_corrected(&first_lower(&typed));
         // an address's words are not the dictionary's: me@qq.cn stays
         let as_typed = self.keep_typed || theirs || typed.contains(&HYPHEN) || in_address(&cat(&self.edge, &typed));
-        self.correction = if as_typed {
+        let fix = if as_typed {
             None
         } else {
             self.data
@@ -1243,8 +1277,16 @@ impl<'d> EnglishSession<'d> {
         let mut words: Vec<(Text, f32)> = found.iter().map(|s| (data.word_utf16(s.word), s.score())).collect();
         words.extend(self.own_words(&keys, &before));
         by_score(&mut words);
-        let mut list: Vec<Text> = self.correction.iter().cloned().collect();
-        list.push(typed);
+        // without 自动纠错 the fix is only offered, after what was typed
+        let mut list: Vec<Text> = Vec::new();
+        if self.autocorrect {
+            self.correction = fix;
+            list.extend(self.correction.iter().cloned());
+            list.push(typed);
+        } else {
+            list.push(typed);
+            list.extend(fix);
+        }
         list.extend(words.into_iter().map(|(w, _)| self.in_case(&w)));
         let mut list = distinct(list);
         list.truncate(SUGGESTED + 1);
@@ -1308,6 +1350,9 @@ impl<'d> EnglishSession<'d> {
     }
 
     fn predictions_after(&self, recent: &[u16]) -> Vec<Text> {
+        if self.desk {
+            return Vec::new();
+        }
         let Some(decoder) = &self.decoder else { return Vec::new() };
         let data = self.data.expect("data");
         let before = english_text::context(recent, self.known && !self.cut);
