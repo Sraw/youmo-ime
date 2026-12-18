@@ -45,7 +45,7 @@ class KeyShortcutRunner(
     private val numberPad: () -> Unit,
     private val candidateReading: () -> Unit,
     /** The menu key's tap, there or taken off. */
-    private val toolbar: () -> Unit = {},
+    private val toolbar: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {

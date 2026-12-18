@@ -524,7 +524,7 @@
     <string name="toolbar_unpinned">已取消固定</string>
     <string name="toolbar_removed">已从工具栏移除</string>
     <string name="toolbar_expand_button">显示展开按钮</string>
-    <string name="toolbar_expand_button_summary">关掉后，在候选栏空白处横滑、两指上滑，或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示</string>
+    <string name="toolbar_expand_button_summary">关掉后，在候选栏空白处横滑，或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示</string>
     <string name="toolbar_section_left">左侧固定（一直显示）</string>
     <string name="toolbar_section_toolbar">展开后显示</string>
     <string name="toolbar_section_right">右侧固定（一直显示）</string>

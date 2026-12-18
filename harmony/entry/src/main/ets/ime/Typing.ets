@@ -2572,14 +2572,16 @@ export class Typing {
   }
 
   /** The bar arranged by a long press on a button: stored as the settings page stores it, said with its undo. */
-  static putToolbar(stored: string, said: string, undo: () => void, done: () => void): void {
+  static putToolbar(stored: string, said: string | undefined, undo: (() => void) | undefined, done: () => void): void {
     const store = Typing.store;
     if (store === undefined) {
       return;
     }
     store.put(TOOLBAR_BUTTONS, stored).then(() => {
       Typing.readSettings();
-      Typing.tell(said, undo);
+      if (said !== undefined) {
+        Typing.tell(said, undo);
+      }
       done();
     }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'toolbar: %{public}s', messageOf(e)));
   }

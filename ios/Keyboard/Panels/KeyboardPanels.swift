@@ -385,11 +385,13 @@ final class KeyboardPanels {
         guard let said = ToolbarWorks.done[choice] else { return host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil) }
         let room = toolbar.room
         guard let after = barEdited(stored: before, works: room.works, key: key, choice: choice, row: room.row,
-                                    preferred: 44, menu: room.menu)
+                                    preferred: Int32(Toolbar.button), menu: room.menu)
         else { return host.say("栏太窄，放不下", nil) }
         Shared.settings?.set(after, forKey: ToolbarWorks.key)
         toolbar.setNeedsLayout()
         host.say(said) { [weak self] in
+            // the bar changed since (the app's page) is left as it is
+            guard Shared.settings?.string(forKey: ToolbarWorks.key) == after else { return }
             Shared.settings?.set(before, forKey: ToolbarWorks.key)
             self?.toolbar.setNeedsLayout()
         }

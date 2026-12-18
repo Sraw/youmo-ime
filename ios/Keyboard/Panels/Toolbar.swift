@@ -19,7 +19,7 @@ final class Toolbar: UIView {
         (key == "key_sound" ? "按键音" : "振动") + (on ? "：开" : "：关")
     }
     // KawaiiBarComponent.MIN_TOUCH_DP
-    private static let button: CGFloat = 44
+    static let button: CGFloat = 44
 
     var tapped: (String) -> Void = { _ in }
     /// A button held: the menu of where it goes, or its own (🌐 pinned) as the crate says.
@@ -63,7 +63,11 @@ final class Toolbar: UIView {
         accessibilityIdentifier = "toolbar"
         addresses.isHidden = true
         addSubview(addresses)
+        // VoiceOver's user has the menu key at once, not at the next layout
+        NotificationCenter.default.addObserver(self, selector: #selector(voiceOverChanged), name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
     }
+
+    @objc private func voiceOverChanged() { setNeedsLayout() }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
@@ -235,9 +239,12 @@ final class Toolbar: UIView {
 }
 
 extension Toolbar: UIGestureRecognizerDelegate {
-    // the address row scrolls sideways itself
+    // only a clearly sideways move, as Android's intercept: a tap that wobbles up or down stays its button's, an arrow
+    // held keeps stepping, and the address row scrolls sideways itself
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g === swipe else { return super.gestureRecognizerShouldBegin(g) }
+        let t = swipe.translation(in: self)
+        guard timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
         return addresses.isHidden || !addresses.frame.contains(g.location(in: self))
     }
 }

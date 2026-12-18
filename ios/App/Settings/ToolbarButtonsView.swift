@@ -23,7 +23,7 @@ struct ToolbarButtonsView: View {
                 }))
                 .accessibilityIdentifier("toolbar-expand-button")
             } footer: {
-                Text("关掉后，在候选栏空白处横滑、两指上滑，或用快捷命令「展开/收起工具栏」打开工具栏。旁白开着时一直显示。")
+                Text("关掉后，在候选栏空白处横滑，或用快捷命令「展开/收起工具栏」打开工具栏。旁白开着时一直显示。")
             }
             Section {
                 ForEach(rows, id: \.key) { r in

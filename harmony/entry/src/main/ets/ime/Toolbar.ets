@@ -68,7 +68,7 @@ export class ToolbarState {
 
 export const TOOLBAR: ToolbarState = new ToolbarState();
 
-/** The menu key's tap, there or taken off: the 工具栏 command's and two fingers' swipe up. */
+/** The menu key's tap, there or taken off: the 工具栏 command's. */
 export function toggleToolbar(): void {
   if (TOOLBAR.moreOnly) {
     TOOLBAR.more = !TOOLBAR.more;
@@ -96,8 +96,16 @@ function choose(key: string, choice: string): void {
     return;
   }
   const done = () => TOOLBAR.turns++;
-  Typing.putToolbar(after, said, () => Typing.putToolbar(before, '已撤销', () => {}, done), done);
+  // the undo leaves a bar changed since (the app's page) as it is, and says nothing: Android's and iOS's don't
+  Typing.putToolbar(after, said, () => {
+    if (Typing.toolbar() === after) {
+      Typing.putToolbar(before, undefined, undefined, done);
+    }
+  }, done);
 }
+
+// a sideways move this far is a swipe across the bar, not a tap that wobbled
+const SWIPE_START_VP = 16;
 
 // ToolButton.UNAVAILABLE_ALPHA
 const UNAVAILABLE = 0.38;
@@ -264,11 +272,11 @@ export struct Toolbar {
   private arrowTouched: boolean = false;
 
   private held(key: string, e: TouchEvent): void {
-    // on the toolbar a held arrow has the menu
-    if (!ARROWS.has(key) || barPress(Typing.toolbar(), key).menu) {
+    if (!ARROWS.has(key)) {
       return;
     }
-    if (e.type === TouchType.Down) {
+    // on the toolbar a held arrow has the menu: asked once a touch, not at each move
+    if (e.type === TouchType.Down && !barPress(Typing.toolbar(), key).menu) {
       this.stopArrow();
       this.arrowTouched = true;
       this.heldArrow = key;
@@ -329,6 +337,10 @@ export struct Toolbar {
   }
 
   private swiped(x: number, y: number): void {
+    // an arrow held is stepping, not swiping (still so as its finger lifts)
+    if (this.arrowTouched) {
+      return;
+    }
     if (barSwipedAcross(x, y, Math.max(this.cell, BUTTON)) && this.state.fold.swiped(barNow())) {
       timeClipHint();
       this.state.turns++;
@@ -500,7 +512,8 @@ export struct Toolbar {
     .width('100%')
     .height('100%')
     // across the empty bar or the open toolbar: the menu key's tap; the address row scrolls itself
-    .gesture(PanGesture({ direction: PanDirection.Horizontal }).onActionEnd((e: GestureEvent) => this.swiped(e.offsetX, e.offsetY)))
+    // past a tap's wobble before it takes the touch from a button's click
+    .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: SWIPE_START_VP }).onActionEnd((e: GestureEvent) => this.swiped(e.offsetX, e.offsetY)))
     .onAreaChange((_old: Area, now: Area) => {
       this.wide = now.width as number;
     })

@@ -547,7 +547,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.Globe -> { _ -> commonKeyActionListener.listener.onKeyAction(KeyAction.LangSwitchAction, KeyActionListener.Source.Keyboard) }
     }
 
-    /** The 工具栏 command, and two fingers' swipe up: the menu key's tap, there or taken off. */
+    /** The 工具栏 command: the menu key's tap, there or taken off. */
     fun toggleToolbar() {
         panelActions.dismiss()
         if (idleUi.moreOnly) return windowManager.attachWindow(StatusAreaWindow())
@@ -590,7 +590,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarConfig.Choice.Settings -> R.string.toolbar_settings
     }
 
-    // saved and laid out at once, said with its undo; a pin the bar has no room for refused
+    // saved and laid out at once, said with its undo, which leaves a bar changed since alone; a pin the bar has no room
+    // for refused
     private fun choose(button: ToolbarButton, choice: ToolbarConfig.Choice) {
         if (choice == ToolbarConfig.Choice.Settings) return AppUtil.launchMainToToolbar(context)
         val before = toolbarButtons.getValue()
@@ -603,7 +604,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             ToolbarConfig.Choice.Unpin -> R.string.toolbar_unpinned
             else -> R.string.toolbar_removed
         }
-        service.say(context.getString(said), UndoChip.Undo({ toolbarButtons.setValue(before) }))
+        service.say(context.getString(said), UndoChip.Undo({ if (toolbarButtons.getValue() == after) toolbarButtons.setValue(before) }))
     }
 
     // a screen reader has no swipe to open the toolbar by: the menu key stays for it

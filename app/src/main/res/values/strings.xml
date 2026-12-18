@@ -535,7 +535,7 @@
     <string name="toolbar_unpinned">Back on the toolbar</string>
     <string name="toolbar_removed">Removed from the toolbar</string>
     <string name="toolbar_expand_button">Show the expand button</string>
-    <string name="toolbar_expand_button_summary">Off: open the toolbar by swiping across the empty bar, swiping up with two fingers, or the quick command \"Open or fold the toolbar\". With a screen reader on it always shows</string>
+    <string name="toolbar_expand_button_summary">Off: open the toolbar by swiping across the empty bar or with the quick command \"Open or fold the toolbar\". With a screen reader on it always shows</string>
     <string name="toolbar_section_left">Pinned left (always shown)</string>
     <string name="toolbar_section_toolbar">Shown once expanded</string>
     <string name="toolbar_section_right">Pinned right (always shown)</string>

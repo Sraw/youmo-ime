@@ -58,7 +58,7 @@ A long press on a button (`KawaiiBarComponent.setLongPress`, `RustBarRules.toolb
 picker) and the cursor arrows (their repeat) keep their own long press; on the toolbar every button has the menu
 (`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
-row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`, also two fingers' swipe up) — both the
+row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
 menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) lists three headed sections (`Item.Section`,
 not draggable: `DynamicListAdapter.removable`), written back by `toolbar::ToolbarConfig::arranged`, and previews the bar at
 the screen's width.
