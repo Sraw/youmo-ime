@@ -7,7 +7,6 @@ package org.fcitx.fcitx5.android.host
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsQuickPhraseEntry
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsQuickPhraseUsed
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseFormatMine
-import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseKeyChars
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseNote
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseOrdered
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseParseUsed
@@ -43,8 +42,8 @@ object QuickPhraseFiles {
     /** A note or folder name as it is kept: one line, trimmed. */
     fun note(raw: String): String = quickPhraseNote(raw)
 
-    /** Every character one a key may have. */
-    fun keyChars(text: String): Boolean = quickPhraseKeyChars(text)
+    /** Every character one a key may have (visible ASCII); asked at each change of the key field, so no FFI call. */
+    fun keyChars(text: String): Boolean = text.all { it in '!'..'~' }
 
     fun validKey(key: String): Boolean = quickPhraseValidKey(key)
 

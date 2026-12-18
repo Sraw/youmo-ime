@@ -129,4 +129,16 @@ class QuickPhraseFilesTest {
         // the list of such a file has the first alone, the one used last first
         assertEquals(listOf(addr, hi), QuickPhraseFiles.ordered(listOf(hi, hi.copy(key = "HI"), addr), mapOf(addr to 5L)))
     }
+
+    // pasted broken text: each check answers as for the rest of the text, and none throws
+    @Test
+    fun aLoneSurrogateIsNoKeysAndNoSpace() {
+        val lone = "备\uD800注"
+        assertFalse(QuickPhraseFiles.keyChars("a\uD800"))
+        assertFalse(QuickPhraseFiles.validKey("a\uD800"))
+        assertTrue(QuickPhraseFiles.validNote(lone))
+        assertTrue(QuickPhraseFiles.validFolder(lone))
+        assertFalse(QuickPhraseFiles.reservedFolder(lone))
+        assertEquals("备\uFFFD注", QuickPhraseFiles.note(" $lone "))
+    }
 }

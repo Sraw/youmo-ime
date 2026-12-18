@@ -5,6 +5,7 @@
 //! `quickphrase_book`'s reading, writing, order and checks.
 
 use crate::host::{RsQuickPhraseEntry, RsQuickPhraseUsed};
+use crate::text::Utf16;
 use std::collections::HashMap;
 use youmo_host::quickphrase_book::{QuickPhraseBook, QuickPhraseEntry, files};
 use youmo_host::quickphrase_table::QuickPhraseTable;
@@ -47,36 +48,33 @@ pub fn quick_phrase_format_mine(entries: Vec<RsQuickPhraseEntry>, folders: Vec<S
     files::format_mine(&self::entries(entries), &folders)
 }
 
+// A field's text may hold a lone surrogate (pasted broken text): read as U+FFFD, which no check takes for a key's or a
+// space, so each answers as it would for the text as typed.
+
 /// A note or folder name as it is kept: one line, trimmed.
 #[uniffi::export]
-pub fn quick_phrase_note(raw: String) -> String {
-    files::note(&raw)
-}
-
-/// Every character one a key may have.
-#[uniffi::export]
-pub fn quick_phrase_key_chars(text: String) -> bool {
-    text.chars().all(files::key_char)
+pub fn quick_phrase_note(raw: Utf16) -> String {
+    files::note(&raw.lossy())
 }
 
 #[uniffi::export]
-pub fn quick_phrase_valid_key(key: String) -> bool {
-    files::valid_key(&key)
+pub fn quick_phrase_valid_key(key: Utf16) -> bool {
+    files::valid_key(&key.lossy())
 }
 
 #[uniffi::export]
-pub fn quick_phrase_valid_note(note: String) -> bool {
-    files::valid_note(&note)
+pub fn quick_phrase_valid_note(note: Utf16) -> bool {
+    files::valid_note(&note.lossy())
 }
 
 #[uniffi::export]
-pub fn quick_phrase_valid_folder(name: String) -> bool {
-    files::valid_folder(&name)
+pub fn quick_phrase_valid_folder(name: Utf16) -> bool {
+    files::valid_folder(&name.lossy())
 }
 
 #[uniffi::export]
-pub fn quick_phrase_reserved_folder(name: String) -> bool {
-    files::reserved_folder(&name)
+pub fn quick_phrase_reserved_folder(name: Utf16) -> bool {
+    files::reserved_folder(&name.lossy())
 }
 
 #[uniffi::export]
