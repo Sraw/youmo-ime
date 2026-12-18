@@ -58,8 +58,11 @@ internal class FunHints(
         private val myTid: () -> Int,
         private val open: (IntArray, Long) -> FunHintSession?,
     ) : HintSystemDoor {
-        override fun tids() = tids.invoke().asList()
-        override fun myTid() = myTid.invoke()
+        // the model closed or /proc unread: no threads, which stops the hints as a failing session does
+        override fun tids() = guarded { tids.invoke().asList() }.orEmpty()
+
+        override fun myTid() = guarded { myTid.invoke() } ?: -1
+
         override fun open(tids: List<Int>, ns: Long): HintSessionDoor? =
             guarded { open.invoke(tids.toIntArray(), ns)?.let(::Session) }
     }

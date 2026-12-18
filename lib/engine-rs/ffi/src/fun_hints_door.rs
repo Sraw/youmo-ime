@@ -90,6 +90,7 @@ impl RsFunHints {
             RsFunPace::Draft => FunPace::Draft,
             RsFunPace::Fast => FunPace::Fast,
         };
+        // poisoned by a panic in a call to the system: told nothing more, as any failure of a session stops them
         self.0.lock().is_ok_and(|mut h| h.before(pace, draft_ms))
     }
 

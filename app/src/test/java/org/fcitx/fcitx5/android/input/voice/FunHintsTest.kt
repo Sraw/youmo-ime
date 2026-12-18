@@ -128,6 +128,11 @@ class FunHintsTest {
         val noIds = FunHints({ intArrayOf() }, { 7 }) { _, _ -> error("not asked") }
         assertFalse(noIds.before(FunPace.DRAFT, 800))
 
+        // the model closed under it: the threads unread, the call goes on untold
+        val closed = FunHints({ error("closed") }, { 7 }) { _, _ -> error("not asked") }
+        assertFalse(closed.before(FunPace.DRAFT, 800))
+        closed.after(300)
+
         val failing = Phone()
         failing.call(FunPace.DRAFT, 800, 300)
         failing.draft.throwOn = "report"
