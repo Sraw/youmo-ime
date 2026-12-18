@@ -16,10 +16,11 @@ export function stripRegion(density: number, inset: number, top: number, wide: n
   return { left: inset, top: top, width: Math.min(px, most), height: Math.round(high * density) };
 }
 
-/** The notice's region, [x] to [high] vp in the band over the keyboard. */
+/** The notice's region, [x] to [high] vp in the band over the keyboard; the panel's top cuts it. */
 export function noticeRegion(density: number, inset: number, x: number, y: number, wide: number, high: number): window.Rect {
+  const top = Math.round(y * density);
   return {
-    left: inset + Math.round(x * density), top: Math.max(0, Math.round(y * density)),
-    width: Math.round(wide * density), height: Math.round(high * density)
+    left: inset + Math.round(x * density), top: Math.max(0, top),
+    width: Math.round(wide * density), height: Math.max(0, top + Math.round(high * density) - Math.max(0, top))
   };
 }

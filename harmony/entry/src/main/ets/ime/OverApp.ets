@@ -9,10 +9,9 @@ import { IconData, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
 import { Offered } from './WordOffers';
 
-// code_row's FLOAT_DP, CodeStrip's alpha, bar.rs's NOTICE_DP and its kin
+// code_row's FLOAT_DP, CodeStrip's alpha, bar.rs's NOTICE_PAD_DP and NOTICE_SP
 const STRIP = 24;
 const STRIP_ALPHA = 230;
-const NOTICE = 40;
 const NOTICE_PAD = 6;
 const NOTICE_FONT = 14;
 const NOTICE_MARGIN = 16;
@@ -60,9 +59,22 @@ export struct OverApp {
   }
 
   private noticeRoom(): NoticeRoom {
-    const ui = this.getUIContext();
     return noticeRoom(this.room.density, this.room.above - this.room.code, this.room.code === 0 && this.code().length > 0 && !this.label(),
-      Math.min(MOST_SCALE, ui.fp2px(NOTICE_FONT) / ui.vp2px(NOTICE_FONT)));
+      this.lineHigh());
+  }
+
+  // px of a line of the notice's words, as the system's font draws them up to MOST_SCALE
+  private lineHigh(): number {
+    const ui = this.getUIContext();
+    const scale = ui.fp2px(NOTICE_FONT) / ui.vp2px(NOTICE_FONT);
+    const high = ui.getMeasureUtils().measureTextSize({ textContent: '撤销 Ag', fontSize: NOTICE_FONT }).height as number;
+    return high * Math.min(1, MOST_SCALE / scale);
+  }
+
+  // the strip moved off the keyboard's top for a notice: a tab no longer
+  private apart(): boolean {
+    const top = this.stripTop();
+    return top !== undefined && top < Math.round(this.room.above - STRIP * this.room.density);
   }
 
   // px; undefined: nothing on it, or a label the notice leaves no room
@@ -84,6 +96,12 @@ export struct OverApp {
     this.room.touchable(n === undefined ? all : all.concat(noticeRegion(px, this.inset, n[0], n[1], n[2], n[3])));
   }
 
+  // the keyboard moved within the page (one-handed, a side's room) with the strip and notice where they were in it
+  @Monitor('inset')
+  insetMoved(): void {
+    this.regions();
+  }
+
   @Builder
   words(text: string, id: string) {
     Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontColor(css(this.colors['popupText'] ?? 0)).maxLines(this.noticeRoom().lines)
@@ -93,9 +111,13 @@ export struct OverApp {
 
   @Builder
   choice(text: string, id: string, tap: () => void, said: string = text) {
-    Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0)).maxLines(1)
-      .textAlign(TextAlign.Center).constraintSize({ minWidth: 48, minHeight: NOTICE }).padding({ left: 12, right: 16 })
-      .accessibilityText(said).onClick(tap).id(id)
+    // as high as the notice, its words in the middle: the region takes the notice's touches over and under them too
+    Row() {
+      Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
+        .maxLines(1).textAlign(TextAlign.Center)
+    }
+    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48 }).padding({ left: 12, right: 16 }).alignSelf(ItemAlign.Stretch)
+    .accessibilityGroup(true).accessibilityText(said).onClick(tap).id(id)
   }
 
   @Builder
@@ -130,7 +152,7 @@ export struct OverApp {
           .padding({ left: 8, right: 8 })
           .height(STRIP)
           .constraintSize({ maxWidth: '100%' })
-          .borderRadius({ topLeft: 8, topRight: 8, bottomLeft: this.label() ? 8 : 0, bottomRight: this.label() ? 8 : 0 })
+          .borderRadius({ topLeft: 8, topRight: 8, bottomLeft: this.apart() ? 8 : 0, bottomRight: this.apart() ? 8 : 0 })
           .backgroundColor(css(this.ground))
           .position({ x: 0, y: `${this.stripTop() ?? 0}px` })
           .visibility(this.stripTop() === undefined ? Visibility.Hidden : Visibility.Visible)
@@ -162,7 +184,7 @@ export struct OverApp {
               }, (o: Offered) => `${o.id}:${o.index}:${this.shown.offers.length}`)
             }
           }
-          .constraintSize({ minHeight: NOTICE })
+          .constraintSize({ minHeight: `${this.noticeRoom().least}px` })
           .borderRadius(18)
           .backgroundColor(css(this.colors['popupBackground'] ?? 0))
           .shadow({ radius: 6, color: '#33000000', offsetY: 2 })
@@ -186,8 +208,9 @@ export struct OverApp {
       }
     }
     .width('100%')
-    // nor over the clipboard: the system refuses a tap on its paste button under any other component
-    .height(`${this.room.above}px`)
+    // nor over the clipboard: the system refuses a tap on its paste button under any other component; over the bar only
+    // for a notice with no band to hold it
+    .height(`${this.told() ? Math.max(this.room.above, this.noticeRoom().bottom) : this.room.above}px`)
     .hitTestBehavior(HitTestMode.Transparent)
   }
 }

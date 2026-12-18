@@ -1806,6 +1806,11 @@ struct KeyboardPage {
     return this.picker.length > 0 || this.keyboardPicker.rows.length > 0 || this.menu.length > 0 || this.card !== undefined || this.shown.gate !== undefined;
   }
 
+  // px from the page's left to where the keyboard begins
+  private keysLeft(): number {
+    return this.room.left + this.room.side + this.style.handLeft() + this.style.splitLeft();
+  }
+
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       Column() {
@@ -1855,7 +1860,7 @@ struct KeyboardPage {
       Stack({ alignContent: Alignment.TopStart }) {
         OverApp({
           colors: this.colors, ground: stripGround(this.colors['background'] ?? 0, this.barBase?.color ?? 0),
-          inset: this.room.left + this.room.side + this.style.handLeft() + this.style.splitLeft()
+          inset: this.keysLeft()
         })
         Canvas(this.popCtx)
           .width('100%')
@@ -1867,7 +1872,7 @@ struct KeyboardPage {
       .width('100%')
       .height('100%')
       .padding({
-        left: `${this.room.left + this.room.side + this.style.handLeft() + this.style.splitLeft()}px`,
+        left: `${this.keysLeft()}px`,
         right: `${this.room.right + this.room.side + this.style.handRight() + this.style.splitRight()}px`
       })
       .hitTestBehavior(HitTestMode.Transparent)

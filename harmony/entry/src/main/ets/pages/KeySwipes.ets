@@ -1695,7 +1695,7 @@ struct KeySwipesPage {
             Column({ space: 2 }) {
               Text(command.length > 0 ? commandName(command) : '不做什么').fontSize(16)
               if (command.length > 0 && command === this.storedCommand() && !this.doneHere(command)) {
-                Text('鸿蒙上用不了，滑了当点按').fontSize(13).fontColor(GREY)
+                Text(this.petGesture() >= 0 ? '鸿蒙上用不了，不做什么' : '鸿蒙上用不了，滑了当点按').fontSize(13).fontColor(GREY)
               }
             }
             .alignItems(HorizontalAlign.Start)
@@ -1718,6 +1718,9 @@ struct KeySwipesPage {
 
   // the command the way or gesture being picked for had as its dialog opened
   private storedCommand(): string | undefined {
+    if (this.mode === 'command-scroll') {
+      return undefined;
+    }
     const g = this.petGesture();
     if (g >= 0) {
       return this.pet.commands[g].length > 0 ? this.pet.commands[g] : undefined;
