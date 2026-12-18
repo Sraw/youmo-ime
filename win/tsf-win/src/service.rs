@@ -1096,6 +1096,11 @@ impl ITfThreadMgrEventSink_Impl for TextService_Impl {
             // SAFETY: a document's top context, or none.
             let context = document.as_ref().and_then(|d| unsafe { d.GetTop() }.ok());
             self.focus(context.as_ref(), false);
+            // a program with no window of ours yet did not hear the taskbar turn light or dark
+            let mode = self.on.borrow().as_ref().map(|on| on.mode.clone());
+            mode.inspect(|m| {
+                m.recoloured();
+            });
             Ok(())
         })
     }
