@@ -37,7 +37,8 @@ pub fn export(engine: &Engine) -> Result<PathBuf, String> {
         }
         zip.finish()?.flush()
     })();
-    diag::note(|| format!("diagnosis exported: {made:?}"));
+    // the file's name alone: the desktop's path has the user's name in it
+    diag::note(|| format!("diagnosis exported: {:?} {made:?}", path.file_name().unwrap_or_default()));
     made.map(|()| path.clone()).map_err(|e| {
         let _ = fs::remove_file(&path);
         e.to_string()

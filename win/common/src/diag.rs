@@ -16,6 +16,7 @@ use windows::Win32::System::LibraryLoader::{
 };
 use windows::Win32::System::SystemInformation::GetLocalTime;
 use windows::Win32::System::Threading::{GetCurrentProcessId, GetCurrentThreadId};
+use windows::Win32::UI::Shell::{FOLDERID_LocalAppData, FOLDERID_Profile};
 use windows::core::PCWSTR;
 
 pub const ON: bool = cfg!(feature = "diag");
@@ -61,9 +62,10 @@ fn stamp() -> String {
 
 static LOG: Mutex<Option<Log>> = Mutex::new(None);
 
-/// Where the user's programs write theirs.
+/// Where the user's programs write theirs; none in a release. The system's own word for the folder: a variable could
+/// send a program run as administrator to write and rename where the user chose.
 pub fn folder() -> Option<PathBuf> {
-    Some(PathBuf::from(std::env::var_os("LOCALAPPDATA").filter(|l| !l.is_empty())?).join("Youmo").join("logs"))
+    ON.then(|| crate::known(&FOLDERID_LocalAppData)).flatten().map(|local| local.join("Youmo").join("logs"))
 }
 
 /// This process's log from here on, `<name>.log` in `dir`, where it can be written: a sandboxed program cannot. `whole`:
@@ -88,7 +90,7 @@ pub fn begin_in(dir: &Path, name: &str, whole: bool) {
 }
 
 pub fn begin(name: &str, whole: bool) {
-    if let Some(dir) = folder().filter(|_| ON) {
+    if let Some(dir) = folder() {
         begin_in(&dir, name, whole);
     }
 }
@@ -99,8 +101,55 @@ pub fn note(line: impl FnOnce() -> String) {
         return;
     }
     if let Some(log) = LOG.lock().unwrap_or_else(|e| e.into_inner()).as_mut() {
-        log.line(&line());
+        log.line(&scrub(&line(), home().as_deref()));
     }
+}
+
+fn home() -> Option<String> {
+    crate::known(&FOLDERID_Profile).map(|p| p.to_string_lossy().into_owned())
+}
+
+/// A line as it may be kept: what a panic said dropped, where it was and how it got there kept, and the user's own
+/// folder, which has their name in it, as `%USERPROFILE%`.
+fn scrub(line: &str, home: Option<&str>) -> String {
+    let mut kept = Vec::new();
+    // after "panicked at <file>:<line>:<column>:", the lines of what it said, until a backtrace's first frame
+    let mut said = false;
+    for part in line.split('\n') {
+        let trimmed = part.trim_start();
+        let frame = trimmed.starts_with("stack backtrace")
+            || trimmed.split_once(": ").is_some_and(|(n, _)| !n.is_empty() && n.bytes().all(|b| b.is_ascii_digit()));
+        if let Some(at) = part.find("panicked at ") {
+            let place = part[at + "panicked at ".len()..].split_whitespace().next().unwrap_or_default();
+            kept.push(format!("{}panicked at {place}", &part[..at]));
+            said = true;
+        } else if !said || frame {
+            said = false;
+            kept.push(part.to_owned());
+        }
+    }
+    let line = kept.join("\n");
+    match home.filter(|h| h.len() > 3) {
+        Some(home) => replace_ignoring_case(&line, home, "%USERPROFILE%"),
+        None => line,
+    }
+}
+
+fn replace_ignoring_case(text: &str, what: &str, with: &str) -> String {
+    let lower = text.to_lowercase();
+    if lower.len() != text.len() {
+        return text.replace(what, with);
+    }
+    let what = what.to_lowercase();
+    let mut out = String::with_capacity(text.len());
+    let mut from = 0;
+    while let Some(at) = lower[from..].find(&what) {
+        out.push_str(&text[from..from + at]);
+        out.push_str(with);
+        from += at + what.len();
+    }
+    out.push_str(&text[from..]);
+    out
 }
 
 /// Whether this process has a log.
@@ -114,7 +163,12 @@ unsafe extern "system" fn crashed(pointers: *const EXCEPTION_POINTERS) -> i32 {
         let record = pointers.as_ref().and_then(|p| p.ExceptionRecord.as_ref());
         record.map_or((0, 0), |r| (r.ExceptionCode.0 as u32, r.ExceptionAddress as usize))
     };
-    note(|| format!("CRASH {code:08x} at {}\n{}", place(address), stack()));
+    // not waiting: the crash may be this thread's own, with the log's lock held
+    if let Ok(mut log) = LOG.try_lock()
+        && let Some(log) = log.as_mut()
+    {
+        log.line(&format!("CRASH {code:08x} at {}\n{}", place(address), stack()));
+    }
     EXCEPTION_CONTINUE_SEARCH
 }
 
@@ -145,6 +199,28 @@ fn place(address: usize) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_panics_words_and_the_users_folder_are_not_kept() {
+        let panic = "the engine panicked on engine-bg: panicked at /youmo/lib/x.rs:10:5:\nbyte index 3 is not a char \
+                     boundary; it is inside '你' of `你好`\nsecond line\nstack backtrace:\n   0: std::panicking\n             \
+                     at /rustc/lib.rs:1:2\n   1: youmo_desk::Desk::hear";
+        assert_eq!(
+            scrub(panic, None),
+            "the engine panicked on engine-bg: panicked at /youmo/lib/x.rs:10:5:\nstack backtrace:\n   0: std::panicking\n             \
+             at /rustc/lib.rs:1:2\n   1: youmo_desk::Desk::hear"
+        );
+        assert_eq!(
+            scrub("panicked at a.rs:1:1:\nwhat\n   0: f\n   1: g", None),
+            "panicked at a.rs:1:1:\n   0: f\n   1: g"
+        );
+        assert_eq!(scrub("panicked at a.rs:1:1:\nwhat 你好", None), "panicked at a.rs:1:1:");
+        assert_eq!(
+            scrub(r"not opened: C:\Users\Name\AppData\Local\Youmo: denied", Some(r"C:\Users\name")),
+            r"not opened: %USERPROFILE%\AppData\Local\Youmo: denied"
+        );
+        assert_eq!(scrub("key 849 us, engine 775", Some(r"C:\Users\name")), "key 849 us, engine 775");
+    }
 
     #[test]
     fn a_long_log_moves_aside_and_starts_anew() {

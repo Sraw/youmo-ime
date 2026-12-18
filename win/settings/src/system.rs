@@ -83,15 +83,4 @@ pub fn locale() -> String {
     String::from_utf16_lossy(&name[..usize::try_from(length - 1).unwrap_or(0)])
 }
 
-/// A folder of the user's, as the system has it.
-pub fn known(id: &windows::core::GUID) -> Option<std::path::PathBuf> {
-    use windows::Win32::System::Com::CoTaskMemFree;
-    use windows::Win32::UI::Shell::{KF_FLAG_DEFAULT, SHGetKnownFolderPath};
-    // SAFETY: the string is ours to free once copied.
-    unsafe {
-        let path = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).ok()?;
-        let out = path.to_string();
-        CoTaskMemFree(Some(path.0.cast()));
-        out.ok().map(Into::into)
-    }
-}
+pub use youmo_win_common::known;

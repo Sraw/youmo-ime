@@ -43,3 +43,16 @@ pub fn descriptor(sddl: &str) -> Result<PSECURITY_DESCRIPTOR> {
 pub fn wide(s: &str) -> Vec<u16> {
     s.encode_utf16().chain(Some(0)).collect()
 }
+
+/// A folder of the user's where the system keeps it (`FOLDERID_*`), not where an environment variable says.
+pub fn known(id: &windows::core::GUID) -> Option<std::path::PathBuf> {
+    use windows::Win32::System::Com::CoTaskMemFree;
+    use windows::Win32::UI::Shell::{KF_FLAG_DEFAULT, SHGetKnownFolderPath};
+    // SAFETY: the string is ours to free once copied.
+    unsafe {
+        let path = SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, None).ok()?;
+        let out = path.to_string();
+        CoTaskMemFree(Some(path.0.cast()));
+        out.ok().map(Into::into)
+    }
+}
