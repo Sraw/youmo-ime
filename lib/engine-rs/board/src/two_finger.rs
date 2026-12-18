@@ -193,15 +193,14 @@ enum Slot {
     Later(String),
 }
 
-/// 上滑展开/收起工具栏, 下滑收起键盘, 左右滑切换笔画/声调筛选.
-pub const DEFAULT: &str = "on;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind";
+/// 下滑展开/收起工具栏 (pulled down as it opens), 左右滑切换笔画/声调筛选, 上滑 none (收起键盘 is one to choose).
+pub const DEFAULT: &str = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind";
 const NONE: &str = "none";
 
 impl Default for Gestures {
     fn default() -> Self {
-        let on = |c| Slot::Command(Some(c));
-        let ways = [KeyCommand::Toolbar, KeyCommand::HideKeyboard, KeyCommand::FilterKind, KeyCommand::FilterKind];
-        Self { on: true, ways: ways.map(on) }
+        let ways = [None, Some(KeyCommand::Toolbar), Some(KeyCommand::FilterKind), Some(KeyCommand::FilterKind)];
+        Self { on: true, ways: ways.map(Slot::Command) }
     }
 }
 

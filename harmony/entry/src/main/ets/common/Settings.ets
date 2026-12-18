@@ -78,7 +78,7 @@ export const NINE_LETTERS = 't9_letters';
 export const LETTER_CASES: string[][] = [['Lower', '总是小写'], ['Shift', '跟随 Shift'], ['Upper', '总是大写']];
 export const KEY_SWIPES = 'key_swipes';
 export const TWO_FINGER_GESTURES = 'two_finger_gestures';
-export const TWO_FINGER_DEFAULT = 'on;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind';
+export const TWO_FINGER_DEFAULT = 'on;up=none;down=toolbar;left=filter_kind;right=filter_kind';
 // a longer key_swipes reads as none: a broken or made-up backup's (up to 4 MB) would be parsed at each Shift and each
 // word typed
 export const MOST_KEY_SWIPES = 256 * 1024;

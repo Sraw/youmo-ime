@@ -544,8 +544,8 @@ final class TypingHarnessTests: HarnessCase {
         h.touches([path(a, 0), path(b, 0.03)])
     }
 
-    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down hides the keyboard till set
-    /// to none; nothing typed by either.
+    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens the toolbar; up does
+    /// nothing till set to 收起键盘; nothing typed by any.
     func testTwoFingerSwipes() throws {
         try launch(options: "key_drawing=StrokeFilter")
         UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
@@ -563,11 +563,13 @@ final class TypingHarnessTests: HarnessCase {
         let height = app.buttons["key-s"].frame.height
         app.buttons["key-space"].tap()
         twoFingers(0, 0.9 * height)
-        XCTAssertEqual(h.system.dismissed, 1)
-        try launch(options: "two_finger_gestures=on;down=none")
+        XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 3), "the toolbar pulled down")
         let dismissed = h.system.dismissed
-        twoFingers(0, 0.9 * height)
-        XCTAssertEqual(h.system.dismissed, dismissed)
+        twoFingers(0, -0.9 * height)
+        XCTAssertEqual(h.system.dismissed, dismissed, "up: nothing by default")
+        try launch(options: "two_finger_gestures=on;up=hide_keyboard")
+        twoFingers(0, -0.9 * height)
+        XCTAssertEqual(h.system.dismissed, dismissed + 1)
         XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 

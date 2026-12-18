@@ -26,7 +26,7 @@ struct KeySettings: Equatable {
     /// The user's swipes as Android keeps them (a restored backup's).
     var keySwipes = ""
     /// 两指手势 as stored (`two_finger_gestures`), youmo-board's `two_finger` reads it.
-    var gestures = "on;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind"
+    var gestures = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind"
     /// The user's long-press lists and scroll columns' (按键字符和快捷键), as Android keeps them.
     var keyLists = ""
     var scrollLists = ""

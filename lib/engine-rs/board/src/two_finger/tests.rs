@@ -103,18 +103,13 @@ fn stored_each_way_a_command_or_none() {
     assert_eq!(Gestures::parse(DEFAULT), g);
     assert_eq!(
         Way::ALL.map(|w| g.command(w)),
-        [
-            Some(KeyCommand::Toolbar),
-            Some(KeyCommand::HideKeyboard),
-            Some(KeyCommand::FilterKind),
-            Some(KeyCommand::FilterKind)
-        ]
+        [None, Some(KeyCommand::Toolbar), Some(KeyCommand::FilterKind), Some(KeyCommand::FilterKind)]
     );
-    let set = Gestures::parse("on;down=none;left=copy");
-    assert_eq!(set.command(Way::Down), None);
+    let set = Gestures::parse("on;up=hide_keyboard;left=copy");
+    assert_eq!(set.command(Way::Up), Some(KeyCommand::HideKeyboard));
     assert_eq!(set.command(Way::Left), Some(KeyCommand::Copy));
-    assert_eq!(set.command(Way::Up), Some(KeyCommand::Toolbar), "a way not stored is the default's");
-    assert_eq!(set.serialize(), "on;up=toolbar;down=none;left=copy;right=filter_kind");
+    assert_eq!(set.command(Way::Down), Some(KeyCommand::Toolbar), "a way not stored is the default's");
+    assert_eq!(set.serialize(), "on;up=hide_keyboard;down=toolbar;left=copy;right=filter_kind");
 
     let off = Gestures::parse("off;up=toolbar");
     assert!(!off.on);
@@ -130,6 +125,6 @@ fn a_later_versions_command_does_nothing_and_is_kept() {
     assert_eq!(g.serialize(), "on;up=summon_cat;down=hide_keyboard;left=filter_kind;right=filter_kind");
     // and kept through a change elsewhere
     assert_eq!(with(&g.serialize(), "down", "none"), "on;up=summon_cat;down=none;left=filter_kind;right=filter_kind");
-    assert_eq!(with(DEFAULT, "", "off"), "off;up=toolbar;down=hide_keyboard;left=filter_kind;right=filter_kind");
+    assert_eq!(with(DEFAULT, "", "off"), "off;up=none;down=toolbar;left=filter_kind;right=filter_kind");
     assert_eq!(Gestures::parse("").serialize(), DEFAULT, "nothing stored: the default");
 }

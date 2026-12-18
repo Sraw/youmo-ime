@@ -8,6 +8,7 @@ import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.ViewGroup
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.UNICODE
@@ -23,6 +24,8 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -88,19 +91,32 @@ class TwoFingerUatTest {
 
     @Test
     @Uat("KB-452")
-    fun twoFingersDownHideTheKeyboardTillSetToNone() {
+    fun twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo() {
         start(composing = false)
         swipe(0f, 0.9f)
+        assertTrue("the toolbar open", toolbarOpen())
+        assertEquals(emptyList<String>(), keysSent())
+        swipe(0f, 0.9f)
+        assertFalse("and shut again", toolbarOpen())
+        // up: nothing by default
+        swipe(0f, -0.9f)
+        assertEquals(0, HideRecordingShadow.hides.size)
+        prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), 1, "none"))
+        swipe(0f, 0.9f)
+        assertFalse(toolbarOpen())
+        prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), 0, "hide_keyboard"))
+        swipe(0f, -0.9f)
         assertEquals(1, HideRecordingShadow.hides.size)
         assertEquals(emptyList<String>(), keysSent())
-        prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), 1, "none"))
-        HideRecordingShadow.hides.clear()
-        swipe(0f, 0.9f)
-        assertEquals(0, HideRecordingShadow.hides.size)
-        assertEquals(emptyList<String>(), keysSent())
         prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), -1, "off"))
-        swipe(0f, 0.9f)
+        HideRecordingShadow.hides.clear()
+        swipe(0f, -0.9f)
         assertEquals(0, HideRecordingShadow.hides.size)
+    }
+
+    private fun toolbarOpen(): Boolean {
+        val shut = h.service.getString(R.string.hide_toolbar)
+        return KeyboardHarness.all(h.inputView).any { it.contentDescription?.toString() == shut && h.shown(it) }
     }
 
     // the second thumb down before the first is up, neither moving: both keys typed in turn, no command run; pinyin typed,

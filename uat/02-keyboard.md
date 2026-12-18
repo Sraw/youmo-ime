@@ -1243,12 +1243,12 @@
 - **JVM**：`TwoFingerUatTest.twoFingersLeftFlipToTonesAndALineIsATone`；Rust `two_finger` 的各方向和阈值、`board_touch::tests::two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch`、`key_touches::tests::two_fingers_swiped_together_run_their_command_and_type_nothing`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`。**鸿蒙**：`KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone`。
 
-### KB-452 [P1] 两指下滑收起键盘；设成「无」后不收
+### KB-452 [P1] 两指下滑展开 / 收起工具栏；上滑默认不做事，设成「收起键盘」后收起
 - **前提**：B0，点「普通」框，没在打字。
-- **操作**：两指按在 s、k 上一起往下滑；键盘弹回来后在 **按键 → 手势** 把 **两指下滑** 设成 **无**，再滑一次；再把 **两指手势** 关掉，再滑一次。
-- **预期**：第一次键盘收起，什么也没打出；后两次键盘不收，也什么都不打。
-- **JVM**：`TwoFingerUatTest.twoFingersDownHideTheKeyboardTillSetToNone`；Rust `two_finger::tests` 的存取。
-- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（设成无的那一半）。
+- **操作**：两指按在 s、k 上一起往下滑；再往下滑一次；两指往上滑；在 **按键 → 手势** 把 **两指下滑** 设成 **无**，往下滑；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
+- **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
+- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`；Rust `two_finger::tests` 的存取。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
