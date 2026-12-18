@@ -104,7 +104,6 @@ export const ANDROID = {
   im_prediction: ["联想下一个词", "Suggest the next word"],
   im_prediction_summary: ["打完一个词，接着给出可能要打的下一个词", "After a word is typed, offer the words likely to follow it"],
   im_shuangpin: ["双拼", "Shuangpin"],
-  im_shuangpin_about: ["一个字两个键（小鹤、自然码、微软、首道、乱序17），整句出字", "Two keys a syllable (Xiaohe, Ziranma, Microsoft, Shoudao, Luan17), whole sentences"],
   im_shuangpin_scheme: ["双拼方案", "Shuangpin scheme"],
   im_shuangpin_unpaired_slips: ["按偏到键中间也纠", "Correct slips mid-key"],
   im_space_picks_prediction: ["空格上屏联想词", "Space types the suggestion"],
