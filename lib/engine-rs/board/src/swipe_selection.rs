@@ -7,6 +7,8 @@
 //! right, where the field may end unseen, a step past what is known is a probe tried alone until the editor reports it
 //! taken (an editor ignores a selection past its end); one given up is handed back ([SwipeSelection::untaken]). Up and
 //! down the editor moves the free end a line itself ([SwipeSelection::line_sent], [SwipeSelection::line_landed]).
+//! Backspace's swipe is one too ([SwipeSelection::reached_back]): its free end never past the anchor, the cursor it began
+//! at, as it deletes only what lies before.
 
 use crate::context::Context;
 use crate::cursor::CursorRange;
@@ -66,6 +68,9 @@ pub struct SwipeSelection {
     left: Left,
     lines_wake_at: i64,
     lines_touch_ended: bool,
+    back: bool,
+    // a line landed past a back swipe's anchor, the editor's selection running the other way till set again
+    over: bool,
 }
 
 impl Default for SwipeSelection {
@@ -89,6 +94,8 @@ impl Default for SwipeSelection {
             left: Left { range: CursorRange { start: -1, end: -1 }, anchor: 0, probe: None },
             lines_wake_at: NEVER,
             lines_touch_ended: false,
+            back: false,
+            over: false,
         }
     }
 }
@@ -108,7 +115,16 @@ impl SwipeSelection {
         self.lines_out = 0;
         self.lining_steps = 0;
         self.lines_late = 0;
+        self.back = false;
+        self.over = false;
         self.touch
+    }
+
+    /// [SwipeSelection::reached] by backspace's swipe: anchored at the selection's end whatever the last touch left.
+    pub fn reached_back(&mut self) -> i32 {
+        let touch = self.reached();
+        self.back = true;
+        touch
     }
 
     /// Steps before [SwipeSelection::begin] still count; a probe the editor has not reported taken is given back, so the
@@ -170,6 +186,7 @@ impl SwipeSelection {
         let range = between(selection.start, selection.end);
         let CursorRange { start, end } = range;
         (self.anchor, self.head) = match self.left {
+            _ if self.back => (end, start),
             left if left.range == range => (left.anchor, if left.anchor == start { end } else { start }),
             // the probe given up taken after all, its report late
             Left { anchor, probe: Some(probe), .. } if between(anchor, probe) == range => (anchor, probe),
@@ -205,8 +222,9 @@ impl SwipeSelection {
         self.head
     }
 
-    pub fn lineable(&self) -> bool {
-        self.live && self.begun && self.probe.is_none()
+    /// A line may be sent now, `down` or up: a back swipe's free end at its anchor goes no lower.
+    pub fn lineable(&self, down: bool) -> bool {
+        self.live && self.begun && self.probe.is_none() && !(self.back && down && self.head >= self.anchor)
     }
 
     /// What the editor reports now is a line landing.
@@ -258,7 +276,11 @@ impl SwipeSelection {
             self.lines_late = 0;
             return None;
         };
-        if moved == self.head {
+        // the editor's down from just above it goes past: none of what follows the cursor is deleted
+        let past = self.back && moved > self.anchor;
+        let moved = if past { self.anchor } else { moved };
+        self.over |= past;
+        if moved == self.head && !past {
             return None;
         }
         let late = self.lines_out == 0;
@@ -271,9 +293,10 @@ impl SwipeSelection {
             self.read_at(between(self.anchor, moved), field.as_ref(), at);
         }
         let left = self.leave().range;
+        let over = self.lines_out == 0 && std::mem::take(&mut self.over);
         match self.lines_out {
-            _ if late => (!self.live).then_some(left),
-            0 => self.after_lines(),
+            _ if late => (!self.live || over).then_some(left),
+            0 => self.after_lines().or(over.then_some(left)),
             _ => None,
         }
     }
@@ -358,7 +381,12 @@ impl SwipeSelection {
         let mut head = self.head;
         let mut left = n.abs();
         while left > 0 && self.probe.is_none() {
-            let Some(next) = self.next(head, n > 0).filter(|&next| probing || next <= self.sure) else { break };
+            let Some(next) = self
+                .next(head, n > 0)
+                .filter(|&next| (probing || next <= self.sure) && !(self.back && next > self.anchor))
+            else {
+                break;
+            };
             head = next;
             left -= 1;
             if head > self.sure {
@@ -400,4 +428,64 @@ fn between(a: i32, b: i32) -> CursorRange {
 // a probe moves the right end alone: a start there is the cursor put there by something else
 fn ends_at(reported: Option<CursorRange>, at: i32) -> bool {
     reported.is_some_and(|r| r.end == at)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const TEXT: &str = "ab\ncd";
+
+    // the cursor at `at` of TEXT, nothing selected
+    fn begun(back: bool, at: i32) -> SwipeSelection {
+        let mut s = SwipeSelection::default();
+        let touch = if back { s.reached_back() } else { s.reached() };
+        let units: Vec<u16> = TEXT.encode_utf16().collect();
+        let (before, after) = units.split_at(at as usize);
+        let read = Context { before: before.to_vec(), selected: Vec::new(), after: after.to_vec() };
+        assert_eq!(s.begin(touch, CursorRange::new(at, at), Some(&read), Some(at)), None);
+        s
+    }
+
+    #[test]
+    fn a_back_swipe_goes_no_further_right_than_where_it_began() {
+        let mut s = begun(true, 5);
+        assert_eq!(s.move_by(-2, None, true), Some(CursorRange::new(3, 5)));
+        assert_eq!(s.move_by(5, None, true), Some(CursorRange::new(5, 5)));
+        assert_eq!((s.move_by(1, None, true), s.untaken()), (None, None));
+        // 滑选 goes on past it
+        let mut s = begun(false, 3);
+        assert_eq!(s.move_by(1, None, true), Some(CursorRange::new(3, 4)));
+    }
+
+    #[test]
+    fn a_back_swipe_is_anchored_at_the_end_whatever_the_last_touch_left() {
+        let mut s = begun(false, 1);
+        assert_eq!(s.move_by(2, None, true), Some(CursorRange::new(1, 3)));
+        s.end(Some(CursorRange::new(1, 3)), true);
+        let touch = s.reached_back();
+        assert_eq!(s.begin(touch, CursorRange::new(1, 3), None, None), None);
+        assert_eq!((s.anchor_at(), s.head_at()), (3, 1));
+        assert_eq!(s.move_by(1, None, true), Some(CursorRange::new(2, 3)));
+    }
+
+    #[test]
+    fn a_back_swipes_lines_stay_before_the_cursor() {
+        let mut s = begun(true, 5);
+        assert!(s.lineable(false) && !s.lineable(true), "down from the cursor would select what follows it");
+        s.line_sent();
+        assert_eq!(s.line_landed(CursorRange::new(2, 5), || None), None, "the editor selected it");
+        assert_eq!(s.head_at(), 2);
+        assert!(s.lineable(true));
+        s.line_sent();
+        // down from above lands past the cursor, the editor selecting what follows it
+        assert_eq!(s.line_landed(CursorRange::new(5, 6), || None), Some(CursorRange::new(5, 5)));
+        assert_eq!((s.anchor_at(), s.head_at(), s.awaiting_lines()), (5, 5, false));
+        // 滑选's goes on past it
+        let mut s = begun(false, 2);
+        assert!(s.lineable(true));
+        s.line_sent();
+        assert_eq!(s.line_landed(CursorRange::new(2, 5), || None), None);
+        assert_eq!(s.head_at(), 5);
+    }
 }

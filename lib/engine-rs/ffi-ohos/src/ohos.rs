@@ -1200,8 +1200,8 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn line_from(&mut self) -> Option<Vec<FieldEdit>> {
-        self.inner.line_from()
+    pub fn line_from(&mut self, down: bool) -> Option<Vec<FieldEdit>> {
+        self.inner.line_from(down)
     }
 
     #[napi(catch_unwind)]

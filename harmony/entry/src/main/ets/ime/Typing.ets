@@ -2214,7 +2214,7 @@ export class Typing {
     }
   }
 
-  /** Lines down (up negative): the cursor moves alone, and what it passed is selected. */
+  /** Lines down (up negative), 滑选's or ⌫'s swipe's: the cursor moves alone, and what it passed is selected. */
   static swipeSelectLines(lines: number): void {
     if (Typing.editing.waitLines(lines)) {
       return;
@@ -2223,7 +2223,7 @@ export class Typing {
     for (let i = Math.abs(lines); i > 0 && client !== undefined; i--) {
       let from: FieldEdit[] | null = null;
       if (!Typing.edit(() => {
-        from = Typing.editing.lineFrom();
+        from = Typing.editing.lineFrom(lines > 0);
       }) || from === null || !Typing.write(client, () => from ?? [])) {
         return;
       }

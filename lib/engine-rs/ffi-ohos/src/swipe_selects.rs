@@ -334,9 +334,20 @@ impl Editing {
         self.made()
     }
 
-    /// Before the cursor moves a line: it alone, at the selection's free end. None where no line can be moved now.
-    pub fn line_from(&mut self) -> Option<Vec<FieldEdit>> {
-        if !self.selecting.on || !self.selecting.selection.lineable() {
+    /// Before the cursor moves a line `down` or up: it alone, at the selection's free end (⌫'s swipe's start, which goes
+    /// no lower than its end). None where no line can be moved now.
+    pub fn line_from(&mut self, down: bool) -> Option<Vec<FieldEdit>> {
+        if self.selects {
+            let CursorRange { start, end } = self.session.selection.latest();
+            if self.began.is_none() || down && start >= end {
+                return None;
+            }
+            self.go_on();
+            self.own.clear();
+            self.session.select(start, start);
+            return Some(self.made());
+        }
+        if !self.selecting.on || !self.selecting.selection.lineable(down) {
             return None;
         }
         self.go_on();
@@ -347,6 +358,9 @@ impl Editing {
 
     /// The cursor moved from there to `at`, the field read around it: selected up to it.
     pub fn line_to(&mut self, at: Option<i32>, sides: Sides) -> Vec<FieldEdit> {
+        if self.selects {
+            return self.back_line_to(at);
+        }
         if !self.selecting.on {
             return Vec::new();
         }
@@ -374,6 +388,23 @@ impl Editing {
         }
         let head = self.selecting.selection.head_at();
         self.set(CursorRange::new(anchor.min(head), anchor.max(head)));
+        self.made()
+    }
+
+    // ⌫'s selection from `at` to where it began, never past that, nor past what was read as it began (it deletes by that)
+    fn back_line_to(&mut self, at: Option<i32>) -> Vec<FieldEdit> {
+        let Some(began) = &self.began else { return Vec::new() };
+        let end = began.range.end;
+        let start = self.session.selection.latest().start;
+        let read_from = began.text.as_ref().map_or(began.to, |t| began.to - t.len() as i32);
+        let moved = at.filter(|&at| at >= 0);
+        let at = moved.map_or(start, |at| at.clamp(read_from.min(start), end));
+        self.go_on();
+        if let Some(moved) = moved {
+            self.session.selection.predict(moved, moved);
+        }
+        self.own.clear();
+        self.session.select(at, end);
         self.made()
     }
 
@@ -473,7 +504,7 @@ mod tests {
         }
 
         fn line(&mut self, to: i32) -> (i32, i32) {
-            let edits = self.e.line_from().unwrap();
+            let edits = self.e.line_from(false).unwrap();
             let from = self.make(edits);
             assert_eq!(from.0, from.1);
             let (before, after) = sides(to);
@@ -483,6 +514,37 @@ mod tests {
             }
             self.make(edits)
         }
+    }
+
+    #[test]
+    fn backspaces_swipe_goes_up_and_down_lines_never_past_where_it_began() {
+        let mut e = Editing::default();
+        e.place(5);
+        let (before, after) = sides(5);
+        e.begin_select(Some(5), Sides { before: Some(&before), selected: "", after: Some(&after) });
+        let mut f = Field { e, at: (5, 5) };
+        let line = |f: &mut Field, down: bool, to: i32| {
+            let edits = f.e.line_from(down)?;
+            let from = f.make(edits);
+            assert_eq!(from.0, from.1);
+            let (before, after) = sides(to);
+            let edits = f.e.line_to(Some(to), Sides { before: Some(&before), selected: "", after: Some(&after) });
+            assert!(!f.e.moved(to, to), "the line is the keyboard's own");
+            Some(f.make(edits))
+        };
+        assert_eq!(line(&mut f, true, 7), None, "nothing selected: no lower than the cursor");
+        let edits = f.e.select(-1);
+        assert_eq!(f.make(edits), (4, 5));
+        assert_eq!(line(&mut f, false, 1), Some((1, 5)));
+        let edits = f.e.select(-1);
+        assert_eq!(f.make(edits), (0, 5));
+        // down lands past the cursor: what follows it is never selected
+        assert_eq!(line(&mut f, true, 6), Some((5, 5)));
+        assert_eq!(line(&mut f, true, 7), None);
+        let edits = f.e.select(-2);
+        assert_eq!(f.make(edits), (3, 5));
+        let edits = f.e.delete_selected(Read { before: Some("a😀"), cursor: Some(5) });
+        assert_eq!(edits.iter().map(|e| &e.kind[..]).collect::<Vec<_>>(), ["delete"]);
     }
 
     #[test]
@@ -530,7 +592,7 @@ mod tests {
         let mut f = Field::new(3);
         f.step(-1);
         f.e.write("x");
-        assert!(f.e.swipe_select(-1).is_empty() && f.e.line_from().is_none());
+        assert!(f.e.swipe_select(-1).is_empty() && f.e.line_from(false).is_none());
         let mut f = Field::new(3);
         assert!(f.e.moved(6, 6));
         assert!(f.e.swipe_select(-1).is_empty());
