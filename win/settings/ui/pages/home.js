@@ -1,6 +1,6 @@
 // 首页: what is missing and one button for each, and where to try it.
 import { button, choice, confirm, h, row, section, toast, waiting } from '../dom.js';
-import { ask, askFile, enable, languages, system, why } from '../door.js';
+import { ask, askFile, diagnosis, enable, languages, system, why } from '../door.js';
 import { megabytes, t } from '../text.js';
 
 export async function importPack(app) {
@@ -47,6 +47,7 @@ function service(app) {
 
 const troubles = (app) => [
   app.state.open && !app.state.keeps && row({ title: t('words_kept'), summary: t('words_elsewhere'), mark: 'err' }),
+  app.state.kept_aside && row({ title: t('words_kept'), summary: t('words_set_aside'), mark: 'warn' }),
   !app.read && row({ title: t('settings_unread'), summary: t(app.broken ? 'settings_unread_more' : 'settings_held'), mark: 'err' },
     app.broken && button(t('settings_put_by'), () => app.does(async () => t('settings_put_by_done', (await ask('settings.put_by')).name)))),
   app.state.restore?.pending && row({ title: t('restore_waits'), mark: 'warn' }, button(t('go_there'), () => app.go('backup'))),
@@ -68,6 +69,8 @@ export async function home(app) {
     section(t('about'),
       row({ title: t('app_language') },
         choice(t('app_language'), LANGUAGES(), language.startsWith('zh') ? 'zh-CN' : language, (v) => app.set({ app_language: v || null }))),
-      row({ title: t('version_line', app.system.build, app.state.version) })),
+      row({ title: t('version_line', app.system.build, app.state.version) }),
+      app.system.diag && row({ title: t('diagnosis'), summary: t('diagnosis_about') },
+        button(t('diagnosis'), () => app.does(async () => t('diagnosis_done', (await diagnosis()).file)), '', { 'data-id': 'diagnosis' }))),
   ];
 }

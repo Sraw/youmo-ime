@@ -20,6 +20,8 @@ mod install;
 mod uninstall;
 #[cfg(windows)]
 mod user;
+#[cfg_attr(not(windows), allow(dead_code))]
+mod version;
 
 #[cfg(windows)]
 fn main() {
@@ -27,12 +29,30 @@ fn main() {
     // SAFETY: this thread's, for as long as the process lives.
     let _ = unsafe { CoInitializeEx(None, COINIT_APARTMENTTHREADED) };
     let words: Vec<String> = std::env::args().skip(1).collect();
+    // beside the builds, where only administrators write
+    if let Ok(root) = folders::root() {
+        youmo_win_common::diag::begin_in(&root.join("logs"), "setup", true);
+    }
+    youmo_win_common::diag::note(|| format!("youmo-setup {} {words:?}", env!("CARGO_PKG_VERSION")));
     let done = match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
-        ["install"] => install::install(),
+        // the installer has words for these
+        ["install"] => match install::install() {
+            Ok(()) => Ok(()),
+            Err(install::Failed::NoScheduler) => {
+                youmo_win_common::diag::note(|| "the task scheduler does not answer".into());
+                std::process::exit(3)
+            }
+            Err(install::Failed::BelowFloor) => {
+                youmo_win_common::diag::note(|| "below the floor".into());
+                std::process::exit(4)
+            }
+            Err(install::Failed::Other(e)) => Err(e),
+        },
         ["settings"] => user::settings("", None).map(|_| ()),
         ["uninstall"] => uninstall::uninstall(false),
         ["uninstall", "quiet"] => uninstall::uninstall(true),
         _ => std::process::exit(2),
     };
+    youmo_win_common::diag::note(|| format!("done: {done:?}"));
     std::process::exit(done.err().map_or(0, |e| e.code().0));
 }

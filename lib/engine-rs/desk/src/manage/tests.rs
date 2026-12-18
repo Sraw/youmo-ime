@@ -638,6 +638,29 @@ fn a_second_engine_changes_no_words_and_restores_nothing() {
     again.close();
 }
 
+#[test]
+fn learning_that_does_not_read_in_full_is_said_for_as_long_as_the_engine_runs() {
+    let root = scratch("manage-aside");
+    let mut e = Engine::open(&root);
+    make_a_word_in(&mut e, &mut Vec::new());
+    e.close();
+    let mut e = Engine::open(&root);
+    assert_eq!(e.ok(json!({"do": "state"}))["kept_aside"], json!(false));
+    e.close();
+    let log = root.join("engine").join("learn.log");
+    let mut bytes = fs::read(&log).unwrap();
+    // past the header, garbled: no torn append, damage
+    let at = bytes.len() - 3;
+    bytes[at] ^= 0xFF;
+    bytes.push(0x5A);
+    fs::write(&log, bytes).unwrap();
+    let mut e = Engine::open(&root);
+    for _ in 0..2 {
+        assert_eq!(e.ok(json!({"do": "state"}))["kept_aside"], json!(true));
+    }
+    e.close();
+}
+
 const CHILD: &str = "YOUMO_RESTORE_KILLED_AT";
 
 // Run by the test below in a process of its own; on its own there is nothing to do.

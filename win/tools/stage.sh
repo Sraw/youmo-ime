@@ -8,9 +8,14 @@ x64=$win/target/x86_64-pc-windows-msvc/release x86=$win/target/i686-pc-windows-m
 rc=$(/bin/ls "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/ndk/*/toolchains/llvm/prebuilt/*/bin/llvm-rc | tail -1)
 mkdir -p "$win/target/tools" && ln -sf "$rc" "$win/target/tools/llvm-rc"
 
+# No path of this machine in what is built: added to .cargo/config.toml's flags, which RUSTFLAGS would replace.
+remap="target.'cfg(all(windows, target_env = \"msvc\"))'.rustflags=['--remap-path-prefix=$HOME/.cargo/registry/src=/cargo', \
+'--remap-path-prefix=$HOME/.cargo/git/checkouts=/cargo-git', '--remap-path-prefix=$HOME/.rustup=/rustup', \
+'--remap-path-prefix=$(cd "$win/.." && pwd)=/youmo', '-Clink-arg=/PDBALTPATH:%_PDB%']"
+
 build() {
     (cd "$win" && CARGO_INCREMENTAL=0 PATH="$win/target/tools:/opt/homebrew/opt/rustup/bin:$HOME/.cargo/bin:$PATH" \
-        cargo xwin build -q --locked --release "$@") >&2
+        cargo xwin build -q --locked --release --config "$remap" "$@") >&2
 }
 
 # cargo-xwin fetches no 32-bit libraries by itself, and would fetch the others anew with them

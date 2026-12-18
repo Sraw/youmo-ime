@@ -95,6 +95,8 @@ pub struct Desk {
     card: Option<Held>,
     // a page of the settings asked for
     opens_settings: Option<&'static str>,
+    // the learning was not read in full as it opened, and the file set aside
+    kept_aside: bool,
 }
 
 impl Desk {
@@ -121,6 +123,7 @@ impl Desk {
             tip: String::new(),
             look: Look::default(),
             card: None,
+            kept_aside: false,
             opens_settings: None,
         };
         desk.set(Settings::default())?;
@@ -227,6 +230,12 @@ impl Desk {
 
     pub fn typist(&self) -> &Typist {
         &self.typist
+    }
+
+    /// Whether the learning was not read in full as this engine opened, its file set aside: the same each time asked.
+    pub fn kept_aside(&mut self) -> bool {
+        self.kept_aside |= self.typist.take_kept_aside();
+        self.kept_aside
     }
 
     /// The answer to `e`, where it has one. None too for what comes too late or twice, or before a greeting: nobody

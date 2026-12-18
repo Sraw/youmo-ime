@@ -361,6 +361,7 @@ impl Manager {
             "pack": pack,
             "open": at.desk.is_some(),
             "keeps": at.desk.as_ref().is_some_and(|d| d.typist().keeps()),
+            "kept_aside": at.desk.as_mut().is_some_and(Desk::kept_aside),
             "settings_read": at.home.stored().is_ok(),
             "busy": self.busy(),
             "restore": self.restores(at),

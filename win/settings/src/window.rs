@@ -59,8 +59,35 @@ fn system(began: State<'_, Began>) -> Json {
     let on = system::enabled();
     json!({
         "installed": on.is_some(), "enabled": on == Some(true), "locale": system::locale(), "page": began.0,
-        "build": env!("CARGO_PKG_VERSION")
+        "build": env!("CARGO_PKG_VERSION"), "diag": youmo_win_common::diag::ON
     })
+}
+
+/// A test build's logs and state into a zip on the desktop; its name, or the error.
+#[tauri::command(async)]
+fn diagnosis(engine: State<'_, Engine>) -> Json {
+    match crate::diagnosis::export(&engine) {
+        Ok(path) => {
+            let _ = Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+            json!({"file": path.file_name().map(|n| n.to_string_lossy().into_owned())})
+        }
+        Err(e) => json!({"error": "diagnosis", "why": e}),
+    }
+}
+
+/// Says in a box where the zip went, from the Start menu's line, with no window of the settings.
+pub fn exported(made: Result<PathBuf, String>) {
+    match made {
+        Ok(path) => {
+            let _ = Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
+            let text = format!(
+                "诊断信息已保存到桌面：\n{}\n\n里面只有日志和这台电脑的设置情况，没有你打过的字和词库。",
+                path.display()
+            );
+            let _ = say(&text, MB_ICONINFORMATION);
+        }
+        Err(e) => drop(say(&format!("诊断信息没有导出：{e}"), MB_ICONERROR)),
+    }
 }
 
 #[tauri::command(async)]
@@ -91,7 +118,7 @@ pub fn run(page: &'static str, alone: Alone, data: &Path) {
     let built = tauri::Builder::default()
         .manage(Engine::default())
         .manage(Began(page))
-        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages])
+        .invoke_handler(tauri::generate_handler![ask, file, system, enable, languages, diagnosis])
         .setup(|app| {
             open(app.handle(), browser)?;
             let handle = app.handle().clone();

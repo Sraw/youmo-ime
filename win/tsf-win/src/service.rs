@@ -1021,7 +1021,9 @@ impl ITfTextInputProcessor_Impl for TextService_Impl {
 
     fn Deactivate(&self) -> Result<()> {
         guard(|| {
+            let began = Instant::now();
             self.turn_off();
+            youmo_win_common::diag::note(|| format!("deactivated in {} us", began.elapsed().as_micros()));
             Ok(())
         })
     }
@@ -1031,7 +1033,9 @@ impl ITfTextInputProcessorEx_Impl for TextService_Impl {
     fn ActivateEx(&self, manager: Ref<ITfThreadMgr>, client: u32, _: u32) -> Result<()> {
         guard(|| {
             let manager = manager.ok().map_err(|_| E_INVALIDARG)?;
+            let began = Instant::now();
             let on = self.turn_on(manager, client).and_then(|()| self.take_keys(manager, client));
+            youmo_win_common::diag::note(|| format!("activated in {} us: {on:?}", began.elapsed().as_micros()));
             on.inspect_err(|_| self.turn_off())
         })
     }

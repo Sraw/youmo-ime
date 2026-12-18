@@ -108,7 +108,9 @@ jobs:
         working-directory: win
         run: |
           cargo build --locked --release
-          cargo test --locked --release
+          # the text service's tests share the foreground window and the keyboard's state: one at a time
+          cargo test --locked --release --workspace --exclude youmo-tip
+          cargo test --locked --release -p youmo-tip -- --test-threads=1
 
       # 32-bit programs load a DLL of their own kind; the engine stays one
       - name: Build the text service for 32-bit programs and load it

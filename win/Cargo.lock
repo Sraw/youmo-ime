@@ -4249,19 +4249,21 @@ version = "0.1.0"
 
 [[package]]
 name = "youmo-settings-win"
-version = "0.8.0-test.1"
+version = "0.8.0-test.2"
 dependencies = [
  "serde_json",
  "tauri",
  "tauri-build",
  "windows 0.101.0",
+ "youmo-engine-kernel",
  "youmo-win-common",
  "youmo-wire",
+ "youmo-zip",
 ]
 
 [[package]]
 name = "youmo-setup"
-version = "0.8.0-test.1"
+version = "0.8.0-test.2"
 dependencies = [
  "tauri-winres",
  "windows 0.101.0",

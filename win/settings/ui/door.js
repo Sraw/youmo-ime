@@ -31,6 +31,7 @@ export async function askFile(what, title, text) {
 export const system = () => call('system');
 export const enable = () => call('enable');
 export const languages = () => call('languages');
+export const diagnosis = async () => given(await call('diagnosis'));
 
 /** What to say of a failure. */
 export function why(e) {

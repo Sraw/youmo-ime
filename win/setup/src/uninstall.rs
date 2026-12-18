@@ -12,7 +12,7 @@ use windows::Win32::UI::Controls::{
 };
 use windows::core::{BOOL, Error, HSTRING, PCWSTR, Result, w};
 use youmo_win_common::registry::{Key, View};
-use youmo_win_common::{installed, task, tip};
+use youmo_win_common::{diag, installed, task, tip};
 
 const GO: i32 = 100;
 // the engine writes the last words down and ends, a browser's processes go
@@ -22,18 +22,24 @@ pub fn uninstall(quiet: bool) -> Result<()> {
     let root = folders::root()?;
     folders::own()?;
     let words_go = !quiet && asked()?;
-    task::remove_all()?;
+    // what any user put there too; without the scheduler, nothing it would start is there after this either
+    let removed = task::remove_all();
+    diag::note(|| format!("words go {words_go}; tasks: {removed:?}"));
     // the engines and settings windows of all users end
     installed::forget()?;
     let left = user::settings(if words_go { "leave forget" } else { "leave" }, Some(USERS_PART));
+    diag::note(|| format!("the user's part: {left:?}"));
     for user in Key::open(HKEY_USERS, "", View::Own)?.keys().iter().filter(|u| !u.ends_with("_Classes")) {
         let _ = forget(user);
     }
-    task::remove_all()?;
-    tip::unregister(&[View::Bits64, View::Bits32])?;
-    for file in [folders::shortcut()?, folders::icon(&root)] {
+    let removed = task::remove_all();
+    let unregistered = tip::unregister(&[View::Bits64, View::Bits32]);
+    diag::note(|| format!("tasks again: {removed:?}; registration: {unregistered:?}"));
+    unregistered?;
+    for file in [folders::shortcut()?, folders::shortcut_diagnosis()?] {
         let _ = std::fs::remove_file(file);
     }
+    folders::icon_gone(&root);
     // this program's own folder is always among them
     folders::sweep(&root, None);
     folders::later(&root);

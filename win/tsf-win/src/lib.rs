@@ -67,5 +67,10 @@ fn tell_of_panics() {
                 windows::Win32::System::Diagnostics::Debug::OutputDebugStringW(windows::core::PCWSTR(text.as_ptr()))
             };
         }));
+        // a test build's log of this program's part of the input method, where the program may write one
+        let exe = std::env::current_exe().ok();
+        let name = exe.and_then(|e| Some(e.file_stem()?.to_string_lossy().into_owned())).unwrap_or_default();
+        youmo_win_common::diag::begin(&format!("tip-{name}"), false);
+        youmo_win_common::diag::note(|| format!("loaded, text service {}", env!("CARGO_PKG_VERSION")));
     });
 }

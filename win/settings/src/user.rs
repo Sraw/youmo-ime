@@ -30,7 +30,10 @@ pub fn arrive() {
 
 fn tasked(engine: &Path) -> Result<()> {
     let user = Token::own()?.user()?;
-    if !task::engine_of(&user).is_some_and(|e| e.as_os_str().eq_ignore_ascii_case(engine.as_os_str())) {
+    // the installer's for a user who had not taken it yet starts the engine only where a program asks
+    let ready =
+        |(e, at_logon): (std::path::PathBuf, bool)| at_logon && e.as_os_str().eq_ignore_ascii_case(engine.as_os_str());
+    if !task::engine_of(&user).is_some_and(ready) {
         task::make(&user, engine)?;
     }
     if Place::read(Door::Typing).is_some_and(|p| p.lives()) { Ok(()) } else { task::start(&user) }

@@ -8,7 +8,7 @@ use windows::Win32::Security::{LookupAccountNameW, PSID, SID_NAME_USE};
 use windows::Win32::System::RemoteDesktop::{
     WTS_INFO_CLASS, WTSDomainName, WTSFreeMemory, WTSQuerySessionInformationW, WTSUserName,
 };
-use windows::Win32::UI::WindowsAndMessaging::{ASFW_ANY, AllowSetForegroundWindow};
+use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
 use windows::core::{HSTRING, PWSTR, Result};
 use youmo_win_common::{task, who};
 
@@ -43,7 +43,8 @@ fn id() -> Result<String> {
 
 /// Runs this build's settings program as that user. `wait`: as in [task::run_once].
 pub fn settings(words: &str, wait: Option<Duration>) -> Result<Option<i32>> {
-    // SAFETY: a number. Only this program may take the front now, and it is for the window to come.
-    let _ = unsafe { AllowSetForegroundWindow(ASFW_ANY) };
-    task::run_once(&id()?, &folders::own()?.join("youmo-settings.exe"), words, wait)
+    // only this program may take the front now, and it is for the window to come
+    // SAFETY: a process's number.
+    let front = |process| drop(unsafe { AllowSetForegroundWindow(process) });
+    task::run_once(&id()?, &folders::own()?.join("youmo-settings.exe"), words, wait, front)
 }

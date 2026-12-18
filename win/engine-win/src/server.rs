@@ -6,7 +6,6 @@ use serde_json::{Value as Json, json};
 use std::cell::OnceCell;
 use std::collections::HashMap;
 use std::fs::File;
-use std::io::Write;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::mpsc::{Receiver, RecvTimeoutError, Sender, TryRecvError, channel};
@@ -24,6 +23,7 @@ use youmo_desk::settings::Settings;
 use youmo_desk::{Desk, Shortcuts};
 use youmo_pack::built;
 use youmo_scene::APP_VERSION;
+use youmo_win_common::diag::{self, Log};
 use youmo_win_common::place::{Door, Place};
 use youmo_win_common::{installed, label, now_ms};
 use youmo_wire::message::{Answer, Envelope, Look, Reply, Request};
@@ -49,7 +49,6 @@ const LAST_WORD: Duration = Duration::from_secs(5);
 const START_AGAIN: Duration = Duration::from_secs(1);
 const LAST_ANSWER: Duration = Duration::from_millis(500);
 
-const LOG_MOST: u64 = 4 << 20;
 const NOTE_MOST: usize = 256;
 
 pub enum Heard {
@@ -82,6 +81,7 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
     if Place::read(Door::Typing).is_some_and(|p| p.lives()) {
         return 0;
     }
+    diag::note(|| format!("engine {APP_VERSION} starts"));
     // told before the engine opens, so a caller finds it and waits; every pipe there can be of the names is made by then
     let (Ok(place), Ok(managing)) = (Place::new(), Place::new()) else { return 1 };
     let (Ok(ends), Ok(managed)) = (listen::ends(&place.pipe), manage::ends(&managing.pipe)) else { return 1 };
@@ -116,30 +116,6 @@ pub fn run(data: &Path, log: Option<PathBuf>) -> i32 {
         std::process::exit(i32::from(!matches!(served, Ok(Ok(())))));
     });
     listen::listen(ends, &to_engine)
-}
-
-struct Log {
-    file: File,
-    written: u64,
-}
-
-impl Log {
-    fn open(path: PathBuf) -> Option<Log> {
-        let file = File::options().create(true).append(true).open(path).ok()?;
-        let written = file.metadata().ok()?.len();
-        Some(Log { file, written })
-    }
-
-    // started over where it got long
-    fn line(&mut self, line: &str) {
-        let line = format!("{} {line}\n", now_ms());
-        if self.written + line.len() as u64 > LOG_MOST && self.file.set_len(0).is_ok() {
-            self.written = 0;
-        }
-        if self.written + line.len() as u64 <= LOG_MOST && self.file.write_all(line.as_bytes()).is_ok() {
-            self.written += line.len() as u64;
-        }
-    }
 }
 
 type Note<'a> = dyn FnMut(String) + 'a;
@@ -222,6 +198,9 @@ impl Work {
             return Ok(());
         }
         self.opened = self.manager.opened();
+        if desk.kept_aside() {
+            note("the learning did not read in full: its file was set aside".into());
+        }
         let typist = desk.typist();
         typist.take_logs().into_iter().for_each(&mut *note);
         if !typist.keeps() {
@@ -401,11 +380,10 @@ impl Work {
 }
 
 fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(), String> {
-    let notes = log.is_some();
-    let mut note = |line: String| {
-        if let Some(log) = &mut log {
-            log.line(&line);
-        }
+    let notes = log.is_some() || diag::on();
+    let mut note = |line: String| match &mut log {
+        Some(log) => log.line(&line),
+        None => diag::note(|| line),
     };
     let start = Instant::now();
     let mut work = Work::new(data, notes, &mut note).inspect_err(|e| note(format!("not opened: {e}")))?;
@@ -556,21 +534,4 @@ fn offset_ms() -> i32 {
     // SAFETY: an out parameter; 2 is daylight time.
     let daylight = unsafe { GetTimeZoneInformation(&mut zone) } == 2;
     -(zone.Bias + if daylight { zone.DaylightBias } else { zone.StandardBias }) * 60_000
-}
-
-#[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn the_log_starts_over_before_it_gets_too_long() {
-        let path = std::env::temp_dir().join(format!("youmo-log-{}", std::process::id()));
-        let mut log = Log::open(path.clone()).unwrap();
-        let line = "x".repeat(1 << 20);
-        (0..9).for_each(|_| log.line(&line));
-        let length = path.metadata().unwrap().len();
-        assert!(length <= LOG_MOST && length > 1 << 20, "{length}");
-        drop(log);
-        let _ = std::fs::remove_file(path);
-    }
 }

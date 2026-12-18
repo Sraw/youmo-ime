@@ -53,9 +53,17 @@ impl Ports for Dialer {
                 }
             }
             let mut told = Told(dialled, None);
-            told.1 = connect().ok().and_then(|mut end| {
-                let welcome = hello(&mut end, client, seq, env!("CARGO_PKG_VERSION"))?;
-                Some((end, welcome))
+            let began = std::time::Instant::now();
+            let connected = connect();
+            if let Err(e) = &connected {
+                youmo_win_common::diag::note(|| format!("no engine: {e} after {} ms", began.elapsed().as_millis()));
+            }
+            told.1 = connected.ok().and_then(|mut end| {
+                let welcome = hello(&mut end, client, seq, env!("CARGO_PKG_VERSION"));
+                youmo_win_common::diag::note(|| {
+                    format!("engine greeted: {} in {} ms", welcome.is_some(), began.elapsed().as_millis())
+                });
+                Some((end, welcome?))
             });
         });
         if started.is_err() {

@@ -25,6 +25,10 @@ mod server;
 #[cfg(windows)]
 fn main() {
     youmo_win_common::report_no_heap();
+    if youmo_win_common::who::service() {
+        std::process::exit(1);
+    }
+    youmo_win_common::diag::begin("engine", true);
     if youmo_win_common::who::raised() {
         youmo_win_common::who::say(
             "请不要用管理员身份运行输入法的引擎：它会自己启动，不用打开。\n\nDo not run the input method's engine as an administrator: it starts by itself.",
@@ -36,7 +40,7 @@ fn main() {
     while let Some(name) = arguments.next() {
         match name.to_str() {
             Some("--data") => data = arguments.next().map(std::path::PathBuf::from),
-            Some("--log") if cfg!(feature = "log") => log = arguments.next(),
+            Some("--log") if cfg!(feature = "log") || youmo_win_common::diag::ON => log = arguments.next(),
             _ => std::process::exit(2),
         }
     }

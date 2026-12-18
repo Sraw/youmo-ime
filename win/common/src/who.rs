@@ -2,11 +2,12 @@
 
 use std::os::windows::io::{AsRawHandle, FromRawHandle, OwnedHandle};
 use windows::Win32::Foundation::{FILETIME, HANDLE, HLOCAL, LocalFree, STILL_ACTIVE};
-use windows::Win32::Security::Authorization::ConvertSidToStringSidW;
+use windows::Win32::Security::Authorization::{ConvertSidToStringSidW, ConvertStringSidToSidW};
 use windows::Win32::Security::{
-    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, PSID, TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE,
-    TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY, TOKEN_USER, TokenElevation, TokenElevationType,
-    TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer, TokenUser,
+    GetSidSubAuthority, GetSidSubAuthorityCount, GetTokenInformation, LookupAccountSidW, PSID, SID_NAME_USE,
+    SidTypeUser, TOKEN_ELEVATION, TOKEN_ELEVATION_TYPE, TOKEN_INFORMATION_CLASS, TOKEN_MANDATORY_LABEL, TOKEN_QUERY,
+    TOKEN_USER, TokenElevation, TokenElevationType, TokenElevationTypeFull, TokenIntegrityLevel, TokenIsAppContainer,
+    TokenUser,
 };
 use windows::Win32::System::RemoteDesktop::ProcessIdToSessionId;
 use windows::Win32::System::SystemServices::SECURITY_MANDATORY_MEDIUM_RID;
@@ -85,6 +86,36 @@ impl Token {
 /// With UAC off there is no other way, and this is false.
 pub fn raised() -> bool {
     Token::own().and_then(|t| t.raised()).unwrap_or(true)
+}
+
+/// Run as the system or as a service's account: a task anyone named could have it so, and the engine is no one's then.
+pub fn service() -> bool {
+    Token::own().and_then(|t| t.user()).map_or(true, |u| ["S-1-5-18", "S-1-5-19", "S-1-5-20"].contains(&u.as_str()))
+}
+
+/// Whether `sid` is a user's account on this machine or its domain, not a group's or a service's.
+pub fn is_user(sid: &str) -> bool {
+    let mut psid = PSID::default();
+    // SAFETY: a NUL-terminated string and an out parameter; the SID is the system's to free once looked up.
+    unsafe {
+        if ConvertStringSidToSidW(&HSTRING::from(sid), &mut psid).is_err() {
+            return false;
+        }
+        let (mut name, mut domain) = ([0_u16; 256], [0_u16; 256]);
+        let (mut name_length, mut domain_length) = (name.len() as u32, domain.len() as u32);
+        let mut kind = SID_NAME_USE::default();
+        let found = LookupAccountSidW(
+            None,
+            psid,
+            Some(PWSTR(name.as_mut_ptr())),
+            &mut name_length,
+            Some(PWSTR(domain.as_mut_ptr())),
+            &mut domain_length,
+            &mut kind,
+        );
+        LocalFree(Some(HLOCAL(psid.0)));
+        found.is_ok() && kind == SidTypeUser
+    }
 }
 
 /// Says in a box what is to be done instead, where there is a desktop for one.

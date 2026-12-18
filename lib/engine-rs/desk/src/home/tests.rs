@@ -19,16 +19,18 @@ pub(crate) fn pack(version: i32, more: &[u8]) -> Vec<u8> {
 }
 
 pub(crate) fn pack_by(seed: [u8; 32], version: i32, more: &[u8]) -> Vec<u8> {
+    pack_of(seed, version, TEXT_FORMAT, more)
+}
+
+fn pack_of(seed: [u8; 32], version: i32, format: i32, more: &[u8]) -> Vec<u8> {
     let data = std::fs::read(Path::new(env!("CARGO_MANIFEST_DIR")).join("../parity/fixture.data")).unwrap();
     let files = [("engine/pinyin.data", data.as_slice()), ("engine/english.data", more)];
     let list: Vec<String> = files
         .iter()
         .map(|(n, b)| format!(r#"{{"path":"{n}","size":{},"sha256":"{}"}}"#, b.len(), hex(&Sha256::digest(b))))
         .collect();
-    let manifest = format!(
-        r#"{{"pack":"text","version":{version},"format":{TEXT_FORMAT},"key":"test","files":[{}]}}"#,
-        list.join(",")
-    );
+    let manifest =
+        format!(r#"{{"pack":"text","version":{version},"format":{format},"key":"test","files":[{}]}}"#, list.join(","));
     let sig = SigningKey::from_bytes(&seed).sign(manifest.as_bytes()).to_bytes();
     stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
 }
@@ -40,6 +42,18 @@ fn home(root: &Path) -> Home {
 fn put_in(root: &Path, bytes: &[u8]) {
     std::fs::create_dir_all(root.join("packs")).unwrap();
     std::fs::write(root.join("packs").join(packs::DROPPED), bytes).unwrap();
+}
+
+#[test]
+fn a_pack_a_newer_version_left_says_so_where_none_opens() {
+    let root = scratch("home-newer");
+    let packs = root.join("packs");
+    std::fs::create_dir_all(&packs).unwrap();
+    assert!(home(&root).why_none().starts_with("还没有文字包"));
+    std::fs::write(packs.join("text-0a.youmopack"), pack_of(test_seed(), TEXT_MIN_VERSION, TEXT_FORMAT + 1, b""))
+        .unwrap();
+    std::fs::write(packs.join("current"), "text-0a.youmopack").unwrap();
+    assert!(home(&root).why_none().contains("更新版本"), "{}", home(&root).why_none());
 }
 
 fn names(root: &Path) -> Vec<String> {

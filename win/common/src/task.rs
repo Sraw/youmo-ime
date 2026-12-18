@@ -12,8 +12,8 @@ use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
 use windows::Win32::System::TaskScheduler::{
-    IRegisteredTask, ITaskFolder, ITaskService, TASK_CREATE_OR_UPDATE, TASK_ENUM_HIDDEN, TASK_LOGON_INTERACTIVE_TOKEN,
-    TASK_STATE_RUNNING, TaskScheduler,
+    IRegisteredTask, ITaskFolder, ITaskService, TASK_CREATE, TASK_CREATE_OR_UPDATE, TASK_ENUM_HIDDEN,
+    TASK_LOGON_INTERACTIVE_TOKEN, TASK_STATE_RUNNING, TaskScheduler,
 };
 use windows::Win32::System::Variant::VARIANT;
 use windows::core::{BSTR, Result};
@@ -68,41 +68,78 @@ pub fn start(user: &str) -> Result<()> {
     with(|service| unsafe { task(service, &who::engine_task(user))?.Run(&VARIANT::default()).map(|_| ()) })
 }
 
-/// The program `user`'s task starts; None where there is no task.
-pub fn engine_of(user: &str) -> Option<PathBuf> {
+/// The program `user`'s task starts, and whether it does so at the user's logon too; None where there is no task the
+/// user can read.
+pub fn engine_of(user: &str) -> Option<(PathBuf, bool)> {
     // SAFETY: plain COM calls.
     let xml = with(|service| unsafe { Ok(text(&task(service, &who::engine_task(user))?.Xml()?)) }).ok()?;
     let (_, from) = xml.split_once("<Command>")?;
-    Some(unescaped(from.split_once("</Command>")?.0).into())
+    Some((unescaped(from.split_once("</Command>")?.0).into(), xml.contains("<LogonTrigger>")))
 }
 
-/// Makes `user`'s task anew, whatever there was: `engine` with the user's ordinary rights, and nothing of an older one kept,
-/// as that one is the user's to write and this may run as an administrator.
+/// The user's own: makes or changes `user`'s task to start `engine`, which an installer's task keeps its rights through.
 pub fn make(user: &str, engine: &Path) -> Result<()> {
-    put(&who::engine_task(user), &described(user, engine, None))
+    put(&who::engine_task(user), &described(user, engine, None, true), None)
 }
 
-fn put(name: &str, xml: &str) -> Result<()> {
+/// The installer's: `user`'s task made anew, whatever there was, as any user may have put one of that name there first.
+/// Only the system, administrators and that user may change it. `at_logon`: false for a user who has not taken the
+/// input method yet, whose engine then starts only where a program asks for it.
+pub fn make_fresh(user: &str, engine: &Path, at_logon: bool) -> Result<()> {
+    put(&who::engine_task(user), &described(user, engine, None, at_logon), Some(user))
+}
+
+/// A local or Entra ID user's SID, as a task's name may give it: never a service's or a group's, though anyone could name
+/// a task so.
+pub fn ordinary(user: &str) -> bool {
+    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit() || b == b'-');
+    ["S-1-5-21-", "S-1-12-1-"].iter().any(|p| user.strip_prefix(p).is_some_and(digits)) && who::is_user(user)
+}
+
+// `fresh`: the user it is for, for a descriptor of its own, whatever was there deleted first; None: the caller's own,
+// changed where it is there, which keeps the descriptor it has.
+fn put(name: &str, xml: &str, fresh: Option<&str>) -> Result<()> {
     // SAFETY: plain COM calls.
     with(|service| unsafe {
         let (name, xml, none) = (BSTR::from(name), BSTR::from(xml), VARIANT::default());
         let how = TASK_LOGON_INTERACTIVE_TOKEN;
-        root(service)?.RegisterTask(&name, &xml, TASK_CREATE_OR_UPDATE.0, &none, &none, how, &none).map(|_| ())
+        let root = root(service)?;
+        let Some(user) = fresh else {
+            return root.RegisterTask(&name, &xml, TASK_CREATE_OR_UPDATE.0, &none, &none, how, &none).map(|_| ());
+        };
+        there(root.DeleteTask(&name, 0))?;
+        let sddl = VARIANT::from(BSTR::from(format!("D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFWFX;;;{user})")));
+        root.RegisterTask(&name, &xml, TASK_CREATE.0, &none, &none, how, &sddl).map(|_| ())
     })
 }
 
 /// Runs `program` with `words` as `user`, where that is logged on, with the user's ordinary rights. `wait`: how long for its
 /// end, whose exit code is given; None: it is not waited for.
-pub fn run_once(user: &str, program: &Path, words: &str, wait: Option<Duration>) -> Result<Option<i32>> {
+/// `started`: told the process's number, where it is known.
+pub fn run_once(
+    user: &str,
+    program: &Path,
+    words: &str,
+    wait: Option<Duration>,
+    started: impl Fn(u32) + Send + Sync,
+) -> Result<Option<i32>> {
     let name = format!(r"\{FOLDER}\Once-{user}");
-    put(&name, &described(user, program, Some(words)))?;
+    put(&name, &described(user, program, Some(words), false), Some(user))?;
     // SAFETY: plain COM calls.
     let ran = with(|service| unsafe {
         let task = task(service, &name)?;
-        task.Run(&VARIANT::default())?;
+        let running = task.Run(&VARIANT::default())?;
         let until = Instant::now() + wait.unwrap_or(STARTS);
+        let mut told = false;
         loop {
             std::thread::sleep(Duration::from_millis(50));
+            if !told
+                && running.Refresh().is_ok()
+                && let Ok(pid @ 1..) = running.EnginePID()
+            {
+                started(pid);
+                told = true;
+            }
             let (runs, result) = (task.State()? == TASK_STATE_RUNNING, task.LastTaskResult()?);
             match wait {
                 None if runs || result != NOT_RUN => return Ok(None),
@@ -118,16 +155,52 @@ pub fn run_once(user: &str, program: &Path, words: &str, wait: Option<Duration>)
     ran
 }
 
-/// The users that have one.
+/// The users that have one, by the tasks' names.
 pub fn users() -> Result<Vec<String>> {
+    Ok(all()?.iter().filter_map(|n| n.strip_prefix(ENGINE)).filter(|u| ordinary(u)).map(str::to_owned).collect())
+}
+
+// the names of all tasks in the folder, whoever put them there
+fn all() -> Result<Vec<String>> {
+    all_in(FOLDER)
+}
+
+fn all_in(folder: &str) -> Result<Vec<String>> {
     // SAFETY: plain COM calls.
     with(|service| unsafe {
-        let Some(folder) = there(service.GetFolder(&BSTR::from(format!("\\{FOLDER}"))))? else { return Ok(Vec::new()) };
+        let Some(folder) = there(service.GetFolder(&BSTR::from(format!("\\{folder}"))))? else { return Ok(Vec::new()) };
         let all = folder.GetTasks(TASK_ENUM_HIDDEN.0)?;
         let name = |n: i32| all.get_Item(&VARIANT::from(n)).and_then(|t| t.Name()).map(|n| text(&n));
-        let names: Vec<String> = (1..=all.Count()?).map(name).collect::<Result<_>>()?;
-        Ok(names.iter().filter_map(|n| n.strip_prefix(ENGINE)).map(str::to_owned).collect())
+        (1..=all.Count()?).map(name).collect()
     })
+}
+
+/// For a test build's report: each task in the folder, its state, its last result, what it starts and whether at logon.
+pub fn report() -> String {
+    // SAFETY: plain COM calls.
+    let read = with(|service| unsafe {
+        let Some(folder) = there(service.GetFolder(&BSTR::from(format!("\\{FOLDER}"))))? else {
+            return Ok("no folder".to_owned());
+        };
+        let all = folder.GetTasks(TASK_ENUM_HIDDEN.0)?;
+        let mut out = Vec::new();
+        for n in 1..=all.Count()? {
+            let t = all.get_Item(&VARIANT::from(n))?;
+            let xml = t.Xml().map(|x| text(&x)).unwrap_or_default();
+            let command = xml.split_once("<Command>").and_then(|(_, c)| c.split_once("</Command>")).map(|c| c.0);
+            out.push(format!(
+                "{} state {} last {:#x} enabled {} logon {} command {}",
+                text(&t.Name()?),
+                t.State().map_or(-1, |s| s.0),
+                t.LastTaskResult().unwrap_or(-1),
+                t.Enabled().is_ok_and(|e| e.0 != 0),
+                xml.contains("<LogonTrigger>"),
+                command.map(unescaped).unwrap_or_default(),
+            ));
+        }
+        Ok(out.join("\n"))
+    });
+    read.unwrap_or_else(|e| format!("the scheduler does not answer: {e}"))
 }
 
 /// Where the tasks are, made before any user puts one there, whose folder it would be then.
@@ -141,15 +214,21 @@ pub fn make_folder() -> Result<()> {
     })
 }
 
+/// Every task in the folder, whoever put it there, then the folder: what will not go is left, and the rest goes still.
 pub fn remove_all() -> Result<()> {
-    let users = users()?;
+    remove_in(FOLDER)
+}
+
+fn remove_in(folder: &str) -> Result<()> {
+    let names = all_in(folder)?;
     // SAFETY: plain COM calls.
     with(|service| unsafe {
         let root = root(service)?;
-        for user in &users {
-            there(root.DeleteTask(&BSTR::from(who::engine_task(user)), 0))?;
+        for name in &names {
+            let _ = root.DeleteTask(&BSTR::from(format!(r"\{folder}\{name}")), 0);
         }
-        there(root.DeleteFolder(&BSTR::from(FOLDER), 0)).map(|_| ())
+        let _ = root.DeleteFolder(&BSTR::from(folder), 0);
+        Ok(())
     })
 }
 
@@ -174,9 +253,9 @@ fn unescaped(text: &str) -> String {
 // `words`: for a program run once. The engine's has its triggers: each minute too, which does nothing while it runs. Where
 // it ended and only programs that may not start it are typed in, as a sandboxed one or an elevated one, nothing else would
 // bring it back. Not at a task's default priority, which is below the programs'.
-fn described(user: &str, program: &Path, words: Option<&str>) -> String {
+fn described(user: &str, program: &Path, words: Option<&str>, at_logon: bool) -> String {
     let (user, program) = (escaped(user), escaped(&program.to_string_lossy()));
-    let triggers = if words.is_some() {
+    let triggers = if words.is_some() || !at_logon {
         String::new()
     } else {
         format!(
@@ -213,6 +292,7 @@ fn described(user: &str, program: &Path, words: Option<&str>) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::sync::atomic::Ordering;
 
     #[test]
     fn a_users_task_is_made_read_made_anew_and_taken_away() {
@@ -220,14 +300,52 @@ mod tests {
         // not the user's own engine's
         let name = format!("{user}-test");
         assert_eq!(engine_of(&name), None);
+        let task = who::engine_task(&name);
         for engine in [r"C:\Program Files\R&D <1>\youmo-engine.exe", r"C:\Program Files\Youmo\2\youmo-engine.exe"] {
-            put(&who::engine_task(&name), &described(&user, Path::new(engine), None)).unwrap();
-            assert_eq!(engine_of(&name).as_deref(), Some(Path::new(engine)));
+            put(&task, &described(&user, Path::new(engine), None, true), None).unwrap();
+            assert_eq!(engine_of(&name), Some((engine.into(), true)));
         }
-        assert!(users().unwrap().contains(&name));
+        // the installer's, over one that was there: kept by the user's own change after it
+        let engine = Path::new(r"C:\Program Files\Youmo\3\youmo-engine.exe");
+        put(&task, &described(&user, engine, None, false), Some(&user)).unwrap();
+        assert_eq!(engine_of(&name), Some((engine.into(), false)));
+        put(&task, &described(&user, engine, None, true), None).unwrap();
+        assert_eq!(engine_of(&name), Some((engine.into(), true)));
+        assert!(all().unwrap().contains(&format!("Engine-{name}")));
+        assert!(!users().unwrap().contains(&name), "no user's SID");
         // SAFETY: plain COM calls.
-        with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(who::engine_task(&name)), 0) }).unwrap();
-        assert!(!users().unwrap().contains(&name));
+        with(|service| unsafe { root(service)?.DeleteTask(&BSTR::from(task), 0) }).unwrap();
+        assert_eq!(engine_of(&name), None);
+    }
+
+    #[test]
+    fn only_a_users_sid_is_one_a_task_is_made_for() {
+        let user = who::Token::own().unwrap().user().unwrap();
+        assert!(ordinary(&user), "{user}");
+        for not in
+            ["S-1-5-18", "S-1-5-19", "S-1-5-20", "S-1-5-32-544", "S-1-1-0", "", "S-1-5-21-", &format!("{user}-x")]
+        {
+            assert!(!ordinary(not), "{not}");
+        }
+        // the domain's Users group: a SID of the same kind, but no user's
+        let group = format!("{}-513", user.rsplit_once('-').unwrap().0);
+        assert!(!ordinary(&group), "{group}");
+    }
+
+    #[test]
+    fn every_task_in_the_folder_goes_with_it_whoever_made_it() {
+        let user = who::Token::own().unwrap().user().unwrap();
+        let folder = format!("Youmo-test-{}", std::process::id());
+        let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
+        for name in ["Engine-x", "Once-y", "other"] {
+            put(&format!(r"\{folder}\{name}"), &described(&user, cmd, None, false), None).unwrap();
+        }
+        assert_eq!(all_in(&folder).unwrap().len(), 3);
+        remove_in(&folder).unwrap();
+        assert_eq!(all_in(&folder).unwrap(), Vec::<String>::new());
+        // SAFETY: a plain COM call.
+        assert!(with(|s| unsafe { s.GetFolder(&BSTR::from(format!(r"\{folder}"))).map(|_| ()) }).is_err());
+        remove_in(&folder).unwrap();
     }
 
     #[test]
@@ -235,8 +353,9 @@ mod tests {
         let user = who::Token::own().unwrap().user().unwrap();
         let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
         // a runner's user is not logged on at a desktop
-        match run_once(&user, cmd, "/c exit 7", Some(Duration::from_secs(20))) {
-            Ok(code) => assert_eq!(code, Some(7)),
+        let pid = std::sync::atomic::AtomicU32::new(0);
+        match run_once(&user, cmd, "/c exit 7", Some(Duration::from_secs(20)), |p| pid.store(p, Ordering::Relaxed)) {
+            Ok(code) => assert_eq!(code, Some(7), "process {}", pid.load(Ordering::Relaxed)),
             Err(e) => println!("not run: {e}"),
         }
         assert!(with(|s| task(s, &format!(r"\{FOLDER}\Once-{user}")).map(|_| ())).is_err());

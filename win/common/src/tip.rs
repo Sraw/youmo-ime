@@ -3,7 +3,7 @@
 
 use crate::registry::{Key, View};
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::E_FAIL;
+use windows::Win32::Foundation::{E_FAIL, ERROR_FILE_NOT_FOUND};
 use windows::Win32::System::Com::{CLSCTX_INPROC_SERVER, CoCreateInstance};
 use windows::Win32::System::Registry::HKEY_LOCAL_MACHINE;
 use windows::Win32::UI::Input::KeyboardAndMouse::HKL;
@@ -90,7 +90,12 @@ pub fn unregister(views: &[View]) -> Result<()> {
     // Windows leaves the second's keys there, with nothing in them
     let of = [r"Software\Classes\CLSID", r"Software\Microsoft\CTF\TIP"];
     views.iter().flat_map(|view| of.map(|path| (*view, path))).try_for_each(|(view, path)| {
-        Key::open_to_change(HKEY_LOCAL_MACHINE, path, view)?.delete(&format!("{{{SERVICE:?}}}"))
+        match Key::open_to_change(HKEY_LOCAL_MACHINE, path, view) {
+            Ok(key) => key.delete(&format!("{{{SERVICE:?}}}")),
+            // with nothing above it, ours is gone too
+            Err(e) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() => Ok(()),
+            Err(e) => Err(e),
+        }
     })
 }
 

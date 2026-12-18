@@ -46,9 +46,26 @@ pub fn icon(root: &Path) -> PathBuf {
     root.join("icon.ico")
 }
 
+/// Deleted, or out of the way under a name of its own where a program holds it, then deleted as Windows starts next: an
+/// install before that writes the icon anew.
+pub fn icon_gone(root: &Path) {
+    let icon = icon(root);
+    if fs::remove_file(&icon).is_err() && icon.exists() {
+        let aside = root.join(format!("icon-{}.old", std::process::id()));
+        if fs::rename(&icon, &aside).is_ok() {
+            later(&aside);
+        }
+    }
+}
+
 /// The line in the Start menu, which the installer makes.
 pub fn shortcut() -> Result<PathBuf> {
     Ok(known(&FOLDERID_CommonPrograms)?.join("幽默输入法设置.lnk"))
+}
+
+/// A test build's second line there.
+pub fn shortcut_diagnosis() -> Result<PathBuf> {
+    Ok(known(&FOLDERID_CommonPrograms)?.join("幽默输入法 导出诊断信息.lnk"))
 }
 
 pub fn size(folder: &Path) -> u64 {

@@ -19,14 +19,19 @@ youmo-wire = { path = "../../lib/engine-rs/wire" }
 [target.'cfg(windows)'.dependencies]
 # no plugins: the page is given what `main.rs` has and nothing else
 tauri = { version = "=2.13.1", default-features = false, features = ["custom-protocol", "wry"] }
+youmo-engine-kernel = { path = "../../lib/engine-rs/kernel" }
 youmo-win-common = { path = "../common" }
+youmo-zip = { path = "../../lib/engine-rs/zip" }
 windows = { version = "0.101", features = [
     "Win32_Globalization",
     "Win32_Storage_FileSystem",
     "Win32_System_Com",
     "Win32_System_LibraryLoader",
+    "Win32_System_Registry",
+    "Win32_System_SystemInformation",
     "Win32_System_Threading",
     "Win32_UI_Input_KeyboardAndMouse",
+    "Win32_UI_Shell",
     "Win32_UI_Shell_Common",
     "Win32_UI_TextServices",
     "Win32_UI_WindowsAndMessaging",

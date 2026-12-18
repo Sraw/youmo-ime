@@ -123,10 +123,10 @@ impl Home {
 
     /// What a program is told where no engine opened.
     pub fn why_none(&self) -> &'static str {
-        if matches!(packs::status(&self.checker, &self.packs()), Status::Missing) {
-            "还没有文字包：右键点任务栏的「中」，在设置里导入"
-        } else {
-            "文字包打不开：右键点任务栏的「中」，在设置里重新导入"
+        match packs::status(&self.checker, &self.packs()) {
+            Status::Missing => "还没有文字包：右键点任务栏的「中」，在设置里导入",
+            Status::NeedsNewerApp(_) => "文字包要更新版本的输入法才能用：装新版本，或在设置里导入旧一点的文字包",
+            _ => "文字包打不开：右键点任务栏的「中」，在设置里重新导入",
         }
     }
 

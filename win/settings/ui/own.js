@@ -28,6 +28,7 @@ export const OWN = {
   service_by_hand: ['没能直接启用，已打开系统的「语言和区域」：在「中文（简体，中国）」的「语言选项」里添加「幽默输入法」', 'It could not be turned on here. In Language & region, which is now open, add Youmo IME under Chinese (Simplified, China), Language options'],
   service_settings: ['系统设置', 'Windows settings'],
   words_kept: ['学到的词', 'Learned words'],
+  words_set_aside: ['学习记录有读不出来的内容（更新的版本写的，或文件坏了）：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上。想找回以前学到的词，可以在「备份与恢复」里恢复以前的备份', 'Part of the learning record cannot be read (a newer version wrote it, or the file is damaged): the file was kept aside as a copy, what could be read is used, and the rest of the words learned are not used this time. To get earlier learned words back, restore an earlier backup in Backup and restore'],
   words_elsewhere: ['现在没在保存：词库被另一个程序占着，或写不进去。放开后会自己恢复', 'Not being saved now: another program has them, or they cannot be written. They are saved again once it lets go'],
   settings_unread: ['设置文件读不出来，现在用的是默认设置', 'The settings file cannot be read: the defaults are in use'],
   settings_held: ['现在打不开它，可能正被别的程序占着。放开以后会自己恢复', 'It cannot be opened now: another program may have it. It is read again once it is free'],
@@ -39,6 +40,9 @@ export const OWN = {
   try_it: ['试打', 'Try it'],
   try_here: ['在这里试着打几个字。这个窗口里打的不会学', 'Type something here. Nothing is learned in this window'],
   language_follow_system: ['跟随系统', 'Same as Windows'],
+  diagnosis: ['导出诊断信息', 'Export diagnostic information'],
+  diagnosis_about: ['测试版才有：把日志和这台电脑的设置情况存成桌面上的一个 zip，发给我们。里面没有你打过的字和词库', 'Test builds only: the logs and how the input method is set up on this computer, as one zip on the desktop to send to us. Nothing you typed and no words are in it'],
+  diagnosis_done: ['已保存到桌面：%1$s', 'Saved on the desktop: %1$s'],
   version_line: ['Windows 测试版 %1$s（引擎 %2$s）', 'Windows test version %1$s (engine %2$s)'],
 
   methods_lead: ['开着的按从上到下的顺序切换，第一个是默认的。', 'Those that are on are gone round in this order; the first is the one to begin with.'],

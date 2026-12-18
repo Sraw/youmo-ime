@@ -14,6 +14,9 @@ use windows::core::{PCWSTR, Result};
 const SOFTWARE: &str = "SOFTWARE";
 const KEY: &str = r"SOFTWARE\Youmo";
 const FOLDER: &str = "Folder";
+// the installer reads them too
+const FLOOR: &str = "Floor";
+const FLOOR_NAME: &str = "FloorName";
 
 /// The installed build's folder.
 pub fn folder() -> Option<PathBuf> {
@@ -27,6 +30,19 @@ fn read(root: HKEY, path: &str) -> Option<PathBuf> {
 /// The last step of an installation: what runs of another build leaves.
 pub fn tell(folder: &str) -> Result<()> {
     Key::create(HKEY_LOCAL_MACHINE, KEY, View::Bits64)?.set_text(FOLDER, folder)
+}
+
+/// The lowest version, as four numbers, that may be installed over the one installed; with its name.
+pub fn floor() -> Option<([u32; 4], String)> {
+    let key = Key::open(HKEY_LOCAL_MACHINE, KEY, View::Bits64).ok()?;
+    let numbers: Vec<u32> = key.text(FLOOR)?.split('.').map(str::parse).collect::<std::result::Result<_, _>>().ok()?;
+    Some((numbers.try_into().ok()?, key.text(FLOOR_NAME).unwrap_or_default()))
+}
+
+pub fn set_floor(numbers: [u32; 4], name: &str) -> Result<()> {
+    let key = Key::create(HKEY_LOCAL_MACHINE, KEY, View::Bits64)?;
+    key.set_text(FLOOR, &numbers.map(|n| n.to_string()).join("."))?;
+    key.set_text(FLOOR_NAME, name)
 }
 
 pub fn forget() -> Result<()> {
