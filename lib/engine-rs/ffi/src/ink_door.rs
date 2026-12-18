@@ -71,7 +71,8 @@ impl RsInkRecognizer {
     /// The [count] likeliest of [strokes] (x, y pairs), best first.
     pub fn character(&self, strokes: Vec<Samples>, count: u32) -> Result<RsInkReading, RsInkError> {
         let strokes: Vec<Vec<f32>> = strokes.into_iter().map(|s| s.0).collect();
-        let mut r = self.0.lock().map_err(|_| RsInkError::Net)?;
+        // a net's failure mid-read leaves nothing half done: read on, not every character refused till the pack changes
+        let mut r = self.0.lock().unwrap_or_else(|e| e.into_inner());
         let read = r.character(&strokes, count as usize).map_err(refused)?;
         Ok(RsInkReading { texts: read.texts.into_iter().map(Utf16).collect(), scores: read.scores })
     }

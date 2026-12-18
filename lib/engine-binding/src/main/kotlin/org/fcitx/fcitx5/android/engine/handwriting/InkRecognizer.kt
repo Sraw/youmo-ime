@@ -26,6 +26,7 @@ class InkRecognizer(image: InkNet, path: InkNet, chars: String, prior: FloatArra
      * model threw, as it threw it
      */
     fun character(strokes: List<FloatArray>, count: Int = CHARACTERS): InkReading = synchronized(nets) {
+        require(count >= 0) { "count $count" }
         nets.failure = null
         val read = try {
             refusedAsArgument { recognizer.character(strokes, count.toUInt()) }

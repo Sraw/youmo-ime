@@ -9,8 +9,6 @@ data class QuickPhraseEntry(val key: String, val content: String, val note: Stri
     /** The same entry to the user: key case and folder aside (a move is no new entry). */
     fun sameAs(other: QuickPhraseEntry): Boolean = content == other.content && note == other.note && folded(key) == folded(other.key)
 
-    internal val identity: Triple<String, String, String> get() = Triple(folded(key), note, content)
-
     /** Out of any folder: what `mine.used` keys its time by, and what finds it again after a move. */
     val unfiled: QuickPhraseEntry get() = if (folder.isEmpty()) this else copy(folder = "")
 

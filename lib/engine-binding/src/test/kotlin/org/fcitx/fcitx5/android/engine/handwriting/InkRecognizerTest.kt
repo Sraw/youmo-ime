@@ -60,6 +60,8 @@ class InkRecognizerTest {
         val short = Fake { floatArrayOf(0f, 1f) }
         assertThrows(IllegalArgumentException::class.java) { recognizer(short, short).character(stroke) }
         assertThrows(IllegalArgumentException::class.java) { InkReading(listOf("天"), DoubleArray(0)) }
+        // not every character there is
+        assertThrows(IllegalArgumentException::class.java) { recognizer().character(stroke, count = -1) }
     }
 
     @Test

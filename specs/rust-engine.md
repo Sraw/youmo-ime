@@ -219,7 +219,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    turn, rewritten, taken back), in contexts, under other ink weights, alternatives and beams, held characters, the
    user's words (their readings and counts, blocked, imported only, merged, coarse), blocks met before and after
    the search is forgotten; each sentence's text, score bits and words with their readings, and where the decode
-   started anew. `ink.tsv` holds `InkFeatures` to it: rasters, images and paths of made-up ink, thinning, planes,
+   started anew. `ink.tsv`, recorded from the Kotlin features before they went, holds `features.rs` to them: rasters, images and paths of made-up ink, thinning, planes,
    resampling, and `Math.atan2` and `Math.hypot` on edge and random values. `recognizer.tsv`
   : made-up scores of the two models (ties, infinities, NaN, some missing) as the characters
    `InkRecognizer` reads from them, in order with their score bits. Learning's backups (`parity/learn-backup/`): long-press menus' rows, ops and reasons over every tier, then typing with automatic
@@ -409,7 +409,7 @@ per line.
   (`recognizer`, a character from the scores of two models the platform runs; `HandwritingDecoder` over the
   recognizers' readings, the user's readings through `UserWords::reading`;
   `HandwritingSession`, the readings coming in as the Ink action's, and `InkOver`, handwriting over another
-  session's keys; `session_dump`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
+  session's keys; `session_dump`; `features`, the raster, planes and path the recognizer reads, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,

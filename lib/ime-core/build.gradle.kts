@@ -51,8 +51,6 @@ dependencies {
     // the drawing engine: a theme's look and the keyboards' state in its words (input/scene)
     api(project(":lib:keyboard-scene"))
     testImplementation(libs.junit)
-    // ink-golden.json's strings are past the scene's own reader
-    testImplementation(libs.kotlinx.serialization.json)
 }
 
 tasks.withType<Test>().configureEach {

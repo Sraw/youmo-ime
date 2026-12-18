@@ -221,7 +221,7 @@ goes through the host's panel list (`HostCore`'s `TempModeCandidates`), which ru
 - `QuickPhraseFiles`, version 2 (design 060-quick-input-folders): `mine.mb` is still fcitx's `.mb`, so
   fcitx5 on a computer and older builds read it and the export is the same format: a first line
   `#youmo-quickphrase-v2` and folder lines `【目录】name` (no whitespace: fcitx skips them; read through
-  `QuickPhraseTable.parse(bytes, bare, each)`), entry lines `key｜note content` (the note after a
+  `QuickPhraseTable::parse_with_bare`), entry lines `key｜note content` (the note after a
   full-width bar, its spaces as U+00A0). A key splits from its note at its first character that is
   not visible ASCII (`split`), one `｜` at the note's start dropped and its U+00A0 spaces again,
   the same for version 1 (no first line: a file of before, an old backup, a computer's `.mb`, or one
