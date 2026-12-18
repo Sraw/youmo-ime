@@ -296,7 +296,9 @@ its learning still its own), and handwriting and the tables keep the text before
    pause. Adding to, not replacing, the decoder's score was the measured choice (replacing lost
    2.2 points).
 4. **Present.** `PinyinSession` lists the readings of all the input, then words the start may be;
-   picking a partial one keeps it and reads the rest after it. Committed text becomes the context
+   after the first, those reading more keys go first (`by_keys_read`, last of `place`: the habits, phrases,
+   emoji and 常用词 have placed them, so learned order holds only among those reading as many, and the demoted stay last; tables,
+   strokes and handwriting keep theirs); picking a partial one keeps it and reads the rest after it. Committed text becomes the context
    of what follows; `Predictor` offers next words (联想) until a key is typed. The input keeps a
    cursor (`Action.Cursor` from a tap on the preedit, `Action.Step` from an arrow): keys go in
    and backspace deletes there, and the input is read again whole, as if typed so (the decoder

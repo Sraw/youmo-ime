@@ -22,6 +22,12 @@
 - **预期**：「我们」定下来，留在拼音行的最前面（拼音行是 `我们qu na li`，和 PY-42 的 `你hao` 一样，整句选完才进框，框里还是空的）；剩下的 `qunali` 还在打字状态，候选第一个是「去哪里」或类似的后半句。
 - **JVM**：`PinyinUatTest.theFirstHalfPickedTheRestStillOffered`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### PY-348 [P1] 第一个以外，读的拼音多的词在前
+- **前提**：B0。
+- **操作**：点 t i a n q i b c。
+- **预期**：第一个是整句（「天气不错」一类）；后面两个字的「天气」排在单字「天」前面。
+- **JVM**：`CandidatesReadOnUatTest.afterTheFirstLongerReadingsComeFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
 ### PY-04 [P0] 点别的候选上屏那一个
 - **前提**：B0。
 - **操作**：点 s h i，点候选栏的第三个候选。

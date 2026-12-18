@@ -23,6 +23,16 @@ import org.junit.Test
  */
 class CandidatesReadOnUatTest {
 
+    @Test
+    @Uat("PY-348")
+    fun afterTheFirstLongerReadingsComeFirst() = with(EngineReplay()) {
+        type("tianqibc")
+        assertTrue("first ${candidates.first()}", candidates.first().startsWith("天气"))
+        val word = candidates.indexOf("天气")
+        val one = candidates.indexOf("天")
+        assertTrue("天气 at $word before 天 at $one in $candidates", word in 1 until one)
+    }
+
     private fun HostReplay.send(codes: String) {
         codes.codePoints().forEach { key(EngineReplay.symOf(it)) }
         pause()

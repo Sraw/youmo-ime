@@ -11026,8 +11026,8 @@ h	ynvv	ynkd	ynyb	ynoq	ynjj
 @uptime	1892320
 >next
 =		ni g	1	1	1	1	0	11	5	1		0	0	-1	1	0	-1	0	0
-c	乭	买	乮	乲	乯
-h	jimc	ycgd	kmrr	ynpg	odjk
+c	乲	乭	买	乮	乯
+h	ynpg	jimc	ycgd	kmrr	odjk
 @uptime	1892440
 @at	1771830947957
 >key	g
@@ -11819,19 +11819,19 @@ h
 Q	仆乴p乨		
 Q	丐乴p乨		
 Q	仈乭p乨		
+Q	仁乯	nmod	
 Q	仇	jkld	
 Q	仈	nrdm	
 Q	仆	jncf	
 Q	𠜎	jyse	
-Q	丐	ochs	
 @uptime	2008200
 >next
 =		z n p me	1	1	1	1	0	25	5	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	jkld	nrdm	jncf	jyse	ochs
+c	仁乯	仇	仈	仆	𠜎
+h	nmod	jkld	nrdm	jncf	jyse
 @uptime	2008240
 >key	,
-=	仇npme		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	仁乯pme		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2008590
 @at	1772363337311
 >reset

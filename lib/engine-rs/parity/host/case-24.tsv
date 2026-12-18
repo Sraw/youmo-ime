@@ -259,16 +259,16 @@ c		些i
 c		一i		
 c		亞i		
 c		於		
-c		亭		
 c		二		
-c		京		
-c		七		
 c		些		
 c		一		
 c		亞		
 c		虧		
 c		五		
 c		亍		
+c		亓		
+c		井		
+c		萬		
 e	panel	shi:512; i g:0@7	@-1	@-1	0	1
 e	candidates	38	0	0	0
 c		於i乂		
@@ -277,16 +277,16 @@ c		於i丿
 c		二i丿		
 c		於i乀		
 c		於		
-c		亭		
 c		二		
-c		京		
-c		七		
 c		些		
 c		一		
 c		亞		
 c		虧		
 c		五		
 c		亍		
+c		亓		
+c		井		
+c		萬		
 e	panel	shi:512; i g s:0@9	@-1	@-1	0	1
 e	candidates	38	0	0	0
 c		於i乀亃		
@@ -295,16 +295,16 @@ c		二i乀亃
 c		於i丿亃		
 c		於i乀二		
 c		於		
-c		亭		
 c		二		
-c		京		
-c		七		
 c		些		
 c		一		
 c		亞		
 c		虧		
 c		五		
 c		亍		
+c		亓		
+c		井		
+c		萬		
 = 1
 > select 5
 e	panel	於i g s:0@6	@-1	@-1	0	1

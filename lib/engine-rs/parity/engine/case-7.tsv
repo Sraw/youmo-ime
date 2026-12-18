@@ -1489,8 +1489,8 @@ pm	9-10
 @uptime	89823
 e	engine-cangjie	5	0	1
 =		y j z te jv l z p x o	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	卜弓卜難火	水大田	卜中竹戈	卜難山一	金卜重
+c	人乗	丑	亽	人	丆
+h		卜弓卜難火	水大田	卜中竹戈	卜難山一
 pm	9-10
 @uptime	90042
 e	engine-cangjie	4	0	1
@@ -1624,10 +1624,10 @@ Q	丼世乓乓乑
 Q	丼世乓乑乓		
 Q	丼世乑乓乓		
 Q	丼世乓乍乕		
+Q	丹乛		
 Q	丼	卜一人竹戈	
 Q	丽	卜金山	
 Q	丸	水大大	
-Q	主	金戈難	
 @uptime	98446
 e	engine-cangjie	6	0	1
 =	丼世乓乓乓		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1810,8 +1810,8 @@ h
 @uptime	106474
 e	engine-cangjie	5	0	1
 =		y j o x b e b t l n y	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	卜弓卜難火	水大田	卜中竹戈	卜難山一	金卜重
+c	人乗	丑	亽	人	丆
+h		卜弓卜難火	水大田	卜中竹戈	卜難山一
 e	engine-cangjie	6	0	1
 =	丑乓乵亵世丼世亦世乭人		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	106676
@@ -6236,9 +6236,9 @@ Q	乴仁亲丢	nhyy
 Q	乴仁亲专	nhyh	
 Q	乴仁亲业	nhyz	
 Q	乴仁亲丞	nhyh	
+Q	乲仆	zoz/	
 Q	乴	.vdc	
 Q	乭	.prh	
-Q	买	.vjj	
 @uptime	396056
 e	engine-erbi	6	3	1
 =	乴仁亲业		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0

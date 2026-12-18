@@ -470,12 +470,13 @@ impl<'d> PinyinSession<'d> {
         let (placed_order, demoted) = self.place_demoted(common, &graph, &placed);
         // letters taken off the bar and every key fixed: the letters themselves first, no word to learn
         let spelt = self.column_letters();
-        let shown_order: Vec<Cand> = match &spelt {
+        let mut shown_order: Vec<Cand> = match &spelt {
             None => placed_order.clone(),
             Some(t) => {
                 std::iter::once(as_text(t)).chain(placed_order.iter().filter(|c| c.text != *t).cloned()).collect()
             }
         };
+        by_keys_read(&mut shown_order, |c| demoted.contains(&ById(c.clone())));
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; one not
         // demoted if there is
         let fits = |c: &&Cand| c.end == rest && !holds(&held, c);
@@ -960,10 +961,30 @@ fn lead_of(input: &[u16], from: usize, cursor: usize, is_key: &dyn Fn(u16) -> bo
     }
 }
 
+/// After the first, the candidates reading more keys first: the first (the sentence, a pin) stays where it is, what
+/// was learned orders only those reading as many, and those put back by the user stay after the rest.
+fn by_keys_read(list: &mut [Cand], demoted: impl Fn(&Cand) -> bool) {
+    if let Some((_, rest)) = list.split_first_mut() {
+        rest.sort_by_key(|c| (demoted(c), std::cmp::Reverse(c.end)));
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
     use crate::pinyin::{GroupedShuangpinSegmenter, ShuangpinScheme};
+
+    #[test]
+    fn after_the_first_longer_readings_go_first_and_equal_ones_in_their_order() {
+        let c = |t: &str, end: usize| cand(t.to_string(), end, 0.0, vec![NO_WORD], vec![end]);
+        let mut list = vec![c("天", 4), c("天气不错", 8), c("提", 2), c("天气", 6), c("体", 2), c("天启", 6)];
+        by_keys_read(&mut list, |_| false);
+        let texts: Vec<&str> = list.iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(texts, ["天", "天气不错", "天气", "天启", "提", "体"]);
+        by_keys_read(&mut list, |c| c.text == "天气");
+        let texts: Vec<&str> = list.iter().map(|c| c.text.as_str()).collect();
+        assert_eq!(texts, ["天", "天气不错", "天启", "提", "体", "天气"]);
+    }
 
     #[test]
     fn the_nine_keys_1_is_ing_where_it_ends_a_syllable_and_else_the_separator() {
