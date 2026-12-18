@@ -98,13 +98,13 @@ export default function voiceTest() {
     });
 
     it('the_last_talk_is_a_line_to_screenshot', 0, () => {
-      const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3 };
+      const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 5 };
       const at = new Date(2026, 11, 7, 9, 5);
       expect(voiceLastLine(at, 4230, 12040, '松手', cpu)).assertEqual(
-        '12月7日 09:05 · 说话 4.2 s · 松手到出字 12.0 s · 线程 1 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3');
+        '12月7日 09:05 · 说话 4.2 s · 松手到出字 12.0 s · 线程 1 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 5');
       const unread: VoiceCpu = { threads: 1, allowed: '0-3', mhz: '', qos: -1 };
       expect(voiceLastLine(at, 900, -1, '点停', unread)).assertEqual(
-        '12月7日 09:05 · 说话 0.9 s · 点停到出字 没出字 · 线程 1 · 允许的核 0-3（主频读不到） · qos 读不到');
+        '12月7日 09:05 · 说话 0.9 s · 点停到出字 没出字 · 线程 1 · 允许的核 0-3（主频读不到） · qos 没设上');
       expect(voiceLastLine(at, 900, 350, '停下', null)).assertEqual('12月7日 09:05 · 说话 0.9 s · 停下到出字 0.3 s · 线程和核没读到');
     });
 
