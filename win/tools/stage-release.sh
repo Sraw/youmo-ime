@@ -35,6 +35,13 @@ fi
 build_x86 -p youmo-tip "${diag[@]}"
 cp "$own/"{youmo-engine,youmo-settings,youmo-setup}.exe "$dir/"
 cp "$x86/youmo_tip.dll" "$dir/youmo_tip_x86.dll"
+if [ ${#diag[@]} -eq 0 ]; then
+    # a release writes no log and exports nothing: what only a log line or the export has is not in it
+    if grep -l -a -e 'PANIC at' -e 'diagnosis exported' -e 'CRASH ' "$dir/"*.{exe,dll} >&2; then
+        echo "a release with a test build's logs in it" >&2
+        exit 1
+    fi
+fi
 python3 -I "$win/tools/release_keys.py" "$dir/youmo-engine.exe" "$dir/"*.{exe,dll}
 lend "$dir"
 if [ ${#diag[@]} -gt 0 ]; then

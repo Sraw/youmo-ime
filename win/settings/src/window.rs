@@ -66,6 +66,10 @@ fn system(began: State<'_, Began>) -> Json {
 /// A test build's logs and state into a zip on the desktop; its name, or the error.
 #[tauri::command(async)]
 fn diagnosis(engine: State<'_, Engine>) -> Json {
+    // a test build's alone; a release's page has no button, and the call is refused all the same
+    if !youmo_win_common::diag::ON {
+        return json!({"error": "diagnosis", "why": "not in this build"});
+    }
     match crate::diagnosis::export(&engine) {
         Ok(path) => {
             let _ = Command::new("explorer.exe").arg(format!("/select,{}", path.display())).spawn();
