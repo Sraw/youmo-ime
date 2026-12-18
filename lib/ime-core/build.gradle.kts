@@ -82,7 +82,7 @@ kover {
     reports {
         verify {
             rule("line coverage, whole module") {
-                minBound(78)
+                minBound(77)
             }
         }
     }

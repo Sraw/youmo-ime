@@ -22,6 +22,7 @@ mod floating_door;
 mod guide_door;
 mod hardware_door;
 mod host;
+mod ink_door;
 mod jni_door;
 mod keys_door;
 mod listener;
