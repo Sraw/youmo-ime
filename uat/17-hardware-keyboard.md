@@ -720,3 +720,61 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：没有 WebView2 运行时的 Windows。
 - **操作**：装好，等设置窗口；点「确定」，再来一次点「取消」。
 - **预期**：说明缺什么、为什么要；点「确定」用浏览器打开微软的下载页；输入法已经在列表里，引擎已经开着。
+
+### HK-W72 [P0] Windows：别的用户在 `\Youmo` 里放了任务，卸载照样做完，引擎照样起来
+- **前提**：B0-Windows（用安装包装的）；另有一个标准用户 B。
+- **操作**：以 B 的身份 `schtasks /create /tn \Youmo\x /tr notepad /sc once /st 23:59`，再以 B 的身份建 `\Youmo\Engine-<另一个用户的 SID>`（principal 写 B）；装一遍；登录那个用户打字；卸载。
+- **预期**：装好后 `Engine-<那个用户>` 的运行身份是那个用户本人，B 改不了也删不了它；那个用户登录后引擎自己起来、能打中文；卸载做完，`\Youmo` 文件夹和里面 B 放的任务都没有了，应用列表里也没有了。
+- **Rust**：youmo-win-common 的 `task::tests::every_task_in_the_folder_goes_with_it_whoever_made_it`、`only_a_users_sid_is_one_a_task_is_made_for`（在 Windows 上）。
+
+### HK-W73 [P0] Windows：注册表少了东西、任务计划程序停着，卸载照样做完
+- **前提**：B0-Windows（用安装包装的）。
+- **操作**：删掉 `HKLM\SOFTWARE\WOW6432Node\Microsoft\CTF\TIP`（先导出备份），卸载。重装，再 `sc stop Schedule`（停不了就在服务里禁用后重启）后卸载。
+- **预期**：两次都做完：应用列表、开始菜单、`Program Files\Youmo`（重启后）、`HKLM\SOFTWARE\Youmo` 都没有了；任务计划程序恢复后 `\Youmo` 也删得掉。
+
+### HK-W74 [P0] Windows：任务计划程序不能用时安装，说明原因、什么都不改
+- **前提**：干净的 Windows，或装着旧版本；任务计划程序服务停着。
+- **操作**：装新版本。
+- **预期**：安装程序说「任务计划程序没有在运行」和怎么办；`Program Files\Youmo` 里没有新文件夹，应用列表、登记的输入法、`HKLM\SOFTWARE\Youmo` 和原来一样（装着旧版本时旧版本照常能打字）。
+
+### HK-W75 [P0] Windows：装回旧版本可以，低于下限的说明要装哪个
+- **前提**：B0-Windows（用安装包装的 0.8.0-test.2 或更新）。
+- **操作**：装 test.1，再装回新版本；把 `HKLM\SOFTWARE\Youmo` 的 `Floor` 改成比安装包新的版本（如 `0.8.0.999`，`FloorName` 写 `0.8.0-test.999`），装同一个安装包。
+- **预期**：第一次装回旧版、再升级都照常，词和设置在；第二次一开始就说「请装 0.8.0-test.999 或更新的版本」，什么都不改。
+- **Rust**：youmo-setup 的 `version::tests::a_release_comes_after_its_tests_and_before_the_next`。
+
+### HK-W76 [P0] Windows：卸载后不重启马上重装，再重启
+- **前提**：B0-Windows（用安装包装的）；记事本开着、打过字。
+- **操作**：卸载（不勾选）；不重启，马上装同一个安装包；打字；重启，再打字。
+- **预期**：重装后马上能打字；重启后输入法还在，任务栏的图标还是输入法的图标（不变成「简体」两个字），`Program Files\Youmo` 里新装的文件夹和 `icon.ico` 都在。
+
+### HK-W77 [P0] Windows：32 位程序在装好后能打字
+- **前提**：x64 的 Windows，用安装包装好。
+- **操作**：开一个 32 位程序（如 `C:\Windows\SysWOW64\notepad.exe` 不行时用 `SysWOW64\write.exe` 或任何 32 位的程序），Win+空格 切到幽默输入法，打 n i h a o 空格。
+- **预期**：出「你好」；任务管理器里这个程序加载的是 `youmo_tip_x86.dll`。
+
+### HK-W78 [P0] Windows：引擎不以系统或服务的账户运行
+- **前提**：B0-Windows。
+- **操作**：管理员建一个以 SYSTEM 运行 `youmo-engine.exe` 的任务并运行（`schtasks /create /ru SYSTEM ...`）；看结果，删掉这个任务。
+- **预期**：引擎马上退出（任务的上次结果是 1），没有弹框，普通用户的引擎不受影响。
+
+### HK-W79 [P1] Windows：两个用户同时登录时升级
+- **前提**：B0-Windows（用安装包装的旧一个版本），两个用户都启用过输入法、都学过词，都登录着（快速切换用户）。
+- **操作**：在一个用户里装新版本；切到另一个用户打字。
+- **预期**：两个用户各自的旧引擎自己结束，各自用新版本接着打字，词都在；没有谁的进程被另一个用户结束。
+
+### HK-W80 [P1] Windows：Windows 10 21H2 上装好、打字
+- **前提**：干净的 Windows 10 21H2（x64）。
+- **操作**：照 HK-W65 装好、导入文字包、打字；没有 WebView2 时按 HK-W71。
+- **预期**：和 Windows 11 一样；arm64 的安装包在 Windows 10 上说要 Windows 11，什么都不改。
+
+### HK-W81 [P1] Windows：测试版导出诊断信息
+- **前提**：测试版（版本号带 `test`），打过一些字。
+- **操作**：点设置首页的 **导出诊断信息**；再从开始菜单的 **幽默输入法 导出诊断信息** 来一次；解开 zip。
+- **预期**：桌面上各多一个 `幽默输入法诊断信息-<时间>.zip`，资源管理器选中它；里面有 `info.txt`（版本、Windows 版本、处理器、登记的输入法、计划任务）、`logs/` 和 `setup-logs/`；搜不到打过的任何一个字或拼音。正式版没有这个按钮和开始菜单项。
+
+### HK-W82 [P1] Windows：学习记录读不全时首页说一句
+- **前提**：B0-Windows，学过词。
+- **操作**：结束引擎，在 `%LOCALAPPDATA%\Youmo\engine\learn.log` 末尾改坏几个字节，打开设置。
+- **预期**：首页「学到的词」一行说有读不出来的内容、原文件另存了一份，读得出的词照常出；再打开设置还说，直到引擎重新打开。
+- **Rust**：youmo-desk 的 `manage::tests::learning_that_does_not_read_in_full_is_said_for_as_long_as_the_engine_runs`。
