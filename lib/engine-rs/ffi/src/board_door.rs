@@ -862,7 +862,8 @@ unsafe extern "system" fn return_action(env: *mut JNIEnv, _: jclass, t: jintArra
     }
 }
 
-/// [return_sends] in [package]'s field: the action's id, -1 Return as a keyboard's, Long.MIN_VALUE none; of no board.
+/// [return_sends] in [package]'s field: the action's id, 1 << 32 (no id) Return as a keyboard's, Long.MIN_VALUE none; of
+/// no board.
 ///
 /// # Safety
 /// [env] the calling thread's; [t] as [traits], [package] a live String.
@@ -873,7 +874,7 @@ unsafe extern "system" fn return_sends_door(env: *mut JNIEnv, _: jclass, t: jint
     let package = String::from_utf16_lossy(&unsafe { units(env, package) });
     match return_sends(&t, &package) {
         None => jlong::MIN,
-        Some(ReturnSend::Key) => -1,
+        Some(ReturnSend::Key) => 1 << 32,
         Some(ReturnSend::Action(id)) => id as jlong,
     }
 }

@@ -19,7 +19,7 @@ import org.mechdancer.dependency.manager.ManagedHandler
 import org.mechdancer.dependency.manager.managedHandler
 import org.mechdancer.dependency.manager.must
 
-/** From the same decision as what the key does ([RustEditing.onReturn]), so the icon and label cannot name another action. */
+/** From the same decisions as what the key does ([RustEditing.onReturn], [RustEditing.returnSends]), so the icon and label cannot name another action. */
 data class ReturnKeyAppearance(
     @DrawableRes val icon: Int,
     @StringRes val labelRes: Int,
@@ -55,11 +55,13 @@ class ReturnKeyDrawableComponent :
             else -> null
         }
 
-        /** [enterSends]: 回车直接发送 on, whose send ([RustEditing.returnSends]) the key shows over a new line. */
+        /** [enterSends]: 回车直接发送 on, whose declared send the key shows over a new line; a hardware Return may still type one, so not that. */
         fun appearanceFromEditorInfo(info: EditorInfo, enterSends: Boolean = false): ReturnKeyAppearance {
             val traits = info.toEditorTraits()
-            if (enterSends && RustEditing.returnSends(traits, info.packageName.orEmpty()) != null) {
-                return appearanceOfAction(EditorInfo.IME_ACTION_SEND)!!
+            val send = if (enterSends) RustEditing.returnSends(traits, info.packageName.orEmpty()) else null
+            if (send is EditorKeyPolicy.ReturnSend.Action) {
+                val generic = appearanceOfAction(EditorInfo.IME_ACTION_SEND)!!
+                return if (traits.customActionId != null) generic.copy(customLabel = info.actionLabel) else generic
             }
             return when (val action = RustEditing.onReturn(traits)) {
                 EditorKeyPolicy.ReturnAction.SendEnter -> ReturnKeyAppearance.Enter

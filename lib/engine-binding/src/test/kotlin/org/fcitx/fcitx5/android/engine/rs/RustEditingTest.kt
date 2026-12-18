@@ -478,6 +478,11 @@ class RustEditingTest {
         )
         assertEquals(null, RustEditing.returnSends(lines, "com.example.notes"))
         assertEquals("Return sends already", null, RustEditing.returnSends(lines.copy(imeAction = 4), "com.tencent.mm"))
+        // an app's own action id may be any int, -1 too: not read as the hardware Return
+        assertEquals(
+            EditorKeyPolicy.ReturnSend.Action(-1),
+            RustEditing.returnSends(lines.copy(sends = true, customActionId = -1, noEnterAction = true), "any"),
+        )
     }
 
     @Test

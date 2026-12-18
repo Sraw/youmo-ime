@@ -58,9 +58,10 @@ object EditorKeyPolicy {
 
     /** How Return sends under 回车直接发送 where it would type a new line (youmo-board's `ReturnSend`). */
     sealed interface ReturnSend {
+        /** The field's own declared send: the key shows it. */
         data class Action(val actionId: Int) : ReturnSend
 
-        /** Return as a hardware keyboard's. */
+        /** Return as a hardware keyboard's: sends where the app takes it, else a new line, so the key keeps its Return. */
         data object Key : ReturnSend
     }
 

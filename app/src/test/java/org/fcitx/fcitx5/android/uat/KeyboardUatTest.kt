@@ -519,7 +519,7 @@ class KeyboardUatTest {
                     assertEquals("", h.field.text.toString())
                     h.close()
                 },
-                "a known chat declaring nothing: Return as a keyboard's" to {
+                "a known chat declaring nothing: Return as a keyboard's, the key still Return" to {
                     val h = harness().start(lines, packageName = "com.tencent.mm")
                     val keys = mutableListOf<KeyEvent>()
                     h.field.setOnKeyListener { _, code, event ->
@@ -527,12 +527,12 @@ class KeyboardUatTest {
                         if (keyboard) keys += event
                         keyboard
                     }
-                    h.tap(h.describedKey(s(R.string.a11y_key_action_send)))
+                    h.tap(h.describedKey(s(R.string.a11y_key_enter)))
                     returnLetThrough(h)
                     assertEquals(listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP), keys.map { it.action })
                     assertEquals("", h.field.text.toString())
                     // holding Return still breaks the line, a soft Shift+Enter the chat leaves alone
-                    h.press(h.describedKey(s(R.string.a11y_key_action_send)))
+                    h.press(h.describedKey(s(R.string.a11y_key_enter)))
                     h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
                     h.release()
                     h.after(100)

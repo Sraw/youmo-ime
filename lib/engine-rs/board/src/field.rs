@@ -104,42 +104,32 @@ pub fn newline_commits(traits: &EditorTraits) -> bool {
 /// How Return sends under 回车直接发送 where [on_return] would type a new line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReturnSend {
-    /// The field's own action, declared but kept off Return (`actionSend|flagNoEnterAction`, Android's SMS apps).
+    /// The field's own send, declared but kept off Return (`actionSend|flagNoEnterAction`, Android's SMS apps): sure
+    /// to send, so the key shows Send.
     Action(i32),
-    /// Return as a hardware keyboard's: apps that declare no action send on that key, as with a keyboard attached.
+    /// Return as a hardware keyboard's: an app that sends on that key sends, any other types a new line, so the key
+    /// keeps its Return.
     Key,
 }
 
 /// Android's `IME_ACTION_SEND`.
 pub const ACTION_SEND: i32 = 4;
 
-/// Apps whose chat box declares no send yet sends on [ReturnSend::Action] (Telegram's editor-action listener takes
-/// SEND whatever it declared).
-const SEND_BY_ACTION: &[&str] =
-    &["org.telegram.messenger", "org.telegram.messenger.web", "org.telegram.messenger.beta"];
+/// Apps whose chat box declares nothing (Return a new line), told the hardware keyboard's Return. Not Telegram: its
+/// boxes take no such key without its own 回车发送, which declares Send.
+const SEND_BY_KEY: &[&str] = &["com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.minihd.qq"];
 
-/// Apps whose chat box declares nothing (Return a new line) and sends on a keyboard's Return.
-const SEND_BY_KEY: &[&str] = &["com.tencent.mm", "com.tencent.mobileqq"];
-
-/// 回车直接发送: how Return sends in a chat whose Return types a new line, of the app [package]; `None` keeps
-/// [on_return]'s. Only a box of several lines of plain text that says it is a chat (a send kept off Return, a short
-/// message's) or is a known app's; never a terminal's, a password's, a search's or a number's. The keyboard's 换行
-/// ([newline_commits]) still breaks the line there.
+/// 回车直接发送: how Return sends in a box of several lines of plain text whose Return types a new line, of the app
+/// [package]; `None` keeps [on_return]'s. A send the field declares, else a hardware Return in a known chat app's box or
+/// a short message's; never a terminal's. The keyboard's 换行 ([newline_commits]) still breaks the line there.
 pub fn return_sends(traits: &EditorTraits, package: &str) -> Option<ReturnSend> {
+    // plain text is no number, password, mail or address; a terminal's is checked as well, never to send there
     let lines = traits.is_multi_line && traits.is_plain_text;
-    if !lines
-        || traits.is_raw_key_input
-        || traits.is_search
-        || traits.is_number
-        || on_return(traits) != ReturnAction::SendEnter
-    {
+    if !lines || traits.is_raw_key_input || traits.is_search || on_return(traits) != ReturnAction::SendEnter {
         return None;
     }
     if traits.sends {
-        return Some(ReturnSend::Action(traits.custom_action_id.unwrap_or(ACTION_SEND)));
-    }
-    if SEND_BY_ACTION.contains(&package) {
-        Some(ReturnSend::Action(ACTION_SEND))
+        Some(ReturnSend::Action(traits.custom_action_id.unwrap_or(ACTION_SEND)))
     } else if SEND_BY_KEY.contains(&package) || traits.is_short_message {
         Some(ReturnSend::Key)
     } else {
@@ -246,23 +236,22 @@ mod tests {
         assert_eq!(return_sends(&labelled, "any"), Some(ReturnSend::Action(4)));
         assert_eq!(return_sends(&lines, "com.tencent.mm"), Some(ReturnSend::Key));
         assert_eq!(return_sends(&lines, "com.tencent.mobileqq"), Some(ReturnSend::Key));
-        assert_eq!(return_sends(&lines, "org.telegram.messenger"), Some(ReturnSend::Action(4)));
         assert_eq!(
             return_sends(&EditorTraits { is_short_message: true, ..lines.clone() }, "any"),
             Some(ReturnSend::Key)
         );
-        // a note's lines in an app not known: Return stays a new line
+        // a note's lines in an app not known, Telegram's too: Return stays a new line
         assert_eq!(return_sends(&lines, "com.example.notes"), None);
-        // Return already sends (QQ with its own 回车发送), searches, or is no field of text lines
+        assert_eq!(return_sends(&lines, "org.telegram.messenger"), None);
+        // Return already sends (QQ with its own 回车发送), searches, or is no box of text lines
         let qq = EditorTraits { sends: true, ime_action: Some(4), is_plain_text: true, ..Default::default() };
         let rows = [
             ("sends already", EditorTraits { ime_action: Some(4), ..lines.clone() }),
             ("one line that sends", qq),
             ("one line", EditorTraits { is_plain_text: true, ..Default::default() }),
+            // a terminal reporting lines of text still gets its raw Return
             ("terminal", EditorTraits { is_raw_key_input: true, ..lines.clone() }),
-            ("password", EditorTraits { is_multi_line: true, is_password: true, ..Default::default() }),
             ("search", EditorTraits { is_search: true, no_enter_action: true, ime_action: Some(3), ..lines.clone() }),
-            ("email", EditorTraits { is_multi_line: true, is_email: true, ..Default::default() }),
         ];
         for (name, traits) in rows {
             assert_eq!(return_sends(&traits, "com.tencent.mm"), None, "{name}");

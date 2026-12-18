@@ -394,7 +394,7 @@
     <string name="clipboard_move_used_first_summary">Entries pasted from Recent (also from the bar\'s suggestion and Split into words) go to the top. Off: ordered by when they were copied.</string>
     <string name="auto_pairs">Type brackets and quotes in pairs</string>
     <string name="enter_sends">Return sends in chats</string>
-    <string name="enter_sends_summary">In a chat box where Return starts a new line (WeChat, QQ, Telegram, text messages), Return sends instead and shows Send. Hold Return for a new line. While pinyin is typed, Return still enters the letters first</string>
+    <string name="enter_sends_summary">Only in a box of several lines where Return starts a new line. A box with its own Send (text messages): Return sends and shows Send. WeChat, QQ and short-message boxes: Return goes as a hardware keyboard\'s, sent where the app sends on it, still a new line where it does not (the key keeps its Return). Hold Return for a new line; letters being typed are entered by the first Return</string>
     <string name="calculation_replaces_sum">Tapping a sum\'s result replaces the sum</string>
     <string name="double_space">Double-tap space types</string>
     <string name="double_space_summary">In the Chinese input methods, a second tap of the space right after the first types this instead (English always types a full stop)</string>

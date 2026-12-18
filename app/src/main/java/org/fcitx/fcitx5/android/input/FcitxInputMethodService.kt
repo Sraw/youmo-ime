@@ -886,12 +886,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun sendKeyboardEnter() {
         val ic = currentInputConnection ?: return
         val t = SystemClock.uptimeMillis()
-        val scancode = ScancodeMapping.keyCodeToScancode(KeyEvent.KEYCODE_ENTER)
         for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
-            ic.sendKeyEvent(
-                KeyEvent(t, t, action, KeyEvent.KEYCODE_ENTER, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode,
-                    KeyEvent.FLAG_KEEP_TOUCH_MODE, InputDevice.SOURCE_KEYBOARD),
-            )
+            sendKeyEvent(ic, action, KeyEvent.KEYCODE_ENTER, 0, t, flags = KeyEvent.FLAG_KEEP_TOUCH_MODE, source = InputDevice.SOURCE_KEYBOARD)
         }
     }
 
@@ -1126,9 +1122,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun sendKeyEvent(
         ic: InputConnection?, action: Int, code: Int, metaState: Int, downTime: Long, eventTime: Long = downTime,
         scancode: Int = ScancodeMapping.keyCodeToScancode(code),
+        flags: Int = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE,
+        source: Int = InputDevice.SOURCE_UNKNOWN,
     ) {
-        val flags = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
-        ic?.sendKeyEvent(KeyEvent(downTime, eventTime, action, code, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode, flags))
+        ic?.sendKeyEvent(KeyEvent(downTime, eventTime, action, code, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode, flags, source))
     }
 
     private fun sendDownKeyEvent(eventTime: Long, keyEventCode: Int, metaState: Int = 0) {

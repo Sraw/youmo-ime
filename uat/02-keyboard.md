@@ -1240,7 +1240,7 @@
 ### KB-470 [P1] 回车键直接发送：回车本来换行的聊天框里点回车发送，长按换行
 - **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
 - **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。
-- **预期**：两个聊天框里回车键显示发送图标（读屏读「发送」）；点回车发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
-- **真机才能测**：微信、QQ（没开它们自己的「回车发送」）、Telegram 的聊天框：点回车发送、长按换行。微信、QQ 里输入法发的是和实体键盘一样的回车（不带软键盘标记），Telegram 里执行「发送」动作；这三个还没在真机上试过。
-  - 2026-12-18 模拟器（Android 16，feat/enter-sends 调试包，导入文字包 v3）：开着时两个聊天框打 nihao 回车键是回车箭头，第一下回车上屏「nihao」，空着时回车键是发送图标，第二下发出、框清空（`chat_lines_send` 记 actionId=4，`chat_lines_key` 记 `send`「nihao」）；长按回车松开是换行（Shift+回车），接着点回车把两行一起发出。关着时两个框点回车都是换行、回车键是回车箭头。
-- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`；设备上看一遍（冒烟）。
+- **预期**：`chat_lines_send` 的回车键显示发送图标（读屏读「发送」）；`chat_lines_key` 的回车键还是回车箭头（发的是实体键盘的回车，应用认不认看不出来）。两个框点回车都发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
+- **真机才能测**：微信、QQ（没开它们自己的「回车发送」）的聊天框：点回车发送（输入法发的是和实体键盘一样的回车，不带软键盘标记）、长按换行，回车键是回车箭头；朋友圈、收藏笔记、QQ 空间这类不是聊天的多行框：点回车换行、不发出任何东西。Telegram 不在名单里：关着它自己的「回车发送」时照样换行，开着时（框声明发送）本来就发送。还没在真机上试过。
+  - 2026-12-18 模拟器（Android 16，feat/enter-sends 998f76d95 的调试包，导入文字包 v3；那一版 `chat_lines_key` 的回车键也显示发送图标，后来改成回车箭头，这一点由 JVM 断言）：开着时两个聊天框打 nihao 时回车键是回车箭头，第一下回车上屏「nihao」，第二下发出、框清空（`chat_lines_send` 记 actionId=4，`chat_lines_key` 记 `send`「nihao」）；长按回车松开是换行（Shift+回车），接着点回车把两行一起发出。关着时两个框点回车都是换行、回车键是回车箭头。
+- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。

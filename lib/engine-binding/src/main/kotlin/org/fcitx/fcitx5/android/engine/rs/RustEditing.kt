@@ -746,6 +746,9 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         private const val CODE_PLACE = 3
         private const val CODE_PLACE_IN_FIELD = 4
 
+        /** board_door.rs' Key: past any action id. */
+        private const val RETURN_SENDS_KEY = 1L shl 32
+
         /** What Enter does in a field of [traits]; a plain Enter where the library did not load. */
         fun onReturn(traits: EditorTraits): EditorKeyPolicy.ReturnAction {
             val action = try {
@@ -769,7 +772,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             }
             return when (send) {
                 Long.MIN_VALUE -> null
-                -1L -> EditorKeyPolicy.ReturnSend.Key
+                RETURN_SENDS_KEY -> EditorKeyPolicy.ReturnSend.Key
                 else -> EditorKeyPolicy.ReturnSend.Action(send.toInt())
             }
         }
