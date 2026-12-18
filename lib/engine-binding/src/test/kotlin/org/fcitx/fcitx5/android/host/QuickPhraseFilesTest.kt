@@ -10,8 +10,10 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
-/** `mine.mb` and `mine.used` of version 2: notes, folders, the old files read. */
+/** `mine.mb` and `mine.used` of version 2 (the Rust host's): notes, folders, the old files read. */
 class QuickPhraseFilesTest {
+
+    private val header = "#youmo-quickphrase-v2"
 
     private val baidu = QuickPhraseEntry("#wz", "www.baidu.com", "百度")
     private val sina = QuickPhraseEntry("#wz", "www.sina.com.cn", "新浪", folder = "网址")
@@ -32,12 +34,12 @@ class QuickPhraseFilesTest {
         assertEquals(emptyList<String>(), mine.folders)
         assertEquals(listOf(home), mine.entries.filter { it.keyless })
         // the rule, and that version 1 keeps whatever follows as it is
-        assertEquals("a1-" to "中b c", QuickPhraseFiles.split("a1-中b c"))
-        assertEquals("abc" to "", QuickPhraseFiles.split("abc"))
+        assertEquals(listOf(QuickPhraseEntry("a1-", "v", "中b")), QuickPhraseFiles.parseMine("a1-中b v\n".toByteArray()))
+        assertEquals(listOf(QuickPhraseEntry("abc", "v")), QuickPhraseFiles.parseMine("abc v\n".toByteArray()))
         // one bar dropped, whichever version: a file of now a build before rewrote has no version line
-        assertEquals("a" to "x", QuickPhraseFiles.split("a｜x"))
-        assertEquals("a" to "｜x", QuickPhraseFiles.split("a｜｜x"))
-        assertEquals("a" to "x y", QuickPhraseFiles.split("a｜x\u00a0y"))
+        assertEquals("x", QuickPhraseFiles.parseMine("a｜x v\n".toByteArray()).single().note)
+        assertEquals("｜x", QuickPhraseFiles.parseMine("a｜｜x v\n".toByteArray()).single().note)
+        assertEquals("x y", QuickPhraseFiles.parseMine("a｜x\u00a0y v\n".toByteArray()).single().note)
         // an old key and content the same as another's but for its Chinese tail stays two entries
         val twins = "#wz百度 x\n#wz新浪 x\n"
         assertEquals(2, QuickPhraseFiles.parseMine(twins.toByteArray()).size)
@@ -50,7 +52,7 @@ class QuickPhraseFilesTest {
         val entries = listOf(baidu, sina, home, gh, spaced)
         val text = QuickPhraseFiles.formatMine(entries, listOf("网址", "空的"))
         assertEquals(
-            QuickPhraseFiles.HEADER + "\n" +
+            header + "\n" +
                 "#wz｜百度 www.baidu.com\n" +
                 "｜地址 \"北京市海淀区\\n3 号楼\"\n" +
                 "【目录】网址\n" +
@@ -97,10 +99,9 @@ class QuickPhraseFilesTest {
     @Uat("QU-26", "QU-27")
     fun version2ReadsCrLfLinesABomAndBarsOrFolderMarksInsideContent() {
         val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
-        val crlf = QuickPhraseFiles.HEADER + "\r\n【目录】网址\r\n#wz｜百度 www.baidu.com\r\n"
+        val crlf = header + "\r\n【目录】网址\r\n#wz｜百度 www.baidu.com\r\n"
         for (bytes in listOf(crlf.toByteArray(), bom + crlf.toByteArray())) {
-            val read = QuickPhraseFiles.parse(bytes)
-            assertTrue(read.v2)
+            val read = QuickPhraseFiles.readMine(bytes)
             assertEquals(listOf("网址"), read.folders)
             assertEquals(listOf(baidu.copy(folder = "网址")), read.entries)
         }
@@ -109,7 +110,23 @@ class QuickPhraseFilesTest {
         val text = QuickPhraseFiles.formatMine(inside)
         assertEquals(QuickPhraseMine(inside, emptyList()), QuickPhraseFiles.readMine(text.toByteArray()))
         // a folder line of a name that cannot be one (a shelf's): its entries in none
-        val shelf = QuickPhraseFiles.readMine((QuickPhraseFiles.HEADER + "\n【目录】全部\nk v\n").toByteArray())
+        val shelf = QuickPhraseFiles.readMine((header + "\n【目录】全部\nk v\n").toByteArray())
         assertEquals(QuickPhraseMine(listOf(QuickPhraseEntry("k", "v")), emptyList()), shelf)
+    }
+
+    // Notepad's BOM is no part of a key; the same key in another case is the same entry
+    @Test
+    fun mineFileDropsABomTooLongContentAndCaseOnlyDuplicates() {
+        val gh = QuickPhraseEntry("gh", "https://github.com/Sraw/youmo-ime")
+        val hi = QuickPhraseEntry("Hi", "你好")
+        val addr = QuickPhraseEntry("addr", "北京市海淀区\n3 号楼 502")
+        val bom = byteArrayOf(0xEF.toByte(), 0xBB.toByte(), 0xBF.toByte())
+        val long = QuickPhraseEntry("long", "x".repeat(QuickPhraseBook.MAX_CONTENT + 1))
+        val text = QuickPhraseFiles.formatMine(listOf(gh, hi, hi.copy(key = "HI"), long, addr)).toByteArray()
+        assertEquals(listOf(gh, hi, addr), QuickPhraseFiles.parseMine(bom + text))
+        assertTrue(hi.sameAs(hi.copy(key = "hI")))
+        assertFalse(hi.sameAs(hi.copy(content = "您好")))
+        // the list of such a file has the first alone, the one used last first
+        assertEquals(listOf(addr, hi), QuickPhraseFiles.ordered(listOf(hi, hi.copy(key = "HI"), addr), mapOf(addr to 5L)))
     }
 }

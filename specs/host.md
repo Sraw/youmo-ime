@@ -237,7 +237,8 @@ goes through the host's panel list (`HostCore`'s `TempModeCandidates`), which ru
   limit) are left out, and so are gone from the file at its next write; the entries are written
   grouped by folder (none first, then the folders in order, an empty one a line alone). The app's
   `QuickPhraseManager` writes both files whole under one lock (page and keyboard both write), and
-  finds the keyboard's entry (used, deleted) by key, note and content, its folder aside.
+  finds the keyboard's entry (used, deleted) by key, note and content, its folder aside. The app reads, orders, writes
+  and checks them through engine-binding's `QuickPhraseFiles`, `quickphrase_book.rs`'s `files` (none of it in Kotlin).
   `HostCore.refreshQuickPhrase` (after `reloadConfig`) shows an open quick input's list again from
   the new book, so an entry deleted from its card goes at once.
 - `QuickPhraseTable` (`quickphraseprovider.cpp:29-104`): `data/QuickPhrase.mb` from the first

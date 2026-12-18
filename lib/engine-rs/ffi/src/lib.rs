@@ -34,6 +34,7 @@ mod pack_door;
 mod panel_door;
 mod policy_door;
 mod popup_door;
+mod quickphrase_door;
 mod replay_door;
 mod scene;
 mod scene_door;

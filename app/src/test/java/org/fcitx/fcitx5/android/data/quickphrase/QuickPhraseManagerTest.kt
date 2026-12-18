@@ -176,9 +176,9 @@ class QuickPhraseManagerTest {
         val home = QuickPhraseEntry("", "北京", "地址")
         assertEquals(listOf(sina, baidu, home), QuickPhraseManager.load(dir))
         // nothing written by a read
-        assertFalse(File(dir, "mine.mb").readText().startsWith(QuickPhraseFiles.HEADER))
+        assertFalse(File(dir, "mine.mb").readText().startsWith("#youmo-quickphrase-v2"))
         QuickPhraseManager.put(home, home.copy(key = "dz"), now = 3, dir = dir)
-        assertTrue(File(dir, "mine.mb").readText().startsWith(QuickPhraseFiles.HEADER + "\n#wz｜百度 www.baidu.com\n"))
+        assertTrue(File(dir, "mine.mb").readText().startsWith("#youmo-quickphrase-v2" + "\n#wz｜百度 www.baidu.com\n"))
         assertTrue(File(dir, "mine.used").readText().startsWith("#youmo-quickphrase-used-v2" + "\n"))
         assertEquals(listOf(sina, home.copy(key = "dz"), baidu), QuickPhraseManager.load(dir))
         // the keyboard's use from before the write is still found
@@ -217,7 +217,7 @@ class QuickPhraseManagerTest {
         // the export keeps folders; desktop fcitx5 reads its keys
         QuickPhraseManager.put(null, QuickPhraseEntry("#wz", "www.baidu.com", "百度", "网址"), now = 7, dir = dir)
         assertEquals(
-            QuickPhraseFiles.HEADER + "\n" + "gh https://github.com\n" + "addr \"北京\\n3 号楼 \\\"502\\\"\"\n" + "【目录】空的\n【目录】网址\n#wz｜百度 www.baidu.com\n",
+            "#youmo-quickphrase-v2" + "\n" + "gh https://github.com\n" + "addr \"北京\\n3 号楼 \\\"502\\\"\"\n" + "【目录】空的\n【目录】网址\n#wz｜百度 www.baidu.com\n",
             QuickPhraseManager.export(dir),
         )
     }
