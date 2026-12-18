@@ -386,6 +386,22 @@ fn a_backup_says_which_settings_it_lacks() {
 }
 
 #[test]
+fn a_phones_luan17_shows_as_what_is_typed_with_and_stays_in_the_file() {
+    let root = scratch("manage-luan17");
+    fs::write(root.join("settings.json"), r#"{"ShuangpinProfile": "Luan17"}"#).unwrap();
+    let mut e = Engine::open(&root);
+    assert_eq!(e.is("ShuangpinProfile"), json!("Xiaohe"));
+    assert_eq!(e.is("Prediction"), json!(false), "a desk's own default");
+    e.ok(json!({"do": "settings.set", "values": {"PageSize": 9}}));
+    let file = fs::read_to_string(root.join("settings.json")).unwrap();
+    assert!(file.contains("Luan17") && file.contains("PageSize"), "{file}");
+    let ours = root.join("ours.zip");
+    e.ok(json!({"do": "backup.export", "path": ours}));
+    assert_eq!(values(&ours)["ShuangpinProfile"], json!("Luan17"), "back to a phone as it was");
+    e.close();
+}
+
+#[test]
 fn a_theme_is_asked_about_put_in_shown_and_removed() {
     let root = scratch("manage-theme");
     let mut e = Engine::open(&root);

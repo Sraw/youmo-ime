@@ -81,7 +81,11 @@ export const OWN = {
   keys_list: ['所有快捷键', 'All shortcuts'],
   key_mode: ['切换中英', 'Chinese and English'],
   key_mode_system: ['切换中英（系统的快捷键，一直能用）', 'Chinese and English (Windows’ own, always on)'],
-  key_next: ['换下一个输入法', 'The next input method'],
+  key_next: ['换到下一个输入法：幽默自己的，按「输入法」里的顺序，跳过没开的', 'Youmo’s next input method, in the order under Input methods, skipping those that are off'],
+  // a computer's keyboard is the only one there is: no 「实体键盘」 to tell it from
+  shortcuts: ['快捷键', 'Shortcuts'],
+  shortcuts_shift: ['单按 Shift 切换中英', 'Shift alone switches Chinese and English'],
+  method_settings: ['%s的设置', '%s settings'],
   key_wide: ['换全角、半角（没在打字时）', 'Full and half width (while nothing is typed)'],
   key_marks: ['换中文、英文标点', 'Chinese and English punctuation'],
   key_chttrans: ['换简体、繁體', 'Simplified and traditional'],

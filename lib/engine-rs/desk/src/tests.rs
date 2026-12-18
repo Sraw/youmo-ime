@@ -765,6 +765,24 @@ fn quick_input_and_full_width_have_keys_of_their_own() {
 }
 
 #[test]
+fn ctrl_shift_slash_goes_to_the_users_next_input_method_and_says_which() {
+    let mut r = Room::new("next");
+    r.desk
+        .set(settings(r#"{"input_methods": ["engine-pinyin", "engine-wubi", "keyboard-us"], "Prediction": true}"#))
+        .unwrap();
+    let both = KeyStates::CTRL | KeyStates::SHIFT;
+    r.typed(1, "ni");
+    let next = r.press(1, '?' as i32, both, false);
+    assert!(next.taken && next.tip == "五笔" && next.commit == "ni", "what is typed goes in: {next:?}");
+    assert_eq!(r.desk.typist.method(), "engine-wubi");
+    assert_eq!(r.press(1, '/' as i32, both, false).tip, "英文", "{:?}", r.desk.typist.method());
+    assert_eq!(r.press(1, '/' as i32, both, false).tip, "拼音", "round to the first");
+    // the system's Ctrl+Shift stays the system's, and a / alone types
+    assert!(!r.press(1, '/' as i32, KeyStates::CTRL, false).taken || r.desk.typist.method() == "engine-pinyin");
+    assert_eq!(r.desk.typist.method(), "engine-pinyin");
+}
+
+#[test]
 fn another_level_waits_for_the_word_being_typed() {
     let mut r = Room::new("level");
     r.typed(1, "ni");

@@ -608,6 +608,7 @@ impl Desk {
             _ if key.up || key.repeat || self.which != Shortcuts::Shift => None,
             KeySyms::DELETE if self.forgets(key) => Some(Own::Forget),
             QUICK if held == KeyStates::CTRL | KeyStates::SHIFT => Some(Own::Quick),
+            NEXT if held == KeyStates::CTRL | KeyStates::SHIFT => Some(Own::Next),
             KeySyms::SPACE if held == KeyStates::SHIFT && chinese && self.rests() => Some(Own::Wide),
             _ => None,
         }
@@ -617,6 +618,11 @@ impl Desk {
         match what {
             Own::Forget => self.forget(),
             Own::Quick => self.typist.quick_phrase(self.learns()).map(|r| shown(r, true)),
+            Own::Next => {
+                let switched = self.switch(Action::Next)?;
+                let tip = name(self.typist.method());
+                Ok(Shown { tip, ..switched.map_or_else(|| self.now(), |r| shown(r, true)) })
+            }
             Own::Wide => {
                 let all = self.typist.toggles()?;
                 let Some(wide) = all.iter().find(|t| t.name == FullWidth::ACTION) else { return Ok(taken(self.now())) };
@@ -755,7 +761,7 @@ fn settings_line() -> MenuLine {
 
 /// An input method's, as the menu and the settings have it.
 pub(crate) fn name(method: &str) -> String {
-    let known = [(im::PINYIN, "拼音"), (im::SHUANGPIN, "双拼")];
+    let known = [(im::PINYIN, "拼音"), (im::SHUANGPIN, "双拼"), (im::ENGLISH, "英文")];
     let all = known.iter().chain(&TABLES);
     all.clone().find(|n| n.0 == method).map_or(method, |n| n.1).to_owned()
 }
@@ -769,17 +775,22 @@ fn is_held(sym: i32) -> bool {
 enum Own {
     Forget,
     Quick,
+    /// The user's next input method here, not the system's: Ctrl+Shift alone is Windows' own.
+    Next,
     Wide,
 }
 
 const QUICK: i32 = b';' as i32;
+const NEXT: i32 = b'/' as i32;
 
 // the keys of a desktop's own shortcuts, one whether Shift is held still or not
 fn own_key(sym: i32) -> Option<i32> {
     const COLON: i32 = b':' as i32;
+    const QUESTION: i32 = b'?' as i32;
     match sym {
         COLON => Some(QUICK),
-        KeySyms::DELETE | KeySyms::SPACE | QUICK => Some(sym),
+        QUESTION => Some(NEXT),
+        KeySyms::DELETE | KeySyms::SPACE | QUICK | NEXT => Some(sym),
         _ => None,
     }
 }

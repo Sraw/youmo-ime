@@ -27,6 +27,8 @@ const STARTS: Duration = Duration::from_secs(10);
 // a task's last result before it has run, and while it does
 const NOT_RUN: i32 = SCHED_S_TASK_HAS_NOT_RUN.0;
 const RUNS: i32 = SCHED_S_TASK_RUNNING.0;
+// ERROR_REQUEST_REFUSED: what each minute's trigger leaves while the engine already runs (IgnoreNew), not a failure
+const IGNORED: i32 = 0x8007_10e0_u32 as i32;
 
 /// `work` on a thread that has COM: the caller's may have it another way.
 fn with<T: Send>(work: impl FnOnce(&ITaskService) -> Result<T> + Send) -> Result<T> {
@@ -209,11 +211,13 @@ pub fn report() -> String {
             let t = all.get_Item(&VARIANT::from(n))?;
             let xml = t.Xml().map(|x| text(&x)).unwrap_or_default();
             let command = xml.split_once("<Command>").and_then(|(_, c)| c.split_once("</Command>")).map(|c| c.0);
+            let last = t.LastTaskResult().unwrap_or(-1);
             out.push(format!(
-                "{} state {} last {:#x} enabled {} logon {} command {}",
+                "{} state {} last {:#x}{} enabled {} logon {} command {}",
                 text(&t.Name()?),
                 t.State().map_or(-1, |s| s.0),
-                t.LastTaskResult().unwrap_or(-1),
+                last,
+                if last == IGNORED { " (a minute's start, not taken while it runs)" } else { "" },
                 t.Enabled().is_ok_and(|e| e.0 != 0),
                 xml.contains("<LogonTrigger>"),
                 command.map(unescaped).unwrap_or_default(),

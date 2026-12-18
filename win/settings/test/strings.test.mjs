@@ -42,3 +42,11 @@ test('every kind of thing in a backup is named', () => {
   assert.ok(kinds.length > 10);
   assert.deepEqual(kinds.filter((kind) => !(kindText(kind) in ANDROID)), []);
 });
+
+test('a computer has only its own keyboard: no phone-only words or choices', () => {
+  // 「实体键盘快捷键」 is the phones' name, to tell it from the screen's keyboard
+  assert.equal(names.has('hardware_switch_shortcuts'), false);
+  assert.equal(OWN.shortcuts[0], '快捷键');
+  // 乱序17 is laid out for 17 keys on a screen
+  assert.doesNotMatch(code, /shuangpin_luan17/);
+});

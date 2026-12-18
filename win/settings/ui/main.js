@@ -72,7 +72,7 @@ let shown = 0;
 
 function side() {
   const names = {
-    home: 'nav_home', methods: 'input_methods', window: 'nav_window', keys: 'hardware_switch_shortcuts',
+    home: 'nav_home', methods: 'input_methods', window: 'nav_window', keys: 'shortcuts',
     words: 'my_words', phrases: 'custom_phrases', quick: 'quick_phrases', backup: 'user_data',
   };
   nav.replaceChildren(h('div', { class: 'name' }, t('app')), ...Object.entries(names).map(([page, name]) =>

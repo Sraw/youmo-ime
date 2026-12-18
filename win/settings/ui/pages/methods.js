@@ -10,9 +10,9 @@ const NAMES = {
   'engine-pinyin': 'im_pinyin', 'engine-shuangpin': 'im_shuangpin', 'keyboard-us': 'im_english',
   ...Object.fromEntries(TABLES.map(([id, , name]) => [id, name])),
 };
+// 乱序17 is laid out for a phone's 17 keys: a phone's choice of it is typed here as 小鹤 (the engine's settings)
 const SCHEMES = {
   Ziranma: 'shuangpin_ziranma', MS: 'shuangpin_ms', Xiaohe: 'shuangpin_xiaohe', Shoudao: 'shuangpin_shoudao',
-  Luan17: 'shuangpin_luan17',
 };
 const FUZZY = {
   V_U: 'u ↔ v', AN_ANG: 'an ↔ ang', EN_ENG: 'en ↔ eng', IAN_IANG: 'ian ↔ iang', IN_ING: 'in ↔ ing', U_OU: 'u ↔ ou',
@@ -39,14 +39,16 @@ function list(app) {
     [next[i], next[i + by]] = [next[i + by], next[i]];
     return put(next);
   };
+  const opens = (id) => PAGES[id] &&
+    button('›', () => app.go('methods', id), 'small', { 'aria-label': t('method_settings', label(id)), title: t('method_settings', label(id)), 'data-id': `open ${id}` });
   const arrow = (id, i, by, text, sign) =>
     button(sign, () => move(i, by), 'small', { 'aria-label': `${t(text)} ${label(id)}`, title: t(text), disabled: !(i + by in on), 'data-id': `${text} ${id}` });
   return [
     section(t('methods_on'), on.map((id, i) => row({ title: label(id), summary: about(id) },
       arrow(id, i, -1, 'move_up', '↑'), arrow(id, i, 1, 'move_down', '↓'),
-      toggle(label(id), true, () => (on.length > 1 ? put(on.filter((m) => m !== id)) : toast(t('methods_last'))))))),
+      toggle(label(id), true, () => (on.length > 1 ? put(on.filter((m) => m !== id)) : toast(t('methods_last')))), opens(id)))),
     section(t('methods_off'), all.filter((m) => !on.includes(m.id)).map(({ id }) =>
-      row({ title: label(id), summary: about(id) }, toggle(label(id), false, () => put([...on, id]))))),
+      row({ title: label(id), summary: about(id) }, toggle(label(id), false, () => put([...on, id])), opens(id)))),
   ];
 }
 
@@ -93,15 +95,26 @@ const table = (app, of, name) => section(t(name),
   row({ title: t('im_order_by_use'), summary: t('im_order_by_use_summary') },
     toggle(`${t('im_order_by_use')} ${t(name)}`, app.is(`${of}/OrderPolicy`) !== 'No', (on) => app.set({ [`${of}/OrderPolicy`]: on ? 'Freq' : 'No' }))));
 
+// each input method's own page, as on the phones: the list's › opens it
+const PAGES = {
+  'engine-pinyin': (app) => pinyin(app),
+  // 双拼 reads its syllables as pinyin does
+  'engine-shuangpin': (app) => [shuangpin(app), pinyin(app)],
+  ...Object.fromEntries(TABLES.map(([id, of, name]) => [id, (app) => table(app, of, name)])),
+};
+
 export async function methods(app) {
-  const on = (id) => app.methods.on.includes(id);
+  if (PAGES[app.at]) {
+    const label = NAMES[app.at] ? t(NAMES[app.at]) : app.at;
+    return [
+      h('h1', {}, button('‹', () => app.go('methods'), 'small', { 'aria-label': t('input_methods'), 'data-id': 'back' }), label),
+      PAGES[app.at](app),
+    ];
+  }
   return [
     h('h1', {}, t('input_methods')),
     h('p', { class: 'lead' }, t('methods_lead')),
     list(app),
     chinese(app),
-    pinyin(app),
-    on('engine-shuangpin') && shuangpin(app),
-    TABLES.filter(([id]) => on(id)).map(([, of, name]) => table(app, of, name)),
   ];
 }

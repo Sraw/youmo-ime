@@ -46,6 +46,15 @@ pub struct Settings {
 /// typing at a desk. A setting not in settings.json is this; a backup taken back to a phone has the phone's.
 const DESK_DEFAULTS: [(&str, bool); 1] = [("Prediction", false)];
 
+/// A phone's choices that have no meaning with a computer's keyboard, and what is typed with in their place: 乱序17 is
+/// laid out for 17 keys on a screen. Kept as they are in settings.json, so a backup goes back to a phone unchanged.
+const TOUCH_ONLY: [(&str, &str, &str); 1] = [("ShuangpinProfile", "Luan17", "Xiaohe")];
+
+// what is typed with for `value` of `key`
+fn here_as(key: &str, value: String) -> String {
+    TOUCH_ONLY.iter().find(|(k, v, _)| *k == key && *v == value).map_or(value, |(_, _, instead)| (*instead).to_owned())
+}
+
 impl Default for Settings {
     fn default() -> Settings {
         let methods = [im::PINYIN, im::ENGLISH].map(str::to_owned).to_vec();
@@ -93,7 +102,7 @@ impl Settings {
             };
             match (def.store, &value, key.as_str()) {
                 (Store::Engine, value, _) => {
-                    let value = text(value);
+                    let value = here_as(key, text(value));
                     if key == READING {
                         out.reads = value == "Pinyin";
                     }
@@ -142,6 +151,9 @@ pub fn here() -> impl Iterator<Item = SettingDef> {
     schema::schema().into_iter().filter(|d| d.on(WINDOWS)).map(|mut d| {
         if let Some((_, on)) = DESK_DEFAULTS.iter().find(|(key, _)| *key == d.key) {
             d.default = Some(Value::Bool(*on));
+        }
+        if let Kind::Choice(names) = &mut d.kind {
+            names.retain(|n| !TOUCH_ONLY.iter().any(|(k, v, _)| *k == d.key && v == n));
         }
         d
     })
@@ -273,6 +285,16 @@ mod tests {
             schema::schema().into_iter().find(|d| d.key == "Prediction").unwrap().default,
             Some(Value::Bool(true))
         );
+    }
+
+    #[test]
+    fn a_phones_luan17_is_typed_as_xiaohe_and_not_offered_here() {
+        let s = Settings::read(br#"{"ShuangpinProfile": "Luan17"}"#).unwrap();
+        assert!(s.options.contains(&("ShuangpinProfile".into(), "Xiaohe".into())) && s.wrong.is_empty(), "{s:?}");
+        let s = Settings::read(br#"{"ShuangpinProfile": "Ziranma"}"#).unwrap();
+        assert!(s.options.contains(&("ShuangpinProfile".into(), "Ziranma".into())));
+        let def = here().find(|d| d.key == "ShuangpinProfile").unwrap();
+        assert!(matches!(&def.kind, Kind::Choice(n) if !n.contains(&"Luan17") && n.len() == 4), "{:?}", def.kind);
     }
 
     #[test]
