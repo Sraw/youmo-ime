@@ -667,6 +667,19 @@ impl<'e> HostCore<'e> {
         self.s.modules.as_ref()?.quick_phrase.entry_at(ic, index)
     }
 
+    /// The folders quick input's open list can be viewed by ("" 未分类): none where its entries are all in one, or a key
+    /// is typed.
+    pub fn quick_list_folders(&self) -> Vec<String> {
+        let Some(ic) = self.contexts.active().and_then(|uid| self.contexts.get(uid)) else { return Vec::new() };
+        self.s.modules.as_ref().map(|m| m.quick_phrase.list_folders(ic)).unwrap_or_default()
+    }
+
+    /// The candidates of quick input's open list in `folder`, ＋添加 last.
+    pub fn quick_list_rows(&self, folder: &str) -> Vec<usize> {
+        let Some(ic) = self.contexts.active().and_then(|uid| self.contexts.get(uid)) else { return Vec::new() };
+        self.s.modules.as_ref().map(|m| m.quick_phrase.list_rows(ic, folder)).unwrap_or_default()
+    }
+
     /// Quick input's list reloaded if open, so an entry its card deleted goes at once.
     pub fn refresh_quick_phrase(&mut self) {
         self.event(|h| {

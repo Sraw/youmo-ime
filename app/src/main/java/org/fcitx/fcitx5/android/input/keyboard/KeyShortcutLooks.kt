@@ -14,6 +14,17 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 /** [mark]: its short name, drawn on a key where its slot is shown as text. */
 class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableRes val icon: Int, @StringRes val mark: Int) {
     companion object {
+        /** A group's heading in the commands' pickers. */
+        @StringRes
+        fun groupName(group: KeyCommand.Group): Int = when (group) {
+            KeyCommand.Group.Edit -> R.string.shortcut_group_edit
+            KeyCommand.Group.Cursor -> R.string.shortcut_group_cursor
+            KeyCommand.Group.Panel -> R.string.shortcut_group_panel
+            KeyCommand.Group.Keyboard -> R.string.shortcut_group_keyboard
+            KeyCommand.Group.Switch -> R.string.shortcut_group_switch
+            KeyCommand.Group.Stroke -> R.string.shortcut_group_stroke
+        }
+
         // a flat table, a branch per command, kept a `when` so a command added is a compile error here
         @Suppress("CyclomaticComplexMethod")
         fun of(command: KeyCommand): KeyShortcutLooks = when (command) {

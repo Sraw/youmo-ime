@@ -439,6 +439,17 @@ class FakeHostApi : HostApi {
 
     override suspend fun quickPhraseAt(index: Int): QuickPhraseBook.Found? = quickPhrases[index]
 
+    /** 快速输入's list's folders, and each one's candidates. */
+    val quickFolders = linkedMapOf<String, List<Int>>()
+
+    override suspend fun quickListFolders(): List<String> = quickFolders.keys.toList()
+
+    override suspend fun quickListRows(folder: String): List<Int> = quickFolders[folder].orEmpty()
+
+    override suspend fun quickListShown(folder: String?) {
+        calls += "quickListShown($folder)"
+    }
+
     override suspend fun triggerUnicode() {
         calls += "triggerUnicode()"
     }

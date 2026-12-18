@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, fateNote, fateSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { FatesOf, commandGroupName, fateNote, fateSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
 
@@ -25,6 +25,13 @@ function slot(kind: string, text: string, command: string): SwipeSlotData {
 
 export default function keySwipesTest() {
   describe('KeySwipes', () => {
+    it('heads the commands\' groups by the keys the engine gives them', 0, () => {
+      expect(commandGroupName('cursor')).assertEqual('光标与选择');
+      expect(commandGroupName('keyboard')).assertEqual('输入法与键盘');
+      // one a later engine adds is shown by its key, not left out
+      expect(commandGroupName('later')).assertEqual('later');
+    });
+
     it('writes only what an action changed, and an undone key_lists as removed', 0, () => {
       const was = stored();
       const now = stored();

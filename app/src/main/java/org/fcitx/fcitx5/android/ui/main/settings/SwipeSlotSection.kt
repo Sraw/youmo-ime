@@ -21,6 +21,7 @@ import androidx.core.view.isVisible
 import androidx.core.widget.doAfterTextChanged
 import com.google.android.material.button.MaterialButton
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.RustCommandGroups
 import org.fcitx.fcitx5.android.engine.rs.RustTextVariables
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -212,16 +213,20 @@ class SwipeSlotSection(private val ctx: Context, off: Boolean, initial: SwipeSlo
 
     private fun chooseCommand() {
         // voice input too: without the voice pack it opens the packs page
-        val commands = KeyCommand.entries
-        AlertDialog.Builder(ctx)
+        val builder = AlertDialog.Builder(ctx)
+        val list = CommandListAdapter(builder, RustCommandGroups.of(scroll = false), single = true)
+        val at = list.positionOf(command)
+        val dialog = builder
             .setTitle(R.string.shortcut_command)
-            .setSingleChoiceItems(commands.map { ctx.getString(KeyShortcutLooks.of(it).label) }.toTypedArray(), commands.indexOf(command)) { d, i ->
-                command = commands[i]
+            .setSingleChoiceItems(list, at) { d, i ->
+                command = list.commandAt(i) ?: return@setSingleChoiceItems
                 showCommand()
                 pick(commandButton)
                 d.dismiss()
             }
             .show()
+        // opened at the one chosen, its group's name shown over it
+        if (at > 0 && list.commandAt(at - 1) == null) dialog.listView.setSelection(at - 1)
     }
 
     fun chosen(): SwipeSlot? = when {
