@@ -43,10 +43,11 @@ foreach ($name in $servers.Keys) {
     $clsid = "$classes\CLSID\$($servers[$name])\InprocServer32"
     $old = (Get-ItemProperty $clsid -ErrorAction SilentlyContinue).'(default)'
     $dll = Join-Path $new $name
-    if (Test-Path $dll) {
-        $rc = Regsvr32 @('/s', "`"$dll`"") $x86
-        if ($rc -ne 0) { throw "regsvr32 $dll exited $rc" }
-    }
+    # A build without this DLL (vm.sh push with no folder stages only the stand-in) leaves the one registered alone: taking
+    # it out would leave the input method without a DLL.
+    if (-not (Test-Path $dll)) { continue }
+    $rc = Regsvr32 @('/s', "`"$dll`"") $x86
+    if ($rc -ne 0) { throw "regsvr32 $dll exited $rc" }
     # The old DLL leaves the key alone now that it points at the new one, so the CLSID is never missing in between.
     if ($old -and $old -ne $dll -and (Test-Path $old)) {
         $rc = Regsvr32 @('/u', '/s', "`"$old`"") $x86
@@ -99,7 +100,13 @@ Add-Type -Namespace Youmo -Name Native -MemberDefinition @'
 public static extern bool MoveFileEx(string from, string to, int flags);
 '@
 $delayUntilReboot = 4
-Get-ChildItem $root -Directory | Where-Object { $_.FullName -ne $new } | ForEach-Object {
+# nor the folder of a DLL still registered, one this build had none of
+$kept = @($new) + @(foreach ($name in $servers.Keys) {
+        $classes = if ($name -like '*_x86.dll') { 'HKLM:\SOFTWARE\WOW6432Node\Classes' } else { 'HKLM:\SOFTWARE\Classes' }
+        $at = (Get-ItemProperty "$classes\CLSID\$($servers[$name])\InprocServer32" -ErrorAction SilentlyContinue).'(default)'
+        if ($at) { Split-Path $at }
+    })
+Get-ChildItem $root -Directory | Where-Object { $kept -notcontains $_.FullName } | ForEach-Object {
     $dir = $_.FullName
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
     if (-not (Test-Path $dir)) { "removed: $dir"; return }
