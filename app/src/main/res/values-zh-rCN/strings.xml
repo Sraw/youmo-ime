@@ -386,6 +386,8 @@
     <string name="clipboard_move_used_first">点过的条目移到最前</string>
     <string name="clipboard_move_used_first_summary">在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按复制的先后排。</string>
     <string name="auto_pairs">括号和引号成对输入，光标停在中间</string>
+    <string name="enter_sends">回车键直接发送</string>
+    <string name="enter_sends_summary">只管回车本来是换行的多行框。框自己带「发送」的（短信）：回车直接发送，键上显示「发送」。微信、QQ 和短消息类型的框：回车当成实体键盘的回车发过去，应用认它就发送，不认照样换行（键上还是回车）。要换行就长按回车；打着拼音时第一下回车照旧把字母上屏</string>
     <string name="calculation_replaces_sum">点算式结果时替换整个算式</string>
     <string name="double_space">连按两下空格打出</string>
     <string name="double_space_summary">中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）</string>

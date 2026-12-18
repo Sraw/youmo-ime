@@ -525,6 +525,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** Shown on the shared page too: every input method types a bracket or a quote. */
         val autoPairs = bool(AUTO_PAIRS, true)
 
+        /** Shown on the shared page: Return sends in a chat whose Return types a new line (RustEditing.returnSends). */
+        val enterSends = bool(ENTER_SENDS, false)
+
         /** Shown on the shared page too: a sum is typed in any input method. */
         val calculationReplacesSum = bool(CALCULATION_REPLACES_SUM, false)
 
@@ -1200,6 +1203,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         private const val OLD_KEY_HANDWRITING = "Handwriting"
 
         const val AUTO_PAIRS = "auto_pairs"
+        const val ENTER_SENDS = "enter_sends"
         const val CALCULATION_REPLACES_SUM = "calculation_replaces_sum"
         const val DOUBLE_SPACE = "double_space"
         const val HANDWRITING_PAUSE = "handwriting_pause"
