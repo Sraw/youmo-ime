@@ -6,8 +6,9 @@ use crate::who;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{
-    E_FAIL, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_RUNNING,
+    E_ACCESSDENIED, E_FAIL, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_RUNNING,
 };
+use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
 use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx, CoUninitialize,
 };
@@ -203,15 +204,47 @@ pub fn report() -> String {
     read.unwrap_or_else(|e| format!("the scheduler does not answer: {e}"))
 }
 
-/// Where the tasks are, made before any user puts one there, whose folder it would be then.
+/// Where the tasks are, made before any user puts one there, whose folder it would be then. One a user made first goes
+/// with all in it: its maker may take away and put back any task in it, the ones made here too.
 pub fn make_folder() -> Result<()> {
-    // SAFETY: plain COM calls.
-    with(|service| unsafe {
-        if there(service.GetFolder(&BSTR::from(format!("\\{FOLDER}"))))?.is_none() {
-            root(service)?.CreateFolder(&BSTR::from(FOLDER), &VARIANT::default())?;
+    make_folder_in(FOLDER)
+}
+
+fn make_folder_in(folder: &str) -> Result<()> {
+    let owner = || {
+        // SAFETY: plain COM calls.
+        with(|service| unsafe {
+            match there(service.GetFolder(&BSTR::from(format!(r"\{folder}"))))? {
+                Some(f) => {
+                    let sddl = f.GetSecurityDescriptor(OWNER_SECURITY_INFORMATION.0 as i32)?;
+                    Ok(Some(owner_of(&String::from_utf16_lossy(&sddl))))
+                }
+                None => Ok(None),
+            }
+        })
+    };
+    if owner()?.is_some_and(|o| !admins(&o)) {
+        let _ = remove_in(folder);
+    }
+    match owner()? {
+        Some(o) if admins(&o) => Ok(()),
+        Some(_) => Err(E_ACCESSDENIED.into()),
+        // SAFETY: plain COM calls.
+        None => {
+            with(|service| unsafe { root(service)?.CreateFolder(&BSTR::from(folder), &VARIANT::default()).map(|_| ()) })
         }
-        Ok(())
-    })
+    }
+}
+
+fn admins(owner: &str) -> bool {
+    matches!(owner, "BA" | "SY" | "S-1-5-32-544" | "S-1-5-18")
+}
+
+// "O:BAD:(...)" is BA
+fn owner_of(sddl: &str) -> String {
+    let rest = sddl.strip_prefix("O:").unwrap_or_default();
+    let end = ["G:", "D:", "S:"].iter().filter_map(|m| rest.find(m)).min().unwrap_or(rest.len());
+    rest[..end].to_owned()
 }
 
 /// Every task in the folder, whoever put it there, then the folder: what will not go is left, and the rest goes still.
@@ -294,8 +327,12 @@ mod tests {
     use super::*;
     use std::sync::atomic::Ordering;
 
+    // the tests in the real folder, which making it may empty
+    static REAL: std::sync::Mutex<()> = std::sync::Mutex::new(());
+
     #[test]
     fn a_users_task_is_made_read_made_anew_and_taken_away() {
+        let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let user = who::Token::own().unwrap().user().unwrap();
         // not the user's own engine's
         let name = format!("{user}-test");
@@ -349,7 +386,40 @@ mod tests {
     }
 
     #[test]
+    fn a_folder_a_user_made_first_is_made_anew() {
+        assert_eq!(owner_of("O:BAD:AI(A;;FA;;;BA)"), "BA");
+        assert_eq!(owner_of("O:S-1-5-21-1-2-3-1002D:AI(A;;FA;;;BA)"), "S-1-5-21-1-2-3-1002");
+        assert_eq!(owner_of("O:SYG:SYD:P"), "SY");
+        let user = who::Token::own().unwrap().user().unwrap();
+        let folder = format!("Youmo-test-owner-{}", std::process::id());
+        make_folder_in(&folder).unwrap();
+        // as a standard user's would be: theirs, and they may do all in it
+        let theirs = format!("O:{user}D:AI(A;;FA;;;{user})(A;CI;FA;;;BA)(A;CI;FA;;;SY)");
+        // SAFETY: plain COM calls.
+        with(|s| unsafe {
+            s.GetFolder(&BSTR::from(format!(r"\{folder}")))?.SetSecurityDescriptor(&BSTR::from(theirs), 0)
+        })
+        .unwrap();
+        put(
+            &format!(r"\{folder}\Engine-x"),
+            &described(&user, Path::new(r"C:\Windows\System32\cmd.exe"), None, false),
+            None,
+        )
+        .unwrap();
+        make_folder_in(&folder).unwrap();
+        assert_eq!(all_in(&folder).unwrap(), Vec::<String>::new());
+        // SAFETY: a plain COM call.
+        let owner = with(|s| unsafe {
+            let folder = s.GetFolder(&BSTR::from(format!(r"\{folder}")))?;
+            Ok(String::from_utf16_lossy(&folder.GetSecurityDescriptor(OWNER_SECURITY_INFORMATION.0 as i32)?))
+        });
+        assert!(admins(&owner_of(&owner.unwrap())));
+        remove_in(&folder).unwrap();
+    }
+
+    #[test]
     fn a_program_runs_once_as_the_user_and_says_how_it_ended() {
+        let _one = REAL.lock().unwrap_or_else(std::sync::PoisonError::into_inner);
         let user = who::Token::own().unwrap().user().unwrap();
         let cmd = Path::new(r"C:\Windows\System32\cmd.exe");
         // a runner's user is not logged on at a desktop

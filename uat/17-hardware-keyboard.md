@@ -723,9 +723,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W72 [P0] Windows：别的用户在 `\Youmo` 里放了任务，卸载照样做完，引擎照样起来
 - **前提**：B0-Windows（用安装包装的）；另有一个标准用户 B。
-- **操作**：以 B 的身份 `schtasks /create /tn \Youmo\x /tr notepad /sc once /st 23:59`，再以 B 的身份建 `\Youmo\Engine-<另一个用户的 SID>`（principal 写 B）；装一遍；登录那个用户打字；卸载。
-- **预期**：装好后 `Engine-<那个用户>` 的运行身份是那个用户本人，B 改不了也删不了它；那个用户登录后引擎自己起来、能打中文；卸载做完，`\Youmo` 文件夹和里面 B 放的任务都没有了，应用列表里也没有了。
-- **Rust**：youmo-win-common 的 `task::tests::every_task_in_the_folder_goes_with_it_whoever_made_it`、`only_a_users_sid_is_one_a_task_is_made_for`（在 Windows 上）。
+- **操作**：没装时（`\Youmo` 还不存在，由 B 建出来）和装过之后各做一次：以 B 的身份 `schtasks /create /tn \Youmo\x /tr notepad /sc once /st 23:59`，再以 B 的身份建 `\Youmo\Engine-<另一个用户的 SID>`（principal 写 B）；装一遍；登录那个用户打字；卸载。
+- **预期**：装好后 `\Youmo` 的所有者是 Administrators（B 先建的那个连同里面的任务被删掉重建）；`Engine-<那个用户>` 的运行身份是那个用户本人，B 改不了也删不了它；那个用户登录后引擎自己起来、能打中文；卸载做完，`\Youmo` 文件夹和里面 B 放的任务都没有了，应用列表里也没有了。
+- **Rust**：youmo-win-common 的 `task::tests::every_task_in_the_folder_goes_with_it_whoever_made_it`、`only_a_users_sid_is_one_a_task_is_made_for`、`a_folder_a_user_made_first_is_made_anew`（在 Windows 上）。
 
 ### HK-W73 [P0] Windows：注册表少了东西、任务计划程序停着，卸载照样做完
 - **前提**：B0-Windows（用安装包装的）。
