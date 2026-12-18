@@ -190,8 +190,10 @@ class CommonKeyActionListener :
 
     private fun inSwipeSelectField() = service.sameField(swipeSelectField, service.startedField)
 
-    // backspace's swipe selects as 滑选 does: one under way, its touch, whether that began, whether lifted to delete
+    // backspace's swipe selects as 滑选 does: one under way, its field (restarted, another), its touch, whether that
+    // began, whether lifted to delete
     private var backHeld = false
+    private var backField: EditorInfo? = null
     private var backTouch = 0
     private var backBegun = false
     private var backDeletes = false
@@ -209,8 +211,8 @@ class CommonKeyActionListener :
             val reversed = lineReversed && swipeSelection.headAt < swipeSelection.anchorAt
             if (untaken == null && reversed && !swipeSelection.lining) select(CursorRange(swipeSelection.headAt, swipeSelection.anchorAt))
         }
-        // another action first: what is selected goes now, before it acts
-        if (backDeletes) if (lifted) deleteWhenSelected() else deleteBack()
+        // another action first: what it selected goes now, before that acts; nothing where it never began
+        if (backDeletes) if (lifted) deleteWhenSelected() else if (backBegun) deleteBack() else backDeletes = false
     }
 
     // lines still landing or its steps not begun yet: deleted once they are
@@ -218,9 +220,14 @@ class CommonKeyActionListener :
         if (backBegun && !swipeSelection.awaitingLines) deleteBack()
     }
 
+    // what the swipe selected, whatever the editor reports now (a line it moved past the cursor)
     private fun deleteBack() {
         backDeletes = false
-        if (inSwipeSelectField()) deleteSelected()
+        if (service.startedField !== backField) return
+        val (head, anchor) = swipeSelection.headAt to swipeSelection.anchorAt
+        if (head >= anchor) return
+        select(CursorRange(head, anchor))
+        deleteSelected()
     }
 
     // the engine first forgets what it committed, maybe deleted with the selection: the cursor reports of both are
@@ -368,7 +375,9 @@ class CommonKeyActionListener :
             // another key acting (a second finger) ends a 滑选 under way
             when (action) {
                 is BeginSwipeSelectAction, is SwipeSelectAction, is MoveSelectionAction, is DeleteSelectionAction -> {}
-                else -> endSwipeSelect(lifted = action is EndSwipeSelectAction)
+                // a 滑选 lifted after backspace's swipe took over goes on with that
+                is EndSwipeSelectAction -> if (!backHeld) endSwipeSelect(lifted = true)
+                else -> endSwipeSelect()
             }
             if (secondSpace(action)) return@KeyActionListener
             when (action) {
@@ -428,6 +437,8 @@ class CommonKeyActionListener :
                 is MoveSelectionAction -> {
                     // candidates with nothing typed are predictions, which the swipe deletes before as ever
                     val composing = !preeditState.isEmpty
+                    // a theme's tap of move-selection moves nothing
+                    if (action.start == 0 && action.lines.isEmpty()) return@KeyActionListener
                     when (backspaceSwipe.onMove(composing)) {
                         BackspaceSwipeBehavior.MoveEffect.ExtendSelection -> {
                             // nothing typed to commit first, unlike 滑选's
@@ -435,6 +446,7 @@ class CommonKeyActionListener :
                                 endSwipeSelect()
                                 backHeld = true
                                 swipeSelectField = service.startedField
+                                backField = service.startedField
                                 backTouch = swipeSelection.reached(back = true)
                                 backBegun = false
                                 beginSwipeSelect(backTouch)

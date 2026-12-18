@@ -396,7 +396,12 @@ impl Editing {
         let Some(began) = &self.began else { return Vec::new() };
         let end = began.range.end;
         let start = self.session.selection.latest().start;
-        let read_from = began.text.as_ref().map_or(began.to, |t| began.to - t.len() as i32);
+        let read_from = began.text.as_ref().map_or(began.to, |t| {
+            let base = began.to - t.len() as i32;
+            // a read cut inside a pair begins with its second half, as in stepped
+            let half = base > 0 && t.first().is_some_and(|&u| u == 0xFFFD || (0xDC00..0xE000).contains(&u));
+            base + i32::from(half)
+        });
         let moved = at.filter(|&at| at >= 0);
         let at = moved.map_or(start, |at| at.clamp(read_from.min(start), end));
         self.go_on();
@@ -545,6 +550,18 @@ mod tests {
         assert_eq!(f.make(edits), (3, 5));
         let edits = f.e.delete_selected(Read { before: Some("a😀"), cursor: Some(5) });
         assert_eq!(edits.iter().map(|e| &e.kind[..]).collect::<Vec<_>>(), ["delete"]);
+    }
+
+    #[test]
+    fn backspaces_line_stops_where_the_read_began_not_inside_a_pair() {
+        let mut e = Editing::default();
+        e.place(10);
+        // the read of a long text cut inside a pair: its second half read as U+FFFD
+        e.begin_select(Some(10), Sides { before: Some("\u{FFFD}b\nc"), selected: "", after: Some("") });
+        e.select(-1);
+        e.line_from(false).unwrap();
+        e.line_to(Some(3), Sides::default());
+        assert_eq!(e.selected(), Some((7, 10)));
     }
 
     #[test]

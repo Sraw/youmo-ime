@@ -293,10 +293,9 @@ impl SwipeSelection {
             self.read_at(between(self.anchor, moved), field.as_ref(), at);
         }
         let left = self.leave().range;
-        let over = self.lines_out == 0 && std::mem::take(&mut self.over);
         match self.lines_out {
-            _ if late => (!self.live || over).then_some(left),
-            0 => self.after_lines().or(over.then_some(left)),
+            _ if late => (!self.live || std::mem::take(&mut self.over)).then_some(left),
+            0 => self.after_lines(),
             _ => None,
         }
     }
@@ -339,10 +338,12 @@ impl SwipeSelection {
         Some(self.lines_touch_ended)
     }
 
+    // a line that landed past a back swipe's anchor left the editor selecting what follows it: set again
     fn after_lines(&mut self) -> Option<CursorRange> {
+        let over = std::mem::take(&mut self.over);
         let n = std::mem::take(&mut self.lining_steps);
         let moved = if n != 0 { self.step(n, self.live) } else { None };
-        if self.live { moved } else { Some(self.left.range) }
+        if self.live { moved.or(over.then_some(self.left.range)) } else { Some(self.left.range) }
     }
 
     /// `settled`: the editor has reported every prediction; a probe is taken only when both say so.
@@ -481,6 +482,13 @@ mod tests {
         // down from above lands past the cursor, the editor selecting what follows it
         assert_eq!(s.line_landed(CursorRange::new(5, 6), || None), Some(CursorRange::new(5, 5)));
         assert_eq!((s.anchor_at(), s.head_at(), s.awaiting_lines()), (5, 5, false));
+        // two down at once: the first past it, the second never reported (the field's end)
+        let mut s = begun(true, 4);
+        assert_eq!(s.move_by(-1, None, true), Some(CursorRange::new(3, 4)));
+        s.line_sent();
+        s.line_sent();
+        assert_eq!(s.line_landed(CursorRange::new(4, 5), || None), None, "one still out");
+        assert_eq!(s.lines_unreported(), Some(CursorRange::new(4, 4)));
         // 滑选's goes on past it
         let mut s = begun(false, 2);
         assert!(s.lineable(true));

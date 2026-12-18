@@ -70,7 +70,7 @@ export default function swipesHarnessTest() {
       const up = field.text;
       h.close();
       expect(was).assertEqual('你好\n我们');
-      expect(up.length < 3 && !up.includes('我')).assertTrue();
+      expect(up).assertEqual('你');
     }));
     // @Uat("KB-150")
     // @From 31d8e44ac:uat/scripts/02-keyboard.py kb150
