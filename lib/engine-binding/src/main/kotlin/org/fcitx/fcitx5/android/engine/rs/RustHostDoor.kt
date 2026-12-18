@@ -163,6 +163,12 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     fun quickPhraseAt(index: Int): QuickPhraseBook.Found? =
         host.quickPhraseAt(index)?.let { QuickPhraseBook.Found(it.key, it.content, it.mine, it.note, it.folder) }
 
+    /** The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one. */
+    fun quickListFolders(): List<String> = host.quickListFolders()
+
+    /** The candidates of 快速输入's open list whose entries are in [folder], ＋添加 last. */
+    fun quickListRows(folder: String): List<Int> = host.quickListRows(folder)
+
     /** The profile file's text. */
     fun profile(): String = host.profile()
 

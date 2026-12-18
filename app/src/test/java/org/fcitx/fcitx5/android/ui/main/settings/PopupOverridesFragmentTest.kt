@@ -1349,10 +1349,15 @@ class PopupOverridesFragmentTest {
                 // a scroll list has no first
                 assertTrue(texts().none { it == st.s(R.string.long_press_make_first) })
                 button(R.string.scroll_list_add_command)
-                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, ScrollListStore.COMMANDS.indexOf(command), 0)
+                val label = st.s(org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks.of(command).label)
+                // under the groups' names, as a way's picker has them
+                val offered = (ShadowDialog.getLatestDialog() as AlertDialog).listView
+                val items = (0 until offered.adapter.count).map { offered.adapter.getItem(it).toString() }
+                assertEquals(items.toString(), st.s(R.string.shortcut_group_edit), items[0])
+                assertTrue(items.toString(), st.s(R.string.shortcut_group_stroke) !in items)
+                offered.performItemClick(null, items.indexOf(label), 0)
                 st.idle()
                 // drawn as its icon, said by its name; a text of the same name is another item
-                val label = st.s(org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks.of(command).label)
                 assertTrue(KeyboardHarness.all(window!!.decorView).any { it.contentDescription?.toString() == label && it.hasOnClickListeners() })
                 field().setText("copy y")
                 ok()

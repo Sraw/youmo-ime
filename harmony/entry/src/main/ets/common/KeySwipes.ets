@@ -25,6 +25,14 @@ export const COMMANDS: string[][] = [
   ['stroke_z', '笔画：折', '折']
 ];
 
+// the commands' pickers' headings, by KeyCommand's groups' keys
+const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标与选择'], ['panel', '面板'],
+  ['keyboard', '输入法与键盘'], ['switch', '开关'], ['stroke', '笔画']]);
+
+export function commandGroupName(key: string): string {
+  return COMMAND_GROUPS.get(key) ?? key;
+}
+
 export function commandName(key: string): string {
   return COMMANDS.find((c: string[]) => c[0] === key)?.[1] ?? key;
 }
