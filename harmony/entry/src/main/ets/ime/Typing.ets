@@ -1435,10 +1435,10 @@ export class Typing {
     }
   }
 
-  /** 快速输入's open list's folders ('' 未分类); none without an engine, or where its entries are all in one. */
   /** The folder 快速输入's open list shows (undefined 全部): its ＋添加 adds there, as the settings page's ＋ does. */
   static quickListFolder: string | undefined = undefined;
 
+  /** 快速输入's open list's folders ('' 未分类); none without an engine, or where its entries are all in one. */
   static quickFolders(): string[] {
     try {
       return Typing.shownBy()?.quickListFolders() ?? [];
