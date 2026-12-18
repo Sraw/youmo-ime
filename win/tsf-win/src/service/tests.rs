@@ -839,7 +839,7 @@ fn a_field_not_read_yet_has_its_keys_itself_as_it_may_be_a_passwords() {
         assert_eq!(p.field.text(), "nih ");
         p.types("a ");
         let secret = scope == IS_PASSWORD;
-        assert_eq!(p.engine.fields().last().unwrap().1, message::Field { secret, private: false });
+        assert_eq!(p.engine.fields().last().unwrap().1, message::Field { secret, private: false, address: false });
         assert_eq!((heard_a_key(&p), p.field.text().as_str()), (!secret, if secret { "nih a " } else { "nih A" }));
     }
 }
@@ -927,7 +927,10 @@ fn the_engine_is_told_what_a_field_is_and_when_it_turns_into_another() {
     assert_eq!(kind(&p), message::Field::default());
     *p.field.scopes.borrow_mut() = vec![IS_PRIVATE];
     p.types("ni");
-    assert_eq!((kind(&p), p.field.text().as_str()), (message::Field { secret: false, private: true }, "ni"));
+    assert_eq!(
+        (kind(&p), p.field.text().as_str()),
+        (message::Field { secret: false, private: true, address: false }, "ni")
+    );
     // a code begun in it ends in it
     p.field.scopes.borrow_mut().clear();
     let told = p.engine.fields().len();
