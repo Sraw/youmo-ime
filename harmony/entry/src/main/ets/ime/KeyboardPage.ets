@@ -6,7 +6,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
 import { CardHead, Engine, gridWidth, KeyTouches, MenuLine, SceneBarBase, SceneLayout, ScrollCell, SceneMeasurer,
   ScenePickerLook, SceneSize, SceneTheme, SceneWritten, TouchAct, TouchLive, TouchPoint, symbolPopup, syllableKey,
-  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction } from 'libyoumo_ohos.so';
+  scrollRestItem, filterBarHeight, SplitPlace, SwipeAction, expandedLine, expandedSplit, expandedZones, zonesHintColors,
+  zonesHintDue, zonesHintShown } from 'libyoumo_ohos.so';
 import { CandidateCard } from './CandidateCard';
 import { ClipboardBar, ClipboardPanel } from './ClipboardPanel';
 import { KeyFeedback } from './KeyFeedback';
@@ -33,7 +34,7 @@ import { PackGate } from '../common/Packs';
 import { QuickListPanel } from './QuickListPanel';
 import { Shown, Typing } from './Typing';
 import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
-import { ExpandedGrid, GRID } from './ExpandedGrid';
+import { ExpandedGrid, GRID, GridZones } from './ExpandedGrid';
 import { OverApp, TitleRow, stripGround } from './OverApp';
 import { EDITING, EditingState, TextEditPanel } from './TextEditPanel';
 import { VOICE_SHOWN, VoiceLayer, VoiceShown } from './Voice';
@@ -168,6 +169,92 @@ struct KeyboardPage {
     this.filters = Typing.filterBar();
     this.buildSide();
     this.buildFilters();
+    this.zones = this.gridZones();
+    this.showZonesHint();
+  }
+
+  // the page in two (ExpandedGrid's GridZones), and the mask naming its parts the first times it opens so
+  @Local zones: GridZones | undefined = undefined;
+  @Local zonesMask: boolean = false;
+  @Local zonesMaskOpacity: number = 0;
+  @Local zonesMaskColors: number[] = [];
+  private zonesMaskAt: number = 0;
+  private zonesMaskTimer: number = -1;
+  private zonesMaskStored: string = '';
+
+  // split while strokes or tones filter what is typed and 笔画筛选 draws on the keys; a screen reader's finger explores
+  private gridZones(): GridZones | undefined {
+    const lift = this.acts.strokeLift;
+    if (lift === undefined || !expandedSplit(this.filters, this.typing && !this.shown.predicting, true, TouchGuide.on())) {
+      return undefined;
+    }
+    return {
+      line: expandedLine(lift, CANDIDATES.row?.height ?? 0, PANEL_ROOM.density),
+      wide: this.acts.pxWidth,
+      ink: this.colors[this.tonesShown() ? 'keyText' : 'accentKey'] ?? 0xFF808080,
+      tones: () => this.tonesShown(),
+      drawn: (key: string) => {
+        const filter = key.startsWith('tone-') ? `tone:${key.substring(5)}` : `stroke:${key.substring(7)}`;
+        this.acts.inTurn('engine', () => Typing.key(`filter:${filter}`, ''));
+      }
+    };
+  }
+
+  private showZonesHint(): void {
+    const stored = Typing.zonesHint();
+    if (this.zones === undefined || this.zonesMask || !zonesHintDue(stored)) {
+      return;
+    }
+    Typing.keepZonesHint(zonesHintShown(stored));
+    this.zonesMaskStored = stored;
+    this.zonesMaskColors = zonesHintColors(this.colors['accentKey'] ?? 0xFF1A73E8, this.colors['key'] ?? 0xFFFFFFFF,
+      CANDIDATES.look?.panel ?? this.colors['background'] ?? 0xFFF1F3F4);
+    const times = expandedZones();
+    this.zonesMask = true;
+    this.zonesMaskAt = Clock.now();
+    this.zonesMaskOpacity = 0;
+    this.getUIContext().animateTo({ duration: times.fadeInMs }, () => {
+      this.zonesMaskOpacity = 1;
+    });
+    this.zonesMaskTimer = Clock.later(() => this.zonesMaskGone(false), times.fadeInMs + times.stayMs);
+  }
+
+  // gone by itself, or at a touch, which still does what it does
+  private zonesMaskGone(touched: boolean): void {
+    if (!this.zonesMask) {
+      return;
+    }
+    Clock.stop(this.zonesMaskTimer);
+    if (touched) {
+      Typing.keepZonesHint(zonesHintShown(this.zonesMaskStored, Clock.now() - this.zonesMaskAt));
+    }
+    this.zonesMask = false;
+  }
+
+  @Builder
+  zonesMaskView() {
+    Row() {
+      ForEach([0, 1], (i: number) => {
+        Text(i === 1 ? '↕ 滑动\n翻页' : this.tonesShown() ? '✎ 划声调筛选\n（ˋ → 只剩四声）' : '✎ 划笔画筛选\n（丿 → 只剩首笔撇的字）')
+          .fontColor(css(this.zonesMaskColors[2 * i + 1] ?? 0xFF000000))
+          .backgroundColor(css(this.zonesMaskColors[2 * i] ?? 0xFFFFFFFF))
+          .textAlign(TextAlign.Center)
+          .minFontSize(12)
+          .maxFontSize(20)
+          .padding(8)
+          .height('100%')
+          .width(i === 0 ? `${Math.round(this.acts.pxWidth * expandedZones().share)}px` : undefined)
+          .layoutWeight(i === 1 ? 1 : undefined)
+          .hitTestBehavior(HitTestMode.None)
+          .id(`zones-mask-${i}`)
+      }, (i: number) => `${i}`)
+    }
+    .width('100%')
+    .height('100%')
+    .opacity(this.zonesMaskOpacity)
+    .hitTestBehavior(HitTestMode.None)
+    .accessibilityLevel('no-hide-descendants')
+    .id('zones-mask')
   }
 
   // the bar's: what it filters by, 单, and whether tones show beside 调/笔 (strokes else)
@@ -345,7 +432,20 @@ struct KeyboardPage {
   @Builder
   expandedGrid() {
     Column() {
-      this.expandedTop()
+      Stack({ alignContent: Alignment.TopStart }) {
+        this.expandedTop()
+        if (this.zonesMask) {
+          this.zonesMaskView()
+        }
+      }
+      .width('100%')
+      .layoutWeight(1)
+      // any finger down takes the mask away and goes on to what is under it
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          this.zonesMaskGone(true);
+        }
+      })
       if (this.filters !== 0) {
         Canvas(this.filterCtx)
           .width('100%')
@@ -370,7 +470,7 @@ struct KeyboardPage {
     Row() {
       Stack() {
         ExpandedGrid({
-          measure: this.textWidth, family: this.family, moved: () => this.gridScrolled(),
+          measure: this.textWidth, family: this.family, moved: () => this.gridScrolled(), zones: this.zones,
           held: (index: number, text: string) => this.held(index, text, false)
         })
         // filtered all away, the page stays for the bar or ⌫ to take the filter back: said so, not a blank page
@@ -394,7 +494,7 @@ struct KeyboardPage {
         .onTouch((event: TouchEvent) => this.touched(event, this.sideFingers))
     }
     .width('100%')
-    .layoutWeight(1)
+    .height('100%')
   }
 
   // over the keys, so none of them shows through

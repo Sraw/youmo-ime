@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.ui.common.PaddingPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.search.PageEntry
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchHighlight
 import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
+import org.fcitx.fcitx5.android.utils.toast
 
 /** 手势: two fingers swiped together over the letters, each way's command (the board crate's two_finger). */
 class GestureSettingsFragment : PaddingPreferenceFragment() {
@@ -60,6 +61,17 @@ class GestureSettingsFragment : PaddingPreferenceFragment() {
             isSelectable = false
             setSummary(R.string.two_finger_screen_reader)
         })
+        screen.addPreference(Preference(ctx).apply {
+            key = HINT_KEY
+            isIconSpaceReserved = false
+            setTitle(R.string.expanded_zones_hint_again)
+            setSummary(R.string.expanded_zones_hint_again_summary)
+            setOnPreferenceClickListener {
+                AppPrefs.getInstance().internal.expandedZonesHintSeen.setValue("")
+                ctx.toast(R.string.expanded_zones_hint_again_done)
+                true
+            }
+        })
         show()
     }
 
@@ -94,6 +106,7 @@ class GestureSettingsFragment : PaddingPreferenceFragment() {
     companion object : SearchablePage {
         private const val NONE = "none"
         const val ON_KEY = "two_finger_on_row"
+        const val HINT_KEY = "expanded_zones_hint_row"
         private val WAY_KEYS = listOf("two_finger_up_row", "two_finger_down_row", "two_finger_left_row", "two_finger_right_row")
         private val WAYS = listOf(R.string.two_finger_up, R.string.two_finger_down, R.string.two_finger_left, R.string.two_finger_right)
 
@@ -103,7 +116,7 @@ class GestureSettingsFragment : PaddingPreferenceFragment() {
         }
 
         override fun searchEntries(context: Context) =
-            (listOf(R.string.two_finger_gestures to ON_KEY) + WAYS.zip(WAY_KEYS)).map { (title, key) ->
+            (listOf(R.string.two_finger_gestures to ON_KEY) + WAYS.zip(WAY_KEYS) + (R.string.expanded_zones_hint_again to HINT_KEY)).map { (title, key) ->
                 PageEntry(context.getString(title), SearchHighlight.PREF + key)
             }
     }

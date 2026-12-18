@@ -1,6 +1,6 @@
 // The expanded page's list, as Android's GridExpandedCandidateWindow: the candidates after the bar's, its cells the board
 // crate's.
-import { CandidateGrid, GridPlace } from 'libyoumo_ohos.so';
+import { CandidateGrid, expandedDraws, expandedDrawn, expandedZones, GridPlace } from 'libyoumo_ohos.so';
 import { piecesWidth, ReadPiece } from './Readings';
 import { CANDIDATES, CandidateCell, CandidateState, DIVIDER_INSET, Measure, ShownWord } from './CandidateBar';
 import { PANEL_ROOM } from './PanelRoom';
@@ -106,20 +106,90 @@ export class GridState {
 
 export const GRID: GridState = new GridState();
 
+/** The page split (the board crate's expanded_zones): a line drawn on its left part filters, its right part scrolls. */
+export interface GridZones {
+  // px: how far a finger goes on the left before it draws (笔画筛选灵敏度), and the whole page's width
+  line: number;
+  wide: number;
+  // the trail's colour, ARGB
+  ink: number;
+  tones: () => boolean;
+  // the bar's key of the filter the line names (`stroke-p`, `tone-4`)
+  drawn: (key: string) => void;
+}
+
+const SHARE = expandedZones().share;
+
 @ComponentV2
 export struct ExpandedGrid {
   @Param measure: Measure = () => 0;
   @Param family: (font?: string) => string = () => '';
   @Param held: (index: number, text: string) => void = () => {};
   @Param moved: () => void = () => {};
+  @Param zones: GridZones | undefined = undefined;
   @Local s: CandidateState = CANDIDATES;
   @Local g: GridState = GRID;
+  // the line drawn so far, in vp
+  @Local trail: number[][] = [];
+  // px, x and y in turn: a finger down on the left part, the list's drag given up for it
+  private path: number[] = [];
+  private drawing: boolean = false;
+  // the last finger drew a line: the cell it lifts on picks nothing
+  private lined: boolean = false;
+
+  private lineTouched(e: TouchEvent): void {
+    const z = this.zones;
+    const t = e.changedTouches[0] ?? e.touches[0];
+    if (z === undefined || t === undefined) {
+      return;
+    }
+    const d = PANEL_ROOM.density;
+    const x = t.x * d;
+    const y = t.y * d;
+    if (e.type === TouchType.Down) {
+      this.lined = false;
+      this.endLine();
+      this.path = e.touches.length === 1 && expandedDraws(x, z.wide) ? [x, y] : [];
+      return;
+    }
+    if (this.path.length === 0) {
+      return;
+    }
+    if (e.type === TouchType.Move && e.touches.length === 1) {
+      this.path.push(x, y);
+      if (!this.drawing && Math.hypot(x - this.path[0], y - this.path[1]) >= z.line) {
+        this.drawing = true;
+        this.lined = true;
+      }
+      if (this.drawing) {
+        const points: number[][] = [];
+        for (let i = 0; i + 1 < this.path.length; i += 2) {
+          points.push([this.path[i] / d, this.path[i + 1] / d]);
+        }
+        this.trail = points;
+      }
+      return;
+    }
+    if (e.type === TouchType.Up && this.drawing) {
+      const key = expandedDrawn(z.tones(), this.path);
+      if (key !== undefined && key !== null) {
+        z.drawn(key);
+      }
+    }
+    this.endLine();
+  }
+
+  private endLine(): void {
+    this.path = [];
+    this.drawing = false;
+    this.trail = [];
+  }
 
   @Builder
   cell(p: Place) {
     CandidateCell({
       word: p.word, look: this.s.look!.plain, high: this.s.row?.height ?? 0, family: this.family(this.s.look!.plain.font),
-      held: this.held
+      held: this.held, picks: () => !this.lined
     })
     if (p.divided && this.s.look?.divider !== undefined) {
       Column()
@@ -131,11 +201,36 @@ export struct ExpandedGrid {
   }
 
   build() {
-    Stack() {
+    Stack({ alignContent: Alignment.TopStart }) {
       this.list()
+      if (this.zones !== undefined) {
+        // where the two parts meet
+        Column()
+          .width(1)
+          .height('100%')
+          .position({ x: `${Math.round(this.zones.wide * SHARE)}px`, y: 0 })
+          .border({ width: { left: 1 }, color: css(this.s.look?.divider ?? 0xFF808080), style: BorderStyle.Dashed })
+          .opacity(0.4)
+          .hitTestBehavior(HitTestMode.None)
+      }
+      if (this.zones !== undefined && this.trail.length > 1) {
+        Polyline()
+          .width('100%')
+          .height('100%')
+          .points(this.trail)
+          .fillOpacity(0)
+          .stroke(css(this.zones.ink))
+          .strokeOpacity(0.7)
+          .strokeWidth(6)
+          .strokeLineCap(LineCapStyle.Round)
+          .strokeLineJoin(LineJoinStyle.Round)
+          .hitTestBehavior(HitTestMode.None)
+          .id('page-line')
+      }
     }
     .width('100%')
     .height('100%')
+    .onTouch((e: TouchEvent) => this.lineTouched(e))
   }
 
   @Builder
@@ -169,5 +264,9 @@ export struct ExpandedGrid {
       this.moved();
     })
     .onDidScroll(() => this.moved())
+    // a finger down on the left part draws: the list does not take its drag
+    .onGestureRecognizerJudgeBegin((_e: BaseGestureEvent, current: GestureRecognizer) =>
+      this.path.length > 0 && current.isBuiltIn() && current.getType() === GestureControl.GestureType.PAN_GESTURE ?
+        GestureJudgeResult.REJECT : GestureJudgeResult.CONTINUE)
   }
 }

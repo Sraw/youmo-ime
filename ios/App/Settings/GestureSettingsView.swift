@@ -4,6 +4,7 @@ import SwiftUI
 /// youmo-board's two_finger so the keyboard reads the same.
 struct GestureSettingsView: View {
     @State private var shown = twoFingerShown(stored: Self.stored)
+    @State private var hintAgain = false
 
     static let key = "two_finger_gestures"
     private static let ways = [("up", "两指上滑"), ("down", "两指下滑"), ("left", "两指左滑"), ("right", "两指右滑")]
@@ -29,6 +30,16 @@ struct GestureSettingsView: View {
                 }
             } footer: {
                 Text("读屏开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。")
+            }
+            Section {
+                Button {
+                    // the keyboard reads the group's first (KeyboardPanels.hintStored)
+                    Shared.settings?.set("", forKey: "expanded_zones_hint_seen")
+                    hintAgain = true
+                } label: {
+                    SettingLabel(title: "再显示一次候选页分区提示", summary: hintAgain ? "下次打开候选页时显示" : "展开候选页左边划筛选、右边滑动翻页，下次打开时再提示一次")
+                }
+                .accessibilityIdentifier("zonesHint-again")
             }
         }
         .navigationTitle("手势")

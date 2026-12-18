@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.graphics.Rect
 import android.view.View
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
@@ -232,15 +233,17 @@ class FilterBarUatTest {
     @Test
     @Uat("PY-146")
     fun aDragTurnsTheListATapPicksAndALongPressOpensTheMenu() {
-        // the page once took a drag for a stroke under 笔画筛选: the list's touches hold there too
+        // under 笔画筛选 the page's left part draws (ExpandedZonesUatTest): its right part drags
         prefs.set(AppPrefs.getInstance().keyboard.keyDrawing, KeyDrawing.StrokeFilter)
         start()
         page()
         val rv = layout()!!.recyclerView
         fun first() = (0 until rv.childCount).map(rv::getChildAt).filter { it.top >= 0 }.minOf(rv::getChildAdapterPosition)
         val b = h.box(rv)
+        val right = h.box(layout()!!).let { it.left + it.width() * RIGHT }.toInt()
+        val from = Rect(right - 1, b.centerY() - 1, right + 1, b.centerY() + 1)
         h.api.calls.clear()
-        h.drag(b, b.exactCenterX(), b.exactCenterY() - 200 * h.service.resources.displayMetrics.density, steps = 16)
+        h.drag(from, from.exactCenterX(), from.exactCenterY() - 200 * h.service.resources.displayMetrics.density, steps = 16)
         h.after(500)
         h.relayout()
         assertTrue("dragged down the list", first() > 0)
@@ -309,6 +312,8 @@ class FilterBarUatTest {
     private fun ToolButton.checked() = createAccessibilityNodeInfo().isChecked
 
     private companion object {
+        // of the page's width: its right part, which scrolls, over the list
+        const val RIGHT = 0.78f
         val FILTER_KEYS = listOf(R.string.a11y_filter_singles_off, R.string.a11y_filter_singles_on, R.string.a11y_filter_tones, R.string.a11y_filter_strokes, R.string.a11y_filter_clear)
     }
 }

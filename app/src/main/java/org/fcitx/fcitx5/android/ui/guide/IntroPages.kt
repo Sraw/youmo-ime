@@ -55,6 +55,10 @@ object IntroPages {
             "keys_chaizi", R.drawable.intro_chaizi, R.string.intro_keys_chaizi_title, R.string.intro_keys_chaizi_body,
             R.string.intro_chaizi_alt, GuideFeature.PINYIN_CHAIZI_KEYS,
         ),
+        FeaturePage(
+            "expanded_zones", R.drawable.intro_expanded_zones, R.string.intro_expanded_zones_title, R.string.intro_expanded_zones_body,
+            R.string.intro_expanded_zones_alt, GuideFeature.STROKE_FILTER,
+        ),
     )
 
     /** The full guide's feature pages, in order. */
@@ -66,6 +70,7 @@ object IntroPages {
     /** Each version's intro, old to new; a version with no large change has none. */
     val INTROS: List<Pair<String, List<String>>> = listOf(
         "0.7.0" to listOf("long_phrase", "voice_fun", "sp_chaizi"),
+        "0.8.0" to listOf("expanded_zones"),
     )
 
     val newest: String get() = INTROS.last().first

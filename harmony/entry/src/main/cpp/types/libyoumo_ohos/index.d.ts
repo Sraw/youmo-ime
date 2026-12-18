@@ -2898,6 +2898,37 @@ export function twoFingerWith(stored: string, way: string, key: string): string;
 /** The commands a way may run here, as keys, after 无. */
 export function twoFingerOffered(): string[];
 
+/** 展开候选's page in two: the left part's share of the page's width, the mask's fade in, stay and fade out in ms. */
+export interface ExpandedZones {
+  share: number;
+  fadeInMs: number;
+  stayMs: number;
+  fadeOutMs: number;
+}
+
+export function expandedZones(): ExpandedZones;
+
+/** Whether the page is split: bars as filterBar gives it, something typing, 笔画筛选 on the keys, no screen reader. */
+export function expandedSplit(bars: number, typing: boolean, strokesDrawn: boolean, screenReader: boolean): boolean;
+
+/** Whether x of a page width wide (px) is in the part a line is drawn on. */
+export function expandedDraws(x: number, width: number): boolean;
+
+/** px a finger goes on the left before it draws: 笔画筛选灵敏度 lift (its name), a row row px high, density px a vp. */
+export function expandedLine(lift: string, row: number, density: number): number;
+
+/** A line (x and y in turn, px) as the bar's key of its filter names it ('stroke-p', 'tone-4'); none where neither. */
+export function expandedDrawn(tones: boolean, path: number[]): string | undefined;
+
+/** Whether the mask shows as the page opens split, by its showings as stored. */
+export function zonesHintDue(stored: string): boolean;
+
+/** The showings once the mask showed: touched away goneMs after it came, undefined where it went by itself. */
+export function zonesHintShown(stored: string, goneMs?: number): string;
+
+/** Left fill, left text, right fill, right text, ARGB, from the theme's accent, key and the page's under. */
+export function zonesHintColors(accent: number, key: number, under: number): number[];
+
 /** pet_actions read: each gesture's command key (tap, double, swipe in turn), '' for none; newer: a later version's. */
 export interface PetActionsRead {
   commands: string[];

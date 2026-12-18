@@ -38,6 +38,7 @@ pub mod editor;
 pub mod emoji_tones;
 pub mod english_field;
 pub mod expanded_layout;
+pub mod expanded_zones;
 pub mod fake;
 pub mod field;
 pub mod field_code;

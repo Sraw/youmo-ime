@@ -2136,4 +2136,13 @@
     <string name="two_finger_none">无</string>
     <string name="two_finger_later">新版本的命令</string>
     <string name="two_finger_screen_reader">读屏开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。</string>
+    <string name="expanded_zones_draw_strokes">✎ 划笔画筛选\n（丿 → 只剩首笔撇的字）</string>
+    <string name="expanded_zones_draw_tones">✎ 划声调筛选\n（ˋ → 只剩四声）</string>
+    <string name="expanded_zones_scroll">↕ 滑动\n翻页</string>
+    <string name="expanded_zones_hint_again">再显示一次候选页分区提示</string>
+    <string name="expanded_zones_hint_again_summary">展开候选页左边划筛选、右边滑动翻页，下次打开时再提示一次</string>
+    <string name="expanded_zones_hint_again_done">下次打开候选页时显示</string>
+    <string name="intro_expanded_zones_title">展开候选分左右</string>
+    <string name="intro_expanded_zones_body">打字时展开候选（在键上划选了笔画筛选）：左边划一笔就按笔画或声调筛，右边拖着翻页，点选照旧。</string>
+    <string name="intro_expanded_zones_alt">打 hao 展开候选：左边划了一撇，七成宽处一条虚线，右边写着滑动翻页</string>
 </resources>

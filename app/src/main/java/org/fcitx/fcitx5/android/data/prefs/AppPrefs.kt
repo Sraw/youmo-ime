@@ -180,6 +180,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val expandedFilterKind = string("expanded_filter_kind", FILTER_STROKE)
 
+        /** How often 展开候选's mask named its two parts, as the board crate's `expanded_zones` keeps it; empty, never. */
+        val expandedZonesHintSeen = string("expanded_zones_hint_seen", "")
+
         /** Whether 0.6.0's 键盘手写 (在键上划, now 关) is still to be told it is the toolbar's 手写 ([migrateKeyHandwriting]). */
         val keyHandwritingUnseen = bool("key_handwriting_unseen", false)
 

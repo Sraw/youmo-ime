@@ -613,7 +613,11 @@ without its lines or caches, the most of a key's layout while typing; 060-perf-c
 `BAR_SHARE` (half) of the bar (`barWidth`, measured with its readings; the label and comment drawn in the same view counted in it) shows its start and …, at a
 character's edge (an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone (the board crate's `bar_layout::cut_at`, through `RustBar.cut`); its whole text
 (and comment) read out and picked, measured anew as the bar's width changes (one-handed, floating: `resized`), so a sentence of the
-user's dictionary offered second keeps the rest on the bar), the expanded window is a grid (8 columns in landscape, 6 in portrait); a
+user's dictionary offered second keeps the rest on the bar), the expanded window is a grid (8 columns in landscape, 6 in portrait), split while strokes or tones filter what is typed and
+笔画筛选 draws on the keys (the board crate's `expanded_zones`: its left 70% of the page draws a filter read as 筛选方式 says, past 笔画筛选灵敏度,
+its right drags; Android `ExpandedCandidateLayout` intercepts the line and the grid's layout manager stops scrolling, iOS a
+`LineRecognizer` and a list whose pan gives way, HarmonyOS the grid's `onTouch` and a rejected built-in pan; the mask naming the
+parts the first times, `ZonesHint` in `expanded_zones_hint_seen`, takes no touch); a
 transparent divider draws nothing but keeps its room. `label-style` (number: 1 2 3 of the whole list,
 the expanded grid's numbers going on from the bar's; dot: •; none, the default) stands before the
 words, a space after it; the hardware keyboard's window, whose default is fcitx's own label, shows

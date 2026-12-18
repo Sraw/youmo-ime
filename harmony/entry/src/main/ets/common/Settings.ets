@@ -109,6 +109,10 @@ export const HANDWRITING_OPEN = 'handwriting_open';
 // the style 候选词注音 had as its command turned it off
 export const READING_LAST = 'candidate_reading_last';
 const HANDWRITING_RESTORED = 'handwriting_restored';
+// 展开候选's split page's mask, the board crate's ZonesHint: the keyboard's, as `<ZONES_HINT_AGAIN then>|<hint>`, and when
+// 手势's 「再显示一次」 last started it anew in the app's file
+export const ZONES_HINT = 'expanded_zones_hint_seen';
+export const ZONES_HINT_AGAIN = 'expanded_zones_hint_again';
 export const HANDWRITING_PAUSE = 'handwriting_pause';
 // HandwritingPause, by its names: what the setting says and the pause in ms
 export const PAUSES: string[][] = [['Fastest', '很短（0.3 秒）', '300'], ['Fast', '短（0.5 秒）', '500'], ['Medium', '中（0.7 秒）', '700'],
@@ -178,7 +182,7 @@ export const WORDS_GEN = 'words_gen';
 export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT];
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -382,6 +386,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   /** 🌐 after a pause back to the one used before. */
   quickSwitch: boolean = true;
   lastOtherMethod: string = '';
+  // ZONES_HINT's hint since ZONES_HINT_AGAIN
+  zonesHint: string = '';
+  zonesHintAgain: number = 0;
   englishAutoCaps: boolean = true;
   // off until read, as the habits
   clipboardOn: boolean = false;
@@ -459,6 +466,11 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ThemeManager.activeTheme: the light or dark one by the system's mode while following it, else the one theme
   themeFor(systemDark: boolean): ThemeChoice {
     return this.followDark ? (systemDark ? this.darkTheme : this.lightTheme) : this.normalTheme;
+  }
+
+  /** ZONES_HINT as the keyboard keeps it. */
+  zonesHintKept(hint: string): string {
+    return `${this.zonesHintAgain}|${hint}`;
   }
 
   /** HANDWRITING_OPEN as the keyboard keeps it. */
@@ -564,6 +576,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.methods = methodsOf(text(app, ENABLED_METHODS));
     s.quickSwitch = app(QUICK_SWITCH, true) !== false;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
+    s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
+    const hint = text(ime, ZONES_HINT);
+    const since = `${s.zonesHintAgain}|`;
+    s.zonesHint = hint.startsWith(since) ? hint.substring(since.length) : '';
     s.englishAutoCaps = app(ENGLISH_AUTO_CAPS, true) !== false;
     s.clipboardOn = app(CLIPBOARD_ON, true) !== false;
     s.clipboardSet = s.clipboardOn;

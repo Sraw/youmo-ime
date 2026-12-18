@@ -60,6 +60,16 @@ impl FilterBar {
     pub fn code(self) -> i32 {
         self as i32
     }
+
+    /// [code] as the platforms pass it back.
+    pub fn of_code(code: i32) -> FilterBar {
+        match code {
+            1 => FilterBar::Strokes,
+            2 => FilterBar::Tones,
+            3 => FilterBar::Singles,
+            _ => FilterBar::None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
