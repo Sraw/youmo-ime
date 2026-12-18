@@ -201,6 +201,11 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
+    pub fn swipe_commands(&self, stored: Option<String>) -> Vec<String> {
+        SwipeDoor::swipe_commands(stored.as_deref())
+    }
+
+    #[napi(catch_unwind)]
     pub fn can_undo(&self) -> bool {
         self.0.can_undo()
     }

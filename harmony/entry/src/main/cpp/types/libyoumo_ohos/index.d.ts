@@ -1257,7 +1257,18 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
 export const codeStripDp: (shown: string) => number;
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
-export const noticeTop: (density: number, above: number, candidates: boolean, code: boolean) => number;
+/** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
+ *  code: typed on the floating strip. */
+export interface NoticeRoom {
+  bottom: number;
+  lines: number;
+  least: number;
+}
+// line: px of a line of the notice's words as drawn
+export const noticeRoom: (density: number, above: number, code: boolean, line: number) => NoticeRoom;
+/** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
+ *  not shown, no room there. */
+export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;
 
 /** The bar's ground, as Android's SceneBar.background: a colour (0xAARRGGBB), or, picture set, the picture's part
  * under the bar (blur in dp, brightness in percent, a colour over it) and the colour without one. */
@@ -2686,6 +2697,8 @@ export class SwipePageDoor {
   scrollNewer(): boolean;
   scrollRows(): SwipeScrollRow[];
   scrollCommands(): string[];
+  /** What a way's 命令 offers here; stored: the way's own as its dialog opened. */
+  swipeCommands(stored?: string): string[];
   canUndo(): boolean;
   /** The last action was refused: key_swipes would have gone past what a backup restores. */
   tooLong(): boolean;
@@ -2889,8 +2902,8 @@ export interface PetActionsRead {
 export function petActionsRead(text: string): PetActionsRead;
 /** pet_actions with gesture index (0 tap, 1 double, 2 swipe) running command ('' for none); a later version's kept. */
 export function petActionsSet(text: string, index: number, command: string): string;
-/** The commands a pet can run, as keys, in the picker's order. */
-export function petActionsOffered(): string[];
+/** The commands a pet can run here, as keys, in the picker's order; stored: the gesture's own. */
+export function petActionsOffered(stored?: string): string[];
 /** Whether pet_spots holds a place the pet was dragged to. */
 export function petSpotsSet(text: string): boolean;
 /** pet_spots with every place forgotten; a later version's kept. */
