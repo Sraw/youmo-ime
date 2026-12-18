@@ -19,8 +19,8 @@ What stays on each platform:
   loads; their results reach the engine as a payload. The microphone, silero and the polish tagger too, run by each
   platform's executor of `youmo-voice`'s ops, and the UI's state (`VoiceCardStatus`, `VoiceTap` and the rest).
 - **In Kotlin on Android, though the crates have it too**: `input/`'s gestures and key policy where no door
-  carries them, `lib/keyboard-scene` for the popups and thumbnails, the handwriting features (`InkFeatures`),
-  `FunHints` (ADPF) and `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
+  carries them, `lib/keyboard-scene` for the popups and thumbnails,
+  `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
   files. ime-core's `engine/` and `host/` hold only the plain values that pass through the doors, and these.
 - **HarmonyOS's voice** asks for QoS `USER_INITIATED` on the talk's, the load's and Fun's threads, with no
   hint session nor cores picked. Every model there runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`),
@@ -219,7 +219,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    turn, rewritten, taken back), in contexts, under other ink weights, alternatives and beams, held characters, the
    user's words (their readings and counts, blocked, imported only, merged, coarse), blocks met before and after
    the search is forgotten; each sentence's text, score bits and words with their readings, and where the decode
-   started anew. `ink.tsv` holds `InkFeatures` to it: rasters, images and paths of made-up ink, thinning, planes,
+   started anew. `ink.tsv`, recorded from the Kotlin features before they went, holds `features.rs` to them: rasters, images and paths of made-up ink, thinning, planes,
    resampling, and `Math.atan2` and `Math.hypot` on edge and random values. `recognizer.tsv`
   : made-up scores of the two models (ties, infinities, NaN, some missing) as the characters
    `InkRecognizer` reads from them, in order with their score bits. Learning's backups (`parity/learn-backup/`): long-press menus' rows, ops and reasons over every tier, then typing with automatic
@@ -409,7 +409,7 @@ per line.
   (`recognizer`, a character from the scores of two models the platform runs; `HandwritingDecoder` over the
   recognizers' readings, the user's readings through `UserWords::reading`;
   `HandwritingSession`, the readings coming in as the Ink action's, and `InkOver`, handwriting over another
-  session's keys; `session_dump`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
+  session's keys; `session_dump`; `features`, the raster, planes and path the recognizer reads, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,

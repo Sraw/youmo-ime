@@ -110,6 +110,7 @@ mod polish {
     use youmo_voice::jtext::{from_code_points, lossy, u16s};
     use youmo_voice::polish::{VoicePolishStream, norm};
 
+    // @Uat("VO-35")
     #[test]
     fn norms_applies_and_freezes_as_python() {
         let g = golden();
@@ -138,4 +139,20 @@ mod polish {
             assert_eq!(lossy(&got), c[5], "{} step {step}", c[1]);
         }
     }
+}
+
+// contract: the golden's header is the model's tables (polish_golden.py): its `after` labels' characters are TAGGED,
+// no more and no fewer, so a retrained tagger writing a new mark fails here until it is added to TAGGED; which of the
+// other sets it belongs in is still for whoever adds it to decide, set by set
+#[test]
+fn tagged_is_what_the_tagger_writes() {
+    use std::collections::BTreeSet;
+    let g = common::golden();
+    let afters: BTreeSet<char> = g.iter().find(|r| r[0] == "afters").unwrap()[1..].concat().chars().collect();
+    assert_eq!(youmo_voice::marks::TAGGED.chars().collect::<BTreeSet<_>>(), afters);
+}
+
+#[test]
+fn wide_and_ascii_marks_pair_up() {
+    assert_eq!(youmo_voice::marks::WIDE.chars().count(), youmo_voice::marks::ASCII.chars().count());
 }
