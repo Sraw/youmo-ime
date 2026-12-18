@@ -2,6 +2,7 @@
 //! what a program may, with an engine made here at the other end of the pipe.
 
 use super::*;
+use crate::list::CANDIDATES_OPEN;
 use crate::window::{MOVED, PRESS};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -1207,6 +1208,60 @@ fn a_program_that_shows_the_candidates_itself_gets_them_and_there_is_no_window()
     assert_eq!(p.engine.resets(), 1);
     p.types("ni");
     assert!(p.window().is_some());
+}
+
+// a program written as the UI-less documentation has it: nothing read in Begin, all of it in Update
+#[implement(ITfUIElementSink, Agile = false)]
+struct ByTheBook {
+    game: Here<ITfUIElementSink>,
+}
+
+impl ITfUIElementSink_Impl for ByTheBook_Impl {
+    fn BeginUIElement(&self, _: u32, show: *mut BOOL) -> Result<()> {
+        // SAFETY: the caller's own.
+        unsafe { *show = false.into() };
+        Ok(())
+    }
+    fn UpdateUIElement(&self, id: u32) -> Result<()> {
+        // SAFETY: on this thread, the number it was told.
+        unsafe { self.game.UpdateUIElement(id) }
+    }
+    fn EndUIElement(&self, _: u32) -> Result<()> {
+        Ok(())
+    }
+}
+
+#[test]
+fn a_program_that_reads_the_candidates_only_when_told_of_a_change_gets_the_first_key_s() {
+    let p = Program::new();
+    let (manager, seen) = (p.manager.cast::<ITfUIElementMgr>().unwrap(), Rc::new(RefCell::new(Vec::new())));
+    let game = Game { manager: Here::new(manager), seen: Here::new(seen.clone()) }.into();
+    let sink: ITfUIElementSink = ByTheBook { game: Here::new(game) }.into();
+    let source: ITfSource = p.manager.cast().unwrap();
+    // SAFETY: the cookie this source gave is given back below.
+    let cookie = unsafe { source.AdviseSink(&ITfUIElementSink::IID, &sink).unwrap() };
+    p.types("n");
+    let texts = p.service.shown.borrow().candidates.iter().map(|c| c.text.clone()).collect::<Vec<_>>();
+    assert!(!texts.is_empty());
+    assert_eq!(seen.borrow().last(), Some(&(Some(0), texts)));
+    assert!(p.window().is_none());
+    // SAFETY: as above.
+    unsafe { source.UnadviseSink(cookie).unwrap() };
+}
+
+#[test]
+fn an_older_program_is_told_the_candidates_open_and_close() {
+    let p = Program::new();
+    // SAFETY: plain reads of the field's compartment.
+    let open = || unsafe {
+        let value = p.context.cast::<ITfCompartmentMgr>().unwrap().GetCompartment(&CANDIDATES_OPEN).unwrap().GetValue();
+        i32::try_from(&value.unwrap()).unwrap_or(0)
+    };
+    assert_eq!(open(), 0);
+    p.types("ni");
+    assert_eq!(open(), 1);
+    p.service.give_up();
+    assert_eq!(open(), 0);
 }
 
 #[test]

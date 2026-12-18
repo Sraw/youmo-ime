@@ -872,3 +872,21 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：记事本里这个词组没有因为终端里打过而排到前面；用户词库「学到的」里没有它。
 - **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`。
 
+
+### HK-W99 [P1] Windows：只在「有变化」时读候选的游戏，第一个键就拿到候选
+- **前提**：`youmo-field book`。
+- **操作**：按 n，看标题；再按 i h a o。
+- **预期**：按完 n 标题里就有 n 的候选（不用等第二个键），之后每个键都跟着变；我们的候选窗不出现。
+- **Rust**：youmo-tip 的 `service::tests::a_program_that_reads_the_candidates_only_when_told_of_a_change_gets_the_first_key_s`（在 Windows 上跑）。
+
+### HK-W100 [P0] Windows：旧式（IMM32）程序收到「候选打开、关上」，和微软拼音一样
+- **前提**：`youmo-field imelog C:\youmo\a.txt ours uiless clear`，再用 `ms` 代替 `ours` 跑一遍对比。
+- **操作**：按 n i h a o，按空格，关掉窗口，看两个日志。
+- **预期**：两份日志里 `WM_IME_NOTIFY OPENCANDIDATE` 都在第一个 `WM_IME_STARTCOMPOSITION` 前面，上屏后都有 `CLOSECANDIDATE`；`CHANGECANDIDATE` 时 `ImmGetCandidateListW` 读到的是当前候选；最后 `result="你好"`。`youmo-field edit` 里只有我们自己的候选窗，没有系统再画一个。
+- **Rust**：youmo-tip 的 `service::tests::an_older_program_is_told_the_candidates_open_and_close`（在 Windows 上跑）。
+
+### HK-W101 [P1] Windows：Dota 2 / CS2 的聊天框里打中文
+- **前提**：用户自己的电脑（测试虚拟机跑不了这些游戏）；游戏设成「无边框窗口」；先用微软拼音在聊天框里打一次看样子。
+- **操作**：换成幽默输入法，在聊天框里打 n i h a o，按 2，再打 s h i j i e 按空格。
+- **预期**：编码在聊天框里、候选是游戏画在聊天框旁边的一列，和微软拼音一样；屏幕左上角没有白底小框；数字和空格上屏。不对时截图，并说明是候选没有、还是左上角的框还在。
+- **设备**：手动。

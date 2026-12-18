@@ -2,6 +2,9 @@
 //!
 //!   youmo-field edit          two of Windows' own edit controls, the second for a password
 //!   youmo-field game          fills the screen and draws the text, the code and the candidates itself, as a game does
+//!   youmo-field book          the same, reading the candidates only when told of a change, as the UI-less documentation has it
+//!   youmo-field source2       fills the screen, says it draws the candidates but does not, and leaves the code to Windows
+//!   youmo-field imelog <file> [ms|ours] [uiless] [clear]   writes down all a program is told of typing; see imelog.rs
 //!   youmo-field load <dll>    loads a text service, asks it for its object and lets it go, twice; says which file it was in
 //!   youmo-field made          the same of the one that is registered, made by COM
 //!
@@ -20,8 +23,11 @@ fn main() {
 }
 
 #[cfg(windows)]
+mod imelog;
+
+#[cfg(windows)]
 mod field {
-    use std::cell::RefCell;
+    use std::cell::{Cell, RefCell};
     use std::ffi::c_void;
     use windows::Win32::Foundation::{FreeLibrary, HMODULE, HWND, LPARAM, LRESULT, RECT, WPARAM};
     use windows::Win32::Graphics::Gdi::{
@@ -65,13 +71,29 @@ mod field {
 
     thread_local! {
         static GAME: RefCell<Option<Game>> = const { RefCell::new(None) };
+        // the game leaves the code and the system's own windows to Windows
+        static BLIND: Cell<bool> = const { Cell::new(false) };
+    }
+
+    // what the game does with the candidates it is told of
+    #[derive(Clone, Copy, PartialEq)]
+    enum Reads {
+        Always,
+        OnUpdate,
+        Never,
     }
 
     pub fn main() {
         let words: Vec<String> = std::env::args().skip(1).collect();
         match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
             ["edit"] => edit().unwrap(),
-            ["game"] => game().unwrap(),
+            ["game"] => game(Reads::Always).unwrap(),
+            ["book"] => game(Reads::OnUpdate).unwrap(),
+            ["source2"] => {
+                BLIND.set(true);
+                game(Reads::Never).unwrap();
+            }
+            ["imelog", ref rest @ ..] if !rest.is_empty() => crate::imelog::main(rest).unwrap(),
             [how @ ("load" | "made"), ref dll @ ..] if dll.len() == usize::from(how == "load") => {
                 let once = || dll.first().map_or_else(made, |dll| load(dll));
                 let said = [once(), once()];
@@ -185,7 +207,7 @@ mod field {
     }
 
     // What DirectX's samples do: the candidates from the text framework, the code and the text from the older messages.
-    fn game() -> Result<()> {
+    fn game(reads: Reads) -> Result<()> {
         GAME.set(Some(Game::default()));
         // SAFETY: plain calls on the thread all of it is used on.
         unsafe {
@@ -194,7 +216,7 @@ mod field {
             let mut client = 0;
             manager.ActivateEx(&mut client, TF_TMAE_UIELEMENTENABLEDONLY)?;
             let window = window("youmo-field", true)?;
-            let sink: ITfUIElementSink = Draws { elements: manager.cast()?, window }.into();
+            let sink: ITfUIElementSink = Draws { elements: manager.cast()?, window, reads }.into();
             manager.cast::<ITfSource>()?.AdviseSink(&ITfUIElementSink::IID, &sink)?;
             say(window);
             run();
@@ -206,6 +228,7 @@ mod field {
     struct Draws {
         elements: ITfUIElementMgr,
         window: HWND,
+        reads: Reads,
     }
 
     // SAFETY: made, called and let go on the one thread this program has.
@@ -230,10 +253,10 @@ mod field {
         fn BeginUIElement(&self, id: u32, show: *mut BOOL) -> Result<()> {
             // SAFETY: the caller's own.
             unsafe { *show = false.into() };
-            self.takes(id)
+            if self.reads == Reads::Always { self.takes(id) } else { Ok(()) }
         }
         fn UpdateUIElement(&self, id: u32) -> Result<()> {
-            self.takes(id)
+            if self.reads == Reads::Never { Ok(()) } else { self.takes(id) }
         }
         fn EndUIElement(&self, _: u32) -> Result<()> {
             change(self.window, |g| g.candidates.clear());
@@ -264,6 +287,7 @@ mod field {
 
     unsafe extern "system" fn procedure(window: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
         let game = GAME.with_borrow(Option::is_some);
+        let ime = game && !BLIND.get();
         match message {
             WM_DESTROY => {
                 // SAFETY: no arguments that could be wrong.
@@ -271,12 +295,12 @@ mod field {
                 return LRESULT(0);
             }
             WM_COMMAND if (w.0 >> 16) as u32 == EN_CHANGE => say(window),
-            WM_IME_STARTCOMPOSITION if game => return LRESULT(0),
-            WM_IME_ENDCOMPOSITION if game => {
+            WM_IME_STARTCOMPOSITION if ime => return LRESULT(0),
+            WM_IME_ENDCOMPOSITION if ime => {
                 change(window, |g| g.code.clear());
                 return LRESULT(0);
             }
-            WM_IME_COMPOSITION if game => {
+            WM_IME_COMPOSITION if ime => {
                 let has = |what: IME_COMPOSITION_STRING| l.0 as u32 & what.0 != 0;
                 if has(GCS_RESULTSTR) {
                     let text = typed(window, GCS_RESULTSTR);
@@ -293,7 +317,7 @@ mod field {
                 return LRESULT(0);
             }
             // nothing of the system's own over the game
-            WM_IME_SETCONTEXT if game => {
+            WM_IME_SETCONTEXT if ime => {
                 let l = LPARAM(l.0 & !(ISC_SHOWUIALL as isize));
                 // SAFETY: the message's own arguments.
                 return unsafe { DefWindowProcW(window, message, w, l) };
