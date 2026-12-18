@@ -52,6 +52,11 @@ impl List {
         // SAFETY: out parameters.
         unsafe { manager.BeginUIElement(&page.to_interface::<ITfUIElement>(), &mut ours, &mut id)? };
         page.here.ours.set(ours.into());
+        if !ours.as_bool() {
+            // a program that draws them reads them only when told of a change, so the first page is told at once
+            // SAFETY: the number it gave.
+            let _ = unsafe { manager.UpdateUIElement(id) };
+        }
         Ok(List { manager, id, page })
     }
 
