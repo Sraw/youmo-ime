@@ -307,7 +307,9 @@ impl Inner {
             Act::Cursor(steps) => TouchAct::Cursor { steps },
             // no handwriting on iOS's keys: Live.writes is never on
             Act::Lines(_) | Act::Ink(_) => return None,
-            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd => return None,
+            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd | Act::DeleteLines(_) => {
+                return None;
+            }
             Act::Menu { command, disabled, down } => TouchAct::Menu { command: command.into(), disabled, down },
             Act::DeleteBegin => TouchAct::DeleteBegin,
             Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },

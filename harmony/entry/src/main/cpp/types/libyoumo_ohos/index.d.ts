@@ -494,7 +494,7 @@ export class Editing {
   /** Its free end steps characters right (left negative). */
   swipeSelect(steps: number): FieldEdit[];
   /** Before the cursor moves a line: it alone at the free end; null where no line can be moved now. */
-  lineFrom(): FieldEdit[] | null;
+  lineFrom(down: boolean): FieldEdit[] | null;
   /** The cursor moved from there to at: selected up to it. */
   lineTo(at: number | null, before: string | null, after: string | null): FieldEdit[];
   /** The finger lifted, the field read then (nothing where swipeTold). */

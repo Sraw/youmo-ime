@@ -192,7 +192,7 @@ class RustShortcutCommandsTest {
                 }
                 1, 2 -> read().let { took(rust.begin(touch, range(editor), it)) }
                 in 3..6 -> took(rust.move(random.nextInt(9) - 4, at, settled))
-                7, 8 -> if (rust.lineable) {
+                7, 8 -> if (rust.lineable(down = false)) {
                     rust.lineSent()
                     val head = random.nextInt(field.length + 1)
                     tell(minOf(head, rust.anchorAt) to maxOf(head, rust.anchorAt))
@@ -206,7 +206,7 @@ class RustShortcutCommandsTest {
                 12 -> took(if (random.nextBoolean()) rust.end(at, settled) else rust.cancel(at, settled))
                 else -> lines(random)
             }
-            t += listOf(rust.untaken?.start, rust.untaken?.end, rust.anchorAt, rust.headAt, rust.lineable, rust.lining, rust.awaitingLines, rust.linesWakeAt)
+            t += listOf(rust.untaken?.start, rust.untaken?.end, rust.anchorAt, rust.headAt, rust.lineable(down = false), rust.lining, rust.awaitingLines, rust.linesWakeAt)
         }
 
         private fun lines(random: Random) {

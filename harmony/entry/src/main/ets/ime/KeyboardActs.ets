@@ -812,6 +812,8 @@ export class KeyboardActs {
       this.inTurn('other', () => Typing.beginSelect());
     } else if (act.kind === 'delete-move') {
       this.inTurn('other', () => Typing.select(act.n));
+    } else if (act.kind === 'delete-lines') {
+      this.inTurn('other', () => Typing.swipeSelectLines(act.n));
     } else if (act.kind === 'delete-end') {
       this.inTurn('other', () => Typing.deleteSelected());
     } else if (act.kind === 'reset') {
