@@ -61,7 +61,13 @@ object AppUtil {
         launchMainToDest(context, SettingsRoute.InputMethodConfig(displayName, uniqueName))
 
     /** Too-long content is refused here (false): megabyte clips would not fit the Intent (TransactionTooLargeException). */
-    fun launchQuickPhraseEditor(context: Context, entry: QuickPhraseEntry? = null, content: String = "", key: String = ""): Boolean {
+    fun launchQuickPhraseEditor(
+        context: Context,
+        entry: QuickPhraseEntry? = null,
+        content: String = "",
+        key: String = "",
+        folder: String = "",
+    ): Boolean {
         val text = entry?.content ?: content
         if (text.length > QuickPhraseBook.MAX_CONTENT) {
             context.toast(context.getString(R.string.quick_phrase_too_long_to_save, QuickPhraseBook.MAX_CONTENT))
@@ -75,7 +81,7 @@ object AppUtil {
                 content = text,
                 existing = entry != null,
                 note = entry?.note.orEmpty(),
-                folder = entry?.folder.orEmpty(),
+                folder = entry?.folder ?: folder,
             ),
         )
         return true

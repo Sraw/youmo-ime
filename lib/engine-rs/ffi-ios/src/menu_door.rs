@@ -74,6 +74,16 @@ impl Keyboard {
         self.typist().candidates(from, count).map_err(failed)
     }
 
+    /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
+    pub fn quick_list_folders(&self) -> Result<Vec<String>, TypingError> {
+        self.typist().quick_list_folders().map_err(failed)
+    }
+
+    /// The candidates of the whole list, as [Keyboard::candidates_from] counts, of [folder]'s entries, ＋添加 last.
+    pub fn quick_list_rows(&self, folder: String) -> Result<Vec<i32>, TypingError> {
+        self.typist().quick_list_rows(&folder).map_err(failed)
+    }
+
     /// The [index]th of the whole list, as [Keyboard::candidates_from] counts; nothing where it no longer is [text].
     pub fn pick_at(&self, index: i32, text: String, learning: bool) -> Result<KeyReply, TypingError> {
         self.typist().pick_at(index, &text, learning).map(Into::into).map_err(failed)

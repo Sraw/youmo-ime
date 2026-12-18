@@ -190,9 +190,8 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
         .collect()
 }
 
-/// What a swipe does here: IME Kit undoes nothing (its ExtendAction is select all, cut, copy and paste), and voice is not
-/// here yet.
-pub const DONE: [KeyCommand; 33] = [
+/// What a swipe does here: IME Kit undoes nothing (its ExtendAction is select all, cut, copy and paste).
+pub const DONE: [KeyCommand; 34] = [
     KeyCommand::SelectAll,
     KeyCommand::Copy,
     KeyCommand::Cut,
@@ -210,6 +209,7 @@ pub const DONE: [KeyCommand; 33] = [
     KeyCommand::Clipboard,
     KeyCommand::QuickInput,
     KeyCommand::Emoji,
+    KeyCommand::Voice,
     KeyCommand::HideKeyboard,
     KeyCommand::Symbols,
     KeyCommand::NumberPad,
@@ -227,6 +227,12 @@ pub const DONE: [KeyCommand; 33] = [
     KeyCommand::StrokeDian,
     KeyCommand::StrokeZhe,
 ];
+
+/// Those of `commands` [DONE] here, and the one `stored`: another platform's is kept, and shown as what it is.
+pub fn offered_here(commands: impl IntoIterator<Item = KeyCommand>, stored: Option<&str>) -> Vec<String> {
+    let commands = commands.into_iter().filter(|c| DONE.contains(c) || Some(c.key()) == stored);
+    commands.map(|c| c.key().to_string()).collect()
+}
 
 /// `wire::popup`: the popup's scene or numbers, the problems that refused it, or the texts to be told first.
 pub fn popup(theme: &ThemeText, env: &str, sizes: &Sizes, ask: wire::PopupAsk) -> Vec<u8> {

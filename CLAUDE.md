@@ -12,7 +12,7 @@ any change to behaviour or settings.
 - `lib/ime-core` — plain JVM module (`java-library`, no Android on the classpath). **Decision logic
   belongs here**: cursor/composing tracking, gesture recognition, key policy, state machines.
   Written so it is testable in milliseconds. Guarded by animal-sniffer (Android API 29 surface)
-  and a Kover floor (78% overall).
+  and a Kover floor (77% overall).
 - `app` — Android glue: Views, the `InputMethodService`, preferences, file-backed managers,
   `core/` (`KotlinHost`, which runs the Rust host (`lib/engine-rs/host`, through `HostSeam`/`RustHostDoor`) on one thread; ime-core's `host/` keeps the values that pass: keys, options, the profile). The service's editing session is Rust's too (`lib/engine-rs/board` through `RustEditing`). Keep it thin: read prefs / Android state, pass *values* into ime-core
   classes, apply the returned decision.

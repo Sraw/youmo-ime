@@ -60,6 +60,9 @@ export default function quickPhrasesTest() {
       expect(new PanelAsk('1', 'true').clip).assertUndefined();
       expect(new PanelAsk(undefined, 'true').add).assertFalse();
       expect(new PanelAsk(3, true).clip).assertEqual(3);
+      // the folder the keyboard's list showed: a name alone
+      expect(new PanelAsk(undefined, true, undefined, '工作').folder).assertEqual('工作');
+      expect(new PanelAsk(undefined, true, undefined, 3).folder).assertUndefined();
     });
 
     it('aPageAskedForTakesThePlaceOfOneWithNothingToLose', 0, () => {

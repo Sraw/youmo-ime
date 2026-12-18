@@ -121,7 +121,7 @@ enum SettingTexts {
             SettingItem(id: "Abbreviations", title: "简拼",
                         summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
             SettingItem(id: "AuxCode", title: "辅助码",
-                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键",
+                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）",
                         look: .plain(names: [("Off", "关"), ("Ziranma", "自然码"), ("Imported", "导入的码表")])),
             SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个「字=码」的文本文件",
                         look: .link { AnyView(AuxCodeView()) }),

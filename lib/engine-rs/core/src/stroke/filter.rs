@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::Strokes;
-use super::aux_code::AuxTable;
+use super::aux_code::{AuxKeys, AuxTable};
 use super::unicode::{is_ideographic, is_letter_or_digit};
 use crate::reading::{ReadingTable, ToneMark, WordReading};
 use std::collections::HashSet;
@@ -106,6 +106,7 @@ pub struct StrokeFilter<'s, 'a> {
     aux: Option<Rc<AuxTable>>,
     aux_on: bool,
     aux_typed: Vec<Vec<u16>>,
+    aux_keys: AuxKeys,
     // each kept: its place in the source's list, and its text; [short]'s come after all of [kept]
     kept: Vec<(usize, Vec<u16>)>,
     short: Vec<(usize, Vec<u16>)>,
@@ -143,6 +144,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
             aux: None,
             aux_on: false,
             aux_typed: Vec::new(),
+            aux_keys: AuxKeys::default(),
             kept: Vec::new(),
             short: Vec::new(),
             scanned: 0,
@@ -167,6 +169,15 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     pub fn filtering(&self) -> bool {
         !self.drawn.is_empty() || !self.tones.is_empty() || self.singles_only || !self.aux_typed.is_empty()
+    }
+
+    /// The keys an aux code is typed on.
+    pub fn set_aux_keys(&mut self, keys: AuxKeys) {
+        self.aux_keys = keys;
+    }
+
+    pub fn aux_keys(&self) -> AuxKeys {
+        self.aux_keys
     }
 
     /// The aux code's table, None for none: a table gone ends the code being typed.
@@ -223,7 +234,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     /// The aux code's hint for [text]: its first character's codes, from 形 on (before a letter too); empty where it has none.
     pub fn aux_hint(&self, text: &[u16]) -> String {
         match (&self.aux, self.aux_on, text.is_empty()) {
-            (Some(t), true, false) => t.hint(code_point_at(text, 0) as u32),
+            (Some(t), true, false) => t.hint(code_point_at(text, 0) as u32, self.aux_keys),
             _ => String::new(),
         }
     }
@@ -372,7 +383,8 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
                 out.push(' ');
             }
             out.push(AUX_SHOWN);
-            out.extend(self.aux_typed.iter().filter_map(|k| k.first().and_then(|&c| char::from_u32(u32::from(c)))));
+            let first: Vec<u8> = self.aux_typed.iter().filter_map(|k| k.first().map(|&c| c as u8)).collect();
+            out.push_str(&self.aux_keys.shown(&first));
         }
         out
     }
