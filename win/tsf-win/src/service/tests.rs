@@ -2,6 +2,7 @@
 //! what a program may, with an engine made here at the other end of the pipe.
 
 use super::*;
+use crate::list::CANDIDATES_OPEN;
 use crate::window::{MOVED, PRESS};
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
@@ -1246,6 +1247,21 @@ fn a_program_that_reads_the_candidates_only_when_told_of_a_change_gets_the_first
     assert!(p.window().is_none());
     // SAFETY: as above.
     unsafe { source.UnadviseSink(cookie).unwrap() };
+}
+
+#[test]
+fn an_older_program_is_told_the_candidates_open_and_close() {
+    let p = Program::new();
+    // SAFETY: plain reads of the field's compartment.
+    let open = || unsafe {
+        let value = p.context.cast::<ITfCompartmentMgr>().unwrap().GetCompartment(&CANDIDATES_OPEN).unwrap().GetValue();
+        i32::try_from(&value.unwrap()).unwrap_or(0)
+    };
+    assert_eq!(open(), 0);
+    p.types("ni");
+    assert_eq!(open(), 1);
+    p.service.give_up();
+    assert_eq!(open(), 0);
 }
 
 #[test]

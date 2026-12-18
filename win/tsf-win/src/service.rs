@@ -318,9 +318,7 @@ impl State {
             return list.ours();
         }
         let Some(on) = self.on.borrow().clone() else { return true };
-        // SAFETY: a plain question.
-        let begun = unsafe { text.context.GetDocumentMgr() }
-            .and_then(|document| List::begin(&on.manager, on.service, document, shown.clone()));
+        let begun = List::begin(&on.manager, on.service, (&text.context, on.client), shown.clone());
         let Ok(list) = begun else { return true };
         let ours = list.ours();
         self.list.replace(Some(list));

@@ -7,14 +7,19 @@ use crate::register::SERVICE;
 use crate::service::TextService;
 use std::cell::{Cell, RefCell};
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOTIMPL, E_POINTER, S_FALSE};
+use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::TextServices::{
     ITfCandidateListUIElement, ITfCandidateListUIElement_Impl, ITfCandidateListUIElementBehavior,
-    ITfCandidateListUIElementBehavior_Impl, ITfDocumentMgr, ITfThreadMgr, ITfUIElement, ITfUIElement_Impl,
-    ITfUIElementMgr, TF_CLUIE_COUNT, TF_CLUIE_CURRENTPAGE, TF_CLUIE_DOCUMENTMGR, TF_CLUIE_PAGEINDEX,
+    ITfCandidateListUIElementBehavior_Impl, ITfCompartmentMgr, ITfContext, ITfDocumentMgr, ITfThreadMgr, ITfUIElement,
+    ITfUIElement_Impl, ITfUIElementMgr, TF_CLUIE_COUNT, TF_CLUIE_CURRENTPAGE, TF_CLUIE_DOCUMENTMGR, TF_CLUIE_PAGEINDEX,
     TF_CLUIE_SELECTION, TF_CLUIE_STRING,
 };
 use windows::core::{BOOL, BSTR, ComObject, GUID, Interface, Result, implement};
 use youmo_wire::message::Shown;
+
+/// The field's compartment by which Windows tells an IMM32 program that candidates opened and closed
+/// (IMN_OPENCANDIDATE, IMN_CLOSECANDIDATE), which Microsoft's own input methods set and games wait for.
+pub const CANDIDATES_OPEN: GUID = GUID::from_u128(0xb7a578d2_9332_438a_a403_4057d05c3958);
 
 /// Told to the program from `begin` to `end`.
 #[derive(Clone)]
@@ -22,6 +27,8 @@ pub struct List {
     manager: ITfUIElementMgr,
     id: u32,
     page: ComObject<Page>,
+    // the field and this service's number there
+    field: (ITfContext, u32),
 }
 
 // The page of them that is there; the engine has the others.
@@ -43,9 +50,11 @@ impl List {
     pub fn begin(
         manager: &ITfThreadMgr,
         service: ComObject<TextService>,
-        document: ITfDocumentMgr,
+        (context, client): (&ITfContext, u32),
         shown: Shown,
     ) -> Result<List> {
+        // SAFETY: a plain question.
+        let document = unsafe { context.GetDocumentMgr()? };
         let held = Held { service, document, shown: RefCell::new(shown), ours: Cell::new(true) };
         let page = ComObject::new(Page { here: Here::new(held), _alive: Alive::new() });
         let (manager, mut ours, mut id) = (manager.cast::<ITfUIElementMgr>()?, BOOL::from(true), 0);
@@ -57,7 +66,9 @@ impl List {
             // SAFETY: the number it gave.
             let _ = unsafe { manager.UpdateUIElement(id) };
         }
-        Ok(List { manager, id, page })
+        let list = List { manager, id, page, field: (context.clone(), client) };
+        list.tell_open(true);
+        Ok(list)
     }
 
     pub fn update(&self, shown: Shown) {
@@ -79,8 +90,20 @@ impl List {
     }
 
     pub fn end(&self) {
+        self.tell_open(false);
         // SAFETY: as above.
         let _ = unsafe { self.manager.EndUIElement(self.id) };
+    }
+
+    fn tell_open(&self, open: bool) {
+        let (context, client) = &self.field;
+        // SAFETY: the field's own compartment, set as this service.
+        let _ = unsafe {
+            context
+                .cast::<ITfCompartmentMgr>()
+                .and_then(|all| all.GetCompartment(&CANDIDATES_OPEN))
+                .and_then(|c| c.SetValue(*client, &VARIANT::from(i32::from(open))))
+        };
     }
 }
 

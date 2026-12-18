@@ -817,3 +817,21 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：设置 → 个性化 → 颜色，「选择模式」切深色，回记事本看任务栏右下角；切浅色再看；按一下 Shift 再看；开高对比度（左 Alt+左 Shift+PrtScn）再看；最后切到微软拼音对比。
 - **预期**：深色任务栏上「中」「英」是白字，浅色上是黑字，跟微软拼音的「拼」一样，切换后不用打字就变（回到记事本就变）；高对比度下和任务栏别的文字同色。
 - **Rust**：youmo-tip 的 `mode::tests::the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text`（在 Windows 上跑）。
+
+### HK-W90 [P1] Windows：只在「有变化」时读候选的游戏，第一个键就拿到候选
+- **前提**：`youmo-field book`。
+- **操作**：按 n，看标题；再按 i h a o。
+- **预期**：按完 n 标题里就有 n 的候选（不用等第二个键），之后每个键都跟着变；我们的候选窗不出现。
+- **Rust**：youmo-tip 的 `service::tests::a_program_that_reads_the_candidates_only_when_told_of_a_change_gets_the_first_key_s`（在 Windows 上跑）。
+
+### HK-W91 [P0] Windows：旧式（IMM32）程序收到「候选打开、关上」，和微软拼音一样
+- **前提**：`youmo-field imelog C:\youmo\a.txt ours uiless clear`，再用 `ms` 代替 `ours` 跑一遍对比。
+- **操作**：按 n i h a o，按空格，关掉窗口，看两个日志。
+- **预期**：两份日志里 `WM_IME_NOTIFY OPENCANDIDATE` 都在第一个 `WM_IME_STARTCOMPOSITION` 前面，上屏后都有 `CLOSECANDIDATE`；`CHANGECANDIDATE` 时 `ImmGetCandidateListW` 读到的是当前候选；最后 `result="你好"`。`youmo-field edit` 里只有我们自己的候选窗，没有系统再画一个。
+- **Rust**：youmo-tip 的 `service::tests::an_older_program_is_told_the_candidates_open_and_close`（在 Windows 上跑）。
+
+### HK-W92 [P1] Windows：Dota 2 / CS2 的聊天框里打中文
+- **前提**：用户自己的电脑（测试虚拟机跑不了这些游戏）；游戏设成「无边框窗口」；先用微软拼音在聊天框里打一次看样子。
+- **操作**：换成幽默输入法，在聊天框里打 n i h a o，按 2，再打 s h i j i e 按空格。
+- **预期**：编码在聊天框里、候选是游戏画在聊天框旁边的一列，和微软拼音一样；屏幕左上角没有白底小框；数字和空格上屏。不对时截图，并说明是候选没有、还是左上角的框还在。
+- **设备**：手动。
