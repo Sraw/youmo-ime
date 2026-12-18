@@ -31,7 +31,7 @@ fn main() {
     let words: Vec<String> = std::env::args().skip(1).collect();
     // beside the builds, where only administrators write
     if let Ok(root) = folders::root() {
-        youmo_win_common::diag::begin_in(&root.join("logs"), "setup", true);
+        youmo_win_common::diag::begin_in(&root.join(folders::LOGS), "setup", true);
     }
     youmo_win_common::diag::note(|| format!("youmo-setup {} {words:?}", env!("CARGO_PKG_VERSION")));
     let done = match words.iter().map(String::as_str).collect::<Vec<_>>()[..] {
