@@ -362,3 +362,13 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
   commands in a bash script or an array.
 - `pgrep -f <pattern>` inside a wait loop matches the loop's own shell. Wait on a file marker or a
   PID instead.
+
+## Terminals
+
+A terminal tells no input class (`EditorInfo.isClassNull`, not `isTypeNull`: Termux says TYPE_NULL with
+IME_FLAG_NO_FULLSCREEN, ConnectBot 0x80090, a shown password's variation and no class). Its connection draws what it
+is sent and keeps no cursor of the keyboard's, so: a pair's closing half would stay after the cursor (no pairing);
+`performContextMenuAction` does nothing (Termux's is a plain `BaseInputConnection`), so 粘贴 commits the clip;
+Ctrl+Z stops the program running, so 撤销 and 重做 send nothing and say so. `CapabilityFlags.fromEditorInfo` marks it
+`Terminal` and `Sensitive`: nothing is learned there, and the host's punctuation module keeps
+a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`).

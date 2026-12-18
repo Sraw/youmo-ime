@@ -501,9 +501,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.Voice -> { _ -> commonKeyActionListener.voiceTap() }
         // greyed where it does not write (English, a password field), its tap saying so
         ToolbarButton.Handwriting -> { _ -> if (handwritingOffered()) flipHandwriting() else service.say(R.string.handwriting_not_here) }
-        ToolbarButton.Undo, ToolbarButton.Redo -> { _ ->
-            service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = button == ToolbarButton.Redo)
-        }
+        ToolbarButton.Undo, ToolbarButton.Redo -> { _ -> service.undo(redo = button == ToolbarButton.Redo) }
         ToolbarButton.CursorMove -> { _ -> windowManager.attachWindow(TextEditingWindow()) }
         ToolbarButton.Clipboard -> { _ -> windowManager.attachWindow(ClipboardWindow()) }
         ToolbarButton.More -> { _ -> windowManager.attachWindow(StatusAreaWindow()) }

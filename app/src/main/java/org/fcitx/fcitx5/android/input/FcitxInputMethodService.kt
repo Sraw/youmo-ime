@@ -839,6 +839,19 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     fun changedPastSession() = editingSession.commits.moved()
 
+    /** A terminal's connection has no menu (Termux's is a plain BaseInputConnection): there the clip is typed in. */
+    fun paste() {
+        if (currentInputEditorInfo?.isClassNull() != true) return performContextMenuAction(android.R.id.paste)
+        val clip = getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
+        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { commitOverEngine(it) }
+    }
+
+    /** A terminal takes Ctrl+Z as stopping the program that runs: there 撤销 and 重做 only say so. */
+    fun undo(redo: Boolean) {
+        if (currentInputEditorInfo?.isClassNull() == true) return say(R.string.cannot_undo_here)
+        sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = redo)
+    }
+
     fun performContextMenuAction(id: Int) {
         fieldEditor.changing()
         editingSession.commits.moved()
@@ -846,7 +859,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputConnection?.performContextMenuAction(id)
     }
 
-    private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isTypeNull(), phone = phoneField)
+    // a terminal draws what it is sent: a cursor put between a pair's halves stays after them
+    private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isClassNull(), phone = phoneField)
 
     // read per commit and per Backspace repeat: cheaper than remaking the traits each time
     private var phoneField = false

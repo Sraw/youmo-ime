@@ -17,6 +17,9 @@ object Capability {
     const val SENSITIVE = 1L shl 36
     const val DISABLE = 1L shl 40
     const val COMMIT_STRING_WITH_CURSOR = 1L shl 41
+
+    /** A terminal (a field of no input class): its punctuation half width till toggled there. */
+    const val TERMINAL = 1L shl 42
     const val PASSWORD_OR_SENSITIVE = PASSWORD or SENSITIVE
 
     /** Where English never suggests words, its 单词提示 on or off. */

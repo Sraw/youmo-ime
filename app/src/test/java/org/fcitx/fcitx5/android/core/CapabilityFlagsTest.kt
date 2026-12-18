@@ -42,6 +42,21 @@ class CapabilityFlagsTest {
     }
 
     @Test
+    @Uat("TM-04", "TM-05")
+    fun aTerminalIsOneAndLearnsNothing() {
+        // Termux's TYPE_NULL with IME_FLAG_NO_FULLSCREEN, ConnectBot's no class with a shown password's variation
+        for (type in listOf(InputType.TYPE_NULL, 0x80090)) {
+            val info = EditorInfo().apply { inputType = type; imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN }
+            val flags = CapabilityFlags.fromEditorInfo(info)
+            assertTrue("$type", flags.has(CapabilityFlag.Terminal))
+            assertTrue("$type", flags.has(CapabilityFlag.Sensitive))
+        }
+        val text = CapabilityFlags.fromEditorInfo(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        assertFalse(text.has(CapabilityFlag.Terminal))
+        assertFalse(text.has(CapabilityFlag.Sensitive))
+    }
+
+    @Test
     @Uat("EN-36", "EN-41")
     fun onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut() {
         // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget; Chrome's textarea with
