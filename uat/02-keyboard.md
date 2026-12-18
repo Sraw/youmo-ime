@@ -1194,8 +1194,8 @@
 ### KB-393 [P1] 快捷命令：不认识的命令和这个平台没有的命令都留着
 - **前提**：滑动设置里有一个这一版不认识的命令（从更新的版本恢复）。
 - **操作**：打开 **按键字符和快捷键** 改另一个键，再看设置里存的内容；再在那个键的对话框里什么都不改点 **确定**，只改另一个方向点 **确定**；然后改那个键的那个方向。
-- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。
-- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
+- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。鸿蒙上撤销、重做做不到：滑动、滑动列「加命令…」和宠物的列表里都没有，恢复来的照样显示（下面注「鸿蒙上用不了，滑了当点按」）；语音输入有：滑了开麦克风，没有语音包时提示，不打字母。
+- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`（iOS 和鸿蒙各一条）；鸿蒙的 harness `KeySwipesHarness/voiceCommandRunsVoice`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
 
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。

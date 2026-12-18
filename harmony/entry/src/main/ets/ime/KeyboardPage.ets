@@ -1851,8 +1851,12 @@ struct KeyboardPage {
         visible: this.shown.shows + this.shown.hides > 0 && this.shown.showing && !this.shown.clipboard && !isPanel(this.acts.board) &&
           this.categoriesSlot === undefined
       })
-      Stack() {
-        OverApp({ colors: this.colors, ground: stripGround(this.colors['background'] ?? 0, this.barBase?.color ?? 0) })
+      // the band's height only: centred, it would lie over the keys
+      Stack({ alignContent: Alignment.TopStart }) {
+        OverApp({
+          colors: this.colors, ground: stripGround(this.colors['background'] ?? 0, this.barBase?.color ?? 0),
+          inset: this.room.left + this.room.side + this.style.handLeft() + this.style.splitLeft()
+        })
         Canvas(this.popCtx)
           .width('100%')
           .height('100%')

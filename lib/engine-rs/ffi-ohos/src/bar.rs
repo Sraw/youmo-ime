@@ -5,7 +5,7 @@
 use youmo_board::bar_layout::{Bar, List, WordWidths};
 use youmo_board::code_row;
 use youmo_board::keyboard_sizes::{self as sizes, KeyboardSizes, Setting};
-use youmo_board::notice_place::{Chip, Docked};
+use youmo_board::notice_place::{self, Chip, Docked, Frame, StripPlace};
 use youmo_engine::reading::ReadingStyle;
 use youmo_scene::engine::bar_look::{BarLook, CandidateLook};
 use youmo_scene::engine::bar_sample;
@@ -321,8 +321,8 @@ pub fn sized(
         rows: sizes::DEFAULT_ROWS,
         density,
     };
-    let floating = if set.code_dp.is_some() { 0 } else { code_row::FLOAT_DP };
-    let above = dp((floating + 2 * NOTICE_GAP_DP + NOTICE_DP) as f32);
+    // the floating strip's too where the code row is in the keyboard: a notice there has as many lines
+    let above = dp((code_row::FLOAT_DP + 2 * NOTICE_GAP_DP + NOTICE_DP) as f32);
     // even below Android's least row
     let keys = sizes::keys_height(sizes.height_px(high, turned, density, large), &room)
         .min(high * MOST / 100 - bar - handle - code - below - bottom)
@@ -332,17 +332,43 @@ pub fn sized(
     Room { keys, bar, above, side, bottom, compact: sizes.compact(), code }
 }
 
-/// A notice's height as it is drawn, and its room from what is under or over it (`UndoChip`).
+/// A notice's least height as it is drawn (one line), and its room from what is under or over it (`UndoChip`).
 pub const NOTICE_DP: i32 = 40;
 pub const NOTICE_GAP_DP: i32 = 8;
 
-/// A notice's top in the window, the keyboard from [above] down: over the app where there are [candidates], which it would
-/// hide, and above the [code]'s strip.
-pub fn notice_top(density: f64, above: i32, candidates: bool, code: bool) -> i32 {
+/// Over and under a notice's words.
+pub const NOTICE_PAD_DP: i32 = 6;
+pub const NOTICE_SP: i32 = 14;
+/// A line of the system's font to its size, no less than it is.
+const NOTICE_LINE: f64 = 1.2;
+
+/// Where a notice ends, px of the window, and how many lines of its words there is room for over that.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct NoticeRoom {
+    pub bottom: i32,
+    pub lines: i32,
+}
+
+/// A notice's over the keyboard from [above] down, whatever the bar shows: over the bar it would hide the toolbar's
+/// buttons and the keys' top. Over the [code] typed on its strip too, but not over a label there ([label_top]).
+/// `scale`: the system font's.
+pub fn notice_room(density: f64, above: i32, code: bool, scale: f64) -> NoticeRoom {
     let dp = |dp: i32| (f64::from(dp) * density) as i32;
-    let chip = Chip { width: 0, height: dp(NOTICE_DP), gap: dp(NOTICE_GAP_DP) };
     let strip_top = code.then(|| above - dp(code_row::FLOAT_DP));
-    Docked { window_width: 0, candidates, bar_top: above, above_top: above, below: None, strip_top }.place(&chip).top
+    let docked = Docked { window_width: 0, candidates: true, bar_top: above, above_top: above, below: None, strip_top };
+    let bottom = docked.place(&Chip { width: 0, height: 0, gap: dp(NOTICE_GAP_DP) }).top;
+    let line = f64::from(NOTICE_SP) * NOTICE_LINE * density * scale;
+    NoticeRoom { bottom, lines: ((f64::from(bottom - dp(2 * NOTICE_PAD_DP)) / line) as i32).max(1) }
+}
+
+/// The top of the code strip where it holds a label alone (the pack's status, a prompt), [width] wide at the keyboard's
+/// left, with a [notice] up: past it, or None, not shown, with no room there.
+pub fn label_top(density: f64, above: i32, width: i32, notice: &Frame) -> Option<i32> {
+    let dp = |dp: i32| (f64::from(dp) * density) as i32;
+    let height = dp(code_row::FLOAT_DP);
+    let at = StripPlace { x: 0, y: above - height, below: false };
+    let room = Frame { left: 0, top: 0, right: i32::MAX, bottom: above };
+    notice_place::label_top(&at, width, height, notice, dp(NOTICE_GAP_DP), &room)
 }
 
 #[cfg(test)]
@@ -442,7 +468,9 @@ mod tests {
         let over = include_str!("../../../../harmony/entry/src/main/ets/ime/OverApp.ets");
         let candidates = include_str!("../../../../harmony/entry/src/main/ets/ime/CandidateBar.ets");
         assert!(over.contains(&format!("const STRIP = {};", code_row::FLOAT_DP)));
-        assert!(over.contains(&format!("const NOTICE = {NOTICE_DP};")));
+        for (name, v) in [("NOTICE", NOTICE_DP), ("NOTICE_PAD", NOTICE_PAD_DP), ("NOTICE_FONT", NOTICE_SP)] {
+            assert!(over.contains(&format!("const {name} = {v};")), "{name}");
+        }
         assert!(candidates.contains(&format!("const CANDIDATE_TEXT = {TEXT_SP};")));
         let readings = include_str!("../../../../harmony/entry/src/main/ets/ime/Readings.ets");
         assert!(readings.contains(&format!("const READING_SCALE = {};", youmo_board::bar_layout::READING_SCALE)));
@@ -450,12 +478,25 @@ mod tests {
     }
 
     #[test]
-    fn a_notice_fits_over_the_code_and_hides_no_candidate() {
+    fn a_notice_is_over_the_keyboard_and_the_code_never_over_the_bar() {
         let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
-        let top = notice_top(3.0, above, true, true);
-        assert!(top >= 0 && top + 120 <= above - 72, "{top}");
-        assert!(notice_top(3.0, above, true, false) > top);
-        assert_eq!(notice_top(3.0, above, false, false), above + 24, "over the idle bar");
+        assert_eq!(notice_room(3.0, above, false, 1.0), NoticeRoom { bottom: above - 24, lines: 3 });
+        assert_eq!(notice_room(3.0, above, true, 1.0), NoticeRoom { bottom: above - 72 - 24, lines: 2 });
+        // the largest font the notice follows: two lines, one over the code
+        assert_eq!(notice_room(3.0, above, false, 1.75).lines, 2);
+        assert_eq!(notice_room(3.0, above, true, 1.75).lines, 1);
+        // a line fits even in the least room ([the_keyboard_keeps_within_the_systems_limit_on_any_screen_and_theme]'s)
+        assert!(notice_room(3.0, 64 * 3, false, 1.0).bottom >= NOTICE_DP * 3);
+    }
+
+    #[test]
+    fn a_label_goes_past_the_notice_which_stays() {
+        let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
+        let bottom = notice_room(3.0, above, false, 1.0).bottom;
+        let notice = |left, right, high| Frame { left, top: bottom - high, right, bottom };
+        assert_eq!(label_top(3.0, above, 200, &notice(400, 800, 120)), Some(above - 72), "beside it");
+        assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 120)), Some(0), "over it");
+        assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 180)), None, "two lines: no room over it");
     }
 
     #[test]
@@ -517,11 +558,7 @@ mod tests {
         let inside = sized(screen, 135, 3.0, Some(&look), &set, 0);
         assert_eq!((floating.code, inside.code), (0, 96));
         assert_eq!(inside.keys, floating.keys, "as Android's, the keys as tall where there is room");
-        assert_eq!(
-            inside.above - inside.code,
-            floating.above - 72,
-            "no floating strip over the app, the notice's room kept"
-        );
+        assert_eq!(inside.above - inside.code, floating.above, "the notice's room kept");
         assert_eq!(crate::boards::code_strip_dp("Pinyin14"), 32);
         assert_eq!(crate::boards::code_strip_dp("Text"), 18);
         assert_eq!(crate::boards::code_strip_dp("Qwerty?"), 18);

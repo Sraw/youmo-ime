@@ -272,7 +272,22 @@ pub fn key_style(border: String, across: String, up_down: String, radius: String
         .map(|k| youmo_scene::engine::key_style_choice::json(&k))
 }
 
+/// Px of the window: where a notice ends, and how many lines its words may take.
+#[napi(object)]
+pub struct NoticeRoom {
+    pub bottom: i32,
+    pub lines: i32,
+}
+
 #[napi(catch_unwind)]
-pub fn notice_top(density: f64, above: i32, candidates: bool, code: bool) -> i32 {
-    bar::notice_top(density, above, candidates, code)
+pub fn notice_room(density: f64, above: i32, code: bool, scale: f64) -> NoticeRoom {
+    let r = bar::notice_room(density, above, code, scale);
+    NoticeRoom { bottom: r.bottom, lines: r.lines }
+}
+
+/// `notice`: left, top, right, bottom.
+#[napi(catch_unwind)]
+pub fn label_top(density: f64, above: i32, width: i32, notice: Vec<i32>) -> Option<i32> {
+    let [left, top, right, bottom] = notice[..] else { return Some(above) };
+    bar::label_top(density, above, width, &youmo_board::notice_place::Frame { left, top, right, bottom })
 }
