@@ -778,3 +778,36 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：结束引擎，在 `%LOCALAPPDATA%\Youmo\engine\learn.log` 末尾改坏几个字节，打开设置。
 - **预期**：首页「学到的词」一行说有读不出来的内容、原文件另存了一份，读得出的词照常出；再打开设置还说，直到引擎重新打开。
 - **Rust**：youmo-desk 的 `manage::tests::learning_that_does_not_read_in_full_is_said_for_as_long_as_the_engine_runs`。
+
+### HK-W83 [P1] Windows：设置里叫「快捷键」，Ctrl+Shift+/ 换幽默的下一个输入法
+- **前提**：B0-Windows，输入法页开着拼音、五笔、英文。
+- **操作**：打开设置看左边导航和那一页的标题；在记事本里打 `ni` 后按 `Ctrl+Shift+/` 三次。
+- **预期**：导航和标题都是「快捷键」，开关一行是「单按 Shift 切换中英」，表里有 `Ctrl+Shift+/` 换下一个输入法，没有 `Ctrl+Shift`。第一次按 `ni` 先上屏，换到五笔并在光标旁短暂显示「五笔」；接着是「英文」，再回到「拼音」。系统的 `Win+空格`、`Ctrl+Shift` 不受影响。
+- **Rust**：youmo-desk 的 `tests::ctrl_shift_slash_goes_to_the_users_next_input_method_and_says_which`；**JS**：`strings.test.mjs` 的 `a computer has only its own keyboard`。
+
+### HK-W84 [P1] Windows：联想下一个词默认关
+- **前提**：全新安装，设置没动过。
+- **操作**：在记事本里打 `nihao` 选「你好」。设置 → 输入法看「联想下一个词」。再打开它，重复。
+- **预期**：开关是关的，选完不出联想；打开后选完出联想。从手机恢复的备份里没改过这一项的，电脑上仍是关，备份回手机是开。
+- **Rust**：youmo-desk 的 `settings::tests::next_words_are_off_on_a_desk_until_the_user_turns_them_on`。
+
+### HK-W85 [P1] Windows：每个输入法有自己的设置页
+- **前提**：B0-Windows。
+- **操作**：设置 → 输入法，点拼音右边的 **›**；用 `Tab` 走到 **‹** 按回车；再进双拼的页，按 `Alt+←`；进五笔的页按 `Esc`。打开讲述人走一遍。
+- **预期**：列表页只有输入法列表和中文通用的设置。拼音页有纠错、模糊音、辅助码；双拼页有双拼方案和拼音的那些；五笔页有 86/98 和码表选项。三种方式都回到列表。讲述人念出「拼音的设置」「输入法」等名字。
+
+### HK-W86 [P1] Windows：手机上选了乱序17
+- **前提**：手机上双拼方案选乱序17，导出备份。
+- **操作**：在 Windows 上恢复它，打开设置看双拼页；用双拼打 `xxxp`（小鹤的「谢谢」）；再备份一份恢复到手机。
+- **预期**：方案列表里没有乱序17，显示「小鹤」；按小鹤打出「谢谢」，没有报错；回到手机还是乱序17。
+- **Rust**：youmo-desk 的 `settings::tests::a_phones_luan17_is_typed_as_xiaohe_and_not_offered_here`、`manage::tests::a_phones_luan17_shows_as_what_is_typed_with_and_stays_in_the_file`。
+
+### HK-W87 [P1] Windows：重启登录后不开设置也能打字
+- **前提**：B0-Windows；另做一次：把自己的计划任务改成没有登录触发（模拟没打开过设置的用户）。
+- **操作**：重启，登录，不开设置，直接打开记事本打 `nihao`。看计划任务的上次结果。
+- **预期**：两种情况都出「你好」。有登录触发的，引擎在登录时就起；没有的，在记事本里第一次打字时起。上次结果是 `0x800710e0` 也正常（每分钟的检查遇到引擎在跑）。
+
+### HK-W88 [P2] Windows：还没导入文字包时第一次打字
+- **前提**：全新安装，没有文字包。
+- **操作**：在记事本里打 `nihao `，再在设置里导入文字包，回记事本打 `nihao `。
+- **预期**：第一次字母原样上屏，不卡、不报错；导入后不用重启，第二次出「你好」。

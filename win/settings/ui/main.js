@@ -130,6 +130,14 @@ async function poll() {
 window.addEventListener('page', (e) => {
   if (!document.querySelector('dialog')) app.go(e.detail);
 });
+// out of a page within the page, as its ‹ does: Alt+← as a browser's back, Esc where nothing else takes it
+window.addEventListener('keydown', (e) => {
+  const back = (e.altKey && e.key === 'ArrowLeft') || (e.key === 'Escape' && !document.activeElement?.matches('input, textarea, select'));
+  if (back && app.at && !document.querySelector('dialog')) {
+    e.preventDefault();
+    app.go(current).then(() => document.querySelector('#main button, #main input')?.focus());
+  }
+});
 window.addEventListener('contextmenu', (e) => {
   if (!['INPUT', 'TEXTAREA'].includes(e.target.tagName)) e.preventDefault();
 });

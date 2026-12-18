@@ -63,7 +63,7 @@ export const OWN = {
   im_built_in_phrases_summary: ['日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行', 'Today’s date, the time now and the weekday after the words 日期, 时间, 星期; rq, sj, xq in full pinyin too'],
   im_candidate_reading_summary: ['在候选词的每个字上标出读音和声调；候选窗会变高、候选词变宽', 'Each character’s reading on the candidates, with its tone; the window gets taller and the candidates wider'],
   im_shuangpin_unpaired_slips_summary: ['两个键按原样拼不成音节时，也按旁边的键读（小鹤 xoxp → 谢谢）。「纠正错拼和按偏的键」开着时才起作用', 'Two keys that make no syllable as typed are also read with one as the key beside it (Xiaohe xoxp for 谢谢). Only while Fix typos and slipped keys is on'],
-  im_shuangpin_unpaired_slips_off: ['先在上面的「拼音」里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读', 'Turn off Initials alone first (Pinyin, above): with it on, two such keys are read as two initials'],
+  im_shuangpin_unpaired_slips_off: ['先在下面的「拼音」里关掉简拼才能开：开着简拼时，这样的两个键按两个声母读', 'Turn off Initials alone first (Pinyin, below): with it on, two such keys are read as two initials'],
   im_model_level_summary: ['档位越高越准，也越费电', 'Higher picks better and uses more battery'],
   section_pinyin: ['拼音（全拼、双拼）', 'Pinyin (full, Shuangpin)'],
 
@@ -84,6 +84,8 @@ export const OWN = {
   key_next: ['换到下一个输入法：幽默自己的，按「输入法」里的顺序，跳过没开的', 'Youmo’s next input method, in the order under Input methods, skipping those that are off'],
   // a computer's keyboard is the only one there is: no 「实体键盘」 to tell it from
   shortcuts: ['快捷键', 'Shortcuts'],
+  // the phones' says 乱序17 too, which is not here
+  im_shuangpin_about: ['一个字两个键（小鹤、自然码、微软、首道），整句出字', 'Two keys a syllable (Xiaohe, Ziranma, Microsoft, Shoudao), whole sentences'],
   shortcuts_shift: ['单按 Shift 切换中英', 'Shift alone switches Chinese and English'],
   method_settings: ['%s的设置', '%s settings'],
   key_wide: ['换全角、半角（没在打字时）', 'Full and half width (while nothing is typed)'],

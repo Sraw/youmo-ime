@@ -780,6 +780,15 @@ fn ctrl_shift_slash_goes_to_the_users_next_input_method_and_says_which() {
     // the system's Ctrl+Shift stays the system's, and a / alone types
     assert!(!r.press(1, '/' as i32, KeyStates::CTRL, false).taken || r.desk.typist.method() == "engine-pinyin");
     assert_eq!(r.desk.typist.method(), "engine-pinyin");
+    // as the keys come: Ctrl, Shift, the key, and their releases, which are no tap of Shift
+    let (ctrl, shift) = (crate::CTRLS[0], SHIFTS[0]);
+    r.press(1, ctrl, 0, false);
+    r.press(1, shift, KeyStates::CTRL, false);
+    assert_eq!(r.press(1, '?' as i32, both, false).tip, "五笔");
+    r.press(1, '?' as i32, both, true);
+    r.press(1, shift, both, true);
+    r.press(1, ctrl, KeyStates::CTRL, true);
+    assert_eq!(r.desk.typist.method(), "engine-wubi");
 }
 
 #[test]
