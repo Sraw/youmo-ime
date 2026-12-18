@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.im
 
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
@@ -51,9 +52,8 @@ class SharedInputFragment : HostPreferenceFragment() {
     private fun sayAuxCode() {
         val dir = userDir
         lifecycleScope.launch {
-            val chars = withContext(Dispatchers.IO) { RustAuxCode.imported(dir) }
-            findPreference<Preference>(AUX_CODE_IMPORT)?.summary =
-                if (chars == 0) getString(R.string.aux_code_import_none) else getString(R.string.aux_code_import_count, chars)
+            val kept = withContext(Dispatchers.IO) { RustAuxCode.imported(dir) }
+            findPreference<Preference>(AUX_CODE_IMPORT)?.summary = auxCodeSummary(requireContext(), kept)
         }
     }
 
@@ -96,6 +96,13 @@ class SharedInputFragment : HostPreferenceFragment() {
         AppPrefs.getInstance().syncToDeviceEncryptedStorage()
         super.onStop()
     }
+}
+
+/** What the import row says is there, and why 乱序17 has no 形 with it. */
+internal fun auxCodeSummary(ctx: Context, kept: RustAuxCode.Kept): String = when {
+    kept.chars == 0 -> ctx.getString(R.string.aux_code_import_none)
+    kept.onLuan17 -> ctx.getString(R.string.aux_code_import_count, kept.chars)
+    else -> "${ctx.getString(R.string.aux_code_import_count, kept.chars)}\n${ctx.getString(R.string.aux_code_import_not_luan17)}"
 }
 
 // the Rust table's own most (aux_code::MOST_BYTES)

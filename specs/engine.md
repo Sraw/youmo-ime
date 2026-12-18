@@ -659,6 +659,18 @@ short pieces a line, not every piece of it.
 - **Strokes.** `u` with nothing typed starts `StrokeLookup` (`h s p n z` = 横竖撇捺折); any other
   letter turns it back into pinyin (`usb`, or `uan` as a slip for `yan`), typed at the strokes'
   cursor, which they keep as pinyin keeps its own.
+- **辅助码.** The same filter's `aux` half, for the input methods of `im::takes_aux_code` (full pinyin, 双拼, their
+  14 and 18 keys; not the nine keys, where a key's three or four letters filter too little). 形 or `` ` `` (`FilterAct::Aux`)
+  starts it and only then do letters go into the code, at most two, so a key is never both a code's and the next
+  syllable's: without 形 nothing is typed or listed otherwise. `AuxTable::fits` keeps the first characters with a code
+  that starts so, a place any letter of its key. `AuxKeys` is how the keys type those letters: `Letters` themselves, or
+  `Luan17`, where a letter goes by the initial it stands for (v zh, i ch, u sh; `ShuangpinScheme::initial_keys`) and a,
+  e and o, which stand for none, by Q as 乱序17's syllables without one do; hints and the code line are then the keys'
+  labels (`JZh`). Measured on 2700 characters by frequency after a whole syllable: a median of 178 candidates, 13 after
+  one key, 2 after two, the wanted one first 52%, 85%, 95% (自然码 on 26 keys 144, 7, 1; 56%, 90%, 97%). An imported
+  table types on 乱序17 only where its letters stand for initials (`AuxTable::by_initials`: at least half of the
+  characters of `NAMED_PARTS` it has start with their part's initial: 91% and up for 自然码, 鹤形 and 墨奇, 11% and
+  less for 五笔 86 and 仓颉); the doors' `on_luan17` tells the settings pages, which say why not.
 - **笔画筛选.** `StrokeFilter` wraps every pinyin and 双拼 session outermost (`SessionFactory.make`,
   `InputMethodCatalog.filtersByStrokes`), over its glide too (`Engines.glide` reads through it). A
   stroke drawn on the keyboard comes as `Keyboard.strokeKey` (0xF0110 up, `Keyboard.STROKES`, one

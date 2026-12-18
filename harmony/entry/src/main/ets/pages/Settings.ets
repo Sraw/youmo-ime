@@ -7,7 +7,7 @@ import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, underKey, WIDE_SI
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  AuxImport, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout,
+  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout,
   splitDockOffered
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -62,7 +62,7 @@ const AUX_MAX_FILE = 8 * 1024 * 1024;
 
 // a table is up to 8 MB parsed (and on import sorted and synced to disk): not on the UI thread
 @Concurrent
-function auxCountTask(dir: string): number {
+function auxCountTask(dir: string): AuxKept {
   return auxCodeImported(dir);
 }
 
@@ -84,6 +84,7 @@ struct SettingsPage {
   @Local fuzzyOpen: boolean = false;
   // 辅助码's imported table: how many characters
   @Local auxChars: number = 0;
+  @Local auxOnLuan17: boolean = false;
   // a count begun before an import lands may read the old table and finish after it: only the latest is kept
   private auxSeq: number = 0;
   // whether the text pack has 98's tables
@@ -108,13 +109,18 @@ struct SettingsPage {
     const seq = ++this.auxSeq;
     taskpool.execute(auxCountTask, dir).then((n: Object) => {
       if (seq === this.auxSeq) {
-        this.auxChars = n as number;
+        this.auxChars = (n as AuxKept).chars;
+        this.auxOnLuan17 = (n as AuxKept).onLuan17;
       }
     }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'aux codes: %{public}s', e.message));
   }
 
   private auxSaid(): string {
-    return this.auxChars === 0 ? '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的' : `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
+    if (this.auxChars === 0) {
+      return '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的';
+    }
+    const count = `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
+    return this.auxOnLuan17 ? count : `${count}\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）`;
   }
 
   private async importAuxCode(): Promise<void> {
@@ -143,10 +149,11 @@ struct SettingsPage {
         fileIo.closeSync(file);
       }
       const done: AuxImport = bytes === undefined ?
-        { failure: 'too_large', chars: 0, codes: 0, skipped: 0 } : await taskpool.execute(auxImportTask, dir, bytes) as AuxImport;
+        { failure: 'too_large', chars: 0, codes: 0, skipped: 0, onLuan17: false } : await taskpool.execute(auxImportTask, dir, bytes) as AuxImport;
       if (done.failure === undefined || done.failure === null) {
         this.auxSeq++;
         this.auxChars = done.chars;
+        this.auxOnLuan17 = done.onLuan17;
       }
       toast(done.failure === undefined || done.failure === null ? `导入了 ${done.chars} 个字（${done.codes} 个码），${done.skipped} 行读不懂跳过了` :
         done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是「字=码」' :
@@ -945,7 +952,7 @@ struct SettingsPage {
           optionIn(this.s.options, ABBREVIATIONS))
         this.optionRow({
           title: '辅助码',
-          summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键'
+          summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）'
         }, AUX_CODE, AUX_CODES, optionIn(this.s.options, AUX_CODE))
         if (optionIn(this.s.options, AUX_CODE) === AUX_IMPORTED) {
           Row() {

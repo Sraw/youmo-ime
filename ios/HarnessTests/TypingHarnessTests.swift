@@ -390,6 +390,22 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), "typed on 乱序17's keys")
     }
 
+    /// 乱序17's aux code: the keys to press written above a candidate, and two of them find it.
+    // @Uat("SP-95")
+    func testAuxCodeOnLuan17() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17,AuxCode=Ziranma", key: "key-lang")
+        type("zs")
+        XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["aux-code"].tap()
+        let at = try XCTUnwrap((0..<8).first { app.buttons["cand-\($0)"].label == "镇" }, app.debugDescription)
+        XCTAssertEqual(app.staticTexts["hint-\(at)"].label, "JZh")
+        type("j")
+        waitFor(app.staticTexts["preedit"], "label == 'zhen ·J'")
+        type("z")
+        waitFirst("镇")
+        XCTAssertEqual(preedit, "zhen ·JZh")
+    }
+
     /// 五笔 with its roots on the keys, its words remembered from the bar; 拼 looks a character up; 仓颉.
     // @From("testTables")
     func testTables() throws {

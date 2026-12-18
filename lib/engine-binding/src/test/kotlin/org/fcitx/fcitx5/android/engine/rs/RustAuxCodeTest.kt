@@ -17,10 +17,12 @@ class RustAuxCodeTest {
     @Test
     fun anImportIsCountedAndAFailedOneKeepsTheLast() {
         val dir = temp.newFolder("engine")
-        assertEquals(0, RustAuxCode.imported(dir))
+        assertEquals(RustAuxCode.Kept(0, false), RustAuxCode.imported(dir))
         assertEquals(RustAuxCode.Imported(null, 2, 3, 1), RustAuxCode.import(dir, "镇=jv\n镇=jq\n行=xd\n坏行\n".toByteArray()))
-        assertEquals(2, RustAuxCode.imported(dir))
+        assertEquals(RustAuxCode.Kept(2, false), RustAuxCode.imported(dir))
         assertEquals("empty", RustAuxCode.import(dir, "# nothing\n".toByteArray()).failure)
-        assertEquals(2, RustAuxCode.imported(dir))
+        assertEquals(2, RustAuxCode.imported(dir).chars)
+        RustAuxCode.import(dir, "林=mm\n打=fd\n".toByteArray())
+        assertEquals(RustAuxCode.Kept(2, true), RustAuxCode.imported(dir))
     }
 }

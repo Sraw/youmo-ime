@@ -6,6 +6,7 @@
 //! `ZRM-wanxiang.txt`) and one the user imports: UTF-8, a line `字=码` each, a character with several codes on as many
 //! lines.
 
+use crate::pinyin::ShuangpinScheme;
 use std::rc::Rc;
 
 /// Which table the codes are read from: the setting `AuxCode`.
@@ -35,6 +36,85 @@ impl AuxScheme {
         Self::ALL.into_iter().find(|s| s.key() == key).unwrap_or_default()
     }
 }
+
+/// How a keyboard's keys type a code's letters.
+#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+pub enum AuxKeys {
+    /// Each letter by its own key, or by a grouped key it is on.
+    #[default]
+    Letters,
+    /// 乱序17: a letter by the key labelled with the initial it stands for, so shown as that label too.
+    Luan17,
+}
+
+impl AuxKeys {
+    /// The letters the key [c] (a–z) types.
+    pub fn letters(self, c: u16) -> Vec<u16> {
+        let key = char::from_u32(u32::from(c)).unwrap_or_default();
+        let on_key: Vec<u16> = match self {
+            AuxKeys::Letters => Vec::new(),
+            AuxKeys::Luan17 => (b'a'..=b'z').filter(|&l| luan17_keys(l).contains(key)).map(u16::from).collect(),
+        };
+        // a hardware key 乱序17 has not is the letter itself
+        if on_key.is_empty() { vec![c] } else { on_key }
+    }
+
+    /// [letters] of a code as the user is to press them.
+    pub fn shown(self, letters: &[u8]) -> String {
+        let label = |l: u8| match (self, initial(l)) {
+            (AuxKeys::Letters, _) => (l as char).to_string(),
+            (AuxKeys::Luan17, i) if i.is_empty() => "Q".to_string(),
+            (AuxKeys::Luan17, i) => i[..1].to_uppercase() + &i[1..],
+        };
+        letters.iter().map(|&l| label(l)).collect()
+    }
+}
+
+// the initial a code's letter stands for, as 自然码 writes zh, ch and sh; none for a, e and o
+fn initial(letter: u8) -> String {
+    match letter {
+        b'v' => "zh".into(),
+        b'i' => "ch".into(),
+        b'u' => "sh".into(),
+        b'a' | b'e' | b'o' => String::new(),
+        _ => (letter as char).into(),
+    }
+}
+
+// 乱序17's keys for [letter]; its syllables without an initial start with Q, so a code's a, e and o are there too
+fn luan17_keys(letter: u8) -> String {
+    match initial(letter) {
+        i if i.is_empty() => "q".to_string(),
+        i => ShuangpinScheme::named("LUAN17").expect("a built-in scheme").initial_keys(&i),
+    }
+}
+
+// characters by the part a code of initials names first, and that part's letter: what tells such a table from one of
+// shapes (五笔, 仓颉), at 91–99% against 4–11% of these in the tables tried
+const NAMED_PARTS: [(u8, &str); 22] = [
+    (b'k', "吃叫吗听啊呢"),
+    (b'm', "林村样校机桥"),
+    (b'd', "河海没法江汉"),
+    (b'f', "打找把提拉推"),
+    (b'y', "说话让请谁认"),
+    (b'h', "灯炸炒烧烤"),
+    (b't', "地场城块坏"),
+    (b'j', "钱铁错银针"),
+    (b'c', "花草菜茶英药"),
+    (b'v', "笑等答算笔"),
+    (b'i', "轻辆输较转"),
+    (b'u', "破碗硬码确"),
+    (b'n', "妈她姐妹好"),
+    (b'i', "虽蛇蚊蛋虾"),
+    (b'm', "骑驾骗验"),
+    (b'y', "鲜鲁鲸"),
+    (b'n', "鸡鸭鸽鹅"),
+    (b'm', "粉糖粗精"),
+    (b'z', "跑跳路跟"),
+    (b'h', "种秋科租"),
+    (b'g', "张弹强引"),
+    (b'u', "饭饿饱馆"),
+];
 
 /// The app's table among the engine's files.
 pub const BUILT_IN: &str = "engine/auxcode.data";
@@ -139,6 +219,20 @@ impl AuxTable {
         })
     }
 
+    /// Whether its letters stand for initials, as 自然码's, 鹤形's and 墨奇's do: at least half of [NAMED_PARTS]'
+    /// characters it has start with their part's. 乱序17 types no other.
+    pub fn by_initials(&self) -> bool {
+        let (mut has, mut named) = (0, 0);
+        for (part, chars) in NAMED_PARTS {
+            for c in chars.chars() {
+                let mut codes = self.codes(u32::from(c)).peekable();
+                has += usize::from(codes.peek().is_some());
+                named += usize::from(codes.any(|code| code.first() == Some(&part)));
+            }
+        }
+        has > 0 && named * 2 >= has
+    }
+
     /// The table as the format writes it: a line each, by character.
     pub fn normalized(&self) -> String {
         let mut out = String::with_capacity(self.entries.len() * 8);
@@ -152,9 +246,9 @@ impl AuxTable {
         out
     }
 
-    /// [c]'s codes as a candidate's hint shows them, spaces between; empty for none.
-    pub fn hint(&self, c: u32) -> String {
-        let codes: Vec<String> = self.codes(c).map(|code| code.iter().map(|&b| b as char).collect()).collect();
+    /// [c]'s codes as a candidate's hint shows them, typed on [keys], spaces between; empty for none.
+    pub fn hint(&self, c: u32, keys: AuxKeys) -> String {
+        let codes: Vec<String> = self.codes(c).map(|code| keys.shown(code)).collect();
         codes.join(" ")
     }
 }
@@ -183,19 +277,25 @@ fn entry(line: &str) -> Option<(u32, [u8; KEPT_LETTERS])> {
     Some((c as u32, code))
 }
 
-/// What an import did, for its notice: characters and codes kept, lines left out.
+/// What an import did, for its notice: characters and codes kept, lines left out, and [AuxTable::by_initials].
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AuxImported {
     pub chars: usize,
     pub codes: usize,
     pub skipped: usize,
+    pub by_initials: bool,
 }
 
 /// An import's work, the user directory's side left to [write]: the table read, and its text as written.
 pub fn import(bytes: &[u8], write: impl FnOnce(&str) -> std::io::Result<()>) -> Result<AuxImported, ImportError> {
     let read = AuxTable::parse(bytes).map_err(ImportError::Table)?;
     write(&read.table.normalized()).map_err(|e| ImportError::Write(e.to_string()))?;
-    Ok(AuxImported { chars: read.table.chars(), codes: read.table.codes_count(), skipped: read.skipped })
+    Ok(AuxImported {
+        chars: read.table.chars(),
+        codes: read.table.codes_count(),
+        skipped: read.skipped,
+        by_initials: read.table.by_initials(),
+    })
 }
 
 /// Why an import failed.
@@ -256,9 +356,11 @@ pub fn import_into(dir: &std::path::Path, bytes: &[u8]) -> Result<AuxImported, I
     })
 }
 
-/// How many characters the table imported into [dir] has, 0 for none (or one that does not read).
-pub fn imported_chars(dir: &std::path::Path) -> usize {
-    std::fs::read(dir.join(IMPORTED)).ok().and_then(|b| AuxTable::parse(&b).ok()).map_or(0, |r| r.table.chars())
+/// The table imported into [dir]: how many characters it has, 0 for none (or one that does not read), and
+/// [AuxTable::by_initials].
+pub fn imported(dir: &std::path::Path) -> (usize, bool) {
+    let read = std::fs::read(dir.join(IMPORTED)).ok().and_then(|b| AuxTable::parse(&b).ok());
+    read.map_or((0, false), |r| (r.table.chars(), r.table.by_initials()))
 }
 
 /// The imported table, read again where it changed (its length and time): None where there is none or it does not
@@ -302,9 +404,9 @@ mod tests {
         let r = table("\u{FEFF}镇=jv\r\n# 注释\n\n行=xd\n行=XI\n行=xd\n𠼞=hy\n");
         assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (3, 4, 0));
         assert_eq!(r.table.codes('行' as u32).collect::<Vec<_>>(), vec![b"xd".as_slice(), b"xi".as_slice()]);
-        assert_eq!(r.table.hint('行' as u32), "xd xi");
-        assert_eq!(r.table.hint('𠼞' as u32), "hy");
-        assert_eq!(r.table.hint('无' as u32), "");
+        assert_eq!(r.table.hint('行' as u32, AuxKeys::Letters), "xd xi");
+        assert_eq!(r.table.hint('𠼞' as u32, AuxKeys::Letters), "hy");
+        assert_eq!(r.table.hint('无' as u32, AuxKeys::Letters), "");
         assert_eq!(r.table.longest(), 2);
     }
 
@@ -320,7 +422,7 @@ mod tests {
         let r = table("圕=ugr\n圕=ug\n镇=jvab\n");
         assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (2, 2, 0));
         assert_eq!(r.table.longest(), 2);
-        assert_eq!(r.table.hint('圕' as u32), "ug");
+        assert_eq!(r.table.hint('圕' as u32, AuxKeys::Letters), "ug");
         assert!(r.table.fits('镇' as u32, &keys("j,v")));
         assert_eq!(r.table.normalized(), "圕=ug\n镇=jv\n");
     }
@@ -347,6 +449,50 @@ mod tests {
     }
 
     #[test]
+    fn luan17s_keys_type_the_letters_of_the_initials_they_are_labelled_with() {
+        let on = |c: char| String::from_utf16(&AuxKeys::Luan17.letters(c as u16)).unwrap();
+        let labels = [
+            ('h', "hp"),
+            ('s', "u"),
+            ('z', "v"),
+            ('b', "b"),
+            ('x', "x"),
+            ('m', "ms"),
+            ('l', "l"),
+            ('d', "d"),
+            ('y', "y"),
+            ('w', "wz"),
+            ('j', "jk"),
+            ('n', "nr"),
+            ('c', "i"),
+            ('q', "aeoq"),
+            ('g', "g"),
+            ('f', "cf"),
+            ('t', "t"),
+        ];
+        assert_eq!(labels.map(|(k, _)| on(k)), labels.map(|(_, l)| l.to_string()));
+        let typed: std::collections::BTreeSet<char> = labels.iter().flat_map(|(_, l)| l.chars()).collect();
+        assert_eq!(typed, ('a'..='z').collect(), "every letter has a key");
+        // not on its keyboard: a hardware key is the letter
+        assert_eq!(['v', 'i', 'u', 'a', 'e', 'o'].map(on), ["v", "i", "u", "a", "e", "o"]);
+        assert_eq!(AuxKeys::Luan17.shown(b"jv"), "JZh");
+        assert_eq!(AuxKeys::Luan17.shown(b"uo"), "ShQ");
+        assert_eq!(
+            (AuxKeys::Letters.shown(b"jv").as_str(), AuxKeys::Letters.letters(b'z'.into())),
+            ("jv", vec![b'z'.into()])
+        );
+    }
+
+    #[test]
+    fn a_table_of_initials_is_told_by_the_parts_it_names() {
+        assert!(table("你=re\n林=mm\n钱=jd\n打=fd\n").table.by_initials());
+        // 鹤形 has 虽 by 口, a code among several counts
+        assert!(table("虽=kc\n林=mm\n打=sj\n打=fd\n").table.by_initials());
+        assert!(!table("林=ss\n钱=qg\n打=rs\n说=yu\n").table.by_initials(), "五笔 86");
+        assert!(!table("镇=jv\n真=uj\n").table.by_initials(), "none of them in it");
+    }
+
+    #[test]
     fn written_out_sorted_and_read_back_the_same() {
         let r = table("行=xi\n镇=jv\n行=xd\n");
         let text = r.table.normalized();
@@ -361,7 +507,7 @@ mod tests {
             written = t.to_string();
             Ok(())
         });
-        assert_eq!(done, Ok(AuxImported { chars: 2, codes: 3, skipped: 1 }));
+        assert_eq!(done, Ok(AuxImported { chars: 2, codes: 3, skipped: 1, by_initials: false }));
         assert_eq!(written, "行=xd\n行=xi\n镇=jv\n");
         let failed = import(b"bad\n", |_| panic!("nothing to write"));
         assert_eq!(failed, Err(ImportError::Table(AuxError::Empty)));
@@ -371,12 +517,12 @@ mod tests {
     fn an_import_into_a_directory_replaces_the_last_and_a_failed_one_leaves_it() {
         let dir = std::env::temp_dir().join(format!("youmo-aux-{}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
-        assert_eq!(imported_chars(&dir), 0);
+        assert_eq!(imported(&dir), (0, false));
         assert_eq!(import_into(&dir, "镇=jv\n".as_bytes()).map(|i| i.chars), Ok(1));
         assert_eq!(import_into(&dir, "镇=jv\n行=xd\n".as_bytes()).map(|i| i.chars), Ok(2));
         let failed = import_into(&dir, b"\xFF");
         assert_eq!(failed.map_err(|e| e.key()), Err("not_text"));
-        assert_eq!(imported_chars(&dir), 2);
+        assert_eq!(imported(&dir), (2, false));
         let parts = |dir: &std::path::Path| {
             std::fs::read_dir(dir)
                 .unwrap()
