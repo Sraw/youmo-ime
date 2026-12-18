@@ -45,14 +45,35 @@ fn preset(o: &Options) -> Result<(&str, TableOptions)> {
     Ok((name, of()))
 }
 
-fn dictionary(path: &str) -> Result<Rc<TableDictionary<'static>>> {
+pub fn dictionary(path: &str) -> Result<Rc<TableDictionary<'static>>> {
     Ok(Rc::new(TableDictionary::new(engine::table(path)?).or_else(|e| fail(format!("{path}: {e}")))?))
 }
 
 /// The texts of a set, each once.
-fn texts(samples: Vec<Sample>) -> Vec<String> {
+pub fn texts(samples: Vec<Sample>) -> Vec<String> {
     let mut seen = HashSet::new();
     samples.into_iter().map(|s| s.expected).filter(|t| seen.insert(t.clone())).collect()
+}
+
+/// [dictionary] typed with no one's habits, in its own order where [language] is None.
+pub fn session<'s>(
+    dictionary: &Rc<TableDictionary<'static>>,
+    options: &TableOptions,
+    language: Option<TableLanguage<'s>>,
+    slips: Option<SlipCosts>,
+) -> TableSession<'s> {
+    let parts = TableParts {
+        options: options.clone(),
+        pinyin: None,
+        saved: Rc::new(SavedPhrases::new(dictionary.clone(), Text::new(), None)),
+        shared: Rc::new(NoShared),
+        language,
+        clock: Clock::shared(),
+        phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
+        look_up_mode: Rc::new(Cell::new(false)),
+        slips,
+    };
+    TableSession::new(dictionary.clone(), parts)
 }
 
 /// How one code went: keys pressed, whether the word came first, whether it committed itself.
@@ -144,18 +165,7 @@ impl<'r> TableRun<'r> {
     }
 
     fn session<'s>(&self, language: Option<TableLanguage<'s>>, slips: Option<SlipCosts>) -> TableSession<'s> {
-        let parts = TableParts {
-            options: self.options.clone(),
-            pinyin: None,
-            saved: Rc::new(SavedPhrases::new(self.dictionary.clone(), Text::new(), None)),
-            shared: Rc::new(NoShared),
-            language,
-            clock: Clock::shared(),
-            phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
-            look_up_mode: Rc::new(Cell::new(false)),
-            slips,
-        };
-        TableSession::new(self.dictionary.clone(), parts)
+        session(&self.dictionary, &self.options, language, slips)
     }
 
     fn weighed(&self) -> Option<TableLanguage<'r>> {

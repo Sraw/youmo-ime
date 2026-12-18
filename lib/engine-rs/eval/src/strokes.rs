@@ -213,7 +213,7 @@ impl Typist<'_> {
 }
 
 /// The keyboard's key of a stroke (h s p n z), `*` or `'`.
-fn on_screen(stroke: u16) -> u16 {
+pub fn on_screen(stroke: u16) -> u16 {
     match Strokes::KEYS.iter().position(|&k| k == stroke) {
         Some(i) => StrokeKeys::HENG + i as u16,
         None if stroke == b'*' as u16 => StrokeKeys::ANY,

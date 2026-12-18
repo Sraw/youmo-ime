@@ -251,6 +251,39 @@ clean path's readings; `--keys nine --fuzzy off|all|<pair>,...` also types each 
 nine-key session with those pairs and counts it first there), `tune` (penalties); `pinyin --typos off` reads no common slip (`zhagn`, 双拼's `jv`), as with 纠错 off; `pinyin --touch <keyboard>:<hand>:<clean|slip>[:<seed>]` taps each key with a place (`TouchSim`: qwerty, qwerty-ms, nine, k14, k18 (laid out as GroupedKeyboard lays the 18 keys); a hand `s<σ>[down]` or `s<σ>/<dx>/<dy>/<halves>` in key widths), `clean` each in its own key, `slip` one key a sample landed on a neighbour, and `--touched <set.tsv>` writes the set so tapped, each key's `Touch.text` in a fifth column, for `run-on-device.sh` to type the same (061-neighbour-correction); on k14 and k18 every tap goes with where across its key it fell, to the nearest of the app's 17 places (`TouchSim.placed`, as the app sends it, a key of one letter's for a slip from it; 061-neighbour-18key), in a sixth column of `--touched` for `run-on-device.sh` to send as the keys do, and `--taps <hand>:<α>[:<seed>]` taps the 14 or the 18 keys aiming at the letter meant (`Taps`, k14-tap-position); a slip floor is picked by the clean gate (the user's 2026-11-16): typed on target is a tap in the key's middle, not by its edge, so `clean` at the hand `s0.15` (95% of taps in the middle 60% of the key), seeds 1–3, both halves, must turn no sentence or word wrong with the slips read against without, while recovery is measured on `slip` at `s0.2` and `s0.3` (061-neighbour-correction's amendment), `score` (compare a result with a baseline), `handwriting` (handwriting's sentence reading), `table` (a table's codes, optionally with pinyin and the models), `table-slips` (a table's codes tapped as `TouchSim` taps QWERTY, clean and with one key slipped, each word in a fresh session, with the slips read and without: what was typed on target and changed (0 at σ 0.15 at the topping floor −1, the loosest so, by the user's 2026-11-16 rule; 9 of 315 000 at σ 0.2 and 0.3), the slips that made an empty code and how they went off → on, right / wrong / none; each word's code then the next word's first key, as a typist types on over a code that waits; `--floor` the `SlipCost` floor, `--topping-floor` the floor where the key would commit what is shown (顶字, or a code read so that waits), `--plan prefix` each word typed by the shortest part of a code that shows it first (a whole code too) then the next word's first key, as one who watches the candidates types, `--words <pinyin.data>` the app's word model for the tables that have one (as the app ranks and weighs a topped key's neighbour; without it no word is weighed), `--touched` the taps as a set for `run-on-device.sh`; 061-neighbour-table), `sentences` (each sample's sentences written out), `table-offers` (how often a table offers a word to remember, `TableWordOffers` with the real word boundaries, every character typed alone: after each character, after a sentence's last, and `--names` typed alone offered whole; rerun as its rules change), `predict-learn` (联想 after learning; `--continuations off`: without the whole phrases, U-73), `predict-set` (a 联想 set made from a set), `history` (a history of the dictionary's likeliest words, for `pinyin --history` and `run-on-device.sh`'s `HISTORY`), `history-log` (it as a learning record, which that script pushes), `shuangpin` (a set turned into a 双拼 scheme's keys), `slips` (a set with slips put in; `--scheme <双拼 scheme>`: typed in that scheme, its fuzzy partners, ü typed with its own key and a key slipped onto its neighbour), `chars` (the data's characters), `lm` (a sentence model's scores of texts);
 run `youmo-eval` with no arguments for the full usage.
 
+**Learning in the tables** has three commands of its own, typing through the app's `Engines` (`eval/src/typist.rs`). `<data>` is
+an unpacked text pack or `app/build/generated` (after `:app:compileEngineData :app:compileEngineTables
+:app:copySentenceModels`); a text is a file with a message a line, or a set (`.tsv`, its texts). Chat corpora and the
+labels stay out of the repo, their paths given; `eval/tests/learning` types made-up words.
+
+- `table-blind <data> <text>...`: one who knows a table's fixed order by heart (the table alone: no habits, no model)
+  types 20,000 characters a text at each tier, and what goes in wrong is counted per 1,000 characters, 简码 (one or
+  two keys) and longer codes apart, with the words not first in the table that are first now and the codes that no longer put themselves in. The typists: one learning nothing, one
+  never looking, some looking part of the time (`--sight`; they pick as soon as the word is on the page), and some with
+  words of their own from the start (`--own 5000,50000`: likely characters and words joined to ones the dictionary
+  has not, the same for a `--seed`; each typed twice in pinyin and once by a table). One never looking still looks for a 重码 (`--by-place on`: takes it
+  by its place). With 调频 off every number of wrong ones is 0: anything else is a fault of the engine or the tool.
+- `table-words <data> <text>... [--labels <tsv>]`: the words that are the user's after typing word by word and a character at a time
+  (`--spell 0,1`), stopping long enough to read an offer after 5% and 20% of the characters (`--pauses`), tapping no
+  offer (learned by itself) or every one; which of those the table has not are no words, by the labels (`word<TAB>W|P|X`: a
+  word, a whole phrase, a piece; one with no label is counted apart and in no share); and the codes that put their one entry in by
+  themselves in the table alone and no more with these words, then again once each was typed by its own code (a word learned by
+  itself is on trial till then), also for `--own` made-up ones.
+- `table-rules <data> <text>... [--labels <tsv>]`: rules the engine has not, tried on the same typing: the words it offers
+  where the typist stops after characters typed alone are learned with no tap after two sightings (one the dictionary has
+  not: three, each on a day of its own) with two characters before and two after among them; the same with a gate that
+  vetoes a sighting, the word model's split (no model word across an edge) or a sentence model's links (none across an edge
+  to a Han character stronger than the weakest inside; 4M and 25M); and each gate alone at the first sighting. Per rule:
+  learned, no words among them, labelled words the dictionary has not kept of those seen, those typed again after (by their
+  own code, ending their trial) and the codes these stop; and each gate's time a stop (`--threads 1` to time it).
+- `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
+  character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's
+  and 笔画's first 分词 after a commit. The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare
+  runs taken in turn.
+
+What the engine does not do yet is one module, `typist::yet` (words made with no tap; 调频 as the two orders typed in):
+the step that brings it changes it there, and `table-words` fails if the engine is ahead of it.
+
 A change to `merged.ymd`'s layout or reader is gated per key: `youmo-eval pinyin <pinyin.data> <set.tsv>
 <out.tsv> --merged <source.txt> [--stale]` compiles the text with `DictionaryCompiler.compile` into a
 temp directory (the base split from the eval's own data) and reads it as the app does; `--stale` sets
