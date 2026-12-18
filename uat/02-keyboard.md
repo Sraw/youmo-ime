@@ -85,6 +85,7 @@
 - **操作**：多行框里手指按在 ⌫ 上往左挪一个字（约 10 dp），不松手往上挪一行（约 28 dp），看一眼，松手。撤回（⌫ 下滑恢复），再按在 ⌫ 上往左挪一个字，往下挪一行，看一眼，松手。单行框里往左挪一个字再往上挪一行，松手。
 - **预期**：多行框往左先选中 `r`；往上挪后选区的起点到上一行差不多同一列（`two` 的 `o` 前面），终点还在光标，选中「o、换行、thr」；松手删掉，剩两行 `one`、`twee`（光标在 `tw` 后面）。⌫ 下滑把删掉的放回原处。往下挪时选区缩回、不越过光标：没有选中光标后面的 `ee`，松手什么也不删。单行框里上挪不做事，松手只删 `r`。
 - **JVM**：`SwipeSelectLinesHostTest.backspaceSwipeSelectsUpALineAndDeletesItNeverPastTheCursor`（真 `KotlinHost` + 真 `EditText`：上一行后选 6..11、松手删掉；往下落在光标后面时选区收回光标、松手不删；单行框不换行）；Rust：`swipe_selection` 的 `a_back_swipe*`（起点不越过光标）、`key_touches::tests::backspace`（多行框里出 `DeleteLines`）、鸿蒙 `swipe_selects::tests::backspaces_swipe_goes_up_and_down_lines_never_past_where_it_began`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 SwipesHarness.backspaceSlideTakesLines（「你好」换行「我们」，⌫ 左挪再上挪一行，松手后「我们」和换行都删掉）。
 
 ### KB-13 [P1] 打拼音时向左滑退格清空正在打的拼音
 - **前提**：B0。
