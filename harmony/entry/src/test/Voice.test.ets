@@ -38,7 +38,7 @@ function speed(threads: number, decode: number, mhz: number, asked: boolean = fa
   return {
     threads: threads, asked: asked, load: 520, decode: decode, parts: [0, 0, 0], own: 0.98, others: 1.9, mhz: mhz,
     round: 55, wake: threads === 1 ? 0 : 30, memory: threads === 1 ? 20 : 0,
-    asks: asked ? 6 : 0, asksQos: asked ? 3 : -1, cpu: 'asimddp,i8mm'
+    asks: asked ? 6 : 0, asksQos: asked ? 5 : -1, cpu: 'asimddp,i8mm'
   };
 }
 
@@ -98,13 +98,13 @@ export default function voiceTest() {
     });
 
     it('the_last_talk_is_a_line_to_screenshot', 0, () => {
-      const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 3 };
+      const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 5 };
       const at = new Date(2026, 11, 7, 9, 5);
       expect(voiceLastLine(at, 4230, 12040, '松手', cpu)).assertEqual(
-        '12月7日 09:05 · 说话 4.2 s · 松手到出字 12.0 s · 线程 1 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 3');
+        '12月7日 09:05 · 说话 4.2 s · 松手到出字 12.0 s · 线程 1 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 5');
       const unread: VoiceCpu = { threads: 1, allowed: '0-3', mhz: '', qos: -1 };
       expect(voiceLastLine(at, 900, -1, '点停', unread)).assertEqual(
-        '12月7日 09:05 · 说话 0.9 s · 点停到出字 没出字 · 线程 1 · 允许的核 0-3（主频读不到） · qos 读不到');
+        '12月7日 09:05 · 说话 0.9 s · 点停到出字 没出字 · 线程 1 · 允许的核 0-3（主频读不到） · qos 没设上');
       expect(voiceLastLine(at, 900, 350, '停下', null)).assertEqual('12月7日 09:05 · 说话 0.9 s · 停下到出字 0.3 s · 线程和核没读到');
     });
 
@@ -126,7 +126,7 @@ export default function voiceTest() {
       expect(rows[9]).assertEqual('叫醒 微秒 · App|0||30|||30');
       expect(rows.length).assertEqual(11);
       expect(speedSaid('App', app)).assertEqual(
-        'App：读内存 20.0 GB/s · 3 线程 主 98% 帮手 1.9 个核 · 3优 主 98% 帮手 1.9 个核 · 6 个线程 qos 3');
+        'App：读内存 20.0 GB/s · 3 线程 主 98% 帮手 1.9 个核 · 3优 主 98% 帮手 1.9 个核 · 6 个线程 qos 5');
       expect(speedSaid('键盘', keyboard)).assertEqual('键盘：读内存 20.0 GB/s');
       expect(speedSaid('键盘', [])).assertEqual('');
       expect(speedOf(app)).assertEqual('基础包，每块 1.92 秒的音 · CPU asimddp,i8mm');
