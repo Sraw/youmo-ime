@@ -826,10 +826,11 @@ impl FunThread {
                 fun.on_threads(crate::voice_thread_busy);
                 let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fun.call(&call)))
                     .unwrap_or_else(|_| Err("a panic".into()));
-                fun.on_threads(crate::voice_thread_idle);
-                drop(busy);
                 g.lock().unwrap_or_else(|p| p.into_inner()).running = None;
                 let _ = back.send(In::Fun(n, made, voice_watch::take_decodes()));
+                // off the text's way: after the send
+                fun.on_threads(crate::voice_thread_idle);
+                drop(busy);
             }
             drop(fun);
             drop(place);
@@ -2241,11 +2242,14 @@ mod tests {
         fun_calls: Arc<AtomicUsize>,
         // each Fun call this much slower
         fun_ms: u64,
+        // the QoS each load's and each talk's thread had as it reached here
+        qos: Arc<Mutex<Vec<(&'static str, i32)>>>,
     }
 
     impl Loader for FakeLoader {
         fn load(&self, pack: &PackAt) -> Result<Models, Failure> {
             self.loads.fetch_add(1, Ordering::SeqCst);
+            self.qos.lock().unwrap().push(("load", crate::voice_qos()));
             std::thread::sleep(Duration::from_millis(self.load_ms));
             if self.fail {
                 return Err(Failure::NoModel);
@@ -2269,6 +2273,7 @@ mod tests {
 
         fn vad(&self, threshold: f32) -> Result<Box<dyn Vad>, String> {
             self.vads.fetch_add(1, Ordering::SeqCst);
+            self.qos.lock().unwrap().push(("talk", crate::voice_qos()));
             Ok(Box::new(LoudVad { threshold, fails_after: self.vad_fails_after, windows: 0 }))
         }
     }
@@ -2781,6 +2786,50 @@ mod tests {
         assert_eq!(-1, crate::voice_qos());
     }
 
+    // a model with no pool to tell of: its calls' thread raised all the same
+    struct PlainFun(Arc<Mutex<Vec<i32>>>);
+
+    impl Fun for PlainFun {
+        fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
+            self.0.lock().unwrap().push(crate::voice_qos());
+            Ok(Some(FunResult { text: t("你好"), ms: 1, hit_cap: false }))
+        }
+
+        fn part_end(&mut self) {}
+
+        fn aborter(&self) -> Arc<dyn Fn() + Send + Sync> {
+            Arc::new(|| {})
+        }
+
+        fn reset_abort(&mut self) {}
+    }
+
+    #[test]
+    fn a_fun_without_a_pool_still_calls_at_the_voice_s_qos() {
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let f = FunThread::start(Box::new(PlainFun(calls.clone())), None).unwrap();
+        let (back, got) = mpsc::channel();
+        f.call(whole_call(false), back).unwrap();
+        assert!(matches!(got.recv_timeout(Duration::from_secs(2)).unwrap(), In::Fun(_, Ok(Some(_)), _)));
+        assert_eq!(vec![5], *calls.lock().unwrap());
+    }
+
+    #[test]
+    fn a_talk_s_and_a_load_s_threads_work_at_the_voice_s_qos() {
+        let loader = Arc::new(FakeLoader { load_ms: 30, ..FakeLoader::default() });
+        let mut v = voice(loader.clone());
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        talk(&mut v, 20, true);
+        v.press(Press::Lift);
+        assert_eq!(committed(&till_end_listening(&mut v)).concat(), "你好世界");
+        let mut seen = loader.qos.lock().unwrap().clone();
+        seen.sort();
+        assert_eq!(vec![("load", 5), ("talk", 5)], seen);
+        till_shelved(&v);
+    }
+
     #[test]
     fn the_kept_fun_thread_and_its_pool_are_raised_for_a_call_alone() {
         let (calls, pool) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(Vec::new())));
@@ -2792,6 +2841,10 @@ mod tests {
         }
         assert_eq!(vec![5, 5], *calls.lock().unwrap());
         // raised before each call, back to the default after it, while the thread waits for the next talk
+        let at = std::time::Instant::now();
+        while pool.lock().unwrap().len() < 4 && at.elapsed() < Duration::from_secs(2) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
         assert_eq!(vec![5, -1, 5, -1], *pool.lock().unwrap());
     }
 

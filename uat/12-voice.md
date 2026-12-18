@@ -624,7 +624,7 @@
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。
 - **操作**：在备忘录里按住空格连着说十秒左右，松开；到 **设置 → 语音输入** 看 **上次识别**；键盘收起等一分钟再说一次。
-- **预期**：松手后一秒左右出字（以前要好几秒到十几秒），第一次说话读模型也在一秒左右。**上次识别**写「线程 1」和「qos 5」；模拟器上写「qos 没设上」，说话照常。不说话时语音不占大核、手机不发热。
+- **预期**：基础包松手后一秒左右出字（以前要好几秒到十几秒），第一次说话读模型也在一秒左右；增强包以「上次识别」的数字为准，和在 App 里差不多。**上次识别**写「线程 1」和「qos 5」；模拟器上写「qos 没设上」，说话照常。不说话时语音不占大核、手机不发热。
 - **自动**：youmo-engine-ohos `voice::tests::a_voice_thread_asks_for_the_qos_while_busy_and_lets_it_go_after`、`voice::tests::the_kept_fun_thread_and_its_pool_are_raised_for_a_call_alone`；`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`。
 
 ### VO-93 [P0] 鸿蒙：测速时要说话，先听你说

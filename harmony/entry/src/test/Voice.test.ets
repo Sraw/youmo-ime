@@ -38,7 +38,7 @@ function speed(threads: number, decode: number, mhz: number, asked: boolean = fa
   return {
     threads: threads, asked: asked, load: 520, decode: decode, parts: [0, 0, 0], own: 0.98, others: 1.9, mhz: mhz,
     round: 55, wake: threads === 1 ? 0 : 30, memory: threads === 1 ? 20 : 0,
-    asks: asked ? 6 : 0, asksQos: asked ? 3 : -1, cpu: 'asimddp,i8mm'
+    asks: asked ? 6 : 0, asksQos: asked ? 5 : -1, cpu: 'asimddp,i8mm'
   };
 }
 
@@ -126,7 +126,7 @@ export default function voiceTest() {
       expect(rows[9]).assertEqual('叫醒 微秒 · App|0||30|||30');
       expect(rows.length).assertEqual(11);
       expect(speedSaid('App', app)).assertEqual(
-        'App：读内存 20.0 GB/s · 3 线程 主 98% 帮手 1.9 个核 · 3优 主 98% 帮手 1.9 个核 · 6 个线程 qos 3');
+        'App：读内存 20.0 GB/s · 3 线程 主 98% 帮手 1.9 个核 · 3优 主 98% 帮手 1.9 个核 · 6 个线程 qos 5');
       expect(speedSaid('键盘', keyboard)).assertEqual('键盘：读内存 20.0 GB/s');
       expect(speedSaid('键盘', [])).assertEqual('');
       expect(speedOf(app)).assertEqual('基础包，每块 1.92 秒的音 · CPU asimddp,i8mm');

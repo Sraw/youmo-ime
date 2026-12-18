@@ -28,11 +28,12 @@ What stays on each platform:
   its work ends (onnxruntime's pool only with its models), so an idle keyboard holds no big core. A level that does
   not take (the emulator) changes nothing. On a Mate X8 the keyboard process's threads at their default, or at
   `USER_INITIATED`, ran on the small cores: a long talk's text 9.9 s after the lift against the App's 0.7 s, its
-  model loaded in 7–9 s; with every voice thread at `USER_INTERACTIVE`, 0.6 s and 0.8 s, as the App's. Every model
+  model loaded in 7–9 s; on four threads with every voice thread at `USER_INTERACTIVE`, 0.6 s and 0.8 s, as the
+  App's. One thread so raised is what ships and is still to be measured there (the 测速版's 新 row). Every model
   there runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`), where Android's recognizers
-  have three and its tagger and handwriting two: in the App one, two and four threads took the same time, and one
-  has no helper threads to wake or keep raised, so it costs the least power; a helper thread starts with no QoS,
-  which only itself can set. Fun-ASR's calibration is kept by that count too, so what three
+  have three and its tagger and handwriting two: in the App one, two and four threads took 0.7, 1.2 and 0.7 s, and
+  one has no helper threads to wake or keep raised, so it costs the least power; a helper thread starts with no QoS,
+  which only itself can set. The last talk's `qos` is the loading thread's, read as the models were loaded. Fun-ASR's calibration is kept by that count too, so what three
   threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
   `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
   Android's `voice talk:` is in every build; a talk's length and its stop to the text are ArkTS's `voice: spoke`.

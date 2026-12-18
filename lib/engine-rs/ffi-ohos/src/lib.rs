@@ -172,9 +172,8 @@ pub(crate) fn voice_numbers(line: &str) {
 }
 
 /// The calling thread's work is what the user waits on (HarmonyOS's QoS, as Android's FunHints tell ADPF): an input
-/// method's threads left at their default ran on the small cores, its voice ten times slower than the App's, till every
-/// voice thread asked for QOS_USER_INTERACTIVE. Its QoS level after, -1 where it did not take (the emulator): then
-/// nothing changes.
+/// method's threads at their default run on the small cores. Its QoS level after, -1 where it did not take (the
+/// emulator): then nothing changes.
 pub(crate) fn voice_user_waits() -> i32 {
     qos::user_interactive()
 }
@@ -194,13 +193,14 @@ pub(crate) extern "C" fn voice_thread_idle() {
     voice_idle();
 }
 
-/// The calling thread at the voice's QoS while held, back to the default when dropped.
-pub(crate) struct VoiceBusy;
+/// The calling thread at the voice's QoS while held, back to the default when dropped: on the same thread, as only a
+/// thread itself may set its own, hence not Send.
+pub(crate) struct VoiceBusy(std::marker::PhantomData<*const ()>);
 
 impl VoiceBusy {
     pub(crate) fn new() -> VoiceBusy {
         voice_user_waits();
-        VoiceBusy
+        VoiceBusy(std::marker::PhantomData)
     }
 }
 
