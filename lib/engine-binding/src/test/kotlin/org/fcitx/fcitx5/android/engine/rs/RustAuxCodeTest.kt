@@ -19,10 +19,13 @@ class RustAuxCodeTest {
         val dir = temp.newFolder("engine")
         assertEquals(RustAuxCode.Kept(0, false), RustAuxCode.imported(dir))
         assertEquals(RustAuxCode.Imported(null, 2, 3, 1), RustAuxCode.import(dir, "镇=jv\n镇=jq\n行=xd\n坏行\n".toByteArray()))
-        assertEquals(RustAuxCode.Kept(2, false), RustAuxCode.imported(dir))
+        assertEquals("too few to tell how it is coded", RustAuxCode.Kept(2, true), RustAuxCode.imported(dir))
+        // as 五笔 86 codes them, ten of the characters a table of initials is told by
+        RustAuxCode.import(dir, "林=ss\n钱=qg\n打=rs\n说=yu\n河=ik\n花=aw\n地=fb\n妈=vc\n笑=tt\n轻=lc\n".toByteArray())
+        assertEquals(RustAuxCode.Kept(10, false), RustAuxCode.imported(dir))
         assertEquals("empty", RustAuxCode.import(dir, "# nothing\n".toByteArray()).failure)
-        assertEquals(2, RustAuxCode.imported(dir).chars)
-        RustAuxCode.import(dir, "林=mm\n打=fd\n".toByteArray())
-        assertEquals(RustAuxCode.Kept(2, true), RustAuxCode.imported(dir))
+        assertEquals(RustAuxCode.Kept(10, false), RustAuxCode.imported(dir))
+        RustAuxCode.import(dir, "林=mm\n钱=jd\n打=fd\n说=yh\n河=dk\n花=ch\n地=tb\n妈=nm\n笑=vy\n轻=ig\n".toByteArray())
+        assertEquals(RustAuxCode.Kept(10, true), RustAuxCode.imported(dir))
     }
 }

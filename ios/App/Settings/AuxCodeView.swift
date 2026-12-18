@@ -11,16 +11,17 @@ struct AuxCodeView: View {
         Shared.learningDir().map { auxCodeImported(userDir: $0.path) } ?? AuxKept(chars: 0, onLuan17: false)
     }
 
-    static func summary(_ kept: AuxKept) -> String {
+    /// [luan17]: whether 双拼 is set to 乱序17, the only one told why it has no 形 with the table.
+    static func summary(_ kept: AuxKept, luan17: Bool) -> String {
         if kept.chars == 0 { return "还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的" }
         let count = "已导入 \(kept.chars) 个字；再导入一个文件就替换"
-        return kept.onLuan17 ? count : count + "\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）"
+        return kept.onLuan17 || !luan17 ? count : count + "\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）"
     }
 
     var body: some View {
         Form {
             Section {
-                Button { picking = true } label: { SettingLabel(title: "导入辅助码码表", summary: Self.summary(kept)) }
+                Button { picking = true } label: { SettingLabel(title: "导入辅助码码表", summary: Self.summary(kept, luan17: Shared.settings?.string(forKey: EngineOptions.scheme) == "Luan17")) }
                     .foregroundStyle(Color.primary)
                     .accessibilityIdentifier("auxImport")
                 if let said { Text(said).foregroundStyle(.secondary).accessibilityIdentifier("auxSaid") }

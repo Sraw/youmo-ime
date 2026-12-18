@@ -397,13 +397,20 @@ final class TypingHarnessTests: HarnessCase {
         type("zs")
         XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["aux-code"].tap()
-        let at = try XCTUnwrap((0..<8).first { app.buttons["cand-\($0)"].label == "镇" }, app.debugDescription)
-        XCTAssertEqual(app.staticTexts["hint-\(at)"].label, "JZh")
+        // drawn over the candidate, not an element of its own
+        func above() -> [String]? {
+            func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
+            guard let s = bar(h.controller.view).map(\.shown), let i = s.candidates.firstIndex(of: "镇"), i < s.readings.count
+            else { return nil }
+            return s.readings[i]
+        }
+        let keys = Expect(predicate: NSPredicate { _, _ in above() == ["JKZh"] }, object: nil)
+        XCTAssertEqual(waiter([keys], timeout: 5), .completed, "above 镇: \(String(describing: above()))")
         type("j")
-        waitFor(app.staticTexts["preedit"], "label == 'zhen ·J'")
+        waitFor(app.staticTexts["preedit"], "label == 'zhen ·JK'")
         type("z")
         waitFirst("镇")
-        XCTAssertEqual(preedit, "zhen ·JZh")
+        XCTAssertEqual(preedit, "zhen ·JKZh")
     }
 
     /// 五笔 with its roots on the keys, its words remembered from the bar; 拼 looks a character up; 仓颉.

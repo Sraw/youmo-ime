@@ -296,9 +296,10 @@ class InputMethodSettingsScreenTest {
     fun theAuxCodeImportSaysWhyLuan17HasNone() {
         val ctx = appContext
         val count = ctx.getString(R.string.aux_code_import_count, 3)
-        assertEquals(ctx.getString(R.string.aux_code_import_none), auxCodeSummary(ctx, RustAuxCode.Kept(0, false)))
-        assertEquals(count, auxCodeSummary(ctx, RustAuxCode.Kept(3, true)))
-        assertEquals("$count\n${ctx.getString(R.string.aux_code_import_not_luan17)}", auxCodeSummary(ctx, RustAuxCode.Kept(3, false)))
+        assertEquals(ctx.getString(R.string.aux_code_import_none), auxCodeSummary(ctx, RustAuxCode.Kept(0, false), true))
+        assertEquals(count, auxCodeSummary(ctx, RustAuxCode.Kept(3, true), true))
+        assertEquals("$count\n${ctx.getString(R.string.aux_code_import_not_luan17)}", auxCodeSummary(ctx, RustAuxCode.Kept(3, false), true))
+        assertEquals("not said to one not using 乱序17", count, auxCodeSummary(ctx, RustAuxCode.Kept(3, false), false))
     }
 
     @Test

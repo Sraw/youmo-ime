@@ -2135,15 +2135,15 @@ fn an_aux_code_on_luan17_is_typed_by_the_initials_on_its_keys() {
     let code = |c: &String| on.readings[on.candidates.iter().position(|x| x == c).unwrap()].clone();
     assert_eq!(
         lone.iter().map(code).collect::<Vec<_>>(),
-        [["ZZ"], ["JZh"], ["KS"], ["QSh"]].map(|c| c.map(String::from))
+        [["WZWZ"], ["JKZh"], ["JKMS"], ["QSh"]].map(|c| c.map(String::from))
     );
     let mut key = |k: Key| t.key(k, true).unwrap();
     let j = key(Key::Char('j'));
     assert_eq!(j.candidates, [lone[1].clone(), lone[2].clone()], "j and k");
-    assert!(j.preedit.ends_with(" ·J"), "{j:?}");
+    assert!(j.preedit.ends_with(" ·JK"), "{j:?}");
     let jz = key(Key::Char('z'));
     assert_eq!(jz.candidates, [lone[1].clone()]);
-    assert!(jz.preedit.ends_with(" ·JZh"), "{jz:?}");
+    assert!(jz.preedit.ends_with(" ·JKZh"), "{jz:?}");
     key(Key::Backspace);
     assert_eq!(key(Key::Char('m')).candidates, [lone[2].clone()], "s is on M");
     key(Key::Backspace);
@@ -2161,6 +2161,24 @@ fn an_aux_code_on_luan17_is_typed_by_the_initials_on_its_keys() {
 }
 
 // an imported table types on 乱序17 only where its letters stand for initials; elsewhere any does
+// @Uat("HK-71")
+#[test]
+fn on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter() {
+    let (p, lone) = aux_pack_of("aux-luan17-hard", ["zz", "jv", "ks", "ou"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    t.set_options("HIGH", &options(&[("ShuangpinProfile", "Luan17"), ("AuxCode", "Ziranma")])).unwrap();
+    typed(&mut t, "hb");
+    filter(&mut t, FilterAct::Aux);
+    let mut key = |k: Key| t.key(k, true).unwrap();
+    assert_eq!(key(Key::Char('k')).candidates, [lone[2].clone()], "k alone, not JK's j");
+    key(Key::Backspace);
+    let o = key(Key::Char('o'));
+    assert_eq!(o.candidates, [lone[3].clone()], "o alone");
+    let u = key(Key::Char('u'));
+    assert_eq!((u.candidates, u.preedit.ends_with(" ·QSh")), (vec![lone[3].clone()], true), "u is Sh's");
+}
+
 // @Uat("SP-96")
 #[test]
 fn on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code() {
@@ -2174,8 +2192,9 @@ fn on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code() {
         t.set_options("HIGH", &options(&[("ShuangpinProfile", scheme), ("AuxCode", "Imported")])).unwrap();
         typed(t, keys).aux_code_offered
     };
-    let (by_initials, by_shape) =
-        (format!("{}=jv\n林=mm\n打=fd\n", lone[1]), format!("{}=qf\n林=ss\n打=rs\n", lone[1]));
+    // ten of the characters the engine tells such a table by, as 自然码 and as 五笔 86 code them
+    let by_initials = format!("{}=jv\n林=mm\n钱=jd\n打=fd\n说=yh\n河=dk\n花=ch\n地=tb\n妈=nm\n笑=vy\n轻=ig\n", lone[1]);
+    let by_shape = format!("{}=qf\n林=ss\n钱=qg\n打=rs\n说=yu\n河=ik\n花=aw\n地=fb\n妈=vc\n笑=tt\n轻=lc\n", lone[1]);
     assert!(offered(&mut t, "Luan17", "hb", &by_initials));
     assert!(!offered(&mut t, "Luan17", "hb", &by_shape));
     assert!(offered(&mut t, "Xiaohe", "hc", &by_shape) && offered(&mut t, "Xiaohe", "hc", &by_initials));

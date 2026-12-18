@@ -120,7 +120,8 @@ struct SettingsPage {
       return '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的';
     }
     const count = `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
-    return this.auxOnLuan17 ? count : `${count}\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）`;
+    // only one using 乱序17 is told why it has no 形 with the table
+    return this.auxOnLuan17 || optionIn(this.s.options, SHUANGPIN_SCHEME) !== 'Luan17' ? count : `${count}\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）`;
   }
 
   private async importAuxCode(): Promise<void> {
