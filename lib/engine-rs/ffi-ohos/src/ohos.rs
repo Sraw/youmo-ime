@@ -508,6 +508,18 @@ impl Engine {
         self.typist.candidates(from, count).map_err(failed)
     }
 
+    /// The folders 快速输入's open list can be viewed by ('' 未分类); none where its entries are all in one.
+    #[napi(catch_unwind)]
+    pub fn quick_list_folders(&self) -> Result<Vec<String>> {
+        self.typist.quick_list_folders().map_err(failed)
+    }
+
+    /// The candidates of the whole list of [folder]'s entries, ＋添加 last.
+    #[napi(catch_unwind)]
+    pub fn quick_list_rows(&self, folder: String) -> Result<Vec<i32>> {
+        self.typist.quick_list_rows(&folder).map_err(failed)
+    }
+
     /// [candidates] with their readings, as [KeyReply]'s.
     #[napi(catch_unwind)]
     pub fn candidates_read(&self, from: i32, count: i32) -> Result<CandidatePage> {

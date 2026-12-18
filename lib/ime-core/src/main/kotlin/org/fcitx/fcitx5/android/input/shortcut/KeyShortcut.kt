@@ -37,7 +37,7 @@ sealed interface KeyShortcut {
 
 /** By the stored [key], never renamed (0.7.3 skips a line with an unknown key and drops it on its next save); offered in this order. */
 enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = null) {
-    SelectAll("select_all", Group.Edit),
+    SelectAll("select_all", Group.Cursor),
     Copy("copy", Group.Edit),
     Cut("cut", Group.Edit),
     Paste("paste", Group.Edit),
@@ -45,16 +45,16 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     Redo("redo", Group.Edit),
     Clear("clear", Group.Edit),
     Restore("restore", Group.Edit),
-    FieldStart("field_start", Group.Edit),
-    FieldEnd("field_end", Group.Edit),
+    FieldStart("field_start", Group.Cursor),
+    FieldEnd("field_end", Group.Cursor),
 
     /** To the field's edge as [FieldStart] and [FieldEnd] go, selecting. */
-    SelectToStart("select_to_start", Group.Edit),
-    SelectToEnd("select_to_end", Group.Edit),
+    SelectToStart("select_to_start", Group.Cursor),
+    SelectToEnd("select_to_end", Group.Cursor),
     EditMenu("edit_menu", Group.Edit),
 
     /** Only by a swipe, selecting as the finger moves sideways; run any other way, nothing. */
-    SwipeSelect("swipe_select", Group.Edit),
+    SwipeSelect("swipe_select", Group.Cursor),
     Clipboard("clipboard", Group.Panel),
     QuickInput("quick_input", Group.Panel),
     Emoji("emoji", Group.Panel),
@@ -73,15 +73,15 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     /** 候选词注音 off, and back on in the style it last had. */
     CandidateReading("candidate_reading", Group.Switch),
     Handwriting("handwriting", Group.Switch),
-    Floating("floating", Group.Switch),
-    ChooseKeyboard("choose_keyboard", Group.Switch),
+    Floating("floating", Group.Keyboard),
+    ChooseKeyboard("choose_keyboard", Group.Keyboard),
 
     /** As 🌐's tap. */
-    SwitchInputMethod("switch_input_method", Group.Switch),
+    SwitchInputMethod("switch_input_method", Group.Keyboard),
 
     /** By a swipe, a menu of the input methods; run any other way, as 🌐's long press. */
-    ChooseInputMethod("choose_input_method", Group.Switch),
-    HideKeyboard("hide_keyboard", Group.Switch),
+    ChooseInputMethod("choose_input_method", Group.Keyboard),
+    HideKeyboard("hide_keyboard", Group.Keyboard),
 
     /* A stroke for 笔画筛选, as one drawn on the keys; nothing where the input method filters by none. Fixed: never the stroke wanted next. */
     StrokeHeng("stroke_h", Group.Stroke, 'h'),
@@ -90,7 +90,8 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     StrokeDian("stroke_n", Group.Stroke, 'n'),
     StrokeZhe("stroke_z", Group.Stroke, 'z');
 
-    enum class Group { Edit, Panel, Switch, Stroke }
+    /** The board crate's `shortcut::Group`: what a command is, listed under it in this order; [key] its door's. */
+    enum class Group(val key: String) { Edit("edit"), Cursor("cursor"), Panel("panel"), Keyboard("keyboard"), Switch("switch"), Stroke("stroke") }
 
     /** Not run in a password, which the editor will not give. */
     val readsField: Boolean get() = this == Copy || this == Cut

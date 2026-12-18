@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
@@ -377,6 +378,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private val prefs = AppPrefs.getInstance()
     private val autoPairs by prefs.keyboard.autoPairs
+    private val enterSends by prefs.keyboard.enterSends
     private val switchShortcuts by prefs.candidates.switchShortcuts
 
     private val contextMemory get() = editingSession.memory
@@ -883,10 +885,25 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         clearedText.edited()
         // a waiting commit is not read back after the editor's action (a chat's send clears the field)
         editingSession.commits.moved()
-        when (val action = RustEditing.onReturn(currentInputEditorInfo.toEditorTraits(packageName))) {
-            EditorKeyPolicy.ReturnAction.SendEnter -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-            is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
-                currentInputConnection?.performEditorAction(action.actionId)
+        val info = currentInputEditorInfo
+        val traits = info.toEditorTraits(packageName)
+        when (val send = if (enterSends) RustEditing.returnSends(traits, info.packageName.orEmpty()) else null) {
+            is EditorKeyPolicy.ReturnSend.Action -> currentInputConnection?.performEditorAction(send.actionId)
+            EditorKeyPolicy.ReturnSend.Key -> sendKeyboardEnter()
+            null -> when (val action = RustEditing.onReturn(traits)) {
+                EditorKeyPolicy.ReturnAction.SendEnter -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+                is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
+                    currentInputConnection?.performEditorAction(action.actionId)
+            }
+        }
+    }
+
+    /** Return as a hardware keyboard's, not marked soft: apps that send only on a keyboard's Return tell the two apart by that flag. */
+    private fun sendKeyboardEnter() {
+        val ic = currentInputConnection ?: return
+        val t = SystemClock.uptimeMillis()
+        for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            sendKeyEvent(ic, action, KeyEvent.KEYCODE_ENTER, 0, t, flags = KeyEvent.FLAG_KEEP_TOUCH_MODE, source = InputDevice.SOURCE_KEYBOARD)
         }
     }
 
@@ -1121,9 +1138,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun sendKeyEvent(
         ic: InputConnection?, action: Int, code: Int, metaState: Int, downTime: Long, eventTime: Long = downTime,
         scancode: Int = ScancodeMapping.keyCodeToScancode(code),
+        flags: Int = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE,
+        source: Int = InputDevice.SOURCE_UNKNOWN,
     ) {
-        val flags = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
-        ic?.sendKeyEvent(KeyEvent(downTime, eventTime, action, code, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode, flags))
+        ic?.sendKeyEvent(KeyEvent(downTime, eventTime, action, code, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode, flags, source))
     }
 
     private fun sendDownKeyEvent(eventTime: Long, keyEventCode: Int, metaState: Int = 0) {
