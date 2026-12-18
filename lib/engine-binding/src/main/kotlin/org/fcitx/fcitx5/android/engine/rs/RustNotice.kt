@@ -204,4 +204,25 @@ object RustCodeRow {
 
     fun scrollFor(x: Int, margin: Int, scroll: Int, seen: Int): Int? =
         KeyPolicyDoor.figures(5, x.toDouble(), margin.toDouble(), scroll.toDouble(), seen.toDouble())?.get(0)?.toInt()?.takeIf { it >= 0 }
+
+    /** The row grown for editing: [touched] now, or [was] with the cursor amid the code ([cursor] -1: at its end). */
+    fun enlarged(was: Boolean, touched: Boolean, empty: Boolean, cursor: Int): Boolean =
+        KeyPolicyDoor.figures(71, was.d, touched.d, empty.d, cursor.toDouble())?.get(0) == 1.0
+
+    /** The magnifier's text before and after the cursor at code point [cursor] of [code]. */
+    fun magnified(code: String, cursor: Int): Pair<String, String> =
+        KeyPolicyDoor.ask(65) { text(code).number(cursor) }?.let { (it.text() ?: "") to (it.text() ?: "") } ?: ("" to "")
+
+    fun magnifierTop(rowTop: Int, rowBottom: Int, height: Int, gap: Int, roomTop: Int): Int =
+        KeyPolicyDoor.figures(72, rowTop.toDouble(), rowBottom.toDouble(), height.toDouble(), gap.toDouble(), roomTop.toDouble())
+            ?.get(0)?.toInt() ?: (rowBottom + gap)
+
+    fun magnifierLeft(x: Int, own: Int, width: Int): Int =
+        KeyPolicyDoor.figures(73, x.toDouble(), own.toDouble(), width.toDouble())?.get(0)?.toInt() ?: 0
+
+    /** `code_row::ENLARGED_DP`, `ENLARGED_TEXT`. */
+    const val ENLARGED_DP = 44
+    const val ENLARGED_TEXT = 1.6f
+
+    private val Boolean.d get() = if (this) 1.0 else 0.0
 }

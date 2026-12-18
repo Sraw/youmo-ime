@@ -305,7 +305,15 @@ its learning still its own), and handwriting and the tables keep the text before
    searches again from the first syllable that changed). A piece picked whose keys that changes is
    dropped; `PreeditPlaces` says where each place of the preedit is in the input, syllables
    spaced or spelt out (双拼); a step passes the input places no preedit place is (a trailing `'`). On the nine keys a syllable taken puts the cursor past it if it was in
-   or after its digits, and backspace gives the last one back at the end alone.
+   or after its digits, and backspace gives the last one back at the end alone. A tap on a piece picked, or a step
+   left past the input's start (`PinyinSession::hold`), goes back to it: the pieces from it on and their keys are
+   set aside in `Held` (the preedit drawn as it was), the piece's own keys read alone with what it is now first, as
+   nothing learned (`pinyin_read`, after `by_keys_read`). A pick there as long keeps the pieces after it, a shorter one
+   leaves their keys to read; Backspace there, or at the input's start with no hold (`pieces.pop`), takes the pick
+   back with no key deleted; a key typed goes in after the piece, the later pieces back to keys (`let_go`). The
+   stroke filter keeps what a pick used through it (`Cursor`, `Step` keep `used`). The code row's tap, its growing
+   while the cursor is amid the code and the magnifier of a finger held on it are `youmo_board::code_row`'s
+   (`tap_at`, `enlarged`, `magnified`, `magnifier_top`, `magnifier_left`), the same on the three platforms.
 5. **Learn.** Each commit is a record in the learning record (`learn/LearnLog`, `learn.log`; the
    reducer `LearnState`): rows by code (the keys typed, per input method) and the word before
    (`LastWord`: the last word of the model's reading of the text, `TextWords.boundaries` as 联想 reads

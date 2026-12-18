@@ -191,6 +191,11 @@ impl<'d> PinyinSession<'d> {
         }
         // offered here only: placing again would drop a tap on the list shown
         self.offer_syllables(&decoded.graph);
+        if let Some(h) = &self.held {
+            self.last_read.preedit = h.preedit.clone();
+            self.last_read.places = h.places.clone();
+            self.last_read.marks = h.marks.clone();
+        }
     }
 
     fn offer_syllables(&mut self, graph: &SyllableGraph) {
@@ -477,6 +482,15 @@ impl<'d> PinyinSession<'d> {
             }
         };
         by_keys_read(&mut shown_order, |c| demoted.contains(&ById(c.clone())));
+        // a piece gone back to: what it is now first, learned as nothing
+        if let Some(h) = &self.held {
+            let now = lossy(&h.pieces[0].text);
+            let c = match shown_order.iter().position(|c| c.text == now && c.end == rest) {
+                Some(i) => shown_order.remove(i),
+                None => as_text(&now),
+            };
+            shown_order.insert(0, c);
+        }
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; one not
         // demoted if there is
         let fits = |c: &&Cand| c.end == rest && !holds(&held, c);
@@ -503,7 +517,16 @@ impl<'d> PinyinSession<'d> {
         let len = self.input.len();
         let marks: Vec<(i32, i32)> =
             shown.marks.iter().map(|&(a, b)| ((a + picked.len()) as i32, (b + picked.len()) as i32)).collect();
-        let (rest_shown, places) = shown.places(picked.len(), len);
+        let (rest_shown, mut places) = shown.places(picked.len(), len);
+        let mut piece_end = 0;
+        places.pieces = self
+            .pieces
+            .iter()
+            .map(|p| {
+                piece_end += p.text.len();
+                piece_end
+            })
+            .collect();
         let mut preedit = picked;
         preedit.extend_from_slice(&rest_shown);
         // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on

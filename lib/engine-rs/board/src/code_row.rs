@@ -52,3 +52,72 @@ pub fn keyboard_dp(layout: Layout, floats: bool) -> i32 {
 pub fn strip_dp(layout: Layout) -> i32 {
     if shows_strip(layout) { STRIP_DP } else { FLOAT_DP }
 }
+
+/// The row grown for editing, tapped or held: it stays so while the cursor is amid the code and goes back once the
+/// cursor is at the end again (typing on there, a pick, a commit) or there is no code.
+pub fn enlarged(was: bool, touched: bool, code_empty: bool, cursor: i32) -> bool {
+    !code_empty && (touched || was && cursor >= 0)
+}
+
+/// The row's height grown, and its text's size times the normal one's.
+pub const ENLARGED_DP: i32 = 44;
+pub const ENLARGED_TEXT: f32 = 1.6;
+
+/// Code points each side of the cursor the magnifier shows.
+pub const MAGNIFIED: usize = 4;
+
+/// What the magnifier over a finger held on the row shows: up to [MAGNIFIED] code points before the cursor at code
+/// point `cursor` (past the end: the end) and after it.
+pub fn magnified(code: &[u16], cursor: usize) -> (String, String) {
+    let all: Vec<char> = char::decode_utf16(code.iter().copied()).map(|c| c.unwrap_or('\u{fffd}')).collect();
+    let at = cursor.min(all.len());
+    (all[at.saturating_sub(MAGNIFIED)..at].iter().collect(), all[at..(at + MAGNIFIED).min(all.len())].iter().collect())
+}
+
+/// The magnifier's top: `gap` above the row where the window has room down from `room_top`, else as far below it,
+/// over the candidates (an input method draws nowhere outside its window).
+pub fn magnifier_top(row_top: i32, row_bottom: i32, height: i32, gap: i32, room_top: i32) -> i32 {
+    let above = row_top - gap - height;
+    if above >= room_top { above } else { row_bottom + gap }
+}
+
+/// The magnifier's left, centred on the finger at `x` and kept inside `0..width`.
+pub fn magnifier_left(x: i32, own: i32, width: i32) -> i32 {
+    (x - own / 2).min(width - own).max(0)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    // @Uat("PY-354")
+    #[test]
+    fn the_row_grows_when_touched_and_stays_so_while_the_cursor_is_amid_the_code() {
+        assert!(enlarged(false, true, false, -1));
+        assert!(enlarged(true, false, false, 3));
+        assert!(!enlarged(true, false, false, -1));
+        assert!(!enlarged(true, true, true, 2));
+        assert!(!enlarged(false, false, false, 2));
+    }
+
+    // @Uat("PY-355")
+    #[test]
+    fn the_magnifier_shows_a_few_each_side_of_the_cursor() {
+        let code: Vec<u16> = "你好zai jian".encode_utf16().collect();
+        assert_eq!(magnified(&code, 2), ("你好".into(), "zai ".into()));
+        assert_eq!(magnified(&code, 10), ("jian".into(), String::new()));
+        assert_eq!(magnified(&code, 99), ("jian".into(), String::new()));
+        let wide: Vec<u16> = "a😀b".encode_utf16().collect();
+        assert_eq!(magnified(&wide, 2), ("a😀".into(), "b".into()));
+    }
+
+    #[test]
+    fn the_magnifier_goes_above_the_row_where_there_is_room_and_else_below_it() {
+        assert_eq!(magnifier_top(200, 230, 80, 8, 0), 112);
+        assert_eq!(magnifier_top(50, 80, 80, 8, 0), 88);
+        assert_eq!(
+            [magnifier_left(10, 100, 400), magnifier_left(200, 100, 400), magnifier_left(390, 100, 400)],
+            [0, 150, 300]
+        );
+    }
+}

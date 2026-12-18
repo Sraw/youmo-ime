@@ -1105,6 +1105,12 @@ impl Typist {
     }
 
     /// 联想's × : its words put away, the context kept.
+    /// A tap on the code row: the cursor before its code point [at], as `code_row::tap_at` counts.
+    pub fn move_cursor(&mut self, at: i32) -> Result<Reply, String> {
+        let moved = self.host.move_cursor(self.time(), at);
+        self.told([moved])
+    }
+
     pub fn drop_predictions(&mut self) -> Result<Reply, String> {
         let dropped = self.host.drop_predictions(self.time());
         self.told([dropped])

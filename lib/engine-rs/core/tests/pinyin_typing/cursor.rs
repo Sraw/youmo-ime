@@ -109,14 +109,134 @@ fn a_piece_picked_is_kept_while_the_keys_after_it_change() {
 }
 
 #[test]
-fn the_cursor_stops_at_the_pieces_and_backspace_there_drops_the_last() {
+fn the_cursor_stops_at_the_pieces_and_backspace_there_takes_the_pick_back() {
     let mut s = pinyin();
     let page = s.keys("nihao");
     s.tap(&page, "你");
     assert_eq!(s.cursor(0).cursor, 1);
-    // what is before it is 你's last key: the rest of its keys are read again
+    // no key deleted: the cursor after ni
+    assert_eq!(at(&s.backspace()), is("ni hao", 2));
     assert_eq!(at(&s.backspace()), is("n hao", 1));
-    assert_eq!(code(&s.key('i')), "ni hao");
+}
+
+#[test]
+fn backspace_at_the_pinyins_start_takes_the_last_pick_back() {
+    let mut s = pinyin();
+    let page = s.keys("nihao");
+    s.tap(&page, "你");
+    s.step(-3);
+    assert_eq!(at(&s.step(0)), is("你hao", 1));
+    assert_eq!(at(&s.backspace()), is("ni hao", 2));
+}
+
+// 你好再jian, two pieces picked
+fn picked_twice() -> Typist {
+    let mut s = pinyin();
+    let page = s.keys("nihaozaijian");
+    s.tap(&page, "你好");
+    let page = s.end();
+    s.tap(&page, "再");
+    s
+}
+
+#[test]
+fn a_tap_on_a_piece_picked_lists_its_own_readings_the_one_picked_first() {
+    let mut s = picked_twice();
+    assert_eq!(code(&s.end()), "你好再jian");
+    let back = s.cursor(1);
+    assert!(back.handled);
+    assert_eq!(at(&back), is("你好再jian", 2));
+    assert_eq!(first(&back), "你好");
+    assert!(shown(&back).contains(&"你".to_string()), "{:?}", shown(&back));
+    let second = s.cursor(3);
+    assert_eq!((at(&second), first(&second)), (is("你好再jian", 3), "再".into()));
+    assert!(shown(&second).contains(&"在".to_string()));
+}
+
+#[test]
+fn one_as_long_picked_again_keeps_the_pieces_after_it() {
+    let mut s = picked_twice();
+    let back = s.cursor(1);
+    s.tap(&back, "你好");
+    assert_eq!(at(&s.end()), is("你好再jian", -1));
+    let back = s.cursor(3);
+    let swapped = s.act(Action::Select(shown(&back).iter().position(|c| c == "在").unwrap() as i32));
+    assert_eq!(at(&swapped), is("你好在jian", -1));
+    assert_eq!(s.first(), "你好在见");
+}
+
+#[test]
+fn a_shorter_one_leaves_the_keys_after_it_to_read() {
+    let mut s = picked_twice();
+    let back = s.cursor(2);
+    let shorter = s.act(Action::Select(shown(&back).iter().position(|c| c == "你").unwrap() as i32));
+    assert_eq!(at(&shorter), is("你hao zai jian", -1));
+}
+
+#[test]
+fn backspace_on_a_piece_gone_back_to_takes_it_and_those_after_it_back() {
+    let mut s = picked_twice();
+    s.cursor(1);
+    assert_eq!(at(&s.backspace()), is("ni hao zai jian", 6));
+    let mut s = picked_twice();
+    s.cursor(3);
+    assert_eq!(at(&s.backspace()), is("你好zai jian", 5));
+}
+
+#[test]
+fn a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_dropped() {
+    let mut s = picked_twice();
+    s.cursor(1);
+    s.key('m');
+    assert_eq!(s.raw(), "你好mzaijian");
+    let mut s = picked_twice();
+    s.cursor(1);
+    assert_eq!(s.raw(), "你好再jian");
+}
+
+// @Uat("PY-352")
+#[test]
+fn steps_go_back_a_piece_at_a_time_and_forth_again() {
+    let mut s = picked_twice();
+    s.step(-4);
+    assert_eq!(at(&s.step(0)), is("你好再jian", 3));
+    let cursors: Vec<i32> = [-1, -1, -1, 1, 1, 1].iter().map(|&by| s.step(by).cursor).collect();
+    assert_eq!(cursors, [3, 2, 2, 3, 3, 4]);
+    assert_eq!(first(&s.step(0)), first(&picked_twice().end()));
+    // End: back to the end, everything as it was
+    s.step(-1);
+    assert_eq!(at(&s.end()), is("你好再jian", -1));
+}
+
+// @Uat("PY-352")
+#[test]
+fn the_nine_keys_go_back_to_a_piece_too() {
+    let mut s = nine_keys();
+    let page = s.keys("64426");
+    s.tap(&page, "你");
+    let back = s.cursor(0);
+    assert_eq!((code(&back), back.cursor, first(&back)), (code(&s.step(0)), 1, "你".into()));
+    assert_eq!(code(&s.backspace()), "ni hao");
+    let mut s = nine_keys();
+    let typed = s.keys("64426");
+    let ni = s.bar(&typed, "ni");
+    s.tap(&ni, "你");
+    s.cursor(0);
+    let again = s.first();
+    assert_eq!(again, "");
+    assert_eq!(s.first(), "你好");
+}
+
+// @Uat("PY-352")
+#[test]
+fn shuangpin_goes_back_to_a_piece_by_its_keys() {
+    let mut s = xiaohe();
+    let page = s.keys("nihc");
+    s.tap(&page, "你");
+    let back = s.cursor(0);
+    assert_eq!((back.cursor, first(&back)), (1, "你".into()));
+    let other = s.act(Action::Select(shown(&back).iter().position(|c| c == "拟").unwrap() as i32));
+    assert_eq!(code(&other), "拟hao");
 }
 
 #[test]

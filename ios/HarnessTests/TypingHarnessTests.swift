@@ -134,6 +134,35 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-n"].exists, "the keys back")
     }
 
+    /// A tap on the code row's 你 goes back to it, the row grown; ⌫ takes the pick back, no letter gone; a finger held on
+    /// the row moves the cursor under a magnifier, gone as it lifts.
+    // @Uat("PY-42", "PY-355")
+    func testCodeRowTapAndHold() throws {
+        try launch()
+        type("nihao")
+        candidate("你").tap()
+        waitFor(app.staticTexts["preedit"], "label BEGINSWITH '你'")
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        let normal = b.codeHeight
+        b.tapCode(atX: 9)
+        waitFor(app.staticTexts["preedit"], "label BEGINSWITH '你|'")
+        XCTAssertGreaterThan(b.codeHeight, normal)
+        XCTAssertEqual(app.buttons["cand-0"].label, "你")
+        app.buttons["key-backspace"].tap()
+        waitFor(app.staticTexts["preedit"], "label == 'ni| hao'")
+        b.holdCode(.began, atX: 0)
+        waitFor(app.staticTexts["preedit"], "label == '|ni hao'")
+        let magnifier = try XCTUnwrap(h.controller.view.subviews.first { $0.accessibilityIdentifier == "code-magnifier" })
+        b.holdCode(.changed, atX: 1000)
+        waitFor(app.staticTexts["preedit"], "label == 'ni hao'")
+        XCTAssertEqual((magnifier as? UILabel)?.text, " hao|")
+        b.holdCode(.ended, atX: 1000)
+        XCTAssertNil(magnifier.superview)
+        type("a")
+        XCTAssertEqual(b.codeHeight, normal, "back as the cursor is at the end again")
+    }
+
     /// The expanded page's bar: a tone keeps the candidates by it, ✕ brings them back, 单 lists lone characters; a tap picks.
     // @From("testFilterBar")
     func testFilterBar() throws {

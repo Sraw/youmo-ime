@@ -204,6 +204,16 @@ impl PressedKeys {
         self.runs[i..j].iter().any(|r| r.multi_tap)
     }
 
+    /// The runs from place [at] on, taken off.
+    pub fn split_off(&mut self, at: usize) -> PressedKeys {
+        let i = self.index_at(at);
+        PressedKeys { runs: self.runs.split_off(i) }
+    }
+
+    pub fn append(&mut self, other: PressedKeys) {
+        self.runs.extend(other.runs);
+    }
+
     pub fn length(&self) -> usize {
         self.runs.iter().map(|r| r.length).sum()
     }

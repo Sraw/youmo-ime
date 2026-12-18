@@ -366,9 +366,13 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             if self.aux_on() {
                 return self.unfiltered_aux(action);
             }
-            // what a pick used up returns as Backspace takes the pick back; a key typed drops it as it drops a stroke
+            // what a pick used up returns as Backspace takes the pick back, also after going back to it; a key typed
+            // drops it as it drops a stroke
             let keeps = Self::acts_on_the_list(action)
-                || matches!(action, Action::Backspace | Action::Select(_) | Action::Pick(_));
+                || matches!(
+                    action,
+                    Action::Backspace | Action::Select(_) | Action::Pick(_) | Action::Cursor(_) | Action::Step(_)
+                );
             if !keeps && let Some(f) = self.filter.as_mut() {
                 f.forget_used();
             }
@@ -394,6 +398,15 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             Action::PreviousPage => self.turn(self.pager.page() - 1),
             // the filtered list's first, not the one [session] would take from its own list
             Action::Key { char, .. } if self.session.ends_input(*char) || self.session.tops(*char) => self.left(action),
+            // the cursor moved may go back to a pick, whose taking back returns what it used
+            Action::Cursor(_) | Action::Step(_) => {
+                if let Some(f) = self.filter.as_mut() {
+                    f.end_keeping_used();
+                }
+                self.pager.reset();
+                let s = self.session.apply(action);
+                self.listed(s)
+            }
             _ => self.passed(action),
         }
     }

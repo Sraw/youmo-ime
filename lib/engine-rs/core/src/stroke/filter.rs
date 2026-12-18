@@ -341,6 +341,13 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         }
     }
 
+    /// [end], what picks used up kept to return as they are taken back.
+    pub fn end_keeping_used(&mut self) {
+        let used = std::mem::take(&mut self.used);
+        self.end();
+        self.used = used;
+    }
+
     /// What picks used up returns no more.
     pub fn forget_used(&mut self) {
         self.used.clear();

@@ -336,6 +336,17 @@ pub(super) struct Piece {
     pub learned: Option<Pick>,
 }
 
+/// A piece picked gone back to: it and the pieces after it, with the input and keys after it, set aside while the
+/// list is its own; the row shows what it showed.
+pub(super) struct Held {
+    pub pieces: Vec<Piece>,
+    input: Text,
+    pressed: super::pressed_keys::PressedKeys,
+    pub preedit: Text,
+    pub places: super::preedit_places::PreeditPlaces,
+    pub marks: Vec<(i32, i32)>,
+}
+
 /// The decoder's scorers over the model and the user's counts (`LearningUse.scorer`, `whole`, `uncounted`).
 struct Scorers<'s> {
     main: Box<dyn WordScorer + 's>,
@@ -425,6 +436,7 @@ pub struct PinyinSession<'d> {
     pub(super) cursor: usize,
     cursor_moved: bool,
     pub(super) pieces: Vec<Piece>,
+    pub(super) held: Option<Held>,
     context: Vec<i32>,
     last_entry: Option<Entry>,
     recent: Text,
@@ -461,6 +473,7 @@ impl<'d> PinyinSession<'d> {
             cursor: 0,
             cursor_moved: false,
             pieces: Vec::new(),
+            held: None,
             context: Vec::new(),
             last_entry: None,
             recent: Text::new(),
@@ -636,6 +649,9 @@ impl<'d> PinyinSession<'d> {
         if !matches!(action, Action::Context(_)) {
             self.recording(|r, _| r.settle());
         }
+        if self.held.is_some() {
+            self.let_go(action);
+        }
         let moves = matches!(action, Action::Cursor(_) | Action::Step(_));
         // the keyboard counts presses unaware of a tap on the preedit: the next press is a press of its own
         let after_move = self.cursor_moved;
@@ -694,14 +710,120 @@ impl<'d> PinyinSession<'d> {
                 self.take_context(&c.before, c.cleared)
             }
             Action::Cursor(at) => {
-                let to = self.last_read.places.input_at((*at).max(0) as usize, self.read_from());
+                let at = (*at).max(0) as usize;
+                if let Some(k) = self.last_read.places.piece_at(at).filter(|_| self.goes_back()) {
+                    return self.hold(k);
+                }
+                let to = self.last_read.places.input_at(at, self.read_from());
+                self.put_back_read();
                 self.moved(to)
             }
-            Action::Step(by) => {
-                let to = self.stepped(*by);
+            Action::Step(by) => self.step(*by),
+        }
+    }
+
+    // a step left past the pinyin goes back to the last piece picked, then the one before; right, forth again
+    fn step(&mut self, by: i32) -> Snapshot {
+        let held = self.held.as_ref().map(|h| h.pieces.len());
+        let k = self.pieces.len();
+        match held {
+            Some(_) if by < 0 => {
+                if k > 0 {
+                    return self.hold(k - 1);
+                }
+                self.snapshot(Text::new(), true)
+            }
+            Some(n) if by > 0 && by < i32::MAX && n > 1 => self.hold(k + 1),
+            Some(_) if by > 0 => {
+                self.put_back_read();
+                let to = if by == i32::MAX { self.input.len() } else { self.read_from() };
+                self.moved(to)
+            }
+            // Home goes to the pinyin's start, not past it
+            None if by < 0 && by > i32::MIN && k > 0 && self.cursor == self.read_from() && self.goes_back() => {
+                self.hold(k - 1)
+            }
+            _ => {
+                let to = self.stepped(by);
                 self.moved(to)
             }
         }
+    }
+
+    fn goes_back(&self) -> bool {
+        !self.predicting
+            && !self.input.is_empty()
+            && self.pieces.len() + self.held.as_ref().map_or(0, |h| h.pieces.len()) > 0
+    }
+
+    /// Goes back to piece [k]: its own readings listed, the one picked first; the row stays as it is.
+    fn hold(&mut self, k: usize) -> Snapshot {
+        let (preedit, places, marks) = match self.held.take() {
+            Some(h) => {
+                let shown = (h.preedit.clone(), h.places.clone(), h.marks.clone());
+                self.put_back(h);
+                shown
+            }
+            None => (self.last_read.preedit.clone(), self.last_read.places.clone(), self.last_read.marks.clone()),
+        };
+        let end = self.pieces[k].end;
+        let pieces = self.pieces.split_off(k);
+        let input = self.input.split_off(end);
+        let pressed = self.recorder.pressed.split_off(end);
+        self.cursor = end;
+        self.held = Some(Held { pieces, input, pressed, preedit, places, marks });
+        self.read();
+        self.snapshot(Text::new(), true)
+    }
+
+    fn put_back(&mut self, h: Held) {
+        self.input.extend(h.input);
+        self.recorder.pressed.append(h.pressed);
+        self.pieces.extend(h.pieces);
+    }
+
+    fn put_back_read(&mut self) {
+        if let Some(h) = self.held.take() {
+            self.put_back(h);
+            self.cursor = self.input.len();
+            self.read();
+        }
+    }
+
+    // what [action] does to a piece gone back to: the list's own acts keep it; a key typed goes in after it, the pieces
+    // after it dropped (as nothing is typed before a piece); a syllable taken reads it anew; the rest put all back
+    fn let_go(&mut self, action: &Action) {
+        let typed = match action {
+            Action::Key { char, .. } => !self.ends_input(*char),
+            Action::Letter { .. } => true,
+            // not read again: the syllables offered are the piece's, a stale one taking nothing
+            Action::Syllable { of, .. } => {
+                if self.nine_keys.as_ref().is_some_and(|n| *of == Action::ANY || *of == n.id) {
+                    let h = self.held.take().expect("a piece gone back to");
+                    self.cursor = self.input.len();
+                    self.input.extend(h.input);
+                    self.recorder.pressed.append(h.pressed);
+                }
+                return;
+            }
+            Action::CommitRaw | Action::DropPredictions => false,
+            Action::Reset | Action::Context(_) => {
+                self.held = None;
+                return;
+            }
+            _ => return,
+        };
+        if !typed {
+            self.put_back_read();
+            return;
+        }
+        let h = self.held.take().expect("a piece gone back to");
+        let end = self.input.len();
+        self.pieces.extend(h.pieces.into_iter().next());
+        self.input.extend(h.input);
+        self.recorder.pressed.append(h.pressed);
+        self.cursor = end;
+        self.read();
     }
 
     // past the places the preedit cannot show (a taken syllable's keys shown as fewer letters), or a step looks lost
@@ -844,6 +966,18 @@ impl<'d> PinyinSession<'d> {
             }
             return self.snapshot(Text::new(), false);
         }
+        // right after a piece picked: the pick taken back, its keys and those after it as they were, none deleted
+        if let Some(h) = self.held.take() {
+            self.cursor = self.input.len();
+            self.input.extend(h.input);
+            self.recorder.pressed.append(h.pressed);
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
+        if self.cursor == self.read_from() && self.pieces.pop().is_some() {
+            self.read();
+            return self.snapshot(Text::new(), true);
+        }
         let given = if self.cursor == self.input.len() {
             self.nine_keys.as_mut().and_then(|n| n.give_back(&mut self.input, &mut self.recorder.pressed))
         } else {
@@ -933,6 +1067,9 @@ impl<'d> PinyinSession<'d> {
             };
             return self.commit(&u16s(&c.text), &words);
         }
+        if let Some(h) = self.held.take() {
+            return self.picked_again(&c, h);
+        }
         let entries = if self.user.is_none() { None } else { self.entries(&c, None) };
         let learned = self.pick_of(&c);
         self.pieces.push(Piece {
@@ -956,6 +1093,29 @@ impl<'d> PinyinSession<'d> {
         };
         let words = self.piece_words();
         self.commit(&text, &words)
+    }
+
+    // a piece gone back to picked again: one as long keeps the pieces after it, a shorter one leaves their keys to read
+    fn picked_again(&mut self, c: &Cand, h: Held) -> Snapshot {
+        let end = self.read_from() + c.end;
+        let mut after = h.pieces.into_iter();
+        let was = after.next().expect("the piece gone back to");
+        if was.end == end && lossy(&was.text) == c.text {
+            self.pieces.push(was);
+        } else {
+            let entries = if self.user.is_none() { None } else { self.entries(c, None) };
+            let learned = self.pick_of(c);
+            self.pieces.push(Piece { text: u16s(&c.text), words: c.words.clone(), end, entries, learned });
+        }
+        let whole = end == self.input.len();
+        self.input.extend(h.input);
+        self.recorder.pressed.append(h.pressed);
+        if whole {
+            self.pieces.extend(after);
+        }
+        self.cursor = self.input.len();
+        self.read();
+        self.snapshot(Text::new(), true)
     }
 
     /// The level whose end is [c]'s, by its code.
@@ -1550,6 +1710,7 @@ impl<'d> PinyinSession<'d> {
         self.shows.borrow_mut().clear();
         self.recorder.clear();
         self.pieces.clear();
+        self.held = None;
         self.pager.reset();
         self.predicting = false;
     }
@@ -1627,8 +1788,11 @@ impl<'d> PinyinSession<'d> {
         };
         s.syllables = syllables;
         s.syllables_id = self.nine_keys.as_ref().map_or(0, |n| n.id);
-        s.cursor =
-            if self.cursor >= self.input.len() { -1 } else { self.last_read.places.preedit_at(self.cursor) as i32 };
+        s.cursor = match &self.held {
+            Some(h) => h.places.pieces[self.pieces.len()] as i32,
+            None if self.cursor >= self.input.len() => -1,
+            None => self.last_read.places.preedit_at(self.cursor) as i32,
+        };
         s.preedit_marks = self.last_read.marks.clone();
         s
     }
@@ -1841,7 +2005,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn picks_held(&self) -> usize {
-        self.pieces.len()
+        self.pieces.len() + self.held.as_ref().map_or(0, |h| h.pieces.len())
     }
 
     fn hand_back(&mut self) -> HandedBack {

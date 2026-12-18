@@ -147,6 +147,18 @@ fn backspace_takes_the_kept_strokes_then_the_keys_and_the_used_return_with_the_p
     });
 }
 
+// @Uat("PY-353")
+#[test]
+fn a_pick_gone_back_to_and_taken_back_returns_what_it_used() {
+    world().run(|e| {
+        typed(e, "ppn");
+        assert_eq!(code(&pick(e, PINYIN, "段长")), "段长shi 丶");
+        let back_to = e.press(PINYIN, event::CURSOR, 1);
+        assert_eq!(back_to.cursor, 2, "{}", code(&back_to));
+        assert_eq!(code(&back(e)), "duan zhang shi 丿丿", "the 丶 kept for shi goes as the cursor moves");
+    });
+}
+
 #[test]
 fn the_used_do_not_return_after_a_key_or_the_bars_clear() {
     world().run(|e| {
