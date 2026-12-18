@@ -56,6 +56,8 @@ LangString NoScheduler ${ZH} "没有装：Windows 的「任务计划程序」没
 LangString NoScheduler ${EN} "Not installed: Windows' Task Scheduler is not running, and the input method is started by it. Start the Task Scheduler service (or restart the computer), then run the installer again. Nothing was changed."
 LangString Below ${ZH} "这台电脑上装过更新的版本，它留下的东西这个旧版本读不了（或者那个版本修好了这里的问题）。请装 $2 或更新的版本。没有改动任何东西。"
 LangString Below ${EN} "A newer version was installed on this computer, and this older one cannot read what it left (or it fixed a fault this one has). Install $2 or later. Nothing was changed."
+LangString Taken ${ZH} "没有装：Windows「任务计划程序」里的 Youmo 文件夹被这台电脑上另一个用户占着，删不掉。用管理员身份删掉 C:\Windows\System32\Tasks\Youmo 这个文件夹，再运行一次安装程序。没有改动任何东西。"
+LangString Taken ${EN} "Not installed: the Youmo folder in Windows' Task Scheduler is held by another user of this computer and cannot be removed. As an administrator, delete the folder C:\Windows\System32\Tasks\Youmo, then run the installer again. Nothing was changed."
 LangString Diagnosis ${ZH} "幽默输入法 导出诊断信息"
 LangString Diagnosis ${EN} "幽默输入法 导出诊断信息"
 
@@ -120,12 +122,17 @@ Section
   IfErrors 0 +2
     StrCpy $0 "1"
   StrCmp $0 "0" installed
-    ; youmo-setup has put back what there was: nothing points into the new folder
-    RMDir /r $INSTDIR
+    ; youmo-setup has put back what there was: nothing points into the new folder, unless it ended after putting it in use
+    ReadRegStr $3 HKLM "SOFTWARE\Youmo" "Folder"
+    StrCmp $3 $INSTDIR +2
+      RMDir /r $INSTDIR
     FileClose $9
     Delete "$Root\installing"
     StrCmp $0 "3" 0 +3
       MessageBox MB_OK|MB_ICONSTOP "$(NoScheduler)" /SD IDOK
+      Goto failed
+    StrCmp $0 "5" 0 +3
+      MessageBox MB_OK|MB_ICONSTOP "$(Taken)" /SD IDOK
       Goto failed
     StrCmp $0 "4" 0 +4
       ReadRegStr $2 HKLM "SOFTWARE\Youmo" "FloorName"

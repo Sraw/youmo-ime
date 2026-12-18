@@ -25,6 +25,8 @@ pub enum Failed {
     NoScheduler,
     /// A newer build that set a floor is installed.
     BelowFloor,
+    /// The tasks' folder is another user's, and stays so.
+    Taken,
     Other(Error),
 }
 
@@ -42,31 +44,39 @@ pub fn install() -> std::result::Result<(), Failed> {
         return Err(Failed::BelowFloor);
     }
     // before anything is changed: without it no engine would start
-    task::make_folder().map_err(|_| Failed::NoScheduler)?;
+    task::make_folder().map_err(|e| if e.code() == task::TAKEN { Failed::Taken } else { Failed::NoScheduler })?;
     // one place for all builds: until the user signs out the task bar takes it from where it was as they signed in
     let icon = folders::icon(&root);
     if std::fs::read(&icon).ok().as_deref() != Some(ICON) {
         std::fs::write(&icon, ICON).map_err(Error::from)?;
     }
     let before = installed::folder().filter(|b| b.join(ENGINE).is_file());
-    let put = put_in(&own, &icon);
+    let listed = Key::open(HKEY_LOCAL_MACHINE, &format!(r"{PROGRAMS}\{PROGRAM}"), View::Bits64)
+        .ok()
+        .and_then(|k| k.text("DisplayVersion"));
+    let put = put_in(&own, &icon, env!("CARGO_PKG_VERSION"));
     diag::note(|| format!("{} put in: {put:?}, before {before:?}", own.display()));
     if let Err(e) = put {
         // what was in use is again, or nothing points into the folder the installer then deletes
-        match &before {
-            Some(before) => drop(put_in(before, &icon)),
-            None => taken_out(),
+        match (&before, &listed) {
+            (Some(before), Some(listed)) => drop(put_in(before, &icon, listed)),
+            _ => taken_out(),
         }
         return Err(e.into());
     }
+    // once it is in use: a build put back after a failure keeps the floor it was installed under
+    let floor = (version::numbers(FLOOR).ok_or(Error::empty())?, FLOOR.to_owned());
+    let (numbers, name) = installed::floor().filter(|old| old.0 > floor.0).unwrap_or(floor);
+    installed::set_floor(numbers, &name)?;
     folders::sweep(&root, Some(&own));
     Ok(())
 }
 
-fn put_in(own: &Path, icon: &Path) -> Result<()> {
+// `version`: the build's, for the system's list of programs
+fn put_in(own: &Path, icon: &Path, version: &str) -> Result<()> {
     let (dll, dll_x86) = (own.join("youmo_tip.dll"), own.join("youmo_tip_x86.dll"));
     tip::register(&[(View::Bits64, &dll), (View::Bits32, &dll_x86)], icon)?;
-    list(own, icon)?;
+    list(own, icon, version)?;
     let engine = own.join(ENGINE);
     let had = task::users()?;
     // Every user of the machine has a task the installer made, so that no other can take its name first. One who had none
@@ -80,9 +90,6 @@ fn put_in(own: &Path, icon: &Path) -> Result<()> {
         let made = task::make_fresh(user, &engine, at_logon);
         diag::note(|| format!("task of {user}: at logon {at_logon}, {made:?}"));
     }
-    let floor = (version::numbers(FLOOR).ok_or(Error::empty())?, FLOOR.to_owned());
-    let (numbers, name) = installed::floor().filter(|old| old.0 > floor.0).unwrap_or(floor);
-    installed::set_floor(numbers, &name)?;
     // last: the engines of the build before end now, and what starts them next has to start this one
     installed::tell(&own.to_string_lossy())
 }
@@ -99,12 +106,12 @@ fn profiles() -> Vec<String> {
     keys.into_iter().filter(|sid| task::ordinary(sid)).collect()
 }
 
-fn list(own: &Path, icon: &Path) -> Result<()> {
+fn list(own: &Path, icon: &Path, version: &str) -> Result<()> {
     let key = Key::create(HKEY_LOCAL_MACHINE, &format!(r"{PROGRAMS}\{PROGRAM}"), View::Bits64)?;
     let uninstall = format!("\"{}\" uninstall", own.join("youmo-setup.exe").display());
     for (name, value) in [
         ("DisplayName", tip::NAME),
-        ("DisplayVersion", env!("CARGO_PKG_VERSION")),
+        ("DisplayVersion", version),
         ("Publisher", "youmo-ime"),
         ("DisplayIcon", &icon.to_string_lossy()),
         ("InstallLocation", &own.to_string_lossy()),

@@ -6,7 +6,8 @@ use crate::who;
 use std::path::{Path, PathBuf};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{
-    E_ACCESSDENIED, E_FAIL, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND, SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_RUNNING,
+    E_FAIL, ERROR_ALREADY_EXISTS, ERROR_DIR_NOT_EMPTY, ERROR_FILE_NOT_FOUND, ERROR_PATH_NOT_FOUND,
+    SCHED_S_TASK_HAS_NOT_RUN, SCHED_S_TASK_RUNNING,
 };
 use windows::Win32::Security::OWNER_SECURITY_INFORMATION;
 use windows::Win32::System::Com::{
@@ -17,7 +18,7 @@ use windows::Win32::System::TaskScheduler::{
     TASK_LOGON_INTERACTIVE_TOKEN, TASK_STATE_RUNNING, TaskScheduler,
 };
 use windows::Win32::System::Variant::VARIANT;
-use windows::core::{BSTR, Result};
+use windows::core::{BSTR, HRESULT, Result};
 
 const FOLDER: &str = "Youmo";
 const ENGINE: &str = "Engine-";
@@ -108,9 +109,16 @@ fn put(name: &str, xml: &str, fresh: Option<&str>) -> Result<()> {
         let Some(user) = fresh else {
             return root.RegisterTask(&name, &xml, TASK_CREATE_OR_UPDATE.0, &none, &none, how, &none).map(|_| ());
         };
-        there(root.DeleteTask(&name, 0))?;
         let sddl = VARIANT::from(BSTR::from(format!("D:P(A;;FA;;;SY)(A;;FA;;;BA)(A;;FRFWFX;;;{user})")));
-        root.RegisterTask(&name, &xml, TASK_CREATE.0, &none, &none, how, &sddl).map(|_| ())
+        // another may put one of the name back between the two: deleted again
+        let mut tries = 0;
+        loop {
+            there(root.DeleteTask(&name, 0))?;
+            match root.RegisterTask(&name, &xml, TASK_CREATE.0, &none, &none, how, &sddl) {
+                Err(e) if e.code() == ERROR_ALREADY_EXISTS.to_hresult() && tries < 5 => tries += 1,
+                made => return made.map(|_| ()),
+            }
+        }
     })
 }
 
@@ -176,6 +184,18 @@ fn all_in(folder: &str) -> Result<Vec<String>> {
     })
 }
 
+// the folders in `folder`, each as `folder\name`
+fn folders_in(folder: &str) -> Result<Vec<String>> {
+    // SAFETY: plain COM calls.
+    with(|service| unsafe {
+        let Some(it) = there(service.GetFolder(&BSTR::from(format!("\\{folder}"))))? else { return Ok(Vec::new()) };
+        let all = it.GetFolders(0)?;
+        let name =
+            |n: i32| all.get_Item(&VARIANT::from(n)).and_then(|f| f.Name()).map(|n| format!(r"{folder}\{}", text(&n)));
+        (1..=all.Count()?).map(name).collect()
+    })
+}
+
 /// For a test build's report: each task in the folder, its state, its last result, what it starts and whether at logon.
 pub fn report() -> String {
     // SAFETY: plain COM calls.
@@ -207,10 +227,11 @@ pub fn report() -> String {
 /// Where the tasks are, made before any user puts one there, whose folder it would be then. One a user made first goes
 /// with all in it: its maker may take away and put back any task in it, the ones made here too.
 pub fn make_folder() -> Result<()> {
-    make_folder_in(FOLDER)
+    // an administrator's own SID too, where policy makes the maker the owner
+    make_folder_in(FOLDER, who::Token::own().and_then(|t| t.user()).ok().as_deref())
 }
 
-fn make_folder_in(folder: &str) -> Result<()> {
+fn make_folder_in(folder: &str, me: Option<&str>) -> Result<()> {
     let owner = || {
         // SAFETY: plain COM calls.
         with(|service| unsafe {
@@ -223,18 +244,22 @@ fn make_folder_in(folder: &str) -> Result<()> {
             }
         })
     };
-    if owner()?.is_some_and(|o| !admins(&o)) {
+    let ours = |o: &str| admins(o) || me == Some(o);
+    if owner()?.is_some_and(|o| !ours(&o)) {
         let _ = remove_in(folder);
     }
     match owner()? {
-        Some(o) if admins(&o) => Ok(()),
-        Some(_) => Err(E_ACCESSDENIED.into()),
+        Some(o) if ours(&o) => Ok(()),
+        Some(_) => Err(TAKEN.into()),
         // SAFETY: plain COM calls.
         None => {
             with(|service| unsafe { root(service)?.CreateFolder(&BSTR::from(folder), &VARIANT::default()).map(|_| ()) })
         }
     }
 }
+
+/// What [make_folder] fails with where a user's folder is there and will not go.
+pub const TAKEN: HRESULT = ERROR_DIR_NOT_EMPTY.to_hresult();
 
 fn admins(owner: &str) -> bool {
     matches!(owner, "BA" | "SY" | "S-1-5-32-544" | "S-1-5-18")
@@ -253,6 +278,10 @@ pub fn remove_all() -> Result<()> {
 }
 
 fn remove_in(folder: &str) -> Result<()> {
+    // a folder in it would keep it there
+    for inner in folders_in(folder).unwrap_or_default() {
+        let _ = remove_in(&inner);
+    }
     let names = all_in(folder)?;
     // SAFETY: plain COM calls.
     with(|service| unsafe {
@@ -392,7 +421,7 @@ mod tests {
         assert_eq!(owner_of("O:SYG:SYD:P"), "SY");
         let user = who::Token::own().unwrap().user().unwrap();
         let folder = format!("Youmo-test-owner-{}", std::process::id());
-        make_folder_in(&folder).unwrap();
+        make_folder_in(&folder, None).unwrap();
         // as a standard user's would be: theirs, and they may do all in it
         let theirs = format!("O:{user}D:AI(A;;FA;;;{user})(A;CI;FA;;;BA)(A;CI;FA;;;SY)");
         // SAFETY: plain COM calls.
@@ -406,8 +435,22 @@ mod tests {
             None,
         )
         .unwrap();
-        make_folder_in(&folder).unwrap();
+        // a folder in it, which would keep it there
+        // SAFETY: plain COM calls.
+        with(|s| unsafe {
+            s.GetFolder(&BSTR::from(format!(r"\{folder}")))?
+                .CreateFolder(&BSTR::from("in"), &VARIANT::default())
+                .map(|_| ())
+        })
+        .unwrap();
+        let cmd = described(&user, Path::new(r"C:\Windows\System32\cmd.exe"), None, false);
+        put(&format!(r"\{folder}\in\t"), &cmd, None).unwrap();
+        // the one installing's own
+        make_folder_in(&folder, Some(&user)).unwrap();
+        assert_eq!(all_in(&folder).unwrap(), ["Engine-x"]);
+        make_folder_in(&folder, None).unwrap();
         assert_eq!(all_in(&folder).unwrap(), Vec::<String>::new());
+        assert_eq!(folders_in(&folder).unwrap(), Vec::<String>::new());
         // SAFETY: a plain COM call.
         let owner = with(|s| unsafe {
             let folder = s.GetFolder(&BSTR::from(format!(r"\{folder}")))?;

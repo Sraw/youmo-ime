@@ -46,6 +46,10 @@ fn main() {
                 youmo_win_common::diag::note(|| "below the floor".into());
                 std::process::exit(4)
             }
+            Err(install::Failed::Taken) => {
+                youmo_win_common::diag::note(|| "the tasks' folder is another user's".into());
+                std::process::exit(5)
+            }
             Err(install::Failed::Other(e)) => Err(e),
         },
         ["settings"] => user::settings("", None).map(|_| ()),

@@ -82,9 +82,17 @@ pub const LOGS: &str = "logs";
 pub fn sweep(root: &Path, keeps: Option<&Path>) -> bool {
     let until = Instant::now() + ENDS;
     let mut waits = false;
+    // one made after it is a later installer's, being written: this one may outlive its own when that is ended
+    let made = |f: &Path| fs::metadata(f).and_then(|m| m.created()).ok();
+    let since = keeps.and_then(made);
     for folder in fs::read_dir(root).into_iter().flatten().flatten().map(|f| f.path()) {
         let logs = folder.file_name().is_some_and(|n| n.eq_ignore_ascii_case(LOGS));
-        if !folder.is_dir() || logs || keeps.is_some_and(|k| k.as_os_str().eq_ignore_ascii_case(folder.as_os_str())) {
+        let newer = since.is_some_and(|since| made(&folder).is_some_and(|m| m > since));
+        if !folder.is_dir()
+            || logs
+            || newer
+            || keeps.is_some_and(|k| k.as_os_str().eq_ignore_ascii_case(folder.as_os_str()))
+        {
             continue;
         }
         while fs::remove_dir_all(&folder).is_err() && folder.exists() {
@@ -113,16 +121,18 @@ mod tests {
     use super::*;
 
     #[test]
-    fn the_builds_but_one_go_and_the_logs_stay() {
+    fn the_builds_before_go_and_the_logs_and_a_later_one_stay() {
         let root = std::env::temp_dir().join(format!("youmo-sweep-{}", std::process::id()));
-        for folder in ["0.8.0-test.1-a", "0.8.0-test.2-b", LOGS] {
+        // a later installer's last, which an earlier one's sweep must not take
+        for folder in ["0.8.0-test.1-a", "0.8.0-test.2-b", LOGS, "0.8.0-test.3-c"] {
             fs::create_dir_all(root.join(folder)).unwrap();
             fs::write(root.join(folder).join("f"), b"x").unwrap();
+            std::thread::sleep(Duration::from_millis(20));
         }
         assert!(!sweep(&root, Some(&root.join("0.8.0-test.2-b"))));
         let mut left: Vec<_> = fs::read_dir(&root).unwrap().flatten().map(|f| f.file_name()).collect();
         left.sort();
-        assert_eq!(left, ["0.8.0-test.2-b", LOGS]);
+        assert_eq!(left, ["0.8.0-test.2-b", "0.8.0-test.3-c", LOGS]);
         fs::remove_dir_all(&root).unwrap();
     }
 }
