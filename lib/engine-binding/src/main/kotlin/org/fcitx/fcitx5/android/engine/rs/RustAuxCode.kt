@@ -13,10 +13,12 @@ object RustAuxCode {
     /** [failure]: `too_large`, `not_text`, `empty` or `write`, the last table kept; null where [chars] were kept. */
     data class Imported(val failure: String?, val chars: Int, val codes: Int, val skipped: Int)
 
+    /** A table there: its characters, 0 for none, and whether 乱序17 types it (its letters stand for initials). */
+    data class Kept(val chars: Int, val onLuan17: Boolean)
+
     fun import(userDir: File, bytes: ByteArray): Imported = auxCodeImport(userDir.path, bytes).let {
         Imported(it.failure, it.chars.toInt(), it.codes.toInt(), it.skipped.toInt())
     }
 
-    /** 0 for none imported. */
-    fun imported(userDir: File): Int = auxCodeImported(userDir.path).toInt()
+    fun imported(userDir: File): Kept = auxCodeImported(userDir.path).let { Kept(it.chars.toInt(), it.onLuan17) }
 }

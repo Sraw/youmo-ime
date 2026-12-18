@@ -23,6 +23,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustAuxCode
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
@@ -288,6 +289,17 @@ class InputMethodSettingsScreenTest {
             keyboard.keyDrawing.setValue(KeyDrawing.Off)
             swipes.setValue("")
         }
+    }
+
+    @Uat("SP-96")
+    @Test
+    fun theAuxCodeImportSaysWhyLuan17HasNone() {
+        val ctx = appContext
+        val count = ctx.getString(R.string.aux_code_import_count, 3)
+        assertEquals(ctx.getString(R.string.aux_code_import_none), auxCodeSummary(ctx, RustAuxCode.Kept(0, false), true))
+        assertEquals(count, auxCodeSummary(ctx, RustAuxCode.Kept(3, true), true))
+        assertEquals("$count\n${ctx.getString(R.string.aux_code_import_not_luan17)}", auxCodeSummary(ctx, RustAuxCode.Kept(3, false), true))
+        assertEquals("not said to one not using 乱序17", count, auxCodeSummary(ctx, RustAuxCode.Kept(3, false), false))
     }
 
     @Test

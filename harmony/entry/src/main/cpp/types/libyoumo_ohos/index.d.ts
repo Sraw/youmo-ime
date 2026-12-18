@@ -3355,10 +3355,17 @@ export interface AuxImport {
   chars: number;
   codes: number;
   skipped: number;
+  /** 乱序17 types it: its letters stand for initials. */
+  onLuan17: boolean;
 }
 
 /** bytes, a `字=码` file the user chose, as the table userDir's engine reads for 辅助码. */
 export function auxCodeImport(userDir: string, bytes: Uint8Array): AuxImport;
 
-/** How many characters userDir's imported 辅助码 table has, 0 for none. */
-export function auxCodeImported(userDir: string): number;
+/** userDir's imported 辅助码 table: how many characters it has, 0 for none, and AuxImport's onLuan17. */
+export interface AuxKept {
+  chars: number;
+  onLuan17: boolean;
+}
+
+export function auxCodeImported(userDir: string): AuxKept;

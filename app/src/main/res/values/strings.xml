@@ -1061,13 +1061,14 @@
     <string name="stroke_mode">Stroke filter mode</string>
     <string name="stroke_mode_summary">Strokes against the first character, or one stroke per character</string>
     <string name="aux_code">Auxiliary code</string>
-    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates whose first character has that code stay. 26, 14 and 18 keys of full pinyin and shuangpin</string>
+    <string name="aux_code_summary">After the pinyin, tap 形 on the candidate bar (or press ` on a hardware keyboard) and type a letter or two: only candidates whose first character has that code stay. 26, 14 and 18 keys of full pinyin and shuangpin, and 乱序17 (press the keys written above the candidate)</string>
     <string name="aux_code_off">Off</string>
     <string name="aux_code_ziranma">自然码</string>
     <string name="aux_code_imported">Imported table</string>
     <string name="aux_code_import">Import an auxiliary code table</string>
     <string name="aux_code_import_none">None imported yet: a text file, one 字=码 per line, replacing the last one</string>
     <string name="aux_code_import_count">%1$d characters imported; another file replaces them</string>
+    <string name="aux_code_import_not_luan17">Not on 乱序17: this table\'s letters do not stand for initials (those of 自然码, 鹤形 and 墨奇 do)</string>
     <string name="aux_code_import_done">Imported %1$d characters (%2$d codes); %3$d lines not understood were skipped</string>
     <string name="aux_code_import_too_large">Not imported: the file is too large</string>
     <string name="aux_code_import_empty">Not imported: no line reads as 字=码</string>

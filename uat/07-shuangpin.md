@@ -546,6 +546,21 @@
 - **预期**：乱序17 下 **键盘** 的选项只有「乱序17」和从乱序17 改的那个，「我的」不列，当前是「乱序17」；⋯ 里也是这两项，勾着「乱序17」。选「乱序17」不改设置。改回小鹤后 **键盘** 还是「我的」。选着从乱序17 改的那个时再选「乱序17」，就换成「乱序17」（小鹤下是全键盘）。
 - **JVM**：App `InputMethodSettingsScreenTest.aLayoutWaitingForAnotherSchemeIsNotListedUnderLuan17AndLuan17PickedKeepsIt`、`CustomKeyboardTest.underLuan17ALayoutWaitingForAnotherSchemeIsKeptWhenLuan17IsPicked`（⋯）；Rust `layout_page::under_luan17_a_layout_waiting_for_another_scheme_is_not_listed_and_picking_luan17_keeps_it`（iOS 用它）；鸿蒙 `Layouts.test.ets` 的 `under乱序17ALayoutWaitingForAnotherSchemeIsNotListedAnd乱序17PickedKeepsIt`。设备上不跑。
 
+### SP-95 [P1] 乱序17 的自然码辅助码：候选上方写的是键上印的字，照着按一两个键就筛出要的字
+- **前提**：B0-双拼；**方案** 选"乱序17"；**通用输入 → 拼音 → 辅助码** 选「自然码」。
+- **操作**：打 Z S（zhen），点候选栏的 **形**，看候选上方（截图）；点 JK，再点 Zh（截图）。再依次打下面的字，每个都点 **形**，先按一个辅码键看候选，再按第二个：胜 S Y，辅码 Q Sh；阿 Q H，Q JK；破 H X，Sh HP；轻 Q Y，Ch G；跑 H B，WZ B；睡 S C，Q Ch；饭 F N，Sh CF；歌 G W，Q G；捉 Z M，CF WZ（拼音的键写的是它发的字母：MS 键是 M，CF 键是 F）。最后把 **方案** 改回"小鹤"，打 V F（zhen）点 **形**。
+- **预期**：点了形后「镇」上方写 `JKZh`（不是 jv；一个键两个声母的写整个键名），编码行 `zhen ·`；点 JK 后 `zhen ·JK`，「镇」「针」在、「真」没了；再点 Zh 后 `zhen ·JKZh`，「镇」第一。每个字按一个键后都在前三个里，按两个键后在前两个里；没有声母的码（胜 ou 的 o、阿 ek 的 e）都按 Q。小鹤下「辅助码」还是自然码，上方写的又是 `jv`。
+- **Rust**：`an_aux_code_on_luan17_is_typed_by_the_initials_on_its_keys`、`luan17s_keys_type_the_letters_of_the_initials_they_are_labelled_with`（cargo test）。
+- **设备**：脚本。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testAuxCodeOnLuan17（镇）。
+- **鸿蒙**：同一个 Rust 引擎，手工看一次上方的 `JKZh`。
+
+### SP-96 [P2] 乱序17：导入的码表按声母编的才有 形，别的写明原因
+- **前提**：B0-双拼；**方案** 选"乱序17"；**辅助码** 选「导入的码表」。
+- **操作**：导入一份按声母编的码表（`镇=jv`、`林=mm`、`钱=jd`、`打=fd`、`说=yh`、`河=dk`、`花=ch`、`地=tb`、`妈=nm`、`笑=vy`、`轻=ig`），看导入那一行的说明，打 Z S 看候选栏；再导入一份五笔的（`镇=qf`、`林=ss`、`钱=qg`、`打=rs`、`说=yu`、`河=ik`、`花=aw`、`地=fb`、`妈=vc`、`笑=tt`、`轻=lc`），同样看；方案改成"小鹤"，再看导入那一行，打 V F；最后导入只有 `镇=qf`、`林=ss` 两行的表，方案改回"乱序17"。
+- **预期**：第一份：说明只写「已导入 3 个字…」，候选栏有 **形**。第二份：说明下面多一句「乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）」，乱序17 上没有 **形**，小鹤上有。方案是小鹤时导入那一行不写这句。两行的表认的字太少、看不出怎么编的，照样给 **形**，不写原因。「辅助码」的选择一直是「导入的码表」。
+- **JVM**：`InputMethodSettingsScreenTest.theAuxCodeImportSaysWhyLuan17HasNone`、`RustAuxCodeTest.anImportIsCountedAndAFailedOneKeepsTheLast`；Rust `on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code`、`a_table_of_initials_is_told_by_the_parts_it_names`；设备上不跑。
+
 ### SP-100 [P1] 九键双拼左列逐个定字母：abd 上屏 abd
 - **前提**：B0-九键双拼（小鹤）。
 - **操作**：依次点 a、b、d 所在的键，左列依次点 **A**、**B**、**D**，看候选栏第一个，按空格；再点 h e l l o 所在的键，左列点 **H**，看左列。

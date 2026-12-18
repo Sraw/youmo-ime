@@ -2027,11 +2027,16 @@ fn a_tables_filtered_top_is_top_on_nexts_alone() {
 
 // a pack with an aux code table giving `hao`'s second, third and fourth lone characters codes the first has not
 fn aux_pack(name: &str) -> (PathBuf, Vec<String>) {
+    aux_pack_of(name, ["zz", "ab", "ac", "bc"])
+}
+
+// the same with [codes] for its first four
+fn aux_pack_of(name: &str, codes: [&str; 4]) -> (PathBuf, Vec<String>) {
     let mut t = Typist::open(&pack(name), None, ZONE, NOW).unwrap();
     let r = typed(&mut t, "hao");
     let lone: Vec<String> = r.candidates.iter().filter(|c| c.chars().count() == 1).take(4).cloned().collect();
     assert_eq!(lone.len(), 4, "{r:?}");
-    let table = format!("{}=zz\n{}=ab\n{}=ac\n{}=bc\n", lone[0], lone[1], lone[2], lone[3]);
+    let table: String = lone.iter().zip(codes).map(|(c, code)| format!("{c}={code}\n")).collect();
     let p = scratch(name).join("aux.youmopack");
     let data = std::fs::read(fixture()).unwrap();
     let files: [(&str, &[u8]); 3] =
@@ -2115,8 +2120,87 @@ fn an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key() {
     assert_eq!(picked.commit, lone[1]);
 }
 
-// `` ` `` as 形 while typing, as itself (ending the input) otherwise; 形 again drops the code; 乱序17 and the nine keys
-// have none
+// 乱序17: a code's letter typed by the key labelled with the initial it stands for, a, e and o by Q, the codes and
+// what is typed shown as the keys' labels; the setting is the one the other schemes read
+// @Uat("SP-95")
+#[test]
+fn an_aux_code_on_luan17_is_typed_by_the_initials_on_its_keys() {
+    let (p, lone) = aux_pack_of("aux-luan17", ["zz", "jv", "ks", "ou"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    t.set_options("HIGH", &options(&[("ShuangpinProfile", "Luan17"), ("AuxCode", "Ziranma")])).unwrap();
+    let typing = typed(&mut t, "hb");
+    assert!(typing.aux_code_offered && lone.iter().all(|c| typing.candidates.contains(c)), "{typing:?}");
+    let on = filter(&mut t, FilterAct::Aux);
+    let code = |c: &String| on.readings[on.candidates.iter().position(|x| x == c).unwrap()].clone();
+    assert_eq!(
+        lone.iter().map(code).collect::<Vec<_>>(),
+        [["WZWZ"], ["JKZh"], ["JKMS"], ["QSh"]].map(|c| c.map(String::from))
+    );
+    let mut key = |k: Key| t.key(k, true).unwrap();
+    let j = key(Key::Char('j'));
+    assert_eq!(j.candidates, [lone[1].clone(), lone[2].clone()], "j and k");
+    assert!(j.preedit.ends_with(" ·JK"), "{j:?}");
+    let jz = key(Key::Char('z'));
+    assert_eq!(jz.candidates, [lone[1].clone()]);
+    assert!(jz.preedit.ends_with(" ·JKZh"), "{jz:?}");
+    key(Key::Backspace);
+    assert_eq!(key(Key::Char('m')).candidates, [lone[2].clone()], "s is on M");
+    key(Key::Backspace);
+    key(Key::Backspace);
+    let q = key(Key::Char('q'));
+    assert_eq!(q.candidates, [lone[3].clone()], "no initial");
+    assert!(key(Key::Char('s')).preedit.ends_with(" ·QSh"));
+    assert_eq!(key(Key::Space).commit, lone[3]);
+    // the same setting, another scheme: the letters themselves
+    t.set_options("HIGH", &options(&[("ShuangpinProfile", "Xiaohe"), ("AuxCode", "Ziranma")])).unwrap();
+    typed(&mut t, "hc");
+    filter(&mut t, FilterAct::Aux);
+    let jv = t.key(Key::Char('j'), true).unwrap();
+    assert_eq!((jv.candidates, jv.readings), (vec![lone[1].clone()], vec![vec!["jv".to_string()]]));
+}
+
+// an imported table types on 乱序17 only where its letters stand for initials; elsewhere any does
+// @Uat("HK-71")
+#[test]
+fn on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter() {
+    let (p, lone) = aux_pack_of("aux-luan17-hard", ["zz", "jv", "ks", "ou"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    t.set_options("HIGH", &options(&[("ShuangpinProfile", "Luan17"), ("AuxCode", "Ziranma")])).unwrap();
+    typed(&mut t, "hb");
+    filter(&mut t, FilterAct::Aux);
+    let mut key = |k: Key| t.key(k, true).unwrap();
+    assert_eq!(key(Key::Char('k')).candidates, [lone[2].clone()], "k alone, not JK's j");
+    key(Key::Backspace);
+    let o = key(Key::Char('o'));
+    assert_eq!(o.candidates, [lone[3].clone()], "o alone");
+    let u = key(Key::Char('u'));
+    assert_eq!((u.candidates, u.preedit.ends_with(" ·QSh")), (vec![lone[3].clone()], true), "u is Sh's");
+}
+
+// @Uat("SP-96")
+#[test]
+fn on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code() {
+    let (p, lone) = aux_pack("aux-luan17-imported");
+    let dir = scratch("aux-luan17-imported-user");
+    let mut t = Typist::open(&p, Some(&dir), ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    let offered = |t: &mut Typist, scheme: &str, keys: &str, table: &str| {
+        t.reset().unwrap();
+        youmo_engine::stroke::aux_code::import_into(&dir, table.as_bytes()).unwrap();
+        t.set_options("HIGH", &options(&[("ShuangpinProfile", scheme), ("AuxCode", "Imported")])).unwrap();
+        typed(t, keys).aux_code_offered
+    };
+    // ten of the characters the engine tells such a table by, as 自然码 and as 五笔 86 code them
+    let by_initials = format!("{}=jv\n林=mm\n钱=jd\n打=fd\n说=yh\n河=dk\n花=ch\n地=tb\n妈=nm\n笑=vy\n轻=ig\n", lone[1]);
+    let by_shape = format!("{}=qf\n林=ss\n钱=qg\n打=rs\n说=yu\n河=ik\n花=aw\n地=fb\n妈=vc\n笑=tt\n轻=lc\n", lone[1]);
+    assert!(offered(&mut t, "Luan17", "hb", &by_initials));
+    assert!(!offered(&mut t, "Luan17", "hb", &by_shape));
+    assert!(offered(&mut t, "Xiaohe", "hc", &by_shape) && offered(&mut t, "Xiaohe", "hc", &by_initials));
+}
+
+// `` ` `` as 形 while typing, as itself (ending the input) otherwise; 形 again drops the code; the nine keys have none
 #[test]
 fn a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none() {
     let (p, lone) = aux_pack("aux-grave");
