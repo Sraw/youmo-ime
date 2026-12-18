@@ -20,37 +20,61 @@ export struct QuickListPanel {
   @Param colors: Record<string, number> = {};
   @Local shown: Shown = Typing.shown;
   @Local fetched: number = BATCH;
-  // undefined: 全部
+  // read once as the candidates change, not at each redraw: each is a call into the engine
+  @Local folders: string[] = [];
+  // undefined: 全部; dropped when its folder goes
   @Local folder: string | undefined = undefined;
+  @Local rows: QuickRow[] = [];
+  // the chosen folder's rows, in the whole list
+  private places: number[] = [];
 
-  // read anew as the candidates change under it: 快速输入's come after it opens
-  private folders(): string[] {
-    return this.shown.candidates.length === 0 ? [] : Typing.quickFolders();
+  aboutToAppear(): void {
+    Typing.quickListFolder = undefined;
+    this.read();
   }
 
-  // the folder chosen while it has any
-  private chosen(folders: string[]): string | undefined {
-    return this.folder !== undefined && folders.includes(this.folder) ? this.folder : undefined;
+  aboutToDisappear(): void {
+    Typing.quickListFolder = undefined;
+  }
+
+  // 快速输入's candidates come after it opens
+  @Monitor('shown.candidates')
+  private read(): void {
+    this.folders = this.shown.candidates.length === 0 ? [] : Typing.quickFolders();
+    if (this.folder !== undefined && !this.folders.includes(this.folder)) {
+      this.folder = undefined;
+      Typing.quickListFolder = undefined;
+    }
+    this.places = this.folder === undefined ? [] : Typing.quickRows(this.folder);
+    this.rows = [];
+    this.fill();
   }
 
   // each row's place in the whole list, which a tap and the notes go by, and its text
-  private rows(): QuickRow[] {
+  private fill(): void {
     if (this.shown.candidates.length === 0) {
-      return [];
+      this.rows = [];
+    } else if (this.folder === undefined) {
+      this.rows = Typing.candidatesFrom(0, this.fetched).words.map((text: string, i: number): QuickRow => ({ index: i, text: text }));
+    } else {
+      const known = new Map<number, string>(this.rows.map((r: QuickRow): [number, string] => [r.index, r.text]));
+      this.rows = this.places.slice(0, this.fetched)
+        .map((i: number): QuickRow => ({ index: i, text: known.get(i) ?? Typing.candidatesFrom(i, 1).words[0] ?? '' }));
     }
-    const folder = this.chosen(this.folders());
-    if (folder === undefined) {
-      return Typing.candidatesFrom(0, this.fetched).words.map((text: string, i: number): QuickRow => ({ index: i, text: text }));
-    }
-    return Typing.quickRows(folder).slice(0, this.fetched)
-      .map((i: number): QuickRow => ({ index: i, text: Typing.candidatesFrom(i, 1).words[0] ?? '' }));
   }
 
   private scroller: Scroller = new Scroller();
 
   private choose(folder: string | undefined): void {
+    if (folder === this.folder) {
+      return;
+    }
     this.folder = folder;
+    Typing.quickListFolder = folder;
+    this.places = folder === undefined ? [] : Typing.quickRows(folder);
     this.fetched = BATCH;
+    this.rows = [];
+    this.fill();
     this.scroller.scrollToIndex(0);
   }
 
@@ -68,6 +92,7 @@ export struct QuickListPanel {
       .padding({ left: 10, right: 10 })
       .height('100%')
       .onClick(pick)
+      .accessibilitySelected(on)
       .id(`quick-tab-${id}`)
   }
 
@@ -87,13 +112,13 @@ export struct QuickListPanel {
       }
       .width('100%')
       .height(40)
-      if (this.folders().length > 0) {
+      if (this.folders.length > 0) {
         Scroll() {
           Row({ space: 4 }) {
-            this.tab('全部', this.chosen(this.folders()) === undefined, 0, () => this.choose(undefined))
-            ForEach(this.folders(), (f: string, i: number) => {
-              this.tab(f === '' ? '未分类' : f, this.chosen(this.folders()) === f, i + 1, () => this.choose(f))
-            }, (f: string) => f)
+            this.tab('全部', this.folder === undefined, 0, () => this.choose(undefined))
+            ForEach(this.folders, (f: string, i: number) => {
+              this.tab(f === '' ? '未分类' : f, this.folder === f, i + 1, () => this.choose(f))
+            }, (f: string) => `${f}:${this.folder === f}`)
           }
           .height('100%')
           .padding({ left: 4, right: 4 })
@@ -105,7 +130,7 @@ export struct QuickListPanel {
         .id('quick-tabs')
       }
       List({ space: 4, scroller: this.scroller }) {
-        ForEach(this.rows(), (row: QuickRow) => {
+        ForEach(this.rows, (row: QuickRow) => {
           ListItem() {
             Column() {
               if (row.index < this.shown.hints.length && this.shown.hints[row.index] !== '') {
@@ -127,10 +152,10 @@ export struct QuickListPanel {
       .layoutWeight(1)
       .padding({ left: 4, right: 4 })
       .onReachEnd(() => {
-        const folder = this.chosen(this.folders());
-        if (folder === undefined ? Typing.candidatesFrom(this.fetched, 1).words.length > 0 :
-          Typing.quickRows(folder).length > this.fetched) {
+        if (this.folder === undefined ? Typing.candidatesFrom(this.fetched, 1).words.length > 0 :
+          this.places.length > this.fetched) {
           this.fetched += BATCH;
+          this.fill();
         }
       })
     }

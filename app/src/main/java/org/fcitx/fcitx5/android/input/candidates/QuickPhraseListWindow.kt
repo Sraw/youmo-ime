@@ -218,6 +218,7 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
             val wanted = folder
             val (now, chosenRows) = fcitx.runOnReady {
                 val now = quickListFolders()
+                quickListShown(wanted?.takeIf { it in now })
                 now to wanted?.takeIf { it in now }?.let { quickListRows(it) }
             }
             folder = wanted?.takeIf { it in now }
@@ -277,6 +278,8 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
     override fun onDetached() {
         submitJob?.cancel()
         reloadJob?.cancel()
+        // the bar's ＋添加 adds to no folder
+        imeScope.launch { fcitx.runOnReady { quickListShown(null) } }
     }
 
     override fun onCandidateUpdate(data: HostEvent.Candidates) {

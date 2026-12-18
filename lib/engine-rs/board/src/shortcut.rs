@@ -397,6 +397,21 @@ mod tests {
     }
 
     #[test]
+    fn every_command_is_under_one_group_once_in_the_tables_order() {
+        let all: Vec<KeyCommand> = KeyCommand::ALL.iter().map(|c| c.0).collect();
+        let grouped = grouped(all.iter().copied());
+        let flat: Vec<KeyCommand> = grouped.iter().flat_map(|(_, c)| c.iter().copied()).collect();
+        assert_eq!(flat.len(), all.len());
+        assert!(all.iter().all(|c| flat.contains(c)));
+        for (group, commands) in &grouped {
+            let at: Vec<usize> = commands.iter().map(|c| all.iter().position(|a| a == c).unwrap()).collect();
+            assert!(at.windows(2).all(|w| w[0] < w[1]), "{group:?}");
+        }
+        let groups: Vec<Group> = grouped.iter().map(|(g, _)| *g).collect();
+        assert_eq!(groups, Group::ALL);
+    }
+
+    #[test]
     fn a_group_none_is_in_is_left_out_and_the_order_given_kept() {
         let some = grouped([KeyCommand::Paste, KeyCommand::HideKeyboard, KeyCommand::Copy]);
         assert_eq!(keys(&some), vec![("edit", vec!["paste", "copy"]), ("keyboard", vec!["hide_keyboard"])]);

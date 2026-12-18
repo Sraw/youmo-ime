@@ -40,6 +40,8 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         list.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(press(_:))))
         list.translatesAutoresizingMaskIntoConstraints = false
         tabs.spacing = 4
+        // the row as a whole is the tab bar; each tab says it is selected by isSelected
+        tabs.accessibilityTraits = .tabBar
         tabs.translatesAutoresizingMaskIntoConstraints = false
         tabRow.showsHorizontalScrollIndicator = false
         tabRow.translatesAutoresizingMaskIntoConstraints = false
@@ -101,26 +103,33 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         tabs.arrangedSubviews.forEach { $0.removeFromSuperview() }
         tabRow.isHidden = folders.isEmpty
         for (i, name) in ([nil] + folders.map(Optional.some)).enumerated() {
-            let tab = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in self?.choose(name) })
-            tab.setTitle(name.map { $0.isEmpty ? "未分类" : $0 } ?? "全部", for: .normal)
-            tab.titleLabel?.font = .systemFont(ofSize: 15)
-            tab.titleLabel?.lineBreakMode = .byTruncatingTail
-            tab.contentEdgeInsets = UIEdgeInsets(top: 0, left: 10, bottom: 0, right: 10)
-            tab.layer.cornerRadius = 6
+            var look = UIButton.Configuration.plain()
+            look.title = name.map { $0.isEmpty ? "未分类" : $0 } ?? "全部"
+            look.titleLineBreakMode = .byTruncatingTail
+            look.contentInsets = NSDirectionalEdgeInsets(top: 0, leading: 10, bottom: 0, trailing: 10)
+            look.background.cornerRadius = 6
+            let tab = UIButton(configuration: look, primaryAction: UIAction { [weak self] _ in self?.choose(name) })
+            // the look paintTabs gives, not UIKit's own for selected and pressed
+            tab.automaticallyUpdatesConfiguration = false
             tab.widthAnchor.constraint(lessThanOrEqualToConstant: 140).isActive = true
             tab.accessibilityIdentifier = "quick-tab-\(i)"
-            tab.accessibilityTraits.insert(.tabBar)
             tabs.addArrangedSubview(tab)
         }
     }
 
     private func paintTabs() {
         for (i, v) in tabs.arrangedSubviews.enumerated() {
-            guard let tab = v as? UIButton else { continue }
+            guard let tab = v as? UIButton, var look = tab.configuration else { continue }
             let on = i == 0 ? folder == nil : folder == folders[i - 1]
-            tab.setTitleColor(color(on ? "keyText" : "altKeyText", on ? .label : .secondaryLabel), for: .normal)
-            tab.titleLabel?.font = on ? .boldSystemFont(ofSize: 15) : .systemFont(ofSize: 15)
-            tab.backgroundColor = on ? color("clipboardEntry", .systemBackground) : .clear
+            let font: UIFont = on ? .boldSystemFont(ofSize: 15) : .systemFont(ofSize: 15)
+            look.titleTextAttributesTransformer = UIConfigurationTextAttributesTransformer { a in
+                var a = a
+                a.font = font
+                return a
+            }
+            look.baseForegroundColor = color(on ? "keyText" : "altKeyText", on ? .label : .secondaryLabel)
+            look.background.backgroundColor = on ? color("clipboardEntry", .systemBackground) : .clear
+            tab.configuration = look
             tab.isSelected = on
         }
     }

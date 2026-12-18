@@ -12,6 +12,8 @@ import android.view.ViewGroup
 import android.widget.BaseAdapter
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.AccessibilityDelegateCompat
+import androidx.core.view.ViewCompat
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.utils.styledColor
@@ -66,6 +68,8 @@ class CommandListAdapter(builder: AlertDialog.Builder, groups: List<Pair<KeyComm
             isFocusable = false
             importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_YES
             isAccessibilityHeading = true
+            // the list's own delegate would have TalkBack say "disabled" of a row no item to pick
+            ViewCompat.setAccessibilityDelegate(this, AccessibilityDelegateCompat())
         }).apply { text = getItem(position) }
     }
 }

@@ -315,6 +315,8 @@ class QuickPhraseKeyboardUatTest {
             h.tap(shownText("工作")!!)
             h.waitFor("the folder's alone") { shownText("家") == null && shownText("会议") != null }
             assertNotNull("＋添加 in every folder", shownText("＋添加"))
+            // its ＋添加 adds there
+            h.waitFor("the host told") { "quickListShown(工作)" in h.api.calls }
             h.after(500)
             h.capture("QuickPhraseKeyboardUatTest/folders")
             h.api.calls.clear()

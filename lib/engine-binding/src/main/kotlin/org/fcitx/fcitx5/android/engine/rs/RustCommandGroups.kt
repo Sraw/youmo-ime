@@ -15,9 +15,9 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 object RustCommandGroups {
     fun of(scroll: Boolean): List<Pair<KeyCommand.Group, List<KeyCommand>>> =
         KeyPolicyDoor.ask(33) { flag(scroll) }?.all {
-            val group = text()!!.let { key -> KeyCommand.Group.entries.first { it.key == key } }
+            val group = text()!!.let { key -> KeyCommand.Group.entries.firstOrNull { it.key == key } }
             group to List(number()) { text()!! }.mapNotNull(KeyCommand::ofKey)
-        } ?: (if (scroll) ScrollListStore.COMMANDS else KeyCommand.entries).let { all ->
+        }?.mapNotNull { (group, commands) -> group?.let { it to commands } } ?: (if (scroll) ScrollListStore.COMMANDS else KeyCommand.entries).let { all ->
             KeyCommand.Group.entries.map { g -> g to all.filter { it.group == g } }.filter { it.second.isNotEmpty() }
         }
 }

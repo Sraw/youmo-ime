@@ -225,7 +225,7 @@ impl QuickPhrase {
             Some(list)
         };
         s.found = found;
-        s.folders = if empty && with_mine { book.folders() } else { Vec::new() };
+        s.folders = if empty && with_mine { book.folders().to_vec() } else { Vec::new() };
         let none_yet = with_mine && book.mine().is_empty();
         s.hint = if empty && none_yet { u16s(&self.strings.empty_hint) } else { Text::new() };
         self.show(ic, out);

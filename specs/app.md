@@ -473,7 +473,8 @@ its Shift Shift (drawn, read, tapped, locked and swiped as ever). 快速输入 r
 (`KeyShortcutRunner`) commits what is typed first, as 符's long press does, so its keyword never starts on pinyin.
 快速输入 shown as a list (`QuickPhraseListWindow`; iOS's and HarmonyOS's `QuickListPanel`) has a row of folder tabs
 where the user's entries are in more than one folder: the host's `quick_list_folders` (none while a key is typed) and
-`quick_list_rows(folder)`, the candidates of a folder's entries and ＋添加, which a tap and a long press go by.
+`quick_list_rows(folder)`, the candidates of a folder's entries and ＋添加, which a tap and a long press go by. ＋添加 in a
+folder opens the editor in it, as the settings page's ＋ does (`HostApi.quickListShown`, HarmonyOS's `Typing.quickListFolder`).
 The keyboard's height (0.6.1, 061-landscape-height): upright the level's percent of the screen's height; 横屏 four rows
 of the level's dp (`KeyboardSizes.heightPx`, `KeyboardHeightLevels.landscapeRowDp`: a phone's 34/41/48/54/59, a large
 screen's 48/52/56/60/64, a value between two levels between their rows), a large screen one whose display's short

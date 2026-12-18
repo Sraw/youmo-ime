@@ -102,6 +102,9 @@ interface TypingApi {
 
     /** The candidates of 快速输入's open list whose entries are in [folder], ＋添加 last. */
     suspend fun quickListRows(folder: String): List<Int>
+
+    /** The folder 快速输入's open list shows (null 全部): its ＋添加 adds there, as the settings page's ＋ does. */
+    suspend fun quickListShown(folder: String?)
     suspend fun triggerUnicode()
 
     suspend fun focus(focus: Boolean = true)

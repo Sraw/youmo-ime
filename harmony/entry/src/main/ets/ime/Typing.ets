@@ -1436,6 +1436,9 @@ export class Typing {
   }
 
   /** 快速输入's open list's folders ('' 未分类); none without an engine, or where its entries are all in one. */
+  /** The folder 快速输入's open list shows (undefined 全部): its ＋添加 adds there, as the settings page's ＋ does. */
+  static quickListFolder: string | undefined = undefined;
+
   static quickFolders(): string[] {
     try {
       return Typing.shownBy()?.quickListFolders() ?? [];
@@ -1521,7 +1524,8 @@ export class Typing {
       Typing.edit(() => Typing.engine?.keepPhrases(Typing.phrases!));
     }
     if (reply.addPhrase) {
-      Typing.openApp(PHRASES_PAGE, { 'add': true });
+      const folder = Typing.quickListFolder;
+      Typing.openApp(PHRASES_PAGE, folder === undefined ? { 'add': true } : { 'add': true, 'folder': folder });
     }
     Typing.offers.told(reply.wordOffer ?? undefined);
     const word = reply.remembered;
@@ -1785,7 +1789,8 @@ export class Typing {
     const context = Typing.context as InputMethodExtensionContext | undefined;
     context?.startAbility({
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
-      parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'] }
+      parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
+        'folder': more['folder'] }
     }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'app: %{public}s', e.message));
   }
 

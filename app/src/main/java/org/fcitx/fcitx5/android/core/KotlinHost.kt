@@ -417,6 +417,11 @@ class KotlinHost(
     override suspend fun quickPhraseAt(index: Int) = onHost { quickPhraseAt(index) }
     override suspend fun quickListFolders() = onHost { quickListFolders() }
     override suspend fun quickListRows(folder: String) = onHost { quickListRows(folder) }
+
+    // read and written on the host's thread alone
+    private var quickListFolder: String? = null
+
+    override suspend fun quickListShown(folder: String?) = onHost { quickListFolder = folder }
     override suspend fun triggerUnicode() = onHost { triggerUnicode(); Unit }
     override suspend fun focus(focus: Boolean) = onHost { focus(focus) }
     override suspend fun focusOutIn() = onHost { focusOutIn() }
@@ -698,7 +703,10 @@ class KotlinHost(
             when (t) {
                 is HostTold.Event -> forward(t.event)
                 is HostTold.QuickPhraseUsed -> quickPhraseUsed(t.entry, t.at)
-                HostTold.QuickPhraseAdd -> ContextCompat.getMainExecutor(context).execute { AppUtil.launchQuickPhraseEditor(context) }
+                HostTold.QuickPhraseAdd -> {
+                    val folder = quickListFolder.orEmpty()
+                    ContextCompat.getMainExecutor(context).execute { AppUtil.launchQuickPhraseEditor(context, folder = folder) }
+                }
                 is HostTold.ProfileChanged -> persistProfile(t.text)
                 is HostTold.ConfChanged -> persistConf(t.path)
             }

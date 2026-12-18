@@ -446,6 +446,10 @@ class FakeHostApi : HostApi {
 
     override suspend fun quickListRows(folder: String): List<Int> = quickFolders[folder].orEmpty()
 
+    override suspend fun quickListShown(folder: String?) {
+        calls += "quickListShown($folder)"
+    }
+
     override suspend fun triggerUnicode() {
         calls += "triggerUnicode()"
     }
