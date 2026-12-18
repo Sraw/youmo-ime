@@ -19,6 +19,7 @@ mod dictionary_door;
 mod edit_door;
 mod error;
 mod floating_door;
+mod fun_hints_door;
 mod guide_door;
 mod hardware_door;
 mod host;

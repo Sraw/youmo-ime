@@ -2653,7 +2653,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 - With Fun, the words of `VoiceHomophones` a stretch has as they are (`writtenIn`: Fun wrote them from the prompt) go to
   the polish's kept words as those put in do (`VoiceChoice.Talk`'s `told`), so no number rule writes 萧十一郎 萧11郎.
   `promptWords` reads each word's toneless syllables once and only the words whose first is at a place.
-- ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (one per
+- ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (the voice crate's `fun/hints.rs` over the app's sessions; one per
   `Models.Fun`, closed with it) tells it each call's pace as `FunTalk` says it (`FunRecognizer.pace`): a live tick in a
   draft session, its target `tickTargetShare` (0.4) less part ends' share of its interval (`FunInterval.tickTargetMs`,
   never under the tick at full speed), so a tick slowed to it keeps ticks and part ends within `duty`; part ends, wholes,

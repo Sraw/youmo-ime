@@ -14,7 +14,7 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 
-/** FunHints over fake sessions, and the system's on Android 10–11 (testDebugUnitTestAt29 runs it at 29). */
+/** FunHints (the voice crate's rules) over fake sessions, and the system's on Android 10–11 (testDebugUnitTestAt29 runs it at 29). */
 @RunWith(RobolectricTestRunner::class)
 class FunHintsTest {
 
@@ -58,7 +58,7 @@ class FunHintsTest {
         assertEquals(2, p.sessions.size)
         assertEquals(1, p.tidsAsked)
         assertEquals(listOf("open 7,8,9 800000000", "report 300000000", "report 900000000", "target 880000000", "report 400000000"), p.draft.log)
-        assertEquals(listOf("open 7,8,9 ${FunHints.FAST_TARGET_NS}", "report 450000000"), p.fast.log)
+        assertEquals(listOf("open 7,8,9 $FAST_TARGET_NS", "report 450000000"), p.fast.log)
     }
 
     @Test
@@ -66,7 +66,7 @@ class FunHintsTest {
         val p = Phone()
         assertTrue(p.call(FunPace.DRAFT, 800, -1))
         assertEquals(listOf("open 7,8,9 800000000"), p.draft.log)
-        assertEquals(listOf("open 7,8,9 ${FunHints.FAST_TARGET_NS}"), p.fast.log)
+        assertEquals(listOf("open 7,8,9 $FAST_TARGET_NS"), p.fast.log)
     }
 
     @Test
@@ -75,7 +75,7 @@ class FunHintsTest {
         p.call(FunPace.FAST, 0, 400)
         assertFalse(p.call(FunPace.NONE, 0, 500))
         assertEquals("close", p.sessions[0].log.last())
-        assertEquals(listOf("open 7,8,9 ${FunHints.FAST_TARGET_NS}", "report 400000000", "close"), p.fast.log)
+        assertEquals(listOf("open 7,8,9 $FAST_TARGET_NS", "report 400000000", "close"), p.fast.log)
         assertFalse(p.call(FunPace.NONE, 0, 500))
         assertTrue(p.call(FunPace.DRAFT, 800, 300))
         assertEquals(4, p.sessions.size)
@@ -164,5 +164,10 @@ class FunHintsTest {
     fun belowApi31TheSystemIsNeverAsked() {
         // PerformanceHintManager is not there to touch at 29 and 30
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.S) assertNull(FunHints.session(intArrayOf(android.os.Process.myTid()), 1))
+    }
+
+    private companion object {
+        // the crate's FAST_TARGET_NS
+        const val FAST_TARGET_NS = 100_000_000L
     }
 }
