@@ -204,11 +204,22 @@ class CommitKeptUatTest {
             it.service.keptLine
         }
         val unlearned = keptIn("好") { open(CodeRowStyle.Floating, imeOptions = EditorInfo.IME_FLAG_NO_PERSONALIZED_LEARNING) }
-        // a field of no type: the harness's terminal tells TYPE_NULL with its EditText's options, as Termux does, so the
-        // input is started again with none
-        val terminal = keptIn("好") {
-            open(CodeRowStyle.Floating, terminal = true).also { it.info.imeOptions = EditorInfo.IME_NULL; it.service.onStartInput(it.info, true) }
+        // a terminal reads back empty before and after however much it took: Termux sends the text to its shell and
+        // clears its buffer inside commitText. Its EditorInfo as it tells it: TYPE_NULL with IME_FLAG_NO_FULLSCREEN, or
+        // with enforce-char-based-input a variation and no class
+        fun terminal(inputType: Int, imeOptions: Int) = keptIn("abcd") {
+            open(CodeRowStyle.Floating, terminal = true).also {
+                it.info.inputType = inputType
+                it.info.imeOptions = imeOptions
+                it.service.onStartInput(it.info, true)
+            }
         }
+        val terminal = terminal(InputType.TYPE_NULL, EditorInfo.IME_NULL)
+        val termux = terminal(InputType.TYPE_NULL, EditorInfo.IME_FLAG_NO_FULLSCREEN)
+        val termuxCharBased = terminal(
+            InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS,
+            EditorInfo.IME_FLAG_NO_FULLSCREEN,
+        )
         val long = keptIn("一二三四五六七八九十".repeat(3)) { open(CodeRowStyle.Floating) }
         // cut where the last 24 begin with the second half of 𠀀 (two chars): the whole character left out
         val split = keptIn("甲乙丙丁戊𠀀" + "己".repeat(23)) { open(CodeRowStyle.Floating) }
@@ -221,6 +232,8 @@ class CommitKeptUatTest {
             "a password is not read, nothing of it shown" to { assertEquals("", password) },
             "a field that asks not to be learned from (隐私): not read, nothing kept" to { assertEquals(null, unlearned) },
             "a field of no type (TYPE_NULL, IME_NULL): not read, nothing kept" to { assertEquals(null, terminal) },
+            "Termux (TYPE_NULL, IME_FLAG_NO_FULLSCREEN): not read, nothing kept" to { assertEquals(null, termux) },
+            "Termux typing char by char (a variation, no class): not read, nothing kept" to { assertEquals(null, termuxCharBased) },
             "a long one: its last 24 characters after 「…」" to { assertEquals(line("…" + "一二三四五六七八九十".repeat(3).takeLast(24)), long) },
             "cut in the middle of a character of two chars: from the next" to { assertEquals(line("…" + "己".repeat(23)), split) },
         )

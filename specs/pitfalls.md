@@ -187,7 +187,9 @@ page tapped is the same field) and when the keyboard is put away (`onFinishInput
 What keeps it off fields that are only odd: the commit's own report ends the wait; a read that differs is
 landed (an app that upper-cases, cuts short, or reports late: its reads are in order with its writes);
 a read not given judges nothing. Not checked at all: a password or a field not to be learned from
-(never read), a field of no type, and an editor that has not said where its cursor is (a terminal's or
+(never read), a field of no input class (`isClassNull`: Termux says TYPE_NULL with IME_FLAG_NO_FULLSCREEN, or a
+variation and no class, and its full-editor `BaseInputConnection` sends and clears its buffer inside `commitText`,
+so the reads before and after agree), and an editor that has not said where its cursor is (a terminal's or
 a game's `BaseInputConnection` with no `Editable` reads back empty before and after a commit it did
 take). Left as they are: an editor of a type and a cursor that empties itself at each commit would get
 the line at every word (none known); a field that refuses the text and reports nothing (full to its

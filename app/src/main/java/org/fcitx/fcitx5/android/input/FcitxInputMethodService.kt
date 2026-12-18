@@ -127,6 +127,7 @@ import org.fcitx.fcitx5.android.scene.engine.section
 import org.fcitx.fcitx5.android.utils.alpha
 import org.fcitx.fcitx5.android.utils.forceShowSelf
 import org.fcitx.fcitx5.android.utils.inputMethodManager
+import org.fcitx.fcitx5.android.utils.isClassNull
 import org.fcitx.fcitx5.android.utils.isTypeNull
 import org.fcitx.fcitx5.android.utils.monitorCursorAnchor
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
@@ -345,7 +346,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // the same field restarted (restartInput): a waiting commit is not judged by what a read finds there
         if (commitsField?.fieldIdentity() != attribute.fieldIdentity()) editingSession.commits.forget() else editingSession.commits.moved()
         commitsField = attribute
-        editingSession.commits.on = !sensitive && !CapabilityFlags.isPassword(attribute) && !attribute.isTypeNull()
+        // a terminal sends what it takes on and clears its buffer in the same call: it reads back as if dropped
+        editingSession.commits.on = !sensitive && !CapabilityFlags.isPassword(attribute) && !attribute.isClassNull()
     }
 
     val startedField: EditorInfo? get() = startedWith
