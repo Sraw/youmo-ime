@@ -486,7 +486,50 @@ fn characters_next_to_the_recognizers_digits_stay_as_said() {
 
 #[test]
 fn fun_marks_stripped_leave_what_the_tagger_reads() {
-    assert_eq!(s(&polish::unmarked(&t("他说：“好的。”我们走吧！"))), "他说好的我们走吧");
+    let unmarked = |raw: &str| s(&polish::unmarked(&t(raw)));
+    assert_eq!(unmarked("他说：“好的。”我们走吧！"), "他说好的我们走吧");
+    // an English sentence's marks go, a space kept between its words
+    assert_eq!(unmarked("Hello,world."), "Hello world");
+    // a point inside a number or a word, and an apostrophe, stay
+    assert_eq!(unmarked("涨了3.5万，Node.js don't。"), "涨了3.5万Node.js don't");
+    assert_eq!(unmarked("今天天气不错"), "今天天气不错");
+}
+
+#[test]
+fn shows_the_frozen_prefix_polished_and_the_rest_as_heard() {
+    let calls = std::cell::RefCell::new(Vec::<String>::new());
+    // keep, a comma after each
+    let mut keep_all = By(|w: &[u32]| {
+        calls.borrow_mut().push(w.iter().map(|&c| char::from_u32(c).unwrap()).collect());
+        labels(vec![0; w.len()], vec![1; w.len()])
+    });
+    let mut stream = stream_of(tags(&golden()), 2, 4, true);
+    assert_eq!(shown(&mut stream, "一", &mut keep_all), pair("", "一"));
+    assert_eq!(shown(&mut stream, "一二 三", &mut keep_all), pair("一，", "二三"));
+    assert_eq!(shown(&mut stream, "一二三四", &mut keep_all), pair("一，二，", "三四"));
+    // tagged again only from what changed, on the last four at most
+    assert_eq!(*calls.borrow(), ["一", "一二三", "一二三四"]);
+    assert_eq!(finished(&mut stream, "一二三四", &mut keep_all), "一，二，三，四，");
+}
+
+// the polished prefix shown is cached while its characters, spaces and marks' widths hold
+#[test]
+fn the_shown_prefix_follows_a_change_inside_it() {
+    let mut tagger = By(|w: &[u32]| labels(vec![0; w.len()], vec![0; w.len()]));
+    let stream = || stream_of(tags(&golden()), 1, 8, true);
+    // a space coming between two frozen letters shows
+    let mut a = stream();
+    assert_eq!(shown(&mut a, "abc", &mut tagger), pair("ab", "c"));
+    assert_eq!(shown(&mut a, "a bc", &mut tagger), pair("a b", "c"));
+    assert_eq!(finished(&mut a, "a bc", &mut tagger), "a bc");
+    // a frozen character revised shows revised
+    let mut b = stream();
+    shown(&mut b, "abc", &mut tagger);
+    assert_eq!(shown(&mut b, "xbc", &mut tagger), pair("xb", "c"));
+    // a frozen mark recognised again in ASCII shows ASCII
+    let mut c = stream();
+    assert_eq!(shown(&mut c, "Hi，a", &mut tagger), pair("Hi，", "a"));
+    assert_eq!(shown(&mut c, "Hi, a", &mut tagger), pair("Hi,", " a"));
 }
 
 // the tagger trained on text without marks: with add_marks off it reads Fun-ASR's text without them, and Fun's marks are
@@ -835,6 +878,23 @@ fn a_sound_with_other_words_still_types() {
 fn spelled_letters_are_one_abbreviation() {
     assert_eq!(text::clean(&t("订了 C E P 的票")).map(|c| s(&c)).as_deref(), Some("订了CEP的票"));
     assert_eq!(text::clean(&t("an A B test")).map(|c| s(&c)).as_deref(), Some("an AB test"));
+}
+
+#[test]
+fn a_letter_glued_to_a_word_is_not_spelled() {
+    for (raw, typed) in [("3C E", "3C E"), ("C E Pa", "CE Pa"), ("x_A B", "x_A B"), ("éA B", "éA B")] {
+        assert_eq!(text::clean(&t(raw)).map(|c| s(&c)).as_deref(), Some(typed), "{raw}");
+    }
+}
+
+// one `(sound pause*)+` pattern split "mmmm…m okay" 2^n ways (a hang); a generous bound, not a timing
+#[test]
+fn a_long_hum_before_a_word_is_checked_fast() {
+    let raw = format!("{} okay", "m".repeat(60));
+    let start = std::time::Instant::now();
+    // typed whole: "okay" is no sound
+    assert_eq!(text::clean(&t(&raw)).map(|c| s(&c)), Some(raw.clone()));
+    assert!(start.elapsed() < std::time::Duration::from_secs(2));
 }
 
 #[test]
