@@ -315,7 +315,8 @@ fn what_a_table_learned_outlives_a_setting_changed_and_a_start() {
             e.afresh(WUBI, "kkkk");
             e.pick(WUBI, "员");
         }
-        assert_eq!(last(e, false), ["叫", "员"]);
+        // 调频 is gone: what was learned orders the table whatever the setting left behind
+        assert_eq!(last(e, false), ["员", "叫"]);
         e.afresh(WUBI, "kkkk");
         assert!(!e.offered(WUBI, 1, Offer::Forget), "kept, not used: nothing to forget");
     });

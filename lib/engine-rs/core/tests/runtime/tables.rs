@@ -525,3 +525,36 @@ fn a_look_up_by_pinyin_in_a_field_that_does_not_learn_learns_nothing() {
     });
     assert!(!disk.records().iter().any(|r| matches!(r, LearnRecord::Commit(_))), "{:?}", disk.records());
 }
+
+/// What a table shows first for [code] typed after [before].
+fn first_after(e: &mut Engines<'_>, before: &str, code: &str) -> String {
+    e.reset(WUBI);
+    e.before(WUBI, before);
+    e.keys(WUBI, code);
+    e.listed(WUBI)[0].clone()
+}
+
+fn picked_after(e: &mut Engines<'_>, before: &str, code: &str, word: &str) {
+    e.reset(WUBI);
+    e.before(WUBI, before);
+    e.keys(WUBI, code);
+    e.pick(WUBI, word);
+}
+
+#[test]
+fn a_table_word_picked_twice_after_a_word_is_first_after_it_alone_short_codes_too() {
+    // the word before as the lexicon reads it
+    let mut w = World::of(Pinyin::new().word("白", -2.0, "bai").word("要", -2.0, "yao"));
+    w.put_table("wbx.data", wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子")]));
+    w.run(|e| {
+        // 调频 as it was left off: the order learns all the same
+        e.set_settings(wubi_settings(TableSettings { auto_select: Some(false), ..TableSettings::default() }));
+        assert_eq!((first_after(e, "白", "fcu"), first_after(e, "白", "b")), ("去".into(), "了".into()));
+        for _ in 0..2 {
+            picked_after(e, "白", "fcu", "云");
+            picked_after(e, "白", "b", "子");
+        }
+        assert_eq!((first_after(e, "白", "fcu"), first_after(e, "要", "fcu")), ("云".into(), "去".into()));
+        assert_eq!((first_after(e, "白", "b"), first_after(e, "要", "b")), ("子".into(), "了".into()));
+    });
+}

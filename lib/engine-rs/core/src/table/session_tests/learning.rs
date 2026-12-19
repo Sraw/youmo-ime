@@ -142,7 +142,7 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
 }
 
 #[test]
-fn without_the_order_by_use_only_words_from_outside_the_table_change_places() {
+fn the_order_by_use_left_off_changes_nothing_the_table_learns_its_order_all_the_same() {
     let typist = Typist::new();
     let table = wubi();
     let shared = Given { words: vec![("kkkk", "叫员"), ("kkkk", "员叫")], ..Given::default() };
@@ -150,14 +150,14 @@ fn without_the_order_by_use_only_words_from_outside_the_table_change_places() {
     let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, options) });
     pick(&mut t, "kkkk", "天");
     pick(&mut t, "kkkk", "天");
-    // none of them had the first place by the table, so one pick is enough for it
+    // 天 picked twice is first; 员叫 picked twice after nothing takes its place
     let placed = [(); 2].map(|_| {
         pick(&mut t, "kkkk", "员叫");
         let shown = texts(&t.keys("kkkk").candidates);
         t.act(Action::Reset);
         shown
     });
-    assert_eq!(placed, [["叫", "员", "天", "员叫", "叫员"]; 2]);
+    assert_eq!(placed, [["天", "员叫", "叫", "员", "叫员"], ["员叫", "天", "叫", "员", "叫员"]]);
 }
 
 #[test]

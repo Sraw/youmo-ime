@@ -442,7 +442,14 @@ impl<'d> StrokeSession<'d> {
         }
         let picks: Vec<Pick> = match keys {
             Some(k) if !k.contains(&StrokeKeys::WILDCARD) => {
-                vec![Pick { keys: k.to_vec(), text: text.to_vec(), how, shown: first.to_vec(), own: false }]
+                vec![Pick {
+                    keys: k.to_vec(),
+                    text: text.to_vec(),
+                    how,
+                    shown: first.to_vec(),
+                    own: false,
+                    prev: Text::new(),
+                }]
             }
             _ => Vec::new(),
         };
@@ -944,8 +951,16 @@ impl StrokeUser for Learned<'_, '_> {
         let mut order: Vec<usize> = (0..texts.len()).collect();
         let text = |i: usize| texts[i].clone();
         if self.order_by_use
-            && let Some((placed, r)) =
-                table_habit_order::order(self.habits, true, &code, &order, texts.len().min(RERANKED), &|_| true, &text)
+            && let Some((placed, r)) = table_habit_order::order(
+                self.habits,
+                &code,
+                &[],
+                false,
+                &order,
+                texts.len().min(RERANKED),
+                &|_| true,
+                &text,
+            )
         {
             order = placed;
             *self.ranks.borrow_mut() = Some(r);

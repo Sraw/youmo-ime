@@ -311,6 +311,7 @@ impl Runner {
                 how: s[3][0],
                 shown: s[4].clone(),
                 own: string(&s[5]) == "true",
+                prev: Text::new(),
             })
             .collect();
         let whole: Vec<Word> = subs

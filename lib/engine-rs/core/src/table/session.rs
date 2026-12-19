@@ -236,7 +236,7 @@ impl<'d> TableSession<'d> {
         }
     }
 
-    fn word_before(&mut self) -> Text {
+    pub(super) fn word_before(&mut self) -> Text {
         self.predicting(|p, parts, _| p.word_before(parts))
     }
 
@@ -347,15 +347,16 @@ impl<'d> TableSession<'d> {
             table.matches(&word.code, None).into_iter().find(|&i| table.code(i) == word.code).map(|i| table.text(i));
         let h = self.habits();
         let commit = if h.learns() {
+            let prev = self.word_before();
             let pick = Pick {
                 keys: word.code.clone(),
                 text: word.text.clone(),
                 how: b'B' as u16,
                 shown: first.unwrap_or_default(),
                 own: false,
+                prev: prev.clone(),
             };
             let whole = [Word::new(self.simplify(&word.text), Text::new())];
-            let prev = self.word_before();
             h.record(keyed_rows::of(&self.kind(), &[pick], &whole, &prev, Row::DICTIONARY), &[])
         } else {
             None
@@ -1198,7 +1199,15 @@ impl<'d> TableSession<'d> {
         let h = self.habits();
         let commit = if h.learns() {
             let how = if item.text == first { b'A' } else { b'B' } as u16;
-            let pick = Pick { keys: typed, text: item.text.clone(), how, shown: first, own: item.text == own };
+            let prev = self.word_before();
+            let pick = Pick {
+                keys: typed,
+                text: item.text.clone(),
+                how,
+                shown: first,
+                own: item.text == own,
+                prev: prev.clone(),
+            };
             let picks = if wild { Vec::new() } else { vec![pick] };
             // an import put in twice is the user's own wherever it was typed
             let imported = if item.in_table() {
@@ -1214,7 +1223,6 @@ impl<'d> TableSession<'d> {
                 None => Word::new(self.simplify(&item.text), Text::new()),
             };
             let origin = if imported.is_some() { Row::IMPORTED } else { Row::DICTIONARY };
-            let prev = self.word_before();
             h.record(keyed_rows::of(&self.kind(), &picks, &[word], &prev, origin), &[])
         } else {
             None
