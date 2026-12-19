@@ -4,7 +4,7 @@
 use crate::guard;
 use crate::module::{self, Alive};
 use crate::register::SERVICE;
-use crate::window::MOVED;
+use crate::window::posted;
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
 use std::time::{Duration, Instant};
 use windows::Win32::Foundation::{E_INVALIDARG, E_NOINTERFACE, HWND, LPARAM, RECT, WPARAM};
@@ -110,7 +110,7 @@ impl Pane {
         self.asked().place.map(|(left, top, right, bottom)| RECT { left, top, right, bottom })
     }
 
-    /// `window` gets [MOVED] where it is in another place than [place](Self::place) says.
+    /// `window` gets [posted]'s `moved` where it is in another place than [place](Self::place) says.
     pub fn ask(&self, window: HWND) {
         {
             let mut asked = self.asked();
@@ -126,7 +126,7 @@ impl Pane {
             asked.asking = false;
             if std::mem::replace(&mut asked.place, place) != place {
                 // SAFETY: our window's message; one that is gone refuses it.
-                let _ = unsafe { PostMessageW(Some(HWND(window as _)), MOVED, WPARAM(0), LPARAM(0)) };
+                let _ = unsafe { PostMessageW(Some(HWND(window as _)), posted().moved, WPARAM(0), LPARAM(0)) };
             }
         });
         if asks.is_err() {

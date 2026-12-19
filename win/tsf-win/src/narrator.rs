@@ -209,7 +209,7 @@ impl Narrator {
         if self.opened.get() && !self.told.get() {
             // a reader that came as the window did has not heard of it
             // SAFETY: our own window.
-            let _ = unsafe { PostMessageW(Some(self.window()), window::DRAW, WPARAM(0), LPARAM(0)) };
+            let _ = unsafe { PostMessageW(Some(self.window()), window::posted().draw, WPARAM(0), LPARAM(0)) };
         }
         // SAFETY: the message's own arguments; it counts the provider for itself.
         Some(unsafe { (library.answer)(self.window(), w, l, self.root().as_raw()) })
@@ -504,7 +504,9 @@ impl IInvokeProvider_Impl for Entry_Impl {
         guard(|| {
             let window = HWND(look(&self.view).window as *mut c_void);
             // SAFETY: our own window's message; one that is gone refuses it.
-            unsafe { PostMessageW(Some(window), window::PRESS, WPARAM(self.index), LPARAM(self.page as isize)) }
+            unsafe {
+                PostMessageW(Some(window), window::posted().press, WPARAM(self.index), LPARAM(self.page as isize))
+            }
         })
     }
 }

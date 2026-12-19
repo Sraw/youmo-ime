@@ -6,7 +6,7 @@ use crate::paint::{Canvas, Pen};
 use crate::{guard, module, page};
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use std::sync::{Mutex, PoisonError};
+use std::sync::{Mutex, OnceLock, PoisonError};
 use std::time::Instant;
 use windows::Win32::Foundation::{HINSTANCE, HWND, LPARAM, LRESULT, POINT, RECT, WPARAM};
 use windows::Win32::Graphics::Gdi::{
@@ -20,11 +20,11 @@ use windows::Win32::UI::HiDpi::{
 use windows::Win32::UI::WindowsAndMessaging::{
     CREATESTRUCTW, CS_DBLCLKS, CS_IME, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA,
     GetWindowLongPtrW, HTTRANSPARENT, HWND_TOPMOST, IDC_ARROW, LoadCursorW, MA_NOACTIVATE, PostMessageW,
-    RegisterClassExW, SW_HIDE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER, SWP_SHOWWINDOW, SetWindowLongPtrW,
-    SetWindowPos, ShowWindow, UnregisterClassW, WM_APP, WM_DESTROY, WM_DPICHANGED, WM_GETOBJECT, WM_LBUTTONDBLCLK,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCCREATE, WM_NCHITTEST,
-    WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDCLASSEXW, WS_EX_LAYERED, WS_EX_NOACTIVATE,
-    WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
+    RegisterClassExW, RegisterWindowMessageW, SW_HIDE, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    SWP_SHOWWINDOW, SetWindowLongPtrW, SetWindowPos, ShowWindow, UnregisterClassW, WM_DESTROY, WM_DPICHANGED,
+    WM_GETOBJECT, WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEACTIVATE, WM_MOUSEMOVE, WM_MOUSEWHEEL,
+    WM_NCCREATE, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDCLASSEXW,
+    WS_EX_LAYERED, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_EX_TOPMOST, WS_POPUP,
 };
 use windows::core::{PCWSTR, Result, w};
 use youmo_board::candidate_window::{self, Look, Page, Target};
@@ -35,12 +35,28 @@ const CLASS: PCWSTR = w!("YoumoCandidates");
 // how many of them there are, on all of the program's threads
 static WINDOWS: Mutex<usize> = Mutex::new(0);
 
-/// Draws what was laid out last.
-pub const DRAW: u32 = WM_APP;
-/// A screen reader's click on the item at `wParam` of the page `lParam`.
-pub const PRESS: u32 = WM_APP + 1;
-/// The keyboard on the screen did.
-pub const MOVED: u32 = WM_APP + 2;
+/// What the window posts itself, on the program's thread: registered, as a program's own loop sees them first and may
+/// have its meaning for a WM_APP of any window (Windows Terminal's window closes on one).
+pub struct Posted {
+    /// Draws what was laid out last.
+    pub draw: u32,
+    /// A screen reader's click on the item at `wParam` of the page `lParam`.
+    pub press: u32,
+    /// The keyboard on the screen did.
+    pub moved: u32,
+}
+
+pub fn posted() -> &'static Posted {
+    static POSTED: OnceLock<Posted> = OnceLock::new();
+    // SAFETY: constant strings.
+    POSTED.get_or_init(|| unsafe {
+        Posted {
+            draw: RegisterWindowMessageW(w!("YoumoCandidates.Draw")),
+            press: RegisterWindowMessageW(w!("YoumoCandidates.Press")),
+            moved: RegisterWindowMessageW(w!("YoumoCandidates.Moved")),
+        }
+    })
+}
 const NOTCH: i32 = 120;
 
 /// What the user did with it. `page`: the one that was on the screen, [Shown::page].
@@ -303,7 +319,7 @@ impl Window {
         self.state.up.set(true);
         if !self.state.due.replace(true) {
             // SAFETY: our own window. Not drawn here: the program waits in the edit session this is called in.
-            unsafe { PostMessageW(Some(self.hwnd), DRAW, WPARAM(0), LPARAM(0)) }
+            unsafe { PostMessageW(Some(self.hwnd), posted().draw, WPARAM(0), LPARAM(0)) }
                 .inspect_err(|_| self.state.due.set(false))?;
         }
         Ok(())
@@ -506,7 +522,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 state.up.set(false);
                 state.narrator.ends();
             },
-            DRAW => &|| {
+            m if m == posted().draw => &|| {
                 // one that could not be drawn is laid out again by the next key
                 if state.draw(hwnd).is_err()
                     && let Some(laid) = Rc::get_mut(&mut state.laid.borrow_mut())
@@ -514,7 +530,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                     laid.of = None;
                 }
             },
-            PRESS => &|| state.click(l.0 as u32, w.0),
+            m if m == posted().press => &|| state.click(l.0 as u32, w.0),
             WM_LBUTTONDOWN => &|| state.press(Button::Left, l),
             WM_RBUTTONDOWN => &|| state.press(Button::Right, l),
             WM_LBUTTONDBLCLK => &|| state.press_again(Button::Left, l),
@@ -525,10 +541,10 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
             WM_MOUSEWHEEL => &|| state.wheel((w.0 >> 16) as i16 as i32),
             // it may come in the midst of moving or drawing the window
             WM_DPICHANGED => {
-                let _ = PostMessageW(Some(hwnd), MOVED, WPARAM(0), LPARAM(0));
+                let _ = PostMessageW(Some(hwnd), posted().moved, WPARAM(0), LPARAM(0));
                 return LRESULT(0);
             }
-            MOVED => &|| (state.did)(Did::Moved),
+            m if m == posted().moved => &|| (state.did)(Did::Moved),
             WM_SETTINGCHANGE
                 if l.0 != 0 && PCWSTR(l.0 as *const u16).to_string().is_ok_and(|n| n == "ImmersiveColorSet") =>
             {

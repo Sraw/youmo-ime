@@ -455,7 +455,8 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 ### HK-W11 [P1] Windows：终端、控制台、搜索框、VS Code
 - **前提**：Windows Terminal；`conhost.exe cmd.exe` 开的旧控制台；开始菜单的搜索框（沙盒程序）；VS Code。
 - **操作**：各打 nihao 空格。
-- **预期**：都出「你好」，候选窗挨着编码；搜索框在屏幕最下面，候选窗在它上面。
+- **预期**：都出「你好」，候选窗挨着编码；搜索框在屏幕最下面，候选窗在它上面。Windows Terminal 打第一个字母时不会整个关掉。
+- **Rust**：youmo-tip 的 `service::tests::nothing_posted_on_the_programs_thread_is_a_number_it_may_have_for_itself`（在 Windows 上 `cargo test`）。
 
 ### HK-W12 [P2] Windows：只在管理员窗口里打字时引擎没了，一分钟内自己回来
 - **前提**：用管理员身份开的记事本，开发版。

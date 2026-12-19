@@ -3,7 +3,7 @@
 
 use super::*;
 use crate::list::CANDIDATES_OPEN;
-use crate::window::{MOVED, PRESS};
+use crate::window::posted;
 use std::collections::VecDeque;
 use std::sync::atomic::{AtomicU32, Ordering};
 use std::sync::{Arc, Mutex, MutexGuard, PoisonError};
@@ -22,7 +22,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, GetWindowRect, HTCLIENT, HTTRANSPARENT, IsWindowVisible, MSG,
-    PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED, WM_LBUTTONDBLCLK,
+    PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_APP, WM_DPICHANGED, WM_LBUTTONDBLCLK,
     WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
@@ -1456,7 +1456,7 @@ fn a_click_is_on_what_the_window_shows_and_not_on_what_comes_next() {
     // a screen reader's, of the page before
     let before = p.engine.model().heard.len();
     // SAFETY: the window's own message.
-    unsafe { SendMessageW(window.hwnd(), PRESS, Some(WPARAM(1)), Some(LPARAM(6))) };
+    unsafe { SendMessageW(window.hwnd(), posted().press, Some(WPARAM(1)), Some(LPARAM(6))) };
     assert_eq!(p.engine.model().heard.len(), before);
     click();
     assert_eq!(p.field.text(), "二");
@@ -1544,8 +1544,30 @@ fn another_scale_told_while_it_is_drawn_lays_it_out_after() {
     unsafe { SendMessageW(window.hwnd(), WM_DPICHANGED, Some(WPARAM(0)), None) };
     let mut message = MSG::default();
     // SAFETY: an out parameter; left where it is.
-    let posted = unsafe { PeekMessageW(&mut message, Some(window.hwnd()), MOVED, MOVED, PM_NOREMOVE) };
+    let posted =
+        unsafe { PeekMessageW(&mut message, Some(window.hwnd()), posted().moved, posted().moved, PM_NOREMOVE) };
     assert!(posted.as_bool());
+}
+
+#[test]
+fn nothing_posted_on_the_programs_thread_is_a_number_it_may_have_for_itself() {
+    // Windows Terminal leaves its window's loop, and closes, on a WM_APP of any window on its thread: what the
+    // candidate window posts itself goes through that loop first
+    let p = Program::new();
+    p.types("ni");
+    let window = p.window().unwrap();
+    // SAFETY: the window's own message.
+    unsafe { SendMessageW(window.hwnd(), WM_DPICHANGED, Some(WPARAM(0)), None) };
+    let mut message = MSG::default();
+    let mut seen = 0;
+    // SAFETY: this thread's own messages.
+    while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {
+        assert!(!(WM_APP..0xC000).contains(&message.message), "{:#x} posted", message.message);
+        seen += 1;
+        // SAFETY: as taken.
+        unsafe { DispatchMessageW(&message) };
+    }
+    assert!(seen >= 2, "the drawing and the move are posted");
 }
 
 #[test]
