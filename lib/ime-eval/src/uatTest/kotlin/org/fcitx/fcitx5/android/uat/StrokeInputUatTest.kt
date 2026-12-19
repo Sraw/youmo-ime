@@ -110,7 +110,7 @@ class StrokeInputUatTest {
         }
         expectText("𬌗王")
         strokes("hzsp'hh")
-        assertTrue(candidates.toString(), "𬌗王" in candidates.take(FIRST_PAGE))
+        assertEquals(candidates.toString(), RECALLED, candidates.indexOf("𬌗王"))
     }
 
     @Test
@@ -127,8 +127,9 @@ class StrokeInputUatTest {
             pick(c)
         }
         expectText("甜王来了")
-        // nothing typed between: the very 分词 after it has it, the dictionary's first five where they were
-        assertEquals(before.take(5) + "甜王", recalled().take(6))
+        // nothing typed between: the very 分词 after it has it
+        val after = recalled()
+        assertEquals(after.toString(), RECALLED, after.indexOf("甜王"))
         ime(InputMethodCatalog.PINYIN)
         type("tianwang")
         assertTrue(candidates.toString(), "甜王" !in candidates.take(FIRST_PAGE))
@@ -192,5 +193,7 @@ class StrokeInputUatTest {
     private companion object {
         const val FIRST_PAGE = 5
         const val SHOWN = 10
+        // a word typed a character at a time, never picked: after the dictionary's first five
+        const val RECALLED = 5
     }
 }

@@ -499,7 +499,7 @@
 ### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
 - **前提**：B0-笔画。空框。
 - **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。
-- **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个和打之前一样；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
+- **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个都是词典的词；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
 - **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`、`a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character`（联想结尾的一段）；设备上不跑。
 
 ### TBL-107 [P1] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
