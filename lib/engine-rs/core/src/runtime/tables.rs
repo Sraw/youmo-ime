@@ -92,13 +92,22 @@ impl<'d> TableRegistry<'d> {
         im: &str,
         shelf: &Shelf<'d>,
         learner: &mut Learner,
+        reading_of: &dyn Fn(&[u16]) -> Option<crate::text::Text>,
     ) -> Result<Option<Rc<Table<'d>>>, super::LoadError> {
+        let im16 = crate::text::u16s(im);
+        // at the first read only: a word remembered since is converted at the next start
+        let convert = |log: &crate::learn::control::learning_control::SharedLog, d: &TableDictionary<'d>| {
+            let codes = |k: &crate::learn::state::TableWordKey| k.0 == im16 && d.encode(&k.2).is_some();
+            super::learner::locked(log).convert_table_words(&codes, reading_of);
+        };
         if let Some(t) = self.tables.borrow().get(im) {
             return Ok(Some(t.clone()));
         }
         let Some(read) = shelf.table(im)? else { return Ok(None) };
         let dictionary: Rc<TableDictionary<'d>> = Rc::new(read);
-        let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(learner.log())));
+        let log = learner.log();
+        convert(&log, &dictionary);
+        let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(log)));
         let coded = RefCell::new(Coding::default());
         let t = Rc::new(Table { dictionary, saved, coded, im: im.to_string(), indexing: RefCell::default() });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());

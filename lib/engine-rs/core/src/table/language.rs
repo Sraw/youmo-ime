@@ -107,6 +107,8 @@ pub struct TableLanguage<'d> {
     pub held: OfText<'d, bool>,
     /// Traditional to simplified, for what is learned.
     pub simplify: OfText<'d, Text>,
+    /// A word's pinyin, spaced: what a word learned unpicked is the user's under.
+    pub pinyin: OfText<'d, Option<Text>>,
 }
 
 impl<'d> TableLanguage<'d> {
@@ -129,6 +131,7 @@ impl<'d> TableLanguage<'d> {
             blocked_under: Box::new(|_| HashSet::new()),
             held: Box::new(|_| false),
             simplify: Box::new(|t| t.to_vec()),
+            pinyin: Box::new(|_| None),
         }
     }
 

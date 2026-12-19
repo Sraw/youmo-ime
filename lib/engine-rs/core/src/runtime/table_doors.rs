@@ -121,7 +121,9 @@ impl<'d> Engines<'d> {
             if !options.auto_select || options.auto_select_length == 0 {
                 continue;
             }
-            let Some(t) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut())? else {
+            let assets = &self.parts.assets;
+            let reading_of = |t: &[u16]| super::factory::pinyin_of(assets, t);
+            let Some(t) = self.parts.tables.table(im, shelf, &mut self.parts.learner.borrow_mut(), &reading_of)? else {
                 continue;
             };
             let shared = Shared::new(t.clone(), self.parts.clone(), false);

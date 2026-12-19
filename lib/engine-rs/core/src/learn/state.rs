@@ -161,6 +161,8 @@ pub struct LearnState {
     /// In save order, which a table offers them in under one code.
     pub table_words: LinkedMap<TableWordKey, i32>,
     pub no_predict: HashSet<(Text, Text)>,
+    /// Words the user deleted: what is learned unpicked never brings them back.
+    pub buried: HashSet<Text>,
     pub dates: HashMap<i32, i32>,
     pub imports: ImportedWords,
     pub table_blocks: HashMap<(Text, Text), HashSet<Text>>,
@@ -213,6 +215,7 @@ impl LearnState {
             en_pairs: HashMap::new(),
             table_words: LinkedMap::new(),
             no_predict: HashSet::new(),
+            buried: HashSet::new(),
             dates: HashMap::new(),
             imports: ImportedWords::new(),
             table_blocks: HashMap::new(),
@@ -322,6 +325,7 @@ impl LearnState {
                         self.table_words_version += 1;
                     }
                 }
+                self.buried.insert(text.clone());
                 self.forget(text);
             }
             PhraseForget { text, .. } => {
@@ -337,7 +341,10 @@ impl LearnState {
                 }
             }
             TableOrderReset { im, .. } => self.table_order_reset(im),
-            TableForget { im, code, text, .. } => self.forget_under(&Code::new(kinds::table(im), code.clone()), text),
+            TableForget { im, code, text, .. } => {
+                self.buried.insert(text.clone());
+                self.forget_under(&Code::new(kinds::table(im), code.clone()), text)
+            }
             TableBlock { im, code, text, on, .. } => self.table_block(im, code, text, *on),
             EnCommit(c) => self.en_commit(c),
             EnForget { word, .. } => {
@@ -413,6 +420,9 @@ impl LearnState {
             }
             NoPredictRow { prev, text } => {
                 self.no_predict.insert((prev.clone(), text.clone()));
+            }
+            BuriedRow { text } => {
+                self.buried.insert(text.clone());
             }
             TableBlockRow { im, code, text } => self.table_block(im, code, text, true),
             WordUseRow { text, reading, uses } => {
@@ -1100,6 +1110,11 @@ impl LearnState {
         for (prev, text) in no_predict {
             row(NoPredictRow { prev: prev.clone(), text: text.clone() });
         }
+        let mut buried: Vec<_> = self.buried.iter().collect();
+        buried.sort();
+        for text in buried {
+            row(BuriedRow { text: text.clone() });
+        }
         for (k, texts) in sorted(&self.table_blocks) {
             let mut texts: Vec<_> = texts.iter().collect();
             texts.sort();
@@ -1454,5 +1469,20 @@ mod tests {
             let back: Vec<Words> = readings.iter().map(|r| words("是", r)).collect();
             assert_eq!(s.demoted.get(&code()), Some(&back));
         }
+    }
+
+    #[test]
+    fn a_word_deleted_anywhere_is_buried_and_stays_so_through_a_snapshot() {
+        let mut s = LearnState::new();
+        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("读取"), older: false });
+        let (im, code, text) = (u16s("wubi86"), u16s("yfbw"), u16s("语法"));
+        s.apply(&LearnRecord::TableForget { minute: 2, im, code, text });
+        let mut again = LearnState::new();
+        for r in s.snapshot(0) {
+            again.apply(&r);
+        }
+        let mut buried: Vec<Text> = again.buried.into_iter().collect();
+        buried.sort();
+        assert_eq!(buried, vec![u16s("语法"), u16s("读取")]);
     }
 }

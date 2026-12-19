@@ -272,6 +272,7 @@ fn key(r: &LearnRecord) -> Option<Key> {
         DateRow { day, .. } => Key::Date(*day),
         // equal rows kept once, others from both sides
         NoPredictRow { .. }
+        | BuriedRow { .. }
         | TableBlockRow { .. }
         | DemoteRow { .. }
         | FirstsMovedRow
@@ -430,6 +431,7 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         | DemoteRow { .. }
         | FirstsMovedRow
         | NoPredictRow { .. }
+        | BuriedRow { .. }
         | TableBlockRow { .. }
         | BatchRow { .. }
         | ImportedRow { .. }

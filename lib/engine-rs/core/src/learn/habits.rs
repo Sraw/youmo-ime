@@ -89,6 +89,12 @@ pub trait Habits: Send + Sync {
     fn pending_reading(&self, _text: &[u16]) -> Option<Text> {
         None
     }
+    /// The user deleted [text]: what is learned unpicked leaves it.
+    fn buried(&self, _text: &[u16]) -> bool {
+        false
+    }
+    /// [text] read [reading] the user's word at once.
+    fn make_mine(&self, _text: &[u16], _reading: &[u16]) {}
     /// A word for `LastWord`: the user's.
     fn is_word(&self, text: &[u16]) -> bool;
     /// [words] across one keyboard [kind]'s spellings: uses under codes spelling it in full, corrections under 简拼
@@ -434,6 +440,14 @@ impl Habits for LogHabits {
 
     fn forget_phrase(&self, text: &[u16]) {
         self.guarded((), |log| log.forget_phrase(text))
+    }
+
+    fn buried(&self, text: &[u16]) -> bool {
+        self.read(|s| s.buried.contains(text))
+    }
+
+    fn make_mine(&self, text: &[u16], reading: &[u16]) {
+        self.guarded((), |log| log.make_mine(text, reading))
     }
 
     fn block_under(&self, code: &Code, text: &[u16], on: bool) {

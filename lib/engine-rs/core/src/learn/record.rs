@@ -343,6 +343,8 @@ pub enum LearnRecord {
     DateRow { day: i32, local_day: i32 },
     // [FirstsMoved] was done.
     FirstsMovedRow,
+    // A word the user deleted: never learned again with no pick of it.
+    BuriedRow { text: Text },
     Unknown { kind: i8, fields: Vec<u8> },
 }
 

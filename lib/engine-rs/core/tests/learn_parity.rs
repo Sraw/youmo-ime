@@ -58,6 +58,7 @@ fn name(r: &LearnRecord) -> &'static str {
         WordUseRow { .. } => "WordUseRow",
         DateRow { .. } => "DateRow",
         FirstsMovedRow => "FirstsMovedRow",
+        BuriedRow { .. } => "BuriedRow",
         Unknown { .. } => "Unknown",
     }
 }

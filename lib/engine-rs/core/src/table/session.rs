@@ -20,6 +20,7 @@ use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
 use crate::session::predictions::Predictions;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
+use crate::session::table_run_words::{self, Found};
 use crate::session::table_word_offers::{Boundaries, TableWordOffers};
 use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
@@ -295,6 +296,9 @@ impl<'d> TableSession<'d> {
         if self.words.followed(action, &s, verified, composing) {
             self.remembered = None;
         }
+        if let Some(run) = self.words.ended.take() {
+            self.learn_run(&run);
+        }
         let due = !s.commit.is_empty()
             && s.preedit.is_empty()
             && s.handled
@@ -305,6 +309,57 @@ impl<'d> TableSession<'d> {
             return s;
         }
         Snapshot { word_offer: self.make_offer(), ..s }
+    }
+
+    // the run's words learned as if each were picked by its code: the first time the user's (or, the table's, used),
+    // then up a place a time
+    fn learn_run(&mut self, run: &[Text]) {
+        let h = self.habits();
+        if !self.learning || !h.learns() || self.table.rules.is_empty() {
+            return;
+        }
+        let Some(l) = self.language.as_ref() else { return };
+        let ends = l.words.boundaries(&run.concat());
+        for (found, before, after) in table_run_words::found(run, &ends) {
+            let (Found::Word(word) | Found::Stretch(word)) = &found;
+            if h.buried(word) || self.shared.blocked(word) {
+                continue;
+            }
+            let mine = h.mine_order(word) >= 0;
+            if matches!(found, Found::Stretch(_)) && !mine && !self.saved.staged().seen(word, &before, &after) {
+                continue;
+            }
+            self.learn_word(word, mine, &before);
+        }
+    }
+
+    fn learn_word(&mut self, word: &[u16], mine: bool, prev: &[u16]) {
+        let table = &*self.table;
+        let Some(full) = table.encode(word).filter(|c| c.len() == table.max_length) else { return };
+        let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, word));
+        let code = listed.unwrap_or(&full).to_vec();
+        let kind = self.kind();
+        let Some(l) = self.language.as_ref() else { return };
+        if (l.blocked_under)(&Code::new(kind.clone(), code.clone())).contains(word) {
+            return;
+        }
+        let h = self.habits();
+        if listed.is_none() && !mine {
+            if let Some(reading) = (l.pinyin)(word) {
+                h.make_mine(word, &reading);
+            }
+            return;
+        }
+        let shown = table.matches(&code, None).into_iter().find(|&i| table.code(i) == code).map(|i| table.text(i));
+        let pick = Pick {
+            keys: code,
+            text: word.to_vec(),
+            how: Row::HOW_PICKED,
+            shown: shown.unwrap_or_default(),
+            own: false,
+            prev: prev.to_vec(),
+        };
+        h.record(keyed_rows::of(&kind, &[pick], &[], prev, Row::DICTIONARY), &[]);
     }
 
     fn make_offer(&mut self) -> Option<crate::session::WordOffer> {

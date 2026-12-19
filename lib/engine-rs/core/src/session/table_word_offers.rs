@@ -41,7 +41,14 @@ pub struct TableWordOffers {
     next_id: i32,
     // seen and left: never again in this field
     given: HashSet<Text>,
+    // the whole run, to learn its words from as it ends
+    run: Vec<Text>,
+    /// A run just ended, two characters or more, till taken.
+    pub ended: Option<Vec<Text>>,
 }
+
+/// A run's characters learned from at most: its end, past a run this long, is mostly a sentence.
+const RUN: usize = 32;
 
 fn in_set(set: &str, text: &[u16]) -> bool {
     text.len() == 1 && set.encode_utf16().any(|c| c == text[0])
@@ -134,6 +141,9 @@ impl TableWordOffers {
             return self.end();
         }
         self.chars.push(text.to_vec());
+        if self.run.len() < RUN {
+            self.run.push(text.to_vec());
+        }
         self.count += 1;
         if self.chars.len() > KEPT {
             self.chars.remove(0);
@@ -146,6 +156,9 @@ impl TableWordOffers {
         if self.chars.pop().is_none() {
             return self.end();
         }
+        if self.run.len() == self.count {
+            self.run.pop();
+        }
         self.count -= 1;
         if self.chars.is_empty() {
             self.count = 0;
@@ -154,6 +167,10 @@ impl TableWordOffers {
 
     pub fn end(&mut self) {
         self.withdraw();
+        let run = std::mem::take(&mut self.run);
+        if run.len() >= 2 {
+            self.ended = Some(run);
+        }
         self.chars.clear();
         self.count = 0;
     }
@@ -237,7 +254,7 @@ impl TableWordOffers {
     }
 }
 
-fn word_like(part: &[Text]) -> bool {
+pub(super) fn word_like(part: &[Text]) -> bool {
     if part.iter().all(|c| in_set(FUNCTION_WORDS, c)) {
         return false;
     }

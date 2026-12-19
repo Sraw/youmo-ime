@@ -149,6 +149,7 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | PinRow { .. }
             | DemoteRow { .. }
             | NoPredictRow { .. }
+            | BuriedRow { .. }
             | TableBlockRow { .. }
             | TableWordRow { .. }
             | BatchRow { .. }

@@ -8,6 +8,7 @@ pub mod backup;
 pub mod clock;
 pub mod commit_rows;
 pub mod control;
+pub mod converted;
 mod day_counts;
 mod gb2312;
 pub mod habit_ranker;

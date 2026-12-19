@@ -55,6 +55,7 @@ pub const WORD_USE_ROW: i8 = 48;
 pub const PHRASE_ROW: i8 = 49;
 pub const DEMOTE_ROW: i8 = 50;
 pub const FIRSTS_MOVED_ROW: i8 = 52;
+pub const BURIED_ROW: i8 = 53;
 pub const TABLE_BLOCK_ROW: i8 = 65;
 pub const DATE_ROW: i8 = 80;
 
@@ -129,6 +130,7 @@ fn row_type(record: &LearnRecord) -> i8 {
         PhraseRow { .. } => PHRASE_ROW,
         DemoteRow { .. } => DEMOTE_ROW,
         FirstsMovedRow => FIRSTS_MOVED_ROW,
+        BuriedRow { .. } => BURIED_ROW,
         Unknown { kind, .. } => *kind,
         _ => panic!("not a row: {record:?}"),
     }
@@ -334,6 +336,7 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
             o.utf(text);
             o.int(*since);
         }
+        BuriedRow { text } => o.utf(text),
         NoPredictRow { prev, text } => {
             o.utf(prev);
             o.utf(text);
@@ -657,6 +660,7 @@ impl Reader {
             PHRASE_ROW => PhraseRow { text: i.utf()?, count: i.int()?, last_day: i.int()? },
             DEMOTE_ROW => DemoteRow { code: read_code(i)?, text: i.utf()?, reading: i.utf()? },
             FIRSTS_MOVED_ROW => FirstsMovedRow,
+            BURIED_ROW => BuriedRow { text: i.utf()? },
             _ => Unknown { kind, fields: i.rest().to_vec() },
         }))
     }
@@ -983,6 +987,7 @@ mod tests {
             (49, R::PhraseRow { text: u16s("你好呀亲爱的"), count: 3, last_day: 2 }),
             (50, R::DemoteRow { code: code("qp", "shi"), text: u16s("是"), reading: u16s("shi") }),
             (52, R::FirstsMovedRow),
+            (53, R::BuriedRow { text: u16s("读取") }),
             (65, R::TableBlockRow { im, code: keys, text }),
             (80, R::DateRow { day: 3, local_day: 20_746 }),
         ]

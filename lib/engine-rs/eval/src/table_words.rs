@@ -156,7 +156,9 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         mine.into_iter().map(run).collect()
     })?;
 
-    let head = "table,text,a character at a time,stops,learned,words,in the table,not words,of the new labelled,unlabelled,codes stopped,typed by their code once,typed wrong";
+    let head = "table,text,a character at a time,stops,learned,words,in the table,not words,of the new labelled,unlabelled,codes stopped,typed by their code once,the split's (A),A not words,A labelled,typed wrong";
+    // the word model's own words are what the split learns; the rest came through the stage
+    let split = World::new(&files)?;
     let mut rows = vec![head.split(',').map(String::from).collect::<Vec<_>>()];
     let mut listed = vec!["table\ttext\tspell\tpause\ttapped\tword\tlabel".to_string()];
     for (j, l) in jobs.iter().zip(&done) {
@@ -165,13 +167,16 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         let tapped = if taps { "offers tapped" } else { "by itself" };
         let mut row = vec![j.table.name.into(), j.script.name.clone(), share(spell), share(pause), tapped.into()];
         if !taps && !yet::MAKES_WORDS_UNTAPPED {
-            row.extend([yet::NOT_YET.to_string()].into_iter().chain((0..6).map(|_| "-".into())));
+            row.extend([yet::NOT_YET.to_string()].into_iter().chain((0..9).map(|_| "-".into())));
         } else {
             let sorted = Sorted::of(&l.new, &labels);
             let pieces = metrics::percent(sorted.pieces, sorted.labelled, 0);
             let counts = [l.words.len(), l.words.len() - l.new.len(), sorted.pieces].map(|n| n.to_string());
             let rest = [sorted.unlabelled, l.stopped.len(), l.tried.len()].map(|n| n.to_string());
-            row.extend(counts.into_iter().chain([pieces]).chain(rest));
+            let a: BTreeSet<Text> = l.new.iter().filter(|w| split.words(w).len() == 1).cloned().collect();
+            let by_a = Sorted::of(&a, &labels);
+            let a_cols = [a.len().to_string(), by_a.pieces.to_string(), by_a.labelled.to_string()];
+            row.extend(counts.into_iter().chain([pieces]).chain(rest).chain(a_cols));
             listed.extend(l.words.iter().map(|w| {
                 let label = labels.get(w).map_or("?".into(), char::to_string);
                 format!("{}\t{}\t{spell}\t{pause}\t{tapped}\t{}\t{label}", j.table.name, j.script.name, lossy(w))

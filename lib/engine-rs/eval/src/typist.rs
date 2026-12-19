@@ -37,9 +37,8 @@ use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 /// What the engine does not do yet and the measurements wait for, all of it here: the step that brings one changes it
 /// here alone, and a test says so when it has not.
 pub mod yet {
-    /// Characters typed one at a time make a word with no tap on its offer; till such a word is typed by its own code
-    /// it stops no code from putting itself in.
-    pub const MAKES_WORDS_UNTAPPED: bool = false;
+    /// Characters typed one at a time make a word with no tap on its offer.
+    pub const MAKES_WORDS_UNTAPPED: bool = true;
     /// Said in place of a number that cannot be measured.
     pub const NOT_YET: &str = "not there yet";
     /// The orders a table is typed in: its settings' 调频 off and on. With the switch gone, the engine's one.

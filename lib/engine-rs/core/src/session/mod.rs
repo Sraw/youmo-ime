@@ -27,6 +27,7 @@ pub mod reading;
 pub mod retype;
 pub mod script;
 pub mod table_habit_order;
+pub mod table_run_words;
 pub mod table_word_offers;
 
 pub use commit_journal::CommitJournal;

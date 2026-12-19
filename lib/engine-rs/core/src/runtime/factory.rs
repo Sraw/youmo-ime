@@ -272,7 +272,8 @@ fn table<'d>(
 ) -> Result<Option<Box<dyn EngineSession + 'd>>, LoadError> {
     let Some((im, method)) = s.table_method_of(listed) else { return Ok(None) };
     let Some(shelf) = parts.assets.shelf() else { return Ok(None) };
-    let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut())? else { return Ok(None) };
+    let reading_of = |t: &[u16]| pinyin_of(&parts.assets, t);
+    let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut(), &reading_of)? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
     // nothing offered to remember where nothing is learned
     let mut options = table_options(method, s);
@@ -414,6 +415,8 @@ fn table_language<'d>(
         let id = index.find(t);
         if id == NO_WORD { None } else { readings.make(Text::new(), user).reading(id) }
     });
+    let a = parts.assets.clone();
+    l.pinyin = Box::new(move |t| pinyin_of(&a, t));
     l.predictor = s.prediction.then(|| predictor(parts.coarse()));
     l.reranker = assets.picker(s.model_level.min(ModelLevel::Medium), false);
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());

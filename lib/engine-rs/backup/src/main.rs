@@ -109,6 +109,7 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::PendingRow { .. }
             | LearnRecord::BarRow { .. }
             | LearnRecord::FirstsMovedRow
+            | LearnRecord::BuriedRow { .. }
             | LearnRecord::Unknown { .. } => {}
             // the log's, in no snapshot
             LearnRecord::Commit(_)

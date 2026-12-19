@@ -4,7 +4,7 @@
 use super::clock::{self, LearnClock};
 use super::control::log_rewrites;
 use super::habit_ranker;
-use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take, Words};
+use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Mine, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
 use super::state::{Changes, LearnState, OldOrder};
 use crate::platform::LogFile;
@@ -406,6 +406,30 @@ impl LearnLog {
         self.absorbed(minute, &rows[half..]) && first
     }
 
+    /// [text] read [reading] the user's word from now, as a pick of it; nothing if it is already.
+    pub fn make_mine(&mut self, text: &[u16], reading: &[u16]) {
+        if self.state.mine.contains_key(text) {
+            return;
+        }
+        let stamp = self.stamp(false);
+        let seq = self.state.next_seq;
+        let value = Mine {
+            reading: reading.to_vec(),
+            how: Mine::FORMED,
+            since: stamp.day,
+            since_seq: seq,
+            last_used_day: stamp.day,
+            last_used_local_day: stamp.local_day,
+            last_by: seq,
+        };
+        self.write(LearnRecord::Absorbed {
+            minute: stamp.minute,
+            added: vec![LearnRecord::MineRow { text: text.to_vec(), value }],
+            removed: Vec::new(),
+            remembered: true,
+        });
+    }
+
     /// A word [im]'s table remembers under [code], from today.
     pub fn remember_table_word(&mut self, im: &[u16], code: &[u16], text: &[u16]) {
         let stamp = self.stamp(false);
@@ -538,6 +562,27 @@ impl LearnLog {
         }
         let (tables, kept) = order.clone();
         self.event(|minute, _| LearnRecord::FirstsMoved { minute, tables, kept });
+    }
+
+    /// 0.7.3's table words with a reading [reading_of] gives made the user's, once each.
+    pub fn convert_table_words(
+        &mut self,
+        codes: &dyn Fn(&super::state::TableWordKey) -> bool,
+        reading_of: &dyn Fn(&[u16]) -> Option<Text>,
+    ) {
+        if self.state.table_words.is_empty() {
+            return;
+        }
+        let minute = self.stamp(false).minute;
+        let records = super::converted::table_words_converted(&self.state, minute, codes, reading_of);
+        if records.is_empty() {
+            return;
+        }
+        self.changing();
+        for r in records {
+            self.put_told(r, false);
+        }
+        self.changed();
     }
 
     /// Appends and applies the record [make] builds for the current minute and typing day, for events no method

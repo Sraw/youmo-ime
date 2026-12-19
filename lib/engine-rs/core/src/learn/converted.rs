@@ -1,0 +1,136 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 0.7.3's table words made the user's words: one word for a text however many tables saved it, so every table and
+//! pinyin show the one copy.
+
+use super::state::{LearnState, TableWordKey};
+use super::{LearnRecord, Mine};
+use crate::text::Text;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// Words a record takes at most.
+pub const WORDS: usize = 100;
+
+/// The records that make [s]'s table words the user's: a text's rows in every table go in the record its word is added
+/// in (one the user's already is only removed), its oldest day its `since`; not `remembered`, so 清掉最近 leaves them.
+/// A text stays a table word where [reading_of] has no reading for it, or no row of it is one [codes] (a table that
+/// codes it by its rules: one with no rules would lose it).
+pub fn table_words_converted(
+    s: &LearnState,
+    minute: i32,
+    codes: &dyn Fn(&TableWordKey) -> bool,
+    reading_of: &dyn Fn(&[u16]) -> Option<Text>,
+) -> Vec<LearnRecord> {
+    let coded: BTreeSet<&Text> = s.table_words.keys().filter(|k| codes(k)).map(|k| &k.2).collect();
+    let mut by_text: BTreeMap<&Text, (Vec<LearnRecord>, i32)> = BTreeMap::new();
+    for ((im, code, text), &since) in s.table_words.iter() {
+        let (rows, oldest) = by_text.entry(text).or_insert((Vec::new(), since));
+        rows.push(LearnRecord::TableWordRow { im: im.clone(), code: code.clone(), text: text.clone(), since });
+        *oldest = (*oldest).min(since);
+    }
+    let mut records = Vec::new();
+    let (mut added, mut removed, mut words) = (Vec::new(), Vec::new(), 0);
+    for (text, (rows, since)) in by_text {
+        if !coded.contains(text) {
+            continue;
+        }
+        let mine = s.mine.contains_key(text);
+        let reading = if mine { None } else { reading_of(text) };
+        if !mine && reading.is_none() {
+            continue;
+        }
+        if let Some(reading) = reading {
+            let value = Mine {
+                reading,
+                how: Mine::CONVERTED,
+                since,
+                since_seq: 0,
+                last_used_day: since,
+                last_used_local_day: since,
+                last_by: 0,
+            };
+            added.push(LearnRecord::MineRow { text: text.clone(), value });
+        }
+        removed.extend(rows);
+        words += 1;
+        if words == WORDS {
+            records.push(absorbed(minute, &mut added, &mut removed));
+            words = 0;
+        }
+    }
+    if words > 0 {
+        records.push(absorbed(minute, &mut added, &mut removed));
+    }
+    records
+}
+
+fn absorbed(minute: i32, added: &mut Vec<LearnRecord>, removed: &mut Vec<LearnRecord>) -> LearnRecord {
+    LearnRecord::Absorbed { minute, added: std::mem::take(added), removed: std::mem::take(removed), remembered: false }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
+
+    fn saved(s: &mut LearnState, im: &str, code: &str, text: &str, since: i32) {
+        let row = LearnRecord::TableWordRow { im: u16s(im), code: u16s(code), text: u16s(text), since };
+        s.apply(&LearnRecord::Absorbed { minute: 1, added: vec![row], removed: Vec::new(), remembered: true });
+    }
+
+    fn reading(t: &[u16]) -> Option<Text> {
+        (t != u16s("𠀀𠀁").as_slice()).then(|| u16s("du'qu"))
+    }
+
+    #[test]
+    fn a_word_of_several_tables_becomes_one_of_the_users_and_one_with_no_reading_stays() {
+        let mut s = LearnState::new();
+        saved(&mut s, "wubi86", "abcd", "读取", 30);
+        saved(&mut s, "zhengma", "xy", "读取", 20);
+        saved(&mut s, "wubi86", "ef", "𠀀𠀁", 25);
+        saved(&mut s, "cangjie5", "ab", "仓颉", 25);
+        for r in table_words_converted(&s, 9, &|k| k.0 != u16s("cangjie5"), &reading) {
+            s.apply(&r);
+        }
+        let m = &s.mine[&u16s("读取")];
+        assert_eq!((m.how, m.since, m.reading.clone()), (Mine::CONVERTED, 20, u16s("du'qu")));
+        let left: Vec<Text> = s.table_words.keys().map(|k| k.2.clone()).collect();
+        assert_eq!(left, vec![u16s("𠀀𠀁"), u16s("仓颉")]);
+        // a table with no rules keeps its word; a second time changes nothing
+        assert!(!table_words_converted(&s, 9, &|_| true, &reading).is_empty());
+        assert!(table_words_converted(&s, 9, &|k| k.0 != u16s("cangjie5"), &reading).is_empty());
+    }
+
+    #[test]
+    fn a_text_the_user_has_loses_its_table_rows_only_and_a_record_holds_a_hundred_words() {
+        let mut s = LearnState::new();
+        saved(&mut s, "wubi86", "abcd", "读取", 30);
+        let mine = Mine {
+            reading: u16s("du'qu"),
+            how: Mine::FORMED,
+            since: 40,
+            since_seq: 7,
+            last_used_day: 40,
+            last_used_local_day: 40,
+            last_by: 7,
+        };
+        s.apply(&LearnRecord::Absorbed {
+            minute: 1,
+            added: vec![LearnRecord::MineRow { text: u16s("读取"), value: mine.clone() }],
+            removed: Vec::new(),
+            remembered: true,
+        });
+        for i in 0..150 {
+            saved(&mut s, "wubi86", "zz", &format!("读{}", char::from_u32(0x4e00 + i).unwrap()), 3);
+        }
+        let records = table_words_converted(&s, 9, &|_| true, &reading);
+        assert_eq!(records.len(), 2);
+        for r in &records {
+            s.apply(r);
+        }
+        assert_eq!(s.mine[&u16s("读取")], mine);
+        assert!(s.table_words.is_empty());
+        assert_eq!(s.mine.len(), 151);
+    }
+}
