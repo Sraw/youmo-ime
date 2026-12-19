@@ -202,6 +202,7 @@ export const ANDROID = {
   my_words_no_predict: ["不再联想的搭配", "Suggestions turned off"],
   my_words_pinned: ["固定的词", "Pinned words"],
   my_words_table_blocked: ["码表里按码屏蔽的", "Blocked under a table code"],
+  next: ["下一步", "Next"],
   pack_about: ["资源包随每个版本和应用一起发布：文字版里有文字包，语音版里两个都有。升级应用时资源包会保留；资源包有新版本时，发布说明会写明。", "The resource packs come with each release, beside the app: the text version has the text pack, the voice version both. Upgrading the app keeps the packs; the release notes say when a pack has a new version."],
   pack_replace: ["替换", "Replace"],
   pack_status_damaged: ["v%1$d 已损坏，请重新导入", "v%1$d is damaged: import it again"],

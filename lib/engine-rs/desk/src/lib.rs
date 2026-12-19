@@ -2,6 +2,7 @@
 //! program asks it. Only one field is typed in at a time, so there is one [Typist]; a field that takes over starts
 //! clean. What each request means is in [youmo_wire::message].
 
+pub mod bindings;
 pub mod blank;
 mod card;
 pub mod home;
@@ -11,6 +12,7 @@ pub mod pace;
 pub mod packs;
 pub mod settings;
 
+use bindings::{Act, Bindings, Through};
 use card::Held;
 use settings::Settings;
 use std::collections::HashMap;
@@ -537,10 +539,13 @@ impl Desk {
     }
 
     fn would_take(&self, key: &Key) -> bool {
+        let Some(key) = &self.through(key) else { return false };
         if self.kind().secret {
             return false;
         }
-        if held(&mut self.shortcut.clone(), key, || self.own(key).is_some()) || self.closes(key) {
+        if held(&mut self.shortcut.clone(), &self.settings.shortcuts, key, || self.own(key).is_some())
+            || self.closes(key)
+        {
             return true;
         }
         let decision = self.decide(&mut self.keys.clone(), key);
@@ -551,6 +556,7 @@ impl Desk {
 
     // past the program already: only the taps and the engine's own note of what went by
     fn note(&mut self, key: &Key) {
+        let Some(key) = &self.through(key) else { return };
         if self.kind().secret {
             return;
         }
@@ -558,7 +564,7 @@ impl Desk {
             self.card = None;
         }
         // pressed anew, so a shortcut's is no longer held, its release lost
-        held(&mut self.shortcut, key, || false);
+        held(&mut self.shortcut, &self.settings.shortcuts, key, || false);
         if self.seen != Some(*key) {
             let did = self.press(key);
             self.seen = Some(*key);
@@ -570,7 +576,17 @@ impl Desk {
         }
     }
 
+    // the key as the host knows the act the user set on it; None: the program's
+    fn through(&self, key: &Key) -> Option<Key> {
+        match self.settings.shortcuts.through(key) {
+            Through::Itself => Some(*key),
+            Through::As(as_host) => Some(as_host),
+            Through::Program => None,
+        }
+    }
+
     fn key(&mut self, key: &Key) -> Result<Shown, String> {
+        let Some(key) = &self.through(key) else { return Ok(self.now()) };
         // a program that was told no and gives the key all the same
         if self.seen.take_if(|s| s == key).is_some() {
             return Ok(self.now());
@@ -587,7 +603,7 @@ impl Desk {
             self.card = None;
         }
         let own = self.own(key);
-        if held(&mut self.shortcut, key, || own.is_some()) {
+        if held(&mut self.shortcut, &self.settings.shortcuts, key, || own.is_some()) {
             self.keys.down(NO_PRESS, self.settings.switching);
             return if let Some(own) = own { self.act(own) } else { Ok(taken(self.now())) };
         }
@@ -618,10 +634,9 @@ impl Desk {
     }
 
     // Shift+Delete with a candidate highlighted, learned or not: let through, it would cut the program's text
-    fn forgets(&self, key: &Key) -> bool {
+    fn forgets(&self) -> bool {
         let now = self.typist.shown_now();
-        let shift = key.states & (COMMANDS | KeyStates::SHIFT) == KeyStates::SHIFT;
-        shift && now.page_cursor >= 0 && !now.candidates.is_empty()
+        now.page_cursor >= 0 && !now.candidates.is_empty()
     }
 
     // English's digit where the text service cannot show the list it would pick from
@@ -642,14 +657,14 @@ impl Desk {
     // the shortcut of a desktop's own that the key presses: Android's keys for quick input are the system's here, and full
     // width's is none
     fn own(&self, key: &Key) -> Option<Own> {
-        let held = key.states & (COMMANDS | KeyStates::SHIFT);
-        let chinese = self.mode();
-        match own_key(key.sym)? {
-            _ if key.up || key.repeat || self.which != Shortcuts::Shift => None,
-            KeySyms::DELETE if self.forgets(key) => Some(Own::Forget),
-            QUICK if held == KeyStates::CTRL | KeyStates::SHIFT => Some(Own::Quick),
-            NEXT if held == KeyStates::CTRL | KeyStates::SHIFT => Some(Own::Next),
-            KeySyms::SPACE if held == KeyStates::SHIFT && chinese && self.rests() => Some(Own::Wide),
+        if key.up || key.repeat || self.which != Shortcuts::Shift {
+            return None;
+        }
+        match self.settings.shortcuts.act(key)? {
+            Act::Forget if self.forgets() => Some(Own::Forget),
+            Act::Quick => Some(Own::Quick),
+            Act::Next => Some(Own::Next),
+            Act::Wide if self.mode() && self.rests() => Some(Own::Wide),
             _ => None,
         }
     }
@@ -820,24 +835,9 @@ enum Own {
     Wide,
 }
 
-const QUICK: i32 = b';' as i32;
-const NEXT: i32 = b'/' as i32;
-
-// the keys of a desktop's own shortcuts, one whether Shift is held still or not
-fn own_key(sym: i32) -> Option<i32> {
-    const COLON: i32 = b':' as i32;
-    const QUESTION: i32 = b'?' as i32;
-    match sym {
-        COLON => Some(QUICK),
-        QUESTION => Some(NEXT),
-        KeySyms::DELETE | KeySyms::SPACE | QUICK | NEXT => Some(sym),
-        _ => None,
-    }
-}
-
 // whether one of them goes no further: a press where `take` says so, its repeats and its release with it
-fn held(shortcut: &mut TakenKey, key: &Key, take: impl FnOnce() -> bool) -> bool {
-    own_key(key.sym).is_some_and(|sym| if key.up { shortcut.up(sym) } else { shortcut.down(sym, key.repeat, take) })
+fn held(shortcut: &mut TakenKey, set: &Bindings, key: &Key, take: impl FnOnce() -> bool) -> bool {
+    set.holds(key).is_some_and(|id| if key.up { shortcut.up(id) } else { shortcut.down(id, key.repeat, take) })
 }
 
 // as a hardware keyboard has it, with no keys of the screen's to say anything on

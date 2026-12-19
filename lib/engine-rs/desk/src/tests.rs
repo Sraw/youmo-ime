@@ -759,7 +759,7 @@ fn another_engine_types_on_for_the_same_programs() {
 fn quick_input_and_full_width_have_keys_of_their_own() {
     let mut r = Room::new("opens");
     let both = KeyStates::CTRL | KeyStates::SHIFT;
-    let open = r.press(1, ':' as i32, both, false);
+    let open = r.press(1, '|' as i32, both, false);
     assert!(open.taken && open.aux.contains("快速输入"), "{open:?}");
     r.tap(1, KeySyms::ESCAPE);
     let wide = r.press(1, KeySyms::SPACE, KeyStates::SHIFT, false);
@@ -772,30 +772,50 @@ fn quick_input_and_full_width_have_keys_of_their_own() {
 }
 
 #[test]
-fn ctrl_shift_slash_goes_to_the_users_next_input_method_and_says_which() {
+fn ctrl_shift_quote_goes_to_the_users_next_input_method_and_says_which() {
     let mut r = Room::new("next");
     r.desk
         .set(settings(r#"{"input_methods": ["engine-pinyin", "engine-wubi", "keyboard-us"], "Prediction": true}"#))
         .unwrap();
     let both = KeyStates::CTRL | KeyStates::SHIFT;
     r.typed(1, "ni");
-    let next = r.press(1, '?' as i32, both, false);
+    let next = r.press(1, '"' as i32, both, false);
     assert!(next.taken && next.tip == "五笔" && next.commit == "ni", "what is typed goes in: {next:?}");
     assert_eq!(r.desk.typist.method(), "engine-wubi");
-    assert_eq!(r.press(1, '/' as i32, both, false).tip, "英文", "{:?}", r.desk.typist.method());
-    assert_eq!(r.press(1, '/' as i32, both, false).tip, "拼音", "round to the first");
-    // the system's Ctrl+Shift stays the system's, and a / alone types
-    assert!(!r.press(1, '/' as i32, KeyStates::CTRL, false).taken || r.desk.typist.method() == "engine-pinyin");
+    assert_eq!(r.press(1, '\'' as i32, both, false).tip, "英文", "{:?}", r.desk.typist.method());
+    assert_eq!(r.press(1, '\'' as i32, both, false).tip, "拼音", "round to the first");
+    // the system's Ctrl+Shift stays the system's, and a ' alone types
+    assert!(!r.press(1, '\'' as i32, KeyStates::CTRL, false).taken || r.desk.typist.method() == "engine-pinyin");
     assert_eq!(r.desk.typist.method(), "engine-pinyin");
     // as the keys come: Ctrl, Shift, the key, and their releases, which are no tap of Shift
     let (ctrl, shift) = (crate::CTRLS[0], SHIFTS[0]);
     r.press(1, ctrl, 0, false);
     r.press(1, shift, KeyStates::CTRL, false);
-    assert_eq!(r.press(1, '?' as i32, both, false).tip, "五笔");
-    r.press(1, '?' as i32, both, true);
+    assert_eq!(r.press(1, '"' as i32, both, false).tip, "五笔");
+    r.press(1, '"' as i32, both, true);
     r.press(1, shift, both, true);
     r.press(1, ctrl, KeyStates::CTRL, true);
     assert_eq!(r.desk.typist.method(), "engine-wubi");
+}
+
+#[test]
+fn the_shortcuts_are_where_the_user_set_them() {
+    let mut r = Room::new("shortcuts-set");
+    let set = r#"{"input_methods": ["engine-pinyin", "engine-wubi"], "desk_shortcuts": "next=Ctrl+Alt+78;marks=Ctrl+Shift+190"}"#;
+    assert!(r.desk.set(settings(set)).unwrap().is_empty());
+    let (both, ctrl_alt) = (KeyStates::CTRL | KeyStates::SHIFT, KeyStates::CTRL | KeyStates::ALT);
+    // Ctrl+Shift+' is the program's now, and the key set is the shortcut, on any layout
+    assert!(!r.press(1, '"' as i32, both, false).taken);
+    assert_eq!(r.desk.typist.method(), "engine-pinyin");
+    let next = r.press(1, 'n' as i32, ctrl_alt, false);
+    assert!(next.taken && next.tip == "五笔", "{next:?}");
+    // Ctrl+. no longer turns the marks, Ctrl+Shift+. does
+    r.press(1, 'n' as i32, ctrl_alt, false);
+    let before = r.desk.typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on;
+    assert!(!r.press(1, '.' as i32, KeyStates::CTRL, false).taken);
+    assert!(r.press(1, '>' as i32, both, false).taken);
+    let after = r.desk.typist.toggles().unwrap().into_iter().find(|t| t.name == "punctuation").unwrap().on;
+    assert_ne!(before, after);
 }
 
 #[test]
@@ -865,11 +885,11 @@ fn a_shortcut_held_is_one_press_and_goes_no_further() {
     let mut r = Room::new("repeats");
     r.shown(1, told(1, false, false));
     let both = KeyStates::CTRL | KeyStates::SHIFT;
-    for (sym, states) in [(KeySyms::SPACE, KeyStates::SHIFT), (':' as i32, both)] {
+    for (sym, states) in [(KeySyms::SPACE, KeyStates::SHIFT), ('|' as i32, both)] {
         let first = r.press(1, sym, states, false);
         assert!(first.taken, "{first:?}");
         // Shift let go before the key is, whose character is then another
-        let later = if sym == KeySyms::SPACE { (sym, 0) } else { (';' as i32, KeyStates::CTRL) };
+        let later = if sym == KeySyms::SPACE { (sym, 0) } else { ('\\' as i32, KeyStates::CTRL) };
         for (sym, states) in [(sym, states), (sym, states), later] {
             let key = Key { sym, states, repeat: true, ..Key::default() };
             assert_eq!(r.say(1, Request::WouldTake { context: 1, key }), Some(Answer::Would(true)));
@@ -901,13 +921,13 @@ fn only_candidates_a_digit_picks_have_numbers() {
     let follow = r.typed(1, "hao ");
     assert!(!follow.candidates.is_empty() && labels(&follow).iter().all(String::is_empty), "{follow:?}");
     assert_eq!(r.typed(1, "1").commit, "1");
-    let quick = r.press(1, ';' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+    let quick = r.press(1, '\\' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
     assert_eq!(labels(&quick), [""], "{quick:?}");
     let some = r.typed(1, "yawn");
     assert_eq!(labels(&some)[0], "1", "{some:?}");
     let picked = r.typed(1, "1");
     assert!(!picked.commit.is_empty() && picked.commit != "1", "{picked:?}");
-    r.press(1, ';' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+    r.press(1, '\\' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
     assert_eq!(r.typed(1, "1").preedit, "1");
 }
 
@@ -1132,7 +1152,7 @@ fn a_secret_field_in_front_is_not_told_of_behind() {
     assert!(r.hello(3, 33), "and on another");
     // nor is English told of as anything else
     r.shown(1, told(7, false, false));
-    r.press(7, QUICK, KeyStates::CTRL | KeyStates::SHIFT, false);
+    r.press(7, '\\' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
     assert_eq!(r.say(2, Request::Menu), menu);
     r.shift(7);
     r.shown(1, told(7, true, false));
@@ -1272,7 +1292,7 @@ fn quick_inputs_adding_opens_the_settings() {
     let mut r = Room::new("desk-quick-add");
     r.shown(1, told(7, false, false));
     let held = KeyStates::CTRL | KeyStates::SHIFT;
-    let open = r.press(7, ';' as i32, held, false);
+    let open = r.press(7, '\\' as i32, held, false);
     let at = open.candidates.iter().position(|c| c.text == "＋添加").unwrap();
     assert_eq!(r.desk.opens_settings(), None);
     r.shown(1, Request::Pick { context: 7, page: open.page, index: at as u32 });

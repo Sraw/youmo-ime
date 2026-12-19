@@ -21,7 +21,7 @@ function strings(file) {
 
 /** Every page's code. */
 export function sources() {
-  const files = ['main.js', 'dom.js', 'door.js', 'text.js', ...readdirSync(at('../ui/pages')).map((f) => `pages/${f}`)];
+  const files = ['main.js', 'dom.js', 'door.js', 'text.js', 'shortcuts.js', ...readdirSync(at('../ui/pages')).map((f) => `pages/${f}`)];
   return files.map((f) => readFileSync(at(`../ui/${f}`), 'utf8')).join('\n');
 }
 

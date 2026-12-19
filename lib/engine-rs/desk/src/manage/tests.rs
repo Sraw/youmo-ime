@@ -153,6 +153,17 @@ fn one_file_is_read_at_a_time_and_one_nobody_waits_for_is_let_go() {
 }
 
 #[test]
+fn the_shortcuts_the_settings_page_sets_are_the_desks_at_once() {
+    let root = scratch("manage-shortcuts");
+    let mut e = Engine::open(&root);
+    assert_eq!(e.is("desk_shortcuts"), json!(""));
+    e.ok(json!({"do": "settings.set", "values": {"desk_shortcuts": "next=Ctrl+Alt+78"}}));
+    let set = &e.desk.as_ref().unwrap().settings().shortcuts;
+    assert_eq!(set.of(crate::bindings::Act::Next).map(|c| c.vk), Some(78));
+    e.close();
+}
+
+#[test]
 fn a_setting_is_set_at_once_and_what_is_not_known_here_stays() {
     let root = scratch("manage-set");
     let stored = r#"{"PageSize": 5, "later": {"a": [1]}, "keyboard_height_percent": 30, "ModelLevel": "Highest"}"#;

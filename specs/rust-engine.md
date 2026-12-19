@@ -573,9 +573,13 @@ per line.
   the program's, in a private one, in one never told of, and in a program the user is not in, nothing is learned. `Mode`
   sets 中 or 英 from outside the keys, but not while a secret field is typed in. The keys a desktop has of its own are
   `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
-  it cuts in a program, and forgets what was learned of it; Ctrl+Shift+; opens quick input, whose keys on Android are
-  the system's here; Shift+Space with nothing typed turns full width. The words that may follow have no numbers, as a
-  digit types itself. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
+  it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
+  the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,
+  Ctrl+Shift+F and the two Unicode keys, is matched by the key's virtual-key code (`wire`'s `Key::vk`; the US layout's for
+  a text service that tells none), not the character, and is the user's to set (`bindings.rs`, the Windows-only setting
+  `desk_shortcuts`): one of the host's set on another key is told to it as its own key, and its own key then goes to the
+  program. The words that may follow have no numbers, as a digit types itself; English's digit picks only where the text
+  service shows the list (`Key::unseen`), else the word goes in as typed and the digit after it. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
   candidates' place until a row ends it, Esc or any other key; a program copies by itself, so the rows that copy are
   left out. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
   one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks; a line of it counts

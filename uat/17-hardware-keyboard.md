@@ -505,9 +505,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：没在打字时按 Shift+空格，按 1；再按 Shift+空格，按 1；按 n i，按 Shift+空格；没在打字时按住 Shift+空格两秒再放开。
 - **预期**：光标下面先说「全角」，打出「１」；再说「半角」，打出「1」；打下一个字时提示就没了；打着 ni 时按，和平常的空格一样上屏，不换全角；按住只换一次，框里没有多出空格。
 
-### HK-W38 [P1] Windows：Ctrl+Shift+; 打开快速输入，Unicode 的两组键
+### HK-W38 [P1] Windows：Ctrl+Shift+\ 打开快速输入，Unicode 的两组键
 - **前提**：B0-Windows。
-- **操作**：按住 Ctrl+Shift+; 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
+- **操作**：按住 Ctrl+Shift+\ 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
 - **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
 
 ### HK-W39 [P1] Windows：放进文字包，好的换上，坏的不换
@@ -656,7 +656,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W60 [P1] Windows：设置窗口只有一个，菜单能打开到前面
 - **前提**：B0-Windows；没导入文字包时也来一遍。
-- **操作**：右键「中」点 **设置…**；窗口盖在别的程序后面时再点一次；快速输入（Ctrl+Shift+;）里什么都不打，鼠标点 **＋添加**。
+- **操作**：右键「中」点 **设置…**；窗口盖在别的程序后面时再点一次；快速输入（Ctrl+Shift+\）里什么都不打，鼠标点 **＋添加**。
 - **预期**：窗口开到最前；第二次还是那一个窗口；＋添加 前面没有数字（这时按数字是打数字），点了打开它的快速输入页。
 
 ### HK-W61 [P1] Windows：设置窗口深浅色、100% 到 200% 都看得清，不联网
@@ -779,11 +779,11 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：首页「学到的词」一行说有读不出来的内容、原文件另存了一份，读得出的词照常出；再打开设置还说，直到引擎重新打开。
 - **Rust**：youmo-desk 的 `manage::tests::learning_that_does_not_read_in_full_is_said_for_as_long_as_the_engine_runs`。
 
-### HK-W83 [P1] Windows：设置里叫「快捷键」，Ctrl+Shift+/ 换幽默的下一个输入法
+### HK-W83 [P1] Windows：设置里叫「快捷键」，Ctrl+Shift+' 换幽默的下一个输入法
 - **前提**：B0-Windows，输入法页开着拼音、五笔、英文。
-- **操作**：打开设置看左边导航和那一页的标题；在记事本里打 `ni` 后按 `Ctrl+Shift+/` 三次。
-- **预期**：导航和标题都是「快捷键」，开关一行是「单按 Shift 切换中英」，表里有 `Ctrl+Shift+/` 换下一个输入法，没有 `Ctrl+Shift`。第一次按 `ni` 先上屏，换到五笔并在光标旁短暂显示「五笔」；接着是「英文」，再回到「拼音」。系统的 `Win+空格`、`Ctrl+Shift` 不受影响。
-- **Rust**：youmo-desk 的 `tests::ctrl_shift_slash_goes_to_the_users_next_input_method_and_says_which`；**JS**：`strings.test.mjs` 的 `a computer has only its own keyboard`。
+- **操作**：打开设置看左边导航和那一页的标题；在记事本里打 `ni` 后按 `Ctrl+Shift+'` 三次。
+- **预期**：导航和标题都是「快捷键」，开关一行是「单按 Shift 切换中英」，「可以改的快捷键」里有 `Ctrl+Shift+'` 换下一个输入法，没有 `Ctrl+Shift`。第一次按 `ni` 先上屏，换到五笔并在光标旁短暂显示「五笔」；接着是「英文」，再回到「拼音」。系统的 `Win+空格`、`Ctrl+Shift` 不受影响。
+- **Rust**：youmo-desk 的 `tests::ctrl_shift_quote_goes_to_the_users_next_input_method_and_says_which`；**JS**：`strings.test.mjs` 的 `a computer has only its own keyboard`。
 
 ### HK-W84 [P1] Windows：联想下一个词默认关
 - **前提**：全新安装，设置没动过。
@@ -890,3 +890,21 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：换成幽默输入法，在聊天框里打 n i h a o，按 2，再打 s h i j i e 按空格。
 - **预期**：编码在聊天框里、候选是游戏画在聊天框旁边的一列，和微软拼音一样；屏幕左上角没有白底小框；数字和空格上屏。不对时截图，并说明是候选没有、还是左上角的框还在。
 - **设备**：手动。
+
+### HK-W102 [P0] Windows：Edge、Chrome 的地址栏里英文的数字照打
+- **前提**：B0-Windows，英文（单按 Shift 切到「英」）。
+- **操作**：在 Edge 里按 `Ctrl+L`，按 t e h 1 2；再在 Chrome 的地址栏里做一遍。
+- **预期**：地址栏里是 `teh12`，数字一个不少；我们的候选条不出现，不盖住浏览器自己的下拉建议。网页里的普通输入框照常出英文候选。
+- **Rust**：youmo-tip 的 `service::tests::a_search_box_is_told_as_an_address_field`（在 Windows 上跑）。
+
+### HK-W103 [P1] Windows：看不到的候选不让数字去选
+- **前提**：B0-Windows，英文；一个候选窗放不出来的地方（框在屏幕外、滚出了视野，或第一个键的位置程序还没给）。
+- **操作**：打 t e h，按 1。
+- **预期**：上屏 `teh1`，不是看不见的第一个候选。候选窗看得见时按 1、2 照常选。
+- **Rust**：youmo-desk 的 `tests::a_digit_picks_from_english_words_only_where_they_are_on_show`。
+
+### HK-W104 [P1] Windows：快捷键能改，按的是键的位置
+- **前提**：B0-Windows，输入法页开着拼音、五笔。
+- **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。记事本里按 `Ctrl+Alt+N`、`Ctrl+Shift+'`。点「全部恢复默认」。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
+- **预期**：`Ctrl+Alt+N` 换到五笔；`Ctrl+Shift+'` 不再换，给了记事本。`Ctrl+.` 说「中英文标点」已经用了它，`Ctrl+空格` 说是 Windows 自己的，`N` 说要带 Ctrl 或 Alt，三次都没改；Esc 不改。恢复默认后 `Ctrl+Shift+'` 又能换。德文键盘上 `Ctrl+Shift+Ä`（美式键盘 `'` 的位置）换输入法。备份里有 `desk_shortcuts`，手机恢复时跳过它。
+- **Rust**：youmo-desk 的 `bindings::tests::a_shortcut_is_its_key_on_any_layout`、`tests::the_shortcuts_are_where_the_user_set_them`；**JS**：`shortcuts.test.mjs`。

@@ -119,9 +119,9 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
     // a computer has no keys on its screen, and gives back what was set of a phone's
     let windows = again("windows", "1", "5");
     let lost: Vec<&String> = android.difference(&windows).collect();
-    // and a computer's own setting, which a phone skips
+    // and a computer's own settings, which a phone skips
     let extra: Vec<&String> = windows.difference(&android).collect();
-    assert!(extra.iter().all(|l| l.contains("desk_english_autocorrect")), "{extra:#?}");
+    assert!(extra.iter().all(|l| l.contains("desk_english_autocorrect") || l.contains("desk_shortcuts")), "{extra:#?}");
     // the phone's defaults of what a computer has its own default for are not taken
     let gone = |l: &String| {
         l.starts_with("file\tclipboard/favorites.json\t")

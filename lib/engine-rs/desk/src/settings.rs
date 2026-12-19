@@ -2,6 +2,7 @@
 //! a setting not in it Android's default; `input_methods` is the enabled ones in order. Kept to what a person may edit
 //! by hand: a line that is wrong is left out and said, and the others hold.
 
+use crate::bindings::{Bindings, DESK_SHORTCUTS};
 use serde_json::{Map, Value as Json};
 use youmo_engine::runtime::im;
 use youmo_settings::schema::{self, Kind, SettingDef, Store, Value, WINDOWS};
@@ -42,6 +43,8 @@ pub struct Settings {
     pub reads: bool,
     /// English corrects a word not in the dictionary as it goes in (自动纠错); off, what was typed goes in.
     pub autocorrect: bool,
+    /// The shortcuts as the user set them.
+    pub shortcuts: Bindings,
     /// What was left out, and why.
     pub wrong: Vec<String>,
 }
@@ -73,6 +76,7 @@ impl Default for Settings {
             font_size: None,
             reads: false,
             autocorrect: false,
+            shortcuts: Bindings::default(),
             wrong: Vec::new(),
         }
     }
@@ -130,6 +134,11 @@ impl Settings {
                 (_, Value::Text(t), NORMAL) => out.theme.normal = Some(t.clone()),
                 (_, Value::Text(t), ORIENTATION) => out.vertical = (t != "Automatic").then(|| t == "Vertical"),
                 (_, Value::Int(n), FONT_SIZE) => out.font_size = u16::try_from(*n).ok(),
+                (_, Value::Text(t), DESK_SHORTCUTS) => {
+                    let (set, wrong) = Bindings::read(t);
+                    out.shortcuts = set;
+                    out.wrong.extend(wrong);
+                }
                 // another platform's, kept for a backup to go back with
                 _ => {}
             }

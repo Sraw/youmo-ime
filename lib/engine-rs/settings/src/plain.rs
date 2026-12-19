@@ -138,6 +138,8 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("learning.auto_backup", Store::App, Kind::Bool, Value::Bool(true), TOUCH),
         // a phone's English always corrects
         plain("desk_english_autocorrect", Store::App, Kind::Bool, Value::Bool(false), WINDOWS_ONLY),
+        // a computer's shortcuts the user set, `id=Ctrl+Shift+222;…` by virtual-key code; empty: the defaults
+        plain("desk_shortcuts", Store::App, Kind::Text(TextRule::Free), text(""), WINDOWS_ONLY),
         plain("learning.voice_ask_remember", Store::App, Kind::Bool, Value::Bool(true), NOT_IOS),
         plain(
             "learning.voice_ask_shown",
