@@ -2022,6 +2022,7 @@ def kb379(d):
 
 case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)
 case("KB-381", platforms="harmony", needs="harmonyunit:FieldHarness 的 addressFieldsTypeChinese")(lambda d: None)
+case("KB-386", platforms="harmony", needs="harmonyunit:FieldHarness 的 arkUiEmailStartsInEnglish")(lambda d: None)
 
 
 # the HarmonyOS testbed's fields (uat/TESTBED-harmony.md): what each input method types there, and the keys that commit

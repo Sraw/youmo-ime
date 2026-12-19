@@ -1204,13 +1204,13 @@
 - **前提**：B0，鸿蒙；输入法里加上双拼。
 - **操作**：在网址框（回车是「前往」）里打 nihao 空格；到邮箱框打 women 空格；回网址框，点 中/英 切到英文打 helo 空格，再点 中/英 切到双拼打 w o m f 空格（women，自然码和小鹤一样）。
 - **预期**：网址框里是「你好helo 我们」，邮箱框里是「我们」：拼音、双拼在网址、邮箱框里和普通框一样出候选、上屏汉字（同安卓）；英文在这两种框里按键直接上屏，不提示单词、不改。（0.7.3 鸿蒙版把网址、邮箱框当纯输入框，拼音、双拼都只打出字母，点 中/英 也换不过来；网页里 `type=url` 的搜索框和有的浏览器地址栏就是网址框。）
-- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeChinese；系统浏览器搜索栏在模拟器上截图看过。真的 ArkUI 邮箱框（`InputType.Email`）自己滤掉汉字，见 KB-382。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeChinese；系统浏览器搜索栏在模拟器上截图看过。真的 ArkUI 邮箱框（`InputType.Email`）自己滤掉汉字，键盘在那里先用英文，见 KB-386。
 
 ### KB-382 [P1] 鸿蒙：应用自己改写文字的框里打拼音、双拼、五笔、笔画
 - **前提**：B0，鸿蒙；输入法里加上双拼、五笔、笔画；输入测试台。
 - **操作**：用拼音（nihao）、双拼（n i h c，自然码）、五笔（w q v b）、笔画（丿丨丿乛丨丿丶）各打一遍再点空格，框依次是「输入类型」页的 text、url、user_name，「长度和过滤」页的 han_only（只许汉字）、max10，「应用行为」页的 upper（应用转大写）、address（地址栏补全）、settext_echo（每次设回同样文字），「聊天」页的 chat_clear，「回车动作」页的 ime_search。
 - **预期**：每个框都出候选、码行不进框，空格后框里是首选（拼音、双拼「你好」，五笔「您好」，笔画「你」）；han_only 不吃掉码行里的字母，upper 的改写不冲掉码行。
-- **鸿蒙**：email 框（`InputType.Email`）例外：ArkUI 只收字母、数字和 `@ . _ - +` 一类，汉字框自己丢掉（键盘以为上屏了，接着出联想）；网页里的 email 框收汉字。
+- **鸿蒙**：email 框（`InputType.Email`）例外：ArkUI 只收字母、数字和 `@ . _ - +` 一类，汉字框自己丢掉（键盘以为上屏了，接着出联想），所以键盘在这种框里先用英文（KB-386）；网页里的 email 框收汉字。
 
 ### KB-383 [P1] 鸿蒙：地址栏补全选中补上的部分，接着打的字替换选区
 - **前提**：B0-英文，鸿蒙；输入测试台「应用行为」页的 address 框（打的字是 www.baidu.com、www.bilibili.com 的开头就补全，补上的部分选中）。
@@ -1226,3 +1226,9 @@
 - **前提**：B0，鸿蒙；输入测试台「自绘框」页。
 - **操作**：点 terminal；打 nihao 空格；点 ⌫；点回车。
 - **预期**：键盘出来；应用收到 `insertText`「你好」、`deleteLeft` 后是「你」、回车是 `sendFunctionKey`。
+
+### KB-386 [P1] 鸿蒙：App 自己的邮箱框先用英文，中/英 能切回中文；网页的邮箱框不变
+- **前提**：B0，鸿蒙；输入法里有英文；输入测试台。
+- **操作**：在「输入类型」页的 email 框（ArkUI `InputType.Email`）打 ab；点 中/英，打 nihao 空格；到「网页」页的 w_email 打 nihao 空格；再回 email 框，然后点 text 框。
+- **预期**：email 框一进去就是英文键盘，ab 直接上屏；点 中/英 后是拼音，出候选（这种框自己丢掉汉字，框里只剩 ab）；网页的 w_email 不变，还是拼音、收到「你好」；再进 email 框又是英文，离开到 text 框回到拼音。（ArkUI 的邮箱框只收字母、数字和 `@ . _ - +`，以前拼音照常出候选，选了框里却没字；网页的框不告诉键盘它属于哪个 ability，靠这个分开。）
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.arkUiEmailStartsInEnglish；测试台的 email 框在模拟器上截图看过。

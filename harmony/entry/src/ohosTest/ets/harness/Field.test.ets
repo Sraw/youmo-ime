@@ -117,5 +117,37 @@ export default function fieldHarnessTest() {
       expect(offered).assertEqual(0);
       expect(texts).assertEqual('你好helo 我们|我们|baidu.comni/|nihao');
     }));
+    // ArkUI's email field drops Chinese put in: it starts in English, 中/英 still goes to 拼音; a web page's email field
+    // (no ability told) keeps the input method, and the next field is back on 拼音
+    // @Uat("KB-386")
+    it('arkUiEmailStartsInEnglish', 0, async () => harnessCase('FieldHarness/arkUiEmailStartsInEnglish', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const ims: string[] = [];
+      const email = new FakeField(inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED,
+        'EntryAbility');
+      h.switchField(email);
+      ims.push(Typing.shown.im);
+      h.type('ab');
+      h.tap('lang');
+      h.settle();
+      ims.push(Typing.shown.im);
+      h.type('nihao');
+      h.tap('space');
+      h.settle();
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL));
+      ims.push(Typing.shown.im);
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED,
+        'EntryAbility'));
+      ims.push(Typing.shown.im);
+      const text = new FakeField();
+      h.switchField(text);
+      ims.push(Typing.shown.im);
+      h.type('women');
+      h.tap('space');
+      h.settle();
+      const seen = `${ims.join(',')}|${email.text}|${text.text}`;
+      h.close();
+      expect(seen).assertEqual('keyboard-us,engine-pinyin,engine-pinyin,keyboard-us,engine-pinyin|ab你好|我们');
+    }));
   });
 }

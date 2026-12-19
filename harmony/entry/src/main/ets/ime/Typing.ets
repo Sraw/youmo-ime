@@ -215,6 +215,12 @@ const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethod
 // the address keys' marks (KeyboardActs' ADDRESS_ROLES) that may follow a word half typed
 const ADDRESS_MARKS: string[] = ['/', '@', '.', '*'];
 
+// ArkUI's email field (InputType.Email) keeps only letters, digits and @ . _ - +: the Chinese put in is dropped, so it
+// starts in English, the user free to switch. A web page's email field takes Chinese: ArkWeb tells no ability
+function dropsChinese(attribute: inputMethodEngine.EditorAttribute | undefined): boolean {
+  return attribute?.inputPattern === inputMethodEngine.PATTERN_EMAIL && (attribute.abilityName ?? '') !== '';
+}
+
 // in what the keyboard reads of them
 function attributesSame(a: inputMethodEngine.EditorAttribute | undefined, b: inputMethodEngine.EditorAttribute): boolean {
   return a !== undefined && a.inputPattern === b.inputPattern && a.enterKeyType === b.enterKeyType &&
@@ -332,6 +338,8 @@ export class Typing {
   private static context: common.Context | undefined = undefined;
   // the input method the engine types with
   private static engineIm: string = PINYIN;
+  // an ArkUI email field put English in place of these (the input method, then 🌐's previous): back after it if still English
+  private static beforeEmail: (string | null)[] | undefined = undefined;
 
   static setFiles(filesDir: string, resources: resourceManager.ResourceManager): void {
     Typing.filesDir = filesDir;
@@ -892,6 +900,7 @@ export class Typing {
     Typing.plainField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
     Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
     Typing.addressField = fieldAmong(attribute?.inputPattern, ADDRESS_PATTERNS);
+    Typing.emailInEnglish(dropsChinese(attribute));
     Typing.tellWordHints();
     Typing.edit(() => Typing.editing.startCode(Typing.passwordField, Typing.plainField,
       attribute?.isTextPreviewSupported ?? false));
@@ -1685,6 +1694,30 @@ export class Typing {
       TouchGuide.announce(nameOf(Typing.shown.im));
     }
   }
+
+  // dropsChinese's field in English; the next field back on the user's input method unless they switched there
+  private static emailInEnglish(here: boolean): void {
+    const before = Typing.beforeEmail;
+    if (here && before !== undefined && Typing.english()) {
+      return;
+    }
+    Typing.beforeEmail = undefined;
+    let changed = false;
+    if (before !== undefined && Typing.english() && before[0] !== null) {
+      Typing.methods.choose(before[0]);
+      Typing.methods.restorePrevious(before[1]);
+      changed = true;
+    }
+    if (here && !Typing.english() && Typing.methods.enabled().includes(ENGLISH)) {
+      Typing.beforeEmail = [Typing.methods.current(), Typing.methods.previous()];
+      Typing.methods.choose(ENGLISH);
+      changed = true;
+    }
+    if (changed) {
+      Typing.useMethod();
+    }
+  }
+
   private static keepPrevious(): void {
     const now = Typing.methods.previous() ?? '';
     if (Typing.previousMethod === undefined || now === Typing.previousMethod) {

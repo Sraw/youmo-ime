@@ -16,9 +16,10 @@ export class FakeField implements Field {
   readonly told: number[][] = [];
   private readonly attribute: inputMethodEngine.EditorAttribute;
 
+  // ability: the page's ability, as an ArkUI field tells it (a web page's tells none)
   constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
-    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED) {
-    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false };
+    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '') {
+    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false, abilityName: ability };
   }
 
   private moved(start: number, end: number): void {
