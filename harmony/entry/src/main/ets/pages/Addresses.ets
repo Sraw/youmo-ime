@@ -6,13 +6,10 @@ import {
   addressesRemembered, addressSuffixEntry, addressSuffixes, addressSuffixesDefault, forgetAddresses, RememberedAddress
 } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { BLUE, GREY, INSETS, LINE, PageBar, RED, SOFT } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
-const LINE = '#D0D7DE';
 const EMAIL_KEY = 'address_email_suffixes';
 const URL_KEY = 'address_url_suffixes';
 const REMEMBER_KEY = 'address_remember';
@@ -189,7 +186,6 @@ struct AddressesPage {
   page() {
     Scroll() {
       Column() {
-        Text('网址和邮箱').fontSize(24).fontWeight(FontWeight.Bold)
         Text('按列表的顺序显示在候选栏，用得多的排前面。在列表里向左滑动一项删掉，拖动一项调顺序').fontSize(13).fontColor(GREY)
           .margin({ top: 8, bottom: 8 })
         if (!this.s.appOk) {
@@ -308,20 +304,28 @@ struct AddressesPage {
 
   @Builder
   dragged(i: number) {
-    Text(this.shown(this.list()[i] ?? '')).fontSize(17).padding(12).backgroundColor('#F6F8FA').borderRadius(8)
+    Text(this.shown(this.list()[i] ?? '')).fontSize(17).padding(12).backgroundColor(SOFT).borderRadius(8)
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.editing.length > 0) {
-        this.suffixes()
-      } else {
-        this.page()
+    Column() {
+      PageBar({ title: '网址和邮箱', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.editing.length > 0) {
+          this.suffixes()
+        } else {
+          this.page()
+        }
       }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 }

@@ -10,12 +10,10 @@ import {
   RareRowItem, RareSaves, RareStore
 } from '../common/RareChars';
 import { SettingsStore, Writer } from '../common/Settings';
+import { BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 const CELL_WIDTH = 48;
 const CELL_HEIGHT = 56;
 const LETTERS_WIDTH = 24;
@@ -382,9 +380,10 @@ struct RareCharsPage {
         .width(20)
         .height(20)
         .borderRadius(4)
-        .backgroundColor(g.held === 0 ? Color.Transparent : BLUE)
-        .border({ width: 2, color: g.held === 0 ? GREY : BLUE })
-      Text(`已屏蔽 ${grouped(g.held)}/${grouped(g.total)}`).fontSize(13).fontColor(GREY)
+        .backgroundColor(g.held === 0 ? Color.Transparent : this.state?.on === true ? BLUE : GREY)
+        .border({ width: 2, color: g.held === 0 || this.state?.on !== true ? GREY : BLUE })
+      // off, the groups keep what they would hold: said as the choice it is, not as held
+      Text(`${this.state?.on === true ? '已屏蔽' : '打开后屏蔽'} ${grouped(g.held)}/${grouped(g.total)}`).fontSize(13).fontColor(GREY)
     }
     .height(48)
     .opacity(this.editable(true) ? 1 : OFF_OPACITY)
@@ -400,7 +399,7 @@ struct RareCharsPage {
       Column({ space: 4 }) {
         Row() {
           Text(rareName(g.level)).fontSize(18).fontWeight(FontWeight.Medium).layoutWeight(1)
-          Text('›').fontSize(20).fontColor(GREY)
+          Chevron()
         }
         .width('100%')
         Text(rareAbout(g.level)).fontSize(13).fontColor(GREY)
@@ -409,7 +408,7 @@ struct RareCharsPage {
       .alignItems(HorizontalAlign.Start)
       .width('100%')
       .accessibilityGroup(true)
-      .accessibilityText(`${rareName(g.level)}，${grouped(g.total)} 个，已屏蔽 ${grouped(g.held)}`)
+      .accessibilityText(`${rareName(g.level)}，${grouped(g.total)} 个，${this.state?.on === true ? '已屏蔽' : '打开后屏蔽'} ${grouped(g.held)}`)
       .accessibilityDescription('查看这一组的字')
       .onClick(() => this.open(g.level))
       .id(`rare-group-${g.level}`)
@@ -419,7 +418,7 @@ struct RareCharsPage {
     .width('100%')
     .padding({ left: 16, right: 16, top: 12 })
     .borderRadius(12)
-    .border({ width: 1, color: '#D0D7DE' })
+    .border({ width: 1, color: LINE })
   }
 
   @Builder
@@ -528,85 +527,93 @@ struct RareCharsPage {
   }
 
   build() {
-    Stack({ alignContent: Alignment.Bottom }) {
-      Column() {
-        Row({ space: 16 }) {
-          Text(this.opened.length > 0 ? rareName(this.opened) : '生僻字屏蔽').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
-          if (this.editable(false)) {
-            Text('撤销')
-              .fontSize(15)
-              .fontColor(BLUE)
-              .opacity(this.state?.canUndo === true ? 1 : 0.38)
-              .enabled(this.state?.canUndo === true)
-              .onClick(() => this.undo())
-              .id('rare-undo')
-            Text('恢复默认').fontSize(15).fontColor(BLUE).onClick(() => this.reset()).id('rare-reset')
+    Column() {
+      PageBar({ title: this.opened.length > 0 ? rareName(this.opened) : '生僻字屏蔽', onBack: () => this.onBackPress() })
+      Stack({ alignContent: Alignment.Bottom }) {
+        Column() {
+          Row({ space: 16 }) {
+            Blank()
+            if (this.editable(false)) {
+              Text('撤销')
+                .fontSize(15)
+                .fontColor(BLUE)
+                .opacity(this.state?.canUndo === true ? 1 : 0.38)
+                .enabled(this.state?.canUndo === true)
+                .onClick(() => this.undo())
+                .id('rare-undo')
+              Text('恢复默认').fontSize(15).fontColor(BLUE).onClick(() => this.reset()).id('rare-reset')
+            }
           }
-        }
-        .width('100%')
-        if (this.warning.length > 0) {
-          Text(this.warning).fontSize(13).fontColor(RED).backgroundColor('#FFEBE9').padding(8).borderRadius(6).id('rare-warning')
-          if (this.gone) {
-            Button('新建空的设置文件').margin({ top: 8 }).onClick(() => this.restart()).id('rare-restart')
+          .width('100%')
+          if (this.warning.length > 0) {
+            Text(this.warning).fontSize(13).fontColor(RED).backgroundColor(DANGER_FILL).padding(8).borderRadius(6).id('rare-warning')
+            if (this.gone) {
+              Button('新建空的设置文件').margin({ top: 8 }).onClick(() => this.restart()).id('rare-restart')
+            }
           }
-        }
-        if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的生僻字屏蔽。')
-            .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
-            .padding(8)
-            .borderRadius(6)
-            .id('rare-no-group')
-        }
-        if (this.status.length > 0) {
-          Text(this.status).fontSize(15).margin(16).id('rare-status')
-        } else if (this.state !== undefined) {
-          if (this.opened.length > 0) {
-            ForEach(this.state.groups.filter((g: RareGroupItem) => g.level === this.opened), (g: RareGroupItem) => {
-              this.box(g)
-              Text(rareNotes(g, this.editable(false) && this.state?.on === false)).fontSize(13).fontColor(GREY).id('rare-notes')
-            }, (g: RareGroupItem) => `${g.level} ${g.held} ${this.state?.on}`)
-            this.list()
-          } else {
-            this.top()
-            if (this.query.trim().length > 0) {
+          if (this.store !== undefined && !this.store.shared) {
+            Text('读不到和键盘共用的数据目录，键盘看不到这里的生僻字屏蔽。')
+              .fontSize(13)
+              .fontColor(HINT_TEXT)
+              .backgroundColor(HINT_FILL)
+              .padding(8)
+              .borderRadius(6)
+              .id('rare-no-group')
+          }
+          if (this.status.length > 0) {
+            Text(this.status).fontSize(15).margin(16).id('rare-status')
+          } else if (this.state !== undefined) {
+            if (this.opened.length > 0) {
+              ForEach(this.state.groups.filter((g: RareGroupItem) => g.level === this.opened), (g: RareGroupItem) => {
+                this.box(g)
+                Text(rareNotes(g, this.editable(false) && this.state?.on === false)).fontSize(13).fontColor(GREY).id('rare-notes')
+              }, (g: RareGroupItem) => `${g.level} ${g.held} ${this.state?.on}`)
               this.list()
             } else {
-              Scroll() {
-                Column({ space: 12 }) {
-                  ForEach(this.state.groups, (g: RareGroupItem) => {
-                    this.card(g)
-                  }, (g: RareGroupItem) => `${g.level} ${g.held} ${this.state?.on}`)
+              this.top()
+              if (this.query.trim().length > 0) {
+                this.list()
+              } else {
+                Scroll() {
+                  Column({ space: 12 }) {
+                    ForEach(this.state.groups, (g: RareGroupItem) => {
+                      this.card(g)
+                    }, (g: RareGroupItem) => `${g.level} ${g.held} ${this.state?.on}`)
+                  }
+                  .padding({ top: 12, bottom: 24 })
                 }
-                .padding({ top: 12, bottom: 24 })
+                .align(Alignment.Top)
+                .layoutWeight(1)
               }
-              .align(Alignment.Top)
-              .layoutWeight(1)
             }
           }
         }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .padding({ left: 24, right: 24, top: 24 })
-      .constraintSize({ maxWidth: MAX_WIDTH })
-      .width('100%')
-      .height('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 24, right: 24, top: 24 })
+        .constraintSize({ maxWidth: MAX_WIDTH })
+        .width('100%')
+        .height('100%')
 
-      if (this.said.length > 0) {
-        Row() {
-          Text(this.said).fontSize(14).fontColor(Color.White).layoutWeight(1)
-          Text('撤销').fontSize(14).fontColor('#79C0FF').padding(8).onClick(() => this.undo()).id('rare-said-undo')
+        if (this.said.length > 0) {
+          Row() {
+            Text(this.said).fontSize(14).fontColor(Color.White).layoutWeight(1)
+            Text('撤销').fontSize(14).fontColor('#79C0FF').padding(8).onClick(() => this.undo()).id('rare-said-undo')
+          }
+          .backgroundColor('#24292F')
+          .borderRadius(8)
+          .padding({ left: 16, right: 8, top: 4, bottom: 4 })
+          .margin(16)
+          .id('rare-said')
         }
-        .backgroundColor('#24292F')
-        .borderRadius(8)
-        .padding({ left: 16, right: 8, top: 4, bottom: 4 })
-        .margin(16)
-        .id('rare-said')
       }
+      .width('100%')
+      .layoutWeight(1)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

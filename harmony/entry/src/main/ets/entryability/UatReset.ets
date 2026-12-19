@@ -4,7 +4,7 @@
 // theme the keyboard ended drawing twice in a row (`--ps uat theme-ended --ps theme user:<id>`), as a crafted font would end it.
 // `voice-pack`: the voice pack hdc put in the app's files (voice.youmopack) imported into the data group; `voice-clip`: the
 // recording there (clip.wav, 16 kHz mono) what the keyboard's microphone hears from then on, `voice-clip-off` no more.
-import { common, Want } from '@kit.AbilityKit';
+import { common, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import BuildProfile from 'BuildProfile';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
@@ -81,6 +81,24 @@ export async function uatDo(context: common.Context, want: Want): Promise<string
 }
 
 /** The app's window turned (`--ps uat landscape`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
+/** `--ps uat look --ps dark on|off|system --ps font <scale>`: the app's colours and text size as the system's would set
+ *  them, for the screenshots of dark mode and large text (the system's own switches are pages of its settings app). */
+export function uatLook(want: Want, context: common.UIAbilityContext): void {
+  if (!asks(want, 'look')) {
+    return;
+  }
+  const app = context.getApplicationContext();
+  const dark = want.parameters?.['dark'] as string | undefined;
+  if (dark !== undefined) {
+    app.setColorMode(dark === 'on' ? ConfigurationConstant.ColorMode.COLOR_MODE_DARK :
+      dark === 'off' ? ConfigurationConstant.ColorMode.COLOR_MODE_LIGHT : ConfigurationConstant.ColorMode.COLOR_MODE_NOT_SET);
+  }
+  const font = Number(want.parameters?.['font'] ?? NaN);
+  if (!Number.isNaN(font)) {
+    app.setFontSizeScale(font);
+  }
+}
+
 export function uatTurn(want: Want, stage: window.WindowStage | undefined): void {
   const landscape = asks(want, 'landscape');
   if (landscape || asks(want, 'portrait')) {

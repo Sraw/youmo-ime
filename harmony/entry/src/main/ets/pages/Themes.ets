@@ -18,11 +18,10 @@ import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
 import { IconData, NoAssets, PaintAssets } from '../ime/scene/ScenePainter';
 import { ThemeFiles } from '../ime/scene/ThemeFiles';
+import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/';
 // the hashes of the layouts themes made, so an import writes over none the user changed
 const MADE_LAYOUTS = 'theme-layouts.json';
@@ -258,7 +257,7 @@ struct ThemesPage {
     try {
       const r = await this.getUIContext().getPromptAction().showActionMenu({
         title: title,
-        buttons: items.map((t: string) => { const b: promptAction.Button = { text: t, color: t === '删除' ? '#CF222E' : BLUE }; return b; }) as [promptAction.Button]
+        buttons: items.map((t: string) => { const b: promptAction.Button = { text: t, color: t === '删除' ? RED : BLUE }; return b; }) as [promptAction.Button]
       });
       return r.index;
     } catch (e) {
@@ -467,7 +466,7 @@ struct ThemesPage {
         Row({ space: 12 }) {
           Blank()
           if (sheet.no.length > 0) {
-            Button(sheet.no).backgroundColor(GREY).onClick(() => this.close(false)).id('theme-sheet-no')
+            Button(sheet.no).buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.close(false)).id('theme-sheet-no')
           }
           Button(sheet.ok).onClick(() => this.close(true)).id('theme-sheet-ok')
         }
@@ -507,7 +506,7 @@ struct ThemesPage {
       .height(72)
       .borderRadius(6)
       .clip(true)
-      .border({ width: 2, color: used.length > 0 ? BLUE : '#D0D7DE', radius: 6 })
+      .border({ width: 2, color: used.length > 0 ? BLUE : LINE, radius: 6 })
       Text(c.label).fontSize(13).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       Text(used.length > 0 ? used : c.paired ? '' : c.dark ? '无浅色' : '无深色').fontSize(11).fontColor(GREY).height(16)
     }
@@ -521,63 +520,70 @@ struct ThemesPage {
   }
 
   build() {
-    Stack({ alignContent: Alignment.BottomEnd }) {
-      Column() {
-        Text('主题').fontSize(28).fontWeight(FontWeight.Bold)
-        Text('点一个就用它；长按导入的主题可以看信息、导出、删除。改动在下次打开键盘时生效。')
-          .fontSize(13)
-          .fontColor(GREY)
-          .margin({ top: 4, bottom: 8 })
-        if (this.unread.length > 0) {
-          Text(this.unread).fontSize(13).fontColor('#CF222E').backgroundColor('#FFEBE9').padding(8).borderRadius(6).id('themes-unread')
-        }
-        if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的主题。')
-            .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
-            .padding(8)
-            .borderRadius(6)
-            .margin({ bottom: 8 })
-        }
+    Column() {
+      PageBar({ title: '主题', onBack: () => this.onBackPress() })
+      Stack({ alignContent: Alignment.BottomEnd }) {
         Column() {
-          if (this.shownTheme !== undefined) {
-            LayoutPreview({ layout: this.qwerty, theme: this.shownTheme, dark: this.shownDark, icons: this.icons, assets: this.assets })
+          Text('点一个就用它；长按导入的主题可以看信息、导出、删除。改动在下次打开键盘时生效。')
+            .fontSize(13)
+            .fontColor(GREY)
+            .margin({ top: 4, bottom: 8 })
+          if (this.unread.length > 0) {
+            Text(this.unread).fontSize(13).fontColor(RED).backgroundColor(DANGER_FILL).padding(8).borderRadius(6).id('themes-unread')
           }
-        }
-        .height(190)
-        .margin({ bottom: 12 })
-        Scroll() {
-          Flex({ wrap: FlexWrap.Wrap }) {
-            ForEach(this.cards, (c: ThemeCard) => {
-              this.card(c, this.darkOf(c), this.usedAs(c))
-            }, (c: ThemeCard) => `${c.name} ${c.stamp} ${this.darkOf(c)} ${this.usedAs(c)}`)
+          if (this.store !== undefined && !this.store.shared) {
+            Text('读不到和键盘共用的数据目录，键盘看不到这里的主题。')
+              .fontSize(13)
+              .fontColor(HINT_TEXT)
+              .backgroundColor(HINT_FILL)
+              .padding(8)
+              .borderRadius(6)
+              .margin({ bottom: 8 })
           }
-          .padding({ bottom: 96 })
+          Column() {
+            if (this.shownTheme !== undefined) {
+              LayoutPreview({ layout: this.qwerty, theme: this.shownTheme, dark: this.shownDark, icons: this.icons, assets: this.assets })
+            }
+          }
+          .height(190)
+          .margin({ bottom: 12 })
+          Scroll() {
+            Flex({ wrap: FlexWrap.Wrap }) {
+              ForEach(this.cards, (c: ThemeCard) => {
+                this.card(c, this.darkOf(c), this.usedAs(c))
+              }, (c: ThemeCard) => `${c.name} ${c.stamp} ${this.darkOf(c)} ${this.usedAs(c)}`)
+            }
+            .padding({ bottom: 96 })
+          }
+          .layoutWeight(1)
+          .align(Alignment.Top)
         }
-        .layoutWeight(1)
-        .align(Alignment.Top)
-      }
-      .alignItems(HorizontalAlign.Start)
-      .padding({ left: 24, right: 24, top: 24 })
-      .width('100%')
-      .height('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 24, right: 24, top: 24 })
+        .width('100%')
+        .height('100%')
 
-      if (this.unread.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
-          this.add();
-        }).id('themes-add')
+        if (this.unread.length === 0) {
+          Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
+            this.add();
+          }).id('themes-add')
+        }
+        Canvas(this.trialCtx).width(1).height(1).position({ x: 0, y: 0 }).hitTestBehavior(HitTestMode.Transparent)
+        if (this.busy) {
+          LoadingProgress().width(48).height(48).position({ x: '50%', y: '50%' }).markAnchor({ x: 24, y: 24 })
+        }
+        ForEach(this.sheet === undefined ? [] : [this.sheet], (sheet: Sheet) => {
+          this.over(sheet)
+        }, (sheet: Sheet) => `${sheet.title} ${sheet.text}`)
       }
-      Canvas(this.trialCtx).width(1).height(1).position({ x: 0, y: 0 }).hitTestBehavior(HitTestMode.Transparent)
-      if (this.busy) {
-        LoadingProgress().width(48).height(48).position({ x: '50%', y: '50%' }).markAnchor({ x: 24, y: 24 })
-      }
-      ForEach(this.sheet === undefined ? [] : [this.sheet], (sheet: Sheet) => {
-        this.over(sheet)
-      }, (sheet: Sheet) => `${sheet.title} ${sheet.text}`)
+      .width('100%')
+      .layoutWeight(1)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

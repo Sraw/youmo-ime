@@ -2,10 +2,10 @@
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Credit, CreditSection, creditsOf, paragraphs } from '../common/Credits';
+import { BLUE, GREY, INSETS, PageBar } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
 
 @Entry
 @ComponentV2
@@ -34,15 +34,12 @@ struct Licenses {
 
   @Builder
   heading(title: string) {
-    Text(title).fontSize(14).fontColor('#0969DA').fontWeight(FontWeight.Medium).margin({ top: 16, bottom: 4 })
+    Text(title).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 16, bottom: 4 })
   }
 
   @Builder
   list() {
     List() {
-      ListItem() {
-        Text('开源软件许可').fontSize(28).fontWeight(FontWeight.Bold)
-      }
       if (this.failed) {
         ListItem() {
           Text('读不到').fontSize(15)
@@ -109,14 +106,22 @@ struct Licenses {
   }
 
   build() {
-    Stack() {
-      this.list()
-      if (this.open !== undefined) {
-        this.licence(this.open)
+    Column() {
+      PageBar({ title: '开源软件许可', onBack: () => this.onBackPress() })
+      Stack() {
+        this.list()
+        if (this.open !== undefined) {
+          this.licence(this.open)
+        }
       }
+      .width('100%')
+      .layoutWeight(1)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

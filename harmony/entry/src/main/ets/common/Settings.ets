@@ -26,6 +26,7 @@ import { AUTO_BACKUP, BACKUP_ANSWER, BACKUP_ASK } from './KeptBackups';
 
 import { FxSettings, PET_ACTIONS, PET_SPOTS } from './FxSettings';
 import { SizeStyle } from './SizeStyle';
+import { dateText } from './Dates';
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 // the app data group both the app and the extension name, as AGC assigned it to this app (it chooses the id); module.json5
@@ -782,7 +783,7 @@ export function clearMessage(all: boolean): string {
 // 清空学到的's summary on the settings page
 export function clearStatus(s: Settings, shared: boolean): string {
   if (!shared) {
-    return '这个安装包没有应用数据组，键盘收不到清空请求';
+    return '读不到和键盘共用的数据目录，键盘收不到清空请求';
   }
   if (s.clearAsked.length > 0 && s.clearAsked !== s.clearDone) {
     if (s.clearNot === `${s.clearAsked}|failed`) {
@@ -802,7 +803,7 @@ export function clearStatus(s: Settings, shared: boolean): string {
   if (s.clearAsked.length > 0 && s.clearNot === `${s.clearAsked}|export`) {
     return '导出没成，所以什么都没清：可以重新导出，或者再点一次清空';
   }
-  return s.clearedAt > 0 ? `已清空（${new Date(s.clearedAt).toLocaleString()}）` : '学到的顺序和次数；你的词、固定、屏蔽都留下';
+  return s.clearedAt > 0 ? `已清空（${dateText(s.clearedAt)}）` : '学到的顺序和次数；你的词、固定、屏蔽都留下';
 }
 
 // one process's preferences files, as @kit.ArkData's: they throw as it does

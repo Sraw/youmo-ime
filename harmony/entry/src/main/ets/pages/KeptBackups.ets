@@ -7,11 +7,10 @@ import {
   answerOf, askedAgain, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus, backupTime,
   DELETE, deleteQuestion, KeptRow, opsLeft, RESTORE, restoreQuestion, resultsSaid, REVERT, revertQuestion
 } from '../common/KeptBackups';
+import { BLUE, DANGER_FILL, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
 
 @Entry
 @ComponentV2
@@ -70,7 +69,7 @@ struct KeptBackupsPage {
   private async picked(b: KeptRow): Promise<void> {
     try {
       const what = await this.getUIContext().getPromptAction().showActionMenu({
-        title: backupTime(b.time), buttons: [{ text: '恢复', color: BLUE }, { text: '删除', color: '#CF222E' }]
+        title: backupTime(b.time), buttons: [{ text: '恢复', color: BLUE }, { text: '删除', color: RED }]
       });
       const restore: BackupOp = { id: 0, op: RESTORE, name: b.name };
       const remove: BackupOp = { id: 0, op: DELETE, name: b.name };
@@ -92,71 +91,79 @@ struct KeptBackupsPage {
 
   build() {
     Column() {
-      Text('学习备份').fontSize(28).fontWeight(FontWeight.Bold)
-      Text(backupsStatus(this.asked, this.answer))
-        .fontSize(13)
-        .fontColor(GREY)
-        .margin({ top: 4, bottom: 8 })
-        .id('backups-status')
-      ForEach(resultsSaid(this.asked, this.answer), (line: string) => {
-        Text(line).fontSize(13).fontColor(BLUE).margin({ bottom: 4 })
-      }, (line: string, i: number) => `${i}:${line}`)
-      if (!this.s.appOk || !this.s.imeOk) {
-        Text('没能读出设置，这里先不能改。稍后重新打开这一页。')
+      PageBar({ title: '学习备份' })
+      Column() {
+        Text(backupsStatus(this.asked, this.answer))
           .fontSize(13)
-          .fontColor('#CF222E')
-          .backgroundColor('#FFEBE9')
-          .padding(8)
-          .borderRadius(6)
-          .id('backups-unreadable')
-      }
-      Column({ space: 2 }) {
-        Text('退回恢复前').fontSize(16).fontColor(this.canRevert() ? '#1F2328' : GREY)
-        Text('整份换回上次恢复前的样子').fontSize(13).fontColor(GREY)
+          .fontColor(GREY)
+          .margin({ top: 4, bottom: 8 })
+          .id('backups-status')
+        ForEach(resultsSaid(this.asked, this.answer), (line: string) => {
+          Text(line).fontSize(13).fontColor(BLUE).margin({ bottom: 4 })
+        }, (line: string, i: number) => `${i}:${line}`)
+        if (!this.s.appOk || !this.s.imeOk) {
+          Text('没能读出设置，这里先不能改。稍后重新打开这一页。')
+            .fontSize(13)
+            .fontColor(RED)
+            .backgroundColor(DANGER_FILL)
+            .padding(8)
+            .borderRadius(6)
+            .id('backups-unreadable')
+        }
+        Column({ space: 2 }) {
+          Text('退回恢复前').fontSize(16).fontColor(this.canRevert() ? TEXT : GREY)
+          Text('整份换回上次恢复前的样子').fontSize(13).fontColor(GREY)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.canRevert())
+        .onClick(() => {
+          const revert: BackupOp = { id: 0, op: REVERT, name: '' };
+          this.confirm('退回恢复前', revertQuestion(this.answer.revertTime), revert);
+        })
+        .id('backups-revert')
+        Text('备份').fontSize(14).fontColor(BLUE).margin({ top: 12, bottom: 4 })
+        if (this.answer.at > 0 && this.answer.backups.length === 0) {
+          Text('还没有备份').fontSize(15).fontColor(GREY).margin({ top: 8 }).id('backups-none')
+        }
+        List() {
+          ForEach(this.answer.backups, (b: KeptRow) => {
+            ListItem() {
+              Column({ space: 2 }) {
+                Text(backupTime(b.time)).fontSize(16)
+                Text(backupDetail(b)).fontSize(13).fontColor(GREY)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .width('100%')
+              .padding({ top: 10, bottom: 10 })
+            }
+            .onClick(() => {
+              this.picked(b);
+            })
+            .id(`backup-${b.name}`)
+          }, (b: KeptRow) => b.name)
+        }
+        .divider({ strokeWidth: 0.5, color: LINE })
+        .layoutWeight(1)
+        .id('backups-list')
+        Text('卸载输入法会丢掉学到的东西和自动备份，除非在「导入和导出词库」里导出过一份；卸载那一刻输入法提醒不了。')
+          .fontSize(13)
+          .fontColor(GREY)
+          .margin({ top: 8, bottom: 24 })
+          .id('backups-uninstall')
       }
       .alignItems(HorizontalAlign.Start)
+      .padding({ left: 24, right: 24, top: 24 })
       .width('100%')
-      .padding({ top: 10, bottom: 10 })
-      .enabled(this.canRevert())
-      .onClick(() => {
-        const revert: BackupOp = { id: 0, op: REVERT, name: '' };
-        this.confirm('退回恢复前', revertQuestion(this.answer.revertTime), revert);
-      })
-      .id('backups-revert')
-      Text('备份').fontSize(14).fontColor(BLUE).margin({ top: 12, bottom: 4 })
-      if (this.answer.at > 0 && this.answer.backups.length === 0) {
-        Text('还没有备份').fontSize(15).fontColor(GREY).margin({ top: 8 }).id('backups-none')
-      }
-      List() {
-        ForEach(this.answer.backups, (b: KeptRow) => {
-          ListItem() {
-            Column({ space: 2 }) {
-              Text(backupTime(b.time)).fontSize(16)
-              Text(backupDetail(b)).fontSize(13).fontColor(GREY)
-            }
-            .alignItems(HorizontalAlign.Start)
-            .width('100%')
-            .padding({ top: 10, bottom: 10 })
-          }
-          .onClick(() => {
-            this.picked(b);
-          })
-          .id(`backup-${b.name}`)
-        }, (b: KeptRow) => b.name)
-      }
-      .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
       .layoutWeight(1)
-      .id('backups-list')
-      Text('卸载输入法会丢掉学到的东西和自动备份，除非在「导入和导出词库」里导出过一份；卸载那一刻输入法提醒不了。')
-        .fontSize(13)
-        .fontColor(GREY)
-        .margin({ top: 8, bottom: 24 })
-        .id('backups-uninstall')
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
-    .alignItems(HorizontalAlign.Start)
-    .padding({ left: 24, right: 24, top: 24 })
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

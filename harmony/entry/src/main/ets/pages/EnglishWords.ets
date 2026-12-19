@@ -6,12 +6,10 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { EnglishRow, englishDetail, englishFound, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WordOp, WORDS_ASKED }
   from '../common/Words';
+import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 
 @Entry
 @ComponentV2
@@ -104,7 +102,7 @@ struct EnglishWordsPage {
       TextInput({ text: this.word }).type(InputType.Normal).onChange((s: string) => this.word = s).id('english-text')
       Row({ space: 12 }) {
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.adding = false).id('english-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.adding = false).id('english-cancel')
         Button('确定').onClick(() => this.add()).id('english-ok')
       }
       .width('100%')
@@ -118,7 +116,6 @@ struct EnglishWordsPage {
   page() {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
-        Text('英文词库').fontSize(28).fontWeight(FontWeight.Bold)
         Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone))
           .fontSize(13).fontColor(GREY).margin({ top: 4, bottom: 8 }).id('english-status')
         ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (line: string) => {
@@ -128,7 +125,7 @@ struct EnglishWordsPage {
           Text(this.s.appOk ? '没能读出键盘列的词，稍后重新打开这一页。' : '没能读出排着的改动，这里先不能添加或删除，免得盖掉原来的。稍后重新打开这一页。')
             .fontSize(13)
             .fontColor(RED)
-            .backgroundColor('#FFEBE9')
+            .backgroundColor(DANGER_FILL)
             .padding(8)
             .borderRadius(6)
             .id('english-unreadable')
@@ -138,7 +135,7 @@ struct EnglishWordsPage {
           .margin({ top: 8 })
           .id('english-search')
         if (this.read.of(this.s.words).at > 0 && this.words().length === 0) {
-          Text('还没有词').fontSize(15).fontColor(GREY).margin({ top: 24 }).id('english-empty')
+          EmptyState({ icon: $r('sys.symbol.character'), title: '还没有英文词', hint: '英文里打过的词和你添加的词记在这里' }).id('english-empty')
         }
         List() {
           ForEach(englishFound(this.words(), this.query), (w: EnglishRow, i: number) => {
@@ -163,7 +160,7 @@ struct EnglishWordsPage {
             .id(`english-${i}`)
           }, (w: EnglishRow) => `${w.text}|${w.neverCorrected}|${w.count}`)
         }
-        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('english-list')
       }
@@ -184,21 +181,29 @@ struct EnglishWordsPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.adding) {
-        Scroll() {
-          this.form()
+    Column() {
+      PageBar({ title: '英文词库', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.adding) {
+          Scroll() {
+            this.form()
+          }
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
+        } else {
+          this.page()
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
-      } else {
-        this.page()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 }

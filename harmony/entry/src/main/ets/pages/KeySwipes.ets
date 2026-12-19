@@ -25,14 +25,12 @@ import {
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
+import { BLUE, FAINT, GREY, INSETS, LINE, PICKED, PageBar, RED, SOFT, TEXT } from '../common/Look';
 
+// the canvas' ring takes a CSS colour, not a resource: the system's emphasis blue
+const RING = '#0A59F7';
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
-const LINE = '#D0D7DE';
-const PICKED = '#DDF4FF';
 // the boards a key's long press is read from, by the names board's page gives them
 const BOARDS: string[] = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin-nine', 'zhuyin', 'number'];
 const FRAGMENTS: string[] = ['grouped-bottom'];
@@ -815,7 +813,7 @@ struct KeySwipesPage {
   }
 
   @Builder
-  small(text: string, color: string = GREY) {
+  small(text: string, color: ResourceColor = GREY) {
     Text(text).fontSize(13).fontColor(color).margin({ top: 4 })
   }
 
@@ -823,7 +821,7 @@ struct KeySwipesPage {
   button(text: string, id: string, enabled: () => boolean, action: () => void) {
     Button(text, { type: ButtonType.Normal })
       .fontSize(14)
-      .fontColor(enabled() ? BLUE : '#8C959F')
+      .fontColor(enabled() ? BLUE : FAINT)
       .backgroundColor(Color.Transparent)
       .borderWidth(1)
       .borderColor(LINE)
@@ -839,7 +837,7 @@ struct KeySwipesPage {
   @Builder
   tabCard(form: string) {
     Column({ space: 2 }) {
-      Text(titleOf(this.tabs.find((t: SwipeTab) => t.form === form), form)).fontSize(14).fontColor(form === this.form ? BLUE : '#1F2328')
+      Text(titleOf(this.tabs.find((t: SwipeTab) => t.form === form), form)).fontSize(14).fontColor(form === this.form ? BLUE : TEXT)
       if (this.selecting && form !== SCROLL_FORM && form !== PET_FORM) {
         Text(this.stripSaid(form)).fontSize(12).fontColor(GREY)
       } else if (this.editedOf(form) > 0) {
@@ -899,7 +897,7 @@ struct KeySwipesPage {
     Stack({ alignContent: Alignment.TopStart }) {
       KeyCap({
         node: node, board: board, icons: this.icons, ground: this.theme?.colors()['background'] ?? 0, dimmed: k.off,
-        ring: this.selected.includes(k.slotKey) ? BLUE : k.marked ? css(this.theme?.colors()['accentKey'] ?? 0) : ''
+        ring: this.selected.includes(k.slotKey) ? RING : k.marked ? css(this.theme?.colors()['accentKey'] ?? 0) : ''
       })
       if (k.shared.length > 0) {
         Text('共用').fontSize(9).fontColor(Color.White).backgroundColor(BLUE).borderRadius(3).padding({ left: 2, right: 2 })
@@ -1027,7 +1025,7 @@ struct KeySwipesPage {
     .width('100%')
     .padding(12)
     .borderRadius(12)
-    .backgroundColor('#F6F8FA')
+    .backgroundColor(SOFT)
   }
 
   // vp per board px: the tab's span across the card
@@ -1114,7 +1112,7 @@ struct KeySwipesPage {
     .width('100%')
     .padding(12)
     .borderRadius(12)
-    .backgroundColor('#F6F8FA')
+    .backgroundColor(SOFT)
   }
 
   private pickPet(i: number): void {
@@ -1175,7 +1173,7 @@ struct KeySwipesPage {
     .width('100%')
     .padding(12)
     .borderRadius(12)
-    .backgroundColor('#F6F8FA')
+    .backgroundColor(SOFT)
   }
 
   @Builder
@@ -1236,10 +1234,10 @@ struct KeySwipesPage {
         Scroll() {
           Column() {
             Row() {
-              Text('按键字符和快捷键').fontSize(24).fontWeight(FontWeight.Bold).layoutWeight(1)
-              Text('撤销').fontSize(15).fontColor(this.canUndo ? BLUE : '#8C959F').enabled(this.canUndo)
+              Blank()
+              Text('撤销').fontSize(15).fontColor(this.canUndo ? BLUE : FAINT).enabled(this.canUndo)
                 .padding(8).onClick(() => this.undo()).id('swipes-undo')
-              Text('全部恢复默认').fontSize(15).fontColor(this.canResetAll ? BLUE : '#8C959F').enabled(this.canResetAll)
+              Text('全部恢复默认').fontSize(15).fontColor(this.canResetAll ? BLUE : FAINT).enabled(this.canResetAll)
                 .padding(8).onClick(() => this.confirmResetAll()).id('swipes-reset-all')
             }
             .width('100%')
@@ -1319,7 +1317,7 @@ struct KeySwipesPage {
   @Builder
   labelRow(caption: string, value: string, hint: string, enabled: () => boolean, change: (s: string) => void, id: string) {
     Row({ space: 8 }) {
-      Text(caption).fontSize(14).fontColor(enabled() ? '#1F2328' : '#8C959F')
+      Text(caption).fontSize(14).fontColor(enabled() ? TEXT : FAINT)
       TextInput({ text: value, placeholder: hint }).maxLength(200).enabled(enabled()).layoutWeight(1).onChange(change).id(id)
     }
     .width('100%')
@@ -1344,7 +1342,7 @@ struct KeySwipesPage {
       Row({ space: 8 }) {
         Checkbox({ name: `${way}-as-text` }).select(w.asText).enabled(w.kind === 'command' &&
           commandMark(w.command).length > 0).onChange((on: boolean) => w.asText = on)
-        Text('显示成文字').fontSize(14).fontColor(w.kind === 'command' ? '#1F2328' : '#8C959F')
+        Text('显示成文字').fontSize(14).fontColor(w.kind === 'command' ? TEXT : FAINT)
       }
       .padding({ left: 32 })
       this.labelRow('显示为', w.commandLabel, commandMark(w.command), () => w.kind === 'command' && w.asText,
@@ -1782,10 +1780,10 @@ struct KeySwipesPage {
   keyButtons() {
     Row({ space: 12 }) {
         if (this.opened?.canReset === true) {
-          Button('恢复此键默认').backgroundColor(GREY).onClick(() => this.resetKey()).id('swipes-key-reset')
+          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetKey()).id('swipes-key-reset')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.leaveEditor()).id('swipes-key-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leaveEditor()).id('swipes-key-cancel')
         Button('确定').onClick(() => this.saveKey()).id('swipes-key-ok')
       }
     .width('100%')
@@ -1796,10 +1794,10 @@ struct KeySwipesPage {
   scrollButtons() {
     Row({ space: 12 }) {
         if (this.scrollRows.find((r: SwipeScrollRow) => r.id === this.scrollId)?.set === true) {
-          Button('恢复默认').backgroundColor(GREY).onClick(() => this.resetScroll()).id('swipes-scroll-reset')
+          Button('恢复默认').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.resetScroll()).id('swipes-scroll-reset')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.leaveEditor()).id('swipes-scroll-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leaveEditor()).id('swipes-scroll-cancel')
         // what is typed is added at OK, so it alone makes a list to keep
         Button('确定').enabled((this.ed?.items.length ?? 0) > 0 || this.field.trim().length > 0)
           .onClick(() => this.saveScroll()).id('swipes-scroll-ok')
@@ -1809,42 +1807,50 @@ struct KeySwipesPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.mode === 'page') {
-        this.page()
-      } else {
-        // OK and Cancel over what scrolls: in reach whatever the form's length and with the keyboard up
-        Column() {
-          // the page's measuring canvas is not in the tree while a form shows: the dialog's notes measure on this one
-          Canvas(this.measureCtx).width(1).height(1)
-          if (this.mode === 'key') {
-            this.keyButtons()
-          } else if (this.mode === 'scroll') {
-            this.scrollButtons()
-          }
-          Scroll() {
+    Column() {
+      PageBar({ title: '按键字符和快捷键', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.mode === 'page') {
+          this.page()
+        } else {
+          // OK and Cancel over what scrolls: in reach whatever the form's length and with the keyboard up
+          Column() {
+            // the page's measuring canvas is not in the tree while a form shows: the dialog's notes measure on this one
+            Canvas(this.measureCtx).width(1).height(1)
             if (this.mode === 'key') {
-              this.keyForm()
+              this.keyButtons()
             } else if (this.mode === 'scroll') {
-              this.scrollForm()
-            } else if (this.mode.startsWith('vars-')) {
-              this.variablesForm()
-            } else {
-              this.commandForm()
+              this.scrollButtons()
             }
+            Scroll() {
+              if (this.mode === 'key') {
+                this.keyForm()
+              } else if (this.mode === 'scroll') {
+                this.scrollForm()
+              } else if (this.mode.startsWith('vars-')) {
+                this.variablesForm()
+              } else {
+                this.commandForm()
+              }
+            }
+            .width('100%')
+            .layoutWeight(1)
+            .align(Alignment.Top)
+            .id('swipes-scroll')
           }
           .width('100%')
-          .layoutWeight(1)
-          .align(Alignment.Top)
-          .id('swipes-scroll')
+          .height('100%')
         }
-        .width('100%')
-        .height('100%')
       }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 }

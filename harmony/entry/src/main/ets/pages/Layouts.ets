@@ -19,11 +19,10 @@ import { openWeb } from '../common/WebLinks';
 import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
 import { IconData } from '../ime/scene/ScenePainter';
+import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
 const MAKER = 'https://sraw.github.io/youmo-ime/theme-maker/layout/';
 // pack_layouts::MAX_BYTES: one byte more read tells the engine's page a bigger one
 const MAX_BYTES = 64 * 1024;
@@ -420,7 +419,7 @@ struct LayoutsPage {
     try {
       const picked = await this.getUIContext().getPromptAction().showActionMenu({
         title: c.name,
-        buttons: items.map((t: string) => { const b: promptAction.Button = { text: t, color: t === '删除' ? '#CF222E' : BLUE }; return b; }) as [promptAction.Button]
+        buttons: items.map((t: string) => { const b: promptAction.Button = { text: t, color: t === '删除' ? RED : BLUE }; return b; }) as [promptAction.Button]
       });
       what = items[picked.index] ?? '';
     } catch (e) {
@@ -513,7 +512,7 @@ struct LayoutsPage {
         Row({ space: 12 }) {
           Blank()
           if (sheet.no.length > 0) {
-            Button(sheet.no).backgroundColor(GREY).onClick(() => this.sheet = undefined).id('layout-sheet-no')
+            Button(sheet.no).buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.sheet = undefined).id('layout-sheet-no')
           }
           Button(sheet.ok).onClick(() => {
             this.sheet = undefined;
@@ -544,7 +543,7 @@ struct LayoutsPage {
       .height(72)
       .borderRadius(6)
       .clip(true)
-      .border({ width: 2, color: c.key === this.picked ? BLUE : '#D0D7DE', radius: 6 })
+      .border({ width: 2, color: c.key === this.picked ? BLUE : LINE, radius: 6 })
       Text(c.name).fontSize(13).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
       // a line of its own: every card as high
       Text(c.used).fontSize(11).fontColor(GREY).height(30).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
@@ -559,83 +558,90 @@ struct LayoutsPage {
   }
 
   build() {
-    Stack({ alignContent: Alignment.BottomEnd }) {
-      Column() {
-        Text('布局').fontSize(28).fontWeight(FontWeight.Bold)
-        Text('点一个看样子、选用在哪里；长按自己的布局可以看信息、导出、删除。改动在下次打开键盘时生效。')
-          .fontSize(13)
-          .fontColor(GREY)
-          .margin({ top: 4, bottom: 8 })
-        if (this.unread.length > 0) {
-          Text(this.unread).fontSize(13).fontColor('#CF222E').backgroundColor('#FFEBE9').padding(8).borderRadius(6).id('layouts-unread')
-        }
-        if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的布局。')
-            .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
-            .padding(8)
-            .borderRadius(6)
-            .margin({ bottom: 8 })
-            .id('layouts-no-group')
-        }
+    Column() {
+      PageBar({ title: '布局', onBack: () => this.onBackPress() })
+      Stack({ alignContent: Alignment.BottomEnd }) {
         Column() {
-          // not through a builder, which keeps the values it was first given
-          if (this.shown()?.scene !== undefined && this.theme !== undefined) {
-            LayoutPreview({
-              layout: this.shown()?.scene as SceneLayout, family: this.shown()?.family ?? '', theme: this.theme, dark: this.dark, icons: this.icons
-            })
+          Text('点一个看样子、选用在哪里；长按自己的布局可以看信息、导出、删除。改动在下次打开键盘时生效。')
+            .fontSize(13)
+            .fontColor(GREY)
+            .margin({ top: 4, bottom: 8 })
+          if (this.unread.length > 0) {
+            Text(this.unread).fontSize(13).fontColor(RED).backgroundColor(DANGER_FILL).padding(8).borderRadius(6).id('layouts-unread')
           }
-        }
-        .height(190)
-        Row() {
-          Text(this.shown()?.name ?? '').fontSize(16).layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (this.action().length > 0) {
-            Button(this.action()).onClick(() => {
-              const c = this.shown();
-              if (c !== undefined) {
-                this.use(c);
-              }
-            }).id('layouts-use')
+          if (this.store !== undefined && !this.store.shared) {
+            Text('读不到和键盘共用的数据目录，键盘看不到这里的布局。')
+              .fontSize(13)
+              .fontColor(HINT_TEXT)
+              .backgroundColor(HINT_FILL)
+              .padding(8)
+              .borderRadius(6)
+              .margin({ bottom: 8 })
+              .id('layouts-no-group')
           }
-        }
-        .width('100%')
-        .height(52)
-        Scroll() {
           Column() {
-            ForEach(SECTIONS, (section: Section) => {
-              Text(section.title).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 8, bottom: 8 })
-              Flex({ wrap: FlexWrap.Wrap }) {
-                ForEach(this.cards.filter((c: Card) => c.panel === section.panel), (c: Card) => {
-                  this.card(c)
-                }, (c: Card) => `${c.key} ${c.name} ${c.used} ${c.size} ${c.action} ${c.key === this.picked}`)
-              }
-            }, (section: Section) => section.title)
+            // not through a builder, which keeps the values it was first given
+            if (this.shown()?.scene !== undefined && this.theme !== undefined) {
+              LayoutPreview({
+                layout: this.shown()?.scene as SceneLayout, family: this.shown()?.family ?? '', theme: this.theme, dark: this.dark, icons: this.icons
+              })
+            }
           }
-          .alignItems(HorizontalAlign.Start)
-          .padding({ bottom: 96 })
+          .height(190)
+          Row() {
+            Text(this.shown()?.name ?? '').fontSize(16).layoutWeight(1).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis })
+            if (this.action().length > 0) {
+              Button(this.action()).onClick(() => {
+                const c = this.shown();
+                if (c !== undefined) {
+                  this.use(c);
+                }
+              }).id('layouts-use')
+            }
+          }
           .width('100%')
+          .height(52)
+          Scroll() {
+            Column() {
+              ForEach(SECTIONS, (section: Section) => {
+                Text(section.title).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 8, bottom: 8 })
+                Flex({ wrap: FlexWrap.Wrap }) {
+                  ForEach(this.cards.filter((c: Card) => c.panel === section.panel), (c: Card) => {
+                    this.card(c)
+                  }, (c: Card) => `${c.key} ${c.name} ${c.used} ${c.size} ${c.action} ${c.key === this.picked}`)
+                }
+              }, (section: Section) => section.title)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .padding({ bottom: 96 })
+            .width('100%')
+          }
+          .layoutWeight(1)
+          .align(Alignment.Top)
         }
-        .layoutWeight(1)
-        .align(Alignment.Top)
-      }
-      .alignItems(HorizontalAlign.Start)
-      .padding({ left: 24, right: 24, top: 24 })
-      .width('100%')
-      .height('100%')
+        .alignItems(HorizontalAlign.Start)
+        .padding({ left: 24, right: 24, top: 24 })
+        .width('100%')
+        .height('100%')
 
-      if (this.unread.length === 0) {
-        Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
-          this.add();
-        }).id('layouts-add')
+        if (this.unread.length === 0) {
+          Button('＋').fontSize(28).width(56).height(56).margin(24).enabled(!this.busy).onClick(() => {
+            this.add();
+          }).id('layouts-add')
+        }
+        // one at a time, made anew where another takes its place at once
+        ForEach(this.sheet === undefined ? [] : [this.sheet], (sheet: Sheet) => {
+          this.over(sheet)
+        }, (sheet: Sheet) => `${sheet.title} ${sheet.text}`)
       }
-      // one at a time, made anew where another takes its place at once
-      ForEach(this.sheet === undefined ? [] : [this.sheet], (sheet: Sheet) => {
-        this.over(sheet)
-      }, (sheet: Sheet) => `${sheet.title} ${sheet.text}`)
+      .width('100%')
+      .layoutWeight(1)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

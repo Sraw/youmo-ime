@@ -13,11 +13,10 @@ import {
   CLIPBOARD_USED_FIRST, Settings, SettingsStore, Writer
 } from '../common/Settings';
 import { askPasteboard, PasteboardAsked, pasteboardGranted } from '../common/PasteboardGrant';
+import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
 
 @Entry
 @ComponentV2
@@ -278,11 +277,11 @@ struct ClipboardPage {
         this.text = s;
       }).id('clip-text')
       if (this.error.length > 0) {
-        Text(this.error).fontSize(13).fontColor('#CF222E').id('clip-error')
+        Text(this.error).fontSize(13).fontColor(RED).id('clip-error')
       }
       Row({ space: 12 }) {
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.leave()).id('clip-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leave()).id('clip-cancel')
         Button('确定').onClick(() => this.save()).id('clip-ok')
       }
       .width('100%')
@@ -293,84 +292,92 @@ struct ClipboardPage {
   }
 
   build() {
-    Scroll() {
-      if (this.editing) {
-        this.form()
-      } else {
-        Column() {
-          Text('剪贴板').fontSize(28).fontWeight(FontWeight.Bold).margin({ bottom: 8 })
-          if (this.store !== undefined && !this.store.shared) {
-            Text('这个安装包没有应用数据组，键盘看不到这里的设置和内容。')
-              .fontSize(13)
-              .fontColor('#9A6700')
-              .backgroundColor('#FFF8C5')
-              .padding(8)
-              .borderRadius(6)
-              .id('clipboard-no-group')
+    Column() {
+      PageBar({ title: '剪贴板', onBack: () => this.onBackPress() })
+      Scroll() {
+        if (this.editing) {
+          this.form()
+        } else {
+          Column() {
+            if (this.store !== undefined && !this.store.shared) {
+              Text('读不到和键盘共用的数据目录，键盘看不到这里的设置和内容。')
+                .fontSize(13)
+                .fontColor(HINT_TEXT)
+                .backgroundColor(HINT_FILL)
+                .padding(8)
+                .borderRadius(6)
+                .id('clipboard-no-group')
+            }
+            this.switchRow('记录剪贴板历史', '键盘弹出、你正在输入时，读取并记下复制的内容；键盘收起时不读。',
+              CLIPBOARD_ON, () => this.s.clipboardOn)
+            if (this.s.clipboardOn && !this.granted) {
+              Text(this.undeclared ? '这个版本读不了剪贴板：只记下在键盘的剪贴板面板里点「粘贴」的那一条。' :
+                '还没允许读取剪贴板：现在只记下在键盘的剪贴板面板里点「粘贴」的那一条。点这里允许。')
+                .fontSize(13)
+                .fontColor(HINT_TEXT)
+                .backgroundColor(HINT_FILL)
+                .padding(8)
+                .borderRadius(6)
+                .onClick(() => this.undeclared ? undefined : this.ask(true))
+                .id('clipboard-grant')
+            }
+            Row({ space: 12 }) {
+              this.titled('剪贴板历史记录上限', () => this.s.clipboardLimit === CLIPBOARD_UNLIMITED ? '无上限。条数太多可能会影响性能。' : '留空是无上限，0 是不留')
+              TextInput({ text: this.limit, placeholder: '无上限' })
+                .type(InputType.Number)
+                .maxLength(6)
+                .width(96)
+                .onChange((s: string) => {
+                  this.limit = s;
+                })
+                .onSubmit(() => this.setLimit())
+                .id('clipboard-limit')
+              Text('设定').fontSize(15).fontColor(BLUE).onClick(() => this.setLimit()).id('clipboard-limit-set')
+            }
+            .width('100%')
+            .padding({ top: 10, bottom: 10 })
+            .enabled(this.s.clipboardOn)
+            .opacity(this.s.clipboardOn ? 1 : 0.4)
+            this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按记下的先后排。',
+              CLIPBOARD_USED_FIRST, () => this.s.clipboardUsedFirst)
+            this.switchRow('显示剪贴板提示', '刚复制的内容在候选栏上显示 30 秒，点一下上屏，长按切词', CLIPBOARD_SUGGESTION,
+              () => this.s.clipboardSuggestion, () => this.s.clipboardOn)
+            this.switchRow('粘贴后回到键盘', '', CLIPBOARD_RETURN, () => this.s.clipboardReturn)
+            // as Android's enableUiOn: links are cleaned only on their way into 最近
+            this.switchRow('去除链接中的跟踪参数', '复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。',
+              CLIPBOARD_CLEAR_URLS, () => this.s.clipboardClearUrls, () => this.s.clipboardOn)
+            Row() {
+              this.titled('添加一条', () => recentKeeps(this.s) === undefined ? '「最近」现在不留内容' : '打一段文字放进「最近」')
+            }
+            .width('100%')
+            .padding({ top: 10, bottom: 10 })
+            .enabled(recentKeeps(this.s) !== undefined)
+            .opacity(recentKeeps(this.s) !== undefined ? 1 : 0.4)
+            .onClick(() => this.edit(undefined, ''))
+            .id('clipboard-add')
+            Row() {
+              this.titled('全部清空', () => '最近和收藏都删掉')
+            }
+            .width('100%')
+            .padding({ top: 10, bottom: 10 })
+            .onClick(() => this.askClear())
+            .id('clipboard-clear')
           }
-          this.switchRow('记录剪贴板历史', '键盘弹出、你正在输入时，读取并记下复制的内容；键盘收起时不读。',
-            CLIPBOARD_ON, () => this.s.clipboardOn)
-          if (this.s.clipboardOn && !this.granted) {
-            Text(this.undeclared ? '这个安装包不能申请读取剪贴板：只记下在键盘的剪贴板面板里点「粘贴」的那一条。' :
-              '还没允许读取剪贴板：现在只记下在键盘的剪贴板面板里点「粘贴」的那一条。点这里允许。')
-              .fontSize(13)
-              .fontColor('#9A6700')
-              .backgroundColor('#FFF8C5')
-              .padding(8)
-              .borderRadius(6)
-              .onClick(() => this.undeclared ? undefined : this.ask(true))
-              .id('clipboard-grant')
-          }
-          Row({ space: 12 }) {
-            this.titled('剪贴板历史记录上限', () => this.s.clipboardLimit === CLIPBOARD_UNLIMITED ? '无上限。条数太多可能会影响性能。' : '留空是无上限，0 是不留')
-            TextInput({ text: this.limit, placeholder: '无上限' })
-              .type(InputType.Number)
-              .maxLength(6)
-              .width(96)
-              .onChange((s: string) => {
-                this.limit = s;
-              })
-              .onSubmit(() => this.setLimit())
-              .id('clipboard-limit')
-            Text('设定').fontSize(15).fontColor(BLUE).onClick(() => this.setLimit()).id('clipboard-limit-set')
-          }
+          .alignItems(HorizontalAlign.Start)
+          .padding(24)
           .width('100%')
-          .padding({ top: 10, bottom: 10 })
-          .enabled(this.s.clipboardOn)
-          .opacity(this.s.clipboardOn ? 1 : 0.4)
-          this.switchRow('点过的条目移到最前', '在「最近」里点了粘贴的条目（切词上屏也算）排到最前。关掉后只按记下的先后排。',
-            CLIPBOARD_USED_FIRST, () => this.s.clipboardUsedFirst)
-          this.switchRow('显示剪贴板提示', '刚复制的内容在候选栏上显示 30 秒，点一下上屏，长按切词', CLIPBOARD_SUGGESTION,
-            () => this.s.clipboardSuggestion, () => this.s.clipboardOn)
-          this.switchRow('粘贴后回到键盘', '', CLIPBOARD_RETURN, () => this.s.clipboardReturn)
-          // as Android's enableUiOn: links are cleaned only on their way into 最近
-          this.switchRow('去除链接中的跟踪参数', '复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。',
-            CLIPBOARD_CLEAR_URLS, () => this.s.clipboardClearUrls, () => this.s.clipboardOn)
-          Row() {
-            this.titled('添加一条', () => recentKeeps(this.s) === undefined ? '「最近」现在不留内容' : '打一段文字放进「最近」')
-          }
-          .width('100%')
-          .padding({ top: 10, bottom: 10 })
-          .enabled(recentKeeps(this.s) !== undefined)
-          .opacity(recentKeeps(this.s) !== undefined ? 1 : 0.4)
-          .onClick(() => this.edit(undefined, ''))
-          .id('clipboard-add')
-          Row() {
-            this.titled('全部清空', () => '最近和收藏都删掉')
-          }
-          .width('100%')
-          .padding({ top: 10, bottom: 10 })
-          .onClick(() => this.askClear())
-          .id('clipboard-clear')
         }
-        .alignItems(HorizontalAlign.Start)
-        .padding(24)
-        .width('100%')
       }
+      .align(Alignment.Top)
+      .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
-    .align(Alignment.Top)
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

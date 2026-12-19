@@ -4,6 +4,7 @@ import packSessionTest from './PackSession.test';
 import touchesTest from './Touches.test';
 import commonWordsTest from './CommonWords.test';
 import creditsTest from './Credits.test';
+import datesTest from './Dates.test';
 import barButtonsTest from './BarButtons.test';
 import emojiPanelTest from './EmojiPanel.test';
 import inkTest from './Ink.test';
@@ -72,6 +73,7 @@ export default function testsuite() {
   quickPhrasesTest();
   commonWordsTest();
   creditsTest();
+  datesTest();
   fieldWordTest();
   wordsTest();
   wordFilesTest();

@@ -11,12 +11,10 @@ import {
 } from '../common/CommonWords';
 import { ListSaves } from '../common/Phrases';
 import { SettingsStore, Writer } from '../common/Settings';
+import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 
 @Entry
 @ComponentV2
@@ -227,10 +225,10 @@ struct CommonWordsPage {
       }
       Row({ space: 12 }) {
         if (this.was !== undefined) {
-          Button('删除').backgroundColor(RED).onClick(() => this.remove()).id('common-delete')
+          Button('删除').role(ButtonRole.ERROR).onClick(() => this.remove()).id('common-delete')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.editing = false).id('common-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.editing = false).id('common-cancel')
         Button('确定').onClick(() => this.done()).id('common-ok')
       }
       .width('100%')
@@ -240,21 +238,29 @@ struct CommonWordsPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.editing) {
-        Scroll() {
-          this.form()
+    Column() {
+      PageBar({ title: '常用词', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.editing) {
+          Scroll() {
+            this.form()
+          }
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
+        } else {
+          this.page()
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
-      } else {
-        this.page()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 
@@ -263,7 +269,7 @@ struct CommonWordsPage {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
         Row({ space: 16 }) {
-          Text('常用词').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
+          Blank()
           if (this.importing) {
             Text('正在读文件…').fontSize(15).fontColor(GREY).id('common-importing')
           } else if (this.unread.length === 0) {
@@ -287,7 +293,7 @@ struct CommonWordsPage {
           Text(this.unread)
             .fontSize(13)
             .fontColor(RED)
-            .backgroundColor('#FFEBE9')
+            .backgroundColor(DANGER_FILL)
             .padding(8)
             .borderRadius(6)
             .id('common-unreadable')
@@ -296,13 +302,16 @@ struct CommonWordsPage {
           }
         }
         if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的常用词。')
+          Text('读不到和键盘共用的数据目录，键盘看不到这里的常用词。')
             .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
+            .fontColor(HINT_TEXT)
+            .backgroundColor(HINT_FILL)
             .padding(8)
             .borderRadius(6)
             .id('common-no-group')
+        }
+        if (this.unread.length === 0 && this.list.length === 0) {
+          EmptyState({ icon: $r('sys.symbol.character'), title: '还没有常用词', hint: '添加一条：打一个词的拼音或首字母，先出你定的字词，比如 mzp 出「米」' }).id('common-empty')
         }
         List() {
           ForEach(this.list, (w: CommonItem, i: number) => {
@@ -323,7 +332,7 @@ struct CommonWordsPage {
             .id(`common-${i}`)
           }, (w: CommonItem) => `${w.pinyin} ${commonEntry(w)}`)
         }
-        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('common-list')
       }

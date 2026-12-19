@@ -5,6 +5,7 @@
     "versionCode": 620,
     "versionName": "0.7.3",
     "icon": "$media:app_icon",
-    "label": "$string:app_name"
+    "label": "$string:app_name",
+    "configuration": "$profile:configuration"
   }
 }

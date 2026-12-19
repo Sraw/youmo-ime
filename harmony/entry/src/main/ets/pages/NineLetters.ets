@@ -3,10 +3,8 @@
 import { common } from '@kit.AbilityKit';
 import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { BLUE, GREY, INSETS, PageBar, RED, SOFT } from '../common/Look';
 
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 const KEY = 't9_letters';
 const ROWS: string[] = ['123', '456', '789'];
 
@@ -90,7 +88,7 @@ struct NineLettersPage {
     .height(56)
     .justifyContent(FlexAlign.Center)
     .borderRadius(6)
-    .backgroundColor('#EEF0F2')
+    .backgroundColor(SOFT)
     .borderWidth(this.edited(digit) ? 1.5 : 0)
     .borderColor(BLUE)
     .opacity(digit === '1' || (digit !== '1' && this.letters()[this.index(digit)].length === 0) ? 0.45 : 1)
@@ -116,12 +114,12 @@ struct NineLettersPage {
         .id('nine-field')
       Row({ space: 8 }) {
         if (this.edited(this.editing)) {
-          Button('恢复此键默认').backgroundColor(GREY)
+          Button('恢复此键默认').buttonStyle(ButtonStyleMode.NORMAL)
             .onClick(() => this.save(nineLettersEdited(this.kept, this.editing.charCodeAt(0), '')))
             .id('nine-key-reset')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.editing = '').id('nine-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.editing = '').id('nine-cancel')
         Button('确定').onClick(() => this.save(nineLettersEdited(this.kept, this.editing.charCodeAt(0), this.typed)))
           .id('nine-ok')
       }
@@ -142,46 +140,53 @@ struct NineLettersPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.editing.length > 0) {
-        this.dialog()
-      } else {
-        Scroll() {
-          Column({ space: 8 }) {
-            Text('按键字母').fontSize(24).fontWeight(FontWeight.Bold)
-            Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。')
-              .fontSize(13).fontColor(GREY)
-            Column({ space: 6 }) {
-              ForEach(ROWS, (row: string) => {
-                Row({ space: 6 }) {
-                  ForEach(row.split(''), (d: string) => {
-                    this.digitKey(d)
-                  }, (d: string) => `${d}|${this.kept}|${this.s.letterCase}`)
-                }
-                .width('100%')
-              }, (row: string) => `${row}|${this.kept}`)
+    Column() {
+      PageBar({ title: '按键字母', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.editing.length > 0) {
+          this.dialog()
+        } else {
+          Scroll() {
+            Column({ space: 8 }) {
+              Text('点一个键，设置它打出的字母，最多五个。同一个字母可以放在多个键上；不在任何键上的字母，含它的拼音就打不出来。')
+                .fontSize(13).fontColor(GREY)
+              Column({ space: 6 }) {
+                ForEach(ROWS, (row: string) => {
+                  Row({ space: 6 }) {
+                    ForEach(row.split(''), (d: string) => {
+                      this.digitKey(d)
+                    }, (d: string) => `${d}|${this.kept}|${this.s.letterCase}`)
+                  }
+                  .width('100%')
+                }, (row: string) => `${row}|${this.kept}`)
+              }
+              .padding({ top: 8, bottom: 8 })
+              if (nineLettersMissing(this.kept).length > 0) {
+                Text(`不在任何键上：${nineLettersMissing(this.kept).toUpperCase().split('').join(' ')}`).fontSize(13).fontColor(RED)
+                  .id('nine-missing')
+              }
+              if (this.kept.length > 0) {
+                Text('全部恢复默认').fontSize(15).fontColor(BLUE).padding({ top: 8, bottom: 8 }).onClick(() => this.confirmReset())
+                  .id('nine-reset-all')
+              }
             }
-            .padding({ top: 8, bottom: 8 })
-            if (nineLettersMissing(this.kept).length > 0) {
-              Text(`不在任何键上：${nineLettersMissing(this.kept).toUpperCase().split('').join(' ')}`).fontSize(13).fontColor(RED)
-                .id('nine-missing')
-            }
-            if (this.kept.length > 0) {
-              Text('全部恢复默认').fontSize(15).fontColor(BLUE).padding({ top: 8, bottom: 8 }).onClick(() => this.confirmReset())
-                .id('nine-reset-all')
-            }
+            .alignItems(HorizontalAlign.Start)
+            .padding({ left: 16, right: 16, top: 24, bottom: 48 })
           }
-          .alignItems(HorizontalAlign.Start)
-          .padding({ left: 16, right: 16, top: 24, bottom: 48 })
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
       }
+      .width('100%')
+      .layoutWeight(1)
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 }

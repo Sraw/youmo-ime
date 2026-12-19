@@ -1,5 +1,8 @@
-// The app's home page: the text pack, the voice pack, how to turn the input method on, and fields to try it in.
-import { common } from '@kit.AbilityKit';
+// The app's home page: whether the keyboard is on and in use, the way to the system's settings, the two packs, a field to
+// try it in, and the way to 设置.
+import { common, Want } from '@kit.AbilityKit';
+import { inputMethod } from '@kit.IMEKit';
+import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
@@ -12,11 +15,24 @@ import { settleStopped, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { openWeb } from '../common/WebLinks';
 import { lookForPack, PACK_NAME, PackFound, PackGate, SystemPacks } from '../common/Packs';
 import { SettingsStore, ThemeChoice, Writer } from '../common/Settings';
+import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } from '../common/Look';
 
-const GREY = '#57606A';
-const RED = '#CF222E';
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
 const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
+// the system's 设置 app, and its page of input methods (a uri it does not know opens its home)
+const SYSTEM_SETTINGS = 'com.huawei.hmos.settings';
+const IME_SETTINGS = 'input_method_settings';
+// the picker opens here: the browser puts the packs it downloads in Download
+const DOWNLOADS = 'file://docs/storage/Users/currentUser/Download';
+
+// how far the keyboard is set up: turned on in the system's settings, and the one in use
+enum Ready {
+  UNKNOWN,
+  OFF,
+  BASIC,
+  ON,
+  CURRENT
+}
 
 class LibraryRun implements PackRun {
   private readonly made: PackImport = new PackImport();
@@ -65,6 +81,9 @@ struct Index {
   @Local voiceThere: boolean = false;
   @Local voiceReady: boolean = false;
   @Local micAllowed: boolean = true;
+  @Local ready: Ready = Ready.UNKNOWN;
+  // the text pack is there and the keyboard can type with it
+  @Local packOk: boolean = false;
   private store: SettingsStore | undefined = undefined;
 
   aboutToAppear(): void {
@@ -80,6 +99,39 @@ struct Index {
 
   onPageShow(): void {
     this.look();
+    this.lookReady();
+  }
+
+  // asked anew at each showing: the user comes back from the system's settings or its picker
+  private lookReady(): void {
+    try {
+      const own = this.context().abilityInfo.bundleName;
+      const current = inputMethod.getCurrentInputMethod()?.name === own;
+      inputMethod.getSetting().getInputMethodState().then((st: inputMethod.EnabledState) => {
+        this.ready = current ? Ready.CURRENT : st === inputMethod.EnabledState.FULL_EXPERIENCE_MODE ? Ready.ON :
+          st === inputMethod.EnabledState.BASIC_MODE ? Ready.BASIC : Ready.OFF;
+      }).catch((e: Error) => {
+        hilog.warn(0x5970, 'youmo', 'ime state: %{public}s', e.message);
+        this.ready = current ? Ready.CURRENT : Ready.UNKNOWN;
+      });
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'ime state: %{public}s', (e as Error).message);
+    }
+  }
+
+  private openSystemSettings(): void {
+    const want: Want = { bundleName: SYSTEM_SETTINGS, abilityName: 'com.huawei.hmos.settings.MainAbility', uri: IME_SETTINGS };
+    this.context().startAbility(want).catch((e: Error) => {
+      hilog.warn(0x5970, 'youmo', 'system settings: %{public}s', e.message);
+      this.getUIContext().getPromptAction().showToast({ message: '打不开系统设置：请自己到「设置 → 系统 → 输入法」' });
+    });
+  }
+
+  // the system's own list of the input methods turned on: an app may not switch by itself
+  private pickKeyboard(): void {
+    inputMethod.getSetting().showOptionalInputMethods().then(() => {
+      setTimeout(() => this.lookReady(), 800);
+    }).catch((e: Error) => hilog.warn(0x5970, 'youmo', 'picker: %{public}s', e.message));
   }
 
   @Monitor('imports.packs')
@@ -116,7 +168,7 @@ struct Index {
     if (root === undefined) {
       this.voiceThere = false;
       this.voiceReady = false;
-      this.voiceLine = this.store?.dataReady === true ? '这个安装包没有应用数据组，导入不了语音包' : '语音包现在读不了';
+      this.voiceLine = this.store?.dataReady === true ? '读不到和键盘共用的数据目录，导入不了语音包' : '语音包现在读不了';
       return;
     }
     try {
@@ -150,7 +202,7 @@ struct Index {
       return;
     }
     try {
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
       if (uris.length === 0) {
         return;
       }
@@ -227,6 +279,7 @@ struct Index {
       return;
     }
     const files = this.store.dataFiles;
+    this.packOk = false;
     try {
       this.imports.dropPartial((name: string) => files.remove(name));
     } catch (e) {
@@ -238,11 +291,12 @@ struct Index {
     look.pack?.close();
     this.there = look.found === PackFound.THERE;
     if (!this.shared) {
-      this.state = this.there ? '文字包在安装包里（这个安装包没有应用数据组，不能导入）' : '这个安装包里没有文字包，也没有应用数据组，导入不了：请换一个安装包';
+      this.state = this.there ? '文字包在安装包里（读不到和键盘共用的数据目录，不能导入）' : '读不到和键盘共用的数据目录，导入不了文字包：请从应用市场重新安装';
     } else if (look.pack === undefined) {
       this.state = look.found === PackFound.NONE ? '还没有文字包，导入后才能打字' : '文字包现在读不了';
     } else {
       const s = packState(look.pack.path);
+      this.packOk = s.gate.length === 0;
       this.state = s.gate.length === 0 ? `文字包 v${s.version}（${Math.round(s.size / 1e6)} MB）` :
         PackGate.refused(s.gate, s.version)?.title ?? '文字包现在读不了';
     }
@@ -256,7 +310,7 @@ struct Index {
     // the keyboard up on a field here would keep its gate until another field
     this.getUIContext().getFocusController().clearFocus();
     try {
-      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1 });
+      const uris = await new picker.DocumentViewPicker(this.context()).select({ maxSelectNumber: 1, defaultFilePathUri: DOWNLOADS });
       if (uris.length === 0) {
         return;
       }
@@ -291,96 +345,260 @@ struct Index {
 
   @Builder
   pack() {
-    Text(this.state).fontSize(16).id('pack-state')
-    if (this.imports.running) {
-      Progress({ value: this.imports.progress * 100, total: 100, type: ProgressType.Linear }).width('100%').id('pack-progress')
-      Button('取消导入').onClick(() => this.imports.cancel()).id('pack-cancel')
-    } else if (this.shared) {
-      Row({ space: 12 }) {
-        Button('导入文字包').onClick(() => {
-          this.importPack();
-        }).id('pack-import')
-        if (this.there) {
-          Button('删除').backgroundColor(GREY).onClick(() => this.deletePack()).id('pack-delete')
-        }
+    Row() {
+      Column({ space: 2 }) {
+        Text('文字包').fontSize(16).fontColor(TEXT)
+        Text(this.state).fontSize(13).fontColor(this.packOk || this.imports.running ? GREY : RED).id('pack-state')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      if (!this.imports.running && this.shared && this.there) {
+        Button('删除', { buttonStyle: ButtonStyleMode.TEXTUAL, role: ButtonRole.ERROR, controlSize: ControlSize.SMALL })
+          .onClick(() => this.deletePack())
+          .id('pack-delete')
       }
     }
+    .width('100%')
+    if (this.imports.running) {
+      Row({ space: 12 }) {
+        Progress({ value: this.imports.progress * 100, total: 100, type: ProgressType.Linear })
+          .layoutWeight(1)
+          .id('pack-progress')
+        Text(`${Math.floor(this.imports.progress * 100)}%`).fontSize(13).fontColor(GREY)
+        Button('取消', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
+          .onClick(() => this.imports.cancel())
+          .id('pack-cancel')
+      }
+      .width('100%')
+    } else if (this.shared) {
+      Button(this.there ? '换一个文字包' : '导入文字包', {
+        buttonStyle: this.packOk ? ButtonStyleMode.NORMAL : ButtonStyleMode.EMPHASIZED, controlSize: ControlSize.SMALL
+      })
+        .onClick(() => {
+          this.importPack();
+        })
+        .id('pack-import')
+    }
     if (this.imports.said.length > 0) {
-      Text(this.imports.said).fontSize(14).fontColor(GREY).id('pack-said')
+      Text(this.imports.said).fontSize(13).fontColor(GREY).id('pack-said')
     }
     Text() {
-      Span('文字包在 123 云盘下载（应用不联网，用浏览器打开）：').fontColor(GREY)
+      Span('文字包和语音包在 123 云盘下载（应用不联网，用浏览器打开）：').fontColor(GREY)
       Span('去下载')
-        .fontColor($r('sys.color.font_emphasize'))
-        .decoration({ type: TextDecorationType.Underline, color: $r('sys.color.font_emphasize') })
+        .fontColor(BLUE)
         .onClick(() => openWeb(this.getUIContext(), PACKS_DOWNLOAD))
     }
-    .fontSize(14)
+    .fontSize(13)
     .id('pack-download')
   }
 
   @Builder
   voice() {
-    Text(this.voiceLine).fontSize(16).id('voice-pack-state')
+    Row() {
+      Column({ space: 2 }) {
+        Text('语音包（可选）').fontSize(16).fontColor(TEXT)
+        Text(this.voices.running ? '正在导入…' : this.voiceLine).fontSize(13).fontColor(GREY).id('voice-pack-state')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      if (!this.voices.running && this.shared && this.voiceThere) {
+        Button('删除', { buttonStyle: ButtonStyleMode.TEXTUAL, role: ButtonRole.ERROR, controlSize: ControlSize.SMALL })
+          .onClick(() => this.deleteVoice())
+          .id('voice-pack-delete')
+      }
+    }
+    .width('100%')
     if (this.voices.running) {
-      Progress({ value: this.voices.progress * 100, total: 100, type: ProgressType.Linear }).width('100%').id('voice-pack-progress')
-      Button('取消导入').onClick(() => this.voices.cancel()).id('voice-pack-cancel')
+      Row({ space: 12 }) {
+        Progress({ value: this.voices.progress * 100, total: 100, type: ProgressType.Linear })
+          .layoutWeight(1)
+          .id('voice-pack-progress')
+        Text(`${Math.floor(this.voices.progress * 100)}%`).fontSize(13).fontColor(GREY)
+        Button('取消', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
+          .onClick(() => this.voices.cancel())
+          .id('voice-pack-cancel')
+      }
+      .width('100%')
     } else if (this.shared) {
       Row({ space: 12 }) {
-        Button(this.voiceThere ? '替换语音包' : '导入语音包').onClick(() => {
-          this.importVoice();
-        }).id('voice-pack-import')
-        if (this.voiceThere) {
-          Button('删除').backgroundColor(GREY).onClick(() => this.deleteVoice()).id('voice-pack-delete')
+        Button(this.voiceThere ? '换一个语音包' : '导入语音包', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
+          .onClick(() => {
+            this.importVoice();
+          })
+          .id('voice-pack-import')
+        // asked for here, once there is a pack to talk with: the keyboard cannot ask
+        if (this.voiceReady && !this.micAllowed) {
+          Button('允许使用麦克风', { controlSize: ControlSize.SMALL }).onClick(() => this.allowMicrophone()).id('voice-microphone')
         }
       }
     }
-    // asked for here, once there is a pack to talk with: the keyboard cannot ask
-    if (this.voiceReady && !this.micAllowed) {
-      Button('允许使用麦克风').onClick(() => this.allowMicrophone()).id('voice-microphone')
-    }
     if (this.voices.said.length > 0) {
-      Text(this.voices.said).fontSize(14).fontColor(GREY).id('voice-pack-said')
+      Text(this.voices.said).fontSize(13).fontColor(GREY).id('voice-pack-said')
     }
+  }
+
+  // one step of getting started: a tick once done, else its number and what to do
+  @Builder
+  step(n: number, title: string, detail: string, done: boolean, id: string) {
+    Row({ space: 12 }) {
+      Stack() {
+        if (done) {
+          SymbolGlyph($r('sys.symbol.checkmark')).fontSize(14).fontColor([Color.White])
+        } else {
+          Text(`${n}`).fontSize(13).fontColor(BLUE).fontWeight(FontWeight.Medium)
+        }
+      }
+      .width(24)
+      .height(24)
+      .borderRadius(12)
+      .backgroundColor(done ? OK : Color.Transparent)
+      .border(done ? { width: 0 } : { width: 1.5, color: BLUE })
+      .accessibilityText(done ? '已完成' : `第 ${n} 步`)
+      Column({ space: 2 }) {
+        Text(title).fontSize(15).fontColor(done ? GREY : TEXT)
+        if (!done && detail.length > 0) {
+          Text(detail).fontSize(13).fontColor(GREY)
+        }
+      }
+      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+    }
+    .alignItems(VerticalAlign.Top)
+    .width('100%')
+    .padding({ top: 10, bottom: 10 })
+    .id(id)
+  }
+
+  @Builder
+  steps() {
+    Column() {
+      this.step(1, '导入文字包', '在下面「资源包」里导入：没有它键盘打不了字', this.packOk, 'home-step-pack')
+      this.step(2, '在系统设置里打开幽默输入法',
+        this.ready === Ready.BASIC ? '现在是「基础模式」：在「设置 → 系统 → 输入法」里点幽默输入法，选「完整体验模式」' :
+          '到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」',
+        this.ready === Ready.ON || this.ready === Ready.CURRENT, 'home-step-on')
+      if (this.ready !== Ready.ON && this.ready !== Ready.CURRENT) {
+        Button('去系统设置', { controlSize: ControlSize.SMALL })
+          .margin({ left: 36, bottom: 8 })
+          .onClick(() => this.openSystemSettings())
+          .id('home-system-settings')
+      }
+      this.step(3, '选作当前输入法', '在下面的框里点一下调出键盘，再点键盘下方右边的键盘图标，选幽默输入法', this.ready === Ready.CURRENT,
+        'home-step-current')
+      if (this.ready === Ready.ON) {
+        Button('换输入法', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
+          .margin({ left: 36, bottom: 8 })
+          .onClick(() => this.pickKeyboard())
+          .id('home-pick-keyboard')
+      }
+    }
+    .attributeModifier(CARD)
+  }
+
+  @Builder
+  section(title: string) {
+    Text(title).fontSize(14).fontColor(GREY).fontWeight(FontWeight.Medium).margin({ left: 16, top: 20, bottom: 8 })
   }
 
   build() {
     Scroll() {
-      Column({ space: 16 }) {
-        Text('幽默输入法').fontSize(28).fontWeight(FontWeight.Bold)
-        Text('拼音、双拼、五笔等码表、笔画、英文和语音输入。').fontSize(16)
-        this.pack()
-        this.voice()
-        Text('到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」，再选作当前输入法。')
-          .fontSize(14)
-          .fontColor(GREY)
-        Button('设置')
+      Column() {
+        Row({ space: 14 }) {
+          Image($r('app.media.app_icon')).width(52).height(52).borderRadius(14).accessibilityLevel('no')
+          Column({ space: 2 }) {
+            Text('幽默输入法').fontSize(24).fontWeight(FontWeight.Bold).fontColor(TEXT)
+            Text('拼音、双拼、五笔等码表、笔画、英文和语音输入').fontSize(13).fontColor(GREY)
+          }
+          .alignItems(HorizontalAlign.Start)
+          .layoutWeight(1)
+          Button({ type: ButtonType.Circle }) {
+            SymbolGlyph($r('sys.symbol.gearshape')).fontSize(22).fontColor([TEXT])
+          }
+          .width(44)
+          .height(44)
+          .backgroundColor($r('sys.color.comp_background_tertiary'))
+          .accessibilityText('设置')
           .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
           .id('open-settings')
-        Text('试一试').fontSize(16).fontWeight(FontWeight.Medium)
-        // what an app is told the field holds: not a word that is only its preview text. Above the
-        // field: below it the keyboard covers it
-        Row() {
-          Text('App 收到：').fontSize(14).fontColor(GREY)
-          Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
         }
-        // one field of each kind the keyboard treats apart: several lines, and those whose keys type themselves
-        TextArea({ placeholder: '多行：打字，回车换行' }).height(96).id('try-lines')
-          .onChange((value: string) => {
-            this.told = value;
-          })
-        TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
-        TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
-        TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
+        .width('100%')
+        .padding({ left: 4, top: 16, bottom: 4 })
+
+        this.section(this.ready === Ready.CURRENT && this.packOk ? '已经可以用了' : '开始使用')
+        this.steps()
+
+        this.section('试一试')
+        Column({ space: 8 }) {
+          if (BuildProfile.UAT) {
+            // what an app is told the field holds: not a word that is only its preview text. Above the
+            // field: below it the keyboard covers it
+            Row() {
+              Text('App 收到：').fontSize(14).fontColor(GREY)
+              Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
+            }
+          }
+          TextArea({ placeholder: '在这里打几个字试试' })
+            .height(88)
+            .backgroundColor($r('sys.color.comp_background_tertiary'))
+            .id('try-lines')
+            .onChange((value: string) => {
+              this.told = value;
+            })
+          if (BuildProfile.UAT) {
+            // the fields whose keys type themselves, for uat.py
+            TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
+            TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
+            TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
+          }
+        }
+        .attributeModifier(CARD)
+        .padding(12)
+
+        this.section('资源包')
+        Column({ space: 10 }) {
+          this.pack()
+          Divider().color($r('sys.color.comp_divider')).margin({ top: 4, bottom: 4 })
+          this.voice()
+        }
+        .attributeModifier(CARD)
+        .padding(16)
+
+        Column() {
+          Row({ space: 14 }) {
+            Stack() {
+              SymbolGlyph($r('sys.symbol.gearshape')).fontSize(18).fontColor([Color.White])
+            }
+            .width(32)
+            .height(32)
+            .borderRadius(9)
+            .backgroundColor('#0A59F7')
+            .accessibilityLevel('no')
+            Column({ space: 2 }) {
+              Text('设置').fontSize(16).fontColor(TEXT)
+              Text('输入法、词库、外观、按键、语音、备份……').fontSize(13).fontColor(GREY)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .layoutWeight(1)
+            Chevron()
+          }
+          .width('100%')
+          .constraintSize({ minHeight: 64 })
+          .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+          .id('home-settings')
+        }
+        .attributeModifier(CARD)
+        .margin({ top: 20 })
       }
-      .padding(24)
+      .padding({ left: 16, right: 16, top: INSETS.top, bottom: 24 + INSETS.bottom })
       .width('100%')
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .alignItems(HorizontalAlign.Start)
     }
     .width('100%')
     .height('100%')
     .align(Alignment.Top)
+    .edgeEffect(EdgeEffect.Spring)
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    .backgroundColor($r('sys.color.background_primary'))
+    .backgroundColor(PAGE)
   }
 }

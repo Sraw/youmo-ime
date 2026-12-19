@@ -2019,7 +2019,7 @@ class _BmDumpHdc(FakeHdc):
 
 
 class FakeMethodsApp(FakeHdc):
-    """the HarmonyOS app's pages down to 输入法, tapped by where their nodes are"""
+    """the HarmonyOS app's pages down to 设置 → 输入法 → 输入法, tapped by where their nodes are"""
 
     def __init__(self, methods, group=True):
         super().__init__()
@@ -2029,7 +2029,9 @@ class FakeMethodsApp(FakeHdc):
         if self.page == 0:
             return ["open-settings"]
         if self.page == 1:
-            return ["settings-methods"] + ([] if self.group else ["settings-no-group"])
+            return ["settings-cat-methods"] + ([] if self.group else ["settings-no-group"])
+        if self.page == 2:
+            return ["settings-methods"]
         rows = [f"method-{k}{m}" for m in self.methods for k in ("", "up-", "remove-")] + ["method-add"]
         return rows + ([f"method-add-{m}" for m in ("a", "b", "c", "d") if m not in self.methods] if self.adding else [])
 
@@ -2042,7 +2044,7 @@ class FakeMethodsApp(FakeHdc):
         elif "click" in cmd:
             id = self.ids()[int(cmd.split()[-1])]
             verb, _, m = id.removeprefix("method-").partition("-")
-            if self.page < 2:
+            if self.page < 3:
                 self.page += 1
             elif verb == "up":
                 i = self.methods.index(m)
@@ -2283,6 +2285,16 @@ class HarmonyDriverTest(unittest.TestCase):
             d.reach("B0-九键双拼", None)
         self.assertIn("B0-九键双拼", str(e.exception))
 
+    def test_a_settings_row_is_found_on_its_page_of_settings(self):
+        pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "engine/Fuzzy/NG_GN", "words-english",
+                                                           "english-words", "engine/Wubi/AutoSelect", "reset-order-wbx", "about",
+                                                           "emoji-tone", "swipe_guard_typing")}
+        self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "engine/Fuzzy/NG_GN": "typing",
+                          "words-english": "words", "english-words": "methods", "engine/Wubi/AutoSelect": "methods",
+                          "reset-order-wbx": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys"}, pages)
+        with self.assertRaises(uat.Blocked):
+            uat.harmony_setting_page("no-such-row")
+
     def test_the_baselines_input_methods_are_set_whatever_the_last_case_left(self):
         for left in (["b"], ["c", "b", "a"], ["a", "b", "c"], ["d"]):
             app = FakeMethodsApp(left)
@@ -2365,7 +2377,7 @@ class HarmonyDriverTest(unittest.TestCase):
 
     def test_a_build_with_neither_pack_nor_group_blocks_at_the_baseline(self):
         page = _node("", "[0,0][9,9]", children=[
-            _node("pack-state", "[0,0][10,10]", "这个安装包里没有文字包，也没有应用数据组，导入不了：请换一个安装包")])
+            _node("pack-state", "[0,0][10,10]", "读不到和键盘共用的数据目录，导入不了文字包：请从应用市场重新安装")])
         d, _ = self.driver([page])
         with self.assertRaises(uat.Blocked) as e:
             d._import_pack()

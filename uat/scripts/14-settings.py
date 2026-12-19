@@ -3769,7 +3769,7 @@ def st275(d):
         time.sleep(0.6)
 
     d._home()
-    d._tap_node("open-settings")
+    d._open_settings("about")
     for _ in range(20):
         if d._node("settings-about"):
             break
@@ -3802,7 +3802,7 @@ def st275(d):
 def _harmony_setting(d, key):
     """the app's 设置 page scrolled to settings-<key>: its attributes and the texts of its row"""
     d._back_home()
-    d._tap_node("open-settings")
+    d._open_settings(key)
     for _ in range(16):
         if d._node(f"settings-{key}"):
             break
@@ -3828,7 +3828,7 @@ def st336(d):
         return out
 
     d._home()
-    d._tap_node("open-settings")
+    d._open_settings("about")
     for _ in range(20):
         if d._node("settings-about"):
             break
@@ -3886,18 +3886,19 @@ def st310(d):
 def st311(d):
     from uat import _layout_nodes
     d._back_home()
-    d._tap_node("open-settings")
+    d._open_settings("engine/Prediction")
     texts, ids = set(), set()
     for _ in range(16):
         layout = d.hdc.layout()
         texts |= {t for t in _layout_texts(layout) if t}
         ids |= set(_layout_nodes(layout, "settings-"))
-        if "settings-about" in ids:
+        if "settings-fuzzy" in ids:
             break
         d.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
         time.sleep(0.6)
-    for title in ("通用输入 · 所有输入法", "通用输入 · 手写", "通用输入 · 中文输入法", "通用输入 · 拼音（全拼、双拼、九键）"):
-        check(title in texts, f"设置页上没有「{title}」")
+    check("通用输入" in texts, "通用输入页的标题不对")
+    for title in ("所有输入法", "手写", "中文输入法", "拼音（全拼、双拼、九键）"):
+        check(title in texts, f"通用输入页上没有「{title}」")
     for key in ("Prediction", "SpacePicksPrediction", "Emoji", "BuiltInPhrases", "ModelLevel", "CandidateReading", "Fuzzy/NG_GN",
                 "LatinWords", "Chaizi", "Abbreviations"):
         check(f"settings-engine/{key}" in ids, f"设置页上没有 {key} 这一行")
@@ -3975,7 +3976,7 @@ def st313(d):
     off, _ = _harmony_setting(d, "auto-backup")
     d.back_to_field()
     d.switch("auto-backup", True)
-    check(any("键盘还没列过" in t for t in before), f"开键盘前：{before}")
+    check(any("还没用键盘打过字" in t for t in before), f"开键盘前：{before}")
     check("还没有备份" in after and any(t.startswith("键盘 ") and t.endswith("列的") for t in after), f"开过键盘后：{after}")
     check(revert.get("enabled") == "false", f"没恢复过时「退回恢复前」enabled={revert.get('enabled')}")
     check(off.get("checked") == "false", f"关掉后自动备份 {off.get('checked')}")
@@ -4708,7 +4709,7 @@ def st337(d):
 @case("ST-338", base="B0", platforms="harmony", needs="harmony:鸿蒙的设置页")
 def st338(d):
     d._home()
-    d._tap_node("open-settings")
+    d._open_settings("engine/ModelLevel")
     level = None
     for _ in range(25):
         level = d._node("settings-engine/ModelLevel")
@@ -4795,3 +4796,204 @@ def st370(d):
     check(count is not None and kept is not None, f"导入后说明「{count.text if count else None}」，坏文件后「{kept.text if kept else None}」")
     check("镇" in c[:2] and "真" in c[:2] and "针" not in c, f"打 q 后 {c[:5]}")
     return f"导入 3 个字，坏文件后还是；q {c[:3]}"
+
+
+# HarmonyOS's app pages as a release shows them: each screenshot is looked at by a person (visual), the checks below are
+# what a machine can tell.
+HARMONY_SETTING_ORDER = ["settings-cat-methods", "settings-cat-typing", "settings-cat-words", "settings-cat-look", "settings-cat-keys",
+                         "settings-voice", "settings-cat-sound", "settings-cat-clip", "settings-hardware", "settings-backup",
+                         "settings-about"]
+HARMONY_SETTING_TITLES = ["输入法", "通用输入", "词库与短语", "外观", "按键", "语音输入", "声音与振动", "剪贴板与表情", "实体键盘",
+                          "备份与恢复", "关于"]
+
+
+def _shade(im):
+    """the screenshot's median brightness, 0–255: a dark page is well under 100, a light one well over"""
+    grey = sorted(im.convert("L").getdata())
+    return grey[len(grey) // 2]
+
+
+def _title(d):
+    return (d._node("page-title") or {}).get("text", "")
+
+
+@case("ST-380", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
+def st380(d):
+    d._home()
+    d._back_home()
+    ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "pack-state",
+                                    "voice-pack-state", "open-settings")}
+    d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    missing = [i for i, n in ids.items() if not n]
+    check(not missing, f"首页上没有 {missing}")
+    pack = d._text("pack-state", "读文字包状态")
+    check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
+    check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
+    titles = _layout_texts(d.hdc.layout())
+    check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
+    return f"三步都在、打了勾；{pack}"
+
+
+@case("ST-381", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的设置首页")
+def st381(d):
+    d._home()
+    d.settings_page(None)
+    d.shot("full", "设置首页：11 个分类，每个一句说明、右边有 ›，图标各一种颜色")
+    layout = d.hdc.layout()
+    rows = _layout_nodes(layout, "settings-")
+    order = sorted((i for i in rows if i in HARMONY_SETTING_ORDER), key=lambda i: _middle(rows[i]["bounds"])[1])
+    check(order == HARMONY_SETTING_ORDER, f"设置首页的顺序：{order}")
+    check(_title(d) == "设置", f"设置首页的标题是「{_title(d)}」")
+    seen = []
+    for row, title in zip(HARMONY_SETTING_ORDER, HARMONY_SETTING_TITLES):
+        d._tap_node(row)
+        time.sleep(0.8)
+        seen.append(_title(d))
+        if row == "settings-cat-typing":
+            d.shot("full", "通用输入：四组卡片，组名在卡片上方")
+        # the bar's back for half of them, the system's for the rest: both go back to the home
+        if len(seen) % 2:
+            d._tap_node("page-back")
+        else:
+            d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(0.8)
+        check(d._node(row) is not None and _title(d) == "设置", f"从「{title}」返回后不在设置首页")
+    check(seen == HARMONY_SETTING_TITLES, f"各页的标题：{seen}")
+    return "11 个分类顺序同安卓，进去标题对，标题栏返回和系统返回都回到首页"
+
+
+@case("ST-382", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的深色模式")
+def st382(d):
+    d._home()
+    d.look(dark="on")
+    try:
+        d._back_home()
+        shades = {"首页": _shade(d.shot("full", "深色：首页"))}
+        for page, note in (("typing", "深色：通用输入"), ("words", "深色：词库与短语"), ("clip", "深色：剪贴板与表情")):
+            d.settings_page(page)
+            shades[note[3:]] = _shade(d.shot("full", note))
+        d.app_page("clipboard")
+        shades["剪贴板"] = _shade(d.shot("full", "深色：剪贴板页，提示条不是亮黄的"))
+        d.settings_page("about")
+        shades["关于"] = _shade(d.shot("full", "深色：关于"))
+        d.open_field("text")
+        time.sleep(2)
+        d.shot("full", "深色：首页上的键盘")
+    finally:
+        d.look(dark="system")
+    light = [k for k, v in shades.items() if v > 100]
+    check(not light, f"深色模式下这几页还是亮的：{light}（{shades}）")
+    return "，".join(f"{k} {v}" for k, v in shades.items())
+
+
+@case("ST-383", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的大字号")
+def st383(d):
+    d._home()
+    d.settings_page("typing")
+    normal = d._node("page-title")
+    d.look(font=1.45)
+    try:
+        d.settings_page("typing")
+        big = d._node("page-title")
+        d.shot("full", "大字号：通用输入，长行换行不截断，选项不挤成一列")
+        d.settings_page(None)
+        d.shot("full", "大字号：设置首页")
+        d._back_home()
+        d.shot("full", "大字号：首页")
+        d.open_field("text")
+        time.sleep(2)
+        d.shot("full", "大字号：键盘和候选栏不溢出")
+    finally:
+        d.look(font=1)
+
+    def height(n):
+        x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", n["bounds"]))
+        return y2 - y1
+    check(normal and big, "找不到页面标题")
+    ratio = height(big) / max(1, height(normal))
+    check(ratio > 1.15, f"字号放大后标题高度只变了 {ratio:.2f} 倍")
+    return f"标题高 {ratio:.2f} 倍"
+
+
+@case("ST-384", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的词库各页")
+def st384(d):
+    d._home()
+    found = {}
+    for row, empty in (("words-added", "words-empty"), ("items-pins", "items-empty"), ("custom-phrases", "phrases-empty"),
+                       ("common-words", "common-empty"), ("words-english", "english-empty")):
+        d.app_page(row)
+        time.sleep(1)
+        found[row] = d._node(empty) is not None
+        d.shot("full", f"新装：{_title(d)} 是空的，说明这里放什么、怎么加")
+    check(all(found.values()), f"没有空状态说明的页：{[r for r, ok in found.items() if not ok]}")
+    return "五页都写着还没有什么、怎么加"
+
+
+@case("ST-385", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的诊断页")
+def st385(d):
+    d._home()
+    d.settings_page("voice")
+    voice = (d._node("voice-last"), d._node("voice-speed-row"), _title(d))
+    d.shot("full", "语音输入：首屏没有上次识别和测速")
+    d.settings_page("about")
+    d._tap_node("about-diagnostics")
+    time.sleep(1)
+    diag = (d._node("voice-last"), d._node("voice-speed"), _title(d), d._node("voice-how-to-talk"))
+    d.shot("full", "关于 → 诊断：只有上次识别和测速")
+    check(voice[0] is None and voice[1] is None and voice[2] == "语音输入", f"语音输入页：{voice[2]}，上次识别 {voice[0] is not None}")
+    check(diag[0] and diag[1] and diag[2] == "诊断" and diag[3] is None, f"诊断页：标题「{diag[2]}」")
+    return "诊断只在关于里"
+
+
+@case("ST-386", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的生僻字屏蔽")
+def st386(d):
+    d._home()
+    d.app_page("rare-chars")
+    time.sleep(1.5)
+    switch = d._node("rare-switch") or {}
+    texts = _layout_texts(d.hdc.layout())
+    d.shot("full", "生僻字屏蔽：总开关关着时每组写「打开后屏蔽」，勾是灰的")
+    off = switch.get("checked") == "false"
+    said = [t for t in texts if t.startswith(("已屏蔽 ", "打开后屏蔽 "))]
+    check(said, "四组下面没有屏蔽数")
+    check(not off or all(t.startswith("打开后屏蔽 ") for t in said), f"总开关关着，却写着：{said}")
+    return f"总开关{'关' if off else '开'}：{said[:2]}"
+
+
+@case("ST-387", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:展开的折叠屏")
+def st387(d):
+    d._home()
+    d._back_home()
+    w = int(re.findall(r"-?\d+", d.hdc.layout().get("attributes", {}).get("bounds", "[0,0][0,0]"))[2])
+    if w < 1800:
+        raise Blocked(f"这台屏宽 {w} px，不是展开的折叠屏（Mate X7 展开再跑）")
+    d.shot("full", "展开：首页居中，不是拉长的手机版")
+    d.settings_page("typing")
+    card = d._node("settings-key-drawing")
+    d.shot("full", "展开：通用输入，开关不贴在屏幕最右")
+    x2 = int(re.findall(r"-?\d+", card["bounds"])[2]) if card else w
+    check(x2 < w * 0.85, f"「在键上划」的选项在 {x2}/{w}，贴到最右了")
+    d.open_field("text")
+    time.sleep(2)
+    d.shot("full", "展开：键盘")
+    return f"屏宽 {w}，选项右缘 {x2}"
+
+
+@case("ST-388", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的语音界面")
+def st388(d):
+    d._home()
+    state = d._text("voice-pack-state", "读语音包状态")
+    if "还没有" in state or "读不了" in state:
+        raise Blocked(f"这台的语音包：{state}")
+    d.open_field("text")
+    time.sleep(1.5)
+    d.bar("voice")
+    time.sleep(1)
+    d.shot("full", "点麦克风：在听或在准备，状态写在键盘上")
+    time.sleep(3)
+    d.shot("full", "3 秒后：在听")
+    d.bar("voice")
+    time.sleep(3)
+    d.shot("full", "再点一下：结束，没有残留的「识别中」")
+    check(d._node("keyboard") is not None, "语音后键盘不见了")
+    return "三个状态都截了图"
