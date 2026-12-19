@@ -495,3 +495,9 @@
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
 - **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。
 - **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`；设备上不跑。
+
+### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
+- **前提**：B0-笔画。空框。
+- **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。
+- **预期**：打之前第一页没有「甜王」，打之后第一个就是「甜王」；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
+- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`；设备上不跑。

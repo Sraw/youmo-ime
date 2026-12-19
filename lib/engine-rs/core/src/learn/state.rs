@@ -146,6 +146,12 @@ pub struct LearnState {
     stats_by_word: HashMap<(Text, Text), LinkedMap<StatKey, ()>>,
     spelled_by_first: HashMap<(Text, u16), LinkedMap<StatKey, ()>>,
     pub word_uses: HashMap<Text, HashMap<Text, DayCounts>>,
+    /// Words of characters 笔画 typed one at a time, for its 分词 alone.
+    pub runs: HashMap<Text, DayCounts>,
+    // the commits of the last day each of [runs] was typed by, for their undo, and the last each text was put in whole
+    // by: these order the texts of one day. The tail is replayed at each open, so neither needs a row
+    run_by: HashMap<Text, Vec<i64>>,
+    put_in: HashMap<Text, i64>,
     pub firsts: LinkedMap<FirstKey, First>,
     pub pending: HashMap<Text, Pending>,
     pub mine: HashMap<Text, Mine>,
@@ -204,6 +210,9 @@ impl LearnState {
             stats_by_word: HashMap::new(),
             spelled_by_first: HashMap::new(),
             word_uses: HashMap::new(),
+            runs: HashMap::new(),
+            run_by: HashMap::new(),
+            put_in: HashMap::new(),
             firsts: LinkedMap::new(),
             pending: HashMap::new(),
             mine: HashMap::new(),
@@ -276,6 +285,7 @@ impl LearnState {
     pub fn is_empty(&self) -> bool {
         self.stat_map.is_empty()
             && self.word_uses.is_empty()
+            && self.runs.is_empty()
             && self.firsts.is_empty()
             && self.pending.is_empty()
             && self.mine.is_empty()
@@ -357,6 +367,9 @@ impl LearnState {
             Restored { minute } => self.restored_minute = *minute,
             Absorbed { minute, added, removed, .. } => self.absorb(*minute, added, removed),
             FirstsMoved { tables, kept, .. } => self.move_firsts(tables, kept),
+            RunTyped { seq, day, words, .. } => {
+                words.iter().for_each(|w| self.run_typed(w, *day, *seq));
+            }
             ImportBatch { .. } | Imported { .. } | ImportUndo { .. } => {
                 let changed = self.imports.apply(record);
                 self.note_imports(changed);
@@ -428,6 +441,9 @@ impl LearnState {
             TableBlockRow { im, code, text } => self.table_block(im, code, text, true),
             WordUseRow { text, reading, uses } => {
                 self.word_uses.entry(text.clone()).or_default().insert(reading.clone(), uses.clone());
+            }
+            RunRow { text, uses } => {
+                self.runs.insert(text.clone(), uses.clone());
             }
             DateRow { day, local_day } => {
                 self.dates.insert(*day, *local_day);
@@ -506,6 +522,15 @@ impl LearnState {
             });
             !readings.is_empty()
         });
+        self.runs.retain(|_, uses| {
+            uses.drop_before(from);
+            !uses.is_empty()
+        });
+        let (words, runs) = (&self.word_uses, &self.runs);
+        self.put_in.retain(|t, _| words.contains_key(t));
+        self.run_by.retain(|t, _| runs.contains_key(t));
+        // yesterday's are past undoing
+        self.run_by.values_mut().for_each(|by| by.drain(..by.len().saturating_sub(1)).for_each(drop));
         self.firsts.retain(|_, f| !old(f.last_day, today));
         self.dates.retain(|&d, _| d >= from);
         self.pending.retain(|_, p| !old(p.first_day, today));
@@ -566,6 +591,9 @@ impl LearnState {
             // formed first: the commit that makes it the user's word counts it as one, as its undo does
             self.form(row, c, &mut befores);
             for w in self.counted_words_of(row, c) {
+                if w.reading.is_empty() && w.text.len() > 1 {
+                    self.put_in.insert(w.text.clone(), c.seq);
+                }
                 self.word_uses.entry(w.text).or_default().entry(w.reading).or_default().add(c.day, 1);
             }
             for key in pairs_of(row) {
@@ -755,10 +783,41 @@ impl LearnState {
         }
     }
 
+    fn run_typed(&mut self, word: &[u16], day: i32, seq: i64) {
+        self.runs.entry(word.to_vec()).or_default().add(day, 1);
+        self.run_by.entry(word.to_vec()).or_default().push(seq);
+    }
+
+    // the words commit [seq] ended go with it
+    fn run_undone(&mut self, seq: i64, day: i32) {
+        let LearnState { runs, run_by, .. } = self;
+        run_by.retain(|text, by| {
+            while let Some(i) = by.iter().position(|&s| s == seq) {
+                by.remove(i);
+                if let Some(uses) = runs.get_mut(text) {
+                    uses.add(day, -1);
+                    if uses.is_empty() {
+                        runs.remove(text);
+                    }
+                }
+            }
+            !by.is_empty()
+        });
+    }
+
+    /// The commit [text] was last put in whole or typed in a run by, 0 if folded since: orders those of one day.
+    pub fn last_put_in(&self, text: &[u16]) -> i64 {
+        let run = self.run_by.get(text).and_then(|by| by.last());
+        run.max(self.put_in.get(text)).copied().unwrap_or(0)
+    }
+
     fn undo(&mut self, undone_seq: i64, undone: &LearnRecord, befores: &[Before]) {
         self.changes.recount = true;
         match undone {
-            LearnRecord::Commit(c) => self.uncount(c),
+            LearnRecord::Commit(c) => {
+                self.run_undone(undone_seq, c.day);
+                self.uncount(c)
+            }
             LearnRecord::EnCommit(c) => {
                 // a word left with no use and no flag goes, as a taken-back EN_ADD leaves it
                 if let Some(w) = self.en_words.get_mut(&c.word) {
@@ -892,6 +951,9 @@ impl LearnState {
         self.changes.forgotten.push(text.to_vec());
         self.remove_stats_if(|k, _| k.text == text);
         self.word_uses.remove(text);
+        self.runs.remove(text);
+        self.run_by.remove(text);
+        self.put_in.remove(text);
         let keys: Vec<FirstKey> = self.firsts.keys().cloned().collect();
         for key in keys {
             if key.prev == text {
@@ -1133,6 +1195,9 @@ impl LearnState {
                 row(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone() });
             }
         }
+        for (text, uses) in sorted(&self.runs) {
+            row(RunRow { text: text.clone(), uses: uses.clone() });
+        }
         for (&d, &local) in sorted(&self.dates) {
             row(DateRow { day: d, local_day: local });
         }
@@ -1353,6 +1418,41 @@ mod tests {
         let tables = vec![u16s("tb:wbx"), u16s("tb:cj")];
         s.apply(&LearnRecord::FirstsMoved { minute: 2, tables, kept: vec![(u16s("tb:wbx"), 3)] });
         s
+    }
+
+    #[test]
+    fn words_typed_apart_by_strokes_are_no_words_of_the_users_and_go_with_their_commit_or_unused() {
+        let typed = |seq| LearnRecord::RunTyped { seq, minute: 1, day: 1, words: vec![u16s("甜王"), u16s("李四")] };
+        let undo = |seq| LearnRecord::Undo {
+            undone_seq: seq,
+            minute: 1,
+            day: 1,
+            local_day: 20001,
+            undone: Box::new(table_pick(seq, 1, "王", false)),
+            befores: vec![],
+        };
+        let mut s = LearnState::new();
+        let (first, second) = (s.next_seq, s.next_seq + 1);
+        for seq in [first, second] {
+            s.apply(&table_pick(seq, 1, "王", false));
+            s.apply(&typed(seq));
+        }
+        let uses = |s: &LearnState, t: &str| s.runs.get(&u16s(t)).map_or(0, |u| u.sum_from(1));
+        assert_eq!((uses(&s, "甜王"), s.last_put_in(&u16s("甜王"))), (2, second));
+        assert!(s.mine.is_empty() && !s.word_uses.contains_key(&u16s("甜王")));
+        let mut again = LearnState::new();
+        s.snapshot(0).iter().for_each(|r| _ = again.apply(r));
+        assert_eq!((again.snapshot(0), uses(&again, "李四")), (s.snapshot(0), 2));
+        s.apply(&undo(second));
+        assert_eq!(uses(&s, "甜王"), 1);
+        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("甜王"), older: false });
+        assert_eq!((uses(&s, "甜王"), uses(&s, "李四")), (0, 1));
+        s.apply(&undo(first));
+        assert!(s.runs.is_empty());
+        again.sweep_to(WINDOW);
+        assert_eq!(uses(&again, "甜王"), 2);
+        again.sweep_to(WINDOW + 1);
+        assert!(again.runs.is_empty());
     }
 
     #[test]

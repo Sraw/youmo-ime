@@ -451,14 +451,23 @@ impl LearnLog {
 
     /// [make_mine](Self::make_mine) for a word of a run that ended with [last], the last commit: taken back with it.
     pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], last: &[u16]) {
-        let ours = |u: &Undoable| matches!(&u.commit, LearnRecord::Commit(c) if c.rows.first().is_some_and(|r| r.words.text == last));
-        let Some(seq) = self.undoable.keys().last().copied().filter(|s| self.undoable.get(s).is_some_and(ours)) else {
-            return self.make_mine(text, reading);
-        };
+        let Some(seq) = self.last_commit_of(last) else { return self.make_mine(text, reading) };
         if self.made_mine(text, reading, seq) {
             let u = self.undoable.entry_or(seq, || unreachable!());
             u.befores.push(Before::OfMine { text: text.to_vec(), value: None });
         }
+    }
+
+    // the last commit, if it put in [text]
+    fn last_commit_of(&self, text: &[u16]) -> Option<i64> {
+        let ours = |u: &Undoable| matches!(&u.commit, LearnRecord::Commit(c) if c.rows.first().is_some_and(|r| r.words.text == text));
+        self.undoable.keys().last().copied().filter(|s| self.undoable.get(s).is_some_and(ours))
+    }
+
+    /// [words] of a run of characters 笔画 typed one at a time that ended with [last], the last commit: gone with it.
+    pub fn run_typed(&mut self, words: Vec<Text>, last: &[u16]) {
+        let seq = self.last_commit_of(last).unwrap_or(0);
+        self.event(|minute, day| LearnRecord::RunTyped { seq, minute, day, words });
     }
 
     /// [text] no longer the user's word, as if never made: not buried. Not cleared with the recent: that would bring

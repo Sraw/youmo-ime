@@ -112,6 +112,10 @@ fn a_word_typed_split_is_the_users_at_once_and_pinyin_types_it_one_typed_a_chara
                 e.keys(STROKE, "hshnpn");
                 assert_eq!(e.pick(STROKE, "拟"), "拟");
             }
+            // recalled by 分词 either way, the last typed apart too; 好拟 is in no dictionary
+            e.keys(STROKE, "zp'h");
+            assert_eq!(e.listed(STROKE)[0], "好拟", "split: {split}");
+            e.reset(STROKE);
             // the model has it too, so it is listed and the tables type it
             let learned = e.user_words(UserWordKind::Learned);
             assert_eq!(learned.iter().any(|w| text(&w.text) == "好拟"), mine, "split: {split}");

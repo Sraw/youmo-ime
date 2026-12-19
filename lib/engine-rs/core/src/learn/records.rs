@@ -33,6 +33,7 @@ pub const TABLE_BLOCK: i8 = 15;
 pub const PHRASE_FORGET: i8 = 16;
 pub const TABLE_FORGET: i8 = 17;
 pub const DEMOTE: i8 = 18;
+pub const RUN_TYPED: i8 = 19;
 pub const FIRSTS_MOVED: i8 = 20;
 pub const EN_CORRECT: i8 = 28;
 pub const HEAD: i8 = 32;
@@ -54,6 +55,7 @@ pub const IMPORTED_ROW: i8 = 47;
 pub const WORD_USE_ROW: i8 = 48;
 pub const PHRASE_ROW: i8 = 49;
 pub const DEMOTE_ROW: i8 = 50;
+pub const RUN_ROW: i8 = 51;
 pub const FIRSTS_MOVED_ROW: i8 = 52;
 pub const BURIED_ROW: i8 = 53;
 pub const TABLE_BLOCK_ROW: i8 = 65;
@@ -102,6 +104,7 @@ fn type_of(record: &LearnRecord) -> i8 {
         ImportUndo { .. } => IMPORT_UNDO,
         Absorbed { .. } => ABSORBED,
         FirstsMoved { .. } => FIRSTS_MOVED,
+        RunTyped { .. } => RUN_TYPED,
         _ => row_type(record),
     }
 }
@@ -130,6 +133,7 @@ fn row_type(record: &LearnRecord) -> i8 {
         PhraseRow { .. } => PHRASE_ROW,
         DemoteRow { .. } => DEMOTE_ROW,
         FirstsMovedRow => FIRSTS_MOVED_ROW,
+        RunRow { .. } => RUN_ROW,
         BuriedRow { .. } => BURIED_ROW,
         Unknown { kind, .. } => *kind,
         _ => panic!("not a row: {record:?}"),
@@ -211,6 +215,13 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
                 o.utf(t);
                 o.int(*from);
             }
+        }
+        RunTyped { seq, minute, day, words } => {
+            o.long(*seq);
+            o.int(*minute);
+            o.int(*day);
+            o.short(words.len() as i32);
+            words.iter().for_each(|w| o.utf(w));
         }
         TableBlock { minute, im, code, text, on } => {
             o.int(*minute);
@@ -303,6 +314,10 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
             o.int(*last_day);
         }
         FirstsMovedRow => {}
+        RunRow { text, uses } => {
+            o.utf(text);
+            days(o, uses);
+        }
         DemoteRow { code: c, text, reading } => {
             code(o, c);
             o.utf(text);
@@ -596,6 +611,11 @@ impl Reader {
                 let kept = list(n, || Ok((i.utf()?, i.int()?)))?;
                 FirstsMoved { minute, tables, kept }
             }
+            RUN_TYPED => {
+                let (seq, minute, day) = (i.long()?, i.int()?, i.int()?);
+                let n = i.unsigned_short()?;
+                RunTyped { seq, minute, day, words: list(n, || i.utf())? }
+            }
             _ => Unknown { kind, fields: i.rest().to_vec() },
         })
     }
@@ -660,6 +680,7 @@ impl Reader {
             PHRASE_ROW => PhraseRow { text: i.utf()?, count: i.int()?, last_day: i.int()? },
             DEMOTE_ROW => DemoteRow { code: read_code(i)?, text: i.utf()?, reading: i.utf()? },
             FIRSTS_MOVED_ROW => FirstsMovedRow,
+            RUN_ROW => RunRow { text: i.utf()?, uses: read_days(i)? },
             BURIED_ROW => BuriedRow { text: i.utf()? },
             _ => Unknown { kind, fields: i.rest().to_vec() },
         }))
@@ -932,6 +953,7 @@ mod tests {
             (16, R::PhraseForget { minute, text: u16s("你好呀亲爱的") }),
             (17, R::TableForget { minute, im, code: keys, text }),
             (18, R::Demote { minute, day, code: code(), text: u16s("是"), reading, on: true }),
+            (19, R::RunTyped { seq: 7, minute, day, words: vec![u16s("甜王"), u16s("𬌗王")] }),
             (
                 20,
                 R::FirstsMoved { minute, tables: vec![u16s("tb:wbx"), u16s("tb:cj")], kept: vec![(u16s("tb:wbx"), 3)] },
@@ -986,6 +1008,7 @@ mod tests {
             (48, R::WordUseRow { text: name().0, reading: name().1, uses: DayCounts::of(&[(2, 1), (3, 2)]) }),
             (49, R::PhraseRow { text: u16s("你好呀亲爱的"), count: 3, last_day: 2 }),
             (50, R::DemoteRow { code: code("qp", "shi"), text: u16s("是"), reading: u16s("shi") }),
+            (51, R::RunRow { text: u16s("甜王"), uses: DayCounts::of(&[(2, 1), (3, 2)]) }),
             (52, R::FirstsMovedRow),
             (53, R::BuriedRow { text: u16s("读取") }),
             (65, R::TableBlockRow { im, code: keys, text }),

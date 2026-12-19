@@ -5,7 +5,8 @@
 //! says where words end, so only its own words and stretches it leaves as single characters can be learned; a stretch
 //! waits unseen till it is seen again among other characters.
 
-use super::table_run::word_like;
+use super::table_run::{no_end, no_start, word_like};
+use crate::learn::state::MAX_SPLIT;
 use crate::text::Text;
 use crate::util::LinkedMap;
 use std::collections::BTreeSet;
@@ -14,6 +15,8 @@ use std::collections::BTreeSet;
 pub const STAGED: usize = 256;
 pub const SHORTEST: usize = 2;
 pub const LONGEST: usize = 4;
+/// The most words 笔画 recalls of one run.
+pub const RECALLED: usize = 2;
 /// Sightings of a stretch, and different characters on each side across them, before it is learned.
 pub const SEEN: u32 = 2;
 pub const SIDES: usize = 2;
@@ -119,20 +122,7 @@ pub fn cohesive(text: &[u16], before: &[u16], after: &[u16], log_prob: impl Fn(&
 /// included): its words of [SHORTEST] to [LONGEST] characters, and each stretch of that many single characters with
 /// the characters beside it.
 pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
-    // the model's words as character ranges
-    let mut at = Vec::with_capacity(chars.len() + 1);
-    let mut offset = 0;
-    for c in chars {
-        at.push(offset);
-        offset += c.len();
-    }
-    at.push(offset);
-    let index = |o: usize| at.iter().position(|&a| a == o);
-    let mut words: Vec<(usize, usize)> = Vec::new();
-    for w in ends.windows(2) {
-        let (Some(a), Some(b)) = (index(w[0]), index(w[1])) else { return Vec::new() };
-        words.push((a, b));
-    }
+    let words = ranges(chars, ends);
     let side = |i: Option<usize>| i.and_then(|i| chars.get(i)).cloned().unwrap_or_default();
     let mut out = Vec::new();
     let mut i = 0;
@@ -160,6 +150,50 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
     out
 }
 
+/// What 笔画's 分词 recalls of a run, split as for [found]: each stretch of single characters, its grammar's characters
+/// at either end off it (甜王 of 甜王来了), and each of the model's words with a character past the BMP, which the
+/// strokes' dictionary has not. The last [RECALLED], a run being mostly words the dictionary has.
+pub fn recalled(chars: &[Text], ends: &[usize]) -> Vec<Text> {
+    let mut out: Vec<Text> = Vec::new();
+    for stretch in ranges(chars, ends).chunk_by(|x, y| x.1 - x.0 == 1 && y.1 - y.0 == 1) {
+        let (mut a, mut b) = (stretch[0].0, stretch[stretch.len() - 1].1);
+        if stretch[0].1 - a > 1 {
+            if chars[a..b].iter().all(|c| c.len() == 1) {
+                continue;
+            }
+        } else {
+            while a < b && no_start(&chars[a]) {
+                a += 1;
+            }
+            while a < b && no_end(&chars[b - 1]) {
+                b -= 1;
+            }
+        }
+        if (SHORTEST..=MAX_SPLIT).contains(&(b - a)) && word_like(&chars[a..b]) {
+            out.push(chars[a..b].concat());
+        }
+    }
+    out.split_off(out.len().saturating_sub(RECALLED))
+}
+
+// the model's words as character ranges; none where an end is inside a character
+fn ranges(chars: &[Text], ends: &[usize]) -> Vec<(usize, usize)> {
+    let mut at = Vec::with_capacity(chars.len() + 1);
+    let mut offset = 0;
+    for c in chars {
+        at.push(offset);
+        offset += c.len();
+    }
+    at.push(offset);
+    let index = |o: usize| at.iter().position(|&a| a == o);
+    let mut words: Vec<(usize, usize)> = Vec::new();
+    for w in ends.windows(2) {
+        let (Some(a), Some(b)) = (index(w[0]), index(w[1])) else { return Vec::new() };
+        words.push((a, b));
+    }
+    words
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -180,6 +214,19 @@ mod tests {
         let run3 = chars("回张小明吃饭");
         let got = found(&run3, &[0, 1, 2, 3, 4, 6]);
         assert_eq!(got[0], (Found::Stretch(u16s("回张小明")), Text::new(), u16s("吃")));
+    }
+
+    #[test]
+    fn strokes_recall_the_stretches_less_their_grammar_and_the_words_past_the_bmp() {
+        let recalls = |run: &str, ends: &[usize]| -> Vec<String> {
+            recalled(&chars(run), ends).iter().map(|t| String::from_utf16_lossy(t)).collect()
+        };
+        assert_eq!(recalls("甜王来了", &[0, 1, 2, 4]), ["甜王"]);
+        assert_eq!(recalls("我找甜王来了", &[0, 1, 2, 3, 4, 5, 6]), ["找甜王"]);
+        assert_eq!(recalls("中国甜王记食坊", &[0, 2, 3, 4, 5, 6, 7]), ["甜王记食坊"]);
+        assert_eq!(recalls("甜王中国李四吃饭张五", &[0, 1, 2, 4, 5, 6, 8, 9, 10]), ["李四", "张五"]);
+        assert_eq!(recalls("中国𬌗王", &[0, 2, 5]), ["𬌗王"]);
+        assert!(recalls("我的了", &[0, 1, 2, 3]).is_empty() && recalls("三四", &[0, 1, 2]).is_empty());
     }
 
     #[test]

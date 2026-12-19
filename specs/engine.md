@@ -1238,7 +1238,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   the 390 000 words). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
   first, walked whole up to `MAX_LOOKED` (`BUCKETED` 4 the longest bucketed). First, up to `TYPED_FIRST` (4) of what
   was put in whole lately (`Habits.typedWhole`: `wordUses` with no reading in the last 30 typing days, by 笔画 or a
-  table, most used then by text, gathered once a record state) that the parts match, however many strokes each
+  table, and the runs' words, most used then last used, the 5 000 first of all lengths, gathered once a record state) that the parts match, however many strokes each
   character had then; the rest after the dictionary's first 64. The user's words come from a
   cache by length, a length sorted at its first use after `UserModel.changes` or the hand-added words' count
   (`StrokeSession.Added`, `UserLexicon.addedChanges`/`addedTexts`, none while habits are off) moves (a count alone
@@ -1255,7 +1255,11 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
-  that commit; never one deleted (buried) or blocked. 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time make no word here. Picks are `KeyedRows` of kind `tb:strokes`.
+  that commit; never one deleted (buried) or blocked. 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
+  word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
+  ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,
+  snapshot row `RunRow` 51, which older builds keep unread. `Habits.typed_whole` counts them with what was put in whole, so 分词 recalls them at
+  once; nothing else reads them. Gone with the run's last commit undone, with 忘掉, 清空学到的, and after 30 typing days unused. Picks are `KeyedRows` of kind `tb:strokes`.
 - **Speed.** `youmo-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
   [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`

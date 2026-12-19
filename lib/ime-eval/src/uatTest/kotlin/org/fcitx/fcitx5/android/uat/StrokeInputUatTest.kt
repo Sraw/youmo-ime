@@ -102,6 +102,26 @@ class StrokeInputUatTest {
     }
 
     @Test
+    @Uat("TBL-106")
+    fun charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        fun recalled(): List<String> {
+            strokes("ph'h")
+            return candidates.take(SHOWN).also { key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL) }
+        }
+        assertTrue("甜王" !in recalled())
+        for ((keys, c) in listOf("phsszhhsshh" to "甜", "hhsh" to "王", "hnphspn" to "来", "zs" to "了")) {
+            strokes(keys)
+            pick(c)
+        }
+        expectText("甜王来了")
+        // nothing typed between: the very 分词 after it has it
+        assertEquals("甜王", recalled().first())
+        ime(InputMethodCatalog.PINYIN)
+        type("tianwang")
+        assertTrue(candidates.toString(), "甜王" !in candidates.take(FIRST_PAGE))
+    }
+
+    @Test
     @Uat("TBL-71")
     fun aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
         // 能 by four strokes, 不 by its first alone, 能 again: no such word in the dictionary, made of 能 and 不能

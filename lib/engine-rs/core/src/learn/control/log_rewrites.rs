@@ -137,6 +137,7 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | BarRow { .. }
             | EnPairRow { .. }
             | WordUseRow { .. }
+            | RunRow { .. }
             | DateRow { .. }
             | PhraseRow { .. } => None,
             EnWordRow { word, flags, .. } => {
@@ -174,7 +175,8 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | Imported { .. }
             | ImportUndo { .. }
             | Absorbed { .. }
-            | FirstsMoved { .. } => (!all).then_some(r),
+            | FirstsMoved { .. }
+            | RunTyped { .. } => (!all).then_some(r),
         })
         .collect()
 }

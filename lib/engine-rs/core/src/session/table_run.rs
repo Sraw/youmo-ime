@@ -32,7 +32,11 @@ fn in_set(set: &str, text: &[u16]) -> bool {
     text.len() == 1 && set.encode_utf16().any(|c| c == text[0])
 }
 
-fn no_end(text: &[u16]) -> bool {
+pub(super) fn no_start(text: &[u16]) -> bool {
+    in_set(NO_START, text)
+}
+
+pub(super) fn no_end(text: &[u16]) -> bool {
     in_set(FUNCTION_WORDS, text) || in_set(NO_END_MORE, text)
 }
 
@@ -137,7 +141,7 @@ pub(super) fn word_like(part: &[Text]) -> bool {
     if part.iter().all(|c| in_set(FUNCTION_WORDS, c)) {
         return false;
     }
-    if in_set(NO_START, &part[0]) || no_end(&part[part.len() - 1]) {
+    if no_start(&part[0]) || no_end(&part[part.len() - 1]) {
         return false;
     }
     if part.iter().all(|c| *c == part[0]) {

@@ -73,6 +73,7 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             LearnRecord::WordUseRow { text: t, reading, uses: u } => {
                 row("word", text(&t), text(&reading), u.sum_from(i32::MIN))
             }
+            LearnRecord::RunRow { text: t, uses: u } => row("run", text(&t), String::new(), u.sum_from(i32::MIN)),
             LearnRecord::PairRow { prev, next, next_reading, count, .. } => {
                 row("pair", format!("{} {}", text(&prev), text(&next)), text(&next_reading), count)
             }
@@ -131,7 +132,8 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::Imported { .. }
             | LearnRecord::ImportUndo { .. }
             | LearnRecord::Absorbed { .. }
-            | LearnRecord::FirstsMoved { .. } => {}
+            | LearnRecord::FirstsMoved { .. }
+            | LearnRecord::RunTyped { .. } => {}
         }
     }
     for w in &b.added {

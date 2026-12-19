@@ -14,7 +14,7 @@ use crate::learn::habits::Habits;
 use crate::learn::record::kinds;
 use crate::learn::{Code, Words};
 use crate::pinyin::syllables;
-use crate::session::{Action, Offer, Session, Snapshot};
+use crate::session::{Action, Context, Offer, Session, Snapshot};
 use crate::table::session_tests::{Typist, agree, texts};
 use crate::text::{Text, lossy, u16s};
 use crate::user::Entry;
@@ -262,6 +262,71 @@ fn a_word_typed_split_the_dictionary_lacks_is_the_users_at_its_first_commit_pick
         let text: String = picks.iter().map(|p| p.1).collect();
         (why, typist.habits.mine_order(&u16s(&text)) >= 0, mine)
     }));
+}
+
+// @Uat("TBL-106")
+#[test]
+fn characters_typed_one_at_a_time_are_recalled_split_at_once_and_are_no_word_of_the_users_till_picked_so() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    assert_ne!(d.listed("p's")[0], "人交");
+    d.act(Action::Reset);
+    // the very 分词 after them has them already, whatever strokes they were typed by
+    d.pick("ps", "人");
+    d.pick("szh", "交");
+    d.keys("p's");
+    assert_eq!(d.all()[0], "人交");
+    assert_eq!((typist.habits.mine_order(&u16s("人交")), typist.habits.buried(&u16s("人交"))), (-1, false));
+    let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
+    assert!(d.session.offers(at).has(Offer::Forget));
+    d.act(Action::Pick(at));
+    assert!(typist.habits.mine_order(&u16s("人交")) >= 0);
+}
+
+#[test]
+fn characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled() {
+    type Typing = fn(&Typist, &mut Drawing);
+    let typed = |d: &mut Drawing| {
+        d.pick("ps", "人");
+        d.pick("szh", "交");
+    };
+    let rows: [(&str, Typing, bool); 6] = [
+        ("a full stop after", |_, d| _ = d.act(Action::key(StrokeKeys::SPLIT)), true),
+        ("another field after", |_, d| _ = d.act(Action::Context(Context::of(Vec::new()))), true),
+        ("a field that learns nothing after", |_, d| d.session.set_learning(false), true),
+        ("the last deleted", |_, d| _ = d.act(Action::Backspace), false),
+        (
+            "deleted after the full stop",
+            |_, d| {
+                d.act(Action::key(StrokeKeys::SPLIT));
+                (0..3).for_each(|_| _ = d.act(Action::Backspace));
+            },
+            false,
+        ),
+        (
+            "a word deleted before",
+            |t, d| {
+                t.habits.forget(&u16s("人交"));
+                d.act(Action::key(StrokeKeys::SPLIT));
+            },
+            false,
+        ),
+    ];
+    agree(rows.map(|(why, after, recalled)| {
+        let typist = Typist::new();
+        let mut d = Drawing::new(&typist);
+        typed(&mut d);
+        after(&typist, &mut d);
+        d.act(Action::Reset);
+        (why, typist.habits.typed_whole(2).contains(&u16s("人交")), recalled)
+    }));
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.session.set_learning(false);
+    typed(&mut d);
+    d.session.set_learning(true);
+    d.act(Action::Reset);
+    assert!(typist.habits.typed_whole(2).is_empty());
 }
 
 #[test]

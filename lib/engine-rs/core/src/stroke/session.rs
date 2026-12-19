@@ -13,6 +13,8 @@ use crate::learn::{Code, Commit, Habits, Row, Word};
 use crate::session::field_journal::Record;
 use crate::session::predictions::{ModelWords, Parts, Predictions};
 use crate::session::table_habit_order::{self, Ranks};
+use crate::session::table_run::TableRun;
+use crate::session::table_run_words;
 use crate::session::{
     Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
     offer_rules,
@@ -113,6 +115,8 @@ pub struct StrokeSession<'d> {
     journal: FieldJournal,
     // the characters of a word typed split picked so far, a part at a time
     split: Text,
+    // the characters typed one at a time: their words are 分词's to recall
+    run: TableRun,
     // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
     predictions_at: i64,
     space_picked: bool,
@@ -135,6 +139,7 @@ impl<'d> StrokeSession<'d> {
             predictions: Predictions::default(),
             journal: FieldJournal::default(),
             split: Text::new(),
+            run: TableRun::default(),
             predictions_at: 0,
             space_picked: false,
             own: RefCell::new(OwnWords::default()),
@@ -314,6 +319,10 @@ impl<'d> StrokeSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         self.predictions.unoffer();
+        if typed == StrokeKeys::SEPARATOR {
+            // what was typed just before can be recalled by this very word
+            self.end_run();
+        }
         self.pattern.push(typed);
         self.update()
     }
@@ -486,6 +495,40 @@ impl<'d> StrokeSession<'d> {
         let c = self.habits().record(rows, &[]);
         self.sync();
         c
+    }
+
+    // the run [action] went on or ended; [split]: typed split before it, whose parts are a word's already
+    fn ran(&mut self, action: &Action, s: &Snapshot, verified: bool, split: bool) {
+        if split && !s.commit.is_empty() {
+            self.run.end();
+        } else {
+            self.run.followed(action, s, verified, self.composing());
+        }
+        self.learn_run();
+    }
+
+    fn end_run(&mut self) {
+        self.run.end();
+        self.learn_run();
+    }
+
+    // the words of a run just ended that 分词 could not type yet, for it alone
+    fn learn_run(&mut self) {
+        let Some(run) = self.run.ended.take() else { return };
+        let h = self.habits();
+        if !self.learning || !h.learns() {
+            return;
+        }
+        let user = self.model();
+        let words: Vec<Text> = table_run_words::recalled(&run, &self.p.words.boundaries(&run.concat()))
+            .iter()
+            .map(|w| (self.p.simplify)(w))
+            .filter(|w| !h.buried(w) && !user.is_some_and(|u| u.has_text(w) || u.blocks_text(w)))
+            .collect();
+        if let Some(last) = run.last().filter(|_| !words.is_empty()) {
+            h.run_typed(words, last);
+            self.sync();
+        }
     }
 
     // `Predictions.pick`, the record reaching the user's model before the next 联想 reads it
@@ -756,6 +799,8 @@ impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
         let was = self.offered_texts();
+        let verified = self.journal.journal.verified();
+        let split = !self.split.is_empty() || self.pattern.contains(&StrokeKeys::SEPARATOR);
         let learning = self.learning;
         let s = if self.space_picks(action) {
             self.record(|j, r| j.before(r, action, learning));
@@ -768,6 +813,7 @@ impl Session for StrokeSession<'_> {
             self.act(action)
         };
         self.sync();
+        self.ran(action, &s, verified, split);
         if self.p.options.space_picks_prediction && !self.predictions.offered.is_empty() && self.offered_texts() != was
         {
             self.predictions_at = self.now();
@@ -787,6 +833,10 @@ impl Session for StrokeSession<'_> {
     }
 
     fn set_learning(&mut self, on: bool) {
+        // a run is learned from by the field it was typed in, never by the one focused as it ends
+        if on != self.learning {
+            self.end_run();
+        }
         self.learning = on;
     }
 
@@ -837,6 +887,7 @@ impl Session for StrokeSession<'_> {
     }
 
     fn passed_on(&mut self) {
+        self.end_run();
         let r = Record { habits: self.p.habits.as_ref(), simplify: &*self.p.simplify };
         self.journal.passed_on(&r);
         self.sync();
