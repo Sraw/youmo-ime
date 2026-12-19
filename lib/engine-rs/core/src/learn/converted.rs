@@ -49,7 +49,8 @@ pub fn table_words_converted(
                 since,
                 since_seq: 0,
                 last_used_day: since,
-                last_used_local_day: since,
+                // [since] counts days since the record began; the list shows calendar days
+                last_used_local_day: s.dates.get(&since).copied().unwrap_or(i32::MIN),
                 last_by: 0,
             };
             added.push(LearnRecord::MineRow { text: text.clone(), value });
@@ -102,6 +103,21 @@ mod tests {
         // a table with no rules keeps its word; a second time changes nothing
         assert!(!table_words_converted(&s, 9, &|_| true, &reading).is_empty());
         assert!(table_words_converted(&s, 9, &|k| k.0 != u16s("cangjie5"), &reading).is_empty());
+    }
+
+    #[test]
+    fn a_word_converted_was_last_used_on_the_calendar_day_it_was_saved_or_never_known() {
+        for (date, last) in [(None, i32::MIN), (Some(20_500), 20_500)] {
+            let mut s = LearnState::new();
+            saved(&mut s, "wubi86", "abcd", "读取", 30);
+            if let Some(d) = date {
+                s.dates.insert(30, d);
+            }
+            let records = table_words_converted(&s, 9, &|_| true, &reading);
+            let LearnRecord::Absorbed { added, .. } = &records[0] else { panic!("{records:?}") };
+            let [LearnRecord::MineRow { value, .. }] = added.as_slice() else { panic!("{added:?}") };
+            assert_eq!((value.last_used_day, value.last_used_local_day), (30, last));
+        }
     }
 
     #[test]
