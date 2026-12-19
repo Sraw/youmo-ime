@@ -149,14 +149,15 @@ final class KeyboardHarness {
         gone = c
     }
 
-    /// The host app ended with the keyboard up: its controller let go of, told nothing.
-    func hostEnded() {
-        guard shown, let c = controller else { return }
+    /// The host app ended with the keyboard up: its controller let go of, told nothing. Its root view, which UIKit keeps
+    /// for as long as the process lives (the controller's deinit), returned still in the window: taken out of it here, the
+    /// controller would be told viewWillDisappear.
+    func hostEnded() -> UIView? {
+        guard shown, let root = controller?.view else { return nil }
         shown = false
-        c.view.removeFromSuperview()
         controller = nil
         letGone()
-        settle()
+        return root
     }
 
     /// The user taps another field of the app, the keyboard up: as LifecycleTable.otherField has it, the same controller

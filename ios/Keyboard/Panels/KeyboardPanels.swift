@@ -91,7 +91,11 @@ final class KeyboardPanels {
         update()
     }
 
+    /// The controller goes, maybe told nothing before (its host app ended): every panel out of the root view.
     func remove() {
+        close(leaving: true)
+        closeQuickList()
+        closeBarMenu()
         closeMenu()
         closeMore()
         closeKeyboardPicker()

@@ -71,23 +71,47 @@ final class PanelsHarnessTests: HarnessCase {
         }
     }
 
-    /// The host app ended with the clipboard open, which tells the keyboard nothing: the panel goes with its controller,
-    /// its clips (2 MB at most, and the search's copy of them) not kept for as long as the process lives.
-    func testHostEndedLetsTheClipboardGo() throws {
-        for how in ["cards", "search", "typed"] {
-            let before = ClipboardPanel.alive
-            try autoreleasepool {
+    /// The host app ended with a panel open, which tells the keyboard nothing: UIKit keeps the controller's root view, so
+    /// what is in it has to go with the controller, or every such end leaves a panel behind (a full clipboard's search is
+    /// 10 MB, and the system ends a keyboard at 77).
+    func testHostEndedLeavesNothingInTheKeptView() throws {
+        // UIKit's own views in it, as many whatever was open
+        var own: Int?
+        for open in ["", "clipboard", "search", "quick list", "toolbar menu"] {
+            let clipboards = ClipboardPanel.alive
+            weak var controller: KeyboardViewController?
+            let root: UIView? = try autoreleasepool {
                 try launch(["-testPanels", "YES", "-fillClips", "8"])
-                app.buttons["bar-menu"].tap()
-                app.buttons["bar-clipboard"].tap()
-                XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5), app.debugDescription)
-                if how != "cards" { app.buttons["clip-search"].tap() }
-                if how == "typed" { for c in "clip" { app.buttons["clip-key-\(c)"].tap() } }
-                XCTAssertEqual(ClipboardPanel.alive, before + 1, how)
-                h.hostEnded()
+                h.settings.set(true, forKey: KeyboardPanels.quickListKey)
+                if open != "" { app.buttons["bar-menu"].tap() }
+                switch open {
+                case "clipboard", "search":
+                    app.buttons["bar-clipboard"].tap()
+                    XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5), app.debugDescription)
+                    if open == "search" {
+                        app.buttons["clip-search"].tap()
+                        for c in "clip" { app.buttons["clip-key-\(c)"].tap() }
+                    }
+                    XCTAssertEqual(ClipboardPanel.alive, clipboards + 1, open)
+                case "quick list":
+                    app.buttons["bar-more"].tap()
+                    app.buttons["more-quick_input"].tap()
+                    XCTAssertTrue(app.buttons["quick-list-back"].waitForExistence(timeout: 5), app.debugDescription)
+                case "toolbar menu":
+                    app.buttons["bar-clipboard"].press(forDuration: 1)
+                    XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForExistence(timeout: 5), app.debugDescription)
+                default: break
+                }
+                controller = h.controller
+                return h.hostEnded()
             }
-            h.settle()
-            XCTAssertEqual(ClipboardPanel.alive, before, how)
+            for _ in 0..<20 where controller != nil { autoreleasepool { h.settle() } }
+            XCTAssertNil(controller, "open: \(open)")
+            let kept = try XCTUnwrap(root), left = kept.subviews
+            kept.removeFromSuperview()
+            XCTAssertEqual(left.count, own ?? left.count, "open: \(open), left: \(left.map { $0.accessibilityIdentifier ?? "-" })")
+            own = own ?? left.count
+            XCTAssertEqual(ClipboardPanel.alive, clipboards, "open: \(open)")
         }
     }
 }

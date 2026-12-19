@@ -154,8 +154,8 @@ extension TypingUITests {
     }
 
     /// All the 2 MB there is room for, searched at HIGH within the memory gate, from a new keyboard process as the other
-    /// levels. The clipboard is closed before the app ends: else the accessibility that XCTest turns on keeps the panel,
-    /// its 10 MB counted in every step after (the panel itself goes: testHostEndedLetsTheClipboardGo).
+    /// levels. The app ends with the search open, which tells the keyboard nothing: the second fill's reading has nothing
+    /// of the first's.
     func testClipboardRoom() {
         step("level-clips-room-start-restart-keyboard")
         for (fill, typed) in [("zh", "jtb"), ("en", "clip")] {
@@ -168,9 +168,6 @@ extension TypingUITests {
             for c in typed { app.buttons["clip-key-\(c)"].tap() }
             XCTAssertTrue(cell("clip-hit-0").waitForExistence(timeout: 20))
             step("level-clips-HIGH-\(fill)-search")
-            app.buttons["clip-search"].tap()
-            app.buttons["clip-back"].tap()
-            XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
             app.terminate()
         }
     }
