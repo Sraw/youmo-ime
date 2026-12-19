@@ -4845,7 +4845,8 @@ def st381(d):
     layout = d.hdc.layout()
     rows = _layout_nodes(layout, "settings-")
     order = sorted((i for i in rows if i in HARMONY_SETTING_ORDER), key=lambda i: _middle(rows[i]["bounds"])[1])
-    check(order == HARMONY_SETTING_ORDER, f"设置首页的顺序：{order}")
+    # a phone shows the first rows: those in Android's order, the rest reached below
+    check(len(order) >= 6 and order == [i for i in HARMONY_SETTING_ORDER if i in order], f"设置首页的顺序：{order}")
     check(_title(d) == "设置", f"设置首页的标题是「{_title(d)}」")
     seen = []
     for row, title in zip(HARMONY_SETTING_ORDER, HARMONY_SETTING_TITLES):
@@ -4880,6 +4881,7 @@ def st382(d):
         shades["剪贴板"] = _shade(d.shot("full", "深色：剪贴板页，提示条不是亮黄的"))
         d.settings_page("about")
         shades["关于"] = _shade(d.shot("full", "深色：关于"))
+        d._back_home()
         d.open_field("text")
         time.sleep(2)
         d.shot("full", "深色：首页上的键盘")

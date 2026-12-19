@@ -2174,6 +2174,13 @@ def _layout_text(node, text, but=None):
     return None
 
 
+def _layout_all(node, text):
+    """the bounds of every node of the layout that reads text"""
+    a = node.get("attributes", {})
+    here = [a["bounds"]] if a.get("text") == text and a.get("bounds") else []
+    return here + [b for n in node.get("children", []) for b in _layout_all(n, text)]
+
+
 def _layout_texts(node):
     """the layout's texts, in order"""
     return [node.get("attributes", {}).get("text", "")] + [t for n in node.get("children", []) for t in _layout_texts(n)]
@@ -2812,11 +2819,13 @@ class HarmonyDriver(Driver):
                 break
             self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
             time.sleep(0.6)
+        # the menu's item, not the page's group or row of the same name (拼音 → 九键)
+        before = set(_layout_all(self.hdc.layout(), name))
         self._tap_node(f"settings-{key}")
-        row = _layout_text(self.hdc.layout(), name)
-        if not row:
+        rows = [b for b in _layout_all(self.hdc.layout(), name) if b not in before]
+        if not rows:
             raise Blocked(f"鸿蒙的设置页上没有「{name}」")
-        self._click(*_middle(row["bounds"]))
+        self._click(*_middle(rows[0]))
         time.sleep(0.8)
         self._back_home()
         self.hdc.sh("hilog -r")
@@ -3114,17 +3123,23 @@ class HarmonyDriver(Driver):
         self._need("读首页上文字包的状态")
         if self._node("pack-state"):
             return self._text("pack-state", "读首页上文字包的状态")
+        return (self.home_node("pack-state") or {}).get("text", "")
+
+    def home_node(self, id):
+        """a node of the home page, the keyboard put away and the page scrolled to it when they hide it, then the
+        keyboard back as it was: the case goes on typing"""
+        if node := self._node(id):
+            return node
         up = self._node("keyboard") or self._node("gate")
         if up:
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.6)
-        self._scroll_to("pack-state")
-        state = self._text("pack-state", "读首页上文字包的状态")
-        # the case goes on typing: the keyboard back as it was
+        self._scroll_to(id)
+        node = self._node(id)
         if up:
             self._scroll_to(HARMONY_FIELDS["text"], back=True)
             self._refocus()
-        return state
+        return node
 
     def _set_methods(self, want):
         """the app's 输入法 page to list want, in order"""
@@ -3141,6 +3156,7 @@ class HarmonyDriver(Driver):
             for im in want:
                 if not self._node(f"method-{im}"):
                     self._tap_node("method-add")
+                    self._scroll_to(f"method-add-{im}")
                     self._tap_node(f"method-add-{im}")
             for im in [i for i in self._methods() if i not in want]:
                 self._tap_node(f"method-remove-{im}")
