@@ -524,7 +524,9 @@ impl<'d> StrokeSession<'d> {
         let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
         for (word, at) in table_run_words::recalled(&chars, &self.p.words.boundaries(&chars.concat())) {
             let word = (self.p.simplify)(&word);
-            if !h.buried(&word) && !user.is_some_and(|u| u.has_text(&word) || u.blocks_text(&word)) {
+            // the lexicon's 分词 has already, but for one with a character past the BMP, which it lists under no strokes
+            let listed = self.p.words.id(&word) != NO_WORD && !word.iter().any(|c| (0xD800..0xE000).contains(c));
+            if !listed && !h.buried(&word) && !user.is_some_and(|u| u.has_own_text(&word) || u.blocks_text(&word)) {
                 h.run_typed(word, run[at].iter().rev().find_map(|c| c.1));
             }
         }

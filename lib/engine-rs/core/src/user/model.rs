@@ -598,6 +598,15 @@ impl<'d> UserModel<'d> {
         ids.iter().copied().filter(|id| self.entries.get(id).is_some_and(|e| !self.blocked_entries.contains(e))).min()
     }
 
+    /// Whether [text] is one of [own_texts](Self::own_texts) or of the words the user's lists and dictionaries add.
+    pub fn has_own_text(&self, text: &[u16]) -> bool {
+        self.own_text_at(text).is_some() || self.has_listed_text(text)
+    }
+
+    fn has_listed_text(&self, text: &[u16]) -> bool {
+        self.new_by_text.get(text).is_some_and(|ids| ids.iter().any(|id| self.listed.contains(id)))
+    }
+
     fn owned_changed(&mut self, id: i32) {
         if (0..self.vocabulary_size).contains(&id) {
             let on = self.owned.contains(&id);
@@ -1455,7 +1464,7 @@ impl<'d> UserModel<'d> {
     /// Whether [text] is a dictionary word in any reading, or a user dictionary's or added one.
     pub fn knows_text(&self, text: &[u16]) -> bool {
         self.index.is_some_and(|i| i.find(text) >= 0)
-            || self.new_by_text.get(text).is_some_and(|ids| ids.iter().any(|id| self.listed.contains(id)))
+            || self.has_listed_text(text)
             || self.merged.as_deref().is_some_and(|m| m.has_text(text))
     }
 
