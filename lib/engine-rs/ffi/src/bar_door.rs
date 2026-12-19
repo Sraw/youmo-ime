@@ -49,7 +49,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         42 => o.flag(idle_bar::clip_recent(i.number(), i.number())),
         43 => o.text(&idle_bar::clip_preview(&i.text(), i.flag())),
         44 => match calculation::of(&i.units().unwrap_or_default(), i.flag()) {
-            Some(Worked { result, sum }) => o.text(&result).units(Some(&sum)),
+            Some(w) => o.text(&w.result).units(Some(&w.sum)).text(&w.appended()),
             None => o.maybe(None),
         },
         45 => {

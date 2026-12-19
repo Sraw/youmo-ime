@@ -159,7 +159,7 @@ class RustBarTest {
             now += random.nextInt(40_000)
             val on = one()
             val (a, b) = random.nextInt(4) to random.nextInt(4)
-            val worked = Calculation.Worked("$a", "$b=")
+            val worked = Calculation.Worked("$a", "$b=", "$a")
             val told = when (random.nextInt(13)) {
                 0, 1 -> rust.decide(on)
                 2 -> rust.menuTapped(now)

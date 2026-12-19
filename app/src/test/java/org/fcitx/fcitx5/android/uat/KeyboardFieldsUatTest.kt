@@ -126,14 +126,19 @@ class KeyboardFieldsUatTest {
     @Test
     @Uat("TB-26")
     fun theResultReplacesTheWholeSum() {
-        prefs.set(AppPrefs.getInstance().keyboard.calculationReplacesSum, true)
         val h = english()
         h.field.setText("1+2*2")
         h.field.setSelection(5)
         h.idle()
         // English passes keys on as they are
         h.emit(HostEvent.Commit("=", -1))
-        h.tap(h.button("= 5"))
+        h.tap(h.button("5"))
         assertEquals("5", h.field.text.toString())
+        h.field.setText("价格 1+2*")
+        h.field.setSelection(7)
+        h.idle()
+        h.emit(HostEvent.Commit("2", -1))
+        h.tap(h.button("5"))
+        assertEquals("价格 5", h.field.text.toString())
     }
 }

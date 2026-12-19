@@ -286,7 +286,7 @@ export class Typing {
   private static plainField: boolean = true;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
   private static passwordField: boolean = false;
-  // a write ended in = : the sum before it is looked for at the field's next cursor
+  // a write ended in a digit, ), % or = : the sum before the cursor is looked for at the field's next cursor
   private static sumWanted: boolean = false;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
@@ -2378,8 +2378,8 @@ export class Typing {
     }
   }
 
-  /** The bar's sum tapped: its result after the `=`, or over the whole sum where the setting says so. */
-  static takeSum(): void {
+  /** The bar's sum tapped: its result over the whole sum ([replaces], 「6」), or after it (「3+3=6」). */
+  static takeSum(replaces: boolean): void {
     const client = Typing.client;
     const length = BAR_FOLD.sumLength();
     let before: string | null = null;
@@ -2388,7 +2388,7 @@ export class Typing {
         before = client.getForwardSync(length);
       });
     }
-    const taken = BAR_FOLD.takeSum(before, Typing.settings.sumReplaced);
+    const taken = BAR_FOLD.takeSum(before, replaces);
     SUMS.turns++;
     if (taken !== null) {
       Typing.text(taken.text, taken.replacing);
@@ -3012,7 +3012,7 @@ export class Typing {
       Typing.edit(() => Typing.editing.start());
     }
     // read once the field tells its cursor: read now, it may answer from before the write
-    Typing.sumWanted = written && (last.endsWith('=') || last.endsWith('＝'));
+    Typing.sumWanted = written && /[0-9０-９)）%％=＝]$/.test(last);
     return written ? 'all' : some ? 'some' : 'none';
   }
 

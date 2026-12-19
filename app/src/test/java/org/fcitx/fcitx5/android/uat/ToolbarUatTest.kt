@@ -400,12 +400,36 @@ class ToolbarUatTest {
     fun aSumsResultOnTheBar() {
         harness = KeyboardHarness(im = KeyboardHarness.ENGLISH)
         h.start()
-        typed("12*3.5")
+        typed("3+")
         // English passes keys on as they are
+        h.emit(HostEvent.Commit("3", -1))
+        button("6")
+        h.tap(button("3+3=6"))
+        assertEquals("3+3=6", h.field.text.toString())
+        assertNull("gone once typed", KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it is TextView && it.text == "6" })
+        typed("12*3.5")
         h.emit(HostEvent.Commit("=", -1))
-        val result = button("= 42")
-        h.tap(result)
+        button("42")
+        h.tap(button("12*3.5=42"))
         assertEquals("12*3.5=42", h.field.text.toString())
+    }
+
+    // without the `=`, what may be a date, a time, a phone number, a range or an id offers nothing; with it, it does
+    @Test
+    @Uat("TB-97")
+    fun aDateOrAPhoneNumberOffersNoSumWithoutItsEquals() {
+        harness = KeyboardHarness(im = KeyboardHarness.ENGLISH)
+        h.start()
+        fun shown() = KeyboardHarness.all(h.inputView).filter { h.shown(it) && it is TextView && it.text.contains('=') }.toList()
+        for (text in listOf("2024-12-1", "12/1", "138-0013-800", "3-", "007+", "A12*")) {
+            typed(text)
+            h.emit(HostEvent.Commit("8", -1))
+            assertEquals(text, emptyList<View>(), shown())
+        }
+        typed("2024-12-18")
+        h.emit(HostEvent.Commit("=", -1))
+        h.tap(button("1994"))
+        assertEquals("1994", h.field.text.toString())
     }
 
     // a copy's suggestion under a sum's result: the toolbar expanded by hand keeps it, offered once the result goes
@@ -418,7 +442,7 @@ class ToolbarUatTest {
         h.waitFor("公园 offered") { offered() }
         typed("12*3")
         h.emit(HostEvent.Commit("=", -1))
-        button("= 36")
+        button("12*3=36")
         assertFalse("under the result", offered())
         h.tap(h.described(s(R.string.expand_toolbar)))
         h.relayout()

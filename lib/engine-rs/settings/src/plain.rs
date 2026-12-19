@@ -293,7 +293,6 @@ pub(crate) fn all() -> Vec<SettingDef> {
         plain("english_auto_caps", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("auto_pairs", Store::App, Kind::Bool, Value::Bool(true), EVERY),
         plain("enter_sends", Store::App, Kind::Bool, Value::Bool(false), ANDROID_ONLY),
-        plain("calculation_replaces_sum", Store::App, Kind::Bool, Value::Bool(false), EVERY),
         plain(
             "double_space",
             Store::App,

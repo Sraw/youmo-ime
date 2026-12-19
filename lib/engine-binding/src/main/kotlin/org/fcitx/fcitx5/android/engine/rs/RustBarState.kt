@@ -178,7 +178,7 @@ object RustBarRules {
     fun calculation(sensitive: Boolean, notText: Boolean, chars: Int, textBefore: (Int) -> CharSequence?): Calculation.Worked? {
         if (sensitive || notText) return null
         val before = textBefore(chars) ?: return null
-        return KeyPolicyDoor.ask(44) { text(before.toString()).flag(before.length == chars) }?.run { text()?.let { Calculation.Worked(it, text()!!) } }
+        return KeyPolicyDoor.ask(44) { text(before.toString()).flag(before.length == chars) }?.run { text()?.let { Calculation.Worked(it, text()!!, text()!!) } }
     }
 
     /** Of the buttons as [stored]; ⋯ and 收起 where the library did not load. */

@@ -439,6 +439,43 @@ export struct Toolbar {
     .id('bar-clip')
   }
 
+  // 「6」 in the sum's place, 「3+3=6」 after it: the result whole, the sum shortened in its middle
+  @Builder
+  sumRow(result: string) {
+    Row() {
+      Text(result)
+        .fontSize(16)
+        .fontColor(lit(SUM, this.shown, this.colors, this.bar.look))
+        .maxLines(1)
+        .flexShrink(0)
+        .constraintSize({ minWidth: 48 })
+        .textAlign(TextAlign.Center)
+        .height('100%')
+        .padding({ left: 8, right: 8 })
+        .accessibilityText(`${result}，替换算式`)
+        .onClick(() => Typing.inTurn('other', () => Typing.takeSum(true)))
+        .id('bar-sum')
+      Divider()
+        .vertical(true)
+        .height(20)
+        .color(this.bar.look?.divider !== undefined ? css(this.bar.look.divider) : colorOf(this.colors, 'divider'))
+      Text(this.state.fold.sumWritten() ?? '')
+        .fontSize(16)
+        .fontColor(lit(SUM, this.shown, this.colors, this.bar.look))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .ellipsisMode(EllipsisMode.CENTER)
+        .layoutWeight(1)
+        .height('100%')
+        .padding({ left: 8, right: 8 })
+        .accessibilityText(`${this.state.fold.sumWritten() ?? ''}，接在算式后面`)
+        .onClick(() => Typing.inTurn('other', () => Typing.takeSum(false)))
+        .id('bar-sum-written')
+    }
+    .layoutWeight(1)
+    .height('100%')
+  }
+
   @Builder
   addressRow() {
     Scroll() {
@@ -473,16 +510,7 @@ export struct Toolbar {
         } else if (b.key === PET_START || b.key === PET_END) {
           Row().width(Number(b.icon)).height('100%')
         } else if (b.key === SUM) {
-          Text(`= ${b.icon}`)
-            .fontSize(16)
-            .fontColor(lit(b.key, this.shown, this.colors, this.bar.look))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-            .height('100%')
-            .padding({ left: 8, right: 8 })
-            .onClick(() => Typing.inTurn('other', () => Typing.takeSum()))
-            .id('bar-sum')
+          this.sumRow(b.icon)
         } else if (b.key === CLIP) {
           this.clipHint(b.icon)
         } else if (b.key === ADDRESS) {

@@ -6,9 +6,8 @@ extension TypingUITests {
     func testAddressPage() {
         launch(["-testAddresses", "2\tzhang@qq.com"])
         open("settings-shared")
-        // the keyboard's two beside it, which only this page writes
+        // the keyboard's switch beside it, which only this page writes
         XCTAssertTrue(app.switches["setting-auto_pairs"].firstMatch.waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertTrue(app.switches["setting-calculation_replaces_sum"].firstMatch.exists, app.debugDescription)
         open("setting-addresses")
         let zhang = app.buttons["addressRemembered-zhang@qq.com"]
         XCTAssertTrue(zhang.waitForExistence(timeout: 10), app.debugDescription)

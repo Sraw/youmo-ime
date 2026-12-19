@@ -1025,7 +1025,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val landed = editingSession.commitText(text, cursor)
         contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(landed)
-        if (cursor == -1 && (landed.endsWith('=') || landed.endsWith('＝'))) offerCalculation()
+        if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation()
     }
 
     /** Read off the field, however its digits got there; the editor has the commit by then, its commands in order. */
