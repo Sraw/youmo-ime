@@ -110,7 +110,7 @@ class StrokeInputUatTest {
         }
         expectText("𬌗王")
         strokes("hzsp'hh")
-        assertEquals("𬌗王", candidates.first())
+        assertTrue(candidates.toString(), "𬌗王" in candidates.take(FIRST_PAGE))
     }
 
     @Test
@@ -120,14 +120,15 @@ class StrokeInputUatTest {
             strokes("ph'h")
             return candidates.take(SHOWN).also { key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL) }
         }
-        assertTrue("甜王" !in recalled())
+        val before = recalled()
+        assertTrue(before.toString(), "甜王" !in before)
         for ((keys, c) in listOf("phsszhhsshh" to "甜", "hhsh" to "王", "hnphspn" to "来", "zs" to "了")) {
             strokes(keys)
             pick(c)
         }
         expectText("甜王来了")
-        // nothing typed between: the very 分词 after it has it
-        assertEquals("甜王", recalled().first())
+        // nothing typed between: the very 分词 after it has it, the dictionary's first five where they were
+        assertEquals(before.take(5) + "甜王", recalled().take(6))
         ime(InputMethodCatalog.PINYIN)
         type("tianwang")
         assertTrue(candidates.toString(), "甜王" !in candidates.take(FIRST_PAGE))

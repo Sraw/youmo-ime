@@ -267,6 +267,8 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
   (`--spell 0,1`, `--pauses`); which of those the table has not are no words, by the labels (`word<TAB>W|P|X`: a word, a whole phrase,
   a piece; one with no label is counted apart and in no share); and the codes that put their one entry in by themselves in the table
   alone and no more with these words, also for `--own` made-up ones.
+- `stroke-recall <data> <text>...`: by 笔画 the first two thirds of each text a character at a time, then words of the last third by 分词,
+  1 to 3 strokes a character: the places of the lexicon's, beside a keyboard nothing was typed with, and of the words recalled.
 - `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
   character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's
   and 笔画's first 分词 after a commit. The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare

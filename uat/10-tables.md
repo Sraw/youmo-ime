@@ -493,17 +493,17 @@
 ### TBL-105 [P1] 笔画里删除、屏蔽的词，换一种打法也不再出来
 - **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
-- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。
-- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`；设备上不跑。
+- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现。
+- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`；设备上不跑。
 
 ### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
 - **前提**：B0-笔画。空框。
 - **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。
-- **预期**：打之前第一页没有「甜王」，打之后第一个就是「甜王」；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
-- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`；设备上不跑。
+- **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个和打之前一样；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
+- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`、`a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character`（联想结尾的一段）；设备上不跑。
 
 ### TBL-107 [P1] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
 - **前提**：B0-笔画。空框；用户词库里手动加「交𬌗」（读音随意）。
 - **操作**：逐字打「人」「乭」，按。；再逐字打「人」「乵」，按。。打 丿 分词 看候选，长按第一个看 **为什么排在这**。打「交」的前几笔 分词 「𬌗」的前几笔（一 乛 …）。逐字打「𬌗」「王」，再用分词打它们。
-- **预期**：「人乵」在「人乭」前面，都在词典的词前面；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出。
-- **JVM**：Rust `twenty_words_the_same_strokes_start_list_the_last_typed_first`、`of_the_same_count_the_last_typed_is_first_then_the_users_own_then_the_dictionarys`、`a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part`，真数据 `StrokeInputUatTest.aWordWithACharacterOfTwoUnitsIsRecalledBySplit`（:lib:ime-eval:uatTest）；设备上不跑。
+- **预期**：「人乵」在「人乭」前面，都在词典的头几个词后面（没用分词选过）；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出。
+- **JVM**：Rust `twenty_words_the_same_strokes_start_list_the_last_typed_first`、`the_users_own_then_the_dictionarys_then_those_typed_apart_the_last_of_the_same_count_first`、`recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_next_four`、`of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too`、`a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part`，真数据 `StrokeInputUatTest.aWordWithACharacterOfTwoUnitsIsRecalledBySplit`（:lib:ime-eval:uatTest）；设备上不跑。

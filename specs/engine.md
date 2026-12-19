@@ -1242,11 +1242,14 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   the 390 000 words). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
   first, walked whole up to `MAX_LOOKED` (`BUCKETED` 4 the longest bucketed). First, up to `TYPED_FIRST` (4) of what
   was put in whole lately (`Habits.typedWhole`: `wordUses` with no reading in the last 30 typing days, by 笔画 or a
-  table, and the runs' words, most used then last used, the 5 000 first of all lengths, gathered once a record state) that the parts match, however many strokes each
-  character had then; the rest after the dictionary's first 64. The user's words come from a
-  cache by length, a length sorted at its first use after `UserModel.changes` or the hand-added words' count
-  (`StrokeSession.Added`, `UserLexicon.addedChanges`/`addedTexts`, none while habits are off) moves (a count alone
-  doesn't move it, so the order may lag the counts): owned words most typed first, then the added ones; two at most
+  table, most used then last used, the 5 000 first of all lengths, gathered once a day and each commit's put in place, `habits::Whole`)
+  that the parts match, however many strokes each character had then; the rest after the dictionary's first 64. A word of a run
+  alone, never picked (`Habits.typed_apart`), waits: the dictionary's first five, one such, its next four, three such
+  (`APART_AMONG`), the rest after the 64; picked by 分词 it is the user's and of the first. The user's words come from a
+  cache by length, in no order, a length gathered at its first use and then changed by the texts the model tells
+  (`UserModel::own_texts_changed_since`, as a table's coded words); those the parts match (each first character looked up once, `FirstMatches`)
+  are sorted by their counts at each key: owned words most typed first, then the hand-added ones (`added_texts`, read anew as
+  `added_changes` moves, none while habits are off); two at most
   ahead of the dictionary's (`OWN_FIRST`), the
   rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
   fewer than `MAX_FOUND`, the parts are 4 at most, and no part is empty or starts with `*`, words made of two (`composed`: at each split the
@@ -1254,16 +1257,18 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
   before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and
   不能). Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
-  them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
+  them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole` or `typed_apart`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
   committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
-  that commit; never one deleted (buried) or blocked. 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
+  that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
+  `Forget`'s last byte): a dictionary's or a recalled word has its uses gone, and is learned again. A block from a table or
+  笔画, which show no reading, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
   word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
   ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,
-  snapshot row `RunRow` 51, which older builds keep unread. `Habits.typed_whole` counts them with what was put in whole, so 分词 recalls them at
-  once; nothing else reads them. Gone with the run's last commit undone, with 忘掉, 清空学到的, and after 30 typing days unused. Picks are `KeyedRows` of kind `tb:strokes`.
+  snapshot row `RunRow` 51, which older builds keep unread; it and `WordUseRow` end with the commit the text was last put in by, for the
+  order of one day's. 分词 recalls them at once (`typed_apart`); nothing else reads them. Gone with the run's last commit undone, with 忘掉, 清空学到的, and after 30 typing days unused. Picks are `KeyedRows` of kind `tb:strokes`.
 - **Speed.** `youmo-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
   [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
