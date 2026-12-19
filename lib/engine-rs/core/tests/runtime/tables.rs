@@ -253,6 +253,56 @@ fn a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings() {
     }
 }
 
+// neither says which reading it shows
+#[test]
+fn a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings() {
+    const WORD: [&str; 2] = ["dafu", "daifu"];
+    const CHARACTER: [&str; 2] = ["da", "dai"];
+    let write = |e: &mut Engines<'_>, texts: [&str; 2]| {
+        let reading = Some(InkReading::new(texts.map(u16s).to_vec(), vec![0.0; 2]));
+        e.sent(PINYIN, INK, &Action::Ink { piece: 0, reading });
+    };
+    type Shows<'a> = &'a dyn Fn(&mut Engines<'_>);
+    let typed: Shows = &|e| {
+        e.afresh(PINYIN, "hao");
+        e.pick(PINYIN, "好");
+    };
+    let written: Shows = &|e| {
+        write(e, ["好", "夫"]);
+        e.pick(PINYIN, "好");
+    };
+    let character: Shows = &|e| write(e, ["大", "夫"]);
+    let cases = [
+        ("pinyin's prediction", typed, "大夫", WORD),
+        ("handwriting's prediction", written, "大夫", WORD),
+        ("written", character, "大", CHARACTER),
+    ];
+    for (why, show, blocked, readings) in cases {
+        let data = Pinyin::new().word("大", -2.0, "da").read("大", "dai", -1.0).word("夫", -2.0, "fu");
+        let data = data.word("大夫", -3.0, "dai fu").read("大夫", "da fu", -1.0).word("好", -2.0, "hao");
+        World::of(data.after("好", "大夫", -0.1)).run(|e| {
+            let shown = |e: &mut Engines<'_>| {
+                readings.map(|keys| {
+                    let found = has(&e.afresh(PINYIN, keys), blocked);
+                    e.reset(PINYIN);
+                    found
+                })
+            };
+            assert_eq!(shown(e), [true; 2], "{why}");
+            show(e);
+            let at = e.at(PINYIN, blocked);
+            let undo = done(e.act(PINYIN, CandidateAct::Block, at, blocked));
+            assert!(!has(&e.listed(PINYIN), blocked), "{why}");
+            // what is left put in would end the undo
+            e.press(PINYIN, event::RESET, event::RESET_DROP);
+            assert_eq!(shown(e), [false; 2], "{why}");
+            e.apply(Some(PINYIN), &LearningOp::Undo(undo));
+            assert_eq!(shown(e), [true; 2], "{why}");
+            assert!(e.words(UserWordKind::Blocked).is_empty(), "{why}");
+        });
+    }
+}
+
 #[test]
 fn a_clear_of_everything_the_disk_refused_keeps_the_words_a_table_remembered() {
     let disk = Disk::new();

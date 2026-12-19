@@ -493,8 +493,8 @@
 ### TBL-105 [P1] 笔画里删除、屏蔽的词，换一种打法也不再出来
 - **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
-- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现。
-- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`；设备上不跑。
+- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现；手写里屏蔽一个多音字、从联想里屏蔽「大夫」也一样。
+- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`；设备上不跑。
 
 ### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
 - **前提**：B0-笔画。空框。

@@ -734,14 +734,10 @@ fn handwriting_session<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Handwriting
     p.held = Rc::new(move |t| gate.holds(t));
     p.reranker = assets.picker(s.model_level.min(ModelLevel::Medium), false);
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
-    p.block = Some(Box::new(move |m: Option<&mut UserModel<'d>>, e: &Entry| {
-        let entries = [e.clone()];
-        lexicon.borrow_mut().list_blocked(&entries);
-        if let Some(m) = m {
-            m.block(e);
-        }
-        lexicon.borrow().block_homes(&entries);
-        learner.borrow_mut().unpin_everywhere(std::slice::from_ref(&e.text));
+    let mut block = block_with(parts, |m, e| m.however_read(e));
+    p.block = Some(Box::new(move |m: Option<&mut UserModel<'d>>, e: &Entry| match m {
+        Some(m) => block(m, e),
+        None => lexicon.borrow_mut().block_text(e, &mut learner.borrow_mut()),
     }));
     let learner = parts.learner.clone();
     p.forgotten = Box::new(move |t| learner.borrow_mut().habits().forget(t));
