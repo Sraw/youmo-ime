@@ -3,6 +3,7 @@ import java.nio.ByteOrder
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.jar.JarFile
 import java.util.zip.ZipFile
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
@@ -66,7 +67,11 @@ fun Test.unitTestSettings() {
     val test = this
     // the version mockk resolved to
     jvmArgumentProviders.add(CommandLineArgumentProvider {
-        val agents = test.classpath.files.filter { f -> f.name.startsWith("byte-buddy-agent-") }
+        // AGP 9.5 lists a second jar of each name, its resources alone: the agent is the one with the manifest's entry
+        val agents = test.classpath.files.filter { f ->
+            f.name.startsWith("byte-buddy-agent-") &&
+                JarFile(f).use { j -> j.manifest?.mainAttributes?.getValue("Premain-Class") != null }
+        }
         val agent = agents.singleOrNull()
             ?: error("${test.name}: one byte-buddy-agent expected on the classpath, found ${agents.map { f -> f.name }} (mockk's dependency changed?)")
         listOf("-javaagent:${agent.path}")

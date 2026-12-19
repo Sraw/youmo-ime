@@ -1,7 +1,7 @@
 [versions]
-androidGradlePlugin = "9.3.1"
-kotlin = "2.4.10"
-ksp = "2.3.10"
+androidGradlePlugin = "9.5.3"
+kotlin = "2.5.0"
+ksp = "2.3.16"
 lifecycle = "2.11.1"
 navigation = "2.9.8"
 room = "2.8.5"
