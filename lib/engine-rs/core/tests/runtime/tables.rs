@@ -802,3 +802,31 @@ fn a_clear_of_everything_takes_the_words_deleted_beside_the_record_too() {
     });
     assert!(!kept.exists());
 }
+
+/// Whether 甜王, no word of the model's, is the user's after [runs], each typed a character at a time; [holds]: the
+/// model has 王 follow 甜.
+fn stretch_learned(holds: bool, runs: &[&str]) -> bool {
+    let chars = [("mmmm", "山"), ("iiii", "水"), ("tttt", "甜"), ("gggg", "王")];
+    let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
+    let data = data.word("甜", -6.0, "tian").word("王", -6.0, "wang");
+    let mut w = World::of(if holds { data.after("甜", "王", -0.5) } else { data });
+    w.put_table("wbx.data", wubi(&chars));
+    w.run(|e| {
+        for run in runs {
+            for c in run.chars() {
+                let (code, word) = chars.iter().find(|(_, t)| t.starts_with(c)).unwrap();
+                assert_eq!(text(&e.keys(WUBI, code).commit), *word);
+            }
+            e.reset(WUBI);
+        }
+        e.words(UserWordKind::Learned).contains(&"甜王".to_string())
+    })
+}
+
+#[test]
+fn a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_different_characters() {
+    assert!(stretch_learned(true, &["山水甜王", "甜王山水"]));
+    assert!(!stretch_learned(true, &["山水甜王"]), "seen once");
+    assert!(!stretch_learned(true, &["山水甜王", "山水甜王"]), "between the same characters");
+    assert!(!stretch_learned(false, &["山水甜王", "甜王山水"]), "not held together");
+}
