@@ -145,23 +145,22 @@ export default function keySwipesHarnessTest() {
       }
       expect(left.join(', ')).assertEqual('');
     }));
-    // an address types its keys as they are, so nothing there opens 拆字
+    // pinyin types in an address as anywhere; a number's keys type themselves, so nothing there opens 拆字
     // @Uat("KB-391")
-    it('noChaiziInAnAddress', 0, async () => harnessCase('KeySwipesHarness/noChaiziInAnAddress', async () => {
+    it('chaiziInAnAddressNotInANumber', 0, async () => harnessCase('KeySwipesHarness/chaiziInAnAddressNotInANumber', async () => {
       const typed: string[] = [];
       // the engine opens in a field that types Chinese
       const h = await KeyboardHarness.typing(new FakeField());
-      for (const pattern of [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI]) {
+      for (const pattern of [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_NUMBER]) {
         const field = new FakeField(pattern);
         h.switchField(field);
         h.settle();
         h.acts.chaizi();
         h.settle();
-        typed.push(`${field.text}|${Typing.shown.said}`);
+        typed.push(`${h.preedit()}|${field.text}|${Typing.shown.said}`);
       }
       h.close();
-      const said = '|这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着';
-      expect(typed.join('\n')).assertEqual(`${said}\n${said}`);
+      expect(typed.join('\n')).assertEqual('u||\nu||\n||这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着');
     }));
     // @Uat("KB-163")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb163

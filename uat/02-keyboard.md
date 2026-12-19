@@ -1189,7 +1189,7 @@
 ### KB-391 [P1] 快捷命令：拆字
 - **前提**：B0，拼音全键盘；空格的下滑设成 **拆字**。
 - **操作**：下滑空格，打 niuniuniu；清空，下滑空格后马上按 n；清空，打 ni 后下滑空格；拼音换成九键，下滑空格再按 648648648；换成五笔，下滑空格；**通用输入** 里关掉 **拆字** 再在拼音上滑一次。
-- **预期**：全键盘编码行出 `u`，接着打出「犇」；马上按的 n 排在 u 后面（`un`）；打着 ni 时先上屏首选再出 `u`；九键编码行出 `U`，出「犇」；五笔上、关掉拆字后什么都不打，打着的也不上屏，键盘上方提示「这里不能拆字」。邮箱框里拼音下安卓、iPhone 照样出 `u`；鸿蒙的网址、邮箱框直接打字母，提示「这里不能拆字」，框里不多一个 u。
+- **预期**：全键盘编码行出 `u`，接着打出「犇」；马上按的 n 排在 u 后面（`un`）；打着 ni 时先上屏首选再出 `u`；九键编码行出 `U`，出「犇」；五笔上、关掉拆字后什么都不打，打着的也不上屏，键盘上方提示「这里不能拆字」。网址、邮箱框里拼音下照样出 `u`（鸿蒙 App 自己的邮箱框先用英文，切回拼音后一样）。
 - **JVM**：`ToolbarCommandsHostTest.chaiziTypesUOnFullPinyinWhatIsTypedInFirst`、`chaiziSaysWhereNothingOpensIt`、`chaiziOffInTheSettingsIsSaid`、`aKeyPressedStraightAfterChaiziComesAfterItsLetter`、`chaiziWorksInAnEmailField`；Rust `the_chaizi_command_types_what_opens_it_on_each_keyboard`。
 
 ### KB-392 [P1] 快捷命令：候选词注音、手写、悬浮键盘、全角、中英文标点
