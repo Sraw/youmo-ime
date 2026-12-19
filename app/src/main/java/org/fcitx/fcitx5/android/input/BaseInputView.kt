@@ -230,7 +230,6 @@ abstract class BaseInputView(
         aboveKeys: Boolean,
         steady: Boolean = false,
         ms: Long? = null,
-        choices: List<UndoChip.Choice> = emptyList(),
     ): Boolean {
         // one line per notice, never its text (it may hold a typed word): UAT counts these to catch a notice
         // said twice, which crossfades in the same chip and looks like one
@@ -240,7 +239,7 @@ abstract class BaseInputView(
             it.placed = ::noticePlaced
             undoChip = it
         }
-        return chip.show(message, undo, aboveKeys, steady, ms, choices)
+        return chip.show(message, undo, aboveKeys, steady, ms)
     }
 
     // no engine: the menu without its card

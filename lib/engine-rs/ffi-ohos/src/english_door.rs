@@ -1,4 +1,4 @@
-//! 英文词库 and 恢复码表顺序 for ArkTS, on the keyboard's engine, which alone holds the learning; the app asks through
+//! 英文词库 for ArkTS, on the keyboard's engine, which alone holds the learning; the app asks through
 //! the settings (common/Words.ets).
 
 use crate::ohos::{Engine, failed};

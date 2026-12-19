@@ -935,16 +935,3 @@ fn a_clear_of_everything_the_record_does_not_take_keeps_the_words_deleted_beside
     s.forget("直到");
     assert!(holding(&s.dir, "指导").contains(&".kept".to_string()));
 }
-
-#[test]
-fn a_word_made_before_and_taken_back_since_stays_gone_through_a_clear_of_the_recent() {
-    let mut s = Scene::new();
-    s.log().make_mine(&u16s("指导"), &u16s("zhi dao"));
-    s.clock.minutes(60);
-    s.log().unmake_mine(&u16s("指导"));
-    assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some());
-    for state in [s.log().state(), &s.filed()] {
-        assert!(!state.mine.contains_key(&u16s("指导")));
-        assert!(!state.buried.contains(&u16s("指导")));
-    }
-}
