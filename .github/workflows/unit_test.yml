@@ -153,12 +153,12 @@ jobs:
         working-directory: uat/gates
         run: python3 -m unittest test_gates
 
-      # the lexicon tools' tests: apply.py is the only check that a curator's readings did not slip a line
       # fails on broken docs links, gone references and the size cap; prints settings no docs section names
       - name: Check the group bot's knowledge base
         if: success() || failure()
         run: python3 -m unittest discover -s docs/kb/tools && python3 docs/kb/tools/build_kb.py --check
 
+      # the lexicon tools' tests: apply.py is the only check that a curator's readings did not slip a line
       - name: Run lexicon tool tests
         if: success() || failure()
         run: python3 -m unittest discover -s lexicon/tools

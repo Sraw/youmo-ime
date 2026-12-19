@@ -45,8 +45,18 @@ class KnowledgeBundle(unittest.TestCase):
         self.assertEqual("撤销", self.entities["toolbar:undo"]["name"])
         self.assertEqual("输入法", self.entities["page:InputMethodConfig/engine-wubi"]["kind"])
 
-    def test_each_platforms_version_is_carried(self):
+    def test_each_platforms_version_is_carried_but_not_called_a_release(self):
         self.assertIn("android", self.bundle["platform_versions"])
+        line = next(l for l in self.bundle["resident"].splitlines() if "版本号" in l)
+        self.assertIn("不代表已发布", line)
+        for l in self.bundle["resident"].splitlines():
+            if re.search(r"iPhone \d", l):
+                self.assertIn("不代表已发布", l)
+
+    def test_recent_versions_list_the_chinese_titles_only(self):
+        lines = self.bundle["resident"].split("<versions>")[1].split("</versions>")[0].splitlines()[2:]
+        self.assertTrue(lines)
+        self.assertFalse([l for l in lines if re.search(r"；[A-Za-z][a-z]+ [a-z]", l)], lines)
 
 
 class Checks(unittest.TestCase):

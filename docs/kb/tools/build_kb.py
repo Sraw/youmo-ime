@@ -200,7 +200,8 @@ def versions():
     text = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
     out = []
     for m in re.finditer(r"^## (\d+\.\d+\.\d+)（([^）]*)）\n(.*?)(?=^## |\Z)", text, re.M | re.S):
-        titles = re.findall(r"^- \*\*([^*]{2,40})\*\*", m.group(3), re.M)
+        # the English half of each entry repeats the Chinese one
+        titles = [t for t in re.findall(r"^- \*\*([^*]{2,40})\*\*", m.group(3), re.M) if re.search(r"[\u4e00-\u9fff]", t)]
         if titles:
             out.append(f"{m.group(1)}（{m.group(2)}）起：" + "；".join(dict.fromkeys(titles)))
         if len(out) == VERSIONS:
@@ -329,7 +330,9 @@ def resident(secs, ents, cs, syn, vers, plats):
             continue
         index.append(f"{'  ' * (s['level'] - 1)}{s['id']}｜{s['title']}｜{summary(s, children.get(s['id'], []))}")
     parts = [
-        "<versions>\n各平台现在的版本：" + "；".join(f"{PLATFORMS[p]} {v}" for p, v in plats.items()) +
+        # a version number in the code is not a release: whether a platform can be installed is platforms.md's
+        "<versions>\n各平台代码里的版本号（不代表已发布；能不能下载安装看 platforms.md#现在能不能用）："
+        + "；".join(f"{PLATFORMS[p]} {v}" for p, v in plats.items()) +
         "\n最近几个版本加的主要功能（从哪版开始有）：\n" + "\n".join(vers) + "\n</versions>",
         "<index>\n文档目录（每行：节的 id｜标题｜一句摘要；用 open_section 打开）：\n" + "\n".join(index) + "\n</index>",
         "<entities>\n实体表（从代码生成：设置、快捷命令、工具栏按钮、主题属性、输入法；每行：[类] 名字｜也叫…｜在哪｜默认｜说明｜平台｜从哪版起｜相关文档节）：\n"
@@ -370,11 +373,13 @@ def build(tag, commit=""):
 
 
 def write(bundle, out):
+    """Whole files or none: a half-written bundle next to the old .sha256 would be uploaded as is."""
     data = json.dumps(bundle, ensure_ascii=False).encode()
-    with open(out, "wb") as f:
-        f.write(data)
-    with open(out + ".sha256", "w") as f:
-        f.write(f"{hashlib.sha256(data).hexdigest()}  {os.path.basename(out)}\n")
+    sha = f"{hashlib.sha256(data).hexdigest()}  {os.path.basename(out)}\n".encode()
+    for path, body in ((out, data), (out + ".sha256", sha)):
+        with open(path + ".tmp", "wb") as f:
+            f.write(body)
+        os.replace(path + ".tmp", path)
 
 
 def main():
