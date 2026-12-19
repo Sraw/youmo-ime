@@ -25,12 +25,14 @@ pub struct SumTaken {
 #[napi]
 impl BarFold {
     /// After a write ending in a digit, `)`, `%` or `=`: [before] (read for [SUM_READ] units) with a sum at its end
-    /// offers its result while the cursor stays at [at]; the result, none where there is none.
+    /// offers its result while the cursor stays at [at]; the result, none where there is none or [after], the text past
+    /// the cursor, goes on with it (`10*2|5`).
     #[napi(catch_unwind)]
-    pub fn offer_sum(&mut self, before: String, at: i32) -> Option<String> {
+    pub fn offer_sum(&mut self, before: String, after: Option<String>, at: i32) -> Option<String> {
         let units: Vec<u16> = before.encode_utf16().collect();
         // at least: the system may count a read in characters, a long one then more units
-        let worked = calculation::of(&units, units.len() >= SUM_READ as usize)?;
+        let worked =
+            calculation::of(&units, units.len() >= SUM_READ as usize, after.and_then(|a| a.encode_utf16().next()))?;
         let result = worked.result.clone();
         self.0.offer(worked, at);
         Some(result)

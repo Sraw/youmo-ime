@@ -13,6 +13,8 @@ import androidx.navigation.fragment.NavHostFragment
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -404,6 +406,24 @@ class ToolbarUatTest {
         // English passes keys on as they are
         h.emit(HostEvent.Commit("3", -1))
         button("6")
+        fun six() = KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it is TextView && it.text == "6" }
+        h.emit(HostEvent.Commit(" ", -1))
+        assertEquals("a space typed, never the result", "3+3 ", h.field.text.toString())
+        assertNull("gone after the space", six())
+        h.tap(h.keyWithId(R.id.button_backspace)!!)
+        h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_BackSpace, KeyStates.Virtual.states.toInt(), 0, false, 0))
+        h.idle()
+        assertEquals("3+3", h.field.text.toString())
+        button("6")
+        h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_Return, KeyStates.Virtual.states.toInt(), 0, false, 0))
+        h.idle()
+        assertFalse("Enter does what it does, never types the result: ${h.field.text}", h.field.text.contains('6'))
+        typed("3+34")
+        assertNull("3+34 is no sum without its =", six())
+        h.tap(h.keyWithId(R.id.button_backspace)!!)
+        h.emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_BackSpace, KeyStates.Virtual.states.toInt(), 0, false, 0))
+        h.idle()
+        assertEquals("3+3", h.field.text.toString())
         h.tap(button("3+3=6"))
         assertEquals("3+3=6", h.field.text.toString())
         assertNull("gone once typed", KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it is TextView && it.text == "6" })
@@ -421,7 +441,7 @@ class ToolbarUatTest {
         harness = KeyboardHarness(im = KeyboardHarness.ENGLISH)
         h.start()
         fun shown() = KeyboardHarness.all(h.inputView).filter { h.shown(it) && it is TextView && it.text.contains('=') }.toList()
-        for (text in listOf("2024-12-1", "12/1", "138-0013-800", "3-", "007+", "A12*")) {
+        for (text in listOf("2024-12-1", "12/1", "138-0013-800", "3-", "007+", "A12*", "12.18-12.2", "1.5-", "50%-6", "3·1", "1920*108", "10:30+")) {
             typed(text)
             h.emit(HostEvent.Commit("8", -1))
             assertEquals(text, emptyList<View>(), shown())

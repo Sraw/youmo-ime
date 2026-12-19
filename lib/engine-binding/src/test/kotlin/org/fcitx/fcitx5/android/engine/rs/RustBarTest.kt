@@ -204,7 +204,7 @@ class RustBarTest {
         val sum = List(random.nextInt(0, 9)) { SUM.random(random) }.joinToString("") + "="
         val (sensitive, notText) = (random.nextInt(9) == 0) to (random.nextInt(9) == 0)
         val chars = if (random.nextInt(4) == 0) sum.length else 64
-        t += RustBarRules.calculation(sensitive, notText, chars) { sum }
+        t += RustBarRules.calculation(sensitive, notText, chars, { sum }) { "" }
     }
 
     @Test

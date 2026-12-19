@@ -63,10 +63,14 @@ class CalculationUi(override val ctx: Context, private val theme: Theme) : Ui {
         add(pair, lParams(wrapContent, matchParent, Gravity.CENTER))
     }
 
-    /** The result first, the sum after it shortened where both do not fit: the bar's middle may be two cells. */
+    /**
+     * The result first, the sum after it shortened where both do not fit, down to [least]; the result only where it alone
+     * has no room (as on iOS and HarmonyOS): the bar's middle may be two cells.
+     */
     private class SideBySide(ctx: Context, private val result: View, private val divider: View, private val written: View) : ViewGroup(ctx) {
         private val gap = ctx.dp(4)
         private val line = ctx.dp(20)
+        private val least = ctx.dp(48)
 
         init {
             addView(result)
@@ -80,8 +84,8 @@ class CalculationUi(override val ctx: Context, private val theme: Theme) : Ui {
             val tall = MeasureSpec.makeMeasureSpec(maxOf(0, height - 2 * gap), MeasureSpec.EXACTLY)
             divider.measure(MeasureSpec.makeMeasureSpec(1, MeasureSpec.EXACTLY), MeasureSpec.makeMeasureSpec(minOf(line, height), MeasureSpec.EXACTLY))
             written.measure(MeasureSpec.makeMeasureSpec(0, MeasureSpec.UNSPECIFIED), tall)
-            // the sum keeps half the room at least: a long result shortened too, never one of them gone
-            val kept = minOf(written.measuredWidth, room / 2)
+            // what is shown of the result is what a tap types: shortened only where nothing else would fit
+            val kept = minOf(written.measuredWidth, least)
             result.measure(MeasureSpec.makeMeasureSpec(maxOf(0, room - divider.measuredWidth - kept), MeasureSpec.AT_MOST), tall)
             val left = maxOf(0, room - result.measuredWidth - divider.measuredWidth)
             written.measure(MeasureSpec.makeMeasureSpec(left, MeasureSpec.AT_MOST), tall)

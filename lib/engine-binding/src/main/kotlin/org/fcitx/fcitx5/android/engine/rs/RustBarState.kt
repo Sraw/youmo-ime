@@ -174,11 +174,21 @@ object RustBarRules {
         text(text.substring(0, end)).flag(masked)
     }?.text().orEmpty()
 
-    /** No sum where the library did not load. */
-    fun calculation(sensitive: Boolean, notText: Boolean, chars: Int, textBefore: (Int) -> CharSequence?): Calculation.Worked? {
+    /** No sum where the library did not load, nor where [textAfter] goes on with it (`10*2|5`). */
+    fun calculation(
+        sensitive: Boolean,
+        notText: Boolean,
+        chars: Int,
+        textBefore: (Int) -> CharSequence?,
+        textAfter: () -> CharSequence?,
+    ): Calculation.Worked? {
         if (sensitive || notText) return null
-        val before = textBefore(chars) ?: return null
-        return KeyPolicyDoor.ask(44) { text(before.toString()).flag(before.length == chars) }?.run { text()?.let { Calculation.Worked(it, text()!!, text()!!) } }
+        val before = textBefore(chars)?.toString() ?: return null
+        fun worked(after: String?) = KeyPolicyDoor.ask(44) { text(before).flag(before.length == chars).text(after) }
+            ?.run { text()?.let { Calculation.Worked(it, text()!!, text()!!) } }
+        // the text after is read only where a sum ends at the cursor: a round trip each digit otherwise
+        worked(null) ?: return null
+        return worked(textAfter()?.take(1)?.toString())
     }
 
     /** Of the buttons as [stored]; ⋯ and 收起 where the library did not load. */

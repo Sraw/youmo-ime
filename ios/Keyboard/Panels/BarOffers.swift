@@ -25,12 +25,19 @@ final class BarOffers: UIStackView {
 
     var isEmpty: Bool { sum == nil }
 
-    /// Something was written, the text before the cursor now [before]: a sum it ends, its `=` typed or not, is offered.
-    func wrote(_ edits: [FieldEdit], before: String?, password: Bool) {
+    /// Something was written or deleted, the text around the cursor now [before] and [after]: a sum it ends, its `=`
+    /// typed or not, is offered.
+    func wrote(_ edits: [FieldEdit], before: String?, after: String?, password: Bool) {
         sum = nil
         reached = false
-        if case let .insert(text)? = edits.last, Self.mayEnd(text), let before {
-            sum = workedSum(before: before, password: password)
+        let ends: Bool
+        switch edits.last {
+        case let .insert(text)?: ends = Self.mayEnd(text)
+        case .delete?: ends = true
+        default: ends = false
+        }
+        if ends, let before {
+            sum = workedSum(before: before, after: after, password: password)
         }
         show()
     }
@@ -63,8 +70,8 @@ final class BarOffers: UIStackView {
         arrangedSubviews.forEach { $0.removeFromSuperview() }
         guard let sum else { return }
         let result = button(sum.result, id: "calculation", said: "\(sum.result)，替换算式") { $0.picked(sum.result, sum.sum) }
-        // never pushed off by a long sum: the sum is the one shortened, and the one that takes the room left
-        result.setContentCompressionResistancePriority(.required, for: .horizontal)
+        // as on Android: the sum is shortened first, down to 48 pt; the result only where it alone has no room
+        result.setContentCompressionResistancePriority(.defaultHigh + 1, for: .horizontal)
         result.setContentHuggingPriority(.required, for: .horizontal)
         addArrangedSubview(result)
         let line = UIView()
@@ -80,7 +87,9 @@ final class BarOffers: UIStackView {
         gap.setContentHuggingPriority(.required, for: .horizontal)
         addArrangedSubview(gap)
         let written = sum.sum + sum.appended
-        addArrangedSubview(button(written, id: "calculation-written", said: "\(written)，接在算式后面") { $0.picked(sum.appended, "") })
+        let after = button(written, id: "calculation-written", said: "\(written)，接在算式后面") { $0.picked(sum.appended, "") }
+        after.widthAnchor.constraint(greaterThanOrEqualToConstant: 48).isActive = true
+        addArrangedSubview(after)
     }
 
     private func button(_ title: String, id: String, said: String, typed: @escaping (BarOffers) -> Void) -> UIButton {

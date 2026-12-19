@@ -338,6 +338,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     @Volatile
     private var startedWith: EditorInfo? = null
 
+    // a Backspace's deletion is in the field by its cursor report, not by a read right after its key event
+    private var sumAfterBackspace = false
+
     // kept through onFinishInput: CommitCheck keeps this field's drops
     private var commitsField: EditorInfo? = null
 
@@ -790,6 +793,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun handleBackspaceKey() {
         val deleting = selection.latest
+        sumAfterBackspace = deleting.isNotEmpty() || deleting.start > 0
         keepDeleted(deleting.isNotEmpty())
         contextMemory.backspace(deleting.start, deleting.end)
         // the cursor report is predicted and tells the session nothing, so read now, as with no selection:
@@ -1034,7 +1038,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             fieldPolicy.sensitive,
             currentInputEditorInfo.isTypeNull(),
             CALCULATION_CHARS,
-        ) { currentInputConnection?.getTextBeforeCursor(it, 0) } ?: return
+            { currentInputConnection?.getTextBeforeCursor(it, 0) },
+        ) { currentInputConnection?.getTextAfterCursor(1, 0) } ?: return
         inputView?.offerCalculation(worked, selection.latest.start)
     }
 
@@ -1636,6 +1641,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (update != RustEditing.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
         if (quoteReset && update == RustEditing.CursorUpdate.None) tellContextLater()
         inputView?.updateSelection(newSelStart, newSelEnd)
+        if (sumAfterBackspace) {
+            sumAfterBackspace = false
+            if (newSelStart == newSelEnd) offerCalculation()
+        }
         settle { wake() }
     }
 

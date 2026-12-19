@@ -260,6 +260,7 @@ export struct Toolbar {
   @Local sums: SumState = SUMS;
   @Local addresses: AddressOffers = ADDRESSES;
   @Local wide: number = 0;
+  @Local sumRoom: number = 0;
   @Local pet: PetHost = PET;
   // cells a pet sunk into the bar's start and end takes
   private petRoom: number[] = [0, 0];
@@ -439,7 +440,8 @@ export struct Toolbar {
     .id('bar-clip')
   }
 
-  // 「6」 in the sum's place, 「3+3=6」 after it: the result whole, the sum shortened in its middle
+  // 「6」 in the sum's place, 「3+3=6」 after it, as on Android: the sum shortened in its middle first, down to 48 vp; the
+  // result only where it alone has no room
   @Builder
   sumRow(result: string) {
     Row() {
@@ -447,8 +449,10 @@ export struct Toolbar {
         .fontSize(16)
         .fontColor(lit(SUM, this.shown, this.colors, this.bar.look))
         .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .ellipsisMode(EllipsisMode.CENTER)
         .flexShrink(0)
-        .constraintSize({ minWidth: 48 })
+        .constraintSize({ minWidth: 48, maxWidth: this.sumRoom > 0 ? Math.max(48, this.sumRoom - 49) : '100%' })
         .textAlign(TextAlign.Center)
         .height('100%')
         .padding({ left: 8, right: 8 })
@@ -465,6 +469,7 @@ export struct Toolbar {
         .maxLines(1)
         .textOverflow({ overflow: TextOverflow.Ellipsis })
         .ellipsisMode(EllipsisMode.CENTER)
+        .constraintSize({ minWidth: 48 })
         .layoutWeight(1)
         .height('100%')
         .padding({ left: 8, right: 8 })
@@ -474,6 +479,9 @@ export struct Toolbar {
     }
     .layoutWeight(1)
     .height('100%')
+    .onAreaChange((_old: Area, now: Area) => {
+      this.sumRoom = now.width as number;
+    })
   }
 
   @Builder

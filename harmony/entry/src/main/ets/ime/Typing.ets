@@ -286,7 +286,7 @@ export class Typing {
   private static plainField: boolean = true;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
   private static passwordField: boolean = false;
-  // a write ended in a digit, ), % or = : the sum before the cursor is looked for at the field's next cursor
+  // a write ended in a digit, ), % or =, or a deletion: the sum before the cursor is looked for at the field's next cursor
   private static sumWanted: boolean = false;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
@@ -2369,11 +2369,14 @@ export class Typing {
       return;
     }
     let before: string | null = null;
+    let after: string | null = null;
     Typing.edit(() => {
       before = client.getForwardSync(SUM_READ);
+      // what follows may go on with the sum (10*2|5)
+      after = client.getBackwardSync(1);
     });
     const read = before as string | null;
-    if (read !== null && BAR_FOLD.offerSum(read, at) !== null) {
+    if (read !== null && BAR_FOLD.offerSum(read, after, at) !== null) {
       SUMS.turns++;
     }
   }
@@ -2984,16 +2987,19 @@ export class Typing {
     });
     let some = false;
     let last = '';
+    let deleted = false;
     const written = Typing.edit(() => {
       for (const e of made()) {
         if (e.kind === 'insert') {
           client.insertTextSync(e.text);
           some = true;
           last = e.text;
+          deleted = false;
         } else if (e.kind === 'select') {
           client.selectByRangeSync({ start: e.count, end: e.to });
         } else if (e.kind === 'delete') {
           client.deleteForwardSync(e.count);
+          deleted = true;
         } else if (e.kind === 'delete-after') {
           client.deleteBackwardSync(e.count);
         } else if (e.kind === 'move') {
@@ -3012,7 +3018,7 @@ export class Typing {
       Typing.edit(() => Typing.editing.start());
     }
     // read once the field tells its cursor: read now, it may answer from before the write
-    Typing.sumWanted = written && /[0-9０-９)）%％=＝]$/.test(last);
+    Typing.sumWanted = written && (deleted || /[0-9０-９)）%％=＝]$/.test(last));
     return written ? 'all' : some ? 'some' : 'none';
   }
 

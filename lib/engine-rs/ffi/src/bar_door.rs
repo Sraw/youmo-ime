@@ -48,10 +48,13 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         41 => o.flag(hide_swipe::hides(&gesture(i))),
         42 => o.flag(idle_bar::clip_recent(i.number(), i.number())),
         43 => o.text(&idle_bar::clip_preview(&i.text(), i.flag())),
-        44 => match calculation::of(&i.units().unwrap_or_default(), i.flag()) {
-            Some(w) => o.text(&w.result).units(Some(&w.sum)).text(&w.appended()),
-            None => o.maybe(None),
-        },
+        44 => {
+            match calculation::of(&i.units().unwrap_or_default(), i.flag(), i.units().and_then(|a| a.first().copied()))
+            {
+                Some(w) => o.text(&w.result).units(Some(&w.sum)).text(&w.appended()),
+                None => o.maybe(None),
+            }
+        }
         45 => {
             let config = ToolbarConfig::parse(&i.text());
             let layout = config.layout(&Situation {
