@@ -18,10 +18,12 @@ use crate::learn::control::learning_op::{
 use crate::learn::record::{Code, kinds};
 use crate::learn::{LearnLog, LearnRecord};
 use crate::pinyin::{NineKeyLetters, ZhuyinKeys};
+use crate::platform::{self, UserFiles};
 use crate::session::{Offer, Offers};
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::Entry;
 use std::io;
+use std::sync::Arc;
 
 /// What a taken-back act undoes outside the record (`inverse`): data, since the lexicon is not `Send`.
 pub enum Inverse {
@@ -44,6 +46,9 @@ pub enum Inverse {
         english: Vec<Text>,
     },
 }
+
+/// There while a 「全部清空」 runs, so that one killed is done again at the next start.
+const CLEARING: &str = "learn.clearing";
 
 // a page or two: enough to see where the word went
 const REPORTED: i32 = 20;
@@ -187,9 +192,33 @@ impl<'d> Engines<'d> {
         result
     }
 
+    /// A 「全部清空」 killed half way done again: the record and the word lists are files of their own.
+    pub(super) fn finish_clear(&mut self) {
+        let left = self.parts.learner.borrow().files().map(|d| d.file(CLEARING));
+        if left.is_some_and(|f| f.length() > 0) {
+            self.clear_learned(true);
+        }
+    }
+
     fn clear_learned(&mut self, all: bool) -> LearningResult {
-        let lexicon = self.parts.lexicon.clone();
         let files = self.parts.learner.borrow().files().filter(|_| all).cloned();
+        let clearing = files.as_ref().map(|d| d.file(CLEARING));
+        let on_error = self.parts.learner.borrow().on_error().clone();
+        if let Some(Err(e)) = clearing.as_ref().map(|f| platform::write(&**f, b"all\n")) {
+            on_error(e);
+        }
+        let result = self.clear_files(all, files);
+        // done or failed; one that stayed would clear again at the next start
+        if let Some(f) = clearing.filter(|f| f.taken() && !f.delete())
+            && let Err(e) = f.truncate(0)
+        {
+            on_error(e);
+        }
+        result
+    }
+
+    fn clear_files(&mut self, all: bool, files: Option<Arc<dyn UserFiles>>) -> LearningResult {
+        let lexicon = self.parts.lexicon.clone();
         self.cleared(|c, invalidate| {
             let mut waiting = Ok(());
             let cleared = c.clear_learned(all, &mut |minute| {

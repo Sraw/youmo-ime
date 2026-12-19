@@ -92,3 +92,26 @@ fn a_restored_old_first_waits_for_the_settings_restored_with_it() {
     });
     assert_eq!(cleared, (None, None, true));
 }
+
+#[test]
+fn a_clear_of_everything_killed_half_way_is_finished_at_the_next_start_and_then_is_done() {
+    let phone = Phone::new("clear-killed");
+    let words = |t: &Typist| [WordKind::Added, WordKind::Blocked].map(|k| t.user_words(k).unwrap().len());
+    let put = |t: &Typist| {
+        t.put_word("甜王", "tian wang", false).unwrap();
+        t.put_word("酸王", "suan wang", true).unwrap();
+        assert_eq!(words(t), [1, 1]);
+    };
+    phone.run(|t| {
+        assert!(t.clear_learned(true).unwrap());
+        put(t);
+    });
+    phone.run(|t| assert_eq!(words(t), [1, 1], "a clear done leaves nothing to do"));
+    // as a kill between the record and the lists left it
+    std::fs::write(phone.user.join("learn.clearing"), "all\n").unwrap();
+    phone.run(|t| {
+        assert_eq!(words(t), [0, 0]);
+        put(t);
+    });
+    phone.run(|t| assert_eq!(words(t), [1, 1]));
+}
