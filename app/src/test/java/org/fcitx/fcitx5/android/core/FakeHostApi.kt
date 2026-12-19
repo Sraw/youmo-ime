@@ -414,8 +414,9 @@ class FakeHostApi : HostApi {
     override suspend fun imOptions(im: String) = imOptions[im]
 
     override suspend fun setImOptions(im: String, values: Map<String, String>) {
-        calls += "setImOptions($im)"
+        // the call last: a test waits for it, then reads the values
         imOptions[im] = values.toMap()
+        calls += "setImOptions($im)"
     }
 
     override suspend fun punctuationMap(lang: String): List<PunctuationMapEntry> {

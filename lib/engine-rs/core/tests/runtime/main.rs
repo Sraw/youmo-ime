@@ -37,6 +37,7 @@ mod indexing;
 mod keyboards;
 mod keys;
 mod latin;
+mod luan17_bar;
 mod partial_picks;
 mod picking;
 mod rare;

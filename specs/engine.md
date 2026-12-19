@@ -936,7 +936,15 @@ setting either: it reads the codes.
   `initialKeys` no longer reads a letter as its own initial where another initial took that letter (its C reads ch
   alone; 自然码's, 微软's, 小鹤's, 首道's initials read as before, a test comparing each). It is typed on its own
   keyboard only (`ImKeyboards.ownKeyboard`, specs/app.md); its D's key list adds U, the capital as 26 keys' ⇧U, so
-  拆字 by `ShuangpinParts` (Shift+U on a hardware keyboard too), with no `StrokeLookup` after it: the screen has no P. The option's default is 小鹤 (`EngineOptions`;
+  拆字 by `ShuangpinParts` (Shift+U on a hardware keyboard too), with no `StrokeLookup` after it: the screen has no P.
+  Its bar (`Keys::Pinned`): the session stays full 双拼's, its input the letters typed, its learning `sp:Luan17`, but
+  `NineKeys` offers over it what `NineKeyLetters::luan17` prints: the syllables two keys make, the first key's initials,
+  its letters (none on Sh, Zh, Ch). One taken is no edit of the input as on the grouped keys, where a letter stands for a
+  letter: it is a pin on its run of keys (`PressedKeys`), which `Keyed::segment_pinned` reads as that syllable (and its
+  fuzzy partners) or initial alone; an edit inside the run drops it. A taken letter stands in the input as
+  the full-width capital (`pinyin::taken_letter`): the plain one is Shift's, which reads as a word's letter.
+  `ShuangpinParts`, a phrase's code and 常用词 keep to the pins. The bar and what is pinned show as pinyin with the keys
+  shown too, Enter still commits the keys pressed, and what was taken is counted under `Luan17:17` (`take_layout`). The option's default is 小鹤 (`EngineOptions`;
   `EngineSettings`' own stays 自然码, the engine's tests'), so a new install, direct boot and a value
   reset get 小鹤 with nothing written. `SchemeMigration.settle`, run by `EngineOptions.load` at every
   read (startup, the module files read again, so a restore too): on an upgrade (`KotlinHost.loadOptions`:

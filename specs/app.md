@@ -1609,7 +1609,7 @@ keyboard (with the language key off and the long press at its default, none: not
 (`SyllableStrip`, id `code_row_syllables`, at most 60% of the row; the preedit is `code_row_text`),
 from `EngineState.syllables` for the current input method; a tap takes one, backspace at the end
 gives the last back. The composing row is 32 dp only while the input method shown has the strip
-(`CodeRowHeight.showsStrip(layout)`: pinyin's and 双拼's 14 and 18 keys, 九键双拼; pinyin's nine keys
+(`CodeRowHeight.showsStrip(layout)`: pinyin's and 双拼's 14 and 18 keys, 乱序17, 九键双拼; pinyin's nine keys
 show their syllables in the column) and 18 dp in every other (`CodeRowHeight` in
 ime-core, through `KawaiiBarComponent.preeditHeight(im)`); `InputView` sets it anew on each
 `IMChangeEvent` and recomputes the keys' cap (`KeyboardHeightCap`), so the keyboard changes by 14 dp

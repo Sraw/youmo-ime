@@ -5,6 +5,7 @@ use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::collections::HashMap;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::auto_caps::{AutoCaps, Caps, CapsMode};
+use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_keys::{semicolon_key, shift_separates};
@@ -233,6 +234,8 @@ pub struct Letters {
     pub semicolon: bool,
     /// What is typed changes the keys: 分词, 确定 or the nine keys' 1.
     pub composing: bool,
+    /// The syllables are beside the code (`code_row::holds_syllables`), not in a column of the keys.
+    pub row_syllables: bool,
 }
 
 /// [scheme]: `ShuangpinProfile`'s value, empty for the default; [shown]: the keyboard chosen for [im]
@@ -265,6 +268,7 @@ pub fn letters(im: String, scheme: String, shown: String, composing: bool) -> Le
         ime: ime.into(),
         semicolon,
         composing: if told { composing } else { shift_separates(&im, &im, composing) },
+        row_syllables: code_row::holds_syllables(layout),
     }
 }
 
@@ -383,6 +387,15 @@ mod tests {
         assert!(field_capitals(false, Capitals::Never) == Capitals::Sentences);
         assert!(field_capitals(false, Capitals::Words) == Capitals::Words);
         assert!(field_capitals(true, Capitals::Sentences) == Capitals::Never);
+    }
+
+    #[test]
+    fn the_syllables_stand_beside_the_code_where_the_keys_have_no_column() {
+        let row =
+            |im: &str, scheme: &str, shown: &str| letters(im.into(), scheme.into(), shown.into(), true).row_syllables;
+        assert!(row(im::SHUANGPIN, "Luan17", "") && row(im::PINYIN, "", "Pinyin18"));
+        assert!(!row(im::PINYIN, "", "PinyinNine") && !row(im::SHUANGPIN, "", "ShuangpinNine"));
+        assert!(!row(im::SHUANGPIN, "", "") && !row(im::ENGLISH, "", "Text"));
     }
 
     #[test]

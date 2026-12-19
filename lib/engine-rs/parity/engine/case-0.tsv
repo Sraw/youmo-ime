@@ -13883,15 +13883,15 @@ r
 r
 @uptime	568292
 e	engine-pinyin	0	110	1
-=		xian	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亶	亵	亰下	亸	亰丐
+=		xian	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
+c	亶	亵	亰下	亸	亹
 r
 r
 r
 r
 r
 e	engine-pinyin	0	103	1
-=		xiang	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
+=		xiang	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	亸	亹	亰下	亰丐	亷
 r
 r
@@ -14606,7 +14606,7 @@ e	engine-pinyin	6	1	1
 c	亹亿乞亞
 r
 ?counts
-Q	1	14	6
+Q	1	14	7
 @uptime	593195
 e	engine-pinyin	0	99	1
 =		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -14968,6 +14968,7 @@ Q	乷乨下	ou men ma	0	-2147483648	-2147483648	0
 Q	乃	guo	0	-2147483648	-2147483648	0
 Q	一	yi	0	-2147483648	-2147483648	0
 Q	丑	ang	0	-2147483648	-2147483648	0
+Q	丑	yi	0	-2147483648	-2147483648	0
 Q	亶乓丼乼临两二	xian jian er qu de da shi	0	-2147483648	-2147483648	0
 Q	乷乨乧	ou men ma	0	-2147483648	-2147483648	0
 e	engine-pinyin	0	65292	1
@@ -15041,8 +15042,8 @@ r
 L	Done	0
 @uptime	607672
 e	engine-pinyin	0	121	1
-=		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻
+=		y	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亽	人	丆	亻	亼
 r
 r
 r
@@ -15091,7 +15092,7 @@ r
 e	engine-pinyin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	1	14	7
+Q	1	14	8
 @uptime	608914
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -15742,7 +15743,7 @@ c	乣丑	之乘
 r
 r
 ?counts
-Q	1	14	7
+Q	1	14	8
 e	engine-pinyin	0	111	1
 =		o	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乵	乸	乷	乹	乶
@@ -15932,6 +15933,7 @@ Q	乷乨下	ou men ma	0	-2147483648	-2147483648	0
 Q	乃	guo	0	-2147483648	-2147483648	0
 Q	一	yi	0	-2147483648	-2147483648	0
 Q	丑	ang	0	-2147483648	-2147483648	0
+Q	丑	yi	0	-2147483648	-2147483648	0
 Q	亶乓丼乼临两二	xian jian er qu de da shi	0	-2147483648	-2147483648	0
 Q	乷乨乧	ou men ma	0	-2147483648	-2147483648	0
 @uptime	634428
@@ -16306,7 +16308,7 @@ r
 r
 r
 ?counts
-Q	1	14	7
+Q	1	14	8
 @uptime	649309
 e	engine-pinyin	6	0	1
 =	久乨乄乗丼		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -16620,24 +16622,23 @@ r
 r
 @uptime	656184
 e	engine-pinyin	0	121	1
-=		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻
+=		y	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
+c	亽	人	丆	亻	亼
 r
 r
 r
 r
 r
 e	engine-pinyin	0	105	1
-=		yi	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼
-r
+=		yi	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
+c	人	亻	亼
 r
 r
 r
 @uptime	656359
 e	engine-pinyin	0	106	1
-=		yi j	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丑乓	丑乑	丑乗	人乗	丑乎
+=		yi j	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	人乗	人乓	人乑	亼乓	亼乑
 r
 r
 r
@@ -16645,8 +16646,8 @@ r
 r
 @uptime	656737
 e	engine-pinyin	0	117	1
-=		yi ju	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	人乗	丑乗	丑乙	亼乗	亻乗
+=		yi ju	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
+c	人乗	亼乗	亻乗	人乙	亼乙
 r
 r
 r
@@ -17359,7 +17360,7 @@ r
 r
 r
 !overview
-L	Overview	15	1	2	7	0	0	0
+L	Overview	15	1	2	8	0	0	0
 @uptime	675196
 e	engine-pinyin	6	0	1
 =	並两于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -17942,11 +17943,11 @@ e	engine-pinyin	0	105	1
 =		zai	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	什	仂	丝	丛	仁
 ?counts
-Q	1	14	7
+Q	1	14	8
 e	engine-pinyin	0	65292	1
 =	什		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	1	14	7
+Q	1	14	8
 @uptime	697068
 e	engine-pinyin	0	120	0
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -18143,7 +18144,7 @@ c	二丐	于丐	二仅	些丐	二仄
 @uptime	708298
 e	engine-pinyin	0	121	1
 =		shi zhang y	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二丐丑	于丐丑	些丐丑	一丐丑	二仅丑
+c	二丐亽	于丐亽	些丐亽	二丐人	一丐亽
 e	engine-pinyin	0	111	1
 =		shi zhang yo	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二丐亽	于丐亽	些丐亽	一丐亽	二丐乆
@@ -18606,7 +18607,7 @@ e	engine-pinyin	0	114	1
 =		lve er	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	习丼	乡丼	习丽	习丸	习主
 ?counts
-Q	1	13	8
+Q	1	13	9
 @uptime	737670
 e	engine-pinyin	6	0	1
 =	习丼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -19053,7 +19054,7 @@ e	engine-pinyin	0	105	1
 =		zai	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	什	仂	丝	丛	仁
 ?counts
-Q	1	13	9
+Q	1	13	10
 e	engine-pinyin	0	49	1
 =	什		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 e	engine-pinyin	6	0	1
@@ -19070,7 +19071,7 @@ e	engine-pinyin	0	97	1
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乎	乌	乓	乑	乍
 ?counts
-Q	1	13	9
+Q	1	13	10
 !menu	engine-pinyin	0	*
 L	Menu	乎	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	USED	1	qp	jia		0	0
@@ -19328,7 +19329,7 @@ e	engine-pinyin	0	97	1
 =		ou men ma	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乸乨乧	乸乨下	乸乨书	乸	乷
 !overview
-L	Overview	15	1	0	9	0	1	0
+L	Overview	15	1	0	10	0	1	0
 @uptime	785668
 e	engine-pinyin	6	0	1
 =	乸乨乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -19488,7 +19489,7 @@ e	engine-pinyin	0	110	1
 =		xian	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
 c	亶	亵	亰下	亸	亰丐
 ?counts
-Q	1	13	9
+Q	1	13	10
 e	engine-pinyin	6	0	1
 =	亶		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	120	1
@@ -19726,7 +19727,7 @@ e	engine-pinyin	0	110	0
 =		xi xiang jian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	亰亸乓	亰亸乑	亰亹乑	亰亹乓	亳亸乓
 ?counts
-Q	1	13	9
+Q	1	13	10
 @uptime	813882
 e	engine-pinyin	6	1	1
 =	亰亸乑		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -19800,7 +19801,7 @@ e	engine-pinyin	0	97	1
 =		ou men ma	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乸乨乧	乸乨下	乷乨书	乷	乸
 ?counts
-Q	1	14	9
+Q	1	14	10
 e	engine-pinyin	0	49	1
 =	乸乨乧		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 @uptime	817777
@@ -20069,7 +20070,7 @@ e	engine-pinyin	6	0	1
 !clearlearned	0
 L	Cleared	-2147483648
 !overview
-L	Overview	16	1	1	10	0	1	0
+L	Overview	16	1	1	11	0	1	0
 @uptime	834663
 e	engine-pinyin	0	111	1
 =		o	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -20201,7 +20202,7 @@ c	亵乓丼乼	亶乑丼乼	亵乑丼乼	亶乓主乼	亶
 e	engine-pinyin	6	3	1
 =	亶乓主乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	1	14	10
+Q	1	14	11
 e	engine-pinyin	0	111	1
 =		o	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乵	乸	乷	乹	乶
@@ -20673,7 +20674,7 @@ e	engine-pinyin	0	97	1
 =		jia qu ma	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乌乼下	乌乼书	乍乼下	乌乼乧	乎
 ?counts
-Q	1	14	10
+Q	1	14	11
 e	engine-pinyin	0	49	1
 =	乌乼下		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 @uptime	874822
@@ -20709,7 +20710,7 @@ c	乨乃乙	乨乄乗主	乨乄乗丼	乨乄乗丽	乨乄乗丸
 e	engine-pinyin	0	32	1
 =	乨乃乙		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 ?counts
-Q	1	14	10
+Q	1	14	11
 @uptime	876114
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
@@ -20765,4 +20766,4 @@ c	亭	京	七	亪	享
 e	engine-pinyin	6	0	1
 =	亭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 !overview
-L	Overview	16	1	1	10	0	1	0
+L	Overview	16	1	1	11	0	1	0

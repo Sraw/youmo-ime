@@ -124,7 +124,7 @@ class KeyboardWindowTest {
     fun theCodeRowsSyllablesHideWhereTheKeyboardOffersThemOrItsLayoutShowsNone() {
         assertTrue(syllablesOwned(true, RustCodeRowHeight.showsStrip(ImKeyboards.Layout.PINYIN_NINE)))
         assertTrue(syllablesOwned(false, RustCodeRowHeight.showsStrip(ImKeyboards.Layout.TEXT)))
-        for (layout in listOf(ImKeyboards.Layout.PINYIN14, ImKeyboards.Layout.PINYIN18, ImKeyboards.Layout.SHUANGPIN_NINE)) {
+        for (layout in listOf(ImKeyboards.Layout.PINYIN14, ImKeyboards.Layout.PINYIN18, ImKeyboards.Layout.SHUANGPIN17, ImKeyboards.Layout.SHUANGPIN_NINE)) {
             assertFalse("$layout", syllablesOwned(false, RustCodeRowHeight.showsStrip(layout)))
         }
     }
@@ -132,7 +132,7 @@ class KeyboardWindowTest {
     // kept in step with lettersOf
     @Test
     fun theTallCodeRowGoesWithTheGroupedLetters() {
-        val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine)
+        val grouped = setOf(GroupedKeyboard.Name14, GroupedKeyboard.NamePinyin18, GroupedKeyboard.Name18, GroupedKeyboard.Name18Plain, GroupedKeyboard.NameShuangpin14, T9Keyboard.ShuangpinName, T9Keyboard.ShuangpinPlainName, ZhuyinKeyboard.NameNine, TextKeyboard.NameLuan17)
         for (layout in ImKeyboards.Layout.entries) {
             assertEquals("$layout", nameOf(layout) in grouped, RustCodeRowHeight.showsStrip(layout))
         }

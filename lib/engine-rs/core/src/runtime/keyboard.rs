@@ -492,7 +492,7 @@ impl Keyboard {
             return s.apply(&Action::Letter { letter, again: n >= ALPHABET, glided: false });
         }
         let ch = if (0..=0xFFFF).contains(&c) { c as u16 } else { REPLACEMENT };
-        if SYLLABLES.has(ch as i32) && self.nine_keys {
+        if SYLLABLES.has(ch as i32) && (self.nine_keys || !self.shown.syllables.is_empty()) {
             let n = ch as i32 - SYLLABLES.0;
             let max = Action::SYLLABLE_MAX as i32;
             let picked = s.apply(&Action::Syllable { index: n % max, of: n / max });

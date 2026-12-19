@@ -441,6 +441,55 @@
 - **预期**：N J H B 首选「你好」，点了框里是「你好」；Z T G M 首选「中国」；H H 的候选里有「花」和「怕」（hua、pa、ha 都读）；Q L 第一页有「爱」。JVM 上还有：天 TQ、lü LX、lüe LL、C 键只读 ch、不读 c（c 在 F 上），别的方案的声母读法不变（SP-79）。
 - **JVM**：Rust `luan17s_keys`、Rust `every_syllable_typed_in_every_scheme_reads_back`（乱序17 每个音节的码读回本音节）；设备上跑。
 
+### SP-101 [P1] 乱序17 的音节条：点一个音节就定下来，退格退回去
+- **前提**：同 SP-76（编码行浮在键盘上方）。
+- **操作**：点 H H，看编码行右边（截图）；点音节条上的 **pa**，看编码行、候选和音节条；按退格，再看；再按一次退格；清空，点 Q H，看音节条；清空，点 CF L，看音节条；清空，点 Zh，看音节条。
+- **预期**：H H 的编码行是 `hua`，音节条依次是 hua、ha、pa（顺序随打过的词会变，编码行那个总在第一）、h、p、H、P（放不下的往左滑出来）；点 pa 后编码行是 `pa`，候选全是 pa 音的字（怕、爬…，没有花、哈），音节条没有了；退格后编码行回到 `hua`，音节条和刚打完时一样，键没删；再退格剩 `h`。Q H 列 a、qia、q、Q；CF L 的声母列 c、f；Zh 只列 zh，没有大写字母。
+- **JVM**：Rust `luan17_offers_the_syllables_two_keys_make_then_the_keys_initials_as_printed`、`a_syllable_tapped_on_luan17s_bar_is_taken_and_backspace_gives_it_back`（过时的音节条点了什么也不做；别的方案的全键盘没有音节条）；App `ShuangpinKeysUatTest.luan17sRowOffersTheSyllablesAndATapSendsTheOneDrawn`；设备上跑。
+
+### SP-102 [P1] 乱序17 定声母：后一个键仍是它的韵母，一段一段往后定
+- **前提**：同 SP-76。
+- **操作**：点 NR JK HP B（你好），点音节条上的 **r**；再点 **ri**；再点 **pao**；按三次退格。
+- **预期**：一开始首选「你好」，音节条是 ni、ri、n、r、N、R；点 r 后编码行是 `ri` 加后一段（`hao` 或 `pao`，看哪个读得通），音节条只剩 ri；点 ri 后列下一段 hao、pao、h、p、H、P；点 pao 后是 `ri pao`。三次退格依次退回 pao、ri、r 这三次点定，编码行回到 `ni hao`，四个键都还在。
+- **JVM**：Rust `luan17s_initial_taken_keeps_the_next_key_its_final`；设备上跑。
+
+### SP-103 [P2] 乱序17 开着「编码行显示双拼按键」：音节条和定下的音节写拼音，回车上屏按下的键
+- **前提**：同 SP-76，打开 **编码行显示双拼按键**。
+- **操作**：点 H H H B，看编码行和音节条；点 **pa**；按回车。
+- **预期**：编码行是 `hh hb`，音节条是 hua、ha、pa…（不是三个一样的 hh）；点 pa 后编码行是 `pa hb`；回车上屏 `hhhb`。
+- **JVM**：Rust `luan17s_bar_and_what_is_taken_show_as_pinyin_where_keys_are_shown`；设备上不跑。
+
+### SP-104 [P1] 乱序17 有了音节条：以前打的词还在，常点的音节排前
+- **前提**：无（JVM）。
+- **操作**：打 H H，点 pa，选「怕」；再打 H H。
+- **预期**：学习记录还在原来的 `sp:Luan17` 下（不换地方，升级前学的都在）；再打 H H 时编码行那个音节第一，pa 排到 ha 前面。
+- **JVM**：Rust `luan17s_keys_learn_as_before_and_count_what_was_taken`；设备上不跑。
+
+### SP-105 [P1] 乱序17 定下音节后接着用辅助码、笔画筛选
+- **前提**：同 SP-76；**辅助码** 选「自然码」，打开 **笔画筛选**。
+- **操作**：点 H H，点音节条上的 **pa**，点 **形**，再点 Zh（爬 vb）；清空，点 H H、**pa**，在键上划一撇。
+- **预期**：两次候选都只剩 pa 音里合适的字，有「爬」，没有「怕」，也没有 hua、ha 的字。
+- **JVM**：Rust `an_aux_code_and_strokes_filter_what_the_syllable_taken_leaves`；设备上不跑。
+
+### SP-106 [P2] 乱序17 拆字时定部件
+- **前提**：同 SP-76。
+- **操作**：长按 D 选 U，点 H H H H，点音节条上的 **pa**。
+- **预期**：定 pa 前两部分是 hua 的字、是 pa 的字都有；定了以后只剩第一部分是 pa 的，编码行 `U pa …`。
+- **JVM**：Rust `a_part_taken_in_chaizi_keeps_the_characters_with_it_there`；设备上不跑。
+
+### SP-107 [P1] 乱序17 的编码行嵌在键盘里：行高 32dp，键不变小，窄屏也好点
+- **前提**：同 SP-76；**主题 → 大小与样式 → 编码行** 选「嵌在键盘里」。
+- **操作**：看键盘高度，换到英文再看；打 H H，点音节条上的 **pa**；横屏再做一遍。
+- **预期**：乱序17 的编码行是 32dp，英文是 18dp，键盘高矮差 14dp，键一样高；宽 320dp 的手机上每个键也不小于 40×40dp；音节条每项至少 40dp 宽，点得准。
+- **JVM**：App `ShuangpinKeysUatTest.luan17sKeysKeepTheirSizeUnderTheTallerRowOnANarrowPhone`、`KeyboardWindowTest.theTallCodeRowGoesWithTheGroupedLetters`；Rust `heights_as_kotlin`；设备上不跑。
+
+### SP-108 [P1] 鸿蒙和 iPhone：乱序17、14 键、18 键的编码行旁边有音节条
+- **前提**：鸿蒙、iPhone 各一台（或模拟器）；双拼方案选"乱序17"。
+- **操作**：点 H H，看编码行右边；点 **pa**；按退格；鸿蒙再把 **编码行** 换成「嵌在键盘里」和「输入框里」各做一遍；再把拼音换成 18 键，点 BN UI，看编码行右边。深色、横屏各看一次；iPhone 横屏（812x375、852x393）时和英文键盘比键的高度。
+- **预期**：和安卓的 SP-101 一样：音节条在编码右边，最多占六成宽、能横向滑，点一个就定下来，退格退回去。鸿蒙浮在键盘上方时这一条是 32vp 高，「输入框里」时条上只有音节。iPhone 上编码行总在键盘里，这几种键盘的编码行是 32pt（别的是 15pt 或 18pt），键盘高出相应的高度，候选和键不变小；横屏高不上去时（应用只剩 120pt）编码行照旧是矮的，音节条在候选那一行的右边，键和没有音节条时一样高。引擎中途关掉（应用要用词库、内存不够）时音节条和编码一起没有。九键双拼的音节仍在左列，编码行旁边没有。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testLuan17sSyllablesBesideTheCode；键高由 Rust `the_syllables_never_cost_the_keys_their_height`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness 的 luan17sSyllablesBesideTheCode；样子手工看。
+
 ### SP-78 [P1] 乱序17 没有「键盘」选项，换回别的方案还是原来的键盘
 - **前提**：B0-双拼（键盘是全键盘）。
 - **操作**：打开 **输入法 → 双拼**，**方案** 改成"乱序17"，看有没有 **键盘** 一行；回测试页换到双拼，点工具栏 **⋯**，看有没有「键盘」；回设置把 **方案** 改回"小鹤"，看 **键盘**，回测试页看键盘。

@@ -972,7 +972,8 @@ fn pinyin_family<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<
             } else {
                 Box::new(NoParts)
             };
-            let mut spec = Spec::new(Keys::Plain(Box::new(seg)), true, chaizi, kinds::shuangpin(&u16s(&s.shuangpin)));
+            let keys = if s.scheme().is_luan17() { Keys::Pinned(Box::new(seg)) } else { Keys::Plain(Box::new(seg)) };
+            let mut spec = Spec::new(keys, true, chaizi, kinds::shuangpin(&u16s(&s.shuangpin)));
             spec.keys_shown = s.shuangpin_keys_shown;
             spec.scheme = true;
             spec

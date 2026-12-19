@@ -23,7 +23,7 @@ use crate::lattice::{
 use crate::learn::commit_rows::{self, Pick};
 use crate::learn::{Changes, Commit, LearnLog, LearnState, LearnTo, Word};
 use crate::phrase::{CommonWordBook, CustomPhrases, PartsLookup, PhraseBook, Spelling};
-use crate::pinyin::{CHAIZI, Keyed, NineKeyLetters, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys};
+use crate::pinyin::{CHAIZI, Keyed, NineKeyLetters, Pin, SEPARATOR, Segmenter, SyllableGraph, Touch, ZhuyinKeys};
 use crate::reading::WordReading;
 use crate::rerank::SentencePicker;
 use crate::text::{Text, is_letter, lossy, u16s};
@@ -80,55 +80,79 @@ pub fn read_tail(text: &[u16]) -> Text {
 pub enum Keys<'d> {
     Plain(Box<dyn Segmenter + 'd>),
     Keyed(Box<dyn Keyed + 'd>),
+    /// Letters as [Plain](Self::Plain)'s, their syllables taken off a bar too ([`Keyed::pins`]).
+    Pinned(Box<dyn Keyed + 'd>),
 }
 
 impl<'d> Keys<'d> {
     pub fn keyed(&self) -> Option<&(dyn Keyed + 'd)> {
         match self {
             Keys::Keyed(k) => Some(k.as_ref()),
+            Keys::Plain(_) | Keys::Pinned(_) => None,
+        }
+    }
+
+    /// What a bar of syllables is read by: the grouped keys', or 乱序17's letters'.
+    pub fn bar(&self) -> Option<&(dyn Keyed + 'd)> {
+        match self {
+            Keys::Keyed(k) | Keys::Pinned(k) => Some(k.as_ref()),
             Keys::Plain(_) => None,
+        }
+    }
+
+    /// [segment](Self::segment) with what was taken off the bar over its keys.
+    pub fn segment_pinned(
+        &self,
+        input: &[u16],
+        taps: Option<&[f32]>,
+        touches: Option<&[Option<Touch>]>,
+        pins: &[Pin],
+    ) -> SyllableGraph {
+        match self {
+            Keys::Pinned(k) => k.segment_pinned(input, touches, pins),
+            _ => self.segment(input, taps, touches),
         }
     }
 
     pub fn segment(&self, input: &[u16], taps: Option<&[f32]>, touches: Option<&[Option<Touch>]>) -> SyllableGraph {
         match self {
             Keys::Plain(s) => s.segment_touched(input, taps, touches),
-            Keys::Keyed(k) => k.segment_touched(input, taps, touches),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.segment_touched(input, taps, touches),
         }
     }
 
     fn reads(&self, c: u16) -> bool {
         match self {
             Keys::Plain(s) => s.reads(c),
-            Keys::Keyed(k) => k.reads(c),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.reads(c),
         }
     }
 
     fn reads_after(&self, before: &[u16], c: u16) -> bool {
         match self {
             Keys::Plain(s) => s.reads_after(before, c),
-            Keys::Keyed(k) => k.reads_after(before, c),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.reads_after(before, c),
         }
     }
 
     pub(super) fn types_letters(&self) -> bool {
         match self {
             Keys::Plain(s) => s.types_letters(),
-            Keys::Keyed(k) => k.types_letters(),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.types_letters(),
         }
     }
 
     pub(super) fn spells_full_pinyin(&self) -> bool {
         match self {
             Keys::Plain(s) => s.spells_full_pinyin(),
-            Keys::Keyed(k) => k.spells_full_pinyin(),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.spells_full_pinyin(),
         }
     }
 
     pub(super) fn typed_as(&self, syllable: i32) -> Option<String> {
         match self {
             Keys::Plain(s) => s.typed_as(syllable),
-            Keys::Keyed(k) => k.typed_as(syllable),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.typed_as(syllable),
         }
     }
 
@@ -136,7 +160,7 @@ impl<'d> Keys<'d> {
     pub(super) fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
         match self {
             Keys::Plain(s) => s.phrase_ways(c),
-            Keys::Keyed(k) => k.phrase_ways(c),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.phrase_ways(c),
         }
     }
 
@@ -144,14 +168,14 @@ impl<'d> Keys<'d> {
     pub(super) fn initials_alone(&self) -> bool {
         match self {
             Keys::Plain(s) => s.initials_alone(),
-            Keys::Keyed(k) => k.initials_alone(),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.initials_alone(),
         }
     }
 
     /// `typedOrSelf`: a grouped key's code never reaches the field.
     pub(super) fn typed_or_self(&self, text: &[u16]) -> Text {
         match self {
-            Keys::Keyed(k) => k.as_typed(text),
+            Keys::Keyed(k) | Keys::Pinned(k) => k.as_typed(text),
             Keys::Plain(_) => text.to_vec(),
         }
     }
@@ -444,6 +468,7 @@ pub struct PinyinSession<'d> {
     pub(super) last_read: Read,
     pub(super) recorder: CommitRecorder,
     pub(super) nine_keys: Option<NineKeys>,
+    pub(super) pins_read: Vec<Pin>,
     pub(super) habit_order: RefCell<HabitOrder>,
     predictions: Predictions,
     pub(super) pager: Pager,
@@ -460,7 +485,10 @@ impl<'d> PinyinSession<'d> {
     pub fn new(p: PinyinParts<'d>, user: Option<UserSide<'d>>) -> Self {
         let data = p.data;
         let letters = p.segmenter.keyed().map(|k| k.letters().clone());
-        let recorder = CommitRecorder::new(&p.learn_to, letters.as_ref());
+        let mut recorder = CommitRecorder::new(&p.learn_to, letters.as_ref());
+        if let Keys::Pinned(k) = &p.segmenter {
+            recorder = recorder.taking_on(k.letters());
+        }
         let words = TextWords::new(&data.model, p.index, ModelScores(&data.model));
         let page_size = p.page_size as i32;
         PinyinSession {
@@ -480,7 +508,8 @@ impl<'d> PinyinSession<'d> {
             context_learnable: true,
             last_read: Read::default(),
             recorder,
-            nine_keys: letters.as_ref().map(NineKeys::new),
+            nine_keys: p.segmenter.bar().map(|k| NineKeys::new(k.letters())),
+            pins_read: Vec::new(),
             habit_order: RefCell::new(HabitOrder::default()),
             predictions: Predictions::default(),
             pager: Pager::new(page_size),
@@ -1019,7 +1048,7 @@ impl<'d> PinyinSession<'d> {
             let n = self.nine_keys.as_ref().expect("nine keys");
             self.recorder.taking(n, &read.candidates, rest, &aside);
         }
-        let k = self.p.segmenter.keyed().expect("keyed");
+        let k = self.p.segmenter.bar().expect("a bar");
         let n = self.nine_keys.as_mut().expect("nine keys");
         let at = n.take(&mut self.input, index, of, self.cursor, &mut self.recorder.pressed, k);
         self.cursor_after(at)
@@ -1581,7 +1610,7 @@ impl<'d> PinyinSession<'d> {
         let shown: Text =
             self.last_read.rest_shown.iter().copied().filter(|&c| c != b' ' as u16 && c != SEPARATOR).collect();
         let from = self.read_from();
-        let rest = if self.nine_keys.is_none() || shown.is_empty() {
+        let rest = if self.keyed().is_none() || shown.is_empty() {
             self.p.segmenter.typed_or_self(&self.input[from..])
         } else {
             shown

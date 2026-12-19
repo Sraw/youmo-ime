@@ -278,6 +278,8 @@ final class SceneView: UIView {
         looked = l
         return l
     }
+    /// The letters' syllables are in the code row, not in a column of theirs.
+    var rowSyllables: Bool { look.rowSyllables }
     /// Letters and digits on the keys shown are an input method's codes.
     var lettersAreCodes: Bool { ["Nine", "Stroke"].contains(shownBoard) }
     var colors: [String: UInt32] { slotColors }

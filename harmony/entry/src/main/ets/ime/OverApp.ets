@@ -1,9 +1,12 @@
 // Over the app above the keyboard: the code typed in its strip (Android's CodeStrip) and the one notice (UndoChip). And a
 // panel's title row in the bar (TitleUi).
-import { codeMagnified, codeMagnifierAt, codeRowEnlarged, codeRowEnlargedSize, codeTapAt, labelTop, noticeRoom, NoticeRoom } from 'libyoumo_ohos.so';
+import {
+  codeMagnified, codeMagnifierAt, codeRowEnlarged, codeRowEnlargedSize, codeTapAt, labelTop, noticeRoom, NoticeRoom, syllableKey, syllableStripDp
+} from 'libyoumo_ohos.so';
 import { KeyFeedback } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
+import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { IconData, css } from './scene/ScenePainter';
@@ -19,6 +22,11 @@ const CODE_PADDING = 8;
 const MAGNIFIER_FONT = 26;
 const MAGNIFIER_PADDING = 12;
 const HOLD_MS = 400;
+// SyllableStrip's: the share of the row it takes at most, a syllable's least width, its sides and its size
+const SYLLABLES_SHARE = 0.6;
+const SYLLABLE_LEAST = 40;
+const SYLLABLE_PADDING = 8;
+const SYLLABLE_FONT = 16;
 // vp a finger may slide and still tap or hold
 const SLOP = 8;
 // of the system's font: the rows' heights are fixed, and the notice's room is
@@ -39,6 +47,8 @@ export struct OverApp {
   @Param ground: number = 0;
   // where the keyboard begins in the page, px
   @Param inset: number = 0;
+  // a syllable of the row tapped, sent in the keys' turn
+  @Param picked: (key: string) => void = () => {};
   @Local shown: Shown = Typing.shown;
   @Local room: PanelRoom = PANEL_ROOM;
   @Local bar: CandidateState = CANDIDATES;
@@ -57,6 +67,7 @@ export struct OverApp {
   private downX: number = 0;
   private holdTimer: number = -1;
   private codeWidth: number = 0;
+  private readonly syllableScroller: Scroller = new Scroller();
   private readonly grownSize: number[] = codeRowEnlargedSize();
 
   @Monitor('shown.code', 'shown.preedit')
@@ -69,9 +80,20 @@ export struct OverApp {
     this.magnify();
   }
 
-  // vp: the embedded row's, else the strip's; the font's, grown or not
+  private syllables(): string[] {
+    return codeSyllables(this.shown);
+  }
+
+  @Monitor('shown.syllables')
+  syllablesChanged(): void {
+    this.syllableScroller.scrollTo({ xOffset: 0, yOffset: 0 });
+  }
+
+  // vp: the embedded row's, else the strip's, as tall all through a word where syllables may stand in it; the font's,
+  // grown or not
   private rowHeight(): number {
-    const normal = this.room.code > 0 ? this.room.code / this.room.density : STRIP;
+    const strip = this.shown.preedit.length > 0 ? syllableStripDp(this.shown.letters) : 0;
+    const normal = this.room.code > 0 ? this.room.code / this.room.density : Math.max(STRIP, strip);
     return this.grown ? Math.max(normal, this.grownSize[0]) : normal;
   }
 
@@ -196,6 +218,67 @@ export struct OverApp {
     }
   }
 
+  @Builder
+  codeText(fills: boolean) {
+    Text(this.code())
+      .id('preedit')
+      .fontSize(`${this.fontSize()}vp`)
+      .maxFontScale(fills ? 1 : undefined)
+      .fontColor(css(this.bar.look?.preedit ?? 0))
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+      .ellipsisMode(EllipsisMode.START)
+      .padding({ left: CODE_PADDING, right: CODE_PADDING })
+      .height('100%')
+      .layoutWeight(fills ? 1 : undefined)
+      .flexShrink(1)
+      .onAreaChange((_old: Area, now: Area) => {
+        this.codeWidth = now.width as number;
+      })
+      .onTouch((e: TouchEvent) => this.touch(e))
+  }
+
+  // the row's syllables: the code gives way, not they
+  @Builder
+  syllableRow() {
+    if (this.syllables().length > 0) {
+      Scroll(this.syllableScroller) {
+        Row() {
+          ForEach(this.syllables(), (text: string, i: number) => {
+            Text(text)
+              .fontSize(`${SYLLABLE_FONT}vp`)
+              .maxFontScale(1)
+              .fontColor(css(this.bar.look?.preedit ?? 0))
+              .textAlign(TextAlign.Center)
+              .maxLines(1)
+              .height('100%')
+              .constraintSize({ minWidth: SYLLABLE_LEAST })
+              .padding({ left: SYLLABLE_PADDING, right: SYLLABLE_PADDING })
+              .stateStyles({
+                pressed: { .backgroundColor(css(this.colors['keyPressHighlight'] ?? 0)) },
+                normal: { .backgroundColor(Color.Transparent) }
+              })
+              .accessibilityText(cellSaid('syllable', text, this.shown.syllablesSaid, i))
+              .onClick(() => {
+                const k = syllableKey(i, this.shown.syllablesId);
+                if (k !== null) {
+                  this.picked(k);
+                }
+              })
+              .id(`code-syllable-${i}`)
+          }, (text: string, i: number) => `${this.shown.syllablesId}:${i}:${text}`)
+        }
+        .height('100%')
+      }
+      .scrollable(ScrollDirection.Horizontal)
+      .scrollBar(BarState.Off)
+      .edgeEffect(EdgeEffect.None)
+      .height('100%')
+      .constraintSize({ maxWidth: `${SYLLABLES_SHARE * 100}%` })
+      .id('code-syllables')
+    }
+  }
+
   // English's word is in the field
   private code(): string {
     return codeLine(this.shown);
@@ -212,7 +295,7 @@ export struct OverApp {
   private noticeRoom(): NoticeRoom {
     // over the row as drawn: grown while edited, it reaches higher than the room the keyboard gave it
     const px = this.room.density;
-    const strip = this.room.code === 0 && this.code().length > 0 && !this.label();
+    const strip = this.room.code === 0 && (this.code().length > 0 || this.syllables().length > 0) && !this.label();
     const above = this.room.code > 0 ? this.room.above - Math.max(this.room.code, Math.round(this.rowHeight() * px)) : this.room.above;
     return noticeRoom(px, above, strip ? this.rowHeight() : 0, this.lineHigh());
   }
@@ -233,7 +316,7 @@ export struct OverApp {
 
   // px; undefined: nothing on it, or a label the notice leaves no room
   private stripTop(): number | undefined {
-    if (this.room.code > 0 || this.code().length === 0) {
+    if (this.room.code > 0 || this.code().length === 0 && this.syllables().length === 0) {
       return undefined;
     }
     const px = this.room.density;
@@ -313,46 +396,35 @@ export struct OverApp {
   build() {
     Stack({ alignContent: Alignment.TopStart }) {
       if (this.room.code > 0) {
-        Text(this.code())
-          .id('preedit')
-          .fontSize(`${this.fontSize()}vp`)
-          .maxFontScale(1)
-          .fontColor(css(this.bar.look?.preedit ?? 0))
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .ellipsisMode(EllipsisMode.START)
-          .padding({ left: CODE_PADDING, right: CODE_PADDING })
-          .width('100%')
-          .height(this.rowHeight())
-          .backgroundColor(css(this.colors['background'] ?? 0))
-          .position({ x: 0, y: this.rowTop() })
-          .onAreaChange((_old: Area, now: Area) => {
-            this.codeWidth = now.width as number;
-            this.regions();
-          })
-          .onTouch((e: TouchEvent) => this.touch(e))
-      } else if (this.code().length > 0) {
-        Text(this.code())
-          .id('preedit')
-          .fontSize(`${this.fontSize()}vp`)
-          .fontColor(css(this.bar.look?.preedit ?? 0))
-          .maxLines(1)
-          .textOverflow({ overflow: TextOverflow.Ellipsis })
-          .ellipsisMode(EllipsisMode.START)
-          .padding({ left: CODE_PADDING, right: CODE_PADDING })
-          .height(this.rowHeight())
-          .constraintSize({ maxWidth: '100%' })
-          .borderRadius({ topLeft: 8, topRight: 8, bottomLeft: this.apart() ? 8 : 0, bottomRight: this.apart() ? 8 : 0 })
-          .backgroundColor(css(this.ground))
-          .position({ x: 0, y: `${this.stripTop() ?? 0}px` })
-          .visibility(this.stripTop() === undefined ? Visibility.Hidden : Visibility.Visible)
-          .onAreaChange((_old: Area, now: Area) => {
-            this.stripWide = now.width as number;
-            this.codeWidth = now.width as number;
-            this.regions();
-          })
-          .onTouch((e: TouchEvent) => this.touch(e))
-          .onDisAppear(() => this.regions())
+        Row() {
+          this.codeText(true)
+          this.syllableRow()
+        }
+        .width('100%')
+        .height(this.rowHeight())
+        .backgroundColor(css(this.colors['background'] ?? 0))
+        .position({ x: 0, y: this.rowTop() })
+        .onAreaChange(() => this.regions())
+      } else if (this.code().length > 0 || this.syllables().length > 0) {
+        Row() {
+          // in the app's field the code is not here: the syllables alone
+          if (this.code().length > 0) {
+            this.codeText(false)
+          }
+          this.syllableRow()
+        }
+        .height(this.rowHeight())
+        .constraintSize({ maxWidth: '100%' })
+        .borderRadius({ topLeft: 8, topRight: 8, bottomLeft: this.apart() ? 8 : 0, bottomRight: this.apart() ? 8 : 0 })
+        .clip(true)
+        .backgroundColor(css(this.ground))
+        .position({ x: 0, y: `${this.stripTop() ?? 0}px` })
+        .visibility(this.stripTop() === undefined ? Visibility.Hidden : Visibility.Visible)
+        .onAreaChange((_old: Area, now: Area) => {
+          this.stripWide = now.width as number;
+          this.regions();
+        })
+        .onDisAppear(() => this.regions())
       }
       this.magnifier()
       if (this.told()) {
@@ -420,6 +492,11 @@ export struct TitleRow {
     .width('100%')
     .height('100%')
   }
+}
+
+/** What the first keys not taken may be read as, beside the code where this keyboard has them there. */
+export function codeSyllables(shown: Shown): string[] {
+  return shown.preedit.length > 0 && syllableStripDp(shown.letters) > 0 ? shown.syllables : [];
 }
 
 /** The code line over the bar as shown: the pack's status, English's aux, else the aux and the code with its cursor. */
