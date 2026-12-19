@@ -115,8 +115,9 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
+            // over at once, or once what was said while the models loaded is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
-                self.state = TapState::Over;
+                self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
             }
             // stopping already: the tail ends now, what was said still typed
@@ -2146,12 +2147,13 @@ mod tests {
         aborted: Arc<AtomicBool>,
         calls: Arc<AtomicUsize>,
         part_ends: Arc<AtomicUsize>,
+        ms: u64,
     }
 
     impl Fun for FakeFun {
         fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            for _ in 0..20 {
+            for _ in 0..self.ms {
                 if self.aborted.load(Ordering::SeqCst) {
                     return Ok(None);
                 }
@@ -2187,6 +2189,8 @@ mod tests {
         vads: AtomicUsize,
         lists: Arc<Mutex<Vec<(String, String)>>>,
         fun_calls: Arc<AtomicUsize>,
+        // each Fun call this much slower
+        fun_ms: u64,
         // the QoS each load's and each talk's thread had as it reached here
         qos: Arc<Mutex<Vec<(&'static str, i32)>>>,
     }
@@ -2208,7 +2212,8 @@ mod tests {
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
-                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default() }) as Box<dyn Fun>
+                    let ms = 20 + self.fun_ms;
+                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default(), ms }) as Box<dyn Fun>
                 }),
                 polish: None,
             })
@@ -2411,6 +2416,43 @@ mod tests {
     }
 
     #[test]
+    fn a_tap_before_the_models_are_in_types_what_was_recorded() {
+        for engine in [Engine::Base, Engine::Fun] {
+            let mut v = voice(Arc::new(FakeLoader { load_ms: 100, ..FakeLoader::default() }));
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Mic);
+            // again: the tail ends, the talk goes on
+            v.press(Press::Mic);
+            let turns = till_end(&mut v, &mut none);
+            assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{engine:?}");
+        }
+    }
+
+    // the enhanced voice's first call is still under way: what was said while the models loaded shows nowhere yet
+    #[test]
+    fn a_tap_just_after_the_models_are_in_types_what_was_recorded_before() {
+        let loader = Arc::new(FakeLoader { load_ms: 300, fun_ms: 280, ..FakeLoader::default() });
+        let mut v = voice(loader);
+        v.begin(start(Engine::Fun)).unwrap();
+        talk(&mut v, 30, true);
+        till_shown(&mut v, &[Turn::Status("正在听…")]);
+        v.press(Press::Mic);
+        let turns = till_end_listening(&mut v);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
+        assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn a_tap_before_the_models_fail_to_load_says_they_did() {
+        let mut v = voice(Arc::new(FakeLoader { fail: true, load_ms: 100, ..FakeLoader::default() }));
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        assert_eq!(Some(&Turn::End("语音模型载入失败")), till_end(&mut v, &mut none).last());
+    }
+
+    #[test]
     fn models_failing_to_load_say_so() {
         let loader = Arc::new(FakeLoader { fail: true, ..FakeLoader::default() });
         let mut v = voice(loader);
@@ -2531,7 +2573,7 @@ mod tests {
         let aborted = Arc::new(AtomicBool::new(false));
         let calls = Arc::new(AtomicUsize::new(0));
         let part_ends = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone() };
+        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone(), ms: 20 };
         let f = FunThread::start(Box::new(fun)).unwrap();
         let (back, got) = mpsc::channel();
         f.abort(1);
@@ -2632,7 +2674,7 @@ mod tests {
     #[test]
     fn an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls() {
         let calls = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default() };
+        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default(), ms: 20 };
         let f = FunThread::start(Box::new(fun)).unwrap();
         // a talk's three calls, aborted as it ends
         let (back, got) = mpsc::channel();
@@ -2681,6 +2723,11 @@ mod tests {
         // stopping already, the field leaving: typed now, not waited for
         assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::Leaving)));
         assert!(tap.event(Press::Mic, 3).is_none());
+        // the talk may go on to recognize what its models' load held up: still the field's to end
+        let mut tap = VoiceTap::default();
+        assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserTypeShown { .. })));
+        assert!(matches!(tap.event(Press::Mic, 2), Some(VoiceEvent::Interrupted { .. })));
+        assert!(matches!(tap.event(Press::InputEnded, 3), Some(VoiceEvent::Leaving)));
     }
 
     #[test]

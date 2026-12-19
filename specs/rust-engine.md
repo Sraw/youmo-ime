@@ -63,6 +63,11 @@ What stays on each platform:
   `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
   4 threads, then on 2 and 3 whose helpers ask for the QoS too, through `YoumoSherpaOnThreadStart` and
   `fa_on_threads`; in the App and, asked by a common event, in the keyboard).
+- **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
+  as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
+  recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
+  stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
+  `BACKLOG`.
 
 ## The boundary
 

@@ -26,12 +26,12 @@ class VoiceTapTest {
         return tap.press(press) to tap.state
     }
 
-    // tapped: what shows typed at once, no tail and no last recognition; a minute's quiet still waits for the rest
+    // tapped: what shows typed at once, the talk saying when it is over; a minute's quiet still waits for the rest
     @Test
     @Uat("VO-78")
     fun whileListeningATapTypesWhatShowsTheQuietStops() {
         for (press in listOf(Press.MIC, Press.MASK, Press.OUTSIDE)) {
-            assertEquals(press.name, Act.TYPE_SHOWN to State.OVER, on(State.LISTENING, press))
+            assertEquals(press.name, Act.TYPE_SHOWN to State.STOPPING, on(State.LISTENING, press))
         }
         assertEquals(Act.STOP to State.STOPPING, on(State.LISTENING, Press.QUIET))
     }
@@ -51,6 +51,10 @@ class VoiceTapTest {
         val tap = VoiceTap()
         tap.press(Press.HIDDEN)
         assertEquals(Act.TYPE_NOW, tap.press(Press.INPUT_ENDED))
+        // or tapped with the models still loading, then another field
+        val loading = VoiceTap()
+        loading.press(Press.MIC)
+        assertEquals(Act.TYPE_NOW, loading.press(Press.INPUT_ENDED))
     }
 
     @Test

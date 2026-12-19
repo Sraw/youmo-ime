@@ -58,6 +58,10 @@ impl VoiceSegments {
         self.fed += n as i64;
     }
 
+    pub fn fed(&self) -> i64 {
+        self.fed
+    }
+
     /// A decode with no endpoint: what to show anew, if anything.
     pub fn decoded(&mut self, text: &[u16], quiet: &mut VoiceQuiet) -> Option<Text> {
         // a short word held back while it had no level is shown once it has, though unchanged

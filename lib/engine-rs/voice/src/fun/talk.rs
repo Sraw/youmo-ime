@@ -8,7 +8,7 @@
 //! phone, a part's end) aborts a whole block; one aborted twice waits for the release. Typed text is never redone.
 
 use super::config::FunConfig;
-use super::cutter::{Ended, FunCutter};
+use super::cutter::{Ended, FunCutter, FunPart};
 use super::timing::{CalibrationState, FunCalibration, FunInterval, Tier, release_plan, release_seams};
 use super::typed::{self, BlockView, FunClosing, FunHeld, FunTyped};
 use crate::blocking::{self, Fix};
@@ -262,6 +262,8 @@ pub struct FunTalk {
     // the part whose ticks the recognizer keeps a prefix of, and the end of the tick it is of
     prefix_of: Option<usize>,
     prefix_to: i64,
+    // the end of the last tick answered
+    ticked_to: i64,
     part_end_due: bool,
     at_release: HashSet<usize>,
     fallback: HashSet<usize>,
@@ -318,6 +320,7 @@ impl FunTalk {
             last_final_at: 0,
             prefix_of: None,
             prefix_to: 0,
+            ticked_to: 0,
             part_end_due: false,
             at_release: HashSet::new(),
             fallback: HashSet::new(),
@@ -370,6 +373,14 @@ impl FunTalk {
     }
 
     /// Released: the capture's audio all in.
+    /// Something said before sample [to] is not recognized yet.
+    pub fn behind(&self, to: i64) -> bool {
+        let c = &self.cutter;
+        let unread =
+            |p: &FunPart| !p.is_final && c.blocks[p.block].whole.is_none() && (p.ended() || self.ticked_to < to);
+        c.speech_from.is_some_and(|s| s < to) || c.parts.iter().any(|p| p.from < to && unread(p))
+    }
+
     pub fn released(&self) -> bool {
         self.released_at >= 0
     }
@@ -974,6 +985,7 @@ impl FunTalk {
         match &job.kind {
             JobKind::Tick { part, to } => {
                 let Some(r) = outcome.result else { return };
+                self.ticked_to = *to;
                 self.ticks += 1;
                 self.tick_ms += r.ms;
                 self.tick_max = self.tick_max.max(r.ms);

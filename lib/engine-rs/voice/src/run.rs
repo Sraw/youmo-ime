@@ -31,6 +31,8 @@ pub const WINDOW: usize = 512;
 /// The base recognizer's last word needs this much silence after it to come out.
 pub const TAIL_PADDING: usize = (SAMPLE_RATE * 242 / 100) as usize;
 const FINISH_MS: i64 = 15_000;
+/// Samples heard before the models come when they are at hand already: below it nothing waited for them.
+const BACKLOG: i64 = SAMPLE_RATE as i64 / 4;
 const OVERDUE_ASK_MS: i64 = 1_000;
 const LEVEL_EVERY: u32 = 3;
 // speech at a phone's distance is some 0.05 to 0.2: scaled so that reads as most of the way
@@ -158,7 +160,7 @@ pub enum VoiceEvent {
     UserStop {
         now: i64,
     },
-    /// Tapped to end at once: what shows is typed now.
+    /// Tapped to end at once: what shows is typed now; what was said while the models loaded is recognized first.
     UserTypeShown {
         now: i64,
     },
@@ -367,6 +369,10 @@ pub struct VoiceRun {
     stopped: bool,
     gave_up: bool,
     give_up_at: Option<i64>,
+    // the models had to be read in, or came late; when they were, and how much of the sound was heard by then
+    loading: bool,
+    loaded_at: i64,
+    waited: Option<i64>,
     // the `voice talk:` line written: a talk ended before its text came writes one as closed or failed
     talk_logged: bool,
     put_any: bool,
@@ -419,6 +425,9 @@ impl VoiceRun {
             stopped: false,
             gave_up: false,
             give_up_at: None,
+            loading: false,
+            loaded_at: i64::MIN,
+            waited: None,
             talk_logged: false,
             put_any: false,
             config,
@@ -459,6 +468,7 @@ impl VoiceRun {
     fn event(&mut self, event: VoiceEvent) {
         match event {
             VoiceEvent::Loading => {
+                self.loading = true;
                 if !self.stopped {
                     self.op(VoiceOp::Hint(Hint::Loading));
                 }
@@ -548,6 +558,12 @@ impl VoiceRun {
             }),
         };
         self.models = Some(models);
+        let heard = |f: &Fed| if let Fed::Window(s, ..) = f { s.len() as i64 } else { 0 };
+        let backlog = self.fed.iter().map(heard).sum();
+        if self.loading || backlog >= BACKLOG {
+            self.loaded_at = self.now;
+            self.waited = Some(backlog);
+        }
         // the cut odds are scored for the enhanced voice only; from here if the pack was not known for it
         if fun && !self.config.enhanced {
             self.odds = VoiceOdds::new(WINDOW, SAMPLE_RATE, true).at(self.config.sensitivity.threshold());
@@ -679,7 +695,8 @@ impl VoiceRun {
                     if m.engine == Engine::Base {
                         self.op(VoiceOp::FinishStream { padding: TAIL_PADDING });
                     } else {
-                        m.fun.as_mut().expect("fun").release(now);
+                        // its budget and give-up count from here, not while its models loaded
+                        m.fun.as_mut().expect("fun").release(now.max(self.loaded_at));
                     }
                 }
             }
@@ -996,15 +1013,32 @@ impl VoiceRun {
                 self.end(hint);
             }
             None => {
-                let message = if self.talk.typed_any { self.polish_hint() } else { Some(Message::Nothing) };
+                let message = if self.talk.typed_any { self.polish_hint() } else { Some(self.nothing()) };
                 self.end(message);
             }
         }
     }
 
-    fn type_shown(&mut self, _now: i64) {
+    // why nothing is typed
+    fn nothing(&self) -> Message {
+        if self.models.is_none() { Message::NoModel } else { Message::Nothing }
+    }
+
+    // some of what was said while the models loaded is not recognized yet, so it does not show
+    fn unheard(&self) -> bool {
+        let Some(m) = &self.models else { return true };
+        self.waited.is_some_and(|to| match &m.fun {
+            Some(fun) => fun.behind(to),
+            None => m.segments.fed() < to + TAIL_PADDING as i64,
+        })
+    }
+
+    fn type_shown(&mut self, now: i64) {
         if self.stopped {
             return;
+        }
+        if self.unheard() {
+            return self.finish(now);
         }
         self.stopped = true;
         let put = match self.typed(self.talk.rest_shown()) {
@@ -1014,7 +1048,7 @@ impl VoiceRun {
             }
             None => false,
         };
-        let message = if put || self.talk.typed_any { self.polish_hint() } else { Some(Message::Nothing) };
+        let message = if put || self.talk.typed_any { self.polish_hint() } else { Some(self.nothing()) };
         self.end(message);
     }
 
@@ -1086,7 +1120,11 @@ impl VoiceRun {
             None => false,
         };
         let some = self.talk.typed_any || put;
-        self.end(Some(if some && message == Message::Nothing { Message::CutShort } else { message }));
+        self.end(Some(match message {
+            Message::Nothing if some => Message::CutShort,
+            Message::Nothing => self.nothing(),
+            m => m,
+        }));
     }
 
     fn put(&mut self, text: Text) {
