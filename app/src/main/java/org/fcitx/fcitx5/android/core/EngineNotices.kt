@@ -59,6 +59,11 @@ object EngineNotices {
         post(steady = false, ms = ms, toast = { null }, said = done, unsaid = untilSeen(id, steady = false, done, ms, keptMs)) { appContext.getString(id, *args) }
     }
 
+    /** One-time news for the keyboard shown and where [fits] now, on the main thread, else not said and asked for again by the caller; [seen] once said. */
+    fun toldIfShown(@StringRes id: Int, ms: Long, fits: () -> Boolean, seen: () -> Unit) = ContextCompat.getMainExecutor(appContext).execute {
+        if (fits() && sayer?.say(appContext.getString(id), steady = false, ms = ms) == true) seen()
+    }
+
     private val telling: MutableSet<Int> = ConcurrentHashMap.newKeySet()
 
     private val saidOnce: MutableSet<Int> = ConcurrentHashMap.newKeySet()

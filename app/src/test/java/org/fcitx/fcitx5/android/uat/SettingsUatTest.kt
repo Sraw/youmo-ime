@@ -371,17 +371,12 @@ class SettingsUatTest {
         for (table in listOf(c.WUBI, c.ERBI, c.CANGJIE, c.ZIRANMA, c.WUBI_PINYIN)) {
             im(table)
             assertEquals(s(R.string.shared_input_link), st.titles().first())
-            assertTrue(table, s(R.string.im_reset_table_order) in st.titles())
-            assertTrue(table, !checked(R.string.im_order_by_use))
             assertTrue(table, checked(R.string.im_auto_select) && checked(R.string.im_top_on_next))
             assertEquals(table, table !in listOf(c.ERBI, c.CANGJIE), checked(R.string.im_hint))
         }
         im(c.STROKE)
         assertEquals(s(R.string.shared_input_link), st.titles().first())
-        assertTrue(checked(R.string.im_order_by_use) && checked(R.string.im_offer_words))
-        assertEquals(s(R.string.im_stroke_order_by_use_summary), summary(R.string.im_order_by_use))
-        assertEquals(s(R.string.im_stroke_offer_words_summary), summary(R.string.im_offer_words))
-        assertTrue(st.titles().toString(), listOf(R.string.im_reset_table_order, R.string.table_keyboard, R.string.im_auto_select, R.string.im_top_on_next, R.string.im_hint).none { s(it) in st.titles() })
+        assertEquals(1, st.titles().size)
         open(SettingsRoute.HardwareKeyboard)
         assertTrue(checked(R.string.hardware_switch_shortcuts))
         assertEquals(s(R.string.im_page_size), st.titles().last())

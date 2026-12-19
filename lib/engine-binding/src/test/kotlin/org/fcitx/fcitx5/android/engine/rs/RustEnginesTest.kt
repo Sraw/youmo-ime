@@ -441,7 +441,7 @@ class RustEnginesTest {
     fun aCommitsContextIsReadBetweenKeysASliceAtATime() {
         val queued = ArrayList<Runnable>()
         var left = 2
-        val snapshot = RsSnapshot("你", "", emptyList(), 0, false, false, true, false, emptyList(), 0, 0, false, "", emptyList(), 0, emptyList(), 0, -1, false, emptyList(), false, null, -1, false, 0, null, emptyList())
+        val snapshot = RsSnapshot("你", "", emptyList(), 0, false, false, true, false, emptyList(), 0, 0, false, "", emptyList(), 0, emptyList(), 0, -1, false, emptyList(), false, -1, false, 0, emptyList())
         val fake = Fake(mutableMapOf("onEvent" to { _ -> snapshot }, "readAhead" to { _ -> --left > 0 }))
         val engines = RustEngines(parts(between = { queued += it }), fake.open)
         queued.removeAt(0).run()
@@ -525,7 +525,7 @@ class RustEnginesTest {
             }
         }
         val inPin = LinkedHashMap<String, Boolean>()
-        val snapshot = RsSnapshot("你", "", emptyList(), 0, false, false, true, false, emptyList(), 0, 0, false, "", emptyList(), 0, emptyList(), 0, -1, false, emptyList(), false, null, -1, false, 0, null, emptyList())
+        val snapshot = RsSnapshot("你", "", emptyList(), 0, false, false, true, false, emptyList(), 0, 0, false, "", emptyList(), 0, emptyList(), 0, -1, false, emptyList(), false, -1, false, 0, emptyList())
         fun seen(name: String, answer: Any?): (Array<Any?>) -> Any? = { _ -> inPin[name] = depth > 0; answer }
         val fake = Fake(
             mutableMapOf(

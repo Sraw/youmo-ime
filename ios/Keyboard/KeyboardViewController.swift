@@ -13,10 +13,7 @@ final class KeyboardViewController: UIInputViewController {
     let addresses = KeyboardAddresses()
     private let newsProbe = FieldNewsProbe()
     private(set) lazy var gestures = FieldGestures(self)
-    private(set) lazy var notices = WordNotices(bar, turn: turn, before: { [weak self] in
-        guard let self, self.learning else { return nil }
-        return self.proxy.documentContextBeforeInput
-    }, reply: { [weak self] r in self?.apply(r, key: nil) })
+    private(set) lazy var notices = Notices(bar, turn: turn)
     private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
@@ -135,7 +132,6 @@ final class KeyboardViewController: UIInputViewController {
         keys.touching = { [weak self] down in
             if down { self?.panels.fingerDown() }
             self?.pet?.keysDown = down
-            self?.notices.touched(down)
         }
         bar.switchKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         let syllablePicked = { [weak self] (i: Int, id: Int32) in
@@ -477,6 +473,7 @@ final class KeyboardViewController: UIInputViewController {
         showMethod()
         tell(started: false)
         UIAccessibility.post(notification: .announcement, argument: InputMethod.name(Typing.shared.im))
+        sayOrderChanged()
         return true
     }
 
@@ -667,6 +664,13 @@ final class KeyboardViewController: UIInputViewController {
         keys.layoutsChanged()
         panels.fieldStarted(password: t.password)
         tell(started: true)
+        sayOrderChanged()
+    }
+
+    /// Once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows).
+    private func sayOrderChanged() {
+        guard !keys.composing, Typing.shared.takeOrderNotice(learning: learning) else { return }
+        notices.say("候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。", lasts: 8)
     }
 
     private func reread() {
@@ -874,7 +878,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
         // the engine may open at a key, after the field's first build
         keys.punctuation = Typing.shared.punctuation()
-        notices.told(r)
+        notices.told()
         sayUnkept()
         startSentence()
         if wasQuick { Typing.shared.keepPhrases() }

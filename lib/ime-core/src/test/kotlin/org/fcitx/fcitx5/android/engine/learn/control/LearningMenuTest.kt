@@ -66,6 +66,8 @@ class LearningMenuTest {
         assertEquals(Reason.PREDICTION, LearningMenu.reason(Why(null, 0, predicted)))
         // the rest of a whole phrase: that it was put in whole, whatever its tier
         assertEquals(Reason.PHRASE, LearningMenu.reason(Why(Tier.USED, 3, predicted, "你好呀亲爱的")))
+        // 笔画's word the user typed: read by strokes, not 声母
+        assertEquals(Reason.STROKES, LearningMenu.reason(Why(Tier.ALONE, 0, Code(Kinds.table("strokes"), "p'"))))
         // a table's remembered word says so whatever its tier, but a pin is a pin
         val remembered = Code(Kinds.table("wbx"), "iije")
         assertEquals(Reason.REMEMBERED, LearningMenu.reason(Why(Tier.USED, 1, remembered, remembered = true)))

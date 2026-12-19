@@ -8,9 +8,9 @@ use crate::small::{listed, text};
 use youmo_engine::pinyin::CHAIZI;
 use youmo_engine::runtime::EngineSession;
 use youmo_engine::runtime::keyboard::{
-    CHAIZI_U, Keyboard, RECALL, REMEMBER, STROKE_ZERO, event, letter_key, pinyin_nine_key, stroke_key, syllable_key,
+    CHAIZI_U, Keyboard, STROKE_ZERO, event, letter_key, pinyin_nine_key, stroke_key, syllable_key,
 };
-use youmo_engine::session::{Action, Choice, Context, OfferedWord, Offers, Session, Snapshot, WordOffer};
+use youmo_engine::session::{Action, Choice, Context, Offers, Session, Snapshot};
 use youmo_engine::text::{Text, u16s};
 
 /// Reads lower-case letters (and, [digits], 2 to 9); offers the input in capitals, then its first letter with a `!`;
@@ -29,7 +29,6 @@ pub struct Told {
     ends_handled: bool,
     // each key deletes one before the cursor, its input kept as it is
     deletes: bool,
-    offer: Option<WordOffer>,
     /// The text before the cursor has it offer `next`.
     pub associates: bool,
     // every character is a key of its, as English's
@@ -125,20 +124,14 @@ impl Session for Told {
             }
             _ => {}
         }
-        let remembered = match action {
-            Action::Remember { before, .. } => Some(OfferedWord { text: before.clone(), code: u16s("iije") }),
-            _ => None,
-        };
-        Snapshot { remembered, ..self.shown(&commit, handled) }
+        self.shown(&commit, handled)
     }
 }
 
 impl Told {
     fn shown(&self, commit: &str, handled: bool) -> Snapshot {
         let candidates: Vec<Text> = self.all().iter().map(|t| u16s(t)).collect();
-        let shown =
-            Snapshot::new(u16s(commit), u16s(&self.input), candidates, 0, false, false, handled, self.predicting);
-        Snapshot { word_offer: self.offer.clone(), ..shown }
+        Snapshot::new(u16s(commit), u16s(&self.input), candidates, 0, false, false, handled, self.predicting)
     }
 }
 
@@ -196,25 +189,6 @@ impl Typist {
 
 fn told(c: &Context) -> String {
     said(&Action::Context(Context { host: true, ..c.clone() }))
-}
-
-#[test]
-fn a_word_remembered_is_told_once() {
-    let mut t = Typist::new();
-    let word = OfferedWord { text: u16s("汪小明"), code: u16s("iije") };
-    let tapped = Action::Remember { id: 1, index: 0, before: word.text.clone() };
-    assert_eq!(t.carrying(event::CHAR, REMEMBER, &tapped).remembered, Some(word));
-    assert_eq!(t.event(event::CHAR, RECALL).remembered, None);
-}
-
-#[test]
-fn a_cursor_tap_while_idle_withdraws_the_word_offered() {
-    let mut t = Typist::new();
-    let words = vec![OfferedWord { text: u16s("汪小明"), code: u16s("iije") }];
-    t.session.offer = Some(WordOffer { id: 1, words });
-    let shown = t.carrying(event::CHAR, REMEMBER, &Action::OfferShown(1)).word_offer;
-    assert!(shown.is_some() && shown == t.session.offer);
-    assert_eq!(t.event(event::CURSOR, 0).word_offer, None);
 }
 
 #[test]
@@ -596,9 +570,4 @@ fn a_nine_keys_letter_is_a_letter_there_alone_and_a_word_remembered_takes_nothin
     let mut t = Typist::new();
     t.event(event::CHAR, letter_key('b' as u16, true));
     assert!(!t.session.last().starts_with("Letter"));
-
-    let mut t = Typist::new();
-    t.typed("ab");
-    let s = t.carrying(event::CHAR, REMEMBER, &Action::Pick(0));
-    assert!(s.handled && s.commit.is_empty() && text(&s.preedit) == "ab");
 }

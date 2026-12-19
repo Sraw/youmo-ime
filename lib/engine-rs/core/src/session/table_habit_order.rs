@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `TableHabitOrder`: a table's candidates reordered by habits under the keys alone: with 调频 all of them, else
-//! the table's own stay put and outside words go after; the pin goes first after this.
+//! `TableHabitOrder`: a table's candidates reordered by habits under their keys after the word before; the pin
+//! goes first after this.
 
 use super::Why;
 use crate::learn::habit_ranker::{self, Item, Tier};
@@ -27,12 +27,13 @@ fn item(at: usize, text: &[u16]) -> Item<usize> {
     i
 }
 
-/// `order`: [original] positions reordered under [here]; None where nothing is learned. Only the first [reach] (the
-/// 重码) may move: none where the code is kept in order (简码).
+/// `order`: [original] positions reordered under [here] after [prev], the user's own words next after those used
+/// there where [mine]; None where nothing is learned. Only the first [reach] (the 重码) may move.
 pub fn order(
     h: &dyn Habits,
-    order_by_use: bool,
     here: &Code,
+    prev: &[u16],
+    mine: bool,
     original: &[usize],
     reach: usize,
     own: &dyn Fn(usize) -> bool,
@@ -41,55 +42,20 @@ pub fn order(
     if !h.learns() {
         return None;
     }
-    let ours: Vec<usize> = original[..reach].iter().copied().filter(|&at| own(at)).collect();
+    let ours = original[..reach].iter().copied().filter(|&at| own(at));
     let outside: Vec<Item<usize>> =
         original[..reach].iter().copied().filter(|&at| !own(at)).map(|at| item(at, &text(at))).collect();
-    let mine = rank_view(h, false, true, true);
-    // (value, tier, uses) of the outside words among themselves
-    let others: Vec<(usize, Tier, i32)> = if order_by_use {
-        habit_ranker::rest(&outside, here, &mine).iter().map(|r| (*r.value(), r.tier, r.uses)).collect()
-    } else {
-        // among themselves by the same rules, a word picked twice running first of them: none is the table's V
-        let injected: Vec<Item<usize>> = outside
-            .iter()
-            .map(|o| {
-                let mut i = o.clone();
-                i.injected = true;
-                i
-            })
-            .collect();
-        habit_ranker::rank(&injected, here, &[], &mine, false, false)
-            .iter()
-            .map(|r| (*r.value(), r.tier, r.uses))
-            .collect()
-    };
-    let all: Vec<(usize, Tier, i32)> = if order_by_use {
-        // the user's own words from pinyin are not first here for being theirs: by use here alone
-        let mut items: Vec<Item<usize>> = ours.iter().map(|&at| item(at, &text(at))).collect();
-        items.extend(others.iter().map(|&(at, _, _)| item(at, &text(at))));
-        let view = rank_view(h, false, false, true);
-        habit_ranker::rank(&items, here, &[], &view, false, false)
-            .iter()
-            .map(|r| (*r.value(), r.tier, r.uses))
-            .collect()
-    } else {
-        let mut all: Vec<(usize, Tier, i32)> =
-            ours.iter().map(|&at| (at, Tier::Dictionary, h.uses(here, &Words::of(text(at), Text::new())))).collect();
-        all.extend(others.iter().copied());
-        all
-    };
+    let view = rank_view(h, false, mine, true);
+    // the outside words among themselves first, then all: used here, then the user's own, then the table's
+    let mut items: Vec<Item<usize>> = ours.map(|at| item(at, &text(at))).collect();
+    items.extend(habit_ranker::rest(&outside, here, &view).iter().map(|r| item(*r.value(), &text(*r.value()))));
+    let all: Vec<(usize, Tier, i32)> = habit_ranker::rank(&items, here, prev, &view, false, false)
+        .iter()
+        .map(|r| (*r.value(), r.tier, r.uses))
+        .collect();
     let mut placed = original.to_vec();
-    if order_by_use {
-        for (k, r) in all.iter().enumerate() {
-            placed[k] = r.0;
-        }
-    } else {
-        let mut outside = others.iter();
-        for k in 0..reach {
-            if !own(original[k]) {
-                placed[k] = outside.next().expect("an outside word").0;
-            }
-        }
+    for (k, r) in all.iter().enumerate() {
+        placed[k] = r.0;
     }
     let mut ranks = Ranks::new();
     for &(at, tier, uses) in &all {

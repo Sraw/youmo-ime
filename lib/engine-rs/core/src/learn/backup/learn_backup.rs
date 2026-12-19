@@ -178,7 +178,8 @@ pub fn holds_any(bytes: &[u8]) -> bool {
             ADDED | BLOCKED | VOICE_ALWAYS => true,
             // written with none remembered too
             ADDRESS_COUNTS | ADDRESSES => DataIn::new(fields).utf().is_ok_and(|t| !t.is_empty()),
-            records::HEAD | records::KIND | records::CUT | records::DATE_ROW => false,
+            // the once-only conversion's mark: kept through a clear, it is nothing learned
+            records::HEAD | records::KIND | records::CUT | records::DATE_ROW | records::FIRSTS_MOVED_ROW => false,
             _ => !(HEAD..=LAST).contains(&kind),
         };
         Ok(())
@@ -387,6 +388,14 @@ mod tests {
         assert!(!holds(&book("", "")));
         assert!(holds(&book("", "1\tzhang@qq.com")));
         assert!(holds(&book("3\t@qq.com", "")));
+    }
+
+    #[test]
+    fn the_tables_firsts_moved_once_is_nothing_learned() {
+        let head = BackupHead { time: 1, day: 0, install_id: 2, kind: BackupHead::SAVED, version: u16s("1") };
+        let mut state = LearnState::new();
+        state.firsts_moved = true;
+        assert!(!holds_any(&bytes(&head, &state, &[], &[], None, &[]).unwrap()));
     }
 
     fn saved(state: &LearnState, book: Option<&AddressData>) -> Vec<u8> {

@@ -47,8 +47,6 @@ final class Typing {
         var hints: [String] = []
         /// Each candidate's readings, one a character, or none at all.
         var readings: [[String]] = []
-        var offer: WordOffer?
-        var remembered: OfferedWord?
         var cursorBack: Int32 = 0
         /// Before the preedit: a table's 拼.
         var aux = ""
@@ -91,8 +89,6 @@ final class Typing {
             syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
-            offer = r.wordOffer
-            remembered = r.remembered
             cursorBack = r.cursorBack
             aux = r.aux
             quick = r.quickPhrase
@@ -321,19 +317,6 @@ final class Typing {
         }
     }
 
-    /// Its reply tells the candidates anew, as Android's host does: a menu held open goes.
-    func offerShown(_ id: Int32) -> Shown? {
-        engine == nil ? nil : call { try $0.offerShown(id: id) }
-    }
-
-    func remember(_ line: OfferLine, before: String) -> Shown? {
-        engine == nil ? nil : call { try $0.remember(id: line.id, index: line.index, before: before) }
-    }
-
-    func unremember(_ word: OfferedWord) -> Shown? {
-        engine == nil ? nil : call { try $0.unremember(word: word) }
-    }
-
     private func open() {
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -538,6 +521,9 @@ final class Typing {
             rows: { [weak self] f in ((try? self?.engine?.quickListRows(folder: f)) ?? []).map(Int.init) }
         )
     }
+
+    /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade.
+    func takeOrderNotice(learning: Bool) -> Bool { (try? engine?.takeOrderNotice(learning: learning)) ?? false }
 
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }

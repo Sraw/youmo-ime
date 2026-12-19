@@ -160,6 +160,7 @@ fn reason(why: Option<&Why>) -> Said {
         Reason::FirstHere => "learning_why_first_here",
         Reason::Across => "learning_why_across",
         Reason::Alone => "learning_why_alone",
+        Reason::Strokes => "learning_why_strokes",
         Reason::Floored => "learning_why_floored",
         Reason::Lifted => "learning_why_lifted",
         Reason::Mine => "learning_why_mine",

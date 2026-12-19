@@ -15,6 +15,9 @@ use crate::text::{Text, lossy, u16s};
 use std::collections::HashSet;
 use std::rc::Rc;
 
+/// Codes this long or shorter (一、二码, by keys typed) are placed by habits alone, in the table's order otherwise.
+const SHORT: i64 = 2;
+
 /// The head of a code's order and the parts it is read from, before habits and models place it.
 struct Head<'d> {
     found: Found,
@@ -31,10 +34,11 @@ impl<'d> TableSession<'d> {
         let here = self.keyed(code);
         let blocked_here: HashSet<Text> = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
         let saved = self.saved.by_code();
-        let no_sort = (code.len() as i64).min(self.options.no_sort_input_length as i64);
+        // one- and two-key codes keep the table's order unless learned: no word model reorders them, nothing locks them
+        let no_sort = (code.len() as i64).min(SHORT);
         let Head { mut found, mut order, mut head, reach, alone } = self.head(code, &blocked_here, &saved, no_sort);
         let hidden = |t: &[u16]| self.hidden(&blocked_here, t);
-        let (to_rank, ranks) = if alone || code.len() as i64 <= no_sort {
+        let (to_rank, ranks) = if alone {
             (head.clone(), reach)
         } else {
             self.with_pulled(&here, &head, reach, &mut order, &mut found, &saved, code, &hidden)
@@ -108,7 +112,7 @@ impl<'d> TableSession<'d> {
         let mut order = MergedOrder::new(keys.clone(), tail, o.sort_by_code_length);
         // the 重码: whole-code candidates past those kept in order; none after the first longer code
         let longer = keys.iter().position(|&k| ((k >> LENGTH_SHIFT) & MAX_LENGTH) > code.len() as i64);
-        let reach = if code.len() as i64 <= no_sort { 0 } else { longer.unwrap_or(keys.len()) };
+        let reach = longer.unwrap_or(keys.len());
         // unsorted, every merged word under a longer code would be read at each key; all presets sort
         let count = if o.sort_by_code_length {
             reach.max(order.index_of_first(&mut found, |f, at| !f.spelt(at)) + 1)
@@ -163,9 +167,7 @@ impl<'d> TableSession<'d> {
         found: &mut Found,
         blocked_here: &HashSet<Text>,
     ) -> Text {
-        let blocked = |item: &Item| {
-            self.hidden(blocked_here, &item.text) || (!item.in_table() && self.shared.blocked(&item.text))
-        };
+        let blocked = |item: &Item| self.hidden(blocked_here, &item.text) || self.shared.blocked(&item.text);
         for &at in head.iter() {
             let item = found.candidate(at, &self.table);
             if !blocked(&item) {
@@ -183,7 +185,7 @@ impl<'d> TableSession<'d> {
         Text::new()
     }
 
-    /// `withPulled`: with 调频 on, the longer-code candidates picked under [here] (at their first place) right after
+    /// `withPulled`: the longer-code candidates picked under [here] (at their first place) right after
     /// the [reach] whole-code ones; pinyin's spelt ones never.
     #[allow(clippy::too_many_arguments)]
     fn with_pulled(
@@ -198,7 +200,7 @@ impl<'d> TableSession<'d> {
         hidden: &dyn Fn(&[u16]) -> bool,
     ) -> (Vec<usize>, usize) {
         let h = self.habits();
-        if !self.options.order_by_use || !h.learns() || self.wild() {
+        if !h.learns() || self.wild() {
             return (order.to_vec(), reach);
         }
         let used = h.used(here);
@@ -255,8 +257,9 @@ impl<'d> TableSession<'d> {
         let ordered = if reach == 0 || self.wild() {
             None
         } else {
+            let prev = self.word_before();
             let h = self.habits();
-            habit_order::order(&*h, self.options.order_by_use, &self.keyed(code), &original, reach, &own, &text)
+            habit_order::order(&*h, &self.keyed(code), &prev, true, &original, reach, &own, &text)
         };
         match ordered {
             Some((placed, ranked)) => {
@@ -270,7 +273,7 @@ impl<'d> TableSession<'d> {
         }
     }
 
-    /// `weighed`: [code]'s 重码 placed by the models, hidden ones left in place; table order with 调频 off or a
+    /// `weighed`: [code]'s 重码 placed by the models, hidden ones left in place; table order for 一、二码 or a
     /// wildcard typed.
     fn weighed(
         &mut self,
@@ -280,7 +283,7 @@ impl<'d> TableSession<'d> {
         found: &Found,
         blocked_here: &HashSet<Text>,
     ) -> Vec<usize> {
-        if !self.options.order_by_use
+        if code.len() as i64 <= SHORT
             || self.language.is_none()
             || self.options.matching_key.is_some_and(|w| code.contains(&w))
         {

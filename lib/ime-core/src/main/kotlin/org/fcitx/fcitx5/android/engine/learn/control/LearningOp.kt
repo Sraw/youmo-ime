@@ -101,8 +101,6 @@ sealed class LearningOp {
     /** Removes [items] from their [ListItems] list. */
     data class RemoveItems(val items: List<ListedItem>) : LearningOp()
 
-    /** Forgets table [im]'s learned order (调频), keeping pins and blocks. */
-    data class ResetTableOrder(val im: String) : LearningOp()
 
     enum class Listed { PINS, NO_PREDICT, TABLE_BLOCKS, DEMOTED }
 }

@@ -8,6 +8,38 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.8.0（未发布）
+
+### 主要变化
+
+- **码表、笔画和拼音用同一套学习，共用一份你的词**：五笔、二笔、自然码等码表里一个字一个字打出来的词自动学会，不再弹出「要记住…吗？」，也不用点。打过一次就记住，两次排第二，三次排第一，和拼音一样（常用的词会更早）。词库里没有的说法，在两个不同的地方都见过才记，半句话不会记成词。笔画用 **分词** 打出的新词（2～12 个字）第一次上屏就学会。在哪儿学到的都一样：拼音、码表、笔画都能打。不想要的长按 **删除**，所有输入法里一起删掉，以后逐字打也不会再学回来。密码框、无痕框、终端里打的不学。
+- **码表的重码跟着前面的词排**：同一个编码，「我要」后面 `fcu` 第一个是「去」，「蓝天白」后面是「云」。连着选两次的，以后在同一个词后面排第一，不影响别处；一、二码没学过时照码表原来的顺序。码表设置里的 **调频**、**恢复码表顺序** 和 **逐字打出后给出组词** 去掉了：要某个字一直第一，长按它选 **固定首位**；要回到码表原来的顺序，长按选 **忘掉学到的**，或者用 **清空学到的**（现在连码表里学到的顺序一起清）。
+
+### 小改动
+
+- 升级前在码表里记住的词都成了你的词，拼音里也能打；开着 **调频** 的码表，原来排第一的照旧第一，直到你改选别的；没开 **调频** 的，升级后第一次用这个码表（或关过调频的笔画）时键盘上方提示一次候选现在怎么排。旧版本的备份照常恢复。
+- 学到的词也会占原本打满码就自动上屏的编码：这个编码从此要按空格、选字或接着打下一个码才上屏。
+- **屏蔽** 一个词（两个字以上）在拼音、码表、笔画里都算数，码表自带的词也不再出现；单个的字照旧只管当时的编码或笔画。笔画里 **删除**、**屏蔽** 的词换一种打法也不再出来。有几个读音的词（「大夫」）在码表、笔画、手写里屏蔽，或者从联想里屏蔽，每个读音一起屏蔽，撤销时一起恢复；拼音打出来的照旧只屏蔽打的那个读音。以前在码表里按编码屏蔽过的照旧只管那个编码。
+- 笔画里没用 **分词**、一个字一个字打出来的新词，之后用分词也打得出：打过「甜王来了」，再打 `丿一'一` 就有「甜王」，每个字打几笔都行。它排在词典的前五个后面，只在笔画里；用分词选一次才成你的词，以后排最前；30 个打字日不用就忘。
+- 笔画设置里的 **调频** 去掉了，一直按你的选择排，和拼音、码表一样；以前关着的，升级后会用上已经学到的顺序，不想要的长按选 **忘掉**。用分词打时，打过一样多次的词最近打的在前；带「𬌗」这类手机上要两个编码单元的字的词（你打过的、手动加的）也能用分词打出；**为什么排在这** 写明「你打过的词，按每个字的笔顺认出来」。
+- 乱序17 有了音节条：编码右边列出这两个键能读成的音节，点一个就定下来；鸿蒙、iPhone 的 14 键、18 键也有了。
+
+### Main changes
+
+- **Tables and strokes learn as pinyin does, into one list of your words**: a word typed a character at a time in Wubi, Erbi, Ziranma and the other tables is learned by itself; the 「要记住…吗？」 prompt is gone and there is nothing to tap. Once keeps the word, twice puts it second, three times first, as in pinyin (common words sooner). Words the dictionary lacks are kept only once seen in two different places, so half sentences do not become words. A new word typed in strokes with **分词** (2–12 characters) is learned at its first commit. Wherever a word was learned, pinyin, tables and strokes all type it. Long-press **删除** removes it from every input method, and typing it by characters does not bring it back. Nothing is learned in password fields, incognito fields or terminals.
+- **Words sharing a table code follow the text before them**: `fcu` gives 去 first after 我要 and 云 after 蓝天白. One picked twice in a row comes first after that same word and nowhere else; one- and two-key codes keep the table's order until you pick otherwise. The table settings **调频**, **恢复码表顺序** and **逐字打出后给出组词** are gone: long-press **固定首位** to keep a character first, **忘掉学到的** to go back to the table's order, or use **清空学到的**, which now clears the tables' learned order too.
+
+### Smaller changes
+
+- Words a table remembered before the upgrade are yours everywhere now, pinyin included; a table that had **调频** on keeps its old first candidates until you pick others; one that had it off (and strokes, where you had turned it off) says once above the keyboard, as you first use it, how candidates are ordered now. Older backups restore as before.
+- A learned word may take a code that used to commit itself when complete; that code then waits for space, a pick or the next code.
+- **Blocking a word** (two characters or more) now holds in pinyin, the tables and strokes alike, a table's own words included; a single character is still blocked only under the code or strokes typed. A word deleted or blocked in strokes no longer comes back when spelled with other strokes; a word with several readings (大夫) blocked in a table, in strokes, in handwriting or among the predictions is blocked under all of them, and undone under all; one typed in pinyin is still blocked as it was typed. Blocks made under one code before the upgrade stay as they were.
+- New words typed in strokes a character at a time, without 分词, can be recalled with it afterwards: after typing 甜王来了, `丿一'一` has 甜王, however many strokes each character gets. They come after the dictionary's first five and stay in strokes only; picked once with 分词 they become your words and come first. They are forgotten after 30 typing days unused.
+- The strokes' **调频** switch is gone: their candidates always follow your picks, as pinyin's and the tables' do (if it was off, what was learned meanwhile shows after the upgrade; hold a candidate and choose **忘掉** to drop it). With 分词, words typed equally often are listed last typed first; your words with a character such as 𬌗, two code units long, can be typed too; and **为什么排在这** says when a word was recognised by its characters' strokes.
+- 乱序17 has a syllable bar: beside the code are the syllables the two keys can be read as, and a tap settles on one; the 14- and 18-key layouts on HarmonyOS and iPhone have it too.
+
+---
+
 ## 0.7.3（2026-12-15）
 
 ### 主要变化

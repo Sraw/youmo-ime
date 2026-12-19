@@ -77,10 +77,6 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);
   }
-  resetTableOrder(im: string): boolean {
-    this.calls.push(`reset_table:${im}`);
-    return true;
-  }
 }
 
 class Puts {
@@ -215,7 +211,7 @@ export default function wordFilesTest() {
       d.throws = true;
       await exportFor(d, m, d, 101, new Puts().put);
       expect(exportUnsaved(m)?.at).assertEqual(100);
-      expect(exportStatus(m).startsWith('没能重新导出；键盘 ')).assertTrue();
+      expect(exportStatus(m).startsWith('没能重新导出；') && exportStatus(m).endsWith(' 导出好了，点这里存成文件')).assertTrue();
       expect(swept()).assertEqual('export-9.fxlb,export-10.fxlb');
       now(exportAgain(m, 10));
       d.throws = false;

@@ -10,6 +10,7 @@ mod data_check;
 mod engine;
 mod english;
 mod glide;
+mod key_times;
 mod key_work;
 mod learn_ux;
 mod learner;
@@ -18,11 +19,15 @@ mod pinyin;
 mod random;
 mod reads;
 mod sets;
+mod stroke_recall;
 mod strokes;
 mod table;
+mod table_blind;
+mod table_words;
 mod touch;
 mod tuning;
 mod typed;
+mod typist;
 mod voice_post;
 
 use args::{Command, Options};
@@ -245,11 +250,25 @@ const COMMANDS: &[Command] = &[
         run: glide::pinyin,
     },
     Command {
-        name: "table-offers",
-        usage: "<pinyin.data> <set.tsv> <x.data> [--names <names.txt>]",
-        operands: (3, 3),
-        options: "names",
-        run: table::offers,
+        name: "table-blind",
+        usage: "<data dir> <text.txt or set.tsv>... [--tables <preset>,...] [--tiers low,medium,high] [--sight <how often looking>,...] [--own <words>,...] [--slip <p>] [--spell <p>] [--by-place on|off] [--chars <n a text>] [--day <chars>] [--seed <n>] [--threads <n>] [--out <out.tsv>]",
+        operands: (2, usize::MAX),
+        options: "tables tiers sight own slip spell by-place chars day seed threads out",
+        run: table_blind::command,
+    },
+    Command {
+        name: "table-words",
+        usage: "<data dir> <text.txt or set.tsv>... [--labels <word, W|P|X>.tsv] [--tables <preset>,...] [--pauses <p>,...] [--spell <p>,...] [--own <words>,...] [--chars <n a text>] [--seed <n>] [--threads <n>] [--out <words.tsv>]",
+        operands: (2, usize::MAX),
+        options: "labels tables pauses spell own chars seed threads out",
+        run: table_words::command,
+    },
+    Command {
+        name: "key-times",
+        usage: "<data dir> <set.tsv> [--tables <preset>,...] [--tiers low,medium,high] [--own <words>,...] [--new-words <n>] [--limit <samples>] [--seed <n>]",
+        operands: (2, 2),
+        options: "tables tiers own new-words limit seed",
+        run: key_times::command,
     },
     Command {
         name: "predict-learn",
@@ -390,6 +409,13 @@ const COMMANDS: &[Command] = &[
         operands: (3, 3),
         options: "split limit",
         run: strokes::input,
+    },
+    Command {
+        name: "stroke-recall",
+        usage: "<data dir> <text.txt or set.tsv>... [--limit <lines>]",
+        operands: (2, usize::MAX),
+        options: "limit",
+        run: stroke_recall::command,
     },
     Command {
         name: "readings",

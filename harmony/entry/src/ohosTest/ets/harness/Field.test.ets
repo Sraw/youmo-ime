@@ -1,10 +1,13 @@
 import { describe, expect, it } from '@ohos/hypium';
+import { preferences } from '@kit.ArkData';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { EDIT_TELLS, IME_AWAY } from './ClientCases';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { Typing } from '../../../main/ets/ime/Typing';
 
 export default function fieldHarnessTest() {
   describe('FieldHarness', () => {
@@ -85,6 +88,160 @@ export default function fieldHarnessTest() {
       const texts = `${first.text}|${next.text}`;
       h.close();
       expect(texts).assertEqual('|我们');
+    }));
+    // a browser's address bar or a web page's type=url field: 拼音 and 双拼 type Chinese there, as on Android; only
+    // English's keys type themselves (no word offered, nothing corrected)
+    // @Uat("KB-388")
+    it('addressFieldsTypeChinese', 0, async () => harnessCase('FieldHarness/addressFieldsTypeChinese', async () => {
+      const methods = new Map<string, preferences.ValueType>([
+        ['input_methods', '["engine-pinyin","keyboard-us","engine-shuangpin"]']]);
+      // the engine opens in a text field, as the address bar is reached from a page
+      const h = await KeyboardHarness.typing(new FakeField(), methods);
+      const url = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+      h.switchField(url);
+      h.type('nihao');
+      h.tap('space');
+      h.settle();
+      const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      h.switchField(email);
+      h.type('women');
+      h.tap('space');
+      h.settle();
+      h.switchField(url);
+      h.tap('lang');
+      h.settle();
+      h.type('helo');
+      const english = Typing.shown.candidates.slice();
+      h.tap('space');
+      h.settle();
+      h.tap('lang');
+      h.settle();
+      h.type('womf');
+      h.tap('space');
+      h.settle();
+      // back to 拼音: half typed, the address keys put the letters in first, as on Android (PendingInputPolicy)
+      h.tap('lang');
+      h.settle();
+      const keys = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+      h.switchField(keys);
+      h.type('baidu');
+      h.tap('domain');
+      h.settle();
+      h.type('ni');
+      h.tap('slash');
+      h.settle();
+      // a password field types itself still: word hints told there too change nothing
+      const password = new FakeField(inputMethodEngine.PATTERN_PASSWORD);
+      h.switchField(password);
+      h.type('nihao');
+      const offered = Typing.shown.candidates.length;
+      h.settle();
+      const texts = `${url.text}|${email.text}|${keys.text}|${password.text}`;
+      h.close();
+      expect(english.length).assertEqual(0);
+      expect(offered).assertEqual(0);
+      expect(texts).assertEqual('你好helo 我们|我们|baidu.comni/|nihao');
+    }));
+    // half typed in a URL's or a web page's mail field, every key but a letter puts the letters in as typed and itself
+    // as it is (PendingInputPolicy.typesAsIs): a digit picks nothing, _ is no ——, ? and = no full-width marks
+    // @Uat("KB-387")
+    it('addressFieldsTypeMarksAndDigitsAsTheyAre', 0, async () => harnessCase('FieldHarness/addressFieldsTypeMarksAndDigitsAsTheyAre',
+      async () => {
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        const h = await KeyboardHarness.typing(email);
+        h.type('zhang');
+        Typing.key('_');
+        h.settle();
+        h.type('san');
+        h.swipe('e', 0, -1.5);
+        const url = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+        h.switchField(url);
+        h.type('a');
+        Typing.key('?');
+        h.settle();
+        h.type('q');
+        Typing.key('keypad:Equal', '=');
+        h.settle();
+        h.type('ni');
+        h.hold('q', 600);
+        // a plain field is untouched: half-typed pinyin still goes in as its first candidate there
+        const text = new FakeField();
+        h.switchField(text);
+        h.type('nihao');
+        Typing.key('_');
+        h.settle();
+        const texts = `${email.text}|${url.text}|${text.text}`;
+        h.close();
+        expect(texts).assertEqual('zhang_san3|a?q=ni1|你好——');
+      }));
+    // 双拼's ; is a letter only where the scheme types a final on it (微软, SemicolonKey); 小鹤's ; is a mark like _
+    // @Uat("KB-387")
+    it('addressFieldsSemicolonByScheme', 0, async () => harnessCase('FieldHarness/addressFieldsSemicolonByScheme',
+      async () => {
+        const methods = new Map<string, preferences.ValueType>([
+          ['input_methods', '["engine-pinyin","keyboard-us","engine-shuangpin"]']]);
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        const h = await KeyboardHarness.typing(email, methods);
+        Typing.chooseMethod('engine-shuangpin');
+        h.settle();
+        const im = Typing.shown.im;
+        h.type('nihc');
+        Typing.key(';');
+        h.settle();
+        h.close();
+        expect(im).assertEqual('engine-shuangpin');
+        expect(email.text).assertEqual('nihc;');
+      }));
+    // @Uat("KB-387")
+    it('addressFieldsMsSemicolonTypes', 0, async () => harnessCase('FieldHarness/addressFieldsMsSemicolonTypes',
+      async () => {
+        const settings = new Map<string, preferences.ValueType>([
+          ['input_methods', '["engine-pinyin","keyboard-us","engine-shuangpin"]'], ['engine/ShuangpinProfile', 'MS']]);
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        const h = await KeyboardHarness.typing(email, settings);
+        Typing.chooseMethod('engine-shuangpin');
+        h.settle();
+        h.type('x');
+        Typing.key(';');
+        h.settle();
+        const offered = Typing.shown.candidates.length;
+        const text = email.text;
+        h.close();
+        expect(Typing.shown.scheme).assertEqual('MS');
+        expect(text).assertEqual('');
+        expect(offered > 0).assertTrue();
+      }));
+    // ArkUI's email field drops Chinese put in: it starts in English, 中/英 still goes to 拼音; a web page's email field
+    // (no ability told) keeps the input method, and the next field is back on 拼音
+    // @Uat("KB-386")
+    it('arkUiEmailStartsInEnglish', 0, async () => harnessCase('FieldHarness/arkUiEmailStartsInEnglish', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const ims: string[] = [];
+      const email = new FakeField(inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED,
+        'EntryAbility');
+      h.switchField(email);
+      ims.push(Typing.shown.im);
+      h.type('ab');
+      h.tap('lang');
+      h.settle();
+      ims.push(Typing.shown.im);
+      h.type('nihao');
+      h.tap('space');
+      h.settle();
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL));
+      ims.push(Typing.shown.im);
+      h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED,
+        'EntryAbility'));
+      ims.push(Typing.shown.im);
+      const text = new FakeField();
+      h.switchField(text);
+      ims.push(Typing.shown.im);
+      h.type('women');
+      h.tap('space');
+      h.settle();
+      const seen = `${ims.join(',')}|${email.text}|${text.text}`;
+      h.close();
+      expect(seen).assertEqual('keyboard-us,engine-pinyin,engine-pinyin,keyboard-us,engine-pinyin|ab你好|我们');
     }));
   });
 }

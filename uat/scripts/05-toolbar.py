@@ -979,7 +979,7 @@ HARMONY_PASTEBOARD = "harmony:鸿蒙允许读取剪贴板（声明 READ_PASTEBOA
 
 def harmony_grant_pasteboard(d):
     """设置 → 剪贴板, READ_PASTEBOARD allowed in the system's dialog (the page asks the first time, its yellow line later)"""
-    d.app_page("clipboard")
+    d.app_page("clipboard", refuse=False)
 
     def allow():
         end = time.time() + 6
@@ -1255,7 +1255,7 @@ def tb125(d):
 def _settings_value(d, key):
     """the app's 设置 page's value of settings-<key>, and back to the field"""
     d._back_home()
-    d._tap_node("open-settings")
+    d._open_settings(key)
     for _ in range(12):
         if d._node(f"settings-{key}"):
             break

@@ -35,7 +35,14 @@ fn commit(chars: &[Written], first: &str) -> Commit {
         .map(|(i, (read, text))| {
             let shown = if i == last { first } else { text };
             let how = if shown == *text { b'A' } else { b'B' };
-            Pick { keys: keys(read), text: u16s(text), how: how as u16, shown: u16s(shown), own: false }
+            Pick {
+                keys: keys(read),
+                text: u16s(text),
+                how: how as u16,
+                shown: u16s(shown),
+                own: false,
+                prev: Vec::new(),
+            }
         })
         .collect();
     let whole: String = chars.iter().map(|(_, t)| *t).collect();

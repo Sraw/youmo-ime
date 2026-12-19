@@ -12,11 +12,9 @@
 //! files anew, as `reloadConfig` does, with or without the user's own quick input entries. Text arguments run to the end of the line, escaped (`\\`, `\t`, `\n`, `\r`).
 //! Two calls are the platform's rather than the core's: `> context <flags> <before>` tells the engines the field's
 //! text for the current input method (flags of `lcsSx`, `-` for none: learning, cleared, started, said,
-//! selected), and `> remember|unremember|offershown` send the virtual `REMEMBER` key with its payload, as the
-//! offer strip's taps do.
+//! selected).
 
-use youmo_engine::runtime::keyboard::REMEMBER;
-use youmo_engine::session::{Action, Context};
+use youmo_engine::session::Context;
 use youmo_engine::text::Text;
 
 use crate::FormattedText;
@@ -25,7 +23,7 @@ use crate::engine_options::EngineOptions;
 use crate::host_core::HostCore;
 use crate::host_events::{CandidateEntry, HostEvent, Persist};
 use crate::input_contexts::SwitchReason;
-use crate::key::{Key, KeySyms};
+use crate::key::Key;
 use crate::panel::LayoutHint;
 use crate::status_area::StatusEntry;
 
@@ -246,19 +244,11 @@ fn call(core: &mut HostCore<'_>, entry: &str, platform: &mut DumpPlatform<'_>, o
             c.selected = flag('x');
             Some((platform.context)(&core.current_input_method(), &c, flag('l')))
         }
-        "remember" => Some(remember(core, Action::Remember { id: int(0), index: int(1), before: u16s(&rest(2)) })),
-        "unremember" => Some(remember(core, Action::Unremember { text: u16s(&unesc(a[0])), code: u16s(&unesc(a[1])) })),
-        "offershown" => Some(remember(core, Action::OfferShown(int(0)))),
         _ => panic!("unknown entry {entry}"),
     };
     if let Some(took) = answer {
         out.push_str(&format!("= {}\n", u8::from(took)));
     }
-}
-
-// the offer strip's tap: a virtual key carrying what was tapped
-fn remember(core: &mut HostCore<'_>, payload: Action) -> bool {
-    core.send_key(Key::new(KeySyms::from_unicode(REMEMBER), 0), false, true, -1, Some(payload))
 }
 
 fn u16s(s: &str) -> Text {
@@ -347,12 +337,6 @@ pub fn event(e: &HostEvent, out: &mut String) {
             m.sort();
             format!("astyped\t{}", m.join(" "))
         }
-        HostEvent::WordOffer(None) => "offer\t-".to_string(),
-        HostEvent::WordOffer(Some(o)) => {
-            let words: Vec<String> = o.words.iter().map(|w| format!("{}:{}", t(&w.text), t(&w.code))).collect();
-            format!("offer\t{}\t{}", o.id, words.join(" "))
-        }
-        HostEvent::WordRemembered(w) => format!("remembered\t{}\t{}", t(&w.text), t(&w.code)),
         HostEvent::Tip(text) => format!("tip\t{}", esc(text)),
         HostEvent::QuickPhraseUsed(entry, at) => format!(
             "quickused\t{}\t{}\t{}\t{}\t{at}",

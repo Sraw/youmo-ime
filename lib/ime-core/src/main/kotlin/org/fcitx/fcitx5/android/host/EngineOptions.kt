@@ -82,9 +82,9 @@ class EngineOptions {
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
     private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
     private val hint = Option(TableSettings.HINT, Flag, TRUE)
+    // 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by, and to tell whom it was off
     private val orderPolicy = Option(TableSettings.ORDER_POLICY, Names(listOf(NO_ORDER, "Freq", "Fast")), NO_ORDER)
-    private val offerWords = Option(TableSettings.OFFER_WORDS, Flag, TRUE)
-    private val tableOptions = listOf(autoSelect, topOnNext, hint, orderPolicy, offerWords)
+    private val tableOptions = listOf(autoSelect, topOnNext, hint, orderPolicy)
 
     // the app's own (仓颉, 五笔): what keys show of roots; the preset's by default even in a fresh group
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
@@ -93,7 +93,7 @@ class EngineOptions {
     private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
         val options = method.keyLabels?.let { tableOptions + keyLabels(it) } ?: tableOptions
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
-    } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy, offerWords), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
+    } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
     /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */
     internal val entries: List<Any> = listOf(
@@ -225,7 +225,6 @@ class EngineOptions {
                     topOnNext = values["${group.key}/${topOnNext.key}"]?.let { it == TRUE },
                     hint = values["${group.key}/${hint.key}"]?.let { it == TRUE },
                     orderByUse = values.getValue(path(group, orderPolicy)) != NO_ORDER,
-                    offerWords = flag(path(group, offerWords)),
                     keyLabels = values["${group.key}/${TableSettings.KEY_LABELS}"]?.let(KeyLabels::of),
                 )
             },

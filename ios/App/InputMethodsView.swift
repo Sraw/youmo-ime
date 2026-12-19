@@ -98,10 +98,7 @@ private struct InputMethodSettings: View {
                        key: Self.slips, fallback: false)
                     .disabled(!slips)
             case InputMethod.stroke:
-                Switch(title: "调频", note: "候选按你的选择排。关着时只按字词常用程度和前面打的字排",
-                       key: "Stroke/OrderPolicy", fallback: true, on: "Freq", off: "No")
-                Switch(title: "逐字打出后给出组词", note: "一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打",
-                       key: "Stroke/OfferWords", fallback: true)
+                EmptyView()
             case InputMethod.english:
                 Switch(title: "单词提示", note: "显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏",
                        key: "EnglishSuggest", fallback: true)
@@ -141,7 +138,7 @@ private struct InputMethodSettings: View {
     @ViewBuilder
     private func table(_ t: Table) -> some View {
         if [InputMethod.wubi, InputMethod.wubiPinyin].contains(im) {
-            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在",
+            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打",
                    key: "WubiVersion", values: [("86", "86 版")] + (has98 ? [("98", "98 版")] : []), fallback: "86")
             if !has98 { Text("98 版需要文字包 v2").font(.footnote).foregroundStyle(.secondary) }
         }
@@ -160,10 +157,6 @@ private struct InputMethodSettings: View {
         }
         Switch(title: "再按接不上的键时顶第一个上屏", note: "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", key: top, fallback: topShown)
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint", fallback: t.hint)
-        Switch(title: "调频", note: "候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打",
-               key: "\(t.group)/OrderPolicy", fallback: false, on: "Freq", off: "No")
-        Switch(title: "逐字打出后给出组词", note: "一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住",
-               key: "\(t.group)/OfferWords", fallback: true)
     }
 }
 
@@ -201,15 +194,14 @@ private struct Switch: View {
     let title: String
     let note: String
     let key: String
-    let values: (on: String, off: String)
     let before: ((Bool) -> Void)?
     @State private var value: Bool
 
-    init(title: String, note: String, key: String, fallback: Bool, on: String = "True", off: String = "False",
+    init(title: String, note: String, key: String, fallback: Bool,
          before: ((Bool) -> Void)? = nil) {
-        (self.title, self.note, self.key, self.values, self.before) = (title, note, key, (on, off), before)
+        (self.title, self.note, self.key, self.before) = (title, note, key, before)
         let set = EngineOptions.set([key], in: Shared.settings)[key]
-        _value = State(initialValue: set.map { $0 != off } ?? fallback)
+        _value = State(initialValue: set.map { $0 != "False" } ?? fallback)
     }
 
     var body: some View {
@@ -218,8 +210,7 @@ private struct Switch: View {
                 .accessibilityIdentifier(key)
                 .changed(value) { v in
                     before?(v)
-                    // a Bool to the shared table, but for one of its choices shown as a switch
-                    Shared.settings?.set(values.on == "True" ? v as Any : (v ? values.on : values.off) as Any, forKey: key)
+                    Shared.settings?.set(v, forKey: key)
                 }
         } footer: {
             Text(note)

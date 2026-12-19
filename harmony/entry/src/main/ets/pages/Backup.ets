@@ -9,8 +9,8 @@ import {
   abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notExportedText, skippedText, undoAsk, undoSummary
 } from '../common/BackupTexts';
 import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
+import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
-const GREY = '#57606A';
 const HEARTBEAT_MS = 60000;
 const EXPORT = 'backup-export';
 const IMPORT = 'backup-import';
@@ -279,12 +279,12 @@ struct Backup {
       .constraintSize({ maxHeight: 420 })
       Row({ space: 8 }) {
         if (read.preview.skip.length > 0) {
-          Button(this.details ? '返回' : '详情').backgroundColor(GREY).onClick(() => {
+          Button(this.details ? '返回' : '详情').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => {
             this.details = !this.details;
           }).id('backup-details')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.drop()).id('backup-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.drop()).id('backup-cancel')
         Button('恢复').onClick(() => {
           this.close();
           this.run((r: Restores) => this.restore(r, read.owner), failedText);
@@ -302,51 +302,60 @@ struct Backup {
   }
 
   build() {
-    Stack() {
-      Column() {
-        Text('备份与恢复').fontSize(28).fontWeight(FontWeight.Bold).margin({ bottom: 8 })
-        if (this.restores?.shared ?? true) {
-          this.row({
-            id: EXPORT, title: '备份全部', on: this.pending === undefined,
-            summary: '设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。安卓和 iPhone 版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人'
-          })
-          this.row({
-            id: IMPORT, title: this.pending === undefined ? '从备份恢复' : '接着做上次恢复', on: true,
-            summary: this.pending === undefined ? '' : busyText(this.pending)
-          })
-          this.row({
-            id: UNDO, title: '撤销上次恢复', on: this.undo !== undefined,
-            summary: this.pending === undefined ? undoSummary(this.undo) : busyText(this.pending)
-          })
-          if (this.pending?.canAbandon ?? false) {
-            this.row({ id: ABANDON, title: '放弃这次恢复，退回恢复前', summary: '', on: true })
-          }
-          if (this.kept) {
-            this.row({ id: KEPT, title: '上次恢复留下的旧文件', summary: '上次恢复没做完、放弃时留下的，可以导出成 zip，或删除', on: true })
-          }
-        } else {
-          Text('这个安装包没有应用数据组，键盘的内容这里读不到').fontSize(13).fontColor(GREY)
-        }
-        if (this.busy) {
-          LoadingProgress().width(36).height(36).margin({ top: 16 }).id('backup-busy')
-        }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .padding(24)
-      .width('100%')
-      .height('100%')
-
-      if (this.read !== undefined) {
+    Column() {
+      PageBar({ title: '备份与恢复', onBack: () => this.onBackPress() })
+      Stack() {
         Column() {
-          this.question(this.read)
+          if (this.restores?.shared ?? true) {
+            this.row({
+              id: EXPORT, title: '备份全部', on: this.pending === undefined,
+              summary: '设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。安卓和 iPhone 版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人'
+            })
+            this.row({
+              id: IMPORT, title: this.pending === undefined ? '从备份恢复' : '接着做上次恢复', on: true,
+              summary: this.pending === undefined ? '' : busyText(this.pending)
+            })
+            this.row({
+              id: UNDO, title: '撤销上次恢复', on: this.undo !== undefined,
+              summary: this.pending === undefined ? undoSummary(this.undo) : busyText(this.pending)
+            })
+            if (this.pending?.canAbandon ?? false) {
+              this.row({ id: ABANDON, title: '放弃这次恢复，退回恢复前', summary: '', on: true })
+            }
+            if (this.kept) {
+              this.row({ id: KEPT, title: '上次恢复留下的旧文件', summary: '上次恢复没做完、放弃时留下的，可以导出成 zip，或删除', on: true })
+            }
+          } else {
+            Text('读不到和键盘共用的数据目录，键盘的内容这里读不到').fontSize(13).fontColor(GREY)
+          }
+          if (this.busy) {
+            LoadingProgress().width(36).height(36).margin({ top: 16 }).id('backup-busy')
+          }
         }
-        .justifyContent(FlexAlign.Center)
-        .backgroundColor('#66000000')
+        .alignItems(HorizontalAlign.Start)
+        .padding(24)
         .width('100%')
         .height('100%')
+
+        if (this.read !== undefined) {
+          Column() {
+            this.question(this.read)
+          }
+          .justifyContent(FlexAlign.Center)
+          .backgroundColor('#66000000')
+          .width('100%')
+          .height('100%')
+        }
       }
+      .alignContent(Alignment.TopStart)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
     }
-    .alignContent(Alignment.TopStart)
+    .width('100%')
+    .height('100%')
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

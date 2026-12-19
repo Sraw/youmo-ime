@@ -620,13 +620,6 @@ pub fn write(s: &Snapshot, out: &mut String) {
         }
         out.push('\n');
     }
-    if let Some(o) = &s.word_offer {
-        out.push_str(&format!("wo\t{}", o.id));
-        for w in &o.words {
-            out.push_str(&format!("\t{}\t{}", esc(&w.text), esc(&w.code)));
-        }
-        out.push('\n');
-    }
     // the preedit's places read other than as typed, as `from-to`
     if !s.preedit_marks.is_empty() {
         out.push_str("pm");
@@ -634,8 +627,5 @@ pub fn write(s: &Snapshot, out: &mut String) {
             out.push_str(&format!("\t{a}-{b}"));
         }
         out.push('\n');
-    }
-    if let Some(r) = &s.remembered {
-        out.push_str(&format!("rm\t{}\t{}\n", esc(&r.text), esc(&r.code)));
     }
 }

@@ -83,6 +83,8 @@ pub struct TableRegistry<'d> {
     tables: RefCell<BTreeMap<String, Rc<Table<'d>>>>,
     look_ups: RefCell<HashMap<String, Rc<Cell<bool>>>>,
     warm_ups: RefCell<Option<Arc<dyn crate::store::Executor>>>,
+    // the record's id and table words' version each table's old words were last converted at
+    converted: RefCell<HashMap<String, (u64, i64)>>,
 }
 
 impl<'d> TableRegistry<'d> {
@@ -92,13 +94,30 @@ impl<'d> TableRegistry<'d> {
         im: &str,
         shelf: &Shelf<'d>,
         learner: &mut Learner,
+        reading_of: &dyn Fn(&[u16]) -> Option<crate::text::Text>,
     ) -> Result<Option<Rc<Table<'d>>>, super::LoadError> {
-        if let Some(t) = self.tables.borrow().get(im) {
-            return Ok(Some(t.clone()));
+        let im16 = crate::text::u16s(im);
+        // again whenever the old words change: a restored backup brings them
+        let convert = |log: &crate::learn::control::learning_control::SharedLog, d: &TableDictionary<'d>| {
+            let mut l = super::learner::locked(log);
+            let at = |l: &crate::learn::LearnLog| (l.state().id, l.state().table_words_version);
+            if self.converted.borrow().get(im) == Some(&at(&l)) {
+                return;
+            }
+            let codes = |k: &crate::learn::state::TableWordKey| k.0 == im16 && d.encode(&k.2).is_some_and(|c| c == k.1);
+            l.convert_table_words(&codes, reading_of);
+            self.converted.borrow_mut().insert(im.to_string(), at(&l));
+        };
+        let cached = self.tables.borrow().get(im).cloned();
+        if let Some(t) = cached {
+            convert(&learner.log(), &t.dictionary);
+            return Ok(Some(t));
         }
         let Some(read) = shelf.table(im)? else { return Ok(None) };
         let dictionary: Rc<TableDictionary<'d>> = Rc::new(read);
-        let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(learner.log())));
+        let log = learner.log();
+        convert(&log, &dictionary);
+        let saved = Rc::new(SavedPhrases::new(dictionary.clone(), crate::text::u16s(im), Some(log)));
         let coded = RefCell::new(Coding::default());
         let t = Rc::new(Table { dictionary, saved, coded, im: im.to_string(), indexing: RefCell::default() });
         self.tables.borrow_mut().insert(im.to_string(), t.clone());
@@ -250,18 +269,23 @@ impl<'d> Shared<'d> {
         Some(f(model, &lexicon, &mut c))
     }
 
-    // `own()`: the user's typed and made words as of the model's changes
+    // `own()`: the user's typed and made words as of the model's changes; only the texts changed since coded anew,
+    // all of them past what the model keeps (a word made must not cost its next key 30 ms with 50,000 of them)
     fn own_in(&self, model: &UserModel<'d>, c: &mut Coding) -> Rc<CodedWords> {
-        match &c.own {
-            Some(o) if c.own_at == model.changes => o.clone(),
+        let at = model.own_texts_changed();
+        let changed = if c.own_at == at { Some(Vec::new()) } else { model.own_texts_changed_since(c.own_at) };
+        match (c.own.as_mut(), changed) {
+            (Some(o), Some(texts)) if !texts.is_empty() => {
+                Rc::make_mut(o).recode(&self.table.dictionary, &texts, |t| model.own_text_at(t))
+            }
+            (Some(_), Some(_)) => {}
             _ => {
                 let texts = model.own_texts();
-                let o = Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice)));
-                c.own = Some(o.clone());
-                c.own_at = model.changes;
-                o
+                c.own = Some(Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice))));
             }
         }
+        c.own_at = at;
+        c.own.clone().expect("coded")
     }
 
     fn none(&self) -> Rc<CodedWords> {
@@ -446,7 +470,7 @@ pub fn same_code(
     };
     let mut out: Vec<(Text, Text)> = Vec::new();
     for text in texts {
-        if let Some(word) = cut_short(dictionary, options, text, hidden, &joined) {
+        if let Some(word) = cut_short(dictionary, options, text, hidden, &joined, &|t| shared.blocked(t)) {
             // toMap: a text again keeps its place, its last word
             match out.iter_mut().find(|(t, _)| t == text) {
                 Some(e) => e.1 = word,
@@ -465,6 +489,7 @@ fn cut_short(
     text: &[u16],
     hidden: &dyn Fn(&[u16], &[u16]) -> bool,
     joined: &dyn Fn(&[u16]) -> Vec<Text>,
+    blocked: &dyn Fn(&[u16]) -> bool,
 ) -> Option<Text> {
     if code_point_count(text) < 2 {
         return None;
@@ -496,6 +521,10 @@ fn cut_short(
             continue;
         }
         let lone = texts.remove(0);
+        // blocked everywhere it commits no more, though nothing joins it
+        if blocked(&lone) {
+            continue;
+        }
         if joined(prefix).iter().all(|t| *t == lone || hidden(prefix, t)) {
             return Some(lone);
         }

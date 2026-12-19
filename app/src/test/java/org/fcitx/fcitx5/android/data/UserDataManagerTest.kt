@@ -239,9 +239,13 @@ class UserDataManagerTest {
         File(phone.engine, "wubi.user").writeText("the phone's")
         // the record's copies kept aside, by any number, are the phone's as the record is
         File(phone.engine, "${LearningFiles.LOG}.unreadable.1").writeText("the phone's")
+        // what stands beside it too: a clear begun on the other phone would clear this one
+        val beside = listOf("${LearningFiles.LOG}.kept", "${LearningFiles.LOG}.staged", "learn.order-notice", "learn.clearing")
+        File(phone.engine, beside[0]).writeText("the phone's")
         val backup = zip(
             BuildConfig.APPLICATION_ID,
             RestoreStash.BACKUP to "the backup's learning",
+            *beside.map { "engine/$it" to "the backup's" }.toTypedArray(),
             "engine/${LearningFiles.LOG}.unreadable.1" to "the backup's",
             "engine/${OLD_MARKER}" to "the backup's",
             "engine/${LearningFiles.ADDED}" to "the backup's",
@@ -255,7 +259,10 @@ class UserDataManagerTest {
         for (name in listOf(LearningFiles.LOG, OLD_MARKER, LearningFiles.ADDED, LearningFiles.VOICE_ALWAYS, LearningFiles.ENGLISH_BLOCKED, "${LearningFiles.BACKUPS}/auto-1.fxlb", "wubi.user", "${LearningFiles.LOG}.unreadable.1")) {
             assertEquals(name, "the phone's", File(phone.engine, name).readText())
         }
+        assertEquals("the phone's", File(phone.engine, beside[0]).readText())
+        assertEquals(emptyList<String>(), beside.drop(1).filter { File(phone.engine, it).exists() })
         val stash = stashes(phone).single()
+        assertEquals(emptyList<String>(), beside.filter { File(stash, it).exists() })
         assertEquals("the backup's learning", File(stash, RestoreStash.BACKUP).readText())
         assertEquals("the backup's", File(stash, LearningFiles.ADDED).readText())
         assertEquals("the backup's always", File(stash, LearningFiles.VOICE_ALWAYS).readText())

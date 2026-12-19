@@ -6,8 +6,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BarButton, barFits, BarPageRow, BarSlots, toolbarArranged, toolbarRows, toolbarSlots } from 'libyoumo_ohos.so';
 import { BAR_HEADINGS, BAR_NAMES, BAR_WORKS, BarRow, heading, moved } from '../common/BarButtons';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
 
-const GREY = '#57606A';
 // Toolbar.ets's BUTTON
 const BUTTON = 40;
 
@@ -51,7 +51,7 @@ struct ToolbarButtons {
   chip(text: string, shrink: number = 0) {
     // names are wider than the bar's icons: the expanded ones cut short rather than past the edge
     Text(text).fontSize(11).maxLines(1).textOverflow({ overflow: TextOverflow.Ellipsis }).flexShrink(shrink)
-      .padding({ left: 4, right: 4, top: 6, bottom: 6 }).borderRadius(4).backgroundColor('#1F57606A')
+      .padding({ left: 4, right: 4, top: 6, bottom: 6 }).borderRadius(4).backgroundColor(SOFT)
   }
 
   // the bar folded and expanded, ⋯ among the toolbar's slots where it has more than they hold
@@ -79,7 +79,7 @@ struct ToolbarButtons {
         .width('100%')
       }, (open: boolean) => `${open}:${this.s.toolbar}:${this.s.toolbarExpand}:${this.wide}`)
       if (!barFits(this.s.toolbar, BAR_WORKS, Math.round(this.wide), BUTTON, this.slots().menu)) {
-        Text('栏太窄，放不下').fontSize(13).fontColor('#CF222E')
+        Text('栏太窄，放不下').fontSize(13).fontColor(RED)
       }
     }
     .width('100%')
@@ -87,71 +87,79 @@ struct ToolbarButtons {
   }
 
   build() {
-    Scroll() {
-      Column() {
-        Text('工具栏按钮').fontSize(28).fontWeight(FontWeight.Bold)
-        if (!this.s.appOk) {
-          Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor('#CF222E')
-        }
-        this.preview()
-        Row({ space: 8 }) {
-          Text('显示展开按钮').fontSize(16).layoutWeight(1)
-          Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
-            .onChange((on: boolean) => {
-              if (on !== this.s.toolbarExpand) {
-                this.write(TOOLBAR_EXPAND, on);
-              }
-            })
-            .id('toolbar-expand-button')
-        }
-        .width('100%')
-        .height(52)
-        .margin({ top: 8 })
-        Text('关掉后，在候选栏空白处横滑，或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示。')
-          .fontSize(13)
-          .fontColor(GREY)
-        Text('上下移动排顺序、换位置，选显示哪些。在键盘上长按展开栏里的按钮，也能固定到左右两侧。')
-          .fontSize(13)
-          .fontColor(GREY)
-          .margin({ top: 12, bottom: 8 })
-        ForEach(this.rows, (r: BarRow, i: number) => {
+    Column() {
+      PageBar({ title: '工具栏按钮' })
+      Scroll() {
+        Column() {
+          if (!this.s.appOk) {
+            Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
+          }
+          this.preview()
           Row({ space: 8 }) {
-            if (heading(r.key)) {
-              Text(BAR_HEADINGS.get(r.key) ?? r.key).fontSize(14).fontWeight(FontWeight.Bold).fontColor('#0969DA').layoutWeight(1)
-                .id(`toolbar-heading-${r.key.substring(1)}`)
-            } else {
-              Text(BAR_NAMES.get(r.key) ?? r.key).fontSize(16).layoutWeight(1)
-              Button('↑').height(32).backgroundColor(GREY).enabled(i > 1).onClick(() => this.put(moved(this.rows, i, i - 1)))
-                .id(`toolbar-up-${r.key}`)
-              Button('↓').height(32).backgroundColor(GREY).enabled(i < this.rows.length - 1)
-                .onClick(() => this.put(moved(this.rows, i, i + 1)))
-                .id(`toolbar-down-${r.key}`)
-              Toggle({ type: ToggleType.Switch, isOn: r.shown })
-                .onChange((on: boolean) => {
-                  if (on !== r.shown) {
-                    this.put(this.rows.map((o: BarRow) => o.key === r.key ? new BarRow(o.key, on) : o));
-                  }
-                })
-                .id(`toolbar-shown-${r.key}`)
-            }
+            Text('显示展开按钮').fontSize(16).layoutWeight(1)
+            Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
+              .onChange((on: boolean) => {
+                if (on !== this.s.toolbarExpand) {
+                  this.write(TOOLBAR_EXPAND, on);
+                }
+              })
+              .id('toolbar-expand-button')
           }
           .width('100%')
           .height(52)
-        }, (r: BarRow, i: number) => `${i}:${r.key}:${r.shown}`)
-        Button('恢复默认').backgroundColor(GREY).margin({ top: 12 }).onClick(() => this.write(TOOLBAR_BUTTONS, '')).id('toolbar-default')
+          .margin({ top: 8 })
+          Text('关掉后，在候选栏空白处横滑，或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示。')
+            .fontSize(13)
+            .fontColor(GREY)
+          Text('上下移动排顺序、换位置，选显示哪些。在键盘上长按展开栏里的按钮，也能固定到左右两侧。')
+            .fontSize(13)
+            .fontColor(GREY)
+            .margin({ top: 12, bottom: 8 })
+          ForEach(this.rows, (r: BarRow, i: number) => {
+            Row({ space: 8 }) {
+              if (heading(r.key)) {
+                Text(BAR_HEADINGS.get(r.key) ?? r.key).fontSize(14).fontWeight(FontWeight.Bold).fontColor(BLUE).layoutWeight(1)
+                  .id(`toolbar-heading-${r.key.substring(1)}`)
+              } else {
+                Text(BAR_NAMES.get(r.key) ?? r.key).fontSize(16).layoutWeight(1)
+                Button('↑').height(32).buttonStyle(ButtonStyleMode.NORMAL).enabled(i > 1).onClick(() => this.put(moved(this.rows, i, i - 1)))
+                  .id(`toolbar-up-${r.key}`)
+                Button('↓').height(32).buttonStyle(ButtonStyleMode.NORMAL).enabled(i < this.rows.length - 1)
+                  .onClick(() => this.put(moved(this.rows, i, i + 1)))
+                  .id(`toolbar-down-${r.key}`)
+                Toggle({ type: ToggleType.Switch, isOn: r.shown })
+                  .onChange((on: boolean) => {
+                    if (on !== r.shown) {
+                      this.put(this.rows.map((o: BarRow) => o.key === r.key ? new BarRow(o.key, on) : o));
+                    }
+                  })
+                  .id(`toolbar-shown-${r.key}`)
+              }
+            }
+            .width('100%')
+            .height(52)
+          }, (r: BarRow, i: number) => `${i}:${r.key}:${r.shown}`)
+          Button('恢复默认').buttonStyle(ButtonStyleMode.NORMAL).margin({ top: 12 }).onClick(() => this.write(TOOLBAR_BUTTONS, '')).id('toolbar-default')
+        }
+        .alignItems(HorizontalAlign.Start)
+        .padding(24)
+        .width('100%')
       }
-      .alignItems(HorizontalAlign.Start)
-      .padding(24)
       .width('100%')
-      .onAreaChange((_old: Area, now: Area) => {
-        // the keyboard's bar is as wide as the screen, as this column
-        this.wide = now.width as number;
-      })
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .align(Alignment.Top)
+      .id('toolbar-scroll')
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
-    .id('toolbar-scroll')
+    .onAreaChange((_old: Area, now: Area) => {
+      // the keyboard's bar is as wide as the screen, which this page fills where its list does not
+      this.wide = now.width as number;
+    })
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

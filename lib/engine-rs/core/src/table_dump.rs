@@ -9,9 +9,9 @@
 //! with a tab and a touch per key (`Touch` text, `-` for none, space-separated) is typed with slips read: `=` the
 //! code as read and whether a key was read as another. A line starting with `@` sets what follows, and is echoed:
 //! `@preset` a `TableOptions` preset's name or `DEFAULT`; `@opt name=value` one option (`autoSelect`,
-//! `sortByCodeLength`, `orderByUse`, `hint` `on`/`off`; `autoSelectLength`, `noMatchAutoSelectLength`,
+//! `sortByCodeLength`, `hint` `on`/`off`; `autoSelectLength`, `noMatchAutoSelectLength`,
 //! `noSortInputLength` a number; `matchingKey`, `pinyinKey` a key or `-`; `endKeys`, `selectionKeys` keys or `-`);
-//! `@language on|off` the word model for 调频 and slips; `@before` the text before, or `-`; `@shared` and
+//! `@language on|off` the word model for 重码 and slips; `@before` the text before, or `-`; `@shared` and
 //! `@merged` comma-separated texts the user's lexicon shares (`*` first: the user's own; `!`: blocked) and the
 //! merged dictionaries' longer-code words, or `-`; `@hidden code:text,...` blocked under a code and `@held
 //! text,...`, read with a word model only, or `-`; `@slips -` (`TableSlips.SLIPS`) or `<floor>,<toppingFloor>`;
@@ -172,7 +172,6 @@ fn set_option(o: &mut TableOptions, arg: &str) {
     match name {
         "autoSelect" => o.auto_select = on,
         "sortByCodeLength" => o.sort_by_code_length = on,
-        "orderByUse" => o.order_by_use = on,
         "hint" => o.hint = on,
         "autoSelectLength" => o.auto_select_length = int(),
         "noMatchAutoSelectLength" => o.no_match_auto_select_length = int(),

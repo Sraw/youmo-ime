@@ -10,7 +10,7 @@ use crate::text::{Text, code_points};
 use std::cmp::Ordering;
 
 /// [text] put in for [keys], [how] (A first, B another), [shown] the first shown there; [own] the table's own first
-/// there.
+/// there; [prev] the word before it.
 #[derive(Clone, Debug)]
 pub struct Pick {
     pub keys: Text,
@@ -18,6 +18,7 @@ pub struct Pick {
     pub how: u16,
     pub shown: Text,
     pub own: bool,
+    pub prev: Text,
 }
 
 pub const HANDWRITING_KEYS: usize = 3;
@@ -35,7 +36,7 @@ pub fn of(kind: &[u16], picks: &[Pick], whole: &[Word], prev: &[u16], origin: i3
             Row {
                 flags: Row::PICK | corrected | own,
                 code: Code::new(kind.to_vec(), p.keys.clone()),
-                prev: Text::new(),
+                prev: p.prev.clone(),
                 words: Words::of(p.text.clone(), Text::new()),
                 how: p.how,
                 origin: Row::DICTIONARY,
@@ -86,7 +87,14 @@ mod tests {
 
     #[test]
     fn a_table_of_no_keyboards_learns_nothing() {
-        let picks = [Pick { keys: u16s("a"), text: u16s("工"), how: Row::HOW_FIRST, shown: u16s("工"), own: false }];
+        let picks = [Pick {
+            keys: u16s("a"),
+            text: u16s("工"),
+            how: Row::HOW_FIRST,
+            shown: u16s("工"),
+            own: false,
+            prev: Text::new(),
+        }];
         let whole = [Word::new(u16s("工"), Text::new())];
         let rows = |kind: &[u16]| of(kind, &picks, &whole, &[], Row::DICTIONARY).len();
         assert_eq!((rows(&[]), rows(&u16s(kinds::HANDWRITING))), (0, 2));

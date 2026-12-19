@@ -95,8 +95,6 @@ pub struct KeyReply {
     pub syllables_said: Vec<String>,
     pub hints: Vec<String>,
     pub readings: Vec<Vec<String>>,
-    pub word_offer: Option<WordOffer>,
-    pub remembered: Option<OfferedWord>,
     pub aux: String,
     pub quick_phrase: bool,
     pub add_phrase: bool,
@@ -168,24 +166,6 @@ pub struct TableBoard {
 }
 
 #[napi(object)]
-pub struct OfferedWord {
-    pub text: String,
-    pub code: String,
-}
-
-impl From<typist::OfferedWord> for OfferedWord {
-    fn from(w: typist::OfferedWord) -> Self {
-        OfferedWord { text: w.text, code: w.code }
-    }
-}
-
-#[napi(object)]
-pub struct WordOffer {
-    pub id: i32,
-    pub words: Vec<OfferedWord>,
-}
-
-#[napi(object)]
 pub struct TypedCleared {
     pub reply: KeyReply,
     /// [Engine::retype] types it again.
@@ -210,10 +190,6 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
-            word_offer: r
-                .word_offer
-                .map(|o| WordOffer { id: o.id, words: o.words.into_iter().map(Into::into).collect() }),
-            remembered: r.remembered.map(Into::into),
             aux: r.aux,
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
@@ -395,6 +371,13 @@ impl Engine {
         self.typist.drop_predictions().map(Into::into).map_err(failed)
     }
 
+    /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade
+    /// ([Typist::take_order_notice]).
+    #[napi(catch_unwind)]
+    pub fn take_order_notice(&mut self, learning: bool) -> Result<bool> {
+        self.typist.take_order_notice(learning).map_err(failed)
+    }
+
     #[napi(catch_unwind)]
     pub fn filters_by_strokes(&self) -> bool {
         self.typist.filters_by_strokes()
@@ -486,22 +469,6 @@ impl Engine {
         self.typist.field(&lossy(Some(before)).unwrap_or_default(), started, learning).map_err(failed)
     }
 
-    #[napi(catch_unwind)]
-    pub fn remember(&mut self, id: i32, index: i32, before: Utf16String) -> Result<KeyReply> {
-        let before = lossy(Some(before)).unwrap_or_default();
-        self.typist.remember(id, index, &before).map(Into::into).map_err(failed)
-    }
-
-    #[napi(catch_unwind)]
-    pub fn unremember(&mut self, text: String, code: String) -> Result<KeyReply> {
-        self.typist.unremember(&text, &code).map(Into::into).map_err(failed)
-    }
-
-    #[napi(catch_unwind)]
-    pub fn offer_shown(&mut self, id: i32) -> Result<KeyReply> {
-        self.typist.offer_shown(id).map(Into::into).map_err(failed)
-    }
-
     /// Pinyin by the nine keys or by letters; what is typed is dropped.
     #[napi(catch_unwind)]
     pub fn set_nine(&mut self, nine: bool) -> Result<KeyReply> {
@@ -547,6 +514,12 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn set_offset(&self, offset_ms: i32) {
         self.typist.set_offset(offset_ms);
+    }
+
+    /// [Typist::set_word_hints]: off in a password's, a URL's or an email's field, where English's keys type themselves.
+    #[napi(catch_unwind)]
+    pub fn set_word_hints(&mut self, on: bool) {
+        self.typist.set_word_hints(on);
     }
 
     /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run where `ModelLevel` is `Auto`) and [options] by the

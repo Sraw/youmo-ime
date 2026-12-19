@@ -27,8 +27,8 @@ pub trait StrokeUser {
         false
     }
 
-    /// `StrokeSession.ownWords`: the user's words of [n] characters, most typed first.
-    fn own_words(&self, _n: usize) -> Vec<Vec<u16>> {
+    /// `StrokeSession.ownWords`: the user's words of [n] characters [matches] takes, most typed first.
+    fn own_words(&self, _n: usize, _matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Vec<u16>> {
         Vec::new()
     }
 
@@ -37,12 +37,17 @@ pub trait StrokeUser {
         Arc::default()
     }
 
+    /// `Habits.typedApart`: those only typed a character at a time, never picked.
+    fn typed_apart(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
+        Arc::default()
+    }
+
     /// `Habits.used(code)`, then `Habits.pinned(code)`: what was picked or pinned under [pattern].
     fn used(&self, _pattern: &[u16]) -> Vec<Vec<u16>> {
         Vec::new()
     }
 
-    /// `StrokeSession.byHabit` past its wildcard check: [texts] in 调频's order, a pin first.
+    /// `StrokeSession.byHabit` past its wildcard check: [texts] by their uses under [pattern], a pin first.
     fn by_habit(&self, _pattern: &[u16], texts: Vec<Vec<u16>>) -> Vec<Vec<u16>> {
         texts
     }
@@ -52,6 +57,31 @@ pub trait StrokeUser {
 pub struct NoUser;
 
 impl StrokeUser for NoUser {}
+
+/// [StrokeWords::matches] of many texts under one pattern.
+struct FirstMatches<'f, 's, 'a> {
+    words: &'f StrokeWords<'s, 'a>,
+    parts: &'f [Vec<u16>],
+    // by the first UTF-16 unit: not looked up, not one, one
+    firsts: Vec<u8>,
+}
+
+impl<'f, 's, 'a> FirstMatches<'f, 's, 'a> {
+    fn new(words: &'f StrokeWords<'s, 'a>, parts: &'f [Vec<u16>]) -> Self {
+        FirstMatches { words, parts, firsts: vec![0; 1 << 16] }
+    }
+
+    fn matches(&mut self, text: &[u16]) -> bool {
+        let Some(&c) = text.first() else { return false };
+        let first = &mut self.firsts[c as usize];
+        if *first == 0 {
+            // half of a character past the BMP is none alone
+            let one = (0xD800..0xE000).contains(&c) || self.words.matches(&[c], &self.parts[..1]);
+            *first = 1 + one as u8;
+        }
+        *first == 2 && self.words.matches(text, self.parts)
+    }
+}
 
 /// A candidate the 笔画 session lists: `StrokeSession.Found`. [partial]: a character of the first part alone,
 /// the rest still typed after it.
@@ -70,6 +100,9 @@ const MAX_LOOKED: usize = 3000;
 const OWN_FIRST: usize = 2;
 // a pattern of a stroke a character matches many: the most used lead, the rest wait for the dictionary's best
 const TYPED_FIRST: usize = 4;
+// one only recalled from characters typed apart, never picked, may be any two neighbours (才烧): so many of the
+// dictionary's, then so many of these, so that the dictionary's first five stay and one is on the first page of ten
+const APART_AMONG: [(usize, usize); 2] = [(5, 1), (4, 3)];
 // a word made of two: the first part's likeliest few, each with the rest's likeliest many, at most so many kept
 const COMPOSED_LEFT: usize = 8;
 const COMPOSED_RIGHT: usize = 64;
@@ -77,6 +110,8 @@ const COMPOSED_MAX: usize = 10;
 const COMPOSED_LOOKED: usize = 5_000;
 // where a character of just the strokes typed goes, if not already above
 const WHOLE_PLACES: [usize; 2] = [1, 2];
+// the fewest strokes of each part for a new word of whole characters to go second (`of_wholes`).
+const WHOLE_WORD_STROKES: usize = 3;
 // PinyinSession's RECENT: the text before a session keeps
 const RECENT: usize = 128;
 
@@ -175,20 +210,15 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
         let mut listed = Vec::new();
         if parts.len() >= MIN_LENGTH {
             // what was put in whole by its look before, however many strokes each character had then, first
-            let typed: Vec<Vec<u16>> = self
-                .user
-                .typed_whole(parts.len())
-                .iter()
-                .filter(|t| self.words.matches(t, &parts) && ok(t))
-                .cloned()
-                .collect();
+            // each first character looked up once: the user's may be tens of thousands
+            let mut firsts = FirstMatches::new(self.words, &parts);
+            let mut fits = |t: &[u16]| firsts.matches(t) && ok(t);
+            let mut matching =
+                |texts: Arc<Vec<Vec<u16>>>| -> Vec<Vec<u16>> { texts.iter().filter(|t| fits(t)).cloned().collect() };
+            let typed = matching(self.user.typed_whole(parts.len()));
+            let apart = matching(self.user.typed_apart(parts.len()));
             // the user's typed most first, a few ahead of the dictionary's
-            let mine: Vec<Vec<u16>> = self
-                .user
-                .own_words(parts.len())
-                .into_iter()
-                .filter(|t| self.words.matches(t, &parts) && ok(t))
-                .collect();
+            let mine = self.user.own_words(parts.len(), &mut fits);
             let dictionary: Vec<Vec<u16>> =
                 self.words.find(&parts, super::words::MAX_LOOKED).filter(|t| ok(t)).take(MAX_FOUND).collect();
             let head = &dictionary[..dictionary.len().min(RERANKED)];
@@ -200,10 +230,19 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let mut texts = Listed::default();
             typed.iter().take(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
-            top.iter().for_each(|t| texts.add(t));
+            let (mut top, mut apart) = (top.iter(), apart.iter());
+            for (dictionary, recalled) in APART_AMONG {
+                top.by_ref().take(dictionary).for_each(|t| texts.add(t));
+                apart.by_ref().take(recalled).for_each(|t| texts.add(t));
+            }
+            top.for_each(|t| texts.add(t));
             typed.iter().skip(TYPED_FIRST).for_each(|t| texts.add(t));
+            apart.for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
+            // one the dictionary lacks, of each part's character of just its strokes (日'王): second, as such a
+            // character is among characters, not past hundreds of the dictionary's or past a full list not at all
+            let new_whole = self.of_wholes(&parts).filter(|w| !texts.contains(w) && ok(w));
             // past a full list they would never be turned to; past the buckets' length the splits are too many to weigh
             if dictionary.len() < MAX_FOUND && parts.len() <= BUCKETED {
                 for t in self.composed(&parts, &texts, previous, &ok) {
@@ -218,8 +257,12 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
                 .filter(|t| !texts.contains(t) && self.words.matches(t, &parts) && ok(t))
                 .collect();
             kept.iter().for_each(|t| texts.add(t));
-            listed =
-                self.by_habit(pattern, texts.texts).into_iter().map(|text| Found { text, partial: false }).collect();
+            let mut texts = texts.texts;
+            if let Some(w) = new_whole {
+                texts.retain(|t| *t != w);
+                texts.insert(texts.len().min(WHOLE_PLACES[0]), w);
+            }
+            listed = self.by_habit(pattern, texts).into_iter().map(|text| Found { text, partial: false }).collect();
         }
         // then the first character alone, the rest still typed after it
         let first = &parts[0];
@@ -232,6 +275,23 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             );
         }
         listed
+    }
+
+    // each part's likeliest character of just its strokes, none under a wildcard; a part of fewer than
+    // [WHOLE_WORD_STROKES] is likelier a character's start (能不能 as znsz'h'znsz) than all of one
+    fn of_wholes(&self, parts: &[Vec<u16>]) -> Option<Vec<u16>> {
+        if parts.iter().any(|p| p.len() < WHOLE_WORD_STROKES || p.contains(&StrokeKeys::WILDCARD)) {
+            return None;
+        }
+        let mut word = Vec::new();
+        for p in parts {
+            let c = self.index.whole(p, 1).into_iter().next()?;
+            if self.user.held(&c) || self.user.blocks_text(&c) {
+                return None;
+            }
+            word.extend(c);
+        }
+        Some(word)
     }
 
     // `composed`: what the dictionary has not whole (能不能), as the sentence model likes it after the text before

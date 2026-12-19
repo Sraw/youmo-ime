@@ -17,7 +17,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.WindowInsets
 import android.view.WindowManager
-import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.AdapterView
 import android.widget.ArrayAdapter
@@ -46,8 +45,6 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.HostApi
-import org.fcitx.fcitx5.android.core.InputMethodEntry
-import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.daemon.engineOrNull
@@ -56,7 +53,6 @@ import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
@@ -67,7 +63,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustCandidateMenu
 import org.fcitx.fcitx5.android.engine.rs.RustCardNav
 import org.fcitx.fcitx5.android.engine.rs.RustChipTyping
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
-import org.fcitx.fcitx5.android.engine.rs.RustWordOfferGate
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
@@ -118,7 +113,6 @@ abstract class BaseInputView(
                     candidateActionMenu?.dismiss()
                 }
                 typed(it)
-                words(it)
                 handleFcitxEvent(it)
             }
         }
@@ -140,7 +134,6 @@ abstract class BaseInputView(
     protected fun dismissPopups() {
         candidateActionMenu?.dismiss()
         undoChip?.dismiss()
-        dropOffer()
     }
 
     private fun triggerCandidateAction(idx: Int, actionIdx: Int, text: String) {
@@ -237,114 +230,16 @@ abstract class BaseInputView(
         aboveKeys: Boolean,
         steady: Boolean = false,
         ms: Long? = null,
-        choices: List<UndoChip.Choice> = emptyList(),
     ): Boolean {
         // one line per notice, never its text (it may hold a typed word): UAT counts these to catch a notice
         // said twice, which crossfades in the same chip and looks like one
         Timber.i("say")
         chipTyping.chipShown()
-        // another notice: a word offer waiting is not shown over it
-        removeCallbacks(offerDue)
-        offerGate.noticed()
-        offerShown = false
         val chip = undoChip ?: UndoChip(undoAnchor, theme, ::undoPlace).also {
-            it.dismissed = offerGate::hidden
             it.placed = ::noticePlaced
             undoChip = it
         }
-        return chip.show(message, undo, aboveKeys, steady, ms, choices)
-    }
-
-    /** Whether the letters, or 笔画's strokes, are up: a word offer is for them, not over symbols or emoji. */
-    protected open val wordKeysShown: Boolean get() = false
-
-    /** The keyboard showed another window or layout: an offer up stays only over the letters. */
-    protected fun keysChanged() {
-        if (wordKeysShown) return
-        if (offerShown) undoChip?.dismiss(animated = true)
-        dropOffer()
-    }
-
-    private val offerGate = RustWordOfferGate()
-
-    private val offerDue = Runnable { showOffer() }
-
-    private val offerSeen = Runnable { offerGate.seen(SystemClock.uptimeMillis())?.let { id -> fcitx.runIfReady { offerShown(id) } } }
-
-    // the notice shown is a word offer
-    private var offerShown = false
-
-    private fun words(event: HostEvent) {
-        when (event) {
-            is HostEvent.WordOffer -> {
-                removeCallbacks(offerDue)
-                // withdrawn: the field changed, or the run ended
-                if (event.offer == null && offerShown) undoChip?.dismiss(animated = true)
-                if (offerGate.offered(event.offer)) postDelayed(offerDue, WordOfferGate.PAUSE_MS)
-            }
-            is HostEvent.WordRemembered -> {
-                val (text, code) = event.word
-                val im = offeredIn ?: fcitx.runImmediately { inputMethodEntryCached }
-                val message = if (ownWords(im)) {
-                    context.getString(R.string.word_remembered_mine, text)
-                } else {
-                    context.getString(R.string.word_remembered, text, InputMethodNames.of(context, im), code)
-                }
-                say(message, UndoChip.Undo({ fcitx.runIfReady { unrememberWord(text, code) } }))
-            }
-            else -> {}
-        }
-    }
-
-    // 笔画's offers are saved as the user's words, their code a reading no one typed: not shown
-    private fun ownWords(im: InputMethodEntry) = im.uniqueName == InputMethodCatalog.STROKE
-
-    // the input method whose offer is up: what it remembers is told as that one has it, though another is up by then
-    private var offeredIn: InputMethodEntry? = null
-
-    private fun showOffer() {
-        val exploring = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
-        val offer = offerGate.due(noticeShown = undoChip?.showing == true, touchExploring = exploring, letters = wordKeysShown) {
-            service.currentInputConnection?.getTextBeforeCursor(Action.Context.HOST_CHARS, 0)
-        } ?: return
-        val entry = fcitx.runImmediately { inputMethodEntryCached }
-        offeredIn = entry
-        val im = InputMethodNames.of(context, entry)
-        val mine = ownWords(entry)
-        val choices = offer.words.map { (i, w) ->
-            if (mine) return@map UndoChip.Choice(w.text, context.getString(R.string.word_offer_said_mine, w.text)) { remember(offer.id, i) }
-            val said = context.getString(R.string.word_offer_said, w.text, im, w.code.toList().joinToString(" "))
-            UndoChip.Choice("${w.text} ${w.code}", said) { remember(offer.id, i) }
-        }
-        val lone = offer.words.singleOrNull()?.value
-        val up = if (lone == null) {
-            notice(context.getString(R.string.word_offer_which), null, aboveKeys = true, ms = NoticeState.STAYS, choices = choices)
-        } else {
-            val asked = if (mine) context.getString(R.string.word_offer_mine, lone.text) else context.getString(R.string.word_offer, lone.text, lone.code)
-            val keep = choices.single().let { UndoChip.Undo(it.pick, action = R.string.voice_ask_remember_action, said = it.said) }
-            notice(asked, keep, aboveKeys = true, ms = NoticeState.STAYS)
-        }
-        offerShown = up
-        if (up) {
-            offerGate.shown(offer.id, SystemClock.uptimeMillis())
-            removeCallbacks(offerSeen)
-            postDelayed(offerSeen, WordOfferGate.SEEN_MS)
-        }
-    }
-
-    // the field's text as tapped: the session checks the run is still what ends it
-    private fun remember(id: Int, index: Int) {
-        offerShown = false
-        val before = service.currentInputConnection?.getTextBeforeCursor(Action.Context.HOST_CHARS, 0)?.toString() ?: return
-        fcitx.runIfReady { rememberWord(id, index, before) }
-    }
-
-    private fun dropOffer() {
-        removeCallbacks(offerDue)
-        removeCallbacks(offerSeen)
-        offerGate.released()
-        offerGate.noticed()
-        offerShown = false
+        return chip.show(message, undo, aboveKeys, steady, ms)
     }
 
     // no engine: the menu without its card
@@ -674,7 +569,6 @@ abstract class BaseInputView(
         if (ev.actionMasked == MotionEvent.ACTION_DOWN || ev.actionMasked == MotionEvent.ACTION_POINTER_DOWN) {
             downYs.put(ev.getPointerId(ev.actionIndex), ev.getY(ev.actionIndex))
         }
-        offerTouched(ev.actionMasked)
         hold?.touched(ev)
         if (ev.actionMasked == MotionEvent.ACTION_DOWN) {
             swallowing = candidateActionMenu != null || ev.downTime <= candidateActionMenuClosed
@@ -691,27 +585,11 @@ abstract class BaseInputView(
     /** A menu of the keyboard's, unfocusable as the candidate menu is: closed by the touch gone down at [downTime], which then only closes it. */
     protected open fun keyboardMenuTakes(downTime: Long): Boolean = false
 
-    // a word offer waits for the keys to be let go of: timed from the last finger up
-    private fun offerTouched(action: Int) {
-        val timeFrom = when (action) {
-            MotionEvent.ACTION_DOWN, MotionEvent.ACTION_POINTER_DOWN -> {
-                removeCallbacks(offerDue)
-                offerGate.down()
-                false
-            }
-            MotionEvent.ACTION_UP, MotionEvent.ACTION_POINTER_UP -> offerGate.up()
-            MotionEvent.ACTION_CANCEL -> offerGate.released()
-            else -> false
-        }
-        if (timeFrom) postDelayed(offerDue, WordOfferGate.PAUSE_MS)
-    }
-
     override fun onWindowVisibilityChanged(visibility: Int) {
         super.onWindowVisibilityChanged(visibility)
         if (visibility != VISIBLE) {
             candidateActionMenu?.dismiss()
             undoChip?.dismiss()
-            dropOffer()
         }
     }
 

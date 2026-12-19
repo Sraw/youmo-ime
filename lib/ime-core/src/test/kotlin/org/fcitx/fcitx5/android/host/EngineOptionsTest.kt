@@ -37,11 +37,11 @@ class EngineOptionsTest {
         assertFalse(settings.typos)
         assertTrue(settings.spacePicksPrediction)
         assertFalse(settingsOf("").spacePicksPrediction)
-        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, offerWords = false, topOnNext = true), settings.tables["Wubi"])
+        assertEquals(TableSettings(autoSelect = true, hint = false, orderByUse = true, keyLabels = KeyLabels.NONE, topOnNext = true), settings.tables["Wubi"])
         // every table's settings are pushed, defaults too, and 笔画's
         assertEquals(InputMethodCatalog.TABLES.values.map { it.group }.toSet() + EngineSettings.STROKE_GROUP, settings.tables.keys)
-        assertEquals(TableSettings(orderByUse = true, offerWords = true), settings.tables[EngineSettings.STROKE_GROUP])
-        assertEquals(TableSettings(true, false, false, KeyLabels.NAMES, offerWords = true, topOnNext = true), settings.tables["Cangjie"])
+        assertEquals(TableSettings(orderByUse = true), settings.tables[EngineSettings.STROKE_GROUP])
+        assertEquals(TableSettings(true, false, false, KeyLabels.NAMES, topOnNext = true), settings.tables["Cangjie"])
         // a table with no roots has nothing of them to set
         assertNull(settings.tables["Erbi"]?.keyLabels)
         assertEquals(true, settingsOf("[Wubi]\nOrderPolicy=Fast\n").tables["Wubi"]?.orderByUse)

@@ -5,9 +5,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SwipeCommandGroup, TwoFingerShown, twoFingerOffered, twoFingerShown, twoFingerWith } from 'libyoumo_ohos.so';
 import { commandGroupName, commandName } from '../common/KeySwipes';
 import { Settings, SettingsStore, TWO_FINGER_GESTURES, Writer, ZONES_HINT_AGAIN } from '../common/Settings';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
-const GREY = '#57606A';
-const BLUE = '#0969DA';
 const WAYS: string[][] = [['up', '两指上滑'], ['down', '两指下滑'], ['left', '两指左滑'], ['right', '两指右滑']];
 const NONE = 'none';
 
@@ -80,7 +79,6 @@ struct Gestures {
   @Builder
   commandList() {
     Column() {
-      Text(WAYS[this.picking][1]).fontSize(22).fontWeight(FontWeight.Medium).margin({ bottom: 8 })
       this.commandRow(NONE)
       ForEach(this.groups, (g: SwipeCommandGroup) => {
         Text(commandGroupName(g.group)).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium)
@@ -97,78 +95,86 @@ struct Gestures {
   }
 
   build() {
-    Scroll() {
-      if (this.picking >= 0) {
-        this.commandList()
-      } else {
-        Column() {
-          Text('手势').fontSize(28).fontWeight(FontWeight.Bold)
-          if (!this.s.appOk) {
-            Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor('#CF222E')
-          }
-          Row() {
-            Column({ space: 2 }) {
-              Text('两指手势').fontSize(16)
-              Text('两指放在字母键上，朝同一个方向一起滑。两个拇指打字不会误触').fontSize(13).fontColor(GREY)
+    Column() {
+      PageBar({ title: this.picking >= 0 ? WAYS[this.picking][1] : '手势', onBack: () => this.onBackPress() })
+      Scroll() {
+        if (this.picking >= 0) {
+          this.commandList()
+        } else {
+          Column() {
+            if (!this.s.appOk) {
+              Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
             }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
-            Toggle({ type: ToggleType.Switch, isOn: this.shown.on })
-              .onChange((on: boolean) => {
-                if (on !== this.shown.on) {
-                  this.put('', on ? 'on' : 'off');
-                }
-              })
-              .id('gestures-on')
-          }
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
-          ForEach(WAYS, (w: string[], i: number) => {
             Row() {
-              Text(w[1]).fontSize(16).layoutWeight(1)
-              Text(this.said(this.shown.ways[i])).fontSize(14).fontColor(GREY)
+              Column({ space: 2 }) {
+                Text('两指手势').fontSize(16)
+                Text('两指放在字母键上，朝同一个方向一起滑。两个拇指打字不会误触').fontSize(13).fontColor(GREY)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              Toggle({ type: ToggleType.Switch, isOn: this.shown.on })
+                .onChange((on: boolean) => {
+                  if (on !== this.shown.on) {
+                    this.put('', on ? 'on' : 'off');
+                  }
+                })
+                .id('gestures-on')
             }
             .width('100%')
-            .padding({ top: 12, bottom: 12 })
-            .enabled(this.shown.on && this.s.appOk)
-            .opacity(this.shown.on ? 1 : 0.4)
-            .onClick(() => {
-              this.picking = i;
-            })
-            .id(`gestures-${w[0]}`)
-          }, (w: string[], i: number) => `${w[0]}:${this.shown.ways[i]}:${this.shown.on}`)
-          Text('读屏开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。')
-            .fontSize(13)
-            .fontColor(GREY)
-            .margin({ top: 8 })
-          Column({ space: 2 }) {
-            Text('再显示一次候选页分区提示').fontSize(16)
-            Text(this.hintAgain ? '下次打开候选页时显示' : '展开候选页左边划筛选、右边滑动翻页，下次打开时再提示一次')
+            .padding({ top: 8, bottom: 8 })
+            ForEach(WAYS, (w: string[], i: number) => {
+              Row() {
+                Text(w[1]).fontSize(16).layoutWeight(1)
+                Text(this.said(this.shown.ways[i])).fontSize(14).fontColor(GREY)
+              }
+              .width('100%')
+              .padding({ top: 12, bottom: 12 })
+              .enabled(this.shown.on && this.s.appOk)
+              .opacity(this.shown.on ? 1 : 0.4)
+              .onClick(() => {
+                this.picking = i;
+              })
+              .id(`gestures-${w[0]}`)
+            }, (w: string[], i: number) => `${w[0]}:${this.shown.ways[i]}:${this.shown.on}`)
+            Text('读屏开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。')
               .fontSize(13)
               .fontColor(GREY)
+              .margin({ top: 8 })
+            Column({ space: 2 }) {
+              Text('再显示一次候选页分区提示').fontSize(16)
+              Text(this.hintAgain ? '下次打开候选页时显示' : '展开候选页左边划筛选、右边滑动翻页，下次打开时再提示一次')
+                .fontSize(13)
+                .fontColor(GREY)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .width('100%')
+            .padding({ top: 16, bottom: 8 })
+            .enabled(this.s.appOk)
+            .onClick(() => {
+              // the keyboard's showings count from this time on (Settings.zonesHint)
+              this.store?.put(ZONES_HINT_AGAIN, Date.now())
+                .then(() => {
+                  this.hintAgain = true;
+                })
+                .catch((e: Error) => hilog.error(0x5970, 'youmo', 'zones hint: %{public}s', e.message));
+            })
+            .id('zones-hint-again')
           }
           .alignItems(HorizontalAlign.Start)
+          .padding(24)
           .width('100%')
-          .padding({ top: 16, bottom: 8 })
-          .enabled(this.s.appOk)
-          .onClick(() => {
-            // the keyboard's showings count from this time on (Settings.zonesHint)
-            this.store?.put(ZONES_HINT_AGAIN, Date.now())
-              .then(() => {
-                this.hintAgain = true;
-              })
-              .catch((e: Error) => hilog.error(0x5970, 'youmo', 'zones hint: %{public}s', e.message));
-          })
-          .id('zones-hint-again')
         }
-        .alignItems(HorizontalAlign.Start)
-        .padding(24)
-        .width('100%')
       }
+      .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .align(Alignment.Top)
+      .id('gestures-scroll')
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 }

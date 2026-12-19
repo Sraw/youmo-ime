@@ -6,8 +6,9 @@
 
 use super::learning_op::{CandidateAct, LearningOp, Menu, MenuItem, OnCandidate, Why, WordKind};
 use crate::learn::habit_ranker::Tier;
-use crate::learn::record::kinds;
-use crate::text::Text;
+use crate::learn::record::{Code, kinds};
+use crate::stroke::lookup::BLOCK_TABLE;
+use crate::text::{Text, u16s};
 
 /// A menu row (`LearningMenu.Row`); [Row::Delete] and [Row::Forget] are one item, named by the word's kind.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -89,6 +90,8 @@ pub enum Reason {
     Across,
     /// 双拼: a user-typed word read by lone keys, put up front.
     Alone,
+    /// 笔画: a user-typed word, by the strokes its characters start with.
+    Strokes,
     Used,
     /// No lower than second: picked over the first under its 简拼.
     Floored,
@@ -116,6 +119,7 @@ impl Reason {
             Reason::FirstHere => "FIRST_HERE",
             Reason::Across => "ACROSS",
             Reason::Alone => "ALONE",
+            Reason::Strokes => "STROKES",
             Reason::Used => "USED",
             Reason::Floored => "FLOORED",
             Reason::Lifted => "LIFTED",
@@ -146,7 +150,11 @@ pub fn reason(why: Option<&Why>) -> Reason {
         // a 联想's tier only tells what the user did after that word: the predictor's order is no dictionary's
         reason.filter(|r| matches!(r, Reason::Pinned | Reason::FirstHere | Reason::Used)).unwrap_or(Reason::Prediction)
     } else {
-        reason.unwrap_or(Reason::Unknown)
+        let strokes = |c: &Code| c.kind == kinds::table(&u16s(BLOCK_TABLE));
+        match reason {
+            Some(Reason::Alone) if why.code.as_ref().is_some_and(strokes) => Reason::Strokes,
+            _ => reason.unwrap_or(Reason::Unknown),
+        }
     }
 }
 

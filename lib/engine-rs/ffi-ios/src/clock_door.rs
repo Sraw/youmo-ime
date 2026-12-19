@@ -90,7 +90,6 @@ mod tests {
     use super::*;
     use crate::editing::{Editing, SILENT_MS, TOLD_WITHIN_MS, UNDO_SILENT_MS, UNHEARD_MS};
     use crate::field_door::{Around, field_end, field_now, field_start};
-    use crate::methods_door::{OfferedWord, WordOffer, WordOffers};
     use std::sync::atomic::{AtomicI64, Ordering};
     use std::sync::mpsc::{Receiver, Sender, channel};
     use std::thread;
@@ -170,16 +169,6 @@ mod tests {
         advance(25);
         assert_eq!(field_clock(), back + 25);
         assert!(!silence_taken_after(SILENT_MS - 1) && silence_taken_after(SILENT_MS));
-
-        // a word offer seen once up a second on the port's clock
-        let offers = WordOffers::new();
-        let word = OfferedWord { text: "你好".into(), code: "nihao".into() };
-        assert!(offers.told(Some(WordOffer { id: 7, words: vec![word] })));
-        assert_eq!(offers.due("你好".into(), false, false).len(), 1);
-        advance(youmo_board::word_offer::SEEN_MS - 1);
-        assert_eq!(offers.seen(), None);
-        advance(1);
-        assert_eq!(offers.seen(), Some(7));
     }
     // a port whose reading on the thread named `late` waits, once read, until the test lets it go on
     struct Held {

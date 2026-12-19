@@ -114,6 +114,7 @@ class CandidateLearningMenu(
         Words.LEARNING_WHY_FIRST_HERE -> R.string.learning_why_first_here
         Words.LEARNING_WHY_ACROSS -> R.string.learning_why_across
         Words.LEARNING_WHY_ALONE -> R.string.learning_why_alone
+        Words.LEARNING_WHY_STROKES -> R.string.learning_why_strokes
         Words.LEARNING_WHY_USED -> R.plurals.learning_why_used
         Words.LEARNING_WHY_FLOORED -> R.string.learning_why_floored
         Words.LEARNING_WHY_LIFTED -> R.string.learning_why_lifted

@@ -167,6 +167,9 @@ class PortableRestoreTest {
         old.engine.put("auxcode.txt", "啊=kk\n")
         old.engine.put("auxcode.txt.7.0.part", "half an import")
         assertTrue(PortableBackup.picked(old, copied = false).none { it.first.startsWith("engine/auxcode.txt") })
+        val beside = listOf("learn.log.kept", "learn.log.staged", "learn.order-notice", "learn.clearing")
+        beside.forEach { old.engine.put(it, "this phone's") }
+        assertTrue(PortableBackup.picked(old, copied = false).none { it.first.removePrefix("engine/") in beside })
         val phone = inUse()
         val table = File(phone.engine, "auxcode.txt")
         phone.engine.put("auxcode.txt", "啊=aa\n")

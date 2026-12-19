@@ -12,7 +12,7 @@ use super::extensions::DecoderExtensions;
 use super::keyboard_pair::letters_of;
 use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
-use super::settings::{EngineSettings, LUAN17, ModelLevel, STROKE_GROUP};
+use super::settings::{EngineSettings, LUAN17, ModelLevel};
 use super::shelf::{Shelf, TableMethod};
 use super::tables::{Shared, TableRegistry};
 use super::{EngineSession, im};
@@ -53,9 +53,9 @@ use crate::table::{
     KeyLabels, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
     TablePredictor, TableSession, TableUser,
 };
-use crate::text::{Text, lossy, u16s};
+use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
-use crate::user::{Entry, UserModel, UserScorer, word_lists};
+use crate::user::{Entry, UserModel, UserScorer, habit_counts, word_lists};
 use std::cell::OnceCell;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -248,7 +248,6 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     o.auto_select = t.auto_select.unwrap_or(o.auto_select);
     o.top_on_next = t.top_on_next.unwrap_or(o.top_on_next);
     o.hint = t.hint.unwrap_or(o.hint);
-    o.order_by_use = t.order_by_use.unwrap_or(o.order_by_use);
     let labels = t.key_labels.as_deref().and_then(|k| match k {
         "None" => Some(KeyLabels::None),
         "Names" => Some(KeyLabels::Names),
@@ -258,7 +257,6 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     if let Some(l) = labels.filter(|_| o.roots.is_some()) {
         o.key_labels = l;
     }
-    o.offer_words = t.offer_words.unwrap_or(o.offer_words);
     o
 }
 
@@ -272,13 +270,12 @@ fn table<'d>(
 ) -> Result<Option<Box<dyn EngineSession + 'd>>, LoadError> {
     let Some((im, method)) = s.table_method_of(listed) else { return Ok(None) };
     let Some(shelf) = parts.assets.shelf() else { return Ok(None) };
-    let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut())? else { return Ok(None) };
+    let reading_of = |t: &[u16]| pinyin_of(&parts.assets, t);
+    let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut(), &reading_of)? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
-    // nothing offered to remember where nothing is learned
     let mut options = table_options(method, s);
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
-    options.offer_words = options.offer_words && habits;
     // 五笔拼音 mixes pinyin in, no lookup; made on first lookup: most tables never do
     let look_up: Option<Box<dyn Session + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
         None
@@ -307,14 +304,21 @@ fn table<'d>(
     let session = TableSession::new(t.dictionary.clone(), p);
     let kind = kinds::table(&u16s(im));
     let read = table_read(im, s, parts, home, shelf, t.dictionary.clone(), kind.clone());
-    let learner = parts.learner.clone();
-    // under its code, as the table blocks its own
+    let (lexicon, learner, assets) = (parts.lexicon.clone(), parts.learner.clone(), parts.assets.clone());
+    // a word everywhere, a character under its code, as the table blocks its own
     let block_other: BlockOther<'d> = Box::new(move |r: &GlideReading, act| {
+        let reading = if code_point_count(&r.word) > 1 { pinyin_of(&assets, &r.word) } else { None };
+        if let Some(e) = reading.and_then(|p| habit_counts::entry(&r.word, &p)) {
+            if act {
+                lexicon.borrow_mut().block_text(&e, &mut learner.borrow_mut());
+            }
+            return Some(BlockScope::Everywhere);
+        }
         if act {
             let code = Code::new(kind.clone(), r.keys.clone());
             learner.borrow_mut().habits().block_under(&code, &r.word, true);
         }
-        true
+        Some(BlockScope::UnderCode)
     });
     // a glide after a typed code picks its first candidate: the next code is the glide's
     let g = GlideSession::new(session, Action::Pick(0), read).blocked(coarse_held_back(parts)).block_other(block_other);
@@ -378,10 +382,12 @@ impl TableGlideUser for TableGlideBy<'_, '_> {
         self.language.user.with(|u| u.is_some_and(|u| u.typed_text(text)))
     }
 
-    // only the table's own code blocks (a pinyin block hides none of them), plus 生僻字屏蔽 everywhere
+    // the table's own code blocks, and 生僻字屏蔽 and the words blocked everywhere
     fn blocked(&self, code: &[u16], text: &[u16]) -> bool {
         let under = Code::new(self.kind.to_vec(), code.to_vec());
-        self.habits.blocked_under(&under).contains(text) || (self.language.held)(text)
+        self.habits.blocked_under(&under).contains(text)
+            || (self.language.held)(text)
+            || code_point_count(text) >= 2 && self.language.user.with(|u| u.is_some_and(|u| u.blocks_text(text)))
     }
 }
 
@@ -414,11 +420,13 @@ fn table_language<'d>(
         let id = index.find(t);
         if id == NO_WORD { None } else { readings.make(Text::new(), user).reading(id) }
     });
+    let a = parts.assets.clone();
+    l.pinyin = Box::new(move |t| pinyin_of(&a, t));
     l.predictor = s.prediction.then(|| predictor(parts.coarse()));
     l.reranker = assets.picker(s.model_level.min(ModelLevel::Medium), false);
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     l.block = Some(Box::new(move |e: &Entry| {
-        lexicon.borrow_mut().block_all(std::slice::from_ref(e), &mut learner.borrow_mut());
+        lexicon.borrow_mut().block_text(e, &mut learner.borrow_mut());
     }));
     let gate = parts.lexicon.borrow_mut().gate();
     let mut learner = parts.learner.borrow_mut();
@@ -464,7 +472,7 @@ fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
     p.built_in_phrases = false;
     p.long_phrases = false;
     p.clock = parts.clock.clone();
-    p.block = Some(block_with(parts));
+    p.block = Some(block_with(parts, |_, e| vec![e.clone()]));
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     let mut learner = parts.learner.borrow_mut();
@@ -600,14 +608,8 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
     let shelf = assets.shelf()?;
     let home = parts.session_user();
     let coarse = parts.coarse();
-    let own = s.tables.get(STROKE_GROUP);
     let mut learner = parts.learner.borrow_mut();
-    let options = StrokeOptions {
-        page_size: s.page_size as usize,
-        order_by_use: own.and_then(|t| t.order_by_use).unwrap_or(true),
-        offer_words: own.and_then(|t| t.offer_words).unwrap_or(true) && learner.use_habits,
-        space_picks_prediction: s.space_picks_prediction,
-    };
+    let options = StrokeOptions { page_size: s.page_size as usize, space_picks_prediction: s.space_picks_prediction };
     let open = learner.habits();
     let forgets = open.clone();
     let gate = parts.lexicon.borrow_mut().gate();
@@ -625,7 +627,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         coarse,
         habits: learner.habits_now(),
         kind: kinds::table(&u16s(lookup::BLOCK_TABLE)),
-        block: Some(block_with(parts)),
+        block: Some(block_with(parts, |m, e| m.however_read(e))),
         forgotten: Box::new(move |t| forgets.forget(t)),
         // the record's own, not the session's habits: habits off keeps the blocks
         blocked_under: Some(Box::new(move |c| open.blocked_under(c))),
@@ -634,7 +636,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
             let simplify = parts.simplify();
             Box::new(move |t| simplify(t))
         },
-        reading_of: Box::new(move |w| pinyin_of(&a, w).map(|r| super::lexicon::apostrophed(&r))),
+        reading_of: Box::new(move |w| pinyin_of(&a, w)),
         clock: parts.clock.clone(),
         // `addedNow`: none while habits are off
         added_texts: Box::new(move || if habits_on { lex.borrow().added_texts() } else { Vec::new() }),
@@ -732,14 +734,10 @@ fn handwriting_session<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Handwriting
     p.held = Rc::new(move |t| gate.holds(t));
     p.reranker = assets.picker(s.model_level.min(ModelLevel::Medium), false);
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
-    p.block = Some(Box::new(move |m: Option<&mut UserModel<'d>>, e: &Entry| {
-        let entries = [e.clone()];
-        lexicon.borrow_mut().list_blocked(&entries);
-        if let Some(m) = m {
-            m.block(e);
-        }
-        lexicon.borrow().block_homes(&entries);
-        learner.borrow_mut().unpin_everywhere(std::slice::from_ref(&e.text));
+    let mut block = block_with(parts, |m, e| m.however_read(e));
+    p.block = Some(Box::new(move |m: Option<&mut UserModel<'d>>, e: &Entry| match m {
+        Some(m) => block(m, e),
+        None => lexicon.borrow_mut().block_text(e, &mut learner.borrow_mut()),
     }));
     let learner = parts.learner.clone();
     p.forgotten = Box::new(move |t| learner.borrow_mut().habits().forget(t));
@@ -868,11 +866,11 @@ fn held_back(s: &mut Box<dyn EngineSession + '_>, r: &GlideReading) {
 fn block_other_reading<'d>(parts: &Parts<'d>) -> BlockOther<'d> {
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     Box::new(move |r: &GlideReading, act| {
-        let Some(e) = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin)) else { return false };
+        let e = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin))?;
         if act {
             lexicon.borrow_mut().block_all(&[e], &mut learner.borrow_mut());
         }
-        true
+        Some(BlockScope::Everywhere)
     })
 }
 
@@ -1043,7 +1041,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
         p.symbols = Box::new(move |w: &str| a.symbols_of(w));
     }
     p.chaizi = spec.chaizi;
-    p.block = Some(block_with(parts));
+    p.block = Some(block_with(parts, |_, e| vec![e.clone()]));
     let added: HashSet<Text> = if habits { lexicon.added_texts().into_iter().collect() } else { HashSet::new() };
     let lex = parts.lexicon.clone();
     p.added_words = if habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
@@ -1062,13 +1060,16 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
 // the session's `block`, as PinyinSession takes it
 type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
 
-// `lexicon::block`: the lent model blocked by the session's call, the other at home, the lists and pins
-fn block_with<'d>(parts: &Parts<'d>) -> BlockWith<'d> {
+// `lexicon::block`: the lent model blocked by the session's call, the other at home, the lists and pins; [blocked]:
+// the entries that go with the one named, itself among them
+fn block_with<'d>(parts: &Parts<'d>, blocked: impl Fn(&UserModel<'d>, &Entry) -> Vec<Entry> + 'd) -> BlockWith<'d> {
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     Box::new(move |m: &mut UserModel<'d>, e: &Entry| {
-        let entries = [e.clone()];
+        let entries = blocked(m, e);
         lexicon.borrow_mut().list_blocked(&entries);
-        m.block(e);
+        for e in &entries {
+            m.block(e);
+        }
         lexicon.borrow().block_homes(&entries);
         learner.borrow_mut().unpin_everywhere(std::slice::from_ref(&e.text));
     })

@@ -22,8 +22,8 @@ pub type Read<'d> = Box<dyn FnMut(&GlidePath, usize) -> Vec<GlideReading> + 'd>;
 /// is Kotlin's `first`, read only if needed.
 pub type HeldBack<'d, S> = Box<dyn FnMut(&mut S, &GlideReading) + 'd>;
 
-/// `blockOther`: whether another reading's word can be blocked; with `true`, blocks it.
-pub type BlockOther<'d> = Box<dyn FnMut(&GlideReading, bool) -> bool + 'd>;
+/// `blockOther`: where another reading's word can be blocked, None where it cannot; with `true`, blocks it.
+pub type BlockOther<'d> = Box<dyn FnMut(&GlideReading, bool) -> Option<BlockScope> + 'd>;
 
 /// `blocked`: words never typed by a glide (生僻字屏蔽).
 pub type Withheld<'d> = Box<dyn Fn(&[u16]) -> bool + 'd>;
@@ -270,13 +270,18 @@ impl<'d, S: Session> GlideSession<'d, S> {
         shown
     }
 
+    fn other_scope(&mut self, at: usize) -> Option<BlockScope> {
+        let reading = &self.others[at];
+        self.block_other.as_mut().and_then(|b| b(reading, false))
+    }
+
     fn block_other_reading(&mut self, at: usize) -> Snapshot {
         if !self.session.learning() {
             return self.unchanged();
         }
         let reading = self.others[at].clone();
         let Some(block) = self.block_other.as_mut() else { return self.unchanged() };
-        if !block(&reading, true) {
+        if block(&reading, true).is_none() {
             return self.unchanged();
         }
         // gone for good from this glide's others: undoing the block shows it from the next glide
@@ -398,9 +403,7 @@ impl<S: Session> Session for GlideSession<'_, S> {
 
     fn offers(&mut self, index: i32) -> Offers {
         let Some(at) = self.other(index) else { return self.session.offers(self.inner(index)) };
-        let reading = self.others[at].clone();
-        let blocks = self.session.learning() && self.block_other.as_mut().is_some_and(|b| b(&reading, false));
-        if blocks { Offers::of(Offer::Block) } else { Offers::NONE }
+        if self.session.learning() && self.other_scope(at).is_some() { Offers::of(Offer::Block) } else { Offers::NONE }
     }
 
     fn why(&mut self, index: i32) -> Option<Why> {
@@ -416,7 +419,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
-        if self.other(index).is_some() { None } else { self.session.block_scope(self.inner(index)) }
+        match self.other(index) {
+            Some(at) => self.other_scope(at),
+            None => self.session.block_scope(self.inner(index)),
+        }
     }
 
     fn reread(&mut self) -> Option<Snapshot> {

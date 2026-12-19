@@ -1,4 +1,4 @@
-//! 英文词库 and 恢复码表顺序 for ArkTS, on the keyboard's engine, which alone holds the learning; the app asks through
+//! 英文词库 for ArkTS, on the keyboard's engine, which alone holds the learning; the app asks through
 //! the settings (common/Words.ets).
 
 use crate::ohos::{Engine, failed};
@@ -44,11 +44,5 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn restore_english_correction(&self, texts: Vec<String>) -> Result<()> {
         self.typist.restore_english_correction(&texts).map_err(failed)
-    }
-
-    /// 恢复码表顺序 of [im]; false where it was not done.
-    #[napi(catch_unwind)]
-    pub fn reset_table_order(&self, im: String) -> Result<bool> {
-        self.typist.reset_table_order(&im).map_err(failed)
     }
 }

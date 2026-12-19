@@ -86,6 +86,15 @@ interface TypingApi {
     /** False where none show; the 联想 setting stays. */
     suspend fun dropPredictions(): Boolean
 
+    /**
+     * Whether to say that the candidates of the input method in use follow the user's picks since the upgrade from
+     * 0.7.3: only where they ordered otherwise before, never in a password or incognito field.
+     */
+    suspend fun orderNoticeDue(): Boolean
+
+    /** It was said, and is due nowhere again. */
+    suspend fun orderNoticeTold()
+
     /** Null with nothing typed. */
     suspend fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
 
@@ -143,15 +152,6 @@ interface TypingApi {
 
     /** False where the input method does not glide, cannot load or cannot read the path. */
     suspend fun offerGlide(glide: Glide): Boolean
-
-    /** A table's offered word tapped: word [index] of offer [id], [before] the field's text before the cursor as tapped. */
-    suspend fun rememberWord(id: Int, index: Int, before: String)
-
-    /** The notice's 撤销 of [rememberWord]: [text] unsaved from [code] and its commit taken back. */
-    suspend fun unrememberWord(text: String, code: String)
-
-    /** Offer [id] stayed up on the notice strip long enough to read (WordOfferGate.SEEN_MS): one never seen is offered again. */
-    suspend fun offerShown(id: Int)
 
     suspend fun tableKeys(im: String): Set<Char>
 }

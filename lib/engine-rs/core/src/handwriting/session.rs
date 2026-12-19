@@ -528,7 +528,7 @@ impl<'d> HandwritingSession<'d> {
                 let text = if last { last_character(&sentence.text).to_vec() } else { chars[i].clone() };
                 let how = if last && index > 0 { Row::HOW_PICKED } else { Row::HOW_FIRST };
                 let shown = if last { first.clone() } else { text.clone() };
-                Pick { keys, text, how, shown, own: false }
+                Pick { keys, text, how, shown, own: false, prev: Text::new() }
             })
             .collect();
         // each word at its dictionary-likeliest reading, so a non-word sentence put in twice becomes the user's word;

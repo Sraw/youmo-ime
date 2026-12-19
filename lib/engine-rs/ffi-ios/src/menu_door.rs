@@ -64,6 +64,12 @@ impl Keyboard {
         self.typist().move_cursor(at).map(Into::into).map_err(failed)
     }
 
+    /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade
+    /// ([Typist::take_order_notice]).
+    pub fn take_order_notice(&self, learning: bool) -> Result<bool, TypingError> {
+        self.typist().take_order_notice(learning).map_err(failed)
+    }
+
     /// 联想's ×.
     pub fn drop_predictions(&self) -> Result<KeyReply, TypingError> {
         self.typist().drop_predictions().map(Into::into).map_err(failed)

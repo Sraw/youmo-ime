@@ -287,18 +287,6 @@ class FakeHostApi : HostApi {
 
     val glides: MutableList<Glide> = CopyOnWriteArrayList()
 
-    override suspend fun rememberWord(id: Int, index: Int, before: String) {
-        calls += "rememberWord($id, $index, $before)"
-    }
-
-    override suspend fun unrememberWord(text: String, code: String) {
-        calls += "unrememberWord($text, $code)"
-    }
-
-    override suspend fun offerShown(id: Int) {
-        calls += "offerShown($id)"
-    }
-
     override suspend fun offerGlide(glide: Glide): Boolean {
         calls += "offerGlide"
         glides += glide
@@ -354,6 +342,16 @@ class FakeHostApi : HostApi {
 
     override suspend fun reset(drop: Boolean) {
         calls += if (drop) "reset(drop)" else "reset()"
+    }
+
+    /** [orderNoticeDue]'s answer till it is told. */
+    @Volatile
+    var orderNotice = false
+
+    override suspend fun orderNoticeDue() = orderNotice
+
+    override suspend fun orderNoticeTold() {
+        orderNotice = false
     }
 
     override suspend fun dropPredictions(): Boolean {

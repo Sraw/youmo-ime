@@ -10,7 +10,6 @@ use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::RECALL;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, own_of};
-use youmo_engine::session::{OfferedWord, WordOffer};
 use youmo_engine::text::{Text, u16s};
 
 use crate::ModuleEvent;
@@ -286,18 +285,6 @@ impl RouterHost for Sv<'_, '_> {
 
     fn update_panel(&mut self, ic: &mut InputContext) {
         self.s.pipeline.mark(ic.uid);
-    }
-
-    fn word_offer(&mut self, ic: &InputContext, offer: Option<WordOffer>) {
-        if self.active == Some(ic.uid) {
-            self.s.events.push(HostEvent::WordOffer(offer));
-        }
-    }
-
-    fn word_remembered(&mut self, ic: &InputContext, word: OfferedWord) {
-        if self.active == Some(ic.uid) {
-            self.s.events.push(HostEvent::WordRemembered(word));
-        }
     }
 
     fn punctuation_candidates(&mut self, unicode: i32) -> Option<Vec<Text>> {
@@ -1051,6 +1038,23 @@ impl<'e> HostCore<'e> {
             Some(uid) => self.contexts.input_method_of(uid),
             None => self.contexts.group.input_methods.first().cloned().unwrap_or_default(),
         }
+    }
+
+    /// Whether to tell the user now that the candidates of the input method in use follow their picks since the upgrade
+    /// from 0.7.3, which is said once ([Self::order_notice_told]): never in a password or incognito field, whose user it
+    /// waits for elsewhere.
+    pub fn order_notice_due(&mut self) -> bool {
+        let Some(uid) = self.focused_active() else { return false };
+        if self.contexts.get(uid).is_none_or(|c| c.has(Capability::PASSWORD_OR_SENSITIVE)) {
+            return false;
+        }
+        let im = self.contexts.input_method_of(uid);
+        self.s.engine.order_notice_due(&im)
+    }
+
+    /// The notice was shown, whatever field and input method are in use by now.
+    pub fn order_notice_told(&mut self) {
+        self.s.engine.order_notice_told();
     }
 
     /// [text] filtered as the active context shows a candidate (繁體: chttrans).

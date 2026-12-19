@@ -5,10 +5,9 @@ use super::dictionary::TableDictionary;
 use super::language::TableLanguage;
 use super::look_up::{Looked, PinyinLookUp};
 use super::merged::Item;
-use super::offer_code::table_code;
 use super::options::TableOptions;
 use super::ranking::{Env, Ranking};
-use super::saved::{SavedPhrases, Tapped};
+use super::saved::SavedPhrases;
 use super::shared::SharedWords;
 use super::slips::{SlipCosts, SlipHooks, TableSlips};
 use crate::learn::keyed_rows::{self, Pick};
@@ -20,7 +19,8 @@ use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
 use crate::session::predictions::Predictions;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
-use crate::session::table_word_offers::{Boundaries, TableWordOffers};
+use crate::session::table_run::{TableRun, Typed};
+use crate::session::table_run_words::{self, Found};
 use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
@@ -55,7 +55,7 @@ pub struct TableParts<'d> {
 /// A table input method (`table/TableSession.kt`: 五笔, 仓颉 ...), ranked as libime does; with autoSelect a lone
 /// whole-code candidate commits itself, and a key past the longest code or leading nowhere commits the first shown
 /// (顶字). The pinyin key, or every letter while 拼 is on, hands keys to a [PinyinLookUp]. 重码 are ordered by the
-/// models with 调频, then by habits; commits are learned under the keys alone.
+/// models, then by habits; commits are learned under the keys alone.
 pub struct TableSession<'d> {
     pub(super) table: Rc<TableDictionary<'d>>,
     pub(super) options: TableOptions,
@@ -77,11 +77,9 @@ pub struct TableSession<'d> {
     pub(super) predictions: Predictions,
     predictor_after: Text,
     journal: FieldJournal,
-    words: TableWordOffers,
-    remembered: Option<Tapped>,
-    // the field's text reads: a tap is checked against it
-    reads_field: bool,
-    space_taken: bool,
+    words: TableRun,
+    // the commit this action's text was learned as
+    written_by: Option<i64>,
     predictions_at: i64,
     space_picked: bool,
     pub(super) ranked: Ranks,
@@ -100,8 +98,7 @@ fn identity(t: &[u16]) -> Text {
 impl<'d> TableSession<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, p: TableParts<'d>) -> Self {
         let labels = p.options.selection_keys.clone();
-        let mut journal = FieldJournal::default();
-        journal.tells = true;
+        let journal = FieldJournal::default();
         TableSession {
             table,
             pager: Pager::new(p.options.page_size as i32),
@@ -122,10 +119,8 @@ impl<'d> TableSession<'d> {
             predictions: Predictions::default(),
             predictor_after: Text::new(),
             journal,
-            words: TableWordOffers::new(),
-            remembered: None,
-            reads_field: true,
-            space_taken: false,
+            words: TableRun::default(),
+            written_by: None,
             predictions_at: 0,
             space_picked: false,
             ranked: Ranks::new(),
@@ -188,18 +183,14 @@ impl<'d> TableSession<'d> {
         self.look_up.as_mut().expect("a lookup")
     }
 
-    // the journal with the record it writes, the commits it took back told to the offers after
+    // the journal with the record it writes
     fn journaled<T>(&mut self, f: impl FnOnce(&mut FieldJournal, &Record) -> T) -> T {
         let h = self.habits();
         let simplify: &dyn Fn(&[u16]) -> Text = match &self.language {
             Some(l) => &*l.simplify,
             None => &identity,
         };
-        let out = f(&mut self.journal, &Record { habits: &*h, simplify });
-        for c in std::mem::take(&mut self.journal.undone) {
-            self.undone(&c);
-        }
-        out
+        f(&mut self.journal, &Record { habits: &*h, simplify })
     }
 
     // the predictions with what they read, the predictor's last word kept
@@ -236,7 +227,7 @@ impl<'d> TableSession<'d> {
         }
     }
 
-    fn word_before(&mut self) -> Text {
+    pub(super) fn word_before(&mut self) -> Text {
         self.predicting(|p, parts, _| p.word_before(parts))
     }
 
@@ -252,6 +243,7 @@ impl<'d> TableSession<'d> {
     // `wrote`: put in, then journaled
     fn wrote(&mut self, text: &[u16], entry: Option<Entry>, commit: Option<Commit>) {
         self.wrote_text(text, entry);
+        self.written_by = commit.as_ref().map(|c| c.seq);
         let learning = self.learning;
         self.journaled(|j, r| j.committed(r, text, commit, learning, None));
     }
@@ -277,124 +269,75 @@ impl TableLanguageView<'_, '_> {
     }
 }
 
-// the offers of words typed a character at a time, and the emoji after a self-commit
+// the words of runs typed a character at a time, and the emoji after a self-commit
 impl<'d> TableSession<'d> {
-    fn offers_words(&self) -> bool {
-        self.options.offer_words && self.learning && self.habits().learns() && self.language.is_some()
-    }
-
-    // what the run offers as [action] made [s]
-    fn offered(&mut self, action: &Action, s: Snapshot, verified: bool) -> Snapshot {
-        if self.space_taken {
-            return Snapshot { word_offer: self.words.offer.clone(), ..s };
-        }
-        if let Action::Context(c) = action {
-            self.reads_field = c.said || !c.before.is_empty();
-        }
+    // the run [action] went on or ended, learned from as it ends
+    fn ran(&mut self, action: &Action, s: Snapshot, verified: bool) -> Snapshot {
         let composing = !self.input_empty();
-        if self.words.followed(action, &s, verified, composing) {
-            self.remembered = None;
+        self.words.followed(action, &s, verified, composing, self.written_by);
+        if let Some(run) = self.words.ended.take() {
+            self.learn_run(&run);
         }
-        let due = !s.commit.is_empty()
-            && s.preedit.is_empty()
-            && s.handled
-            && !self.looking_up()
-            && self.offers_words()
-            && self.reads_field;
-        if !due {
-            return s;
-        }
-        Snapshot { word_offer: self.make_offer(), ..s }
+        s
     }
 
-    fn make_offer(&mut self) -> Option<crate::session::WordOffer> {
-        let (table, options, saved, shared) = (&*self.table, &self.options, &*self.saved, &*self.shared);
-        let language = self.language.as_ref();
-        let kind = self.kind();
-        let blocked = |code: &[u16], text: &[u16]| {
-            let under = language.map(|l| (l.blocked_under)(&Code::new(kind.clone(), code.to_vec())));
-            under.is_some_and(|u| u.contains(text)) || shared.blocked(text)
-        };
-        let code_of = |text: &[u16]| table_code(table, options, saved, &blocked, text);
-        let boundaries = language.map(|l| move |t: &[u16]| l.words.boundaries(t));
-        let b: Option<Boundaries> = boundaries.as_ref().map(|f| f as Boundaries);
-        self.words.offer(b, &mut |t| code_of(t))
-    }
-
-    // the offer's word tapped: the characters it was typed as are taken back and it is committed whole
-    fn remember(&mut self, id: i32, index: i32, before: &[u16]) -> Snapshot {
-        let word = self
-            .words
-            .offer
-            .as_ref()
-            .filter(|o| o.id == id)
-            .and_then(|o| usize::try_from(index).ok().and_then(|i| o.words.get(i)).cloned());
-        self.words.end();
-        let idle = self.input_empty() && !self.looking_up();
-        let Some(word) = word.filter(|_| self.learning && idle) else { return self.snapshot(Text::new(), true) };
-        let n = code_point_count(&word.text);
-        let whole = self.journaled(|j, r| j.last_whole(r, n)).map(|w| w.concat());
-        if whole != Some(self.simplify(&word.text)) || !before.ends_with(&word.text) {
-            return self.snapshot(Text::new(), true);
-        }
-        if !self.saved.remember(&word.code, &word.text) {
-            return self.snapshot(Text::new(), true);
-        }
-        let learning = self.learning;
-        self.predictions.go_on_from(&before[..before.len() - word.text.len()], learning);
-        let table = &*self.table;
-        let first =
-            table.matches(&word.code, None).into_iter().find(|&i| table.code(i) == word.code).map(|i| table.text(i));
+    // the run's words learned as if each were picked by its code: the first time the user's (or, the table's, used),
+    // then up a place a time
+    fn learn_run(&mut self, run: &[Typed]) {
         let h = self.habits();
-        let commit = if h.learns() {
-            let pick = Pick {
-                keys: word.code.clone(),
-                text: word.text.clone(),
-                how: b'B' as u16,
-                shown: first.unwrap_or_default(),
-                own: false,
-            };
-            let whole = [Word::new(self.simplify(&word.text), Text::new())];
-            let prev = self.word_before();
-            h.record(keyed_rows::of(&self.kind(), &[pick], &whole, &prev, Row::DICTIONARY), &[])
-        } else {
-            None
+        if !self.learning || !h.learns() || self.table.rules.is_empty() {
+            return;
+        }
+        let Some(l) = self.language.as_ref() else { return };
+        let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
+        let ends = l.words.boundaries(&chars.concat());
+        for (found, before, after, at) in table_run_words::found(&chars, &ends) {
+            let (Found::Word(word) | Found::Stretch(word)) = &found;
+            if h.buried(word) || self.shared.blocked(word) {
+                continue;
+            }
+            let mine = h.mine_order(word) >= 0;
+            if matches!(found, Found::Stretch(_)) && !mine {
+                let Some(l) = self.language.as_ref() else { return };
+                let log_prob = |t: &[u16]| l.words.log_prob_after(t, &[]);
+                let held = !table_run_words::function_edged(word)
+                    && table_run_words::cohesive(word, &before, &after, log_prob);
+                if !held || !self.saved.staged_seen(word, &before, &after) {
+                    continue;
+                }
+            }
+            self.learn_word(word, mine, &before, run[at].iter().rev().find_map(|c| c.1));
+        }
+    }
+
+    // [by]: the commit that wrote the word's end, deleted with which it is taken back
+    fn learn_word(&mut self, word: &[u16], mine: bool, prev: &[u16], by: Option<i64>) {
+        let table = &*self.table;
+        let Some(full) = table.encode(word).filter(|c| c.len() == table.max_length) else { return };
+        let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, word));
+        let code = listed.unwrap_or(&full).to_vec();
+        let kind = self.kind();
+        let Some(l) = self.language.as_ref() else { return };
+        if (l.blocked_under)(&Code::new(kind.clone(), code.clone())).contains(word) {
+            return;
+        }
+        let h = self.habits();
+        if listed.is_none() && !mine {
+            if let Some(reading) = (l.pinyin)(word) {
+                h.make_mine_of_run(word, &reading, by);
+            }
+            return;
+        }
+        let shown = table.matches(&code, None).into_iter().find(|&i| table.code(i) == code).map(|i| table.text(i));
+        let pick = Pick {
+            keys: code,
+            text: word.to_vec(),
+            how: Row::HOW_PICKED,
+            shown: shown.unwrap_or_default(),
+            own: false,
+            prev: prev.to_vec(),
         };
-        self.journaled(|j, r| j.merge(r, n, &word.text, commit.clone()));
-        let entry = self.language.as_ref().and_then(|l| l.entry_of(&word.text, true));
-        self.wrote_text(&word.text, entry);
-        let tapped = Tapped { text: word.text.clone(), code: word.code.clone(), commit };
-        self.remembered = Some(tapped.clone());
-        self.saved.set_tapped(Some(tapped));
-        self.predict();
-        let s = self.snapshot(word.text.clone(), true);
-        Snapshot { delete_before: n as i32, remembered: Some(word), ..s }
-    }
-
-    // the notice's 撤销: the word unsaved and its commit taken back, its text left
-    fn unremember(&mut self, text: &[u16], code: &[u16]) -> Snapshot {
-        let r = self.saved.tapped().filter(|t| t.text == text && t.code == code);
-        self.saved.forget(code, text);
-        if let Some(c) = r.as_ref().and_then(|r| r.commit.clone()) {
-            self.journaled(|j, rec| j.take_back(rec, &c));
-        }
-        if self.remembered == r {
-            self.remembered = None;
-        }
-        self.saved.set_tapped(None);
-        if !self.input_empty() {
-            self.update();
-        }
-        self.snapshot(Text::new(), true)
-    }
-
-    // `undone`: the remembered word deleted whole right after: unsaved with its commit
-    fn undone(&mut self, commit: &Commit) {
-        let Some(r) = self.remembered.take_if(|r| r.commit.as_ref() == Some(commit)) else { return };
-        self.saved.forget(&r.code, &r.text);
-        if self.saved.tapped().as_ref() == Some(&r) {
-            self.saved.set_tapped(None);
-        }
+        h.record_of_run(keyed_rows::of(&kind, &[pick], &[], prev, Row::DICTIONARY), by);
     }
 
     // a self-committed word's emoji are offered first after it
@@ -426,6 +369,7 @@ impl<'d> TableSession<'d> {
                 return self.snapshot(Text::new(), true);
             };
             let (picked, learning) = (self.predictions.picked.clone(), self.learning);
+            self.written_by = picked.as_ref().map(|c| c.seq);
             self.journaled(|j, r| j.committed(r, &text, picked, learning, None));
             self.self_emoji.clear();
             self.pager.reset();
@@ -478,17 +422,6 @@ impl<'d> TableSession<'d> {
         s
     }
 
-    // a tap off the bar that wrote is no space that took a prediction nor a self-commit
-    fn tapped(&mut self, s: Snapshot, was: Option<Vec<Text>>) -> Snapshot {
-        if !s.commit.is_empty() {
-            self.space_picked = false;
-            self.committed_itself_at = None;
-        }
-        let now = self.uptime();
-        self.new_round(was, now);
-        s
-    }
-
     fn shown_texts(&self) -> Option<Vec<Text>> {
         (self.options.space_picks_prediction && self.offering()).then(|| self.offered_texts())
     }
@@ -522,7 +455,6 @@ impl<'d> TableSession<'d> {
         let learning = self.learning;
         self.journaled(|j, r| j.before(r, action, learning));
         let taken = matches!(action, Action::Key { char, .. } if self.takes_space(*char));
-        self.space_taken = taken;
         self.committed_itself_at = None;
         if taken {
             return self.snapshot(Text::new(), true);
@@ -1058,12 +990,10 @@ impl<'d> TableSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         let h = self.habits();
-        if self.saved.forget(&item.code, &item.text) {
-            // the same text from pinyin's words would still show here: blocked under this code alone
-            if self.shared.words(&item.code).iter().any(|(_, t)| *t == item.text) {
-                h.block_under(&self.keyed(&item.code), &item.text, true);
-            }
-        } else if item.in_table() {
+        if !item.in_table() {
+            // one copy of the user's words: gone from every input, and not learned back
+            h.forget(&item.text);
+        } else {
             // this code's order alone: what pinyin learned of the text is pinyin's to forget
             h.forget_under(&self.keyed(&self.input), &item.text);
         }
@@ -1081,6 +1011,12 @@ impl<'d> TableSession<'d> {
         if item.as_text() || !self.offers_of(&item, false).has(Offer::Block) {
             return self.snapshot(Text::new(), true);
         }
+        if let Some(e) = self.blocked_everywhere(&item.text) {
+            if let Some(b) = self.language.as_ref().and_then(|l| l.block.as_ref()) {
+                b(&e);
+            }
+            return self.ranked_again();
+        }
         let code = self.keyed(&self.input);
         let h = self.habits();
         // the block wins: a pin of it would show it all the same
@@ -1089,6 +1025,13 @@ impl<'d> TableSession<'d> {
         }
         h.block_under(&code, &item.text, true);
         self.ranked_again()
+    }
+
+    // a word's block is the one every input method has; None for a character or a text that cannot be read, blocked
+    // under the code alone
+    fn blocked_everywhere(&self, text: &[u16]) -> Option<Entry> {
+        let l = self.language.as_ref().filter(|l| l.block.is_some())?;
+        if self.shared.blockable(text) { l.blocked_entry(text) } else { None }
     }
 
     fn pin(&mut self, index: i32, on: bool) -> Snapshot {
@@ -1165,9 +1108,9 @@ impl<'d> TableSession<'d> {
         let h = self.habits();
         let here = self.keyed(&self.input);
         let learned = if item.in_table() {
-            self.options.order_by_use && h.knows_under(&here, &item.text)
+            h.knows_under(&here, &item.text)
         } else {
-            self.saved.is_saved(&item.code, &item.text)
+            self.saved.is_saved(&item.code, &item.text) || h.mine_order(&item.text) >= 0
         };
         let keeps = h.learns() && !self.wild();
         offer_rules::offers_demoting(
@@ -1198,7 +1141,15 @@ impl<'d> TableSession<'d> {
         let h = self.habits();
         let commit = if h.learns() {
             let how = if item.text == first { b'A' } else { b'B' } as u16;
-            let pick = Pick { keys: typed, text: item.text.clone(), how, shown: first, own: item.text == own };
+            let prev = self.word_before();
+            let pick = Pick {
+                keys: typed,
+                text: item.text.clone(),
+                how,
+                shown: first,
+                own: item.text == own,
+                prev: prev.clone(),
+            };
             let picks = if wild { Vec::new() } else { vec![pick] };
             // an import put in twice is the user's own wherever it was typed
             let imported = if item.in_table() {
@@ -1214,7 +1165,6 @@ impl<'d> TableSession<'d> {
                 None => Word::new(self.simplify(&item.text), Text::new()),
             };
             let origin = if imported.is_some() { Row::IMPORTED } else { Row::DICTIONARY };
-            let prev = self.word_before();
             h.record(keyed_rows::of(&self.kind(), &picks, &[word], &prev, origin), &[])
         } else {
             None
@@ -1318,25 +1268,10 @@ impl<'d> TableSession<'d> {
 
 impl Session for TableSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
-        self.space_taken = false;
-        let s = match action {
-            Action::Remember { id, index, before } => {
-                let was = self.shown_texts();
-                let s = self.remember(*id, *index, before);
-                self.tapped(s, was)
-            }
-            Action::Unremember { text, code } => self.unremember(text, code),
-            Action::OfferShown(id) => {
-                let s = self.snapshot(Text::new(), true);
-                self.words.shown(*id);
-                Snapshot { word_offer: self.words.offer.clone(), ..s }
-            }
-            _ => {
-                let verified = self.journal.journal.verified();
-                let s = self.space_apply(action);
-                self.offered(action, s, verified)
-            }
-        };
+        let verified = self.journal.journal.verified();
+        self.written_by = None;
+        let s = self.space_apply(action);
+        let s = self.ran(action, s, verified);
         self.marked(s)
     }
 
@@ -1367,6 +1302,13 @@ impl Session for TableSession<'_> {
     }
 
     fn set_learning(&mut self, on: bool) {
+        // a run is learned from by the field it was typed in, never by the one focused as it ends
+        if on != self.learning {
+            self.words.end();
+            if let Some(run) = self.words.ended.take() {
+                self.learn_run(&run);
+            }
+        }
         self.learning = on;
         if let Some(l) = self.look_up.as_mut() {
             l.set_learning(on);
@@ -1443,8 +1385,12 @@ impl Session for TableSession<'_> {
         if self.looking_up() { self.look().reading_of(index) } else { None }
     }
 
-    fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
-        if self.looking_up() { self.look().block_scope() } else { None }
+    fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
+        if self.looking_up() {
+            return self.look().block_scope();
+        }
+        let item = self.at(index).filter(|i| !self.offering() && !i.as_text())?;
+        self.blocked_everywhere(&item.text).map(|_| BlockScope::Everywhere)
     }
 
     fn reread(&mut self) -> Option<Snapshot> {

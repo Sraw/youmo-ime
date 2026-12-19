@@ -21,8 +21,34 @@ pub fn readings(
     texts: &BTreeSet<Text>,
     stray_first: bool,
 ) -> BTreeMap<Text, Vec<i32>> {
-    let mut best = BTreeMap::new();
-    let Some(deepest) = texts.iter().map(|t| code_point_count(t)).max() else { return best };
+    let mut best: BTreeMap<Text, Vec<i32>> = BTreeMap::new();
+    let mut weights: HashMap<Text, f32> = HashMap::new();
+    each_reading(dictionary, vocabulary, texts, stray_first, &mut |text, weight, path| {
+        if weight > *weights.get(&text).unwrap_or(&f32::NEG_INFINITY) {
+            weights.insert(text.clone(), weight);
+            best.insert(text, path.to_vec());
+        }
+    });
+    best
+}
+
+/// Every reading the dictionary has of [text].
+pub fn readings_of(dictionary: &PinyinDictionary, vocabulary: &Vocabulary, text: &[u16]) -> Vec<Vec<i32>> {
+    let mut out = Vec::new();
+    let texts = BTreeSet::from([text.to_vec()]);
+    each_reading(dictionary, vocabulary, &texts, true, &mut |_, _, path| out.push(path.to_vec()));
+    out
+}
+
+// [found]: a text of [texts], its weight and its reading
+fn each_reading(
+    dictionary: &PinyinDictionary,
+    vocabulary: &Vocabulary,
+    texts: &BTreeSet<Text>,
+    stray_first: bool,
+    found: &mut dyn FnMut(Text, f32, &[i32]),
+) {
+    let Some(deepest) = texts.iter().map(|t| code_point_count(t)).max() else { return };
     // a reading is a syllable a character, so a word at depth d has d characters
     let mut depths = vec![false; deepest + 1];
     let mut firsts = BitSet::new();
@@ -42,10 +68,8 @@ pub fn readings(
         deepest,
         stray_first,
     };
-    let mut weights = HashMap::new();
     let mut path = vec![0; deepest];
-    walk.visit(PinyinDictionary::ROOT, 0, false, &mut path, &mut weights, &mut best);
-    best
+    walk.visit(PinyinDictionary::ROOT, 0, false, &mut path, found);
 }
 
 struct Walk<'w, 'a> {
@@ -66,8 +90,7 @@ impl Walk<'_, '_> {
         depth: usize,
         strayed: bool,
         path: &mut [i32],
-        weights: &mut HashMap<Text, f32>,
-        best: &mut BTreeMap<Text, Vec<i32>>,
+        found: &mut dyn FnMut(Text, f32, &[i32]),
     ) {
         let (d, v) = (self.dictionary, self.vocabulary);
         if self.depths[depth] {
@@ -77,10 +100,8 @@ impl Walk<'_, '_> {
                     continue;
                 }
                 let text = v.utf16(id);
-                let weight = d.weight(node, i);
-                if self.texts.contains(&text) && weight > *weights.get(&text).unwrap_or(&f32::NEG_INFINITY) {
-                    weights.insert(text.clone(), weight);
-                    best.insert(text, path[..depth].to_vec());
+                if self.texts.contains(&text) {
+                    found(text, d.weight(node, i), &path[..depth]);
                 }
             }
         }
@@ -96,7 +117,7 @@ impl Walk<'_, '_> {
                 continue;
             }
             path[depth] = syllable;
-            self.visit(child, depth + 1, strayed || stray, path, weights, best);
+            self.visit(child, depth + 1, strayed || stray, path, found);
         }
     }
 }

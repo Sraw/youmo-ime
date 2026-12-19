@@ -8,6 +8,7 @@
 use super::engines::Engines;
 use super::im;
 use super::keyboard::event;
+use crate::learn::backup::restore_stash;
 use crate::learn::control::LearningControl;
 use crate::learn::control::learning_control::{ALL, TakenBack};
 use crate::learn::control::learning_op::{
@@ -17,10 +18,12 @@ use crate::learn::control::learning_op::{
 use crate::learn::record::{Code, kinds};
 use crate::learn::{LearnLog, LearnRecord};
 use crate::pinyin::{NineKeyLetters, ZhuyinKeys};
+use crate::platform::{self, UserFiles};
 use crate::session::{Offer, Offers};
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::Entry;
 use std::io;
+use std::sync::Arc;
 
 /// What a taken-back act undoes outside the record (`inverse`): data, since the lexicon is not `Send`.
 pub enum Inverse {
@@ -43,6 +46,9 @@ pub enum Inverse {
         english: Vec<Text>,
     },
 }
+
+/// There while a 「全部清空」 runs, so that one killed is done again at the next start.
+const CLEARING: &str = "learn.clearing";
 
 // a page or two: enough to see where the word went
 const REPORTED: i32 = 20;
@@ -129,12 +135,6 @@ impl<'d> Engines<'d> {
                 self.parts.lexicon.borrow_mut().set_voice_always(&lossy(text), *on);
                 LearningResult::Done(NO_UNDO)
             }
-            LearningOp::ResetTableOrder(im) => {
-                let wubi98 = self.settings().wubi98;
-                self.parts.learner.borrow_mut().reset_table_order(&lossy(im), wubi98);
-                self.drop_sessions();
-                LearningResult::Done(NO_UNDO)
-            }
             LearningOp::RemoveWords(words) => self.remove_words_op(words),
             LearningOp::RestoreCorrection(texts) => {
                 self.restore_english_correction(texts);
@@ -192,16 +192,48 @@ impl<'d> Engines<'d> {
         result
     }
 
+    /// A 「全部清空」 killed half way done again: the record and the word lists are files of their own. Not tried a third
+    /// time where the disk refuses it: it would take what was learned since.
+    pub(super) fn finish_clear(&mut self) {
+        let left = self.parts.learner.borrow().files().map(|d| d.file(CLEARING));
+        if left.is_some_and(|f| f.length() > 0) {
+            self.clear_learned(true);
+        }
+    }
+
     fn clear_learned(&mut self, all: bool) -> LearningResult {
+        let files = self.parts.learner.borrow().files().filter(|_| all).cloned();
+        let clearing = files.as_ref().map(|d| d.file(CLEARING));
+        let on_error = self.parts.learner.borrow().on_error().clone();
+        if let Some(Err(e)) = clearing.as_ref().map(|f| platform::write(&**f, b"all\n")) {
+            on_error(e);
+        }
+        let result = self.clear_files(all, files);
+        // done or failed; one that stayed would clear again at the next start
+        if let Some(f) = clearing.filter(|f| f.taken() && !f.delete())
+            && let Err(e) = f.truncate(0)
+        {
+            on_error(e);
+        }
+        result
+    }
+
+    fn clear_files(&mut self, all: bool, files: Option<Arc<dyn UserFiles>>) -> LearningResult {
         let lexicon = self.parts.lexicon.clone();
         self.cleared(|c, invalidate| {
-            if !c.clear_learned(all, invalidate)? {
+            let mut waiting = Ok(());
+            let cleared = c.clear_learned(all, &mut |minute| {
+                invalidate(minute);
+                waiting = files.as_ref().map_or(Ok(()), |f| restore_stash::drop_pending(&**f));
+            })?;
+            if !cleared {
                 return Ok(None);
             }
             // the lists only once the record is cleared: a failed clear forgets nothing
             if all {
                 lexicon.borrow_mut().clear_lists();
             }
+            waiting?;
             Ok(Some(LearningResult::Cleared(ALL)))
         })
     }
@@ -252,6 +284,16 @@ impl<'d> Engines<'d> {
     // blocked again on undo, as written ("The" is not listed where "the" is)
     fn remove_words_op(&mut self, words: &[super::UserWord]) -> LearningResult {
         use super::UserWordKind::{Added, Blocked};
+        // a word blocked under several readings is listed under each: any of them unblocks it, for one left would keep it
+        // out of the tables and 笔画
+        let given = |w: &super::UserWord| words.iter().any(|g| g.kind == Blocked && g.text == w.text);
+        let mut words = words.to_vec();
+        if words.iter().any(|w| w.kind == Blocked) {
+            words.retain(|w| w.kind != Blocked || w.pinyin.is_empty());
+            let listed = self.user_words(Blocked);
+            words.extend(listed.into_iter().filter(|w| !w.pinyin.is_empty() && given(w)));
+        }
+        let words = &words[..];
         let inverse = {
             let mut lexicon = self.parts.lexicon.borrow_mut();
             let added = lexicon.added_places(&super::queries::entries_of(words, Added));

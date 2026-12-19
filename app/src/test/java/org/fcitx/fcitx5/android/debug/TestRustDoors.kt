@@ -26,8 +26,8 @@ fun interface Blobs {
 
 /** The Rust engine in the app's JVM tests, its data in memory or in files. */
 object TestRustDoors {
-    /** [blobs]' engine: each written to a file it maps. To be made on the thread that calls it, the host's. */
-    fun engines(blobs: Blobs): RustEngines {
+    /** [blobs]' engine: each written to a file it maps, learning in [user] if any. To be made on the thread that calls it, the host's. */
+    fun engines(blobs: Blobs, user: File? = null): RustEngines {
         val dir = Files.createTempDirectory("rust-blobs").toFile().also { d -> Runtime.getRuntime().addShutdownHook(Thread { d.deleteRecursively() }) }
         // each blob written once: rewritten under a mapping still live, the engine would read the bytes changing
         val written = ConcurrentHashMap<String, File>()
@@ -40,7 +40,7 @@ object TestRustDoors {
             }
             file?.let(::region) ?: Opened.Missing("no $path")
         }
-        return RustEngines(RustEngines.Parts(open = open, background = false))
+        return RustEngines(RustEngines.Parts(open = open, userDir = user, background = false))
     }
 
     /**

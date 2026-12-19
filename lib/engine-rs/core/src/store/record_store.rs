@@ -84,6 +84,16 @@ pub fn replace_file(
     r
 }
 
+/// [dest] deleted with what a [replace_file] killed halfway left beside it (`.new`); an error if either stays.
+pub fn delete_replaced(dest: &dyn LogFile) -> io::Result<()> {
+    for f in [&*dest.beside(".new"), dest] {
+        if f.taken() && !f.delete() && f.taken() {
+            return Err(io::Error::other(format!("cannot delete {}", f.path())));
+        }
+    }
+    Ok(())
+}
+
 type Job = Box<dyn FnOnce() -> io::Result<i64> + Send>;
 
 enum TaskState {

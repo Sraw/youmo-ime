@@ -1032,17 +1032,13 @@ def wd57(d):
 
 @case("WD-66", base="B0-五笔", mutates="learn", clean=True)
 def wd66(d):
-    tables = script("10-tables")
-    tables.wang_xiao_ming(d)
-    tables.offer(d, "汪小明 iije", "给出「汪小明」")
-    tables.remember(d)
+    # the run ends at the mark: learned without a tap
+    d.type("sb je ,")
     d.clear()
     user_lexicon(d, "自动学到的词")
-    # dated after the code: 五笔 · iije · 最近用于 …
-    d.tap_text("五笔 · iije", contains=True, after=1.0)
+    d.tap_text("李明", contains=True, after=1.0)
     menu = [x.text for x in d.screen().nodes if x.text]
-    d.shot("full", "码表记住的「汪小明」：五笔 · iije，菜单里没有编辑")
-    check("编辑" not in menu, f"码表的词有编辑：{menu[:12]}")
+    d.shot("full", "五笔逐字学到的「李明」：菜单里有删除")
     check("删除" in menu, f"菜单里没有删除：{menu[:12]}")
     d.back(after=0.8)
     user_lexicon(d, "手动添加的词")

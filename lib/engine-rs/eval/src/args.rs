@@ -48,6 +48,21 @@ impl Options {
         Ok(self.of(name, |v: &usize| *v > 0)?.unwrap_or(default))
     }
 
+    /// [name]'s values, commas between, each [right]; [default]'s where not given.
+    pub fn list<T: FromStr>(&self, name: &str, default: &str, right: impl Fn(&T) -> bool) -> Result<Vec<T>> {
+        let text = self.get(name).unwrap_or(default);
+        let each = text.split(',').map(|v| v.parse().ok().filter(|v| right(v)));
+        match each.collect() {
+            Some(all) => Ok(all),
+            None => usage(format!("--{name}: not {text}")),
+        }
+    }
+
+    /// How often something happens: 0, never, where not given.
+    pub fn share(&self, name: &str) -> Result<f64> {
+        Ok(self.of(name, |v| (0.0..=1.0).contains(v))?.unwrap_or(0.0))
+    }
+
     pub fn threads(&self) -> Result<usize> {
         self.count("threads", std::thread::available_parallelism().map_or(1, usize::from))
     }

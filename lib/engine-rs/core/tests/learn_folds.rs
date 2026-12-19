@@ -240,7 +240,7 @@ fn an_import_taken_back_leaves_the_record_at_once() {
         log.add_english(&u16s("one"), true);
         import(&mut log, 1, 300);
         log.record_english(&[], &u16s("typed"), &u16s("typed"), 0);
-        log.forget(&u16s("八八八八1"));
+        log.delete(&u16s("八八八八1"));
         later.run();
         log.close();
         if later_day {

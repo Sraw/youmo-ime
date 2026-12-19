@@ -8,8 +8,6 @@ import android.os.Bundle
 import android.view.View
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceScreen
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -29,12 +27,7 @@ class InputMethodConfigFragment : HostPreferenceFragment() {
 
     override fun createScreen(options: MutableMap<String, String>, save: () -> Unit): PreferenceScreen =
         items?.let {
-            InputMethodSettings.create(preferenceManager, it, options, save, act = { action, done ->
-                launchOnFcitx {
-                    val ok = action.run(this, args.uniqueName)
-                    withContext(Dispatchers.Main) { done(ok) }
-                }
-            }) { route ->
+            InputMethodSettings.create(preferenceManager, it, options, save) { route ->
                 navigateWithAnim(route)
             }
         }

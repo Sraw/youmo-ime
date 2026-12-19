@@ -1697,12 +1697,12 @@ pub mod pack {
     pub fn tip(state: &State) -> Option<String> {
         Some(match state {
             State::Ready { .. } => return None,
-            State::Missing => "语音输入需要导入语音包：在幽默输入法 App 的首页导入".into(),
+            State::Missing => "请在幽默输入法 App 里导入语音包".into(),
             State::NeedsUpdate { needed, .. } => {
-                format!("语音输入需要把语音包更新到 v{needed}：在幽默输入法 App 的首页导入")
+                format!("请在幽默输入法 App 里把语音包更新到 v{needed}")
             }
             State::NeedsNewerApp { version, .. } => format!("语音包 v{version} 是给更新版应用的：请更新幽默输入法"),
-            State::Damaged { .. } => "语音包已损坏，请在幽默输入法 App 的首页重新导入".into(),
+            State::Damaged { .. } => "语音包已损坏：请在幽默输入法 App 里重新导入".into(),
         })
     }
 
@@ -3041,7 +3041,7 @@ mod tests {
         let root = youmo_pack::testing::scratch("ohos-voice-state");
         let missing = pack::state(test_checker(), &root);
         assert_eq!(pack::State::Missing, missing);
-        assert_eq!(Some("语音输入需要导入语音包：在幽默输入法 App 的首页导入".to_string()), pack::tip(&missing));
+        assert_eq!(Some("请在幽默输入法 App 里导入语音包".to_string()), pack::tip(&missing));
         let at = root.join("picked");
         std::fs::write(&at, signed("voice", "xasr", VOICE_MIN_VERSION, VOICE_FORMAT)).unwrap();
         let said = pack::import(test_checker, std::fs::File::open(&at).unwrap(), 0, u64::MAX, &root, 10);

@@ -4,7 +4,6 @@
 //! `HostEvent` and `Persist` (ime-core `host/HostEvents.kt`, `HostCore.kt`): what the host core tells the platform,
 //! returned in order from each entry point instead of called back.
 
-use youmo_engine::session::{OfferedWord, WordOffer};
 use youmo_engine::text::Text;
 
 use crate::FormattedText;
@@ -82,9 +81,6 @@ pub enum HostEvent {
     },
     /// After a letter or digit with "half width after a letter or number" on; empty, none.
     PunctuationAsTyped(Vec<String>),
-    /// A table's words to remember; None withdraws the last.
-    WordOffer(Option<WordOffer>),
-    WordRemembered(OfferedWord),
     Tip(String),
     /// Kotlin's `QuickPhraseHooks.used`, a callback there: an entry committed, at that time.
     QuickPhraseUsed(QuickPhraseEntry, i64),

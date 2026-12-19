@@ -11,13 +11,11 @@ import androidx.preference.PreferenceGroup
 import androidx.preference.PreferenceManager
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
-import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.fixture
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.Uat
-import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
@@ -27,7 +25,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustAuxCode
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
-import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.host.ConfigTree
 import org.fcitx.fcitx5.android.host.EngineOptions
@@ -68,7 +65,6 @@ import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowToast
 
 @RunWith(RobolectricTestRunner::class)
 // the real application initialises the AppPrefs the nine keys' page reads
@@ -120,44 +116,6 @@ class InputMethodSettingsScreenTest {
         assertSame(words, screen.findPreference<Preference>(InputMethodSettings.ENGLISH_WORDS))
         words.performClick()
         assertEquals(listOf<SettingsRoute>(SettingsRoute.UserWordList("LEARNED", english = true)), opened)
-    }
-
-    @Test
-    fun aTablesOrderIsResetOnceConfirmed() {
-        val acted = ArrayList<InputMethodSettings.Action>()
-        val told = ArrayList<(Boolean) -> Unit>()
-        val asked = ArrayList<() -> Unit>()
-        val confirm: ImConfirm = { _, item, then ->
-            assertEquals(R.string.im_reset_table_order_confirm, item.confirm)
-            asked += then
-        }
-        val wubi = "engine-wubi"
-        val ctx = PlaceholderStrings(RuntimeEnvironment.getApplication())
-        val screen = InputMethodSettings.create(
-            PreferenceManager(ctx), InputMethodSettings.of(wubi)!!, mutableMapOf(), {}, act = { item, done -> acted += item; told += done }, confirm = confirm,
-        ) {}
-        screen.findPreference<Preference>(InputMethodSettings.RESET_TABLE_ORDER)!!.performClick()
-        assertTrue(acted.isEmpty())
-        asked.single()()
-        val fcitx = FakeHostApi()
-        assertTrue(runBlocking { acted.single().run(fcitx, wubi) })
-        assertEquals(listOf("learning(ResetTableOrder(im=$wubi))"), fcitx.calls)
-        // the engine not there: not done, and said so
-        fcitx.learned = { LearningResult.Unavailable }
-        assertFalse(runBlocking { acted.single().run(fcitx, wubi) })
-        told.single()(true)
-        assertEquals(ctx.getText(R.string.im_reset_table_order_done), ShadowToast.getTextOfLatestToast())
-        TestShelves.use()
-        told.single()(false)
-        assertEquals(ctx.getText(R.string.dict_change_failed), ShadowToast.getTextOfLatestToast())
-        // no text pack: why, not a change that failed
-        try {
-            TestShelves.use(text = false)
-            told.single()(false)
-            assertEquals(ctx.getText(R.string.engine_pack_first), ShadowToast.getTextOfLatestToast())
-        } finally {
-            TestShelves.use()
-        }
     }
 
     // a list's dialog looks its preference up by key: one without a key crashed on a tap
@@ -423,11 +381,10 @@ class InputMethodSettingsScreenTest {
         val wubi = mutableMapOf<String, String>()
         val page = screen("engine-wubi", wubi)
         page.titled(R.string.im_auto_select).callChangeListener(false)
-        page.titled(R.string.im_order_by_use).callChangeListener(false)
         val group = InputMethodCatalog.TABLES.getValue("engine-wubi").group
         // 五码顶字: a lone full code waits, the next code's key still commits it
         assertEquals(
-            defaults.tables.getValue(group).copy(autoSelect = false, orderByUse = false, topOnNext = true),
+            defaults.tables.getValue(group).copy(autoSelect = false, topOnNext = true),
             engineReads("engine-wubi", wubi).tables[group],
         )
     }

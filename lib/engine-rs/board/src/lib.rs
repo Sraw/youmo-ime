@@ -138,4 +138,3 @@ pub mod two_finger;
 pub mod typing;
 pub mod view_rebuild;
 pub mod watched;
-pub mod word_offer;

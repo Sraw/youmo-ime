@@ -4,14 +4,13 @@ import {
   codeMagnified, codeMagnifierAt, codeRowEnlarged, codeRowEnlargedSize, codeTapAt, labelTop, noticeRoom, NoticeRoom, syllableKey, syllableStripDp
 } from 'libyoumo_ohos.so';
 import { KeyFeedback } from './KeyFeedback';
-import { ENGLISH, isTable, offerSaid, offerText } from '../common/InputMethods';
+import { ENGLISH } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
 import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
 import { IconData, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
-import { Offered } from './WordOffers';
 
 // code_row's FLOAT_DP, CodeStrip's alpha, bar.rs's NOTICE_PAD_DP and NOTICE_SP
 const STRIP = 24;
@@ -286,11 +285,7 @@ export struct OverApp {
   }
 
   private told(): boolean {
-    return this.shown.said.length > 0 || this.shown.offers.length > 0 || this.shown.remembered !== undefined;
-  }
-
-  private lone(): Offered | undefined {
-    return this.shown.offers.length === 1 ? this.shown.offers[0] : undefined;
+    return this.shown.said.length > 0;
   }
 
   private label(): boolean {
@@ -389,7 +384,8 @@ export struct OverApp {
       Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
         .maxLines(1).textAlign(TextAlign.Center)
     }
-    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48 }).padding({ left: 12, right: 16 }).alignSelf(ItemAlign.Stretch)
+    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48, minHeight: `${this.noticeRoom().least}px` })
+    .padding({ left: 12, right: 16 }).flexShrink(0)
     .accessibilityGroup(true).accessibilityText(said).onClick(tap).id(id)
   }
 
@@ -435,26 +431,14 @@ export struct OverApp {
       if (this.told()) {
         Row() {
           Row() {
-            if (this.shown.said.length > 0) {
-              this.words(this.shown.said, 'said')
-              if (this.shown.undoable) {
-                this.line()
-                this.choice(this.shown.act, 'undo-act', () => Typing.undoAct())
-              }
-            } else if (this.shown.remembered !== undefined) {
-              this.words(this.shown.rememberedSaid, 'remembered')
+            this.words(this.shown.said, 'said')
+            if (this.shown.undoable) {
               this.line()
-              this.choice('撤销', 'unremember', () => Typing.unremember())
-            } else {
-              this.words(offerText(this.shown.im, this.lone()?.word.text, this.lone()?.word.code ?? ''), 'offered')
-              ForEach(this.shown.offers, (o: Offered) => {
-                this.line()
-                this.choice(this.lone() !== undefined ? '记住' : isTable(this.shown.im) ? `${o.word.text} ${o.word.code}` : o.word.text,
-                  `offer-${o.index}`, () => Typing.remember(o), offerSaid(this.shown.im, o.word.text, o.word.code))
-              }, (o: Offered) => `${o.id}:${o.index}:${this.shown.offers.length}`)
+              this.choice(this.shown.act, 'undo-act', () => Typing.undoAct())
             }
           }
-          .constraintSize({ minHeight: `${this.noticeRoom().least}px` })
+          // a long notice wraps or ends in … within the screen, its button kept whole on it
+          .constraintSize({ minHeight: `${this.noticeRoom().least}px`, maxWidth: '100%' })
           .borderRadius(18)
           .backgroundColor(css(this.colors['popupBackground'] ?? 0))
           .shadow({ radius: 6, color: '#33000000', offsetY: 2 })

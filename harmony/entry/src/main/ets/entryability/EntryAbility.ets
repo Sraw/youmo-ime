@@ -7,7 +7,8 @@ import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
 import { Restores } from '../common/Restores';
 import { SettingsStore, Writer } from '../common/Settings';
-import { asksUat, uatDo, uatPage, uatTurn } from './UatReset';
+import { asksUat, uatDo, uatLook, uatPage, uatTurn } from './UatReset';
+import { INSETS } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -32,6 +33,7 @@ export default class EntryAbility extends UIAbility {
       return;
     }
     this.first = uatPage(want, this.first);
+    uatLook(want, this.context);
     this.asked(want);
     SettingsStore.of(this.context, Writer.APP).migrate()
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'settings: move: %{public}s', e.message));
@@ -42,6 +44,7 @@ export default class EntryAbility extends UIAbility {
     this.asked(want);
     this.openPage();
     uatTurn(want, this.stage);
+    uatLook(want, this.context);
   }
 
   private asked(want: Want): void {
@@ -104,7 +107,29 @@ export default class EntryAbility extends UIAbility {
         return;
       }
       this.stage = windowStage;
+      this.underBars(windowStage);
       this.openPage();
     });
+  }
+
+  // laid out under the status bar and the gesture bar, each page padding itself by their heights (Look.ets's PageBar):
+  // left to the system, a page's scroll drew under the clock
+  private underBars(stage: window.WindowStage): void {
+    try {
+      const w = stage.getMainWindowSync();
+      const vp = (px: number): number => w.getUIContext().px2vp(px);
+      const take = (): void => {
+        INSETS.top = vp(w.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM).topRect.height);
+        INSETS.bottom = vp(w.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR).bottomRect.height);
+        const cutout = w.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
+        INSETS.left = vp(cutout.leftRect.left + cutout.leftRect.width);
+        INSETS.right = cutout.rightRect.width > 0 ? vp(w.getWindowProperties().windowRect.width - cutout.rightRect.left) : 0;
+      };
+      w.setWindowLayoutFullScreen(true).then(take).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'full screen: %{public}s', e.message));
+      take();
+      w.on('avoidAreaChange', () => take());
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'bars: %{public}s', (e as Error).message);
+    }
   }
 }

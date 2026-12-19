@@ -1036,6 +1036,9 @@ def py301(d):
     d._tap_node("expand")
     time.sleep(0.8)
     x1, y1, x2, y2 = map(int, re.findall(r"\d+", d._node("filter-bar")["bounds"]))
+    # 全 笔 一 丨 丿 丶 乛 ×, as on a phone just set up: 笔 turns it to the tones
+    d._click(int(x1 + (x2 - x1) * 1.5 / 8), (y1 + y2) // 2)
+    time.sleep(0.8)
     # ˋ: 全 调 ˉ ˊ ˇ ˋ ×, eight columns, the tones 1.25 wide each
     d._click(int(x1 + (x2 - x1) * 6.375 / 8), (y1 + y2) // 2)
     time.sleep(0.8)

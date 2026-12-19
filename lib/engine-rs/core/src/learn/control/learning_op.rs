@@ -109,8 +109,6 @@ pub enum LearningOp {
     },
     /// Removes the items from their [LearningOp::ListItems] list.
     RemoveItems(Vec<ListedItem>),
-    /// Forgets a table's learned order (调频), keeping pins and blocks.
-    ResetTableOrder(Text),
     /// What the settings ask of the backups (`BackupOp`, a `LearningOp` in Kotlin).
     Backup(BackupOp),
 }

@@ -18,7 +18,7 @@ use crate::learn::{Code, Commit, Row, Words};
 use crate::pinyin::ShuangpinScheme;
 use crate::session::dump::write;
 use crate::session::script::{action as script_action, esc, unesc};
-use crate::session::{Action, GlideReading, Session, UserSide};
+use crate::session::{Action, BlockScope, GlideReading, Session, UserSide};
 use crate::stand_in::{self, Events, Options, StandInSession, q};
 use crate::table::TableDictionary;
 use crate::text::{Text, u16s};
@@ -389,17 +389,17 @@ impl<'d> Runner<'d> {
                     habits.block_under(&Code { kind: kind.clone(), keys: r.keys.clone() }, &r.word, true);
                     shared.borrow_mut().user.sync();
                 }
-                true
+                Some(BlockScope::UnderCode)
             });
         }
         let shared = self.shared.clone();
         Box::new(move |r: &GlideReading, act| {
-            let Some(e) = word_lists::entry(&text(&r.word), &text(&r.pinyin)) else { return false };
+            let e = word_lists::entry(&text(&r.word), &text(&r.pinyin))?;
             if act {
                 let blocked = shared.borrow_mut().user.model.block(&e);
                 events.borrow_mut().push(format!("blockother\t{}\t{}", esc(&r.word), b(blocked)));
             }
-            true
+            Some(BlockScope::Everywhere)
         })
     }
 
