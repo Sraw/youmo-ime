@@ -278,7 +278,10 @@ final class KeyboardViewController: UIInputViewController {
         needs = needs || Shared.settings?.bool(forKey: Shared.testSwitchKey) == true
         #endif
         // asked each time: UIKit may know it only once the keyboard is up
-        if bar.switchKey.isHidden == needs { bar.switchKey.isHidden = !needs }
+        if bar.switchKey.isHidden == needs {
+            bar.switchKey.isHidden = !needs
+            bar.setNeedsLayout()
+        }
     }
 
     override func viewWillTransition(to size: CGSize, with coordinator: UIViewControllerTransitionCoordinator) {

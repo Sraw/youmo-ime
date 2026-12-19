@@ -166,8 +166,14 @@ final class CandidateBar: UIView {
     private lazy var petTrailWidth = petTrail.widthAnchor.constraint(equalToConstant: 0)
     /// The words' row in the bar, the pet's room in it.
     var wordsFrame: CGRect { line.convert(line.bounds, to: self) }
-    /// The width of the bar's end button (⌄).
-    var endSlot: CGFloat { 44 }
+    /// The width of the bar's end button (⌄): the toolbar's last button's, whose place it takes while there are words.
+    var endSlot: CGFloat = 44 {
+        didSet { if endSlot != oldValue { endWidth.constant = endSlot } }
+    }
+    private lazy var endWidth = expandKey.widthAnchor.constraint(equalToConstant: endSlot)
+    /// The room changed while there are words, when the toolbar is not laid out: [endSlot] for the buttons' new room.
+    var endSlotIn: ((CGFloat) -> CGFloat)?
+    private var room: CGFloat = 0
     private let list = UIStackView()
     private let scroll = UIScrollView()
     private let previousPage = UIButton(type: .system)
@@ -186,6 +192,8 @@ final class CandidateBar: UIView {
         preedit.textColor = .secondaryLabel
         preedit.accessibilityIdentifier = "preedit"
         preedit.isUserInteractionEnabled = true
+        // the system makes a label with a tap on it a button to VoiceOver (and the UI tests), where a double tap does nothing
+        preedit.accessibilityTraits = .staticText
         // its start cut, not its end: the cursor is mostly at the end
         preedit.lineBreakMode = .byTruncatingHead
         preedit.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(codeTap(_:))))
@@ -245,7 +253,7 @@ final class CandidateBar: UIView {
         auxKey.addAction(UIAction { [weak self] _ in self?.auxCode?() }, for: .touchUpInside)
         expandKey.accessibilityIdentifier = "expand"
         // the idle bar's 隐藏键盘, in the same place
-        expandKey.widthAnchor.constraint(equalToConstant: endSlot).isActive = true
+        endWidth.isActive = true
         showExpandKey()
         expandKey.addAction(UIAction { [weak self] _ in self?.expand?() }, for: .touchUpInside)
         expandKey.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(heldExpand(_:))))
@@ -329,6 +337,11 @@ final class CandidateBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        let now = bounds.width - 4 - (switchKey.isHidden ? 0 : 40)
+        if now != room, let endSlotIn {
+            room = now
+            endSlot = endSlotIn(now)
+        }
         guard let ground else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
