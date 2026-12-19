@@ -87,7 +87,7 @@ export class CandidateState {
       this.look = this.lookOf(block);
       this.layout = undefined;
     }
-    if (text.textSp !== this.text.textSp || text.reading !== this.text.reading) {
+    if (text.textSp !== this.text.textSp || text.reading !== this.text.reading || text.count !== this.text.count) {
       this.text = text;
       this.layout = undefined;
     }

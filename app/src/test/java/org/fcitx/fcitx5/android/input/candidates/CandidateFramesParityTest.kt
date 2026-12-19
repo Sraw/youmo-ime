@@ -28,6 +28,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.candidates.expanded.ExpandedCandidateLayout
 import org.fcitx.fcitx5.android.input.candidates.expanded.GridPagingCandidateViewAdapter
+import org.fcitx.fcitx5.android.input.candidates.horizontal.CandidateBarCount
 import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneThemesRule
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -85,6 +86,7 @@ class CandidateFramesParityTest {
         val handwriting: Boolean = false,
         // at the bar's start, its end, or none
         val pet: Boolean? = null,
+        val most: CandidateBarCount = CandidateBarCount.Auto,
     )
 
     private val random = Random(SEED)
@@ -108,6 +110,7 @@ class CandidateFramesParityTest {
     private fun frames(s: Setup) {
         RuntimeEnvironment.setQualifiers(s.display)
         prefs.set(ThemeManager.prefs.candidateTextSize, s.textSp)
+        prefs.set(ThemeManager.prefs.candidateBarCount, s.most)
         prefs.set(AppPrefs.getInstance().internal.handwritingOpen, s.handwriting)
         EngineState.candidateReadingState.value = s.reading
         if (s.style != null) themes.styled(s.style) else themes.real()
@@ -181,6 +184,8 @@ class CandidateFramesParityTest {
             "bar", root.width, rv.resources.displayMetrics.density, s.textSp, s.reading, look.heightPercent,
             look.padding?.let { "${it.left},${it.right}" } ?: "-", look.gapDp, one(predicting), one(s.handwriting),
             if (s.pet == true) reach else 0, if (s.pet == false) reach else 0, paint.measureText("…"),
+            // the lines before the cap kept as they were
+            *listOfNotNull(s.most.count.takeIf { it > 0 }).toTypedArray(),
         )
         assertEquals(s.handwriting, root.findViewById<View>(R.id.candidate_handwriting_btn).isVisible)
         fun place(id: Int) = root.findViewById<View>(id).let { if (it.visibility == View.GONE) "-" else "${it.left},${it.right}" }
@@ -283,6 +288,10 @@ class CandidateFramesParityTest {
             Setup(ACROSS),
             Setup(ACROSS, textSp = 26, style = NUMBERED, pet = true),
             Setup(ACROSS, english = true),
+            Setup(PHONE, most = CandidateBarCount.Four),
+            Setup(SMALL, textSp = 14, most = CandidateBarCount.Six, reading = ReadingStyle.PINYIN),
+            Setup(PHONE, english = true, most = CandidateBarCount.Four),
+            Setup(ACROSS, most = CandidateBarCount.Eight, pet = true),
         )
 
         const val SENTENCE = "今天晚上我们一起去海边看星星然后吃烧烤明天早上再坐第一班火车回家休息两天不然老板又要打电话来催了真是没办法啊"

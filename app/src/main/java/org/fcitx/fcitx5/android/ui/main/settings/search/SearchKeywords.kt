@@ -45,6 +45,7 @@ object SearchKeywords {
         listOf("page:ToolbarButtons") to R.array.kw_toolbar,
         listOf("pref:candidate_text_size") to R.array.kw_candidate_size,
         listOf("pref:candidate_first_block") to R.array.kw_candidate_first_block,
+        listOf("pref:candidate_bar_count") to R.array.kw_candidate_bar_count,
         listOf("pref:Fuzzy/NG_GN") to R.array.kw_typos,
         listOf("pref:ModelLevel", "pref:device_processor") to R.array.kw_model_level,
         listOf("pref:code_row_style") to R.array.kw_code_row,

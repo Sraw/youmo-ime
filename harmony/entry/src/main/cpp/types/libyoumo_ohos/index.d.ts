@@ -1253,10 +1253,11 @@ export interface SizeSettings {
   codeDp?: number;
 }
 
-/** 候选字号 in sp, 候选词注音 as stored (Off, Pinyin, Zhuyin). */
+/** 候选字号 in sp, 候选词注音 (Off, Pinyin, Zhuyin) and 候选栏最多显示几个词 (Auto, Three…; none: 自动) as stored. */
 export interface BarText {
   textSp: number;
   reading: string;
+  count?: string;
 }
 
 /** below: the system's row under the keys, px; sizes: none for their defaults; handle: the docked keyboard's strip

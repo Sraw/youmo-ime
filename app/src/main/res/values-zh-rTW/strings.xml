@@ -408,6 +408,14 @@
     <string name="vertical">豎向</string>
     <string name="candidates_font_size">浮動候選窗字號</string>
     <string name="candidate_text_size">候選字號</string>
+    <string name="candidate_bar_count">候選欄最多顯示幾個詞</string>
+    <string name="candidate_bar_count_auto">自動</string>
+    <string name="candidate_bar_count_3">3 個</string>
+    <string name="candidate_bar_count_4">4 個</string>
+    <string name="candidate_bar_count_5">5 個</string>
+    <string name="candidate_bar_count_6">6 個</string>
+    <string name="candidate_bar_count_7">7 個</string>
+    <string name="candidate_bar_count_8">8 個</string>
     <string name="candidate_first_block">首選加底色</string>
     <string name="candidate_first_block_summary">打字時，按空格會上屏的那個候選墊一塊淺底色</string>
     <string name="restart_fcitx_instance">重新啟動 Fcitx 實例</string>

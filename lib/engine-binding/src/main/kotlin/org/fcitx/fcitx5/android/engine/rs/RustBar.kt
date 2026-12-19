@@ -40,11 +40,13 @@ object RustBar {
     /**
      * How many of [listed] words show, the first always: [sizes] has the px the first [measured] want, up to the first past
      * [width], and is left with what those shown get. [total]: with those behind ⌄, below 0 where not told. Not [fills]: the
-     * row is only as wide as its words.
+     * row is only as wide as its words. [most]: 候选栏最多显示几个词, 0 for 自动.
      */
     @Suppress("LongParameterList")
-    fun row(sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean): Int =
-        if (TouchLibrary.loaded) fit(sizes, measured, listed, total, width, trailing, least, english, fills) else 0
+    fun row(
+        sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean,
+        most: Int = 0,
+    ): Int = if (TouchLibrary.loaded) fit(sizes, measured, listed, total, width, trailing, least, english, fills, most) else 0
 
     /** The expanded page's. */
     fun columns(landscape: Boolean): Int = if (TouchLibrary.loaded) columnsAcross(landscape) else 1
@@ -77,7 +79,10 @@ object RustBar {
     @JvmStatic private external fun cutAt(word: Word, text: String, room: Int, width: Float, aside: Float): Int
     @JvmStatic private external fun slot(width: Int, trailing: Int): Int
     @Suppress("LongParameterList")
-    @JvmStatic private external fun fit(sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean): Int
+    @JvmStatic private external fun fit(
+        sizes: IntArray, measured: Int, listed: Int, total: Int, width: Int, trailing: Int, least: Int, english: Boolean, fills: Boolean,
+        most: Int,
+    ): Int
     @JvmStatic private external fun columnsAcross(landscape: Boolean): Int
     @JvmStatic private external fun filterBarHeightOf(row: Int): Int
     @JvmStatic private external fun filterBarOf(im: String): Int

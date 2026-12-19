@@ -204,7 +204,7 @@ export class PanelRoom {
 
   /** 大小与样式 as read: the panel refitted when they changed. */
   sized(s: SizeStyle, reading: string): void {
-    this.text = { textSp: s.candidateTextSp, reading: reading };
+    this.text = { textSp: s.candidateTextSp, reading: reading, count: s.candidateBarCount };
     this.block = s.candidateFirstBlock;
     this.codeRow = s.codeRow;
     const sizes: SizeSettings = {

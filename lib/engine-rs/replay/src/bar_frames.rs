@@ -91,6 +91,8 @@ fn bar(f: &[&str]) -> Bar {
         predicting: f[8] == "1",
         handwriting: f[9] == "1",
         pet: (num(f[10]), num(f[11])),
+        // after the ellipsis's width, where capped
+        most: f.get(13).map_or(0, |m| num(m)),
     }
 }
 

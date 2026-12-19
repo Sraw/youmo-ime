@@ -118,17 +118,19 @@ pub fn picker_look(theme: &ThemeText, side: bool, scenes: Vec<String>) -> Option
     })
 }
 
-/// 候选字号 in sp and 候选词注音 (`Off`, `Pinyin`, `Zhuyin`) as the settings hold them.
+/// 候选字号 in sp, 候选词注音 (`Off`, `Pinyin`, `Zhuyin`) and 候选栏最多显示几个词 (`Auto`, `Three`…; none: 自动) as the
+/// settings hold them.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(object))]
 #[derive(Clone, Debug, PartialEq)]
 pub struct BarText {
     pub text_sp: i32,
     pub reading: String,
+    pub count: Option<String>,
 }
 
 impl Default for BarText {
     fn default() -> Self {
-        BarText { text_sp: TEXT_SP, reading: ReadingStyle::Off.key().into() }
+        BarText { text_sp: TEXT_SP, reading: ReadingStyle::Off.key().into(), count: None }
     }
 }
 
@@ -155,6 +157,7 @@ pub fn bar(width: i32, density: f64, look: &SceneBarLook, text: &BarText, predic
         predicting,
         handwriting,
         pet: (0, 0),
+        most: text.count.as_deref().map_or(0, youmo_board::bar_layout::most_of),
     }
 }
 
@@ -588,7 +591,7 @@ mod tests {
     fn a_larger_text_and_pinyin_make_the_bar_taller_and_the_keys_keep_theirs() {
         let look = look(&pixel(false), vec![], false).expect("pixel bar");
         let at = |text_sp: i32, reading: &str| {
-            let text = BarText { text_sp, reading: reading.into() };
+            let text = BarText { text_sp, reading: reading.into(), count: None };
             let set = SizeSettings { text: Some(text.clone()), ..SizeSettings::default() };
             let room = sized((1216, 2688), 135, 3.0, Some(&look), &set, 0);
             let b = bar(1216, 3.0, &look, &text, false, false);
@@ -600,6 +603,19 @@ mod tests {
         assert_eq!(at(20, "Pinyin"), (806, 156), "a line of 12 dp over the words");
         assert_eq!(at(20, "Zhuyin"), (806, 120), "beside them");
         assert_eq!(at(99, "Ruby"), at(28, "Off"), "the settings' bounds");
+    }
+
+    #[test]
+    fn the_bar_takes_its_cap_as_stored() {
+        let look = look(&pixel(false), vec![], false).expect("pixel bar");
+        let most = |count: Option<&str>| {
+            let text = BarText { count: count.map(str::to_string), ..BarText::default() };
+            bar(1216, 3.0, &look, &text, false, false).most
+        };
+        assert_eq!(
+            [most(None), most(Some("Auto")), most(Some("Four")), most(Some("Eight")), most(Some("Nine"))],
+            [0, 0, 4, 8, 0]
+        );
     }
 
     #[test]

@@ -463,6 +463,14 @@ final class CandidateBar: UIView {
         if s.preedit.isEmpty, holding { lift() }
         magnify()
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        // 候选栏最多显示几个词: each candidate, with its hint, at least the bar's width over it less the gap after it,
+        // as Auto Layout keeps it while the page keys and × come and go or the screen turns
+        let most = CGFloat(barMost(stored: style.barCount))
+        let share = { (from: NSLayoutXAxisAnchor, to: NSLayoutXAxisAnchor) in
+            guard most > 0 else { return }
+            from.anchorWithOffset(to: to).constraint(greaterThanOrEqualTo: self.scroll.frameLayoutGuide.widthAnchor,
+                                                     multiplier: 1 / most, constant: -self.list.spacing).isActive = true
+        }
         for (i, c) in s.candidates.enumerated() {
             let first = i == 0 && !s.predicting
             let look = CandidateFace.Look(
@@ -486,8 +494,13 @@ final class CandidateBar: UIView {
                 hint.font = .systemFont(ofSize: 13)
                 hint.textColor = color("candidateComment") ?? .secondaryLabel
                 hint.accessibilityIdentifier = "hint-\(i)"
+                // the candidate widens, the hint stays beside it
+                hint.setContentHuggingPriority(.required, for: .horizontal)
                 list.addArrangedSubview(hint)
                 list.setCustomSpacing(4, after: b)
+                share(b.leadingAnchor, hint.trailingAnchor)
+            } else {
+                share(b.leadingAnchor, b.trailingAnchor)
             }
         }
         scroll.contentOffset = .zero
