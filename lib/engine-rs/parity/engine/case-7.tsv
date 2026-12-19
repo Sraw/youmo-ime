@@ -398,13 +398,7 @@ h			ib	ov	qy	tw	wh
 @uptime	28142
 e	engine-wubi	6	4	1
 =	龉		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubi	0	983301	1	shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubi	0	983301	1	remember	1	0	亸龉
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	28290
-e	engine-wubi	0	983301	1	unremember	亸龉	kmkx
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	111	1
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	东	並	个	丷	乌	仃于乑	于
@@ -754,12 +748,6 @@ e	engine-wubi	6	1	1
 =	丐		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乵乗乯
 @uptime	45417
-e	engine-wubi	0	983301	1	shown	2
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乵乗乯
-e	engine-wubi	0	983301	1	remember	2	0	互丐
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乵乗乯
 e	engine-wubi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	与	乜	买	乾	龒	了	亏人
@@ -2635,14 +2623,6 @@ c	丐	串
 h		
 e	engine-ziranma	6	0	1
 =	丐		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-ziranma	0	983301	1	shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-ziranma	0	983301	1	remember	1	0	乷丐
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-?offers	engine-ziranma	4
-Q	
-e	engine-ziranma	0	983301	1	unremember	乷丐	ubgd
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	113	1
 =		q	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	乸	亜	亞	龉	乴乜	丏乲	上
@@ -2802,9 +2782,6 @@ c	亭	乺	乐	亣	丧	临	ＡＢ
 h		c	p	r	hn	hq	qc
 e	engine-ziranma	6	0	1
 =	亭		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乿
-e	engine-ziranma	0	983301	1	remember	2	0	丒亭
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乿
 e	engine-ziranma	18	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3033,10 +3010,6 @@ c	乨
 @uptime	180655
 e	engine-erbi	0	118	1
 =	乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-erbi	0	983301	1	shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-erbi	0	983301	1	remember	1	0	些乨
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	180951
 e	engine-erbi	0	104	1
 =		h	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -4386,10 +4359,6 @@ h	f
 @uptime	269771
 e	engine-wubipinyin	0	102	1
 =	龇		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubipinyin	0	983301	1	shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubipinyin	0	983301	1	remember	1	0	乿龇
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubipinyin	0	106	1
 =		j	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丳	龡	龊	产	五	仉	丈两丿七
@@ -4549,10 +4518,6 @@ h						a	j
 L	Done	5
 e	engine-wubipinyin	6	0	1
 =	丷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubipinyin	0	983301	1	shown	2
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubipinyin	0	983301	1	remember	2	0	亍丷
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @at	1765010860000
 e	engine-wubipinyin	0	111	1
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -7742,12 +7707,6 @@ h		n			b	o	q
 @uptime	485408
 e	engine-wubi	6	0	1
 =	乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亁严	习亂乬乖	亪亞乞
-e	engine-wubi	0	983301	1	shown	1
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亁严	习亂乬乖	亪亞乞
-e	engine-wubi	0	983301	1	remember	1	0	亐乂
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亁严	习亂乬乖	亪亞乞
 e	engine-wubi	0	122	0
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0

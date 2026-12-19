@@ -95,8 +95,6 @@ pub struct KeyReply {
     pub syllables_said: Vec<String>,
     pub hints: Vec<String>,
     pub readings: Vec<Vec<String>>,
-    pub word_offer: Option<WordOffer>,
-    pub remembered: Option<OfferedWord>,
     pub aux: String,
     pub quick_phrase: bool,
     pub add_phrase: bool,
@@ -168,24 +166,6 @@ pub struct TableBoard {
 }
 
 #[napi(object)]
-pub struct OfferedWord {
-    pub text: String,
-    pub code: String,
-}
-
-impl From<typist::OfferedWord> for OfferedWord {
-    fn from(w: typist::OfferedWord) -> Self {
-        OfferedWord { text: w.text, code: w.code }
-    }
-}
-
-#[napi(object)]
-pub struct WordOffer {
-    pub id: i32,
-    pub words: Vec<OfferedWord>,
-}
-
-#[napi(object)]
 pub struct TypedCleared {
     pub reply: KeyReply,
     /// [Engine::retype] types it again.
@@ -210,10 +190,6 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
-            word_offer: r
-                .word_offer
-                .map(|o| WordOffer { id: o.id, words: o.words.into_iter().map(Into::into).collect() }),
-            remembered: r.remembered.map(Into::into),
             aux: r.aux,
             quick_phrase: r.quick_phrase,
             add_phrase: r.add_phrase,
@@ -484,22 +460,6 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn field(&mut self, before: Utf16String, started: bool, learning: bool) -> Result<()> {
         self.typist.field(&lossy(Some(before)).unwrap_or_default(), started, learning).map_err(failed)
-    }
-
-    #[napi(catch_unwind)]
-    pub fn remember(&mut self, id: i32, index: i32, before: Utf16String) -> Result<KeyReply> {
-        let before = lossy(Some(before)).unwrap_or_default();
-        self.typist.remember(id, index, &before).map(Into::into).map_err(failed)
-    }
-
-    #[napi(catch_unwind)]
-    pub fn unremember(&mut self, text: String, code: String) -> Result<KeyReply> {
-        self.typist.unremember(&text, &code).map(Into::into).map_err(failed)
-    }
-
-    #[napi(catch_unwind)]
-    pub fn offer_shown(&mut self, id: i32) -> Result<KeyReply> {
-        self.typist.offer_shown(id).map(Into::into).map_err(failed)
     }
 
     /// Pinyin by the nine keys or by letters; what is typed is dropped.

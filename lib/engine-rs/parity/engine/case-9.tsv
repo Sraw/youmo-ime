@@ -8697,12 +8697,6 @@ h	v	w
 e	engine-wubi	0	119	1
 =	丼		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	书丸	亹
-e	engine-wubi	0	983301	1	shown	3
-=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	书丸	亹
-e	engine-wubi	0	983301	1	remember	3	0	享丼
-=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	书丸	亹
 @uptime	533365
 e	engine-wubi	0	110	1
 =		n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -8786,12 +8780,6 @@ c	亵	乲乢乄
 @uptime	539327
 e	engine-wubi	6	0	1
 =	亵		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	乲仆	乵习亯	亷
-e	engine-wubi	0	983301	1	shown	4
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	乲仆	乵习亯	亷
-e	engine-wubi	0	983301	1	remember	4	0	亁亵
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	乲仆	乵习亯	亷
 e	engine-wubi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -9197,15 +9185,9 @@ h	m
 e	engine-wubi	0	109	1
 =	仈		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乼
-e	engine-wubi	0	983301	1	remember	5	1	丼仈
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乼
 !demote	engine-wubi	3	*
 L	Unavailable
 @uptime	563991
-e	engine-wubi	0	983301	1	unremember	丼仈	ybnr
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乼
 e	engine-wubi	6	2	1
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乼
@@ -9437,12 +9419,6 @@ h	m
 @uptime	576488
 e	engine-wubi	0	109	1
 =	仈		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乼
-e	engine-wubi	0	983301	1	shown	6
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乼
-e	engine-wubi	0	983301	1	remember	6	1	丼仈
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乼
 e	engine-wubi	19	4	1
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -9929,12 +9905,6 @@ h	k
 @uptime	608017
 e	engine-wubi	0	107	1
 =	乯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	丽之万乣
-e	engine-wubi	0	983301	1	shown	7
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	丽之万乣
-e	engine-wubi	0	983301	1	remember	7	0	丬乯
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丽之万乣
 e	engine-wubi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -11823,12 +11793,6 @@ h	h
 e	engine-wubi	0	104	1
 =	丱		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖亡仃乻
-e	engine-wubi	0	983301	1	shown	1
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乖亡仃乻
-e	engine-wubi	0	983301	1	remember	1	0	龊丱
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乖亡仃乻
 e	engine-wubi	1	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	731237
@@ -11981,16 +11945,7 @@ h	r
 e	engine-wubi	6	0	1
 =	亴		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	乣乍乹乢	乍乕	乸	乡乲
-e	engine-wubi	0	983301	1	shown	2
-=			0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
-c	乣乍乹乢	乍乕	乸	乡乲
-e	engine-wubi	0	983301	1	remember	2	0	亝亴
-=			0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
-c	乣乍乹乢	乍乕	乸	乡乲
 @uptime	741351
-e	engine-wubi	0	983301	1	unremember	亝亴	vvjx
-=			0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
-c	乣乍乹乢	乍乕	乸	乡乲
 e	engine-wubi	0	106	1
 =		j	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丳	龡	龊	产
@@ -12141,12 +12096,6 @@ c	丣
 h	p
 e	engine-wubi	0	112	1
 =	丣		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	亽乣亣丹
-e	engine-wubi	0	983301	1	shown	3
-=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	亽乣亣丹
-e	engine-wubi	0	983301	1	remember	3	0	亚丣
-=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亼丈亐	亽乣亣丹
 @uptime	750807
 e	engine-wubi	0	107	1
@@ -12789,12 +12738,6 @@ h	h
 @uptime	791511
 e	engine-wubi	0	104	1
 =	丱		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乖亡仃乻
-e	engine-wubi	0	983301	1	shown	5
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乖亡仃乻
-e	engine-wubi	0	983301	1	remember	5	0	乣龊丱
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖亡仃乻
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -13682,12 +13625,6 @@ h	p
 e	engine-wubipinyin	0	112	1
 =	丣		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亼丈亐	乪乣亸	亽乣亣丹
-e	engine-wubipinyin	0	983301	1	shown	2
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	乪乣亸	亽乣亣丹
-e	engine-wubipinyin	0	983301	1	remember	2	0	亚丣
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	乪乣亸	亽乣亣丹
 e	engine-wubipinyin	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丈	丟	事	龃
@@ -13992,12 +13929,6 @@ h	h
 e	engine-wubi	0	104	1
 =	丱		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	且亜亠	乖亡仃乻
-e	engine-wubi	0	983301	1	shown	2
-=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	且亜亠	乖亡仃乻
-e	engine-wubi	0	983301	1	remember	2	0	龊丱
-=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
-c	且亜亠	乖亡仃乻
 @uptime	853609
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -14075,16 +14006,7 @@ h	p
 e	engine-wubi	0	112	1
 =	丣		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亼丈亐	乪乣亸	亽乣亣丹
-e	engine-wubi	0	983301	1	shown	3
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	乪乣亸	亽乣亣丹
-e	engine-wubi	0	983301	1	remember	3	0	亚丣
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	乪乣亸	亽乣亣丹
 @uptime	859331
-e	engine-wubi	0	983301	1	unremember	亚丣	vtni
-=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丈亐	乪乣亸	亽乣亣丹
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丈	丟	事	龃

@@ -15543,8 +15543,6 @@ r	qu
 @uptime	554669
 >drop
 =			0	0	0	1	0	0	0	0		35	0	-1	0	0	-1	0	0
->shown	1
-=			0	0	0	1	0	0	0	0		35	0	-1	0	0	-1	0	0
 >key	5
 =		l	0	0	1	1	0	28	0	1		36	0	-1	0	0	-1	0	0
 c	世	乓	乑	丒	乛
@@ -22683,16 +22681,6 @@ r
 r
 r
 @uptime	743267
->remember	1	0	x
-=		zhong you	0	0	1	1	0	11	0	1		85	0	-1	0	0	-1	0	0
-c	仇东	仇丆	仈东	仈亽	仇亽
-y	zhong	zhuang	zh	V
-ys	zhong	zhuang	zh	字母 V
-r
-r
-r
-r
-r
 >key	
 =		zhong you a	0	0	1	1	0	14	0	1		85	0	-1	0	0	-1	0	0
 c	仇东一	仈东一	仈东丑	仇东丑	仈东丅

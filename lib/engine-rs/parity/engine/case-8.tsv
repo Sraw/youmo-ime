@@ -4984,8 +4984,6 @@ h		r	ew	jv	yr
 @uptime	307404
 e	engine-wubi	0	114	1
 =	龞		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubi	0	983301	1	remember	3	0	亡龎龞
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	109	1
 =		m	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?offers	engine-wubi	5
@@ -5342,8 +5340,6 @@ h	n	y
 @uptime	329823
 e	engine-wubi	0	110	1
 =	龖		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubi	0	983301	1	remember	4	0	丸龖
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	330532
 e	engine-wubi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5377,10 +5373,6 @@ h		r	ew	jv	yr
 e	engine-wubi	0	114	1
 =	龞		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	332030
-e	engine-wubi	0	983301	1	shown	5
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-e	engine-wubi	0	983301	1	remember	5	0	龎龞
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	109	1
 =		m	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	5	0	1

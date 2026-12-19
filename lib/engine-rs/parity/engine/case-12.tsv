@@ -2542,17 +2542,8 @@ h	u	ex	ki	wy	yj
 e	engine-wubi	6	0	1
 =	乐		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	主丠
-e	engine-wubi	0	983301	1	shown	1
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	主丠
-e	engine-wubi	0	983301	1	remember	1	0	丌乐
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	主丠
 !overview
 L	Overview	2	0	0	0	0	1	0
-e	engine-wubi	0	983301	1	unremember	丌乐	jovr
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	主丠
 @uptime	170408
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
