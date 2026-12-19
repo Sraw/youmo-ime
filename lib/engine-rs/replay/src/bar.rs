@@ -186,6 +186,7 @@ fn toolbar(lines: &[&str]) -> Vec<String> {
             full_width: b[6],
             punctuation: b[7],
             number_row: b[8],
+            menu_hidden: b.get(9).copied().unwrap_or(false),
         });
         let px: Vec<i32> = f[2].split(' ').map(|n| n.parse().unwrap()).collect();
         let slots = layout.slots(px[0], px[1], px[2]);
@@ -193,6 +194,7 @@ fn toolbar(lines: &[&str]) -> Vec<String> {
             config.serialize(),
             told(&layout.toolbar),
             told(&layout.pinned),
+            told(&layout.left),
             told(&layout.unavailable),
             layout.more_only(),
             slots.count,

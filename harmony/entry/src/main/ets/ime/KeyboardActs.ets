@@ -31,6 +31,7 @@ import { DRAWS_GLIDE, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
+import { TOOLBAR, toggleToolbar } from './Toolbar';
 import { FLOATING, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
@@ -64,7 +65,7 @@ const COMMANDS: Map<string, string> = new Map([
   ['trad_simp', '切简繁'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['candidate_reading', '候选词注音'],
   ['handwriting', '手写'], ['floating', '悬浮键盘'], ['choose_keyboard', '切键盘'],
   ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'],
-  ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折']
+  ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'], ['toolbar', '展开/收起工具栏']
 ]);
 // what a function key's long press runs here (123's and 符's)
 const HELD_RUNS: string[] = ['unicode', 'quickphrase'];
@@ -172,6 +173,8 @@ export class KeyboardActs {
 
   constructor(view: ActsView) {
     this.view = view;
+    // 🌐 pinned on the bar, held: the list of input methods, as the command's
+    TOOLBAR.command = (name: string) => this.command(name);
   }
 
   /** The fingers on the keys, at the screen's [density] (vp2px(1)). */
@@ -760,6 +763,8 @@ export class KeyboardActs {
       this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
     } else if (name === 'chaizi') {
       this.chaizi();
+    } else if (name === 'toolbar') {
+      toggleToolbar();
     } else if (name === 'trad_simp') {
       Typing.flipToggle(name);
     } else if (name === 'full_width' || name === 'punctuation') {
@@ -812,6 +817,8 @@ export class KeyboardActs {
       this.inTurn('other', () => Typing.beginSelect());
     } else if (act.kind === 'delete-move') {
       this.inTurn('other', () => Typing.select(act.n));
+    } else if (act.kind === 'delete-lines') {
+      this.inTurn('other', () => Typing.swipeSelectLines(act.n));
     } else if (act.kind === 'delete-end') {
       this.inTurn('other', () => Typing.deleteSelected());
     } else if (act.kind === 'reset') {

@@ -97,7 +97,8 @@ abstract class DynamicListAdapter<T>(
                 settingsButton.visibility = View.GONE
                 editButton.visibility = View.GONE
             } else {
-                handleImage.visibility = if (enableOrder) View.VISIBLE else View.GONE
+                // one that cannot be dragged shows no handle: a list's fixed headings
+                handleImage.visibility = if (!enableOrder) View.GONE else if (removable(item)) View.VISIBLE else View.INVISIBLE
                 multiselectCheckBox.visibility = View.GONE
                 checkBox.visibility = View.VISIBLE
                 settingsButton.visibility = View.VISIBLE

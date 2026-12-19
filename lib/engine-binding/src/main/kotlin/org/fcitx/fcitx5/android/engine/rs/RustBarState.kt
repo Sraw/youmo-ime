@@ -129,6 +129,9 @@ class RustIdleBar {
         return true
     }
 
+    /** A swipe across the empty bar ([RustBarRules.swipedAcross]) or the 工具栏 command: the menu key's tap while the bar is empty or the toolbar open. */
+    fun swiped(now: Long): Display? = display(kept.tell(14, now))
+
     private companion object {
         val DISPLAYS = Display.entries
     }
@@ -140,6 +143,16 @@ private fun Packed.buttons(buttons: List<ToolbarButton>) = apply {
 }
 
 private fun Packed.Reader.buttons(): List<ToolbarButton> = List(number()) { ToolbarButton.entries[number()] }
+
+// bar_door.rs' rows: a heading -1 - its Place, a button its ordinal twice, plus one where shown
+private fun rowOf(code: Int): ToolbarConfig.Item =
+    if (code < 0) ToolbarConfig.Item.Section(ToolbarConfig.Place.entries[-1 - code])
+    else ToolbarConfig.Item.Button(ToolbarButton.entries[code / 2], code % 2 == 1)
+
+private fun codeOf(item: ToolbarConfig.Item): Int = when (item) {
+    is ToolbarConfig.Item.Section -> -1 - item.place.ordinal
+    is ToolbarConfig.Item.Button -> 2 * item.button.ordinal + if (item.shown) 1 else 0
+}
 
 private fun Packed.gesture(e: KeyGesture.Event) =
     number(e.type.ordinal).flag(e.cancelled).number(e.x).number(e.y).number(e.totalX).number(e.totalY)
@@ -171,9 +184,54 @@ object RustBarRules {
     /** Of the buttons as [stored]; ⋯ and 收起 where the library did not load. */
     fun toolbar(stored: String, s: ToolbarConfig.Situation): ToolbarConfig.Layout = KeyPolicyDoor.ask(45) {
         text(stored).flag(s.voice).flag(s.tradSimp).flag(s.oneHanded).flag(s.keyboards).flag(s.handwriting).flag(s.wordHint)
-        flag(s.fullWidth).flag(s.punctuation).flag(s.numberRow)
-    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet()) }
+        flag(s.fullWidth).flag(s.punctuation).flag(s.numberRow).flag(s.menuHidden)
+    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag()) }
         ?: ToolbarConfig.Layout(listOf(ToolbarButton.More), listOf(ToolbarButton.Hide))
+
+    /** The settings page's lines of [stored]; none where the library did not load. */
+    fun toolbarConfig(stored: String): ToolbarConfig = ToolbarConfig(
+        KeyPolicyDoor.ask(52) { text(stored) }?.run { List(number()) { rowOf(number()) } }.orEmpty()
+    )
+
+    /** [config]'s lines stored, a button under the heading above it; [fallback] where the library did not load. */
+    fun toolbarStored(config: ToolbarConfig, fallback: String): String = KeyPolicyDoor.ask(53) {
+        number(config.items.size)
+        config.items.forEach { number(codeOf(it)) }
+    }?.text() ?: fallback
+
+    /**
+     * [stored] after [choice] on [button]; null where a pin leaves less than two slots between the bar's sides, [rowPx]
+     * wide in slots of about [preferredPx] with the menu key or not ([menu]), or the library did not load.
+     */
+    @Suppress("LongParameterList")
+    fun toolbarEdited(stored: String, button: ToolbarButton, choice: ToolbarConfig.Choice, rowPx: Int, preferredPx: Int, menu: Boolean): String? =
+        KeyPolicyDoor.ask(54) { text(stored).number(button.ordinal).number(choice.ordinal).number(rowPx).number(preferredPx).flag(menu) }?.text()
+
+    /** What a long press on [button] does where [stored] has it; its own where the library did not load. */
+    fun toolbarPress(stored: String, button: ToolbarButton): ToolbarConfig.Press = KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal) }?.run {
+        ToolbarConfig.Press(ToolbarConfig.Place.entries[number()], flag(), List(number()) { ToolbarConfig.Choice.entries[number()] })
+    } ?: ToolbarConfig.Press(ToolbarConfig.Place.Toolbar, false, emptyList())
+
+    /** 手写 shown first at the bar's right ([AppPrefs] as 0.6.0's handwriting input method goes); [stored] where the library did not load. */
+    fun withHandwritingPinned(stored: String): String = KeyPolicyDoor.ask(56) { number(0).text(stored) }?.text() ?: stored
+
+    /** 手写 shown after 表情 at the right, for a bar arranged before it was offered ([handwritingNeverOffered]). */
+    fun withHandwritingOffered(stored: String): String = KeyPolicyDoor.ask(56) { number(1).text(stored) }?.text() ?: stored
+
+    /** Whether [stored] predates 手写 on the list: 0.6.0's, or with [firstLook] the first test build's; null where the library did not load. */
+    fun handwritingNeverOffered(stored: String, firstLook: Boolean): Boolean? =
+        KeyPolicyDoor.ask(56) { number(2).text(stored).flag(firstLook) }?.flag()
+
+    /** A finger moved [x] and [y] px on the bar's empty middle: a swipe across, past [threshold], which opens or folds the toolbar. */
+    fun swipedAcross(x: Float, y: Float, threshold: Float): Boolean =
+        KeyPolicyDoor.ask(57) { text(x.toString()).text(y.toString()).text(threshold.toString()) }?.flag() == true
+
+    /** Whether the bar, as [toolbarEdited] measures it, holds what [stored] pins with two slots between; yes where the library did not load. */
+    fun toolbarFits(stored: String, rowPx: Int, preferredPx: Int, menu: Boolean): Boolean =
+        KeyPolicyDoor.ask(58) { text(stored).number(rowPx).number(preferredPx).flag(menu) }?.flag() != false
+
+    /** Whether [button] shows anywhere on the bar as [stored]: on the toolbar or pinned. */
+    fun toolbarShows(stored: String, button: ToolbarButton): Boolean = KeyPolicyDoor.ask(59) { text(stored).number(button.ordinal) }?.flag() == true
 
     fun wordHintOffered(im: String, capabilities: Long): Boolean = KeyPolicyDoor.ask(46) { text(im).number(capabilities) }?.flag() == true
 
@@ -192,7 +250,7 @@ object RustBarRules {
 
     /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
-        buttons(layout.toolbar).buttons(layout.pinned).number(rowPx).number(preferredPx).number(reserved)
+        buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu)
     }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
 
     private const val CLIP_CHARS = 42

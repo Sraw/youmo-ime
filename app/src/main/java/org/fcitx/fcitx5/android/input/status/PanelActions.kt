@@ -181,6 +181,13 @@ class PanelActions(
         popup.show()
     }
 
+    /** A toolbar button's own menu, put away as the others are. */
+    fun show(popup: PopupMenu) {
+        popupMenu?.dismiss()
+        popupMenu = popup
+        popup.show()
+    }
+
     fun chooseKeyboard(anchor: View) {
         popupMenu?.dismiss()
         popupMenu = keyboardPicker.show(anchor)
