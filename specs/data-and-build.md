@@ -322,8 +322,8 @@ The fcitx host is Kotlin ([host.md](host.md)). The input engine is Rust's (`lib/
 cargo-ndk builds `libyoumo_engine_ffi.so` (the core and its `kernel`) for each built ABI, which JNA's
 `libjnidispatch.so` loads; the kernel's int8 products go by SDOT where AT_HWCAP has dotprod or the profile's self-test passed, else
 NEON's MLAL or the scalar loop, all giving the same bits. The two add 3.58 MB to the arm64 release APK
-(27.6 → 31.2 MB at P5). `check<Variant>EngineLibs`, before each assemble, fails an APK that lacks either for an ABI or
-has a `PT_LOAD` aligned below 16 KB (read from the ELF headers): with no engine to fall back to, either leaves no Chinese.
+(27.6 → 31.2 MB at P5). `check<Variant>EngineLibs`, before each assemble, fails an APK that lacks either for an ABI, with no
+engine to fall back to, or any of whose libraries has a `PT_LOAD` aligned below 16 KB (read from the ELF headers).
 `lib/handwriting` builds `libyoumo-handwriting` (linked to onnxruntime, loaded only when
 handwriting is used) and `libyoumo-cpu` (`cpu.cpp`, and `sdot.cpp` alone with `+dotprod`: the cores decoding is pinned
 to, and whether SDOT runs here; no onnxruntime). `lib/sherpa-onnx` builds the recognizer (its models are the voice pack's).

@@ -63,7 +63,7 @@ cmake -G Ninja -S "$work/src/cmake" -B "$work/build" --compile-no-warning-as-err
   -Donnxruntime_ENABLE_REDUCED_OPERATOR_TYPE_SUPPORT=ON -Donnxruntime_DISABLE_ML_OPS=ON \
   -Donnxruntime_DISABLE_EXCEPTIONS=OFF -Donnxruntime_DISABLE_RTTI=OFF \
   -Donnxruntime_ENABLE_CPUINFO=OFF -Donnxruntime_USE_KLEIDIAI=OFF -Donnxruntime_ENABLE_CPU_FP16_OPS=OFF \
-  -Donnxruntime_GENERATE_TEST_REPORTS=OFF
+  -Donnxruntime_GENERATE_TEST_REPORTS=OFF -Donnxruntime_USE_TELEMETRY=OFF
 nice cmake --build "$work/build" -- -j "${JOBS:-6}"
 
 rm -rf "$out/include" "$out/libonnxruntime.a"

@@ -63,6 +63,9 @@ string(REGEX REPLACE "ggml_add_cpu_backend_variant\\(android_armv(8\\.0|8\\.2_1|
 if(NOT _src_ours STREQUAL _src)
   file(WRITE "${_variants}" "${_src_ours}")
 endif()
+if(_src_ours MATCHES "ggml_add_cpu_backend_variant\\(android_armv9")
+  message(FATAL_ERROR "llama-cpp.cmake: ggml/src/CMakeLists.txt still has armv9 variants, is not as the patch expects")
+endif()
 
 set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)

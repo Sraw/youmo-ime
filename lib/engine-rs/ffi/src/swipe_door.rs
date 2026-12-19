@@ -453,7 +453,6 @@ unsafe extern "system" fn touched(
 /// As [swipes].
 unsafe extern "system" fn holds(env: *mut JNIEnv, _: jobject, handle: jlong) -> jboolean {
     // SAFETY: as above
-
     unsafe { guarded(env, false, || swipes(handle).touch.with(|t| t.holds()).unwrap_or(false)) }
 }
 

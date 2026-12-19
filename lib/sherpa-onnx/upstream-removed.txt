@@ -62,7 +62,6 @@ sherpa-onnx/csrc/offline-tts-kitten-model.cc
 sherpa-onnx/csrc/offline-tts-kitten-model-config.cc
 sherpa-onnx/csrc/offline-tts-kitten-model-config.h
 sherpa-onnx/csrc/offline-tts-kitten-model.h
-sherpa-onnx/csrc/offline-tts-kitten-model-meta-data.h
 sherpa-onnx/csrc/offline-tts-kokoro-impl.h
 sherpa-onnx/csrc/offline-tts-kokoro-model.cc
 sherpa-onnx/csrc/offline-tts-kokoro-model-config.cc
@@ -97,7 +96,6 @@ sherpa-onnx/csrc/offline-tts-vits-model.cc
 sherpa-onnx/csrc/offline-tts-vits-model-config.cc
 sherpa-onnx/csrc/offline-tts-vits-model-config.h
 sherpa-onnx/csrc/offline-tts-vits-model.h
-sherpa-onnx/csrc/offline-tts-vits-model-meta-data.h
 sherpa-onnx/csrc/offline-tts-zipvoice-impl.h
 sherpa-onnx/csrc/offline-tts-zipvoice-model.cc
 sherpa-onnx/csrc/offline-tts-zipvoice-model-config.cc

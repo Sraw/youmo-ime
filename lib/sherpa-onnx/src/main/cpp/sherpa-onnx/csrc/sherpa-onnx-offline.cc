@@ -3,6 +3,7 @@
 // Copyright (c)  2022-2023  Xiaomi Corporation
 
 #include <stdio.h>
+#include <stdlib.h>
 
 #include <chrono>
 #include <string>
@@ -15,6 +16,8 @@
 #include "sherpa-onnx/csrc/wave-reader.h"
 
 int main(int32_t argc, char *argv[]) {
+  // youmo: onnxruntime's official builds send usage records to Microsoft unless told not to
+  setenv("ORT_DISABLE_TELEMETRY", "1", 1);
   const char *kUsageMessage = R"usage(
 Speech recognition using non-streaming models with sherpa-onnx.
 

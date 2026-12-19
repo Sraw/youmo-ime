@@ -638,8 +638,8 @@ per line.
   `cargoNdkDebug`/`cargoNdkBenchmark`/`cargoNdkRelease` (cargo profiles `android-dev`, `android-bench`, `release`; the
   `debug-seams` feature, the slowed writes, in the first two only) into each build's jniLibs for its ABIs, R8's keep
   rules for JNA and the generated classes (`proguard-rules.pro`), and `check<Variant>EngineLibs`, which fails an
-  assemble whose APK lacks `libyoumo_engine_ffi.so` or `libjnidispatch.so` for an ABI or has a `PT_LOAD` aligned
-  below 16 KB (the ELF headers read: legacy packaging compresses the .so, which `zipalign -P 16` skips). The app's
+  assemble whose APK lacks `libyoumo_engine_ffi.so` or `libjnidispatch.so` for an ABI, or any of whose libraries has a
+  `PT_LOAD` aligned below 16 KB (the ELF headers read: legacy packaging compresses the .so, which `zipalign -P 16` skips). The app's
   JVM tests type on it; `EngineBridge` makes it through
   `RustEngineSetup` under Robolectric too, with JNA's doors alone (`jni` off: a library file's JNI natives bind in one class
   loader a JVM, and Robolectric has one a sandbox; `RustEditing`, which holds no engine, runs there on a copy of the file).

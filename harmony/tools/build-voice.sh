@@ -7,6 +7,8 @@
 # DEVECO_SDK_HOME as for ohos-cc.sh; YOUMO_ORT_DIR as for build-ort.sh; JOBS: compiles at once (default 6); CARGO,
 # RUSTC as for build-so.sh.
 set -e
+# onnxruntime's official builds send usage records to Microsoft unless told not to
+export ORT_DISABLE_TELEMETRY=1
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$here/../.."
 ort="${YOUMO_ORT_DIR:-$here/../.ort}"

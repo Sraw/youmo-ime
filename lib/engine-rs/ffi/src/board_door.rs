@@ -715,7 +715,6 @@ unsafe extern "system" fn composed(
         FormattedText { strings: texts, flags: fl, cursor }
     };
     // SAFETY: as door's
-
     unsafe {
         door(env, handle, port, false, |b| match code {
             0 => b.session.write_code(text),
@@ -819,7 +818,6 @@ unsafe extern "system" fn backspace(
     // SAFETY: as above
     let Some(t) = (unsafe { traits(env, t) }) else { return JNI_FALSE };
     // SAFETY: as door's
-
     unsafe { door(env, handle, port, false, |b| b.session.backspace(&t)) }
 }
 

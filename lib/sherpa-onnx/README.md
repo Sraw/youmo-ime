@@ -104,7 +104,8 @@ need only be made to the streaming recognizer; the changes below that predate 0.
 Each change is marked `youmo` in the source, except the deletions under "What we removed". Their C++ unit tests run on this machine with
 `lib/sherpa-onnx/host-test.sh`; the app's `VoiceEngineTest` covers them through the JNI.
 `lib/sherpa-onnx/host-eval.sh` builds `sherpa-onnx-offline` and `sherpa-onnx` (streaming, with
-`--blocked`) for this machine, to evaluate the recognizers on the app's code without a phone, on the app's onnxruntime version
+`--blocked`) for this machine, to evaluate the recognizers on the app's code without a phone (both set `ORT_DISABLE_TELEMETRY`: the
+official onnxruntime builds for a computer send usage records to Microsoft unless told not to), on the app's onnxruntime version
 (`cmake/onnxruntime-linux-x86_64.cmake`, kept with the Android files).
 
 ## What we removed
