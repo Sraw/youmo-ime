@@ -223,7 +223,7 @@ fn control<'d>(
     drop: Rc<Cell<bool>>,
 ) -> BackupControl<'d> {
     let (l1, l2, l3, l4, l5) = (learner.clone(), learner.clone(), learner.clone(), learner.clone(), learner.clone());
-    let (l6, l7, l8) = (learner.clone(), learner.clone(), learner);
+    let (l6, l7, l8, l9) = (learner.clone(), learner.clone(), learner.clone(), learner);
     let (x1, x2, x3, x4, x5, x6) =
         (lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone(), lexicon.clone());
     let (x7, x8) = (lexicon.clone(), lexicon);
@@ -273,6 +273,7 @@ fn control<'d>(
         },
         BackupLists,
     )
+    .old_order(move || l9.borrow().old_order_or_off())
     .voice_always(
         move || x5.borrow().voice_always().iter().map(|t| crate::text::u16s(t)).collect(),
         move |texts, merge| {

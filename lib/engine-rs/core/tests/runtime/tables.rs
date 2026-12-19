@@ -7,6 +7,7 @@
 use crate::small::*;
 use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::LearnRecord;
+use youmo_engine::learn::control::backup_ops::{BackupOp, BackupResult};
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
 };
@@ -557,4 +558,76 @@ fn a_table_word_picked_twice_after_a_word_is_first_after_it_alone_short_codes_to
         assert_eq!((first_after(e, "白", "fcu"), first_after(e, "要", "fcu")), ("云".into(), "去".into()));
         assert_eq!((first_after(e, "白", "b"), first_after(e, "要", "b")), ("子".into(), "了".into()));
     });
+}
+
+fn fcu_world() -> World {
+    let mut w = World::of(Pinyin::new().word("白", -2.0, "bai").word("要", -2.0, "yao"));
+    w.put_table("wbx.data", wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子")]));
+    w
+}
+
+fn order_by_use(on: bool) -> EngineSettings {
+    wubi_settings(TableSettings { auto_select: Some(false), order_by_use: Some(on), ..TableSettings::default() })
+}
+
+// as 0.7.3 learned firsts: with no word before, before the settings name the tables'
+fn learned_as_of_old(e: &mut Engines<'_>) {
+    for _ in 0..2 {
+        picked_after(e, "", "fcu", "云");
+        picked_after(e, "", "b", "子");
+    }
+}
+
+fn backup(e: &mut Engines<'_>, op: BackupOp) -> BackupResult {
+    match e.apply(None, &LearningOp::Backup(op)) {
+        LearningResult::Backup(b) => b,
+        r => panic!("{r:?}"),
+    }
+}
+
+#[test]
+fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked() {
+    for on in [true, false] {
+        fcu_world().run(|e| {
+            learned_as_of_old(e);
+            e.set_settings(order_by_use(on));
+            let first = if on { "云" } else { "去" };
+            assert_eq!((first_after(e, "要", "fcu"), first_after(e, "", "fcu")), (first.into(), first.into()), "{on}");
+            // 五笔's one- and two-key codes were never sorted
+            assert_eq!(first_after(e, "要", "b"), "了");
+            picked_after(e, "白", "fcu", "去");
+            assert_eq!(first_after(e, "要", "fcu"), "去");
+        });
+    }
+}
+
+#[test]
+fn the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it() {
+    let old = Disk::new();
+    let copy = fcu_world().on(old.files()).run(|e| {
+        learned_as_of_old(e);
+        backup(e, BackupOp::Copy).bytes.expect("a copy")
+    });
+    fcu_world().on(old.files()).run(|e| {
+        e.set_settings(order_by_use(true));
+        assert_eq!(first_after(e, "要", "fcu"), "云");
+        picked_after(e, "要", "fcu", "去");
+        // learned now with no word before: a first there alone
+        for _ in 0..2 {
+            picked_after(e, "", "fcu", "云");
+        }
+    });
+    fcu_world().on(old.files()).run(|e| {
+        e.set_settings(order_by_use(true));
+        assert_eq!((first_after(e, "", "fcu"), first_after(e, "要", "fcu")), ("云".into(), "去".into()));
+    });
+    for on in [true, false] {
+        let disk = Disk::new();
+        fcu_world().on(disk.files()).run(|e| {
+            e.set_settings(order_by_use(on));
+            assert_eq!(first_after(e, "要", "fcu"), "去");
+            assert!(backup(e, BackupOp::Restore(copy.clone())).ok);
+            assert_eq!(first_after(e, "要", "fcu"), if on { "云" } else { "去" }, "{on}");
+        });
+    }
 }

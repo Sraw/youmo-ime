@@ -317,6 +317,9 @@ pub enum LearnRecord {
     Imported { batch: i32, order: i32, text: Text, reading: Text },
     ImportUndo { batch: i32 },
     Absorbed { minute: i32, added: Vec<LearnRecord>, removed: Vec<LearnRecord>, remembered: bool },
+    // 0.7.3's table firsts, learned with no word before, made firsts anywhere under [kept]'s kinds from that code
+    // length on and dropped elsewhere in [tables]; once per record, as 调频 was set then.
+    FirstsMoved { minute: i32, tables: Vec<Text>, kept: Vec<(Text, i32)> },
     Head(Head),
     StatRow { code: Code, words: Words, uses: DayCounts, corrections: DayCounts, older: i32, first_seq: i64 },
     FirstRow { code: Code, prev: Text, value: First },
@@ -338,6 +341,8 @@ pub enum LearnRecord {
     ImportedRow { batch: i32, order: i32, text: Text, reading: Text },
     WordUseRow { text: Text, reading: Text, uses: DayCounts },
     DateRow { day: i32, local_day: i32 },
+    // [FirstsMoved] was done.
+    FirstsMovedRow,
     Unknown { kind: i8, fields: Vec<u8> },
 }
 
@@ -412,7 +417,8 @@ impl LearnRecord {
             | EnAdd { minute, .. }
             | EnCorrect { minute, .. }
             | Restored { minute }
-            | Absorbed { minute, .. } => Some(*minute),
+            | Absorbed { minute, .. }
+            | FirstsMoved { minute, .. } => Some(*minute),
             _ => None,
         }
     }

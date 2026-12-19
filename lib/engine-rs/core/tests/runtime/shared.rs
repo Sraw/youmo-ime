@@ -641,3 +641,22 @@ fn a_word_cut_short_is_told_of_each_table_that_does_it() {
         assert_eq!((told.len(), by), (1, vec![(WUBI, "体".to_string()), (WUBI_PINYIN, "体".to_string())]));
     });
 }
+
+// a word of the user's under a table's code: behind the table's at first, second once picked there, then first
+#[test]
+fn the_users_word_under_a_tables_code_leaves_its_first_and_climbs_a_place_a_pick() {
+    known_to_pinyin(&[("wqvb", "仰泳"), ("wqvb", "伛")]).run(|e| {
+        assert!(e.add_word("你好", "ni hao"));
+        let table = offers(e, "wqvb");
+        assert_eq!(table[2], "你好");
+        let mut seen = Vec::new();
+        for _ in 0..2 {
+            e.keys(WUBI, "wqvb");
+            e.pick(WUBI, "你好");
+            e.reset(WUBI);
+            seen.push(offers(e, "wqvb"));
+        }
+        assert_eq!(seen[0], [&table[0], "你好", &table[1]]);
+        assert_eq!(seen[1], ["你好", &table[0], &table[1]]);
+    });
+}

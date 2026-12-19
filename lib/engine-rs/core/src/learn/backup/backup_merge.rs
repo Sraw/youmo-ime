@@ -274,6 +274,7 @@ fn key(r: &LearnRecord) -> Option<Key> {
         NoPredictRow { .. }
         | TableBlockRow { .. }
         | DemoteRow { .. }
+        | FirstsMovedRow
         | Unknown { .. }
         | BatchRow { .. }
         | ImportedRow { .. }
@@ -298,6 +299,7 @@ fn key(r: &LearnRecord) -> Option<Key> {
         | ImportBatch { .. }
         | Imported { .. }
         | ImportUndo { .. }
+        | FirstsMoved { .. }
         | Absorbed { .. } => return None,
     })
 }
@@ -426,6 +428,7 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         | Cut
         | PinRow { .. }
         | DemoteRow { .. }
+        | FirstsMovedRow
         | NoPredictRow { .. }
         | TableBlockRow { .. }
         | BatchRow { .. }
@@ -449,6 +452,7 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         | ImportBatch { .. }
         | Imported { .. }
         | ImportUndo { .. }
+        | FirstsMoved { .. }
         | Absorbed { .. }) => r,
     }
 }

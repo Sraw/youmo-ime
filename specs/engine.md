@@ -1137,25 +1137,24 @@ when under a tenth as common as their code's commonest; new words (the pack's) n
 ten times; characters never go; 简码 (codes shorter than the longest) stay as they are.
 
 At typing time a table has the five every Chinese input method has (`TableLanguage`, made in
-`SessionFactory.tableLanguage`, over the one `ChineseLanguage` handwriting and the tables share for a user model). Where it orders by use (调频: off on a new install, D7; an install that
-typed a table before 0.4 keeps it on, as 0.4 wrote `OrderPolicy=Freq` once;
-the presets keep fcitx's values for youmo-eval), a code's 重码 — the candidates whose code is all that
-was typed, longer than `noSortInputLength` (五笔's 一二级简码 stay put; 自然码 and 二笔 keep none) —
+`SessionFactory.tableLanguage`, over the one `ChineseLanguage` handwriting and the tables share for a user model). A code's 重码 — the candidates whose code is all that
+was typed, longer than two keys (shorter ones keep the table's order till the habits move it) —
 are placed: the table's entries by the word model after the text before (`TextWords.logProb` over
 the user's scorer), one blocked under the code left out of the weighing. The small sentence model
-weighs them again at each key (medium and high; tables never run the large one). Off, the table's order
-stands for those who type by position. The user's habits then reorder it under the keys typed
-(`TableHabitOrder`, U-28, PLAN §2.7): 调频 on, the 重码 as `HabitRanker` ranks pinyin's with no
-前文 (U-02: picked once, before those not used; twice running over the first, first), a word from
+weighs them again at each key (medium and high; tables never run the large one). The user's habits then reorder it under the keys typed
+(`TableHabitOrder`, U-28, PLAN §2.7), short codes too: the 重码 as `HabitRanker` ranks pinyin's after the
+word before (U-02: picked once, before those not used; twice running over the first, first), a word from
 outside the table (the user's own from pinyin, one imported) after the table's own till used here, and
 with them a longer code's candidate picked under the keys typed (`TableSession.withPulled`; with no whole-code one the first shown ranked with them, as a code's first; never a pinyin
-spelt one, nor under a lone code or one of `noSortInputLength`);
-off, the table's own where they are, those from outside after them among themselves
-(`HabitRanker.rest`, 「首选以外」). Never under a wildcard nor where the code is kept in order. Then the
-one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`, 调频 on or off) first;
+spelt one, nor under a lone code). A first 0.7.3 learned with no word before (it filed none), where that
+table's 调频 (`OrderPolicy`) was on, is the code's first after any word (`ANY_PREV`; event `FirstsMoved` 20 and
+row `FirstsMovedRow` 52, once per record by the settings then, a backup without it by the settings restored with
+it; 五笔's one- and two-key ones, those of a table left off, dropped), behind a first after the word before, till
+another is picked over it or 30 typing days unused. Never under a wildcard nor where the code is kept in order. Then the
+one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;
 `Session.why` says each one's tier, uses and that code (U-81).
 What is put in is learned into the learning record (`KeyedRows`): a PICK row under the code typed
-(none under a code with the matching key), no word before it, and a WHOLE row under no keys after
+(none under a code with the matching key) after the word before, and a WHOLE row under no keys after
 the word before, for 联想 (its words' uses and pairs only: no STAT nor FIRST of its own,
 `LearnState.keyed`); their words have no reading, so `HabitCounts` never counts them for pinyin's
 order (D28), and a pair to one is 联想's alone (`UserModel.setPair(byText)`: `probability` has it,
@@ -1539,9 +1538,10 @@ place. Rules that keep old files and old users working:
   know.
 - **The learning record, `learn.log` (`engine/learn/`, PLAN §2.2, impl/design-1a.md).** FXLR
   version 1 for good: a change is a new record type or fields appended to a type's end. Type ids are
-  never reused; `LearnRecords`' class comment is the allocation: events 1–18 (`DEMOTE` 18) and 28
-  (`EN_CORRECT`), 19–27 and 29–31 free (next: 19); snapshot rows 32–50 (`DEMOTE_ROW` 50), 65 (`TABLE_BLOCK_ROW`) and 80
-  (`DATE_ROW`), 70–79 the backup file's (73 `ORIGIN` the one a log may also hold, 74 its END, 75–79 kept for the file: a backup drops every other row of 70–79 on write and read), never a log's; free rows 51–64, 66–69, 81 on (next: 51).
+  never reused; `LearnRecords`' class comment is the allocation: events 1–18 (`DEMOTE` 18), 20
+  (`FIRSTS_MOVED`) and 28 (`EN_CORRECT`), 19, 21–27 and 29–31 free (next: 19); snapshot rows 32–50 (`DEMOTE_ROW` 50), 52
+  (`FIRSTS_MOVED_ROW`), 65 (`TABLE_BLOCK_ROW`) and 80
+  (`DATE_ROW`), 70–79 the backup file's (73 `ORIGIN` the one a log may also hold, 74 its END, 75–79 kept for the file: a backup drops every other row of 70–79 on write and read), never a log's; free rows 51, 53–64, 66–69, 81 on (next: 51).
   `DEMOTE_ROW` alone of the snapshot rows names its kind in full, not by a `KIND` id: an older build keeps
   it as an `Unknown` written after the snapshot's own rows and KIND ids, which a fold may renumber. One reducer,
   `LearnState.apply`, serves the start's replay, the fold and the live commit, so what a start reads

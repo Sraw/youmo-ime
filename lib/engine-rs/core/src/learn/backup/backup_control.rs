@@ -12,7 +12,7 @@ use crate::learn::LearnLog;
 use crate::learn::clock::{LearnClock, MINUTE};
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::record::{Head, LearnRecord};
-use crate::learn::state::LearnState;
+use crate::learn::state::{LearnState, OldOrder};
 use crate::text::Text;
 use std::cell::Cell;
 use std::collections::HashSet;
@@ -71,6 +71,8 @@ pub struct BackupControl<'a> {
     voice_always: Box<dyn Fn() -> Vec<Text> + 'a>,
     /// Marked on top (true) or as the only ones (false, 退回恢复前).
     put_voice_always: Box<PutFn<'a, [Text]>>,
+    /// 0.7.3's 调频 as the settings, restored before the learning, have it: a backup's old firsts move by it.
+    old_order: Box<dyn Fn() -> OldOrder + 'a>,
     /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose them.
     read: Box<dyn Fn() -> bool + 'a>,
     /// Writes again what the disk refused; whether the lists and the record are all on it.
@@ -118,6 +120,7 @@ impl<'a> BackupControl<'a> {
             put_addresses: Box::new(|_, _| {}),
             voice_always: Box::new(Vec::new),
             put_voice_always: Box::new(|_, _| {}),
+            old_order: Box::new(|| (Vec::new(), Vec::new())),
             read: Box::new(|| true),
             saved: Box::new(|| true),
             left: Cell::new(false),
@@ -214,6 +217,11 @@ impl<'a> BackupControl<'a> {
     pub fn voice_always(mut self, get: impl Fn() -> Vec<Text> + 'a, put: impl Fn(&[Text], bool) + 'a) -> Self {
         self.voice_always = Box::new(get);
         self.put_voice_always = Box::new(put);
+        self
+    }
+
+    pub fn old_order(mut self, get: impl Fn() -> OldOrder + 'a) -> Self {
+        self.old_order = Box::new(get);
         self
     }
 
@@ -354,7 +362,12 @@ impl<'a> BackupControl<'a> {
     }
 
     // [of]: what names this backup in another try
-    fn merge(&self, backup: Backup, since: Option<i64>, of: &str) -> io::Result<Option<BackupHead>> {
+    fn merge(&self, mut backup: Backup, since: Option<i64>, of: &str) -> io::Result<Option<BackupHead>> {
+        // a phone not moved yet moves the backup's with its own, once it knows how
+        if !backup.state.firsts_moved && self.with_state(|s| s.firsts_moved) {
+            let (tables, kept) = (self.old_order)();
+            backup.state.move_firsts(&tables, &kept);
+        }
         self.check_read()?;
         self.reverted_first()?;
         let before = self.before()?;

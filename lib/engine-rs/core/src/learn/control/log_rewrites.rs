@@ -128,7 +128,8 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
         .snapshot(cut)
         .into_iter()
         .filter_map(|r| match r {
-            Head(_) | Cut => Some(r),
+            // the old firsts' move is not done again: a first learned since with no word before is no 0.7.3 one
+            Head(_) | Cut | FirstsMovedRow => Some(r),
             StatRow { ref code, .. } | FirstRow { ref code, .. } => (!all && is_table(&code.kind)).then_some(r),
             PendingRow { .. }
             | PairRow { .. }
@@ -170,7 +171,8 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | ImportBatch { .. }
             | Imported { .. }
             | ImportUndo { .. }
-            | Absorbed { .. } => (!all).then_some(r),
+            | Absorbed { .. }
+            | FirstsMoved { .. } => (!all).then_some(r),
         })
         .collect()
 }

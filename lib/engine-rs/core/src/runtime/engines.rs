@@ -183,6 +183,7 @@ impl<'d> Engines<'d> {
         let version_changed = value.wubi98 != self.settings.wubi98;
         self.settings = value;
         self.settings_made += 1;
+        self.parts.learner.borrow_mut().set_old_order(super::learner::old_order(&self.settings));
         self.own_keys = self.settings.own_keyboard().is_some();
         if reading_only {
             return;

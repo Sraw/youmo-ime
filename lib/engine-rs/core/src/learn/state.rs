@@ -20,6 +20,11 @@ pub const WINDOW: i32 = 30;
 pub const MAX_FORMED: usize = 4;
 /// A first's last change by a forget: no undo restores it.
 pub const FORGOTTEN: i64 = -1;
+/// The word before of a first under its code after any word ([LearnRecord::FirstsMoved]'s): never a text typed.
+pub const ANY_PREV: [u16; 1] = [0xFFFF];
+/// What [LearnRecord::FirstsMoved] moves by: every table's kind, and the kinds 调频 was on for with the shortest code
+/// it sorted.
+pub type OldOrder = (Vec<Text>, Vec<(Text, i32)>);
 
 /// (code, words) used in commits, by typing day (`LearnState.Stat`).
 #[derive(Clone, Debug)]
@@ -159,6 +164,8 @@ pub struct LearnState {
     pub dates: HashMap<i32, i32>,
     pub imports: ImportedWords,
     pub table_blocks: HashMap<(Text, Text), HashSet<Text>>,
+    /// [LearnRecord::FirstsMoved] is done: never again in this record.
+    pub firsts_moved: bool,
     /// Records of a type this build does not know, kept as they are.
     pub kept: Vec<LearnRecord>,
     changes: Changes,
@@ -209,6 +216,7 @@ impl LearnState {
             dates: HashMap::new(),
             imports: ImportedWords::new(),
             table_blocks: HashMap::new(),
+            firsts_moved: false,
             kept: Vec::new(),
             changes: Changes::default(),
             version: 0,
@@ -340,6 +348,7 @@ impl LearnState {
             EnCorrect { word, .. } => self.en_correct(word),
             Restored { minute } => self.restored_minute = *minute,
             Absorbed { minute, added, removed, .. } => self.absorb(*minute, added, removed),
+            FirstsMoved { tables, kept, .. } => self.move_firsts(tables, kept),
             ImportBatch { .. } | Imported { .. } | ImportUndo { .. } => {
                 let changed = self.imports.apply(record);
                 self.note_imports(changed);
@@ -418,6 +427,7 @@ impl LearnState {
             }
             Cut => {}
             DemoteRow { code, text, reading } => self.demote(code, Words::of(text.clone(), reading.clone()), true),
+            FirstsMovedRow => self.firsts_moved = true,
             _ => self.kept.push(record.clone()),
         }
     }
@@ -569,6 +579,7 @@ impl LearnState {
     /// 「连着纠正两次」: a word corrected to, then picked again with no use of the original first between, becomes
     /// the first (see the Kotlin `first`).
     fn first(&mut self, row: &Row, c: &Commit, befores: &mut LinkedMap<BeforeKey, Before>) {
+        self.first_anywhere(row, c, befores);
         let key = FirstKey { code: row.code.clone(), prev: row.prev.clone() };
         let old = self.firsts.get(&key).cloned();
         if old.is_none() && !row.corrected() {
@@ -598,6 +609,39 @@ impl LearnState {
         }
         let last_by = if changed { c.seq } else { old.unwrap().last_by };
         self.firsts.insert(key, First { first, set, last_day: c.day, last_by });
+    }
+
+    // a first after any word stays while picked and goes at the first pick of another over it
+    fn first_anywhere(&mut self, row: &Row, c: &Commit, befores: &mut LinkedMap<BeforeKey, Before>) {
+        let key = FirstKey { code: row.code.clone(), prev: ANY_PREV.to_vec() };
+        let Some(old) = self.firsts.get(&key).filter(|f| f.first.is_some()).cloned() else { return };
+        let picked = old.first.as_ref().is_some_and(|w| w.text == row.words.text);
+        if picked {
+            self.firsts.insert(key, First { last_day: c.day, ..old });
+        } else if row.corrected() {
+            befores.entry_or(BeforeKey::First(key.clone()), || Before::OfFirst {
+                code: key.code.clone(),
+                prev: key.prev.clone(),
+                value: Some(old.clone()),
+            });
+            self.firsts.insert(key, First { first: None, set: Vec::new(), last_day: old.last_day, last_by: c.seq });
+        }
+    }
+
+    // a table first learned with no word before is the code's first after any word where [kept] keeps it, else gone
+    pub fn move_firsts(&mut self, tables: &[Text], kept: &[(Text, i32)]) {
+        self.firsts_moved = true;
+        let old: Vec<FirstKey> =
+            self.firsts.keys().filter(|k| k.prev.is_empty() && tables.contains(&k.code.kind)).cloned().collect();
+        for key in old {
+            let Some(f) = self.firsts.remove(&key) else { continue };
+            let keeps = kept.iter().any(|(kind, from)| *kind == key.code.kind && key.code.keys.len() as i32 >= *from);
+            if let Some(first) = f.first.filter(|_| keeps) {
+                let any = FirstKey { code: key.code, prev: ANY_PREV.to_vec() };
+                self.firsts
+                    .insert(any, First { first: Some(first), set: Vec::new(), last_day: f.last_day, last_by: 0 });
+            }
+        }
     }
 
     /// Text in no dictionary (2 to 4 Han) or imported, committed twice within [WINDOW] typing days, becomes the user's.
@@ -1008,6 +1052,9 @@ impl LearnState {
         for (k, f) in sorted(self.firsts.iter()) {
             row(FirstRow { code: k.code.clone(), prev: k.prev.clone(), value: f.clone() });
         }
+        if self.firsts_moved {
+            row(FirstsMovedRow);
+        }
         for (t, p) in sorted(&self.pending) {
             row(PendingRow { text: t.clone(), value: p.clone() });
         }
@@ -1204,6 +1251,95 @@ mod tests {
             takes: vec![],
             continued: Text::new(),
         })
+    }
+
+    fn table_pick(seq: i64, day: i32, text: &str, corrected: bool) -> LearnRecord {
+        let row = Row {
+            flags: Row::PICK | if corrected { Row::CORRECTED } else { 0 },
+            code: Code::new(u16s("tb:wbx"), u16s("fcu")),
+            prev: u16s("要"),
+            words: words(text, ""),
+            how: Row::HOW_PICKED,
+            origin: Row::DICTIONARY,
+            shown: u16s(text),
+        };
+        LearnRecord::Commit(Commit {
+            seq,
+            minute: day * 1440,
+            day,
+            local_day: 20000 + day,
+            flags: 0,
+            rows: vec![row],
+            takes: vec![],
+            continued: Text::new(),
+        })
+    }
+
+    fn first_of(s: &LearnState, kind: &str, keys: &str, prev: &[u16]) -> Option<String> {
+        let key = FirstKey { code: Code::new(u16s(kind), u16s(keys)), prev: prev.to_vec() };
+        s.firsts.get(&key).and_then(|f| f.first.as_ref()).map(|w| String::from_utf16_lossy(&w.text))
+    }
+
+    fn moved() -> LearnState {
+        let mut s = LearnState::new();
+        let first = |w: &str| First { first: Some(words(w, "")), set: Vec::new(), last_day: 1, last_by: 3 };
+        for (kind, keys, prev, w) in [
+            ("tb:wbx", "fcu", "", "云"),
+            ("tb:wbx", "b", "", "子"),
+            ("tb:wbx", "fcu", "白", "去"),
+            ("tb:cj", "abc", "", "日"),
+            ("tb:bh", "1", "", "一"),
+        ] {
+            s.firsts.insert(FirstKey { code: Code::new(u16s(kind), u16s(keys)), prev: u16s(prev) }, first(w));
+        }
+        let tables = vec![u16s("tb:wbx"), u16s("tb:cj")];
+        s.apply(&LearnRecord::FirstsMoved { minute: 2, tables, kept: vec![(u16s("tb:wbx"), 3)] });
+        s
+    }
+
+    #[test]
+    fn the_old_firsts_of_the_tables_move_where_kept_and_go_elsewhere_once() {
+        let s = moved();
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &ANY_PREV), Some("云".into()));
+        let gone = [("tb:wbx", "fcu", ""), ("tb:wbx", "b", ""), ("tb:wbx", "b", "\u{FFFF}"), ("tb:cj", "abc", "")];
+        for (kind, keys, prev) in gone {
+            assert_eq!(first_of(&s, kind, keys, &u16s(prev)), None, "{kind} {keys}");
+        }
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &u16s("白")), Some("去".into()));
+        assert_eq!(first_of(&s, "tb:bh", "1", &[]), Some("一".into()), "not a table's");
+        // the snapshot keeps them, and that they moved
+        let mut again = LearnState::new();
+        for r in s.snapshot(s.cut) {
+            again.apply(&r);
+        }
+        assert!(again.firsts_moved);
+        assert_eq!(first_of(&again, "tb:wbx", "fcu", &ANY_PREV), Some("云".into()));
+    }
+
+    #[test]
+    fn a_first_anywhere_stays_while_picked_and_goes_at_a_pick_over_it_till_undone() {
+        let mut s = moved();
+        s.apply(&table_pick(7, 20, "云", false));
+        // a first after the word before shown over it: no correction of it
+        s.apply(&table_pick(8, 20, "去", false));
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &ANY_PREV), Some("云".into()));
+        let commit = table_pick(9, 20, "去", true);
+        let befores = s.apply(&commit);
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &ANY_PREV), None);
+        s.apply(&LearnRecord::Undo {
+            undone_seq: 9,
+            minute: 1,
+            day: 20,
+            local_day: 20020,
+            undone: Box::new(commit),
+            befores,
+        });
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &ANY_PREV), Some("云".into()));
+        // its last pick on day 20: gone 30 typing days on
+        s.sweep_to(49);
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &ANY_PREV), Some("云".into()));
+        s.sweep_to(50);
+        assert_eq!(first_of(&s, "tb:wbx", "fcu", &ANY_PREV), None);
     }
 
     #[test]

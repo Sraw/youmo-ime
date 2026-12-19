@@ -7,7 +7,7 @@
 use super::habit_ranker::{self, View};
 use super::record::kinds;
 use super::spelled_form::SpelledForm;
-use super::state::{FirstKey, StatKey, WINDOW};
+use super::state::{ANY_PREV, FirstKey, StatKey, WINDOW};
 use super::{Code, Commit, LearnLog, LearnRecord, LearnState, Row, Take, Words};
 use crate::store::OnError;
 use crate::text::{Text, code_point_count};
@@ -495,8 +495,9 @@ impl Habits for LogHabits {
     }
 
     fn first(&self, code: &Code, prev: &[u16]) -> Option<Words> {
-        let key = FirstKey { code: code.clone(), prev: prev.to_vec() };
-        self.read(|s| s.firsts.get(&key).and_then(|f| f.first.clone()))
+        // the first after [prev], else the code's first after any word
+        let at = |p: &[u16]| FirstKey { code: code.clone(), prev: p.to_vec() };
+        self.read(|s| [prev, &ANY_PREV[..]].iter().find_map(|p| s.firsts.get(&at(p)).and_then(|f| f.first.clone())))
     }
 
     fn pinned(&self, code: &Code) -> Option<Words> {
@@ -633,7 +634,7 @@ impl Habits for LogHabits {
                     let firsts = s.firsts.iter().filter_map(|(k, f)| {
                         f.first.as_ref().filter(|w| Self::several(w)).map(|w| Kept {
                             code: k.code.clone(),
-                            prev: Some(k.prev.clone()),
+                            prev: (k.prev != ANY_PREV).then(|| k.prev.clone()),
                             words: w.clone(),
                         })
                     });

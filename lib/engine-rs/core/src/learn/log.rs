@@ -6,7 +6,7 @@ use super::control::log_rewrites;
 use super::habit_ranker;
 use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
-use super::state::{Changes, LearnState};
+use super::state::{Changes, LearnState, OldOrder};
 use crate::platform::LogFile;
 use crate::store::{DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore};
 use crate::text::Text;
@@ -529,6 +529,15 @@ impl LearnLog {
             }
         }
         self.changed();
+    }
+
+    /// 0.7.3's table firsts moved by [order], once per record.
+    pub fn move_firsts(&mut self, order: &OldOrder) {
+        if self.state.firsts_moved {
+            return;
+        }
+        let (tables, kept) = order.clone();
+        self.event(|minute, _| LearnRecord::FirstsMoved { minute, tables, kept });
     }
 
     /// Appends and applies the record [make] builds for the current minute and typing day, for events no method

@@ -5,17 +5,20 @@
 //! since opening writes; the user's acts on it ([LearningControl]) and what its changes tell the user's words.
 
 use super::im;
+use super::settings::EngineSettings;
+use super::shelf::{TABLES, TableMethod};
 use crate::english::EnglishUser;
 use crate::learn::DayCounts;
 use crate::learn::clock::LearnClock;
 use crate::learn::control::LearningControl;
 use crate::learn::control::learning_control::{self, CLEARED, Files, SharedLog};
 use crate::learn::log::{self, LearnLog, LogOptions};
-use crate::learn::record::{LearnRecord, Mine};
+use crate::learn::record::{LearnRecord, Mine, kinds};
+use crate::learn::state::OldOrder;
 use crate::learn::{Changes, Habits, LogHabits, Off};
 use crate::platform::{LogFile, UserFiles};
 use crate::store::{Executor, is_aside};
-use crate::text::Text;
+use crate::text::{Text, u16s};
 use crate::user::{Entry, UserModel};
 use std::collections::HashSet;
 use std::io;
@@ -55,6 +58,19 @@ pub struct Learner {
     pub on_open: Option<OnOpen>,
     /// Told once per record opened when learning first fails to reach disk (`unkept`).
     pub unkept: Option<Arc<dyn Fn() + Send + Sync>>,
+    // None till the settings name the tables': moved by defaults, a 调频 left on would lose its firsts
+    old_order: Option<OldOrder>,
+}
+
+/// 0.7.3's 调频 as [s] has it; None before the tables' settings are given.
+pub fn old_order(s: &EngineSettings) -> Option<OldOrder> {
+    if !TABLES.iter().any(|m| s.tables.contains_key(m.group)) {
+        return None;
+    }
+    let on = |m: &&TableMethod| s.tables.get(m.group).and_then(|t| t.order_by_use) == Some(true);
+    let kind = |m: &TableMethod| kinds::table(&u16s(m.im));
+    let kept = TABLES.iter().filter(on).map(|m| (kind(m), (m.options)().no_sort_input_length + 1)).collect();
+    Some((TABLES.iter().map(kind).collect(), kept))
 }
 
 pub(super) fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -78,7 +94,23 @@ impl Learner {
             legacy_files: Vec::new(),
             on_open: None,
             unkept: None,
+            old_order: None,
         }
+    }
+
+    /// 0.7.3's 调频 as the settings now have it: the record's old firsts move by it once both are there.
+    pub fn set_old_order(&mut self, order: Option<OldOrder>) {
+        self.old_order = order;
+        if let (Some(log), Some(order)) = (&self.log, &self.old_order) {
+            locked(log).move_firsts(order);
+        }
+    }
+
+    /// [set_old_order](Self::set_old_order)'s, or every table's 调频 off where the settings are not given.
+    pub fn old_order_or_off(&self) -> OldOrder {
+        self.old_order
+            .clone()
+            .unwrap_or_else(|| (TABLES.iter().map(|m| kinds::table(&u16s(m.im))).collect(), Vec::new()))
     }
 
     pub fn files(&self) -> Option<&Arc<dyn UserFiles>> {
@@ -126,6 +158,9 @@ impl Learner {
                 control.finish_drop();
             }
             l.open();
+            if let Some(order) = &self.old_order {
+                l.move_firsts(order);
+            }
             l.listener = Some(self.recorder(None));
             control.attach(&mut l);
             if let Some(f) = self.on_open.as_mut() {

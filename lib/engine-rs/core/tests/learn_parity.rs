@@ -36,6 +36,7 @@ fn name(r: &LearnRecord) -> &'static str {
         Imported { .. } => "Imported",
         ImportUndo { .. } => "ImportUndo",
         Absorbed { .. } => "Absorbed",
+        FirstsMoved { .. } => "FirstsMoved",
         Head(_) => "Head",
         StatRow { .. } => "StatRow",
         FirstRow { .. } => "FirstRow",
@@ -56,6 +57,7 @@ fn name(r: &LearnRecord) -> &'static str {
         ImportedRow { .. } => "ImportedRow",
         WordUseRow { .. } => "WordUseRow",
         DateRow { .. } => "DateRow",
+        FirstsMovedRow => "FirstsMovedRow",
         Unknown { .. } => "Unknown",
     }
 }

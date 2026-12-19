@@ -33,6 +33,7 @@ pub const TABLE_BLOCK: i8 = 15;
 pub const PHRASE_FORGET: i8 = 16;
 pub const TABLE_FORGET: i8 = 17;
 pub const DEMOTE: i8 = 18;
+pub const FIRSTS_MOVED: i8 = 20;
 pub const EN_CORRECT: i8 = 28;
 pub const HEAD: i8 = 32;
 pub const KIND: i8 = 33;
@@ -53,6 +54,7 @@ pub const IMPORTED_ROW: i8 = 47;
 pub const WORD_USE_ROW: i8 = 48;
 pub const PHRASE_ROW: i8 = 49;
 pub const DEMOTE_ROW: i8 = 50;
+pub const FIRSTS_MOVED_ROW: i8 = 52;
 pub const TABLE_BLOCK_ROW: i8 = 65;
 pub const DATE_ROW: i8 = 80;
 
@@ -98,6 +100,7 @@ fn type_of(record: &LearnRecord) -> i8 {
         Imported { .. } => IMPORTED,
         ImportUndo { .. } => IMPORT_UNDO,
         Absorbed { .. } => ABSORBED,
+        FirstsMoved { .. } => FIRSTS_MOVED,
         _ => row_type(record),
     }
 }
@@ -125,6 +128,7 @@ fn row_type(record: &LearnRecord) -> i8 {
         TableBlockRow { .. } => TABLE_BLOCK_ROW,
         PhraseRow { .. } => PHRASE_ROW,
         DemoteRow { .. } => DEMOTE_ROW,
+        FirstsMovedRow => FIRSTS_MOVED_ROW,
         Unknown { kind, .. } => *kind,
         _ => panic!("not a row: {record:?}"),
     }
@@ -193,6 +197,18 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
         TableOrderReset { minute, im } => {
             o.int(*minute);
             o.utf(im);
+        }
+        FirstsMoved { minute, tables, kept } => {
+            o.int(*minute);
+            o.short(tables.len() as i32);
+            for t in tables {
+                o.utf(t);
+            }
+            o.short(kept.len() as i32);
+            for (t, from) in kept {
+                o.utf(t);
+                o.int(*from);
+            }
         }
         TableBlock { minute, im, code, text, on } => {
             o.int(*minute);
@@ -284,6 +300,7 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
             o.int(*count);
             o.int(*last_day);
         }
+        FirstsMovedRow => {}
         DemoteRow { code: c, text, reading } => {
             code(o, c);
             o.utf(text);
@@ -568,6 +585,14 @@ impl Reader {
                 reading: i.utf()?,
                 on: i.boolean()?,
             },
+            FIRSTS_MOVED => {
+                let minute = i.int()?;
+                let n = i.unsigned_short()?;
+                let tables = list(n, || i.utf())?;
+                let n = i.unsigned_short()?;
+                let kept = list(n, || Ok((i.utf()?, i.int()?)))?;
+                FirstsMoved { minute, tables, kept }
+            }
             _ => Unknown { kind, fields: i.rest().to_vec() },
         })
     }
@@ -631,6 +656,7 @@ impl Reader {
             TABLE_BLOCK_ROW => TableBlockRow { im: i.utf()?, code: i.utf()?, text: i.utf()? },
             PHRASE_ROW => PhraseRow { text: i.utf()?, count: i.int()?, last_day: i.int()? },
             DEMOTE_ROW => DemoteRow { code: read_code(i)?, text: i.utf()?, reading: i.utf()? },
+            FIRSTS_MOVED_ROW => FirstsMovedRow,
             _ => Unknown { kind, fields: i.rest().to_vec() },
         }))
     }
@@ -902,6 +928,10 @@ mod tests {
             (16, R::PhraseForget { minute, text: u16s("你好呀亲爱的") }),
             (17, R::TableForget { minute, im, code: keys, text }),
             (18, R::Demote { minute, day, code: code(), text: u16s("是"), reading, on: true }),
+            (
+                20,
+                R::FirstsMoved { minute, tables: vec![u16s("tb:wbx"), u16s("tb:cj")], kept: vec![(u16s("tb:wbx"), 3)] },
+            ),
             (28, R::EnCorrect { minute, word: u16s("teh") }),
         ]
     }
@@ -952,6 +982,7 @@ mod tests {
             (48, R::WordUseRow { text: name().0, reading: name().1, uses: DayCounts::of(&[(2, 1), (3, 2)]) }),
             (49, R::PhraseRow { text: u16s("你好呀亲爱的"), count: 3, last_day: 2 }),
             (50, R::DemoteRow { code: code("qp", "shi"), text: u16s("是"), reading: u16s("shi") }),
+            (52, R::FirstsMovedRow),
             (65, R::TableBlockRow { im, code: keys, text }),
             (80, R::DateRow { day: 3, local_day: 20_746 }),
         ]
