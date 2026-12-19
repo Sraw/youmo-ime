@@ -347,10 +347,6 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     if o.has("models") && !o.has("pinyin") {
         return usage("--models with --pinyin".into());
     }
-    if o.has("pinyin") && !options.order_by_use {
-        // a table that does not order by use keeps its order whatever the text before
-        return usage("--pinyin with a preset that orders by use (常用的字词排前面)".into());
-    }
     let texts = texts(sets::parse(&read(&operands[1])?)?);
     let mut run = TableRun::new(dictionary(&operands[0])?, options, None);
     let mut sum = Tally::default();

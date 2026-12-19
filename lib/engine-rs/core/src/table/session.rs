@@ -55,7 +55,7 @@ pub struct TableParts<'d> {
 /// A table input method (`table/TableSession.kt`: 五笔, 仓颉 ...), ranked as libime does; with autoSelect a lone
 /// whole-code candidate commits itself, and a key past the longest code or leading nowhere commits the first shown
 /// (顶字). The pinyin key, or every letter while 拼 is on, hands keys to a [PinyinLookUp]. 重码 are ordered by the
-/// models with 调频, then by habits; commits are learned under the keys alone.
+/// models, then by habits; commits are learned under the keys alone.
 pub struct TableSession<'d> {
     pub(super) table: Rc<TableDictionary<'d>>,
     pub(super) options: TableOptions,
@@ -1088,7 +1088,7 @@ impl<'d> TableSession<'d> {
         let h = self.habits();
         let here = self.keyed(&self.input);
         let learned = if item.in_table() {
-            self.options.order_by_use && h.knows_under(&here, &item.text)
+            h.knows_under(&here, &item.text)
         } else {
             self.saved.is_saved(&item.code, &item.text) || h.mine_order(&item.text) >= 0
         };

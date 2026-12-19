@@ -248,7 +248,6 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     o.auto_select = t.auto_select.unwrap_or(o.auto_select);
     o.top_on_next = t.top_on_next.unwrap_or(o.top_on_next);
     o.hint = t.hint.unwrap_or(o.hint);
-    o.order_by_use = t.order_by_use.unwrap_or(o.order_by_use);
     let labels = t.key_labels.as_deref().and_then(|k| match k {
         "None" => Some(KeyLabels::None),
         "Names" => Some(KeyLabels::Names),

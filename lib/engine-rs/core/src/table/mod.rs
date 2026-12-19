@@ -4,7 +4,7 @@
 //! The table input methods (`engine/table`: 五笔, 仓颉, 二笔, 自然码): a code table read as its header says
 //! ([`TableDictionary`], with its 组词规则, [`PhraseRules`]), a typed code's candidates ranked as the table session
 //! shows them ([`TableLookup`]), keys tapped off-centre read as their neighbours ([`TableSlips`]), and the model's
-//! weights for 调频 ([`TextWords`](crate::lattice::TextWords)). What the user learned reaches the ranking through [`UserState`].
+//! weights for the 重码 ([`TextWords`](crate::lattice::TextWords)). What the user learned reaches the ranking through [`UserState`].
 //! The session itself is [`TableSession`]: keys, picks, 顶字, the pinyin lookup ([`PinyinLookUp`]), habits, 联想,
 //! remembered words ([`SavedPhrases`]) and the codes words are offered under ([`table_code`]).
 

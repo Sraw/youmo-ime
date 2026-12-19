@@ -142,12 +142,11 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
 }
 
 #[test]
-fn the_order_by_use_left_off_changes_nothing_the_table_learns_its_order_all_the_same() {
+fn the_table_learns_its_order() {
     let typist = Typist::new();
     let table = wubi();
     let shared = Given { words: vec![("kkkk", "叫员"), ("kkkk", "员叫")], ..Given::default() };
-    let options = TableOptions { order_by_use: false, ..kept() };
-    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, options) });
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
     pick(&mut t, "kkkk", "天");
     pick(&mut t, "kkkk", "天");
     // 天 picked twice is first; 员叫 picked twice after nothing takes its place
@@ -191,7 +190,7 @@ fn an_imported_word_put_in_twice_by_a_table_becomes_the_users_own() {
 fn a_saved_word_comes_after_the_tables_own_of_its_code() {
     let typist = Typist::new();
     let table = wubi();
-    let parts = typist.parts(&table, TableOptions { order_by_use: false, ..kept() });
+    let parts = typist.parts(&table, kept());
     parts.saved.remember(&u16s("kkkk"), &u16s("工工"), None);
     assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "员", "天", "工工"]);
 }

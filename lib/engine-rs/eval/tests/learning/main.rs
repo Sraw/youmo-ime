@@ -135,19 +135,15 @@ fn a_code_typed_by_heart_is_wrong_where_the_engine_puts_another_first() {
     d.eval("table-blind", &args).unwrap();
     let rows = d.read("out.tsv");
     let at = |name: &str| rows[0].iter().position(|h| h == name).unwrap();
-    let of = |order: &str, typist: &str| -> Vec<&str> {
-        let row = rows.iter().find(|r| r[at("order")] == order && r[at("typist")] == typist).unwrap();
+    let of = |typist: &str| -> Vec<&str> {
+        let row = rows.iter().find(|r| r[at("typist")] == typist).unwrap();
         ["chars", "short wrong", "full blind", "full wrong", "full behind", "full gained", "full picked"]
             .map(|n| row[at(n)].as_str())
             .to_vec()
     };
-    // a table always orders by use now: the old switch changes nothing
-    for typist in ["learns nothing", "never looks", "looks 100%", "2 own words"] {
-        assert_eq!(of("off", typist), of("on", typist), "{typist}");
-    }
-    assert_eq!(of("on", "learns nothing"), ["6", "0", "2", "2", "2", "2", "0"]);
+    assert_eq!(of("learns nothing"), ["6", "0", "2", "2", "2", "2", "0"]);
     // the first of the two by eye takes a look, the next is first by then or not: never more than without the order
-    assert_eq!(of("on", "looks 100%")[..4], ["6", "0", "0", "0"]);
+    assert_eq!(of("looks 100%")[..4], ["6", "0", "0", "0"]);
 }
 
 #[test]
@@ -161,11 +157,9 @@ fn words_of_the_users_own_stop_a_code_and_take_no_first_place() {
     d.eval("table-blind", &args).unwrap();
     let rows = d.read("out.tsv");
     let at = |name: &str| rows[0].iter().position(|h| h == name).unwrap();
-    for order in ["off", "on"] {
-        for (typist, stopped) in [("learns nothing", "0"), ("never looks", "0"), ("10 own words", "1")] {
-            let row = rows.iter().find(|r| r[at("order")] == order && r[at("typist")] == typist).unwrap();
-            assert_eq!([&row[at("full wrong")], &row[at("full stopped")]], ["0", stopped], "{order}, {typist}");
-        }
+    for (typist, stopped) in [("learns nothing", "0"), ("never looks", "0"), ("10 own words", "1")] {
+        let row = rows.iter().find(|r| r[at("typist")] == typist).unwrap();
+        assert_eq!([&row[at("full wrong")], &row[at("full stopped")]], ["0", stopped], "{typist}");
     }
 }
 

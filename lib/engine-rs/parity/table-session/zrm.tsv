@@ -4311,7 +4311,6 @@ Q	110	0	3	3	0
 ?told
 Q	block:乑乳仄𠜎
 @habits	on
-@opt	orderByUse=on
 @phrases	gu,4=短语\nq,4=测试\npql,4=短语\nu,4=短语\nb'ff,3=测试\nddd,2=你好呀\nqpq,4=测试\np,3=短语\n'a,1=开头\n',-2=关掉
 @emoji	亳=😀,😁;亯=😀,😁;龋=😀,😁;产=😀,😁;乖=😀,😁;丹=😀,😁;丏亷=🎉;亽专东乕=🎉
 @wphrases	丱=丱们,丱丱;龙=龙们,龙龙;乶=乶们,乶乶
@@ -5491,7 +5490,6 @@ Q	139	0	4	3	0
 ?told
 Q	
 @language	off
-@opt	orderByUse=off
 @opt	endKeys='a
 @new
 >context		hsy
@@ -10463,7 +10461,7 @@ c	乸	亜	龉
 h			
 @uptime	1712150
 ?offers	0
-Q	PIN,BLOCK,DEMOTE
+Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	1713050
 >key	o
 =	乸		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10633,7 +10631,7 @@ c	一专乼井
 ?saved
 Q	
 ?state
-Q	281	0	11	4	0
+Q	282	0	11	4	0
 ?told
 Q	block:下丈,block:亂享丩,block:乁丹𠜎乘
 @lookup	on
@@ -11630,7 +11628,7 @@ c	事
 ?saved
 Q	
 ?state
-Q	313	0	11	4	0
+Q	314	0	11	4	0
 ?told
 Q	block:乫乩乴
 @opt	autoSelect=off
@@ -12690,6 +12688,6 @@ h
 ?saved
 Q	
 ?state
-Q	330	0	11	4	0
+Q	331	0	11	4	0
 ?told
 Q	

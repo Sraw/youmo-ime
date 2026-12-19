@@ -148,6 +148,7 @@ enum class ModelLevel(val key: String) {
 data class TableSettings(
     val autoSelect: Boolean? = null,
     val hint: Boolean? = null,
+    /** 笔画's 调频; a table's is what 0.7.3 left, no setting now: the engine moves its old firsts by it. */
     val orderByUse: Boolean? = null,
     val keyLabels: KeyLabels? = null,
     /** 顶字: a key that cannot go on commits the first candidate. */
@@ -161,10 +162,10 @@ data class TableSettings(
         const val KEY_LABELS = "KeyLabels"
         const val TOP_ON_NEXT = "TopOnNext"
 
-        /** 调频 on (Fast orders by use too). */
+        /** [ORDER_POLICY] on (Fast orders by use too). */
         const val ORDER_BY_USE = "Freq"
 
-        /** 自动造词's two keys and OfferWords are gone: an older config's are ignored and fcitx drops them at its next save. */
-        val KEYS = setOf(AUTO_SELECT, TOP_ON_NEXT, HINT, ORDER_POLICY)
+        /** Every table's settings. 自动造词's two keys and OfferWords are gone: an older config's are ignored and fcitx drops them at its next save. */
+        val KEYS = setOf(AUTO_SELECT, TOP_ON_NEXT, HINT)
     }
 }

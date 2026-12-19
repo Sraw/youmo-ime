@@ -77,10 +77,6 @@ class Doors implements FileDoors, MailFiles, WordDoors {
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);
   }
-  resetTableOrder(im: string): boolean {
-    this.calls.push(`reset_table:${im}`);
-    return true;
-  }
 }
 
 class Puts {

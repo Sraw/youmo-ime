@@ -3764,7 +3764,6 @@ Q	92	0	3	2	0
 ?told
 Q	
 @habits	on
-@opt	orderByUse=on
 @phrases	h,2=短语\nher,4=短语\ntyx,3=#$year年\np,1=你好呀\nyr,2=#$year年\npo,1=#$year年\nc,3=测试\neybal,3=#$year年\nab,1=开头\na,-2=关掉
 @emoji	么=😀,😁;丌=😀,😁;乔=😀,😁;龅=😀,😁;乒=😀,😁;龉=😀,😁;乏之人丸=🎉;亷亡亷亹=🎉
 @wphrases	丄=丄们,丄丄;乲=乲们,乲乲;万=万们,万万
@@ -4818,7 +4817,6 @@ Q	103	0	3	2	0
 ?told
 Q	
 @language	off
-@opt	orderByUse=off
 @opt	endKeys=ab
 @new
 >context		hsy

@@ -304,7 +304,6 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
     is LearningOp.RestoreCorrection -> RsLearningOp.RestoreCorrection(op.texts)
     is LearningOp.VoiceAlways -> RsLearningOp.VoiceAlways(op.text, op.on)
     is LearningOp.RemoveItems -> RsLearningOp.RemoveItems(op.items.map(::rsListedItem))
-    is LearningOp.ResetTableOrder -> RsLearningOp.ResetTableOrder(op.im)
     is BackupOp -> RsLearningOp.Backup(rsBackupOp(op))
 }
 

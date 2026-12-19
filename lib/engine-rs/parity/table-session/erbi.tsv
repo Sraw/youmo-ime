@@ -3684,7 +3684,6 @@ Q	64	0	1	4	0
 ?told
 Q	
 @habits	on
-@opt	orderByUse=on
 @phrases	.hzy,3=你好呀\nhtv,1=你好呀\nxq,4=#$year年\nz,1=短语\nx,2=你好呀\nxtn;,3=测试\nxhy,3=你好呀\n.n,3=#$year年\n,.,1=开头\n,,-2=关掉
 @emoji	丩=😀,😁;亇=😀,😁;一=😀,😁;龔=😀,😁;龃=😀,😁;乲=😀,😁;丹三之介=🎉;之乕书=🎉
 @wphrases	龜=龜们,龜龜;亂=亂们,亂亂;买=买们,买买
@@ -4631,7 +4630,6 @@ Q	96	0	2	5	0
 ?told
 Q	
 @language	off
-@opt	orderByUse=off
 @opt	endKeys=,.
 @new
 >context		hsy

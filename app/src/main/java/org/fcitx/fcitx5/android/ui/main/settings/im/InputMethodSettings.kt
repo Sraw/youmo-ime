@@ -19,11 +19,9 @@ import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
-import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.ShuangpinNames
 import org.fcitx.fcitx5.android.core.ThisDevice
-import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -34,8 +32,6 @@ import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.SettingConditions
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
-import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
-import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.pinyin.Fuzzy
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
@@ -56,13 +52,8 @@ import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
 import org.fcitx.fcitx5.android.input.keyboard.T9EnglishTyping
 import org.fcitx.fcitx5.android.input.keyboard.T9MultiTap
 import org.fcitx.fcitx5.android.ui.main.levelText
-import org.fcitx.fcitx5.android.ui.main.settings.LearningRestore
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.fcitx.fcitx5.android.utils.toast
-
-typealias ImAct = (InputMethodSettings.Action, done: (Boolean) -> Unit) -> Unit
-
-typealias ImConfirm = (Context, InputMethodSettings.Action, then: () -> Unit) -> Unit
 
 /** A file to pick for [FileImport]; the page's fragment owns the picker. */
 typealias ImPick = (FileImport) -> Unit
@@ -213,17 +204,6 @@ object InputMethodSettings {
         val route: SettingsRoute,
         override val notFor: List<String> = emptyList(),
         val shown: (Map<String, String>) -> Boolean = { true },
-    ) : Titled
-
-    /** [done] is shown only when [run] says it was done, a failure otherwise. */
-    class Action(
-        override val key: String,
-        @StringRes override val title: Int,
-        @StringRes override val summary: Int,
-        @StringRes val confirm: Int,
-        @StringRes val done: Int,
-        override val notFor: List<String> = emptyList(),
-        val run: suspend HostApi.(im: String) -> Boolean,
     ) : Titled
 
     /** [via]: the row that shows the group when [shown] hides it; settings search opens that row instead. */
@@ -432,17 +412,6 @@ object InputMethodSettings {
                 Toggle(TableSettings.AUTO_SELECT, text(R.string.im_auto_select), R.string.im_auto_select_summary),
                 Toggle(TableSettings.TOP_ON_NEXT, text(R.string.im_top_on_next), R.string.im_top_on_next_summary),
                 Toggle(TableSettings.HINT, text(R.string.im_hint), R.string.im_hint_summary),
-                // Freq and Fast alike order by use; off on a new install
-                Toggle(
-                    TableSettings.ORDER_POLICY, text(R.string.im_order_by_use), R.string.im_order_by_use_summary,
-                    read = { it != "No" }, write = { if (it) TableSettings.ORDER_BY_USE else "No" },
-                ),
-                Action(
-                    RESET_TABLE_ORDER, R.string.im_reset_table_order, R.string.im_reset_table_order_summary, R.string.im_reset_table_order_confirm,
-                    R.string.im_reset_table_order_done,
-                ) {
-                    learning(LearningOp.ResetTableOrder(it)) is LearningResult.Done
-                },
             )
         ),
     )
@@ -551,8 +520,6 @@ object InputMethodSettings {
 
     const val T9_LETTERS = "t9_letters"
 
-    const val RESET_TABLE_ORDER = "reset_table_order"
-
     val BUILT_IN: List<String> =
         listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN) + InputMethodCatalog.TABLES.keys + InputMethodCatalog.STROKE + InputMethodNames.KEYBOARD
 
@@ -595,7 +562,7 @@ object InputMethodSettings {
                 is Toggle -> copy(item.key)
                 is Choice -> copy(item.key)
                 is Flags -> item.flags.forEach { copy("${item.path}/${it.first}") }
-                is AppChoice<*>, is TableKeyboard, is AppToggle, is Page, is Action, is FileImport -> Unit
+                is AppChoice<*>, is TableKeyboard, is AppToggle, is Page, is FileImport -> Unit
             }
         }
         items.forEach(::walk)
@@ -640,37 +607,14 @@ object InputMethodSettings {
         }
     }
 
-    private fun action(context: Context, item: Action, act: ImAct, confirm: ImConfirm) = Preference(context).apply {
-        key = item.key
-        isPersistent = false
-        isIconSpaceReserved = false
-        isSingleLineTitle = false
-        setTitle(item.title)
-        summary = summaryOf(context, item.summary, item.notFor)
-        setOnPreferenceClickListener {
-            confirm(context, item) {
-                // a toast before it ran said "done" whether or not the engine did it
-                act(item) { ok -> context.toast(if (ok) item.done else engineMissing(context) ?: R.string.dict_change_failed) }
-            }
-            true
-        }
-    }
-
-    /** JVM tests (no app resources) cannot show it. */
-    private val askFirst: ImConfirm = { context, item, then ->
-        LearningRestore.confirmDialog(context, item.title, context.getString(item.confirm)) { then() }
-    }
-
     fun create(
         manager: PreferenceManager,
         items: List<Item>,
         options: MutableMap<String, String>,
         save: () -> Unit,
-        act: ImAct = { _, _ -> },
-        confirm: ImConfirm = askFirst,
         pick: ImPick = {},
         open: (SettingsRoute) -> Unit,
-    ): PreferenceScreen = manager.createPreferenceScreen(manager.context).also { addTo(it, items, options, save, act, confirm, pick, open) }
+    ): PreferenceScreen = manager.createPreferenceScreen(manager.context).also { addTo(it, items, options, save, pick, open) }
 
     // shown now, and the refresh that shows it again as the options change
     private fun shownBy(p: Preference, shown: (Map<String, String>) -> Boolean, options: Map<String, String>): () -> Unit =
@@ -681,8 +625,6 @@ object InputMethodSettings {
         items: List<Item>,
         options: MutableMap<String, String>,
         save: () -> Unit,
-        act: ImAct = { _, _ -> },
-        confirm: ImConfirm = askFirst,
         pick: ImPick = {},
         open: (SettingsRoute) -> Unit,
     ) {
@@ -725,7 +667,6 @@ object InputMethodSettings {
                 is AppChoice<*> -> into(appChoice(context, item, options, refreshers, ::changed))
                 is TableKeyboard -> into(tableKeyboard(context, item, refreshers))
                 is Page -> into(page(context, item, open).also { refreshers += shownBy(it, item.shown, options) })
-                is Action -> into(action(context, item, act, confirm))
                 is FileImport -> into(fileImportRow(context, item, pick, options, refreshers))
                 is AppToggle -> into(appToggle(context, item).also { refreshers += shownBy(it, item.shown, options) })
             }

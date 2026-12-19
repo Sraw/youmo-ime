@@ -3187,8 +3187,4 @@ class EngineDoors implements SettleDoors {
   restoreEnglishCorrection(texts: string[]): void {
     this.engine.restoreEnglishCorrection(texts);
   }
-
-  resetTableOrder(im: string): boolean {
-    return this.engine.resetTableOrder(im);
-  }
 }

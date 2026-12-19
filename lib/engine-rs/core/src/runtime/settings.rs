@@ -52,6 +52,7 @@ impl ModelLevel {
 pub struct TableSettings {
     pub auto_select: Option<bool>,
     pub hint: Option<bool>,
+    /// 笔画's 调频; a table's is 0.7.3's, no setting now, read for [old_order](super::learner::old_order) alone.
     pub order_by_use: Option<bool>,
     pub key_labels: Option<String>,
     /// 顶字 (`TableOptions::top_on_next`).

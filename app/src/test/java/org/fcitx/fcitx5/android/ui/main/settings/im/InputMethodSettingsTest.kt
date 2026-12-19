@@ -83,8 +83,8 @@ class InputMethodSettingsTest {
     }
 
     @Test
-    fun aTablesOrderByUseIsFreqOrFastAndWrittenAsFreq() {
-        val order = item("engine-wubi", "OrderPolicy") as Toggle
+    fun strokesOrderByUseIsFreqOrFastAndWrittenAsFreq() {
+        val order = item("engine-stroke", "OrderPolicy") as Toggle
         assertTrue(order.read("Fast"))
         assertTrue(order.read("Freq"))
         assertFalse(order.read("No"))
@@ -139,7 +139,7 @@ class InputMethodSettingsTest {
             ),
             InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
-            TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
+            TableSettings.KEYS.toList() + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }
         assertEquals(appInputMethods.toSet(), own.keys)
         appInputMethods.forEach { page ->
@@ -198,7 +198,7 @@ class InputMethodSettingsTest {
         val fuzzy = InputMethodSettings.SHARED.flat().filterIsInstance<Flags>().single()
         assertEquals(EngineSettings.FUZZY, fuzzy.path)
         assertEquals(Fuzzy.entries.map { it.name }.sorted(), fuzzy.flags.map { it.first }.sorted())
-        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, InputMethodSettings.RESET_TABLE_ORDER, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
+        assertEquals((TableSettings.KEYS + TableSettings.KEY_LABELS + EngineSettings.WUBI_VERSION).sorted(), keys("engine-wubi").filter { it !in listOf(InputMethodSettings.SHARED_LINK, AppPrefs.TABLE_KEYBOARD_LAYOUT) }.sorted())
     }
 
     // one choice on both 五笔 pages; 98 refused while the text pack lacks its tables

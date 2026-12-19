@@ -10412,7 +10412,6 @@ N	1	0
 !
 #n-
 !
-@opt orderByUse=off
 #x
 C	0	七		c031e068
 C	1	乘		c0b0f3ee
@@ -11014,7 +11013,6 @@ N	1	0
 !
 #n-
 !
-@opt orderByUse=on
 @opt hint=off
 #.
 C	0	乀		c01ce018

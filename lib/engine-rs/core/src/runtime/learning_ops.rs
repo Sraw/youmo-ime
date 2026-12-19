@@ -129,12 +129,6 @@ impl<'d> Engines<'d> {
                 self.parts.lexicon.borrow_mut().set_voice_always(&lossy(text), *on);
                 LearningResult::Done(NO_UNDO)
             }
-            LearningOp::ResetTableOrder(im) => {
-                let wubi98 = self.settings().wubi98;
-                self.parts.learner.borrow_mut().reset_table_order(&lossy(im), wubi98);
-                self.drop_sessions();
-                LearningResult::Done(NO_UNDO)
-            }
             LearningOp::RemoveWords(words) => self.remove_words_op(words),
             LearningOp::RestoreCorrection(texts) => {
                 self.restore_english_correction(texts);

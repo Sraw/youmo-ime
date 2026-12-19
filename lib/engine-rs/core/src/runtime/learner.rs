@@ -313,14 +313,6 @@ impl Learner {
         owned
     }
 
-    /// `resetTableOrder`: 恢复码表顺序 forgets table [name]'s learned order (the version typed now's, [wubi98]),
-    /// keeping pins and blocks.
-    pub fn reset_table_order(&mut self, name: &str, wubi98: bool) {
-        if im::is_table(name) {
-            self.habits().reset_table_order(&crate::text::u16s(im::table_of(name, wubi98)));
-        }
-    }
-
     /// `close`: reopened at its next use.
     pub fn close(&mut self) {
         if let Some(l) = self.log.take() {

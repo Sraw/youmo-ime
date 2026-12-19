@@ -221,7 +221,11 @@ impl Runner {
                 "-".into()
             }
             "reset" => {
-                self.habits.reset_table_order(&head[1]);
+                // an older build's event: nothing writes it now, and nothing after a failure
+                if self.habits.learns() {
+                    let im = head[1].clone();
+                    self.log.lock().unwrap().event(|minute, _| LearnRecord::TableOrderReset { minute, im });
+                }
                 "-".into()
             }
             "forget_under" => {

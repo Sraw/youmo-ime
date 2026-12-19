@@ -7222,8 +7222,6 @@ L	Listed	3
 I	tb:engine-wubi	ynoj		亾两业仆		1
 I	tb:engine-wubipinyin	kovv		乛乯乂亠亩		1
 I	tb:engine-wubipinyin	y		乜		1
-!resettableorder	engine-wubi
-L	Done	0
 @table	-
 @settings
 @make	engine-wubi
@@ -7277,8 +7275,8 @@ e	engine-wubi	0	46	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 @uptime	458638
 e	engine-wubi	0	110	1
 =		kn	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -7649,8 +7647,8 @@ e	engine-wubi	0	46	1
 @uptime	482492
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	113	1
 =		kq	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亐
@@ -7690,8 +7688,8 @@ e	engine-wubi	0	46	1
 =	z		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	113	1
 =		kq	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亐

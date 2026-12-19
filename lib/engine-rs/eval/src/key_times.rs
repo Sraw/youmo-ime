@@ -8,7 +8,7 @@ use crate::learner::choose;
 use crate::metrics::percentile;
 use crate::sets::{self, Sample};
 use crate::strokes::on_screen;
-use crate::typist::{self, As, Dice, Files, Keyboard, Order, Table, Unit, World, characters, columns, tier, yet};
+use crate::typist::{self, As, Dice, Files, Keyboard, Order, Table, Unit, World, characters, columns, tier};
 use crate::{Result, ensure, read};
 use std::time::Instant;
 use youmo_engine::runtime::im;
@@ -46,7 +46,7 @@ impl Method {
             Method::Pinyin => (im::PINYIN, im::PINYIN),
             Method::Strokes => (im::STROKE, im::STROKE),
         };
-        w.keyboard(listed, own, &As { level, order_by_use: yet::ORDERS[1].1, as_typed: true })
+        w.keyboard(listed, own, &As { level, as_typed: true })
     }
 }
 

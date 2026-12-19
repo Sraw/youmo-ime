@@ -4190,7 +4190,6 @@ Q	131	0	7	2	0
 ?told
 Q	
 @habits	on
-@opt	orderByUse=on
 @phrases	kk,4=短语\ny,4=测试\noqy,3=测试\nk,4=#$year年\nvyy,3=测试\nvo,1=你好呀\nkhot,4=你好呀\nkxov,4=#$year年\nab,1=开头\na,-2=关掉
 @emoji	龗=😀,😁;于=😀,😁;书=😀,😁;亢=😀,😁;乬=😀,😁;亖=😀,😁;乖丝=🎉;产亱=🎉
 @wphrases	下=下们,下下;龎=龎们,龎龎;亱=亱们,亱亱
@@ -5275,7 +5274,6 @@ Q	157	0	7	2	0
 ?told
 Q	block:乒亾仅
 @language	off
-@opt	orderByUse=off
 @opt	endKeys=ab
 @new
 >context		hsy

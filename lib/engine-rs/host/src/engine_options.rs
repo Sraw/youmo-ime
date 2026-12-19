@@ -217,6 +217,7 @@ impl EngineOptions {
     pub fn new() -> Self {
         let names = |n: &[&'static str]| Kind::Names(n.to_vec());
         let page_size = PAGE_SIZE_DEFAULT.to_string();
+        // a table's is 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by
         let order_policy = opt(ORDER_POLICY, names(&[NO_ORDER, "Freq", "Fast"]), NO_ORDER);
         // libime table's keys; the engine orders by use alike for Freq and Fast
         let table_options = vec![

@@ -781,8 +781,6 @@ export class Engine {
   forgetEnglishWords(texts: string[]): void;
   /** 恢复自动改. */
   restoreEnglishCorrection(texts: string[]): void;
-  /** 恢复码表顺序 of im (engine-wubi, …); false where it was not done. */
-  resetTableOrder(im: string): boolean;
   /** 退回恢复前: 'restored' or 'unsaved'. */
   revertRestore(): KeptRestored;
   /** 撤掉这批: batch as listed, the user's own words staying. How many went. */

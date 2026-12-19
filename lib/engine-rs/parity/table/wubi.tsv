@@ -10947,7 +10947,6 @@ N	1	0
 !
 #n-
 !
-@opt orderByUse=off
 #y
 C	0	与		c0955f8a
 C	1	乜		c0a89022
@@ -11573,7 +11572,6 @@ N	1	0
 !
 #n-
 !
-@opt orderByUse=on
 @opt hint=off
 #n
 C	0	乡		c064ed0a

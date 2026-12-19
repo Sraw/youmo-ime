@@ -45,10 +45,4 @@ impl Engine {
     pub fn restore_english_correction(&self, texts: Vec<String>) -> Result<()> {
         self.typist.restore_english_correction(&texts).map_err(failed)
     }
-
-    /// 恢复码表顺序 of [im]; false where it was not done.
-    #[napi(catch_unwind)]
-    pub fn reset_table_order(&self, im: String) -> Result<bool> {
-        self.typist.reset_table_order(&im).map_err(failed)
-    }
 }

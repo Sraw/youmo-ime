@@ -187,7 +187,7 @@ impl<'d> TableSession<'d> {
         Text::new()
     }
 
-    /// `withPulled`: with 调频 on, the longer-code candidates picked under [here] (at their first place) right after
+    /// `withPulled`: the longer-code candidates picked under [here] (at their first place) right after
     /// the [reach] whole-code ones; pinyin's spelt ones never.
     #[allow(clippy::too_many_arguments)]
     fn with_pulled(

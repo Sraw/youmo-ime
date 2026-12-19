@@ -382,17 +382,14 @@ fn what_is_learned_and_blocked_under_a_code_is_each_versions() {
         done(e.act(WUBI, CandidateAct::Block, at, "叫"));
         assert_eq!(shown_in(e, false, "kkkk"), ["员"]);
         assert!(has(&shown_in(e, true, "kkkk"), "叫"));
-        // 恢复码表顺序 on 五笔's page while 98 is chosen
-        assert_eq!(e.apply(None, &LearningOp::ResetTableOrder(u16s(WUBI))), LearningResult::Done(0));
     });
     let of = |r: LearnRecord| match r {
         LearnRecord::Commit(c) => Some(("picked", c.rows[0].code.kind.clone())),
         LearnRecord::TableBlock { im, .. } => Some(("blocked", im)),
-        LearnRecord::TableOrderReset { im, .. } => Some(("reset", im)),
         _ => None,
     };
     let told: Vec<_> = disk.records().into_iter().filter_map(of).collect();
-    assert_eq!(told, [("picked", kinds::table(&u16s(WUBI98))), ("blocked", u16s(WUBI)), ("reset", u16s(WUBI98))]);
+    assert_eq!(told, [("picked", kinds::table(&u16s(WUBI98))), ("blocked", u16s(WUBI))]);
 }
 
 #[test]
@@ -590,7 +587,6 @@ fn a_table_word_picked_twice_after_a_word_is_first_after_it_alone_short_codes_to
     let mut w = World::of(Pinyin::new().word("白", -2.0, "bai").word("要", -2.0, "yao"));
     w.put_table("wbx.data", wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子")]));
     w.run(|e| {
-        // 调频 as it was left off: the order learns all the same
         e.set_settings(wubi_settings(TableSettings { auto_select: Some(false), ..TableSettings::default() }));
         assert_eq!((first_after(e, "白", "fcu"), first_after(e, "白", "b")), ("去".into(), "了".into()));
         for _ in 0..2 {
@@ -641,6 +637,19 @@ fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till
             assert_eq!(first_after(e, "要", "fcu"), "去");
         });
     }
+}
+
+#[test]
+fn clearing_what_was_learned_puts_a_tables_order_back() {
+    fcu_world().run(|e| {
+        e.set_settings(order_by_use(false));
+        for _ in 0..2 {
+            picked_after(e, "要", "fcu", "云");
+        }
+        assert_eq!(first_after(e, "要", "fcu"), "云");
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(false)), LearningResult::Cleared(_)));
+        assert_eq!(first_after(e, "要", "fcu"), "去");
+    });
 }
 
 #[test]

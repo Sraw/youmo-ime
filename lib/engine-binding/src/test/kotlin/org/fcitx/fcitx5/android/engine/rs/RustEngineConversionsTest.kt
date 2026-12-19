@@ -265,7 +265,6 @@ class RustEngineConversionsTest {
             LearningOp.RestoreCorrection(listOf("x")) to RsLearningOp.RestoreCorrection(listOf("x")),
             LearningOp.VoiceAlways("x", true) to RsLearningOp.VoiceAlways("x", true),
             LearningOp.RemoveItems(listOf(item)) to RsLearningOp.RemoveItems(listOf(rsItem)),
-            LearningOp.ResetTableOrder("wubi") to RsLearningOp.ResetTableOrder("wubi"),
             BackupOp.Kept to RsLearningOp.Backup(RsBackupOp.Kept),
             BackupOp.Delete("n") to RsLearningOp.Backup(RsBackupOp.Delete("n")),
             BackupOp.RestoreKept("n") to RsLearningOp.Backup(RsBackupOp.RestoreKept("n")),

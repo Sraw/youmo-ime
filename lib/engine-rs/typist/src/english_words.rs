@@ -1,8 +1,8 @@
-//! 英文词库 and 恢复码表顺序: Android's English word page (`EnglishWords`) and a table's reset, for the platforms whose
-//! settings app reaches the learning through the keyboard.
+//! 英文词库: Android's English word page (`EnglishWords`), for the platforms whose settings app reaches the learning
+//! through the keyboard.
 
 use crate::typist::{Typist, describe};
-use youmo_engine_ffi::{RsLearningOp, RsLearningResult, RsUserWordKind, Utf16};
+use youmo_engine_ffi::{RsUserWordKind, Utf16};
 
 /// A word of the English word page: [count] times typed, [never_corrected] not corrected any more (added, or put back
 /// once; Android's english_word_learned), [added] by hand.
@@ -45,14 +45,6 @@ impl Typist {
         let texts = texts.iter().map(|t| Utf16::from(t.as_str())).collect();
         self.engine.restore_english_correction(self.time(), texts).map_err(|e| describe(&e))
     }
-
-    /// 恢复码表顺序 of the table [im] (`engine-wubi`, …): the orders learned by use forgotten, pins and blocks kept.
-    /// False where the learning did not do it (Android then says it failed).
-    pub fn reset_table_order(&self, im: &str) -> Result<bool, String> {
-        let op = RsLearningOp::ResetTableOrder { im: Utf16::from(im) };
-        let done = self.engine.learning(self.time(), None, op, None, None).map_err(|e| describe(&e))?;
-        Ok(matches!(done, RsLearningResult::Done { .. }))
-    }
 }
 
 #[cfg(test)]
@@ -77,12 +69,5 @@ mod tests {
         t.add_english_word("zork").unwrap();
         t.forget_english_words(&["zork".to_string(), "youmo".to_string()]).unwrap();
         assert!(texts(&t).is_empty(), "{:?}", texts(&t));
-    }
-
-    #[test]
-    fn a_table_order_resets_and_pinyin_is_no_table() {
-        let p = pack("table-reset");
-        let t = Typist::open(&p, None, ZONE, NOW).unwrap();
-        assert!(t.reset_table_order("engine-wubi").unwrap());
     }
 }

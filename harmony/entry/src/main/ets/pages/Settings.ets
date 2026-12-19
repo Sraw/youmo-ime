@@ -37,7 +37,7 @@ import {
 import { BUZZ_KEYS, BUZZ_LEVELS, BUZZ_NAMES, FOLLOW_THEME, KEY_SOUND_SOURCE, SOUND_VOLUME } from '../common/FxSettings';
 import { AUTO_BACKUP } from '../common/KeptBackups';
 import { exportFailed, exportReady, exportUnsaved, sweepFiles, working } from '../common/WordFiles';
-import { ITEM_LISTS, ListsRead, opsOf, queued, TABLE_BLOCKS, WORD_KINDS, WORD_OPS, WordLists, WORDS_ASKED } from '../common/Words';
+import { ITEM_LISTS, ListsRead, TABLE_BLOCKS, WORD_KINDS, WordLists, WORDS_ASKED } from '../common/Words';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -279,30 +279,6 @@ struct SettingsPage {
       hilog.error(DOMAIN, TAG, 'settings %{public}s: %{public}s', key, e.message);
       this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
       return false;
-    });
-  }
-
-  // Android's 恢复码表顺序; the learning is the keyboard's, so it is done at its next field. Refused while the queue
-  // or the keyboard's done mark did not read, as on the word pages
-  private askResetTable(im: string): void {
-    this.getUIContext().showAlertDialog({
-      message: '让这个码表的字词回到码表原有的顺序？调频学到的顺序会忘掉。',
-      primaryButton: { value: '取消', action: () => {} },
-      secondaryButton: {
-        value: '确定', action: () => {
-          if (!this.s.appOk || !this.s.imeOk) {
-            this.getUIContext().getPromptAction().showToast({ message: '没能读出排着的改动，这次没做，稍后再试' });
-            return;
-          }
-          const op = queued(opsOf(this.s.wordOps), this.s.wordsDone,
-            { id: 0, op: 'reset_table', kind: im, text: nameOf(im), pinyin: '', rows: [] }, Date.now());
-          this.put(WORD_OPS, JSON.stringify(op)).then((saved: boolean) => {
-            if (saved) {
-              this.getUIContext().getPromptAction().showToast({ message: '下次打开键盘时恢复码表顺序' });
-            }
-          });
-        }
-      }
     });
   }
 
@@ -665,7 +641,7 @@ struct SettingsPage {
       this.section(nameOf(t.im))
       if (t.im === WUBI || t.im === WUBI_PINYIN) {
         this.optionRow({
-          title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在'
+          title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的东西（记住的词、学到的顺序、按码屏蔽）各记各的，换回来还在'
         }, WUBI_VERSION, this.wubiVersions(), optionIn(options, WUBI_VERSION))
         if (t.labels !== undefined) {
           this.optionRow({ title: '按键显示', summary: '显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图' }, t.labels,
@@ -679,15 +655,6 @@ struct SettingsPage {
       this.optionSwitch('再按接不上的键时顶第一个上屏', '编码打满或下一个键接不上时，先把第一个候选上屏（顶字）', t.topOnNext,
         topOnNextIn(options, t))
       this.optionSwitch('显示编码提示', '在每个候选旁显示还要按的键', t.hint, optionIn(options, t.hint))
-      this.switchRow('调频', '候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打', storedAs(t.order),
-        optionIn(options, t.order) !== 'No', 'Freq', 'No')
-      Row() {
-        this.row({ title: '恢复码表顺序', summary: '忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变' })
-      }
-      .width('100%')
-      .padding({ top: 8, bottom: 8 })
-      .onClick(() => this.askResetTable(t.im))
-      .id(`settings-reset-order-${t.im}`)
     }
     .alignItems(HorizontalAlign.Start)
     .width('100%')

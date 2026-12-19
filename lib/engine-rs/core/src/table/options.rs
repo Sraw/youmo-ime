@@ -16,7 +16,6 @@ pub struct TableOptions {
     pub no_match_auto_select_length: i32,
     pub no_sort_input_length: i32,
     pub sort_by_code_length: bool,
-    pub order_by_use: bool,
     pub matching_key: Option<u16>,
     pub pinyin_key: Option<u16>,
     pub hint: bool,
@@ -40,7 +39,6 @@ impl Default for TableOptions {
             no_match_auto_select_length: -1,
             no_sort_input_length: 0,
             sort_by_code_length: true,
-            order_by_use: false,
             matching_key: None,
             pinyin_key: None,
             hint: true,
@@ -64,7 +62,6 @@ impl TableOptions {
     pub fn wubi() -> Self {
         TableOptions {
             no_sort_input_length: 2,
-            order_by_use: true,
             matching_key: key(b'z'),
             pinyin_key: key(b'z'),
             roots: Some(TableRoots::wubi86()),
@@ -103,7 +100,7 @@ impl TableOptions {
 
     /// `TableOptions.ZIRANMA`.
     pub fn ziranma() -> Self {
-        TableOptions { order_by_use: true, ..Self::default() }
+        Self::default()
     }
 
     /// `TableOptions.ERBI`.
@@ -111,7 +108,6 @@ impl TableOptions {
         TableOptions {
             no_match_auto_select_length: 0,
             hint: false,
-            order_by_use: true,
             matching_key: key(b'*'),
             pinyin_key: key(b'['),
             ..Self::default()

@@ -139,7 +139,7 @@ private struct InputMethodSettings: View {
     @ViewBuilder
     private func table(_ t: Table) -> some View {
         if [InputMethod.wubi, InputMethod.wubiPinyin].contains(im) {
-            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在",
+            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的东西（记住的词、学到的顺序、按码屏蔽）各记各的，换回来还在",
                    key: "WubiVersion", values: [("86", "86 版")] + (has98 ? [("98", "98 版")] : []), fallback: "86")
             if !has98 { Text("98 版需要文字包 v2").font(.footnote).foregroundStyle(.secondary) }
         }
@@ -158,8 +158,6 @@ private struct InputMethodSettings: View {
         }
         Switch(title: "再按接不上的键时顶第一个上屏", note: "编码打满或下一个键接不上时，先把第一个候选上屏（顶字）", key: top, fallback: topShown)
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint", fallback: t.hint)
-        Switch(title: "调频", note: "候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打",
-               key: "\(t.group)/OrderPolicy", fallback: false, on: "Freq", off: "No")
     }
 }
 

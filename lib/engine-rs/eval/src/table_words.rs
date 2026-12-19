@@ -6,9 +6,7 @@
 
 use crate::args::Options;
 use crate::engine::dealt;
-use crate::typist::{
-    self, As, Dice, Files, Keyboard, Order, Script, Table, Unit, World, columns, labels, scripts, yet,
-};
+use crate::typist::{self, As, Dice, Files, Keyboard, Order, Script, Table, Unit, World, columns, labels, scripts};
 use crate::{Result, ensure, metrics, write_lines};
 use std::collections::{BTreeMap, BTreeSet};
 use youmo_engine::runtime::settings::ModelLevel;
@@ -119,9 +117,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let scripts = scripts(&operands[1..])?;
     let levels = [ModelLevel::Low];
     let files = Files::read(&operands[0], &levels)?;
-    let keyboard = |w: &World, t: Table| {
-        w.keyboard(t.listed, t.own, &As { level: ModelLevel::Low, order_by_use: yet::ORDERS[1].1, as_typed: false })
-    };
+    let keyboard = |w: &World, t: Table| w.keyboard(t.listed, t.own, &As { level: ModelLevel::Low, as_typed: false });
     let mut jobs = Vec::new();
     for &table in &tables {
         for script in &scripts {

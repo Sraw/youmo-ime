@@ -67,7 +67,7 @@ export interface ImportBatch {
 
 // one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'remove' rows of kind,
 // 'unlist' items of the list kind, 'drop_import' a batch; 英文词库's 'add_english' or 'restore_english' the text,
-// 'forget_english' the english rows; 'reset_table' the table kind (恢复码表顺序)
+// 'forget_english' the english rows
 export interface WordOp {
   id: number;
   op: string;
@@ -319,7 +319,6 @@ export interface WordDoors {
   addEnglishWord(text: string): boolean;
   forgetEnglishWords(texts: string[]): void;
   restoreEnglishCorrection(texts: string[]): void;
-  resetTableOrder(im: string): boolean;
 }
 
 export interface WordPut {
@@ -357,9 +356,6 @@ function opDone(doors: WordDoors, op: WordOp): string {
     if (op.op === 'restore_english') {
       doors.restoreEnglishCorrection([op.text]);
       return 'done';
-    }
-    if (op.op === 'reset_table') {
-      return doors.resetTableOrder(op.kind) ? 'done' : 'failed:not reset';
     }
     if (op.op !== 'add' && op.op !== 'block') {
       return `failed:unknown op ${op.op}`;

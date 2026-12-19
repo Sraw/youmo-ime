@@ -6,7 +6,7 @@
 use crate::small::*;
 use std::cell::RefCell;
 use std::rc::Rc;
-use youmo_engine::learn::control::learning_op::{CandidateAct, LearningOp, LearningResult, NO_UNDO};
+use youmo_engine::learn::control::learning_op::{CandidateAct, LearningResult, NO_UNDO};
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::phrase::{CommonWords, CustomPhrases};
@@ -290,12 +290,11 @@ fn a_record_that_does_not_open_is_told_of_once_and_leaves_pinyin_working() {
 }
 
 #[test]
-fn what_a_table_learned_outlives_a_setting_changed_and_a_start() {
+fn what_a_table_learned_outlives_the_switch_0_7_3_had_and_a_start() {
     let by_use = |on: bool| EngineSettings {
         page_size: 3,
         ..wubi_settings(TableSettings { order_by_use: Some(on), ..TableSettings::default() })
     };
-    // 员, past the 简码 whose order is kept
     let last = |e: &mut Engines<'_>, on: bool| {
         e.set_settings(by_use(on));
         let shown = e.afresh(WUBI, "kkkk");
@@ -305,28 +304,23 @@ fn what_a_table_learned_outlives_a_setting_changed_and_a_start() {
     let disk = Disk::new();
     let w = World::new().on(disk.files());
     w.run(|e| {
+        e.set_settings(by_use(false));
         e.afresh(WUBI, "va");
         assert!(e.offered(WUBI, 1, Offer::Pin));
         assert_eq!(listed(&e.press(WUBI, event::PIN, 1))[..3], ["二", "一", "三"]);
-        e.set_settings(by_use(false));
-        assert_eq!(e.afresh(WUBI, "va")[..3], ["二", "一", "三"]);
-        e.set_settings(by_use(true));
         for _ in 0..2 {
             e.afresh(WUBI, "kkkk");
             e.pick(WUBI, "员");
         }
-        // 调频 is gone: what was learned orders the table whatever the setting left behind
         assert_eq!(last(e, false), ["员", "叫"]);
         e.afresh(WUBI, "kkkk");
-        assert!(!e.offered(WUBI, 1, Offer::Forget), "kept, not used: nothing to forget");
+        assert!(e.offered(WUBI, 0, Offer::Forget), "what was learned can be forgotten");
     });
     w.run(|e| {
         assert_eq!(last(e, true), ["员", "叫"]);
         e.afresh(WUBI, "kkkk");
         assert!(e.offered(WUBI, 0, Offer::Forget));
-        assert_eq!(e.apply(None, &LearningOp::ResetTableOrder(u16s(WUBI))), LearningResult::Done(0));
-        assert_eq!(last(e, true), ["叫", "员"]);
-        assert_eq!(e.afresh(WUBI, "va")[0], "二", "a pin is not the order learned by use");
+        assert_eq!(e.afresh(WUBI, "va")[0], "二");
         assert!(e.offered(WUBI, 0, Offer::Unpin));
     });
 }

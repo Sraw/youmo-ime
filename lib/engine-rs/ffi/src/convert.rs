@@ -769,7 +769,6 @@ pub enum RsLearningOp {
     RestoreCorrection { texts: Vec<Utf16> },
     VoiceAlways { text: Utf16, on: bool },
     RemoveItems { items: Vec<RsListedItem> },
-    ResetTableOrder { im: Utf16 },
     Backup { op: RsBackupOp },
 }
 
@@ -802,7 +801,6 @@ impl From<RsLearningOp> for LearningOp {
             RsLearningOp::RestoreCorrection { texts } => LearningOp::RestoreCorrection(units(texts)),
             RsLearningOp::VoiceAlways { text, on } => LearningOp::VoiceAlways { text: text.0, on },
             RsLearningOp::RemoveItems { items } => LearningOp::RemoveItems(items.into_iter().map(Into::into).collect()),
-            RsLearningOp::ResetTableOrder { im } => LearningOp::ResetTableOrder(im.0),
             RsLearningOp::Backup { op } => LearningOp::Backup(op.into()),
         }
     }

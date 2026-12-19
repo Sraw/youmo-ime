@@ -55,11 +55,6 @@ abstract class HostPreferenceFragment : PaddingPreferenceFragment(), ReadyLater 
         }
     }
 
-    /** As [save] is, so it is saved before the page goes back too. */
-    protected fun launchOnFcitx(block: suspend HostApi.() -> Unit) {
-        scope.launch { fcitx.runOnReady { block() } }
-    }
-
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
         requireActivity().onBackPressedDispatcher

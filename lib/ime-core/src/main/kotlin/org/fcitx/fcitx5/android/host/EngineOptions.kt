@@ -82,6 +82,7 @@ class EngineOptions {
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
     private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
     private val hint = Option(TableSettings.HINT, Flag, TRUE)
+    // a table's is 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by
     private val orderPolicy = Option(TableSettings.ORDER_POLICY, Names(listOf(NO_ORDER, "Freq", "Fast")), NO_ORDER)
     private val tableOptions = listOf(autoSelect, topOnNext, hint, orderPolicy)
 

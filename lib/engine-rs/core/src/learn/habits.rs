@@ -132,8 +132,6 @@ pub trait Habits: Send + Sync {
     fn blocked_under(&self, code: &Code) -> HashSet<Text>;
     /// Blocks [text] under a table's [code] alone, or ([on] false) lets it show there again.
     fn block_under(&self, code: &Code, text: &[u16], on: bool);
-    /// 恢复码表顺序: forgets table [im]'s learned order (uses, firsts); not its pins or blocks.
-    fn reset_table_order(&self, im: &[u16]);
     /// 往后排: the words put past the first page under [code].
     fn demoted(&self, code: &Code) -> Vec<Words>;
     /// Whether [text] is among [demoted]'s words under [code], asked per candidate without copying them.
@@ -205,7 +203,6 @@ impl Habits for Off {
         HashSet::new()
     }
     fn block_under(&self, _: &Code, _: &[u16], _: bool) {}
-    fn reset_table_order(&self, _: &[u16]) {}
     fn demoted(&self, _: &Code) -> Vec<Words> {
         Vec::new()
     }
@@ -465,12 +462,6 @@ impl Habits for LogHabits {
                 text: text.to_vec(),
                 on,
             });
-        })
-    }
-
-    fn reset_table_order(&self, im: &[u16]) {
-        self.guarded((), |log| {
-            log.event(|minute, _| LearnRecord::TableOrderReset { minute, im: im.to_vec() });
         })
     }
 

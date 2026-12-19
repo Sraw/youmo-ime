@@ -658,9 +658,9 @@
     <string name="learning_kind_strokes">Strokes</string>
     <string name="learning_clear_learned">Clear what was learned</string>
     <string name="learning_clear_learned_summary">The orders and counts learned as you typed; your words, pins and blocks stay</string>
-    <string name="learning_clear_learned_message">Cleared:\n· the orders, corrections and counts learned everywhere, and what was typed once\n· the pairs and the suggestions learned\n· English\'s counts and order\n· the emoji and symbol panels\' recent\n\nKept:\n· words you added, pins, words moved down, blocks, suggestions turned off, English words never corrected\n· your words (their counts back to 0)\n· imported words (as if never used here)\n· the order a table learned (reset it in the table\'s settings)\n\nCustom phrases, common words and quick input are not cleared here. This install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
+    <string name="learning_clear_learned_message">Cleared:\n· the orders, corrections and counts learned everywhere, and what was typed once\n· the pairs and the suggestions learned\n· English\'s counts and order\n· the emoji and symbol panels\' recent\n\nKept:\n· words you added, pins, words moved down, blocks, suggestions turned off, English words never corrected\n· your words (their counts back to 0)\n· imported words (as if never used here)\n\nCustom phrases, common words and quick input are not cleared here. This install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
     <string name="learning_clear_all">Clear everything, as just installed</string>
-    <string name="learning_clear_all_message">Back to a fresh install. Cleared:\n· the orders, corrections and counts learned everywhere, the pairs and the suggestions learned\n· English\'s counts and order, the emoji and symbol panels\' recent\n· your words, words you added, imported words\n· pins, words moved down, blocks, suggestions turned off, English words never corrected\n· the order a table learned\n\nKept:\n· custom phrases (delete them under Custom phrases)\n· common words (delete them under Common words)\n· quick input, its entries and their order (delete them under Quick input)\n\nThis install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
+    <string name="learning_clear_all_message">Back to a fresh install. Cleared:\n· the orders, corrections and counts learned everywhere, the pairs and the suggestions learned\n· English\'s counts and order, the emoji and symbol panels\' recent\n· your words, words you added, imported words\n· pins, words moved down, blocks, suggestions turned off, English words never corrected\n\nKept:\n· custom phrases (delete them under Custom phrases)\n· common words (delete them under Common words)\n· quick input, its entries and their order (delete them under Quick input)\n\nThis install\'s auto backups are deleted too, and you can no longer go back to before a restore; backups of other installs or copied in are kept, and restoring them brings back what was cleared.</string>
     <string name="learning_clear_do">Clear</string>
     <string name="learning_sort_recent">Recently learned first</string>
     <string name="learning_filter_unused">Only those not used for long</string>
@@ -1050,7 +1050,7 @@
     <string name="im_cangjie_roots">Roots on the keys</string>
     <string name="im_cangjie_roots_summary">日月金… on the letters and in what is typed, the letter in the corner</string>
     <string name="im_wubi_version">Version</string>
-    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, order by use, blocks under a code) is kept apart and is still there when you switch back</string>
+    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, the order it learned, blocks under a code) is kept apart and is still there when you switch back</string>
     <string name="im_wubi_version_86">Wubi 86</string>
     <string name="im_wubi_version_98">Wubi 98</string>
     <string name="im_wubi_version_98_needs_pack">Wubi 98 (needs text pack v2)</string>
@@ -1062,11 +1062,6 @@
     <string name="im_wubi_key_labels_roots">All roots (key names at the Compact keyboard height)</string>
     <string name="key_confirm">OK</string>
     <string name="im_order_by_use">Order by use</string>
-    <string name="im_order_by_use_summary">Candidates go by what you pick, your own words with them. Off, the table\'s own words stay where it puts them, for typing by position</string>
-    <string name="im_reset_table_order">Restore the table\'s order</string>
-    <string name="im_reset_table_order_summary">Forget the order learned by use: the table\'s own words go back where the table puts them. Pins and blocks stay</string>
-    <string name="im_reset_table_order_confirm">Put this table\'s words back in the table\'s own order? What ordering by use learned for it is forgotten.</string>
-    <string name="im_reset_table_order_done">The table\'s order is back</string>
     <string name="im_word_hint">Word suggestions</string>
     <string name="im_word_hint_summary">Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves</string>
     <string name="im_auto_space">Auto-space</string>

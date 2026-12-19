@@ -120,7 +120,7 @@ export class TableSettings {
     this.autoSelect = { key: `${group}/AutoSelect`, values: ON_FIRST };
     this.topOnNext = { key: `${group}/TopOnNext`, values: ON_FIRST };
     this.hint = { key: `${group}/Hint`, values: hint };
-    // Freq and Fast alike order by use
+    // 0.7.3's 调频, on no page now: told the engine so it keeps the old firsts of a table it was on for
     this.order = { key: `${group}/OrderPolicy`, values: ['No', 'Freq', 'Fast'] };
   }
 

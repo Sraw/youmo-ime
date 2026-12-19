@@ -390,7 +390,6 @@ impl More {
         Some(match f[0] {
             "!removewords" => LearningOp::RemoveWords(listed(e, f)),
             "!restorecorrection" => LearningOp::RestoreCorrection(texts(f)),
-            "!resettableorder" => LearningOp::ResetTableOrder(u16s(f[1])),
             "!backup" => LearningOp::Backup(match f[1] {
                 "KEPT" => BackupOp::Kept,
                 "DELETE" => BackupOp::Delete(self.kept[at(2)].clone()),

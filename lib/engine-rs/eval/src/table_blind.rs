@@ -6,7 +6,7 @@
 use crate::args::Options;
 use crate::engine::dealt;
 use crate::typist::{
-    self, ALL_TABLES, As, Dice, Files, Keyboard, Known, Order, Script, Table, Unit, World, columns, scripts, tier, yet,
+    self, ALL_TABLES, As, Dice, Files, Keyboard, Known, Order, Script, Table, Unit, World, columns, scripts, tier,
 };
 use crate::{Result, ensure, write_lines};
 use std::cell::RefCell;
@@ -164,7 +164,6 @@ struct Job<'s> {
     table: Table,
     script: &'s Script,
     level: ModelLevel,
-    order: (&'static str, Option<bool>),
     who: &'s Typist,
 }
 
@@ -195,13 +194,10 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let files = Files::read(&operands[0], &levels)?;
     let who = typists(&sight, &own);
     let mut jobs = Vec::new();
-    for (i, &level) in levels.iter().enumerate() {
-        // a table in its own order is weighed by no model, so one tier is all of them
-        for &order in yet::ORDERS.iter().filter(|s| i == 0 || s.1 != Some(false)) {
-            for &table in &tables {
-                let each = scripts.iter().flat_map(|script| who.iter().map(move |who| (script, who)));
-                jobs.extend(each.map(|(script, who)| Job { table, script, level, order, who }));
-            }
+    for &level in &levels {
+        for &table in &tables {
+            let each = scripts.iter().flat_map(|script| who.iter().map(move |who| (script, who)));
+            jobs.extend(each.map(|(script, who)| Job { table, script, level, who }));
         }
     }
     let most = own.iter().copied().max().unwrap_or(0);
@@ -217,7 +213,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
                 None => Rc::new(Order::new(&files, j.table)?),
             };
             orders.borrow_mut().insert(j.table.name, order.clone());
-            let set = As { level: j.level, order_by_use: j.order.1, as_typed: false };
+            let set = As { level: j.level, as_typed: false };
             let mut k = world.keyboard(j.table.listed, j.table.own, &set);
             if j.who.own > 0 {
                 k.own(&words[..j.who.own]);
@@ -227,13 +223,13 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         mine.into_iter().map(run).collect()
     })?;
     if let Some(out) = o.get("out") {
-        let head = "tier\torder\ttable\ttext\ttypist\tchars\tmissing\tshort blind\tshort wrong\tshort stopped\tshort behind\tshort gained\tshort picked\tfull blind\tfull wrong\tfull stopped\tfull behind\tfull gained\tfull picked";
+        let head = "tier\ttable\ttext\ttypist\tchars\tmissing\tshort blind\tshort wrong\tshort stopped\tshort behind\tshort gained\tshort picked\tfull blind\tfull wrong\tfull stopped\tfull behind\tfull gained\tfull picked";
         let row = |(j, t): (&Job, &Tally)| {
             let of = |c: &Codes| {
                 [c.blind, c.wrong, c.stopped, c.behind, c.gained, c.picked].map(|n| n.to_string()).join("\t")
             };
             let (chars, missing) = (t.chars, t.missing);
-            let head = [tier(j.level), j.order.0, j.table.name, &j.script.name, &j.who.name].join("\t");
+            let head = [tier(j.level), j.table.name, &j.script.name, &j.who.name].join("\t");
             format!("{head}\t{chars}\t{missing}\t{}\t{}", of(&t.short), of(&t.full))
         };
         write_lines(out, std::iter::once(head.into()).chain(jobs.iter().zip(&done).map(row)))?;
@@ -275,16 +271,15 @@ fn report(jobs: &[Job], done: &[Tally], tables: &[Table], who: &[Typist]) -> Str
         row("简码 not first in the table", &always(|t| t.short.behind)),
         row("full codes not first in the table", &always(|t| t.full.behind)),
     ]);
-    let mut settings: Vec<(ModelLevel, &str)> = jobs.iter().map(|j| (j.level, j.order.0)).collect();
-    settings.dedup();
-    for (level, order) in settings {
-        out += &format!("\n== tier {}, 调频 {order}\n", tier(level));
+    let mut levels: Vec<ModelLevel> = jobs.iter().map(|j| j.level).collect();
+    levels.dedup();
+    for level in levels {
+        out += &format!("\n== tier {}\n", tier(level));
         let mut rows = vec![row("", &|t| t.name.into())];
         for (what, of, whose) in MEASURES {
             rows.push(vec![what.to_string()]);
             for w in who.iter().filter(|w| whose(w)) {
-                let here =
-                    |t: &Table, j: &Job| j.level == level && j.order.0 == order && j.table.name == t.name && j.who == w;
+                let here = |t: &Table, j: &Job| j.level == level && j.table.name == t.name && j.who == w;
                 rows.push(row(&format!("  {}", w.name), &|t| rate(&of, &|j| here(t, j))));
             }
         }

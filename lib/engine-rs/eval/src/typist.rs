@@ -34,13 +34,6 @@ use youmo_engine::stroke::Strokes;
 use youmo_engine::table::{TableDictionary, TableOptions};
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
-/// What the engine does not do yet and the measurements wait for, all of it here: the step that brings one changes it
-/// here alone, and a test says so when it has not.
-pub mod yet {
-    /// The orders a table is typed in: its settings' 调频 off and on. With the switch gone, the engine's one.
-    pub const ORDERS: [(&str, Option<bool>); 2] = [("off", Some(false)), ("on", Some(true))];
-}
-
 /// A table by its preset's name, the input method its version learns as, and the one listed.
 #[derive(Clone, Copy, Debug)]
 pub struct Table {
@@ -177,7 +170,7 @@ impl World {
         let clock = Arc::new(StepClock(AtomicI64::new(20_000 * DAY)));
         let mut engines =
             Engines::new(Rc::new(assets), None, None, clock.clone(), Clock::shared(), silent(), Box::new(NoSeams));
-        let group = TableSettings { order_by_use: as_set.order_by_use, ..TableSettings::default() };
+        let group = TableSettings::default();
         engines.set_settings(EngineSettings {
             prediction: as_set.as_typed,
             emoji: false,
@@ -265,7 +258,6 @@ impl World {
 /// How a keyboard is set.
 pub struct As {
     pub level: ModelLevel,
-    pub order_by_use: Option<bool>,
     /// As in the app where it costs a key its time: 联想 on, the context read ahead between keys.
     pub as_typed: bool,
 }
@@ -458,7 +450,7 @@ impl Order {
         }
         codes.values_mut().for_each(|c| c.sort_by_key(Vec::len));
         let longest = codes.keys().map(|t| code_point_count(t)).max().unwrap_or(1);
-        let options = TableOptions { order_by_use: false, ..(method.options)() };
+        let options = (method.options)();
         Ok(Order { dictionary, options, codes, known: RefCell::default(), longest })
     }
 

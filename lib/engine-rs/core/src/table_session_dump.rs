@@ -235,7 +235,6 @@ fn option(o: &mut TableOptions, arg: &str) {
         "autoSelect" => o.auto_select = on,
         "topOnNext" => o.top_on_next = on,
         "sortByCodeLength" => o.sort_by_code_length = on,
-        "orderByUse" => o.order_by_use = on,
         "hint" => o.hint = on,
         "autoSelectLength" => o.auto_select_length = int(),
         "noMatchAutoSelectLength" => o.no_match_auto_select_length = int(),

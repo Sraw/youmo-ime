@@ -59,10 +59,6 @@ class Doors implements WordDoors {
   restoreEnglishCorrection(texts: string[]): void {
     this.calls.push(`restore_english:${texts.join()}`);
   }
-  resetTableOrder(im: string): boolean {
-    this.calls.push(`reset_table:${im}`);
-    return true;
-  }
 }
 
 function w(text: string, count: number, kept: boolean): EnglishRow {
@@ -312,19 +308,19 @@ export default function wordsTest() {
       expect(opsOf('[null, {"id": "x"}, {"id": 4, "op": "add"}]').map((o: WordOp) => o.id).join()).assertEqual('4');
     });
 
-    it('englishWordsAndATablesOrderGoThroughTheMailbox', 0, () => {
+    it('englishWordsGoThroughTheMailbox', 0, () => {
       const d = new Doors();
       const forget = opOf(3, '', '', 'forget_english');
       forget.english = [{ text: 'zork', count: 1, neverCorrected: false, added: false }];
       const ops = [opOf(1, '', 'youmo', 'add_english'), opOf(2, '', '你', 'add_english'), forget,
-        opOf(4, '', 'youmo', 'restore_english'), opOf(5, 'engine-wubi', '', 'reset_table')];
+        opOf(4, '', 'youmo', 'restore_english')];
       const w = wordsAnswer(d, mail(ops, 0, 'a', ''), 1);
       expect(d.calls.join('|'))
-        .assertEqual('add_english:youmo|add_english:你|forget_english:zork|restore_english:youmo|reset_table:engine-wubi');
+        .assertEqual('add_english:youmo|add_english:你|forget_english:zork|restore_english:youmo');
       const results = valueOf(w, WORD_RESULTS) as string;
       expect(JSON.stringify(JSON.parse(results)))
-        .assertEqual('{"1":"put:","2":"not_english","3":"removed:1","4":"done","5":"done"}');
-      expect(opsMissed(ops, 5, results).join('|')).assertEqual('「你」只能是字母，中间可以有撇号或连字符');
+        .assertEqual('{"1":"put:","2":"not_english","3":"removed:1","4":"done"}');
+      expect(opsMissed(ops, 4, results).join('|')).assertEqual('「你」只能是字母，中间可以有撇号或连字符');
       expect(listsOf(valueOf(w, WORDS) as string).english.length).assertEqual(0);
       expect(listsOf('{"at":3}').english.length).assertEqual(0);
     });
