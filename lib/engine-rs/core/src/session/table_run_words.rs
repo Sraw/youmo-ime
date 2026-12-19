@@ -5,7 +5,7 @@
 //! says where words end, so only its own words and stretches it leaves as single characters can be learned; a stretch
 //! waits unseen till it is seen again among other characters.
 
-use super::table_word_offers::word_like;
+use super::table_run::word_like;
 use crate::text::Text;
 use crate::util::LinkedMap;
 use std::collections::BTreeSet;

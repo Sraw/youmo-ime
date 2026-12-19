@@ -19,8 +19,8 @@ use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
 use crate::session::predictions::Predictions;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
+use crate::session::table_run::TableRun;
 use crate::session::table_run_words::{self, Found};
-use crate::session::table_word_offers::TableWordOffers;
 use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
 };
@@ -77,7 +77,7 @@ pub struct TableSession<'d> {
     pub(super) predictions: Predictions,
     predictor_after: Text,
     journal: FieldJournal,
-    words: TableWordOffers,
+    words: TableRun,
     predictions_at: i64,
     space_picked: bool,
     pub(super) ranked: Ranks,
@@ -117,7 +117,7 @@ impl<'d> TableSession<'d> {
             predictions: Predictions::default(),
             predictor_after: Text::new(),
             journal,
-            words: TableWordOffers::new(),
+            words: TableRun::default(),
             predictions_at: 0,
             space_picked: false,
             ranked: Ranks::new(),
@@ -1248,16 +1248,9 @@ impl<'d> TableSession<'d> {
 
 impl Session for TableSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
-        let s = match action {
-            Action::Remember { .. } | Action::Unremember { .. } | Action::OfferShown(_) => {
-                self.snapshot(Text::new(), true)
-            }
-            _ => {
-                let verified = self.journal.journal.verified();
-                let s = self.space_apply(action);
-                self.ran(action, s, verified)
-            }
-        };
+        let verified = self.journal.journal.verified();
+        let s = self.space_apply(action);
+        let s = self.ran(action, s, verified);
         self.marked(s)
     }
 

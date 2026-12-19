@@ -732,9 +732,6 @@ fn predictor<'a, 'd>(
 impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
-        if matches!(action, Action::OfferShown(_) | Action::Remember { .. } | Action::Unremember { .. }) {
-            return self.marked(self.snapshot(Text::new(), true));
-        }
         let was = self.offered_texts();
         let learning = self.learning;
         let s = if self.space_picks(action) {

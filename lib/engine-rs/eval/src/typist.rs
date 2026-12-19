@@ -28,7 +28,7 @@ use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
 use youmo_engine::runtime::shelf::{Shelf, TABLE_DIR, table_method};
 use youmo_engine::session::predictions::ModelWords;
-use youmo_engine::session::table_word_offers::is_han_script;
+use youmo_engine::session::table_run::is_han_script;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::stroke::Strokes;
 use youmo_engine::table::{TableDictionary, TableOptions};

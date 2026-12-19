@@ -670,9 +670,6 @@ impl<'d> PinyinSession<'d> {
             | Action::Stroke(_)
             | Action::NineKey { .. }
             | Action::LookUp
-            | Action::Remember { .. }
-            | Action::Unremember { .. }
-            | Action::OfferShown(_)
             | Action::Shown(_) => self.snapshot(Text::new(), true),
             Action::Key { char, glided, at, touch, .. } => self.type_key(*char, *glided, *at, touch.clone()),
             Action::Letter { letter, again, glided } => {

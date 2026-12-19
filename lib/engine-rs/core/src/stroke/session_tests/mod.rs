@@ -230,7 +230,7 @@ fn a_space_takes_the_first_prediction_after_a_moment_and_once() {
     let picked = d.pick("pn", "乵");
     assert_eq!((picked.space_picks, picked.space_picks_in), (0, 300));
     d.clock.uptime.set(100);
-    assert_eq!(d.act(Action::OfferShown(-1)).space_picks_in, 200);
+    assert_eq!(d.act(Action::Shown(Text::new())).space_picks_in, 200);
     let early = d.keys(" ");
     assert_eq!((early.commit.len(), early.handled), (0, false));
     d.pick("pn", "乵");

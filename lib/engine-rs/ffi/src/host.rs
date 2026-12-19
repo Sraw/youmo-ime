@@ -7,7 +7,7 @@
 
 use crate::bound::ThreadBound;
 use crate::convert::{nine_keys, rs_settings};
-use crate::{EngineError, RsAction, RsNineKeys, RsOfferedWord, RsSettings, RsWordOffer, RustEngine, Time, Utf16};
+use crate::{EngineError, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf16};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -418,12 +418,6 @@ pub enum RsHostEvent {
     PunctuationAsTyped {
         marks: Vec<String>,
     },
-    WordOffer {
-        offer: Option<RsWordOffer>,
-    },
-    WordRemembered {
-        word: RsOfferedWord,
-    },
     Tip {
         text: String,
     },
@@ -595,8 +589,6 @@ impl From<HostEvent> for RsHostEvent {
                 full_width,
             },
             HostEvent::PunctuationAsTyped(marks) => RsHostEvent::PunctuationAsTyped { marks },
-            HostEvent::WordOffer(offer) => RsHostEvent::WordOffer { offer: offer.map(crate::convert::word_offer) },
-            HostEvent::WordRemembered(word) => RsHostEvent::WordRemembered { word: crate::convert::offered(word) },
             HostEvent::Tip(text) => RsHostEvent::Tip { text },
             HostEvent::QuickPhraseUsed(entry, at) => RsHostEvent::QuickPhraseUsed { entry: entry.into(), at },
             HostEvent::QuickPhraseAdd => RsHostEvent::QuickPhraseAdd,

@@ -13,7 +13,7 @@ use std::cell::RefCell;
 use std::collections::HashMap;
 use std::rc::Rc;
 use youmo_engine::runtime::settings::ModelLevel;
-use youmo_engine::session::table_word_offers::is_han_script;
+use youmo_engine::session::table_run::is_han_script;
 use youmo_engine::text::{Text, code_point_count};
 
 /// How far down the list the typist looks.

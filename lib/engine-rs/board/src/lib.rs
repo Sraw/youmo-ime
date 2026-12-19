@@ -134,4 +134,3 @@ pub mod toolbar;
 pub mod typing;
 pub mod view_rebuild;
 pub mod watched;
-pub mod word_offer;

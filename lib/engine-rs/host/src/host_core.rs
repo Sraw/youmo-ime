@@ -10,7 +10,6 @@ use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::RECALL;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, own_of};
-use youmo_engine::session::{OfferedWord, WordOffer};
 use youmo_engine::text::{Text, u16s};
 
 use crate::ModuleEvent;
@@ -286,18 +285,6 @@ impl RouterHost for Sv<'_, '_> {
 
     fn update_panel(&mut self, ic: &mut InputContext) {
         self.s.pipeline.mark(ic.uid);
-    }
-
-    fn word_offer(&mut self, ic: &InputContext, offer: Option<WordOffer>) {
-        if self.active == Some(ic.uid) {
-            self.s.events.push(HostEvent::WordOffer(offer));
-        }
-    }
-
-    fn word_remembered(&mut self, ic: &InputContext, word: OfferedWord) {
-        if self.active == Some(ic.uid) {
-            self.s.events.push(HostEvent::WordRemembered(word));
-        }
     }
 
     fn punctuation_candidates(&mut self, unicode: i32) -> Option<Vec<Text>> {

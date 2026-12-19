@@ -555,10 +555,7 @@ impl<'d> EnglishSession<'d> {
             | Action::Shown(_)
             | Action::Syllable { .. }
             | Action::Letter { .. }
-            | Action::LookUp
-            | Action::Remember { .. }
-            | Action::Unremember { .. }
-            | Action::OfferShown(_) => self.shown(),
+            | Action::LookUp => self.shown(),
         }
     }
 

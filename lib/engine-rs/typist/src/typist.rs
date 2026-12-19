@@ -22,7 +22,7 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
-use youmo_engine::runtime::keyboard::{GLIDE, INK, REMEMBER, event};
+use youmo_engine::runtime::keyboard::{GLIDE, INK, event};
 use youmo_engine::runtime::learning_ops::shown_keys;
 use youmo_engine::runtime::settings::ModelLevel;
 use youmo_engine::runtime::shelf::{self, TABLE_DIR};
@@ -33,8 +33,8 @@ use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsGlideKey, RsGlidePath,
-    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsOfferedWord,
-    RsPlatformFacts, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
+    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsPlatformFacts,
+    RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -317,11 +317,6 @@ pub struct Reply {
     /// One per code point of each of [candidates] (候选词注音, or a hint's reading), empty for none; none at all when no
     /// candidate has any.
     pub readings: Vec<Vec<String>>,
-    /// A table's or 笔画's words to remember, characters just typed one at a time: shown after a pause, then
-    /// [Typist::offer_shown] and, tapped, [Typist::remember]. None withdraws the last.
-    pub word_offer: Option<WordOffer>,
-    /// The word just remembered, told with 撤销 ([Typist::unremember]).
-    pub remembered: Option<OfferedWord>,
     /// Characters the cursor goes back by once [commit] is in: between a pair typed together.
     pub cursor_back: i32,
     /// Before [preedit] on the code row: quick input's or Unicode input's name and hint, a table's 拼.
@@ -347,23 +342,6 @@ pub struct Reply {
     /// The candidate bar's 形: shown, and lit (an aux code being typed).
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WordOffer {
-    pub id: i32,
-    pub words: Vec<OfferedWord>,
-}
-
-/// [code]: what a table types it by; 笔画's is a reading no one typed, not to be shown.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct OfferedWord {
-    pub text: String,
-    pub code: String,
-}
-
-pub(crate) fn offered(w: &RsOfferedWord) -> OfferedWord {
-    OfferedWord { text: w.text.lossy(), code: w.code.lossy() }
 }
 
 /// The nine keys' [digit] as the engine reads it while typing pinyin by them (a plain digit picks a candidate).
@@ -895,25 +873,6 @@ impl Typist {
             .context(self.time(), im, Utf16::from(before), learning, true, false, None, false, false)
             .map(|_| ())
             .map_err(|e| describe(&e))
-    }
-
-    /// The [index]th word of the offer [id] remembered; [before]: the text before the cursor, as [Typist::field]'s.
-    pub fn remember(&mut self, id: i32, index: i32, before: &str) -> Result<Reply, String> {
-        self.carried(RsAction::Remember { id, index, before: Utf16::from(before) })
-    }
-
-    /// 撤销 of the word just remembered, in the input method it was.
-    pub fn unremember(&mut self, text: &str, code: &str) -> Result<Reply, String> {
-        self.carried(RsAction::Unremember { text: Utf16::from(text), code: Utf16::from(code) })
-    }
-
-    /// The offer [id] stayed up long enough to read: left, it is not made again in this field.
-    pub fn offer_shown(&mut self, id: i32) -> Result<Reply, String> {
-        self.carried(RsAction::OfferShown { id })
-    }
-
-    fn carried(&mut self, action: RsAction) -> Result<Reply, String> {
-        self.press(KeySyms::from_unicode(REMEMBER), Some(action))
     }
 
     // the host's key for [sym], a screen key's press

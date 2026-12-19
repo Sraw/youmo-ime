@@ -20,7 +20,7 @@ use youmo_engine::runtime::shelf::table_method;
 use youmo_engine::runtime::table_doors::TableKeyboard;
 use youmo_engine::runtime::word_import::{ImportBatch, ImportWord, Imported};
 use youmo_engine::runtime::{UserWord, UserWordKind};
-use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, OfferedWord, Snapshot, WordOffer};
+use youmo_engine::session::{Action, Choice, Context, GlidePath, GlideReading, Snapshot};
 use youmo_engine::stroke::StrokeMode;
 use youmo_engine::stroke::aux_code::AuxScheme;
 use youmo_engine::table::KeyLabels;
@@ -40,26 +40,6 @@ pub struct Time {
 pub struct Range {
     pub first: i32,
     pub last: i32,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
-pub struct RsOfferedWord {
-    pub text: Utf16,
-    pub code: Utf16,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq, uniffi::Record)]
-pub struct RsWordOffer {
-    pub id: i32,
-    pub words: Vec<RsOfferedWord>,
-}
-
-pub(crate) fn offered(w: OfferedWord) -> RsOfferedWord {
-    RsOfferedWord { text: w.text.into(), code: w.code.into() }
-}
-
-pub(crate) fn word_offer(o: WordOffer) -> RsWordOffer {
-    RsWordOffer { id: o.id, words: o.words.into_iter().map(offered).collect() }
 }
 
 #[derive(Clone, Debug, PartialEq, uniffi::Record)]
@@ -85,11 +65,9 @@ pub struct RsSnapshot {
     pub looking_up: bool,
     pub readings: Vec<Vec<Utf16>>,
     pub picked: bool,
-    pub word_offer: Option<RsWordOffer>,
     pub space_picks: i32,
     pub space_marks: bool,
     pub space_picks_in: i64,
-    pub remembered: Option<RsOfferedWord>,
     pub preedit_marks: Vec<Range>,
 }
 
@@ -117,11 +95,9 @@ impl From<Snapshot> for RsSnapshot {
             looking_up: s.looking_up,
             readings: s.readings.into_iter().map(texts).collect(),
             picked: s.picked,
-            word_offer: s.word_offer.map(word_offer),
             space_picks: s.space_picks,
             space_marks: s.space_marks,
             space_picks_in: s.space_picks_in,
-            remembered: s.remembered.map(offered),
             preedit_marks: s.preedit_marks.into_iter().map(|(first, last)| Range { first, last }).collect(),
         }
     }
@@ -281,9 +257,6 @@ pub enum RsAction {
     Step { by: i32 },
     LookUp,
     Reset,
-    Remember { id: i32, index: i32, before: Utf16 },
-    Unremember { text: Utf16, code: Utf16 },
-    OfferShown { id: i32 },
     DropPredictions,
     Context { context: RsContext },
 }
@@ -327,9 +300,6 @@ impl From<RsAction> for Action {
             RsAction::Step { by } => Action::Step(by),
             RsAction::LookUp => Action::LookUp,
             RsAction::Reset => Action::Reset,
-            RsAction::Remember { id, index, before } => Action::Remember { id, index, before: before.0 },
-            RsAction::Unremember { text, code } => Action::Unremember { text: text.0, code: code.0 },
-            RsAction::OfferShown { id } => Action::OfferShown(id),
             RsAction::DropPredictions => Action::DropPredictions,
             RsAction::Context { context: c } => Action::Context(Context {
                 before: c.before.0,
@@ -388,9 +358,6 @@ impl From<Action> for RsAction {
             Action::Step(by) => RsAction::Step { by },
             Action::LookUp => RsAction::LookUp,
             Action::Reset => RsAction::Reset,
-            Action::Remember { id, index, before } => RsAction::Remember { id, index, before: before.into() },
-            Action::Unremember { text, code } => RsAction::Unremember { text: text.into(), code: code.into() },
-            Action::OfferShown(id) => RsAction::OfferShown { id },
             Action::DropPredictions => RsAction::DropPredictions,
             Action::Context(c) => RsAction::Context {
                 context: RsContext {

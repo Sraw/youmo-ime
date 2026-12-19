@@ -115,7 +115,6 @@ pub struct Engines<'d> {
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
     // 笔画's last remembered word, which its 撤销 may take off
-    stroke_remembered: Option<Text>,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue,
@@ -162,7 +161,6 @@ impl<'d> Engines<'d> {
             shuangpin: KeyboardPair::shuangpin(),
             undo: None,
             ink_ended_before: NO_PIECE,
-            stroke_remembered: None,
             upkeep: Default::default(),
             voice: Default::default(),
         }
@@ -277,7 +275,6 @@ impl<'d> Engines<'d> {
                 board.event(im, sent, arg, learning, payload)
             }
         };
-        self.stroke_remembered(im, &s, payload);
         self.forgotten();
         self.voice_answered(im, event, &s, learning, voice);
         self.annotated(im, s)
@@ -308,28 +305,6 @@ impl<'d> Engines<'d> {
             self.parts.assets.drop_strokes();
         }
         self.parts.tables.let_go(im::table_of(im, self.settings.wubi98));
-    }
-
-    // 笔画's remembered words are the user's, saved here after the event: adding one makes the sessions anew. Its 撤销
-    // may come once another input method is up
-    fn stroke_remembered(&mut self, im: &str, s: &Snapshot, payload: Option<&Action>) {
-        if im == im::STROKE
-            && let Some(w) = &s.remembered
-        {
-            let added = self.parts.lexicon.borrow_mut().add_new_word(&w.text, &w.code);
-            if added.is_some() {
-                self.drop_sessions();
-            }
-            if added == Some(true) {
-                self.stroke_remembered = Some(w.text.clone());
-            }
-        }
-        if let Some(Action::Unremember { text, .. }) = payload
-            && self.stroke_remembered.as_ref() == Some(text)
-        {
-            self.parts.lexicon.borrow_mut().un_add(text);
-            self.stroke_remembered = None;
-        }
     }
 
     /// `pairs[im]?.showing`: None for an input method of no pair.

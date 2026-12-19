@@ -1,0 +1,178 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! `TableRun`: the characters a table types one at a time, a run, handed on as it ends to learn its words from.
+
+use super::{Action, Snapshot};
+use crate::text::{Text, code_point_count, code_points};
+
+const FUNCTION_WORDS: &str =
+    "的地得了着过是在我你您他她它们这那就也都和与跟吗呢吧啊呀哦嗯么个不没很太还又再才把被给对向从到";
+const NO_START: &str = "的地得了着过是在我你他她它和与跟就也都把被给对向从到";
+const NO_END_MORE: &str = "说要会能去来有啦嘛嘞滴";
+const NUMERALS: &str = "一二三四五六七八九十百千万两零";
+
+/// `TableRun`.
+#[derive(Default)]
+pub struct TableRun {
+    // the run's length, beyond what [run] keeps
+    count: usize,
+    // the code being typed has a glided key: its commit is a glide's, which ends a run
+    glided: bool,
+    // the run's first characters, to learn its words from as it ends
+    run: Vec<Text>,
+    /// A run just ended, two characters or more, till taken.
+    pub ended: Option<Vec<Text>>,
+}
+
+/// A run's characters learned from at most: its end, past a run this long, is mostly a sentence.
+const RUN: usize = 32;
+
+fn in_set(set: &str, text: &[u16]) -> bool {
+    text.len() == 1 && set.encode_utf16().any(|c| c == text[0])
+}
+
+fn no_end(text: &[u16]) -> bool {
+    in_set(FUNCTION_WORDS, text) || in_set(NO_END_MORE, text)
+}
+
+/// `Character.UnicodeScript.of(c) == HAN`, as Java 21 has it.
+pub fn is_han_script(c: u32) -> bool {
+    const RANGES: [(u32, u32); 21] = [
+        (0x2E80, 0x2E99),
+        (0x2E9B, 0x2EF3),
+        (0x2F00, 0x2FD5),
+        (0x3005, 0x3005),
+        (0x3007, 0x3007),
+        (0x3021, 0x3029),
+        (0x3038, 0x303B),
+        (0x3400, 0x4DBF),
+        (0x4E00, 0x9FFF),
+        (0xF900, 0xFA6D),
+        (0xFA70, 0xFAD9),
+        (0x16FE2, 0x16FE3),
+        (0x16FF0, 0x16FF1),
+        (0x20000, 0x2A6DF),
+        (0x2A700, 0x2B739),
+        (0x2B740, 0x2B81D),
+        (0x2B820, 0x2CEA1),
+        (0x2CEB0, 0x2EBE0),
+        (0x2F800, 0x2FA1D),
+        (0x30000, 0x3134A),
+        (0x31350, 0x323AF),
+    ];
+    RANGES.iter().any(|&(a, b)| (a..=b).contains(&c))
+}
+
+// `isHan`: one code point of the Han script
+fn is_han(text: &[u16]) -> bool {
+    code_point_count(text) == 1 && code_points(text).next().is_some_and(is_han_script)
+}
+
+impl TableRun {
+    /// `followed`: what [action] did ([s]) to the run.
+    pub fn followed(&mut self, action: &Action, s: &Snapshot, verified: bool, composing: bool) {
+        let glide = matches!(action, Action::Key { glided: true, .. });
+        // a glided key starting the next code (顶字) commits a code it is no part of
+        let glided_commit = self.glided || glide && !composing;
+        match action {
+            Action::Context(_) | Action::Reset | Action::CommitRaw => self.end(),
+            _ if s.delete_before > 0 => self.end(),
+            // the app's Backspace: the run's last character, while the field is as written
+            Action::Backspace if !s.handled => {
+                if verified {
+                    self.deleted()
+                } else {
+                    self.end()
+                }
+            }
+            _ if !s.commit.is_empty() => {
+                if glided_commit {
+                    self.end()
+                } else {
+                    self.committed(&s.commit)
+                }
+            }
+            _ => {}
+        }
+        // the key itself went into the field after
+        if matches!(action, Action::Key { .. }) && !s.handled {
+            self.end();
+        }
+        self.glided = composing && (glide || self.glided && s.commit.is_empty());
+    }
+
+    /// `committed`: one Han character goes on the run, anything else ends it.
+    pub fn committed(&mut self, text: &[u16]) {
+        if !is_han(text) {
+            return self.end();
+        }
+        if self.run.len() < RUN {
+            self.run.push(text.to_vec());
+        }
+        self.count += 1;
+    }
+
+    /// `deleted`: a Backspace took the run's last character.
+    pub fn deleted(&mut self) {
+        if self.count == 0 {
+            return self.end();
+        }
+        if self.run.len() == self.count {
+            self.run.pop();
+        }
+        self.count -= 1;
+    }
+
+    pub fn end(&mut self) {
+        let run = std::mem::take(&mut self.run);
+        if run.len() >= 2 {
+            self.ended = Some(run);
+        }
+        self.count = 0;
+    }
+}
+
+pub(super) fn word_like(part: &[Text]) -> bool {
+    if part.iter().all(|c| in_set(FUNCTION_WORDS, c)) {
+        return false;
+    }
+    if in_set(NO_START, &part[0]) || no_end(&part[part.len() - 1]) {
+        return false;
+    }
+    if part.iter().all(|c| *c == part[0]) {
+        return false;
+    }
+    !part.iter().all(|c| in_set(NUMERALS, c))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::text::u16s;
+
+    #[test]
+    fn han_is_the_script_not_the_block() {
+        assert!(is_han(&u16s("〇")) && is_han(&u16s("々")) && is_han(&u16s("⺀")));
+        assert!(!is_han(&u16s("〆")) && !is_han(&u16s("中文")) && !is_han(&u16s("a")));
+    }
+
+    #[test]
+    fn a_run_ends_with_what_is_left_of_it_and_only_its_first_characters() {
+        let ended = |typed: &str, deleted: usize, then: &str| {
+            let mut r = TableRun::default();
+            typed.chars().for_each(|c| r.committed(&u16s(&c.to_string())));
+            (0..deleted).for_each(|_| r.deleted());
+            then.chars().for_each(|c| r.committed(&u16s(&c.to_string())));
+            r.committed(&u16s("a"));
+            r.ended.map(|e| String::from_utf16_lossy(&e.concat()))
+        };
+        assert_eq!(ended("中国人民", 0, ""), Some("中国人民".into()));
+        assert_eq!(ended("汪小工", 1, "明"), Some("汪小明".into()));
+        assert_eq!(ended("汪小", 2, "明"), None);
+        assert_eq!(ended("汪小", 3, "小明"), Some("小明".into()));
+        let long = "汪小明".repeat(12);
+        assert_eq!(ended(&long, 4, ""), Some(long.chars().take(RUN).collect()));
+        assert_eq!(ended(&long, 4 + 1, ""), Some(long.chars().take(RUN - 1).collect()));
+    }
+}

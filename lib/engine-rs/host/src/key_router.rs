@@ -15,7 +15,7 @@ use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::keyboard::{self, CUSTOM_BLOCK, STROKES, event};
 use youmo_engine::runtime::keyboard_pair;
-use youmo_engine::session::{Action, Choice, Offer, OfferedWord, Offers, Snapshot, WordOffer};
+use youmo_engine::session::{Action, Choice, Offer, Offers, Snapshot};
 use youmo_engine::text::{Text, code_point_count, u16s};
 
 use crate::formatted_text::{FormattedText, TextFormatFlag};
@@ -91,8 +91,6 @@ pub trait RouterHost {
     fn forward_key(&mut self, ic: &mut InputContext, key: Key);
     fn update_preedit(&mut self, ic: &mut InputContext);
     fn update_panel(&mut self, ic: &mut InputContext);
-    fn word_offer(&mut self, _ic: &InputContext, _offer: Option<WordOffer>) {}
-    fn word_remembered(&mut self, _ic: &InputContext, _word: OfferedWord) {}
     /// None while punctuation is not plugged in; else a key's marks, empty when off.
     fn punctuation_candidates(&mut self, _unicode: i32) -> Option<Vec<Text>> {
         None
@@ -494,7 +492,6 @@ pub struct KeyRouter {
     // what was typed since nothing was, for 清除's undo; None once part was committed or a candidate acted on
     typed: Option<Vec<Typed>>,
     // the table's word offer last told
-    offered: Option<WordOffer>,
 }
 
 impl Default for HostStrings {
@@ -517,7 +514,6 @@ impl KeyRouter {
             engine: Engine::default(),
             glided_as_is: false,
             typed: Some(Vec::new()),
-            offered: None,
         }
     }
 
@@ -742,18 +738,8 @@ impl KeyRouter {
         let s = self.engine.call(sv.engine(), im_name, ev, arg, learning, payload.as_ref()).unwrap_or_else(unhandled);
         let handled = s.handled;
         self.keep(Typed { event: ev, arg, payload }, &s);
-        let offer = s.word_offer.clone();
-        let remembered = s.remembered.clone();
         if ev != event::CURSOR || handled {
             self.show(ic, im_name, s, sv);
-        }
-        // after the commit shown: the app puts its notices away as text goes in; told only as it changes
-        if offer != self.offered {
-            self.offered.clone_from(&offer);
-            sv.word_offer(ic, offer);
-        }
-        if let Some(w) = remembered {
-            sv.word_remembered(ic, w);
         }
         handled
     }
