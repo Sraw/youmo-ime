@@ -66,6 +66,8 @@ final class KeyboardPanels {
             guard let self, let keys else { return false }
             return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.tones
         }
+        toolbar.celled = { [weak bar] in bar?.endSlot = $0 }
+        bar.endSlotIn = { [weak toolbar] in toolbar?.cell(in: $0) ?? Toolbar.button }
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
