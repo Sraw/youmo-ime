@@ -3175,6 +3175,9 @@ class HarmonyDriver(Driver):
             self._scroll_to("home-step-pack", back=True)
             if not there:
                 raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
+        elif not self._node("open-settings"):
+            # a turn of the screen leaves the page scrolled to the field
+            self._scroll_to("open-settings", back=True)
 
     def import_pack(self, local=None):
         """the home page's 导入文字包 with local (the run's text pack), then the field again: what the page said"""
