@@ -154,6 +154,10 @@ jobs:
         run: python3 -m unittest test_gates
 
       # the lexicon tools' tests: apply.py is the only check that a curator's readings did not slip a line
+      - name: Check the group bot's knowledge cards
+        if: success() || failure()
+        run: python3 -m unittest discover -s docs/kb/tools
+
       - name: Run lexicon tool tests
         if: success() || failure()
         run: python3 -m unittest discover -s lexicon/tools
