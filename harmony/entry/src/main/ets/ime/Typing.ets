@@ -212,6 +212,8 @@ const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_DATETIME, inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
 const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI];
+// the address keys' marks (KeyboardActs' ADDRESS_ROLES) that may follow a word half typed
+const ADDRESS_MARKS: string[] = ['/', '@', '.', '*'];
 
 // in what the keyboard reads of them
 function attributesSame(a: inputMethodEngine.EditorAttribute | undefined, b: inputMethodEngine.EditorAttribute): boolean {
@@ -1276,6 +1278,9 @@ export class Typing {
     if (engine === undefined) {
       Typing.plain(plain);
       return;
+    }
+    if (ADDRESS_MARKS.includes(name)) {
+      Typing.leaveAsTyped(engine);
     }
     const client = Typing.client;
     const read = Typing.wordInField() && mayChange(name, Typing.composing()) ? Typing.read(client) : undefined;
@@ -2700,7 +2705,7 @@ export class Typing {
     Typing.hush();
     // PendingInputPolicy: what is typed goes in as its first candidate first, the rest dropped
     const engine = Typing.shownBy();
-    if (engine !== undefined && Typing.composing()) {
+    if (engine !== undefined && Typing.composing() && !Typing.leaveAsTyped(engine)) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
     let written: Wrote;
@@ -2716,6 +2721,16 @@ export class Typing {
       Typing.tellField(false);
     }
     return written;
+  }
+
+  // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,
+  // baidu.com, not 小明@); false where nothing was so put in
+  private static leaveAsTyped(engine: Engine): boolean {
+    if (!Typing.addressField || !Typing.composing() || Typing.english()) {
+      return false;
+    }
+    Typing.run('enter', () => engine.key('enter', Typing.learns()));
+    return true;
   }
 
   // what is typed goes in as its first candidate, as before any panel

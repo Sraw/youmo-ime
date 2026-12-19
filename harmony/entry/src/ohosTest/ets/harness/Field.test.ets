@@ -94,10 +94,28 @@ export default function fieldHarnessTest() {
       h.type('womf');
       h.tap('space');
       h.settle();
-      const texts = `${url.text}|${email.text}`;
+      // back to 拼音: half typed, the address keys put the letters in first, as on Android (PendingInputPolicy)
+      h.tap('lang');
+      h.settle();
+      const keys = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+      h.switchField(keys);
+      h.type('baidu');
+      h.tap('domain');
+      h.settle();
+      h.type('ni');
+      h.tap('slash');
+      h.settle();
+      // a password field types itself still: word hints told there too change nothing
+      const password = new FakeField(inputMethodEngine.PATTERN_PASSWORD);
+      h.switchField(password);
+      h.type('nihao');
+      const offered = Typing.shown.candidates.length;
+      h.settle();
+      const texts = `${url.text}|${email.text}|${keys.text}|${password.text}`;
       h.close();
       expect(english.length).assertEqual(0);
-      expect(texts).assertEqual('你好helo 我们|我们');
+      expect(offered).assertEqual(0);
+      expect(texts).assertEqual('你好helo 我们|我们|baidu.comni/|nihao');
     }));
   });
 }
