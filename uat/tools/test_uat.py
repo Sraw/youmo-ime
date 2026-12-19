@@ -2241,6 +2241,13 @@ class HarmonyDriverTest(unittest.TestCase):
         d.type("n")
         self.assertEqual([(50, 1877 + 50)], hdc.clicks())
 
+    def test_an_address_keyboards_dot_and_at_are_typed_as_period_and_at(self):
+        log = ("x I A05970/youmo: keys: 2\nx I A05970/youmo: key dot=0,0,100,100\n"
+               "x I A05970/youmo: key at=100,0,200,100\n")
+        d, hdc = self.driver(log=log)
+        d.type(".@")
+        self.assertEqual([(50, 1877 + 50), (150, 1877 + 50)], hdc.clicks())
+
     def test_candidates_are_read_in_the_bars_order(self):
         d, _ = self.driver([_harmony_layout(cands=("你", "拟", "尼"))])
         self.assertEqual(["你", "拟", "尼"], d.cands())

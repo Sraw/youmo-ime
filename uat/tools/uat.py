@@ -2084,6 +2084,8 @@ def signed_group(bm_dump):
     return bool(re.search(r'"validDataGroupIds":\s*\[[^\]]*"' + re.escape(HARMONY_GROUP) + '"', bm_dump))
 # the HarmonyOS keyboard's keys by the ids it logs; a character or step name not here is its own
 HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
+# the same character's key on an address or email keyboard, which logs it by another id
+HARMONY_KEY_ALTS = {"period": "dot", "@": "at"}
 # the baselines the HarmonyOS keyboard has: the input method added after 拼音 and 英文, and how many presses of 🌐 reach
 # the one typed with; a page's field by its id in the app
 HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-shuangpin", 2), "B0-五笔": ("engine-wubi", 2),
@@ -2287,6 +2289,8 @@ class HarmonyDriver(Driver):
         keyboard changed)"""
         if not self._keys or key not in self._keys:
             self._keys = self._key_places()
+        if key not in self._keys and HARMONY_KEY_ALTS.get(key) in self._keys:
+            key = HARMONY_KEY_ALTS[key]
         if key not in self._keys:
             raise Blocked(f"鸿蒙的键盘上没有键 {key!r}（{what}）")
         return self._keys[key]
