@@ -522,7 +522,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 state.up.set(false);
                 state.narrator.ends();
             },
-            m if m == posted().draw => &|| {
+            m if m != 0 && m == posted().draw => &|| {
                 // one that could not be drawn is laid out again by the next key
                 if state.draw(hwnd).is_err()
                     && let Some(laid) = Rc::get_mut(&mut state.laid.borrow_mut())
@@ -530,7 +530,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                     laid.of = None;
                 }
             },
-            m if m == posted().press => &|| state.click(l.0 as u32, w.0),
+            m if m != 0 && m == posted().press => &|| state.click(l.0 as u32, w.0),
             WM_LBUTTONDOWN => &|| state.press(Button::Left, l),
             WM_RBUTTONDOWN => &|| state.press(Button::Right, l),
             WM_LBUTTONDBLCLK => &|| state.press_again(Button::Left, l),
@@ -544,7 +544,7 @@ unsafe extern "system" fn procedure(hwnd: HWND, message: u32, w: WPARAM, l: LPAR
                 let _ = PostMessageW(Some(hwnd), posted().moved, WPARAM(0), LPARAM(0));
                 return LRESULT(0);
             }
-            m if m == posted().moved => &|| (state.did)(Did::Moved),
+            m if m != 0 && m == posted().moved => &|| (state.did)(Did::Moved),
             WM_SETTINGCHANGE
                 if l.0 != 0 && PCWSTR(l.0 as *const u16).to_string().is_ok_and(|n| n == "ImmersiveColorSet") =>
             {

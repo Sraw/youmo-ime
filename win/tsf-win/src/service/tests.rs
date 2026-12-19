@@ -22,8 +22,9 @@ use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, GetWindowRect, HTCLIENT, HTTRANSPARENT, IsWindowVisible, MSG,
-    PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_APP, WM_DPICHANGED, WM_LBUTTONDBLCLK,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WS_POPUP,
+    PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED, WM_LBUTTONDBLCLK,
+    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_USER,
+    WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_board::candidate_window::Target;
@@ -1559,15 +1560,18 @@ fn nothing_posted_on_the_programs_thread_is_a_number_it_may_have_for_itself() {
     // SAFETY: the window's own message.
     unsafe { SendMessageW(window.hwnd(), WM_DPICHANGED, Some(WPARAM(0)), None) };
     let mut message = MSG::default();
-    let mut seen = 0;
+    let mut seen = Vec::new();
     // SAFETY: this thread's own messages.
     while unsafe { PeekMessageW(&mut message, None, 0, 0, PM_REMOVE) }.as_bool() {
-        assert!(!(WM_APP..0xC000).contains(&message.message), "{:#x} posted", message.message);
-        seen += 1;
+        assert!(!(WM_USER..0xC000).contains(&message.message), "{:#x} posted", message.message);
+        seen.push(message.message);
         // SAFETY: as taken.
         unsafe { DispatchMessageW(&message) };
     }
-    assert!(seen >= 2, "the drawing and the move are posted");
+    assert!(
+        seen.contains(&posted().draw) && seen.contains(&posted().moved),
+        "the drawing and the move are posted: {seen:x?}"
+    );
 }
 
 #[test]
