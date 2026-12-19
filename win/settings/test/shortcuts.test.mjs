@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { test } from 'node:test';
-import { ACTS, clash, names, pressed, read, write } from '../ui/shortcuts.js';
+import { ACTS, clash, names, pressed, put, read, write } from '../ui/shortcuts.js';
 
 const key = (keyCode, mods = {}) => ({ keyCode, ctrlKey: false, altKey: false, shiftKey: false, metaKey: false, ...mods });
 
@@ -31,6 +31,13 @@ test('a new key needs Ctrl or Alt, is no one else\'s and not Windows\' own', () 
   assert.deepEqual(pressed(key(0x20, { metaKey: true })), { error: 'key_system' });
   assert.equal(clash(read(''), 'next', 'Ctrl+190')[0], 'marks');
   assert.equal(clash(read(''), 'marks', 'Ctrl+190'), undefined);
+});
+
+test('a default put back is refused where another act has its key now', () => {
+  const set = { ...read(''), marks: 'Ctrl+Shift+190', next: 'Ctrl+190' };
+  assert.equal(put(set, 'marks', 'Ctrl+190').clash[0], 'next');
+  assert.equal(put(set, 'next', 'Ctrl+Shift+222').text, 'marks=Ctrl+Shift+190');
+  assert.deepEqual(put(set, 'quick', ''), { text: 'next=Ctrl+190;quick=;marks=Ctrl+Shift+190' });
 });
 
 test('a key is shown as a US keyboard has it written', () => {

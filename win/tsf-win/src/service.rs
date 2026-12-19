@@ -439,18 +439,19 @@ fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
     let held = |key: u16| unsafe { GetKeyState(key.into()) } < 0;
     let (key, (shift, ctrl, alt)) = (w.0 as u16, (held(VK_SHIFT.0), held(VK_CONTROL.0), held(VK_MENU.0)));
     let mut state = Held { shift, ctrl, alt, windows: held(VK_LWIN.0) || held(VK_RWIN.0) };
-    let mut typed = None;
+    let (mut typed, mut alt_gr) = (None, false);
     if keys::is_typing(key) {
         let scan = (l.0 >> 16 & 0xff) as u32;
         // the right Alt of some layouts, which is Ctrl and Alt together, is for more characters
         let third = (ctrl && held(VK_RMENU.0)).then(|| on_layout(key, scan, shift, true)).flatten();
-        if third.is_some() {
+        alt_gr = third.is_some();
+        if alt_gr {
             (state.ctrl, state.alt) = (false, false);
         }
         typed = third.or_else(|| on_layout(key, scan, shift, false));
     }
     let (sym, states) = keys::read(key, l.0 & 1 << 24 != 0, up, state, typed)?;
-    Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms, vk: key, unseen: false })
+    Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms, vk: key, unseen: false, alt_gr })
 }
 
 // The character the keyboard's layout has on `key`.
@@ -777,7 +778,7 @@ impl TextService_Impl {
         let Some(context) = self.field().map(|f| f.number).filter(|_| there) else { return };
         let (w, time_ms) = (if next { VK_NEXT } else { VK_PRIOR }, now_ms() as i64);
         let Some((sym, states)) = keys::read(w.0, true, false, Held::default(), None) else { return };
-        let key = Key { sym, states, up: false, repeat: false, time_ms, vk: w.0, unseen: false };
+        let key = Key { sym, states, up: false, repeat: false, time_ms, vk: w.0, unseen: false, alt_gr: false };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key })
             && shown.taken
         {

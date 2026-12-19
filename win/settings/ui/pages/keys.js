@@ -1,7 +1,7 @@
 // 快捷键: a computer's keyboard is the only one, so not 「实体键盘」 as on the phones.
 import { button, h, section, toast } from '../dom.js';
 import { t } from '../text.js';
-import { ACTS, clash, names, pressed, read, write } from '../shortcuts.js';
+import { ACTS, names, pressed, put, read, write } from '../shortcuts.js';
 import { switchRow } from './methods.js';
 
 // the ones no one sets: Windows' own, and the keys of the candidates
@@ -36,31 +36,32 @@ function record(app, id) {
       toast(t(got.error));
       return;
     }
-    const set = read(app.is(SETTING));
-    const other = clash(set, id, got.key);
-    if (other) {
-      toast(t('key_clash', t(other[2])));
-      return;
-    }
+    if (!change(app, read(app.is(SETTING)), id, got.key)) return;
     stop();
-    app.set({ [SETTING]: write({ ...set, [id]: got.key }) });
   };
   recording = { id, listen };
   window.addEventListener('keydown', listen, true);
   app.does(async () => {});
 }
 
+// sets `key` unless another act has it: then says which, and false
+function change(app, set, id, key) {
+  const done = put(set, id, key);
+  if (done.clash) toast(t('key_clash', t(done.clash[2])));
+  else app.set({ [SETTING]: done.text });
+  return !done.clash;
+}
+
 function settable(app, set, [id, standard, name]) {
   const now = set[id];
   const listening = recording?.id === id;
-  const change = (key) => app.set({ [SETTING]: write({ ...set, [id]: key }) });
   return h('div', { class: 'row' },
     listening ? h('span', { class: 'keys' }, t('key_press')) : now ? held(names(now)) : h('span', { class: 'keys muted' }, t('key_off')),
     h('div', { class: 'what' }, t(name)),
     h('div', { class: 'ends' },
       button(t('key_change'), () => (listening ? (stop(), app.does(async () => {})) : record(app, id)), '', { 'aria-label': `${t(name)} ${t('key_change')}` }),
-      now !== '' && button(t('key_off'), () => change(''), '', { 'aria-label': `${t(name)} ${t('key_off')}` }),
-      now !== standard && button(t('key_default'), () => change(standard), '', { 'aria-label': `${t(name)} ${t('key_default')}` })));
+      now !== '' && button(t('key_off'), () => change(app, set, id, ''), '', { 'aria-label': `${t(name)} ${t('key_off')}` }),
+      now !== standard && button(t('key_default'), () => change(app, set, id, standard), '', { 'aria-label': `${t(name)} ${t('key_default')}` })));
 }
 
 const held = (keys, between = ' + ') =>

@@ -1370,6 +1370,19 @@ fn a_shortcut_puts_in_the_english_typed_first_and_is_the_programs() {
 }
 
 #[test]
+fn a_key_the_shortcuts_give_the_program_puts_in_the_english_typed_first() {
+    let mut r = Room::new("english-program-key");
+    assert!(r.desk.set(settings(r#"{"desk_shortcuts": "chttrans="}"#)).unwrap().is_empty());
+    r.shown(1, told(1, false, false));
+    r.shift(1);
+    r.typed(1, "teh");
+    let s = r.press(1, 'F' as i32, KeyStates::CTRL | KeyStates::SHIFT, false);
+    assert_eq!((s.commit.as_str(), s.taken, s.preedit.as_str()), ("teh", false, ""), "{s:?}");
+    r.press(1, 'F' as i32, KeyStates::CTRL | KeyStates::SHIFT, true);
+    assert!(!r.press(1, 'F' as i32, KeyStates::CTRL | KeyStates::SHIFT, false).taken, "nothing typed: the program's");
+}
+
+#[test]
 fn english_offers_nothing_in_a_web_address_and_its_digits_go_in() {
     let mut r = Room::new("english-address");
     r.shown(1, Request::Focus { context: Some(1), field: Kind { secret: false, private: false, address: true } });

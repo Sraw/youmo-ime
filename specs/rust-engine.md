@@ -619,8 +619,10 @@ per line.
   the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,
   Ctrl+Shift+F and the two Unicode keys, is matched by the key's virtual-key code (`wire`'s `Key::vk`; the US layout's for
   a text service that tells none), not the character, and is the user's to set (`bindings.rs`, the Windows-only setting
-  `desk_shortcuts`): one of the host's set on another key is told to it as its own key, and its own key then goes to the
-  program. The words that may follow have no numbers, as a digit types itself; English's digit picks only where the text
+  `desk_shortcuts`): the key set for one of the host's is told to it as the key the host knows it by (a French keyboard's
+  Ctrl+. is another character), another act set on a key the host let go is that act, and a key the host would take by
+  its character but is set for none goes to the program, an English word typed going in first. A character typed with
+  AltGr is told without Ctrl and Alt and with `Key::alt_gr`, so a shortcut set with AltGr is Ctrl+Alt still. The words that may follow have no numbers, as a digit types itself; English's digit picks only where the text
   service shows the list (`Key::unseen`), else the word goes in as typed and the digit after it. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
   candidates' place until a row ends it, Esc or any other key; a program copies by itself, so the rows that copy are
   left out. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:

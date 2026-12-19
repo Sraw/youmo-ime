@@ -18,6 +18,9 @@ pub struct Key {
     pub vk: u16,
     /// The text service has the candidates and cannot show them now: a digit picks none of what the user cannot see.
     pub unseen: bool,
+    /// The key typed a character with the right Alt (AltGr), which Windows gives as Ctrl and Alt and the text service
+    /// tells without them: a shortcut set with it is still Ctrl+Alt.
+    pub alt_gr: bool,
 }
 
 /// What a field is to the engine. [Field::default]: one like any other.
@@ -308,6 +311,7 @@ impl Writer {
         self.0.extend(k.time_ms.to_le_bytes());
         self.u16(k.vk);
         self.bool(k.unseen);
+        self.bool(k.alt_gr);
     }
 
     fn frame(mut self) -> Vec<u8> {
@@ -409,7 +413,8 @@ impl<'a> Reader<'a> {
         let time_ms = self.array().map(i64::from_le_bytes)?;
         // a text service of the version before says nothing more: a key is the last of its message
         let (vk, unseen) = if self.0.is_empty() { (0, false) } else { (self.u16()?, self.bool()?) };
-        Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen }))
+        let alt_gr = if self.0.is_empty() { false } else { self.bool()? };
+        Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen, alt_gr }))
     }
 
     // nothing may be left over
@@ -647,7 +652,8 @@ mod tests {
     use super::*;
 
     fn requests() -> Vec<Request> {
-        let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN, vk: 0xbf, unseen: true };
+        let (vk, unseen, alt_gr) = (0xbf, true, true);
+        let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN, vk, unseen, alt_gr };
         vec![
             Request::Hello { proto: 1, client: u64::MAX, version: "0.8.0".into() },
             Request::WouldTake { context: 1, key },
@@ -741,13 +747,13 @@ mod tests {
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
             let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
-            // a Focus without its last byte, a key without its last three, is the version before's
-            let last = match request {
-                Request::Focus { .. } => frame.len() - 1,
-                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => frame.len() - 3,
-                _ => frame.len(),
+            // a Focus without its last byte, a key without its last four (test.2's) or its last one, is a version before's
+            let (last, key) = match request {
+                Request::Focus { .. } => (frame.len() - 1, false),
+                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => (frame.len() - 4, true),
+                _ => (frame.len(), false),
             };
-            for cut in 4..last {
+            for cut in (4..last).chain(if key { last + 1..frame.len() - 1 } else { 0..0 }) {
                 assert_eq!(Envelope::read(&frame[4..cut]), None);
             }
             assert_eq!(Envelope::read(&[&frame[4..], &[0]].concat()), None);
@@ -761,10 +767,12 @@ mod tests {
         let field = Field { secret: false, private: true, address: false };
         let request = Request::Focus { context: None, field };
         assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
-        let key = Key { sym: 0x2f, states: 5, time_ms: 3, vk: 0xbf, unseen: true, ..Key::default() };
+        let key = Key { sym: 0x2f, states: 5, time_ms: 3, vk: 0xbf, unseen: true, alt_gr: true, ..Key::default() };
         let older = Envelope { seq: 7, expires_ms: 9, request: Request::Key { context: 2, key } }.frame();
-        let request = Request::Key { context: 2, key: Key { vk: 0, unseen: false, ..key } };
-        assert_eq!(Envelope::read(&older[4..older.len() - 3]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        let request = Request::Key { context: 2, key: Key { vk: 0, unseen: false, alt_gr: false, ..key } };
+        assert_eq!(Envelope::read(&older[4..older.len() - 4]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        let request = Request::Key { context: 2, key: Key { alt_gr: false, ..key } };
+        assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
         for answer in answers() {
             let frame = Reply { seq: 7, engine_us: 9, answer }.frame();
             for cut in 4..frame.len() {

@@ -540,7 +540,7 @@ impl Desk {
     }
 
     fn would_take(&self, key: &Key) -> bool {
-        let Some(key) = &self.through(key) else { return false };
+        let Some(key) = &self.through(key) else { return self.ends_english(key) };
         if self.kind().secret {
             return false;
         }
@@ -587,7 +587,12 @@ impl Desk {
     }
 
     fn key(&mut self, key: &Key) -> Result<Shown, String> {
-        let Some(key) = &self.through(key) else { return Ok(self.now()) };
+        let Some(key) = &self.through(key) else {
+            if !self.ends_english(key) {
+                return Ok(self.now());
+            }
+            return Ok(shown(self.typist.commit_first(self.learns())?, false));
+        };
         // a program that was told no and gives the key all the same
         if self.seen.take_if(|s| s == key).is_some() {
             return Ok(self.now());
@@ -638,6 +643,11 @@ impl Desk {
     fn forgets(&self) -> bool {
         let now = self.typist.shown_now();
         now.page_cursor >= 0 && !now.candidates.is_empty()
+    }
+
+    // a key the shortcuts give the program while an English word is typed: the word goes in first, as before a Ctrl+key
+    fn ends_english(&self, key: &Key) -> bool {
+        !key.up && !self.mode() && !self.kind().secret && !self.typist.shown_now().preedit.is_empty()
     }
 
     // English's digit where the text service cannot show the list it would pick from

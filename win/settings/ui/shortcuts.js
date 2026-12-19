@@ -51,6 +51,12 @@ export function pressed(e) {
 /** The act other than `id` that already has `key`. */
 export const clash = (set, id, key) => ACTS.find(([other]) => other !== id && key && set[other] === key);
 
+/** The setting with `id` on `key`, or the act that already has it: a new key and a default alike. */
+export function put(set, id, key) {
+  const other = clash(set, id, key);
+  return other ? { clash: other } : { text: write({ ...set, [id]: key }) };
+}
+
 const NAMES = {
   0x08: 'Backspace', 0x09: 'Tab', 0x0d: 'Enter', 0x20: 'Space', 0x21: 'PgUp', 0x22: 'PgDn', 0x23: 'End', 0x24: 'Home',
   0x25: '←', 0x26: '↑', 0x27: '→', 0x28: '↓', 0x2d: 'Insert', 0x2e: 'Delete', 0xba: ';', 0xbb: '=', 0xbc: ',',

@@ -111,25 +111,28 @@ impl Bindings {
         self.0.iter().flatten().any(|c| c.vk == vk).then_some(i32::from(vk))
     }
 
+    /// The key set for an act of the host's is told as the key the host knows the act by, whether the user moved it
+    /// or not: the host matches by character, which is another on a French keyboard. A key the host would take by its
+    /// character for one of its acts, though no act is set on it, is the program's; but for the key set with a Shift,
+    /// which the host does not count on a printable key, as on Android.
     pub fn through(&self, key: &Key) -> Through {
-        if let Some(act) = self.act(key)
-            && let Some(host) = host_key(act)
-            && ALL.iter().any(|a| a.0 == act && Some(a.2) != self.of(act))
-        {
-            return Through::As(Key { sym: host.sym, states: host.states, ..*key });
+        if let Some(act) = self.act(key) {
+            return match host_key(act) {
+                Some(host) => Through::As(Key { sym: host.sym, states: host.states, ..*key }),
+                None => Through::Itself,
+            };
         }
-        let pressed = pressed(key);
-        let moved = ALL
-            .iter()
-            .zip(&self.0)
-            .any(|(a, set)| host_key(a.0).is_some() && Some(a.2) == pressed && *set != Some(a.2));
-        if moved { Through::Program } else { Through::Itself }
+        let (seen, pressed) = (HostKey::new(key.sym, key.states).normalize(), pressed(key));
+        let shifted = |set: Combo| pressed == Some(combo(set.held | KeyStates::SHIFT, set.vk));
+        let taken = ALL.iter().any(|a| host_key(a.0) == Some(seen) && !self.of(a.0).is_some_and(shifted));
+        if taken { Through::Program } else { Through::Itself }
     }
 }
 
 fn pressed(key: &Key) -> Option<Combo> {
     let windows = KeyStates::SUPER | KeyStates::SUPER2 | KeyStates::META;
-    (key.states & windows == 0).then_some(combo(key.states & HELD, vk(key)?))
+    let alt_gr = if key.alt_gr { KeyStates::CTRL | KeyStates::ALT } else { 0 };
+    (key.states & windows == 0).then_some(combo(key.states & HELD | alt_gr, vk(key)?))
 }
 
 // a text service of the version before tells no key: the US layout's for what it typed
@@ -219,7 +222,38 @@ mod tests {
         // Ctrl+. is no longer the marks', nor is Ctrl+Shift+F traditional's
         assert_eq!(b.through(&key('.' as i32, KeyStates::CTRL, 0xbe)), Through::Program);
         assert_eq!(b.through(&key('F' as i32, CS, 0x46)), Through::Program);
-        assert_eq!(b.through(&key('U' as i32, CS, 0x55)), Through::Itself);
+        let unicode = key('U' as i32, CS, 0x55);
+        assert_eq!(b.through(&unicode), Through::As(unicode));
         assert_eq!(b.through(&key('a' as i32, 0, 0x41)), Through::Itself);
+    }
+
+    #[test]
+    fn a_key_the_host_let_go_is_the_act_the_user_set_on_it() {
+        let (b, _) = Bindings::read("marks=;next=Ctrl+190;chttrans=Ctrl+Alt+70;quick=Ctrl+Shift+70");
+        let dot = key('.' as i32, KeyStates::CTRL, 0xbe);
+        assert_eq!((b.act(&dot), b.through(&dot)), (Some(Act::Next), Through::Itself));
+        let f = key('F' as i32, CS, 0x46);
+        assert_eq!((b.act(&f), b.through(&f)), (Some(Act::Quick), Through::Itself));
+    }
+
+    #[test]
+    fn the_hosts_acts_are_their_keys_on_a_french_keyboard_too() {
+        let b = Bindings::default();
+        // AZERTY: the key of US . types ; and, with Shift, .
+        let on_dot_key = key(';' as i32, KeyStates::CTRL, 0xbe);
+        assert_eq!(b.through(&on_dot_key), Through::As(Key { sym: '.' as i32, ..on_dot_key }));
+        assert_eq!(b.through(&key('.' as i32, KeyStates::CTRL, 0x34)), Through::Program, "a . not on the key set");
+        let shifted = key('.' as i32, CS, 0xbe);
+        assert_eq!(b.through(&shifted), Through::Itself, "the key set with a Shift, which the host does not count");
+    }
+
+    #[test]
+    fn a_shortcut_set_with_alt_gr_is_pressed_with_it() {
+        let (b, _) = Bindings::read("next=Ctrl+Alt+69");
+        // German: AltGr+E types €, told without Ctrl and Alt
+        let euro = Key { alt_gr: true, ..key(0x20ac, 0, 0x45) };
+        assert_eq!(b.act(&euro), Some(Act::Next));
+        assert_eq!(b.act(&Key { alt_gr: false, ..euro }), None);
+        assert_eq!(b.act(&key('E' as i32, KeyStates::CTRL | KeyStates::ALT, 0x45)), Some(Act::Next), "left Ctrl+Alt");
     }
 }
