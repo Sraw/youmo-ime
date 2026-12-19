@@ -13,8 +13,6 @@ use youmo_board::finger_menu::{self, InputMethodMenu, MenuRow};
 use youmo_board::notice::{ChipTyping, NoticeState};
 use youmo_board::notice_place::{self, Chip, Docked, Frame, Place, Slide};
 use youmo_board::view_rebuild::{InputViewShown, ViewRebuild};
-use youmo_board::word_offer::WordOfferGate;
-use youmo_engine::session::{OfferedWord, WordOffer};
 
 fn int(s: &str) -> i32 {
     s.parse().unwrap()
@@ -78,43 +76,6 @@ fn chip_typing_as_kotlin() {
             _ => chip.bar_preedit(text),
         };
         said![goes]
-    });
-}
-
-#[test]
-fn word_offer_as_kotlin() {
-    let mut gate = WordOfferGate::default();
-    let mut clock = 0;
-    same("panels/word-offer", |f| {
-        let op: Vec<&str> = f[0].split(' ').collect();
-        let word = |text: String| OfferedWord { text: utf16(&text), code: utf16("ab") };
-        match op[0] {
-            "new" => gate = WordOfferGate::default(),
-            "offered" => {
-                let words = choices::list(op[2], ',').into_iter().map(word).collect();
-                return said![gate.offered(Some(WordOffer { id: int(op[1]), words }))];
-            }
-            "withdrawn" => return said![gate.offered(None)],
-            "down" => gate.down(),
-            "up" => return said![gate.up()],
-            "released" => return said![gate.released()],
-            "noticed" => gate.noticed(),
-            "hidden" => gate.hidden(),
-            "shown" => gate.shown(int(op[1]), clock),
-            "seen" => {
-                clock += i64::from(int(op[1]));
-                return said![or_null(gate.seen(clock))];
-            }
-            _ => {
-                let [notice, exploring, letters] = [0, 1, 2].map(|i| op[1].as_bytes()[i] == b'1');
-                let due = gate.due(notice, exploring, letters, || (op[2] != "null").then(|| utf16(op[2])));
-                return said![or_null(due.map(|d| {
-                    let words = d.words.iter().map(|(i, w)| format!("{i}{}", String::from_utf16(&w.text).unwrap()));
-                    format!("{} {}", d.id, words.collect::<Vec<_>>().join(","))
-                }))];
-            }
-        }
-        said![""]
     });
 }
 

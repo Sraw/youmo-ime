@@ -33,6 +33,7 @@ use youmo_engine_ffi::{
 use youmo_pack::testing::{scratch, stored_zip};
 
 mod addresses;
+mod old_order;
 mod saving;
 
 pub(crate) const ZONE: i32 = 8 * 3_600_000;
@@ -737,40 +738,6 @@ fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
 }
 
 // characters typed one at a time are offered as a word, kept once tapped
-#[test]
-fn a_tables_words_are_offered_remembered_and_taken_back() {
-    let mut t = Typist::open(&full_pack("offers", false), None, ZONE, NOW).unwrap();
-    t.set_method(im::WUBI, true).unwrap();
-    let one = |t: &mut Typist, key: char| {
-        assert_eq!(
-            t.key(Key::Char(key), true).unwrap().hints.len(),
-            t.key(Key::PageUp, true).unwrap().candidates.len()
-        );
-        t.key(Key::Space, true).unwrap()
-    };
-    let (first, second) = (one(&mut t, 'a'), one(&mut t, 'o'));
-    let word = format!("{}{}", first.commit, second.commit);
-    t.reset().unwrap();
-    t.field("", true, true).unwrap();
-    one(&mut t, 'a');
-    let offer = one(&mut t, 'o').word_offer.expect("offered");
-    assert_eq!(offer.words[0].text, word);
-    // the candidates told anew, as Android's host does: a platform hands the reply on, or a menu open stays and does nothing
-    let was = t.lists();
-    t.offer_shown(offer.id).unwrap();
-    assert_ne!(t.lists(), was);
-    let r = t.remember(offer.id, 0, &word).unwrap();
-    assert_eq!(r.remembered.as_ref(), Some(&offer.words[0]));
-    let listed = |t: &mut Typist| {
-        let found = typed(t, &offer.words[0].code);
-        t.reset().unwrap();
-        found.candidates.contains(&word) || found.commit == word
-    };
-    assert!(listed(&mut t));
-    t.unremember(&offer.words[0].text, &offer.words[0].code).unwrap();
-    assert!(!listed(&mut t));
-}
-
 #[test]
 fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
     let mut t = Typist::open(&full_pack("boards", true), None, ZONE, NOW).unwrap();

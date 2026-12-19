@@ -603,8 +603,7 @@ final class TypingUITests: XCTestCase {
         wait(next)
     }
 
-    /// A held candidate's menu goes with the list it is of; until then a tap on the bar only closes it. A word offered to be
-    /// remembered tells the list anew once it was up a second, as Android's host does: a menu open then goes too.
+    /// A held candidate's menu goes with the list it is of; until then a tap on the bar only closes it.
     func testMenuGoes() {
         launch()
         type("nihao")
@@ -626,27 +625,6 @@ final class TypingUITests: XCTestCase {
         field.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5)).tap()
         waitFor(app.buttons["menu-outside"], "exists == false", "gone with the list, the cursor moved")
         XCTAssertTrue(app.buttons["key-n"].isHittable)
-        launch(methods: "engine-wubi")
-        for code in ["ig", "ih"] {
-            type(code)
-            app.buttons["key-space"].tap()
-        }
-        type("je")
-        XCTAssertTrue(first.waitForExistence(timeout: 5))
-        let held = app.coordinate(withNormalizedOffset: .zero).withOffset(CGVector(dx: first.frame.midX, dy: first.frame.midY))
-        app.buttons["key-space"].tap()
-        // a prediction held before the offer of 汪小明 is seen (up 0.8 s after the finger, seen 1 s later): its menu goes
-        // then, before XCTest's first look at it a second on
-        held.press(forDuration: 0.8)
-        Thread.sleep(forTimeInterval: 3)
-        XCTAssertEqual(fieldText(), "汪小明", "held, not tapped")
-        // the press late under the Mac's load, held after it was seen: then a menu of the list told, which works
-        if app.buttons["menu-outside"].exists {
-            menuLine("不再联想").tap()
-            XCTAssertFalse(app.staticTexts["候选已经变了，没做"].waitForExistence(timeout: 3), "a menu still open is one that works")
-            if app.buttons["undo-act"].exists { app.buttons["undo-act"].tap() }
-        }
-        waitFor(app.buttons["menu-outside"], "exists == false", "gone with the list told by the offer seen")
     }
 
     /// ⌄: the whole list after the bar's, scrolled and paged; ⌄ where it was; a pick of it typed and the keys back.

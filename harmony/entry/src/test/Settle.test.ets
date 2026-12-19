@@ -150,10 +150,6 @@ class Doors implements SettleDoors {
 
   restoreEnglishCorrection(texts: string[]): void {
   }
-
-  resetTableOrder(im: string): boolean {
-    return true;
-  }
 }
 
 // the keyboard's process: started again by making another on the same disks

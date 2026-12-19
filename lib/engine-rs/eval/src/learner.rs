@@ -31,7 +31,7 @@ use youmo_engine::user::word_pack::WordPack;
 use youmo_engine::user::{Entry, LearningUse, UserModel, habit_counts, history_lines};
 
 /// A clock standing still till a day passes, in UTC.
-pub struct StepClock(AtomicI64);
+pub struct StepClock(pub AtomicI64);
 
 impl LearnClock for StepClock {
     fn now(&self) -> i64 {
@@ -197,7 +197,7 @@ pub fn type_out(session: &mut dyn Session, sample: &Sample) -> Outcome {
 }
 
 /// The whole of [rest] if shown, else the longest candidate [rest] starts with, the first of those as long.
-fn choose(candidates: &[Text], rest: &[u16]) -> Option<usize> {
+pub fn choose(candidates: &[Text], rest: &[u16]) -> Option<usize> {
     let starts = |i: &usize| !candidates[*i].is_empty() && rest.starts_with(&candidates[*i]);
     let whole = candidates.iter().position(|c| c == rest);
     whole.or_else(|| (0..candidates.len()).filter(starts).rev().max_by_key(|&i| candidates[i].len()))

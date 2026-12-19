@@ -1,10 +1,14 @@
-// 关于: the version, the app's licence, and the way to 开源软件许可 (Licenses.ets).
+// 关于: the version, the help, the privacy policy, the licences, and 诊断 (VoiceSettings' diagnostics alone).
+
 import { bundleManager } from '@kit.AbilityKit';
 import { privacyManager } from '@kit.AppGalleryKit';
 import { PrivacyEntry, privacyUrl } from '../common/PrivacyLink';
 import { openWeb } from '../common/WebLinks';
+import { DiagAsk, VOICE_PAGE } from '../common/InputMethods';
+import { CARD, Chevron, GREY, INSETS, MAX_WIDTH, PAGE, PageBar, TEXT } from '../common/Look';
 
-const GREY = '#57606A';
+const HELP_URL = 'https://github.com/Sraw/youmo-ime/blob/main/docs/README.md';
+const SOURCE_URL = 'https://github.com/Sraw/youmo-ime';
 
 function versionOf(): string {
   try {
@@ -32,37 +36,69 @@ struct About {
       })));
   }
 
-  build() {
-    Scroll() {
-      Column({ space: 8 }) {
-        Text('关于').fontSize(28).fontWeight(FontWeight.Bold)
-        Text(`幽默输入法 ${this.version}`).fontSize(16).id('about-version')
-        Text('隐私政策')
-          .fontSize(16)
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
-          .onClick(() => this.openPrivacy())
-          .id('about-privacy')
-        Text('许可：LGPL-2.1-or-later').fontSize(15)
-        Text('源代码：https://github.com/Sraw/youmo-ime').fontSize(15).copyOption(CopyOptions.LocalDevice)
-        Column({ space: 2 }) {
-          Text('开源软件许可').fontSize(16)
-          Text('第三方库许可证').fontSize(13).fontColor(GREY)
+  @Builder
+  link(title: string, summary: string, id: string, go: () => void) {
+    Row() {
+      Column({ space: 2 }) {
+        Text(title).fontSize(16).fontColor(TEXT)
+        if (summary.length > 0) {
+          Text(summary).fontSize(13).fontColor(GREY)
         }
-        .alignItems(HorizontalAlign.Start)
-        .width('100%')
-        .padding({ top: 8, bottom: 8 })
-        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Licenses' }))
-        .id('about-licenses')
       }
       .alignItems(HorizontalAlign.Start)
-      .padding(24)
+      .layoutWeight(1)
+      Chevron()
+    }
+    .width('100%')
+    .constraintSize({ minHeight: 52 })
+    .padding({ top: 8, bottom: 8 })
+    .onClick(go)
+    .id(id)
+  }
+
+  build() {
+    Column() {
+      PageBar({ title: '关于' })
+      Scroll() {
+        Column() {
+          Column({ space: 6 }) {
+            Image($r('app.media.app_icon')).width(72).height(72).borderRadius(18).accessibilityLevel('no')
+            Text('幽默输入法').fontSize(20).fontWeight(FontWeight.Medium).fontColor(TEXT)
+            Text(`版本 ${this.version}`).fontSize(14).fontColor(GREY).id('about-version')
+          }
+          .width('100%')
+          .padding({ top: 16, bottom: 24 })
+
+          Column() {
+            this.link('使用说明', '每个设置、每种输入法怎么用（在 GitHub 上，用浏览器打开）', 'about-help',
+              () => openWeb(this.getUIContext(), HELP_URL))
+            this.link('隐私政策', '', 'about-privacy', () => this.openPrivacy())
+            this.link('开源软件许可', '第三方库许可证', 'about-licenses',
+              () => this.getUIContext().getRouter().pushUrl({ url: 'pages/Licenses' }))
+            this.link('源代码', 'LGPL-2.1-or-later · github.com/Sraw/youmo-ime', 'about-source',
+              () => openWeb(this.getUIContext(), SOURCE_URL))
+          }
+          .attributeModifier(CARD)
+
+          Column() {
+            this.link('诊断', '上次语音识别用了多久、语音测速：语音慢时截图发给我们', 'about-diagnostics',
+              () => this.getUIContext().getRouter().pushUrl({ url: VOICE_PAGE, params: { diag: true } as DiagAsk }))
+          }
+          .attributeModifier(CARD)
+          .margin({ top: 16 })
+        }
+        .padding({ left: 16, right: 16, bottom: 24 })
+        .width('100%')
+      }
       .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .align(Alignment.Top)
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    .backgroundColor($r('sys.color.background_primary'))
+    .backgroundColor(PAGE)
   }
 }

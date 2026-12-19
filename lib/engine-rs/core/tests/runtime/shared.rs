@@ -81,7 +81,7 @@ fn known_to_pinyin(more: &[(&str, &str)]) -> World {
 }
 
 #[test]
-fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_by_its_code_alone() {
+fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_is_so_everywhere() {
     World::new().run(|e| {
         put_together(e, "nihao", &["你", "好"]);
         assert_eq!(wubi_types(e, "wqvb").0, "你好");
@@ -89,37 +89,31 @@ fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_by_its_code_
         assert_eq!(e.listed(WUBI), ["你好"]);
         assert!(e.offered(WUBI, 0, Offer::Block));
         assert!(listed(&e.press(WUBI, event::BLOCK, 0)).is_empty());
-        assert_eq!(e.words(UserWordKind::Learned), ["你好"]);
-        assert_eq!(wubi_types(e, "wqvb").0, "你好");
+        assert_eq!(e.words(UserWordKind::Blocked), ["你好"]);
+        assert_eq!(wubi_types(e, "wqvb").0, "");
         assert!(e.block_word("好", "hao"));
         assert!(e.afresh(PINYIN, "uzphzsh").is_empty());
     });
 }
 
 #[test]
-fn a_word_deleted_in_a_table_stays_pinyins_and_one_taken_out_of_pinyin_stays_the_tables() {
+fn a_word_deleted_in_a_table_or_in_pinyin_is_gone_from_both() {
     let disk = Disk::new();
     disk.remembered(&[("vbwq", "好你"), ("wqvb", "你好")]);
     let w = World::new().on(disk.files()).wubi_shown();
     w.run(|e| {
         put_together(e, "haoni", &["好", "你"]);
         put_together(e, "nihao", &["你", "好"]);
-        assert_eq!(listed_as(e, "你好"), [("".into(), "ni hao".into()), (WUBI.into(), "wqvb".into())]);
         e.keys(WUBI, "vbwq");
+        // one copy of the user's words: the table's old word, read, is pinyin's too
+        assert_eq!(listed_as(e, "你好"), [("".into(), "ni hao".into())]);
         let at = e.at(WUBI, "好你");
         assert!(e.offered(WUBI, at, Offer::Forget));
         e.press(WUBI, event::FORGET, at);
-        // blocked under this code too, so it shows here no more
-        assert_eq!(listed_as(e, "好你"), [("".into(), "hao ni".into())]);
+        assert!(listed_as(e, "好你").is_empty());
         assert!(!types(e, "vbwq", "好你"));
         let of_pinyin = pinyins(e, "你好");
         e.remove_words(&of_pinyin);
-    });
-    w.run(|e| {
-        assert!(has(&offers(e, "wqvb"), "你好"));
-        assert_eq!(listed_as(e, "你好"), [(WUBI.into(), "wqvb".into())]);
-        let left = e.all_user_words().into_iter().filter(|w| text(&w.text) == "你好").collect::<Vec<_>>();
-        e.remove_words(&left);
     });
     w.run(|e| {
         assert!(!types(e, "wqvb", "你好"));
@@ -154,7 +148,7 @@ fn an_undo_in_a_table_shows_its_list_anew_for_the_code_typed() {
         done(e.apply(Some(WUBI), &LearningOp::Undo(undo)));
         assert!(has(&listed(&e.press(WUBI, event::CHAR, AGAIN)), "你好"));
         e.act(WUBI, CandidateAct::Block, at, "你好");
-        assert!(has(&e.afresh(PINYIN, "nihao"), "你好"), "blocked under the table's code alone");
+        assert!(!has(&e.afresh(PINYIN, "nihao"), "你好"));
     });
 }
 
@@ -357,6 +351,43 @@ fn a_lone_code_follows_the_added_word_deleted_put_back_and_cleared_and_the_habit
     });
 }
 
+#[test]
+fn the_users_words_coded_as_they_change_are_those_coded_all_anew() {
+    // 你 and 拟 start alike: their words share a code
+    let data = Pinyin::new().word("你", -2.0, "ni").word("拟", -3.0, "ni").word("好", -2.5, "hao");
+    let mut w = World::of(data);
+    w.put_table("wbx.data", wubi(&[("wqiy", "你"), ("wqiz", "拟"), ("vbg", "好")]));
+    w.run(|e| {
+        let codes = ["wqvb", "vbwq", "wq", "vb"];
+        let same = |e: &mut Engines<'_>, what: &str| {
+            let now: Vec<_> = codes.iter().map(|c| wubi_types(e, c)).collect();
+            e.on_event(WUBI, event::RESET, event::RESET_LEAVE, true, None);
+            let anew: Vec<_> = codes.iter().map(|c| wubi_types(e, c)).collect();
+            assert_eq!(now, anew, "{what}");
+            now
+        };
+        same(e, "none");
+        put_together(e, "nihao", &["拟", "好"]);
+        put_together(e, "nihao", &["你", "好"]);
+        put_together(e, "haoni", &["好", "拟"]);
+        let made = same(e, "made");
+        assert!(made[0].0.is_empty() && has(&made[0].1, "你好") && has(&made[0].1, "拟好"), "{made:?}");
+        e.keys(WUBI, "wqvb");
+        let at = e.at(WUBI, "拟好");
+        e.press(WUBI, event::FORGET, at);
+        e.reset(WUBI);
+        assert!(!has(&same(e, "forgotten")[0].1, "拟好"));
+        put_together(e, "nihao", &["拟", "好"]);
+        same(e, "made again");
+        assert!(e.block_word("你好", "ni hao"));
+        same(e, "blocked");
+        e.remove_words(&[user_word("你好", "ni hao", UserWordKind::Blocked)]);
+        same(e, "unblocked");
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(false)), LearningResult::Cleared(_)));
+        assert!(!has(&same(e, "cleared")[1].1, "好拟"));
+    });
+}
+
 /// A world whose tables' indexes are made only as [Later] is told.
 fn queued(w: World) -> (World, Arc<Later>) {
     let later = Arc::new(Later::default());
@@ -484,7 +515,7 @@ fn a_word_imported_with_no_reading_is_read_as_the_dictionary_reads_it_whole() {
 }
 
 #[test]
-fn a_word_blocked_in_a_table_is_so_under_its_code_at_the_next_start_too_and_not_in_the_list() {
+fn a_word_blocked_in_a_table_is_so_at_the_next_start_too_and_in_the_list() {
     let disk = Disk::new();
     disk.remembered(&[("abcd", "了解")]);
     let w = liao_jie().on(disk.files());
@@ -494,7 +525,10 @@ fn a_word_blocked_in_a_table_is_so_under_its_code_at_the_next_start_too_and_not_
         assert!(e.offered(WUBI, at, Offer::Block));
         e.press(WUBI, event::BLOCK, at);
         assert_eq!(offers(e, "abcd"), ["妤"]);
-        assert!(e.words(UserWordKind::Blocked).is_empty());
+        // as the remembered word was read, a character at a time, and as the lexicon reads it
+        let mut read: Vec<_> = e.user_words(UserWordKind::Blocked).iter().map(|w| text(&w.pinyin)).collect();
+        read.sort();
+        assert_eq!(read, ["le jie", "liao jie"]);
     });
     w.run(|e| assert_eq!(offers(e, "abcd"), ["妤"]));
 }
@@ -639,5 +673,24 @@ fn a_word_cut_short_is_told_of_each_table_that_does_it() {
         let told = e.same_codes(&[u16s("你日")], &[WUBI, WUBI_PINYIN]).unwrap();
         let by: Vec<(&str, String)> = told[0].1.iter().map(|(im, word)| (im.as_str(), text(word))).collect();
         assert_eq!((told.len(), by), (1, vec![(WUBI, "体".to_string()), (WUBI_PINYIN, "体".to_string())]));
+    });
+}
+
+// a word of the user's under a table's code: behind the table's at first, second once picked there, then first
+#[test]
+fn the_users_word_under_a_tables_code_leaves_its_first_and_climbs_a_place_a_pick() {
+    known_to_pinyin(&[("wqvb", "仰泳"), ("wqvb", "伛")]).run(|e| {
+        assert!(e.add_word("你好", "ni hao"));
+        let table = offers(e, "wqvb");
+        assert_eq!(table[2], "你好");
+        let mut seen = Vec::new();
+        for _ in 0..2 {
+            e.keys(WUBI, "wqvb");
+            e.pick(WUBI, "你好");
+            e.reset(WUBI);
+            seen.push(offers(e, "wqvb"));
+        }
+        assert_eq!(seen[0], [&table[0], "你好", &table[1]]);
+        assert_eq!(seen[1], ["你好", &table[0], &table[1]]);
     });
 }

@@ -31,10 +31,6 @@ export interface KeyReply {
   hints: string[];
   /** One per code point of each candidate (候选词注音, or a hint's reading), "" for none; [] when none has any. */
   readings: string[][];
-  /** A table's or 笔画's words to remember, shown after a pause; absent: the last is withdrawn. */
-  wordOffer?: WordOffer | null;
-  /** The word just remembered, told with 撤销. */
-  remembered?: OfferedWord | null;
   /** Before preedit on the code row: 快速输入's name and hint. */
   aux: string;
   /** 快速输入 is open: candidates are its phrases. */
@@ -49,17 +45,6 @@ export interface KeyReply {
   /** The candidate bar's 形: shown, and lit (an aux code being typed). */
   auxCodeOffered: boolean;
   auxCodeOn: boolean;
-}
-
-/** code: what a table types it by; 笔画's is not to be shown. */
-export interface OfferedWord {
-  text: string;
-  code: string;
-}
-
-export interface WordOffer {
-  id: number;
-  words: OfferedWord[];
 }
 
 /** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */
@@ -711,6 +696,8 @@ export class Engine {
   moveCursor(at: number): KeyReply;
   /** 联想's words put away, what the engine knows of the text kept. */
   dropPredictions(): KeyReply;
+  /** Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade. */
+  takeOrderNotice(learning: boolean): boolean;
   /** The input methods the text pack has the data for, by Android's names ('engine-pinyin', 'engine-wubi', …,
    *  'keyboard-us'; 'engine-t9' is pinyin's nine keys). */
   methods(): string[];
@@ -726,12 +713,6 @@ export class Engine {
   /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
    *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
   field(before: string, started: boolean, learning: boolean): void;
-  /** The index-th word of the offer id remembered; before as field's. */
-  remember(id: number, index: number, before: string): KeyReply;
-  /** 撤销 of the word just remembered, in the input method it was. */
-  unremember(text: string, code: string): KeyReply;
-  /** The offer id stayed up long enough to read: left, it is not made again in this field. */
-  offerShown(id: number): KeyReply;
   /** Pinyin by the nine keys or by letters; what is typed is dropped. */
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
@@ -753,6 +734,8 @@ export class Engine {
   /** As reset, but what is written on the keys goes in: the user moved the cursor or put the keyboard away. */
   endInput(): KeyReply;
   setOffset(offsetMs: number): void;
+  /** Off in a password's, a URL's or an email's field: English's keys type themselves there, the rest as anywhere. */
+  setWordHints(on: boolean): void;
   /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
    *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
    *  Android's default, and one whose key or value the schema does not have (logged). */
@@ -802,8 +785,6 @@ export class Engine {
   forgetEnglishWords(texts: string[]): void;
   /** 恢复自动改. */
   restoreEnglishCorrection(texts: string[]): void;
-  /** 恢复码表顺序 of im (engine-wubi, …); false where it was not done. */
-  resetTableOrder(im: string): boolean;
   /** 退回恢复前: 'restored' or 'unsaved'. */
   revertRestore(): KeptRestored;
   /** 撤掉这批: batch as listed, the user's own words staying. How many went. */
@@ -2442,6 +2423,10 @@ export function carriedSettings(): CarriedSetting[];
 /** 连按两下空格: whether a space tapped sinceLastMs after the last one (negative: none, or another key between) is a
  *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
 export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;
+
+/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——); the input method's own keys
+ *  are the caller's to keep. */
+export function typesAsIs(key: string): boolean;
 
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */

@@ -644,7 +644,6 @@ fn set_setting(s: &mut EngineSettings, name: &str, arg: &str) {
                     "hint" => t.hint = Some(on(v)),
                     "order" => t.order_by_use = Some(on(v)),
                     "labels" => t.key_labels = Some(v.to_string()),
-                    "offer" => t.offer_words = Some(on(v)),
                     other => panic!("no table setting {other}"),
                 }
             }

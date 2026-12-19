@@ -88,8 +88,8 @@ final class Restores {
 
     private var hasPack: Bool { FileManager.default.fileExists(atPath: pack.path) && packGate(path: pack.path) == nil }
 
-    /// [use] on an engine of the app's on the learning, which merges a restore waiting there as it opens; nil without a
-    /// text pack that opens.
+    /// [use] on an engine of the app's on the learning, which merges a restore waiting there as it opens or is told the
+    /// settings; nil without a text pack that opens.
     private func onStore<T>(_ use: (Keyboard) throws -> T) throws -> T? {
         guard hasPack else { return nil }
         wantStore()
@@ -105,6 +105,7 @@ final class Restores {
             throw RestoreFailure.wordsUnread
         }
         defer { if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) } }
+        try opened.tellStored(in: settings)
         return try use(opened)
     }
 

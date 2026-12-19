@@ -2542,20 +2542,8 @@ h	u	ex	ki	wy	yj
 e	engine-wubi	6	0	1
 =	乐		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	主丠
-wo	1	丌乐	jovr
-e	engine-wubi	0	983301	1	shown	1
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	主丠
-wo	1	丌乐	jovr
-e	engine-wubi	0	983301	1	remember	1	0	丌乐
-=	丌乐		0	0	0	1	1	1	0	1		0	2	-1	0	0	-1	0	0
-c	主丠
-rm	丌乐	jovr
 !overview
 L	Overview	2	0	0	0	0	1	0
-e	engine-wubi	0	983301	1	unremember	丌乐	jovr
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	主丠
 @uptime	170408
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2905,8 +2893,8 @@ h						a	a
 @uptime	182464
 e	engine-wubi	0	107	1
 =		yk	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乖乵	亵	丬丈乖	亾交乖	乲乛什	亷且亅	亊亅亁
-h		m	jc	jc	kv	kx	na
+c	乖乵	亾交乖	亵	丬丈乖	乲乛什	亷且亅	亊亅亁
+h		jc	m	jc	kv	kx	na
 ?words	LEARNED
 Q	亰乿二乎	xi ren shi jia	0	20429	1	1
 Q	乖乖丣	jie jie da	0	20428	2	2
@@ -3381,8 +3369,8 @@ h						a	a
 @uptime	209135
 e	engine-wubi	0	107	1
 =		yk	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乖乵	亵	丬丈乖	亾交乖	乲乛什	亷且亅	亊亅亁
-h		m	jc	jc	kv	kx	na
+c	乖乵	亾交乖	亵	丬丈乖	乲乛什	亷且亅	亊亅亁
+h		jc	m	jc	kv	kx	na
 @uptime	209740
 e	engine-wubi	6	0	1
 =	乖乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3704,12 +3692,11 @@ h						a	a
 @uptime	226325
 e	engine-wubi	0	107	1
 =		yk	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乖乵	亵	丬丈乖	亾交乖	乲乛什	亷且亅	亊亅亁
-h		m	jc	jc	kv	kx	na
+c	乖乵	亾交乖	亵	丬丈乖	乲乛什	亷且亅	亊亅亁
+h		jc	m	jc	kv	kx	na
 @uptime	227170
 e	engine-wubi	6	3	1
-=	亾交乖		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乖
+=	丬丈乖		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	111	1
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	东	並	个	丷	乌	仃于乑	于
@@ -3738,8 +3725,8 @@ c	与	乜	买	乾	龒	了	亏人
 h						a	a
 e	engine-wubi	0	107	1
 =		yk	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乖乵	亵	丬丈乖	亾交乖	乲乛什	亷且亅	亊亅亁
-h		m	jc	jc	kv	kx	na
+c	乖乵	亾交乖	丬丈乖	亵	乲乛什	亷且亅	亊亅亁
+h		jc	jc	m	kv	kx	na
 e	engine-wubi	6	0	1
 =	乖乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	118	1

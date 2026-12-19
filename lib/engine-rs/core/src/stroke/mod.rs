@@ -8,7 +8,7 @@
 //! [`StrokeFilter`] keeps another input method's candidates by strokes drawn (笔画筛选) and [`lookup_found`] is
 //! pinyin's lookup by strokes (笔画查字). Text is UTF-16, as the Kotlin engine's `Char`s.
 //!
-//! What the user has learned (调频, pins, blocks, their own words) comes in through [`StrokeUser`]. The sessions:
+//! What the user has learned (uses, pins, blocks, their own words) comes in through [`StrokeUser`]. The sessions:
 //! [`StrokeSession`] (笔画 as an input method), [`StrokeLookup`] (笔画查字 over pinyin's) and
 //! [`StrokeFilterSession`] (笔画筛选 over another's).
 

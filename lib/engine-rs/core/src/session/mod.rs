@@ -27,7 +27,8 @@ pub mod reading;
 pub mod retype;
 pub mod script;
 pub mod table_habit_order;
-pub mod table_word_offers;
+pub mod table_run;
+pub mod table_run_words;
 
 pub use commit_journal::CommitJournal;
 pub use field_journal::FieldJournal;
@@ -351,16 +352,6 @@ pub enum Action {
     Step(i32),
     LookUp,
     Reset,
-    Remember {
-        id: i32,
-        index: i32,
-        before: Text,
-    },
-    Unremember {
-        text: Text,
-        code: Text,
-    },
-    OfferShown(i32),
     DropPredictions,
     Context(Context),
 }
@@ -441,11 +432,9 @@ pub struct Snapshot {
     pub looking_up: bool,
     pub readings: Vec<Vec<Text>>,
     pub picked: bool,
-    pub word_offer: Option<WordOffer>,
     pub space_picks: i32,
     pub space_marks: bool,
     pub space_picks_in: i64,
-    pub remembered: Option<OfferedWord>,
     /// Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), each
     /// `(first, last)`, drawn dimmer.
     pub preedit_marks: Vec<(i32, i32)>,
@@ -491,29 +480,13 @@ impl Snapshot {
             looking_up: false,
             readings: Vec::new(),
             picked: false,
-            word_offer: None,
             space_picks: -1,
             space_marks: false,
             space_picks_in: 0,
-            remembered: None,
             singles_only: false,
             aux_code_offered: false,
             aux_code_on: false,
             preedit_marks: Vec::new(),
         }
     }
-}
-
-/// `WordOffer`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct WordOffer {
-    pub id: i32,
-    pub words: Vec<OfferedWord>,
-}
-
-/// `OfferedWord`.
-#[derive(Clone, Debug, PartialEq)]
-pub struct OfferedWord {
-    pub text: Text,
-    pub code: Text,
 }

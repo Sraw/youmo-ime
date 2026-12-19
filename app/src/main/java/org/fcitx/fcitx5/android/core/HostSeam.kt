@@ -32,6 +32,8 @@ internal interface HostSeam {
     fun isEmpty(): Boolean
     fun reset(drop: Boolean)
     fun dropPredictions(): Boolean
+    fun orderNoticeDue(): Boolean
+    fun orderNoticeTold()
     fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
     fun retype(typing: Retyping, keyboard: Any?): Boolean
     fun moveCursor(position: Int)
@@ -61,7 +63,8 @@ internal interface HostSeam {
     fun offsetCandidatePage(delta: Int)
     fun actOnCandidate(index: Int, id: Int, text: String): Boolean
     fun shownText(text: String): String
-    fun configure(options: EngineOptions)
+    /** [standIn]: not the user's, whose file did not read or cannot yet: the engine moves no old table order by them. */
+    fun configure(options: EngineOptions, standIn: Boolean)
     fun punctuationKeys(): Map<String, String>
     fun startPunctuationKeys(): Map<String, String>
 
@@ -109,6 +112,10 @@ internal interface HostSeam {
             entry { door.enter { reset(it, drop) } }
         }
         override fun dropPredictions() = entry { door.enter { dropPredictions(it) } }
+        override fun orderNoticeDue() = entry { door.enter { orderNoticeDue(it) } }
+        override fun orderNoticeTold() {
+            entry { door.enter { orderNoticeTold(it) } }
+        }
         override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = guard(null) {
             val im = door.currentInputMethod()
             val on = keyboard(im)
@@ -184,9 +191,9 @@ internal interface HostSeam {
         }
         override fun actOnCandidate(index: Int, id: Int, text: String) = entry { door.enterPinned { actOnCandidate(it, index, id, text) } }
         override fun shownText(text: String) = guard(text) { door.shownText(text) }
-        override fun configure(options: EngineOptions) {
+        override fun configure(options: EngineOptions, standIn: Boolean) {
             // unpinned though a reading shown on or off decodes again: settings sent may start the engine-model thread
-            entry { door.configure(options.text()) }
+            entry { door.configure(options.text(), standIn) }
         }
         override fun punctuationKeys() = guard(emptyMap()) { door.punctuationKeys() }
         override fun startPunctuationKeys() = guard(emptyMap()) { door.startPunctuationKeys() }
@@ -212,6 +219,8 @@ internal interface HostSeam {
         override fun isEmpty() = true
         override fun reset(drop: Boolean) = Unit
         override fun dropPredictions() = false
+        override fun orderNoticeDue() = false
+        override fun orderNoticeTold() = Unit
         override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = null
         override fun retype(typing: Retyping, keyboard: Any?) = false
         override fun moveCursor(position: Int) = Unit
@@ -241,7 +250,7 @@ internal interface HostSeam {
         override fun offsetCandidatePage(delta: Int) = Unit
         override fun actOnCandidate(index: Int, id: Int, text: String) = false
         override fun shownText(text: String) = text
-        override fun configure(options: EngineOptions) = Unit
+        override fun configure(options: EngineOptions, standIn: Boolean) = Unit
         override fun punctuationKeys() = emptyMap<String, String>()
         override fun startPunctuationKeys() = emptyMap<String, String>()
         override fun conf(path: String, old: String?): String? = null

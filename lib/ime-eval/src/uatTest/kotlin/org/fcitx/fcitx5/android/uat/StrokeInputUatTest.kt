@@ -88,18 +88,51 @@ class StrokeInputUatTest {
 
     @Test
     @Uat("TBL-66")
-    fun aWordTypedACharacterAtATimeIsRememberedAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
-        strokes("szhh")
-        pick("日")
-        strokes("hhsh")
-        pick("王")
-        expectText("日王")
-        assertEquals(listOf("日王"), offer?.words.orEmpty().map { it.text })
-        remember(0)
+    fun aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szhh'hhsh")
+        pick("日王")
         expectText("日王")
         ime(InputMethodCatalog.PINYIN)
         type("riwang")
         assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))
+        ime(InputMethodCatalog.WUBI)
+        focus("")
+        type("jjgg")
+        assertTrue("$candidates $text", "日王" in candidates || text == "日王")
+    }
+
+    @Test
+    @Uat("TBL-107")
+    fun aWordWithACharacterOfTwoUnitsIsRecalledBySplit() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        for ((keys, c) in listOf("hzsppnhszh" to "𬌗", "hhsh" to "王")) {
+            strokes(keys)
+            pick(c)
+        }
+        expectText("𬌗王")
+        strokes("hzsp'hh")
+        assertEquals(candidates.toString(), RECALLED, candidates.indexOf("𬌗王"))
+    }
+
+    @Test
+    @Uat("TBL-106")
+    fun charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        fun recalled(): List<String> {
+            strokes("ph'h")
+            return candidates.take(SHOWN).also { key(EngineReplay.symOf(Keyboard.strokeInputKey(StrokeKeys.CLEAR)), HostKeyStates.VIRTUAL) }
+        }
+        val before = recalled()
+        assertTrue(before.toString(), "甜王" !in before)
+        for ((keys, c) in listOf("phsszhhsshh" to "甜", "hhsh" to "王", "hnphspn" to "来", "zs" to "了")) {
+            strokes(keys)
+            pick(c)
+        }
+        expectText("甜王来了")
+        // nothing typed between: the very 分词 after it has it
+        val after = recalled()
+        assertEquals(after.toString(), RECALLED, after.indexOf("甜王"))
+        ime(InputMethodCatalog.PINYIN)
+        type("tianwang")
+        assertTrue(candidates.toString(), "甜王" !in candidates.take(FIRST_PAGE))
     }
 
     @Test
@@ -160,5 +193,7 @@ class StrokeInputUatTest {
     private companion object {
         const val FIRST_PAGE = 5
         const val SHOWN = 10
+        // a word typed a character at a time, never picked: after the dictionary's first five
+        const val RECALLED = 5
     }
 }

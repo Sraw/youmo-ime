@@ -8,7 +8,6 @@ mod codes;
 mod following;
 mod learning;
 mod slips;
-mod word_offers;
 
 use super::*;
 use crate::data::code_table::tests::{table, utf16};
@@ -20,7 +19,7 @@ use crate::learn::record::kinds;
 use crate::learn::{Code, Words};
 use crate::phrase::{CustomPhrases, PhraseBook};
 use crate::session::predictions::ModelWords;
-use crate::session::{Action, Clock, Context, Offer, Offers, Session, Snapshot, UserSide, WordOffer};
+use crate::session::{Action, Clock, Context, Offer, Offers, Session, Snapshot, UserSide};
 use crate::text::{Text, lossy, u16s};
 use crate::user::UserModel;
 use std::cell::{Cell, RefCell};
@@ -134,11 +133,6 @@ impl Typist {
         let log = self.log.lock().unwrap();
         log.state().pairs.keys().any(|p| p.prev == u16s(prev) && p.next == u16s(next))
     }
-
-    fn remembered(&self) -> Vec<(String, String)> {
-        let log = self.log.lock().unwrap();
-        log.state().table_words.keys().map(|(_, code, text)| (lossy(code), lossy(text))).collect()
-    }
 }
 
 struct At;
@@ -182,26 +176,9 @@ impl Typing {
         last.expect("keys")
     }
 
-    fn glided(&mut self, keys: &str) -> Snapshot {
-        let mut last = None;
-        for char in utf16(keys) {
-            self.wait(1000);
-            last = Some(self.act(Action::Key { char, glided: true, at: f32::NAN, touch: None, caps_lock: false }));
-        }
-        last.expect("keys")
-    }
-
     /// [n] Backspaces the app takes.
     fn delete(&mut self, n: usize) {
         (0..n).for_each(|_| assert!(!self.act(Action::Backspace).handled));
-    }
-
-    fn remember(&mut self, offer: &WordOffer, before: &str) -> Snapshot {
-        self.act(Action::Remember { id: offer.id, index: 0, before: u16s(before) })
-    }
-
-    fn unremember(&mut self, text: &str, code: &str) -> Snapshot {
-        self.act(Action::Unremember { text: u16s(text), code: u16s(code) })
     }
 }
 
@@ -217,10 +194,6 @@ pub(crate) fn agree<T: PartialEq + std::fmt::Debug>(rows: impl IntoIterator<Item
 
 pub(crate) fn texts(t: &[Text]) -> Vec<String> {
     t.iter().map(|t| lossy(t)).collect()
-}
-
-fn marks(s: &Snapshot) -> (i32, bool) {
-    (s.space_picks, s.space_marks)
 }
 
 // a 仓颉 table's words are traditional, what is learned of them simplified: 說 stands for 说, 亊 for 事, which 亇 follows
@@ -333,9 +306,9 @@ fn saved_words_are_one_tables_those_it_lacks_by_their_whole_code() {
     let saved = |table: &Dictionary, im| SavedPhrases::new(table.clone(), u16s(im), Some(typist.log.clone()));
     let words = saved(&wubi, WUBI);
     for (code, text) in [("wqwu", "你们"), ("wuwq", "们你"), ("wqvb", "你好"), ("aaaa", "恭恭敬敬")] {
-        assert!(words.remember(&u16s(code), &u16s(text)));
+        assert_eq!(words.remember(&u16s(code), &u16s(text), None), Some(true));
     }
-    assert!(saved(&wubi, "engine-cangjie").remember(&u16s("abcd"), &u16s("你我")));
+    assert_eq!(saved(&wubi, "engine-cangjie").remember(&u16s("abcd"), &u16s("你我"), None), Some(true));
     let pairs = |l: Vec<Coded>| l.iter().map(|(c, t)| format!("{} {}", lossy(c), lossy(t))).collect::<Vec<_>>();
     assert_eq!(pairs(words.all()), ["wqvb 你好", "wqwu 你们", "wuwq 们你"]);
     assert_eq!(
@@ -352,7 +325,9 @@ fn saved_words_are_one_tables_those_it_lacks_by_their_whole_code() {
     assert_eq!(pairs(words.all()), ["wqvb 你好", "wuwq 们你"]);
 
     let off = SavedPhrases::new(wubi, u16s(WUBI), None);
-    assert!(!off.remember(&u16s("wqwu"), &u16s("你们")) && !off.leads_anywhere(&[]) && off.all().is_empty());
+    assert!(
+        off.remember(&u16s("wqwu"), &u16s("你们"), None).is_none() && !off.leads_anywhere(&[]) && off.all().is_empty()
+    );
 }
 
 #[test]
@@ -388,7 +363,7 @@ fn a_tables_own_word_forgotten_loses_its_order_here_and_stays_pinyins() {
 }
 
 #[test]
-fn a_saved_word_another_input_method_has_too_shows_once_and_goes_once_forgotten() {
+fn a_saved_word_another_input_method_has_too_shows_once_and_forgotten_goes_from_both() {
     let typist = Typist::new();
     let wubi = dictionary(&["wqiy 你", "wqwu 他们"]);
     let shared =
@@ -397,12 +372,16 @@ fn a_saved_word_another_input_method_has_too_shows_once_and_goes_once_forgotten(
         };
     let shared = Rc::new(shared);
     let parts = TableParts { shared, ..typist.parts(&wubi, kept()) };
-    parts.saved.remember(&u16s("wqwu"), &u16s("你们"));
+    parts.saved.remember(&u16s("wqwu"), &u16s("你们"), None);
+    let saved = parts.saved.clone();
     let mut t = typist.with(&wubi, parts);
     // not on its code's start
     assert_eq!(texts(&t.keys("wqw").candidates), ["他们", "我们"]);
     assert_eq!(texts(&t.keys("u").candidates), ["他们", "你们"]);
-    assert_eq!(texts(&t.act(Action::Forget(1)).candidates), ["他们"]);
+    t.act(Action::Forget(1));
+    // one copy of the user's words: forgotten by its text, which empties pinyin's list too (`Given` stays)
+    assert!(saved.all().is_empty());
+    assert!(t.session.habits().buried(&u16s("你们")));
 }
 
 #[test]

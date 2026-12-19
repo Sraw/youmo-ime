@@ -213,7 +213,7 @@ impl Typist<'_> {
 }
 
 /// The keyboard's key of a stroke (h s p n z), `*` or `'`.
-fn on_screen(stroke: u16) -> u16 {
+pub fn on_screen(stroke: u16) -> u16 {
     match Strokes::KEYS.iter().position(|&k| k == stroke) {
         Some(i) => StrokeKeys::HENG + i as u16,
         None if stroke == b'*' as u16 => StrokeKeys::ANY,
@@ -222,7 +222,7 @@ fn on_screen(stroke: u16) -> u16 {
 }
 
 /// [text]'s words of 2 to 4 characters by longest match from the left: where each starts and ends.
-fn dictionary_words(text: &[char], known: impl Fn(&[char]) -> bool) -> Vec<(usize, usize)> {
+pub fn dictionary_words(text: &[char], known: impl Fn(&[char]) -> bool) -> Vec<(usize, usize)> {
     let mut words = Vec::new();
     let mut i = 0;
     while i < text.len() {
@@ -336,7 +336,7 @@ fn session<'s>(
         words,
         scored_by_user: false,
         strokes: Some((by, buckets)),
-        options: StrokeOptions { offer_words: false, ..StrokeOptions::default() },
+        options: StrokeOptions::default(),
         prediction: true,
         coarse: Default::default(),
         habits: Arc::new(Off),

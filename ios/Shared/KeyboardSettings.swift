@@ -28,6 +28,14 @@ enum SettingValues {
     }
 }
 
+extension Keyboard {
+    /// The engine's settings as stored, for an engine of the app's: the learning a restore left may wait for them, as
+    /// 0.7.3's table order moves by the 调频 stored with it.
+    func tellStored(in settings: UserDefaults? = Shared.settings) throws {
+        try setOptions(level: Shared.modelLevel, options: engineOptions(stored: SettingValues.stored(engine: true, in: settings)))
+    }
+}
+
 extension Shared {
     static let useHabitsKey = "learning.use_habits"
 

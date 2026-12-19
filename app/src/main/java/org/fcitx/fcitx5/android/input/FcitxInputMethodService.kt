@@ -769,6 +769,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 }
                 if (inputDeviceMgr.evaluateOnInputMethodActivate()) {
                     showStatusIcon(StatusIconMapping.fromEntry(event.entry))
+                } else if (isInputViewShown) {
+                    tellOrderChanged()
                 }
             }
             is HostEvent.SwitchInputMethod -> {
@@ -1604,7 +1606,23 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             contextDropped = false
             if (!info.isTypeNull()) tellContext()
         }
+        if (virtual) tellOrderChanged()
     }
+
+    // after the focus or the input method it asks about, told the host before. Said on the keyboard alone, not over a
+    // hardware keyboard's window, where the engine keeps it
+    private fun tellOrderChanged() {
+        postFcitxJob {
+            if (!orderNoticeDue()) return@postFcitxJob
+            // the engine may have been loading: by now the field may be a password's, or the keyboard gone
+            EngineNotices.toldIfShown(R.string.order_changed, ORDER_CHANGED_MS, fits = { !orderTold && !inSensitiveField }) {
+                orderTold = true
+                postFcitxJob { orderNoticeTold() }
+            }
+        }
+    }
+
+    private var orderTold = false
 
     private val boardOpened: (BoardLog.Sink) -> Unit = { sink ->
         currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }
@@ -1943,6 +1961,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     @Suppress("ConstPropertyName")
     companion object {
         private const val LINE_REACH = 256
+
+        private const val ORDER_CHANGED_MS = 8000L
 
         private const val IGNORED_CHANGES = ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN or ActivityInfo.CONFIG_UI_MODE
 

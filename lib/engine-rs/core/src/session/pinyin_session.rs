@@ -699,9 +699,6 @@ impl<'d> PinyinSession<'d> {
             | Action::Stroke(_)
             | Action::NineKey { .. }
             | Action::LookUp
-            | Action::Remember { .. }
-            | Action::Unremember { .. }
-            | Action::OfferShown(_)
             | Action::Shown(_) => self.snapshot(Text::new(), true),
             Action::Key { char, glided, at, touch, .. } => self.type_key(*char, *glided, *at, touch.clone()),
             Action::Letter { letter, again, glided } => {
@@ -1408,10 +1405,17 @@ impl<'d> PinyinSession<'d> {
         let (Some(word), Some(block)) = (word, self.p.block.as_mut()) else {
             return self.snapshot(Text::new(), true);
         };
+        let mut blocked = vec![word];
         if let Some(u) = self.user.as_mut() {
-            block(&mut u.model, &word);
+            // a prediction was read by no keys typed
+            if self.predicting {
+                blocked = u.model.however_read(&blocked[0]);
+            }
+            for e in &blocked {
+                block(&mut u.model, e);
+            }
         }
-        if self.before().as_ref() == Some(&word) {
+        if self.before().is_some_and(|e| blocked.contains(&e)) {
             self.drop_context();
         }
         self.reset_decoder();

@@ -943,7 +943,7 @@ class EngineBridgeTest {
             assertTrue(op.toString(), bridge.shownAnew(op, pinyin, done))
         }
         // what only reads, or the addon shows itself
-        for (op in listOf(LearningOp.Overview, LearningOp.Menu(0, "你"), LearningOp.Delete(0, "你"), LearningOp.ResetTableOrder("wbx"),
+        for (op in listOf(LearningOp.Overview, LearningOp.Menu(0, "你"), LearningOp.Delete(0, "你"),
             BackupOp.Kept, BackupOp.Copy, BackupOp.Peek(ByteArray(0)), BackupOp.Delete("a"), BackupOp.SetAuto(true))) {
             assertFalse(op.toString(), bridge.shownAnew(op, pinyin, done))
         }

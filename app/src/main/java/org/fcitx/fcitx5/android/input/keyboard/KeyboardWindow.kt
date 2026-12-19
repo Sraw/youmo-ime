@@ -340,9 +340,6 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         keyboard.typingTouches.clock = typingClock
     }
 
-    // not letters (split and one-handed place it as the nine keys), yet its characters typed one by one are offered as a word
-    val wordKeysShown get() = lettersShown || KeyboardNames.base(currentKeyboardName) == StrokeKeyboard.Name
-
     var onLayoutShown: (() -> Unit)? = null
 
     private fun tellZhuyinOnce(target: String) {

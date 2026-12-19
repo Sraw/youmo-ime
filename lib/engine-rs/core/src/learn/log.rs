@@ -4,14 +4,16 @@
 use super::clock::{self, LearnClock};
 use super::control::log_rewrites;
 use super::habit_ranker;
-use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Row, Take, Words};
+use super::kept::{self, KeptStore};
+use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Mine, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
-use super::state::{Changes, LearnState};
+use super::staged::{self, StagedStore};
+use super::state::{Changes, LearnState, OldOrder};
 use crate::platform::LogFile;
 use crate::store::{DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore};
 use crate::text::Text;
 use crate::util::LinkedMap;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, BufWriter, Write};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -57,6 +59,8 @@ impl Default for LogOptions {
 struct Undoable {
     commit: LearnRecord,
     befores: Vec<Before>,
+    /// What a run ending learned of the words it wrote, taken back with it.
+    of_run: Vec<Undoable>,
 }
 
 #[derive(PartialEq)]
@@ -99,11 +103,17 @@ pub struct LearnLog {
     refused: usize,
     /// While set, what the disk refuses is not done in memory either: a deletion that would come back.
     pub only_kept: bool,
+    /// The words the user added by hand, which the record does not have: a [forget](Self::forget) deletes one.
+    pub added: HashSet<Text>,
+    staged: StagedStore,
+    kept: KeptStore,
 }
 
 impl LearnLog {
     pub fn new(file: Option<Arc<dyn LogFile>>, clock: Arc<dyn LearnClock>, options: LogOptions) -> Self {
         LearnLog {
+            staged: StagedStore::new(file.as_ref().map(|f| f.beside(staged::SUFFIX))),
+            kept: KeptStore::new(file.as_ref().map(|f| f.beside(kept::SUFFIX))),
             file,
             clock,
             on_error: options.on_error,
@@ -123,11 +133,24 @@ impl LearnLog {
             unwritten: 0,
             refused: 0,
             only_kept: false,
+            added: HashSet::new(),
         }
     }
 
     pub fn state(&self) -> &LearnState {
         &self.state
+    }
+
+    /// The stretches each table's runs staged, kept beside the record.
+    pub fn staged(&mut self) -> &mut StagedStore {
+        &mut self.staged
+    }
+
+    /// Deletes the files beside the record that a clear takes, before it rewrites the record: the staged stretches, and
+    /// for [all] the words deleted, so a kill between leaves no word to come back. An error if one stays.
+    pub fn clear_beside(&mut self, all: bool) -> io::Result<()> {
+        self.staged.clear()?;
+        if all { self.kept.clear() } else { Ok(()) }
     }
 
     /// Which writing of the record this is: changes on every rewrite and differs from any other log's.
@@ -151,6 +174,13 @@ impl LearnLog {
         {
             s.compact_soon();
         }
+        for row in self.kept.lost(&self.state) {
+            // not written, kept for this run and written at the next
+            if !self.write(row.clone()) {
+                self.state.apply(&row);
+            }
+        }
+        self.kept.keep(&self.state);
         self.state.take_changes();
     }
 
@@ -219,6 +249,15 @@ impl LearnLog {
     /// Appends and applies a commit of [rows] (and nine-key [takes]), stamped now; one too long for a record drops
     /// its level-3 rows first, then itself. None if not kept.
     pub fn record(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16]) -> Option<Commit> {
+        self.recorded(rows, takes, continued, None)
+    }
+
+    /// [record](Self::record) for a word of a run, taken back with the commit [by] that wrote its last character.
+    pub fn record_of_run(&mut self, rows: Vec<Row>, by: Option<i64>) {
+        self.recorded(rows, &[], &[], by);
+    }
+
+    fn recorded(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16], by: Option<i64>) -> Option<Commit> {
         if rows.is_empty() {
             return None;
         }
@@ -256,7 +295,7 @@ impl LearnLog {
             a(&record, kept);
         }
         self.changed();
-        self.remember(seq, record, befores, new_day);
+        self.remember(seq, record, befores, new_day, by);
         Some(commit)
     }
 
@@ -265,8 +304,12 @@ impl LearnLog {
     }
 
     // one of the last few to take back; the first commit of a calendar day lets yesterday's records be folded
-    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool) {
-        self.undoable.insert(seq, Undoable { commit, befores });
+    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool, by: Option<i64>) {
+        let made = Undoable { commit, befores, of_run: Vec::new() };
+        match by.filter(|by| self.undoable.contains_key(by)) {
+            Some(by) => self.undoable.entry_or(by, || unreachable!()).of_run.push(made),
+            None => drop(self.undoable.insert(seq, made)),
+        }
         while self.undoable.len() > UNDOABLE {
             let first = *self.undoable.keys().next().unwrap();
             self.undoable.remove(&first);
@@ -281,22 +324,38 @@ impl LearnLog {
 
     /// If one of the last few; whether it was.
     pub fn undo(&mut self, seq: i64) -> bool {
-        let Some(u) = self.undoable.get(&seq) else { return false };
-        let stamp = self.stamp(false);
-        let undo = LearnRecord::Undo {
-            undone_seq: seq,
-            minute: stamp.minute,
-            day: stamp.day,
-            local_day: self.state.local_day,
-            undone: Box::new(u.commit.clone()),
-            befores: u.befores.clone(),
-        };
+        let of = |u: &Undoable| (u.commit.clone(), u.befores.clone());
+        while let Some(u) = self.undoable.get(&seq) {
+            let Some(last) = u.of_run.last().map(of) else { break };
+            if !self.undone(last) {
+                return false;
+            }
+            self.undoable.entry_or(seq, || unreachable!()).of_run.pop();
+        }
+        let Some(own) = self.undoable.get(&seq).map(of) else { return false };
         // taken off the list once written: an Undo too long for a record says so, not silently nothing
-        if !self.write(undo) {
+        if !self.undone(own) {
             return false;
         }
         self.undoable.remove(&seq);
         true
+    }
+
+    fn undone(&mut self, (commit, befores): (LearnRecord, Vec<Before>)) -> bool {
+        let seq = match &commit {
+            LearnRecord::Commit(c) => c.seq,
+            LearnRecord::EnCommit(c) => c.seq,
+            _ => unreachable!("a commit"),
+        };
+        let stamp = self.stamp(false);
+        self.write(LearnRecord::Undo {
+            undone_seq: seq,
+            minute: stamp.minute,
+            day: stamp.day,
+            local_day: self.state.local_day,
+            undone: Box::new(commit),
+            befores,
+        })
     }
 
     /// [undo](Self::undo) for a commit deleted right after writing: only one in the tail (the last hour or the same
@@ -406,6 +465,53 @@ impl LearnLog {
         self.absorbed(minute, &rows[half..]) && first
     }
 
+    /// [text] read [reading] the user's word from now, as a pick of it; nothing if it is already.
+    pub fn make_mine(&mut self, text: &[u16], reading: &[u16]) {
+        let seq = self.state.next_seq;
+        self.made_mine(text, reading, seq);
+    }
+
+    // made the user's by commit [seq]: whether it is now
+    fn made_mine(&mut self, text: &[u16], reading: &[u16], seq: i64) -> bool {
+        if self.state.mine.contains_key(text) {
+            return false;
+        }
+        let stamp = self.stamp(false);
+        let value = Mine {
+            reading: reading.to_vec(),
+            how: Mine::FORMED,
+            since: stamp.day,
+            since_seq: seq,
+            last_used_day: stamp.day,
+            last_used_local_day: stamp.local_day,
+            last_by: seq,
+        };
+        self.write(LearnRecord::Absorbed {
+            minute: stamp.minute,
+            added: vec![LearnRecord::MineRow { text: text.to_vec(), value }],
+            removed: Vec::new(),
+            remembered: true,
+        });
+        self.state.mine.contains_key(text)
+    }
+
+    /// [make_mine](Self::make_mine) for a word of a run, taken back with the commit [by] that wrote its last character.
+    pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], by: Option<i64>) {
+        let Some(seq) = by.filter(|by| self.undoable.contains_key(by)) else {
+            return self.make_mine(text, reading);
+        };
+        if self.made_mine(text, reading, seq) {
+            let u = self.undoable.entry_or(seq, || unreachable!());
+            u.befores.push(Before::OfMine { text: text.to_vec(), value: None });
+        }
+    }
+
+    /// [word] typed a character at a time in 笔画, gone with the commit [by] that wrote its last one.
+    pub fn run_typed(&mut self, word: Text, by: Option<i64>) {
+        let seq = by.filter(|by| self.undoable.contains_key(by)).unwrap_or(0);
+        self.event(|minute, day| LearnRecord::RunTyped { seq, minute, day, words: vec![word] });
+    }
+
     /// A word [im]'s table remembers under [code], from today.
     pub fn remember_table_word(&mut self, im: &[u16], code: &[u16], text: &[u16]) {
         let stamp = self.stamp(false);
@@ -443,9 +549,27 @@ impl LearnLog {
         self.write(LearnRecord::NoPredict { minute, prev: prev.to_vec(), text: text.to_vec(), on });
     }
 
+    /// What is learned of [text]: a word of the user's deleted, never learned back with no pick of it; any other
+    /// (the dictionary's, one only recalled) has its uses and order alone gone and is learned again as it is typed.
     pub fn forget(&mut self, text: &[u16]) {
+        let theirs = self.state.mine.contains_key(text)
+            || self.added.contains(text)
+            || !self.state.imports.places_of(text).is_empty();
+        self.forget_as(text, theirs);
+    }
+
+    /// [forget](Self::forget) of a word taken off the user's own list, whatever the record has of it.
+    pub fn delete(&mut self, text: &[u16]) {
+        self.forget_as(text, true);
+    }
+
+    fn forget_as(&mut self, text: &[u16], theirs: bool) {
         let stamp = self.stamp(false);
-        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older: false });
+        // a word some table still keeps the old way goes from there too
+        let older = self.state.table_words.keys().any(|k| k.2 == text);
+        let buries = theirs || older;
+        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older, buries });
+        self.kept.keep(&self.state);
     }
 
     /// Forgets only the whole phrase [text]'s count.
@@ -473,7 +597,7 @@ impl LearnLog {
         if !self.write(LearnRecord::EnCommit(commit.clone())) {
             return None;
         }
-        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day);
+        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day, None);
         Some(commit)
     }
 
@@ -527,6 +651,37 @@ impl LearnLog {
             if let Some(a) = self.appended.as_mut() {
                 a(record, written);
             }
+        }
+        self.changed();
+    }
+
+    /// 0.7.3's table firsts moved by [order], once per record.
+    pub fn move_firsts(&mut self, order: &OldOrder) {
+        if self.state.firsts_moved {
+            return;
+        }
+        let (tables, kept) = order.clone();
+        self.event(|minute, _| LearnRecord::FirstsMoved { minute, tables, kept });
+        self.kept.keep(&self.state);
+    }
+
+    /// 0.7.3's table words with a reading [reading_of] gives made the user's, once each.
+    pub fn convert_table_words(
+        &mut self,
+        codes: &dyn Fn(&super::state::TableWordKey) -> bool,
+        reading_of: &dyn Fn(&[u16]) -> Option<Text>,
+    ) {
+        if self.state.table_words.is_empty() {
+            return;
+        }
+        let minute = self.stamp(false).minute;
+        let records = super::converted::table_words_converted(&self.state, minute, codes, reading_of);
+        if records.is_empty() {
+            return;
+        }
+        self.changing();
+        for r in records {
+            self.put_told(r, false);
         }
         self.changed();
     }
@@ -638,12 +793,17 @@ impl LearnLog {
             return Ok(false);
         }
         let bytes = match self.store.as_mut() {
-            Some(s) => s.replace(written)?,
-            None => Some(written),
+            Some(s) => s.replace(written),
+            None => Ok(Some(written)),
         };
-        let Some(bytes) = bytes else { return Ok(false) };
+        let Ok(Some(bytes)) = bytes else {
+            // still the record before, with what [clear_beside](Self::clear_beside) took
+            self.kept.keep(&self.state);
+            return bytes.map(|_| false);
+        };
         self.rewritten();
         self.read(&bytes, true);
+        self.kept.keep(&self.state);
         Ok(true)
     }
 
@@ -665,6 +825,7 @@ impl LearnLog {
         // written: what was read of it before is gone, whatever rereading does
         self.rewritten();
         self.read(&bytes, end_undo);
+        self.kept.keep(&self.state);
         Ok(true)
     }
 

@@ -1,0 +1,10 @@
+{
+  "app": {
+    "bundleName": "io.github.sraw.youmo.testbed",
+    "vendor": "sraw",
+    "versionCode": 1,
+    "versionName": "1.0",
+    "icon": "$media:app_icon",
+    "label": "$string:app_name"
+  }
+}

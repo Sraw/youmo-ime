@@ -56,7 +56,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsListed
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsListedItem
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsNear
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsNineKeys
-import org.fcitx.fcitx5.android.engine.rs.ffi.RsOfferedWord
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsOnCandidate
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsRareGrid
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsReply
@@ -79,9 +78,7 @@ import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Choice
 import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.OfferedWord
 import org.fcitx.fcitx5.android.engine.session.Snapshot
-import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableKeyboard
@@ -101,12 +98,9 @@ internal fun snapshotOf(s: RsSnapshot) = Snapshot(
     first = s.first, actionable = s.actionable, labels = s.labels, syllables = s.syllables, syllablesId = s.syllablesId,
     syllablesSaid = s.syllablesSaid, deleteBefore = s.deleteBefore, cursor = s.cursor, lookingUp = s.lookingUp,
     readings = s.readings, picked = s.picked,
-    wordOffer = s.wordOffer?.let { o -> WordOffer(o.id, o.words.map(::offeredOf)) },
     spacePicks = s.spacePicks, spaceMarks = s.spaceMarks, spacePicksIn = s.spacePicksIn,
-    remembered = s.remembered?.let(::offeredOf), preeditMarks = s.preeditMarks.map { it.first..it.last },
+    preeditMarks = s.preeditMarks.map { it.first..it.last },
 )
-
-internal fun offeredOf(w: RsOfferedWord) = OfferedWord(w.text, w.code)
 
 internal fun choiceOf(c: RsChoice) = Choice(c.text, c.hint, c.readings)
 
@@ -156,9 +150,6 @@ internal fun rsAction(a: Action): RsAction = when (a) {
     is Action.Step -> RsAction.Step(a.by)
     Action.LookUp -> RsAction.LookUp
     Action.Reset -> RsAction.Reset
-    is Action.Remember -> RsAction.Remember(a.id, a.index, a.before)
-    is Action.Unremember -> RsAction.Unremember(a.text, a.code)
-    is Action.OfferShown -> RsAction.OfferShown(a.id)
     Action.DropPredictions -> RsAction.DropPredictions
     is Action.Context -> RsAction.Context(RsContext(a.before, a.cleared, a.host, a.started, a.after, a.selected, a.offers, a.said))
 }
@@ -195,7 +186,7 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     fuzzy = s.fuzzy.map { it.name }, typos = s.typos, prediction = s.prediction, spacePicksPrediction = s.spacePicksPrediction,
     emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
     latinWords = s.latinWords, abbreviations = s.abbreviations,
-    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.offerWords, t.topOnNext) },
+    tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
     symbols = s.symbols,
@@ -222,7 +213,7 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
     spacePicksPrediction = s.spacePicksPrediction, emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases,
     pageSize = s.pageSize, modelLevel = ModelLevel.valueOf(s.modelLevel), latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) ->
-        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.offerWords, t.topOnNext)
+        TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.topOnNext)
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
@@ -313,7 +304,6 @@ internal fun rsLearningOp(op: LearningOp): RsLearningOp = when (op) {
     is LearningOp.RestoreCorrection -> RsLearningOp.RestoreCorrection(op.texts)
     is LearningOp.VoiceAlways -> RsLearningOp.VoiceAlways(op.text, op.on)
     is LearningOp.RemoveItems -> RsLearningOp.RemoveItems(op.items.map(::rsListedItem))
-    is LearningOp.ResetTableOrder -> RsLearningOp.ResetTableOrder(op.im)
     is BackupOp -> RsLearningOp.Backup(rsBackupOp(op))
 }
 

@@ -69,26 +69,6 @@ c		乁	jcyl
 = 0
 > key 32 0
 e	commit	丨	-1
-e	offer	1	丳丨:jvnc
-e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		一专乼井		
-= 1
-> offershown 1
-e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		一专乼井		
-= 1
-> remember 1 0 丳丨
-e	delete	2	0
-e	commit	丳丨	-1
-e	offer	-
-e	remembered	丳丨	jvnc
-e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		一专乼井		
-= 1
-> unremember 丳丨 jvnc
 e	panel	@-1	@-1	@-1	0	0
 e	candidates	1	1	-1	0
 c		一专乼井		
@@ -138,16 +118,6 @@ c		一专乼井
 = 1
 > context l 丳丨
 = 0
-> remember 2 0 丳丨丳丨
-e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		一专乼井		
-= 1
-> remember 9 0 丳丨
-e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		一专乼井		
-= 1
 > type jvnc
 e	panel	j:0@1	@-1	@-1	0	1
 e	candidates	-1	0	0	0

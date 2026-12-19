@@ -4,17 +4,15 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
-import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Place
-import org.fcitx.fcitx5.android.input.WordOfferGate
 import org.fcitx.fcitx5.android.input.preedit.CodeRow
 import org.fcitx.fcitx5.android.input.preedit.CodeStripPlacement
 import org.fcitx.fcitx5.android.input.shortcut.EditMenuLayout
 
-// Each of these is kept or worked out by the board crate (`notice`, `word_offer`, `notice_place`, `code_row`, `finger_menu`)
+// Each of these is kept or worked out by the board crate (`notice`, `notice_place`, `code_row`, `finger_menu`)
 // through [KeyPolicyDoor]; main thread only. The ops are notice_door.rs's.
 
 /** [NoticeState]; the acts to undo stay here. Where the library did not load a notice is said and goes, its undo at once. */
@@ -53,49 +51,6 @@ class RustNoticeState<U : Any> {
         if (kept.tell(7, if (undo === pending) last else 0) != 1L) return false
         pending = null
         return true
-    }
-}
-
-/** [WordOfferGate]; none offered where the library did not load. */
-class RustWordOfferGate {
-    private val kept = KeyPolicyDoor.Kept(31)
-
-    private var offer: WordOffer? = null
-
-    fun offered(offer: WordOffer?): Boolean {
-        this.offer = offer
-        if (offer == null) return kept.tell(0) == 1L
-        return kept.call(0) { number(offer.id).texts(offer.words.map { it.text }) }?.flag() == true
-    }
-
-    fun down() {
-        kept.tell(1)
-    }
-
-    fun up(): Boolean = kept.tell(2) == 1L
-
-    fun released(): Boolean = kept.tell(3) == 1L
-
-    fun noticed() {
-        kept.tell(4)
-    }
-
-    fun hidden() {
-        kept.tell(5)
-    }
-
-    fun shown(id: Int, now: Long) {
-        kept.tell(6, id.toLong(), now)
-    }
-
-    fun seen(now: Long): Int? = kept.tell(7, now)?.takeIf { it != Long.MIN_VALUE }?.toInt()
-
-    fun due(noticeShown: Boolean, touchExploring: Boolean, letters: Boolean, before: () -> CharSequence?): WordOfferGate.Due? {
-        val ready = kept.tell(8, bits(noticeShown, touchExploring, letters)) == 1L
-        val o = offer?.takeIf { ready } ?: return null
-        val read = before() ?: return null
-        val words = kept.call(1) { text(read.toString()) }?.all { number() }.orEmpty()
-        return if (words.isEmpty()) null else WordOfferGate.Due(o.id, words.map { IndexedValue(it, o.words[it]) })
     }
 }
 

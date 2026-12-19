@@ -113,6 +113,8 @@ mod double_space_door;
 mod floating_moves;
 #[cfg(any(target_env = "ohos", test))]
 mod nine_letters_door;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod pending_input_door;
 #[cfg(any(target_env = "ohos", test))]
 mod pet_actions_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]

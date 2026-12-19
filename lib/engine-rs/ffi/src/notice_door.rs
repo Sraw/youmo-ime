@@ -1,5 +1,5 @@
 //! A held candidate's menu, the keyboard's notice, its floating rows and its sizes for Android (the board crate's
-//! `candidate_menu`, `card_nav`, `notice`, `word_offer`, `notice_place`, `code_row`, `keyboard_sizes`, `finger_menu`),
+//! `candidate_menu`, `card_nav`, `notice`, `notice_place`, `code_row`, `keyboard_sizes`, `finger_menu`),
 //! through [crate::policy_door]; nothing calls back.
 
 use jni_sys::{JNIEnv, jclass, jdoubleArray, jint, jsize};
@@ -11,12 +11,10 @@ use youmo_board::im_keyboards::Layout;
 use youmo_board::keyboard_sizes::{self as sizes, KeyboardSizes, Room, Setting};
 use youmo_board::notice::{ChipTyping, Cover, NoticeState};
 use youmo_board::notice_place::{self as place, Chip, Docked, Frame, Place, Slide};
-use youmo_board::word_offer::{WordOfferGate, readable};
 use youmo_engine::learn::control::learning_op::{BlockScope, Menu, MenuItem, OnCandidate, Why, WordKind};
 use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::learn::habit_ranker::Tier;
 use youmo_engine::learn::record::Code;
-use youmo_engine::session::{OfferedWord, WordOffer};
 use youmo_scene::theme::model::KeyboardSizes as ThemeSizes;
 use youmo_scene::theme::values::Twin;
 
@@ -137,8 +135,6 @@ impl Out {
 pub(crate) enum Kept {
     /// Each act to undo by its number.
     Notice(NoticeState<i64>),
-    /// And the offer whose pause ended, till the field is read.
-    Offer(WordOfferGate, Option<WordOffer>),
     Typing(ChipTyping),
     Card(CardNav),
 }
@@ -147,7 +143,6 @@ impl Kept {
     pub(crate) fn new(kind: jint, i: &mut In) -> Self {
         match kind {
             30 => Self::Notice(NoticeState::default()),
-            31 => Self::Offer(WordOfferGate::default(), None),
             32 => Self::Typing(ChipTyping::default()),
             _ => {
                 let all = [Shows::Nothing, Shows::Looked, Shows::Line, Shows::Char, Shows::Word];
@@ -159,16 +154,6 @@ impl Kept {
     pub(crate) fn call(&mut self, op: jint, i: &mut In) -> Out {
         let o = Out::default();
         match self {
-            Self::Offer(gate, due) if op == 0 => {
-                *due = None;
-                let id = i.number() as i32;
-                let words = i.many(|i| OfferedWord { text: i.units().unwrap_or_default(), code: vec![] });
-                o.flag(gate.offered(Some(WordOffer { id, words })))
-            }
-            Self::Offer(_, due) => {
-                let words = due.take().and_then(|offer| readable(offer, &i.units().unwrap_or_default()));
-                o.all(words.map(|d| d.words).unwrap_or_default(), |o, (at, _)| o.number(at as i32))
-            }
             Self::Typing(t) if op == 0 => o.flag(t.editor_preedit(&i.text())),
             Self::Typing(t) if op == 1 => o.flag(t.bar_preedit(&i.text())),
             // both as they are now, then the notice comes up
@@ -185,32 +170,6 @@ impl Kept {
     pub(crate) fn tell(&mut self, op: jint, a: i64, b: i64) -> i64 {
         match self {
             Self::Notice(n) => noticed(n, op, a, b),
-            Self::Offer(gate, due) => match op {
-                0 => gate.offered(None).into(),
-                1 => {
-                    gate.down();
-                    0
-                }
-                2 => gate.up().into(),
-                3 => gate.released().into(),
-                4 => {
-                    gate.noticed();
-                    0
-                }
-                5 => {
-                    gate.hidden();
-                    0
-                }
-                6 => {
-                    gate.shown(a as i32, b);
-                    0
-                }
-                7 => gate.seen(a).map_or(i64::MIN, i64::from),
-                _ => {
-                    *due = gate.ready(a & 1 != 0, a & 2 != 0, a & 4 != 0);
-                    due.is_some().into()
-                }
-            },
             Self::Typing(t) => match op {
                 0 => t.typed().into(),
                 _ => t.key(a != 0).into(),

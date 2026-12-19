@@ -78,29 +78,6 @@ def tbl94(d):
     return f"底栏 {has}"
 
 
-def offer(d, want, note):
-    """the notice strip's question after the pause, about the one word [want] (its code after it), shot"""
-    s = d.wait(lambda x: x if x.find(contains="要记住『", where="all") or x.find(text="记住哪个？", where="all") else None,
-               timeout=5, step=0.2, what="提示条「要记住…吗？」")
-    d.shot("full", note)
-    text, _, code = want.partition(" ")
-    asked = f"要记住『{text}』吗？" + (f"编码 {code}" if code else "")
-    q = s.find(text=asked, where="all")
-    check(q is not None, f"提示条不是「{asked}」：{[t for t in s.texts(where='all') if '记住' in t]}")
-    check(s.find(text="记住", where="all") is not None, "提示条上没有按钮「记住」")
-    return asked
-
-
-def remember(d):
-    """tap 记住: kept, the strip says so with 撤销"""
-    n = d.screen().find(text="记住", where="all")
-    if not n:
-        raise Blocked("提示条上没有按钮「记住」")
-    d.tap(n.c, 0.4)
-    return d.wait(lambda x: x if x.find(contains="记住了", where="all") else None, timeout=3, step=0.2,
-                  what="提示条「记住了」")
-
-
 def wang_xiao_ming(d):
     d.type("ig ih je ")
     d.expect_field("汪小明")
@@ -109,192 +86,11 @@ def wang_xiao_ming(d):
 @case("TBL-11", base="B0-五笔", mutates="learn", clean=True)
 def tbl11(d):
     wang_xiao_ming(d)
-    offered = offer(d, "汪小明 iije", "逐字打出「汪小明」停一下：提示条「要记住『汪小明』吗？编码 iije」| 记住")
-    said = [t for t in remember(d).texts(where="all") if "记住了" in t]
-    d.shot("full", "点了以后：记住了『汪小明』，带撤销")
-    check(any("五笔" in t and "iije" in t for t in said), f"记住后的提示 {said}")
-    d.expect_field("汪小明")
-    d.type(",iije")
-    # not first till picked again (TBL-11d): past the bar's few, in the list
-    c = words(d.all_cands())
-    check("汪小明" in c, f"iije 的候选 {c[:12]}")
-    return f"给出 {offered}；{said}；iije 里第 {c.index('汪小明') + 1} 个"
-
-
-@case("TBL-11c", base="B0-五笔", mutates="learn", clean=True)
-def tbl11c(d):
-    wang_xiao_ming(d)
-    offer(d, "汪小明 iije", "给出「汪小明」")
-    s = remember(d)
-    undo = s.find(text="撤销", where="all")
-    check(undo is not None, f"记住后的提示没有撤销：{s.texts(where='all')[:8]}")
-    d.tap(undo.c, 0.8)
-    d.expect_field("汪小明")
-    d.clear()
-    d.type("iije")
-    c = words(d.cands())
-    check("汪小明" not in c, f"撤销后 iije 还有「汪小明」：{c[:6]}")
-    d.clear()
-    d.type("qgyi")
-    d.cands(want="鲸")
-    d.pick("鲸")
-    d.type("lfqv")
-    if d.field_text() != "鲸园":
-        d.space()
-    d.expect_field("鲸园")
-    offer(d, "鲸园 qglf", "给出「鲸园 qglf」")
-    remember(d)
-    d.clear()
-    d.type("qglf")
-    kept = words(d.cands(want="鲸园"))
-    check("鲸园" in kept, f"记住后 qglf 的候选 {kept[:6]}")
-    menu = d.long_pick("鲸园")
-    d.shot("full", "长按记住的「鲸园」：有删除")
-    check("删除" in menu, f"长按菜单 {[t for t in menu if len(t) < 10][:12]}")
-    d.tap_text("删除", where="all", scroll=False, after=0.3)
-    s = d.wait(lambda x: x if x.find(text="撤销", where="all") else None, timeout=3, step=0.2, what="删除后的撤销")
-    deleted = [t for t in s.texts(where="all") if "删除" in t]
-    d.shot("full", "删除后的提示条，带撤销")
-    d.tap(s.find(text="撤销", where="all").c, 0.8)
-    d.clear()
-    d.type("qglf")
-    again = words(d.cands(want="鲸园"))
-    check("鲸园" in again, f"撤销删除后 qglf 的候选 {again[:6]}")
-    return f"撤销后 iije {c[:3]}；删除提示 {deleted}；撤销后 qglf {again[:4]}"
-
-
-@case("TBL-11g", base="B0-五笔", mutates="learn", clean=True)
-def tbl11g(d):
-    d.step("删回去")
-    # no pause: an offer seen in the field would not be given again in the second part
-    d.type("ig ih je " * 3)
-    d.bksp(7)
-    d.type("je ")
-    d.expect_field("汪小明", msg="九个字删回两个再打「明」，框里「{got}」")
-    time.sleep(2.0)
-    s = d.screen()
-    whole = [t for t in s.texts(where="all") if t.startswith("汪小明 ")]
-    d.shot("full", "删回去以后：不给「汪小明」")
-    check(not whole, f"删回去以后提示条给了 {whole}")
-    d.step("九个字")
-    d.clear()
-    d.type("ig ih je " * 3)
-    d.expect_field("汪小明" * 3)
-    offered = offer(d, "汪小明 iije", "打满九个字停下：只给最后的「汪小明 iije」")
-    return f"删回去以后不给汪小明；九个字给出 {offered}"
-
-
-@case("TBL-11h", base="B0-五笔", mutates="learn", clean=True)
-def tbl11h(d):
-    wang_xiao_ming(d)
-    offer(d, "汪小明 iije", "给出「汪小明」")
-    rest = remember(d).find(text="撤销", where="all")
-    check(rest is not None, "记住后的提示没有撤销")
-    globe = d.keys()["globe"]
-    # in one go, to tap while the switch's 「拼」 tag is up (a second): it must leave the strip where it was
-    shot = "/data/local/tmp/uat-11h.png"
-    d.sh(f"input tap {globe[0]} {globe[1]}; sleep 0.1; screencap -p {shot}; input tap {rest.c[0]} {rest.c[1]}")
-    d.shot("full", "切到拼音后：「拼」的小标签出来，提示条还在原处，带撤销", png=d.adb("exec-out", "cat", shot, binary=True))
-    d.sh(f"rm {shot}")
-    d._keys = None
-    time.sleep(0.8)
-    check("拼音" in d.im_label(), f"地球键没切到拼音：{d.im_label()}")
-    d.expect_field("汪小明")
-    d.switch_im("五笔")
-    d.clear()
-    d.type("iije")
-    c = words(d.cands())
-    check("汪小明" not in c, f"切到拼音撤销后回五笔，iije 还有「汪小明」：{c[:6]}")
-    return f"切到拼音撤销，回五笔 iije {c[:3]}"
-
-
-@case("TBL-11i", base="B0-设置", mutates=True, clean=True)
-def tbl11i(d):
-    add_im(d, "五笔")
-    d.open_settings()
-    d.goto("通用输入")
-    d.switch("空格上屏联想词", True)
-    # the default theme draws a first choice as any other without it
-    kb = script("02-keyboard")
-    kb.first_block(d, True)
-    on_page(d, "五笔")
-
-    def space_takes(before, note):
-        time.sleep(1.0)
-        shown = words(d.cands())
-        d.shot("kb", note)
-        if not shown:
-            raise Blocked(f"「{before}」后没有联想")
-        drawn = kb.blocks(d)
-        check(drawn[0] and not any(drawn[1:]), f"「{before}」后画成首选的不是第一个联想词：{drawn}")
-        d.space()
-        want = before + shown[0]
-        d.expect_field(want, msg=f"空格后框里「{{got}}」，不是「{want}」（联想 {shown[:3]}）")
-        return want
-
-    d.step("记住以后")
-    wang_xiao_ming(d)
-    offer(d, "汪小明 iije", "给出「汪小明」")
-    remember(d)
-    kept = space_takes("汪小明", "点了记住：第一个联想词画成首选的样子")
-    d.step("撤销以后")
-    d.clear()
-    d.type("qgyi")
-    d.cands(want="鲸")
-    d.pick("鲸")
-    d.type("lfqv")
-    if d.field_text() != "鲸园":
-        d.space()
-    d.expect_field("鲸园")
-    offer(d, "鲸园 qglf", "给出「鲸园 qglf」")
-    s = remember(d)
-    undo = s.find(text="撤销", where="all")
-    check(undo is not None, f"记住后的提示没有撤销：{s.texts(where='all')[:8]}")
-    d.tap(undo.c, 0.8)
-    d.expect_field("鲸园")
-    undone = space_takes("鲸园", "点了撤销：第一个联想词画成首选的样子")
-    return f"记住后空格「{kept}」，撤销后空格「{undone}」"
-
-
-@case("TBL-11d", base="B0-设置", mutates=True)
-def tbl11d(d):
-    add_im(d, "五笔")
-    gear(d, "五笔")
-    d.switch("调频", True)
-    on_page(d, "五笔")
-    wang_xiao_ming(d)
-    offer(d, "汪小明 iije", "给出「汪小明」")
-    remember(d)
-    d.type(",iije")
-    once = words(d.all_cands())
-    check("汪小明" in once and once[0] != "汪小明", f"记住后第一次 iije {once[:6]}")
-    d.pick("汪小明")
-    d.type(",iije")
-    twice = words(d.cands(want="汪小明"))
-    d.shot("kb", "记住后再选一次：iije 第一个是「汪小明」")
-    check(twice[0] == "汪小明", f"再选一次后 iije {twice[:4]}")
-    return f"iije 记住后 {once[:3]}，再选一次后 {twice[:3]}"
-
-
-@case("TBL-11e", base="B0-五笔拼音", mutates="learn", clean=True)
-def tbl11e(d):
-    d.type("qgyi")
-    d.cands(want="鲸")
-    d.pick("鲸")
-    d.type("yuan")
-    d.cands(want="园")
-    d.pick("园")
-    d.expect_field("鲸园")
-    offered = offer(d, "鲸园 qglf", "五笔拼音：拼音打出的「园」也算，提示条「要记住『鲸园』吗？编码 qglf」| 记住")
-    return f"给出 {offered}"
-
-
-@case("TBL-11f", base="B0-二笔", mutates="learn", clean=True)
-def tbl11f(d):
-    d.type("wch xd ms ")
-    d.expect_field("汪小明")
-    offered = offer(d, "汪小明 wcxm", "二笔：提示条「要记住『汪小明』吗？编码 wcxm」| 记住")
-    return f"给出 {offered}"
+    time.sleep(2)
+    d.shot("full", "逐字打出「汪小明」停 2 秒：键盘上方没有提示条")
+    asked = [t for t in d.screen().texts(where="all") if "记住" in t]
+    check(not asked, f"停下后有提示 {asked}")
+    return "停下后没有提示条"
 
 
 @case("TBL-47a", base="B0-五笔", mutates="learn", visual=True)
@@ -314,12 +110,9 @@ def tbl47a(d):
     return f"框里「{got}」"
 
 
-def jing_yuan(d, order_by_use=None):
-    """鲸园 added by hand, 五笔 on the test page (调频 set first when given)"""
+def jing_yuan(d):
+    """鲸园 added by hand, 五笔 on the test page"""
     add_im(d, "五笔")
-    if order_by_use is not None:
-        gear(d, "五笔")
-        d.switch("调频", order_by_use)
     script("13-words").add_word(d, "鲸园", "jing yuan")
     on_page(d, "五笔")
 
@@ -349,7 +142,7 @@ def tbl12(d):
 
 @case("TBL-57", base="B0-设置", mutates=True)
 def tbl57(d):
-    jing_yuan(d, order_by_use=True)
+    jing_yuan(d)
     seen = []
     for text in ("鲸园", "鲸园", "昏天黑地", "昏天黑地"):
         qglf(d)
@@ -367,32 +160,29 @@ def tbl57(d):
 
 @case("TBL-58", base="B0-设置", mutates=True)
 def tbl58(d):
-    jing_yuan(d, order_by_use=False)
-    for _ in range(3):
+    jing_yuan(d)
+    for _ in range(2):
         qglf(d)
         d.pick("鲸园")
         d.expect_field("鲸园")
         d.clear()
     c = qglf(d)
     d.type("q")
-    d.expect_field("昏天黑地")
+    d.expect_field("鲸园")
     p = d.preedit()
-    d.shot("kb", "调频关：选三次后 qglf 仍是昏天黑地在前；q 把它顶上屏")
-    check(c[:2] == ["昏天黑地", "鲸园"] and p == "q", f"qglf {c[:4]}，编码栏「{p}」")
-    return f"qglf {c[:2]}，打 q 上屏「昏天黑地」"
+    d.shot("kb", "选两次后 qglf 是鲸园在前；q 把它顶上屏")
+    check(c[:2] == ["鲸园", "昏天黑地"] and p == "q", f"qglf {c[:4]}，编码栏「{p}」")
+    return f"qglf {c[:2]}，打 q 上屏「鲸园」"
 
 
 @case("TBL-59", base="B0-五笔", mutates="learn", clean=True)
 def tbl59(d):
     d.type("sb je ")
     d.expect_field("李明")
-    offered = offer(d, "李明 sbje", "逐字打「李明」停一下：提示条「要记住『李明』吗？编码 sbje」| 记住")
-    remember(d)
-    d.expect_field("李明")
     d.type(",sbje")
     d.expect_field("李明，李明")
-    d.shot("kb", "记住后 s b j e 直接上屏「李明」")
-    return f"给出 {offered}，记住后 sbje 上屏「李明」"
+    d.shot("kb", "学到后 s b j e 直接上屏「李明」")
+    return "不点也学，sbje 上屏「李明」"
 
 
 @case("TBL-12c", base="B0-设置", mutates=True, heavy=True,
@@ -442,6 +232,8 @@ def tbl12c(d):
 
 
 case("TBL-43", needs="release:要 v0.4.0 装好学过词后导出的 .zip，再重置装这一版恢复；发版时手动跑")(lambda d: None)
+case("TBL-103", needs="release:要装着 v0.7.3 学过词的手机，覆盖装这一版；发版时手动跑")(lambda d: None)
+case("TBL-110", needs="release:要装着 v0.7.3 用过码表的手机，覆盖装这一版；发版时手动跑")(lambda d: None)
 
 
 @case("TBL-52", base="B0-五笔", mutates=True)   # 你 blocked stays blocked
@@ -567,14 +359,12 @@ def tbl64(d):
 @case("TBL-66", base="B0-笔画", mutates="learn", clean=True)
 def tbl66(d):
     stroke_keys(d, "丨乛一一")
-    d.pick("日")
-    stroke_keys(d, "一一丨一")
-    d.pick("王")
+    stroke_keys(d, ["分词", "一", "一", "丨", "一"])
+    d.pick("日王")
     d.expect_field("日王")
-    offer(d, "日王", "逐字打「日王」停一下：提示条「要记住『日王』吗？」| 记住，不写编码")
-    remember(d)
-    d.shot("full", "点了以后：「记住了『日王』，成了你的词」，带撤销")
-    d.expect_field("日王")
+    time.sleep(2)
+    d.shot("full", "分词打「日王」上屏，停 2 秒：没有提示条")
+    check(not [t for t in d.screen().texts(where="all") if "记住" in t], "停下后有提示条")
     d.switch_im("拼音")
     d.type("riwang")
     cs = d.cands(want="日王")
@@ -601,12 +391,10 @@ def tbl67(d):
     check(seen[0][:2] == [first[0], w], f"选一次「{w}」后 {seen[0][:4]}（原来 {first[:4]}）")
     check(seen[1][0] == w, f"连选两次「{w}」后 {seen[1][:4]}")
     gear(d, "笔画")
-    d.switch("调频", False)
-    on_page(d, "笔画")
-    off = shu_zhe()
-    d.shot("kb", "关掉调频后 丨乛：回到原来的顺序")
-    check(off[:3] == first[:3], f"关掉调频后 {off[:4]}，原来 {first[:4]}")
-    return f"原来 {first[:3]}，选一次 {seen[0][:3]}，两次 {seen[1][:3]}，关调频 {off[:3]}"
+    texts = d.screen().texts(where="all")
+    d.shot("full", "笔画的设置页：没有调频")
+    check(not [t for t in texts if "调频" in t], f"笔画的设置页 {texts}")
+    return f"原来 {first[:3]}，选一次 {seen[0][:3]}，两次 {seen[1][:3]}；设置页没有调频"
 
 
 STROKE_NINE = ["h", "s", "p", "n", "z", "any", "split", "comma", "period"]

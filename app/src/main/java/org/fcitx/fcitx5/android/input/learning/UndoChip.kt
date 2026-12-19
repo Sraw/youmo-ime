@@ -64,9 +64,6 @@ class UndoChip(
      */
     class Undo(val undo: () -> Unit, val lapsed: () -> Unit = {}, @StringRes val action: Int = R.string.learning_undo, val said: String? = null)
 
-    /** A button of its own after the words, as each of a table's two offered: [label] shown, [said] to a screen reader. */
-    class Choice(val label: String, val said: String, val pick: () -> Unit)
-
     private var window: PopupWindow? = null
 
     // two rows while one replaces another
@@ -86,9 +83,6 @@ class UndoChip(
     private var windowHeight = 0
 
     private var animator: ValueAnimator? = null
-
-    // the choices of the notice shown now
-    private var shownChoices: List<Choice> = emptyList()
 
     /** Where it is, or goes to in another's place; null with none up. */
     var at: UndoChipPlacement.Box? = null
@@ -124,7 +118,6 @@ class UndoChip(
         aboveKeys: Boolean = false,
         steady: Boolean = false,
         ms: Long? = null,
-        choices: List<Choice> = emptyList(),
     ): Boolean {
         anchor.removeCallbacks(timeout)
         // a keyboard hidden is still attached: a result coming after it went is not shown on it
@@ -136,8 +129,7 @@ class UndoChip(
             return false
         }
         this.aboveKeys = aboveKeys
-        shownChoices = choices
-        val row = row(message, undo, choices)
+        val row = row(message, undo)
         val to = place(row.layoutParams.width, row.layoutParams.height, aboveKeys)
         // said under the edit menu where it meets it, shown as the menu goes
         val hide = menu?.let { Rect.intersects(it, Rect(to.left, to.top, to.left + row.layoutParams.width, to.top + row.layoutParams.height)) } == true
@@ -158,7 +150,7 @@ class UndoChip(
         }
         val shownFor = if (shownMs == NoticeState.STAYS) shownMs else anchor.context.getSystemService(AccessibilityManager::class.java)?.let { a ->
             // as long as its user needs: to read it, and to reach its button
-            val content = if (undo != null || choices.isNotEmpty()) AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS
+            val content = if (undo != null) AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS
             else AccessibilityManager.FLAG_CONTENT_TEXT
             a.getRecommendedTimeoutMillis(shownMs.toInt(), content).toLong()
         } ?: shownMs
@@ -382,14 +374,14 @@ class UndoChip(
         animator = null
     }
 
-    private fun row(message: String, undo: Undo?, choices: List<Choice>): View {
+    private fun row(message: String, undo: Undo?): View {
         val ctx = anchor.context
         val text = ctx.textView {
             text = message
             setTextColor(theme.popupTextColor)
             textSize = 14f
             // the line beside a button is the gap between them
-            setPaddingDp(16, 10, if (undo == null && choices.isEmpty()) 16 else 12, 10)
+            setPaddingDp(16, 10, if (undo == null) 16 else 12, 10)
         }
         val row = ctx.horizontalLayout {
             gravity = gravityCenterVertical
@@ -417,26 +409,6 @@ class UndoChip(
                 }
                 (v as ViewGroup).touchDelegate = TouchDelegate(area, taker)
             }
-            button.measure(UNSPECIFIED, UNSPECIFIED)
-            room -= button.measuredWidth + ctx.dp(1)
-        }
-        // each its own button, no area beyond it: a tap between two must not take the wrong word
-        choices.forEachIndexed { i, choice ->
-            row.add(View(ctx).apply { setBackgroundColor(theme.dividerColor) }, row.lParams(ctx.dp(1), ctx.dp(DIVIDER_DP)))
-            val button = button(choice.label) {
-                // one replaced and fading, or going: not picked
-                if (shownChoices !== choices || !state.choose()) return@button
-                shownChoices = emptyList()
-                dismiss(animated = true)
-                choice.pick()
-            }.apply {
-                contentDescription = choice.said
-                // the chip's round end takes more than a line
-                if (i < choices.lastIndex) setPaddingDp(12, 0, 12, 0)
-                minWidth = ctx.dp(TOUCH_DP)
-                minHeight = ctx.dp(TOUCH_DP)
-            }
-            row.add(button, row.lParams(row.wrapContent, ViewGroup.LayoutParams.MATCH_PARENT))
             button.measure(UNSPECIFIED, UNSPECIFIED)
             room -= button.measuredWidth + ctx.dp(1)
         }
@@ -488,9 +460,6 @@ class UndoChip(
         const val RIPPLE_INSET_DP = 4
         const val DIVIDER_DP = 20
         const val MARGIN_DP = 16
-
-        // the least a finger is given
-        const val TOUCH_DP = 48
 
         /** The theme's accent, toward the popup's text till it reads at 4.5:1 on the popup's colour. */
         fun undoColour(theme: Theme): Int =

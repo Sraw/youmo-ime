@@ -679,6 +679,8 @@ pub struct RareUnsaved {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::settings_door::{SettingValue, engine_options};
+    use std::collections::HashMap;
     use std::fs::Permissions;
     use std::os::unix::fs::PermissionsExt;
     use std::path::PathBuf;
@@ -725,6 +727,28 @@ mod tests {
         let k = clearing();
         assert!(k.clear_learned(true).unwrap() && k.close(5000).unwrap());
         assert!(opened(&data, &user).unwrap().user_words(UserWordKind::Added).unwrap().is_empty());
+    }
+
+    // the word pages and the keyboard's first keys come before the settings: 0.7.3's table firsts go by the stored
+    // 调频 alone, whenever it is told
+    #[test]
+    fn an_old_table_first_stays_till_the_stored_settings_are_told() {
+        use youmo_engine::learn::testing::{firsts_in, record_of_073};
+        let data = data("old-order");
+        let user = data.join("user");
+        record_of_073(&user);
+        let k = opened(&data, &user).unwrap();
+        k.user_words(UserWordKind::Learned).unwrap();
+        assert!(k.close(5000).unwrap());
+        let cloud = Some("云".to_string());
+        assert_eq!(firsts_in(&user), (cloud.clone(), None, false));
+        let k = opened(&data, &user).unwrap();
+        k.user_words(UserWordKind::Learned).unwrap();
+        // as KeyboardSettings tells it: what is stored, by the engine's keys
+        let stored = HashMap::from([("Wubi/OrderPolicy".to_string(), SettingValue::Text { text: "Freq".into() })]);
+        k.set_options("HIGH".into(), engine_options(stored)).unwrap();
+        assert!(k.close(5000).unwrap());
+        assert_eq!(firsts_in(&user), (None, cloud, true));
     }
 
     #[test]

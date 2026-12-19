@@ -1,3 +1,4 @@
+import { dateText } from './Dates';
 // The word library across the two sandboxes: the learning is the keyboard's alone, so the app's word pages queue what
 // the user asks (WORD_OPS) and ask for the lists (WORDS_ASKED); the keyboard does both at the next field it opens on
 // and writes back what it did and the lists as they are then.
@@ -67,7 +68,7 @@ export interface ImportBatch {
 
 // one thing asked of the learning: op 'add' or 'block' a word (pinyin blank: the word's own), 'remove' rows of kind,
 // 'unlist' items of the list kind, 'drop_import' a batch; 英文词库's 'add_english' or 'restore_english' the text,
-// 'forget_english' the english rows; 'reset_table' the table kind (恢复码表顺序)
+// 'forget_english' the english rows
 export interface WordOp {
   id: number;
   op: string;
@@ -207,7 +208,7 @@ export function opsMissed(ops: WordOp[], done: number, results: string): string[
 // when the keyboard made the lists, and how many of the requests it has not done yet
 export function listStatus(lists: WordLists, ops: WordOp[], done: number): string {
   const pending = opsToDo(ops, done).length;
-  const at = lists.at === 0 ? '键盘还没列过：打开一次键盘再回来' : `键盘 ${new Date(lists.at).toLocaleString()} 列的`;
+  const at = lists.at === 0 ? '还没用键盘打过字：打几个字再回来' : `${dateText(lists.at)} 更新`;
   return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
 }
 
@@ -319,7 +320,6 @@ export interface WordDoors {
   addEnglishWord(text: string): boolean;
   forgetEnglishWords(texts: string[]): void;
   restoreEnglishCorrection(texts: string[]): void;
-  resetTableOrder(im: string): boolean;
 }
 
 export interface WordPut {
@@ -357,9 +357,6 @@ function opDone(doors: WordDoors, op: WordOp): string {
     if (op.op === 'restore_english') {
       doors.restoreEnglishCorrection([op.text]);
       return 'done';
-    }
-    if (op.op === 'reset_table') {
-      return doors.resetTableOrder(op.kind) ? 'done' : 'failed:not reset';
     }
     if (op.op !== 'add' && op.op !== 'block') {
       return `failed:unknown op ${op.op}`;

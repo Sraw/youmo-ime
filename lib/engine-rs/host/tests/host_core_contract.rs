@@ -11,7 +11,7 @@ use std::sync::{Arc, Mutex};
 use youmo_engine::learn::control::{LearningOp, LearningResult};
 use youmo_engine::runtime::engines::EngineHost;
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, RECALL, REMEMBER, STROKES, event};
+use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, RECALL, STROKES, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::session::{Action, Choice, Offer, Offers, Snapshot};
 use youmo_engine::text::u16s;
@@ -439,7 +439,7 @@ fn english_that_suggests_nothing_lets_no_code_sent_for_no_key_through() {
     let mut t = T::new();
     t.open_with(Capability::NO_SPELL_CHECK);
     t.core.set_current_input_method(KEYBOARD_US);
-    for code in [INK, RECALL, AGAIN, LOOKUP, REMEMBER, STROKES.0, STROKES.1 - 1] {
+    for code in [INK, RECALL, AGAIN, LOOKUP, STROKES.0, STROKES.1 - 1] {
         assert!(t.key(Key::of(UNICODE | code), false, false, -1), "{code:x}");
     }
 }
@@ -456,9 +456,12 @@ fn a_nine_keys_letter_commits_itself_in_its_case() {
 
 #[test]
 fn learning_is_off_in_a_sensitive_field() {
-    let mut t = T::new();
-    t.open_with(Capability::SENSITIVE);
-    assert!(t.last_call().ends_with("nolearn"));
+    // 无痕 and a shown password come as sensitive, a terminal as one too, a password field as a password
+    for flags in [Capability::SENSITIVE, Capability::TERMINAL | Capability::SENSITIVE, Capability::PASSWORD] {
+        let mut t = T::new();
+        t.open_with(flags);
+        assert!(t.last_call().ends_with("nolearn"), "{flags}: {}", t.last_call());
+    }
 }
 
 #[test]

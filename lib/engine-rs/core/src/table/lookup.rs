@@ -62,7 +62,7 @@ pub struct NoUser;
 
 impl UserState for NoUser {}
 
-/// What 调频 weighs a code's 重码 by (`TableLanguage`): [log_prob] is `words.logProb(text, prev2, prev)` after the
+/// What weighs a code's 重码 (`TableLanguage`): [log_prob] is `words.logProb(text, prev2, prev)` after the
 /// text before; [pick] the sentence models' choice among them (`reranker.pick`), None for the likeliest.
 pub struct Weighing<'l> {
     pub log_prob: &'l dyn Fn(&[u16]) -> f32,
@@ -125,8 +125,7 @@ impl<'s> Ranking<'s> {
             self.done = true;
             return;
         };
-        let blocked =
-            self.user.hidden(&self.code, &item.text) || (!item.in_table() && self.user.shared_blocked(&item.text));
+        let blocked = self.user.hidden(&self.code, &item.text) || self.user.shared_blocked(&item.text);
         if !blocked && self.seen.insert(item.text.clone()) {
             self.items.push(item);
         }
@@ -135,7 +134,7 @@ impl<'s> Ranking<'s> {
 
 /// How a table looks a code up (`TableSession`'s ranking): codes up to `noSortInputLength` first in table order,
 /// then the others shorter first; at equal length the table's own before outside words; 重码 weighed by the
-/// models with 调频. Ranked as with habits that learn nothing: picks, pins and the 调频 of use are not here.
+/// models. Ranked as with habits that learn nothing: picks and pins are not here.
 pub struct TableLookup<'d, 'a> {
     pub table: &'d TableDictionary<'a>,
     pub options: TableOptions,
@@ -220,7 +219,7 @@ impl<'d, 'a> TableLookup<'d, 'a> {
     }
 
     /// `rank`: [code]'s candidates ranked lazily, outside words after the table's own of equal length (only the
-    /// user's own where a lone entry would commit itself), blocked ones out. [weighing] with 调频 orders the 重码.
+    /// user's own where a lone entry would commit itself), blocked ones out. [weighing] orders the 重码.
     pub fn rank<'s>(&'s self, code: &[u16], user: &'s dyn UserState, weighing: Option<&Weighing>) -> Ranking<'s>
     where
         'd: 's,
@@ -267,7 +266,7 @@ impl<'d, 'a> TableLookup<'d, 'a> {
         own_first(&mut head, |at| found.spelt(at));
         let next = head.len();
         if reach > 0
-            && let Some(w) = weighing.filter(|_| o.order_by_use && !self.wild(code))
+            && let Some(w) = weighing.filter(|_| !self.wild(code))
         {
             self.weigh(code, &mut head, reach, &found, &hidden, w);
         }

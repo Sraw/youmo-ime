@@ -1,8 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A table typed by someone who knows every code (`table`), its slips read (`table-slips`), and the words it offers to
-//! remember (`table-offers`).
+//! A table typed by someone who knows every code (`table`) and its slips read (`table-slips`).
 
 use crate::args::Options;
 use crate::engine::{self, Models, Words, text_words};
@@ -17,11 +16,9 @@ use std::rc::Rc;
 use std::time::{Duration, Instant};
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::Touch;
-use youmo_engine::session::table_word_offers::{TableWordOffers, is_han_script};
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::table::{
     NoShared, SLIPS, SavedPhrases, SlipCosts, TableDictionary, TableLanguage, TableOptions, TableParts, TableSession,
-    table_code,
 };
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
@@ -45,14 +42,35 @@ fn preset(o: &Options) -> Result<(&str, TableOptions)> {
     Ok((name, of()))
 }
 
-fn dictionary(path: &str) -> Result<Rc<TableDictionary<'static>>> {
+pub fn dictionary(path: &str) -> Result<Rc<TableDictionary<'static>>> {
     Ok(Rc::new(TableDictionary::new(engine::table(path)?).or_else(|e| fail(format!("{path}: {e}")))?))
 }
 
 /// The texts of a set, each once.
-fn texts(samples: Vec<Sample>) -> Vec<String> {
+pub fn texts(samples: Vec<Sample>) -> Vec<String> {
     let mut seen = HashSet::new();
     samples.into_iter().map(|s| s.expected).filter(|t| seen.insert(t.clone())).collect()
+}
+
+/// [dictionary] typed with no one's habits, in its own order where [language] is None.
+pub fn session<'s>(
+    dictionary: &Rc<TableDictionary<'static>>,
+    options: &TableOptions,
+    language: Option<TableLanguage<'s>>,
+    slips: Option<SlipCosts>,
+) -> TableSession<'s> {
+    let parts = TableParts {
+        options: options.clone(),
+        pinyin: None,
+        saved: Rc::new(SavedPhrases::new(dictionary.clone(), Text::new(), None)),
+        shared: Rc::new(NoShared),
+        language,
+        clock: Clock::shared(),
+        phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
+        look_up_mode: Rc::new(Cell::new(false)),
+        slips,
+    };
+    TableSession::new(dictionary.clone(), parts)
 }
 
 /// How one code went: keys pressed, whether the word came first, whether it committed itself.
@@ -144,18 +162,7 @@ impl<'r> TableRun<'r> {
     }
 
     fn session<'s>(&self, language: Option<TableLanguage<'s>>, slips: Option<SlipCosts>) -> TableSession<'s> {
-        let parts = TableParts {
-            options: self.options.clone(),
-            pinyin: None,
-            saved: Rc::new(SavedPhrases::new(self.dictionary.clone(), Text::new(), None)),
-            shared: Rc::new(NoShared),
-            language,
-            clock: Clock::shared(),
-            phrases: PhraseBook::new(CustomPhrases::empty(), CustomPhrases::empty(), Box::new(|_| Ok(()))),
-            look_up_mode: Rc::new(Cell::new(false)),
-            slips,
-        };
-        TableSession::new(self.dictionary.clone(), parts)
+        session(&self.dictionary, &self.options, language, slips)
     }
 
     fn weighed(&self) -> Option<TableLanguage<'r>> {
@@ -339,10 +346,6 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let (_, options) = preset(o)?;
     if o.has("models") && !o.has("pinyin") {
         return usage("--models with --pinyin".into());
-    }
-    if o.has("pinyin") && !options.order_by_use {
-        // a table that does not order by use keeps its order whatever the text before
-        return usage("--pinyin with a preset that orders by use (常用的字词排前面)".into());
     }
     let texts = texts(sets::parse(&read(&operands[1])?)?);
     let mut run = TableRun::new(dictionary(&operands[0])?, options, None);
@@ -643,60 +646,4 @@ fn touched(units: &[Tapped]) -> Vec<String> {
         }
     }
     lines
-}
-
-/// `table-offers <pinyin.data> <set.tsv> <x.data>`: how often a table offers a word to remember when every character of a
-/// sentence is typed alone, a pause after each, and after its last alone; and how many names are offered whole.
-pub fn offers(operands: &[String], o: &Options) -> Result<i32> {
-    let data = engine::data(&operands[0])?;
-    let words = text_words(data, engine::index(data));
-    let boundaries = |text: &[u16]| words.boundaries(text);
-    let dictionary = dictionary(&operands[2])?;
-    let options = TableOptions::wubi();
-    let saved = SavedPhrases::new(dictionary.clone(), Text::new(), None);
-    let offer = |offers: &mut TableWordOffers| {
-        offers.offer(Some(&boundaries), &mut |text| table_code(&dictionary, &options, &saved, &|_, _| false, text))
-    };
-    let characters = |text: &str| text.chars().map(|c| u16s(c.encode_utf8(&mut [0; 4]))).collect::<Vec<Text>>();
-    let samples = sets::parse(&read(&operands[1])?)?;
-    let (mut positions, mut offered, mut at_end, mut offered_words) = (0, 0, 0, 0);
-    for sample in &samples {
-        let mut offers = TableWordOffers::new();
-        let mut han = 0;
-        let mut last = false;
-        for (c, text) in sample.expected.chars().zip(characters(&sample.expected)) {
-            offers.committed(&text);
-            if !is_han_script(c as u32) {
-                continue;
-            }
-            let made = offer(&mut offers);
-            positions += (han > 0) as usize;
-            han += 1;
-            last = made.is_some();
-            offered += last as usize;
-            offered_words += made.map_or(0, |m| m.words.len());
-        }
-        at_end += last as usize;
-    }
-    println!(
-        "offered after a character   {offered} of {positions} ({}), {offered_words} words",
-        percent(offered, positions.max(1), 1)
-    );
-    println!(
-        "offered at a sentence's end {at_end} of {} ({})",
-        samples.len(),
-        percent(at_end, samples.len().max(1), 1)
-    );
-    let names = o.get("names").map(read).transpose()?.unwrap_or_default();
-    let names: Vec<&str> = names.lines().map(str::trim).filter(|n| !n.is_empty()).collect();
-    if !names.is_empty() {
-        let whole = |name: &&&str| {
-            let mut offers = TableWordOffers::new();
-            characters(name).iter().for_each(|c| offers.committed(c));
-            offer(&mut offers).is_some_and(|o| o.words.iter().any(|w| lossy(&w.text) == ***name))
-        };
-        let n = names.iter().filter(whole).count();
-        println!("names offered whole         {n} of {} ({})", names.len(), percent(n, names.len(), 1));
-    }
-    Ok(0)
 }

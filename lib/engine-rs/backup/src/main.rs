@@ -16,6 +16,7 @@ use youmo_backup::{
 };
 use youmo_engine::learn::backup::{learn_backup, restore_stash};
 use youmo_engine::learn::record::LearnRecord;
+use youmo_engine::learn::state::ANY_PREV;
 
 type Res<T> = Result<T, Box<dyn Error>>;
 
@@ -69,9 +70,10 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
                 row("picked", text(&words.text), code.clone(), u.sum_from(i32::MIN) + older);
                 row("corrected", text(&words.text), code, corrections.sum_from(i32::MIN));
             }
-            LearnRecord::WordUseRow { text: t, reading, uses: u } => {
+            LearnRecord::WordUseRow { text: t, reading, uses: u, .. } => {
                 row("word", text(&t), text(&reading), u.sum_from(i32::MIN))
             }
+            LearnRecord::RunRow { text: t, uses: u, .. } => row("run", text(&t), String::new(), u.sum_from(i32::MIN)),
             LearnRecord::PairRow { prev, next, next_reading, count, .. } => {
                 row("pair", format!("{} {}", text(&prev), text(&next)), text(&next_reading), count)
             }
@@ -96,7 +98,8 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             }
             LearnRecord::MineRow { text: t, value } => row("mine", text(&t), text(&value.reading), value.how),
             LearnRecord::FirstRow { code, prev, value } => {
-                let code = format!("{}:{} {}", text(&code.kind), text(&code.keys), text(&prev));
+                let prev = if prev == ANY_PREV { "*".to_string() } else { text(&prev) };
+                let code = format!("{}:{} {}", text(&code.kind), text(&code.keys), prev);
                 row("first", value.first.map_or(String::new(), |w| text(&w.text)), code, value.set.len() as i32)
             }
             // an install's own days and batches, and what is not yet learned
@@ -106,6 +109,8 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::BatchRow { .. }
             | LearnRecord::PendingRow { .. }
             | LearnRecord::BarRow { .. }
+            | LearnRecord::FirstsMovedRow
+            | LearnRecord::BuriedRow { .. }
             | LearnRecord::Unknown { .. } => {}
             // the log's, in no snapshot
             LearnRecord::Commit(_)
@@ -126,7 +131,9 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::ImportBatch { .. }
             | LearnRecord::Imported { .. }
             | LearnRecord::ImportUndo { .. }
-            | LearnRecord::Absorbed { .. } => {}
+            | LearnRecord::Absorbed { .. }
+            | LearnRecord::FirstsMoved { .. }
+            | LearnRecord::RunTyped { .. } => {}
         }
     }
     for w in &b.added {

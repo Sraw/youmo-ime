@@ -583,6 +583,7 @@
     <string name="learning_why_first_here">在這個前文後面連著選過兩次</string>
     <string name="learning_why_across">你常改選它、最近用得多</string>
     <string name="learning_why_alone">你打過的詞，按聲母讀出</string>
+    <string name="learning_why_strokes">你打過的詞，按每個字的筆順認出來</string>
     <string name="learning_why_floored">在簡拼下改選過它</string>
     <string name="learning_why_lifted">這種鍵盤上打全時常選它</string>
     <string name="learning_why_mine">你的詞</string>
@@ -647,9 +648,9 @@
     <string name="learning_kind_strokes">筆畫查字</string>
     <string name="learning_clear_learned">清空學到的</string>
     <string name="learning_clear_learned_summary">學到的順序和次數；你的詞、固定、封鎖都留下</string>
-    <string name="learning_clear_learned_message">清掉：\n· 各處學到的順序、改選和使用次數，只上屏過一次的記錄\n· 前後搭配和學到的聯想\n· 英文的次數和排序\n· 表情和符號面板的「最近」\n\n留下：\n· 手動加的詞、固定、往後排、封鎖、不再聯想、英文裡不再自動改的詞\n· 你的詞（次數清零，仍是你的詞）\n· 匯入的詞（回到沒用過的樣子）\n· 碼表調頻學到的順序（到碼表設定裡恢復）\n\n自訂短語、常用詞、快速輸入不在這裡清，到它們自己的頁裡刪。這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
+    <string name="learning_clear_learned_message">清掉：\n· 各處學到的順序（碼表的也清）、改選和使用次數，只上屏過一次的記錄\n· 前後搭配和學到的聯想\n· 英文的次數和排序\n· 表情和符號面板的「最近」\n\n留下：\n· 手動加的詞、固定、往後排、封鎖、不再聯想、英文裡不再自動改的詞\n· 你的詞（次數清零，仍是你的詞）\n· 匯入的詞（回到沒用過的樣子）\n\n自訂短語、常用詞、快速輸入不在這裡清，到它們自己的頁裡刪。這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
     <string name="learning_clear_all">全部清空（回到剛裝好）</string>
-    <string name="learning_clear_all_message">回到剛裝好，清掉：\n· 各處學到的順序、改選和次數，前後搭配和學到的聯想\n· 英文的次數和排序，表情和符號面板的「最近」\n· 你的詞、手動加的詞、匯入的詞\n· 固定、往後排、封鎖、不再聯想、英文裡不再自動改的詞\n· 碼表調頻學到的順序\n\n留下：\n· 自訂短語（到「自訂短語」裡刪）\n· 常用詞（到「常用詞」裡刪）\n· 快速輸入的條目和順序（到「快速輸入」裡刪）\n\n這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
+    <string name="learning_clear_all_message">回到剛裝好，清掉：\n· 各處學到的順序（碼表的也清）、改選和次數，前後搭配和學到的聯想\n· 英文的次數和排序，表情和符號面板的「最近」\n· 你的詞、手動加的詞、匯入的詞\n· 固定、往後排、封鎖、不再聯想、英文裡不再自動改的詞\n\n留下：\n· 自訂短語（到「自訂短語」裡刪）\n· 常用詞（到「常用詞」裡刪）\n· 快速輸入的條目和順序（到「快速輸入」裡刪）\n\n這次安裝存的自動備份一併刪掉，清空以後不能再「退回還原前」；以前裝的、拷來的備份不動，還原它們會帶回清掉的。</string>
     <string name="learning_clear_do">清空</string>
     <string name="learning_sort_recent">最近學到的在前</string>
     <string name="learning_filter_unused">只看很久沒用的</string>
@@ -896,6 +897,7 @@
     <string name="handwriting_retired_moved">。輸入法列表裡已換成拼音</string>
     <string name="handwriting_retired_traditional">。手寫的字現在跟所在輸入法的簡繁走</string>
     <string name="key_handwriting_retired">鍵盤手寫已併入工具列的手寫按鈕，在鍵上劃已改為關</string>
+    <string name="order_changed">候選現在會按前文和你的選擇排。要某個字一直第一，長按它選固定首位。</string>
     <string name="shuangpin_scheme_retired">你用的%1$s雙拼已不再提供，已改成小鶴雙拼，可在雙拼設定裡換。</string>
     <string name="status_keyboard">鍵盤</string>
     <string name="learning_kind_shuangpin_keys18">雙拼 18 鍵</string>
@@ -1022,7 +1024,7 @@
     <string name="im_cangjie_roots">字根鍵盤</string>
     <string name="im_cangjie_roots_summary">字母鍵和輸入的碼顯示字根（日月金…），字母在角上</string>
     <string name="im_wubi_version">版本</string>
-    <string name="im_wubi_version_summary">五筆和五筆拼音共用。兩個版本學到的東西（記住的詞、調頻順序、按碼屏蔽）各記各的，換回來還在</string>
+    <string name="im_wubi_version_summary">五筆和五筆拼音共用。兩個版本學到的順序和按碼屏蔽各記各的，換回來還在；你的詞兩個版本都能打</string>
     <string name="im_wubi_version_86">86 版</string>
     <string name="im_wubi_version_98">98 版</string>
     <string name="im_wubi_version_98_needs_pack">98 版（需要文字包 v2）</string>
@@ -1033,12 +1035,6 @@
     <string name="im_wubi_key_labels_names">鍵名（王土大木工…）</string>
     <string name="im_wubi_key_labels_roots">全部字根（鍵盤高度緊湊時顯示鍵名）</string>
     <string name="key_confirm">確定</string>
-    <string name="im_order_by_use">調頻</string>
-    <string name="im_order_by_use_summary">候選按你的選擇排，你的詞也一起排。關著時碼表原有的字詞位置不變，適合靠位置盲打</string>
-    <string name="im_reset_table_order">恢復碼表順序</string>
-    <string name="im_reset_table_order_summary">忘掉調頻學到的順序，碼表原有的字詞回到碼表的位置。固定、封鎖不變</string>
-    <string name="im_reset_table_order_confirm">讓這個碼表的字詞回到碼表原有的順序？調頻學到的順序會忘掉。</string>
-    <string name="im_reset_table_order_done">已恢復碼表順序</string>
     <string name="im_word_hint">單詞提示</string>
     <string name="im_word_hint_summary">顯示以已打字母開頭的單詞，以及拼錯時的改正；關閉後按鍵直接上屏</string>
     <string name="im_auto_space">自動加空格</string>
@@ -2067,19 +2063,8 @@
     <string name="layout_finding_bottom_left">左下角通常是 %1$s（和 App 內建的一樣）</string>
     <string name="layout_finding_split_scaled">分體時這一行在「%2$s」有 %1$s 個鍵，不是 9 或 10 個，分不成左右兩半，只能整行縮小</string>
     <string name="layout_finding_scroll_tight">滑動列太擠：一項不到 20 dp，減少 show= 或加寬</string>
-    <string name="word_offer">要記住『%1$s』嗎？編碼 %2$s</string>
-    <string name="word_offer_mine">要記住『%1$s』嗎？</string>
-    <string name="word_offer_which">記住哪個？</string>
-    <string name="word_offer_said">可以記住：%1$s，%2$s編碼 %3$s</string>
-    <string name="word_remembered">記住了『%1$s』：%2$s %3$s</string>
-    <string name="word_offer_said_mine">可以記住：%1$s，記成你的詞</string>
-    <string name="word_remembered_mine">記住了『%1$s』，成了你的詞</string>
     <string name="im_space_picks_prediction">空格上屏聯想詞</string>
     <string name="im_space_picks_prediction_summary">聯想詞顯示時，按空格上屏第一個聯想詞。碼表自動上屏後緊接的空格、剛上屏後馬上按的空格，仍是空格</string>
-    <string name="im_offer_words">逐字打出後給出組詞</string>
-    <string name="im_offer_words_summary">一個字一個字打出 2～4 個字後停一下，鍵盤上方給出連起來的詞和它的編碼，點了才記住</string>
-    <string name="im_stroke_order_by_use_summary">候選按你的選擇排。關著時只按字詞常用程度和前面打的字排</string>
-    <string name="im_stroke_offer_words_summary">一個字一個字打出 2～4 個字後停一下，鍵盤上方給出連起來的詞，點了記成你的詞，拼音裡也能打</string>
     <string name="word_table_code_hint">碼表裡也能打這個詞，編碼按組詞規則自動算，不用填</string>
     <!-- the guide and the version intros (SetupActivity, IntroPages) -->
     <string name="guide_welcome_title">歡迎使用%1$s</string>

@@ -52,7 +52,7 @@ const UNDO_GONE: &str = "已经撤销不了了";
 const UNDO_FAILED: &str = "没撤销成：学到的词现在存不下";
 
 /// The app's wording (values-zh-rCN) by its resource's name; a plural's is its one Chinese form.
-pub(crate) const WORDS: [(&str, &str); 46] = [
+pub(crate) const WORDS: [(&str, &str); 47] = [
     ("learning_delete", "删除"),
     ("learning_forget", "忘掉学到的"),
     ("learning_block", "屏蔽"),
@@ -72,6 +72,7 @@ pub(crate) const WORDS: [(&str, &str); 46] = [
     ("learning_why_first_here", "在这个前文后面连着选过两次"),
     ("learning_why_across", "你常改选它、最近用得多"),
     ("learning_why_alone", "你打过的词，按声母读出"),
+    ("learning_why_strokes", "你打过的词，按每个字的笔顺认出来"),
     ("learning_why_floored", "在简拼下改选过它"),
     ("learning_why_lifted", "这种键盘上打全时常选它"),
     ("learning_why_mine", "你的词"),

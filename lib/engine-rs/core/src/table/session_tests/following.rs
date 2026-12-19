@@ -139,7 +139,7 @@ fn a_space_takes_what_is_drawn_first_once_it_has_been_up_a_moment() {
     ];
     let table = dictionary(&["g 个", "g 高"]);
     agree(rows.map(|(why, on, wait, (handled, commit))| {
-        let options = TableOptions { space_picks_prediction: on, order_by_use: false, ..TableOptions::wubi() };
+        let options = TableOptions { space_picks_prediction: on, ..TableOptions::wubi() };
         let mut t = Typist::new().session(&table, options);
         let shown = t.keys("g ");
         let drawn = (shown.space_picks, shown.space_marks, shown.space_picks_in);

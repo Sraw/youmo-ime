@@ -1,7 +1,7 @@
 //! The typist's host: the Rust host Android runs (`RustHost`), one input context always focused, what it tells
 //! gathered into the keyboard's [Reply]. Its large data is read where first needed, as Android's.
 
-use crate::typist::{CONTEXT, Level, OfferedWord, PackListener, Reply, WordOffer, offered};
+use crate::typist::{CONTEXT, Level, PackListener, Reply};
 use std::collections::HashMap;
 use std::io::ErrorKind;
 use std::os::unix::fs::FileExt;
@@ -259,13 +259,6 @@ impl Reply {
                     self.lead = lead;
                     self.lead_in = lead_in;
                 }
-                RsHostEvent::WordOffer { offer } => {
-                    self.word_offer =
-                        offer.map(|o| WordOffer { id: o.id, words: o.words.iter().map(offered).collect() });
-                }
-                RsHostEvent::WordRemembered { word } => {
-                    self.remembered = Some(OfferedWord { text: word.text.lossy(), code: word.code.lossy() });
-                }
                 RsHostEvent::Tip { text } => self.tip = text,
                 RsHostEvent::QuickPhraseAdd => self.add_phrase = true,
                 RsHostEvent::QuickPhraseUsed { entry, at } => files.phrase_used(entry.into(), at),
@@ -304,7 +297,6 @@ impl Reply {
             delete_before: 0,
             handed_back: false,
             cursor_back: 0,
-            remembered: None,
             tip: String::new(),
             add_phrase: false,
             ..self.clone()

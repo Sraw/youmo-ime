@@ -11,11 +11,10 @@ import {
 } from '../common/Phrases';
 import { readWhole } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
+import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
 // as iOS's: a phrase file is a few kilobytes, a big one picked by mistake is not read into the page
 const MAX_FILE = 8 * 1024 * 1024;
 
@@ -200,14 +199,14 @@ struct CustomPhrasesPage {
       .alignItems(HorizontalAlign.Start)
       .width('100%')
       if (this.error.length > 0) {
-        Text(this.error).fontSize(13).fontColor('#CF222E').id('phrase-error')
+        Text(this.error).fontSize(13).fontColor(RED).id('phrase-error')
       }
       Row({ space: 12 }) {
         if (this.at >= 0) {
-          Button('删除').backgroundColor('#CF222E').onClick(() => this.remove()).id('phrase-delete')
+          Button('删除').role(ButtonRole.ERROR).onClick(() => this.remove()).id('phrase-delete')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.editing = false).id('phrase-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.editing = false).id('phrase-cancel')
         Button('确定').onClick(() => this.done()).id('phrase-ok')
       }
       .width('100%')
@@ -226,21 +225,30 @@ struct CustomPhrasesPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.editing) {
-        Scroll() {
-          this.form()
+    Column() {
+      PageBar({ title: '自定义短语', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.editing) {
+          Scroll() {
+            this.form()
+          }
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
+        } else {
+          this.page()
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
-      } else {
-        this.page()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 
@@ -249,7 +257,7 @@ struct CustomPhrasesPage {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
         Row() {
-          Text('自定义短语').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
+          Blank()
           if (this.readable) {
             Text('导入').fontSize(15).fontColor(BLUE).margin({ right: 16 }).onClick(() => this.importFile())
               .id('phrases-import')
@@ -265,8 +273,8 @@ struct CustomPhrasesPage {
           Text(this.gone ? '自定义短语的文件不见了（可能被清理过），原来的短语读不回来；新建之前，键盘也先不用模糊音等设置。' :
             '没能读出自定义短语，这里先不显示也不保存，免得盖掉原来的。稍后重新打开这一页。')
             .fontSize(13)
-            .fontColor('#CF222E')
-            .backgroundColor('#FFEBE9')
+            .fontColor(RED)
+            .backgroundColor(DANGER_FILL)
             .padding(8)
             .borderRadius(6)
             .id('phrases-unreadable')
@@ -275,13 +283,16 @@ struct CustomPhrasesPage {
           }
         }
         if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的短语。')
+          Text('读不到和键盘共用的数据目录，键盘看不到这里的短语。')
             .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
+            .fontColor(HINT_TEXT)
+            .backgroundColor(HINT_FILL)
             .padding(8)
             .borderRadius(6)
             .id('phrases-no-group')
+        }
+        if (this.readable && this.list.length === 0) {
+          EmptyState({ icon: $r('sys.symbol.text_and_plus'), title: '还没有自定义短语', hint: '添加一条：打一个缩写，出一段话，比如 dz 出你的地址' }).id('phrases-empty')
         }
         List() {
           ForEach(this.list, (p: PhraseItem, i: number) => {
@@ -307,7 +318,7 @@ struct CustomPhrasesPage {
             .id(`phrase-${i}`)
           }, (p: PhraseItem, i: number) => `${i}:${p.key},${p.order}=${p.value}`)
         }
-        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('phrases-list')
       }

@@ -163,7 +163,7 @@ export class KeyboardHarness {
   private downs: number[] = [];
   private closed: boolean = false;
 
-  // the clock goes in first: what the keyboard makes from here on (WordOffers in resetForTests too) times by it
+  // the clock goes in first: what the keyboard makes from here on times by it
   private constructor() {
     this.clock.install(heardRun);
     afterCase(() => this.close());
@@ -444,9 +444,7 @@ export class KeyboardHarness {
   }
 
   /**
-   * The field stopped, the monitors and the clock put back; again is nothing. A case's end closes it too. Typing's word
-   * offers keep this clock till the next [typing]'s resetForTests, and only cases through [typing] reach them.
-   */
+   * The field stopped, the monitors and the clock put back; again is nothing. A case's end closes it too. */
   close(): void {
     if (this.closed) {
       return;

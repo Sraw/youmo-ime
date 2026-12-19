@@ -59,7 +59,6 @@ pub const TOP_ON_NEXT: &str = "TopOnNext";
 pub const HINT: &str = "Hint";
 pub const ORDER_POLICY: &str = "OrderPolicy";
 pub const KEY_LABELS: &str = "KeyLabels";
-pub const OFFER_WORDS: &str = "OfferWords";
 /// `TableSettings.ORDER_BY_USE`: 调频 on (Fast orders by use too).
 pub const ORDER_BY_USE: &str = "Freq";
 
@@ -206,6 +205,8 @@ pub struct EngineOptions {
     tables: Vec<(&'static str, usize)>,
     values: HashMap<String, String>,
     scheme_migrated: Option<Outcome>,
+    /// Not the user's, which are not read (yet): [EngineSettings::stand_in].
+    pub stand_in: bool,
 }
 
 impl Default for EngineOptions {
@@ -218,15 +219,14 @@ impl EngineOptions {
     pub fn new() -> Self {
         let names = |n: &[&'static str]| Kind::Names(n.to_vec());
         let page_size = PAGE_SIZE_DEFAULT.to_string();
+        // 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by, and to tell whom it was off
         let order_policy = opt(ORDER_POLICY, names(&[NO_ORDER, "Freq", "Fast"]), NO_ORDER);
-        let offer_words = opt(OFFER_WORDS, Kind::Flag, TRUE);
         // libime table's keys; the engine orders by use alike for Freq and Fast
         let table_options = vec![
             opt(AUTO_SELECT, Kind::Flag, TRUE),
             opt(TOP_ON_NEXT, Kind::Flag, TRUE),
             opt(HINT, Kind::Flag, TRUE),
             order_policy.clone(),
-            offer_words.clone(),
         ];
         let mut fuzzy = vec![opt(TYPOS, Kind::Flag, TRUE)];
         fuzzy.extend(FUZZY_KEYS.iter().map(|k| opt(k, Kind::Flag, FALSE)));
@@ -282,10 +282,11 @@ impl EngineOptions {
         tables.push((im::STROKE, entries.len()));
         entries.push(Entry::Group(Group {
             key: STROKE_GROUP,
-            options: vec![order_policy, offer_words],
+            options: vec![order_policy],
             defaults: vec![(ORDER_POLICY, ORDER_BY_USE.to_string())],
         }));
-        let mut options = EngineOptions { entries, tables, values: HashMap::new(), scheme_migrated: None };
+        let mut options =
+            EngineOptions { entries, tables, values: HashMap::new(), scheme_migrated: None, stand_in: false };
         options.reset();
         options
     }
@@ -444,7 +445,6 @@ impl EngineOptions {
                     hint: at(HINT).map(|v| v == TRUE),
                     order_by_use: Some(at(ORDER_POLICY).expect("every table's") != NO_ORDER),
                     key_labels: at(KEY_LABELS).map(str::to_string),
-                    offer_words: Some(at(OFFER_WORDS) == Some(TRUE)),
                 },
             );
         }
@@ -475,6 +475,7 @@ impl EngineOptions {
             stroke_mode: StrokeMode::of(self.value(STROKE_MODE)),
             aux_code: AuxScheme::of(self.value(AUX_CODE)),
             wubi98: self.value(WUBI_VERSION) == WUBI_98,
+            stand_in: self.stand_in,
             ..EngineSettings::default()
         }
     }
@@ -600,19 +601,18 @@ mod tests {
             (5, ModelLevel::Low, vec![Fuzzy::LN], false)
         );
         assert!(s.space_picks_prediction && !settings_of("").space_picks_prediction);
-        let t = |auto_select: Option<bool>, hint, by_use, labels: Option<&str>, offer| TableSettings {
+        let t = |auto_select: Option<bool>, hint, by_use, labels: Option<&str>| TableSettings {
             auto_select,
             top_on_next: auto_select,
             hint,
             order_by_use: Some(by_use),
             key_labels: labels.map(str::to_string),
-            offer_words: Some(offer),
         };
-        assert_eq!(s.tables["Wubi"], t(Some(true), Some(false), true, Some("None"), false));
+        assert_eq!(s.tables["Wubi"], t(Some(true), Some(false), true, Some("None")));
         let groups: Vec<&str> = s.tables.keys().map(String::as_str).collect();
         assert_eq!(groups, ["Cangjie", "Erbi", "Stroke", "Wubi", "WubiPinyin", "Ziranma"]);
-        assert_eq!(s.tables[STROKE_GROUP], t(None, None, true, None, true));
-        assert_eq!(s.tables["Cangjie"], t(Some(true), Some(false), false, Some("Names"), true));
+        assert_eq!(s.tables[STROKE_GROUP], t(None, None, true, None));
+        assert_eq!(s.tables["Cangjie"], t(Some(true), Some(false), false, Some("Names")));
         assert_eq!(s.tables["Erbi"].key_labels, None);
         assert_eq!(settings_of("[Wubi]\nOrderPolicy=Fast\n").tables["Wubi"].order_by_use, Some(true));
         assert_eq!(settings_of("[Wubi]\nOrderPolicy=Sometimes\n").tables["Wubi"].order_by_use, Some(false));

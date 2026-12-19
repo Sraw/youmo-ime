@@ -5,15 +5,15 @@
 
 use crate::small::*;
 use youmo_engine::learn::control::learning_op::{
-    BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem,
+    BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
-use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
-use youmo_engine::runtime::keyboard::{REMEMBER, STROKE_KEYS, STROKE_ZERO, event};
+use youmo_engine::runtime::keyboard::{STROKE_KEYS, STROKE_ZERO, event};
 use youmo_engine::runtime::settings::EngineSettings;
-use youmo_engine::session::{Action, Context};
+use youmo_engine::runtime::{Engines, UserWordKind};
+use youmo_engine::session::Context;
 use youmo_engine::text::u16s;
 
 fn blocked(e: &mut Engines<'_>) -> Vec<ListedItem> {
@@ -95,28 +95,87 @@ fn the_screens_zero_ends_the_input_each_parts_first_going_in_before_it() {
 }
 
 #[test]
-fn a_word_remembered_is_the_users_and_its_undo_takes_it_back_even_after_a_switch() {
+fn a_word_typed_split_is_the_users_at_once_and_pinyin_types_it_one_typed_a_character_at_a_time_is_not() {
+    for (split, mine) in [(true, true), (false, false)] {
+        let disk = Disk::new();
+        let mut w = World::new().on(disk.files());
+        w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
+        w.run(|e| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            if split {
+                e.keys(STROKE, "zphzsh'hshnpn");
+                assert_eq!(e.pick(STROKE, "好拟"), "好拟");
+            } else {
+                e.keys(STROKE, "zphzsh");
+                assert_eq!(e.pick(STROKE, "好"), "好");
+                e.keys(STROKE, "hshnpn");
+                assert_eq!(e.pick(STROKE, "拟"), "拟");
+            }
+            // recalled by 分词 either way, the last typed apart too; 好拟 is in no dictionary
+            e.keys(STROKE, "zp'h");
+            assert!(e.listed(STROKE).contains(&"好拟".to_string()), "split: {split}");
+            e.reset(STROKE);
+            // the model has it too, so it is listed and the tables type it
+            let learned = e.user_words(UserWordKind::Learned);
+            assert_eq!(learned.iter().any(|w| text(&w.text) == "好拟"), mine, "split: {split}");
+            e.reset(PINYIN);
+            e.keys(PINYIN, "haoni");
+            let at = e.at(PINYIN, "好拟");
+            let LearningResult::Menu(menu) = e.act(PINYIN, CandidateAct::Menu, at, "好拟") else { panic!() };
+            assert_eq!(menu.kind == WordKind::Mine, mine, "split: {split}: {menu:?}");
+        });
+    }
+}
+
+// @Uat("TBL-105")
+#[test]
+fn a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by() {
     let disk = Disk::new();
     let mut w = World::new().on(disk.files());
     w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
     w.run(|e| {
+        let shown = |e: &mut Engines<'_>, im: &str, keys: &str, text: &str| {
+            let found = e.afresh(im, keys).contains(&text.to_string());
+            e.reset(im);
+            found
+        };
+        let learn = |e: &mut Engines<'_>| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            e.keys(STROKE, "zphzsh'hshnpn");
+            e.pick(STROKE, "好拟");
+            e.reset(STROKE);
+        };
+        let learned = |e: &mut Engines<'_>| e.words(UserWordKind::Learned).contains(&"好拟".to_string());
+        learn(e);
+        assert!(learned(e));
+        // offered and done under strokes it was not typed by
+        e.keys(STROKE, "z'h");
+        let at = e.at(STROKE, "好拟");
+        let LearningResult::Menu(menu) = e.act(STROKE, CandidateAct::Menu, at, "好拟") else { panic!() };
+        assert!(menu.items.contains(&MenuItem::Delete) && menu.scope == BlockScope::Everywhere, "{menu:?}");
+        let LearningResult::Done(undo) = e.act(STROKE, CandidateAct::Delete, at, "好拟") else { panic!() };
         e.reset(STROKE);
-        e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
-        e.keys(STROKE, "zphzsh");
-        assert_eq!(e.pick(STROKE, "好"), "好");
-        e.keys(STROKE, "hshnpn");
-        let at = e.at(STROKE, "拟");
-        let offer = e.press(STROKE, event::PICK, at).word_offer.expect("offered");
-        assert_eq!(offer.words.iter().map(|w| text(&w.text)).collect::<Vec<_>>(), ["好拟"]);
-        e.sent(STROKE, REMEMBER, &Action::OfferShown(offer.id));
-        let tap = Action::Remember { id: offer.id, index: 0, before: u16s("好拟") };
-        assert_eq!(e.sent(STROKE, REMEMBER, &tap).remembered.map(|r| text(&r.text)), Some("好拟".into()));
-        let mine = |e: &mut Engines<'_>| e.all_user_words().iter().any(|w| w.text == u16s("好拟"));
-        assert!(mine(e));
-        assert!(e.afresh(PINYIN, "haoni").contains(&"好拟".to_string()));
-        e.reset(PINYIN);
-        e.sent(PINYIN, REMEMBER, &Action::Unremember { text: u16s("好拟"), code: offer.words[0].code.clone() });
-        assert!(!mine(e));
+        assert!(!learned(e));
+        e.apply(Some(STROKE), &LearningOp::Undo(undo));
+        assert!(learned(e));
+        e.keys(STROKE, "z'h");
+        let at = e.at(STROKE, "好拟");
+        e.act(STROKE, CandidateAct::Delete, at, "好拟");
+        learn(e);
+        assert!(!learned(e), "a word deleted is not learned back");
+
+        assert!(shown(e, STROKE, "p'z", "你好") && shown(e, PINYIN, "nihao", "你好"));
+        e.keys(STROKE, "psn'zph");
+        let at = e.at(STROKE, "你好");
+        let LearningResult::Done(undo) = e.act(STROKE, CandidateAct::Block, at, "你好") else { panic!() };
+        e.reset(STROKE);
+        assert_eq!(e.words(UserWordKind::Blocked), ["你好"]);
+        assert!(blocked(e).is_empty());
+        assert!(!shown(e, STROKE, "p'z", "你好") && !shown(e, PINYIN, "nihao", "你好"));
+        e.apply(Some(STROKE), &LearningOp::Undo(undo));
+        assert!(shown(e, STROKE, "p'z", "你好") && shown(e, PINYIN, "nihao", "你好"));
     });
 }
 
@@ -134,6 +193,124 @@ fn enter_passed_on_to_the_app_drops_what_was_committed_before() {
                 e.press(PINYIN, event::ENTER, 0);
             }
             assert_eq!(listed(&e.keys(PINYIN, "ni")), want, "Enter: {enter}");
+        });
+    }
+}
+
+/// Ten words a 木 begins are the lexicon's, 木甲 on by their frequency; four characters more that it does not follow, and
+/// 木辰 so rare that its characters apart are likelier.
+fn ten_words() -> World {
+    let mut data = Pinyin::new().word("木", -2.0, "mu");
+    let (firsts, others) = ("甲乙丙丁戊己庚辛壬癸", "子丑寅卯辰");
+    let mut orders = vec![("木".to_string(), "hspn".to_string())];
+    for (i, c) in firsts.chars().chain(others.chars()).enumerate() {
+        data = data.word(&c.to_string(), -3.0, "jia");
+        orders.push((c.to_string(), format!("s{}", "h".repeat(i + 1))));
+        if i < 10 || c == '辰' {
+            let p = if c == '辰' { -9.0 } else { -3.0 - i as f32 / 10.0 };
+            data = data.word(&format!("木{c}"), p, "mu jia");
+        }
+    }
+    let mut w = World::of(data.word("丙丁", -4.0, "jia jia").after("卯", "丙丁", -0.5));
+    let orders: Vec<(&str, &str)> = orders.iter().map(|(c, o)| (&c[..], &o[..])).collect();
+    w.put(files::STROKE_DATA, strokes(&orders));
+    w
+}
+
+fn typed_apart(e: &mut Engines<'_>, word: &str) {
+    e.reset(STROKE);
+    e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+    for c in word.chars() {
+        e.keys(STROKE, if c == '木' { "h" } else { "s" });
+        assert_eq!(e.pick(STROKE, &c.to_string()), c.to_string());
+    }
+    e.reset(STROKE);
+}
+
+// @Uat("TBL-107")
+#[test]
+fn recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_next_four() {
+    ten_words().run(|e| {
+        for word in ["木子", "木丑", "木寅", "木卯"] {
+            typed_apart(e, word);
+        }
+        let places = |e: &mut Engines<'_>| {
+            let shown = e.afresh(STROKE, "h's").concat();
+            e.reset(STROKE);
+            shown.replace('木', "")[..13 * 3].to_string()
+        };
+        assert_eq!(places(e), "甲乙丙丁戊卯己庚辛壬寅丑子");
+        e.afresh(STROKE, "h's");
+        e.pick(STROKE, "木丑");
+        e.reset(STROKE);
+        assert_eq!(places(e), "丑甲乙丙丁戊卯己庚辛壬寅子", "picked: the user's own");
+    });
+}
+
+#[test]
+fn of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too() {
+    let disk = Disk::new();
+    let w = ten_words().on(disk.files());
+    w.run(|e| ["木子", "木丑"].iter().for_each(|word| typed_apart(e, word)));
+    // picked whole, 丑's use as one typed apart before
+    w.run(|e| {
+        for word in ["木卯", "木寅"] {
+            e.afresh(STROKE, "h's");
+            assert_eq!(e.pick(STROKE, word), word);
+            e.reset(STROKE);
+        }
+    });
+    for day in 0..3 {
+        w.run(|e| {
+            let shown = e.afresh(STROKE, "h's");
+            assert_eq!(shown[..2], ["木寅", "木卯"], "day {day}");
+            let at = |text: &str| shown.iter().position(|t| t == text);
+            assert_eq!((at("木丑"), at("木子")), (Some(7), Some(12)), "day {day}: {shown:?}");
+            e.reset(STROKE);
+            // the day's first commit folds the days before
+            e.keys(PINYIN, "mu");
+            e.pick(PINYIN, "木");
+        });
+        w.now.0.fetch_add(DAY, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+#[test]
+fn a_word_the_lexicon_has_keeps_its_place_though_typed_a_character_at_a_time() {
+    ten_words().run(|e| {
+        let at = |e: &mut Engines<'_>| {
+            let shown = e.afresh(STROKE, "h's");
+            e.reset(STROKE);
+            shown.iter().position(|t| t == "木辰")
+        };
+        let before = at(e);
+        typed_apart(e, "木辰");
+        assert_eq!((before, at(e)), (Some(10), Some(10)));
+    });
+}
+
+// @Uat("TBL-106")
+#[test]
+fn a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character() {
+    for (erased, recalled) in [(0, true), (2, true), (3, false), (4, false)] {
+        ten_words().run(|e| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
+            for (key, c) in [("h", "木"), ("s", "卯")] {
+                e.keys(STROKE, key);
+                assert_eq!(e.pick(STROKE, c), c);
+            }
+            assert_eq!(e.pick(STROKE, "丙丁"), "丙丁", "联想");
+            let field = Context { after: Some(Vec::new()), ..Context::of(u16s("木卯丙丁")) };
+            e.context(STROKE, &field, true);
+            for _ in 0..erased {
+                e.on_event(STROKE, event::BACKSPACE, 0, true, None);
+            }
+            // deletions are settled by the next action
+            e.reset(STROKE);
+            let shown = e.afresh(STROKE, "h's");
+            // recalled after five of the lexicon's, else made of the two characters after them all
+            assert_eq!(shown[5] == "木卯", recalled, "erased {erased}: {shown:?}");
         });
     }
 }

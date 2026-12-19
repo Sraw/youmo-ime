@@ -18,8 +18,10 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withTimeout
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.user.RareChoice
 import org.fcitx.fcitx5.android.host.HostEvent
+import org.fcitx.fcitx5.android.input.KeyboardPerfBaselineTest.Companion.host
 import org.fcitx.fcitx5.android.input.KeyboardPerfBaselineTest.Companion.imePkg
 import org.fcitx.fcitx5.android.input.KeyboardPerfBaselineTest.Companion.instrumentation
 import org.fcitx.fcitx5.android.input.KeyboardPerfBaselineTest.Companion.shell
@@ -29,7 +31,7 @@ import java.util.concurrent.ConcurrentLinkedQueue
 /*
  * The engine end to end (rust-p4-android.md §6.1, §6.2): a key's lift to the host's next candidates, the Rust
  * engine's (the column says RUST, as runs before told the engine). `perfOnly=engine`: whole
- * sentences of pinyin-chat typed key by key, then the process's memory and CPU; `cold`: the host started by this
+ * sentences of pinyin-chat typed key by key, then the process's memory and CPU, then codes of 五笔 and 笔画; `cold`: the host started by this
  * process's first connection to READY, then the first key; `g12`: 生僻字屏蔽 on, a few keys, and the provider's `get`.
  */
 
@@ -132,7 +134,46 @@ internal fun KeyboardPerfBaselineTest.engineRows() {
     // the mappings apart: the blobs mapped, not copied, show under .so and other mmap
     shell("dumpsys meminfo ${Process.myPid()}").lines().filter { l -> MEMINFO_ROWS.any { l.trimStart().startsWith(it) } }
         .forEach { log("engine\tmeminfo\t$engine\t${it.trim().replace(Regex("\\s+"), " ")}") }
+    tableRows()
 }
+
+/** 五笔's and 笔画's lines: [runs] codes typed, each committed with space (the test's putBack restores the input methods). */
+private fun KeyboardPerfBaselineTest.tableRows() {
+    host { setEnabledIme((enabledIme().map { it.uniqueName } + InputMethodCatalog.WUBI + InputMethodCatalog.STROKE).distinct().toTypedArray()) }
+    codeRow(InputMethodCatalog.WUBI, "五笔", WUBI_CODES)
+    codeRow(InputMethodCatalog.STROKE, "笔画", STROKE_CODES)
+}
+
+private fun KeyboardPerfBaselineTest.codeRow(im: String, name: String, codes: List<String>) {
+    host { activateIme(im) }
+    settle()
+    val at = codes.flatMap { it.toList() }.distinct().associateWith { keyAt(onKeyboard().text("$it")) }
+    val space = keyAt(onKeyboard().res(imePkg, "button_space"))
+    val every = ArrayList<Double>()
+    val commit = ArrayList<Double>()
+    var missed = 0
+    CandidateTimes().use { times ->
+        repeat(WARM_SENTENCES + runs) { n ->
+            val keys = codes[n % codes.size].map { c -> tapToCandidates(times, at.getValue(c)).also { SystemClock.sleep(KEY_GAP_MS) } }
+            val committed = tapToCandidates(times, space)
+            settle()
+            times.clear()
+            if (n < WARM_SENTENCES) return@repeat
+            missed += keys.count { it == null } + if (committed == null) 1 else 0
+            every += keys.filterNotNull()
+            committed?.let { commit += it }
+        }
+    }
+    scenario.onActivity { it.field.setText("") }
+    log("engine\t$name, every key\t$ENGINE_IN_USE\t${line(every)}\tmissed $missed")
+    log("engine\t$name, space's commit\t$ENGINE_IN_USE\t${line(commit)}")
+}
+
+// 我们 中国 工作 你好 什么 时间 今天 知道 可以 没有 问题 学习, three keys of each: the fourth may commit it
+private val WUBI_CODES = listOf("trw", "khl", "aaw", "wqv", "wft", "jfu", "wyg", "tdu", "skn", "imd", "ukj", "ipn")
+
+// 我 你 好 是 有 在 来 中 他 的
+private val STROKE_CODES = listOf("丿一丨乛", "丿丨丿乛", "乛丿一乛", "丨乛一一", "一丿丨乛", "一丿丨一", "一丶丿一", "丨乛一丨", "丿丨乛丨", "丿丨乛一")
 
 private val MEMINFO_ROWS = listOf("Native Heap", "Dalvik Heap", ".so mmap", ".dex mmap", "Other mmap", "TOTAL PSS", "TOTAL")
 

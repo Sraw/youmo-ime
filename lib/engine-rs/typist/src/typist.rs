@@ -22,7 +22,7 @@ use youmo_engine::learn::record::kinds;
 use youmo_engine::phrase::{CustomPhrases, Phrase};
 use youmo_engine::pinyin::{Fuzzy, NineKeyLetters, ZhuyinKeys};
 use youmo_engine::runtime::assets::files::PINYIN_DATA;
-use youmo_engine::runtime::keyboard::{GLIDE, INK, REMEMBER, event};
+use youmo_engine::runtime::keyboard::{GLIDE, INK, event};
 use youmo_engine::runtime::learning_ops::shown_keys;
 use youmo_engine::runtime::settings::ModelLevel;
 use youmo_engine::runtime::shelf::{self, TABLE_DIR};
@@ -33,8 +33,8 @@ use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsGlideKey, RsGlidePath,
-    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsOfferedWord,
-    RsPlatformFacts, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
+    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsPlatformFacts,
+    RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -317,11 +317,6 @@ pub struct Reply {
     /// One per code point of each of [candidates] (候选词注音, or a hint's reading), empty for none; none at all when no
     /// candidate has any.
     pub readings: Vec<Vec<String>>,
-    /// A table's or 笔画's words to remember, characters just typed one at a time: shown after a pause, then
-    /// [Typist::offer_shown] and, tapped, [Typist::remember]. None withdraws the last.
-    pub word_offer: Option<WordOffer>,
-    /// The word just remembered, told with 撤销 ([Typist::unremember]).
-    pub remembered: Option<OfferedWord>,
     /// Characters the cursor goes back by once [commit] is in: between a pair typed together.
     pub cursor_back: i32,
     /// Before [preedit] on the code row: quick input's or Unicode input's name and hint, a table's 拼.
@@ -347,23 +342,6 @@ pub struct Reply {
     /// The candidate bar's 形: shown, and lit (an aux code being typed).
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
-}
-
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct WordOffer {
-    pub id: i32,
-    pub words: Vec<OfferedWord>,
-}
-
-/// [code]: what a table types it by; 笔画's is a reading no one typed, not to be shown.
-#[derive(Clone, Debug, PartialEq, Eq)]
-pub struct OfferedWord {
-    pub text: String,
-    pub code: String,
-}
-
-pub(crate) fn offered(w: &RsOfferedWord) -> OfferedWord {
-    OfferedWord { text: w.text.lossy(), code: w.code.lossy() }
 }
 
 /// The nine keys' [digit] as the engine reads it while typing pinyin by them (a plain digit picks a candidate).
@@ -666,7 +644,7 @@ impl Typist {
             cleared: None,
             nine: Mutex::default(),
         };
-        typist.set_options("HIGH", &[]).map_err(failed)?;
+        typist.configure("HIGH", &[], true).map_err(failed)?;
         typist.tell_habits(true).map_err(failed)?;
         for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
             typist.told([Ok(out)]).map_err(failed)?;
@@ -689,7 +667,7 @@ impl Typist {
     /// Which sentence models run by the settings' names: `LOW` none, `MEDIUM` the small one, `HIGH` the large one too
     /// where the small is unsure; every other setting Android's default, so no 模糊音 pairs.
     pub fn set_model_level(&self, level: &str) -> Result<(), String> {
-        self.set_options(level, &[])
+        self.configure(level, &[], true)
     }
 
     /// [level] as [Typist::set_model_level], and [fuzzy] the 模糊音 pairs read as one by the engine's names
@@ -699,14 +677,20 @@ impl Typist {
             return Err(format!("no such fuzzy pair: {bad}"));
         }
         let on: Vec<_> = fuzzy.iter().map(|f| (format!("{FUZZY}/{f}"), TRUE.to_string())).collect();
-        self.set_options(level, &on)
+        self.configure(level, &on, true)
     }
 
     /// The engine's settings by the settings schema's keys (its `Store::Engine`: `ShuangpinProfile`, `WubiVersion`,
     /// `Wubi/Hint`, `Fuzzy/L_N`, `EnglishSuggest`, …), a flag `True` or `False`; each one not in [options] Android's
     /// default. [level] (as [Typist::set_model_level]) is what `ModelLevel` `Auto` stands for. One whose key or value is
-    /// not the schema's (a later version's) is the default and logged, the others set.
+    /// not the schema's (a later version's) is the default and logged, the others set. All of them the user's as stored:
+    /// 0.7.3's table firsts move by their `OrderPolicy`, once.
     pub fn set_options(&self, level: &str, options: &[(String, String)]) -> Result<(), String> {
+        self.configure(level, options, false)
+    }
+
+    // [stand_in]: not the user's, or not all of them
+    fn configure(&self, level: &str, options: &[(String, String)], stand_in: bool) -> Result<(), String> {
         let auto = match level {
             "LOW" => ModelLevel::Low,
             "MEDIUM" => ModelLevel::Medium,
@@ -730,7 +714,7 @@ impl Typist {
             set.at(MODEL_LEVEL).value = auto.key().to_string();
             read.set_page(im::PINYIN, &set);
         }
-        let out = self.host.configure(self.time(), read.text()).map_err(|e| describe(&e))?;
+        let out = self.host.configure(self.time(), read.text(), stand_in).map_err(|e| describe(&e))?;
         let Some(taken) = &out.settings else { return Err("the engine did not take the settings".into()) };
         self.wubi98.store(taken.wubi98, Ordering::Relaxed);
         self.told([Ok(out)]).map(|_| ())
@@ -895,25 +879,6 @@ impl Typist {
             .context(self.time(), im, Utf16::from(before), learning, true, false, None, false, false)
             .map(|_| ())
             .map_err(|e| describe(&e))
-    }
-
-    /// The [index]th word of the offer [id] remembered; [before]: the text before the cursor, as [Typist::field]'s.
-    pub fn remember(&mut self, id: i32, index: i32, before: &str) -> Result<Reply, String> {
-        self.carried(RsAction::Remember { id, index, before: Utf16::from(before) })
-    }
-
-    /// 撤销 of the word just remembered, in the input method it was.
-    pub fn unremember(&mut self, text: &str, code: &str) -> Result<Reply, String> {
-        self.carried(RsAction::Unremember { text: Utf16::from(text), code: Utf16::from(code) })
-    }
-
-    /// The offer [id] stayed up long enough to read: left, it is not made again in this field.
-    pub fn offer_shown(&mut self, id: i32) -> Result<Reply, String> {
-        self.carried(RsAction::OfferShown { id })
-    }
-
-    fn carried(&mut self, action: RsAction) -> Result<Reply, String> {
-        self.press(KeySyms::from_unicode(REMEMBER), Some(action))
     }
 
     // the host's key for [sym], a screen key's press
@@ -1124,6 +1089,20 @@ impl Typist {
     pub fn drop_predictions(&mut self) -> Result<Reply, String> {
         let dropped = self.host.drop_predictions(self.time());
         self.told([dropped])
+    }
+
+    /// Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
+    /// upgrade from 0.7.3 ([HostCore::take_order_notice]): asked as a keyboard shows or its input method changes.
+    pub fn take_order_notice(&mut self, learning: bool) -> Result<bool, String> {
+        self.capabilities(learning)?;
+        let asked = self.host.order_notice_due(self.time()).map_err(|e| describe(&e))?;
+        let due = asked.answer;
+        self.told([Ok(asked)])?;
+        if due {
+            let said = self.host.order_notice_told(self.time()).map_err(|e| describe(&e))?;
+            self.told([Ok(said)])?;
+        }
+        Ok(due)
     }
 
     /// 清除 of what is typed; whether [Typist::retype] can type it again.

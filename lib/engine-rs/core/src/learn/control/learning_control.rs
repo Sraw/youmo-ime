@@ -248,6 +248,7 @@ impl LearningControl {
         // a rewrite sure to fail must not delete backups first
         log.check_rewrites()?;
         locked(&self.acts).last = None;
+        log.clear_beside(false)?;
         invalidate(cut);
         // nothing to take out still clears a session's kept span and what the disk refused
         if !log.rewrite(&mut |bytes, out| log_rewrites::clear_since(bytes, cut, out))? && !log.drop_unwritten()? {
@@ -271,6 +272,9 @@ impl LearningControl {
         // as [clear_recent]: nothing deleted for a rewrite sure to fail
         log.check_open()?;
         locked(&self.acts).last = None;
+        if log.takes_rewrites() {
+            log.clear_beside(all)?;
+        }
         // in memory there are no backups either
         if log.on_disk() {
             invalidate(ALL);

@@ -4,6 +4,7 @@
 use super::{ModelWords, StrokeKeys, Strokes, float_to_int_bits, java_compare};
 use crate::data::{NO_WORD, PinyinData, Vocabulary, WordIndex, java_max};
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch};
+use crate::text::{code_point_count, code_points};
 use std::cell::OnceCell;
 use std::collections::HashSet;
 use std::ops::Range;
@@ -305,11 +306,10 @@ impl<'s, 'a> StrokeWords<'s, 'a> {
 
     /// `matches`: whether [word]'s characters start with [parts] in turn, as [find] has it: for the user's words.
     pub fn matches(&self, word: &[u16], parts: &[Vec<u16>]) -> bool {
-        word.len() == parts.len()
-            && word
-                .iter()
+        code_point_count(word) == parts.len()
+            && code_points(word)
                 .zip(parts)
-                .all(|(&c, p)| p.is_empty() || self.strokes.matches(c as i32, p, StrokeKeys::WILDCARD, false))
+                .all(|(c, p)| p.is_empty() || self.strokes.matches(c as i32, p, StrokeKeys::WILDCARD, false))
     }
 }
 

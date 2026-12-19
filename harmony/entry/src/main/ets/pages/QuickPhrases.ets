@@ -10,12 +10,10 @@ import {
 } from '../common/QuickPhrases';
 import { readWhole } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
+import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 // a picked file past it is none of ours
 const MAX_FILE = 32 * 1024 * 1024;
 
@@ -345,10 +343,10 @@ struct QuickPhrasesPage {
       }
       Row({ space: 12 }) {
         if (this.old !== undefined) {
-          Button('删除').backgroundColor(RED).onClick(() => this.remove()).id('quick-delete')
+          Button('删除').role(ButtonRole.ERROR).onClick(() => this.remove()).id('quick-delete')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.leave()).id('quick-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.leave()).id('quick-cancel')
         Button('确定').onClick(() => this.save()).id('quick-ok')
       }
       .width('100%')
@@ -369,10 +367,10 @@ struct QuickPhrasesPage {
       }
       Row({ space: 12 }) {
         if (this.naming !== '') {
-          Button('删除目录').backgroundColor(RED).onClick(() => this.deleteFolder(this.naming ?? '')).id('quick-folder-delete')
+          Button('删除目录').role(ButtonRole.ERROR).onClick(() => this.deleteFolder(this.naming ?? '')).id('quick-folder-delete')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => {
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => {
           this.naming = undefined;
         })
         Button('确定').onClick(() => this.saveName()).id('quick-folder-ok')
@@ -418,23 +416,32 @@ struct QuickPhrasesPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.editing) {
-        Scroll() {
-          this.form()
+    Column() {
+      PageBar({ title: '快速输入', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.editing) {
+          Scroll() {
+            this.form()
+          }
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
+        } else if (this.naming !== undefined) {
+          this.folderForm()
+        } else {
+          this.page()
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
-      } else if (this.naming !== undefined) {
-        this.folderForm()
-      } else {
-        this.page()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 
@@ -443,7 +450,7 @@ struct QuickPhrasesPage {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
         Row() {
-          Text('快速输入').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
+          Blank()
           if (this.readable) {
             Text('导入').fontSize(15).fontColor(BLUE).margin({ right: 16 }).onClick(() => this.importFile()).id('quick-import')
             Text('导出').fontSize(15).fontColor(BLUE).onClick(() => this.exportFile()).id('quick-export')
@@ -458,16 +465,16 @@ struct QuickPhrasesPage {
           Text('没能读出快速输入，这里先不显示也不保存，免得盖掉原来的。稍后重新打开这一页。')
             .fontSize(13)
             .fontColor(RED)
-            .backgroundColor('#FFEBE9')
+            .backgroundColor(DANGER_FILL)
             .padding(8)
             .borderRadius(6)
             .id('quick-unreadable')
         }
         if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的快速输入。')
+          Text('读不到和键盘共用的数据目录，键盘看不到这里的快速输入。')
             .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
+            .fontColor(HINT_TEXT)
+            .backgroundColor(HINT_FILL)
             .padding(8)
             .borderRadius(6)
             .id('quick-no-group')
@@ -536,7 +543,7 @@ struct QuickPhrasesPage {
             .padding({ top: 8, bottom: 8 })
           }
         }
-        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .divider({ strokeWidth: 0.5, color: LINE })
         .contentEndOffset(88)
         .layoutWeight(1)
         .id('quick-list')

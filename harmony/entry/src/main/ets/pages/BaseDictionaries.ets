@@ -5,12 +5,10 @@ import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { baseDetected, baseRefusedSaid, INTO_BASE, keptName, Listed, offersBase, PickedForBase, rowSummary } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 const UPDATING = '正在更新词库';
 const UPDATE_FAILED = '词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。';
 
@@ -212,50 +210,58 @@ struct BaseDictionariesPage {
   }
 
   build() {
-    Scroll() {
-      Column() {
-        Text('基础词库').fontSize(28).fontWeight(FontWeight.Bold)
-        Row() {
-          this.row('内置词库', '常用词和近几年的新词，随应用更新 · 只读')
-        }
-        .width('100%')
-        .padding({ top: 12, bottom: 8 })
-        if (this.working.length > 0) {
+    Column() {
+      PageBar({ title: '基础词库' })
+      Scroll() {
+        Column() {
           Row() {
-            this.row(this.working, '完成前打字仍用原来的词库')
+            this.row('内置词库', '常用词和近几年的新词，随应用更新 · 只读')
+          }
+          .width('100%')
+          .padding({ top: 12, bottom: 8 })
+          if (this.working.length > 0) {
+            Row() {
+              this.row(this.working, '完成前打字仍用原来的词库')
+            }
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
+            .id('base-working')
+          }
+          ForEach(this.list, (d: Listed) => {
+            Row() {
+              this.row(d.name, rowSummary(d))
+            }
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
+            .onClick(() => this.act(d))
+            .id(`base-dict-${d.name}`)
+          }, (d: Listed) => `${d.name} ${d.on} ${d.words}`)
+          if (this.read && this.list.length === 0) {
+            Text('还没有并入过词库。').fontSize(13).fontColor(GREY).margin({ top: 4 }).id('base-none')
+          }
+          Text('导入').fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
+          Row() {
+            this.row('导入词库', '支持 .txt、.dict 和搜狗 .scel 文件')
           }
           .width('100%')
           .padding({ top: 8, bottom: 8 })
-          .id('base-working')
+          .onClick(() => this.importPicked())
+          .id('base-import')
         }
-        ForEach(this.list, (d: Listed) => {
-          Row() {
-            this.row(d.name, rowSummary(d))
-          }
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
-          .onClick(() => this.act(d))
-          .id(`base-dict-${d.name}`)
-        }, (d: Listed) => `${d.name} ${d.on} ${d.words}`)
-        if (this.read && this.list.length === 0) {
-          Text('还没有并入过词库。').fontSize(13).fontColor(GREY).margin({ top: 4 }).id('base-none')
-        }
-        Text('导入').fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
-        Row() {
-          this.row('导入词库', '支持 .txt、.dict 和搜狗 .scel 文件')
-        }
+        .alignItems(HorizontalAlign.Start)
+        .padding(24)
         .width('100%')
-        .padding({ top: 8, bottom: 8 })
-        .onClick(() => this.importPicked())
-        .id('base-import')
       }
-      .alignItems(HorizontalAlign.Start)
-      .padding(24)
       .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .align(Alignment.Top)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

@@ -99,15 +99,16 @@ fn a_block_hides_a_candidate_under_its_code_alone_its_pin_gone() {
 }
 
 #[test]
-fn a_word_blocked_elsewhere_hides_only_what_comes_from_outside_the_table() {
+fn a_word_blocked_everywhere_is_hidden_the_tables_own_too() {
     let typist = Typist::new();
     let table = wubi();
-    let shared =
-        Given {
-            words: vec![("aaaa", "恭工"), ("aaaa", "工恭")], blocked: vec!["工", "恭工"], ..Given::default()
-        };
+    let shared = Given {
+        words: vec![("aaaa", "恭工"), ("aaaa", "工恭")],
+        blocked: vec!["恭恭敬敬", "恭工"],
+        ..Given::default()
+    };
     let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
-    assert_eq!(texts(&t.keys("aaaa").candidates), ["工", "恭恭敬敬", "工恭"]);
+    assert_eq!(texts(&t.keys("aaaa").candidates), ["工", "工恭"]);
 }
 
 #[test]
@@ -119,6 +120,7 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
         ..Given::default()
     };
     let twice = || dictionary(&["wqiy 他", "wqiy 他"]);
+    let everywhere = |g: Given| Given { blocked: vec!["你"], words: Vec::new(), ..g };
     // (why, the table, the others' words, what is blocked under wqiy, committed, shown)
     type Row<'a> = (&'a str, Dictionary, Given, Option<&'a str>, &'a str, &'a [&'a str]);
     let rows: Vec<Row> = vec![
@@ -127,6 +129,9 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
         ("the user's own joins it, which then waits", wubi(), given(true, &[]), None, "", &["你", "你们"]),
         ("the table's blocked: the other one is alone", wubi(), given(false, &[]), Some("你"), "你们", &[]),
         ("a row the table has twice is one", twice(), given(false, &[]), None, "他", &[]),
+        // blocked in pinyin, it is still the code's: what is left does not start to commit itself
+        ("the table's blocked everywhere", wubi(), everywhere(given(false, &[])), None, "", &[]),
+        ("one of two so", dictionary(&["wqiy 你", "wqiy 他"]), everywhere(given(false, &[])), None, "", &["他"]),
     ];
     agree(rows.into_iter().map(|(why, table, shared, blocked, commit, shown)| {
         let typist = Typist::new();
@@ -142,22 +147,21 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
 }
 
 #[test]
-fn without_the_order_by_use_only_words_from_outside_the_table_change_places() {
+fn the_table_learns_its_order() {
     let typist = Typist::new();
     let table = wubi();
     let shared = Given { words: vec![("kkkk", "叫员"), ("kkkk", "员叫")], ..Given::default() };
-    let options = TableOptions { order_by_use: false, ..kept() };
-    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, options) });
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
     pick(&mut t, "kkkk", "天");
     pick(&mut t, "kkkk", "天");
-    // none of them had the first place by the table, so one pick is enough for it
+    // 天 picked twice is first; 员叫 picked twice after nothing takes its place
     let placed = [(); 2].map(|_| {
         pick(&mut t, "kkkk", "员叫");
         let shown = texts(&t.keys("kkkk").candidates);
         t.act(Action::Reset);
         shown
     });
-    assert_eq!(placed, [["叫", "员", "天", "员叫", "叫员"]; 2]);
+    assert_eq!(placed, [["天", "员叫", "叫", "员", "叫员"], ["员叫", "天", "叫", "员", "叫员"]]);
 }
 
 #[test]
@@ -191,8 +195,8 @@ fn an_imported_word_put_in_twice_by_a_table_becomes_the_users_own() {
 fn a_saved_word_comes_after_the_tables_own_of_its_code() {
     let typist = Typist::new();
     let table = wubi();
-    let parts = typist.parts(&table, TableOptions { order_by_use: false, ..kept() });
-    parts.saved.remember(&u16s("kkkk"), &u16s("工工"));
+    let parts = typist.parts(&table, kept());
+    parts.saved.remember(&u16s("kkkk"), &u16s("工工"), None);
     assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "员", "天", "工工"]);
 }
 
@@ -411,7 +415,7 @@ fn a_remembered_word_the_user_made_in_pinyin_is_the_word_before_the_next() {
     let language = parts.language.as_mut().unwrap();
     language.predictor = None;
     language.user = TableUser::Held(Box::leak(Box::new(user)));
-    parts.saved.remember(&u16s("abcd"), &u16s("人山"));
+    parts.saved.remember(&u16s("abcd"), &u16s("人山"), None);
     let mut t = typist.with(&table, parts);
     pick(&mut t, "abcd", "人山");
     pick(&mut t, "g", "高");
@@ -440,15 +444,13 @@ fn a_wildcards_commit_is_learned_whole_and_taken_back() {
 }
 
 #[test]
-fn a_traditional_tables_run_is_remembered_as_it_writes_it_and_learned_simplified() {
+fn a_traditional_tables_characters_are_learned_simplified() {
     let typist = Typist::new();
     let table = dictionary(&["ig 說", "iggg 說", "ih 訂", "ihty 訂", "ihjx 尖", "igix 水"]);
     let mut parts = typist.parts(&table, TableOptions::wubi());
     parts.language.as_mut().unwrap().simplify = Box::new(|t| u16s(&lossy(t).replace('說', "说").replace('訂', "订")));
     let mut t = typist.with(&table, parts);
-    let offer = t.keys("ig ih ").word_offer.expect("an offer");
+    t.keys("ig ih ");
     let learned = |text: &str| typist.log.lock().unwrap().state().word_uses.contains_key(&u16s(text));
     assert!(learned("说") && !learned("說"));
-    assert_eq!(lossy(&t.remember(&offer, "說訂").commit), "說訂");
-    assert_eq!(typist.remembered(), [("igih".into(), "說訂".into())]);
 }

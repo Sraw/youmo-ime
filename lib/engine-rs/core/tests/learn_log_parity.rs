@@ -193,7 +193,7 @@ impl Runner {
                 .to_string(),
             "drop_unwritten" => self.log.drop_unwritten().unwrap().to_string(),
             "forget_long" => {
-                self.log.forget(&u16s(&"长".repeat(21_843)));
+                self.log.delete(&u16s(&"长".repeat(21_843)));
                 "-".into()
             }
             _ => return None,
@@ -219,7 +219,7 @@ impl Runner {
                 "-".into()
             }
             ("forget", R::Forget { text, .. }) => {
-                log.forget(&text);
+                log.delete(&text);
                 "-".into()
             }
             ("forget_phrase", R::PhraseForget { text, .. }) => {

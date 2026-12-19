@@ -38,7 +38,6 @@ import org.fcitx.fcitx5.android.engine.rs.RustHostDoor
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.reading.CardReading
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
-import org.fcitx.fcitx5.android.engine.runtime.EngineEvent
 import org.fcitx.fcitx5.android.engine.runtime.EngineUnavailable
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
@@ -111,16 +110,7 @@ class KotlinHost(
         /** After [start]: Rust's engines, which the Rust host types into; another kind, none loaded. */
         fun doors(): EngineDoors
 
-        /** An event for [im], not the one shown, at any time: nothing it answers is shown. */
-        fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
-            doors().onEvent(im, event, arg, learning, payload)
-        }
-
         class App(private val bridge: EngineBridge) : EngineSide {
-            override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
-                bridge.aside(im) { bridge.engines.onEvent(im, event, arg, learning, payload) }
-            }
-
             override fun data(): HostConfig = bridge.data()
 
             override fun config(): HostConfig = HostConfigDir.settle()
@@ -199,6 +189,8 @@ class KotlinHost(
     @Volatile
     private var core: HostSeam? = null
     private val options = EngineOptions()
+    // whether [options] are the user's: their file read, or sure not to be there
+    private var optionsRead = false
     private var writer: ConfigWriter? = null
 
     // ends when idle, so a stopped host keeps no thread
@@ -303,30 +295,6 @@ class KotlinHost(
 
     override suspend fun offerInk(reading: InkReading, piece: Int) = onHost { inkKey(Action.Ink(piece, reading)) }
 
-    // the table of the last offer tapped: its notice stays up across a switch, and pinyin or another table ignores its 撤销
-    private var rememberedIn: String? = null
-
-    override suspend fun rememberWord(id: Int, index: Int, before: String) = onHost {
-        rememberedIn = inputMethodEntryCached.uniqueName
-        sendVirtual(Keyboard.REMEMBER, Action.Remember(id, index, before))
-    }
-
-    override suspend fun unrememberWord(text: String, code: String): Unit = onHost {
-        val undo = Action.Unremember(text, code)
-        val im = rememberedIn
-        if (im == null || im == inputMethodEntryCached.uniqueName) {
-            sendVirtual(Keyboard.REMEMBER, undo)
-        } else {
-            try {
-                engine.aside(im, EngineEvent.CHAR, Keyboard.REMEMBER, learning = true, payload = undo)
-            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                Timber.w(e, "a remembered word's undo in $im")
-            }
-        }
-    }
-
-    override suspend fun offerShown(id: Int) = onHost { sendVirtual(Keyboard.REMEMBER, Action.OfferShown(id)) }
-
     // the Ink key carries what the keys' ink told, so they cannot come apart
     private fun HostSeam.inkKey(piece: Action.Ink) =
         bridge.sendInk(piece, inputMethodEntryCached.uniqueName) { sendVirtual(Keyboard.INK, piece) }
@@ -380,6 +348,9 @@ class KotlinHost(
     override suspend fun isEmpty(): Boolean = onHost { isEmpty() }
     override suspend fun reset(drop: Boolean) = onHost { reset(drop) }
     override suspend fun dropPredictions() = onHost { dropPredictions() }
+    override suspend fun orderNoticeDue() = onHost { orderNoticeDue() }
+
+    override suspend fun orderNoticeTold() = onHost { orderNoticeTold() }
     override suspend fun clearTyped(keyboard: (im: String) -> Any?) = onHost { clearTyped(keyboard) }
     override suspend fun retype(typing: Retyping, keyboard: Any?) = onHost { retype(typing, keyboard) }
     override suspend fun moveCursor(position: Int) = onHost { moveCursor(position) }
@@ -401,7 +372,7 @@ class KotlinHost(
         if (!options.setPage(im, ConfigTree.of(values))) return@onHost
         val text = options.text()
         writer?.write(EngineOptions.PATH) { text }
-        configure(options)
+        configure(options, standIn = !optionsRead)
     }
 
     override suspend fun punctuationMap(lang: String) = withContext(dispatcher) {
@@ -551,7 +522,7 @@ class KotlinHost(
         val loaded = Profile.load(readConfig(PROFILE).getOrNull(), available + HandwritingRetire.OLD, strings.defaultGroup)
         val retired = retireHandwriting(loaded, directBoot)
         this.directBoot = directBoot
-        loadOptions(readConfig(EngineOptions.PATH).getOrNull(), directBoot)
+        readOptions(directBoot)
         for (path in CONF_FILES) confTexts[path] = readConfig(path).getOrNull()
         retireTraditionalHandwriting(retired, directBoot)
         if (!directBoot) tellUnseen()
@@ -563,7 +534,7 @@ class KotlinHost(
             else -> noHost(tell = doors is EngineUnavailable)
         }
         core = made.also(::keepEnabledIme)
-        made.configure(options)
+        made.configure(options, standIn = !optionsRead)
         // the modules are built with the host: 简繁's list exists only now
         publishTraditional()
         step("configure")
@@ -623,9 +594,9 @@ class KotlinHost(
         punctuationCached = rust.punctuationKeys()
         rust.keepStartKeys()
         publishTraditional()
-        readConfig(EngineOptions.PATH).onSuccess { loadOptions(it, directBoot) }
+        readOptions(directBoot, again = true)
         if (!directBoot) tellUnseen()
-        rust.configure(options)
+        rust.configure(options, standIn = !optionsRead)
     }
 
     /** What the module files say, for the Rust host: quick input's directories as bytes, the user's (only what hides a built-in table) first. */
@@ -836,6 +807,14 @@ class KotlinHost(
         writer?.write(ModuleConfigs.CHTTRANS) { text }
         val internal = AppPrefs.getInstance().internal
         if (out.lost && retired.changed) internal.handwritingRetiredUnseen.setValue(internal.handwritingRetiredUnseen.getValue() + ",$RETIRED_TRADITIONAL")
+    }
+
+    // [options] as the file has them, the defaults where it does not read; [again]: then as they were
+    private fun readOptions(directBoot: Boolean, again: Boolean = false) {
+        val read = readConfig(EngineOptions.PATH)
+        if (again && read.isFailure) return
+        loadOptions(read.getOrNull(), directBoot)
+        optionsRead = read.isSuccess && !directBoot && configHome != null
     }
 
     /**

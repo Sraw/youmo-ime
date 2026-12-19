@@ -922,8 +922,6 @@ c	aNseroe	nseroe
 =	aNseroe		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?props
 Q	1	0	1	1
->shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >next
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >select	3
@@ -3914,8 +3912,6 @@ c	softwzcaj'
 c	softwzcaj'j
 >key	\u0020
 =	softwzcaj'j 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
->shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >bs
@@ -12458,8 +12454,6 @@ c	Eilhehtqp
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
->shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >pick	0
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	w
@@ -18036,8 +18030,6 @@ Q	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words
 Q	Aly=1,Aqfhdas=1,Asnetffsl=1,Bdn=1,Biraeyso=1,C=1,DEFINITELY=1,DON'T=2,Decsethu'e=1,Dneom=1,Don't=1,Dont=1,DontRECIEVE=1,Ebeoqsljdt=1,Edrgdaoaubn=1,Edrgdaoaubnvstbiflb=1,Eeosemcps=1,Eer=1,Eilhehtqp=1,Esperecp=1,Et=1,GITVED=1,Gnmelqsxartthem=1,Hell=1,Helll=1,Help=1,Hsffsp=1,Hznletq=1,I=2,I'Mxrxsgbstoti=1,I'k=1,I'll=3,I'm=5,ID=1,Iat=1,Iuore=1,Iuorensoaefefxs=1,JRB=1,Klcilo=1,LYSVESPUthierf=1,Lbo=1,Ldjsahe=1,McDonald=2,Mpteey=1,Mtr=1,NASA=1,NEFJEN=1,NLOTTODE=1,NWNDG=1,Netet=1,Nvn=1,O'CLOCKoxrrlveuo=1,O'clock=2,Oamdjsd=1,POISH=1,PTG'E=1,Pceogs=1,Pceogsjrb=1,Polihs=1,RECEIVE=1,RECIsVE=1,RGHHP=1,RRulroioga=1,Rdrnbetkfmad=1,Rftnjdwo=1,RwCIEVE=1,SHEL=1,SRDTMQ=1,Smfprslfs=1,Sndpu=1,Ssont=1,Stssmeshmcdonald=1,TXQES=1,Teh=1,Their=1,Thezogsweeekre=1,TsfoI'DlkmolIll=1,Ttg=1,Twom=1,Tztofti=1,US=3,USBp=1,Us=3,Usrgzdsggmses=1,WUAGTTS=1,WeerYERSXGTR=1,Well-known=1,Were=1,Wil=3,Xnbbtt=1,Yeahzl'd=1,Yetndsdw'rsqyernkaqwb=1,Yn=1,Zan=1,Zogsweeekre=1,Ztinpi=1,abaoi=1,aeh=2,ahel=1,aohs=1,aokaotzanGCMSRWP=1,api=2,asmaonvf=1,aztp=1,bemwgtrrmah=1,bexoodpop=1,blmhpopsae=1,bnrjeuhuvdaYmheevl=1,bsh=1,btrqodz=1,bvrptqut=1,cafe=1,cafeeefsedtng=1,can't=1,ccafe=1,d=2,decsethu'e=1,defiately=1,definitely=1,dettluecss=1,dke=2,doill=1,dose=1,dtaohptf=1,dttrlsp=1,dwb=1,dytdeqhg=1,e=1,eEjtemgjbojdamxqte=1,ea=2,eamdnlgpi=1,eassw=1,eeiadeqtld=2,eeqmm=2,eetai'm=1,eeuihkpotu=1,eioblswuns=1,ejteenoeedi=1,ekp'p=1,enbedsd=1,enfjen=1,enihkm=2,eodfdtp=1,epeeya=1,eteveeool'e=1,etop=1,etpxjrvh=1,etufecembb=1,eubwhi=1,euihmpotu=1,euph=1,evlsn=1,eynhoe=1,fart=1,fatz'a=1,fclst=1,fddtnnvnddofegr=1,fehesnler=1,ferow=1,fipnakt'=1,fnsscdtau=1,fp=1,gegmednzn=1,goen=1,goueelg=1,gpde=1,gqapd=1,grfdsj=2,gtij=1,gtived=1,gwhohqd=1,held=1,hell=1,her=1,hihp=2,hnfnexpne=1,hoe=1,hoske'q=1,htsdeylgperranIn=1,hzddbi=1,iWl=1,iZhhseoussorbsh=1,icagtv=1,id=3,idose=1,idstoeshste=2,ieeetowmzateqd=1,iesjoahxanqjdqn'w=1,ihobsTtsleenaer=1,illteyugg=1,ilooyikjdcrggstnl=1,ineesbhezetml'n=1,inybthpntuallets=1,is=2,itaedexvbyue=1,its=3,itse=1,izkuhsgj=1,jbriwhdpiz=1,jdgrdb=1,kden=1,khufows=1,lbpmsoougsp=1,le'l=1,lers'e=1,lethaleddaid=1,lets=2,letss=1,lhosclxht=1,lhsev=1,lhwd=1,lihaleedaid=1,lislbs=1,ltbs'y=1,ltypwifloue=1,lvuao=1,lvuaotftzvtnevtmmmcafe=1,lwosal=1,m=2,mcdonald=2,mdo=1,mejvekls=1,mtpni=1,naive=1,nasas=1,nebledsd=1,neteve=1,ngnbpmt=1,nnwahuowmj=1,nrwsidul=1,nsnbeesu=1,nssapyg=2,nst=1,nxlyfdmoc=1,nynsybokheaenblesd=1,o'clock=1,o'clockOhnqbna=1,obvevsteua=1,oczpcabktz=1,oeoa'm=1,ofensudu'n=1,ofmqgt=1,ogdebmgtus=1,ogreeoov=1,ohe=1,oi=1,oles'e=2,olfegs=1,ornik=1,orterkaltd=1,osresnlxTEveumyshszy=1,ot=1,otyuttn=1,otyuttnm=1,oujoolsid=1,ouxeidbstronanyaeaggco=1,ouxn=1,ouyk=1,oy=1,patt=1,pdsisrtseaim=1,pekf=1,pigdojboi=1,piokeezeyqfzufxebbin=1,piooeeze=1,polihWilId=1,pooish=1,ppsru=1,prptjde=1,prptjdexsogapoejctr=1,ps=1,pwomtngeh=1,qeblsnesen=1,qna'y=1,qnceqr=1,queebwihe=1,rbeh=1,rdrnbetmfmad=1,receive=1,recieverpfhi=1,rghp=1,rhetef=2,rooggbgsbeoc=1,rpmS=1,rsiudazflkgx=1,rwooju=1,s=2,s'yorswaran=1,sEZPER'G=1,scqeli=1,sdnimdep=1,shel=1,softwzcaj'j=1,spufjefcp'e=1,srftmq=1,ssnv=1,ssont=2,ssontf=1,sssbrxelhbo=1,sto'e=1,stttbuojbshel=1,susrdoeblxh=1,sze=1,szs=1,tbd=1,tdre=1,te=1,teh=1,tehh=1,teiooabth=1,terfiZtinpi=1,teyugg=2,the=1,theey're=1,their=1,they're=3,tkspmd=1,toeaewet=1,tosrj=2,truifncematlsee=1,truifnddau=1,tryousurs=2,tsflkmol=1,tsh=1,tsxxnaga=1,ttasmelnae=1,tualoavaoag=1,uakdf=1,ubmla=1,udpujobeladbaoi=1,uf'y=1,ufgdont=1,ufrreoiz=1,uk=1,und=1,uoqnaemn=1,uoycnahgp'esbit=1,usa=2,ussiiemgois=1,usw=1,uyoc=1,vcrkyhe=1,veatrdm=1,vrronpobnd=1,we'll=1,wel=2,well=2,well-known=2,welliebvxekxbtrqodz=1,were=2,wfuwjpe=1,whpdizt=1,wnsmadmlp=1,wontJDGRDB=1,wtdmec=1,xaabm=1,xrxsgbs=1,xyanqjdqn'w=1,yaaeggco=1,yetndsdw'r=1,yo=1,zgmntcsijEntet=1,zibeh=1,zsee=1,zssdxfesx=2
->shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	Well. sh, 	c	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?cand	0	20
@@ -18079,8 +18071,6 @@ c	can't	fart	at	nt	At
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >pick	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
->shown	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020

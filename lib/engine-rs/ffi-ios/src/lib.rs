@@ -2,7 +2,6 @@
 //! call on the thread that made it (the keyboard's main thread; the engine refuses others). Conversions only; the
 //! logic is the shared typist's.
 
-use methods_door::{OfferedWord, WordOffer};
 use std::collections::HashMap;
 use std::fs::File;
 use std::path::Path;
@@ -81,9 +80,6 @@ pub struct KeyReply {
     pub hints: Vec<String>,
     /// Each candidate's readings, one a code point; none at all where none has.
     pub readings: Vec<Vec<String>>,
-    pub word_offer: Option<WordOffer>,
-    /// The word just remembered, told with 撤销 ([Keyboard::unremember]).
-    pub remembered: Option<OfferedWord>,
     pub cursor_back: i32,
     pub aux: String,
     /// 快速输入 is open: the preedit is its keyword, the candidates its phrases.
@@ -114,8 +110,6 @@ impl From<Reply> for KeyReply {
             syllables_said: r.syllables_said,
             hints: r.hints,
             readings: r.readings,
-            word_offer: r.word_offer.map(Into::into),
-            remembered: r.remembered.map(Into::into),
             cursor_back: r.cursor_back,
             aux: r.aux,
             quick_phrase: r.quick_phrase,

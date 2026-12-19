@@ -35,6 +35,12 @@ pub trait EngineHost {
     fn settings(&mut self, settings: EngineSettings);
     /// The management door (`Engines.learning`): [op] in [im], the input method in use (None: the settings).
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult;
+    /// Whether the user of [im] is to be told that its candidates follow their picks since the upgrade.
+    fn order_notice_due(&mut self, _im: &str) -> bool {
+        false
+    }
+    /// They were told, which is once.
+    fn order_notice_told(&mut self) {}
 }
 
 /// The sessions and the keyboards over them, by session name; ordered so a walk over them is the same each run.
@@ -115,7 +121,6 @@ pub struct Engines<'d> {
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
     // 笔画's last remembered word, which its 撤销 may take off
-    stroke_remembered: Option<Text>,
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue,
@@ -162,7 +167,6 @@ impl<'d> Engines<'d> {
             shuangpin: KeyboardPair::shuangpin(),
             undo: None,
             ink_ended_before: NO_PIECE,
-            stroke_remembered: None,
             upkeep: Default::default(),
             voice: Default::default(),
         }
@@ -175,6 +179,11 @@ impl<'d> Engines<'d> {
     /// `settings =`: changing them remakes the sessions, dropping input, except 候选词注音 alone, which keeps input,
     /// and a layout's own groups alone, which remake only the session typing on them.
     pub fn set_settings(&mut self, value: EngineSettings) {
+        // before the equality: the user's may be the defaults that stood in for them
+        let known = self.parts.learner.borrow_mut().set_old_order(super::learner::old_order(&value));
+        if known {
+            self.take_waiting();
+        }
         if value == self.settings {
             return;
         }
@@ -265,6 +274,7 @@ impl<'d> Engines<'d> {
         if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
             return self.swallowed(im);
         }
+        self.tell_added(event);
         let voice = self.voice_before(im);
         let own = if self.own_keys { self.settings.own_keyboard() } else { None };
         let full_types = (0..=0xFFFF).contains(&arg) && self.settings.scheme().types(arg as u16);
@@ -276,7 +286,6 @@ impl<'d> Engines<'d> {
                 board.event(im, sent, arg, learning, payload)
             }
         };
-        self.stroke_remembered(im, &s, payload);
         self.forgotten();
         self.voice_answered(im, event, &s, learning, voice);
         self.annotated(im, s)
@@ -307,28 +316,6 @@ impl<'d> Engines<'d> {
             self.parts.assets.drop_strokes();
         }
         self.parts.tables.let_go(im::table_of(im, self.settings.wubi98));
-    }
-
-    // 笔画's remembered words are the user's, saved here after the event: adding one makes the sessions anew. Its 撤销
-    // may come once another input method is up
-    fn stroke_remembered(&mut self, im: &str, s: &Snapshot, payload: Option<&Action>) {
-        if im == im::STROKE
-            && let Some(w) = &s.remembered
-        {
-            let added = self.parts.lexicon.borrow_mut().add_new_word(&w.text, &w.code);
-            if added.is_some() {
-                self.drop_sessions();
-            }
-            if added == Some(true) {
-                self.stroke_remembered = Some(w.text.clone());
-            }
-        }
-        if let Some(Action::Unremember { text, .. }) = payload
-            && self.stroke_remembered.as_ref() == Some(text)
-        {
-            self.parts.lexicon.borrow_mut().un_add(text);
-            self.stroke_remembered = None;
-        }
     }
 
     /// `pairs[im]?.showing`: None for an input method of no pair.
@@ -400,6 +387,14 @@ impl<'d> Engines<'d> {
         self.parts.latest_piece.set(self.latest_piece());
     }
 
+    // before a forget: the record has no word added by hand, and one is the user's to delete all the same
+    fn tell_added(&self, event: i32) {
+        if event == event::FORGET {
+            let log = self.parts.learner.borrow_mut().log();
+            super::learner::locked(&log).added = self.parts.lexicon.borrow().added_texts().into_iter().collect();
+        }
+    }
+
     // texts the record forgot, off the added words (`changed`'s `unAdd`), once the call that forgot them is done
     pub(super) fn forgotten(&mut self) {
         self.pieces_told();
@@ -415,6 +410,7 @@ impl<'d> Engines<'d> {
         if !self.desk.keyboards.contains_key(&self.shown_session(im)) {
             return false;
         }
+        self.tell_added(event);
         let (pair, mut board) = self.split(im);
         match pair {
             Some(p) => {
@@ -713,6 +709,16 @@ impl EngineHost for Engines<'_> {
 
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
         self.apply(im, op)
+    }
+
+    fn order_notice_due(&mut self, im: &str) -> bool {
+        // learned under the 五笔 typed with, 86's or 98's
+        let of = (im == im::STROKE || im::is_table(im)).then(|| Engines::settings(self).table_of(im));
+        of.is_some_and(|im| self.parts.learner.borrow_mut().order_notice_due(im))
+    }
+
+    fn order_notice_told(&mut self) {
+        self.parts.learner.borrow_mut().order_notice_told();
     }
 }
 

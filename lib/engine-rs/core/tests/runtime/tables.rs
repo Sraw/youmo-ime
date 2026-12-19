@@ -6,17 +6,21 @@
 
 use crate::small::*;
 use youmo_engine::handwriting::InkReading;
-use youmo_engine::learn::LearnRecord;
+use youmo_engine::learn::control::Span;
+use youmo_engine::learn::control::backup_ops::{BackupOp, BackupResult};
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
+use youmo_engine::learn::records::{FORMAT, SnapshotWriter};
+use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
-use youmo_engine::runtime::im::{CANGJIE, ENGLISH, WUBI98, ZHUYIN_NINE};
+use youmo_engine::runtime::assets::files;
+use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, WUBI98, ZHUYIN_NINE};
 use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
-use youmo_engine::runtime::{Engines, UserWordKind};
-use youmo_engine::session::{Action, Offer, Snapshot};
+use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
+use youmo_engine::session::{Action, Context, Offer, Snapshot};
 use youmo_engine::table::{KeyLabels, TableRoots};
 use youmo_engine::text::u16s;
 
@@ -95,7 +99,7 @@ fn a_tables_prediction_is_turned_off_after_its_word_and_on_again_by_its_undo() {
 
 // in a table and on the handwriting pad
 #[test]
-fn a_prediction_forgotten_is_so_by_its_text_the_word_a_table_remembered_stays() {
+fn a_prediction_forgotten_is_so_by_its_text_and_the_word_a_table_remembered_goes() {
     let on_wubi = |e: &mut Engines<'_>| {
         e.reset(WUBI);
         e.keys(WUBI, "vbg ");
@@ -114,7 +118,7 @@ fn a_prediction_forgotten_is_so_by_its_text_the_word_a_table_remembered_stays() 
             assert!(e.offered(im, at, Offer::Forget), "{im}");
             e.press(im, event::FORGET, at);
             e.reset(im);
-            assert!(types(e, "wqvb", "你好"), "{im}");
+            assert!(!types(e, "wqvb", "你好"), "{im}");
         });
         let forgotten = disk.records().into_iter().filter_map(|r| match r {
             LearnRecord::Forget { text: t, .. } => Some(text(&t)),
@@ -176,6 +180,138 @@ fn a_code_typed_is_blocked_under_it_alone_kept_by_the_clear_of_what_was_learned(
             assert_eq!((types(e, "vbg", "好"), types(e, "wqvb", "你好")), (good, remembered), "everything: {all}");
         }
     });
+}
+
+// @Uat("TBL-104")
+#[test]
+fn a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_tables_own() {
+    let rows: [(&str, &[(&str, &str)]); 2] =
+        [("alone", &[("wqvb", "你好")]), ("beside another", &[("wqvb", "你好"), ("wqvb", "拟好")])];
+    for (why, coded) in rows {
+        for im in [PINYIN, WUBI] {
+            let mut w = world(false);
+            let entries = [&[("wqiy", "你"), ("vbg", "好")], coded].concat();
+            w.put_table("wbx.data", wubi(&entries));
+            w.run(|e| {
+                let shown = |e: &mut Engines<'_>, im: &str, keys: &str| {
+                    let found = has(&e.afresh(im, keys), "你好");
+                    e.reset(im);
+                    found
+                };
+                // a code of one word commits itself: read one key before
+                let keys = |im: &str| if im == PINYIN { "nihao" } else { "wqv" };
+                e.afresh(im, keys(im));
+                let at = e.at(im, "你好");
+                let LearningResult::Menu(menu) = e.act(im, CandidateAct::Menu, at, "你好") else { panic!() };
+                assert_eq!(menu.scope, BlockScope::Everywhere, "{why} {im}");
+                let undo = done(e.act(im, CandidateAct::Block, at, "你好"));
+                assert_eq!(e.words(UserWordKind::Blocked), ["你好"], "{why} {im}");
+                assert!(items(e, Listed::TableBlocks).is_empty(), "{why} {im}");
+                assert_eq!([PINYIN, WUBI].map(|im| shown(e, im, keys(im))), [false, false], "{why} {im}");
+                // the code commits nothing by itself that it did not before
+                e.reset(WUBI);
+                let full = e.keys(WUBI, "wqvb");
+                assert_eq!(text(&full.commit), "", "{why} {im}");
+                assert_eq!(has(&listed(&full), "拟好"), coded.len() > 1, "{why} {im}");
+                e.reset(WUBI);
+                e.apply(Some(im), &LearningOp::Undo(undo));
+                assert_eq!([PINYIN, WUBI].map(|im| shown(e, im, keys(im))), [true, true], "{why} {im}");
+            });
+        }
+    }
+}
+
+// 大夫 reads da fu and dai fu, and the user has it read da hu too
+#[test]
+fn a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings() {
+    const READINGS: [&str; 3] = ["dafu", "daifu", "dahu"];
+    for (im, keys) in [(WUBI, "dfu"), (STROKE, "h'h")] {
+        let data = Pinyin::new().word("大", -2.0, "da").read("大", "dai", -1.0).word("夫", -2.0, "fu");
+        let data = data.word("大夫", -3.0, "dai fu").read("大夫", "da fu", -1.0).word("虎", -2.0, "hu");
+        let mut w = World::of(data);
+        w.put(files::STROKE_DATA, strokes(&[("大", "hpn"), ("夫", "hhpn")]));
+        w.put_table("wbx.data", wubi(&[("dddd", "大"), ("fufu", "夫"), ("dfuf", "大夫")]));
+        w.run(|e| {
+            assert!(e.add_word("大夫", "da hu"));
+            let shown = |e: &mut Engines<'_>| {
+                READINGS.map(|keys| {
+                    let found = has(&e.afresh(PINYIN, keys), "大夫");
+                    e.reset(PINYIN);
+                    found
+                })
+            };
+            assert_eq!(shown(e), [true; 3], "{im}");
+            e.afresh(im, keys);
+            let at = e.at(im, "大夫");
+            let undo = done(e.act(im, CandidateAct::Block, at, "大夫"));
+            e.reset(im);
+            assert_eq!(shown(e), [false; 3], "{im}");
+            e.apply(Some(im), &LearningOp::Undo(undo));
+            assert_eq!(shown(e), [true; 3], "{im}");
+            assert!(e.words(UserWordKind::Blocked).is_empty(), "{im}");
+            // any of its readings off the blocked words unblocks it
+            e.afresh(im, keys);
+            done(e.act(im, CandidateAct::Block, at, "大夫"));
+            let listed = e.user_words(UserWordKind::Blocked);
+            assert_eq!(listed.len(), 3, "{im}");
+            let undo = done(e.apply(None, &LearningOp::RemoveWords(listed[..1].to_vec())));
+            assert!(e.words(UserWordKind::Blocked).is_empty(), "{im}");
+            assert!(has(&e.afresh(im, keys), "大夫"), "{im}");
+            e.reset(im);
+            e.apply(None, &LearningOp::Undo(undo));
+            assert_eq!(e.words(UserWordKind::Blocked).len(), 3, "{im}");
+        });
+    }
+}
+
+// neither says which reading it shows
+#[test]
+fn a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings() {
+    const WORD: [&str; 2] = ["dafu", "daifu"];
+    const CHARACTER: [&str; 2] = ["da", "dai"];
+    let write = |e: &mut Engines<'_>, texts: [&str; 2]| {
+        let reading = Some(InkReading::new(texts.map(u16s).to_vec(), vec![0.0; 2]));
+        e.sent(PINYIN, INK, &Action::Ink { piece: 0, reading });
+    };
+    type Shows<'a> = &'a dyn Fn(&mut Engines<'_>);
+    let typed: Shows = &|e| {
+        e.afresh(PINYIN, "hao");
+        e.pick(PINYIN, "好");
+    };
+    let written: Shows = &|e| {
+        write(e, ["好", "夫"]);
+        e.pick(PINYIN, "好");
+    };
+    let character: Shows = &|e| write(e, ["大", "夫"]);
+    let cases = [
+        ("pinyin's prediction", typed, "大夫", WORD),
+        ("handwriting's prediction", written, "大夫", WORD),
+        ("written", character, "大", CHARACTER),
+    ];
+    for (why, show, blocked, readings) in cases {
+        let data = Pinyin::new().word("大", -2.0, "da").read("大", "dai", -1.0).word("夫", -2.0, "fu");
+        let data = data.word("大夫", -3.0, "dai fu").read("大夫", "da fu", -1.0).word("好", -2.0, "hao");
+        World::of(data.after("好", "大夫", -0.1)).run(|e| {
+            let shown = |e: &mut Engines<'_>| {
+                readings.map(|keys| {
+                    let found = has(&e.afresh(PINYIN, keys), blocked);
+                    e.reset(PINYIN);
+                    found
+                })
+            };
+            assert_eq!(shown(e), [true; 2], "{why}");
+            show(e);
+            let at = e.at(PINYIN, blocked);
+            let undo = done(e.act(PINYIN, CandidateAct::Block, at, blocked));
+            assert!(!has(&e.listed(PINYIN), blocked), "{why}");
+            // what is left put in would end the undo
+            e.press(PINYIN, event::RESET, event::RESET_DROP);
+            assert_eq!(shown(e), [false; 2], "{why}");
+            e.apply(Some(PINYIN), &LearningOp::Undo(undo));
+            assert_eq!(shown(e), [true; 2], "{why}");
+            assert!(e.words(UserWordKind::Blocked).is_empty(), "{why}");
+        });
+    }
 }
 
 #[test]
@@ -380,21 +516,18 @@ fn what_is_learned_and_blocked_under_a_code_is_each_versions() {
         done(e.act(WUBI, CandidateAct::Block, at, "叫"));
         assert_eq!(shown_in(e, false, "kkkk"), ["员"]);
         assert!(has(&shown_in(e, true, "kkkk"), "叫"));
-        // 恢复码表顺序 on 五笔's page while 98 is chosen
-        assert_eq!(e.apply(None, &LearningOp::ResetTableOrder(u16s(WUBI))), LearningResult::Done(0));
     });
     let of = |r: LearnRecord| match r {
         LearnRecord::Commit(c) => Some(("picked", c.rows[0].code.kind.clone())),
         LearnRecord::TableBlock { im, .. } => Some(("blocked", im)),
-        LearnRecord::TableOrderReset { im, .. } => Some(("reset", im)),
         _ => None,
     };
     let told: Vec<_> = disk.records().into_iter().filter_map(of).collect();
-    assert_eq!(told, [("picked", kinds::table(&u16s(WUBI98))), ("blocked", u16s(WUBI)), ("reset", u16s(WUBI98))]);
+    assert_eq!(told, [("picked", kinds::table(&u16s(WUBI98))), ("blocked", u16s(WUBI))]);
 }
 
 #[test]
-fn a_word_remembered_in_one_version_is_the_users_there_alone() {
+fn a_word_remembered_in_one_version_is_the_users_under_each_versions_own_code() {
     let disk = Disk::new();
     let row = |im: &str, text: &str| LearnRecord::TableWordRow {
         im: u16s(im),
@@ -404,11 +537,52 @@ fn a_word_remembered_in_one_version_is_the_users_there_alone() {
     };
     disk.earlier(|l| assert!(l.absorb(&[row(WUBI98, "年我"), row(WUBI, "你好")])));
     World::new().on(disk.files()).run(|e| {
+        // 86's rule codes 你好 wqvb, not where it was kept: it stays there, a table word; 98 cannot code 好
         assert_eq!(shown_in(e, false, "tgtr"), ["你好"]);
         assert_eq!(shown_in(e, true, "tgtr"), ["年我"]);
         e.afresh(WUBI, "tgtr");
         let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "年我") else { panic!() };
         assert_eq!(menu.kind, WordKind::Mine);
+    });
+}
+
+#[test]
+fn an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here() {
+    let old = Disk::new();
+    let row = |text: &str| LearnRecord::TableWordRow { im: u16s(WUBI), code: u16s("wqvb"), text: u16s(text), since: 1 };
+    old.earlier(|l| {
+        assert!(l.absorb(&[row("你好"), row("你们")]));
+        l.make_mine(&u16s("好你"), &u16s("hao ni"));
+    });
+    let copy = World::new().on(old.files()).run(|e| backup(e, BackupOp::Copy).bytes.expect("a copy"));
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.delete(&u16s("你们"));
+        l.delete(&u16s("好你"));
+    });
+    World::new().on(disk.files()).run(|e| {
+        assert!(!shown_in(e, false, "wqvb").contains(&"你好".to_string()));
+        assert!(backup(e, BackupOp::Restore(copy)).ok);
+        assert_eq!(shown_in(e, false, "wqvb"), ["你好"]);
+        assert!(!shown_in(e, false, "vbwq").contains(&"好你".to_string()));
+        e.afresh(WUBI, "wqvb");
+        let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "你好") else { panic!() };
+        assert_eq!(menu.kind, WordKind::Mine);
+    });
+}
+
+#[test]
+fn an_old_table_word_removed_from_the_users_words_goes_from_every_table_and_is_not_learned_back() {
+    let disk = Disk::new();
+    let row = |im: &str| LearnRecord::TableWordRow { im: u16s(im), code: u16s("tgtr"), text: u16s("你好"), since: 1 };
+    disk.earlier(|l| assert!(l.absorb(&[row(WUBI), row(WUBI98)])));
+    World::new().on(disk.files()).run(|e| {
+        let word = UserWord { table: u16s(WUBI), ..UserWord::new(u16s("你好"), u16s("tgtr"), UserWordKind::Learned) };
+        assert!(matches!(e.apply(None, &LearningOp::RemoveWords(vec![word])), LearningResult::Done(_)));
+    });
+    disk.earlier(|l| {
+        assert!(l.state().table_words.is_empty());
+        assert!(l.state().buried.contains(&u16s("你好")));
     });
 }
 
@@ -524,4 +698,390 @@ fn a_look_up_by_pinyin_in_a_field_that_does_not_learn_learns_nothing() {
         assert_eq!(text(&press(e, event::PICK, at).commit), "拟");
     });
     assert!(!disk.records().iter().any(|r| matches!(r, LearnRecord::Commit(_))), "{:?}", disk.records());
+}
+
+/// What a table shows first for [code] typed after [before].
+fn first_after(e: &mut Engines<'_>, before: &str, code: &str) -> String {
+    e.reset(WUBI);
+    e.before(WUBI, before);
+    e.keys(WUBI, code);
+    e.listed(WUBI)[0].clone()
+}
+
+fn picked_after(e: &mut Engines<'_>, before: &str, code: &str, word: &str) {
+    e.reset(WUBI);
+    e.before(WUBI, before);
+    e.keys(WUBI, code);
+    e.pick(WUBI, word);
+}
+
+#[test]
+fn a_table_word_picked_twice_after_a_word_is_first_after_it_alone_short_codes_too() {
+    // the word before as the lexicon reads it
+    let mut w = World::of(Pinyin::new().word("白", -2.0, "bai").word("要", -2.0, "yao"));
+    w.put_table("wbx.data", wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子")]));
+    w.run(|e| {
+        e.set_settings(wubi_settings(TableSettings { auto_select: Some(false), ..TableSettings::default() }));
+        assert_eq!((first_after(e, "白", "fcu"), first_after(e, "白", "b")), ("去".into(), "了".into()));
+        for _ in 0..2 {
+            picked_after(e, "白", "fcu", "云");
+            picked_after(e, "白", "b", "子");
+        }
+        assert_eq!((first_after(e, "白", "fcu"), first_after(e, "要", "fcu")), ("云".into(), "去".into()));
+        assert_eq!((first_after(e, "白", "b"), first_after(e, "要", "b")), ("子".into(), "了".into()));
+    });
+}
+
+fn fcu_world() -> World {
+    let mut w = World::of(Pinyin::new().word("白", -2.0, "bai").word("要", -2.0, "yao"));
+    w.put_table("wbx.data", wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子")]));
+    w
+}
+
+fn order_by_use(on: bool) -> EngineSettings {
+    wubi_settings(TableSettings { auto_select: Some(false), order_by_use: Some(on), ..TableSettings::default() })
+}
+
+// as 0.7.3 learned firsts: with no word before, before the settings name the tables'
+fn learned_as_of_old(e: &mut Engines<'_>) {
+    for _ in 0..2 {
+        picked_after(e, "", "fcu", "云");
+        picked_after(e, "", "b", "子");
+    }
+}
+
+fn backup(e: &mut Engines<'_>, op: BackupOp) -> BackupResult {
+    match e.apply(None, &LearningOp::Backup(op)) {
+        LearningResult::Backup(b) => b,
+        r => panic!("{r:?}"),
+    }
+}
+
+#[test]
+fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked() {
+    for on in [true, false] {
+        fcu_world().run(|e| {
+            learned_as_of_old(e);
+            e.set_settings(order_by_use(on));
+            let first = if on { "云" } else { "去" };
+            assert_eq!((first_after(e, "要", "fcu"), first_after(e, "", "fcu")), (first.into(), first.into()), "{on}");
+            // 五笔's one- and two-key codes were never sorted
+            assert_eq!(first_after(e, "要", "b"), "了");
+            picked_after(e, "白", "fcu", "去");
+            assert_eq!(first_after(e, "要", "fcu"), "去");
+        });
+    }
+}
+
+#[test]
+fn clearing_what_was_learned_puts_a_tables_order_back() {
+    fcu_world().run(|e| {
+        e.set_settings(order_by_use(false));
+        for _ in 0..2 {
+            picked_after(e, "要", "fcu", "云");
+        }
+        assert_eq!(first_after(e, "要", "fcu"), "云");
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(false)), LearningResult::Cleared(_)));
+        assert_eq!(first_after(e, "要", "fcu"), "去");
+    });
+}
+
+#[test]
+fn the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it() {
+    let old = Disk::new();
+    let copy = fcu_world().on(old.files()).run(|e| {
+        learned_as_of_old(e);
+        backup(e, BackupOp::Copy).bytes.expect("a copy")
+    });
+    fcu_world().on(old.files()).run(|e| {
+        e.set_settings(order_by_use(true));
+        assert_eq!(first_after(e, "要", "fcu"), "云");
+        picked_after(e, "要", "fcu", "去");
+        // learned now with no word before: a first there alone
+        for _ in 0..2 {
+            picked_after(e, "", "fcu", "云");
+        }
+    });
+    fcu_world().on(old.files()).run(|e| {
+        e.set_settings(order_by_use(true));
+        assert_eq!((first_after(e, "", "fcu"), first_after(e, "要", "fcu")), ("云".into(), "去".into()));
+    });
+    for on in [true, false] {
+        let disk = Disk::new();
+        fcu_world().on(disk.files()).run(|e| {
+            e.set_settings(order_by_use(on));
+            assert_eq!(first_after(e, "要", "fcu"), "去");
+            assert!(backup(e, BackupOp::Restore(copy.clone())).ok);
+            assert_eq!(first_after(e, "要", "fcu"), if on { "云" } else { "去" }, "{on}");
+        });
+    }
+}
+
+/// 山水甜王 typed a character at a time in a field that learns [first], then the field changes to one that learns
+/// [then]: whether 山水 came to be the user's, and whether 甜王 was staged.
+fn run_learned(first: bool, then: bool) -> (bool, bool) {
+    let disk = Disk::new();
+    let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
+    let mut w = World::of(data.word("甜", -6.0, "tian").word("王", -6.0, "wang").after("甜", "王", -0.5));
+    let chars = [("mmmm", "山"), ("iiii", "水"), ("tttt", "甜"), ("gggg", "王")];
+    w.put_table("wbx.data", wubi(&chars));
+    let w = w.on(disk.files());
+    let learned = w.run(|e| {
+        e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(u16s("")) }, first);
+        for (code, word) in chars {
+            let typed = code.chars().map(|c| e.on_event(WUBI, event::CHAR, c as i32, first, None)).last().unwrap();
+            let commit = if typed.commit.is_empty() {
+                let at = e.at(WUBI, word);
+                e.on_event(WUBI, event::PICK, at, first, None).commit
+            } else {
+                typed.commit
+            };
+            assert_eq!(text(&commit), word);
+        }
+        // the next field's first key, before its context
+        e.on_event(WUBI, event::CHAR, 'w' as i32, then, None);
+        e.reset(WUBI);
+        e.context(WUBI, &Context { started: true, ..Context::of(u16s("")) }, then);
+        e.words(UserWordKind::Learned).contains(&"山水".to_string())
+    });
+    let staged = std::fs::read(disk.dir.join(format!("{}.staged", log::FILE))).unwrap_or_default();
+    (learned, String::from_utf8_lossy(&staged).contains("甜王"))
+}
+
+#[test]
+fn a_run_typed_where_nothing_is_learned_is_not_learned_from_in_the_field_after() {
+    assert_eq!(run_learned(true, true), (true, true), "a run where learning is on is learned from");
+    // 无痕, a password shown and a terminal all reach the engine as a field that does not learn
+    assert_eq!(run_learned(false, true), (false, false));
+    assert_eq!(run_learned(true, false), (true, true), "a run is learned from as it was typed");
+}
+
+/// [codes] typed one after another in one field, then the last [erased] characters of [field] deleted one at a time:
+/// whether 山水 is learned, and the uses the record has of the table's own 甜王.
+fn run_then_erased(codes: &[&str], field: &str, erased: usize) -> (bool, i32) {
+    let disk = Disk::new();
+    let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
+    let mut w = World::of(data.word("甜", -2.0, "tian").word("王", -2.0, "wang").word("甜王", -3.0, "tian wang"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水"), ("tttt", "甜"), ("gggg", "王"), ("ttgg", "甜王")]));
+    let learned = w.on(disk.files()).run(|e| {
+        e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(u16s("")) }, true);
+        for code in codes {
+            let typed = code.chars().map(|c| e.on_event(WUBI, event::CHAR, c as i32, true, None)).last().unwrap();
+            if typed.commit.is_empty() {
+                e.on_event(WUBI, event::PICK, 0, true, None);
+            }
+        }
+        // the cursor moved away and back: the run ends if it has not
+        e.context(WUBI, &Context { after: Some(Vec::new()), ..Context::of(u16s(field)) }, true);
+        for _ in 0..erased {
+            e.on_event(WUBI, event::BACKSPACE, 0, true, None);
+        }
+        // deletions are settled by the next action
+        e.on_event(WUBI, event::RESET, 0, true, None);
+        e.words(UserWordKind::Learned).contains(&"山水".to_string())
+    });
+    let mut uses = 0;
+    disk.earlier(|l| {
+        let of = l.state().stats().iter().filter(|(k, _)| k.text == u16s("甜王"));
+        uses = of.map(|(_, s)| s.uses.sum_from(i32::MIN)).sum();
+    });
+    (learned, uses)
+}
+
+#[test]
+fn a_word_learned_from_a_run_is_taken_back_with_its_last_character() {
+    const RUN: [&str; 4] = ["mmmm", "iiii", "tttt", "gggg"];
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 0), (true, 1));
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 1), (true, 0), "甜王 broken, 山水 as it was typed");
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 3), (false, 0));
+}
+
+#[test]
+fn a_word_learned_from_a_run_is_taken_back_though_a_word_of_the_table_is_before_it() {
+    const RUN: [&str; 4] = ["tttt", "gggg", "mmmm", "iiii"];
+    assert_eq!(run_then_erased(&RUN, "甜王山水", 0), (true, 1));
+    assert_eq!(run_then_erased(&RUN, "甜王山水", 1), (false, 1));
+    assert_eq!(run_then_erased(&RUN, "甜王山水", 3), (false, 0));
+}
+
+#[test]
+fn a_word_learned_from_a_run_a_word_ended_is_taken_back() {
+    const RUN: [&str; 3] = ["mmmm", "iiii", "ttgg"];
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 0), (true, 1));
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 3), (false, 0));
+}
+
+// 甜王 is the lexicon's and the table's own: forgotten, only its order goes
+#[test]
+fn a_lexicon_word_forgotten_in_pinyin_or_strokes_still_counts_as_typed_in_a_table() {
+    for (im, keys) in [(PINYIN, "tianwang"), (STROKE, "p'h")] {
+        let disk = Disk::new();
+        let data = Pinyin::new().word("甜", -2.0, "tian").word("王", -2.0, "wang").word("甜王", -3.0, "tian wang");
+        let mut w = World::of(data);
+        w.put(files::STROKE_DATA, strokes(&[("甜", "phspnhsshh"), ("王", "hhsh")]));
+        w.put_table("wbx.data", wubi(&[("tttt", "甜"), ("gggg", "王"), ("ttgg", "甜王")]));
+        let w = w.on(disk.files());
+        w.run(|e| {
+            e.afresh(im, keys);
+            assert_eq!(e.pick(im, "甜王"), "甜王");
+            e.afresh(im, keys);
+            let at = e.at(im, "甜王");
+            done(e.act(im, CandidateAct::Delete, at, "甜王"));
+            e.reset(im);
+        });
+        let used = |disk: &Disk| {
+            let (mut uses, mut buried) = (0, false);
+            disk.earlier(|l| {
+                let of = l.state().stats().iter().filter(|(k, _)| k.text == u16s("甜王"));
+                uses = of.map(|(_, s)| s.uses.sum_from(i32::MIN)).sum();
+                buried = l.state().buried.contains(&u16s("甜王"));
+            });
+            (uses, buried)
+        };
+        assert_eq!(used(&disk), (0, false), "{im}");
+        w.run(|e| {
+            e.context(WUBI, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            for code in ["tttt", "gggg"] {
+                e.keys(WUBI, code);
+            }
+            e.reset(WUBI);
+            e.context(WUBI, &Context { started: true, ..Context::of(Vec::new()) }, true);
+        });
+        assert_eq!(used(&disk), (1, false), "{im}");
+    }
+}
+
+#[test]
+fn a_word_added_by_hand_and_deleted_at_a_long_press_is_not_learned_back() {
+    let disk = Disk::new();
+    let w = World::new().on(disk.files());
+    w.run(|e| {
+        assert!(e.add_word("拟好", "ni hao"));
+        e.afresh(PINYIN, "nihao");
+        let at = e.at(PINYIN, "拟好");
+        done(e.act(PINYIN, CandidateAct::Delete, at, "拟好"));
+        assert!(e.words(UserWordKind::Added).is_empty());
+    });
+    disk.earlier(|l| assert!(l.state().buried.contains(&u16s("拟好"))));
+}
+
+/// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
+fn cleared_by_073(disk: &Disk) {
+    let mut out = FORMAT.header();
+    disk.earlier(|l| {
+        let (mut sink, kinds) = (|b: Vec<u8>| out.extend(b), std::collections::HashMap::new());
+        let mut writer = SnapshotWriter::new(&mut sink, &kinds);
+        for r in l.state().snapshot(0) {
+            if !matches!(r, LearnRecord::FirstsMovedRow | LearnRecord::BuriedRow { .. }) {
+                writer.write(&r);
+            }
+        }
+    });
+    // written past this build's log: 0.7.3 leaves the files beside it as they are
+    std::fs::write(disk.dir.join(log::FILE), out).unwrap();
+}
+
+#[test]
+fn the_firsts_move_once_though_0_7_3_cleared_the_mark_away() {
+    let world = || {
+        let mut w = fcu_world();
+        w.put_table(
+            "wbx.data",
+            wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子"), ("abc", "甲"), ("abc", "乙")]),
+        );
+        w
+    };
+    let disk = Disk::new();
+    world().on(disk.files()).run(|e| {
+        learned_as_of_old(e);
+        e.set_settings(order_by_use(true));
+        // learned with no word before after the move: first there alone
+        for _ in 0..2 {
+            picked_after(e, "", "abc", "乙");
+        }
+    });
+    cleared_by_073(&disk);
+    world().on(disk.files()).run(|e| {
+        e.set_settings(order_by_use(true));
+        assert_eq!((first_after(e, "", "abc"), first_after(e, "要", "abc")), ("乙".into(), "甲".into()));
+        assert_eq!(first_after(e, "要", "fcu"), "云");
+    });
+}
+
+#[test]
+fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
+    let disk = Disk::new();
+    disk.earlier(|l| l.delete(&u16s("山水")));
+    cleared_by_073(&disk);
+    let mut w =
+        World::of(Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水")]));
+    w.on(disk.files()).run(|e| {
+        e.keys(WUBI, "mmmm");
+        e.keys(WUBI, "iiii");
+        e.reset(WUBI);
+        assert!(!e.words(UserWordKind::Learned).contains(&"山水".to_string()));
+    });
+}
+
+#[test]
+fn what_0_7_3_cleared_away_is_in_the_record_again_through_a_clear_of_the_recent_and_without_the_file_beside_it() {
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.delete(&u16s("山水"));
+        l.move_firsts(&(Vec::new(), Vec::new()));
+    });
+    cleared_by_073(&disk);
+    World::new().on(disk.files()).run(|e| {
+        e.keys(PINYIN, "ni");
+        e.pick(PINYIN, "你");
+        let r = e.apply(None, &LearningOp::ClearRecent(Span::TenMinutes));
+        assert!(matches!(r, LearningResult::Cleared(_)), "{r:?}");
+    });
+    std::fs::remove_file(disk.dir.join(format!("{}.kept", log::FILE))).unwrap();
+    disk.earlier(|l| {
+        assert!(l.state().buried.contains(&u16s("山水")));
+        assert!(l.state().firsts_moved);
+    });
+}
+
+#[test]
+fn a_clear_of_everything_takes_the_words_deleted_beside_the_record_too() {
+    let disk = Disk::new();
+    let kept = disk.dir.join(format!("{}.kept", log::FILE));
+    disk.earlier(|l| l.delete(&u16s("山水")));
+    assert!(std::fs::read_to_string(&kept).unwrap().contains("山水"));
+    World::new().on(disk.files()).run(|e| {
+        let r = e.apply(None, &LearningOp::ClearLearned(true));
+        assert!(matches!(r, LearningResult::Cleared(_)), "{r:?}");
+    });
+    assert!(!kept.exists());
+}
+
+/// Whether 甜王, no word of the model's, is the user's after [runs], each typed a character at a time; [holds]: the
+/// model has 王 follow 甜.
+fn stretch_learned(holds: bool, runs: &[&str]) -> bool {
+    let chars = [("mmmm", "山"), ("iiii", "水"), ("tttt", "甜"), ("gggg", "王")];
+    let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
+    let data = data.word("甜", -6.0, "tian").word("王", -6.0, "wang");
+    let mut w = World::of(if holds { data.after("甜", "王", -0.5) } else { data });
+    w.put_table("wbx.data", wubi(&chars));
+    w.run(|e| {
+        for run in runs {
+            for c in run.chars() {
+                let (code, word) = chars.iter().find(|(_, t)| t.starts_with(c)).unwrap();
+                assert_eq!(text(&e.keys(WUBI, code).commit), *word);
+            }
+            e.reset(WUBI);
+        }
+        e.words(UserWordKind::Learned).contains(&"甜王".to_string())
+    })
+}
+
+#[test]
+fn a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_different_characters() {
+    assert!(stretch_learned(true, &["山水甜王", "甜王山水"]));
+    assert!(!stretch_learned(true, &["山水甜王"]), "seen once");
+    assert!(!stretch_learned(true, &["山水甜王", "山水甜王"]), "between the same characters");
+    assert!(!stretch_learned(false, &["山水甜王", "甜王山水"]), "not held together");
 }

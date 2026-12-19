@@ -6,7 +6,7 @@
 
 use crate::learn::DayCounts;
 use crate::learn::log::replay;
-use crate::learn::record::{EnCommit, LearnRecord, en_word, kinds};
+use crate::learn::record::{EnCommit, LearnRecord, en_word};
 use crate::learn::records::{FORMAT, Reader, encode};
 use crate::learn::state::LearnState;
 use crate::store::{EMPTIED, RecordFormat};
@@ -119,7 +119,7 @@ pub fn drop_last(log: &[u8], records: &[LearnRecord], to: &mut Vec<u8>) -> bool 
 }
 
 /// 清空学到的: the snapshot rows that stay. Deliberate user acts stay (own words with uses zeroed, pins, predictions
-/// off, a table's saved words and learned order, imports, English flags) and HEAD, so typing days and seqs go on;
+/// off, a table's saved words, imports, English flags) and HEAD, so typing days and seqs go on;
 /// learned counts go, as does whatever this build does not know. Restore offsets ([ORIGIN]) stay till [all]
 /// (「全部清空」), which clears everything.
 pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
@@ -128,13 +128,16 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
         .snapshot(cut)
         .into_iter()
         .filter_map(|r| match r {
-            Head(_) | Cut => Some(r),
-            StatRow { ref code, .. } | FirstRow { ref code, .. } => (!all && is_table(&code.kind)).then_some(r),
-            PendingRow { .. }
+            // the old firsts' move is not done again: a first learned since with no word before is no 0.7.3 one
+            Head(_) | Cut | FirstsMovedRow => Some(r),
+            StatRow { .. }
+            | FirstRow { .. }
+            | PendingRow { .. }
             | PairRow { .. }
             | BarRow { .. }
             | EnPairRow { .. }
             | WordUseRow { .. }
+            | RunRow { .. }
             | DateRow { .. }
             | PhraseRow { .. } => None,
             EnWordRow { word, flags, .. } => {
@@ -148,6 +151,7 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | PinRow { .. }
             | DemoteRow { .. }
             | NoPredictRow { .. }
+            | BuriedRow { .. }
             | TableBlockRow { .. }
             | TableWordRow { .. }
             | BatchRow { .. }
@@ -170,13 +174,11 @@ pub fn cleared(state: &LearnState, cut: i32, all: bool) -> Vec<LearnRecord> {
             | ImportBatch { .. }
             | Imported { .. }
             | ImportUndo { .. }
-            | Absorbed { .. } => (!all).then_some(r),
+            | Absorbed { .. }
+            | FirstsMoved { .. }
+            | RunTyped { .. } => (!all).then_some(r),
         })
         .collect()
-}
-
-fn is_table(kind: &[u16]) -> bool {
-    kind.starts_with(&kinds::table(&[]))
 }
 
 // each record's start and its end after the CRC

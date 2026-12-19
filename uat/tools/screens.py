@@ -139,18 +139,15 @@ class Harmony:
     def begin(self, mode, nine):
         self.d.reach("B0", "text")
         if nine:
-            back = lambda: (self.d.hdc.sh("uitest uiInput keyEvent Back"), time.sleep(0.8))
-            back()
-            self.d._tap_node("open-settings")
-            if self.d._node("settings-no-group"):
-                raise uat.Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
+            self.d._back_home()
+            self.d._open_settings("pinyin-keyboard")
             self.d._tap_node("settings-pinyin-keyboard")
             key = uat._layout_text(self.d.hdc.layout(), "九键")
             if not key:
                 raise uat.Blocked("鸿蒙的设置页上没有「九键」")
             self.d._click(*uat._middle(key["bounds"]))
             time.sleep(0.8)
-            back()
+            self.d._back_home()
             self.d.hdc.sh("hilog -r")
             self.d.open_field("text")
             time.sleep(2.5)

@@ -89,8 +89,6 @@ pub const RECALL: i32 = 0xF0102;
 pub const AGAIN: i32 = 0xF0103;
 /// `LOOKUP`: a table's 拼 key.
 pub const LOOKUP: i32 = 0xF0104;
-/// `REMEMBER`: a table's offered word as the payload.
-pub const REMEMBER: i32 = 0xF0105;
 /// `STROKES`: a stroke drawn while composing (笔画筛选).
 pub const STROKES: Codes = Codes(0xF0110, 0xF0110 + Strokes::KEYS.len() as i32);
 /// 展开候选's bar: a stroke to filter by (笔画 too, where [STROKES] are typed), in [`Strokes::KEYS`]' order.
@@ -436,10 +434,6 @@ impl Keyboard {
                 Snapshot { handled: true, commit: Text::new(), delete_before: 0, ..shown }
             }
             LOOKUP => s.apply(&Action::LookUp),
-            REMEMBER => match payload {
-                Some(a @ (Action::Remember { .. } | Action::Unremember { .. } | Action::OfferShown(_))) => s.apply(a),
-                _ => self.again(true),
-            },
             _ => return None,
         })
     }
@@ -575,7 +569,7 @@ impl Keyboard {
             return s.apply(&action);
         }
         if event == event::CURSOR {
-            let out = Snapshot { word_offer: None, ..self.again(false) };
+            let out = self.again(false);
             s.passed_on();
             return out;
         }
@@ -625,7 +619,7 @@ impl Keyboard {
 
     // the last snapshot again with its commit and deletion done
     fn again(&self, handled: bool) -> Snapshot {
-        Snapshot { commit: Text::new(), delete_before: 0, handled, remembered: None, ..self.shown.clone() }
+        Snapshot { commit: Text::new(), delete_before: 0, handled, ..self.shown.clone() }
     }
 
     /// `passOn`: the key is the app's; a prediction offer goes away.

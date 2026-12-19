@@ -9,10 +9,7 @@ use youmo_board::code_row;
 use youmo_board::english_field;
 use youmo_board::im_keyboards::{self, Chosen, Layout};
 use youmo_board::letter_keys::{semicolon_key, shift_separates};
-use youmo_board::word_offer::{self, WordOfferGate};
 use youmo_engine::runtime::im;
-use youmo_engine::session;
-use youmo_engine::text::u16s;
 use youmo_typist::touch::{KeyBox, Tap};
 use youmo_typist::{methods, typist};
 
@@ -75,31 +72,6 @@ impl InputMethods {
 
     pub fn restore_previous(&self, previous: Option<String>) {
         lock(&self.inner).restore_previous(previous);
-    }
-}
-
-#[derive(uniffi::Record, Clone)]
-pub struct OfferedWord {
-    pub text: String,
-    pub code: String,
-}
-
-impl From<typist::OfferedWord> for OfferedWord {
-    fn from(w: typist::OfferedWord) -> Self {
-        OfferedWord { text: w.text, code: w.code }
-    }
-}
-
-/// A table's or 笔画's words to remember ([typist::WordOffer]).
-#[derive(uniffi::Record, Clone)]
-pub struct WordOffer {
-    pub id: i32,
-    pub words: Vec<OfferedWord>,
-}
-
-impl From<typist::WordOffer> for WordOffer {
-    fn from(o: typist::WordOffer) -> Self {
-        WordOffer { id: o.id, words: o.words.into_iter().map(Into::into).collect() }
     }
 }
 
@@ -225,18 +197,6 @@ impl Keyboard {
     /// [typist::Typist::unseen_field].
     pub fn unseen_field(&self, before: String, learning: bool) -> Result<(), TypingError> {
         self.typist().unseen_field(&before, learning).map_err(failed)
-    }
-
-    pub fn remember(&self, id: i32, index: i32, before: String) -> Result<KeyReply, TypingError> {
-        self.typist().remember(id, index, &before).map(Into::into).map_err(failed)
-    }
-
-    pub fn unremember(&self, word: OfferedWord) -> Result<KeyReply, TypingError> {
-        self.typist().unremember(&word.text, &word.code).map(Into::into).map_err(failed)
-    }
-
-    pub fn offer_shown(&self, id: i32) -> Result<KeyReply, TypingError> {
-        self.typist().offer_shown(id).map(Into::into).map_err(failed)
     }
 }
 
@@ -409,91 +369,6 @@ impl SentenceShift {
     }
 }
 
-/// One of an offer's words, by its place there, which a tap names.
-#[derive(uniffi::Record)]
-pub struct OfferLine {
-    pub id: i32,
-    pub index: i32,
-    pub word: OfferedWord,
-}
-
-struct Offers {
-    gate: WordOfferGate,
-    last: Option<i32>,
-}
-
-/// When a reply's offer is shown ([WordOfferGate]), on the keyboard's clock ([crate::clock_door]). Swift times it:
-/// [WordOffers::due] [offer_pause_ms] after each `true` not followed by another, [WordOffers::seen] [offer_seen_ms]
-/// after it was shown.
-#[derive(uniffi::Object)]
-pub struct WordOffers {
-    inner: Mutex<Offers>,
-}
-
-#[uniffi::export]
-impl WordOffers {
-    #[uniffi::constructor]
-    pub fn new() -> Arc<Self> {
-        let offers = Offers { gate: WordOfferGate::default(), last: None };
-        Arc::new(WordOffers { inner: Mutex::new(offers) })
-    }
-
-    /// Whether a reply's [offer] is another than the last told (or none now): what is shown of that goes.
-    pub fn changes(&self, offer: Option<WordOffer>) -> bool {
-        lock(&self.inner).last != offer.map(|o| o.id)
-    }
-
-    /// A reply's: whether to time the pause from now.
-    pub fn told(&self, offer: Option<WordOffer>) -> bool {
-        let mut o = lock(&self.inner);
-        o.last = offer.as_ref().map(|o| o.id);
-        let word = |w: OfferedWord| session::OfferedWord { text: u16s(&w.text), code: u16s(&w.code) };
-        o.gate.offered(offer.map(|o| session::WordOffer { id: o.id, words: o.words.into_iter().map(word).collect() }))
-    }
-
-    /// A finger is on the keys, or none now: whether to time the pause from now.
-    pub fn touched(&self, down: bool) -> bool {
-        let mut o = lock(&self.inner);
-        if down {
-            o.gate.down();
-            return false;
-        }
-        o.gate.released()
-    }
-
-    /// The pause is over: the words to show, those the field has [before] the cursor. [said]: another notice is up.
-    pub fn due(&self, before: String, said: bool, voice_over: bool) -> Vec<OfferLine> {
-        let mut o = lock(&self.inner);
-        let Some(due) = o.gate.due(said, voice_over, true, || Some(u16s(&before))) else { return Vec::new() };
-        let now = crate::clock_door::now_ms();
-        o.gate.shown(due.id, now);
-        let text = String::from_utf16_lossy;
-        let line = |(i, w): (usize, session::OfferedWord)| OfferLine {
-            id: due.id,
-            index: i as i32,
-            word: OfferedWord { text: text(&w.text), code: text(&w.code) },
-        };
-        due.words.into_iter().map(line).collect()
-    }
-
-    /// The offer to tell the engine was seen ([Keyboard::offer_shown]); nil for none.
-    pub fn seen(&self) -> Option<i32> {
-        let mut o = lock(&self.inner);
-        let now = crate::clock_door::now_ms();
-        o.gate.seen(now)
-    }
-}
-
-#[uniffi::export]
-pub fn offer_pause_ms() -> u32 {
-    word_offer::PAUSE_MS as u32
-}
-
-#[uniffi::export]
-pub fn offer_seen_ms() -> u32 {
-    word_offer::SEEN_MS as u32
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -587,23 +462,5 @@ mod tests {
             coded: true,
         };
         assert_eq!(typing(coded), Some(("\u{F0001}\u{F0002}".into(), 1)));
-    }
-
-    #[test]
-    fn an_offer_is_shown_once_and_only_words_the_field_has() {
-        let _clock = crate::clock_door::tests_on_the_clock();
-        let offers = WordOffers::new();
-        let word = |t: &str| OfferedWord { text: t.into(), code: "abcd".into() };
-        let offer = || Some(WordOffer { id: 3, words: vec![word("你好"), word("好")] });
-        assert!(offers.changes(offer()) && offers.told(offer()));
-        assert!(!offers.changes(offer()));
-        assert!(!offers.touched(true));
-        assert!(offers.due("你好".into(), false, false).is_empty());
-        assert!(offers.touched(false));
-        let due = offers.due("好".into(), false, false);
-        assert_eq!(due.iter().map(|l| (l.id, l.index, l.word.text.as_str())).collect::<Vec<_>>(), [(3, 1, "好")]);
-        assert!(offers.due("好".into(), false, false).is_empty());
-        assert_eq!(offers.seen(), None);
-        assert!(offers.changes(None) && !offers.told(None));
     }
 }

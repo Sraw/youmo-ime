@@ -3,20 +3,12 @@
 
 use super::dictionary::TableDictionary;
 use super::merged::Coded;
-use crate::learn::{Commit, LearnLog, LearnRecord};
+use crate::learn::{LearnLog, LearnRecord};
 use crate::text::Text;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
-
-/// `SavedPhrases.Tapped`: a tap's word and the commit that typed it.
-#[derive(Clone, Debug, PartialEq)]
-pub struct Tapped {
-    pub text: Text,
-    pub code: Text,
-    pub commit: Option<Commit>,
-}
 
 /// Saved words by code, in code order, so the codes a prefix starts are a range.
 pub type ByCode = BTreeMap<Text, Vec<Text>>;
@@ -27,8 +19,6 @@ pub struct SavedPhrases<'d> {
     table: Rc<TableDictionary<'d>>,
     im: Text,
     log: Option<Arc<Mutex<LearnLog>>>,
-    // the last [Tapped]: the notice's 撤销 may reach it, from any session of the table
-    tapped: RefCell<Option<Tapped>>,
     // by the record's id and table words' version
     read: RefCell<(u64, i64, Rc<ByCode>)>,
 }
@@ -39,16 +29,12 @@ fn lock(log: &Mutex<LearnLog>) -> std::sync::MutexGuard<'_, LearnLog> {
 
 impl<'d> SavedPhrases<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, im: Text, log: Option<Arc<Mutex<LearnLog>>>) -> Self {
-        SavedPhrases { table, im, log, tapped: RefCell::new(None), read: RefCell::new((u64::MAX, -1, Rc::default())) }
+        SavedPhrases { table, im, log, read: RefCell::new((u64::MAX, -1, Rc::default())) }
     }
 
-    /// The last [Tapped].
-    pub fn tapped(&self) -> Option<Tapped> {
-        self.tapped.borrow().clone()
-    }
-
-    pub fn set_tapped(&self, tapped: Option<Tapped>) {
-        *self.tapped.borrow_mut() = tapped;
+    /// `Staged::seen` for this table, kept with the record: whether [text] is to be learned now. Never without one.
+    pub fn staged_seen(&self, text: &[u16], before: &[u16], after: &[u16]) -> bool {
+        self.log.as_ref().is_some_and(|log| lock(log).staged().seen(&self.im, text, before, after))
     }
 
     /// `saved()`: the map as the record now has it.
@@ -113,11 +99,18 @@ impl<'d> SavedPhrases<'d> {
         true
     }
 
-    /// `remember`: saves [text] under [code]; false with no record.
-    pub fn remember(&self, code: &[u16], text: &[u16]) -> bool {
-        let Some(log) = &self.log else { return false };
-        lock(log).remember_table_word(&self.im, code, text);
-        true
+    #[cfg(test)]
+    /// `remember`: [text] the user's word, in every input method, read [reading]; with none, saved under [code] in
+    /// this table alone. Whether it was made so now; None with no record.
+    pub fn remember(&self, code: &[u16], text: &[u16], reading: Option<&[u16]>) -> Option<bool> {
+        let mut l = lock(self.log.as_ref()?);
+        let Some(reading) = reading else {
+            l.remember_table_word(&self.im, code, text);
+            return Some(true);
+        };
+        let made = !l.state().mine.contains_key(text);
+        l.make_mine(text, reading);
+        Some(made)
     }
 }
 

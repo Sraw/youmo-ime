@@ -3,6 +3,7 @@
 import re
 import time
 
+import uat
 from uat import BROWSER, IME, PKG, TESTBED, Blocked, add_im, case, check, choose, home, open_url, script
 
 
@@ -885,3 +886,75 @@ def lc44(d):
     now = log.find("input method now")
     return f"键盘出来 {'在' if 0 <= view < now else '不在'}引擎报输入法之前；头几帧拼在截图里"
 case("LC-47", needs="manual:真机开着自动旋转（含倒转）转 180° 看键盘不闪、拼音还在；规则由 FoldableUatTest.turnedOverTheKeyboardAndTheCodeStay 断言")(lambda d: None)
+
+
+def _testbed_button(d, id):
+    n = d._node(id)
+    if not n:
+        raise Blocked(f"输入测试台上没有 {id}")
+    d._click(*uat._middle(n["bounds"]))
+    time.sleep(1)
+
+
+@case("LC-48", platforms="harmony")
+def lc48(d):
+    for f in ("chat_clear", "chat_delete", "chat_area"):
+        d.testbed("chat", f)
+        d.type("nihao ")
+        d.press("enter")
+        d.expect_field("", msg=f"{f} 发出后框里还有「{{got}}」")
+        d.type("women")
+        d.press("enter")
+        d.expect_field("women", msg=f"{f} 码行有字时回车后框里是「{{got}}」")
+        d.press("enter")
+        d.expect_field("")
+        sent = [e.get("text") for e in d.testbed_log(f) if e.get("event") == "send"]
+        check(sent == ["你好", "women"], f"{f} 发出的是 {sent}")
+
+
+@case("LC-49", platforms="harmony")
+def lc49(d):
+    d.testbed("behavior", "refocus")
+    d.type("ni")
+    _testbed_button(d, "refocus_go")
+    time.sleep(2.5)
+    check(d.preedit() == "" and d.field_text() == "", f"失焦后码行「{d.preedit()}」、框里「{d.field_text()}」")
+    d._keys = None
+    d.type("hao ")
+    d.expect_field("好")
+
+
+@case("LC-50", platforms="harmony")
+def lc50(d):
+    d.testbed("enter", "ime_next")
+    d.type("nihao ")
+    d.press("enter")
+    time.sleep(1)
+    d.field = "ime_previous"
+    d._keys = None
+    d.type("women ")
+    d.expect_field("我们")
+    acts = [e.get("enterKey") for e in d.testbed_log("ime_next") if e.get("event") == "action"]
+    check(acts == [5], f"ime_next 的回车动作 {acts}")
+    d.testbed("enter", "ime_next")
+    d.type("nihao")
+    d.press("enter")
+    d.expect_field("nihao")
+    check(not [e for e in d.testbed_log("ime_next") if e.get("event") == "action"], "码行有字时回车触发了 Next")
+
+
+@case("LC-51", platforms="harmony")
+def lc51(d):
+    for button, field in (("open_dialog", "dialog_field"), ("open_sheet", "sheet_field")):
+        d.hdc.sh(f"aa force-stop {uat.HARMONY_TESTBED}")
+        d.testbed("behavior")
+        _testbed_button(d, button)
+        d.field = field
+        n = d._node(field)
+        if not n:
+            raise Blocked(f"弹层里没有 {field}")
+        d._click(*uat._middle(n["bounds"]))
+        time.sleep(1)
+        d._keys = None
+        d.type("nihao ")
+        d.expect_field("你好", msg=f"{field} 里是「{{got}}」")

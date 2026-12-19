@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.learn.control
 
 import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.Kinds
+import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 
 /** A long-press menu as the keyboard shows it: rows from [LearningResult.Menu], their ops, and 为什么排在这's reason. */
 object LearningMenu {
@@ -78,6 +79,9 @@ object LearningMenu {
 
         /** 双拼: a user-typed word read by lone keys, put up front. */
         ALONE,
+
+        /** 笔画: a user-typed word, by the strokes its characters start with. */
+        STROKES,
         USED,
 
         /** No lower than second: picked over the first under its 简拼. */
@@ -113,6 +117,7 @@ object LearningMenu {
             why.long && why.tier != Tier.PINNED && why.tier != Tier.FIRST_HERE -> Reason.LONG
             // a 联想's tier only tells what the user did after that word: the predictor's order is no dictionary's
             why.code?.kind == Kinds.PREDICTION -> reason?.takeIf { it in DONE_AFTER } ?: Reason.PREDICTION
+            reason == Reason.ALONE && why.code?.kind == STROKES -> Reason.STROKES
             else -> reason ?: Reason.UNKNOWN
         }
     }
@@ -130,5 +135,6 @@ object LearningMenu {
         Tier.DICTIONARY -> Reason.DICTIONARY
     }
 
+    private val STROKES = Kinds.table(StrokeKeys.BLOCK_TABLE)
     private val DONE_AFTER = setOf(Reason.PINNED, Reason.FIRST_HERE, Reason.USED)
 }

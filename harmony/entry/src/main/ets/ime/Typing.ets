@@ -7,11 +7,11 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
-  learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
+  learningFree, LentFile, MenuDone, MenuLine, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, readingFlipped, ResizeKept, resizeField } from 'libyoumo_ohos.so';
-import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
+  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
+import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
@@ -36,13 +36,12 @@ import { PANEL_ROOM } from './PanelRoom';
 import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
   typedText, withCursor, FieldAround } from './FieldWord';
 import { Ink } from './Ink';
-import { keypadKey, oneCharacter } from './KeyRules';
+import { keypadKey, oneCharacter, semicolonKey } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
 import { Clock } from './Touches';
 import { TouchGuide } from './Speech';
-import { Offered, WordOffers } from './WordOffers';
 import { BAR_FOLD, SUMS } from './SumOffer';
 import { ADDRESSES } from './AddressOffers';
 
@@ -64,6 +63,8 @@ const ADDRESS_READ = 256;
 // Android's learning_restore_unreadable, as much as the code row has room for
 const RESTORE_UNREAD = '恢复的备份里学到的读不出来，没有并进来';
 const RESTORE_UNREAD_MS = 8000;
+const ORDER_CHANGED = '候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。';
+const ORDER_CHANGED_MS = 8000;
 // a preview put this short before another field starts may have gone into that one
 const STRAY_MS = 300;
 // the field's text read lags what was put by some 20 ms (measured)
@@ -177,15 +178,11 @@ export class Shown {
   // the table typed with, told anew as tables counts
   table: TableBoard | undefined = undefined;
   @Trace tables: number = 0;
-  // words to remember, tapped; or the one just remembered and how it is told, with 撤销
-  @Trace offers: Offered[] = [];
   // what a tap in a candidate's menu did, and whether 撤销 is beside it
   @Trace said: string = '';
   @Trace undoable: boolean = false;
   // its button's word
   @Trace act: string = '撤销';
-  @Trace remembered: OfferedWord | undefined = undefined;
-  @Trace rememberedSaid: string = '';
   // whether the field wants a capital here (TextUtils.getCapsMode), told anew as capsTold counts
   wantsCaps: boolean = false;
   @Trace capsTold: number = 0;
@@ -201,8 +198,9 @@ export class Shown {
   @Trace layouts: number = 0;
 }
 
-// fields whose keys type themselves, as Android's url/email/number scenes and its password fields: an address or a
-// number has no use for pinyin or Chinese marks, and a password must not be learned
+// fields whose keys type themselves, as Android's number fields and its password fields: a number has no use for pinyin
+// or Chinese marks, and a password must not be learned. An address's field types Chinese as on Android (a browser's
+// address bar is one), only English's keys type themselves there (ADDRESS_PATTERNS)
 const PASSWORD_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_PASSWORD_NUMBER,
   inputMethodEngine.PATTERN_PASSWORD_SCREEN_LOCK, inputMethodEngine.PATTERN_NEW_PASSWORD
@@ -215,10 +213,18 @@ const NUMBER_PATTERNS: number[] = [
 const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_PASSWORD_NUMBER,
   inputMethodEngine.PATTERN_PASSWORD_SCREEN_LOCK, inputMethodEngine.PATTERN_NEW_PASSWORD,
-  inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_NUMBER,
-  inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_DATETIME,
-  inputMethodEngine.PATTERN_ONE_TIME_CODE
+  inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE,
+  inputMethodEngine.PATTERN_DATETIME, inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
+const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI];
+// the address keys' marks (KeyboardActs' ADDRESS_ROLES): never a table's codes
+const ADDRESS_MARKS: string[] = ['/', '@', '.', '*'];
+
+// ArkUI's email field (InputType.Email) keeps only letters, digits and @ . _ - +: the Chinese put in is dropped, so it
+// starts in English, the user free to switch. A web page's email field takes Chinese: ArkWeb tells no ability
+function dropsChinese(attribute: inputMethodEngine.EditorAttribute | undefined): boolean {
+  return attribute?.inputPattern === inputMethodEngine.PATTERN_EMAIL && (attribute.abilityName ?? '') !== '';
+}
 
 // in what the keyboard reads of them
 function attributesSame(a: inputMethodEngine.EditorAttribute | undefined, b: inputMethodEngine.EditorAttribute): boolean {
@@ -284,6 +290,8 @@ export class Typing {
   private static kept: ResizeKept | undefined = undefined;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
+  // a URL's or an email's: English suggests, corrects, capitalises and glides nothing there (the board's english_field)
+  private static addressField: boolean = false;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
   private static passwordField: boolean = false;
   // a write ended in a digit, ), % or =, or a deletion: the sum before the cursor is looked for at the field's next cursor
@@ -296,7 +304,6 @@ export class Typing {
   private static capsMode: number = 0;
   // the engine is to be told the text before the cursor: not put there by it (undefined: it is not; true: a field started)
   private static untold: boolean | undefined = undefined;
-  private static undo: number = -1;
   private static saying: number = -1;
   private static nextSaid: string = '';
   private static nextSaidAt: number = 0;
@@ -308,7 +315,6 @@ export class Typing {
   // what 撤销 does instead, after the clipboard's panel said something
   private static undoes: (() => void) | undefined = undefined;
   private static phrases: QuickPhrases | undefined = undefined;
-  private static offers: WordOffers = Typing.newOffers();
   private static down: boolean = false;
   /** A held candidate's menu is shown: its lines are this engine's. */
   static menuOpen: boolean = false;
@@ -339,6 +345,8 @@ export class Typing {
   private static context: common.Context | undefined = undefined;
   // the input method the engine types with
   private static engineIm: string = PINYIN;
+  // an ArkUI email field put English in place of these (the input method, then 🌐's previous): back after it if still English
+  private static beforeEmail: (string | null)[] | undefined = undefined;
 
   static setFiles(filesDir: string, resources: resourceManager.ResourceManager): void {
     Typing.filesDir = filesDir;
@@ -673,6 +681,23 @@ export class Typing {
       Typing.tell(Typing.nextSaid);
       Typing.nextSaid = '';
     }
+    Typing.tellOrder();
+  }
+
+  // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now
+  // goes first, and it waits
+  private static tellOrder(): void {
+    const engine = Typing.plainField || Typing.client === undefined ? undefined : Typing.engine;
+    if (engine === undefined || Typing.shown.said.length > 0 || !Typing.idle()) {
+      return;
+    }
+    let due = false;
+    Typing.edit(() => {
+      due = engine.takeOrderNotice(Typing.learns());
+    });
+    if (due) {
+      Typing.say(ORDER_CHANGED, 0, ORDER_CHANGED_MS);
+    }
   }
 
   private static tellRestore(): void {
@@ -696,6 +721,13 @@ export class Typing {
   // an address is written on the keys too, though its keys type themselves
   private static writtenInto(): boolean {
     return Typing.settings.handwriting && !Typing.passwordField && !Typing.shown.numberField;
+  }
+
+  private static tellWordHints(): void {
+    const engine = Typing.engine;
+    if (engine !== undefined) {
+      Typing.edit(() => engine.setWordHints(!Typing.passwordField && !Typing.addressField));
+    }
   }
 
   private static engineCall(call: (engine: Engine) => void): void {
@@ -730,26 +762,6 @@ export class Typing {
   /** Whether a finger is on the keys. */
   static touched(down: boolean): void {
     Typing.down = down;
-    Typing.offers.touched(down);
-  }
-
-  /** An offered word tapped: the engine checks it is still what the field ends in. */
-  static remember(o: Offered): void {
-    const client = Typing.client;
-    const before = client === undefined ? null : Typing.before(client, FIELD_READ);
-    const engine = Typing.engine;
-    if (engine !== undefined && before !== null) {
-      Typing.run('', () => engine.remember(o.id, o.index, before));
-    }
-  }
-
-  static unremember(): void {
-    const word = Typing.shown.remembered;
-    const engine = Typing.engine;
-    Typing.forgetRemembered();
-    if (word !== undefined && engine !== undefined) {
-      Typing.run('', () => engine.unremember(word.text, word.code));
-    }
   }
 
   /** A held candidate's menu: index on the page shown if paged, else of the whole list. Empty for none. */
@@ -864,11 +876,6 @@ export class Typing {
     Typing.shown.said = '';
   }
 
-  private static forgetRemembered(): void {
-    Clock.stop(Typing.undo);
-    Typing.shown.remembered = undefined;
-  }
-
   // what the table's keyboard shows, where it changed
   private static tellTable(): void {
     let board: TableBoard | undefined = undefined;
@@ -904,6 +911,9 @@ export class Typing {
     TouchGuide.look();
     Typing.plainField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
     Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
+    Typing.addressField = fieldAmong(attribute?.inputPattern, ADDRESS_PATTERNS);
+    Typing.emailInEnglish(dropsChinese(attribute));
+    Typing.tellWordHints();
     Typing.edit(() => Typing.editing.startCode(Typing.passwordField, Typing.plainField,
       attribute?.isTextPreviewSupported ?? false));
     Typing.enterKeyType = attribute === undefined ? inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED :
@@ -1076,7 +1086,7 @@ export class Typing {
       return;
     }
     let wants = false;
-    if (Typing.english() && !Typing.plainField && Typing.settings.englishAutoCaps) {
+    if (Typing.english() && !Typing.plainField && !Typing.addressField && Typing.settings.englishAutoCaps) {
       // the field's text is from before a write it has not told
       const before = Typing.editing.settled() ? Typing.before(client, CAPS_READ) : null;
       if (before === null) {
@@ -1125,7 +1135,6 @@ export class Typing {
     }
     Typing.ink?.restart();
     Typing.shown.clipboard = false;
-    Typing.forgetRemembered();
     Typing.hush();
     Typing.client = undefined;
     Typing.shown.fieldStops++;
@@ -1147,14 +1156,12 @@ export class Typing {
     if (Typing.engine !== undefined) {
       Typing.clear();
       Typing.hush();
-      Typing.forgetRemembered();
     }
     Typing.close();
   }
 
   static close(): void {
     const engine = Typing.engine;
-    Typing.offers.forget();
     Typing.ink?.restart();
     Typing.ink?.pad.engine(null);
     Typing.engine = undefined;
@@ -1246,6 +1253,7 @@ export class Typing {
       return false;
     }
     Typing.engine = engine;
+    Typing.tellWordHints();
     const phrases = QuickPhrases.withConfs(store.dataFiles.path('host'), store.dataFiles.path('config'));
     Typing.phrases = phrases;
     Typing.engineIm = PINYIN;
@@ -1287,6 +1295,11 @@ export class Typing {
     const engine = Typing.plainField ? Typing.writtenHere(name) : Typing.opened();
     if (engine === undefined) {
       Typing.plain(plain);
+      return;
+    }
+    // PendingInputPolicy.typesAsIs: in an address's field a digit would pick, `_` be ——
+    if (Typing.addressField && !Typing.english() && Typing.typedAsIs(name, plain)) {
+      Typing.text(plain);
       return;
     }
     const client = Typing.client;
@@ -1530,17 +1543,6 @@ export class Typing {
       const folder = Typing.quickListFolder;
       Typing.openApp(PHRASES_PAGE, folder === undefined ? { 'add': true } : { 'add': true, 'folder': folder });
     }
-    Typing.offers.told(reply.wordOffer ?? undefined);
-    const word = reply.remembered;
-    if (word !== undefined && word !== null && !Typing.keeps()) {
-      Typing.say(NOT_KEPT, 0);
-    } else if (word !== undefined && word !== null) {
-      Typing.forgetRemembered();
-      Typing.shown.remembered = word;
-      Typing.shown.rememberedSaid = rememberedText(Typing.methods.current(), word.text, word.code);
-      Typing.undo = Clock.later(() => Typing.forgetRemembered(), TouchGuide.stays(UNDO_MS));
-      TouchGuide.announce(Typing.shown.rememberedSaid);
-    }
     return true;
   }
 
@@ -1574,7 +1576,6 @@ export class Typing {
         hilog.error(DOMAIN, TAG, 'reset: %{public}s', messageOf(e));
       }
     }
-    Typing.offers.told(undefined);
     Typing.show(undefined);
   }
 
@@ -1716,7 +1717,32 @@ export class Typing {
     if (Typing.shown.im !== was) {
       TouchGuide.announce(nameOf(Typing.shown.im));
     }
+    Typing.tellOrder();
   }
+
+  // dropsChinese's field in English; the next field back on the user's input method unless they switched there
+  private static emailInEnglish(here: boolean): void {
+    const before = Typing.beforeEmail;
+    if (here && before !== undefined && Typing.english()) {
+      return;
+    }
+    Typing.beforeEmail = undefined;
+    let changed = false;
+    if (before !== undefined && Typing.english() && before[0] !== null) {
+      Typing.methods.choose(before[0]);
+      Typing.methods.restorePrevious(before[1]);
+      changed = true;
+    }
+    if (here && !Typing.english() && Typing.methods.enabled().includes(ENGLISH)) {
+      Typing.beforeEmail = [Typing.methods.current(), Typing.methods.previous()];
+      Typing.methods.choose(ENGLISH);
+      changed = true;
+    }
+    if (changed) {
+      Typing.useMethod();
+    }
+  }
+
   private static keepPrevious(): void {
     const now = Typing.methods.previous() ?? '';
     if (Typing.previousMethod === undefined || now === Typing.previousMethod) {
@@ -2041,9 +2067,6 @@ export class Typing {
       const reply = left as KeyReply | null;
       if (reply !== null) {
         Typing.run('', () => reply);
-        // the one before's, whose engine let go of them
-        Typing.offers.forget();
-        Typing.forgetRemembered();
         Typing.tellField(false);
       }
     }
@@ -2065,7 +2088,7 @@ export class Typing {
 
   static nineSpells(): boolean {
     return nineSpells(Typing.settings.ninePredicts, optionIn(Typing.settings.options, ENGLISH_SUGGEST) === 'True',
-      Typing.passwordField, Typing.shown.plain);
+      Typing.passwordField, Typing.shown.plain || Typing.addressField);
   }
 
   static multiTapMs(): number {
@@ -2273,7 +2296,7 @@ export class Typing {
 
   /** 滑行输入 is on and what is typed reads one. */
   static glides(): boolean {
-    return Typing.settings.glide && !Typing.plainField && !Typing.passwordField && Typing.engine !== undefined &&
+    return Typing.settings.glide && !Typing.plainField && !Typing.addressField && Typing.engine !== undefined &&
       Typing.engine.glides();
   }
 
@@ -2555,10 +2578,10 @@ export class Typing {
     }
   }
 
-  /** What is typed put in as its first candidate. */
+  /** What is typed put in as its first candidate, in an address's field as its letters. */
   static commitFirst(): void {
     const engine = Typing.shownBy();
-    if (engine !== undefined) {
+    if (engine !== undefined && !Typing.leaveAsTyped(engine)) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
   }
@@ -2648,7 +2671,7 @@ export class Typing {
     Typing.flip(storedAs(CANDIDATE_READING), to, `候选词注音：${READING_SAID.get(to) ?? '关'}`, () => {});
   }
 
-  /** The letter that opens 拆字 here ('u', 'U'), null where nothing does: an address's keys type themselves. */
+  /** The letter that opens 拆字 here ('u', 'U'), null where nothing does, as in a number's or a password's field: its keys type themselves. */
   static chaiziPick(): string | null {
     return Typing.plainField ? null :
       chaiziPick(Typing.shown.im, Typing.shown.letters, optionIn(Typing.settings.options, CHAIZI) !== 'False');
@@ -2813,10 +2836,10 @@ export class Typing {
       return 'none';
     }
     Typing.hush();
-    // PendingInputPolicy: what is typed goes in as its first candidate first, the rest dropped
+    // PendingInputPolicy: what is typed goes in first, the rest dropped
     const engine = Typing.shownBy();
-    if (engine !== undefined && Typing.composing()) {
-      Typing.run('', () => engine.commitFirst(Typing.learns()));
+    if (Typing.composing()) {
+      Typing.commitFirst();
     }
     let written: Wrote;
     if (replacing.length > 0) {
@@ -2833,10 +2856,41 @@ export class Typing {
     return written;
   }
 
-  // what is typed goes in as its first candidate, as before any panel
-  private static finish(engine: Engine): void {
+  // CommonKeyActionListener.typedAsIs: a keypad's types itself; a code key (no plain) is the engine's
+  private static typedAsIs(name: string, plain: string): boolean {
+    if (name.startsWith('keypad:')) {
+      return typesAsIs(plain);
+    }
+    return name === plain && typesAsIs(name) && !Typing.readsAsKey(name);
+  }
+
+  // InputMethodCatalog.readsAsKey: a 双拼 scheme's own ; (微软's), pinyin's ' while typing; a table's or the strokes' keys
+  // are not known here, so while typing there only the address keys' marks are surely no code
+  private static readsAsKey(c: string): boolean {
+    const im = Typing.methods.current();
+    if (c === ';' && semicolonKey(im, Typing.shown.scheme)) {
+      return true;
+    }
+    if (!Typing.composing()) {
+      return false;
+    }
+    return c === "'" || (isTable(im) || im === STROKE) && !ADDRESS_MARKS.includes(c);
+  }
+
+  // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,
+  // baidu.com, not 小明@); false where nothing was so put in
+  private static leaveAsTyped(engine: Engine): boolean {
+    if (!Typing.addressField || !Typing.composing() || Typing.english()) {
+      return false;
+    }
+    Typing.run('enter', () => engine.key('enter', Typing.learns()));
+    return true;
+  }
+
+  // what is typed goes in first, as before any panel
+  private static finish(): void {
     if (Typing.composing()) {
-      Typing.run('', () => engine.commitFirst(Typing.learns()));
+      Typing.commitFirst();
     }
     Typing.clear();
     Typing.tellField(false);
@@ -2850,7 +2904,7 @@ export class Typing {
       return;
     }
     Typing.hush();
-    Typing.finish(engine);
+    Typing.finish();
     Typing.run('', () => engine.quickPhrase(phrases, Typing.learns()));
     if (phrases.unread()) {
       Typing.tell('自己的快速输入这次没读出，过一会儿再打开');
@@ -2864,7 +2918,7 @@ export class Typing {
       return;
     }
     Typing.hush();
-    Typing.finish(engine);
+    Typing.finish();
     Typing.run('', () => engine.unicode(Typing.learns()));
   }
 
@@ -2903,9 +2957,8 @@ export class Typing {
       return;
     }
     Typing.hush();
-    const engine = Typing.shownBy();
-    if (engine !== undefined) {
-      Typing.finish(engine);
+    if (Typing.shownBy() !== undefined) {
+      Typing.finish();
     }
     Typing.shown.clipboard = true;
   }
@@ -3060,14 +3113,12 @@ export class Typing {
     Typing.previousMethod = undefined;
     Typing.capsMode = 0;
     Typing.untold = undefined;
-    Typing.undo = -1;
     Typing.saying = -1;
     Typing.leading = -1;
     Typing.waited = { at: null, time: 0 };
     Typing.undoToken = 0;
     Typing.undoes = undefined;
     Typing.phrases = undefined;
-    Typing.offers = Typing.newOffers();
     Typing.down = false;
     Typing.menuOpen = false;
     Typing.nine = false;
@@ -3107,18 +3158,6 @@ export class Typing {
     Typing.nextSaidAt = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;
-  }
-
-  // declared and reset alike
-  private static newOffers(): WordOffers {
-    return new WordOffers(Clock.current, {
-      // none while touches explore, as Android's
-      before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
-      show: (words: Offered[]) => {
-        Typing.shown.offers = words;
-      },
-      seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
-    });
   }
 
   /** The split page's mask's showings so far (ZONES_HINT). */
@@ -3250,9 +3289,5 @@ class EngineDoors implements SettleDoors {
 
   restoreEnglishCorrection(texts: string[]): void {
     this.engine.restoreEnglishCorrection(texts);
-  }
-
-  resetTableOrder(im: string): boolean {
-    return this.engine.resetTableOrder(im);
   }
 }

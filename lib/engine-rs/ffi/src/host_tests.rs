@@ -434,7 +434,7 @@ fn the_platforms_facts_lie_over_the_settings_and_the_ones_the_engine_took_come_b
         "nothing sent before the host's own"
     );
     let s = host
-        .configure(time(3), "ShuangpinProfile=Xiaohe\nWubiVersion=98\nPageSize=7\n".into())
+        .configure(time(3), "ShuangpinProfile=Xiaohe\nWubiVersion=98\nPageSize=7\n".into(), false)
         .unwrap()
         .settings
         .unwrap();

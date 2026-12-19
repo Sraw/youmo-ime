@@ -7,7 +7,7 @@
 
 use crate::bound::ThreadBound;
 use crate::convert::{nine_keys, rs_settings};
-use crate::{EngineError, RsAction, RsNineKeys, RsOfferedWord, RsSettings, RsWordOffer, RustEngine, Time, Utf16};
+use crate::{EngineError, RsAction, RsNineKeys, RsSettings, RustEngine, Time, Utf16};
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
 use std::rc::Rc;
@@ -106,6 +106,14 @@ impl EngineHost for EngineDoor {
 
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
         or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.apply(im, op)))
+    }
+
+    fn order_notice_due(&mut self, im: &str) -> bool {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.order_notice_due(im)))
+    }
+
+    fn order_notice_told(&mut self) {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.order_notice_told()));
     }
 }
 
@@ -418,12 +426,6 @@ pub enum RsHostEvent {
     PunctuationAsTyped {
         marks: Vec<String>,
     },
-    WordOffer {
-        offer: Option<RsWordOffer>,
-    },
-    WordRemembered {
-        word: RsOfferedWord,
-    },
     Tip {
         text: String,
     },
@@ -595,8 +597,6 @@ impl From<HostEvent> for RsHostEvent {
                 full_width,
             },
             HostEvent::PunctuationAsTyped(marks) => RsHostEvent::PunctuationAsTyped { marks },
-            HostEvent::WordOffer(offer) => RsHostEvent::WordOffer { offer: offer.map(crate::convert::word_offer) },
-            HostEvent::WordRemembered(word) => RsHostEvent::WordRemembered { word: crate::convert::offered(word) },
             HostEvent::Tip(text) => RsHostEvent::Tip { text },
             HostEvent::QuickPhraseUsed(entry, at) => RsHostEvent::QuickPhraseUsed { entry: entry.into(), at },
             HostEvent::QuickPhraseAdd => RsHostEvent::QuickPhraseAdd,
@@ -831,10 +831,11 @@ impl RustHost {
         self.act(time, |c| c.activate_action(id))
     }
 
-    /// [options] the engine options' file text.
-    pub fn configure(&self, time: Time, options: String) -> Result<RsHostOut, EngineError> {
+    /// [options] the engine options' file text; [stand_in]: not the user's, which are not read (yet) or did not read.
+    pub fn configure(&self, time: Time, options: String, stand_in: bool) -> Result<RsHostOut, EngineError> {
         let mut o = EngineOptions::new();
         o.load(&options, false);
+        o.stand_in = stand_in;
         self.act(time, |c| c.configure(&o))
     }
 
@@ -864,6 +865,20 @@ impl RustHost {
 
     pub fn drop_predictions(&self, time: Time) -> Result<RsHostOut, EngineError> {
         self.run(time, |c| c.drop_predictions())
+    }
+
+    /// Whether to say now that the candidates of the input method in use follow the user's picks since the upgrade
+    /// ([HostCore::order_notice_due]).
+    pub fn order_notice_due(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.order_notice_due())
+    }
+
+    /// It was said, and is not said again ([HostCore::order_notice_told]).
+    pub fn order_notice_told(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| {
+            c.order_notice_told();
+            true
+        })
     }
 
     pub fn move_cursor(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {

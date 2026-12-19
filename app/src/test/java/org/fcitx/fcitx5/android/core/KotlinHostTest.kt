@@ -18,12 +18,12 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
+import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
-import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -44,7 +44,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
-import java.util.Collections
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -58,7 +57,6 @@ class KotlinHostTest {
     private lateinit var engine: TinyEngine
 
     // what went to an input method not shown (EngineSide.aside), as input method and payload
-    private val asides: MutableList<Pair<String, Action?>> = Collections.synchronizedList(ArrayList())
     private lateinit var fcitx: KotlinHost
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val events = HostLog<HostEvent>()
@@ -74,16 +72,9 @@ class KotlinHostTest {
     }
 
     private fun start(
-        side: (TinyEngine) -> KotlinHost.EngineSide = { s ->
-            object : KotlinHost.EngineSide by s {
-                override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
-                    asides += im to payload
-                }
-            }
-        },
+        side: (TinyEngine) -> KotlinHost.EngineSide = { it },
     ) {
         engine = TinyEngine(home)
-        asides.clear()
         val readies = events.list().count { it is HostEvent.Ready }
         // the first run is the case's to set: a restart is none
         fcitx = startedHost(side(engine), firstRun = false) { host -> scope.launch { host.eventFlow.collect(events::add) } }
@@ -384,6 +375,41 @@ class KotlinHostTest {
         }
     }
 
+    // a record's old table firsts (0.7.3's) move once by 调频 as stored, and are lost where it was off: defaults standing
+    // in for a file that does not read move none
+    @Test
+    fun theTablesOldOrderMovesOnlyByOptionsThatRead() = runBlocking {
+        val user = File(home, "user")
+        val record = File(user, "learn.log")
+        val file = config(EngineOptions.PATH)
+        // the event naming every table moved
+        fun moved() = "tb:${InputMethodCatalog.ERBI}" in record.readText(Charsets.ISO_8859_1)
+        suspend fun started() {
+            fcitx.stop()
+            start { tiny ->
+                object : KotlinHost.EngineSide by tiny {
+                    private val made by lazy { TestRustDoors.engines(TinyEngine.TYPING, user) }
+                    override fun doors() = made
+                }
+            }
+            // a key reads the record
+            fcitx.activate(1, "org.example")
+            fcitx.focus(true)
+            fcitx.sendKey('n', 0u, 0, false, 0)
+        }
+        fcitx.stop()
+        file.apply { parentFile!!.mkdirs() }.writeText("[Wubi]\nOrderPolicy=Freq\n")
+        assumeTrue("an unreadable file (not as root)", file.setReadable(false) && !file.canRead())
+        try {
+            started()
+            assertFalse("the defaults stand in", moved())
+        } finally {
+            file.setReadable(true)
+        }
+        started()
+        assertTrue(moved())
+    }
+
     // found cleanly gone at a reload: the defaults, safe to write again
     @Test
     fun aHeldConfigFoundGoneAtAReloadIsWrittenAgain() = runBlocking {
@@ -467,29 +493,6 @@ class KotlinHostTest {
         assertEquals("", fcitx.inputPanelCached.preedit.toString())
         assertEquals(0, events.list().filterIsInstance<HostEvent.Candidates>().last().candidates.size)
         assertEquals(0, fcitx.candidatesCached.candidates.size)
-    }
-
-    // a remembered word's 撤销 goes to the table it was remembered in, set aside if another input method is shown since
-    private fun undoneAfter(switched: Boolean, then: (Action.Unremember) -> Unit) = runBlocking {
-        fcitx.setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI))
-        fcitx.activate(1, "org.example")
-        fcitx.focus(true)
-        fcitx.activateIme(InputMethodCatalog.WUBI)
-        assertEquals(InputMethodCatalog.WUBI, fcitx.inputMethodEntryCached.uniqueName)
-        fcitx.rememberWord(1, 0, "汪小明")
-        if (switched) fcitx.activateIme(InputMethodCatalog.PINYIN)
-        fcitx.unrememberWord("汪小明", "iije")
-        then(Action.Unremember("汪小明", "iije"))
-    }
-
-    @Test
-    fun theUndoOfAWordRememberedInTheTableShownGoesToIt() = undoneAfter(switched = false) { undo ->
-        assertFalse("shown, its own engine's: $undo", asides.any())
-    }
-
-    @Test
-    fun theUndoOfAWordRememberedBeforeASwitchGoesAsideToItsTable() = undoneAfter(switched = true) { undo ->
-        assertEquals(listOf(InputMethodCatalog.WUBI to undo), asides.toList())
     }
 
     @Test
