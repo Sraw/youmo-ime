@@ -351,6 +351,43 @@ fn a_lone_code_follows_the_added_word_deleted_put_back_and_cleared_and_the_habit
     });
 }
 
+#[test]
+fn the_users_words_coded_as_they_change_are_those_coded_all_anew() {
+    // 你 and 拟 start alike: their words share a code
+    let data = Pinyin::new().word("你", -2.0, "ni").word("拟", -3.0, "ni").word("好", -2.5, "hao");
+    let mut w = World::of(data);
+    w.put_table("wbx.data", wubi(&[("wqiy", "你"), ("wqiz", "拟"), ("vbg", "好")]));
+    w.run(|e| {
+        let codes = ["wqvb", "vbwq", "wq", "vb"];
+        let same = |e: &mut Engines<'_>, what: &str| {
+            let now: Vec<_> = codes.iter().map(|c| wubi_types(e, c)).collect();
+            e.on_event(WUBI, event::RESET, event::RESET_LEAVE, true, None);
+            let anew: Vec<_> = codes.iter().map(|c| wubi_types(e, c)).collect();
+            assert_eq!(now, anew, "{what}");
+            now
+        };
+        same(e, "none");
+        put_together(e, "nihao", &["拟", "好"]);
+        put_together(e, "nihao", &["你", "好"]);
+        put_together(e, "haoni", &["好", "拟"]);
+        let made = same(e, "made");
+        assert!(made[0].0.is_empty() && has(&made[0].1, "你好") && has(&made[0].1, "拟好"), "{made:?}");
+        e.keys(WUBI, "wqvb");
+        let at = e.at(WUBI, "拟好");
+        e.press(WUBI, event::FORGET, at);
+        e.reset(WUBI);
+        assert!(!has(&same(e, "forgotten")[0].1, "拟好"));
+        put_together(e, "nihao", &["拟", "好"]);
+        same(e, "made again");
+        assert!(e.block_word("你好", "ni hao"));
+        same(e, "blocked");
+        e.remove_words(&[user_word("你好", "ni hao", UserWordKind::Blocked)]);
+        same(e, "unblocked");
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(false)), LearningResult::Cleared(_)));
+        assert!(!has(&same(e, "cleared")[1].1, "好拟"));
+    });
+}
+
 /// A world whose tables' indexes are made only as [Later] is told.
 fn queued(w: World) -> (World, Arc<Later>) {
     let later = Arc::new(Later::default());

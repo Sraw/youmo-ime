@@ -269,18 +269,23 @@ impl<'d> Shared<'d> {
         Some(f(model, &lexicon, &mut c))
     }
 
-    // `own()`: the user's typed and made words as of the model's changes
+    // `own()`: the user's typed and made words as of the model's changes; only the texts changed since coded anew,
+    // all of them past what the model keeps (a word made must not cost its next key 30 ms with 50,000 of them)
     fn own_in(&self, model: &UserModel<'d>, c: &mut Coding) -> Rc<CodedWords> {
-        match &c.own {
-            Some(o) if c.own_at == model.changes => o.clone(),
+        let at = model.own_texts_changed();
+        let changed = if c.own_at == at { Some(Vec::new()) } else { model.own_texts_changed_since(c.own_at) };
+        match (c.own.as_mut(), changed) {
+            (Some(o), Some(texts)) if !texts.is_empty() => {
+                Rc::make_mut(o).recode(&self.table.dictionary, &texts, |t| model.own_text_at(t))
+            }
+            (Some(_), Some(_)) => {}
             _ => {
                 let texts = model.own_texts();
-                let o = Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice)));
-                c.own = Some(o.clone());
-                c.own_at = model.changes;
-                o
+                c.own = Some(Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice))));
             }
         }
+        c.own_at = at;
+        c.own.clone().expect("coded")
     }
 
     fn none(&self) -> Rc<CodedWords> {

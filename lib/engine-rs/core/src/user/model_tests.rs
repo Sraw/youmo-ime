@@ -76,6 +76,37 @@ fn the_texts_whose_ids_changed_are_the_last_ones_till_more_than_are_kept() {
 }
 
 #[test]
+fn the_own_texts_changed_are_told_and_each_own_text_found_at_its_place() {
+    let mut m = words().model();
+    let told = |m: &UserModel, at: i32| m.own_texts_changed_since(at).map(texts);
+    let places = |m: &UserModel| {
+        let own = m.own_texts();
+        let at: Vec<Option<i32>> = own.iter().map(|t| m.own_text_at(t)).collect();
+        assert!(at.iter().all(Option::is_some) && at.is_sorted(), "{at:?} {:?}", texts(own.clone()));
+        texts(own)
+    };
+    let before = m.own_texts_changed();
+    let (made, base) = (entry("拟好", "ni hao"), entry("你好", "ni hao"));
+    m.id(&made);
+    assert_eq!(told(&m, before), Some(Vec::new()), "an id is no own text");
+    m.own(&made);
+    m.own(&base);
+    assert_eq!(places(&m), ["你好", "拟好"]);
+    assert_eq!(told(&m, before), Some(vec!["拟好".into(), "你好".into()]));
+    let at = m.own_texts_changed();
+    m.block(&base);
+    assert_eq!((places(&m), m.own_text_at(&u16s("你好"))), (vec!["拟好".into()], None));
+    m.unblock(&base);
+    m.disown(&made);
+    assert_eq!((places(&m), m.own_text_at(&u16s("拟好"))), (vec!["你好".into()], None));
+    assert_eq!(told(&m, at), Some(vec!["你好".into(), "你好".into(), "拟好".into()]));
+    for i in 0..=CHANGED_KEPT {
+        m.block(&entry(&format!("拟{i}"), "ni"));
+    }
+    assert_eq!(told(&m, at), None, "more than are kept: all of them anew");
+}
+
+#[test]
 fn a_words_chance_is_its_share_of_the_counts_beside_what_is_kept_for_words_unseen() {
     let mut m = words().model();
     let (ni, hao, ma) = (entry("你", "ni"), entry("好", "hao"), entry("吗", "ma"));

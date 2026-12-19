@@ -159,6 +159,10 @@ pub struct UserModel<'d> {
     pack_layers: Counts,
     trie: SyllableTrie,
     owned: HashSet<i32>,
+    // the owned ids by their entry's text, so a text's place among the own texts is found without them all
+    owned_by_text: HashMap<Text, Vec<i32>>,
+    // the texts whose being an own text may have changed: what the tables recode
+    own_changes: ChangedTexts,
     imports: Option<ImportedWords>,
     import_base: i32,
     promoted: HashSet<i32>,
@@ -240,6 +244,8 @@ impl<'d> UserModel<'d> {
             pack_layers: Counts::new(),
             trie: SyllableTrie::default(),
             owned: HashSet::new(),
+            owned_by_text: HashMap::new(),
+            own_changes: ChangedTexts::default(),
             imports: None,
             import_base,
             promoted: HashSet::new(),
@@ -366,6 +372,10 @@ impl<'d> UserModel<'d> {
         if (self.is_import(id) || self.is_merged(id)) && !self.entries.contains_key(&id) {
             self.word_changed(&entry.text);
         }
+        if self.owned.contains(&id) {
+            let was = self.entries.get(&id).map(|e| e.text.clone());
+            self.owned_text(id, was.as_deref(), Some(&entry.text));
+        }
         let had = self.entries.insert(id, entry);
         // the reading it had is still one it was typed at
         match had {
@@ -380,6 +390,8 @@ impl<'d> UserModel<'d> {
     pub fn own(&mut self, entry: &Entry) -> i32 {
         let id = self.id_as_typed(entry);
         if self.owned.insert(id) {
+            let text = self.entries.get(&id).map(|e| e.text.clone());
+            self.owned_text(id, None, text.as_deref());
             self.changes += 1;
             self.long_changed(entry);
             self.owned_changed(id);
@@ -396,6 +408,8 @@ impl<'d> UserModel<'d> {
         if !self.owned.remove(&id) {
             return;
         }
+        let text = self.entries.get(&id).map(|e| e.text.clone());
+        self.owned_text(id, text.as_deref(), None);
         self.owned_changed(id);
         self.changes += 1;
         self.long_changed(entry);
@@ -547,6 +561,40 @@ impl<'d> UserModel<'d> {
     pub fn set_pinned(&mut self, words: HashMap<i32, Vec<Vec<i32>>>) {
         self.typed_nodes.get_mut().set_pinned(words);
         self.changes += 1;
+    }
+
+    // [id] owned at [now] in place of [was]: both texts told the tables
+    fn owned_text(&mut self, id: i32, was: Option<&[u16]>, now: Option<&[u16]>) {
+        if let Some(was) = was {
+            if let Some(ids) = self.owned_by_text.get_mut(was) {
+                ids.retain(|&i| i != id);
+                if ids.is_empty() {
+                    self.owned_by_text.remove(was);
+                }
+            }
+            self.own_changes.word(was);
+        }
+        if let Some(now) = now {
+            self.owned_by_text.entry(now.to_vec()).or_default().push(id);
+            self.own_changes.word(now);
+        }
+    }
+
+    /// Goes up as a text may become or stop being one of [own_texts](Self::own_texts).
+    pub fn own_texts_changed(&self) -> i32 {
+        self.own_changes.count
+    }
+
+    /// The texts that may have become or stopped being own texts since [own_texts_changed](Self::own_texts_changed)
+    /// was [at]; None where more changed than are kept.
+    pub fn own_texts_changed_since(&self, at: i32) -> Option<Vec<Text>> {
+        self.own_changes.since(at)
+    }
+
+    /// [text]'s place among [own_texts](Self::own_texts): its lowest owned, unblocked id; None where not one.
+    pub fn own_text_at(&self, text: &[u16]) -> Option<i32> {
+        let ids = self.owned_by_text.get(text)?;
+        ids.iter().copied().filter(|id| self.entries.get(id).is_some_and(|e| !self.blocked_entries.contains(e))).min()
     }
 
     fn owned_changed(&mut self, id: i32) {
@@ -759,6 +807,8 @@ impl<'d> UserModel<'d> {
     pub fn drop_own(&mut self, word: &Entry, id: i32) {
         self.word_changed(&word.text);
         if self.owned.remove(&id) {
+            let text = self.entries.get(&id).map(|e| e.text.clone());
+            self.owned_text(id, text.as_deref(), None);
             self.owned_changed(id);
         }
         self.trie.remove(&word.syllables, id);
@@ -1137,6 +1187,7 @@ impl<'d> UserModel<'d> {
         // its id first: one given it now while blocked would be blocked twice
         let id = self.known(entry);
         self.blocked_entries.insert(entry.clone());
+        self.own_changes.word(&entry.text);
         self.changes += 1;
         if id == NO_WORD {
             return false;
@@ -1159,6 +1210,7 @@ impl<'d> UserModel<'d> {
         if !self.blocked_entries.remove(entry) {
             return;
         }
+        self.own_changes.word(&entry.text);
         *self.blocked_text_set.get_mut() = None;
         self.changes += 1;
         let id = self.known(entry);
