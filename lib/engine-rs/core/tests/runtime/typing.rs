@@ -472,7 +472,7 @@ fn a_learned_word_removed_is_appended_to_the_record_not_the_record_rewritten() {
 }
 
 #[test]
-fn a_word_forgotten_in_any_pinyin_stays_where_a_table_remembered_it() {
+fn a_word_forgotten_in_any_pinyin_goes_from_the_table_that_remembered_it() {
     let nine: Vec<i32> = "64426".chars().map(|c| pinyin_nine_key(c as u16)).collect();
     let keys = |s: &str| s.chars().map(|c| c as i32).collect::<Vec<_>>();
     for (im, typed) in [(PINYIN, keys("nihao")), (PINYIN, nine), (T9, keys("64426")), (SHUANGPIN, keys("nihk"))] {
@@ -489,7 +489,11 @@ fn a_word_forgotten_in_any_pinyin_stays_where_a_table_remembered_it() {
             assert!(e.offered(im, at, Offer::Forget), "{im}");
             e.press(im, event::FORGET, at);
         });
-        w.run(|e| assert_eq!(e.afresh(WUBI, "abcd"), ["你好"], "{im}"));
+        w.run(|e| {
+            assert!(e.afresh(WUBI, "abcd").is_empty(), "{im}");
+            assert!(e.afresh(WUBI, "wqvb").iter().all(|t| t != "你好"), "{im}");
+            assert!(e.all_user_words().is_empty(), "{im}");
+        });
     }
 }
 

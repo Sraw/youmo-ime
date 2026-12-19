@@ -388,7 +388,7 @@ fn a_tables_own_word_forgotten_loses_its_order_here_and_stays_pinyins() {
 }
 
 #[test]
-fn a_saved_word_another_input_method_has_too_shows_once_and_goes_once_forgotten() {
+fn a_saved_word_another_input_method_has_too_shows_once_and_forgotten_goes_from_both() {
     let typist = Typist::new();
     let wubi = dictionary(&["wqiy 你", "wqwu 他们"]);
     let shared =
@@ -398,11 +398,15 @@ fn a_saved_word_another_input_method_has_too_shows_once_and_goes_once_forgotten(
     let shared = Rc::new(shared);
     let parts = TableParts { shared, ..typist.parts(&wubi, kept()) };
     parts.saved.remember(&u16s("wqwu"), &u16s("你们"));
+    let saved = parts.saved.clone();
     let mut t = typist.with(&wubi, parts);
     // not on its code's start
     assert_eq!(texts(&t.keys("wqw").candidates), ["他们", "我们"]);
     assert_eq!(texts(&t.keys("u").candidates), ["他们", "你们"]);
-    assert_eq!(texts(&t.act(Action::Forget(1)).candidates), ["他们"]);
+    t.act(Action::Forget(1));
+    // one copy of the user's words: forgotten by its text, which empties pinyin's list too (`Given` stays)
+    assert!(saved.all().is_empty());
+    assert!(t.session.habits().buried(&u16s("你们")));
 }
 
 #[test]

@@ -1114,12 +1114,10 @@ impl<'d> TableSession<'d> {
             return self.snapshot(Text::new(), true);
         }
         let h = self.habits();
-        if self.saved.forget(&item.code, &item.text) {
-            // the same text from pinyin's words would still show here: blocked under this code alone
-            if self.shared.words(&item.code).iter().any(|(_, t)| *t == item.text) {
-                h.block_under(&self.keyed(&item.code), &item.text, true);
-            }
-        } else if item.in_table() {
+        if !item.in_table() {
+            // one copy of the user's words: gone from every input, and not learned back
+            h.forget(&item.text);
+        } else {
             // this code's order alone: what pinyin learned of the text is pinyin's to forget
             h.forget_under(&self.keyed(&self.input), &item.text);
         }
@@ -1223,7 +1221,7 @@ impl<'d> TableSession<'d> {
         let learned = if item.in_table() {
             self.options.order_by_use && h.knows_under(&here, &item.text)
         } else {
-            self.saved.is_saved(&item.code, &item.text)
+            self.saved.is_saved(&item.code, &item.text) || h.mine_order(&item.text) >= 0
         };
         let keeps = h.learns() && !self.wild();
         offer_rules::offers_demoting(

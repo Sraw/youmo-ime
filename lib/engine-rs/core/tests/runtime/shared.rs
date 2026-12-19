@@ -97,29 +97,23 @@ fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_by_its_code_
 }
 
 #[test]
-fn a_word_deleted_in_a_table_stays_pinyins_and_one_taken_out_of_pinyin_stays_the_tables() {
+fn a_word_deleted_in_a_table_or_in_pinyin_is_gone_from_both() {
     let disk = Disk::new();
     disk.remembered(&[("vbwq", "好你"), ("wqvb", "你好")]);
     let w = World::new().on(disk.files()).wubi_shown();
     w.run(|e| {
         put_together(e, "haoni", &["好", "你"]);
         put_together(e, "nihao", &["你", "好"]);
-        assert_eq!(listed_as(e, "你好"), [("".into(), "ni hao".into()), (WUBI.into(), "wqvb".into())]);
         e.keys(WUBI, "vbwq");
+        // one copy of the user's words: the table's old word, read, is pinyin's too
+        assert_eq!(listed_as(e, "你好"), [("".into(), "ni hao".into())]);
         let at = e.at(WUBI, "好你");
         assert!(e.offered(WUBI, at, Offer::Forget));
         e.press(WUBI, event::FORGET, at);
-        // blocked under this code too, so it shows here no more
-        assert_eq!(listed_as(e, "好你"), [("".into(), "hao ni".into())]);
+        assert!(listed_as(e, "好你").is_empty());
         assert!(!types(e, "vbwq", "好你"));
         let of_pinyin = pinyins(e, "你好");
         e.remove_words(&of_pinyin);
-    });
-    w.run(|e| {
-        assert!(has(&offers(e, "wqvb"), "你好"));
-        assert_eq!(listed_as(e, "你好"), [(WUBI.into(), "wqvb".into())]);
-        let left = e.all_user_words().into_iter().filter(|w| text(&w.text) == "你好").collect::<Vec<_>>();
-        e.remove_words(&left);
     });
     w.run(|e| {
         assert!(!types(e, "wqvb", "你好"));

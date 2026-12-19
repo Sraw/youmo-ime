@@ -96,7 +96,7 @@ fn a_tables_prediction_is_turned_off_after_its_word_and_on_again_by_its_undo() {
 
 // in a table and on the handwriting pad
 #[test]
-fn a_prediction_forgotten_is_so_by_its_text_the_word_a_table_remembered_stays() {
+fn a_prediction_forgotten_is_so_by_its_text_and_the_word_a_table_remembered_goes() {
     let on_wubi = |e: &mut Engines<'_>| {
         e.reset(WUBI);
         e.keys(WUBI, "vbg ");
@@ -115,7 +115,7 @@ fn a_prediction_forgotten_is_so_by_its_text_the_word_a_table_remembered_stays() 
             assert!(e.offered(im, at, Offer::Forget), "{im}");
             e.press(im, event::FORGET, at);
             e.reset(im);
-            assert!(types(e, "wqvb", "你好"), "{im}");
+            assert!(!types(e, "wqvb", "你好"), "{im}");
         });
         let forgotten = disk.records().into_iter().filter_map(|r| match r {
             LearnRecord::Forget { text: t, .. } => Some(text(&t)),
@@ -395,7 +395,7 @@ fn what_is_learned_and_blocked_under_a_code_is_each_versions() {
 }
 
 #[test]
-fn a_word_remembered_in_one_version_is_the_users_there_alone() {
+fn a_word_remembered_in_one_version_is_the_users_under_each_versions_own_code() {
     let disk = Disk::new();
     let row = |im: &str, text: &str| LearnRecord::TableWordRow {
         im: u16s(im),
@@ -405,7 +405,9 @@ fn a_word_remembered_in_one_version_is_the_users_there_alone() {
     };
     disk.earlier(|l| assert!(l.absorb(&[row(WUBI98, "年我"), row(WUBI, "你好")])));
     World::new().on(disk.files()).run(|e| {
-        assert_eq!(shown_in(e, false, "tgtr"), ["你好"]);
+        // 86 codes 你好 by its rule, not where 0.7.3 kept it; 98 cannot code 好
+        assert!(shown_in(e, false, "tgtr").is_empty());
+        assert_eq!(shown_in(e, false, "wqvb"), ["你好"]);
         assert_eq!(shown_in(e, true, "tgtr"), ["年我"]);
         e.afresh(WUBI, "tgtr");
         let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "年我") else { panic!() };

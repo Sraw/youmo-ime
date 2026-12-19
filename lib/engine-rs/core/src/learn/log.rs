@@ -469,7 +469,9 @@ impl LearnLog {
 
     pub fn forget(&mut self, text: &[u16]) {
         let stamp = self.stamp(false);
-        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older: false });
+        // a word some table still keeps the old way goes from there too
+        let older = self.state.table_words.keys().any(|k| k.2 == text);
+        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older });
     }
 
     /// Forgets only the whole phrase [text]'s count.
