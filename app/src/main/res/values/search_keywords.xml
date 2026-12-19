@@ -133,7 +133,7 @@
         <item>text size</item>
     </string-array>
     <string-array name="kw_candidate_bar_count">
-        <item>candidates per page</item>
+        <item>how many candidates</item>
         <item>fewer candidates</item>
         <item>candidate count</item>
     </string-array>

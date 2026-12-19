@@ -122,11 +122,11 @@ pub fn key_style(border: String, across: String, up_down: String, radius: String
     key_style_choice::over(&border, &across, &up_down, &radius).map(|k| key_style_choice::json(&k))
 }
 
-/// The least width of each candidate in a bar `width` wide, `gap` between them, under 候选栏最多显示几个词 as stored
-/// (`candidate_bar_count`): 0 for 自动 or one not offered.
+/// 候选栏最多显示几个词 as stored (`candidate_bar_count`): how many, 0 for 自动 or one not offered. Each candidate is
+/// then at least the bar's width over it less the gap after it (`bar_layout::most_slot`).
 #[uniffi::export]
-pub fn bar_word_least(width: i32, gap: i32, stored: String) -> i32 {
-    bar_layout::most_slot(width, gap, bar_layout::most_of(&stored)).max(0)
+pub fn bar_most(stored: String) -> u32 {
+    bar_layout::most_of(&stored) as u32
 }
 
 /// The first candidate's block: its fill (0xAARRGGBB), its corners in pt (top left, top right, bottom right, bottom
@@ -171,11 +171,14 @@ mod tests {
     }
 
     #[test]
-    fn a_cap_makes_each_candidate_a_share_of_the_bar() {
-        assert_eq!(bar_word_least(400, 14, "Four".into()), 86);
-        assert_eq!(bar_word_least(400, 14, "Auto".into()), 0);
-        assert_eq!(bar_word_least(400, 14, "Nine".into()), 0, "not offered: 自动");
-        assert_eq!(bar_word_least(0, 14, "Eight".into()), 0, "not laid out yet");
+    fn the_caps_are_the_settings_choices() {
+        let def = youmo_settings::schema().into_iter().find(|d| d.key == "candidate_bar_count").expect("in the schema");
+        let youmo_settings::schema::Kind::Choice(names) = def.kind else { panic!("a choice") };
+        assert_eq!((names[0], bar_most(names[0].into())), ("Auto", 0));
+        for (i, name) in names.iter().enumerate().skip(1) {
+            assert_eq!(bar_most((*name).into()), i as u32 + 2, "{name}");
+        }
+        assert_eq!(bar_most("Nine".into()), 0, "not offered: 自动");
     }
 
     #[test]

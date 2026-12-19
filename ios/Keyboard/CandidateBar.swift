@@ -151,7 +151,6 @@ final class CandidateBar: UIView {
     private var colors: [String: UInt32] = [:]
     private var ground: CALayer?
     private(set) var shown = Typing.Shown.empty
-    private var laidWidth: CGFloat = 0
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -280,8 +279,6 @@ final class CandidateBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        // a cap's widths are of the bar's: laid out anew where it was not yet as wide
-        if style.barCount != "Auto", scroll.bounds.width != laidWidth { show(shown) }
         guard let ground else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -330,8 +327,14 @@ final class CandidateBar: UIView {
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
         preedit.text = isEmpty ? status : s.aux + s.code
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
-        laidWidth = scroll.bounds.width
-        let least = CGFloat(barWordLeast(width: Int32(laidWidth), gap: Int32(list.spacing), stored: style.barCount))
+        // 候选栏最多显示几个词: each candidate, with its hint, at least the bar's width over it less the gap after it,
+        // as Auto Layout keeps it while the page keys and × come and go or the screen turns
+        let most = CGFloat(barMost(stored: style.barCount))
+        let share = { (from: NSLayoutXAxisAnchor, to: NSLayoutXAxisAnchor) in
+            guard most > 0 else { return }
+            from.anchorWithOffset(to: to).constraint(greaterThanOrEqualTo: self.scroll.frameLayoutGuide.widthAnchor,
+                                                     multiplier: 1 / most, constant: -self.list.spacing).isActive = true
+        }
         for (i, c) in s.candidates.enumerated() {
             let first = i == 0 && !s.predicting
             let look = CandidateFace.Look(
@@ -348,7 +351,6 @@ final class CandidateBar: UIView {
                 self?.held?(i, c)
                 return true
             }]
-            if least > 0 { b.widthAnchor.constraint(greaterThanOrEqualToConstant: least).isActive = true }
             list.addArrangedSubview(b)
             if i < s.hints.count, !s.hints[i].isEmpty {
                 let hint = UILabel()
@@ -356,8 +358,13 @@ final class CandidateBar: UIView {
                 hint.font = .systemFont(ofSize: 13)
                 hint.textColor = color("candidateComment") ?? .secondaryLabel
                 hint.accessibilityIdentifier = "hint-\(i)"
+                // the candidate widens, the hint stays beside it
+                hint.setContentHuggingPriority(.required, for: .horizontal)
                 list.addArrangedSubview(hint)
                 list.setCustomSpacing(4, after: b)
+                share(b.leadingAnchor, hint.trailingAnchor)
+            } else {
+                share(b.leadingAnchor, b.trailingAnchor)
             }
         }
         scroll.contentOffset = .zero

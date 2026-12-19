@@ -52,6 +52,34 @@ extension TypingUITests {
         waitFor("picked") { self.fieldText() == "你好" }
     }
 
+    /// 候选栏最多显示几个词 4: no more than four candidates in view, each about a quarter of the bar, as 联想's × comes and
+    /// the screen turns.
+    func testBarCount() {
+        defer { XCUIDevice.shared.orientation = .portrait }
+        launch(["-allowLandscape", "YES"], options: "candidate_bar_count=Four")
+        func inView() -> [CGRect] {
+            let end = app.buttons["expand"].frame.minX
+            return (0..<12).map { app.buttons["cand-\($0)"] }.filter { $0.exists }.map(\.frame)
+                .filter { $0.width > 0 && $0.minX < end - 1 }
+        }
+        func check(_ what: String) {
+            waitFor("\(what): four in view") { self.inView().count == 4 }
+            let shown = inView(), bar = shown.last!.maxX - shown.first!.minX
+            XCTAssertGreaterThan(shown.map(\.width).min()!, bar / 4 - 14, "\(what): a quarter each \(shown)")
+        }
+        type("nihao")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        check("typing")
+        step("s9-bar-count-four")
+        candidate("你好").tap()
+        if app.buttons["drop-predictions"].waitForExistence(timeout: 3) { waitFor("联想 at most four") { self.inView().count <= 4 } }
+        step("s10-bar-count-predictions")
+        XCUIDevice.shared.orientation = .landscapeLeft
+        type("nihao")
+        check("landscape")
+        step("s11-bar-count-landscape")
+    }
+
     /// 单手模式 from ⋯: the keys at the right, moved left, the whole width again; typing goes on.
     func testOneHanded() {
         launch()

@@ -213,9 +213,9 @@ pub fn most_slot(width: i32, trailing: i32, most: usize) -> i32 {
 impl Fit {
     /// The widths of those shown, the first always; `wanted` asked of each in turn up to the first that does not fit.
     pub fn sizes(&self, mut wanted: impl FnMut(usize) -> i32) -> Vec<i32> {
-        // a row only as wide as its words has no room to share
-        let least =
-            if self.fills { self.least.max(most_slot(self.width, self.trailing, self.most)) } else { self.least };
+        // a row only as wide as its words has no room to share; 自动 keeps English's slot as told, below 0 before layout
+        let capped = self.fills && self.most > 0;
+        let least = if capped { self.least.max(most_slot(self.width, self.trailing, self.most)) } else { self.least };
         let mut sizes: Vec<i32> = Vec::new();
         let mut used = 0;
         for i in 0..self.listed {

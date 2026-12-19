@@ -152,7 +152,7 @@
     <string-array name="kw_candidate_bar_count">
         <item>候选个数</item>
         <item>候选太多</item>
-        <item>每页候选数</item>
+        <item>候选数量</item>
     </string-array>
     <string-array name="kw_candidate_first_block">
         <item>高亮</item>
