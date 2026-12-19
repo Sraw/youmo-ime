@@ -2247,6 +2247,8 @@ class HarmonyDriver(Driver):
         self.serial, self.run, self.hdc = serial, run, hdc
         self.port = f"harmony-{serial}"
         self.field = HARMONY_FIELDS["text"]
+        # the testbed's web page field field_text reads from the page's log, as uitest sees no node for it
+        self.web_field = None
         self._keys = None
         self._step = None
         # whether the build has the data group the keyboard reads settings from; told by the first reset
@@ -2347,6 +2349,10 @@ class HarmonyDriver(Driver):
         return self._text("preedit", "读码行")
 
     def field_text(self):
+        if self.web_field:
+            # a web page's field is no node: the value the page logged last (a password's, its length)
+            said = [e for e in self.testbed_log(self.web_field) if e.get("event") == "web_input"]
+            return str(said[-1].get("value", said[-1].get("length", ""))) if said else ""
         return self._text(self.field, "读输入框")
 
     def expect_field(self, want, timeout=3.0, msg=None):
@@ -2393,7 +2399,7 @@ class HarmonyDriver(Driver):
         self._need(f"打开测试页的「{name}」框")
         if name not in HARMONY_FIELDS:
             raise Blocked(f"鸿蒙的 App 页上没有「{name}」框")
-        self.field = HARMONY_FIELDS[name]
+        self.field, self.web_field = HARMONY_FIELDS[name], None
         node = self._node(self.field)
         if not node:
             # under the keyboard, where the page does not scroll to it
@@ -2412,9 +2418,17 @@ class HarmonyDriver(Driver):
             if not os.path.exists(HARMONY_TESTBED_HAP):
                 raise Blocked("没编输入测试台：harmony-testbed 里 hvigorw assembleHap（uat/TESTBED-harmony.md）")
             self.hdc._hdc("install", "-r", HARMONY_TESTBED_HAP)
+        # the web page logs its fields' places once, as it loads
+        if page == "web" and field:
+            self.hdc.sh(f"aa force-stop {HARMONY_TESTBED}; hilog -r")
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_TESTBED} --ps page {shlex.quote(page or '')}")
         time.sleep(1.5)
-        if field:
+        self.web_field = field if page == "web" else None
+        if self.web_field:
+            self._click(*self._web_place(field))
+            self._keys = None
+            time.sleep(1)
+        elif field:
             node = self._node(field)
             if not node:
                 raise Blocked(f"输入测试台的「{page}」页上找不到 {field}")
@@ -2422,6 +2436,21 @@ class HarmonyDriver(Driver):
             self._click(*_middle(node["bounds"]))
             self._keys = None
             time.sleep(1)
+
+    def _web_place(self, field):
+        """a field of the testbed's web page, which uitest sees as one node: where the page logged it, CSS px times
+        devicePixelRatio from the Web node's corner"""
+        end = time.time() + 10
+        while not (said := [e for e in self.testbed_log("page") if e.get("event") == "web_rects"]):
+            if time.time() >= end:
+                raise Blocked("输入测试台的网页没记下框的位置")
+            time.sleep(0.5)
+        box, k = said[-1]["rects"].get(field), said[-1]["dpr"]
+        web = self._node("web")
+        if not box or not web:
+            raise Blocked(f"输入测试台的网页上找不到 {field}")
+        x0, y0 = map(int, re.findall(r"-?\d+", web["bounds"])[:2])
+        return round(x0 + (box[0] + box[2] / 2) * k), round(y0 + (box[1] + box[3] / 2) * k)
 
     def testbed_log(self, field=None):
         """the testbed's events since hilog was last cleared, oldest first: one dict a line (tag Testbed)"""

@@ -2241,6 +2241,19 @@ class HarmonyDriverTest(unittest.TestCase):
         d.type("n")
         self.assertEqual([(50, 1877 + 50)], hdc.clicks())
 
+    def test_a_web_page_field_is_tapped_where_the_page_logged_it_and_read_from_its_log(self):
+        log = ('x I A07357/Testbed: {"page":"web","t":1,"field":"page","event":"web_rects","dpr":3,'
+               '"rects":{"w_text":[8,20,400,30],"w_url":[8,60,400,30]}}\n'
+               'x I A07357/Testbed: {"page":"web","t":2,"field":"w_url","event":"web_input","value":"ab"}\n'
+               'x I A07357/Testbed: {"page":"web","t":3,"field":"w_text","event":"web_input","value":"x"}\n')
+        web = _node("web", "[42,458][1278,2758]")
+        d, hdc = self.driver([{"attributes": {}, "children": [web]}], log=log)
+        with mock.patch.object(uat.os.path, "exists", return_value=True), mock.patch.object(uat.time, "sleep"):
+            hdc.sh = lambda cmd, sh=hdc.sh: (sh(cmd) if not cmd.startswith("bm dump") else uat.HARMONY_TESTBED)
+            d.testbed("web", "w_url")
+        self.assertEqual([(42 + (8 + 200) * 3, 458 + (60 + 15) * 3)], hdc.clicks())
+        self.assertEqual("ab", d.field_text())
+
     def test_an_address_keyboards_dot_and_at_are_typed_as_period_and_at(self):
         log = ("x I A05970/youmo: keys: 2\nx I A05970/youmo: key dot=0,0,100,100\n"
                "x I A05970/youmo: key at=100,0,200,100\n")

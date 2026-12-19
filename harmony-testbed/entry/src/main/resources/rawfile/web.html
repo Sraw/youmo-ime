@@ -1,6 +1,6 @@
 <!doctype html>
 <meta name=viewport content="width=device-width">
-<style>body{font:16px sans-serif;margin:8px}input,textarea,div[contenteditable]{display:block;box-sizing:border-box;width:100%;font-size:18px;margin:2px 0 10px;padding:6px;border:1px solid #888}</style>
+<style>body{font:12px sans-serif;margin:8px}input,textarea,div[contenteditable]{display:block;box-sizing:border-box;width:100%;font-size:16px;margin:1px 0 6px;padding:4px;border:1px solid #888}</style>
 <body>
 <label>w_text 普通 type=text<input id=w_text type=text></label>
 <label>w_url type=url（地址栏）<input id=w_url type=url></label>
@@ -31,5 +31,16 @@ document.getElementById('w_form').addEventListener('submit', ev => {
   const i = document.getElementById('w_form_input');
   log('w_form_input', 'web_submit', { value: i.value });
   i.value = '';
+  log('w_form_input', 'web_input', { inputType: 'app', value: '' });
 });
+// where each field is, for a driver to tap (the page is one node to uitest): CSS px from the page's corner, and the ratio to px
+const rects = () => {
+  const r = {};
+  for (const e of document.querySelectorAll('input,textarea,[contenteditable]')) {
+    const b = e.getBoundingClientRect();
+    r[e.id] = [Math.round(b.left), Math.round(b.top), Math.round(b.width), Math.round(b.height)];
+  }
+  log('page', 'web_rects', { dpr: window.devicePixelRatio, rects: r });
+};
+window.addEventListener('load', rects);
 </script>
