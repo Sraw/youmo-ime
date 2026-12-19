@@ -1,6 +1,7 @@
 // The app's home page: whether the keyboard is on and in use, the way to the system's settings, the two packs, a field to
 // try it in, and the way to 设置.
 import { common, Want } from '@kit.AbilityKit';
+import { promptAction } from '@kit.ArkUI';
 import { inputMethod } from '@kit.IMEKit';
 import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
@@ -19,9 +20,10 @@ import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } fro
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
 const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
-// the system's 设置 app, and its page of input methods (a uri it does not know opens its home)
+// the system's 设置 app, and its 系统 page, where 输入法 is: it has no uri of the input methods' page itself, and one it
+// does not know opens an empty page
 const SYSTEM_SETTINGS = 'com.huawei.hmos.settings';
-const IME_SETTINGS = 'input_method_settings';
+const SYSTEM_PAGE = 'system_and_updates';
 // the picker opens here: the browser puts the packs it downloads in Download
 const DOWNLOADS = 'file://docs/storage/Users/currentUser/Download';
 
@@ -85,8 +87,15 @@ struct Index {
   // the text pack is there and the keyboard can type with it
   @Local packOk: boolean = false;
   private store: SettingsStore | undefined = undefined;
+  // the system's picker and the keyboard's own switch change the input method without the page being shown again
+  private readonly imeChanged = (): void => this.lookReady();
 
   aboutToAppear(): void {
+    try {
+      inputMethod.getSetting().on('imeChange', this.imeChanged);
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'ime change: %{public}s', (e as Error).message);
+    }
     const store = SettingsStore.of(this.context(), Writer.APP);
     this.store = store;
     store.migrate().catch((e: Error) => hilog.warn(0x5970, 'youmo', 'data: %{public}s', e.message))
@@ -95,6 +104,14 @@ struct Index {
         this.sweepVoice();
         this.themeCrashed(store);
       });
+  }
+
+  aboutToDisappear(): void {
+    try {
+      inputMethod.getSetting().off('imeChange', this.imeChanged);
+    } catch (e) {
+      hilog.warn(0x5970, 'youmo', 'ime change: %{public}s', (e as Error).message);
+    }
   }
 
   onPageShow(): void {
@@ -120,8 +137,12 @@ struct Index {
   }
 
   private openSystemSettings(): void {
-    const want: Want = { bundleName: SYSTEM_SETTINGS, abilityName: 'com.huawei.hmos.settings.MainAbility', uri: IME_SETTINGS };
-    this.context().startAbility(want).catch((e: Error) => {
+    const want: Want = { bundleName: SYSTEM_SETTINGS, abilityName: 'com.huawei.hmos.settings.MainAbility', uri: SYSTEM_PAGE };
+    this.context().startAbility(want).then(() => {
+      this.getUIContext().getPromptAction().showToast({
+        message: '在「系统」里点「输入法」，打开幽默输入法', showMode: promptAction.ToastShowMode.TOP_MOST
+      });
+    }).catch((e: Error) => {
       hilog.warn(0x5970, 'youmo', 'system settings: %{public}s', e.message);
       this.getUIContext().getPromptAction().showToast({ message: '打不开系统设置：请自己到「设置 → 系统 → 输入法」' });
     });
@@ -129,9 +150,8 @@ struct Index {
 
   // the system's own list of the input methods turned on: an app may not switch by itself
   private pickKeyboard(): void {
-    inputMethod.getSetting().showOptionalInputMethods().then(() => {
-      setTimeout(() => this.lookReady(), 800);
-    }).catch((e: Error) => hilog.warn(0x5970, 'youmo', 'picker: %{public}s', e.message));
+    inputMethod.getSetting().showOptionalInputMethods()
+      .catch((e: Error) => hilog.warn(0x5970, 'youmo', 'picker: %{public}s', e.message));
   }
 
   @Monitor('imports.packs')

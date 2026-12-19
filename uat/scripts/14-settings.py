@@ -4817,21 +4817,38 @@ def _title(d):
     return (d._node("page-title") or {}).get("text", "")
 
 
+# the system's own input method, switched to and from by ST-390
+HARMONY_SYSTEM_IME = "com.huawei.hmos.inputmethod"
+
+
+def _screen_width(d):
+    return int(re.findall(r"-?\d+", d.hdc.layout().get("attributes", {}).get("bounds", "[0,0][0,0]"))[2])
+
+
+def _node_shade(im, node, screen):
+    """the median brightness of a node's own box in a screenshot (shot() scales it to 360 wide), its edges left out"""
+    k = im.width / screen
+    x1, y1, x2, y2 = (round(int(v) * k) for v in re.findall(r"-?\d+", node["bounds"]))
+    return _shade(im.crop((x1 + 2, y1 + 2, max(x1 + 3, x2 - 2), max(y1 + 3, y2 - 2))))
+
+
 @case("ST-380", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
 def st380(d):
     d._home()
     d._back_home()
     titles = _layout_texts(d.hdc.layout())
-    ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "pack-state",
-                                    "open-settings")}
+    ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "open-settings")}
     d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    # a phone's screen ends above the packs
+    d._scroll_to("pack-state")
+    ids["pack-state"] = d._node("pack-state")
+    pack = ids["pack-state"]["text"] if ids["pack-state"] else ""
     d._scroll_to("home-settings")
     ids["voice-pack-state"] = d._node("voice-pack-state")
     d.shot("full", "首页往下：资源包（文字包、语音包）和设置一行")
     missing = [i for i, n in ids.items() if not n]
     check(not missing, f"首页上没有 {missing}")
     check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
-    pack = d._text("pack-state", "读文字包状态")
     check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
     check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
     return f"三步都在、打了勾；{pack}"
@@ -4906,6 +4923,12 @@ def st383(d):
         d.shot("full", "大字号：设置首页")
         d._back_home()
         d.shot("full", "大字号：首页")
+        d.settings_page("look")
+        d._scroll_to("settings-wide_side")
+        wide = d._node("settings-wide_side")
+        screen = _screen_width(d)
+        d.shot("full", "大字号：外观，「宽屏时窄键盘旁边」的选项在标题下面，标题不挤")
+        d._back_home()
         d.open_field("text")
         time.sleep(2)
         d.shot("full", "大字号：键盘和候选栏不溢出")
@@ -4918,7 +4941,10 @@ def st383(d):
     check(normal and big, "找不到页面标题")
     ratio = height(big) / max(1, height(normal))
     check(ratio > 1.15, f"字号放大后标题高度只变了 {ratio:.2f} 倍")
-    return f"标题高 {ratio:.2f} 倍"
+    # under its title the choice starts at the card's left; beside it, it would start past the middle
+    left = int(re.findall(r"-?\d+", wide["bounds"])[0]) if wide else screen
+    check(left < screen * 0.25, f"「宽屏时窄键盘旁边」的选项从 {left}/{screen} 开始，没挪到标题下面")
+    return f"标题高 {ratio:.2f} 倍；长选项从 {left}/{screen} 开始"
 
 
 @case("ST-384", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的词库各页")
@@ -4985,6 +5011,96 @@ def st387(d):
     time.sleep(2)
     d.shot("full", "展开：键盘")
     return f"屏宽 {w}，选项右缘 {x2}"
+
+
+@case("ST-389", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的深色模式")
+def st389(d):
+    d._home()
+    screen = _screen_width(d)
+    d.look(dark="on")
+    try:
+        _swipes_page(d)
+        time.sleep(1)
+        layout = d.hdc.layout()
+        caps = {k: v for k, v in _layout_nodes(layout, "swipes-key-").items() if "/" in k}
+        bar = _layout_nodes(layout, "swipes-actions").get("swipes-actions")
+        im = d.shot("full", "深色：按键字符和快捷键，按键格子和底部操作栏是暗的")
+        shades = {k: _node_shade(im, n, screen) for k, n in caps.items()}
+        bar_shade = _node_shade(im, bar, screen) if bar else None
+        _swipes_tap(d, "swipes-key-full/q")
+        items = _layout_nodes(d.hdc.layout(), "swipes-item-")
+        im = d.shot("full", "深色：q 的编辑，长按字符的格子是暗的")
+        item_shades = {k: _node_shade(im, n, screen) for k, n in items.items()}
+        d._tap_node("swipes-key-cancel")
+    finally:
+        d.look(dark="system")
+    light = {k: v for k, v in {**shades, **item_shades}.items() if v >= 100}
+    check(caps and items and bar, f"找不到按键格子 {len(caps)}、长按字符 {len(items)}、操作栏 {bar is not None}")
+    check(not light, f"深色模式下这些格子是亮的：{light}")
+    check(bar_shade < 100, f"底部操作栏亮度 {bar_shade}")
+    return (f"按键格子 {len(caps)} 个，最亮 {max(shades.values())}；长按字符 {len(items)} 个，最亮 {max(item_shades.values())}；"
+            f"操作栏 {bar_shade}")
+
+
+@case("ST-390", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
+def st390(d):
+    d._home()
+    d._back_home()
+    d.hdc.sh(f"ime -s {HARMONY_SYSTEM_IME}")
+    time.sleep(1.5)
+    before = (_layout_texts(d.hdc.layout()), d._node("home-pick-keyboard") is not None)
+    d.shot("full", "换成系统输入法以后：第 3 步没打勾，有「换输入法」")
+    try:
+        d._tap_node("home-pick-keyboard")
+        time.sleep(1.5)
+        d.shot("full", "系统的输入法列表")
+        # the list's rows are tapped, the page's heading of the same name is not; an emulator names a row by its bundle
+        layout = d.hdc.layout()
+        rows, stack = [], [layout]
+        while stack:
+            n = stack.pop()
+            stack.extend(n.get("children", []))
+            a = n.get("attributes", {})
+            if a.get("text") in ("幽默输入法", "sraw") and a.get("clickable") == "true" and a.get("bounds"):
+                rows.append(a)
+        name = rows[0] if rows else None
+        check(name, f"系统的输入法列表里没有幽默输入法：{[t for t in _layout_texts(layout) if t][:6]}")
+        d._click(*_middle(name["bounds"]))
+        time.sleep(2)
+        after = (_layout_texts(d.hdc.layout()), d._node("home-pick-keyboard") is not None)
+        d.shot("full", "选了幽默：第 3 步打勾，标题「已经可以用了」")
+    finally:
+        d.hdc.sh(f"ime -s {HARMONY_BUNDLE}")
+    check("开始使用" in before[0] and before[1], f"换走以后：标题 {'开始使用' in before[0]}，换输入法 {before[1]}")
+    check("已经可以用了" in after[0] and not after[1], f"选了幽默以后：标题 {'已经可以用了' in after[0]}，换输入法还在 {after[1]}")
+    return "换走后第 3 步没勾；列表里选了幽默，不离开首页就打勾"
+
+
+@case("ST-391", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
+def st391(d):
+    d._home()
+    d._back_home()
+    d.hdc.sh(f"ime -d {HARMONY_BUNDLE}")
+    try:
+        # shown again: the system tells no page that an input method was turned off
+        d.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+        time.sleep(2)
+        d._back_home()
+        button = d._node("home-system-settings") is not None
+        d.shot("full", "输入法关着：第 2 步没打勾，下面有「去系统设置」")
+        d._tap_node("home-system-settings")
+        time.sleep(2.5)
+        layout = d.hdc.layout()
+        texts = _layout_texts(layout)
+        d.shot("full", "点了「去系统设置」：系统设置的「系统」页，列着输入法")
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(1)
+    finally:
+        d.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
+    check(button, "输入法关着，首页没有「去系统设置」")
+    # the system has no uri of the input methods' page: its 系统 page, which lists them (an emulator may be in English)
+    check(any(t in texts for t in ("输入法", "Input methods")), f"打开的页上没有「输入法」一行：{texts[:12]}")
+    return f"打开的页：{[t for t in texts if t][:6]}"
 
 
 @case("ST-388", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的语音界面")

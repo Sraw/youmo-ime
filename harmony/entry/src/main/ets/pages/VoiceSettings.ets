@@ -139,6 +139,10 @@ struct VoiceSettingsPage {
     if (this.speedStopped.length > 0) {
       return this.speedStopped;
     }
+    // the row is greyed then, and 诊断 has no card above it to say why
+    if (this.card.length > 0) {
+      return this.card;
+    }
     return this.speedKeyboard.length > 0 ? '测完了：把「上次识别」和下面的表截在一张图里发给我们' :
       '语音慢时用：同一段录音在 App 和键盘里各识别几遍，一般 1 分钟，慢的手机最多 3 分钟';
   }

@@ -11,7 +11,7 @@ const UNREAD = '文字包还读不到，先只能打字母';
 const STILL_UNREAD = `${UNREAD}；解锁后老这样就重新导入`;
 const UNREAD_FIELDS = 3;
 // no data group, or so the system says, and no pack in the HAP
-const NO_GROUP_PACK = '文字包还用不了，先只能打字母；老这样就换一个安装包';
+const NO_GROUP_PACK = '文字包还用不了，先只能打字母；一直这样请从应用市场重新安装';
 const NOT_OPENED = '文字包没打开，先只能打字母；老这样就重新导入';
 // engines in a row opened for a learning directory that was free and did not give it: what they learned in memory goes
 // with each, so it ends there

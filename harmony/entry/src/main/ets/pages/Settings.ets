@@ -44,6 +44,10 @@ const DOMAIN = 0x5970;
 const TAG = 'youmo';
 // characters past which an option's choice no longer fits beside its title
 const LONG_CHOICE = 8;
+
+function longChoices(choices: string[][]): boolean {
+  return choices.some((c: string[]) => c[1].length > LONG_CHOICE);
+}
 // Android's im_not_for over the two zhuyin keyboards
 const NOT_ZHUYIN = '。不适用：注音九键、注音全键盘。';
 
@@ -249,15 +253,20 @@ struct SettingsPage {
   }
 
   // back from the keyboard: what it wrote meanwhile (a clear done, the word lists); and the lists asked for again, so
-  // the counts follow the typing (the keyboard lists them only when asked)
+  // the counts follow the typing (the keyboard lists them only when asked). Only what this category shows is counted.
   onPageShow(): void {
-    if (this.store !== undefined) {
-      this.s = this.store.read();
+    if (this.store === undefined) {
+      return;
+    }
+    this.s = this.store.read();
+    if (this.cat === 'words') {
       if (this.store.shared && this.s.appOk) {
         this.put(WORDS_ASKED, `${Date.now()}`);
       }
       this.countRare(this.s);
+    } else if (this.cat === 'typing') {
       this.countAux();
+    } else if (this.cat === 'methods') {
       if (wubi98Pack !== APP_IMPORTS.packs) {
         wubi98Pack = APP_IMPORTS.packs;
         hasWubi98 = undefined;
@@ -585,33 +594,54 @@ struct SettingsPage {
   // a choice of the app's, each of [choices] its value and text
   @Builder
   choiceRow(r: RowText, key: string, choices: string[][], value: string) {
-    Row() {
-      this.row({ title: r.title, summary: r.summary })
-      Select(choices.map((c: string[]) => { const s: SelectOption = { value: c[1] }; return s; }))
-        .selected(Math.max(0, choices.findIndex((c: string[]) => c[0] === value)))
-        .value(choices.find((c: string[]) => c[0] === value)?.[1] ?? '')
-        .onSelect((i: number) => this.put(key, choices[i][0]))
-        .id(`settings-${key}`)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+    this.pickRow(r, choices, value, (i: number) => this.put(key, choices[i][0]), `settings-${key}`, true)
   }
 
   // a choice greyed out where it means nothing (Android's enableUiOn)
   @Builder
   offeredChoiceRow(r: RowText, key: string, choices: string[][], value: string, offered: boolean) {
-    Row() {
-      this.row({ title: r.title, summary: r.summary })
-      Select(choices.map((c: string[]) => { const s: SelectOption = { value: c[1] }; return s; }))
-        .selected(Math.max(0, choices.findIndex((c: string[]) => c[0] === value)))
-        .value(choices.find((c: string[]) => c[0] === value)?.[1] ?? '')
-        .onSelect((i: number) => this.put(key, choices[i][0]))
-        .enabled(offered)
-        .id(`settings-${key}`)
+    this.pickRow(r, choices, value, (i: number) => this.put(key, choices[i][0]), `settings-${key}`, offered)
+  }
+
+  // a title and its choice beside it, or under it where a choice is long (as optionRow)
+  @Builder
+  pickRow(r: RowText, choices: string[][], value: string, pick: (i: number) => void, id: string, offered: boolean) {
+    if (longChoices(choices)) {
+      Column({ space: 6 }) {
+        Row() {
+          this.row({ title: r.title, summary: r.summary })
+        }
+        .width('100%')
+        Row() {
+          this.pickSelect(choices, value, pick, id, offered, true)
+        }
+        .width('100%')
+      }
+      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+      .padding({ top: 8, bottom: 8 })
+      .opacity(offered ? 1 : 0.4)
+    } else {
+      Row() {
+        this.row({ title: r.title, summary: r.summary })
+        this.pickSelect(choices, value, pick, id, offered, false)
+      }
+      .width('100%')
+      .padding({ top: 8, bottom: 8 })
+      .opacity(offered ? 1 : 0.4)
     }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
-    .opacity(offered ? 1 : 0.4)
+  }
+
+  @Builder
+  pickSelect(choices: string[][], value: string, pick: (i: number) => void, id: string, offered: boolean, wide: boolean) {
+    Select(choices.map((c: string[]) => { const s: SelectOption = { value: c[1] }; return s; }))
+      .selected(Math.max(0, choices.findIndex((c: string[]) => c[0] === value)))
+      .value(choices.find((c: string[]) => c[0] === value)?.[1] ?? '')
+      .layoutWeight(wide ? 1 : 0)
+      .font({ size: wide ? 14 : 16 })
+      .onSelect(pick)
+      .enabled(offered)
+      .id(id)
   }
 
   // Android's KeyboardStyles.splitDockOffered: either shape of this screen splits by its stored style
@@ -656,7 +686,7 @@ struct SettingsPage {
   optionRow(r: RowText, o: EngineOption, choices: string[][], value: string) {
     // a choice as long as a sentence (性能档位's) beside the title squeezes it into a column a character wide: it goes
     // under the title then, as Android's list preference says its choice under the title
-    if (choices.some((c: string[]) => c[1].length > LONG_CHOICE)) {
+    if (longChoices(choices)) {
       Column({ space: 6 }) {
         Row() {
           this.row({ title: r.title, summary: r.summary })
@@ -773,16 +803,7 @@ struct SettingsPage {
 
   @Builder
   modeRow(title: string, key: string, mode: string, id: string) {
-    Row() {
-      this.row({ title: title, summary: '' })
-      Select(FEEDBACK_MODES.map((m: string[]) => { const o: SelectOption = { value: m[1] }; return o; }))
-        .selected(Math.max(0, FEEDBACK_MODES.findIndex((m: string[]) => m[0] === mode)))
-        .value(FEEDBACK_MODES.find((m: string[]) => m[0] === mode)?.[1] ?? '')
-        .onSelect((i: number) => this.put(key, FEEDBACK_MODES[i][0]))
-        .id(id)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+    this.pickRow({ title: title, summary: '' }, FEEDBACK_MODES, mode, (i: number) => this.put(key, FEEDBACK_MODES[i][0]), id, true)
   }
 
   private themes(): string {
@@ -839,7 +860,7 @@ struct SettingsPage {
         .width('100%')
         .height('100%')
         .align(Alignment.Top)
-        .padding({ top: INSETS.top })
+        .padding({ top: INSETS.top, left: INSETS.left, right: INSETS.right })
         .backgroundColor($r('sys.color.background_primary'))
       }
     }

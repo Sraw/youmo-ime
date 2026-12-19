@@ -2295,10 +2295,11 @@ class HarmonyDriverTest(unittest.TestCase):
     def test_a_settings_row_is_found_on_its_page_of_settings(self):
         pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "engine/Fuzzy/NG_GN", "words-english",
                                                            "english-words", "engine/Wubi/AutoSelect", "reset-order-wbx", "about",
-                                                           "emoji-tone", "swipe_guard_typing")}
+                                                           "emoji-tone", "swipe_guard_typing", "fuzzy-C_CH")}
         self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "engine/Fuzzy/NG_GN": "typing",
                           "words-english": "words", "english-words": "methods", "engine/Wubi/AutoSelect": "methods",
-                          "reset-order-wbx": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys"}, pages)
+                          "reset-order-wbx": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys",
+                          "fuzzy-C_CH": "typing"}, pages)
         with self.assertRaises(uat.Blocked):
             uat.harmony_setting_page("no-such-row")
 

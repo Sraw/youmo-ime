@@ -120,6 +120,9 @@ export default class EntryAbility extends UIAbility {
       const take = (): void => {
         INSETS.top = vp(w.getWindowAvoidArea(window.AvoidAreaType.TYPE_SYSTEM).topRect.height);
         INSETS.bottom = vp(w.getWindowAvoidArea(window.AvoidAreaType.TYPE_NAVIGATION_INDICATOR).bottomRect.height);
+        const cutout = w.getWindowAvoidArea(window.AvoidAreaType.TYPE_CUTOUT);
+        INSETS.left = vp(cutout.leftRect.left + cutout.leftRect.width);
+        INSETS.right = cutout.rightRect.width > 0 ? vp(w.getWindowProperties().windowRect.width - cutout.rightRect.left) : 0;
       };
       w.setWindowLayoutFullScreen(true).then(take).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'full screen: %{public}s', e.message));
       take();

@@ -80,7 +80,6 @@ export async function uatDo(context: common.Context, want: Want): Promise<string
   return 'set';
 }
 
-/** The app's window turned (`--ps uat landscape`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
 /** `--ps uat look --ps dark on|off|system --ps font <scale>`: the app's colours and text size as the system's would set
  *  them, for the screenshots of dark mode and large text (the system's own switches are pages of its settings app). */
 export function uatLook(want: Want, context: common.UIAbilityContext): void {
@@ -99,6 +98,7 @@ export function uatLook(want: Want, context: common.UIAbilityContext): void {
   }
 }
 
+/** The app's window turned (`--ps uat landscape`, `portrait`), the screen with it: the emulator's own turn does not reach it. */
 export function uatTurn(want: Want, stage: window.WindowStage | undefined): void {
   const landscape = asks(want, 'landscape');
   if (landscape || asks(want, 'portrait')) {
