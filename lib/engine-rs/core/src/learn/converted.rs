@@ -32,12 +32,14 @@ pub fn table_words_converted(
     let mut records = Vec::new();
     let (mut added, mut removed, mut words) = (Vec::new(), Vec::new(), 0);
     for (text, (rows, since)) in by_text {
-        if !coded.contains(text) {
+        let mine = s.mine.contains_key(text);
+        // a word the user deleted goes from the tables and does not come back as theirs
+        let buried = !mine && s.buried.contains(text);
+        if !coded.contains(text) && !buried {
             continue;
         }
-        let mine = s.mine.contains_key(text);
-        let reading = if mine { None } else { reading_of(text) };
-        if !mine && reading.is_none() {
+        let reading = if mine || buried { None } else { reading_of(text) };
+        if !mine && !buried && reading.is_none() {
             continue;
         }
         if let Some(reading) = reading {
@@ -132,5 +134,19 @@ mod tests {
         assert_eq!(s.mine[&u16s("读取")], mine);
         assert!(s.table_words.is_empty());
         assert_eq!(s.mine.len(), 151);
+    }
+
+    #[test]
+    fn a_word_the_user_deleted_loses_its_rows_in_every_table_and_is_not_made_theirs() {
+        let mut s = LearnState::new();
+        saved(&mut s, "wubi86", "abcd", "读取", 30);
+        saved(&mut s, "cangjie5", "ab", "读取", 30);
+        s.buried.insert(u16s("读取"));
+        for r in table_words_converted(&s, 9, &|k| k.0 != u16s("cangjie5"), &reading) {
+            s.apply(&r);
+        }
+        assert!(s.mine.is_empty() && s.table_words.is_empty());
+        saved(&mut s, "cangjie5", "ab", "读取", 30);
+        assert!(!table_words_converted(&s, 9, &|_| false, &reading).is_empty(), "a table with no rules too");
     }
 }

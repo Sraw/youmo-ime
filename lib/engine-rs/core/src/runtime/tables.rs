@@ -83,6 +83,8 @@ pub struct TableRegistry<'d> {
     tables: RefCell<BTreeMap<String, Rc<Table<'d>>>>,
     look_ups: RefCell<HashMap<String, Rc<Cell<bool>>>>,
     warm_ups: RefCell<Option<Arc<dyn crate::store::Executor>>>,
+    // the record's id and table words' version each table's old words were last converted at
+    converted: RefCell<HashMap<String, (u64, i64)>>,
 }
 
 impl<'d> TableRegistry<'d> {
@@ -95,13 +97,21 @@ impl<'d> TableRegistry<'d> {
         reading_of: &dyn Fn(&[u16]) -> Option<crate::text::Text>,
     ) -> Result<Option<Rc<Table<'d>>>, super::LoadError> {
         let im16 = crate::text::u16s(im);
-        // at the first read only: a word remembered since is converted at the next start
+        // again whenever the old words change: a restored backup brings them
         let convert = |log: &crate::learn::control::learning_control::SharedLog, d: &TableDictionary<'d>| {
+            let mut l = super::learner::locked(log);
+            let at = |l: &crate::learn::LearnLog| (l.state().id, l.state().table_words_version);
+            if self.converted.borrow().get(im) == Some(&at(&l)) {
+                return;
+            }
             let codes = |k: &crate::learn::state::TableWordKey| k.0 == im16 && d.encode(&k.2).is_some();
-            super::learner::locked(log).convert_table_words(&codes, reading_of);
+            l.convert_table_words(&codes, reading_of);
+            self.converted.borrow_mut().insert(im.to_string(), at(&l));
         };
-        if let Some(t) = self.tables.borrow().get(im) {
-            return Ok(Some(t.clone()));
+        let cached = self.tables.borrow().get(im).cloned();
+        if let Some(t) = cached {
+            convert(&learner.log(), &t.dictionary);
+            return Ok(Some(t));
         }
         let Some(read) = shelf.table(im)? else { return Ok(None) };
         let dictionary: Rc<TableDictionary<'d>> = Rc::new(read);

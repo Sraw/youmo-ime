@@ -368,6 +368,17 @@ impl<'a> BackupControl<'a> {
             let (tables, kept) = (self.old_order)();
             backup.state.move_firsts(&tables, &kept);
         }
+        // a word deleted on the phone comes back from no backup, unless the user has it again
+        let gone: Vec<Text> = self.with_state(|s| {
+            let had = |t: &Text| s.buried.contains(t) && !s.mine.contains_key(t);
+            let texts = backup.state.mine.keys().chain(backup.state.table_words.keys().map(|k| &k.2));
+            texts.filter(|t| had(t)).cloned().collect::<HashSet<_>>().into_iter().collect()
+        });
+        for text in gone {
+            // as of the backup's own last record: its head stays as it was
+            let (minute, day) = (backup.state.last_minute, backup.state.day);
+            backup.state.apply(&LearnRecord::Forget { minute, day, text, older: true });
+        }
         self.check_read()?;
         self.reverted_first()?;
         let before = self.before()?;
