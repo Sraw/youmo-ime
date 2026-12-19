@@ -14,6 +14,8 @@ class Phone {
   // what fails each time
   fails: string = '';
   message: string = 'Io';
+  // the base's dictionaries compiled, with what was committed and the note as they were then
+  compiled: string[] = [];
   // the call does its work and fails after it
   after: boolean = false;
 
@@ -84,6 +86,9 @@ class Phone {
       done: (_: string, step: string) => this.done(step),
       failed: () => this.call('failed', () => {}),
       recover: () => this.recover(),
+      compile: () => {
+        this.compiled.push(`${this.calls[this.calls.length - 1]} ${this.committed}`);
+      },
       warn: () => {}
     };
   }
@@ -120,6 +125,9 @@ class Start {
       restoring: () => this.restoring,
       over: async () => {
         this.calls.push('over');
+      },
+      compile: () => {
+        this.calls.push('compile');
       }
     };
   }
@@ -151,6 +159,21 @@ export default function restoreTurnTest() {
       expect(p.calls.join(' ')).assertEqual('held begin commit begins write done begins write done begins revert done over');
       expect(p.written.join(' ')).assertEqual('settings input-methods learning');
       expect(p.restoring).assertFalse();
+    });
+
+    it('compiles_the_dictionaries_a_backup_brought_once_they_are_in_place', 0, async () => {
+      const p = new Phone();
+      await new RestoreTurn(p.doors(), undefined).run(() => p.commit());
+      expect(p.compiled.join()).assertEqual('over false');
+      // in place too with a step still to do
+      const left = new Phone();
+      left.fails = 'revert';
+      await new RestoreTurn(left.doors(), undefined).run(() => left.commit());
+      expect(left.compiled.join()).assertEqual('over true');
+      const none = new Phone();
+      none.fails = 'commit';
+      expect(await said(new RestoreTurn(none.doors(), undefined).run(() => none.commit()))).assertEqual('nothing');
+      expect(none.compiled.join()).assertEqual('');
     });
 
     it('says_nothing_was_restored_only_where_nothing_was', 0, async () => {
@@ -205,13 +228,13 @@ export default function restoreTurnTest() {
     it('the_start_goes_on_with_what_is_committed_sweeps_what_is_left_and_clears_a_stale_note', 0, async () => {
       // [why, committed, files left, recover leaves it pending, the RESTORING note, calls|pending]
       const rows: [string, boolean, boolean, boolean, boolean, string][] = [
-        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn|before'],
+        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn compile|before'],
         ['not committed, files left: swept, and what recover could not finish stays pending', false, true, true, false,
-          'recover|pending'],
-        ['swept clean: nothing pending', false, true, false, false, 'recover|none'],
-        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over|none'],
-        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over|pending'],
-        ['nothing there: nothing done', false, false, false, false, '|none']
+          'recover compile|pending'],
+        ['swept clean: nothing pending', false, true, false, false, 'recover compile|none'],
+        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over compile|none'],
+        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over compile|pending'],
+        ['nothing there: only what the last process did not compile', false, false, false, false, 'compile|none']
       ];
       const wrong: string[] = [];
       for (const r of rows) {

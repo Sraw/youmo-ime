@@ -70,7 +70,7 @@ export default function voiceTest() {
     it('loads_with_its_libraries', TestType.FUNCTION, () => {
       const said = voiceLibraries();
       hilog.info(0x5970, 'youmo', 'voice: %{public}s', said);
-      expect(said.startsWith('sherpa-onnx 1.13.8, onnxruntime 1.30.0, ggml CPU: ')).assertTrue();
+      expect(said.startsWith('sherpa-onnx 2.0.4, onnxruntime 1.32.0, ggml CPU: ')).assertTrue();
     });
 
     it('no_pack_no_talk_and_a_file_not_a_pack_is_refused', TestType.FUNCTION, async () => {

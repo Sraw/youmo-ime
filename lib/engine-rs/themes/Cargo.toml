@@ -11,7 +11,7 @@ publish.workspace = true
 name = "youmo_themes"
 
 [dependencies]
-miniz_oxide = "0.8"
+miniz_oxide = "0.9"
 youmo-backup = { path = "../backup" }
 youmo-engine = { path = "../core" }
 youmo-scene = { path = "../scene" }

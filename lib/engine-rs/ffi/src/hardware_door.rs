@@ -34,12 +34,12 @@ pub(crate) unsafe fn strings(env: *mut JNIEnv, texts: jobjectArray) -> Vec<Strin
     unsafe {
         let f = &**env;
         let read = |i| {
-            let s = (f.GetObjectArrayElement.unwrap())(env, texts, i);
+            let s = (f.v1_6.GetObjectArrayElement)(env, texts, i);
             let text = String::from_utf16_lossy(&units(env, s));
-            (f.DeleteLocalRef.unwrap())(env, s);
+            (f.v1_6.DeleteLocalRef)(env, s);
             text
         };
-        (0..(f.GetArrayLength.unwrap())(env, texts)).map(read).collect()
+        (0..(f.v1_6.GetArrayLength)(env, texts)).map(read).collect()
     }
 }
 
@@ -142,14 +142,14 @@ unsafe extern "system" fn taken_down(
     took: jboolean,
 ) -> jboolean {
     // SAFETY: as above
-    unsafe { (*(handle as usize as *mut TakenKey)).down(key, repeat != 0, || took != 0) as jboolean }
+    unsafe { (*(handle as usize as *mut TakenKey)).down(key, repeat, || took) }
 }
 
 /// # Safety
 /// As [taken_down].
 unsafe extern "system" fn taken_up(_: *mut JNIEnv, _: jobject, handle: jlong, key: jint) -> jboolean {
     // SAFETY: as above
-    unsafe { (*(handle as usize as *mut TakenKey)).up(key) as jboolean }
+    unsafe { (*(handle as usize as *mut TakenKey)).up(key) }
 }
 
 /// # Safety

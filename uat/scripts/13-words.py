@@ -108,13 +108,16 @@ def type_letters(d, text):
 
 def ok(d):
     """the dialog's 确定, until the dialog is gone (the keyboard hiding moves it)"""
+    def button(s):
+        return next((n for n in s.nodes if n.rid == "button1"), None)
+    time.sleep(0.5)
+    # a dump as the keyboard goes can lack the dialog's window: not closed, as nothing has pressed it
+    b = d.wait(button, timeout=10, what="对话框的确定")
     for _ in range(4):
-        time.sleep(0.5)
-        s = d.screen()
-        b = next((n for n in s.nodes if n.rid == "button1"), None)
+        d.tap(b.c, 1.7)
+        b = button(d.screen())
         if not b:
             return
-        d.tap(b.c, 1.2)
     raise Blocked(f"对话框关不掉：{[n.text for n in d.screen().nodes if n.text and n.pkg == PKG][:8]}")
 
 
@@ -582,10 +585,16 @@ def add_phrase(d, key, parts, order="1"):
     return got
 
 
+# dz's row in the list, and its line in customphrase
+DZ = "dz,1=北京市海淀区"
+
+
 def dz(d):
     got = add_phrase(d, "dz", [("cn", "北京市海淀区")])
-    if got[2:] != ["北京市海淀区"]:
+    if got != ["dz", "1", "北京市海淀区"]:
         raise Blocked(f"短语框里打出 {got}")
+    # in the list, its code and its text: else a case says lost of one never added
+    d.wait(lambda s: s.find(text=DZ), timeout=5, what=f"列表里的「{DZ}」")
 
 
 

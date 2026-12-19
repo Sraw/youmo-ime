@@ -14,7 +14,7 @@
 | Engine data alone | `./gradlew :app:compileEngineData` (and `:app:compileEnglishData`, `:app:copySentenceModels`) |
 | Build-logic's own tests | `./gradlew -p build-logic test` |
 
-Needs: SDK platform 36, build-tools 36.1.0, NDK 28.0.13004108, CMake 3.31.6 (or `cmake.dir` in
+Needs: SDK platform 36, build-tools 36.1.0, NDK 30.0.16248370, CMake 3.31.6 (or `cmake.dir` in
 `local.properties`; for `lib/handwriting` and `lib/sherpa-onnx`), the Rust `lib/engine-rs/rust-toolchain.toml` names (rustup fetches it) with the Android targets
 (`aarch64-linux-android`, `x86_64-linux-android` for an x86_64 build) and cargo-ndk 4.1.2 in `~/.cargo/bin` for the Rust
 engine, which every build needs (`-Pcargo=<path>` where cargo is not on the PATH; [rust-engine.md](rust-engine.md#the-crate)), a JDK 21 to run Gradle (CI uses 21, as the local build, so the unit tests' screenshots are compared on the JDK they were recorded on;
@@ -322,8 +322,8 @@ The fcitx host is Kotlin ([host.md](host.md)). The input engine is Rust's (`lib/
 cargo-ndk builds `libyoumo_engine_ffi.so` (the core and its `kernel`) for each built ABI, which JNA's
 `libjnidispatch.so` loads; the kernel's int8 products go by SDOT where AT_HWCAP has dotprod or the profile's self-test passed, else
 NEON's MLAL or the scalar loop, all giving the same bits. The two add 3.58 MB to the arm64 release APK
-(27.6 → 31.2 MB at P5). `check<Variant>EngineLibs`, before each assemble, fails an APK that lacks either for an ABI or
-has a `PT_LOAD` aligned below 16 KB (read from the ELF headers): with no engine to fall back to, either leaves no Chinese.
+(27.6 → 31.2 MB at P5). `check<Variant>EngineLibs`, before each assemble, fails an APK that lacks either for an ABI, with no
+engine to fall back to, or any of whose libraries has a `PT_LOAD` aligned below 16 KB (read from the ELF headers).
 `lib/handwriting` builds `libyoumo-handwriting` (linked to onnxruntime, loaded only when
 handwriting is used) and `libyoumo-cpu` (`cpu.cpp`, and `sdot.cpp` alone with `+dotprod`: the cores decoding is pinned
 to, and whether SDOT runs here; no onnxruntime). `lib/sherpa-onnx` builds the recognizer (its models are the voice pack's).

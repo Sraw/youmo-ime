@@ -1,9 +1,9 @@
 {
     "uniqueId": "csukuangfj/openfst",
-    "artifactVersion": "1.8.5-2026-07-09",
+    "artifactVersion": "1.8.5-2026-11-21",
     "description": "part of sherpa-onnx, in libyoumo_voice.so, voice input's library",
     "name": "csukuangfj/openfst",
-    "website": "https://github.com/csukuangfj/openfst/tree/v1.8.5-2026-07-09",
+    "website": "https://github.com/csukuangfj/openfst/tree/v1.8.5-2026-11-21",
     "tag": "native",
     "licenses": [
         "Apache-2.0"

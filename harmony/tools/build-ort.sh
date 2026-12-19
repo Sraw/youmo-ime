@@ -6,8 +6,8 @@
 # (default harmony/.ort, git-ignored), worth pointing at one directory from several worktrees. JOBS: compiles at once
 # (default 6). YOUMO_ORT_KEEP=1 leaves the work directory (2 GB) when it is done.
 set -e
-version=1.30.0
-sha256=f6681ecbddf53898adf0cc9e8e9e84657485b84d2eca3c8aa353de6d7dd417ef
+version=1.32.0
+sha256=8bb6dde72d89509b8c014a440bf113505d86af99e8f143da3de1a3feb8132561
 # reduce_op_kernels.py imports it: a wheel is a zip Python reads as it is, so no pip
 flatbuffers=https://files.pythonhosted.org/packages/py2.py3/f/flatbuffers/flatbuffers-25.9.23-py2.py3-none-any.whl
 flatbuffers_sha256=255538574d6cb6d0a79a17ec8bc0d30985913b87513a01cce8bcdb6b4c44d0e2
@@ -63,7 +63,7 @@ cmake -G Ninja -S "$work/src/cmake" -B "$work/build" --compile-no-warning-as-err
   -Donnxruntime_ENABLE_REDUCED_OPERATOR_TYPE_SUPPORT=ON -Donnxruntime_DISABLE_ML_OPS=ON \
   -Donnxruntime_DISABLE_EXCEPTIONS=OFF -Donnxruntime_DISABLE_RTTI=OFF \
   -Donnxruntime_ENABLE_CPUINFO=OFF -Donnxruntime_USE_KLEIDIAI=OFF -Donnxruntime_ENABLE_CPU_FP16_OPS=OFF \
-  -Donnxruntime_GENERATE_TEST_REPORTS=OFF
+  -Donnxruntime_GENERATE_TEST_REPORTS=OFF -Donnxruntime_USE_TELEMETRY=OFF
 nice cmake --build "$work/build" -- -j "${JOBS:-6}"
 
 rm -rf "$out/include" "$out/libonnxruntime.a"

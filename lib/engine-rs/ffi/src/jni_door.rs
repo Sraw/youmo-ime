@@ -7,8 +7,8 @@
 use crate::host::RustHost;
 use crate::{EngineError, RsAction, RsGlidePath, RustEngine, Time, UniFfiTag, Utf16};
 use jni_sys::{
-    JNI_ERR, JNI_FALSE, JNI_OK, JNI_VERSION_1_6, JNIEnv, JNINativeMethod, JavaVM, jboolean, jbyteArray, jclass, jint,
-    jlong, jobjectArray, jsize, jstring,
+    JNI_ERR, JNI_OK, JNI_VERSION_1_6, JNIEnv, JNINativeMethod, JavaVM, jboolean, jbyteArray, jclass, jint, jlong,
+    jobjectArray, jsize, jstring,
 };
 use std::ffi::{c_char, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -47,9 +47,9 @@ pub(crate) unsafe fn bytes_out(env: *mut JNIEnv, bytes: &[u8]) -> jbyteArray {
     // SAFETY: the env's table is the JVM's, valid on this thread
     unsafe {
         let f = &**env;
-        let array = (f.NewByteArray.unwrap())(env, bytes.len() as jsize);
+        let array = (f.v1_6.NewByteArray)(env, bytes.len() as jsize);
         if !array.is_null() {
-            (f.SetByteArrayRegion.unwrap())(env, array, 0, bytes.len() as jsize, bytes.as_ptr().cast());
+            (f.v1_6.SetByteArrayRegion)(env, array, 0, bytes.len() as jsize, bytes.as_ptr().cast());
         }
         array
     }
@@ -64,9 +64,9 @@ unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
     // SAFETY: as above; the region is the string's own length
     unsafe {
         let f = &**env;
-        let n = (f.GetStringLength.unwrap())(env, s);
+        let n = (f.v1_6.GetStringLength)(env, s);
         let mut out = vec![0u16; n as usize];
-        (f.GetStringRegion.unwrap())(env, s, 0, n, out.as_mut_ptr());
+        (f.v1_6.GetStringRegion)(env, s, 0, n, out.as_mut_ptr());
         out
     }
 }
@@ -80,9 +80,9 @@ pub(crate) unsafe fn bytes_in(env: *mut JNIEnv, a: jbyteArray) -> Option<Vec<u8>
     // SAFETY: as above
     unsafe {
         let f = &**env;
-        let n = (f.GetArrayLength.unwrap())(env, a);
+        let n = (f.v1_6.GetArrayLength)(env, a);
         let mut out = vec![0u8; n as usize];
-        (f.GetByteArrayRegion.unwrap())(env, a, 0, n, out.as_mut_ptr().cast());
+        (f.v1_6.GetByteArrayRegion)(env, a, 0, n, out.as_mut_ptr().cast());
         Some(out)
     }
 }
@@ -156,7 +156,7 @@ unsafe extern "system" fn on_event(
                 Err(e) => return answer::<bool>(Err(e)),
             };
             let time = Time { now, uptime, offset };
-            answer(e.on_event(time, im, event, arg, learning != JNI_FALSE, payload))
+            answer(e.on_event(time, im, event, arg, learning, payload))
         })
     }
 }
@@ -272,7 +272,7 @@ unsafe extern "system" fn ink(
             let im = im_of(units(env, im));
             let time = Time { now, uptime, offset };
             match lifted::<RsAction>(e, &bytes_in(env, piece).unwrap_or_default()) {
-                Ok(a) => done(e.ink(time, a, shown != JNI_FALSE, im)),
+                Ok(a) => done(e.ink(time, a, shown, im)),
                 Err(e) => answer::<bool>(Err(e)),
             }
         })
@@ -312,11 +312,11 @@ unsafe extern "system" fn withheld_of(env: *mut JNIEnv, _: jclass, handle: jlong
     unsafe {
         door(env, handle, |e| {
             let f = &**env;
-            let n = if texts.is_null() { 0 } else { (f.GetArrayLength.unwrap())(env, texts) };
+            let n = if texts.is_null() { 0 } else { (f.v1_6.GetArrayLength)(env, texts) };
             let read = (0..n).map(|i| {
-                let s = (f.GetObjectArrayElement.unwrap())(env, texts, i);
+                let s = (f.v1_6.GetObjectArrayElement)(env, texts, i);
                 let t = Utf16(units(env, s));
-                (f.DeleteLocalRef.unwrap())(env, s);
+                (f.v1_6.DeleteLocalRef)(env, s);
                 t
             });
             answer(e.withheld_of(read.collect()))
@@ -413,22 +413,22 @@ pub unsafe extern "system" fn JNI_OnLoad(vm: *mut JavaVM, _: *mut c_void) -> jin
     // SAFETY: the VM's own table; FindClass by the loading class's loader, as JNI_OnLoad's is
     unsafe {
         let mut env: *mut c_void = std::ptr::null_mut();
-        if ((**vm).GetEnv.unwrap())(vm, &mut env, JNI_VERSION_1_6) != JNI_OK {
+        if ((**vm).v1_2.GetEnv)(vm, &mut env, JNI_VERSION_1_6) != JNI_OK {
             return JNI_ERR;
         }
         let env = env as *mut JNIEnv;
         let f = &**env;
-        let class = (f.FindClass.unwrap())(env, CLASS.as_ptr().cast());
+        let class = (f.v1_6.FindClass)(env, CLASS.as_ptr().cast());
         if class.is_null() {
             // loaded by another class: no door to register, the exception left for the loader
             return JNI_ERR;
         }
-        if (f.RegisterNatives.unwrap())(env, class, methods.as_ptr(), methods.len() as jint) != JNI_OK {
+        if (f.v1_6.RegisterNatives)(env, class, methods.as_ptr(), methods.len() as jint) != JNI_OK {
             return JNI_ERR;
         }
         let board = crate::board_door::methods();
-        let class = (f.FindClass.unwrap())(env, crate::board_door::CLASS.as_ptr().cast());
-        if class.is_null() || (f.RegisterNatives.unwrap())(env, class, board.as_ptr(), board.len() as jint) != JNI_OK {
+        let class = (f.v1_6.FindClass)(env, crate::board_door::CLASS.as_ptr().cast());
+        if class.is_null() || (f.v1_6.RegisterNatives)(env, class, board.as_ptr(), board.len() as jint) != JNI_OK {
             return JNI_ERR;
         }
         if !crate::touch_door::register(env)

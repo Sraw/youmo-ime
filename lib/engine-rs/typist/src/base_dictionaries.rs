@@ -44,6 +44,9 @@ const OFF: &str = ".disable";
 const TMP: &str = ".tmp";
 // bump when compiling changes so older files are rebuilt (Android's MergedDictionary.REVISION)
 const REVISION: i32 = 2;
+// Android's marks (MergedDictionary.FAILED, ONCE): a stamp whose work failed, or with ONCE after it is begun and not ended
+const FAILED: &str = ".merged.failed";
+const ONCE: &str = "\tonce";
 const FINGERPRINT_BYTES: usize = 64 << 10;
 // a source's text past this is not read on: no file under MAX_TEXT deflates to more than this would hold
 const MAX_INFLATED: usize = 1 << 30;
@@ -117,7 +120,7 @@ pub struct BaseDictionary {
 
 /// What the keyboard tells the engine (`MergedDictionary.current`'s `Seen`): the file and the token naming it, or the
 /// sources' names while none is compiled; [stale]: compiled against another pack; [pending]: the sources changed
-/// since, the app's [Dictionaries::make] owed.
+/// since or a text on is not converted, the app's [Dictionaries::make] owed.
 #[derive(Clone, Debug)]
 pub struct Merged {
     pub dictionary: Option<RsMergedRef>,
@@ -605,15 +608,50 @@ impl Dictionaries {
         let sources = self.sources()?;
         let path = self.path(FILE);
         let stamp = if sources.is_empty() { None } else { Some(self.stamp_of(&sources, base)?) };
+        let texts = !self.files(|f| f.ends_with(TEXT))?.is_empty();
         Ok(match compiled_header(&path) {
             Some((compiled, of)) => Merged {
                 dictionary: Some(RsMergedRef { path: path.to_string_lossy().into_owned(), stamp: compiled.clone() }),
                 token: format!("{FILE} {compiled}"),
                 stale: of != base.map_or("", |b| b.fingerprint.as_str()),
-                pending: stamp.as_deref() != Some(compiled.as_str()),
+                pending: texts || stamp.as_deref() != Some(compiled.as_str()),
             },
-            None => Merged { dictionary: None, token: sources.join(" "), stale: false, pending: !sources.is_empty() },
+            None => Merged {
+                dictionary: None,
+                token: sources.join(" "),
+                stale: false,
+                pending: texts || !sources.is_empty(),
+            },
         })
+    }
+
+    /// Whether [Dictionaries::make] is owed. [unasked] (a start, a restore; not the 词库 page): not where it failed on
+    /// these files before, or ended its process twice (its memory, most likely), which it would do at every start.
+    pub fn owed(&self, base: Option<&Base>, unasked: bool) -> io::Result<bool> {
+        let seen = self.seen(base)?;
+        Ok((seen.pending || seen.stale) && !(unasked && self.marked() == Some(self.work_stamp(base)?)))
+    }
+
+    // the files [make] works on as they are now, unconverted texts too: the sources' stamp where there are none
+    fn work_stamp(&self, base: Option<&Base>) -> io::Result<String> {
+        self.stamp_of(&self.files(|f| f.ends_with(GZ) || f.ends_with(TEXT))?, base)
+    }
+
+    fn marked(&self) -> Option<String> {
+        fs::read_to_string(self.path(FAILED)).ok()
+    }
+
+    /// [work] marked while it runs, as Android's begin and fail: one a kill ended is done once more, and a second kill
+    /// is its failure.
+    fn marking<T>(&self, base: Option<&Base>, work: impl FnOnce() -> Result<T, String>) -> Result<T, String> {
+        let stamp = self.work_stamp(base).map_err(|e| format!("{}: {e}", self.dir.display()))?;
+        let once = format!("{stamp}{ONCE}");
+        let mark = self.path(FAILED);
+        // a mark not written (no room) keeps nothing from being done
+        let _ = fs::write(&mark, if self.marked().as_ref() == Some(&once) { &stamp } else { &once });
+        let done = work();
+        let _ = if done.is_ok() { fs::remove_file(&mark) } else { fs::write(&mark, &stamp) };
+        done
     }
 
     /// The dictionaries on compiled into [FILE] where it is not of them already (none: nothing to do, or none on, the
@@ -622,7 +660,9 @@ impl Dictionaries {
     pub fn make(&self, base: Option<&Base>) -> Result<Option<Made>, String> {
         let at = |e: io::Error| format!("{}: {e}", self.dir.display());
         self.settle().map_err(at)?;
-        self.convert_texts().map_err(at)?;
+        if !self.files(is_text).map_err(at)?.is_empty() {
+            self.marking(base, || self.convert_texts().map_err(at))?;
+        }
         let sources = self.sources().map_err(at)?;
         let dest = self.path(FILE);
         if sources.is_empty() {
@@ -635,6 +675,10 @@ impl Dictionaries {
         if self.compiled().is_some_and(|b| DictionaryFile::open(&b, true).is_ok_and(|f| f.stamp == stamp)) {
             return Ok(None);
         }
+        self.marking(base, || self.compile(&sources, &stamp, base)).map(Some)
+    }
+
+    fn compile(&self, sources: &[String], stamp: &str, base: Option<&Base>) -> Result<Made, String> {
         let names: Vec<&str> = sources.iter().map(|f| name_of(f)).collect();
         let data = base.and_then(Base::data);
         let none = |_: &[u16], _: &[i32]| false;
@@ -645,11 +689,12 @@ impl Dictionaries {
         };
         let fingerprint = base.map_or("", |b| b.fingerprint.as_str());
         let failed = |e| format!("{FILE}: {e}");
-        let mut compiler = Compiler::beside(&names, &dest);
+        let mut compiler = Compiler::beside(&names, &self.path(FILE));
         for (i, f) in sources.iter().enumerate() {
-            text_lines(&map_file(&self.path(f)).map_err(at)?, &mut |l| compiler.line(i, l)).map_err(failed)?;
+            let source = map_file(&self.path(f)).map_err(|e| format!("{}: {e}", self.dir.display()))?;
+            text_lines(&source, &mut |l| compiler.line(i, l)).map_err(failed)?;
         }
-        compiler.finish(&stamp, fingerprint, in_base, &mut |_| true).map(Some).map_err(failed)
+        compiler.finish(stamp, fingerprint, in_base, &mut |_| true).map_err(failed)
     }
 }
 

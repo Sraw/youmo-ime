@@ -23,6 +23,7 @@ fn main() {
         "kaldi-native-fbank-core",
         "kissfft-float",
         "ssentencepiece_core",
+        "utf8proc",
         "funasr-core",
         "llama",
         "ggml",

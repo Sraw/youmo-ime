@@ -25,6 +25,7 @@ L: the speech's 3rd loudest window (dBFS); R: the room's level.
 Needs numpy, soundfile, sherpa_onnx 2.x (and for en_clips the Kokoro model of voice-eval).
 """
 import glob, json, math, os, re, sys, collections
+os.environ['ORT_DISABLE_TELEMETRY'] = '1'  # before the import: onnxruntime sends usage records to Microsoft otherwise
 import numpy as np, soundfile as sf
 
 HOME = os.path.expanduser('~')

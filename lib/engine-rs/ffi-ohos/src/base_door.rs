@@ -239,14 +239,20 @@ pub fn make_base(
     }))
 }
 
-/// Whether [dir]'s compiled file is behind its sources or was compiled for another pack: [makeBase] owed.
+/// Whether [dir]'s compiled file is behind its sources or was compiled for another pack: [makeBase] owed. [unasked] (not
+/// the user's own look at the dictionaries): not where it failed on them, or ended the app twice.
 #[napi(catch_unwind)]
-pub fn base_owed(dir: String, pack_fd: i32, pack_offset: i64, pack_length: i64) -> Result<AsyncTask<BaseWork<bool>>> {
+pub fn base_owed(
+    dir: String,
+    pack_fd: i32,
+    pack_offset: i64,
+    pack_length: i64,
+    unasked: bool,
+) -> Result<AsyncTask<BaseWork<bool>>> {
     let pack = borrowed(pack_fd).map_err(|e| e.reason.clone());
     Ok(task(move || {
         let pack = pack?;
         let base = base_of(&pack, pack_offset, pack_length)?;
-        let seen = Dictionaries::new(Path::new(&dir)).seen(base.as_ref()).map_err(|e| e.to_string())?;
-        Ok(seen.pending || seen.stale)
+        Dictionaries::new(Path::new(&dir)).owed(base.as_ref(), unasked).map_err(|e| e.to_string())
     }))
 }

@@ -54,7 +54,7 @@
 - **前提**：B0-设置，在 **词库与短语 → 自定义短语** 里加 `dz` → 北京市海淀区，手动加一个词「澜境花园」（拼音 lan jing hua yuan；没加时这个拼音第一个是整句拼出的「蓝鲸花园」），按 WD-11 把 `dict-words.txt` 并入基础词库。
 - **操作**：**备份与恢复 → 备份全部**，存到"下载"；重置应用（README「重置」）；**备份与恢复 → 从备份恢复**，选那个文件并确认；等应用重启；回测试页打 d z，再打 lanjinghuayuan，看词库页，打 k e m i a o t a n g p u。接着加一个短语 `yx` → test@example.com，把 **实体键盘 → 每页候选数** 改成 5，在「长文本」框里选中「公园」复制；从同一个备份再恢复一次；看 **实体键盘 → 每页候选数**；回测试页点底排的 **，**，打 y x，打开剪贴板面板。
 - **预期**：备份得到 `youmo_<时间>.youmobackup`，提示「已备份到 …」；选好文件后的确认框写着「这是幽默输入法 … 做的备份。恢复会覆盖设置、自定义短语、常用词、生僻字屏蔽、语音写法和快速输入，标点用自带的…剪贴板最近记录不动…恢复前的样子留 7 天…」（字符串 `confirm_import_android_backup`）；应用自动重启；`dz` 出「北京市海淀区」，「澜境花园」排第一；词库页"基础词库"一节列出 dict-words 和它的词数；合好以后（备份不带合成的 `merged.ymd`，恢复后重新合，小词库几秒）kemiaotangpu 候选里有「氪喵糖铺」；备份里的词库是 `data/pinyin/dictionaries/dict-words.txt.gz`，没有 `merged.ymd` 和 `.tmp` 文件（`unzip -l` 看）；第二次恢复后每页候选数回到 7（设置被备份覆盖），`yx` 那条短语没有了（自定义短语照备份覆盖），点 **，** 打出「，」（自带的标点表：0.6.1 起备份里的标点表不恢复，PR-62），剪贴板最近页里备份之后复制的「公园」还在（备份不带最近条目，恢复不动手机上的；收藏合并，见 PR-70）。
-- **JVM**：`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`（备份里是 dict-words.txt.gz、没有 merged.ymd 和 .tmp；恢复后设置、短语照备份覆盖，标点表没有了，启动后有氪喵糖铺）；设备上留作冒烟（从选文件、确认、重启到打字看整条）。
+- **JVM**：`BackupUatTest.aBackupRestoredReplacesSettingsAndPhrasesItsPunctuationTableDropped`（备份里是 dict-words.txt.gz、没有 merged.ymd 和 .tmp；恢复后设置、短语照备份覆盖，标点表没有了，启动后有氪喵糖铺）、`MergedDictionaryHostStartTest.dictionariesCompiledWhileTheHostStartsAreReadOnceItIsReady`（键盘还在启动时词库就合好了：启动完再读一次，词在）；设备上留作冒烟（从选文件、确认、重启到打字看整条）。
 
 ### PR-10a [P1] 在已有导入词库的手机上恢复 0.3.2 的备份
 - **前提**：B0-设置，按 WD-11 把 `dict-words.txt` 并入基础词库；按 WD-14u 的做法做好带 dict-words 的 0.3.2 备份 `youmo_032.zip` 放到"下载"；然后在词库页把 dict-words **关闭**。
@@ -472,14 +472,21 @@
 - **操作**：在邮箱框打 zhang、点栏上的 @qq.com，换个框；**备份全部**；设置 → 通用输入 → **网址和邮箱**，**全部清空** → 删除；邮箱框里同样记住 li@qq.com；**从备份恢复** 刚才的文件；点一下输入框，看网址和邮箱页；回备份页 **退回恢复前**，点一下输入框，再看。
 - **预期**：恢复后记住的地址有 zhang@qq.com 和 li@qq.com 两个（合并，不是替换）；退回后只剩 li@qq.com（同安卓 PR-46，簿子随学习备份走：typist 按学习目录登记、App 在打开引擎前 backUpAddresses）。
 
-### PR-95 [P1] iOS：基础词库随备份走，恢复后键盘照样用
-- **前提**：B0，iOS；基础词库里并入了一个词库（WD-71）。
-- **操作**：设置 → **备份与恢复** 做一份备份；删掉这个词库；恢复这份备份；再撤销这次恢复。
-- **预期**：备份里有这个词库（`data/pinyin/dictionaries/`）；恢复后它回到 App Group 的 `host/pinyin/dictionaries`（键盘读的地方，和鸿蒙一样放在主机数据下），基础词库页列出它、已开启，应用随即重新整理 merged.ymd，键盘打得出它的词；撤销后它又没了。
+### PR-95 [P1] iOS、鸿蒙：基础词库随备份走，恢复后键盘照样用
+- **前提**：B0，iOS 或鸿蒙；基础词库里并入了一个词库（WD-71）。
+- **操作**：设置 → **备份与恢复** 做一份备份；删掉这个词库；恢复这份备份，不开基础词库页，打它的一个词；再撤销这次恢复。
+- **预期**：备份里有这个词库（`data/pinyin/dictionaries/`）；恢复后它回到 `host/pinyin/dictionaries`（iOS 在 App Group 里，鸿蒙在数据组里，都是键盘读的地方），基础词库页列出它、已开启，应用随即重新整理 merged.ymd，键盘打得出它的词；撤销后它又没了。
 - **iOS**：单测 BackupTests 的 testRestoredThenUndone（来回一趟，查词库回到 `Shared.dictionariesPath`、开着；撤销后没了）。
+- **鸿蒙**：`RestoreTurn.test.ets` 的 compiles_the_dictionaries_a_backup_brought_once_they_are_in_place（恢复、撤销一放好文件就重新整理）和 the_start_goes_on_with_what_is_committed_sweeps_what_is_left_and_clears_a_stale_note（整理到一半 App 没了，下次打开 App 接着整理）；Rust `base_dictionaries_tests.rs` 的 what_ended_its_process_is_done_once_more_unasked_and_what_failed_not_at_all（接着整理又没了的不再自动试，打开基础词库页才试）、a_text_on_is_owed_till_it_is_converted（备份里没转换的 `.txt` 也算要整理）；设备上脚本照做。
 
 ### PR-104 [P1] 安卓上恢复 iOS、鸿蒙 0.7.2 的备份：码表的自动上屏关着，顶字也还关着
 - **前提**：B0-设置（安卓），加五笔；备份用 `uat/fixtures/upgrade/v0.7.2-portable/ios-wubi.youmobackup`（照 iOS、鸿蒙 0.7.2 写的：设置里有 Wubi/AutoSelect=false，没有 0.7.3 才有的 TopOnNext；`make.py` 重做），`adb push` 到 `/sdcard/Download/`。
 - **操作**：**备份与恢复** → **从备份恢复** 选这份备份，恢复；到 **输入法 → 五笔** 看 **打满码只有一个字时直接上屏** 和 **再按接不上的键时顶第一个上屏**；回测试页在「普通文本」框切到五笔，点 f t j b，再点 w。
 - **预期**：两项都关着；打完 ftjb「都」留在候选里不上屏，点 w 也不把它顶上屏（和 0.7.2 一样，见 TBL-91 两项都关时）。
 - **JVM**：`PortableRestoreTest.aTablesAutoSelectFromBeforeTopOnNextTopsAsItDid`；设备上照跑（手工，驱动还没有看五笔这两项的步骤）。
+
+### PR-105 [P1] 鸿蒙：恢复、撤销做完了，不说「上次恢复还没做完」
+- **前提**：B0，鸿蒙；一份带基础词库和学到的词的备份。
+- **操作**：设置 → **备份与恢复** → **从备份恢复**，连着做二十次，中间撤销五次，每次看这一页和提示；再恢复一次，点了「恢复」马上结束 App，重新打开。
+- **预期**：每次都是「已恢复」「已撤销」，这一页照常能备份、恢复、撤销，词库和学到的词跟着换。中途结束的，重新打开后是恢复前或恢复后的完整一份。（622 及以前偶尔说「上次恢复还没做完」：恢复其实做完了，什么都没丢，只是把正在后台删的临时文件当成了还没做完；离开这一页再进来就好。）
+- **鸿蒙**：`harmony/tools/harness.sh` 的 RestoresHarness.aRestoreLetGoOfIsOver（删到一半的不算）、aRestoreAtAnyOfItsStagesIsNot（真没做完的每一步都算）。

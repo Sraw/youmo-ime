@@ -6,7 +6,7 @@ import time
 import zipfile
 
 from uat import (PKG, Blocked, case, check, choose, ensure_ime, first, home, open_url,
-                 reset, script, in_picker, to_downloads, _layout_texts, _middle)
+                 reset, script, in_picker, to_downloads, HARMONY_DOWNLOAD, _layout_text, _layout_texts, _middle)
 
 
 def words13():
@@ -181,6 +181,14 @@ def pr10(d):
     setup_dz_word(d)
     name, new, msgs = backup(d)
     check(new and new[0].startswith("youmo_") and new[0].endswith(".youmobackup"), f"下载里新文件 {new}（保存名 {name}）")
+    with tempfile.TemporaryDirectory() as tmp:
+        local = os.path.join(tmp, new[0])
+        d.adb("pull", f"{DOWNLOAD}/{new[0]}", local, timeout=120)
+        with zipfile.ZipFile(local) as z:
+            dicts = [x for x in z.namelist() if "/dictionaries/" in x and not x.endswith("/")]
+            phrases = z.read("data/pinyin/customphrase").decode() if "data/pinyin/customphrase" in z.namelist() else ""
+    # before the reset: what is missing here was not lost by the restore
+    check(words13().DZ in phrases.splitlines(), f"备份里的自定义短语 {phrases!r}")
     d.step("重置后恢复")
     reset(d, "B0-设置", "设置")
     warn, restarted = restore(d, new[0])
@@ -224,11 +232,6 @@ def pr10(d):
         raise Blocked("前提没到：剪贴板面板里没有刚复制的「公园」")
     tb.back_to_keys(d)
     d.hide_keyboard()
-    with tempfile.TemporaryDirectory() as tmp:
-        local = os.path.join(tmp, new[0])
-        d.adb("pull", f"{DOWNLOAD}/{new[0]}", local, timeout=120)
-        with zipfile.ZipFile(local) as z:
-            dicts = [x for x in z.namelist() if "/dictionaries/" in x and not x.endswith("/")]
     check(restore(d, new[0])[1], "应用没有重启")
     d.open_page("text")
     d.press(",")
@@ -653,7 +656,85 @@ def pr96(d):
     return f"恢复后 {restored}，退回后 {undone}"
 
 
-case("PR-95", platforms="ios", needs="ios:BackupTests 的 testRestoredThenUndone")(lambda d: None)
+def _hm_base_word(d, there, seconds=0):
+    """whether the base's dictionary word is offered in a field opened anew, looked for till it is as there says or
+    seconds are over: each field is where the keyboard reads the compiled file"""
+    end = time.time() + seconds
+    while True:
+        d.back_to_field()
+        d.clear()
+        d.type("kemiaotangpu")
+        got = d.cands()
+        d.clear()
+        if ("氪喵糖铺" in got) == there or time.time() >= end:
+            return got
+        d.hdc.sh("uitest uiInput keyEvent Back")
+
+
+def _hm_import_base(d, local):
+    """基础词库's 导入词库 with local picked, and merged in"""
+    name = os.path.basename(local)
+    d.hdc.send(local, f"{HARMONY_DOWNLOAD}/{name}")
+    d._tap_node("base-import")
+    d._choose(name)
+    end = time.time() + 60
+    while not _layout_text(layout := d.hdc.layout(), "并入基础词库"):
+        if _layout_text(layout, "导入错误") or time.time() >= end:
+            raise Blocked(f"没问要不要并入：{[t for t in _layout_texts(layout) if t][-6:]}")
+        time.sleep(0.5)
+    _hm_tap_last(d, "导入词库")
+    d.hdc.sh(f"rm -f {HARMONY_DOWNLOAD}/{name}")
+
+
+@case("PR-95", mutates=True, platforms="ios,harmony", needs="harmony:鸿蒙的备份页；iOS 由 BackupTests 的 testRestoredThenUndone")
+def pr95(d):
+    name = "base95"
+    with tempfile.TemporaryDirectory() as tmp:
+        d.step("并入词库")
+        text, local = os.path.join(tmp, f"{name}.txt"), os.path.join(tmp, "base.youmobackup")
+        with open(text, "w", encoding="utf-8") as f:
+            f.write("氪喵糖铺 ke miao tang pu\n量子咖啡馆 liang zi ka fei guan\n量子文化村 liang zi wen hua cun\n")
+        before = _hm_base_word(d, False)
+        d._home()
+        d.app_page("base-dictionaries")
+        d._await("base-none", "空的基础词库页")
+        _hm_import_base(d, text)
+        d._await(f"base-dict-{name}", "并入的词库")
+        merged = _hm_base_word(d, True, 20)
+        d.step("备份后删掉")
+        d.backup_page()
+        d.make_backup(local)
+        with zipfile.ZipFile(local) as z:
+            dicts = [x for x in z.namelist() if "/dictionaries/" in x and not x.endswith("/")]
+        d.app_page("base-dictionaries")
+        d._tap_node(f"base-dict-{name}")
+        _hm_tap_last(d, "删除")
+        _hm_tap_last(d, "确定")
+        d._await("base-none", "删掉后的空页")
+        deleted = _hm_base_word(d, False, 20)
+        d.step("恢复")
+        d.backup_page()
+        d.read_backup(local)
+        d.restore_read()
+        # 基础词库 not opened before: it compiles what it finds owed
+        restored = _hm_base_word(d, True, 30)
+        d._home()
+        d.app_page("base-dictionaries")
+        row = d._await(f"base-dict-{name}", "恢复的词库")["text"]
+        d.step("撤销")
+        d._back_home()
+        d.backup_page()
+        d.undo_restore()
+        undone = _hm_base_word(d, False, 30)
+    word = "氪喵糖铺"
+    check(word not in before and word in merged and word not in deleted, f"前提：{before[:3]}，并入后 {merged[:3]}，删掉后 {deleted[:3]}")
+    check(dicts == [f"data/pinyin/dictionaries/{name}.txt.gz"], f"备份里的词库 {dicts}")
+    check(word in restored, f"恢复后没开基础词库页，kemiaotangpu {restored[:4]}")
+    check("已开启" in row and "3 个词" in row, f"基础词库页「{row}」")
+    check(word not in undone, f"撤销后 kemiaotangpu {undone[:4]}")
+    return f"恢复后 kemiaotangpu {restored[:2]}；基础词库页「{row}」；撤销后 {undone[:2]}"
+
+
 case("PR-97", needs="manual:要 root 换上一个超过 16 MB 的自定义短语文件；备份完点名跳过项的提示没有脚本读")(lambda d: None)
 case("PR-98", needs="manual:要一份 iOS 或鸿蒙做的、带同名「素雅」主题的备份；跳过由 youmo-backup 的 a_themes_directory_is_its_names_whatever_the_files_id 查")(lambda d: None)
 case("PR-99", platforms="ios", needs="manual:iOS 连着恢复两次再备份，看剪贴板收藏；门在 XCTest 外")(lambda d: None)
@@ -662,3 +743,4 @@ case("PR-101", needs="manual:中断的恢复留下旧文件后导出成 zip；�
 case("PR-102", platforms="harmony", needs="manual:鸿蒙用 hdc aa start 带参数打开 App，只到首页")(lambda d: None)
 case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 clipboard/clips.json 写坏，看拒绝的提示，全部清空后再恢复")(lambda d: None)
 case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)
+case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)

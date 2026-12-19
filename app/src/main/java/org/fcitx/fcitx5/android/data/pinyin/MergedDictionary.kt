@@ -176,9 +176,11 @@ object MergedDictionary {
     private const val FINGERPRINT_BYTES = 64 shl 10
 
     @Volatile
-    var made: () -> Unit = { HostDaemon.getFirstConnectionOrNull()?.runIfReady { reloadEngine() } }
+    var made: () -> Unit = ::tellHost
 
-    // a reload not run (fcitx disconnected meanwhile) is no failure: the next additions pick the file up
+    @VisibleForTesting
+    internal fun tellHost() = HostDaemon.runIfRunning { reloadEngine() }
+
     private fun tellMade() {
         runCatching { made() }.onFailure { Timber.w(it, "merged dictionaries: engine not told") }
     }

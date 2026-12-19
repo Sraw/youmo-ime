@@ -47,6 +47,7 @@ import org.fcitx.fcitx5.android.core.EngineBridge
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.engineMissing
 import org.fcitx.fcitx5.android.daemon.HostConnection
+import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.InputFeedbacks
@@ -529,7 +530,7 @@ abstract class BaseInputView(
                 candidateActionMenu?.dismiss()
                 return@launch
             }
-            fcitx.runIfReady { reloadConfig() }
+            HostDaemon.runIfRunning { reloadConfig() }
         }
     }
 

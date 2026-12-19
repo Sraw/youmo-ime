@@ -32,7 +32,7 @@ include(cmake/llama-cpp.cmake)
 
 if(ANDROID)
   # Android loads lib<name>.so by that name: no versioned sonames; and llama.cpp points its libraries at its own bin/,
-  # where Gradle does not pack from. ggml builds its other CPU variants too (it depends on them all); only these ship.
+  # where Gradle does not pack from. Of ggml's CPU variants llama-cpp.cmake keeps these two.
   foreach(t llama ggml ggml-base ggml-cpu-android_armv8.2_2 ggml-cpu-android_armv8.6_1)
     if(TARGET ${t})
       set_property(TARGET ${t} PROPERTY VERSION)
@@ -61,7 +61,7 @@ if(ANDROID)
   add_library(funasr-jni SHARED ${FA_DIR}/fa-jni.cpp)
   target_link_libraries(funasr-jni PRIVATE funasr-core log)
   target_link_options(funasr-jni PRIVATE -Wl,--gc-sections -Wl,--exclude-libs,ALL)
-  # the shipped variants run on phones without SVE or SME, built beside the armv9 ones from the same sources
+  # they run on phones without SVE or SME
   set(stamps)
   foreach(t ggml-cpu-android_armv8.2_2 ggml-cpu-android_armv8.6_1)
     set(stamp ${CMAKE_CURRENT_BINARY_DIR}/${t}.no-sve)

@@ -16,7 +16,7 @@ object Versions {
     val translations = listOf("zh_CN", "zh_TW")
 
     const val defaultCMake = "3.31.6"
-    const val defaultNDK = "28.0.13004108"
+    const val defaultNDK = "30.0.16248370"
     const val defaultBuildTools = "36.1.0"
 
     // NOTE: raise this for a release; the version code follows it (versionCodeOf)

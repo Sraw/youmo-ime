@@ -208,7 +208,7 @@ extern "system" fn preview_left(_: *mut JNIEnv, _: jclass, since: jlong) -> jlon
 /// Below 0: no such motion.
 extern "system" fn preview_moves(_: *mut JNIEnv, _: jclass, since: jlong, appear: jint, going: jint) -> jboolean {
     let ms = |ms: jint| (ms >= 0).then_some(ms);
-    popup::preview_moves(since, ms(appear), ms(going)).into()
+    popup::preview_moves(since, ms(appear), ms(going))
 }
 
 /// # Safety

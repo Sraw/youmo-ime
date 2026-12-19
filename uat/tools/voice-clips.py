@@ -18,6 +18,8 @@ import json
 import os
 import sys
 
+os.environ["ORT_DISABLE_TELEMETRY"] = "1"  # before the import: onnxruntime sends usage records to Microsoft otherwise
+
 import numpy as np
 import sherpa_onnx as so
 import soundfile as sf

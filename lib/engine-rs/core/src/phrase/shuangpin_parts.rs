@@ -123,14 +123,14 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
                     continue;
                 }
                 let m = graph.matches(edge);
-                for i in 0..m.len() {
+                for (i, &syllable) in m.syllables.iter().enumerate() {
                     if reads(edge, i) {
                         walk(
                             graph,
                             reads,
                             reaches,
                             graph.to(edge),
-                            &format!("{spelt}{}", syllables().spelling(m.syllables[i])),
+                            &format!("{spelt}{}", syllables().spelling(syllable)),
                             out,
                         );
                     }
