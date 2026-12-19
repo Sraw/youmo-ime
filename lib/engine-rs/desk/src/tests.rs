@@ -51,6 +51,8 @@ struct Room {
     sandboxed: Option<u32>,
     // what connection 1 has on show
     page: u32,
+    // the text service cannot show the candidates: [Key::unseen]
+    unseen: bool,
 }
 
 impl Room {
@@ -58,7 +60,7 @@ impl Room {
         let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
         // next words on, as on a phone, for the tests of what follows a pick
         assert!(desk.set(settings(r#"{"PageSize": 5, "Prediction": true}"#)).unwrap().is_empty());
-        let mut room = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0 };
+        let mut room = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
         room.hello(1, 11);
         room
     }
@@ -99,7 +101,7 @@ impl Room {
     // as a text service has it: asked first, then given or told
     fn press(&mut self, context: u32, sym: i32, states: i32, up: bool) -> Shown {
         self.time += 20;
-        let key = Key { sym, states, up, repeat: false, time_ms: self.time };
+        let key = Key { sym, states, up, repeat: false, time_ms: self.time, unseen: self.unseen, ..Key::default() };
         match self.say(1, Request::WouldTake { context, key }) {
             Some(Answer::Would(true)) => self.shown(1, Request::Key { context, key }),
             Some(Answer::Would(false)) => {
@@ -308,7 +310,7 @@ fn it_would_take_what_it_takes_as_androids_hardware_keys_go() {
         now += n(f.len() - 1);
         let state = |i: usize, s: i32| if !up && f[i] == "1" { s } else { 0 };
         let states = state(2, KeyStates::CTRL) | state(3, KeyStates::SHIFT) | state(4, KeyStates::ALT);
-        walk.step(which, Key { sym, states, up, repeat: !up && f[5] == "1", time_ms: now });
+        walk.step(which, Key { sym, states, up, repeat: !up && f[5] == "1", time_ms: now, ..Key::default() });
         steps += 1;
     }
     assert!(steps > 8_000 && walk.taken > 500 && walk.passed > 2_000, "{steps} {} {}", walk.taken, walk.passed);
@@ -333,12 +335,15 @@ fn it_would_take_what_it_takes_whatever_is_typed() {
         let which = if sym == KeySyms::SPACE { shortcuts::Key::Space } else { shortcuts::Key::Other };
         for up in [false, true] {
             now += 30;
-            walk.step(which, Key { sym, states, up, repeat: false, time_ms: now });
+            walk.step(which, Key { sym, states, up, repeat: false, time_ms: now, ..Key::default() });
         }
         if next(150) == 0 {
             for (up, states) in [(false, 0), (true, KeyStates::SHIFT)] {
                 now += 30;
-                walk.step(shortcuts::Key::Shift, Key { sym: SHIFTS[0], states, up, repeat: false, time_ms: now });
+                walk.step(
+                    shortcuts::Key::Shift,
+                    Key { sym: SHIFTS[0], states, up, repeat: false, time_ms: now, ..Key::default() },
+                );
             }
         }
     }
@@ -535,7 +540,7 @@ fn it_would_take_what_it_takes_in_every_input_method() {
             for up in [false, true] {
                 now += 30;
                 let which = if sym == KeySyms::SPACE { shortcuts::Key::Space } else { shortcuts::Key::Other };
-                walk.step(which, Key { sym, states, up, repeat: false, time_ms: now });
+                walk.step(which, Key { sym, states, up, repeat: false, time_ms: now, ..Key::default() });
             }
             if next(200) == 0 {
                 let options = [("PageSize".to_owned(), "5".to_owned()), schemes[next(2)].clone()];
@@ -1272,6 +1277,21 @@ fn quick_inputs_adding_opens_the_settings() {
     assert_eq!(r.desk.opens_settings(), None);
     r.shown(1, Request::Pick { context: 7, page: open.page, index: at as u32 });
     assert_eq!(r.desk.opens_settings(), Some("quick"));
+}
+
+#[test]
+fn a_digit_picks_from_english_words_only_where_they_are_on_show() {
+    let mut r = Room::new("english-unseen");
+    r.shown(1, told(1, false, false));
+    assert!(!r.shift(1).chinese);
+    r.typed(1, "teh");
+    r.unseen = true;
+    let s = r.tap(1, '1' as i32);
+    assert_eq!((s.commit.as_str(), s.taken, s.preedit.as_str()), ("teh1", true, ""), "typed, not picked");
+    r.typed(1, "teh");
+    r.unseen = false;
+    let s = r.tap(1, '2' as i32);
+    assert!(s.taken && !s.commit.is_empty() && !s.commit.contains('2'), "the second word, on show: {s:?}");
 }
 
 #[test]

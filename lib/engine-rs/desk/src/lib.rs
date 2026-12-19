@@ -594,6 +594,11 @@ impl Desk {
         if self.full(key) {
             return Ok(taken(self.now()));
         }
+        if self.picks_unseen(key) {
+            // a digit picks only from a list the user sees: the word goes in as typed, and the digit after it
+            let r = self.typist.commit_first(self.learns())?;
+            return Ok(typed_after(shown(r, false), key));
+        }
         let would = self.would_take(key);
         let out = self.press(key)?;
         Ok(if would { typed_after(out, key) } else { out })
@@ -617,6 +622,16 @@ impl Desk {
         let now = self.typist.shown_now();
         let shift = key.states & (COMMANDS | KeyStates::SHIFT) == KeyStates::SHIFT;
         shift && now.page_cursor >= 0 && !now.candidates.is_empty()
+    }
+
+    // English's digit where the text service cannot show the list it would pick from
+    fn picks_unseen(&self, key: &Key) -> bool {
+        key.unseen
+            && !key.up
+            && key.states & (COMMANDS | KeyStates::SHIFT) == 0
+            && typed(key.sym).is_some_and(|c| c.is_ascii_digit())
+            && !self.mode()
+            && !self.typist.shown_now().preedit.is_empty()
     }
 
     fn forget(&mut self) -> Result<Shown, String> {

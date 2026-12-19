@@ -13,6 +13,11 @@ pub struct Key {
     pub repeat: bool,
     /// Milliseconds on a clock of the caller's own, for telling a tap from a hold.
     pub time_ms: i64,
+    /// Windows' virtual-key code, where the shortcuts are matched by the key and not by what the layout types on it;
+    /// 0: not told (a text service of the version before).
+    pub vk: u16,
+    /// The text service has the candidates and cannot show them now: a digit picks none of what the user cannot see.
+    pub unseen: bool,
 }
 
 /// What a field is to the engine. [Field::default]: one like any other.
@@ -301,6 +306,8 @@ impl Writer {
         self.bool(k.up);
         self.bool(k.repeat);
         self.0.extend(k.time_ms.to_le_bytes());
+        self.u16(k.vk);
+        self.bool(k.unseen);
     }
 
     fn frame(mut self) -> Vec<u8> {
@@ -400,7 +407,9 @@ impl<'a> Reader<'a> {
         let context = self.u32()?;
         let (sym, states, up, repeat) = (self.i32()?, self.i32()?, self.bool()?, self.bool()?);
         let time_ms = self.array().map(i64::from_le_bytes)?;
-        Some((context, Key { sym, states, up, repeat, time_ms }))
+        // a text service of the version before says nothing more: a key is the last of its message
+        let (vk, unseen) = if self.0.is_empty() { (0, false) } else { (self.u16()?, self.bool()?) };
+        Some((context, Key { sym, states, up, repeat, time_ms, vk, unseen }))
     }
 
     // nothing may be left over
@@ -638,7 +647,7 @@ mod tests {
     use super::*;
 
     fn requests() -> Vec<Request> {
-        let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN };
+        let key = Key { sym: 0xffe1, states: -1, up: true, repeat: true, time_ms: i64::MIN, vk: 0xbf, unseen: true };
         vec![
             Request::Hello { proto: 1, client: u64::MAX, version: "0.8.0".into() },
             Request::WouldTake { context: 1, key },
@@ -732,8 +741,12 @@ mod tests {
     fn a_frame_cut_short_or_with_more_after_it_is_no_message() {
         for request in requests() {
             let frame = Envelope { seq: 7, expires_ms: 9, request: request.clone() }.frame();
-            // a Focus without its last byte is the version before's
-            let last = if matches!(request, Request::Focus { .. }) { frame.len() - 1 } else { frame.len() };
+            // a Focus without its last byte, a key without its last three, is the version before's
+            let last = match request {
+                Request::Focus { .. } => frame.len() - 1,
+                Request::WouldTake { .. } | Request::Key { .. } | Request::Seen { .. } => frame.len() - 3,
+                _ => frame.len(),
+            };
             for cut in 4..last {
                 assert_eq!(Envelope::read(&frame[4..cut]), None);
             }
@@ -748,6 +761,10 @@ mod tests {
         let field = Field { secret: false, private: true, address: false };
         let request = Request::Focus { context: None, field };
         assert_eq!(Envelope::read(&older[4..older.len() - 1]), Some(Envelope { seq: 7, expires_ms: 9, request }));
+        let key = Key { sym: 0x2f, states: 5, time_ms: 3, vk: 0xbf, unseen: true, ..Key::default() };
+        let older = Envelope { seq: 7, expires_ms: 9, request: Request::Key { context: 2, key } }.frame();
+        let request = Request::Key { context: 2, key: Key { vk: 0, unseen: false, ..key } };
+        assert_eq!(Envelope::read(&older[4..older.len() - 3]), Some(Envelope { seq: 7, expires_ms: 9, request }));
         for answer in answers() {
             let frame = Reply { seq: 7, engine_us: 9, answer }.frame();
             for cut in 4..frame.len() {

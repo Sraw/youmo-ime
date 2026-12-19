@@ -214,6 +214,13 @@ impl State {
         self.window.borrow().clone()
     }
 
+    // The key, and whether the candidates are ours to show and not on show: the program draws them where the list is
+    // its own, and ours may be off screen, scrolled out of sight or not placed yet.
+    fn as_seen(&self, key: Key) -> Key {
+        let ours = self.list.borrow().as_ref().is_none_or(|l| l.ours());
+        Key { unseen: ours && !self.window().is_some_and(|w| w.visible()), ..key }
+    }
+
     // Asks the engine; None: it did not answer, and the key is the program's.
     fn ask(&self, request: Request) -> Option<Reply> {
         let (up, welcome) = {
@@ -443,7 +450,7 @@ fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
         typed = third.or_else(|| on_layout(key, scan, shift, false));
     }
     let (sym, states) = keys::read(key, l.0 & 1 << 24 != 0, up, state, typed)?;
-    Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms })
+    Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms, vk: key, unseen: false })
 }
 
 // The character the keyboard's layout has on `key`.
@@ -770,7 +777,7 @@ impl TextService_Impl {
         let Some(context) = self.field().map(|f| f.number).filter(|_| there) else { return };
         let (w, time_ms) = (if next { VK_NEXT } else { VK_PRIOR }, now_ms() as i64);
         let Some((sym, states)) = keys::read(w.0, true, false, Held::default(), None) else { return };
-        let key = Key { sym, states, up: false, repeat: false, time_ms };
+        let key = Key { sym, states, up: false, repeat: false, time_ms, vk: w.0, unseen: false };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key })
             && shown.taken
         {
@@ -861,7 +868,9 @@ impl TextService_Impl {
             if w.0 == usize::from(VK_PACKET.0) && !up {
                 self.give_up();
             }
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
+            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+                return Ok(false);
+            };
             let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
             let would = match self.ask(Request::WouldTake { context, key }) {
                 Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
@@ -886,7 +895,9 @@ impl TextService_Impl {
         let key = || {
             let field = context.ok()?;
             let w = self.page_key(w);
-            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))) else { return Ok(false) };
+            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+                return Ok(false);
+            };
             let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
             if self.goes_on(&key, up) {
                 return Ok(false);

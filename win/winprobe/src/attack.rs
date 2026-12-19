@@ -256,7 +256,8 @@ mod attack {
         };
         let (start, mut seq, mut taken) = (Instant::now(), 2, 0);
         while start.elapsed() < time {
-            let shift = |up, time_ms| Key { sym: 0xffe1, states: i32::from(up), up, repeat: false, time_ms };
+            let shift =
+                |up, time_ms| Key { sym: 0xffe1, states: i32::from(up), up, repeat: false, time_ms, ..Key::default() };
             let at = start.elapsed().as_millis() as i64;
             for request in [
                 Request::Focus { context: Some(1), field: Field::default() },
