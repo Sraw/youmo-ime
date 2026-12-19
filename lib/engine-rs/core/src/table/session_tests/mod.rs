@@ -333,9 +333,9 @@ fn saved_words_are_one_tables_those_it_lacks_by_their_whole_code() {
     let saved = |table: &Dictionary, im| SavedPhrases::new(table.clone(), u16s(im), Some(typist.log.clone()));
     let words = saved(&wubi, WUBI);
     for (code, text) in [("wqwu", "你们"), ("wuwq", "们你"), ("wqvb", "你好"), ("aaaa", "恭恭敬敬")] {
-        assert!(words.remember(&u16s(code), &u16s(text)));
+        assert_eq!(words.remember(&u16s(code), &u16s(text), None), Some(true));
     }
-    assert!(saved(&wubi, "engine-cangjie").remember(&u16s("abcd"), &u16s("你我")));
+    assert_eq!(saved(&wubi, "engine-cangjie").remember(&u16s("abcd"), &u16s("你我"), None), Some(true));
     let pairs = |l: Vec<Coded>| l.iter().map(|(c, t)| format!("{} {}", lossy(c), lossy(t))).collect::<Vec<_>>();
     assert_eq!(pairs(words.all()), ["wqvb 你好", "wqwu 你们", "wuwq 们你"]);
     assert_eq!(
@@ -352,7 +352,9 @@ fn saved_words_are_one_tables_those_it_lacks_by_their_whole_code() {
     assert_eq!(pairs(words.all()), ["wqvb 你好", "wuwq 们你"]);
 
     let off = SavedPhrases::new(wubi, u16s(WUBI), None);
-    assert!(!off.remember(&u16s("wqwu"), &u16s("你们")) && !off.leads_anywhere(&[]) && off.all().is_empty());
+    assert!(
+        off.remember(&u16s("wqwu"), &u16s("你们"), None).is_none() && !off.leads_anywhere(&[]) && off.all().is_empty()
+    );
 }
 
 #[test]
@@ -397,7 +399,7 @@ fn a_saved_word_another_input_method_has_too_shows_once_and_forgotten_goes_from_
         };
     let shared = Rc::new(shared);
     let parts = TableParts { shared, ..typist.parts(&wubi, kept()) };
-    parts.saved.remember(&u16s("wqwu"), &u16s("你们"));
+    parts.saved.remember(&u16s("wqwu"), &u16s("你们"), None);
     let saved = parts.saved.clone();
     let mut t = typist.with(&wubi, parts);
     // not on its code's start

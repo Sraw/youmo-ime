@@ -16,6 +16,8 @@ pub struct Tapped {
     pub text: Text,
     pub code: Text,
     pub commit: Option<Commit>,
+    /// The tap made it the user's word: 撤销 takes that back too.
+    pub made: bool,
 }
 
 /// Saved words by code, in code order, so the codes a prefix starts are a range.
@@ -118,11 +120,25 @@ impl<'d> SavedPhrases<'d> {
         true
     }
 
-    /// `remember`: saves [text] under [code]; false with no record.
-    pub fn remember(&self, code: &[u16], text: &[u16]) -> bool {
-        let Some(log) = &self.log else { return false };
-        lock(log).remember_table_word(&self.im, code, text);
-        true
+    /// `remember`: [text] the user's word, in every input method, read [reading]; with none, saved under [code] in
+    /// this table alone. Whether it was made so now; None with no record.
+    pub fn remember(&self, code: &[u16], text: &[u16], reading: Option<&[u16]>) -> Option<bool> {
+        let mut l = lock(self.log.as_ref()?);
+        let Some(reading) = reading else {
+            l.remember_table_word(&self.im, code, text);
+            return Some(true);
+        };
+        let made = !l.state().mine.contains_key(text);
+        l.make_mine(text, reading);
+        Some(made)
+    }
+
+    /// What [remember] did for [tapped] taken back.
+    pub fn unremember(&self, tapped: &Tapped) {
+        self.forget(&tapped.code, &tapped.text);
+        if let (true, Some(log)) = (tapped.made, &self.log) {
+            lock(log).unmake_mine(&tapped.text);
+        }
     }
 }
 

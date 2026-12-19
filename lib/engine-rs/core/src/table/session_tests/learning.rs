@@ -192,7 +192,7 @@ fn a_saved_word_comes_after_the_tables_own_of_its_code() {
     let typist = Typist::new();
     let table = wubi();
     let parts = typist.parts(&table, TableOptions { order_by_use: false, ..kept() });
-    parts.saved.remember(&u16s("kkkk"), &u16s("工工"));
+    parts.saved.remember(&u16s("kkkk"), &u16s("工工"), None);
     assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "员", "天", "工工"]);
 }
 
@@ -411,7 +411,7 @@ fn a_remembered_word_the_user_made_in_pinyin_is_the_word_before_the_next() {
     let language = parts.language.as_mut().unwrap();
     language.predictor = None;
     language.user = TableUser::Held(Box::leak(Box::new(user)));
-    parts.saved.remember(&u16s("abcd"), &u16s("人山"));
+    parts.saved.remember(&u16s("abcd"), &u16s("人山"), None);
     let mut t = typist.with(&table, parts);
     pick(&mut t, "abcd", "人山");
     pick(&mut t, "g", "高");

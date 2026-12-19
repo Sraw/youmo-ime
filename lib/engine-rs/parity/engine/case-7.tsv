@@ -2983,8 +2983,8 @@ e	engine-erbi	0	104	1
 e	engine-erbi	0	102	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	LEARNED
-Q	互丐	naoc	0	20428	0	1
-Q	丒亭	gvbt	0	20428	0	2
+Q	互丐	shi ang	0	20428	0	1
+Q	丒亭	ba wo	0	20428	0	2
 @uptime	174721
 e	engine-erbi	5	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3059,15 +3059,15 @@ e	engine-erbi	0	46	1
 =		h.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丞乕亰	丄亄乳亵	万	三	丽之万乣	亼丫亪	龔丹龏龀
 e	engine-erbi	0	121	1
-=		h.y	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丫亪	龔丹龏龀	亠书仂
+=		h.y	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	亼丫亪	龔丹龏龀	亠书仂	互丐
 e	engine-erbi	1	0	1
 =		h.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丞乕亰	丄亄乳亵	万	三	丽之万乣	亼丫亪	龔丹龏龀
 @uptime	180989
 e	engine-erbi	0	121	1
-=		h.y	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
-c	亼丫亪	龔丹龏龀	亠书仂
+=		h.y	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
+c	亼丫亪	龔丹龏龀	亠书仂	互丐
 @uptime	181758
 e	engine-erbi	0	44	1
 =	亼丫亪		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3755,7 +3755,7 @@ e	engine-erbi	0	121	1
 c	亸乓亸丑	亸乑亸丑	亸乓亶丑	亶乓亸丑	亸乓亱亽
 h	xxxz	xyxz	xxxz	xxxz	xxnx
 !overview
-L	Overview	0	0	1	0	0	1	0
+L	Overview	2	0	1	0	0	1	0
 e	engine-erbi	6	0	1
 =	亸乓亸丑		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	6	2	1
@@ -4604,10 +4604,10 @@ e	engine-wubipinyin	6	3	1
 =	么仃		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	亜
 ?words	LEARNED
-Q	互丐	naoc	0	20428	0	1
-Q	丒亭	gvbt	0	20428	0	2
-Q	乿龇	ojoi	0	20428	0	3
-Q	亍丷	kbov	0	20428	0	4
+Q	互丐	shi ang	0	20428	0	1
+Q	丒亭	ba wo	0	20428	0	2
+Q	亍丷	shi de	0	20428	0	3
+Q	乿龇	ojoi	0	20428	0	4
 @uptime	284336
 e	engine-wubipinyin	0	118	1
 =		v	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0

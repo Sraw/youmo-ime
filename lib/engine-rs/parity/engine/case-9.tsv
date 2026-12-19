@@ -8909,7 +8909,7 @@ Q	乖乲乵乃	jie ni o guo	0	20429	1	6
 Q	习丼亹习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	仈乼乨乛	zhong qu men lai	0	20429	1	8
-Q	享丼	nvyb	0	20430	0	14
+Q	享丼	wo er	0	20430	0	14
 @uptime	545921
 e	engine-wubi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -9422,6 +9422,7 @@ h	v	w
 e	engine-wubi	0	119	1
 =	丼		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	书丸	亹
+wo	7	享丼	nvyb
 @uptime	574947
 e	engine-wubi	0	110	1
 =		n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -9448,11 +9449,11 @@ h	m
 e	engine-wubi	0	109	1
 =	仈		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乼
-wo	7	享丼仈	nynr	丼仈	ybnr
+wo	8	享丼仈	nynr	丼仈	ybnr
 e	engine-wubi	0	983301	1	shown	6
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乼
-wo	7	享丼仈	nynr	丼仈	ybnr
+wo	8	享丼仈	nynr	丼仈	ybnr
 e	engine-wubi	0	983301	1	remember	6	1	丼仈
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乼
@@ -9771,7 +9772,7 @@ h		x	jy	kx
 e	engine-wubi	0	120	1
 =	丧		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亳乩	丗
-wo	8	丼丧	ybnk
+wo	9	丼丧	ybnk
 e	engine-wubi	0	98	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	596465
@@ -9943,11 +9944,11 @@ h	k
 e	engine-wubi	0	107	1
 =	乯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丽之万乣
-wo	9	丬乯	yhod
+wo	10	丬乯	yhod
 e	engine-wubi	0	983301	1	shown	7
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丽之万乣
-wo	9	丬乯	yhod
+wo	10	丬乯	yhod
 e	engine-wubi	0	983301	1	remember	7	0	丬乯
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丽之万乣
@@ -10130,7 +10131,7 @@ c	乖丝	亘
 ?counts
 Q	0	14	3
 !overview
-L	Overview	13	0	9	3	0	1	0	41
+L	Overview	14	0	9	3	0	1	0	41
 @uptime	619051
 e	engine-cangjie	6	0	1
 =	乖丝		0	0	1	1	1	5	0	1		0	0	-1	0	0	-1	0	0
@@ -10308,7 +10309,7 @@ Q	乖乲乵乃	jie ni o guo	0	20429	1	6
 Q	习丼亹习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	仈乼乨乛	zhong qu men lai	0	20429	1	8
-Q	享丼	nvyb	0	20430	0	14
+Q	享丼	wo er	0	20430	0	14
 @uptime	629652
 e	engine-cangjie	6	0	1
 =		卜口卜水	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10588,7 +10589,7 @@ Q	乖乲乵乃	jie ni o guo	0	20429	1	6
 Q	习丼亹习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	仈乼乨乛	zhong qu men lai	0	20429	1	8
-Q	享丼	nvyb	0	20430	0	14
+Q	享丼	wo er	0	20430	0	14
 e	engine-cangjie	6	0	1
 =	久仁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	104	1
@@ -10831,7 +10832,7 @@ Q	乖乲乵乃	jie ni o guo	0	20429	1	6
 Q	习丼亹习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	仈乼乨乛	zhong qu men lai	0	20429	1	8
-Q	享丼	nvyb	0	20430	0	14
+Q	享丼	wo er	0	20430	0	14
 @uptime	669656
 e	engine-cangjie	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11250,7 +11251,7 @@ Q	乖乲乵乃	jie ni o guo	0	20429	1	6
 Q	习丼亹习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	仈乼乨乛	zhong qu men lai	0	20429	1	8
-Q	享丼	nvyb	0	20430	0	14
+Q	享丼	wo er	0	20430	0	14
 @uptime	704247
 e	engine-cangjie	6	0	1
 =	丌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -11517,7 +11518,7 @@ Q	乖乲乵乃	jie ni o guo	0	20429	1	6
 Q	习丼亹习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	仈乼乨乛	zhong qu men lai	0	20429	1	8
-Q	享丼	nvyb	0	20430	0	14
+Q	享丼	wo er	0	20430	0	14
 e	engine-wubi	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 !nopredict	engine-wubi	1	*
@@ -12212,9 +12213,9 @@ e	engine-wubi	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -12914,9 +12915,9 @@ e	engine-wubi	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -12940,6 +12941,7 @@ h	p
 e	engine-wubi	0	112	1
 =	丣		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亼丈亐	亽乣亣丹
+wo	6	亚丣	vtni
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丈	丟	事	龃
@@ -13051,9 +13053,9 @@ c	乂	乙	龗	乢
 h				b
 @uptime	805106
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -13088,6 +13090,7 @@ h	p
 e	engine-wubi	0	112	1
 =	丣		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亼丈亐	乪乣亸	亽乣亣丹
+wo	7	亚丣	vtni
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丈	丟	事	龃
@@ -13686,9 +13689,9 @@ e	engine-wubipinyin	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubipinyin	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	839557
 e	engine-wubipinyin	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -13783,9 +13786,9 @@ e	engine-wubipinyin	0	118	1
 c	乂	乙	龗	乢
 h				b
 e	engine-wubipinyin	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	845493
 e	engine-wubipinyin	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -14087,9 +14090,9 @@ c	乂	乙	龗	之乘
 h				n
 @uptime	857337
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	857916
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -14246,9 +14249,9 @@ c	乂	乙	龗	之乘
 h				n
 @uptime	865047
 e	engine-wubi	0	116	1
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 @uptime	865187
 e	engine-wubi	0	97	1
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -14498,9 +14501,9 @@ e	engine-wubi	0	118	0
 c	乂	乙	龗	之乘
 h				n
 e	engine-wubi	0	116	0
-=		vt	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	亚
-h	ar
+=		vt	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
+c	亚	亚丣
+h	ar	ni
 e	engine-wubi	0	97	0
 =		vta	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亚
@@ -14544,7 +14547,7 @@ e	engine-wubi	20	1	1	showntext	丗乭丗丘
 c	乪乣亸	丗乭丗丘
 h	m	y
 ?counts
-Q	0	19	3
+Q	0	18	3
 e	engine-wubi	6	0	1
 =	乪乣亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	106	0
@@ -15266,7 +15269,7 @@ e	engine-stroke	0	63584	1
 e	engine-stroke	20	0	1
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	19	3
+Q	0	18	3
 e	engine-stroke	0	32	1
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	1	-1	0	0
 @context	engine-stroke	off	亏亊亣七	-	-
@@ -15388,7 +15391,7 @@ e	engine-stroke	0	63584	1
 e	engine-stroke	20	0	1	showntext	不
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一丿一丨丨丿一丨丿一丨一'丿一一丨一'丿一一丨丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	19	3
+Q	0	18	3
 @uptime	947265
 e	engine-stroke	6	0	1
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一丿一丨丨丿一丨丿一丨一'丿一一丨一'丿一一丨丨丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
@@ -15448,7 +15451,7 @@ e	engine-stroke	0	63585	1
 e	engine-stroke	11	0	1	showntext	不
 =		一乛一丨丿丶乛丨丿丶一丿一丨丨丿一丨丿一丨一丨丿丶乛丶丨丿丶一丿一丨丨丿一丨丿一丨一'丿一一丨一'丿一一丨丨丿丶一丨丿丶一丨丨丿丶丿丶丶一一丨	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	19	3
+Q	0	18	3
 @uptime	949772
 e	engine-stroke	7	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -15646,7 +15649,7 @@ I	tb:strokes	hhsp		丏		0	demoted
 !removeitems	DEMOTED
 L	Done	0
 !overview
-L	Overview	14	0	10	3	1	1	0
+L	Overview	15	0	10	3	1	1	0
 @uptime	958974
 e	engine-stroke	0	63584	1
 =		一乛一丨丿丶乛一乛一丨丿丶乛丨丿丶一丨一一一乛一丨丿丶乛丿一丨丨丿丨一一一一一乛一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0

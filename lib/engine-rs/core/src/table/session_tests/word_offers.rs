@@ -37,6 +37,25 @@ fn a_space_takes_the_word_drawn_first_after_a_remembered_word_and_after_its_undo
     }
 }
 
+#[test]
+fn a_tapped_offer_is_the_users_word_everywhere_and_its_undo_takes_it_back_unburied() {
+    let typist = Typist::new();
+    let mut parts = typist.parts(&followed(), spaced());
+    parts.language.as_mut().unwrap().pinyin = Box::new(|_| Some(u16s("wang xiao shi")));
+    let mut t = typist.with(&followed(), parts);
+    let offer = t.keys("ig ih je ").word_offer.expect("an offer");
+    t.wait(1000);
+    assert_eq!(lossy(&t.remember(&offer, "汪小事").commit), "汪小事");
+    let mine =
+        |typist: &Typist| typist.log.lock().unwrap().state().mine.get(&u16s("汪小事")).map(|m| lossy(&m.reading));
+    assert_eq!(mine(&typist).as_deref(), Some("wang xiao shi"));
+    assert!(typist.remembered().is_empty(), "no table's own copy");
+    t.wait(1000);
+    t.unremember("汪小事", "iije");
+    assert_eq!(mine(&typist), None);
+    assert!(!t.session.habits().buried(&u16s("汪小事")));
+}
+
 const ENTRIES: [&str; 17] = [
     "ig 汪",
     "iggg 汪",

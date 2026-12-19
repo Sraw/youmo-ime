@@ -438,6 +438,18 @@ impl LearnLog {
         });
     }
 
+    /// [text] no longer the user's word, as if never made: not buried.
+    pub fn unmake_mine(&mut self, text: &[u16]) {
+        let Some(value) = self.state.mine.get(text).cloned() else { return };
+        let stamp = self.stamp(false);
+        self.write(LearnRecord::Absorbed {
+            minute: stamp.minute,
+            added: Vec::new(),
+            removed: vec![LearnRecord::MineRow { text: text.to_vec(), value }],
+            remembered: true,
+        });
+    }
+
     /// A word [im]'s table remembers under [code], from today.
     pub fn remember_table_word(&mut self, im: &[u16], code: &[u16], text: &[u16]) {
         let stamp = self.stamp(false);

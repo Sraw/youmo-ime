@@ -398,9 +398,10 @@ impl<'d> TableSession<'d> {
         if whole != Some(self.simplify(&word.text)) || !before.ends_with(&word.text) {
             return self.snapshot(Text::new(), true);
         }
-        if !self.saved.remember(&word.code, &word.text) {
+        let reading = self.language.as_ref().and_then(|l| (l.pinyin)(&word.text));
+        let Some(made) = self.saved.remember(&word.code, &word.text, reading.as_deref()) else {
             return self.snapshot(Text::new(), true);
-        }
+        };
         let learning = self.learning;
         self.predictions.go_on_from(&before[..before.len() - word.text.len()], learning);
         let table = &*self.table;
@@ -425,7 +426,7 @@ impl<'d> TableSession<'d> {
         self.journaled(|j, r| j.merge(r, n, &word.text, commit.clone()));
         let entry = self.language.as_ref().and_then(|l| l.entry_of(&word.text, true));
         self.wrote_text(&word.text, entry);
-        let tapped = Tapped { text: word.text.clone(), code: word.code.clone(), commit };
+        let tapped = Tapped { text: word.text.clone(), code: word.code.clone(), commit, made };
         self.remembered = Some(tapped.clone());
         self.saved.set_tapped(Some(tapped));
         self.predict();
@@ -436,7 +437,12 @@ impl<'d> TableSession<'d> {
     // the notice's 撤销: the word unsaved and its commit taken back, its text left
     fn unremember(&mut self, text: &[u16], code: &[u16]) -> Snapshot {
         let r = self.saved.tapped().filter(|t| t.text == text && t.code == code);
-        self.saved.forget(code, text);
+        match &r {
+            Some(t) => self.saved.unremember(t),
+            None => {
+                self.saved.forget(code, text);
+            }
+        }
         if let Some(c) = r.as_ref().and_then(|r| r.commit.clone()) {
             self.journaled(|j, rec| j.take_back(rec, &c));
         }
@@ -453,7 +459,7 @@ impl<'d> TableSession<'d> {
     // `undone`: the remembered word deleted whole right after: unsaved with its commit
     fn undone(&mut self, commit: &Commit) {
         let Some(r) = self.remembered.take_if(|r| r.commit.as_ref() == Some(commit)) else { return };
-        self.saved.forget(&r.code, &r.text);
+        self.saved.unremember(&r);
         if self.saved.tapped().as_ref() == Some(&r) {
             self.saved.set_tapped(None);
         }
