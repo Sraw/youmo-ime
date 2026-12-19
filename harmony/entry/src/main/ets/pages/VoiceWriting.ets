@@ -11,12 +11,10 @@ import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../com
 import {
   writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid
 } from '../common/VoiceWriting';
+import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 const MAX_FILE = 1024 * 1024;
 
 @Entry
@@ -231,10 +229,10 @@ struct VoiceWritingPage {
       .width('100%')
       Row({ space: 12 }) {
         if (this.was !== undefined) {
-          Button('删除').backgroundColor(RED).onClick(() => this.remove()).id('writing-delete')
+          Button('删除').role(ButtonRole.ERROR).onClick(() => this.remove()).id('writing-delete')
         }
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.editing = false).id('writing-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.editing = false).id('writing-cancel')
         Button('确定').onClick(() => this.done()).id('writing-ok')
       }
       .width('100%')
@@ -244,21 +242,30 @@ struct VoiceWritingPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.editing) {
-        Scroll() {
-          this.form()
+    Column() {
+      PageBar({ title: '语音写法', onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.editing) {
+          Scroll() {
+            this.form()
+          }
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
+        } else {
+          this.page()
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
-      } else {
-        this.page()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 
@@ -267,7 +274,7 @@ struct VoiceWritingPage {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
         Row({ space: 16 }) {
-          Text('语音写法').fontSize(28).fontWeight(FontWeight.Bold).layoutWeight(1)
+          Blank()
           if (this.unread.length === 0) {
             Text('导入').fontSize(15).fontColor(BLUE).onClick(() => this.importFile()).id('writing-import')
             Text('导出').fontSize(15).fontColor(BLUE).onClick(() => this.exportFile()).id('writing-export')
@@ -296,7 +303,7 @@ struct VoiceWritingPage {
           Text(this.unread)
             .fontSize(13)
             .fontColor(RED)
-            .backgroundColor('#FFEBE9')
+            .backgroundColor(DANGER_FILL)
             .padding(8)
             .borderRadius(6)
             .id('writing-unreadable')
@@ -306,20 +313,23 @@ struct VoiceWritingPage {
         } else if (this.skipped > 0) {
           Text(writingUnreadSaid(this.skipped))
             .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
+            .fontColor(HINT_TEXT)
+            .backgroundColor(HINT_FILL)
             .padding(8)
             .borderRadius(6)
             .id('writing-skipped')
         }
         if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘看不到这里的写法。')
+          Text('读不到和键盘共用的数据目录，键盘看不到这里的写法。')
             .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
+            .fontColor(HINT_TEXT)
+            .backgroundColor(HINT_FILL)
             .padding(8)
             .borderRadius(6)
             .id('writing-no-group')
+        }
+        if (this.unread.length === 0 && this.list.length === 0) {
+          EmptyState({ icon: $r('sys.symbol.mic'), title: '还没有语音写法', hint: '添加一条：说出来的词换成你要的写法，比如「微信号」写成你的号码' }).id('writing-empty')
         }
         List() {
           ForEach(this.list, (r: VoiceRule, i: number) => {
@@ -338,7 +348,7 @@ struct VoiceWritingPage {
             .id(`writing-${i}`)
           }, (r: VoiceRule) => `${r.said}\t${r.written}\t${r.afterNumber}`)
         }
-        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('writing-list')
       }

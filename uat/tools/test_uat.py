@@ -1997,7 +1997,7 @@ class _BmDumpHdc(FakeHdc):
 
 
 class FakeMethodsApp(FakeHdc):
-    """the HarmonyOS app's pages down to 输入法, tapped by where their nodes are"""
+    """the HarmonyOS app's pages down to 设置 → 输入法 → 输入法, tapped by where their nodes are"""
 
     def __init__(self, methods, group=True):
         super().__init__()
@@ -2007,7 +2007,9 @@ class FakeMethodsApp(FakeHdc):
         if self.page == 0:
             return ["open-settings"]
         if self.page == 1:
-            return ["settings-methods"] + ([] if self.group else ["settings-no-group"])
+            return ["settings-cat-methods"] + ([] if self.group else ["settings-no-group"])
+        if self.page == 2:
+            return ["settings-methods"]
         rows = [f"method-{k}{m}" for m in self.methods for k in ("", "up-", "remove-")] + ["method-add"]
         return rows + ([f"method-add-{m}" for m in ("a", "b", "c", "d") if m not in self.methods] if self.adding else [])
 
@@ -2020,7 +2022,7 @@ class FakeMethodsApp(FakeHdc):
         elif "click" in cmd:
             id = self.ids()[int(cmd.split()[-1])]
             verb, _, m = id.removeprefix("method-").partition("-")
-            if self.page < 2:
+            if self.page < 3:
                 self.page += 1
             elif verb == "up":
                 i = self.methods.index(m)
@@ -2170,6 +2172,17 @@ class HarmonyDriverTest(unittest.TestCase):
         hdc = FakeHdc(layouts or [_harmony_layout()], log)
         return uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc), hdc
 
+    def test_the_permission_a_page_asks_for_is_refused_by_the_last_button(self):
+        buttons = [{"attributes": {"id": f"permission_dialog_vertical_button_{i}", "bounds": f"[0,{t}][100,{t + 50}]"}}
+                   for i, t in ((0, 100), (1, 200), (2, 300))]
+        with mock.patch.object(uat.time, "sleep"):
+            d, hdc = self.driver([{"children": buttons}])
+            d._refuse_permission()
+            self.assertEqual([(50, 325)], hdc.clicks())
+            d, hdc = self.driver()
+            d._refuse_permission()
+            self.assertEqual([], hdc.clicks())
+
     def test_typing_taps_each_keys_middle_where_the_keyboard_canvas_is(self):
         d, hdc = self.driver()
         d.type("ni ")
@@ -2204,11 +2217,38 @@ class HarmonyDriverTest(unittest.TestCase):
         d, _ = self.driver(log=_HARMONY_KEYS_LOG.rsplit("\n", 2)[0] + "\n")
         self.assertEqual({}, d._key_places())
 
+    def test_a_split_keyboards_keys_count_with_both_halves_letters(self):
+        # an unfolded screen's keyboard logs g and v on each half: 4 lines, 3 names, all there
+        log = ("x I A05970/youmo: keys: 4\nx I A05970/youmo: key g=0,0,100,100\nx I A05970/youmo: key v=100,0,200,100\n"
+               "x I A05970/youmo: key g=900,0,1000,100\nx I A05970/youmo: key h=1000,0,1100,100\n")
+        d, _ = self.driver(log=log)
+        self.assertEqual({"g", "v", "h"}, set(d._key_places()))
+
     def test_the_latest_logged_keys_count(self):
         log = _HARMONY_KEYS_LOG + "x I A05970/youmo: keys: 1\nx I A05970/youmo: key n=0,0,100,100\n"
         d, hdc = self.driver(log=log)
         d.type("n")
         self.assertEqual([(50, 1877 + 50)], hdc.clicks())
+
+    def test_a_web_page_field_is_tapped_where_the_page_logged_it_and_read_from_its_log(self):
+        log = ('x I A07357/Testbed: {"page":"web","t":1,"field":"page","event":"web_rects","dpr":3,'
+               '"rects":{"w_text":[8,20,400,30],"w_url":[8,60,400,30]}}\n'
+               'x I A07357/Testbed: {"page":"web","t":2,"field":"w_url","event":"web_input","value":"ab"}\n'
+               'x I A07357/Testbed: {"page":"web","t":3,"field":"w_text","event":"web_input","value":"x"}\n')
+        web = _node("web", "[42,458][1278,2758]")
+        d, hdc = self.driver([{"attributes": {}, "children": [web]}], log=log)
+        with mock.patch.object(uat.os.path, "exists", return_value=True), mock.patch.object(uat.time, "sleep"):
+            hdc.sh = lambda cmd, sh=hdc.sh: (sh(cmd) if not cmd.startswith("bm dump") else uat.HARMONY_TESTBED)
+            d.testbed("web", "w_url")
+        self.assertEqual([(42 + (8 + 200) * 3, 458 + (60 + 15) * 3)], hdc.clicks())
+        self.assertEqual("ab", d.field_text())
+
+    def test_an_address_keyboards_dot_and_at_are_typed_as_period_and_at(self):
+        log = ("x I A05970/youmo: keys: 2\nx I A05970/youmo: key dot=0,0,100,100\n"
+               "x I A05970/youmo: key at=100,0,200,100\n")
+        d, hdc = self.driver(log=log)
+        d.type(".@")
+        self.assertEqual([(50, 1877 + 50), (150, 1877 + 50)], hdc.clicks())
 
     def test_candidates_are_read_in_the_bars_order(self):
         d, _ = self.driver([_harmony_layout(cands=("你", "拟", "尼"))])
@@ -2260,6 +2300,17 @@ class HarmonyDriverTest(unittest.TestCase):
         with self.assertRaises(uat.Blocked) as e:
             d.reach("B0-九键双拼", None)
         self.assertIn("B0-九键双拼", str(e.exception))
+
+    def test_a_settings_row_is_found_on_its_page_of_settings(self):
+        pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "engine/Fuzzy/NG_GN", "words-english",
+                                                           "english-words", "engine/Wubi/AutoSelect", "reset-order-wbx", "about",
+                                                           "emoji-tone", "swipe_guard_typing", "fuzzy-C_CH")}
+        self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "engine/Fuzzy/NG_GN": "typing",
+                          "words-english": "words", "english-words": "methods", "engine/Wubi/AutoSelect": "methods",
+                          "reset-order-wbx": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys",
+                          "fuzzy-C_CH": "typing"}, pages)
+        with self.assertRaises(uat.Blocked):
+            uat.harmony_setting_page("no-such-row")
 
     def test_the_baselines_input_methods_are_set_whatever_the_last_case_left(self):
         for left in (["b"], ["c", "b", "a"], ["a", "b", "c"], ["d"]):
@@ -2343,7 +2394,7 @@ class HarmonyDriverTest(unittest.TestCase):
 
     def test_a_build_with_neither_pack_nor_group_blocks_at_the_baseline(self):
         page = _node("", "[0,0][9,9]", children=[
-            _node("pack-state", "[0,0][10,10]", "这个安装包里没有文字包，也没有应用数据组，导入不了：请换一个安装包")])
+            _node("pack-state", "[0,0][10,10]", "读不到和键盘共用的数据目录，导入不了文字包：请从应用市场重新安装")])
         d, _ = self.driver([page])
         with self.assertRaises(uat.Blocked) as e:
             d._import_pack()

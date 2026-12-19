@@ -2084,6 +2084,8 @@ def signed_group(bm_dump):
     return bool(re.search(r'"validDataGroupIds":\s*\[[^\]]*"' + re.escape(HARMONY_GROUP) + '"', bm_dump))
 # the HarmonyOS keyboard's keys by the ids it logs; a character or step name not here is its own
 HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
+# the same character's key on an address or email keyboard, which logs it by another id
+HARMONY_KEY_ALTS = {"period": "dot", "@": "at"}
 # the baselines the HarmonyOS keyboard has: the input method added after 拼音 and 英文, and how many presses of 🌐 reach
 # the one typed with; a page's field by its id in the app
 HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-shuangpin", 2), "B0-五笔": ("engine-wubi", 2),
@@ -2093,6 +2095,9 @@ HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-
 HARMONY_PINYIN_KEYBOARDS = {"B0-九键": "九键"}
 HARMONY_BASES.update({b: HARMONY_BASES["B0"] for b in HARMONY_PINYIN_KEYBOARDS})
 HARMONY_FIELDS = {"text": "try-lines", "url": "try-url", "email": "try-email"}
+# the HarmonyOS testbed (harmony-testbed/, uat/TESTBED-harmony.md) and its built, unsigned HAP
+HARMONY_TESTBED = "io.github.sraw.youmo.testbed"
+HARMONY_TESTBED_HAP = os.path.join(REPO, "harmony-testbed/entry/build/default/outputs/default/entry-default-unsigned.hap")
 # emu-keyboard.sh's names as @ohos.multimodalInput.keyCode's (letters and digits as themselves)
 HARMONY_HARD_KEYS = {"ESC": 2070, "MINUS": 2057, "EQUAL": 2058, "BACKSPACE": 2055, "TAB": 2049, "ENTER": 2054,
                      "CTRL": 2072, "RCTRL": 2073, "SHIFT": 2047, "RSHIFT": 2048, "ALT": 2045, "RALT": 2046,
@@ -2174,6 +2179,13 @@ def _layout_text(node, text, but=None):
     return None
 
 
+def _layout_all(node, text):
+    """the bounds of every node of the layout that reads text"""
+    a = node.get("attributes", {})
+    here = [a["bounds"]] if a.get("text") == text and a.get("bounds") else []
+    return here + [b for n in node.get("children", []) for b in _layout_all(n, text)]
+
+
 def _layout_texts(node):
     """the layout's texts, in order"""
     return [node.get("attributes", {}).get("text", "")] + [t for n in node.get("children", []) for t in _layout_texts(n)]
@@ -2182,6 +2194,47 @@ def _layout_texts(node):
 def _middle(bounds):
     x1, y1, x2, y2 = map(int, re.findall(r"-?\d+", bounds))
     return (x1 + x2) // 2, (y1 + y2) // 2
+
+
+# 设置's pages on HarmonyOS (Settings.ets CATEGORIES), as Android's home has them: the page each settings-<key> row is on.
+# A row of the home itself (voice, hardware, backup, about) needs none.
+HARMONY_SETTING_PAGES = {
+    "methods": ["methods", "pinyin-keyboard", "shuangpin-keyboard", "english-keyboard", "t9_multi_tap", "t9_english_typing",
+                "t9-letters", "english_auto_caps", "english-words", "reset-order-", "engine/ShuangpinProfile",
+                "engine/ShuangpinKeysShown", "engine/ShuangpinUnpairedSlips", "engine/WubiVersion", "engine/Stroke/",
+                "engine/EnglishSuggest", "engine/EnglishAutoSpace"],
+    "typing": ["key-drawing", "stroke-lift", "stroke_plain_keys", "auto_pairs", "addresses", "pause", "double-space", "aux-import",
+               "fuzzy", "fuzzy-", "engine/StrokeSingles", "engine/StrokeMode", "engine/Prediction", "engine/SpacePicksPrediction",
+               "engine/Emoji", "engine/Symbols", "engine/BuiltInPhrases", "engine/ModelLevel", "engine/CandidateReading",
+               "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode"],
+    "words": ["words-", "items-", "custom-phrases", "quick-phrases", "common-words", "rare-chars", "base-dictionaries",
+              "word-files", "use-habits", "clear-learned", "auto-backup", "kept-backups"],
+    "look": ["follow-dark", "themes", "size-style", "layouts", "split_dock", "wide_side", "floating_handle",
+             "always_show_floating_handle"],
+    "keys": ["key-swipes", "toolbar", "gestures", "popup_on_key_press", "letter_case", "long-press", "swipe_up", "swipe_down", "swipe_left",
+             "swipe_right", "swipe-places", "swipe_guard_typing", "space_swipe_move_cursor"],
+    "sound": ["haptic", "vibration_strength_level", "sound", "button-sound-volume", "key-sound-source"],
+    "clip": ["clipboard", "emoji-tone"],
+}
+HARMONY_SETTING_HOME = ("voice", "hardware", "backup", "about")
+
+
+def harmony_setting_page(key):
+    """the page of 设置 that settings-<key> is on: None for the home's own rows; the longest name that fits wins
+    (words-english is 词库与短语's, english-words 输入法's)"""
+    if key in HARMONY_SETTING_HOME:
+        return None
+    best = None
+    for page, names in HARMONY_SETTING_PAGES.items():
+        for name in names:
+            fits = key.startswith(name) if name.endswith(("-", "/")) else key == name
+            if fits and (best is None or len(name) > best[1]):
+                best = (page, len(name))
+    if best is None and key.startswith("engine/") and key.count("/") >= 2:
+        return "methods"  # a table's own options (engine/<table>/<option>)
+    if best is None:
+        raise Blocked(f"不知道鸿蒙的设置 settings-{key} 在哪一页")
+    return best[0]
 
 
 class HarmonyDriver(Driver):
@@ -2194,6 +2247,8 @@ class HarmonyDriver(Driver):
         self.serial, self.run, self.hdc = serial, run, hdc
         self.port = f"harmony-{serial}"
         self.field = HARMONY_FIELDS["text"]
+        # the testbed's web page field field_text reads from the page's log, as uitest sees no node for it
+        self.web_field = None
         self._keys = None
         self._step = None
         # whether the build has the data group the keyboard reads settings from; told by the first reset
@@ -2216,11 +2271,14 @@ class HarmonyDriver(Driver):
         if start is None:
             # the ring buffer dropped the head: the key lines left may mix several layouts, so none yet (reach waits)
             return {}
-        keys = {m[1]: tuple(int(v) for v in m.groups()[1:])
-                for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m}
-        # still being logged: a key not there yet would be told as one the keyboard lacks
-        if len(keys) < int(lines[start].rsplit(":", 1)[1]):
+        logged = [m for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m]
+        # still being logged: a key not there yet would be told as one the keyboard lacks; counted by lines, as a split
+        # keyboard (an unfolded screen) has g and v on both halves
+        if len(logged) < int(lines[start].rsplit(":", 1)[1]):
             return {}
+        keys = {}
+        for m in logged:
+            keys.setdefault(m[1], tuple(int(v) for v in m.groups()[1:]))
         canvas = self._node("keyboard")
         if not keys or not canvas:
             return {}
@@ -2233,6 +2291,8 @@ class HarmonyDriver(Driver):
         keyboard changed)"""
         if not self._keys or key not in self._keys:
             self._keys = self._key_places()
+        if key not in self._keys and HARMONY_KEY_ALTS.get(key) in self._keys:
+            key = HARMONY_KEY_ALTS[key]
         if key not in self._keys:
             raise Blocked(f"鸿蒙的键盘上没有键 {key!r}（{what}）")
         return self._keys[key]
@@ -2289,6 +2349,10 @@ class HarmonyDriver(Driver):
         return self._text("preedit", "读码行")
 
     def field_text(self):
+        if self.web_field:
+            # a web page's field is no node: the value the page logged last (a password's, its length)
+            said = [e for e in self.testbed_log(self.web_field) if e.get("event") == "web_input"]
+            return str(said[-1].get("value", said[-1].get("length", ""))) if said else ""
         return self._text(self.field, "读输入框")
 
     def expect_field(self, want, timeout=3.0, msg=None):
@@ -2335,7 +2399,7 @@ class HarmonyDriver(Driver):
         self._need(f"打开测试页的「{name}」框")
         if name not in HARMONY_FIELDS:
             raise Blocked(f"鸿蒙的 App 页上没有「{name}」框")
-        self.field = HARMONY_FIELDS[name]
+        self.field, self.web_field = HARMONY_FIELDS[name], None
         node = self._node(self.field)
         if not node:
             # under the keyboard, where the page does not scroll to it
@@ -2345,6 +2409,60 @@ class HarmonyDriver(Driver):
         if not node:
             raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
         self._click(*_middle(node["bounds"]))
+
+    def testbed(self, page="", field=None):
+        """the testbed at one page ("" its list), installed from its built HAP where missing; field: the id of the field
+        tapped, which field_text then reads"""
+        self._need("打开输入测试台")
+        if HARMONY_TESTBED not in self.hdc.sh("bm dump -a"):
+            if not os.path.exists(HARMONY_TESTBED_HAP):
+                raise Blocked("没编输入测试台：harmony-testbed 里 hvigorw assembleHap（uat/TESTBED-harmony.md）")
+            self.hdc._hdc("install", "-r", HARMONY_TESTBED_HAP)
+        # a field's case starts from an empty page and log (the web page logs its fields' places once, as it loads)
+        if field:
+            self.hdc.sh(f"aa force-stop {HARMONY_TESTBED}; hilog -r")
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_TESTBED} --ps page {shlex.quote(page or '')}")
+        time.sleep(1.5)
+        self.web_field = field if page == "web" else None
+        if self.web_field:
+            self._click(*self._web_place(field))
+            self._keys = None
+            time.sleep(1)
+        elif field:
+            node = self._node(field)
+            if not node:
+                raise Blocked(f"输入测试台的「{page}」页上找不到 {field}")
+            self.field = field
+            self._click(*_middle(node["bounds"]))
+            self._keys = None
+            time.sleep(1)
+
+    def _web_place(self, field):
+        """a field of the testbed's web page, which uitest sees as one node: where the page logged it, CSS px times
+        devicePixelRatio from the Web node's corner"""
+        end = time.time() + 10
+        while not (said := [e for e in self.testbed_log("page") if e.get("event") == "web_rects"]):
+            if time.time() >= end:
+                raise Blocked("输入测试台的网页没记下框的位置")
+            time.sleep(0.5)
+        box, k = said[-1]["rects"].get(field), said[-1]["dpr"]
+        web = self._node("web")
+        if not box or not web:
+            raise Blocked(f"输入测试台的网页上找不到 {field}")
+        x0, y0 = map(int, re.findall(r"-?\d+", web["bounds"])[:2])
+        return round(x0 + (box[0] + box[2] / 2) * k), round(y0 + (box[1] + box[3] / 2) * k)
+
+    def testbed_log(self, field=None):
+        """the testbed's events since hilog was last cleared, oldest first: one dict a line (tag Testbed)"""
+        out = []
+        for line in self.hdc.sh("hilog -x | grep 'Testbed: {'").splitlines():
+            try:
+                e = json.loads(line[line.index("{"):])
+            except ValueError:
+                continue
+            if field is None or e.get("field") == field:
+                out.append(e)
+        return out
 
     def reach(self, base, page):
         """the case's baseline afresh: the app's data and the data group's (the words learned, the settings) cleared but
@@ -2357,7 +2475,8 @@ class HarmonyDriver(Driver):
         # the keys logged before are another board's, the last case's; first, as a keyboard started anew logs a board once
         # (with no log limits, which dropped them while the keyboard started, and room for them: 1 MB is full in seconds)
         self.hdc.sh("hilog -Q pidoff; hilog -Q domainoff; hilog -G 16M; hilog -r")
-        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        # the testbed too: a field of its left focused keeps the keyboard's engine on the learning the reset clears
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa force-stop {HARMONY_TESTBED}")
         self.hdc.sh(f"bm clean -n {HARMONY_BUNDLE} -d")
         self._reset_group()
         # not once the field is focused: it stops the keyboard just started, which comes again only at another tap
@@ -2641,19 +2760,63 @@ class HarmonyDriver(Driver):
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.8)
 
-    def app_page(self, row):
-        """the app's 设置 page, then its row settings-<row>'s page"""
-        self._back_home()
+    def _open_settings(self, key):
+        """from the app's home, 设置 and the page of it that settings-<key> is on"""
         self._tap_node("open-settings")
         if self._node("settings-no-group"):
             raise Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
-        for _ in range(24):
-            node = self._node(f"settings-{row}")
-            if node and _middle(node["bounds"])[1] > 0:
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        if page := harmony_setting_page(key):
+            self._scroll_to(f"settings-cat-{page}")
+            self._tap_node(f"settings-cat-{page}")
+
+    def look(self, dark=None, font=None):
+        """the app's colours (dark: "on", "off", "system") and text size (font: a scale, 1 the system's) set by its uat
+        build (UatReset.ets uatLook): the system's own switches are pages of its settings app"""
+        self._need("深色模式和字号")
+        args = (f" --ps dark {dark}" if dark else "") + (f" --ps font {font}" if font is not None else "")
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE} --ps uat look{args}")
+        time.sleep(2)
+
+    def settings_page(self, page):
+        """设置's home, then its page (a key of HARMONY_SETTING_PAGES, or a home row: voice, hardware, backup, about);
+        None: the home alone"""
+        self._back_home()
+        self._tap_node("open-settings")
+        if page:
+            row = f"settings-{page}" if page in HARMONY_SETTING_HOME else f"settings-cat-{page}"
+            self._scroll_to(row)
+            self._tap_node(row)
+        time.sleep(0.6)
+
+    def app_page(self, row, refuse=True):
+        """the app's 设置 page, then its row settings-<row>'s page"""
+        self._back_home()
+        self._open_settings(row)
+        self._scroll_to(f"settings-{row}")
         self._tap_node(f"settings-{row}")
+        if refuse:
+            self._refuse_permission()
+
+    def _refuse_permission(self):
+        """the system's dialog for a permission the page just opened asks for (剪贴板 asks to read the pasteboard where the
+        HAP declares it) refused: it covers the page, and Back does not shut it"""
+        buttons = _layout_nodes(self.hdc.layout(), "permission_dialog_vertical_button_")
+        if buttons:
+            self._click(*_middle(buttons[max(buttons)]["bounds"]))
+            time.sleep(0.8)
+
+    def _scroll_to(self, id, back=False):
+        """the page scrolled until id is well on the screen, not under its bottom edge or the gesture bar; back: towards
+        the page's top"""
+        for _ in range(12):
+            layout = self.hdc.layout()
+            node = self._node(id, layout)
+            bottom = int(re.findall(r"-?\d+", layout.get("attributes", {}).get("bounds", "[0,0][0,2400]"))[3]) or 2400
+            if node and 0 < _middle(node["bounds"])[1] < bottom * 0.85:
+                return
+            ends = (bottom * 2 // 5, bottom * 3 // 4) if back else (bottom * 3 // 4, bottom * 2 // 5)
+            self.hdc.sh(f"uitest uiInput swipe 600 {ends[0]} 600 {ends[1]} 2000")
+            time.sleep(0.6)
 
     def hard_settings(self, **chosen):
         """设置 → 实体键盘: a list's option chosen by its name (window, orientation, page_size), a switch turned (shortcuts),
@@ -2707,11 +2870,8 @@ class HarmonyDriver(Driver):
     def switch(self, key, *states):
         """the app's 设置 page, its switch of key turned to each of states in turn, and back to the field"""
         self._need(f"设置里的 {key}")
-        self.hdc.sh("uitest uiInput keyEvent Back")
-        time.sleep(0.6)
-        self._tap_node("open-settings")
-        if self._node("settings-no-group"):
-            raise Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
+        self._back_home()
+        self._open_settings(key)
         for _ in range(12):
             if self._node(f"settings-{key}"):
                 break
@@ -2720,8 +2880,7 @@ class HarmonyDriver(Driver):
         for on in states:
             if (self._node(f"settings-{key}") or {}).get("checked") != str(on).lower():
                 self._tap_node(f"settings-{key}")
-        self.hdc.sh("uitest uiInput keyEvent Back")
-        time.sleep(0.6)
+        self._back_home()
         self.open_field("text")
         time.sleep(2)
 
@@ -2732,23 +2891,22 @@ class HarmonyDriver(Driver):
     def choose_option(self, key, name):
         """the app's 设置 page, key's list opened and name chosen of it, and back to the field"""
         self._need(f"设置里的 {name}")
-        back = lambda: (self.hdc.sh("uitest uiInput keyEvent Back"), time.sleep(0.8))
         self._home()
-        self._tap_node("open-settings")
-        if self._node("settings-no-group"):
-            raise Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
+        self._open_settings(key)
         for _ in range(12):
             if self._node(f"settings-{key}"):
                 break
             self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
             time.sleep(0.6)
+        # the menu's item, not the page's group or row of the same name (拼音 → 九键)
+        before = set(_layout_all(self.hdc.layout(), name))
         self._tap_node(f"settings-{key}")
-        row = _layout_text(self.hdc.layout(), name)
-        if not row:
+        rows = [b for b in _layout_all(self.hdc.layout(), name) if b not in before]
+        if not rows:
             raise Blocked(f"鸿蒙的设置页上没有「{name}」")
-        self._click(*_middle(row["bounds"]))
+        self._click(*_middle(rows[0]))
         time.sleep(0.8)
-        back()
+        self._back_home()
         self.hdc.sh("hilog -r")
         self._shown_anew()
 
@@ -2756,7 +2914,7 @@ class HarmonyDriver(Driver):
         """设置 → 布局, local imported and put to use where the page offers it, then the field again: what the page said"""
         self._need("布局页")
         self._home()
-        self._tap_node("open-settings")
+        self._open_settings("layouts")
         for _ in range(12):
             if self._node("settings-layouts"):
                 break
@@ -2801,13 +2959,17 @@ class HarmonyDriver(Driver):
     def _import_pack(self):
         """a text pack imported where the app says there is none it can use; a case's start leaves the pack, so a run's
         first case alone waits for it, and one after a case that deleted it"""
+        # under the three steps, below a phone's screen while there are steps left to explain
+        self._scroll_to("pack-import")
         state = (self._node("pack-state") or {}).get("text", "")
         # Index.ets's words for a build that has neither: the keyboard only gates, a case would fail on nothing of its own
-        if state.startswith("这个安装包里没有文字包"):
+        if state.startswith("读不到和键盘共用的数据目录，导入不了文字包"):
             raise Blocked("这个鸿蒙包里没有文字包，又没有应用数据组导入不了：用 TEXT_PACK=… 或 YOUMO_OHOS_PROFILE=agc-debug 编")
         if not self._node("pack-import") or re.match(r"文字包 v\d+（", state):
+            self._scroll_to("home-step-pack", back=True)
             return
         said = self._import_file(self.pack_file())
+        self._scroll_to("home-step-pack", back=True)
         if not said.startswith("已导入"):
             raise Blocked(f"鸿蒙的 App 没导入文字包：{said}")
 
@@ -2833,21 +2995,30 @@ class HarmonyDriver(Driver):
 
     def _choose(self, name):
         """name, of the downloads, picked in the system's file picker that is open"""
-        # an emulator started anew can be in English
-        for text, english in (("浏览", "Browse"), ("我的手机", "My phone"), ("Download", "Download"), (name, name)):
-            end = time.time() + 10
-            while not (node := _layout_text(layout := self.hdc.layout(), text) or _layout_text(layout, english)):
-                if time.time() >= end:
-                    raise Blocked(f"鸿蒙的文件选择器里找不到「{text}」")
+        # an emulator started anew can be in English; the app opens the picker in Download, an older one in 最近
+        steps = [("浏览", "Browse"), ("我的手机", "My phone"), ("Download", "Download")]
+        end = time.time() + 30
+        while time.time() < end:
+            layout = self.hdc.layout()
+            if node := _layout_text(layout, name):
+                self._click(*_middle(node["bounds"]))
+                time.sleep(1)
+                return
+            for i, (text, english) in enumerate(steps):
+                if node := _layout_text(layout, text) or _layout_text(layout, english):
+                    self._click(*_middle(node["bounds"]))
+                    del steps[:i + 1]
+                    time.sleep(1)
+                    break
+            else:
                 time.sleep(0.5)
-            self._click(*_middle(node["bounds"]))
-            time.sleep(1)
+        raise Blocked(f"鸿蒙的文件选择器里找不到「{name}」")
 
     def themes_page(self):
         """the app's 设置 → 主题, from the home page"""
         self._need("主题页")
         self._home()
-        self._tap_node("open-settings")
+        self._open_settings("themes")
         for _ in range(12):
             if self._node("settings-themes"):
                 break
@@ -2912,7 +3083,7 @@ class HarmonyDriver(Driver):
         """the app's 设置 → 备份与恢复, from the home page, once it has looked for a restore to go on with"""
         self._need("备份页")
         self._home()
-        self._tap_node("open-settings")
+        self._open_settings("backup")
         for _ in range(16):
             if self._node("settings-backup"):
                 break
@@ -3000,7 +3171,14 @@ class HarmonyDriver(Driver):
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.6)
         if not self._node("pack-import"):
-            raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
+            self._scroll_to("pack-import")
+            there = self._node("pack-import")
+            self._scroll_to("home-step-pack", back=True)
+            if not there:
+                raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
+        elif not self._node("open-settings"):
+            # a turn of the screen leaves the page scrolled to the field
+            self._scroll_to("open-settings", back=True)
 
     def import_pack(self, local=None):
         """the home page's 导入文字包 with local (the run's text pack), then the field again: what the page said"""
@@ -3031,7 +3209,27 @@ class HarmonyDriver(Driver):
         return self._text("gate-title", "读键盘上的提示页")
 
     def pack_state(self):
-        return self._text("pack-state", "读首页上文字包的状态")
+        """the home page's line of the text pack; the keyboard put away and the page scrolled when it is under them"""
+        self._need("读首页上文字包的状态")
+        if self._node("pack-state"):
+            return self._text("pack-state", "读首页上文字包的状态")
+        return (self.home_node("pack-state") or {}).get("text", "")
+
+    def home_node(self, id):
+        """a node of the home page, the keyboard put away and the page scrolled to it when they hide it, then the
+        keyboard back as it was: the case goes on typing"""
+        if node := self._node(id):
+            return node
+        up = self._node("keyboard") or self._node("gate")
+        if up:
+            self.hdc.sh("uitest uiInput keyEvent Back")
+            time.sleep(0.6)
+        self._scroll_to(id)
+        node = self._node(id)
+        if up:
+            self._scroll_to(HARMONY_FIELDS["text"], back=True)
+            self._refocus()
+        return node
 
     def _set_methods(self, want):
         """the app's 输入法 page to list want, in order"""
@@ -3043,20 +3241,19 @@ class HarmonyDriver(Driver):
             if len(want) > 2:
                 raise Blocked("这个鸿蒙包没有应用数据组，加的输入法键盘收不到")
         else:
+            self._tap_node("settings-cat-methods")
             self._tap_node("settings-methods")
             for im in want:
                 if not self._node(f"method-{im}"):
                     self._tap_node("method-add")
+                    self._scroll_to(f"method-add-{im}")
                     self._tap_node(f"method-add-{im}")
             for im in [i for i in self._methods() if i not in want]:
                 self._tap_node(f"method-remove-{im}")
             for at, im in enumerate(want):
                 for _ in range(self._methods().index(im) - at):
                     self._tap_node(f"method-up-{im}")
-            self.hdc.sh("uitest uiInput keyEvent Back")
-            time.sleep(0.6)
-        self.hdc.sh("uitest uiInput keyEvent Back")
-        time.sleep(0.6)
+        self._back_home()
 
     def _methods(self):
         rows = _layout_nodes(self.hdc.layout(), "method-up-")

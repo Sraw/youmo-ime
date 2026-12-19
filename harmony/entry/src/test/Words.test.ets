@@ -242,7 +242,7 @@ export default function wordsTest() {
       // lists an older build wrote have none
       expect(listsOf('{"at":3}').items(PINS).length).assertEqual(0);
       expect(opsMissed(ops, 2, '{"1":"failed:boom"}').join('|')).assertEqual('「你」没做成：boom');
-      expect(listStatus(new WordLists(), ops, 1)).assertEqual('键盘还没列过：打开一次键盘再回来；1 项改动下次打开键盘时生效');
+      expect(listStatus(new WordLists(), ops, 1)).assertEqual('还没用键盘打过字：打几个字再回来；1 项改动下次打开键盘时生效');
     });
 
     it('itemsSayWhatAndroidSays', 0, () => {

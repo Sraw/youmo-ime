@@ -10,8 +10,8 @@ import {
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MIN_CANDIDATE_SP,
   SIDE_LEVELS, SizeLevels
 } from '../common/SizeStyle';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
-const GREY = '#57606A';
 
 interface RowText {
   title: string;
@@ -79,7 +79,7 @@ struct SizeStylePage {
 
   @Builder
   section(title: string) {
-    Text(title).fontSize(14).fontColor('#0969DA').fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
+    Text(title).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
   }
 
   @Builder
@@ -122,57 +122,65 @@ struct SizeStylePage {
   }
 
   build() {
-    Scroll() {
-      Column() {
-        Text('大小与样式').fontSize(28).fontWeight(FontWeight.Bold)
+    Column() {
+      PageBar({ title: '大小与样式' })
+      Scroll() {
+        Column() {
 
-        this.section('大小')
-        this.levelsRow('键盘高度', '跟随主题：用主题里定的高度，主题没定就是标准', this.heights, this.s.size.heightFollow, this.s.size.height,
-          'size-keyboard_height_level')
-        this.levelsRow('键盘两侧边距', '手大屏小时加宽能减少按到边上的键', SIDE_LEVELS, this.s.size.sideFollow, this.s.size.side,
-          'size-keyboard_side_padding_level')
-        this.levelsRow('键盘底部边距', '全面屏手势条挡键时加一点；手势条隐藏了、键盘下面还空着一条时选「贴底」', BOTTOM_LEVELS,
-          this.s.size.bottomFollow, this.s.size.bottom, 'size-keyboard_bottom_padding_level')
-        this.listRow({ title: '编码行', summary: '' }, CODE_ROWS.map((c: string[]) => c[1]),
-          Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), (i: number) => this.codeRowPuts(i),
-          `size-${CODE_ROW}`)
-        this.listRow({ title: '候选字号', summary: '候选栏里字的大小；联想词和展开的候选跟着变' },
-          CANDIDATE_SIZES.map((sp: number) => `${sp} sp`),
-          this.s.size.candidateTextSp - MIN_CANDIDATE_SP, (i: number) => [[CANDIDATE_TEXT_SIZE, MIN_CANDIDATE_SP + i]],
-          `size-${CANDIDATE_TEXT_SIZE}`)
-        this.choiceRow('候选栏最多显示几个词', CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, this.s.size.candidateBarCount)
-        Row() {
-          this.row({ title: '首选加底色', summary: '打字时，按空格会上屏的那个候选垫一块浅底色' })
-          Toggle({ type: ToggleType.Switch, isOn: this.s.size.candidateFirstBlock })
-            .onChange((on: boolean) => this.put([[CANDIDATE_FIRST_BLOCK, on]]))
-            .id(`size-${CANDIDATE_FIRST_BLOCK}`)
+          this.section('大小')
+          this.levelsRow('键盘高度', '跟随主题：用主题里定的高度，主题没定就是标准', this.heights, this.s.size.heightFollow, this.s.size.height,
+            'size-keyboard_height_level')
+          this.levelsRow('键盘两侧边距', '手大屏小时加宽能减少按到边上的键', SIDE_LEVELS, this.s.size.sideFollow, this.s.size.side,
+            'size-keyboard_side_padding_level')
+          this.levelsRow('键盘底部边距', '全面屏手势条挡键时加一点；手势条隐藏了、键盘下面还空着一条时选「贴底」', BOTTOM_LEVELS,
+            this.s.size.bottomFollow, this.s.size.bottom, 'size-keyboard_bottom_padding_level')
+          this.listRow({ title: '编码行', summary: '' }, CODE_ROWS.map((c: string[]) => c[1]),
+            Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), (i: number) => this.codeRowPuts(i),
+            `size-${CODE_ROW}`)
+          this.listRow({ title: '候选字号', summary: '候选栏里字的大小；联想词和展开的候选跟着变' },
+            CANDIDATE_SIZES.map((sp: number) => `${sp} sp`),
+            this.s.size.candidateTextSp - MIN_CANDIDATE_SP, (i: number) => [[CANDIDATE_TEXT_SIZE, MIN_CANDIDATE_SP + i]],
+            `size-${CANDIDATE_TEXT_SIZE}`)
+          this.choiceRow('候选栏最多显示几个词', CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, this.s.size.candidateBarCount)
+          Row() {
+            this.row({ title: '首选加底色', summary: '打字时，按空格会上屏的那个候选垫一块浅底色' })
+            Toggle({ type: ToggleType.Switch, isOn: this.s.size.candidateFirstBlock })
+              .onChange((on: boolean) => this.put([[CANDIDATE_FIRST_BLOCK, on]]))
+              .id(`size-${CANDIDATE_FIRST_BLOCK}`)
+          }
+          .width('100%')
+          .padding({ top: 8, bottom: 8 })
+
+          Row() {
+            this.row({ title: '宠物可以站到键盘上面', summary: '主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边' })
+            Toggle({ type: ToggleType.Switch, isOn: this.s.fx.petAbove })
+              .onChange((on: boolean) => this.put([[PET_ABOVE, on]]))
+              .id(`size-${PET_ABOVE}`)
+          }
+          .width('100%')
+          .padding({ top: 8, bottom: 8 })
+
+          this.section('按键样式')
+          Text('跟随主题：用主题里的样式；选别的会盖过主题里的。').fontSize(13).fontColor(GREY)
+          this.choiceRow('按键边框', KEY_BORDER, KEY_BORDERS, this.s.size.keyBorder)
+          this.choiceRow('横向间距', KEY_H_SPACING, KEY_H_SPACINGS, this.s.size.keyHSpacing)
+          this.choiceRow('纵向间距', KEY_V_SPACING, KEY_V_SPACINGS, this.s.size.keyVSpacing)
+          this.choiceRow('按键圆角', KEY_RADIUS, KEY_RADII, this.s.size.keyRadius)
         }
+        .alignItems(HorizontalAlign.Start)
+        .padding(24)
         .width('100%')
-        .padding({ top: 8, bottom: 8 })
-
-        Row() {
-          this.row({ title: '宠物可以站到键盘上面', summary: '主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边' })
-          Toggle({ type: ToggleType.Switch, isOn: this.s.fx.petAbove })
-            .onChange((on: boolean) => this.put([[PET_ABOVE, on]]))
-            .id(`size-${PET_ABOVE}`)
-        }
-        .width('100%')
-        .padding({ top: 8, bottom: 8 })
-
-        this.section('按键样式')
-        Text('跟随主题：用主题里的样式；选别的会盖过主题里的。').fontSize(13).fontColor(GREY)
-        this.choiceRow('按键边框', KEY_BORDER, KEY_BORDERS, this.s.size.keyBorder)
-        this.choiceRow('横向间距', KEY_H_SPACING, KEY_H_SPACINGS, this.s.size.keyHSpacing)
-        this.choiceRow('纵向间距', KEY_V_SPACING, KEY_V_SPACINGS, this.s.size.keyVSpacing)
-        this.choiceRow('按键圆角', KEY_RADIUS, KEY_RADII, this.s.size.keyRadius)
       }
-      .alignItems(HorizontalAlign.Start)
-      .padding(24)
       .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .align(Alignment.Top)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

@@ -653,7 +653,8 @@ def mn77(d):
     fading = max(_hm_face(d, "w", "click", 0) for _ in range(2))
     d.settings(keyboard_motion=False)
     flat = _hm_face(d, "w", "longClick", 0.3)
-    gone = max(_hm_face(d, "w", "click", 0) for _ in range(2))
+    # a screenshot can catch the key still held: a fade would be in every one of them
+    gone = min(_hm_face(d, "w", "click", 0) for _ in range(3))
     d.settings(keyboard_motion=True, popup_on_key_press=True)
     d.clear()
     _hm_drop(d, "uat-press")
@@ -841,11 +842,17 @@ def _hm_above(d):
 def mn70(d):
     d.settings(pet_actions="@1\ntap\tselect_all")
     box = _hm_above(d)
-    kx1 = _hm_keyboard_top(d)[0]
     check(_hm_log(d, "pet faded", 1) != "true", "宠物在右头就变淡了")
-    w = box[2] - box[0]
-    moved = _hm_drag_pet(d, box, kx1 + w // 2 + 4, (box[1] + box[3]) // 2)
-    faded = _hm_log(d, "pet faded", 4)
+    # over the field's left end, where its empty lines have the cursor
+    field = d._node(d.field)
+    check(field is not None, "找不到输入框")
+    left = int(re.findall(r"-?\d+", field["bounds"])[0])
+    moved = _hm_drag_pet(d, box, left + (box[2] - box[0]) // 2, (box[1] + box[3]) // 2)
+    # the field stands higher than the pet on a tall screen: the cursor goes down a line at a time till it is under it
+    lines = 0
+    while (faded := _hm_log(d, "pet faded", 1)) != "true" and lines < 6:
+        d.press("enter")
+        lines += 1
     d.shot("kb", "宠物在光标上面")
     d.type("h")
     time.sleep(1.2)
@@ -854,14 +861,14 @@ def mn70(d):
     time.sleep(0.8)
     gesture = _hm_log(d, "pet gesture", 1)
     d.press("backspace")
-    left = d.field_text()
+    kept = d.field_text()
     d.settings(pet_actions="@1")
     d.clear()
     _hm_drop(d, "uat-pet-above")
     check(faded == "true", f"宠物拖到光标上面没变淡：{faded}，框 {moved}")
     check(gesture is None, f"变淡了点它还是宠物的手势：{gesture}")
-    check(left == "", f"点宠物后退格，框里是「{left}」")
-    return f"右头不淡；拖到 {moved} 后变淡；点它落到框里（没有手势），退格删掉 h"
+    check(kept == "\n" * lines, f"点宠物后退格，框里是「{kept}」（应是 {lines} 个换行）")
+    return f"右头不淡；拖到 {moved}、光标下移 {lines} 行后变淡；点它落到框里（没有手势），退格只删掉 h"
 
 
 @case("MN-71", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、长按拖动、转屏")
@@ -872,6 +879,12 @@ def mn71(d):
     # a third of the way, clear of the cursor at the field's start
     up = _hm_drag_pet(d, box, kx1 + (kx2 - kx1) // 3, box[1] - 60)
     check(up is not None and up[0] < box[0] - w, f"竖屏拖完没到左头：{up}")
+    # its touches go with it: the old place is the app's again
+    d.hdc.sh("hilog -r")
+    d._click((up[0] + up[2]) // 2, (up[1] + up[3]) // 2)
+    time.sleep(0.8)
+    tapped = _hm_log(d, "pet gesture", 2)
+    check(tapped is not None and tapped.startswith("tap"), f"拖到 {up} 后点它没有反应：{tapped}")
     try:
         d.turn(True)
         d.open_field("text")

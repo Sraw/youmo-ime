@@ -23,6 +23,11 @@ export const THEMES_PAGE = 'pages/Themes';
 export const SETTINGS_PAGE = 'pages/Settings';
 export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 export const VOICE_PAGE = 'pages/VoiceSettings';
+
+// VOICE_PAGE asked for its diagnostics alone (关于 → 诊断)
+export interface DiagAsk {
+  diag: boolean;
+}
 export const VOICE_WRITING_PAGE = 'pages/VoiceWriting';
 export const TOOLBAR_PAGE = 'pages/ToolbarButtons';
 // those the keyboard opens the app on

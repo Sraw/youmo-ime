@@ -2,6 +2,7 @@
 // late, unlike ArkUI's fields. Each change of the field goes to hilog as `youmo-web: <text>|<after the cursor>`.
 import { webview } from '@kit.ArkWeb';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { INSETS } from '../common/Look';
 
 import { WEB_TYPE } from '../entryability/UatReset';
 
@@ -27,6 +28,7 @@ struct UatWeb {
           return true;
         })
     }
+    .padding({ top: INSETS.top })
     .width('100%')
     .height('100%')
     .backgroundColor($r('sys.color.background_primary'))
