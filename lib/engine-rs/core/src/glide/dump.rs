@@ -394,7 +394,7 @@ impl<'d> Runner<'d> {
         }
         let shared = self.shared.clone();
         Box::new(move |r: &GlideReading, act| {
-            let Some(e) = word_lists::entry(&text(&r.word), &text(&r.pinyin)) else { return None };
+            let e = word_lists::entry(&text(&r.word), &text(&r.pinyin))?;
             if act {
                 let blocked = shared.borrow_mut().user.model.block(&e);
                 events.borrow_mut().push(format!("blockother\t{}\t{}", esc(&r.word), b(blocked)));

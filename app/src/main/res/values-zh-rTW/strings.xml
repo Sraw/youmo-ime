@@ -583,6 +583,7 @@
     <string name="learning_why_first_here">在這個前文後面連著選過兩次</string>
     <string name="learning_why_across">你常改選它、最近用得多</string>
     <string name="learning_why_alone">你打過的詞，按聲母讀出</string>
+    <string name="learning_why_strokes">你打過的詞，按每個字的筆順認出來</string>
     <string name="learning_why_floored">在簡拼下改選過它</string>
     <string name="learning_why_lifted">這種鍵盤上打全時常選它</string>
     <string name="learning_why_mine">你的詞</string>
@@ -1033,7 +1034,6 @@
     <string name="im_wubi_key_labels_names">鍵名（王土大木工…）</string>
     <string name="im_wubi_key_labels_roots">全部字根（鍵盤高度緊湊時顯示鍵名）</string>
     <string name="key_confirm">確定</string>
-    <string name="im_order_by_use">調頻</string>
     <string name="im_word_hint">單詞提示</string>
     <string name="im_word_hint_summary">顯示以已打字母開頭的單詞，以及拼錯時的改正；關閉後按鍵直接上屏</string>
     <string name="im_auto_space">自動加空格</string>
@@ -2064,7 +2064,6 @@
     <string name="layout_finding_scroll_tight">滑動列太擠：一項不到 20 dp，減少 show= 或加寬</string>
     <string name="im_space_picks_prediction">空格上屏聯想詞</string>
     <string name="im_space_picks_prediction_summary">聯想詞顯示時，按空格上屏第一個聯想詞。碼表自動上屏後緊接的空格、剛上屏後馬上按的空格，仍是空格</string>
-    <string name="im_stroke_order_by_use_summary">候選按你的選擇排。關著時只按字詞常用程度和前面打的字排</string>
     <string name="word_table_code_hint">碼表裡也能打這個詞，編碼按組詞規則自動算，不用填</string>
     <!-- the guide and the version intros (SetupActivity, IntroPages) -->
     <string name="guide_welcome_title">歡迎使用%1$s</string>

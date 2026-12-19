@@ -594,6 +594,7 @@
     <string name="learning_why_first_here">Picked twice in a row after the word before it</string>
     <string name="learning_why_across">You often pick it over the first, and used it a lot lately</string>
     <string name="learning_why_alone">A word you typed, read by its initials</string>
+    <string name="learning_why_strokes">A word you typed, found by the strokes its characters start with</string>
     <string name="learning_why_floored">Picked over the first under its initials</string>
     <string name="learning_why_lifted">Often picked typed in full on this keyboard</string>
     <string name="learning_why_mine">One of your words</string>
@@ -1061,7 +1062,6 @@
     <string name="im_wubi_key_labels_names">Key names (王土大木工…)</string>
     <string name="im_wubi_key_labels_roots">All roots (key names at the Compact keyboard height)</string>
     <string name="key_confirm">OK</string>
-    <string name="im_order_by_use">Order by use</string>
     <string name="im_word_hint">Word suggestions</string>
     <string name="im_word_hint_summary">Words that start with what is typed, and fixes of a misspelling. Off, the keys type themselves</string>
     <string name="im_auto_space">Auto-space</string>
@@ -2101,7 +2101,6 @@
     <string name="layout_finding_scroll_tight">The scroll list is too tight: an item is under 20 dp; lower show= or make it wider</string>
     <string name="im_space_picks_prediction">Space types the suggestion</string>
     <string name="im_space_picks_prediction_summary">While next words are suggested, Space types the first. A Space right after a table committed by itself, or right after a word went in, is still a space</string>
-    <string name="im_stroke_order_by_use_summary">Candidates go by what you pick. Off, they go only by how common they are and the text before</string>
     <string name="word_table_code_hint">Tables type it too, under the code their rules give it: no code to fill in</string>
     <string name="word_table_detail" translatable="false">%1$s · %2$s</string>
     <!-- the guide and the version intros (SetupActivity, IntroPages) -->

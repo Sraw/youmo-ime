@@ -47,7 +47,7 @@ pub fn run<'d>(d: &'d StrokeSessionData<'d>, script: &str, out: &mut String) {
     }
 }
 
-const ON: [&str; 7] = ["order", "offer", "prediction", "user", "block", "strokes", "lookupblock"];
+const ON: [&str; 6] = ["offer", "prediction", "user", "block", "strokes", "lookupblock"];
 
 /// `StrokeSessionDump.clock`.
 struct LearnAt(AtomicI64);
@@ -386,11 +386,7 @@ impl<'d> Runner<'d> {
             words: d.text_words,
             scored_by_user: false,
             strokes: self.on("strokes").then(|| (index.clone(), d.words.clone())),
-            options: StrokeOptions {
-                page_size: self.page,
-                order_by_use: self.on("order"),
-                space_picks_prediction: self.on("spacepicks"),
-            },
+            options: StrokeOptions { page_size: self.page, space_picks_prediction: self.on("spacepicks") },
             prediction: self.on("prediction"),
             coarse: CoarseWords::of(&self.coarse, |w| d.index.find(&u16s(w))),
             habits,

@@ -83,16 +83,6 @@ class InputMethodSettingsTest {
     }
 
     @Test
-    fun strokesOrderByUseIsFreqOrFastAndWrittenAsFreq() {
-        val order = item("engine-stroke", "OrderPolicy") as Toggle
-        assertTrue(order.read("Fast"))
-        assertTrue(order.read("Freq"))
-        assertFalse(order.read("No"))
-        assertEquals("Freq", order.write(true))
-        assertEquals("No", order.write(false))
-    }
-
-    @Test
     fun aTableHasNoAutoPhraseSettings() {
         // 自动造词 is gone: an older config's two keys are left, read by nothing
         for (im in InputMethodCatalog.TABLES.keys) {
@@ -137,7 +127,7 @@ class InputMethodSettingsTest {
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
                 EngineSettings.ENGLISH_SUGGEST, EngineSettings.ENGLISH_AUTO_SPACE, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
             ),
-            InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY),
+            InputMethodCatalog.STROKE to emptyList(),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }

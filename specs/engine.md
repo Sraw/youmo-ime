@@ -1218,7 +1218,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   (`wantStrokes`). At most `MAX_FOUND` (300).
 - **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
   likeliest characters whose strokes the pattern is whole of at places 2 and 3 (`WHOLE_PLACES`; one already in the
-  first three stays where it is and keeps its place, the others moving down), then 调频 (`TableHabitOrder`, `orderByUse`, `[Stroke] OrderPolicy`, on by default) and a pin, both under
+  first three stays where it is and keeps its place, the others moving down), then the uses (`TableHabitOrder`, always: 0.7.3's `[Stroke] OrderPolicy` is read by nothing and dropped from a backup, `data.rs` `RETIRED`) and a pin, both under
   `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
 - **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
   character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
@@ -1250,8 +1250,8 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
   before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and
   不能). Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
-  them. 调频 orders all these. Then the first part's characters (`charsFound`), a pick
-  committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by 调频 after words,
+  them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
+  committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
 - **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
   the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with

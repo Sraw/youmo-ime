@@ -419,17 +419,7 @@ object InputMethodSettings {
     private val table = table()
 
     // its own keyboard, no 自动上屏 or 提示: a stroke code is no table's
-    private val stroke = listOf(
-        sharedLink,
-        Section(
-            R.string.im_section_typing, listOf(
-                Toggle(
-                    TableSettings.ORDER_POLICY, text(R.string.im_order_by_use), R.string.im_stroke_order_by_use_summary,
-                    read = { it != "No" }, write = { if (it) TableSettings.ORDER_BY_USE else "No" },
-                ),
-            )
-        ),
-    )
+    private val stroke = listOf(sharedLink)
 
     private val cangjie = table(
         listOf(

@@ -89,11 +89,11 @@ class EngineOptions {
     // the app's own (仓颉, 五笔): what keys show of roots; the preset's by default even in a fresh group
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
 
-    // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
+    // each table's group, named as androidengine.cpp lists them
     private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
         val options = method.keyLabels?.let { tableOptions + keyLabels(it) } ?: tableOptions
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
-    } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
+    }
 
     /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */
     internal val entries: List<Any> = listOf(
@@ -299,7 +299,7 @@ class EngineOptions {
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)
         // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
         InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel, wubiVersion)
-        in tables -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel)
+        InputMethodCatalog.STROKE, in tables -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel)
         else -> null
     }
 

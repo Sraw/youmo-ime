@@ -102,6 +102,18 @@ class StrokeInputUatTest {
     }
 
     @Test
+    @Uat("TBL-107")
+    fun aWordWithACharacterOfTwoUnitsIsRecalledBySplit() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        for ((keys, c) in listOf("hzsppnhszh" to "𬌗", "hhsh" to "王")) {
+            strokes(keys)
+            pick(c)
+        }
+        expectText("𬌗王")
+        strokes("hzsp'hh")
+        assertEquals("𬌗王", candidates.first())
+    }
+
+    @Test
     @Uat("TBL-106")
     fun charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
         fun recalled(): List<String> {

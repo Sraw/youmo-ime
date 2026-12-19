@@ -222,6 +222,5 @@
 {"key":"WubiPinyin/TopOnNext","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"WubiPinyin/Hint","store":"engine","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"WubiPinyin/OrderPolicy","store":"engine","type":"choice","values":["No","Freq","Fast"],"default":"No","platforms":["android","ios","ohos"]},
-{"key":"WubiPinyin/KeyLabels","store":"engine","type":"choice","values":["None","Names","Roots"],"default":"None","platforms":["android","ios","ohos"]},
-{"key":"Stroke/OrderPolicy","store":"engine","type":"choice","values":["No","Freq","Fast"],"default":"Freq","platforms":["android","ios","ohos"]}
+{"key":"WubiPinyin/KeyLabels","store":"engine","type":"choice","values":["None","Names","Roots"],"default":"None","platforms":["android","ios","ohos"]}
 ]}

@@ -390,12 +390,10 @@ def tbl67(d):
     check(seen[0][:2] == [first[0], w], f"选一次「{w}」后 {seen[0][:4]}（原来 {first[:4]}）")
     check(seen[1][0] == w, f"连选两次「{w}」后 {seen[1][:4]}")
     gear(d, "笔画")
-    d.switch("调频", False)
-    on_page(d, "笔画")
-    off = shu_zhe()
-    d.shot("kb", "关掉调频后 丨乛：回到原来的顺序")
-    check(off[:3] == first[:3], f"关掉调频后 {off[:4]}，原来 {first[:4]}")
-    return f"原来 {first[:3]}，选一次 {seen[0][:3]}，两次 {seen[1][:3]}，关调频 {off[:3]}"
+    texts = d.screen().texts(where="all")
+    d.shot("full", "笔画的设置页：没有调频")
+    check(not [t for t in texts if "调频" in t], f"笔画的设置页 {texts}")
+    return f"原来 {first[:3]}，选一次 {seen[0][:3]}，两次 {seen[1][:3]}；设置页没有调频"
 
 
 STROKE_NINE = ["h", "s", "p", "n", "z", "any", "split", "comma", "period"]

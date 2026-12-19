@@ -12,7 +12,7 @@ use super::extensions::DecoderExtensions;
 use super::keyboard_pair::letters_of;
 use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
-use super::settings::{EngineSettings, LUAN17, ModelLevel, STROKE_GROUP};
+use super::settings::{EngineSettings, LUAN17, ModelLevel};
 use super::shelf::{Shelf, TableMethod};
 use super::tables::{Shared, TableRegistry};
 use super::{EngineSession, im};
@@ -608,13 +608,8 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
     let shelf = assets.shelf()?;
     let home = parts.session_user();
     let coarse = parts.coarse();
-    let own = s.tables.get(STROKE_GROUP);
     let mut learner = parts.learner.borrow_mut();
-    let options = StrokeOptions {
-        page_size: s.page_size as usize,
-        order_by_use: own.and_then(|t| t.order_by_use).unwrap_or(true),
-        space_picks_prediction: s.space_picks_prediction,
-    };
+    let options = StrokeOptions { page_size: s.page_size as usize, space_picks_prediction: s.space_picks_prediction };
     let open = learner.habits();
     let forgets = open.clone();
     let gate = parts.lexicon.borrow_mut().gate();
@@ -875,7 +870,7 @@ fn held_back(s: &mut Box<dyn EngineSession + '_>, r: &GlideReading) {
 fn block_other_reading<'d>(parts: &Parts<'d>) -> BlockOther<'d> {
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     Box::new(move |r: &GlideReading, act| {
-        let Some(e) = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin)) else { return None };
+        let e = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin))?;
         if act {
             lexicon.borrow_mut().block_all(&[e], &mut learner.borrow_mut());
         }

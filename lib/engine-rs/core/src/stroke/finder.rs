@@ -42,7 +42,7 @@ pub trait StrokeUser {
         Vec::new()
     }
 
-    /// `StrokeSession.byHabit` past its wildcard check: [texts] in 调频's order, a pin first.
+    /// `StrokeSession.byHabit` past its wildcard check: [texts] by their uses under [pattern], a pin first.
     fn by_habit(&self, _pattern: &[u16], texts: Vec<Vec<u16>>) -> Vec<Vec<u16>> {
         texts
     }

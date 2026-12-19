@@ -10,6 +10,7 @@ use super::session::StrokeSession;
 use super::*;
 use crate::data::code_table::tests::table;
 use crate::data::{CodeTable, WordIndex};
+use crate::learn::control::learning_menu::{Reason, reason};
 use crate::learn::habits::Habits;
 use crate::learn::record::kinds;
 use crate::learn::{Code, Words};
@@ -189,6 +190,73 @@ fn the_users_words_lead_the_most_typed_first_read_anew_as_they_change() {
     added.borrow_mut().push("人交人乭人人人人人人人交");
     changes.set(2);
     assert_eq!(d.listed("p's'p'h'p'p'p'p'p'p'p's'")[0], "人交人乭人人人人人人人交");
+}
+
+#[test]
+fn twenty_words_the_same_strokes_start_list_the_last_typed_first() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let chars = [("ps", "人"), ("szh", "交"), ("hh", "乭"), ("nz", "亵"), ("nzh", "亁")];
+    // twenty pairs, 乭人 the dictionary's and so no word of a run
+    let pairs = chars.iter().flat_map(|a| chars.iter().map(move |b| (a, b))).filter(|(a, b)| a != b);
+    let mut words = Vec::new();
+    for ((first, a), (second, b)) in pairs {
+        d.pick(first, a);
+        d.pick(second, b);
+        d.act(Action::Reset);
+        words.push(format!("{a}{b}"));
+    }
+    let last_first: Vec<String> = words.into_iter().rev().filter(|w| w != "乭人").collect();
+    let shown: Vec<String> = typist.habits.typed_whole(2).iter().map(|t| lossy(t)).collect();
+    assert_eq!(shown, last_first);
+}
+
+// @Uat("TBL-107")
+#[test]
+fn of_the_same_count_the_last_typed_is_first_then_the_users_own_then_the_dictionarys() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    for (second, strokes) in [("乭", "hh"), ("乵", "pn")] {
+        d.pick("ps", "人");
+        d.pick(strokes, second);
+        d.act(Action::Reset);
+    }
+    d.own("人亵", 9.0);
+    assert_eq!(d.listed("p'")[..4], ["人乵", "人乭", "人亵", "乵交"]);
+    let why = |d: &mut Drawing, text: &str| {
+        let at = d.all().iter().position(|t| t == text).unwrap_or_else(|| panic!("{text}"));
+        reason(d.session.why(at as i32).as_ref())
+    };
+    assert_eq!(why(&mut d, "人乵"), Reason::Strokes);
+    assert_eq!(why(&mut d, "人亵"), Reason::Mine);
+    assert_eq!(why(&mut d, "乵交"), Reason::Dictionary);
+    // one picked here says how often
+    d.act(Action::Reset);
+    d.pick("p'", "人亵");
+    d.act(Action::Reset);
+    d.keys("p'");
+    assert_eq!(why(&mut d, "人亵"), Reason::Used);
+}
+
+#[test]
+fn a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part() {
+    // 𬌗 (牙合, U+2C317) is one of the 196 of the 8 105 past the BMP
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| {
+        let orders: Vec<_> = ORDERS.iter().copied().chain([("hzs", "𬌗")]).collect();
+        let strokes = strokes(&orders, char_score(p.data, p.index));
+        p.strokes = Some((Rc::new(StrokeIndex::new(strokes)), Rc::new(StrokeWords::of(strokes, p.data, p.index))));
+        p.added_texts = Box::new(|| vec![u16s("交𬌗")]);
+    });
+    d.own("人𬌗", 5.0);
+    assert_eq!(d.listed("ps'hz")[0], "人𬌗");
+    assert_eq!(d.listed("sz'h")[0], "交𬌗", "added by hand");
+    assert!(!d.listed("ps'hz'p").contains(&"人𬌗".into()), "no third part");
+    // typed, whole or a character at a time
+    d.act(Action::Reset);
+    d.pick("hzs", "𬌗");
+    d.pick("ps", "人");
+    assert_eq!(d.listed("h'p")[0], "𬌗人");
 }
 
 #[test]

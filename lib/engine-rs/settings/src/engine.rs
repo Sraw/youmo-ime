@@ -81,6 +81,5 @@ pub(crate) fn all() -> Vec<SettingDef> {
         option("WubiPinyin/Hint", Kind::Bool, Value::Bool(true)),
         option("WubiPinyin/OrderPolicy", Kind::Choice(vec!["No", "Freq", "Fast"]), text("No")),
         option("WubiPinyin/KeyLabels", Kind::Choice(vec!["None", "Names", "Roots"]), text("None")),
-        option("Stroke/OrderPolicy", Kind::Choice(vec!["No", "Freq", "Fast"]), text("Freq")),
     ]
 }

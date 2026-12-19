@@ -319,11 +319,11 @@
 - **预期**：框里「日王」；停下后键盘上方没有提示条（不问记不记住）；拼音里打 riwang 第一页有「日王」，长按它是你的词（有 **删除**）；五笔里 j j g g 也打得出。另打一次：逐字打「日」「王」（各自点候选）不成词，拼音里长按「日王」不是你的词。
 - **JVM**：`StrokeInputUatTest.aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
 
-### TBL-67 [P1] 笔画调频：选一次排到没用过的前面，连选两次排第一；关掉调频回到原来的顺序
+### TBL-67 [P1] 笔画：选一次排到没用过的前面，连选两次排第一；没有「调频」开关
 - **前提**：B0-笔画。空框。
-- **操作**：点 丨 乛，记下候选的前三个；点第三个；删光，再点 丨 乛 看候选，再点同一个字；删光，再点 丨 乛 看候选。然后到 **输入法 → 笔画** 的齿轮关掉 **调频**，回到测试页点 丨 乛。
-- **预期**：选一次后这个字排第二（第一个不变），连着选两次后排第一；关掉调频后前三个和第一次看到的一样（学到的不删，只是不用）。只有笔画还有这个开关，码表没有。
-- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`（调频的顺序、关掉调频）、Rust `a_pick_under_a_wildcard_is_not_learned_under_it`；设备上照跑。
+- **操作**：点 丨 乛，记下候选的前三个；点第三个；删光，再点 丨 乛 看候选，再点同一个字；删光，再点 丨 乛 看候选。然后点 **输入法 → 笔画** 的齿轮。
+- **预期**：选一次后这个字排第二（第一个不变），连着选两次后排第一；笔画的设置页只有「通用输入设置」一行，没有「调频」。
+- **JVM**：`cargo test` 的金样 `lib/engine-rs/parity/stroke-session`（候选的顺序）、`SettingsUatTest`（设置页）、Rust `a_pick_under_a_wildcard_is_not_learned_under_it`；设备上照跑。
 
 ### TBL-68 [P1] 笔画中间九个键的长按、上滑、角标和九键同一位置的键一样；打字时上滑选候选
 - **前提**：B0-笔画。空框。
@@ -501,3 +501,9 @@
 - **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。
 - **预期**：打之前第一页没有「甜王」，打之后第一个就是「甜王」；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
 - **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`；设备上不跑。
+
+### TBL-107 [P1] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
+- **前提**：B0-笔画。空框；用户词库里手动加「交𬌗」（读音随意）。
+- **操作**：逐字打「人」「乭」，按。；再逐字打「人」「乵」，按。。打 丿 分词 看候选，长按第一个看 **为什么排在这**。打「交」的前几笔 分词 「𬌗」的前几笔（一 乛 …）。逐字打「𬌗」「王」，再用分词打它们。
+- **预期**：「人乵」在「人乭」前面，都在词典的词前面；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出。
+- **JVM**：Rust `twenty_words_the_same_strokes_start_list_the_last_typed_first`、`of_the_same_count_the_last_typed_is_first_then_the_users_own_then_the_dictionarys`、`a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part`，真数据 `StrokeInputUatTest.aWordWithACharacterOfTwoUnitsIsRecalledBySplit`（:lib:ime-eval:uatTest）；设备上不跑。

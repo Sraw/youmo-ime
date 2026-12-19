@@ -18,8 +18,6 @@ pub const XIAOHE: &str = "Xiaohe";
 pub const MS: &str = "MS";
 pub const SHOUDAO: &str = "Shoudao";
 pub const LUAN17: &str = "Luan17";
-/// `EngineSettings.STROKE_GROUP`: 笔画's table settings.
-pub const STROKE_GROUP: &str = "Stroke";
 /// `StrokeFilter.SINGLES`.
 pub const STROKE_SINGLES: i32 = crate::stroke::FILTER_SINGLES as i32;
 
@@ -52,7 +50,7 @@ impl ModelLevel {
 pub struct TableSettings {
     pub auto_select: Option<bool>,
     pub hint: Option<bool>,
-    /// 笔画's 调频; a table's is 0.7.3's, no setting now, read for [old_order](super::learner::old_order) alone.
+    /// 0.7.3's 调频, no setting now: read for [old_order](super::learner::old_order) alone.
     pub order_by_use: Option<bool>,
     pub key_labels: Option<String>,
     /// 顶字 (`TableOptions::top_on_next`).

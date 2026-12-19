@@ -98,8 +98,7 @@ private struct InputMethodSettings: View {
                        key: Self.slips, fallback: false)
                     .disabled(!slips)
             case InputMethod.stroke:
-                Switch(title: "调频", note: "候选按你的选择排。关着时只按字词常用程度和前面打的字排",
-                       key: "Stroke/OrderPolicy", fallback: true, on: "Freq", off: "No")
+                EmptyView()
             case InputMethod.english:
                 Switch(title: "单词提示", note: "显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏",
                        key: "EnglishSuggest", fallback: true)
@@ -195,15 +194,14 @@ private struct Switch: View {
     let title: String
     let note: String
     let key: String
-    let values: (on: String, off: String)
     let before: ((Bool) -> Void)?
     @State private var value: Bool
 
-    init(title: String, note: String, key: String, fallback: Bool, on: String = "True", off: String = "False",
+    init(title: String, note: String, key: String, fallback: Bool,
          before: ((Bool) -> Void)? = nil) {
-        (self.title, self.note, self.key, self.values, self.before) = (title, note, key, (on, off), before)
+        (self.title, self.note, self.key, self.before) = (title, note, key, before)
         let set = EngineOptions.set([key], in: Shared.settings)[key]
-        _value = State(initialValue: set.map { $0 != off } ?? fallback)
+        _value = State(initialValue: set.map { $0 != "False" } ?? fallback)
     }
 
     var body: some View {
@@ -212,8 +210,7 @@ private struct Switch: View {
                 .accessibilityIdentifier(key)
                 .changed(value) { v in
                     before?(v)
-                    // a Bool to the shared table, but for one of its choices shown as a switch
-                    Shared.settings?.set(values.on == "True" ? v as Any : (v ? values.on : values.off) as Any, forKey: key)
+                    Shared.settings?.set(v, forKey: key)
                 }
         } footer: {
             Text(note)

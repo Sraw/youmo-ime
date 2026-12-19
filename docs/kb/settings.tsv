@@ -65,7 +65,6 @@ SETTING	pref:AutoSelect@engine-wubipinyin	打满码只有一个字时直接上�
 SETTING	pref:TopOnNext@engine-wubipinyin	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔拼音 › 输入	
 SETTING	pref:Hint@engine-wubipinyin	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔拼音 › 输入	
 PAGE	page:InputMethodConfig/engine-stroke	笔画		输入法	
-SETTING	pref:OrderPolicy@engine-stroke	调频	候选按你的选择排。关着时只按字词常用程度和前面打的字排	输入法 › 笔画 › 输入	
 PAGE	page:InputMethodConfig/keyboard-us	英文		输入法	
 SETTING	pref:english_keyboard@keyboard-us	键盘	屏幕上打英文用的键盘。实体键盘仍按字母打。	输入法 › 英文	
 VALUE	value:english_keyboard=Full@keyboard-us	全键盘		输入法 › 英文 › 键盘	

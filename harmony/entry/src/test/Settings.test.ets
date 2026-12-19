@@ -1,6 +1,6 @@
 import {
   ABBREVIATIONS, addable, AUX_CODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
-  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, removed, storedAs, STROKE_ORDER,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, optionIn, removed, storedAs,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -247,7 +247,6 @@ export default function settingsTest() {
       const set: Map<string, preferences.ValueType> = new Map([['engine/Wubi/KeyLabels', 'Roots'], ['engine/Cangjie/KeyLabels', 'None']]);
       expect(JSON.stringify(settingsOf(set).options)).assertEqual('[["Wubi/KeyLabels","Roots"],["Cangjie/KeyLabels","None"]]');
       expect(addable(['engine-pinyin'])[0]).assertEqual('engine-wubi');
-      expect(STROKE_ORDER.values[0]).assertEqual('Freq');
     });
 
     it('top_on_next_follows_auto_select_until_kept_apart', 0, () => {

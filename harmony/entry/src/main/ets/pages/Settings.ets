@@ -22,7 +22,7 @@ import {
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
-  PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
+  PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
 import { Restores } from '../common/Restores';
@@ -806,11 +806,6 @@ struct SettingsPage {
         ForEach(TABLE_SETTINGS.filter((t: TableSettings) => this.s.methods.includes(t.im)), (t: TableSettings) => {
           this.tableRows(t, this.s.options)
         }, (t: TableSettings) => `${t.im} ${this.refused} ${this.wubi98} ${JSON.stringify(this.s.options)}`)
-        if (this.s.methods.includes(STROKE)) {
-          this.section('笔画')
-          this.switchRow('调频', '候选按你的选择排。关着时只按字词常用程度和前面打的字排', storedAs(STROKE_ORDER),
-            optionIn(this.s.options, STROKE_ORDER) !== 'No', 'Freq', 'No')
-        }
         if (this.s.methods.includes(ENGLISH)) {
           this.section('英文')
           this.optionSwitch('单词提示', '显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏', ENGLISH_SUGGEST,

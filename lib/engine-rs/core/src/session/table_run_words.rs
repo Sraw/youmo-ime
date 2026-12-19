@@ -176,7 +176,7 @@ pub fn recalled(chars: &[Text], ends: &[usize]) -> Vec<Text> {
     out.split_off(out.len().saturating_sub(RECALLED))
 }
 
-// the model's words as character ranges; none where an end is inside a character
+// the model's words as character ranges; a character past the BMP the model lacks comes in two halves, one here
 fn ranges(chars: &[Text], ends: &[usize]) -> Vec<(usize, usize)> {
     let mut at = Vec::with_capacity(chars.len() + 1);
     let mut offset = 0;
@@ -186,12 +186,8 @@ fn ranges(chars: &[Text], ends: &[usize]) -> Vec<(usize, usize)> {
     }
     at.push(offset);
     let index = |o: usize| at.iter().position(|&a| a == o);
-    let mut words: Vec<(usize, usize)> = Vec::new();
-    for w in ends.windows(2) {
-        let (Some(a), Some(b)) = (index(w[0]), index(w[1])) else { return Vec::new() };
-        words.push((a, b));
-    }
-    words
+    let ends: Vec<usize> = ends.iter().filter_map(|&o| index(o)).collect();
+    ends.windows(2).map(|w| (w[0], w[1])).collect()
 }
 
 #[cfg(test)]
@@ -226,6 +222,8 @@ mod tests {
         assert_eq!(recalls("中国甜王记食坊", &[0, 2, 3, 4, 5, 6, 7]), ["甜王记食坊"]);
         assert_eq!(recalls("甜王中国李四吃饭张五", &[0, 1, 2, 4, 5, 6, 8, 9, 10]), ["李四", "张五"]);
         assert_eq!(recalls("中国𬌗王", &[0, 2, 5]), ["𬌗王"]);
+        // the model's halves of one it lacks
+        assert_eq!(recalls("中国𬌗王", &[0, 2, 3, 4, 5]), ["𬌗王"]);
         assert!(recalls("我的了", &[0, 1, 2, 3]).is_empty() && recalls("三四", &[0, 1, 2]).is_empty());
     }
 

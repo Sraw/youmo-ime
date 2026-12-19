@@ -8,6 +8,7 @@ use super::words::MAX_LENGTH;
 use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, TextSink, TextTo, java_compare};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, char_readings_of};
+use crate::learn::habit_ranker::Tier;
 use crate::learn::keyed_rows::{self, Pick};
 use crate::learn::{Code, Commit, Habits, Row, Word};
 use crate::session::field_journal::Record;
@@ -39,15 +40,12 @@ const SPACE_PICK_AFTER_MS: i64 = 300;
 #[derive(Clone, Copy, Debug)]
 pub struct StrokeOptions {
     pub page_size: usize,
-    /// 调频: the strokes' candidates by use, as a table's 重码.
-    pub order_by_use: bool,
-    /// 记住逐字打出的词.
     pub space_picks_prediction: bool,
 }
 
 impl Default for StrokeOptions {
     fn default() -> Self {
-        StrokeOptions { page_size: 5, order_by_use: true, space_picks_prediction: false }
+        StrokeOptions { page_size: 5, space_picks_prediction: false }
     }
 }
 
@@ -378,7 +376,6 @@ impl<'d> StrokeSession<'d> {
         let learned = Learned {
             habits,
             kind: &self.p.kind,
-            order_by_use: self.p.options.order_by_use,
             blocked_under: self.p.blocked_under.as_deref().unwrap_or(&by_habits),
             held: &*self.p.held,
             user: self.user.as_ref().map(|u| &u.model),
@@ -878,7 +875,23 @@ impl Session for StrokeSession<'_> {
             return None;
         }
         let demoted = self.demoted(&item.text);
-        table_habit_order::why(self.habits(), &self.code(), &item.text, self.ranks.get(&item.text), false, demoted)
+        let (h, code) = (self.habits(), self.code());
+        let why = table_habit_order::why(h, &code, &item.text, self.ranks.get(&item.text), false, demoted);
+        if demoted || why.as_ref().is_some_and(|w| w.tier != Some(Tier::Dictionary)) {
+            return why;
+        }
+        let own = |t: &Text| {
+            self.own.borrow().by.get(code_point_count(t)).is_some_and(|w| w.iter().flatten().any(|o| o == t))
+        };
+        // the order knows uses under these strokes alone: a word listed for being typed or the user's says so
+        let tier = if h.typed_whole(code_point_count(&item.text)).contains(&item.text) {
+            Tier::Alone
+        } else if own(&item.text) {
+            Tier::Mine
+        } else {
+            return why;
+        };
+        Some(Why { tier: Some(tier), code: Some(code), ..Why::default() })
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
@@ -916,7 +929,6 @@ impl Session for StrokeSession<'_> {
 struct Learned<'a, 'd> {
     habits: &'a dyn Habits,
     kind: &'a [u16],
-    order_by_use: bool,
     blocked_under: &'a dyn Fn(&Code) -> HashSet<Text>,
     held: &'a dyn Fn(&[u16]) -> bool,
     user: Option<&'a UserModel<'d>>,
@@ -967,8 +979,7 @@ impl StrokeUser for Learned<'_, '_> {
         if let Some(words) = own.by.get(n).and_then(Option::as_ref) {
             return words.clone();
         }
-        // 分词 matches a word a UTF-16 unit a part: one with a character past the BMP is none here
-        let fits = |t: &Text| t.len() == n && !t.iter().any(|&c| (0xD800..0xE000).contains(&c));
+        let fits = |t: &Text| code_point_count(t) == n;
         let mut words: Vec<(Entry, f32)> = user.own_words().into_iter().filter(|(e, _)| fits(&e.text)).collect();
         words.sort_by(|a, b| java_compare(b.1, a.1));
         let mut seen = HashSet::new();
@@ -1000,17 +1011,9 @@ impl StrokeUser for Learned<'_, '_> {
         let code = self.code(pattern);
         let mut order: Vec<usize> = (0..texts.len()).collect();
         let text = |i: usize| texts[i].clone();
-        if self.order_by_use
-            && let Some((placed, r)) = table_habit_order::order(
-                self.habits,
-                &code,
-                &[],
-                false,
-                &order,
-                texts.len().min(RERANKED),
-                &|_| true,
-                &text,
-            )
+        let reach = texts.len().min(RERANKED);
+        if let Some((placed, r)) =
+            table_habit_order::order(self.habits, &code, &[], false, &order, reach, &|_| true, &text)
         {
             order = placed;
             *self.ranks.borrow_mut() = Some(r);
