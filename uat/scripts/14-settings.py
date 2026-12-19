@@ -996,6 +996,7 @@ case("ST-78", needs="manual:要在 API 31+ 上换壁纸改系统取色，看键�
 case("ST-79", needs="manual:要另做一个只给九键回车键换图片的主题包")(lambda d: None)
 case("ST-80", needs="manual:主题制作网页；在电脑浏览器上手工跑（看 SVG 图标的位置）")(lambda d: None)
 case("ST-81", needs="manual:主题制作网页；在电脑浏览器上手工跑（关页重开、两个标签页的草稿）")(lambda d: None)
+case("ST-390", needs="manual:主题制作网页；在电脑浏览器上手工跑（空格上显示什么）")(lambda d: None)
 case("ST-69", needs="manual:要真麦克风说话，用过语音后再导入语音包")(lambda d: None)
 case("ST-70", needs="manual:按键字符里选中一项左移、删除，看轮廓和删掉的是哪个")(lambda d: None)
 case("ST-73", needs="manual:要从制作页导出动效示例主题「薄荷（动效）」，按键的缩放、下沉、渐隐要人眼看")(lambda d: None)
