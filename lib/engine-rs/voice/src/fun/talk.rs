@@ -373,16 +373,16 @@ impl FunTalk {
     }
 
     /// Released: the capture's audio all in.
+    pub fn released(&self) -> bool {
+        self.released_at >= 0
+    }
+
     /// Something said before sample [to] is not recognized yet.
     pub fn behind(&self, to: i64) -> bool {
         let c = &self.cutter;
         let unread =
             |p: &FunPart| !p.is_final && c.blocks[p.block].whole.is_none() && (p.ended() || self.ticked_to < to);
         c.speech_from.is_some_and(|s| s < to) || c.parts.iter().any(|p| p.from < to && unread(p))
-    }
-
-    pub fn released(&self) -> bool {
-        self.released_at >= 0
     }
 
     pub fn calibration_after(&self) -> CalibrationState {

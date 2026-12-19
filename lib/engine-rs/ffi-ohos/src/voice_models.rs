@@ -823,8 +823,11 @@ impl Loader for PackLoader {
         let (recognizer, fun): (_, Option<Box<dyn Fun>>) = match pack.engine {
             Engine::Base => {
                 let door = door().map_err(|_| Failure::NoModel)?;
-                // onnxruntime's pool threads, if any, ask for the voice's QoS as they start
-                // SAFETY: the hook is read as the recognizer loaded next makes its threads; 测速's sets its own
+                // onnxruntime's pool threads, if any, ask for the voice's QoS as they start. At THREADS (1) it makes none, so
+                // the hook is never called for a talk's recognizer.
+                // SAFETY: the hook is a function pointer, stored atomically (sherpa-onnx's session.cc) and read once as each
+                // session is made; 测速 setting its own meanwhile (no room here keeps them apart) changes only whether its
+                // own helpers or ours ask for the QoS, never what a thread runs
                 unsafe { (door.sherpa_on_thread_start)(Some(crate::voice_thread_busy)) };
                 let r = Self::base(&dir, THREADS);
                 unsafe { (door.sherpa_on_thread_start)(None) };
