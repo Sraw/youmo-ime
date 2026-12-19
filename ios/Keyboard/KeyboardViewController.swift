@@ -138,10 +138,12 @@ final class KeyboardViewController: UIInputViewController {
             self?.notices.touched(down)
         }
         bar.switchKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-        keys.syllablePicked = { [weak self] i, id in
+        let syllablePicked = { [weak self] (i: Int, id: Int32) in
             guard let k = syllableKey(index: Int32(i), id: id) else { return }
             self?.turn.run(.key) { self?.press(KeyPress(name: k)) }
         }
+        keys.syllablePicked = syllablePicked
+        bar.syllables.picked = syllablePicked
         rows.addArrangedSubview(keys)
         keys.roomAbove = 44 + KeyboardSizing.barTop
         keys.barLook = { [weak self] colors, ground in
@@ -864,6 +866,7 @@ final class KeyboardViewController: UIInputViewController {
             if key == "backspace" { backspaceField() }
             if key == "enter" { write(fieldEnter(text: "\n", seen: around)) }
         }
+        bar.holdsSyllables = keys.rowSyllables
         bar.show(r)
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem

@@ -34,10 +34,15 @@ pub const STRIP_DP: i32 = 32;
 /// The thin row floating looked like a slit.
 pub const FLOAT_DP: i32 = 24;
 
-/// The 14 and 18 keys, and 双拼's and 注音's nine keys; pinyin's nine keys show syllables in the column.
+/// The 14 and 18 keys, 乱序17's, and 双拼's and 注音's nine keys; pinyin's nine keys show syllables in the column.
 pub fn shows_strip(layout: Layout) -> bool {
-    use Layout::{Pinyin14, Pinyin18, Shuangpin14, Shuangpin18, ShuangpinNine, ZhuyinNine};
-    matches!(layout, Pinyin14 | Pinyin18 | Shuangpin14 | Shuangpin18 | ShuangpinNine | ZhuyinNine)
+    use Layout::{Pinyin14, Pinyin18, Shuangpin14, Shuangpin17, Shuangpin18, ShuangpinNine, ZhuyinNine};
+    matches!(layout, Pinyin14 | Pinyin18 | Shuangpin14 | Shuangpin18 | Shuangpin17 | ShuangpinNine | ZhuyinNine)
+}
+
+/// The keyboards with the syllables beside the code: 双拼's nine keys have them in their column, 注音's have none.
+pub fn holds_syllables(layout: Layout) -> bool {
+    shows_strip(layout) && !matches!(layout, Layout::ShuangpinNine | Layout::ZhuyinNine)
 }
 
 /// None when it `floats` over the app.

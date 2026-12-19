@@ -88,6 +88,13 @@ pub fn code_strip_dp(shown: String) -> i32 {
     boards::code_strip_dp(&shown)
 }
 
+/// The dp of the code's strip over the app where the syllables are beside the code, over the keyboard [shown]
+/// (boardShown's); 0 where they are not in the row.
+#[napi(catch_unwind)]
+pub fn syllable_strip_dp(shown: String) -> i32 {
+    boards::syllable_strip_dp(&shown)
+}
+
 /// `code_row::tap_at`: a tap at UTF-16 [offset] of the row (aux, then the code with its cursor drawn); [cursor] -1 for
 /// none. The code point the cursor goes before, for `moveCursor`.
 #[napi(catch_unwind)]

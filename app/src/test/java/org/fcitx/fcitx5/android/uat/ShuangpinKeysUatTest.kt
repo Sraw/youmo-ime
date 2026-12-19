@@ -14,10 +14,12 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.InputMethodEntry
+import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.preedit.SyllableStrip
@@ -54,9 +56,11 @@ class ShuangpinKeysUatTest {
         EngineState.syllablesState.value = EngineState.SyllableState()
     }
 
-    private fun KeyboardHarness.typedWo() {
-        emit(HostEvent.InputPanel(FormattedText(arrayOf("wo"), intArrayOf(0), 2), FormattedText.Empty, FormattedText.Empty))
-        EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, composing = true, syllables = listOf("wo", "w"), id = 1)
+    private fun KeyboardHarness.typedWo() = typed("wo", "wo", "w")
+
+    private fun KeyboardHarness.typed(code: String, vararg syllables: String) {
+        emit(HostEvent.InputPanel(FormattedText(arrayOf(code), intArrayOf(0), code.length), FormattedText.Empty, FormattedText.Empty))
+        EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.SHUANGPIN, composing = true, syllables = syllables.toList(), id = 1)
         idle()
     }
 
@@ -92,6 +96,38 @@ class ShuangpinKeysUatTest {
         val shown = (0 until column.childCount).map { column.getChildAt(it) as TextView }.filter { it.isVisible }.map { it.text.toString() }
         assertEquals(listOf("wo", "w"), shown)
         h.captureBoard("ShuangpinKeysUatTest/nine_wo", h.inputView)
+    }
+
+    @Test
+    @Uat("SP-101")
+    fun luan17sRowOffersTheSyllablesAndATapSendsTheOneDrawn() {
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        val h = harness(ShuangpinKeyboard.Full)
+        assertTrue(h.texts().toString(), "HP" in h.texts())
+        h.typed("hua", "hua", "pa", "h", "p", "H", "P")
+        val strip = h.strip()
+        assertTrue(strip.isVisible)
+        assertEquals(listOf("hua", "pa", "h", "p", "H", "P"), h.texts(strip))
+        h.api.calls.clear()
+        h.tap((strip.getChildAt(0) as ViewGroup).getChildAt(1))
+        val sent = h.api.calls.filter { "sym=" in it }
+        assertTrue("$sent", sent.size == 1 && "sym=${UNICODE + Keyboard.syllableKey(1, 1).code}," in sent.single())
+        h.captureBoard("ShuangpinKeysUatTest/luan17", h.inputView)
+    }
+
+    // the row in the keyboard is 14 dp taller for it: the keyboard grows, its keys do not shrink
+    @Test
+    @Uat("SP-107")
+    @Config(qualifiers = "w320dp-h569dp-port-xhdpi")
+    fun luan17sKeysKeepTheirSizeUnderTheTallerRowOnANarrowPhone() {
+        val h = harness(ShuangpinKeyboard.Full)
+        fun key(label: String) = h.relayout().let { h.key(label).bounds.let { it.width() to it.height() } }
+        val dp = h.service.resources.displayMetrics.density
+        val full = key("q").second
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        h.start()
+        val (width, height) = key("HP")
+        assertTrue("$width by $height, the 26 keys' $full", height >= full - 1 && width / dp >= 40 && height / dp >= 40)
     }
 
     @Test

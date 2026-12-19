@@ -152,7 +152,7 @@ pub fn pack(path: &str) -> Result<WordPack> {
 fn segmenter<'k>(keys: &'k Keys<'static>) -> &'k dyn Segmenter {
     match keys {
         Keys::Plain(s) => s.as_ref(),
-        Keys::Keyed(k) => k.as_ref(),
+        Keys::Keyed(k) | Keys::Pinned(k) => k.as_ref(),
     }
 }
 
