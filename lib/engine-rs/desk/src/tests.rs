@@ -1434,6 +1434,17 @@ fn a_terminals_marks_are_half_width_and_another_programs_are_not() {
 }
 
 #[test]
+fn a_word_picked_in_a_terminal_stays_where_it_was() {
+    let mut r = Room::new("terminal-picks");
+    r.shown(1, told(1, false, false));
+    r.desk.told_program(1, r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe");
+    let before = r.typed(1, "ni").candidates;
+    let third = before[2].clone();
+    r.press(1, '3' as i32, 0, false);
+    assert_eq!(r.typed(1, "ni").candidates[2], third);
+}
+
+#[test]
 fn nothing_is_learned_in_a_terminal() {
     let mut r = Room::new("terminal-learns");
     r.shown(1, told(1, false, false));
