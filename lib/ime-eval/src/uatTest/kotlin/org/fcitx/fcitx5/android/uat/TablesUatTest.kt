@@ -281,9 +281,9 @@ class TablesUatTest {
 
     @Test
     @Uat("TBL-58")
-    fun withOrderByUseOffTheUsersWordOnAnOnlyCodeStaysSecond() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+    fun theUsersWordOnAnOnlyCodeRisesByPicksAndTheNextKeyTopsIt() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
         assertTrue(engines.addWord("鲸园", "jing yuan"))
-        repeat(3) {
+        repeat(2) {
             focus("")
             type("qglf")
             pick("鲸园")
@@ -291,17 +291,16 @@ class TablesUatTest {
         }
         focus("")
         type("qglf")
-        expectStart("昏天黑地", "鲸园")
-        // the next code's first key tops the table's own
+        expectStart("鲸园", "昏天黑地")
+        // the next code's first key tops the first, the user's word now
         type("q")
-        expectText("昏天黑地")
+        expectText("鲸园")
         expectPreedit("q")
     }
 
     @Test
     @Uat("TBL-60")
-    fun withOrderByUseALongerWordPickedUnderAPrefixComesFirstThere() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
-        wubi(TableSettings(orderByUse = true))
+    fun aLongerWordPickedUnderAPrefixComesFirstThere() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
         assertTrue(engines.addWord("鲸园", "jing yuan"))
         type("qgl")
         val before = candidates.indexOf("鲸园")
@@ -312,16 +311,11 @@ class TablesUatTest {
         }
         assertTrue("鲸园 at $before", before > 0)
         expectFirst("鲸园")
-        // off, the table's order: 鲸园 by its code's length again
-        focus("")
-        wubi(TableSettings(orderByUse = false))
-        type("qgl")
-        assertEquals(before, candidates.indexOf("鲸园"))
     }
 
     @Test
     @Uat("TBL-14")
-    fun noOrderByUseOnANewInstall() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+    fun aNewInstallOrdersByPicks() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
         type("fghy")
         expectStart("雨", "寸", "圷")
         repeat(2) {
@@ -329,7 +323,8 @@ class TablesUatTest {
             commit("。")
             type("fghy")
         }
-        expectStart("雨", "寸", "圷")
+        // picked twice in a row: first, as in pinyin (no 调频 switch any more)
+        expectStart("寸", "雨", "圷")
     }
 
     @Test

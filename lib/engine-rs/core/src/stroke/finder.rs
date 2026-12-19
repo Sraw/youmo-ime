@@ -77,6 +77,8 @@ const COMPOSED_MAX: usize = 10;
 const COMPOSED_LOOKED: usize = 5_000;
 // where a character of just the strokes typed goes, if not already above
 const WHOLE_PLACES: [usize; 2] = [1, 2];
+// the fewest strokes of each part for a new word of whole characters to go second (`of_wholes`).
+const WHOLE_WORD_STROKES: usize = 3;
 // PinyinSession's RECENT: the text before a session keeps
 const RECENT: usize = 128;
 
@@ -204,6 +206,9 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             typed.iter().skip(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
+            // one the dictionary lacks, of each part's character of just its strokes (日'王): second, as such a
+            // character is among characters, not past hundreds of the dictionary's or past a full list not at all
+            let new_whole = self.of_wholes(&parts).filter(|w| !texts.contains(w) && ok(w));
             // past a full list they would never be turned to; past the buckets' length the splits are too many to weigh
             if dictionary.len() < MAX_FOUND && parts.len() <= BUCKETED {
                 for t in self.composed(&parts, &texts, previous, &ok) {
@@ -218,8 +223,12 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
                 .filter(|t| !texts.contains(t) && self.words.matches(t, &parts) && ok(t))
                 .collect();
             kept.iter().for_each(|t| texts.add(t));
-            listed =
-                self.by_habit(pattern, texts.texts).into_iter().map(|text| Found { text, partial: false }).collect();
+            let mut texts = texts.texts;
+            if let Some(w) = new_whole {
+                texts.retain(|t| *t != w);
+                texts.insert(texts.len().min(WHOLE_PLACES[0]), w);
+            }
+            listed = self.by_habit(pattern, texts).into_iter().map(|text| Found { text, partial: false }).collect();
         }
         // then the first character alone, the rest still typed after it
         let first = &parts[0];
@@ -232,6 +241,23 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             );
         }
         listed
+    }
+
+    // each part's likeliest character of just its strokes, none under a wildcard; a part of fewer than
+    // [WHOLE_WORD_STROKES] is likelier a character's start (能不能 as znsz'h'znsz) than all of one
+    fn of_wholes(&self, parts: &[Vec<u16>]) -> Option<Vec<u16>> {
+        if parts.iter().any(|p| p.len() < WHOLE_WORD_STROKES || p.contains(&StrokeKeys::WILDCARD)) {
+            return None;
+        }
+        let mut word = Vec::new();
+        for p in parts {
+            let c = self.index.whole(p, 1).into_iter().next()?;
+            if self.user.held(&c) || self.user.blocks_text(&c) {
+                return None;
+            }
+            word.extend(c);
+        }
+        Some(word)
     }
 
     // `composed`: what the dictionary has not whole (能不能), as the sentence model likes it after the text before

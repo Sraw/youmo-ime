@@ -265,6 +265,22 @@ fn a_word_typed_split_the_dictionary_lacks_is_the_users_at_its_first_commit_pick
 }
 
 #[test]
+fn a_new_word_of_each_parts_whole_character_is_second_ahead_of_the_rest_of_the_dictionarys() {
+    let typist = Typist::new();
+    let mut d = Drawing::with(&typist, |p| {
+        let m = &typist.model;
+        let orders =
+            [("pnh", "乵"), ("ps", "人"), ("szh", "交"), ("nzhh", "亵"), ("nzhs", "亁"), ("hh", "乭"), ("nzh", "丶")];
+        let strokes = strokes(&orders, char_score(m.data, m.index));
+        p.strokes = Some((Rc::new(StrokeIndex::new(strokes)), Rc::new(StrokeWords::of(strokes, m.data, m.index))));
+    });
+    // 乵 is just pnh, 丶 just nzh; the dictionary's 乵亵 乵亁 start so
+    assert_eq!(d.listed("pnh'nzh")[..3], ["乵亵", "乵丶", "乵亁"]);
+    // a part of fewer strokes is likelier the start of a character than all of one: composed as before, after
+    assert_eq!(d.listed("pnh'n")[..3], ["乵亵", "乵亁", "乵丶"]);
+}
+
+#[test]
 fn a_split_word_made_the_users_is_not_once_its_commit_is_deleted() {
     let typist = Typist::new();
     let mut d = Drawing::new(&typist);

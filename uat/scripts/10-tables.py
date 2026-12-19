@@ -110,12 +110,9 @@ def tbl47a(d):
     return f"框里「{got}」"
 
 
-def jing_yuan(d, order_by_use=None):
-    """鲸园 added by hand, 五笔 on the test page (调频 set first when given)"""
+def jing_yuan(d):
+    """鲸园 added by hand, 五笔 on the test page"""
     add_im(d, "五笔")
-    if order_by_use is not None:
-        gear(d, "五笔")
-        d.switch("调频", order_by_use)
     script("13-words").add_word(d, "鲸园", "jing yuan")
     on_page(d, "五笔")
 
@@ -145,7 +142,7 @@ def tbl12(d):
 
 @case("TBL-57", base="B0-设置", mutates=True)
 def tbl57(d):
-    jing_yuan(d, order_by_use=True)
+    jing_yuan(d)
     seen = []
     for text in ("鲸园", "鲸园", "昏天黑地", "昏天黑地"):
         qglf(d)
@@ -163,19 +160,19 @@ def tbl57(d):
 
 @case("TBL-58", base="B0-设置", mutates=True)
 def tbl58(d):
-    jing_yuan(d, order_by_use=False)
-    for _ in range(3):
+    jing_yuan(d)
+    for _ in range(2):
         qglf(d)
         d.pick("鲸园")
         d.expect_field("鲸园")
         d.clear()
     c = qglf(d)
     d.type("q")
-    d.expect_field("昏天黑地")
+    d.expect_field("鲸园")
     p = d.preedit()
-    d.shot("kb", "调频关：选三次后 qglf 仍是昏天黑地在前；q 把它顶上屏")
-    check(c[:2] == ["昏天黑地", "鲸园"] and p == "q", f"qglf {c[:4]}，编码栏「{p}」")
-    return f"qglf {c[:2]}，打 q 上屏「昏天黑地」"
+    d.shot("kb", "选两次后 qglf 是鲸园在前；q 把它顶上屏")
+    check(c[:2] == ["鲸园", "昏天黑地"] and p == "q", f"qglf {c[:4]}，编码栏「{p}」")
+    return f"qglf {c[:2]}，打 q 上屏「鲸园」"
 
 
 @case("TBL-59", base="B0-五笔", mutates="learn", clean=True)
