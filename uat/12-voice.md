@@ -606,8 +606,8 @@
 ### VO-89 [P1] 鸿蒙：加载中停下再点、增强语音连着说两次
 - **前提**：鸿蒙，增强语音包，允许了麦克风；键盘刚起来（模型还没加载过，或上次说话已过 1 分钟以上）。
 - **操作**：按住空格，「加载中…」时上滑松手取消，马上点 🎤，说「今天天气很好」，还在「加载中…」就点盖层；出字后不到一分钟再点 🎤 说「我们走吧」，显示出来后点盖层。过一分钟以上（模型放掉了）再来一遍：「加载中…」时说完，一变成「正在听…」就马上点盖层。
-- **预期**：点盖层后写「识别中…」，盖层留到模型读进来、这句识别完才收起，不提示「没有听清」；模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢；刚变成「正在听…」就点的那句也完整上屏。
-- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`a_tap_just_after_the_models_are_in_types_what_was_recorded_before`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
+- **预期**：点盖层后写「识别中…」，盖层留到模型读进来、这句识别完才收起，不提示「没有听清」；模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢；刚变成「正在听…」就点的那句也完整上屏。点了以后 15 秒模型还没读进来（不是在等测速收尾，那种见 VO-93），提示「语音模型载入失败」，不是「没有听清」。
+- **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`a_tap_before_the_models_are_in_types_what_was_recorded`、`a_tap_just_after_the_models_are_in_types_what_was_recorded_before`、`a_tap_before_the_models_fail_to_load_says_they_did`、`the_tap_ends_a_talk_as_android_does`、youmo-voice `voice/tests/run.rs` 的 `the_models_never_coming_in_give_up_after_15_s`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
 
 ### VO-91 [P1] 鸿蒙：上次识别写最近一次说话的时间和用时
 - **前提**：鸿蒙，有语音包、允许了麦克风、有数据组。

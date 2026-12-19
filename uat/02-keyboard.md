@@ -1189,8 +1189,9 @@
 ### KB-391 [P1] 快捷命令：拆字
 - **前提**：B0，拼音全键盘；空格的下滑设成 **拆字**。
 - **操作**：下滑空格，打 niuniuniu；清空，下滑空格后马上按 n；清空，打 ni 后下滑空格；拼音换成九键，下滑空格再按 648648648；换成五笔，下滑空格；**通用输入** 里关掉 **拆字** 再在拼音上滑一次。
-- **预期**：全键盘编码行出 `u`，接着打出「犇」；马上按的 n 排在 u 后面（`un`）；打着 ni 时先上屏首选再出 `u`；九键编码行出 `U`，出「犇」；五笔上、关掉拆字后什么都不打，打着的也不上屏，键盘上方提示「这里不能拆字」。网址、邮箱框里拼音下照样出 `u`（鸿蒙 App 自己的邮箱框先用英文，切回拼音后一样）。
+- **预期**：全键盘编码行出 `u`，接着打出「犇」；马上按的 n 排在 u 后面（`un`）；打着 ni 时先上屏首选再出 `u`；九键编码行出 `U`，出「犇」；五笔上、关掉拆字后什么都不打，打着的也不上屏，键盘上方提示「这里不能拆字」。网址、邮箱框里拼音下照样出 `u`（鸿蒙 App 自己的邮箱框先用英文，切回拼音后一样）；在这两种框里打着 baidu 时下滑空格，先上屏的是字母 `baidu`，不是「百度」，快速输入、剪贴板、全选、移光标这些命令也一样（鸿蒙 0.7.3 上屏的是「百度」）。
 - **JVM**：`ToolbarCommandsHostTest.chaiziTypesUOnFullPinyinWhatIsTypedInFirst`、`chaiziSaysWhereNothingOpensIt`、`chaiziOffInTheSettingsIsSaid`、`aKeyPressedStraightAfterChaiziComesAfterItsLetter`、`chaiziWorksInAnEmailField`；Rust `the_chaizi_command_types_what_opens_it_on_each_keyboard`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.chaiziInAnAddressNotInANumber、addressesKeepTheLettersUnderCommands（网址、邮箱框里打着 baidu，十二种命令逐个做，框里都是 `baidu`；普通框是「百度」）。
 
 ### KB-392 [P1] 快捷命令：候选词注音、手写、悬浮键盘、全角、中英文标点
 - **前提**：B0，拼音全键盘；q、e、r、t 的上滑依次设成候选词注音、悬浮键盘、全角、中英文标点，w 的上滑和逗号键的上滑都设成手写；候选词注音设成 **注音符号**。

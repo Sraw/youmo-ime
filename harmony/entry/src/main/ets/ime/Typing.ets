@@ -2608,10 +2608,10 @@ export class Typing {
     }
   }
 
-  /** What is typed put in as its first candidate. */
+  /** What is typed put in as its first candidate, in an address's field as its letters. */
   static commitFirst(): void {
     const engine = Typing.shownBy();
-    if (engine !== undefined) {
+    if (engine !== undefined && !Typing.leaveAsTyped(engine)) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
   }
@@ -2866,10 +2866,10 @@ export class Typing {
       return 'none';
     }
     Typing.hush();
-    // PendingInputPolicy: what is typed goes in as its first candidate first, the rest dropped
+    // PendingInputPolicy: what is typed goes in first, the rest dropped
     const engine = Typing.shownBy();
-    if (engine !== undefined && Typing.composing() && !Typing.leaveAsTyped(engine)) {
-      Typing.run('', () => engine.commitFirst(Typing.learns()));
+    if (Typing.composing()) {
+      Typing.commitFirst();
     }
     let written: Wrote;
     if (replacing.length > 0) {
@@ -2917,10 +2917,10 @@ export class Typing {
     return true;
   }
 
-  // what is typed goes in as its first candidate, as before any panel
-  private static finish(engine: Engine): void {
+  // what is typed goes in first, as before any panel
+  private static finish(): void {
     if (Typing.composing()) {
-      Typing.run('', () => engine.commitFirst(Typing.learns()));
+      Typing.commitFirst();
     }
     Typing.clear();
     Typing.tellField(false);
@@ -2934,7 +2934,7 @@ export class Typing {
       return;
     }
     Typing.hush();
-    Typing.finish(engine);
+    Typing.finish();
     Typing.run('', () => engine.quickPhrase(phrases, Typing.learns()));
     if (phrases.unread()) {
       Typing.tell('自己的快速输入这次没读出，过一会儿再打开');
@@ -2948,7 +2948,7 @@ export class Typing {
       return;
     }
     Typing.hush();
-    Typing.finish(engine);
+    Typing.finish();
     Typing.run('', () => engine.unicode(Typing.learns()));
   }
 
@@ -2987,9 +2987,8 @@ export class Typing {
       return;
     }
     Typing.hush();
-    const engine = Typing.shownBy();
-    if (engine !== undefined) {
-      Typing.finish(engine);
+    if (Typing.shownBy() !== undefined) {
+      Typing.finish();
     }
     Typing.shown.clipboard = true;
   }

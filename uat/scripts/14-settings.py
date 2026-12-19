@@ -3803,10 +3803,11 @@ def _harmony_setting(d, key):
     """the app's 设置 page scrolled to settings-<key>: its attributes and the texts of its row"""
     d._back_home()
     d._open_settings(key)
+    bottom = int(re.findall(r"-?\d+", d.hdc.layout().get("attributes", {}).get("bounds", "[0,0][0,0]"))[3])
     for _ in range(16):
         # a row just in view is under the gesture bar, where a tap is the system's
         node = d._node(f"settings-{key}")
-        if node and _middle(node["bounds"])[1] < 2500:
+        if node and _middle(node["bounds"])[1] < bottom * 0.93:
             break
         d.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
         time.sleep(0.6)
