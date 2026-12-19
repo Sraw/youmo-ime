@@ -302,6 +302,10 @@ input method types on: u on full pinyin's, 双拼's U, or a grouped keyboard's c
 `toolbar::reading_flipped`, the style turned off kept in `candidate_reading_last`. What a platform has not (`touch_door::DONE`, `scene::DONE`: HarmonyOS's IME Kit undoes nothing)
 is not offered there (`offered_here`) and does nothing, the line kept (the iOS and HarmonyOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
 unknown (from 0.8.0; 0.7.3 drops it as it saves) till that way of the key is set (a dialog's OK writes the ways changed alone) or the key reset, and a key renamed takes it along; the pet's and the scroll lists' stores always have.
+Every platform's command pickers (a way's, a scroll list's 加命令…) list the commands under the board crate's `shortcut::Group`s
+(编辑, 光标与选择, 面板, 输入法与键盘, 开关, 笔画; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
+keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
+HarmonyOS's `SwipePageDoor.commandGroups`. The pet's picker keeps its own order (`pet_stores::offered`).
 
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,
@@ -480,6 +484,10 @@ SceneTouch's Pointer), so typing done Shift is back as it was left. A tap that w
 lifted on 分词 is 分词's too, only where the scene shows the `apostrophe` key: a theme's or user's qwerty without it keeps
 its Shift Shift (drawn, read, tapped, locked and swiped as ever). 快速输入 run from a shortcut or menu
 (`KeyShortcutRunner`) commits what is typed first, as 符's long press does, so its keyword never starts on pinyin.
+快速输入 shown as a list (`QuickPhraseListWindow`; iOS's and HarmonyOS's `QuickListPanel`) has a row of folder tabs
+where the user's entries are in more than one folder: the host's `quick_list_folders` (none while a key is typed) and
+`quick_list_rows(folder)`, the candidates of a folder's entries and ＋添加, which a tap and a long press go by. ＋添加 in a
+folder opens the editor in it, as the settings page's ＋ does (`HostApi.quickListShown`, HarmonyOS's `Typing.quickListFolder`).
 The keyboard's height (0.6.1, 061-landscape-height): upright the level's percent of the screen's height; 横屏 four rows
 of the level's dp (`KeyboardSizes.heightPx`, `KeyboardHeightLevels.landscapeRowDp`: a phone's 34/41/48/54/59, a large
 screen's 48/52/56/60/64, a value between two levels between their rows), a large screen one whose display's short

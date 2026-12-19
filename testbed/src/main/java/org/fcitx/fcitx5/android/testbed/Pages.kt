@@ -17,6 +17,7 @@ import android.text.InputFilter
 import android.text.InputType
 import android.text.TextWatcher
 import android.view.Gravity
+import android.view.KeyEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
@@ -404,6 +405,20 @@ object Pages {
         button("「发送」被遮挡时不接触摸（filterTouchesWhenObscured）：关") {
             send.filterTouchesWhenObscured = !send.filterTouchesWhenObscured
             it.text = "「发送」被遮挡时不接触摸（filterTouchesWhenObscured）：${if (send.filterTouchesWhenObscured) "开" else "关"}"
+        }
+        // a multi-line EditText adds IME_FLAG_NO_ENTER_ACTION itself: Send declared, Return a new line, as the SMS apps
+        field("chat_lines_send", "多行聊天框，声明了发送（actionSend，回车换行）", TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE, EditorInfo.IME_ACTION_SEND) {
+            onAction = { id -> (id == EditorInfo.IME_ACTION_SEND).also { if (it) text.clear() } }
+        }
+        field("chat_lines_key", "多行聊天框，没声明动作，实体键盘的回车发送", TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE) {
+            setOnKeyListener { _, code, event ->
+                val keyboard = code == KeyEvent.KEYCODE_ENTER && event.flags and KeyEvent.FLAG_SOFT_KEYBOARD == 0 && !event.isShiftPressed
+                if (keyboard && event.action == KeyEvent.ACTION_DOWN) {
+                    log.event("chat_lines_key", "send", JSONObject().put("text", text.toString()).put("detail", "「$text」"))
+                    text.clear()
+                }
+                keyboard
+            }
         }
         repeat(CHAT_LINES) { add(TextView(activity).apply { text = if (it % 2 == 0) "对方：第 ${it + 1} 条消息" else "我：第 ${it + 1} 条消息"; gravity = if (it % 2 == 0) Gravity.START else Gravity.END }) }
         val row = LinearLayout(activity).apply {

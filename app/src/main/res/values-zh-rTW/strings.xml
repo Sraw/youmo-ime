@@ -386,6 +386,8 @@
     <string name="clipboard_move_used_first">點過的項目移到最前</string>
     <string name="clipboard_move_used_first_summary">在「最近」裡點了貼上的項目（列上的剪貼簿建議、切詞上屏也算）排到最前。關閉後只按複製的先後排。</string>
     <string name="auto_pairs">括號和引號成對輸入，游標停在中間</string>
+    <string name="enter_sends">Enter 鍵直接傳送</string>
+    <string name="enter_sends_summary">只管 Enter 本來是換行的多行框。框自己帶「傳送」的（簡訊）：Enter 直接傳送，鍵上顯示「傳送」。微信、QQ 和簡訊類型的框：Enter 當成實體鍵盤的 Enter 送過去，應用認它就傳送，不認照樣換行（鍵上還是 Enter）。要換行就長按 Enter；打字時（還沒上屏）第一下 Enter 照舊先把字上屏</string>
     <string name="calculation_replaces_sum">點算式結果時取代整個算式</string>
     <string name="double_space">連按兩下空格打出</string>
     <string name="double_space_summary">中文輸入法裡，按了空格馬上再按一下，打出這個字（英文一直是句號）</string>
@@ -1611,6 +1613,12 @@
     <string name="nothing_to_copy">沒有內容可以複製</string>
     <string name="cannot_select_here">這個輸入框不能選取文字</string>
     <string name="nothing_to_cut">沒有內容可以剪下</string>
+    <string name="shortcut_group_edit">編輯</string>
+    <string name="shortcut_group_cursor">游標與選取</string>
+    <string name="shortcut_group_panel">面板</string>
+    <string name="shortcut_group_keyboard">輸入法與鍵盤</string>
+    <string name="shortcut_group_switch">開關</string>
+    <string name="shortcut_group_stroke">筆畫</string>
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>
