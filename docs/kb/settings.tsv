@@ -41,7 +41,6 @@ SETTING	pref:AutoSelect@engine-wubi	打满码只有一个字时直接上屏	关�
 SETTING	pref:TopOnNext@engine-wubi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔 › 输入	
 SETTING	pref:Hint@engine-wubi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔 › 输入	
 SETTING	pref:OrderPolicy@engine-wubi	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 五笔 › 输入	
-SETTING	pref:OfferWords@engine-wubi	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 五笔 › 输入	
 SETTING	pref:reset_table_order@engine-wubi	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 五笔 › 输入	
 PAGE	page:InputMethodConfig/engine-cangjie	仓颉		输入法	
 SETTING	pref:KeyLabels@engine-cangjie	字根键盘	字母键和输入的码显示字根（日月金…），字母在角上	输入法 › 仓颉 › 输入	
@@ -49,21 +48,18 @@ SETTING	pref:AutoSelect@engine-cangjie	打满码只有一个字时直接上屏	�
 SETTING	pref:TopOnNext@engine-cangjie	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 仓颉 › 输入	
 SETTING	pref:Hint@engine-cangjie	显示编码提示	在每个候选旁显示还要按的键	输入法 › 仓颉 › 输入	
 SETTING	pref:OrderPolicy@engine-cangjie	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 仓颉 › 输入	
-SETTING	pref:OfferWords@engine-cangjie	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 仓颉 › 输入	
 SETTING	pref:reset_table_order@engine-cangjie	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 仓颉 › 输入	
 PAGE	page:InputMethodConfig/engine-ziranma	自然码		输入法	
 SETTING	pref:AutoSelect@engine-ziranma	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 自然码 › 输入	
 SETTING	pref:TopOnNext@engine-ziranma	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 自然码 › 输入	
 SETTING	pref:Hint@engine-ziranma	显示编码提示	在每个候选旁显示还要按的键	输入法 › 自然码 › 输入	
 SETTING	pref:OrderPolicy@engine-ziranma	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 自然码 › 输入	
-SETTING	pref:OfferWords@engine-ziranma	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 自然码 › 输入	
 SETTING	pref:reset_table_order@engine-ziranma	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 自然码 › 输入	
 PAGE	page:InputMethodConfig/engine-erbi	二笔		输入法	
 SETTING	pref:AutoSelect@engine-erbi	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 二笔 › 输入	
 SETTING	pref:TopOnNext@engine-erbi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 二笔 › 输入	
 SETTING	pref:Hint@engine-erbi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 二笔 › 输入	
 SETTING	pref:OrderPolicy@engine-erbi	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 二笔 › 输入	
-SETTING	pref:OfferWords@engine-erbi	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 二笔 › 输入	
 SETTING	pref:reset_table_order@engine-erbi	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 二笔 › 输入	
 PAGE	page:InputMethodConfig/engine-wubipinyin	五笔拼音		输入法	
 SETTING	pref:WubiVersion@engine-wubipinyin	版本	五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在	输入法 › 五笔拼音 › 输入	
@@ -77,11 +73,9 @@ SETTING	pref:AutoSelect@engine-wubipinyin	打满码只有一个字时直接上�
 SETTING	pref:TopOnNext@engine-wubipinyin	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔拼音 › 输入	
 SETTING	pref:Hint@engine-wubipinyin	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔拼音 › 输入	
 SETTING	pref:OrderPolicy@engine-wubipinyin	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 五笔拼音 › 输入	
-SETTING	pref:OfferWords@engine-wubipinyin	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 五笔拼音 › 输入	
 SETTING	pref:reset_table_order@engine-wubipinyin	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 五笔拼音 › 输入	
 PAGE	page:InputMethodConfig/engine-stroke	笔画		输入法	
 SETTING	pref:OrderPolicy@engine-stroke	调频	候选按你的选择排。关着时只按字词常用程度和前面打的字排	输入法 › 笔画 › 输入	
-SETTING	pref:OfferWords@engine-stroke	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打	输入法 › 笔画 › 输入	
 PAGE	page:InputMethodConfig/keyboard-us	英文		输入法	
 SETTING	pref:english_keyboard@keyboard-us	键盘	屏幕上打英文用的键盘。实体键盘仍按字母打。	输入法 › 英文	
 VALUE	value:english_keyboard=Full@keyboard-us	全键盘		输入法 › 英文 › 键盘	
@@ -221,6 +215,14 @@ VALUE	value:code_row_style=Embedded	嵌在键盘里		外观 › 大小 › 编�
 VALUE	value:code_row_style=Floating	浮在键盘上方		外观 › 大小 › 编码行	
 VALUE	value:code_row_style=InField	输入框里（实验性）		外观 › 大小 › 编码行	
 SETTING	pref:candidate_text_size	候选字号		外观 › 大小	字太小|字体大小
+SETTING	pref:candidate_bar_count	候选栏最多显示几个词		外观 › 大小	候选个数|候选太多|候选数量
+VALUE	value:candidate_bar_count=Auto	自动		外观 › 大小 › 候选栏最多显示几个词	
+VALUE	value:candidate_bar_count=Three	3 个		外观 › 大小 › 候选栏最多显示几个词	
+VALUE	value:candidate_bar_count=Four	4 个		外观 › 大小 › 候选栏最多显示几个词	
+VALUE	value:candidate_bar_count=Five	5 个		外观 › 大小 › 候选栏最多显示几个词	
+VALUE	value:candidate_bar_count=Six	6 个		外观 › 大小 › 候选栏最多显示几个词	
+VALUE	value:candidate_bar_count=Seven	7 个		外观 › 大小 › 候选栏最多显示几个词	
+VALUE	value:candidate_bar_count=Eight	8 个		外观 › 大小 › 候选栏最多显示几个词	
 SETTING	pref:candidate_first_block	首选加底色	打字时，按空格会上屏的那个候选垫一块浅底色	外观 › 大小	高亮|第一个候选|首选颜色
 SETTING	pref:keyboard_style_portrait_list	竖屏键盘样式		外观 › 大小	
 VALUE	value:keyboard_style_portrait_list=0	普通		外观 › 大小 › 竖屏键盘样式	
@@ -354,6 +356,13 @@ COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符
 PAGE	page:ToolbarButtons	工具栏按钮	键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单	按键	顶栏|单词提示|单字母
 SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	
 SETTING	view:toolbar/expand	显示展开按钮		按键 › 工具栏按钮	
+PAGE	page:Gestures	手势	两指在字母键上一起滑：每个方向做什么	按键	
+SETTING	pref:two_finger_on_row	两指手势		按键 › 手势	
+SETTING	pref:two_finger_up_row	两指上滑		按键 › 手势	
+SETTING	pref:two_finger_down_row	两指下滑		按键 › 手势	
+SETTING	pref:two_finger_left_row	两指左滑		按键 › 手势	
+SETTING	pref:two_finger_right_row	两指右滑		按键 › 手势	
+SETTING	pref:expanded_zones_hint_row	再显示一次候选页分区提示		按键 › 手势	
 PAGE	page:Voice	语音输入	句末句号、语音写法、暂停播放、语音包		说话|麦克风|语音识别
 SETTING	pref:voice_pause_playback	说话时暂停播放	说话时其他应用的音乐、视频暂停，说完继续	语音输入 › 说话	语音输入时暂停播放
 SETTING	pref:voice_sensitivity	灵敏度		语音输入 › 说话	音量|小声|听不到|声音小
@@ -443,4 +452,5 @@ SETTING	pref:build_time	提交时间		关于
 SETTING	pref:engine_data	基础数据		关于	
 SETTING	pref:device_processor	本机处理器		关于	卡顿|慢|耗电|省电|处理器|CPU|自动
 PAGE	page:Intros	版本介绍		关于	新功能|更新内容
+SETTING	pref:intro_0.8.0	0.8.0	展开候选分左右	关于 › 版本介绍	
 SETTING	pref:intro_0.7.0	0.7.0	长句联想、增强语音包和语音写法、双拼也能拆字、九键、14 键、18 键也能拆字	关于 › 版本介绍	
