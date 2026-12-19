@@ -57,13 +57,13 @@ extension TypingUITests {
     func testBarCount() {
         defer { XCUIDevice.shared.orientation = .portrait }
         launch(["-allowLandscape", "YES"], options: "candidate_bar_count=Four")
+        // one the words' scroll clips at its edge is not hittable
         func inView() -> [CGRect] {
-            let end = app.buttons["expand"].frame.minX
-            return (0..<12).map { app.buttons["cand-\($0)"] }.filter { $0.exists }.map(\.frame)
-                .filter { $0.width > 0 && $0.minX < end - 1 }
+            (0..<12).map { app.buttons["cand-\($0)"] }.filter { $0.exists && $0.isHittable }.map(\.frame)
         }
         func check(_ what: String) {
-            waitFor("\(what): four in view") { self.inView().count == 4 }
+            for _ in 0..<25 where inView().count != 4 { Thread.sleep(forTimeInterval: 0.2) }
+            XCTAssertEqual(inView().count, 4, "\(what): \(inView()) before the bar's buttons")
             let shown = inView(), bar = shown.last!.maxX - shown.first!.minX
             XCTAssertGreaterThan(shown.map(\.width).min()!, bar / 4 - 14, "\(what): a quarter each \(shown)")
         }
@@ -72,7 +72,7 @@ extension TypingUITests {
         check("typing")
         step("s9-bar-count-four")
         candidate("你好").tap()
-        if app.buttons["drop-predictions"].waitForExistence(timeout: 3) { waitFor("联想 at most four") { self.inView().count <= 4 } }
+        if app.buttons["drop-predictions"].waitForExistence(timeout: 3) { waitFor("联想 at most four") { inView().count <= 4 } }
         step("s10-bar-count-predictions")
         XCUIDevice.shared.orientation = .landscapeLeft
         type("nihao")
