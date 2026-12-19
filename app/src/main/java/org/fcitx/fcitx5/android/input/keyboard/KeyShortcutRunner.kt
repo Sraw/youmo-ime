@@ -44,6 +44,8 @@ class KeyShortcutRunner(
     private val symbols: () -> Unit,
     private val numberPad: () -> Unit,
     private val candidateReading: () -> Unit,
+    /** The menu key's tap, there or taken off. */
+    private val toolbar: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
 ) {
@@ -143,6 +145,7 @@ class KeyShortcutRunner(
             // its menu opens as the swipe passes its threshold; a lift that got here without it, 🌐's picker
             KeyCommand.ChooseInputMethod -> chooseInputMethod()
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
+            KeyCommand.Toolbar -> toolbar()
             // BUTTONS'
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
             // CommonKeyActionListener's, on the engine's thread

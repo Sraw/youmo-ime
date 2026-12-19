@@ -171,17 +171,47 @@ pub(crate) fn voice_numbers(line: &str) {
     let _ = line;
 }
 
-/// The calling thread's work is what the user waits on (HarmonyOS's QoS, as Android's FunHints tell ADPF): the system
-/// is to run it on fast cores at speed, not as an extension's background work. Its QoS level after, -1 if unknown.
+/// The calling thread's work is what the user waits on (HarmonyOS's QoS, as Android's FunHints tell ADPF): an input
+/// method's threads at their default run on the small cores. Its QoS level after, -1 where it did not take (the
+/// emulator): then nothing changes.
 pub(crate) fn voice_user_waits() -> i32 {
-    #[cfg(target_env = "ohos")]
-    return qos::user_initiated();
-    #[cfg(not(target_env = "ohos"))]
-    -1
+    qos::user_interactive()
+}
+
+/// The calling thread back to its default QoS, so an idle keyboard holds no big core.
+pub(crate) fn voice_idle() {
+    qos::reset();
+}
+
+/// [voice_user_waits] for a thread a recognizer makes, which only the thread itself may ask.
+pub(crate) extern "C" fn voice_thread_busy() {
+    voice_user_waits();
+}
+
+/// [voice_idle] for a thread a recognizer made.
+pub(crate) extern "C" fn voice_thread_idle() {
+    voice_idle();
+}
+
+/// The calling thread at the voice's QoS while held, back to the default when dropped: on the same thread, as only a
+/// thread itself may set its own, hence not Send.
+pub(crate) struct VoiceBusy(std::marker::PhantomData<*const ()>);
+
+impl VoiceBusy {
+    pub(crate) fn new() -> VoiceBusy {
+        voice_user_waits();
+        VoiceBusy(std::marker::PhantomData)
+    }
+}
+
+impl Drop for VoiceBusy {
+    fn drop(&mut self) {
+        voice_idle();
+    }
 }
 
 /// The calling thread's QoS level, -1 if unknown.
-#[cfg(target_env = "ohos")]
+#[cfg(any(target_env = "ohos", test))]
 pub(crate) fn voice_qos() -> i32 {
     qos::level()
 }
@@ -193,21 +223,50 @@ mod qos {
     #[link(name = "qos")]
     unsafe extern "C" {
         fn OH_QoS_SetThreadQoS(level: c_int) -> c_int;
+        fn OH_QoS_ResetThreadQoS() -> c_int;
         fn OH_QoS_GetThreadQoS(level: *mut c_int) -> c_int;
     }
 
-    // qos.h's QoS_Level: BACKGROUND, UTILITY, DEFAULT, USER_INITIATED, ...
-    const USER_INITIATED: c_int = 3;
+    // qos.h's QoS_Level: BACKGROUND, UTILITY, DEFAULT, USER_INITIATED, DEADLINE_REQUEST, USER_INTERACTIVE
+    const USER_INTERACTIVE: c_int = 5;
 
-    pub(super) fn user_initiated() -> i32 {
+    pub(super) fn user_interactive() -> i32 {
         // SAFETY: sets the calling thread's own level
-        unsafe { OH_QoS_SetThreadQoS(USER_INITIATED) };
+        if unsafe { OH_QoS_SetThreadQoS(USER_INTERACTIVE) } != 0 {
+            return -1;
+        }
         level()
+    }
+
+    pub(super) fn reset() {
+        // SAFETY: resets the calling thread's own level; one never set fails, as nothing to undo
+        unsafe { OH_QoS_ResetThreadQoS() };
     }
 
     pub(super) fn level() -> i32 {
         let mut l: c_int = -1;
         // SAFETY: writes one int it is given
         if unsafe { OH_QoS_GetThreadQoS(&mut l) } == 0 { l } else { -1 }
+    }
+}
+
+// the host's stand-in, a level per thread, for the tests of who asks and when
+#[cfg(not(target_env = "ohos"))]
+mod qos {
+    use std::cell::Cell;
+
+    thread_local!(static LEVEL: Cell<i32> = const { Cell::new(-1) });
+
+    pub(super) fn user_interactive() -> i32 {
+        LEVEL.with(|l| l.set(5));
+        level()
+    }
+
+    pub(super) fn reset() {
+        LEVEL.with(|l| l.set(-1));
+    }
+
+    pub(super) fn level() -> i32 {
+        LEVEL.with(Cell::get)
     }
 }

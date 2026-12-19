@@ -34,7 +34,7 @@ object AppUtil {
 
     /** MainActivity is exported, and some routes name any file: only routes [launchMainToDest] sends are opened from an intent. */
     fun isLaunchRoute(route: SettingsRoute) = when (route) {
-        SettingsRoute.Keys, SettingsRoute.InputMethodList, SettingsRoute.Theme, SettingsRoute.Packs,
+        SettingsRoute.Keys, SettingsRoute.InputMethodList, SettingsRoute.Theme, SettingsRoute.Packs, SettingsRoute.ToolbarButtons,
         is SettingsRoute.InputMethodConfig, is SettingsRoute.QuickPhrase -> true
         is SettingsRoute.ScrollList -> ScrollDefaults.of(route.id) != null
         else -> false
@@ -46,6 +46,10 @@ object AppUtil {
 
     fun launchMainToKeyboard(context: Context) =
         launchMainToDest(context, SettingsRoute.Keys)
+
+    /** From a toolbar button's long press. */
+    fun launchMainToToolbar(context: Context) =
+        launchMainToDest(context, SettingsRoute.ToolbarButtons)
 
     fun launchMainToInputMethodList(context: Context) =
         launchMainToDest(context, SettingsRoute.InputMethodList)

@@ -45,6 +45,7 @@ final class KeyboardPanels {
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
+    private var barMenu: ToolbarMenuPanel?
     private var clipboard: ClipboardPanel?
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
@@ -62,6 +63,7 @@ final class KeyboardPanels {
         bar.codeStepped = { [weak keys] in keys?.touches.feedback.buzz(longPress: false) }
         bar.auxCode = { [weak self] in self?.filter("aux") }
         toolbar.tapped = { [weak self] key in self?.act(key) }
+        toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         offers.picked = { text, replacing in
             turn.run {
@@ -348,8 +350,58 @@ final class KeyboardPanels {
         case "cursor_left", "cursor_right":
             closeMore()
             keys.gesture(.cursor(key == "cursor_left" ? -1 : 1))
+        // as the 🌐 key: the user's next input method
+        case "globe": keys.gesture(.command("switch_input_method"))
         default: break
         }
+    }
+
+    // MARK: the toolbar's long press, the 工具栏 command
+
+    /// The menu key's tap, there or taken off.
+    func toggleToolbar() {
+        closeMore()
+        toolbar.menuTapped()
+    }
+
+    private func pressed(_ key: String) {
+        let stored = Shared.settings?.string(forKey: ToolbarWorks.key) ?? ""
+        let press = barPress(stored: stored, key: key)
+        guard press.menu else {
+            if key == "globe" { keys.gesture(.command("choose_input_method")) }
+            return
+        }
+        closeMore()
+        closeBarMenu()
+        let p = ToolbarMenuPanel(name: Toolbar.names[key] ?? key, choices: press.choices, look: look, chosen: { [weak self] choice in
+            self?.closeBarMenu()
+            self?.choose(key, choice, stored)
+        }, closed: { [weak self] in self?.closeBarMenu() })
+        barMenu = p
+        lay(p)
+    }
+
+    // saved at once and said with its undo; a pin the bar has no room for refused. A keyboard may not open its app: its
+    // page is told
+    private func choose(_ key: String, _ choice: String, _ before: String) {
+        guard let said = ToolbarWorks.done[choice] else { return host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil) }
+        let room = toolbar.room
+        guard let after = barEdited(stored: before, works: room.works, key: key, choice: choice, row: room.row,
+                                    preferred: Int32(Toolbar.button), menu: room.menu)
+        else { return host.say("栏太窄，放不下", nil) }
+        Shared.settings?.set(after, forKey: ToolbarWorks.key)
+        toolbar.setNeedsLayout()
+        host.say(said) { [weak self] in
+            // the bar changed since (the app's page) is left as it is
+            guard Shared.settings?.string(forKey: ToolbarWorks.key) == after else { return }
+            Shared.settings?.set(before, forKey: ToolbarWorks.key)
+            self?.toolbar.setNeedsLayout()
+        }
+    }
+
+    private func closeBarMenu() {
+        barMenu?.removeFromSuperview()
+        barMenu = nil
     }
 
     // MARK: 单词提示, 用我的输入习惯, 清掉最近 (Android's PanelActions)

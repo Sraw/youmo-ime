@@ -621,6 +621,12 @@
 - **预期**：先写「正在 App 里测…」，再自己调出键盘写「正在键盘里测…」，表里 App 和键盘各 6 列（1、2、3、4、2优、3优）填满，写「测完了…」；测着时两个 **开始** 都点不动。增强包哪一列一次识别超过 15 秒，那一格写「太慢」，接着测下一列。别的输入法当键盘时 15 秒后写「键盘没有回应：先把幽默输入法设成当前键盘，再测一次」。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `the_speeds_are_rows_of_the_app_and_the_keyboard`、`a_decode_cut_short_is_told_as_too_slow`、`the_page_stops_waiting_saying_why`；youmo-engine-ohos `voice_room::tests::a_recognition_is_cut_short_at_its_time_or_by_a_stop`、`voice::tests::a_measurement_waits_for_the_kept_models_to_be_let_go`。
 
+### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
+- **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。
+- **操作**：在备忘录里按住空格连着说十秒左右，松开；到 **设置 → 语音输入** 看 **上次识别**；键盘收起等一分钟再说一次。
+- **预期**：基础包松手后一秒左右出字（以前要好几秒到十几秒），第一次说话读模型也在一秒左右；增强包以「上次识别」的数字为准，和在 App 里差不多。**上次识别**写「线程 1」和「qos 5」；模拟器上写「qos 没设上」，说话照常。不说话时语音不占大核、手机不发热。
+- **自动**：youmo-engine-ohos `voice::tests::a_voice_thread_asks_for_the_qos_while_busy_and_lets_it_go_after`、`voice::tests::the_kept_fun_thread_and_its_pool_are_raised_for_a_call_alone`；`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`。
+
 ### VO-93 [P0] 鸿蒙：测速时要说话，先听你说
 - **前提**：同 VO-92。
 - **操作**：测到「正在键盘里测…」时，在那个框里点 🎤（再做一遍按住空格），马上说「今天天气很好」，停下（再做一遍：「加载中…」时说完就点盖层）。再点 **开始**，测到键盘时不停地说话；另外，说着话时开始测（从通知或分屏回到这一页点 **开始**，键盘还在听）。
