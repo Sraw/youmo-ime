@@ -84,18 +84,23 @@ class GestureSettingsFragment : PaddingPreferenceFragment() {
         }
     }
 
+    // the key swipes' list and groups (SwipeSlotSection), 无 a button of its own
     private fun pick(way: Int) {
-        val ctx = requireContext()
         val shown = RustTwoFinger.shown(stored.getValue())?.second ?: return
-        val keys = listOf(NONE) + RustTwoFinger.offered()
-        AlertDialog.Builder(ctx)
+        val builder = AlertDialog.Builder(requireContext())
+        val list = CommandListAdapter(builder, RustTwoFinger.offered(), single = true)
+        val at = KeyCommand.ofKey(shown[way])?.let(list::positionOf) ?: -1
+        val dialog = builder
             .setTitle(WAYS[way])
-            .setSingleChoiceItems(keys.map { said(ctx, it) }.toTypedArray(), keys.indexOf(shown[way])) { d, i ->
-                save(RustTwoFinger.with(stored.getValue(), way, keys[i]))
+            .setSingleChoiceItems(list, at) { d, i ->
+                val command = list.commandAt(i) ?: return@setSingleChoiceItems
+                save(RustTwoFinger.with(stored.getValue(), way, command.key))
                 d.dismiss()
             }
+            .setNeutralButton(R.string.two_finger_none) { _, _ -> save(RustTwoFinger.with(stored.getValue(), way, NONE)) }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
+        if (at > 0 && list.commandAt(at - 1) == null) dialog.listView.setSelection(at - 1)
     }
 
     private fun save(value: String) {

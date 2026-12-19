@@ -1,6 +1,8 @@
 //! 手势's page (Android's GestureSettingsFragment): what each way of a two-finger swipe runs (`two_finger_gestures`),
 //! by board's two_finger so the keyboard reads the same.
 use crate::scene::DONE;
+use crate::swipe_page::SwipeCommandGroup;
+use youmo_board::shortcut;
 use youmo_board::swipe_slots::Way;
 use youmo_board::two_finger::{self, Gestures};
 
@@ -25,10 +27,14 @@ pub fn two_finger_with(stored: String, way: String, key: String) -> String {
     two_finger::with(&stored, &way, &key)
 }
 
-/// The commands a way may run here ([DONE]'s), as keys, in the picker's order after 无.
+/// The commands a way may run here ([DONE]'s), under the key swipes' groups, in the picker's order after 无.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
-pub fn two_finger_offered() -> Vec<String> {
-    two_finger::offered().into_iter().filter(|c| DONE.contains(c)).map(|c| c.key().to_string()).collect()
+pub fn two_finger_offered() -> Vec<SwipeCommandGroup> {
+    let here = two_finger::offered().into_iter().filter(|c| DONE.contains(c));
+    shortcut::grouped(here)
+        .into_iter()
+        .map(|(g, c)| SwipeCommandGroup { group: g.key().into(), commands: c.iter().map(|c| c.key().into()).collect() })
+        .collect()
 }
 
 #[cfg(test)]
@@ -50,8 +56,18 @@ mod tests {
 
     #[test]
     fn what_this_keyboard_cannot_do_is_not_offered() {
-        let offered = two_finger_offered();
+        let offered: Vec<String> = two_finger_offered().into_iter().flat_map(|g| g.commands).collect();
         assert!(offered.iter().all(|k| DONE.iter().any(|c| c.key() == k)));
         assert!(offered.contains(&"filter_kind".to_string()) && !offered.contains(&"swipe_select".to_string()));
+    }
+
+    #[test]
+    fn the_commands_are_offered_under_the_key_swipes_groups() {
+        let groups = two_finger_offered();
+        let keys: Vec<&str> = groups.iter().map(|g| g.group.as_str()).collect();
+        assert_eq!(keys, ["edit", "cursor", "panel", "keyboard", "switch", "stroke"]);
+        let stroke = &groups[5].commands;
+        assert!(stroke.contains(&"tone_1".to_string()) && stroke.contains(&"filter_kind".to_string()), "{stroke:?}");
+        assert!(groups[3].commands.contains(&"toolbar".to_string()));
     }
 }

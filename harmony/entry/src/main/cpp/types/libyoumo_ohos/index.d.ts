@@ -2946,8 +2946,8 @@ export function twoFingerShown(stored: string): TwoFingerShown;
 /** stored with way ('up' and the others) set to key's command ('none': none); way '': turned on or off by key 'on'/'off'. */
 export function twoFingerWith(stored: string, way: string, key: string): string;
 
-/** The commands a way may run here, as keys, after 无. */
-export function twoFingerOffered(): string[];
+/** The commands a way may run here, under the key swipes' groups, after 无. */
+export function twoFingerOffered(): SwipeCommandGroup[];
 
 /** 展开候选's page in two: the left part's share of the page's width, the mask's fade in, stay and fade out in ms. */
 export interface ExpandedZones {

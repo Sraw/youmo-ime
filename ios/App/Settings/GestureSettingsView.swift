@@ -21,7 +21,12 @@ struct GestureSettingsView: View {
                     let now = shown.ways[i]
                     Picker(way.1, selection: Binding(get: { now }, set: { save(way: way.0, $0) })) {
                         Text("无").tag("none")
-                        ForEach(twoFingerOffered(), id: \.self) { Text(CommandNames.all[$0] ?? $0).tag($0) }
+                        // the key swipes' groups (SwipeKeysView)
+                        ForEach(twoFingerOffered(), id: \.group) { g in
+                            Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
+                                ForEach(g.commands, id: \.self) { Text(CommandNames.all[$0] ?? $0).tag($0) }
+                            }
+                        }
                         if now != "none", CommandNames.all[now] == nil { Text("新版本的命令").tag(now) }
                     }
                     .pickerStyle(.menu)

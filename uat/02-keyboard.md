@@ -1262,7 +1262,7 @@
 - **前提**：B0，点「普通」框，没在打字。
 - **操作**：两指按在 s、k 上一起往下滑；再往下滑一次；两指往上滑；在 **按键 → 手势** 把 **两指下滑** 设成 **无**，往下滑；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
 - **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
-- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`；Rust `two_finger::tests` 的存取。
+- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedUnderTheKeySwipesGroupsOrSetToNone`（命令按按键滑动的分组列出，**无** 是对话框的按钮）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键

@@ -37,10 +37,11 @@ pub fn two_finger_with(stored: String, way: String, key: String) -> String {
     two_finger::with(&stored, &way, &key)
 }
 
-/// The commands a way may run here ([DONE]'s), as keys, in the picker's order after 无.
+/// The commands a way may run here ([DONE]'s), under the key swipes' groups, in the picker's order after 无.
 #[uniffi::export]
-pub fn two_finger_offered() -> Vec<String> {
-    two_finger::offered().into_iter().filter(|c| DONE.contains(c)).map(|c| c.key().to_string()).collect()
+pub fn two_finger_offered() -> Vec<crate::swipe_door::CommandGroup> {
+    let here = two_finger::offered().into_iter().filter(|c| DONE.contains(c));
+    crate::swipe_door::groups_of(here.map(|c| c.key().to_string()).collect())
 }
 
 #[cfg(test)]

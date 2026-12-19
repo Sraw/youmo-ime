@@ -13,6 +13,7 @@ use youmo_board::board_touch::{Action, BoardTouch, Cell, Event, Ink, Out, Pointe
 use youmo_board::glide::Ways;
 use youmo_board::posted::NEVER;
 use youmo_board::scroll_column::{ScrollColumnTouch, item_at, rest_item};
+use youmo_board::shortcut;
 use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::stroke_shape::classify;
 use youmo_board::swipe_slots::Way;
@@ -650,7 +651,10 @@ pub(crate) fn gestures_answer(op: i32, i: &mut In) -> Answer {
             let (stored, n, key) = (i.text(), i.number(), i.text());
             o.text(&two_finger::with(&stored, way(n).map_or("", Way::key), &key))
         }
-        523 => o.all(two_finger::offered(), |o, c| o.text(c.key())),
+        // under the key swipes' groups (op 33's)
+        523 => o.all(shortcut::grouped(two_finger::offered()), |o, (g, commands)| {
+            o.text(g.key()).number(commands.len() as i32).all(commands, |o, c| o.text(c.key()))
+        }),
         _ => o,
     }
 }
