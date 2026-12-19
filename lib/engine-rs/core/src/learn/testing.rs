@@ -21,9 +21,15 @@ fn fcu() -> Code {
 /// 五笔's `fcu` first 云 with no word before, as 0.7.3 learned every table's firsts, and 笔画's `uz` first 好, written as
 /// the record in [dir].
 pub fn record_of_073(dir: &Path) {
+    record_of_073_in(dir, crate::runtime::im::WUBI);
+}
+
+/// [record_of_073] with the 五笔 that learned it: [table], 86's or 98's.
+pub fn record_of_073_in(dir: &Path, table: &str) {
     let mut s = LearnState::new();
     let first = First { first: Some(Words::of(u16s("云"), Vec::new())), set: Vec::new(), last_day: 1, last_by: 1 };
-    s.apply(&LearnRecord::FirstRow { code: fcu(), prev: Vec::new(), value: first });
+    let code = Code { kind: kinds::table(&u16s(table)), ..fcu() };
+    s.apply(&LearnRecord::FirstRow { code, prev: Vec::new(), value: first });
     let strokes = Code::new(kinds::table(&u16s(BLOCK_TABLE)), u16s("uz"));
     let first = First { first: Some(Words::of(u16s("好"), Vec::new())), set: Vec::new(), last_day: 1, last_by: 1 };
     s.apply(&LearnRecord::FirstRow { code: strokes, prev: Vec::new(), value: first });

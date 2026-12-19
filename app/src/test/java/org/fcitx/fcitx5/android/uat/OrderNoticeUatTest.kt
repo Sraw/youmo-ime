@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -14,6 +15,8 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -57,5 +60,20 @@ class OrderNoticeUatTest {
         h.emit(HostEvent.InputMethodChanged(InputMethodEntry("engine-wubi", "五笔", "", "五", "zh_CN")))
         h.idle()
         assertEquals(said, h.noticeTexts())
+    }
+
+    // the engine, loading as the keyboard showed, answered for the field before
+    @Test
+    @Uat("TBL-110")
+    fun theChangedOrderDueAsThePasswordIsTypedWaitsForTheNextField() {
+        h.api.orderNotice = true
+        h.start(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        h.idle()
+        assertEquals(emptyList<String>(), h.noticeTexts())
+        assertTrue(h.api.orderNotice)
+        h.restart(InputType.TYPE_CLASS_TEXT)
+        h.idle()
+        assertEquals(said, h.noticeTexts())
+        assertFalse(h.api.orderNotice)
     }
 }

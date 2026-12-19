@@ -192,7 +192,8 @@ impl<'d> Engines<'d> {
         result
     }
 
-    /// A 「全部清空」 killed half way done again: the record and the word lists are files of their own.
+    /// A 「全部清空」 killed half way done again: the record and the word lists are files of their own. Not tried a third
+    /// time where the disk refuses it: it would take what was learned since.
     pub(super) fn finish_clear(&mut self) {
         let left = self.parts.learner.borrow().files().map(|d| d.file(CLEARING));
         if left.is_some_and(|f| f.length() > 0) {
@@ -283,6 +284,16 @@ impl<'d> Engines<'d> {
     // blocked again on undo, as written ("The" is not listed where "the" is)
     fn remove_words_op(&mut self, words: &[super::UserWord]) -> LearningResult {
         use super::UserWordKind::{Added, Blocked};
+        // a word blocked under several readings is listed under each: any of them unblocks it, for one left would keep it
+        // out of the tables and 笔画
+        let given = |w: &super::UserWord| words.iter().any(|g| g.kind == Blocked && g.text == w.text);
+        let mut words = words.to_vec();
+        if words.iter().any(|w| w.kind == Blocked) {
+            words.retain(|w| w.kind != Blocked || w.pinyin.is_empty());
+            let listed = self.user_words(Blocked);
+            words.extend(listed.into_iter().filter(|w| !w.pinyin.is_empty() && given(w)));
+        }
+        let words = &words[..];
         let inverse = {
             let mut lexicon = self.parts.lexicon.borrow_mut();
             let added = lexicon.added_places(&super::queries::entries_of(words, Added));

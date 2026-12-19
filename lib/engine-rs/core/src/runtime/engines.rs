@@ -35,10 +35,12 @@ pub trait EngineHost {
     fn settings(&mut self, settings: EngineSettings);
     /// The management door (`Engines.learning`): [op] in [im], the input method in use (None: the settings).
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult;
-    /// Whether the user of [im] is to be told now, once, that its candidates follow their picks since the upgrade.
-    fn take_order_notice(&mut self, _im: &str) -> bool {
+    /// Whether the user of [im] is to be told that its candidates follow their picks since the upgrade.
+    fn order_notice_due(&mut self, _im: &str) -> bool {
         false
     }
+    /// They were told, which is once.
+    fn order_notice_told(&mut self) {}
 }
 
 /// The sessions and the keyboards over them, by session name; ordered so a walk over them is the same each run.
@@ -709,8 +711,14 @@ impl EngineHost for Engines<'_> {
         self.apply(im, op)
     }
 
-    fn take_order_notice(&mut self, im: &str) -> bool {
-        self.parts.learner.borrow_mut().take_order_notice(im)
+    fn order_notice_due(&mut self, im: &str) -> bool {
+        // learned under the 五笔 typed with, 86's or 98's
+        let of = (im == im::STROKE || im::is_table(im)).then(|| Engines::settings(self).table_of(im));
+        of.is_some_and(|im| self.parts.learner.borrow_mut().order_notice_due(im))
+    }
+
+    fn order_notice_told(&mut self) {
+        self.parts.learner.borrow_mut().order_notice_told();
     }
 }
 

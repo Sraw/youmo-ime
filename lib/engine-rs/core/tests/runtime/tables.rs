@@ -249,6 +249,17 @@ fn a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings() {
             e.apply(Some(im), &LearningOp::Undo(undo));
             assert_eq!(shown(e), [true; 3], "{im}");
             assert!(e.words(UserWordKind::Blocked).is_empty(), "{im}");
+            // any of its readings off the blocked words unblocks it
+            e.afresh(im, keys);
+            done(e.act(im, CandidateAct::Block, at, "大夫"));
+            let listed = e.user_words(UserWordKind::Blocked);
+            assert_eq!(listed.len(), 3, "{im}");
+            let undo = done(e.apply(None, &LearningOp::RemoveWords(listed[..1].to_vec())));
+            assert!(e.words(UserWordKind::Blocked).is_empty(), "{im}");
+            assert!(has(&e.afresh(im, keys), "大夫"), "{im}");
+            e.reset(im);
+            e.apply(None, &LearningOp::Undo(undo));
+            assert_eq!(e.words(UserWordKind::Blocked).len(), 3, "{im}");
         });
     }
 }

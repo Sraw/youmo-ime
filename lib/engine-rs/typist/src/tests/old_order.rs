@@ -4,7 +4,7 @@
 use super::{NOW, ZONE, full_pack, options};
 use crate::typist::{Typist, WordKind};
 use std::path::PathBuf;
-use youmo_engine::learn::testing::{firsts_in, record_of_073};
+use youmo_engine::learn::testing::{firsts_in, record_of_073, record_of_073_in};
 use youmo_engine::runtime::im;
 use youmo_pack::testing::scratch;
 
@@ -164,4 +164,20 @@ fn a_clear_of_everything_killed_half_way_is_finished_at_the_next_start_and_then_
         put(t);
     });
     phone.run(|t| assert_eq!(words(t), [1, 1]));
+}
+
+// 98's learning is filed apart from 86's
+#[test]
+fn the_notice_is_of_the_wubi_typed_with() {
+    for (used, now, told_of) in
+        [(im::WUBI98, "98", true), (im::WUBI98, "86", false), (im::WUBI, "86", true), (im::WUBI, "98", false)]
+    {
+        let name = format!("notice-{used}-{now}");
+        let phone = Phone { pack: full_pack(&name, true), user: scratch(&format!("{name}-user")) };
+        record_of_073_in(&phone.user, used);
+        phone.run(|t| {
+            t.set_options("HIGH", &options(&[("WubiVersion", now)])).unwrap();
+            assert_eq!(told(t, im::WUBI), told_of, "{used} used, {now} now");
+        });
+    }
 }

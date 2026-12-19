@@ -493,7 +493,7 @@
 ### TBL-105 [P1] 笔画里删除、屏蔽的词，换一种打法也不再出来
 - **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
-- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现；手写里屏蔽一个多音字、从联想里屏蔽「大夫」也一样。
+- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现；手写里屏蔽一个多音字、从联想里屏蔽「大夫」也一样；**屏蔽的词** 里「大夫」每个读音一行，恢复任一行，拼音、五笔、笔画里都回来。
 - **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`；设备上不跑。
 
 ### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
@@ -511,5 +511,5 @@
 ### TBL-110 [P1] 从 0.7.3 升级：用过、没开调频的码表，第一次再用时提示一次候选怎么排；别人都不提示
 - **前提**：同 TBL-103（五笔开着调频、二笔没开，都用过）；另用笔画打过字、关掉了它的 **调频**。
 - **操作**：覆盖装要测的这一版。先在无痕窗口里切到二笔，再到普通框切到拼音、五笔、二笔，每次看键盘上方；停十秒，切走再切回二笔，再切到笔画；强行停止后再打开键盘看二笔。另在新装的手机上打开二笔、五笔各看一次。
-- **预期**：只在普通框里第一次切到二笔时出一次「候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。」，约 8 秒或按下一个键后收起；无痕窗口、拼音、五笔里不出，之后哪里都不再出（笔画也不出：说过一次就够）。新装的手机上从来不出。关着 **用我的输入习惯** 时不出，打开后第一次用才出。
-- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`，安卓 `OrderNoticeUatTest`；设备上同 TBL-103，发版时手动跑。
+- **预期**：只在普通框里第一次切到二笔时出一次「候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。」，约 8 秒或按下一个键后收起；无痕窗口、拼音、五笔里不出，之后哪里都不再出（笔画也不出：说过一次就够）。新装的手机上从来不出。关着 **用我的输入习惯** 时不出，打开后第一次用才出。五笔按正在用的版本算（86、98 各记各的）。
+- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`、`the_notice_is_of_the_wubi_typed_with`，安卓 `OrderNoticeUatTest`；设备上同 TBL-103，发版时手动跑。

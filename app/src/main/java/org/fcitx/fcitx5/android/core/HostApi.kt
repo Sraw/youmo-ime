@@ -87,10 +87,13 @@ interface TypingApi {
     suspend fun dropPredictions(): Boolean
 
     /**
-     * Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
-     * upgrade from 0.7.3: only where they ordered otherwise before, never in a password or incognito field.
+     * Whether to say that the candidates of the input method in use follow the user's picks since the upgrade from
+     * 0.7.3: only where they ordered otherwise before, never in a password or incognito field.
      */
-    suspend fun takeOrderNotice(): Boolean
+    suspend fun orderNoticeDue(): Boolean
+
+    /** It was said, and is due nowhere again. */
+    suspend fun orderNoticeTold()
 
     /** Null with nothing typed. */
     suspend fun clearTyped(keyboard: (im: String) -> Any?): Retyping?

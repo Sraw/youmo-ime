@@ -108,8 +108,12 @@ impl EngineHost for EngineDoor {
         or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.apply(im, op)))
     }
 
-    fn take_order_notice(&mut self, im: &str) -> bool {
-        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.take_order_notice(im)))
+    fn order_notice_due(&mut self, im: &str) -> bool {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.order_notice_due(im)))
+    }
+
+    fn order_notice_told(&mut self) {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.order_notice_told()));
     }
 }
 
@@ -863,10 +867,18 @@ impl RustHost {
         self.run(time, |c| c.drop_predictions())
     }
 
-    /// Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
-    /// upgrade ([HostCore::take_order_notice]).
-    pub fn take_order_notice(&self, time: Time) -> Result<RsHostOut, EngineError> {
-        self.run(time, |c| c.take_order_notice())
+    /// Whether to say now that the candidates of the input method in use follow the user's picks since the upgrade
+    /// ([HostCore::order_notice_due]).
+    pub fn order_notice_due(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.order_notice_due())
+    }
+
+    /// It was said, and is not said again ([HostCore::order_notice_told]).
+    pub fn order_notice_told(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| {
+            c.order_notice_told();
+            true
+        })
     }
 
     pub fn move_cursor(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {

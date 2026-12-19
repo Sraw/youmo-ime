@@ -1095,9 +1095,13 @@ impl Typist {
     /// upgrade from 0.7.3 ([HostCore::take_order_notice]): asked as a keyboard shows or its input method changes.
     pub fn take_order_notice(&mut self, learning: bool) -> Result<bool, String> {
         self.capabilities(learning)?;
-        let taken = self.host.take_order_notice(self.time()).map_err(|e| describe(&e))?;
-        let due = taken.answer;
-        self.told([Ok(taken)])?;
+        let asked = self.host.order_notice_due(self.time()).map_err(|e| describe(&e))?;
+        let due = asked.answer;
+        self.told([Ok(asked)])?;
+        if due {
+            let said = self.host.order_notice_told(self.time()).map_err(|e| describe(&e))?;
+            self.told([Ok(said)])?;
+        }
         Ok(due)
     }
 

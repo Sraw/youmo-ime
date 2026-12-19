@@ -1612,8 +1612,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // after the focus or the input method it asks about, told the host before. Said on the keyboard alone, not over a
     // hardware keyboard's window, where the engine keeps it
     private fun tellOrderChanged() {
-        postFcitxJob { if (takeOrderNotice()) EngineNotices.toldUntilSeen(R.string.order_changed, ms = ORDER_CHANGED_MS) }
+        postFcitxJob {
+            if (!orderNoticeDue()) return@postFcitxJob
+            // the engine may have been loading: by now the field may be a password's, or the keyboard gone
+            EngineNotices.toldIfShown(R.string.order_changed, ORDER_CHANGED_MS, fits = { !orderTold && !inSensitiveField }) {
+                orderTold = true
+                postFcitxJob { orderNoticeTold() }
+            }
+        }
     }
+
+    private var orderTold = false
 
     private val boardOpened: (BoardLog.Sink) -> Unit = { sink ->
         currentInputEditorInfo?.takeIf { isInputViewShown }?.let { boardStarted(sink, it, false, currentInputConnection) }

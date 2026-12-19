@@ -32,7 +32,8 @@ internal interface HostSeam {
     fun isEmpty(): Boolean
     fun reset(drop: Boolean)
     fun dropPredictions(): Boolean
-    fun takeOrderNotice(): Boolean
+    fun orderNoticeDue(): Boolean
+    fun orderNoticeTold()
     fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
     fun retype(typing: Retyping, keyboard: Any?): Boolean
     fun moveCursor(position: Int)
@@ -111,7 +112,10 @@ internal interface HostSeam {
             entry { door.enter { reset(it, drop) } }
         }
         override fun dropPredictions() = entry { door.enter { dropPredictions(it) } }
-        override fun takeOrderNotice() = entry { door.enter { takeOrderNotice(it) } }
+        override fun orderNoticeDue() = entry { door.enter { orderNoticeDue(it) } }
+        override fun orderNoticeTold() {
+            entry { door.enter { orderNoticeTold(it) } }
+        }
         override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = guard(null) {
             val im = door.currentInputMethod()
             val on = keyboard(im)
@@ -215,7 +219,8 @@ internal interface HostSeam {
         override fun isEmpty() = true
         override fun reset(drop: Boolean) = Unit
         override fun dropPredictions() = false
-        override fun takeOrderNotice() = false
+        override fun orderNoticeDue() = false
+        override fun orderNoticeTold() = Unit
         override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = null
         override fun retype(typing: Retyping, keyboard: Any?) = false
         override fun moveCursor(position: Int) = Unit

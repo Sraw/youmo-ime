@@ -1148,9 +1148,9 @@ nothing, and a restore with old firsts waits in its stash till then), so every h
 the iOS app's word pages too. No page shows a table's `OrderPolicy` now, nor 笔画's; the option stays in `EngineOptions` and
 the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it).
 With the move, the input methods it was off for that have anything learned are written to `learn.order-notice`
-(`Learner::upgraded`; 笔画, on by default, where the user turned it off). `take_order_notice`, asked as a keyboard shows
-and as its input method changes, is true once, for the first of them used, then the file goes: never in a password or
-incognito field (`HostCore::take_order_notice`) nor with the habits off, which it waits out. The platforms only say it. Never under a wildcard nor where the code is kept in order. Then the
+(`Learner::upgraded`; 笔画, on by default, where the user turned it off). `order_notice_due`, asked as a keyboard shows
+and as its input method changes, is true for those of them used (a 五笔 by its version, `table_of`) till the first is said: `order_notice_told`, after it was, drops the file. Never in a password or
+incognito field (`HostCore::order_notice_due`; Android looks at the field again as it says it, the engine having answered from its own thread) nor with the habits off, which it waits out. The platforms only say it. Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;
 `Session.why` says each one's tier, uses and that code (U-81).
 What is put in is learned into the learning record (`KeyedRows`): a PICK row under the code typed

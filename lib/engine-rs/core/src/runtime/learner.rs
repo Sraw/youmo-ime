@@ -152,11 +152,10 @@ impl Learner {
         log.move_firsts(&order.firsts);
     }
 
-    /// Whether the user of [im] is to be told now, this once, that its candidates follow their picks: it was used before
-    /// the upgrade from 0.7.3 with 调频 off, and their habits are on.
-    pub fn take_order_notice(&mut self, im: &str) -> bool {
-        let told_of = im == im::STROKE || im::is_table(im);
-        if !told_of || !self.use_habits || self.old_order.is_none() {
+    /// Whether the user of [im], a table as it learns or 笔画, is to be told that its candidates follow their picks: it was
+    /// used before the upgrade from 0.7.3 with 调频 off, and their habits are on. Till [told](Self::order_notice_told).
+    pub fn order_notice_due(&mut self, im: &str) -> bool {
+        if !self.use_habits || self.old_order.is_none() {
             return false;
         }
         // the upgrade writes it as the record opens
@@ -166,14 +165,16 @@ impl Learner {
             let bytes = if f.exists() { f.read().unwrap_or_default() } else { Vec::new() };
             String::from_utf8_lossy(&bytes).lines().map(str::to_string).collect()
         });
-        if !due.iter().any(|d| d == im) {
-            return false;
-        }
-        due.clear();
+        due.iter().any(|d| d == im)
+    }
+
+    /// Told of one input method, the user is told of none again.
+    pub fn order_notice_told(&mut self) {
+        self.order_notice = Some(Vec::new());
+        let Some(f) = self.files.as_ref().map(|d| d.file(ORDER_NOTICE)) else { return };
         if let Err(e) = delete_replaced(&*f) {
             (self.on_error)(e);
         }
-        true
     }
 
     /// The tables' kinds, and what [set_old_order](Self::set_old_order) keeps of their old firsts: None where it is not
