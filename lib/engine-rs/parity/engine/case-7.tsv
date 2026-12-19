@@ -4850,9 +4850,9 @@ Q	乹乍亱	engine-erbi:乵亳
 ?samecodes	engine-erbi,engine-cangjie,engine-ziranma,engine-wubi,engine-wubipinyin	上下	亹丐	乊亪丟	亁乆丽	亓丸云乓	丛乖	亖乐龂交	亭什	乮乹下	乇丐争义	仁亽人	丠亶	龙龑	乶乨产之	互二	龤举丫龊	亠么	両龘丫上	丫亳龌	乱乲	丱乐	亽丞亶人	打工人	亞龂丱中	打工人	乗亘亚仇	龐龋	事龕	仉介于亢	龋予丐丅
 ?samecodes	engine-ziranma,engine-wubi,engine-wubipinyin,engine-erbi,engine-cangjie	仂之	龑乗龤丘	乙丂	亄亍龙	乔丆龡丳	仇亦	丹丞两	丠介龄亻	並互	不人	九龥	亁亂个	仄丣	龛京龟	乹亱丛亵	丞亂五	丆亓龉	上下	三亼亃	躺平	丅个	龓丈乊	躺平	互乱	丽亰	龚龘龃	亥仆乚亵	乘二亹龥	书乶	両乀
 ?samecodes	engine-ziranma,engine-wubipinyin,engine-wubi	乥亍龆	严二	一丁	也龃事	亨乴专	亠乆	丅龄乐乪	上下	龖亄	了丩	打工人	乀亦龍	产久乩	丮乜	与享世乇	乙亱亻乾	亊丫个乷	乇交亥丰	乐且	丘亹丂	乂仅乌了	东乮	龋丷	龖龊	丵五买	个丨	龛个	佛系	丏五二亏	乇丯
-@table	Wubi:auto=0,top=0,hint=0,order=1,labels=Roots,offer=1
+@table	Wubi:auto=0,top=0,hint=0,order=1,labels=Roots
 @table	Cangjie:labels=Names,order=1
-@table	Erbi:offer=0,hint=1
+@table	Erbi:hint=1
 @table	Ziranma:auto=1,order=0
 @settings
 ?tablekeyboard	engine-wubi

@@ -54,7 +54,6 @@ pub struct TableSettings {
     pub hint: Option<bool>,
     pub order_by_use: Option<bool>,
     pub key_labels: Option<String>,
-    pub offer_words: Option<bool>,
     /// 顶字 (`TableOptions::top_on_next`).
     pub top_on_next: Option<bool>,
 }

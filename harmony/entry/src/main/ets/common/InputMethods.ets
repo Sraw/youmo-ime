@@ -131,7 +131,6 @@ export class TableSettings {
   readonly topOnNext: EngineOption;
   readonly hint: EngineOption;
   readonly order: EngineOption;
-  readonly offerWords: EngineOption;
 
   constructor(im: string, group: string, labels: string[], hint: string[]) {
     this.im = im;
@@ -141,11 +140,10 @@ export class TableSettings {
     this.hint = { key: `${group}/Hint`, values: hint };
     // Freq and Fast alike order by use
     this.order = { key: `${group}/OrderPolicy`, values: ['No', 'Freq', 'Fast'] };
-    this.offerWords = { key: `${group}/OfferWords`, values: ON_FIRST };
   }
 
   options(): EngineOption[] {
-    return [this.labels, this.autoSelect, this.topOnNext, this.hint, this.order, this.offerWords]
+    return [this.labels, this.autoSelect, this.topOnNext, this.hint, this.order]
       .filter((o: EngineOption | undefined) => o !== undefined) as EngineOption[];
   }
 }
@@ -185,7 +183,6 @@ export const STROKE_MODES: string[][] = [['Head', '首字笔顺'], ['PerChar', '
 export const AUX_CODES: string[][] = [['Off', '关'], ['Ziranma', '自然码'], ['Imported', '导入的码表']];
 
 export const STROKE_ORDER: EngineOption = { key: 'Stroke/OrderPolicy', values: ['Freq', 'Fast', 'No'] };
-export const STROKE_OFFERS: EngineOption = { key: 'Stroke/OfferWords', values: ON_FIRST };
 
 export function isTable(im: string): boolean {
   return TABLE_SETTINGS.some((t: TableSettings) => t.im === im);
@@ -195,7 +192,7 @@ export function isTable(im: string): boolean {
 export const PAGE_SIZE: EngineOption = { key: 'PageSize', values: ['7', '3', '4', '5', '6', '8', '9', '10'] };
 
 export const ENGINE_OPTIONS: EngineOption[] = [ENGLISH_SUGGEST, ENGLISH_AUTO_SPACE, SHUANGPIN_SCHEME, SHUANGPIN_KEYS_SHOWN, WUBI_VERSION, STROKE_ORDER,
-  STROKE_OFFERS, PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
+  PREDICTION, SPACE_PICKS_PREDICTION, EMOJI, SYMBOLS, BUILT_IN_PHRASES, MODEL_LEVEL, CANDIDATE_READING, TYPOS, LATIN_WORDS,
   CHAIZI, ABBREVIATIONS, STROKE_SINGLES, SHUANGPIN_UNPAIRED_SLIPS, STROKE_MODE, AUX_CODE, PAGE_SIZE]
   .concat(...TABLE_SETTINGS.map((t: TableSettings) => t.options()));
 

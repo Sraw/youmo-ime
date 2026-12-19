@@ -137,7 +137,7 @@ class InputMethodSettingsTest {
                 AppPrefs.ENGLISH_KEYBOARD, AppPrefs.T9_ENGLISH_TYPING, *nineKeys.toTypedArray(),
                 EngineSettings.ENGLISH_SUGGEST, EngineSettings.ENGLISH_AUTO_SPACE, AppPrefs.ENGLISH_AUTO_CAPS, InputMethodSettings.ENGLISH_WORDS,
             ),
-            InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY, TableSettings.OFFER_WORDS),
+            InputMethodCatalog.STROKE to listOf(TableSettings.ORDER_POLICY),
         ) + InputMethodCatalog.TABLES.mapValues { (_, method) ->
             TableSettings.KEYS.toList() + InputMethodSettings.RESET_TABLE_ORDER + AppPrefs.TABLE_KEYBOARD_LAYOUT + listOfNotNull(TableSettings.KEY_LABELS.takeIf { method.keyLabels != null })
         }.mapValues { (im, keys) -> if (im == InputMethodCatalog.WUBI || im == InputMethodCatalog.WUBI_PINYIN) keys + EngineSettings.WUBI_VERSION else keys }

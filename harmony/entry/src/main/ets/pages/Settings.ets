@@ -22,7 +22,7 @@ import {
   READING_STYLES, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_MODE, STROKE_MODES, STROKE_SINGLE_COUNTS, STROKE_SINGLES, TYPOS,
   CLIPBOARD_PAGE, EngineOption, ENGLISH, ENGLISH_AUTO_SPACE, ENGLISH_SUGGEST, METHODS_PAGE, nameOf, optionIn, SCHEMES, SHUANGPIN, SHUANGPIN_KEYS_SHOWN, SHUANGPIN_SCHEME,
   autoSelectPuts, topOnNextIn,
-  PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_OFFERS, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
+  PHRASES_PAGE, storedAs, VOICE_PAGE, KEY_LABELS, STROKE, STROKE_ORDER, TABLE_SETTINGS, TableSettings, WUBI, WUBI_PINYIN, WUBI_VERSION,
 } from '../common/InputMethods';
 import { rareHeld } from '../common/RareChars';
 import { Restores } from '../common/Restores';
@@ -681,8 +681,6 @@ struct SettingsPage {
       this.optionSwitch('显示编码提示', '在每个候选旁显示还要按的键', t.hint, optionIn(options, t.hint))
       this.switchRow('调频', '候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打', storedAs(t.order),
         optionIn(options, t.order) !== 'No', 'Freq', 'No')
-      this.optionSwitch('逐字打出后给出组词', '一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住', t.offerWords,
-        optionIn(options, t.offerWords))
       Row() {
         this.row({ title: '恢复码表顺序', summary: '忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变' })
       }
@@ -845,8 +843,6 @@ struct SettingsPage {
           this.section('笔画')
           this.switchRow('调频', '候选按你的选择排。关着时只按字词常用程度和前面打的字排', storedAs(STROKE_ORDER),
             optionIn(this.s.options, STROKE_ORDER) !== 'No', 'Freq', 'No')
-          this.optionSwitch('逐字打出后给出组词', '一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打',
-            STROKE_OFFERS, optionIn(this.s.options, STROKE_OFFERS))
         }
         if (this.s.methods.includes(ENGLISH)) {
           this.section('英文')

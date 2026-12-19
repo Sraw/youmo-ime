@@ -378,9 +378,8 @@ class SettingsUatTest {
         }
         im(c.STROKE)
         assertEquals(s(R.string.shared_input_link), st.titles().first())
-        assertTrue(checked(R.string.im_order_by_use) && checked(R.string.im_offer_words))
+        assertTrue(checked(R.string.im_order_by_use))
         assertEquals(s(R.string.im_stroke_order_by_use_summary), summary(R.string.im_order_by_use))
-        assertEquals(s(R.string.im_stroke_offer_words_summary), summary(R.string.im_offer_words))
         assertTrue(st.titles().toString(), listOf(R.string.im_reset_table_order, R.string.table_keyboard, R.string.im_auto_select, R.string.im_top_on_next, R.string.im_hint).none { s(it) in st.titles() })
         open(SettingsRoute.HardwareKeyboard)
         assertTrue(checked(R.string.hardware_switch_shortcuts))

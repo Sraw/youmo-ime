@@ -443,7 +443,6 @@ pub struct RsTableSettings {
     pub hint: Option<bool>,
     pub order_by_use: Option<bool>,
     pub key_labels: Option<String>,
-    pub offer_words: Option<bool>,
     #[uniffi(default = None)]
     pub top_on_next: Option<bool>,
 }
@@ -513,7 +512,6 @@ impl From<&RsSettings> for EngineSettings {
                             hint: t.hint,
                             order_by_use: t.order_by_use,
                             key_labels: t.key_labels.clone(),
-                            offer_words: t.offer_words,
                             top_on_next: t.top_on_next,
                         },
                     )
@@ -563,7 +561,6 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
                     hint: t.hint,
                     order_by_use: t.order_by_use,
                     key_labels: t.key_labels.clone(),
-                    offer_words: t.offer_words,
                     top_on_next: t.top_on_next,
                 };
                 (k.clone(), t)

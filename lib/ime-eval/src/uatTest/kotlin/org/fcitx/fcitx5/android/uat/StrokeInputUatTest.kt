@@ -88,15 +88,11 @@ class StrokeInputUatTest {
 
     @Test
     @Uat("TBL-66")
-    fun aWordTypedACharacterAtATimeIsRememberedAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
-        strokes("szhh")
-        pick("日")
-        strokes("hhsh")
-        pick("王")
+    fun aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        strokes("szhh'hhsh")
+        pick("日王")
         expectText("日王")
-        assertEquals(listOf("日王"), offer?.words.orEmpty().map { it.text })
-        remember(0)
-        expectText("日王")
+        assertEquals(null, offer)
         ime(InputMethodCatalog.PINYIN)
         type("riwang")
         assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))

@@ -1223,7 +1223,7 @@ e	engine-stroke	6	1	1
 =		一丨丿丶乛一一丨丿丶丨丿丶一丨丿丨丿丶丶丿一＊丨一＊一丨丿丶乛丨一乛丨丿丶一一一一丨一丨丿丨丿丶一丨丨丿一'丿丿丶丨丿丶一丨丿一丨丿丶乛丨丿丶丿丶一	0	0	0	1	0	0	0	1		0	0	-1	0	0	-1	0	0
 ?counts
 Q	0	0	0
-@table	Stroke:order=0,offer=0
+@table	Stroke:order=0
 @settings
 e	engine-stroke	0	63589	1
 =	*		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0

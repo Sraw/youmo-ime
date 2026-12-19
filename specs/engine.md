@@ -1081,7 +1081,11 @@ on its keys as `TableOptions.keyLabels` (`KeyLabels`, the group's `KeyLabels` op
 preset's in a group an older config already has); 仓颉's preedit and hints are spelt in them
 (`TableOptions.shown`, one character a letter, so cursors are unchanged). What the keyboard needs of
 a table is `Engines.tableKeyboard`: the mode and its roots from the settings, its non-letter code keys
-once its session is made (the table is not read to answer), the same answer while none of them changed. Characters typed one by one make no
+once its session is made (the table is not read to answer), the same answer while none of them changed. **0.8.0**: neither a table
+nor 笔画 offers anything (`Snapshot.wordOffer` is never made, 逐字打出后给出组词 is gone, `Remember`/`Unremember`/`OfferShown`
+answer with an empty snapshot); a run is learned from as it ends, and in 笔画 a word typed split (分词) that no dictionary has,
+2 to 12 Han, is the user's at its first commit (its whole row carries `Row.SPLIT`, formed at once, undone with the commit). What
+follows on offers is 0.7.3's, kept till the platforms' strip code goes (S5). Characters typed one by one make no
 phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an older config's `AutoPhraseLength` and
 `SaveAutoPhraseAfter` are read by nothing): `TableWordOffers` keeps the run of one-character commits and
 offers (`Snapshot.wordOffer`, `HostEvent.WordOffer`, after the commit's events) its whole 2 to 4, its last
@@ -1104,8 +1108,7 @@ forgets the row under its code alone (`Absorbed(removed)`, undoable); pinyin's d
 no longer reach the tables. A table's 忘掉学到的 is `TableForget` (type 17): the PICK stats and firsts of
 that text under that code alone, pinyin's untouched; an older build skips it. `Forget.older` marks a
 0.6.2 FORGET read back (no trailing flag), which still drops the text's table words as that build did.
-为什么排在这 on a remembered word is `Why.remembered` (`Reason.REMEMBERED`, its uses under the code). 每个码表的「逐字打出后给出组词」is `TableOptions.offerWords` (on; none
-without rules, 仓颉). 空格上屏联想词 (`EngineSettings.spacePicksPrediction`, off) has `reads(' ')` true
+为什么排在这 on a remembered word is `Why.remembered` (`Reason.REMEMBERED`, its uses under the code). 空格上屏联想词 (`EngineSettings.spacePicksPrediction`, off) has `reads(' ')` true
 while a prediction would be taken: past 0.3 s of its showing, never the space right after a table
 committed itself or after a space that took one; `Snapshot.spacePicks`/`spaceMarks` tell the bar which
 one space takes, drawn as the first (`HostEvent.Candidates.lead`, `KeyRouter`'s `cursorIndex` in the list of all: the page's first while typing, -1

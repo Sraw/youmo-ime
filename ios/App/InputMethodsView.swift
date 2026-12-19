@@ -100,8 +100,6 @@ private struct InputMethodSettings: View {
             case InputMethod.stroke:
                 Switch(title: "调频", note: "候选按你的选择排。关着时只按字词常用程度和前面打的字排",
                        key: "Stroke/OrderPolicy", fallback: true, on: "Freq", off: "No")
-                Switch(title: "逐字打出后给出组词", note: "一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打",
-                       key: "Stroke/OfferWords", fallback: true)
             case InputMethod.english:
                 Switch(title: "单词提示", note: "显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏",
                        key: "EnglishSuggest", fallback: true)
@@ -162,8 +160,6 @@ private struct InputMethodSettings: View {
         Switch(title: "显示编码提示", note: "在每个候选旁显示还要按的键", key: "\(t.group)/Hint", fallback: t.hint)
         Switch(title: "调频", note: "候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打",
                key: "\(t.group)/OrderPolicy", fallback: false, on: "Freq", off: "No")
-        Switch(title: "逐字打出后给出组词", note: "一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住",
-               key: "\(t.group)/OfferWords", fallback: true)
     }
 }
 

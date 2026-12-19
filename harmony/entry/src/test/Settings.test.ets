@@ -1,6 +1,6 @@
 import {
   ABBREVIATIONS, addable, AUX_CODE, BUILT_IN_PHRASES, CANDIDATE_READING, CHAIZI, EMOJI, SYMBOLS, ENABLED_METHODS, EngineOption, LATIN_WORDS, MODEL_LEVEL,
-  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, offerSaid, offerText, optionIn, rememberedText, removed, storedAs, STROKE_OFFERS, STROKE_ORDER,
+  PREDICTION, SHUANGPIN_UNPAIRED_SLIPS, SPACE_PICKS_PREDICTION, STROKE_SINGLES, TYPOS, ENGLISH_SUGGEST, methodsOf, movedUp, offerSaid, offerText, optionIn, rememberedText, removed, storedAs, STROKE_ORDER,
   autoSelectPuts, TABLE_SETTINGS, topOnNextIn, topOnNextKept,
   TableSettings
 } from '../main/ets/common/InputMethods';
@@ -241,13 +241,13 @@ export default function settingsTest() {
 
     it('table_settings_are_the_engines_keys_and_defaults', 0, () => {
       const keys = TABLE_SETTINGS.map((t: TableSettings) => t.options().map((o: EngineOption) => `${o.key}=${o.values[0]}`).join(' '));
-      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/TopOnNext=True Wubi/Hint=True Wubi/OrderPolicy=No Wubi/OfferWords=True');
-      expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/TopOnNext=True Cangjie/Hint=False Cangjie/OrderPolicy=No Cangjie/OfferWords=True');
-      expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/TopOnNext=True Erbi/Hint=False Erbi/OrderPolicy=No Erbi/OfferWords=True');
+      expect(keys[0]).assertEqual('Wubi/KeyLabels=None Wubi/AutoSelect=True Wubi/TopOnNext=True Wubi/Hint=True Wubi/OrderPolicy=No');
+      expect(keys[1]).assertEqual('Cangjie/KeyLabels=Names Cangjie/AutoSelect=True Cangjie/TopOnNext=True Cangjie/Hint=False Cangjie/OrderPolicy=No');
+      expect(keys[3]).assertEqual('Erbi/AutoSelect=True Erbi/TopOnNext=True Erbi/Hint=False Erbi/OrderPolicy=No');
       const set: Map<string, preferences.ValueType> = new Map([['engine/Wubi/KeyLabels', 'Roots'], ['engine/Cangjie/KeyLabels', 'None']]);
       expect(JSON.stringify(settingsOf(set).options)).assertEqual('[["Wubi/KeyLabels","Roots"],["Cangjie/KeyLabels","None"]]');
       expect(addable(['engine-pinyin'])[0]).assertEqual('engine-wubi');
-      expect(STROKE_ORDER.values[0] + STROKE_OFFERS.values[0]).assertEqual('FreqTrue');
+      expect(STROKE_ORDER.values[0]).assertEqual('Freq');
       expect(rememberedText('engine-stroke', '大山', 'da shan')).assertEqual('记住了『大山』，成了你的词');
       expect(rememberedText('engine-wubi', '张大山', 'xdmm')).assertEqual('记住了『张大山』：五笔 xdmm');
     });

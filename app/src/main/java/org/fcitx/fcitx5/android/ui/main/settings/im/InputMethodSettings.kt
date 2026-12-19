@@ -440,7 +440,6 @@ object InputMethodSettings {
                     TableSettings.ORDER_POLICY, text(R.string.im_order_by_use), R.string.im_order_by_use_summary,
                     read = { it != "No" }, write = { if (it) TableSettings.ORDER_BY_USE else "No" },
                 ),
-                Toggle(TableSettings.OFFER_WORDS, text(R.string.im_offer_words), R.string.im_offer_words_summary),
                 Action(
                     RESET_TABLE_ORDER, R.string.im_reset_table_order, R.string.im_reset_table_order_summary, R.string.im_reset_table_order_confirm,
                     R.string.im_reset_table_order_done,
@@ -462,7 +461,6 @@ object InputMethodSettings {
                     TableSettings.ORDER_POLICY, text(R.string.im_order_by_use), R.string.im_stroke_order_by_use_summary,
                     read = { it != "No" }, write = { if (it) TableSettings.ORDER_BY_USE else "No" },
                 ),
-                Toggle(TableSettings.OFFER_WORDS, text(R.string.im_offer_words), R.string.im_stroke_offer_words_summary),
             )
         ),
     )
