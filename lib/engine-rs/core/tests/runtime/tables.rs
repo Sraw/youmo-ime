@@ -6,18 +6,18 @@
 
 use crate::small::*;
 use youmo_engine::handwriting::InkReading;
-use youmo_engine::learn::LearnRecord;
 use youmo_engine::learn::control::backup_ops::{BackupOp, BackupResult};
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
+use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::im::{CANGJIE, ENGLISH, WUBI98, ZHUYIN_NINE};
 use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
 use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
-use youmo_engine::session::{Action, Offer, Snapshot};
+use youmo_engine::session::{Action, Context, Offer, Snapshot};
 use youmo_engine::table::{KeyLabels, TableRoots};
 use youmo_engine::text::u16s;
 
@@ -673,4 +673,43 @@ fn the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with
             assert_eq!(first_after(e, "要", "fcu"), if on { "云" } else { "去" }, "{on}");
         });
     }
+}
+
+/// 山水甜王 typed a character at a time in a field that learns [first], then the field changes to one that learns
+/// [then]: whether 山水 came to be the user's, and whether 甜王 was staged.
+fn run_learned(first: bool, then: bool) -> (bool, bool) {
+    let disk = Disk::new();
+    let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
+    let mut w = World::of(data.word("甜", -6.0, "tian").word("王", -6.0, "wang").after("甜", "王", -0.5));
+    let chars = [("mmmm", "山"), ("iiii", "水"), ("tttt", "甜"), ("gggg", "王")];
+    w.put_table("wbx.data", wubi(&chars));
+    let w = w.on(disk.files());
+    let learned = w.run(|e| {
+        e.context(WUBI, &Context::of(u16s("")), first);
+        for (code, word) in chars {
+            let typed = code.chars().map(|c| e.on_event(WUBI, event::CHAR, c as i32, first, None)).last().unwrap();
+            let commit = if typed.commit.is_empty() {
+                let at = e.at(WUBI, word);
+                e.on_event(WUBI, event::PICK, at, first, None).commit
+            } else {
+                typed.commit
+            };
+            assert_eq!(text(&commit), word);
+        }
+        // the next field's first key, before its context
+        e.on_event(WUBI, event::CHAR, 'w' as i32, then, None);
+        e.reset(WUBI);
+        e.context(WUBI, &Context::of(u16s("")), then);
+        e.words(UserWordKind::Learned).contains(&"山水".to_string())
+    });
+    let staged = std::fs::read(disk.dir.join(format!("{}.staged", log::FILE))).unwrap_or_default();
+    (learned, String::from_utf8_lossy(&staged).contains("甜王"))
+}
+
+#[test]
+fn a_run_typed_where_nothing_is_learned_is_not_learned_from_in_the_field_after() {
+    assert_eq!(run_learned(true, true), (true, true), "a run where learning is on is learned from");
+    // 无痕, a password shown and a terminal all reach the engine as a field that does not learn
+    assert_eq!(run_learned(false, true), (false, false));
+    assert_eq!(run_learned(true, false), (true, true), "a run is learned from as it was typed");
 }

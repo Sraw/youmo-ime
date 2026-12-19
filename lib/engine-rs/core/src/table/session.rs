@@ -1281,6 +1281,13 @@ impl Session for TableSession<'_> {
     }
 
     fn set_learning(&mut self, on: bool) {
+        // a run is learned from by the field it was typed in, never by the one focused as it ends
+        if on != self.learning {
+            self.words.end();
+            if let Some(run) = self.words.ended.take() {
+                self.learn_run(&run);
+            }
+        }
         self.learning = on;
         if let Some(l) = self.look_up.as_mut() {
             l.set_learning(on);

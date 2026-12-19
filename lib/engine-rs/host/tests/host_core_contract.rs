@@ -456,9 +456,12 @@ fn a_nine_keys_letter_commits_itself_in_its_case() {
 
 #[test]
 fn learning_is_off_in_a_sensitive_field() {
-    let mut t = T::new();
-    t.open_with(Capability::SENSITIVE);
-    assert!(t.last_call().ends_with("nolearn"));
+    // 无痕 and a shown password come as sensitive, a terminal as one too, a password field as a password
+    for flags in [Capability::SENSITIVE, Capability::TERMINAL | Capability::SENSITIVE, Capability::PASSWORD] {
+        let mut t = T::new();
+        t.open_with(flags);
+        assert!(t.last_call().ends_with("nolearn"), "{flags}: {}", t.last_call());
+    }
 }
 
 #[test]
