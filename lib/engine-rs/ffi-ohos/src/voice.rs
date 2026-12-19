@@ -1899,7 +1899,7 @@ pub fn start_line(hold_talks: bool, toolbar: &str) -> &'static str {
     use youmo_board::toolbar::{Button, ToolbarConfig};
     use youmo_voice::session::VoiceStart;
     let bar = ToolbarConfig::parse(toolbar);
-    let mic = bar.toolbar.iter().chain(&bar.pinned).any(|i| i.button == Button::Voice && i.shown);
+    let mic = bar.shows(Button::Voice);
     match VoiceStart::of(hold_talks, mic) {
         VoiceStart::HoldOrMic => "按住空格说话，或点工具栏的麦克风",
         VoiceStart::Hold => "按住空格说话",

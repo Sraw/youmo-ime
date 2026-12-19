@@ -18,7 +18,7 @@ object Icons {
     val COMMANDS = listOf(
         "select-all", "content-copy", "content-cut", "content-paste", "undo", "redo", "delete-sweep", "restore",
         "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "clipboard", "quick-input", "emoji", "voice",
-        "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating",
+        "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
         "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z",
     )
@@ -134,6 +134,7 @@ object Icons {
         "swipe-select" to Ink(2.0, 2.0, 22.0, 23.0),
         "symbols" to Ink(6.0, 3.0, 21.0, 21.0),
         "theme" to Ink(2.0, 2.0, 22.0, 22.0),
+        "toolbar" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-collapse" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-expand" to Ink(6.0, 8.59, 18.0, 16.0),
         "touch-keyboard" to Ink(2.0, 5.0, 22.0, 19.0),

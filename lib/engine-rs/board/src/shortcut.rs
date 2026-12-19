@@ -135,10 +135,12 @@ pub enum KeyCommand {
     StrokePie,
     StrokeDian,
     StrokeZhe,
+    /// The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar.
+    Toolbar,
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 36] = [
+    pub const ALL: [(KeyCommand, &str, Group); 37] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -175,6 +177,7 @@ impl KeyCommand {
         (KeyCommand::StrokePie, "stroke_p", Group::Stroke),
         (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
         (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
+        (KeyCommand::Toolbar, "toolbar", Group::Keyboard),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -379,8 +382,14 @@ mod tests {
         let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "edit_menu"];
         let cursor = vec!["select_all", "field_start", "field_end", "select_to_start", "select_to_end", "swipe_select"];
         let panel = vec!["clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
-        let keyboard =
-            vec!["floating", "choose_keyboard", "switch_input_method", "choose_input_method", "hide_keyboard"];
+        let keyboard = vec![
+            "floating",
+            "choose_keyboard",
+            "switch_input_method",
+            "choose_input_method",
+            "hide_keyboard",
+            "toolbar",
+        ];
         let switch = vec!["trad_simp", "full_width", "punctuation", "candidate_reading", "handwriting"];
         let stroke = vec!["stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z"];
         assert_eq!(

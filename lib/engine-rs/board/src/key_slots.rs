@@ -19,7 +19,7 @@ use youmo_scene::kt::OMap;
 use youmo_scene::wire::{self, LayoutText};
 
 /// Android's `shortcut_mark_…`.
-pub const NAMES: [(KeyCommand, &str); 36] = [
+pub const NAMES: [(KeyCommand, &str); 37] = [
     (KeyCommand::SelectAll, "全选"),
     (KeyCommand::Copy, "复制"),
     (KeyCommand::Cut, "剪切"),
@@ -56,6 +56,7 @@ pub const NAMES: [(KeyCommand, &str); 36] = [
     (KeyCommand::StrokePie, "撇"),
     (KeyCommand::StrokeDian, "点"),
     (KeyCommand::StrokeZhe, "折"),
+    (KeyCommand::Toolbar, "工具栏"),
 ];
 
 /// yyyyMMddHHmmss, the local time.

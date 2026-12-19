@@ -20,7 +20,7 @@ import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
-  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND
+  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';
@@ -1785,6 +1785,10 @@ export class Typing {
     return Typing.settings.toolbar;
   }
 
+  static toolbarExpand(): boolean {
+    return Typing.settings.toolbarExpand;
+  }
+
   static openApp(page: string, more: Record<string, number | boolean | string> = {}): void {
     const context = Typing.context as InputMethodExtensionContext | undefined;
     context?.startAbility({
@@ -2590,6 +2594,21 @@ export class Typing {
       Typing.tell(said);
       done();
     }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'flip %{public}s: %{public}s', key, messageOf(e)));
+  }
+
+  /** The bar arranged by a long press on a button: stored as the settings page stores it, said with its undo. */
+  static putToolbar(stored: string, said: string | undefined, undo: (() => void) | undefined, done: () => void): void {
+    const store = Typing.store;
+    if (store === undefined) {
+      return;
+    }
+    store.put(TOOLBAR_BUTTONS, stored).then(() => {
+      Typing.readSettings();
+      if (said !== undefined) {
+        Typing.tell(said, undo);
+      }
+      done();
+    }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'toolbar: %{public}s', messageOf(e)));
   }
 
   /** The bar's 单词提示: what is typed goes in as typed first, as the engine's sessions are made anew. */

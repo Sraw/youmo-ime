@@ -15,8 +15,10 @@ type Put = [string, preferences.ValueType];
 export const BAR_KEYS: string[] = ['engine/EnglishSuggest', 'learning.use_habits', 'engine/CandidateReading'];
 // a scroll column's long press menu writes its list the same way (Settings' SCROLL_LISTS)
 export const COLUMN_KEYS: string[] = ['scroll_lists'];
+// a toolbar button's long press arranges the bar the same way (Settings' TOOLBAR_BUTTONS)
+export const TOOLBAR_KEYS: string[] = ['toolbar_buttons'];
 export const KEYBOARD_KEYS: string[] = [PINYIN_KEYBOARD, PINYIN_LAYOUT, SHUANGPIN_KEYBOARD, SHUANGPIN_LAYOUT, ENGLISH_KEYBOARD,
-  ENGLISH_LAYOUT, PET_SPOTS].concat(BAR_KEYS, COLUMN_KEYS, STYLE_KEYS);
+  ENGLISH_LAYOUT, PET_SPOTS].concat(BAR_KEYS, COLUMN_KEYS, TOOLBAR_KEYS, STYLE_KEYS);
 // the app's, moved on as it writes any of them
 export const KEYBOARDS_GEN = 'keyboards_gen';
 // the keyboard's: the app's generation as it picked

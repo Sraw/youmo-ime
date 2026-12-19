@@ -21,7 +21,7 @@ mod tests;
 
 /// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
 /// keyboard are not here.
-pub const DONE: [KeyCommand; 27] = [
+pub const DONE: [KeyCommand; 28] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -49,6 +49,7 @@ pub const DONE: [KeyCommand; 27] = [
     KeyCommand::StrokePie,
     KeyCommand::StrokeDian,
     KeyCommand::StrokeZhe,
+    KeyCommand::Toolbar,
 ];
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {

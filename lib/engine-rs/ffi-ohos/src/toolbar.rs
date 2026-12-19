@@ -2,8 +2,8 @@
 //! buttons this keyboard `works` with. The setting keeps the others where the user, or another phone's backup, put them.
 use napi_derive_ohos::napi;
 use youmo_board::bar_icons;
-use youmo_board::idle_bar::{Display, IdleBar};
-use youmo_board::toolbar::{Button, Item, Situation, ToolbarConfig};
+use youmo_board::idle_bar::{self, Display, IdleBar};
+use youmo_board::toolbar::{self, Button, Choice, Item, Place, Room, Row, Situation, ToolbarConfig};
 
 /// `icon`: its name among the engine's icons.
 #[napi(object)]
@@ -18,49 +18,69 @@ impl From<Button> for BarButton {
     }
 }
 
-/// One of the setting's, in its order: `pinned` at the bar's right.
+/// A line of 工具栏: a button by its key, or a section's heading (`|left`, `|toolbar`, `|right`), the buttons under it
+/// that section's.
 #[napi(object)]
-pub struct BarItem {
-    pub button: BarButton,
+pub struct BarPageRow {
+    pub key: String,
     pub shown: bool,
-    pub pinned: bool,
 }
 
 /// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel. `more_only`: the menu key is ⋯ itself.
+/// `menu`: the menu key has the first slot, `left` after it.
 #[napi(object)]
 pub struct BarSlots {
     pub cell: f64,
     pub toolbar: Vec<BarButton>,
     pub pinned: Vec<BarButton>,
+    pub left: Vec<BarButton>,
     pub overflow: Vec<BarButton>,
     pub more_only: bool,
+    pub menu: bool,
 }
 
+fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
+    |b| works.iter().any(|w| w == b.key())
+}
+
+fn heading(place: Place) -> String {
+    format!("|{}", place.key())
+}
+
+/// The buttons of `stored` that this keyboard `works` with, in order, under the three headings.
 #[napi(catch_unwind)]
-pub fn toolbar_items(stored: String) -> Vec<BarItem> {
-    let c = ToolbarConfig::parse(&stored);
-    let items = |items: Vec<Item>, pinned| {
-        items.into_iter().map(move |i| BarItem { button: i.button.into(), shown: i.shown, pinned })
+pub fn toolbar_rows(stored: String, works: Vec<String>) -> Vec<BarPageRow> {
+    let row = |r: Row| match r {
+        Row::Section(p) => BarPageRow { key: heading(p), shown: true },
+        Row::Button(i) => BarPageRow { key: i.button.key().into(), shown: i.shown },
     };
-    items(c.toolbar, false).chain(items(c.pinned, true)).collect()
+    ToolbarConfig::parse(&stored).rows(has(&works)).into_iter().map(row).collect()
 }
 
+/// `stored` with this keyboard's buttons as `rows` has them, the others where they were (`ToolbarConfig::arranged`).
 #[napi(catch_unwind)]
-pub fn toolbar_stored(items: Vec<BarItem>) -> String {
-    let of = |pinned: bool| {
-        let of = items.iter().filter(move |i| i.pinned == pinned);
-        of.filter_map(|i| {
-            Some(Item { button: Button::ALL.into_iter().find(|b| b.key() == i.button.key)?, shown: i.shown })
-        })
-        .collect()
+pub fn toolbar_arranged(stored: String, works: Vec<String>, rows: Vec<BarPageRow>) -> String {
+    let row = |r: &BarPageRow| match Place::ALL.into_iter().find(|p| heading(*p) == r.key) {
+        Some(p) => Some(Row::Section(p)),
+        None => Button::of_key(&r.key).map(|button| Row::Button(Item { button, shown: r.shown })),
     };
-    ToolbarConfig { toolbar: of(false), pinned: of(true) }.serialize()
+    let rows: Vec<Row> = rows.iter().filter_map(row).collect();
+    ToolbarConfig::parse(&stored).arranged(&rows, has(&works)).serialize()
 }
 
+/// `menu_hidden`: the menu key taken off and no screen reader on (`bar_menu_shown`).
 #[napi(catch_unwind)]
-pub fn toolbar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, reserved: Option<i32>) -> BarSlots {
+pub fn toolbar_slots(
+    stored: String,
+    works: Vec<String>,
+    row: i32,
+    preferred: i32,
+    reserved: Option<i32>,
+    menu_hidden: Option<bool>,
+) -> BarSlots {
     let mut c = ToolbarConfig::parse(&stored);
-    c.toolbar.iter_mut().chain(&mut c.pinned).for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
+    let lists = c.toolbar.iter_mut().chain(&mut c.pinned).chain(&mut c.left);
+    lists.for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
     let situation = Situation {
         voice: true,
         trad_simp: true,
@@ -71,18 +91,75 @@ pub fn toolbar_slots(stored: String, works: Vec<String>, row: i32, preferred: i3
         full_width: true,
         punctuation: true,
         number_row: false,
+        menu_hidden: menu_hidden.unwrap_or(false),
     };
     let layout = c.layout(&situation);
     // `reserved`: cells a pet sunk into the bar's end takes
     let s = layout.slots(row, preferred, reserved.unwrap_or(0));
-    let told = |b: Vec<Button>| b.into_iter().map(BarButton::from).collect();
+    let told = |b: &[Button]| b.iter().map(|b| BarButton::from(*b)).collect();
     BarSlots {
         cell: s.cell_px as f64,
-        toolbar: told(s.toolbar),
-        pinned: told(layout.pinned.clone()),
-        overflow: told(s.overflow),
+        toolbar: told(&s.toolbar),
+        pinned: told(&layout.pinned),
+        left: told(&layout.left),
+        overflow: told(&s.overflow),
         more_only: layout.more_only(),
+        menu: layout.menu,
     }
+}
+
+/// The menu key on the bar: as set, and always for the screen reader.
+#[napi(catch_unwind)]
+pub fn bar_menu_shown(setting: bool, screen_reader: bool) -> bool {
+    toolbar::menu_key_shown(setting, screen_reader)
+}
+
+/// What a long press on a button does where the setting has it: `place` `toolbar`, `left` or `right`; `menu` whether it
+/// opens the menu of `choices` (`pin_left`, `pin_right`, `unpin`, `remove`, `settings`) or does the button's own.
+#[napi(object)]
+pub struct BarPress {
+    pub place: String,
+    pub menu: bool,
+    pub choices: Vec<String>,
+}
+
+#[napi(catch_unwind)]
+pub fn bar_press(stored: String, key: String) -> BarPress {
+    let Some(button) = Button::of_key(&key) else {
+        return BarPress { place: "toolbar".into(), menu: false, choices: vec![] };
+    };
+    let place = ToolbarConfig::parse(&stored).place(button);
+    let choices = toolbar::choices(place).iter().map(|c| c.key().into()).collect();
+    BarPress { place: place.key().into(), menu: toolbar::long_press_is_menu(button, place), choices }
+}
+
+/// The setting after `choice` on `key`; undefined where a pin leaves the bar, `row` wide in slots of about
+/// `preferred`, less than two slots between its sides, counting the buttons this keyboard `works` with.
+#[napi(catch_unwind)]
+pub fn bar_edited(
+    stored: String,
+    works: Vec<String>,
+    key: String,
+    choice: String,
+    row: i32,
+    preferred: i32,
+    menu: bool,
+) -> Option<String> {
+    let (button, choice) = (Button::of_key(&key)?, Choice::of_key(&choice)?);
+    let room = Room { row_px: row, preferred_px: preferred, menu };
+    ToolbarConfig::parse(&stored).edited(button, choice, room, has(&works)).map(|c| c.serialize())
+}
+
+/// Whether the bar holds what `stored` pins with two slots between, as `bar_edited` counts.
+#[napi(catch_unwind)]
+pub fn bar_fits(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> bool {
+    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu }, has(&works))
+}
+
+/// A finger moved `x` and `y` vp on the bar's empty middle: a swipe across, which opens or folds the toolbar.
+#[napi(catch_unwind)]
+pub fn bar_swiped_across(x: f64, y: f64, threshold: f64) -> bool {
+    idle_bar::swiped_across(x as f32, y as f32, threshold as f32)
 }
 
 /// Whether the toolbar is open: as the user left it.
@@ -107,6 +184,13 @@ impl BarFold {
     #[napi(catch_unwind)]
     pub fn menu_tapped(&mut self, now: Option<i64>) {
         self.0.menu_tapped(now.unwrap_or(0));
+    }
+
+    /// A swipe across the empty bar, or the 工具栏 command: the menu key's tap where the bar is empty or the toolbar
+    /// open; whether it changed anything. `now`: uptime ms, as `menu_tapped`'s.
+    #[napi(catch_unwind)]
+    pub fn swiped(&mut self, now: Option<i64>) -> bool {
+        self.0.swiped(now.unwrap_or(0)).is_some()
     }
 
     /// A password field opens the toolbar for its number row's button alone, which this keyboard has not: told as any.

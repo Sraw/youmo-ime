@@ -276,15 +276,15 @@
 
 ### TB-42 [P1] 工具栏按钮：设置里排顺序、选显示哪些，键盘上照着变
 - **前提**：B0-设置。
-- **操作**：打开 **设置 → 按键 → 工具栏按钮**；去掉 **撤销** 的勾，勾上 **主题**，把 **主题** 拖到「以下一直显示在栏的右边」下面；回测试页点「句子」框（截图）；点菜单键展开工具栏（截图）。
-- **预期**：列表里有全部按钮和那条分隔，没有菜单键和 …（固定）；**快速输入** 在列表里，默认不勾（不进默认工具栏，见 docs/keyboard.md 工具栏一节的「快速输入」）；没改过时就是原来的工具栏（撤销、重做、光标移动、剪贴板、⋯；右边表情、语音、收起）。改完后不展开就看到右边有主题、表情、收起；展开后是重做、光标移动、剪贴板、⋯，没有撤销。菜单键一直在最左边，… 一直在工具栏最后。右上角菜单 **恢复默认** 后回到原来的样子。
+- **操作**：打开 **设置 → 按键 → 工具栏按钮**（截图）；去掉 **撤销** 的勾，勾上 **主题**，把 **主题** 拖到「右侧固定（一直显示）」下面；回测试页点「句子」框（截图）；点菜单键展开工具栏（截图）。
+- **预期**：页面最上面是栏的预览（收起、展开两行），下面是 **显示展开按钮** 开关和三段：「左侧固定（一直显示）」（新装时空的）、「展开后显示」、「右侧固定（一直显示）」，段名拖不动；列表里有全部按钮，没有菜单键和 …（固定）；**快速输入** 在列表里，默认不勾（不进默认工具栏，见 docs/keyboard.md 工具栏一节的「快速输入」）；没改过时就是原来的工具栏（撤销、重做、光标移动、剪贴板、切换输入法、⋯；右边表情、手写、语音、收起），竖屏手机放不下的排进 ⋯。改完后不展开就看到右边有主题、表情、收起；展开后是重做、光标移动、剪贴板、⋯，没有撤销；预览跟着变。菜单键一直在最左边，… 一直在工具栏最后。右上角菜单 **恢复默认** 后回到原来的样子。
 - **JVM**：`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（页面勾选、拖动后存下的配置，键盘上展开前后的按钮和顺序）、`theToolbarButtonsPageResetsAndKeepsTheVoice`（恢复默认；改页面不动语音按钮的位置）；设备上不跑。
 
 ### TB-43 [P1] ⋯ 面板里的项放到工具栏上，和面板里点一样
 - **前提**：B0，按 TB-42 在工具栏按钮里勾上 **不用我的输入习惯**、**单手模式**、**简繁切换**。
 - **操作**：在拼音下展开工具栏，点 **简体**（简繁）、**单手模式**、**不用我的输入习惯**（截图）；再把 **主题**、**输入法设置**、**清掉最近**、**悬浮键盘**、**键盘** 放上来各点一下（**键盘** 在拼音下点，再换到五笔看）；悬浮时把十来个按钮都放到右边。
 - **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**键盘** 弹出和 ⋯ → 键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**键盘** 在工具栏这一半、不勾。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
-- **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `ToolbarConfigTest`；设备上不跑。
+- **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `RustBarTest.theStoredListReadAndWrittenByTheCrate`；设备上不跑。
 
 ### TB-44 [P1] 剪贴板条目切词，点一块选中，上屏只上这一块
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。
@@ -448,8 +448,8 @@
 - **JVM**：`FloatingUatTest.theToolbarsOverflowIsInMoresPanelFloatingAndResizedToTheLeast`（300 dp、260 dp 时放不下的按顺序在面板最前面，从面板打开文本编辑）、`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（停靠时勾上快速输入、放不下，在面板最前面）、`ToolbarMoreUatTest.theSmallestBarsMiddleHoldsAClipAndASum`（最小时中间的剪贴板提示、算式不盖住按钮）；设备上不跑。
 
 ### TB-69 [P1] 工具栏那段一个都显示不了时，菜单键就是 ⋯
-- **前提**：B0-设置，**工具栏按钮** 页把「以下一直显示在栏的右边」上面的都去掉勾。
-- **操作**：回测试页看工具栏；点最左边的按钮；开读屏摸它；复制一段字让剪贴板提示出来，再点它；开悬浮键盘再看一次。再把 **手写** 拖到分隔线上面勾上，切到英文看。
+- **前提**：B0-设置，**工具栏按钮** 页把「展开后显示」下面的都去掉勾（切换输入法也去掉）。
+- **操作**：回测试页看工具栏；点最左边的按钮；开读屏摸它；复制一段字让剪贴板提示出来，再点它；开悬浮键盘再看一次。再把 **手写** 拖到「展开后显示」下面勾上，切到英文看。
 - **预期**：最左是 ⋯（不是 ›），点了直接打开状态面板，没有展开的工具栏；读屏念「更多」；剪贴板提示亮着时点它也是开面板；悬浮时一样；右边的按钮照旧。手写在工具栏那段时，英文里它灰着也算显示得了：菜单键还是 ›，展开有灰的手写和 ⋯。
 - **JVM**：`ToolbarMoreUatTest.aToolbarWithNothingToShowHasMoreForTheMenuKey`（菜单键是 ⋯、读「更多」、点了开面板、剪贴板提示时也是、不展开）；设备上不跑。
 
@@ -517,9 +517,9 @@
 
 ### TB-355 [P1] 工具栏的 ← →：点一下光标移一个字，按住一直移，默认不在栏上
 <!-- dev/design/073-pending-decisions.md TB1 -->
-- **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 里勾上 **向左移动光标**、**向右移动光标**，拖到最前面。
-- **操作**：在「普通文本」框从剪贴板贴「公园」，展开工具栏看栏（截图）；点 ← 一下，再贴一次「公园」；展开工具栏，按住 → 不放约 1.5 秒，再贴一次「公园」。
-- **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们不勾、排在最后；勾上后工具栏上有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。排进 ⋯ 面板时点一下也移一个字。
+- **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 里勾上 **向左移动光标**、**向右移动光标**，拖到「左侧固定」下面。
+- **操作**：在「普通文本」框从剪贴板贴「公园」，看栏（截图）；点 ← 一下，再贴一次「公园」；按住 → 不放约 1.5 秒，再贴一次「公园」。
+- **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们不勾、排在「展开后显示」最后；固定后栏左边菜单键之后有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。放在展开的工具栏里时点一下也移一个字，按住是按钮的菜单（TB-372）；排进 ⋯ 面板时点一下也移一个字。
 - **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置勾上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
 - **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里勾上）。
@@ -584,7 +584,7 @@
 - **前提**：B0-英文；**设置 → 按键 → 工具栏按钮** 里勾上 **单词提示**（它下面写着「英文：切换单词提示和逐个字母上屏」）。
 - **操作**：在「普通文本」框展开工具栏，看 **单词提示** 按钮（截图）；点它，看提示条；打 h e l l o；再点一下，清空后再打 h e l l o（截图）；打开 **输入法 → 英文** 看 **单词提示** 开关。
 - **预期**：开着时按钮亮起，读屏念「单词提示：开」；点了提示「单词提示：关（逐个字母上屏）」，按钮不亮、念「单词提示：关」，打的字母一个一个直接上屏，没有候选；再点提示「单词提示：开」，打 hello 又有单词候选。设置页的 **单词提示** 开关和按钮是同一个（关了按钮那边也关），重启后还是这样。
-- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintUatTest.setOnTheSettingsPageTheButtonFollowsWithTheKeyboardUp`（键盘开着时设置页改了，按钮跟着变）、`WordHintUatTest.inThePanelItsStateIsItsPicture`（⋯ 面板里亮不亮、换图）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`WordHintTest.itComesInHiddenBeforeTheDividerOnABarArrangedBefore`；设备上照跑。
+- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintUatTest.setOnTheSettingsPageTheButtonFollowsWithTheKeyboardUp`（键盘开着时设置页改了，按钮跟着变）、`WordHintUatTest.inThePanelItsStateIsItsPicture`（⋯ 面板里亮不亮、换图）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`RustBarTest.theWordHintComesInHiddenOnTheToolbarOfABarArrangedBefore`；设备上照跑。
 
 ### TB-88 [P1] 打到一半切换单词提示，已打的照原样上屏
 - **前提**：B0-英文；工具栏放上 **单词提示**（栏窄放不下时在 **⋯** 面板里）。
@@ -595,7 +595,7 @@
 ### TB-89 [P1] 单词提示只在英文里、不在网址邮箱密码框里
 - **前提**：B0；工具栏放上 **单词提示**。
 - **操作**：在拼音里展开工具栏；切到英文再看；在网址、邮箱、密码框里用英文看。
-- **预期**：拼音里没有这个按钮；英文里有；网址、邮箱、密码框（以及应用要求不提示的输入框）里没有（那里本来就不提示）。按钮页里没勾过它的人，升级后它在「以下一直显示在栏的右边」上面、不勾。
+- **预期**：拼音里没有这个按钮；英文里有；网址、邮箱、密码框（以及应用要求不提示的输入框）里没有（那里本来就不提示）。按钮页里没勾过它的人，升级后它在「展开后显示」里、不勾。
 - **JVM**：`WordHintUatTest.englishsAloneAndNotWhereItNeverSuggests`、`WordHintUatTest.theToolbarButtonsPageSaysWhatItDoes`；设备上手工跑（还没写成脚本）。
 
 ### TB-90 [P1] 密码管理器的建议很多时，栏上左右滑，内容跟着手指走，下面没有滚动条
@@ -741,10 +741,10 @@
 - **操作**：**设置 → 剪贴板** 关掉 **记录剪贴板历史**；在别的输入法里复制 `not read`，切回幽默输入法、点普通文本框，看候选栏，开剪贴板；再回设置打开 **记录剪贴板历史**，回到文本框开剪贴板；再关掉，在别的输入法里复制 `not read 2`，用恢复备份（备份里「记录剪贴板历史」是开的）打开，回到文本框开剪贴板。
 - **预期**：关着时候选栏没有剪贴板提示，键盘一次也没读剪贴板（日志里没有读到的记录），面板说要在设置里开启；再打开后「最近」也没有 `not read`（关着时复制的，照安卓不补记）；恢复打开后「最近」也没有 `not read 2`（ArkTS 单测 ClipRead `turnedOnElsewhereACopyMadeWhileTheKeyboardWasDownIsNotTakenIn`）。
 
-### TB-343 [P1] 鸿蒙：工具栏按钮页能滑到分隔线下面，栏右边的按钮也能设
+### TB-343 [P1] 鸿蒙：工具栏按钮页能滑到「右侧固定」下面，栏右边的按钮也能设
 - **前提**：B0，鸿蒙。
-- **操作**：**设置 → 工具栏按钮**，往上滑到底；点 **键盘** 的 ↓ 两下，打开它的开关；回到试打字框，看键盘上方的栏；再回这一页点 **恢复默认**。
-- **预期**：页面能滑动，分隔线「以下一直显示在栏的右边」、表情、手写、收起键盘和 **恢复默认** 都滑得到（同安卓 ToolbarButtonsFragment 的列表）；键盘挪到分隔线下面并打开后，栏右边表情、手写之外多一个键盘按钮；开关点了就保存，离开再回来照旧；恢复默认后文本编辑、剪贴板开着，右边是表情、手写和收起键盘。
+- **操作**：**设置 → 工具栏按钮**，往上滑到底；点 **键盘** 的 ↓ 六下（过了「右侧固定」），打开它的开关；回到试打字框，看键盘上方的栏；再回这一页点 **恢复默认**。
+- **预期**：页面能滑动，「右侧固定（一直显示）」、表情、手写、收起键盘和 **恢复默认** 都滑得到（同安卓 ToolbarButtonsFragment 的列表）；键盘挪到「右侧固定」下面并打开后，栏右边表情、手写之外多一个键盘按钮；开关点了就保存，离开再回来照旧；恢复默认后文本编辑、剪贴板开着，右边是表情、手写和收起键盘。
 
 ### TB-344 [P1] 鸿蒙：关着「记录剪贴板历史」时复制、其间键盘没弹出，打开后也不补记
 - **前提**：同 TB-340，已允许读取剪贴板；装着另一个输入法（模拟器上是系统自带的）。
@@ -835,6 +835,37 @@
 - **前提**：B0，鸿蒙 UAT 包（`--ps uat web-email`、`web-url` 打开只有一个 `type=email`、`type=url` 框的网页）。
 - **操作**：分别打开这两个网页，点框。
 - **预期**：ArkWeb 把 `type=email` 报成邮箱框、`type=url` 报成网址框（同安卓 WebView）：邮箱框的键盘有 @ 和后缀键，网址框有 / 和后缀键；普通网页框两样都没有。
+
+### TB-372 [P1] 长按工具栏的按钮固定到左侧，收起后还在；能撤销，栏放不下时不改
+- **前提**：B0，没改过工具栏按钮。
+- **操作**：展开工具栏，长按 **剪贴板**（截图）；点 **固定到左侧**（截图）；点菜单键收起（截图）；再长按左边的 **剪贴板**（截图）；按返回关掉菜单，点提示条上的 **撤销**。再把 **主题**、**输入法设置**、**按键音** 固定到左侧，再长按 **撤销** 点 **固定到左侧**。
+- **预期**：长按弹出 **固定到左侧**、**固定到右侧**、**从工具栏移除**、**工具栏设置…**；点后马上存下，提示「已固定到左侧」带 **撤销**；收起后剪贴板在菜单键右边，右边的表情、手写、语音、收起不挪；长按固定着的是 **固定到右侧**、**取消固定**、**从工具栏移除**、**工具栏设置…**；撤销后回到展开栏里原来的位置。两侧加上菜单键塞满到中间不够两格时提示「栏太窄，放不下」，不改。展开栏里的 **向左 / 向右移动光标**、**切换输入法** 长按也是这个菜单；固定到两侧后长按还是一直移光标、弹输入法列表。iPhone、鸿蒙一样（菜单盖在键盘上，iPhone 的 **工具栏设置…** 提示去 App 里设置）。
+- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsRefused`、`RustBarTest.aLongPressPinsAButtonWhereTheBarHasRoom`；规则见 Rust 的 `toolbar::tests`；iPhone 见 `ffi-ios` 的 `a_long_press_tells_its_place_and_pins_what_fits` 和 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；设备上冒烟一遍。
+- **自动**：鸿蒙的键盘写进自己的设置文件，设置页再写时以设置页为准：`entry/src/test/Settings.test.ets` 的 `a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one`。
+
+### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
+- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。
+- **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。
+- **预期**：最左边没有菜单键，那一格空着（有左侧固定的按钮时给它们）；横滑后工具栏展开（截图里有撤销、重做…），从按钮上开始横滑也算，不会点到重做，工具栏收起；竖着滑什么都不变。开着 TalkBack 时菜单键照样在。地址建议出来时在建议上横滑是滚动建议，不开工具栏。
+- **JVM**：`ToolbarPinUatTest.withTheExpandButtonOffASwipeAcrossTheBarOpensTheToolbar`、`aScreenReaderAlwaysHasTheMenuKey`、`RustBarTest.aSwipeAcrossTheBarNotDownIt`；设备上冒烟一遍。
+
+### TB-374 [P1] 工具栏的「切换输入法」🌐：点一下换到下一个输入法
+- **前提**：B0（拼音、英文两个输入法）；**工具栏按钮** 里把 **切换输入法** 拖到 **展开后显示** 最前面。
+- **操作**：展开工具栏，点 🌐（截图）；把它固定到右侧，长按它。
+- **预期**：点一下和键盘上的地球键一样换到英文，空格键上显示英文；固定在右侧时长按弹出输入法列表（和长按地球键一样）。从 0.7.3 升级的、改过工具栏按钮的，🌐 也加在展开栏里勾着的最后一个后面（只加一次，拿掉后不再加回来）。iPhone 点一下换到下一个输入法；鸿蒙一样。
+- **JVM**：`ToolbarPinUatTest.theGlobeOnTheBarSwitchesTheInputMethod`；升级见 TB-377；设备上冒烟一遍。
+
+### TB-375 [P1] 快捷命令「展开/收起工具栏」
+- **前提**：B0；**按键字符和快捷键** 里把某个键（如 ⌫）的上滑设成 **展开/收起工具栏**。
+- **操作**：没打字时在这个键上滑一下，再滑一下。
+- **预期**：第一次工具栏展开，第二次收起，和点最左边的菜单键一样；关掉了显示展开按钮时也能用。iPhone、鸿蒙的命令列表里也有这一项。
+- **JVM**：`ToolbarPinUatTest.theToolbarCommandOpensAndFoldsIt`；设备上不跑。
+
+### TB-377 [P1] 0.7.3、dev/0.8.0 存的工具栏升级后照旧；新版存的给旧版本读，按钮一个不少
+- **前提**：0.7.3 里改过工具栏按钮（比如去掉撤销、主题放右边），升级到这一版；再在新版里把剪贴板固定到左侧，装回 0.7.3（或恢复到旧版本的备份）。
+- **操作**：升级后看栏；装回旧版后看栏。
+- **预期**：升级后展开栏、右边的按钮和顺序跟升级前一样，只多了 🌐（加在展开栏里勾着的最后一个后面，手机竖屏一般在 ⋯ 里）；旧版本读新版存的设置时，左侧固定的剪贴板显示在右边，别的按钮一个不少。
+- **JVM**：Rust 的 `toolbar::tests` 里 `stored_bars_of_0_7_3_and_dev_0_8_0_keep_every_place_and_tick`、`a_stored_bar_of_0_7_3_reads_as_it_was_with_the_globe_after_the_toolbars_last_shown`、`an_older_version_reading_the_new_list_keeps_every_button_the_lefts_at_the_right`；`AppPrefsTest.aBarArrangedBeforeHandwritingGetsIt`（0.6.0 的手写迁移照旧）；设备上不跑。
 
 ### TB-370 [P1] 工具栏的按键音、振动开关
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里勾上 **按键音**、**振动**；**按键音**、**按键时振动** 都是「跟随系统」；系统设置里触摸提示音、触摸振动开着。
