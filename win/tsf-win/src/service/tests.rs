@@ -23,7 +23,7 @@ use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
     CreateWindowExW, DestroyWindow, DispatchMessageW, EnumThreadWindows, GetWindowRect, HTCLIENT, HTTRANSPARENT,
-    IsWindowVisible, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED,
+    IsWindow, IsWindowVisible, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED,
     WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN,
     WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_USER, WS_POPUP,
 };
@@ -1115,6 +1115,17 @@ fn the_taskbar_turned_light_or_dark_is_heard_before_the_first_letter_and_with_th
         let _ = unsafe { EnumThreadWindows(GetCurrentThreadId(), Some(tell), LPARAM(message as isize)) };
         assert!(!mode.recoloured(), "{message:#x} was not heard");
     }
+}
+
+#[test]
+fn the_window_that_hears_the_taskbar_goes_with_the_text_service() {
+    let p = Program::new();
+    let window = p.service.on.borrow().as_ref().unwrap()._ear.as_ref().unwrap().window();
+    // SAFETY: a plain question.
+    let there = || unsafe { IsWindow(Some(window)) }.as_bool();
+    assert!(there());
+    p.service.turn_off();
+    assert!(!there());
 }
 
 #[test]

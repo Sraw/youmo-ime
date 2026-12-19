@@ -23,10 +23,10 @@ use windows::Win32::UI::TextServices::{
     TF_LBI_STYLE_BTN_BUTTON, TF_LBI_STYLE_SHOWNINTRAY, TF_LBI_STYLE_TEXTCOLORICON, TF_LBI_TOOLTIP, TfLBIClick,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateIconIndirect, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GWLP_WNDPROC, GetSystemMetrics,
-    GetWindowLongPtrW, HICON, ICONINFO, SM_CXSMICON, SPI_GETHIGHCONTRAST, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
-    SetWindowLongPtrW, SystemParametersInfoW, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
-    WS_POPUP,
+    CallWindowProcW, CreateIconIndirect, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GWLP_WNDPROC,
+    GetSystemMetrics, GetWindowLongPtrW, HICON, ICONINFO, SM_CXSMICON, SPI_GETHIGHCONTRAST,
+    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SetWindowLongPtrW, SystemParametersInfoW, WM_CLOSE, WM_NCDESTROY,
+    WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WNDPROC, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW, WS_POPUP,
 };
 use windows::core::{BOOL, BSTR, ComObject, GUID, IUnknown, Interface, PCWSTR, Ref, Result, implement, w};
 use youmo_win_common::registry::{Key, View};
@@ -51,6 +51,8 @@ pub struct Mode {
     clicked: Here<RefCell<Option<Click>>>,
     // the glyph's colour last told, 0x00bbggrr
     colour: Here<Cell<u32>>,
+    // the taskbar could not be told of the last change
+    untold: Here<Cell<bool>>,
     _alive: Alive,
 }
 
@@ -61,6 +63,7 @@ impl Mode {
             sink: Here::new(RefCell::default()),
             clicked: Here::new(RefCell::default()),
             colour: Here::new(Cell::new(taskbar_text())),
+            untold: Here::new(Cell::new(false)),
             _alive: Alive::new(),
         }
     }
@@ -83,10 +86,10 @@ impl Mode {
         }
     }
 
-    /// The taskbar may have turned light or dark: the icon is drawn anew where its colour changed.
+    /// The taskbar may have turned light or dark: the icon is drawn anew where its colour changed, or a change was not told.
     pub fn recoloured(&self) -> bool {
         let now = taskbar_text();
-        let changed = self.colour.replace(now) != now;
+        let changed = self.colour.replace(now) != now || self.untold.get();
         if changed {
             self.update();
         }
@@ -102,7 +105,8 @@ impl Mode {
         let sink = self.sink.borrow().clone();
         if let Some(sink) = sink {
             // SAFETY: the taskbar's own sink; it asks for the icon anew.
-            let _ = unsafe { sink.OnUpdate(TF_LBI_ICON | TF_LBI_TOOLTIP) };
+            let told = unsafe { sink.OnUpdate(TF_LBI_ICON | TF_LBI_TOOLTIP) };
+            self.untold.set(told.is_err());
         }
     }
 
@@ -201,43 +205,67 @@ impl ITfSource_Impl for Mode_Impl {
 /// before the first letter.
 pub struct Ear {
     hwnd: HWND,
+    hearing: Rc<Hearing>,
+}
+
+struct Hearing {
+    mode: ComObject<Mode>,
     // the class's own, which frees what it made
-    procedure: isize,
-    _mode: Rc<ComObject<Mode>>,
+    procedure: WNDPROC,
+    // it was ended from outside
+    gone: Cell<bool>,
 }
 
 impl Ear {
     pub fn new(mode: ComObject<Mode>) -> Result<Ear> {
-        let mode = Rc::new(mode);
         let style = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
-        // SAFETY: the mode outlives the window, which is destroyed first (Drop), before this DLL goes with its procedure.
-        // The class is the system's, so none of ours has to be taken back.
-        let (hwnd, procedure) = unsafe {
+        // SAFETY: what it hears with outlives the window, which is destroyed first (Drop), before this DLL goes with its
+        // procedure. The class is the system's, so none of ours has to be taken back; its procedure is null or one.
+        unsafe {
             let module = module::handle()?.into();
             let hwnd =
                 CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 0, 0, None, None, Some(module), None)?;
-            SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&mode) as _);
-            (hwnd, SetWindowLongPtrW(hwnd, GWLP_WNDPROC, hears as *const () as _) as isize)
-        };
-        Ok(Ear { hwnd, procedure, _mode: mode })
+            let procedure = std::mem::transmute::<*const (), WNDPROC>(GetWindowLongPtrW(hwnd, GWLP_WNDPROC) as _);
+            let hearing = Rc::new(Hearing { mode, procedure, gone: Cell::new(false) });
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&hearing) as _);
+            SetWindowLongPtrW(hwnd, GWLP_WNDPROC, hears as *const () as _);
+            Ok(Ear { hwnd, hearing })
+        }
+    }
+
+    #[cfg(test)]
+    pub fn window(&self) -> HWND {
+        self.hwnd
     }
 }
 
 impl Drop for Ear {
     fn drop(&mut self) {
-        // SAFETY: our own window, on its thread.
-        unsafe {
-            SetWindowLongPtrW(self.hwnd, GWLP_WNDPROC, self.procedure as _);
-            let _ = DestroyWindow(self.hwnd);
+        if !self.hearing.gone.get() {
+            // SAFETY: our own window, on its thread.
+            let _ = unsafe { DestroyWindow(self.hwnd) };
         }
     }
 }
 
 unsafe extern "system" fn hears(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
-    // SAFETY: the pointer is the mode while the window is there, and counted here, as drawing it anew can end the window;
-    // a setting's name is null or a string.
+    // SAFETY: the pointer is the ear's while the window is there, and counted here, as drawing the icon anew can end the
+    // window; a setting's name is null or a string.
     unsafe {
+        let hearing = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const Hearing;
+        if hearing.is_null() {
+            return DefWindowProcW(hwnd, message, w, l);
+        }
+        Rc::increment_strong_count(hearing);
+        let hearing = Rc::from_raw(hearing);
         let themed = match message {
+            // whoever closes all of a program's windows may be told no by the program, which then goes on
+            WM_CLOSE => return LRESULT(0),
+            WM_NCDESTROY => {
+                hearing.gone.set(true);
+                SetWindowLongPtrW(hwnd, GWLP_USERDATA, 0);
+                false
+            }
             WM_SETTINGCHANGE => {
                 l.0 != 0 && PCWSTR(l.0 as *const u16).to_string().is_ok_and(|n| n == "ImmersiveColorSet")
             }
@@ -245,13 +273,10 @@ unsafe extern "system" fn hears(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) 
             WM_SYSCOLORCHANGE => true,
             _ => false,
         };
-        let mode = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const ComObject<Mode>;
-        if themed && !mode.is_null() {
-            Rc::increment_strong_count(mode);
-            let mode = Rc::from_raw(mode);
-            let _ = guard(|| Ok(mode.recoloured()));
+        if themed {
+            let _ = guard(|| Ok(hearing.mode.recoloured()));
         }
-        DefWindowProcW(hwnd, message, w, l)
+        CallWindowProcW(hearing.procedure, hwnd, message, w, l)
     }
 }
 
@@ -354,7 +379,58 @@ fn draw(text: &str, size: i32, colour: u32) -> Result<HICON> {
 
 #[cfg(test)]
 mod tests {
-    use super::glyph_colour;
+    use super::*;
+    use std::sync::Arc;
+    use std::sync::atomic::{AtomicU32, Ordering};
+    use windows::Win32::Foundation::E_FAIL;
+    use windows::Win32::UI::TextServices::ITfLangBarItemSink_Impl;
+    use windows::Win32::UI::WindowsAndMessaging::{IsWindow, SendMessageW};
+
+    // the taskbar, which fails the first time; how often it was told
+    #[implement(ITfLangBarItemSink)]
+    struct Taskbar(Arc<AtomicU32>);
+
+    impl ITfLangBarItemSink_Impl for Taskbar_Impl {
+        fn OnUpdate(&self, _: u32) -> Result<()> {
+            if self.0.fetch_add(1, Ordering::Relaxed) == 0 { Err(E_FAIL.into()) } else { Ok(()) }
+        }
+    }
+
+    #[test]
+    fn a_colour_the_taskbar_could_not_be_told_is_told_again() {
+        let told = Arc::new(AtomicU32::new(0));
+        let sink: ITfLangBarItemSink = Taskbar(told.clone()).into();
+        let mode = ComObject::new(Mode::new());
+        // SAFETY: on this thread alone.
+        unsafe { mode.to_interface::<ITfSource>().AdviseSink(&ITfLangBarItemSink::IID, &sink) }.unwrap();
+        mode.drawn_in_another_colour();
+        for (times, why) in [(1, "not told"), (2, "not told again"), (2, "told once more for nothing")] {
+            mode.recoloured();
+            assert_eq!(told.load(Ordering::Relaxed), times, "{why}");
+        }
+    }
+
+    #[test]
+    fn a_close_from_outside_leaves_the_window_there_and_hearing() {
+        let mode = ComObject::new(Mode::new());
+        let ear = Ear::new(mode.clone()).unwrap();
+        // SAFETY: our own window, on its thread.
+        unsafe {
+            SendMessageW(ear.hwnd, WM_CLOSE, None, None);
+            assert!(IsWindow(Some(ear.hwnd)).as_bool(), "closed");
+            mode.drawn_in_another_colour();
+            SendMessageW(ear.hwnd, WM_SYSCOLORCHANGE, None, None);
+        }
+        assert!(!mode.recoloured(), "not heard");
+    }
+
+    #[test]
+    fn a_window_ended_from_outside_is_known_to_be_gone() {
+        let ear = Ear::new(ComObject::new(Mode::new())).unwrap();
+        // SAFETY: our own window, on its thread.
+        unsafe { DestroyWindow(ear.hwnd) }.unwrap();
+        assert!(ear.hearing.gone.get());
+    }
 
     #[test]
     fn the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text() {

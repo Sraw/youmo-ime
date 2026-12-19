@@ -942,12 +942,14 @@ impl TextService_Impl {
     fn turn_on(&self, manager: &ITfThreadMgr, client: u32) -> Result<()> {
         self.elevated.set(Token::own().and_then(|t| t.elevated()).unwrap_or(true));
         let mode = ComObject::new(Mode::new());
+        let ear = Ear::new(mode.clone())
+            .inspect_err(|e| youmo_win_common::diag::note(|| format!("the taskbar is not heard: {:08x}", e.code().0)));
         let on = On {
             manager: manager.clone(),
             client,
             sinks: Vec::new(),
             mode: mode.clone(),
-            _ear: Ear::new(mode.clone()).ok().map(Rc::new),
+            _ear: ear.ok().map(Rc::new),
             open: None,
             service: self.to_object(),
         };
