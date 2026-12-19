@@ -23,6 +23,9 @@ export const MAX_WIDTH = 600;
 export class Insets {
   @Trace top: number = 0;
   @Trace bottom: number = 0;
+  // the camera's cutout turned to a side: what a page as wide as the screen keeps clear (a 600 vp one is far from it)
+  @Trace left: number = 0;
+  @Trace right: number = 0;
 }
 
 export const INSETS: Insets = new Insets();

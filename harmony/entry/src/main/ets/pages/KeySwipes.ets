@@ -25,7 +25,7 @@ import {
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
-import { BLUE, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, SOFT, TEXT } from '../common/Look';
+import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, SOFT, TEXT } from '../common/Look';
 
 // the canvas' ring takes a CSS colour, not a resource: the system's emphasis blue
 const RING = '#0A59F7';
@@ -942,7 +942,7 @@ struct KeySwipesPage {
     .borderRadius(6)
     .borderWidth(k.marked ? 2 : 1)
     .borderColor(k.marked ? BLUE : LINE)
-    .backgroundColor(this.selected.includes(k.slotKey) ? PICKED : Color.White)
+    .backgroundColor(this.selected.includes(k.slotKey) ? PICKED : CARD_FILL)
     .opacity(k.off ? 0.4 : 1)
     .accessibilityText(this.capSaid(k))
     .onClick(() => this.tapKey(k))
@@ -1291,7 +1291,8 @@ struct KeySwipesPage {
           }
           .width('100%')
           .padding({ left: 16, right: 16, bottom: 8 })
-          .backgroundColor(Color.White)
+          .backgroundColor($r('sys.color.background_primary'))
+          .id('swipes-actions')
         }
       }
       .width('100%')
@@ -1491,7 +1492,7 @@ struct KeySwipesPage {
         .borderRadius(6)
         .borderWidth(!scroll && i === this.edNow().first ? 2 : 1)
         .borderColor(!scroll && i === this.edNow().first ? BLUE : LINE)
-        .backgroundColor(i === this.edNow().selected ? PICKED : Color.White)
+        .backgroundColor(i === this.edNow().selected ? PICKED : CARD_FILL)
         .onClick(() => {
           this.door?.editorTap(i);
           this.edited();

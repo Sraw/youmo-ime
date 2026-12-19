@@ -10,7 +10,7 @@ import {
   RareRowItem, RareSaves, RareStore
 } from '../common/RareChars';
 import { SettingsStore, Writer } from '../common/Settings';
-import { BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
+import { BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED, TEXT } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -95,7 +95,7 @@ struct RareCellView {
       .opacity(this.held ? HELD_OPACITY : 1)
 
       if (this.held) {
-        Line().width(30).height(38).startPoint([0, 38]).endPoint([30, 0]).stroke(Color.Black).strokeWidth(1.5)
+        Line().width(30).height(38).startPoint([0, 38]).endPoint([30, 0]).stroke(TEXT).strokeWidth(1.5)
       }
     }
     .width('100%')

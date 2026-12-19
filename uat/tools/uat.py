@@ -2199,7 +2199,7 @@ HARMONY_SETTING_PAGES = {
                 "engine/ShuangpinKeysShown", "engine/ShuangpinUnpairedSlips", "engine/WubiVersion", "engine/Stroke/",
                 "engine/EnglishSuggest", "engine/EnglishAutoSpace"],
     "typing": ["key-drawing", "stroke-lift", "stroke_plain_keys", "auto_pairs", "addresses", "pause", "double-space", "aux-import",
-               "fuzzy", "engine/StrokeSingles", "engine/StrokeMode", "engine/Prediction", "engine/SpacePicksPrediction",
+               "fuzzy", "fuzzy-", "engine/StrokeSingles", "engine/StrokeMode", "engine/Prediction", "engine/SpacePicksPrediction",
                "engine/Emoji", "engine/Symbols", "engine/BuiltInPhrases", "engine/ModelLevel", "engine/CandidateReading",
                "engine/Fuzzy/", "engine/LatinWords", "engine/Chaizi", "engine/Abbreviations", "engine/AuxCode"],
     "words": ["words-", "items-", "custom-phrases", "quick-phrases", "common-words", "rare-chars", "base-dictionaries",
@@ -2698,6 +2698,7 @@ class HarmonyDriver(Driver):
         if self._node("settings-no-group"):
             raise Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
         if page := harmony_setting_page(key):
+            self._scroll_to(f"settings-cat-{page}")
             self._tap_node(f"settings-cat-{page}")
 
     def look(self, dark=None, font=None):
@@ -2880,13 +2881,17 @@ class HarmonyDriver(Driver):
     def _import_pack(self):
         """a text pack imported where the app says there is none it can use; a case's start leaves the pack, so a run's
         first case alone waits for it, and one after a case that deleted it"""
+        # under the three steps, below a phone's screen while there are steps left to explain
+        self._scroll_to("pack-import")
         state = (self._node("pack-state") or {}).get("text", "")
         # Index.ets's words for a build that has neither: the keyboard only gates, a case would fail on nothing of its own
         if state.startswith("读不到和键盘共用的数据目录，导入不了文字包"):
             raise Blocked("这个鸿蒙包里没有文字包，又没有应用数据组导入不了：用 TEXT_PACK=… 或 YOUMO_OHOS_PROFILE=agc-debug 编")
         if not self._node("pack-import") or re.match(r"文字包 v\d+（", state):
+            self._scroll_to("home-step-pack", back=True)
             return
         said = self._import_file(self.pack_file())
+        self._scroll_to("home-step-pack", back=True)
         if not said.startswith("已导入"):
             raise Blocked(f"鸿蒙的 App 没导入文字包：{said}")
 
@@ -3088,7 +3093,11 @@ class HarmonyDriver(Driver):
             self.hdc.sh("uitest uiInput keyEvent Back")
             time.sleep(0.6)
         if not self._node("pack-import"):
-            raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
+            self._scroll_to("pack-import")
+            there = self._node("pack-import")
+            self._scroll_to("home-step-pack", back=True)
+            if not there:
+                raise Blocked("鸿蒙的 App 不在首页，或这个包没有应用数据组，导入不了文字包")
 
     def import_pack(self, local=None):
         """the home page's 导入文字包 with local (the run's text pack), then the field again: what the page said"""
