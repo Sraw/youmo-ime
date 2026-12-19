@@ -63,6 +63,7 @@ final class KeyboardSizing {
         trailing.constant = -side
         bottom.constant = -CGFloat(r.bottom)
         keys.compact = r.compact
+        bar?.syllablesInWords = r.syllablesInWords
         heights()
     }
 

@@ -354,6 +354,20 @@ fn luan17s_keys_learn_as_before_and_count_what_was_taken() {
 }
 
 #[test]
+fn luan17s_take_undone_by_an_edit_of_its_keys_is_not_counted() {
+    let mut s = luan17(&Learner::new(luan17_words()), &[], false);
+    let before = bar(&typed(&mut s, "hh"));
+    assert_eq!(before[..3], ["hua", "ha", "pa"]);
+    let page = s.act(Action::Cursor(2));
+    take(&mut s, &page, "pa");
+    s.act(Action::Cursor(1));
+    s.act(Action::Backspace);
+    assert_eq!(lossy(&s.key('h').preedit), "hua");
+    s.first();
+    assert_eq!(bar(&typed(&mut s, "hh")), before);
+}
+
+#[test]
 fn luan17s_syllable_taken_reads_its_fuzzy_partner_and_goes_with_an_edit_of_its_keys() {
     let words = lexicon(&[("金", -1.0, "jin"), ("经", -4.0, "jing"), ("能", -3.0, "neng")], &[]);
     let mut s = luan17(&Learner::new(words), &[Fuzzy::InIng], false);

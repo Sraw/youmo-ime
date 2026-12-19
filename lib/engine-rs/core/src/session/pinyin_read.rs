@@ -24,6 +24,7 @@ use crate::pinyin::{
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
 use crate::user::long_completions::Completion;
+use std::borrow::Cow;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 
@@ -669,9 +670,12 @@ impl<'d> PinyinSession<'d> {
             o.found = found;
         }
         // a word taken off the bar's other readings is not typed
-        let pinned = !self.pins_read.is_empty();
-        let found: Vec<Found> =
-            self.owned.found.iter().filter(|f| !pinned || list.iter().any(|c| c.text == f.word)).cloned().collect();
+        let found = &self.owned.found;
+        let found: Cow<[Found]> = if self.pins_read.is_empty() {
+            Cow::Borrowed(found)
+        } else {
+            Cow::Owned(found.iter().filter(|f| list.iter().any(|c| c.text == f.word)).cloned().collect())
+        };
         let by_text = found.iter().map(|f| (f.text.clone(), f.clone())).collect();
         (CommonWordBook::first(&found, list, |c| c.text.as_str(), as_text), by_text)
     }

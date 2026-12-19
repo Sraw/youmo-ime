@@ -497,6 +497,22 @@ final class TypingHarnessTests: HarnessCase {
         app.buttons["key-backspace"].tap()
         waitFor(app.staticTexts["preedit"], "label == 'hua'")
         XCTAssertFalse(b.syllables.isHidden)
+        // turned, where a taller row would cost the keys their height
+        let rowTop = b.syllables.convert(b.syllables.bounds, to: b).minY
+        b.syllablesInWords = true
+        b.layoutIfNeeded()
+        let words = b.syllables.convert(b.syllables.bounds, to: b)
+        XCTAssertGreaterThan(words.minY, rowTop)
+        XCTAssertGreaterThanOrEqual(words.height, 28)
+        XCTAssertTrue(b.wordsFrame.contains(words), "\(words) in \(b.wordsFrame)")
+        b.syllablesInWords = false
+        b.layoutIfNeeded()
+        XCTAssertEqual(b.syllables.convert(b.syllables.bounds, to: b).minY, rowTop)
+        // the engine gone mid-word: nothing of the word stays up
+        Typing.shared.close()
+        Typing.shared.dropped?()
+        XCTAssertTrue(b.syllables.isHidden, "the syllables go with the code")
+        XCTAssertTrue(b.shown.candidates.isEmpty)
         try launch(nine: true)
         type("64")
         XCTAssertTrue(try XCTUnwrap(bar(h.controller.view)).syllables.isHidden, "the nine keys' are in their column")

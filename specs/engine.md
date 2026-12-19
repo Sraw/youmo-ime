@@ -941,7 +941,8 @@ setting either: it reads the codes.
   `NineKeys` offers over it what `NineKeyLetters::luan17` prints: the syllables two keys make, the first key's initials,
   its letters (none on Sh, Zh, Ch). One taken is no edit of the input as on the grouped keys, where a letter stands for a
   letter: it is a pin on its run of keys (`PressedKeys`), which `Keyed::segment_pinned` reads as that syllable (and its
-  fuzzy partners) or initial alone; an edit inside the run drops it. A taken letter is the capital, as on the others.
+  fuzzy partners) or initial alone; an edit inside the run drops it. A taken letter stands in the input as
+  the full-width capital (`pinyin::taken_letter`): the plain one is Shift's, which reads as a word's letter.
   `ShuangpinParts`, a phrase's code and 常用词 keep to the pins. The bar and what is pinned show as pinyin with the keys
   shown too, Enter still commits the keys pressed, and what was taken is counted under `Luan17:17` (`take_layout`). The option's default is 小鹤 (`EngineOptions`;
   `EngineSettings`' own stays 自然码, the engine's tests'), so a new install, direct boot and a value

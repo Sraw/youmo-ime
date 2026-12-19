@@ -308,11 +308,11 @@ impl NineKeys {
         Some(last.at)
     }
 
-    /// `takes`: the syllables taken and kept, for their digits, under [layout].
-    pub fn takes(&self, layout: &[u16]) -> Vec<Take> {
+    /// `takes`: the syllables taken and kept, for their digits, under [layout]; a pin an edit took off [pressed] is not.
+    pub fn takes(&self, layout: &[u16], pressed: &PressedKeys) -> Vec<Take> {
         self.taken
             .iter()
-            .filter(|t| !t.letter)
+            .filter(|t| !t.letter && (t.put != t.was || pressed.pinned(t.at).is_some()))
             .map(|t| Take {
                 layout: layout.to_vec(),
                 digits: t.runs.iter().flat_map(|r| r.keys.iter().copied()).collect(),

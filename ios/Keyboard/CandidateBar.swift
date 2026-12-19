@@ -116,6 +116,12 @@ final class CandidateBar: UIView {
     private let preedit = CodeLabel()
     /// Beside the code: what the first keys not taken may be read as.
     let syllables = SyllableStrip()
+    /// The keyboard shown has its syllables here, not in a column of its own.
+    var holdsSyllables = false
+    /// The code's row has no height for them: in the words' line, before ›.
+    var syllablesInWords = false {
+        didSet { if syllablesInWords != oldValue { placeSyllables() } }
+    }
     /// A tap or a hold on the code: the code point the cursor goes before.
     var codeTapped: ((UInt32) -> Void)?
     /// The code row grown for editing, or back.
@@ -129,6 +135,7 @@ final class CandidateBar: UIView {
     private var heldAt: UInt32?
     private var heldX: CGFloat = 0
     private let codeLine = UIStackView()
+    private lazy var syllablesMost = syllables.widthAnchor.constraint(lessThanOrEqualTo: codeLine.widthAnchor, multiplier: SyllableStrip.mostShare)
     private lazy var preeditHeight = codeLine.heightAnchor.constraint(equalToConstant: 15)
     /// 候选字号, 候选词注音 and 首选词加底色.
     var style = SizeStyle() {
@@ -290,7 +297,7 @@ final class CandidateBar: UIView {
             all.topAnchor.constraint(equalTo: topAnchor),
             all.bottomAnchor.constraint(equalTo: bottomAnchor),
             preeditHeight,
-            syllables.widthAnchor.constraint(lessThanOrEqualTo: codeLine.widthAnchor, multiplier: SyllableStrip.mostShare),
+            syllablesMost,
             list.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             list.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             list.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
@@ -310,7 +317,7 @@ final class CandidateBar: UIView {
         layer.insertSublayer(ground, at: 0)
         setNeedsLayout()
         preedit.textColor = color("candidateComment") ?? .secondaryLabel
-        syllables.color = color("candidateComment") ?? .secondaryLabel
+        syllables.color = color("candidateText") ?? .label
         syllables.pressed = color("keyPressHighlight") ?? .systemGray4
         switchKey.tintColor = color("candidateText") ?? tintColor
         for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
@@ -335,7 +342,8 @@ final class CandidateBar: UIView {
         notices.arrangedSubviews.forEach { $0.removeFromSuperview() }
         notices.isHidden = notice == nil
         preedit.alpha = notice == nil ? 1 : 0
-        syllables.alpha = notice == nil ? 1 : 0
+        // in the words' line they are beside the notice, not under it
+        syllables.alpha = notice == nil || syllablesInWords ? 1 : 0
         guard let notice else { return }
         let said = UILabel()
         said.text = notice.text
@@ -469,6 +477,7 @@ final class CandidateBar: UIView {
         shown = s
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
         preedit.text = isEmpty ? status : s.aux + s.code
+        syllables.show(holdsSyllables && !s.preedit.isEmpty ? s.syllables : [], id: s.syllablesId, said: s.syllablesSaid)
         grow(codeRowEnlarged(was: grown, touched: touched || holding, empty: s.preedit.isEmpty, cursor: Int32(s.cursor)))
         touched = false
         if s.preedit.isEmpty, holding { lift() }
@@ -517,6 +526,18 @@ final class CandidateBar: UIView {
         scroll.contentOffset = .zero
         showPageKeys()
         changed?()
+    }
+
+    private func placeSyllables() {
+        syllablesMost.isActive = false
+        if syllablesInWords, let next = line.arrangedSubviews.firstIndex(of: nextPage) {
+            line.insertArrangedSubview(syllables, at: next)
+        } else {
+            codeLine.addArrangedSubview(syllables)
+        }
+        let share = syllablesInWords ? SyllableStrip.mostShareOfWords : SyllableStrip.mostShare
+        syllablesMost = syllables.widthAnchor.constraint(lessThanOrEqualTo: codeLine.widthAnchor, multiplier: share)
+        syllablesMost.isActive = true
     }
 
     private func showPageKeys() {

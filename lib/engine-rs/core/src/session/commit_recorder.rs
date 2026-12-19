@@ -212,7 +212,7 @@ impl CommitRecorder {
         let takes = if self.take_layout.is_empty() {
             Vec::new()
         } else {
-            nine_keys.map(|n| n.takes(&self.take_layout)).unwrap_or_default()
+            nine_keys.map(|n| n.takes(&self.take_layout, &self.pressed)).unwrap_or_default()
         };
         let prev = self.prev(env);
         // a slipped key is learned as the key meant, so the code stays as it reads

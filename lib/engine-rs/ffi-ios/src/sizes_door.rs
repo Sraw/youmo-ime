@@ -55,12 +55,14 @@ pub struct KeyboardRoom {
     pub bottom: f64,
     pub bar: f64,
     pub code: f64,
+    /// The taller row would cost the keys their height: it stays thin, the syllables in the candidates' line.
+    pub syllables_in_words: bool,
     pub compact: bool,
 }
 
 /// The keyboard's room on a screen [wide] by [high] (pt) with the system's row [below] it. [text_sp]
 /// `candidate_text_size`, [reading] `CandidateReading`, [code_row] `code_row_style`, [syllables] `Letters.row_syllables`:
-/// the row is then as tall as a finger needs, the keyboard that much taller.
+/// the row is then as tall as a finger needs, the keyboard that much taller where the screen has the room.
 #[uniffi::export]
 pub fn keyboard_room(
     theme: Option<Arc<SceneTheme>>,
@@ -97,22 +99,34 @@ pub fn keyboard_room(
     } else {
         (line + FLOAT_SHARE_PT, FLOAT_ROW_PT)
     };
-    let code = if syllables { f64::from(code_row::STRIP_DP) } else { thin };
-    let bar = bar + code - thin;
     let (high_px, wide_px) = (high as i32, wide as i32);
     let large = wide_px.min(high_px) >= sizes::LARGE_SHORT_SIDE_DP;
     let bottom = sizes.bottom_padding_dp(turned).max(0.0);
-    let room = sizes::Room {
-        available: sizes::ime_room(high_px, 0, below as i32, false),
-        bars: bar as i32,
-        bottom_padding: bottom as i32,
-        handle: 0,
-        rows: sizes::DEFAULT_ROWS,
-        density: 1.0,
+    let keys_under = |bar: f64| {
+        let room = sizes::Room {
+            available: sizes::ime_room(high_px, 0, below as i32, false),
+            bars: bar as i32,
+            bottom_padding: bottom as i32,
+            handle: 0,
+            rows: sizes::DEFAULT_ROWS,
+            density: 1.0,
+        };
+        sizes::keys_height(sizes.height_px(high_px, turned, 1.0, large), &room)
     };
-    let keys = sizes::keys_height(sizes.height_px(high_px, turned, 1.0, large), &room);
+    let keys = keys_under(bar);
+    let tall = f64::from(code_row::STRIP_DP);
+    let grows = syllables && keys_under(bar + tall - thin) == keys;
+    let (bar, code) = if grows { (bar + tall - thin, tall) } else { (bar, thin) };
     let side = sizes.side_padding_dp(turned).clamp(0.0, (wide / 4.0).max(0.0));
-    KeyboardRoom { keys: f64::from(keys), side, bottom, bar, code, compact: sizes.compact() }
+    KeyboardRoom {
+        keys: f64::from(keys),
+        side,
+        bottom,
+        bar,
+        code,
+        syllables_in_words: syllables && !grows,
+        compact: sizes.compact(),
+    }
 }
 
 fn scenes(turned: bool) -> youmo_scene::theme::selector::Set {
@@ -244,6 +258,31 @@ mod tests {
             assert_eq!(row.keys, plain.keys);
         }
         assert_eq!(bar(99, "Off", "InField").bar, bar(28, "Off", "Floating").bar, "kept in its bounds");
+    }
+
+    // @Uat("SP-108")
+    #[test]
+    fn the_syllables_never_cost_the_keys_their_height() {
+        let held = |(wide, high), below, height: &[i32], code: &str, syllables| {
+            let set =
+                SizeSettings { height_follow: height.is_empty(), height: height.to_vec(), ..SizeSettings::default() };
+            keyboard_room(Some(pixel()), wide, high, below, set, 20, "Off".into(), code.into(), syllables)
+        };
+        for (screen, below) in
+            [((812.0, 375.0), 21.0), ((852.0, 393.0), 21.0), ((667.0, 375.0), 0.0), ((375.0, 812.0), 34.0)]
+        {
+            for height in [&[][..], &[45, 70]] {
+                for code in ["Floating", "Embedded"] {
+                    let (plain, row) =
+                        (held(screen, below, height, code, false), held(screen, below, height, code, true));
+                    assert_eq!(row.keys, plain.keys, "{screen:?} {height:?} {code}");
+                    let grown = row.code == 32.0 && row.bar - plain.bar == 32.0 - plain.code;
+                    assert_eq!(grown, !row.syllables_in_words, "{screen:?} {height:?} {code}");
+                    assert!(grown || (row.code, row.bar) == (plain.code, plain.bar), "{screen:?} {height:?} {code}");
+                    assert_eq!(grown, screen.0 < screen.1 || (screen.0, code, height.len()) == (667.0, "Floating", 0));
+                }
+            }
+        }
     }
 
     #[test]

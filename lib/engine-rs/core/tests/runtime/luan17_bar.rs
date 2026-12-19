@@ -88,6 +88,47 @@ fn an_aux_code_and_strokes_filter_what_the_syllable_taken_leaves() {
     });
 }
 
+#[test]
+fn a_syllable_taken_ends_the_filters_before_it_and_backspace_undoes_the_last_first() {
+    world().run(|e| {
+        for filter in [filter_key(FilterAct::Aux), stroke_key('p' as u16)] {
+            let hh = e.keys(SHUANGPIN, "hh");
+            let filtered = e.press(SHUANGPIN, event::CHAR, filter);
+            let syllables = if bar(&filtered).is_empty() { &hh } else { &filtered };
+            let pa = take(e, syllables, "pa");
+            assert_eq!((text(&pa.preedit).as_str(), listed(&pa)), ("pa", vec!["怕".to_string(), "爬".into()]));
+            e.reset(SHUANGPIN);
+        }
+        let hh = e.keys(SHUANGPIN, "hh");
+        take(e, &hh, "pa");
+        e.press(SHUANGPIN, event::CHAR, filter_key(FilterAct::Aux));
+        assert_eq!(listed(&e.press(SHUANGPIN, event::CHAR, 'z' as i32)), ["爬"]);
+        let mut seen = Vec::new();
+        for _ in 0..4 {
+            let s = e.press(SHUANGPIN, event::BACKSPACE, 0);
+            seen.push((text(&s.preedit), bar(&s).len()));
+        }
+        let last = |n: usize| (seen[n].0.as_str(), seen[n].1);
+        assert!(listed(&hh).len() > 2 && seen[0].0.starts_with("pa") && seen[1].0 == "pa", "{seen:?}");
+        assert_eq!((last(2), last(3)), (("hua", bar(&hh).len()), ("h", 4)), "{seen:?}");
+    });
+}
+
+#[test]
+fn a_word_picked_leaves_the_bar_to_the_next_keys_and_backspace_takes_it_back_with_its_syllable() {
+    world().run(|e| {
+        let all = e.keys(SHUANGPIN, "hhhh");
+        let pa = take(e, &all, "pa");
+        assert_eq!(text(&pa.preedit), "pa hua");
+        let one = listed(&pa).iter().position(|t| t == "怕").expect("a character alone");
+        let next = e.press(SHUANGPIN, event::PICK, one as i32);
+        assert!(text(&next.preedit).starts_with('怕') && bar(&next)[0] == "hua", "{:?}", text(&next.preedit));
+        let back = e.press(SHUANGPIN, event::BACKSPACE, 0);
+        // as on the 18 keys
+        assert_eq!((text(&back.preedit), bar(&back)), ("hua hua".to_string(), bar(&all)));
+    });
+}
+
 // @Uat("SP-106")
 #[test]
 fn a_part_taken_in_chaizi_keeps_the_characters_with_it_there() {

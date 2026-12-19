@@ -5,6 +5,8 @@ import UIKit
 final class SyllableStrip: UIScrollView {
     /// Of the row: the code keeps the rest.
     static let mostShare: CGFloat = 0.6
+    /// Of the words' line, where the code's row is too low for them.
+    static let mostShareOfWords: CGFloat = 0.4
     private static let least: CGFloat = 40
 
     var picked: (_ index: Int, _ id: Int32) -> Void = { _, _ in }

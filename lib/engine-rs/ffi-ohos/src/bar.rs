@@ -325,7 +325,7 @@ pub fn sized(
         density,
     };
     // the floating strip's too where the code row is in the keyboard: a notice there has as many lines
-    let above = dp((code_row::FLOAT_DP + 2 * NOTICE_GAP_DP + NOTICE_DP) as f32);
+    let above = dp((code_row::STRIP_DP + 2 * NOTICE_GAP_DP + NOTICE_DP) as f32);
     // even below Android's least row
     let keys = sizes::keys_height(sizes.height_px(high, turned, density, large), &room)
         .min(high * MOST / 100 - bar - handle - code - below - bottom)
@@ -498,12 +498,17 @@ mod tests {
         let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
         // 14 sp at 1.2 and 1.4 times, the system's font at its size and at 1.75
         let (line, tall, large) = (50.4, 58.8, 88.2);
-        assert_eq!(notice_room(3.0, above, 0, line), NoticeRoom { bottom: above - 24, lines: 3, least: 120 });
+        assert_eq!(notice_room(3.0, above, 0, line), NoticeRoom { bottom: above - 24, lines: 4, least: 120 });
+        // the syllables' taller strip leaves a notice the lines 24 vp of code did
+        assert_eq!(
+            notice_room(3.0, above, code_row::STRIP_DP, line),
+            NoticeRoom { bottom: above - 96 - 24, lines: 2, least: 120 }
+        );
         assert_eq!(
             notice_room(3.0, above, code_row::FLOAT_DP, line),
             NoticeRoom { bottom: above - 72 - 24, lines: 2, least: 120 }
         );
-        assert_eq!(notice_room(3.0, above, code_row::FLOAT_DP, tall).lines, 1);
+        assert_eq!(notice_room(3.0, above, code_row::STRIP_DP, tall).lines, 1);
         // the strip grown while its code is edited: the notice over it, not on it, where a line fits there
         let grown = notice_room(3.0, 600, code_row::ENLARGED_DP, line);
         assert_eq!(grown.bottom, 600 - 3 * code_row::ENLARGED_DP - 24);
@@ -551,7 +556,7 @@ mod tests {
         let bottom = notice_room(3.0, above, 0, 50.4).bottom;
         let notice = |left, right, high| Frame { left, top: bottom - high, right, bottom };
         assert_eq!(label_top(3.0, above, 200, &notice(400, 800, 120)), Some(above - 72), "beside it");
-        assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 120)), Some(0), "over it");
+        assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 120)), Some(24), "over it");
         assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 180)), None, "two lines: no room over it");
     }
 

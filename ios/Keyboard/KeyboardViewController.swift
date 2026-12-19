@@ -866,12 +866,12 @@ final class KeyboardViewController: UIInputViewController {
             if key == "backspace" { backspaceField() }
             if key == "enter" { write(fieldEnter(text: "\n", seen: around)) }
         }
+        bar.holdsSyllables = keys.rowSyllables
         bar.show(r)
         panels.quickReplied(r, wasQuick: wasQuick)
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
         keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
-        bar.syllables.show(keys.rowSyllables && !r.preedit.isEmpty ? r.syllables : [], id: r.syllablesId, said: r.syllablesSaid)
         // the engine may open at a key, after the field's first build
         keys.punctuation = Typing.shared.punctuation()
         notices.told(r)
