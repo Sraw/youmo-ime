@@ -3804,7 +3804,9 @@ def _harmony_setting(d, key):
     d._back_home()
     d._open_settings(key)
     for _ in range(16):
-        if d._node(f"settings-{key}"):
+        # a row just in view is under the gesture bar, where a tap is the system's
+        node = d._node(f"settings-{key}")
+        if node and _middle(node["bounds"])[1] < 2500:
             break
         d.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
         time.sleep(0.6)
@@ -3936,7 +3938,14 @@ def st312(d):
     d.app_page("size-style")
     time.sleep(1)
     first = [t for t in _layout_texts(d.hdc.layout()) if t]
-    check(first.count("跟随主题") >= 6, f"新装时不都是跟随主题：{first}")
+    check(first.count("跟随主题") >= 3, f"新装时大小不都是跟随主题：{first}")
+    check("候选栏最多显示几个词" in first and "自动" in first, f"候选栏最多显示几个词不在或不是自动：{first}")
+    scrolled("size-key_radius_choice")
+    style = [t for t in _layout_texts(d.hdc.layout()) if t]
+    style = style[style.index("按键边框"):] if "按键边框" in style else style
+    check(style.count("跟随主题") == 4, f"新装时按键样式不都是跟随主题：{style}")
+    d.app_page("size-style")
+    time.sleep(1)
     choose("size-keyboard_height_level", "很高")
     choose("size-key_radius_choice", "大圆角")
     d.app_page("size-style")

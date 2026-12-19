@@ -2211,7 +2211,7 @@ HARMONY_SETTING_PAGES = {
               "word-files", "use-habits", "clear-learned", "auto-backup", "kept-backups"],
     "look": ["follow-dark", "themes", "size-style", "layouts", "split_dock", "wide_side", "floating_handle",
              "always_show_floating_handle"],
-    "keys": ["key-swipes", "toolbar", "popup_on_key_press", "letter_case", "long-press", "swipe_up", "swipe_down", "swipe_left",
+    "keys": ["key-swipes", "toolbar", "gestures", "popup_on_key_press", "letter_case", "long-press", "swipe_up", "swipe_down", "swipe_left",
              "swipe_right", "swipe-places", "swipe_guard_typing", "space_swipe_move_cursor"],
     "sound": ["haptic", "vibration_strength_level", "sound", "button-sound-volume", "key-sound-source"],
     "clip": ["clipboard", "emoji-tone"],
@@ -2788,13 +2788,14 @@ class HarmonyDriver(Driver):
             self._tap_node(row)
         time.sleep(0.6)
 
-    def app_page(self, row):
+    def app_page(self, row, refuse=True):
         """the app's 设置 page, then its row settings-<row>'s page"""
         self._back_home()
         self._open_settings(row)
         self._scroll_to(f"settings-{row}")
         self._tap_node(f"settings-{row}")
-        self._refuse_permission()
+        if refuse:
+            self._refuse_permission()
 
     def _refuse_permission(self):
         """the system's dialog for a permission the page just opened asks for (剪贴板 asks to read the pasteboard where the

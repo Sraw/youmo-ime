@@ -979,7 +979,7 @@ HARMONY_PASTEBOARD = "harmony:鸿蒙允许读取剪贴板（声明 READ_PASTEBOA
 
 def harmony_grant_pasteboard(d):
     """设置 → 剪贴板, READ_PASTEBOARD allowed in the system's dialog (the page asks the first time, its yellow line later)"""
-    d.app_page("clipboard")
+    d.app_page("clipboard", refuse=False)
 
     def allow():
         end = time.time() + 6
