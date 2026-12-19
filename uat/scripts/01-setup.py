@@ -161,6 +161,7 @@ def set26(d):
 
 case("SET-11", needs="manual:要上游 Fcitx5 for Android 导出的备份")(lambda d: None)
 case("SET-16", needs="release:要 0.7.0 的正式包覆盖安装，Android 14 以上；发版时手动跑")(lambda d: None)
+case("SET-31", needs="release:要上一版的正式包覆盖安装（先回桌面，装完等 5 秒再回输入框）；发版时手动跑")(lambda d: None)
 case("SET-28", needs="manual:鸿蒙、iOS 上照 SET-26 点地球键；规则是同一份 Rust，cargo test 查")(lambda d: None)
 case("SET-17", needs="release:全新安装这一版正式版，导入文字包前各页不崩溃、词库各页说先导入文字包，导入后能打字，开发者页只有出错次数；发版时手动跑")(lambda d: None)
 
