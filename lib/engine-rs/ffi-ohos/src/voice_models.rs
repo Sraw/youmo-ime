@@ -601,6 +601,11 @@ impl Fun for FunModel {
         // SAFETY: on the calls' thread, between calls
         unsafe { (self.fun.door.fa_reset_abort)(self.fun.ctx) }
     }
+
+    fn on_threads(&mut self, run: extern "C" fn()) {
+        // SAFETY: on the calls' thread, between calls
+        unsafe { (self.fun.door.fa_on_threads)(self.fun.ctx, run) }
+    }
 }
 
 struct TaggerOrt {
@@ -817,7 +822,13 @@ impl Loader for PackLoader {
         seen(pack.engine);
         let (recognizer, fun): (_, Option<Box<dyn Fun>>) = match pack.engine {
             Engine::Base => {
-                let r = Self::base(&dir, THREADS).map_err(|e| {
+                let door = door().map_err(|_| Failure::NoModel)?;
+                // onnxruntime's pool threads, if any, ask for the voice's QoS as they start
+                // SAFETY: the hook is read as the recognizer loaded next makes its threads; 测速's sets its own
+                unsafe { (door.sherpa_on_thread_start)(Some(crate::voice_thread_busy)) };
+                let r = Self::base(&dir, THREADS);
+                unsafe { (door.sherpa_on_thread_start)(None) };
+                let r = r.map_err(|e| {
                     crate::voice_log(&format!("recognizer: {e}"));
                     Failure::NoModel
                 })?;

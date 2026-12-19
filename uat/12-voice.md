@@ -587,3 +587,9 @@
 - **操作**：点 🎤，「加载中…」时点盖层结束，马上再点 🎤，说「今天天气很好」，点盖层；不到一分钟再点 🎤 说「我们走吧」，点盖层。
 - **预期**：第二次点 🎤 后「加载中…」接着变「正在听…」，模型不从头再加载一遍（hilog 里这一段 `voice load:` 只有一行）；两句都完整上屏，第二句开头不丢。
 - **自动**：youmo-engine-ohos `voice::tests::a_talk_begun_while_an_ended_one_loads_takes_its_models_and_loads_none`、`the_enhanced_voice_decodes_on_its_thread_and_types_its_text`（同一个 Fun 线程上连说两次）、`an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls`。
+
+### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
+- **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。
+- **操作**：在备忘录里按住空格连着说十秒左右，松开；到 **设置 → 语音输入** 看 **上次识别**；键盘收起等一分钟再说一次。
+- **预期**：基础包松手后一秒左右出字（以前要好几秒到十几秒），第一次说话读模型也在一秒左右；增强包以「上次识别」的数字为准，和在 App 里差不多。**上次识别**写「线程 1」和「qos 5」；模拟器上写「qos 没设上」，说话照常。不说话时语音不占大核、手机不发热。
+- **自动**：youmo-engine-ohos `voice::tests::a_voice_thread_asks_for_the_qos_while_busy_and_lets_it_go_after`、`voice::tests::the_kept_fun_thread_and_its_pool_are_raised_for_a_call_alone`、`a_fun_without_a_pool_still_calls_at_the_voice_s_qos`、`a_talk_s_and_a_load_s_threads_work_at_the_voice_s_qos`；`entry/src/test/Voice.test.ets` 的 `the_last_talk_is_a_line_to_screenshot`。
