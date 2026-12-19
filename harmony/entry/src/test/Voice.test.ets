@@ -3,7 +3,7 @@ import { VoiceDone, voiceDoneSaid, VoiceImports, VoiceRun } from '../main/ets/co
 import type { VoiceCpu, VoiceSpeed } from 'libyoumo_ohos.so';
 import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
 import { phoneLine, voiceLastLine } from '../main/ets/common/VoiceLast';
-import { speedOf, speedRead, speedRows, speedSaid } from '../main/ets/common/VoiceSpeed';
+import { SPEED_RUNS, SpeedRun, speedOf, speedRead, speedRows, speedRuns, speedSaid } from '../main/ets/common/VoiceSpeed';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -101,6 +101,22 @@ export default function voiceTest() {
       expect(phoneLine(-1, -1)).assertEqual('手机：电源模式 读不到 · 温度 读不到');
     });
 
+    // the App's page left or the user wanting to talk: the keyboard's 测速 ends after the run it is on, voice free
+    it('a_stopped_speed_test_runs_no_more_after_the_run_it_is_on', 0, async (end: Function) => {
+      let stop = false;
+      const told: number[] = [];
+      const done = await speedRuns(async (r: SpeedRun) => {
+        stop = told.length === 1;
+        return r.threads;
+      }, (d: number[]) => {
+        told.push(d.length);
+      }, () => stop);
+      expect(told.join(',')).assertEqual('1,2');
+      expect(done.length).assertEqual(2);
+      const all = await speedRuns(async (r: SpeedRun) => r.threads, (d: number[]) => {}, () => false);
+      expect(all.length).assertEqual(SPEED_RUNS.length);
+      end();
+    });
     it('the_speeds_are_rows_of_the_app_and_the_keyboard', 0, () => {
       const app = [speed(1, 300, 3100), speed(3, 150, 2700), speed(3, 140, 2800, true)];
       const keyboard = [speed(1, 310, 3100)];

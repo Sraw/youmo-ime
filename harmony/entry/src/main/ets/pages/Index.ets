@@ -20,7 +20,8 @@ import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } fro
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
 const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
-// the system's 设置 app on its 输入法 page; a uri it does not know opens an empty page and no error
+// the system's 设置 app on its 输入法 page (seen on emulators only); a uri it does not know opens an empty page and no
+// error, so what is told holds for either
 const SYSTEM_SETTINGS = 'com.huawei.hmos.settings';
 const SYSTEM_PAGE = 'set_input';
 // the picker opens here: the browser puts the packs it downloads in Download
@@ -145,7 +146,7 @@ struct Index {
     const want: Want = { bundleName: SYSTEM_SETTINGS, abilityName: 'com.huawei.hmos.settings.MainAbility', uri: SYSTEM_PAGE };
     this.context().startAbility(want).then(() => {
       this.getUIContext().getPromptAction().showToast({
-        message: '在这里打开幽默输入法', showMode: promptAction.ToastShowMode.TOP_MOST
+        message: '打开幽默输入法；页面是空的就返回，到「设置 → 系统 → 输入法」', showMode: promptAction.ToastShowMode.TOP_MOST
       });
     }).catch((e: Error) => {
       hilog.warn(0x5970, 'youmo', 'system settings: %{public}s', e.message);
@@ -497,7 +498,7 @@ struct Index {
       .borderRadius(12)
       .backgroundColor(this.stepDone(n) ? OK : Color.Transparent)
       .border(this.stepDone(n) ? { width: 0 } : { width: 1.5, color: BLUE })
-      .accessibilityText(this.stepDone(n) ? '已完成' : `第 ${n} 步`)
+      .accessibilityText(this.stepDone(n) ? `第 ${n} 步，已完成` : `第 ${n} 步`)
       Column({ space: 2 }) {
         Text(this.stepTitle(n)).fontSize(15).fontColor(this.stepDone(n) ? GREY : TEXT)
         if (!this.stepDone(n)) {

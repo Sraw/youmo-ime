@@ -15,7 +15,8 @@ import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
 import { phoneLine, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
-import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
+import { SPEED_STOP, speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
+import { SPEED_RUNS } from '../common/VoiceSpeed';
 import { Typing, VoiceHooks } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -34,7 +35,7 @@ const NO_PERMISSION = '先在幽默输入法 App 里允许麦克风';
 const BASIC_MODE = '基础模式下系统不让输入法录音，要用语音请在系统设置里把幽默输入法切到完整模式';
 // the voice's own side did not start (silero, the native library): not the microphone's fault
 const NO_ENGINE = '语音模型载入失败';
-const MEASURING = '正在测速，测完再说话';
+const MEASURING = '正在测速，这一轮测完就停，再说话';
 const HINT = '点这里或麦克风 结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
@@ -79,6 +80,8 @@ class VoiceInput {
   // 测速's asking being answered, or the last answered; '' for none
   private speedRun: string = '';
   private measuring: boolean = false;
+  // the App's page left, or the user wants to talk: no more runs after this one
+  private speedStop: boolean = false;
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
@@ -226,8 +229,12 @@ class VoiceInput {
     }
   }
 
-  /** The voice settings page's 测速 numbered [run], in this process: once, though it is asked till answered. */
+  /** The voice settings page's 测速 numbered [run], in this process: once, though it is asked till answered; SPEED_STOP ends it. */
   async speed(run: string): Promise<void> {
+    if (run === SPEED_STOP) {
+      this.speedStop = true;
+      return;
+    }
     const root = Typing.voiceRoot();
     const resources = Typing.resourcesOf();
     if (run === this.speedRun || this.measuring || root === undefined || resources === undefined || this.talking()) {
@@ -235,11 +242,16 @@ class VoiceInput {
     }
     this.speedRun = run;
     this.measuring = true;
+    this.speedStop = false;
     // two sets of models at once would measure the memory's want
     this.voice?.letGo();
     tellSpeed(root, { run: run, done: [], failed: '' });
     try {
-      await speedHere(resources, root, (done) => tellSpeed(root, { run: run, done: done, failed: '' }));
+      const done = await speedHere(resources, root, (d) => tellSpeed(root, { run: run, done: d, failed: '' }),
+        () => this.speedStop);
+      if (done.length < SPEED_RUNS.length) {
+        tellSpeed(root, { run: run, done: done, failed: '停下了，键盘里要说话' });
+      }
     } catch (e) {
       tellSpeed(root, { run: run, done: [], failed: (e as Error).message });
     } finally {
@@ -272,6 +284,7 @@ class VoiceInput {
       return;
     }
     if (this.measuring) {
+      this.speedStop = true;
       Typing.tell(MEASURING);
       return;
     }

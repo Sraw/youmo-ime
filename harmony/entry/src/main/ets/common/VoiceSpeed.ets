@@ -14,6 +14,20 @@ export const SPEED_RUNS: SpeedRun[] = [
 ];
 
 /** What the keyboard has measured of the App's asking numbered run, in the data group; failed: why it stopped. */
+/** Each of SPEED_RUNS in turn through [one], [each] told all so far; none more once [stopped]. */
+export async function speedRuns<T>(one: (r: SpeedRun) => Promise<T>, each: (done: T[]) => void,
+  stopped: () => boolean): Promise<T[]> {
+  let done: T[] = [];
+  for (const r of SPEED_RUNS) {
+    if (stopped()) {
+      break;
+    }
+    done = done.concat([await one(r)]);
+    each(done);
+  }
+  return done;
+}
+
 export interface SpeedFile {
   run: string;
   done: VoiceSpeed[];

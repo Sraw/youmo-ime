@@ -10,8 +10,8 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy, ResizeKept, resizeField } from 'libyoumo_ohos.so';
-import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
+  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
+import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, SHUANGPIN, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
@@ -212,7 +212,7 @@ const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_DATETIME, inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
 const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI];
-// the address keys' marks (KeyboardActs' ADDRESS_ROLES) that may follow a word half typed
+// the address keys' marks (KeyboardActs' ADDRESS_ROLES): never a table's codes
 const ADDRESS_MARKS: string[] = ['/', '@', '.', '*'];
 
 // ArkUI's email field (InputType.Email) keeps only letters, digits and @ . _ - +: the Chinese put in is dropped, so it
@@ -1288,8 +1288,10 @@ export class Typing {
       Typing.plain(plain);
       return;
     }
-    if (ADDRESS_MARKS.includes(name)) {
-      Typing.leaveAsTyped(engine);
+    // PendingInputPolicy.typesAsIs: in an address's field a digit would pick, `_` be ——
+    if (Typing.addressField && !Typing.english() && Typing.typedAsIs(name, plain)) {
+      Typing.text(plain);
+      return;
     }
     const client = Typing.client;
     const read = Typing.wordInField() && mayChange(name, Typing.composing()) ? Typing.read(client) : undefined;
@@ -2754,6 +2756,27 @@ export class Typing {
       Typing.tellField(false);
     }
     return written;
+  }
+
+  // CommonKeyActionListener.typedAsIs: a keypad's types itself; a code key (no plain) is the engine's
+  private static typedAsIs(name: string, plain: string): boolean {
+    if (name.startsWith('keypad:')) {
+      return typesAsIs(plain);
+    }
+    return name === plain && typesAsIs(name) && !Typing.readsAsKey(name);
+  }
+
+  // InputMethodCatalog.readsAsKey: 双拼's ;, pinyin's ' while typing; a table's or the strokes' keys are not known
+  // here, so while typing there only the address keys' marks are surely no code
+  private static readsAsKey(c: string): boolean {
+    const im = Typing.methods.current();
+    if (im === SHUANGPIN && c === ';') {
+      return true;
+    }
+    if (!Typing.composing()) {
+      return false;
+    }
+    return c === "'" || (isTable(im) || im === STROKE) && !ADDRESS_MARKS.includes(c);
   }
 
   // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,

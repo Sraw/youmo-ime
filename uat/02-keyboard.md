@@ -1232,3 +1232,9 @@
 - **操作**：在「输入类型」页的 email 框（ArkUI `InputType.Email`）打 ab；点 中/英，打 nihao 空格；到「网页」页的 w_email 打 nihao 空格；再回 email 框，然后点 text 框。
 - **预期**：email 框一进去就是英文键盘，ab 直接上屏；点 中/英 后是拼音，出候选（这种框自己丢掉汉字，框里只剩 ab）；网页的 w_email 不变，还是拼音、收到「你好」；再进 email 框又是英文，离开到 text 框回到拼音。（ArkUI 的邮箱框只收字母、数字和 `@ . _ - +`，以前拼音照常出候选，选了框里却没字；网页的框不告诉键盘它属于哪个 ability，靠这个分开。）
 - **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.arkUiEmailStartsInEnglish；测试台的 email 框在模拟器上截图看过。
+
+### KB-387 [P1] 鸿蒙：网址、邮箱框里拼音打到一半，数字和符号键原样上屏
+- **前提**：B0，鸿蒙；输入测试台。
+- **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。
+- **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 PendingInputPolicy.typesAsIs）。普通框不变，是「你好——」。（以前只有 `/ @ . *` 这样做。）
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre。
