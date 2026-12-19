@@ -5,6 +5,9 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { codeSyllables } from '../../../main/ets/ime/OverApp';
+import { ENABLED_METHODS, SHUANGPIN, SHUANGPIN_SCHEME, storedAs } from '../../../main/ets/common/InputMethods';
+import { syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -83,6 +86,32 @@ export default function boardsHarnessTest() {
         }
         expect(said.join('; ')).assertEqual('Keys14 你好; Keys18 你好; ZhuyinNine 你好');
       }));
+    // @Uat("SP-108")
+    it('luan17sSyllablesBesideTheCode', 0, async () => harnessCase('BoardsHarness/luan17sSyllablesBesideTheCode', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings([ENABLED_METHODS, JSON.stringify([SHUANGPIN])],
+        [storedAs(SHUANGPIN_SCHEME), 'Luan17']));
+      taps(h, ['h', 'h']);
+      const row = codeSyllables(Typing.shown);
+      const code = h.preedit();
+      Typing.key(syllableKey(Typing.shown.syllables.indexOf('pa'), Typing.shown.syllablesId) ?? '');
+      h.settle();
+      const taken = `${h.preedit()}:${codeSyllables(Typing.shown).join(' ')}:${Typing.shown.candidates.includes('花')}`;
+      taps(h, ['backspace']);
+      const back = h.preedit();
+      h.close();
+      // pinyin's nine keys have theirs in the column
+      const nine = await KeyboardHarness.typing(new FakeField(), settings(['pinyin_keyboard', 'NineKeys']));
+      taps(nine, ['6', '4']);
+      const column = `${Typing.shown.syllables.length > 0}:${codeSyllables(Typing.shown).length}`;
+      nine.close();
+      expect(code).assertEqual('hua');
+      expect(row[0]).assertEqual('hua');
+      expect(`${row.slice(0, 3).sort().join(' ')} ${row.slice(3).join(' ')}`).assertEqual('ha hua pa h p H P');
+      expect(taken).assertEqual('pa::false');
+      expect(back).assertEqual('hua');
+      expect(column).assertEqual('true:0');
+    }));
     // @Uat("KB-170")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb170
     it('englishNinePredicts', 0, async () => harnessCase('BoardsHarness/englishNinePredicts', async () => {

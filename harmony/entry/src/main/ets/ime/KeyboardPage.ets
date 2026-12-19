@@ -1988,7 +1988,7 @@ struct KeyboardPage {
       Stack({ alignContent: Alignment.TopStart }) {
         OverApp({
           colors: this.colors, ground: stripGround(this.colors['background'] ?? 0, this.barBase?.color ?? 0),
-          inset: this.keysLeft()
+          inset: this.keysLeft(), picked: (key: string) => this.acts.inTurn('engine', () => Typing.key(key))
         })
         Canvas(this.popCtx)
           .width('100%')

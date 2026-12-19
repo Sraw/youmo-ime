@@ -1268,6 +1268,9 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
   sizes?: SizeSettings, handle?: number) => KeyboardRoom;
 /** The code row's dp in the keyboard over the keyboard shown (boardShown's). */
 export const codeStripDp: (shown: string) => number;
+/** The dp of the code's strip over the app where the syllables are beside the code, over the keyboard shown
+ *  (boardShown's); 0 where they are not in the row. */
+export const syllableStripDp: (shown: string) => number;
 /** A tap at UTF-16 offset of the code row (aux, then the code with its cursor drawn; cursor -1 for none): the code
  *  point the cursor goes before, for Keyboard.moveCursor. */
 export const codeTapAt: (offset: number, cursor: number, aux: number, preedit: string) => number;

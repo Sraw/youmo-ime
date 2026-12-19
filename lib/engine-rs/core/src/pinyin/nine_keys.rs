@@ -184,6 +184,37 @@ impl NineKeyLetters {
         })
     }
 
+    /// 乱序17's keys, each its own letter (the input stays letters), by the letters of the initials printed on it in
+    /// their order; none for zh, ch and sh.
+    pub fn luan17() -> &'static Self {
+        const KEYS: [(char, &str); 17] = [
+            ('h', "hp"),
+            ('s', ""),
+            ('z', ""),
+            ('b', "b"),
+            ('x', "x"),
+            ('m', "ms"),
+            ('l', "l"),
+            ('d', "d"),
+            ('y', "y"),
+            ('w', "wz"),
+            ('j', "jk"),
+            ('n', "nr"),
+            ('c', ""),
+            ('q', "q"),
+            ('g', "g"),
+            ('f', "cf"),
+            ('t', "t"),
+        ];
+        static S: OnceLock<NineKeyLetters> = OnceLock::new();
+        S.get_or_init(|| {
+            let mut l =
+                Self::new(KEYS.iter().map(|k| utf16(k.1)).collect(), KEYS.iter().map(|k| k.0 as u16).collect(), None);
+            l.filed_as = Some("17".to_string());
+            l
+        })
+    }
+
     /// `t9_letters` as Android stores it: 2–9's letters, comma-separated; anything else as on a phone (Kotlin's `parse`).
     pub fn parse(text: &str) -> Self {
         let keys: Vec<&str> = text.split(',').collect();

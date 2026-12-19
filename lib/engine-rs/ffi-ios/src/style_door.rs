@@ -97,7 +97,7 @@ mod tests {
     fn test_ipad_unchanged() {
         use crate::sizes_door::{SizeSettings, keyboard_room};
         let keys = |w: f64, h: f64| {
-            keyboard_room(None, w, h, 0.0, SizeSettings::default(), 16, String::new(), String::new()).keys
+            keyboard_room(None, w, h, 0.0, SizeSettings::default(), 16, String::new(), String::new(), false).keys
         };
         assert!(keys(1000.0, 600.0) > keys(1000.0, 599.0), "turned, 600 pt high: an iPad's taller rows");
         for (w, h) in [(744.0, 1133.0), (834.0, 1194.0), (1032.0, 1376.0)] {

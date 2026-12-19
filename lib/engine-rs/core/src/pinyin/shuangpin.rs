@@ -6,10 +6,13 @@
 
 use super::flags::{ABBREV, COMPLETION, NEIGHBOUR, TYPO};
 use super::graph::{GraphEdges, Kind, Matches, SEPARATOR, SyllableGraph};
+use super::keyed::{Keyed, Pin};
 use super::keys::{SlipCost, Slips, Touch};
 use super::latin::{LatinSource, letter_matches, marked};
+use super::nine_keys::NineKeyLetters;
 use super::spelling_index::{INITIALS, SyllableMatches, U_IS_V, finals_after, keep_best, split, variants};
 use super::{Fuzzy, Segmenter, syllables};
+use crate::text::lossy;
 use std::collections::{BTreeMap, HashMap, HashSet};
 use std::sync::{Arc, OnceLock};
 
@@ -90,6 +93,11 @@ impl ShuangpinScheme {
                 .collect()
         });
         all.iter().find(|(n, _)| *n == name).map(|(_, s)| s)
+    }
+
+    /// 乱序17: a key of its 17 is several initials, so its syllables are taken off a bar.
+    pub fn is_luan17(&self) -> bool {
+        ShuangpinScheme::named("LUAN17").is_some_and(|l| std::ptr::eq(l, self))
     }
 
     /// A letter, or another key the scheme uses (`;` in 微软).
@@ -247,6 +255,24 @@ pub struct ShuangpinSegmenter<'l> {
     initials_alone: bool,
     // with 简拼 every key reads alone, so the keys as typed always read: the cost stays
     unpaired_slips: bool,
+    // 乱序17's: what is taken off the bar reads
+    taken: Option<TakenSets>,
+}
+
+// a letter taken off the bar in the input, the full-width capital: the plain one is Shift's, read as a word's letter
+const TAKEN_A: u16 = 0xFF21;
+
+/// The letter (lower case) [c] stands for where it was taken off 乱序17's bar ([`Keyed::letter_taken`]).
+pub fn taken_letter(c: u16) -> Option<u16> {
+    (TAKEN_A..TAKEN_A + 26).contains(&c).then(|| c - TAKEN_A + b'a' as u16)
+}
+
+/// What a syllable or an initial taken reads, with its fuzzy partners; an initial by its final's key too.
+#[derive(Default)]
+struct TakenSets {
+    syllables: HashMap<String, BTreeMap<i32, i32>>,
+    initials: HashMap<String, BTreeMap<i32, i32>>,
+    with_final: HashMap<(String, u16), BTreeMap<i32, i32>>,
 }
 
 struct Slip {
@@ -269,6 +295,7 @@ impl<'l> ShuangpinSegmenter<'l> {
         let mut spelt: Vec<(String, i32, i32)> = Vec::new();
         let mut aliased: Vec<(String, i32, i32)> = Vec::new();
         let initial_rules: Vec<Fuzzy> = fuzzy.iter().copied().filter(|f| f.on_initial()).collect();
+        let mut taken_sets = scheme.is_luan17().then(TakenSets::default);
         for id in 0..syl.count() as i32 {
             let spelling = syl.spelling(id);
             let Some((init, fin)) = split(spelling) else {
@@ -284,6 +311,9 @@ impl<'l> ShuangpinSegmenter<'l> {
                 // with no initial the final is the syllable: ou's partner u is none (uu is shu in 小鹤)
                 for (f, f_flags) in finals_after(&i, fin, &final_rules) {
                     let flags = i_flags | f_flags;
+                    if let Some(t) = &mut taken_sets {
+                        t.keep(scheme, (&i, &f), id, flags);
+                    }
                     for code in scheme.codes(&i, &f) {
                         // lue for lve only where no other syllable is typed so (首道's ll is lai, its lüe on b)
                         if f != fin && f_flags == 0 {
@@ -359,6 +389,7 @@ impl<'l> ShuangpinSegmenter<'l> {
             upper,
             initials_alone: true,
             unpaired_slips: false,
+            taken: taken_sets,
         }
     }
 
@@ -401,16 +432,38 @@ impl<'l> ShuangpinSegmenter<'l> {
         self.scheme
     }
 
-    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, touches: Option<&[Option<Touch>]>) {
+    // a syllable taken alone; an initial taken binds the next key as its final where they make one, else is the initial
+    fn taken(&self, input: &[u16], pin: &Pin, next: usize, edges: &mut GraphEdges) {
+        let Some(t) = &self.taken else { return };
+        let spelling = lossy(&pin.spelling);
+        let (keys, kind, m) = if pin.keys > 1 {
+            (pin.keys, Kind::Syllable, t.syllables.get(&spelling))
+        } else if let Some(m) = t.with_final.get(&(spelling.clone(), next as u16)) {
+            (2, Kind::Syllable, Some(m))
+        } else {
+            let kind = if pin.at + 1 == input.len() { Kind::Partial } else { Kind::Initial };
+            (1, kind, t.initials.get(&spelling))
+        };
+        if let Some(m) = m {
+            edges.add(pin.at, keys, kind, Matches::Own(SyllableMatches::of(m)));
+        }
+    }
+
+    fn walk(&self, input: &[u16], at: usize, edges: &mut GraphEdges, touches: Option<&[Option<Touch>]>, pins: &[Pin]) {
         let key = input[at] as usize;
         if key >= KEYS {
             return;
+        }
+        // what is taken next is no key of this one's
+        let pinned_next = pins.iter().any(|p| p.at == at + 1);
+        let next = if at + 1 < input.len() && !pinned_next { input[at + 1] as usize } else { KEYS };
+        if let Some(pin) = pins.iter().find(|p| p.at == at) {
+            return self.taken(input, pin, next, edges);
         }
         if self.upper[key] != 0 {
             edges.add(at, 1, Kind::Syllable, Matches::Shared(self.upper[key]));
             return;
         }
-        let next = if at + 1 < input.len() { input[at + 1] as usize } else { KEYS };
         let pair = if next < KEYS { self.pairs[key * KEYS + next] } else { 0 };
         if let Some(t) = touches
             && next < KEYS
@@ -492,6 +545,73 @@ fn single(syllable: i32) -> SyllableMatches {
     SyllableMatches { syllables: vec![syllable], flags: vec![0] }
 }
 
+impl TakenSets {
+    /// Syllable [id], read with [flags] where initial and final are typed.
+    fn keep(&mut self, scheme: &ShuangpinScheme, (i, f): (&str, &str), id: i32, flags: i32) {
+        let spelt = format!("{i}{f}");
+        if syllables().id(&spelt) == id || flags != 0 && syllables().id(&spelt) >= 0 {
+            keep_best(self.syllables.entry(spelt).or_default(), id, flags);
+        }
+        if i.is_empty() {
+            return;
+        }
+        // a final's partner takes nothing from the initial alone
+        keep_best(self.initials.entry(i.to_string()).or_default(), id, flags | COMPLETION);
+        for key in scheme.final_keys(f).encode_utf16() {
+            keep_best(self.with_final.entry((i.to_string(), key)).or_default(), id, flags);
+        }
+    }
+}
+
+impl Keyed for ShuangpinSegmenter<'_> {
+    fn letters(&self) -> &NineKeyLetters {
+        NineKeyLetters::luan17()
+    }
+
+    fn pins(&self) -> bool {
+        true
+    }
+
+    fn segment_pinned(&self, input: &[u16], touches: Option<&[Option<Touch>]>, pins: &[Pin]) -> SyllableGraph {
+        let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
+        let touches = touches.filter(|_| self.neighbours);
+        let pinned = |at: usize| pins.iter().any(|p| (p.at..p.at + p.keys).contains(&at));
+        GraphEdges::build(input, &self.arena, false, true, |at, edges| {
+            self.walk(input, at, edges, touches, pins);
+            if let Some(l) = &letters
+                && l[at]
+                && !pinned(at)
+            {
+                edges.add(at, 1, Kind::Letter, Matches::Static(letter_matches(input[at])));
+            }
+        })
+    }
+
+    fn letter_taken(&self, c: u16) -> u16 {
+        c - b'A' as u16 + TAKEN_A
+    }
+
+    fn is_key(&self, c: u16) -> bool {
+        self.letters().is_code(c)
+    }
+
+    // in the order printed on the key
+    fn initials_of(&self, code: u16) -> Vec<String> {
+        let mut out: Vec<String> =
+            self.letters().letters(code).iter().map(|&l| String::from_utf16_lossy(&[l])).collect();
+        for i in char::from_u32(code as u32).map(|c| self.scheme.initials_on(c)).unwrap_or_default() {
+            if !out.iter().any(|o| o == i) {
+                out.push(i.to_string());
+            }
+        }
+        out
+    }
+
+    fn started(&self, syllable: i32, _keys: usize) -> Vec<u16> {
+        split(syllables().spelling(syllable)).map_or_else(Vec::new, |(i, _)| i.encode_utf16().collect())
+    }
+}
+
 impl Segmenter for ShuangpinSegmenter<'_> {
     fn segment_touched(
         &self,
@@ -499,16 +619,7 @@ impl Segmenter for ShuangpinSegmenter<'_> {
         _taps: Option<&[f32]>,
         touches: Option<&[Option<Touch>]>,
     ) -> SyllableGraph {
-        let letters = if self.latin.is_empty() { None } else { marked(input, &self.latin) };
-        let touches = touches.filter(|_| self.neighbours);
-        GraphEdges::build(input, &self.arena, false, true, |at, edges| {
-            self.walk(input, at, edges, touches);
-            if let Some(l) = &letters
-                && l[at]
-            {
-                edges.add(at, 1, Kind::Letter, Matches::Static(letter_matches(input[at])));
-            }
-        })
+        self.segment_pinned(input, touches, &[])
     }
 
     fn reads(&self, c: u16) -> bool {
@@ -546,13 +657,20 @@ impl Segmenter for ShuangpinSegmenter<'_> {
         self.scheme.encode(syllable)
     }
 
+    fn as_typed(&self, text: &[u16]) -> Vec<u16> {
+        text.iter().map(|&c| taken_letter(c).unwrap_or(c)).collect()
+    }
+
     // 乱序17's 17 keys are labelled by the initials each types (NR: n and r), so a phrase key is typed by those
     fn phrase_ways(&self, c: u16) -> Option<Vec<String>> {
-        let luan17 = ShuangpinScheme::named("LUAN17").is_some_and(|l| std::ptr::eq(l, self.scheme));
-        let key = char::from_u32(c as u32).filter(char::is_ascii_lowercase)?;
-        if !luan17 {
+        if !self.scheme.is_luan17() {
             return None;
         }
+        // a letter taken off the bar is that one alone
+        if let Some(l) = taken_letter(c) {
+            return Some(vec![lossy(&[l])]);
+        }
+        let key = char::from_u32(c as u32).filter(char::is_ascii_lowercase)?;
         let mut ways = vec![key.to_string()];
         for i in self.scheme.initials_on(key) {
             let first = i[..1].to_string();
