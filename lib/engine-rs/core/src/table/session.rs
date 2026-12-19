@@ -301,11 +301,11 @@ impl<'d> TableSession<'d> {
                     continue;
                 }
             }
-            self.learn_word(word, mine, &before);
+            self.learn_word(word, mine, &before, run.last().map_or(&[][..], |c| c.as_slice()));
         }
     }
 
-    fn learn_word(&mut self, word: &[u16], mine: bool, prev: &[u16]) {
+    fn learn_word(&mut self, word: &[u16], mine: bool, prev: &[u16], last: &[u16]) {
         let table = &*self.table;
         let Some(full) = table.encode(word).filter(|c| c.len() == table.max_length) else { return };
         let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, word));
@@ -318,7 +318,7 @@ impl<'d> TableSession<'d> {
         let h = self.habits();
         if listed.is_none() && !mine {
             if let Some(reading) = (l.pinyin)(word) {
-                h.make_mine(word, &reading);
+                h.make_mine_of_run(word, &reading, last);
             }
             return;
         }

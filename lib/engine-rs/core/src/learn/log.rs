@@ -416,11 +416,16 @@ impl LearnLog {
 
     /// [text] read [reading] the user's word from now, as a pick of it; nothing if it is already.
     pub fn make_mine(&mut self, text: &[u16], reading: &[u16]) {
+        let seq = self.state.next_seq;
+        self.made_mine(text, reading, seq);
+    }
+
+    // made the user's by commit [seq]: whether it is now
+    fn made_mine(&mut self, text: &[u16], reading: &[u16], seq: i64) -> bool {
         if self.state.mine.contains_key(text) {
-            return;
+            return false;
         }
         let stamp = self.stamp(false);
-        let seq = self.state.next_seq;
         let value = Mine {
             reading: reading.to_vec(),
             how: Mine::FORMED,
@@ -436,6 +441,19 @@ impl LearnLog {
             removed: Vec::new(),
             remembered: true,
         });
+        self.state.mine.contains_key(text)
+    }
+
+    /// [make_mine](Self::make_mine) for a word of a run that ended with [last], the last commit: taken back with it.
+    pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], last: &[u16]) {
+        let ours = |u: &Undoable| matches!(&u.commit, LearnRecord::Commit(c) if c.rows.first().is_some_and(|r| r.words.text == last));
+        let Some(seq) = self.undoable.keys().last().copied().filter(|s| self.undoable.get(s).is_some_and(ours)) else {
+            return self.make_mine(text, reading);
+        };
+        if self.made_mine(text, reading, seq) {
+            let u = self.undoable.entry_or(seq, || unreachable!());
+            u.befores.push(Before::OfMine { text: text.to_vec(), value: None });
+        }
     }
 
     /// [text] no longer the user's word, as if never made: not buried. Not cleared with the recent: that would bring

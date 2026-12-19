@@ -678,6 +678,11 @@ fn the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with
 /// 山水甜王 typed a character at a time in a field that learns [first], then the field changes to one that learns
 /// [then]: whether 山水 came to be the user's, and whether 甜王 was staged.
 fn run_learned(first: bool, then: bool) -> (bool, bool) {
+    run_learned_then(first, then, false)
+}
+
+// [erased]: the run's last character deleted in its field after it ended, else another field focused
+fn run_learned_then(first: bool, then: bool, erased: bool) -> (bool, bool) {
     let disk = Disk::new();
     let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
     let mut w = World::of(data.word("甜", -6.0, "tian").word("王", -6.0, "wang").after("甜", "王", -0.5));
@@ -685,7 +690,7 @@ fn run_learned(first: bool, then: bool) -> (bool, bool) {
     w.put_table("wbx.data", wubi(&chars));
     let w = w.on(disk.files());
     let learned = w.run(|e| {
-        e.context(WUBI, &Context::of(u16s("")), first);
+        e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(u16s("")) }, first);
         for (code, word) in chars {
             let typed = code.chars().map(|c| e.on_event(WUBI, event::CHAR, c as i32, first, None)).last().unwrap();
             let commit = if typed.commit.is_empty() {
@@ -696,10 +701,18 @@ fn run_learned(first: bool, then: bool) -> (bool, bool) {
             };
             assert_eq!(text(&commit), word);
         }
-        // the next field's first key, before its context
-        e.on_event(WUBI, event::CHAR, 'w' as i32, then, None);
-        e.reset(WUBI);
-        e.context(WUBI, &Context::of(u16s("")), then);
+        if erased {
+            // the cursor moved away and back: the run ends, the field as written
+            e.context(WUBI, &Context { after: Some(Vec::new()), ..Context::of(u16s("山水甜王")) }, then);
+            e.on_event(WUBI, event::BACKSPACE, 0, then, None);
+            // deletions are settled by the next action
+            e.on_event(WUBI, event::RESET, 0, then, None);
+        } else {
+            // the next field's first key, before its context
+            e.on_event(WUBI, event::CHAR, 'w' as i32, then, None);
+            e.reset(WUBI);
+            e.context(WUBI, &Context { started: true, ..Context::of(u16s("")) }, then);
+        }
         e.words(UserWordKind::Learned).contains(&"山水".to_string())
     });
     let staged = std::fs::read(disk.dir.join(format!("{}.staged", log::FILE))).unwrap_or_default();
@@ -712,4 +725,9 @@ fn a_run_typed_where_nothing_is_learned_is_not_learned_from_in_the_field_after()
     // 无痕, a password shown and a terminal all reach the engine as a field that does not learn
     assert_eq!(run_learned(false, true), (false, false));
     assert_eq!(run_learned(true, false), (true, true), "a run is learned from as it was typed");
+}
+
+#[test]
+fn a_word_learned_from_a_run_is_taken_back_with_its_last_character() {
+    assert!(!run_learned_then(true, true, true).0);
 }
