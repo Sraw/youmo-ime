@@ -58,17 +58,21 @@ impl List {
         let held = Held { service, document, shown: RefCell::new(shown), ours: Cell::new(true) };
         let page = ComObject::new(Page { here: Here::new(held), _alive: Alive::new() });
         let (manager, mut ours, mut id) = (manager.cast::<ITfUIElementMgr>()?, BOOL::from(true), 0);
+        let field = (context.clone(), client);
+        // before the element, as Microsoft Pinyin: IMN_OPENCANDIDATE with no list yet, then IMN_CHANGECANDIDATE with it
+        tell_open(&field, true);
         // SAFETY: out parameters.
-        unsafe { manager.BeginUIElement(&page.to_interface::<ITfUIElement>(), &mut ours, &mut id)? };
+        if let Err(e) = unsafe { manager.BeginUIElement(&page.to_interface::<ITfUIElement>(), &mut ours, &mut id) } {
+            tell_open(&field, false);
+            return Err(e);
+        }
         page.here.ours.set(ours.into());
         if !ours.as_bool() {
             // a program that draws them reads them only when told of a change, so the first page is told at once
             // SAFETY: the number it gave.
             let _ = unsafe { manager.UpdateUIElement(id) };
         }
-        let list = List { manager, id, page, field: (context.clone(), client) };
-        list.tell_open(true);
-        Ok(list)
+        Ok(List { manager, id, page, field })
     }
 
     pub fn update(&self, shown: Shown) {
@@ -90,21 +94,20 @@ impl List {
     }
 
     pub fn end(&self) {
-        self.tell_open(false);
+        tell_open(&self.field, false);
         // SAFETY: as above.
         let _ = unsafe { self.manager.EndUIElement(self.id) };
     }
+}
 
-    fn tell_open(&self, open: bool) {
-        let (context, client) = &self.field;
-        // SAFETY: the field's own compartment, set as this service.
-        let _ = unsafe {
-            context
-                .cast::<ITfCompartmentMgr>()
-                .and_then(|all| all.GetCompartment(&CANDIDATES_OPEN))
-                .and_then(|c| c.SetValue(*client, &VARIANT::from(i32::from(open))))
-        };
-    }
+fn tell_open((context, client): &(ITfContext, u32), open: bool) {
+    // SAFETY: the field's own compartment, set as this service.
+    let _ = unsafe {
+        context
+            .cast::<ITfCompartmentMgr>()
+            .and_then(|all| all.GetCompartment(&CANDIDATES_OPEN))
+            .and_then(|c| c.SetValue(*client, &VARIANT::from(i32::from(open))))
+    };
 }
 
 impl ITfUIElement_Impl for Page_Impl {

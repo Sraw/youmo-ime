@@ -1268,6 +1268,56 @@ fn an_older_program_is_told_the_candidates_open_and_close() {
     assert_eq!(open(), 0);
 }
 
+// what an IMM32 program is told, in order: CUAS says IMN_OPENCANDIDATE at the compartment and IMN_CHANGECANDIDATE at the element
+#[implement(ITfUIElementSink, ITfCompartmentEventSink, Agile = false)]
+struct Order {
+    told: Here<Rc<RefCell<Vec<&'static str>>>>,
+}
+
+impl ITfUIElementSink_Impl for Order_Impl {
+    fn BeginUIElement(&self, _: u32, _: *mut BOOL) -> Result<()> {
+        self.told.borrow_mut().push("begin");
+        Ok(())
+    }
+    fn UpdateUIElement(&self, _: u32) -> Result<()> {
+        self.told.borrow_mut().push("update");
+        Ok(())
+    }
+    fn EndUIElement(&self, _: u32) -> Result<()> {
+        self.told.borrow_mut().push("end");
+        Ok(())
+    }
+}
+
+impl ITfCompartmentEventSink_Impl for Order_Impl {
+    fn OnChange(&self, _: *const GUID) -> Result<()> {
+        self.told.borrow_mut().push("compartment");
+        Ok(())
+    }
+}
+
+#[test]
+fn the_candidates_are_said_open_before_there_are_any_as_microsoft_pinyin_says_it() {
+    let p = Program::new();
+    let told = Rc::new(RefCell::new(Vec::new()));
+    let order: IUnknown = Order { told: Here::new(told.clone()) }.into();
+    // SAFETY: the cookies these sources gave are given back below.
+    unsafe {
+        let elements: ITfSource = p.manager.cast().unwrap();
+        let compartment: ITfSource =
+            p.context.cast::<ITfCompartmentMgr>().unwrap().GetCompartment(&CANDIDATES_OPEN).unwrap().cast().unwrap();
+        let a = elements.AdviseSink(&ITfUIElementSink::IID, &order).unwrap();
+        let b = compartment.AdviseSink(&ITfCompartmentEventSink::IID, &order).unwrap();
+        p.types("n");
+        p.service.give_up();
+        elements.UnadviseSink(a).unwrap();
+        compartment.UnadviseSink(b).unwrap();
+    }
+    let told = told.borrow();
+    assert_eq!(told[..2], ["compartment", "begin"]);
+    assert_eq!(told[told.len() - 2..], ["compartment", "end"]);
+}
+
 #[test]
 fn a_code_is_underlined_while_it_is_typed() {
     let p = Program::new();
