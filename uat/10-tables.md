@@ -512,4 +512,4 @@
 - **前提**：同 TBL-103（五笔开着调频、二笔没开，都用过）；另用笔画打过字、关掉了它的 **调频**。
 - **操作**：覆盖装要测的这一版。先在无痕窗口里切到二笔，再到普通框切到拼音、五笔、二笔，每次看键盘上方；停十秒，切走再切回二笔，再切到笔画；强行停止后再打开键盘看二笔。另在新装的手机上打开二笔、五笔各看一次。
 - **预期**：只在普通框里第一次切到二笔时出一次「候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。」，约 8 秒或按下一个键后收起；无痕窗口、拼音、五笔里不出，之后哪里都不再出（笔画也不出：说过一次就够）。新装的手机上从来不出。关着 **用我的输入习惯** 时不出，打开后第一次用才出。五笔按正在用的版本算（86、98 各记各的）。
-- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`、`the_notice_is_of_the_wubi_typed_with`，安卓 `OrderNoticeUatTest`；设备上同 TBL-103，发版时手动跑。
+- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`、`the_notice_is_of_the_wubi_typed_with`，安卓 `OrderNoticeUatTest`，iOS `OrderNoticeHarnessTests`（一行放得下，不截断）；设备上同 TBL-103，发版时手动跑。

@@ -350,7 +350,9 @@ final class CandidateBar: UIView {
         said.font = .systemFont(ofSize: 14)
         said.textColor = color("candidateText") ?? .label
         said.accessibilityIdentifier = "notice"
-        // too long, the words are cut, not a button
+        // too long, the words are drawn smaller and then cut, not a button
+        said.adjustsFontSizeToFitWidth = true
+        said.minimumScaleFactor = 0.65
         said.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
         notices.addArrangedSubview(said)
         for t in notice.taps {
