@@ -302,6 +302,25 @@ final class TypingHarnessTests: HarnessCase {
         }
     }
 
+    /// The room changed with words up, when the toolbar is not laid out (turned, or iOS's 下一个键盘 key come): ⌄ is already
+    /// where 隐藏键盘 is once they are gone.
+    func testExpandKeyFollowsTheRoomWhileTyping() throws {
+        try launch()
+        let window = h.window, whole = window.frame
+        addTeardownBlock { window.frame = whole }
+        for (width, switchKey) in [(375, false), (375, true), (320, true), (440, false), (440, true)] as [(CGFloat, Bool)] {
+            type("ni")
+            window.frame = CGRect(x: 0, y: 0, width: width, height: whole.height)
+            h.needsSwitchKey = switchKey
+            h.controller.view.setNeedsLayout()
+            window.layoutIfNeeded()
+            let expand = app.buttons["expand"].frame
+            XCTAssertEqual(expand.maxX, width - (switchKey ? 44 : 4), "\(width) wide")
+            for _ in 0..<2 { app.buttons["key-backspace"].tap() }
+            XCTAssertEqual(app.buttons["bar-hide"].frame, expand, "\(width) wide, 下一个键盘 \(switchKey)")
+        }
+    }
+
     /// 符 opens the symbol panel: a category's symbols, one typed goes back to the letters and is among the recently
     /// used; 123 the number board, its keypad and side column typed as they are.
     // @From("test9Panels")

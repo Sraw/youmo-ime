@@ -171,9 +171,9 @@ final class CandidateBar: UIView {
         didSet { if endSlot != oldValue { endWidth.constant = endSlot } }
     }
     private lazy var endWidth = expandKey.widthAnchor.constraint(equalToConstant: endSlot)
-    /// Turned while there are words, when the toolbar is not laid out: [endSlot] for the buttons' new room.
+    /// The room changed while there are words, when the toolbar is not laid out: [endSlot] for the buttons' new room.
     var endSlotIn: ((CGFloat) -> CGFloat)?
-    private var laidOut: CGFloat = 0
+    private var room: CGFloat = 0
     private let list = UIStackView()
     private let scroll = UIScrollView()
     private let previousPage = UIButton(type: .system)
@@ -337,9 +337,10 @@ final class CandidateBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
-        if bounds.width != laidOut, let endSlotIn {
-            laidOut = bounds.width
-            endSlot = endSlotIn(bounds.width - 4 - (switchKey.isHidden ? 0 : 40))
+        let now = bounds.width - 4 - (switchKey.isHidden ? 0 : 40)
+        if now != room, let endSlotIn {
+            room = now
+            endSlot = endSlotIn(now)
         }
         guard let ground else { return }
         CATransaction.begin()
