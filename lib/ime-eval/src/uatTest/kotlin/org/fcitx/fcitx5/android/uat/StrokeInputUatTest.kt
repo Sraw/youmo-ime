@@ -95,6 +95,10 @@ class StrokeInputUatTest {
         ime(InputMethodCatalog.PINYIN)
         type("riwang")
         assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))
+        ime(InputMethodCatalog.WUBI)
+        focus("")
+        type("jjgg")
+        assertTrue("$candidates $text", "日王" in candidates || text == "日王")
     }
 
     @Test

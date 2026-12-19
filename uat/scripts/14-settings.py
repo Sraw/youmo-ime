@@ -4042,15 +4042,11 @@ def st315(d):
     return "英文词库加了 youmo（不再自动改，能恢复自动改），you mo 说只能是字母；忘掉后还没有词"
 
 
-@case("ST-316", base="B0-五笔", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的恢复码表顺序")
+@case("ST-316", base="B0-五笔", platforms="harmony", needs="harmony:鸿蒙的设置页")
 def st316(d):
-    _, texts = _harmony_setting(d, "reset-order-engine-wubi")
-    d._tap_node("settings-reset-order-engine-wubi")
-    asked = [t for t in _layout_texts(d.hdc.layout()) if t]
-    _harmony_tap_text(d, "确定", "确认恢复码表顺序")
-    check("恢复码表顺序" in texts and "忘掉调频学到的顺序" in texts, f"五笔一节：{texts}")
-    check(any(t.startswith("让这个码表的字词回到码表原有的顺序") for t in asked), f"没问就恢复了：{asked}")
-    return "五笔一节有恢复码表顺序，点了先问再排给键盘"
+    _, texts = _harmony_setting(d, "engine/Wubi/Hint")
+    check(not any(t in texts for t in ("调频", "恢复码表顺序")), f"五笔一节：{texts}")
+    return "五笔一节没有调频、恢复码表顺序"
 
 
 def _harmony_await_text(d, part, what, timeout=30):

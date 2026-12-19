@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
+import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
 import org.junit.Assert.assertEquals
@@ -463,25 +464,26 @@ class EngineCasesUatTest {
         assertTrue(fresh86[0] !in typed(code))
         version(true)
         assertEquals(fresh98.toSet(), typed(code).toSet())
-        assertEquals(LearningResult.Done(), engines.learning(null, LearningOp.ResetTableOrder(InputMethodCatalog.WUBI)))
-        assertEquals(fresh98, typed(code))
         version(false)
         assertTrue(fresh86[0] !in typed(code))
     }
 
     @Test
     @Uat("TBL-84")
-    fun aWordRememberedIn98IsItsAlone() = with(HostReplay(settings(EngineSettings(wubi98 = true)), im = InputMethodCatalog.WUBI)) {
-        // 李 sb, 明 je in 98 as in 86: learned with no tap, its code alone commits it there
-        type("sb je ,")
-        expectText("李明，")
+    fun aWordLearnedIn98IsTheUsersIn86Too() = with(HostReplay(settings(EngineSettings(wubi98 = true)), im = InputMethodCatalog.WUBI)) {
+        // 方 yy, 明 je in both; neither table has 方明
+        type("yyje")
+        assertFalse("$candidates", "方明" in candidates)
         focus("")
-        type("sbje")
-        expectText("李明")
-        engines.settings = engines.settings.copy(wubi98 = false)
-        focus("")
-        type("sbje")
-        assertTrue("$candidates", "李明" !in candidates)
+        type("yy je ,")
+        expectText("方明，")
+        for (wubi98 in listOf(true, false)) {
+            engines.settings = engines.settings.copy(wubi98 = wubi98)
+            focus("")
+            type("yyje")
+            assertEquals("98: $wubi98", listOf("文明", "方明"), candidates.take(2))
+        }
+        assertEquals(1, engines.userWords(UserWord.Kind.LEARNED).count { it.text == "方明" })
     }
 
     // ---- English

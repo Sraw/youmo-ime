@@ -232,6 +232,7 @@ def tbl12c(d):
 
 
 case("TBL-43", needs="release:要 v0.4.0 装好学过词后导出的 .zip，再重置装这一版恢复；发版时手动跑")(lambda d: None)
+case("TBL-103", needs="release:要装着 v0.7.3 学过词的手机，覆盖装这一版；发版时手动跑")(lambda d: None)
 
 
 @case("TBL-52", base="B0-五笔", mutates=True)   # 你 blocked stays blocked
