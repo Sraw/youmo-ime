@@ -329,7 +329,7 @@ impl LearnState {
                 self.changes.pins = true;
             }
             Demote { code, text, reading, on, .. } => self.demote(code, Words::of(text.clone(), reading.clone()), *on),
-            Forget { text, older, .. } => {
+            Forget { text, older, buries, .. } => {
                 if *older {
                     let before = self.table_words.len();
                     self.table_words.retain(|k, _| &k.2 != text);
@@ -337,7 +337,9 @@ impl LearnState {
                         self.table_words_version += 1;
                     }
                 }
-                self.buried.insert(text.clone());
+                if *buries {
+                    self.buried.insert(text.clone());
+                }
                 self.forget(text);
             }
             PhraseForget { text, .. } => {
@@ -1450,7 +1452,7 @@ mod tests {
         assert_eq!((again.snapshot(0), uses(&again, "李四")), (s.snapshot(0), 2));
         s.apply(&undo(second));
         assert_eq!(uses(&s, "甜王"), 1);
-        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("甜王"), older: false });
+        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("甜王"), older: false, buries: true });
         assert_eq!((uses(&s, "甜王"), uses(&s, "李四")), (0, 1));
         s.apply(&undo(first));
         assert!(s.runs.is_empty());
@@ -1541,7 +1543,7 @@ mod tests {
         s.firsts.insert(after("莫"), First { first: monkey(), set: vec![words("厚", "hou")], last_day: 1, last_by: 5 });
         s.firsts.insert(after("末"), First { first: monkey(), set: Vec::new(), last_day: 1, last_by: 5 });
         s.firsts.insert(after(""), First { first: None, set: vec![words("猴", "hou")], last_day: 1, last_by: 5 });
-        s.apply(&LearnRecord::Forget { minute: 2, day: 1, text: u16s("莫猴"), older: false });
+        s.apply(&LearnRecord::Forget { minute: 2, day: 1, text: u16s("莫猴"), older: false, buries: true });
         let mut left: Vec<(String, String)> =
             s.pairs.keys().map(|k| (String::from_utf16_lossy(&k.prev), String::from_utf16_lossy(&k.next))).collect();
         left.sort();
@@ -1591,8 +1593,8 @@ mod tests {
         };
         s.apply(&LearnRecord::MineRow { text: u16s("莫猴子"), value: mine });
         s.word_uses.entry(u16s("莫猴子")).or_default().entry(u16s("mo'hou'zi")).or_default().add(1, 2);
-        s.apply(&LearnRecord::Forget { minute: 2, day: 1, text: u16s("我爱猫"), older: false });
-        s.apply(&LearnRecord::Forget { minute: 3, day: 1, text: u16s("莫猴"), older: false });
+        s.apply(&LearnRecord::Forget { minute: 2, day: 1, text: u16s("我爱猫"), older: false, buries: true });
+        s.apply(&LearnRecord::Forget { minute: 3, day: 1, text: u16s("莫猴"), older: false, buries: true });
         let mut left: Vec<String> =
             s.pairs.keys().map(|k| String::from_utf16_lossy(&[&k.prev[..], &k.next[..]].concat())).collect();
         left.sort();
@@ -1622,7 +1624,7 @@ mod tests {
     #[test]
     fn a_word_deleted_anywhere_is_buried_and_stays_so_through_a_snapshot_a_tables_own_forgotten_is_not() {
         let mut s = LearnState::new();
-        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("读取"), older: false });
+        s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("读取"), older: false, buries: true });
         let (im, code, text) = (u16s("wubi86"), u16s("yfbw"), u16s("语法"));
         s.apply(&LearnRecord::TableForget { minute: 2, im, code, text });
         let mut again = LearnState::new();

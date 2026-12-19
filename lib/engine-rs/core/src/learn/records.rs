@@ -184,11 +184,14 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
             o.utf(reading);
             o.boolean(*on);
         }
-        Forget { minute, day, text, older } => {
+        Forget { minute, day, text, older, buries } => {
             o.int(*minute);
             o.int(*day);
             o.utf(text);
             o.boolean(!older);
+            if !buries {
+                o.boolean(false);
+            }
         }
         PhraseForget { minute, text } | EnForget { minute, word: text } | EnCorrect { minute, word: text } => {
             o.int(*minute);
@@ -561,7 +564,8 @@ impl Reader {
             FORGET => {
                 let (minute, day, text) = (i.int()?, i.int()?, i.utf()?);
                 let older = i.available() == 0 || !i.boolean()?;
-                Forget { minute, day, text, older }
+                let buries = i.available() == 0 || i.boolean()?;
+                Forget { minute, day, text, older, buries }
             }
             NO_PREDICT => NoPredict { minute: i.int()?, prev: i.utf()?, text: i.utf()?, on: i.boolean()? },
             TABLE_ORDER_RESET => TableOrderReset { minute: i.int()?, im: i.utf()? },
@@ -924,7 +928,7 @@ mod tests {
             (1, R::Commit(a_commit())),
             (2, R::Undo { undone_seq: 7, minute, day, local_day, undone, befores }),
             (3, R::Pin { minute, day, code: code(), text: u16s("地址"), reading: reading.clone(), on: true }),
-            (4, R::Forget { minute, day, text: u16s("拟"), older: false }),
+            (4, R::Forget { minute, day, text: u16s("拟"), older: false, buries: true }),
             (5, R::NoPredict { minute, prev: u16s("你"), text: u16s("好"), on: false }),
             (6, R::TableOrderReset { minute, im: im.clone() }),
             (7, R::EnCommit(en)),
@@ -1065,10 +1069,12 @@ mod tests {
             o.int(1);
             o.utf(&u16s("拟"));
             o.boolean(true);
+            o.boolean(false);
             o.utf(&u16s("a field of a later build"));
         });
-        let forget = |older| LearnRecord::Forget { minute: 5, day: 1, text: u16s("拟"), older };
-        assert_eq!(decode(&later, &mut Reader::new()), Some(forget(false)));
+        let forget = LearnRecord::Forget { minute: 5, day: 1, text: u16s("拟"), older: false, buries: false };
+        assert_eq!(decode(&later, &mut Reader::new()), Some(forget.clone()));
+        assert_eq!(decode(&encode(&forget), &mut Reader::new()), Some(forget));
         // a type of its own, a row naming a kind no row named, and one undone
         let unnamed = written(PIN_ROW, |o| {
             o.short(0);
@@ -1099,8 +1105,8 @@ mod tests {
             o.int(1);
             o.utf(&u16s("你好"));
         });
-        // one that drops the tables' remembered words too, as that build's did, written anew too
-        let older = LearnRecord::Forget { minute: 5, day: 1, text: u16s("你好"), older: true };
+        // one that drops the tables' remembered words too and buries, as that build's did, written anew too
+        let older = LearnRecord::Forget { minute: 5, day: 1, text: u16s("你好"), older: true, buries: true };
         assert_eq!(decode(&forget, &mut Reader::new()), Some(older.clone()));
         assert_eq!(decode(&encode(&older), &mut Reader::new()), Some(older));
         let head = written(HEAD, |o| {

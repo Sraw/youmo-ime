@@ -496,8 +496,8 @@ fn an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_he
     let copy = World::new().on(old.files()).run(|e| backup(e, BackupOp::Copy).bytes.expect("a copy"));
     let disk = Disk::new();
     disk.earlier(|l| {
-        l.forget(&u16s("你们"));
-        l.forget(&u16s("好你"));
+        l.delete(&u16s("你们"));
+        l.delete(&u16s("好你"));
     });
     World::new().on(disk.files()).run(|e| {
         assert!(!shown_in(e, false, "wqvb").contains(&"你好".to_string()));
@@ -850,6 +850,60 @@ fn a_word_learned_from_a_run_a_word_ended_is_taken_back() {
     assert_eq!(run_then_erased(&RUN, "山水甜王", 3), (false, 0));
 }
 
+// 甜王 is the lexicon's and the table's own: forgotten, only its order goes
+#[test]
+fn a_lexicon_word_forgotten_in_pinyin_or_strokes_still_counts_as_typed_in_a_table() {
+    for (im, keys) in [(PINYIN, "tianwang"), (STROKE, "p'h")] {
+        let disk = Disk::new();
+        let data = Pinyin::new().word("甜", -2.0, "tian").word("王", -2.0, "wang").word("甜王", -3.0, "tian wang");
+        let mut w = World::of(data);
+        w.put(files::STROKE_DATA, strokes(&[("甜", "phspnhsshh"), ("王", "hhsh")]));
+        w.put_table("wbx.data", wubi(&[("tttt", "甜"), ("gggg", "王"), ("ttgg", "甜王")]));
+        let w = w.on(disk.files());
+        w.run(|e| {
+            e.afresh(im, keys);
+            assert_eq!(e.pick(im, "甜王"), "甜王");
+            e.afresh(im, keys);
+            let at = e.at(im, "甜王");
+            done(e.act(im, CandidateAct::Delete, at, "甜王"));
+            e.reset(im);
+        });
+        let used = |disk: &Disk| {
+            let (mut uses, mut buried) = (0, false);
+            disk.earlier(|l| {
+                let of = l.state().stats().iter().filter(|(k, _)| k.text == u16s("甜王"));
+                uses = of.map(|(_, s)| s.uses.sum_from(i32::MIN)).sum();
+                buried = l.state().buried.contains(&u16s("甜王"));
+            });
+            (uses, buried)
+        };
+        assert_eq!(used(&disk), (0, false), "{im}");
+        w.run(|e| {
+            e.context(WUBI, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            for code in ["tttt", "gggg"] {
+                e.keys(WUBI, code);
+            }
+            e.reset(WUBI);
+            e.context(WUBI, &Context { started: true, ..Context::of(Vec::new()) }, true);
+        });
+        assert_eq!(used(&disk), (1, false), "{im}");
+    }
+}
+
+#[test]
+fn a_word_added_by_hand_and_deleted_at_a_long_press_is_not_learned_back() {
+    let disk = Disk::new();
+    let w = World::new().on(disk.files());
+    w.run(|e| {
+        assert!(e.add_word("拟好", "ni hao"));
+        e.afresh(PINYIN, "nihao");
+        let at = e.at(PINYIN, "拟好");
+        done(e.act(PINYIN, CandidateAct::Delete, at, "拟好"));
+        assert!(e.words(UserWordKind::Added).is_empty());
+    });
+    disk.earlier(|l| assert!(l.state().buried.contains(&u16s("拟好"))));
+}
+
 /// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
 fn cleared_by_073(disk: &Disk) {
     let mut out = FORMAT.header();
@@ -896,7 +950,7 @@ fn the_firsts_move_once_though_0_7_3_cleared_the_mark_away() {
 #[test]
 fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
     let disk = Disk::new();
-    disk.earlier(|l| l.forget(&u16s("山水")));
+    disk.earlier(|l| l.delete(&u16s("山水")));
     cleared_by_073(&disk);
     let mut w =
         World::of(Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui"));
@@ -913,7 +967,7 @@ fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
 fn what_0_7_3_cleared_away_is_in_the_record_again_through_a_clear_of_the_recent_and_without_the_file_beside_it() {
     let disk = Disk::new();
     disk.earlier(|l| {
-        l.forget(&u16s("山水"));
+        l.delete(&u16s("山水"));
         l.move_firsts(&(Vec::new(), Vec::new()));
     });
     cleared_by_073(&disk);
@@ -934,7 +988,7 @@ fn what_0_7_3_cleared_away_is_in_the_record_again_through_a_clear_of_the_recent_
 fn a_clear_of_everything_takes_the_words_deleted_beside_the_record_too() {
     let disk = Disk::new();
     let kept = disk.dir.join(format!("{}.kept", log::FILE));
-    disk.earlier(|l| l.forget(&u16s("山水")));
+    disk.earlier(|l| l.delete(&u16s("山水")));
     assert!(std::fs::read_to_string(&kept).unwrap().contains("山水"));
     World::new().on(disk.files()).run(|e| {
         let r = e.apply(None, &LearningOp::ClearLearned(true));

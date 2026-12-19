@@ -66,7 +66,12 @@ pub trait Habits: Send + Sync {
     /// A 联想 pick ([rows]) continued with the whole phrase [continued]: a use of it whole.
     fn record_continued(&self, rows: Vec<Row>, continued: &[u16]) -> Option<Commit>;
     fn pin(&self, code: &Code, text: &[u16], reading: &[u16], on: bool);
+    /// What is learned of [text]; the user's own word is deleted ([delete](Self::delete)).
     fn forget(&self, text: &[u16]);
+    /// [text] no word of the user's again till they pick or add it.
+    fn delete(&self, text: &[u16]) {
+        self.forget(text);
+    }
     /// Forgets the whole phrase [text]: its count, no word of that text.
     fn forget_phrase(&self, text: &[u16]);
     /// A fault of learning's own, never the commit's: reported, and nothing more learned this run.
@@ -494,6 +499,10 @@ impl Habits for LogHabits {
 
     fn forget(&self, text: &[u16]) {
         self.guarded((), |log| log.forget(text))
+    }
+
+    fn delete(&self, text: &[u16]) {
+        self.guarded((), |log| log.delete(text))
     }
 
     fn forget_phrase(&self, text: &[u16]) {

@@ -304,7 +304,7 @@ fn an_older_builds_forget_drops_a_tables_word_and_this_ones_does_not() {
     let (im, code) = (u16s("engine-wubi"), u16s("wqvb"));
     let word =
         |text: &str| LearnRecord::TableWordRow { im: im.clone(), code: code.clone(), text: u16s(text), since: 0 };
-    let forget = |text: &str, older| LearnRecord::Forget { minute: 5, day: 0, text: u16s(text), older };
+    let forget = |text: &str, older| LearnRecord::Forget { minute: 5, day: 0, text: u16s(text), older, buries: true };
     let state = log::replay(&log_of(
         &[head(1), word("你好"), word("汪小明")],
         &[forget("汪小明", false), forget("你好", true)],

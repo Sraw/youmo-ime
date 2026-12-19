@@ -288,7 +288,7 @@ impl Scene {
 
     fn forget(&mut self, text: &str) -> i64 {
         let log = self.log.clone();
-        let token = self.control.undoable(|| {}, || log.lock().unwrap().forget(&u16s(text)));
+        let token = self.control.undoable(|| {}, || log.lock().unwrap().delete(&u16s(text)));
         assert_eq!(uses(self.log().state(), text), 0);
         token
     }
@@ -299,9 +299,9 @@ impl Scene {
         self.control.undoable(
             || {},
             || {
-                log.lock().unwrap().forget(&u16s("指导"));
+                log.lock().unwrap().delete(&u16s("指导"));
                 set(&disk.full, true);
-                log.lock().unwrap().forget(&u16s("点了"));
+                log.lock().unwrap().delete(&u16s("点了"));
             },
         )
     }
@@ -809,7 +809,7 @@ fn an_act_is_not_taken_back_after_one_that_panicked_nor_after_the_log_was_rewrit
 
 #[test]
 fn only_the_logs_last_records_are_dropped_an_emptied_mark_not_among_them() {
-    let forget = |text: &str| LearnRecord::Forget { minute: 10, day: 1, text: u16s(text), older: false };
+    let forget = |text: &str| LearnRecord::Forget { minute: 10, day: 1, text: u16s(text), older: false, buries: true };
     let (header, act) = (FORMAT.header(), forget("幽默"));
     let emptied = FORMAT.record(EMPTIED, &[]);
     let log = [&header[..], &emptied, &encode(&act)].concat();

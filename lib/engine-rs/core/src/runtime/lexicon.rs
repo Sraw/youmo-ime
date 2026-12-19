@@ -822,7 +822,7 @@ fn forgotten(texts: &[Text], learner: &mut Learner) {
     }
     let habits = learner.habits();
     for t in texts {
-        crate::learn::Habits::forget(&*habits, t);
+        crate::learn::Habits::delete(&*habits, t);
     }
 }
 

@@ -13,7 +13,7 @@ use crate::platform::LogFile;
 use crate::store::{DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore};
 use crate::text::Text;
 use crate::util::LinkedMap;
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use std::io::{self, BufWriter, Write};
 use std::sync::Arc;
 use std::sync::atomic::{AtomicI64, Ordering};
@@ -103,6 +103,8 @@ pub struct LearnLog {
     refused: usize,
     /// While set, what the disk refuses is not done in memory either: a deletion that would come back.
     pub only_kept: bool,
+    /// The words the user added by hand, which the record does not have: a [forget](Self::forget) deletes one.
+    pub added: HashSet<Text>,
     staged: StagedStore,
     kept: KeptStore,
 }
@@ -131,6 +133,7 @@ impl LearnLog {
             unwritten: 0,
             refused: 0,
             only_kept: false,
+            added: HashSet::new(),
         }
     }
 
@@ -546,11 +549,26 @@ impl LearnLog {
         self.write(LearnRecord::NoPredict { minute, prev: prev.to_vec(), text: text.to_vec(), on });
     }
 
+    /// What is learned of [text]: a word of the user's deleted, never learned back with no pick of it; any other
+    /// (the dictionary's, one only recalled) has its uses and order alone gone and is learned again as it is typed.
     pub fn forget(&mut self, text: &[u16]) {
+        let theirs = self.state.mine.contains_key(text)
+            || self.added.contains(text)
+            || !self.state.imports.places_of(text).is_empty();
+        self.forget_as(text, theirs);
+    }
+
+    /// [forget](Self::forget) of a word taken off the user's own list, whatever the record has of it.
+    pub fn delete(&mut self, text: &[u16]) {
+        self.forget_as(text, true);
+    }
+
+    fn forget_as(&mut self, text: &[u16], theirs: bool) {
         let stamp = self.stamp(false);
         // a word some table still keeps the old way goes from there too
         let older = self.state.table_words.keys().any(|k| k.2 == text);
-        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older });
+        let buries = theirs || older;
+        self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older, buries });
         self.kept.keep(&self.state);
     }
 

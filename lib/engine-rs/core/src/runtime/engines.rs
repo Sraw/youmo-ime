@@ -268,6 +268,7 @@ impl<'d> Engines<'d> {
         if !self.own_keys && event == event::CHAR && is_own_keys_code(arg) {
             return self.swallowed(im);
         }
+        self.tell_added(event);
         let voice = self.voice_before(im);
         let own = if self.own_keys { self.settings.own_keyboard() } else { None };
         let full_types = (0..=0xFFFF).contains(&arg) && self.settings.scheme().types(arg as u16);
@@ -380,6 +381,14 @@ impl<'d> Engines<'d> {
         self.parts.latest_piece.set(self.latest_piece());
     }
 
+    // before a forget: the record has no word added by hand, and one is the user's to delete all the same
+    fn tell_added(&self, event: i32) {
+        if event == event::FORGET {
+            let log = self.parts.learner.borrow_mut().log();
+            super::learner::locked(&log).added = self.parts.lexicon.borrow().added_texts().into_iter().collect();
+        }
+    }
+
     // texts the record forgot, off the added words (`changed`'s `unAdd`), once the call that forgot them is done
     pub(super) fn forgotten(&mut self) {
         self.pieces_told();
@@ -395,6 +404,7 @@ impl<'d> Engines<'d> {
         if !self.desk.keyboards.contains_key(&self.shown_session(im)) {
             return false;
         }
+        self.tell_added(event);
         let (pair, mut board) = self.split(im);
         match pair {
             Some(p) => {

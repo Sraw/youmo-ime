@@ -387,7 +387,7 @@ impl<'a> BackupControl<'a> {
         for text in gone {
             // as of the backup's own last record: its head stays as it was
             let (minute, day) = (backup.state.last_minute, backup.state.day);
-            backup.state.apply(&LearnRecord::Forget { minute, day, text, older: true });
+            backup.state.apply(&LearnRecord::Forget { minute, day, text, older: true, buries: true });
         }
         self.check_read()?;
         self.reverted_first()?;

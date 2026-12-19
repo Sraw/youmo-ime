@@ -349,6 +349,51 @@ fn characters_typed_one_at_a_time_are_recalled_split_at_once_and_are_no_word_of_
     assert!(d.session.offers(at).has(Offer::Forget));
     d.act(Action::Pick(at));
     assert!(typist.habits.mine_order(&u16s("人交")) >= 0);
+    assert_eq!(d.listed("p's")[0], "人交", "picked: the user's own");
+}
+
+#[test]
+fn recalled_words_never_picked_come_after_the_dictionarys_the_last_typed_first() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let dictionary: Vec<String> = d.listed("p'").into_iter().filter(|t| t.chars().count() == 2).collect();
+    assert_eq!(dictionary, ["乵交", "乵亵", "乵亁"]);
+    for (second, strokes) in [("乭", "hh"), ("交", "szh"), ("亵", "nz")] {
+        d.act(Action::Reset);
+        d.pick("ps", "人");
+        d.pick(strokes, second);
+    }
+    assert_eq!(d.listed("p'")[..6], ["乵交", "乵亵", "乵亁", "人亵", "人交", "人乭"]);
+}
+
+#[test]
+fn a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    let typed = |d: &mut Drawing| {
+        d.act(Action::Reset);
+        d.pick("ps", "人");
+        d.pick("szh", "交");
+        d.act(Action::Reset);
+    };
+    let recalled = || typist.habits.typed_apart(2).contains(&u16s("人交"));
+    typed(&mut d);
+    assert!(recalled());
+    d.keys("p's");
+    let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
+    d.act(Action::Forget(at));
+    assert!(!recalled() && !typist.habits.buried(&u16s("人交")));
+    typed(&mut d);
+    assert!(recalled());
+    d.pick("p's", "人交");
+    assert!(typist.habits.mine_order(&u16s("人交")) >= 0);
+    // now the user's, deleted: no longer learned from being typed
+    d.act(Action::Reset);
+    d.keys("p's");
+    let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
+    d.act(Action::Forget(at));
+    typed(&mut d);
+    assert!(!recalled() && typist.habits.buried(&u16s("人交")));
 }
 
 #[test]
