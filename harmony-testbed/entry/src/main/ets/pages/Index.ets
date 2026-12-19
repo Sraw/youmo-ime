@@ -3,6 +3,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { inputMethod } from '@kit.IMEKit';
 import { webview } from '@kit.ArkWeb';
+import { BusinessError } from '@kit.BasicServicesKit';
 
 const PAGES: string[] = ['types', 'enter', 'limits', 'behavior', 'chat', 'web', 'custom'];
 const PAGE_NAMES: string[] = ['输入类型', '回车动作', '长度和过滤', '应用行为', '聊天', '网页', '自绘框（终端）'];
@@ -347,8 +348,13 @@ struct Index {
       this.emit(e);
       this.custom += '\n$ ';
     });
-    await ime.attach(true, cfg);
-    this.note('terminal', 'app', 'attach', false);
+    try {
+      await ime.attach(true, cfg);
+      this.note('terminal', 'app', 'attach', false);
+    } catch (e) {
+      const err = e as BusinessError;
+      this.note('terminal', 'app', `attach failed: ${err.code} ${err.message}`, false);
+    }
   }
 
   @Builder

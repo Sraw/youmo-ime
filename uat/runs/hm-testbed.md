@@ -35,3 +35,21 @@
 - 网页页（`web`）：layout 里只有一个 Web 节点，按位置点框，测 type=url/email/search/password、contenteditable、JS 转大写。
 - 对话框、半模态、`settext_echo`、`phone_format`、地址栏补全时打拼音、自绘框 attach、chat 回车丢字。
 - 截图在 scratchpad，没入库。
+
+# 第二轮（2026-12-18 晚）
+
+- 键盘：feat/hm-testbed @ 22316c3a3，`YOUMO_OHOS_PROFILE=agc-debug UAT=1 TEXT_PACK=youmo-text-v1`（有数据组，设置能改；文字包从首页导入 v1）。
+  模拟器同上（Youmo TB）。脚本：每种输入法 `reach("B0-双拼")` 等，再对每个框 `testbed(page, field)`、按键、读框。
+
+## 双拼、五笔、笔画、手写
+
+| 输入法 | 按键 | text url user_name han_only max10 upper address settext_echo chat_clear ime_search | email |
+|---|---|---|---|
+| 双拼（自然码） | n i h c 空格 | 码行 `ni hao`，候选 你好…，上屏「你好」，10 个框都对 | 候选照样出，空格后框里没字 |
+| 五笔 86 | w q v b 空格 | 候选 您好、你好，上屏「您好」（wqvb 首选就是您好），10 个框都对 | 同上，没字 |
+| 笔画 | 丿丨丿乛丨丿丶 空格 | 候选 你、您，上屏「你」，10 个框都对 | 同上，没字 |
+| 手写 | 写「主」空格 | text url han_only upper chat_clear 五个框：候选 主、王、生，上屏「主」 | — |
+
+- email 框不进汉字是 ArkUI 的：`InputType.Email` 只收字母、数字和 `@._-+` 这类符号，别的字框自己丢掉（没有 inputFilter 的
+  `filtered` 事件，键盘这边以为上屏了，接着出联想）。拼音一样。不是键盘的问题；安卓 EditText 不滤。要不要在鸿蒙的
+  email 框里默认英文（像密码框那样）记进待定。
