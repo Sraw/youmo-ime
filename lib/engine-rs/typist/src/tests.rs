@@ -377,10 +377,10 @@ fn learning_set_aside_unread_is_told_once() {
 fn make_a_word(t: &mut Typist) -> String {
     let mut made = String::new();
     for _ in 0..2 {
-        // 亭 for wo, then 乩 for men: 亭乩 is not on the first page as a word
+        // 京 for wo, then 乩 for men: 京乩 is not on the first page as a word
         let at = |r: &Reply, c: &str| r.candidates.iter().position(|x| x == c).unwrap() as i32;
         let shown = typed(t, "women");
-        let rest = t.pick_nth(at(&shown, "亭"), true).unwrap();
+        let rest = t.pick_nth(at(&shown, "京"), true).unwrap();
         made = t.pick_nth(at(&rest, "乩"), true).unwrap().commit;
     }
     made

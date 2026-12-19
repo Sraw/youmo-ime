@@ -5,6 +5,7 @@
 
 use super::*;
 use crate::learn::LearnRecord;
+use crate::learn::habit_ranker::Tier;
 use crate::pinyin::syllables;
 use crate::user::Entry;
 
@@ -189,6 +190,24 @@ fn an_imported_word_put_in_twice_by_a_table_becomes_the_users_own() {
         typist.habits.is_word(&u16s("人山"))
     });
     assert_eq!(own, [false, true]);
+}
+
+#[test]
+fn an_imported_word_comes_after_the_tables_first_and_the_users_own() {
+    let typist = Typist::new();
+    typist.log.lock().unwrap().imports(vec![
+        LearnRecord::ImportBatch { id: 1, file: u16s("词.txt"), local_day: 0, count: 1 },
+        LearnRecord::Imported { batch: 1, order: 0, text: u16s("人山"), reading: u16s("ren shan") },
+    ]);
+    let table = wubi();
+    // 山人 a merged dictionary's: after the table's other words
+    let shared = || Given {
+        words: vec![("kkkk", "山人"), ("kkkk", "人山"), ("zzzz", "山人"), ("zzzz", "人山")],
+        ..Given::default()
+    };
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared()), ..typist.parts(&table, kept()) });
+    assert_eq!(texts(&t.keys("kkkk").candidates), ["叫", "人山", "员", "天", "山人"]);
+    assert_eq!(t.session.why(1).and_then(|w| w.tier), Some(Tier::Imported));
 }
 
 #[test]

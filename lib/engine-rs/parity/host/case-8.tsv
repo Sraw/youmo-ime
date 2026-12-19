@@ -17,14 +17,14 @@ e	candidates	0	0	0	0
 > type wqiy
 e	panel	w:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
-c		亭		
 c		京		
+c		亭		
 c		🔥		
 c		七		
 c		享		
 c		亪		
-c		亮		
 c		亯		
+c		亮		
 e	panel	w q:0@3	@-1	@-1	0	1
 e	candidates	12	0	0	0
 c		亭乼		
@@ -32,44 +32,44 @@ c		京乼
 c		七乼		
 c		亭乻		
 c		京乻		
-c		亭		
 c		京		
+c		亭		
 c		七		
 c		亪		
 c		享		
-c		亮		
 c		亯		
+c		亮		
 e	panel	w qi:0@4	@-1	@-1	0	1
 e	candidates	12	0	0	0
-c		亭qi		
 c		京qi		
+c		亭qi		
 c		七qi		
 c		亪qi		
 c		享qi		
-c		亭		
 c		京		
+c		亭		
 c		七		
 c		亪		
 c		享		
-c		亮		
 c		亯		
+c		亮		
 e	panel	w qiy:0@5	@-1	@-1	0	1
 e	candidates	12	0	0	0
-c		亭qiy		
 c		京qiy		
+c		亭qiy		
 c		七qiy		
-c		亭qi丑		
 c		京qi丑		
-c		亭		
+c		亭qi丑		
 c		京		
+c		亭		
 c		七		
 c		亪		
 c		享		
-c		亮		
 c		亯		
+c		亮		
 = 1
 > key 32 0
-e	commit	亭qiy	-1
+e	commit	京qiy	-1
 e	panel	@-1	@-1	@-1	0	0
 e	candidates	0	0	0	0
 = 1
@@ -82,15 +82,15 @@ e	candidates	5	0	0	0
 c		v世		
 c		v丒		
 c		v丘		
-c		v丗		
 c		v专		
+c		v丙		
 e	panel	v b g:0@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		v世乂		
-c		v世丿		
 c		v世乀		
+c		v世丿		
 c		v世乄		
-c		v丒乂		
+c		v专乂		
 = 1
 tick 1500
 > key 32 0
@@ -126,8 +126,8 @@ e	candidates	5	0	0	0
 c		kkkk乓		
 c		kkkk乑		
 c		kkkk乗		
-c		kkkk乎		
 c		kkkk乌		
+c		kkkk乎		
 e	panel	kkkk j j:0@8	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		kkkk乓乓		
@@ -137,8 +137,8 @@ c		kkkk乍乕
 c		kkkk乑乑		
 e	panel	kkkk :0;jia:512@8	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		kkkk乎		
 c		kkkk乌		
+c		kkkk乎		
 c		kkkk乍		
 c		kkkk乏		
 c		kkkk乓乓丑		
@@ -146,9 +146,9 @@ e	panel	kkkk :0;jia:512; d:0@10	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		kkkk乌丯		
 c		kkkk乌丰		
+c		kkkk乌丫		
+c		kkkk乌临		
 c		kkkk乌丵		
-c		kkkk乌丶		
-c		kkkk乌丬		
 = 1
 > key 65293 0
 e	commit	kkkkjjad	-1

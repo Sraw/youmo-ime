@@ -233,7 +233,9 @@ twice; `--user-counts none|multi|full` and `--short-guard off` change a channel 
 the scores, `LearningUse`, to see what it is worth; `--misses <out.tsv>` writes what was not first), `learn-ux` (scripted user behaviour,
 `data/learn-ux/*.txt`: type, pick, a context, then the order the learning spec says, each
 expectation PASS, FAIL or PENDING where the engine cannot do it yet; `--seed <n>` commits n real
-samples first, `--gate` fails on a FAIL or when nothing was checked; a `space` with only 联想 shown stops the scenario), `ksc` (keystrokes), `t9` (a set turned into digits, then read with `pinyin --scheme
+samples first, `--gate` fails on a FAIL or when nothing was checked; a `space` with only 联想 shown stops the scenario), `ksc` (keystrokes, and the share found first, in the first three and on the first page;
+`--user` with an empty user dictionary as the app has it, `--merged <source>` with a base dictionary merged in, `--imports <list>` with a
+list imported into the user dictionary), `t9` (a set turned into digits, then read with `pinyin --scheme
 t9-strict`, as the app types it; `--presses once`, 连按 off, the default, or `letters`, each letter
 spelt by 连按, a letter past its key's first as the letter typed as itself, as the session has it;
 `--keys nine|14|18`, the nine keys by default, `14` the 14 keys' codes read with `--scheme g14-strict`,

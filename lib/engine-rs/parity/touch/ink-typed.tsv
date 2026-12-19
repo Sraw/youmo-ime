@@ -338,15 +338,15 @@ run [326]	 人 人乴人\n	n	乴 乲 乳	engine-shuangpin	1 +700
 -	 人 人乴人\n乴	中	中	engine-shuangpin	2 never
 -	 人 人乴人\n乴	中	中	engine-shuangpin	2 never
 backspace	 人 人乴人\n乴			engine-shuangpin	0 never
-a	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	0 never
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	0 never
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
-run [343]	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 +700
--	 人 人乴人\n乴	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 +687
+a	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	0 never
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	0 never
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+run [343]	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 +700
+-	 人 人乴人\n乴	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 +687
 a stroke back	 人 人乴人\n乴丑			engine-shuangpin	0 never
 -	 人 人乴人\n乴丑			engine-shuangpin	1 never
 -	 人 人乴人\n乴丑			engine-shuangpin	1 never
@@ -407,18 +407,18 @@ backspace	i好  			engine-pinyin	0 +673
 run [405]	i好  			engine-pinyin	1 +700
 -	i好  			engine-pinyin	1 +693
 -	i好  			engine-pinyin	1 +700
-a	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	i好  人	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
-h	i好  人	a h	一义 丅义 一之 丌义 丑义 丑 一	engine-pinyin	0 never
--	i好  人	a h	一义 丅义 一之 丌义 丑义 丑 一	engine-pinyin	0 +700
--	i好  人	a h	一义 丅义 一之 丌义 丑义 丑 一	engine-pinyin	0 +700
--	i好  人	a h	一义 丅义 一之 丌义 丑义 丑 一	engine-pinyin	1 never
-run [419]	i好  人	a h	一义 丅义 一之 丌义 丑义 丑 一	engine-pinyin	1 +700
+a	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	0 never
+-	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	1 never
+-	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	1 never
+-	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	1 never
+-	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	1 never
+-	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	0 never
+-	i好  人	a	丑 万 一 丅 下 丏 七	engine-pinyin	0 never
+h	i好  人	a h	一义 丅义 丌义 丑义 丐义 丑 一	engine-pinyin	0 never
+-	i好  人	a h	一义 丅义 丌义 丑义 丐义 丑 一	engine-pinyin	0 +700
+-	i好  人	a h	一义 丅义 丌义 丑义 丐义 丑 一	engine-pinyin	0 +700
+-	i好  人	a h	一义 丅义 丌义 丑义 丐义 丑 一	engine-pinyin	1 never
+run [419]	i好  人	a h	一义 丅义 丌义 丑义 丐义 丑 一	engine-pinyin	1 +700
 -	i好  人一义	中	中	engine-pinyin	1 +700
 -	i好  人一义	中	中	engine-pinyin	1 +700
 a stroke back	i好  人一义			engine-pinyin	0 never
@@ -522,11 +522,11 @@ engine-shuangpin				engine-shuangpin	0 never
 h		h	义 之 乇 与 么 乊	engine-shuangpin	0 never
 backspace				engine-shuangpin	0 never
 -				engine-shuangpin	0 +700
-a		a	丑 一 丅 下 丏 七 万	engine-shuangpin	0 +659
--		a	丑 一 丅 下 丏 七 万	engine-shuangpin	0 +700
--		a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
--		a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
-run [527]		a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 +700
+a		a	丑 万 一 丅 下 丏 七	engine-shuangpin	0 +659
+-		a	丑 万 一 丅 下 丏 七	engine-shuangpin	0 +700
+-		a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-		a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+run [527]		a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 +700
 -	丑	好	好	engine-shuangpin	1 +700
 -	丑	好	好	engine-shuangpin	2 never
 run [527,530]	丑	好	好	engine-shuangpin	2 +700
@@ -734,7 +734,7 @@ a stroke back	 人			engine-shuangpin	0 never
 -	 人			engine-shuangpin	0 +700
 -	 人			engine-shuangpin	0 +700
 backspace	 			engine-shuangpin	0 +675
-a	 	a	丑 一 丅 下 丏 七 万	engine-shuangpin	0 +623
+a	 	a	丑 万 一 丅 下 丏 七	engine-shuangpin	0 +623
 enter	 a			engine-shuangpin	0 never
 -	 a			engine-shuangpin	0 +700
 -	 a			engine-shuangpin	0 +700
@@ -962,8 +962,8 @@ backspace	\n国 			engine-shuangpin	0 never
 -	\n国 			engine-shuangpin	0 never
 -	\n国 			engine-shuangpin	1 never
 space	\n国  			engine-shuangpin	1 never
-a	\n国  	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
--	\n国  	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
+a	\n国  	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
+-	\n国  	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
 engine-stroke	\n国  a			engine-stroke	1 never
 run [962]	\n国  a			engine-stroke	1 +700
 -	\n国  a	好	好	engine-stroke	1 +700
@@ -1446,11 +1446,11 @@ backspace	 			engine-pinyin	0 never
 backspace				engine-pinyin	0 never
 -				engine-pinyin	0 never
 -				engine-pinyin	0 +700
-n		n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +627
--		n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
-run [1449]		n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--		n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--		n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +685
+n		n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +627
+-		n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+run [1449]		n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-		n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-		n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +685
 engine-stroke	乴中			engine-stroke	0 never
 -	乴中			engine-stroke	0 never
 -	乴中			engine-stroke	0 never
@@ -1621,9 +1621,9 @@ run [1617]	   			engine-pinyin	1 +700
 -	   			engine-pinyin	1 +652
 -	   			engine-pinyin	2 never
 -	   			engine-pinyin	2 +700
-a	   好	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	   好	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 +700
--	   好	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 +700
+a	   好	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	   好	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +700
+-	   好	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +700
 space	   好丑			engine-pinyin	0 +689
 -	   好丑			engine-pinyin	1 never
 -	   好丑			engine-pinyin	1 never
@@ -1634,7 +1634,7 @@ run [1627]	   好丑			engine-pinyin	1 +700
 run [1631]	   好丑	你	你	engine-pinyin	1 +700
 -	   好丑	你中	中	engine-pinyin	1 +700
 -	   好丑	你中	中	engine-pinyin	1 +700
-n	   好丑你中	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
+n	   好丑你中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
 space	   好丑你中乴			engine-pinyin	0 never
 -	   好丑你中乴			engine-pinyin	1 never
 -	   好丑你中乴			engine-pinyin	1 never
@@ -1685,10 +1685,10 @@ run [1680]	   好丑你中乴			engine-pinyin	1 +700
 other	   好丑你中乴	你	你	engine-pinyin	1 +621
 -	   好丑你中乴	你	你	engine-pinyin	2 never
 -	   好丑你中乴	你	你	engine-pinyin	2 never
-n	   好丑你中乴你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	   好丑你中乴你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
--	   好丑你中乴你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
--	   好丑你中乴你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
+n	   好丑你中乴你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	   好丑你中乴你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+-	   好丑你中乴你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+-	   好丑你中乴你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
 space	   好丑你中乴你乴			engine-pinyin	1 never
 -	   好丑你中乴你乴			engine-pinyin	1 never
 backspace	   好丑你中乴你			engine-pinyin	1 never
@@ -1725,19 +1725,19 @@ other	   好丑你中乴你 i你h 	h	义 之 乇 与 么 乊	engine-shuangpin	0 
 -	   好丑你中乴你 i你h 	h	义 之 乇 与 么 乊	engine-shuangpin	0 never
 -	   好丑你中乴你 i你h 	h	义 之 乇 与 么 乊	engine-shuangpin	1 never
 n	   好丑你中乴你 i你h 	h n	义乴 义乲 乇乴 之乴 乇乲 义 之	engine-shuangpin	1 never
-i	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 never
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 never
-run [1728]	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 +700
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 +700
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 +700
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 +700
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	1 +700
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	2 never
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	2 never
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	2 never
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	2 never
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	2 never
--	   好丑你中乴你 i你h 	h ni	义乲 义乴东 乇乲 之乲 义乴丢 义 之	engine-shuangpin	2 never
+i	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 never
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 never
+run [1728]	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 +700
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 +700
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 +700
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 +700
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	1 +700
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	2 never
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	2 never
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	2 never
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	2 never
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	2 never
+-	   好丑你中乴你 i你h 	h ni	义乲 义乴东 义乴丢 义乴专 乇乲 义 之	engine-shuangpin	2 never
 backspace; backspace	   好丑你中乴你 i你h 义			engine-shuangpin	0 never
 -	   好丑你中乴你 i你h 义			engine-shuangpin	1 never
 run [1741]	   好丑你中乴你 i你h 义			engine-shuangpin	1 +700
@@ -1968,7 +1968,7 @@ run [1955,1963]	人i 国	一	一	engine-shuangpin	2 +700
 -	人i 国	一	一	engine-shuangpin	4 never
 run [1955,1963,1965]	人i 国	一	一	engine-shuangpin	4 never
 -	人i 国	一	一	engine-shuangpin	4 never
-a	人i 国一	a	丑 一 丅 下 丏 七 万	engine-shuangpin	0 never
+a	人i 国一	a	丑 万 一 丅 下 丏 七	engine-shuangpin	0 never
 backspace	人i 国一			engine-shuangpin	0 never
 -	人i 国一			engine-shuangpin	0 never
 -	人i 国一			engine-shuangpin	1 never
@@ -2056,8 +2056,8 @@ space	人i 国你 			engine-shuangpin	1 never
 -				engine-shuangpin	0 never
 -				engine-shuangpin	1 never
 h		h	义 之 乇 与 么 乊	engine-shuangpin	1 never
-a		h a	义一 义丑 义丅 义下 义丏 义	engine-shuangpin	1 never
--		h a	义一 义丑 义丅 义下 义丏 义	engine-shuangpin	1 never
+a		h a	义一 义丑 义万 义丅 义下 义	engine-shuangpin	1 never
+-		h a	义一 义丑 义万 义丅 义下 义	engine-shuangpin	1 never
 backspace		h	义 之 乇 与 么 乊	engine-shuangpin	1 never
 enter	h			engine-shuangpin	1 never
 run [2059]	h			engine-shuangpin	1 +700
@@ -2157,18 +2157,18 @@ space	 一 \n一h 			engine-pinyin	0 never
 run [2155]	 一 \n一h 			engine-pinyin	1 +700
 -	 一 \n一h 			engine-pinyin	1 +675
 -	 一 \n一h 			engine-pinyin	1 +700
-n	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
-run [2160]	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +639
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +660
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +599
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	2 never
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	2 never
--	 一 \n一h 人	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	2 never
+n	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+run [2160]	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +639
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +660
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +599
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	2 never
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	2 never
+-	 一 \n一h 人	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	2 never
 backspace; keyboard-us; engine-stroke; a; backspace	 一 \n一h 人乴			engine-stroke	0 never
 -	 一 \n一h 人乴			engine-stroke	0 never
 -	 一 \n一h 人乴			engine-stroke	0 never
@@ -2188,9 +2188,9 @@ enter	\n			engine-pinyin	0 +564
 -	\n			engine-pinyin	0 +700
 -	\n			engine-pinyin	1 never
 -	\n			engine-pinyin	1 never
-n	\n	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
-run [2188]	\n	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--	\n	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +684
+n	\n	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+run [2188]	\n	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-	\n	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +684
 keyboard-us	\n乴一			keyboard-us	1 +684
 -	\n乴一			keyboard-us	1 +700
 -	\n乴一			keyboard-us	1 +700
@@ -2390,12 +2390,12 @@ space	一乵\n  			engine-shuangpin	0 never
 -	一乵\n  			engine-shuangpin	1 never
 -	一乵\n  			engine-shuangpin	1 never
 o	一乵\n  	o	乵 乸 乷 乹 乶 乺	engine-shuangpin	1 never
-a	一乵\n  	o a	乵丌 乵一 乵丑 乵丅 乵下 乵 乸	engine-shuangpin	1 never
--	一乵\n  	o a	乵丌 乵一 乵丑 乵丅 乵下 乵 乸	engine-shuangpin	1 never
--	一乵\n  	o a	乵丌 乵一 乵丑 乵丅 乵下 乵 乸	engine-shuangpin	1 never
--	一乵\n  	o a	乵丌 乵一 乵丑 乵丅 乵下 乵 乸	engine-shuangpin	1 never
-n	一乵\n  	o an	乵丌 乵下 乵三 乸下 乷下 乵 乸	engine-shuangpin	1 never
--	一乵\n  	o an	乵丌 乵下 乵三 乸下 乷下 乵 乸	engine-shuangpin	1 never
+a	一乵\n  	o a	乵丌 乵一 乵丑 乵万 乵丅 乵 乸	engine-shuangpin	1 never
+-	一乵\n  	o a	乵丌 乵一 乵丑 乵万 乵丅 乵 乸	engine-shuangpin	1 never
+-	一乵\n  	o a	乵丌 乵一 乵丑 乵万 乵丅 乵 乸	engine-shuangpin	1 never
+-	一乵\n  	o a	乵丌 乵一 乵丑 乵万 乵丅 乵 乸	engine-shuangpin	1 never
+n	一乵\n  	o an	乵丌 乵下 乵三 乸下 乵上 乵 乸	engine-shuangpin	1 never
+-	一乵\n  	o an	乵丌 乵下 乵三 乸下 乵上 乵 乸	engine-shuangpin	1 never
 engine-pinyin	一乵\n  oan			engine-pinyin	1 never
 run [2393]	一乵\n  oan			engine-pinyin	1 +700
 -	一乵\n  oan			engine-pinyin	1 +700
@@ -2575,8 +2575,8 @@ run [2558,2563]	一乵\n  oa人乵中 o  i	人	人	engine-pinyin	2 +700
 -	一乵\n  oa人乵中 o  i	人	人	engine-pinyin	4 never
 -	一乵\n  oa人乵中 o  i	人	人	engine-pinyin	4 never
 -	一乵\n  oa人乵中 o  i	人	人	engine-pinyin	4 +700
-a stroke back; n	一乵\n  oa人乵中 o  i好	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	一乵\n  oa人乵中 o  i好	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
+a stroke back; n	一乵\n  oa人乵中 o  i好	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	一乵\n  oa人乵中 o  i好	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
 space	一乵\n  oa人乵中 o  i好乴			engine-pinyin	0 never
 o	一乵\n  oa人乵中 o  i好乴	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
 -	一乵\n  oa人乵中 o  i好乴	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 +700
@@ -2608,7 +2608,7 @@ engine-shuangpin	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	0 ne
 -	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	0 never
 -	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	1 never
 -	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	1 never
-a	一乵\n  oa人乵中 o  i好乴乵你i	a	丑 一 丅 下 丏 七 万	engine-shuangpin	1 never
+a	一乵\n  oa人乵中 o  i好乴乵你i	a	丑 万 一 丅 下 丏 七	engine-shuangpin	1 never
 backspace	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	1 never
 -	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	1 never
 run [2608]	一乵\n  oa人乵中 o  i好乴乵你i			engine-shuangpin	1 +700
@@ -2942,8 +2942,8 @@ space	   			engine-pinyin	0 +626
 backspace	  			engine-pinyin	1 never
 -	  			engine-pinyin	1 never
 engine-pinyin	  			engine-pinyin	1 never
-n	  	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
--	  	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
+n	  	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+-	  	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
 space	  乴		乌乿丞丅	engine-pinyin	1 never
 -	  乴		乌乿丞丅	engine-pinyin	1 never
 -	  乴		乌乿丞丅	engine-pinyin	1 never
@@ -2957,7 +2957,7 @@ run [2949]	  乴		乌乿丞丅	engine-pinyin	1 +700
 -	  乴		乌乿丞丅	engine-pinyin	2 +677
 -	  乴		乌乿丞丅	engine-pinyin	3 never
 -	  乴		乌乿丞丅	engine-pinyin	3 +700
-a	  乴你	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
+a	  乴你	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
 o	  乴你	a o	一乵 七乵 一乸 一乷 七乸 一 七	engine-pinyin	0 never
 engine-stroke	  乴你ao			engine-stroke	0 never
 -	  乴你ao			engine-stroke	0 never
@@ -3163,7 +3163,7 @@ run [3156]	你义	o	乵 乸 乷 乹 乶 乺	engine-pinyin	1 +700
 -	你义乵	国	国	engine-pinyin	0 +700
 -	你义乵	国	国	engine-pinyin	0 +700
 -	你义乵	国	国	engine-pinyin	1 never
-a	你义乵国	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
+a	你义乵国	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
 engine-shuangpin	你义乵国a			engine-shuangpin	1 never
 backspace	你义乵国			engine-shuangpin	1 never
 backspace	你义乵			engine-shuangpin	1 never
@@ -3236,15 +3236,15 @@ space	你义乵一 \n  			keyboard-us	0 +-139
 engine-pinyin	你义乵一 \n  			engine-pinyin	0 +-152
 -	你义乵一 \n  			engine-pinyin	1 never
 backspace	你义乵一 \n 			engine-pinyin	1 never
-n	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 never
-run [3236]	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +700
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +670
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +587
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +-213
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	1 +-222
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	你义乵一 \n 	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
+n	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 never
+run [3236]	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +700
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +670
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +587
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +-213
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	1 +-222
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	你义乵一 \n 	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
 backspace; backspace; backspace; space; space	你义乵一 \n  			engine-pinyin	0 +700
 -	你义乵一 \n  			engine-pinyin	1 never
 -	你义乵一 \n  			engine-pinyin	1 never
@@ -3619,12 +3619,12 @@ a stroke back; a stroke back	 好i 亃			engine-pinyin	0 never
 space	 好i 亃 			engine-pinyin	0 never
 backspace	 好i 亃			engine-pinyin	0 never
 -	 好i 亃			engine-pinyin	1 never
-a	 好i 亃	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	 好i 亃	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	 好i 亃	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
-a	 好i 亃	a a	一丑 一一 一丅 丑一 丅一 下丈 丑	engine-pinyin	1 never
--	 好i 亃	a a	一丑 一一 一丅 丑一 丅一 下丈 丑	engine-pinyin	1 never
-backspace	 好i 亃	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
+a	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+-	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+-	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+a	 好i 亃	a a	一丑 一一 一万 一丅 丑一 下丈 丑	engine-pinyin	1 never
+-	 好i 亃	a a	一丑 一一 一万 一丅 丑一 下丈 丑	engine-pinyin	1 never
+backspace	 好i 亃	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
 backspace	 好i 亃			engine-pinyin	1 never
 run [3625]	 好i 亃			engine-pinyin	1 +700
 -	 好i 亃			engine-pinyin	1 +700
@@ -3771,14 +3771,14 @@ backspace	 i 			engine-pinyin	1 never
 run [3768]	 i 			engine-pinyin	1 +700
 -	 i 			engine-pinyin	1 +647
 -	 i 			engine-pinyin	0 never
-n	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
--	 i 你	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
+n	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	 i 你	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
 space	 i 你乴		乌乿丞丅	engine-pinyin	0 +634
 -	 i 你乴		乌乿丞丅	engine-pinyin	0 +634
 -	 i 你乴		乌乿丞丅	engine-pinyin	0 +634
@@ -3854,23 +3854,23 @@ run [3839]	 i 你乴 	i	i	engine-pinyin	1 +700
 -	 i 你乴 	i	i	engine-pinyin	3 never
 -	 i 你乴 	i	i	engine-pinyin	3 never
 -	 i 你乴 	i	i	engine-pinyin	3 +700
-i; other; backspace; space; backspace; backspace; space; a	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
-run [3859]	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +652
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +-100
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +-146
--	 i 你乴 i 	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
+i; other; backspace; space; backspace; backspace; space; a	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+run [3859]	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +652
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +-100
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +-146
+-	 i 你乴 i 	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
 o; backspace; h; backspace; backspace; enter	 i 你乴 i \n			engine-pinyin	0 never
 -	 i 你乴 i \n			engine-pinyin	0 never
 -	 i 你乴 i \n			engine-pinyin	0 never
@@ -4452,14 +4452,14 @@ run [4446]	i中iii乵 人    义\n你			engine-stroke	1 +700
 -	i中iii乵 人    义\n你			engine-stroke	1 +655
 engine-pinyin	i中iii乵 人    义\n你人			engine-pinyin	0 never
 -	i中iii乵 人    义\n你人			engine-pinyin	1 never
-a	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
-run [4453]	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +640
--	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 never
--	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 +700
--	i中iii乵 人    义\n你人	a	丑 一 丅 下 丏 七 万	engine-pinyin	2 +700
+a	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+run [4453]	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +640
+-	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 never
+-	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 +700
+-	i中iii乵 人    义\n你人	a	丑 一 万 丅 下 丏 七	engine-pinyin	2 +700
 space	i中iii乵 人    义\n你人丑人		乵乓丗	engine-pinyin	0 never
 -	i中iii乵 人    义\n你人丑人		乵乓丗	engine-pinyin	1 never
 run [4463]	i中iii乵 人    义\n你人丑人		乵乓丗	engine-pinyin	1 +700
@@ -4721,11 +4721,11 @@ run [4707]	 好a			engine-stroke	1 +700
 -	 好a			engine-stroke	1 +700
 -	 好a			engine-stroke	2 never
 -	 好a			engine-stroke	2 +700
-other; other; backspace; engine-pinyin; a; run [4714,4721]	 好a	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	 好a	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
--	 好a	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	 好a	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	 好a	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +668
+other; other; backspace; engine-pinyin; a; run [4714,4721]	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+-	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	 好a	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +668
 -				engine-pinyin	0 never
 -				engine-pinyin	0 +700
 -				engine-pinyin	0 +700
@@ -4942,15 +4942,15 @@ run [4935]	i\n一 i好好			engine-pinyin	1 +700
 -	i\n一 i好好			engine-pinyin	1 +700
 -	i\n一 i好好			engine-pinyin	1 +700
 -	i\n一 i好好			engine-pinyin	2 never
-a	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 +700
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 never
-run [4947]	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +700
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +685
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +685
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +624
--	i\n一 i好好你	a	丑 一 丅 下 丏 七 万	engine-pinyin	1 +546
+a	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +700
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 never
+run [4947]	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +700
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +685
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +685
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +624
+-	i\n一 i好好你	a	丑 一 万 丅 下 丏 七	engine-pinyin	1 +546
 a stroke back; engine-stroke; backspace	i\n一 i好好你丑			engine-stroke	0 never
 -	i\n一 i好好你丑			engine-stroke	1 never
 run [4954]	i\n一 i好好你丑			engine-stroke	1 +700
@@ -5493,12 +5493,12 @@ engine-pinyin	你a好  			engine-pinyin	1 never
 run [5490]	你a好  			engine-pinyin	1 +700
 -	你a好  	中	中	engine-pinyin	1 +700
 -	你a好  	中	中	engine-pinyin	2 never
-n	你a好  中	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 never
--	你a好  中	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
--	你a好  中	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
--	你a好  中	n	乴 乲 乭 买 乮 乯 乳	engine-pinyin	0 +700
+n	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 never
+-	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
+-	你a好  中	n	乴 乭 乲 买 乮 乳 乯	engine-pinyin	0 +700
 enter	你a好  中n			engine-pinyin	0 +686
-a	你a好  中n	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 +-114
+a	你a好  中n	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +-114
 backspace	你a好  中n			engine-pinyin	0 +-184
 -	你a好  中n			engine-pinyin	1 never
 engine-stroke	你a好  中n			engine-stroke	1 never
@@ -5635,12 +5635,12 @@ backspace	人			engine-pinyin	0 never
 o	人	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
 -	人	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
 -	人	o	乵 乸 乷 乹 乶 乺	engine-pinyin	0 never
-a	人	o a	乵丌 乵丑 乵一 乵丅 乵下 乵 乸	engine-pinyin	0 never
--	人	o a	乵丌 乵丑 乵一 乵丅 乵下 乵 乸	engine-pinyin	1 never
-run [5638]	人	o a	乵丌 乵丑 乵一 乵丅 乵下 乵 乸	engine-pinyin	1 +700
--	人	o a	乵丌 乵丑 乵一 乵丅 乵下 乵 乸	engine-pinyin	1 +617
--	人	o a	乵丌 乵丑 乵一 乵丅 乵下 乵 乸	engine-pinyin	1 +530
--	人	o a	乵丌 乵丑 乵一 乵丅 乵下 乵 乸	engine-pinyin	1 +-270
+a	人	o a	乵丌 乵丑 乵一 乵万 乵丅 乵 乸	engine-pinyin	0 never
+-	人	o a	乵丌 乵丑 乵一 乵万 乵丅 乵 乸	engine-pinyin	1 never
+run [5638]	人	o a	乵丌 乵丑 乵一 乵万 乵丅 乵 乸	engine-pinyin	1 +700
+-	人	o a	乵丌 乵丑 乵一 乵万 乵丅 乵 乸	engine-pinyin	1 +617
+-	人	o a	乵丌 乵丑 乵一 乵万 乵丅 乵 乸	engine-pinyin	1 +530
+-	人	o a	乵丌 乵丑 乵一 乵万 乵丅 乵 乸	engine-pinyin	1 +-270
 a stroke back; h	人乵丌人	h	义 之 乇 与 么 乊	engine-pinyin	0 never
 o	人乵丌人	h o	义乵 之乵 乇乵 义乸 义乷 ho 义	engine-pinyin	0 never
 other	人乵丌人	h o	义乵 之乵 乇乵 义乸 义乷 ho 义	engine-pinyin	0 never
@@ -5987,8 +5987,8 @@ run [5978]	 oa 丶 义   			engine-pinyin	1 +700
 -	 oa 丶 义   			engine-pinyin	1 +611
 other; a stroke back	 oa 丶 义   			engine-pinyin	0 never
 -	 oa 丶 义   			engine-pinyin	0 never
-a	 oa 丶 义   	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 never
--	 oa 丶 义   	a	丑 一 丅 下 丏 七 万	engine-pinyin	0 +700
+a	 oa 丶 义   	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 never
+-	 oa 丶 义   	a	丑 一 万 丅 下 丏 七	engine-pinyin	0 +700
 keyboard-us	 oa 丶 义   a			keyboard-us	0 +687
 -	 oa 丶 义   a			keyboard-us	0 +687
 -	 oa 丶 义   a			keyboard-us	0 +687

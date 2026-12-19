@@ -32,7 +32,7 @@ fn saving(t: &Typist) -> (bool, bool, bool) {
     }
 }
 
-/// A store of [own] added by hand, and a kept backup of an install that had 你泥 added and 亭乩 learned.
+/// A store of [own] added by hand, and a kept backup of an install that had 你泥 added and 京乩 learned.
 fn with_backup(name: &str) -> (PathBuf, PathBuf, String) {
     let (p, dir) = (pack(name), scratch(&format!("{name}-files")));
     let (user, copy) = (dir.join("user"), dir.join("copy"));
@@ -109,7 +109,7 @@ fn a_restore_not_all_saved_is_done_again_and_still_goes_back_to_before_the_first
         assert_eq!(t.restore_kept(&backup, MAX_WORDS), Ok((ImportDone::Restored, 0)));
         t.close(5000).unwrap();
         let mut t = open();
-        assert_eq!((added(&t), learned(&t)), (vec!["泥你".into(), "你泥".into()], vec!["亭乩".to_string()]));
+        assert_eq!((added(&t), learned(&t)), (vec!["泥你".into(), "你泥".into()], vec!["京乩".to_string()]));
 
         // going back not all saved stays possible
         fs::create_dir_all(blocked.join("x")).unwrap();
@@ -385,7 +385,7 @@ fn a_deletion_the_disk_refuses_is_not_done() {
             while matches!(op(&t, item(n)), RsLearningResult::Done { .. }) && saving(&t).0 {}
         }
         assert!(matches!(op(&t, item(1)), RsLearningResult::Failed));
-        assert_eq!((remove(&t, WordKind::Learned), learned(&t)), (None, vec!["亭乩".to_string()]));
+        assert_eq!((remove(&t, WordKind::Learned), learned(&t)), (None, vec!["京乩".to_string()]));
         assert_eq!((drop(&t), t.import_batches().unwrap().len()), (None, 1));
         return;
     }

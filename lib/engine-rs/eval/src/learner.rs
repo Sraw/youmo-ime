@@ -6,7 +6,7 @@
 use crate::args::Options;
 use crate::engine::{self, Data, Models};
 use crate::metrics::{ALL, percent};
-use crate::pinyin::{list, pack};
+use crate::pinyin::{compile, list, pack};
 use crate::sets::{self, HALVES, Sample, grouped, of_half};
 use crate::{Result, fail, read, write_lines};
 use std::path::Path;
@@ -26,6 +26,7 @@ use youmo_engine::platform::{LogFile, StdFile};
 use youmo_engine::runtime::learner::OnError;
 use youmo_engine::session::{Action, Context, Keys, PinyinParts, PinyinSession, Session, Snapshot, UserSide};
 use youmo_engine::text::{Text, u16s};
+use youmo_engine::user::dictionary_file::DictionaryFile;
 use youmo_engine::user::learning_use::Counts;
 use youmo_engine::user::word_pack::WordPack;
 use youmo_engine::user::{Entry, LearningUse, UserModel, habit_counts, history_lines};
@@ -120,21 +121,31 @@ impl EvalUser {
 
     /// Imports a word as a list of its own, if neither the model nor the user has it; whether it went in.
     pub fn import(&mut self, text: &str, reading: Text) -> bool {
-        let words = [Incoming { text: u16s(text), reading, frequency: None }];
-        let records = {
-            let side = self.side.as_ref().expect("the user's side, lent to no session");
-            let log = self.log.lock().unwrap_or_else(|e| e.into_inner());
-            let (state, model) = (log.state(), &side.model);
-            let mut known = |text: &[u16], reading: &[u16]| {
-                if state.mine.contains_key(text) || state.imports.has_reading(text, reading) || model.knows_text(text) {
-                    return true;
-                }
-                // a reading not of syllables cannot be typed: left out as a known one is
-                let Some(entry) = habit_counts::entry(text, reading) else { return true };
-                model.origin(&entry) != Row::NONE || model.knows(&entry)
-            };
-            plan(state.imports.last_id + 1, &u16s("learn-ux"), state.local_day, &words, &mut known)
+        self.import_list(&[Incoming { text: u16s(text), reading, frequency: None }])
+    }
+
+    /// Imports [words] as one list, those neither the model nor the user has; whether any went in.
+    pub fn import_list(&mut self, words: &[Incoming]) -> bool {
+        let records = self.planned(words);
+        self.import_records(records)
+    }
+
+    fn planned(&self, words: &[Incoming]) -> Vec<LearnRecord> {
+        let side = self.side.as_ref().expect("the user's side, lent to no session");
+        let log = self.log.lock().unwrap_or_else(|e| e.into_inner());
+        let (state, model) = (log.state(), &side.model);
+        let mut known = |text: &[u16], reading: &[u16]| {
+            if state.mine.contains_key(text) || state.imports.has_reading(text, reading) || model.knows_text(text) {
+                return true;
+            }
+            // a reading not of syllables cannot be typed: left out as a known one is
+            let Some(entry) = habit_counts::entry(text, reading) else { return true };
+            model.origin(&entry) != Row::NONE || model.knows(&entry)
         };
+        plan(state.imports.last_id + 1, &u16s("learn-ux"), state.local_day, words, &mut known)
+    }
+
+    fn import_records(&mut self, records: Vec<LearnRecord>) -> bool {
         let went = records.len() > 1;
         self.log().imports(records);
         self.side().sync();
@@ -161,6 +172,8 @@ pub struct Outcome {
     pub keys: usize,
     pub reached: bool,
     pub first: bool,
+    /// Where it was on the page shown once typed, from 0.
+    pub place: Option<usize>,
 }
 
 /// [sample] typed into [session], then its text picked, a page turn and a pick a key each.
@@ -174,8 +187,8 @@ pub fn type_out(session: &mut dyn Session, sample: &Sample) -> Outcome {
         shown = session.apply(&Action::key(c));
     }
     let mut keys = sample.input.chars().count();
-    let first = shown.candidates.first() == Some(&expected);
-    let outcome = |keys, reached| Outcome { sample: sample.clone(), keys, reached, first };
+    let place = shown.candidates.iter().position(|c| *c == expected);
+    let outcome = |keys, reached| Outcome { sample: sample.clone(), keys, reached, first: place == Some(0), place };
     let mut picked = 0;
     let mut page = 0;
     while shown.commit.is_empty() && !sample.input.is_empty() {
@@ -204,7 +217,7 @@ pub fn choose(candidates: &[Text], rest: &[u16]) -> Option<usize> {
 }
 
 fn header() -> String {
-    format!("{:<28} {:>6} {:>8} {:>7} {:>6}", "group", "n", "reached", "top1", "KSC")
+    format!("{:<28} {:>6} {:>8} {:>7} {:>7} {:>7} {:>6}", "group", "n", "reached", "top1", "top3", "page", "KSC")
 }
 
 /// KSC, the keys a character cost, over those reached; `-` when nothing was.
@@ -213,8 +226,9 @@ fn row(label: &str, outcomes: &[Outcome]) -> String {
     let chars: usize = reached.iter().map(|o| o.sample.expected.chars().count()).sum();
     let keys: usize = reached.iter().map(|o| o.keys).sum();
     let ksc = if chars == 0 { "-".into() } else { format!("{:.3}", keys as f64 / chars as f64) };
-    let top1 = percent(outcomes.iter().filter(|o| o.first).count(), outcomes.len(), 1);
-    format!("{label:<28} {:>6} {:>8} {top1:>7} {ksc:>6}", outcomes.len(), reached.len())
+    let within = |n| percent(outcomes.iter().filter(|o| o.place.is_some_and(|p| p < n)).count(), outcomes.len(), 1);
+    let (top1, top3, page) = (within(1), within(3), within(usize::MAX));
+    format!("{label:<28} {:>6} {:>8} {top1:>7} {top3:>7} {page:>7} {ksc:>6}", outcomes.len(), reached.len())
 }
 
 /// `ksc <pinyin.data> <set.tsv>`.
@@ -222,14 +236,34 @@ pub fn ksc(operands: &[String], o: &Options) -> Result<i32> {
     let samples = of_half(sets::parse(&read(&operands[1])?)?, o.get("half"));
     let models = Models::new(o);
     models.check()?;
+    let with = o.has("user") || o.has("merged") || o.has("imports");
+    let merged = o.get("merged").map(|source| compile(source, engine::data(&operands[0])?)).transpose()?;
+    let imports = o.get("imports").map(|path| read(path).map(|text| incoming(&text))).transpose()?;
     let outcomes = engine::dealt(&samples, o.threads()?, |hand| {
         let data = engine::data(&operands[0])?;
         let index = engine::index(data);
+        let merged = merged.map(|bytes| DictionaryFile::open(bytes, false).map(Arc::new));
+        let merged = merged.transpose().or_else(|e| fail(e.to_string()))?;
+        let user =
+            || EvalUser::over(UserModel::new(&data.dictionary, &data.vocabulary, Some(index), merged.clone(), false));
+        // each sample's user is new: the words planned once, as none has any of them
+        let records = imports.as_ref().map(|words| user().planned(words));
+        if let Some(r) = records.as_ref().filter(|_| hand.first().is_some_and(|s| s.input == samples[0].input)) {
+            eprintln!("imports: {} words not the dictionary's", r.len() - 1);
+        }
         // one engine a sample: a reranker keeps what it read
         let typed = |s: &&Sample| {
             let mut parts = parts(data, index, engine::segmenter(o, data), &models);
             parts.spell = o.has("scheme") && o.get("scheme") != Some(engine::NO_LATIN);
-            type_out(&mut PinyinSession::new(parts, None), s)
+            let side = with.then(|| {
+                let mut user = user();
+                if let Some(r) = &records {
+                    user.import_records(r.clone());
+                }
+                parts.learn_to = user.learn_to(u16s(kinds::FULL));
+                user.side
+            });
+            type_out(&mut PinyinSession::new(parts, side.flatten()), s)
         };
         Ok(hand.iter().map(typed).collect())
     })?;
@@ -240,11 +274,30 @@ pub fn ksc(operands: &[String], o: &Options) -> Result<i32> {
     println!("{}", row(ALL, &outcomes));
     // a line a sample, for two runs to be compared on the samples both reached
     if let Some(path) = o.get("outcomes") {
-        let line =
-            |o: &Outcome| format!("{}\t{}\t{}\t{}\t{}", o.sample.input, o.sample.expected, o.keys, o.reached, o.first);
+        let line = |o: &Outcome| {
+            format!(
+                "{}\t{}\t{}\t{}\t{}\t{}",
+                o.sample.input,
+                o.sample.expected,
+                o.keys,
+                o.reached,
+                o.first,
+                o.place.map_or(-1, |p| p as i32)
+            )
+        };
         write_lines(path, outcomes.iter().map(line))?;
     }
     Ok(0)
+}
+
+/// A list's words: `text<TAB>reading[<TAB>frequency]` a line, the reading's syllables apart by spaces.
+fn incoming(text: &str) -> Vec<Incoming> {
+    let word = |line: &str| {
+        let mut parts = line.split('\t');
+        let (text, reading) = (u16s(parts.next()?), u16s(parts.next()?));
+        Some(Incoming { text, reading, frequency: parts.next().and_then(|f| f.parse().ok()) })
+    };
+    text.lines().filter_map(word).collect()
 }
 
 /// A session that offers no 联想, which `type_out` reads none of.

@@ -21,12 +21,12 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0
@@ -59,7 +59,7 @@ c		乲義
 c		乲乇		
 c		乲與		
 c		乲麼		
-c		乲乊		
+c		乭i義		
 c		乲		
 c		乭		
 c		買		
@@ -72,7 +72,7 @@ c		乲義
 c		乲乇		
 c		乲與		
 c		乲麼		
-c		乲乊		
+c		乭i義		
 c		乲		
 c		乭		
 c		買		
@@ -88,7 +88,7 @@ c		乲义
 c		乲乇		
 c		乲与		
 c		乲么		
-c		乲乊		
+c		乭i义		
 c		乲		
 c		乭		
 c		买		
@@ -123,27 +123,27 @@ s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
 e	panel	a:0@1	@-1	@-1	0	1
 e	candidates	20	0	0	0
 c		醜		
-c		一		
+c		萬		
 c		😀		
 c		😁		
+c		一		
 c		丅		
 c		下		
 c		丏		
 c		七		
-c		萬		
-c		丌		
 c		丐		
+c		丌		
 c		丈		
 c		三		
-c		丆		
-c		與		
 c		上		
+c		不		
+c		丆		
 e	panel	ab:0@2	@-1	@-1	0	1
 e	candidates	21	0	0	0
 c		ＡＢ		
 c		下		
-c		丌		
 c		一世		
+c		丌		
 c		丅世		
 c		三		
 c		上		

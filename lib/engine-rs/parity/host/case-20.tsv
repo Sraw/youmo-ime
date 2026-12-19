@@ -14,28 +14,26 @@ e	panel	d:0@1	@-1	@-1	0	1
 e	candidates	22	0	0	0
 c		丯		
 c		豐		
+c		丫		
+c		臨		
 c		丵		
 c		丶		
 c		丬		
-c		丫		
-c		臨		
+c		丱		
 c		並		
 c		喪		
-c		丱		
 c		丩		
-c		丣		
 c		丨		
+c		丣		
 c		個		
+c		丷		
 c		中		
-c		串		
 = 1
 > select 5
-e	commit	丫	-1
+e	commit	丶	-1
 e	panel	@-1	@-1	@-1	0	0
-e	candidates	3	1	-1	0
-c		乣醜		
-c		乩		
-c		乖乧且		
+e	candidates	1	1	-1	0
+c		乀乗九乜		
 = 1
 > im engine-shuangpin
 > type hg
@@ -50,10 +48,10 @@ c		乊
 e	panel	h g:0@3	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		義乂		
-c		義丿		
 c		義乀		
+c		義丿		
 c		義乄		
-c		乇乂		
+c		義舉		
 c		義		
 c		之		
 c		乇		
@@ -65,16 +63,16 @@ c		乊
 e	panel	h g:0@3	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		義乂		
-c		義丿		
+c		義乀		
 c		義乄		
-c		乇乂		
+c		義舉		
 c		義		
 c		之		
 c		乇		
 c		與		
 c		麼		
 c		乊		
-c		義乀		
+c		義丿		
 = 1
 > type uwd
 e	panel	h gu:0@4	@-1	@-1	0	1
@@ -95,8 +93,8 @@ e	candidates	11	0	0	0
 c		義guw		
 c		之guw		
 c		乇guw		
+c		義gu京		
 c		義gu亭		
-c		與guw		
 c		義		
 c		之		
 c		乇		
@@ -107,9 +105,9 @@ e	panel	h guw d:0@7	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		義guw丯		
 c		義guw豐		
+c		義guw丫		
+c		義guw臨		
 c		義guw丵		
-c		義guw丶		
-c		義guw丬		
 c		義		
 c		之		
 c		乇		
@@ -124,8 +122,8 @@ e	candidates	11	0	0	0
 c		義guwdu		
 c		之guwdu		
 c		乇guwdu		
+c		義gu京du		
 c		義gu亭du		
-c		與guwdu		
 c		義		
 c		之		
 c		乇		
@@ -134,11 +132,11 @@ c		麼
 c		乊		
 e	panel	h guwdu w:0@9	@-1	@-1	0	1
 e	candidates	11	0	0	0
-c		義guwdu亭		
 c		義guwdu京		
+c		義guwdu亭		
 c		義guwdu七		
 c		義guwdu享		
-c		之guwdu亭		
+c		之guwdu京		
 c		義		
 c		之		
 c		乇		
@@ -152,8 +150,8 @@ e	candidates	11	0	0	0
 c		義guwduwn		
 c		之guwduwn		
 c		乇guwduwn		
+c		義gu京duwn		
 c		義gu亭duwn		
-c		與guwduwn		
 c		義		
 c		之		
 c		乇		

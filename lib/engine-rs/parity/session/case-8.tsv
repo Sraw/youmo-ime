@@ -6806,12 +6806,12 @@ Q	丫
 @uptime	415639
 >forget	0
 =		de hao lai zi	0	0	1	1	0	22	0	1		44	0	-1	0	0	-1	0	0
-c	丯义乛𠜎	丰义乛𠜎	丯义乛亳	丶义乛亰	丯
+c	丯义乛𠜎	丶义乛亰	丰义乛𠜎	丯义乛亳	丯
 y	de	d	f	D	F
 ys	de	d	f	字母 D	字母 F
 ?reread
 =		de hao lai zi	0	0	1	1	0	22	0	1		44	0	-1	0	0	-1	0	0
-c	丯义乛𠜎	丰义乛𠜎	丯义乛亳	丶义乛亰	丯
+c	丯义乛𠜎	丶义乛亰	丰义乛𠜎	丯义乛亳	丯
 y	de	d	f	D	F
 ys	de	d	f	字母 D	字母 F
 @uptime	415694
@@ -7634,13 +7634,13 @@ ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	446535
 >key		0	0.5
 =		ai ma jian ma	0	0	1	1	0	12	0	1		90	0	-1	0	0	-1	0	0
-c	丅下乓乧	丈下乓下	万下乓下	丅	万
+c	丅下乓乧	万下乓下	丈下乓下	丅	万
 y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 ?cand	0	8
 Q	丅下乓乧		
-Q	丈下乓下		
 Q	万下乓下		
+Q	丈下乓下		
 Q	丅		
 Q	万		
 Q	丈		
@@ -7865,7 +7865,7 @@ y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 >key	
 =		ai ma jian ma	0	0	1	1	0	12	0	1		8	0	-1	0	0	-1	0	0
-c	丈下乓下	丈下乓乧	万下乓下	丅	丈
+c	丈下乓下	万下乓下	丈下乓乧	丅	丈
 y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 @mark	0
@@ -7938,14 +7938,14 @@ ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	461410
 >key	
 =		ai ma jian ma	0	0	1	1	0	12	0	1		11	0	-1	0	0	-1	0	0
-c	丈下乓下	丈下乓乧	万下乓下	丅	丈
+c	丈下乓下	万下乓下	丈下乓乧	丅	丈
 y	ai	si	su	a	s	A	S
 ys	ai	si	su	a	s	字母 A	字母 S
 @uptime	461437
 ?cand	0	8
 Q	丈下乓下		
-Q	丈下乓乧		
 Q	万下乓下		
+Q	丈下乓乧		
 Q	丅		
 Q	丈		
 Q	万		
@@ -8479,7 +8479,7 @@ y	xi	xu	zi	zu	z	x	Z	X
 ys	xi	xu	zi	zu	z	x	字母 Z	字母 X
 >key	
 =		zi hao qu	0	0	1	1	0	13	0	1		44	0	-1	0	0	-1	0	0
-c	𠜎义乼	亱义乼	亰乇乼	𠜎乇乼	亰
+c	𠜎义乼	𠜎乇乼	亱义乼	亰乇乼	亰
 y	zi	xi	xu	zu	z	x	Z	X
 ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @mark	0
@@ -8528,8 +8528,8 @@ y	zi	xi	xu	zu	z	x	Z	X
 ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 @uptime	490952
 >key		0	0.1
-=		zi hao q	0	0	1	1	0	14	0	1		49	0	-1	0	0	-1	0	0
-c	𠜎义乼	𠜎义亭	亳义亭	𠜎乇乼	亱义乼
+=		zi hao q	0	0	1	1	0	13	0	1		49	0	-1	0	0	-1	0	0
+c	𠜎义乼	𠜎义亭	亳义亭	𠜎乇乼	𠜎
 y	zi	xi	xu	zu	z	x	Z	X
 ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
@@ -8869,14 +8869,14 @@ y	xi	zi	xu	zu	z	x	Z	X
 ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 >key	
 =		xi hao qu	0	0	1	1	0	12	0	1		71	0	-1	0	0	-1	0	0
-c	亱义乼	且义乼	𠜎乇乼	𠜎	亰
+c	亱义乼	𠜎乇乼	且义乼	𠜎	亰
 y	xi	zi	xu	zu	z	x	Z	X
 ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 @mark	0
 @uptime	506134
 >pin	0
 =		xi hao qu	0	0	1	1	0	12	0	1		71	0	-1	0	0	-1	0	0
-c	亱义乼	且义乼	𠜎乇乼	𠜎	亰
+c	亱义乼	𠜎乇乼	且义乼	𠜎	亰
 y	xi	zi	xu	zu	z	x	Z	X
 ys	xi	zi	xu	zu	z	x	字母 Z	字母 X
 @uptime	506247
@@ -8925,8 +8925,8 @@ c	𠜎义	亳义	亰义	亱义	且义
 y	zi	xi	xu	zu	z	x	Z	X
 ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	
-=		zi hao w	0	0	1	1	0	12	0	1		74	0	-1	0	0	-1	0	0
-c	𠜎义亭	亳义亭	𠜎乇乼	𠜎	亰
+=		zi hao w	0	0	1	1	0	13	0	1		74	0	-1	0	0	-1	0	0
+c	𠜎义亭	亳义亭	𠜎乇乼	亱义乼	𠜎
 y	zi	xi	xu	zu	z	x	Z	X
 ys	zi	xi	xu	zu	z	x	字母 Z	字母 X
 >key	

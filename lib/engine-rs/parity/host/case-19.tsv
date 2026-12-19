@@ -19,12 +19,12 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0
@@ -92,8 +92,8 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	7	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
 c		乳		
@@ -195,21 +195,21 @@ e	candidates	0	0	0	0
 e	panel	o:0@1	@-1	@-1	0	1
 e	candidates	24	0	0	0
 c		乵		
-c		乴		
 c		乭		
+c		乴		
 c		下		
 c		乨		
 c		乸		
-c		乷		
 c		買		
+c		乷		
+c		乧		
 c		書		
 c		乮		
-c		乧		
 c		乪		
 c		乹		
 c		乶		
 c		乺		
-c		乣		
+c		乤		
 = 1
 > key 16840770 0
 e	panel	n g:0@3	@-1	@-1	0	1
@@ -218,7 +218,7 @@ c		買乃
 c		乵義		
 c		乵乂		
 c		乵之		
-c		乵丿		
+c		乵乀		
 c		乲		
 c		乵乊		
 c		亂		
@@ -335,8 +335,8 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	7	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
 c		乳		

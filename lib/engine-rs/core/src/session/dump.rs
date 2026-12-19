@@ -413,6 +413,7 @@ impl<'d> Runner<'d> {
         p.coarse = CoarseWords::of(&c.coarse, |w| index.find(&u16s(w)));
         let habits: Arc<dyn Habits> = self.habits.clone();
         p.learn_to = LearnTo { habits, kind, ..LearnTo::default() };
+        p.prior = None;
         if let Some(spec) = &c.prior {
             let prior = LayerPrior::parse(&self.data.layers, spec, &[], None).expect("a prior");
             p.prior = Some((0..prior.count()).map(|i| prior.get(i)).collect());

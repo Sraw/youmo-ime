@@ -18,12 +18,12 @@ e	paged	-1	0	0	NotSet
 e	panel	n:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	乴		
-c	2	乲		
-c	3	乭		
+c	2	乭		
+c	3	乲		
 c	4	买		
 c	5	乮		
-c	6	乯		
-c	7	乳		
+c	6	乳		
+c	7	乯		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	乲		

@@ -3,7 +3,8 @@
 
 //! Orders one code's candidates by the user's habits (`HabitRanker`): values in, a list out, nothing kept. The
 //! rules are the Kotlin object's comment's: the user's first or a word corrected to across previous words first,
-//! then words used under the code, the user's own, the rest in decoder order and imported words; the pin in front;
+//! then words used under the code, the user's own, the rest in decoder order with imported words ahead of those as
+//! long; the pin in front;
 //! 双拼's lone-key typed words up front; across the keyboard's spellings, a floor and a lift.
 
 use super::habits::Spelled;
@@ -55,12 +56,15 @@ pub const FLOOR: usize = 1;
 /// The most lone-key typed words put up front under a code.
 pub const ALONE_WORDS: usize = 3;
 
-/// Imported words go after the last of this many of the dictionary's words spelt as the code, at most.
+/// Imported words read by lone keys or otherwise than typed go after the last of this many of the dictionary's words
+/// spelt as the code, at most: a short code reads hundreds.
 pub const IMPORTS_AFTER: usize = 16;
 
 /// A candidate as ranking sees it (`HabitRanker.Item`): [single] one Han character; [letters] text kept as
 /// letters; [imported] only an import has it; [injected] the session added it; [exact] its keys spell out the code;
-/// [alone] under 双拼, a user-typed word read as whole syllables with two or more lone keys.
+/// [alone] under 双拼, a user-typed word read as whole syllables with two or more lone keys; [spelt_out] an
+/// import's keys spell every syllable whole, as typed; [length] its characters, an import going ahead of words as long
+/// alone, 0 where it does of all (tables).
 #[derive(Clone, Debug)]
 pub struct Item<T> {
     pub value: T,
@@ -71,6 +75,8 @@ pub struct Item<T> {
     pub injected: bool,
     pub exact: bool,
     pub alone: bool,
+    pub spelt_out: bool,
+    pub length: usize,
 }
 
 impl<T> Item<T> {
@@ -84,6 +90,8 @@ impl<T> Item<T> {
             injected: false,
             exact: false,
             alone: false,
+            spelt_out: false,
+            length: 0,
         }
     }
 }
@@ -316,7 +324,9 @@ fn first<T>(
     v.map(|v| (v, None))
 }
 
-// rule 4: used (by uses, then first use), the user's own, the rest; imports after the last word spelt as the code
+// rule 4: used (by uses, then first use), the user's own, the rest in the decoder's order: imports spelt out ahead of
+// the first word as long (`xian` reads both 现 and an imported 溪岸, which goes before 西安), others after the last word
+// spelt as the code
 fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers: &[Tier]) -> Vec<usize> {
     let of = |tier: Tier| (0..items.len()).filter(move |&i| tiers[i] == tier);
     let mut used: Vec<(usize, i64)> = of(Tier::Used)
@@ -325,18 +335,26 @@ fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers
     used.sort_by(|a, b| uses[b.0].cmp(&uses[a.0]).then(a.1.cmp(&b.1)).then(a.0.cmp(&b.0)));
     let mut mine: Vec<(usize, i64)> = of(Tier::Mine).map(|i| (i, view.mine_order(&items[i].words.text))).collect();
     mine.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
-    let dictionary: Vec<usize> = of(Tier::Dictionary).collect();
     let mut imported: Vec<(usize, i64)> =
         of(Tier::Imported).map(|i| (i, view.import_order(&items[i].words.text))).collect();
     imported.sort_by(|a, b| a.1.cmp(&b.1).then(a.0.cmp(&b.0)));
+    let mut rest: Vec<usize> = of(Tier::Dictionary).collect();
     // among the first IMPORTS_AFTER, so their place holds as more are read; none spelt as the code: after those
-    let span = dictionary.len().min(IMPORTS_AFTER);
-    let at = dictionary[..span].iter().rposition(|&i| items[i].exact).map_or(span, |i| i + 1);
+    let span = rest.len().min(IMPORTS_AFTER);
+    let at = rest[..span].iter().rposition(|&i| items[i].exact).map_or(span, |i| i + 1);
+    let (mut ahead, after): (Vec<usize>, Vec<usize>) = imported
+        .into_iter()
+        .map(|p| p.0)
+        .partition(|&i| items[i].spelt_out && rest.iter().any(|&d| items[d].length == items[i].length));
+    rest.splice(at..at, after);
     let mut out: Vec<usize> = used.into_iter().map(|p| p.0).collect();
     out.extend(mine.into_iter().map(|p| p.0));
-    out.extend_from_slice(&dictionary[..at]);
-    out.extend(imported.into_iter().map(|p| p.0));
-    out.extend_from_slice(&dictionary[at..]);
+    for i in rest {
+        let (as_long, others) = ahead.into_iter().partition(|&a| items[a].length == items[i].length);
+        out.extend::<Vec<usize>>(as_long);
+        out.push(i);
+        ahead = others;
+    }
     out
 }
 
@@ -374,26 +392,65 @@ mod tests {
         }
     }
 
-    // `HabitRankerTest`: an import goes after the last dictionary word spelt as the code among the first
-    // IMPORTS_AFTER, so its place holds as more are read; with none spelt so, after those
+    // `HabitRankerTest`: an import not spelt out whole goes after the last dictionary word spelt as the code among the
+    // first IMPORTS_AFTER, so its place holds as more are read; with none spelt so, after those. One spelt out goes
+    // ahead of them all
     #[test]
-    fn imports_go_after_the_last_word_spelt_as_the_code_among_the_first_sixteen() {
-        let placed = |exact: &[usize]| {
+    fn imports_not_spelt_out_go_after_the_last_word_spelt_as_the_code_among_the_first_sixteen() {
+        let placed = |exact: &[usize], spelt_out: bool| {
             let mut items: Vec<Item<usize>> =
                 (0..20).map(|i| Item::new(i, Words::of(u16s(&format!("w{i}")), Text::new()))).collect();
             for &i in exact {
                 items[i].exact = true;
             }
-            items.push(Item { imported: true, ..Item::new(99, Words::of(u16s("imported"), Text::new())) });
+            items.push(Item { imported: true, spelt_out, ..Item::new(99, Words::of(u16s("imported"), Text::new())) });
             let code = Code::new(u16s("qp"), u16s("shi"));
             let tiers = tiers(&items, &NoHabits, &[0; 21]);
             order(&items, &code, &NoHabits, &[0; 21], &tiers).iter().position(|&i| i == 20)
         };
-        assert_eq!(placed(&[2, 5]), Some(6));
-        assert_eq!(placed(&[15]), Some(16));
+        assert_eq!(placed(&[2, 5], false), Some(6));
+        assert_eq!(placed(&[15], false), Some(16));
         // spelt as the code only at the 17th: as if none
-        assert_eq!(placed(&[16, 18]), Some(IMPORTS_AFTER));
-        assert_eq!(placed(&[]), Some(IMPORTS_AFTER));
+        assert_eq!(placed(&[16, 18], false), Some(IMPORTS_AFTER));
+        assert_eq!(placed(&[], false), Some(IMPORTS_AFTER));
+        assert_eq!(placed(&[2, 5], true), Some(0));
+    }
+
+    // the decoder's first stays; then used here, the user's own, imported, the dictionary's
+    #[test]
+    fn the_lexicons_go_in_the_users_order_after_the_first() {
+        let item = |t: &'static str| Item { spelt_out: true, ..Item::new(t, words(t, "")) };
+        let imported = |t: &'static str| Item { imported: true, ..item(t) };
+        let items =
+            [item("石阶"), item("世界"), item("视界"), imported("拾捡"), item("是解"), item("使节"), imported("诗界")];
+        let view = Learned { uses: vec![("使节", 1, 1)], mine: vec!["是解"], ..Learned::default() };
+        let order = rank(&items, &Code::new(u16s("qp"), u16s("shijie")), &[], &view, false, false);
+        let expected = [
+            ("石阶", Tier::Dictionary),
+            ("使节", Tier::Used),
+            ("是解", Tier::Mine),
+            ("拾捡", Tier::Imported),
+            ("诗界", Tier::Imported),
+            ("世界", Tier::Dictionary),
+            ("视界", Tier::Dictionary),
+        ];
+        assert_eq!(order.iter().map(|r| (*r.value(), r.tier)).collect::<Vec<_>>(), expected);
+    }
+
+    // xian: an import read xi'an goes before 西安, not before the characters read xian; one as long as no word after
+    // them
+    #[test]
+    fn an_import_goes_ahead_of_words_as_long_alone() {
+        let item = |t: &'static str| Item { spelt_out: true, length: t.chars().count(), ..Item::new(t, words(t, "")) };
+        let imported = |t: &'static str| Item { imported: true, ..item(t) };
+        let mut items = vec![item("先"), item("现"), item("西安"), item("县"), imported("溪岸"), imported("息案")];
+        let order = |items: &[Item<&'static str>]| {
+            let ranked = rank(items, &Code::new(u16s("qp"), u16s("xian")), &[], &NoHabits, false, false);
+            ranked.iter().map(|r| *r.value()).collect::<Vec<_>>()
+        };
+        assert_eq!(order(&items), ["先", "现", "溪岸", "息案", "西安", "县"]);
+        items.remove(2);
+        assert_eq!(order(&items), ["先", "现", "县", "溪岸", "息案"]);
     }
 
     /// Uses and first uses, corrections and [Spelled] counts by text.
@@ -404,6 +461,7 @@ mod tests {
         uses: Vec<(&'static str, i32, i64)>,
         corrections: Vec<(&'static str, i32)>,
         spelled: Vec<(&'static str, i32, i32)>,
+        mine: Vec<&'static str>,
     }
 
     impl View for Learned {
@@ -422,8 +480,8 @@ mod tests {
         fn first_use(&self, _: &Code, words: &Words) -> i64 {
             self.uses.iter().find(|(t, ..)| u16s(t) == words.text).map_or(0, |u| u.2)
         }
-        fn mine_order(&self, _: &[u16]) -> i64 {
-            -1
+        fn mine_order(&self, text: &[u16]) -> i64 {
+            self.mine.iter().position(|t| u16s(t) == text).map_or(-1, |i| i as i64)
         }
         fn spelled(&self, _: &[u16], words: &Words) -> Spelled {
             let of = self.spelled.iter().find(|(t, ..)| u16s(t) == words.text);

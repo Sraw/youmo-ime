@@ -228,13 +228,13 @@ class TablesUatTest {
 
     @Test
     @Uat("TBL-12b")
-    fun importedWordsAfterTheTablesOwnNotOnItsOnlyCode() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
+    fun importedWordsAfterTheTablesFirstNotOnItsOnlyCode() = with(EngineReplay(im = InputMethodCatalog.WUBI)) {
         val imported = engines.importWords(UatEngines.fixture("dict-words.txt").readLines().asSequence(), "dict-words.txt")
         assertEquals(5, imported.imported + imported.added)
         type("jbys")
         val c = candidates
-        val at = listOf("临阵磨枪", "电子计算机", "量子计算机", "量子文化村").map { c.indexOf(it) }
-        assertTrue("jbys $c", at.all { it >= 0 } && maxOf(at[0], at[1]) < minOf(at[2], at[3]))
+        val at = listOf("电子计算机", "量子计算机", "量子文化村", "临阵磨枪").map { c.indexOf(it) }
+        assertTrue("jbys $c", at.first() == 0 && at == at.sorted())
         focus("")
         type("rkoq")
         expectText("打嘴炮")

@@ -85,28 +85,28 @@ c	亽专东乕	乗乢乕乏	亭
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	n	0	-	-0.04,-0.3,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 >key	n
 =		n n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乴	乴乲	乴乭	乭乴	买乴
-h	krkr	kryn	krji	jikr	yckr
+c	乴乴	乴乭	乴乲	乭乴	乭乭
+h	krkr	krji	kryn	jikr	jiji
 >key	k	0	-	0.36,-0.14,36.0,48.0|i,-0.25,-1.0,1.0,1.0|o,0.75,-1.0,1.0,1.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|m,-0.5,1.0,1.0,1.0|,,0.5,1.0,1.0,1.0
 =		n n k	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乴k	乴乭k	乭乴k	买乴k	乴买k
+c	乴乴k	乴乭k	乭乴k	乭乭k	买乴k
 h					
 @uptime	27150
 @uptime	28050
 >next
 =		n n k	1	1	1	1	0	13	5	1		0	0	-1	1	0	-1	0	0
-c	乴	乭	买	乮	乲
-h	krdk	jimc	ycgd	kmrr	ynpg
+c	乴	乭	买	乮	乳
+h	krdk	jimc	ycgd	kmrr	yoju
 @uptime	28300
 @at	1765109282674
 >forget	0
 =		n n k	1	1	1	1	0	13	5	1		0	0	-1	1	0	-1	0	0
-c	乴	乭	买	乮	乲
-h	krdk	jimc	ycgd	kmrr	ynpg
+c	乴	乭	买	乮	乳
+h	krdk	jimc	ycgd	kmrr	yoju
 @uptime	28550
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -810,43 +810,43 @@ Q	0
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 >key	d	0	-	0.3,0.14,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		j d	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓丯	乓丰	乓丵	乑丯	乓丶
-h	vnjt	vnky	vnyr	nqjt	vnji
+c	乓丯	乓丰	乓丫	乓临	乓丵
+h	vnjt	vnky	vnyr	vnkm	vnyr
 @uptime	137010
 >key	d
 =		j d d	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓丰丯	乓丰丰	乓丰丵	乓丬丯	乑丰丯
-h	vkjt	vkky	vkyr	vyjt	nkjt
+c	乓丰丯	乓丰丰	乓丰丫	乓丰临	乓丰丵
+h	vkjt	vkky	vkyr	vkkm	vkyr
 @uptime	137260
 >key	h	0	-	-0.54,-0.21,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		j d d h	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓丰丰义	乓丰丬义	乓丬丰义	乑丰丰义	乓丰丰之
+c	乓丰丰义	乓丰丬义	乓丬丰义	乑丰丰义	乓丰临义
 h	vkko	vkyo	vyko	nkko	vkko
 @uptime	137510
 >key	a
 =		j d d ha	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓丰丰义	乓丰丬义	乓丬丰义	乑丰丰义	乓丰丯义
-h	vkko	vkyo	vyko	nkko	vkjo
+c	乓丰丰义	乓丰丬义	乓丬丰义	乑丰丰义	乓丰临义
+h	vkko	vkyo	vyko	nkko	vkko
 @uptime	138410
 ?cand	0	5
 Q	乓丰丰义	vkko	
 Q	乓丰丬义	vkyo	
 Q	乓丬丰义	vyko	
 Q	乑丰丰义	nkko	
-Q	乓丰丯义	vkjo	
+Q	乓丰临义	vkko	
 @uptime	138660
 ?cand	2	7
 Q	乓丬丰义	vyko	
 Q	乑丰丰义	nkko	
-Q	乓丰丯义	vkjo	
+Q	乓丰临义	vkko	
 Q	乓	vnva	
 Q	乑	nqyq	
-Q	乎	nqxp	
 Q	乌	ojko	
+Q	乎	nqxp	
 @uptime	139010
 >pick	1
 =	乓丰丬义		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -870,19 +870,19 @@ h	ji	jo	mq	na	nv
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	j	0	-	0.32,0.44,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 >key	o	0	-	0.08,0.15,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
-=		j o	0	0	1	1	0	21	0	1		0	0	-1	1	0	-1	0	0
-c	乓乵	乑乵	乖乵	乓乸	乌乵
-h	vnnj	nqnj	jcnj	vnvq	ojnj
+=		j o	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
+c	乓乵	乑乵	乌乵	乘乵	乖乵
+h	vnnj	nqnj	ojnj	nrnj	jcnj
 >key	n	0	-	-0.45,-0.37,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		j o n	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	乓乵乴	乑乵乴	乓乵乲	乖乵乴	乓乵乭
-h	vnkr	nnkr	vnyn	jnkr	vnji
+c	乓乵乴	乑乵乴	乓乵乭	乘乵乴	乓乵乲
+h	vnkr	nnkr	vnji	nnkr	vnyn
 @uptime	146960
 >select	3
-=	乖乵乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乘乵乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	147080
 >key	o
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -993,13 +993,13 @@ c	乻乾	乱	乲乛什	下丈
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	m	0	-	0.32,-0.52,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	jtrm	jxgt	viug	nqxr	ngmo
+c	乧	下	乨	乥	书
+h	viug	jtrm	jxgt	nqxr	ngmo
 @uptime	174780
 >key	r	0	-	0.08,0.32,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		m r	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乨乽	乨亁	下乽	下亁	乨乿
-h	jxyj	jxna	jtyj	jtna	jxoj
+c	乨乽	乨亁	下乽	乨乿	下亁
+h	jxyj	jxna	jtyj	jxoj	jtna
 >key	r
 =		m r r	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
 c	乨乽亁	下乽亁	书乽亁	乧乽亁	乪乽亁
@@ -1509,20 +1509,20 @@ h	ojva	oqsi	jxgt	ojko	yngc
 @at	1766105222892
 >key	o	0	-	0.52,0.2,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		c o	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	丢乵	专乵	丢乸	丞乵	丝乵
-h	oqnj	jxnj	oqvq	ynnj	ycnj
+c	丢乵	专乵	丢乸	专乸	丞乵
+h	oqnj	jxnj	oqvq	jxvq	ynnj
 >key	q	0	-	0.53,-0.22,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		c o q	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	丢乵乼	专乵乼	丞乵乼	丝乵乼	业乵乼
-h	onjj	jnjj	ynjj	ynjj	onjj
+c	丢乵乼	专乵乼	丞乵乼	丢乸乼	丝乵乼
+h	onjj	jnjj	ynjj	ovjj	ynjj
 @uptime	275060
 >prev
 =		c o q	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	丢乵乼	专乵乼	丞乵乼	丝乵乼	业乵乼
-h	onjj	jnjj	ynjj	ynjj	onjj
+c	丢乵乼	专乵乼	丞乵乼	丢乸乼	丝乵乼
+h	onjj	jnjj	ynjj	ovjj	ynjj
 @uptime	275180
 >select	4
-=	业乵乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丝乵乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	275430
 >key	v	0	-	0.01,0.17,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		v	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -1621,16 +1621,16 @@ c	丨	专亃乨仉
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	x
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	kmdd	yowk	oiet	ycgd	ojdm
+c	亸	亶	亳	亵	亹
+h	kmdd	yowk	oiet	ykml	ycgd
 >key	i
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亰	亸	亳	亶	亱
-h	ojdm	kmdd	oiet	yowk	jtli
+c	亸	亰	亳	亶	亱
+h	kmdd	ojdm	oiet	yowk	jtli
 >key	a
 =		xia	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳丄	亹	亵
-h	kmdd	yowk	oivn	ycgd	ykml
+c	亸	亶	亳丄	亵	亹
+h	kmdd	yowk	oivn	ykml	ycgd
 >key	n
 =		xian	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	亶	亵	亸	亹	亴
@@ -1647,8 +1647,8 @@ h	yowk	ykml	kmdd	ycgd	jxmr
 @uptime	289350
 >bs
 =		xia	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳丄	亹	亵
-h	kmdd	yowk	oivn	ycgd	ykml
+c	亸	亶	亳丄	亵	亹
+h	kmdd	yowk	oivn	ykml	ycgd
 @uptime	289600
 >key	v	0	-	0.55,-0.07,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		xi a v	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
@@ -1850,7 +1850,7 @@ c	v
 h	
 >key	y
 =		v y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	v丑	v亽	v人	v丆	v亻
+c	v丑	v亽	v人	v亻	v丆
 h					
 >key	a	0	-	-0.47,-0.05,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		vya	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -1862,7 +1862,7 @@ h
 @uptime	316240
 >bs
 =		v y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	v丑	v亽	v人	v丆	v亻
+c	v丑	v亽	v人	v亻	v丆
 h					
 @uptime	320240
 @at	1766274812265
@@ -1871,14 +1871,14 @@ Q	-
 @uptime	320490
 >key	w	0	-	-0.44,-0.47,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		v y w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	v丑亭	v丑京	v亽亭	v亽京	v丑七
+c	v丑京	v亽京	v丑亭	v亽亭	v丑七
 h					
 @uptime	324490
 ?cand	0	5
-Q	v丑亭		
 Q	v丑京		
-Q	v亽亭		
 Q	v亽京		
+Q	v丑亭		
+Q	v亽亭		
 Q	v丑七		
 @uptime	324610
 ?reading	0
@@ -1886,13 +1886,13 @@ Q	-
 @uptime	325510
 >step	1
 =		v y w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	v丑亭	v丑京	v亽亭	v亽京	v丑七
+c	v丑京	v亽京	v丑亭	v亽亭	v丑七
 h					
 @uptime	325630
 @at	1766285395648
 >key	u
 =		v y wu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	v丑wu	v亽wu	v人wu	v丆wu	v亻wu
+c	v丑wu	v亽wu	v人wu	v亻wu	v丆wu
 h					
 @uptime	325880
 >pick	2
@@ -2582,8 +2582,8 @@ h
 =		z	0	0	0	1	0	0	0	0	;'	0	0	-1	1	0	-1	0	0
 >key	j	0	-	-0.53,-0.11,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 @uptime	458570
 >key	v
 =		jv	0	0	0	1	0	3	0	1		0	0	-1	1	0	-1	0	0
@@ -2990,8 +2990,8 @@ h
 =		z	0	0	0	1	0	0	0	0	;'	0	0	-1	1	0	-1	0	0
 >key	m
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	jtrm	jxgt	viug	nqxr	ngmo
+c	乧	下	乨	乥	书
+h	viug	jtrm	jxgt	nqxr	ngmo
 >key	e
 =		me	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	乨	乪	乩	乫	乣丼
@@ -3002,8 +3002,8 @@ c	乨	乪	乩	乫	乣en
 h	jxgt	krim	odbs	yqok	
 >key	d
 =		men d	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨丯	乨丰	乨丵	乨丶	乨丬
-h	jxjt	jxky	jxyr	jxji	jxyh
+c	乨丯	乨丰	乨丫	乨临	乨丵
+h	jxjt	jxky	jxyr	jxkm	jxyr
 >key	a
 =		men da	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
 c	乨丘	乨严	乨两	乨丣	乪丘
@@ -3011,8 +3011,8 @@ h	jxyh	jxvb	jxny	jxni	kryh
 @uptime	519310
 >key	a
 =		men da a	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨丘丑	乨两丑	乨丘一	乨丘丅	乨丘下
-h	jyyr	jnyr	jyov	jyov	jyjt
+c	乨丘丑	乨两丑	乨丘万	乨丘一	乨丘丅
+h	jyyr	jnyr	jyog	jyov	jyov
 @uptime	519430
 >bs
 =		men da	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -3085,17 +3085,17 @@ h
 @uptime	525200
 >key	u	0	-	-0.14,-0.13,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		men e u da i	0	0	1	1	0	10	0	1		0	0	7	1	0	-1	0	0
-c	乨丼u丘i	乨丼u严i	乨丼u两i	乨丼u丣i	乨丽u丘i
+c	乨丼u丘i	乨丼u严i	乨丼u两i	乨丽u丘i	乨丽u严i
 h					
 @uptime	526400
 >cursor	1
 =		men e u da i	0	0	1	1	0	10	0	1		0	0	1	1	0	-1	0	0
-c	乨丼u丘i	乨丼u严i	乨丼u两i	乨丼u丣i	乨丽u丘i
+c	乨丼u丘i	乨丼u严i	乨丼u两i	乨丽u丘i	乨丽u严i
 h					
 @uptime	526520
 >key	b	0	-	-0.02,-0.35,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		m ben e u da i	0	0	1	1	0	15	0	1		0	0	3	1	0	-1	0	0
-c	下ben丼u丘i	乨ben丼u丘i	下ben丼u严i	下ben丼u两i	乨ben丼u严i
+c	下ben丼u丘i	乨ben丼u丘i	下ben丼u严i	乨ben丼u严i	下ben丼u两i
 h					
 ?saved
 Q	
@@ -3221,80 +3221,80 @@ h
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	s
 =		s	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	jvnj	ojwe	oiwf	ovdc	okmq
+c	于	亃	予	二	丅
+h	ojwe	jvnj	okmq	oiwf	ovdc
 >key	h
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	jvnj	ojwe	oiwf	ovdc	okmq
+c	于	亃	予	二	丅
+h	ojwe	jvnj	okmq	oiwf	ovdc
 >key	i
 =		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	ojwe	oiwf	vqgg	ovdc	vtar
+c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 >key	'
 =		shi'	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	ojwe	oiwf	vqgg	ovdc	vtar
+c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 >key	h
 =		shi'h	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义	二之	些义	于义	一义
-h	oiox	oioc	vqox	ojox	ovox
+c	二义	于义	些义	一义	二之
+h	oiox	ojox	vqox	ovox	oioc
 >key	a
 =		shi'ha	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义	些义	于义	一义	二乇
-h	oiox	vqox	ojox	ovox	oinq
+c	二义	于义	些义	一义	亍义
+h	oiox	ojox	vqox	ovox	kbox
 >key	o
 =		shi'hao	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义	些义	于义	一义	二乇
-h	oiox	vqox	ojox	ovox	oinq
+c	二义	于义	些义	一义	亍义
+h	oiox	ojox	vqox	ovox	kbox
 @uptime	541120
 >key	f
 =		shi'hao f	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义f	些义f	于义f	一义f	二乇f
+c	二义f	于义f	些义f	一义f	亍义f
 h					
 @uptime	541160
 >next
 =		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	ojwe	oiwf	vqgg	ovdc	vtar
+c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	541200
 ?reread
 =		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚
+c	于	二	些	亚	五
 @uptime	541320
 >pin	4
 =		shi'hao f	1	1	1	1	0	31	5	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	ojwe	oiwf	vqgg	ovdc	vtar
+c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	541670
 >next
 =		shi'hao f	2	1	1	1	0	31	10	1		0	0	-1	1	0	-1	0	0
-c	亏	五	亍	亓	井
-h	kyeo	joqi	kbsq	vibn	vcsi
+c	一	亏	万	亍	亓
+h	ovdc	kyeo	ogoq	kbsq	vibn
 @uptime	545670
 ?ends	 
 Q	1
 @uptime	546870
 >block	3
 =		shi'hao f	2	1	1	1	0	31	10	1		0	0	-1	1	0	-1	0	0
-c	亏	五	亍	亓	井
-h	kyeo	joqi	kbsq	vibn	vcsi
+c	一	亏	万	亍	亓
+h	ovdc	kyeo	ogoq	kbsq	vibn
 @uptime	548070
 >key	u
 =		shi'hao fu	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu	些义fu	于义fu	一义fu	二乇fu
+c	二义fu	于义fu	些义fu	一义fu	亍义fu
 h					
 @uptime	548320
 @at	1767067489252
 >key	o
 =		shi'hao fu o	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵	些义fu乵	于义fu乵	一义fu乵	二乇fu乵
+c	二义fu乵	于义fu乵	些义fu乵	一义fu乵	亍义fu乵
 h					
 @uptime	548670
 @at	1767067605574
 >key	n
 =		shi'hao fu o n	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乴	些义fu乵乴	于义fu乵乴	二义fu乵乲	一义fu乵乴
+c	二义fu乵乴	于义fu乵乴	二义fu乵乭	些义fu乵乴	于义fu乵乭
 h					
 @uptime	548920
 ?reading	0
@@ -3303,7 +3303,7 @@ Q	-
 @at	1767076804622
 >key	i
 =		shi'hao fu o ni	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲	些义fu乵乲	于义fu乵乲	一义fu乵乲	二乇fu乵乲
+c	二义fu乵乲	于义fu乵乲	些义fu乵乲	一义fu乵乲	亍义fu乵乲
 h					
 @uptime	556920
 @at	1767098661207
@@ -3313,7 +3313,7 @@ Q
 @at	1767130169172
 >unpin	2
 =		shi'hao fu o ni	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲	些义fu乵乲	于义fu乵乲	一义fu乵乲	二乇fu乵乲
+c	二义fu乵乲	于义fu乵乲	些义fu乵乲	一义fu乵乲	亍义fu乵乲
 h					
 @uptime	558470
 ?offers	4
@@ -3321,7 +3321,7 @@ Q
 @uptime	558510
 >prev
 =		shi'hao fu o ni	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲	些义fu乵乲	于义fu乵乲	一义fu乵乲	二乇fu乵乲
+c	二义fu乵乲	于义fu乵乲	些义fu乵乲	一义fu乵乲	亍义fu乵乲
 h					
 @uptime	558630
 ?reading	0
@@ -3329,12 +3329,12 @@ Q	-
 @uptime	558670
 >step	1
 =		shi'hao fu o ni	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲	些义fu乵乲	于义fu乵乲	一义fu乵乲	二乇fu乵乲
+c	二义fu乵乲	于义fu乵乲	些义fu乵乲	一义fu乵乲	亍义fu乵乲
 h					
 @uptime	558710
 >key	o
 =		shi'hao fu o ni o	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲乵	些义fu乵乲乵	于义fu乵乲乵	一义fu乵乲乵	二乇fu乵乲乵
+c	二义fu乵乲乵	于义fu乵乲乵	些义fu乵乲乵	一义fu乵乲乵	亍义fu乵乲乵
 h					
 @uptime	559610
 @at	1767169173663
@@ -3344,12 +3344,12 @@ Q	-
 @at	1767171269213
 >unpin	3
 =		shi'hao fu o ni o	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲乵	些义fu乵乲乵	于义fu乵乲乵	一义fu乵乲乵	二乇fu乵乲乵
+c	二义fu乵乲乵	于义fu乵乲乵	些义fu乵乲乵	一义fu乵乲乵	亍义fu乵乲乵
 h					
 @uptime	559770
 >forget	0
 =		shi'hao fu o ni o	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二义fu乵乲乵	些义fu乵乲乵	于义fu乵乲乵	一义fu乵乲乵	二乇fu乵乲乵
+c	二义fu乵乲乵	于义fu乵乲乵	些义fu乵乲乵	一义fu乵乲乵	亍义fu乵乲乵
 h					
 @uptime	563770
 @at	1767175366355
@@ -3563,26 +3563,26 @@ Q		n	-
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	x
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	kmdd	yowk	oiet	ycgd	ojdm
+c	亸	亶	亳	亵	亹
+h	kmdd	yowk	oiet	ykml	ycgd
 >key	g
 =		x g	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乂	亸丿	亸乀	亶乂	亹乂
-h	kmvv	kmkd	kmyb	yovv	ycvv
+c	亸乂	亸乀	亸丿	亶乂	亵乂
+h	kmvv	kmyb	kmkd	yovv	ykvv
 >key	t	0	-	0.05,-0.12,36.0,48.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.75,1.0,1.0,1.0|g,0.25,1.0,1.0,1.0
 =		x g t	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亸丿交
-h	kyna	kkna	kykj	yyna	kkkj
+c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亵乀亦
+h	kyna	kkna	kykj	yyna	yyna
 @uptime	595900
 >key	'
 =		x g t'	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亸丿交
-h	kyna	kkna	kykj	yyna	kkkj
+c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亵乀亦
+h	kyna	kkna	kykj	yyna	yyna
 @uptime	595940
 >bs
 =		x g t	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亸丿交
-h	kyna	kkna	kykj	yyna	kkkj
+c	亸乀亦	亸丿亦	亸乀交	亶乀亦	亵乀亦
+h	kyna	kkna	kykj	yyna	yyna
 @uptime	596840
 @at	1767289572159
 >key	 
@@ -3626,18 +3626,18 @@ c	乼	乻
 h	jjnn	oyad
 >key	y	0	-	0.07,-0.2,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		q y	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑	乼亽	乼人	乼丆	乼亻
-h	jjyr	jjoi	jjno	jjkg	jjvm
+c	乼丑	乼亽	乼人	乼亻	乼丆
+h	jjyr	jjoi	jjno	jjvm	jjkg
 >key	q	0	-	-0.53,-0.2,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		q y q	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乼	乼亽乼	乼人乼	乼丆乼	乼亼乼
-h	jyjj	jojj	jnjj	jkjj	jnjj
+c	乼丑乼	乼亽乼	乼人乼	乼丆乼	乼亻乼
+h	jyjj	jojj	jnjj	jkjj	jvjj
 @uptime	609640
 @at	1767298523054
 >key	n
 =		q y q n	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乼乴	乼亽乼乴	乼丑乼乲	乼丑乼乭	乼亽乼乲
-h	jyjk	jojk	jyjy	jyjj	jojy
+c	乼丑乼乴	乼亽乼乴	乼丑乼乭	乼丑乼乲	乼亽乼乭
+h	jyjk	jojk	jyjj	jyjy	jojj
 @uptime	610540
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3798,34 +3798,34 @@ c	乿	业	三	亁	亀
 h	ojva	ojko	jvyw	naoh	oryp
 >key	w
 =		ren w	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭	乿京	乿七	乿享	业亭
-h	ojvq	ojnh	ojov	ojnv	ojvq
+c	乿京	乿亭	乿七	乿享	业京
+h	ojnh	ojvq	ojov	ojnv	ojnh
 >key	o
 =		ren wo	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭	乿京	乿七	业亭	亁亭
-h	ojvq	ojnh	ojov	ojvq	navq
+c	乿京	乿亭	乿七	业京	亁京
+h	ojnh	ojvq	ojov	ojnh	nanh
 @uptime	640560
 >block	2
 =		ren wo	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭	乿京	乿七	业亭	亁亭
-h	ojvq	ojnh	ojov	ojvq	navq
+c	乿京	乿亭	乿七	业京	亁京
+h	ojnh	ojvq	ojov	ojnh	nanh
 @uptime	644560
 >forget	1
 =		ren wo	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭	乿京	乿七	业亭	亁亭
-h	ojvq	ojnh	ojov	ojvq	navq
+c	乿京	乿亭	乿七	业京	亁京
+h	ojnh	ojvq	ojov	ojnh	nanh
 @uptime	648560
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	652560
 >key	n	0	-	-0.36,0.48,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		ren wo n	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭乴	乿京乴	乿亭乲	业亭乴	亁亭乴
-h	ovkr	onkr	ovyn	ovkr	nvkr
+c	乿亭乴	乿京乴	乿亭乭	乿京乭	乿亭乲
+h	ovkr	onkr	ovji	onji	ovyn
 @uptime	653760
 >key	u
 =		ren wo n u	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭乭u	乿京乭u	业亭乭u	亁亭乭u	乿七乭u
+c	乿亭乭u	乿京乭u	乿七乭u	乿亭买u	业亭乭u
 h					
 @uptime	653800
 >key	.
@@ -4903,8 +4903,8 @@ h	jn	ky	nh
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	m
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	jtrm	jxgt	viug	nqxr	ngmo
+c	乧	下	乨	乥	书
+h	viug	jtrm	jxgt	nqxr	ngmo
 >key	e
 =		me	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	乨	乪	乩	乫	乣丼
@@ -4915,8 +4915,8 @@ c	乨	乪	乩	乫	乣en
 h	jxgt	krim	odbs	yqok	
 >key	g
 =		men g	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨乂	乨丿	乨乀	乨乄	乨举
-h	jxvv	jxkd	jxyb	jxoq	jxjj
+c	乨乂	乨乀	乨丿	乨乄	乨举
+h	jxvv	jxyb	jxkd	jxoq	jxjj
 >key	u
 =		men gu	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
 c	乨乄	乨乃	乪乄	乨乆	乨久
@@ -4955,7 +4955,7 @@ h	jxoq	jxyq	kroq	jxyo	jxnq
 @uptime	833440
 >key	n
 =		men gun	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun	乪gun	乨gu乴	乨gu乲	乩gun
+c	乨gun	乪gun	乨gu乴	乨gu乭	乨gu乲
 h					
 @uptime	833690
 @at	1768074159060
@@ -4971,7 +4971,7 @@ Q	1
 @uptime	835590
 >key	'
 =		men gun'	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun	乪gun	乨gu乴	乨gu乲	乩gun
+c	乨gun	乪gun	乨gu乴	乨gu乭	乨gu乲
 h					
 @uptime	835940
 ?cand	1	2
@@ -4987,7 +4987,7 @@ Q	-
 @uptime	837860
 >key	y
 =		men gun'y	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun丑	乨gun亽	乨gun人	乪gun丑	乨gu乭人
+c	乨gun丑	乨gun亽	乪gun丑	乨gun人	乨gu乭人
 h					
 >key	r	0	-	0.14,0.0,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		men gun'y r	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -4995,11 +4995,11 @@ c	乨gun丑乽	乨gun丑亁	乨gun亽乽	乨gun亽亁	乨gun丑乿
 h					
 >key	d	0	-	-0.1,0.3,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		men gun'y r d	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun丑亁严	乨gun亽亁严	乨gun丑乿丯	乨gun丑乿丰	乨gun亽乿丯
+c	乨gun丑亁严	乨gun亽亁严	乨gun丑乿丯	乨gun丑乿丰	乨gun丑乿丫
 h					
 >key	s
 =		men gun'y r d s	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun丑乿丵亃	乨gun亽乿丵亃	乨gun丑亁严亃	乨gun丑亁严于	乨gun亽亁严亃
+c	乨gun丑乿丵亃	乨gun亽乿丵亃	乨gun丑亁严于	乨gun亽亁严于	乨gun丑亁严亃
 h					
 @uptime	841860
 ?offers	4
@@ -5008,16 +5008,16 @@ Q
 @at	1768100954623
 >step	max
 =		men gun'y r d s	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun丑乿丵亃	乨gun亽乿丵亃	乨gun丑亁严亃	乨gun丑亁严于	乨gun亽亁严亃
+c	乨gun丑乿丵亃	乨gun亽乿丵亃	乨gun丑亁严于	乨gun亽亁严于	乨gun丑亁严亃
 h					
 @uptime	842330
 >key	n
 =		men gun'y r d s n	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨gun丑亁严予乭	乨gun亽亁严予乭	乨gun丑亁严二乴	乨gun丑乿丵亃乴	乨gun丑乿丰予乭
+c	乨gun丑亁严予乭	乨gun亽亁严予乭	乨gun丑乿丰予乭	乨gun亽乿丰予乭	乨gun丑乿丬予乭
 h					
 @uptime	846330
 >select	4
-=	乨gun丑乿丰予乭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乨gun丑乿丬予乭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	846450
 ?heldback	了丏
 @uptime	846800
@@ -5178,36 +5178,36 @@ h	k	q
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 >key	i
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乎	乌	乖
-h	vnva	nqyq	nqxp	ojko	jchh
+c	乓	乑	乌	乎	乖
+h	vnva	nqyq	ojko	nqxp	jchh
 >key	a
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乎	乌	乓	乑	乍
-h	nqxp	ojko	vnva	nqyq	nayt
+c	乌	乎	乓	乑	乍
+h	ojko	nqxp	vnva	nqyq	nayt
 >key	j
 =		jia j	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乍乕	乌乓	乌乑	乎乓	乌乗
-h	nany	ojvn	ojnq	nqvn	ojov
+c	乍乕	乌乓	乌乑	乌乗	乌乌
+h	nany	ojvn	ojnq	ojov	ojoj
 >key	i
 =		jia ji	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乍乕	乌乓	乌乑	乎乓	乎乑
-h	nany	ojvn	ojnq	nqvn	nqnq
+c	乍乕	乌乓	乌乑	乌乌	乎乓
+h	nany	ojvn	ojnq	ojoj	nqvn
 >key	a
 =		jia jia	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乍乕	乌乎	乌乌	乌乓	乌乑
-h	nany	ojnq	ojoj	ojvn	ojnq
+c	乌乌	乌乎	乍乕	乌乓	乌乑
+h	ojoj	ojnq	nany	ojvn	ojnq
 @uptime	865050
 >pin	1
 =		jia jia	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乍乕	乌乎	乌乌	乌乓	乌乑
-h	nany	ojnq	ojoj	ojvn	ojnq
+c	乌乌	乌乎	乍乕	乌乓	乌乑
+h	ojoj	ojnq	nany	ojvn	ojnq
 @uptime	866250
 >select	0
-=	乍乕		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乌乌		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	866500
 >key	o	0	-	0.41,0.34,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -5224,8 +5224,8 @@ Q		o	-
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	y	0	-	0.07,-0.38,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	yrpm	oisq	novk	kgdd	vmvo
+c	丑	亽	人	亻	丆
+h	yrpm	oisq	novk	vmvo	kgdd
 @uptime	871860
 >key	v
 =		yv	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -5235,7 +5235,7 @@ h
 @at	1768172733806
 >key	n	0	-	-0.52,-0.44,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		yvn	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	yvn	yv乴	yv乲	yv乭	yv买
+c	yvn	yv乴	yv乭	yv乲	yv买
 h					
 @uptime	872150
 >key	2
@@ -6004,42 +6004,42 @@ h	p
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	s
 =		s	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	jvnj	ojwe	oiwf	ovdc	okmq
+c	于	亃	予	二	丅
+h	ojwe	jvnj	okmq	oiwf	ovdc
 >key	h
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	jvnj	ojwe	oiwf	ovdc	okmq
+c	于	亃	予	二	丅
+h	ojwe	jvnj	okmq	oiwf	ovdc
 >key	i
 =		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	ojwe	oiwf	vqgg	ovdc	vtar
+c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 >key	g
 =		shi g	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二乂	二丿	些乂	二乀	于乂
-h	oivv	oikd	vqvv	oiyb	ojvv
+c	二乂	二乀	于乂	于乀	二丿
+h	oivv	oiyb	ojvv	ojyb	oikd
 >key	u
 =		shi gu	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二乄	些乄	于乄	一乄	亍乄
-h	oioq	vqoq	ojoq	ovoq	kboq
+c	二乄	于乄	些乄	一乄	二乃
+h	oioq	ojoq	vqoq	ovoq	oiyq
 >key	o
 =		shi guo	0	0	1	1	0	31	0	1		0	0	-1	1	0	-1	0	0
-c	二乄	些乄	于乄	一乄	亍乄
-h	oioq	vqoq	ojoq	ovoq	kboq
+c	二乄	于乄	些乄	一乄	二乃
+h	oioq	ojoq	vqoq	ovoq	oiyq
 @uptime	1000100
 @at	1768767367054
 ?cand	0	8
 Q	二乄	oioq	
-Q	些乄	vqoq	
 Q	于乄	ojoq	
+Q	些乄	vqoq	
 Q	一乄	ovoq	
-Q	亍乄	kboq	
+Q	二乃	oiyq	
 Q	于	ojwe	
 Q	二	oiwf	
 Q	些	vqgg	
 @uptime	1000140
 >select	2
-=	于乄		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	些乄		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1004140
 ?reads	[
 Q	0
@@ -6267,16 +6267,16 @@ h
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	x
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	kmdd	yowk	oiet	ycgd	ojdm
+c	亸	亶	亳	亵	亹
+h	kmdd	yowk	oiet	ykml	ycgd
 >key	i
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亰	亸	亳	亶	亱
-h	ojdm	kmdd	oiet	yowk	jtli
+c	亸	亰	亳	亶	亱
+h	kmdd	ojdm	oiet	yowk	jtli
 >key	a
 =		xia	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳丄	亹	亵
-h	kmdd	yowk	oivn	ycgd	ykml
+c	亸	亶	亳丄	亵	亹
+h	kmdd	yowk	oivn	ykml	ycgd
 >key	n
 =		xian	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	亶	亵	亸	亹	亴
@@ -6664,16 +6664,16 @@ h	knvo	kyvo
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	w
 =		w	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	亭	京	七	享	亪
-h	vqxs	nhqa	ovdc	nvha	yadn
+c	京	亭	七	享	亪
+h	nhqa	vqxs	ovdc	nvha	yadn
 >key	o
 =		wo	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	亭	京	七	亪	享
-h	vqxs	nhqa	ovdc	yadn	nvha
+c	京	亭	七	亪	享
+h	nhqa	vqxs	ovdc	yadn	nvha
 >key	m
 =		wo m	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亭下	亭乨	亭乧	京下	京乨
-h	vqjt	vqjx	vqvi	nhjt	nhjx
+c	亭乧	京乧	亭下	京下	亭乨
+h	vqvi	nhvi	vqjt	nhjt	vqjx
 >key	e
 =		wo me	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	亭乨	京乨	七乨	亭乪	京乪
@@ -6752,19 +6752,19 @@ h
 @uptime	1133210
 >key	e
 =		v e v q	0	0	0	1	0	5	0	1		0	0	3	1	0	-1	0	0
-c	v丼v乼	v丽v乼	v丸v乼	v主v乼	v为v乼
+c	v丼v乼	v丽v乼	v丸v乼	v为v乼	v主v乼
 h					
 @uptime	1133330
 >key	l
 =		v e lv q	0	0	0	1	0	5	0	1		0	0	5	1	0	-1	0	0
-c	v丼lv乼	v丽lv乼	v丸lv乼	v主lv乼	v为lv乼
+c	v丼lv乼	v丽lv乼	v丸lv乼	v为lv乼	v主lv乼
 h					
 @uptime	1133580
 ?reading	0
 Q	-
 @uptime	1133700
 >select	3
-=	v主lv乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	v为lv乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1133740
 >key	y	0	-	-0.11,-0.45,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -7209,26 +7209,26 @@ Q	-
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	n	0	-	-0.04,0.48,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 >key	n	0	-	0.02,-0.01,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		n n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乴	乴乲	乴乭	乭乴	买乴
-h	krkr	kryn	krji	jikr	yckr
+c	乴乴	乴乭	乴乲	乭乴	乭乭
+h	krkr	krji	kryn	jikr	jiji
 >key	k	0	-	-0.33,-0.02,36.0,48.0|i,-0.25,-1.0,1.0,1.0|o,0.75,-1.0,1.0,1.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|m,-0.5,1.0,1.0,1.0|,,0.5,1.0,1.0,1.0
 =		n n k	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乴k	乴乭k	乭乴k	买乴k	乴买k
+c	乴乴k	乴乭k	乭乴k	乭乭k	买乴k
 h					
 @uptime	1221220
 >pin	4
 =		n n k	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乴k	乴乭k	乭乴k	买乴k	乴买k
+c	乴乴k	乴乭k	乭乴k	乭乭k	买乴k
 h					
 @uptime	1221570
 @at	1769334064889
 >key	e
 =		n n ke	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乴ke	乴乭ke	乭乴ke	买乴ke	乴买ke
+c	乴乴ke	乴乭ke	乭乴ke	乭乭ke	买乴ke
 h					
 @uptime	1225570
 >lookup
@@ -7377,32 +7377,32 @@ h	j	j	n
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丬	丵	丶
-h	jtdf	kyut	yhte	yrxt	jiur
+c	丯	丰	丬	丫	临
+h	jtdf	kyut	yhte	yrds	kmbf
 >key	a
 =		da	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	丘	严	两	丣
 h	yhpg	vbew	nyvw	nixp
 >key	s
 =		da s	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	两亣	两丕	丘亃	丘于	两亃
-h	nynn	nyjk	yhjv	yhoj	nyjv
+c	两亣	两丕	丘于	两于	丘亃
+h	nynn	nyjk	yhoj	nyoj	yhjv
 >key	h
 =		da sh	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	两亣	两丕	丘亃	丘于	两亃
-h	nynn	nyjk	yhjv	yhoj	nyjv
+c	两亣	两丕	丘于	两于	丘亃
+h	nynn	nyjk	yhoj	nyoj	yhjv
 >key	i
 =		da shi	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘于	丘二	两于	两二	丘些
-h	yhoj	yhoi	nyoj	nyoi	yhvq
+c	丘于	两于	严于	丘二	两二
+h	yhoj	nyoj	vboj	yhoi	nyoi
 @uptime	1253650
 ?reread
 =		da shi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘于	丘二	两于	两二	丘些
+c	丘于	两于	严于	丘二	两二
 @uptime	1253690
 >key	i
 =		da shi i	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘于i	丘二i	两于i	两二i	丘些i
+c	丘于i	两于i	严于i	丘二i	两二i
 h					
 @uptime	1254040
 >raw
@@ -7506,8 +7506,8 @@ h	h	k	m
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丬	丵	丶
-h	jtdf	kyut	yhte	yrxt	jiur
+c	丯	丰	丬	丫	临
+h	jtdf	kyut	yhte	yrds	kmbf
 >key	a
 =		da	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	丘	严	两	丣
@@ -7546,33 +7546,33 @@ h	g	j	n
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丬	丵	丶
-h	jtdf	kyut	yhte	yrxt	jiur
+c	丯	丰	丬	丫	临
+h	jtdf	kyut	yhte	yrds	kmbf
 >key	a
 =		da	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	丘	严	两	丣
 h	yhpg	vbew	nyvw	nixp
 >key	z
 =		da z	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘仇	丘仈	两仇	两仈	严仇
-h	yhjk	yhnr	nyjk	nynr	vbjk
+c	丘仇	两仇	严仇	丘仈	两仈
+h	yhjk	nyjk	vbjk	yhnr	nynr
 >key	h
 =		da zh	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘仇	丘仈	两仇	两仈	严仇
-h	yhjk	yhnr	nyjk	nynr	vbjk
+c	丘仇	两仇	严仇	丘仈	两仈
+h	yhjk	nyjk	vbjk	yhnr	nynr
 >key	o
 =		da zho	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘仇	丘仈	两仇	两仈	严仇
-h	yhjk	yhnr	nyjk	nynr	vbjk
+c	丘仇	两仇	严仇	丘仈	两仈
+h	yhjk	nyjk	vbjk	yhnr	nynr
 >key	n
 =		da zhon	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘仇	丘仈	两仇	两仈	严仇
-h	yhjk	yhnr	nyjk	nynr	vbjk
+c	丘仇	两仇	严仇	丘仈	两仈
+h	yhjk	nyjk	vbjk	yhnr	nynr
 pm	3-6
 >key	g
 =		da zhong	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘仇	丘仈	两仇	两仈	严仇
-h	yhjk	yhnr	nyjk	nynr	vbjk
+c	丘仇	两仇	严仇	丘仈	两仈
+h	yhjk	nyjk	vbjk	yhnr	nynr
 @uptime	1283510
 @at	1769470216422
 >raw
@@ -8231,19 +8231,19 @@ c	乽	亁	乿	业	三
 @uptime	1428730
 >key	g
 =		r g	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿乂	乿丿	乿乀	业乂	亁乂
-h	ojvv	ojkd	ojyb	ojvv	navv
+c	乿乂	乿乀	乿丿	乿乄	业乂
+h	ojvv	ojyb	ojkd	ojoq	ojvv
 @uptime	1432730
 >key	i
 =		r g i	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿丿i	乿乀i	乿乄i	业丿i	亁丿i
+c	乿乀i	乿丿i	乿乄i	业乀i	亁乀i
 h					
 @uptime	1433630
 ?reading	0
 Q	-
 @uptime	1433750
 >select	0
-=	乿丿i		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乿乀i		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1434100
 >key	o
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -8485,12 +8485,12 @@ h	jjnn	oyad
 @uptime	1501200
 >key	j	0	-	-0.09,0.04,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		q j	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乓	乼乑	乼乗	乼乎	乼乌
-h	jjvn	jjnq	jjov	jjnq	jjoj
+c	乼乓	乼乑	乼乗	乼乌	乼乎
+h	jjvn	jjnq	jjov	jjoj	jjnq
 >key	t	0	-	0.09,0.37,36.0,48.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.75,1.0,1.0,1.0|g,0.25,1.0,1.0,1.0
 =		q j t	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乓亦	乼乑亦	乼乓交	乼乑交	乼乌亦
-h	jvna	jnna	jvkj	jnkj	jona
+c	乼乓亦	乼乑亦	乼乓交	乼乌亦	乼乑交
+h	jvna	jnna	jvkj	jona	jnkj
 @uptime	1502100
 >select	0
 =	乼乓亦		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -9048,8 +9048,8 @@ h	g
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	b	0	-	0.41,0.1,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	丘	丗	专
-h	nqwk	nqwk	yhpg	kmrr	jxgt
+c	世	丒	丘	专	丙
+h	nqwk	nqwk	yhpg	jxgt	jvyw
 @uptime	1581600
 @uptime	1582800
 ?ends	a
@@ -9062,7 +9062,7 @@ h
 @uptime	1587050
 >key	a
 =		bo a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	bo丑	bo一	bo丅	bo下	bo丏
+c	bo丑	bo万	bo一	bo丅	bo下
 h					
 @uptime	1587300
 @at	1770526413435
@@ -9432,12 +9432,12 @@ Q	乽亟亊亳
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 >key	n
 =		j n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓乴	乑乴	乓乲	乓乭	乑乲
-h	vnkr	nqkr	vnyn	vnji	nqyn
+c	乓乴	乑乴	乓乭	乓乲	乑乭
+h	vnkr	nqkr	vnji	vnyn	nqji
 >key	k	0	-	-0.02,0.5,36.0,48.0|i,-0.25,-1.0,1.0,1.0|o,0.75,-1.0,1.0,1.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|m,-0.5,1.0,1.0,1.0|,,0.5,1.0,1.0,1.0
 =		j n k	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓乴k	乑乴k	乓乭k	乑乭k	乌乴k
@@ -9490,8 +9490,8 @@ c	义	之	乇	与	么
 h	oxql	ocvn	nqbr	yjkm	vjwf
 >key	t
 =		h t	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义亦	义交	乇亦	之亦	乇交
-h	oxna	oxkj	nqna	ocna	nqkj
+c	义亦	义交	乇亦	之亦	义亩
+h	oxna	oxkj	nqna	ocna	oxvy
 @uptime	1668760
 >key	e	0	-	0.42,-0.32,36.0,48.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.75,1.0,1.0,1.0|d,0.25,1.0,1.0,1.0
 =		h te	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
@@ -10882,8 +10882,8 @@ h		dm
 =	于	z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	j	0	-	0.5,0.49,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 @uptime	1871670
 >raw
 =	zj		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10946,13 +10946,13 @@ h		a	aji
 @at	1771791927719
 >lookup
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 @uptime	1886600
 >block	3
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 @uptime	1887500
 >key	i
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -10972,8 +10972,8 @@ h	ynpg
 @uptime	1892200
 >key	g
 =		ni g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乲乂	乲丿	乲乀	乲乄	乲举
-h	ynvv	ynkd	ynyb	ynoq	ynjj
+c	乲乂	乲乀	乲丿	乲乄	乲举
+h	ynvv	ynyb	ynkd	ynoq	ynjj
 @uptime	1892320
 >next
 =		ni g	1	1	1	1	0	11	5	1		0	0	-1	1	0	-1	0	0
@@ -10983,13 +10983,13 @@ h	ynpg	jimc	ycgd	kmrr	odjk
 @at	1771830947957
 >key	g
 =		ni g g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乲乀乂	乲丿乂	乲乀丿	乲丿丿	乲乀乀
-h	yyvv	ykvv	yykd	ykkd	yyyb
+c	乲乀乂	乲乀乀	乲乀丿	乲丿乂	乲丿乀
+h	yyvv	yyyb	yykd	ykvv	ykyb
 @uptime	1892480
 >block	4
 =		ni g g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乲乀乂	乲丿乂	乲乀丿	乲丿丿	乲乀乀
-h	yyvv	ykvv	yykd	ykkd	yyyb
+c	乲乀乂	乲乀乀	乲乀丿	乲丿乂	乲丿乀
+h	yyvv	yyyb	yykd	ykvv	ykyb
 @uptime	1892830
 @at	1771836342276
 >key	2
@@ -10997,8 +10997,8 @@ h	yyvv	ykvv	yykd	ykkd	yyyb
 @uptime	1893180
 >key	n	0	-	0.06,0.28,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 @uptime	1897180
 @at	1771860043842
 ?cand	0	1
@@ -11006,7 +11006,7 @@ Q	乴	krdk
 @uptime	1901180
 ?reread
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮
+c	乴	乭	乲	买	乮
 @uptime	1901530
 >key	u
 =		n u	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
@@ -11031,19 +11031,19 @@ Q	-
 @at	1771891064843
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 >key	y	0	-	0.11,0.11,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		j y	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乗亼	乓丑	乑丑	乓亽	乑亽
-h	ovnm	vnyr	nqyr	vnoi	nqoi
+c	乗亼	乓丑	乑丑	乌丑	乓亽
+h	ovnm	vnyr	nqyr	ojyr	vnoi
 >key	o	0	-	0.32,0.09,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		j yo	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓亽	乑亽	乌亽	乓丆	乑丆
 h	vnoi	nqoi	ojoi	vnkg	nqkg
 >key	q	0	-	0.05,0.28,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		j yo q	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓yo乼	乑yo乼	乎yo乼	乌yo乼	乙yo乼
+c	乓yo乼	乑yo乼	乌yo乼	乎yo乼	乙yo乼
 h					
 @uptime	1905410
 ?offers	2
@@ -11051,7 +11051,7 @@ Q
 @uptime	1909410
 >prev
 =		j yo q	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓yo乼	乑yo乼	乎yo乼	乌yo乼	乙yo乼
+c	乓yo乼	乑yo乼	乌yo乼	乎yo乼	乙yo乼
 h					
 @uptime	1913410
 @at	1771917402252
@@ -11089,87 +11089,87 @@ h	y
 @uptime	1916320
 >key	j	0	-	-0.09,-0.04,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 >key	t
 =		j t	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亦	乑亦	乓交	乑交	乌亦
-h	vnna	nqna	vnkj	nqkj	ojna
+c	乓亦	乑亦	乓交	乌亦	乑交
+h	vnna	nqna	vnkj	ojna	nqkj
 >key	r	0	-	0.0,-0.34,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		j t r	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亦乽	乓亦亁	乑亦乽	乑亦亁	乓亦乿
-h	vnyj	vnna	nnyj	nnna	vnoj
+c	乓亦乽	乓亦亁	乑亦乽	乓亦乿	乑亦亁
+h	vnyj	vnna	nnyj	vnoj	nnna
 >key	m	0	-	0.06,0.14,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		j t r m	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亦乿下	乓亦乿乨	乓亦乿乧	乑亦乿下	乑亦乿乨
-h	vnoj	vnoj	vnov	nnoj	nnoj
+c	乓亦乿乧	乓亦乿下	乓亦乿乨	乑亦乿乧	乑亦乿下
+h	vnov	vnoj	vnoj	nnov	nnoj
 @uptime	1916670
 @uptime	1916710
 @at	1771960196003
 ?cand	2	4
-Q	乓亦乿乧	vnov	
+Q	乓亦乿乨	vnoj	
+Q	乑亦乿乧	nnov	
 Q	乑亦乿下	nnoj	
-Q	乑亦乿乨	nnoj	
 Q	乓	vnva	
 @uptime	1916750
 >key	r	0	-	0.21,-0.4,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		j t r m r	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亦乿乨乽	乓亦乿乨亁	乑亦乿乨乽	乓亦乿下乽	乑亦乿乨亁
-h	vnoy	vnon	nnoy	vnoy	nnon
+c	乓亦乿乨乽	乓亦乿乨亁	乑亦乿乨乽	乓亦乿下乽	乓亦乿乨乿
+h	vnoy	vnon	nnoy	vnoy	vnoo
 @uptime	1920750
 >pin	3
 =		j t r m r	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亦乿乨乽	乓亦乿乨亁	乑亦乿乨乽	乓亦乿下乽	乑亦乿乨亁
-h	vnoy	vnon	nnoy	vnoy	nnon
+c	乓亦乿乨乽	乓亦乿乨亁	乑亦乿乨乽	乓亦乿下乽	乓亦乿乨乿
+h	vnoy	vnon	nnoy	vnoy	vnoo
 @uptime	1924750
 >next
 =		j t r m r	1	1	1	1	0	20	5	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乎	乌	乙
-h	vnva	nqyq	nqxp	ojko	vnwm
+c	乓	乑	乌	乎	乙
+h	vnva	nqyq	ojko	nqxp	vnwm
 @uptime	1928750
 >select	4
 =		乙t r m r	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿下亁	亦乿乨乿
-h	nojy	nojn	nojy	nojn	nojo
+c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿乨乿	亦乿下亁
+h	nojy	nojn	nojy	nojo	nojn
 @uptime	1928790
 >forget	1
 =		乙t r m r	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿下亁	亦乿乨乿
-h	nojy	nojn	nojy	nojn	nojo
+c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿乨乿	亦乿下亁
+h	nojy	nojn	nojy	nojo	nojn
 @uptime	1929140
 >cursor	1
 =		乙t r m r	0	0	1	1	0	15	0	1		0	0	1	1	0	-1	0	0
-c	乙	乓	乑	乗	乎
-h	vnwm	vnva	nqyq	ovdc	nqxp
+c	乙	乓	乑	乗	乌
+h	vnwm	vnva	nqyq	ovdc	ojko
 @uptime	1929260
 @at	1771965811913
 >select	4
-=		乎t r m r	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿下亁	亦乿乨乿
-h	nojy	nojn	nojy	nojn	nojo
+=		乌t r m r	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿乨乿	亦乿下亁
+h	nojy	nojn	nojy	nojo	nojn
 @uptime	1929510
 >key	n	0	-	-0.12,-0.41,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
-=		乎t r m r n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乿乨乿乴	亦乿下乿乴	亦乿乨乿乲	亦乿乨业乴	亦业乨乿乴
-h	nojk	nojk	nojy	nojk	nojk
+=		乌t r m r n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乿乴	亦乿下乿乴	亦乿乨乿乭	亦乿乨乿乲	亦乿下乿乭
+h	nojk	nojk	nojj	nojy	nojj
 >key	o	0	-	0.55,0.12,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
-=		乎t r m r n o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乿乨乿乴乵	亦乿下乿乴乵	亦乿乨业乴乵	亦业乨乿乴乵	亦乿乨亁乴乵
-h	nojn	nojn	nojn	nojn	nojn
+=		乌t r m r n o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乿乴乵	亦乿下乿乴乵	亦乿乨乿乴乸	亦乿乨乿乭乵	亦业乨乿乴乵
+h	nojn	nojn	nojv	nojn	nojn
 @uptime	1930410
 ?reading	0
 Q	亦:167:ta	乿:128:ren	乨:105:men	乿:128:ren	乴:117:nv	乵:118:o
 @uptime	1930760
 >forget	2
-=		乎t r m r n o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乿乨乿乴乵	亦乿下乿乴乵	亦乿乨业乴乵	亦业乨乿乴乵	亦乿乨亁乴乵
-h	nojn	nojn	nojn	nojn	nojn
+=		乌t r m r n o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乿乴乵	亦乿下乿乴乵	亦乿乨乿乴乸	亦乿乨乿乭乵	亦业乨乿乴乵
+h	nojn	nojn	nojv	nojn	nojn
 @uptime	1931110
 ?ends	1
 Q	1
 @uptime	1931360
 >lookup
-=	乎	trmrno	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乌	trmrno	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1931610
 >raw
 =	trmrno		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11238,8 +11238,8 @@ c	乵	乸	乷	乹	乶
 h	njot	vqxs	nqxp	nxpd	vhbp
 >key	q
 =		o q	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乼	乸乼	乷乼	乵乻	乺乼
-h	njjj	vqjj	nqjj	njoy	ncjj
+c	乵乼	乸乼	乷乼	乶乼	乵乻
+h	njjj	vqjj	nqjj	vhjj	njoy
 @uptime	1934770
 >raw
 =	zoq		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11269,13 +11269,13 @@ h	x
 @uptime	1941150
 >key	a
 =		a	0	0	1	1	0	18	0	1		0	0	-1	1	0	-1	0	0
-c	丑	一	丅	下	丏
-h	yrpm	ovdc	ovdc	jtrm	ycap
+c	丑	万	一	丅	下
+h	yrpm	ogoq	ovdc	ovdc	jtrm
 @uptime	1941500
 >block	1
 =		a	0	0	1	1	0	18	0	1		0	0	-1	1	0	-1	0	0
-c	丑	一	丅	下	丏
-h	yrpm	ovdc	ovdc	jtrm	ycap
+c	丑	万	一	丅	下
+h	yrpm	ogoq	ovdc	ovdc	jtrm
 @uptime	1941850
 @at	1772075323605
 >key	n
@@ -11435,8 +11435,8 @@ h	c	j	j
 @uptime	1960720
 >key	a
 =		a	0	0	1	1	0	18	0	1		0	0	-1	1	0	-1	0	0
-c	丑	一	丅	下	丏
-h	yrpm	ovdc	ovdc	jtrm	ycap
+c	丑	万	一	丅	下
+h	yrpm	ogoq	ovdc	ovdc	jtrm
 @uptime	1961620
 >key	;
 =	丑		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11464,7 +11464,7 @@ c	u
 h	
 >key	g	0	-	-0.37,-0.17,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		u g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乂	u丿	u乀	u乄	u举
+c	u乂	u乀	u丿	u乄	u举
 h					
 @uptime	1963540
 @at	1772173995400
@@ -11504,17 +11504,17 @@ c	乵	乸	乷	乹	乶
 h	njot	vqxs	nqxp	nxpd	vhbp
 >key	n	0	-	-0.46,-0.32,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		o n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乴	乵乲	乵乭	乸乴	乷乴
-h	njkr	njyn	njji	vqkr	nqkr
+c	乵乴	乵乭	乵乲	乸乴	乵买
+h	njkr	njji	njyn	vqkr	njyc
 >key	v
 =		o nv	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乴	乸乴	乷乴	乺乴	乶乴
-h	njkr	vqkr	nqkr	nckr	vhkr
+c	乵乴	乸乴	乷乴	乶乴	乺乴
+h	njkr	vqkr	nqkr	vhkr	nckr
 @uptime	1974860
 >key	w	0	-	-0.46,0.34,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		o nv w	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乴亭	乵乴京	乵乴七	乵乴享	乸乴亭
-h	nkvq	nknh	nkov	nknv	vkvq
+c	乵乴京	乵乴亭	乵乴七	乵乴享	乸乴京
+h	nknh	nkvq	nkov	nknv	vknh
 @uptime	1978860
 @at	1772211045008
 ?ends	1
@@ -11522,8 +11522,8 @@ Q	1
 @uptime	1980060
 >unpin	4
 =		o nv w	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乴亭	乵乴京	乵乴七	乵乴享	乸乴亭
-h	nkvq	nknh	nkov	nknv	vkvq
+c	乵乴京	乵乴亭	乵乴七	乵乴享	乸乴京
+h	nknh	nkvq	nkov	nknv	vknh
 @uptime	1980100
 @at	1772237118016
 ?handback
@@ -11535,20 +11535,20 @@ Q		onvw	-
 @at	1772274333378
 >key	n	0	-	0.44,-0.04,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 >key	q	0	-	0.05,-0.31,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		n q	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	乴乼	乭乼	买乼	乴乻	乮乼
 h	krjj	jijj	ycjj	kroy	kmjj
 >key	o	0	-	0.51,0.18,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		n q o	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乼乵	乴乼乸	乭乼乵	乴乼乷	买乼乵
-h	kjnj	kjvq	jjnj	kjnq	yjnj
+c	乴乼乵	乴乼乸	乭乼乵	买乼乵	乴乼乷
+h	kjnj	kjvq	jjnj	yjnj	kjnq
 >key	y	0	-	-0.29,0.3,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		n q o y	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乼乵丑	乴乼乵亽	乴乼乵人	乭乼乵丑	乴乼乸丑
-h	kjny	kjno	kjnn	jjny	kjvy
+c	乴乼乵丑	乴乼乵亽	乭乼乵丑	乴乼乵人	买乼乵丑
+h	kjny	kjno	jjny	kjnn	yjny
 @uptime	1982020
 @at	1772297144003
 >context	亝亯亂.久丁产于zj乴 ＡＢ亢乻亷乲乀乂2买uu\n人丰乙亦乿乨乿noknv与两乖与zoq习乕一乣丑乵乓丗亥亰乄也𠜎乕义丗个丑;\n乂u举乽乌龤亿乼 	h
@@ -11567,17 +11567,17 @@ c	k东	k丢	k专	k业	k丞
 h					
 >key	s	0	-	-0.06,0.46,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		k c s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k丢亃	k丢于	k丢二	k专亃	k丢丅
+c	k丢于	k丢亃	k专于	k丢予	k丢二
 h					
 >key	r	0	-	0.16,0.46,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		k c s r	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k丢二乽	k丢二亁	k丢丅乽	k丢亟乽	k丢亃乽
+c	k丢二乽	k丢二亁	k丢于乽	k丢亅乽	k丢丅乽
 h					
 @uptime	1984070
 @at	1772314329420
 >next
 =		k c s r	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k丢二乽	k丢二亁	k丢丅乽	k丢亟乽	k丢亃乽
+c	k丢二乽	k丢二亁	k丢于乽	k丢亅乽	k丢丅乽
 h					
 @uptime	1984190
 ?offers	0
@@ -11585,7 +11585,7 @@ Q
 @uptime	1984440
 >key	'
 =		k c s r'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k丢二乽	k丢二亁	k丢丅乽	k丢亟乽	k丢亃乽
+c	k丢二乽	k丢二亁	k丢于乽	k丢亅乽	k丢丅乽
 h					
 @uptime	1985340
 @at	1772323684224
@@ -11601,8 +11601,8 @@ c	乵	乸	乷	乹	乶
 h	njot	vqxs	nqxp	nxpd	vhbp
 >key	j	0	-	-0.11,0.1,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		o j	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乓	乵乑	乵乗	乵乎	乵乌
-h	njvn	njnq	njov	njnq	njoj
+c	乵乓	乵乑	乵乗	乵乌	乵乎
+h	njvn	njnq	njov	njoj	njnq
 @uptime	1986700
 >key	j
 =		o j j	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
@@ -11610,8 +11610,8 @@ c	乵乓乓	乵乓乑	乵乑乓	乵乍乕	乵乑乑
 h	nvvn	nvnq	nnvn	nnny	nnnq
 >key	q	0	-	0.39,-0.15,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		o j j q	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乓乓乼	乵乑乓乼	乵乓乑乼	乵乑乑乼	乵乍乕乼
-h	nvvj	nnvj	nvnj	nnnj	nnnj
+c	乵乓乓乼	乵乑乓乼	乵乓乑乼	乵乑乑乼	乵乓乌乼
+h	nvvj	nnvj	nvnj	nnnj	nvoj
 @uptime	1986820
 ?offers	1
 Q	
@@ -11623,41 +11623,41 @@ Q	乵乑乑乼	nnnj
 @uptime	1990860
 >key	e
 =		o j j q e	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乵乓乓乼丼	乵乑乓乼丼	乵乓乑乼丼	乵乑乑乼丼	乵乓乓乼丽
-h	nvvy	nnvy	nvny	nnny	nvvo
+c	乵乓乓乼丼	乵乑乓乼丼	乵乓乑乼丼	乵乓乓乼丽	乵乑乑乼丼
+h	nvvy	nnvy	nvny	nvvo	nnny
 @uptime	1992060
 >select	4
-=	乵乓乓乼丽		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乵乑乑乼丼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1992180
 >key	y	0	-	-0.4,-0.19,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	yrpm	oisq	novk	kgdd	vmvo
+c	丑	亽	人	亻	丆
+h	yrpm	oisq	novk	vmvo	kgdd
 >key	g	0	-	0.06,0.52,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		y g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乂	亽乂	丑丿	丑乀	亽丿
-h	yrvv	oivv	yrkd	yryb	oikd
+c	丑乂	丑乀	亽乂	丑丿	亽乀
+h	yrvv	yryb	oivv	yrkd	oiyb
 >key	o	0	-	-0.38,-0.32,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		y g o	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乀乵	丑丿乵	亽乀乵	亽丿乵	丑乄乵
-h	yynj	yknj	oynj	oknj	yonj
+c	丑乀乵	亽乀乵	丑丿乵	亽丿乵	丑乀乸
+h	yynj	oynj	yknj	oknj	yyvq
 >key	d	0	-	-0.26,0.38,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		y g o d	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乀乵丯	丑乀乵丰	丑丿乵丯	亽乀乵丯	丑丿乵丰
-h	yynj	yynk	yknj	oynj	yknk
+c	丑乀乵丯	丑乀乵丰	丑乀乵丫	丑乀乵临	亽乀乵丯
+h	yynj	yynk	yyny	yynk	oynj
 @uptime	1993080
 ?offers	2
 Q	
 @uptime	1993330
 >key	a
 =		y g o da	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乀乵丘	丑丿乵丘	亽乀乵丘	亽丿乵丘	丑乀乵严
-h	yyny	ykny	oyny	okny	yynv
+c	丑乀乵丘	丑乀乵严	亽乀乵丘	亽乀乵严	丑乀乵两
+h	yyny	yynv	oyny	oynv	yynn
 @uptime	1993580
 >key	'
 =		y g o da'	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乀乵丘	丑丿乵丘	亽乀乵丘	亽丿乵丘	丑乀乵严
-h	yyny	ykny	oyny	okny	yynv
+c	丑乀乵丘	丑乀乵严	亽乀乵丘	亽乀乵严	丑乀乵两
+h	yyny	yynv	oyny	oynv	yynn
 @uptime	1994480
 >select	2
 =	亽乀乵丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11667,16 +11667,16 @@ h	yyny	ykny	oyny	okny	yynv
 @uptime	1998730
 >key	n
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+c	乴	乭	乲	买	乮
+h	krdk	jimc	ynpg	ycgd	kmrr
 >key	v	0	-	0.04,-0.33,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		nv	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
 c	乴	乳	乭v	买v	乮v
 h	krdk	yoju			
 >key	y	0	-	0.28,0.25,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		nv y	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乴丑	乴亽	乴人	乴丆	乴亻
-h	kryr	kroi	krno	krkg	krvm
+c	乴丑	乴亽	乴人	乴亻	乴丆
+h	kryr	kroi	krno	krvm	krkg
 >key	a
 =		nv ya	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	乴ya	乳ya	乭vya	买vya	乮vya
@@ -11700,11 +11700,11 @@ c	k乽	k亁	k乿	k业	k三
 h					
 >key	z
 =		k r z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乿仇	k乿仈	k乿仆	k业仇	k亁仇
+c	k乿仇	k乿仈	k乿丐	k乿仁	k乿仆
 h					
 >key	d	0	-	-0.13,-0.11,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		k r z d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乿仈丯	k乿仈丰	k乿仇丯	k乿仇丰	k乿仈丵
+c	k乿仇丯	k乿仇丰	k乿仇丫	k乿仇临	k乿仈丯
 h					
 @uptime	1999960
 ?offers	1
@@ -11712,7 +11712,7 @@ Q
 @uptime	2000860
 >bs
 =		k r z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乿仇	k乿仈	k乿仆	k业仇	k亁仇
+c	k乿仇	k乿仈	k乿丐	k乿仁	k乿仆
 h					
 @uptime	2000980
 >raw
@@ -11720,66 +11720,66 @@ h
 @uptime	2001330
 >key	y	0	-	0.16,0.0,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	yrpm	oisq	novk	kgdd	vmvo
+c	丑	亽	人	亻	丆
+h	yrpm	oisq	novk	vmvo	kgdd
 >key	j	0	-	0.02,0.18,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		y j	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乓	丑乑	亽乓	亽乑	丑乗
 h	yrvn	yrnq	oivn	oinq	yrov
 >key	k	0	-	0.17,-0.02,36.0,48.0|i,-0.25,-1.0,1.0,1.0|o,0.75,-1.0,1.0,1.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|m,-0.5,1.0,1.0,1.0|,,0.5,1.0,1.0,1.0
 =		y j k	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓k	丑乑k	亽乓k	亽乑k	人乗k
+c	丑乓k	丑乑k	亽乓k	亽乑k	丑乌k
 h					
 @uptime	2002530
 >key	g	0	-	-0.27,-0.15,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		y j k g	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓k乂	丑乑k乂	亽乓k乂	丑乓k丿	亽乑k乂
+c	丑乓k乂	丑乓k乀	丑乑k乂	亽乓k乂	丑乑k乀
 h					
 @uptime	2006530
 >select	4
-=	亽乑k乂		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丑乑k乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2006570
 @at	1772355436386
 >key	z	0	-	0.43,0.11,36.0,48.0|a,-0.5,-1.0,1.0,1.0|s,0.5,-1.0,1.0,1.0|x,1.0,0.0,1.0,1.0
 =		z	0	0	1	1	0	19	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	jkld	nrdm	jncf	jyse	ochs
+c	仇	仈	丐	仁	仆
+h	jkld	nrdm	ochs	nmip	jncf
 >key	n	0	-	0.49,0.54,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		z n	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
-c	仈乴	仇乴	仆乴	丐乴	仈乲
-h	nrkr	jkkr	jnkr	ockr	nryn
+c	仇乴	仈乴	仇乭	丐乴	仆乴
+h	jkkr	nrkr	jkji	ockr	jnkr
 >key	p
 =		z n p	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
-c	仈乴p	仇乴p	仆乴p	丐乴p	仈乭p
+c	仇乴p	仈乴p	仇乭p	丐乴p	仆乴p
 h					
 >key	m	0	-	0.1,0.26,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		z n p m	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
-c	仈乴p下	仈乴p乨	仇乴p下	仇乴p乨	仈乴p乧
+c	仇乴p乧	仇乴p下	仇乴p乨	仈乴p乧	仈乴p下
 h					
 @uptime	2006610
 ?reread
 =		z n p m	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	仈乴p下	仈乴p乨	仇乴p下	仇乴p乨	仈乴p乧
+c	仇乴p乧	仇乴p下	仇乴p乨	仈乴p乧	仈乴p下
 @uptime	2006960
 >key	e
 =		z n p me	0	0	1	1	0	25	0	1		0	0	-1	1	0	-1	0	0
-c	仈乴p乨	仇乴p乨	仆乴p乨	丐乴p乨	仈乭p乨
+c	仇乴p乨	仈乴p乨	仇乭p乨	丐乴p乨	仆乴p乨
 h					
 @uptime	2007000
 ?cand	2	8
-Q	仆乴p乨		
+Q	仇乭p乨		
 Q	丐乴p乨		
-Q	仈乭p乨		
+Q	仆乴p乨		
 Q	仁乯	nmod	
 Q	仇	jkld	
 Q	仈	nrdm	
+Q	丐	ochs	
 Q	仆	jncf	
-Q	𠜎	jyse	
 @uptime	2008200
 >next
 =		z n p me	1	1	1	1	0	25	5	1		0	0	-1	1	0	-1	0	0
-c	仁乯	仇	仈	仆	𠜎
-h	nmod	jkld	nrdm	jncf	jyse
+c	仁乯	仇	仈	丐	仆
+h	nmod	jkld	nrdm	ochs	jncf
 @uptime	2008240
 >key	,
 =	仁乯pme		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11800,11 +11800,11 @@ h
 @uptime	2010180
 >key	y
 =		vv y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	vv丑	vv亽	vv人	vv丆	vv亻
+c	vv丑	vv亽	vv人	vv亻	vv丆
 h					
 >key	g
 =		vv y g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	vv丑乂	vv亽乂	vv丑丿	vv丑乀	vv亽丿
+c	vv丑乂	vv丑乀	vv亽乂	vv丑丿	vv亽乀
 h					
 @uptime	2011380
 ?why	3
@@ -11835,67 +11835,67 @@ Q	block:不乻
 @at	1772366100981
 >key	j	0	-	-0.39,-0.5,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乎	乑	乗	乌
-h	vnva	nqxp	nqyq	ovdc	ojko
+c	乓	乌	乑	乗	乎
+h	vnva	ojko	nqyq	ovdc	nqxp
 >key	x
 =		j x	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸	乑亸	乓亶	乓亳	乑亶
-h	vnkm	nqkm	vnyo	vnoi	nqyo
+c	乓亸	乑亸	乓亶	乌亸	乓亳
+h	vnkm	nqkm	vnyo	ojkm	vnoi
 >key	g
 =		j x g	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乂	乑亸乂	乓亸丿	乓亸乀	乓亶乂
-h	vkvv	nkvv	vkkd	vkyb	vyvv
+c	乓亸乂	乓亸乀	乑亸乂	乓亸丿	乑亸乀
+h	vkvv	vkyb	nkvv	vkkd	nkyb
 >key	t
 =		j x g t	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦	乓亸丿亦	乑亸乀亦	乓亸乀交	乑亸丿亦
-h	vkyn	vkkn	nkyn	vkyk	nkkn
+c	乓亸乀亦	乑亸乀亦	乓亸丿亦	乓亸乀交	乌亸乀亦
+h	vkyn	nkyn	vkkn	vkyk	okyn
 @uptime	2019030
 >key	n
 =		j x g t n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦乴	乓亸丿亦乴	乑亸乀亦乴	乑亸丿亦乴	乓亶乀亦乴
-h	vkyk	vkkk	nkyk	nkkk	vyyk
+c	乓亸乀亦乴	乑亸乀亦乴	乓亸乀亦乭	乓亸丿亦乴	乓亸乀亦乲
+h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2019280
 >prev
 =		j x g t n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦乴	乓亸丿亦乴	乑亸乀亦乴	乑亸丿亦乴	乓亶乀亦乴
-h	vkyk	vkkk	nkyk	nkkk	vyyk
+c	乓亸乀亦乴	乑亸乀亦乴	乓亸乀亦乭	乓亸丿亦乴	乓亸乀亦乲
+h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2019400
 @at	1772395961346
 >prev
 =		j x g t n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦乴	乓亸丿亦乴	乑亸乀亦乴	乑亸丿亦乴	乓亶乀亦乴
-h	vkyk	vkkk	nkyk	nkkk	vyyk
+c	乓亸乀亦乴	乑亸乀亦乴	乓亸乀亦乭	乓亸丿亦乴	乓亸乀亦乲
+h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2019650
 >key	n
 =		j x g t n n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦乴乴	乓亸丿亦乴乴	乑亸乀亦乴乴	乑亸丿亦乴乴	乓亶乀亦乴乴
-h	vkyk	vkkk	nkyk	nkkk	vyyk
+c	乓亸乀亦乴乴	乑亸乀亦乴乴	乓亸乀亦乴乭	乓亸丿亦乴乴	乓亸乀亦乴乲
+h	vkyk	nkyk	vkyj	vkkk	vkyy
 @uptime	2023650
 @at	1772412570676
 ?reread
 =		j x g t n n	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乓亸乀亦乴乴	乓亸丿亦乴乴	乑亸乀亦乴乴	乑亸丿亦乴乴	乓亶乀亦乴乴
+c	乓亸乀亦乴乴	乑亸乀亦乴乴	乓亸乀亦乴乭	乓亸丿亦乴乴	乓亸乀亦乴乲
 @uptime	2027650
 @at	1772421041328
 >key	e
 =		j x g t n n e	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦乴乭丼	乓亸丿亦乴乭丼	乑亸乀亦乴乭丼	乑亸丿亦乴乭丼	乓亶乀亦乴乭丼
-h	vkyy	vkky	nkyy	nkky	vyyy
+c	乓亸乀亦乴乭丼	乑亸乀亦乴乭丼	乓亸乀亦乴乭丽	乓亸乀亦乴买丼	乓亸丿亦乴乭丼
+h	vkyy	nkyy	vkyo	vkyy	vkky
 @uptime	2028850
 >unpin	4
 =		j x g t n n e	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓亸乀亦乴乭丼	乓亸丿亦乴乭丼	乑亸乀亦乴乭丼	乑亸丿亦乴乭丼	乓亶乀亦乴乭丼
-h	vkyy	vkky	nkyy	nkky	vyyy
+c	乓亸乀亦乴乭丼	乑亸乀亦乴乭丼	乓亸乀亦乴乭丽	乓亸乀亦乴买丼	乓亸丿亦乴乭丼
+h	vkyy	nkyy	vkyo	vkyy	vkky
 @uptime	2029750
 >next
 =		j x g t n n e	1	1	1	1	0	20	5	1		0	0	-1	1	0	-1	0	0
-c	乓	乎	乑	乌	乙
-h	vnva	nqxp	nqyq	ojko	vnwm
+c	乓	乌	乑	乎	乙
+h	vnva	ojko	nqyq	nqxp	vnwm
 @uptime	2029790
 >step	min
 =		j x g t n n e	1	1	1	1	0	20	5	1		0	0	0	1	0	-1	0	0
-c	乓	乎	乑	乌	乙
-h	vnva	nqxp	nqyq	ojko	vnwm
+c	乓	乌	乑	乎	乙
+h	vnva	ojko	nqyq	nqxp	vnwm
 @uptime	2030990
 ?reading	0
 Q	乓:84:jian	亸:185:xiang	乀:65:ge	亦:167:ta	乴:117:nv	乭:110:n	丼:61:er
@@ -11911,19 +11911,19 @@ Q
 @uptime	2036180
 >key	y
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	yrpm	oisq	novk	kgdd	vmvo
+c	丑	亽	人	亻	丆
+h	yrpm	oisq	novk	vmvo	kgdd
 >key	j
 =		y j	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乓	丑乑	亽乓	亽乑	丑乗
 h	yrvn	yrnq	oivn	oinq	yrov
 >key	k	0	-	0.21,0.12,36.0,48.0|i,-0.25,-1.0,1.0,1.0|o,0.75,-1.0,1.0,1.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|m,-0.5,1.0,1.0,1.0|,,0.5,1.0,1.0,1.0
 =		y j k	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓k	丑乑k	亽乓k	亽乑k	人乗k
+c	丑乓k	丑乑k	亽乓k	亽乑k	丑乌k
 h					
 >key	o	0	-	-0.08,-0.49,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		y j ko	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓ko	丑乑ko	亽乓ko	亽乑ko	人乗ko
+c	丑乓ko	丑乑ko	亽乓ko	亽乑ko	丑乌ko
 h					
 @uptime	2036530
 ?handback
@@ -11942,28 +11942,28 @@ Q	DICTIONARY	0	qp	o		0	0
 @uptime	2040960
 >key	j	0	-	0.05,-0.38,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乎	乑	乗	乌
-h	vnva	nqxp	nqyq	ovdc	ojko
+c	乓	乌	乑	乗	乎
+h	vnva	ojko	nqyq	ovdc	nqxp
 >key	n
 =		j n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓乴	乑乴	乓乲	乓乭	乑乲
-h	vnkr	nqkr	vnyn	vnji	nqyn
+c	乓乴	乑乴	乓乭	乓乲	乑乭
+h	vnkr	nqkr	vnji	vnyn	nqji
 >key	y	0	-	-0.3,-0.37,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		j n y	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓乭人	乓乴丑	乑乭人	乑乴丑	乓乴亽
-h	vjno	vkyr	njno	nkyr	vkoi
+c	乓乭人	乑乭人	乓乴丑	乑乴丑	乌乭人
+h	vjno	njno	vkyr	nkyr	ojno
 >key	g	0	-	0.5,-0.51,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		j n y g	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓乭人乂	乑乭人乂	乓乭人丿	乓乴丑乂	乓乭人乀
-h	vjnv	njnv	vjnk	vkyv	vjny
+c	乓乭人乂	乓乭人乀	乑乭人乂	乓乭人丿	乑乭人乀
+h	vjnv	vjny	njnv	vjnk	njny
 @uptime	2041000
 >key	o
 =		j n y g o	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓乭人乀乵	乓乭人丿乵	乑乭人乀乵	乓乴丑乀乵	乑乭人丿乵
-h	vjnn	vjnn	njnn	vkyn	njnn
+c	乓乭人乀乵	乑乭人乀乵	乓乭人丿乵	乓乴丑乀乵	乌乭人乀乵
+h	vjnn	njnn	vjnn	vkyn	ojnn
 @uptime	2041250
 >pick	4
-=	乑乭人丿乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乌乭人乀乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2042150
 ?passedon
 >key	\n
@@ -12065,8 +12065,8 @@ h
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 >key	m
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	jtrm	jxgt	viug	nqxr	ngmo
+c	乧	下	乨	乥	书
+h	viug	jtrm	jxgt	nqxr	ngmo
 >key	e
 =		me	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	乨	乪	乩	乫	乣丼
@@ -12078,8 +12078,8 @@ h	jxgt	krim	odbs	yqok
 @uptime	2056250
 >key	g
 =		men g	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨乂	乨丿	乨乀	乨乄	乨举
-h	jxvv	jxkd	jxyb	jxoq	jxjj
+c	乨乂	乨乀	乨丿	乨乄	乨举
+h	jxvv	jxyb	jxkd	jxoq	jxjj
 @uptime	2060250
 >select	4
 =	乨举		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12784,15 +12784,15 @@ c	乼亦	乼交	乼亩	乼亥	乼产
 h	jjna	jjkj	jjvy	jjvj	jjjd
 >key	j
 =		q t j	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼亦乓	乼亦乑	乼亦乗	乼亦乎	乼亦乌
-h	jnvn	jnnq	jnov	jnnq	jnoj
+c	乼亦乓	乼亦乑	乼亦乗	乼亦乌	乼亦乎
+h	jnvn	jnnq	jnov	jnoj	jnnq
 @uptime	2207750
 @uptime	2207790
 ?cand	1	5
 Q	乼亦乑	jnnq	
 Q	乼亦乗	jnov	
-Q	乼亦乎	jnnq	
 Q	乼亦乌	jnoj	
+Q	乼亦乎	jnnq	
 Q	乼	jjnn	
 ?saved
 Q	

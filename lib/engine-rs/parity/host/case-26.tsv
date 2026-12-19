@@ -27,8 +27,8 @@ e	candidates	0	0	0	0
 e	panel	g:0@1	@-1	@-1	0	1
 e	candidates	9	0	0	0
 c		乂		
-c		丿		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乃		
@@ -39,8 +39,8 @@ c		乆
 > paging 0
 e	candidates	9	0	0	0
 c		乂		
-c		丿		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乃		
@@ -50,8 +50,8 @@ c		乆
 > act 0 19
 e	panel	g:0@1	@-1	@-1	0	1
 e	candidates	9	0	0	0
-c		丿		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乃		
@@ -64,12 +64,12 @@ c		乂
 e	panel	g g:0@3	@-1	@-1	0	1
 e	candidates	14	0	0	0
 c		乀乂		
-c		丿乂		
-c		乀丿		
-c		丿丿		
 c		乀乀		
-c		丿		
+c		乀丿		
+c		丿乂		
+c		丿乀		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乂		
@@ -79,13 +79,13 @@ c		乆
 c		久		
 e	panel	g g s:0@5	@-1	@-1	0	1
 e	candidates	14	0	0	0
-c		乀乀亃		
 c		乀乀於		
-c		乀丿亃		
-c		丿乀亃		
+c		乀乀亃		
+c		乀乀予		
 c		乀乀二		
-c		丿		
+c		乀丿於		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乂		
@@ -95,13 +95,13 @@ c		乆
 c		久		
 e	panel	g g s s:0@7	@-1	@-1	0	1
 e	candidates	14	0	0	0
-c		乀乀二亃		
 c		乀乀二於		
-c		乀丿二亃		
-c		丿乀二亃		
-c		乀乀丅亃		
-c		丿		
+c		乀乀于于		
+c		乀乀亅於		
+c		乀乀丅於		
+c		乀乀亟於		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乂		
@@ -120,12 +120,12 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0
@@ -143,9 +143,9 @@ e	panel	ni d:0@4	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		乲丯		
 c		乲豐		
+c		乲丫		
+c		乲臨		
 c		乲丵		
-c		乲丶		
-c		乲丬		
 c		乲		
 c		乭		
 c		買		
@@ -154,76 +154,79 @@ c		乯
 c		乬		
 = 1
 > select 2
-e	commit	乲丵	-1
+e	commit	乲丫	-1
 e	panel	@-1	@-1	@-1	0	0
-e	candidates	0	0	0	0
+e	candidates	3	1	-1	0
+c		乣醜		
+c		乩		
+c		乖乧且		
 = 1
 > type ng
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	n g:0@3	@-1	@-1	0	1
 e	candidates	14	0	0	0
 c		買乃		
 c		乴乂		
-c		乴丿		
 c		乴乀		
+c		乴丿		
 c		乴乄		
 c		亂		
 c		乴		
 c		乭		
 c		買		
 c		乮		
+c		乳		
 c		乲		
 c		乯		
-c		乳		
 c		乬		
 = 1
 > type sv
 e	panel	n g s:0@5	@-1	@-1	0	1
 e	candidates	15	0	0	0
-c		買乃亃		
 c		買乃於		
+c		買乃亃		
+c		買乃予		
 c		買乃二		
 c		買乃丅		
-c		買乃予		
 c		買乃		
 c		亂		
 c		乴		
 c		乭		
 c		買		
 c		乮		
+c		乳		
 c		乲		
 c		乯		
-c		乳		
 c		乬		
 e	panel	n g s v:0@7	@-1	@-1	0	1
 e	candidates	15	0	0	0
-c		買乃亃v		
 c		買乃於v		
+c		買乃亃v		
 c		買乃二v		
 c		買乃丅v		
-c		買乃亟v		
+c		買乃亅v		
 c		買乃		
 c		亂		
 c		乴		
 c		乭		
 c		買		
 c		乮		
+c		乳		
 c		乲		
 c		乯		
-c		乳		
 c		乬		
 = 1
 > key 32 0
-e	commit	買乃亃v	-1
+e	commit	買乃於v	-1
 e	panel	@-1	@-1	@-1	0	0
 e	candidates	0	0	0	0
 = 1
@@ -279,12 +282,12 @@ e	panel	z:0@1	@-1	@-1	0	1
 e	candidates	19	0	0	0
 c		仇		
 c		仈		
-c		僕		
-c		𠜎		
 c		丐		
 c		仁		
-c		僅		
+c		僕		
+c		𠜎		
 c		仄		
+c		僅		
 c		丗		
 c		仃		
 c		什		
@@ -298,41 +301,41 @@ c		今
 e	paged	0	0	1	NotSet
 c	1	仇		
 c	2	仈		
-c	3	僕		
-c	4	𠜎		
-c	5	丐		
-c	6	仁		
-c	7	僅		
+c	3	丐		
+c	4	仁		
+c	5	僕		
+c	6	𠜎		
+c	7	仄		
 > cursor 2
 e	panel	z:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	仇		
 c	2	仈		
-c	3	僕		
-c	4	𠜎		
-c	5	丐		
-c	6	仁		
-c	7	僅		
+c	3	丐		
+c	4	仁		
+c	5	僕		
+c	6	𠜎		
+c	7	仄		
 > cursor 1
 e	panel	z:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	仇		
 c	2	仈		
-c	3	僕		
-c	4	𠜎		
-c	5	丐		
-c	6	仁		
-c	7	僅		
+c	3	丐		
+c	4	仁		
+c	5	僕		
+c	6	𠜎		
+c	7	仄		
 tick 300
 > paging 1
 e	paged	0	0	1	NotSet
 c	1	仇		
 c	2	仈		
-c	3	僕		
-c	4	𠜎		
-c	5	丐		
-c	6	仁		
-c	7	僅		
+c	3	丐		
+c	4	仁		
+c	5	僕		
+c	6	𠜎		
+c	7	仄		
 > type uuz
 e	panel	zu:0@2	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
@@ -344,53 +347,53 @@ e	panel	zuu z:0@5	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	zuu仇		
 c	2	zuu仈		
-c	3	zuu僕		
-c	4	zuu𠜎		
-c	5	zuu丐		
+c	3	zuu丐		
+c	4	zuu仁		
+c	5	zuu僕		
 = 1
 > type whs
 e	panel	zuu z w:0@7	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	zuu仈亭		
+c	1	zuu仇京		
 c	2	zuu仈京		
 c	3	zuu仇亭		
-c	4	zuu仇京		
-c	5	zuu仈七		
+c	4	zuu仈亭		
+c	5	zuu丐京		
 e	panel	zuu z w h:0@9	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	zuu仈亭義		
-c	2	zuu仇亭義		
-c	3	zuu仈京義		
-c	4	zuu仈亭之		
-c	5	zuu僕亭義		
+c	1	zuu仇亭義		
+c	2	zuu仇京義		
+c	3	zuu仈亭義		
+c	4	zuu仈京義		
+c	5	zuu丐亭義		
 e	panel	zuu z w h s:0@11	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	zuu仈亭之亠		
-c	2	zuu仈亭義亃		
-c	3	zuu仇亭之亠		
-c	4	zuu仈亭義於		
+c	1	zuu仇亭義於		
+c	2	zuu仇京義於		
+c	3	zuu仈亭義於		
+c	4	zuu仈京義於		
 c	5	zuu仇亭義亃		
 = 1
 > type s
 e	panel	zuu z w h s s:0@13	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	zuu仈亭義二亃		
-c	2	zuu仈亭義二於		
-c	3	zuu仇亭義二亃		
-c	4	zuu仈亭義丅亃		
-c	5	zuu仈亭之亠亃		
+c	1	zuu仇亭義二於		
+c	2	zuu仇京義二於		
+c	3	zuu仇亭義于于		
+c	4	zuu仇京義于于		
+c	5	zuu仇亭義丅於		
 = 1
 > type z
 e	panel	zuu z w h s s z:0@15	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	zuu仈亭義二二仇		
-c	2	zuu仈亭義二二仈		
-c	3	zuu仇亭義二二仇		
-c	4	zuu仈亭義二丅仇		
-c	5	zuu仈亭義二亃仇		
+c	1	zuu仇亭義二於仇		
+c	2	zuu仇京義二於仇		
+c	3	zuu仇亭義二亃仇		
+c	4	zuu仇京義二亃仇		
+c	5	zuu仇亭義于于仇		
 = 1
 > key 46 0
-e	commit	zuu仈亭義二二仇	-1
+e	commit	zuu仇亭義二於仇	-1
 e	commit	。	-1
 e	panel	@-1	@-1	@-1	0	0
 e	paged	-1	0	0	NotSet
@@ -507,58 +510,58 @@ e	paged	0	0	0	NotSet
 c	1	isui		
 e	panel	i s zui:0@5	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	i亃zui		
-c	2	i於zui		
+c	1	i於zui		
+c	2	i亃zui		
 c	3	i二zui		
 c	4	i丅zui		
-c	5	i亟zui		
+c	5	i亅zui		
 = 1
 > type n
 e	panel	i s z n :0;yi:512@7	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	i二仈乭人		
-c	2	i二仇乭人		
-c	3	i丅仈乭人		
-c	4	i亟仈乭人		
-c	5	i亃仈乭人		
+c	1	i二仇乭人		
+c	2	i於仇乭人		
+c	3	i亅仇乭人		
+c	4	i丅仇乭人		
+c	5	i亟仇乭人		
 = 1
 > type u
 e	panel	i s z n :0;ju:512; i:0@9	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	i二仁乯乗i		
-c	2	i二仈乭乗i		
-c	3	i丅仁乯乗i		
-c	4	i亟仁乯乗i		
-c	5	i二仇乭乗i		
+c	1	i二仇乭乗i		
+c	2	i二仁乯乗i		
+c	3	i於仇乭乗i		
+c	4	i亅仇乭乗i		
+c	5	i丅仇乭乗i		
 = 1
 tick 10
 > type si
 e	panel	i s z n usui:0@10	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	i二仈乭usui		
-c	2	i二仇乭usui		
-c	3	i丅仈乭usui		
-c	4	i亟仈乭usui		
-c	5	i亃仈乭usui		
+c	1	i二仇乭usui		
+c	2	i於仇乭usui		
+c	3	i亅仇乭usui		
+c	4	i丅仇乭usui		
+c	5	i亟仇乭usui		
 e	panel	i s z n usi :0;yi:512@11	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	i二仈乭usi醜		
-c	2	i二仇乭usi醜		
-c	3	i丅仈乭usi醜		
-c	4	i亟仈乭usi醜		
-c	5	i亃仈乭usi醜		
+c	1	i二仇乭usi醜		
+c	2	i於仇乭usi醜		
+c	3	i亅仇乭usi醜		
+c	4	i丅仇乭usi醜		
+c	5	i亟仇乭usi醜		
 = 1
 > type o
 e	panel	i s z n usio :0;yi:512@12	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	i二仈乭usio醜		
-c	2	i二仇乭usio醜		
-c	3	i丅仈乭usio醜		
-c	4	i亟仈乭usio醜		
-c	5	i亃仈乭usio醜		
+c	1	i二仇乭usio醜		
+c	2	i於仇乭usio醜		
+c	3	i亅仇乭usio醜		
+c	4	i丅仇乭usio醜		
+c	5	i亟仇乭usio醜		
 = 1
 > key 32 0
-e	commit	i二仈乭usio醜	-1
+e	commit	i二仇乭usio醜	-1
 e	panel	@-1	@-1	@-1	0	0
 e	paged	-1	0	0	NotSet
 c	1	丿乓亖		
@@ -575,86 +578,86 @@ e	key	49	0	49	0	-1
 > type w
 e	panel	w:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
-c	1	亭		
-c	2	京		
+c	1	京		
+c	2	亭		
 c	3	🔥		
 c	4	七		
 c	5	享		
 c	6	亪		
-c	7	亮		
+c	7	亯		
 = 1
 > type gz
 e	panel	w g:0@3	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	亭乂		
-c	2	亭丿		
-c	3	京乂		
-c	4	亭乀		
-c	5	京丿		
-c	6	亭		
-c	7	京		
+c	2	京乂		
+c	3	亭乀		
+c	4	京乀		
+c	5	亭丿		
+c	6	京		
+c	7	亭		
 e	panel	w g z:0@5	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	亭乀仇		
-c	2	亭乀仈		
-c	3	亭丿仇		
-c	4	亭丿仈		
-c	5	京乀仇		
-c	6	亭		
-c	7	京		
+c	2	京乀仇		
+c	3	亭乀仈		
+c	4	京乀仈		
+c	5	亭丿仇		
+c	6	京		
+c	7	亭		
 = 1
 > type w
 e	panel	w g z w:0@7	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
-c	1	亭乀仈亭		
-c	2	亭乀仈京		
-c	3	亭乀仇亭		
-c	4	亭丿仈亭		
-c	5	亭乀仇京		
-c	6	亭		
-c	7	京		
+c	1	亭乀仇京		
+c	2	京乀仇京		
+c	3	亭乀仈京		
+c	4	京乀仈京		
+c	5	亭乀仇亭		
+c	6	京		
+c	7	亭		
 = 1
 > type a
 e	panel	w g z wa:0@8	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	亭乀仇wa		
-c	2	亭乀仈wa		
-c	3	亭丿仇wa		
-c	4	亭丿仈wa		
-c	5	京乀仇wa		
-c	6	亭		
-c	7	京		
+c	2	京乀仇wa		
+c	3	亭乀仈wa		
+c	4	京乀仈wa		
+c	5	亭丿仇wa		
+c	6	京		
+c	7	亭		
 = 1
 > cursor 0
 e	panel	w g z wa:0@0	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	亭乀仇wa		
-c	2	亭乀仈wa		
-c	3	亭丿仇wa		
-c	4	亭丿仈wa		
-c	5	京乀仇wa		
-c	6	亭		
-c	7	京		
+c	2	京乀仇wa		
+c	3	亭乀仈wa		
+c	4	京乀仈wa		
+c	5	亭丿仇wa		
+c	6	京		
+c	7	亭		
 > im engine-shuangpin
 > key 65364 0
 e	panel	w g z wa:0@0	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	亭乀仇wa		
-c	2	亭乀仈wa		
-c	3	亭丿仇wa		
-c	4	亭丿仈wa		
-c	5	京乀仇wa		
-c	6	亭		
-c	7	京		
+c	2	京乀仇wa		
+c	3	亭乀仈wa		
+c	4	京乀仈wa		
+c	5	亭丿仇wa		
+c	6	京		
+c	7	亭		
 = 1
 > type a
 e	panel	a w g z wa:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	一亭乀仇wa		
-c	2	一亭乀仈wa		
-c	3	一亭丿仇wa		
-c	4	丅亭乀仇wa		
-c	5	一亭丿仈wa		
+c	2	一京乀仇wa		
+c	3	丅亭乀仇wa		
+c	4	丅京乀仇wa		
+c	5	一亭乀仈wa		
 c	6	醜		
 c	7	一		
 = 1
@@ -662,19 +665,19 @@ c	7	一
 e	panel	ai w g z wa:0@2	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丅亭乀仇wa		
-c	2	丅亭乀仈wa		
-c	3	丅亭丿仇wa		
-c	4	丅亭丿仈wa		
-c	5	丅京乀仇wa		
+c	2	丅京乀仇wa		
+c	3	丅亭乀仈wa		
+c	4	丅京乀仈wa		
+c	5	丅亭丿仇wa		
 c	6	丅		
 c	7	萬		
 e	panel	ai i w g z wa:0@4	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丅i亭乀仇wa		
-c	2	丅i亭乀仈wa		
-c	3	丅i亭丿仇wa		
-c	4	丅i亭丿仈wa		
-c	5	丅i京乀仇wa		
+c	2	丅i京乀仇wa		
+c	3	丅i亭乀仈wa		
+c	4	丅i京乀仈wa		
+c	5	丅i亭丿仇wa		
 c	6	丅		
 c	7	萬		
 = 1
@@ -682,10 +685,10 @@ c	7	萬
 e	panel	ai i o w g z wa:0@6	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丅i乵亭乀仇wa		
-c	2	丅i乵亭乀仈wa		
-c	3	丅i乵亭丿仇wa		
-c	4	丅i乵亭丿仈wa		
-c	5	丅i乵京乀仇wa		
+c	2	丅i乵京乀仇wa		
+c	3	丅i乵亭乀仈wa		
+c	4	丅i乵京乀仈wa		
+c	5	丅i乵亭丿仇wa		
 c	6	丅		
 c	7	萬		
 = 1
@@ -693,10 +696,10 @@ c	7	萬
 e	panel	ai i o v w g z wa:0@8	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丅i乵v亭乀仇wa		
-c	2	丅i乵v亭乀仈wa		
-c	3	丅i乵v亭丿仇wa		
-c	4	丅i乵v亭丿仈wa		
-c	5	丅i乵v京乀仇wa		
+c	2	丅i乵v京乀仇wa		
+c	3	丅i乵v亭乀仈wa		
+c	4	丅i乵v京乀仈wa		
+c	5	丅i乵v亭丿仇wa		
 c	6	丅		
 c	7	萬		
 = 1
@@ -706,7 +709,7 @@ s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
 s	1	punctuation	fcitx-punc-active	Full width punctuation	1
 s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
 > select 2
-e	commit	丅ｉ乵ｖ亭丿仇ｗａ	-1
+e	commit	丅ｉ乵ｖ亭乀仈ｗａ	-1
 e	panel	@-1	@-1	@-1	0	0
 e	paged	-1	0	0	NotSet
 = 1
@@ -735,27 +738,27 @@ e	paged	-1	0	0	NotSet
 > type w
 e	panel	w:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
-c	1	亭		
-c	2	京		
+c	1	京		
+c	2	亭		
 c	3	🔥		
 c	4	七		
 c	5	享		
 c	6	亪		
-c	7	亮		
+c	7	亯		
 = 1
 > type d
 e	panel	w d:0@3	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	亭丯		
-c	2	亭豐		
-c	3	亭丵		
-c	4	亭丶		
-c	5	京丯		
-c	6	亭		
-c	7	京		
+c	2	京丯		
+c	3	亭豐		
+c	4	京豐		
+c	5	亭丫		
+c	6	京		
+c	7	亭		
 = 1
 > select 1
-e	commit	亭豐	-1
+e	commit	京丯	-1
 e	panel	@-1	@-1	@-1	0	0
 e	paged	-1	0	0	NotSet
 = 1

@@ -37,7 +37,7 @@ class TableLearningUatTest {
 
     @Test
     @Uat("TBL-99")
-    fun aWordTypedApartIsKeptThenSecondThenFirst() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
+    fun aWordTypedApartIsSecondAtOnceThenFirst() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
         // 王 gggg, 红 xa: 五笔 has 环绕 and 死刑缓期 under ggxa, not 王红
         fun typedApart(): List<String> {
             focus("")
@@ -49,7 +49,7 @@ class TableLearningUatTest {
         }
         type("ggxa")
         assertFalse("$candidates", "王红" in candidates)
-        assertTrue("kept after one", "王红" in typedApart())
+        assertEquals("after one", listOf("环绕", "王红"), typedApart().take(2))
         assertEquals("after two", listOf("环绕", "王红"), typedApart().take(2))
         assertEquals("after three", "王红", typedApart().first())
     }

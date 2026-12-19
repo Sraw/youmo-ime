@@ -5,7 +5,7 @@
 //! goes first after this.
 
 use super::Why;
-use crate::learn::habit_ranker::{self, Item, Tier};
+use crate::learn::habit_ranker::{self, Item, Tier, View};
 use crate::learn::habits::rank_view;
 use crate::learn::{Code, Habits, Words};
 use crate::text::{Text, code_point_count};
@@ -27,13 +27,14 @@ fn item(at: usize, text: &[u16]) -> Item<usize> {
     i
 }
 
-/// `order`: [original] positions reordered under [here] after [prev], the user's own words next after those used
-/// there where [mine]; None where nothing is learned. Only the first [reach] (the 重码) may move.
+/// `order`: [original] positions reordered under [here] after [prev], the user's own words ([mine] among them,
+/// hand-added ones the learner has not; None for no such tier) next after those used there; None where nothing is
+/// learned. Only the first [reach] (the 重码) may move.
 pub fn order(
     h: &dyn Habits,
     here: &Code,
     prev: &[u16],
-    mine: bool,
+    mine: Option<&[Text]>,
     original: &[usize],
     reach: usize,
     own: &dyn Fn(usize) -> bool,
@@ -43,15 +44,32 @@ pub fn order(
         return None;
     }
     let ours = original[..reach].iter().copied().filter(|&at| own(at));
-    let outside: Vec<Item<usize>> =
-        original[..reach].iter().copied().filter(|&at| !own(at)).map(|at| item(at, &text(at))).collect();
-    let view = rank_view(h, false, mine, true);
-    // the outside words among themselves first, then all: used here, then the user's own, then the table's
+    let view = rank_view(h, false, mine.is_some(), true).with_added(mine.unwrap_or_default());
+    let imported = |at: usize| {
+        let mut i = item(at, &text(at));
+        i.imported = view.import_order(&i.words.text) >= 0;
+        // a table's code is the word's whole
+        i.spelt_out = true;
+        i
+    };
+    let outside: Vec<Item<usize>> = original[..reach].iter().copied().filter(|&at| !own(at)).map(imported).collect();
+    // the outside words among themselves first, then all: used here, then the user's own, imported, then the table's
     let mut items: Vec<Item<usize>> = ours.map(|at| item(at, &text(at))).collect();
-    items.extend(habit_ranker::rest(&outside, here, &view).iter().map(|r| item(*r.value(), &text(*r.value()))));
+    let mut first_imported = None;
+    for r in habit_ranker::rest(&outside, here, &view) {
+        let mut i = item(*r.value(), &text(*r.value()));
+        i.imported = r.tier == Tier::Imported;
+        i.spelt_out = true;
+        // where the table has none of its own an import may be the first as any other is
+        if i.imported && items.is_empty() {
+            i.imported = false;
+            first_imported = Some(i.value);
+        }
+        items.push(i);
+    }
     let all: Vec<(usize, Tier, i32)> = habit_ranker::rank(&items, here, prev, &view, false, false)
         .iter()
-        .map(|r| (*r.value(), r.tier, r.uses))
+        .map(|r| (*r.value(), if first_imported == Some(*r.value()) { Tier::Imported } else { r.tier }, r.uses))
         .collect();
     let mut placed = original.to_vec();
     for (k, r) in all.iter().enumerate() {

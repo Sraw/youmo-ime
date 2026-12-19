@@ -16,12 +16,12 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		买		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0
@@ -54,7 +54,7 @@ c		乲义
 c		乲乇		
 c		乲与		
 c		乲么		
-c		乲乊		
+c		乭i义		
 c		乲		
 c		乭		
 c		买		
@@ -67,7 +67,7 @@ c		乲义
 c		乲乇		
 c		乲与		
 c		乲么		
-c		乲乊		
+c		乭i义		
 c		乲		
 c		乭		
 c		买		
@@ -77,10 +77,10 @@ c		乬
 e	panel	ni hao n:0@8	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		乲义乴		
-c		乲义乲		
 c		乲义乭		
-c		乲乇乴		
+c		乲义乲		
 c		乲义买		
+c		乲乇乴		
 c		乲		
 c		乭		
 c		买		
@@ -93,7 +93,7 @@ c		乲义乲
 c		乲乇乲		
 c		乲么乲		
 c		乲与乲		
-c		乲乊乲		
+c		乭i义乲		
 c		乲		
 c		乭		
 c		买		
@@ -108,7 +108,7 @@ c		乲义乲
 c		乲乇乲		
 c		乲么乲		
 c		乲与乲		
-c		乲乊乲		
+c		乭i义乲		
 c		乲		
 c		乭		
 c		买		
@@ -122,7 +122,7 @@ c		乲义乲
 c		乲乇乲		
 c		乲么乲		
 c		乲与乲		
-c		乲乊乲		
+c		乭i义乲		
 c		乲		
 c		乭		
 c		买		
@@ -137,7 +137,7 @@ c		乲义乲
 c		乲乇乲		
 c		乲么乲		
 c		乲与乲		
-c		乲乊乲		
+c		乭i义乲		
 c		乲		
 c		乭		
 c		买		
@@ -154,12 +154,12 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		买		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0

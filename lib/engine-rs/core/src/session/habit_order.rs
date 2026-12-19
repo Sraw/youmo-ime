@@ -9,7 +9,7 @@ use super::{ById, Cand, cand, holds};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{DEFAULT_BEAM, Decoder, ToneAllows, UserWords};
 use crate::learn::habit_ranker::{self, FULL_USES, Item, Tier, View};
-use crate::learn::habits::{Kept, Spelled};
+use crate::learn::habits::{HAND, Kept, Spelled};
 use crate::learn::imported::spelled;
 use crate::learn::record::kinds;
 use crate::learn::spelled_form::SpelledForm;
@@ -22,8 +22,6 @@ use crate::util::LinkedMap;
 use std::collections::{BTreeMap, BTreeSet, HashMap, HashSet};
 use std::sync::Arc;
 
-// hand-added words go after formed ones, in list order
-const HAND: i64 = i64::MAX / 2;
 // the longest word a pinned sentence is split into
 const MAX_PIECE: usize = 8;
 // imported words added per level: a page
@@ -957,7 +955,19 @@ fn item(
     item.injected = injected;
     item.exact = imports && !imported && !letters && exact(cx, graph, c);
     item.alone = alone;
+    item.spelt_out = imported && spelt_out(cx, graph, c, readings);
+    item.length = c.text.chars().count();
     item
+}
+
+// whether the one word of [c] reads every syllable whole, as typed
+fn spelt_out(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Readings) -> bool {
+    let (word, end) = (c.words[0], c.ends[0]);
+    let r = readings.reading(graph.start, end, word, || spelt(cx, graph, graph.start, end, word));
+    r.is_some_and(|r| {
+        let whole = |&e: &usize| graph.kind(e) == Kind::Syllable && !graph.is_abbreviation(e);
+        r.exact && r.slips.is_empty() && r.edges.iter().all(whole)
+    })
 }
 
 /// `code`: what [graph]'s input from [from] to [end] is ranked, pinned and demoted under: its keys, or a glide's as

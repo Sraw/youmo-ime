@@ -356,9 +356,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "ksc",
-        usage: "<pinyin.data> <set.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,...] [--half <half>] [--tier low|medium|high --models <dir>] [--threads <n>] [--outcomes <out.tsv>]",
+        usage: "<pinyin.data> <set.tsv> [--scheme <scheme>] [--fuzzy all|<pair>,...] [--half <half>] [--tier low|medium|high --models <dir>] [--user] [--merged <source>] [--imports <list>] [--threads <n>] [--outcomes <out.tsv>]",
         operands: (2, 2),
-        options: "scheme fuzzy half tier models threads outcomes",
+        options: "scheme fuzzy half tier models user merged imports threads outcomes",
         run: learner::ksc,
     },
     Command {

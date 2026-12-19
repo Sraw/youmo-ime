@@ -11,7 +11,7 @@ use std::str::FromStr;
 use youmo_engine::pinyin::NineKeyLetters;
 
 /// Options that take no value.
-const FLAGS: [&str; 5] = ["gate", "stale", "first-char", "typed", "split"];
+const FLAGS: [&str; 6] = ["user", "gate", "stale", "first-char", "typed", "split"];
 
 /// The `--name value` options given.
 #[derive(Default)]

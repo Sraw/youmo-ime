@@ -6,56 +6,58 @@
 @uptime	1352
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 @uptime	1461
 e	engine-pinyin	1	0	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	2048
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 @uptime	2933
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乽	亰亁	亳乽	亰乿	亱乽	亰	亳
+c	亰乽	亰亁	亰乿	亳乽	亱乽	亰	亳
 e	engine-pinyin	0	101	1
 =		xi re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 @uptime	3592
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	4440
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿于	亰乿二	亰乿些	亳乿于	亱乿于	亰	亳
+c	亰乿于	亰乿二	亳乿于	亱乿于	亰乿些	亰	亳
 @uptime	4838
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 @uptime	4918
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿二乌	亰乿二乓	亰乿些乎	亰乿于乎	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿二乎	亰乿于乎	亰乿些乌	亰	亳
 ?words	ADDED
 e	engine-pinyin	6	0	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 @uptime	5067
 e	engine-pinyin	6	2	1
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 e	engine-pinyin	0	99	1
 =		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	东	丢	专	业	丞	丝	丛
@@ -85,16 +87,16 @@ e	engine-pinyin	6	0	1
 c	丑乸亿乔
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	7279
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	12290	1
-=	亰		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亸		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	97	1
 =		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	😀	😁	丅	下	丏
+c	丑	万	😀	😁	一	丅	下
 e	engine-pinyin	0	110	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	下	丌	丑	三	一乯	上	丐
@@ -104,91 +106,92 @@ e	engine-pinyin	0	106	1
 c	丌乓	丌乑	下乓	下乑	丌乗	下	丌
 e	engine-pinyin	0	105	1
 =		an ji	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	丌乓	丌乑	下乓	下乑	丌乎	下	丌
+c	丌乓	丌乑	下乓	下乑	丌乌	下	丌
 @uptime	7544
 e	engine-pinyin	0	97	1
 =		an jia	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	下乎	丌乎	丌乌	下乌	丌乓	下	丌
+c	下乌	丌乌	丌乎	下乎	三乌	下	丌
 e	engine-pinyin	0	110	1
 =		an jian	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
 c	丌乓	丌乑	下乓	下乑	上乓	下	丌
 @uptime	7655
 e	engine-pinyin	0	103	1
 =		a n jiang	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	一乯丂	丌乓乂	下乓乂	丌乑乂	丌乓丿	下	丌
+c	一乯丂	丌乓乂	丌乓乀	下乓乂	丌乑乂	下	丌
 @uptime	7891
 e	engine-pinyin	0	115	1
 =		a n jiang s	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	一乯丂亃	一乯丂于	一乯丂二	一乯丂丅	一乯丂予	下	丌
+c	一乯丂于	一乯丂亃	一乯丂予	丌乕于	一乯丂二	下	丌
 e	engine-pinyin	0	104	1
 =		a n jiang sh	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	一乯丂亃	一乯丂于	一乯丂二	一乯丂丅	一乯丂予	下	丌
+c	一乯丂于	一乯丂亃	一乯丂予	丌乕于	一乯丂二	下	丌
 e	engine-pinyin	0	105	1
 =		a n jiang shi	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	一乯丂二	一乯丂于	一乯丂些	丌乕于	丌乓丿二	下	丌
+c	一乯丂于	一乯丂二	丌乕于	丌乓乀于	下乕于	下	丌
 ?cand	engine-pinyin	1	4
-Q	一乯丂于		
-Q	一乯丂些		
+Q	一乯丂二		
 Q	丌乕于		
-Q	丌乓丿二		
+Q	丌乓乀于		
+Q	下乕于		
 e	engine-pinyin	5	0	1
 =		a n jiang shi	1	1	1	1	0	16	7	1		0	0	-1	0	0	-1	0	0
-c	三	一乯	上	不	一	七	丂
+c	三	一乯	上	不	一	七	丁
 @uptime	8151
 e	engine-pinyin	4	0	1
 =		a n jiang shi	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	一乯丂二	一乯丂于	一乯丂些	丌乕于	丌乓丿二	下	丌
+c	一乯丂于	一乯丂二	丌乕于	丌乓乀于	下乕于	下	丌
 e	engine-pinyin	6	0	1
-=	一乯丂二		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	一乯丂于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丳于
 @uptime	8387
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 @uptime	8997
 e	engine-pinyin	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	9849
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	101	1
 =		ge	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	丿	乀	举	乂	乁
+c	乀	丿	举	乂	乁
 e	engine-pinyin	0	106	1
 =		ge j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓	乀乑	丿乓	丿乑	乀乗	丿	乀
+c	乀乓	乀乑	丿乓	丿乑	乀乗	乀	丿
 @uptime	10247
 e	engine-pinyin	0	105	1
 =		ge ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓	乀乑	丿乓	丿乑	乀乎	丿	乀
+c	乀乓	乀乑	丿乓	丿乑	乀乌	乀	丿
 @uptime	10613
 e	engine-pinyin	0	97	1
 =		ge jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丿乎	乀乎	乀乌	丿乌	举乎	丿	乀
+c	乀乌	丿乌	乀乎	举乌	乂乌	乀	丿
 e	engine-pinyin	0	110	1
 =		ge jian	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓	乀乑	丿乓	丿乑	乂乓	丿	乀
+c	乀乓	乀乑	丿乓	丿乑	乂乓	乀	丿
 @uptime	11196
 e	engine-pinyin	0	109	1
 =		ge jian m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓下	乀乓乨	丿乓下	丿乓乨	乀乓乧	丿	乀
+c	乀乓乧	乀乓下	乀乓乨	乀乑乧	乀乑下	乀	丿
 e	engine-pinyin	0	101	1
 =		ge jian me	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓乨	丿乓乨	乀乑乨	丿乑乨	乂乓乨	丿	乀
+c	乀乓乨	乀乑乨	丿乓乨	丿乑乨	乀乓乪	乀	丿
 e	engine-pinyin	0	110	1
 =		ge jian men	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓乨	丿乓乨	乀乑乨	丿乑乨	乂乓乨	丿	乀
+c	乀乓乨	乀乑乨	丿乓乨	丿乑乨	乀乓乪	乀	丿
 @uptime	12067
 e	engine-pinyin	0	109	1
 =		ge jian men m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓乨下	乀乓乨乨	丿乓乨下	丿乓乨乨	乀乓乨乧	丿	乀
+c	乀乓乨乧	乀乓乨下	乀乓乨乨	乀乑乨乧	乀乑乨下	乀	丿
 @uptime	12764
 e	engine-pinyin	0	101	1
 =		ge jian men me	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓乨乨	丿乓乨乨	乀乑乨乨	丿乑乨乨	乂乓乨乨	丿	乀
+c	乀乓乨乨	乀乑乨乨	丿乓乨乨	丿乑乨乨	乀乓乨乪	乀	丿
 e	engine-pinyin	0	110	1
 =		ge jian men men	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乀乓乨乨	丿乓乨乨	乀乑乨乨	丿乑乨乨	乂乓乨乨	丿	乀
+c	乀乓乨乨	乀乑乨乨	丿乓乨乨	丿乑乨乨	乀乓乨乪	乀	丿
 @uptime	13652
 e	engine-pinyin	0	32	1
 =	乀乓乨乨		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
@@ -197,21 +200,21 @@ L	Listed	0
 @uptime	14135
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	14605
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖
 e	engine-pinyin	0	106	1
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 @uptime	15094
 e	engine-pinyin	0	105	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 @uptime	15908
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -219,7 +222,7 @@ c	乖乖	乖
 @uptime	16674
 e	engine-pinyin	0	100	1
 =		jie jie d	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 e	engine-pinyin	0	97	1
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖丘	乖乖严	乖乖两	乖乖丣	乖
@@ -234,23 +237,22 @@ c	亽乣亣丹
 @uptime	17938
 e	engine-pinyin	0	120	0
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	0
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 @uptime	18844
 e	engine-pinyin	6	0	1
-=	亰		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
-c	乩九	主	亣	乨
+=	亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	19035
 e	engine-pinyin	18	0	1
-=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亰乽	亰亁	亰乿	亰业	亰三	亰	亳
@@ -260,90 +262,91 @@ c	亰乿	亰业	亰三	亰亁	亰亀	亰	亳
 @uptime	19782
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亳业	亰	亳
+c	亰乿	亰业	亳乿	亱乿	亳业	亰	亳
 @uptime	20293
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	20381
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	20528
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二	亰乿于	亰乿些	亰乿一	亰乿亚	亰	亳
+c	亰乿于	亰乿二	亰乿些	亰乿亚	亰乿五	亰	亳
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿二乗	亰乿些乓	亰乿于乓	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿二乗	亰	亳
 @uptime	21278
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 @uptime	21628
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿于乎	亰乿二乌	亰乿些乎	亰乿二乓	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿些乌	亰乿二乎	亰乿亚乌	亰	亳
 e	engine-pinyin	6	0	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 ?counts
 Q	0	1	0
 @uptime	22510
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	22803
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亰乽	亰亁	亰乿	亰业	亰三	亰	亳
 e	engine-pinyin	0	101	1
 =		xi re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亰亁	亰亀	亰	亳
+c	亰乿	亰业	亰三	亰亁	亳乿	亰	亳
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亳业	亰	亳
+c	亰乿	亰业	亳乿	亱乿	亳业	亰	亳
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	23047
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二	亰乿于	亰乿些	亰乿一	亰乿亚	亰	亳
+c	亰乿于	亰乿二	亰乿些	亰乿亚	亰乿五	亰	亳
 @uptime	23865
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿二乗	亰乿些乓	亰乿于乓	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿二乗	亰
 @uptime	24302
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿于乎	亰乿二乌	亰乿些乎	亰乿二乓	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿些乌	亰乿二乎	亰乿亚乌	亰	亳
 ?offers	engine-pinyin	5
 Q	FORGET,PIN,BLOCK,DEMOTE
 @uptime	25172
 e	engine-pinyin	0	65292	1
-=	亰乿二乎		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 @uptime	25579
 e	engine-pinyin	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丐	仅	仄	丗
+c	仇	仈	丐	仆	仄	仅	丗
 @uptime	25670
 e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乵	丁	丐
+c	仇	仈	仆	仇乵	丗	丁	丐
 @uptime	26008
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -351,33 +354,33 @@ c	仇	仈	👍	仆	丗	丁
 pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	👍	仆	丗	丁
 @uptime	26161
 e	engine-pinyin	0	97	1
 =		zhong a	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇丂	仈丂	仈丑	仇丑	仈一	仇	仈
+c	仇丂	仇丑	仈丂	仇万	仇一	仇	仈
 @uptime	26783
 e	engine-pinyin	0	110	1
 =		zhong an	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仈下	仇下	仆下	仈丌	仇丌	仇	仈
+c	仇下	仈下	仇丌	仆下	仈丌	仇	仈
 e	engine-pinyin	0	114	1
 =		zhong an r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仈丌乽	仈丌亁	仇丌乽	仈下乽	仇丌亁	仇	仈
+c	仇丌乽	仇丌亁	仇下乽	仈丌乽	仇下亁	仇	仈
 e	engine-pinyin	0	101	1
 =		zhong an re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仈丌乿	仇丌乿	仈丌业	仈丌三	仈下乿	仇	仈
+c	仇丌乿	仇下乿	仈丌乿	仈下乿	仇丌业	仇	仈
 @uptime	26845
 e	engine-pinyin	0	110	1
 =		zhong an ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仈下乿	仈下业	仇下乿	仇下业	仆下乿	仇	仈
+c	仇下乿	仈下乿	仇下业	仇丌乿	仈下业	仇	仈
 !list	PINS
 L	Listed	0
 e	engine-pinyin	6	0	1
-=	仈下乿		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+=	仇下乿		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	二
 e	engine-pinyin	6	0	1
 =	二		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	乎
+c	乌
 e	engine-pinyin	0	99	1
 =		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	东	丢	专	业	丞	丝	丛
@@ -426,14 +429,14 @@ c	亦	交	亩	亥	产	亨
 @uptime	31814
 e	engine-pinyin	0	97	1
 =		ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	产
+c	亦	交	亩	亨	亥	产
 @uptime	32409
 e	engine-pinyin	0	32	1
 =	亦		0	0	0	1	1	4	0	1		0	0	-1	0	1	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	丘	丣	严	两
@@ -446,10 +449,10 @@ e	engine-pinyin	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 @uptime	33276
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -462,31 +465,32 @@ e	engine-pinyin	0	110	1
 c	亰乿	亰业	亳乿	亱乿	亳业	亰	亳
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	33541
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二	亰乿于	亰乿些	亰乿一	亰乿亚	亰	亳
+c	亰乿于	亰乿二	亰乿些	亰乿亚	亰乿五	亰	亳
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿些乓	亰乿二乗	亰乿于乓	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰
 @uptime	33659
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿于乎	亰乿二乌	亰乿些乎	亰乿二乓	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿些乌	亰乿二乎	亰乿亚乌	亰	亳
 @uptime	34002
 e	engine-pinyin	5	0	1
 =		xi ren shi jia	1	1	0	1	0	10	7	1		0	0	-1	0	0	-1	0	0
 c	亱	亲	且
 @uptime	34268
 e	engine-pinyin	6	0	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 @uptime	35104
 e	engine-pinyin	0	99	1
 =		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -508,67 +512,67 @@ c	业	丛	东
 @uptime	36794
 e	engine-pinyin	0	122	1
 =		chang z	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇	业仈	业仆	业𠜎	业丐	业	丛
+c	业仇	业仈	业丐	业仁	业仆	业	丛
 @uptime	36937
 e	engine-pinyin	0	104	1
 =		chang zh	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇	业仈	业仆	业丐	业仅	业	丛
+c	业仇	业仈	业丐	业仆	业仄	业	丛
 @uptime	37593
 e	engine-pinyin	1	0	1
 =		chang z	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇	业仈	业仆	业𠜎	业丐	业	丛
+c	业仇	业仈	业丐	业仁	业仆	业	丛
 e	engine-pinyin	0	104	1
 =		chang zh	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇	业仈	业仆	业丐	业仅	业	丛
+c	业仇	业仈	业丐	业仆	业仄	业	丛
 @uptime	38021
 e	engine-pinyin	0	111	1
 =		chang zho	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇	业仈	业仆	业丗	业仈乵	业	丛
+c	业仇	业仈	业仆	业仇乵	业丗	业	丛
 e	engine-pinyin	0	110	1
 =		chang zhon	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	业仇	业仈	业仆	业丗	丛仇	业	丛
 pm	6-9
 e	engine-pinyin	0	103	1
 =		chang zhong	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仈	业仇	业仆	业丗	丛仈	业	丛
+c	业仇	业仈	业仆	业丗	丛仇	业	丛
 @uptime	38547
 e	engine-pinyin	0	120	1
 =		chang zhong x	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仈亸	业仇亸	业仈亶	业仈亳	业仆亸	业	丛
+c	业仇亸	业仈亸	业仇亶	业仆亸	业仇亳	业	丛
 e	engine-pinyin	1	0	1
 =		chang zhong	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仈	业仇	业仆	业丗	丛仈	业	丛
+c	业仇	业仈	业仆	业丗	丛仇	业	丛
 e	engine-pinyin	0	120	1
 =		chang zhong x	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仈亸	业仇亸	业仈亶	业仈亳	业仆亸	业	丛
+c	业仇亸	业仈亸	业仇亶	业仆亸	业仇亳	业	丛
 @uptime	38913
 e	engine-pinyin	0	105	1
 =		chang zhong xi	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇亰	业仈亰	业仆亰	业仈亸	业仇亸	业	丛
+c	业仇亰	业仈亰	业仇亸	业仈亸	业仆亰	业	丛
 e	engine-pinyin	0	106	1
 =		chang zhong xi j	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇亰乓	业仈亰乓	业仇亰乑	业仈亰乑	业仇亰乗	业	丛
+c	业仇亰乓	业仇亰乑	业仈亰乓	业仈亰乑	业仇亰乗	业	丛
 @uptime	39630
 e	engine-pinyin	0	105	1
 =		chang zhong xi ji	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇亰乓	业仈亰乓	业仇亰乑	业仈亰乑	业仆亰乓	业	丛
+c	业仇亰乓	业仇亰乑	业仈亰乓	业仈亰乑	业仇亰乌	业	丛
 e	engine-pinyin	0	97	1
 =		chang zhong xi jia	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	业仇亰乎	业仈亰乎	业仆亰乎	业仇亰乌	业仈亰乌	业	丛
+c	业仇亰乌	业仈亰乌	业仆亰乌	业仇亳乌	业仇亰乎	业	丛
 @uptime	40244
 e	engine-pinyin	0	12290	1
-=	业仇亰乎		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	业仇亰乌		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 @uptime	40798
 e	engine-pinyin	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丐	仅	仄	丗
+c	仇	仈	丐	仆	仄	仅	丗
 @uptime	41575
 e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乵	丁	丐
+c	仇	仈	仆	仇乵	丗	丁	丐
 @uptime	42403
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -577,33 +581,33 @@ pm	0-3
 @uptime	43233
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	仆	丗	仇乂	丁
 e	engine-pinyin	14	0	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	0	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	仆	丗	仇乂	丁
 @context	engine-pinyin	on	亯丒丕丰	s	-
 Q	0
 e	engine-pinyin	0	106	1
 =		j zhong	0	0	1	1	0	20	0	1		0	0	1	0	0	-1	0	0
-c	乓仇	乓仈	乑仇	乑仈	乓仆	乓	乑
+c	乓仇	乑仇	乓仈	乌仇	乑仈	乓	乑
 @uptime	43743
 e	engine-pinyin	0	105	1
 =		ji zhong	0	0	0	1	0	5	0	1		0	0	2	0	0	-1	0	0
-c	ji仇	ji仈	ji仆	ji丗	ji仈乂
+c	ji仇	ji仈	ji仆	ji丗	ji仇乂
 e	engine-pinyin	0	97	1
 =		jia zhong	0	0	1	1	0	10	0	1		0	0	3	0	0	-1	0	0
-c	乌仇	乌仈	乎仇	乎仈	乌仆	乎	乌
+c	乌仇	乌仈	乎仇	乌仆	乌丗	乌	乎
 @uptime	43872
 e	engine-pinyin	0	110	1
 =		jian zhong	0	0	1	1	0	14	0	1		0	0	4	0	0	-1	0	0
-c	乓仇	乓仈	乑仇	乑仈	乓仆	乓	乑
+c	乓仇	乑仇	乓仈	乑仈	乓仆	乓	乑
 e	engine-pinyin	0	108	1
 =		jian l zhong	0	0	1	1	0	15	0	1		0	0	6	0	0	-1	0	0
-c	乓世仇	乓世仈	乑世仇	乑世仈	乒乡仇	乒乡	乓
+c	乓世仇	乑世仇	乒乡仇	乓世仈	乑世仈	乒乡	乓
 @uptime	44588
 e	engine-pinyin	0	101	1
 =		jian le zhong	0	0	1	1	0	14	0	1		0	0	7	0	0	-1	0	0
-c	乓世仇	乓世仈	乑世仇	乑世仈	乓世仆	乓	乑
+c	乓世仇	乑世仇	乓世仈	乑世仈	乓丒仇	乓	乑
 @uptime	45471
 e	engine-pinyin	6	0	1
 =	乓世仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -614,15 +618,15 @@ c	丨	专亃乨仉
 @uptime	45919
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 @uptime	46166
 e	engine-pinyin	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丐	仅	仄	丗
+c	仇	仈	丐	仆	仄	仅	丗
 @uptime	46847
 e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乵	丁	丐
+c	仇	仈	仆	仇乵	丗	丁	丐
 @uptime	46926
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -631,10 +635,10 @@ pm	0-3
 @uptime	47099
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	仆	丗	仇乂	丁
 e	engine-pinyin	14	-1	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	0	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	仆	丗	仇乂	丁
 @uptime	47706
 e	engine-pinyin	6	0	1
 =	仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -642,46 +646,46 @@ c	乲乢乄
 @uptime	48552
 e	engine-pinyin	0	97	1
 =		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	😀	😁	丅	下	丏
+c	丑	万	😀	😁	一	丅	下
 e	engine-pinyin	0	110	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	下	一乯	丌	丑	三	上	丐
 @uptime	49429
 e	engine-pinyin	0	103	1
-=		ang	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	丑	丐	丏	上	与	三乄	下
+=		ang	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
+c	丑	丐	丏	上	下乂	与	三乄
 e	engine-pinyin	0	117	1
 =		an gu	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	三乄	丂买乃	丌乄	下乄	一买乃	丑	丐
+c	下乄	丂买乃	一买乃	三乄	丌乄	丑	丐
 @uptime	49560
 e	engine-pinyin	0	111	1
 =		an guo	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	三乄	丂买乃	丌乄	下乄	一买乃	丑	丐
+c	下乄	丂买乃	一买乃	三乄	丌乄	丑	丐
 @uptime	50465
 e	engine-pinyin	0	103	1
 =		a n guo g	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	丂买乃乂	一买乃乂	三乄乂	丂买乃丿	丌乄乂	三乄	丑
+c	丂买乃乂	一买乃乂	丂买乃乀	下乃乂	下乄乂	三乄	丑
 e	engine-pinyin	0	101	1
 =		an guo ge	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀	丂买乃乀	丌乄乀	一买乃乀	下乄乀	三乄	丑
+c	下乄乀	丂买乃乀	一买乃乀	三乄乀	丌乄乀	三乄	丑
 e	engine-pinyin	0	109	1
 =		an guo ge m	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀下	三乄乀乨	丂买乃乀下	丂买乃乀乨	丌乄乀下	三乄	丑
+c	下乄乀乧	丂买乃乀乧	下乄乀下	下乄乀乨	一买乃乀乧	三乄	丑
 e	engine-pinyin	0	101	1
 =		an guo ge me	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀乨	丂买乃乀乨	丌乄乀乨	一买乃乀乨	下乄乀乨	三乄	丑
+c	下乄乀乨	丂买乃乀乨	一买乃乀乨	三乄乀乨	丌乄乀乨	三乄	丑
 @uptime	51079
 e	engine-pinyin	0	110	1
 =		an guo ge men	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀乨	丂买乃乀乨	丌乄乀乨	一买乃乀乨	下乄乀乨	三乄	丑
+c	下乄乀乨	丂买乃乀乨	一买乃乀乨	三乄乀乨	丌乄乀乨	三乄	丑
 e	engine-pinyin	6	0	1
-=	三乄乀乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	下乄乀乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	51768
 e	engine-pinyin	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 @uptime	52104
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -694,11 +698,11 @@ Q	0
 @uptime	52971
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	53778
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 @uptime	54103
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -706,17 +710,17 @@ c	乖
 @uptime	54568
 e	engine-pinyin	0	106	1
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 e	engine-pinyin	0	105	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 @uptime	54893
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 e	engine-pinyin	0	100	1
 =		jie jie d	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 e	engine-pinyin	0	97	1
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖丘	乖乖丣	乖乖严	乖乖两	乖
@@ -726,7 +730,7 @@ e	engine-pinyin	6	0	1
 @uptime	55727
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 @uptime	56475
 e	engine-pinyin	0	117	1
 =		gu	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
@@ -739,8 +743,8 @@ Q	乃
 Q	乆		
 Q	久		
 !menu	engine-pinyin	0	*
-L	Menu	乄	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
-W	DICTIONARY	0	qp	guo		0	0
+L	Menu	乄	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
+W	USED	1	qp	guo		0	0
 @uptime	56645
 e	engine-pinyin	6	0	1
 =	乄		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -749,13 +753,13 @@ c	乳享乻乡
 @uptime	56931
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丐	仅	仄	丗
+c	仇	仈	丐	仆	仄	仅	丗
 e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乵	丁	丐
+c	仇	仈	仆	仇乵	丗	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	👍	仆	丗	丁
@@ -765,8 +769,8 @@ e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	仆	丗	仇乂	丁
 !menu	engine-pinyin	1	*
-L	Menu	仈	DICTIONARY	DELETE,BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
-W	USED	1	qp	zhong		0	0
+L	Menu	仈	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
+W	DICTIONARY	0	qp	zhong		0	0
 e	engine-pinyin	6	0	1
 =	仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乲乢乄
@@ -774,77 +778,78 @@ c	乲乢乄
 Q	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	57335
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	97	1
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乎	乌	乓	乑	乍	乏	乐
+c	乌	乎	乓	乑	乍	乏	乐
 @uptime	57806
 e	engine-pinyin	0	103	1
 =		jia g	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乌乂	乎乂	乌丿	乎丿	乌乀	乕	丂
+c	乌乂	乌乀	乌丿	乌乄	乎乂	乕	丂
 @uptime	58063
 e	engine-pinyin	0	101	1
 =		jia ge	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乎乀	乌乀	乌丿	乎丿	乍乀	乎	乌
+c	乌乀	乌丿	乎乀	乌举	乌乂	乌	乎
 @uptime	58802
 e	engine-pinyin	6	2	1
-=	乌丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乎乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	58901
 e	engine-pinyin	0	120	0
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	59391
 e	engine-pinyin	0	105	0
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	114	0
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亰乽	亰亁	亰乿	亰业	亰三	亰	亳
 e	engine-pinyin	0	101	0
 =		xi re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亰亁	亰亀	亰	亳
+c	亰乿	亰业	亰三	亰亁	亳乿	亰	亳
 @uptime	59984
 e	engine-pinyin	0	110	0
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亳业	亰	亳
+c	亰乿	亰业	亳乿	亱乿	亳业	亰	亳
 @uptime	60203
 e	engine-pinyin	0	115	0
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	104	0
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	60438
 e	engine-pinyin	0	105	0
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二	亰乿于	亰乿些	亰乿一	亰乿亚	亰	亳
+c	亰乿于	亰乿二	亰乿些	亰乿亚	亰乿五	亰	亳
 @uptime	60757
 e	engine-pinyin	0	106	0
 =		xi ren shi j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿二乗	亰乿些乓	亰乿于乓	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿二乗	亰
 @uptime	61580
 e	engine-pinyin	0	105	0
 =		xi ren shi ji	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰
 @uptime	62323
 e	engine-pinyin	0	97	0
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿于乎	亰乿二乌	亰乿些乎	亰乿二乓	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿些乌	亰乿二乎	亰乿亚乌	亰	亳
 ?offers	engine-pinyin	0
 Q	
 !pin	engine-pinyin	0	不
 L	Unavailable
 @uptime	62651
 e	engine-pinyin	6	0	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 @at	1765000060000
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	117	1
 =		gu	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	乄	乃	乆	久
@@ -860,22 +865,22 @@ e	engine-pinyin	0	111	1
 c	乄	乃	乆	久
 e	engine-pinyin	0	99	1
 =		guo c	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乄东	乄丢	乄专	乄业	乄丞	乄	乃
+c	乄东	乄丢	乃东	乄专	乃丢	乄	乃
 @uptime	64367
 e	engine-pinyin	0	104	1
 =		guo ch	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乄东	乄东乊	乄丢	乄专	乄业	乄	乃
+c	乄东	乄东乊	乄丢	乃东	乄专	乄	乃
 e	engine-pinyin	0	97	1
 =		guo cha	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乄业	乄丛	乃业	乄东	乃丛	乄	乃
+c	乄业	乄丛	乃业	乃丛	乄东	乄	乃
 @uptime	64587
 e	engine-pinyin	0	110	1
 =		guo chan	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乄业	乄丛	乃业	乄东	乃丛	乄	乃
+c	乄业	乄丛	乃业	乃丛	乄东	乄	乃
 @uptime	65000
 e	engine-pinyin	0	103	1
 =		guo chang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乄业	乄丛	乃业	乄东	乆业	乄	乃
+c	乄业	乃业	乄丛	乆业	乃丛	乄	乃
 @uptime	65361
 e	engine-pinyin	6	0	1
 =	乄业		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -883,23 +888,23 @@ c	丑乸亿乔
 @uptime	65397
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	66103
 e	engine-pinyin	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	97	1
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乎	乌	乓	乑	乍	乏	乐
+c	乌	乎	乓	乑	乍	乏	乐
 @uptime	66846
 e	engine-pinyin	0	110	1
 =		jian	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乔	乒	乌乴	乕	丂
+c	乓	乑	乌乴	乔	乒	乕	丂
 ?offers	engine-pinyin	4
 Q	PIN,BLOCK,DEMOTE
 @uptime	67345
@@ -912,10 +917,10 @@ c	乕	乳
 @uptime	67582
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乕	乓	乑	乗	乎	乌	乒
+c	乕	乓	乑	乗	乌	乎	乒
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乕	乓	乑	乎	乌	乖	乔
+c	乕	乓	乑	乌	乎	乖	乔
 @uptime	68047
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -923,17 +928,17 @@ c	乖
 @uptime	68935
 e	engine-pinyin	0	106	1
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 e	engine-pinyin	0	105	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 @uptime	69092
 e	engine-pinyin	0	100	1
 =		jie jie d	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 e	engine-pinyin	0	97	1
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖丘	乖乖丣	乖乖严	乖乖两	乖
@@ -944,10 +949,10 @@ c	亽乣亣丹
 @uptime	69923
 e	engine-pinyin	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	117	1
 =		shu	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亟	亢	丙	亣	亠	亞	亡
@@ -963,7 +968,7 @@ e	engine-pinyin	6	0	1
 @uptime	70973
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 @uptime	71790
 e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
@@ -971,7 +976,7 @@ c	丘	丣	严	两
 @uptime	72591
 e	engine-pinyin	0	120	1
 =		da x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丣亱	丘亸	丘亶	丘亳	丘亹	丘	丣
+c	丣亱	丘亸	丘亶	丘亳	丘亵	丘	丣
 e	engine-pinyin	0	105	1
 =		da xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丣亱	丘亰	丘亸	丘亳	丘亶	丘	丣
@@ -981,11 +986,11 @@ e	engine-pinyin	6	0	1
 c	乡丞仉乓
 e	engine-pinyin	0	120	0
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	73102
 e	engine-pinyin	0	105	0
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 @uptime	73195
 e	engine-pinyin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -993,7 +998,7 @@ e	engine-pinyin	3	0	1
 @uptime	73805
 e	engine-pinyin	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	下	乨	乧	乥	书	乪	乩
+c	乧	下	乨	乥	书	乪	乤
 @uptime	74529
 e	engine-pinyin	0	101	1
 =		me	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -1010,28 +1015,28 @@ e	engine-pinyin	6	0	1
 =	乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	75821
 e	engine-pinyin	0	105	0
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	101	0
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖
 e	engine-pinyin	0	106	0
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 @uptime	76006
 e	engine-pinyin	0	105	0
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 @uptime	76568
 e	engine-pinyin	0	101	0
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 e	engine-pinyin	0	100	0
 =		jie jie d	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丣	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丣	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 @uptime	77018
 e	engine-pinyin	0	97	0
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -1041,44 +1046,44 @@ e	engine-pinyin	3	0	1
 @uptime	77615
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	77701
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	97	1
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乎	乌	乓	乑	乍	乏	乐
+c	乌	乎	乓	乑	乍	乏	乐
 e	engine-pinyin	0	110	1
 =		jian	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乔	乒	乌乴	乕	丂
+c	乓	乑	乔	乌乴	乒	乕	丂
 @uptime	78371
 e	engine-pinyin	0	114	1
 =		jian r	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乓乽	乓亁	乑乽	乑亁	乓乿	乓	乑
+c	乓乽	乓亁	乑乽	乓乿	乑亁	乓	乑
 @uptime	78992
 e	engine-pinyin	0	101	1
 =		jian re	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乓乿	乓业	乓三	乑乿	乑业	乓	乑
+c	乓乿	乑乿	乓业	乓三	乑业	乓	乑
 @uptime	79324
 e	engine-pinyin	0	110	1
 =		jian ren	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑业	乓业	乑乿	乓乿	乓三	乓	乑
+c	乑乿	乓乿	乑业	乓业	乓三	乓	乑
 @uptime	79551
 e	engine-pinyin	1	0	1
 =		jian re	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乓乿	乓业	乓三	乑乿	乑业	乓	乑
+c	乓乿	乑乿	乓业	乓三	乑业	乓	乑
 @uptime	80238
 e	engine-pinyin	0	110	1
 =		jian ren	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑业	乓业	乑乿	乓乿	乓三	乓	乑
+c	乑乿	乓乿	乑业	乓业	乓三	乓	乑
 @uptime	80935
 e	engine-pinyin	0	99	1
 =		jian ren c	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑乿东	乓乿东	乑乿丢	乑业东	乓乿丢	乓	乑
+c	乑乿东	乓乿东	乑乿丢	乓乿丢	乑乿专	乓	乑
 e	engine-pinyin	0	104	1
 =		jian ren c h	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乓乿丝乊	乑乿丝乊	乑乿东	乓乿东	乑乿东乊	乓	乑
+c	乓乿丝乊	乑乿东	乓乿东	乑乿丝乊	乑乿东乊	乓	乑
 @uptime	81782
 e	engine-pinyin	0	97	1
 =		jian ren cha	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
@@ -1089,17 +1094,17 @@ c	乑乿业	乓乿业	乑乿丛	乓乿丛	乑业业	乓	乑
 @uptime	82605
 e	engine-pinyin	0	103	1
 =		jian ren chang	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑业业	乑乿业	乓业业	乓乿业	乓三业	乓	乑
+c	乑乿业	乓乿业	乑业业	乓业业	乓三业	乓	乑
 @uptime	83185
 e	engine-pinyin	0	106	1
 =		jian ren chang j	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑业业乓	乑乿业乓	乓业业乓	乓乿业乓	乑业业乑	乓	乑
+c	乑乿业乓	乓乿业乓	乑乿业乑	乓乿业乑	乑业业乓	乓	乑
 e	engine-pinyin	0	105	1
 =		jian ren chang ji	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑业业乓	乑乿业乓	乓业业乓	乓乿业乓	乑业业乑	乓	乑
+c	乑乿业乓	乓乿业乓	乑乿业乑	乓乿业乑	乑业业乓	乓	乑
 e	engine-pinyin	0	97	1
 =		jian ren chang jia	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乑业业乎	乑乿业乎	乓业业乎	乓乿业乎	乑业业乌	乓	乑
+c	乑乿业乌	乓乿业乌	乑业业乌	乓业业乌	乑乿丛乌	乓	乑
 @uptime	83291
 e	engine-pinyin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1108,14 +1113,14 @@ e	engine-pinyin	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	下	乨	乧	乥	书	乪	乩
+c	乧	下	乨	乥	书	乪	乤
 @uptime	84497
 e	engine-pinyin	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	85279
 e	engine-pinyin	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	下	乨	乧	乥	书	乪	乩
+c	乧	下	乨	乥	书	乪	乤
 e	engine-pinyin	0	101	1
 =		me	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乣丼	乣
@@ -1128,38 +1133,38 @@ e	engine-pinyin	6	0	1
 @uptime	86873
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	丘	丣	严	两
 e	engine-pinyin	0	109	1
 =		da m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘下	丘乨	丘乧	丘乥	丘书	丘	丣
+c	丘乧	丘下	丘乨	丘乥	丘书	丘	丣
 e	engine-pinyin	0	101	1
 =		da me	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨	丘乪	两乨	丘乩	严乨	丘	丣
+c	丘乨	丘乪	两乨	严乨	丘乩	丘	丣
 e	engine-pinyin	0	110	1
 =		da men	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨	丘乪	两乨	严乨	丣乨	丘	丣
+c	丘乨	丘乪	严乨	两乨	丣乨	丘	丣
 e	engine-pinyin	0	110	1
 =		da men n	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨乴	丘乨乲	丘乨乭	丘乨买	两乨乴	丘	丣
+c	丘乨乴	丘乨乭	丘乨乲	丘乨买	严乨乴	丘	丣
 e	engine-pinyin	0	105	1
 =		da men ni	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨乲	两乨乲	严乨乲	丣乨乲	丘乪乲	丘	丣
+c	丘乨乲	严乨乲	两乨乲	丘乪乲	丣乨乲	丘	丣
 ?words	LEARNED
-Q	亰乿二乎	xi ren shi jia	0	20428	1	1
+Q	亰乿二乌	xi ren shi jia	0	20428	1	1
 Q	乖乖丣	jie jie da	0	20428	1	2
 e	engine-pinyin	6	0	1
 =	丘乨乲		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	87648
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	88458
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亰乽	亰亁	亰乿	亰业	亰三	亰	亳
@@ -1168,54 +1173,55 @@ e	engine-pinyin	0	101	1
 c	亰乿	亰业	亰三	亰亁	亰亀	亰	亳
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亳业	亰三	亱业	亰	亳
+c	亰乿	亰业	亳乿	亱乿	亳业	亰	亳
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	89224
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	90044
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二	亰乿于	亰乿些	亰乿一	亰乿亚	亰	亳
+c	亰乿于	亰乿二	亰乿些	亰乿亚	亰乿五	亰	亳
 e	engine-pinyin	1	0	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二	亰乿于	亰乿些	亰乿一	亰乿亚	亰	亳
+c	亰乿于	亰乿二	亰乿些	亰乿亚	亰乿五	亰	亳
 @uptime	90604
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿二乗	亰乿些乓	亰乿于乓	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿二乗	亰
 @uptime	91181
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乎	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰
+c	亰乿二乓	亰乿二乌	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿于乎	亰乿二乌	亰乿些乎	亰乿二乓	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿些乌	亰乿二乎	亰乿亚乌	亰	亳
 ?offers	engine-pinyin	0
 Q	FORGET,PIN,BLOCK,DEMOTE
 e	engine-pinyin	6	0	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 @uptime	91754
 e	engine-pinyin	18	0	1
-=			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	92358
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 ?words	BLOCKED
 @uptime	92966
 e	engine-pinyin	1	0	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	93442
@@ -1236,78 +1242,78 @@ e	engine-pinyin	1	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 @uptime	95697
 e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 @uptime	96574
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	一	亚
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 @uptime	96828
 e	engine-pinyin	0	116	1
 =		shi t	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦	二交	些亦	于亦	一亦	于	二
+c	二亦	于亦	些亦	一亦	二交	于	二
 @uptime	97481
 e	engine-pinyin	1	0	1
-=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	一	亚
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 @uptime	97576
 e	engine-pinyin	0	116	1
 =		shi t	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦	二交	些亦	于亦	一亦	于	二
+c	二亦	于亦	些亦	一亦	二交	于	二
 e	engine-pinyin	0	97	1
 =		shi ta	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
 c	二亦	于亦	些亦	一亦	亍亦	于	二
 e	engine-pinyin	0	115	1
 =		shi ta s	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦亄	二亦亃	二亦于	二亦二	于亦亄	于	二
+c	二亦于	二亦亄	于亦于	于亦亄	二亦亃	于	二
 @uptime	97839
 e	engine-pinyin	0	104	1
 =		shi ta sh	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦亄	二亦亃	二亦于	二亦二	于亦亄	于	二
+c	二亦于	二亦亄	于亦于	于亦亄	二亦亃	于	二
 e	engine-pinyin	0	105	1
 =		shi ta shi	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦于	二亦二	于亦于	二亦些	些亦于	于	二
+c	二亦于	于亦于	二亦二	些亦于	于亦二	于	二
 e	engine-pinyin	0	114	1
 =		shi ta shi r	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦二乽	二亦二亁	于亦二乽	二亦些乽	些亦二乽	于	二
+c	二亦二乽	二亦二亁	于亦二乽	二亦于乽	于亦二亁	于	二
 @uptime	98568
 e	engine-pinyin	0	101	1
 =		shi ta shi re	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦二乿	二亦二业	二亦二三	于亦二乿	二亦些乿	于	二
+c	二亦二乿	于亦二乿	二亦于乿	于亦于乿	二亦些乿	于	二
 @uptime	98757
 e	engine-pinyin	0	110	1
 =		shi ta shi ren	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦于业	二亦于乿	二亦二业	二亦二乿	于亦于业	于	二
+c	二亦于乿	于亦于乿	二亦于业	于亦于业	二亦二乿	于	二
 ?cand	engine-pinyin	0	5
-Q	二亦于业		
 Q	二亦于乿		
-Q	二亦二业		
-Q	二亦二乿		
+Q	于亦于乿		
+Q	二亦于业		
 Q	于亦于业		
+Q	二亦二乿		
 @uptime	99116
 e	engine-pinyin	5	0	1
 =		shi ta shi ren	1	1	1	1	0	31	7	1		0	0	-1	0	0	-1	0	0
-c	些	一	亚	亏	五	亍	亓
+c	些	亚	五	一	亏	万	亍
 @uptime	99700
 e	engine-pinyin	4	0	1
 =		shi ta shi ren	0	0	1	1	0	31	0	1		0	0	-1	0	0	-1	0	0
-c	二亦于业	二亦于乿	二亦二业	二亦二乿	于亦于业	于	二
+c	二亦于乿	于亦于乿	二亦于业	于亦于业	二亦二乿	于	二
 e	engine-pinyin	6	4	1
-=	于亦于业		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	丑乸亿乔
+=	二亦二乿		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	二
 e	engine-pinyin	18	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	100361
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	101147
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 @uptime	101723
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -1327,38 +1333,38 @@ Q	中间	zhong jian	0	-2147483648	-2147483648	1
 ?counts
 Q	0	2	0
 ?words	LEARNED
-Q	亰乿二乎	xi ren shi jia	0	20429	0	1
+Q	亰乿二乌	xi ren shi jia	0	20429	0	1
 Q	乖乖丣	jie jie da	0	20428	1	2
 !habits	off
 L	Done	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖
 e	engine-pinyin	0	106	1
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 e	engine-pinyin	0	105	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 e	engine-pinyin	1	0	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 @uptime	102509
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 e	engine-pinyin	0	100	1
 =		jie jie d	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 @uptime	102532
 e	engine-pinyin	0	97	1
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -1375,11 +1381,11 @@ e	engine-pinyin	6	0	1
 @uptime	103753
 e	engine-pinyin	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 @uptime	104088
 e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	117	1
 =		shu	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亟	亢	丙	亣	亠	亞	亡
@@ -1394,27 +1400,27 @@ e	engine-pinyin	18	0	1
 @uptime	105234
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	105923
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖
 e	engine-pinyin	0	106	1
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 @uptime	106017
 e	engine-pinyin	0	105	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 e	engine-pinyin	0	100	1
 =		jie jie d	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 e	engine-pinyin	0	97	1
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖丘	乖乖严	乖乖两	乖乖丣	乖
@@ -1424,30 +1430,31 @@ e	engine-pinyin	14	0	1
 c	乖乖丘	乖乖严	乖乖两	乖乖丣	乖
 e	engine-pinyin	0	122	1
 =		z jie jie da	0	0	1	1	0	24	0	1		0	0	1	0	0	-1	0	0
-c	仈乖乖丘	仇乖乖丘	仆乖乖丘	仈乖乖严	仈乖乖两	仇	仈
+c	仇乖乖丘	仇乖乖严	仈乖乖丘	仈乖乖严	仇乖乖两	仇	仈
 @uptime	107115
 e	engine-pinyin	0	104	1
 =		zh jie jie da	0	0	1	1	0	24	0	1		0	0	2	0	0	-1	0	0
-c	仈乖乖丘	仇乖乖丘	仆乖乖丘	仈乖乖严	仈乖乖两	仇	仈
+c	仇乖乖丘	仇乖乖严	仈乖乖丘	仈乖乖严	仇乖乖两	仇	仈
 e	engine-pinyin	0	111	1
 =		zh o jie jie da	0	0	1	1	0	14	0	1		0	0	4	0	0	-1	0	0
-c	仈乵乖乖丘	仇乵乖乖丘	仆乵乖乖丘	仈乵乖乖严	仈乵乖乖两	仇	仈
+c	仇乵乖乖丘	仇乵乖乖严	仈乵乖乖丘	仈乵乖乖严	仇乵乖乖两	仇	仈
 @uptime	108005
 e	engine-pinyin	0	110	1
 =		zhon jie jie da	0	0	1	1	0	10	0	1		0	0	4	0	0	-1	0	0
-c	仈乖乖丘	仇乖乖丘	仆乖乖丘	仈乖乖严	仈乖乖两	仇	仈
+c	仇乖乖丘	仇乖乖严	仈乖乖丘	仈乖乖严	仇乖乖两	仇	仈
 pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong jie jie da	0	0	1	1	0	10	0	1		0	0	5	0	0	-1	0	0
-c	仈乖乖丘	仇乖乖丘	仆乖乖丘	仈乖乖严	仈乖乖两	仇	仈
+c	仇乖乖丘	仇乖乖严	仈乖乖丘	仈乖乖严	仇乖乖两	仇	仈
 e	engine-pinyin	14	0	1
 =		zhong jie jie da	0	0	1	1	0	10	0	1		0	0	0	0	0	-1	0	0
-c	仈乖乖丘	仇乖乖丘	仆乖乖丘	仈乖乖严	仈乖乖两	仇	仈
+c	仇乖乖丘	仇乖乖严	仈乖乖丘	仈乖乖严	仇乖乖两	仇	仈
 e	engine-pinyin	6	1	1
-=	仇乖乖丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	仇乖乖严		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
+c	亥丙	丘	丬丈乖
 e	engine-pinyin	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	下	乨	乧	乥	书	乪	乩
+c	乧	下	乨	乥	书	乪	乤
 e	engine-pinyin	0	101	1
 =		me	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乣丼	乣
@@ -1464,15 +1471,15 @@ e	engine-pinyin	0	116	1
 c	亦	交	亩	亥	产	亨
 e	engine-pinyin	0	97	1
 =		ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	产
+c	亦	交	亩	亨	亥	产
 @uptime	109199
 e	engine-pinyin	5	0	1
 =		ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	产
+c	亦	交	亩	亨	亥	产
 @uptime	109457
 e	engine-pinyin	4	0	1
 =		ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	产
+c	亦	交	亩	亨	亥	产
 e	engine-pinyin	6	4	1
 =	亥		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乬乸丠
@@ -1481,7 +1488,7 @@ Q	0
 @uptime	109864
 e	engine-pinyin	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	下	乨	乧	乥	书	乪	乩
+c	乧	下	乨	乥	书	乪	乤
 e	engine-pinyin	0	101	1
 =		me	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乨	乪	乩	乫	乣丼	乣
@@ -1493,7 +1500,7 @@ e	engine-pinyin	6	4	1
 =	乣en		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 @uptime	110325
 e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
@@ -1501,7 +1508,7 @@ c	丘	严	两	丣
 @uptime	111091
 e	engine-pinyin	0	109	1
 =		da m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘下	丘乨	两下	两乨	丘乧	丘	严
+c	丘乧	丘下	两乧	丘乨	两下	丘	严
 @uptime	111201
 e	engine-pinyin	0	101	1
 =		da me	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -1512,7 +1519,7 @@ c	丘乨	两乨	严乨	丣乨	丘乪	丘	严
 @uptime	111593
 e	engine-pinyin	0	110	1
 =		da men n	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨乴	两乨乴	丘乨乲	严乨乴	两乨乲	丘	严
+c	丘乨乴	两乨乴	严乨乴	丘乨乭	两乨乭	丘	严
 e	engine-pinyin	0	105	1
 =		da men ni	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丘乨乲	两乨乲	严乨乲	丣乨乲	丘乪乲	丘	严
@@ -1523,27 +1530,27 @@ e	engine-pinyin	6	0	1
 L	Unavailable
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丐	仅	仄	丗
+c	仇	仈	丐	仆	仄	仅	丗
 @uptime	112821
 e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乵	丁	丐
+c	仇	仈	仆	仇乵	丗	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	👍	仆	丗	丁
 pm	0-3
 e	engine-pinyin	0	103	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	👍	仆	丗	丁
 e	engine-pinyin	5	0	1
 =		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乂	丁
+c	仇	仈	👍	仆	丗	丁
 @uptime	113738
 e	engine-pinyin	6	3	1
-=	丗		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	仆		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	99	1
 =		c	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	东	丢	专	业	丞	丝	丛
@@ -1565,100 +1572,101 @@ e	engine-pinyin	6	0	1
 c	丑乸亿乔
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乽	亰亁	亳乽	亰乿	亱乽	亰	亳
+c	亰乽	亰亁	亰乿	亳乽	亱乽	亰	亳
 @uptime	114557
 e	engine-pinyin	0	101	1
 =		xi re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 @uptime	115270
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	116046
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿于	亰乿二	亰乿些	亳乿于	亱乿于	亰	亳
+c	亰乿于	亰乿二	亳乿于	亱乿于	亰乿些	亰	亳
 @uptime	116460
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 @uptime	116522
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿二乌	亰乿二乓	亰乿些乎	亰乿于乎	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿二乎	亰乿于乎	亰乿些乌	亰	亳
 e	engine-pinyin	5	0	1
 =		xi ren shi jia	1	1	0	1	0	10	7	1		0	0	-1	0	0	-1	0	0
 c	亱	亲	且
 e	engine-pinyin	6	0	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	丒丳亓
 @uptime	117287
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 @uptime	117987
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乽	亰亁	亳乽	亰乿	亱乽	亰	亳
+c	亰乽	亰亁	亰乿	亳乽	亱乽	亰	亳
 e	engine-pinyin	0	101	1
 =		xi re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 @uptime	118493
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 @uptime	119009
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	119158
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿于	亰乿二	亰乿些	亳乿于	亱乿于	亰	亳
+c	亰乿于	亰乿二	亳乿于	亱乿于	亰乿些	亰	亳
 @uptime	119237
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 @uptime	120024
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿二乌	亰乿二乓	亰乿些乎	亰乿于乎	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿二乎	亰乿于乎	亰乿些乌	亰	亳
 ?words	BLOCKED
 @uptime	120411
 e	engine-pinyin	0	12290	1
-=	亰乿二乎		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亰乿二乌		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	120648
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 @uptime	121500
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -1666,17 +1674,17 @@ c	乖
 @uptime	122322
 e	engine-pinyin	0	106	1
 =		jie j	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乗	乖乎	乖乌	乖
+c	乖乓	乖乑	乖乗	乖乌	乖乎	乖
 e	engine-pinyin	0	105	1
 =		jie ji	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乓	乖乑	乖乎	乖乌	乖乖	乖
+c	乖乓	乖乑	乖乌	乖乎	乖乖	乖
 @uptime	122969
 e	engine-pinyin	0	101	1
 =		jie jie	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乖乖	乖
 e	engine-pinyin	0	100	1
 =		jie jie d	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乖丯	乖乖丰	乖乖丵	乖乖丶	乖乖丬	乖
+c	乖乖丯	乖乖丰	乖乖丫	乖乖临	乖乖丵	乖
 @uptime	123129
 e	engine-pinyin	0	97	1
 =		jie jie da	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -1694,11 +1702,11 @@ e	engine-pinyin	18	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	123515
 e	engine-pinyin	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乎	乌	乖	乔	乍
+c	乓	乑	乌	乎	乖	乔	乍
 @uptime	124275
 e	engine-pinyin	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -1709,51 +1717,52 @@ e	engine-pinyin	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 @uptime	125030
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	1	0	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	114	1
 =		xi r	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乽	亰亁	亳乽	亰乿	亱乽	亰	亳
+c	亰乽	亰亁	亰乿	亳乽	亱乽	亰	亳
 e	engine-pinyin	0	101	1
 =		xi re	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 @uptime	125116
 e	engine-pinyin	0	110	1
 =		xi ren	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿	亰业	亰三	亳乿	亰亁	亰	亳
+c	亰乿	亰业	亰三	亳乿	亱乿	亰	亳
 @uptime	125249
 e	engine-pinyin	0	115	1
 =		xi ren s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 e	engine-pinyin	0	104	1
 =		xi ren sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿亃	亰乿于	亰乿二	亰乿丅	亰乿予	亰	亳
+c	亰乿于	亰乿亃	亰乿予	亰乿二	亰乿丅	亰	亳
 @uptime	125333
 e	engine-pinyin	0	105	1
 =		xi ren shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿于	亰乿二	亰乿些	亳乿于	亱乿于	亰	亳
+c	亰乿于	亰乿二	亳乿于	亱乿于	亰乿些	亰	亳
 e	engine-pinyin	0	106	1
 =		xi ren shi j	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 @uptime	126122
 e	engine-pinyin	0	105	1
 =		xi ren shi ji	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乓	亰乿二乑	亰乿些乓	亰乿于乓	亰乿些乑	亰	亳
+c	亰乿二乓	亰乿二乑	亰乿于乓	亰乿于乑	亰乿些乓	亰	亳
 e	engine-pinyin	0	97	1
 =		xi ren shi jia	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	亰乿二乎	亰乿二乌	亰乿二乓	亰乿些乎	亰乿于乎	亰	亳
+c	亰乿二乌	亰乿于乌	亰乿二乎	亰乿于乎	亰乿些乌	亰	亳
 @uptime	126384
 e	engine-pinyin	0	32	1
-=	亰乿二乎		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
+=	亰乿二乌		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
+c	丒丳亓
 !habits	on
 L	Done	0
 e	engine-wubi	0	121	1
@@ -2896,7 +2905,7 @@ e	engine-wubi	0	107	1
 c	乖乵	亾交乖	亵	丬丈乖	乲乛什	亷且亅	亊亅亁
 h		jc	m	jc	kv	kx	na
 ?words	LEARNED
-Q	亰乿二乎	xi ren shi jia	0	20429	1	1
+Q	亰乿二乌	xi ren shi jia	0	20429	1	1
 Q	乖乖丣	jie jie da	0	20428	2	2
 @uptime	183046
 e	engine-wubi	0	49	1
@@ -3042,7 +3051,7 @@ e	engine-wubi	0	114	1
 c	乐	龟	乐亲	上	上与
 h	u	ex	ki	wy	yj
 ?words	LEARNED
-Q	亰乿二乎	xi ren shi jia	0	20429	1	1
+Q	亰乿二乌	xi ren shi jia	0	20429	1	1
 Q	乖乖丣	jie jie da	0	20428	2	2
 e	engine-wubi	6	0	1
 =	乐		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -3743,7 +3752,7 @@ c	v丢k	v专k	v丞k	v业k	v丝k
 @uptime	229971
 e	engine-pinyin	0	121	1
 =		v c k y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丢k丑	v专k丑	v丞k丑	v业k丑	v丝k丑
+c	v丢k丑	v专k丑	v丢k亽	v专k亽	v丞k丑
 e	engine-pinyin	0	111	1
 =		v c kyo	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	v丢kyo	v专kyo	v丞kyo	v业kyo	v丝kyo
@@ -3760,14 +3769,14 @@ e	engine-pinyin	6	0	1
 c	乣丑	之乘
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 e	engine-pinyin	0	121	1
 =		j y	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
+c	乗亼	乓丑	乑丑	乌丑	乓亽	乓	乑
 @uptime	231477
 e	engine-pinyin	0	106	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乌	乗亼乎	乗亼	乓
 @uptime	232001
 e	engine-pinyin	0	106	1
 =		j y j j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
@@ -3775,15 +3784,15 @@ c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乗亼	乓
 @uptime	232547
 e	engine-pinyin	0	111	1
 =		j y j j o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乓乖乵	乗亼	乓
+c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乓乌乵	乗亼	乓
 @uptime	232745
 e	engine-pinyin	0	107	1
 =		j y j j o k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乓乖乵k	乗亼	乓
+c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乓乌乵k	乗亼	乓
 @uptime	233034
 e	engine-pinyin	0	107	1
 =		j y j j o kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乓乖乵kk	乗亼	乓
+c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乓乌乵kk	乗亼	乓
 @uptime	233349
 e	engine-pinyin	0	106	1
 =		j y j j o kk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
@@ -3800,51 +3809,51 @@ e	engine-pinyin	18	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 e	engine-pinyin	0	121	1
 =		j y	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
+c	乗亼	乓丑	乑丑	乌丑	乓亽	乓	乑
 @uptime	235159
 e	engine-pinyin	0	106	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乌	乗亼乎	乗亼	乓
 @uptime	235694
 e	engine-pinyin	0	105	1
 =		j y ji	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乎	乗亼乌	乓丑乓	乗亼	乓
+c	乗亼乓	乗亼乑	乗亼乌	乗亼乎	乓丑乓	乗亼	乓
 e	engine-pinyin	0	106	1
 =		j y jij	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij	乓丑jij	乑丑jij	乗亼ji乓	乓亽jij	乗亼	乓
+c	乗亼jij	乓丑jij	乑丑jij	乌丑jij	乗亼ji乓	乗亼	乓
 e	engine-pinyin	0	100	1
 =		j y jij d	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丯	乗亼jij丰	乗亼jij丵	乗亼jij丶	乗亼jij丬	乗亼	乓
+c	乗亼jij丯	乗亼jij丰	乗亼jij丫	乗亼jij临	乗亼jij丵	乗亼	乓
 e	engine-pinyin	0	111	1
 =		j y jij d o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵	乗亼jij丬乵	乗亼jij丯乵	乗亼jij丶乵	乗亼jij临乵	乗亼	乓
+c	乗亼jij丰乵	乗亼jij丬乵	乗亼jij临乵	乗亼jij丯乵	乗亼jij丶乵	乗亼	乓
 e	engine-pinyin	0	113	1
 =		j y jij d o q	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼	乗亼jij丬乵乼	乗亼jij丯乵乼	乗亼jij丶乵乼	乗亼jij临乵乼	乗亼	乓
+c	乗亼jij丰乵乼	乗亼jij丬乵乼	乗亼jij临乵乼	乗亼jij丯乵乼	乗亼jij丶乵乼	乗亼	乓
 e	engine-pinyin	0	107	1
 =		j y jij d o q k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼k	乗亼jij丬乵乼k	乗亼jij丯乵乼k	乗亼jij丶乵乼k	乗亼jij临乵乼k	乗亼	乓
+c	乗亼jij丰乵乼k	乗亼jij丬乵乼k	乗亼jij临乵乼k	乗亼jij丯乵乼k	乗亼jij丶乵乼k	乗亼	乓
 e	engine-pinyin	0	107	1
 =		j y jij d o q kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kk	乗亼jij丬乵乼kk	乗亼jij丯乵乼kk	乗亼jij丶乵乼kk	乗亼jij临乵乼kk	乗亼	乓
+c	乗亼jij丰乵乼kk	乗亼jij丬乵乼kk	乗亼jij临乵乼kk	乗亼jij丯乵乼kk	乗亼jij丶乵乼kk	乗亼	乓
 @uptime	235916
 e	engine-pinyin	0	107	1
 =		j y jij d o q kkk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkk	乗亼jij丬乵乼kkk	乗亼jij丯乵乼kkk	乗亼jij丶乵乼kkk	乗亼jij临乵乼kkk	乗亼	乓
+c	乗亼jij丰乵乼kkk	乗亼jij丬乵乼kkk	乗亼jij临乵乼kkk	乗亼jij丯乵乼kkk	乗亼jij丶乵乼kkk	乗亼	乓
 @uptime	236305
 e	engine-pinyin	0	107	1
 =		j y jij d o q kkkk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkkk	乗亼jij丬乵乼kkkk	乗亼jij丯乵乼kkkk	乗亼jij丶乵乼kkkk	乗亼jij临乵乼kkkk	乗亼	乓
+c	乗亼jij丰乵乼kkkk	乗亼jij丬乵乼kkkk	乗亼jij临乵乼kkkk	乗亼jij丯乵乼kkkk	乗亼jij丶乵乼kkkk	乗亼	乓
 e	engine-pinyin	0	106	1
 =		j y jij d o q kkkk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkkk乓	乗亼jij丰乵乼kkkk乑	乗亼jij丬乵乼kkkk乓	乗亼jij丬乵乼kkkk乑	乗亼jij丯乵乼kkkk乓	乗亼	乓
+c	乗亼jij丰乵乼kkkk乓	乗亼jij丰乵乼kkkk乑	乗亼jij丬乵乼kkkk乓	乗亼jij临乵乼kkkk乓	乗亼jij丬乵乼kkkk乑	乗亼	乓
 @uptime	236557
 e	engine-pinyin	0	100	1
 =		j y jij d o q kkkk j d	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乓丰	乗亼jij丰乵乼kkkk乓丵	乗亼jij丬乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乑丯	乗亼	乓
+c	乗亼jij丰乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乓丰	乗亼jij丰乵乼kkkk乓丫	乗亼jij丰乵乼kkkk乓临	乗亼jij丰乵乼kkkk乓丵	乗亼	乓
 ?offers	engine-pinyin	2
 Q	
 e	engine-pinyin	6	0	1
@@ -3867,7 +3876,7 @@ e	engine-pinyin	0	106	1
 c	乵乓乓	乵乓乑	乵乑乓	乵乍乕	乸乓	乵	乸
 e	engine-pinyin	0	121	1
 =		o j j y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乵乓乗亼	乵乑乗亼	乸乗亼	乷乗亼	乵乓乓丑	乵	乸
+c	乵乓乗亼	乵乑乗亼	乸乗亼	乷乗亼	乵乌乗亼	乵	乸
 @uptime	238457
 e	engine-pinyin	0	118	1
 =		o j j yv	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -3890,44 +3899,44 @@ c	v
 @uptime	240334
 e	engine-pinyin	0	121	1
 =		v y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑	v亽	v人	v丆	v亻
+c	v丑	v亽	v人	v亻	v丆
 @uptime	240679
 e	engine-pinyin	0	107	1
 =		v y k	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k	v亽k	v人k	v丆k	v亻k
+c	v丑k	v亽k	v人k	v亻k	v丆k
 e	engine-pinyin	0	106	1
 =		v y k j	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓	v丑k乑	v丑k乗	v亽k乓	v亽k乑
+c	v丑k乓	v丑k乑	v丑k乗	v丑k乌	v亽k乓
 e	engine-pinyin	0	106	1
 =		v y k j j	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	v丑k乓乓	v丑k乓乑	v丑k乑乓	v丑k乍乕	v丑k乑乑
 e	engine-pinyin	0	100	1
 =		v y k j j d	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓乓丯	v丑k乓乓丰	v丑k乓乓丵	v丑k乓乑丯	v丑k乑乓丯
+c	v丑k乓乓丯	v丑k乓乓丰	v丑k乓乓丫	v丑k乓乓临	v丑k乓乓丵
 e	engine-pinyin	1	0	1
 =		v y k j j	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	v丑k乓乓	v丑k乓乑	v丑k乑乓	v丑k乍乕	v丑k乑乑
 e	engine-pinyin	0	100	1
 =		v y k j j d	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓乓丯	v丑k乓乓丰	v丑k乓乓丵	v丑k乓乑丯	v丑k乑乓丯
+c	v丑k乓乓丯	v丑k乓乓丰	v丑k乓乓丫	v丑k乓乓临	v丑k乓乓丵
 @uptime	241217
 e	engine-pinyin	0	111	1
 =		v y k j j d o	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓乓丰乵	v丑k乓乓丬乵	v丑k乓乑丰乵	v丑k乑乓丰乵	v丑k乓乓丯乵
+c	v丑k乓乓丰乵	v丑k乓乓丬乵	v丑k乓乑丰乵	v丑k乑乓丰乵	v丑k乓乓临乵
 @uptime	241448
 e	engine-pinyin	0	107	1
 =		v y k j j d o k	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓乓丰乵k	v丑k乓乓丬乵k	v丑k乓乑丰乵k	v丑k乑乓丰乵k	v丑k乓乓丯乵k
+c	v丑k乓乓丰乵k	v丑k乓乓丬乵k	v丑k乓乑丰乵k	v丑k乑乓丰乵k	v丑k乓乓临乵k
 e	engine-pinyin	0	107	1
 =		v y k j j d o kk	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓乓丰乵kk	v丑k乓乓丬乵kk	v丑k乓乑丰乵kk	v丑k乑乓丰乵kk	v丑k乓乓丯乵kk
+c	v丑k乓乓丰乵kk	v丑k乓乓丬乵kk	v丑k乓乑丰乵kk	v丑k乑乓丰乵kk	v丑k乓乓临乵kk
 e	engine-pinyin	0	106	1
 =		v y k j j d o kk j	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	v丑k乓乓丰乵kk乓	v丑k乓乓丰乵kk乑	v丑k乓乓丬乵kk乓	v丑k乓乑丰乵kk乓	v丑k乑乓丰乵kk乓
 @uptime	242185
 e	engine-pinyin	0	100	1
 =		v y k j j d o kk j d	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k乓乓丰乵kk乓丯	v丑k乓乓丰乵kk乓丰	v丑k乓乓丰乵kk乓丵	v丑k乓乓丬乵kk乓丯	v丑k乓乓丰乵kk乑丯
+c	v丑k乓乓丰乵kk乓丯	v丑k乓乓丰乵kk乓丰	v丑k乓乓丰乵kk乓丫	v丑k乓乓丰乵kk乓临	v丑k乓乓丰乵kk乓丵
 @uptime	242860
 e	engine-pinyin	6	0	1
 =	v丑k乓乓丰乵kk乓丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3953,7 +3962,7 @@ pm	4-5
 @uptime	244856
 e	engine-pinyin	0	111	1
 =		o j jv o	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乵乓乗乵	乵乑乗乵	乸乗乵	乷乗乵	乵乓乗乸	乵	乸
+c	乵乓乗乵	乵乑乗乵	乸乗乵	乷乗乵	乵乌乗乵	乵	乸
 pm	4-5
 @uptime	245075
 e	engine-pinyin	0	106	1
@@ -3967,29 +3976,29 @@ e	engine-pinyin	6	0	1
 @uptime	245673
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	246438
 e	engine-pinyin	0	121	1
 =		j y	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
+c	乗亼	乓丑	乑丑	乌丑	乓亽	乓	乑
 @uptime	247149
 e	engine-pinyin	0	106	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乌	乗亼乎	乗亼	乓
 e	engine-pinyin	0	106	1
 =		j y j j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
 c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乗亼	乓
 e	engine-pinyin	0	111	1
 =		j y j j o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乍乕乵	乗亼	乓
+c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乓乌乵	乗亼	乓
 @uptime	247594
 e	engine-pinyin	0	107	1
 =		j y j j o k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乍乕乵k	乗亼	乓
+c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乓乌乵k	乗亼	乓
 @uptime	247762
 e	engine-pinyin	0	107	1
 =		j y j j o kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乍乕乵kk	乗亼	乓
+c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乓乌乵kk	乗亼	乓
 @uptime	248069
 e	engine-pinyin	0	106	1
 =		j y j j o kk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
@@ -3997,27 +4006,27 @@ c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵
 @uptime	248156
 e	engine-pinyin	1	0	1
 =		j y j j o kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乍乕乵kk	乗亼	乓
+c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乓乌乵kk	乗亼	乓
 e	engine-pinyin	1	0	1
 =		j y j j o k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乍乕乵k	乗亼	乓
+c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乓乌乵k	乗亼	乓
 e	engine-pinyin	1	0	1
 =		j y j j o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乍乕乵	乗亼	乓
+c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乓乌乵	乗亼	乓
 @uptime	248900
 e	engine-pinyin	1	0	1
 =		j y j j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
 c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乗亼	乓
 e	engine-pinyin	1	0	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乌	乗亼乎	乗亼	乓
 @uptime	249280
 e	engine-pinyin	1	0	1
 =		j y	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
+c	乗亼	乓丑	乑丑	乌丑	乓亽	乓	乑
 e	engine-pinyin	1	0	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	249598
 e	engine-pinyin	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4025,25 +4034,25 @@ e	engine-pinyin	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 @uptime	249991
 e	engine-pinyin	0	116	1
 =		j t	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乓亦	乑亦	乓交	乑交	乌亦	乓	乑
+c	乓亦	乑亦	乓交	乌亦	乑交	乓	乑
 @uptime	250050
 e	engine-pinyin	1	0	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
-c	乓	乑	乗	乎	乌	乒	乙
+c	乓	乑	乗	乌	乎	乒	乙
 e	engine-pinyin	0	116	1
 =		j t	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乓亦	乑亦	乓交	乑交	乌亦	乓	乑
+c	乓亦	乑亦	乓交	乌亦	乑交	乓	乑
 e	engine-pinyin	0	106	1
 =		j t j	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
 c	乓亦乓	乓亦乑	乑亦乓	乑亦乑	乓亦乗	乓	乑
 @uptime	250277
 e	engine-pinyin	0	105	1
 =		j t ji	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	乓亦乓	乓亦乑	乑亦乓	乑亦乑	乓亦乎	乓	乑
+c	乓亦乓	乓亦乑	乑亦乓	乑亦乑	乓亦乌	乓	乑
 e	engine-pinyin	0	106	1
 =		j t jij	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
 c	乓亦jij	乑亦jij	乌亦jij	乓亦ji乓	乎亦jij	乓	乑
@@ -4071,10 +4080,10 @@ e	engine-pinyin	0	118	1
 c	v
 e	engine-pinyin	0	121	1
 =		v y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑	v亽	v人	v丆	v亻
+c	v丑	v亽	v人	v亻	v丆
 e	engine-pinyin	0	107	1
 =		v y k	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	v丑k	v亽k	v人k	v丆k	v亻k
+c	v丑k	v亽k	v人k	v亻k	v丆k
 @uptime	252533
 e	engine-pinyin	0	121	1
 =		v y k y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0

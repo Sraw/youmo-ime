@@ -72,7 +72,7 @@
 <!-- learning: U-28 C46 -->
 - **前提**：B0-五笔。空框。
 - **操作**：点 i g 空格、i h 空格、j e 空格（汪、小、明），手离开键等 2 秒，看键盘上方（截图）；点 `，`；再在两个不同的地方各逐字打一次同一个词库里没有的三个字（前后接不同的字，各以 `，` 断开）；然后点它的编码看候选，切到拼音打它的拼音。
-- **预期**：停下后键盘上方没有提示条（不问记不记住），候选栏照旧是联想；设置里码表页没有「逐字打出后给出组词」。断开后词库里的词（「小明」这类）成了你的词：按组词规则的编码能打出，拼音里也能打，第一次排在码表原有的字词后面。词库里没有的三个字，第一次见到不记，前后接不同的字见过两处以后才记。长按删除以后再逐字打不再记回来。密码框里打的不记。
+- **预期**：停下后键盘上方没有提示条（不问记不记住），候选栏照旧是联想；设置里码表页没有「逐字打出后给出组词」。断开后词库里的词（「小明」这类）成了你的词：按组词规则的编码能打出，拼音里也能打，第一次就排在码表的第一个后面。词库里没有的三个字，第一次见到不记，前后接不同的字见过两处以后才记。长按删除以后再逐字打不再记回来。密码框里打的不记。
 - **JVM**：Rust `a_run_gives_the_models_words_and_its_stretches_of_single_characters`、`a_stretch_is_learned_seen_twice_with_two_characters_on_each_side`、`an_old_table_word_removed_from_the_users_words_goes_from_every_table_and_is_not_learned_back`；设备上跑（看没有提示条、看候选）。
 
 ### TBL-12 [P1] 你的词进码表的唯一码，这个码不再自动上屏
@@ -83,12 +83,12 @@
 - **预期**：打满四码不上屏，候选「昏天黑地」「鲸园」；空格上屏「昏天黑地」。用户词库里「鲸园」那一行不写"打不出"（五笔打得出）。拼音里打 jingyuan 照样有它。少数词更短的几码就自己上屏了，码表打不出，那一行写着「二笔：打不出，前面几码就上屏了 工」（二笔的「八国联军」，JVM）。
 - **JVM**：`TablesUatTest.aPinyinWordJoinsATablesOnlyCode`（qglf 不上屏、候选昏天黑地 鲸园、空格上屏昏天黑地、拼音里有）+ `TablesSettingsUatTest.aWordATableCannotTypeSaysWhichWordCommitsFirst`（真引擎下二笔的八国联军写着打不出，鲸园不写）。
 
-### TBL-12b [P1] 导入用户词库的词，码表里排在码表自己的词后面，成你的词以前不进唯一码
+### TBL-12b [P1] 导入用户词库的词，码表里排在码表自己的第一个后面，成你的词以前不进唯一码
 <!-- learning: U-101 D8 -->
 - **前提**：B0-设置，按 WD-09 的做法把 `dict-words.txt` 并入"用户词库"（五个词都成了导入的词）；添加五笔，回测试页切到五笔。
 - **操作**：点 j b y s，看候选，不选（导入的词在后台编成码表的码，还没出现就删光再打，最多等约 10 秒）；删光；点 r k o q。
-- **预期**：j b y s 是码表自己的「临阵磨枪」「电子文档」「电子计算机」在前、导入的「量子计算机」「量子文化村」在后；r k o q 在码表里只有「打嘴炮」，打满四码它直接上屏，候选里没有导入的「氪喵糖铺」。在拼音里打 kemiaotangpu 选「氪喵糖铺」两次（成了你的词）以后，r k o q 不再上屏，候选「打嘴炮」「氪喵糖铺」；在五笔里打 j b y s 选「量子计算机」两次，它也成了你的词（JVM）。
-- **JVM**：`TablesUatTest.importedWordsAfterTheTablesOwnNotOnItsOnlyCode`（:lib:ime-eval:uatTest，真数据）（dict-words.txt 导入用户词库后 jbys 码表的词在前、导入的在后；rkoq 直接上屏「打嘴炮」；拼音里选两次后 rkoq 有它，五笔里选两次的也成你的词）；设备上不跑。
+- **预期**：j b y s 是码表自己的第一个「电子计算机」在最前，接着是导入的「量子计算机」「量子文化村」，再是码表其余的「电子文档」「临阵磨枪」；r k o q 在码表里只有「打嘴炮」，打满四码它直接上屏，候选里没有导入的「氪喵糖铺」。在拼音里打 kemiaotangpu 选「氪喵糖铺」两次（成了你的词）以后，r k o q 不再上屏，候选「打嘴炮」「氪喵糖铺」；在五笔里打 j b y s 选「量子计算机」两次，它也成了你的词（JVM）。
+- **JVM**：`TablesUatTest.importedWordsAfterTheTablesFirstNotOnItsOnlyCode`（:lib:ime-eval:uatTest，真数据）（dict-words.txt 导入用户词库后 jbys 码表的第一个在前、导入的其次、码表其余的在后；rkoq 直接上屏「打嘴炮」；拼音里选两次后 rkoq 有它，五笔里选两次的也成你的词）；设备上不跑。
 
 ### TBL-12c [P1] 基础词库里有上百万词时用码表打字
 <!-- learning: U-28 -->
@@ -452,11 +452,11 @@
 - **预期**：「我要」后面是「去」，「蓝天白」后面是「云」，b 是「了」。在「我要」后面连选两次「云」以后，「要」后面第一个是「云」；在别的词后面还照原来的。
 - **JVM**：`TableLearningUatTest.theFirstGoesByTheWordBeforeAndMovesAfterItAlone`（:lib:ime-eval:uatTest，真数据）；鸿蒙、iPhone 用同一个引擎，设备上各看一遍 f c u 和 b。
 
-### TBL-99 [P0] 逐字打出的词：第一次记住，再用一次第二，再用一次第一
+### TBL-99 [P0] 逐字打出的词：第一次记住就排第二，三次第一
 - **前提**：B0-五笔。空框。
 - **操作**：打 g g x a 看候选（没有「王红」）。逐字打「王红」（g g g g ␣、x a ␣），点 `，`，清空，打 g g x a 看候选；再这样打一遍、看一遍；再来一遍。
-- **预期**：第一次之后候选里有「王红」（记住了），第二次之后它排第二（第一是码表的「环绕」），第三次之后排第一；全程没有提示条。
-- **JVM**：`TableLearningUatTest.aWordTypedApartIsKeptThenSecondThenFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **预期**：第一次之后「王红」就排第二（记住了；第一是码表的「环绕」），第二次之后照旧第二，第三次之后排第一；全程没有提示条。
+- **JVM**：`TableLearningUatTest.aWordTypedApartIsSecondAtOnceThenFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### TBL-100 [P0] 无痕、密码框、终端里逐字打的不学；换框时也不带过去
 <!-- learning: C46 -->

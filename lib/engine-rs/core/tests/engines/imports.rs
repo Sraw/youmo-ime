@@ -61,14 +61,14 @@ fn at(shown: &[String], text: &str) -> usize {
 }
 
 #[test]
-fn imported_words_go_after_the_dictionarys_by_their_count_and_never_in_a_sentence() {
+fn imported_words_go_before_the_dictionarys_but_the_first_by_their_count_and_never_in_a_sentence() {
     run(&files(), With::default(), |w| {
         // offered from the next key: a session made before the import is made again
         w.every("wangxiaoming");
         assert_eq!(w.import(&LIST), Imported { blocked: 1, imported: 2, ..Imported::default() });
         let all = w.every("wangxiaoming");
         assert_eq!(all[0], "王小明");
-        assert!(at(&all, "汪小明") < at(&all, "王晓鸣") && at(&all, "王晓鸣") < at(&all, "汪晓明"), "{all:?}");
+        assert!(at(&all, "王晓鸣") < at(&all, "汪晓明") && at(&all, "汪晓明") < at(&all, "汪小明"), "{all:?}");
         // a word the input starts with, never inside a sentence nor after another word
         let longer = w.every("wangxiaomingchifan");
         let with: HashSet<&str> = longer.iter().map(String::as_str).filter(|t| t.contains('晓')).collect();

@@ -317,7 +317,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
 }
 
 /// [source], a dictionary's text, compiled as the app compiles it against [data]'s dictionary; its size told on stderr.
-fn compile(source: &str, data: Data) -> Result<&'static [u8]> {
+pub fn compile(source: &str, data: Data) -> Result<&'static [u8]> {
     let text = read(source)?;
     let lines: Vec<&str> = text.lines().collect();
     let started = Instant::now();

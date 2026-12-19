@@ -17,12 +17,12 @@ e	candidates	0	0	0	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0
@@ -55,7 +55,7 @@ c		乲義
 c		乲乇		
 c		乲與		
 c		乲麼		
-c		乲乊		
+c		乭i義		
 c		乲		
 c		乭		
 c		買		
@@ -68,7 +68,7 @@ c		乲義
 c		乲乇		
 c		乲與		
 c		乲麼		
-c		乲乊		
+c		乭i義		
 c		乲		
 c		乭		
 c		買		
@@ -95,12 +95,12 @@ e	commit	。	-1
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	ni:0@2	@-1	@-1	0	1
 e	candidates	10	0	0	0
@@ -234,138 +234,138 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > type shi
 e	panel	s:0@1	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		於		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亞		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亞		
+c		亣		
 c		虧		
-c		五		
-c		亍		
-c		亓		
 e	panel	sh:0@2	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		於		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亞		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亞		
+c		亣		
 c		虧		
-c		五		
-c		亍		
-c		亓		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	0	0
+e	candidates	26	0	0	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > key 65366 0
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	7	0
+e	candidates	26	0	7	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > key 65365 0
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	0	0
+e	candidates	26	0	0	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > key 61 0
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	7	0
+e	candidates	26	0	7	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > key 45 0
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	0	0
+e	candidates	26	0	0	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > select 0
 e	commit	於	-1
@@ -386,8 +386,8 @@ e	panel	ta:0@2	@-1	@-1	0	1
 e	candidates	6	0	0	0
 c		亦		
 c		交		
-c		亨		
 c		畝		
+c		亨		
 c		亥		
 c		產		
 = 1

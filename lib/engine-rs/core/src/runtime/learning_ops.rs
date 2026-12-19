@@ -950,7 +950,7 @@ pub(super) mod tests {
             let sentences =
                 |shown: Vec<String>, n: usize| shown.into_iter().filter(|t| t.chars().count() == n).collect::<Vec<_>>();
             assert_eq!(sentences(shown_for(e, "nihao"), 2), ["乭乇", "乲义", "乲乇", "乲与", "乲么"]);
-            assert_eq!(sentences(shown_for(e, "nihaoma"), 3), ["乭乇下", "乭乇书", "乭乇乧", "乲义下", "乭乇乤"]);
+            assert_eq!(sentences(shown_for(e, "nihaoma"), 3), ["乭乇下", "乭乇乧", "乭乇书", "乲义下", "乭乇乤"]);
         });
     }
 

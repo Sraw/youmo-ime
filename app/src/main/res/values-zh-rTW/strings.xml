@@ -1236,7 +1236,7 @@
     </plurals>
     <string name="import_into_title">併入哪個詞庫？</string>
     <string name="import_into_base">適合大而雜的詞庫，例如專業詞庫：詞能打出來，依常用程度排，不會擠掉常用詞。</string>
-    <string name="import_into_user">別的輸入法的詞表作為匯入的詞：排在詞庫內建的同音詞後面，不進整句，選過兩次就成了你的詞。整批可以在「匯入的詞」裡撤掉。使用者詞庫匯出的檔案也從這裡原樣匯回。</string>
+    <string name="import_into_user">別的輸入法的詞表作為匯入的詞：排在你的詞後面、詞庫內建的同音詞前面，不進整句，選過兩次就成了你的詞。整批可以在「匯入的詞」裡撤掉。使用者詞庫匯出的檔案也從這裡原樣匯回。</string>
     <string name="words_page_hint">不想看到某個詞，可以在「使用者詞庫」裡封鎖，或在鍵盤上長按它</string>
     <string name="dict_change_failed">修改失敗</string>
     <string name="dict_analysing_title">正在讀取詞庫</string>

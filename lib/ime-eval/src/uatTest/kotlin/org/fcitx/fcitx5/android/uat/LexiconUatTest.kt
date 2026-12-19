@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
 import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -29,6 +30,19 @@ class LexiconUatTest {
     private fun EngineReplay.listed(kind: UserWord.Kind) = engines.userWords(kind).map { it.text }
 
     private fun lines(name: String) = UatEngines.fixture(name).readLines().asSequence()
+
+    // LayerPrior::app: the new-word lexicon's score a little more, in one tier with the big one's
+    @Test
+    @Uat("PY-361")
+    fun newWordsGoAmongTheCommonOnesALittleAhead() = with(EngineReplay()) {
+        assertEquals(listOf("不但", "补单", "不单"), typed("budan").take(3))
+        val menu = learn(LearningOp.Menu(candidates.indexOf("补单"), "补单")) as LearningResult.Menu
+        assertEquals(Tier.DICTIONARY, menu.why?.tier)
+        assertEquals(listOf("粉底", "芬迪", "坟地"), typed("fendi").take(3))
+        val c = typed("chengwei")
+        assertEquals("$c", listOf("成为", "称为"), c.take(2))
+        assertTrue("$c", c.indexOf("橙味") in 2..4)
+    }
 
     @Test
     @Uat("WD-06")
@@ -170,7 +184,7 @@ class LexiconUatTest {
         assertEquals(2, engines.importWords(dict.asSequence(), "extra.dict").imported)
         assertEquals(2, engines.importBatches().single().left)
         val c1 = typed("congjing")
-        assertTrue("first $c1", c1.first() != "琮璟" && c1.indexOf("琮璟") > c1.indexOf("从警"))
+        assertEquals("first $c1", listOf("从警", "琮璟"), c1.take(2))
         pick("琮璟")
         val c2 = typed("congjing")
         assertEquals("second $c2", "琮璟", c2[1])
@@ -203,7 +217,7 @@ class LexiconUatTest {
         assertEquals("extra.scel", batch.file)
         assertEquals(setOf("骁骎", "琮璟"), engines.importedWords(batch.id).map { it.text }.toSet())
         val c = typed("congjing")
-        assertTrue("congjing $c", "从警" in c && c.indexOf("琮璟") > c.indexOf("从警"))
+        assertEquals("congjing $c", listOf("从警", "琮璟"), c.take(2))
     }
 
     @Test

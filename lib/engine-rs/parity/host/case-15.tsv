@@ -21,58 +21,58 @@ s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
 > type shi
 e	panel	s:0@1	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		於		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亞		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亞		
+c		亣		
 c		虧		
-c		五		
-c		亍		
-c		亓		
 e	panel	sh:0@2	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		於		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亞		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亞		
+c		亣		
 c		虧		
-c		五		
-c		亍		
-c		亓		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	0	0
+e	candidates	26	0	0	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > key 44 0
 e	commit	於	-1
@@ -93,8 +93,8 @@ e	panel	ta:0@2	@-1	@-1	0	1
 e	candidates	6	0	0	0
 c		亦		
 c		交		
-c		亨		
 c		畝		
+c		亨		
 c		亥		
 c		產		
 = 1
@@ -110,94 +110,94 @@ c		丙亴亞
 > type shide
 e	panel	s:0@1	@-1	@-1	0	1
 e	candidates	41	0	0	0
+c		於		
 c		亄		
 c		亃		
-c		於		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
-c		亢		
-c		一		
 c		亞		
-c		虧		
 c		五		
-c		亍		
-c		亓		
+c		亢		
+c		丙		
+c		一		
+c		亣		
+c		虧		
 e	panel	sh:0@2	@-1	@-1	0	1
 e	candidates	41	0	0	0
+c		於		
 c		亄		
 c		亃		
-c		於		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
-c		亢		
-c		一		
 c		亞		
-c		虧		
 c		五		
-c		亍		
-c		亓		
+c		亢		
+c		丙		
+c		一		
+c		亣		
+c		虧		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	0	0
+e	candidates	26	0	0	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 e	panel	shi d:0@5	@-1	@-1	0	1
 e	candidates	31	0	0	0
 c		二丯		
 c		二豐		
-c		二丵		
-c		二丶		
-c		些丯		
+c		於丯		
+c		二丫		
+c		二臨		
 c		於		
 c		二		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
+c		事		
 e	panel	shi de:0@6	@-1	@-1	0	1
 e	candidates	31	0	0	0
 c		二丯		
 c		二豐		
-c		二丶		
-c		些丯		
-c		二丬		
+c		於丯		
+c		二丫		
+c		二臨		
 c		於		
 c		二		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
+c		事		
 = 1
 ? shown 亚产临
 = 亞產臨
@@ -206,28 +206,28 @@ e	panel	shi de:0@1	@-1	@-1	0	1
 e	candidates	31	0	0	0
 c		二丯		
 c		二豐		
-c		二丶		
-c		些丯		
-c		二丬		
+c		於丯		
+c		二丫		
+c		二臨		
 c		於		
 c		二		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
+c		事		
 > key 65288 0
 e	panel	yi:512; de:0@0	@-1	@-1	0	1
 e	candidates	16	0	0	0
 c		醜丯		
 c		醜豐		
-c		醜丶		
-c		醜丬		
 c		醜丫		
+c		醜臨		
+c		醜丶		
 c		人豐		
 c		醜		
 c		人		
@@ -258,58 +258,58 @@ s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
 > type shi
 e	panel	s:0@1	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		于		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亚		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亚		
+c		亣		
 c		亏		
-c		五		
-c		亍		
-c		亓		
 e	panel	sh:0@2	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		于		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亚		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亚		
+c		亣		
 c		亏		
-c		五		
-c		亍		
-c		亓		
 e	panel	shi:0@3	@-1	@-1	0	1
-e	candidates	28	0	0	0
+e	candidates	26	0	0	0
 c		于		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亚		
-c		亏		
 c		五		
+c		一		
+c		亏		
+c		万		
 c		亍		
 c		亓		
-c		井		
-c		万		
 c		事		
-c		亜		
+c		井		
 c		云		
+c		予		
+c		亜		
+c		争		
 = 1
 > key 32 0
 e	commit	于	-1
@@ -336,34 +336,35 @@ e	panel	ta:0@2	@-1	@-1	0	1
 e	candidates	6	0	0	0
 c		亦		
 c		交		
-c		亨		
 c		亩		
+c		亨		
 c		亥		
 c		产		
 e	panel	ta x:0@4	@-1	@-1	0	1
-e	candidates	11	0	0	0
+e	candidates	12	0	0	0
 c		亦亸		
 c		亦亶		
 c		亦亳		
-c		产亱		
+c		亦亵		
 c		亦亹		
+c		产亱		
 c		亦		
 c		交		
-c		亨		
 c		亩		
+c		亨		
 c		亥		
 c		产		
 e	panel	ta xi:0@5	@-1	@-1	0	1
 e	candidates	11	0	0	0
+c		亦亸		
 c		产亱		
 c		亦亰		
-c		亦亸		
 c		亦亳		
 c		亦亶		
 c		亦		
 c		交		
-c		亨		
 c		亩		
+c		亨		
 c		亥		
 c		产		
 = 1

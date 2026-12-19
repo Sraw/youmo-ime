@@ -6,17 +6,17 @@ e	engine-wubi	0	122	1
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 e	engine-wubi	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	jkld	nrdm	jncf	jyse	ochs
+c	仇	仈	丐	仁	仆
+h	jkld	nrdm	ochs	nmip	jncf
 e	engine-wubi	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	丐	仅
-h	jkld	nrdm	jncf	ochs	orjn
+c	仇	仈	丐	仆	仄
+h	jkld	nrdm	ochs	jncf	yrds
 @uptime	1566
 e	engine-wubi	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	丗	仈乵
-h	jkld	nrdm	jncf	kmrr	nrnj
+c	仇	仈	仆	仇乵	丗
+h	jkld	nrdm	jncf	jknj	kmrr
 e	engine-wubi	0	110	1
 =		zhon	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
 c	仇	仈	仆	丗	丁
@@ -24,9 +24,9 @@ h	jkld	nrdm	jncf	kmrr	ovdc
 pm	0-3
 @uptime	2339
 e	engine-wubi	0	103	1
-=		zhong	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	丗	仈乂
-h	jkld	nrdm	jncf	kmrr	nrvv
+=		zhong	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
+c	仇	仈	仆	丗	丁
+h	jkld	nrdm	jncf	kmrr	ovdc
 @uptime	2810
 e	engine-wubi	6	0	1
 =	仇		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -91,8 +91,8 @@ e	engine-wubi	0	122	1
 @uptime	7866
 e	engine-wubi	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 @uptime	8098
 e	engine-wubi	0	117	1
 =		ju	0	0	0	1	0	3	0	1		0	0	-1	1	0	-1	0	0
@@ -212,13 +212,13 @@ e	engine-wubi	0	122	1
 @uptime	18122
 e	engine-wubi	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	vnva	nqyq	ovdc	nqxp	ojko
+c	乓	乑	乗	乌	乎
+h	vnva	nqyq	ovdc	ojko	nqxp
 @uptime	18547
 e	engine-wubi	0	105	1
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乎	乌	乖
-h	vnva	nqyq	nqxp	ojko	jchh
+c	乓	乑	乌	乎	乖
+h	vnva	nqyq	ojko	nqxp	jchh
 @uptime	19139
 e	engine-wubi	0	101	1
 =		jie	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -235,15 +235,15 @@ c	乖k	乖
 h		jchh
 e	engine-wubi	0	103	1
 =		jie k g	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乖k乂	乖k丿	乖k乀	乖k乄	乖k举
+c	乖k乂	乖k乀	乖k丿	乖k乄	乖k举
 h					
 e	engine-wubi	0	111	1
 =		jie k g o	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乖k乀乵	乖k丿乵	乖k乄乵	乖k乂乵	乖k乀乸
+c	乖k乀乵	乖k丿乵	乖k乀乸	乖k乃乵	乖k乄乵
 h					
 e	engine-wubi	0	120	1
 =		jie k g o x	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乖k乀乵亵	乖k丿乵亵	乖k乄乵亵	乖k乂乵亵	乖k乀乵亸
+c	乖k乀乵亵	乖k丿乵亵	乖k乀乵亸	乖k乃乵亵	乖k乄乵亵
 h					
 e	engine-wubi	6	0	1
 =	乖k乀乵亵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -434,8 +434,8 @@ e	engine-wubi	0	122	1
 @uptime	30101
 e	engine-wubi	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	jkld	nrdm	jncf	jyse	ochs
+c	仇	仈	丐	仁	仆
+h	jkld	nrdm	ochs	nmip	jncf
 @uptime	30628
 e	engine-wubi	0	105	1
 =		zi	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
@@ -482,17 +482,17 @@ c	东	东乊	丢	专	业
 h	ojva	ojvj	oqsi	jxgt	ojko
 e	engine-wubi	0	117	1
 =		chu	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	丢	专	丞	丝	丠
-h	oqsi	jxgt	yngc	ycud	nnwt
+c	丢	专	丞	丝	丟
+h	oqsi	jxgt	yngc	ycud	kgdd
 @uptime	34480
 e	engine-wubi	0	109	1
 =		chu m	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丢下	丢乨	丢乧	专下	专乨
-h	oqjt	oqjx	oqvi	jxjt	jxjx
+c	丢乧	丢下	丢乨	专乧	专下
+h	oqvi	oqjt	oqjx	jxvi	jxjt
 e	engine-wubi	0	97	1
 =		chu ma	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丢下	专下	丢书	丞下	丝下
-h	oqjt	jxjt	oqng	ynjt	ycjt
+c	丢下	专下	丢乧	丢书	专乧
+h	oqjt	jxjt	oqvi	oqng	jxvi
 e	engine-wubi	6	0	1
 =	丢下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	107	1
@@ -895,17 +895,17 @@ e	engine-wubi	0	122	1
 @uptime	54110
 e	engine-wubi	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	jvnj	ojwe	oiwf	ovdc	okmq
+c	于	亃	予	二	丅
+h	ojwe	jvnj	okmq	oiwf	ovdc
 e	engine-wubi	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	jvnj	ojwe	oiwf	ovdc	okmq
+c	于	亃	予	二	丅
+h	ojwe	jvnj	okmq	oiwf	ovdc
 @uptime	54569
 e	engine-wubi	0	105	1
 =		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	ojwe	oiwf	vqgg	ovdc	vtar
+c	于	二	些	亚	五
+h	ojwe	oiwf	vqgg	vtar	joqi
 @uptime	55259
 e	engine-wubi	6	1	1
 =	二		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1039,26 +1039,26 @@ c	亦	交	亩	亥	产
 h	竹難山	金卜中弓重	卜大一	水人戈十十	水月大
 e	engine-cangjie	0	97	1
 =		ta	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	亦	交	亨	亩	亥
-h	竹難山	金卜中弓重	金難田水	卜大一	水人戈十十
+c	亦	交	亩	亨	亥
+h	竹難山	金卜中弓重	卜大一	金難田水	水人戈十十
 @uptime	63635
 e	engine-cangjie	0	120	1
 =		ta x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦亸	亦亶	亦亳	产亱	亦亹
+c	亦亸	亦亶	亦亳	产亱	亦亵
 h					
 e	engine-cangjie	0	105	1
 =		ta xi	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	产亱	亦亰	亦亸	亦亳	亦亶
+c	产亱	亦亸	亦亰	亦亳	亦亶
 h					
 @uptime	63796
 e	engine-cangjie	0	97	1
 =		ta xia	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦亸	亦亶	亦亳丄	亦亹	亦亵
+c	亦亸	亦亶	亦亳丄	亦亵	亦亹
 h					
 @uptime	64182
 e	engine-cangjie	0	110	1
 =		ta xian	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦亶	亦亵	亦亸	产亱下	亦亹
+c	亦亶	亦亵	亦亸	亦亹	产亱下
 h					
 @uptime	64995
 e	engine-cangjie	6	1	1
@@ -1066,8 +1066,8 @@ e	engine-cangjie	6	1	1
 @uptime	65529
 e	engine-cangjie	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	卜弓卜難火	水大田	卜中竹戈	卜難山一	金卜重
+c	丑	亽	人	亻	丆
+h	卜弓卜難火	水大田	卜中竹戈	金卜重	卜難山一
 @uptime	65978
 e	engine-cangjie	0	114	1
 =		y r	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
@@ -1075,97 +1075,97 @@ c	丑乽	丑亁	亽乽	亽亁	丑乿
 h					
 e	engine-cangjie	0	122	1
 =		y r z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仇	丑乿仈	亽乿仇	亽乿仈	丑乿仆
+c	丑乿仇	亽乿仇	丑乿仈	亽乿仈	丑乿丐
 h					
 e	engine-cangjie	0	103	1
 =		y r z g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仈乂	丑乿仇乂	亽乿仈乂	丑乿仈丿	亽乿仇乂
+c	丑乿仇乂	丑乿仇乀	亽乿仇乂	丑乿仈乂	丑乿仇丿
 h					
 e	engine-cangjie	0	99	1
 =		y r z g c	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仈乂业	丑乿仇乂业	亽乿仈乂业	亽乿仇乂业	丑乿仆乂业
+c	丑乿仇乂业	亽乿仇乂业	丑乿仈乂业	亽乿仈乂业	丑乿丐乂业
 h					
 @uptime	66353
 e	engine-cangjie	1	0	1
 =		y r z g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仈乂	丑乿仇乂	亽乿仈乂	丑乿仈丿	亽乿仇乂
+c	丑乿仇乂	丑乿仇乀	亽乿仇乂	丑乿仈乂	丑乿仇丿
 h					
 @uptime	66576
 e	engine-cangjie	0	99	1
 =		y r z g c	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仈乂业	丑乿仇乂业	亽乿仈乂业	亽乿仇乂业	丑乿仆乂业
+c	丑乿仇乂业	亽乿仇乂业	丑乿仈乂业	亽乿仈乂业	丑乿丐乂业
 h					
 @uptime	67174
 e	engine-cangjie	0	108	1
 =		y r z g c l	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仈乂业世	丑乿仇乂业世	亽乿仈乂业世	丑乿仈乂业丒	亽乿仇乂业世
+c	丑乿仇乂业世	亽乿仇乂业世	丑乿仈乂业世	亽乿仈乂业世	丑乿丐乂业世
 h					
 e	engine-cangjie	0	110	1
 =		y r z g c l n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑乿仈乂业世乴	丑乿仇乂业世乴	亽乿仈乂业世乴	亽乿仇乂业世乴	丑乿仈乂业乡乲
+c	丑乿仇乂业世乴	亽乿仇乂业世乴	丑乿仈乂业世乴	丑乿仇乂业乡乲	亽乿仈乂业世乴
 h					
 ?words	ADDED
 e	engine-cangjie	0	12290	1
-=	丑乿仈乂业世乴		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丑乿仇乂业世乴		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	67934
 g	engine-cangjie	4.64,0.57,4.81,0.80,4.99,0.67,5.15,0.60,5.65,0.70,4.37,0.71,3.38,0.64,2.58,0.70,1.55,0.70,1.53,0.99,1.80,1.32,1.96,1.79,2.15,2.06,2.50,1.72,3.10,1.49,3.99,1.15,4.58,0.70,5.48,1.05,6.89,1.42,7.77,1.76,9.03,1.99,7.78,2.43,6.44,2.72,5.14,3.04,3.86,3.64,4.50,3.55,4.97,3.60,5.41,3.50,6.14,3.52	@	0	0
 Q	tengb|乲|-1041224925|;ten|乲|-1039330537|;yrhhv|龝|-1038977350|
 =		teng b	0	0	0	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	teng世	乲	龝	teng丒	teng丘	teng丗	teng专
+c	teng世	乲	龝	teng丒	teng丘	teng专	teng丙
 h							
 e	engine-cangjie	0	116	1
 =		teng b t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦	teng世交	teng丒亦	teng专亦	teng丒交
+c	teng世亦	teng世交	teng专亦	teng丒亦	teng世亩
 h					
 @uptime	68104
 e	engine-cangjie	0	111	1
 =		teng b t o	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵	teng丒亦乵	teng世亦乸	teng专亦乵	teng世亦乷
+c	teng世亦乵	teng世亦乸	teng专亦乵	teng丒亦乵	teng世亦乷
 h					
 e	engine-cangjie	0	98	1
 =		teng b t o b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世	teng世亦乵丒	teng世亦乵丘	teng丒亦乵世	teng世亦乵丗
+c	teng世亦乵世	teng世亦乵丒	teng世亦乵丘	teng世亦乵专	teng世亦乵丙
 h					
 e	engine-cangjie	0	116	1
 =		teng b t o b t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦	teng世亦乵世交	teng世亦乵丒亦	teng丒亦乵世亦	teng世亦乵专亦
+c	teng世亦乵世亦	teng世亦乵世交	teng世亦乵专亦	teng专亦乵世亦	teng世亦乵丒亦
 h					
 @uptime	68689
 e	engine-cangjie	0	116	1
 =		teng b t o b t t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦	teng世亦乵世亦交	teng世亦乵丒亦亦	teng丒亦乵世亦亦	teng世亦乵专亦亦
+c	teng世亦乵世亦亦	teng世亦乵世亦交	teng世亦乵专亦亦	teng专亦乵世亦亦	teng世亦乵丒亦亦
 h					
 @uptime	69213
 e	engine-cangjie	0	121	1
 =		teng b t o b t t y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑	teng世亦乵世亦亩亾	teng世亦乵世亦亦亽	teng世亦乵丒亦亦丑	teng丒亦乵世亦亦丑
+c	teng世亦乵世亦亦丑	teng世亦乵世亦亩亾	teng世亦乵世亦亦亽	teng世亦乵专亦亦丑	teng专亦乵世亦亦丑
 h					
 e	engine-cangjie	0	112	1
 =		teng b t o b t t y p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑p	teng世亦乵世亦亩亾p	teng世亦乵世亦亦亽p	teng世亦乵丒亦亦丑p	teng丒亦乵世亦亦丑p
+c	teng世亦乵世亦亦丑p	teng世亦乵世亦亩亾p	teng世亦乵世亦亦亽p	teng世亦乵专亦亦丑p	teng专亦乵世亦亦丑p
 h					
 e	engine-cangjie	0	104	1
 =		teng b t o b t t y p h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑p义	teng世亦乵世亦亩亾p义	teng世亦乵世亦亦丑p之	teng世亦乵世亦亩亾p之	teng世亦乵世亦亦亽p义
+c	teng世亦乵世亦亦丑p义	teng世亦乵世亦亩亾p义	teng世亦乵世亦亦丑p之	teng世亦乵世亦亦亽p义	teng世亦乵世亦亩亾p之
 h					
 @uptime	69934
 e	engine-cangjie	0	111	1
 =		teng b t o b t t y p h o	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑p义乵	teng世亦乵世亦亩亾p义乵	teng世亦乵世亦亦亽p义乵	teng世亦乵丒亦亦丑p义乵	teng丒亦乵世亦亦丑p义乵
+c	teng世亦乵世亦亦丑p义乵	teng世亦乵世亦亩亾p义乵	teng世亦乵世亦亦亽p义乵	teng世亦乵世亦亦丑p义乸	teng世亦乵专亦亦丑p义乵
 h					
 @uptime	70109
 e	engine-cangjie	0	103	1
 =		teng b t o b t t y p h o g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑p义乵乂	teng世亦乵世亦亩亾p义乵乂	teng世亦乵世亦亦丑p义乵丿	teng世亦乵世亦亦丑p义乵乀	teng世亦乵世亦亩亾p义乵丿
+c	teng世亦乵世亦亦丑p义乵乂	teng世亦乵世亦亦丑p义乵乀	teng世亦乵世亦亩亾p义乵乂	teng世亦乵世亦亦丑p义乵丿	teng世亦乵世亦亩亾p义乵乀
 h					
 e	engine-cangjie	0	99	1
 =		teng b t o b t t y p h o g c	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑p义乵乂业	teng世亦乵世亦亩亾p义乵乂业	teng世亦乵世亦亦亽p义乵乂业	teng世亦乵丒亦亦丑p义乵乂业	teng丒亦乵世亦亦丑p义乵乂业
+c	teng世亦乵世亦亦丑p义乵乂业	teng世亦乵世亦亩亾p义乵乂业	teng世亦乵世亦亦亽p义乵乂业	teng世亦乵专亦亦丑p义乵乂业	teng专亦乵世亦亦丑p义乵乂业
 h					
 @uptime	70165
 e	engine-cangjie	0	107	1
 =		teng b t o b t t y p h o g c k	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	teng世亦乵世亦亦丑p义乵乂业k	teng世亦乵世亦亩亾p义乵乂业k	teng世亦乵世亦亦亽p义乵乂业k	teng世亦乵丒亦亦丑p义乵乂业k	teng丒亦乵世亦亦丑p义乵乂业k
+c	teng世亦乵世亦亦丑p义乵乂业k	teng世亦乵世亦亩亾p义乵乂业k	teng世亦乵世亦亦亽p义乵乂业k	teng世亦乵专亦亦丑p义乵乂业k	teng专亦乵世亦亦丑p义乵乂业k
 h					
 @uptime	70785
 e	engine-cangjie	3	0	1
@@ -1177,135 +1177,135 @@ e	engine-cangjie	6	0	1
 g	engine-cangjie	4.42,0.79,3.92,1.26,3.12,2.10,2.56,2.71,1.98,3.53,3.39,2.81,4.75,2.05,6.09,1.31,7.62,0.72,7.25,1.26,6.81,2.24,6.41,2.66,5.91,3.51,6.19,2.87,6.14,2.08,6.45,1.39,6.63,0.62,6.37,0.66,5.89,0.63,5.68,0.83,5.47,0.65,5.41,0.57,5.64,0.64,5.62,0.70,5.36,0.80,6.17,1.31,6.84,2.15,7.35,2.72,7.91,3.49,6.75,2.66,5.39,2.07,3.98,1.54,2.64,0.76	@	0	0
 Q	tbe|乄乫仆|-1038344288|;tykr|亂亘主亽|-1037098302|;yxne|乲乚亾|-1036937345|
 =		t b e	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼	亂亘主亽	乲乚亾	亦世丽	亦丒丼	亦世丸	亥丙丼
+c	亦世丼	亂亘主亽	乲乚亾	亦世丽	亦世丸	亦世为	亦世主
 h							
 @uptime	71777
 e	engine-cangjie	0	116	1
 =		t b e t	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦	亦世丼交	亦丒丼亦	亦世主亦	亥丙丼亦
+c	亦世丼亦	亦世丼交	亦世主亦	亦世丸亦	亦世丽亦
 h					
 e	engine-cangjie	0	111	1
 =		t b e t o	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵	亦丒丼亦乵	亦世主亦乵	亥丙丼亦乵	亦世丸亦乵
+c	亦世丼亦乵	亦世主亦乵	亦世丸亦乵	亦世丼亦乸	亦世丽亦乵
 h					
 @uptime	72594
 e	engine-cangjie	0	98	1
 =		t b e t o b	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世	亦世丼亦乵丒	亦世丼亦乵丘	亦丒丼亦乵世	亦世主亦乵世
+c	亦世丼亦乵世	亦世丼亦乵丒	亦世丼亦乵丘	亦世主亦乵世	亦世丸亦乵世
 h					
 e	engine-cangjie	0	116	1
 =		t b e t o b t	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦	亦世丼亦乵世交	亦世丼亦乵丒亦	亦丒丼亦乵世亦	亦世主亦乵世亦
+c	亦世丼亦乵世亦	亦世丼亦乵世交	亦世主亦乵世亦	亦世丸亦乵世亦	亦世丽亦乵世亦
 h					
 @uptime	73328
 e	engine-cangjie	0	116	1
 =		t b e t o b t t	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦	亦世丼亦乵世亦交	亦世丼亦乵丒亦亦	亦丒丼亦乵世亦亦	亦世主亦乵世亦亦
+c	亦世丼亦乵世亦亦	亦世丼亦乵世亦交	亦世主亦乵世亦亦	亦世丸亦乵世亦亦	亦世丽亦乵世亦亦
 h					
 e	engine-cangjie	0	121	1
 =		t b e t o b t t y	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑	亦世丼亦乵世亦亩亾	亦世丼亦乵世亦亦亽	亦世丼亦乵丒亦亦丑	亦丒丼亦乵世亦亦丑
+c	亦世丼亦乵世亦亦丑	亦世丼亦乵世亦亩亾	亦世丼亦乵世亦亦亽	亦世主亦乵世亦亦丑	亦世丸亦乵世亦亦丑
 h					
 e	engine-cangjie	0	112	1
 =		t b e t o b t t y p	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑p	亦世丼亦乵世亦亩亾p	亦世丼亦乵世亦亦亽p	亦世丼亦乵丒亦亦丑p	亦丒丼亦乵世亦亦丑p
+c	亦世丼亦乵世亦亦丑p	亦世丼亦乵世亦亩亾p	亦世丼亦乵世亦亦亽p	亦世主亦乵世亦亦丑p	亦世丸亦乵世亦亦丑p
 h					
 @uptime	73448
 e	engine-cangjie	0	104	1
 =		t b e t o b t t y p h	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑p义	亦世丼亦乵世亦亩亾p义	亦世丼亦乵世亦亦丑p之	亦世丼亦乵世亦亩亾p之	亦世丼亦乵世亦亦亽p义
+c	亦世丼亦乵世亦亦丑p义	亦世丼亦乵世亦亩亾p义	亦世丼亦乵世亦亦丑p之	亦世丼亦乵世亦亦亽p义	亦世主亦乵世亦亦丑p义
 h					
 e	engine-cangjie	0	111	1
 =		t b e t o b t t y p h o	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑p义乵	亦世丼亦乵世亦亩亾p义乵	亦世丼亦乵世亦亦亽p义乵	亦世丼亦乵丒亦亦丑p义乵	亦丒丼亦乵世亦亦丑p义乵
+c	亦世丼亦乵世亦亦丑p义乵	亦世丼亦乵世亦亩亾p义乵	亦世丼亦乵世亦亦亽p义乵	亦世主亦乵世亦亦丑p义乵	亦世丸亦乵世亦亦丑p义乵
 h					
 @uptime	74268
 e	engine-cangjie	0	103	1
 =		t b e t o b t t y p h o g	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑p义乵乂	亦世丼亦乵世亦亩亾p义乵乂	亦世丼亦乵世亦亦丑p义乵丿	亦世丼亦乵世亦亦丑p义乵乀	亦世丼亦乵世亦亩亾p义乵丿
+c	亦世丼亦乵世亦亦丑p义乵乂	亦世丼亦乵世亦亦丑p义乵乀	亦世丼亦乵世亦亩亾p义乵乂	亦世丼亦乵世亦亦丑p义乵丿	亦世丼亦乵世亦亩亾p义乵乀
 h					
 @uptime	74456
 e	engine-cangjie	0	99	1
 =		t b e t o b t t y p h o g c	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑p义乵乂业	亦世丼亦乵世亦亩亾p义乵乂业	亦世丼亦乵世亦亦亽p义乵乂业	亦世丼亦乵丒亦亦丑p义乵乂业	亦丒丼亦乵世亦亦丑p义乵乂业
+c	亦世丼亦乵世亦亦丑p义乵乂业	亦世丼亦乵世亦亩亾p义乵乂业	亦世丼亦乵世亦亦亽p义乵乂业	亦世主亦乵世亦亦丑p义乵乂业	亦世丸亦乵世亦亦丑p义乵乂业
 h					
 e	engine-cangjie	0	107	1
 =		t b e t o b t t y p h o g c k	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亦世丼亦乵世亦亦丑p义乵乂业k	亦世丼亦乵世亦亩亾p义乵乂业k	亦世丼亦乵世亦亦亽p义乵乂业k	亦世丼亦乵丒亦亦丑p义乵乂业k	亦丒丼亦乵世亦亦丑p义乵乂业k
+c	亦世丼亦乵世亦亦丑p义乵乂业k	亦世丼亦乵世亦亩亾p义乵乂业k	亦世丼亦乵世亦亦亽p义乵乂业k	亦世主亦乵世亦亦丑p义乵乂业k	亦世丸亦乵世亦亦丑p义乵乂业k
 h					
 e	engine-cangjie	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	75122
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 @uptime	75789
 e	engine-cangjie	0	107	1
 =		e k	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼k	丽k	丸k	主k	为k
+c	丼k	丽k	丸k	为k	主k
 h					
 e	engine-cangjie	0	118	1
 =		e kv	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kv	丽kv	丸kv	主kv	为kv
+c	丼kv	丽kv	丸kv	为kv	主kv
 h					
 @uptime	76087
 e	engine-cangjie	0	112	1
 =		e kvp	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp	丽kvp	丸kvp	主kvp	为kvp
+c	丼kvp	丽kvp	丸kvp	为kvp	主kvp
 h					
 @uptime	76871
 e	engine-cangjie	0	110	1
 =		e kvp n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴	丼kvp乲	丼kvp乭	丽kvp乴	丸kvp乴
+c	丼kvp乴	丼kvp乭	丽kvp乴	丼kvp乲	丽kvp乭
 h					
 e	engine-cangjie	0	109	1
 =		e kvp n m	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴下	丼kvp乴乨	丼kvp乴乧	丼kvp乴乥	丽kvp乴下
+c	丼kvp乴乧	丼kvp乴下	丼kvp乴乨	丽kvp乴乧	丽kvp乴下
 h					
 @uptime	77249
 e	engine-cangjie	0	101	1
 =		e kvp n me	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乨	丽kvp乴乨	丸kvp乴乨	主kvp乴乨	丼kvp乭乨
+c	丼kvp乴乨	丽kvp乴乨	丸kvp乴乨	丼kvp乭乨	为kvp乴乨
 h					
 @uptime	77413
 e	engine-cangjie	0	98	1
 =		e kvp n m e b	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乣丼世	丼kvp乴乣丼丒	丼kvp乴乣丼丘	丽kvp乴乣丼世	丼kvp乴乣主世
+c	丼kvp乴乣丼世	丽kvp乴乣丼世	丼kvp乴乣丼丒	丼kvp乴乣丼丘	丼kvp乴乣主世
 h					
 @uptime	78035
 e	engine-cangjie	0	107	1
 =		e kvp n m e b k	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乣丼世k	丼kvp乴乣丼丒k	丽kvp乴乣丼世k	丼kvp乴乣主世k	丸kvp乴乣丼世k
+c	丼kvp乴乣丼世k	丽kvp乴乣丼世k	丼kvp乴乣丼丒k	丼kvp乴乣主世k	丸kvp乴乣丼世k
 h					
 @uptime	78583
 e	engine-cangjie	14	0	1
 =		e kvp n m e b k	0	0	1	1	0	11	0	1		0	0	0	1	0	-1	0	0
-c	丼kvp乴乣丼世k	丼kvp乴乣丼丒k	丽kvp乴乣丼世k	丼kvp乴乣主世k	丸kvp乴乣丼世k
+c	丼kvp乴乣丼世k	丽kvp乴乣丼世k	丼kvp乴乣丼丒k	丼kvp乴乣主世k	丸kvp乴乣丼世k
 h					
 @uptime	79135
 e	engine-cangjie	6	0	1
 =	丼kvp乴乣丼世k		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 @uptime	79511
 e	engine-cangjie	0	122	1
 =		e z	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼仇	丼仈	丼仆	丼𠜎	丼丐
+c	丼仇	丼仈	丼丐	丼仁	主仇
 h					
 e	engine-cangjie	0	109	1
 =		e z m	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼仈下	丼仈乨	丼仇下	丼仇乨	丼仈乧
+c	丼仇乧	丼仇下	丼仇乨	丼仈乧	丼仈下
 h					
 @uptime	80391
 e	engine-cangjie	0	111	1
 =		e z m o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼仈乣乵	丼仇乣乵	丼仆乣乵	丼丐乣乵	主仈乣乵
+c	丼仇乣乵	丼仈乣乵	丼丐乣乵	丼仆乣乵	主仇乣乵
 h					
 e	engine-cangjie	6	0	1
-=	丼仈乣乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丼仇乣乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	18	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	80536
@@ -1316,7 +1316,7 @@ h	竹難山	金卜中弓重	卜大一	水人戈十十	水月大
 @uptime	81104
 e	engine-cangjie	0	106	1
 =		t j	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乓	亦乑	亦乗	亦乎	亦乌
+c	亦乓	亦乑	亦乗	亦乌	亦乎
 h					
 e	engine-cangjie	1	0	1
 =		t	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
@@ -1325,7 +1325,7 @@ h	竹難山	金卜中弓重	卜大一	水人戈十十	水月大
 @uptime	81561
 e	engine-cangjie	0	106	1
 =		t j	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦乓	亦乑	亦乗	亦乎	亦乌
+c	亦乓	亦乑	亦乗	亦乌	亦乎
 h					
 e	engine-cangjie	0	32	1
 =	亦乓		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
@@ -1334,44 +1334,44 @@ e	engine-cangjie	18	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	1	-1	0	0
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 @uptime	82437
 e	engine-cangjie	0	107	1
 =		e k	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼k	丽k	丸k	主k	为k
+c	丼k	丽k	丸k	为k	主k
 h					
 @uptime	82502
 e	engine-cangjie	0	118	1
 =		e kv	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kv	丽kv	丸kv	主kv	为kv
+c	丼kv	丽kv	丸kv	为kv	主kv
 h					
 @uptime	83325
 e	engine-cangjie	0	112	1
 =		e kvp	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp	丽kvp	丸kvp	主kvp	为kvp
+c	丼kvp	丽kvp	丸kvp	为kvp	主kvp
 h					
 @uptime	83859
 e	engine-cangjie	0	110	1
 =		e kvp n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴	丼kvp乲	丼kvp乭	丽kvp乴	丸kvp乴
+c	丼kvp乴	丼kvp乭	丽kvp乴	丼kvp乲	丽kvp乭
 h					
 e	engine-cangjie	0	109	1
 =		e kvp n m	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴下	丼kvp乴乨	丼kvp乴乧	丼kvp乴乥	丽kvp乴下
+c	丼kvp乴乧	丼kvp乴下	丼kvp乴乨	丽kvp乴乧	丽kvp乴下
 h					
 @uptime	84098
 e	engine-cangjie	0	101	1
 =		e kvp n me	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乨	丽kvp乴乨	丸kvp乴乨	主kvp乴乨	丼kvp乭乨
+c	丼kvp乴乨	丽kvp乴乨	丸kvp乴乨	丼kvp乭乨	为kvp乴乨
 h					
 e	engine-cangjie	0	98	1
 =		e kvp n m e b	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乣丼世	丼kvp乴乣丼丒	丼kvp乴乣丼丘	丼kvp乭乣丼世	丽kvp乴乣丼世
+c	丼kvp乴乣丼世	丼kvp乭乣丼世	丽kvp乴乣丼世	丼kvp乴乣丼丒	丼kvp乴乣丼丘
 h					
 e	engine-cangjie	0	107	1
 =		e kvp n m e b k	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乣丼世k	丼kvp乴乣丼丒k	丼kvp乭乣丼世k	丽kvp乴乣丼世k	丼kvp乴乣主世k
+c	丼kvp乴乣丼世k	丼kvp乭乣丼世k	丽kvp乴乣丼世k	丼kvp乴乣丼丒k	丽kvp乭乣丼世k
 h					
 e	engine-cangjie	6	0	1
 =	丼kvp乴乣丼世k		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1379,16 +1379,16 @@ e	engine-cangjie	6	0	1
 L	Unavailable
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 @uptime	84907
 e	engine-cangjie	0	108	1
 =		e l	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丼世	丼丒	丼乛	丼习	主世
+c	丼世	丼丒	丼乛	主世	丸世
 h					
 e	engine-cangjie	0	106	1
 =		e l j	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丼世乓	丼世乑	丼世乗	丼丒乓	主世乓
+c	丼世乓	丼世乑	丼世乗	丼世乌	主世乓
 h					
 @uptime	85774
 e	engine-cangjie	0	106	1
@@ -1409,8 +1409,8 @@ e	engine-cangjie	6	0	1
 L	Unavailable
 e	engine-cangjie	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	卜弓卜難火	水大田	卜中竹戈	卜難山一	金卜重
+c	丑	亽	人	亻	丆
+h	卜弓卜難火	水大田	卜中竹戈	金卜重	卜難山一
 @uptime	86882
 e	engine-cangjie	0	106	1
 =		y j	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
@@ -1419,85 +1419,85 @@ h
 @uptime	87408
 e	engine-cangjie	0	122	1
 =		y j z	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂	亽乎仂	丑乓仇	丑乓仈	亽乓仇
+c	丑乓仇	丑乎仂	亽乓仇	丑乑仇	亽乎仂
 h					
 @uptime	87989
 e	engine-cangjie	0	116	1
 =		y j z t	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂亦	亽乎仂亦	丑乓仈亦	丑乎仂交	丑乓仇亦
+c	丑乎仂亦	丑乓仇亦	亽乎仂亦	亽乓仇亦	丑乓仈亦
 h					
 @uptime	88278
 e	engine-cangjie	0	101	1
 =		y j z te	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te	亽乎仂te	丑乓仇te	丑乓仈te	亽乓仇te
+c	丑乓仇te	丑乎仂te	亽乓仇te	丑乑仇te	亽乎仂te
 h					
 @uptime	89005
 e	engine-cangjie	0	106	1
 =		y j z te j	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乓	丑乎仂te乑	亽乎仂te乓	丑乓仇te乓	丑乓仈te乓
+c	丑乓仇te乓	丑乎仂te乓	丑乓仇te乑	亽乓仇te乓	丑乎仂te乑
 h					
 @uptime	89163
 e	engine-cangjie	0	118	1
 =		y j z te jv	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乙	丑乎仂te乗	亽乎仂te乙	丑乓仇te乙	亽乎仂te乗
+c	丑乓仇te乙	丑乓仇te乗	丑乎仂te乙	亽乓仇te乙	丑乎仂te乗
 h					
 pm	9-10
 e	engine-cangjie	0	108	1
 =		y j z te jv l	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乗世	亽乎仂te乗世	丑乓仇te乗世	丑乎仂te乗丒	丑乓仈te乗世
+c	丑乓仇te乗世	丑乎仂te乗世	亽乓仇te乗世	丑乑仇te乗世	亽乎仂te乗世
 h					
 pm	9-10
 e	engine-cangjie	0	122	1
 =		y j z te jv l z	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乗世仇	丑乎仂te乗世仈	亽乎仂te乗世仇	丑乓仇te乗世仇	亽乎仂te乗世仈
+c	丑乓仇te乗世仇	丑乎仂te乗世仇	亽乓仇te乗世仇	丑乑仇te乗世仇	亽乎仂te乗世仇
 h					
 pm	9-10
 e	engine-cangjie	0	112	1
 =		y j z te jv l z p	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乗世仇p	丑乎仂te乗世仈p	亽乎仂te乗世仇p	丑乓仇te乗世仇p	亽乎仂te乗世仈p
+c	丑乓仇te乗世仇p	丑乎仂te乗世仇p	亽乓仇te乗世仇p	丑乑仇te乗世仇p	亽乎仂te乗世仇p
 h					
 pm	9-10
 @uptime	89308
 e	engine-cangjie	0	120	1
 =		y j z te jv l z p x	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乗世仇p亸	丑乎仂te乗世仈p亸	亽乎仂te乗世仇p亸	丑乓仇te乗世仇p亸	丑乎仂te乗世仇p亶
+c	丑乓仇te乗世仇p亸	丑乎仂te乗世仇p亸	亽乓仇te乗世仇p亸	丑乑仇te乗世仇p亸	亽乎仂te乗世仇p亸
 h					
 pm	9-10
 e	engine-cangjie	0	111	1
 =		y j z te jv l z p x o	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乗世仇p亸乵	丑乎仂te乗世仈p亸乵	亽乎仂te乗世仇p亸乵	丑乓仇te乗世仇p亸乵	亽乎仂te乗世仈p亸乵
+c	丑乓仇te乗世仇p亸乵	丑乎仂te乗世仇p亸乵	亽乓仇te乗世仇p亸乵	丑乑仇te乗世仇p亸乵	亽乎仂te乗世仇p亸乵
 h					
 pm	9-10
 @uptime	89823
 e	engine-cangjie	5	0	1
 =		y j z te jv l z p x o	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	人乗	丑	亽	人	丆
-h		卜弓卜難火	水大田	卜中竹戈	卜難山一
+c	人乗	丑	亽	人	亻
+h		卜弓卜難火	水大田	卜中竹戈	金卜重
 pm	9-10
 @uptime	90042
 e	engine-cangjie	4	0	1
 =		y j z te jv l z p x o	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乎仂te乗世仇p亸乵	丑乎仂te乗世仈p亸乵	亽乎仂te乗世仇p亸乵	丑乓仇te乗世仇p亸乵	亽乎仂te乗世仈p亸乵
+c	丑乓仇te乗世仇p亸乵	丑乎仂te乗世仇p亸乵	亽乓仇te乗世仇p亸乵	丑乑仇te乗世仇p亸乵	亽乎仂te乗世仇p亸乵
 h					
 pm	9-10
 e	engine-cangjie	6	0	1
-=	丑乎仂te乗世仇p亸乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丑乓仇te乗世仇p亸乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-cangjie	off		xy	-
 Q	0
 g	engine-cangjie	2.53,0.70,2.50,1.38,2.81,2.09,2.82,2.73,2.93,3.56,3.72,2.84,4.16,1.98,5.01,1.43,5.56,0.58,6.21,0.68,6.85,0.61,7.80,0.69,8.52,0.70,7.52,1.10,6.38,1.30,5.21,1.89,4.07,2.11,4.15,2.46,4.36,2.76,4.71,3.22,5.07,3.63	@	0	0
 Q	exiib|乪亵|-1044138326|;etiv|乵丑丈产|-1041555751|;eb|京|-1039874196|
 =		e xi i b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丼亰i世	乵丑丈产	京	丼亰i丒	丼亰i丘	丼亳i世	丼亱i世
+c	丼亰i世	乵丑丈产	京	丼亳i世	丼亰i丒	丼亱i世	丼亰i丘
 h							
 @uptime	90797
 e	engine-cangjie	0	101	1
 =		e xi i b e	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼亰i世丼	丼亳i世丼	丼亱i世丼	丼亰i世丽	丼亰i丒丼
+c	丼亰i世丼	丼亰i世丽	丼亳i世丼	丼亱i世丼	主亰i世丼
 h					
 @uptime	91234
 e	engine-cangjie	0	108	1
 =		e xi i b e l	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼亰i世丼世	丼亰i世丼丒	丼亳i世丼世	丼亱i世丼世	丼亰i世丼乛
+c	丼亰i世丼世	丼亳i世丼世	丼亰i世丼丒	丼亱i世丼世	丼亰i世丼乛
 h					
 @uptime	92050
 e	engine-cangjie	0	106	1
@@ -1523,73 +1523,73 @@ e	engine-cangjie	6	0	1
 @uptime	93641
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 e	engine-cangjie	0	107	1
 =		e k	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼k	丽k	丸k	主k	为k
+c	丼k	丽k	丸k	为k	主k
 h					
 @uptime	94113
 e	engine-cangjie	0	118	1
 =		e kv	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kv	丽kv	丸kv	主kv	为kv
+c	丼kv	丽kv	丸kv	为kv	主kv
 h					
 e	engine-cangjie	0	112	1
 =		e kvp	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp	丽kvp	丸kvp	主kvp	为kvp
+c	丼kvp	丽kvp	丸kvp	为kvp	主kvp
 h					
 e	engine-cangjie	0	110	1
 =		e kvp n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴	丼kvp乲	丼kvp乭	丽kvp乴	丸kvp乴
+c	丼kvp乴	丼kvp乭	丽kvp乴	丼kvp乲	丽kvp乭
 h					
 e	engine-cangjie	0	109	1
 =		e kvp n m	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴下	丼kvp乴乨	丼kvp乴乧	丼kvp乴乥	丽kvp乴下
+c	丼kvp乴乧	丼kvp乴下	丼kvp乴乨	丽kvp乴乧	丽kvp乴下
 h					
 @uptime	94611
 e	engine-cangjie	0	101	1
 =		e kvp n me	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乨	丽kvp乴乨	丸kvp乴乨	主kvp乴乨	丼kvp乭乨
+c	丼kvp乴乨	丽kvp乴乨	丸kvp乴乨	丼kvp乭乨	为kvp乴乨
 h					
 e	engine-cangjie	0	98	1
 =		e kvp n m e b	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乣丼世	丼kvp乴乣丼丒	丼kvp乴乣丼丘	丼kvp乭乣丼世	丽kvp乴乣丼世
+c	丼kvp乴乣丼世	丼kvp乭乣丼世	丽kvp乴乣丼世	丼kvp乴乣丼丒	丼kvp乴乣丼丘
 h					
 @uptime	95417
 e	engine-cangjie	0	107	1
 =		e kvp n m e b k	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼kvp乴乣丼世k	丼kvp乴乣丼丒k	丼kvp乭乣丼世k	丽kvp乴乣丼世k	丼kvp乴乣主世k
+c	丼kvp乴乣丼世k	丼kvp乭乣丼世k	丽kvp乴乣丼世k	丼kvp乴乣丼丒k	丽kvp乭乣丼世k
 h					
 @uptime	95959
 e	engine-cangjie	5	0	1
 =		e kvp n m e b k	1	1	1	1	0	11	5	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 e	engine-cangjie	6	4	1
-=	丼kvp乴乣主世k		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丽kvp乭乣丼世k		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	96466
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 e	engine-cangjie	0	108	1
 =		e l	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丼世	丼丒	丼乛	丼习	主世
+c	丼世	丼丒	丼乛	主世	丸世
 h					
 @uptime	96809
 e	engine-cangjie	1	0	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 @uptime	97460
 e	engine-cangjie	0	108	1
 =		e l	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丼世	丼丒	丼乛	丼习	主世
+c	丼世	丼丒	丼乛	主世	丸世
 h					
 @uptime	97910
 e	engine-cangjie	0	106	1
 =		e l j	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丼世乓	丼世乑	丼世乗	丼丒乓	主世乓
+c	丼世乓	丼世乑	丼世乗	丼世乌	主世乓
 h					
 @uptime	98220
 e	engine-cangjie	0	106	1
@@ -1623,7 +1623,7 @@ h	金難竹重十	水月大心	卜心水中一	廿廿廿金木	心難竹難土
 @uptime	99079
 e	engine-cangjie	0	109	1
 =		h m	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义下	义乨	义乧	义乥	义乣
+c	义乧	义下	义乨	义乥	义乣
 h					
 @uptime	99217
 e	engine-cangjie	0	106	1
@@ -1632,12 +1632,12 @@ c	义乣乎	义乨乓	义乨乑	义下乓	义下乑
 h					
 e	engine-cangjie	0	109	1
 =		h m j m	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乨乓下	义乨乓乨	义乨乓乧	义乨乑下	义下乓下
+c	义乨乓乧	义乨乓下	义乨乓乨	义乨乑乧	义下乓乧
 h					
 !nopredict	engine-cangjie	1	*
 L	Unavailable
 e	engine-cangjie	6	0	1
-=	义乨乓下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	义乨乓乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 !unpin	engine-cangjie	3	*
 L	Unavailable
 @uptime	99719
@@ -1648,37 +1648,37 @@ h
 @uptime	100557
 e	engine-cangjie	0	120	1
 =		p x	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸	p亶	p亳	p亹	p亰
+c	p亸	p亶	p亳	p亵	p亹
 h					
 e	engine-cangjie	0	103	1
 =		p x g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸乂	p亸丿	p亸乀	p亶乂	p亹乂
+c	p亸乂	p亸乀	p亸丿	p亶乂	p亵乂
 h					
 e	engine-cangjie	0	101	1
 =		p x ge	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸丿	p亸乀	p亶丿	p亹丿	p亶乀
+c	p亸乀	p亸丿	p亶乀	p亵乀	p亹乀
 h					
 e	engine-cangjie	0	110	1
 =		p x ge n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸乀乴	p亸丿乴	p亶乀乴	p亹乀乴	p亶丿乴
+c	p亸乀乴	p亸乀乭	p亸丿乴	p亸乀乲	p亶乀乴
 h					
 e	engine-cangjie	0	116	1
 =		p x ge n t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸乀乴亦	p亸丿乴亦	p亸乀乴交	p亶乀乴亦	p亸丿乴交
+c	p亸乀乴亦	p亸丿乴亦	p亸乀乴交	p亶乀乴亦	p亵乀乴亦
 h					
 @uptime	101324
 e	engine-cangjie	0	121	1
 =		p x ge n t y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸乀乴亦丑	p亸丿乴亦丑	p亸乀乴亩亾	p亸丿乴亩亾	p亶乀乴亦丑
+c	p亸乀乴亦丑	p亸乀乴亩亾	p亸丿乴亦丑	p亸丿乴亩亾	p亶乀乴亦丑
 h					
 @uptime	101388
 e	engine-cangjie	0	98	1
 =		p x ge n t y b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸乀乴亦丑世	p亸乀乴亩亾世	p亸丿乴亦丑世	p亸乀乴亦亽世	p亸丿乴亩亾世
+c	p亸乀乴亦丑世	p亸乀乴亩亾世	p亸乀乴亦亽世	p亸丿乴亦丑世	p亸丿乴亩亾世
 h					
 e	engine-cangjie	0	102	1
 =		p x ge n t y b f	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p亸乀乴亦丑世f	p亸乀乴亩亾世f	p亸丿乴亦丑世f	p亸乀乴亦亽世f	p亸丿乴亩亾世f
+c	p亸乀乴亦丑世f	p亸乀乴亩亾世f	p亸乀乴亦亽世f	p亸丿乴亦丑世f	p亸丿乴亩亾世f
 h					
 @uptime	101688
 e	engine-cangjie	6	0	1
@@ -1694,65 +1694,65 @@ c	东	东乊	丢	专	业
 h	卜一人竹戈		竹月一水	竹尸一月重	心重一
 e	engine-cangjie	0	114	1
 =		c h r	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乽	东乊亁	丢乽	丢亁	专乽
+c	东乊乽	东乊亁	丢乽	丢亁	东乊乿
 h					
 e	engine-cangjie	0	107	1
 =		c h r k	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿k	丢乿k	东乊业k	东乊三k	丢业k
+c	东乊乿k	丢乿k	专乿k	东乊业k	东乊三k
 h					
 @uptime	102819
 e	engine-cangjie	0	107	1
 =		c h r kk	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk	丢乿kk	东乊业kk	东乊三kk	丢业kk
+c	东乊乿kk	丢乿kk	专乿kk	东乊业kk	东乊三kk
 h					
 e	engine-cangjie	0	99	1
 =		c h r kk c	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东	丢乿kk东	东乊业kk东	东乊三kk东	丢业kk东
+c	东乊乿kk东	丢乿kk东	专乿kk东	东乊乿kk丢	东乊业kk东
 h					
 @uptime	103184
 e	engine-cangjie	0	104	1
 =		c h r kk ch	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东	丢乿kk东	东乊业kk东	东乊三kk东	丢业kk东
+c	东乊乿kk东	丢乿kk东	东乊乿kk东乊	专乿kk东	东乊乿kk丢
 h					
 e	engine-cangjie	0	114	1
 =		c h r kk c h r	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东乊乽	东乊乿kk东乊亁	丢乿kk东乊乽	东乊乿kk丢乽	东乊业kk东乊乽
+c	东乊乿kk东乊乽	东乊乿kk东乊亁	东乊乿kk丢乽	丢乿kk东乊乽	丢乿kk东乊亁
 h					
 e	engine-cangjie	0	107	1
 =		c h r kk c h r k	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东乊乿k	丢乿kk东乊乿k	东乊乿kk丢乿k	东乊业kk东乊乿k	东乊乿kk东乊业k
+c	东乊乿kk东乊乿k	丢乿kk东乊乿k	东乊乿kk丢乿k	丢乿kk丢乿k	东乊乿kk专乿k
 h					
 e	engine-cangjie	0	107	1
 =		c h r kk c h r kk	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东乊乿kk	丢乿kk东乊乿kk	东乊乿kk丢乿kk	东乊业kk东乊乿kk	东乊乿kk东乊业kk
+c	东乊乿kk东乊乿kk	丢乿kk东乊乿kk	东乊乿kk丢乿kk	丢乿kk丢乿kk	东乊乿kk专乿kk
 h					
 @uptime	103840
 e	engine-cangjie	0	112	1
 =		c h r kk c h r kkp	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东乊乿kkp	丢乿kk东乊乿kkp	东乊乿kk丢乿kkp	东乊业kk东乊乿kkp	东乊乿kk东乊业kkp
+c	东乊乿kk东乊乿kkp	丢乿kk东乊乿kkp	东乊乿kk丢乿kkp	丢乿kk丢乿kkp	东乊乿kk专乿kkp
 h					
 @uptime	104612
 e	engine-cangjie	0	109	1
 =		c h r kk c h r kkp m	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	东乊乿kk东乊乿kkp下	东乊乿kk东乊乿kkp乨	丢乿kk东乊乿kkp下	东乊乿kk丢乿kkp下	丢乿kk东乊乿kkp乨
+c	东乊乿kk东乊乿kkp乧	丢乿kk东乊乿kkp乧	东乊乿kk丢乿kkp乧	东乊乿kk东乊乿kkp下	东乊乿kk东乊乿kkp乨
 h					
 ?words	ADDED
 @uptime	104847
 e	engine-cangjie	6	0	1
-=	东乊乿kk东乊乿kkp下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	东乊乿kk东乊乿kkp乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 !menu	engine-cangjie	4	*
 L	Unavailable
 e	engine-cangjie	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	卜弓卜難火	水大田	卜中竹戈	卜難山一	金卜重
+c	丑	亽	人	亻	丆
+h	卜弓卜難火	水大田	卜中竹戈	金卜重	卜難山一
 e	engine-cangjie	0	106	1
 =		y j	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	丑乓	丑乑	亽乓	亽乑	丑乗
 h					
 e	engine-cangjie	0	111	1
 =		y j o	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵	丑乑乵	亽乓乵	亽乑乵	丑乖乵
+c	丑乓乵	丑乑乵	亽乓乵	亽乑乵	丑乌乵
 h					
 e	engine-cangjie	0	120	1
 =		y j o x	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
@@ -1760,133 +1760,133 @@ c	丑乓乵亵	亽乓乵亵	丑乑乵亵	亽乑乵亵	丑乓乵亸
 h					
 e	engine-cangjie	0	98	1
 =		y j o x b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世	亽乓乵亵世	丑乑乵亵世	丑乓乵亵丒	丑乓乵亵丘
+c	丑乓乵亵世	亽乓乵亵世	丑乑乵亵世	亽乑乵亵世	丑乓乵亵丒
 h					
 e	engine-cangjie	0	101	1
 =		y j o x b e	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世丼	亽乓乵亵世丼	丑乑乵亵世丼	亽乑乵亵世丼	丑乓乵亵世丽
+c	丑乓乵亵世丼	亽乓乵亵世丼	丑乑乵亵世丼	丑乓乵亵世丽	亽乑乵亵世丼
 h					
 e	engine-cangjie	0	98	1
 =		y j o x b e b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世丼世	亽乓乵亵世丼世	丑乑乵亵世丼世	丑乓乵亵世丼丒	丑乓乵亵世丼丘
+c	丑乓乵亵世丼世	亽乓乵亵世丼世	丑乑乵亵世丼世	亽乑乵亵世丼世	丑乓乵亵世丼丒
 h					
 @uptime	104895
 e	engine-cangjie	0	116	1
 =		y j o x b e b t	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世丼世亦	亽乓乵亵世丼世亦	丑乑乵亵世丼世亦	丑乓乵亵世丼世交	亽乑乵亵世丼世亦
+c	丑乓乵亵世丼世亦	亽乓乵亵世丼世亦	丑乑乵亵世丼世亦	亽乑乵亵世丼世亦	丑乓乵亵世丼世交
 h					
 @uptime	104968
 e	engine-cangjie	0	108	1
 =		y j o x b e b t l	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世丼世亦世	亽乓乵亵世丼世亦世	丑乑乵亵世丼世亦世	丑乓乵亵世丼世亦丒	亽乑乵亵世丼世亦世
+c	丑乓乵亵世丼世亦世	亽乓乵亵世丼世亦世	丑乑乵亵世丼世亦世	亽乑乵亵世丼世亦世	丑乓乵亵世丼世亦丒
 h					
 @uptime	105587
 e	engine-cangjie	0	110	1
 =		y j o x b e b t l n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世丼世亦世乴	亽乓乵亵世丼世亦世乴	丑乑乵亵世丼世亦世乴	丑乓乵亵世丼世亦乡乲	亽乑乵亵世丼世亦世乴
+c	丑乓乵亵世丼世亦世乴	亽乓乵亵世丼世亦世乴	丑乑乵亵世丼世亦世乴	丑乓乵亵世丼世亦乡乲	丑乓乵亵世丼世亦世乭
 h					
 e	engine-cangjie	0	121	1
 =		y j o x b e b t l n y	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乵亵世丼世亦世乭人	丑乓乵亵世丼世亦世乴丑	亽乓乵亵世丼世亦世乭人	丑乑乵亵世丼世亦世乭人	亽乓乵亵世丼世亦世乴丑
+c	丑乓乵亵世丼世亦世乭人	亽乓乵亵世丼世亦世乭人	丑乑乵亵世丼世亦世乭人	丑乓乵亵世丼世亦世乴丑	亽乑乵亵世丼世亦世乭人
 h					
 @uptime	106474
 e	engine-cangjie	5	0	1
 =		y j o x b e b t l n y	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	人乗	丑	亽	人	丆
-h		卜弓卜難火	水大田	卜中竹戈	卜難山一
+c	人乗	丑	亽	人	亻
+h		卜弓卜難火	水大田	卜中竹戈	金卜重
 e	engine-cangjie	6	0	1
 =	丑乓乵亵世丼世亦世乭人		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	106676
 e	engine-cangjie	0	101	1
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 @uptime	106873
 e	engine-cangjie	0	115	1
 =		e s	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼亃	丼于	丼二	丼丅	丼予
+c	丼于	丼亃	丼予	丼二	丼丅
 h					
 e	engine-cangjie	0	103	1
 =		e s g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乂	丼丅乂	丼亟乂	丼亃乂	丼二丿
+c	丼二乂	丼二乀	丼于乂	丼亅乂	丼丅乂
 h					
 @uptime	107601
 e	engine-cangjie	0	116	1
 =		e s g t	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦	丼二丿亦	丼丅乀亦	丼亟乀亦	丼亃乀亦
+c	丼二乀亦	丼于乀亦	丼亅乀亦	丼丅乀亦	丼亟乀亦
 h					
 @uptime	107812
 e	engine-cangjie	0	110	1
 =		e s g t n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴	丼二丿亦乴	丼丅乀亦乴	丼亟乀亦乴	丼亃乀亦乴
+c	丼二乀亦乴	丼于乀亦乴	丼亅乀亦乴	丼丅乀亦乴	丼亟乀亦乴
 h					
 e	engine-cangjie	0	110	1
 =		e s g t n n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴	丼二丿亦乴乴	丼丅乀亦乴乴	丼亟乀亦乴乴	丼亃乀亦乴乴
+c	丼二乀亦乴乴	丼于乀亦乴乴	丼亅乀亦乴乴	丼丅乀亦乴乴	丼亟乀亦乴乴
 h					
 e	engine-cangjie	0	106	1
 =		e s g t n n j	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖	丼二丿亦乴乴乖	丼丅乀亦乴乴乖	丼亟乀亦乴乴乖	丼二乀亦乴乴乓
+c	丼二乀亦乴乴乖	丼于乀亦乴乴乖	丼亅乀亦乴乴乖	丼丅乀亦乴乴乖	丼亟乀亦乴乴乖
 h					
 @uptime	108226
 e	engine-cangjie	0	112	1
 =		e s g t n n j p	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖p	丼二丿亦乴乴乖p	丼丅乀亦乴乴乖p	丼亟乀亦乴乴乖p	丼二乀亦乴乴乓p
+c	丼二乀亦乴乴乖p	丼于乀亦乴乴乖p	丼亅乀亦乴乴乖p	丼丅乀亦乴乴乖p	丼亟乀亦乴乴乖p
 h					
 @uptime	108344
 e	engine-cangjie	0	112	1
 =		e s g t n n j pp	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖pp	丼二丿亦乴乴乖pp	丼丅乀亦乴乴乖pp	丼亟乀亦乴乴乖pp	丼二乀亦乴乴乓pp
+c	丼二乀亦乴乴乖pp	丼于乀亦乴乴乖pp	丼亅乀亦乴乴乖pp	丼丅乀亦乴乴乖pp	丼亟乀亦乴乴乖pp
 h					
 @uptime	108451
 e	engine-cangjie	0	119	1
 =		e s g t n n j pp w	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖pp亭	丼二乀亦乴乴乖pp京	丼二丿亦乴乴乖pp亭	丼丅乀亦乴乴乖pp亭	丼亟乀亦乴乴乖pp亭
+c	丼二乀亦乴乴乖pp京	丼于乀亦乴乴乖pp京	丼亅乀亦乴乴乖pp京	丼丅乀亦乴乴乖pp京	丼亟乀亦乴乴乖pp京
 h					
 @uptime	108865
 e	engine-cangjie	0	97	1
 =		e s g t n n j ppwa	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa	丼二丿亦乴乴乖ppwa	丼丅乀亦乴乴乖ppwa	丼亟乀亦乴乴乖ppwa	丼二乀亦乴乴乓ppwa
+c	丼二乀亦乴乴乖ppwa	丼于乀亦乴乴乖ppwa	丼亅乀亦乴乴乖ppwa	丼丅乀亦乴乴乖ppwa	丼亟乀亦乴乴乖ppwa
 h					
 @uptime	109648
 e	engine-cangjie	0	101	1
 =		e s g t n n j ppwa e	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa丼	丼二丿亦乴乴乖ppwa丼	丼丅乀亦乴乴乖ppwa丼	丼亟乀亦乴乴乖ppwa丼	丼二乀亦乴乴乓ppwa丼
+c	丼二乀亦乴乴乖ppwa丼	丼于乀亦乴乴乖ppwa丼	丼亅乀亦乴乴乖ppwa丼	丼丅乀亦乴乴乖ppwa丼	丼亟乀亦乴乴乖ppwa丼
 h					
 @uptime	110372
 e	engine-cangjie	1	0	1
 =		e s g t n n j ppwa	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa	丼二丿亦乴乴乖ppwa	丼丅乀亦乴乴乖ppwa	丼亟乀亦乴乴乖ppwa	丼二乀亦乴乴乓ppwa
+c	丼二乀亦乴乴乖ppwa	丼于乀亦乴乴乖ppwa	丼亅乀亦乴乴乖ppwa	丼丅乀亦乴乴乖ppwa	丼亟乀亦乴乴乖ppwa
 h					
 @uptime	110732
 e	engine-cangjie	0	101	1
 =		e s g t n n j ppwa e	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa丼	丼二丿亦乴乴乖ppwa丼	丼丅乀亦乴乴乖ppwa丼	丼亟乀亦乴乴乖ppwa丼	丼二乀亦乴乴乓ppwa丼
+c	丼二乀亦乴乴乖ppwa丼	丼于乀亦乴乴乖ppwa丼	丼亅乀亦乴乴乖ppwa丼	丼丅乀亦乴乴乖ppwa丼	丼亟乀亦乴乴乖ppwa丼
 h					
 e	engine-cangjie	0	104	1
 =		e s g t n n j ppwa e h	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa丼义	丼二丿亦乴乴乖ppwa丼义	丼丅乀亦乴乴乖ppwa丼义	丼亟乀亦乴乴乖ppwa丼义	丼二乀亦乴乴乓ppwa丼义
+c	丼二乀亦乴乴乖ppwa丼义	丼于乀亦乴乴乖ppwa丼义	丼亅乀亦乴乴乖ppwa丼义	丼丅乀亦乴乴乖ppwa丼义	丼亟乀亦乴乴乖ppwa丼义
 h					
 @uptime	111548
 e	engine-cangjie	0	122	1
 =		e s g t n n j ppwa e h z	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa丼义什	丼二丿亦乴乴乖ppwa丼义什	丼丅乀亦乴乴乖ppwa丼义什	丼亟乀亦乴乴乖ppwa丼义什	丼二乀亦乴乴乓ppwa丼义什
+c	丼二乀亦乴乴乖ppwa丼义仇	丼二乀亦乴乴乖ppwa丼义什	丼于乀亦乴乴乖ppwa丼义仇	丼亅乀亦乴乴乖ppwa丼义仇	丼丅乀亦乴乴乖ppwa丼义仇
 h					
 e	engine-cangjie	0	118	1
 =		e s g t n n j ppwa e h z v	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa丼义什v	丼二丿亦乴乴乖ppwa丼义什v	丼丅乀亦乴乴乖ppwa丼义什v	丼亟乀亦乴乴乖ppwa丼义什v	丼二乀亦乴乴乓ppwa丼义什v
+c	丼二乀亦乴乴乖ppwa丼义仇v	丼二乀亦乴乴乖ppwa丼义什v	丼于乀亦乴乴乖ppwa丼义仇v	丼亅乀亦乴乴乖ppwa丼义仇v	丼丅乀亦乴乴乖ppwa丼义仇v
 h					
 @uptime	111739
 e	engine-cangjie	0	113	1
 =		e s g t n n j ppwa e h z v q	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	丼二乀亦乴乴乖ppwa丼义什v乼	丼二丿亦乴乴乖ppwa丼义什v乼	丼丅乀亦乴乴乖ppwa丼义什v乼	丼亟乀亦乴乴乖ppwa丼义什v乼	丼二乀亦乴乴乓ppwa丼义什v乼
+c	丼二乀亦乴乴乖ppwa丼义仇v乼	丼二乀亦乴乴乖ppwa丼义什v乼	丼于乀亦乴乴乖ppwa丼义仇v乼	丼亅乀亦乴乴乖ppwa丼义仇v乼	丼丅乀亦乴乴乖ppwa丼义仇v乼
 h					
 e	engine-cangjie	5	0	1
 =		e s g t n n j ppwa e h z v q	1	1	1	1	0	11	5	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
+c	丼	丽	丸	为	主
+h	卜一人竹戈	卜金山	水大大	竹口難	金戈難
 e	engine-cangjie	6	2	1
-=	丼丅乀亦乴乴乖ppwa丼义什v乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丼于乀亦乴乴乖ppwa丼义仇v乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	983300	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	122	1
@@ -1981,8 +1981,8 @@ e	engine-ziranma	0	983300	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	106	1
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	bdul	qunu	pryf	pdmv	q'q'
+c	乓	乑	乗	乌	乎
+h	bdul	qunu	pryf	q'q'	pdmv
 @uptime	116855
 e	engine-ziranma	0	117	1
 =		ju	0	0	0	1	0	3	0	1		0	0	-1	1	0	-1	0	0
@@ -1991,61 +1991,61 @@ h	pryf	pdqa	phfo
 @uptime	117086
 e	engine-ziranma	0	106	1
 =		ju j	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乗乓	乗乑	乗乗	乗乎	乗乌
-h	prbd	prqu	prpr	prpd	prq'
+c	乗乓	乗乑	乗乗	乗乌	乗乎
+h	prbd	prqu	prpr	prq'	prpd
 e	engine-ziranma	0	105	1
 =		ju ji	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乗乓	乗乑	乗乎	乗乌	乗乖
-h	prbd	prqu	prpd	prq'	prpn
+c	乗乓	乗乑	乗乌	乗乎	乗乖
+h	prbd	prqu	prq'	prpd	prpn
 @uptime	117521
 e	engine-ziranma	0	97	1
 =		ju jia	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乗乎	乗乌	乗乓	乗乑	乗乍
-h	prpd	prq'	prbd	prqu	pruc
+c	乗乌	乗乎	乗乓	乗乑	乗乍
+h	prq'	prpd	prbd	prqu	pruc
 e	engine-ziranma	0	110	1
 =		ju jian	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	乗乓	乗乑	乗乔	乗乒	乗乌乴
 h	prbd	prqu	prpd	prgf	pqpv
 e	engine-ziranma	0	103	1
 =		ju jian g	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	乗乓乂	乗乓丿	乗乑乂	乗乓乀	乗乑丿
-h	pbpg	pbpp	pqpg	pbqd	pqpp
+c	乗乓乂	乗乓乀	乗乓丿	乗乑乂	乗乕
+h	pbpg	pbqd	pbpp	pqpg	pru'
 e	engine-ziranma	6	1	1
-=	乗乓丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乗乓乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 e	engine-ziranma	0	112	1
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 @uptime	118183
 e	engine-ziranma	0	112	1
 =		d pp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pp	丰pp	丶pp	丬pp	丫pp
+c	丯pp	丰pp	丫pp	临pp	丶pp
 h					
 @uptime	118444
 e	engine-ziranma	0	112	1
 =		d ppp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯ppp	丰ppp	丶ppp	丬ppp	丫ppp
+c	丯ppp	丰ppp	丫ppp	临ppp	丶ppp
 h					
 e	engine-ziranma	0	112	1
 =		d pppp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp	丰pppp	丶pppp	丬pppp	丫pppp
+c	丯pppp	丰pppp	丫pppp	临pppp	丶pppp
 h					
 @uptime	118839
 e	engine-ziranma	0	114	1
 =		d pppp r	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乽	丯pppp亁	丰pppp乽	丰pppp亁	丶pppp乽
+c	丯pppp乽	丯pppp亁	丰pppp乽	丫pppp乽	丰pppp亁
 h					
 e	engine-ziranma	0	113	1
 =		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 e	engine-ziranma	0	39	1
 =		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 e	engine-ziranma	6	0	1
 =	丯pppp乿乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2055,63 +2055,63 @@ c	p
 h	
 e	engine-ziranma	0	103	1
 =		p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乂	p丿	p乀	p乄	p举
+c	p乂	p乀	p丿	p乄	p举
 h					
 e	engine-ziranma	0	103	1
 =		p g g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乂	p丿乂	p乀丿	p丿丿	p乀乀
+c	p乀乂	p乀乀	p乀丿	p丿乂	p丿乀
 h					
 e	engine-ziranma	0	109	1
 =		p g g m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀下	p乀乀乨	p乀丿下	p丿乀下	p乀丿乨
+c	p乀乀乧	p乀乀下	p乀乀乨	p乀丿乧	p丿乀乧
 h					
 e	engine-ziranma	0	98	1
 =		p g g m b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世	p乀丿乨世	p丿乀乨世	p乀乀乨丒	p乀乀下世
+c	p乀乀乨世	p乀乀下世	p乀丿乨世	p丿乀乨世	p乀乀乨丒
 h					
 @uptime	119696
 e	engine-ziranma	0	112	1
 =		p g g m b p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世p	p乀丿乨世p	p丿乀乨世p	p乀乀乨丒p	p乀乀下世p
+c	p乀乀乨世p	p乀乀下世p	p乀丿乨世p	p丿乀乨世p	p乀乀乨丒p
 h					
 e	engine-ziranma	0	112	1
 =		p g g m b pp	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp	p乀丿乨世pp	p丿乀乨世pp	p乀乀乨丒pp	p乀乀下世pp
+c	p乀乀乨世pp	p乀乀下世pp	p乀丿乨世pp	p丿乀乨世pp	p乀乀乨丒pp
 h					
 @uptime	119716
 e	engine-ziranma	0	109	1
 =		p g g m b pp m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下	p乀乀乨世pp乨	p乀丿乨世pp下	p丿乀乨世pp下	p乀丿乨世pp乨
+c	p乀乀乨世pp乧	p乀乀乨世pp下	p乀乀乨世pp乨	p乀乀下世pp乧	p乀乀下世pp下
 h					
 e	engine-ziranma	0	112	1
 =		p g g m b pp m p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下p	p乀乀乨世pp乨p	p乀丿乨世pp下p	p丿乀乨世pp下p	p乀丿乨世pp乨p
+c	p乀乀乨世pp下p	p乀乀乨世pp乨p	p乀乀下世pp下p	p乀乀下世pp乨p	p乀丿乨世pp下p
 h					
 e	engine-ziranma	0	103	1
 =		p g g m b pp m p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下p乂	p乀乀乨世pp乨p乂	p乀丿乨世pp下p乂	p丿乀乨世pp下p乂	p乀丿乨世pp乨p乂
+c	p乀乀乨世pp下p乂	p乀乀乨世pp乨p乂	p乀乀乨世pp下p乀	p乀乀乨世pp乨p乀	p乀乀下世pp下p乂
 h					
 @uptime	120472
 e	engine-ziranma	0	112	1
 =		p g g m b pp m p g p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下p丿p	p乀乀乨世pp乨p丿p	p乀丿乨世pp下p丿p	p丿乀乨世pp下p丿p	p乀乀乨世pp下p乀p
+c	p乀乀乨世pp下p乀p	p乀乀乨世pp乨p乀p	p乀乀乨世pp下p丿p	p乀乀乨世pp乨p丿p	p乀乀下世pp下p乀p
 h					
 e	engine-ziranma	0	100	1
 =		p g g m b pp m p g p d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下p丿p丯	p乀乀乨世pp乨p丿p丯	p乀乀乨世pp下p丿p丰	p乀乀乨世pp乨p丿p丰	p乀丿乨世pp下p丿p丯
+c	p乀乀乨世pp下p乀p丯	p乀乀乨世pp乨p乀p丯	p乀乀乨世pp下p乀p丰	p乀乀乨世pp乨p乀p丰	p乀乀乨世pp下p乀p丫
 h					
 @uptime	120722
 e	engine-ziranma	0	109	1
 =		p g g m b pp m p g p d m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下p丿p丰下	p乀乀乨世pp乨p丿p丰下	p乀乀乨世pp下p丿p丰乨	p乀乀乨世pp乨p丿p丰乨	p乀丿乨世pp下p丿p丰下
+c	p乀乀乨世pp下p乀p丫乩	p乀乀乨世pp乨p乀p丫乩	p乀乀乨世pp下p丿p丫乩	p乀乀乨世pp下p乀p丰乧	p乀乀乨世pp乨p乀p丰乧
 h					
 @uptime	121267
 e	engine-ziranma	0	118	1
 =		p g g m b pp m p g p d m v	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乨世pp下p丿p丰下v	p乀乀乨世pp乨p丿p丰下v	p乀乀乨世pp下p丿p丰乨v	p乀乀乨世pp乨p丿p丰乨v	p乀丿乨世pp下p丿p丰下v
+c	p乀乀乨世pp下p乀p丫乩v	p乀乀乨世pp乨p乀p丫乩v	p乀乀乨世pp下p丿p丫乩v	p乀乀乨世pp下p乀p丰下v	p乀乀乨世pp乨p乀p丰下v
 h					
 e	engine-ziranma	6	0	1
-=	p乀乀乨世pp下p丿p丰下v		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p乀乀乨世pp下p乀p丫乩v		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 g	engine-ziranma	9.49,0.64,9.54,0.83,9.48,0.76,9.57,0.63,9.37,0.76,8.16,1.28,6.74,2.18,5.45,2.86,3.85,3.58,3.38,3.55,3.14,3.56,2.61,3.54,1.94,3.51,1.51,2.78,1.20,1.96,0.88,1.39,0.42,0.76,1.24,1.05,2.14,1.43,3.16,1.87,3.96,2.06,3.12,1.66,2.11,1.43,1.37,1.10,0.51,0.78,0.44,0.55,0.64,0.76,0.65,0.62,0.54,0.61	@	0	0
 Q	pq|亠|-1039983906|;pppq|丹丿什仂|-1039724244|;pgqw|龡|-1039502600|
 =		p q	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
@@ -2124,49 +2124,49 @@ h
 @uptime	121420
 e	engine-ziranma	0	119	1
 =		p q p w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭	p乼p京	p乼p七	p乼p享	p乼p亪
+c	p乼p京	p乼p亭	p乼p七	p乼p享	p乼p亪
 h					
 e	engine-ziranma	0	104	1
 =		p q p w h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义	p乼p京义	p乼p亭之	p乼p京之	p乼p亭乇
+c	p乼p亭义	p乼p京义	p乼p亭之	p乼p京之	p乼p七义
 h					
 @uptime	121666
 e	engine-ziranma	0	112	1
 =		p q p w h p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义p	p乼p京义p	p乼p亭之p	p乼p亭乇p	p乼p七义p
+c	p乼p亭义p	p乼p京义p	p乼p七义p	p乼p亭之p	p乼p京之p
 h					
 @uptime	122232
 e	engine-ziranma	1	0	1
 =		p q p w h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义	p乼p京义	p乼p亭之	p乼p京之	p乼p亭乇
+c	p乼p亭义	p乼p京义	p乼p亭之	p乼p京之	p乼p七义
 h					
 @uptime	122544
 e	engine-ziranma	0	112	1
 =		p q p w h p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义p	p乼p京义p	p乼p亭之p	p乼p亭乇p	p乼p七义p
+c	p乼p亭义p	p乼p京义p	p乼p七义p	p乼p亭之p	p乼p京之p
 h					
 e	engine-ziranma	0	103	1
 =		p q p w h p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义p乂	p乼p亭义p丿	p乼p京义p乂	p乼p亭义p乀	p乼p京义p丿
+c	p乼p亭义p乂	p乼p京义p乂	p乼p亭义p乀	p乼p京义p乀	p乼p亭义p丿
 h					
 e	engine-ziranma	0	117	1
 =		p q p w h p gu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义p乄	p乼p京义p乄	p乼p亭之p乄	p乼p亭乇p乄	p乼p七义p乄
+c	p乼p亭义p乄	p乼p京义p乄	p乼p亭义p乃	p乼p京义p乃	p乼p七义p乄
 h					
 @uptime	123159
 e	engine-ziranma	0	114	1
 =		p q p w h pgu r	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义pgu乽	p乼p亭义pgu亁	p乼p京义pgu乽	p乼p京义pgu亁	p乼p亭义pgu乿
+c	p乼p亭义pgu乽	p乼p京义pgu乽	p乼p亭义pgu亁	p乼p京义pgu亁	p乼p亭义pgu乿
 h					
 @uptime	123532
 e	engine-ziranma	0	103	1
 =		p q p w h pgu r g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义pgu乿乂	p乼p亭义pgu乿丿	p乼p京义pgu乿乂	p乼p亭义pgu乿乀	p乼p京义pgu乿丿
+c	p乼p亭义pgu乿乂	p乼p京义pgu乿乂	p乼p亭义pgu乿乀	p乼p京义pgu乿乀	p乼p亭义pgu乿丿
 h					
 @uptime	124446
 e	engine-ziranma	0	118	1
 =		p q p w h pgu r g v	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p亭义pgu乿丿v	p乼p亭义pgu乿乀v	p乼p京义pgu乿丿v	p乼p京义pgu乿乀v	p乼p亭义pgu乿乄v
+c	p乼p亭义pgu乿乀v	p乼p京义pgu乿乀v	p乼p亭义pgu乿丿v	p乼p京义pgu乿丿v	p乼p亭义pgu乿乄v
 h					
 e	engine-ziranma	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2176,8 +2176,8 @@ e	engine-ziranma	18	0	1
 @uptime	125410
 e	engine-ziranma	0	98	1
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	丘	丗	专
-h	gnbg	gvfj	bnz'	pqlb	bsvb
+c	世	丒	丘	专	丙
+h	gnbg	gvfj	bnz'	bsvb	pdqa
 e	engine-ziranma	0	32	1
 =	世		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 @uptime	126104
@@ -2201,56 +2201,56 @@ c	ulu世	ulu丒	ulu乛	ulu习	ulu乞
 h					
 e	engine-ziranma	0	112	1
 =		ulu l p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世p	ulu丒p	ulu乛p	ulu习p	ulu九p
+c	ulu世p	ulu丒p	ulu乛p	ulu习p	ulu乡p
 h					
 e	engine-ziranma	0	102	1
 =		ulu l pf	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf	ulu丒pf	ulu乛pf	ulu习pf	ulu九pf
+c	ulu世pf	ulu丒pf	ulu乛pf	ulu习pf	ulu乡pf
 h					
 @uptime	128059
 e	engine-ziranma	1	0	1
 =		ulu l p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世p	ulu丒p	ulu乛p	ulu习p	ulu九p
+c	ulu世p	ulu丒p	ulu乛p	ulu习p	ulu乡p
 h					
 e	engine-ziranma	0	102	1
 =		ulu l pf	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf	ulu丒pf	ulu乛pf	ulu习pf	ulu九pf
+c	ulu世pf	ulu丒pf	ulu乛pf	ulu习pf	ulu乡pf
 h					
 e	engine-ziranma	0	103	1
 =		ulu l pf g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乂	ulu丒pf乂	ulu世pf丿	ulu世pf乀	ulu丒pf丿
+c	ulu世pf乂	ulu世pf乀	ulu世pf丿	ulu丒pf乂	ulu乛pf乂
 h					
 e	engine-ziranma	0	113	1
 =		ulu l pf g q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乀乼	ulu世pf丿乼	ulu丒pf乀乼	ulu丒pf丿乼	ulu乛pf乀乼
+c	ulu世pf乀乼	ulu世pf丿乼	ulu丒pf乀乼	ulu乛pf乀乼	ulu世pf乃乼
 h					
 @uptime	128897
 e	engine-ziranma	0	115	1
 =		ulu l pf g q s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乀乼亃	ulu世pf乀乼于	ulu世pf丿乼亃	ulu世pf乀乼二	ulu世pf丿乼于
+c	ulu世pf乀乼于	ulu世pf乀乼亃	ulu世pf乀乼予	ulu世pf乀乼二	ulu世pf丿乼于
 h					
 @uptime	129209
 e	engine-ziranma	0	113	1
 =		ulu l pf g q s q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乀乼二乼	ulu世pf丿乼二乼	ulu世pf乀乼丅乼	ulu世pf乀乼亟乼	ulu世pf乀乼亃乼
+c	ulu世pf乀乼二乼	ulu世pf乀乼于乼	ulu世pf乀乼亅乼	ulu世pf乀乼丅乼	ulu世pf乀乼亟乼
 h					
 e	engine-ziranma	0	100	1
 =		ulu l pf g q s q d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乀乼二乼丯	ulu世pf乀乼二乼丰	ulu世pf丿乼二乼丯	ulu世pf乀乼丅乼丯	ulu世pf乀乼亟乼丯
+c	ulu世pf乀乼二乼丯	ulu世pf乀乼二乼丰	ulu世pf乀乼二乼丫	ulu世pf乀乼于乼丯	ulu世pf乀乼亅乼丯
 h					
 @uptime	129938
 e	engine-ziranma	0	119	1
 =		ulu l pf g q s q d w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乀乼二乼丰亭	ulu世pf乀乼二乼丰京	ulu世pf丿乼二乼丰亭	ulu世pf乀乼丅乼丰亭	ulu世pf乀乼亟乼丰亭
+c	ulu世pf乀乼二乼丰京	ulu世pf乀乼于乼丰京	ulu世pf乀乼亅乼丰京	ulu世pf乀乼丅乼丰京	ulu世pf乀乼亟乼丰京
 h					
 @uptime	130027
 e	engine-ziranma	0	107	1
 =		ulu l pf g q s q d w k	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ulu世pf乀乼二乼丰亭k	ulu世pf乀乼二乼丰京k	ulu世pf丿乼二乼丰亭k	ulu世pf乀乼丅乼丰亭k	ulu世pf乀乼亟乼丰亭k
+c	ulu世pf乀乼二乼丰京k	ulu世pf乀乼于乼丰京k	ulu世pf乀乼亅乼丰京k	ulu世pf乀乼丅乼丰京k	ulu世pf乀乼亟乼丰京k
 h					
 @uptime	130941
 e	engine-ziranma	6	0	1
-=	ulu世pf乀乼二乼丰亭k		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	ulu世pf乀乼二乼丰京k		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	112	0
 =		p	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
 c	p
@@ -2268,83 +2268,83 @@ e	engine-ziranma	6	0	1
 g	engine-ziranma	6.58,0.56,4.90,0.84,3.58,0.67,1.99,0.59,0.54,0.84,0.72,0.65,0.86,0.56,1.37,0.73,1.55,0.85,2.22,0.55,2.89,0.58,3.73,0.71,4.49,0.64,5.12,0.71,5.56,0.62,5.92,0.64,6.39,0.70,5.42,1.17,4.29,1.39,3.10,1.70,1.86,2.17,4.00,1.89,5.74,1.30,7.75,1.03,9.43,0.59,8.92,0.63,8.41,0.75,8.05,0.68,7.36,0.77	@	1	0
 Q	uspi|义|-1043142812|;uuai|亀|-1039815309|;uudu|亸亀亼|-1039163044|
 =		u s pi	0	0	0	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi	亀	亸亀亼	u于pi	u二pi	u丅pi	u亟pi
+c	u于pi	亀	亸亀亼	u亃pi	u二pi	u丅pi	u亅pi
 h							
 e	engine-ziranma	0	98	1
 =		u s pi b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世	u于pi世	u二pi世	u亃pi丒	u丅pi世
+c	u于pi世	u亃pi世	u二pi世	u丅pi世	u于pi丒
 h					
 e	engine-ziranma	0	113	1
 =		u s pi b q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世乼	u于pi世乼	u二pi世乼	u丅pi世乼	u亟pi世乼
+c	u于pi世乼	u亃pi世乼	u二pi世乼	u丅pi世乼	u亅pi世乼
 h					
 e	engine-ziranma	0	105	1
 =		u s pi b qi	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qi	u于pi世qi	u二pi世qi	u亃pi丒qi	u丅pi世qi
+c	u于pi世qi	u亃pi世qi	u二pi世qi	u丅pi世qi	u于pi丒qi
 h					
 @uptime	133166
 e	engine-ziranma	0	112	1
 =		u s pi b qip	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qip	u于pi世qip	u二pi世qip	u亃pi丒qip	u丅pi世qip
+c	u于pi世qip	u亃pi世qip	u二pi世qip	u丅pi世qip	u于pi丒qip
 h					
 @uptime	133375
 e	engine-ziranma	0	112	1
 =		u s pi b qipp	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp	u于pi世qipp	u二pi世qipp	u亃pi丒qipp	u丅pi世qipp
+c	u于pi世qipp	u亃pi世qipp	u二pi世qipp	u丅pi世qipp	u于pi丒qipp
 h					
 e	engine-ziranma	0	98	1
 =		u s pi b qipp b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世	u于pi世qipp世	u二pi世qipp世	u亃pi丒qipp世	u亃pi世qipp丒
+c	u于pi世qipp世	u亃pi世qipp世	u二pi世qipp世	u丅pi世qipp世	u于pi丒qipp世
 h					
 e	engine-ziranma	0	98	1
 =		u s pi b qipp b b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世	u于pi世qipp世世	u二pi世qipp世世	u亃pi世qipp世丒	u亃pi丒qipp世世
+c	u于pi世qipp世世	u亃pi世qipp世世	u二pi世qipp世世	u丅pi世qipp世世	u于pi世qipp世丒
 h					
 @uptime	134261
 e	engine-ziranma	0	98	1
 =		u s pi b qipp b b b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世世	u于pi世qipp世世世	u二pi世qipp世世世	u亃pi世qipp世世丒	u亃pi丒qipp世世世
+c	u于pi世qipp世世世	u亃pi世qipp世世世	u二pi世qipp世世世	u丅pi世qipp世世世	u于pi世qipp世世丒
 h					
 @uptime	135080
 e	engine-ziranma	0	112	1
 =		u s pi b qipp b b b p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世世p	u于pi世qipp世世世p	u二pi世qipp世世世p	u亃pi世qipp世世丒p	u亃pi丒qipp世世世p
+c	u于pi世qipp世世世p	u亃pi世qipp世世世p	u二pi世qipp世世世p	u丅pi世qipp世世世p	u于pi世qipp世世丒p
 h					
 e	engine-ziranma	0	113	1
 =		u s pi b qipp b b b p q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世世p乼	u于pi世qipp世世世p乼	u二pi世qipp世世世p乼	u亃pi世qipp世世丒p乼	u亃pi丒qipp世世世p乼
+c	u于pi世qipp世世世p乼	u亃pi世qipp世世世p乼	u二pi世qipp世世世p乼	u丅pi世qipp世世世p乼	u于pi世qipp世世丒p乼
 h					
 @uptime	135665
 e	engine-ziranma	0	98	1
 =		u s pi b qipp b b b p q b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世世p乼世	u于pi世qipp世世世p乼世	u二pi世qipp世世世p乼世	u亃pi世qipp世世丒p乼世	u亃pi丒qipp世世世p乼世
+c	u于pi世qipp世世世p乼世	u亃pi世qipp世世世p乼世	u二pi世qipp世世世p乼世	u丅pi世qipp世世世p乼世	u于pi世qipp世世丒p乼世
 h					
 @uptime	135790
 e	engine-ziranma	0	100	1
 =		u s pi b qipp b b b p q b d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世世p乼世丯	u于pi世qipp世世世p乼世丯	u亃pi世qipp世世世p乼世丰	u于pi世qipp世世世p乼世丰	u二pi世qipp世世世p乼世丯
+c	u于pi世qipp世世世p乼世丯	u于pi世qipp世世世p乼世丰	u于pi世qipp世世世p乼世丫	u于pi世qipp世世世p乼世临	u亃pi世qipp世世世p乼世丯
 h					
 e	engine-ziranma	0	108	1
 =		u s pi b qipp b b b p q b d l	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亃pi世qipp世世世p乼世丰世	u于pi世qipp世世世p乼世丰世	u二pi世qipp世世世p乼世丰世	u亃pi世qipp世世丒p乼世丰世	u亃pi世qipp世世世p乼世丰丒
+c	u于pi世qipp世世世p乼世丰世	u亃pi世qipp世世世p乼世丰世	u于pi世qipp世世世p乼世丬世	u于pi世qipp世世世p乼世临世	u于pi世qipp世世世p乼世丯世
 h					
 e	engine-ziranma	6	0	1
-=	u亃pi世qipp世世世p乼世丰世		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	u于pi世qipp世世世p乼世丰世		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 e	engine-ziranma	0	117	1
 =		gu	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	乄	乃	乆	久
 h	uqwt	qqwa	qu'h	ust'
 e	engine-ziranma	0	103	1
 =		gu g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu乂	gu丿	gu乀	gu乄	gu举
+c	gu乂	gu乀	gu丿	gu乄	gu举
 h					
 e	engine-ziranma	0	119	1
 =		gu g w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu乀亭	gu乀京	gu丿亭	gu丿京	gu乀七
+c	gu乀京	gu乀亭	gu丿京	gu乀七	gu丿亭
 h					
 e	engine-ziranma	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2352,21 +2352,21 @@ e	engine-ziranma	3	0	1
 L	Unavailable
 e	engine-ziranma	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 @uptime	136031
 e	engine-ziranma	0	100	1
 =		g d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丯	乀丰	丿丯	丿丰	乀丵
-h	qdqn	qdpf	ppqn	pppf	qddr
+c	乀丯	乀丰	乀丫	乀临	乀丵
+h	qdqn	qdpf	qdgw	qdbh	qddr
 @uptime	136484
 e	engine-ziranma	0	115	1
 =		g d s	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丵亃	丿丵亃	乄丵亃	乂丵亃	乃丵亃
-h	qdql	pdql	udql	pdql	qdql
+c	乀丵亃	丿丵亃	乀丰于	乃丵亃	乀丰亃
+h	qdql	pdql	qppn	qdql	qpql
 e	engine-ziranma	0	117	1
 =		g d su	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丯su	乀丰su	丿丯su	丿丰su	乀丶su
+c	乀丯su	乀丰su	乀丫su	乀临su	乀丶su
 h					
 @uptime	137164
 e	engine-ziranma	6	0	1
@@ -2375,21 +2375,21 @@ e	engine-ziranma	18	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 @uptime	137303
 e	engine-ziranma	0	103	1
 =		g g	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乂	丿乂	乀丿	丿丿	乀乀
-h	qdpg	pppg	qdpp	pppp	qdqd
+c	乀乂	乀乀	乀丿	丿乂	丿乀
+h	qdpg	qdqd	qdpp	pppg	ppqd
 e	engine-ziranma	0	100	1
 =		g g d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乀丯	乀乀丰	乀丿丯	丿乀丯	乀丿丰
-h	qqqn	qqpf	qpqn	pqqn	qppf
+c	乀乀丯	乀乀丰	乀乀丫	乀乀临	乀乀丵
+h	qqqn	qqpf	qqgw	qqbh	qqdr
 @uptime	137726
 e	engine-ziranma	0	112	1
 =		g g d p	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乀丯p	乀乀丰p	乀丿丯p	丿乀丯p	乀丿丰p
+c	乀乀丯p	乀乀丰p	乀乀丫p	乀乀临p	乀乀丶p
 h					
 @uptime	138023
 e	engine-ziranma	6	0	1
@@ -2398,47 +2398,47 @@ e	engine-ziranma	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 e	engine-ziranma	0	112	1
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 e	engine-ziranma	0	112	1
 =		d pp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pp	丰pp	丶pp	丬pp	丫pp
+c	丯pp	丰pp	丫pp	临pp	丶pp
 h					
 @uptime	138048
 e	engine-ziranma	0	112	1
 =		d ppp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯ppp	丰ppp	丶ppp	丬ppp	丫ppp
+c	丯ppp	丰ppp	丫ppp	临ppp	丶ppp
 h					
 @uptime	138198
 e	engine-ziranma	0	112	1
 =		d pppp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp	丰pppp	丶pppp	丬pppp	丫pppp
+c	丯pppp	丰pppp	丫pppp	临pppp	丶pppp
 h					
 e	engine-ziranma	0	114	1
 =		d pppp r	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乽	丯pppp亁	丰pppp乽	丰pppp亁	丶pppp乽
+c	丯pppp乽	丯pppp亁	丰pppp乽	丫pppp乽	丰pppp亁
 h					
 @uptime	138236
 e	engine-ziranma	0	113	1
 =		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 e	engine-ziranma	0	39	1
 =		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 @uptime	138514
 e	engine-ziranma	1	0	1
 =		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 e	engine-ziranma	0	39	1
 =		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 @uptime	138997
 e	engine-ziranma	6	0	1
@@ -2465,7 +2465,7 @@ h
 @uptime	140479
 e	engine-ziranma	0	103	1
 =		pppv g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pppv乂	pppv丿	pppv乀	pppv乄	pppv举
+c	pppv乂	pppv乀	pppv丿	pppv乄	pppv举
 h					
 @uptime	141141
 e	engine-ziranma	6	0	1
@@ -2491,85 +2491,85 @@ h
 @uptime	142151
 e	engine-ziranma	0	103	1
 =		p q p'g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乂	p乼p丿	p乼p乀	p乼p乄	p乼p举
+c	p乼p乂	p乼p乀	p乼p丿	p乼p乄	p乼p举
 h					
 @uptime	143022
 e	engine-ziranma	0	113	1
 =		p q p'g q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼	p乼p丿乼	p乼p乄乼	p乼p乂乼	p乼p乃乼
+c	p乼p乀乼	p乼p丿乼	p乼p乃乼	p乼p乄乼	p乼p乂乼
 h					
 @uptime	143666
 e	engine-ziranma	0	117	1
 =		p q p'g qu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼	p乼p丿乼	p乼p乄乼	p乼p乂乼	p乼p乃乼
+c	p乼p乀乼	p乼p丿乼	p乼p乃乼	p乼p乄乼	p乼p乂乼
 h					
 @uptime	144345
 e	engine-ziranma	0	104	1
 =		p q p'g qu h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼义	p乼p丿乼义	p乼p乀乼之	p乼p丿乼之	p乼p乄乼义
+c	p乼p乀乼义	p乼p丿乼义	p乼p乀乼之	p乼p乃乼义	p乼p乄乼义
 h					
 e	engine-ziranma	0	113	1
 =		p q p'g qu h q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼义乼	p乼p丿乼义乼	p乼p乄乼义乼	p乼p乂乼义乼	p乼p乃乼义乼
+c	p乼p乀乼义乼	p乼p丿乼义乼	p乼p乃乼义乼	p乼p乄乼义乼	p乼p乂乼义乼
 h					
 @uptime	144964
 e	engine-ziranma	0	116	1
 =		p q p'g qu h q t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼义乼亦	p乼p丿乼义乼亦	p乼p乀乼义乼交	p乼p丿乼义乼交	p乼p乄乼义乼亦
+c	p乼p乀乼义乼亦	p乼p丿乼义乼亦	p乼p乀乼义乼交	p乼p乃乼义乼亦	p乼p乄乼义乼亦
 h					
 @uptime	145077
 e	engine-ziranma	0	120	1
 =		p q p'g qu h q t x	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼义乼亦亸	p乼p丿乼义乼亦亸	p乼p乀乼义乼亦亶	p乼p丿乼义乼亦亶	p乼p乀乼义乼亦亳
+c	p乼p乀乼义乼亦亸	p乼p丿乼义乼亦亸	p乼p乀乼义乼亦亶	p乼p乀乼义乼亦亳	p乼p乃乼义乼亦亸
 h					
 @uptime	145272
 e	engine-ziranma	0	119	1
 =		p q p'g qu h q t x w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼义乼亦亸亭	p乼p乀乼义乼亦亸京	p乼p丿乼义乼亦亸亭	p乼p丿乼义乼亦亸京	p乼p乀乼义乼亦亸七
+c	p乼p乀乼义乼亦亸京	p乼p乀乼义乼亦亸亭	p乼p丿乼义乼亦亸京	p乼p乀乼义乼亦亸七	p乼p丿乼义乼亦亸亭
 h					
 e	engine-ziranma	0	112	1
 =		p q p'g qu h q t x w p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼p乀乼义乼亦亸亭p	p乼p乀乼义乼亦亸京p	p乼p丿乼义乼亦亸亭p	p乼p丿乼义乼亦亸京p	p乼p乀乼义乼亦亸七p
+c	p乼p乀乼义乼亦亸京p	p乼p乀乼义乼亦亸亭p	p乼p丿乼义乼亦亸京p	p乼p乀乼义乼亦亸七p	p乼p丿乼义乼亦亸亭p
 h					
 @uptime	145875
 e	engine-ziranma	6	0	1
-=	p乼p乀乼义乼亦亸亭p		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p乼p乀乼义乼亦亸京p		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	146685
 e	engine-ziranma	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 @uptime	147054
 e	engine-ziranma	0	112	1
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 e	engine-ziranma	0	112	1
 =		d pp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pp	丰pp	丶pp	丬pp	丫pp
+c	丯pp	丰pp	丫pp	临pp	丶pp
 h					
 e	engine-ziranma	0	112	1
 =		d ppp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯ppp	丰ppp	丶ppp	丬ppp	丫ppp
+c	丯ppp	丰ppp	丫ppp	临ppp	丶ppp
 h					
 e	engine-ziranma	0	112	1
 =		d pppp	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp	丰pppp	丶pppp	丬pppp	丫pppp
+c	丯pppp	丰pppp	丫pppp	临pppp	丶pppp
 h					
 @uptime	147433
 e	engine-ziranma	0	114	1
 =		d pppp r	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乽	丯pppp亁	丰pppp乽	丰pppp亁	丶pppp乽
+c	丯pppp乽	丯pppp亁	丰pppp乽	丫pppp乽	丰pppp亁
 h					
 @uptime	148132
 e	engine-ziranma	0	113	1
 =		d pppp r q	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 @uptime	148766
 e	engine-ziranma	0	39	1
 =		d pppp r q'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pppp乿乼	丰pppp乿乼	丶pppp乿乼	丬pppp乿乼	丫pppp乿乼
+c	丯pppp乿乼	丰pppp乿乼	丫pppp乿乼	临pppp乿乼	丶pppp乿乼
 h					
 e	engine-ziranma	6	0	1
 =	丯pppp乿乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3587,8 +3587,8 @@ e	engine-erbi	0	983300	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	97	1
 =		a	0	0	1	1	0	18	0	1		0	0	-1	1	0	-1	0	0
-c	丑	一	丅	下	丏
-h	xnyf	x.xv	zzvl	nxvf	htdt
+c	丑	万	一	丅	下
+h	xnyf	h.mi	x.xv	zzvl	nxvf
 e	engine-erbi	0	105	1
 =		ai	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
 c	丅	万	丈	丆	一i
@@ -3596,32 +3596,32 @@ h	zzvl	h.mi	ntrj	hxdf
 @uptime	223454
 e	engine-erbi	0	120	1
 =		ai x	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丅亸	丅亶	丅亳	丅亹	丅亰
-h	yhxl	yhx,	yhnl	yhhe	yh.o
+c	丅亸	丅亶	丅亳	丈亸	万亸
+h	yhxl	yhx,	yhnl	hdxl	nsxl
 @uptime	224321
 e	engine-erbi	0	105	1
 =		ai xi	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丅亰	丅亸	丅亳	丅亶	丅亱
-h	yh.o	yhxl	yhnl	yhx,	yhn;
+c	丅亸	丅亰	丅亳	丅亶	丅亱
+h	yhxl	yh.o	yhnl	yhx,	yhn;
 e	engine-erbi	6	1	1
-=	丅亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丅亰		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 e	engine-erbi	0	113	1
 =		x q	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸乼	亶乼	亹乼	亵乼	亰乼
-h	xkzj	xrzj	hpzj	.czj	.szj
+c	亸乼	亶乼	亵乼	亹乼	亰乼
+h	xkzj	xrzj	.czj	hpzj	.szj
 e	engine-erbi	0	115	1
 =		x q s	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸乼亃	亸乼于	亸乼二	亸乼丅	亸乼予
-h	xzxr	xz.r	xzhw	xzyg	xzxu
+c	亸乼于	亸乼亃	亸乼予	亸乼二	亸乼丅
+h	xz.r	xzxr	xzxu	xzhw	xzyg
 @uptime	225142
 e	engine-erbi	0	106	1
 =		x q s j	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸乼二乓	亸乼二乑	亸乼丅乓	亸乼亟乓	亸乼亃乓
-h	xzhx	xzhy	xzyx	xzhx	xzxx
+c	亸乼二乓	亸乼二乑	亸乼于乓	亸乼亅乓	亸乼丅乓
+h	xzhx	xzhy	xz.x	xznx	xzyx
 @uptime	225732
 e	engine-erbi	0	46	1
 =	亸乼二乓		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3631,30 +3631,30 @@ c	乼	乻
 h	hruu	hhjt
 e	engine-erbi	0	121	1
 =		q y	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑	乼亽	乼人	乼丆	乼亻
-h	zmze	zmxt	zmnr	zmzg	zm.h
+c	乼丑	乼亽	乼人	乼亻	乼丆
+h	zmze	zmxt	zmnr	zm.h	zmzg
 @uptime	226212
 e	engine-erbi	0	103	1
 =		q y g	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乂	乼亽乂	乼丑丿	乼丑乀	乼亽丿
-h	zzh.	zxh.	zzyz	zzno	zxyz
+c	乼丑乂	乼丑乀	乼亽乂	乼丑丿	乼亽乀
+h	zzh.	zzno	zxh.	zzyz	zxno
 @uptime	226627
 e	engine-erbi	0	122	1
 =		q y g z	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乀仇	乼丑乀仈	乼丑丿仇	乼亽乀仇	乼丑丿仈
-h	zznh	zznh	zzyh	zxnh	zzyh
+c	乼丑乀仇	乼亽乀仇	乼丑乀仈	乼丑丿仇	乼亽乀仈
+h	zznh	zxnh	zznh	zzyh	zxnh
 @uptime	226983
 e	engine-erbi	0	120	1
 =		q y g z x	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乀仁亲	乼丑丿仁亲	乼亽乀仁亲	乼亽丿仁亲	乼丑乀仈亸
-h	zzny	zzyy	zxny	zxyy	zznx
+c	乼丑乀仁亲	乼亽乀仁亲	乼丑丿仁亲	乼丑乀仇亸	乼亽丿仁亲
+h	zzny	zxny	zzyy	zznx	zxyy
 e	engine-erbi	0	120	1
 =		q y g z x x	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乀今亴亴	乼丑丿今亴亴	乼亽乀今亴亴	乼亽丿今亴亴	乼丑乄今亴亴
-h	zznx	zzyx	zxnx	zxyx	zznx
+c	乼丑乀今亴亴	乼亽乀今亴亴	乼丑丿今亴亴	乼亽丿今亴亴	乼丑乃今亴亴
+h	zznx	zxnx	zzyx	zxyx	zzhx
 e	engine-erbi	0	112	1
 =		q y g z x x p	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑乀今亴亴p	乼丑丿今亴亴p	乼亽乀今亴亴p	乼亽丿今亴亴p	乼丑乄今亴亴p
+c	乼丑乀今亴亴p	乼亽乀今亴亴p	乼丑丿今亴亴p	乼亽丿今亴亴p	乼丑乃今亴亴p
 h					
 ?counts
 Q	0	0	0
@@ -3668,17 +3668,17 @@ c	义	之	乇	与	么
 h	zeuq	zyga	.pcs	x.hn	nvun
 e	engine-erbi	0	119	1
 =		h w	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义亭	义京	义七	义享	乇亭
-h	.whz	.wxw	.wzj	.wh.	xdhz
+c	义京	义亭	义七	义享	乇京
+h	.wxw	.whz	.wzj	.wh.	xdxw
 e	engine-erbi	0	110	1
 =		h w n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义亭乴	义京乴	义亭乲	义亭乭	义七乴
-h	.hnz	.xnz	.hz/	.hxy	.znz
+c	义亭乴	义京乴	义亭乭	义京乭	义亭乲
+h	.hnz	.xnz	.hxy	.xxy	.hz/
 @uptime	228004
 e	engine-erbi	0	104	1
 =		h w n h	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义亭乴义	义京乴义	义亭乴之	义京乴之	义亭乴乇
-h	.hn.	.xn.	.hn.	.xn.	.hnx
+c	义亭乴义	义京乴义	义亭乴之	义京乴之	义七乴义
+h	.hn.	.xn.	.hn.	.xn.	.zn.
 e	engine-erbi	6	0	1
 =	义亭乴义		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	228759
@@ -3698,21 +3698,21 @@ c	亂乴丙乲	亸亀亼	亂亘主亽
 @uptime	229899
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 @uptime	230298
 e	engine-erbi	0	106	1
 =		x j	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乓	亸乑	亶乓	亶乑	亹乓
-h	xkxn	xkyg	xrxn	xryg	hpxn
+c	亸乓	亸乑	亸乗	亸乌	亶乓
+h	xkxn	xkyg	xk.z	xk.e	xrxn
 e	engine-erbi	0	120	1
 =		x j x	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乓亸	亸乑亸	亸乓亶	亶乓亸	亸乓亳
-h	xxxl	xyxl	xxx,	xxxl	xxnl
+c	亸乓亸	亸乑亸	亸乓亶	亸乌亸	亶乓亸
+h	xxxl	xyxl	xxx,	x.xl	xxxl
 e	engine-erbi	0	121	1
 =		x j x y	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亸乓亸丑	亸乑亸丑	亸乓亶丑	亶乓亸丑	亸乓亱亽
-h	xxxz	xyxz	xxxz	xxxz	xxnx
+c	亸乓亸丑	亸乑亸丑	亸乌亸丑	亸乓亶丑	亶乓亸丑
+h	xxxz	xyxz	x.xz	xxxz	xxxz
 !overview
 L	Overview	0	0	1	0	0	1	0
 e	engine-erbi	6	0	1
@@ -6075,37 +6075,37 @@ Q		1	NONE	0	1
 @uptime	390173
 e	engine-erbi	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	.vgm	nx;e	hw.u	hq;f	yhhx
+c	仇	仈	丐	仁	仆
+h	.vgm	nx;e	yhhx	nqk;	hw.u
 e	engine-erbi	0	118	1
 =		z v	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v	仈v	仆v	𠜎v	丐v
+c	仇v	仈v	丐v	仆v	𠜎v
 h					
 e	engine-erbi	0	111	1
 =		z v o	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v乵	仈v乵	仆v乵	𠜎v乵	丐v乵
+c	仇v乵	仈v乵	丐v乵	仇v乸	仆v乵
 h					
 @uptime	390617
 e	engine-erbi	0	102	1
 =		z v o f	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v乵f	仈v乵f	仆v乵f	𠜎v乵f	丐v乵f
+c	仇v乵f	仈v乵f	丐v乵f	仇v乸f	仆v乵f
 h					
 e	engine-erbi	0	121	1
 =		z v o f y	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v乵f丑	仈v乵f丑	仆v乵f丑	仇v乵f亽	𠜎v乵f丑
+c	仇v乵f丑	仈v乵f丑	仇v乵f亽	丐v乵f丑	仇v乸f丑
 h					
 e	engine-erbi	0	112	1
 =		z v o f y p	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v乵f丑p	仈v乵f丑p	仆v乵f丑p	仇v乵f亽p	𠜎v乵f丑p
+c	仇v乵f丑p	仈v乵f丑p	仇v乵f亽p	丐v乵f丑p	仇v乸f丑p
 h					
 e	engine-erbi	0	99	1
 =		z v o f y p c	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v乵f丑p东	仈v乵f丑p东	仇v乵f丑p丢	仈v乵f丑p丢	仇v乵f丑p专
+c	仇v乵f丑p东	仇v乵f丑p丢	仈v乵f丑p东	仇v乵f丑p专	仇v乵f亽p东
 h					
 @uptime	391474
 e	engine-erbi	0	105	1
 =		z v o f y pci	0	0	1	1	0	24	0	1		0	0	-1	1	0	-1	0	0
-c	仇v乵f丑pci	仈v乵f丑pci	仆v乵f丑pci	仇v乵f亽pci	𠜎v乵f丑pci
+c	仇v乵f丑pci	仈v乵f丑pci	仇v乵f亽pci	丐v乵f丑pci	仇v乸f丑pci
 h					
 @uptime	391822
 e	engine-erbi	0	46	1
@@ -6117,82 +6117,82 @@ h
 @uptime	392300
 e	engine-erbi	0	110	1
 =		k n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴	k乲	k乭	k买	k乮
+c	k乴	k乭	k乲	k买	k乮
 h					
 e	engine-erbi	0	99	1
 =		k n c	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴东	k乴丢	k乴专	k乴业	k买业
+c	k乴东	k乴丢	k乴专	k买业	k乭东
 h					
 e	engine-erbi	1	0	1
 =		k n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴	k乲	k乭	k买	k乮
+c	k乴	k乭	k乲	k买	k乮
 h					
 @uptime	392417
 e	engine-erbi	0	99	1
 =		k n c	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴东	k乴丢	k乴专	k乴业	k买业
+c	k乴东	k乴丢	k乴专	k买业	k乭东
 h					
 e	engine-erbi	0	122	1
 =		k n c z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴丢仇	k乴丢仈	k乴专仇	k乴专仈	k乴丢仆
+c	k乴丢仇	k乴专仇	k乴丢仈	k乴专仈	k乴丢丐
 h					
 @uptime	393111
 e	engine-erbi	0	119	1
 =		k n c z w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴丢仈亭	k乴丢仈京	k乴丢仇亭	k乴丢仇京	k乴专仈亭
+c	k乴丢仇京	k乴丢仈京	k乴丢仇亭	k乴专仇京	k乴丢仈亭
 h					
 e	engine-erbi	0	99	1
 =		k n c z w c	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴丢仈亭东	k乴丢仇亭东	k乴专仈亭东	k乴丢仈京东	k乴专仇亭东
+c	k乴丢仇亭东	k乴丢仇京东	k乴丢仈亭东	k乴丢仈京东	k乴专仇亭东
 h					
 e	engine-erbi	0	114	1
 =		k n c z w c r	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k乴丢仈亭丢乽	k乴丢仈亭丢亁	k乴丢仇亭丢乽	k乴丢仇亭丢亁	k乴专仈亭丢乽
+c	k乴丢仇亭丢乽	k乴丢仇京丢乽	k乴丢仇亭丢亁	k乴丢仇京丢亁	k乴丢仈亭丢乽
 h					
 e	engine-erbi	6	2	1
-=	k乴丢仇亭丢乽		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	k乴丢仇亭丢亁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	18	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	393953
 e	engine-erbi	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	.vdc	htdt	.prh	.vjj	xhpf
+c	乴	乭	乲	买	乮
+h	.vdc	.prh	htdt	.vjj	xhpf
 @uptime	394164
 e	engine-erbi	0	122	1
 =		n z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴仇	乴仈	乲仆	乴仆	乴𠜎
-h	nzhq	nzhq	zoz/	nzz/	nzzl
+c	乴仇	乴仈	乲仆	乴丐	乴仁
+h	nzhq	nzhq	zoz/	nzyb	nzhx
 @uptime	394953
 e	engine-erbi	0	120	1
 =		n z x	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乴仁亲	乴仈亸	乲仆亸	乴仇亸	乴仈亶
-h	nhym	nhxl	zzxl	nhxl	nhx,
+c	乴仁亲	乴仇亸	乴仈亸	乲仆亸	乭仁亲
+h	nhym	nhxl	nhxl	zzxl	xhym
 @uptime	395453
 e	engine-erbi	0	99	1
 =		n z x c	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乴仁亲东	乴仁亲丢	乴仁亲专	乴仁亲业	乴仁亲丞
-h	nhyz	nhyy	nhyh	nhyz	nhyh
+c	乴仁亲东	乴仁亲丢	乴仁亲专	乴仇亸东	乭仁亲东
+h	nhyz	nhyy	nhyh	nhxz	xhyz
 ?cand	engine-erbi	1	7
 Q	乴仁亲丢	nhyy	
 Q	乴仁亲专	nhyh	
-Q	乴仁亲业	nhyz	
-Q	乴仁亲丞	nhyh	
+Q	乴仇亸东	nhxz	
+Q	乭仁亲东	xhyz	
 Q	乲仆	zoz/	
 Q	乴	.vdc	
 Q	乭	.prh	
 @uptime	396056
 e	engine-erbi	6	3	1
-=	乴仁亲业		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乴仇亸东		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 @uptime	396753
 e	engine-erbi	0	110	1
-=		x n	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸乴	亶乴	亳乲	亹乴	亸乲
-h	xknz	xrnz	nsz/	hpnz	xkz/
+=		x n	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
+c	亸乴	亸乭	亸乲	亶乴	亵乴
+h	xknz	xkxy	xkz/	xrnz	.cnz
 @uptime	396905
 e	engine-erbi	0	122	1
 =		x n z	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
@@ -6205,37 +6205,37 @@ h
 @uptime	397383
 e	engine-erbi	0	110	1
 =		x n z p n	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴	亵乲仆p乲	亵乲仆p乭	亸乴仇p乴	亸乴仈p乴
-h	.zzn	.zzz	.zzx	xnhn	xnhn
+c	亵乲仆p乴	亵乲仆p乭	亸乴仇p乴	亵乲仆p乲	亸乴仇p乭
+h	.zzn	.zzx	xnhn	.zzz	xnhx
 @uptime	398243
 e	engine-erbi	0	110	1
 =		x n z p n n	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴乴	亵乲仆p乴乲	亵乲仆p乴乭	亸乴仇p乴乴	亸乴仈p乴乴
-h	.zzn	.zzz	.zzx	xnhn	xnhn
+c	亵乲仆p乴乴	亵乲仆p乴乭	亸乴仇p乴乴	亵乲仆p乴乲	亸乴仇p乴乭
+h	.zzn	.zzx	xnhn	.zzz	xnhx
 e	engine-erbi	0	120	1
 =		x n z p n n x	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴乴亸	亵乲仆p乴乴亶	亵乲仆p乴乴亳	亸乴仇p乴乴亸	亸乴仈p乴乴亸
-h	.zzx	.zzx	.zzn	xnhx	xnhx
+c	亵乲仆p乴乴亸	亸乴仇p乴乴亸	亵乲仆p乴乴亶	亵乲仆p乴乴亳	亸乴仈p乴乴亸
+h	.zzx	xnhx	.zzx	.zzn	xnhx
 e	engine-erbi	0	110	1
 =		x n z p n n x n	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴乴亸乴	亵乲仆p乴乴亶乴	亵乲仆p乴乴亳乲	亵乲仆p乴乴亹乴	亵乲仆p乴乴亸乲
-h	.zzn	.zzn	.zzz	.zzn	.zzz
+c	亵乲仆p乴乴亸乴	亵乲仆p乴乴亸乭	亸乴仇p乴乴亸乴	亵乲仆p乴乴亸乲	亵乲仆p乴乴亶乴
+h	.zzn	.zzx	xnhn	.zzz	.zzn
 e	engine-erbi	0	120	1
 =		x n z p n n x n x	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴乴亸乴亸	亵乲仆p乴乴亸乴亶	亵乲仆p乴乴亳乲亸	亵乲仆p乴乴亶乴亸	亵乲仆p乴乴亸乴亳
-h	.zzx	.zzx	.zzx	.zzx	.zzn
+c	亵乲仆p乴乴亸乴亸	亸乴仇p乴乴亸乴亸	亵乲仆p乴乴亸乴亶	亵乲仆p乴乴亳乲亸	亵乲仆p乴乴亶乴亸
+h	.zzx	xnhx	.zzx	.zzx	.zzx
 e	engine-erbi	0	104	1
 =		x n z p n n x n x h	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴乴亸乴亸义	亵乲仆p乴乴亸乴亸之	亵乲仆p乴乴亳乲亸义	亵乲仆p乴乴亸乴亶义	亵乲仆p乴乴亶乴亸义
-h	.zz.	.zz.	.zz.	.zz.	.zz.
+c	亵乲仆p乴乴亸乴亸义	亸乴仇p乴乴亸乴亸义	亵乲仆p乴乴亸乴亸之	亵乲仆p乴乴亳乲亸义	亵乲仆p乴乴亸乴亶义
+h	.zz.	xnh.	.zz.	.zz.	.zz.
 @uptime	398948
 e	engine-erbi	0	122	1
 =		x n z p n n x n x h z	0	0	1	1	0	17	0	1		0	0	-1	1	0	-1	0	0
-c	亵乲仆p乴乴亸乴亸义什	亵乲仆p乴乴亸乴亸义仇	亵乲仆p乴乴亳乲亸义什	亵乲仆p乴乴亸乴亸义仈	亵乲仆p乴乴亸乴亶义什
-h	.zzz	.zzh	.zzz	.zzh	.zzz
+c	亵乲仆p乴乴亸乴亸义仇	亵乲仆p乴乴亸乴亸义什	亵乲仆p乴乴亸乴亸义仈	亸乴仇p乴乴亸乴亸义仇	亸乴仇p乴乴亸乴亸义什
+h	.zzh	.zzz	.zzh	xnhh	xnhz
 @uptime	398994
 e	engine-erbi	0	46	1
-=	亵乲仆p乴乴亸乴亸义什		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亵乲仆p乴乴亸乴亸义仇		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-erbi	on	丵乩	c	-
@@ -6255,12 +6255,12 @@ e	engine-erbi	0	122	1
 =		.ahz	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	xnyf	zvto	hked	hxdf	xvxu
+c	丑	亽	人	亻	丆
+h	xnyf	zvto	hked	xvxu	hxdf
 e	engine-erbi	0	122	1
 =		y z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	亽仄	亽仅	丑仇	丑仈	亽仇
-h	xrne	xrye	zhhq	zhhq	xrhq
+c	亽仄	亽仅	丑仇	亽仇	丑仈
+h	xrne	xrye	zhhq	xrhq	zhhq
 e	engine-erbi	0	46	1
 =	亽仄		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
@@ -6294,7 +6294,7 @@ h
 @uptime	401361
 e	engine-erbi	0	100	1
 =		h ke d	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义ke丯	义ke丰	义ke丵	义ke丶	义ke丬
+c	义ke丯	义ke丰	义ke丫	义ke临	义ke丵
 h					
 e	engine-erbi	1	0	1
 =		h ke	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
@@ -6303,25 +6303,25 @@ h
 @uptime	402115
 e	engine-erbi	0	100	1
 =		h ke d	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义ke丯	义ke丰	义ke丵	义ke丶	义ke丬
+c	义ke丯	义ke丰	义ke丫	义ke临	义ke丵
 h					
 @uptime	402394
 e	engine-erbi	0	110	1
 =		h ke d n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义ke丰乴	义ke丬乴	义ke丯乴	义ke丶乴	义ke丰乲
+c	义ke丰乴	义ke丬乴	义ke临乴	义ke丯乴	义ke丰乭
 h					
 e	engine-erbi	0	115	1
 =		h ke d n s	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义ke丰乴亃	义ke丰乴于	义ke丰乴二	义ke丬乴亃	义ke丰乴丅
+c	义ke丰乴于	义ke丰乴亃	义ke丬乴于	义ke丰乴予	义ke临乴于
 h					
 @uptime	403037
 e	engine-erbi	0	122	1
 =		h ke d n s z	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义ke丰乴二仇	义ke丰乴二仈	义ke丰乴丅仇	义ke丰乴亟仇	义ke丰乴亃仇
+c	义ke丰乴二仇	义ke丰乴于仇	义ke丰乴亅仇	义ke丰乴丅仇	义ke丰乴亟仇
 h					
 e	engine-erbi	0	120	1
 =		h ke d n s z x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义ke丰乴二仁亲	义ke丰乴丅仁亲	义ke丰乴亟仁亲	义ke丰乴亃仁亲	义ke丬乴二仁亲
+c	义ke丰乴二仁亲	义ke丰乴于仁亲	义ke丰乴亅仁亲	义ke丰乴丅仁亲	义ke丰乴亟仁亲
 h					
 ?offers	engine-erbi	1
 Q	
@@ -6333,75 +6333,75 @@ Q	0
 @uptime	404426
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 e	engine-erbi	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	405149
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 e	engine-erbi	0	120	1
 =		x x	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸	亸亶	亶亸	亸亳	亹亸
-h	xkxl	xkx,	xrxl	xknl	hpxl
+c	亸亸	亸亶	亶亸	亵亸	亸亳
+h	xkxl	xkx,	xrxl	.cxl	xknl
 @uptime	405279
 e	engine-erbi	0	97	1
 =		x x a	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸丑	亸亸一	亸亸丅	亸亸下	亸亸丏
-h	xxze	xxxy	xxyg	xxxt	xxnv
+c	亸亸丑	亸亳丄	亸亸万	亸亸一	亸亸丅
+h	xxze	xnhj	xxnh	xxxy	xxyg
 e	engine-erbi	0	116	1
 =		x x a t	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦	亸亸丅亦	亸亸一交	亸亶一亦	亶亸一亦
-h	xxxh	xxyh	xxxz	xxxh	xxxh
+c	亸亸一亦	亸亸丅亦	亸亸丌亦	亸亸丑亦	亸亳丄亦
+h	xxxh	xxyh	xxnh	xxzh	xnhh
 e	engine-erbi	0	121	1
 =		x x a t y	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦丑	亸亸丅亦丑	亸亸一亩亾	亸亸丅亩亾	亸亶一亦丑
-h	xxxz	xxyz	xxxn	xxyn	xxxz
+c	亸亸一亦丑	亸亸丅亦丑	亸亸一亩亾	亸亸丅亩亾	亸亸丌亦丑
+h	xxxz	xxyz	xxxn	xxyn	xxnz
 e	engine-erbi	0	122	1
 =		x x a t y z	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仄	亸亸一亦亽仅	亸亸丅亦亽仅	亸亸一亦丑仇	亸亶一亦亽仅
-h	xxxn	xxxy	xxyy	xxxh	xxxy
+c	亸亸一亦亽仄	亸亸丅亦亽仄	亸亸一亦亽仅	亸亸一亦丑仇	亸亸一亩亾仇
+h	xxxn	xxyn	xxxy	xxxh	xxxh
 e	engine-erbi	0	121	1
 =		x x a t y z y	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑	亸亸一亦丑仈丑	亸亸丅亦亽仅丑	亸亸一亩亾仈丑	亸亸一亦丑仇丑
-h	xxxz	xxxz	xxyz	xxxz	xxxz
+c	亸亸一亦丑仇丑	亸亸一亦亽仄丑	亸亸一亦亽仅丑	亸亸一亩亾仇丑	亸亸丅亦丑仇丑
+h	xxxz	xxxz	xxxz	xxxz	xxyz
 @uptime	405363
 e	engine-erbi	0	120	1
 =		x x a t y z y x	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑亸	亸亸一亦丑仈丑亸	亸亸丅亦亽仅丑亸	亸亸一亩亾仈丑亸	亸亸一亦丑仇丑亸
-h	xxxx	xxxx	xxyx	xxxx	xxxx
+c	亸亸一亦丑仇丑亸	亸亸一亦亽仄丑亸	亸亸一亦亽仅丑亸	亸亸一亩亾仇丑亸	亸亸丅亦丑仇丑亸
+h	xxxx	xxxx	xxxx	xxxx	xxyx
 e	engine-erbi	1	0	1
 =		x x a t y z y	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑	亸亸一亦丑仈丑	亸亸丅亦亽仅丑	亸亸一亩亾仈丑	亸亸一亦丑仇丑
-h	xxxz	xxxz	xxyz	xxxz	xxxz
+c	亸亸一亦丑仇丑	亸亸一亦亽仄丑	亸亸一亦亽仅丑	亸亸一亩亾仇丑	亸亸丅亦丑仇丑
+h	xxxz	xxxz	xxxz	xxxz	xxyz
 e	engine-erbi	0	120	1
 =		x x a t y z y x	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑亸	亸亸一亦丑仈丑亸	亸亸丅亦亽仅丑亸	亸亸一亩亾仈丑亸	亸亸一亦丑仇丑亸
-h	xxxx	xxxx	xxyx	xxxx	xxxx
+c	亸亸一亦丑仇丑亸	亸亸一亦亽仄丑亸	亸亸一亦亽仅丑亸	亸亸一亩亾仇丑亸	亸亸丅亦丑仇丑亸
+h	xxxx	xxxx	xxxx	xxxx	xxyx
 @uptime	405535
 e	engine-erbi	0	121	1
 =		x x a t y z y x y	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑亸丑	亸亸一亦丑仈丑亸丑	亸亸丅亦亽仅丑亸丑	亸亸一亩亾仈丑亸丑	亸亸一亦丑仇丑亸丑
-h	xxxz	xxxz	xxyz	xxxz	xxxz
+c	亸亸一亦丑仇丑亸丑	亸亸一亦亽仄丑亸丑	亸亸一亦亽仅丑亸丑	亸亸一亩亾仇丑亸丑	亸亸丅亦丑仇丑亸丑
+h	xxxz	xxxz	xxxz	xxxz	xxyz
 @uptime	405758
 e	engine-erbi	0	107	1
 =		x x a t y z y x y k	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑亸丑k	亸亸一亦丑仈丑亸丑k	亸亸丅亦亽仅丑亸丑k	亸亸一亩亾仈丑亸丑k	亸亸一亦丑仇丑亸丑k
+c	亸亸一亦丑仇丑亸丑k	亸亸一亦亽仄丑亸丑k	亸亸一亦亽仅丑亸丑k	亸亸一亩亾仇丑亸丑k	亸亸丅亦丑仇丑亸丑k
 h					
 @uptime	406014
 e	engine-erbi	0	111	1
 =		x x a t y z y x y ko	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑亸丑ko	亸亸一亦丑仈丑亸丑ko	亸亸丅亦亽仅丑亸丑ko	亸亸一亩亾仈丑亸丑ko	亸亸一亦丑仇丑亸丑ko
+c	亸亸一亦丑仇丑亸丑ko	亸亸一亦亽仄丑亸丑ko	亸亸一亦亽仅丑亸丑ko	亸亸一亩亾仇丑亸丑ko	亸亸丅亦丑仇丑亸丑ko
 h					
 e	engine-erbi	0	106	1
 =		x x a t y z y x y k o j	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸亸一亦亽仅丑亸丑k乵乓	亸亸一亦亽仅丑亸丑k乵乑	亸亸一亦丑仈丑亸丑k乵乓	亸亸丅亦亽仅丑亸丑k乵乓	亸亸一亩亾仈丑亸丑k乵乓
-h	xxxx	xxxy	xxxx	xxyx	xxxx
+c	亸亸一亦丑仇丑亸丑k乵乓	亸亸一亦亽仄丑亸丑k乵乓	亸亸一亦亽仅丑亸丑k乵乓	亸亸一亩亾仇丑亸丑k乵乓	亸亸一亦丑仇丑亸丑k乵乑
+h	xxxx	xxxx	xxxx	xxxx	xxxy
 @uptime	406169
 e	engine-erbi	6	0	1
-=	亸亸一亦亽仅丑亸丑k乵乓		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亸亸一亦丑仇丑亸丑k乵乓		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	乀	习	介	両	书	亥丙	亃
@@ -6420,13 +6420,13 @@ e	engine-erbi	0	119	1
 c	丠
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 @uptime	407098
 e	engine-erbi	0	104	1
 =		x h	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸义	亸之	亶义	亹义	亵义
-h	xk.w	xk.;	xr.w	hp.w	.c.w
+c	亸义	亸之	亶义	亵义	亹义
+h	xk.w	xk.;	xr.w	.c.w	hp.w
 e	engine-erbi	0	59	1
 =	亸义		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	105	1
@@ -6442,7 +6442,7 @@ c	i
 h	
 e	engine-erbi	0	121	1
 =		i y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑	i亽	i人	i丆	i亻
+c	i丑	i亽	i人	i亻	i丆
 h					
 e	engine-erbi	0	120	1
 =		i y x	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -6451,42 +6451,42 @@ h
 @uptime	408251
 e	engine-erbi	0	110	1
 =		i y x n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亸乴	i亽亸乴	i丑亶乴	i丑亳乲	i丑亹乴
+c	i丑亸乴	i亽亸乴	i丑亸乭	i丑亸乲	i亽亸乭
 h					
 @uptime	408845
 e	engine-erbi	0	122	1
 =		i y x n z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亵乲仆	i亽亵乲仆	i丑亸乴仇	i丑亸乴仈	i亽亸乴仇
+c	i丑亵乲仆	i亽亵乲仆	i丑亸乴仇	i亽亸乴仇	i丑亸乴仈
 h					
 e	engine-erbi	0	104	1
 =		i y x n zh	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亵乲仆	i亽亵乲仆	i丑亸乴仇	i丑亸乴仈	i亽亸乴仇
+c	i丑亵乲仆	i亽亵乲仆	i丑亸乴仇	i亽亸乴仇	i丑亸乴仈
 h					
 e	engine-erbi	0	114	1
 =		i y x n zh r	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亵乲仆乽	i丑亵乲仆亁	i亽亵乲仆乽	i亽亵乲仆亁	i丑亸乴仈乽
+c	i丑亵乲仆乽	i丑亵乲仆亁	i丑亸乴仇乽	i亽亵乲仆乽	i丑亸乴仇亁
 h					
 e	engine-erbi	0	111	1
 =		i y x n zh r o	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亸乴仃乽乵	i丑亵乲仆乿乵	i亽亸乴仃乽乵	i亽亵乲仆乿乵	i丑亳乲仃乽乵
+c	i丑亵乲仆乿乵	i丑亸乴仇乿乵	i亽亵乲仆乿乵	i丑亸乴仃乽乵	i亽亸乴仇乿乵
 h					
 e	engine-erbi	0	109	1
 =		i y x n zh r o m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亸乴仃乽乵下	i丑亸乴仃乽乵乨	i丑亵乲仆乿乵下	i丑亵乲仆乿乵乨	i丑亸乴仃乽乵乧
+c	i丑亵乲仆乿乵乧	i丑亵乲仆乿乵下	i丑亵乲仆乿乵乨	i丑亸乴仇乿乵乧	i亽亵乲仆乿乵乧
 h					
 e	engine-erbi	13	0	1
 =		i y x n zh r o m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i丑亸乴仃乽乵下	i丑亸乴仃乽乵乨	i丑亵乲仆乿乵下	i丑亵乲仆乿乵乨	i丑亸乴仃乽乵乧
+c	i丑亵乲仆乿乵乧	i丑亵乲仆乿乵下	i丑亵乲仆乿乵乨	i丑亸乴仇乿乵乧	i亽亵乲仆乿乵乧
 h					
 e	engine-erbi	6	0	1
-=	i丑亸乴仃乽乵下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	i丑亵乲仆乿乵乧		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-erbi	on	丑乚	cx	-
 Q	0
 @uptime	409180
 e	engine-erbi	0	121	0
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	xnyf	zvto	hked	hxdf	xvxu
+c	丑	亽	人	亻	丆
+h	xnyf	zvto	hked	xvxu	hxdf
 @uptime	409400
 e	engine-erbi	0	106	0
 =		y j	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
@@ -6498,45 +6498,45 @@ c	丑乓乓	丑乓乑	亽乓乓	丑乑乓	亽乓乑
 h	zxxn	zxyg	xxxn	zyxn	xxyg
 e	engine-erbi	0	98	0
 =		y j j b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世	亽乓乓世	丑乑乓世	丑乓乑世	丑乓乓丒
-h	zxxh	xxxh	zyxh	zxyh	zxxx
+c	丑乓乓世	亽乓乓世	丑乑乓世	丑乓乑世	亽乑乓世
+h	zxxh	xxxh	zyxh	zxyh	xyxh
 e	engine-erbi	0	104	0
 =		y j j b h	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义	亽乓乓世义	丑乑乓世义	丑乓乑世义	丑乓乓世之
-h	zxx.	xxx.	zyx.	zxy.	zxx.
+c	丑乓乓世义	亽乓乓世义	丑乑乓世义	丑乓乑世义	亽乑乓世义
+h	zxx.	xxx.	zyx.	zxy.	xyx.
 @uptime	409586
 e	engine-erbi	0	110	0
 =		y j j b h n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴	亽乓乓世义乴	丑乑乓世义乴	丑乓乑世义乴	亽乑乓世义乴
-h	zxxn	xxxn	zyxn	zxyn	xyxn
+c	丑乓乓世义乴	亽乓乓世义乴	丑乑乓世义乴	丑乓乑世义乴	丑乓乓世义乭
+h	zxxn	xxxn	zyxn	zxyn	zxxx
 e	engine-erbi	0	110	0
 =		y j j b h n n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴乴	亽乓乓世义乴乴	丑乑乓世义乴乴	丑乓乑世义乴乴	亽乑乓世义乴乴
-h	zxxn	xxxn	zyxn	zxyn	xyxn
+c	丑乓乓世义乴乴	亽乓乓世义乴乴	丑乑乓世义乴乴	丑乓乑世义乴乴	丑乓乓世义乴乭
+h	zxxn	xxxn	zyxn	zxyn	zxxx
 @uptime	409997
 e	engine-erbi	0	110	0
 =		y j j b h n n n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴乴乴	亽乓乓世义乴乴乴	丑乑乓世义乴乴乴	丑乓乑世义乴乴乴	亽乑乓世义乴乴乴
-h	zxxn	xxxn	zyxn	zxyn	xyxn
+c	丑乓乓世义乴乴乴	亽乓乓世义乴乴乴	丑乑乓世义乴乴乴	丑乓乑世义乴乴乴	丑乓乓世义乴乴乭
+h	zxxn	xxxn	zyxn	zxyn	zxxx
 @uptime	410160
 e	engine-erbi	0	110	0
 =		y j j b h n n n n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴乴乴乴	亽乓乓世义乴乴乴乴	丑乑乓世义乴乴乴乴	丑乓乑世义乴乴乴乴	亽乑乓世义乴乴乴乴
-h	zxxn	xxxn	zyxn	zxyn	xyxn
+c	丑乓乓世义乴乴乴乴	亽乓乓世义乴乴乴乴	丑乑乓世义乴乴乴乴	丑乓乑世义乴乴乴乴	丑乓乓世义乴乴乴乭
+h	zxxn	xxxn	zyxn	zxyn	zxxx
 @uptime	410904
 e	engine-erbi	0	121	0
 =		y j j b h n n n n y	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴乴乴乭人	丑乓乓世义乴乴乴乴丑	亽乓乓世义乴乴乴乭人	丑乑乓世义乴乴乴乭人	丑乓乑世义乴乴乴乭人
-h	zxxn	zxxz	xxxn	zyxn	zxyn
+c	丑乓乓世义乴乴乴乭人	亽乓乓世义乴乴乴乭人	丑乑乓世义乴乴乴乭人	丑乓乑世义乴乴乴乭人	丑乓乓世义乴乴乴乴丑
+h	zxxn	xxxn	zyxn	zxyn	zxxz
 @uptime	411790
 e	engine-erbi	0	110	0
 =		y j j b h n n n n y n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴乴乴乭人乴	亽乓乓世义乴乴乴乭人乴	丑乑乓世义乴乴乴乭人乴	丑乓乑世义乴乴乴乭人乴	丑乓乓世义乴乴乴乴丑乴
-h	zxxn	xxxn	zyxn	zxyn	zxxn
+c	丑乓乓世义乴乴乴乭人乴	亽乓乓世义乴乴乴乭人乴	丑乑乓世义乴乴乴乭人乴	丑乓乑世义乴乴乴乭人乴	丑乓乓世义乴乴乴乭人乭
+h	zxxn	xxxn	zyxn	zxyn	zxxx
 e	engine-erbi	0	100	0
 =		y j j b h n n n n y n d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丑乓乓世义乴乴乴乭人乴丯	丑乓乓世义乴乴乴乭人乴丰	亽乓乓世义乴乴乴乭人乴丯	丑乓乓世义乴乴乴乭人乴丵	丑乑乓世义乴乴乴乭人乴丯
-h	zxxy	zxxh	xxxy	zxxz	zyxy
+c	丑乓乓世义乴乴乴乭人乴丯	丑乓乓世义乴乴乴乭人乴丰	丑乓乓世义乴乴乴乭人乴丫	丑乓乓世义乴乴乴乭人乴临	亽乓乓世义乴乴乴乭人乴丯
+h	zxxy	zxxh	zxx.	zxxx	xxxy
 e	engine-erbi	6	0	1
 =	丑乓乓世义乴乴乴乭人乴丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	412051
@@ -6545,64 +6545,64 @@ e	engine-erbi	6	0	1
 @uptime	412855
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	xnyf	zvto	hked	hxdf	xvxu
+c	丑	亽	人	亻	丆
+h	xnyf	zvto	hked	xvxu	hxdf
 e	engine-erbi	0	104	1
 =		y h	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	丑义	亽义	丑之	亽之	丑乇
 h	zh.w	xr.w	zh.;	xr.;	zhxv
 e	engine-erbi	0	119	1
 =		y h w	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭	丑义京	亽义亭	亽义京	丑义七
-h	z.hz	z.xw	x.hz	x.xw	z.zj
+c	丑义京	亽义京	丑义亭	亽义亭	丑义七
+h	z.xw	x.xw	z.hz	x.hz	z.zj
 e	engine-erbi	0	102	1
 =		y h w f	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f	丑义京f	亽义亭f	亽义京f	丑义七f
+c	丑义京f	亽义京f	丑义亭f	亽义亭f	丑义七f
 h					
 e	engine-erbi	0	110	1
 =		y h w f n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴	丑义京f乴	亽义亭f乴	亽义京f乴	丑义七f乴
-h	z.hn	z.xn	x.hn	x.xn	z.zn
+c	丑义京f乴	亽义京f乴	丑义亭f乴	丑义京f乭	亽义亭f乴
+h	z.xn	x.xn	z.hn	z.xx	x.hn
 @uptime	413336
 e	engine-erbi	0	107	1
 =		y h w f n k	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴k	丑义京f乴k	亽义亭f乴k	亽义京f乴k	丑义七f乴k
+c	丑义京f乴k	亽义京f乴k	丑义亭f乴k	丑义京f乭k	亽义亭f乴k
 h					
 @uptime	413567
 e	engine-erbi	0	97	1
 =		y h w f n ka	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴ka	丑义京f乴ka	亽义亭f乴ka	亽义京f乴ka	丑义七f乴ka
+c	丑义京f乴ka	亽义京f乴ka	丑义亭f乴ka	丑义京f乭ka	亽义亭f乴ka
 h					
 @uptime	414412
 e	engine-erbi	0	118	1
 =		y h w f n kav	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴kav	丑义京f乴kav	亽义亭f乴kav	亽义京f乴kav	丑义七f乴kav
+c	丑义京f乴kav	亽义京f乴kav	丑义亭f乴kav	丑义京f乭kav	亽义亭f乴kav
 h					
 e	engine-erbi	0	122	1
 =		y h w f n kav z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴kav仇	丑义京f乴kav仇	丑义亭f乴kav仈	丑义京f乴kav仈	亽义亭f乴kav仇
-h	z.hh	z.xh	z.hh	z.xh	x.hh
+c	丑义京f乴kav仇	亽义京f乴kav仇	丑义亭f乴kav仇	丑义京f乭kav仇	丑义京f乴kav仈
+h	z.xh	x.xh	z.hh	z.xh	z.xh
 @uptime	414893
 e	engine-erbi	0	118	1
 =		y h w f n kav z v	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴kav仇v	丑义京f乴kav仇v	丑义亭f乴kav仈v	丑义京f乴kav仈v	亽义亭f乴kav仇v
+c	丑义京f乴kav仇v	亽义京f乴kav仇v	丑义亭f乴kav仇v	丑义京f乭kav仇v	丑义京f乴kav仈v
 h					
 @uptime	415409
 e	engine-erbi	0	122	1
 =		y h w f n kav z v z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴kav仇v仇	丑义京f乴kav仇v仇	丑义亭f乴kav仈v仇	丑义亭f乴kav仇v仈	丑义京f乴kav仈v仇
-h	z.hh	z.xh	z.hh	z.hh	z.xh
+c	丑义京f乴kav仇v仇	亽义京f乴kav仇v仇	丑义亭f乴kav仇v仇	丑义京f乭kav仇v仇	丑义京f乴kav仈v仇
+h	z.xh	x.xh	z.hh	z.xh	z.xh
 e	engine-erbi	0	122	1
 =		y h w f n kav z v z z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴kav仇v仈仇	丑义京f乴kav仇v仈仇	丑义亭f乴kav仈v仈仇	丑义亭f乴kav仇v仈仈	丑义亭f乴kav仇v仇仇
-h	z.hh	z.xh	z.hh	z.hh	z.hh
+c	丑义京f乴kav仇v仇仇	亽义京f乴kav仇v仇仇	丑义京f乴kav仇v仈仇	丑义亭f乴kav仇v仇仇	亽义京f乴kav仇v仈仇
+h	z.xh	x.xh	z.xh	z.hh	x.xh
 e	engine-erbi	0	121	1
 =		y h w f n kav z v z z y	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	丑义亭f乴kav仇v仈仈丑	丑义京f乴kav仇v仈仈丑	丑义亭f乴kav仈v仈仈丑	丑义亭f乴kav仇v仈仇丑	丑义亭f乴kav仇v仇仈丑
-h	z.hz	z.xz	z.hz	z.hz	z.hz
+c	丑义京f乴kav仇v仇仇丑	亽义京f乴kav仇v仇仇丑	丑义京f乴kav仇v仈仇丑	丑义京f乴kav仇v仇仈丑	丑义亭f乴kav仇v仇仇丑
+h	z.xz	x.xz	z.xz	z.xz	z.hz
 @uptime	415456
 e	engine-erbi	0	59	1
-=	丑义亭f乴kav仇v仈仈丑		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丑义京f乴kav仇v仇仇丑		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	6	0	1
@@ -6610,13 +6610,13 @@ e	engine-erbi	6	0	1
 @uptime	415615
 e	engine-erbi	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	.vdc	htdt	.prh	.vjj	xhpf
+c	乴	乭	乲	买	乮
+h	.vdc	.prh	htdt	.vjj	xhpf
 @uptime	415806
 e	engine-erbi	0	120	1
 =		n x	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴亸	乴亶	乴亳	乴亹	乴亰
-h	nzxl	nzx,	nznl	nzhe	nz.o
+c	乴亸	乴亶	乴亳	乭亸	乴亵
+h	nzxl	nzx,	nznl	xhxl	nz.h
 e	engine-erbi	0	46	1
 =	乴亸		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	105	1
@@ -6625,39 +6625,39 @@ c	i
 h	
 e	engine-erbi	0	122	1
 =		i z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i仇	i仈	i仆	i𠜎	i丐
+c	i仇	i仈	i丐	i仁	i仆
 h					
 e	engine-erbi	0	112	1
 =		i z p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i仇p	i仈p	i仆p	i𠜎p	i丐p
+c	i仇p	i仈p	i丐p	i仆p	i𠜎p
 h					
 e	engine-erbi	13	3	1
 =		i z p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	i仇p	i仈p	i仆p	i𠜎p	i丐p
+c	i仇p	i仈p	i丐p	i仆p	i𠜎p
 h					
 @uptime	416481
 e	engine-erbi	6	0	1
 =	i仇p		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 @uptime	417046
 e	engine-erbi	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	417647
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 e	engine-erbi	0	112	1
 =		x p	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸p	亶p	亹p	亰p	亵p
+c	亸p	亶p	亵p	亹p	亰p
 h					
 @uptime	417975
 e	engine-erbi	0	110	1
 =		x p n	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸p乴	亶p乴	亸p乲	亸p乭	亶p乲
+c	亸p乴	亸p乭	亸p乲	亶p乴	亶p乭
 h					
 @uptime	418219
 e	engine-erbi	0	59	1
@@ -6665,48 +6665,48 @@ e	engine-erbi	0	59	1
 @uptime	418762
 e	engine-erbi	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	.vdc	htdt	.prh	.vjj	xhpf
+c	乴	乭	乲	买	乮
+h	.vdc	.prh	htdt	.vjj	xhpf
 @uptime	419345
 e	engine-erbi	0	104	1
 =		n h	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴义	乴之	乴乇	乭义	乭之
-h	nz.w	nz.;	nzxv	xh.w	xh.;
+c	乴义	乴之	乭义	乴乇	买义
+h	nz.w	nz.;	xh.w	nzxv	yk.w
 e	engine-erbi	0	113	1
 =		n h q	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴义乼	乴乇乼	乴之乼	乭义乼	买义乼
-h	n.zj	nxzj	n.zj	x.zj	y.zj
+c	乴义乼	乭义乼	买义乼	乴乇乼	乴之乼
+h	n.zj	x.zj	y.zj	nxzj	n.zj
 e	engine-erbi	0	121	1
 =		n h q y	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴义乼丑	乴义乼亽	乴乇乼丑	乴之乼丑	乴义乼人
-h	n.zz	n.zx	nxzz	n.zz	n.zn
+c	乴义乼丑	乴义乼亽	乭义乼丑	乴义乼人	买义乼丑
+h	n.zz	n.zx	x.zz	n.zn	y.zz
 e	engine-erbi	0	122	1
 =		n h q y z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴义乼亽仄	乴义乼亽仅	乴义乼丑仇	乴义乼丑仈	乴义乼亽仇
+c	乴义乼亽仄	乴义乼亽仅	乴义乼丑仇	乴义乼亽仇	乴义乼丑仈
 h	n.zn	n.zy	n.zh	n.zh	n.zh
 e	engine-erbi	0	120	1
 =		n h q y z x	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴义乼丑仁亲	乴义乼亽仁亲	乴义乼亽仅亸	乴义乼丑仈亸	乴义乼丑仇亸
+c	乴义乼丑仁亲	乴义乼亽仁亲	乴义乼丑仇亸	乴义乼亽仄亸	乴义乼亽仅亸
 h	n.zy	n.zy	n.zx	n.zx	n.zx
 e	engine-erbi	0	110	1
 =		n h q y z x n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴义乼丑仁亲乴	乴义乼亽仁亲乴	乴义乼丑仁亲乲	乴义乼丑仁亲乭	乴义乼亽仁亲乲
-h	n.zn	n.zn	n.zz	n.zx	n.zz
+c	乴义乼丑仁亲乴	乴义乼亽仁亲乴	乴义乼丑仁亲乭	乴义乼丑仁亲乲	乴义乼亽仁亲乭
+h	n.zn	n.zn	n.zx	n.zz	n.zx
 @uptime	419728
 e	engine-erbi	6	0	1
 =	乴义乼丑仁亲乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	420340
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	zyga	htdt	.yt/	huek	.wev
+c	亸	亶	亳	亵	亹
+h	zyga	htdt	.yt/	yacm	huek
 e	engine-erbi	0	112	1
 =		x p	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸p	亶p	亹p	亰p	亵p
+c	亸p	亶p	亵p	亹p	亰p
 h					
 e	engine-erbi	0	110	1
 =		x p n	0	0	1	1	0	16	0	1		0	0	-1	1	0	-1	0	0
-c	亸p乴	亶p乴	亸p乲	亸p乭	亶p乲
+c	亸p乴	亸p乭	亸p乲	亶p乴	亶p乭
 h					
 e	engine-erbi	0	59	1
 =	亸p乴		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6771,67 +6771,67 @@ c	亦	交	亩	亥	产
 h	navq	kjtb	vyby	vjwf	jdmc
 e	engine-wubi	0	104	0
 =		t h	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义	亦之	亦乇	亦与	交义
-h	naox	naoc	nanq	nayj	kjox
+c	亦义	亦之	亦乇	亩义	亦与
+h	naox	naoc	nanq	vyox	nayj
 e	engine-wubi	0	102	0
 =		t h f	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义f	亦之f	亦乇f	亦与f	交义f
+c	亦义f	亦之f	亦乇f	亩义f	亦与f
 h					
 e	engine-wubi	0	121	0
 =		t h f y	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义f丑	亦之f丑	亦义f亽	亦乇f丑	亦义f人
+c	亦义f丑	亦义f亽	亦之f丑	亦乇f丑	亦义f人
 h					
 e	engine-wubi	0	118	0
 =		t h fyv	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyv	亦之fyv	亦乇fyv	亦与fyv	交义fyv
+c	亦义fyv	亦之fyv	亦乇fyv	亩义fyv	亦与fyv
 h					
 @uptime	422599
 e	engine-wubi	0	110	0
 =		t h fyvn	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn	亦之fyvn	亦乇fyvn	亦义fyv乴	亦义fyv乲
+c	亦义fyvn	亦之fyvn	亦乇fyvn	亦义fyv乴	亦义fyv乭
 h					
 @uptime	423331
 e	engine-wubi	0	122	0
 =		t h fyvn z	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仇	亦义fyvn仈	亦义fyvn仆	亦之fyvn仇	亦义fyvn𠜎
+c	亦义fyvn仇	亦义fyvn仈	亦义fyvn丐	亦义fyvn仁	亦义fyvn仆
 h					
 e	engine-wubi	0	121	0
 =		t h fyvn z y	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑	亦义fyvn仇丑	亦义fyvn仆丑	亦义fyvn丐丑	亦之fyvn仈丑
+c	亦义fyvn仇丑	亦义fyvn仈丑	亦义fyvn丐丑	亦义fyvn仆丑	亦义fyvn仇亽
 h					
 @uptime	423890
 e	engine-wubi	0	120	0
 =		t h fyvn z y x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亸	亦义fyvn仇丑亸	亦义fyvn仈亽亸	亦义fyvn仈丑亶	亦义fyvn仇亽亸
+c	亦义fyvn仇丑亸	亦义fyvn仇亽亸	亦义fyvn仈丑亸	亦义fyvn仈亽亸	亦义fyvn丐丑亸
 h					
 @uptime	423979
 e	engine-wubi	0	110	0
 =		t h fyvn z y x n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亸乴	亦义fyvn仇丑亸乴	亦义fyvn仈亽亸乴	亦义fyvn仇亽亸乴	亦义fyvn仆丑亸乴
+c	亦义fyvn仇丑亸乴	亦义fyvn仇亽亸乴	亦义fyvn仈丑亸乴	亦义fyvn仈亽亸乴	亦义fyvn仇丑亸乭
 h					
 @uptime	424529
 e	engine-wubi	0	114	0
 =		t h fyvn z y x n r	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亴乲乾	亦义fyvn仇丑亴乲乾	亦义fyvn仈亽亴乲乾	亦义fyvn仇亽亴乲乾	亦义fyvn仆丑亴乲乾
+c	亦义fyvn仇丑亴乲乾	亦义fyvn仇亽亴乲乾	亦义fyvn仈丑亴乲乾	亦义fyvn仈亽亴乲乾	亦义fyvn丐丑亴乲乾
 h					
 e	engine-wubi	0	120	0
 =		t h fyvn z y x n r x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亴乲乾亸	亦义fyvn仇丑亴乲乾亸	亦义fyvn仈亽亴乲乾亸	亦义fyvn仈丑亴乲乾亶	亦义fyvn仇亽亴乲乾亸
+c	亦义fyvn仇丑亴乲乾亸	亦义fyvn仇亽亴乲乾亸	亦义fyvn仈丑亴乲乾亸	亦义fyvn仈亽亴乲乾亸	亦义fyvn丐丑亴乲乾亸
 h					
 e	engine-wubi	0	119	0
 =		t h fyvn z y x n r x w	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亴乲乾亸亭	亦义fyvn仈丑亴乲乾亸京	亦义fyvn仇丑亴乲乾亸亭	亦义fyvn仈亽亴乲乾亸亭	亦义fyvn仇丑亴乲乾亸京
+c	亦义fyvn仇丑亴乲乾亸京	亦义fyvn仇亽亴乲乾亸京	亦义fyvn仈丑亴乲乾亸京	亦义fyvn仇丑亴乲乾亸亭	亦义fyvn仈亽亴乲乾亸京
 h					
 e	engine-wubi	0	104	0
 =		t h fyvn z y x n r x w h	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亴乲乾亸亭义	亦义fyvn仇丑亴乲乾亸亭义	亦义fyvn仈亽亴乲乾亸亭义	亦义fyvn仇亽亴乲乾亸亭义	亦义fyvn仈丑亴乲乾亸京义
+c	亦义fyvn仇丑亴乲乾亸亭义	亦义fyvn仇丑亴乲乾亸京义	亦义fyvn仇亽亴乲乾亸亭义	亦义fyvn仈丑亴乲乾亸亭义	亦义fyvn仇亽亴乲乾亸京义
 h					
 e	engine-wubi	0	121	0
 =		t h fyvn z y x n r x w h y	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亦义fyvn仈丑亴乲乾亸亭义丑	亦义fyvn仇丑亴乲乾亸亭义丑	亦义fyvn仈亽亴乲乾亸亭义丑	亦义fyvn仇亽亴乲乾亸亭义丑	亦义fyvn仈丑亴乲乾亸京义丑
+c	亦义fyvn仇丑亴乲乾亸亭义丑	亦义fyvn仇丑亴乲乾亸京义丑	亦义fyvn仇亽亴乲乾亸亭义丑	亦义fyvn仈丑亴乲乾亸亭义丑	亦义fyvn仇亽亴乲乾亸京义丑
 h					
 e	engine-wubi	6	0	1
-=	亦义fyvn仈丑亴乲乾亸亭义丑		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亦义fyvn仇丑亴乲乾亸亭义丑		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	425364
@@ -6845,10 +6845,10 @@ e	engine-wubi	0	122	1
 @uptime	426340
 e	engine-wubi	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	jtrm	jxgt	viug	nqxr	ngmo
+c	乧	下	乨	乥	书
+h	viug	jtrm	jxgt	nqxr	ngmo
 e	engine-wubi	0	46	1
-=	下		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乧		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	426705
 e	engine-wubi	0	46	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7264,7 +7264,7 @@ c	v乵f丑p	v乵f亽p	v乸f丑p	v乵f人p	v乷f丑p
 h					
 e	engine-wubi	0	99	1
 =		v o f y p c	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	v乵f丑p东	v乵f丑p丢	v乵f丑p专	v乵f丑p业	v乵f亽p东
+c	v乵f丑p东	v乵f丑p丢	v乵f丑p专	v乵f亽p东	v乸f丑p东
 h					
 e	engine-wubi	0	105	1
 =		v o f y pci	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -7293,27 +7293,27 @@ e	engine-wubi	0	122	1
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 e	engine-wubi	0	119	1
 =		w	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	亭	京	七	享	亪
-h	vqxs	nhqa	ovdc	nvha	yadn
+c	京	亭	七	享	亪
+h	nhqa	vqxs	ovdc	nvha	yadn
 @uptime	459585
 e	engine-wubi	0	99	1
 =		w c	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亭东	京东	亭丢	亭专	京丢
-h	vqoj	nhoj	vqoq	vqjx	nhoq
+c	亭东	京东	亭丢	京丢	亭专
+h	vqoj	nhoj	vqoq	nhoq	vqjx
 @uptime	460295
 e	engine-wubi	0	114	1
 =		w c r	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亭丢乽	亭丢亁	亭专乽	亭专亁	京丢乽
-h	voyj	vona	vjyj	vjna	noyj
+c	亭丢乽	京丢乽	亭丢亁	京丢亁	亭专乽
+h	voyj	noyj	vona	nona	vjyj
 ?counts
 Q	5	0	2
 e	engine-wubi	5	0	1
 =		w c r	1	1	1	1	0	12	5	1		0	0	-1	1	0	-1	0	0
-c	亭	京	七	亪	享
-h	vqxs	nhqa	ovdc	yadn	nvha
+c	京	亭	七	亪	享
+h	nhqa	vqxs	ovdc	yadn	nvha
 @uptime	461150
 e	engine-wubi	6	2	1
-=	亭专乽		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	亭丢亁		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	120	1
 =		x	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	462037
@@ -7384,85 +7384,85 @@ c	p义	p之	p乇	p与	p么
 h					
 e	engine-wubi	0	122	1
 =		p h z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义什	p义仇	p义仈	p义仆	p义𠜎
+c	p义仇	p义什	p义仈	p义丐	p义仁
 h					
 @uptime	466277
 e	engine-wubi	0	104	1
 =		p h zh	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仇	p义仈	p义仆	p义丐	p义仅
+c	p义仇	p义仈	p义丐	p义仆	p义仄
 h					
 e	engine-wubi	0	116	1
 =		p h zh t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦	p义仇亦	p义仈交	p义仆亦	p义仇交
+c	p义仇亦	p义仈亦	p义丐亦	p义仆亦	p义仇交
 h					
 e	engine-wubi	0	118	1
 =		p h zh t v	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v	p义仇亦v	p义仆亦v	p义丐亦v	p乇仈亦v
+c	p义仇亦v	p义仈亦v	p义丐亦v	p义仆亦v	p义仄亦v
 h					
 e	engine-wubi	0	109	1
 =		p h zh t v m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v下	p义仈亦v乨	p义仇亦v下	p义仇亦v乨	p义仈亦v乧
+c	p义仇亦v乧	p义仇亦v下	p义仇亦v乨	p义仈亦v乧	p义仈亦v下
 h					
 @uptime	467144
 e	engine-wubi	6	5	1
 =		p h zh t v m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v下	p义仈亦v乨	p义仇亦v下	p义仇亦v乨	p义仈亦v乧
+c	p义仇亦v乧	p义仇亦v下	p义仇亦v乨	p义仈亦v乧	p义仈亦v下
 h					
 e	engine-wubi	0	121	1
 =		p h zh t v m y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑	p义仇亦v乨丑	p义仈亦v下丑	p义仆亦v乨丑	p义仇亦v下丑
+c	p义仇亦v乨丑	p义仈亦v乨丑	p义仇亦v下丑	p义丐亦v乨丑	p义仈亦v下丑
 h					
 @uptime	467911
 e	engine-wubi	0	106	1
 =		p h zh t v m y j	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓	p义仈亦v乨丑乑	p义仇亦v乨丑乓	p义仈亦v乨亽乓	p义仇亦v乨丑乑
+c	p义仇亦v乨丑乓	p义仇亦v乨丑乑	p义仇亦v乨亽乓	p义仈亦v乨丑乓	p义仇亦v下丑乓
 h					
 e	engine-wubi	0	106	1
 =		p h zh t v m y j j	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓	p义仈亦v乨丑乓乑	p义仇亦v乨丑乓乓	p义仈亦v乨亽乓乓	p义仇亦v乨丑乓乑
+c	p义仇亦v乨丑乓乓	p义仇亦v乨丑乓乑	p义仇亦v乨亽乓乓	p义仈亦v乨丑乓乓	p义仇亦v乨丑乑乓
 h					
 e	engine-wubi	0	98	1
 =		p h zh t v m y j j b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世	p义仇亦v乨丑乓乓世	p义仈亦v乨亽乓乓世	p义仈亦v乨丑乑乓世	p义仈亦v乨丑乓乑世
+c	p义仇亦v乨丑乓乓世	p义仇亦v乨亽乓乓世	p义仈亦v乨丑乓乓世	p义仇亦v乨丑乑乓世	p义仇亦v乨丑乓乑世
 h					
 e	engine-wubi	0	104	1
 =		p h zh t v m y j j b h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义	p义仇亦v乨丑乓乓世义	p义仈亦v乨亽乓乓世义	p义仈亦v乨丑乑乓世义	p义仈亦v乨丑乓乑世义
+c	p义仇亦v乨丑乓乓世义	p义仇亦v乨亽乓乓世义	p义仈亦v乨丑乓乓世义	p义仇亦v乨丑乑乓世义	p义仇亦v乨丑乓乑世义
 h					
 @uptime	468626
 e	engine-wubi	0	110	1
 =		p h zh t v m y j j b h n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴	p义仇亦v乨丑乓乓世义乴	p义仈亦v乨亽乓乓世义乴	p义仈亦v乨丑乑乓世义乴	p义仈亦v乨丑乓乑世义乴
+c	p义仇亦v乨丑乓乓世义乴	p义仇亦v乨亽乓乓世义乴	p义仈亦v乨丑乓乓世义乴	p义仇亦v乨丑乑乓世义乴	p义仇亦v乨丑乓乑世义乴
 h					
 e	engine-wubi	0	110	1
 =		p h zh t v m y j j b h n n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴乴	p义仇亦v乨丑乓乓世义乴乴	p义仈亦v乨亽乓乓世义乴乴	p义仈亦v乨丑乑乓世义乴乴	p义仈亦v乨丑乓乑世义乴乴
+c	p义仇亦v乨丑乓乓世义乴乴	p义仇亦v乨亽乓乓世义乴乴	p义仈亦v乨丑乓乓世义乴乴	p义仇亦v乨丑乑乓世义乴乴	p义仇亦v乨丑乓乑世义乴乴
 h					
 e	engine-wubi	0	110	1
 =		p h zh t v m y j j b h n n n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴乴乴	p义仇亦v乨丑乓乓世义乴乴乴	p义仈亦v乨亽乓乓世义乴乴乴	p义仈亦v乨丑乑乓世义乴乴乴	p义仈亦v乨丑乓乑世义乴乴乴
+c	p义仇亦v乨丑乓乓世义乴乴乴	p义仇亦v乨亽乓乓世义乴乴乴	p义仈亦v乨丑乓乓世义乴乴乴	p义仇亦v乨丑乑乓世义乴乴乴	p义仇亦v乨丑乓乑世义乴乴乴
 h					
 e	engine-wubi	0	110	1
 =		p h zh t v m y j j b h n n n n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴乴乴乴	p义仇亦v乨丑乓乓世义乴乴乴乴	p义仈亦v乨亽乓乓世义乴乴乴乴	p义仈亦v乨丑乑乓世义乴乴乴乴	p义仈亦v乨丑乓乑世义乴乴乴乴
+c	p义仇亦v乨丑乓乓世义乴乴乴乴	p义仇亦v乨亽乓乓世义乴乴乴乴	p义仈亦v乨丑乓乓世义乴乴乴乴	p义仇亦v乨丑乑乓世义乴乴乴乴	p义仇亦v乨丑乓乑世义乴乴乴乴
 h					
 e	engine-wubi	0	121	1
 =		p h zh t v m y j j b h n n n n y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴乴乴乭人	p义仈亦v乨丑乓乓世义乴乴乴乴丑	p义仇亦v乨丑乓乓世义乴乴乴乭人	p义仇亦v乨丑乓乓世义乴乴乴乴丑	p义仈亦v乨亽乓乓世义乴乴乴乭人
+c	p义仇亦v乨丑乓乓世义乴乴乴乭人	p义仇亦v乨亽乓乓世义乴乴乴乭人	p义仈亦v乨丑乓乓世义乴乴乴乭人	p义仇亦v乨丑乑乓世义乴乴乴乭人	p义仇亦v乨丑乓乑世义乴乴乴乭人
 h					
 e	engine-wubi	0	110	1
 =		p h zh t v m y j j b h n n n n y n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴乴乴乭人乴	p义仇亦v乨丑乓乓世义乴乴乴乭人乴	p义仈亦v乨亽乓乓世义乴乴乴乭人乴	p义仈亦v乨丑乑乓世义乴乴乴乭人乴	p义仈亦v乨丑乓乑世义乴乴乴乭人乴
+c	p义仇亦v乨丑乓乓世义乴乴乴乭人乴	p义仇亦v乨亽乓乓世义乴乴乴乭人乴	p义仈亦v乨丑乓乓世义乴乴乴乭人乴	p义仇亦v乨丑乑乓世义乴乴乴乭人乴	p义仇亦v乨丑乓乑世义乴乴乴乭人乴
 h					
 @uptime	468717
 e	engine-wubi	0	100	1
 =		p h zh t v m y j j b h n n n n y n d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丰	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仈亦v乨亽乓乓世义乴乴乴乭人乴丯	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丰
+c	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丰	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丫	p义仇亦v乨丑乓乓世义乴乴乴乭人乴临	p义仇亦v乨亽乓乓世义乴乴乴乭人乴丯
 h					
 ?counts
 Q	5	0	2
 e	engine-wubi	6	0	1
-=	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	469183
 e	engine-wubi	0	104	1
 =		h	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7633,11 +7633,11 @@ e	engine-wubi	0	122	1
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 e	engine-wubi	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乣	乨	乧	乥
-h	jtrm	jxmr	jxgt	viug	nqxr
+c	乧	乣	乨	下	乥
+h	viug	jxmr	jxgt	jtrm	nqxr
 @uptime	480512
 e	engine-wubi	0	46	1
-=	下		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乧		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	46	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	481415
@@ -7676,10 +7676,10 @@ e	engine-wubi	0	122	1
 @uptime	484369
 e	engine-wubi	0	109	1
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乣	乨	乧	乥
-h	jtrm	jxmr	jxgt	viug	nqxr
+c	乧	乣	乨	下	乥
+h	viug	jxmr	jxgt	jtrm	nqxr
 e	engine-wubi	0	46	1
-=	下		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乧		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	484814
 e	engine-wubi	0	46	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7714,8 +7714,8 @@ e	engine-wubi	0	122	0
 =		z	0	0	0	1	0	0	0	0		0	0	-1	1	0	-1	0	0
 e	engine-wubi	0	121	0
 =		y	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丑	亽	人	丆	亻
-h	yrpm	oisq	novk	kgdd	vmvo
+c	丑	亽	人	亻	丆
+h	yrpm	oisq	novk	vmvo	kgdd
 @uptime	486004
 e	engine-wubi	0	46	0
 =	丑		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0

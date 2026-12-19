@@ -37,15 +37,15 @@ c		iev
 > type ei
 e	panel	ie :0;ge:512@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿		
 c		ie乀		
+c		ie丿		
 c		ie舉		
 c		ie乂		
 c		ie乁		
 e	panel	ie :0;ge:512; i:0@7	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i		
 c		ie乀i		
+c		ie丿i		
 c		ie舉i		
 c		ie乂i		
 c		ie乁i		
@@ -53,11 +53,11 @@ c		ie乁i
 > type h
 e	panel	ie :0;ge:512; i h:0@9	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義		
 c		ie乀i義		
-c		ie丿i之		
+c		ie丿i義		
 c		ie乀i之		
-c		ie丿i乇		
+c		ie丿i之		
+c		ie乀i乇		
 = 1
 > key 46 4
 e	persist	conf	conf/punctuation.conf
@@ -70,97 +70,97 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > type nv
 e	panel	ie :0;ge:512; i h n:0@11	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴		
 c		ie乀i義乴		
-c		ie丿i義乲		
+c		ie丿i義乴		
+c		ie乀i義乭		
 c		ie丿i義乭		
 c		ie乀i義乲		
 e	panel	ie :0;ge:512; i h nv:0@12	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴		
 c		ie乀i義乴		
+c		ie丿i義乴		
 c		ie舉i義乴		
-c		ie丿i乇乴		
-c		ie丿i之乴		
+c		ie乂i義乴		
+c		ie乀i乇乴		
 = 1
 tick 10
 > type sie
 e	panel	ie :0;ge:512; i h nv s:0@14	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴亃		
+c		ie乀i義乴於		
 c		ie丿i義乴於		
 c		ie乀i義乴亃		
-c		ie丿i義乴二		
-c		ie乀i義乴於		
+c		ie乀i義乴予		
+c		ie丿i義乴亃		
 e	panel	ie :0;ge:512; i h nv si:0@15	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴si		
 c		ie乀i義乴si		
+c		ie丿i義乴si		
 c		ie舉i義乴si		
-c		ie丿i乇乴si		
-c		ie丿i之乴si		
+c		ie乂i義乴si		
+c		ie乀i乇乴si		
 e	panel	ie :0;ge:512; i h nv sie:0@16	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴sie		
 c		ie乀i義乴sie		
+c		ie丿i義乴sie		
 c		ie舉i義乴sie		
-c		ie丿i乇乴sie		
-c		ie丿i之乴sie		
+c		ie乂i義乴sie		
+c		ie乀i乇乴sie		
 = 1
 > type z
 e	panel	ie :0;ge:512; i h nv sie z:0@18	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴sie仇		
-c		ie丿i義乴sie仈		
 c		ie乀i義乴sie仇		
+c		ie丿i義乴sie仇		
 c		ie乀i義乴sie仈		
-c		ie丿i義乴sie僕		
+c		ie丿i義乴sie仈		
+c		ie乀i義乴sie丐		
 = 1
 > type uan
 e	panel	ie :0;ge:512; i h nv siezu:0@18	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴siezu		
 c		ie乀i義乴siezu		
+c		ie丿i義乴siezu		
 c		ie舉i義乴siezu		
-c		ie丿i乇乴siezu		
-c		ie丿i之乴siezu		
+c		ie乂i義乴siezu		
+c		ie乀i乇乴siezu		
 e	panel	ie :0;ge:512; i h nv siezua:0@19	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴siezua		
 c		ie乀i義乴siezua		
+c		ie丿i義乴siezua		
 c		ie舉i義乴siezua		
-c		ie丿i乇乴siezua		
-c		ie丿i之乴siezua		
+c		ie乂i義乴siezua		
+c		ie乀i義乴siezu醜		
 e	panel	ie :0;ge:512; i h nv siezuan:0@20	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴siezuan		
 c		ie乀i義乴siezuan		
+c		ie丿i義乴siezuan		
+c		ie乀i義乴siezu下		
 c		ie丿i義乴siezu下		
 c		ie舉i義乴siezuan		
-c		ie丿i乇乴siezuan		
 = 1
 > type vzh
 e	panel	ie :0;ge:512; i h nv siezu :0;ang:512@22	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		ie丿i義乴siezu醜		
 c		ie乀i義乴siezu醜		
-c		ie丿i義乴siezu一乴		
+c		ie丿i義乴siezu醜		
 c		ie乀i義乴siezu一乴		
-c		ie丿i義乴siezu丐		
+c		ie乀i義乴siezu丐		
+c		ie丿i義乴siezu一乴		
 e	panel	ie :0;ge:512; i h nv siezu a nv z:0@25	@-1	@-1	0	1
 e	candidates	5	0	0	0
+c		ie乀i義乴siezu一乴仇		
+c		ie乀i義乴siezu醜仇		
+c		ie乀i義乴siezu丐仇		
 c		ie丿i義乴siezu一乴仇		
 c		ie丿i義乴siezu醜仇		
-c		ie丿i義乴siezu一乴仈		
-c		ie乀i義乴siezu一乴仇		
-c		ie丿i義乴siezu醜仈		
 e	panel	ie :0;ge:512; i h nv siezu a nv zh:0@26	@-1	@-1	0	1
 e	candidates	5	0	0	0
+c		ie乀i義乴siezu一乴仇		
+c		ie乀i義乴siezu醜仇		
+c		ie乀i義乴siezu丐仇		
 c		ie丿i義乴siezu一乴仇		
 c		ie丿i義乴siezu醜仇		
-c		ie丿i義乴siezu一乴仈		
-c		ie乀i義乴siezu一乴仇		
-c		ie丿i義乴siezu醜仈		
 = 1
 > action 2
 e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
@@ -168,7 +168,7 @@ s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
 s	1	punctuation	fcitx-punc-active	Full width punctuation	1
 s	2	fullwidth	fcitx-fullwidth-active	Full width Character	1
 > key 46 0
-e	commit	ｉｅ丿ｉ義乴ｓｉｅｚｕ一乴仇	-1
+e	commit	ｉｅ乀ｉ義乴ｓｉｅｚｕ一乴仇	-1
 e	commit	。	-1
 e	panel	@-1	@-1	@-1	0	0
 e	candidates	0	0	0	0
@@ -179,6 +179,26 @@ e	candidates	0	0	0	0
 e	panel	a:0@1	@-1	@-1	0	1
 e	candidates	20	0	0	0
 c		醜		
+c		萬		
+c		😀		
+c		😁		
+c		一		
+c		丅		
+c		下		
+c		丏		
+c		七		
+c		丐		
+c		丌		
+c		丈		
+c		三		
+c		上		
+c		不		
+c		丆		
+= 1
+> act 1 13
+e	panel	a:0@1	@-1	@-1	0	1
+e	candidates	19	0	0	0
+c		醜		
 c		一		
 c		😀		
 c		😁		
@@ -186,87 +206,67 @@ c		丅
 c		下		
 c		丏		
 c		七		
-c		萬		
-c		丌		
 c		丐		
+c		丌		
 c		丈		
 c		三		
-c		丆		
-c		與		
-c		上		
-= 1
-> act 1 13
-e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	18	0	0	0
-c		醜		
-c		丅		
-c		🔥		
-c		下		
-c		丏		
-c		七		
-c		萬		
-c		丌		
-c		丐		
-c		丈		
-c		三		
-c		丆		
-c		與		
 c		上		
 c		不		
-c		丂		
+c		丆		
+c		與		
 = 1
 > type awz
 e	panel	a a:0@3	@-1	@-1	0	1
 e	candidates	23	0	0	0
+c		一醜		
+c		一一		
 c		丅醜		
+c		一丅		
 c		醜醜		
-c		丅丅		
-c		丅下		
-c		丅丏		
 c		下丈		
 c		醜		
+c		一		
 c		丅		
 c		下		
 c		七		
-c		丌		
 c		丐		
-c		萬		
+c		丌		
 c		丈		
 c		丏		
 c		三		
 e	panel	a a w:0@5	@-1	@-1	0	1
 e	candidates	23	0	0	0
-c		丅丅亭		
+c		一一京		
+c		一丅京		
+c		丅一京		
+c		一一亭		
 c		丅丅京		
-c		丅丅七		
-c		丅丌亭		
-c		丌丅亭		
 c		下丈		
 c		醜		
+c		一		
 c		丅		
 c		下		
 c		七		
-c		丌		
 c		丐		
-c		萬		
+c		丌		
 c		丈		
 c		丏		
 c		三		
 e	panel	a a w z:0@7	@-1	@-1	0	1
 e	candidates	23	0	0	0
-c		丅丅亭仇		
-c		丅丅亭仈		
-c		丅丅京仇		
-c		丅丌亭仇		
-c		丌丅亭仇		
+c		一一亭仇		
+c		一一京仇		
+c		一丅亭仇		
+c		丅一亭仇		
+c		一丅京仇		
 c		下丈		
 c		醜		
+c		一		
 c		丅		
 c		下		
 c		七		
-c		丌		
 c		丐		
-c		萬		
+c		丌		
 c		丈		
 c		丏		
 c		三		
@@ -274,19 +274,19 @@ c		三
 > type v
 e	panel	a a w z v:0@9	@-1	@-1	0	1
 e	candidates	23	0	0	0
-c		丅丅亭仇v		
-c		丅丅亭仈v		
-c		丅丅京仇v		
-c		丅丌亭仇v		
-c		丌丅亭仇v		
+c		一一亭仇v		
+c		一一京仇v		
+c		一丅亭仇v		
+c		丅一亭仇v		
+c		一丅京仇v		
 c		下丈		
 c		醜		
+c		一		
 c		丅		
 c		下		
 c		七		
-c		丌		
 c		丐		
-c		萬		
+c		丌		
 c		丈		
 c		丏		
 c		三		
@@ -294,19 +294,19 @@ c		三
 > key 65288 0
 e	panel	a a w z:0@7	@-1	@-1	0	1
 e	candidates	23	0	0	0
-c		丅丅亭仇		
-c		丅丅亭仈		
-c		丅丅京仇		
-c		丅丌亭仇		
-c		丌丅亭仇		
+c		一一亭仇		
+c		一一京仇		
+c		一丅亭仇		
+c		丅一亭仇		
+c		一丅京仇		
 c		下丈		
 c		醜		
+c		一		
 c		丅		
 c		下		
 c		七		
-c		丌		
 c		丐		
-c		萬		
+c		丌		
 c		丈		
 c		丏		
 c		三		
@@ -325,11 +325,11 @@ c		v
 > type sa
 e	panel	v s:0@3	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v亃		
 c		v於		
+c		v亃		
+c		v予		
 c		v二		
 c		v丅		
-c		v予		
 e	panel	vsa:0@3	@-1	@-1	0	1
 e	candidates	1	0	0	0
 c		vsa		
@@ -339,36 +339,36 @@ e	panel	vsa z:0@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		vsa仇		
 c		vsa仈		
-c		vsa僕		
-c		vsa𠜎		
 c		vsa丐		
+c		vsa仁		
+c		vsa僕		
 = 1
 > type vuv
 e	panel	vsa z v:0@7	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		vsa仇v		
 c		vsa仈v		
+c		vsa丐v		
 c		vsa僕v		
 c		vsa𠜎v		
-c		vsa丐v		
 e	panel	vsa z :0;bu:512@8	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		vsa仈丙		
 c		vsa仇丙		
+c		vsa仈丙		
+c		vsa丐丙		
 c		vsa僕丙		
-c		vsa仈丗		
 c		vsa仇丗		
 e	panel	vsa z :0;bu:512; v:0@10	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		vsa仈丙v		
 c		vsa仇丙v		
+c		vsa仈丙v		
+c		vsa丐丙v		
 c		vsa僕丙v		
-c		vsa仈丗v		
 c		vsa仇丗v		
 = 1
 > key 46 0
 e	astyped	, .
-e	commit	ｖｓａ仈丙ｖ	-1
+e	commit	ｖｓａ仇丙ｖ	-1
 e	astyped	
 e	commit	．	-1
 e	panel	@-1	@-1	@-1	0	0
@@ -379,14 +379,14 @@ e	candidates	0	0	0	0
 > type wu
 e	panel	w:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
-c		亭		
 c		京		
+c		亭		
 c		🔥		
 c		七		
 c		享		
 c		亪		
-c		亮		
 c		亯		
+c		亮		
 e	panel	wu:0@2	@-1	@-1	0	1
 e	candidates	1	0	0	0
 c		wu		

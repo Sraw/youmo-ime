@@ -14,12 +14,12 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		买		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 = 1
 > key 110 0 up ts=6
@@ -36,9 +36,9 @@ e	panel	n a:0@3	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		乬丄		
 c		乭丑		
+c		乭万		
 c		乭一		
 c		乭丅		
-c		乭下		
 c		乭		
 c		买		
 c		乮		

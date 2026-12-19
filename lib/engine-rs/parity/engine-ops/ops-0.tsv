@@ -60,10 +60,10 @@ Q	1
 Q	1
 e	engine-pinyin	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	97	1
 =		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
@@ -75,45 +75,45 @@ e	engine-pinyin	0	103	1
 c	亃	丅	亅	亄	丈	亂
 e	engine-pinyin	0	120	1
 =		shang x	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	上下	丅亸	亃	丅	亅	亄	丈
+c	上下	亅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	0	105	1
 =		shang xi	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	上下	丅亰	亃	丅	亅	亄	丈
+c	上下	亅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	0	97	1
 =		shang xia	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	上下	丅亸	亃	丅	亅	亄	丈
+c	上下	亅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	6	0	1
 =	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	104	1
 =		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丐	仅	仄	丗
+c	仇	仈	丐	仆	仄	仅	丗
 e	engine-pinyin	0	111	1
 =		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	丗	仈乵	丁	丐
+c	仇	仈	仆	仇乵	丗	丁	丐
 e	engine-pinyin	0	110	1
 =		zhon	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	仇	仈	👍	仆	丗	丁
 pm	0-3
 e	engine-pinyin	0	103	1
-=		zhong	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	仇	中国	仈	仆	丗	仈乂	丁
+=		zhong	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	中国	仈	仆	丗	丁
 e	engine-pinyin	0	103	1
 =		zhong g	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	中国	仈乂	仇	仈	仆	丗	丁
+c	中国	仇乂	仇	仈	仆	丗	丁
 e	engine-pinyin	0	117	1
 =		zhong gu	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	中国	仈乄	仇	仈	仆	丗	丁
+c	中国	仇乄	仇	仈	仆	丗	丁
 e	engine-pinyin	0	111	1
 =		zhong guo	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	中国	仈乄	仇	仈	仆	丗	丁
+c	中国	仇乄	仇	仈	仆	丗	丁
 e	engine-pinyin	6	0	1
 =	中国		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -122,16 +122,16 @@ e	engine-pinyin	0	104	1
 c	乲义	乲之	乲乇	乲与	乲么	乲	乭
 e	engine-pinyin	0	97	1
 =		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+c	乲义	乲乇	乲与	乲么	乭i义	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+c	乲义	乲乇	乲与	乲么	乭i义	乲	乭
 e	engine-pinyin	6	0	1
 =	乲义		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	什
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	丘	严	两	丣
@@ -143,18 +143,18 @@ e	engine-pinyin	0	105	1
 c	大家	丘乓	丘乑	两乓	两乑	丘	严
 e	engine-pinyin	0	97	1
 =		da jia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	大家	丘乎	丘乌	两乎	两乌	丘	严
+c	大家	丘乌	两乌	丘乎	严乌	丘	严
 e	engine-pinyin	6	0	1
 =	大家		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	105	1
-=		shi	0	0	1	1	0	28	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	😀	😁	些	一	亚
+=		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
+c	于	二	些	亚	五	一	亏
 e	engine-pinyin	6	0	1
 =	于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丳于
@@ -163,33 +163,33 @@ e	engine-pinyin	0	116	1
 c	亦	交	亩	亥	产	亨
 e	engine-pinyin	0	97	1
 =		ta	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	产
+c	亦	交	亩	亨	亥	产
 e	engine-pinyin	6	0	1
 =	亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
 e	engine-pinyin	0	119	1
 =		w	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	亭	京	🔥	七	享	亪	亮
+c	京	亭	🔥	七	享	亪	亯
 e	engine-pinyin	0	111	1
 =		wo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	亭	京	🔥	七	亪	享	亮
+c	京	亭	🔥	七	亪	享	亯
 e	engine-pinyin	0	109	1
 =		wo m	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	亭下	亭乨	亭乧	京下	京乨	亭	京
+c	亭乧	京乧	亭下	京下	亭乨	京	亭
 e	engine-pinyin	0	101	1
 =		wo me	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+c	亭乨	京乨	七乨	亭乪	京乪	京	亭
 e	engine-pinyin	0	110	1
 =		wo men	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	亭乨	京乨	七乨	亭乪	京乪	亭	京
+c	亭乨	京乨	七乨	亭乪	京乪	京	亭
 e	engine-pinyin	6	0	1
 =	亭乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	115	1
 =		s	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	104	1
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	0	0	-1	0	0
-c	亃	于	二	丅	予	亟	些
+c	于	亃	予	二	丅	亅	亟
 e	engine-pinyin	0	97	1
 =		sha	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亃	丅	亅	亄	丈	亂
@@ -201,13 +201,13 @@ e	engine-pinyin	0	103	1
 c	亃	丅	亅	亄	丈	亂
 e	engine-pinyin	0	120	1
 =		shang x	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	上下	丅亸	亃	丅	亅	亄	丈
+c	上下	亅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	0	105	1
 =		shang xi	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	上下	丅亰	亃	丅	亅	亄	丈
+c	上下	亅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	0	97	1
 =		shang xia	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	上下	丅亸	亃	丅	亅	亄	丈
+c	上下	亅亸	亃	丅	亅	亄	丈
 e	engine-pinyin	6	0	1
 =	上下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	ADDED

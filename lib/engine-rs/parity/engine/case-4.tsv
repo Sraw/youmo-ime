@@ -4207,27 +4207,27 @@ L	Unavailable
 @uptime	280433
 e	engine-pinyin	0	98	1
 =		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	丘	丗	专	丙	丕
+c	世	丒	丘	专	丙	丗	丕
 e	engine-pinyin	0	117	1
 =		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	丙	丗	丘
 @uptime	280698
 e	engine-pinyin	0	121	1
 =		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙丑	丗丑	丙亽	丗亽	丙人	丙	丗
+c	丙丑	丗丑	丙亽	丙人	丗亽	丙	丗
 e	engine-pinyin	0	111	1
 =		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+c	丙亽	丗亽	丙丆	丘亽	丙东	丙	丗
 @uptime	280783
 e	engine-pinyin	0	117	1
 =		bu you	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+c	丙亽	丗亽	丙丆	丘亽	丙东	丙	丗
 e	engine-pinyin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	281407
 e	engine-pinyin	0	108	1
 =		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	乛	习	乞	九	乡
+c	世	丒	乛	习	乞	乡	九
 @uptime	282225
 e	engine-pinyin	0	101	1
 =		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
@@ -4235,20 +4235,20 @@ c	世	丒	乞	也
 @uptime	282868
 e	engine-pinyin	0	120	1
 =		le x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	世亶	世亳	丒亸	世亹	世	丒
+c	世亸	世亶	世亳	丒亸	世亵	世	丒
 e	engine-pinyin	0	105	1
 =		le xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亰	世亸	世亳	世亶	世亱	世	丒
+c	世亸	世亰	世亳	世亶	世亱	世	丒
 @uptime	282990
 e	engine-pinyin	0	97	1
 =		le xia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	世亶	世亳丄	丒亸	世亹	世	丒
+c	世亸	世亶	世亳丄	丒亸	世亵	世	丒
 e	engine-pinyin	0	110	1
 =		le xian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亶	丒亶	世亵	世亸	丒亵	世	丒
+c	世亶	世亵	世亸	丒亶	丒亵	世	丒
 e	engine-pinyin	0	103	1
 =		le xiang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	丒亸	世亹	丒亹	世亷	世	丒
+c	世亸	丒亸	世亹	世亷	丒亹	世	丒
 e	engine-pinyin	0	32	1
 =	世亸		0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 e	engine-pinyin	0	111	1
@@ -4260,7 +4260,7 @@ c	乸	乷	乹	乶	乺	乵
 @uptime	283778
 e	engine-pinyin	0	99	1
 =		ou c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷东	乷丢	乸东	乷专	乷业	乷	乸
+c	乷东	乷丢	乸东	乷专	乸丢	乷	乸
 e	engine-pinyin	0	104	1
 =		ou ch	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乷东	乷东乊	乷丢	乸东	乷专	乷	乸
@@ -4277,16 +4277,16 @@ e	engine-pinyin	0	103	1
 c	乷业	乷丛	乸业	乸丛	乷东	乷	乸
 e	engine-pinyin	0	106	1
 =		ou chang j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乓	乷业乑	乷丛乓	乸业乓	乷丛乑	乷	乸
+c	乷业乓	乷业乑	乷丛乓	乸业乓	乷东乓	乷	乸
 e	engine-pinyin	0	117	1
 =		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗	乷丛乗	乸业乗	乷业乙	乸丛乗	乷	乸
+c	乷业乗	乷丛乗	乸业乗	乷东乗	乷业乙	乷	乸
 e	engine-pinyin	0	113	1
 =		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗乼	乷丛乗乼	乸业乗乼	乸丛乗乼	乷东乗乼	乷	乸
+c	乷业乗乼	乷丛乗乼	乸业乗乼	乷东乗乼	乸丛乗乼	乷	乸
 e	engine-pinyin	0	117	1
 =		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗乼	乷丛乗乼	乸业乗乼	乸丛乗乼	乷东乗乼	乷	乸
+c	乷业乗乼	乷丛乗乼	乸业乗乼	乷东乗乼	乸丛乗乼	乷	乸
 !menu	engine-pinyin	1	*
 L	Menu	乷丛乗乼	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	ouchangjuqu		0	0
@@ -4295,13 +4295,13 @@ e	engine-pinyin	6	0	1
 c	丛丄乇
 e	engine-pinyin	0	120	1
 =		x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳	亹	亰	亷	亵
+c	亸	亶	亳	亵	亹	亲	亰
 e	engine-pinyin	0	105	1
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	亰	亸	亳	亶	亱	亹	亵
+c	亸	亰	亳	亶	亱	亵	亹
 e	engine-pinyin	0	97	1
 =		xia	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亶	亳丄	亹	亵	亷	亴
+c	亸	亶	亳丄	亵	亹	亷	亴
 @uptime	285565
 e	engine-pinyin	0	110	1
 =		xian	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -4311,73 +4311,73 @@ e	engine-pinyin	0	103	1
 c	亸	亹	亷	亰丑	亶乂	亶	亵
 e	engine-pinyin	0	114	1
 =		xiang r	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸乽	亸亁	亸乿	亹乽	亹亁	亸	亹
+c	亸乽	亸亁	亸乿	亸业	亸三	亸	亹
 @uptime	285688
 e	engine-pinyin	0	101	1
 =		xiang re	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
 c	亸乿	亸业	亸三	亸亁	亹乿	亸	亹
 e	engine-pinyin	1	0	1
 =		xiang r	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸乽	亸亁	亸乿	亹乽	亹亁	亸	亹
+c	亸乽	亸亁	亸乿	亸业	亸三	亸	亹
 e	engine-pinyin	0	101	1
 =		xiang re	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
 c	亸乿	亸业	亸三	亸亁	亹乿	亸	亹
 e	engine-pinyin	0	110	1
 =		xiang ren	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸业	亹业	亸乿	亸三	亸亁	亸	亹
+c	亸业	亸乿	亸三	亹业	亸亁	亸	亹
 @uptime	286355
 e	engine-pinyin	0	98	1
 =		xiang ren b	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸业世	亸业丒	亸业丘	亸乿世	亸乿丒	亸	亹
+c	亸业世	亸乿世	亸业丒	亸业丘	亸乿丒	亸	亹
 e	engine-pinyin	0	97	1
 =		xiang ren ba	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸业世	亸业丒	亸乿世	亸乿丒	亹业世	亸	亹
+c	亸业世	亸乿世	亸业丒	亸乿丒	亸业专	亸	亹
 @uptime	287194
 e	engine-pinyin	0	121	1
 =		xiang ren ba y	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸业世丑	亸乿世丑	亸业世亽	亹业世丑	亸业丒丑	亸	亹
+c	亸业世丑	亸乿世丑	亸业世亽	亸乿世亽	亹乿世丑	亸	亹
 e	engine-pinyin	0	111	1
 =		xiang ren ba yo	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸业世亽	亸乿世亽	亹业世亽	亸业丒亽	亸业世丆	亸	亹
+c	亸业世亽	亸乿世亽	亸业世丆	亹乿世亽	亸业专亽	亸	亹
 e	engine-pinyin	0	117	1
 =		xiang ren ba you	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亸业世亽	亸乿世亽	亹业世亽	亸业丒亽	亸业世丆	亸	亹
+c	亸业世亽	亸乿世亽	亸业世丆	亹乿世亽	亸业专亽	亸	亹
 e	engine-pinyin	6	0	1
 =	亸业世亽		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	仄	乆久丅乎
 @uptime	287716
 e	engine-pinyin	0	98	1
 =		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	丘	丗	专	丙	丕
+c	世	丒	丘	专	丙	丗	丕
 e	engine-pinyin	0	117	1
 =		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	丙	丗	丘
 e	engine-pinyin	0	121	1
 =		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙丑	丗丑	丙亽	丗亽	丙人	丙	丗
+c	丙丑	丗丑	丙亽	丙人	丗亽	丙	丗
 e	engine-pinyin	0	111	1
 =		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+c	丙亽	丗亽	丙丆	丘亽	丙东	丙	丗
 e	engine-pinyin	1	0	1
 =		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙丑	丗丑	丙亽	丗亽	丙人	丙	丗
+c	丙丑	丗丑	丙亽	丙人	丗亽	丙	丗
 @uptime	287812
 e	engine-pinyin	0	111	1
 =		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙亽	丗亽	丙丆	丘亽	丗丆	丙	丗
+c	丙亽	丗亽	丙丆	丘亽	丙东	丙	丗
 @uptime	288011
 e	engine-pinyin	0	117	1
 =		bu you	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丙亽	丗亽	丘亽	丙丆	丗丆	丙	丗
+c	丙亽	丗亽	丘亽	丙丆	丙东	丙	丗
 ?words	ADDED
 @uptime	288767
 e	engine-pinyin	6	4	1
-=	丗丆		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	亂
+=	丙东		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亗	乡仆仈
 @uptime	289579
 e	engine-pinyin	6	2	1
-=			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	亂
+=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
+c	亗	乡仆仈
 @uptime	290380
 e	engine-pinyin	0	111	1
 =		o	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -4412,13 +4412,13 @@ e	engine-pinyin	0	117	1
 c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乷	乸
 e	engine-pinyin	0	113	1
 =		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗乼	乸业乗乼	乷业乗乻	乹业乗乼	乶业乗乼	乷	乸
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乷	乸
 e	engine-pinyin	1	0	1
 =		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乷	乸
 e	engine-pinyin	0	113	1
 =		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗乼	乸业乗乼	乷业乗乻	乹业乗乼	乶业乗乼	乷	乸
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乷	乸
 @uptime	293438
 e	engine-pinyin	0	117	1
 =		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -4447,14 +4447,14 @@ e	engine-pinyin	0	111	1
 c	义	乇	与	么	乊
 e	engine-pinyin	0	100	1
 =		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义丯	义丰	义丵	义丶	义丬	义	乇
+c	义丯	义丰	义丫	义临	义丵	义	乇
 e	engine-pinyin	0	97	1
 =		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	义丘	义严	义两	义丣	乇丘	义	乇
 @uptime	296734
 e	engine-pinyin	1	0	1
 =		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义丯	义丰	义丵	义丶	义丬	义	乇
+c	义丯	义丰	义丫	义临	义丵	义	乇
 e	engine-pinyin	1	0	1
 =		hao	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
 c	义	乇	与	么	乊
@@ -4490,7 +4490,7 @@ c	义	乇	与	么	乊
 @uptime	299733
 e	engine-pinyin	0	100	1
 =		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义丯	义丰	义丵	义丶	义丬	义	乇
+c	义丯	义丰	义丫	义临	义丵	义	乇
 e	engine-pinyin	0	97	1
 =		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	义丘	义严	义两	义丣	乇丘	义	乇
@@ -4498,26 +4498,26 @@ e	engine-pinyin	6	0	1
 =	义丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	100	0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 e	engine-pinyin	0	97	0
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	丘	严	两	丣
 @uptime	300198
 e	engine-pinyin	0	109	0
 =		da m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘下	丘乨	丘乧	丘乥	丘书	丘	严
+c	丘乧	丘下	丘乨	丘乥	丘书	丘	严
 @uptime	300962
 e	engine-pinyin	0	101	0
 =		da me	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨	丘乪	丘乩	两乨	丘乫	丘	严
+c	丘乨	丘乪	丘乩	两乨	严乨	丘	严
 @uptime	301640
 e	engine-pinyin	0	110	0
 =		da men	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨	丘乪	丘乩	两乨	丘乫	丘	严
+c	丘乨	丘乪	丘乩	两乨	严乨	丘	严
 @uptime	302191
 e	engine-pinyin	0	98	0
 =		da men b	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨世	丘乨丒	丘乨丘	丘乨丗	丘乨专	丘	严
+c	丘乨世	丘乨丒	丘乨丘	丘乨专	丘乨丙	丘	严
 @uptime	302453
 e	engine-pinyin	0	97	0
 =		da men ba	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
@@ -4535,21 +4535,21 @@ c	亂	乔仅什
 @uptime	304162
 e	engine-pinyin	0	108	1
 =		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	乛	习	乞	九	乡
+c	世	丒	乛	习	乞	乡	九
 e	engine-pinyin	0	101	1
 =		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 e	engine-pinyin	0	120	1
 =		le x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	世亶	世亳	世亹	世亰	世	丒
+c	世亸	世亶	世亳	世亵	世亹	世	丒
 @uptime	304567
 e	engine-pinyin	0	105	1
 =		le xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亰	世亸	世亳	世亶	世亱	世	丒
+c	世亸	世亰	世亳	世亶	世亱	世	丒
 @uptime	304968
 e	engine-pinyin	0	97	1
 =		le xia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	世亶	世亳丄	世亹	丒亸	世	丒
+c	世亸	世亶	世亳丄	世亵	世亹	世	丒
 e	engine-pinyin	0	110	1
 =		le xian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	世亶	世亵	世亸	丒亶	世亹	世	丒
@@ -4570,12 +4570,12 @@ e	engine-pinyin	0	111	1
 c	义	乇	与	么	乊
 e	engine-pinyin	0	100	1
 =		hao d	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义丯	义丰	义丵	义丶	义丬	义	乇
+c	义丯	义丰	义丫	义临	义丵	义	乇
 e	engine-pinyin	0	97	1
 =		hao da	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义丘	乇丘	与丘	义严	义两	义	乇
+c	义丘	乇丘	义严	义两	与丘	义	乇
 !menu	engine-pinyin	3	*
-L	Menu	义严	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
+L	Menu	义两	DICTIONARY	BLOCK,PIN,DEMOTE,WHY	EVERYWHERE
 W	DICTIONARY	0	qp	haoda		0	0
 @uptime	305570
 e	engine-pinyin	6	0	1
@@ -4591,7 +4591,7 @@ c	乸	乷	乹	乶	乺	乵
 @uptime	306220
 e	engine-pinyin	0	99	1
 =		ou c	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷东	乷丢	乸东	乷专	乷业	乷	乸
+c	乷东	乷丢	乸东	乷专	乸丢	乷	乸
 @uptime	306266
 e	engine-pinyin	0	104	1
 =		ou ch	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -4604,18 +4604,18 @@ e	engine-pinyin	0	110	1
 c	乷业	乷丛	乸业	乸丛	乷东	乷	乸
 e	engine-pinyin	0	103	1
 =		ou chang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业	乸业	乹业	乷丛	乶业	乷	乸
+c	乷业	乸业	乹业	乶业	乷丛	乷	乸
 @uptime	306664
 e	engine-pinyin	0	106	1
 =		ou chang j	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乓	乷业乑	乷业乗	乸业乓	乷业乎	乷	乸
+c	乷业乓	乷业乑	乷业乗	乷业乌	乸业乓	乷	乸
 @uptime	307565
 e	engine-pinyin	0	117	1
 =		ou chang ju	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乷	乸
 e	engine-pinyin	0	113	1
 =		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗乼	乸业乗乼	乷业乗乻	乹业乗乼	乶业乗乼	乷	乸
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乷业乗乻	乷	乸
 @uptime	307643
 e	engine-pinyin	0	117	1
 =		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -4642,11 +4642,11 @@ c	乷东	乸东	乷东乊	乷丢	乸东乊	乸	乷
 @uptime	308976
 e	engine-pinyin	0	97	1
 =		ou cha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业	乸业	乷丛	乸丛	乺业	乸	乷
+c	乷业	乸业	乷丛	乸丛	乶业	乸	乷
 @uptime	309779
 e	engine-pinyin	0	110	1
 =		ou chan	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业	乸业	乷丛	乸丛	乺业	乸	乷
+c	乷业	乸业	乷丛	乸丛	乶业	乸	乷
 e	engine-pinyin	0	103	1
 =		ou chang	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乷业	乸业	乹业	乶业	乺业	乸	乷
@@ -4661,7 +4661,7 @@ c	乷业乗	乸业乗	乹业乗	乶业乗	乺业乗	乸	乷
 @uptime	310659
 e	engine-pinyin	0	113	1
 =		ou chang ju q	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乷业乗乻	乸	乷
+c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乸	乷
 e	engine-pinyin	0	117	1
 =		ou chang ju qu	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乷业乗乼	乸业乗乼	乹业乗乼	乶业乗乼	乺业乗乼	乸	乷
@@ -4670,7 +4670,7 @@ e	engine-pinyin	3	0	1
 @uptime	311257
 e	engine-pinyin	0	97	1
 =		a	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	丑	一	😀	😁	丅	下	丏
+c	丑	万	😀	😁	一	丅	下
 !list	NO_PREDICT
 L	Listed	0
 e	engine-pinyin	6	0	1
@@ -4695,37 +4695,37 @@ e	engine-pinyin	6	0	1
 @uptime	311852
 e	engine-pinyin	0	108	1
 =		l	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	乛	习	乞	九	乡
+c	世	丒	乛	习	乞	乡	九
 e	engine-pinyin	0	101	1
 =		le	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	世	丒	乞	也
 @uptime	312549
 e	engine-pinyin	0	120	1
 =		le x	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	世亶	世亳	世亹	丒亸	世	丒
+c	世亸	世亶	世亳	世亵	世亹	世	丒
 @uptime	312658
 e	engine-pinyin	0	105	1
 =		le xi	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亰	世亸	世亳	世亶	世亱	世	丒
+c	世亸	世亰	世亳	世亶	世亱	世	丒
 e	engine-pinyin	0	97	1
 =		le xia	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	世亶	世亳丄	世亹	丒亸	世	丒
+c	世亸	世亶	世亳丄	世亵	世亹	世	丒
 e	engine-pinyin	0	110	1
 =		le xian	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	世亶	世亸	世亵	丒亶	丒亵	世	丒
 e	engine-pinyin	0	103	1
 =		le xiang	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	世亸	丒亸	世亹	丒亹	世亷	世	丒
+c	世亸	丒亸	世亹	世亷	丒亹	世	丒
 ?cand	engine-pinyin	2	4
 Q	世亹		
-Q	丒亹		
 Q	世亷		
+Q	丒亹		
 Q	世		
 e	engine-pinyin	6	0	1
 =	世亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	98	1
 =		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	丘	丗	专	丙	丕
+c	世	丒	丘	专	丙	丗	丕
 @uptime	313051
 e	engine-pinyin	0	117	1
 =		bu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
@@ -4733,22 +4733,22 @@ c	丙	丗	丘
 @uptime	313180
 e	engine-pinyin	0	121	1
 =		bu y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丘丑	丙丑	丘亽	丗丑	丘人	丘	丗
+c	丘丑	丙丑	丘亽	丗丑	丙亽	丘	丙
 @uptime	314045
 e	engine-pinyin	0	111	1
 =		bu yo	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丘亽	丙亽	丗亽	丘丆	丙丆	丘	丗
+c	丘亽	丙亽	丗亽	丘丆	丙丆	丘	丙
 @uptime	314573
 e	engine-pinyin	0	117	1
 =		bu you	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘亽	丗丆	丙亽	丗亽	丘丆	丙丆	丘
+c	丘亽	丙东	丙亽	丗亽	丘丆	丙丆	丘
 @uptime	315235
 e	engine-pinyin	5	0	1
 =		bu you	1	1	0	1	0	9	7	1		0	0	-1	0	0	-1	0	0
-c	丗	丙
+c	丙	丗
 e	engine-pinyin	4	0	1
 =		bu you	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘亽	丗丆	丙亽	丗亽	丘丆	丙丆	丘
+c	丘亽	丙东	丙亽	丗亽	丘丆	丙丆	丘
 @uptime	315939
 e	engine-pinyin	6	2	1
 =	丙亽		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -4759,14 +4759,14 @@ c	井	专亃乨仉
 @uptime	316308
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
-c	丯	丰	丵	丶	丬	丫	临
+c	丯	丰	丫	临	丵	丶	丬
 @uptime	317183
 e	engine-pinyin	0	97	1
 =		da	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	丘	严	两	丣
 e	engine-pinyin	0	109	1
 =		da m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘下	丘乨	丘乧	丘乥	丘书	丘	严
+c	丘乧	丘下	丘乨	丘乥	丘书	丘	严
 e	engine-pinyin	0	101	1
 =		da me	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	丘乨	丘乪	丘乩	丘乫	两乨	丘	严
@@ -4776,7 +4776,7 @@ c	丘乨	丘乪	丘乩	丘乫	两乨	丘	严
 @uptime	317525
 e	engine-pinyin	0	98	1
 =		da men b	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	丘乨世	丘乨丒	丘乨丘	丘乨丗	丘乨专	丘	严
+c	丘乨世	丘乨丒	丘乨丘	丘乨专	丘乨丙	丘	严
 @uptime	317800
 e	engine-pinyin	0	97	1
 =		da men ba	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0

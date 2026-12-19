@@ -1048,7 +1048,7 @@ impl StrokeUser for Learned<'_, '_> {
         let text = |i: usize| texts[i].clone();
         let reach = texts.len().min(RERANKED);
         if let Some((placed, r)) =
-            table_habit_order::order(self.habits, &code, &[], false, &order, reach, &|_| true, &text)
+            table_habit_order::order(self.habits, &code, &[], None, &order, reach, &|_| true, &text)
         {
             order = placed;
             *self.ranks.borrow_mut() = Some(r);

@@ -516,7 +516,10 @@ short pieces a line, not every piece of it.
   `lexicon/add.tsv` via the word pack, `latin`). Imported dictionaries are merged into the base only
   (`ImportedDictionaries.migrate` moves those an older build listed in `.new-words` there and
   deletes the list); the settings show the built-in new words as part of 基础词库. `LayerPrior`
-  adds one log10 value per layer; picks no longer move it.
+  adds one log10 value per layer: the app's is `NEW_WORDS` (+0.5) for `new`, wherever a word is scored, so in
+  sentences and among single words alike; picks do not move it. The layers are no tiers: the new-word lexicon's, the
+  base's and the merged ones go by score together. The numbers: `youmo-eval ksc` with
+  `--user`, `--merged`, `--imports`.
 - **Imported dictionaries: analysed, then compiled** (D5, D6). A file for either dictionary is read
   through by `DictionaryFormat.analyse` before a word is imported: charset (BOM, else strict UTF-8,
   else strict GB18030), Rime's `---`…`...` header, and from a sample of ~2,000 lines spread over the
@@ -574,10 +577,12 @@ short pieces a line, not every piece of it.
   word, nor in handwriting's sentences (C19), scored as the model's unknown word and
   `Penalties.imported` (-2) below. Owned, added by hand or listed it is a whole word in the trie
   (`UserModel.settle`) and out of `ImportTrie`; out again as that ends, never dropped while
-  imported. `HabitRanker` puts the `IMPORTED` tier after the last dictionary word spelt exactly as
-  the code (`Reading.exact`: no fuzzy, typo or neighbour) among the first `IMPORTS_AFTER` (16) of them, after
-  those if none is (so its place does not hang on how many were read: `sj` spells hundreds), orders it by
-  batch and place (D24), and never takes one as the original first (D23); `HabitOrder` puts in a
+  imported. `HabitRanker` puts the `IMPORTED` tier before the dictionary's words of the same length
+  (`Item::length`; a table's compare whatever their length) where the keys spell every syllable whole as typed
+  (`Item::spelt_out`); one read by a lone key, a fuzzy pair or a typo goes
+  after the last dictionary word spelt exactly as the code (`Reading.exact`) among the first `IMPORTS_AFTER` (16)
+  of them, after those if none is (so its place does not hang on how many were read: `sj` spells hundreds). It is
+  ordered by batch and place (D24), and never takes one as the original first (D23); `HabitOrder` puts in a
   page of them a level. Committed twice it is the user's (`Mine.FORMED_FROM_IMPORT`) and leaves the
   tier. It is no voice hotword (`userWords` leaves it out) and not in the test-only text export (the user's export is the FXLB backup, which carries it and its
   batch); the tables take it
@@ -1145,7 +1150,9 @@ the user's scorer), one blocked under the code left out of the weighing. The sma
 weighs them again at each key (medium and high; tables never run the large one). The user's habits then reorder it under the keys typed
 (`TableHabitOrder`, U-28, PLAN §2.7), short codes too: the 重码 as `HabitRanker` ranks pinyin's after the
 word before (U-02: picked once, before those not used; twice running over the first, first), a word from
-outside the table (the user's own from pinyin, one imported) after the table's own till used here, and
+outside the table after the table's first: the user's own from pinyin (second from the first time on), then imported
+ones, then the table's other ones, a merged dictionary's last (with none of the table's own, the first of these is
+first), and
 with them a longer code's candidate picked under the keys typed (`TableSession.withPulled`; with no whole-code one the first shown ranked with them, as a code's first; never a pinyin
 spelt one, nor under a lone code). A first 0.7.3 learned with no word before (it filed none), where that
 table's 调频 (`OrderPolicy`) was on, is the code's first after any word (`ANY_PREV`; event `FirstsMoved` 20 and

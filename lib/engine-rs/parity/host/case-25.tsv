@@ -13,8 +13,8 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 e	panel	g:0@1	@-1	@-1	0	1
 e	candidates	9	0	0	0
 c		乂		
-c		丿		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乃		
@@ -24,12 +24,12 @@ c		乆
 e	panel	g g:0@3	@-1	@-1	0	1
 e	candidates	14	0	0	0
 c		乀乂		
-c		丿乂		
-c		乀丿		
-c		丿丿		
 c		乀乀		
-c		丿		
+c		乀丿		
+c		丿乂		
+c		丿乀		
 c		乀		
+c		丿		
 c		乄		
 c		舉		
 c		乂		
@@ -48,27 +48,28 @@ e	candidates	0	0	0	0
 > type s
 e	panel	s:0@1	@-1	@-1	0	1
 e	candidates	41	0	0	0
-c		亃		
 c		於		
+c		亃		
+c		予		
 c		二		
 c		丅		
-c		予		
+c		亅		
 c		亟		
 c		些		
-c		亅		
+c		亞		
+c		五		
 c		亢		
+c		丙		
 c		亄		
 c		一		
-c		亞		
+c		亣		
 c		虧		
-c		五		
-c		亍		
-c		亓		
 = 1
 > key 32 0
-e	commit	亃	-1
+e	commit	於	-1
 e	panel	@-1	@-1	@-1	0	0
-e	candidates	0	0	0	0
+e	candidates	1	1	-1	0
+c		丳於		
 = 1
 > type ud
 e	panel	u:0@1	@-1	@-1	0	1
@@ -77,58 +78,58 @@ e	panel	u d:0@3	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		u丯		
 c		u豐		
+c		u丫		
+c		u臨		
 c		u丵		
-c		u丶		
-c		u丬		
 = 1
 > type d
 e	panel	u d d:0@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		u豐丯		
 c		u豐豐		
+c		u豐丫		
+c		u豐臨		
 c		u豐丵		
-c		u丬丯		
-c		u豐丶		
 = 1
 tick 3000
 e	panel	u d d:0@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		u豐丯		
 c		u豐豐		
+c		u豐丫		
+c		u豐臨		
 c		u豐丵		
-c		u丬丯		
-c		u豐丶		
 e	panel	u d d:0@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		u豐丯		
 c		u豐豐		
+c		u豐丫		
+c		u豐臨		
 c		u豐丵		
-c		u丬丯		
-c		u豐丶		
 > type s
 e	panel	u d d s:0@7	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		u豐丵亃		
 c		u丬丵亃		
+c		u臨丵亃		
 c		u丯丵亃		
 c		u丶丵亃		
-c		u臨丵亃		
 = 1
 > type sz
 e	panel	u d d s s:0@9	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		u豐丵亃亃		
 c		u豐丵亃於		
-c		u豐丵亃二		
-c		u丬丵亃亃		
-c		u豐丵亃丅		
+c		u豐丵亃亃		
+c		u丬丵亃於		
+c		u豐丵亃予		
+c		u臨丵亃於		
 e	panel	u d d s s z:0@11	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		u豐丵亃二仇		
-c		u豐丵亃二仈		
+c		u豐丵亃於仇		
+c		u豐丵亃亅仇		
 c		u豐丵亃丅仇		
 c		u豐丵亃亟仇		
-c		u豐丵亃亃仇		
 = 1
 > key 32 0
 e	commit	u豐丵亃二仇	-1
@@ -159,8 +160,8 @@ e	candidates	6	0	0	0
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type h
@@ -168,14 +169,14 @@ e	panel	e h:0@3	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼义		
 c		丼之		
-c		丼乇		
 c		主义		
 c		丸义		
+c		丽义		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type eh
@@ -189,21 +190,21 @@ c		为之
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 e	panel	e he h:0@6	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼之义		
 c		丼之之		
-c		丼之乇		
 c		主之义		
 c		丸之义		
+c		丽之义		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > key 65361 0
@@ -211,14 +212,14 @@ e	panel	e he h:0@4	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼之义		
 c		丼之之		
-c		丼之乇		
 c		主之义		
 c		丸之义		
+c		丽之义		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type z
@@ -226,23 +227,23 @@ e	panel	e he zh:0@6	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼之仇		
 c		丼之仈		
-c		丼之仆		
 c		丼之丐		
 c		主之仇		
+c		丸之仇		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > paging 1
 e	paged	0	0	1	NotSet
 c	1	丼之仇		
 c	2	丼之仈		
-c	3	丼之仆		
-c	4	丼之丐		
-c	5	主之仇		
+c	3	丼之丐		
+c	4	主之仇		
+c	5	丸之仇		
 c	6	丼		
 c	7	丽		
 > key 32 0
@@ -388,12 +389,12 @@ e	panel	z:0@1	@-1	@-1	0	1
 e	candidates	19	0	0	0
 c		仇		
 c		仈		
-c		仆		
-c		𠜎		
 c		丐		
 c		仁		
-c		仅		
+c		仆		
+c		𠜎		
 c		仄		
+c		仅		
 c		丗		
 c		仃		
 c		什		
@@ -412,24 +413,19 @@ c		仂
 c		亿		
 e	panel	za s:0@4	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		za亃		
 c		za于		
+c		za亃		
+c		za予		
 c		za二		
 c		za丅		
-c		za予		
 = 1
 > select 1
-e	commit	za于	-1
+e	commit	za亃	-1
 e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		丳于		
+e	candidates	0	0	0	0
 = 1
 > select 0
-e	commit	丳于	-1
-e	panel	@-1	@-1	@-1	0	0
-e	candidates	1	1	-1	0
-c		丳于		
-= 1
+= 0
 > select 5
 = 0
 > unicode

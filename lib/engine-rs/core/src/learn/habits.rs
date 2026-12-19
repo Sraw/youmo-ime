@@ -233,6 +233,9 @@ impl Habits for Off {
     fn demote(&self, _: &Code, _: &[u16], _: &[u16], _: bool) {}
 }
 
+/// Hand-added words go after formed ones, in list order.
+pub const HAND: i64 = i64::MAX / 2;
+
 /// These habits as `HabitRanker` reads them (`rankView`): without [pins] nothing is pinned (tables, handwriting);
 /// without [mine] the user's words are no tier; without [imports] neither are imported words.
 pub struct RankView<'a> {
@@ -240,10 +243,18 @@ pub struct RankView<'a> {
     pins: bool,
     mine: bool,
     imports: bool,
+    added: &'a [Text],
+}
+
+impl<'a> RankView<'a> {
+    /// With the words [added] by hand the user's own as those learned are.
+    pub fn with_added(self, added: &'a [Text]) -> Self {
+        RankView { added, ..self }
+    }
 }
 
 pub fn rank_view(habits: &dyn Habits, pins: bool, mine: bool, imports: bool) -> RankView<'_> {
-    RankView { habits, pins, mine, imports }
+    RankView { habits, pins, mine, imports, added: &[] }
 }
 
 impl View for RankView<'_> {
@@ -263,7 +274,11 @@ impl View for RankView<'_> {
         self.habits.first_use(code, words)
     }
     fn mine_order(&self, text: &[u16]) -> i64 {
-        if self.mine { self.habits.mine_order(text) } else { -1 }
+        if !self.mine {
+            return -1;
+        }
+        let m = self.habits.mine_order(text);
+        if m >= 0 { m } else { self.added.iter().position(|t| t == text).map_or(-1, |i| HAND + i as i64) }
     }
     fn import_order(&self, text: &[u16]) -> i64 {
         if self.imports { self.habits.import_order(text) } else { -1 }

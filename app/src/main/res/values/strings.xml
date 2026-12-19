@@ -1269,7 +1269,7 @@
     </plurals>
     <string name="import_into_title">Merge it into which dictionary?</string>
     <string name="import_into_base">For big, mixed dictionaries, such as a specialist one: its words can be typed, ranked by how common they are, without pushing everyday ones aside.</string>
-    <string name="import_into_user">Another input method\'s list is imported: its words come after the dictionary\'s of the same keys and never inside sentences, and one becomes yours once you pick it twice. A list can be undone whole under Imported lists. A file the user dictionary exported comes back in here as it was.</string>
+    <string name="import_into_user">Another input method\'s list is imported: its words come after yours and before the dictionary\'s of the same pinyin, never inside sentences, and one becomes yours once you pick it twice. A list can be undone whole under Imported lists. A file the user dictionary exported comes back in here as it was.</string>
     <string name="words_page_hint">To stop a word showing, block it in User dictionary, or long-press it on the keyboard</string>
     <string name="dict_change_failed">Could not change it</string>
     <string name="dict_analysing_title">Reading the dictionary</string>

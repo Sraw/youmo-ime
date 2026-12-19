@@ -161,7 +161,7 @@ Q	youmo	LEARNED	1065353216	0
 Q	zzyzx	LEARNED	1065353216	0
 e	engine-pinyin	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻	亼	东
+c	丑	亽	人	亻	丆	亼	东
 e	engine-pinyin	0	111	1
 =		yo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾
@@ -170,7 +170,7 @@ e	engine-pinyin	0	117	1
 c	亽	丆	东	亾
 e	engine-pinyin	0	109	1
 =		you m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	亽下	亽乨	亽乧	亽乥	亽书	亽	丆
+c	亽乧	亽下	亽乨	亽乥	亽书	亽	丆
 e	engine-pinyin	0	111	1
 =		youmo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	Youmo	亽乣乵	亽乣乸	丆乣乵	亽乣乷	亽	丆
@@ -185,62 +185,62 @@ e	engine-pinyin	6	0	1
 =	Youmo		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	122	1
 =		z z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仇	仈仈	仇仇	仇仈	仆仇	仇	仈
+c	仇仇	仈仇	仇仈	丐仇	仆仇	仇	仈
 e	engine-pinyin	0	121	1
 =		z z y	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑	仈仇丑	仇仈丑	仇仇丑	仆仈丑	仇	仈
+c	仇仇丑	仈仇丑	仇仈丑	仈仈丑	仇丐丑	仇	仈
 e	engine-pinyin	0	122	1
 =		z z y z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈亽仄	仈仈亽仅	仈仇亽仄	仈仇亽仅	仇仈亽仅	仇	仈
+c	仇仇亽仄	仈仇亽仄	仇仈亽仄	仇仇亽仅	仇仇丑仇	仇	仈
 e	engine-pinyin	0	120	1
 =		zzyzx	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx	仈仈丑仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仈亽仁亲	仇	仈
+c	zzyzx	仇仇丑仁亲	仇仇亽仁亲	仈仇丑仁亲	仇仈丑仁亲	仇	仈
 e	engine-pinyin	0	100	1
 =		zzyzx d	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丵	zzyzx丶	zzyzx丬	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丵	zzyzx	仇
 e	engine-pinyin	0	101	1
 =		zzyzx de	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丶	zzyzx丬	zzyzx丫	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丶	zzyzx	仇
 ?cand	engine-pinyin	0	6
 Q	zzyzx丯		
 Q	zzyzx丰		
-Q	zzyzx丶		
-Q	zzyzx丬		
 Q	zzyzx丫		
+Q	zzyzx临		
+Q	zzyzx丶		
 Q	zzyzx		
 e	engine-pinyin	6	0	1
 =	zzyzx丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼	丿i	丿	乀
+c	丑	人	亻	亼	乀i	乀	丿
 pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦	丑交	人亦	亼亦	人交	丑	人
+c	丑亦	丑交	人亦	亻亦	亼亦	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	人
+c	丑亦义	丑亦之	丑亦乇	人亦义	亻亦义	丑	人
 pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	人
+c	丑亦hu	人亦hu	亻亦hu	亼亦hu	丑交hu	丑	人
 pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	人
+c	github	丑亦hub	丑亦hu世	人亦hub	亻亦hub	丑	人
 e	engine-pinyin	0	115	1
 =		github s	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	104	1
 =		github sh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	97	1
 =		github sha	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
 c	github亃	github丅	github亅	github亄	github丈	github	丑
@@ -264,31 +264,31 @@ e	engine-pinyin	0	113	1
 c	乼	乻
 e	engine-pinyin	0	119	1
 =		q w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭	乼京	乼七	乼享	乼亪	乼	乻
+c	乼京	乼亭	乼七	乼享	乼亪	乼	乻
 e	engine-pinyin	0	101	1
 =		q w e	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	114	1
 =		q w er	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	116	1
 =		q w er t	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼亭丼亦	乼京丼亦	乼亭丼交	乼京丼交	乼七丼亦	乼	乻
 e	engine-pinyin	0	121	1
 =		qwerty	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	QWErty	乼亭丼亦丑	乼亭丼亩亾	乼京丼亦丑	乼京丼亩亾	乼	乻
+c	QWErty	乼亭丼亦丑	乼京丼亦丑	乼亭丼亩亾	乼京丼亩亾	乼	乻
 ?cand	engine-pinyin	0	6
 Q	QWErty		
 Q	乼亭丼亦丑		
-Q	乼亭丼亩亾		
 Q	乼京丼亦丑		
+Q	乼亭丼亩亾		
 Q	乼京丼亩亾		
 Q	乼		
 e	engine-pinyin	6	0	1
 =	QWErty		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -297,46 +297,46 @@ e	engine-pinyin	0	104	1
 c	乲义	乲之	乲乇	乲与	乲么	乲	乭
 e	engine-pinyin	0	97	1
 =		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+c	乲义	乲乇	乲与	乲么	乭i义	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+c	乲义	乲乇	乲与	乲么	乭i义	乲	乭
 e	engine-pinyin	0	121	1
 =		ni hao y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义丑	乲义亽	乲乇丑	乲义人	乲义丆	乲	乭
+c	乲义丑	乲义亽	乲义人	乲乇丑	乲义亻	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao yo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲乇丆	乲	乭
+c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
 e	engine-pinyin	0	117	1
 =		ni hao you	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲乇丆	乲	乭
+c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
 e	engine-pinyin	0	109	1
 =		ni hao you m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽下	乲义亽乨	乲义亽乧	乲义亽乥	乲义亽书	乲	乭
+c	乲义亽乧	乲义亽下	乲义亽乨	乲义亽乥	乲义亽书	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao youmo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义Youmo	乲乇Youmo	乲与Youmo	乲么Youmo	乲乊Youmo	乲	乭
+c	乲义Youmo	乲乇Youmo	乲与Youmo	乲么Youmo	乭i义Youmo	乲	乭
 ?cand	engine-pinyin	0	6
 Q	乲义Youmo		
 Q	乲乇Youmo		
 Q	乲与Youmo		
 Q	乲么Youmo		
-Q	乲乊Youmo		
+Q	乭i义Youmo		
 Q	乲		
 e	engine-pinyin	6	0	1
 =	乲义Youmo		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	122	1
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎	仁	什	丝	丛	仉	介
+c	仁	𠜎	什	丝	丛	仉	介
 e	engine-shuangpin	0	122	1
 =		zz	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz	z𠜎	z仁	z什	z丝
+c	zz	z仁	z𠜎	z什	z丝
 e	engine-shuangpin	0	121	1
 =		zz y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑	zz亽	zz人	zz丆	zz亻
+c	zz丑	zz亽	zz人	zz亻	zz丆
 e	engine-shuangpin	0	122	1
 =		zz y z	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑𠜎	zz丑仁	zz亽𠜎	zz亽仁	zz丑什
+c	zz丑仁	zz亽仁	zz丑𠜎	zz亽𠜎	zz丑什
 e	engine-shuangpin	0	120	1
 =		zzyzx	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	zzyzx
@@ -411,7 +411,7 @@ e	keyboard-us	0	32	1
 c	newword
 e	engine-pinyin	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻	亼	东
+c	丑	亽	人	亻	丆	亼	东
 e	engine-pinyin	0	111	1
 =		yo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾
@@ -420,7 +420,7 @@ e	engine-pinyin	0	117	1
 c	亽	丆	东	亾
 e	engine-pinyin	0	109	1
 =		you m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	亽下	亽乨	亽乧	亽乥	亽书	亽	丆
+c	亽乧	亽下	亽乨	亽乥	亽书	亽	丆
 e	engine-pinyin	0	111	1
 =		youmo	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	Youmo	亽乣乵	亽乣乸	丆乣乵	亽乣乷	亽	丆
@@ -435,62 +435,62 @@ e	engine-pinyin	6	0	1
 =	Youmo		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	122	1
 =		z z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仇	仈仈	仇仇	仇仈	仆仇	仇	仈
+c	仇仇	仈仇	仇仈	丐仇	仆仇	仇	仈
 e	engine-pinyin	0	121	1
 =		z z y	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑	仈仇丑	仇仈丑	仇仇丑	仆仈丑	仇	仈
+c	仇仇丑	仈仇丑	仇仈丑	仈仈丑	仇丐丑	仇	仈
 e	engine-pinyin	0	122	1
 =		z z y z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈亽仄	仈仈亽仅	仈仇亽仄	仈仇亽仅	仇仈亽仅	仇	仈
+c	仇仇亽仄	仈仇亽仄	仇仈亽仄	仇仇亽仅	仇仇丑仇	仇	仈
 e	engine-pinyin	0	120	1
 =		zzyzx	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx	仈仈丑仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仈亽仁亲	仇	仈
+c	zzyzx	仇仇丑仁亲	仇仇亽仁亲	仈仇丑仁亲	仇仈丑仁亲	仇	仈
 e	engine-pinyin	0	100	1
 =		zzyzx d	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丵	zzyzx丶	zzyzx丬	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丵	zzyzx	仇
 e	engine-pinyin	0	101	1
 =		zzyzx de	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丶	zzyzx丬	zzyzx丫	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丶	zzyzx	仇
 ?cand	engine-pinyin	0	6
 Q	zzyzx丯		
 Q	zzyzx丰		
-Q	zzyzx丶		
-Q	zzyzx丬		
 Q	zzyzx丫		
+Q	zzyzx临		
+Q	zzyzx丶		
 Q	zzyzx		
 e	engine-pinyin	6	0	1
 =	zzyzx丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼	丿i	丿	乀
+c	丑	人	亻	亼	乀i	乀	丿
 pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦	丑交	人亦	亼亦	人交	丑	人
+c	丑亦	丑交	人亦	亻亦	亼亦	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	人
+c	丑亦义	丑亦之	丑亦乇	人亦义	亻亦义	丑	人
 pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	人
+c	丑亦hu	人亦hu	亻亦hu	亼亦hu	丑交hu	丑	人
 pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	人
+c	github	丑亦hub	丑亦hu世	人亦hub	亻亦hub	丑	人
 e	engine-pinyin	0	115	1
 =		github s	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	104	1
 =		github sh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	97	1
 =		github sha	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
 c	github亃	github丅	github亅	github亄	github丈	github	丑
@@ -514,31 +514,31 @@ e	engine-pinyin	0	113	1
 c	乼	乻
 e	engine-pinyin	0	119	1
 =		q w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭	乼京	乼七	乼享	乼亪	乼	乻
+c	乼京	乼亭	乼七	乼享	乼亪	乼	乻
 e	engine-pinyin	0	101	1
 =		q w e	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	114	1
 =		q w er	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	116	1
 =		q w er t	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼亭丼亦	乼京丼亦	乼亭丼交	乼京丼交	乼七丼亦	乼	乻
 e	engine-pinyin	0	121	1
 =		qwerty	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	QWErty	乼亭丼亦丑	乼亭丼亩亾	乼京丼亦丑	乼京丼亩亾	乼	乻
+c	QWErty	乼亭丼亦丑	乼京丼亦丑	乼亭丼亩亾	乼京丼亩亾	乼	乻
 ?cand	engine-pinyin	0	6
 Q	QWErty		
 Q	乼亭丼亦丑		
-Q	乼亭丼亩亾		
 Q	乼京丼亦丑		
+Q	乼亭丼亩亾		
 Q	乼京丼亩亾		
 Q	乼		
 e	engine-pinyin	6	0	1
 =	QWErty		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -553,16 +553,16 @@ e	engine-pinyin	0	111	1
 c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
 e	engine-pinyin	0	121	1
 =		ni hao y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义丑	乲义亽	乲义人	乲义丆	乲义亻	乲	乭
+c	乲义丑	乲义亽	乲义人	乲义亻	乲义丆	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao yo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲义亾	乲乇亽	乲	乭
 e	engine-pinyin	0	117	1
 =		ni hao you	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲义亾	乲乇亽	乲	乭
 e	engine-pinyin	0	109	1
 =		ni hao you m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽下	乲义亽乨	乲义亽乧	乲义亽乥	乲义亽书	乲	乭
+c	乲义亽乧	乲义亽下	乲义亽乨	乲义亽乥	乲义亽书	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao youmo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乲义Youmo	乲乇Youmo	乲与Youmo	乲么Youmo	乲乊Youmo	乲	乭
@@ -577,16 +577,16 @@ e	engine-pinyin	6	0	1
 =	乲义Youmo		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	0	122	1
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎	仁	什	丝	丛	仉	介
+c	仁	𠜎	什	丝	丛	仉	介
 e	engine-shuangpin	0	122	1
 =		zz	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz	z𠜎	z仁	z什	z丝
+c	zz	z仁	z𠜎	z什	z丝
 e	engine-shuangpin	0	121	1
 =		zz y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑	zz亽	zz人	zz丆	zz亻
+c	zz丑	zz亽	zz人	zz亻	zz丆
 e	engine-shuangpin	0	122	1
 =		zz y z	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑𠜎	zz丑仁	zz亽𠜎	zz亽仁	zz丑什
+c	zz丑仁	zz亽仁	zz丑𠜎	zz亽𠜎	zz丑什
 e	engine-shuangpin	0	120	1
 =		zzyzx	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	zzyzx
@@ -597,7 +597,7 @@ e	engine-shuangpin	6	0	1
 @forgetenglish	youmo	Youmo
 e	engine-pinyin	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻	亼	东
+c	丑	亽	人	亻	丆	亼	东
 e	engine-pinyin	0	111	1
 =		yo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾
@@ -606,7 +606,7 @@ e	engine-pinyin	0	117	1
 c	亽	丆	东	亾
 e	engine-pinyin	0	109	1
 =		you m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	亽下	亽乨	亽乧	亽乥	亽书	亽	丆
+c	亽乧	亽下	亽乨	亽乥	亽书	亽	丆
 e	engine-pinyin	0	111	1
 =		you m o	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亽乣乵	亽乣乸	丆乣乵	亽乣乷	东乣乵	亽	丆
@@ -622,62 +622,62 @@ e	engine-pinyin	6	0	1
 c	亴乲乾	丙亀举不	么
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	122	1
 =		z z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仇	仈仈	仇仇	仇仈	仆仇	仇	仈
+c	仇仇	仈仇	仇仈	丐仇	仆仇	仇	仈
 e	engine-pinyin	0	121	1
 =		z z y	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑	仈仇丑	仇仈丑	仇仇丑	仆仈丑	仇	仈
+c	仇仇丑	仈仇丑	仇仈丑	仈仈丑	丐仇丑	仇	仈
 e	engine-pinyin	0	122	1
 =		z z y z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈亽仄	仈仈亽仅	仈仇亽仄	仈仇亽仅	仇仈亽仅	仇	仈
+c	仇仇亽仄	仈仇亽仄	仇仈亽仄	仇仇亽仅	仇仇丑仇	仇	仈
 e	engine-pinyin	0	120	1
 =		zzyzx	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx	仈仈丑仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仈亽仁亲	仇	仈
+c	zzyzx	仇仇丑仁亲	仇仇亽仁亲	仈仇丑仁亲	仇仈丑仁亲	仇	仈
 e	engine-pinyin	0	100	1
 =		zzyzx d	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丵	zzyzx丶	zzyzx丬	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丵	zzyzx	仇
 e	engine-pinyin	0	101	1
 =		zzyzx de	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丶	zzyzx丬	zzyzx丫	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丶	zzyzx	仇
 ?cand	engine-pinyin	0	6
 Q	zzyzx丯		
 Q	zzyzx丰		
-Q	zzyzx丶		
-Q	zzyzx丬		
 Q	zzyzx丫		
+Q	zzyzx临		
+Q	zzyzx丶		
 Q	zzyzx		
 e	engine-pinyin	6	0	1
 =	zzyzx丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼	丿i	丿	乀
+c	丑	人	亻	亼	乀i	乀	丿
 pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦	丑交	人亦	亼亦	人交	丑	人
+c	丑亦	丑交	人亦	亻亦	亼亦	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	人
+c	丑亦义	丑亦之	丑亦乇	人亦义	亻亦义	丑	人
 pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	人
+c	丑亦hu	人亦hu	亻亦hu	亼亦hu	丑交hu	丑	人
 pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	人
+c	github	丑亦hub	丑亦hu世	人亦hub	亻亦hub	丑	人
 e	engine-pinyin	0	115	1
 =		github s	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	104	1
 =		github sh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	97	1
 =		github sha	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
 c	github亃	github丅	github亅	github亄	github丈	github	丑
@@ -701,31 +701,31 @@ e	engine-pinyin	0	113	1
 c	乼	乻
 e	engine-pinyin	0	119	1
 =		q w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭	乼京	乼七	乼享	乼亪	乼	乻
+c	乼京	乼亭	乼七	乼享	乼亪	乼	乻
 e	engine-pinyin	0	101	1
 =		q w e	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	114	1
 =		q w er	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	116	1
 =		q w er t	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼亭丼亦	乼京丼亦	乼亭丼交	乼京丼交	乼七丼亦	乼	乻
 e	engine-pinyin	0	121	1
 =		qwerty	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	QWErty	乼亭丼亦丑	乼亭丼亩亾	乼京丼亦丑	乼京丼亩亾	乼	乻
+c	QWErty	乼亭丼亦丑	乼京丼亦丑	乼亭丼亩亾	乼京丼亩亾	乼	乻
 ?cand	engine-pinyin	0	6
 Q	QWErty		
 Q	乼亭丼亦丑		
-Q	乼亭丼亩亾		
 Q	乼京丼亦丑		
+Q	乼亭丼亩亾		
 Q	乼京丼亩亾		
 Q	乼		
 e	engine-pinyin	6	0	1
 =	QWErty		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -740,24 +740,24 @@ e	engine-pinyin	0	111	1
 c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
 e	engine-pinyin	0	121	1
 =		ni hao y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义丑	乲义亽	乲义人	乲义丆	乲义亻	乲	乭
+c	乲义丑	乲义亽	乲义人	乲义亻	乲义丆	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao yo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲义亾	乲乇亽	乲	乭
 e	engine-pinyin	0	117	1
 =		ni hao you	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
 e	engine-pinyin	0	109	1
 =		ni hao you m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽下	乲义亽乨	乲义亽乧	乲义亽乣	乲义亽乥	乲	乭
+c	乲义亽乧	乲义亽下	乲义亽乨	乲义亽乣	乲义亽乥	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao you m o	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽乣乵	乲义亽乣乸	乲乇亽乣乵	乲义亽乣乷	乲义丆乣乵	乲	乭
+c	乲义亽乣乵	乲义亽乣乸	乲义亽乣乷	乲乇亽乣乵	乲义丆乣乵	乲	乭
 ?cand	engine-pinyin	0	6
 Q	乲义亽乣乵		
 Q	乲义亽乣乸		
-Q	乲乇亽乣乵		
 Q	乲义亽乣乷		
+Q	乲乇亽乣乵		
 Q	乲义丆乣乵		
 Q	乲		
 e	engine-pinyin	6	0	1
@@ -765,16 +765,16 @@ e	engine-pinyin	6	0	1
 c	亴乲乾	丙亀举不	么
 e	engine-shuangpin	0	122	1
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎	仁	什	丝	丛	仉	介
+c	仁	𠜎	什	丝	丛	仉	介
 e	engine-shuangpin	0	122	1
 =		zz	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz	z𠜎	z仁	z什	z丝
+c	zz	z仁	z𠜎	z什	z丝
 e	engine-shuangpin	0	121	1
 =		zz y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑	zz亽	zz人	zz丆	zz亻
+c	zz丑	zz亽	zz人	zz亻	zz丆
 e	engine-shuangpin	0	122	1
 =		zz y z	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑𠜎	zz丑仁	zz亽𠜎	zz亽仁	zz丑什
+c	zz丑仁	zz亽仁	zz丑𠜎	zz亽𠜎	zz丑什
 e	engine-shuangpin	0	120	1
 =		zzyzx	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	zzyzx
@@ -787,7 +787,7 @@ c	丯
 @settings
 e	engine-pinyin	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻	亼	东
+c	丑	亽	人	亻	丆	亼	东
 e	engine-pinyin	0	111	1
 =		yo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾
@@ -796,7 +796,7 @@ e	engine-pinyin	0	117	1
 c	亽	丆	东	亾
 e	engine-pinyin	0	109	1
 =		you m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	亽下	亽乨	亽乣	亽乧	亽乥	亽	丆
+c	亽乧	亽下	亽乨	亽乣	亽乥	亽	丆
 e	engine-pinyin	0	111	1
 =		you m o	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亽乣乵	亽乣乸	亽乣乷	丆乣乵	亽乣乹	亽	丆
@@ -812,65 +812,65 @@ e	engine-pinyin	6	0	1
 c	亴乲乾	丙亀举不	么
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	122	1
 =		z z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仇	仈仈	仇仇	仇仈	仆仇	仇	仈
+c	仇仇	仈仇	仇仈	丐仇	仆仇	仇	仈
 e	engine-pinyin	0	121	1
 =		z z y	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑	仈仇丑	仇仈丑	仇仇丑	仆仈丑	仇	仈
+c	仇仇丑	仈仇丑	仇仈丑	仈仈丑	丐仇丑	仇	仈
 e	engine-pinyin	0	122	1
 =		z z y z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈亽仄	仈仈亽仅	仈仇亽仄	仈仇亽仅	仇仈亽仅	仇	仈
+c	仇仇亽仄	仈仇亽仄	仇仈亽仄	仇仇亽仅	仇仇丑仇	仇	仈
 e	engine-pinyin	0	120	1
 =		z z y z x	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仈亽仁亲	仇仇丑仁亲	仇	仈
+c	仇仇丑仁亲	仇仇亽仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仇亽仁亲	仇	仈
 e	engine-pinyin	0	100	1
 =		z z y z x d	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑仁亲丯	仈仈丑仁亲丰	仈仇丑仁亲丯	仇仈丑仁亲丯	仈仈亽仁亲丯	仇	仈
+c	仇仇丑仁亲丯	仇仇丑仁亲丰	仇仇丑仁亲丫	仇仇丑仁亲临	仇仇亽仁亲丯	仇	仈
 e	engine-pinyin	0	101	1
 =		z z y z x de	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑仁亲丯	仈仇丑仁亲丯	仇仈丑仁亲丯	仈仈丑仁亲丰	仈仈亽仁亲丯	仇	仈
+c	仇仇丑仁亲丯	仇仇丑仁亲丰	仇仇丑仁亲丫	仇仇亽仁亲丯	仈仇丑仁亲丯	仇	仈
 ?cand	engine-pinyin	0	6
-Q	仈仈丑仁亲丯		
+Q	仇仇丑仁亲丯		
+Q	仇仇丑仁亲丰		
+Q	仇仇丑仁亲丫		
+Q	仇仇亽仁亲丯		
 Q	仈仇丑仁亲丯		
-Q	仇仈丑仁亲丯		
-Q	仈仈丑仁亲丰		
-Q	仈仈亽仁亲丯		
 Q	仇		
 e	engine-pinyin	6	0	1
-=	仈仈丑仁亲丯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+=	仇仇丑仁亲丯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	github
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼	丿i	丿	乀
+c	丑	人	亻	亼	乀i	乀	丿
 pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦	丑交	人亦	亼亦	人交	丑	人
+c	丑亦	丑交	人亦	亻亦	亼亦	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	人
+c	丑亦义	丑亦之	丑亦乇	人亦义	亻亦义	丑	人
 pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	人
+c	丑亦hu	人亦hu	亻亦hu	亼亦hu	丑交hu	丑	人
 pm	0-1
 e	engine-pinyin	0	98	1
 =		yi t hub	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑亦hu丒	丑	人
+c	丑亦hub	丑亦hu世	人亦hub	亻亦hub	亼亦hub	丑	人
 pm	0-1
 e	engine-pinyin	0	115	1
 =		yi t hub s	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	人
+c	丑亦hub于	丑亦hub亃	丑亦hub予	丑亦hub二	丑亦hub丅	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t hub sh	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	人
+c	丑亦hub于	丑亦hub亃	丑亦hub予	丑亦hub二	丑亦hub丅	丑	人
 pm	0-1
 e	engine-pinyin	0	97	1
 =		yi t hub sha	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
@@ -899,23 +899,23 @@ e	engine-pinyin	0	113	1
 c	乼	乻
 e	engine-pinyin	0	119	1
 =		q w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭	乼京	乼七	乼享	乼亪	乼	乻
+c	乼京	乼亭	乼七	乼享	乼亪	乼	乻
 e	engine-pinyin	0	101	1
 =		q w e	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	114	1
 =		q w er	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	116	1
 =		q w er t	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼亭丼亦	乼京丼亦	乼亭丼交	乼京丼交	乼七丼亦	乼	乻
 e	engine-pinyin	0	121	1
 =		q w er t y	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼亦丑	乼亭丼亩亾	乼京丼亦丑	乼京丼亩亾	乼亭丼亦亽	乼	乻
+c	乼亭丼亦丑	乼京丼亦丑	乼亭丼亩亾	乼京丼亩亾	乼亭丼亦亽	乼	乻
 ?cand	engine-pinyin	0	6
 Q	乼亭丼亦丑		
-Q	乼亭丼亩亾		
 Q	乼京丼亦丑		
+Q	乼亭丼亩亾		
 Q	乼京丼亩亾		
 Q	乼亭丼亦亽		
 Q	乼		
@@ -924,7 +924,7 @@ e	engine-pinyin	6	0	1
 c	丿乓亖	丑
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -939,50 +939,50 @@ e	engine-pinyin	0	111	1
 c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
 e	engine-pinyin	0	121	1
 =		ni hao y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义丑	乲义亽	乲义人	乲义丆	乲义亻	乲	乭
+c	乲义丑	乲义亽	乲义人	乲义亻	乲义丆	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao yo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲义亾	乲乇亽	乲	乭
 e	engine-pinyin	0	117	1
 =		ni hao you	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
 e	engine-pinyin	0	109	1
 =		ni hao you m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽下	乲义亽乨	乲义亽乣	乲义亽乧	乲义亽乥	乲	乭
+c	乲义亽乧	乲义亽下	乲义亽乨	乲义亽乣	乲义亽乥	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao you m o	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽乣乵	乲乇亽乣乵	乲义亽乣乸	乲义亽乣乷	乲与亽乣乵	乲	乭
+c	乲义亽乣乵	乲乇亽乣乵	乲义亽乣乸	乲义亽乣乷	乲义亽乣乹	乲	乭
 ?cand	engine-pinyin	0	6
 Q	乲义亽乣乵		
 Q	乲乇亽乣乵		
 Q	乲义亽乣乸		
 Q	乲义亽乣乷		
-Q	乲与亽乣乵		
+Q	乲义亽乣乹		
 Q	乲		
 e	engine-pinyin	6	0	1
 =	乲义亽乣乵		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亴乲乾	丙亀举不	么
 e	engine-shuangpin	0	122	1
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎	仁	什	丝	丛	仉	介
+c	仁	𠜎	什	丝	丛	仉	介
 e	engine-shuangpin	0	122	1
 =		zz	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz	z𠜎	z仁	z什	z丝
+c	zz	z仁	z𠜎	z什	z丝
 e	engine-shuangpin	0	121	1
 =		zz y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑	zz亽	zz人	zz丆	zz亻
+c	zz丑	zz亽	zz人	zz亻	zz丆
 e	engine-shuangpin	0	122	1
 =		zz y z	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑𠜎	zz丑仁	zz亽𠜎	zz亽仁	zz丑什
+c	zz丑仁	zz亽仁	zz丑𠜎	zz亽𠜎	zz丑什
 e	engine-shuangpin	0	120	1
 =		zz y z x	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑仁亲	zz亽仁亲	zz人仁亲	zz丆仁亲	zz亼仁亲
+c	zz丑仁亲	zz亽仁亲	zz人仁亲	zz丆仁亲	zz亻仁亲
 ?cand	engine-shuangpin	0	6
 Q	zz丑仁亲		
 Q	zz亽仁亲		
 Q	zz人仁亲		
 Q	zz丆仁亲		
-Q	zz亼仁亲		
+Q	zz亻仁亲		
 e	engine-shuangpin	6	0	1
 =	zz丑仁亲		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乻乵𠜎
@@ -992,7 +992,7 @@ c	乻乵𠜎
 L	Done	0
 e	engine-pinyin	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻	亼	东
+c	丑	亽	人	亻	丆	亼	东
 e	engine-pinyin	0	111	1
 =		yo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾
@@ -1001,7 +1001,7 @@ e	engine-pinyin	0	117	1
 c	亽	丆	东	亾
 e	engine-pinyin	0	109	1
 =		you m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	亽下	亽乨	亽乧	亽乥	亽书	亽	丆
+c	亽乧	亽下	亽乨	亽乥	亽书	亽	丆
 e	engine-pinyin	0	111	1
 =		you m o	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亽乣乵	亽乣乸	丆乣乵	亽乣乷	东乣乵	亽	丆
@@ -1017,64 +1017,64 @@ e	engine-pinyin	6	0	1
 c	亴乲乾	丙亀举不	么
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	122	1
 =		z z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仇	仈仈	仇仇	仇仈	仆仇	仇	仈
+c	仇仇	仈仇	仇仈	丐仇	仆仇	仇	仈
 e	engine-pinyin	0	121	1
 =		z z y	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑	仈仇丑	仇仈丑	仇仇丑	仆仈丑	仇	仈
+c	仇仇丑	仈仇丑	仇仈丑	仈仈丑	丐仇丑	仇	仈
 e	engine-pinyin	0	122	1
 =		z z y z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈亽仄	仈仈亽仅	仈仇亽仄	仈仇亽仅	仇仈亽仅	仇	仈
+c	仇仇亽仄	仈仇亽仄	仇仈亽仄	仇仇亽仅	仇仇丑仇	仇	仈
 e	engine-pinyin	0	120	1
 =		z z y z x	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仈亽仁亲	仇仇丑仁亲	仇	仈
+c	仇仇丑仁亲	仇仇亽仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仇亽仁亲	仇	仈
 e	engine-pinyin	0	100	1
 =		z z y z x d	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑仁亲丯	仈仈丑仁亲丰	仈仇丑仁亲丯	仇仈丑仁亲丯	仈仈亽仁亲丯	仇	仈
+c	仇仇丑仁亲丯	仇仇丑仁亲丰	仇仇丑仁亲丫	仇仇丑仁亲临	仇仇亽仁亲丯	仇	仈
 e	engine-pinyin	0	101	1
 =		z z y z x de	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑仁亲丯	仈仈丑仁亲丰	仈仇丑仁亲丯	仇仈丑仁亲丯	仈仈亽仁亲丯	仇	仈
+c	仇仇丑仁亲丯	仇仇丑仁亲丰	仇仇丑仁亲丫	仇仇丑仁亲临	仇仇亽仁亲丯	仇	仈
 ?cand	engine-pinyin	0	6
-Q	仈仈丑仁亲丯		
-Q	仈仈丑仁亲丰		
-Q	仈仇丑仁亲丯		
-Q	仇仈丑仁亲丯		
-Q	仈仈亽仁亲丯		
+Q	仇仇丑仁亲丯		
+Q	仇仇丑仁亲丰		
+Q	仇仇丑仁亲丫		
+Q	仇仇丑仁亲临		
+Q	仇仇亽仁亲丯		
 Q	仇		
 e	engine-pinyin	6	0	1
-=	仈仈丑仁亲丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	仇仇丑仁亲丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼	丿i	丿	乀
+c	丑	人	亻	亼	乀i	乀	丿
 pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦	丑交	人亦	亼亦	人交	丑	人
+c	丑亦	丑交	人亦	亻亦	亼亦	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	人
+c	丑亦义	丑亦之	丑亦乇	人亦义	亻亦义	丑	人
 pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	人
+c	丑亦hu	人亦hu	亻亦hu	亼亦hu	丑交hu	丑	人
 pm	0-1
 e	engine-pinyin	0	98	1
 =		yi t hub	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑亦hu丒	丑	人
+c	丑亦hub	丑亦hu世	人亦hub	亻亦hub	亼亦hub	丑	人
 pm	0-1
 e	engine-pinyin	0	115	1
 =		yi t hub s	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	人
+c	丑亦hub于	丑亦hub亃	丑亦hub予	丑亦hub二	丑亦hub丅	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t hub sh	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hub亃	丑亦hub于	丑亦hub二	丑亦hub丅	丑亦hub予	丑	人
+c	丑亦hub于	丑亦hub亃	丑亦hub予	丑亦hub二	丑亦hub丅	丑	人
 pm	0-1
 e	engine-pinyin	0	97	1
 =		yi t hub sha	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
@@ -1102,23 +1102,23 @@ e	engine-pinyin	0	113	1
 c	乼	乻
 e	engine-pinyin	0	119	1
 =		q w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭	乼京	乼七	乼享	乼亪	乼	乻
+c	乼京	乼亭	乼七	乼享	乼亪	乼	乻
 e	engine-pinyin	0	101	1
 =		q w e	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	114	1
 =		q w er	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	116	1
 =		q w er t	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乼亭丼亦	乼京丼亦	乼亭丼交	乼京丼交	乼七丼亦	乼	乻
 e	engine-pinyin	0	121	1
 =		q w er t y	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼亦丑	乼亭丼亩亾	乼京丼亦丑	乼京丼亩亾	乼亭丼亦亽	乼	乻
+c	乼亭丼亦丑	乼京丼亦丑	乼亭丼亩亾	乼京丼亩亾	乼亭丼亦亽	乼	乻
 ?cand	engine-pinyin	0	6
 Q	乼亭丼亦丑		
-Q	乼亭丼亩亾		
 Q	乼京丼亦丑		
+Q	乼亭丼亩亾		
 Q	乼京丼亩亾		
 Q	乼亭丼亦亽		
 Q	乼		
@@ -1127,7 +1127,7 @@ e	engine-pinyin	6	0	1
 c	丿乓亖	丑
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -1136,56 +1136,56 @@ e	engine-pinyin	0	104	1
 c	乲义	乲之	乲乇	乲与	乲么	乲	乭
 e	engine-pinyin	0	97	1
 =		ni ha	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+c	乲义	乲乇	乲与	乲么	乭i义	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
+c	乲义	乲乇	乲与	乲么	乭i义	乲	乭
 e	engine-pinyin	0	121	1
 =		ni hao y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义丑	乲义亽	乲乇丑	乲义人	乲义丆	乲	乭
+c	乲义丑	乲义亽	乲义人	乲乇丑	乲义亻	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao yo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲乇丆	乲	乭
+c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
 e	engine-pinyin	0	117	1
 =		ni hao you	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲乇丆	乲	乭
+c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
 e	engine-pinyin	0	109	1
 =		ni hao you m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽下	乲义亽乨	乲义亽乧	乲义亽乥	乲义亽书	乲	乭
+c	乲义亽乧	乲义亽下	乲义亽乨	乲义亽乥	乲义亽书	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao you m o	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽乣乵	乲义亽乣乸	乲义丆乣乵	乲乇亽乣乵	乲义亽乣乷	乲	乭
+c	乲义亽乣乵	乲义亽乣乸	乲义丆乣乵	乲义亽乣乷	乲乇亽乣乵	乲	乭
 ?cand	engine-pinyin	0	6
 Q	乲义亽乣乵		
 Q	乲义亽乣乸		
 Q	乲义丆乣乵		
-Q	乲乇亽乣乵		
 Q	乲义亽乣乷		
+Q	乲乇亽乣乵		
 Q	乲		
 e	engine-pinyin	6	0	1
 =	乲义亽乣乵		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	亴乲乾	丙亀举不	么
 e	engine-shuangpin	0	122	1
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎	仁	什	丝	丛	仉	介
+c	仁	𠜎	什	丝	丛	仉	介
 e	engine-shuangpin	0	122	1
 =		zz	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz	z𠜎	z仁	z什	z丝
+c	zz	z仁	z𠜎	z什	z丝
 e	engine-shuangpin	0	121	1
 =		zz y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑	zz亽	zz人	zz丆	zz亻
+c	zz丑	zz亽	zz人	zz亻	zz丆
 e	engine-shuangpin	0	122	1
 =		zz y z	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑𠜎	zz丑仁	zz亽𠜎	zz亽仁	zz丑什
+c	zz丑仁	zz亽仁	zz丑𠜎	zz亽𠜎	zz丑什
 e	engine-shuangpin	0	120	1
 =		zz y z x	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑仁亲	zz亽仁亲	zz人仁亲	zz丆仁亲	zz亼仁亲
+c	zz丑仁亲	zz亽仁亲	zz人仁亲	zz丆仁亲	zz亻仁亲
 ?cand	engine-shuangpin	0	6
 Q	zz丑仁亲		
 Q	zz亽仁亲		
 Q	zz人仁亲		
 Q	zz丆仁亲		
-Q	zz亼仁亲		
+Q	zz亻仁亲		
 e	engine-shuangpin	6	0	1
 =	zz丑仁亲		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乻乵𠜎
@@ -1193,7 +1193,7 @@ c	乻乵𠜎
 L	Done	0
 e	engine-pinyin	0	121	1
 =		y	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	丑	亽	人	丆	亻	亼	东
+c	丑	亽	人	亻	丆	亼	东
 e	engine-pinyin	0	111	1
 =		yo	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
 c	亽	丆	东	亾
@@ -1202,7 +1202,7 @@ e	engine-pinyin	0	117	1
 c	亽	丆	东	亾
 e	engine-pinyin	0	109	1
 =		you m	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	亽下	亽乨	亽乣	亽乧	亽乥	亽	丆
+c	亽乧	亽下	亽乨	亽乣	亽乥	亽	丆
 e	engine-pinyin	0	111	1
 =		you m o	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	亽乣乵	亽乣乸	亽乣乷	丆乣乵	亽乣乹	亽	丆
@@ -1218,63 +1218,63 @@ e	engine-pinyin	6	0	1
 c	亴乲乾	丙亀举不	么
 e	engine-pinyin	0	122	1
 =		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	仇	仈	仆	𠜎	丐	仁	仅
+c	仇	仈	丐	仁	仆	𠜎	仄
 e	engine-pinyin	0	122	1
 =		z z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仇	仈仈	仇仇	仇仈	仆仇	仇	仈
+c	仇仇	仈仇	仇仈	丐仇	仆仇	仇	仈
 e	engine-pinyin	0	121	1
 =		z z y	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈丑	仈仇丑	仇仈丑	仇仇丑	仆仈丑	仇	仈
+c	仇仇丑	仈仇丑	仇仈丑	仈仈丑	丐仇丑	仇	仈
 e	engine-pinyin	0	122	1
 =		z z y z	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	仈仈亽仄	仈仈亽仅	仈仇亽仄	仈仇亽仅	仇仈亽仅	仇	仈
+c	仇仇亽仄	仈仇亽仄	仇仈亽仄	仇仇亽仅	仇仇丑仇	仇	仈
 e	engine-pinyin	0	120	1
 =		zzyzx	0	0	1	1	0	24	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx	仈仈丑仁亲	仈仇丑仁亲	仇仈丑仁亲	仈仈亽仁亲	仇	仈
+c	zzyzx	仇仇丑仁亲	仇仇亽仁亲	仈仇丑仁亲	仇仈丑仁亲	仇	仈
 e	engine-pinyin	0	100	1
 =		zzyzx d	0	0	1	1	0	25	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	zzyzx丰	zzyzx丵	zzyzx丶	zzyzx丬	zzyzx	仇
+c	zzyzx丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丵	zzyzx	仇
 e	engine-pinyin	0	101	1
 =		zzyzx de	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
-c	zzyzx丯	仈仈丑仁亲丯	zzyzx丰	zzyzx丶	zzyzx丬	zzyzx丫	zzyzx
+c	zzyzx丯	仇仇丑仁亲丯	zzyzx丰	zzyzx丫	zzyzx临	zzyzx丶	zzyzx
 ?cand	engine-pinyin	0	6
 Q	zzyzx丯		
-Q	仈仈丑仁亲丯		
+Q	仇仇丑仁亲丯		
 Q	zzyzx丰		
-Q	zzyzx丶		
-Q	zzyzx丬		
 Q	zzyzx丫		
+Q	zzyzx临		
+Q	zzyzx丶		
 e	engine-pinyin	6	0	1
 =	zzyzx丯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	github
 e	engine-pinyin	0	103	1
 =		g	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乂	丿	乀	乄	举	乃	乁
+c	乂	乀	丿	乄	举	乃	乁
 e	engine-pinyin	0	105	1
 =		yi	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丑	人	亻	亼	丿i	丿	乀
+c	丑	人	亻	亼	乀i	乀	丿
 pm	0-1
 e	engine-pinyin	0	116	1
 =		yi t	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦	丑交	人亦	亼亦	人交	丑	人
+c	丑亦	丑交	人亦	亻亦	亼亦	丑	人
 pm	0-1
 e	engine-pinyin	0	104	1
 =		yi t h	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦义	丑亦之	丑亦乇	人亦义	亼亦义	丑	人
+c	丑亦义	丑亦之	丑亦乇	人亦义	亻亦义	丑	人
 pm	0-1
 e	engine-pinyin	0	117	1
 =		yi t hu	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	丑亦hu	人亦hu	亼亦hu	亻亦hu	丑交hu	丑	人
+c	丑亦hu	人亦hu	亻亦hu	亼亦hu	丑交hu	丑	人
 pm	0-1
 e	engine-pinyin	0	98	1
 =		github	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	github	丑亦hub	人亦hub	丑亦hu世	亼亦hub	丑	人
+c	github	丑亦hub	丑亦hu世	人亦hub	亻亦hub	丑	人
 e	engine-pinyin	0	115	1
 =		github s	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	104	1
 =		github sh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
-c	github亃	github于	github二	github丅	github予	github	丑
+c	github于	github亃	github予	github二	github丅	github	丑
 e	engine-pinyin	0	97	1
 =		github sha	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
 c	github亃	github丅	github亅	github亄	github丈	github	丑
@@ -1299,31 +1299,31 @@ e	engine-pinyin	0	113	1
 c	乼	乻
 e	engine-pinyin	0	119	1
 =		q w	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭	乼京	乼七	乼享	乼亪	乼	乻
+c	乼京	乼亭	乼七	乼享	乼亪	乼	乻
 e	engine-pinyin	0	101	1
 =		q w e	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼亭丽	乼七丼	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼亭丽	乼京丽	乼七丼	乼	乻
 e	engine-pinyin	0	114	1
 =		q w er	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼	乼京丼	乼七丼	乼亭丽	乼亭丸	乼	乻
+c	乼亭丼	乼京丼	乼七丼	乼亭丽	乼京丽	乼	乻
 e	engine-pinyin	0	116	1
 =		q w er t	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼亭丼亦	乼亭丼交	乼京丼亦	乼七丼亦	乼京丼交	乼	乻
+c	乼亭丼亦	乼京丼亦	乼亭丼交	乼七丼亦	乼京丼交	乼	乻
 e	engine-pinyin	0	121	1
 =		qwerty	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	QWErty	乼亭丼亦丑	乼亭丼亩亾	乼亭丼亦亽	乼京丼亦丑	乼	乻
+c	QWErty	乼亭丼亦丑	乼亭丼亩亾	乼京丼亦丑	乼亭丼亦亽	乼	乻
 ?cand	engine-pinyin	0	6
 Q	QWErty		
 Q	乼亭丼亦丑		
 Q	乼亭丼亩亾		
-Q	乼亭丼亦亽		
 Q	乼京丼亦丑		
+Q	乼亭丼亦亽		
 Q	乼		
 e	engine-pinyin	6	0	1
 =	QWErty		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	乭	买	乮	乯	乳
+c	乴	乭	乲	买	乮	乳	乯
 e	engine-pinyin	0	105	1
 =		ni	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乲	乭i	买i	乮i	乯i	乭	买
@@ -1338,16 +1338,16 @@ e	engine-pinyin	0	111	1
 c	乲义	乲乇	乲与	乲么	乲乊	乲	乭
 e	engine-pinyin	0	121	1
 =		ni hao y	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义丑	乲义亽	乲义人	乲义丆	乲义亻	乲	乭
+c	乲义丑	乲义亽	乲义人	乲义亻	乲义丆	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao yo	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲义亾	乲乇亽	乲	乭
 e	engine-pinyin	0	117	1
 =		ni hao you	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽	乲义丆	乲乇亽	乲义东	乲义亾	乲	乭
+c	乲义亽	乲义丆	乲义东	乲乇亽	乲义亾	乲	乭
 e	engine-pinyin	0	109	1
 =		ni hao you m	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲义亽下	乲义亽乨	乲义亽乣	乲义亽乧	乲义亽乥	乲	乭
+c	乲义亽乧	乲义亽下	乲义亽乨	乲义亽乣	乲义亽乥	乲	乭
 e	engine-pinyin	0	111	1
 =		ni hao you m o	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	乲义亽乣乵	乲乇亽乣乵	乲义亽乣乸	乲义亽乣乷	乲与亽乣乵	乲	乭
@@ -1363,16 +1363,16 @@ e	engine-pinyin	6	0	1
 c	亴乲乾	丙亀举不	么
 e	engine-shuangpin	0	122	1
 =		z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	𠜎	仁	什	丝	丛	仉	介
+c	仁	𠜎	什	丝	丛	仉	介
 e	engine-shuangpin	0	122	1
 =		zz	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz	z𠜎	z仁	z什	z丝
+c	zz	z仁	z𠜎	z什	z丝
 e	engine-shuangpin	0	121	1
 =		zz y	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑	zz亽	zz人	zz丆	zz亻
+c	zz丑	zz亽	zz人	zz亻	zz丆
 e	engine-shuangpin	0	122	1
 =		zz y z	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	zz丑𠜎	zz丑仁	zz亽𠜎	zz亽仁	zz丑什
+c	zz丑仁	zz亽仁	zz丑𠜎	zz亽𠜎	zz丑什
 e	engine-shuangpin	0	120	1
 =		zzyzx	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	zzyzx

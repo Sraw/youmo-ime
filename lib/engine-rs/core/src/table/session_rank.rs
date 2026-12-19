@@ -259,7 +259,8 @@ impl<'d> TableSession<'d> {
         } else {
             let prev = self.word_before();
             let h = self.habits();
-            habit_order::order(&*h, &self.keyed(code), &prev, true, &original, reach, &own, &text)
+            let mine: Vec<Text> = self.shared.mine(code).into_iter().map(|(_, t)| t).collect();
+            habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &text)
         };
         match ordered {
             Some((placed, ranked)) => {

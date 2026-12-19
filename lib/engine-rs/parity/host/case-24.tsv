@@ -23,10 +23,10 @@ c		且
 e	panel	ba:512; g:0@4	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世乂		
-c		世丿		
 c		世乀		
+c		世丿		
 c		世乄		
-c		丒乂		
+c		專乂		
 c		世		
 c		丒		
 c		專		
@@ -37,10 +37,10 @@ c		且
 e	panel	ba:512; :0;yi:512@5	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世醜		
-c		丒醜		
 c		專醜		
+c		丒醜		
 c		世人		
-c		丒人		
+c		世亻		
 c		世		
 c		丒		
 c		專		
@@ -50,9 +50,9 @@ e	panel	ba:512; :0;yi:512; z:0@7	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世醜仇		
 c		世醜仈		
-c		世醜僕		
-c		世醜𠜎		
 c		世醜丐		
+c		世醜仁		
+c		世醜僕		
 c		世		
 c		丒		
 c		專		
@@ -62,9 +62,9 @@ e	panel	ba:512; :0;yi:512; z v:0@9	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世醜仇v		
 c		世醜仈v		
+c		世醜丐v		
 c		世醜僕v		
 c		世醜𠜎v		
-c		世醜丐v		
 c		世		
 c		丒		
 c		專		
@@ -76,9 +76,9 @@ e	panel	ba:512; :0;yi:512; z vv:0@10	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世醜仇vv		
 c		世醜仈vv		
+c		世醜丐vv		
 c		世醜僕vv		
 c		世醜𠜎vv		
-c		世醜丐vv		
 c		世		
 c		丒		
 c		專		
@@ -86,11 +86,11 @@ c		丕
 c		且		
 e	panel	ba:512; :0;yi:512; z vv w:0@12	@-1	@-1	0	1
 e	candidates	10	0	0	0
-c		世醜仇vv亭		
 c		世醜仇vv京		
-c		世醜仈vv亭		
+c		世醜仇vv亭		
 c		世醜仈vv京		
 c		世醜仇vv七		
+c		世醜仈vv亭		
 c		世		
 c		丒		
 c		專		
@@ -101,10 +101,10 @@ c		且
 e	panel	ba:512; :0;yi:512; z vv :0;ai:512@13	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世醜仇vv丅		
+c		世醜仇vv京		
 c		世醜仈vv丅		
 c		世醜仇vv亭		
-c		世醜仇vv京		
-c		世醜仈vv亭		
+c		世醜仈vv京		
 c		世		
 c		丒		
 c		專		
@@ -113,10 +113,10 @@ c		且
 e	panel	ba:512; :0;yi:512; z vv :0;ai:512; a:0@15	@-1	@-1	0	1
 e	candidates	10	0	0	0
 c		世醜仇vv丅醜		
-c		世醜仈vv丅醜		
+c		世醜仇vv丅萬		
 c		世醜仇vv丅一		
 c		世醜仇vv丅丅		
-c		世醜仈vv丅一		
+c		世醜仇vv丅下		
 c		世		
 c		丒		
 c		專		
@@ -129,8 +129,8 @@ e	candidates	10	0	0	0
 c		世醜仇vv丅乼		
 c		世醜仈vv丅乼		
 c		世醜仇vv丅丅		
+c		世醜丐vv丅乼		
 c		世醜仈vv丅丅		
-c		世醜僕vv丅乼		
 c		世		
 c		丒		
 c		專		
@@ -141,8 +141,8 @@ e	candidates	10	0	0	0
 c		世醜仇vv丅乼仇		
 c		世醜仇vv丅乼仈		
 c		世醜仈vv丅乼仇		
-c		世醜仈vv丅乼仈		
 c		世醜仇vv丅丅仇		
+c		世醜仇vv丅乼丐		
 c		世		
 c		丒		
 c		專		
@@ -155,8 +155,8 @@ e	candidates	10	0	0	0
 c		世醜仇vv丅乼仇		
 c		世醜仇vv丅乼仈		
 c		世醜仈vv丅乼仇		
-c		世醜仈vv丅乼仈		
 c		世醜仇vv丅丅仇		
+c		世醜仇vv丅乼丐		
 c		世		
 c		丒		
 c		專		
@@ -169,8 +169,8 @@ e	candidates	10	0	0	0
 c		世醜仇vv丅乼仇		
 c		世醜仇vv丅乼仈		
 c		世醜仈vv丅乼仇		
-c		世醜仈vv丅乼仈		
 c		世醜仇vv丅丅仇		
+c		世醜仇vv丅乼丐		
 c		世		
 c		丒		
 c		專		
@@ -181,8 +181,8 @@ e	candidates	10	0	0	0
 c		世醜仇vv丅乼仇		
 c		世醜仇vv丅乼仈		
 c		世醜仈vv丅乼仇		
-c		世醜仈vv丅乼仈		
 c		世醜仇vv丅丅仇		
+c		世醜仇vv丅乼丐		
 c		世		
 c		丒		
 c		專		
@@ -207,14 +207,14 @@ c		乲乢乄
 > type w
 e	panel	w:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
-c		亭		
 c		京		
+c		亭		
 c		🔥		
 c		七		
 c		享		
 c		亪		
-c		亮		
 c		亯		
+c		亮		
 = 1
 > type hi
 e	panel	w h:0@3	@-1	@-1	0	1
@@ -223,32 +223,32 @@ c		亭義
 c		京義		
 c		亭之		
 c		京之		
-c		亭乇		
-c		亭		
+c		七義		
 c		京		
+c		亭		
 c		七		
 c		亪		
 c		享		
-c		亮		
 c		亯		
+c		亮		
 e	panel	shi:512@3	@-1	@-1	0	1
-e	candidates	35	0	0	0
+e	candidates	33	0	0	0
 c		於		
 c		二		
-c		😀		
-c		😁		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
 c		事		
-c		亜		
+c		井		
 c		雲		
+c		予		
+c		亜		
+c		爭		
 = 1
 > type igs
 e	panel	shi:512; i:0@5	@-1	@-1	0	1
@@ -256,62 +256,62 @@ e	candidates	38	0	0	0
 c		於i		
 c		二i		
 c		些i		
-c		一i		
 c		亞i		
+c		五i		
 c		於		
 c		二		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
+c		事		
 e	panel	shi:512; i g:0@7	@-1	@-1	0	1
 e	candidates	38	0	0	0
 c		於i乂		
-c		二i乂		
-c		於i丿		
-c		二i丿		
 c		於i乀		
+c		於i丿		
+c		二i乂		
+c		二i乀		
 c		於		
 c		二		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
+c		事		
 e	panel	shi:512; i g s:0@9	@-1	@-1	0	1
 e	candidates	38	0	0	0
-c		於i乀亃		
 c		於i乀於		
-c		二i乀亃		
-c		於i丿亃		
+c		於i乀亃		
+c		於i乀予		
 c		於i乀二		
+c		二i乀於		
 c		於		
 c		二		
 c		些		
-c		一		
 c		亞		
-c		虧		
 c		五		
+c		一		
+c		虧		
+c		萬		
 c		亍		
 c		亓		
-c		井		
-c		萬		
+c		事		
 = 1
 > select 5
 e	panel	於i g s:0@6	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		i乀亃		
 c		i乀於		
-c		i丿亃		
+c		i乀亃		
+c		i乀予		
 c		i乀二		
 c		i丿於		
 = 1
@@ -319,8 +319,8 @@ c		i丿於
 e	panel	於i g s z:0@8	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		i乀二仇		
-c		i乀二仈		
-c		i丿二仇		
+c		i乀於仇		
+c		i乀亅仇		
 c		i乀丅仇		
 c		i乀亟仇		
 = 1
@@ -712,9 +712,9 @@ e	panel	v z:0@3	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		v仇		
 c		v仈		
-c		v僕		
-c		v𠜎		
 c		v丐		
+c		v仁		
+c		v僕		
 = 1
 > action 3
 e	persist	conf	conf/chttrans.conf
@@ -722,9 +722,9 @@ e	panel	v z:0@3	@-1	@-1	0	1
 e	candidates	5	0	0	0
 c		v仇		
 c		v仈		
-c		v仆		
-c		v𠜎		
 c		v丐		
+c		v仁		
+c		v仆		
 e	status	engine-pinyin	0	
 s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
 s	1	punctuation	fcitx-punc-inactive	Half width punctuation	0
@@ -732,50 +732,50 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > type g
 e	panel	v z g:0@5	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈乂		
 c		v仇乂		
-c		v仈丿		
-c		v仆乂		
+c		v仇乀		
+c		v仈乂		
 c		v仇丿		
+c		v仈乀		
 = 1
 > type ih
 e	panel	v z :0;yi:512@6	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑		
 c		v仇丑		
-c		v仆丑		
+c		v仈丑		
 c		v丐丑		
+c		v仆丑		
 c		v𠜎丑		
 e	panel	v z :0;yi:512; h:0@8	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑义		
 c		v仇丑义		
-c		v仈丑之		
+c		v仈丑义		
+c		v丐丑义		
 c		v仆丑义		
 c		v仇丑之		
 = 1
 > type idv
 e	panel	v z :0;yi:512; :0;yi:512@9	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑		
 c		v仇丑丑		
-c		v仆丑丑		
+c		v仈丑丑		
 c		v丐丑丑		
+c		v仆丑丑		
 c		v𠜎丑丑		
 e	panel	v z :0;yi:512; :0;yi:512; d:0@11	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑丯		
-c		v仈丑丑丰		
 c		v仇丑丑丯		
 c		v仇丑丑丰		
-c		v仈丑丑丵		
+c		v仇丑丑丫		
+c		v仇丑丑临		
+c		v仈丑丑丯		
 e	panel	v z :0;yi:512; :0;yi:512; d v:0@13	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑丯v		
-c		v仈丑丑丰v		
 c		v仇丑丑丯v		
 c		v仇丑丑丰v		
-c		v仈丑丑丶v		
+c		v仇丑丑丫v		
+c		v仇丑丑临v		
+c		v仈丑丑丯v		
 = 1
 > key 46 4
 e	persist	conf	conf/punctuation.conf
@@ -789,35 +789,35 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > type nw
 e	panel	v z :0;yi:512; :0;yi:512; d v n:0@15	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑丯v乴		
-c		v仈丑丑丰v乴		
 c		v仇丑丑丯v乴		
 c		v仇丑丑丰v乴		
-c		v仈丑丑丶v乴		
+c		v仇丑丑丫v乴		
+c		v仇丑丑临v乴		
+c		v仈丑丑丯v乴		
 e	panel	v z :0;yi:512; :0;yi:512; d v n w:0@17	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑丯v乴亭		
+c		v仇丑丑丯v乴京		
+c		v仇丑丑丰v乴京		
+c		v仇丑丑丫v乴京		
+c		v仇丑丑临v乴京		
 c		v仈丑丑丯v乴京		
-c		v仈丑丑丰v乴亭		
-c		v仇丑丑丯v乴亭		
-c		v仈丑丑丰v乴京		
 = 1
 tick 10
 > type dh
 e	panel	v z :0;yi:512; :0;yi:512; d v n w d:0@19	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑丯v乴亭丯		
-c		v仈丑丑丯v乴亭丰		
-c		v仈丑丑丰v乴亭丯		
 c		v仇丑丑丯v乴亭丯		
-c		v仈丑丑丰v乴亭丰		
+c		v仇丑丑丯v乴京丯		
+c		v仇丑丑丰v乴亭丯		
+c		v仇丑丑丯v乴亭丰		
+c		v仇丑丑丰v乴京丯		
 e	panel	v z :0;yi:512; :0;yi:512; d v n w d h:0@21	@-1	@-1	0	1
 e	candidates	5	0	0	0
-c		v仈丑丑丯v乴亭丰义		
-c		v仈丑丑丰v乴亭丰义		
 c		v仇丑丑丯v乴亭丰义		
+c		v仇丑丑丯v乴京丰义		
 c		v仇丑丑丰v乴亭丰义		
-c		v仈丑丑丶v乴亭丰义		
+c		v仇丑丑丰v乴京丰义		
+c		v仇丑丑丯v乴亭临义		
 = 1
 > focusoutin
 e	panel	@-1	@-1	@-1	0	0
@@ -832,21 +832,21 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 e	panel	a:0@1	@-1	@-1	0	1
 e	candidates	20	0	0	0
 c		丑		
-c		一		
+c		万		
 c		😀		
 c		😁		
+c		一		
 c		丅		
 c		下		
 c		丏		
 c		七		
-c		万		
-c		丌		
 c		丐		
+c		丌		
 c		丈		
 c		三		
-c		丆		
-c		与		
 c		上		
+c		不		
+c		丆		
 = 1
 > select 0
 e	astyped	
@@ -862,49 +862,49 @@ e	candidates	6	0	0	0
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 e	panel	e h:0@3	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼义		
 c		丼之		
-c		丼乇		
 c		主义		
 c		丸义		
+c		丽义		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type gz
 e	panel	e h g:0@5	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼义乂		
-c		丼义丿		
 c		丼义乀		
+c		丼义丿		
 c		丼义乄		
 c		主义乂		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 e	panel	e h g z:0@7	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼义乀仇		
 c		丼义乀仈		
 c		丼义丿仇		
-c		丼义丿仈		
-c		丼义久仁		
+c		丼义乀丐		
+c		丼义乀仁		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type vz
@@ -913,13 +913,13 @@ e	candidates	11	0	0	0
 c		丼义乀仇v		
 c		丼义乀仈v		
 c		丼义丿仇v		
-c		丼义丿仈v		
-c		丼义久仁v		
+c		丼义乀丐v		
+c		主义乀仇v		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 e	panel	e h g z v z:0@11	@-1	@-1	0	1
 e	candidates	11	0	0	0
@@ -927,105 +927,105 @@ c		丼义乀仇v仇
 c		丼义乀仈v仇		
 c		丼义乀仇v仈		
 c		丼义丿仇v仇		
-c		丼义乀仈v仈		
+c		丼义乀仇v丐		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type onw
 e	panel	e h g z v z o:0@13	@-1	@-1	0	1
 e	candidates	11	0	0	0
-c		丼义乀仇v仈乵		
-c		丼义乀仈v仈乵		
 c		丼义乀仇v仇乵		
-c		丼义丿仇v仈乵		
+c		丼义乀仇v仈乵		
 c		丼义乀仈v仇乵		
+c		丼义乀仇v丐乵		
+c		丼义丿仇v仇乵		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 e	panel	e h g z vzon:0@12	@-1	@-1	0	1
 e	candidates	11	0	0	0
 c		丼义乀仇vzon		
 c		丼义乀仈vzon		
 c		丼义丿仇vzon		
-c		丼义丿仈vzon		
-c		丼义久仁vzon		
+c		丼义乀丐vzon		
+c		主义乀仇vzon		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 e	panel	e h g z vzon w:0@14	@-1	@-1	0	1
 e	candidates	11	0	0	0
-c		丼义乀仇vzon亭		
 c		丼义乀仇vzon京		
-c		丼义乀仈vzon亭		
-c		丼义丿仇vzon亭		
+c		丼义乀仇vzon亭		
 c		丼义乀仈vzon京		
+c		丼义丿仇vzon京		
+c		丼义乀仇vzon七		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > type s
 e	panel	e h g z vzon w s:0@16	@-1	@-1	0	1
 e	candidates	11	0	0	0
-c		丼义乀仇vzon亭亃		
 c		丼义乀仇vzon亭于		
-c		丼义乀仈vzon亭亃		
-c		丼义丿仇vzon亭亃		
-c		丼义乀仈vzon亭于		
+c		丼义乀仇vzon京于		
+c		丼义乀仇vzon亭亃		
+c		丼义乀仇vzon京亃		
+c		丼义乀仇vzon亭予		
 c		丼		
 c		丽		
 c		丸		
-c		主		
 c		为		
+c		主		
 c		丹		
 = 1
 > paging 1
 e	paged	0	0	1	NotSet
-c	1	丼义乀仇vzon亭亃		
-c	2	丼义乀仇vzon亭于		
-c	3	丼义乀仈vzon亭亃		
-c	4	丼义丿仇vzon亭亃		
-c	5	丼义乀仈vzon亭于		
+c	1	丼义乀仇vzon亭于		
+c	2	丼义乀仇vzon京于		
+c	3	丼义乀仇vzon亭亃		
+c	4	丼义乀仇vzon京亃		
+c	5	丼义乀仇vzon亭予		
 c	6	丼		
 c	7	丽		
 > type oza
 e	panel	e h g z vzon w s o:0@18	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丼义乀仇vzon亭二乵		
-c	2	丼义乀仈vzon亭二乵		
-c	3	丼义丿仇vzon亭二乵		
-c	4	丼义乀仇vzon亭丅乵		
-c	5	丼义乀仇vzon亭亃乵		
+c	2	丼义乀仇vzon京二乵		
+c	3	丼义乀仇vzon亭于乵		
+c	4	丼义乀仇vzon亭亅乵		
+c	5	丼义乀仇vzon京于乵		
 c	6	丼		
 c	7	丽		
 e	panel	e h g z vzon w s o z:0@20	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丼义乀仇vzon亭二乵仇		
-c	2	丼义乀仇vzon亭亭仇		
-c	3	丼义乀仈vzon亭二乵仇		
-c	4	丼义乀仇vzon亭二乵仈		
-c	5	丼义丿仇vzon亭二乵仇		
+c	2	丼义乀仇vzon京二乵仇		
+c	3	丼义乀仇vzon亭亭仇		
+c	4	丼义乀仇vzon亭京仇		
+c	5	丼义乀仇vzon京亭仇		
 c	6	丼		
 c	7	丽		
 e	panel	e h g z vzon w s o za:0@21	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丼义乀仇vzon亭二乵什		
-c	2	丼义乀仇vzon亭二乵丝		
-c	3	丼义乀仇vzon亭亭什		
-c	4	丼义乀仈vzon亭二乵什		
-c	5	丼义乀仇vzon亭亭丝		
+c	2	丼义乀仇vzon京二乵什		
+c	3	丼义乀仇vzon亭二乵丝		
+c	4	丼义乀仇vzon京二乵丝		
+c	5	丼义乀仇vzon亭亭什		
 c	6	丼		
 c	7	丽		
 = 1
@@ -1045,8 +1045,8 @@ e	paged	-1	0	0	NotSet
 e	panel	g:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	乂		
-c	2	丿		
-c	3	乀		
+c	2	乀		
+c	3	丿		
 c	4	乄		
 c	5	举		
 c	6	乃		
@@ -1057,30 +1057,30 @@ tick 3000
 e	panel	g g:0@3	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	乀乂		
-c	2	丿乂		
+c	2	乀乀		
 c	3	乀丿		
-c	4	丿丿		
-c	5	乀乀		
-c	6	丿		
-c	7	乀		
+c	4	丿乂		
+c	5	丿乀		
+c	6	乀		
+c	7	丿		
 e	panel	g ge:0@4	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
-c	1	乀丿		
-c	2	丿丿		
-c	3	乀乀		
-c	4	丿乀		
-c	5	乄丿		
-c	6	丿		
-c	7	乀		
+c	1	乀乀		
+c	2	乀丿		
+c	3	丿乀		
+c	4	丿丿		
+c	5	乃乀		
+c	6	乀		
+c	7	丿		
 e	panel	g ge w:0@6	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
-c	1	乀乀亭		
-c	2	乀乀京		
-c	3	乀丿亭		
-c	4	丿乀亭		
-c	5	乀丿京		
-c	6	丿		
-c	7	乀		
+c	1	乀乀京		
+c	2	乀乀亭		
+c	3	乀丿京		
+c	4	丿乀京		
+c	5	乀乀七		
+c	6	乀		
+c	7	丿		
 = 1
 > key 46 4
 e	persist	conf	conf/punctuation.conf
@@ -1094,21 +1094,21 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 e	panel	g ge w g:0@8	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	乀乀亭乂		
-c	2	乀丿亭乂		
-c	3	丿乀亭乂		
-c	4	乀乀亭丿		
-c	5	丿丿亭乂		
-c	6	丿		
-c	7	乀		
+c	2	乀乀京乂		
+c	3	乀乀亭乀		
+c	4	乀乀京乀		
+c	5	乀乀亭丿		
+c	6	乀		
+c	7	丿		
 e	panel	g ge w g o:0@10	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	乀乀亭乀乵		
-c	2	乀乀亭丿乵		
-c	3	乀丿亭乀乵		
-c	4	丿乀亭乀乵		
-c	5	乀丿亭丿乵		
-c	6	丿		
-c	7	乀		
+c	2	乀乀京乀乵		
+c	3	乀乀亭丿乵		
+c	4	乀丿亭乀乵		
+c	5	丿乀亭乀乵		
+c	6	乀		
+c	7	丿		
 = 1
 > key 49 0
 e	commit	乀乀亭乀乵	-1
@@ -1123,11 +1123,11 @@ e	panel	z:0@1	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	仇		
 c	2	仈		
-c	3	仆		
-c	4	𠜎		
-c	5	丐		
-c	6	仁		
-c	7	仅		
+c	3	丐		
+c	4	仁		
+c	5	仆		
+c	6	𠜎		
+c	7	仄		
 e	panel	za:0@2	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	什		
@@ -1149,10 +1149,10 @@ c	6	亿
 e	panel	zai:512; a:0@5	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	什丑		
-c	2	什一		
-c	3	什丅		
-c	4	什下		
-c	5	什丏		
+c	2	什万		
+c	3	什一		
+c	4	什丅		
+c	5	什下		
 c	6	什		
 c	7	丝		
 e	panel	zai:512; a o:0@7	@-1	@-1	0	1
@@ -1170,27 +1170,27 @@ e	panel	zai:512; a o d:0@9	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	什一乵丯		
 c	2	什一乵丰		
-c	3	什一乵丵		
-c	4	什一乵丶		
-c	5	什一乵丬		
+c	3	什一乵丫		
+c	4	什一乵临		
+c	5	什一乵丵		
 c	6	什		
 c	7	丝		
 e	panel	zai:512; a o d v:0@11	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	什一乵丯v		
 c	2	什一乵丰v		
-c	3	什一乵丶v		
-c	4	什一乵丬v		
-c	5	丝一乵丯v		
+c	3	什一乵丫v		
+c	4	什一乵临v		
+c	5	什一乵丶v		
 c	6	什		
 c	7	丝		
 e	panel	zai:512; a o d :0;ge:512@12	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	什一乵丯乀		
 c	2	什一乵丰乀		
-c	3	什一乵丶乀		
-c	4	什一乵丬乀		
-c	5	丝一乵丯乀		
+c	3	什一乵丫乀		
+c	4	什一乵临乀		
+c	5	什一乵丶乀		
 c	6	什		
 c	7	丝		
 = 1
@@ -1251,11 +1251,11 @@ c	4	ua与
 c	5	ua么		
 e	panel	ua h s:0@6	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	ua之亠		
+c	1	ua义于		
 c	2	ua义亃		
-c	3	ua义于		
-c	4	ua义二		
-c	5	ua义丅		
+c	3	ua义予		
+c	4	ua之亠		
+c	5	ua义二		
 = 1
 > type is
 e	panel	ua h si:0@7	@-1	@-1	0	1
@@ -1267,75 +1267,75 @@ c	4	ua与si
 c	5	ua么si		
 e	panel	ua h si s:0@9	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	ua义si亃		
-c	2	ua义si于		
-c	3	ua义si二		
-c	4	ua义si丅		
-c	5	ua义si予		
+c	1	ua义si于		
+c	2	ua义si亃		
+c	3	ua义si予		
+c	4	ua义si二		
+c	5	ua义si丅		
 = 1
 > type wh
 e	panel	ua h si s w:0@11	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	ua义si二亭		
-c	2	ua义si二京		
-c	3	ua义si丅亭		
-c	4	ua义si亟亭		
-c	5	ua义si亃亭		
+c	1	ua义si二京		
+c	2	ua义si于京		
+c	3	ua义si亅京		
+c	4	ua义si丅京		
+c	5	ua义si亟京		
 e	panel	ua h si s w h:0@13	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	ua义si二亭义		
-c	2	ua义si丅亭义		
-c	3	ua义si亟亭义		
-c	4	ua义si亃亭义		
-c	5	ua义si二京义		
+c	2	ua义si二京义		
+c	3	ua义si于亭义		
+c	4	ua义si亅亭义		
+c	5	ua义si于京义		
 = 1
 > type e
 e	panel	ua h si s w he:0@14	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	ua义si二亭之		
-c	2	ua义si丅亭之		
-c	3	ua义si亟亭之		
-c	4	ua义si亃亭之		
-c	5	ua义si二京之		
+c	2	ua义si二京之		
+c	3	ua义si于亭之		
+c	4	ua义si亅亭之		
+c	5	ua义si于京之		
 = 1
 > type zw
 e	panel	ua h si s w he z:0@16	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	ua义si二亭之仇		
-c	2	ua义si二亭之仈		
-c	3	ua义si丅亭之仇		
-c	4	ua义si亟亭之仇		
-c	5	ua义si亃亭之仇		
+c	2	ua义si二京之仇		
+c	3	ua义si于亭之仇		
+c	4	ua义si亅亭之仇		
+c	5	ua义si于京之仇		
 e	panel	ua h si s w he z w:0@18	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
-c	1	ua义si二亭之仈亭		
-c	2	ua义si二亭之仈京		
-c	3	ua义si二亭之仇亭		
-c	4	ua义si丅亭之仈亭		
-c	5	ua义si亟亭之仈亭		
+c	1	ua义si二亭之仇京		
+c	2	ua义si二京之仇京		
+c	3	ua义si于亭之仇京		
+c	4	ua义si亅亭之仇京		
+c	5	ua义si于京之仇京		
 = 1
 > caps 2
 > type ivg
 e	panel	ua h si s w he :0;zai:512@18	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	ua义si二亭之什		
-c	2	ua义si二亭之丝		
-c	3	ua义si丅亭之什		
-c	4	ua义si亟亭之什		
-c	5	ua义si亃亭之什		
+c	2	ua义si二京之什		
+c	3	ua义si二亭之丝		
+c	4	ua义si二京之丝		
+c	5	ua义si于亭之什		
 e	panel	ua h si s w he :0;zai:512; v:0@20	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	ua义si二亭之什v		
-c	2	ua义si二亭之丝v		
-c	3	ua义si丅亭之什v		
-c	4	ua义si亟亭之什v		
-c	5	ua义si亃亭之什v		
+c	2	ua义si二京之什v		
+c	3	ua义si二亭之丝v		
+c	4	ua义si二京之丝v		
+c	5	ua义si于亭之什v		
 e	panel	ua h si s w he :0;zai:512; v g:0@22	@-1	@-1	0	1
 e	paged	0	0	0	NotSet
 c	1	ua义si二亭之什v乂		
-c	2	ua义si二亭之丝v乂		
-c	3	ua义si丅亭之什v乂		
-c	4	ua义si亟亭之什v乂		
-c	5	ua义si亃亭之什v乂		
+c	2	ua义si二京之什v乂		
+c	3	ua义si二亭之丝v乂		
+c	4	ua义si二京之丝v乂		
+c	5	ua义si二亭之什v乀		
 = 1
 tick 1500

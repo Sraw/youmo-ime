@@ -59,27 +59,27 @@ c	u丢乼	u专乼	u丞乼	u丝乼	u业乼
 h					
 >key	w	0	-	0.47,0.03,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		u c q w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丢乼亭	u丢乼京	u专乼亭	u丢乼七	u专乼京
+c	u丢乼京	u丢乼亭	u专乼京	u专乼亭	u丢乼七
 h					
 @uptime	14920
 >key	w	0	-	-0.31,0.3,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		u c q w w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丢乼亭亭	u丢乼亭京	u专乼亭亭	u丢乼亭七	u专乼亭京
+c	u丢乼亭京	u丢乼京京	u丢乼亭亭	u专乼亭京	u丢乼京亭
 h					
 @uptime	16120
 @at	1765072741339
 >bs
 =		u c q w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丢乼亭	u丢乼京	u专乼亭	u丢乼七	u专乼京
+c	u丢乼京	u丢乼亭	u专乼京	u专乼亭	u丢乼七
 h					
 @uptime	16370
 >next
 =		u c q w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丢乼亭	u丢乼京	u专乼亭	u丢乼七	u专乼京
+c	u丢乼京	u丢乼亭	u专乼京	u专乼亭	u丢乼七
 h					
 @uptime	17570
 >select	2
-=	u专乼亭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	u专乼京		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	17690
 >drop
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -89,21 +89,21 @@ h
 @uptime	17980
 >key	g
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 >key	r	0	-	-0.33,-0.15,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		g r	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乽	乀亁	丿乽	丿亁	乀乿
-h	qddn	qddn	ppdn	ppdn	qdgq
+c	乀乽	乀亁	乀乿	丿乽	丿亁
+h	qddn	qddn	qdgq	ppdn	ppdn
 >key	d
 =		g r d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乂亁严	乀亁严	丿亁严	乀乿丯	乀乿丰
-h	pdbr	qdbr	pdbr	qgqn	qgpf
+c	乂亁严	乀亁严	乀乿丯	乀乿丰	乀乿丫
+h	pdbr	qdbr	qgqn	qgpf	qggw
 @uptime	18230
 >next
 =		g r d	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	丿	乀	乄	举	乂
-h	ppim	qdga	uqwt	dlyt	pglj
+c	乀	丿	乄	举	乂
+h	qdga	ppim	uqwt	dlyt	pglj
 @uptime	18480
 @at	1765080558555
 ?offers	1
@@ -116,11 +116,11 @@ h	qqwa	pdqa	qu'h	ust'
 @uptime	19720
 >select	0
 =		乃r d	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亁严	乿丯	乿丰	乿丵	乿丶
-h	dnbr	gqqn	gqpf	gqdr	gquc
+c	亁严	乿丯	乿丰	乿丫	乿临
+h	dnbr	gqqn	gqpf	gqgw	gqbh
 @uptime	20620
 >select	4
-=	乃乿丶		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乃乿临		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	20870
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1076,17 +1076,17 @@ h			c	d	n
 @at	1765692606686
 >lookup
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 @uptime	131030
 @at	1765719791993
 >block	0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 @uptime	131280
 >select	3
-=	丶		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	临		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	131400
 ?heldback	亃乓
 @uptime	131440
@@ -1099,15 +1099,15 @@ c	乼	乻
 h	qfqq	gmmk
 >key	b	0	-	0.26,0.31,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		q b	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼世	乼丒	乼丘	乼丗	乼专
-h	qfgn	qfgv	qfbn	qfpq	qfbs
+c	乼世	乼丒	乼丘	乼专	乼丙
+h	qfgn	qfgv	qfbn	qfbs	qfpd
 >key	q	0	-	-0.24,0.03,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		q b q	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼世乼	乼丒乼	乼专乼	乼丙乼	乼丗乼
-h	qgqf	qgqf	qbqf	qpqf	qpqf
+c	乼世乼	乼专乼	乼丒乼	乼丙乼	乼丗乼
+h	qgqf	qbqf	qgqf	qpqf	qpqf
 >key	p	0	-	-0.02,0.37,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		q b q p	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼世乼p	乼丒乼p	乼专乼p	乼丙乼p	乼丗乼p
+c	乼世乼p	乼专乼p	乼丒乼p	乼丙乼p	乼丗乼p
 h					
 @uptime	131910
 >lookup
@@ -1443,8 +1443,8 @@ h
 @uptime	193230
 >lookup
 =		g l s d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世二丯	乀世二丰	丿世二丯	乀世丅丯	乀世亟丯
-h	qgbq	qgbp	pgbq	qgdq	qgbq
+c	乀世二丯	乀世二丰	乀世二丫	乀世于丯	乀世亅丯
+h	qgbq	qgbp	qgbg	qgpq	qgqq
 @uptime	193480
 ?why	4
 Q	DICTIONARY	0	qp	glsd		0	0
@@ -1456,21 +1456,21 @@ h
 @uptime	194500
 >lookup
 =		g l s d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世二丯	乀世二丰	丿世二丯	乀世丅丯	乀世亟丯
-h	qgbq	qgbp	pgbq	qgdq	qgbq
+c	乀世二丯	乀世二丰	乀世二丫	乀世于丯	乀世亅丯
+h	qgbq	qgbp	qgbg	qgpq	qgqq
 @uptime	195700
 >select	5
 =		g l s d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世二丯	乀世二丰	丿世二丯	乀世丅丯	乀世亟丯
-h	qgbq	qgbp	pgbq	qgdq	qgbq
+c	乀世二丯	乀世二丰	乀世二丫	乀世于丯	乀世亅丯
+h	qgbq	qgbp	qgbg	qgpq	qgqq
 @uptime	196600
 ?handback
 Q		glsd	-
 @uptime	200600
 >key	e
 =		e	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
-c	丼	丽	丸	主	为
-h	dnwz	gtjb	bhqj	ucch	pbcp
+c	丼	丽	丸	为	主
+h	dnwz	gtjb	bhqj	pbcp	ucch
 @uptime	200950
 ?ends	a
 Q	0
@@ -1490,7 +1490,7 @@ Q	丼下	dnpc
 Q	丼	dnwz	
 Q	丽	gtjb	
 Q	丸	bhqj	
-Q	主	ucch	
+Q	为	pbcp	
 @uptime	203690
 ?reread
 =		e a	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -1523,13 +1523,13 @@ Q
 @uptime	214160
 >key	e
 =		e a e	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	丼万丼	丼一丼	丼丅丼	丼万丽	丼万丸
-h	dpdn	dgdn	dddn	dpgt	dpbh
+c	丼万丼	丼一丼	丼万丽	丼丅丼	丼一丽
+h	dpdn	dgdn	dpgt	dddn	dggt
 @uptime	214410
 >cursor	3
 =		e a e	0	0	1	1	0	12	0	1		0	0	3	1	0	-1	0	0
-c	丼万丼	丼一丼	丼丅丼	丼万丽	丼万丸
-h	dpdn	dgdn	dddn	dpgt	dpbh
+c	丼万丼	丼一丼	丼万丽	丼丅丼	丼一丽
+h	dpdn	dgdn	dpgt	dddn	dggt
 @uptime	214660
 >bs
 =		e e	0	0	1	1	0	11	0	1		0	0	1	1	0	-1	0	0
@@ -1552,20 +1552,20 @@ Q	DICTIONARY	0	qp	ee		0	0
 @at	1765971275823
 >key	d	0	-	0.22,0.42,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丵	丬
-h	qnu'	uchf	pfgr	drra	ubtl
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 @uptime	217400
 >key	p
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 >key	u	0	-	0.19,0.55,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		d pu	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pu	丰pu	丶pu	丬pu	丫pu
+c	丯pu	丰pu	丫pu	临pu	丶pu
 h					
 >key	t
 =		d pu t	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pu亦	丰pu亦	丶pu亦	丯pu交	丬pu亦
+c	丯pu亦	丰pu亦	丫pu亦	临pu亦	丶pu亦
 h					
 @uptime	218300
 @at	1765972935267
@@ -1577,12 +1577,12 @@ h
 @uptime	218690
 >key	g
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	乃	丿	乀	乄
-h	pglj	qqwa	ppim	qdga	uqwt
+c	乂	乃	乀	丿	乄
+h	pglj	qqwa	qdga	ppim	uqwt
 >key	d	0	-	-0.53,0.34,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		g d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丯	乀丰	丿丯	丿丰	乀丵
-h	qdqn	qdpf	ppqn	pppf	qddr
+c	乀丯	乀丰	乀丫	乀临	乀丵
+h	qdqn	qdpf	qdgw	qdbh	qddr
 @uptime	219040
 >lookup
 =		gd	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -1615,15 +1615,15 @@ c	乿	业	三	亁	亀
 h	gqvw	gwuh	guqu	dn'o	uuai
 >key	w
 =		ren'w	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭	乿京	乿七	乿享	业亭
-h	gqbt	gqub	gquc	gqgt	gwbt
+c	乿京	乿亭	乿七	乿享	业京
+h	gqub	gqbt	gquc	gqgt	gwub
 >key	o
 =		ren'wo	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乿亭	乿京	乿七	业亭	亁亭
-h	gqbt	gqub	gquc	gwbt	dnbt
+c	乿京	乿亭	乿七	业京	亁京
+h	gqub	gqbt	gquc	gwub	dnub
 @uptime	220350
 >select	0
-=	乿亭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乿京		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	224350
 @at	1766010070136
 >key	u	0	-	-0.3,0.49,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
@@ -1633,20 +1633,20 @@ h
 @uptime	224470
 >key	g	0	-	0.31,0.48,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		u g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乂	u丿	u乀	u乄	u举
+c	u乂	u乀	u丿	u乄	u举
 h					
 >key	q	0	-	0.32,-0.27,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		u g q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乀乼	u丿乼	u乄乼	u乂乼	u乃乼
+c	u乀乼	u丿乼	u乃乼	u乄乼	u乂乼
 h					
 >key	p	0	-	0.38,-0.01,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		u g q p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乀乼p	u丿乼p	u乄乼p	u乂乼p	u乃乼p
+c	u乀乼p	u丿乼p	u乃乼p	u乄乼p	u乂乼p
 h					
 @uptime	224820
 >key	e
 =		u g q pe	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乀乼pe	u丿乼pe	u乄乼pe	u乂乼pe	u乃乼pe
+c	u乀乼pe	u丿乼pe	u乃乼pe	u乄乼pe	u乂乼pe
 h					
 @uptime	228820
 >select	0
@@ -1659,30 +1659,30 @@ h	qfqq	gmmk
 @uptime	230060
 >key	a
 =		q a	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑	乼一	乼丅	乼下	乼丏
-h	qfpr	qfgh	qfdd	qfpc	qfb'
+c	乼丑	乼万	乼一	乼丅	乼下
+h	qfpr	qfpg	qfgh	qfdd	qfpc
 @uptime	230310
 >key	g
 =		q ag	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼丑	乼丏	乼丐	乼一乂	乼丅乂
-h	qfpr	qfb'	qfgd	qgpg	qdpg
+c	乼丑	乼丏	乼丐	乼一乂	乼一乀
+h	qfpr	qfb'	qfgd	qgpg	qgqd
 pm	2-3
 @uptime	230560
 >key	o
 =		q a g o	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼一乀乵	乼一丿乵	乼丅乀乵	乼丅丿乵	乼丌乀乵
-h	qgqq	qgpq	qdqq	qdpq	qgqq
+c	乼一乀乵	乼丅乀乵	乼一丿乵	乼丌乀乵	乼丑乀乵
+h	qgqq	qdqq	qgpq	qgqq	qpqq
 @uptime	231460
 >pin	2
 =		q a g o	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼一乀乵	乼一丿乵	乼丅乀乵	乼丅丿乵	乼丌乀乵
-h	qgqq	qgpq	qdqq	qdpq	qgqq
+c	乼一乀乵	乼丅乀乵	乼一丿乵	乼丌乀乵	乼丑乀乵
+h	qgqq	qdqq	qgpq	qgqq	qpqq
 @uptime	235460
 @at	1766018431450
 >block	4
 =		q a g o	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼一乀乵	乼一丿乵	乼丅乀乵	乼丅丿乵	乼丌乀乵
-h	qgqq	qgpq	qdqq	qdpq	qgqq
+c	乼一乀乵	乼丅乀乵	乼一丿乵	乼丌乀乵	乼丑乀乵
+h	qgqq	qdqq	qgpq	qgqq	qpqq
 @uptime	239460
 >select	0
 =	乼一乀乵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1706,25 +1706,25 @@ c	u世	u丒	u乛	u习	u乞
 h					
 >key	z
 =		u l z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u世仇	u世仈	u世仆	u世𠜎	u世丐
+c	u世仇	u世仈	u世丐	u世仁	u世仆
 h					
 >key	d	0	-	0.42,0.51,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		u l z d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u世仈丯	u世仈丰	u世仇丯	u世仇丰	u世仈丵
+c	u世仇丯	u世仇丰	u世仇丫	u世仇临	u世仈丯
 h					
 @uptime	244990
 >step	min
 =		u l z d	0	0	0	1	0	5	0	1		0	0	0	1	0	-1	0	0
-c	u世仈丯	u世仈丰	u世仇丯	u世仇丰	u世仈丵
+c	u世仇丯	u世仇丰	u世仇丫	u世仇临	u世仈丯
 h					
 @uptime	245340
 >block	0
 =		u l z d	0	0	0	1	0	5	0	1		0	0	0	1	0	-1	0	0
-c	u世仈丯	u世仈丰	u世仇丯	u世仇丰	u世仈丵
+c	u世仇丯	u世仇丰	u世仇丫	u世仇临	u世仈丯
 h					
 @uptime	246540
 >select	4
-=	u世仈丵		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	u世仈丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	246660
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1748,23 +1748,23 @@ h	bs	gu	iu
 @uptime	249060
 >lookup
 =		g m	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀下	乀乨	丿下	丿乨	乀乧
-h	qdpc	qdpt	pppc	pppt	qdq'
+c	乀乧	乀下	乀乨	丿乧	丿下
+h	qdq'	qdpc	qdpt	ppq'	pppc
 @uptime	253060
 >key	e
 =		g me	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乨	丿乨	乄乨	乂乨	乃乨
-h	qdpt	pppt	uqpt	pgpt	qqpt
+c	乀乨	丿乨	乃乨	乄乨	乀乪
+h	qdpt	pppt	qqpt	uqpt	qdgr
 @uptime	253410
 >unpin	1
 =		g me	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乨	丿乨	乄乨	乂乨	乃乨
-h	qdpt	pppt	uqpt	pgpt	qqpt
+c	乀乨	丿乨	乃乨	乄乨	乀乪
+h	qdpt	pppt	qqpt	uqpt	qdgr
 @uptime	254310
 >next
 =		g me	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	丿	乃	乀	乄	举
-h	ppim	qqwa	qdga	uqwt	dlyt
+c	乀	乃	丿	乄	举
+h	qdga	qqwa	ppim	uqwt	dlyt
 @uptime	255510
 >pick	0
 =	乀乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1779,11 +1779,11 @@ c	乼f	乻f	乼	乻
 h			qfqq	gmmk
 >key	d	0	-	0.53,0.06,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		q f d	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼f丯	乼f丰	乼f丵	乼f丶	乼f丬
+c	乼f丯	乼f丰	乼f丫	乼f临	乼f丵
 h					
 >key	h	0	-	-0.31,-0.29,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		q f d h	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼f丰义	乼f丬义	乼f丰之	乼f丯义	乼f丶义
+c	乼f丰义	乼f丬义	乼f临义	乼f丯义	乼f丶义
 h					
 @uptime	256010
 ?reading	0
@@ -1791,7 +1791,7 @@ Q	-
 @uptime	256050
 >key	i
 =		q f d h i	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼f丰义i	乼f丬义i	乼f丯义i	乼f丶义i	乼f临义i
+c	乼f丰义i	乼f丬义i	乼f临义i	乼f丯义i	乼f丶义i
 h					
 @uptime	256400
 ?ends	1
@@ -1810,30 +1810,30 @@ c	乄	乃	乆	久
 h	uqwt	qqwa	qu'h	ust'
 >key	d	0	-	-0.13,-0.3,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		gu d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu丯	gu丰	gu丵	gu丶	gu丬
+c	gu丯	gu丰	gu丫	gu临	gu丵
 h					
 >key	h
 =		gu d h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu丰义	gu丬义	gu丰之	gu丯义	gu丶义
+c	gu丰义	gu丬义	gu临义	gu丯义	gu丶义
 h					
 @uptime	258070
 >key	'
 =		gu d h'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu丰义	gu丬义	gu丰之	gu丯义	gu丶义
+c	gu丰义	gu丬义	gu临义	gu丯义	gu丶义
 h					
 @uptime	258970
 >key	e
 =		gu d h'e	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu丰义丼	gu丬义丼	gu丯义丼	gu丶义丼	gu临义丼
+c	gu丰义丼	gu丬义丼	gu临义丼	gu丯义丼	gu丰义丽
 h					
 @uptime	259010
 >key	n
 =		gu d h'en	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu丰义en	gu丬义en	gu丯义en	gu丶义en	gu临义en
+c	gu丰义en	gu丬义en	gu临义en	gu丯义en	gu丶义en
 h					
 @uptime	259260
 >select	4
-=	gu临义en		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	gu丶义en		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	259610
 @at	1766031652281
 >key	p
@@ -1850,29 +1850,29 @@ c	pp东	pp丢	pp专	pp业	pp丞
 h					
 >key	z
 =		pp c z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pp丢仇	pp丢仈	pp专仇	pp专仈	pp丢仆
+c	pp丢仇	pp专仇	pp丢仈	pp专仈	pp丢丐
 h					
 @uptime	259730
 @uptime	260630
 >select	1
-=	pp丢仈		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	pp专仇		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	261830
 >key	d	0	-	-0.14,0.52,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丵	丬
-h	qnu'	uchf	pfgr	drra	ubtl
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	d	0	-	-0.39,-0.31,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d d	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丯	丰丰	丰丵	丬丯	丰丶
-h	pfqn	pfpf	pfdr	ubqn	pfuc
+c	丰丯	丰丰	丰丫	丰临	丰丵
+h	pfqn	pfpf	pfgw	pfbh	pfdr
 >key	a	0	-	0.27,-0.22,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		d da	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	並两	丰丘	丬丘	丯丘	丰严
-h	ddug	pfbn	ubbn	qnbn	pfbr
+c	並两	丰丘	丰严	丬丘	临丘
+h	ddug	pfbn	pfbr	ubbn	bhbn
 >key	e
 =		d da e	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	並两丼	並两丽	丰丘丼	並两丸	並两主
-h	dudn	dugt	pbdn	dubh	duuc
+c	並两丼	並两丽	丰丘丼	並两丸	並两为
+h	dudn	dugt	pbdn	dubh	dupb
 @uptime	262080
 >lookup
 =		ddae	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
@@ -1974,26 +1974,26 @@ Q	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	s
 =		s	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	qlfk	pn'c	bwwf	ddae	bszt
+c	于	亃	予	二	丅
+h	pn'c	qlfk	bszt	bwwf	ddae
 >key	h
 =		sh	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	qlfk	pn'c	bwwf	ddae	bszt
+c	于	亃	予	二	丅
+h	pn'c	qlfk	bszt	bwwf	ddae
 >key	i
 =		shi	0	0	1	1	0	26	0	1		0	0	-1	1	0	-1	0	0
-c	于	二	些	一	亚
-h	pn'c	bwwf	pvmb	ghmb	gupm
+c	于	二	些	亚	五
+h	pn'c	bwwf	pvmb	gupm	ucat
 @uptime	276810
 ?reread
 =		shi	0	0	1	1	0	26	0	1		0	0	-1	0	0	-1	0	0
-c	于	二	些	一	亚
+c	于	二	些	亚	五
 @uptime	278010
 @at	1766077620235
 >step	-1
 =		shi	0	0	1	1	0	26	0	1		0	0	2	1	0	-1	0	0
-c	于	二	些	一	亚
-h	pn'c	bwwf	pvmb	ghmb	gupm
+c	于	二	些	亚	五
+h	pn'c	bwwf	pvmb	gupm	ucat
 @uptime	278260
 @at	1766095545432
 >pick	1
@@ -2014,12 +2014,12 @@ c	p丢亸	p专亸	p丢亶	p丢亳	p专亶
 h					
 >key	s	0	-	0.51,0.25,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		p c x s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢亸亃	p丢亸于	p丢亸二	p专亸亃	p丢亸丅
+c	p丢亸于	p丢亸亃	p专亸于	p丢亸予	p丢亸二
 h					
 @uptime	283510
 >key	u
 =		p c x su	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢亸su	p专亸su	p丢亶su	p专亶su	p丢亹su
+c	p丢亸su	p专亸su	p丢亶su	p专亶su	p丢亵su
 h					
 @uptime	283860
 ?offers	3
@@ -2027,11 +2027,11 @@ Q
 @uptime	287860
 >key	a
 =		p c x sua	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢亸sua	p专亸sua	p丢亶sua	p专亶sua	p丢亹sua
+c	p丢亸sua	p专亸sua	p丢亶sua	p专亶sua	p丢亵sua
 h					
 @uptime	288110
 >pick	4
-=	p丢亹sua		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p丢亵sua		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	288360
 >key	u	0	-	0.23,0.15,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		u	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -2043,7 +2043,7 @@ c	uu
 h	
 >key	b	0	-	0.0,0.44,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		uu b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	uu世	uu丒	uu丘	uu丗	uu专
+c	uu世	uu丒	uu丘	uu专	uu丙
 h					
 @uptime	288480
 >key	u	0	-	-0.1,-0.53,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
@@ -2061,8 +2061,8 @@ h	pglj	qdga	qqwa	ppim	uqwt
 @uptime	292080
 >key	b	0	-	0.4,-0.06,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世	丿世	乀丒	乀丘	丿丒
-h	qdgn	ppgn	qdgv	qdbn	ppgv
+c	乀世	丿世	乀丒	乀丘	乃世
+h	qdgn	ppgn	qdgv	qdbn	qqgn
 @uptime	292330
 >pick	0
 =	乀世		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2087,12 +2087,12 @@ c	p乼	p乻
 h		
 >key	s	0	-	0.34,-0.37,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		p qu s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼亃	p乼于	p乼二	p乼丅	p乼予
+c	p乼于	p乼亃	p乼予	p乼二	p乼丅
 h					
 @uptime	294270
 @at	1766135696504
 >select	2
-=	p乼二		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p乼予		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	295470
 >reset
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2103,30 +2103,30 @@ c	乼	乻
 h	qfqq	gmmk
 >key	g
 =		q g	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乂	乼丿	乼乀	乼乄	乼举
-h	qfpg	qfpp	qfqd	qfuq	qfdl
+c	乼乂	乼乀	乼丿	乼乄	乼举
+h	qfpg	qfqd	qfpp	qfuq	qfdl
 >key	x	0	-	-0.5,0.36,36.0,48.0|s,-0.5,-1.0,1.0,1.0|d,0.5,-1.0,1.0,1.0|z,-1.0,0.0,1.0,1.0|c,1.0,0.0,1.0,1.0
 =		q g x	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乀亸	乼丿亸	乼乃亱	乼乀亶	乼丿亶
-h	qqul	qpul	qqbr	qqpp	qppp
+c	乼乀亸	乼丿亸	乼乃亱	乼乀亶	乼乀亳
+h	qqul	qpul	qqbr	qqpp	qqp'
 @uptime	295840
 >key	z	0	-	0.09,0.55,36.0,48.0|a,-0.5,-1.0,1.0,1.0|s,0.5,-1.0,1.0,1.0|x,1.0,0.0,1.0,1.0
 =		q g x z	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乀亸仇	乼乀亸仈	乼丿亸仇	乼丿亸仈	乼乀亶仇
-h	qqub	qquu	qpub	qpuu	qqpb
+c	乼乀亸仇	乼乀亸仈	乼丿亸仇	乼乀亶仇	乼乀亵仇
+h	qqub	qquu	qpub	qqpb	qqdb
 @uptime	295960
 >key	'
 =		q g x z'	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乀亸仇	乼乀亸仈	乼丿亸仇	乼丿亸仈	乼乀亶仇
-h	qqub	qquu	qpub	qpuu	qqpb
+c	乼乀亸仇	乼乀亸仈	乼丿亸仇	乼乀亶仇	乼乀亵仇
+h	qqub	qquu	qpub	qqpb	qqdb
 @uptime	296310
 >key	u
 =		q g x z'u	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乀亸仇u	乼乀亸仈u	乼丿亸仇u	乼丿亸仈u	乼乀亶仇u
+c	乼乀亸仇u	乼乀亸仈u	乼丿亸仇u	乼乀亶仇u	乼乀亵仇u
 h					
 @uptime	297510
 >select	4
-=	乼乀亶仇u		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乼乀亵仇u		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	297860
 >key	u	0	-	-0.49,-0.37,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		u	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -2147,7 +2147,7 @@ h
 @uptime	298110
 >key	n
 =		uuvp n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	uuvp乴	uuvp乲	uuvp乭	uuvp买	uuvp乮
+c	uuvp乴	uuvp乭	uuvp乲	uuvp买	uuvp乮
 h					
 @uptime	298230
 ?why	1
@@ -2190,7 +2190,7 @@ h
 @at	1766168711257
 >key	a
 =		ptii a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ptii一	ptii丑	ptii丅	ptii下	ptii丏
+c	ptii一	ptii丑	ptii万	ptii丅	ptii下
 h					
 @uptime	306040
 ?why	2
@@ -2198,19 +2198,19 @@ Q	DICTIONARY	0	qp	ptiia		0	0
 @uptime	310040
 >forget	2
 =		ptii a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ptii一	ptii丑	ptii丅	ptii下	ptii丏
+c	ptii一	ptii丑	ptii万	ptii丅	ptii下
 h					
 @uptime	311240
 @at	1766203335344
 >block	0
 =		ptii a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ptii一	ptii丑	ptii丅	ptii下	ptii丏
+c	ptii一	ptii丑	ptii万	ptii丅	ptii下
 h					
 @uptime	315240
 @at	1766242953990
 >pin	0
 =		ptii a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ptii一	ptii丑	ptii丅	ptii下	ptii丏
+c	ptii一	ptii丑	ptii万	ptii丅	ptii下
 h					
 @uptime	316140
 >key	 
@@ -2260,12 +2260,12 @@ c	乂	乀	乃	丿	乄
 h	pglj	qdga	qqwa	ppim	uqwt
 >key	q	0	-	-0.19,-0.36,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		g q	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乼	丿乼	乄乼	乂乼	乃乼
-h	qdqf	ppqf	uqqf	pgqf	qqqf
+c	乀乼	丿乼	乃乼	乄乼	乂乼
+h	qdqf	ppqf	qqqf	uqqf	pgqf
 >key	v	0	-	-0.4,0.09,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		g qv	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿乼	乀乼	乄乼	乂乼	举乼
-h	ppqf	qdqf	uqqf	pgqf	dlqf
+c	乀乼	丿乼	乄乼	乃乼	乂乼
+h	qdqf	ppqf	uqqf	qqqf	pgqf
 pm	2-3
 @uptime	323600
 ?handback
@@ -2280,12 +2280,12 @@ c	p
 h	
 >key	b
 =		p b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p世	p丒	p丘	p丗	p专
+c	p世	p丒	p丘	p专	p丙
 h					
 @uptime	326120
 >key	c
 =		p b c	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p世东	p世丢	p世专	p世业	p丒东
+c	p世东	p世丢	p世专	p世业	p专东
 h					
 @uptime	326240
 >lookup
@@ -2388,21 +2388,21 @@ c	乄	乃	乆	久
 h	uqwt	qqwa	qu'h	ust'
 >key	w
 =		guo'w	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乄亭	乄京	乃亭	乄七	乃京
-h	uqbt	uqub	qqbt	uquc	qqub
+c	乃京	乄京	乃亭	乄亭	乃七
+h	qqub	uqub	qqbt	uqbt	qquc
 >key	o
 =		guo'wo	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乄亭	乄京	乃亭	乄七	乃京
-h	uqbt	uqub	qqbt	uquc	qqub
+c	乄京	乃京	乃亭	乄亭	乃七
+h	uqub	qqub	qqbt	uqbt	qquc
 @uptime	349350
 >unpin	1
 =		guo'wo	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乄亭	乄京	乃亭	乄七	乃京
-h	uqbt	uqub	qqbt	uquc	qqub
+c	乄京	乃京	乃亭	乄亭	乃七
+h	uqub	qqub	qqbt	uqbt	qquc
 @uptime	350550
 @at	1766399847265
 >pick	3
-=	乄七		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	乄亭		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	350590
 >bs
 =			0	0	0	0	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2426,7 +2426,7 @@ h
 @uptime	354880
 >key	g	0	-	0.22,-0.2,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		upp g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	upp乂	upp丿	upp乀	upp乄	upp举
+c	upp乂	upp乀	upp丿	upp乄	upp举
 h					
 @uptime	356080
 >select	4
@@ -2435,21 +2435,21 @@ h
 @at	1766416103227
 >key	b	0	-	-0.19,-0.22,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	丘	丗	专
-h	gnbg	gvfj	bnz'	pqlb	bsvb
+c	世	丒	丘	专	丙
+h	gnbg	gvfj	bnz'	bsvb	pdqa
 >key	q	0	-	0.43,-0.14,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		b q	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼	丒乼	专乼	丙乼	丗乼
-h	gnqf	gvqf	bsqf	pdqf	pqqf
+c	世乼	专乼	丒乼	丙乼	丗乼
+h	gnqf	bsqf	gvqf	pdqf	pqqf
 >key	d
 =		b q d	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼丯	世乼丰	世乼丵	世乼丶	世乼丬
-h	gqqn	gqpf	gqdr	gquc	gqub
+c	世乼丯	世乼丰	世乼丫	世乼临	世乼丵
+h	gqqn	gqpf	gqgw	gqbh	gqdr
 @uptime	360430
 >key	b	0	-	-0.41,0.4,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b q d b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼丰世	世乼丬世	世乼丰丒	世乼丰丘	世乼丯世
-h	gqpg	gqug	gqpg	gqpb	gqqg
+c	世乼丰世	世乼丬世	世乼临世	世乼丯世	世乼丶世
+h	gqpg	gqug	gqbg	gqqg	gqug
 @uptime	361630
 @uptime	361880
 ?ends	 
@@ -2457,46 +2457,46 @@ Q	1
 @uptime	362000
 >forget	1
 =		b q d b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼丰世	世乼丬世	世乼丰丒	世乼丰丘	世乼丯世
-h	gqpg	gqug	gqpg	gqpb	gqqg
+c	世乼丰世	世乼丬世	世乼临世	世乼丯世	世乼丶世
+h	gqpg	gqug	gqbg	gqqg	gqug
 @uptime	362350
 ?ends	1
 Q	1
 @uptime	363250
 >unpin	0
 =		b q d b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼丰世	世乼丬世	世乼丰丒	世乼丰丘	世乼丯世
-h	gqpg	gqug	gqpg	gqpb	gqqg
+c	世乼丰世	世乼丬世	世乼临世	世乼丯世	世乼丶世
+h	gqpg	gqug	gqbg	gqqg	gqug
 @uptime	363500
 @at	1766423650475
 >select	5
 =		b q d b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼丰世	世乼丬世	世乼丰丒	世乼丰丘	世乼丯世
-h	gqpg	gqug	gqpg	gqpb	gqqg
+c	世乼丰世	世乼丬世	世乼临世	世乼丯世	世乼丶世
+h	gqpg	gqug	gqbg	gqqg	gqug
 @uptime	363620
 >select	2
-=	世乼丰丒		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	世乼临世		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	363870
 >key	b	0	-	0.14,-0.07,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	丘	丗	专
-h	gnbg	gvfj	bnz'	pqlb	bsvb
+c	世	丒	丘	专	丙
+h	gnbg	gvfj	bnz'	bsvb	pdqa
 >key	g	0	-	0.05,-0.49,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		b g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乂	世丿	世乀	世乄	丒乂
-h	gnpg	gnpp	gnqd	gnuq	gvpg
+c	世乂	世乀	世丿	世乄	专乂
+h	gnpg	gnqd	gnpp	gnuq	bspg
 >key	b
 =		b g b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乀世	世丿世	世乀丒	世乀丘	世丿丒
-h	gqgn	gpgn	gqgv	gqbn	gpgv
+c	世乀世	世丿世	世乀丒	世乀丘	世乃世
+h	gqgn	gpgn	gqgv	gqbn	gqgn
 @uptime	364770
 >key	e
 =		b g b e	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乀世丼	世丿世丼	世乄世丼	世乀世丽	世乀丒丼
-h	gqgd	gpgd	gugd	gqgg	gqgd
+c	世乀世丼	世乀世丽	世丿世丼	世乀世丸	世丿世丽
+h	gqgd	gqgg	gpgd	gqgb	gpgg
 @uptime	365120
 >select	3
-=	世乀世丽		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	世乀世丸		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	365370
 >lookup
 =			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2592,8 +2592,8 @@ h	qfqq	gmmk
 @uptime	387710
 >key	g	0	-	-0.04,-0.54,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		q g	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乂	乼丿	乼乀	乼乄	乼举
-h	qfpg	qfpp	qfqd	qfuq	qfdl
+c	乼乂	乼乀	乼丿	乼乄	乼举
+h	qfpg	qfqd	qfpp	qfuq	qfdl
 >key	u
 =		q gu	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乼乄	乼乃	乼乆	乼久	乻乄
@@ -2630,11 +2630,11 @@ c	u乼	u乻
 h		
 >key	d
 =		u q d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乼丯	u乼丰	u乼丵	u乼丶	u乼丬
+c	u乼丯	u乼丰	u乼丫	u乼临	u乼丵
 h					
 >key	b	0	-	-0.24,-0.44,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		u q d b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乼丰世	u乼丬世	u乼丰丒	u乼丰丘	u乼丯世
+c	u乼丰世	u乼丬世	u乼临世	u乼丯世	u乼丶世
 h					
 @uptime	390250
 >key	,
@@ -2654,7 +2654,7 @@ c	p乼	p乻
 h		
 >key	b	0	-	0.27,-0.14,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		p qu b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼世	p乼丒	p乼丘	p乼丗	p乼专
+c	p乼世	p乼丒	p乼丘	p乼专	p乼丙
 h					
 @uptime	391400
 >lookup
@@ -2772,16 +2772,16 @@ h
 @at	1766540057511
 >key	g
 =		p c g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乂	p专乂	p丢丿	p丢乀	p专丿
+c	p丢乂	p丢乀	p专乂	p丢丿	p专乀
 h					
 >key	u
 =		p c gu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乄	p专乄	p丞乄	p丢乃	p丝乄
+c	p丢乄	p专乄	p丢乃	p专乃	p丞乄
 h					
 @uptime	407940
 >step	1
 =		p c gu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乄	p专乄	p丞乄	p丢乃	p丝乄
+c	p丢乄	p专乄	p丢乃	p专乃	p丞乄
 h					
 @uptime	408060
 ?why	3
@@ -2789,7 +2789,7 @@ Q	DICTIONARY	0	qp	pcgu		0	0
 @uptime	408410
 >key	o
 =		p c guo	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乄	p专乄	p丞乄	p丢乃	p丝乄
+c	p丢乄	p专乄	p丢乃	p专乃	p丞乄
 h					
 @uptime	408530
 >lookup
@@ -2922,16 +2922,16 @@ Q	0	0	1	1
 =			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	bdul	qunu	pryf	pdmv	q'q'
+c	乓	乑	乗	乌	乎
+h	bdul	qunu	pryf	q'q'	pdmv
 >key	i
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乎	乌	乖
-h	bdul	qunu	pdmv	q'q'	pnjl
+c	乓	乑	乌	乎	乖
+h	bdul	qunu	q'q'	pdmv	pnjl
 >key	a
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乎	乌	乓	乑	乍
-h	pdmv	q'q'	bdul	qunu	ucld
+c	乌	乎	乓	乑	乍
+h	q'q'	pdmv	bdul	qunu	ucld
 @uptime	446940
 >raw
 =	jia		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -2951,16 +2951,16 @@ c	pup
 h	
 >key	b
 =		pup b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pup世	pup丒	pup丘	pup丗	pup专
+c	pup世	pup丒	pup丘	pup专	pup丙
 h					
 @uptime	447100
 ?reread
 =		pup b	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	pup世	pup丒	pup丘	pup丗	pup专
+c	pup世	pup丒	pup丘	pup专	pup丙
 @uptime	447140
 >unpin	0
 =		pup b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pup世	pup丒	pup丘	pup丗	pup专
+c	pup世	pup丒	pup丘	pup专	pup丙
 h					
 @uptime	447180
 >key	a
@@ -2970,7 +2970,7 @@ h
 @uptime	447220
 >key	a
 =		pup ba a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pup世丑	pup世一	pup世丅	pup世下	pup世丏
+c	pup世丑	pup世一	pup世万	pup世丅	pup世下
 h					
 @uptime	448120
 >pick	1
@@ -2978,47 +2978,47 @@ h
 @uptime	452120
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丵	丬
-h	qnu'	uchf	pfgr	drra	ubtl
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	g	0	-	-0.29,-0.34,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		d g	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰乂	丬乂	丰丿	丯乂	丰乀
-h	pfpg	ubpg	pfpp	qnpg	pfqd
+c	丰乂	丰乀	丬乂	丰丿	临乂
+h	pfpg	pfqd	ubpg	pfpp	bhpg
 @uptime	452370
 @at	1766702250242
 >key	b	0	-	-0.39,0.53,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		d g b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰乀世	丰丿世	丬乀世	丰乀丒	丰乀丘
-h	pqgn	ppgn	uqgn	pqgv	pqbn
+c	丰乀世	丬乀世	临乀世	丯乀世	丰丿世
+h	pqgn	uqgn	bqgn	qqgn	ppgn
 >key	u	0	-	0.31,-0.46,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		d g bu	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰乀丙	丰丿丙	丬乀丙	丬丿丙	丯乀丙
-h	pqpd	pppd	uqpd	uppd	qqpd
+c	丰乀丙	丬乀丙	临乀丙	丯乀丙	丰丿丙
+h	pqpd	uqpd	bqpd	qqpd	pppd
 @uptime	453270
 ?why	4
 Q	DICTIONARY	0	qp	dgbu		0	0
 @uptime	457270
 >select	2
-=	丬乀丙		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	临乀丙		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	458170
 >bs
 =			0	0	0	0	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	458210
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	c	0	-	0.34,-0.11,36.0,48.0|d,-0.5,-1.0,1.0,1.0|f,0.5,-1.0,1.0,1.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0
 =		d c	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰东	丬东	丰丢	丯东	丶东
-h	pfbr	ubbr	pfgw	qnbr	ucbr
+c	丰东	丬东	临东	丰丢	丯东
+h	pfbr	ubbr	bhbr	pfgw	qnbr
 >key	u
 =		d cu	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯cu	丰cu	丶cu	丬cu	丫cu
+c	丯cu	丰cu	丫cu	临cu	丶cu
 h					
 >key	g	0	-	-0.35,-0.27,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		d cu g	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯cu乂	丰cu乂	丯cu丿	丶cu乂	丰cu丿
+c	丯cu乂	丰cu乂	丯cu乀	丫cu乂	临cu乂
 h					
 @uptime	459410
 ?offers	0
@@ -3026,12 +3026,12 @@ Q
 @uptime	459760
 >cursor	0
 =		d cu g	0	0	1	1	0	27	0	1		0	0	0	1	0	-1	0	0
-c	丯cu乂	丰cu乂	丯cu丿	丶cu乂	丰cu丿
+c	丯cu乂	丰cu乂	丯cu乀	丫cu乂	临cu乂
 h					
 @uptime	459800
 >key	n
 =		n d cu g	0	0	1	1	0	13	0	1		0	0	1	1	0	-1	0	0
-c	乴丯cu乂	乴丰cu乂	乴丯cu丿	乴丶cu乂	乴丰cu丿
+c	乴丯cu乂	乴丰cu乂	乴丯cu乀	乴丫cu乂	乴临cu乂
 h					
 @uptime	460700
 ?ends	1
@@ -3039,32 +3039,32 @@ Q	1
 @uptime	460740
 >key	u
 =		n u d cu g	0	0	1	1	0	10	0	1		0	0	3	1	0	-1	0	0
-c	乭u丯cu乂	乭u丰cu乂	乭u丯cu丿	乭u丶cu乂	乭u丰cu丿
+c	乭u丯cu乂	乭u丰cu乂	乭u丯cu乀	乭u丫cu乂	乭u临cu乂
 h					
 @uptime	460990
 >pin	2
 =		n u d cu g	0	0	1	1	0	10	0	1		0	0	3	1	0	-1	0	0
-c	乭u丯cu乂	乭u丰cu乂	乭u丯cu丿	乭u丶cu乂	乭u丰cu丿
+c	乭u丯cu乂	乭u丰cu乂	乭u丯cu乀	乭u丫cu乂	乭u临cu乂
 h					
 @uptime	461340
 >key	'
 =		n u'd cu g	0	0	1	1	0	10	0	1		0	0	4	1	0	-1	0	0
-c	乭u丯cu乂	乭u丰cu乂	乭u丯cu丿	乭u丶cu乂	乭u丰cu丿
+c	乭u丯cu乂	乭u丰cu乂	乭u丯cu乀	乭u丫cu乂	乭u临cu乂
 h					
 @uptime	461460
 >key	i
 =		n ui d cu g	0	0	1	1	0	10	0	1		0	0	4	1	0	-1	0	0
-c	乭ui丯cu乂	乭ui丰cu乂	乭ui丯cu丿	乭ui丶cu乂	乭ui丰cu丿
+c	乭ui丯cu乂	乭ui丰cu乂	乭ui丯cu乀	乭ui丫cu乂	乭ui临cu乂
 h					
 @uptime	461810
 >prev
 =		n ui d cu g	0	0	1	1	0	10	0	1		0	0	4	1	0	-1	0	0
-c	乭ui丯cu乂	乭ui丰cu乂	乭ui丯cu丿	乭ui丶cu乂	乭ui丰cu丿
+c	乭ui丯cu乂	乭ui丰cu乂	乭ui丯cu乀	乭ui丫cu乂	乭ui临cu乂
 h					
 @uptime	462710
 @at	1766722053009
 >pick	3
-=	乭ui丶cu乂		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	乭ui丫cu乂		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	462750
 >context	pbc万龝亥龚  乄upp举世乼丰丒世乀世丽乗之乃互丆二 乼gupiu乼丰世, 乖乧且乼f乼k2pcgu丳二龉东乊jiapup世一丬乀乭ui丶cu乂	h
 =			0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
@@ -3094,41 +3094,41 @@ h
 @uptime	463360
 >key	d	0	-	-0.01,-0.11,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		pu d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pu丯	pu丰	pu丵	pu丶	pu丬
+c	pu丯	pu丰	pu丫	pu临	pu丵
 h					
 @uptime	464260
 >key	p	0	-	-0.23,-0.24,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		pu d p	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pu丯p	pu丰p	pu丶p	pu丬p	pu丫p
+c	pu丯p	pu丰p	pu丫p	pu临p	pu丶p
 h					
 @uptime	465160
 >select	2
-=	pu丶p		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	pu丫p		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	465200
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	s	0	-	0.15,-0.54,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
-=		d s	0	0	1	1	0	28	0	1		0	0	-1	1	0	-1	0	0
-c	丵亃	丰亃	丳于	丰于	丰二
-h	drql	pfql	pvpn	pfpn	pfbw
+=		d s	0	0	1	1	0	29	0	1		0	0	-1	1	0	-1	0	0
+c	丵亃	丰于	丰亃	丬于	丰予
+h	drql	pfpn	pfql	ubpn	pfbs
 >key	r	0	-	0.05,0.26,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		d s r	0	0	1	1	0	30	0	1		0	0	-1	1	0	-1	0	0
-c	丵亃乽	丵亃亁	丰二乽	丵亃乿	丰二亁
-h	dqdn	dqdn	pbdn	dqgq	pbdn
+c	丵亃乽	丵亃亁	丵亃乿	丰二乽	丰二亁
+h	dqdn	dqdn	dqgq	pbdn	pbdn
 >key	t
 =		d s r t	0	0	1	1	0	30	0	1		0	0	-1	1	0	-1	0	0
-c	丵亃乿亦	丵亃乿交	丰二乿亦	丵亃业亦	丵亃亁亦
-h	dqgb	dqgb	pbgb	dqgb	dqdb
+c	丵亃乿亦	丰二乿亦	丵亃乿交	丰于乿亦	丰亅乿亦
+h	dqgb	pbgb	dqgb	ppgb	pqgb
 @uptime	469200
 >key	n
 =		d s r t n	0	0	1	1	0	30	0	1		0	0	-1	1	0	-1	0	0
-c	丵亃乿亦乴	丵亃乿亦乲	丰二乿亦乴	丵亃业亦乴	丵亃亁亦乴
-h	dqgp	dqgp	pbgp	dqgp	dqdp
+c	丵亃乿亦乴	丵亃乿亦乭	丵亃乿亦乲	丰二乿亦乴	丰于乿亦乴
+h	dqgp	dqgq	dqgp	pbgp	ppgp
 @uptime	470100
 >select	1
-=	丵亃乿亦乲		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	丵亃乿亦乭		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	470140
 ?heldback	両事
 @uptime	470180
@@ -3150,18 +3150,18 @@ c	ppi
 h	
 >key	m
 =		ppi m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ppi下	ppi乨	ppi乧	ppi乥	ppi书
+c	ppi乧	ppi下	ppi乨	ppi乥	ppi书
 h					
 @uptime	474300
 >select	5
 =		ppi m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ppi下	ppi乨	ppi乧	ppi乥	ppi书
+c	ppi乧	ppi下	ppi乨	ppi乥	ppi书
 h					
 @uptime	478300
 @at	1766763500084
 >prev
 =		ppi m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ppi下	ppi乨	ppi乧	ppi乥	ppi书
+c	ppi乧	ppi下	ppi乨	ppi乥	ppi书
 h					
 @uptime	478340
 >key	u
@@ -3197,12 +3197,12 @@ h	pglj	qdga	qqwa	ppim	uqwt
 @uptime	488110
 >key	n
 =		g n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乴	丿乴	乀乲	乀乭	丿乲
-h	qdpv	pppv	qdpd	qdqu	pppd
+c	乀乴	乀乭	丿乴	丿乭	乀乲
+h	qdpv	qdqu	pppv	ppqu	qdpd
 @uptime	492110
 @at	1766869277280
 >select	3
-=	乀乭		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
+=	丿乭		0	0	0	1	0	0	0	0	;'	0	0	-1	0	0	-1	0	0
 @uptime	496110
 @at	1766902611121
 >key	.
@@ -3210,16 +3210,16 @@ h	qdpv	pppv	qdpd	qdqu	pppd
 @uptime	496150
 >key	d	0	-	0.35,0.32,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	c	0	-	0.14,-0.31,36.0,48.0|d,-0.5,-1.0,1.0,1.0|f,0.5,-1.0,1.0,1.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0
 =		d c	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰东	丬东	丰丢	丯东	丶东
-h	pfbr	ubbr	pfgw	qnbr	ucbr
+c	丰东	丬东	临东	丰丢	丯东
+h	pfbr	ubbr	bhbr	pfgw	qnbr
 >key	'	0	-	0.15,-0.35,36.0,48.0|[,-0.25,-1.0,1.0,1.0|;,-1.0,0.0,1.0,1.0|/,-0.5,1.0,1.0,1.0
 =		d c'	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰东	丬东	丰丢	丯东	丶东
-h	pfbr	ubbr	pfgw	qnbr	ucbr
+c	丰东	丬东	临东	丰丢	丯东
+h	pfbr	ubbr	bhbr	pfgw	qnbr
 @uptime	500150
 @uptime	504150
 ?offers	2
@@ -3227,27 +3227,27 @@ Q
 @uptime	508150
 >bs
 =		d c	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰东	丬东	丰丢	丯东	丶东
-h	pfbr	ubbr	pfgw	qnbr	ucbr
+c	丰东	丬东	临东	丰丢	丯东
+h	pfbr	ubbr	bhbr	pfgw	qnbr
 @uptime	508400
 @at	1766920992927
 >pin	0
 =		d c	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰东	丬东	丰丢	丯东	丶东
-h	pfbr	ubbr	pfgw	qnbr	ucbr
+c	丰东	丬东	临东	丰丢	丯东
+h	pfbr	ubbr	bhbr	pfgw	qnbr
 @uptime	509300
 >key	e
 =		d ce	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯ce	丰ce	丶ce	丬ce	丫ce
+c	丯ce	丰ce	丫ce	临ce	丶ce
 h					
 @uptime	513300
 ?reread
 =		d ce	0	0	1	1	0	27	0	1		0	0	-1	0	0	-1	0	0
-c	丯ce	丰ce	丶ce	丬ce	丫ce
+c	丯ce	丰ce	丫ce	临ce	丶ce
 @uptime	513340
 >forget	4
 =		d ce	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯ce	丰ce	丶ce	丬ce	丫ce
+c	丯ce	丰ce	丫ce	临ce	丶ce
 h					
 ?saved
 Q	
@@ -3347,8 +3347,8 @@ h			u
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	z
 =		z	0	0	1	1	0	19	0	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	bbuo	unft	ucat	dpyy	gdsu
+c	仇	仈	丐	仁	仆
+h	bbuo	unft	gdsu	pqbe	ucat
 >key	i
 =		zi	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	𠜎	仉	介	今
@@ -3359,36 +3359,36 @@ c	𠜎	仉	介	今
 h	dpyy	utpa	brut	bthy
 >key	z
 =		zi'z	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	𠜎仇	𠜎仈	𠜎仆	𠜎𠜎	𠜎丐
-h	dpbb	dpun	dpuc	dpdp	dpgd
+c	𠜎仇	𠜎仈	𠜎丐	𠜎仁	𠜎仆
+h	dpbb	dpun	dpgd	dppq	dpuc
 >key	i
 =		zi'zi	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	𠜎𠜎	介𠜎	𠜎仉	𠜎介	仉𠜎
-h	dpdp	brdp	dput	dpbr	utdp
+c	𠜎𠜎	介𠜎	𠜎仉	𠜎介	𠜎今
+h	dpdp	brdp	dput	dpbr	dpbt
 @uptime	535200
 >key	;
 =	𠜎𠜎		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	536400
 >key	d	0	-	0.46,0.35,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 >key	b
 =		d b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世	丬世	丰丒	丰丘	丯世
-h	pfgn	ubgn	pfgv	pfbn	qngn
+c	丰世	丬世	临世	丯世	丶世
+h	pfgn	ubgn	bhgn	qngn	ucgn
 >key	p	0	-	0.22,-0.06,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		d b p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世p	丬世p	丰丒p	丯世p	丶世p
+c	丰世p	丬世p	临世p	丯世p	丶世p
 h					
 >key	b	0	-	-0.54,0.01,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		d b p b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世p世	丬世p世	丰丒p世	丰世p丒	丰世p丘
+c	丰世p世	丬世p世	临世p世	丯世p世	丶世p世
 h					
 @uptime	536650
 >unpin	2
 =		d b p b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世p世	丬世p世	丰丒p世	丰世p丒	丰世p丘
+c	丰世p世	丬世p世	临世p世	丯世p世	丶世p世
 h					
 @uptime	536900
 >raw
@@ -3401,20 +3401,20 @@ h
 @uptime	538050
 >key	g	0	-	0.15,0.0,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		u g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乂	u丿	u乀	u乄	u举
+c	u乂	u乀	u丿	u乄	u举
 h					
 >key	v
 =		u g v	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丿v	u乀v	u乄v	u举v	u乂v
+c	u乀v	u丿v	u乄v	u举v	u乂v
 h					
 >key	b	0	-	-0.25,0.22,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		u g v b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丿v世	u乀v世	u丿v丒	u丿v丘	u乀v丒
+c	u乀v世	u丿v世	u乀v丒	u乀v丘	u乄v世
 h					
 @uptime	538400
 >unpin	1
 =		u g v b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丿v世	u乀v世	u丿v丒	u丿v丘	u乀v丒
+c	u乀v世	u丿v世	u乀v丒	u乀v丘	u乄v世
 h					
 @uptime	538440
 ?why	0
@@ -3434,25 +3434,25 @@ c	乼	乻
 h	qfqq	gmmk
 >key	d	0	-	0.13,-0.22,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		qu d	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丯	乼丰	乼丵	乼丶	乼丬
-h	qfqn	qfpf	qfdr	qfuc	qfub
+c	乼丯	乼丰	乼丫	乼临	乼丵
+h	qfqn	qfpf	qfgw	qfbh	qfdr
 >key	t
 =		qu d t	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丰亦	乼丬亦	乼丰交	乼丯亦	乼丶亦
-h	qpbt	qubt	qpbs	qqbt	qubt
+c	乼丰亦	乼丬亦	乼临亦	乼丯亦	乼丶亦
+h	qpbt	qubt	qbbt	qqbt	qubt
 @uptime	539460
 ?why	3
 Q	-
 @uptime	539710
 >key	n
 =		qu d t n	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丰亦乴	乼丬亦乴	乼丯亦乴	乼丶亦乴	乼丰亦乲
-h	qpbp	qubp	qqbp	qubp	qpbp
+c	乼丰亦乭	乼丰亦乴	乼丬亦乭	乼丬亦乴	乼临亦乭
+h	qpbq	qpbp	qubq	qubp	qbbq
 @uptime	540910
 >pin	3
 =		qu d t n	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丰亦乴	乼丬亦乴	乼丯亦乴	乼丶亦乴	乼丰亦乲
-h	qpbp	qubp	qqbp	qubp	qpbp
+c	乼丰亦乭	乼丰亦乴	乼丬亦乭	乼丬亦乴	乼临亦乭
+h	qpbq	qpbp	qubq	qubp	qbbq
 @uptime	541810
 @at	1767000029077
 ?handback
@@ -3495,22 +3495,22 @@ h
 @uptime	548450
 >key	e
 =		pa e	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pa丼	pa丽	pa丸	pa主	pa为
+c	pa丼	pa丽	pa丸	pa为	pa主
 h					
 @uptime	549650
 @at	1767058598482
 >next
 =		pa e	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pa丼	pa丽	pa丸	pa主	pa为
+c	pa丼	pa丽	pa丸	pa为	pa主
 h					
 @uptime	550850
 >key	u
 =		pa e u	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pa丼u	pa丽u	pa丸u	pa主u	pa为u
+c	pa丼u	pa丽u	pa丸u	pa为u	pa主u
 h					
 @uptime	551750
 >select	3
-=	pa主u		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	pa为u		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	552650
 >key	p
 =		p	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -3549,12 +3549,12 @@ c	乼p	乻p	乼	乻
 h			qfqq	gmmk
 >key	d
 =		q p d	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丯	乼p丰	乼p丵	乼p丶	乼p丬
+c	乼p丯	乼p丰	乼p丫	乼p临	乼p丵
 h					
 @uptime	554430
 >key	b	0	-	-0.38,0.36,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		q p d b	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丰世	乼p丬世	乼p丰丒	乼p丰丘	乼p丯世
+c	乼p丰世	乼p丬世	乼p临世	乼p丯世	乼p丶世
 h					
 @uptime	554550
 @at	1767102313785
@@ -3563,12 +3563,12 @@ Q	-
 @uptime	555450
 >step	max
 =		q p d b	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丰世	乼p丬世	乼p丰丒	乼p丰丘	乼p丯世
+c	乼p丰世	乼p丬世	乼p临世	乼p丯世	乼p丶世
 h					
 @uptime	555700
 >key	u
 =		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丰丙	乼p丧丗	乼p丬丙	乼p丯丙	乼p丰丗
+c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
 h					
 @uptime	556050
 @at	1767128488924
@@ -3580,39 +3580,39 @@ Q	1
 @uptime	556750
 >select	5
 =		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丰丙	乼p丧丗	乼p丬丙	乼p丯丙	乼p丰丗
+c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
 h					
 @uptime	557650
 ?reread
 =		q p d bu	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼p丰丙	乼p丧丗	乼p丬丙	乼p丯丙	乼p丰丗
+c	乼p丰丙	乼p丬丙	乼p临丙	乼p丧丗	乼p丯丙
 @uptime	558850
 ?why	2
 Q	-
 @uptime	559200
 >bs
 =		q p d b	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丰世	乼p丬世	乼p丰丒	乼p丰丘	乼p丯世
+c	乼p丰世	乼p丬世	乼p临世	乼p丯世	乼p丶世
 h					
 @uptime	560400
 >key	i
 =		q p d bi	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丯bi	乼p丰bi	乼p丶bi	乼p丬bi	乼p丫bi
+c	乼p丯bi	乼p丰bi	乼p丫bi	乼p临bi	乼p丶bi
 h					
 @uptime	560750
 @at	1767141592231
 >key	v	0	-	0.47,-0.27,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丯biv	乼p丰biv	乼p丶biv	乼p丬biv	乼p丫biv
+c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
 h					
 @uptime	561650
 ?reread
 =		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乼p丯biv	乼p丰biv	乼p丶biv	乼p丬biv	乼p丫biv
+c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
 @uptime	562000
 >prev
 =		q p d biv	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼p丯biv	乼p丰biv	乼p丶biv	乼p丬biv	乼p丫biv
+c	乼p丯biv	乼p丰biv	乼p丫biv	乼p临biv	乼p丶biv
 h					
 @uptime	563200
 >raw
@@ -3631,30 +3631,30 @@ c	p
 h	
 >key	j	0	-	0.44,0.08,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		p'j	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乓	p乑	p乗	p乎	p乌
+c	p乓	p乑	p乗	p乌	p乎
 h					
 >key	g
 =		p'j g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乓乂	p乑乂	p乓丿	p乓乀	p乑丿
+c	p乓乂	p乓乀	p乑乂	p乓丿	p乑乀
 h					
 @uptime	565650
 >key	e
 =		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乓乀	p乑乀	p乓丿	p乑丿	p乎乀
+c	p乓乀	p乑乀	p乌乀	p乓丿	p乑丿
 h					
 @uptime	566850
 >prev
 =		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乓乀	p乑乀	p乓丿	p乑丿	p乎乀
+c	p乓乀	p乑乀	p乌乀	p乓丿	p乑丿
 h					
 @uptime	567100
 @at	1767165529017
 ?reread
 =		p'j ge	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	p乓乀	p乑乀	p乓丿	p乑丿	p乎乀
+c	p乓乀	p乑乀	p乌乀	p乓丿	p乑丿
 @uptime	568300
 >select	2
-=	p乓丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p乌乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	568340
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4066,7 +4066,7 @@ h
 @at	1767627614094
 >key	m	0	-	0.05,0.25,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		u m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u下	u乨	u乧	u乥	u书
+c	u乧	u下	u乨	u乥	u书
 h					
 >key	t
 =		u m t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
@@ -4074,12 +4074,12 @@ c	u乪产	u乨亦	u下亦	u乨交	u下交
 h					
 >key	u	0	-	-0.11,-0.4,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		u m tu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u下tu	u乨tu	u书tu	u乧tu	u乪tu
+c	u下tu	u乨tu	u乧tu	u书tu	u乪tu
 h					
 @uptime	634160
 >block	2
 =		u m tu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u下tu	u乨tu	u书tu	u乧tu	u乪tu
+c	u下tu	u乨tu	u乧tu	u书tu	u乪tu
 h					
 @uptime	634280
 >key	2
@@ -4091,8 +4091,8 @@ h
 @at	1767638320886
 >key	g	0	-	-0.28,-0.17,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 @uptime	639830
 >key	u	0	-	0.07,0.12,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		gu	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
@@ -4101,7 +4101,7 @@ h	uqwt	qqwa	qu'h	ust'
 @uptime	640730
 >key	b	0	-	0.46,-0.07,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		gu b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu世	gu丒	gu丘	gu丗	gu专
+c	gu世	gu丒	gu丘	gu专	gu丙
 h					
 @uptime	640980
 >key	p	0	-	0.42,0.48,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
@@ -4116,49 +4116,49 @@ h
 @uptime	641680
 >key	g
 =		gu b p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu世p乂	gu丒p乂	gu世p丿	gu世p乀	gu丒p丿
+c	gu世p乂	gu世p乀	gu世p丿	gu丒p乂	gu丒p乀
 h					
 @uptime	641930
 >key	e
 =		gu b p ge	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu世p乀	gu世p丿	gu丒p乀	gu丒p丿	gu专p乀
+c	gu世p乀	gu世p丿	gu丒p乀	gu专p乀	gu丙p乀
 h					
 @uptime	642830
 >key	g
 =		gu b p ge g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu世p乀乂	gu丒p乀乂	gu世p乀丿	gu世p乀乀	gu世p丿乂
+c	gu世p乀乂	gu世p乀乀	gu世p乀丿	gu丒p乀乂	gu丒p乀乀
 h					
 @uptime	643180
 >cursor	2
 =		gu b p ge g	0	0	0	1	0	5	0	1		0	0	2	1	0	-1	0	0
-c	gu世p乀乂	gu丒p乀乂	gu世p乀丿	gu世p乀乀	gu世p丿乂
+c	gu世p乀乂	gu世p乀乀	gu世p乀丿	gu丒p乀乂	gu丒p乀乀
 h					
 @uptime	643430
 >key	u
 =		guu b p ge g	0	0	0	1	0	5	0	1		0	0	3	1	0	-1	0	0
-c	guu世p乀乂	guu丒p乀乂	guu世p乀丿	guu世p乀乀	guu世p丿乂
+c	guu世p乀乂	guu世p乀乀	guu世p乀丿	guu丒p乀乂	guu丒p乀乀
 h					
 @uptime	644330
 >key	l
 =		guu l b p ge g	0	0	0	1	0	5	0	1		0	0	5	1	0	-1	0	0
-c	guu世世p乀乂	guu世丒p乀乂	guu世世p乀丿	guu世世p乀乀	guu世世p丿乂
+c	guu世世p乀乂	guu世世p乀乀	guu世世p乀丿	guu世丒p乀乂	guu世丒p乀乀
 h					
 @uptime	645230
 @at	1767653777034
 >prev
 =		guu l b p ge g	0	0	0	1	0	5	0	1		0	0	5	1	0	-1	0	0
-c	guu世世p乀乂	guu世丒p乀乂	guu世世p乀丿	guu世世p乀乀	guu世世p丿乂
+c	guu世世p乀乂	guu世世p乀乀	guu世世p乀丿	guu世丒p乀乂	guu世丒p乀乀
 h					
 @uptime	646130
 @at	1767678588882
 >key	g
 =		guu l g b p ge g	0	0	0	1	0	5	0	1		0	0	7	1	0	-1	0	0
-c	guu世乀世p乀乂	guu世丿世p乀乂	guu世乀丒p乀乂	guu世乀世p乀丿	guu世丿丒p乀乂
+c	guu世乀世p乀乂	guu世乀世p乀乀	guu世乀世p乀丿	guu世丿世p乀乂	guu世乀丒p乀乂
 h					
 @uptime	647330
 ?reread
 =		guu l g b p ge g	0	0	0	1	0	5	0	1		0	0	7	0	0	-1	0	0
-c	guu世乀世p乀乂	guu世丿世p乀乂	guu世乀丒p乀乂	guu世乀世p乀丿	guu世丿丒p乀乂
+c	guu世乀世p乀乂	guu世乀世p乀乀	guu世乀世p乀丿	guu世丿世p乀乂	guu世乀丒p乀乂
 @uptime	647450
 >context	両乏亠k'亠 𠜎𠜎;dbpbugvbpa主up丞乼qpdbiv p乓丿zi丞, 乱乧亠丗乽乙之乱亹c亓f 乃乤京亦乫予乭三乎仂uqpq乲仆pu下tu2	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4190,13 +4190,13 @@ h
 @uptime	653050
 >key	g	0	-	-0.2,-0.31,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		uluf g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	uluf乂	uluf丿	uluf乀	uluf乄	uluf举
+c	uluf乂	uluf乀	uluf丿	uluf乄	uluf举
 h					
 @uptime	653170
 @at	1767734476898
 >forget	0
 =		uluf g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	uluf乂	uluf丿	uluf乀	uluf乄	uluf举
+c	uluf乂	uluf乀	uluf丿	uluf乄	uluf举
 h					
 @uptime	653210
 @at	1767741028474
@@ -4205,8 +4205,8 @@ h
 @uptime	654110
 >key	g
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 @uptime	658110
 >key	u
 =		gu	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
@@ -4215,7 +4215,7 @@ h	uqwt	qqwa	qu'h	ust'
 @uptime	659010
 >key	b
 =		gu b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	gu世	gu丒	gu丘	gu丗	gu专
+c	gu世	gu丒	gu丘	gu专	gu丙
 h					
 >key	u	0	-	0.23,-0.16,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		gu bu	0	0	0	1	0	3	0	1		0	0	-1	1	0	-1	0	0
@@ -4266,15 +4266,15 @@ c	p
 h	
 >key	g	0	-	-0.01,-0.38,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乂	p丿	p乀	p乄	p举
+c	p乂	p乀	p丿	p乄	p举
 h					
 >key	b	0	-	0.47,-0.06,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		p g b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀世	p丿世	p乀丒	p乀丘	p丿丒
+c	p乀世	p丿世	p乀丒	p乀丘	p乃世
 h					
 >key	u	0	-	-0.49,0.24,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		p g bu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀丙	p丿丙	p乀丗	p丿丗	p乄丙
+c	p乀丙	p丿丙	p乀丗	p乃丙	p乄丙
 h					
 @uptime	666550
 @at	1767791169628
@@ -4297,13 +4297,13 @@ c	pcu
 h	
 >key	s	0	-	-0.45,-0.27,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		pcu s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pcu亃	pcu于	pcu二	pcu丅	pcu予
+c	pcu于	pcu亃	pcu予	pcu二	pcu丅
 h					
 @uptime	670830
 @at	1767828303323
 ?reread
 =		pcu s	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	pcu亃	pcu于	pcu二	pcu丅	pcu予
+c	pcu于	pcu亃	pcu予	pcu二	pcu丅
 ?saved
 Q	
 ?state
@@ -4324,21 +4324,21 @@ c	u
 h	
 >key	g	0	-	0.46,0.55,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		u g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乂	u丿	u乀	u乄	u举
+c	u乂	u乀	u丿	u乄	u举
 h					
 >key	v	0	-	-0.03,-0.11,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		u g v	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丿v	u乀v	u乄v	u举v	u乂v
+c	u乀v	u丿v	u乄v	u举v	u乂v
 h					
 >key	b	0	-	-0.15,0.12,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		u g v b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丿v世	u乀v世	u丿v丒	u丿v丘	u乀v丒
+c	u乀v世	u丿v世	u乀v丒	u乀v丘	u乄v世
 h					
 @uptime	671430
 @uptime	671470
 >key	g	0	-	0.2,0.19,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		u g v b g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丿v世乂	u乀v世乂	u丿v世丿	u乀v世丿	u丿v世乀
+c	u乀v世乂	u乀v世乀	u丿v世乂	u乀v世丿	u丿v世乀
 h					
 @uptime	671590
 >select	4
@@ -4346,12 +4346,12 @@ h
 @uptime	671630
 >key	j	0	-	0.32,0.28,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	bdul	qunu	pryf	pdmv	q'q'
+c	乓	乑	乗	乌	乎
+h	bdul	qunu	pryf	q'q'	pdmv
 >key	e
 =		j e	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
-c	乓丼	乑丼	乔丽	乓丽	乓丸
-h	bddn	qudn	pdgt	bdgt	bdbh
+c	乓丼	乑丼	乔丽	乓丽	乑丽
+h	bddn	qudn	pdgt	bdgt	qugt
 @uptime	671980
 >context	u丿v世乀	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4470,11 +4470,11 @@ c	pv
 h	
 >key	y	0	-	0.19,0.09,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		pv y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv丑	pv亽	pv人	pv丆	pv亻
+c	pv丑	pv亽	pv人	pv亻	pv丆
 h					
 >key	w
 =		pv y w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv丑亭	pv丑京	pv亽亭	pv亽京	pv丑七
+c	pv丑京	pv亽京	pv丑亭	pv亽亭	pv丑七
 h					
 @uptime	690830
 >raw
@@ -4490,27 +4490,27 @@ c	乼乚	乼世	乼丒	乼乛	乼习
 h	qfbh	qfgn	qfgv	qfq'	qfgq
 >key	b	0	-	-0.36,-0.05,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		q l b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼乚世	乼乚丒	乼乚丘	乼乚丗	乼乚专
-h	qbgn	qbgv	qbbn	qbpq	qbbs
+c	乼乚世	乼乚丒	乼乚丘	乼乚专	乼世世
+h	qbgn	qbgv	qbbn	qbbs	qggn
 >key	t
 =		q l b t	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼乚世亦	乼乚世交	乼乚丒亦	乼乚专亦	乼乚丒交
-h	qbgb	qbgb	qbgb	qbbb	qbgb
+c	乼乚世亦	乼乚世交	乼世世亦	乼乚专亦	乼乚丒亦
+h	qbgb	qbgb	qggb	qbbb	qbgb
 @uptime	695080
 >prev
 =		q l b t	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼乚世亦	乼乚世交	乼乚丒亦	乼乚专亦	乼乚丒交
-h	qbgb	qbgb	qbgb	qbbb	qbgb
+c	乼乚世亦	乼乚世交	乼世世亦	乼乚专亦	乼乚丒亦
+h	qbgb	qbgb	qggb	qbbb	qbgb
 @uptime	695200
 >key	q	0	-	-0.17,0.53,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		q l b t q	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼乚世亦乼	乼乚丒亦乼	乼乚专亦乼	乼世世亦乼	乼乚丙亦乼
-h	qbgq	qbgq	qbbq	qggq	qbpq
+c	乼乚世亦乼	乼世世亦乼	乼乚专亦乼	乼乚丒亦乼	乼乚丙亦乼
+h	qbgq	qggq	qbbq	qbgq	qbpq
 @uptime	695240
 >forget	1
 =		q l b t q	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乼乚世亦乼	乼乚丒亦乼	乼乚专亦乼	乼世世亦乼	乼乚丙亦乼
-h	qbgq	qbgq	qbbq	qggq	qbpq
+c	乼乚世亦乼	乼世世亦乼	乼乚专亦乼	乼乚丒亦乼	乼乚丙亦乼
+h	qbgq	qggq	qbbq	qbgq	qbpq
 @uptime	699240
 >select	2
 =	乼乚专亦乼		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5696,17 +5696,17 @@ c	p乼	p乻
 h		
 >key	n	0	-	-0.26,-0.28,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		p q n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼乴	p乼乲	p乼乭	p乼买	p乼乮
+c	p乼乴	p乼乭	p乼乲	p乼买	p乼乮
 h					
 >key	s	0	-	-0.26,0.33,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		p q n s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼乴亃	p乼乴于	p乼乴二	p乼乴丅	p乼乴予
+c	p乼乴于	p乼乴亃	p乼乴予	p乼乴二	p乼乴丅
 h					
 @uptime	890840
 @at	1768619518100
 >key	a
 =		p q n sa	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼乴sa	p乼乭sa	p乼买sa	p乼乮sa	p乻乴sa
+c	p乼乴sa	p乼乭sa	p乼买sa	p乼乮sa	p乼乳sa
 h					
 @uptime	892040
 ?offers	0
@@ -5714,7 +5714,7 @@ Q
 @uptime	892390
 ?cand	3	7
 Q	p乼乮sa		
-Q	p乻乴sa		
+Q	p乼乳sa		
 @uptime	893590
 >key	,
 =	p乼乴sa		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5723,31 +5723,31 @@ Q	p乻乴sa
 @uptime	895990
 >key	b
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 >key	t	0	-	0.2,0.42,36.0,48.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.75,1.0,1.0,1.0|g,0.25,1.0,1.0,1.0
 =		b t	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世亦	世交	丒亦	专亦	丒交
-h	gnbt	gnbs	gvbt	bsbt	gvbs
+c	世亦	世交	专亦	丒亦	世亩
+h	gnbt	gnbs	bsbt	gvbt	gnqw
 >key	g	0	-	0.27,-0.51,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		b t g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世亦乂	世亦丿	世亦乀	世亦乄	丒亦乂
-h	gbpg	gbpp	gbqd	gbuq	gbpg
+c	世亦乂	世亦乀	世亦丿	世亦乄	专亦乂
+h	gbpg	gbqd	gbpp	gbuq	bbpg
 @uptime	896240
 >key	b	0	-	0.07,-0.06,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b t g b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世亦乀世	世亦丿世	世亦乀丒	世亦乀丘	世亦丿丒
-h	gbqg	gbpg	gbqg	gbqb	gbpg
+c	世亦乀世	世亦丿世	世亦乀丒	世亦乀丘	世亦乃世
+h	gbqg	gbpg	gbqg	gbqb	gbqg
 @uptime	896590
 >key	n
 =		b t g b n	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世亦乀世乴	世亦丿世乴	世亦乀世乲	世亦乀世乭	世亦丿世乲
-h	gbqp	gbpp	gbqp	gbqq	gbpp
+c	世亦乀世乴	世亦乀世乭	世亦丿世乴	世亦乀世乲	世亦丿世乭
+h	gbqp	gbqq	gbpp	gbqp	gbpq
 @uptime	900590
 >bs
 =		b t g b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世亦乀世	世亦丿世	世亦乀丒	世亦乀丘	世亦丿丒
-h	gbqg	gbpg	gbqg	gbqb	gbpg
+c	世亦乀世	世亦丿世	世亦乀丒	世亦乀丘	世亦乃世
+h	gbqg	gbpg	gbqg	gbqb	gbqg
 @uptime	900710
 >pick	0
 =	世亦乀世		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5762,26 +5762,26 @@ c	乂	乀	乃	丿	乄
 h	pglj	qdga	qqwa	ppim	uqwt
 >key	r	0	-	-0.1,-0.27,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		g r	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乽	乀亁	丿乽	丿亁	乀乿
-h	qddn	qddn	ppdn	ppdn	qdgq
+c	乀乽	乀亁	乀乿	丿乽	丿亁
+h	qddn	qddn	qdgq	ppdn	ppdn
 @uptime	905410
 >key	m	0	-	-0.37,-0.28,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		g r m	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乿下	乀乿乨	丿乿下	丿乿乨	乀乿乧
-h	qgpc	qgpt	pgpc	pgpt	qgq'
+c	乀乿乧	乀乿下	乀乿乨	丿乿乧	丿乿下
+h	qgq'	qgpc	qgpt	pgq'	pgpc
 >key	v	0	-	-0.15,-0.1,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		g r m v	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀业下v
+c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
 h					
 @uptime	905450
 >pin	4
 =		g r m v	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀业下v
+c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
 h					
 @uptime	909450
 ?reread
 =		g r m v	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀业下v
+c	乀乿下v	乀乿乨v	丿乿下v	丿乿乨v	乀乿乧v
 @uptime	909700
 >lookup
 =		grmv	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -6165,8 +6165,8 @@ h		c	p
 @uptime	998600
 >lookup
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 @uptime	999500
 >key	1
 =	世		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6179,26 +6179,26 @@ c	乂	乀	乃	丿	乄
 h	pglj	qdga	qqwa	ppim	uqwt
 >key	p	0	-	-0.14,-0.06,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		g p	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿p	乀p	乄p	举p	乂p
+c	乀p	丿p	乄p	举p	乂p
 h					
 >key	g
 =		g p g	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿p乂	乀p乂	丿p丿	乀p丿	丿p乀
+c	乀p乂	乀p乀	丿p乂	乀p丿	丿p乀
 h					
 >key	p	0	-	-0.05,-0.39,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		g p g p	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿p丿p	乀p丿p	丿p乀p	乀p乀p	乄p丿p
+c	乀p乀p	乀p丿p	丿p乀p	丿p丿p	乄p乀p
 h					
 @uptime	1003970
 @uptime	1004090
 >step	-1
 =		g p g p	0	0	1	1	0	14	0	1		0	0	5	1	0	-1	0	0
-c	丿p丿p	乀p丿p	丿p乀p	乀p乀p	乄p丿p
+c	乀p乀p	乀p丿p	丿p乀p	丿p丿p	乄p乀p
 h					
 @uptime	1004440
 >key	i
 =		g p g ip	0	0	1	1	0	14	0	1		0	0	7	1	0	-1	0	0
-c	丿p丿ip	乀p丿ip	丿p乀ip	乀p乀ip	乄p丿ip
+c	乀p乀ip	乀p丿ip	丿p乀ip	丿p丿ip	乄p乀ip
 h					
 @uptime	1004690
 @at	1768821839227
@@ -6212,19 +6212,19 @@ h
 @uptime	1006830
 >key	d	0	-	-0.12,0.42,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	p	0	-	0.05,-0.13,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 >key	v	0	-	-0.18,0.37,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		d pv	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pv	丰pv	丶pv	丬pv	丫pv
+c	丯pv	丰pv	丫pv	临pv	丶pv
 h					
 >key	w
 =		d pv w	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯pv亭	丯pv京	丰pv亭	丰pv京	丶pv亭
+c	丯pv京	丰pv京	丫pv京	临pv京	丯pv亭
 h					
 @uptime	1007180
 @at	1768826256738
@@ -6239,20 +6239,20 @@ Q		dpvw	-
 @uptime	1007540
 >key	b
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 >key	p	0	-	-0.36,0.32,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		b p	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	世p	丒p	专p	丙p	丗p
 h					
 >key	g
 =		b p g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世p乂	丒p乂	世p丿	世p乀	丒p丿
+c	世p乂	世p乀	世p丿	丒p乂	丒p乀
 h					
 @uptime	1008740
 >key	t	0	-	0.04,-0.03,36.0,48.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.75,1.0,1.0,1.0|g,0.25,1.0,1.0,1.0
 =		b p g t	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世p乀亦	世p丿亦	丒p乀亦	世p乀交	丒p丿亦
+c	世p乀亦	世p丿亦	丒p乀亦	世p乀交	世p乃亦
 h					
 @uptime	1009090
 ?offers	4
@@ -6260,34 +6260,34 @@ Q
 @uptime	1009130
 >key	u
 =		b p g tu	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世p丿tu	世p乀tu	丒p丿tu	丒p乀tu	世p乄tu
+c	世p乀tu	世p丿tu	丒p乀tu	世p乄tu	丒p丿tu
 h					
 @uptime	1013130
 >prev
 =		b p g tu	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世p丿tu	世p乀tu	丒p丿tu	丒p乀tu	世p乄tu
+c	世p乀tu	世p丿tu	丒p乀tu	世p乄tu	丒p丿tu
 h					
 @uptime	1017130
 >prev
 =		b p g tu	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世p丿tu	世p乀tu	丒p丿tu	丒p乀tu	世p乄tu
+c	世p乀tu	世p丿tu	丒p乀tu	世p乄tu	丒p丿tu
 h					
 @uptime	1017170
 ?ends	1
 Q	1
 @uptime	1017210
 ?cand	1	7
-Q	世p乀tu		
-Q	丒p丿tu		
+Q	世p丿tu		
 Q	丒p乀tu		
 Q	世p乄tu		
+Q	丒p丿tu		
 Q	世	gnbg	
-Q	丒	gvfj	
 Q	专	bsvb	
+Q	丒	gvfj	
 @uptime	1021210
 >key	z	0	-	-0.15,-0.17,36.0,48.0|a,-0.5,-1.0,1.0,1.0|s,0.5,-1.0,1.0,1.0|x,1.0,0.0,1.0,1.0
 =		b p g tu z	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世p丿tu仇	世p丿tu仈	世p乀tu仇	丒p丿tu仇	世p乀tu仈
+c	世p乀tu仇	世p丿tu仇	世p乀tu仈	丒p乀tu仇	世p丿tu仈
 h					
 @uptime	1021560
 @at	1768839996379
@@ -6295,7 +6295,7 @@ h
 Q	-
 @uptime	1022460
 >select	0
-=	世p丿tu仇		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	世p乀tu仇		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1026460
 >key	u	0	-	0.23,0.14,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		u	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -6307,11 +6307,11 @@ c	u东	u丢	u专	u业	u丞
 h					
 >key	l
 =		u c l	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丢世	u专世	u丢丒	u专丒	u专九
+c	u丢世	u专世	u丢丒	u丢乛	u专丒
 h					
 >key	d	0	-	0.1,-0.12,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		u c l d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u丢世丯	u丢世丰	u专世丯	u丢世丵	u丢世丶
+c	u丢世丯	u丢世丰	u丢世丫	u丢世临	u专世丯
 h					
 @uptime	1030460
 >pick	1
@@ -6319,8 +6319,8 @@ h
 @uptime	1031360
 >key	b	0	-	0.51,0.01,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 @uptime	1032260
 @at	1768865577514
 >key	p	0	-	0.45,0.05,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
@@ -6333,22 +6333,22 @@ c	世pp	丒pp	专pp	丙pp	丗pp
 h					
 >key	d	0	-	-0.22,-0.44,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		b pp d	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世pp丯	世pp丰	世pp丵	丒pp丯	世pp丶
+c	世pp丯	世pp丰	世pp丫	世pp临	世pp丵
 h					
 @uptime	1033460
 >pin	2
 =		b pp d	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世pp丯	世pp丰	世pp丵	丒pp丯	世pp丶
+c	世pp丯	世pp丰	世pp丫	世pp临	世pp丵
 h					
 @uptime	1034360
 >select	5
 =		b pp d	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世pp丯	世pp丰	世pp丵	丒pp丯	世pp丶
+c	世pp丯	世pp丰	世pp丫	世pp临	世pp丵
 h					
 @uptime	1035260
 >key	o
 =		b pp d o	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世pp丰乵	世pp丯乵	丒pp丰乵	世pp丬乵	世pp丶乵
+c	世pp丰乵	世pp丯乵	世pp丬乵	世pp临乵	世pp丶乵
 h					
 @uptime	1035610
 ?reading	0
@@ -6356,12 +6356,12 @@ Q	-
 @uptime	1036810
 >key	a
 =		b pp d o a	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世pp丰乵丌	世pp丬乵丌	丒pp丰乵丌	世pp丯乵丌	世pp丶乵丌
+c	世pp丰乵丌	世pp丬乵丌	世pp临乵丌	世pp丯乵丌	世pp丶乵丌
 h					
 @uptime	1036930
 >forget	3
 =		b pp d o a	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世pp丰乵丌	世pp丬乵丌	丒pp丰乵丌	世pp丯乵丌	世pp丶乵丌
+c	世pp丰乵丌	世pp丬乵丌	世pp临乵丌	世pp丯乵丌	世pp丶乵丌
 h					
 @uptime	1037830
 ?cand	0	1
@@ -6398,12 +6398,12 @@ h
 @uptime	1044360
 >key	a
 =		up q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	up乼一	up乼丑	up乼丅	up乼下	up乼丏
+c	up乼一	up乼丑	up乼万	up乼丅	up乼下
 h					
 @uptime	1045260
 >key	a
 =		up q a a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	up乼一丑	up乼一一	up乼一丅	up乼一下	up乼一丏
+c	up乼一丑	up乼一一	up乼一万	up乼一丅	up乼一下
 h					
 @uptime	1045300
 >key	u
@@ -6423,21 +6423,21 @@ c	乂	乀	乃	丿	乄
 h	pglj	qdga	qqwa	ppim	uqwt
 >key	d	0	-	0.06,0.04,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		g d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丯	乀丰	丿丯	丿丰	乀丵
-h	qdqn	qdpf	ppqn	pppf	qddr
+c	乀丯	乀丰	乀丫	乀临	乀丵
+h	qdqn	qdpf	qdgw	qdbh	qddr
 >key	b	0	-	0.44,0.21,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g d b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丰世	丿丰世	乀丬世	乀丰丒	乀丰丘
-h	qpgn	ppgn	qugn	qpgv	qpbn
+c	乀丰世	乀丬世	乀临世	乀丯世	丿丰世
+h	qpgn	qugn	qbgn	qqgn	ppgn
 >key	u	0	-	-0.14,-0.28,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		g d bu	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丰丙	乀丧丗	丿丰丙	乀丬丙	丿丬丙
-h	qppd	qbpq	pppd	qupd	pupd
+c	乀丰丙	乀丬丙	乀临丙	乀丧丗	乀丯丙
+h	qppd	qupd	qbpd	qbpq	qqpd
 @uptime	1050660
 >key	'
 =		g d bu'	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀丰丙	乀丧丗	丿丰丙	乀丬丙	丿丬丙
-h	qppd	qbpq	pppd	qupd	pupd
+c	乀丰丙	乀丬丙	乀临丙	乀丧丗	乀丯丙
+h	qppd	qupd	qbpd	qbpq	qqpd
 @uptime	1051560
 ?offers	1
 Q	
@@ -6478,35 +6478,35 @@ h	qfqf	qfgm	gmqf	gmgm	qfqq
 @at	1768920353977
 >key	n	0	-	-0.39,0.55,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	pvzk	pdww	qunu	glsd	dugm
+c	乴	乭	乲	买	乮
+h	pvzk	qunu	pdww	glsd	dugm
 >key	m
 =		n m	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴下	乴乨	乴乧	乴乥	乴书
-h	pvpc	pvpt	pvq'	pvbu	pvpc
+c	乴乧	乴下	乴乨	乴乥	乭乧
+h	pvq'	pvpc	pvpt	pvbu	quq'
 >key	v	0	-	-0.29,-0.37,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		n m v	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴下v	乴乨v	乴书v	乴乧v	乭下v
+c	乴下v	乴乨v	乴乧v	乭下v	乭乨v
 h					
 @uptime	1059240
 >pick	2
-=	乴书v		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乴乧v		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1059490
 @at	1768940432858
 >key	m	0	-	0.35,-0.46,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	pcq'	ptii	q'hi	buuj	pcms
+c	乧	下	乨	乥	书
+h	q'hi	pcq'	ptii	buuj	pcms
 @uptime	1059530
 >key	d	0	-	-0.17,-0.31,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		m d	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乨丯	乨丰	乨丵	下丯	乨丶
-h	ptqn	ptpf	ptdr	pcqn	ptuc
+c	乨丯	乨丰	乨丫	乨临	乨丵
+h	ptqn	ptpf	ptgw	ptbh	ptdr
 @uptime	1060430
 >key	n
 =		m d n	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乨丰乴	乨丬乴	下丰乴	乨丯乴	乨丶乴
-h	pppv	pupv	pppv	pqpv	pupv
+c	乨丰乴	乨丬乴	下丰乴	乨临乴	乨丰乭
+h	pppv	pupv	pppv	pbpv	ppqu
 @uptime	1060550
 >context	乘丁人乳乪严亣今乊亂乣亅亽亴乄井丄一万业\np乼乴sa,世亦乀世乪'r万乣乙下x乃乵丠今什, 亥x人乗不丁亰亣n龤举亣 世世p丿tu仇u丢世丰世pp丰乵丌 乀丰丙,乻乼乴书v	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6523,12 +6523,12 @@ c	k亦	k交	k亩	k亥	k产
 h					
 >key	h	0	-	0.12,0.39,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		k t h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k亦义	k亦之	k亦乇	k亦与	k交义
+c	k亦义	k亦之	k亦乇	k亩义	k亦与
 h					
 @uptime	1061040
 >unpin	4
 =		k t h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	k亦义	k亦之	k亦乇	k亦与	k交义
+c	k亦义	k亦之	k亦乇	k亩义	k亦与
 h					
 @uptime	1065040
 >lookup
@@ -6741,8 +6741,8 @@ h	t	u
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	m
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	pcq'	ptii	q'hi	buuj	pcms
+c	乧	下	乨	乥	书
+h	q'hi	pcq'	ptii	buuj	pcms
 >key	e
 =		me	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	乨	乪	乩	乫	乣丼
@@ -6785,8 +6785,8 @@ Q	乣	guqu
 @uptime	1091250
 >key	j	0	-	0.18,0.24,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		men j	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨乓	乨乑	乨乗	乨乎	乨乌
-h	ptbd	ptqu	ptpr	ptpd	ptq'
+c	乨乓	乨乑	乨乗	乨乌	乨乎
+h	ptbd	ptqu	ptpr	ptq'	ptpd
 @uptime	1091500
 >raw
 =	menj		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6802,16 +6802,16 @@ c	pv
 h	
 >key	g	0	-	0.37,-0.26,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		pv g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv乂	pv丿	pv乀	pv乄	pv举
+c	pv乂	pv乀	pv丿	pv乄	pv举
 h					
 >key	l	0	-	0.0,0.49,36.0,48.0|o,-0.25,-1.0,1.0,1.0|p,0.75,-1.0,1.0,1.0|k,-1.0,0.0,1.0,1.0|;,1.0,0.0,1.0,1.0|,,-0.5,1.0,1.0,1.0|.,0.5,1.0,1.0,1.0
 =		pv g l	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv乀世	pv丿世	pv乀丒	pv丿丒	pv乀乛
+c	pv乀世	pv丿世	pv乀丒	pv乀乛	pv乃世
 h					
 @uptime	1092220
 >key	'
 =		pv g l'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv乀世	pv丿世	pv乀丒	pv丿丒	pv乀乛
+c	pv乀世	pv丿世	pv乀丒	pv乀乛	pv乃世
 h					
 @uptime	1096220
 ?handback
@@ -6826,24 +6826,24 @@ Q	-
 @at	1769088629610
 >key	b	0	-	0.25,0.04,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 @uptime	1097870
 >forget	3
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 @uptime	1098120
 ?why	2
-Q	USED	1	qp	b		0	0
+Q	DICTIONARY	0	qp	b		0	0
 @uptime	1098160
 ?reread
 =		b	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	世	丒	专	丘	丗
+c	世	专	丒	丘	丙
 @uptime	1099060
 @at	1769092053061
 ?offers	4
-Q	
+Q	FORGET
 @uptime	1099410
 >key	o
 =		bo	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -6863,20 +6863,20 @@ Q	0	0	1	1
 @uptime	1103740
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 @uptime	1103780
 >key	b	0	-	0.31,0.39,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		d b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世	丬世	丰丒	丰丘	丯世
-h	pfgn	ubgn	pfgv	pfbn	qngn
+c	丰世	丬世	临世	丯世	丶世
+h	pfgn	ubgn	bhgn	qngn	ucgn
 >key	g
 =		d b g	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世乂	丬世乂	丰世丿	丯世乂	丰世乀
-h	pgpg	ugpg	pgpp	qgpg	pgqd
+c	丰世乂	丰世乀	丬世乂	丰世丿	临世乂
+h	pgpg	pgqd	ugpg	pgpp	bgpg
 >key	p	0	-	-0.09,-0.09,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		d b g p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世丿p	丰世乀p	丬世丿p	丬世乀p	丯世丿p
+c	丰世乀p	丰世丿p	丬世乀p	临世乀p	丯世乀p
 h					
 @uptime	1104130
 >lookup
@@ -7017,24 +7017,24 @@ Q	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	a
 =		da	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	丘	严	两	丣
 h	bnz'	brqd	ugqs	d'pt
 >key	g
 =		da g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘乂	两乂	丘丿	两丿	丘乀
-h	bnpg	ugpg	bnpp	ugpp	bnqd
+c	丘乂	丘乀	两乂	两乀	丘丿
+h	bnpg	bnqd	ugpg	ugqd	bnpp
 >key	u
 =		da gu	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘乄	两乄	严乄	丣乄	丘乃
-h	bnuq	uguq	bruq	d'uq	bnqq
+c	丘乄	两乄	严乄	丘乃	两乃
+h	bnuq	uguq	bruq	bnqq	ugqq
 >key	o
 =		da guo	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘乄	两乄	严乄	丣乄	丘乃
-h	bnuq	uguq	bruq	d'uq	bnqq
+c	丘乄	两乄	严乄	丘乃	两乃
+h	bnuq	uguq	bruq	bnqq	ugqq
 @uptime	1121400
 @at	1769195161302
 >select	0
@@ -7054,22 +7054,22 @@ c	u乽	u亁	u乿	u业	u三
 h					
 >key	d	0	-	-0.46,-0.24,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		u r d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亁严	u乿丯	u乿丰	u乿丵	u乿丶
+c	u亁严	u乿丯	u乿丰	u乿丫	u乿临
 h					
 >key	t	0	-	0.29,-0.32,36.0,48.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.75,1.0,1.0,1.0|g,0.25,1.0,1.0,1.0
 =		u r d t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亁严亦	u亁严交	u乿丰亦	u乿丬亦	u乿丰交
+c	u亁严亦	u乿丰亦	u亁严交	u乿丬亦	u乿临亦
 h					
 @uptime	1125790
 >block	3
 =		u r d t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亁严亦	u亁严交	u乿丰亦	u乿丬亦	u乿丰交
+c	u亁严亦	u乿丰亦	u亁严交	u乿丬亦	u乿临亦
 h					
 @uptime	1126140
 @at	1769238517365
 ?reread
 =		u r d t	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	u亁严亦	u亁严交	u乿丰亦	u乿丬亦	u乿丰交
+c	u亁严亦	u乿丰亦	u亁严交	u乿丬亦	u乿临亦
 @uptime	1126390
 ?offers	1
 Q	
@@ -7077,7 +7077,7 @@ Q
 @at	1769276682479
 >block	2
 =		u r d t	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u亁严亦	u亁严交	u乿丰亦	u乿丬亦	u乿丰交
+c	u亁严亦	u乿丰亦	u亁严交	u乿丬亦	u乿临亦
 h					
 @uptime	1130510
 >key	,
@@ -7090,16 +7090,16 @@ h
 @uptime	1131660
 >key	g
 =		p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乂	p丿	p乀	p乄	p举
+c	p乂	p乀	p丿	p乄	p举
 h					
 @uptime	1131780
 >key	g	0	-	0.52,-0.11,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		p g g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乂	p丿乂	p乀丿	p丿丿	p乀乀
+c	p乀乂	p乀乀	p乀丿	p丿乂	p丿乀
 h					
 >key	q	0	-	-0.42,0.19,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		p g g q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀乀乼	p乀丿乼	p丿乀乼	p丿丿乼	p乀乄乼
+c	p乀乀乼	p乀丿乼	p丿乀乼	p丿丿乼	p乀乃乼
 h					
 @uptime	1132980
 @uptime	1134180
@@ -7156,8 +7156,8 @@ c	乼乼	乼乻	乻乼	乻乻	乼
 h	qfqf	qfgm	gmqf	gmgm	qfqq
 >key	a	0	-	-0.21,-0.43,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		q q a	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乼一	乼乼丑	乼乼丅	乼乼下	乼乼丏
-h	qqgh	qqpr	qqdd	qqpc	qqb'
+c	乼乼一	乼乼丑	乼乼万	乼乼丅	乼乼下
+h	qqgh	qqpr	qqpg	qqdd	qqpc
 >key	v
 =		q q a v	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
 c	乼乼一v	乼乼丑v	乼乼丅v	乼乼下v	乼乼七v
@@ -7200,25 +7200,25 @@ c	乂	乀	丿	乄	举
 h	pglj	qdga	ppim	uqwt	dlyt
 >key	q	0	-	-0.41,-0.34,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		g q	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乼	丿乼	乄乼	乂乼	乃乼
-h	qdqf	ppqf	uqqf	pgqf	qqqf
+c	乀乼	丿乼	乃乼	乄乼	乂乼
+h	qdqf	ppqf	qqqf	uqqf	pgqf
 @uptime	1151750
 >key	g
 =		g q g	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乼乂	丿乼乂	乀乼丿	丿乼丿	乀乼乀
-h	qqpg	pqpg	qqpp	pqpp	qqqd
+c	乀乼乂	乀乼乀	乀乼丿	丿乼乂	丿乼乀
+h	qqpg	qqqd	qqpp	pqpg	pqqd
 >key	w	0	-	0.18,-0.29,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		g q g w	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乼乀亭	乀乼乀京	乀乼丿亭	丿乼乀亭	乀乼丿京
-h	qqqb	qqqu	qqpb	pqqb	qqpu
+c	乀乼乀京	乀乼乀亭	乀乼丿京	丿乼乀京	乀乼乀七
+h	qqqu	qqqb	qqpu	pqqu	qqqu
 @uptime	1151790
 >key	a
 =		g q g wa	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乼丿wa	丿乼丿wa	乀乼乀wa	丿乼乀wa	乀乼乄wa
+c	乀乼乀wa	乀乼丿wa	丿乼乀wa	丿乼丿wa	乀乼乄wa
 h					
 @uptime	1151830
 >pick	2
-=	乀乼乀wa		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丿乼乀wa		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1152180
 >key	 
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7235,7 +7235,7 @@ c	pf
 h	
 >key	m	0	-	-0.21,0.41,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		pf m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pf下	pf乨	pf乧	pf乥	pf书
+c	pf乧	pf下	pf乨	pf乥	pf书
 h					
 >key	i	0	-	0.53,0.07,36.0,48.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.75,1.0,1.0,1.0|k,0.25,1.0,1.0,1.0
 =		pf m i	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -7268,7 +7268,7 @@ Q	-
 @at	1769415694825
 >bs
 =		pf m	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pf下	pf乨	pf乧	pf乥	pf书
+c	pf乧	pf下	pf乨	pf乥	pf书
 h					
 @uptime	1164650
 ?reading	0
@@ -7277,23 +7277,23 @@ Q	-
 @at	1769436676025
 >key	n
 =		pf m n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pf乨乴	pf下乴	pf乨乲	pf乨乭	pf下乲
+c	pf乨乴	pf下乴	pf乨乭	pf下乭	pf乨乲
 h					
 @uptime	1166200
 >key	i
 =		pf m ni	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pf下乲	pf乨乲	pf书乲	pf乧乲	pf乪乲
+c	pf乨乲	pf下乲	pf书乲	pf乧乲	pf乪乲
 h					
 @uptime	1166550
 >key	n
 =		pf m ni n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pf下乲乴	pf乨乲乴	pf下乲乲	pf乨乲乲	pf下乲乭
+c	pf乨乲乴	pf乨乲乭	pf下乲乴	pf下乲乭	pf乨乲乲
 h					
 @uptime	1166670
 @at	1769459382232
 >key	i
 =		pf m ni ni	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pf下乲乲	pf乨乲乲	pf书乲乲	pf乧乲乲	pf乪乲乲
+c	pf乨乲乲	pf下乲乲	pf书乲乲	pf乧乲乲	pf乪乲乲
 h					
 @uptime	1167020
 ?offers	0
@@ -7443,15 +7443,15 @@ c	乂	乀	丿	乄	举
 h	pglj	qdga	ppim	uqwt	dlyt
 >key	s	0	-	-0.02,0.46,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		g s	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀亃	乀于	丿亃	乀二	丿于
-h	qdql	qdpn	ppql	qdbw	pppn
+c	乀于	乀亃	乀予	乀二	丿于
+h	qdpn	qdql	qdbs	qdbw	pppn
 >key	a	0	-	0.28,-0.25,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		g sa	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿sa	乀sa	乄sa	举sa	乂sa
+c	乀sa	丿sa	乄sa	举sa	乂sa
 h					
 >key	d	0	-	0.22,0.35,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		g sa d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿sa丯	丿sa丰	乀sa丯	乀sa丰	丿sa丵
+c	乀sa丯	乀sa丰	乀sa丫	丿sa丯	乀sa临
 h					
 @uptime	1195290
 ?ends	1
@@ -7460,7 +7460,7 @@ Q	1
 @at	1769637446434
 >unpin	1
 =		g sa d	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	丿sa丯	丿sa丰	乀sa丯	乀sa丰	丿sa丵
+c	乀sa丯	乀sa丰	乀sa丫	丿sa丯	乀sa临
 h					
 @uptime	1199640
 ?why	2
@@ -7468,11 +7468,11 @@ Q	DICTIONARY	0	qp	gsad		0	0
 @uptime	1200840
 >next
 =		g sa d	1	1	1	1	0	14	5	1		0	0	-1	1	0	-1	0	0
-c	丿	乀	乄	举	乂
-h	ppim	qdga	uqwt	dlyt	pglj
+c	乀	丿	乄	举	乂
+h	qdga	ppim	uqwt	dlyt	pglj
 @uptime	1201190
 >key	1
-=	丿sad		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乀sad		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1201230
 >bs
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7480,23 +7480,23 @@ h	ppim	qdga	uqwt	dlyt	pglj
 @at	1769659199765
 >key	s	0	-	0.37,0.35,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		s	0	0	1	1	0	41	0	1		0	0	-1	1	0	-1	0	0
-c	亃	于	二	丅	予
-h	qlfk	pn'c	bwwf	ddae	bszt
+c	于	亃	予	二	丅
+h	pn'c	qlfk	bszt	bwwf	ddae
 @uptime	1202380
 @at	1769670840065
 @uptime	1206380
 >key	o
 =		s o	0	0	1	1	0	46	0	1		0	0	-1	1	0	-1	0	0
-c	二乵	亃乵	丅乵	亟乵	于乵
-h	bwqs	qlqs	ddqs	bdqs	pnqs
+c	于乵	二乵	亃乵	丅乵	亅乵
+h	pnqs	bwqs	qlqs	ddqs	qtqs
 @uptime	1206420
 >pin	4
 =		s o	0	0	1	1	0	46	0	1		0	0	-1	1	0	-1	0	0
-c	二乵	亃乵	丅乵	亟乵	于乵
-h	bwqs	qlqs	ddqs	bdqs	pnqs
+c	于乵	二乵	亃乵	丅乵	亅乵
+h	pnqs	bwqs	qlqs	ddqs	qtqs
 @uptime	1206670
 ?reading	0
-Q	二:141:shi	乵:118:o
+Q	于:143:shi	乵:118:o
 @uptime	1207570
 >key	u
 =		sou	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -7600,57 +7600,57 @@ h		p	bp
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	j
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乗	乎	乌
-h	bdul	qunu	pryf	pdmv	q'q'
+c	乓	乑	乗	乌	乎
+h	bdul	qunu	pryf	q'q'	pdmv
 >key	i
 =		ji	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乑	乎	乌	乖
-h	bdul	qunu	pdmv	q'q'	pnjl
+c	乓	乑	乌	乎	乖
+h	bdul	qunu	q'q'	pdmv	pnjl
 >key	a
 =		jia	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	乎	乌	乓	乑	乍
-h	pdmv	q'q'	bdul	qunu	ucld
+c	乌	乎	乓	乑	乍
+h	q'q'	pdmv	bdul	qunu	ucld
 >key	'
 =		jia'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	乎	乌	乍	乏	乐
-h	pdmv	q'q'	ucld	buuj	bpct
+c	乌	乎	乍	乏	乐
+h	q'q'	pdmv	ucld	buuj	bpct
 >key	m
 =		jia'm	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌下	乌乨	乌乧	乌乥	乎下
-h	q'pc	q'pt	q'q'	q'bu	pdpc
+c	乌乧	乌下	乌乨	乌乥	乎乧
+h	q'q'	q'pc	q'pt	q'bu	pdq'
 >key	e
 =		jia'me	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌乨	乎乨	乍乨	乌乪	乏乨
-h	q'pt	pdpt	ucpt	q'gr	bupt
+c	乌乨	乎乨	乌乪	乍乨	乏乨
+h	q'pt	pdpt	q'gr	ucpt	bupt
 >key	n
 =		jia'men	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌乨	乎乨	乍乨	乌乪	乏乨
-h	q'pt	pdpt	ucpt	q'gr	bupt
+c	乌乨	乎乨	乌乪	乍乨	乏乨
+h	q'pt	pdpt	q'gr	ucpt	bupt
 @uptime	1225110
 >prev
 =		jia'men	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌乨	乎乨	乍乨	乌乪	乏乨
-h	q'pt	pdpt	ucpt	q'gr	bupt
+c	乌乨	乎乨	乌乪	乍乨	乏乨
+h	q'pt	pdpt	q'gr	ucpt	bupt
 @uptime	1229110
 >pin	3
 =		jia'men	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌乨	乎乨	乍乨	乌乪	乏乨
-h	q'pt	pdpt	ucpt	q'gr	bupt
+c	乌乨	乎乨	乌乪	乍乨	乏乨
+h	q'pt	pdpt	q'gr	ucpt	bupt
 @uptime	1229150
 >bs
 =		jia'me	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌乨	乎乨	乍乨	乌乪	乏乨
-h	q'pt	pdpt	ucpt	q'gr	bupt
+c	乌乨	乎乨	乌乪	乍乨	乏乨
+h	q'pt	pdpt	q'gr	ucpt	bupt
 @uptime	1229400
 >block	2
 =		jia'me	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌乨	乎乨	乍乨	乌乪	乏乨
-h	q'pt	pdpt	ucpt	q'gr	bupt
+c	乌乨	乎乨	乌乪	乍乨	乏乨
+h	q'pt	pdpt	q'gr	ucpt	bupt
 @uptime	1229440
 >bs
 =		jia'm	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乌下	乌乨	乌乧	乌乥	乎下
-h	q'pc	q'pt	q'q'	q'bu	pdpc
+c	乌乧	乌下	乌乨	乌乥	乎乧
+h	q'q'	q'pc	q'pt	q'bu	pdq'
 @uptime	1229790
 ?ends	a
 Q	0
@@ -7688,8 +7688,8 @@ c	乼	乻
 h	qfqq	gmmk
 >key	g	0	-	-0.3,-0.03,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		q g	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乂	乼丿	乼乀	乼乄	乼举
-h	qfpg	qfpp	qfqd	qfuq	qfdl
+c	乼乂	乼乀	乼丿	乼乄	乼举
+h	qfpg	qfqd	qfpp	qfuq	qfdl
 >key	a	0	-	-0.18,-0.37,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		q ga	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	乼ga	乻ga	乼	乻
@@ -7813,31 +7813,31 @@ Q	DICTIONARY	0	qp	pbcp		0	0
 @uptime	1256140
 >key	d	0	-	0.38,-0.37,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丶	丰	丬	丵
-h	qnu'	uchf	pfgr	ubtl	drra
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 @uptime	1257340
 >key	d	0	-	0.35,-0.2,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d d	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丯	丰丰	丰丵	丬丯	丰丶
-h	pfqn	pfpf	pfdr	ubqn	pfuc
+c	丰丯	丰丰	丰丫	丰临	丰丵
+h	pfqn	pfpf	pfgw	pfbh	pfdr
 >key	a	0	-	0.07,-0.13,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		d da	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯丘	丰丘	丶丘	丬丘	丫丘
-h	qnbn	pfbn	ucbn	ubbn	gwbn
+c	丯丘	丰丘	丫丘	临丘	丶丘
+h	qnbn	pfbn	gwbn	bhbn	ucbn
 >key	e	0	-	-0.27,0.31,36.0,48.0|w,-1.0,0.0,1.0,1.0|r,1.0,0.0,1.0,1.0|s,-0.75,1.0,1.0,1.0|d,0.25,1.0,1.0,1.0
 =		d da e	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯丘丼	丰丘丼	丶丘丼	丬丘丼	丫丘丼
-h	qbdn	pbdn	ubdn	ubdn	gbdn
+c	丯丘丼	丰丘丼	丫丘丼	临丘丼	丶丘丼
+h	qbdn	pbdn	gbdn	bbdn	ubdn
 @uptime	1257460
 >key	g
 =		d da e g	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯丘丼乂	丰丘丼乂	丯丘丼丿	丰丘丼丿	丶丘丼乂
-h	qbdp	pbdp	qbdp	pbdp	ubdp
+c	丯丘丼乂	丰丘丼乂	丯丘丼乀	丫丘丼乂	丰丘丼乀
+h	qbdp	pbdp	qbdq	gbdp	pbdq
 @uptime	1257810
 >unpin	3
 =		d da e g	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯丘丼乂	丰丘丼乂	丯丘丼丿	丰丘丼丿	丶丘丼乂
-h	qbdp	pbdp	qbdp	pbdp	ubdp
+c	丯丘丼乂	丰丘丼乂	丯丘丼乀	丫丘丼乂	丰丘丼乀
+h	qbdp	pbdp	qbdq	gbdp	pbdq
 @uptime	1258060
 >select	0
 =	丯丘丼乂		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7956,20 +7956,20 @@ c	乂	乀	丿	乄	举
 h	pglj	qdga	ppim	uqwt	dlyt
 >key	m
 =		g m	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀下	乀乨	丿下	丿乨	乀乧
-h	qdpc	qdpt	pppc	pppt	qdq'
+c	乀乧	乀下	乀乨	丿乧	丿下
+h	qdq'	qdpc	qdpt	ppq'	pppc
 >key	b	0	-	-0.24,0.1,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g m b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乨世	丿乨世	乀乨丒	乀下世	乀乨丘
-h	qpgn	ppgn	qpgv	qpgn	qpbn
+c	乀乨世	乀下世	丿乨世	乀乨丒	乀乨丘
+h	qpgn	qpgn	ppgn	qpgv	qpbn
 >key	s	0	-	0.06,0.48,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		g m b s	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乨世亃	乀乨世于	丿乨世亃	乀乨世二	丿乨世于
-h	qpgq	qpgp	ppgq	qpgb	ppgp
+c	乀乨世于	乀乨世亃	乀下世于	乀乨世予	乀乨世二
+h	qpgp	qpgq	qpgp	qpgb	qpgb
 @uptime	1277680
 >key	a
 =		g m b sa	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乨世sa	丿乨世sa	乀乨丒sa	乀下世sa	丿乨丒sa
+c	乀乨世sa	乀下世sa	丿乨世sa	乀乨丒sa	丿下世sa
 h					
 @uptime	1278580
 @at	1769827016045
@@ -7978,7 +7978,7 @@ Q	DICTIONARY	0	qp	gmbsa		0	0
 @uptime	1279780
 >key	o
 =		g m b sao	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀乨世sao	丿乨世sao	乀乨丒sao	乀下世sao	丿乨丒sao
+c	乀乨世sao	乀下世sao	丿乨世sao	乀乨丒sao	丿下世sao
 h					
 @uptime	1280980
 @at	1769849965183
@@ -7987,8 +7987,8 @@ h
 @uptime	1284980
 >key	b	0	-	0.5,0.04,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 >key	r	0	-	0.36,-0.06,36.0,48.0|e,-1.0,0.0,1.0,1.0|t,1.0,0.0,1.0,1.0|d,-0.75,1.0,1.0,1.0|f,0.25,1.0,1.0,1.0
 =		b r	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	世乽	世亁	世乿	世业	世三
@@ -7996,11 +7996,11 @@ h	gndn	gndn	gngq	gngw	gngu
 @uptime	1285230
 >key	b	0	-	-0.37,-0.23,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b r b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	世乿世	世乿丒	世乿丘	世业世	世亁世
-h	gggn	gggv	ggbn	gggn	gdgn
+c	世乿世	世乿丒	世乿丘	世乿专	世业世
+h	gggn	gggv	ggbn	ggbs	gggn
 >key	p	0	-	0.28,-0.29,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		b r b p	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	世乿世p	世乿丒p	世业世p	世亁世p	丒乿世p
+c	世乿世p	世乿丒p	世乿专p	世业世p	世亁世p
 h					
 @uptime	1286130
 @uptime	1286170
@@ -8075,8 +8075,8 @@ c	亜
 @uptime	1304530
 >lookup
 =		q h d h	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼义丰义	乼义丬义	乼义丰之	乼义丯义	乼义丶义
-h	qupu	quuu	qupp	ququ	quuu
+c	乼义丰义	乼义丬义	乼义临义	乼义丯义	乼义丶义
+h	qupu	quuu	qubu	ququ	quuu
 @uptime	1304880
 >context	乼gaf,pp乼A丯丘丼乂q乄乳享乻乡 gmbsaot	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8101,12 +8101,12 @@ h
 @uptime	1307630
 >key	g
 =		uppu g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	uppu乂	uppu丿	uppu乀	uppu乄	uppu举
+c	uppu乂	uppu乀	uppu丿	uppu乄	uppu举
 h					
 @uptime	1307750
 >block	1
 =		uppu g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	uppu乂	uppu丿	uppu乀	uppu乄	uppu举
+c	uppu乂	uppu乀	uppu丿	uppu乄	uppu举
 h					
 @uptime	1307870
 >select	0
@@ -8132,16 +8132,16 @@ c	乂	乀	丿	乄	举
 h	pglj	qdga	ppim	uqwt	dlyt
 >key	b	0	-	-0.13,-0.51,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世	丿世	乀丒	乀丘	丿丒
-h	qdgn	ppgn	qdgv	qdbn	ppgv
+c	乀世	丿世	乀丒	乀丘	乃世
+h	qdgn	ppgn	qdgv	qdbn	qqgn
 >key	b
 =		g b b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世世	丿世世	乀世丒	乀世丘	丿世丒
-h	qggn	pggn	qggv	qgbn	pggv
+c	乀世世	丿世世	乀世丒	乀世丘	乃世世
+h	qggn	pggn	qggv	qgbn	qggn
 >key	b	0	-	-0.35,0.07,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g b b b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世世世	丿世世世	乀世世丒	乀世世丘	丿世世丒
-h	qggg	pggg	qggg	qggb	pggg
+c	乀世世世	丿世世世	乀世世丒	乀世世丘	乃世世世
+h	qggg	pggg	qggg	qggb	qggg
 @uptime	1309420
 @at	1769879684171
 ?why	4
@@ -8157,22 +8157,22 @@ h
 @uptime	1310990
 >key	d	0	-	-0.36,-0.31,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		p d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丯	p丰	p丵	p丶	p丬
+c	p丯	p丰	p丫	p临	p丵
 h					
 @uptime	1312190
 @at	1769892742413
 >key	q	0	-	0.39,0.31,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		p d q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰乼	p丬乼	p丯乼	p丶乼	p临乼
+c	p丰乼	p丬乼	p临乼	p丯乼	p丶乼
 h					
 >key	a	0	-	0.53,0.54,36.0,48.0|q,-0.25,-1.0,1.0,1.0|w,0.75,-1.0,1.0,1.0|s,1.0,0.0,1.0,1.0|z,0.5,1.0,1.0,1.0
 =		p d q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰乼一	p丬乼一	p丯乼一	p丶乼一	p临乼一
+c	p丰乼一	p丬乼一	p临乼一	p丯乼一	p丶乼一
 h					
 @uptime	1312310
 ?reread
 =		p d q a	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	p丰乼一	p丬乼一	p丯乼一	p丶乼一	p临乼一
+c	p丰乼一	p丬乼一	p临乼一	p丯乼一	p丶乼一
 @uptime	1316310
 >lookup
 =		pdqa	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -8231,47 +8231,47 @@ c	丁
 @at	1770006271043
 >lookup
 =		g s ca	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀亃ca	乀于ca	丿亃ca	乀二ca	丿于ca
+c	乀于ca	乀亃ca	乀二ca	丿于ca	乀丅ca
 h					
 @uptime	1322200
 >select	0
-=	乀亃ca		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乀于ca		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1326200
 >key	d	0	-	0.5,-0.19,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丬	丵	丶
-h	qnu'	pfgr	ubtl	drra	uchf
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	p	0	-	-0.52,-0.41,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 >key	b	0	-	0.25,-0.1,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		d p b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p世	丰p世	丯p丒	丶p世	丯p丘
+c	丯p世	丰p世	丫p世	临p世	丶p世
 h					
 >key	p	0	-	0.01,-0.15,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		d p b p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p世p	丰p世p	丯p丒p	丶p世p	丰p丒p
+c	丯p世p	丰p世p	丫p世p	临p世p	丶p世p
 h					
 @uptime	1326450
 @uptime	1327350
 >key	e
 =		d p b pe	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p世pe	丰p世pe	丯p丒pe	丶p世pe	丰p丒pe
+c	丯p世pe	丰p世pe	丫p世pe	临p世pe	丶p世pe
 h					
 @uptime	1327470
 >key	u
 =		d p b p e u	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p世p丼u	丰p世p丼u	丯p丒p丼u	丶p世p丼u	丰p丒p丼u
+c	丯p世p丼u	丰p世p丼u	丫p世p丼u	临p世p丼u	丶p世p丼u
 h					
 @uptime	1327510
 >key	n
 =		d p b p e u n	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p世p丼u乴	丰p世p丼u乴	丯p丒p丼u乴	丶p世p丼u乴	丰p丒p丼u乴
+c	丯p世p丼u乴	丰p世p丼u乴	丫p世p丼u乴	临p世p丼u乴	丶p世p丼u乴
 h					
 @uptime	1331510
 >pick	4
-=	丰p丒p丼u乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丶p世p丼u乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1331760
 ?props
 Q	0	0	1	1
@@ -8353,12 +8353,12 @@ Q	0
 @uptime	1338900
 >lookup
 =		q b p h m j f r v	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼世p义乣乎f乿v	乼世p义乨乓f乿v	乼世p义乣乎f业v	乼世p义乣乎f三v	乼世p义乨乑f乿v
+c	乼世p义乣乎f乿v	乼世p义乨乓f乿v	乼世p义乨乑f乿v	乼世p义下乓f乿v	乼世p义乣乎f业v
 h					
 @uptime	1338940
 >pin	1
 =		q b p h m j f r v	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼世p义乣乎f乿v	乼世p义乨乓f乿v	乼世p义乣乎f业v	乼世p义乣乎f三v	乼世p义乨乑f乿v
+c	乼世p义乣乎f乿v	乼世p义乨乓f乿v	乼世p义乨乑f乿v	乼世p义下乓f乿v	乼世p义乣乎f业v
 h					
 @uptime	1339060
 >lookup
@@ -8555,12 +8555,12 @@ c	p
 h	
 >key	n
 =		p n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乴	p乲	p乭	p买	p乮
+c	p乴	p乭	p乲	p买	p乮
 h					
 @uptime	1385290
 >key	j	0	-	0.44,-0.45,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		p n j	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乴乖	p乴乓	p乴乑	p乴乗	p乴乎
+c	p乴乖	p乴乓	p乴乑	p乴乗	p乴乌
 h					
 @uptime	1385410
 @at	1770299201518
@@ -8578,26 +8578,26 @@ c	p乼	p乻
 h		
 >key	d
 =		p q d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼丯	p乼丰	p乼丵	p乼丶	p乼丬
+c	p乼丯	p乼丰	p乼丫	p乼临	p乼丵
 h					
 @uptime	1387630
 >select	5
 =		p q d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼丯	p乼丰	p乼丵	p乼丶	p乼丬
+c	p乼丯	p乼丰	p乼丫	p乼临	p乼丵
 h					
 @uptime	1387670
 >key	g
 =		p q d g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼丰乂	p乼丬乂	p乼丰丿	p乼丯乂	p乼丰乀
+c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
 h					
 @uptime	1388870
 ?reread
 =		p q d g	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
-c	p乼丰乂	p乼丬乂	p乼丰丿	p乼丯乂	p乼丰乀
+c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
 @uptime	1390070
 >key	'
 =		p q d g'	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乼丰乂	p乼丬乂	p乼丰丿	p乼丯乂	p乼丰乀
+c	p乼丰乂	p乼丰乀	p乼丬乂	p乼丰丿	p乼临乂
 h					
 @uptime	1390970
 >select	0
@@ -8619,15 +8619,15 @@ c	p
 h	
 >key	d	0	-	-0.46,-0.46,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		p d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丯	p丰	p丵	p丶	p丬
+c	p丯	p丰	p丫	p临	p丵
 h					
 >key	q	0	-	0.11,-0.04,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		p d q	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰乼	p丬乼	p丯乼	p丶乼	p临乼
+c	p丰乼	p丬乼	p临乼	p丯乼	p丶乼
 h					
 >key	u	0	-	0.45,0.17,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		p d qu	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰乼	p丯乼	p丬乼	p丶乼	p临乼
+c	p丰乼	p丯乼	p丫乼	p临乼	p丶乼
 h					
 @uptime	1396490
 ?ends	 
@@ -8635,7 +8635,7 @@ Q	1
 @uptime	1396530
 >key	g
 =		p d qu g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰乼乂	p丯乼乂	p丰乼丿	p丬乼乂	p丶乼乂
+c	p丰乼乂	p丰乼乀	p丯乼乂	p丫乼乂	p丯乼乀
 h					
 @uptime	1400530
 >context	p乼丰乂乼	h
@@ -8643,28 +8643,28 @@ h
 @uptime	1400780
 >key	d	0	-	-0.07,0.08,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丬	丵	丶
-h	qnu'	pfgr	ubtl	drra	uchf
+c	丯	临	丰	丫	丵
+h	qnu'	bhqj	pfgr	gwyk	drra
 >key	y	0	-	0.2,0.27,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		d y	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丑	丬丑	丯丑	丶丑	临丑
-h	pfpr	ubpr	qnpr	ucpr	bhpr
+c	丰丑	丬丑	临丑	丯丑	丶丑
+h	pfpr	ubpr	bhpr	qnpr	ucpr
 @uptime	1401680
 >key	g
 =		d y g	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丑乂	丰亽乂	丬丑乂	丰丑丿	丯丑乂
-h	pppg	pbpg	uppg	pppp	qppg
+c	丰丑乂	丰丑乀	丰亽乂	丬丑乂	丰丑丿
+h	pppg	ppqd	pbpg	uppg	pppp
 @uptime	1402030
 >key	n
 =		d y g n	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丑乀乴	丰丑丿乴	丰亽乀乴	丬丑乀乴	丰亽丿乴
-h	ppqp	pppp	pbqp	upqp	pbpp
+c	丰丑乀乴	丰亽乀乴	丬丑乀乴	临丑乀乴	丰丑乀乭
+h	ppqp	pbqp	upqp	bpqp	ppqq
 @uptime	1406030
 ?cand	0	4
 Q	丰丑乀乴	ppqp	
-Q	丰丑丿乴	pppp	
 Q	丰亽乀乴	pbqp	
 Q	丬丑乀乴	upqp	
+Q	临丑乀乴	bpqp	
 @uptime	1406150
 >raw
 =	dygn		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8678,43 +8678,43 @@ c	乂	乀	丿	乄	举
 h	pglj	qdga	ppim	uqwt	dlyt
 >key	b	0	-	0.08,0.12,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世	丿世	乀丒	乀丘	丿丒
-h	qdgn	ppgn	qdgv	qdbn	ppgv
+c	乀世	丿世	乀丒	乀丘	乃世
+h	qdgn	ppgn	qdgv	qdbn	qqgn
 >key	b	0	-	0.4,-0.29,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g b b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世世	丿世世	乀世丒	乀世丘	丿世丒
-h	qggn	pggn	qggv	qgbn	pggv
+c	乀世世	丿世世	乀世丒	乀世丘	乃世世
+h	qggn	pggn	qggv	qgbn	qggn
 @uptime	1410750
 >key	o
 =		g b bo	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世bo	丿世bo	乀丒bo	丿丒bo	乄世bo
+c	乀世bo	丿世bo	乀丒bo	乃世bo	乀专bo
 h					
 @uptime	1411100
 >key	e
 =		g b bo e	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世bo丼	丿世bo丼	乀丒bo丼	丿丒bo丼	乄世bo丼
+c	乀世bo丼	乀世bo丽	丿世bo丼	乀丒bo丼	乀世bo丸
 h					
 @uptime	1415100
 ?cand	2	1
-Q	乀丒bo丼		
+Q	丿世bo丼		
 @uptime	1416000
 >key	g
 =		g b bo e g	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世bo丼乂	丿世bo丼乂	乀丒bo丼乂	乀世bo丼丿	丿丒bo丼乂
+c	乀世bo丼乂	乀世bo丼乀	乀世bo丼丿	丿世bo丼乂	乀丒bo丼乂
 h					
 @uptime	1416900
 >pick	3
-=	乀世bo丼丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丿世bo丼乂		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1417150
 @at	1770336199414
 >key	b	0	-	0.31,-0.17,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 >key	q	0	-	0.52,-0.21,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		b q	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼	丒乼	专乼	丙乼	丗乼
-h	gnqf	gvqf	bsqf	pdqf	pqqf
+c	世乼	专乼	丒乼	丙乼	丗乼
+h	gnqf	bsqf	gvqf	pdqf	pqqf
 >key	i	0	-	-0.46,0.15,36.0,48.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.75,1.0,1.0,1.0|k,0.25,1.0,1.0,1.0
 =		b qi	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
 c	世qi	丒qi	专qi	丙qi	丗qi
@@ -9118,8 +9118,8 @@ h	jb	pu	zj
 @uptime	1488070
 >lookup
 =		g t	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀亦	丿亦	乀交	丿交	乄亦
-h	qdbt	ppbt	qdbs	ppbs	uqbt
+c	乀亦	丿亦	乀交	乃亦	乄亦
+h	qdbt	ppbt	qdbs	qqbt	uqbt
 @uptime	1488970
 >raw
 =	gt		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -9150,8 +9150,8 @@ h
 @uptime	1493460
 >key	b	0	-	-0.52,-0.41,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 >key	u	0	-	-0.22,0.48,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		bu	0	0	0	1	0	3	0	1		0	0	-1	1	0	-1	0	0
 c	丙	丗	丘
@@ -9162,13 +9162,13 @@ c	丘p	丙p	丗p	丘	丙
 h				bnz'	pdqa
 >key	b	0	-	-0.37,0.11,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		bu p b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丘p世	丘p丒	丘p丘	丙p世	丘p丗
+c	丘p世	丙p世	丘p丒	丘p丘	丘p专
 h					
 @uptime	1493710
 @uptime	1494910
 >forget	3
 =		bu p b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	丘p世	丘p丒	丘p丘	丙p世	丘p丗
+c	丘p世	丙p世	丘p丒	丘p丘	丘p专
 h					
 @uptime	1495160
 >lookup
@@ -10700,16 +10700,16 @@ c	乂	乀	丿	乄	举
 h	pglj	qdga	ppim	uqwt	dlyt
 >key	b	0	-	0.18,-0.06,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		g b	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世	丿世	乀丒	乀丘	丿丒
-h	qdgn	ppgn	qdgv	qdbn	ppgv
+c	乀世	丿世	乀丒	乀丘	乃世
+h	qdgn	ppgn	qdgv	qdbn	qqgn
 >key	g
 =		g b g	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世乂	丿世乂	乀世丿	丿世丿	乀世乀
-h	qgpg	pgpg	qgpp	pgpp	qgqd
+c	乀世乂	乀世乀	乀世丿	丿世乂	丿世乀
+h	qgpg	qgqd	qgpp	pgpg	pgqd
 >key	u	0	-	-0.37,0.25,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		g b gu	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀世乄	丿世乄	乄世乄	乀丒乄	乂世乄
-h	qguq	pguq	uguq	qguq	pguq
+c	乀世乄	丿世乄	乀世乃	乃世乄	乄世乄
+h	qguq	pguq	qgqq	qguq	uguq
 @uptime	1762580
 >pick	1
 =	丿世乄		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -10727,24 +10727,24 @@ Q	1
 @at	1771352630406
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 >key	d	0	-	-0.18,0.45,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d d	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丯	丰丰	丰丵	丬丯	丰丶
-h	pfqn	pfpf	pfdr	ubqn	pfuc
+c	丰丯	丰丰	丰丫	丰临	丰丵
+h	pfqn	pfpf	pfgw	pfbh	pfdr
 >key	v	0	-	0.5,-0.46,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		d d v	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丯v	丰丰v	丬丯v	丰丶v	丬丰v
+c	丰丯v	丰丰v	丰丫v	丰临v	丬丯v
 h					
 >key	m	0	-	-0.3,0.31,36.0,48.0|j,-0.5,-1.0,1.0,1.0|k,0.5,-1.0,1.0,1.0|n,-1.0,0.0,1.0,1.0|,,1.0,0.0,1.0,1.0
 =		d d v m	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丯v下	丰丯v乨	丰丰v下	丰丰v乨	丰丯v乧
+c	丰丯v乧	丰丰v乧	丰丯v下	丰丫v乧	丰丯v乨
 h					
 @uptime	1768460
 >key	u
 =		d d v m u	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰丯v乣u	丰丰v乣u	丬丯v乣u	丰丶v乣u	丬丰v乣u
+c	丰丯v乣u	丰丰v乣u	丰丫v乣u	丰临v乣u	丬丯v乣u
 h					
 @uptime	1768500
 ?handback
@@ -10769,7 +10769,7 @@ h
 @uptime	1770040
 >key	n	0	-	-0.22,-0.04,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		ppf n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	ppf乴	ppf乲	ppf乭	ppf买	ppf乮
+c	ppf乴	ppf乭	ppf乲	ppf买	ppf乮
 h					
 @uptime	1770940
 >select	4
@@ -10777,37 +10777,37 @@ h
 @uptime	1772140
 >key	b	0	-	-0.13,0.43,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	专	丘	丗
-h	gnbg	gvfj	bsvb	bnz'	pqlb
+c	世	专	丒	丘	丙
+h	gnbg	bsvb	gvfj	bnz'	pdqa
 >key	g	0	-	-0.49,0.37,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		b g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乂	世丿	世乀	世乄	丒乂
-h	gnpg	gnpp	gnqd	gnuq	gvpg
+c	世乂	世乀	世丿	世乄	专乂
+h	gnpg	gnqd	gnpp	gnuq	bspg
 >key	g	0	-	-0.06,-0.28,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		b g g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乀乂	世丿乂	世乀丿	世丿丿	世乀乀
-h	gqpg	gppg	gqpp	gppp	gqqd
+c	世乀乂	世乀乀	世乀丿	世丿乂	世丿乀
+h	gqpg	gqqd	gqpp	gppg	gpqd
 >key	b	0	-	-0.29,0.46,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b g g b	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乀乀世	世丿乀世	世乀丿世	世乀乀丒	世丿丿世
-h	gqqg	gpqg	gqpg	gqqg	gppg
+c	世乀乀世	世丿乀世	世乀丿世	世乀乀丒	世乀乀丘
+h	gqqg	gpqg	gqpg	gqqg	gqqb
 @uptime	1776140
 >cursor	3
 =		b g g b	0	0	1	1	0	13	0	1		0	0	3	1	0	-1	0	0
-c	世乀乀世	世丿乀世	世乀丿世	世乀乀丒	世丿丿世
-h	gqqg	gpqg	gqpg	gqqg	gppg
+c	世乀乀世	世丿乀世	世乀丿世	世乀乀丒	世乀乀丘
+h	gqqg	gpqg	gqpg	gqqg	gqqb
 @uptime	1776390
 ?why	2
 Q	DICTIONARY	0	qp	bggb		0	0
 @uptime	1780390
 >key	i
 =		b g i g b	0	0	1	1	0	13	0	1		0	0	5	1	0	-1	0	0
-c	世丿i乀世	世丿i丿世	世乀i乀世	世丿i乀丒	世乀i丿世
+c	世乀i乀世	世丿i乀世	世乀i丿世	世乀i乀丒	世丿i丿世
 h					
 @uptime	1780510
 >key	o
 =		b g i o g b	0	0	1	1	0	13	0	1		0	0	7	1	0	-1	0	0
-c	世丿i乵乀世	世丿i乵丿世	世乀i乵乀世	世丿i乵乀丒	世乀i乵丿世
+c	世乀i乵乀世	世丿i乵乀世	世乀i乵丿世	世乀i乵乀丒	世丿i乵丿世
 h					
 @uptime	1781710
 ?offers	3
@@ -11060,16 +11060,16 @@ c	丿乓亖	亸买亻
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	x
 =		x	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳	亹	亰
-h	uluf	ppfn	p'jg	pdhn	p'st
+c	亸	亶	亳	亵	亹
+h	uluf	ppfn	p'jg	dpw'	pdhn
 >key	i
 =		xi	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	亰	亸	亳	亶	亱
-h	p'st	uluf	p'jg	ppfn	brgh
+c	亸	亰	亳	亶	亱
+h	uluf	p'st	p'jg	ppfn	brgh
 >key	a
 =		xia	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	亸	亶	亳丄	亹	亵
-h	uluf	ppfn	p'uh	pdhn	dpw'
+c	亸	亶	亳丄	亵	亹
+h	uluf	ppfn	p'uh	dpw'	pdhn
 >key	n
 =		xian	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
 c	亶	亵	亸	亹	亴
@@ -11102,8 +11102,8 @@ h	ulus	pdus	ulbu	pdbu	gnus
 @uptime	1821770
 >key	b	0	-	-0.13,-0.03,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	丘	丗	专
-h	gnbg	gvfj	bnz'	pqlb	bsvb
+c	世	丒	丘	专	丙
+h	gnbg	gvfj	bnz'	bsvb	pdqa
 >key	r
 =		b r	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
 c	世乽	世亁	世乿	世业	世三
@@ -11137,18 +11137,18 @@ c	p
 h	
 >key	b
 =		p b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p世	p丒	p丘	p丗	p专
+c	p世	p丒	p丘	p专	p丙
 h					
 @uptime	1832260
 >key	g
 =		p b g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p世乂	p世丿	p世乀	p世乄	p丒乂
+c	p世乂	p世乀	p世丿	p世乄	p专乂
 h					
 @uptime	1832610
 ?cand	2	8
-Q	p世乀		
+Q	p世丿		
 Q	p世乄		
-Q	p丒乂		
+Q	p专乂		
 @uptime	1832860
 >key	2
 =	p世乂		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11158,25 +11158,25 @@ Q	p丒乂
 @uptime	1833880
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 >key	p
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 >key	y
 =		d p y	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p丑	丰p丑	丶p丑	丬p丑	丫p丑
+c	丯p丑	丰p丑	丫p丑	临p丑	丶p丑
 h					
 >key	y	0	-	-0.25,-0.22,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		d p y y	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p丑丑	丰p丑丑	丶p丑丑	丬p丑丑	丯p亽丑
+c	丯p丑丑	丰p丑丑	丫p丑丑	临p丑丑	丶p丑丑
 h					
 @uptime	1837880
 @at	1771531865370
 >unpin	0
 =		d p y y	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p丑丑	丰p丑丑	丶p丑丑	丬p丑丑	丯p亽丑
+c	丯p丑丑	丰p丑丑	丫p丑丑	临p丑丑	丶p丑丑
 h					
 @uptime	1837920
 >select	0
@@ -11189,21 +11189,21 @@ h
 @uptime	1839470
 >key	g
 =		p g	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乂	p丿	p乀	p乄	p举
+c	p乂	p乀	p丿	p乄	p举
 h					
 >key	b	0	-	0.37,-0.17,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		p g b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀世	p丿世	p乀丒	p乀丘	p丿丒
+c	p乀世	p丿世	p乀丒	p乀丘	p乃世
 h					
 @uptime	1840670
 @at	1771549095713
 >key	h	0	-	-0.42,0.0,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		p g b h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乀世义	p丿世义	p乀世之	p丿世之	p乄世义
+c	p乀世义	p丿世义	p乀世之	p乃世义	p乄世义
 h					
 @uptime	1844670
 ?cand	3	2
-Q	p丿世之		
+Q	p乃世义		
 Q	p乄世义		
 @uptime	1844920
 @at	1771566074829
@@ -11213,23 +11213,23 @@ Q	p乄世义
 @at	1771569387186
 >key	d	0	-	0.31,0.44,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 @uptime	1846370
 >key	b
 =		d b	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰世	丬世	丰丒	丰丘	丯世
-h	pfgn	ubgn	pfgv	pfbn	qngn
+c	丰世	丬世	临世	丯世	丶世
+h	pfgn	ubgn	bhgn	qngn	ucgn
 @uptime	1847570
 >key	u	0	-	0.5,-0.25,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		d bu	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯丘	丰丘	丶丘	丬丘	丫丘
-h	qnbn	pfbn	ucbn	ubbn	gwbn
+c	丯丘	丰丘	丫丘	临丘	丶丘
+h	qnbn	pfbn	gwbn	bhbn	ucbn
 @uptime	1847610
 >forget	3
 =		d bu	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯丘	丰丘	丶丘	丬丘	丫丘
-h	qnbn	pfbn	ucbn	ubbn	gwbn
+c	丯丘	丰丘	丫丘	临丘	丶丘
+h	qnbn	pfbn	gwbn	bhbn	ucbn
 @uptime	1847730
 >context	 aoxqgd龉丿'ppf乮bgiogb乣oiz与龘乽下人丗1七e bqd亣丗乻乞 上並乕乡仆仈乵互丘乡乪乕乞乕 专rup世乂2丯p丑丑p乀世义	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11247,25 +11247,25 @@ h
 @uptime	1856120
 >key	d	0	-	0.13,-0.5,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		p d	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丯	p丰	p丵	p丶	p丬
+c	p丯	p丰	p丫	p临	p丵
 h					
 >key	h	0	-	0.07,0.19,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		p d h	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰义	p丬义	p丰之	p丯义	p丶义
+c	p丰义	p丬义	p临义	p丯义	p丶义
 h					
 >key	n	0	-	-0.5,0.21,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
 =		p d h n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰义乴	p丬义乴	p丯义乴	p丶义乴	p丰义乲
+c	p丰义乴	p丬义乴	p临义乴	p丰义乭	p丯义乴
 h					
 @uptime	1856160
 @at	1771587737937
 >prev
 =		p d h n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丰义乴	p丬义乴	p丯义乴	p丶义乴	p丰义乲
+c	p丰义乴	p丬义乴	p临义乴	p丰义乭	p丯义乴
 h					
 @uptime	1857360
 >pick	2
-=	p丯义乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p临义乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1857400
 >key	u	0	-	-0.35,-0.5,36.0,48.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.75,1.0,1.0,1.0|j,0.25,1.0,1.0,1.0
 =		u	0	0	0	1	0	1	0	1		0	0	-1	1	0	-1	0	0
@@ -11319,15 +11319,15 @@ h
 @uptime	1866360
 >key	l
 =		pru c l	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pru丢世	pru专世	pru丢丒	pru专丒	pru专九
+c	pru丢世	pru专世	pru丢丒	pru丢乛	pru专丒
 h					
 @uptime	1866610
 ?cand	3	1
-Q	pru专丒		
+Q	pru丢乛		
 @uptime	1867510
 >forget	4
 =		pru c l	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pru丢世	pru专世	pru丢丒	pru专丒	pru专九
+c	pru丢世	pru专世	pru丢丒	pru丢乛	pru专丒
 h					
 @uptime	1868710
 >select	2
@@ -11358,41 +11358,41 @@ h
 @at	1771642851253
 >key	d	0	-	-0.35,0.34,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 >key	w	0	-	0.12,0.06,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		d w	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰亭	丰京	丬亭	丰七	丬京
-h	pfbt	pfub	ubbt	pfuc	ubub
+c	丰京	丰亭	丬京	临京	丯京
+h	pfub	pfbt	ubub	bhub	qnub
 >key	s
 =		d w s	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰亭亃	丰亭于	丰亭二	丬亭亃	丰亭丅
-h	pbql	pbpn	pbbw	ubql	pbdd
+c	丰亭于	丰京于	丰亭亃	丰京亃	丬亭于
+h	pbpn	pupn	pbql	puql	ubpn
 >key	s
 =		d w s s	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰亭二亃	丰亭二于	丰亭丅亃	丰亭亟亃	丰亭亃亃
-h	pbbq	pbbp	pbdq	pbbq	pbqq
+c	丰亭二于	丰京二于	丰亭于于	丰京于于	丰亭亃于
+h	pbbp	pubp	pbpp	pupp	pbqp
 @uptime	1875140
 ?cand	0	4
-Q	丰亭二亃	pbbq	
 Q	丰亭二于	pbbp	
-Q	丰亭丅亃	pbdq	
-Q	丰亭亟亃	pbbq	
+Q	丰京二于	pubp	
+Q	丰亭于于	pbpp	
+Q	丰京于于	pupp	
 @uptime	1875390
 >next
 =		d w s s	1	1	1	1	0	27	5	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丶	丬	丫
-h	qnu'	pfgr	uchf	ubtl	gwyk
+c	丯	丰	丫	临	丶
+h	qnu'	pfgr	gwyk	bhqj	uchf
 @uptime	1876290
 >select	0
 =		丯w s s	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亭二亃	亭二于	亭丅亃	亭亟亃	亭亃亃
-h	bbql	bbpn	bdql	bbql	bqql
+c	亭二于	京二于	亭于于	亭亅于	京于于
+h	bbpn	ubpn	bppn	bqpn	uppn
 @uptime	1880290
 >key	'
 =		丯w s s'	0	0	1	1	0	12	0	1		0	0	-1	1	0	-1	0	0
-c	亭二亃	亭二于	亭丅亃	亭亟亃	亭亃亃
-h	bbql	bbpn	bdql	bbql	bqql
+c	亭二于	京二于	亭于于	亭亅于	京于于
+h	bbpn	ubpn	bppn	bqpn	uppn
 @uptime	1881490
 >context	 aoxqgd龉丿'ppf乮bgiogb乣oiz与龘乽下人丗1七e bqd亣丗乻乞 上並乕乡仆仈乵互丘乡乪乕乞乕 专rup世乂2丯p丑丑p乀世义  p丯义乴u义,pru丢丒u'	h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11804,8 +11804,8 @@ Q	-
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	d
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 >key	a
 =		da	0	0	0	1	0	4	0	1		0	0	-1	1	0	-1	0	0
 c	丘	严	两	丣
@@ -11820,14 +11820,14 @@ c	丘乿	丘业	丘三	丘亁	丘亀
 h	bngq	bngw	bngu	bndn	bnuu
 >key	n
 =		da ren	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘乿	丘业	丘三	丘亁	丘亀
-h	bngq	bngw	bngu	bndn	bnuu
+c	丘乿	丘业	丘三	严乿	丘亁
+h	bngq	bngw	bngu	brgq	bndn
 @uptime	1948850
 @at	1771888714118
 >prev
 =		da ren	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	丘乿	丘业	丘三	丘亁	丘亀
-h	bngq	bngw	bngu	bndn	bnuu
+c	丘乿	丘业	丘三	严乿	丘亁
+h	bngq	bngw	bngu	brgq	bndn
 @uptime	1949100
 @at	1771896327810
 ?handback
@@ -11842,7 +11842,7 @@ c	u
 h	
 >key	b	0	-	-0.23,-0.03,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		u b	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u世	u丒	u丘	u丗	u专
+c	u世	u丒	u丘	u专	u丙
 h					
 @uptime	1954550
 >key	i	0	-	0.0,-0.33,36.0,48.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.75,1.0,1.0,1.0|k,0.25,1.0,1.0,1.0
@@ -11892,14 +11892,14 @@ c	u乼	u乻
 h		
 >key	z	0	-	0.24,-0.25,36.0,48.0|a,-0.5,-1.0,1.0,1.0|s,0.5,-1.0,1.0,1.0|x,1.0,0.0,1.0,1.0
 =		u'q z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乼仇	u乼仈	u乼仆	u乼𠜎	u乼丐
+c	u乼仇	u乼仈	u乼丐	u乼仁	u乼仆
 h					
 @uptime	1960550
 @at	1771928660847
 @uptime	1960800
 >block	0
 =		u'q z	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	u乼仇	u乼仈	u乼仆	u乼𠜎	u乼丐
+c	u乼仇	u乼仈	u乼丐	u乼仁	u乼仆
 h					
 @uptime	1961150
 >lookup
@@ -11940,8 +11940,8 @@ Q	0	0	1	0
 @uptime	1973570
 >key	b	0	-	-0.4,0.24,36.0,48.0|g,-0.5,-1.0,1.0,1.0|h,0.5,-1.0,1.0,1.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0
 =		b	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	世	丒	丘	丗	专
-h	gnbg	gvfj	bnz'	pqlb	bsvb
+c	世	丒	丘	专	丙
+h	gnbg	gvfj	bnz'	bsvb	pdqa
 @uptime	1973610
 >key	p	0	-	0.23,0.23,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		b p	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
@@ -11969,11 +11969,11 @@ c	pv
 h	
 >key	y	0	-	0.15,0.07,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		pv y	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv丑	pv亽	pv人	pv丆	pv亻
+c	pv丑	pv亽	pv人	pv亻	pv丆
 h					
 >key	w	0	-	0.32,0.03,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		pv y w	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	pv丑亭	pv丑京	pv亽亭	pv亽京	pv丑七
+c	pv丑京	pv亽京	pv丑亭	pv亽亭	pv丑七
 h					
 @uptime	1978250
 >select	4
@@ -11981,68 +11981,68 @@ h
 @uptime	1979450
 >key	d	0	-	0.29,-0.53,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 @uptime	1979800
 @at	1771954193308
 >key	h	0	-	-0.17,-0.17,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		d h	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰义	丬义	丰之	丯义	丶义
-h	pfus	ubus	pfpc	qnus	ucus
+c	丰义	丬义	临义	丯义	丶义
+h	pfus	ubus	bhus	qnus	ucus
 >key	n
 =		d h n	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰义乴	丬义乴	丯义乴	丶义乴	丰义乲
-h	pupv	uupv	qupv	uupv	pupd
+c	丰义乴	丬义乴	临义乴	丰义乭	丯义乴
+h	pupv	uupv	bupv	puqu	qupv
 >key	v	0	-	-0.51,0.47,36.0,48.0|f,-0.5,-1.0,1.0,1.0|g,0.5,-1.0,1.0,1.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0
 =		d h nv	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰义乴	丬义乴	丯义乴	丶义乴	临义乴
-h	pupv	uupv	qupv	uupv	bupv
+c	丰义乴	丬义乴	临义乴	丯义乴	丶义乴
+h	pupv	uupv	bupv	qupv	uupv
 @uptime	1983800
 >block	1
 =		d h nv	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丰义乴	丬义乴	丯义乴	丶义乴	临义乴
-h	pupv	uupv	qupv	uupv	bupv
+c	丰义乴	丬义乴	临义乴	丯义乴	丶义乴
+h	pupv	uupv	bupv	qupv	uupv
 @uptime	1984050
 ?cand	3	3
+Q	丯义乴	qupv	
 Q	丶义乴	uupv	
-Q	临义乴	bupv	
 Q	丯	qnu'	
 @uptime	1984170
 @at	1771978407288
 >next
 =		d h nv	1	1	1	1	0	27	5	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丶	丬	丫
-h	qnu'	pfgr	uchf	ubtl	gwyk
+c	丯	丰	丫	临	丶
+h	qnu'	pfgr	gwyk	bhqj	uchf
 @uptime	1988170
 >select	0
 =		丯h nv	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乴	乇乴	之乴	么乴	与乴
-h	uspv	bupv	pcpv	qdpv	ulpv
+c	义乴	乇乴	之乴	义乳	么乴
+h	uspv	bupv	pcpv	usqg	qdpv
 @uptime	1988290
 >key	i
 =		丯h nv i	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乴i	乇乴i	之乴i	么乴i	与乴i
+c	义乴i	乇乴i	之乴i	义乳i	么乴i
 h					
 @uptime	1988540
 >key	g
 =		丯h nv i g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乴i乂	义乴i丿	义乴i乀	义乴i乄	乇乴i乂
+c	义乴i乂	义乴i乀	义乴i丿	义乴i乄	义乴i举
 h					
 @uptime	1988890
 >bs
 =		丯h nv i	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乴i	乇乴i	之乴i	么乴i	与乴i
+c	义乴i	乇乴i	之乴i	义乳i	么乴i
 h					
 @uptime	1990090
 >key	g
 =		丯h nv i g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乴i乂	义乴i丿	义乴i乀	义乴i乄	乇乴i乂
+c	义乴i乂	义乴i乀	义乴i丿	义乴i乄	义乴i举
 h					
 @uptime	1991290
 @at	1771983228178
 >prev
 =		丯h nv i g	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
-c	义乴i乂	义乴i丿	义乴i乀	义乴i乄	乇乴i乂
+c	义乴i乂	义乴i乀	义乴i丿	义乴i乄	义乴i举
 h					
 @uptime	1995290
 >context	丗乭丗丘亇rA仆j 龡szo亗h短语pv丑七	h
@@ -12062,55 +12062,55 @@ c	p丢亸	p专亸	p丢亶	p丢亳	p专亶
 h					
 >key	s	0	-	0.07,-0.19,36.0,48.0|w,-0.25,-1.0,1.0,1.0|e,0.75,-1.0,1.0,1.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|z,-0.5,1.0,1.0,1.0|x,0.5,1.0,1.0,1.0
 =		p c x s	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢亸亃	p丢亸于	p丢亸二	p专亸亃	p丢亸丅
+c	p丢亸于	p丢亸亃	p专亸于	p丢亸予	p丢亸二
 h					
 @uptime	1996840
 @uptime	1997190
 ?cand	0	7
-Q	p丢亸亃		
 Q	p丢亸于		
+Q	p丢亸亃		
+Q	p专亸于		
+Q	p丢亸予		
 Q	p丢亸二		
-Q	p专亸亃		
-Q	p丢亸丅		
 @uptime	1997230
 >select	0
-=	p丢亸亃		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	p丢亸于		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1998430
 >key	g	0	-	0.02,-0.24,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 >key	w	0	-	0.33,0.3,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =		g w	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀亭	乀京	丿亭	丿京	乀七
-h	qdbt	qdub	ppbt	ppub	qduc
+c	乀京	乀亭	丿京	乀七	丿亭
+h	qdub	qdbt	ppub	qduc	ppbt
 @uptime	1999330
 >key	n
 =		g w n	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀亭乴	丿亭乴	乀京乴	丿京乴	乀亭乲
-h	qbpv	pbpv	qupv	pupv	qbpd
+c	乀亭乴	乀京乴	乀京乭	乀亭乭	丿亭乴
+h	qbpv	qupv	ququ	qbqu	pbpv
 @uptime	1999580
 >pick	4
-=	乀亭乲		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丿亭乴		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2000480
 >key	 
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2001380
 >key	d	0	-	0.34,-0.14,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		d	0	0	1	1	0	22	0	1		0	0	-1	1	0	-1	0	0
-c	丯	丰	丵	丶	丬
-h	qnu'	pfgr	drra	uchf	ubtl
+c	丯	丰	丫	临	丵
+h	qnu'	pfgr	gwyk	bhqj	drra
 >key	p	0	-	-0.4,0.45,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		d p	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p	丰p	丶p	丬p	丫p
+c	丯p	丰p	丫p	临p	丶p
 h					
 >key	y	0	-	-0.11,0.01,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		d p y	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p丑	丰p丑	丶p丑	丬p丑	丫p丑
+c	丯p丑	丰p丑	丫p丑	临p丑	丶p丑
 h					
 >key	y	0	-	-0.48,0.52,36.0,48.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.75,1.0,1.0,1.0|h,0.25,1.0,1.0,1.0
 =		d p y y	0	0	1	1	0	27	0	1		0	0	-1	1	0	-1	0	0
-c	丯p丑丑	丰p丑丑	丶p丑丑	丬p丑丑	丯p亽丑
+c	丯p丑丑	丰p丑丑	丫p丑丑	临p丑丑	丶p丑丑
 h					
 @uptime	2001730
 @uptime	2001980
@@ -12128,20 +12128,20 @@ Q	1
 @uptime	2002870
 >key	g	0	-	-0.52,-0.41,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		g	0	0	1	1	0	9	0	1		0	0	-1	1	0	-1	0	0
-c	乂	丿	乀	乄	举
-h	pglj	ppim	qdga	uqwt	dlyt
+c	乂	乀	丿	乄	举
+h	pglj	qdga	ppim	uqwt	dlyt
 >key	h	0	-	-0.17,0.51,36.0,48.0|y,-0.25,-1.0,1.0,1.0|u,0.75,-1.0,1.0,1.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|b,-0.5,1.0,1.0,1.0|n,0.5,1.0,1.0,1.0
 =		g h	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀义	丿义	乀之	丿之	乄义
-h	qdus	ppus	qdpc	pppc	uqus
+c	乀义	丿义	乀之	乃义	乄义
+h	qdus	ppus	qdpc	qqus	uqus
 >key	q	0	-	-0.15,-0.27,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		g h q	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀义乼	丿义乼	乄义乼	乂义乼	乃义乼
-h	quqf	puqf	uuqf	puqf	quqf
+c	乀义乼	丿义乼	乃义乼	乄义乼	乂义乼
+h	quqf	puqf	quqf	uuqf	puqf
 >key	l	0	-	-0.47,-0.24,36.0,48.0|o,-0.25,-1.0,1.0,1.0|p,0.75,-1.0,1.0,1.0|k,-1.0,0.0,1.0,1.0|;,1.0,0.0,1.0,1.0|,,-0.5,1.0,1.0,1.0|.,0.5,1.0,1.0,1.0
 =		g h q l	0	0	1	1	0	14	0	1		0	0	-1	1	0	-1	0	0
-c	乀义乼乚	丿义乼乚	乄义乼乚	乂义乼乚	乃义乼乚
-h	quqb	puqb	uuqb	puqb	quqb
+c	乀义乼乚	丿义乼乚	乃义乼乚	乄义乼乚	乂义乼乚
+h	quqb	puqb	quqb	uuqb	puqb
 @uptime	2003770
 @uptime	2004670
 ?ends	 
@@ -12347,11 +12347,11 @@ h
 @uptime	2036360
 >lookup
 =		b qu g	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	世乼乂	世乼丿	丒乼乂	世乼乀	丒乼丿
-h	gqpg	gqpp	gqpg	gqqd	gqpp
+c	世乼乂	世乼乀	世乼丿	丒乼乂	丒乼乀
+h	gqpg	gqqd	gqpp	gqpg	gqqd
 @uptime	2036480
 >select	4
-=	丒乼丿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	丒乼乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2037680
 >key	q
 =		q	0	0	0	1	0	2	0	1		0	0	-1	1	0	-1	0	0
@@ -12359,19 +12359,19 @@ c	乼	乻
 h	qfqq	gmmk
 >key	g	0	-	-0.41,-0.04,36.0,48.0|t,-0.25,-1.0,1.0,1.0|y,0.75,-1.0,1.0,1.0|f,-1.0,0.0,1.0,1.0|h,1.0,0.0,1.0,1.0|v,-0.5,1.0,1.0,1.0|b,0.5,1.0,1.0,1.0
 =		q g	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼乂	乼丿	乼乀	乼乄	乼举
-h	qfpg	qfpp	qfqd	qfuq	qfdl
+c	乼乂	乼乀	乼丿	乼乄	乼举
+h	qfpg	qfqd	qfpp	qfuq	qfdl
 >key	p	0	-	-0.43,0.54,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		q g p	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丿p	乼乀p	乼乄p	乼举p	乼乂p
+c	乼乀p	乼丿p	乼乄p	乼举p	乼乂p
 h					
 >key	p	0	-	0.27,0.17,36.0,48.0|o,-1.0,0.0,1.0,1.0|[,1.0,0.0,1.0,1.0|l,-0.75,1.0,1.0,1.0|;,0.25,1.0,1.0,1.0
 =		q g pp	0	0	1	1	0	7	0	1		0	0	-1	1	0	-1	0	0
-c	乼丿pp	乼乀pp	乼乄pp	乼举pp	乼乂pp
+c	乼乀pp	乼丿pp	乼乄pp	乼举pp	乼乂pp
 h					
 @uptime	2038030
 >pick	0
-=	乼丿pp		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乼乀pp		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2038070
 >lookup
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12420,8 +12420,8 @@ h
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	m
 =		m	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	下	乨	乧	乥	书
-h	pcq'	ptii	q'hi	buuj	pcms
+c	乧	下	乨	乥	书
+h	q'hi	pcq'	ptii	buuj	pcms
 >key	e
 =		me	0	0	1	1	0	6	0	1		0	0	-1	1	0	-1	0	0
 c	乨	乪	乩	乫	乣丼
@@ -12436,16 +12436,16 @@ c	乨	乪	乩	乫	乣en
 h	ptii	grmv	gcig	bvut	
 >key	s
 =		men's	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨亃	乨于	乨二	乨丅	乨予
-h	ptql	ptpn	ptbw	ptdd	ptbs
+c	乨于	乨亃	乨予	乨二	乨丅
+h	ptpn	ptql	ptbs	ptbw	ptdd
 >key	h
 =		men'sh	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨亃	乨于	乨二	乨丅	乨予
-h	ptql	ptpn	ptbw	ptdd	ptbs
+c	乨于	乨亃	乨予	乨二	乨丅
+h	ptpn	ptql	ptbs	ptbw	ptdd
 >key	i
 =		men'shi	0	0	1	1	0	10	0	1		0	0	-1	1	0	-1	0	0
-c	乨于	乨二	乨些	乨一	乨亚
-h	ptpn	ptbw	ptpv	ptgh	ptgu
+c	乨于	乨二	乨些	乨亚	乨五
+h	ptpn	ptbw	ptpv	ptgu	ptuc
 @uptime	2040810
 >lookup
 =		mens	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -12578,24 +12578,24 @@ h
 @uptime	2075790
 >key	a
 =		p c q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乼丑	p丢乼一	p丢乼丅	p专乼丑	p丢乼下
+c	p丢乼丑	p丢乼万	p丢乼一	p丢乼丅	p专乼丑
 h					
 @uptime	2075910
 >block	4
 =		p c q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乼丑	p丢乼一	p丢乼丅	p专乼丑	p丢乼下
+c	p丢乼丑	p丢乼万	p丢乼一	p丢乼丅	p专乼丑
 h					
 @uptime	2076030
 @at	1772269900372
 >next
 =		p c q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乼丑	p丢乼一	p丢乼丅	p专乼丑	p丢乼下
+c	p丢乼丑	p丢乼万	p丢乼一	p丢乼丅	p专乼丑
 h					
 @uptime	2076150
 @at	1772286989494
 >forget	3
 =		p c q a	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p丢乼丑	p丢乼一	p丢乼丅	p专乼丑	p丢乼下
+c	p丢乼丑	p丢乼万	p丢乼一	p丢乼丅	p专乼丑
 h					
 @uptime	2076500
 >key	,
@@ -12626,17 +12626,17 @@ c	p
 @at	1772307893872
 >key	n
 =		p n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乴	p乲	p乭	p买	p乮
+c	p乴	p乭	p乲	p买	p乮
 h					
 @uptime	2094990
 >next
 =		p n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乴	p乲	p乭	p买	p乮
+c	p乴	p乭	p乲	p买	p乮
 h					
 @uptime	2096190
 >unpin	1
 =		p n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乴	p乲	p乭	p买	p乮
+c	p乴	p乭	p乲	p买	p乮
 h					
 @uptime	2096230
 ?why	3
@@ -12648,7 +12648,7 @@ Q	-
 @at	1772331310402
 >pin	2
 =		p n	0	0	0	1	0	5	0	1		0	0	-1	1	0	-1	0	0
-c	p乴	p乲	p乭	p买	p乮
+c	p乴	p乭	p乲	p买	p乮
 h					
 @uptime	2096850
 >lookup

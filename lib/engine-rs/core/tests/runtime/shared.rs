@@ -154,7 +154,7 @@ fn an_undo_in_a_table_shows_its_list_anew_for_the_code_typed() {
 
 // a code the table gives one word commits it, as typed blind, unless the user's own is there too
 #[test]
-fn a_word_from_outside_the_table_comes_after_its_own_and_only_the_users_own_stops_a_lone_code() {
+fn a_word_from_outside_the_table_comes_after_its_first_and_only_the_users_own_stops_a_lone_code() {
     let added = |e: &mut Engines<'_>| assert!(e.add_word("你好", "ni hao"));
     let dictionary = |_: &mut Engines<'_>| {};
     // one pinyin's dictionary has is not imported
@@ -173,9 +173,13 @@ fn a_word_from_outside_the_table_comes_after_its_own_and_only_the_users_own_stop
             }
             w.run(|e| {
                 give(e);
-                let (commit, mut shown) = wubi_types(e, code);
+                let (commit, shown) = wubi_types(e, code);
                 if another {
-                    assert_eq!((commit.as_str(), shown.pop().as_deref(), shown.len()), ("", Some(word), 2), "{why}");
+                    // the user's and an import's right after the table's first, a dictionary's after all of its own
+                    let shown: Vec<&str> = shown.iter().map(String::as_str).collect();
+                    let last = why == "a dictionary's";
+                    let expected = if last { ["伛", "仰泳", word] } else { ["伛", word, "仰泳"] };
+                    assert_eq!((commit.as_str(), shown), ("", expected.to_vec()), "{why}");
                 } else if own {
                     assert_eq!((commit.as_str(), shown), ("", vec!["仰泳".into(), word.into()]), "{why}");
                 } else {
@@ -676,13 +680,13 @@ fn a_word_cut_short_is_told_of_each_table_that_does_it() {
     });
 }
 
-// a word of the user's under a table's code: behind the table's at first, second once picked there, then first
+// a word added by hand under a table's code goes as one learned does: after the table's first, first once picked twice
 #[test]
-fn the_users_word_under_a_tables_code_leaves_its_first_and_climbs_a_place_a_pick() {
+fn the_users_word_under_a_tables_code_leaves_its_first_till_picked_twice() {
     known_to_pinyin(&[("wqvb", "仰泳"), ("wqvb", "伛")]).run(|e| {
         assert!(e.add_word("你好", "ni hao"));
         let table = offers(e, "wqvb");
-        assert_eq!(table[2], "你好");
+        assert_eq!(table[1], "你好");
         let mut seen = Vec::new();
         for _ in 0..2 {
             e.keys(WUBI, "wqvb");
@@ -690,7 +694,7 @@ fn the_users_word_under_a_tables_code_leaves_its_first_and_climbs_a_place_a_pick
             e.reset(WUBI);
             seen.push(offers(e, "wqvb"));
         }
-        assert_eq!(seen[0], [&table[0], "你好", &table[1]]);
-        assert_eq!(seen[1], ["你好", &table[0], &table[1]]);
+        assert_eq!(seen[0], [&table[0], "你好", &table[2]]);
+        assert_eq!(seen[1], ["你好", &table[0], &table[2]]);
     });
 }

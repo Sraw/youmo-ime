@@ -28,7 +28,17 @@ pub struct LayerPrior<'l> {
     values: Cow<'l, [f32]>,
 }
 
+/// What a word of the new-word lexicon gains in a sentence (log10): 1.0 gains new words little more and loses the
+/// common ones that sound like them.
+pub const NEW_WORDS: f32 = 0.5;
+
 impl<'l> LayerPrior<'l> {
+    /// The app's values over [layers]: [NEW_WORDS] for the new-word lexicon; None where there is none.
+    pub fn app(layers: &WordLayers) -> Option<Vec<f32>> {
+        let value = |n: &String| if n == WordLayers::NEW { NEW_WORDS } else { 0.0 };
+        layers.names.iter().any(|n| n == WordLayers::NEW).then(|| layers.names.iter().map(value).collect())
+    }
+
     pub fn new(
         layers: &'l WordLayers<'l>,
         values: Option<Vec<f32>>,
@@ -189,6 +199,13 @@ mod tests {
         let flat = Flat;
         assert_eq!(prior.scorer(&flat).score_after(0, Trigrams(0, 0), 150), -1.25);
         assert_eq!(prior.to_string(), "new=0.5,pack=-0.25");
+    }
+
+    #[test]
+    fn the_app_lifts_the_new_word_lexicon_alone() {
+        let layers = |names: &[&str]| WordLayers::new(names.iter().map(|n| n.to_string()).collect(), None, 10).unwrap();
+        assert_eq!(LayerPrior::app(&layers(&["base", "new", "latin"])), Some(vec![0.0, NEW_WORDS, 0.0]));
+        assert_eq!(LayerPrior::app(&layers(&["base"])), None);
     }
 
     #[test]

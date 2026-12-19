@@ -16,12 +16,12 @@ e	key	65361	0	0	0	-1
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 = 1
 > type u
@@ -275,27 +275,27 @@ s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	8	0	0	0
 c		乴		
-c		乲		
 c		乭		
+c		乲		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乯		
 c		乬		
 e	panel	n z:0@3	@-1	@-1	0	1
 e	candidates	13	0	0	0
 c		乴仇		
 c		乴仈		
 c		乲僕		
-c		乴僕		
-c		乴𠜎		
+c		乴丐		
+c		乴仁		
 c		乴		
 c		乭		
 c		買		
 c		乮		
+c		乳		
 c		乲		
 c		乯		
-c		乳		
 c		乬		
 = 1
 > select 1

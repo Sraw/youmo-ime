@@ -214,7 +214,7 @@ pub struct PinyinParts<'d> {
     pub spelling: Spelling,
     pub tone_allows: Option<ToneRule<'d>>,
     pub penalties: Penalties,
-    /// `prior`: [`LayerPrior`]'s values over the data's layers, the user's model naming a pack word's layer.
+    /// [`LayerPrior`]'s values over the data's layers, the user's model naming a pack word's layer; None: none.
     pub prior: Option<Vec<f32>>,
     pub spell: bool,
     pub keys_shown: bool,
@@ -270,7 +270,7 @@ impl<'d> PinyinParts<'d> {
             spelling: Spelling::FullPinyin,
             tone_allows: None,
             penalties: Penalties::default(),
-            prior: None,
+            prior: LayerPrior::app(&data.layers),
             spell: false,
             keys_shown: false,
             page_size: DEFAULT_PAGE_SIZE,
