@@ -27,8 +27,8 @@ pub trait StrokeUser {
         false
     }
 
-    /// `StrokeSession.ownWords`: the user's words of [n] characters, most typed first.
-    fn own_words(&self, _n: usize) -> Vec<Vec<u16>> {
+    /// `StrokeSession.ownWords`: the user's words of [n] characters [matches] takes, most typed first.
+    fn own_words(&self, _n: usize, _matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Vec<u16>> {
         Vec::new()
     }
 
@@ -57,6 +57,31 @@ pub trait StrokeUser {
 pub struct NoUser;
 
 impl StrokeUser for NoUser {}
+
+/// [StrokeWords::matches] of many texts under one pattern.
+struct FirstMatches<'f, 's, 'a> {
+    words: &'f StrokeWords<'s, 'a>,
+    parts: &'f [Vec<u16>],
+    // by the first UTF-16 unit: not looked up, not one, one
+    firsts: Vec<u8>,
+}
+
+impl<'f, 's, 'a> FirstMatches<'f, 's, 'a> {
+    fn new(words: &'f StrokeWords<'s, 'a>, parts: &'f [Vec<u16>]) -> Self {
+        FirstMatches { words, parts, firsts: vec![0; 1 << 16] }
+    }
+
+    fn matches(&mut self, text: &[u16]) -> bool {
+        let Some(&c) = text.first() else { return false };
+        let first = &mut self.firsts[c as usize];
+        if *first == 0 {
+            // half of a character past the BMP is none alone
+            let one = (0xD800..0xE000).contains(&c) || self.words.matches(&[c], &self.parts[..1]);
+            *first = 1 + one as u8;
+        }
+        *first == 2 && self.words.matches(text, self.parts)
+    }
+}
 
 /// A candidate the 笔画 session lists: `StrokeSession.Found`. [partial]: a character of the first part alone,
 /// the rest still typed after it.
@@ -185,18 +210,15 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
         let mut listed = Vec::new();
         if parts.len() >= MIN_LENGTH {
             // what was put in whole by its look before, however many strokes each character had then, first
-            let matching = |texts: Arc<Vec<Vec<u16>>>| -> Vec<Vec<u16>> {
-                texts.iter().filter(|t| self.words.matches(t, &parts) && ok(t)).cloned().collect()
-            };
+            // each first character looked up once: the user's may be tens of thousands
+            let mut firsts = FirstMatches::new(self.words, &parts);
+            let mut fits = |t: &[u16]| firsts.matches(t) && ok(t);
+            let mut matching =
+                |texts: Arc<Vec<Vec<u16>>>| -> Vec<Vec<u16>> { texts.iter().filter(|t| fits(t)).cloned().collect() };
             let typed = matching(self.user.typed_whole(parts.len()));
             let apart = matching(self.user.typed_apart(parts.len()));
             // the user's typed most first, a few ahead of the dictionary's
-            let mine: Vec<Vec<u16>> = self
-                .user
-                .own_words(parts.len())
-                .into_iter()
-                .filter(|t| self.words.matches(t, &parts) && ok(t))
-                .collect();
+            let mine = self.user.own_words(parts.len(), &mut fits);
             let dictionary: Vec<Vec<u16>> =
                 self.words.find(&parts, super::words::MAX_LOOKED).filter(|t| ok(t)).take(MAX_FOUND).collect();
             let head = &dictionary[..dictionary.len().min(RERANKED)];

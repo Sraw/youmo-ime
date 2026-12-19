@@ -275,8 +275,8 @@ impl View for RankView<'_> {
 
 type Bars = HashMap<(Text, Text), HashMap<Text, i32>>;
 type KeptByKind = HashMap<Text, Arc<Vec<Kept>>>;
-/// By length: [Habits::typed_whole]'s and [Habits::typed_apart]'s.
-type TypedWhole = [HashMap<usize, Arc<Vec<Text>>>; 2];
+/// [Habits::typed_whole]'s and [Habits::typed_apart]'s of one length.
+type TypedWhole = [Arc<Vec<Text>>; 2];
 
 // what is gathered once per record state (its id and version): asked many times a key
 #[derive(Default)]
@@ -286,7 +286,7 @@ struct Caches {
     from_cache: HashMap<(Text, u16), Arc<Vec<SpelledWord>>>,
     bars: Option<(u64, i64, Arc<Bars>)>,
     kept: Option<(u64, i64, Arc<KeptByKind>)>,
-    whole: Option<(u64, i64, i32, Arc<TypedWhole>)>,
+    whole: Option<Whole>,
 }
 
 /// [Habits] over a [LearnLog] (`LogHabits`), opened by whoever made it. A write failing other than on disk (a
@@ -429,45 +429,99 @@ impl LogHabits {
         code_point_count(&words.text) > 1
     }
 
-    // gathered once a state: each 分词 key asks, and the record may hold tens of thousands of words
+    // each 分词 key asks, and the record may hold tens of thousands of words: gathered whole once a day or after a
+    // deletion, and each commit's texts put in place
     fn typed(&self, apart: bool, length: usize) -> Arc<Vec<Text>> {
         self.read(|s| {
             let mut c = lock(&self.caches);
-            let fresh = c.whole.as_ref().is_some_and(|(id, v, day, _)| (*id, *v, *day) == (s.id, s.version, s.day));
-            if !fresh {
-                let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
-                let mut uses: HashMap<&Text, (i32, i32)> = HashMap::new();
-                let whole = s.word_uses.iter().filter_map(|(t, readings)| Some((t, readings.get(&[][..])?)));
-                for (text, u) in whole.chain(&s.runs).filter(|(text, _)| text.len() > 1) {
-                    let n = u.sum_from(from);
-                    if n > 0 {
-                        let (count, last) = uses.entry(text).or_insert((0, i32::MIN));
-                        *count += n;
-                        *last = (*last).max(u.last_day());
-                    }
-                }
-                // most used, then the last used, then by text
-                let mut counted: Vec<_> =
-                    uses.into_iter().map(|(text, (n, last))| (Reverse((n, last, s.last_put_in(text))), text)).collect();
-                if counted.len() > TYPED_MOST {
-                    counted.select_nth_unstable(TYPED_MOST);
-                    counted.truncate(TYPED_MOST);
-                }
-                counted.sort_unstable();
-                // by characters, not UTF-16 units, a part of 分词 being a character
-                let mut by: [HashMap<usize, Vec<Text>>; 2] = Default::default();
-                for (_, text) in counted {
-                    let chars = code_point_count(text);
-                    if chars > 1 {
-                        let put_in = s.word_uses.get(text).is_some_and(|r| r.contains_key(&[][..]));
-                        let apart = !put_in && !s.mine.contains_key(text);
-                        by[apart as usize].entry(chars).or_default().push(text.clone());
-                    }
-                }
-                let by: TypedWhole = by.map(|by| by.into_iter().map(|(n, texts)| (n, Arc::new(texts))).collect());
-                c.whole = Some((s.id, s.version, s.day, Arc::new(by)));
+            let whole = c.whole.get_or_insert_default();
+            whole.read(s);
+            whole.of(length)[apart as usize].clone()
+        })
+    }
+}
+
+/// What [LogHabits::typed] gathers of one state.
+#[derive(Default)]
+struct Whole {
+    of: Option<(u64, i64, i32)>,
+    // in order, the first TYPED_MOST
+    most: Vec<PutIn>,
+    by: HashMap<usize, TypedWhole>,
+}
+
+// the most used first, then the last used, then by text
+#[derive(PartialEq, Eq, PartialOrd, Ord)]
+struct PutIn {
+    used: Reverse<(i32, i32, i64)>,
+    text: Text,
+    apart: bool,
+}
+
+impl PutIn {
+    fn of(s: &LearnState, text: &Text) -> Option<PutIn> {
+        let whole = s.word_uses.get(text).and_then(|readings| readings.get(&[][..]));
+        let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
+        let (mut count, mut last) = (0, i32::MIN);
+        for u in whole.into_iter().chain(s.runs.get(text)) {
+            let n = u.sum_from(from);
+            if n > 0 {
+                count += n;
+                last = last.max(u.last_day());
             }
-            c.whole.as_ref().and_then(|(_, _, _, by)| by[apart as usize].get(&length).cloned()).unwrap_or_default()
+        }
+        (count > 0 && text.len() > 1).then(|| PutIn {
+            used: Reverse((count, last, s.last_put_in(text))),
+            text: text.clone(),
+            apart: whole.is_none() && !s.mine.contains_key(text),
+        })
+    }
+}
+
+impl Whole {
+    fn read(&mut self, s: &LearnState) {
+        let now = (s.id, s.version, s.day);
+        let Some(was) = self.of.replace(now).filter(|was| (was.0, was.2) == (now.0, now.2)) else {
+            return self.gather(s);
+        };
+        if was.1 == now.1 {
+            return;
+        }
+        let Some(changed) = s.put_in_since(was.1) else { return self.gather(s) };
+        if changed.is_empty() {
+            return;
+        }
+        self.by.clear();
+        // each only moves up, so what is past the first TYPED_MOST stays there
+        self.most.retain(|p| !changed.contains(&p.text));
+        for p in changed.into_iter().filter_map(|t| PutIn::of(s, t)) {
+            let at = self.most.partition_point(|q| *q < p);
+            self.most.insert(at, p);
+        }
+        self.most.truncate(TYPED_MOST);
+    }
+
+    fn gather(&mut self, s: &LearnState) {
+        let whole = s.word_uses.iter().filter(|(_, readings)| readings.contains_key(&[][..])).map(|(t, _)| t);
+        let runs = s.runs.keys().filter(|t| !s.word_uses.get(*t).is_some_and(|r| r.contains_key(&[][..])));
+        let mut all: Vec<PutIn> = whole.chain(runs).filter_map(|t| PutIn::of(s, t)).collect();
+        if all.len() > TYPED_MOST {
+            all.select_nth_unstable(TYPED_MOST);
+            all.truncate(TYPED_MOST);
+        }
+        all.sort_unstable();
+        self.most = all;
+        self.by.clear();
+    }
+
+    // by characters, not UTF-16 units, a part of 分词 being a character
+    fn of(&mut self, length: usize) -> &TypedWhole {
+        let most = &self.most;
+        self.by.entry(length).or_insert_with(|| {
+            [false, true].map(|apart| {
+                let fits = |p: &&PutIn| p.apart == apart && length > 1 && code_point_count(&p.text) == length;
+                Arc::new(most.iter().filter(fits).map(|p| p.text.clone()).collect())
+            })
         })
     }
 }

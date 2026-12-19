@@ -90,9 +90,39 @@ pub struct StrokeParts<'d> {
 // the user's words of each length, sorted at the model's or the added words' changes
 #[derive(Default)]
 struct OwnWords {
-    at: i32,
-    added_at: i32,
+    // the model read, and where its changes were
+    of: Option<(i64, i32)>,
+    // the user's texts of each length, in no order, a length gathered at its first use
     by: [Option<Vec<Text>>; MAX_LENGTH + 1],
+    added: Option<(i32, Vec<Text>)>,
+}
+
+impl OwnWords {
+    // the texts that changed put in or taken out, all anew past what the model keeps
+    fn read(&mut self, user: &UserModel) {
+        let now = (user.serial(), user.own_texts_changed());
+        let was = self.of.replace(now).filter(|was| was.0 == now.0);
+        if was == Some(now) {
+            return;
+        }
+        let Some(changed) = was.and_then(|was| user.own_texts_changed_since(was.1)) else {
+            self.by = Default::default();
+            return;
+        };
+        let changed: HashSet<Text> = changed.into_iter().collect();
+        for (n, texts) in self.by.iter_mut().enumerate() {
+            if let Some(texts) = texts.as_mut().filter(|_| changed.iter().any(|t| code_point_count(t) == n)) {
+                texts.retain(|t| !changed.contains(t));
+                let own = changed.iter().filter(|t| code_point_count(t) == n && user.own_text_at(t).is_some());
+                texts.extend(own.cloned());
+            }
+        }
+    }
+
+    fn of(&mut self, user: &UserModel, n: usize) -> &[Text] {
+        let Some(texts) = self.by.get_mut(n) else { return &[] };
+        texts.get_or_insert_with(|| user.own_texts().into_iter().filter(|t| code_point_count(t) == n).collect())
+    }
 }
 
 /// `StrokeSession`: a character typed by its strokes' kinds ([StrokeKeys]), `*` for one not known; with `'` (分词)
@@ -887,9 +917,8 @@ impl Session for StrokeSession<'_> {
         if demoted || why.as_ref().is_some_and(|w| w.tier != Some(Tier::Dictionary)) {
             return why;
         }
-        let own = |t: &Text| {
-            self.own.borrow().by.get(code_point_count(t)).is_some_and(|w| w.iter().flatten().any(|o| o == t))
-        };
+        let own =
+            |t: &Text| self.own.borrow().by.get(code_point_count(t)).is_some_and(|w| w.iter().any(|w| w.contains(t)));
         // the order knows uses under these strokes alone: a word listed for being typed or the user's says so
         let length = code_point_count(&item.text);
         let tier = if [h.typed_whole(length), h.typed_apart(length)].iter().any(|t| t.contains(&item.text)) {
@@ -973,32 +1002,26 @@ impl StrokeUser for Learned<'_, '_> {
         self.user.is_some_and(|u| u.blocks_text(text))
     }
 
-    // most typed first, then those added by hand: sorted as the model's words or the added ones change, a length at
-    // its first use; a count alone moving doesn't bump the model's changes, so the order may lag the counts till then
-    fn own_words(&self, n: usize) -> Vec<Text> {
+    // most typed first, then those added by hand
+    fn own_words(&self, n: usize, matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Text> {
         let Some(user) = self.user else { return Vec::new() };
         let mut own = self.own.borrow_mut();
+        own.read(user);
         let added_at = (self.added_changes)();
-        if own.at != user.changes || own.added_at != added_at {
-            own.at = user.changes;
-            own.added_at = added_at;
-            own.by = Default::default();
+        if own.added.as_ref().is_none_or(|(at, _)| *at != added_at) {
+            own.added = Some((added_at, (self.added_texts)()));
         }
-        if let Some(words) = own.by.get(n).and_then(Option::as_ref) {
-            return words.clone();
-        }
-        let fits = |t: &Text| code_point_count(t) == n;
-        let mut words: Vec<(Entry, f32)> = user.own_words().into_iter().filter(|(e, _)| fits(&e.text)).collect();
-        words.sort_by(|a, b| java_compare(b.1, a.1));
-        let mut seen = HashSet::new();
-        let texts: Vec<Text> = words
-            .into_iter()
-            .map(|(e, _)| e.text)
-            .chain((self.added_texts)().into_iter().filter(fits))
-            .filter(|t| seen.insert(t.clone()))
-            .collect();
-        if let Some(slot) = own.by.get_mut(n) {
-            *slot = Some(texts.clone());
+        let typed = own.of(user, n).iter().filter(|t| matches(t));
+        let mut typed: Vec<(f32, i32, &Text)> =
+            typed.filter_map(|t| user.own_count(t).map(|(count, id)| (count, id, t))).collect();
+        typed.sort_by(|a, b| java_compare(b.0, a.0).then(a.1.cmp(&b.1)));
+        let mut texts: Vec<Text> = typed.into_iter().map(|t| t.2.clone()).collect();
+        let mut seen: HashSet<Text> = texts.iter().cloned().collect();
+        let added = own.added.iter().flat_map(|(_, texts)| texts);
+        for t in added.filter(|t| code_point_count(t) == n && matches(t)) {
+            if seen.insert(t.clone()) {
+                texts.push(t.clone());
+            }
         }
         texts
     }

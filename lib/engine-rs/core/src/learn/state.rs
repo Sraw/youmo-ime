@@ -11,11 +11,13 @@ use super::record::{
 use super::spelled_form::SpelledForm;
 use crate::text::{Text, all_han, code_point_count};
 use crate::util::LinkedMap;
-use std::collections::{HashMap, HashSet};
+use std::collections::{HashMap, HashSet, VecDeque};
 use std::sync::atomic::{AtomicU64, Ordering};
 
 /// 最近: in typing days.
 pub const WINDOW: i32 = 30;
+// the last texts put in that are told apart, more being gathered anew: a 分词 asks after a commit or a few
+const PUT_IN_KEPT: usize = 64;
 /// A commit longer than this is not made a word.
 pub const MAX_FORMED: usize = 4;
 /// A word typed split by its parts' strokes is the user's at its first commit up to this long.
@@ -152,6 +154,9 @@ pub struct LearnState {
     // by: these order the texts of one day, the last of the two kept in their rows
     run_by: HashMap<Text, Vec<i64>>,
     put_in: HashMap<Text, i64>,
+    // the texts put in whole, typed in a run or become the user's, with the version each was at; all from the second
+    put_in_at: VecDeque<(i64, Text)>,
+    put_in_from: i64,
     pub firsts: LinkedMap<FirstKey, First>,
     pub pending: HashMap<Text, Pending>,
     pub mine: HashMap<Text, Mine>,
@@ -213,6 +218,8 @@ impl LearnState {
             runs: HashMap::new(),
             run_by: HashMap::new(),
             put_in: HashMap::new(),
+            put_in_at: VecDeque::new(),
+            put_in_from: 0,
             firsts: LinkedMap::new(),
             pending: HashMap::new(),
             mine: HashMap::new(),
@@ -307,6 +314,10 @@ impl LearnState {
     pub fn apply(&mut self, record: &LearnRecord) -> Vec<Before> {
         use LearnRecord::*;
         self.version += 1;
+        // the rest may take a text away, or change any
+        if !matches!(record, Commit(_) | RunTyped { .. } | Pin { .. } | EnCommit(_)) {
+            self.forget_put_in();
+        }
         if matches!(
             record,
             EnCommit(_) | EnForget { .. } | EnAdd { .. } | EnCorrect { .. } | Undo { .. } | Absorbed { .. }
@@ -509,7 +520,29 @@ impl LearnState {
     pub fn sweep_to(&mut self, today: i32) {
         self.version += 1;
         self.english_version += 1;
+        self.forget_put_in();
         self.sweep(today);
+    }
+
+    fn note_put_in(&mut self, text: &[u16]) {
+        self.put_in_at.push_back((self.version, text.to_vec()));
+        if self.put_in_at.len() > PUT_IN_KEPT
+            && let Some((version, _)) = self.put_in_at.pop_front()
+        {
+            self.put_in_from = version;
+        }
+    }
+
+    fn forget_put_in(&mut self) {
+        self.put_in_at.clear();
+        self.put_in_from = self.version;
+    }
+
+    /// The texts put in whole, typed in a run or become the user's since [version](Self::version) was [at], each only
+    /// used more than then; None where more changed, or otherwise.
+    pub fn put_in_since(&self, at: i64) -> Option<HashSet<&Text>> {
+        (at >= self.put_in_from && at <= self.version)
+            .then(|| self.put_in_at.iter().rev().take_while(|(v, _)| *v > at).map(|(_, t)| t).collect())
     }
 
     fn sweep(&mut self, today: i32) {
@@ -597,6 +630,7 @@ impl LearnState {
             for w in self.counted_words_of(row, c) {
                 if w.reading.is_empty() && w.text.len() > 1 {
                     self.put_in.insert(w.text.clone(), c.seq);
+                    self.note_put_in(&w.text);
                 }
                 self.word_uses.entry(w.text).or_default().entry(w.reading).or_default().add(c.day, 1);
             }
@@ -734,6 +768,7 @@ impl LearnState {
     fn set_mine(&mut self, text: &[u16], value: Mine) {
         let reading = value.reading.clone();
         let was = self.mine.insert(text.to_vec(), value);
+        self.note_put_in(text);
         if was.as_ref().is_none_or(|w| w.reading != reading) {
             if let Some(w) = was {
                 self.note_removed(text, &w.reading);
@@ -795,6 +830,7 @@ impl LearnState {
     fn run_typed(&mut self, word: &[u16], day: i32, seq: i64) {
         self.runs.entry(word.to_vec()).or_default().add(day, 1);
         self.run_by.entry(word.to_vec()).or_default().push(seq);
+        self.note_put_in(word);
     }
 
     // the words commit [seq] ended go with it

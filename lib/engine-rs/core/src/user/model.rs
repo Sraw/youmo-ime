@@ -598,6 +598,13 @@ impl<'d> UserModel<'d> {
         ids.iter().copied().filter(|id| self.entries.get(id).is_some_and(|e| !self.blocked_entries.contains(e))).min()
     }
 
+    /// How often [text], one of [own_texts](Self::own_texts), was typed in its reading typed most, and that one's id.
+    pub fn own_count(&self, text: &[u16]) -> Option<(f32, i32)> {
+        let owned = |id: &i32| self.entries.get(id).is_some_and(|e| !self.blocked_entries.contains(e));
+        let ids = self.owned_by_text.get(text)?.iter().copied().filter(owned);
+        ids.map(|id| (self.counts.get(key(NO_WORD, id)), id)).max_by(|a, b| a.0.total_cmp(&b.0).then(b.1.cmp(&a.1)))
+    }
+
     /// Whether [text] is one of [own_texts](Self::own_texts) or of the words the user's lists and dictionaries add.
     pub fn has_own_text(&self, text: &[u16]) -> bool {
         self.own_text_at(text).is_some() || self.has_listed_text(text)

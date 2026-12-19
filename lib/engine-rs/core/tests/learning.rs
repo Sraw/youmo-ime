@@ -478,6 +478,60 @@ fn a_fault_of_the_record_turns_learning_off_and_is_reported_once() {
     assert_eq!(told.load(Ordering::SeqCst), 1);
 }
 
+// the texts of each commit put in place, more than are kept among them
+#[test]
+fn the_words_put_in_whole_are_in_order_after_every_change() {
+    let clock = Clock::new();
+    let (mut log, _) = in_memory(&clock);
+    let named = |i: usize| -> Text {
+        let c = |n: usize| 0x4E00 + n as u16;
+        if i.is_multiple_of(3) { vec![c(i / 100), c(i % 100), c(7)] } else { vec![c(i / 100), c(i % 100)] }
+    };
+    let uses = DayCounts::of(&[(log.state().day, 1)]);
+    let rows = (0..5_040).map(|i| LearnRecord::WordUseRow {
+        text: named(i),
+        reading: Text::new(),
+        uses: uses.clone(),
+        last: 0,
+    });
+    log.absorb(&rows.collect::<Vec<_>>());
+    let log = Arc::new(Mutex::new(log));
+    let made = || LogHabits::new(log.clone(), Arc::new(|e| panic!("{e}")));
+    let kept = made();
+    let (mut seed, mut seqs) = (1usize, Vec::new());
+    let mut random = |n: usize| {
+        seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+        (seed >> 33) % n
+    };
+    for step in 0..200 {
+        let text = named(random(90) + 5_000);
+        let what = random(20);
+        let mut l = log.lock().unwrap();
+        match what {
+            0..=7 => {
+                seqs.extend(l.record(vec![Row { words: Words::of(text, Text::new()), ..row("k", "", "") }], &[], &[]))
+            }
+            8..=13 => l.run_typed(text, seqs.last().map(|c: &Commit| c.seq)),
+            14 => l.make_mine(&text, &u16s("a a")),
+            15 => l.forget(&text),
+            16 => l.delete(&text),
+            17 => _ = seqs.pop().map(|c| l.undo(c.seq)),
+            18 => _ = l.record(vec![row("ni", "你", "ni")], &[], &[]),
+            _ if step % 4 == 0 => clock.days(1),
+            _ => {}
+        }
+        drop(l);
+        let fresh = made();
+        for n in [1, 2, 3] {
+            let got = |h: &LogHabits| (h.typed_whole(n), h.typed_apart(n));
+            assert_eq!(got(&kept), got(&fresh), "step {step}, {what}, of {n}");
+        }
+    }
+    let listed = [2, 3].map(|n| (kept.typed_whole(n).len(), kept.typed_apart(n).len()));
+    assert_eq!(listed.iter().map(|(whole, apart)| whole + apart).sum::<usize>(), 5_000, "{listed:?}");
+    assert!(listed[0].1 > 5, "{listed:?}");
+}
+
 #[test]
 fn a_commit_is_learned_as_it_reads_back() {
     let (mut log, _) = in_memory(&Clock::new());
