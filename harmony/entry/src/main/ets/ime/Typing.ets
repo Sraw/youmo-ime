@@ -20,6 +20,7 @@ import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
+  ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
@@ -285,7 +286,7 @@ export class Typing {
   private static plainField: boolean = true;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
   private static passwordField: boolean = false;
-  // a write ended in = : the sum before it is looked for at the field's next cursor
+  // a write ended in a digit, ), % or =, or a deletion: the sum before the cursor is looked for at the field's next cursor
   private static sumWanted: boolean = false;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
@@ -2368,17 +2369,20 @@ export class Typing {
       return;
     }
     let before: string | null = null;
+    let after: string | null = null;
     Typing.edit(() => {
       before = client.getForwardSync(SUM_READ);
+      // what follows may go on with the sum (10*2|5)
+      after = client.getBackwardSync(1);
     });
     const read = before as string | null;
-    if (read !== null && BAR_FOLD.offerSum(read, at) !== null) {
+    if (read !== null && BAR_FOLD.offerSum(read, after, at) !== null) {
       SUMS.turns++;
     }
   }
 
-  /** The bar's sum tapped: its result after the `=`, or over the whole sum where the setting says so. */
-  static takeSum(): void {
+  /** The bar's sum tapped: its result over the whole sum ([replaces], 「6」), or after it (「3+3=6」). */
+  static takeSum(replaces: boolean): void {
     const client = Typing.client;
     const length = BAR_FOLD.sumLength();
     let before: string | null = null;
@@ -2387,7 +2391,7 @@ export class Typing {
         before = client.getForwardSync(length);
       });
     }
-    const taken = BAR_FOLD.takeSum(before, Typing.settings.sumReplaced);
+    const taken = BAR_FOLD.takeSum(before, replaces);
     SUMS.turns++;
     if (taken !== null) {
       Typing.text(taken.text, taken.replacing);
@@ -2983,16 +2987,19 @@ export class Typing {
     });
     let some = false;
     let last = '';
+    let deleted = false;
     const written = Typing.edit(() => {
       for (const e of made()) {
         if (e.kind === 'insert') {
           client.insertTextSync(e.text);
           some = true;
           last = e.text;
+          deleted = false;
         } else if (e.kind === 'select') {
           client.selectByRangeSync({ start: e.count, end: e.to });
         } else if (e.kind === 'delete') {
           client.deleteForwardSync(e.count);
+          deleted = true;
         } else if (e.kind === 'delete-after') {
           client.deleteBackwardSync(e.count);
         } else if (e.kind === 'move') {
@@ -3011,7 +3018,7 @@ export class Typing {
       Typing.edit(() => Typing.editing.start());
     }
     // read once the field tells its cursor: read now, it may answer from before the write
-    Typing.sumWanted = written && (last.endsWith('=') || last.endsWith('＝'));
+    Typing.sumWanted = written && (deleted || /[0-9０-９)）%％=＝]$/.test(last));
     return written ? 'all' : some ? 'some' : 'none';
   }
 
@@ -3112,6 +3119,17 @@ export class Typing {
       },
       seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
     });
+  }
+
+  /** The split page's mask's showings so far (ZONES_HINT). */
+  static zonesHint(): string {
+    return Typing.settings.zonesHint;
+  }
+
+  static keepZonesHint(hint: string): void {
+    Typing.settings.zonesHint = hint;
+    Typing.store?.put(ZONES_HINT, Typing.settings.zonesHintKept(hint))
+      .catch((e: Error) => hilog.error(DOMAIN, TAG, 'zones hint: %{public}s', e.message));
   }
 
   private static newInkSwitch(): InkSwitch {

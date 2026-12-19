@@ -1,0 +1,446 @@
+PAGE	page:InputMethodList	输入法	添加、排序，每种输入法自己的选项		
+SETTING	view:InputMethodList/quick_switch	在常用的两个之间切换	隔一会儿再按地球键，回到上一个用的输入法（像电脑的 Alt+Tab）；连着按照旧按列表顺序往下换。实体键盘的 Ctrl+Shift 也这样	输入法	
+PAGE	page:InputMethodConfig/engine-pinyin	拼音		输入法	
+SETTING	pref:pinyin_keyboard@engine-pinyin	键盘	屏幕上打拼音用的键盘。实体键盘仍按全拼打。	输入法 › 拼音	
+VALUE	value:pinyin_keyboard=Full@engine-pinyin	全键盘		输入法 › 拼音 › 键盘	26 键
+VALUE	value:pinyin_keyboard=Keys18@engine-pinyin	18 键		输入法 › 拼音 › 键盘	
+VALUE	value:pinyin_keyboard=Keys14@engine-pinyin	14 键		输入法 › 拼音 › 键盘	
+VALUE	value:pinyin_keyboard=NineKeys@engine-pinyin	九键		输入法 › 拼音 › 键盘	九宫格|T9
+VALUE	value:pinyin_keyboard=ZhuyinNine@engine-pinyin	注音九键		输入法 › 拼音 › 键盘	九宫格|T9
+VALUE	value:pinyin_keyboard=ZhuyinFull@engine-pinyin	注音全键盘		输入法 › 拼音 › 键盘	
+VALUE	value:pinyin_keyboard=Custom@engine-pinyin	自定义布局		输入法 › 拼音 › 键盘	
+SETTING	pref:t9_multi_tap@engine-pinyin	连按选字母	快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键	输入法 › 拼音 › 九键	
+VALUE	value:t9_multi_tap=Fast@engine-pinyin	快（0.4 秒）		输入法 › 拼音 › 九键 › 连按选字母	
+VALUE	value:t9_multi_tap=Medium@engine-pinyin	中（0.6 秒）		输入法 › 拼音 › 九键 › 连按选字母	
+VALUE	value:t9_multi_tap=Slow@engine-pinyin	慢（0.9 秒）		输入法 › 拼音 › 九键 › 连按选字母	
+SETTING	pref:t9_letters@engine-pinyin	按键字母	自定义每个数字键打出哪些字母，每键最多五个，可以重复	输入法 › 拼音 › 九键	
+PAGE	page:InputMethodConfig/engine-shuangpin	双拼		输入法	
+SETTING	pref:ShuangpinProfile@engine-shuangpin	双拼方案		输入法 › 双拼 › 方案	
+VALUE	value:ShuangpinProfile=Ziranma@engine-shuangpin	自然码		输入法 › 双拼 › 方案 › 双拼方案	
+VALUE	value:ShuangpinProfile=MS@engine-shuangpin	微软		输入法 › 双拼 › 方案 › 双拼方案	
+VALUE	value:ShuangpinProfile=Xiaohe@engine-shuangpin	小鹤		输入法 › 双拼 › 方案 › 双拼方案	
+VALUE	value:ShuangpinProfile=Shoudao@engine-shuangpin	首道		输入法 › 双拼 › 方案 › 双拼方案	
+VALUE	value:ShuangpinProfile=Luan17@engine-shuangpin	乱序17		输入法 › 双拼 › 方案 › 双拼方案	
+SETTING	pref:shuangpin_keyboard@engine-shuangpin	键盘	屏幕上打双拼用的键盘。微软没有 14 键。九键上重码很多，要多选几次。实体键盘仍按全键盘打。	输入法 › 双拼 › 方案	
+VALUE	value:shuangpin_keyboard=Full@engine-shuangpin	全键盘		输入法 › 双拼 › 方案 › 键盘	
+VALUE	value:shuangpin_keyboard=Keys18@engine-shuangpin	18 键		输入法 › 双拼 › 方案 › 键盘	
+VALUE	value:shuangpin_keyboard=Keys14@engine-shuangpin	14 键		输入法 › 双拼 › 方案 › 键盘	
+VALUE	value:shuangpin_keyboard=NineKeys@engine-shuangpin	九键		输入法 › 双拼 › 方案 › 键盘	九宫格|T9
+VALUE	value:shuangpin_keyboard=Custom@engine-shuangpin	自定义布局		输入法 › 双拼 › 方案 › 键盘	
+SETTING	pref:ShuangpinKeysShown@engine-shuangpin	编码行显示双拼按键	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	输入法 › 双拼 › 输入	拼音行|按键显示|双拼字母
+SETTING	pref:ShuangpinUnpairedSlips@engine-shuangpin	按偏到键中间也纠	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用	输入法 › 双拼 › 输入	纠错|按偏|临键
+PAGE	page:InputMethodConfig/engine-wubi	五笔		输入法	
+SETTING	pref:WubiVersion@engine-wubi	版本	五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在	输入法 › 五笔 › 输入	
+VALUE	value:WubiVersion=86@engine-wubi	86 版		输入法 › 五笔 › 输入 › 版本	
+VALUE	value:WubiVersion=98@engine-wubi	98 版（需要文字包 v2）		输入法 › 五笔 › 输入 › 版本	
+SETTING	pref:KeyLabels@engine-wubi	按键显示	显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图	输入法 › 五笔 › 输入	
+VALUE	value:KeyLabels=None@engine-wubi	字母		输入法 › 五笔 › 输入 › 按键显示	
+VALUE	value:KeyLabels=Names@engine-wubi	键名（王土大木工…）		输入法 › 五笔 › 输入 › 按键显示	
+VALUE	value:KeyLabels=Roots@engine-wubi	全部字根（键盘高度紧凑时显示键名）		输入法 › 五笔 › 输入 › 按键显示	
+SETTING	pref:AutoSelect@engine-wubi	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 五笔 › 输入	
+SETTING	pref:TopOnNext@engine-wubi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔 › 输入	
+SETTING	pref:Hint@engine-wubi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔 › 输入	
+SETTING	pref:OrderPolicy@engine-wubi	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 五笔 › 输入	
+SETTING	pref:OfferWords@engine-wubi	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 五笔 › 输入	
+SETTING	pref:reset_table_order@engine-wubi	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 五笔 › 输入	
+PAGE	page:InputMethodConfig/engine-cangjie	仓颉		输入法	
+SETTING	pref:KeyLabels@engine-cangjie	字根键盘	字母键和输入的码显示字根（日月金…），字母在角上	输入法 › 仓颉 › 输入	
+SETTING	pref:AutoSelect@engine-cangjie	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 仓颉 › 输入	
+SETTING	pref:TopOnNext@engine-cangjie	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 仓颉 › 输入	
+SETTING	pref:Hint@engine-cangjie	显示编码提示	在每个候选旁显示还要按的键	输入法 › 仓颉 › 输入	
+SETTING	pref:OrderPolicy@engine-cangjie	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 仓颉 › 输入	
+SETTING	pref:OfferWords@engine-cangjie	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 仓颉 › 输入	
+SETTING	pref:reset_table_order@engine-cangjie	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 仓颉 › 输入	
+PAGE	page:InputMethodConfig/engine-ziranma	自然码		输入法	
+SETTING	pref:AutoSelect@engine-ziranma	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 自然码 › 输入	
+SETTING	pref:TopOnNext@engine-ziranma	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 自然码 › 输入	
+SETTING	pref:Hint@engine-ziranma	显示编码提示	在每个候选旁显示还要按的键	输入法 › 自然码 › 输入	
+SETTING	pref:OrderPolicy@engine-ziranma	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 自然码 › 输入	
+SETTING	pref:OfferWords@engine-ziranma	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 自然码 › 输入	
+SETTING	pref:reset_table_order@engine-ziranma	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 自然码 › 输入	
+PAGE	page:InputMethodConfig/engine-erbi	二笔		输入法	
+SETTING	pref:AutoSelect@engine-erbi	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 二笔 › 输入	
+SETTING	pref:TopOnNext@engine-erbi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 二笔 › 输入	
+SETTING	pref:Hint@engine-erbi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 二笔 › 输入	
+SETTING	pref:OrderPolicy@engine-erbi	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 二笔 › 输入	
+SETTING	pref:OfferWords@engine-erbi	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 二笔 › 输入	
+SETTING	pref:reset_table_order@engine-erbi	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 二笔 › 输入	
+PAGE	page:InputMethodConfig/engine-wubipinyin	五笔拼音		输入法	
+SETTING	pref:WubiVersion@engine-wubipinyin	版本	五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在	输入法 › 五笔拼音 › 输入	
+VALUE	value:WubiVersion=86@engine-wubipinyin	86 版		输入法 › 五笔拼音 › 输入 › 版本	
+VALUE	value:WubiVersion=98@engine-wubipinyin	98 版（需要文字包 v2）		输入法 › 五笔拼音 › 输入 › 版本	
+SETTING	pref:KeyLabels@engine-wubipinyin	按键显示	显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图	输入法 › 五笔拼音 › 输入	
+VALUE	value:KeyLabels=None@engine-wubipinyin	字母		输入法 › 五笔拼音 › 输入 › 按键显示	
+VALUE	value:KeyLabels=Names@engine-wubipinyin	键名（王土大木工…）		输入法 › 五笔拼音 › 输入 › 按键显示	
+VALUE	value:KeyLabels=Roots@engine-wubipinyin	全部字根（键盘高度紧凑时显示键名）		输入法 › 五笔拼音 › 输入 › 按键显示	
+SETTING	pref:AutoSelect@engine-wubipinyin	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 五笔拼音 › 输入	
+SETTING	pref:TopOnNext@engine-wubipinyin	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔拼音 › 输入	
+SETTING	pref:Hint@engine-wubipinyin	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔拼音 › 输入	
+SETTING	pref:OrderPolicy@engine-wubipinyin	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 五笔拼音 › 输入	
+SETTING	pref:OfferWords@engine-wubipinyin	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词和它的编码，点了才记住	输入法 › 五笔拼音 › 输入	
+SETTING	pref:reset_table_order@engine-wubipinyin	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 五笔拼音 › 输入	
+PAGE	page:InputMethodConfig/engine-stroke	笔画		输入法	
+SETTING	pref:OrderPolicy@engine-stroke	调频	候选按你的选择排。关着时只按字词常用程度和前面打的字排	输入法 › 笔画 › 输入	
+SETTING	pref:OfferWords@engine-stroke	逐字打出后给出组词	一个字一个字打出 2～4 个字后停一下，键盘上方给出连起来的词，点了记成你的词，拼音里也能打	输入法 › 笔画 › 输入	
+PAGE	page:InputMethodConfig/keyboard-us	英文		输入法	
+SETTING	pref:english_keyboard@keyboard-us	键盘	屏幕上打英文用的键盘。实体键盘仍按字母打。	输入法 › 英文	
+VALUE	value:english_keyboard=Full@keyboard-us	全键盘		输入法 › 英文 › 键盘	
+VALUE	value:english_keyboard=NineKeys@keyboard-us	九键		输入法 › 英文 › 键盘	九宫格|T9
+VALUE	value:english_keyboard=Custom@keyboard-us	自定义布局		输入法 › 英文 › 键盘	
+SETTING	pref:t9_english_typing@keyboard-us	九键英文打法	预测：每个键可以是它的任一个字母，由输入法猜出整个词（4663 是 good、home、gone）；连按：快速再按同一个键是它的下一个字母。网址、邮箱框里总是连按	输入法 › 英文 › 九键	
+VALUE	value:t9_english_typing=Predictive@keyboard-us	预测		输入法 › 英文 › 九键 › 九键英文打法	
+VALUE	value:t9_english_typing=MultiTap@keyboard-us	连按		输入法 › 英文 › 九键 › 九键英文打法	
+SETTING	pref:t9_multi_tap@keyboard-us	连按选字母	快速连按同一个键就是它的第几个字母（按两下是第二个），只有这一种读法；按一下仍由输入法判断；关着时每按一次都是一个键	输入法 › 英文 › 九键	
+VALUE	value:t9_multi_tap=Fast@keyboard-us	快（0.4 秒）		输入法 › 英文 › 九键 › 连按选字母	
+VALUE	value:t9_multi_tap=Medium@keyboard-us	中（0.6 秒）		输入法 › 英文 › 九键 › 连按选字母	
+VALUE	value:t9_multi_tap=Slow@keyboard-us	慢（0.9 秒）		输入法 › 英文 › 九键 › 连按选字母	
+SETTING	pref:t9_letters@keyboard-us	按键字母	自定义每个数字键打出哪些字母，每键最多五个，可以重复	输入法 › 英文 › 九键	
+SETTING	pref:EnglishSuggest@keyboard-us	单词提示	显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏	输入法 › 英文 › 输入	
+SETTING	pref:EnglishAutoSpace@keyboard-us	自动加空格	从候选栏选词、打完词接标点时，自动在后面加一个空格；关掉后不加，空格自己按	输入法 › 英文 › 输入	空格|自动空格
+SETTING	pref:english_auto_caps@keyboard-us	句首自动大写	在句子开头自动打开 Shift（密码、网址、邮箱框除外）	输入法 › 英文 › 输入	首字母大写
+SETTING	pref:english_words@keyboard-us	英文词库	打过或添加的英文词，打的时候会给出；添加的词和改回过一次的词不再自动改，点一个能恢复自动改	输入法 › 英文 › 词库	
+PAGE	page:SharedInput	通用输入	各输入法共用：联想、表情、滑行、模糊音		
+SETTING	pref:key_drawing	在键上划		通用输入 › 所有输入法	
+VALUE	value:key_drawing=Glide	滑行输入		通用输入 › 所有输入法 › 在键上划	滑动输入|划词|手势输入
+VALUE	value:key_drawing=StrokeFilter	笔画筛选		通用输入 › 所有输入法 › 在键上划	笔画|笔顺|五笔画|横竖撇点折|按笔画
+SETTING	pref:stroke_lift	笔画筛选灵敏度	手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项	通用输入 › 所有输入法	
+VALUE	value:stroke_lift=High	高（0.32 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
+VALUE	value:stroke_lift=Medium	中（0.48 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
+VALUE	value:stroke_lift=Low	低（0.8 个键高）		通用输入 › 所有输入法 › 笔画筛选灵敏度	
+SETTING	pref:stroke_plain_keys	只从没有下滑命令的键起笔	开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔	通用输入 › 所有输入法	
+SETTING	pref:StrokeSingles	首页至少几个单字	画笔画或打辅助码后，紧跟在第一个候选后面放几个单字	通用输入 › 所有输入法	笔画筛选
+SETTING	pref:StrokeMode	笔画筛选方式	画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔	通用输入 › 所有输入法	
+VALUE	value:StrokeMode=Head	首字笔顺		通用输入 › 所有输入法 › 笔画筛选方式	
+VALUE	value:StrokeMode=PerChar	逐字（每字一笔）		通用输入 › 所有输入法 › 笔画筛选方式	
+SETTING	pref:auto_pairs	括号和引号成对输入，光标停在中间		通用输入 › 所有输入法	
+SETTING	pref:enter_sends	回车键直接发送	只管回车本来是换行的多行框。框自己带「发送」的（短信）：回车直接发送，键上显示「发送」。微信、QQ 和短消息类型的框：回车当成实体键盘的回车发过去，应用认它就发送，不认照样换行（键上还是回车）。要换行就长按回车；打着拼音时第一下回车照旧把字母上屏	通用输入 › 所有输入法	
+SETTING	pref:addresses	网址和邮箱	网址框、邮箱框里候选栏给的建议	通用输入 › 所有输入法	
+SETTING	pref:handwriting_pause	停笔多久算写完一个字	停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长	通用输入 › 手写	
+VALUE	value:handwriting_pause=Fastest	很短（0.3 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
+VALUE	value:handwriting_pause=Fast	短（0.5 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
+VALUE	value:handwriting_pause=Medium	中（0.7 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
+VALUE	value:handwriting_pause=Slow	长（1 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
+VALUE	value:handwriting_pause=Slowest	很长（1.5 秒）		通用输入 › 手写 › 停笔多久算写完一个字	
+SETTING	pref:Prediction	联想下一个词	打完一个词，接着给出可能要打的下一个词	通用输入 › 中文输入法	预测|联想词
+SETTING	pref:SpacePicksPrediction	空格上屏联想词	联想词显示时，按空格上屏第一个联想词。码表自动上屏后紧接的空格、刚上屏后马上按的空格，仍是空格	通用输入 › 中文输入法	
+SETTING	pref:double_space	连按两下空格打出	中文输入法里，按了空格马上再按一下，打出这个字（英文一直是句号）	通用输入 › 中文输入法	
+SETTING	pref:Emoji	表情候选	打的词有对应的表情时，一并给出：哈哈 😄、点赞 👍；手写写的字没有	通用输入 › 中文输入法	
+SETTING	pref:Symbols	符号候选	打出符号的名称时，一并给出这个符号：加号 +、摄氏度 ℃、平方 ²、约等于 ≈；手写写的字没有	通用输入 › 中文输入法	
+SETTING	pref:BuiltInPhrases	自带的日期时间	日期、时间、星期这几个词后面给出今天的日期、现在的时间、星期几；全拼里打 rq、sj、xq 也行；手写写的字没有	通用输入 › 中文输入法	
+SETTING	pref:ModelLevel	性能档位	档位越高越准，也越费电	通用输入 › 中文输入法	卡顿|慢|耗电|省电|处理器|CPU|自动
+VALUE	value:ModelLevel=Auto	自动：根据 CPU 性能推荐（本机：中）		通用输入 › 中文输入法 › 性能档位	
+VALUE	value:ModelLevel=Low	低档：只按词频和搭配，最省电		通用输入 › 中文输入法 › 性能档位	
+VALUE	value:ModelLevel=Medium	中档：每次按键按整句通顺程度重排		通用输入 › 中文输入法 › 性能档位	
+VALUE	value:ModelLevel=High	高档：拿不准时用大模型复核，最准		通用输入 › 中文输入法 › 性能档位	
+SETTING	pref:CandidateReading	候选词注音	在候选词的每个字上标出读音和声调；候选栏会变高、候选词变宽	通用输入 › 中文输入法	显示拼音|标注拼音
+VALUE	value:CandidateReading=Off	关闭		通用输入 › 中文输入法 › 候选词注音	
+VALUE	value:CandidateReading=Pinyin	拼音		通用输入 › 中文输入法 › 候选词注音	
+VALUE	value:CandidateReading=Zhuyin	注音符号		通用输入 › 中文输入法 › 候选词注音	
+SETTING	pref:Fuzzy/NG_GN	纠正错拼和按偏的键	按在键的边上、靠着旁边哪个键，也按那个键读（点在键中间不改）；全拼还认 gn 当成 ng 这类错拼，双拼全键盘还认 j、q、x、y 后的 u 按成了 ü 的键	通用输入 › 拼音（全拼、双拼、九键）	按错|拼错|纠错
+SETTING	pref:LatinWords	中英混输	全拼和双拼里直接打英文单词，比如 iphone 出 iPhone；九键、14 键、18 键上也能打	通用输入 › 拼音（全拼、双拼、九键）	
+SETTING	pref:Chaizi	拆字	不会读的字按它的几个部分打：长按带 U 的键选 U（全键盘全拼直接打 u，双拼按 ⇧U），再打各部分的拼音：U niu niu niu 犇。关掉后双拼 U 后的笔画查字也关	通用输入 › 拼音（全拼、双拼、九键）	拆字|部件|偏旁|生僻字|双拼拆字|U 键
+SETTING	pref:Abbreviations	简拼	只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，双拼、九键、注音也一样	通用输入 › 拼音（全拼、双拼、九键）	
+SETTING	pref:AuxCode	辅助码	打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）	通用输入 › 拼音（全拼、双拼、九键）	
+VALUE	value:AuxCode=Ziranma	自然码		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+VALUE	value:AuxCode=Imported	导入的码表		通用输入 › 拼音（全拼、双拼、九键） › 辅助码	
+SETTING	pref:aux_code_import	导入辅助码码表	还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的	通用输入 › 拼音（全拼、双拼、九键）	
+SETTING	pref:Fuzzy	模糊音		通用输入 › 拼音（全拼、双拼、九键）	前后鼻音|平翘舌|方言
+VALUE	value:Fuzzy=V_U	u ↔ v		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=AN_ANG	an ↔ ang		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=EN_ENG	en ↔ eng		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=IAN_IANG	ian ↔ iang		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=IN_ING	in ↔ ing		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=U_OU	u ↔ ou		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=UAN_UANG	uan ↔ uang		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=C_CH	c ↔ ch		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=F_H	f ↔ h		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=L_N	l ↔ n		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=L_R	l ↔ r		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=S_SH	s ↔ sh		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+VALUE	value:Fuzzy=Z_ZH	z ↔ zh		通用输入 › 拼音（全拼、双拼、九键） › 模糊音	
+SETTING	pref:address_email_suffixes_row	邮箱后缀		通用输入 › 网址和邮箱	
+SETTING	pref:address_url_suffixes_row	网址后缀		通用输入 › 网址和邮箱	
+SETTING	pref:address_remember_row	记住打过的邮箱地址	在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记	通用输入 › 网址和邮箱	
+SETTING	pref:address_remembered_row	记住的邮箱地址	全部清空	通用输入 › 网址和邮箱	
+PAGE	page:PinyinDict	词库与短语	你的词、导入的词库、自定义短语		细胞词库|搜狗词库|词典|并入基础词库|基础词库
+SETTING	pref:imported_lists	导入的词	从别的输入法导入的词表，可以整批撤掉	词库与短语	
+SETTING	pref:import_dict	导入词库	支持 .txt、.dict 和搜狗 .scel 文件	词库与短语	
+PAGE	page:UserWords	用户词库		词库与短语	自造词|我的词
+SETTING	pref:learning_use_habits	用我的输入习惯	关掉时键盘像刚装好：不学，也不用你的任何记录，只有屏蔽照常。借手机时用；和 ⋯ 里的是同一个开关	词库与短语 › 用户词库	
+SETTING	pref:learning_auto_backup	自动备份	每 7 个打字日存一份，只留最近 2 份；存在输入法自己的目录，别的 App 拿不到，卸载输入法就没了	词库与短语 › 用户词库	
+SETTING	pref:user_words_added	手动添加的词		词库与短语 › 用户词库	
+SETTING	pref:user_words_learned	自动学到的词		词库与短语 › 用户词库	
+SETTING	pref:user_words_blocked	屏蔽的词		词库与短语 › 用户词库	
+SETTING	pref:learned_no_predict	不再联想的搭配		词库与短语 › 用户词库	
+SETTING	pref:learned_pins	固定的词		词库与短语 › 用户词库	
+SETTING	pref:learned_demoted	往后排的词		词库与短语 › 用户词库	
+SETTING	pref:english_words	英文词库		词库与短语 › 用户词库	
+SETTING	pref:learning_clear_learned	清空学到的	学到的顺序和次数；你的词、固定、屏蔽都留下	词库与短语 › 用户词库	
+SETTING	pref:learning_backups	学习备份	从备份恢复，或另存一份	词库与短语 › 用户词库	
+SETTING	pref:export_words	导出	整个用户词库存成一个文件：你的词、导入的词、固定、屏蔽、学到的顺序（和学习备份里另存的一样）；要导回或在别的手机上用，在「词库与短语 → 导入词库」里选它。	词库与短语 › 用户词库	
+PAGE	page:LearningBackups	学习备份		词库与短语 › 用户词库	
+SETTING	pref:learning_restore	从备份恢复	本输入法的备份或导出的词表，和手机上现有的合并	词库与短语 › 用户词库 › 学习备份	
+SETTING	pref:learning_save_copy	另存一份到看得见的文件夹	卸载输入法后也还在	词库与短语 › 用户词库 › 学习备份	
+SETTING	pref:learning_revert	退回恢复前	整份换回上次恢复前的样子	词库与短语 › 用户词库 › 学习备份	
+PAGE	page:PinyinCustomPhrase	自定义短语		词库与短语	快捷短语
+SETTING	view:phrases/import	导入		词库与短语 › 自定义短语	
+SETTING	view:phrases/export	导出		词库与短语 › 自定义短语	
+PAGE	page:CommonWords	常用词		词库与短语	
+SETTING	view:common/import	导入		词库与短语 › 常用词	
+SETTING	view:common/export	导出		词库与短语 › 常用词	
+SETTING	view:common/delete_all	全部删除		词库与短语 › 常用词	
+PAGE	page:RareChars	生僻字屏蔽		词库与短语	罕见字|冷僻字|怪字|乱码字
+SETTING	view:rare/switch	屏蔽生僻字		词库与短语 › 生僻字屏蔽	
+SETTING	view:rare/group/EXT	扩展区		词库与短语 › 生僻字屏蔽	
+SETTING	view:rare/group/L3	三级字		词库与短语 › 生僻字屏蔽	
+SETTING	view:rare/group/TRAD	繁体字		词库与短语 › 生僻字屏蔽	
+SETTING	view:rare/group/OUT	其它表外字		词库与短语 › 生僻字屏蔽	
+SETTING	view:rare/undo	撤销		词库与短语 › 生僻字屏蔽	
+SETTING	view:rare/reset	恢复默认		词库与短语 › 生僻字屏蔽	
+PAGE	page:QuickPhrase	快速输入		词库与短语	颜文字|LaTeX|emoji 代码
+SETTING	view:quick/table/emoji.mb	颜文字（yawn、happy 这些词）		词库与短语 › 快速输入	
+SETTING	view:quick/table/emoji-eac.mb	表情代码（:smile: 这样）		词库与短语 › 快速输入	
+SETTING	view:quick/table/latex.mb	LaTeX 符号（\alpha 这样）		词库与短语 › 快速输入	
+SETTING	view:quick/new_folder	＋目录		词库与短语 › 快速输入	
+SETTING	view:quick/list	列表：在键盘的位置一条条列出		词库与短语 › 快速输入	
+SETTING	view:quick/import	导入		词库与短语 › 快速输入	
+SETTING	view:quick/export	导出		词库与短语 › 快速输入	
+PAGE	page:Theme	外观	主题、布局、键盘大小，单手 / 分体 / 悬浮		皮肤|配色|背景图
+SETTING	pref:keyboard_height_level	键盘高度		外观 › 大小	键盘大小|变大|变小
+VALUE	value:keyboard_height_level=0	跟随主题		外观 › 大小 › 键盘高度	
+VALUE	value:keyboard_height_level=1	紧凑		外观 › 大小 › 键盘高度	
+VALUE	value:keyboard_height_level=3	标准		外观 › 大小 › 键盘高度	
+VALUE	value:keyboard_height_level=5	很高		外观 › 大小 › 键盘高度	
+SETTING	pref:keyboard_side_padding_level	键盘两侧边距		外观 › 大小	
+VALUE	value:keyboard_side_padding_level=0	跟随主题		外观 › 大小 › 键盘两侧边距	
+SETTING	pref:keyboard_bottom_padding_level	键盘底部边距		外观 › 大小	
+VALUE	value:keyboard_bottom_padding_level=0	跟随主题		外观 › 大小 › 键盘底部边距	
+VALUE	value:keyboard_bottom_padding_level=1	贴底		外观 › 大小 › 键盘底部边距	
+SETTING	pref:code_row_style	编码行		外观 › 大小	拼音显示在哪|拼音在输入框
+VALUE	value:code_row_style=Embedded	嵌在键盘里		外观 › 大小 › 编码行	
+VALUE	value:code_row_style=Floating	浮在键盘上方		外观 › 大小 › 编码行	
+VALUE	value:code_row_style=InField	输入框里（实验性）		外观 › 大小 › 编码行	
+SETTING	pref:candidate_text_size	候选字号		外观 › 大小	字太小|字体大小
+SETTING	pref:candidate_first_block	首选加底色	打字时，按空格会上屏的那个候选垫一块浅底色	外观 › 大小	高亮|第一个候选|首选颜色
+SETTING	pref:keyboard_style_portrait_list	竖屏键盘样式		外观 › 大小	
+VALUE	value:keyboard_style_portrait_list=0	普通		外观 › 大小 › 竖屏键盘样式	
+VALUE	value:keyboard_style_portrait_list=1	分体		外观 › 大小 › 竖屏键盘样式	分离键盘
+VALUE	value:keyboard_style_portrait_list=2	悬浮		外观 › 大小 › 竖屏键盘样式	
+VALUE	value:keyboard_style_portrait_list=3	单手		外观 › 大小 › 竖屏键盘样式	单手模式
+SETTING	pref:keyboard_style_landscape_list	横屏键盘样式		外观 › 大小	
+VALUE	value:keyboard_style_landscape_list=0	普通		外观 › 大小 › 横屏键盘样式	
+VALUE	value:keyboard_style_landscape_list=1	分体		外观 › 大小 › 横屏键盘样式	分离键盘
+VALUE	value:keyboard_style_landscape_list=2	悬浮		外观 › 大小 › 横屏键盘样式	
+VALUE	value:keyboard_style_landscape_list=3	单手		外观 › 大小 › 横屏键盘样式	单手模式
+SETTING	pref:landscape_under_cutout	横屏时铺到刘海下面	带刘海或挖孔的手机横过来时，按键铺到刘海那一边的屏幕边上；关着时按键让开刘海，那一条用键盘背景填上	外观 › 大小	
+SETTING	pref:split_dock	分体时其他面板		外观 › 大小	
+VALUE	value:split_dock=Right	靠右		外观 › 大小 › 分体时其他面板	
+VALUE	value:split_dock=Left	靠左		外观 › 大小 › 分体时其他面板	
+VALUE	value:split_dock=Full	铺满		外观 › 大小 › 分体时其他面板	
+SETTING	pref:wide_side	宽屏时窄键盘旁边		外观 › 大小	
+VALUE	value:wide_side=Pad	数字侧区		外观 › 大小 › 宽屏时窄键盘旁边	
+VALUE	value:wide_side=Columns	两侧符号栏（键盘居中）		外观 › 大小 › 宽屏时窄键盘旁边	
+VALUE	value:wide_side=None	空着		外观 › 大小 › 宽屏时窄键盘旁边	
+SETTING	pref:floating_handle	悬浮键盘拖动条		外观 › 大小	浮动键盘|悬浮
+VALUE	value:floating_handle=Bottom	下面		外观 › 大小 › 悬浮键盘拖动条	
+VALUE	value:floating_handle=Top	上面		外观 › 大小 › 悬浮键盘拖动条	
+SETTING	pref:always_show_floating_handle	始终显示悬浮条		外观 › 大小	
+SETTING	pref:pet_above	宠物可以站到键盘上面	主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边	外观 › 大小	
+SETTING	pref:key_border_choice	按键边框		外观 › 按键样式	
+VALUE	value:key_border_choice=FollowTheme	跟随主题		外观 › 按键样式 › 按键边框	
+VALUE	value:key_border_choice=On	有边框		外观 › 按键样式 › 按键边框	
+VALUE	value:key_border_choice=Off	无边框		外观 › 按键样式 › 按键边框	
+SETTING	pref:key_h_spacing_choice	横向间距		外观 › 按键样式	键间距|缝隙
+VALUE	value:key_h_spacing_choice=FollowTheme	跟随主题		外观 › 按键样式 › 横向间距	
+VALUE	value:key_h_spacing_choice=Compact	紧凑		外观 › 按键样式 › 横向间距	
+VALUE	value:key_h_spacing_choice=Standard	标准		外观 › 按键样式 › 横向间距	
+VALUE	value:key_h_spacing_choice=Loose	宽松		外观 › 按键样式 › 横向间距	
+SETTING	pref:key_v_spacing_choice	纵向间距		外观 › 按键样式	键间距|缝隙
+VALUE	value:key_v_spacing_choice=FollowTheme	跟随主题		外观 › 按键样式 › 纵向间距	
+VALUE	value:key_v_spacing_choice=VeryCompact	很紧凑		外观 › 按键样式 › 纵向间距	
+VALUE	value:key_v_spacing_choice=Compact	紧凑		外观 › 按键样式 › 纵向间距	
+VALUE	value:key_v_spacing_choice=Standard	标准		外观 › 按键样式 › 纵向间距	
+VALUE	value:key_v_spacing_choice=Loose	宽松		外观 › 按键样式 › 纵向间距	
+SETTING	pref:key_radius_choice	按键圆角		外观 › 按键样式	
+VALUE	value:key_radius_choice=FollowTheme	跟随主题		外观 › 按键样式 › 按键圆角	
+VALUE	value:key_radius_choice=Square	直角		外观 › 按键样式 › 按键圆角	
+VALUE	value:key_radius_choice=Rounded	圆角		外观 › 按键样式 › 按键圆角	
+VALUE	value:key_radius_choice=Round	大圆角		外观 › 按键样式 › 按键圆角	
+SETTING	pref:follow_system_dark_mode	跟随系统深色模式	覆盖手动主题选择	外观 › 浅色与深色	夜间模式|暗黑模式
+SETTING	pref:light_mode_theme	浅色模式主题		外观 › 浅色与深色	
+SETTING	pref:dark_mode_theme	深色模式主题		外观 › 浅色与深色	
+SETTING	pref:disable_animation	禁用动画		外观 › 动画	动效|过渡
+SETTING	pref:keyboard_motion	键盘动效	按主题的设定让按键渐变、缩放。系统省电模式、“移除动画”或“禁用动画”时自动关闭	外观 › 动画	动效|过渡
+SETTING	view:theme/monet	动态取色		外观	
+SETTING	view:theme/material	Material		外观	
+SETTING	view:theme/pixel	Pixel		外观	
+SETTING	view:theme/amoled-black	AMOLED 黑		外观	
+PAGE	page:Keys	按键	长按、划动、空格键、键上的字符		
+SETTING	pref:popup_on_key_press	按键时弹出显示字符		按键 › 键面	
+SETTING	pref:letter_case	中文键盘字母大小写		按键 › 键面	拼音键字母大小写
+VALUE	value:letter_case=Lower	总是小写		按键 › 键面 › 中文键盘字母大小写	
+VALUE	value:letter_case=Shift	跟随 Shift		按键 › 键面 › 中文键盘字母大小写	
+VALUE	value:letter_case=Upper	总是大写		按键 › 键面 › 中文键盘字母大小写	
+SETTING	pref:keyboard_long_press_delay_level	长按延迟		按键 › 长按和滑动	
+SETTING	pref:swipe_ways	滑动方向		按键 › 长按和滑动	上滑|下滑|左滑|右滑
+SETTING	pref:swipe_mark_places	滑动图标位置	每个方向的小图标画在键的哪里	按键 › 长按和滑动	上滑图标位置|下滑图标位置
+SETTING	pref:swipe_guard_typing	打字时不触发编辑类滑动	有拼音时，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常	按键 › 长按和滑动	
+SETTING	pref:space_long_press_behavior	长按空格		按键 › 空格和语言键	空格键长按行为
+VALUE	value:space_long_press_behavior=Enumerate	轮换输入法		按键 › 空格和语言键 › 长按空格	
+VALUE	value:space_long_press_behavior=ToggleActivate	在当前输入法和第一个输入法之间切换		按键 › 空格和语言键 › 长按空格	
+VALUE	value:space_long_press_behavior=ShowPicker	显示输入法选择对话框		按键 › 空格和语言键 › 长按空格	
+VALUE	value:space_long_press_behavior=Voice	语音输入		按键 › 空格和语言键 › 长按空格	说话|麦克风|语音识别
+SETTING	pref:space_swipe_move_cursor	滑动空格移动光标		按键 › 空格和语言键	移动光标|划动空格键以移动光标
+SETTING	pref:show_lang_switch_key	显示语言切换键		按键 › 空格和语言键	
+PAGE	page:PopupOverrides	按键字符和快捷键	长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字	按键	长按符号|角标|小字
+SETTING	view:keys/board/full	全键盘		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/t9	九键		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/g14	14 键		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/g18	18 键		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/zy9	注音九键		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/zyfull	注音全键盘		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/num	数字键盘		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/scroll	滑动列		按键 › 按键字符和快捷键	左列|符号列|九键左边|数字键盘符号|运算符
+SETTING	view:keys/board/fn	功能键		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/pet	宠物		按键 › 按键字符和快捷键	
+SETTING	view:keys/board/layout:stroke	笔画		按键 › 按键字符和快捷键	
+SETTING	view:keys/scroll/nine	滑动列 · 九键		按键 › 按键字符和快捷键	
+SETTING	view:keys/scroll/nine-english	滑动列 · 九键英文		按键 › 按键字符和快捷键	
+SETTING	view:keys/scroll/number	滑动列 · 数字键盘		按键 › 按键字符和快捷键	
+SETTING	view:keys/scroll/url	滑动列 · 网址		按键 › 按键字符和快捷键	
+SETTING	view:keys/scroll/email	滑动列 · 邮箱		按键 › 按键字符和快捷键	
+SETTING	view:keys/pet/tap	宠物 · 轻点		按键 › 按键字符和快捷键	
+SETTING	view:keys/pet/double	宠物 · 双击		按键 › 按键字符和快捷键	
+SETTING	view:keys/pet/swipe	宠物 · 划一下		按键 › 按键字符和快捷键	
+SETTING	view:keys/pet/reset	宠物位置恢复默认		按键 › 按键字符和快捷键	
+SETTING	view:keys/presets	预设		按键 › 按键字符和快捷键	
+SETTING	view:keys/flip	翻转上下滑		按键 › 按键字符和快捷键	
+SETTING	view:keys/multi	多选		按键 › 按键字符和快捷键	
+SETTING	view:keys/undo	撤销		按键 › 按键字符和快捷键	
+SETTING	view:keys/reset_all	全部恢复默认		按键 › 按键字符和快捷键	
+COMMAND	cmd:select_all	全选		按键 › 按键字符和快捷键	
+COMMAND	cmd:copy	复制		按键 › 按键字符和快捷键	
+COMMAND	cmd:cut	剪切		按键 › 按键字符和快捷键	
+COMMAND	cmd:paste	粘贴		按键 › 按键字符和快捷键	
+COMMAND	cmd:undo	撤销		按键 › 按键字符和快捷键	
+COMMAND	cmd:redo	重做		按键 › 按键字符和快捷键	
+COMMAND	cmd:clear	清除		按键 › 按键字符和快捷键	
+COMMAND	cmd:restore	恢复刚删除的		按键 › 按键字符和快捷键	
+COMMAND	cmd:field_start	光标到开头		按键 › 按键字符和快捷键	
+COMMAND	cmd:field_end	光标到结尾		按键 › 按键字符和快捷键	
+COMMAND	cmd:select_to_start	选中至文首		按键 › 按键字符和快捷键	
+COMMAND	cmd:select_to_end	选中至文尾		按键 › 按键字符和快捷键	
+COMMAND	cmd:edit_menu	编辑菜单		按键 › 按键字符和快捷键	
+COMMAND	cmd:swipe_select	滑选		按键 › 按键字符和快捷键	
+COMMAND	cmd:clipboard	剪贴板		按键 › 按键字符和快捷键	
+COMMAND	cmd:quick_input	快速输入		按键 › 按键字符和快捷键	
+COMMAND	cmd:emoji	表情		按键 › 按键字符和快捷键	
+COMMAND	cmd:voice	语音输入		按键 › 按键字符和快捷键	说话|麦克风|语音识别
+COMMAND	cmd:symbols	符号面板		按键 › 按键字符和快捷键	
+COMMAND	cmd:number_pad	数字键盘		按键 › 按键字符和快捷键	
+COMMAND	cmd:chaizi	拆字		按键 › 按键字符和快捷键	
+COMMAND	cmd:trad_simp	切简繁		按键 › 按键字符和快捷键	繁体|简繁|繁简
+COMMAND	cmd:full_width	全角		按键 › 按键字符和快捷键	
+COMMAND	cmd:punctuation	中英文标点		按键 › 按键字符和快捷键	
+COMMAND	cmd:candidate_reading	候选词注音		按键 › 按键字符和快捷键	
+COMMAND	cmd:handwriting	手写		按键 › 按键字符和快捷键	
+COMMAND	cmd:floating	悬浮键盘		按键 › 按键字符和快捷键	
+COMMAND	cmd:choose_keyboard	切键盘		按键 › 按键字符和快捷键	
+COMMAND	cmd:switch_input_method	切输入法		按键 › 按键字符和快捷键	地球|切换输入法|语言
+COMMAND	cmd:choose_input_method	选输入法		按键 › 按键字符和快捷键	地球|切换输入法|语言
+COMMAND	cmd:hide_keyboard	收起键盘		按键 › 按键字符和快捷键	
+COMMAND	cmd:toolbar	展开/收起工具栏		按键 › 按键字符和快捷键	
+COMMAND	cmd:stroke	笔画：横、竖、撇、点、折		按键 › 按键字符和快捷键	笔画筛选|笔顺|横竖撇点折
+PAGE	page:ToolbarButtons	工具栏按钮	键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单	按键	顶栏|单词提示|单字母
+SETTING	view:toolbar/reset	恢复默认		按键 › 工具栏按钮	
+SETTING	view:toolbar/expand	显示展开按钮		按键 › 工具栏按钮	
+PAGE	page:Voice	语音输入	句末句号、语音写法、暂停播放、语音包		说话|麦克风|语音识别
+SETTING	pref:voice_pause_playback	说话时暂停播放	说话时其他应用的音乐、视频暂停，说完继续	语音输入 › 说话	语音输入时暂停播放
+SETTING	pref:voice_sensitivity	灵敏度		语音输入 › 说话	音量|小声|听不到|声音小
+VALUE	value:voice_sensitivity=Normal	标准		语音输入 › 说话 › 灵敏度	
+VALUE	value:voice_sensitivity=High	高：小声说话也能听到		语音输入 › 说话 › 灵敏度	
+VALUE	value:voice_sensitivity=Higher	很高：很小声时用，适合安静的地方		语音输入 › 说话 › 灵敏度	
+SETTING	pref:voice_end_mark	句末句号		语音输入 › 写出来的字	语音句末句号
+VALUE	value:voice_end_mark=Auto	按输入框：聊天、搜索框和单行输入框里不加		语音输入 › 写出来的字 › 句末句号	
+VALUE	value:voice_end_mark=Keep	照说的保留（单行框仍不加）		语音输入 › 写出来的字 › 句末句号	
+VALUE	value:voice_end_mark=Drop	都不加		语音输入 › 写出来的字 › 句末句号	
+SETTING	pref:voice_marks_as_spaces	标点换成空格	逗号、句号、问号这些都换成一个空格，句末不加标点	语音输入 › 写出来的字	
+SETTING	pref:voice_engine	语音包		语音输入	语音识别
+SETTING	pref:voice_how_to_talk	怎么开始说话		语音输入 › 说话	
+SETTING	pref:voice_sensitivity_test	试一试灵敏度	对着手机说一句，看每一档能不能听到	语音输入 › 说话	音量|小声|听不到|声音小
+SETTING	pref:learning_voice_ask	改错后问要不要记住	语音打错的词整个删掉、用拼音或手写重打成读音（连声调）一样的字后，问一次要不要让语音记住；点「记住」才加进用户词库	语音输入 › 写出来的字	改语音的字后问是否记住
+PAGE	page:VoiceWriting	语音写法	语音写出来的字换个写法：单位写成符号，或你定的「说法 → 写法」	语音输入 › 写出来的字	
+SETTING	view:voicewriting/units	单位写成符号	数字后面的单位：50毫克 → 50mg、3公里 → 3km、20摄氏度 → 20℃	语音输入 › 写出来的字 › 语音写法	
+SETTING	view:voicewriting/import	导入		语音输入 › 写出来的字 › 语音写法	
+SETTING	view:voicewriting/export	导出		语音输入 › 写出来的字 › 语音写法	
+SETTING	view:voicewriting/delete_all	全部删除		语音输入 › 写出来的字 › 语音写法	
+PAGE	page:SoundAndVibration	声音与振动	按键音、振动		
+SETTING	pref:haptic_on_keypress	按键时振动		声音与振动	震动|震感|触感
+VALUE	value:haptic_on_keypress=FollowingSystem	跟随系统设置		声音与振动 › 按键时振动	
+VALUE	value:haptic_on_keypress=Enabled	启用		声音与振动 › 按键时振动	
+VALUE	value:haptic_on_keypress=Disabled	禁用		声音与振动 › 按键时振动	
+SETTING	pref:vibration_strength_level	振动强度		声音与振动	
+VALUE	value:vibration_strength_level=0	系统默认		声音与振动 › 振动强度	
+SETTING	pref:sound_on_keypress	按键音		声音与振动	声音|音效
+VALUE	value:sound_on_keypress=FollowingSystem	跟随系统设置		声音与振动 › 按键音	
+VALUE	value:sound_on_keypress=Enabled	启用		声音与振动 › 按键音	
+VALUE	value:sound_on_keypress=Disabled	禁用		声音与振动 › 按键音	
+SETTING	pref:key_sound_source	按键音音色		声音与振动	
+VALUE	value:key_sound_source=FollowTheme	跟随主题		声音与振动 › 按键音音色	
+VALUE	value:key_sound_source=System	系统		声音与振动 › 按键音音色	
+SETTING	pref:button_sound_volume	按键音音量		声音与振动	
+PAGE	page:Clipboard	剪贴板与表情	剪贴板历史、表情肤色		收藏|粘贴板|复制历史
+SETTING	pref:clipboard_enable	记录剪贴板历史		剪贴板与表情 › 剪贴板	
+SETTING	pref:clipboard_limit	剪贴板历史记录上限		剪贴板与表情 › 剪贴板	无上限
+SETTING	pref:clipboard_move_used_first	点过的条目移到最前	在「最近」里点了粘贴的条目（栏上的剪贴板提示、切词上屏也算）排到最前。关掉后只按复制的先后排。	剪贴板与表情 › 剪贴板	
+SETTING	pref:clipboard_suggestion	显示剪贴板提示		剪贴板与表情 › 剪贴板	
+SETTING	pref:clipboard_return_after_paste	粘贴后回到键盘		剪贴板与表情 › 剪贴板	
+SETTING	pref:clipboard_mask_sensitive	隐藏敏感信息（如密码）		剪贴板与表情 › 剪贴板	
+SETTING	pref:clipboard_clear_urls	去除链接中的跟踪参数	复制的链接存入剪贴板历史前，按 ClearURLs 规则清理。不改动系统剪贴板。	剪贴板与表情 › 剪贴板	
+SETTING	pref:default_emoji_skin_tone	默认表情肤色		剪贴板与表情 › 表情	
+VALUE	value:default_emoji_skin_tone=Type_1_2	🏻 浅肤色 (Type-1-2)		剪贴板与表情 › 表情 › 默认表情肤色	
+VALUE	value:default_emoji_skin_tone=Type_3	🏼 中等浅肤色 (Type-3)		剪贴板与表情 › 表情 › 默认表情肤色	
+VALUE	value:default_emoji_skin_tone=Type_4	🏽 中等肤色 (Type-4)		剪贴板与表情 › 表情 › 默认表情肤色	
+VALUE	value:default_emoji_skin_tone=Type_5	🏾 中等深肤色 (Type-5)		剪贴板与表情 › 表情 › 默认表情肤色	
+VALUE	value:default_emoji_skin_tone=Type_6	🏿 深肤色 (Type-6)		剪贴板与表情 › 表情 › 默认表情肤色	
+PAGE	page:HardwareKeyboard	实体键盘	候选窗、快捷键、每页候选数		
+SETTING	pref:show_candidates_window	显示候选窗口		实体键盘	
+VALUE	value:show_candidates_window=SystemDefault	系统默认		实体键盘 › 显示候选窗口	
+VALUE	value:show_candidates_window=InputDevice	根据输入设备而定		实体键盘 › 显示候选窗口	
+VALUE	value:show_candidates_window=Disabled	禁用		实体键盘 › 显示候选窗口	
+SETTING	pref:hardware_switch_shortcuts	实体键盘快捷键	单按 Shift 或 Ctrl+空格切换中英，Ctrl+Shift 轮流切换输入法	实体键盘	切换输入法快捷键|Ctrl+Space
+SETTING	pref:candidates_window_orientation	候选词列表方向		实体键盘	
+VALUE	value:candidates_window_orientation=Automatic	自动		实体键盘 › 候选词列表方向	
+VALUE	value:candidates_window_orientation=Horizontal	横向		实体键盘 › 候选词列表方向	
+VALUE	value:candidates_window_orientation=Vertical	纵向		实体键盘 › 候选词列表方向	
+SETTING	pref:candidates_window_font_size	浮动候选窗字号		实体键盘	
+SETTING	pref:PageSize	每页候选数	只用于实体键盘的候选窗，所有输入法都用，包括英文	实体键盘	
+PAGE	page:Backup	备份与恢复	设置、词、主题和剪贴板存成一个文件		导出|换手机|迁移
+SETTING	pref:export_user_data	备份全部	设置、学到和添加的词、自定义短语、主题和剪贴板收藏（不含标了敏感的），存成一个文件。iPhone 和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带	备份与恢复	
+SETTING	pref:import_user_data	从备份恢复		备份与恢复	
+SETTING	pref:restore_undo	撤销上次恢复		备份与恢复	
+PAGE	page:Packs	资源包	词库和模型：导入文字包（和语音包）		
+SETTING	pref:pack_text	文字包		资源包	
+SETTING	pref:pack_voice	语音包		资源包	
+SETTING	pref:pack_import	导入资源包	选 .youmopack 文件，可以一次选多个	资源包	
+SETTING	pref:app_language	界面语言			语言|English|繁體
+PAGE	page:Developer	开发者			
+SETTING	pref:real_time_logs	实时日志		开发者	
+SETTING	pref:verbose_log	详细记录日志		开发者	
+SETTING	pref:editor_info_inspector	编辑器信息 (EditorInfo) 检查器		开发者	
+SETTING	pref:restart_fcitx	重启 Fcitx 实例		开发者	
+SETTING	pref:clear_clipboard_db	清空剪贴板数据库		开发者	
+SETTING	pref:capture_heap_dump	捕获堆内存转储		开发者	
+PAGE	page:About	关于			
+SETTING	pref:privacy_policy	隐私政策		关于	
+SETTING	pref:open_source_licenses	开源软件许可		关于	
+SETTING	pref:source_code	源代码		关于	
+SETTING	pref:license	许可		关于	
+SETTING	pref:current_version	当前版本		关于	
+SETTING	pref:version_intros	版本介绍		关于	
+SETTING	pref:build_git_hash	构建 Git 哈希		关于	
+SETTING	pref:build_time	提交时间		关于	
+SETTING	pref:engine_data	基础数据		关于	
+SETTING	pref:device_processor	本机处理器		关于	卡顿|慢|耗电|省电|处理器|CPU|自动
+PAGE	page:Intros	版本介绍		关于	新功能|更新内容
+SETTING	pref:intro_0.7.0	0.7.0	长句联想、增强语音包和语音写法、双拼也能拆字、九键、14 键、18 键也能拆字	关于 › 版本介绍	

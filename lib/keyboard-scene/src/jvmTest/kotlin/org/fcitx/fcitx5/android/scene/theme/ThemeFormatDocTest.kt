@@ -102,7 +102,7 @@ class ThemeFormatDocTest {
         val NUMBER = Regex("`([0-9]+)`")
         const val RESERVED_LINE = "另外的保留写法"
         val ELEMENT = Regex("`<([a-z-]+)>`")
-        val NAME = Regex("`([a-z][a-z-]*)`")
+        val NAME = Regex("`([a-z][a-z0-9-]*)`")
 
         val ROW = Regex("(?m)^\\| `([a-z][a-z-]*)` \\|")
     }

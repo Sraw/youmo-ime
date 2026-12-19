@@ -258,7 +258,8 @@ object LayoutCheck {
 
     private val COMMANDS_080 = setOf(
         "shortcut:symbols", "shortcut:number_pad", "shortcut:chaizi", "shortcut:full_width", "shortcut:punctuation",
-        "shortcut:candidate_reading", "shortcut:handwriting", "shortcut:floating", "shortcut:toolbar",
+        "shortcut:candidate_reading", "shortcut:handwriting", "shortcut:floating", "shortcut:filter_kind", "shortcut:tone_1",
+        "shortcut:tone_2", "shortcut:tone_3", "shortcut:tone_4", "shortcut:toolbar",
     )
 
     private fun usesFlag(layout: Layout, flag: String): Boolean = conditions(layout).any { c -> c.anyOf.any { g -> g.any { it.name == flag } } }

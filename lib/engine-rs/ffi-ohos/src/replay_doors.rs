@@ -44,7 +44,14 @@ fn laid_out(script: &str) -> String {
             ..PIXEL.clone()
         };
         let own = bar::bar(b.width, f64::from(b.density), &look, &bar::BarText::default(), b.predicting, false);
-        let b = &Bar { text_sp: b.text_sp, reading: b.reading, handwriting: b.handwriting, pet: b.pet, ..own };
+        let b = &Bar {
+            text_sp: b.text_sp,
+            reading: b.reading,
+            handwriting: b.handwriting,
+            pet: b.pet,
+            most: b.most,
+            ..own
+        };
         let lead = list.lead.map_or(-1, |l| l as i32);
         let asked = bar::list(b, list.words, list.total as i32, lead, list.slots_of.is_some());
         let told = bar::row(b, &List { slots_of: list.slots_of, ..asked }, widths);

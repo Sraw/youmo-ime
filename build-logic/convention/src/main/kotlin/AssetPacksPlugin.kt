@@ -21,6 +21,8 @@ import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.InputFiles
 import org.gradle.api.tasks.Internal
+import org.gradle.process.ExecOperations
+import javax.inject.Inject
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
@@ -371,6 +373,7 @@ class AssetPacksPlugin : Plugin<Project> {
                     )
                     firstRelease.set(target.providers.gradleProperty("firstPackRelease").map { it != "false" }.orElse(false))
                     releaseKeys.set(keysDir.file("release.pub"))
+                    docsDir.set(root.dir("docs"))
                     outputDir.set(target.layout.buildDirectory.dir("release-bundles"))
                 }
             }
@@ -493,6 +496,14 @@ class AssetPacksPlugin : Plugin<Project> {
 
     @DisableCachingByDefault(because = "copies")
     abstract class ReleaseBundlesTask : DefaultTask() {
+        @get:Inject
+        abstract val exec: ExecOperations
+
+        /** docs/: the group bot's knowledge bundle is made from it (docs/kb/README.md). */
+        @get:InputDirectory
+        @get:PathSensitive(PathSensitivity.RELATIVE)
+        abstract val docsDir: DirectoryProperty
+
         @get:InputDirectory
         @get:PathSensitive(PathSensitivity.RELATIVE)
         abstract val apkDir: DirectoryProperty
@@ -543,6 +554,17 @@ class AssetPacksPlugin : Plugin<Project> {
                 Listing.read(listingIn(dir.get().asFile, id))
             }
             writeBundles(apk, packs[0], packs[1], versionName.get(), before, outputDir.get().asFile, profileable.get(), packs.drop(2))
+            // a release asset the group bot answers from (with its .sha256); not for a pre-release, or the bot would
+            // explain features not out yet. build_kb.py fails on broken docs links, gone references and its size cap.
+            if (Regex("\\d+(\\.\\d+)*").matches(versionName.get())) {
+                val docs = docsDir.get().asFile
+                exec.exec {
+                    commandLine("python3", docs.resolve("kb/tools/build_kb.py").path, "--tag", "v${versionName.get()}",
+                        "--out", outputDir.get().asFile.resolve("youmo-kb-v${versionName.get()}.json").path)
+                }
+            } else {
+                logger.lifecycle("v${versionName.get()} is a pre-release: no knowledge bundle for the group bot")
+            }
             logger.lifecycle(
                 packs.joinToString("\n") { p ->
                     val old = before[p.id]

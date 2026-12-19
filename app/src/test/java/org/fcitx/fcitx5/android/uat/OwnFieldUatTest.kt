@@ -106,7 +106,7 @@ class OwnFieldUatTest {
         try {
             h.start(packageName = h.service.packageName)
             sum()
-            assertEquals(null, shown("= 2"))
+            assertEquals(null, shown("1+1=2"))
             h.start(packageName = h.service.packageName)
             h.tap(h.key("符"))
             h.tap(shown("Shapes")!!)
@@ -115,7 +115,7 @@ class OwnFieldUatTest {
             assertTrue(categories().toString(), "Recent" !in categories())
             h.start()
             sum()
-            assertTrue(h.texts(h.inputView).toString(), shown("= 2") != null)
+            assertTrue(h.texts(h.inputView).toString(), shown("1+1=2") != null)
         } finally {
             FcitxApplication.getInstance().directBootAwareContext
                 .getSharedPreferences(RecentlyUsed.PREFERENCE_NAME, android.content.Context.MODE_PRIVATE).edit().clear().commit()

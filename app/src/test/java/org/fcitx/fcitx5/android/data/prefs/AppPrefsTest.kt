@@ -443,7 +443,7 @@ class AppPrefsTest {
     // the old drawing settings, voice_polish and the Rust engine's switch, of either type: dropped, no crash
     @Test
     fun theRetiredSettingsStoredAreDropped() {
-        val retired = listOf("canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish")
+        val retired = listOf("canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "calculation_replaces_sum")
         for (key in retired + listOf("rust_engine", "rust_engine_off_by_panics")) {
             for (put in listOf<SharedPreferences.Editor.() -> Unit>({ putBoolean(key, true) }, { putString(key, "x") })) {
                 sp.edit { clear(); put() }

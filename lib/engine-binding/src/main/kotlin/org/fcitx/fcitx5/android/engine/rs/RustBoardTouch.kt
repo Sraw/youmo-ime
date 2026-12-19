@@ -112,6 +112,7 @@ class RustBoardTouch<P>(
                 INK_MOVE -> AT.also { ink?.move(x, y) }
                 INK_UP -> 1.also { ink?.up(time) }
                 INK_CANCEL -> 1.also { ink?.cancel() }
+                TWO_FINGER -> 2.also { port.twoFinger(x.toInt()) }
                 else -> traced(todo, i, time)
             }
         }
@@ -205,6 +206,7 @@ class RustBoardTouch<P>(
         ASK_LONG_PRESS_MS -> port.longPressMillis.toDouble()
         ASK_KEY_HOLDS -> port.keyHolds.number()
         ASK_DENSITY -> port.density.toDouble()
+        ASK_TWO_FINGERS -> port.twoFingers.number()
         else -> port.strokeLiftLevel.toDouble()
     }
 
@@ -262,6 +264,7 @@ class RustBoardTouch<P>(
         private const val ASK_LONG_PRESS_MS = 4
         private const val ASK_KEY_HOLDS = 6
         private const val ASK_DENSITY = 7
+        private const val ASK_TWO_FINGERS = 8
         private const val AT_OWN_WAYS = 0
         private const val AT_KEY_ONLY = 2
         private const val TAP_KEY = 0
@@ -278,6 +281,7 @@ class RustBoardTouch<P>(
         private const val TRACE_READ = 11
         private const val TRACE_TAPPED = 12
         private const val TRACE_UP = 13
+        private const val TWO_FINGER = 14
 
         // an act with a place, the traced down's with its cell
         private const val AT = 3
@@ -288,7 +292,11 @@ class RustBoardTouch<P>(
         /** `h s p n z` of a path drawn, x and y in turn; null for none. */
         fun strokeOf(path: FloatArray): Char? = if (TouchLibrary.loaded) letter(shape(path)) else null
 
+        /** 1–4, the tone a path drawn is (声调筛选); null for none. */
+        fun toneOf(path: FloatArray): Int? = if (TouchLibrary.loaded) tone(path).takeIf { it > 0 } else null
+
         @JvmStatic private external fun shape(path: FloatArray): Int
+        @JvmStatic private external fun tone(path: FloatArray): Int
         @JvmStatic private external fun make(downKeys: Float, strokeStart: Float, traced: Boolean): Long
         @JvmStatic private external fun release(handle: Long)
     }

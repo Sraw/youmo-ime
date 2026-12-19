@@ -1,0 +1,10 @@
+<!-- ˉ, 一声: a swipe slot's tone (KeyCommand.Tone*) -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M5,10.75h14v2.5H5Z" />
+</vector>

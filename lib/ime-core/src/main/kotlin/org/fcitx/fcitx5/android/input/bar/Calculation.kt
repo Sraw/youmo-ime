@@ -4,9 +4,17 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
-/** The sum just written (`12*3.5=`) worked out, for the bar to offer after the `=`. */
+/** The sum just written (`3+3`, `12*3.5=`) worked out, for the bar to offer while the cursor stays after it. */
 object Calculation {
 
-    /** [sum] as written, its `=` too: replaced by [result] where the user would have the sum replaced. */
-    data class Worked(val result: String, val sum: String)
+    /** [sum] as written, its `=` too where typed: 「6」 puts [result] in its place, 「3+3=6」 [appended] after it. */
+    data class Worked(val result: String, val sum: String, val appended: String) {
+        /** 「3+3=6」's text. */
+        val written: String get() = sum + appended
+    }
+
+    /** A write that may end a sum, so the text before the cursor is worth reading: a digit, `)`, `%` or `=`. */
+    fun mayEnd(written: CharSequence): Boolean = written.lastOrNull()?.let { it.isDigit() || it in ENDS } == true
+
+    private const val ENDS = ")）%％=＝"
 }

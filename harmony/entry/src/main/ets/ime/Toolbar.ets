@@ -260,6 +260,7 @@ export struct Toolbar {
   @Local sums: SumState = SUMS;
   @Local addresses: AddressOffers = ADDRESSES;
   @Local wide: number = 0;
+  @Local sumRoom: number = 0;
   @Local pet: PetHost = PET;
   // cells a pet sunk into the bar's start and end takes
   private petRoom: number[] = [0, 0];
@@ -439,6 +440,50 @@ export struct Toolbar {
     .id('bar-clip')
   }
 
+  // 「6」 in the sum's place, 「3+3=6」 after it, as on Android: the sum shortened in its middle first, down to 48 vp; the
+  // result only where it alone has no room
+  @Builder
+  sumRow(result: string) {
+    Row() {
+      Text(result)
+        .fontSize(16)
+        .fontColor(lit(SUM, this.shown, this.colors, this.bar.look))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .ellipsisMode(EllipsisMode.CENTER)
+        .flexShrink(0)
+        .constraintSize({ minWidth: 48, maxWidth: this.sumRoom > 0 ? Math.max(48, this.sumRoom - 49) : '100%' })
+        .textAlign(TextAlign.Center)
+        .height('100%')
+        .padding({ left: 8, right: 8 })
+        .accessibilityText(`${result}，替换算式`)
+        .onClick(() => Typing.inTurn('other', () => Typing.takeSum(true)))
+        .id('bar-sum')
+      Divider()
+        .vertical(true)
+        .height(20)
+        .color(this.bar.look?.divider !== undefined ? css(this.bar.look.divider) : colorOf(this.colors, 'divider'))
+      Text(this.state.fold.sumWritten() ?? '')
+        .fontSize(16)
+        .fontColor(lit(SUM, this.shown, this.colors, this.bar.look))
+        .maxLines(1)
+        .textOverflow({ overflow: TextOverflow.Ellipsis })
+        .ellipsisMode(EllipsisMode.CENTER)
+        .constraintSize({ minWidth: 48 })
+        .layoutWeight(1)
+        .height('100%')
+        .padding({ left: 8, right: 8 })
+        .accessibilityText(`${this.state.fold.sumWritten() ?? ''}，接在算式后面`)
+        .onClick(() => Typing.inTurn('other', () => Typing.takeSum(false)))
+        .id('bar-sum-written')
+    }
+    .layoutWeight(1)
+    .height('100%')
+    .onAreaChange((_old: Area, now: Area) => {
+      this.sumRoom = now.width as number;
+    })
+  }
+
   @Builder
   addressRow() {
     Scroll() {
@@ -473,16 +518,7 @@ export struct Toolbar {
         } else if (b.key === PET_START || b.key === PET_END) {
           Row().width(Number(b.icon)).height('100%')
         } else if (b.key === SUM) {
-          Text(`= ${b.icon}`)
-            .fontSize(16)
-            .fontColor(lit(b.key, this.shown, this.colors, this.bar.look))
-            .maxLines(1)
-            .textOverflow({ overflow: TextOverflow.Ellipsis })
-            .layoutWeight(1)
-            .height('100%')
-            .padding({ left: 8, right: 8 })
-            .onClick(() => Typing.inTurn('other', () => Typing.takeSum()))
-            .id('bar-sum')
+          this.sumRow(b.icon)
         } else if (b.key === CLIP) {
           this.clipHint(b.icon)
         } else if (b.key === ADDRESS) {

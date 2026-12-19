@@ -5,6 +5,7 @@ import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
 import { CANDIDATE_READING, optionIn } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
@@ -288,6 +289,65 @@ export default function keySwipesHarnessTest() {
       expect(back.includes('是')).assertTrue();
       expect(p).assertEqual('shif');
     }));
+    // @Uat KB-450
+    it('withTonesChosenALineDrawnIsATone', 0, async () => harnessCase('KeySwipesHarness/withTonesChosenALineDrawnIsATone',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));
+        const context = Typing.contextOf()!;
+        chooseTones(context, true);
+        try {
+          h.type('zhong');
+          h.swipe('w', 3);
+          h.swipe('x', 2, -1.5);
+          h.swipe('e', 1.5, 1.5);
+          // straight down: no tone, no key
+          h.swipe('t', 0, 2);
+          const toned = h.preedit();
+          chooseTones(context, false);
+          h.swipe('t', 0, 2);
+          const stroked = h.preedit();
+          h.close();
+          expect(toned.slice(-3)).assertEqual('ˉˊˋ');
+          // the engine shows strokes before tones
+          expect(stroked.slice(-4)).assertEqual('丨ˉˊˋ');
+        } finally {
+          chooseTones(context, false);
+        }
+      }));
+    // @Uat KB-451
+    it('twoFingersLeftFlipToTonesAndALineIsATone', 0, async () => harnessCase('KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));
+        const context = Typing.contextOf()!;
+        chooseTones(context, false);
+        try {
+          h.type('zhong');
+          h.twoFingers('s', 'k', -2.5, 0);
+          const tones = tonesChosen(context);
+          const swiped = h.preedit();
+          h.swipe('x', 2, -1.5);
+          const toned = h.preedit();
+          h.twoFingers('s', 'k', 2.5, 0);
+          const strokes = !tonesChosen(context);
+          h.close();
+          expect(tones).assertTrue();
+          expect(swiped.replace('|', '')).assertEqual('zhong');
+          expect(toned.slice(-1)).assertEqual('ˊ');
+          expect(strokes).assertTrue();
+        } finally {
+          chooseTones(context, false);
+        }
+      }));
+    // @Uat KB-453
+    it('twoThumbsTypingTypeBothKeysInTurn', 0, async () => harnessCase('KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));
+        h.twoFingers('n', 'i', 0, 0);
+        h.twoFingers('h', 'a', 0, 0);
+        const p = h.preedit();
+        h.close();
+        expect(p.replace('|', '').replace(/ /g, '')).assertEqual('niha');
+      }));
     // only a password field draws no strokes: an address's or a mail's field draws them as a text field does
     it('strokesDrawInAnyFieldButAPasswords', 0, async () => harnessCase('KeySwipesHarness/strokesDrawInAnyFieldButAPasswords',
       async () => {

@@ -14,6 +14,8 @@ extension SettingTexts {
                 SettingItem(id: "toolbar_buttons", title: "工具栏按钮",
                             summary: "键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单",
                             look: .link { AnyView(ToolbarButtonsView()) }),
+                SettingItem(id: "two_finger_gestures", title: "手势", summary: "两指在字母键上一起滑：每个方向做什么",
+                            look: .link { AnyView(GestureSettingsView()) }),
                 SettingItem(id: "key_swipes", title: "按键字符和快捷键",
                             summary: "长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字",
                             look: .link { AnyView(SwipeKeysView()) }),
@@ -78,6 +80,10 @@ extension SettingTexts {
                 ]), confirm: ("InField", "输入框里（实验性）",
                               "拼音带着下划线直接出现在输入框里，选了字才换成字。这时应用能看到你正在打的拼音：搜索框会按拼音搜，按了应用的发送键发出去的就是拼音。转屏、点另一个输入框、切到别的应用时，拼音可能留在原来的框里变成普通文字（比如「ni hao」「你hao」），要自己删掉，输入法不会替你删。密码、数字、终端一类的框，和会改写你打的字的应用，拼音仍显示在键盘上方。")),
                 SettingItem(id: "candidate_text_size", title: "候选字号"),
+                SettingItem(id: "candidate_bar_count", title: "候选栏最多显示几个词", look: .plain(names: [
+                    ("Auto", "自动"), ("Three", "3 个"), ("Four", "4 个"), ("Five", "5 个"), ("Six", "6 个"), ("Seven", "7 个"),
+                    ("Eight", "8 个"),
+                ])),
                 SettingItem(id: "candidate_first_block", title: "首选加底色", summary: "打字时，按空格会上屏的那个候选垫一块浅底色"),
             ]),
             SettingSection(title: "按键样式", items: [

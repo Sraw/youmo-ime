@@ -20,6 +20,7 @@ class KeysSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().ke
     override fun createUi(screen: PreferenceScreen) {
         link(screen, R.string.long_press_characters, R.string.long_press_characters_summary, SettingsRoute.PopupOverrides)
         link(screen, R.string.toolbar_buttons, R.string.toolbar_buttons_summary, SettingsRoute.ToolbarButtons)
+        link(screen, R.string.gestures, R.string.gestures_summary, SettingsRoute.Gestures)
         build(screen)
         screen.findPreference<Preference>(AppPrefs.SWIPE_MARK_PLACES)?.setOnPreferenceClickListener {
             navigateWithAnim(SettingsRoute.SwipeMarkPlaces)

@@ -28,6 +28,9 @@ class CandidateRowLayoutManager : RecyclerView.LayoutManager() {
     /** Of the list, with those behind ⌄; below 0 where not known. */
     var total = -1
 
+    /** 候选栏最多显示几个词, 0 for as many as fit. */
+    var most = 0
+
     var onLaidOut: (Int) -> Unit = {}
 
     private val decor = Rect()
@@ -64,7 +67,7 @@ class CandidateRowLayoutManager : RecyclerView.LayoutManager() {
             used += max(view.measuredWidth, minWidth) + trailing
             if (measured++ > 0 && used > room) past = view else addView(view)
         }
-        val fit = RustBar.row(sizes, measured, state.itemCount, total, room, trailing, minWidth, english, fills = widthMode == MeasureSpec.EXACTLY)
+        val fit = RustBar.row(sizes, measured, state.itemCount, total, room, trailing, minWidth, english, fills = widthMode == MeasureSpec.EXACTLY, most = most)
         past?.let(recycler::recycleView)
         val shown = min(fit, childCount)
         for (i in childCount - 1 downTo shown) removeAndRecycleViewAt(i, recycler)

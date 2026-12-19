@@ -442,6 +442,7 @@ final class KeyboardViewController: UIInputViewController {
         // not in an address's field, as Android's
         keys.touches.glides = learning && typing.glides && traits.kind == "text"
         keys.touches.filters = typing.filters
+        keys.touches.tones = { [unowned self] in panels.tonesShown && Typing.shared.tones }
         let t = traits
         keys.letterKeys = UserLayouts.shared.letterBoard(im: typing.im, password: t.password)
         let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)

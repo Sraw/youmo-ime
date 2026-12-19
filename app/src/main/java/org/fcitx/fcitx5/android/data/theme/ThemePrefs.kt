@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi.Levels.Level
 import org.fcitx.fcitx5.android.data.prefs.SettingConditions
 import org.fcitx.fcitx5.android.input.bar.CandidateBarHeight
+import org.fcitx.fcitx5.android.input.candidates.horizontal.CandidateBarCount
 import org.fcitx.fcitx5.android.input.floating.FloatingHandleSide
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardHeightLevels
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
@@ -159,6 +160,9 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
         R.string.candidate_text_size, "candidate_text_size",
         CandidateBarHeight.DEFAULT_TEXT_SP, 14, 28, "sp"
     )
+
+    // the floating window's 每页候选数 is the engine's page; this is the bar's alone
+    val candidateBarCount = enumList(R.string.candidate_bar_count, "candidate_bar_count", CandidateBarCount.Auto)
 
     // a theme's own fill on the first candidate is drawn either way: this is the app's block where it sets none
     val candidateFirstBlock = switch(R.string.candidate_first_block, "candidate_first_block", false, summary = R.string.candidate_first_block_summary)

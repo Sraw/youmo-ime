@@ -149,6 +149,11 @@
         <item>字太小</item>
         <item>字体大小</item>
     </string-array>
+    <string-array name="kw_candidate_bar_count">
+        <item>候选个数</item>
+        <item>候选太多</item>
+        <item>候选数量</item>
+    </string-array>
     <string-array name="kw_candidate_first_block">
         <item>高亮</item>
         <item>第一个候选</item>

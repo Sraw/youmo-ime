@@ -60,6 +60,16 @@ impl FilterBar {
     pub fn code(self) -> i32 {
         self as i32
     }
+
+    /// [code] as the platforms pass it back.
+    pub fn of_code(code: i32) -> FilterBar {
+        match code {
+            1 => FilterBar::Strokes,
+            2 => FilterBar::Tones,
+            3 => FilterBar::Singles,
+            _ => FilterBar::None,
+        }
+    }
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -186,6 +196,7 @@ mod tests {
             predicting: false,
             handwriting: false,
             pet: (0, 0),
+            most: 0,
         };
         let grid = Grid::of(&bar, 600, 6, &[4.5; 20]);
         assert_eq!((grid.row_height, grid.height()), (40, 400));

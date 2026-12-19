@@ -172,9 +172,9 @@ pub(crate) fn own_settings(
     Ok((out, left))
 }
 
-// an install's own record an older app's backup has, gone from the schema since: dropped, as [SettingDef::local] is,
-// not left as a later app's setting
-const RETIRED: &[&str] = &["stroke_page_hint_shown"];
+// an install's own record or a setting an older app's backup has, gone from the schema since: dropped, as
+// [SettingDef::local] is, not left as a later app's setting (calculation_replaces_sum: both of the sum's results offered)
+const RETIRED: &[&str] = &["stroke_page_hint_shown", "calculation_replaces_sum"];
 
 fn read_settings(
     bytes: &[u8],
@@ -388,7 +388,7 @@ mod tests {
     fn what_this_phone_has_no_setting_for_is_left() {
         let json = r#"{"later":{},"v":1,"values":{"later_key":"x","keyboard_height_level":"x","handwriting_pause":"Fast",
             "pid":7,"first_run":true,"stroke_page_hint_shown":1,"floating_portrait_x":0.30000001192092896,"light_mode_theme":"gone",
-            "dark_mode_theme":"pixel#dark"}}"#;
+            "dark_mode_theme":"pixel#dark","calculation_replaces_sum":true}}"#;
         let (values, left) = take(json, IOS).unwrap();
         assert_eq!(
             values, "{\"v\":1,\"values\":{\"dark_mode_theme\":\"pixel#dark\",\"floating_portrait_x\":0.3}}\n",

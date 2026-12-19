@@ -17,6 +17,8 @@ export const DIVIDER_INSET = 8;
 const SLACK = 8;
 
 /** A text's width in px at a size in px, in the theme's font named. */
+const TONE_MARK_FP = 10;
+
 export type Measure = (text: string, px: number, weight: number, font?: string) => number;
 
 export interface ShownWord {
@@ -61,6 +63,8 @@ export class CandidateState {
   @Trace row: BarRow | undefined = undefined;
   @Trace slots: Slot[] = [];
   @Trace face: string = 'idle';
+  // 筛选方式 is tones where strokes are drawn on the keys: a small 调 in the bar's corner while something is typed
+  @Trace tones: boolean = false;
   @Trace expand: string = 'hidden';
   private readonly faces: BarFaces = new BarFaces();
 
@@ -83,7 +87,7 @@ export class CandidateState {
       this.look = this.lookOf(block);
       this.layout = undefined;
     }
-    if (text.textSp !== this.text.textSp || text.reading !== this.text.reading) {
+    if (text.textSp !== this.text.textSp || text.reading !== this.text.reading || text.count !== this.text.count) {
       this.text = text;
       this.layout = undefined;
     }
@@ -328,6 +332,15 @@ export struct CandidateBar {
             }
           }
         }, (slot: Slot) => `${slot.index}`)
+        if (this.s.tones && this.shown.preedit.length > 0 && !this.shown.predicting) {
+          Text('调')
+            .fontSize(TONE_MARK_FP)
+            .fontColor(this.alt[1])
+            .position({ x: 2, y: 0 })
+            .accessibilityText('在键上划声调筛选')
+            .hitTestBehavior(HitTestMode.Transparent)
+            .id('tone-mark')
+        }
         if (this.shown.predicting && this.shown.candidates.length > 0) {
           Stack() {
             BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0) })

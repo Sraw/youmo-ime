@@ -20,7 +20,7 @@ object Icons {
         "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "clipboard", "quick-input", "emoji", "voice",
         "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
-        "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z",
+        "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "tone-1", "tone-2", "tone-3", "tone-4",
     )
 
     /** A key's own (a layout's `icon=`, the keys the app draws an icon on). */
@@ -83,6 +83,7 @@ object Icons {
         "enter" to Ink(2.0, 6.0, 21.0, 18.0),
         "field-end" to Ink(5.59, 6.0, 18.0, 18.0),
         "field-start" to Ink(6.0, 6.0, 18.41, 18.0),
+        "filter-kind" to Ink(4.0, 5.0, 18.25, 19.0),
         "floating" to Ink(1.0, 1.0, 23.0, 23.0),
         "floating-dock" to Ink(4.0, 3.0, 20.0, 21.0),
         "floating-resize" to Ink(3.0, 3.0, 21.0, 21.0),
@@ -119,6 +120,7 @@ object Icons {
         "search" to Ink(3.0, 3.0, 20.49, 20.49),
         "select-all" to Ink(3.0, 3.0, 21.0, 21.0),
         "select-to-end" to Ink(7.19, 5.25, 16.5, 18.75),
+        "short-text" to Ink(4.0, 9.0, 20.0, 15.0),
         "select-to-start" to Ink(7.5, 5.25, 16.81, 18.75),
         "send" to Ink(2.0, 3.0, 23.0, 21.0),
         "shift" to Ink(1.42, 2.0, 22.46, 22.0),
@@ -134,6 +136,10 @@ object Icons {
         "swipe-select" to Ink(2.0, 2.0, 22.0, 23.0),
         "symbols" to Ink(6.0, 3.0, 21.0, 21.0),
         "theme" to Ink(2.0, 2.0, 22.0, 22.0),
+        "tone-1" to Ink(5.0, 10.75, 19.0, 13.25),
+        "tone-2" to Ink(6.1, 6.1, 17.9, 17.9),
+        "tone-3" to Ink(2.4, 7.3, 21.6, 18.7),
+        "tone-4" to Ink(6.1, 6.1, 17.9, 17.9),
         "toolbar" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-collapse" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-expand" to Ink(6.0, 8.59, 18.0, 16.0),

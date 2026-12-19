@@ -309,9 +309,6 @@ object InputMethodSettings {
                 ),
                 AppToggle(AppPrefs.AUTO_PAIRS, R.string.auto_pairs, 0) { AppPrefs.getInstance().keyboard.autoPairs },
                 AppToggle(AppPrefs.ENTER_SENDS, R.string.enter_sends, R.string.enter_sends_summary) { AppPrefs.getInstance().keyboard.enterSends },
-                AppToggle(AppPrefs.CALCULATION_REPLACES_SUM, R.string.calculation_replaces_sum, 0) {
-                    AppPrefs.getInstance().keyboard.calculationReplacesSum
-                },
                 Page(ADDRESSES, R.string.address_suggestions, R.string.address_suggestions_summary, SettingsRoute.Addresses),
             )
         ),

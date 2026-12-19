@@ -23,17 +23,17 @@ kotlin.Unit
 InlineSuggestion
 [9223372036854775807, null, false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 Calculation
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 Toolbar
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 Calculation
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 kotlin.Unit
 [9223372036854775807, null, false]
 kotlin.Unit
@@ -43,19 +43,19 @@ false
 false
 [9223372036854775807, null, false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 Toolbar
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 Calculation
-[9223372036854775807, Worked(result=2, sum=3=), false]
+[9223372036854775807, Worked(result=2, sum=3=, appended=2), false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=2=), false]
+[9223372036854775807, Worked(result=2, sum=2=, appended=2), false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=2=), false]
+[9223372036854775807, Worked(result=2, sum=2=, appended=2), false]
 kotlin.Unit
-[9223372036854775807, Worked(result=2, sum=2=), false]
+[9223372036854775807, Worked(result=2, sum=2=, appended=2), false]
 kotlin.Unit
 [9223372036854775807, null, false]
 false
 [9223372036854775807, null, false]
-15940 more, df31ac497bc8c846ef045f650f00dd76aed68fedd7db0c0434d27eaadd8619e1
+15940 more, f078b3b9f877b7f9fc0f6d126ad908075e0f62dec3fe618399ea24f417093a20

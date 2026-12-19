@@ -122,6 +122,13 @@ pub fn key_style(border: String, across: String, up_down: String, radius: String
     key_style_choice::over(&border, &across, &up_down, &radius).map(|k| key_style_choice::json(&k))
 }
 
+/// 候选栏最多显示几个词 as stored (`candidate_bar_count`): how many, 0 for 自动 or one not offered. Each candidate is
+/// then at least the bar's width over it less the gap after it (`bar_layout::most_slot`).
+#[uniffi::export]
+pub fn bar_most(stored: String) -> u32 {
+    bar_layout::most_of(&stored) as u32
+}
+
 /// The first candidate's block: its fill (0xAARRGGBB), its corners in pt (top left, top right, bottom right, bottom
 /// left; [half]: half its height) and its inset (top, right, bottom, left).
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
@@ -161,6 +168,17 @@ mod tests {
 
     fn room(set: SizeSettings, screen: (f64, f64)) -> KeyboardRoom {
         keyboard_room(Some(pixel()), screen.0, screen.1, 34.0, set, 20, "Off".into(), "Floating".into())
+    }
+
+    #[test]
+    fn the_caps_are_the_settings_choices() {
+        let def = youmo_settings::schema().into_iter().find(|d| d.key == "candidate_bar_count").expect("in the schema");
+        let youmo_settings::schema::Kind::Choice(names) = def.kind else { panic!("a choice") };
+        assert_eq!((names[0], bar_most(names[0].into())), ("Auto", 0));
+        for (i, name) in names.iter().enumerate().skip(1) {
+            assert_eq!(bar_most((*name).into()), i as u32 + 2, "{name}");
+        }
+        assert_eq!(bar_most("Nine".into()), 0, "not offered: 自动");
     }
 
     #[test]

@@ -34,6 +34,7 @@ import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
+import org.fcitx.fcitx5.android.input.candidates.horizontal.CandidateBarCount
 import org.fcitx.fcitx5.android.until as waitUntil
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.input.picker.PickerGridView
@@ -562,6 +563,36 @@ class BarUatTest {
             }
         } finally {
             size.setValue(size.defaultValue)
+        }
+    }
+
+    @Test
+    @Uat("MN-80")
+    fun aCapShowsAtMostSoManyWiderCandidates() {
+        val most = ThemeManager.prefs.candidateBarCount
+        val words = arrayOf("你好", "拟好", "你", "呢", "泥", "腻", "逆", "匿", "妮", "尼", "拟", "倪")
+        fun shown(count: CandidateBarCount): Pair<Int, List<Int>> {
+            most.setValue(count)
+            val h = harness().start()
+            h.candidates(*words)
+            h.relayout()
+            val bar = h.inputView.findViewById<ViewGroup>(R.id.candidate_view)
+            h.capture("BarUatTest/most_${count.name}")
+            val widths = (0 until bar.childCount).map { bar.getChildAt(it).width }
+            h.close()
+            harness = null
+            return bar.width to widths
+        }
+        try {
+            val (_, auto) = shown(CandidateBarCount.Auto)
+            assertTrue("自动 shows as many as fit: $auto", auto.size > 4)
+            val (width, four) = shown(CandidateBarCount.Four)
+            assertEquals("at most four: $four", 4, four.size)
+            // a quarter of the words' room each, a divider and the theme's gap after each
+            four.forEach { assertTrue("$it of $width", it >= width / 4 - appContext.dp(2)) }
+            assertTrue("wider than at their own width: $four, $auto", four.last() > auto.last())
+        } finally {
+            most.setValue(most.defaultValue)
         }
     }
 }

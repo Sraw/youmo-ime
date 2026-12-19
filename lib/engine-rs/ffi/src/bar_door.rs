@@ -1,7 +1,7 @@
-//! The candidate bar for Android (the board crate's `bar_layout`, `expanded_layout`, `bar_state`, `idle_bar`, `hide_swipe`,
-//! `toolbar`, `calculation`): Kotlin's `RustBar` through plain JNI, as every key lays the bar out, the rest through
-//! [crate::policy_door]. Only a word too long for the bar is asked of Kotlin from inside a call: how wide its
-//! starts are, which calls nothing here.
+//! The candidate bar for Android (the board crate's `bar_layout`, `expanded_layout`, `expanded_zones`, `bar_state`,
+//! `idle_bar`, `hide_swipe`, `toolbar`, `calculation`): Kotlin's `RustBar` through plain JNI, as every key lays the bar
+//! out, the rest through [crate::policy_door]. Only a word too long for the bar is asked of Kotlin from inside a call:
+//! how wide its starts are, which calls nothing here.
 
 use jni_sys::{
     JNI_FALSE, JNIEnv, jboolean, jclass, jdouble, jfloat, jfloatArray, jint, jintArray, jmethodID, jobject, jsize,
@@ -12,12 +12,15 @@ use std::sync::OnceLock;
 use youmo_board::bar_layout::{self as bar, Fit, WordWidths};
 use youmo_board::bar_state::{BarState, ExpandButton};
 use youmo_board::calculation::{self, Worked};
-use youmo_board::expanded_layout::{self as expanded, Spans};
+use youmo_board::expanded_layout::{self as expanded, FilterBar, Spans};
+use youmo_board::expanded_zones::{self as zones, Zone, ZonesHint};
+use youmo_board::filter_kind::FilterKind;
 use youmo_board::hide_swipe::{self, Does};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::im_keyboards::Layout;
 use youmo_board::key_gesture::{Event, GestureType};
 use youmo_board::letter_board::chaizi_key;
+use youmo_board::stroke_lift::StrokeLift;
 use youmo_board::toolbar::{self, Button, Choice, Item, Place, Room, Row, Situation, ToolbarConfig};
 use youmo_engine::reading::ReadingStyle;
 
@@ -45,10 +48,13 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         41 => o.flag(hide_swipe::hides(&gesture(i))),
         42 => o.flag(idle_bar::clip_recent(i.number(), i.number())),
         43 => o.text(&idle_bar::clip_preview(&i.text(), i.flag())),
-        44 => match calculation::of(&i.units().unwrap_or_default(), i.flag()) {
-            Some(Worked { result, sum }) => o.text(&result).units(Some(&sum)),
-            None => o.maybe(None),
-        },
+        44 => {
+            match calculation::of(&i.units().unwrap_or_default(), i.flag(), i.units().and_then(|a| a.first().copied()))
+            {
+                Some(w) => o.text(&w.result).units(Some(&w.sum)).text(&w.appended()),
+                None => o.maybe(None),
+            }
+        }
         45 => {
             let config = ToolbarConfig::parse(&i.text());
             let layout = config.layout(&Situation {
@@ -127,6 +133,33 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             )
         }
         _ => o.flag(ToolbarConfig::parse(&i.text()).shows(Button::ALL[i.number() as usize])),
+    }
+}
+
+/// RustExpandedZones' ops: 展开候选's two parts.
+pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    match op {
+        530 => o.flag(zones::split(FilterBar::of_code(i.number() as i32), i.flag(), i.flag(), i.flag())),
+        531 => o.flag(zones::zone(i.float(), i.float()) == Zone::Draw),
+        532 => o.text(&StrokeLift::of(&i.text()).px(i.float(), i.float()).to_string()),
+        533 => {
+            let kind = if i.flag() { FilterKind::Tones } else { FilterKind::Strokes };
+            o.maybe(zones::drawn(kind, &i.many(|i| i.float())).as_deref())
+        }
+        534 => o.flag(ZonesHint::parse(&i.text()).due()),
+        535 => {
+            let (stored, gone) = (i.text(), i.number());
+            o.text(&ZonesHint::parse(&stored).shown((gone >= 0).then_some(gone)).serialize())
+        }
+        536 => o.all(zones::hint_colors(i.number() as u32, i.number() as u32, i.number() as u32), |o, c| {
+            o.number(c as i32)
+        }),
+        _ => o
+            .text(&zones::DRAW_SHARE.to_string())
+            .number(zones::FADE_IN_MS as i32)
+            .number(zones::STAY_MS as i32)
+            .number(zones::FADE_OUT_MS as i32),
     }
 }
 
@@ -332,6 +365,7 @@ unsafe extern "system" fn fit(
     least: jint,
     english: jboolean,
     fills: jboolean,
+    most: jint,
 ) -> jint {
     let fit = Fit {
         width,
@@ -341,6 +375,7 @@ unsafe extern "system" fn fit(
         listed: listed as usize,
         total: usize::try_from(total).ok(),
         fills: fills != JNI_FALSE,
+        most: usize::try_from(most).unwrap_or(0),
     };
     // SAFETY: as above; a region past the array throws
     unsafe {
@@ -429,7 +464,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
             b"(Lorg/fcitx/fcitx5/android/engine/rs/RustBar$Word;Ljava/lang/String;IFF)I\0",
             cut as *mut c_void,
         ),
-        method(b"fit\0", b"([IIIIIIIZZ)I\0", fit as *mut c_void),
+        method(b"fit\0", b"([IIIIIIIZZI)I\0", fit as *mut c_void),
         method(b"spans\0", b"(II[FIZ[I)V\0", spans as *mut c_void),
         method(b"height\0", b"(IZD)I\0", height_dp as *mut c_void),
         method(b"padding\0", b"(I)I\0", padding_dp as *mut c_void),

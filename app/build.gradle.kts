@@ -79,7 +79,7 @@ fun Test.unitTestSettings() {
     // the strokes' names, the docs' settings tables, iOS's and HarmonyOS's symbols, the punctuation table the app ships
     // (assets are not on the unit tests' classpath)
     inputs.files(
-        rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"),
+        rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"), rootProject.file("docs/kb/settings.tsv"),
         rootProject.file("ios/Keyboard/Symbols.swift"), rootProject.file("harmony/entry/src/main/ets/ime/Symbols.ets"),
         file("src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN"),
     ).withPropertyName("repoFiles").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
@@ -89,6 +89,9 @@ fun Test.unitTestSettings() {
     systemProperty("themeMaker.testdata", rootProject.file("web/theme-maker/test/testdata").path)
     systemProperty("enginePaint.out", layout.buildDirectory.dir("w1-pixel").get().asFile.path)
     systemProperty("themeMaker.update", project.hasProperty("updateThemeMaker").toString())
+    // the group bot's settings map (BotKbSettingsExportTest): compared, or with -PupdateBotKb written
+    systemProperty("botKb.dir", rootProject.file("docs/kb").path)
+    systemProperty("botKb.update", project.hasProperty("updateBotKb").toString())
     // the golden files the app's tests read; `-Pparity.record=true` writes CandidateFramesParityTest's anew
     systemProperty("parity.dir", rootProject.file("lib/engine-rs/parity").path)
     inputs.dir(rootProject.file("lib/engine-rs/parity")).withPropertyName("parity")

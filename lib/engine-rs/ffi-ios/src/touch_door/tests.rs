@@ -49,6 +49,8 @@ impl Board {
             space_moves: true,
             glide,
             stroke_lift: None,
+            tones: false,
+            gestures: None,
             plain_keys: false,
             left: false,
             right: false,
@@ -297,4 +299,15 @@ fn a_keys_swipes_that_run_something_are_its_actions() {
     assert!(matches!(&acts[..], [Touched { key: 2, act: TouchAct::Text { text } }] if text == "hi"));
     // a way it does not have: nothing
     assert_eq!(b.touches.run_action(2, 2, 5), -1);
+}
+
+#[test]
+fn two_finger_commands_are_offered_under_the_key_swipes_groups_without_what_ios_cannot_do() {
+    let groups = two_finger_offered();
+    let keys: Vec<&str> = groups.iter().map(|g| g.group.as_str()).collect();
+    assert_eq!(keys, ["edit", "cursor", "panel", "keyboard", "switch", "stroke"]);
+    let all: Vec<&String> = groups.iter().flat_map(|g| &g.commands).collect();
+    assert!(all.iter().all(|k| DONE.iter().any(|c| c.key() == k.as_str())), "{all:?}");
+    assert!(!all.iter().any(|k| *k == "handwriting" || *k == "swipe_select"));
+    assert!(groups[5].commands.contains(&"tone_4".to_string()));
 }

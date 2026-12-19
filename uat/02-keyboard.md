@@ -1244,6 +1244,40 @@
 - **操作**：打开 **设置 → 按键**，翻到 **滑动方向**，勾上 **右滑**，接着往下翻。
 - **预期**：**上滑**、**下滑**、**左滑**、**右滑** 四个都完整看得到，一行放不下时换到第二行，不切掉；这一行下面紧接着就是下一项，没有空白；勾上后照样能点掉。
 
+### KB-450 [P1] 筛选方式选声调：在键上划的是声调
+- **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；展开候选底栏点 **调/笔** 换到声调（或 0.8.0 起两指左右滑）。
+- **操作**：打 zhong，在键上依次平着划一下、往右上划一下、往右下划一下、竖直往下划一下；再把筛选方式换回笔画，竖直往下划一下。
+- **预期**：编码行依次多出 ˉ、ˊ、ˋ，候选跟着按声调筛；竖直往下那一下什么也不发生（不算声调，也不打字母）；划的时候线是按键文字的颜色，候选栏最左边有个小字「调」。换回笔画后竖直往下是「丨」，线回到强调色，「调」不见了。
+- **JVM**：`ToneFilterUatTest.withTonesChosenALineDrawnIsATone`；Rust `tone_shape`、`filter_kind`、`key_touches::tests::a_line_drawn_is_a_tone_where_the_filter_is_by_tones`。
+- **iOS**：`TypingHarnessTests.testToneFilterOnTheKeys`。**鸿蒙**：`KeySwipesHarness/withTonesChosenALineDrawnIsATone`。
+
+### KB-451 [P1] 两指左滑切到声调筛选，再划出的是声调
+- **前提**：B0，拼音全键盘；**在键上划** 选 **笔画筛选**；筛选方式是笔画（0.8.0 起的默认）；**按键 → 手势** 是默认的。
+- **操作**：打 zhong；两指按在 s、k 上一起往左滑过两三个键；再往右上划一下 x；再两指一起往右滑；再两指一起往下滑。
+- **预期**：左滑后提示条说「声调筛选」，编码行还是 zhong（「中」没有先上屏），s、k 都没打出来；往右上划出的是 ˊ，候选按二声筛；右滑后提示条说「笔画筛选」，筛选方式回到笔画；下滑展开工具栏，编码行还在，什么都没上屏。
+- **JVM**：`TwoFingerUatTest.twoFingersLeftFlipToTonesAndALineIsATone`；Rust `two_finger` 的各方向和阈值、`board_touch::tests::two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch`、`key_touches::tests::two_fingers_swiped_together_run_their_command_and_type_nothing`。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`。**鸿蒙**：`KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone`。
+
+### KB-452 [P1] 两指下滑展开 / 收起工具栏；上滑默认不做事，设成「收起键盘」后收起
+- **前提**：B0，点「普通」框，没在打字。
+- **操作**：两指按在 s、k 上一起往下滑；再往下滑一次；两指往上滑；在 **按键 → 手势** 把 **两指下滑** 设成 **无**，往下滑；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
+- **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
+- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedUnderTheKeySwipesGroupsOrSetToNone`（命令按按键滑动的分组列出，**无** 是对话框的按钮）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
+- **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
+
+### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
+- **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
+- **操作**：两个拇指交替快打（前一个还没抬，后一个已经落下），打一段英文和一段拼音。
+- **预期**：每个键都按顺序打出，没有一次收起键盘、切筛选方式或开工具栏；打字不变慢。
+- **JVM**：`TwoFingerUatTest.twoThumbsTypingTypeBothKeysInTurn`；Rust `board/tests/two_finger_typing.rs`（ime-eval 英文和拼音聊天文本模拟两拇指快打、乱打，各 15 万多键，三种 **在键上划**，0 次误认）、`replay` 的 `no_two_finger_swipe_is_read_in_the_board_scripts`（parity 录下的 632 次第二指落下，0 次误认）。
+- **iOS**：`TypingHarnessTests.testOverlappingTaps`。**鸿蒙**：`KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn`。
+
+### KB-454 [P2] 键上滑动的快捷命令：一声…四声、切换笔画/声调筛选
+- **前提**：B0，拼音全键盘；**按键字符和快捷键** 里 q 的下滑设成 **二声**（键上画 ˊ），p 的下滑设成 **切换笔画/声调筛选**；**在键上划** 关。
+- **操作**：打 zhong；下滑 q；下滑 p。
+- **预期**：下滑 q 编码行多出 ˊ，候选按二声筛；下滑 p 提示条说「声调筛选」，筛选方式换成声调（展开候选底栏的 **调/笔** 跟着变）。
+- **JVM**：`TwoFingerUatTest.aKeysSwipeFiltersByAToneOrFlipsTheFilter`。
+
 ### KB-470 [P1] 回车键直接发送：回车本来换行的聊天框里点回车发送，长按换行
 - **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
 - **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。

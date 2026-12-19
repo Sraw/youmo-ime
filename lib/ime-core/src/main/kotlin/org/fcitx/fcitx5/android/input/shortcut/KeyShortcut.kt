@@ -90,11 +90,23 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     StrokeDian("stroke_n", Group.Stroke, 'n'),
     StrokeZhe("stroke_z", Group.Stroke, 'z'),
 
+    /** 筛选方式 the other way, strokes or tones; said above the keys. */
+    FilterKind("filter_kind", Group.Stroke),
+
+    /* A tone for 声调筛选, as one drawn on the keys with tones chosen; nothing where the input method has none. */
+    Tone1("tone_1", Group.Stroke),
+    Tone2("tone_2", Group.Stroke),
+    Tone3("tone_3", Group.Stroke),
+    Tone4("tone_4", Group.Stroke),
+
     /** The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar. */
     Toolbar("toolbar", Group.Keyboard);
 
     /** The board crate's `shortcut::Group`: what a command is, listed under it in this order; [key] its door's. */
     enum class Group(val key: String) { Edit("edit"), Cursor("cursor"), Panel("panel"), Keyboard("keyboard"), Switch("switch"), Stroke("stroke") }
+
+    /** 1–4 for [Tone1]…[Tone4]. */
+    val tone: Int? get() = key.removePrefix("tone_").takeIf { it != key }?.toIntOrNull()
 
     /** Not run in a password, which the editor will not give. */
     val readsField: Boolean get() = this == Copy || this == Cut

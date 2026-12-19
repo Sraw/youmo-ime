@@ -79,6 +79,8 @@ export const LETTER_CASE = 'letter_case';
 export const NINE_LETTERS = 't9_letters';
 export const LETTER_CASES: string[][] = [['Lower', '总是小写'], ['Shift', '跟随 Shift'], ['Upper', '总是大写']];
 export const KEY_SWIPES = 'key_swipes';
+export const TWO_FINGER_GESTURES = 'two_finger_gestures';
+export const TWO_FINGER_DEFAULT = 'on;up=none;down=toolbar;left=filter_kind;right=filter_kind';
 // a longer key_swipes reads as none: a broken or made-up backup's (up to 4 MB) would be parsed at each Shift and each
 // word typed
 export const MOST_KEY_SWIPES = 256 * 1024;
@@ -109,6 +111,10 @@ export const HANDWRITING_OPEN = 'handwriting_open';
 // the style 候选词注音 had as its command turned it off
 export const READING_LAST = 'candidate_reading_last';
 const HANDWRITING_RESTORED = 'handwriting_restored';
+// 展开候选's split page's mask, the board crate's ZonesHint: the keyboard's, as `<ZONES_HINT_AGAIN then>|<hint>`, and when
+// 手势's 「再显示一次」 last started it anew in the app's file
+export const ZONES_HINT = 'expanded_zones_hint_seen';
+export const ZONES_HINT_AGAIN = 'expanded_zones_hint_again';
 export const HANDWRITING_PAUSE = 'handwriting_pause';
 // HandwritingPause, by its names: what the setting says and the pause in ms
 export const PAUSES: string[][] = [['Fastest', '很短（0.3 秒）', '300'], ['Fast', '短（0.5 秒）', '500'], ['Medium', '中（0.7 秒）', '700'],
@@ -178,7 +184,7 @@ export const WORDS_GEN = 'words_gen';
 export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT];
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -303,8 +309,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   emojiTone: number = 0;
   sound: string = FOLLOWING_SYSTEM;
   glide: boolean = false;
-  // 点算式结果时替换整个算式 (Android's calculation_replaces_sum)
-  sumReplaced: boolean = false;
   // 网址/邮箱后缀's lists as stored, a line each; undefined for the default ones
   addressEmail: string | undefined = undefined;
   addressUrl: string | undefined = undefined;
@@ -337,6 +341,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // of PAUSES
   pause: number = MEDIUM_PAUSE;
   keySwipes: string = '';
+  // 两指手势 as stored (youmo-board's two_finger)
+  twoFingerGestures: string = TWO_FINGER_DEFAULT;
   // past MOST_KEY_SWIPES: read as none, so never written over
   keySwipesUnread: boolean = false;
   // as stored, for the 按键字符和快捷键 page alone: undefined where key_lists is not
@@ -381,6 +387,9 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   /** 🌐 after a pause back to the one used before. */
   quickSwitch: boolean = true;
   lastOtherMethod: string = '';
+  // ZONES_HINT's hint since ZONES_HINT_AGAIN
+  zonesHint: string = '';
+  zonesHintAgain: number = 0;
   englishAutoCaps: boolean = true;
   // off until read, as the habits
   clipboardOn: boolean = false;
@@ -460,6 +469,11 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     return this.followDark ? (systemDark ? this.darkTheme : this.lightTheme) : this.normalTheme;
   }
 
+  /** ZONES_HINT as the keyboard keeps it. */
+  zonesHintKept(hint: string): string {
+    return `${this.zonesHintAgain}|${hint}`;
+  }
+
   /** HANDWRITING_OPEN as the keyboard keeps it. */
   handwritingKept(on: boolean): string {
     return `${this.handwritingRestored}:${on}`;
@@ -513,7 +527,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.handwritingRestored = time(app, HANDWRITING_RESTORED);
     s.handwriting = [true, false].find((on: boolean) => ime(HANDWRITING_OPEN, '') === s.handwritingKept(on)) ??
       app(HANDWRITING_OPEN, false) === true;
-    s.sumReplaced = app('calculation_replaces_sum', false) === true;
     const email = app('address_email_suffixes', 0);
     const url = app('address_url_suffixes', 0);
     s.addressEmail = typeof email === 'string' ? email : undefined;
@@ -525,6 +538,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     const swipes = text(app, KEY_SWIPES);
     s.keySwipesUnread = swipes.length > MOST_KEY_SWIPES;
     s.keySwipes = s.keySwipesUnread ? '' : swipes;
+    const gestures = app(TWO_FINGER_GESTURES, TWO_FINGER_DEFAULT);
+    s.twoFingerGestures = typeof gestures === 'string' ? gestures : TWO_FINGER_DEFAULT;
     const lists = app(KEY_LISTS, false);
     s.keyLists = typeof lists === 'string' ? lists : undefined;
     s.petActions = text(app, PET_ACTIONS);
@@ -563,6 +578,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.methods = methodsOf(text(app, ENABLED_METHODS));
     s.quickSwitch = app(QUICK_SWITCH, true) !== false;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
+    s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
+    const hint = text(ime, ZONES_HINT);
+    const since = `${s.zonesHintAgain}|`;
+    s.zonesHint = hint.startsWith(since) ? hint.substring(since.length) : '';
     s.englishAutoCaps = app(ENGLISH_AUTO_CAPS, true) !== false;
     s.clipboardOn = app(CLIPBOARD_ON, true) !== false;
     s.clipboardSet = s.clipboardOn;

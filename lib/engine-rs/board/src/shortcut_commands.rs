@@ -142,7 +142,11 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::StrokeShu
         | KeyCommand::StrokePie
         | KeyCommand::StrokeDian
-        | KeyCommand::StrokeZhe => {}
+        | KeyCommand::StrokeZhe
+        | KeyCommand::Tone1
+        | KeyCommand::Tone2
+        | KeyCommand::Tone3
+        | KeyCommand::Tone4 => {}
         KeyCommand::Paste
         | KeyCommand::Undo
         | KeyCommand::Redo
@@ -164,6 +168,7 @@ fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
         | KeyCommand::SwitchInputMethod
         | KeyCommand::ChooseInputMethod
         | KeyCommand::HideKeyboard
+        | KeyCommand::FilterKind
         | KeyCommand::Toolbar => port.pass(command),
     }
 }

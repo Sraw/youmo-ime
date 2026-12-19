@@ -8,21 +8,26 @@ const TAG = 'youmo';
 const PREFS = 'expanded_filter';
 const KIND = 'expanded_filter_kind';
 const STROKES = 'Stroke';
+const TONES = 'Tone';
 
-/** Whether the bar shows tones beside its 调/笔 key, strokes when 笔 was chosen last. */
+// the choice for this run where a context has no preferences (the harness's application context has none)
+let chosen = false;
+
+/** 筛选方式: tones where 调 was chosen last (the bar's key, a two-finger swipe, the quick command), else strokes. */
 export function tonesChosen(context: common.Context): boolean {
   try {
-    return preferences.getPreferencesSync(context, { name: PREFS }).getSync(KIND, '') !== STROKES;
+    return preferences.getPreferencesSync(context, { name: PREFS }).getSync(KIND, '') === TONES;
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'filter kind: %{public}s', (e as Error).message);
-    return true;
+    return chosen;
   }
 }
 
 export function chooseTones(context: common.Context, tones: boolean): void {
+  chosen = tones;
   try {
     const prefs = preferences.getPreferencesSync(context, { name: PREFS });
-    prefs.putSync(KIND, tones ? 'Tone' : STROKES);
+    prefs.putSync(KIND, tones ? TONES : STROKES);
     prefs.flush().catch((e: Error) => hilog.warn(DOMAIN, TAG, 'filter kind: %{public}s', e.message));
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'filter kind: %{public}s', (e as Error).message);

@@ -61,7 +61,8 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertEqual(typed(), "zhang/@gmail.com", "no glide in an email field")
     }
 
-    /// `12*3` and `=` from the symbols: `= 36` on the idle bar, its tap typing the result after the `=`.
+    /// `12*3` and `=` from the symbols: 「36」 and 「12*3=36」 on the idle bar, the second's tap typing the result after the `=`;
+    /// Backspace back to `12*3=` offers it again.
     // @From("testCalculation")
     func testCalculation() throws {
         try launch(["-text", "12*3"])
@@ -72,11 +73,18 @@ final class ExtrasHarnessTests: HarnessCase {
         app.buttons["symbol-="].tap()
         step("calculation-typed")
         seen("calculation", "the sum worked out: \(fieldText())")
-        XCTAssertEqual(any("calculation").label, "等于 36")
+        XCTAssertEqual(any("calculation").label, "36，替换算式")
+        XCTAssertEqual(any("calculation-written").label, "12*3=36，接在算式后面")
         step("calculation")
-        any("calculation").tap()
+        any("calculation-written").tap()
         holds(field, "value == '12*3=36'", "the result after the =")
         XCTAssertFalse(any("calculation").exists, "gone once typed")
+        // a Backspace that leaves a sum before the cursor offers it again
+        app.buttons["key-backspace"].tap()
+        app.buttons["key-backspace"].tap()
+        holds(field, "value == '12*3='", "the result deleted")
+        seen("calculation", "offered again after Backspace: \(fieldText())")
+        XCTAssertEqual(any("calculation").label, "36，替换算式")
     }
 
     /// 123 held opens Unicode input: a name typed lists its characters, one picked goes in.

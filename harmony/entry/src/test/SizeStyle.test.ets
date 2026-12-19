@@ -16,6 +16,12 @@ export default function sizeStyleTest() {
       expect(`${s.codeRow} ${s.candidateTextSp} ${s.candidateFirstBlock} ${s.keyBorder} ${s.keyRadius}`)
         .assertEqual('InField 28 false FollowTheme FollowTheme');
       expect(CANDIDATE_SIZES.length).assertEqual(15);
+      expect(read(new Map<string, preferences.ValueType>([['candidate_bar_count', 'Nine']])).candidateBarCount).assertEqual('Auto');
+    });
+
+    it('候选栏最多显示几个词 is read as stored, one not offered as 自动', 0, () => {
+      expect(read(new Map<string, preferences.ValueType>([['candidate_bar_count', 'Four']])).candidateBarCount).assertEqual('Four');
+      expect(read(new Map<string, preferences.ValueType>()).candidateBarCount).assertEqual('Auto');
     });
 
     it('a level writes its numbers and stops following the theme; 跟随主题 writes the flag alone', 0, () => {

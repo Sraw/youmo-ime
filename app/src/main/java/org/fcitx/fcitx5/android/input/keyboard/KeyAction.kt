@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.engine.glide.Glide
 import org.fcitx.fcitx5.android.engine.pinyin.Touch
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
+import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
@@ -41,6 +42,13 @@ sealed class KeyAction {
         companion object {
             /** One of 横竖撇点折 as StrokeKeys.STROKES has them. */
             fun stroke(stroke: Char) = SymAction(KeySym(UNICODE + Keyboard.strokeKey(stroke)), KeyStates.Virtual)
+
+            /** 1–4, as 展开候选's tone keys send it. */
+            fun tone(tone: Int) = SymAction(KeySym(UNICODE + Keyboard.FILTER_TONES.first + tone - 1), KeyStates.Virtual)
+
+            /** A line drawn on the keys as 筛选方式 reads it; none where it is no stroke or tone. */
+            fun drawn(path: FloatArray, tones: Boolean) =
+                if (tones) RustBoardTouch.toneOf(path)?.let(::tone) else RustBoardTouch.strokeOf(path)?.let(::stroke)
         }
     }
 

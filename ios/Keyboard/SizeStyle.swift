@@ -11,6 +11,8 @@ struct SizeStyle: Equatable {
     /// Embedded, Floating, InField.
     var codeRow = "Floating"
     var firstBlock = false
+    /// 候选栏最多显示几个词 as stored: Auto, Three…Eight.
+    var barCount = "Auto"
     /// The env's keyStyle, as JSON; nil while all follow the theme.
     var keyStyleJson: String?
 
@@ -34,6 +36,7 @@ struct SizeStyle: Equatable {
         reading = EngineOptions.set(["CandidateReading"], in: store)["CandidateReading"] ?? "Off"
         codeRow = store?.string(forKey: "code_row_style") ?? "Floating"
         firstBlock = store?.object(forKey: "candidate_first_block") as? Bool ?? false
+        barCount = store?.string(forKey: "candidate_bar_count") ?? "Auto"
         let choice = { (key: String) in store?.string(forKey: key) ?? "FollowTheme" }
         keyStyleJson = keyStyle(border: choice("key_border_choice"), across: choice("key_h_spacing_choice"),
                              upDown: choice("key_v_spacing_choice"), radius: choice("key_radius_choice"))

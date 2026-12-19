@@ -1,19 +1,19 @@
- | éaé👨‍👩中a😀ab 16 16
- | éaé👨‍👩中a😀ab 16 16
- | éaé👨‍👩中a😀ab 16 16
- | éaé👨‍👩中a😀ab 16 16
-say FieldCleared false | éaé👨‍👩中a😀ab 16 16
- | éaé👨‍👩中a😀ab 16 16
+menu SelectAll | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
+say FieldCleared false | éaé👨‍👩中a😀ab 0 16
+ | éaé👨‍👩中a😀ab 0 16
 before 10000;past;say FieldCleared true |  0 0
 read 1000 64 |  0 0
  |  0 0
 read 1000 64 |  0 0
 commit 😀 | 😀 2 2
-before 1;past;menu SelectAll;menu Cut |  0 0
+pass hide_keyboard | 😀 2 2
 read 1000 64 |  0 0
 before 10000 |  0 0
  |  0 0
-read 1000 64 |  0 0
+ |  0 0
 commit $year$hour | $year$hour 10 10
 before 10000;past;say FieldCleared true |  0 0
  |  0 0
@@ -35,7 +35,7 @@ read 1000 64 |  0 0
 read 1000 64 |  0 0
 before 10000;say FieldCleared true |  0 0
 read 1000 64 |  0 0
- |  0 0
+pass paste |  0 0
  |  0 0
 read 1000 64 |  0 0
  |  0 0
@@ -46,7 +46,7 @@ before 10000 |  0 0
  |  0 0
 before 10000;say NothingToRestore false |  0 0
 before 10000;say NothingToRestore false |  0 0
-pass symbols |  0 0
+menu SelectAll |  0 0
  |  0 0
 commit $year$hour | $year$hour 10 10
  | $year$hour 10 10
@@ -54,8 +54,8 @@ before 10000;past;say FieldCleared true |  0 0
 read 1000 64 |  0 0
 before 10000;say FieldCleared true |  0 0
 before 10000;retype im |  0 0
-edge true true |  0 0
+pass number_pad |  0 0
 before 10000;say NothingToRestore false |  0 0
  |  0 0
 commit 😀 | 😀 2 2
-35940 more, f8e340d20b0a95958e3ee1ad583900520877ee4bebb07dd5d8727745cb8eb447
+35940 more, ea5d68194f3b780dfb8983bbe3e2e08c540308acfbfde6679ae98e390f31f704

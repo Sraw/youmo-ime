@@ -15,13 +15,17 @@ import android.util.Log
 import android.view.MotionEvent
 import android.view.ViewConfiguration
 import android.view.ViewGroup
+import android.view.accessibility.AccessibilityManager
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.BuildConfig
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
+import org.fcitx.fcitx5.android.engine.rs.RustTwoFinger
 import org.fcitx.fcitx5.android.input.keyboard.GlideInputTouch.Out
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import splitties.dimensions.dp
 
 /**
@@ -40,7 +44,8 @@ class GlideInput(
     // in key heights
     down: Float = GlideGesture.DOWN,
     private val strokes: () -> Boolean = { false },
-    private val stroked: (path: FloatArray) -> Unit = {},
+    // a stroke or tone drawn, a two-finger swipe's command
+    private val act: (KeyAction) -> Unit = {},
     // 笔画筛选灵敏度
     private val strokeLift: () -> StrokeLift = { AppPrefs.getInstance().keyboard.strokeLift.getValue() },
     // the key at a down never starts a stroke (只从没有下滑命令的键起笔)
@@ -57,9 +62,19 @@ class GlideInput(
     private val writes: () -> Boolean = { false },
     // the letters' hit areas and Shift's
     private val writingArea: (x: Float, y: Float) -> Boolean = { _, _ -> false },
+    // 筛选方式 is tones: the line drawn in another colour, so the kind shows as it is drawn
+    private val tones: () -> Boolean = { false },
     private val glided: (path: FloatArray, layout: GlideLayout) -> Unit,
 ) {
     private val trail = Path()
+
+    private val twoFingerGestures = AppPrefs.getInstance().internal.twoFingerGestures
+    private val a11y = keyboard.context.getSystemService(AccessibilityManager::class.java)
+
+    // TalkBack takes two fingers itself
+    private fun gestures() =
+        if (a11y?.isTouchExplorationEnabled == true) emptyList() else RustTwoFinger.commands(twoFingerGestures.getValue())
+
     private val rect = Rect()
 
     private val touch = RustBoardTouch(
@@ -81,7 +96,9 @@ class GlideInput(
             }
             override val longPressMillis get() = this@GlideInput.longPressMillis()
             override val strokes get() = this@GlideInput.strokes()
-            override fun stroked(path: FloatArray) = this@GlideInput.stroked(path)
+            override fun stroked(path: FloatArray) {
+                KeyAction.SymAction.drawn(path, tones())?.let(act)
+            }
             override val strokeLiftLevel get() = this@GlideInput.strokeLift().ordinal
             override val density get() = keyboard.resources.displayMetrics.density
             override fun keyOnly(x: Float, y: Float) = this@GlideInput.keyOnly(x, y)
@@ -96,8 +113,15 @@ class GlideInput(
             override fun log(line: String) {
                 Log.i(TRACE_TAG, line)
             }
+            override val twoFingers get() = gestures().any { it != null }
+            override fun twoFinger(way: Int) {
+                gestures().getOrNull(way)?.let(KeyCommand::ofKey)?.let { act(KeyAction.ShortcutAction(KeyShortcut.Command(it))) }
+            }
         },
     )
+
+    private val strokeColor = theme.accentKeyBackgroundColor
+    private val toneColor = theme.keyTextColor
 
     private val paint = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         style = Paint.Style.STROKE
@@ -190,6 +214,8 @@ class GlideInput(
         trail.rewind()
         trail.moveTo(p[0], p[1])
         for (k in 2 until touch.count step 2) trail.lineTo(p[k], p[k + 1])
+        paint.color = if (strokes() && tones()) toneColor else strokeColor
+        paint.alpha = TRAIL_ALPHA
         canvas.drawPath(trail, paint)
     }
 

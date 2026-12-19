@@ -40,7 +40,7 @@ class KeysSettingsGroupsTest {
     fun close() = st.close()
 
     private val rows = listOf(
-        R.string.long_press_characters, R.string.toolbar_buttons,
+        R.string.long_press_characters, R.string.toolbar_buttons, R.string.gestures,
         R.string.section_key_face, R.string.popup_on_key_press, R.string.letter_case,
         R.string.section_long_press_swipe, R.string.keyboard_long_press_delay,
         R.string.swipe_ways, R.string.swipe_mark_places, R.string.swipe_guard_typing,

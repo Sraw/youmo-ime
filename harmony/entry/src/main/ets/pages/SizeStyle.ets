@@ -6,7 +6,7 @@ import { heightLevels as boardHeights, nearestLevel } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { PET_ABOVE } from '../common/FxSettings';
 import {
-  BOTTOM_LEVELS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
+  BOTTOM_LEVELS, CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, CANDIDATE_FIRST_BLOCK, CANDIDATE_SIZES, CANDIDATE_TEXT_SIZE, CODE_ROW, CODE_ROW_IN_FIELD, CODE_ROW_IN_FIELD_NOTE, CODE_ROWS, FOLLOW_THEME_LABEL, heightLevels, KEY_BORDER,
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MIN_CANDIDATE_SP,
   SIDE_LEVELS, SizeLevels
 } from '../common/SizeStyle';
@@ -140,6 +140,7 @@ struct SizeStylePage {
           CANDIDATE_SIZES.map((sp: number) => `${sp} sp`),
           this.s.size.candidateTextSp - MIN_CANDIDATE_SP, (i: number) => [[CANDIDATE_TEXT_SIZE, MIN_CANDIDATE_SP + i]],
           `size-${CANDIDATE_TEXT_SIZE}`)
+        this.choiceRow('候选栏最多显示几个词', CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, this.s.size.candidateBarCount)
         Row() {
           this.row({ title: '首选加底色', summary: '打字时，按空格会上屏的那个候选垫一块浅底色' })
           Toggle({ type: ToggleType.Switch, isOn: this.s.size.candidateFirstBlock })

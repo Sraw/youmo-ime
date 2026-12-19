@@ -1,4 +1,5 @@
 import UIKit
+import UIKit.UIGestureRecognizerSubclass
 
 /// The whole list behind the bar's ⌄ (GridExpandedCandidateWindow): the candidates after the bar's, in rows as high as the
 /// bar, fetched as it scrolls on. The keys beside it are the scene's board.
@@ -9,6 +10,30 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     var moved: () -> Void = {}
     var fetch: (_ from: Int, _ count: Int) -> [String] = { _, _ in [] }
     private(set) var open = false
+
+    /// The page split (`expandedSplit`): a line drawn on its left part past 笔画筛选灵敏度's [lift] (its name) filters,
+    /// given to [drawn] as the bar's key of its filter (`stroke-p`, `tone-4`); [tones] the page's 筛选方式 as shown.
+    struct Zones {
+        let lift: String
+        let tones: () -> Bool
+        let drawn: (String) -> Void
+    }
+
+    var zones: Zones? {
+        didSet {
+            lines.isEnabled = zones != nil
+            lines.line = zones.map { CGFloat(expandedLine(lift: $0.lift, row: Float(SpanLayout.row))) } ?? .greatestFiniteMagnitude
+            border.isHidden = zones == nil
+        }
+    }
+
+    /// Once, after the list is next placed on the page: where the mask goes is known then.
+    var placed: (() -> Void)?
+
+    private let lines = LineRecognizer()
+    private let trail = CAShapeLayer()
+    private let border = CAShapeLayer()
+    private var mask: ZonesMask?
 
     private let layout = SpanLayout()
     private let list: UICollectionView
@@ -26,8 +51,24 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     private static let batch = 60, size: CGFloat = 20
 
     override init() {
-        list = UICollectionView(frame: .zero, collectionViewLayout: layout)
+        let zoned = ZonedList(frame: .zero, collectionViewLayout: layout)
+        list = zoned
         super.init()
+        zoned.holds = { [weak self] p in self?.draws(p) ?? false }
+        lines.starts = { [weak self] p in self?.draws(p) ?? false }
+        lines.addTarget(self, action: #selector(lined(_:)))
+        lines.delaysTouchesEnded = false
+        lines.isEnabled = false
+        list.addGestureRecognizer(lines)
+        trail.fillColor = nil
+        trail.lineWidth = 6
+        trail.lineCap = .round
+        trail.lineJoin = .round
+        list.layer.addSublayer(trail)
+        border.lineWidth = 1
+        border.lineDashPattern = [4, 4]
+        border.isHidden = true
+        border.fillColor = nil
         list.plainInKeyboard()
         list.showsVerticalScrollIndicator = false
         list.isPrefetchingEnabled = false
@@ -64,6 +105,8 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
     func close() {
         guard open else { return }
         open = false
+        mask?.leave(touched: false)
+        border.removeFromSuperlayer()
         generation += 1
         ends = (true, false)
         items = []
@@ -81,9 +124,16 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         nothing.textColor = look.color("text", .secondaryLabel)
         list.frame = frame
         layout.columns = columns
+        trail.strokeColor = look.accent.withAlphaComponent(0.7).cgColor
+        border.strokeColor = look.color("divider", .separator, fade: 0.4).cgColor
         span()
         // not now: what is told builds the board this is placed on
-        DispatchQueue.main.async { [weak self] in self?.checkEnds() }
+        DispatchQueue.main.async { [weak self] in
+            self?.checkEnds()
+            self?.showBorder()
+            self?.placed?()
+            self?.placed = nil
+        }
         return list
     }
 
@@ -93,6 +143,53 @@ final class ExpandedCandidates: NSObject, UICollectionViewDataSource, UICollecti
         let y = list.contentOffset.y + (down ? rows : -rows) * SpanLayout.row
         let end = max(0, list.contentSize.height - list.bounds.height)
         list.setContentOffset(CGPoint(x: 0, y: min(max(0, (y / SpanLayout.row).rounded() * SpanLayout.row), end)), animated: true)
+    }
+
+    // where the left part ends, in the page's (the list's superview's) points
+    private func draws(_ p: CGPoint) -> Bool {
+        guard zones != nil, let page = list.superview?.bounds.width, page > 0 else { return false }
+        return expandedDraws(x: Float(p.x), width: Float(page))
+    }
+
+    /// The faint line where the two parts meet, over the list: once it is placed.
+    func showBorder() {
+        guard zones != nil, let page = list.superview else { return }
+        let x = page.bounds.width * CGFloat(expandedZones().share)
+        border.path = UIBezierPath(rect: CGRect(x: x, y: list.frame.minY, width: 0, height: list.frame.height)).cgPath
+        border.frame = page.bounds
+        if border.superlayer !== page.layer { page.layer.addSublayer(border) }
+    }
+
+    @objc private func lined(_ g: LineRecognizer) {
+        switch g.state {
+        case .began, .changed:
+            let path = UIBezierPath()
+            path.move(to: g.path[0])
+            g.path.dropFirst().forEach(path.addLine)
+            trail.strokeColor = (zones?.tones() == true ? look.text : look.accent).withAlphaComponent(0.7).cgColor
+            trail.path = path.cgPath
+        case .ended:
+            trail.path = nil
+            guard let zones else { return }
+            let flat = g.path.flatMap { [Float($0.x), Float($0.y)] }
+            if let key = expandedDrawn(tones: zones.tones(), path: flat) { zones.drawn(key) }
+        default:
+            trail.path = nil
+        }
+    }
+
+    /// The first time the page opens split: its two parts named over it, gone by itself or at any touch (which still does
+    /// what it does); [gone] told how many ms after it came a touch took it, none where it went by itself.
+    func showMask(tones: Bool, colors: [UInt32], gone: @escaping (Int64?) -> Void) {
+        guard let page = list.superview, colors.count == 4 else { return }
+        let m = ZonesMask(tones: tones, colors: colors, share: CGFloat(expandedZones().share)) { [weak self] after in
+            self?.mask = nil
+            gone(after)
+        }
+        m.frame = CGRect(x: 0, y: list.frame.minY, width: page.bounds.width, height: list.frame.height)
+        page.addSubview(m)
+        mask = m
+        m.show()
     }
 
     private func more() {
@@ -195,6 +292,134 @@ private final class SpanLayout: UICollectionViewLayout {
     }
 
     override func shouldInvalidateLayout(forBoundsChange new: CGRect) -> Bool { new.width != collectionView?.bounds.width }
+}
+
+/// The list whose own drag gives way on the page's left part, where a finger draws.
+private final class ZonedList: UICollectionView {
+    var holds: (CGPoint) -> Bool = { _ in false }
+
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        if g === panGestureRecognizer, holds(g.location(in: superview)) { return false }
+        return super.gestureRecognizerShouldBegin(g)
+    }
+}
+
+/// One finger down on the left part going [line] points or more: a line, its [path] in the list's points. Till then
+/// the cell under it has the touch; once it begins the cell's is cancelled, so a line picks nothing.
+private final class LineRecognizer: UIGestureRecognizer {
+    var line: CGFloat = .greatestFiniteMagnitude
+    var starts: (CGPoint) -> Bool = { _ in false }
+    private(set) var path: [CGPoint] = []
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard path.isEmpty, touches.count == 1, let t = touches.first, starts(t.location(in: view?.superview)) else {
+            state = state == .possible ? .failed : .cancelled
+            return
+        }
+        path = [t.location(in: view)]
+    }
+
+    override func touchesMoved(_ touches: Set<UITouch>, with event: UIEvent) {
+        guard let t = touches.first, let from = path.first else { return }
+        let p = t.location(in: view)
+        path.append(p)
+        if state == .possible {
+            if hypot(p.x - from.x, p.y - from.y) >= line { state = .began }
+        } else {
+            state = .changed
+        }
+    }
+
+    override func touchesEnded(_ touches: Set<UITouch>, with event: UIEvent) {
+        state = state == .possible ? .failed : .ended
+    }
+
+    override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent) {
+        state = state == .possible ? .failed : .cancelled
+    }
+
+    override func reset() {
+        path = []
+    }
+}
+
+/// Tells of any finger down on the page and takes nothing from it.
+private final class TouchSeen: UIGestureRecognizer {
+    var seen: () -> Void = {}
+
+    override func touchesBegan(_ touches: Set<UITouch>, with event: UIEvent) {
+        seen()
+        state = .failed
+    }
+}
+
+/// The mask over the page's two parts: no touch its own (isUserInteractionEnabled off), each part's words on its colour.
+private final class ZonesMask: UIView {
+    private let gone: (Int64?) -> Void
+    private let seen = TouchSeen()
+    private var shownAt = Date()
+    private var going = false
+    private let times = expandedZones()
+
+    init(tones: Bool, colors: [UInt32], share: CGFloat, gone: @escaping (Int64?) -> Void) {
+        self.gone = gone
+        self.share = share
+        super.init(frame: .zero)
+        isUserInteractionEnabled = false
+        accessibilityElementsHidden = true
+        let left = tones ? "✎ 划声调筛选\n（ˋ → 只剩四声）" : "✎ 划笔画筛选\n（丿 → 只剩首笔撇的字）"
+        for (i, text) in [left, "↕ 滑动\n翻页"].enumerated() {
+            let label = UILabel()
+            label.text = text
+            label.numberOfLines = 0
+            label.textAlignment = .center
+            label.adjustsFontSizeToFitWidth = true
+            label.minimumScaleFactor = 0.6
+            label.font = .preferredFont(forTextStyle: .body)
+            label.adjustsFontForContentSizeCategory = true
+            label.backgroundColor = UIColor(argb: colors[2 * i])
+            label.textColor = UIColor(argb: colors[2 * i + 1])
+            label.tag = i
+            addSubview(label)
+        }
+        seen.cancelsTouchesInView = false
+        seen.delaysTouchesEnded = false
+        seen.seen = { [weak self] in self?.leave(touched: true) }
+    }
+
+    private let share: CGFloat
+
+    required init?(coder: NSCoder) { fatalError("made in code") }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let split = (bounds.width * share).rounded()
+        for v in subviews {
+            v.frame = v.tag == 0 ? CGRect(x: 0, y: 0, width: split, height: bounds.height)
+                : CGRect(x: split, y: 0, width: bounds.width - split, height: bounds.height)
+        }
+    }
+
+    private var animates: Bool { !UIAccessibility.isReduceMotionEnabled }
+
+    func show() {
+        shownAt = Date()
+        superview?.addGestureRecognizer(seen)
+        alpha = animates ? 0 : 1
+        if animates { UIView.animate(withDuration: Double(times.fadeInMs) / 1000) { self.alpha = 1 } }
+        DispatchQueue.main.asyncAfter(deadline: .now() + Double(times.fadeInMs + times.stayMs) / 1000) { [weak self] in
+            self?.leave(touched: false)
+        }
+    }
+
+    func leave(touched: Bool) {
+        guard !going else { return }
+        going = true
+        seen.view?.removeGestureRecognizer(seen)
+        gone(touched ? Int64(Date().timeIntervalSince(shownAt) * 1000) : nil)
+        guard animates else { return removeFromSuperview() }
+        UIView.animate(withDuration: Double(times.fadeOutMs) / 1000, animations: { self.alpha = 0 }) { _ in self.removeFromSuperview() }
+    }
 }
 
 private final class ExpandedCell: UICollectionViewCell {

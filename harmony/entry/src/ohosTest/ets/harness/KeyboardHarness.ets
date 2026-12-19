@@ -4,7 +4,7 @@ import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { UIUtils } from '@kit.ArkUI';
 import { fileIo } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
-import { SceneSize, SceneTheme, TouchAct } from 'libyoumo_ohos.so';
+import { SceneSize, SceneTheme, TouchAct, TouchPoint } from 'libyoumo_ohos.so';
 import { ActsView, KeyboardActs, textOf } from '../../../main/ets/ime/KeyboardActs';
 import { KeyNode, Lacking, Scene } from '../../../main/ets/ime/scene/SceneBytes';
 import { FAMILY, measured } from '../../../main/ets/ime/scene/ScenePainter';
@@ -355,6 +355,38 @@ export class KeyboardHarness {
       }
     }
     fingers.up({ id: f, x: x, y: y }, Clock.now());
+    this.settle();
+  }
+
+  /**
+   * Fingers down on [a] then, 30 ms after, on [b], moved together by [across] and [down] key widths, then lifted in
+   * turn: a two-finger swipe, or with both 0 two thumbs typing.
+   */
+  twoFingers(a: string, b: string, across: number, down: number): void {
+    const centre = (id: string): number[] => {
+      const r = this.key(id).hit.bounds;
+      return [(r.left + r.right) / 2, (r.top + r.bottom) / 2];
+    };
+    const width = this.key('w').hit.bounds.left - this.key('q').hit.bounds.left;
+    const fingers = present(this.acts.fingers, 'fingers');
+    const at = [centre(a), centre(b)];
+    const ids = [++this.finger, ++this.finger];
+    const point = (n: number, k: number): TouchPoint => ({ id: ids[n], x: at[n][0] + across * width * k, y: at[n][1] + down * width * k });
+    this.acts.beforeDown(0);
+    fingers.down(point(0, 0), Clock.now(), [ids[0]]);
+    this.clock.advance(30);
+    this.acts.beforeDown(0);
+    fingers.down(point(1, 0), Clock.now(), ids.slice());
+    const steps = 10;
+    for (let i = 1; i <= steps; i++) {
+      this.clock.advance(16);
+      fingers.moved([point(0, i / steps), point(1, i / steps)], [], Clock.now());
+      this.settle();
+    }
+    this.clock.advance(16);
+    fingers.up(point(0, 1), Clock.now());
+    this.clock.advance(16);
+    fingers.up(point(1, 1), Clock.now());
     this.settle();
   }
 
