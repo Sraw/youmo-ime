@@ -80,6 +80,8 @@ pub struct Bar {
     pub handwriting: bool,
     /// How far from the bar's start and its end a pet in it reaches, 0 for none.
     pub pet: (i32, i32),
+    /// 候选栏最多显示几个词, 0 for 自动.
+    pub most: usize,
 }
 
 /// Left and right.
@@ -148,6 +150,7 @@ impl Bar {
             listed: list.words.len(),
             total: Some(list.total),
             fills: true,
+            most: self.most,
         };
         let mut words = Vec::new();
         let sizes = fit.sizes(|i| {
@@ -190,18 +193,36 @@ pub struct Fit {
     pub total: Option<usize>,
     /// Not for a row only as wide as its words.
     pub fills: bool,
+    /// [Bar::most].
+    pub most: usize,
+}
+
+/// `candidate_bar_count`'s choices after 自动 (`Auto`), from three on.
+const MOST_CHOICES: [&str; 6] = ["Three", "Four", "Five", "Six", "Seven", "Eight"];
+
+/// 候选栏最多显示几个词 as stored: 0 for 自动 or one not offered.
+pub fn most_of(stored: &str) -> usize {
+    MOST_CHOICES.iter().position(|c| *c == stored).map_or(0, |i| i + 3)
+}
+
+/// Each word at least a `most`th of the words' room: no more than `most` fit, and a few short ones are wider to tap.
+pub fn most_slot(width: i32, trailing: i32, most: usize) -> i32 {
+    if most == 0 { 0 } else { width / most as i32 - trailing }
 }
 
 impl Fit {
     /// The widths of those shown, the first always; `wanted` asked of each in turn up to the first that does not fit.
     pub fn sizes(&self, mut wanted: impl FnMut(usize) -> i32) -> Vec<i32> {
+        // a row only as wide as its words has no room to share
+        let least =
+            if self.fills { self.least.max(most_slot(self.width, self.trailing, self.most)) } else { self.least };
         let mut sizes: Vec<i32> = Vec::new();
         let mut used = 0;
         for i in 0..self.listed {
             if i > 0 && used > self.width {
                 break;
             }
-            let size = wanted(i).max(self.least);
+            let size = wanted(i).max(least);
             if i > 0 && self.width < used + size + self.trailing {
                 break;
             }
@@ -217,7 +238,7 @@ impl Fit {
         if !sizes.is_empty() && used < self.width && grows && self.fills {
             share(&mut sizes, self.width, used, None);
         } else if used > self.width {
-            share(&mut sizes, self.width, used, Some(self.least));
+            share(&mut sizes, self.width, used, Some(least));
         }
         sizes
     }
@@ -339,5 +360,29 @@ fn share(sizes: &mut [i32], main: i32, used: i32, least: Option<i32>) {
         if !again || before == line {
             return;
         }
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn fit(most: usize, total: usize) -> Fit {
+        Fit { width: 1000, trailing: 1, least: 0, english: false, listed: total, total: Some(total), fills: true, most }
+    }
+
+    #[test]
+    fn a_cap_shows_at_most_so_many_each_a_share_of_the_bar_wide() {
+        let short = |_| 60;
+        assert_eq!(fit(4, 10).sizes(short), [249; 4], "a quarter each, the trailing line counted");
+        assert_eq!(fit(8, 10).sizes(short), [124; 8]);
+        assert_eq!(fit(0, 30).sizes(short).len(), 16, "自动: as many as fit at their own width");
+        assert_eq!(fit(4, 2).sizes(short), [249; 2], "all there: packed, still as wide");
+        let long = |i| if i == 0 { 400 } else { 60 };
+        assert_eq!(fit(4, 10).sizes(long), [433, 282, 282], "a long word keeps its width, fewer show");
+        let english = Fit { least: english_slot(1000, 1), english: true, ..fit(4, 10) };
+        assert_eq!(english.sizes(short), Fit { most: 0, ..english }.sizes(short), "English's three slots are wider");
+        assert_eq!(Fit { fills: false, ..fit(4, 10) }.sizes(short).len(), 10, "a row only as wide as its words");
+        assert_eq!(["Auto", "Three", "Eight", "Nine", ""].map(most_of), [0, 3, 8, 0, 0]);
     }
 }

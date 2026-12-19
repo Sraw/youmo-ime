@@ -15,6 +15,7 @@ import kotlinx.coroutines.flow.asSharedFlow
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -120,6 +121,7 @@ class HorizontalCandidateComponent :
         layoutManager.english = english
         layoutManager.minWidth = if (english) RustBar.englishSlot(view.width, dividerDrawable.intrinsicWidth + gap) else 0
         layoutManager.total = total
+        layoutManager.most = ThemeManager.prefs.candidateBarCount.getValue().count
         view.removeCallbacks(leadLater)
         if (data.leadIn > 0) {
             adapter.updateCandidates(candidates, total, -1)

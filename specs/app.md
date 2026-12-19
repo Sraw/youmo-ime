@@ -629,7 +629,7 @@ to half the box's shorter side, while `GradientDrawable` (Skia's round rect) kee
 up to more than it, then scales all down together; so a corner over half the height but not over the side is rounder on the phone
 than in the preview (060-render-p3 T6a review L3, kept: the same where every corner fits, as every built-in theme's do). `gap` widens
 the horizontal bar's room between two (the line in its middle, `FlexboxVerticalDecoration`); the bar's one row is laid out
-by `CandidateRowLayoutManager` (as many as fit, then the leftover shared: FlexboxLayoutManager's first line to the pixel,
+by `CandidateRowLayoutManager` (as many as fit, each at least the room over `ThemePrefs.candidateBarCount` (候选栏最多显示几个词, `bar_layout::most_slot`, HarmonyOS's `Bar::row` alike, iOS's faces through `bar_word_least`) where one is set, then the leftover shared: FlexboxLayoutManager's first line to the pixel,
 without its lines or caches, the most of a key's layout while typing; 060-perf-cands; a candidate but the first (the bar's first place, and the one space commits) wider than
 `BAR_SHARE` (half) of the bar (`barWidth`, measured with its readings; the label and comment drawn in the same view counted in it) shows its start and …, at a
 character's edge (an emoji of several code points whole), never fewer than `BAR_LEAST` (5) nor for one character alone (the board crate's `bar_layout::cut_at`, through `RustBar.cut`); its whole text

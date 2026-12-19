@@ -151,6 +151,7 @@ final class CandidateBar: UIView {
     private var colors: [String: UInt32] = [:]
     private var ground: CALayer?
     private(set) var shown = Typing.Shown.empty
+    private var laidWidth: CGFloat = 0
 
     override init(frame: CGRect) {
         super.init(frame: frame)
@@ -279,6 +280,8 @@ final class CandidateBar: UIView {
 
     override func layoutSubviews() {
         super.layoutSubviews()
+        // a cap's widths are of the bar's: laid out anew where it was not yet as wide
+        if style.barCount != "Auto", scroll.bounds.width != laidWidth { show(shown) }
         guard let ground else { return }
         CATransaction.begin()
         CATransaction.setDisableActions(true)
@@ -327,6 +330,8 @@ final class CandidateBar: UIView {
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
         preedit.text = isEmpty ? status : s.aux + s.code
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
+        laidWidth = scroll.bounds.width
+        let least = CGFloat(barWordLeast(width: Int32(laidWidth), gap: Int32(list.spacing), stored: style.barCount))
         for (i, c) in s.candidates.enumerated() {
             let first = i == 0 && !s.predicting
             let look = CandidateFace.Look(
@@ -343,6 +348,7 @@ final class CandidateBar: UIView {
                 self?.held?(i, c)
                 return true
             }]
+            if least > 0 { b.widthAnchor.constraint(greaterThanOrEqualToConstant: least).isActive = true }
             list.addArrangedSubview(b)
             if i < s.hints.count, !s.hints[i].isEmpty {
                 let hint = UILabel()

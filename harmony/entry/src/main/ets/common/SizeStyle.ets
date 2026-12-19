@@ -16,6 +16,7 @@ export const BOTTOM_FLUSH = 'keyboard_bottom_flush';
 export const CODE_ROW = 'code_row_style';
 export const CANDIDATE_TEXT_SIZE = 'candidate_text_size';
 export const CANDIDATE_FIRST_BLOCK = 'candidate_first_block';
+export const CANDIDATE_BAR_COUNT = 'candidate_bar_count';
 export const KEY_BORDER = 'key_border_choice';
 export const KEY_H_SPACING = 'key_h_spacing_choice';
 export const KEY_V_SPACING = 'key_v_spacing_choice';
@@ -34,6 +35,8 @@ export const KEY_H_SPACINGS: string[][] = [[FOLLOW_THEME, FOLLOW_THEME_LABEL], [
 export const KEY_V_SPACINGS: string[][] = [[FOLLOW_THEME, FOLLOW_THEME_LABEL], ['VeryCompact', '很紧凑'], ['Compact', '紧凑'],
   ['Standard', '标准'], ['Loose', '宽松']];
 export const KEY_RADII: string[][] = [[FOLLOW_THEME, FOLLOW_THEME_LABEL], ['Square', '直角'], ['Rounded', '圆角'], ['Round', '大圆角']];
+export const CANDIDATE_BAR_COUNTS: string[][] = [['Auto', '自动'], ['Three', '3 个'], ['Four', '4 个'], ['Five', '5 个'],
+  ['Six', '6 个'], ['Seven', '7 个'], ['Eight', '8 个']];
 export const MIN_CANDIDATE_SP = 14;
 export const MAX_CANDIDATE_SP = 28;
 const CANDIDATE_SP = 20;
@@ -97,6 +100,7 @@ export class SizeStyle {
   codeRow: string = 'Floating';
   candidateTextSp: number = CANDIDATE_SP;
   candidateFirstBlock: boolean = false;
+  candidateBarCount: string = 'Auto';
   keyBorder: string = FOLLOW_THEME;
   keyHSpacing: string = FOLLOW_THEME;
   keyVSpacing: string = FOLLOW_THEME;
@@ -122,6 +126,7 @@ export class SizeStyle {
     s.codeRow = choice(CODE_ROW, CODE_ROWS, 'Floating');
     s.candidateTextSp = Math.min(MAX_CANDIDATE_SP, Math.max(MIN_CANDIDATE_SP, int(CANDIDATE_TEXT_SIZE, CANDIDATE_SP)));
     s.candidateFirstBlock = get(CANDIDATE_FIRST_BLOCK, false) === true;
+    s.candidateBarCount = choice(CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, 'Auto');
     s.keyBorder = choice(KEY_BORDER, KEY_BORDERS, FOLLOW_THEME);
     s.keyHSpacing = choice(KEY_H_SPACING, KEY_H_SPACINGS, FOLLOW_THEME);
     s.keyVSpacing = choice(KEY_V_SPACING, KEY_V_SPACINGS, FOLLOW_THEME);

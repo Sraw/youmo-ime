@@ -149,6 +149,7 @@
 {"key":"keyboard_motion","store":"app","type":"bool","default":true,"platforms":["android","ios","ohos"]},
 {"key":"code_row_style","store":"theme","type":"choice","values":["Embedded","Floating","InField"],"default":"Floating","platforms":["android","ios","ohos"]},
 {"key":"candidate_text_size","store":"theme","type":"int","min":14,"max":28,"step":1,"default":20,"platforms":["android","ios","ohos"]},
+{"key":"candidate_bar_count","store":"theme","type":"choice","values":["Auto","Three","Four","Five","Six","Seven","Eight"],"default":"Auto","platforms":["android","ios","ohos"]},
 {"key":"candidate_first_block","store":"theme","type":"bool","default":false,"platforms":["android","ios","ohos"]},
 {"key":"keyboard_style_portrait","store":"theme","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},
 {"key":"keyboard_style_landscape","store":"theme","type":"text","text":"free","default":"","platforms":["android","ios","ohos"]},

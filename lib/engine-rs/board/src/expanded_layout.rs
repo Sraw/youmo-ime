@@ -186,6 +186,7 @@ mod tests {
             predicting: false,
             handwriting: false,
             pet: (0, 0),
+            most: 0,
         };
         let grid = Grid::of(&bar, 600, 6, &[4.5; 20]);
         assert_eq!((grid.row_height, grid.height()), (40, 400));

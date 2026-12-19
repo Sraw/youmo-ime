@@ -403,6 +403,13 @@ pub(crate) fn all() -> Vec<SettingDef> {
             EVERY,
         ),
         plain("candidate_text_size", Store::Theme, Kind::Int { min: 14, max: 28, step: 1 }, Value::Int(20), EVERY),
+        plain(
+            "candidate_bar_count",
+            Store::Theme,
+            Kind::Choice(vec!["Auto", "Three", "Four", "Five", "Six", "Seven", "Eight"]),
+            text("Auto"),
+            EVERY,
+        ),
         plain("candidate_first_block", Store::Theme, Kind::Bool, Value::Bool(false), EVERY),
         plain("keyboard_style_portrait", Store::Theme, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("keyboard_style_landscape", Store::Theme, Kind::Text(TextRule::Free), text(""), EVERY),

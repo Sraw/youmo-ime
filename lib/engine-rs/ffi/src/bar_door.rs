@@ -332,6 +332,7 @@ unsafe extern "system" fn fit(
     least: jint,
     english: jboolean,
     fills: jboolean,
+    most: jint,
 ) -> jint {
     let fit = Fit {
         width,
@@ -341,6 +342,7 @@ unsafe extern "system" fn fit(
         listed: listed as usize,
         total: usize::try_from(total).ok(),
         fills: fills != JNI_FALSE,
+        most: usize::try_from(most).unwrap_or(0),
     };
     // SAFETY: as above; a region past the array throws
     unsafe {
@@ -429,7 +431,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
             b"(Lorg/fcitx/fcitx5/android/engine/rs/RustBar$Word;Ljava/lang/String;IFF)I\0",
             cut as *mut c_void,
         ),
-        method(b"fit\0", b"([IIIIIIIZZ)I\0", fit as *mut c_void),
+        method(b"fit\0", b"([IIIIIIIZZI)I\0", fit as *mut c_void),
         method(b"spans\0", b"(II[FIZ[I)V\0", spans as *mut c_void),
         method(b"height\0", b"(IZD)I\0", height_dp as *mut c_void),
         method(b"padding\0", b"(I)I\0", padding_dp as *mut c_void),

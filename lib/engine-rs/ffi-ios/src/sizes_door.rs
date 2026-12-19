@@ -122,6 +122,13 @@ pub fn key_style(border: String, across: String, up_down: String, radius: String
     key_style_choice::over(&border, &across, &up_down, &radius).map(|k| key_style_choice::json(&k))
 }
 
+/// The least width of each candidate in a bar `width` wide, `gap` between them, under 候选栏最多显示几个词 as stored
+/// (`candidate_bar_count`): 0 for 自动 or one not offered.
+#[uniffi::export]
+pub fn bar_word_least(width: i32, gap: i32, stored: String) -> i32 {
+    bar_layout::most_slot(width, gap, bar_layout::most_of(&stored)).max(0)
+}
+
 /// The first candidate's block: its fill (0xAARRGGBB), its corners in pt (top left, top right, bottom right, bottom
 /// left; [half]: half its height) and its inset (top, right, bottom, left).
 #[derive(uniffi::Record, Clone, Debug, PartialEq)]
@@ -161,6 +168,14 @@ mod tests {
 
     fn room(set: SizeSettings, screen: (f64, f64)) -> KeyboardRoom {
         keyboard_room(Some(pixel()), screen.0, screen.1, 34.0, set, 20, "Off".into(), "Floating".into())
+    }
+
+    #[test]
+    fn a_cap_makes_each_candidate_a_share_of_the_bar() {
+        assert_eq!(bar_word_least(400, 14, "Four".into()), 86);
+        assert_eq!(bar_word_least(400, 14, "Auto".into()), 0);
+        assert_eq!(bar_word_least(400, 14, "Nine".into()), 0, "not offered: 自动");
+        assert_eq!(bar_word_least(0, 14, "Eight".into()), 0, "not laid out yet");
     }
 
     #[test]

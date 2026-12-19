@@ -415,6 +415,14 @@
     <string name="vertical">Vertical</string>
     <string name="candidates_font_size">Floating candidate window text size</string>
     <string name="candidate_text_size">Candidate text size</string>
+    <string name="candidate_bar_count">Most candidates in the bar</string>
+    <string name="candidate_bar_count_auto">Auto</string>
+    <string name="candidate_bar_count_3">3</string>
+    <string name="candidate_bar_count_4">4</string>
+    <string name="candidate_bar_count_5">5</string>
+    <string name="candidate_bar_count_6">6</string>
+    <string name="candidate_bar_count_7">7</string>
+    <string name="candidate_bar_count_8">8</string>
     <string name="candidate_first_block">Highlight the first candidate</string>
     <string name="candidate_first_block_summary">While typing, a light block behind the candidate space commits</string>
     <string name="restart_fcitx_instance">Restart fcitx instance</string>
