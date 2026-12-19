@@ -1,11 +1,11 @@
 //! The 中 or 英 by the clock: the language bar's input mode item, which the taskbar shows for the text service in use.
 
 use crate::guard;
-use crate::module::{Alive, Here};
+use crate::module::{self, Alive, Here};
 use crate::register::SERVICE;
 use std::cell::{Cell, RefCell};
 use std::rc::Rc;
-use windows::Win32::Foundation::{COLORREF, E_INVALIDARG, POINT, RECT, SIZE};
+use windows::Win32::Foundation::{COLORREF, E_INVALIDARG, HWND, LPARAM, LRESULT, POINT, RECT, SIZE, WPARAM};
 use windows::Win32::Graphics::Gdi::{
     ANTIALIASED_QUALITY, BI_RGB, BITMAPINFO, BITMAPINFOHEADER, CLIP_DEFAULT_PRECIS, CreateBitmap, CreateCompatibleDC,
     CreateDIBSection, CreateFontW, DEFAULT_CHARSET, DEFAULT_PITCH, DIB_RGB_COLORS, DeleteDC, DeleteObject, FW_NORMAL,
@@ -23,10 +23,12 @@ use windows::Win32::UI::TextServices::{
     TF_LBI_STYLE_BTN_BUTTON, TF_LBI_STYLE_SHOWNINTRAY, TF_LBI_STYLE_TEXTCOLORICON, TF_LBI_TOOLTIP, TfLBIClick,
 };
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateIconIndirect, GetSystemMetrics, HICON, ICONINFO, SM_CXSMICON, SPI_GETHIGHCONTRAST,
-    SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS, SystemParametersInfoW,
+    CreateIconIndirect, CreateWindowExW, DefWindowProcW, DestroyWindow, GWLP_USERDATA, GWLP_WNDPROC, GetSystemMetrics,
+    GetWindowLongPtrW, HICON, ICONINFO, SM_CXSMICON, SPI_GETHIGHCONTRAST, SYSTEM_PARAMETERS_INFO_UPDATE_FLAGS,
+    SetWindowLongPtrW, SystemParametersInfoW, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    WS_POPUP,
 };
-use windows::core::{BOOL, BSTR, GUID, IUnknown, Interface, Ref, Result, implement, w};
+use windows::core::{BOOL, BSTR, ComObject, GUID, IUnknown, Interface, PCWSTR, Ref, Result, implement, w};
 use youmo_win_common::registry::{Key, View};
 
 // the one connection there can be
@@ -89,6 +91,11 @@ impl Mode {
             self.update();
         }
         changed
+    }
+
+    #[cfg(test)]
+    pub fn drawn_in_another_colour(&self) {
+        self.colour.set(!taskbar_text() & 0xff_ffff);
     }
 
     fn update(&self) {
@@ -186,6 +193,65 @@ impl ITfSource_Impl for Mode_Impl {
             let sink = if cookie == COOKIE { self.sink.take() } else { None };
             sink.map(|_| ()).ok_or(CONNECT_E_NOCONNECTION.into())
         })
+    }
+}
+
+/// Hears the taskbar turn light or dark, or high contrast, while the focus stays where it is: the taskbar keeps the icon
+/// it was given, and Windows tells top-level windows alone. One of its own, never shown: the candidates' is not there
+/// before the first letter.
+pub struct Ear {
+    hwnd: HWND,
+    // the class's own, which frees what it made
+    procedure: isize,
+    _mode: Rc<ComObject<Mode>>,
+}
+
+impl Ear {
+    pub fn new(mode: ComObject<Mode>) -> Result<Ear> {
+        let mode = Rc::new(mode);
+        let style = WS_EX_TOOLWINDOW | WS_EX_NOACTIVATE;
+        // SAFETY: the mode outlives the window, which is destroyed first (Drop), before this DLL goes with its procedure.
+        // The class is the system's, so none of ours has to be taken back.
+        let (hwnd, procedure) = unsafe {
+            let module = module::handle()?.into();
+            let hwnd =
+                CreateWindowExW(style, w!("STATIC"), w!(""), WS_POPUP, 0, 0, 0, 0, None, None, Some(module), None)?;
+            SetWindowLongPtrW(hwnd, GWLP_USERDATA, Rc::as_ptr(&mode) as _);
+            (hwnd, SetWindowLongPtrW(hwnd, GWLP_WNDPROC, hears as *const () as _) as isize)
+        };
+        Ok(Ear { hwnd, procedure, _mode: mode })
+    }
+}
+
+impl Drop for Ear {
+    fn drop(&mut self) {
+        // SAFETY: our own window, on its thread.
+        unsafe {
+            SetWindowLongPtrW(self.hwnd, GWLP_WNDPROC, self.procedure as _);
+            let _ = DestroyWindow(self.hwnd);
+        }
+    }
+}
+
+unsafe extern "system" fn hears(hwnd: HWND, message: u32, w: WPARAM, l: LPARAM) -> LRESULT {
+    // SAFETY: the pointer is the mode while the window is there, and counted here, as drawing it anew can end the window;
+    // a setting's name is null or a string.
+    unsafe {
+        let themed = match message {
+            WM_SETTINGCHANGE => {
+                l.0 != 0 && PCWSTR(l.0 as *const u16).to_string().is_ok_and(|n| n == "ImmersiveColorSet")
+            }
+            // high contrast turned on or off
+            WM_SYSCOLORCHANGE => true,
+            _ => false,
+        };
+        let mode = GetWindowLongPtrW(hwnd, GWLP_USERDATA) as *const ComObject<Mode>;
+        if themed && !mode.is_null() {
+            Rc::increment_strong_count(mode);
+            let mode = Rc::from_raw(mode);
+            let _ = guard(|| Ok(mode.recoloured()));
+        }
+        DefWindowProcW(hwnd, message, w, l)
     }
 }
 

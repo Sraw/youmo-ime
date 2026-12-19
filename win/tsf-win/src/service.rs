@@ -9,7 +9,7 @@ use crate::guard;
 use crate::keys::{self, Held};
 use crate::list::List;
 use crate::menu;
-use crate::mode::{self, Mode};
+use crate::mode::{self, Ear, Mode};
 use crate::module::{Alive, Here};
 use crate::open::Open;
 use crate::page::on_show;
@@ -113,6 +113,7 @@ struct On {
     client: u32,
     sinks: Vec<u32>,
     mode: ComObject<Mode>,
+    _ear: Option<Rc<Ear>>,
     open: Option<Open>,
     // let go in Deactivate, as it holds this
     service: ComObject<TextService>,
@@ -745,13 +746,6 @@ impl TextService_Impl {
     }
 
     fn did(&self, did: Did) {
-        if matches!(did, Did::Themed) {
-            let mode = self.on.borrow().as_ref().map(|on| on.mode.clone());
-            mode.inspect(|m| {
-                m.recoloured();
-            });
-            return;
-        }
         let Some(context) = self.field().map(|f| f.number) else { return };
         if matches!(did, Did::Picked { .. }) {
             engine::may_open();
@@ -763,7 +757,6 @@ impl TextService_Impl {
             Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
             Did::Turned { next } => return self.turn_page(next),
             Did::Moved => return self.place_again(),
-            Did::Themed => return,
         };
         if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
             self.apply(shown);
@@ -954,6 +947,7 @@ impl TextService_Impl {
             client,
             sinks: Vec::new(),
             mode: mode.clone(),
+            _ear: Ear::new(mode.clone()).ok().map(Rc::new),
             open: None,
             service: self.to_object(),
         };
@@ -1106,7 +1100,7 @@ impl ITfThreadMgrEventSink_Impl for TextService_Impl {
             // SAFETY: a document's top context, or none.
             let context = document.as_ref().and_then(|d| unsafe { d.GetTop() }.ok());
             self.focus(context.as_ref(), false);
-            // a program with no window of ours yet did not hear the taskbar turn light or dark
+            // where Windows told nobody, as a program that set the taskbar's mode in the registry alone
             let mode = self.on.borrow().as_ref().map(|on| on.mode.clone());
             mode.inspect(|m| {
                 m.recoloured();

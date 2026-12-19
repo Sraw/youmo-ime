@@ -13,6 +13,7 @@ use windows::Win32::System::Com::{
     CLSCTX_INPROC_SERVER, COINIT_APARTMENTTHREADED, COINIT_MULTITHREADED, CoCreateInstance, CoInitializeEx,
     CoTaskMemAlloc, FORMATETC, IDataObject,
 };
+use windows::Win32::System::Threading::GetCurrentThreadId;
 use windows::Win32::System::Variant::VARIANT;
 use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationElement, IUIAutomationInvokePattern, IUIAutomationSelectionItemPattern,
@@ -21,10 +22,10 @@ use windows::Win32::UI::Accessibility::{
 use windows::Win32::UI::Input::KeyboardAndMouse::SetKeyboardState;
 use windows::Win32::UI::TextServices::*;
 use windows::Win32::UI::WindowsAndMessaging::{
-    CreateWindowExW, DestroyWindow, DispatchMessageW, GetWindowRect, HTCLIENT, HTTRANSPARENT, IsWindowVisible, MSG,
-    PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED, WM_LBUTTONDBLCLK,
-    WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN, WM_RBUTTONUP, WM_USER,
-    WS_POPUP,
+    CreateWindowExW, DestroyWindow, DispatchMessageW, EnumThreadWindows, GetWindowRect, HTCLIENT, HTTRANSPARENT,
+    IsWindowVisible, MSG, PM_NOREMOVE, PM_REMOVE, PeekMessageW, SendMessageW, WINDOW_EX_STYLE, WM_DPICHANGED,
+    WM_LBUTTONDBLCLK, WM_LBUTTONDOWN, WM_LBUTTONUP, WM_MOUSEMOVE, WM_MOUSEWHEEL, WM_NCHITTEST, WM_RBUTTONDOWN,
+    WM_RBUTTONUP, WM_SETTINGCHANGE, WM_SYSCOLORCHANGE, WM_USER, WS_POPUP,
 };
 use windows::core::{BSTR, HRESULT, IUnknown, PCWSTR, PWSTR, w};
 use youmo_board::candidate_window::Target;
@@ -1097,6 +1098,23 @@ fn the_mode_is_the_engines_whenever_the_program_comes_back() {
     // SAFETY: as above.
     unsafe { focus.OnSetThreadFocus().unwrap() };
     assert_eq!(p.mode(), "中", "even where it was not told it left");
+}
+
+#[test]
+fn the_taskbar_turned_light_or_dark_is_heard_before_the_first_letter_and_with_the_focus_where_it_was() {
+    unsafe extern "system" fn tell(window: HWND, of: LPARAM) -> BOOL {
+        // SAFETY: a window of this thread; the name outlives the call.
+        unsafe { SendMessageW(window, of.0 as u32, None, Some(LPARAM(w!("ImmersiveColorSet").as_ptr() as isize))) };
+        true.into()
+    }
+    let p = Program::new();
+    let mode = p.service.on.borrow().as_ref().unwrap().mode.clone();
+    for message in [WM_SETTINGCHANGE, WM_SYSCOLORCHANGE] {
+        mode.drawn_in_another_colour();
+        // SAFETY: as Windows tells them, this thread's alone.
+        let _ = unsafe { EnumThreadWindows(GetCurrentThreadId(), Some(tell), LPARAM(message as isize)) };
+        assert!(!mode.recoloured(), "{message:#x} was not heard");
+    }
 }
 
 #[test]

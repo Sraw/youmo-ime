@@ -821,9 +821,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W89 [P1] Windows：任务栏上的「中」「英」深色是白字、浅色是黑字
 - **前提**：B0-Windows，记事本里用幽默输入法。
-- **操作**：设置 → 个性化 → 颜色，「选择模式」切深色，回记事本看任务栏右下角；切浅色再看；按一下 Shift 再看；开高对比度（左 Alt+左 Shift+PrtScn）再看；最后切到微软拼音对比。
-- **预期**：深色任务栏上「中」「英」是白字，浅色上是黑字，跟微软拼音的「拼」一样，切换后不用打字就变（回到记事本就变）；高对比度下和任务栏别的文字同色。
-- **Rust**：youmo-tip 的 `mode::tests::the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text`（在 Windows 上跑）。
+- **操作**：设置 → 个性化 → 颜色，「选择模式」切深色，回记事本看任务栏右下角；切浅色再看；按一下 Shift 再看；开高对比度（左 Alt+左 Shift+PrtScn）再看；最后切到微软拼音对比。再在 Chrome（外观选深色）的输入框里：光标不动、一个字都没打，让系统自己换深浅（到点自动换深浅的工具，或在别处发 `ImmersiveColorSet`），看任务栏。
+- **预期**：深色任务栏上「中」「英」是白字，浅色上是黑字，跟微软拼音的「拼」一样，切换后不用打字就变，焦点没动过也当场变；高对比度下和任务栏别的文字同色。程序自己是深是浅不影响它，Chrome 的无痕窗口也一样。升级前就开着的程序用的还是旧的输入法，要整个退出重开才是新的颜色。
+- **Rust**：youmo-tip 的 `service::tests::the_taskbar_turned_light_or_dark_is_heard_before_the_first_letter_and_with_the_focus_where_it_was`、`mode::tests::the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text`（在 Windows 上跑）。
 
 ### HK-W90 [P0] Windows：英文打字母出单词，打的排第一，空格回车标点原样上屏
 - **前提**：B0-Windows，设置没动过；记事本和 Edge 的地址栏/搜索框。
