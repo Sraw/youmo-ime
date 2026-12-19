@@ -32,6 +32,8 @@ class Spec {
   type?: InputType;
   enter?: EnterKeyType;
   password?: boolean;
+  // the field an app's Next or Previous moves to: ArkUI moves no focus by itself, it only ends the editing
+  to?: string;
 }
 
 @CustomDialog
@@ -57,6 +59,9 @@ struct Index {
   @State chat: string[] = [];
   @State sheet: boolean = false;
   @State custom: string = '';
+  private addressTyped: string = '';
+  // the completion the app just set, whose own onChange is no typing
+  private addressSet: string = '';
   @State refocusShown: boolean = true;
   private web: webview.WebviewController = new webview.WebviewController();
   private ctl: Map<string, TextInputController> = new Map();
@@ -106,6 +111,15 @@ struct Index {
     return c;
   }
 
+  selected(field: string, a: number, b: number): void {
+    const e = new Ev();
+    e.field = field;
+    e.event = 'selection';
+    e.selStart = a;
+    e.selEnd = b;
+    this.emit(e);
+  }
+
   @Builder
   field(s: Spec) {
     Column() {
@@ -115,14 +129,7 @@ struct Index {
         .type(s.type ?? InputType.Normal)
         .enterKeyType(s.enter ?? EnterKeyType.Done)
         .onChange((v: string, preview?: PreviewText) => this.note(s.id, 'text', v, s.password === true, preview?.value))
-        .onTextSelectionChange((a: number, b: number) => {
-          const e = new Ev();
-          e.field = s.id;
-          e.event = 'selection';
-          e.selStart = a;
-          e.selEnd = b;
-          this.emit(e);
-        })
+        .onTextSelectionChange((a: number, b: number) => this.selected(s.id, a, b))
         .onEditChange((on: boolean) => {
           const e = new Ev();
           e.field = s.id;
@@ -136,6 +143,10 @@ struct Index {
           e.event = 'action';
           e.enterKey = k;
           this.emit(e);
+          if (s.to !== undefined) {
+            this.getUIContext().getFocusController().requestFocus(s.to);
+            this.note(s.id, 'app', `requestFocus ${s.to}`, false);
+          }
         })
     }.alignItems(HorizontalAlign.Start).width('100%')
   }
@@ -163,8 +174,8 @@ struct Index {
     this.field({ id: 'ime_go', label: '回车 Go', enter: EnterKeyType.Go })
     this.field({ id: 'ime_search', label: '回车 Search', enter: EnterKeyType.Search })
     this.field({ id: 'ime_send', label: '回车 Send', enter: EnterKeyType.Send })
-    this.field({ id: 'ime_next', label: '回车 Next（跳到下一个框）', enter: EnterKeyType.Next })
-    this.field({ id: 'ime_previous', label: '回车 PREVIOUS', enter: EnterKeyType.PREVIOUS })
+    this.field({ id: 'ime_next', label: '回车 Next（应用把焦点给下一个框）', enter: EnterKeyType.Next, to: 'ime_previous' })
+    this.field({ id: 'ime_previous', label: '回车 PREVIOUS（应用把焦点给上一个框）', enter: EnterKeyType.PREVIOUS, to: 'ime_next' })
     this.field({ id: 'ime_done', label: '回车 Done', enter: EnterKeyType.Done })
     this.field({ id: 'ime_newline', label: '回车 NEW_LINE（单行框）', enter: EnterKeyType.NEW_LINE })
   }
@@ -186,17 +197,25 @@ struct Index {
 
   // an address bar: what is typed is completed to a site, the completion selected, as a browser's
   rewriteAddress(v: string): void {
-    const before = this.texts.get('address') ?? '';
+    // what was typed, not the completion: a key replacing the selected completion makes the text shorter, a backspace too
     this.note('address', 'text', v, false);
-    if (v.length <= before.length || v.length === 0) {
+    if (v === this.addressSet) {
+      this.addressSet = '';
+      return;
+    }
+    const typed = this.addressTyped;
+    this.addressTyped = v;
+    if (v.length <= typed.length) {
       return;
     }
     const site = SITES.find((s: string) => s.startsWith(v) && s !== v);
     if (site !== undefined) {
+      this.addressSet = site;
       this.texts.set('address', site);
       this.texts = new Map(this.texts);
       const c = this.controllerOf('address');
-      setTimeout(() => c.setTextSelection(v.length, site.length), 0);
+      // after the new text is laid out: a selection set in the same frame is lost to the caret the text update puts at the end
+      setTimeout(() => c.setTextSelection(v.length, site.length), 100);
       this.note('address', 'app', site, false);
     }
   }
@@ -216,6 +235,7 @@ struct Index {
     TextInput({ placeholder: '地址栏', text: this.texts.get('address') ?? '', controller: this.controllerOf('address') })
       .id('address').type(InputType.URL).enterKeyType(EnterKeyType.Go)
       .onChange((v: string) => this.rewriteAddress(v))
+      .onTextSelectionChange((a: number, b: number) => this.selected('address', a, b))
       .onSubmit(() => this.note('address', 'action', this.texts.get('address') ?? '', false))
     Text('upper：应用把字母改成大写').fontSize(12).fontColor('#666')
     TextInput({ placeholder: '转大写', text: this.texts.get('upper') ?? '' }).id('upper')
@@ -289,14 +309,22 @@ struct Index {
       TextInput({ placeholder: '聊天', text: this.texts.get('chat_clear') ?? '', controller: this.controllerOf('chat_clear') })
         .id('chat_clear').layoutWeight(1).enterKeyType(EnterKeyType.Send)
         .onChange((v: string) => this.note('chat_clear', 'text', v, false))
-        .onSubmit(() => this.send('chat_clear', 'set'))
+        // as a chat app's: ArkUI ends the editing at Send otherwise, and the keyboard goes with it
+        .onSubmit((_: EnterKeyType, e?: SubmitEvent) => {
+          e?.keepEditableState();
+          this.send('chat_clear', 'set');
+        })
       Button('发送').focusable(false).id('chat_send').onClick(() => this.send('chat_clear', 'set'))
     }
     Text('chat_delete：回车发送，应用用 controller.deleteText() 清空').fontSize(12).fontColor('#666')
     TextInput({ placeholder: '聊天（deleteText）', text: this.texts.get('chat_delete') ?? '', controller: this.controllerOf('chat_delete') })
       .id('chat_delete').enterKeyType(EnterKeyType.Send)
       .onChange((v: string) => this.note('chat_delete', 'text', v, false))
-      .onSubmit(() => this.send('chat_delete', 'delete'))
+      // as a chat app's: ArkUI ends the editing at Send otherwise, and the keyboard goes with it
+      .onSubmit((_: EnterKeyType, e?: SubmitEvent) => {
+        e?.keepEditableState();
+        this.send('chat_delete', 'delete');
+      })
     Text('chat_area：多行聊天框，回车发送（keepEditableState 不收键盘）').fontSize(12).fontColor('#666')
     TextArea({ placeholder: '多行聊天', text: this.texts.get('chat_area') ?? '' })
       .id('chat_area').height(64).enterKeyType(EnterKeyType.Send)

@@ -53,3 +53,39 @@
 - email 框不进汉字是 ArkUI 的：`InputType.Email` 只收字母、数字和 `@._-+` 这类符号，别的字框自己丢掉（没有 inputFilter 的
   `filtered` 事件，键盘这边以为上屏了，接着出联想）。拼音一样。不是键盘的问题；安卓 EditText 不滤。要不要在鸿蒙的
   email 框里默认英文（像密码框那样）记进待定。
+
+## 网页、对话框、半模态、自绘框、地址栏补全
+
+| 框 | 操作 | 结果 |
+|---|---|---|
+| web w_text/w_url/w_email/w_search/w_textarea/w_editable | 拼音 nihao 空格；women 回车 | 都是 `insertText`「你好」（不是 composition：拼音在码行，网页只看到上屏的字）；码行有字时回车把 `women` 上屏，不触发回车。网页的 email 框收汉字（和 ArkUI 的 Email 框不同）。通过 |
+| web w_number、w_tel | 点框 | 我们的数字键盘。通过 |
+| web w_password | 点框 | 系统安全键盘（同 ArkUI 密码框） |
+| web w_url | 英文 www.b | 「www.b」。通过 |
+| web w_search / w_textarea / w_text | 你好 回车 | search：`web_key Enter`；textarea：换行（`insertLineBreak`）；text：ArkWeb 把它当「下一项」，焦点跳到 w_url（网页自己的，键盘不收）。通过 |
+| web w_rewrite | 你好；英文 abc | 「你好ABC」，码行里的拼音不受 JS 改写影响。通过 |
+| web w_form_input | 你好 回车；women 回车；回车 | 提交「你好」并清空；women 上屏不提交；再回车提交「women」。通过 |
+| behavior/dialog_field、sheet_field | nihao 空格 | 「你好」，键盘在弹层下面，框没被挡（截图 sheet.jpeg）。通过 |
+| behavior/phone_format | 13812345678；退格 | 「138 1234 5678」→「138 1234 567」。通过 |
+| behavior/settext_echo | women 空格 | 「我们」。通过 |
+| behavior/address | 英文 w w w . b i，退格 | 每个字后补全并选中补上的部分（`1–13`…`5–13`），键打在选区上替换掉它；i 后补成 www.bilibili.com；退格删掉选区留「www.bi」。通过 |
+| custom/terminal | 点；nihao 空格；退格；回车 | 键盘出来；`insertText`「你好」、`deleteLeft`、回车 `sendFunctionKey`（NONE）。通过 |
+
+测试台自己修掉的（都不是键盘的事）：
+
+- 自绘框叫不出键盘：`InputMethodController.on('insertText')` 在 `attach` 之前调会抛「input method client detached」，`attach` 根本没跑到。改成先 attach 再注册。
+- 地址栏补全只在第一个字补：`setTextSelection` 和设文字在同一帧，选区被设文字放到末尾的光标盖掉（键盘看到 `selectionChange 13 13`）；
+  另外拿补全后的长度比，下一个字永远「变短」不补。改成 100 ms 后选中、按打的字比长短、不理自己设文字引起的 onChange。
+- `address` 补上 `onTextSelectionChange` 记录。
+
+## 第一轮待查的三件
+
+- **失焦时码行的拼音丢掉，不上屏**：安卓同样（docs/pinyin.md：收起键盘、点别的框、切应用时拼音直接消失，框里不留字母；只有手写写好的字上屏）。
+  鸿蒙 `clearFocus` 后再 `requestFocus`：码行清掉、键盘回来接着打。一致，不是 bug。「移走再放回」：ArkUI 把焦点给了页上第一个框
+  （address，键盘换成网址键盘），拼音同样清掉。
+- **聊天框回车丢拼音**：测试台的事。ArkUI 单行框回车（Send）默认结束编辑、收键盘，第一轮发完「你好」后键盘已经收了，再打的
+  women 没进任何框。真聊天应用会 `keepEditableState()`；chat_clear、chat_delete 改成这样后：你好 回车发出；women 回车把 `women`
+  上屏不发；再回车发出「women」，三个聊天框一样（同安卓：码行有字时回车上屏字母）。
+- **Next 之后焦点去哪**：ArkUI 不自己挪焦点，只结束编辑（ime_next 失焦、没有框拿到焦点）。安卓的 TextView 会自己跳到下一个框，
+  鸿蒙要应用在 onSubmit 里 `requestFocus`。测试台的 ime_next/ime_previous 改成这样，键盘留着、下一个打的字进 ime_previous。
+  码行有字时 Next 回车先上屏字母 `nihao`、不触发动作（同其它回车）。不是键盘的事。
