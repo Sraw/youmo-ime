@@ -196,6 +196,108 @@ def platform_versions():
     return out
 
 
+# Where each platform's code lists its input methods and toolbar buttons: (file, the list's opening, how an item is
+# written there). An item is in a platform when its key (Android) or name (iPhone, HarmonyOS) is in that list.
+LISTS = {
+    "输入法": {
+        "android": ("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/engine/InputMethodCatalog.kt", "", '"{key}"'),
+        "ohos": ("harmony/entry/src/main/ets/common/InputMethods.ets", "export const INPUT_METHODS", "'{name}'"),
+        "ios": ("ios/Shared/InputMethods.swift", "static let all", '"{name}"'),
+    },
+    "工具栏按钮": {
+        "android": ("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/input/bar/ToolbarConfig.kt", "", '("{key}")'),
+        "ohos": ("harmony/entry/src/main/ets/common/BarButtons.ets", "export const BAR_NAMES", "['{key}',"),
+        "ios": ("ios/Shared/ToolbarWorks.swift", "static let names", '("{key}",'),
+    },
+}
+AVAIL_PLATFORMS = ("android", "ohos", "ios")
+
+
+def list_block(text, opening):
+    """The list that starts at [opening], up to its closing bracket; the whole file when there is no opening."""
+    if not opening:
+        return text
+    i = text.find(opening)
+    if i < 0:
+        return ""
+    j = text.find("=", i)
+    depth, k = 0, j
+    while k < len(text):
+        depth += {"[": 1, "(": 1, "]": -1, ")": -1}.get(text[k], 0)
+        if depth == 0 and text[k] in "])":
+            return text[i:k + 1]
+        k += 1
+    return text[i:]
+
+
+def release_tags():
+    """The release tags this commit has in its history, oldest first; none in a shallow clone (CI)."""
+    tags = git("tag", "--merged", "HEAD", "--sort=v:refname", "-l", "v*").split()
+    return [t for t in tags if RELEASE_TAG.fullmatch(t)]
+
+
+def first_release(history):
+    """[(tag, present or None when the file was not there)] → the first tag it is in, ≤ when it was in the file's first."""
+    seen_file = False
+    for tag, present in history:
+        if present is None:
+            continue
+        if present:
+            return ("≤" if not seen_file else "") + tag.lstrip("v")
+        seen_file = True
+    return ""
+
+
+def availability(items_by_kind):
+    """{kind: [(key, name)]} → [{kind, key, name, <platform>: (has, since)}], from each platform's own code."""
+    tags = release_tags()
+    out = []
+    for kind, items in items_by_kind.items():
+        for key, name in items:
+            out.append({"kind": kind, "key": key, "name": name})
+        for plat, (path, opening, pattern) in LISTS[kind].items():
+            p = os.path.join(ROOT, path)
+            now = list_block(open(p, encoding="utf-8").read(), opening) if os.path.exists(p) else ""
+            if not now:
+                raise SystemExit(f"{path}: no {opening or 'list'} to read {PLATFORMS[plat]}'s {kind} from")
+            old = {}
+            for t in tags:
+                r = subprocess.run(["git", "show", f"{t}:{path}"], cwd=ROOT, capture_output=True, text=True)
+                old[t] = list_block(r.stdout, opening) if r.returncode == 0 else None
+            for row in out[-len(items):]:
+                lit = pattern.format(key=row["key"], name=row["name"])
+                has = lit in now
+                since = first_release([(t, None if b is None else lit in b) for t, b in old.items()]) if has else ""
+                row[plat] = (has, since)
+    return out
+
+
+def platforms_table(avail, sets):
+    """The resident lookup for 「iPhone 能不能用 X」: every input method and toolbar button, and the settings not on all three."""
+    head = "｜".join(PLATFORMS[p] for p in AVAIL_PLATFORMS)
+
+    def cell(has, since):
+        if not has:
+            return "没有"
+        return "有" + (f"（{since[1:]} 或更早）" if since.startswith("≤") else f"（{since} 起）" if since else "")
+    lines = ["<platforms>",
+             "各平台有没有（从安卓、鸿蒙、iPhone 各自的代码生成，就是这份资料这一版的代码）。问某个平台能不能用某样东西，先查这张表：表里写「有」就是有，"
+             "不要因为这个平台缺别的功能就推断它也没有。括号里是代码里第一次有它的正式版；代码里有不代表那个平台已经发布，"
+             "能不能下载安装看 platforms.md#现在能不能用。"]
+    for kind in LISTS:
+        lines.append(f"{kind}｜{head}")
+        for r in avail:
+            if r["kind"] == kind:
+                lines.append(f"{r['name']}｜" + "｜".join(cell(*r[p]) for p in AVAIL_PLATFORMS))
+    lines.append("设置：下面这些不是三个平台都有。代码里登记了平台、又没列在这里的设置三个平台都有；一个设置所属的功能在上面的表里某个平台没有"
+                 f"（比如 iPhone 没有语音输入、手写），那个平台也就没有这项设置。设置｜{head}")
+    for s in sets:
+        if s["kind"] == "SETTING" and s["platforms"] and len(s["platforms"]) < len(AVAIL_PLATFORMS):
+            lines.append(f"{s['title']}（{s['path']}）｜" + "｜".join("有" if p in s["platforms"] else "没有" for p in AVAIL_PLATFORMS))
+    lines.append("</platforms>")
+    return "\n".join(lines)
+
+
 def versions():
     text = open(os.path.join(ROOT, "CHANGELOG.md"), encoding="utf-8").read()
     out = []
@@ -272,8 +374,9 @@ def entity_line(e):
         parts.append("可选 " + "、".join(e["options"][:8]))
     if e["summary"]:
         parts.append(e["summary"])
-    if e["platforms"] and len(e["platforms"]) < 3:
-        parts.append("只在 " + "、".join(e["platforms"]))
+    if e["platforms"] and len(e["platforms"]) < len(AVAIL_PLATFORMS):
+        parts.append("只在 " + "、".join(e["platforms"]) + "（" + "、".join(
+            PLATFORMS[p] for p in AVAIL_PLATFORMS if PLATFORMS[p] not in e["platforms"]) + " 没有）")
     if e["since"]:
         parts.append(f"{e['since']} 起")
     if e["docs"]:
@@ -317,7 +420,7 @@ def warnings(ents):
     return out
 
 
-def resident(secs, ents, cs, syn, vers, plats):
+def resident(secs, ents, cs, syn, vers, plats, table):
     by_id = {s["id"]: s for s in secs}
     children = {}
     for s in secs:
@@ -337,6 +440,7 @@ def resident(secs, ents, cs, syn, vers, plats):
         "<index>\n文档目录（每行：节的 id｜标题｜一句摘要；用 open_section 打开）：\n" + "\n".join(index) + "\n</index>",
         "<entities>\n实体表（从代码生成：设置、快捷命令、工具栏按钮、主题属性、输入法；每行：[类] 名字｜也叫…｜在哪｜默认｜说明｜平台｜从哪版起｜相关文档节）：\n"
         + "\n".join(entity_line(e) for e in ents) + "\n</entities>",
+        table,
         "<synonyms>\n用户的说法 → 文档的说法：\n" + "\n".join(f"{u} → {d}" for u, d in syn) + "\n</synonyms>",
     ]
     if cs:
@@ -357,15 +461,24 @@ def build(tag, commit=""):
     ids = {s["id"] for s in secs}
     cs, sets, theme, syn = cards(), settings(), theme_table(), synonyms()
     ents = entities(secs, sets, theme, syn)
+    ims = [(s["id"].split("/", 1)[1], s["title"]) for s in sets if s["id"].startswith("page:InputMethodConfig/engine-")]
+    avail = availability({"输入法": ims + [("keyboard-us", "英文")], "工具栏按钮": [tuple(r) for r in tsv("toolbar.tsv")]})
+    rows = {("page:InputMethodConfig/" if r["kind"] == "输入法" else "toolbar:") + r["key"]: r for r in avail}
+    for e in ents:
+        if e["id"] in rows:
+            e["platforms"] = [PLATFORMS[p] for p in AVAIL_PLATFORMS if rows[e["id"]][p][0]]
+        # lookup_entity shows the summary: there each platform is said outright, not only the ones that have it
+        e["on"] = "；".join(f"{PLATFORMS[p]}{'有' if PLATFORMS[p] in e['platforms'] else '没有'}" for p in AVAIL_PLATFORMS) if e["platforms"] else ""
     errors = broken_links(files, ids) + check(cs, ents, theme, ids)
     plats = platform_versions()
-    text = resident(secs, ents, cs, syn, versions(), plats)
+    text = resident(secs, ents, cs, syn, versions(), plats, platforms_table(avail, sets))
     if len(text) > MAX_RESIDENT:
         errors.append(f"the resident part is {len(text)} characters, over {MAX_RESIDENT}")
     bundle = {"schema": SCHEMA_VERSION, "tag": tag, "commit": commit, "platform_versions": plats,
               "resident": text, "resident_chars": len(text), "recipes": len(cs),
               "sections": [{"id": s["id"], "path": s["path"], "text": s["text"]} for s in secs],
-              "entities": [{k: e[k] for k in ("id", "kind", "name", "aliases", "path", "default", "summary", "docs")} for e in ents]}
+              "entities": [dict({k: e[k] for k in ("id", "kind", "name", "aliases", "path", "default", "docs")},
+                                summary="｜".join(x for x in (e["summary"], e["on"]) if x)) for e in ents]}
     size = len(json.dumps(bundle, ensure_ascii=False).encode())
     if size > MAX_BYTES:
         errors.append(f"the bundle is {size} bytes, over {MAX_BYTES}")

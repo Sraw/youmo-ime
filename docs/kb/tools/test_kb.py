@@ -53,6 +53,29 @@ class KnowledgeBundle(unittest.TestCase):
             if re.search(r"iPhone \d", l):
                 self.assertIn("不代表已发布", l)
 
+    def test_each_platform_says_from_its_own_code_whether_it_has_an_input_method_or_button(self):
+        table = self.bundle["resident"].split("<platforms>")[1].split("</platforms>")[0].splitlines()
+        row = lambda name: next(l for l in table if l.startswith(name + "｜")).split("｜")
+        self.assertEqual("输入法｜安卓｜鸿蒙｜iPhone", next(l for l in table if l.startswith("输入法｜")))
+        # the bot once said iPhone had no strokes because it has no handwriting
+        self.assertTrue(all(c.startswith("有") for c in row("笔画")[1:]), row("笔画"))
+        self.assertEqual("没有", row("手写")[3])
+        self.assertTrue(row("手写")[1].startswith("有"))
+        self.assertIn("回车键直接发送（通用输入 › 所有输入法）｜有｜没有｜没有", table)
+        self.assertIn("安卓有；鸿蒙有；iPhone有", self.entities["page:InputMethodConfig/engine-stroke"]["summary"])
+        self.assertIn("iPhone没有", self.entities["toolbar:handwriting"]["summary"])
+
+    def test_since_is_the_first_release_whose_code_has_it(self):
+        self.assertEqual("", kb.first_release([("v0.1.0", None), ("v0.2.0", False)]))
+        self.assertEqual("≤0.2.0", kb.first_release([("v0.1.0", None), ("v0.2.0", True)]))
+        self.assertEqual("0.3.0", kb.first_release([("v0.2.0", False), ("v0.3.0", True)]))
+
+    def test_a_list_is_read_to_its_closing_bracket(self):
+        src = 'let x = 1\nstatic let all: [(String, String)] = [\n  ("a", "笔画"), ("b", "c"),\n]\nlet y = ["手写"]'
+        self.assertIn('"笔画"', kb.list_block(src, "static let all"))
+        self.assertNotIn("手写", kb.list_block(src, "static let all"))
+        self.assertEqual("", kb.list_block(src, "static let none"))
+
     def test_recent_versions_list_the_chinese_titles_only(self):
         lines = self.bundle["resident"].split("<versions>")[1].split("</versions>")[0].splitlines()[2:]
         self.assertTrue(lines)
