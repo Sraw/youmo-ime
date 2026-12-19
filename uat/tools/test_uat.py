@@ -2228,6 +2228,13 @@ class HarmonyDriverTest(unittest.TestCase):
         d, _ = self.driver(log=_HARMONY_KEYS_LOG.rsplit("\n", 2)[0] + "\n")
         self.assertEqual({}, d._key_places())
 
+    def test_a_split_keyboards_keys_count_with_both_halves_letters(self):
+        # an unfolded screen's keyboard logs g and v on each half: 4 lines, 3 names, all there
+        log = ("x I A05970/youmo: keys: 4\nx I A05970/youmo: key g=0,0,100,100\nx I A05970/youmo: key v=100,0,200,100\n"
+               "x I A05970/youmo: key g=900,0,1000,100\nx I A05970/youmo: key h=1000,0,1100,100\n")
+        d, _ = self.driver(log=log)
+        self.assertEqual({"g", "v", "h"}, set(d._key_places()))
+
     def test_the_latest_logged_keys_count(self):
         log = _HARMONY_KEYS_LOG + "x I A05970/youmo: keys: 1\nx I A05970/youmo: key n=0,0,100,100\n"
         d, hdc = self.driver(log=log)

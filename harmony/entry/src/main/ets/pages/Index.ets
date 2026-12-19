@@ -437,12 +437,31 @@ struct Index {
     }
   }
 
-  // one step of getting started: a tick once done, else its number and what to do
+  private stepDone(n: number): boolean {
+    return n === 1 ? this.packOk : n === 2 ? this.ready === Ready.ON || this.ready === Ready.CURRENT : this.ready === Ready.CURRENT;
+  }
+
+  private stepTitle(n: number): string {
+    return n === 1 ? '导入文字包' : n === 2 ? '在系统设置里打开幽默输入法' : '选作当前输入法';
+  }
+
+  private stepDetail(n: number): string {
+    if (n === 1) {
+      return '在下面「资源包」里导入：没有它键盘打不了字';
+    }
+    if (n === 2) {
+      return this.ready === Ready.BASIC ? '现在是「基础模式」：在「设置 → 系统 → 输入法」里点幽默输入法，选「完整体验模式」' :
+        '到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」';
+    }
+    return '在下面的框里点一下调出键盘，再点键盘下方右边的键盘图标，选幽默输入法';
+  }
+
+  // reads the page's state itself: a builder's plain arguments are copied once and would not follow it
   @Builder
-  step(n: number, title: string, detail: string, done: boolean, id: string) {
+  step(n: number) {
     Row({ space: 12 }) {
       Stack() {
-        if (done) {
+        if (this.stepDone(n)) {
           SymbolGlyph($r('sys.symbol.checkmark')).fontSize(14).fontColor([Color.White])
         } else {
           Text(`${n}`).fontSize(13).fontColor(BLUE).fontWeight(FontWeight.Medium)
@@ -451,13 +470,13 @@ struct Index {
       .width(24)
       .height(24)
       .borderRadius(12)
-      .backgroundColor(done ? OK : Color.Transparent)
-      .border(done ? { width: 0 } : { width: 1.5, color: BLUE })
-      .accessibilityText(done ? '已完成' : `第 ${n} 步`)
+      .backgroundColor(this.stepDone(n) ? OK : Color.Transparent)
+      .border(this.stepDone(n) ? { width: 0 } : { width: 1.5, color: BLUE })
+      .accessibilityText(this.stepDone(n) ? '已完成' : `第 ${n} 步`)
       Column({ space: 2 }) {
-        Text(title).fontSize(15).fontColor(done ? GREY : TEXT)
-        if (!done && detail.length > 0) {
-          Text(detail).fontSize(13).fontColor(GREY)
+        Text(this.stepTitle(n)).fontSize(15).fontColor(this.stepDone(n) ? GREY : TEXT)
+        if (!this.stepDone(n)) {
+          Text(this.stepDetail(n)).fontSize(13).fontColor(GREY)
         }
       }
       .alignItems(HorizontalAlign.Start)
@@ -466,25 +485,21 @@ struct Index {
     .alignItems(VerticalAlign.Top)
     .width('100%')
     .padding({ top: 10, bottom: 10 })
-    .id(id)
+    .id(n === 1 ? 'home-step-pack' : n === 2 ? 'home-step-on' : 'home-step-current')
   }
 
   @Builder
   steps() {
     Column() {
-      this.step(1, '导入文字包', '在下面「资源包」里导入：没有它键盘打不了字', this.packOk, 'home-step-pack')
-      this.step(2, '在系统设置里打开幽默输入法',
-        this.ready === Ready.BASIC ? '现在是「基础模式」：在「设置 → 系统 → 输入法」里点幽默输入法，选「完整体验模式」' :
-          '到「设置 → 系统 → 输入法」里打开幽默输入法，选「完整体验模式」',
-        this.ready === Ready.ON || this.ready === Ready.CURRENT, 'home-step-on')
+      this.step(1)
+      this.step(2)
       if (this.ready !== Ready.ON && this.ready !== Ready.CURRENT) {
         Button('去系统设置', { controlSize: ControlSize.SMALL })
           .margin({ left: 36, bottom: 8 })
           .onClick(() => this.openSystemSettings())
           .id('home-system-settings')
       }
-      this.step(3, '选作当前输入法', '在下面的框里点一下调出键盘，再点键盘下方右边的键盘图标，选幽默输入法', this.ready === Ready.CURRENT,
-        'home-step-current')
+      this.step(3)
       if (this.ready === Ready.ON) {
         Button('换输入法', { buttonStyle: ButtonStyleMode.NORMAL, controlSize: ControlSize.SMALL })
           .margin({ left: 36, bottom: 8 })
@@ -524,7 +539,8 @@ struct Index {
         .width('100%')
         .padding({ left: 4, top: 16, bottom: 4 })
 
-        this.section(this.ready === Ready.CURRENT && this.packOk ? '已经可以用了' : '开始使用')
+        Text(this.ready === Ready.CURRENT && this.packOk ? '已经可以用了' : '开始使用')
+          .fontSize(14).fontColor(GREY).fontWeight(FontWeight.Medium).margin({ left: 16, top: 20, bottom: 8 })
         this.steps()
 
         this.section('试一试')

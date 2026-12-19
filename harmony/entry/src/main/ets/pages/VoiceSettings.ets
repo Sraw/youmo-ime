@@ -17,7 +17,7 @@ import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
 import { speedOf, speedRows, speedSaid } from '../common/VoiceSpeed';
 import { speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
-import { BLUE, GREY, HINT_FILL, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
+import { BLUE, Chevron, GREY, HINT_FILL, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -359,6 +359,7 @@ struct VoiceSettingsPage {
             }
             Row() {
               this.titled({ title: '语音包', summary: this.packLine })
+              Chevron()
             }
             .width('100%')
             .padding({ top: 10, bottom: 10 })
@@ -465,6 +466,7 @@ struct VoiceSettingsPage {
             .opacity(this.card.length === 0 ? 1 : 0.4)
             Row() {
               this.titled({ title: '语音写法', summary: '语音写出来的字换个写法：单位写成符号，或你定的「说法 → 写法」' })
+              Chevron()
             }
             .width('100%')
             .padding({ top: 10, bottom: 10 })

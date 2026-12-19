@@ -2257,11 +2257,14 @@ class HarmonyDriver(Driver):
         if start is None:
             # the ring buffer dropped the head: the key lines left may mix several layouts, so none yet (reach waits)
             return {}
-        keys = {m[1]: tuple(int(v) for v in m.groups()[1:])
-                for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m}
-        # still being logged: a key not there yet would be told as one the keyboard lacks
-        if len(keys) < int(lines[start].rsplit(":", 1)[1]):
+        logged = [m for m in (KEY_LOG_RE.search(l) for l in lines[start + 1:]) if m]
+        # still being logged: a key not there yet would be told as one the keyboard lacks; counted by lines, as a split
+        # keyboard (an unfolded screen) has g and v on both halves
+        if len(logged) < int(lines[start].rsplit(":", 1)[1]):
             return {}
+        keys = {}
+        for m in logged:
+            keys.setdefault(m[1], tuple(int(v) for v in m.groups()[1:]))
         canvas = self._node("keyboard")
         if not keys or not canvas:
             return {}
