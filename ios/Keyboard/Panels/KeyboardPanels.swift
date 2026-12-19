@@ -15,6 +15,8 @@ final class KeyboardPanels {
         let hide: () -> Void
         /// A setting changed: the field started anew with it.
         let restart: () -> Void
+        /// A setting changed with nothing typed: read again, the field and its board left as they are.
+        let reread: () -> Void
         let say: (_ text: String, _ undo: (() -> Void)?) -> Void
         let hush: () -> Void
         /// What is typed goes in before a panel of its own opens.
@@ -43,6 +45,7 @@ final class KeyboardPanels {
     private var keyboardPicker: KeyboardPicker?
     private var editing: TextEditPanel?
     private var clearing: ClearRecentPanel?
+    private var barMenu: ToolbarMenuPanel?
     private var clipboard: ClipboardPanel?
     private var quickList: QuickListPanel?
     // the board ⌄ was tapped on
@@ -56,8 +59,11 @@ final class KeyboardPanels {
         bar.expand = { [weak self] in self?.toggleExpanded() }
         bar.expandHeld = host.hide
         bar.dropPredictions = { turn.run { host.reply(Typing.shared.dropPredictions()) } }
+        bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
+        bar.codeStepped = { [weak keys] in keys?.touches.feedback.buzz(longPress: false) }
         bar.auxCode = { [weak self] in self?.filter("aux") }
         toolbar.tapped = { [weak self] key in self?.act(key) }
+        toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
         offers.picked = { text, replacing in
             turn.run {
@@ -120,7 +126,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(expanded.fetch, hints: r.hints)
+                p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -132,7 +138,7 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(expanded.fetch, hints: r.hints)
+            p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
             update()
         }
     }
@@ -344,8 +350,58 @@ final class KeyboardPanels {
         case "cursor_left", "cursor_right":
             closeMore()
             keys.gesture(.cursor(key == "cursor_left" ? -1 : 1))
+        // as the 🌐 key: the user's next input method
+        case "globe": keys.gesture(.command("switch_input_method"))
         default: break
         }
+    }
+
+    // MARK: the toolbar's long press, the 工具栏 command
+
+    /// The menu key's tap, there or taken off.
+    func toggleToolbar() {
+        closeMore()
+        toolbar.menuTapped()
+    }
+
+    private func pressed(_ key: String) {
+        let stored = Shared.settings?.string(forKey: ToolbarWorks.key) ?? ""
+        let press = barPress(stored: stored, key: key)
+        guard press.menu else {
+            if key == "globe" { keys.gesture(.command("choose_input_method")) }
+            return
+        }
+        closeMore()
+        closeBarMenu()
+        let p = ToolbarMenuPanel(name: Toolbar.names[key] ?? key, choices: press.choices, look: look, chosen: { [weak self] choice in
+            self?.closeBarMenu()
+            self?.choose(key, choice, stored)
+        }, closed: { [weak self] in self?.closeBarMenu() })
+        barMenu = p
+        lay(p)
+    }
+
+    // saved at once and said with its undo; a pin the bar has no room for refused. A keyboard may not open its app: its
+    // page is told
+    private func choose(_ key: String, _ choice: String, _ before: String) {
+        guard let said = ToolbarWorks.done[choice] else { return host.say("在幽默输入法 App 的「工具栏按钮」里设置", nil) }
+        let room = toolbar.room
+        guard let after = barEdited(stored: before, works: room.works, key: key, choice: choice, row: room.row,
+                                    preferred: Int32(Toolbar.button), menu: room.menu)
+        else { return host.say("栏太窄，放不下", nil) }
+        Shared.settings?.set(after, forKey: ToolbarWorks.key)
+        toolbar.setNeedsLayout()
+        host.say(said) { [weak self] in
+            // the bar changed since (the app's page) is left as it is
+            guard Shared.settings?.string(forKey: ToolbarWorks.key) == after else { return }
+            Shared.settings?.set(before, forKey: ToolbarWorks.key)
+            self?.toolbar.setNeedsLayout()
+        }
+    }
+
+    private func closeBarMenu() {
+        barMenu?.removeFromSuperview()
+        barMenu = nil
     }
 
     // MARK: 单词提示, 用我的输入习惯, 清掉最近 (Android's PanelActions)
@@ -369,6 +425,18 @@ final class KeyboardPanels {
         let on = !wordHintOn
         Shared.settings?.set(on, forKey: Self.wordHintKey)
         flipped(on ? "单词提示：开" : "单词提示：关（逐个字母上屏）")
+    }
+
+    /// The 候选词注音 command's: off, the style kept, or back on in it.
+    func flipCandidateReading() {
+        let key = "CandidateReading", lastKey = "candidate_reading_last"
+        let now = EngineOptions.set([key], in: Shared.settings)[key] ?? "Off"
+        let to = readingFlipped(now: now, last: Shared.settings?.string(forKey: lastKey) ?? "")
+        if to == "Off" { Shared.settings?.set(now, forKey: lastKey) }
+        Shared.settings?.set(to, forKey: key)
+        // a swipe's, on any board: the keys stay
+        host.reread()
+        turn.run { [host] in host.say("候选词注音：" + (["Pinyin": "拼音", "Zhuyin": "注音符号"][to] ?? "关"), nil) }
     }
 
     /// 按键音 or 振动 as the keys have it (the settings page's switch, Android's names), lit on the bar.

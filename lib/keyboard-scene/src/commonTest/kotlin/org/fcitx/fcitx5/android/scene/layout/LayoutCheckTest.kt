@@ -305,6 +305,7 @@ class LayoutCheckTest {
             "commands-063" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:switch_input_method\" label"),
             "commands-063 menu" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" long-press=\"shortcut:choose_input_method\" label"),
             "commands-063 select" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:select_to_start\" label"),
+            "commands-080" to qwerty062.replace("<key id=\"g\" label", "<key id=\"g\" swipe-up=\"shortcut:chaizi\" label"),
             "scroll" to qwerty062.replace("</keyboard>", "<row><slot kind=\"scroll\" list=\"nine\" direction=\"horizontal\"/></row>\n</keyboard>"),
             "number-lock" to withRow("<key id=\"lk\" kind=\"function\" label=\"锁\" send=\"panel-lock\"/>", ScrollCheckTest.number062),
             // the side column's own: only it is drawn with the switch on

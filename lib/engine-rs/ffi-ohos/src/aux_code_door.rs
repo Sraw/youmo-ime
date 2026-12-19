@@ -8,26 +8,41 @@ use napi_ohos::bindgen_prelude::Uint8Array;
 use std::path::Path;
 use youmo_engine::stroke::aux_code;
 
-/// An import's outcome: [failure] `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept.
+/// An import's outcome: [failure] `too_large`, `not_text`, `empty` or `write` (the last table kept), else what it kept,
+/// and whether 乱序17 types it: its letters stand for initials.
 #[napi(object)]
 pub struct AuxImport {
     pub failure: Option<String>,
     pub chars: u32,
     pub codes: u32,
     pub skipped: u32,
+    pub on_luan17: bool,
 }
 
 /// [bytes], a `字=码` file the user chose, as the table [user_dir]'s engine reads.
 #[napi(catch_unwind)]
 pub fn aux_code_import(user_dir: String, bytes: Uint8Array) -> AuxImport {
     match aux_code::import_into(Path::new(&user_dir), &bytes) {
-        Ok(i) => AuxImport { failure: None, chars: i.chars as u32, codes: i.codes as u32, skipped: i.skipped as u32 },
-        Err(e) => AuxImport { failure: Some(e.key().into()), chars: 0, codes: 0, skipped: 0 },
+        Ok(i) => AuxImport {
+            failure: None,
+            chars: i.chars as u32,
+            codes: i.codes as u32,
+            skipped: i.skipped as u32,
+            on_luan17: i.by_initials,
+        },
+        Err(e) => AuxImport { failure: Some(e.key().into()), chars: 0, codes: 0, skipped: 0, on_luan17: false },
     }
 }
 
-/// How many characters [user_dir]'s imported table has, 0 for none.
+/// [user_dir]'s imported table: how many characters it has, 0 for none, and [AuxImport]'s `on_luan17`.
+#[napi(object)]
+pub struct AuxKept {
+    pub chars: u32,
+    pub on_luan17: bool,
+}
+
 #[napi(catch_unwind)]
-pub fn aux_code_imported(user_dir: String) -> u32 {
-    aux_code::imported_chars(Path::new(&user_dir)) as u32
+pub fn aux_code_imported(user_dir: String) -> AuxKept {
+    let (chars, on_luan17) = aux_code::imported(Path::new(&user_dir));
+    AuxKept { chars: chars as u32, on_luan17 }
 }

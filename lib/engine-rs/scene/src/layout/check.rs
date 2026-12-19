@@ -155,7 +155,7 @@ pub const LAYOUT_TARGETS: [&str; 3] = ["Text", "Number", "Symbol"];
 pub const BASE_VERSION: &str = "0.6.0";
 
 /// Features newer than [BASE_VERSION] and the first app reading each: the maker writes the newest used as `min-app`.
-pub const FEATURES: [(&str, &str); 14] = [
+pub const FEATURES: [(&str, &str); 15] = [
     ("meta", "0.6.1"),
     ("based-on", "0.6.1"),
     ("pads", "0.6.1"),
@@ -174,6 +174,7 @@ pub const FEATURES: [(&str, &str); 14] = [
     ("luan17", "0.7.3"),
     // the bar's flags and actions: an older app reads neither the board nor them
     ("expanded-bottom", "0.7.3"),
+    ("commands-080", "0.8.0"),
 ];
 
 /// Every [Finding] key: the app's strings and the page's table must word each (LayoutCheckTest enforces it).
@@ -524,6 +525,9 @@ pub fn features(layout: &Layout) -> Vec<&'static str> {
     if acts.iter().any(|(_, a)| COMMANDS_063.contains(&a.as_str())) {
         out.push("commands-063");
     }
+    if acts.iter().any(|(_, a)| COMMANDS_080.contains(&a.as_str())) {
+        out.push("commands-080");
+    }
     if own_cells(layout).any(|c| matches!(c, Cell::Slot(s) if s.kind == reader::SCROLL)) {
         out.push("scroll");
     }
@@ -557,6 +561,18 @@ const COMMANDS_063: [&str; 4] = [
     "shortcut:choose_input_method",
     "shortcut:select_to_start",
     "shortcut:select_to_end",
+];
+
+const COMMANDS_080: [&str; 9] = [
+    "shortcut:symbols",
+    "shortcut:number_pad",
+    "shortcut:chaizi",
+    "shortcut:full_width",
+    "shortcut:punctuation",
+    "shortcut:candidate_reading",
+    "shortcut:handwriting",
+    "shortcut:floating",
+    "shortcut:toolbar",
 ];
 
 fn uses_flag(layout: &Layout, flag: &str) -> bool {

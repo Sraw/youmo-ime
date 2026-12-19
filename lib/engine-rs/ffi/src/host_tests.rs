@@ -352,6 +352,58 @@ fn quick_inputs_entry_at_an_index_and_the_users_own_hidden_with_the_habits_off()
 }
 
 #[test]
+fn quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let mut m = modules(false);
+    let entry = |key: &str, content: &str, folder: &str| RsQuickPhraseEntry {
+        key: key.into(),
+        content: content.into(),
+        note: String::new(),
+        folder: folder.into(),
+    };
+    m.files = module_files(vec![
+        entry("dz", "地址", "工作"),
+        entry("yx", "邮箱", ""),
+        entry("hh", "哈哈", "聊天"),
+        entry("gs", "公司", "工作"),
+    ]);
+    let host = open_with(&engine, m);
+    assert!(host.quick_list_folders().unwrap().is_empty(), "not open");
+    host.trigger_quick_phrase(time(2)).unwrap();
+    // 未分类 first, then the page's order
+    assert_eq!(host.quick_list_folders().unwrap(), ["", "工作", "聊天"]);
+    let all = host.candidates(time(2), 0, 10).unwrap();
+    let text = |i: i32| String::from_utf16_lossy(&all[i as usize].text.0);
+    let rows = host.quick_list_rows("工作".into()).unwrap();
+    let texts: Vec<String> = rows.iter().map(|&i| text(i)).collect();
+    assert_eq!(texts.len(), 3);
+    assert_eq!(texts[..2].iter().filter(|t| *t == "地址" || *t == "公司").count(), 2, "{texts:?}");
+    assert_eq!(rows.last().map(|&i| i as usize), Some(all.len() - 1), "＋添加 in every folder");
+    assert_eq!(host.quick_list_rows(String::new()).unwrap().iter().map(|&i| text(i)).next().as_deref(), Some("邮箱"));
+    assert_eq!(host.quick_list_rows("没有".into()).unwrap(), [all.len() as i32 - 1]);
+    typed(&host, 3, "d");
+    assert!(host.quick_list_folders().unwrap().is_empty(), "a key typed");
+    host.close_host().unwrap();
+}
+
+#[test]
+fn quick_inputs_list_in_one_folder_has_none_to_view_it_by() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let mut m = modules(false);
+    let entry = |key: &str, folder: &str| RsQuickPhraseEntry {
+        key: key.into(),
+        content: key.into(),
+        note: String::new(),
+        folder: folder.into(),
+    };
+    m.files = module_files(vec![entry("a", "工作"), entry("b", "工作")]);
+    let host = open_with(&engine, m);
+    host.trigger_quick_phrase(time(2)).unwrap();
+    assert!(host.quick_list_folders().unwrap().is_empty());
+    host.close_host().unwrap();
+}
+
+#[test]
 fn what_is_cleared_is_typed_again_only_on_the_keyboard_it_was_typed_on() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));
     let host = open(&engine, false);

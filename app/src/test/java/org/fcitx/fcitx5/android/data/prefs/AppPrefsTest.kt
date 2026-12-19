@@ -15,7 +15,7 @@ import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.theme.ThemePrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.StrokeLift
@@ -117,9 +117,9 @@ class AppPrefsTest {
         assertNamedRows(
             row("键盘手写, the bar never arranged", "Handwriting", "", KeyDrawing.Off, true, ""),
             row("键盘手写, the bar arranged", "Handwriting", "undo,|,voice,hide", KeyDrawing.Off, true,
-                ToolbarConfig.parse("undo,|,voice,hide").withHandwritingPinned().serialize()),
+                RustBarRules.withHandwritingPinned("undo,|,voice,hide")),
             row("滑行输入: as it was, but for 手写 put on a bar from before it", "Glide", "undo,|,voice,hide", KeyDrawing.Glide, false,
-                ToolbarConfig.parse("undo,|,voice,hide").withHandwritingOffered().serialize()),
+                RustBarRules.withHandwritingOffered("undo,|,voice,hide")),
         )
     }
 
@@ -129,7 +129,7 @@ class AppPrefsTest {
     @Uat("TB-66")
     fun aBarArrangedBeforeHandwritingGetsIt() {
         val zeroSix = "undo,redo,cursor_move,clipboard,|,emoji,voice,hide"
-        val offered = ToolbarConfig.parse(zeroSix).withHandwritingOffered().serialize()
+        val offered = RustBarRules.withHandwritingOffered(zeroSix)
         fun start(bar: String, looked: Boolean = false): String {
             sp.edit {
                 clear()
@@ -141,7 +141,7 @@ class AppPrefsTest {
         assertTrue(offered, offered.startsWith("undo,redo,cursor_move,clipboard,") && offered.endsWith(",|,emoji,handwriting,voice,hide"))
         assertEquals("0.6.0's", offered, start(zeroSix))
         assertEquals("0.6.0's restored after a start", offered, start(zeroSix, looked = true))
-        val beta = ToolbarConfig.parse(zeroSix).serialize()
+        val beta = RustBarRules.toolbarStored(RustBarRules.toolbarConfig(zeroSix), "")
         assertEquals("the first test build's", offered, start(beta))
         assertEquals("unticked on the toolbar since", beta, start(beta, looked = true))
         val off = offered.replace("handwriting", "-handwriting")

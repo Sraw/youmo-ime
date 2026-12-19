@@ -494,7 +494,7 @@ export class Editing {
   /** Its free end steps characters right (left negative). */
   swipeSelect(steps: number): FieldEdit[];
   /** Before the cursor moves a line: it alone at the free end; null where no line can be moved now. */
-  lineFrom(): FieldEdit[] | null;
+  lineFrom(down: boolean): FieldEdit[] | null;
   /** The cursor moved from there to at: selected up to it. */
   lineTo(at: number | null, before: string | null, after: string | null): FieldEdit[];
   /** The finger lifted, the field read then (nothing where swipeTold). */
@@ -703,6 +703,8 @@ export class Engine {
   undoAct(token: number): MenuDone;
   /** The index-th candidate, as candidates counts; nothing is picked where it no longer is text. */
   pick(index: number, text: string, learning: boolean): KeyReply;
+  /** A tap on the code row, before its code point at. */
+  moveCursor(at: number): KeyReply;
   /** 联想's words put away, what the engine knows of the text kept. */
   dropPredictions(): KeyReply;
   /** The input methods the text pack has the data for, by Android's names ('engine-pinyin', 'engine-wubi', …,
@@ -732,6 +734,10 @@ export class Engine {
   candidates(from: number, count: number): string[];
   /** candidates with their readings, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
+  /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
+  quickListFolders(): string[];
+  /** The candidates (of the whole list) of folder's entries, ＋添加 last. */
+  quickListRows(folder: string): number[];
   /** Whether the input method reads a glide. */
   glides(): boolean;
   /** Strokes drawn (the keys 'stroke:h' s p n z) keep some of what is offered: 笔画筛选. */
@@ -1255,9 +1261,31 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
   sizes?: SizeSettings, handle?: number) => KeyboardRoom;
 /** The code row's dp in the keyboard over the keyboard shown (boardShown's). */
 export const codeStripDp: (shown: string) => number;
+/** A tap at UTF-16 offset of the code row (aux, then the code with its cursor drawn; cursor -1 for none): the code
+ *  point the cursor goes before, for Keyboard.moveCursor. */
+export const codeTapAt: (offset: number, cursor: number, aux: number, preedit: string) => number;
+/** The code row grown for editing: touched now, or was with the cursor amid the code (cursor -1: at its end). */
+export const codeRowEnlarged: (was: boolean, touched: boolean, empty: boolean, cursor: number) => boolean;
+/** The grown row's height (vp) and its text's size times the normal one's. */
+export const codeRowEnlargedSize: () => number[];
+/** What the magnifier shows before the cursor at code point cursor and after it. */
+export const codeMagnified: (code: string, cursor: number) => string[];
+/** The magnifier's left and top (vp): own its width and height, row the code row's top and bottom. */
+export const codeMagnifierAt: (x: number, own: number[], row: number[], roomTop: number, width: number, gap: number) => number[];
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
-export const noticeTop: (density: number, above: number, candidates: boolean, code: boolean) => number;
+/** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
+ *  code: typed on the floating strip. */
+export interface NoticeRoom {
+  bottom: number;
+  lines: number;
+  least: number;
+}
+// line: px of a line of the notice's words as drawn; codeDp: the code strip's height, 0 with none
+export const noticeRoom: (density: number, above: number, codeDp: number, line: number) => NoticeRoom;
+/** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
+ *  not shown, no room there. */
+export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;
 
 /** The bar's ground, as Android's SceneBar.background: a colour (0xAARRGGBB), or, picture set, the picture's part
  * under the bar (blur in dp, brightness in percent, a colour over it) and the colour without one. */
@@ -2274,20 +2302,31 @@ export interface BarButton {
   icon: string;
 }
 
-// one of the setting's, in its order; pinned: at the bar's right
-export interface BarItem {
-  button: BarButton;
+// a line of 工具栏: a button by its key, or a section's heading ('|left', '|toolbar', '|right'), the buttons under it
+// that section's
+export interface BarPageRow {
+  key: string;
   shown: boolean;
-  pinned: boolean;
 }
 
-// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself
+// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself;
+// menu: the menu key has the first slot, left after it; pinned: at the right
 export interface BarSlots {
   cell: number;
   toolbar: BarButton[];
   pinned: BarButton[];
+  left: BarButton[];
   overflow: BarButton[];
   moreOnly: boolean;
+  menu: boolean;
+}
+
+// a long press where the setting has it: place 'toolbar', 'left' or 'right'; menu: the menu of choices ('pin_left',
+// 'pin_right', 'unpin', 'remove', 'settings'), else the button's own
+export interface BarPress {
+  place: string;
+  menu: boolean;
+  choices: string[];
 }
 
 // whether the toolbar is open, as the user left it
@@ -2295,6 +2334,8 @@ export class BarFold {
   open(moreOnly: boolean): boolean;
   /** now: uptime ms, which a clip's hint is timed by */
   menuTapped(now?: number): void;
+  /** A swipe across the empty bar or the open toolbar: the menu key's tap there; whether it changed anything. */
+  swiped(now?: number): boolean;
   // a password field is told as any: its toolbar opens only for a number row's button, which this keyboard has not
   fieldStarted(): void;
   /** After a write ending in =: before (read for sumRead() units) with a sum at its end offers its result while the
@@ -2338,14 +2379,33 @@ export interface SumTaken {
   replacing: string;
 }
 
-export const toolbarItems: (stored: string) => BarItem[];
-export const toolbarStored: (items: BarItem[]) => string;
-export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number) => BarSlots;
+/** The buttons of stored this keyboard works with, in order, under the three headings. */
+export const toolbarRows: (stored: string, works: string[]) => BarPageRow[];
+/** stored with this keyboard's buttons as rows has them, the others where they were. */
+export const toolbarArranged: (stored: string, works: string[], rows: BarPageRow[]) => string;
+/** menuHidden: the menu key taken off and no screen reader on (barMenuShown). */
+export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number,
+  menuHidden?: boolean) => BarSlots;
+/** The menu key on the bar: as set, and always for the screen reader. */
+export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
+export const barPress: (stored: string, key: string) => BarPress;
+/** The setting after choice on key; undefined where a pin leaves less than two slots between the bar's sides. */
+export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
+  menu: boolean) => string | undefined;
+export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
+/** A finger moved x and y vp on the bar: a swipe across it. */
+export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;
 /** 按键音's or 振动's stored mode (FollowingSystem, Enabled, Disabled) a bar tap sets; systemOn the system's switch. */
 export const feedbackFlipped: (mode: string, systemOn: boolean) => string;
+
+/** The 候选词注音 command's CandidateReading: off, or back to [last]'s. */
+export const readingFlipped: (now: string, last: string) => string;
+
+/** The letter the 拆字 command picks on the keyboard [kind] (Layout's name); null where nothing opens it. */
+export const chaiziPick: (im: string, kind: string, on: boolean) => string | null;
 /** 按键音 or 振动 as the keys have it now (跟随系统 the system's switch, systemOn), lit on the bar. */
 export const feedbackOn: (mode: string, systemOn: boolean) => boolean;
 
@@ -2623,6 +2683,12 @@ export interface SwipeAdded {
   full: boolean;
 }
 
+/** KeyCommand's group (its key: 'edit', 'cursor', 'panel', 'keyboard', 'switch', 'stroke') and its commands' keys. */
+export interface SwipeCommandGroup {
+  group: string;
+  commands: string[];
+}
+
 export interface SwipeScrollRow {
   id: string;
   set: boolean;
@@ -2680,6 +2746,10 @@ export class SwipePageDoor {
   scrollNewer(): boolean;
   scrollRows(): SwipeScrollRow[];
   scrollCommands(): string[];
+  /** What a way's 命令 offers here; stored: the way's own as its dialog opened. */
+  swipeCommands(stored?: string): string[];
+  /** swipeCommands (or, scroll, scrollCommands) under their groups, in the order shown. */
+  commandGroups(scroll: boolean, stored?: string): SwipeCommandGroup[];
   canUndo(): boolean;
   /** The last action was refused: key_swipes would have gone past what a backup restores. */
   tooLong(): boolean;
@@ -2883,8 +2953,8 @@ export interface PetActionsRead {
 export function petActionsRead(text: string): PetActionsRead;
 /** pet_actions with gesture index (0 tap, 1 double, 2 swipe) running command ('' for none); a later version's kept. */
 export function petActionsSet(text: string, index: number, command: string): string;
-/** The commands a pet can run, as keys, in the picker's order. */
-export function petActionsOffered(): string[];
+/** The commands a pet can run here, as keys, in the picker's order; stored: the gesture's own. */
+export function petActionsOffered(stored?: string): string[];
 /** Whether pet_spots holds a place the pet was dragged to. */
 export function petSpotsSet(text: string): boolean;
 /** pet_spots with every place forgotten; a later version's kept. */
@@ -3100,6 +3170,53 @@ export function voicePackState(root: string): VoicePackState;
 /** Changes whenever another voice pack, or none, is put in place. */
 export function voiceStamp(root: string): string;
 
+/** Where the last talk's models were loaded to run: allowed the cores ("0-15"), mhz their top clocks fastest first
+ *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown). */
+export interface VoiceCpu {
+  threads: number;
+  allowed: string;
+  mhz: string;
+  qos: number;
+}
+
+/** null before a talk loaded its models in this process. */
+export function voiceCpu(): VoiceCpu | null;
+
+/** 测速 on threads threads, the helpers of the first one's QoS if asked (asks: how many of the recognizer's threads did,
+ *  asksQos: the lowest level they then had, -1 where it did not take): load and decode (its middle one) in ms (decode
+ *  below 0: cut short, too slow), parts the
+ *  enhanced pack's encoder, prompt and words (zeros the basic one's), own and others what the decoding thread and the
+ *  rest had of the cores (below 0 unread), memory GB/s (threads 1 alone), cpu its features. Of plain work: mhz the
+ *  slowest thread's, round a small piece each till the slowest is done and wake from telling the sleeping helpers till
+ *  all are at it, in µs. */
+export interface VoiceSpeed {
+  threads: number;
+  asked: boolean;
+  load: number;
+  decode: number;
+  parts: number[];
+  own: number;
+  others: number;
+  mhz: number;
+  round: number;
+  wake: number;
+  memory: number;
+  asks: number;
+  asksQos: number;
+  cpu: string;
+}
+
+/** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread, once the models of others in
+ *  this process are gone (a talk's kept ones are let go for it); rejects, saying why for the page, without a pack, or
+ *  stopped: a talk's begin stops it too. */
+export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, asked: boolean): Promise<VoiceSpeed>;
+
+/** Every voiceSpeed called so far ends soon. */
+export function voiceSpeedStop(): void;
+
+/** What a talk whose field went ends with, kept for the next field. */
+export function voiceFieldLeft(): string;
+
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 
@@ -3278,6 +3395,9 @@ export class Voice {
   holding(): boolean;
   /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */
   holdMoved(dy: number): number;
+  /** The last talk's numbers, a line each, for the voice settings page; toText: ms from the lift to the text in the
+   *  field, below 0 for none. Empty before a talk ended. */
+  talked(toText: number): string;
   /** Another pack, or none, in place: the models kept let go now. */
   letGo(): void;
   noMicrophone(): void;
@@ -3299,10 +3419,17 @@ export interface AuxImport {
   chars: number;
   codes: number;
   skipped: number;
+  /** 乱序17 types it: its letters stand for initials. */
+  onLuan17: boolean;
 }
 
 /** bytes, a `字=码` file the user chose, as the table userDir's engine reads for 辅助码. */
 export function auxCodeImport(userDir: string, bytes: Uint8Array): AuxImport;
 
-/** How many characters userDir's imported 辅助码 table has, 0 for none. */
-export function auxCodeImported(userDir: string): number;
+/** userDir's imported 辅助码 table: how many characters it has, 0 for none, and AuxImport's onLuan17. */
+export interface AuxKept {
+  chars: number;
+  onLuan17: boolean;
+}
+
+export function auxCodeImported(userDir: string): AuxKept;

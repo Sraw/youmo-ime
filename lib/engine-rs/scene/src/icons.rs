@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 28] = [
+pub const COMMANDS: [&str; 37] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -20,7 +20,16 @@ pub const COMMANDS: [&str; 28] = [
     "quick-input",
     "emoji",
     "voice",
+    "symbols",
+    "number-pad",
+    "chaizi",
     "trad-simp",
+    "full-width",
+    "punctuation",
+    "candidate-reading",
+    "handwriting",
+    "floating",
+    "toolbar",
     "choose-keyboard",
     "language",
     "choose-input-method",
@@ -47,18 +56,16 @@ pub const KEYS: [&str; 13] = [
     "arrow-upward",
     "arrow-downward",
 ];
-pub const TOOLBAR: [&str; 30] = [
+pub const TOOLBAR: [&str; 28] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
     "more",
-    "floating",
     "one-handed",
     "habits-off",
     "clear-recent",
     "theme",
     "input-method-settings",
-    "handwriting",
     "candidates-expand",
     "candidates-collapse",
     "predictions-close",
@@ -79,16 +86,8 @@ pub const TOOLBAR: [&str; 30] = [
     "vibration",
     "vibration-off",
 ];
-pub const PANEL: [&str; 8] = [
-    "keyboard-settings",
-    "punctuation",
-    "punctuation-off",
-    "full-width",
-    "full-width-off",
-    "prediction",
-    "prediction-off",
-    "app-settings",
-];
+pub const PANEL: [&str; 6] =
+    ["keyboard-settings", "punctuation-off", "full-width-off", "prediction", "prediction-off", "app-settings"];
 pub const SHORT_TEXT: &str = "short-text";
 
 /// Where an icon's paths are in its 24-unit square.
@@ -106,15 +105,17 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 84] = [
+pub const INK: [(&str, Ink); 88] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("backspace", Ink(0.0, 3.0, 24.0, 21.0)),
+    ("candidate-reading", Ink(5.0, 3.0, 19.4, 21.0)),
     ("candidates-collapse", Ink(6.0, 8.0, 18.0, 15.41)),
     ("candidates-expand", Ink(6.0, 8.59, 18.0, 16.0)),
     ("candidates-next", Ink(10.0, 7.0, 15.0, 17.0)),
     ("candidates-prev", Ink(9.0, 7.0, 14.0, 17.0)),
+    ("chaizi", Ink(3.0, 3.0, 21.0, 21.0)),
     ("choose-input-method", Ink(1.0, 2.0, 23.0, 22.0)),
     ("choose-keyboard", Ink(2.0, 5.0, 22.0, 19.0)),
     ("clear-recent", Ink(2.0, 4.0, 22.0, 20.0)),
@@ -181,7 +182,9 @@ pub const INK: [(&str, Ink); 84] = [
     ("stroke-s", Ink(10.75, 3.5, 13.25, 20.5)),
     ("stroke-z", Ink(5.0, 5.0, 20.71, 20.15)),
     ("swipe-select", Ink(2.0, 2.0, 22.0, 23.0)),
+    ("symbols", Ink(6.0, 3.0, 21.0, 21.0)),
     ("theme", Ink(2.0, 2.0, 22.0, 22.0)),
+    ("toolbar", Ink(6.0, 8.59, 18.0, 16.0)),
     ("toolbar-collapse", Ink(6.0, 8.59, 18.0, 16.0)),
     ("toolbar-expand", Ink(6.0, 8.59, 18.0, 16.0)),
     ("touch-keyboard", Ink(2.0, 5.0, 22.0, 19.0)),

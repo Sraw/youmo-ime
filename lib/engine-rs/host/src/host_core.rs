@@ -567,6 +567,7 @@ impl<'e> HostCore<'e> {
             h.contexts.set_capabilities(uid, flags, &mut out);
             h.switched_all(out);
             h.contexts.apply_capabilities(uid);
+            h.terminal_told(uid);
         })
     }
 
@@ -665,6 +666,19 @@ impl<'e> HostCore<'e> {
     pub fn quick_phrase_at(&self, index: usize) -> Option<crate::quickphrase_book::Found> {
         let ic = self.contexts.get(self.contexts.active()?)?;
         self.s.modules.as_ref()?.quick_phrase.entry_at(ic, index)
+    }
+
+    /// The folders quick input's open list can be viewed by ("" 未分类): none where its entries are all in one, or a key
+    /// is typed.
+    pub fn quick_list_folders(&self) -> Vec<String> {
+        let Some(ic) = self.contexts.active().and_then(|uid| self.contexts.get(uid)) else { return Vec::new() };
+        self.s.modules.as_ref().map(|m| m.quick_phrase.list_folders(ic)).unwrap_or_default()
+    }
+
+    /// The candidates of quick input's open list in `folder`, ＋添加 last.
+    pub fn quick_list_rows(&self, folder: &str) -> Vec<usize> {
+        let Some(ic) = self.contexts.active().and_then(|uid| self.contexts.get(uid)) else { return Vec::new() };
+        self.s.modules.as_ref().map(|m| m.quick_phrase.list_rows(ic, folder)).unwrap_or_default()
     }
 
     /// Quick input's list reloaded if open, so an entry its card deleted goes at once.
@@ -1153,6 +1167,16 @@ impl<'e> HostCore<'e> {
         }
     }
 
+    // a field of the focused app restarted as a terminal, or as none: the focus stays, the marks change
+    fn terminal_told(&mut self, uid: i32) {
+        let Some(c) = self.contexts.get(uid).filter(|c| c.has_focus) else { return };
+        let terminal = c.has(Capability::TERMINAL);
+        let Some(m) = self.s.modules.as_mut() else { return };
+        let mut told = Vec::new();
+        m.punctuation.set_terminal(terminal, &mut told);
+        self.modules_told(uid, told);
+    }
+
     fn modules_told(&mut self, uid: i32, told: Vec<ModuleEvent<i32>>) {
         let im = self.contexts.input_method_of(uid);
         let active = self.contexts.active();
@@ -1554,8 +1578,10 @@ impl KeyStages for HostCore<'_> {
     }
 
     fn on_focus_in(&mut self, uid: i32) {
+        let terminal = self.contexts.get(uid).is_some_and(|c| c.has(Capability::TERMINAL));
         let Some(m) = self.s.modules.as_mut() else { return };
         let mut told = Vec::new();
+        m.punctuation.set_terminal(terminal, &mut told);
         m.punctuation.on_focus_in(uid, &mut told);
         self.modules_told(uid, told);
     }

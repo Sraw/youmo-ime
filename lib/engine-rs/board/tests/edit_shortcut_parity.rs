@@ -129,7 +129,7 @@ fn swipe_selection_as_kotlin() {
                 answer = select.move_by(n(1), reported, settled);
                 field.set(answer);
             }
-            "line" if select.lineable() => {
+            "line" if select.lineable(n(1) > 0) => {
                 select.line_sent();
                 if op[2] == "true" {
                     field.line(n(1), select.head_at(), select.anchor_at());
@@ -167,7 +167,7 @@ fn swipe_selection_as_kotlin() {
             range(select.untaken()),
             select.anchor_at(),
             select.head_at(),
-            format!("{} {} {}", select.lineable(), select.lining(), select.awaiting_lines()),
+            format!("{} {} {}", select.lineable(false), select.lining(), select.awaiting_lines()),
             select.lines_wake_at() == NEVER,
             format!("({}, {})", field.editor.start, field.editor.end),
         ]
@@ -468,4 +468,16 @@ fn shortcut_commands_as_kotlin() {
         told.push(format!("{start} {end}"));
         told
     });
+}
+
+// a terminal's connection has no menu: a copy there would say 已复制 with nothing copied
+#[test]
+fn a_terminal_takes_nothing_and_says_so() {
+    for command in [KeyCommand::Copy, KeyCommand::Cut, KeyCommand::SelectAll] {
+        let mut board = Board::new(&units("ls -la"), 6, true);
+        board.set = vec![1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1000];
+        shortcut_commands::run(&mut board, &KeyShortcut::Command(command));
+        assert_eq!(board.told, ["say CannotSelectHere false"], "{command:?}");
+        assert_eq!(board.text(), units("ls -la").as_slice());
+    }
 }

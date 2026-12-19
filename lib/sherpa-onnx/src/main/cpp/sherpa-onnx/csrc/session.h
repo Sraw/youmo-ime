@@ -14,6 +14,10 @@
 
 namespace sherpa_onnx {
 
+// youmo: run by each helper thread of the sessions made from now on, as it starts; nullptr for none, as at first:
+// a thread's QoS on HarmonyOS is set by itself alone. How onnxruntime makes its threads is changed only while one is set.
+void SetSessionThreadStart(void (*start)());
+
 Ort::SessionOptions GetSessionOptionsImpl(
     int32_t num_threads, const std::string &provider_str,
     const ProviderConfig *provider_config = nullptr);

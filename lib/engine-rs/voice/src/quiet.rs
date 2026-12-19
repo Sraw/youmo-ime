@@ -149,6 +149,11 @@ impl VoiceQuiet {
         self.blind.push(speech.is_none());
     }
 
+    /// Whether anyone spoke so far, as the detector heard; with none, whether there was any sound.
+    pub fn voice(&self) -> bool {
+        self.voiced.contains(&true) || (self.blind.contains(&true) && self.binned > 0)
+    }
+
     pub fn keeps(&mut self, text: &[u16], from: i64, to: i64) -> bool {
         let why = self.why(text, from, to);
         // a close that cleans to nothing typed nothing: its live text's judgement must not stand

@@ -353,4 +353,26 @@ class SwipeSlotsTest {
         assertTrue(SwipeWay.entries.all { all.isSet("full/a", it) })
         assertEquals("恢复默认 all four", SwipeSlots.Default, all.without(listOf(space, "full/a")))
     }
+
+    @Test
+    fun everyCommandIsReadBackAsStored() {
+        for (command in KeyCommand.entries) {
+            val stored = "@1\tfirst-up\nfull/q.up\t${command.key}\nfull/q.up.look\ttext\nfull/w.down\t${command.key}"
+            assertEquals(SwipeSlot.Command(command, asText = true), SwipeSlots.parse(stored).resolve("full/q", up = true))
+            assertEquals(stored, SwipeSlots.parse(stored).serialize())
+        }
+    }
+
+    // as the board crate's
+    @Test
+    fun aLaterVersionsCommandIsKeptTillItsWayIsSet() {
+        val stored = "@1\tfirst-up\nfull/a.up\tnext_thing\nfull/a.up.look\ttext\nfull/a.up.label\t新\nfull/b.left\tthing2"
+        val slots = SwipeSlots.parse(stored)
+        assertEquals(SwipeSlot.First, slots.resolve("full/a", up = true))
+        assertEquals(stored, slots.serialize())
+        assertEquals(stored.replace("first-up\n", "first-up\nfull/c.up\tnone\n"), slots.with("full/c", up = true, SwipeSlot.Empty).serialize())
+        assertEquals("@1\tfirst-up\nfull/b.left\tthing2", slots.with("full/a", up = true, SwipeSlot.First).serialize())
+        assertEquals("@1\tfirst-up", slots.without(listOf("full/a", "full/b")).serialize())
+        assertTrue("\nfull/a.down\tnext_thing" in slots.flippedAll(emptyList()).serialize())
+    }
 }

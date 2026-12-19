@@ -258,6 +258,10 @@ impl<'d> PinyinLookUp<'d> {
         self.pinyin.picks_held()
     }
 
+    pub fn piece_held(&self) -> Option<usize> {
+        self.pinyin.piece_held()
+    }
+
     pub fn rereads(&self) -> bool {
         self.pinyin.rereads()
     }

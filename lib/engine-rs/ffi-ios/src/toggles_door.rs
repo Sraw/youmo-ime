@@ -71,3 +71,15 @@ pub fn feedback_flipped(mode: String, system: Option<bool>) -> String {
 pub fn feedback_on(mode: String, system: Option<bool>) -> bool {
     youmo_board::toolbar::feedback_on(&mode, system)
 }
+
+/// The 候选词注音 command's `CandidateReading` (`toolbar::reading_flipped`).
+#[uniffi::export]
+pub fn reading_flipped(now: String, last: String) -> String {
+    youmo_board::toolbar::reading_flipped(&now, &last).into()
+}
+
+/// The letter the 拆字 command picks on the keyboard `kind` (`letter_board::chaizi_pick`); none where nothing opens it.
+#[uniffi::export]
+pub fn chaizi_pick(im: String, kind: String, on: bool) -> Option<String> {
+    youmo_board::letter_board::chaizi_pick(&im, &kind, on).map(Into::into)
+}

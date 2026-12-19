@@ -18,6 +18,16 @@ extension KeyboardViewController: GestureField {
         case .command("newline"): newline()
         case .command("choose_keyboard"): panels.chooseKeyboard()
         case .command("trad_simp"): panels.act("trad_simp")
+        case let .command(name) where ["full_width", "punctuation"].contains(name):
+            typedIn()
+            panels.act(name)
+        case .command("candidate_reading"):
+            typedIn()
+            panels.flipCandidateReading()
+        case .command("symbols"): show("Symbol")
+        case .command("number_pad"): show("Number")
+        case .command("chaizi"): chaizi()
+        case .command("toolbar"): panels.toggleToolbar()
         case .command("hide_keyboard"): hideKeyboard()
         case .command("field_start"): fieldEdge(start: true)
         case .command("field_end"): fieldEdge(start: false)
@@ -62,6 +72,27 @@ extension KeyboardViewController: GestureField {
         guard let reply = Typing.shared.unicode(learning: learning) else { return }
         keys.board = "Text"
         apply(reply, key: nil)
+    }
+
+    private func typedIn() { if typing { commitTyped() } }
+
+    private func show(_ board: String) {
+        typedIn()
+        panels.close()
+        keys.board = board
+    }
+
+    // as a long press's U, what is typed put in first; the letters back over a panel or the number pad
+    private func chaizi() {
+        let password = keys.touches.password
+        let on = EngineOptions.set(["Chaizi"], in: Shared.settings)["Chaizi"] != "False"
+        let im = Typing.shared.im
+        guard !password, let letter = chaiziPick(im: im, kind: UserLayouts.shared.letters(im: im, password: password), on: on) else {
+            notices.say("这里不能拆字：只有拼音和双拼能拆，设置里的「拆字」也要开着", undo: nil)
+            return
+        }
+        show("Text")
+        keys.touches.type(letter, commit: "key")
     }
 
     // 笔画筛选's, for what is on the bar alone

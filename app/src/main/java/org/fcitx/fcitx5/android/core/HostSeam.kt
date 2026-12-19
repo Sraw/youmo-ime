@@ -44,6 +44,8 @@ internal interface HostSeam {
     fun currentInputMethod(): String
     fun triggerQuickPhrase()
     fun quickPhraseAt(index: Int): QuickPhraseBook.Found?
+    fun quickListFolders(): List<String>
+    fun quickListRows(folder: String): List<Int>
     fun triggerUnicode()
     fun focus(focus: Boolean)
     fun focusOutIn()
@@ -145,6 +147,8 @@ internal interface HostSeam {
             entry { door.enter { triggerQuickPhrase(it) } }
         }
         override fun quickPhraseAt(index: Int) = guard(null) { door.quickPhraseAt(index) }
+        override fun quickListFolders() = guard(emptyList()) { door.quickListFolders() }
+        override fun quickListRows(folder: String) = guard(emptyList()) { door.quickListRows(folder) }
         override fun triggerUnicode() {
             entry { door.enter { triggerUnicode(it) } }
         }
@@ -220,6 +224,8 @@ internal interface HostSeam {
         override fun currentInputMethod() = ""
         override fun triggerQuickPhrase() = Unit
         override fun quickPhraseAt(index: Int): QuickPhraseBook.Found? = null
+        override fun quickListFolders() = emptyList<String>()
+        override fun quickListRows(folder: String) = emptyList<Int>()
         override fun triggerUnicode() = Unit
         override fun focus(focus: Boolean) = Unit
         override fun focusOutIn() = Unit

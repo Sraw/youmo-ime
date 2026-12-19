@@ -323,6 +323,35 @@ class PopupOverridesFragmentTest {
             assertEquals(SwipeSlots.Default, slots())
         }
 
+        // a later version's command is shown as the preset: OK keeps it while its way is as it was opened
+        @Test
+        @Uat("KB-393")
+        fun theDialogsOkWritesTheWaysChangedAlone() {
+            val stored = "@1\tfirst-up\nfull/q.down\tnext_thing"
+            fun q(): AlertDialog {
+                keyCalled("q").performClick()
+                st.idle()
+                return ShadowDialog.getLatestDialog() as AlertDialog
+            }
+            fun AlertDialog.press(button: Int) {
+                getButton(button).performClick()
+                st.idle()
+            }
+            prefs.set(slotsPref, stored)
+            st.activity
+            st.open(SettingsRoute.PopupOverrides)
+            q().press(AlertDialog.BUTTON_POSITIVE)
+            assertEquals(stored, slotsPref.getValue())
+            q().run {
+                KeyboardHarness.all(window!!.decorView).filterIsInstance<RadioButton>().toList()[2].performClick()
+                press(AlertDialog.BUTTON_POSITIVE)
+            }
+            assertEquals("@1\tfirst-up\nfull/q.up\tnone\nfull/q.down\tnext_thing", slotsPref.getValue())
+            undo()
+            q().press(AlertDialog.BUTTON_NEUTRAL)
+            assertEquals("@1\tfirst-up", slotsPref.getValue())
+        }
+
         // a field auto-focusing once chose 文字 and lost a kept command on 确定; only typing chooses it
         @Test
         @Uat("ST-97")
@@ -1320,10 +1349,15 @@ class PopupOverridesFragmentTest {
                 // a scroll list has no first
                 assertTrue(texts().none { it == st.s(R.string.long_press_make_first) })
                 button(R.string.scroll_list_add_command)
-                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, ScrollListStore.COMMANDS.indexOf(command), 0)
+                val label = st.s(org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks.of(command).label)
+                // under the groups' names, as a way's picker has them
+                val offered = (ShadowDialog.getLatestDialog() as AlertDialog).listView
+                val items = (0 until offered.adapter.count).map { offered.adapter.getItem(it).toString() }
+                assertEquals(items.toString(), st.s(R.string.shortcut_group_edit), items[0])
+                assertTrue(items.toString(), st.s(R.string.shortcut_group_stroke) !in items)
+                offered.performItemClick(null, items.indexOf(label), 0)
                 st.idle()
                 // drawn as its icon, said by its name; a text of the same name is another item
-                val label = st.s(org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks.of(command).label)
                 assertTrue(KeyboardHarness.all(window!!.decorView).any { it.contentDescription?.toString() == label && it.hasOnClickListeners() })
                 field().setText("copy y")
                 ok()

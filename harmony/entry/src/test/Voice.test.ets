@@ -1,5 +1,12 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { VoiceDone, voiceDoneSaid, VoiceImports, VoiceRun } from '../main/ets/common/VoiceImports';
+import type { VoiceCpu, VoiceSpeed } from 'libyoumo_ohos.so';
+import { HeldShown, RECOGNIZING, VoiceHeld } from '../main/ets/common/VoiceHeld';
+import { phoneLine, voiceLastLine } from '../main/ets/common/VoiceLast';
+import {
+  SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_HIDDEN,
+  STOPPED_SHORT
+} from '../main/ets/common/VoiceSpeed';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -27,8 +34,236 @@ function done(outcome: string, engine: string, version: number, said: string = '
   return { outcome: outcome, engine: engine, version: version, replaced: '', said: said };
 }
 
+function speed(threads: number, decode: number, mhz: number, asked: boolean = false): VoiceSpeed {
+  return {
+    threads: threads, asked: asked, load: 520, decode: decode, parts: [0, 0, 0], own: 0.98, others: 1.9, mhz: mhz,
+    round: 55, wake: threads === 1 ? 0 : 30, memory: threads === 1 ? 20 : 0,
+    asks: asked ? 6 : 0, asksQos: asked ? 5 : -1, cpu: 'asimddp,i8mm'
+  };
+}
+
+function all(): VoiceSpeed[] {
+  return SPEED_RUNS.map((r: SpeedRun) => speed(r.threads, 300, 3100, r.asked));
+}
+
+function answer(done: VoiceSpeed[], failed: string = '', busy: string = ''): SpeedFile {
+  return { run: '7', done: done, failed: failed, busy: busy };
+}
+
 export default function voiceTest() {
   describe('Voice', () => {
+    // Android's VoiceSession.finish: at the lift 识别中… at once, not the hold's hint till the text is in
+    it('a_held_talk_says_it_is_recognizing_from_the_lift', 0, () => {
+      const shown: HeldShown = { status: '', level: 0, cancelling: false };
+      const held = new VoiceHeld();
+      held.began(true);
+      held.status(shown, '正在听…');
+      expect(shown.status).assertEqual('');
+      held.level(shown, 0.6);
+      expect(shown.level).assertEqual(0.6);
+      shown.cancelling = true;
+      // let go, the talk still held (Voice.holding()) till it ends: the layer says so at once
+      held.lift(shown);
+      expect(shown.status).assertEqual(RECOGNIZING);
+      expect(shown.level).assertEqual(0);
+      expect(shown.cancelling).assertFalse();
+      held.level(shown, 0.6);
+      expect(shown.level).assertEqual(0);
+      // the run's own recognizing, and a notice of Fun-ASR's
+      held.status(shown, RECOGNIZING);
+      expect(shown.status).assertEqual(RECOGNIZING);
+      held.status(shown, '识别跟不上，说完会慢一些');
+      expect(shown.status).assertEqual('识别跟不上，说完会慢一些');
+      // the next talk, tapped: its lines and its wave as they come
+      held.began(false);
+      held.status(shown, '正在听…');
+      expect(shown.status).assertEqual('正在听…');
+      held.level(shown, 0.3);
+      expect(shown.level).assertEqual(0.3);
+    });
+
+    it('a_line_of_the_listening_dequeued_after_the_lift_does_not_cover_recognizing', 0, () => {
+      const shown: HeldShown = { status: '', level: 0, cancelling: false };
+      const held = new VoiceHeld();
+      for (const line of ['正在听…', '准备中…', '加载中…', '麦克风没有声音']) {
+        held.began(true);
+        held.lift(shown);
+        held.status(shown, line);
+        expect(`${line} ${shown.status}`).assertEqual(`${line} ${RECOGNIZING}`);
+      }
+      // a tapped talk's are its own
+      held.began(false);
+      held.status(shown, '麦克风没有声音');
+      expect(shown.status).assertEqual('麦克风没有声音');
+    });
+
+    it('the_last_talk_is_a_line_to_screenshot', 0, () => {
+      const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 5 };
+      const at = new Date(2026, 11, 7, 9, 5);
+      expect(voiceLastLine(at, 4230, 12040, '松手', cpu)).assertEqual(
+        '12月7日 09:05 · 说话 4.2 s · 松手到出字 12.0 s · 线程 1 · 允许的核 0-15（最高 3100×1 2700×2 2200×4 1750×2 MHz） · qos 5');
+      const unread: VoiceCpu = { threads: 1, allowed: '0-3', mhz: '', qos: -1 };
+      expect(voiceLastLine(at, 900, -1, '点停', unread)).assertEqual(
+        '12月7日 09:05 · 说话 0.9 s · 点停到出字 没出字 · 线程 1 · 允许的核 0-3（主频读不到） · qos 没设上');
+      expect(voiceLastLine(at, 900, 350, '停下', null)).assertEqual('12月7日 09:05 · 说话 0.9 s · 停下到出字 0.3 s · 线程和核没读到');
+    });
+
+    it('the_phones_state_is_a_line_with_the_last_talk', 0, () => {
+      expect(phoneLine(601, 3)).assertEqual('手机：电源模式 省电 · 温度 热');
+      expect(phoneLine(-1, -1)).assertEqual('手机：电源模式 读不到 · 温度 读不到');
+    });
+
+    it('the_speeds_are_rows_of_the_app_and_the_keyboard', 0, () => {
+      const app = [speed(1, 300, 3100), speed(3, 150, 2700), speed(3, 140, 2800, true)];
+      const keyboard = [speed(1, 310, 3100)];
+      const rows = speedRows(app, keyboard).map((r: string[]) => r.join('|'));
+      expect(rows[0]).assertEqual('线程数|1|2|3|4|2优|3优');
+      expect(rows[1]).assertEqual('解码 毫秒 · App|300||150|||140');
+      expect(rows[2]).assertEqual('解码 毫秒 · 键盘|310|||||');
+      expect(rows[3]).assertEqual('装模型 秒 · App|0.5||0.5|||0.5');
+      expect(rows[6]).assertEqual('空转 MHz · 键盘|3100|||||');
+      expect(rows[7]).assertEqual('碰头 微秒 · App|55||55|||55');
+      expect(rows[9]).assertEqual('叫醒 微秒 · App|0||30|||30');
+      expect(rows.length).assertEqual(11);
+      expect(speedSaid('App', app)).assertEqual(
+        'App：读内存 20.0 GB/s · 3 线程 主 98% 帮手 1.9 个核 · 3优 主 98% 帮手 1.9 个核 · 6 个线程 qos 5');
+      expect(speedSaid('键盘', keyboard)).assertEqual('键盘：读内存 20.0 GB/s');
+      expect(speedSaid('键盘', [])).assertEqual('');
+      expect(speedOf(app)).assertEqual('基础包，每块 1.92 秒的音 · CPU asimddp,i8mm');
+      expect(speedOf([])).assertEqual('');
+    });
+
+    it('a_decode_cut_short_is_told_as_too_slow', 0, () => {
+      expect(speedRows([speed(1, 600, 3100), speed(2, -1, 560)], [])[1].join('|')).assertEqual('解码 毫秒 · App|600|太慢||||');
+      expect(speedOf([speed(1, -1, 560)])).assertContain('增强包');
+    });
+
+    it('the_keyboard_measures_one_asking_while_the_app_asks_on', 0, () => {
+      const desk = new SpeedDesk();
+      expect(desk.asked('1', 0, false).measure).assertTrue();
+      // the same asking again, every two seconds: it is measured once
+      const again = desk.asked('1', 2000, false);
+      expect(again.measure || again.stop || again.busy.length > 0).assertFalse();
+      expect(desk.goesOn(9000)).assertTrue();
+      desk.measured(all());
+      desk.over('');
+      expect(desk.answer().done.length).assertEqual(SPEED_RUNS.length);
+      expect(desk.answer().failed).assertEqual('');
+      expect(desk.asked('1', 10000, false).measure).assertFalse();
+      expect(desk.asked('2', 12000, false).measure).assertTrue();
+      expect(desk.answer().done.length).assertEqual(0);
+    });
+
+    it('the_keyboard_stops_once_the_page_is_left_or_the_app_is_silent', 0, () => {
+      const desk = new SpeedDesk();
+      desk.asked('1', 0, false);
+      expect(desk.asked('', 1000, false).stop).assertTrue();
+      expect(desk.goesOn(1000)).assertFalse();
+      // an asking sent before the page was left begins nothing
+      expect(desk.asked('1', 1100, false).measure).assertFalse();
+      expect(desk.goesOn(1100)).assertFalse();
+      desk.over('');
+      desk.asked('2', 2000, false);
+      expect(desk.goesOn(10000)).assertTrue();
+      expect(desk.goesOn(10001)).assertFalse();
+      expect(desk.answer().failed).assertEqual(STOPPED_SHORT);
+    });
+
+    it('the_users_talk_comes_before_the_measuring', 0, () => {
+      const desk = new SpeedDesk();
+      expect(desk.talk()).assertFalse();
+      const busy = desk.asked('1', 0, true);
+      expect(busy.measure).assertFalse();
+      expect(busy.busy).assertContain('正在听你说话');
+      expect(desk.asked('1', 2000, false).measure).assertTrue();
+      desk.measured([speed(1, 300, 3100)]);
+      expect(desk.talk()).assertTrue();
+      expect(desk.goesOn(2500)).assertFalse();
+      // what the stopped run was refused with says less than who stopped it
+      desk.over('测速停了');
+      expect(desk.answer().failed).assertContain('你在键盘上说话了');
+      expect(desk.answer().done.length).assertEqual(1);
+      expect(desk.talk()).assertFalse();
+    });
+
+    it('the_keyboard_hidden_ends_the_measuring', 0, () => {
+      const desk = new SpeedDesk();
+      expect(desk.hidden()).assertFalse();
+      desk.asked('1', 0, false);
+      desk.measured([speed(1, 300, 3100)]);
+      expect(desk.hidden()).assertTrue();
+      expect(desk.goesOn(500)).assertFalse();
+      desk.over('测速停了');
+      expect(desk.answer().failed).assertEqual(STOPPED_HIDDEN);
+      expect(desk.answer().done.length).assertEqual(1);
+      // a talk stopped it first: the keyboard hidden after says nothing else
+      desk.asked('2', 1000, false);
+      desk.talk();
+      expect(desk.hidden()).assertFalse();
+      expect(desk.answer().failed).assertContain('你在键盘上说话了');
+    });
+
+    it('a_next_asking_ends_the_one_on_and_waits_for_it', 0, () => {
+      const desk = new SpeedDesk();
+      desk.asked('1', 0, false);
+      const next = desk.asked('2', 1000, false);
+      expect(next.stop).assertTrue();
+      expect(next.measure).assertFalse();
+      expect(next.busy).assertContain('收尾');
+      desk.over('测速停了');
+      expect(desk.asked('2', 3000, false).measure).assertTrue();
+      desk.over('语音模型载入失败');
+      expect(desk.answer().failed).assertEqual('键盘里没测成：语音模型载入失败');
+    });
+
+    it('the_page_says_what_the_keyboard_is_at_while_it_waits', 0, () => {
+      const wait = new SpeedWait(0);
+      expect(wait.look(undefined, 500)).assertFalse();
+      expect(wait.look(answer([], '', '键盘正在听你说话'), 1000)).assertFalse();
+      expect(wait.said).assertEqual('键盘正在听你说话');
+      // a talk a minute long, then its turn: a run has its own time from there
+      expect(wait.look(answer([]), 80000)).assertFalse();
+      expect(wait.said).assertEqual(SPEED_IN_KEYBOARD);
+      expect(wait.look(answer([speed(1, 300, 3100)]), 160000)).assertFalse();
+      expect(wait.look(undefined, 161000)).assertFalse();
+      expect(wait.look(answer(all()), 200000)).assertTrue();
+      expect(wait.stopped).assertEqual('');
+    });
+
+    it('the_page_stops_waiting_saying_why', 0, () => {
+      const silent = new SpeedWait(0);
+      expect(silent.look(undefined, 15000)).assertFalse();
+      expect(silent.look(undefined, 15001)).assertTrue();
+      expect(silent.stopped).assertContain('没有回应');
+      const busy = new SpeedWait(0);
+      busy.look(answer([], '', '键盘正在听你说话'), 1000);
+      expect(busy.look(answer([], '', '键盘正在听你说话'), 91001)).assertTrue();
+      expect(busy.stopped).assertContain('一直忙着');
+      const long = new SpeedWait(0);
+      long.look(answer([]), 1000);
+      expect(long.look(answer([]), 91001)).assertTrue();
+      expect(long.stopped).assertContain('没有测完');
+      const talked = new SpeedWait(0);
+      expect(talked.look(answer([speed(1, 300, 3100)], '你在键盘上说话了'), 1000)).assertTrue();
+      expect(talked.stopped).assertEqual('你在键盘上说话了');
+    });
+
+    it('the_enhanced_packs_one_thread_is_told_by_its_parts', 0, () => {
+      const one = speed(1, 600, 2800);
+      one.parts = [300.4, 160, 139.6];
+      expect(speedSaid('键盘', [one])).assertEqual('键盘：读内存 20.0 GB/s · 1 线程 编码 300 提示 160 出字 140');
+      expect(speedOf([one])).assertEqual('增强包，每次 2.6 秒的音 · CPU asimddp,i8mm');
+    });
+
+    it('the_keyboards_speeds_are_read_for_the_asking_alone', 0, () => {
+      const text = JSON.stringify({ run: '7', done: [speed(1, 300, 3100)], failed: '', busy: '' });
+      expect(speedRead(text, '7')?.done.length).assertEqual(1);
+      expect(speedRead(text, '8')).assertUndefined();
+      // read while the keyboard writes it
+      expect(speedRead(text.substring(0, 20), '7')).assertUndefined();
+      expect(speedRead('', '7')).assertUndefined();
+    });
+
     it('an_import_ends_saying_what_came_of_it', 0, () => {
       expect(voiceDoneSaid(done('imported', 'fun', 2))).assertEqual('已导入增强语音包 v2');
       expect(voiceDoneSaid(done('already', 'base', 4))).assertEqual('基础语音包 v4 已经导入过了');

@@ -207,3 +207,11 @@
 - **JVM**：`QuickPhraseKeyboardUatTest.fromTheNumberKeyboardQuickInputShowsTheLetters`（26 键、九键、注音九键）、`fromTheNumberKeyboardTheListGoesBackToTheLetters`、`fromAPanelQuickInputShowsTheLetters`（符号面板、表情面板）；设备上冒烟。
 - **iOS**：本来就是这样（进快速输入时键盘回到字母）；手工照做。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.quickInputOverThePadShowsTheLetters（数字键盘、符号面板、九键的数字键盘）。
+
+### QU-34 [P1] 快速输入显示成列表：条目在几个目录里时按目录看
+- **前提**：B0；快速输入页打开「列表」；条目：`dz`（注释「家里地址」，没放目录）、`hy`（注释「会议」，目录「工作」）、`hh`（注释「哈哈」，目录「聊天」）。
+- **操作**：长按「符」，看列表上方；点「工作」，再点「会议」那一行；再长按「符」，看选中的是哪个；点「工作」后点「＋添加」，看打开的编辑框；把三条都挪进「工作」后再进一次。
+- **预期**：列表上方一排「全部」「未分类」「工作」「聊天」，选中的是「全部」，列出全部三条和「＋添加」；点「工作」只剩「会议」和「＋添加」；点「会议」上屏它的内容；再进来又是「全部」。在「工作」里点「＋添加」打开 App 的编辑框，目录已选「工作」（iPhone 上照旧提示去 App 里添加）。都在一个目录里时没有这一排。打关键词、候选栏的顺序不变。
+- **JVM**：`QuickPhraseKeyboardUatTest.aListOfEntriesInFoldersShowsOneFolderAtATime`（图 `folders`）；Rust `quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in`、`quick_inputs_list_in_one_folder_has_none_to_view_it_by`；设备上冒烟。
+- **iOS**：手工照做（`quick-tab-<序号>`，0 是「全部」）。
+- **鸿蒙**：手工照做（`quick-tab-<序号>`，0 是「全部」）。

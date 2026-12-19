@@ -44,7 +44,6 @@ android {
     }
 
     defaultConfig {
-        testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
         // the version the app's licences page names (LicensesFragment): the pin itself, not a copy of it
         buildConfigField("String", "ORT_VERSION", "\"$ortVersion\"")
         ndk {
@@ -72,12 +71,4 @@ android {
 
 tasks.withType<ExternalNativeBuildJsonTask>().configureEach {
     dependsOn(unpackOnnxruntime)
-}
-
-dependencies {
-    androidTestImplementation(project(":lib:ime-core"))
-    androidTestImplementation(libs.androidx.test.runner)
-    androidTestImplementation(libs.junit)
-    // the version the app resolves to, so the one gradle/verification-metadata.xml has
-    androidTestImplementation("androidx.annotation:annotation:1.9.1")
 }

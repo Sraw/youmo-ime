@@ -12,7 +12,7 @@ use super::extensions::DecoderExtensions;
 use super::keyboard_pair::letters_of;
 use super::learner::Learner;
 use super::lexicon::{Home, Lexicon};
-use super::settings::{EngineSettings, ModelLevel, STROKE_GROUP};
+use super::settings::{EngineSettings, LUAN17, ModelLevel, STROKE_GROUP};
 use super::shelf::{Shelf, TableMethod};
 use super::tables::{Shared, TableRegistry};
 use super::{EngineSession, im};
@@ -43,7 +43,7 @@ use crate::session::{
     Action, BlockScope, Choice, Clock, GlidePath, GlideReading, HandedBack, Keys, NoParts, Offers, PinyinParts,
     PinyinSession, Session, Snapshot, UserSide, Why,
 };
-use crate::stroke::aux_code::AuxScheme;
+use crate::stroke::aux_code::{AuxKeys, AuxScheme};
 use crate::stroke::lookup::{self, StrokeLookup};
 use crate::stroke::{
     AuxSource, FILTER_LOOK_AHEAD, StrokeFilter, StrokeFilterSession, StrokeOptions, StrokeParts, StrokeSession,
@@ -229,7 +229,7 @@ fn made<'d>(
     let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
         let filter = stroke_filter(made, s, parts, true);
         Box::new(match aux_source(im, s, parts) {
-            Some(source) => filter.with_aux(source),
+            Some(source) => filter.with_aux(source, aux_keys(im, s)),
             None => filter,
         })
     } else if im::filters_candidates(im) {
@@ -582,6 +582,10 @@ impl Session for MadeOnUse<'_> {
         self.made.borrow().as_ref().map_or(0, |m| m.picks_held())
     }
 
+    fn piece_held(&self) -> Option<usize> {
+        self.made.borrow().as_ref().and_then(|m| m.piece_held())
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         self.session().hand_back()
     }
@@ -657,9 +661,14 @@ fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Aux
         AuxScheme::Ziranma => Some(Box::new(move || assets.aux_code())),
         AuxScheme::Imported => {
             let files = parts.learner.borrow().files().cloned()?;
-            Some(Box::new(move || assets.imported_aux_code(&*files)))
+            let luan17 = aux_keys(im, s) == AuxKeys::Luan17;
+            Some(Box::new(move || assets.imported_aux_code(&*files).filter(|t| !luan17 || t.by_initials())))
         }
     }
+}
+
+fn aux_keys(im: &str, s: &EngineSettings) -> AuxKeys {
+    if im == im::SHUANGPIN && s.shuangpin == LUAN17 { AuxKeys::Luan17 } else { AuxKeys::Letters }
 }
 
 // `StrokeFilter(it, assets::strokes, pageSize, singles)`; tones by the pinyin typed
@@ -1295,6 +1304,10 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
 
     fn picks_held(&self) -> usize {
         self.session.picks_held()
+    }
+
+    fn piece_held(&self) -> Option<usize> {
+        self.session.piece_held()
     }
 
     fn hand_back(&mut self) -> HandedBack {

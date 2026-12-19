@@ -133,7 +133,7 @@ Q	丌乕于
 Q	丌乓丿二		
 e	engine-pinyin	5	0	1
 =		a n jiang shi	1	1	1	1	0	16	7	1		0	0	-1	0	0	-1	0	0
-c	一	七	三	一乯	上	不	丂
+c	三	一乯	上	不	一	七	丂
 @uptime	8151
 e	engine-pinyin	4	0	1
 =		a n jiang shi	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
@@ -599,7 +599,7 @@ e	engine-pinyin	0	110	1
 c	乓仇	乓仈	乑仇	乑仈	乓仆	乓	乑
 e	engine-pinyin	0	108	1
 =		jian l zhong	0	0	1	1	0	15	0	1		0	0	6	0	0	-1	0	0
-c	乓世仇	乓世仈	乑世仇	乑世仈	乒乡仇	乓	乑
+c	乓世仇	乓世仈	乑世仇	乑世仈	乒乡仇	乒乡	乓
 @uptime	44588
 e	engine-pinyin	0	101	1
 =		jian le zhong	0	0	1	1	0	14	0	1		0	0	7	0	0	-1	0	0
@@ -652,28 +652,28 @@ e	engine-pinyin	0	103	1
 c	丑	丐	丏	上	与	三乄	下
 e	engine-pinyin	0	117	1
 =		an gu	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	三乄	丂买乃	丌乄	下乄	一买乃	丑	下
+c	三乄	丂买乃	丌乄	下乄	一买乃	丑	丐
 @uptime	49560
 e	engine-pinyin	0	111	1
 =		an guo	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0
-c	三乄	丂买乃	丌乄	下乄	一买乃	丑	下
+c	三乄	丂买乃	丌乄	下乄	一买乃	丑	丐
 @uptime	50465
 e	engine-pinyin	0	103	1
 =		a n guo g	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	丂买乃乂	一买乃乂	三乄乂	丂买乃丿	丌乄乂	丑	下
+c	丂买乃乂	一买乃乂	三乄乂	丂买乃丿	丌乄乂	三乄	丑
 e	engine-pinyin	0	101	1
 =		an guo ge	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀	丂买乃乀	丌乄乀	一买乃乀	下乄乀	丑	下
+c	三乄乀	丂买乃乀	丌乄乀	一买乃乀	下乄乀	三乄	丑
 e	engine-pinyin	0	109	1
 =		an guo ge m	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀下	三乄乀乨	丂买乃乀下	丂买乃乀乨	丌乄乀下	丑	下
+c	三乄乀下	三乄乀乨	丂买乃乀下	丂买乃乀乨	丌乄乀下	三乄	丑
 e	engine-pinyin	0	101	1
 =		an guo ge me	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀乨	丂买乃乀乨	丌乄乀乨	一买乃乀乨	下乄乀乨	丑	下
+c	三乄乀乨	丂买乃乀乨	丌乄乀乨	一买乃乀乨	下乄乀乨	三乄	丑
 @uptime	51079
 e	engine-pinyin	0	110	1
 =		an guo ge men	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	三乄乀乨	丂买乃乀乨	丌乄乀乨	一买乃乀乨	下乄乀乨	丑	下
+c	三乄乀乨	丂买乃乀乨	丌乄乀乨	一买乃乀乨	下乄乀乨	三乄	丑
 e	engine-pinyin	6	0	1
 =	三乄乀乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	51768
@@ -3780,30 +3780,30 @@ c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
 @uptime	231477
 e	engine-pinyin	0	106	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乓	乑
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
 @uptime	232001
 e	engine-pinyin	0	106	1
 =		j y j j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乓	乑
+c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乗亼	乓
 @uptime	232547
 e	engine-pinyin	0	111	1
 =		j y j j o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乓乖乵	乓	乑
+c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乓乖乵	乗亼	乓
 @uptime	232745
 e	engine-pinyin	0	107	1
 =		j y j j o k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乓乖乵k	乓	乑
+c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乓乖乵k	乗亼	乓
 @uptime	233034
 e	engine-pinyin	0	107	1
 =		j y j j o kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乓乖乵kk	乓	乑
+c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乓乖乵kk	乗亼	乓
 @uptime	233349
 e	engine-pinyin	0	106	1
 =		j y j j o kk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵kk乓	乗亼乓乑乵kk乑	乓	乑
+c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵kk乓	乗亼乓乑乵kk乑	乗亼	乓
 e	engine-pinyin	13	0	1
 =		j y j j o kk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵kk乓	乗亼乓乑乵kk乑	乓	乑
+c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵kk乓	乗亼乓乑乵kk乑	乗亼	乓
 @uptime	233386
 e	engine-pinyin	6	0	1
 =	乗亼乓乓乵kk乓		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -3820,44 +3820,44 @@ c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
 @uptime	235159
 e	engine-pinyin	0	106	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乓	乑
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
 @uptime	235694
 e	engine-pinyin	0	105	1
 =		j y ji	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乎	乗亼乌	乓丑乓	乓	乑
+c	乗亼乓	乗亼乑	乗亼乎	乗亼乌	乓丑乓	乗亼	乓
 e	engine-pinyin	0	106	1
 =		j y jij	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij	乓丑jij	乑丑jij	乗亼ji乓	乓亽jij	乓	乑
+c	乗亼jij	乓丑jij	乑丑jij	乗亼ji乓	乓亽jij	乗亼	乓
 e	engine-pinyin	0	100	1
 =		j y jij d	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丯	乗亼jij丰	乗亼jij丵	乗亼jij丶	乗亼jij丬	乓	乑
+c	乗亼jij丯	乗亼jij丰	乗亼jij丵	乗亼jij丶	乗亼jij丬	乗亼	乓
 e	engine-pinyin	0	111	1
 =		j y jij d o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵	乗亼jij丬乵	乗亼jij丯乵	乗亼jij丶乵	乗亼jij临乵	乓	乑
+c	乗亼jij丰乵	乗亼jij丬乵	乗亼jij丯乵	乗亼jij丶乵	乗亼jij临乵	乗亼	乓
 e	engine-pinyin	0	113	1
 =		j y jij d o q	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼	乗亼jij丬乵乼	乗亼jij丯乵乼	乗亼jij丶乵乼	乗亼jij临乵乼	乓	乑
+c	乗亼jij丰乵乼	乗亼jij丬乵乼	乗亼jij丯乵乼	乗亼jij丶乵乼	乗亼jij临乵乼	乗亼	乓
 e	engine-pinyin	0	107	1
 =		j y jij d o q k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼k	乗亼jij丬乵乼k	乗亼jij丯乵乼k	乗亼jij丶乵乼k	乗亼jij临乵乼k	乓	乑
+c	乗亼jij丰乵乼k	乗亼jij丬乵乼k	乗亼jij丯乵乼k	乗亼jij丶乵乼k	乗亼jij临乵乼k	乗亼	乓
 e	engine-pinyin	0	107	1
 =		j y jij d o q kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kk	乗亼jij丬乵乼kk	乗亼jij丯乵乼kk	乗亼jij丶乵乼kk	乗亼jij临乵乼kk	乓	乑
+c	乗亼jij丰乵乼kk	乗亼jij丬乵乼kk	乗亼jij丯乵乼kk	乗亼jij丶乵乼kk	乗亼jij临乵乼kk	乗亼	乓
 @uptime	235916
 e	engine-pinyin	0	107	1
 =		j y jij d o q kkk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkk	乗亼jij丬乵乼kkk	乗亼jij丯乵乼kkk	乗亼jij丶乵乼kkk	乗亼jij临乵乼kkk	乓	乑
+c	乗亼jij丰乵乼kkk	乗亼jij丬乵乼kkk	乗亼jij丯乵乼kkk	乗亼jij丶乵乼kkk	乗亼jij临乵乼kkk	乗亼	乓
 @uptime	236305
 e	engine-pinyin	0	107	1
 =		j y jij d o q kkkk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkkk	乗亼jij丬乵乼kkkk	乗亼jij丯乵乼kkkk	乗亼jij丶乵乼kkkk	乗亼jij临乵乼kkkk	乓	乑
+c	乗亼jij丰乵乼kkkk	乗亼jij丬乵乼kkkk	乗亼jij丯乵乼kkkk	乗亼jij丶乵乼kkkk	乗亼jij临乵乼kkkk	乗亼	乓
 e	engine-pinyin	0	106	1
 =		j y jij d o q kkkk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkkk乓	乗亼jij丰乵乼kkkk乑	乗亼jij丬乵乼kkkk乓	乗亼jij丬乵乼kkkk乑	乗亼jij丯乵乼kkkk乓	乓	乑
+c	乗亼jij丰乵乼kkkk乓	乗亼jij丰乵乼kkkk乑	乗亼jij丬乵乼kkkk乓	乗亼jij丬乵乼kkkk乑	乗亼jij丯乵乼kkkk乓	乗亼	乓
 @uptime	236557
 e	engine-pinyin	0	100	1
 =		j y jij d o q kkkk j d	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼jij丰乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乓丰	乗亼jij丰乵乼kkkk乓丵	乗亼jij丬乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乑丯	乓	乑
+c	乗亼jij丰乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乓丰	乗亼jij丰乵乼kkkk乓丵	乗亼jij丬乵乼kkkk乓丯	乗亼jij丰乵乼kkkk乑丯	乗亼	乓
 ?offers	engine-pinyin	2
 Q	
 e	engine-pinyin	6	0	1
@@ -3988,42 +3988,42 @@ c	乗亼	乓丑	乑丑	乓亽	乑亽	乓	乑
 @uptime	247149
 e	engine-pinyin	0	106	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乓	乑
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
 e	engine-pinyin	0	106	1
 =		j y j j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乓	乑
+c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乗亼	乓
 e	engine-pinyin	0	111	1
 =		j y j j o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乍乕乵	乓	乑
+c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乍乕乵	乗亼	乓
 @uptime	247594
 e	engine-pinyin	0	107	1
 =		j y j j o k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乍乕乵k	乓	乑
+c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乍乕乵k	乗亼	乓
 @uptime	247762
 e	engine-pinyin	0	107	1
 =		j y j j o kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乍乕乵kk	乓	乑
+c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乍乕乵kk	乗亼	乓
 @uptime	248069
 e	engine-pinyin	0	106	1
 =		j y j j o kk j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵kk乓	乗亼乓乑乵kk乑	乓	乑
+c	乗亼乓乓乵kk乓	乗亼乓乓乵kk乑	乗亼乓乑乵kk乓	乗亼乑乓乵kk乓	乗亼乓乑乵kk乑	乗亼	乓
 @uptime	248156
 e	engine-pinyin	1	0	1
 =		j y j j o kk	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乍乕乵kk	乓	乑
+c	乗亼乓乓乵kk	乗亼乓乑乵kk	乗亼乑乓乵kk	乗亼乑乑乵kk	乗亼乍乕乵kk	乗亼	乓
 e	engine-pinyin	1	0	1
 =		j y j j o k	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乍乕乵k	乓	乑
+c	乗亼乓乓乵k	乗亼乓乑乵k	乗亼乑乓乵k	乗亼乑乑乵k	乗亼乍乕乵k	乗亼	乓
 e	engine-pinyin	1	0	1
 =		j y j j o	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乍乕乵	乓	乑
+c	乗亼乓乓乵	乗亼乓乑乵	乗亼乑乓乵	乗亼乑乑乵	乗亼乍乕乵	乗亼	乓
 @uptime	248900
 e	engine-pinyin	1	0	1
 =		j y j j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乓	乑
+c	乗亼乓乓	乗亼乓乑	乗亼乑乓	乗亼乍乕	乗亼乑乑	乗亼	乓
 e	engine-pinyin	1	0	1
 =		j y j	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
-c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乓	乑
+c	乗亼乓	乗亼乑	乗亼乗	乗亼乎	乗亼乌	乗亼	乓
 @uptime	249280
 e	engine-pinyin	1	0	1
 =		j y	0	0	1	1	0	20	0	1		0	0	-1	0	0	-1	0	0

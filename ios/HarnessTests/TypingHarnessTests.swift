@@ -134,6 +134,54 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-n"].exists, "the keys back")
     }
 
+    /// A tap on the code row's 你 goes back to it, the row grown; ⌫ takes the pick back, no letter gone; a finger held on
+    /// the row moves the cursor under a magnifier, gone as it lifts.
+    // @Uat("PY-42", "PY-355")
+    func testCodeRowTapAndHold() throws {
+        try launch()
+        type("nihao")
+        candidate("你").tap()
+        waitFor(app.staticTexts["preedit"], "label BEGINSWITH '你'")
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        let normal = b.codeHeight
+        b.tapCode(atX: 9)
+        waitFor(app.staticTexts["preedit"], "label BEGINSWITH '你|'")
+        XCTAssertGreaterThan(b.codeHeight, normal)
+        XCTAssertEqual(app.buttons["cand-0"].label, "你")
+        app.buttons["key-backspace"].tap()
+        waitFor(app.staticTexts["preedit"], "label == 'ni| hao'")
+        b.holdCode(.began, atX: 0)
+        waitFor(app.staticTexts["preedit"], "label == '|ni hao'")
+        let magnifier = try XCTUnwrap(h.controller.view.subviews.first { $0.accessibilityIdentifier == "code-magnifier" })
+        b.holdCode(.changed, atX: 1000)
+        waitFor(app.staticTexts["preedit"], "label == 'ni hao'")
+        XCTAssertEqual((magnifier as? UILabel)?.text, " hao|")
+        b.holdCode(.ended, atX: 1000)
+        XCTAssertNil(magnifier.superview)
+        type("a")
+        XCTAssertEqual(b.codeHeight, normal, "back as the cursor is at the end again")
+    }
+
+    /// A code longer than the row is cut at its start: a tap at the row's end is at the code's end. A screen reader's
+    /// activation of the row moves nothing.
+    // @Uat("PY-354")
+    func testLongCodeRow() throws {
+        try launch()
+        type("womenmingtianzaijianbayihoujiubujianlewomenmingtianzaijianbayihouzaishuo")
+        func bar(in v: UIView) -> CandidateBar? { v as? CandidateBar ?? v.subviews.lazy.compactMap(bar).first }
+        func row(in v: UIView) -> UILabel? { v.accessibilityIdentifier == "preedit" ? v as? UILabel : v.subviews.lazy.compactMap(row).first }
+        let b = try XCTUnwrap(bar(in: h.controller.view))
+        let code = try XCTUnwrap(row(in: h.controller.view))
+        let shown = app.staticTexts["preedit"].label
+        XCTAssertTrue(code.accessibilityActivate())
+        XCTAssertEqual(app.staticTexts["preedit"].label, shown)
+        b.tapCode(atX: code.bounds.width - 30)
+        waitFor(app.staticTexts["preedit"], "label CONTAINS '|'")
+        let label = app.staticTexts["preedit"].label
+        XCTAssertTrue(label.hasSuffix("shuo") && label.suffix(12).contains("|"), label)
+    }
+
     /// The expanded page's bar: a tone keeps the candidates by it, ✕ brings them back, 单 lists lone characters; a tap picks.
     // @From("testFilterBar")
     func testFilterBar() throws {
@@ -388,6 +436,29 @@ final class TypingHarnessTests: HarnessCase {
         step("36-luan17")
         app.buttons["key-n"].tap()
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), "typed on 乱序17's keys")
+    }
+
+    /// 乱序17's aux code: the keys to press written above a candidate, and two of them find it.
+    // @Uat("SP-95")
+    func testAuxCodeOnLuan17() throws {
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17,AuxCode=Ziranma", key: "key-lang")
+        type("zs")
+        XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["aux-code"].tap()
+        // drawn over the candidate, not an element of its own
+        func above() -> [String]? {
+            func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
+            guard let s = bar(h.controller.view).map(\.shown), let i = s.candidates.firstIndex(of: "镇"), i < s.readings.count
+            else { return nil }
+            return s.readings[i]
+        }
+        let keys = Expect(predicate: NSPredicate { _, _ in above() == ["JKZh"] }, object: nil)
+        XCTAssertEqual(waiter([keys], timeout: 5), .completed, "above 镇: \(String(describing: above()))")
+        type("j")
+        waitFor(app.staticTexts["preedit"], "label == 'zhen ·JK'")
+        type("z")
+        waitFirst("镇")
+        XCTAssertEqual(preedit, "zhen ·JKZh")
     }
 
     /// 五笔 with its roots on the keys, its words remembered from the bar; 拼 looks a character up; 仓颉.

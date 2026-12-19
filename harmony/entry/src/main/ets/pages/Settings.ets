@@ -7,7 +7,7 @@ import { ALWAYS_HANDLE, FLOATING_HANDLE, SPLIT_DOCK, styleKey, underKey, WIDE_SI
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import {
-  AuxImport, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout,
+  AuxImport, AuxKept, auxCodeImport, auxCodeImported, autoModelLevel, boardFallback, Engine, nearestLevel, RareChars, readLayout,
   splitDockOffered
 } from 'libyoumo_ohos.so';
 import { fileIo, picker } from '@kit.CoreFileKit';
@@ -62,7 +62,7 @@ const AUX_MAX_FILE = 8 * 1024 * 1024;
 
 // a table is up to 8 MB parsed (and on import sorted and synced to disk): not on the UI thread
 @Concurrent
-function auxCountTask(dir: string): number {
+function auxCountTask(dir: string): AuxKept {
   return auxCodeImported(dir);
 }
 
@@ -84,6 +84,7 @@ struct SettingsPage {
   @Local fuzzyOpen: boolean = false;
   // 辅助码's imported table: how many characters
   @Local auxChars: number = 0;
+  @Local auxOnLuan17: boolean = false;
   // a count begun before an import lands may read the old table and finish after it: only the latest is kept
   private auxSeq: number = 0;
   // whether the text pack has 98's tables
@@ -108,13 +109,19 @@ struct SettingsPage {
     const seq = ++this.auxSeq;
     taskpool.execute(auxCountTask, dir).then((n: Object) => {
       if (seq === this.auxSeq) {
-        this.auxChars = n as number;
+        this.auxChars = (n as AuxKept).chars;
+        this.auxOnLuan17 = (n as AuxKept).onLuan17;
       }
     }).catch((e: Error) => hilog.warn(DOMAIN, TAG, 'aux codes: %{public}s', e.message));
   }
 
   private auxSaid(): string {
-    return this.auxChars === 0 ? '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的' : `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
+    if (this.auxChars === 0) {
+      return '还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的';
+    }
+    const count = `已导入 ${this.auxChars} 个字；再导入一个文件就替换`;
+    // only one using 乱序17 is told why it has no 形 with the table
+    return this.auxOnLuan17 || optionIn(this.s.options, SHUANGPIN_SCHEME) !== 'Luan17' ? count : `${count}\n乱序17 上用不了：这份码表的字母不是按声母编的（自然码、鹤形、墨奇的是）`;
   }
 
   private async importAuxCode(): Promise<void> {
@@ -143,10 +150,11 @@ struct SettingsPage {
         fileIo.closeSync(file);
       }
       const done: AuxImport = bytes === undefined ?
-        { failure: 'too_large', chars: 0, codes: 0, skipped: 0 } : await taskpool.execute(auxImportTask, dir, bytes) as AuxImport;
+        { failure: 'too_large', chars: 0, codes: 0, skipped: 0, onLuan17: false } : await taskpool.execute(auxImportTask, dir, bytes) as AuxImport;
       if (done.failure === undefined || done.failure === null) {
         this.auxSeq++;
         this.auxChars = done.chars;
+        this.auxOnLuan17 = done.onLuan17;
       }
       toast(done.failure === undefined || done.failure === null ? `导入了 ${done.chars} 个字（${done.codes} 个码），${done.skipped} 行读不懂跳过了` :
         done.failure === 'too_large' ? '没有导入：文件太大' : done.failure === 'empty' ? '没有导入：没有一行是「字=码」' :
@@ -501,8 +509,13 @@ struct SettingsPage {
   @Builder
   waysRow() {
     Column({ space: 4 }) {
-      this.row({ title: '滑动方向', summary: this.s.drawing === DRAWS_GLIDE ? '在键上划选了滑行输入时不能左右滑' : '' })
-      Row({ space: 16 }) {
+      // in a Row as every row(): its layoutWeight straight in this Column took the scroll's whole height
+      Row() {
+        this.row({ title: '滑动方向', summary: this.s.drawing === DRAWS_GLIDE ? '在键上划选了滑行输入时不能左右滑' : '' })
+      }
+      .width('100%')
+      // wraps where four do not fit: a narrow fold or large text cut 右滑 off
+      Flex({ wrap: FlexWrap.Wrap }) {
         ForEach(SWIPE_WAYS, (w: [string, string, string, string], i: number) => {
           Row() {
             Checkbox({ name: w[0] })
@@ -515,6 +528,7 @@ struct SettingsPage {
             Text(w[1]).fontColor(i < 2 || this.s.drawing !== DRAWS_GLIDE ? undefined : GREY)
               .accessibilityLevel('no')
           }
+          .margin({ right: 16 })
         }, (w: [string, string, string, string]) => w[0])
       }
     }
@@ -939,7 +953,7 @@ struct SettingsPage {
           optionIn(this.s.options, ABBREVIATIONS))
         this.optionRow({
           title: '辅助码',
-          summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键'
+          summary: '打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）'
         }, AUX_CODE, AUX_CODES, optionIn(this.s.options, AUX_CODE))
         if (optionIn(this.s.options, AUX_CODE) === AUX_IMPORTED) {
           Row() {

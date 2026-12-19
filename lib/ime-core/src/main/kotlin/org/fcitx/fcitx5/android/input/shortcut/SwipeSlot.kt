@@ -106,14 +106,18 @@ object SwipeSlotPreset {
 /**
  * The user's slots over [SwipeSlotPreset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value`
  * (`first`, `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by
- * `key.<way>.look<TAB>text`, and a text or such a command with its own label by `key.<way>.label<TAB>`…. A slot at its preset is not stored; a line that does not parse is skipped, never a crash.
+ * `key.<way>.look<TAB>text`, and a text or such a command with its own label by `key.<way>.label<TAB>`…. A slot at its preset is not stored; a line that does not parse is skipped, never a crash;
+ * a command this version does not know is kept as it is and read as the preset.
  */
 class SwipeSlots private constructor(
     val orientation: SwipeOrientation,
     private val table: Map<String, SwipeSlot>,
     /** One-time copies done ([COPIED] lines, which older builds skip); kept by every change. */
     val copied: Set<String> = emptySet(),
+    private val later: Map<String, Later> = emptyMap(),
 ) {
+    /** A later version's command as stored, till its way is set. */
+    private data class Later(val value: String, val asText: Boolean, val label: String?)
 
     fun resolve(key: String, up: Boolean): SwipeSlot = resolve(key, SwipeWay.of(up))
 
@@ -130,6 +134,9 @@ class SwipeSlots private constructor(
     /** Outlined on the settings page. */
     fun isSet(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in table }
 
+    /** A later version's command is kept on one of [key]'s ways. */
+    fun holdsLater(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in later }
+
     /** 首页单字 then reorders what one filters too. */
     val strokes: Boolean get() = table.values.any { it is SwipeSlot.Command && it.command.stroke != null }
 
@@ -141,13 +148,22 @@ class SwipeSlots private constructor(
     fun with(key: String, way: SwipeWay, slot: SwipeSlot): SwipeSlots {
         val t = LinkedHashMap(table)
         if (slot == SwipeSlotPreset.of(key, way, orientation)) t.remove(wayName(key, way)) else t[wayName(key, way)] = slot
-        return SwipeSlots(orientation, t, copied)
+        return SwipeSlots(orientation, t, copied, later - wayName(key, way))
+    }
+
+    /** [new]'s way as [from] has [old]'s set, a later version's command too; none over the user's. */
+    fun copiedWay(from: SwipeSlots, old: String, new: String, way: SwipeWay): SwipeSlots {
+        val to = wayName(new, way)
+        if (to in table || to in later) return this
+        if (from.isSet(old, way)) return with(new, way, from.resolve(old, way))
+        val kept = from.later[wayName(old, way)] ?: return this
+        return SwipeSlots(orientation, table, copied, later + (to to kept))
     }
 
     /** 恢复默认. */
     fun without(keys: Collection<String>): SwipeSlots {
         val names = keys.flatMap { k -> SwipeWay.entries.map { wayName(k, it) } }.toSet()
-        return SwipeSlots(orientation, table.filterKeys { it !in names }, copied)
+        return SwipeSlots(orientation, table.filterKeys { it !in names }, copied, later - names)
     }
 
     /** [up] null all four, as the board crate's `set_all`: 设为长按首选、设为空. */
@@ -174,21 +190,24 @@ class SwipeSlots private constructor(
         table.forEach { (name, slot) ->
             val key = name.substringBeforeLast('.')
             if (isFunction(key)) return@forEach
-            // left and right have no preset to flip with the orientation
-            swapped[when (SwipeWay.ofName(name)) {
-                SwipeWay.Up -> wayName(key, SwipeWay.Down)
-                SwipeWay.Down -> wayName(key, SwipeWay.Up)
-                else -> name
-            }] = slot
+            swapped[turned(name)] = slot
         }
-        return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied)) { s, (k, ways) ->
+        val turned = later.filterKeys { !isFunction(it.substringBeforeLast('.')) }.mapKeys { turned(it.key) }
+        return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied, turned)) { s, (k, ways) ->
             s.with(k, true, ways.second).with(k, false, ways.first)
         }
     }
 
+    // left and right have no preset to flip with the orientation
+    private fun turned(name: String) = when (SwipeWay.ofName(name)) {
+        SwipeWay.Up -> wayName(name.substringBeforeLast('.'), SwipeWay.Down)
+        SwipeWay.Down -> wayName(name.substringBeforeLast('.'), SwipeWay.Up)
+        else -> name
+    }
+
     fun applied(orientation: SwipeOrientation): SwipeSlots = SwipeSlots(orientation, emptyMap(), copied)
 
-    fun copied(name: String): SwipeSlots = SwipeSlots(orientation, table, copied + name)
+    fun copied(name: String): SwipeSlots = SwipeSlots(orientation, table, copied + name, later)
 
     fun serialize(): String = buildString {
         append(HEADER).append('\t').append(orientation.key)
@@ -200,10 +219,15 @@ class SwipeSlots private constructor(
             // apart from .look: a build that knows .look alone still draws the command's short name
             slot.label?.let { append('\n').append(name).append(LABEL).append('\t').append(KeyShortcuts.escape(it)) }
         }
+        later.forEach { (name, kept) ->
+            append('\n').append(name).append('\t').append(kept.value)
+            if (kept.asText) append('\n').append(name).append(LOOK).append('\t').append(AS_TEXT)
+            kept.label?.let { append('\n').append(name).append(LABEL).append('\t').append(KeyShortcuts.escape(it)) }
+        }
     }
 
     // the marks are no setting: a list reset is the default with them or without
-    override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table
+    override fun equals(other: Any?): Boolean = other is SwipeSlots && other.orientation == orientation && other.table == table && other.later == later
 
     override fun hashCode(): Int = orientation.hashCode() * 31 + table.hashCode()
 
@@ -252,6 +276,9 @@ class SwipeSlots private constructor(
             is SwipeSlot.Command -> slot.command.key
         }
 
+        /** What a later version may store where this one knows no such command. */
+        private val COMMAND_KEY = Regex("[a-z0-9_]+")
+
         private fun parseValue(value: String): SwipeSlot? = when {
             value == FIRST -> SwipeSlot.First
             value == NONE -> SwipeSlot.Empty
@@ -262,6 +289,11 @@ class SwipeSlots private constructor(
 
         private fun text(stored: String, variables: Boolean): SwipeSlot? =
             KeyShortcut.clip(KeyShortcuts.unescape(stored), KeyShortcut.MAX_TEXT).takeIf { it.isNotEmpty() }?.let { SwipeSlot.Text(it, variables) }
+
+        private fun slotLine(name: String, value: String, table: MutableMap<String, SwipeSlot>, later: MutableMap<String, String>) {
+            val slot = parseValue(value)
+            if (slot != null) table[name] = slot else if (COMMAND_KEY.matches(value)) later[name] = value
+        }
 
         /** The .look and .label lines onto their slots: a label is kept on a text, or on a command drawn as text, alone. */
         private fun applyLooksAndLabels(table: MutableMap<String, SwipeSlot>, asText: Set<String>, labels: Map<String, String>) {
@@ -279,6 +311,7 @@ class SwipeSlots private constructor(
         fun parse(text: String): SwipeSlots {
             var orientation = SwipeOrientation.FirstUp
             val table = LinkedHashMap<String, SwipeSlot>()
+            val later = LinkedHashMap<String, String>()
             val asText = HashSet<String>()
             val labels = HashMap<String, String>()
             val copied = LinkedHashSet<String>()
@@ -292,7 +325,7 @@ class SwipeSlots private constructor(
                     name == HEADER -> SwipeOrientation.ofKey(value)?.let { orientation = it }
                     name == COPIED && value.isNotEmpty() -> copied += value
                     name.startsWith(VERSION) -> return Default
-                    '/' in name && SwipeWay.ofName(name) != null -> parseValue(value)?.let { table[name] = it }
+                    '/' in name && SwipeWay.ofName(name) != null -> slotLine(name, value, table, later)
                     '/' in name && name.endsWith(LOOK) && value == AS_TEXT -> asText += name.removeSuffix(LOOK)
                     '/' in name && name.endsWith(LABEL) -> SwipeSlot.labelOf(KeyShortcuts.unescape(value))?.let { labels[name.removeSuffix(LABEL)] = it }
                 }
@@ -305,7 +338,9 @@ class SwipeSlots private constructor(
                 val way = SwipeWay.ofName(name)!!
                 slot != SwipeSlotPreset.of(key, way, orientation) && (way.vertical || !isFunction(key))
             }
-            return SwipeSlots(orientation, clean, copied)
+            // a way both known and not is this version's
+            val kept = later.filterKeys { it !in table }.mapValues { (name, value) -> Later(value, name in asText, labels[name]) }
+            return SwipeSlots(orientation, clean, copied, kept)
         }
     }
 }

@@ -14,6 +14,17 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 /** [mark]: its short name, drawn on a key where its slot is shown as text. */
 class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableRes val icon: Int, @StringRes val mark: Int) {
     companion object {
+        /** A group's heading in the commands' pickers. */
+        @StringRes
+        fun groupName(group: KeyCommand.Group): Int = when (group) {
+            KeyCommand.Group.Edit -> R.string.shortcut_group_edit
+            KeyCommand.Group.Cursor -> R.string.shortcut_group_cursor
+            KeyCommand.Group.Panel -> R.string.shortcut_group_panel
+            KeyCommand.Group.Keyboard -> R.string.shortcut_group_keyboard
+            KeyCommand.Group.Switch -> R.string.shortcut_group_switch
+            KeyCommand.Group.Stroke -> R.string.shortcut_group_stroke
+        }
+
         // a flat table, a branch per command, kept a `when` so a command added is a compile error here
         @Suppress("CyclomaticComplexMethod")
         fun of(command: KeyCommand): KeyShortcutLooks = when (command) {
@@ -35,7 +46,15 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.QuickInput -> KeyShortcutLooks(R.string.quick_phrases, R.drawable.ic_quick_phrase, R.string.shortcut_mark_quick_input)
             KeyCommand.Emoji -> KeyShortcutLooks(R.string.shortcut_emoji, R.drawable.ic_baseline_tag_faces_24, R.string.shortcut_mark_emoji)
             KeyCommand.Voice -> KeyShortcutLooks(R.string.shortcut_voice, R.drawable.ic_baseline_keyboard_voice_24, R.string.shortcut_mark_voice)
+            KeyCommand.Symbols -> KeyShortcutLooks(R.string.shortcut_symbols, R.drawable.ic_symbols, R.string.shortcut_mark_symbols)
+            KeyCommand.NumberPad -> KeyShortcutLooks(R.string.a11y_key_number_pad, R.drawable.ic_number_pad, R.string.shortcut_mark_number_pad)
+            KeyCommand.Chaizi -> KeyShortcutLooks(R.string.im_chaizi, R.drawable.ic_chaizi, R.string.shortcut_mark_chaizi)
             KeyCommand.TradSimp -> KeyShortcutLooks(R.string.shortcut_trad_simp, R.drawable.ic_fcitx_status_chttrans_trad, R.string.shortcut_mark_trad_simp)
+            KeyCommand.FullWidth -> KeyShortcutLooks(R.string.status_full_width, R.drawable.ic_fcitx_status_fullwidth_active, R.string.shortcut_mark_full_width)
+            KeyCommand.Punctuation -> KeyShortcutLooks(R.string.toolbar_punctuation, R.drawable.ic_fcitx_status_punc_active, R.string.shortcut_mark_punctuation)
+            KeyCommand.CandidateReading -> KeyShortcutLooks(R.string.im_candidate_reading, R.drawable.ic_candidate_reading, R.string.shortcut_mark_candidate_reading)
+            KeyCommand.Handwriting -> KeyShortcutLooks(R.string.handwriting, R.drawable.ic_handwriting, R.string.shortcut_mark_handwriting)
+            KeyCommand.Floating -> KeyShortcutLooks(R.string.floating_keyboard, R.drawable.ic_baseline_open_with_24, R.string.shortcut_mark_floating)
             KeyCommand.ChooseKeyboard -> KeyShortcutLooks(R.string.shortcut_choose_keyboard, R.drawable.ic_baseline_keyboard_24, R.string.shortcut_mark_choose_keyboard)
             KeyCommand.SwitchInputMethod -> KeyShortcutLooks(R.string.shortcut_switch_input_method, R.drawable.ic_baseline_language_24, R.string.shortcut_mark_switch_input_method)
             KeyCommand.ChooseInputMethod -> KeyShortcutLooks(R.string.shortcut_choose_input_method, R.drawable.ic_baseline_translate_24, R.string.shortcut_mark_choose_input_method)
@@ -46,6 +65,7 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.StrokePie -> KeyShortcutLooks(R.string.shortcut_stroke_p, R.drawable.ic_stroke_p, R.string.shortcut_mark_stroke_p)
             KeyCommand.StrokeDian -> KeyShortcutLooks(R.string.shortcut_stroke_n, R.drawable.ic_stroke_n, R.string.shortcut_mark_stroke_n)
             KeyCommand.StrokeZhe -> KeyShortcutLooks(R.string.shortcut_stroke_z, R.drawable.ic_stroke_z, R.string.shortcut_mark_stroke_z)
+            KeyCommand.Toolbar -> KeyShortcutLooks(R.string.shortcut_toolbar, R.drawable.ic_baseline_expand_more_24, R.string.shortcut_mark_toolbar)
         }
 
         // SwipeFates reads it off the main thread: a list swapped whole, at worst a map made twice

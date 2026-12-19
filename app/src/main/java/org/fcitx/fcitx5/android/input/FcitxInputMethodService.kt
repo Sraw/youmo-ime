@@ -17,6 +17,7 @@ import android.os.Build
 import android.os.Bundle
 import android.os.Looper
 import android.os.SystemClock
+import android.view.InputDevice
 import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
@@ -127,6 +128,7 @@ import org.fcitx.fcitx5.android.scene.engine.section
 import org.fcitx.fcitx5.android.utils.alpha
 import org.fcitx.fcitx5.android.utils.forceShowSelf
 import org.fcitx.fcitx5.android.utils.inputMethodManager
+import org.fcitx.fcitx5.android.utils.isClassNull
 import org.fcitx.fcitx5.android.utils.isTypeNull
 import org.fcitx.fcitx5.android.utils.monitorCursorAnchor
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
@@ -241,9 +243,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
+    // its views still count as shown (View.isShown)
+    private var windowHidden = false
+
     private val engineSayer = object : EngineNotices.Sayer {
-        override fun say(message: String, steady: Boolean) = this@FcitxInputMethodService.say(message, steady = steady, toast = false)
-        override fun say(message: String, steady: Boolean, ms: Long?) = this@FcitxInputMethodService.say(message, steady = steady, toast = false, ms = ms)
+        override fun say(message: String, steady: Boolean) = say(message, steady, null)
+        override fun say(message: String, steady: Boolean, ms: Long?) =
+            !windowHidden && this@FcitxInputMethodService.say(message, steady = steady, toast = false, ms = ms)
     }
 
     val inPasswordField get() = fieldPolicy.password
@@ -341,7 +347,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // the same field restarted (restartInput): a waiting commit is not judged by what a read finds there
         if (commitsField?.fieldIdentity() != attribute.fieldIdentity()) editingSession.commits.forget() else editingSession.commits.moved()
         commitsField = attribute
-        editingSession.commits.on = !sensitive && !CapabilityFlags.isPassword(attribute) && !attribute.isTypeNull()
+        // a terminal sends what it takes on and clears its buffer in the same call: it reads back as if dropped
+        editingSession.commits.on = !sensitive && !CapabilityFlags.isPassword(attribute) && !attribute.isClassNull()
     }
 
     val startedField: EditorInfo? get() = startedWith
@@ -371,6 +378,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private val prefs = AppPrefs.getInstance()
     private val autoPairs by prefs.keyboard.autoPairs
+    private val enterSends by prefs.keyboard.enterSends
     private val switchShortcuts by prefs.candidates.switchShortcuts
 
     private val contextMemory get() = editingSession.memory
@@ -439,7 +447,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     private fun endVoiceHold() {
-        inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.LEFT)
+        inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.REMADE)
     }
 
     private fun replaceCandidateView(theme: Theme): CandidatesView = SceneTrace.section("replaceCandidateView") {
@@ -833,6 +841,29 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     fun changedPastSession() = editingSession.commits.moved()
 
+    /** A terminal's connection has no menu (Termux's is a plain BaseInputConnection): there the clip is typed in. */
+    fun paste() {
+        if (currentInputEditorInfo?.isClassNull() != true) return performContextMenuAction(android.R.id.paste)
+        val clip = getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
+        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { pasteText(it) }
+    }
+
+    /** A terminal runs each line it is sent, and its own paste's bracketing is out of the keyboard's reach: lines stay out. */
+    fun pasteText(text: String): Boolean {
+        if (currentInputEditorInfo?.isClassNull() == true && text.any { it == '\n' || it == '\r' }) {
+            say(R.string.paste_lines_in_terminal)
+            return false
+        }
+        commitOverEngine(text)
+        return true
+    }
+
+    /** A terminal takes Ctrl+Z as stopping the program that runs: there 撤销 and 重做 only say so. */
+    fun undo(redo: Boolean) {
+        if (currentInputEditorInfo?.isClassNull() == true) return say(R.string.cannot_undo_here)
+        sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = redo)
+    }
+
     fun performContextMenuAction(id: Int) {
         fieldEditor.changing()
         editingSession.commits.moved()
@@ -840,7 +871,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputConnection?.performContextMenuAction(id)
     }
 
-    private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isTypeNull(), phone = phoneField)
+    // a terminal draws what it is sent: a cursor put between a pair's halves stays after them
+    private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isClassNull(), phone = phoneField)
 
     // read per commit and per Backspace repeat: cheaper than remaking the traits each time
     private var phoneField = false
@@ -863,10 +895,25 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         clearedText.edited()
         // a waiting commit is not read back after the editor's action (a chat's send clears the field)
         editingSession.commits.moved()
-        when (val action = RustEditing.onReturn(currentInputEditorInfo.toEditorTraits(packageName))) {
-            EditorKeyPolicy.ReturnAction.SendEnter -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
-            is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
-                currentInputConnection?.performEditorAction(action.actionId)
+        val info = currentInputEditorInfo
+        val traits = info.toEditorTraits(packageName)
+        when (val send = if (enterSends) RustEditing.returnSends(traits, info.packageName.orEmpty()) else null) {
+            is EditorKeyPolicy.ReturnSend.Action -> currentInputConnection?.performEditorAction(send.actionId)
+            EditorKeyPolicy.ReturnSend.Key -> sendKeyboardEnter()
+            null -> when (val action = RustEditing.onReturn(traits)) {
+                EditorKeyPolicy.ReturnAction.SendEnter -> sendDownUpKeyEvents(KeyEvent.KEYCODE_ENTER)
+                is EditorKeyPolicy.ReturnAction.PerformEditorAction ->
+                    currentInputConnection?.performEditorAction(action.actionId)
+            }
+        }
+    }
+
+    /** Return as a hardware keyboard's, not marked soft: apps that send only on a keyboard's Return tell the two apart by that flag. */
+    private fun sendKeyboardEnter() {
+        val ic = currentInputConnection ?: return
+        val t = SystemClock.uptimeMillis()
+        for (action in intArrayOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP)) {
+            sendKeyEvent(ic, action, KeyEvent.KEYCODE_ENTER, 0, t, flags = KeyEvent.FLAG_KEEP_TOUCH_MODE, source = InputDevice.SOURCE_KEYBOARD)
         }
     }
 
@@ -1101,9 +1148,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun sendKeyEvent(
         ic: InputConnection?, action: Int, code: Int, metaState: Int, downTime: Long, eventTime: Long = downTime,
         scancode: Int = ScancodeMapping.keyCodeToScancode(code),
+        flags: Int = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE,
+        source: Int = InputDevice.SOURCE_UNKNOWN,
     ) {
-        val flags = KeyEvent.FLAG_SOFT_KEYBOARD or KeyEvent.FLAG_KEEP_TOUCH_MODE
-        ic?.sendKeyEvent(KeyEvent(downTime, eventTime, action, code, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode, flags))
+        ic?.sendKeyEvent(KeyEvent(downTime, eventTime, action, code, 0, metaState, KeyCharacterMap.VIRTUAL_KEYBOARD, scancode, flags, source))
     }
 
     private fun sendDownKeyEvent(eventTime: Long, keyEventCode: Int, metaState: Int = 0) {
@@ -1243,11 +1291,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     override fun onWindowHidden() {
         super.onWindowHidden()
+        windowHidden = true
         inputViewShown.hidden()
     }
 
     override fun onWindowShown() {
         super.onWindowShown()
+        windowHidden = false
         // hideWindow tells the view GONE by hand and showWindow nothing back: the pet stopped for good
         inputView?.let { if (inputViewShown.shown(it.windowVisibility == View.VISIBLE)) it.dispatchWindowVisibilityChanged(View.VISIBLE) }
         highlightColor =
@@ -1726,8 +1776,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.updateComposingText(text) { it.toSpannedString(highlightColor) }
     }
 
+    // a terminal shows no composing text (Termux's buffer is sent only on a commit)
     val voiceComposes get() = !editingSession.hasComposingText && !inPasswordField &&
-        currentInputEditorInfo?.isTypeNull() == false
+        currentInputEditorInfo?.isClassNull() == false
 
     val voiceOwnsComposing get() = !editingSession.hasComposingText || editingSession.provisional
 

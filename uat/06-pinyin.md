@@ -22,6 +22,12 @@
 - **预期**：「我们」定下来，留在拼音行的最前面（拼音行是 `我们qu na li`，和 PY-42 的 `你hao` 一样，整句选完才进框，框里还是空的）；剩下的 `qunali` 还在打字状态，候选第一个是「去哪里」或类似的后半句。
 - **JVM**：`PinyinUatTest.theFirstHalfPickedTheRestStillOffered`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
+### PY-348 [P1] 第一个以外，读的拼音多的词在前
+- **前提**：B0。
+- **操作**：点 t i a n q i b c。
+- **预期**：第一个是整句（「天气不错」一类）；后面两个字的「天气」排在单字「天」前面。
+- **JVM**：`CandidatesReadOnUatTest.afterTheFirstLongerReadingsComeFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+
 ### PY-04 [P0] 点别的候选上屏那一个
 - **前提**：B0。
 - **操作**：点 s h i，点候选栏的第三个候选。
@@ -414,11 +420,58 @@
 - **预期**：开始拖以后（哪怕过了长按的时间才动）拼音行里的光标一格一格往前移，不弹出长按菜单，框里的光标不动；光标走到行的左边缘外时，这一行自动往右滚，光标一直看得见。用手指在拼音行上左右拖，也能滚动这一行。
 - **JVM**：`KeyboardUatTest.aSlowSpaceDragMovesThePinyinCursorAndTheRowFollowsIt`（空格慢拖（过了长按时间才动）发 ←、不弹长按、框里不动，拼音行随引擎的光标滚动，手指拖行也滚；光标在拼音里怎么走是引擎的（HostCasesUatTest））；设备上不跑。
 
-### PY-42 [P1] 已选的字前面放不了光标，退格把它退回拼音
+### PY-42 [P1] 点已选的字回去重选，退格撤销这次选择、不删字母
 - **前提**：B0。
-- **操作**：点 n i h a o，在候选里点单字「你」（拼音行变成 `你hao`）；点拼音行里的「你」；点 ⌫。
-- **预期**：点「你」后光标停在「你」后面；退格后「你」退回拼音，拼音行是 `n hao`（ni 的 i 被删了）。
-- **JVM**：`HostCasesUatTest.aCharacterTakenHasNoCursorBeforeItAndBackspaceGivesItBack`（点「你」光标停在它后面，退格得 n hao）；设备上不跑。
+- **操作**：点 n i h a o，在候选里点单字「你」（拼音行变成 `你hao`）；点拼音行里的「你」；点 ⌫；再点 ⌫。
+- **预期**：点「你」后光标停在「你」后面，候选第一个是「你」，后面是 ni 的别的字（泥、尼…）；第一次退格是撤销选择：拼音行是 `ni hao`，一个字母都没删，光标在 ni 后面；第二次退格才删字母，是 `n hao`。
+- **JVM**：`HostCasesUatTest.aCharacterTakenIsGoneBackToAndBackspaceTakesThePickBack`（点「你」光标停在它后面、第一个是你，退格得 ni hao，再退格 n hao）；core `pinyin_typing::cursor` 的 `the_cursor_stops_at_the_pieces_and_backspace_there_takes_the_pick_back`；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testCodeRowTapAndHold（点「你」回去、行变高、退格 `ni| hao`）。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness/aTapOnAPickGoesBackToItAndBackspaceTakesItBack（经 N-API 的 moveCursor，不经画面上的点）。
+
+### PY-349 [P1] 点已选的词换成一样长的：只换这个词，后面的不动
+- **前提**：B0。
+- **操作**：打 jintiantianqihenhao，点「今天」，再点「天气」（拼音行 `今天天气hen hao`）；点拼音行里的「今天」；点候选里另一个两个字的词（比如「金天」）；按空格。
+- **预期**：点「今天」后光标停在它后面，候选第一个是「今天」，后面是 jintian 的别的读法和更短的词（金、今…）；换了以后拼音行是 `金天天气hen hao`，「天气」和剩下的拼音都没动；空格上屏「金天天气…」。
+- **JVM**：`HostCasesUatTest.aPieceTappedIsSwappedForOneAsLongTheRestKept`（真数据）；core `pinyin_typing::cursor` 的 `one_as_long_picked_again_keeps_the_pieces_after_it`、`a_tap_on_a_piece_picked_lists_its_own_readings_the_one_picked_first`；设备上不跑。
+
+### PY-350 [P1] 点已选的词换成更短的：后面选好的退回拼音
+- **前提**：B0。
+- **操作**：打 jintiantianqihenhao，点「今天」「天气」；点拼音行里的「今天」；点单字「金」。
+- **预期**：拼音行是 `金tian tian qi hen hao`：「天气」退回拼音，接着从 tian 选。
+- **JVM**：`HostCasesUatTest.aShorterOneLeavesThePicksAfterItToReadAgain`（真数据）；core `a_shorter_one_leaves_the_keys_after_it_to_read`；设备上不跑。
+
+### PY-351 [P1] 光标在剩下的拼音最左边按 ⌫：撤销最后一次选择
+- **前提**：B0；实体键盘或空格左滑。
+- **操作**：打 jintiantianqi，点「今天」；按 Home（或在空格上向左滑到拼音最左边）；按 ⌫；再按 ⌫。
+- **预期**：Home 后光标在「今天」后面；第一次 ⌫ 拼音行是 `jin tian tian qi`（今天退回拼音，没删字母）；第二次才删字母。
+- **JVM**：`HostCasesUatTest.backspaceRightAfterThePicksTakesTheLastBackNoLetterGone`（真数据）；core `backspace_at_the_pinyins_start_takes_the_last_pick_back`、`backspace_on_a_piece_gone_back_to_takes_it_and_those_after_it_back`；设备上不跑。
+
+### PY-352 [P2] 空格左滑过拼音最左边，一个个回到已选的词；九键、双拼一样
+- **前提**：B0；另试 B0-九键、B0-双拼（小鹤）。
+- **操作**：打 nihaozaijian，点「你好」「再」；在空格上慢慢向左滑，再向右滑回来。九键打 64426 点「你」，点拼音行里的「你」，按 ⌫。小鹤打 nihc 点「拟」或「你」，点它。
+- **预期**：左滑先到 jian 的最左边，再滑一格回到「再」（候选换成 zai 的），再一格回到「你好」，到头停住；右滑依次回来，回到 jian 里面就是平常的光标。九键退格后是 `ni hao`（不删数字）；双拼点回去候选是 ni 的。
+- **JVM**：core `pinyin_typing::cursor` 的 `steps_go_back_a_piece_at_a_time_and_forth_again`、`the_nine_keys_go_back_to_a_piece_too`、`shuangpin_goes_back_to_a_piece_by_its_keys`、`a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_dropped`；设备上不跑。
+
+### PY-353 [P2] 笔画筛选选出的词，回去撤销时用掉的笔画也回来
+- **前提**：B0；**在键上划** 选 **笔画筛选**，**笔画筛选方式**「逐字」。
+- **操作**：打 duanzhangshi，画 丿 丿，点「段长」；点拼音行里的「段长」；按 ⌫。
+- **预期**：拼音行回到 `duan zhang shi 丿丿`，两笔都在。
+- **JVM**：core `runtime::partial_picks` 的 `a_pick_gone_back_to_and_taken_back_returns_what_it_used`；设备上不跑。
+
+### PY-354 [P1] 点编码行放大，光标回到末尾恢复
+- **前提**：B0。
+- **操作**：打 nihaozaijian；点拼音行中间（hao 和 zai 之间）；接着打 m；点候选第一个；再打 nihao，点拼音行中间，按 End（或空格右滑到底），再打 a。另在深色主题、系统大字体下各点一次。
+- **预期**：点了以后这一行马上变高、字变大（行高约 44dp，字约 1.6 倍），候选栏和键盘整体往上让出地方，不盖键；光标在中间打字时一直大着；选词上屏、或光标回到末尾再打字，恢复原来的高度；深色主题下颜色照主题；系统大字体不影响这一行（字号固定）。iPhone 上候选栏一起变高；鸿蒙的键盘不变高，这一行向上长、盖住 App 底下一点（盖住的地方点了归键盘）。拼音长得一行放不下时，开头省略、结尾留着，点行尾光标落在拼音末尾附近（三个平台都是）。
+- **JVM**：`CodeRowEditTest.aTapGrowsTheRowWhichStaysSoTillTheCursorIsAtTheEnd`（Robolectric）；`youmo-board` `code_row` 的 `the_row_grows_when_touched_and_stays_so_while_the_cursor_is_amid_the_code`。
+- **设备**：手工看（截图 `dev/shots/reselect/`）。
+
+### PY-355 [P1] 长按编码行左右滑：光标跟手，上方放大镜
+- **前提**：B0；按键振动开着。
+- **操作**：打 nihaozaijian；长按拼音行，不松手左右慢慢滑；松手。再点「你好」后长按滑过「你好」。开着读屏时试一次。
+- **预期**：长按后行放大，手指上方（iPhone、鸿蒙多半盖在候选栏上：键盘窗口上方放不下）出现圆角小窗，放大显示光标两边各 4 个字，光标是强调色的竖线；手指每跨过一个字母光标走一格、轻振一下（振动关着时不振）；小窗跟着手指左右走，不出键盘左右边；松手小窗消失、光标留在松手处，行仍是放大的。滑过已选的词时进入回去重选（候选换成那个词的）。读屏时这一行照旧读出，移光标用空格滑动或方向键。
+- **JVM**：`CodeRowEditTest.aFingerHeldMovesTheCursorStepByStepUnderAMagnifierGoneAsItLifts`（Robolectric）；`code_row` 的 `the_magnifier_shows_a_few_each_side_of_the_cursor`、`the_magnifier_goes_above_the_row_where_there_is_room_and_else_below_it`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testCodeRowTapAndHold（长按从头滑到尾，放大镜 ` hao|`，松手收起；不经 UIKit 的手势识别）；`testLongCodeRow`（长拼音开头省略，点行尾落在末尾附近；读屏激活不动光标）。
+- **设备**：手工看（截图 `dev/shots/reselect/`）。
 
 ### PY-43 [P1] 笔画查字里改笔画
 - **前提**：B0。
@@ -1084,11 +1137,11 @@
 - **设备**：脚本（点 形 前后各截一张图看它的样子）。
 - **iOS、鸿蒙**：形 的样子手工看，同上（iOS `CandidateBar.swift`、鸿蒙 `CandidateBar.ets` 同一套颜色）。
 
-### PY-341 [P2] 九键、乱序17 没有 形；18 键上键上哪个字母都算
+### PY-341 [P2] 九键没有 形；18 键上键上哪个字母都算
 - **前提**：B0；辅助码选「自然码」。
 - **操作**：拼音 **键盘** 选九键，打 9436（zhen），看 ⌄ 左边；换 18 键打 zhen，点 **形**，点 18 键上 j 所在的键（jk）。
-- **预期**：九键上没有 **形**。18 键上有；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。双拼选乱序17 时也没有 **形**。
-- **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（九键）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_14_and_18_keys_but_not_the_nine_nor_luan17`、`an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all`（cargo test）。
+- **预期**：九键上没有 **形**。18 键上有；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。乱序17 见 SP-95。
+- **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（九键）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_14_and_18_keys_and_luan17s_but_not_the_nine`、`an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all`（cargo test）。
 - **设备**：脚本（九键、18 键）。
 
 ### PY-313 [P2] 拼音 14 键：UI 键的音节条列出 U I，逐个定字母打出 ing

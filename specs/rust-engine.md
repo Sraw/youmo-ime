@@ -19,9 +19,49 @@ What stays on each platform:
   loads; their results reach the engine as a payload. The microphone, silero and the polish tagger too, run by each
   platform's executor of `youmo-voice`'s ops, and the UI's state (`VoiceCardStatus`, `VoiceTap` and the rest).
 - **In Kotlin on Android, though the crates have it too**: `input/`'s gestures and key policy where no door
-  carries them, `lib/keyboard-scene` for the popups and thumbnails, the handwriting features (`InkFeatures`),
-  `FunHints` (ADPF) and `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
+  carries them, `lib/keyboard-scene` for the popups and thumbnails,
+  `FunEngine`'s cores, the merged dictionaries' upkeep (`PinyinDictManager`), the settings'
   files. ime-core's `engine/` and `host/` hold only the plain values that pass through the doors, and these.
+- **HarmonyOS's voice** asks for QoS `USER_INTERACTIVE` (`VoiceBusy`, `voice_user_waits`) on the talk's and the
+  load's threads, Fun's thread and its pool around each call (`fa_on_threads`), and onnxruntime's pool threads as
+  they start (`YoumoSherpaOnThreadStart`), with no hint session nor cores picked; each goes back to the default when
+  its work ends (onnxruntime's pool only with its models), so an idle keyboard holds no big core. A level that does
+  not take (the emulator) changes nothing. On a Mate X8 the keyboard process's threads at their default, or at
+  `USER_INITIATED`, ran on the small cores: a long talk's text 9.9 s after the lift against the App's 0.7 s, its
+  model loaded in 7–9 s; on four threads with every voice thread at `USER_INTERACTIVE`, 0.6 s and 0.8 s, as the
+  App's. One thread so raised is what ships and is still to be measured there (the 测速版's 新 row). Every model
+  there runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`), where Android's recognizers
+  have three and its tagger and handwriting two: in the App one, two and four threads took 0.7, 1.2 and 0.7 s, and
+  one has no helper threads to wake or keep raised, so it costs the least power; a helper thread starts with no QoS,
+  which only itself can set. The last talk's `qos` is the loading thread's, read as the models were loaded. Fun-ASR's calibration is kept by that count too, so what three
+  threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
+  `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
+  Android's `voice talk:` is in every build; a talk's length and its stop to the text are ArkTS's `voice: spoke`.
+  For a phone with no hdc the same is on the voice settings page, to screenshot: the last talk (ffi-ohos
+  `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time, cores and
+  clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data group,
+  `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
+  4 threads, then on 2 and 3 whose helpers ask for the QoS too, through `YoumoSherpaOnThreadStart` and
+  `fa_on_threads`; in the App and, asked by a common event, in the keyboard).
+  A process holds a talk's models or 测速's, never both (`voice_room::Room`): a measurement waits till the kept ones are
+  torn down, which its asking brings about; a talk's begin stops it, the microphone open at once and the models loaded
+  when the one under way is out, which an enhanced decode is within moments (`fa_abort`, also past 15 s) and the rest of
+  a run in seconds, its load being the one part nothing cuts short. That wait is not the recognizer's time
+  (`VoiceEvent::Waiting` till `Placed`, pushed by HarmonyOS alone): the 15 s give-up and the enhanced voice's release
+  count from the room being the talk's; a room not had 120 s after the stop is given up as no model. The page asks every
+  two seconds while it waits, and the keyboard stops between runs once that is silent or the keyboard is hidden
+  (`SpeedDesk`).
+- **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
+  as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
+  recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
+  stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
+  `BACKLOG`. The field left before any of it could be typed, a voice heard (`VoiceQuiet::voice`): nothing typed,
+  `FieldLeft`, said above the next field's keyboard within 5 minutes (`EngineNotices.toldUntilSeen(keptMs =)`;
+  HarmonyOS's `Typing.tellAtNext`, which keeps no other word). Android's views made anew over the same field
+  (`InputEnd.REMADE`) end the talk too and say only that it was not typed.
+  HarmonyOS ends the talk at the next field's `inputStart` too (within a window no `inputStop` comes), and says the same
+  where the text came to a field already gone (Home closes the field's connection and tells nothing: the insert fails), or only
+  the layer showed it, the field taking no preview.
 
 ## The boundary
 
@@ -186,7 +226,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    turn, rewritten, taken back), in contexts, under other ink weights, alternatives and beams, held characters, the
    user's words (their readings and counts, blocked, imported only, merged, coarse), blocks met before and after
    the search is forgotten; each sentence's text, score bits and words with their readings, and where the decode
-   started anew. `ink.tsv` holds `InkFeatures` to it: rasters, images and paths of made-up ink, thinning, planes,
+   started anew. `ink.tsv`, recorded from the Kotlin features before they went, holds `features.rs` to them: rasters, images and paths of made-up ink, thinning, planes,
    resampling, and `Math.atan2` and `Math.hypot` on edge and random values. `recognizer.tsv`
   : made-up scores of the two models (ties, infinities, NaN, some missing) as the characters
    `InkRecognizer` reads from them, in order with their score bits. Learning's backups (`parity/learn-backup/`): long-press menus' rows, ops and reasons over every tier, then typing with automatic
@@ -376,7 +416,7 @@ per line.
   (`recognizer`, a character from the scores of two models the platform runs; `HandwritingDecoder` over the
   recognizers' readings, the user's readings through `UserWords::reading`;
   `HandwritingSession`, the readings coming in as the Ink action's, and `InkOver`, handwriting over another
-  session's keys; `session_dump`; `features`, `InkFeatures`' raster, planes and path, with fdlibm's `atan2` and
+  session's keys; `session_dump`; `features`, the raster, planes and path the recognizer reads, with fdlibm's `atan2` and
   `hypot` ported, as the JVM's `Math` computes them; whether bionic's agree is not yet measured), `learn` (`learn.log`'s records and bytes, `LearnState`, `ImportedWords`, `LearnClock` with its calendar, `LearnLog` with its
   fold; the habits sessions read and learn by: `LogHabits`, `HabitRanker`, `CommitRows`, `KeyedRows`, `LastWord`,
   `Simplifier`, whose GB2312 set `tools/Gb2312.java` writes; `control`: `LearningControl`, `LogRewrites`, `LearningOp`, `LearningMenu`,

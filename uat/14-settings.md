@@ -1843,7 +1843,7 @@
 ### ST-290 [P1] iOS：按键页和工具栏按钮
 - **前提**：B0，iOS。
 - **操作**：设置 → **按键**；把 **长按延迟** 改成 **长**；点 **工具栏按钮**，打开 **快速输入**；回到试打字框，点栏左边的 ›；再回 **工具栏按钮** 点 **恢复默认**。
-- **预期**：按键页有 工具栏按钮、键面（按键时弹出显示字符、中文键盘字母大小写）、长按和滑动（长按延迟、上滑、下滑）、空格和语言键（滑动空格移动光标）；工具栏按钮页列出剪贴板、快速输入、分隔线（以下一直显示在栏的右边）、表情、隐藏键盘，能拖动排序；打开快速输入后栏上有 **快速输入**；恢复默认后它又关上。
+- **预期**：按键页有 工具栏按钮、键面（按键时弹出显示字符、中文键盘字母大小写）、长按和滑动（长按延迟、上滑、下滑）、空格和语言键（滑动空格移动光标）；工具栏按钮页列出剪贴板、快速输入、「右侧固定（一直显示）」、表情、隐藏键盘，能拖动排序；打开快速输入后栏上有 **快速输入**；恢复默认后它又关上。
 - **iOS**：`ios/tools/sim-test.sh` 的 testToolbarPage。
 
 ### ST-291 [P1] iOS：声音与振动、剪贴板与表情、在键上划
@@ -1920,3 +1920,10 @@
 - **预期**：A、B：都弹「您想导入这个资源包吗？」，确定后打开 **资源包** 页，那一行显示正在导入和进度，结束后结果框说「…vN 已经导入过，没有变化」（或「已导入 vN」）。C：打开 **备份与恢复** 页，弹出和「从备份恢复」选了它一样的确认框。D：照旧问「您想导入这个词库吗？」。E：提示「不是能导入的文件」，什么都不问。设备上不做、只在 JVM 上断言的：地址里没有名字、内容也不是资源包或备份的同样提示「不是能导入的文件」；第一个条目不对的 `.youmopack`、`.youmobackup` 按名字交给资源包、备份的导入，由它说哪里不对；上次恢复还没做完时打开备份，只打开 **备份与恢复** 页，不重启。
 - **JVM**：`DictionaryIntentFilterTest.aNamelessContentUriOfNoKnownTypeIsOpenedToo`（没有名字、`application/octet-stream` 的 `content:` 地址也给应用）、`OpenedFilesUatTest.aPackOpenedFromAFileManagerIsAskedAboutAndImportedOnThePacksPage`、`OpenedFilesUatTest.aBackupOpenedFromAFileManagerOpensTheBackupPageWithIt`、`OpenedFilesUatTest.aWordListOpenedIsStillAskedAboutAsADictionary`、`OpenedFilesUatTest.aFileOfNoImportsNameIsSaidNotToBeImportable`、`OpenedFilesUatTest.aBackupOpenedWhileARestoreIsPendingOnlyOpensTheBackupPage`。
 - **设备**：模拟器上手工跑（A、C、D 要点文件管理器，B、E 照上面的命令）。
+
+### ST-390 [P2] 主题制作网页：空格上显示输入法名、自己写的字、图标或不显示
+- **不在 0.7.x 跑**：0.8.0 起有这一项；只在电脑浏览器上手工跑（导入 App 那一步在模拟器或真机上）。
+- **前提**：电脑浏览器打开 `web/theme-maker/build/index.html`（`./gradlew :lib:keyboard-scene:youmoEngine` 后跑 `node web/theme-maker/tools/assemble.mjs --engine` 组装出来，或用 Pages 站点上的制作页），从一个内置主题新建。
+- **操作**：打开 **字和图标** 页，**哪部分** 选「主字」，**范围** 先留「全部键」看一眼，再选「空格」；**空格上显示** 选「自己写的字」，把字改成 `空格 · 幽默`，点别处；再选「图标」，图标选 `language`；再选「不显示」；再把 **输入法** 选「英文」，**空格上显示** 选「自己写的字」写 `你好`；打开 **源码** 看样式，再回 **字和图标**。最后 **文件 › 保存 .theme**，在 App 的 **外观 → 主题 → 新增主题 → 导入主题文件** 导入并选用，在测试页拼音、英文下各看空格。
+- **预期**：范围是「全部键」时没有 **空格上显示**，只有一行灰字「空格上显示什么（输入法名、自己写的字、图标或不显示）：范围选「空格」再改。」；选「空格」后它在最上面，默认「不设（输入法名）」。改字后预览的空格上马上是「空格 · 幽默」，源码里是 `<style select="key.space label" space-content="text(空格 · 幽默)"/>`；选图标后空格上画地球图标；选「不显示」后空格上什么字都没有；最后一步源码里多一条 `@im=english key.space label` 的样式，回到 **字和图标** 时 **空格上显示** 仍是「自己写的字」「你好」。写进括号或超过 32 个字时提示「空格上的字…」，不改。导入 App 后英文键盘的空格上是「你好」，拼音的空格照第一条样式（「不显示」那一步之后是空的）。
+- **JVM**：没有；表单的值和引擎读出、画出的一样由 `web/theme-maker/test/maker.test.mjs`（`node --test`，「空格上显示」三条）查，表单在浏览器里由 `panels-smoke.mjs` 跑过。

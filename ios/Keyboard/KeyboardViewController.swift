@@ -21,6 +21,7 @@ final class KeyboardViewController: UIInputViewController {
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
+        reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
         hush: { [weak self] in self?.notices.hush() }, finish: { [weak self] in self?.finish() },
         quickInput: { [weak self] in self?.quickInput() },
@@ -663,6 +664,13 @@ final class KeyboardViewController: UIInputViewController {
         keys.layoutsChanged()
         panels.fieldStarted(password: t.password)
         tell(started: true)
+    }
+
+    private func reread() {
+        Typing.shared.settingsChanged()
+        sizing?.read()
+        // predictions of before it go
+        drop()
     }
 
     private var unkeptSaid = false

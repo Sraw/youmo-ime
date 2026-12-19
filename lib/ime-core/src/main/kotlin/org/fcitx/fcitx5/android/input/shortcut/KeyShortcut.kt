@@ -35,9 +35,9 @@ sealed interface KeyShortcut {
     }
 }
 
-/** By the stored [key], never renamed (a line with an unknown key is skipped and dropped on the next save); offered in this order. */
+/** By the stored [key], never renamed (0.7.3 skips a line with an unknown key and drops it on its next save); offered in this order. */
 enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = null) {
-    SelectAll("select_all", Group.Edit),
+    SelectAll("select_all", Group.Cursor),
     Copy("copy", Group.Edit),
     Cut("cut", Group.Edit),
     Paste("paste", Group.Edit),
@@ -45,38 +45,56 @@ enum class KeyCommand(val key: String, val group: Group, val stroke: Char? = nul
     Redo("redo", Group.Edit),
     Clear("clear", Group.Edit),
     Restore("restore", Group.Edit),
-    FieldStart("field_start", Group.Edit),
-    FieldEnd("field_end", Group.Edit),
+    FieldStart("field_start", Group.Cursor),
+    FieldEnd("field_end", Group.Cursor),
 
     /** To the field's edge as [FieldStart] and [FieldEnd] go, selecting. */
-    SelectToStart("select_to_start", Group.Edit),
-    SelectToEnd("select_to_end", Group.Edit),
+    SelectToStart("select_to_start", Group.Cursor),
+    SelectToEnd("select_to_end", Group.Cursor),
     EditMenu("edit_menu", Group.Edit),
 
     /** Only by a swipe, selecting as the finger moves sideways; run any other way, nothing. */
-    SwipeSelect("swipe_select", Group.Edit),
+    SwipeSelect("swipe_select", Group.Cursor),
     Clipboard("clipboard", Group.Panel),
     QuickInput("quick_input", Group.Panel),
     Emoji("emoji", Group.Panel),
     Voice("voice", Group.Panel),
+    Symbols("symbols", Group.Panel),
+    NumberPad("number_pad", Group.Panel),
+
+    /** 拆字, as a long press's U. */
+    Chaizi("chaizi", Group.Panel),
+
+    /* This and the two after it are the toolbar's, as [Handwriting] and [Floating] are: one action, one icon. */
     TradSimp("trad_simp", Group.Switch),
-    ChooseKeyboard("choose_keyboard", Group.Switch),
+    FullWidth("full_width", Group.Switch),
+    Punctuation("punctuation", Group.Switch),
+
+    /** 候选词注音 off, and back on in the style it last had. */
+    CandidateReading("candidate_reading", Group.Switch),
+    Handwriting("handwriting", Group.Switch),
+    Floating("floating", Group.Keyboard),
+    ChooseKeyboard("choose_keyboard", Group.Keyboard),
 
     /** As 🌐's tap. */
-    SwitchInputMethod("switch_input_method", Group.Switch),
+    SwitchInputMethod("switch_input_method", Group.Keyboard),
 
     /** By a swipe, a menu of the input methods; run any other way, as 🌐's long press. */
-    ChooseInputMethod("choose_input_method", Group.Switch),
-    HideKeyboard("hide_keyboard", Group.Switch),
+    ChooseInputMethod("choose_input_method", Group.Keyboard),
+    HideKeyboard("hide_keyboard", Group.Keyboard),
 
     /* A stroke for 笔画筛选, as one drawn on the keys; nothing where the input method filters by none. Fixed: never the stroke wanted next. */
     StrokeHeng("stroke_h", Group.Stroke, 'h'),
     StrokeShu("stroke_s", Group.Stroke, 's'),
     StrokePie("stroke_p", Group.Stroke, 'p'),
     StrokeDian("stroke_n", Group.Stroke, 'n'),
-    StrokeZhe("stroke_z", Group.Stroke, 'z');
+    StrokeZhe("stroke_z", Group.Stroke, 'z'),
 
-    enum class Group { Edit, Panel, Switch, Stroke }
+    /** The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar. */
+    Toolbar("toolbar", Group.Keyboard);
+
+    /** The board crate's `shortcut::Group`: what a command is, listed under it in this order; [key] its door's. */
+    enum class Group(val key: String) { Edit("edit"), Cursor("cursor"), Panel("panel"), Keyboard("keyboard"), Switch("switch"), Stroke("stroke") }
 
     /** Not run in a password, which the editor will not give. */
     val readsField: Boolean get() = this == Copy || this == Cut

@@ -2,15 +2,22 @@
 // samples to the Rust talk (libyoumo_ohos.so's Voice), and what the talk says to do done on the field, the layer over
 // the keys and the notice bar.
 import { audio } from '@kit.AudioKit';
-import { deviceInfo } from '@kit.BasicServicesKit';
+import { deviceInfo, power, thermal } from '@kit.BasicServicesKit';
 import { fileIo as fs, statfs } from '@kit.CoreFileKit';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import BuildProfile from 'BuildProfile';
-import { Voice, voiceImport, VoiceImported, voicePackState, voiceStamp, voiceSweep, VoiceTalk, VoiceTurn } from 'libyoumo_ohos.so';
+import {
+  Voice, voiceCpu, voiceFieldLeft, voiceImport, VoiceImported, voicePackState, voiceSpeedStop, voiceStamp, voiceSweep, VoiceTalk,
+  VoiceTurn
+} from 'libyoumo_ohos.so';
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
+import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
+import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
+import { SpeedDesk } from '../common/VoiceSpeed';
+import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
 import { Typing, VoiceHooks } from './Typing';
 
 const DOMAIN = 0x5970;
@@ -32,12 +39,14 @@ const NO_ENGINE = '语音模型载入失败';
 const HINT = '点这里或麦克风 结束';
 const HOLD_HINT = '松开 上屏 · 上滑 取消';
 const HOLD_CANCEL = '松开手指，取消输入';
+// past the frame that takes the layer away: the power service and the data group may be slow to answer
+const LAST_AFTER_MS = 100;
 // VoiceHoldOverlay's CANCEL_SHARE: sliding up this much of the keys' height drops what was said
 export const CANCEL_SHARE = 0.25;
 
 /** The layer over the keys while a talk is on. */
 @ObservedV2
-export class VoiceShown {
+export class VoiceShown implements HeldShown {
   @Trace on: boolean = false;
   @Trace status: string = '';
   @Trace heard: string = '';
@@ -63,10 +72,27 @@ class VoiceInput {
   private ready: boolean = false;
   // 语音写法's generation whose failure to read was told
   private unreadTold: number = -1;
+  private held: VoiceHeld = new VoiceHeld();
+  // the talk's times for the last talk's numbers (VoiceLast): its start, 0 with none on; what ended it and when, 0 not
+  // yet; the last text typed after that, 0 for none; and whether any was typed at all
+  private beganAt: number = 0;
+  private stoppedAt: number = 0;
+  private endedBy: TalkEnd = '停下';
+  private typedAt: number = 0;
+  private typed: boolean = false;
+  // what the field shows of the talk as a preview stays in it when it goes
+  private composed: boolean = false;
+  // recognized, but its field gone by then
+  private lost: boolean = false;
+  private leaving: boolean = false;
+  // the field went before the talk ended
+  private left: boolean = false;
+  private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
   tap(): void {
     if (this.voice?.talking()) {
+      this.tapped('点停');
       this.voice.press('mic');
       return;
     }
@@ -75,7 +101,23 @@ class VoiceInput {
 
   /** The layer over the keys tapped; once a held space is let go, a press that cuts the tail short. */
   mask(): void {
+    this.tapped('点停');
     this.voice?.press(this.voice.holding() ? 'again' : 'mask');
+  }
+
+  // a tap that ends a tapped talk: a held one is the finger's on the space
+  private tapped(by: TalkEnd): void {
+    if (!this.holding()) {
+      this.stopping(by);
+    }
+  }
+
+  // the talk on stops listening: from here what follows is counted
+  private stopping(by: TalkEnd): void {
+    if (this.beganAt > 0 && this.stoppedAt === 0) {
+      this.stoppedAt = Date.now();
+      this.endedBy = by;
+    }
   }
 
   /** At a field's start: another pack, or none, in place lets go of the models kept for the old one (PackWatch). */
@@ -134,7 +176,13 @@ class VoiceInput {
   lift(cancelled: boolean): void {
     this.voice?.press(cancelled ? 'dropped' : 'lift');
     if (!(this.voice?.talking() ?? false)) {
+      this.stopping('取消');
       this.ended('');
+      return;
+    }
+    if (!cancelled) {
+      this.stopping('松手');
+      this.held.lift(VOICE_SHOWN);
     }
   }
 
@@ -150,10 +198,15 @@ class VoiceInput {
     this.voice?.taken(gone ? 'gone' : 'away');
   }
 
-  /** The field started again, or changed, during a talk: [same] the one it began in, [owns] its preview still the talk's. */
-  fieldChanged(same: boolean, owns: boolean): void {
+  /** The field started again ([started]), or changed, during a talk: [same] the one it began in, [owns] its preview
+   *  still the talk's. */
+  fieldChanged(same: boolean, owns: boolean, started: boolean): void {
     if (this.voice?.talking()) {
       this.voice.field(same, Typing.inPassword(), owns);
+      // another field of the same window starts with no inputStop of the last
+      if (started && !same) {
+        this.inputEnded();
+      }
     }
   }
 
@@ -164,13 +217,20 @@ class VoiceInput {
   /** Another of the bar's buttons, the candidates: they act as usual and the talk types what it has. */
   outside(): void {
     if (this.voice?.talking()) {
+      this.tapped('停下');
       this.voice.press('outside');
     }
   }
 
   /** The keyboard hidden, the field kept. */
   hidden(): void {
+    const root = Typing.voiceRoot();
+    if (root !== undefined && this.desk.hidden()) {
+      voiceSpeedStop();
+      tellSpeed(root, this.desk.answer());
+    }
     if (this.voice?.talking()) {
+      this.stopping('停下');
       this.voice.press('hidden');
     }
   }
@@ -182,18 +242,63 @@ class VoiceInput {
     if (voice === undefined || !voice.talking()) {
       return;
     }
+    this.stopping('停下');
     let dropped = false;
+    this.leaving = true;
+    this.left = true;
     for (const t of voice.leave(Typing.voiceEngine())) {
       if (t.kind === 'dropped') {
         dropped = true;
+        this.left = false;
       } else {
         this.apply(t);
       }
     }
     Typing.voiceLeave(!dropped);
+    if (this.lost) {
+      this.lost = false;
+      this.left = false;
+      Typing.tellAtNext(voiceFieldLeft());
+    }
     if (!voice.talking()) {
       this.ended('');
     }
+    this.leaving = false;
+  }
+
+  /** The voice settings page asks for 测速 numbered [run], again and again while it waits; '' for none. */
+  speed(run: string): void {
+    const root = Typing.voiceRoot();
+    const resources = Typing.resourcesOf();
+    if (root === undefined || resources === undefined) {
+      return;
+    }
+    const act = this.desk.asked(run, Date.now(), this.talking());
+    if (act.stop) {
+      voiceSpeedStop();
+      this.voice?.letGo();
+    }
+    if (act.busy.length > 0) {
+      tellSpeed(root, { run: run, done: [], failed: '', busy: act.busy });
+    }
+    if (act.measure) {
+      this.measure(resources, root);
+    }
+  }
+
+  private async measure(resources: resourceManager.ResourceManager, root: string): Promise<void> {
+    tellSpeed(root, this.desk.answer());
+    let failed = '';
+    try {
+      await speedHere(resources, root, () => this.desk.goesOn(Date.now()), (done) => {
+        this.desk.measured(done);
+        tellSpeed(root, this.desk.answer());
+      });
+    } catch (e) {
+      failed = (e as Error).message;
+    }
+    this.desk.over(failed);
+    tellSpeed(root, this.desk.answer());
   }
 
   private made(): Voice | undefined {
@@ -274,10 +379,18 @@ class VoiceInput {
     }
     const hooks: VoiceHooks = {
       field: '',
-      restarted: (same: boolean, owns: boolean) => this.fieldChanged(same, owns),
+      restarted: (same: boolean, owns: boolean, started: boolean) => this.fieldChanged(same, owns, started),
       taken: (gone: boolean) => this.taken(gone)
     };
     Typing.voiceBegan(hooks);
+    this.held.began(hold > 0);
+    this.beganAt = Date.now();
+    this.stoppedAt = 0;
+    this.typedAt = 0;
+    this.typed = false;
+    this.composed = false;
+    this.lost = false;
+    this.left = false;
     const note = voice.note();
     if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
       this.unreadTold = settings.voiceWritingGen;
@@ -296,6 +409,10 @@ class VoiceInput {
       voice.clip(clip);
     } else {
       this.listen(voice);
+    }
+    // the talk's begin stopped the measuring itself
+    if (this.desk.talk()) {
+      tellSpeed(root, this.desk.answer());
     }
   }
 
@@ -441,7 +558,8 @@ class VoiceInput {
     }
   }
 
-  // the layer gone and the microphone closed, [said] on the notice bar
+  // the layer gone and the microphone closed, [said] on the notice bar; of what a hidden keyboard cannot say only the
+  // field left is kept for the next
   private ended(said: string): void {
     this.closeMicrophone();
     VOICE_SHOWN.on = false;
@@ -449,32 +567,98 @@ class VoiceInput {
     // a dropped talk ends with no turn of its own for the preview, which would stay and be typed with the next one
     Typing.voiceCommit('');
     Typing.voiceEnded();
-    if (said.length > 0) {
-      Typing.tell(said);
+    const fieldLeft = voiceFieldLeft();
+    // a field that takes no preview keeps nothing of what only the layer showed
+    const unkept = this.left && VOICE_SHOWN.heard.length > 0 && !this.typed && !this.composed;
+    const told = this.lost || unkept ? fieldLeft : said;
+    this.lost = false;
+    this.left = false;
+    if (told.length > 0 && !this.leaving && Typing.shown.showing) {
+      Typing.tell(told);
+    } else if (told === fieldLeft) {
+      Typing.tellAtNext(told);
+    }
+    this.tellLast();
+  }
+
+  // the talk ended: its numbers to the log and, for the voice settings page, the data group
+  private tellLast(): void {
+    if (this.beganAt === 0) {
+      return;
+    }
+    this.stopping('停下');
+    const spoke = this.stoppedAt - this.beganAt;
+    // all of it in before the stop, as a tapped talk's settles while it is said: at once
+    const toText = this.typedAt > 0 ? this.typedAt - this.stoppedAt : this.typed ? 0 : -1;
+    hilog.info(DOMAIN, TAG, 'voice: spoke %{public}d ms, the stop to the text %{public}d ms', spoke, toText);
+    const lines = [voiceLastLine(new Date(), spoke, toText, this.endedBy, voiceCpu()), this.voice?.talked(toText) ?? ''];
+    this.beganAt = 0;
+    const root = Typing.voiceRoot();
+    if (root !== undefined) {
+      setTimeout(() => writeLast(root, lines), LAST_AFTER_MS);
+    }
+  }
+
+  // [text] of the talk's to type, and whether the field took it
+  private took(text: string, taken: boolean): void {
+    if (text.length > 0 && !taken) {
+      this.lost = !this.typed && !this.composed;
+    } else if (text.length > 0) {
+      this.lost = false;
+      this.typed = true;
+      this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
     }
   }
 
   private apply(t: VoiceTurn): void {
     if (t.kind === 'status') {
-      // the held talk's hint stays till the lift
-      if (!(this.voice?.holding() ?? false)) {
-        VOICE_SHOWN.status = t.text;
-      }
+      this.held.status(VOICE_SHOWN, t.text);
     } else if (t.kind === 'show') {
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {
-      VOICE_SHOWN.level = t.level;
+      this.held.level(VOICE_SHOWN, t.level);
     } else if (t.kind === 'compose') {
-      Typing.voiceCompose(t.text, t.composing);
+      this.took(t.text, Typing.voiceCompose(t.text, t.composing));
+      // leaving, the preview is the old field's already
+      if (!this.leaving) {
+        this.composed = Typing.voiceShows();
+      }
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
-      Typing.voiceCommit(t.text);
+      this.took(t.text, Typing.voiceCommit(t.text));
     } else if (t.kind === 'stopMic') {
+      // the talk's own stop: the quiet, a call, a recognizing that cannot keep up
+      this.stopping('停下');
       this.closeMicrophone();
     } else if (t.kind === 'end') {
       this.ended(t.text);
     }
   }
+}
+
+function writeLast(root: string, lines: string[]): void {
+  try {
+    const f = fs.openSync(`${root}/${VOICE_LAST}`, fs.OpenMode.CREATE | fs.OpenMode.WRITE_ONLY | fs.OpenMode.TRUNC);
+    try {
+      fs.writeSync(f.fd, lines.concat([phoneNow()]).filter((l: string) => l.length > 0).join('\n'));
+    } finally {
+      fs.closeSync(f);
+    }
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'voice last: %{public}s', (e as Error).message);
+  }
+}
+
+function phoneNow(): string {
+  let mode = -1;
+  let heat = -1;
+  try {
+    mode = power.getPowerMode();
+    heat = thermal.getLevel();
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'power: %{public}s', JSON.stringify(e));
+  }
+  return phoneLine(mode, heat);
 }
 
 function basicMode(): boolean {

@@ -5,7 +5,7 @@
 //! to the same file, so the same taps are the same codes (whose candidates the engine's golden files hold).
 
 use youmo_board::im_keyboards::Layout;
-use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
+use youmo_board::letter_board::{Face, LetterBoard, Now, Sent, chaizi_key, chaizi_pick};
 use youmo_scene::layout::model::{Fragment, Layout as KeysLayout};
 use youmo_scene::layout::reader;
 use youmo_scene::parsed::Parsed;
@@ -290,4 +290,43 @@ fn the_nine_keys_type_the_users_letters_and_a_key_left_with_none_its_digit() {
     p.set_nine_letters(&none);
     assert_eq!(p.press(face, None, Now { time: 0, ..Now::default() }), Some(Sent::Key('2')));
     assert_eq!(NineKeyLetters::parse("abc,def"), *NineKeyLetters::standard(), "not eight keys: a phone's");
+}
+
+#[test]
+fn the_chaizi_command_types_what_opens_it_on_each_keyboard() {
+    use youmo_engine::runtime::{im, keyboard as codes};
+    let key = |name, kind| chaizi_key(name, kind, false, true);
+    assert_eq!(key(im::PINYIN, Layout::Text), Some('u' as i32), "full pinyin's u, strokes after it too");
+    for kind in [Layout::Text, Layout::Shuangpin17] {
+        assert_eq!(key(im::SHUANGPIN, kind), Some('U' as i32));
+    }
+    let grouped = [
+        (im::PINYIN, Layout::Pinyin14),
+        (im::PINYIN, Layout::Pinyin18),
+        (im::PINYIN, Layout::PinyinNine),
+        (im::SHUANGPIN, Layout::Shuangpin14),
+        (im::SHUANGPIN, Layout::Shuangpin18),
+        (im::SHUANGPIN, Layout::ShuangpinNine),
+    ];
+    for (name, kind) in grouped {
+        let Some(Sent::Key(picked)) = board(kind, false, 0).picked('U', Now::default()) else { panic!("{kind:?}") };
+        assert_eq!(key(name, kind), Some(picked as i32), "as a long press's U");
+        assert_eq!(codes::chaizi_im(key(name, kind).unwrap()), name);
+        assert_eq!(chaizi_key(name, kind, false, false), None, "turned off in the settings");
+    }
+    assert_eq!(chaizi_key(im::PINYIN, Layout::Text, false, false), None);
+    assert_eq!(chaizi_pick(im::PINYIN, "Text", true), Some("u"));
+    assert_eq!(chaizi_pick(im::SHUANGPIN, "Shuangpin17", true), Some("U"));
+    assert_eq!(chaizi_pick(im::PINYIN, "PinyinNine", true), Some("U"));
+    assert_eq!(chaizi_pick(im::WUBI, "Text", true), None);
+    for (name, kind) in [
+        (im::PINYIN, Layout::ZhuyinNine),
+        (im::PINYIN, Layout::ZhuyinFull),
+        (im::ENGLISH, Layout::Text),
+        (im::ENGLISH, Layout::EnglishNine),
+        (im::WUBI, Layout::Text),
+        (im::STROKE, Layout::Stroke),
+    ] {
+        assert_eq!(key(name, kind), None, "{name} {kind:?}");
+    }
 }

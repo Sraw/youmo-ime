@@ -34,7 +34,7 @@ object AppUtil {
 
     /** MainActivity is exported, and some routes name any file: only routes [launchMainToDest] sends are opened from an intent. */
     fun isLaunchRoute(route: SettingsRoute) = when (route) {
-        SettingsRoute.Keys, SettingsRoute.InputMethodList, SettingsRoute.Theme, SettingsRoute.Packs,
+        SettingsRoute.Keys, SettingsRoute.InputMethodList, SettingsRoute.Theme, SettingsRoute.Packs, SettingsRoute.ToolbarButtons,
         is SettingsRoute.InputMethodConfig, is SettingsRoute.QuickPhrase -> true
         is SettingsRoute.ScrollList -> ScrollDefaults.of(route.id) != null
         else -> false
@@ -46,6 +46,10 @@ object AppUtil {
 
     fun launchMainToKeyboard(context: Context) =
         launchMainToDest(context, SettingsRoute.Keys)
+
+    /** From a toolbar button's long press. */
+    fun launchMainToToolbar(context: Context) =
+        launchMainToDest(context, SettingsRoute.ToolbarButtons)
 
     fun launchMainToInputMethodList(context: Context) =
         launchMainToDest(context, SettingsRoute.InputMethodList)
@@ -61,7 +65,13 @@ object AppUtil {
         launchMainToDest(context, SettingsRoute.InputMethodConfig(displayName, uniqueName))
 
     /** Too-long content is refused here (false): megabyte clips would not fit the Intent (TransactionTooLargeException). */
-    fun launchQuickPhraseEditor(context: Context, entry: QuickPhraseEntry? = null, content: String = "", key: String = ""): Boolean {
+    fun launchQuickPhraseEditor(
+        context: Context,
+        entry: QuickPhraseEntry? = null,
+        content: String = "",
+        key: String = "",
+        folder: String = "",
+    ): Boolean {
         val text = entry?.content ?: content
         if (text.length > QuickPhraseBook.MAX_CONTENT) {
             context.toast(context.getString(R.string.quick_phrase_too_long_to_save, QuickPhraseBook.MAX_CONTENT))
@@ -75,7 +85,7 @@ object AppUtil {
                 content = text,
                 existing = entry != null,
                 note = entry?.note.orEmpty(),
-                folder = entry?.folder.orEmpty(),
+                folder = entry?.folder ?: folder,
             ),
         )
         return true

@@ -18,7 +18,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi.Levels.Level
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.input.address.AddressLists
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesMode
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesOrientation
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
@@ -132,14 +132,21 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** What tapping, double-tapping and swiping the theme's pet, wherever it stands, run ([PetActionStore]); not `hidden`, as [keyLists]. */
         val petActions = string(PET_ACTIONS, PetActionStore.HEADER)
 
+        /** The style 候选词注音 had as its quick command turned it off, which that turns back on. */
+        val lastCandidateReading = string("candidate_reading_last", "")
+
         /** Where the user dragged the pet ([PetSpotStore]), whatever the theme; not `hidden`, as [keyLists]. */
         val petSpots = string(PET_SPOTS, PetSpotStore.HEADER)
 
         /**
-         * The bar's buttons, their order and which show (ToolbarConfig.serialize; empty, as
-         * never set, is the bar as it always was): set on its own page from the 按键 page.
+         * The bar's buttons, their order, which show and which are pinned at either side (the board crate's
+         * `ToolbarConfig`; empty, as never set, is the bar as it always was): set on its own page from the 按键 page,
+         * and by a long press on a button.
          */
         val toolbarButtons = string("toolbar_buttons", "")
+
+        /** The menu key at the bar's start; off, the toolbar opens by a swipe across the bar or a command. */
+        val toolbarExpandButton = bool("toolbar_expand_button", true)
 
         /** Whether [offerHandwriting] ran: its first look at [toolbarButtons], once. */
         val toolbarHandwritingLooked = bool("toolbar_handwriting_looked", false)
@@ -522,6 +529,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** Shown on the shared page too: every input method types a bracket or a quote. */
         val autoPairs = bool(AUTO_PAIRS, true)
 
+        /** Shown on the shared page: Return sends in a chat whose Return types a new line (RustEditing.returnSends). */
+        val enterSends = bool(ENTER_SENDS, false)
+
         /** Shown on the shared page too: a sum is typed in any input method. */
         val calculationReplacesSum = bool(CALCULATION_REPLACES_SUM, false)
 
@@ -872,6 +882,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 internal.keySwipes,
                 // the bar is there before the first unlock too
                 internal.toolbarButtons,
+                internal.toolbarExpandButton,
                 // the nine keys' and the number pad's column, there before the first unlock too
                 internal.scrollLists,
                 // the pet stands there before the first unlock too
@@ -1087,25 +1098,26 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
     /**
      * The toolbar's 手写 shown first at the bar's right, where the user arranged the bar ([Internal.toolbarButtons]
-     * stored); one never arranged has it so already (ToolbarConfig.DEFAULT).
+     * stored); one never arranged has it so already (the crate's default).
      */
     fun pinHandwriting() {
         val stored = internal.toolbarButtons.getValue()
         if (stored.isEmpty()) return
-        internal.toolbarButtons.setValue(ToolbarConfig.parse(stored).withHandwritingPinned().serialize())
+        // the library's code panicked: left as it is rather than a crash at every start
+        runCatching { RustBarRules.withHandwritingPinned(stored) }.onSuccess(internal.toolbarButtons::setValue)
     }
 
     /**
      * The toolbar's 手写 shown at the bar's right after 表情 where the user arranged the bar before it was there to
-     * choose (ToolbarConfig.handwritingNeverOffered): at every start, a 0.6.0 backup restored too; one the user took
+     * choose (RustBarRules.handwritingNeverOffered): at every start, a 0.6.0 backup restored too; one the user took
      * off since is left so.
      */
     private fun offerHandwriting() {
         val stored = internal.toolbarButtons.getValue()
         val firstLook = !internal.toolbarHandwritingLooked.getValue()
-        if (ToolbarConfig.handwritingNeverOffered(stored, firstLook)) {
-            internal.toolbarButtons.setValue(ToolbarConfig.parse(stored).withHandwritingOffered().serialize())
-        }
+        // unanswered (no library, or its code panicked), the first look is kept for a start that has it
+        val never = runCatching { RustBarRules.handwritingNeverOffered(stored, firstLook) }.getOrNull() ?: return
+        if (never) internal.toolbarButtons.setValue(RustBarRules.withHandwritingOffered(stored))
         if (firstLook) internal.toolbarHandwritingLooked.setValue(true)
     }
 
@@ -1197,6 +1209,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         private const val OLD_KEY_HANDWRITING = "Handwriting"
 
         const val AUTO_PAIRS = "auto_pairs"
+        const val ENTER_SENDS = "enter_sends"
         const val CALCULATION_REPLACES_SUM = "calculation_replaces_sum"
         const val DOUBLE_SPACE = "double_space"
         const val HANDWRITING_PAUSE = "handwriting_pause"
