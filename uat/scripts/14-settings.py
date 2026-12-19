@@ -4821,6 +4821,7 @@ def _title(d):
 def st380(d):
     d._home()
     d._back_home()
+    titles = _layout_texts(d.hdc.layout())
     ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "pack-state",
                                     "open-settings")}
     d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
@@ -4829,11 +4830,10 @@ def st380(d):
     d.shot("full", "首页往下：资源包（文字包、语音包）和设置一行")
     missing = [i for i, n in ids.items() if not n]
     check(not missing, f"首页上没有 {missing}")
+    check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
     pack = d._text("pack-state", "读文字包状态")
     check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
     check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
-    titles = _layout_texts(d.hdc.layout())
-    check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
     return f"三步都在、打了勾；{pack}"
 
 
@@ -4978,6 +4978,7 @@ def st387(d):
     d.shot("full", "展开：通用输入，开关不贴在屏幕最右")
     x2 = int(re.findall(r"-?\d+", card["bounds"])[2]) if card else w
     check(x2 < w * 0.93, f"「在键上划」的选项在 {x2}/{w}，贴到最右了")
+    d._back_home()
     d.open_field("text")
     time.sleep(2)
     d.shot("full", "展开：键盘")

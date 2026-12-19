@@ -9,7 +9,7 @@ import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   ADDED, BLOCKED, LEARNED, ListsRead, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
 } from '../common/Words';
-import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
+import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -300,6 +300,7 @@ struct WordListPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

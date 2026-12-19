@@ -11,7 +11,7 @@ import {
 } from '../common/Phrases';
 import { readWhole } from '../common/Files';
 import { SettingsStore, Writer } from '../common/Settings';
-import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
+import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -242,6 +242,7 @@ struct CustomPhrasesPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

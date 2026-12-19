@@ -10,7 +10,7 @@ import {
 } from '../common/QuickPhrases';
 import { readWhole } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
+import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -435,6 +435,7 @@ struct QuickPhrasesPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

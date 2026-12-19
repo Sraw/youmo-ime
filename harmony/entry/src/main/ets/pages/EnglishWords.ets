@@ -6,7 +6,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import { EnglishRow, englishDetail, englishFound, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WordOp, WORDS_ASKED }
   from '../common/Words';
-import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, PageBar, RED } from '../common/Look';
+import { BLUE, DANGER_FILL, EmptyState, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -198,6 +198,7 @@ struct EnglishWordsPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

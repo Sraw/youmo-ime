@@ -2,7 +2,7 @@
 import { util } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Credit, CreditSection, creditsOf, paragraphs } from '../common/Credits';
-import { BLUE, GREY, INSETS, PageBar } from '../common/Look';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -116,6 +116,7 @@ struct Licenses {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       .backgroundColor($r('sys.color.background_primary'))
     }

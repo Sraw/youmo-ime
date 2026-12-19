@@ -2706,10 +2706,10 @@ class HarmonyDriver(Driver):
         None: the home alone"""
         self._back_home()
         self._tap_node("open-settings")
-        if page in HARMONY_SETTING_HOME:
-            self._tap_node(f"settings-{page}")
-        elif page:
-            self._tap_node(f"settings-cat-{page}")
+        if page:
+            row = f"settings-{page}" if page in HARMONY_SETTING_HOME else f"settings-cat-{page}"
+            self._scroll_to(row)
+            self._tap_node(row)
         time.sleep(0.6)
 
     def app_page(self, row):
@@ -2719,15 +2719,17 @@ class HarmonyDriver(Driver):
         self._scroll_to(f"settings-{row}")
         self._tap_node(f"settings-{row}")
 
-    def _scroll_to(self, id):
-        """the page scrolled until id is well on the screen, not under its bottom edge or the gesture bar"""
+    def _scroll_to(self, id, back=False):
+        """the page scrolled until id is well on the screen, not under its bottom edge or the gesture bar; back: towards
+        the page's top"""
         for _ in range(12):
             layout = self.hdc.layout()
             node = self._node(id, layout)
             bottom = int(re.findall(r"-?\d+", layout.get("attributes", {}).get("bounds", "[0,0][0,2400]"))[3]) or 2400
             if node and 0 < _middle(node["bounds"])[1] < bottom * 0.85:
                 return
-            self.hdc.sh(f"uitest uiInput swipe 600 {bottom * 3 // 4} 600 {bottom * 2 // 5} 2000")
+            ends = (bottom * 2 // 5, bottom * 3 // 4) if back else (bottom * 3 // 4, bottom * 2 // 5)
+            self.hdc.sh(f"uitest uiInput swipe 600 {ends[0]} 600 {ends[1]} 2000")
             time.sleep(0.6)
 
     def hard_settings(self, **chosen):
@@ -3108,7 +3110,21 @@ class HarmonyDriver(Driver):
         return self._text("gate-title", "读键盘上的提示页")
 
     def pack_state(self):
-        return self._text("pack-state", "读首页上文字包的状态")
+        """the home page's line of the text pack; the keyboard put away and the page scrolled when it is under them"""
+        self._need("读首页上文字包的状态")
+        if self._node("pack-state"):
+            return self._text("pack-state", "读首页上文字包的状态")
+        up = self._node("keyboard") or self._node("gate")
+        if up:
+            self.hdc.sh("uitest uiInput keyEvent Back")
+            time.sleep(0.6)
+        self._scroll_to("pack-state")
+        state = self._text("pack-state", "读首页上文字包的状态")
+        # the case goes on typing: the keyboard back as it was
+        if up:
+            self._scroll_to(HARMONY_FIELDS["text"], back=True)
+            self._refocus()
+        return state
 
     def _set_methods(self, want):
         """the app's 输入法 page to list want, in order"""

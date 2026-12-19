@@ -6,7 +6,7 @@ import {
   addressesRemembered, addressSuffixEntry, addressSuffixes, addressSuffixesDefault, forgetAddresses, RememberedAddress
 } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, LINE, PageBar, RED, SOFT } from '../common/Look';
+import { BLUE, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -320,6 +320,7 @@ struct AddressesPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

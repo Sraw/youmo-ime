@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { MarkPlace, markPlaces } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, SWIPE_WAYS, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, LINE, PICKED, PageBar, SOFT } from '../common/Look';
+import { BLUE, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, SOFT } from '../common/Look';
 
 const NAMES: Record<string, string> = {
   'TopRight': '右上', 'BottomRight': '右下', 'TopLeft': '左上', 'BottomLeft': '左下', 'Top': '顶部', 'Bottom': '底部',
@@ -149,6 +149,7 @@ struct SwipeMarkPlacesPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

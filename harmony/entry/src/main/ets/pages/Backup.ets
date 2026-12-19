@@ -9,7 +9,7 @@ import {
   abandonAsk, abandonedText, busyText, confirmText, failedText, lacksText, notExportedText, skippedText, undoAsk, undoSummary
 } from '../common/BackupTexts';
 import { BACKUP_IN, BACKUP_OUT, KEPT_ZIP, MAX_FILE, ReadBackup, Restores } from '../common/Restores';
-import { GREY, INSETS, PageBar } from '../common/Look';
+import { GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
 
 const HEARTBEAT_MS = 60000;
 const EXPORT = 'backup-export';
@@ -350,7 +350,8 @@ struct Backup {
       .alignContent(Alignment.TopStart)
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       .backgroundColor($r('sys.color.background_primary'))
-    .layoutWeight(1)
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
     }
     .width('100%')
     .height('100%')

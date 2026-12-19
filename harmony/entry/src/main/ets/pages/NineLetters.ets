@@ -3,7 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { nineLetters, nineLettersEdited, nineLettersMissing, nineLettersStandard } from 'libyoumo_ohos.so';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, PageBar, RED, SOFT } from '../common/Look';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, SOFT } from '../common/Look';
 
 const KEY = 't9_letters';
 const ROWS: string[] = ['123', '456', '789'];
@@ -181,6 +181,7 @@ struct NineLettersPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')

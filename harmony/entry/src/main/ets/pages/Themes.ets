@@ -18,7 +18,7 @@ import { nextId } from '../common/WordFiles';
 import { LayoutPreview, LayoutThumbnail } from '../ime/scene/LayoutPreview';
 import { IconData, NoAssets, PaintAssets } from '../ime/scene/ScenePainter';
 import { ThemeFiles } from '../ime/scene/ThemeFiles';
-import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED } from '../common/Look';
+import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -578,6 +578,7 @@ struct ThemesPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
       .backgroundColor($r('sys.color.background_primary'))
     }

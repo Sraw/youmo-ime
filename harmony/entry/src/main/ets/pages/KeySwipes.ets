@@ -25,7 +25,7 @@ import {
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
-import { BLUE, FAINT, GREY, INSETS, LINE, PICKED, PageBar, RED, SOFT, TEXT } from '../common/Look';
+import { BLUE, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, SOFT, TEXT } from '../common/Look';
 
 // the canvas' ring takes a CSS colour, not a resource: the system's emphasis blue
 const RING = '#0A59F7';
@@ -1845,6 +1845,7 @@ struct KeySwipesPage {
       }
       .width('100%')
       .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
       .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
