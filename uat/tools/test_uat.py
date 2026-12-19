@@ -2194,6 +2194,17 @@ class HarmonyDriverTest(unittest.TestCase):
         hdc = FakeHdc(layouts or [_harmony_layout()], log)
         return uat.HarmonyDriver("127.0.0.1:5557", hdc=hdc), hdc
 
+    def test_the_permission_a_page_asks_for_is_refused_by_the_last_button(self):
+        buttons = [{"attributes": {"id": f"permission_dialog_vertical_button_{i}", "bounds": f"[0,{t}][100,{t + 50}]"}}
+                   for i, t in ((0, 100), (1, 200), (2, 300))]
+        with mock.patch.object(uat.time, "sleep"):
+            d, hdc = self.driver([{"children": buttons}])
+            d._refuse_permission()
+            self.assertEqual([(50, 325)], hdc.clicks())
+            d, hdc = self.driver()
+            d._refuse_permission()
+            self.assertEqual([], hdc.clicks())
+
     def test_typing_taps_each_keys_middle_where_the_keyboard_canvas_is(self):
         d, hdc = self.driver()
         d.type("ni ")

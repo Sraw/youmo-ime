@@ -11,7 +11,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
-import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, SHUANGPIN, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
+import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
@@ -35,7 +35,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { applied, beforeCommand, beforeGlide, beforeMove, dropTyped, fieldAmong, FieldRead, FieldSides, GestureDoors, mayChange, ReplyWrites,
   typedText, withCursor, FieldAround } from './FieldWord';
 import { Ink } from './Ink';
-import { keypadKey, oneCharacter } from './KeyRules';
+import { keypadKey, oneCharacter, semicolonKey } from './KeyRules';
 import { InkSwitch, WrittenFor } from './InkRules';
 import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
@@ -2766,11 +2766,11 @@ export class Typing {
     return name === plain && typesAsIs(name) && !Typing.readsAsKey(name);
   }
 
-  // InputMethodCatalog.readsAsKey: 双拼's ;, pinyin's ' while typing; a table's or the strokes' keys are not known
-  // here, so while typing there only the address keys' marks are surely no code
+  // InputMethodCatalog.readsAsKey: a 双拼 scheme's own ; (微软's), pinyin's ' while typing; a table's or the strokes' keys
+  // are not known here, so while typing there only the address keys' marks are surely no code
   private static readsAsKey(c: string): boolean {
     const im = Typing.methods.current();
-    if (im === SHUANGPIN && c === ';') {
+    if (c === ';' && semicolonKey(im, Typing.shown.scheme)) {
       return true;
     }
     if (!Typing.composing()) {

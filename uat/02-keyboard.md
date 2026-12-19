@@ -1235,6 +1235,6 @@
 
 ### KB-387 [P1] 鸿蒙：网址、邮箱框里拼音打到一半，数字和符号键原样上屏
 - **前提**：B0，鸿蒙；输入测试台。
-- **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。
-- **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 PendingInputPolicy.typesAsIs）。普通框不变，是「你好——」。（以前只有 `/ @ . *` 这样做。）
-- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre。
+- **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。再到邮箱框：双拼（小鹤）打 nihc，点 `;`；方案改成微软，打 x，点 `;`。
+- **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 PendingInputPolicy.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes。

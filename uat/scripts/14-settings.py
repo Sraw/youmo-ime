@@ -3769,18 +3769,17 @@ def st275(d):
         time.sleep(0.6)
 
     d._home()
-    d._open_settings("about")
-    for _ in range(20):
-        if d._node("settings-about"):
-            break
-        swipe()
-    d._tap_node("settings-about")
+    d.settings_page("about")
+    d._scroll_to("about-licenses")
     d._tap_node("about-licenses")
     d._await("licenses", "开源软件许可页", 10)
-    chaizi = "拆字数据：开放词典《汉语拆字字典》kfcd/chaizi，本项目给部件注音"
+    # credits.json's line, whose end says what this version made of it
+    head = "拆字数据：开放词典《汉语拆字字典》kfcd/chaizi"
+    chaizi = ""
     seen, opened = [], False
     for _ in range(40):
         seen += (now := texts())
+        chaizi = next((t for t in now if t.startswith(head)), chaizi)
         if chaizi in now and not opened:
             d._click(*_middle(_layout_text(d.hdc.layout(), chaizi)["bounds"]))
             d._await("licence-text", "许可全文", 10)
@@ -3795,7 +3794,7 @@ def st275(d):
         swipe()
     missing = [w for w in ("emoji-test.txt", "cnchar", "Make Me a Hanzi", "microsoft/onnxruntime:", "napi-ohos:", "Rust 标准库")
                if not any(w in t for t in seen)]
-    check(opened and not missing, f"没有列出 {missing or chaizi}")
+    check(opened and not missing, f"没有列出 {missing or head}")
     return f"列表到底，共 {len(set(seen))} 行字；拆字数据的许可全文打得开"
 
 
@@ -3828,14 +3827,9 @@ def st336(d):
         return out
 
     d._home()
-    d._open_settings("about")
-    for _ in range(20):
-        if d._node("settings-about"):
-            break
-        d.hdc.sh("uitest uiInput swipe 600 2000 600 900 2000")
-        time.sleep(0.6)
-    d._tap_node("settings-about")
+    d.settings_page("about")
     d._await("about-privacy", "关于页的隐私政策", 10)
+    d._scroll_to("about-privacy")
     d._tap_node("about-privacy")
     end, other = time.time() + 15, set()
     while time.time() < end:
@@ -3844,8 +3838,9 @@ def st336(d):
             break
         time.sleep(1)
     check(other, "点隐私政策没有打开别的应用")
+    # the browser goes back through its own pages first: GitHub's adds entries as it loads
     after = []
-    for _ in range(4):
+    for _ in range(12):
         d.hdc.sh("uitest uiInput keyEvent Back")
         time.sleep(1.5)
         layout = d.hdc.layout()
@@ -3977,7 +3972,7 @@ def st313(d):
     d.back_to_field()
     d.switch("auto-backup", True)
     check(any("还没用键盘打过字" in t for t in before), f"开键盘前：{before}")
-    check("还没有备份" in after and any(t.startswith("键盘 ") and t.endswith("列的") for t in after), f"开过键盘后：{after}")
+    check("还没有备份" in after and any(re.fullmatch(r".+ 更新", t) for t in after), f"开过键盘后：{after}")
     check(revert.get("enabled") == "false", f"没恢复过时「退回恢复前」enabled={revert.get('enabled')}")
     check(off.get("checked") == "false", f"关掉后自动备份 {off.get('checked')}")
     return "自动备份默认开、能关；开过键盘后学习备份页写着键盘列的时间和还没有备份，退回恢复前是灰的"
@@ -4038,8 +4033,8 @@ def st315(d):
     check("youmo" in listed and "不再自动改" in listed, f"加了 youmo 后：{listed}")
     check(any("「you mo」只能是字母" in t for t in listed), f"you mo 没说为什么没加：{listed}")
     check(restore is not None, "加的词没有「恢复自动改」")
-    check("youmo" not in after and "还没有词" in after, f"忘掉后：{after}")
-    return "英文词库加了 youmo（不再自动改，能恢复自动改），you mo 说只能是字母；忘掉后还没有词"
+    check("youmo" not in after and "还没有英文词" in after, f"忘掉后：{after}")
+    return "英文词库加了 youmo（不再自动改，能恢复自动改），you mo 说只能是字母；忘掉后写还没有英文词"
 
 
 @case("ST-316", base="B0-五笔", mutates="learn", platforms="harmony", needs="harmony:鸿蒙的恢复码表顺序")
@@ -4099,10 +4094,10 @@ def _swipes_page(d):
     _harmony_await_text(d, "按键字符和快捷键", "没进按键字符和快捷键页")
 
 
-def _swipes_reach(d, id):
+def _swipes_reach(d, id, up=False):
     """the node of id scrolled into the page's (or the form's) scroll: they are longer than the screen, and after a fill
     the keyboard covers the screen's lower half, where a swipe would slide a key; the layout still has nodes under it,
-    the scroll's bounds end where the keyboard begins"""
+    the scroll's bounds end where the keyboard begins; what is scrolled off its top is in no layout: up: id is there"""
     for _ in range(12):
         layout = d.hdc.layout()
         node = _layout_nodes(layout, id).get(id)
@@ -4110,7 +4105,7 @@ def _swipes_reach(d, id):
         box = next((a["bounds"] for k, a in _layout_nodes(layout, "swipes-scroll").items() if k == "swipes-scroll"),
                    "[0,150][0,2400]")
         top, bottom = (int(v) for v in re.findall(r"-?\d+", box)[1::2])
-        y = _middle(node["bounds"])[1] if node else bottom
+        y = _middle(node["bounds"])[1] if node else top if up else bottom
         if node and top < y < bottom - 60:
             return node
         a, b = (bottom - 60, top + 60) if y >= bottom - 60 else (top + 60, bottom - 60)
@@ -4181,7 +4176,7 @@ def st319(d):
     _swipes_tap(d, "swipes-key-full/e")
     picked = _harmony_await_text(d, "已选 1 个", "多选点了 e 没写已选 1 个")
     d._tap_node("swipes-set-empty")
-    _harmony_tap_text(d, "两个都", "设为空选两个都")
+    _harmony_tap_text(d, "全部", "设为空选全部")
     d._tap_node("swipes-done")
     d._tap_node("swipes-presets")
     _harmony_tap_text(d, "上滑长按首选，下滑快捷键", "选预设")
@@ -4202,6 +4197,8 @@ def st320(d):
     _swipes_tap(d, "swipes-add")
     _harmony_tap_text(d, "★", "选 ★")
     _swipes_tap(d, "swipes-make-first")
+    # the add field, reached for the fill, has scrolled the card's head off the top
+    _swipes_reach(d, "swipes-card-press", up=True)
     summary = _harmony_await_text(d, "首选 ★", "设为首选后长按菜单没写首选 ★")
     d._tap_node("swipes-key-ok")
     time.sleep(1)

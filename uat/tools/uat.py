@@ -2794,6 +2794,15 @@ class HarmonyDriver(Driver):
         self._open_settings(row)
         self._scroll_to(f"settings-{row}")
         self._tap_node(f"settings-{row}")
+        self._refuse_permission()
+
+    def _refuse_permission(self):
+        """the system's dialog for a permission the page just opened asks for (剪贴板 asks to read the pasteboard where the
+        HAP declares it) refused: it covers the page, and Back does not shut it"""
+        buttons = _layout_nodes(self.hdc.layout(), "permission_dialog_vertical_button_")
+        if buttons:
+            self._click(*_middle(buttons[max(buttons)]["bounds"]))
+            time.sleep(0.8)
 
     def _scroll_to(self, id, back=False):
         """the page scrolled until id is well on the screen, not under its bottom edge or the gesture bar; back: towards

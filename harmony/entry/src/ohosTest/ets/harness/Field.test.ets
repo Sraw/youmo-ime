@@ -149,6 +149,43 @@ export default function fieldHarnessTest() {
         h.close();
         expect(texts).assertEqual('zhang_san3|a?q=ni1|你好——');
       }));
+    // 双拼's ; is a letter only where the scheme types a final on it (微软, SemicolonKey); 小鹤's ; is a mark like _
+    // @Uat("KB-387")
+    it('addressFieldsSemicolonByScheme', 0, async () => harnessCase('FieldHarness/addressFieldsSemicolonByScheme',
+      async () => {
+        const methods = new Map<string, preferences.ValueType>([
+          ['input_methods', '["engine-pinyin","keyboard-us","engine-shuangpin"]']]);
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        const h = await KeyboardHarness.typing(email, methods);
+        Typing.chooseMethod('engine-shuangpin');
+        h.settle();
+        const im = Typing.shown.im;
+        h.type('nihc');
+        Typing.key(';');
+        h.settle();
+        h.close();
+        expect(im).assertEqual('engine-shuangpin');
+        expect(email.text).assertEqual('nihc;');
+      }));
+    // @Uat("KB-387")
+    it('addressFieldsMsSemicolonTypes', 0, async () => harnessCase('FieldHarness/addressFieldsMsSemicolonTypes',
+      async () => {
+        const settings = new Map<string, preferences.ValueType>([
+          ['input_methods', '["engine-pinyin","keyboard-us","engine-shuangpin"]'], ['engine/ShuangpinProfile', 'MS']]);
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        const h = await KeyboardHarness.typing(email, settings);
+        Typing.chooseMethod('engine-shuangpin');
+        h.settle();
+        h.type('x');
+        Typing.key(';');
+        h.settle();
+        const offered = Typing.shown.candidates.length;
+        const text = email.text;
+        h.close();
+        expect(Typing.shown.scheme).assertEqual('MS');
+        expect(text).assertEqual('');
+        expect(offered > 0).assertTrue();
+      }));
     // ArkUI's email field drops Chinese put in: it starts in English, 中/英 still goes to 拼音; a web page's email field
     // (no ability told) keeps the input method, and the next field is back on 拼音
     // @Uat("KB-386")
