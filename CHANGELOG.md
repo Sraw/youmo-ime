@@ -8,6 +8,30 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ---
 
+## 0.8.0（未发布）
+
+### 主要变化
+
+- **码表、笔画和拼音用同一套学习，共用一份你的词**：五笔、二笔、自然码等码表里一个字一个字打出来的词自动学会，不再弹出「要记住…吗？」，也不用点。打过一次就记住，两次排第二，三次排第一，和拼音一样（常用的词会更早）。词库里没有的说法，在两个不同的地方都见过才记，半句话不会记成词。笔画用 **分词** 打出的新词（2～12 个字）第一次上屏就学会。在哪儿学到的都一样：拼音、码表、笔画都能打。不想要的长按 **删除**，所有输入法里一起删掉，以后逐字打也不会再学回来。密码框、无痕框、终端里打的不学。
+- **码表的重码跟着前面的词排**：同一个编码，「我要」后面 `fcu` 第一个是「去」，「蓝天白」后面是「云」。连着选两次的，以后在同一个词后面排第一，不影响别处；一、二码没学过时照码表原来的顺序。码表设置里的 **调频**、**恢复码表顺序** 和 **逐字打出后给出组词** 去掉了：要某个字一直第一，长按它选 **固定首位**；要回到码表原来的顺序，长按选 **忘掉学到的**，或者用 **清空学到的**（现在连码表里学到的顺序一起清）。
+
+### 小改动
+
+- 升级前在码表里记住的词都成了你的词，拼音里也能打；开着 **调频** 的码表，原来排第一的照旧第一，直到你改选别的。旧版本的备份照常恢复。
+- 学到的词也会占原本打满码就自动上屏的编码：这个编码从此要按空格、选字或接着打下一个码才上屏。
+
+### Main changes
+
+- **Tables and strokes learn as pinyin does, into one list of your words**: a word typed a character at a time in Wubi, Erbi, Ziranma and the other tables is learned by itself; the 「要记住…吗？」 prompt is gone and there is nothing to tap. Once keeps the word, twice puts it second, three times first, as in pinyin (common words sooner). Words the dictionary lacks are kept only once seen in two different places, so half sentences do not become words. A new word typed in strokes with **分词** (2–12 characters) is learned at its first commit. Wherever a word was learned, pinyin, tables and strokes all type it. Long-press **删除** removes it from every input method, and typing it by characters does not bring it back. Nothing is learned in password fields, incognito fields or terminals.
+- **Words sharing a table code follow the text before them**: `fcu` gives 去 first after 我要 and 云 after 蓝天白. One picked twice in a row comes first after that same word and nowhere else; one- and two-key codes keep the table's order until you pick otherwise. The table settings **调频**, **恢复码表顺序** and **逐字打出后给出组词** are gone: long-press **固定首位** to keep a character first, **忘掉学到的** to go back to the table's order, or use **清空学到的**, which now clears the tables' learned order too.
+
+### Smaller changes
+
+- Words a table remembered before the upgrade are yours everywhere now, pinyin included; a table that had **调频** on keeps its old first candidates until you pick others. Older backups restore as before.
+- A learned word may take a code that used to commit itself when complete; that code then waits for space, a pick or the next code.
+
+---
+
 ## 0.7.3（2026-12-15）
 
 ### 主要变化

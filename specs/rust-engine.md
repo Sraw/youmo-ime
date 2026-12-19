@@ -178,10 +178,10 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    completions over it; words as text (libime lines, word packs, likeliest readings, a typed
    history's rows); merged dictionaries both ways (the compiler's bytes of made-up
    sources, and what the reader reads in them). The table input methods' lookup (`parity/table/`): four made-up tables laid out as 五笔, 仓颉, 二笔 and 自然码, and over every code and its
-   prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 调频 by the model,
+   prefixes the candidates as a table session ranks them (wildcards, pinyin entries, 组词规则, 重码 by the model,
    keys read as their neighbours). The table session itself (`parity/table-session/`): on the same four tables, with the decoder's fixture as word model and
    pinyin, a typist driving a live session through scenes of settings (auto-commit and empty codes, wildcards,
-   end and label keys, pages of three, space picks, habits off and on, 调频 by use, the 拼 key and the lookup,
+   end and label keys, pages of three, space picks, habits off and on, the 拼 key and the lookup,
    offers to remember words, shared and merged words, held characters, slips, the sentence picker), and after
    every step the snapshot, with asks of candidates, offers, why, readings, rereads, hand-backs and the
    remembered words and the log's state between scenes. 笔画 (`parity/stroke/`): the stroke index, the words by
@@ -312,8 +312,8 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    the same lines): hand-written scripts over `fixture.data`, `parity/rerank/`'s two models as the
    sentence models and `parity/user/`'s character levels. In memory: the dictionary's readings of texts
    (`pinyinsOf`, word ends, log probabilities, characters' syllables and readings), the user's words removed by
-   kind and the removal undone, the export, English's list with words added, forgotten and corrected again,
-   `ResetTableOrder`. Over a user directory and an install id: word lists imported (comments, blocks, English
+   kind and the removal undone, the export, English's list with words added, forgotten and corrected again.
+   Over a user directory and an install id: word lists imported (comments, blocks, English
    blocks, counts, an export with its learned words), batches listed, dropped and restored, every `BackupOp`
    with automatic backups over 24 typing days (the oldest dropped), a backup and an export restored and
    reverted, a restore's stash taken in at reopening. 生僻字屏蔽's choices made, its held texts and grid; each
@@ -398,7 +398,7 @@ per line.
   the segmenters `PinyinSegmenter`, `ShuangpinSegmenter`, `T9Segmenter` for the grouped keyboards and 注音,
   `GroupedShuangpinSegmenter`; Latin words on keys), `lattice` (`Decoder`, `LayerPrior`, user and coarse
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`; `TableSession` with its pinyin
-  lookup `PinyinLookUp`, remembered words `SavedPhrases` and the offers to remember them `TableWordOffers`), `stroke` (`Strokes`, `StrokeIndex`,
+  lookup `PinyinLookUp`, words of the user's `SavedPhrases` and the run typed a character at a time `TableRun`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`; the sessions `StrokeSession`, `StrokeLookup` over another
   session and `StrokeFilterSession`, `StrokeFilter` as a session, with the 展开候选 bar's filters: tones, lone characters of the first syllable, 逐字 strokes (`StrokeMode`), and a table's
   and 笔画's candidates wrapped in it with no stroke keys of their own (`FilterAct`, typist's `filter:` keys); `session_dump`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
@@ -443,7 +443,7 @@ per line.
   `session` (the `Session` trait, `Action`, `Snapshot` and the rest of the sessions' boundary; the helpers they
   share: `Pager`, `Predictions`, `PredictionOrder`, `HabitOrder`, `CommitJournal`, `CommitRecorder`, `FieldJournal`,
   `Enforced`, `NineKeys`, `PressedKeys`, `Retype`, `Reading`, `PreeditPlaces`, `LongPlacing`, `CoarseCandidates`,
-  `OfferRules`, `AsideBlocks`, `TableHabitOrder`, `TableWordOffers`; `PinyinSession` for full pinyin, 双拼, the nine
+  `OfferRules`, `AsideBlocks`, `TableHabitOrder`, `TableRun`; `PinyinSession` for full pinyin, 双拼, the nine
   keys, grouped keyboards and 注音, with the layer prior and the sentence reranker (候选词注音 is the dump's, as
   `Engines` adds it); time as
   values in a `Clock` the owner sets; `script` and `dump`, the session parity format every session's dump shares),
@@ -608,7 +608,7 @@ per line.
   A platform names the commands it does (`DONE`): a swipe of any other does nothing, and `key_slots` draws no mark for
   it. iOS's `KeyFingers` hands UIKit's fingers to it, `SceneTouches` shows and does the answers, `FieldGestures` is what
   the space's slide, ⌫'s swipes and the commands do through a document proxy; `ffi-ios/clears.rs` keeps 清除's text for
-  恢复. Rust's own time windows on iOS (the field's `editing.rs` windows, `WordOffers`) read the clock the keyboard gives
+  恢复. Rust's own time windows on iOS (the field's `editing.rs` windows) read the clock the keyboard gives
   `clock_door::key_clock` (`KeyClock.now`, a test's virtual one in the harness), through board's `ForwardClock` so a
   test's clock starting again never stops them. HarmonyOS's field (`ffi-ohos` `Editing`) reads its own
   `clock_door::now_ms`, the same way through `ForwardClock`: the process's clock, or the time ArkTS gives through

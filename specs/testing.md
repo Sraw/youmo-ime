@@ -262,27 +262,15 @@ labels stay out of the repo, their paths given; `eval/tests/learning` types made
   never looking, some looking part of the time (`--sight`; they pick as soon as the word is on the page), and some with
   words of their own from the start (`--own 5000,50000`: likely characters and words joined to ones the dictionary
   has not, the same for a `--seed`; each typed twice in pinyin and once by a table). One never looking still looks for a 重码 (`--by-place on`: takes it
-  by its place). With 调频 off every number of wrong ones is 0: anything else is a fault of the engine or the tool.
+  by its place).
 - `table-words <data> <text>... [--labels <tsv>]`: the words that are the user's after typing word by word and a character at a time
-  (`--spell 0,1`), stopping long enough to read an offer after 5% and 20% of the characters (`--pauses`), tapping no
-  offer (learned by itself) or every one; which of those the table has not are no words, by the labels (`word<TAB>W|P|X`: a
-  word, a whole phrase, a piece; one with no label is counted apart and in no share); and the codes that put their one entry in by
-  themselves in the table alone and no more with these words, then again once each was typed by its own code (a word learned by
-  itself is on trial till then), also for `--own` made-up ones.
-- `table-rules <data> <text>... [--labels <tsv>]`: rules the engine has not, tried on the same typing: the words it offers
-  where the typist stops after characters typed alone are learned with no tap after two sightings (one the dictionary has
-  not: three, each on a day of its own) with two characters before and two after among them; the same with a gate that
-  vetoes a sighting, the word model's split (no model word across an edge) or a sentence model's links (none across an edge
-  to a Han character stronger than the weakest inside; 4M and 25M); and each gate alone at the first sighting. Per rule:
-  learned, no words among them, labelled words the dictionary has not kept of those seen, those typed again after (by their
-  own code, ending their trial) and the codes these stop; and each gate's time a stop (`--threads 1` to time it).
+  (`--spell 0,1`, `--pauses`); which of those the table has not are no words, by the labels (`word<TAB>W|P|X`: a word, a whole phrase,
+  a piece; one with no label is counted apart and in no share); and the codes that put their one entry in by themselves in the table
+  alone and no more with these words, also for `--own` made-up ones.
 - `key-times <data> <set.tsv>`: median, p95 and longest of a key in a table, 全拼 and 笔画 (words by 分词, three strokes a
   character) with 0, 5,000 and 50,000 words of the user's, apart the first key after a commit, the first after a word became the user's
   and 笔画's first 分词 after a commit. The learning record is in memory, 联想 is on. One thread, on a machine doing nothing else; compare
   runs taken in turn.
-
-What the engine does not do yet is one module, `typist::yet` (words made with no tap; 调频 as the two orders typed in):
-the step that brings it changes it there, and `table-words` fails if the engine is ahead of it.
 
 A change to `merged.ymd`'s layout or reader is gated per key: `youmo-eval pinyin <pinyin.data> <set.tsv>
 <out.tsv> --merged <source.txt> [--stale]` compiles the text with `DictionaryCompiler.compile` into a

@@ -1820,9 +1820,7 @@ Two stores, deliberately:
 2. **fcitx config** of the input methods: `conf/androidengine.conf`, its options in ime-core's
    `EngineOptions` (the former addon's table), read by the engine (`EngineSettings`). The pages for the app's own input
    methods are built by `InputMethodSettings` from a list of `Item`s (`Toggle`, `Choice`, `Flags`,
-   `Page`, `Action` (a confirmed button that runs on the host thread, such as 恢复码表顺序: only
-   `InputMethodConfigFragment` passes the `act` that runs it; the default `act = {}` of `create`/`addTo`
-   ignores it, so an `Action` on another page does nothing), and `AppChoice`/`AppToggle` for the few app preferences that belong to one input method,
+   `Page`, and `AppChoice`/`AppToggle` for the few app preferences that belong to one input method,
    such as 九键's multi-tap or English's auto-caps, or to all of them on the shared page, such as
    glide typing, paired brackets and replacing a sum), over `HostApi.imOptions`/`setImOptions` (a page's options by path).
    The options every input method shares are one group in `EngineOptions`, so they are on one page,

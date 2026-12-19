@@ -1082,8 +1082,7 @@ preset's in a group an older config already has); 仓颉's preedit and hints are
 (`TableOptions.shown`, one character a letter, so cursors are unchanged). What the keyboard needs of
 a table is `Engines.tableKeyboard`: the mode and its roots from the settings, its non-letter code keys
 once its session is made (the table is not read to answer), the same answer while none of them changed. **0.8.0**: neither a table
-nor 笔画 offers anything (`Snapshot.wordOffer` is never made, 逐字打出后给出组词 is gone, `Remember`/`Unremember`/`OfferShown`
-answer with an empty snapshot); a run is learned from as it ends, and in 笔画 a word typed split (分词) that no dictionary has,
+nor 笔画 offers anything (逐字打出后给出组词 and its prompt are gone); a run is learned from as it ends, and in 笔画 a word typed split (分词) that no dictionary has,
 2 to 12 Han, is the user's at its first commit (its whole row carries `Row.SPLIT`, formed at once, undone with the commit). Characters typed one by one make no
 phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an older config's `AutoPhraseLength` and
 `SaveAutoPhraseAfter` are read by nothing): `TableRun` (`session/table_run.rs`) keeps the run of one-character commits,
@@ -1142,7 +1141,8 @@ spelt one, nor under a lone code). A first 0.7.3 learned with no word before (it
 table's 调频 (`OrderPolicy`) was on, is the code's first after any word (`ANY_PREV`; event `FirstsMoved` 20 and
 row `FirstsMovedRow` 52, once per record by the settings then, a backup without it by the settings restored with
 it; 五笔's one- and two-key ones, those of a table left off, dropped), behind a first after the word before, till
-another is picked over it or 30 typing days unused. Never under a wildcard nor where the code is kept in order. Then the
+another is picked over it or 30 typing days unused. No page shows a table's `OrderPolicy` now; the option stays in `EngineOptions` and
+the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it). Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;
 `Session.why` says each one's tier, uses and that code (U-81).
 What is put in is learned into the learning record (`KeyedRows`): a PICK row under the code typed
@@ -1153,8 +1153,8 @@ order (D28), and a pair to one is 联想's alone (`UserModel.setPair(byText)`: `
 `decoderProbability`, which `UserScorer` reads, does not). A 联想 picked, there as in pinyin, is
 learned so too, under `Kinds.PREDICTION` (`pred:<the word before>`, by its text). A 拼音反查 commit is learned as
 全拼 (the lookup's `PinyinSession` learns into `Kinds.FULL`), the table's codes untouched. A long
-press: 删除/忘掉学到的 for a word from outside the table, or the table's own while it orders by use
-and the record knows it (forgotten everywhere, U-84); 固定首位 under the code typed; 屏蔽 under the
+press: 删除/忘掉学到的 for a word from outside the table, or the table's own where
+the record knows it under the code; 固定首位 under the code typed; 屏蔽 under the
 code typed alone (event 15 `TableBlock`, snapshot row 65 `TableBlockRow` in learn.log,
 `Habits.blockUnder`), a character too, read through `TableLanguage.blockedUnder`: the record's whatever
 the session's habits, so blocks hold with 「用我的输入习惯」 off (U-93, C26); a block made while it is off still unpins the word in the learning record (the block wins, review R11 F3021), and an older build's table phrases are converted into the record once even while it is off (F3066). D8 counts the table's
@@ -1168,14 +1168,12 @@ typed blind keeps it. None where the code's lone entry commits itself (D8), nor 
 (`Ranking.only` passes over text); a key longer than the table's code length never shows (the code
 ends first). A wildcard's letter in a key is the letter. A key counts for `leadsAnywhere`. A phrase is text: not learned, never committing
 itself, its long press `DELETE_PHRASE` (`Action.Unpin` → `PhraseBook.remove`) learning or not.
-恢复码表顺序 is `LearningFacade.resetTableOrder(im)` (`TableOrderReset`): what was learned of the order goes,
-pins and blocks stay; the table's settings page has it (`InputMethodSettings.Action`, confirmed first). 联想 follows a commit until the next key. A long press on a
+0.7.3's 恢复码表顺序 is gone (清空学到的 clears the tables' orders, pins and blocks stay); its event `TableOrderReset` is
+still read. 联想 follows a commit until the next key. A long press on a
 联想 offers Predictions' forget and block (block only where the table could block the text as a candidate, `SharedWords.blockable`: never a single character, since `UserLexicon` blocks a text in every reading and a character blocked would go from pinyin and strokes too), as handwriting's does: forgetting one forgets that entry's
 reading and the tables' copy of it, blocking leaves it out of 联想 from then on.
 `youmo-eval table <t.data> <set> --preset <p> --pinyin <pinyin.data> [--tier <t> --models <dir>]` measures
-the 重码 typed first after the text before, codes too short to be sorted left out. The preset must
-order by use (wubi, ziranma, erbi, wubipinyin): a table in its own order is not weighed by the text
-before, so 仓颉 and plain, which 调频 can turn on in the app, are not measured.
+the 重码 typed first after the text before, codes too short to be sorted left out.
 On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 76.4% → 93.3%, 二笔
 63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
 `table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
@@ -1253,12 +1251,9 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   them. 调频 orders all these. Then the first part's characters (`charsFound`), a pick
   committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by 调频 after words,
   whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
-- **After.** 联想 as a table's (`Predictions`). 逐字打出 2–4 characters offers the word as `TableWordOffers` does
-  (`[Stroke] OfferWords`); not offered where a dictionary or user word already, or one the user blocked (saving would
-  unblock it). Taken, nothing is recorded for it and `Engines.onEvent` saves it as a user word (`words.addNewWord`: true only
-  for a word not there already, so 撤销 never takes off one the user had; read
-  by the dictionary words in it, `EngineAssets.pinyinOf`), so pinyin types it too; its 撤销 is `lexicon.unAdd`,
-  matched by text whatever input method is up then (`Engines.strokeRemembered`). Picks are `KeyedRows` of kind `tb:strokes`.
+- **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
+  the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
+  that commit; never one deleted (buried) or blocked. Characters typed one at a time make no word here. Picks are `KeyedRows` of kind `tb:strokes`.
 - **Speed.** `youmo-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
   [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
   every key timed; how many strokes until each character is first (or on the first page), and with `--words`
@@ -1600,7 +1595,7 @@ place. Rules that keep old files and old users working:
   full (writes refused, the record open), where the app tells to try again, not to restart.
   The tables (stream C) learn into the record too: a candidate's block is per code (`TableBlock`,
   listed as `Listed.TABLE_BLOCKS`), kept by U-88/U-86 but 全部清空, which also forgets the words
-  remembered (the `TABLE_WORD` rows; U-88 drops those remembered from its cut on, `LogRewrites.clearSince`); 恢复码表顺序 is `LearningOp.ResetTableOrder`. Tables and
+  remembered (the `TABLE_WORD` rows; U-88 drops those remembered from its cut on, `LogRewrites.clearSince`); 清空学到的 clears the orders learned under the tables' codes as any other. Tables and
   handwriting key their 联想 by `Predictions.why` (the predictor's `after`), as pinyin, and reread.
   Pinyin's 联想 goes on from the user's own word the record has last where the decoder made it of
   several (你好 of 你 好: `PinyinSession.ownWord`), so what was put in after it, keyed by its text,
