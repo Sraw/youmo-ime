@@ -7,9 +7,10 @@
 use super::record::LearnRecord;
 use super::state::LearnState;
 use crate::platform::LogFile;
-use crate::store::replace_file;
+use crate::store::{delete_replaced, replace_file};
 use crate::text::{Text, u16s};
 use std::collections::HashSet;
+use std::io;
 use std::sync::Arc;
 
 /// Beside the record's file.
@@ -50,6 +51,13 @@ impl KeptStore {
         rows.extend((moved && !s.firsts_moved).then_some(LearnRecord::FirstsMovedRow));
         self.held = Some((moved, buried));
         rows
+    }
+
+    /// The file gone, before a clear of everything rewrites the record; an error if it stays. [keep](Self::keep) makes it
+    /// again of what the record then has.
+    pub fn clear(&mut self) -> io::Result<()> {
+        self.held = None;
+        self.file.as_ref().map_or(Ok(()), |f| delete_replaced(&**f))
     }
 
     /// The file as [s] has it, none where [s] has nothing to keep. One not written is tried again the next time.

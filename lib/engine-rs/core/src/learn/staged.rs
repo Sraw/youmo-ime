@@ -6,10 +6,10 @@
 
 use crate::platform::LogFile;
 use crate::session::table_run_words::{STAGED, Staged};
-use crate::store::replace_file;
+use crate::store::{delete_replaced, replace_file};
 use crate::text::Text;
 use std::collections::BTreeMap;
-use std::io::Write;
+use std::io::{self, Write};
 use std::sync::Arc;
 
 /// Beside the record's file.
@@ -58,14 +58,15 @@ impl StagedStore {
         self.by_im.get(im).map_or(0, Staged::len)
     }
 
-    /// Nothing staged, on disk either.
-    pub fn clear(&mut self) {
+    /// Nothing staged, on disk either; an error, and all as it was, if the file stays.
+    pub fn clear(&mut self) -> io::Result<()> {
+        if let Some(f) = &self.file {
+            delete_replaced(&**f)?;
+        }
         self.by_im.clear();
         self.lines = 0;
         self.read = true;
-        if let Some(f) = &self.file {
-            f.delete();
-        }
+        Ok(())
     }
 
     fn read(&mut self) {
@@ -185,8 +186,11 @@ mod tests {
         let d = Dir::new("clear");
         let mut s = StagedStore::new(Some(d.file()));
         assert!(!seen(&mut s, "wubi", "甜王", "叫", "来"));
-        s.clear();
-        assert!(!d.file().exists());
+        // and what a fold killed halfway left
+        let half = d.file().beside(".new");
+        crate::platform::write(&*half, "youmo-staged 1\nwubi\t甜王\t叫\t来\n".as_bytes()).unwrap();
+        s.clear().unwrap();
+        assert!(!d.file().exists() && !half.exists());
         let mut s = StagedStore::new(Some(d.file()));
         assert!(!seen(&mut s, "wubi", "甜王", "去", ""));
     }

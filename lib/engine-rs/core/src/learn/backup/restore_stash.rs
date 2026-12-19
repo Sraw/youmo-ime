@@ -56,6 +56,17 @@ pub fn pending(root: &dyn UserFiles) -> Vec<(Arc<dyn UserFiles>, i64)> {
     out
 }
 
+/// Every stash in [user_dir] deleted, for a clear of everything: merged after, one would bring back what was cleared. An
+/// error if one stays.
+pub fn drop_pending(user_dir: &dyn UserFiles) -> io::Result<()> {
+    for (dir, _) in pending(&*user_dir.dir(DIR)) {
+        if !dir.delete_all() && dir.exists() {
+            return Err(io::Error::other(format!("cannot delete {}", dir.path())));
+        }
+    }
+    Ok(())
+}
+
 // Kotlin's toLongOrNull for the names the app gives: a sign, then decimal digits
 fn to_long(s: &str) -> Option<i64> {
     let digits = s.strip_prefix(['+', '-']).unwrap_or(s);

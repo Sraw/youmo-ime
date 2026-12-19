@@ -143,6 +143,13 @@ impl LearnLog {
         &mut self.staged
     }
 
+    /// Deletes the files beside the record that a clear takes, before it rewrites the record: the staged stretches, and
+    /// for [all] the words deleted, so a kill between leaves no word to come back. An error if one stays.
+    pub fn clear_beside(&mut self, all: bool) -> io::Result<()> {
+        self.staged.clear()?;
+        if all { self.kept.clear() } else { Ok(()) }
+    }
+
     /// Which writing of the record this is: changes on every rewrite and differs from any other log's.
     pub fn rewrites(&self) -> i64 {
         self.rewrites
@@ -775,10 +782,14 @@ impl LearnLog {
             return Ok(false);
         }
         let bytes = match self.store.as_mut() {
-            Some(s) => s.replace(written)?,
-            None => Some(written),
+            Some(s) => s.replace(written),
+            None => Ok(Some(written)),
         };
-        let Some(bytes) = bytes else { return Ok(false) };
+        let Ok(Some(bytes)) = bytes else {
+            // still the record before, with what [clear_beside](Self::clear_beside) took
+            self.kept.keep(&self.state);
+            return bytes.map(|_| false);
+        };
         self.rewritten();
         self.read(&bytes, true);
         self.kept.keep(&self.state);

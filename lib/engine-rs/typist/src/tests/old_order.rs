@@ -73,10 +73,22 @@ fn a_restored_old_first_waits_for_the_settings_restored_with_it() {
     let phone = Phone::new("old-order-restored");
     assert_eq!(phone.run(|t| t.set_options("HIGH", &[]).unwrap()), (None, None, true));
     let stash = phone.user.join("learn.restore/1");
-    std::fs::create_dir_all(&stash).unwrap();
-    std::fs::rename(&copy, stash.join("learning.fxlb")).unwrap();
+    let stashed = || {
+        std::fs::create_dir_all(&stash).unwrap();
+        std::fs::copy(&copy, stash.join("learning.fxlb")).unwrap();
+    };
+    stashed();
     assert_eq!(phone.run(|_| ()), (None, None, true));
     assert!(stash.exists(), "waits for the next start too");
     assert_eq!(phone.run(|t| t.set_options("HIGH", &options(&FREQ)).unwrap()), (None, first(true), true));
     assert!(!stash.exists());
+
+    // a clear of everything takes one waiting with it: told after, it would bring back what was cleared
+    stashed();
+    let cleared = phone.run(|t| {
+        assert!(t.clear_learned(true).unwrap());
+        assert!(!stash.exists());
+        t.set_options("HIGH", &options(&FREQ)).unwrap();
+    });
+    assert_eq!(cleared, (None, None, true));
 }
