@@ -587,7 +587,7 @@ struct Index {
                 this.told = value;
               })
             if (BuildProfile.UAT) {
-              // the fields whose keys type themselves, for uat.py
+              // an email's, an address's and a number's field, for uat.py
               TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
               TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
               TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')

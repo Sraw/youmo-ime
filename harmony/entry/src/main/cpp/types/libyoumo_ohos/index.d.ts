@@ -743,6 +743,8 @@ export class Engine {
   /** As reset, but what is written on the keys goes in: the user moved the cursor or put the keyboard away. */
   endInput(): KeyReply;
   setOffset(offsetMs: number): void;
+  /** Off in a password's, a URL's or an email's field: English's keys type themselves there, the rest as anywhere. */
+  setWordHints(on: boolean): void;
   /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
    *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
    *  Android's default, and one whose key or value the schema does not have (logged). */
