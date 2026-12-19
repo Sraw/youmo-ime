@@ -5413,10 +5413,11 @@ NEUTRAL_HELPERS = {"t9", "latin_mix", "block_candidate", "keys_at", "quick", "ba
 
 def platform_problems(cases):
     """each case tagged for a platform beyond Android that is not platform-neutral as written; one platform's own case
-    may use its driver's own steps, and a manual one has no script to be neutral: its platforms= list it on each"""
+    may use its driver's own steps, HarmonyOS's (needs=harmony) with iOS's tests told there too, and a manual one has no
+    script to be neutral: its platforms= list it on each"""
     return [f"{c.id}: tagged platforms={','.join(c.platforms)} but not platform-neutral: {', '.join(why)}"
             for c in sorted(cases, key=lambda c: c.id)
-            if len(c.platforms) > 1 and "manual" not in (c.needs or ":").split(":", 1)[0].split(",")
+            if len(c.platforms) > 1 and not {"manual", "harmony"} & set((c.needs or ":").split(":", 1)[0].split(","))
             and (why := not_neutral(c))]
 
 

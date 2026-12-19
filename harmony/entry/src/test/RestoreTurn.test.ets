@@ -125,6 +125,9 @@ class Start {
       restoring: () => this.restoring,
       over: async () => {
         this.calls.push('over');
+      },
+      compile: () => {
+        this.calls.push('compile');
       }
     };
   }
@@ -225,13 +228,13 @@ export default function restoreTurnTest() {
     it('the_start_goes_on_with_what_is_committed_sweeps_what_is_left_and_clears_a_stale_note', 0, async () => {
       // [why, committed, files left, recover leaves it pending, the RESTORING note, calls|pending]
       const rows: [string, boolean, boolean, boolean, boolean, string][] = [
-        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn|before'],
+        ['committed: gone on with, which says what is pending itself', true, true, true, true, 'goOn compile|before'],
         ['not committed, files left: swept, and what recover could not finish stays pending', false, true, true, false,
-          'recover|pending'],
-        ['swept clean: nothing pending', false, true, false, false, 'recover|none'],
-        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over|none'],
-        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over|pending'],
-        ['nothing there: nothing done', false, false, false, false, '|none']
+          'recover compile|pending'],
+        ['swept clean: nothing pending', false, true, false, false, 'recover compile|none'],
+        ['a note with no files: a restore no longer there, its note cleared', false, false, false, true, 'over compile|none'],
+        ['files left under the note: swept first, then the note cleared', false, true, true, true, 'recover over compile|pending'],
+        ['nothing there: only what the last process did not compile', false, false, false, false, 'compile|none']
       ];
       const wrong: string[] = [];
       for (const r of rows) {

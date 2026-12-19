@@ -29,6 +29,8 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
 }
 
 export class BaseShelf {
+  // a page opened then waits for its list
+  static compiling: boolean = false;
   private readonly context: common.Context;
   private readonly store: SettingsStore;
 
@@ -105,11 +107,12 @@ export class BaseShelf {
     });
   }
 
-  // compiled where the sources changed or the text pack did (an app update), as Android's page does when it opens
-  owed(): Promise<boolean> {
+  // compiled where the sources changed or the text pack did (an app update), as Android's page does when it opens;
+  // unasked, not what failed or ended the app twice before
+  owed(unasked: boolean): Promise<boolean> {
     return inTurn(() => {
       const dir = this.where();
-      return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length));
+      return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
     });
   }
 
@@ -119,9 +122,14 @@ export class BaseShelf {
 
   private async compile(): Promise<BaseMade> {
     const dir = this.where();
-    const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length));
-    await this.store.put(BASE_MADE, Date.now());
-    return made;
+    BaseShelf.compiling = true;
+    try {
+      const made = await this.pack<Promise<BaseMade>>((p: OpenPack) => makeBase(dir, p.fd, p.offset, p.length));
+      await this.store.put(BASE_MADE, Date.now());
+      return made;
+    } finally {
+      BaseShelf.compiling = false;
+    }
   }
 
   // the cache's copy, which can be as large as the file

@@ -171,6 +171,66 @@ fn a_dictionary_kept_on_and_off_keeps_the_newer_and_an_older_text_is_converted()
 }
 
 #[test]
+fn a_text_on_is_owed_till_it_is_converted() {
+    let dir = scratch("base-dicts-text").join("dicts");
+    std::fs::create_dir_all(&dir).unwrap();
+    let d = Dictionaries::new(&dir);
+    std::fs::write(dir.join("b.txt.disable"), "乲义 ni'hao 1\n").unwrap();
+    assert!(!d.seen(None).unwrap().pending, "off: none of its words");
+    fs::rename(dir.join("b.txt.disable"), dir.join("b.txt")).unwrap();
+    assert!(d.seen(None).unwrap().pending, "none compiled");
+    d.make(None).unwrap().unwrap();
+    assert!(!d.seen(None).unwrap().pending);
+    std::fs::write(dir.join("c.txt"), "乲么 ni'hao 2\n").unwrap();
+    assert!(d.seen(None).unwrap().pending, "beside a compiled file");
+    assert_eq!(d.make(None).unwrap().unwrap().words, 2);
+    assert!(!d.seen(None).unwrap().pending);
+}
+
+#[test]
+fn what_ended_its_process_is_done_once_more_unasked_and_what_failed_not_at_all() {
+    let at = scratch("base-dicts-killed");
+    let dir = at.join("dicts");
+    let d = Dictionaries::new(&dir);
+    imported(&d, &at, "mine", "好你 ni hao 1\n").unwrap();
+    let base = base();
+    let owed = |unasked| d.owed(Some(&base), unasked).unwrap();
+    // a process that dies in its work leaves the mark as it was then
+    let killed = || {
+        let mut mark = String::new();
+        d.marking(Some(&base), || {
+            mark = d.marked().unwrap();
+            Ok(())
+        })
+        .unwrap();
+        fs::write(dir.join(FAILED), mark).unwrap();
+    };
+    let texts: [&dyn Fn(); 2] = [&|| {}, &|| fs::write(dir.join("old.txt"), "乲么 ni'hao 2\n").unwrap()];
+    for (i, more) in texts.iter().enumerate() {
+        more();
+        assert!(owed(true), "{i}");
+        killed();
+        assert!(owed(true), "{i}: killed once");
+        killed();
+        assert!(!owed(true) && owed(false), "{i}: killed twice, the page's alone");
+    }
+    // asked for it is done, and nothing kept of it
+    assert_eq!(d.make(Some(&base)).unwrap().unwrap().words, 2);
+    assert!(!owed(true) && !owed(false) && d.marked().is_none());
+    // a failure is one at once; other files are tried again
+    imported(&d, &at, "more", "乲义 ni hao 1\n").unwrap();
+    fs::remove_file(dir.join(FILE)).unwrap();
+    fs::create_dir_all(dir.join(FILE).join("in its way")).unwrap();
+    assert!(owed(true));
+    d.make(Some(&base)).unwrap_err();
+    assert!(!owed(true) && owed(false));
+    d.turn("more", false).unwrap();
+    assert!(owed(true));
+    fs::remove_dir_all(dir.join(FILE)).unwrap();
+    assert!(d.make(Some(&base)).unwrap().is_some() && !owed(false));
+}
+
+#[test]
 fn the_keyboard_reads_only_the_compiled_files_header() {
     let at = scratch("base-dicts-header");
     let d = Dictionaries::new(&at.join("dicts"));

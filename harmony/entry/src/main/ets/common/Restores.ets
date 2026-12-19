@@ -353,10 +353,10 @@ export class Restores {
     };
   }
 
-  // a failure is told by 基础词库, which compiles again as it opens
+  // a failure is told by 基础词库, which compiles again as it opens; here it is not tried again, nor what ended the app twice
   private compile(): void {
     const shelf = new BaseShelf(this.context);
-    shelf.owed().then((owed: boolean) => owed ? shelf.update() : undefined)
+    shelf.owed(true).then((owed: boolean) => owed ? shelf.update() : undefined)
       .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base after a restore: %{public}s', e.message));
   }
 
@@ -379,7 +379,8 @@ export class Restores {
           Restores.pending = p;
         },
         restoring: () => this.values().get(RESTORING) === true,
-        over: () => this.over()
+        over: () => this.over(),
+        compile: () => this.compile()
       });
     });
   }

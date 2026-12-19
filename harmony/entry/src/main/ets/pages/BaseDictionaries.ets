@@ -11,6 +11,7 @@ const TAG = 'youmo';
 const GREY = '#57606A';
 const BLUE = '#0969DA';
 const RED = '#CF222E';
+const UPDATING = '正在更新词库';
 const UPDATE_FAILED = '词库没能更新（手机空间不够？）。打字仍用原来的词库，重新打开这一页会再试。';
 
 @Entry
@@ -27,7 +28,19 @@ struct BaseDictionariesPage {
   }
 
   onPageShow(): void {
-    this.reread().then(() => this.updateIfOwed());
+    this.look().then(() => this.updateIfOwed());
+  }
+
+  // the list waits for a compile a restore or the app's start began
+  private async look(): Promise<void> {
+    const waits = BaseShelf.compiling && this.working.length === 0;
+    if (waits) {
+      this.working = UPDATING;
+    }
+    await this.reread();
+    if (waits) {
+      this.working = '';
+    }
   }
 
   private async reread(): Promise<void> {
@@ -50,10 +63,10 @@ struct BaseDictionariesPage {
       return;
     }
     try {
-      if (!await shelf.owed()) {
+      if (!await shelf.owed(false)) {
         return;
       }
-      this.working = '正在更新词库';
+      this.working = UPDATING;
       await shelf.update();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'base update: %{public}s', (e as Error).message);
@@ -85,7 +98,7 @@ struct BaseDictionariesPage {
   }
 
   private async change(work: () => Promise<PickedForBase | boolean>, name: string): Promise<void> {
-    this.working = '正在更新词库';
+    this.working = UPDATING;
     try {
       const done = await work();
       if (typeof done !== 'boolean' && done.outcome === 'refused') {

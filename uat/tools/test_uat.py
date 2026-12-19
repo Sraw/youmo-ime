@@ -1746,6 +1746,8 @@ class PlatformsTest(unittest.TestCase):
 
     def test_a_manual_case_tagged_for_two_platforms_is_no_problem(self):
         cases = [self.plat_case(_neutral_body, platforms="ios,harmony", needs="manual:x"),
+                 # HarmonyOS's own script, iOS's side told by its tests
+                 self.plat_case(_shell_body, platforms="ios,harmony", needs="harmony:x"),
                  self.plat_case(_neutral_body, platforms="ios,harmony", needs="jvm:x")]
         self.assertEqual(["XP-01: tagged platforms=ios,harmony but not platform-neutral: needs jvm:x"],
                          uat.platform_problems(cases))
@@ -1764,6 +1766,43 @@ class PlatformsTest(unittest.TestCase):
                           platforms=("android", "ios", "harmony"))]
         self.assertEqual([("P0", "PY-02"), ("P1", "EN-01")],
                          uat.neutral_candidates(cases, {"PY-02": "P0", "EN-01": "P1", "PY-03": "P0", "PY-04": "P0"}))
+
+
+class FakeDialog:
+    """a phone whose screens are dumped in turn, the last again and again: each has the dialog's 确定 or not"""
+    wait = uat.Device.wait
+
+    def __init__(self, *shown):
+        self.shown, self.taps = list(shown), []
+
+    def screen(self):
+        there = self.shown.pop(0) if len(self.shown) > 1 else self.shown[0]
+        b = SimpleNamespace(rid="button1", c=(1, 2), text="确定", pkg=uat.PKG)
+        return SimpleNamespace(nodes=[b] if there else [])
+
+    def tap(self, at, after=0):
+        self.taps.append(at)
+
+
+class DialogOkTest(unittest.TestCase):
+    def ok(self, d):
+        # waits that do not wait, the clock going on
+        now = iter(range(10_000))
+        with mock.patch.object(uat.time, "sleep", lambda s: None), mock.patch.object(uat.time, "time", lambda: next(now)):
+            uat.script("13-words").ok(d)
+
+    def test_a_dump_without_the_dialog_is_not_a_dialog_closed(self):
+        d = FakeDialog(False, True, False)
+        self.ok(d)
+        self.assertEqual([(1, 2)], d.taps)
+
+    def test_no_dialog_at_all_blocks_the_case(self):
+        with self.assertRaises(uat.Blocked):
+            self.ok(FakeDialog(False))
+
+    def test_a_dialog_that_stays_blocks_the_case(self):
+        with self.assertRaises(uat.Blocked):
+            self.ok(FakeDialog(True))
 
 
 class FakeLoop:

@@ -477,7 +477,7 @@
 - **操作**：设置 → **备份与恢复** 做一份备份；删掉这个词库；恢复这份备份，不开基础词库页，打它的一个词；再撤销这次恢复。
 - **预期**：备份里有这个词库（`data/pinyin/dictionaries/`）；恢复后它回到 `host/pinyin/dictionaries`（iOS 在 App Group 里，鸿蒙在数据组里，都是键盘读的地方），基础词库页列出它、已开启，应用随即重新整理 merged.ymd，键盘打得出它的词；撤销后它又没了。
 - **iOS**：单测 BackupTests 的 testRestoredThenUndone（来回一趟，查词库回到 `Shared.dictionariesPath`、开着；撤销后没了）。
-- **鸿蒙**：`RestoreTurn.test.ets` 的 compiles_the_dictionaries_a_backup_brought_once_they_are_in_place（恢复、撤销一放好文件就重新整理）；设备上手工。
+- **鸿蒙**：`RestoreTurn.test.ets` 的 compiles_the_dictionaries_a_backup_brought_once_they_are_in_place（恢复、撤销一放好文件就重新整理）和 the_start_goes_on_with_what_is_committed_sweeps_what_is_left_and_clears_a_stale_note（整理到一半 App 没了，下次打开 App 接着整理）；Rust `base_dictionaries_tests.rs` 的 what_ended_its_process_is_done_once_more_unasked_and_what_failed_not_at_all（接着整理又没了的不再自动试，打开基础词库页才试）、a_text_on_is_owed_till_it_is_converted（备份里没转换的 `.txt` 也算要整理）；设备上脚本照做。
 
 ### PR-104 [P1] 安卓上恢复 iOS、鸿蒙 0.7.2 的备份：码表的自动上屏关着，顶字也还关着
 - **前提**：B0-设置（安卓），加五笔；备份用 `uat/fixtures/upgrade/v0.7.2-portable/ios-wubi.youmobackup`（照 iOS、鸿蒙 0.7.2 写的：设置里有 Wubi/AutoSelect=false，没有 0.7.3 才有的 TopOnNext；`make.py` 重做），`adb push` 到 `/sdcard/Download/`。
