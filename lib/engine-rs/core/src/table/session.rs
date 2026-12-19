@@ -326,8 +326,14 @@ impl<'d> TableSession<'d> {
                 continue;
             }
             let mine = h.mine_order(word) >= 0;
-            if matches!(found, Found::Stretch(_)) && !mine && !self.saved.staged().seen(word, &before, &after) {
-                continue;
+            if matches!(found, Found::Stretch(_)) && !mine {
+                let Some(l) = self.language.as_ref() else { return };
+                let log_prob = |t: &[u16]| l.words.log_prob_after(t, &[]);
+                let held = !table_run_words::function_edged(word)
+                    && table_run_words::cohesive(word, &before, &after, log_prob);
+                if !held || !self.saved.staged().seen(word, &before, &after) {
+                    continue;
+                }
             }
             self.learn_word(word, mine, &before);
         }

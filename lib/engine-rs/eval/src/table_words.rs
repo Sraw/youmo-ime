@@ -160,7 +160,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     // the word model's own words are what the split learns; the rest came through the stage
     let split = World::new(&files)?;
     let mut rows = vec![head.split(',').map(String::from).collect::<Vec<_>>()];
-    let mut listed = vec!["table\ttext\tspell\tpause\ttapped\tword\tlabel".to_string()];
+    let mut listed = vec!["table\ttext\tspell\tpause\ttapped\tword\tlabel\tsplit".to_string()];
     for (j, l) in jobs.iter().zip(&done) {
         let Hand { spell, pause, taps } = j.hand;
         let share = |p: f64| format!("{}%", (p * 100.0).round());
@@ -179,7 +179,8 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
             row.extend(counts.into_iter().chain([pieces]).chain(rest).chain(a_cols));
             listed.extend(l.words.iter().map(|w| {
                 let label = labels.get(w).map_or("?".into(), char::to_string);
-                format!("{}\t{}\t{spell}\t{pause}\t{tapped}\t{}\t{label}", j.table.name, j.script.name, lossy(w))
+                let how = if split.words(w).len() == 1 { "A" } else { "B" };
+                format!("{}\t{}\t{spell}\t{pause}\t{tapped}\t{}\t{label}\t{how}", j.table.name, j.script.name, lossy(w))
             }));
         }
         row.push(l.wrong.to_string());

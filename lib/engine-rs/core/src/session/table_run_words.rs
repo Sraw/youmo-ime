@@ -17,6 +17,11 @@ pub const LONGEST: usize = 4;
 /// Sightings of a stretch, and different characters on each side across them, before it is learned.
 pub const SEEN: u32 = 2;
 pub const SIDES: usize = 2;
+/// Characters a stretch may not start or end with: grammar more often than part of a name or term.
+pub const FUNCTION: &str = "的了是在和与就也都把被着过吗呢吧啊";
+/// How far (log10 pointwise mutual information) the weakest join inside a stretch must beat the stronger join to the
+/// characters beside it, each time it is seen (set on docsa alone, dev/eval-080-learning/after.md).
+pub const GAP: f32 = 0.3;
 
 /// What a run gives to learn.
 #[derive(Clone, Debug, PartialEq)]
@@ -68,6 +73,31 @@ impl Staged {
     pub fn is_empty(&self) -> bool {
         self.stretches.is_empty()
     }
+}
+
+/// Whether [text] starts or ends with one of [FUNCTION].
+pub fn function_edged(text: &[u16]) -> bool {
+    let chars: Vec<char> = char::decode_utf16(text.iter().copied()).filter_map(Result::ok).collect();
+    [chars.first(), chars.last()].into_iter().flatten().any(|c| FUNCTION.contains(*c))
+}
+
+/// Whether [text]'s characters hold together under [log_prob] (log10, of a text by itself) more than they hold to
+/// [before] and [after] (one character each, or empty at a run's end): the weakest join inside beats the stronger join
+/// outside by [GAP]. A join's score is its pointwise mutual information; a run's end holds to nothing.
+pub fn cohesive(text: &[u16], before: &[u16], after: &[u16], log_prob: impl Fn(&[u16]) -> f32) -> bool {
+    let chars: Vec<Text> = char::decode_utf16(text.iter().copied())
+        .map(|c| {
+            let mut b = [0u16; 2];
+            c.unwrap_or(char::REPLACEMENT_CHARACTER).encode_utf16(&mut b).to_vec()
+        })
+        .collect();
+    let (Some(first), Some(last)) = (chars.first(), chars.last()) else { return false };
+    let join = |a: &[u16], b: &[u16]| log_prob(&[a, b].concat()) - log_prob(a) - log_prob(b);
+    let inner = chars.windows(2).map(|w| join(&w[0], &w[1])).fold(f32::INFINITY, f32::min);
+    let sides = [(before, first.as_slice()), (last.as_slice(), after)];
+    let outer = sides.iter().filter(|(a, b)| !a.is_empty() && !b.is_empty()).map(|(a, b)| join(a, b));
+    let outer = outer.fold(f32::NEG_INFINITY, f32::max);
+    inner - outer >= GAP
 }
 
 /// [chars] (one code point each) as the model splits their text at [ends] (offsets in the text, 0 and its length
@@ -152,6 +182,31 @@ mod tests {
         assert!(!s.seen(&t, &u16s("找"), &u16s("来")));
         assert!(s.seen(&t, &Text::new(), &u16s("来")));
         assert!(s.is_empty());
+    }
+
+    #[test]
+    fn a_stretch_starting_or_ending_with_a_function_character_is_not_staged() {
+        assert!(function_edged(&u16s("了张")));
+        assert!(function_edged(&u16s("小明的")));
+        assert!(!function_edged(&u16s("张小明")));
+    }
+
+    // each character 1 in 100; 张小 and 小明 1 in 1,000 (log10 PMI 1), anything else as likely as its parts apart
+    fn made_up(t: &[u16]) -> f32 {
+        let n = String::from_utf16_lossy(t).chars().count() as f32;
+        let joined = ["张小", "小明", "张小明"].iter().filter(|w| String::from_utf16_lossy(t).contains(**w)).count();
+        -2.0 * n + joined.min(2) as f32 * 1.0
+    }
+
+    #[test]
+    fn a_stretch_is_staged_when_its_characters_hold_together_more_than_to_their_neighbours() {
+        assert!(cohesive(&u16s("张小明"), &u16s("找"), &u16s("说"), made_up));
+        assert!(cohesive(&u16s("张小明"), &[], &[], made_up));
+        // 找张 holds as well as the joins inside
+        let held = |t: &[u16]| made_up(t) + if String::from_utf16_lossy(t).contains("找张") { 1.0 } else { 0.0 };
+        assert!(!cohesive(&u16s("张小明"), &u16s("找"), &u16s("说"), held));
+        // 明 holds to the 小 before it, not to 说
+        assert!(!cohesive(&u16s("明说"), &u16s("小"), &[], made_up));
     }
 
     #[test]
