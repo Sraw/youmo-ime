@@ -1,0 +1,64 @@
+import UIKit
+
+/// What the keyboard says on the bar a while, some with 撤销 beside it.
+final class Notices {
+    private let bar: CandidateBar
+    private let turn: ProxyTurn
+    private var leave: KeyTimer?
+    // what is shown was said: gone at the next reply, as Android's as keys are typed
+    private var said = false
+    // a notice said to stay until another is said
+    private var holding = false
+    // Android's notice with 撤销; VoiceOver's user has it read out and then its button to reach
+    private static var undoFor: TimeInterval {
+        if UIAccessibility.isVoiceOverRunning { return 30 }
+        #if DEBUG
+        if let s = Shared.settings?.double(forKey: Shared.testUndoSecondsKey), s > 0 { return s }
+        #endif
+        return 3
+    }
+
+    init(_ bar: CandidateBar, turn: ProxyTurn) {
+        self.bar = bar
+        self.turn = turn
+    }
+
+    /// Another field, engine or input method: what is shown goes.
+    func forget() { clear() }
+
+    /// The engine replied: a notice said goes, one that holds stays.
+    func told() {
+        if said, !holding { clear() }
+    }
+
+    /// What is shown goes, a panel's tabs coming over it.
+    func hush() { clear() }
+
+    /// [text] said a while, or till another is said where it [holds], [undo] beside it; nil: gone.
+    func say(_ text: String?, undo: (title: String, id: String, act: () -> Void)? = nil, holds: Bool = false) {
+        clear()
+        guard let text else { return }
+        holding = holds
+        bar.notice = (text, undo.map { u in
+            [(u.title, u.id, nil, { [weak self] in
+                self?.clear()
+                self?.turn.run(.key, u.act)
+            })]
+        } ?? [])
+        said = true
+        if undo == nil { UIAccessibility.post(notification: .announcement, argument: text) } else { bar.focusUndo() }
+        if !holds { leaveAfter(Self.undoFor) { [weak self] in self?.clear() } }
+    }
+
+    private func leaveAfter(_ s: TimeInterval, _ f: @escaping () -> Void) {
+        leave?.invalidate()
+        leave = KeyClock.after(s, f)
+    }
+
+    private func clear() {
+        holding = false
+        leave?.invalidate()
+        said = false
+        if bar.notice != nil { bar.notice = nil }
+    }
+}

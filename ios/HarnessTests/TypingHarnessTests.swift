@@ -468,28 +468,24 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit, "zhen ·JKZh")
     }
 
-    /// 五笔 with its roots on the keys, its words remembered from the bar; 拼 looks a character up; 仓颉.
+    /// 五笔 with its roots on the keys, a word typed a character at a time learned with no tap; 拼 looks a character up; 仓颉.
     // @From("testTables")
     func testTables() throws {
         try launch(methods: "engine-wubi", options: "Wubi/KeyLabels=Roots")
         step("37-wubi-roots")
         stepWhile("38-wubi-roots-held") { app.buttons["key-q"].press(forDuration: 2) }
         wait("在这里打字", "a key held for its roots types nothing")
-        for (code, text) in [("ig", "汪"), ("ih", "汪小"), ("je", "汪小明")] {
+        // 李 sb, 明 je: not the table's word; the comma ends the run, learned then
+        for (code, text) in [("sb", "李"), ("je", "李明")] {
             type(code)
             app.buttons["key-space"].tap()
             wait(text)
         }
-        let offer = app.buttons["offer-0"]
-        XCTAssertTrue(offer.waitForExistence(timeout: 10), "no word to remember:\n\(app.debugDescription)")
-        XCTAssertEqual(app.staticTexts["notice"].label, "要记住『汪小明』吗？编码 iije")
-        XCTAssertEqual(offer.label, "可以记住：汪小明，五笔编码 i i j e")
-        step("38a-wubi-offer")
-        offer.tap()
-        XCTAssertTrue(app.buttons["unremember"].waitForExistence(timeout: 3), "no 撤销:\n\(app.debugDescription)")
-        wait("汪小明", "the text as it was")
-        type("iije")
-        XCTAssertTrue(candidate("汪小明").waitForExistence(timeout: 5) || fieldText() == "汪小明汪小明", "not remembered: \(fieldText())")
+        app.buttons["key-comma"].tap()
+        wait("李明，")
+        XCTAssertFalse(app.staticTexts["notice"].exists, "nothing asked:\n\(app.debugDescription)")
+        type("sbje")
+        XCTAssertTrue(candidate("李明").waitForExistence(timeout: 5) || fieldText() == "李明，李明", "not learned: \(fieldText())")
         try launch(methods: "engine-cangjie")
         type("a")
         waitFirst("日")

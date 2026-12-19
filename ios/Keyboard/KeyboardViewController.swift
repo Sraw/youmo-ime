@@ -13,10 +13,7 @@ final class KeyboardViewController: UIInputViewController {
     let addresses = KeyboardAddresses()
     private let newsProbe = FieldNewsProbe()
     private(set) lazy var gestures = FieldGestures(self)
-    private(set) lazy var notices = WordNotices(bar, turn: turn, before: { [weak self] in
-        guard let self, self.learning else { return nil }
-        return self.proxy.documentContextBeforeInput
-    }, reply: { [weak self] r in self?.apply(r, key: nil) })
+    private(set) lazy var notices = Notices(bar, turn: turn)
     private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
@@ -135,7 +132,6 @@ final class KeyboardViewController: UIInputViewController {
         keys.touching = { [weak self] down in
             if down { self?.panels.fingerDown() }
             self?.pet?.keysDown = down
-            self?.notices.touched(down)
         }
         bar.switchKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
         keys.syllablePicked = { [weak self] i, id in
@@ -871,7 +867,7 @@ final class KeyboardViewController: UIInputViewController {
         keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
         // the engine may open at a key, after the field's first build
         keys.punctuation = Typing.shared.punctuation()
-        notices.told(r)
+        notices.told()
         sayUnkept()
         startSentence()
         if wasQuick { Typing.shared.keepPhrases() }

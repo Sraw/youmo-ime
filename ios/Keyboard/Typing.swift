@@ -47,8 +47,6 @@ final class Typing {
         var hints: [String] = []
         /// Each candidate's readings, one a character, or none at all.
         var readings: [[String]] = []
-        var offer: WordOffer?
-        var remembered: OfferedWord?
         var cursorBack: Int32 = 0
         /// Before the preedit: a table's 拼.
         var aux = ""
@@ -91,8 +89,6 @@ final class Typing {
             syllablesSaid = r.syllablesSaid
             hints = r.hints
             readings = r.readings
-            offer = r.wordOffer
-            remembered = r.remembered
             cursorBack = r.cursorBack
             aux = r.aux
             quick = r.quickPhrase
@@ -319,19 +315,6 @@ final class Typing {
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
-    }
-
-    /// Its reply tells the candidates anew, as Android's host does: a menu held open goes.
-    func offerShown(_ id: Int32) -> Shown? {
-        engine == nil ? nil : call { try $0.offerShown(id: id) }
-    }
-
-    func remember(_ line: OfferLine, before: String) -> Shown? {
-        engine == nil ? nil : call { try $0.remember(id: line.id, index: line.index, before: before) }
-    }
-
-    func unremember(_ word: OfferedWord) -> Shown? {
-        engine == nil ? nil : call { try $0.unremember(word: word) }
     }
 
     private func open() {

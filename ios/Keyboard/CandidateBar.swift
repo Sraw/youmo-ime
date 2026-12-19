@@ -93,7 +93,7 @@ final class CandidateBar: UIView {
     private(set) var isEmpty = true
     /// The system's next keyboard, its list where held, on a phone that shows no such key of its own.
     let switchKey = UIButton(type: .system)
-    /// Over the code row: words to remember, or the one just remembered with 撤销.
+    /// Over the code row: what the keyboard says, with 撤销 or another tap beside it where it has one.
     var notice: (text: String, taps: [(title: String, id: String, said: String?, act: () -> Void)])? {
         didSet {
             showNotice()
