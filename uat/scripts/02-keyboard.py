@@ -2033,7 +2033,7 @@ case("KB-387", platforms="harmony", needs="harmonyunit:FieldHarness 的 addressF
 KB382_FIELDS = [("types", "text"), ("types", "url"), ("types", "user_name"), ("limits", "han_only"), ("limits", "max10"),
                 ("behavior", "upper"), ("behavior", "address"), ("behavior", "settext_echo"), ("chat", "chat_clear"),
                 ("enter", "ime_search")]
-KB382_METHODS = [("B0", "nihao", "你好"), ("B0-双拼", "nihc", "你好"), ("B0-五笔", "wqvb", "您好"), ("B0-笔画", "pspzspn", "你")]
+KB382_METHODS = [("B0", "nihao", "你好"), ("B0-双拼", "nihc", "你好"), ("B0-五笔", "wqvb", "你好"), ("B0-笔画", "pspzspn", "你")]
 
 
 @case("KB-382", mutates=True, platforms="harmony")
