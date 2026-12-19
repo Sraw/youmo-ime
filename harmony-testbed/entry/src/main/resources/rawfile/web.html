@@ -1,0 +1,35 @@
+<!doctype html>
+<meta name=viewport content="width=device-width">
+<style>body{font:16px sans-serif;margin:8px}input,textarea,div[contenteditable]{display:block;box-sizing:border-box;width:100%;font-size:18px;margin:2px 0 10px;padding:6px;border:1px solid #888}</style>
+<body>
+<label>w_text 普通 type=text<input id=w_text type=text></label>
+<label>w_url type=url（地址栏）<input id=w_url type=url></label>
+<label>w_email type=email<input id=w_email type=email></label>
+<label>w_search type=search（回车搜索）<input id=w_search type=search enterkeyhint=search></label>
+<label>w_number type=number<input id=w_number type=number></label>
+<label>w_tel type=tel<input id=w_tel type=tel></label>
+<label>w_password type=password（只记长度）<input id=w_password type=password></label>
+<label>w_textarea textarea<textarea id=w_textarea rows=2></textarea></label>
+<label>w_editable contenteditable<div id=w_editable contenteditable=true style="min-height:2em"></div></label>
+<label>w_rewrite JS 在 input 里转大写<input id=w_rewrite type=text></label>
+<form id=w_form><label>w_form_input 回车提交后清空<input id=w_form_input type=text></label></form>
+<script>
+const log = (field, event, extra) => console.log(JSON.stringify(Object.assign({ field, event }, extra)));
+const valueOf = e => e.isContentEditable ? e.textContent : e.value;
+for (const e of document.querySelectorAll('input,textarea,[contenteditable]')) {
+  const pw = e.type === 'password';
+  const said = () => pw ? { length: valueOf(e).length } : { value: valueOf(e), selStart: e.selectionStart ?? -1, selEnd: e.selectionEnd ?? -1 };
+  e.addEventListener('input', ev => {
+    if (e.id === 'w_rewrite' && e.value !== e.value.toUpperCase()) { const s = e.selectionStart; e.value = e.value.toUpperCase(); e.setSelectionRange(s, s); }
+    log(e.id, 'web_input', Object.assign({ inputType: ev.inputType, composing: !!ev.isComposing }, said()));
+  });
+  for (const t of ['compositionstart', 'compositionend', 'focus', 'blur']) e.addEventListener(t, () => log(e.id, 'web_' + t, said()));
+  e.addEventListener('keydown', ev => log(e.id, 'web_key', { key: pw ? '?' : ev.key, code: ev.keyCode }));
+}
+document.getElementById('w_form').addEventListener('submit', ev => {
+  ev.preventDefault();
+  const i = document.getElementById('w_form_input');
+  log('w_form_input', 'web_submit', { value: i.value });
+  i.value = '';
+});
+</script>
