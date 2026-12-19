@@ -31,10 +31,6 @@ export interface KeyReply {
   hints: string[];
   /** One per code point of each candidate (候选词注音, or a hint's reading), "" for none; [] when none has any. */
   readings: string[][];
-  /** A table's or 笔画's words to remember, shown after a pause; absent: the last is withdrawn. */
-  wordOffer?: WordOffer | null;
-  /** The word just remembered, told with 撤销. */
-  remembered?: OfferedWord | null;
   /** Before preedit on the code row: 快速输入's name and hint. */
   aux: string;
   /** 快速输入 is open: candidates are its phrases. */
@@ -49,17 +45,6 @@ export interface KeyReply {
   /** The candidate bar's 形: shown, and lit (an aux code being typed). */
   auxCodeOffered: boolean;
   auxCodeOn: boolean;
-}
-
-/** code: what a table types it by; 笔画's is not to be shown. */
-export interface OfferedWord {
-  text: string;
-  code: string;
-}
-
-export interface WordOffer {
-  id: number;
-  words: OfferedWord[];
 }
 
 /** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */
@@ -726,12 +711,6 @@ export class Engine {
   /** The text before the cursor where the engine did not put it: a field started, the cursor moved, text typed past the
    *  engine, another input method. 64 characters of it are enough; not for a field that must not be read. */
   field(before: string, started: boolean, learning: boolean): void;
-  /** The index-th word of the offer id remembered; before as field's. */
-  remember(id: number, index: number, before: string): KeyReply;
-  /** 撤销 of the word just remembered, in the input method it was. */
-  unremember(text: string, code: string): KeyReply;
-  /** The offer id stayed up long enough to read: left, it is not made again in this field. */
-  offerShown(id: number): KeyReply;
   /** Pinyin by the nine keys or by letters; what is typed is dropped. */
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */

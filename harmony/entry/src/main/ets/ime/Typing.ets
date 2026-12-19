@@ -7,11 +7,11 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
-  learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
+  learningFree, LentFile, MenuDone, MenuLine, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, readingFlipped, ResizeKept, resizeField } from 'libyoumo_ohos.so';
-import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
+import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
@@ -42,7 +42,6 @@ import { noEngineSaid, PackSession, SessionHost } from './PackSession';
 import { prefsOf, SymbolStore } from './Symbols';
 import { Clock } from './Touches';
 import { TouchGuide } from './Speech';
-import { Offered, WordOffers } from './WordOffers';
 import { BAR_FOLD, SUMS } from './SumOffer';
 import { ADDRESSES } from './AddressOffers';
 
@@ -177,15 +176,11 @@ export class Shown {
   // the table typed with, told anew as tables counts
   table: TableBoard | undefined = undefined;
   @Trace tables: number = 0;
-  // words to remember, tapped; or the one just remembered and how it is told, with 撤销
-  @Trace offers: Offered[] = [];
   // what a tap in a candidate's menu did, and whether 撤销 is beside it
   @Trace said: string = '';
   @Trace undoable: boolean = false;
   // its button's word
   @Trace act: string = '撤销';
-  @Trace remembered: OfferedWord | undefined = undefined;
-  @Trace rememberedSaid: string = '';
   // whether the field wants a capital here (TextUtils.getCapsMode), told anew as capsTold counts
   wantsCaps: boolean = false;
   @Trace capsTold: number = 0;
@@ -296,7 +291,6 @@ export class Typing {
   private static capsMode: number = 0;
   // the engine is to be told the text before the cursor: not put there by it (undefined: it is not; true: a field started)
   private static untold: boolean | undefined = undefined;
-  private static undo: number = -1;
   private static saying: number = -1;
   private static nextSaid: string = '';
   private static nextSaidAt: number = 0;
@@ -308,7 +302,6 @@ export class Typing {
   // what 撤销 does instead, after the clipboard's panel said something
   private static undoes: (() => void) | undefined = undefined;
   private static phrases: QuickPhrases | undefined = undefined;
-  private static offers: WordOffers = Typing.newOffers();
   private static down: boolean = false;
   /** A held candidate's menu is shown: its lines are this engine's. */
   static menuOpen: boolean = false;
@@ -730,26 +723,6 @@ export class Typing {
   /** Whether a finger is on the keys. */
   static touched(down: boolean): void {
     Typing.down = down;
-    Typing.offers.touched(down);
-  }
-
-  /** An offered word tapped: the engine checks it is still what the field ends in. */
-  static remember(o: Offered): void {
-    const client = Typing.client;
-    const before = client === undefined ? null : Typing.before(client, FIELD_READ);
-    const engine = Typing.engine;
-    if (engine !== undefined && before !== null) {
-      Typing.run('', () => engine.remember(o.id, o.index, before));
-    }
-  }
-
-  static unremember(): void {
-    const word = Typing.shown.remembered;
-    const engine = Typing.engine;
-    Typing.forgetRemembered();
-    if (word !== undefined && engine !== undefined) {
-      Typing.run('', () => engine.unremember(word.text, word.code));
-    }
   }
 
   /** A held candidate's menu: index on the page shown if paged, else of the whole list. Empty for none. */
@@ -862,11 +835,6 @@ export class Typing {
     Clock.stop(Typing.saying);
     Typing.undoes = undefined;
     Typing.shown.said = '';
-  }
-
-  private static forgetRemembered(): void {
-    Clock.stop(Typing.undo);
-    Typing.shown.remembered = undefined;
   }
 
   // what the table's keyboard shows, where it changed
@@ -1125,7 +1093,6 @@ export class Typing {
     }
     Typing.ink?.restart();
     Typing.shown.clipboard = false;
-    Typing.forgetRemembered();
     Typing.hush();
     Typing.client = undefined;
     Typing.shown.fieldStops++;
@@ -1147,14 +1114,12 @@ export class Typing {
     if (Typing.engine !== undefined) {
       Typing.clear();
       Typing.hush();
-      Typing.forgetRemembered();
-    }
+      }
     Typing.close();
   }
 
   static close(): void {
     const engine = Typing.engine;
-    Typing.offers.forget();
     Typing.ink?.restart();
     Typing.ink?.pad.engine(null);
     Typing.engine = undefined;
@@ -1530,17 +1495,6 @@ export class Typing {
       const folder = Typing.quickListFolder;
       Typing.openApp(PHRASES_PAGE, folder === undefined ? { 'add': true } : { 'add': true, 'folder': folder });
     }
-    Typing.offers.told(reply.wordOffer ?? undefined);
-    const word = reply.remembered;
-    if (word !== undefined && word !== null && !Typing.keeps()) {
-      Typing.say(NOT_KEPT, 0);
-    } else if (word !== undefined && word !== null) {
-      Typing.forgetRemembered();
-      Typing.shown.remembered = word;
-      Typing.shown.rememberedSaid = rememberedText(Typing.methods.current(), word.text, word.code);
-      Typing.undo = Clock.later(() => Typing.forgetRemembered(), TouchGuide.stays(UNDO_MS));
-      TouchGuide.announce(Typing.shown.rememberedSaid);
-    }
     return true;
   }
 
@@ -1574,7 +1528,6 @@ export class Typing {
         hilog.error(DOMAIN, TAG, 'reset: %{public}s', messageOf(e));
       }
     }
-    Typing.offers.told(undefined);
     Typing.show(undefined);
   }
 
@@ -2041,10 +1994,7 @@ export class Typing {
       const reply = left as KeyReply | null;
       if (reply !== null) {
         Typing.run('', () => reply);
-        // the one before's, whose engine let go of them
-        Typing.offers.forget();
-        Typing.forgetRemembered();
-        Typing.tellField(false);
+            Typing.tellField(false);
       }
     }
     Typing.tellTable();
@@ -3060,14 +3010,12 @@ export class Typing {
     Typing.previousMethod = undefined;
     Typing.capsMode = 0;
     Typing.untold = undefined;
-    Typing.undo = -1;
     Typing.saying = -1;
     Typing.leading = -1;
     Typing.waited = { at: null, time: 0 };
     Typing.undoToken = 0;
     Typing.undoes = undefined;
     Typing.phrases = undefined;
-    Typing.offers = Typing.newOffers();
     Typing.down = false;
     Typing.menuOpen = false;
     Typing.nine = false;
@@ -3107,18 +3055,6 @@ export class Typing {
     Typing.nextSaidAt = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;
-  }
-
-  // declared and reset alike
-  private static newOffers(): WordOffers {
-    return new WordOffers(Clock.current, {
-      // none while touches explore, as Android's
-      before: () => Typing.client === undefined || Typing.composing() || TouchGuide.on() ? null : Typing.before(Typing.client, FIELD_READ),
-      show: (words: Offered[]) => {
-        Typing.shown.offers = words;
-      },
-      seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
-    });
   }
 
   /** The split page's mask's showings so far (ZONES_HINT). */

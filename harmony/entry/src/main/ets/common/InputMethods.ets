@@ -86,24 +86,6 @@ export function nameOf(im: string): string {
   return INPUT_METHODS.find((m: string[]) => m[0] === im)?.[1] ?? im;
 }
 
-// Android's word_remembered, and word_remembered_mine for 笔画, whose code no one typed
-export function rememberedText(im: string, text: string, code: string): string {
-  return isTable(im) ? `记住了『${text}』：${nameOf(im)} ${code}` : `记住了『${text}』，成了你的词`;
-}
-
-// Android's word_offer, word_offer_mine and word_offer_which: the one word asked about, undefined of two
-export function offerText(im: string, text: string | undefined, code: string): string {
-  if (text === undefined) {
-    return '记住哪个？';
-  }
-  return isTable(im) ? `要记住『${text}』吗？编码 ${code}` : `要记住『${text}』吗？`;
-}
-
-// Android's word_offer_said and word_offer_said_mine: its button read out, the code a letter at a time
-export function offerSaid(im: string, text: string, code: string): string {
-  return isTable(im) ? `可以记住：${text}，${nameOf(im)}编码 ${code.split('').join(' ')}` : `可以记住：${text}，记成你的词`;
-}
-
 /** A setting of the engine's: its values by the engine's names, the first Android's default. */
 export interface EngineOption {
   key: string;

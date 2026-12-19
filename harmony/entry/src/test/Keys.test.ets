@@ -1,33 +1,8 @@
 import { describe, expect, it } from '@ohos/hypium';
-import type { KeyTap, WordOffer } from 'libyoumo_ohos.so';
-import { Offered, WordOffers } from '../main/ets/ime/WordOffers';
+import type { KeyTap } from 'libyoumo_ohos.so';
 import { acts, cellSaid, clockOf, extraKey, keypadBy, listShown, returnFace, semicolonKey, separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn } from '../main/ets/ime/KeyRules';
 import { ENGLISH, PINYIN, SHUANGPIN } from '../main/ets/common/InputMethods';
-import { Timers } from '../main/ets/ime/Touches';
 import { keyMenu } from '../main/ets/ime/KeyPopups';
-
-class HandTimers implements Timers {
-  private next: number = 1;
-  readonly pending: Map<number, () => void> = new Map();
-
-  later(f: () => void, ms: number): number {
-    const id = this.next++;
-    this.pending.set(id, f);
-    return id;
-  }
-
-  stop(id: number): void {
-    this.pending.delete(id);
-  }
-
-  // every pending timer fires once
-  tick(): void {
-    Array.from(this.pending.entries()).forEach((e: [number, () => void]) => {
-      this.pending.delete(e[0]);
-      e[1]();
-    });
-  }
-}
 
 function code(digit: number): string | null {
   return `code${digit}`;
@@ -121,42 +96,6 @@ export default function keysTest() {
 
     it('a_clock_is_the_local_time_in_digits', 0, () => {
       expect(clockOf(new Date(2026, 11, 8, 9, 5, 7))).assertEqual(20261208090507);
-    });
-
-    it('words_to_remember_show_after_a_pause_with_no_finger_down', 0, () => {
-      const timers = new HandTimers();
-      let field: string | null = '我叫张大山';
-      let up = '';
-      let seen = 0;
-      const offers = new WordOffers(timers, {
-        before: () => field,
-        show: (w: Offered[]) => {
-          up = w.map((o: Offered) => `${o.index}${o.word.text}`).join();
-        },
-        seen: (id: number) => {
-          seen = id;
-        }
-      });
-      const offer: WordOffer = { id: 3, words: [{ text: '大海', code: 'a' }, { text: '张大山', code: 'b' }] };
-      offers.told(offer);
-      offers.touched(true);
-      expect(timers.pending.size).assertEqual(0);
-      offers.touched(false);
-      expect(up).assertEqual('');
-      timers.tick();
-      // the field's own alone, by its place in the offer
-      expect(up).assertEqual('1张大山');
-      offers.told(offer);
-      expect(up).assertEqual('1张大山');
-      timers.tick();
-      expect(seen).assertEqual(3);
-      offers.told(undefined);
-      expect(up).assertEqual('');
-      // a field not read shows none
-      field = null;
-      offers.told({ id: 4, words: offer.words });
-      timers.tick();
-      expect(up).assertEqual('');
     });
 
     it('return_shows_the_fields_action_but_plain_return_while_typing', 0, () => {
