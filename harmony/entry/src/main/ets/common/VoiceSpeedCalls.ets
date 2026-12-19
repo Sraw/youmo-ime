@@ -5,7 +5,7 @@ import { fileIo as fs } from '@kit.CoreFileKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { VoiceSpeed, voiceSpeed } from 'libyoumo_ohos.so';
-import { SPEED_RUNS, SpeedFile, speedRead } from './VoiceSpeed';
+import { SPEED_RUNS, SpeedFile, speedRead, SpeedRun, speedRuns } from './VoiceSpeed';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -19,38 +19,57 @@ const ASK_STEPS = 4;
 const ANSWER_MS = 15000;
 // the longest one run may take on a phone decoding some seconds a block
 const COUNT_MS = 90000;
+// an asking's data that stops the keyboard's 测速 after the run it is on: voice waits for it
+export const SPEED_STOP = 'stop';
 
-/** Each of SPEED_RUNS in turn, [each] told all so far. */
+/** Each of SPEED_RUNS in turn, [each] told all so far; none more once [stopped]. */
 export async function speedHere(resources: resourceManager.ResourceManager, root: string,
-  each: (done: VoiceSpeed[]) => void): Promise<VoiceSpeed[]> {
+  each: (done: VoiceSpeed[]) => void, stopped: () => boolean = () => false): Promise<VoiceSpeed[]> {
   const bytes = resources.getRawFileContentSync(CLIP);
   const clip = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
-  let done: VoiceSpeed[] = [];
-  for (const r of SPEED_RUNS) {
+  return speedRuns(async (r: SpeedRun) => {
     const s = await voiceSpeed(root, clip, r.threads, r.asked);
     hilog.info(DOMAIN, TAG, 'voice speed: %{public}s', JSON.stringify(s));
-    done = done.concat([s]);
-    each(done);
-  }
-  return done;
+    return s;
+  }, each, stopped);
 }
 
 /** The keyboard's for [run], asked again till it answers; [each] told all so far; rejected with what to tell the user. */
 export async function speedOfKeyboard(root: string, run: string, gone: () => boolean,
   each: (done: VoiceSpeed[]) => void): Promise<void> {
   let count = -1;
+  try {
+    await askKeyboard(root, run, gone, each, (n: number) => {
+      count = n;
+    });
+  } finally {
+    // the page left or the keyboard too slow: what is left of it would keep voice from the user
+    if (count !== SPEED_RUNS.length) {
+      publish(SPEED_STOP);
+    }
+  }
+}
+
+function publish(data: string): void {
+  commonEventManager.publish(SPEED_WANTED, { bundleName: BUNDLE, data: data }, (e) => {
+    if (e) {
+      hilog.warn(DOMAIN, TAG, 'speed wanted: %{public}d', e.code);
+    }
+  });
+}
+
+async function askKeyboard(root: string, run: string, gone: () => boolean, each: (done: VoiceSpeed[]) => void,
+  counted: (n: number) => void): Promise<void> {
+  let count = -1;
   let since = Date.now();
   for (let i = 0; !gone(); i++) {
     const read = readSpeed(root, run);
     if (read === undefined && i % ASK_STEPS === 0) {
-      commonEventManager.publish(SPEED_WANTED, { bundleName: BUNDLE, data: run }, (e) => {
-        if (e) {
-          hilog.warn(DOMAIN, TAG, 'speed wanted: %{public}d', e.code);
-        }
-      });
+      publish(run);
     }
     if (read !== undefined && read.done.length !== count) {
       count = read.done.length;
+      counted(count);
       since = Date.now();
       each(read.done);
     }
@@ -91,7 +110,7 @@ export function tellSpeed(root: string, answer: SpeedFile): void {
   }
 }
 
-/** The keyboard's side: [measure] called with each asking's number, the same one maybe again. */
+/** The keyboard's side: [measure] called with each asking's number, the same one maybe again, or SPEED_STOP. */
 export function onSpeedWanted(measure: (run: string) => void): void {
   commonEventManager.createSubscriber({ events: [SPEED_WANTED], publisherBundleName: BUNDLE })
     .then((s: commonEventManager.CommonEventSubscriber) => {
@@ -103,6 +122,19 @@ export function onSpeedWanted(measure: (run: string) => void): void {
       });
     })
     .catch((e: Error) => hilog.error(DOMAIN, TAG, 'speed wanted: %{public}s', e.message));
+}
+
+/** The keyboard's side, when it is gone: one made again subscribes anew. */
+export function offSpeedWanted(): void {
+  const s = subscriber;
+  subscriber = undefined;
+  if (s !== undefined) {
+    commonEventManager.unsubscribe(s, (e) => {
+      if (e) {
+        hilog.warn(DOMAIN, TAG, 'speed wanted off: %{public}d', e.code);
+      }
+    });
+  }
 }
 
 // gone, it would hear nothing more

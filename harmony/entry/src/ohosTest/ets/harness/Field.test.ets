@@ -117,6 +117,38 @@ export default function fieldHarnessTest() {
       expect(offered).assertEqual(0);
       expect(texts).assertEqual('你好helo 我们|我们|baidu.comni/|nihao');
     }));
+    // half typed in a URL's or a web page's mail field, every key but a letter puts the letters in as typed and itself
+    // as it is (PendingInputPolicy.typesAsIs): a digit picks nothing, _ is no ——, ? and = no full-width marks
+    // @Uat("KB-387")
+    it('addressFieldsTypeMarksAndDigitsAsTheyAre', 0, async () => harnessCase('FieldHarness/addressFieldsTypeMarksAndDigitsAsTheyAre',
+      async () => {
+        const email = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+        const h = await KeyboardHarness.typing(email);
+        h.type('zhang');
+        Typing.key('_');
+        h.settle();
+        h.type('san');
+        h.swipe('e', 0, -1.5);
+        const url = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+        h.switchField(url);
+        h.type('a');
+        Typing.key('?');
+        h.settle();
+        h.type('q');
+        Typing.key('keypad:Equal', '=');
+        h.settle();
+        h.type('ni');
+        h.hold('q', 600);
+        // a plain field is untouched: half-typed pinyin still goes in as its first candidate there
+        const text = new FakeField();
+        h.switchField(text);
+        h.type('nihao');
+        Typing.key('_');
+        h.settle();
+        const texts = `${email.text}|${url.text}|${text.text}`;
+        h.close();
+        expect(texts).assertEqual('zhang_san3|a?q=ni1|你好——');
+      }));
     // ArkUI's email field drops Chinese put in: it starts in English, 中/英 still goes to 拼音; a web page's email field
     // (no ability told) keeps the input method, and the next field is back on 拼音
     // @Uat("KB-386")

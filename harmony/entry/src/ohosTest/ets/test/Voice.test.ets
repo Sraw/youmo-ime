@@ -10,6 +10,7 @@ import {
 } from 'libyoumo_ohos.so';
 import { need } from '../harness/Strict';
 import { HeldShown, VoiceHeld } from '../../../main/ets/common/VoiceHeld';
+import { offSpeedWanted, onSpeedWanted, SPEED_STOP, speedOfKeyboard } from '../../../main/ets/common/VoiceSpeedCalls';
 
 const FIELD: VoiceField = {
   search: false, uri: false, email: false, sends: false, shortMessage: false, multiLine: true, package: ''
@@ -53,6 +54,27 @@ function pcmOf(path: string): ArrayBuffer {
 // the voice library loads in the app's process, its C and C++ libraries linked as built (tools/build-voice.sh)
 export default function voiceTest() {
   describe('Voice', () => {
+    // the 测速 page left before the keyboard is done: the keyboard is told to stop, else voice waits out its runs
+    it('the_speed_page_left_tells_the_keyboard_to_stop', TestType.FUNCTION, async () => {
+      const heard: string[] = [];
+      onSpeedWanted((run: string) => {
+        heard.push(run);
+      });
+      try {
+        // the subscription is made asynchronously
+        for (let i = 0; i < 20 && heard.length === 0; i++) {
+          await new Promise<void>((done: () => void) => setTimeout(done, 100));
+          await speedOfKeyboard(emptyDir('speed-stop'), 'r1', () => true, () => {});
+        }
+        for (let i = 0; i < 20 && !heard.includes(SPEED_STOP); i++) {
+          await new Promise<void>((done: () => void) => setTimeout(done, 100));
+        }
+      } finally {
+        offSpeedWanted();
+      }
+      expect(heard.includes(SPEED_STOP)).assertTrue();
+      expect(heard.includes('r1')).assertFalse();
+    });
     it('loads_with_its_libraries', TestType.FUNCTION, () => {
       const said = voiceLibraries();
       hilog.info(0x5970, 'youmo', 'voice: %{public}s', said);

@@ -2385,6 +2385,10 @@ export function carriedSettings(): CarriedSetting[];
  *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
 export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;
 
+/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——); the input method's own keys
+ *  are the caller's to keep. */
+export function typesAsIs(key: string): boolean;
+
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
 export function doubleSpaceSecond(composing: boolean, before: number): string;
