@@ -1,28 +1,31 @@
 #!/usr/bin/env python3
-"""The group bot's knowledge bundle, youmo-kb-<tag>.json (docs/kb/README.md).
+"""The group bot's knowledge bundle, youmo-kb-<tag>.json, and its .sha256 (docs/kb/README.md).
 
-  build_kb.py [--tag v0.8.0] [--out youmo-kb-v0.8.0.json]   writes the bundle
-  build_kb.py --check                                       only checks the cards' references and the size
+  build_kb.py --tag v0.8.0 --out youmo-kb-v0.8.0.json   a release's bundle: HEAD must be at that tag
+  build_kb.py --dev --out kb.json                        the same from any commit, marked dev (for evaluation only)
+  build_kb.py --check                                    what CI runs: errors fail, warnings are printed
 
-Fails (exit 1) when a card names a setting, theme attribute or docs anchor that no longer exists, or when the
-knowledge passes MAX_TOKENS: the bot puts it whole in a cached prompt, and Haiku is cheaper below 100K tokens.
+The bundle is generated, never edited: a docs index (every section's title path, one-line summary, anchor) and an
+entity table from the code (settings, toolbar buttons, key commands, theme attributes, input methods) stay in the
+bot's prompt; the sections' text is what its tools search and open. Fails on broken docs links, a card naming a
+setting, attribute or anchor that is gone, or a resident part over MAX_RESIDENT (the bot caches it whole, and Haiku
+is cheaper below 100K tokens; a count_tokens call put Chinese docs at about one token a character).
 """
-import argparse, glob, json, os, re, subprocess, sys
+import argparse, datetime, glob, hashlib, json, os, re, subprocess, sys
 
 ROOT = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", ".."))
 KB = os.path.join(ROOT, "docs", "kb")
 DOCS = os.path.join(ROOT, "docs")
 SCHEMA = os.path.join(ROOT, "lib", "engine-rs", "settings", "export", "settings", "schema.json")
 PANELS = os.path.join(ROOT, "web", "theme-maker", "src", "panels")
-# A count_tokens call put Chinese docs at about one token a character; this keeps a margin under 100K.
-MAX_TOKENS = 80_000
-FORMAT = 1
+SCHEMA_VERSION = 2
+MAX_RESIDENT = 70_000
+# the bridge refuses a bundle over 8 MB; this leaves room for the docs to grow
+MAX_BYTES = 4_000_000
 FIELDS = ("问法", "答", "安卓", "鸿蒙", "iPhone", "Windows", "不能时", "设置", "主题", "文档")
-VERSIONS = 6
-
-
-def est_tokens(text):
-    return len(text)
+VERSIONS = 5
+PLATFORMS = {"android": "安卓", "ohos": "鸿蒙", "ios": "iPhone", "windows": "Windows"}
+RELEASE_TAG = re.compile(r"v\d+(\.\d+)*")
 
 
 def slug(heading):
@@ -32,28 +35,76 @@ def slug(heading):
     return h.replace(" ", "-")
 
 
+def plain(md):
+    """Markdown inline to plain text: links to their text, no bold or code marks."""
+    md = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", md)
+    md = re.sub(r"\[([^\]]*)\]\([^)]*\)", r"\1", md)
+    return re.sub(r"[*`]", "", md).strip()
+
+
 def doc_files():
     return {os.path.basename(p): open(p, encoding="utf-8").read() for p in sorted(glob.glob(os.path.join(DOCS, "*.md")))}
 
 
-def anchors(files):
+def sections(files):
+    """Every heading of every docs file as {id, file, level, title, path, text}; text runs to the next heading."""
     out = []
     for name, text in files.items():
-        seen, fence = {}, False
+        seen, fence, trail, cur = {}, False, [], None
         for line in text.splitlines():
             if line.lstrip().startswith(("```", "~~~")):
                 fence = not fence
             m = None if fence else re.match(r"(#{1,6}) (.+)", line)
             if m:
+                level, title = len(m.group(1)), plain(m.group(2))
                 s = slug(m.group(2))
                 n = seen.get(s, 0)
                 seen[s] = n + 1
-                out.append(f"{name}#{s}" + (f"-{n}" if n else ""))
+                trail = [t for t in trail if t[0] < level] + [(level, title)]
+                cur = {"id": f"{name}#{s}" + (f"-{n}" if n else ""), "file": name, "level": level, "title": title,
+                       "path": " › ".join(t for _, t in trail), "lines": [line]}
+                out.append(cur)
+            elif cur is not None:
+                cur["lines"].append(line)
+        for s in out:
+            if "lines" in s:
+                s["text"] = "\n".join(s.pop("lines")).strip()
     return out
 
 
+def summary(sec, children):
+    """The section's first sentence of prose, or what it contains."""
+    for line in sec["text"].splitlines()[1:]:
+        t = line.strip()
+        if not t or t.startswith(("|", "```", "<", ">", "#", "![")):
+            continue
+        t = plain(re.sub(r"^[-*] |^\d+\. ", "", t))
+        first = re.split(r"(?<=[。；！？])", t, maxsplit=1)[0]
+        return first[:60] + ("…" if len(first) > 60 else "")
+    if children:
+        return "含：" + "、".join(children[:8])
+    return ""
+
+
+def broken_links(files, ids):
+    """Relative links between docs that point at a file or heading that is not there."""
+    errors = []
+    for name, text in files.items():
+        for i, line in enumerate(text.splitlines(), 1):
+            for target in re.findall(r"\]\(([^)\s]+)\)", line):
+                if re.match(r"[a-z]+:", target) or target.startswith("images/") or not (".md" in target or target.startswith("#")):
+                    continue
+                f, _, a = target.partition("#")
+                f = os.path.basename(f) if f else name
+                if f not in files and not os.path.exists(os.path.join(DOCS, f)) and not os.path.exists(os.path.join(ROOT, f)):
+                    errors.append(f"docs/{name}:{i}: link to missing file {target}")
+                elif a and f in files and f"{f}#{a}" not in ids:
+                    errors.append(f"docs/{name}:{i}: link to missing heading {target}")
+    return errors
+
+
 def cards():
-    """[(topic, title, {field: text})] from docs/kb/cards/*.md."""
+    """[(topic, title, {field: text})] from docs/kb/cards/*.md: the few recipes that span several docs sections."""
     out = []
     for path in sorted(glob.glob(os.path.join(KB, "cards", "*.md"))):
         topic, card, field = None, None, None
@@ -75,46 +126,41 @@ def cards():
     return out
 
 
+def tsv(name):
+    return [l.rstrip("\n").split("\t") for l in open(os.path.join(KB, name), encoding="utf-8") if l.strip() and not l.startswith("#")]
+
+
+def user_title(t):
+    # the test machine's own reading, as （本机：中）, is not the user's
+    return re.sub(r"（本机：[^）]*）", "", t).strip()
+
+
 def settings():
-    """Settings search's entries (docs/kb/settings.tsv), with defaults from the Rust schema."""
-    rows = [l.rstrip("\n").split("\t") for l in open(os.path.join(KB, "settings.tsv"), encoding="utf-8") if l.strip()]
+    """Settings search's entries (docs/kb/settings.tsv) with the schema's default, in the words the app shows."""
+    rows = tsv("settings.tsv")
     schema = {s["key"]: s for s in json.load(open(SCHEMA, encoding="utf-8"))["settings"]}
     values = {}
     for kind, id_, title, *_ in rows:
         if kind == "VALUE":
             m = re.match(r"value:([^=]+)=([^@]*)", id_)
             if m:
-                values.setdefault(m.group(1), []).append((m.group(2), title))
+                values.setdefault(m.group(1), []).append((m.group(2), user_title(title)))
     out = []
-    for kind, id_, title, summary, path, keywords in rows:
-        if kind not in ("PAGE", "SETTING"):
+    for kind, id_, title, summary_, path, keywords in rows:
+        if kind not in ("PAGE", "SETTING", "COMMAND"):
             continue
         key = re.sub(r"^\w+:", "", id_).split("@")[0]
-        d = schema.get(key, {}).get("default")
-        opts = values.get(key, [])
-        if isinstance(d, bool):
-            default = "开" if d else "关"
-        elif d is not None:
-            default = next((t for v, t in opts if v == str(d)), str(d))
+        spec = schema.get(key, {})
+        d, opts = spec.get("default"), values.get(key, [])
+        if isinstance(d, bool) or d in ("On", "Off"):
+            default = "开" if d in (True, "On") else "关"
         else:
-            default = ""
-        out.append({"id": id_, "key": key, "kind": kind, "title": title, "summary": summary, "path": path,
-                    "keywords": [k for k in keywords.split("|") if k], "default": default, "options": [t for _, t in opts]})
+            # a choice's own label, or nothing: a raw value (Default, pixel#light) means nothing to a user
+            default = next((t for v, t in opts if v == str(d)), "") if d is not None else ""
+        out.append({"id": id_, "key": key, "kind": kind, "title": user_title(title), "summary": summary_, "path": path,
+                    "keywords": [k for k in keywords.split("|") if k], "default": default,
+                    "options": list(dict.fromkeys(t for _, t in opts)), "platforms": spec.get("platforms", [])})
     return out
-
-
-def setting_line(s):
-    where = " › ".join(p for p in [s["path"], s["title"]] if p)
-    line = f"设置 › {where}"
-    if s["default"]:
-        line += f"（默认 {s['default']}）"
-    if s["options"]:
-        line += "；可选 " + "、".join(dict.fromkeys(s["options"]))
-    if s["summary"]:
-        line += f"：{s['summary'][:90]}"
-    if s["keywords"]:
-        line += "｜也叫 " + "、".join(s["keywords"][:6])
-    return line
 
 
 def theme_table():
@@ -129,8 +175,24 @@ def theme_table():
     out = []
     for attr, what in re.findall(r"^\| `([a-z-]+)` \| (.+?) \|$", part, re.M):
         tab = next((label for label, src in tabs.values() if re.search(r"['\"`]%s['\"`]" % re.escape(attr), src)), None)
-        where = f"制作页「{tab}」页有表单" if tab else f"制作页没有表单，只能在「源码」里写，如 <style select=\"…\" {attr}=\"…\"/>"
-        out.append({"attr": attr, "what": re.sub(r"\s+", " ", what)[:120], "maker": tab, "line": f"{attr}：{re.sub(chr(96), '', what)[:120]}；{where}"})
+        out.append({"attr": attr, "what": plain(re.sub(r"\s+", " ", what))[:100], "maker": tab})
+    return out
+
+
+def platform_versions():
+    """Each platform's version at this commit, as its own build files say."""
+    out = {}
+    m = re.search(r'baseVersionName = "([^"]+)"', open(os.path.join(ROOT, "build-logic", "convention", "src", "main", "kotlin", "Versions.kt"), encoding="utf-8").read())
+    if m:
+        out["android"] = m.group(1)
+    for plat, path, pat in (("ohos", "harmony/AppScope/app.json5", r'"versionName":\s*"([^"]+)"'),
+                            ("ios", "ios/project.yml", r'MARKETING_VERSION:\s*"([^"]+)"'),
+                            ("windows", "windows/Cargo.toml", r'^version\s*=\s*"([^"]+)"')):
+        p = os.path.join(ROOT, path)
+        if os.path.exists(p):
+            m = re.search(pat, open(p, encoding="utf-8").read(), re.M)
+            if m:
+                out[plat] = m.group(1)
     return out
 
 
@@ -147,17 +209,80 @@ def versions():
 
 
 def synonyms():
+    return [(r[0], r[1]) for r in tsv("synonyms.tsv")]
+
+
+def linked_sections(name, secs, limit=3):
+    """Sections that name it in bold, as docs name a menu item or button; else those that mention it at all."""
+    bold = [s["id"] for s in secs if f"**{name}**" in s["text"]]
+    if bold:
+        return bold[:limit]
+    return [s["id"] for s in secs if len(name) >= 3 and name in s["text"]][:limit]
+
+
+def since(name, secs):
+    """The version the docs say it came in, as 「名字（0.8.0 起）」."""
+    for s in secs:
+        # only the docs' own marking of a named item, **名字**（…0.8.0 起）: a bare mention is too loose
+        m = re.search(r"\*\*" + re.escape(name) + r"\*\*（[^）]{0,12}?(\d+\.\d+\.\d+) ?起", s["text"])
+        if m:
+            return m.group(1)
+    return ""
+
+
+def entities(secs, sets, theme, syn):
     out = []
-    for line in open(os.path.join(KB, "synonyms.tsv"), encoding="utf-8"):
-        if line.strip() and not line.startswith("#"):
-            user, docs = line.rstrip("\n").split("\t")[:2]
-            out.append(f"{user} → {docs}")
+    for s in sets:
+        path = "设置 › " + " › ".join(p for p in [s["path"], s["title"]] if p)
+        kind = {"PAGE": "设置页", "COMMAND": "快捷命令"}.get(s["kind"], "设置")
+        if s["id"].startswith("page:InputMethodConfig/engine-"):
+            kind = "输入法"
+        elif kind == "设置" and re.search(r"划|滑|长按|双击|按住", s["title"]):
+            kind = "手势"
+        out.append({"id": s["id"], "kind": kind, "name": s["title"], "aliases": s["keywords"], "path": path,
+                    "default": s["default"], "options": s["options"], "summary": s["summary"][:60],
+                    "platforms": [PLATFORMS[p] for p in s["platforms"] if p in PLATFORMS]})
+    for key, label in tsv("toolbar.tsv"):
+        out.append({"id": f"toolbar:{key}", "kind": "工具栏按钮", "name": label, "aliases": [],
+                    "path": "设置 › 按键 › 工具栏按钮", "default": "", "options": [], "summary": "", "platforms": []})
+    for t in theme:
+        where = f"网页主题制作页「{t['maker']}」页有表单" if t["maker"] else "制作页没有表单，只能在制作页「源码」里写"
+        out.append({"id": f"theme:{t['attr']}", "kind": "主题属性", "name": t["attr"], "aliases": [],
+                    "path": where, "default": "", "options": [], "summary": t["what"], "platforms": [],
+                    "docs": ["theme-format.md#属性"]})
+    for e in out:
+        e.setdefault("docs", linked_sections(e["name"], secs))
+        e["since"] = since(e["name"], secs)
+        # a user's word joins an entity whose own name the docs' wording names (主题属性 space-content)
+        names = [e["name"]] + e["aliases"]
+        e["aliases"] = list(dict.fromkeys(e["aliases"] + [u for u, d in syn if any(
+            len(w) >= 3 and any(w in n for n in names) for w in re.split(r"[；（）：→，、「」\s]+", d))]))[:8]
     return out
 
 
-def check(cs, sets, theme, anchor_list):
+def entity_line(e):
+    parts = [f"[{e['kind']}] {e['name']}"]
+    if e["aliases"]:
+        parts.append("也叫 " + "、".join(e["aliases"]))
+    parts.append(e["path"])
+    if e["default"]:
+        parts.append(f"默认 {e['default']}")
+    if e["options"]:
+        parts.append("可选 " + "、".join(e["options"][:8]))
+    if e["summary"]:
+        parts.append(e["summary"])
+    if e["platforms"] and len(e["platforms"]) < 3:
+        parts.append("只在 " + "、".join(e["platforms"]))
+    if e["since"]:
+        parts.append(f"{e['since']} 起")
+    if e["docs"]:
+        parts.append("文档 " + " ".join(e["docs"]))
+    return "｜".join(parts)
+
+
+def check(cs, ents, theme, ids):
     errors = []
-    ids = {s["id"] for s in sets} | {s["key"] for s in sets}
+    names = {e["id"] for e in ents} | {re.sub(r"^\w+:", "", e["id"]).split("@")[0] for e in ents}
     attrs = {t["attr"] for t in theme}
     for topic, title, c in cs:
         where = f"{c['_where']} {title}"
@@ -167,77 +292,122 @@ def check(cs, sets, theme, anchor_list):
             if not c.get(f):
                 errors.append(f"{where}: no {f}")
         for k in c.get("设置", "").split():
-            if k not in ids:
+            if k not in names:
                 errors.append(f"{where}: no setting {k} in settings.tsv")
         for a in c.get("主题", "").split():
             if a not in attrs:
                 errors.append(f"{where}: no theme attribute {a} in theme-format.md")
         for a in c.get("文档", "").split():
-            if a not in anchor_list:
+            if a not in ids:
                 errors.append(f"{where}: no docs anchor {a}")
+    for e in ents:
+        for d in e["docs"]:
+            if d not in ids:
+                errors.append(f"entity {e['id']}: no docs anchor {d}")
     return errors
 
 
-def knowledge(cs, sets, theme, syn, vers):
-    by_key = {}
-    for s in sets:
-        by_key.setdefault(s["key"], s)
-        by_key.setdefault(s["id"], s)
-    parts = ["<cards>\n每张卡：标题、用户常见问法、答案和步骤（分平台）、相关设置的菜单路径、文档锚点。"]
-    for topic, title, c in cs:
-        lines = [f"## [{topic}] {title}"]
-        for f in FIELDS:
-            v = c.get(f)
-            if not v:
-                continue
-            if f == "设置":
-                lines += [setting_line(by_key[k]) for k in v.split()]
-            elif f == "主题":
-                lines.append("主题属性：" + "、".join(v.split()))
-            else:
-                lines.append(f"{f}：{v}")
-        parts.append("\n".join(lines))
-    parts.append("</cards>")
-    parts.append("<settings>\n设置地图（安卓的菜单名；鸿蒙版、iPhone 版设置的名字和默认值照安卓，差别见卡片）：\n"
-                 + "\n".join(setting_line(s) for s in sets) + "\n</settings>")
-    parts.append("<theme>\n主题能改什么（theme-format.md 的属性；网页主题制作页有没有表单）：\n"
-                 + "\n".join(t["line"] for t in theme) + "\n</theme>")
-    parts.append("<synonyms>\n用户的说法 → 文档的说法：\n" + "\n".join(syn) + "\n</synonyms>")
-    parts.append("<versions>\n最近几个版本加的主要功能（从哪版开始有）：\n" + "\n".join(vers) + "\n</versions>")
+def warnings(ents):
+    """New settings the bot will find poorly: no other name a user might say, or no docs section that names them."""
+    out = []
+    for e in ents:
+        if e["kind"] in ("设置", "手势") and not e["docs"]:
+            out.append(f"warning: setting {e['id']} 「{e['name']}」 is named in no docs section")
+    return out
+
+
+def resident(secs, ents, cs, syn, vers, plats):
+    by_id = {s["id"]: s for s in secs}
+    children = {}
+    for s in secs:
+        parent = next((p for p in reversed(secs[:secs.index(s)]) if p["file"] == s["file"] and p["level"] < s["level"]), None)
+        if parent:
+            children.setdefault(parent["id"], []).append(s["title"])
+    index = []
+    for s in secs:
+        if s["level"] > 3:
+            continue
+        index.append(f"{'  ' * (s['level'] - 1)}{s['id']}｜{s['title']}｜{summary(s, children.get(s['id'], []))}")
+    parts = [
+        "<versions>\n各平台现在的版本：" + "；".join(f"{PLATFORMS[p]} {v}" for p, v in plats.items()) +
+        "\n最近几个版本加的主要功能（从哪版开始有）：\n" + "\n".join(vers) + "\n</versions>",
+        "<index>\n文档目录（每行：节的 id｜标题｜一句摘要；用 open_section 打开）：\n" + "\n".join(index) + "\n</index>",
+        "<entities>\n实体表（从代码生成：设置、快捷命令、工具栏按钮、主题属性、输入法；每行：[类] 名字｜也叫…｜在哪｜默认｜说明｜平台｜从哪版起｜相关文档节）：\n"
+        + "\n".join(entity_line(e) for e in ents) + "\n</entities>",
+        "<synonyms>\n用户的说法 → 文档的说法：\n" + "\n".join(f"{u} → {d}" for u, d in syn) + "\n</synonyms>",
+    ]
+    if cs:
+        recipes = []
+        for topic, title, c in cs:
+            recipes.append("\n".join([f"## [{topic}] {title}"] + [f"{f}：{c[f]}" for f in FIELDS if c.get(f) and f not in ("设置", "主题")]))
+        parts.append("<recipes>\n跨好几节的做法（文档里没有连起来写的）：\n" + "\n\n".join(recipes) + "\n</recipes>")
     return "\n\n".join(parts)
 
 
-def build(tag):
+def git(*args):
+    return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True).stdout.strip()
+
+
+def build(tag, commit=""):
     files = doc_files()
-    anchor_list = anchors(files)
-    cs, sets, theme = cards(), settings(), theme_table()
-    errors = check(cs, sets, theme, anchor_list)
-    text = knowledge(cs, sets, theme, synonyms(), versions())
-    tokens = est_tokens(text)
-    if tokens > MAX_TOKENS:
-        errors.append(f"knowledge is about {tokens} tokens, over {MAX_TOKENS}")
-    bundle = {"format": FORMAT, "tag": tag, "knowledge": text, "tokens": tokens, "cards": len(cs),
-              "anchors": anchor_list, "files": [{"name": n, "text": t} for n, t in files.items()]}
-    return bundle, errors
+    secs = sections(files)
+    ids = {s["id"] for s in secs}
+    cs, sets, theme, syn = cards(), settings(), theme_table(), synonyms()
+    ents = entities(secs, sets, theme, syn)
+    errors = broken_links(files, ids) + check(cs, ents, theme, ids)
+    plats = platform_versions()
+    text = resident(secs, ents, cs, syn, versions(), plats)
+    if len(text) > MAX_RESIDENT:
+        errors.append(f"the resident part is {len(text)} characters, over {MAX_RESIDENT}")
+    bundle = {"schema": SCHEMA_VERSION, "tag": tag, "commit": commit, "platform_versions": plats,
+              "resident": text, "resident_chars": len(text), "recipes": len(cs),
+              "sections": [{"id": s["id"], "path": s["path"], "text": s["text"]} for s in secs],
+              "entities": [{k: e[k] for k in ("id", "kind", "name", "aliases", "path", "default", "summary", "docs")} for e in ents]}
+    size = len(json.dumps(bundle, ensure_ascii=False).encode())
+    if size > MAX_BYTES:
+        errors.append(f"the bundle is {size} bytes, over {MAX_BYTES}")
+    return bundle, errors, warnings(ents)
+
+
+def write(bundle, out):
+    data = json.dumps(bundle, ensure_ascii=False).encode()
+    with open(out, "wb") as f:
+        f.write(data)
+    with open(out + ".sha256", "w") as f:
+        f.write(f"{hashlib.sha256(data).hexdigest()}  {os.path.basename(out)}\n")
 
 
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--tag")
     ap.add_argument("--out")
+    ap.add_argument("--dev", action="store_true", help="build from any commit; the bundle says so and the bot will not pick it up")
     ap.add_argument("--check", action="store_true")
     a = ap.parse_args()
-    tag = a.tag or subprocess.run(["git", "describe", "--tags", "--abbrev=0"], cwd=ROOT, capture_output=True, text=True).stdout.strip()
-    bundle, errors = build(tag)
+    commit = git("rev-parse", "HEAD")
+    if a.check:
+        tag = "check"
+    elif a.dev:
+        tag = f"dev-{commit[:9]}"
+    else:
+        # official releases only: a test build's bundle would have the bot explain features not out yet
+        if not a.tag or not RELEASE_TAG.fullmatch(a.tag):
+            sys.exit(f"--tag must be a release's (v1.2.3), not {a.tag!r}; use --dev for an evaluation build")
+        at = git("tag", "--points-at", "HEAD").split()
+        if a.tag not in at:
+            sys.exit(f"HEAD is not at {a.tag} (tags here: {at or 'none'})")
+        tag = a.tag
+    bundle, errors, warns = build(tag, commit)
+    for w in warns:
+        print(w, file=sys.stderr)
     for e in errors:
         print(e, file=sys.stderr)
     if errors:
         sys.exit(1)
-    print(f"{bundle['cards']} cards, about {bundle['tokens']} tokens of knowledge, {len(bundle['files'])} docs files")
+    print(f"{len(bundle['sections'])} sections, {len(bundle['entities'])} entities, {bundle['recipes']} recipes, "
+          f"resident {bundle['resident_chars']} characters, {len(warns)} warnings")
     if not a.check:
-        out = a.out or f"youmo-kb-{tag}.json"
-        with open(out, "w", encoding="utf-8") as f:
-            json.dump(bundle, f, ensure_ascii=False)
+        write(bundle, a.out or f"youmo-kb-{tag}.json")
 
 
 if __name__ == "__main__":

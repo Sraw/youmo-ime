@@ -554,11 +554,16 @@ class AssetPacksPlugin : Plugin<Project> {
                 Listing.read(listingIn(dir.get().asFile, id))
             }
             writeBundles(apk, packs[0], packs[1], versionName.get(), before, outputDir.get().asFile, profileable.get(), packs.drop(2))
-            // a release asset the group bot answers from; it checks the cards against the docs and fails over its size cap
-            val docs = docsDir.get().asFile
-            exec.exec {
-                commandLine("python3", docs.resolve("kb/tools/build_kb.py").path, "--tag", "v${versionName.get()}",
-                    "--out", outputDir.get().asFile.resolve("youmo-kb-v${versionName.get()}.json").path)
+            // a release asset the group bot answers from (with its .sha256); not for a pre-release, or the bot would
+            // explain features not out yet. build_kb.py fails on broken docs links, gone references and its size cap.
+            if (Regex("\\d+(\\.\\d+)*").matches(versionName.get())) {
+                val docs = docsDir.get().asFile
+                exec.exec {
+                    commandLine("python3", docs.resolve("kb/tools/build_kb.py").path, "--tag", "v${versionName.get()}",
+                        "--out", outputDir.get().asFile.resolve("youmo-kb-v${versionName.get()}.json").path)
+                }
+            } else {
+                logger.lifecycle("v${versionName.get()} is a pre-release: no knowledge bundle for the group bot")
             }
             logger.lifecycle(
                 packs.joinToString("\n") { p ->

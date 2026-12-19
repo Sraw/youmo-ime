@@ -1,56 +1,104 @@
-import os, sys, unittest
+import hashlib, json, os, re, subprocess, sys, tempfile, unittest
 
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_kb as kb
+
+TOOL = os.path.join(os.path.dirname(os.path.abspath(__file__)), "build_kb.py")
 
 
 class KnowledgeBundle(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.bundle, cls.errors = kb.build("v0.0.0")
+        cls.bundle, cls.errors, cls.warnings = kb.build("v0.0.0", "abc")
+        cls.entities = {e["id"]: e for e in cls.bundle["entities"]}
 
-    def test_the_cards_still_name_settings_attributes_and_anchors_that_exist(self):
+    def test_it_builds_without_broken_links_or_references(self):
         self.assertEqual([], self.errors)
 
-    def test_the_knowledge_stays_under_the_hard_cap(self):
-        self.assertLessEqual(self.bundle["tokens"], kb.MAX_TOKENS)
-        self.assertGreater(self.bundle["cards"], 100)
+    def test_the_resident_part_stays_under_its_cap(self):
+        self.assertLessEqual(self.bundle["resident_chars"], kb.MAX_RESIDENT)
+        self.assertEqual(kb.SCHEMA_VERSION, self.bundle["schema"])
 
-    def test_the_bundle_carries_the_docs_the_bot_falls_back_to(self):
-        names = [f["name"] for f in self.bundle["files"]]
-        self.assertIn("faq.md", names)
-        self.assertIn("faq.md#用起来", self.bundle["anchors"])
+    def test_every_docs_section_is_in_the_index_and_carried_whole(self):
+        ids = [s["id"] for s in self.bundle["sections"]]
+        self.assertIn("faq.md#用起来", ids)
+        self.assertIn("faq.md#用起来｜用起来｜", self.bundle["resident"])
+        self.assertIn("切回系统键盘", next(s["text"] for s in self.bundle["sections"] if s["id"] == "faq.md#用起来"))
 
-    def test_a_card_setting_comes_with_its_menu_path_and_default(self):
-        line = next(l for l in self.bundle["knowledge"].splitlines() if "候选词注音" in l and l.startswith("设置 ›"))
-        self.assertIn("通用输入", line)
-        self.assertIn("默认", line)
+    def test_a_setting_comes_with_its_menu_path_default_and_sections(self):
+        e = next(e for e in self.bundle["entities"] if e["name"] == "候选词注音")
+        self.assertTrue(e["path"].startswith("设置 › 通用输入"), e)
+        self.assertTrue(e["default"])
+        self.assertTrue(e["docs"])
 
-    def test_an_attribute_without_a_form_says_to_write_the_source(self):
-        theme = {t["attr"]: t for t in kb.theme_table()}
-        self.assertIsNone(theme["return-icon-send"]["maker"])
-        self.assertEqual("字和图标", theme["space-content"]["maker"])
+    def test_defaults_are_in_the_users_words(self):
+        # a raw schema value (Off, Default, pixel#light) or the test machine's reading means nothing to a user
+        self.assertIsNone(re.search(r"默认 [A-Za-z]", self.bundle["resident"]))
+        self.assertNotIn("本机：", self.bundle["resident"])
+
+    def test_the_theme_maker_form_or_source_is_said_per_attribute(self):
+        self.assertIn("「字和图标」页有表单", self.entities["theme:space-content"]["path"])
+        self.assertIn("空格上的字", self.entities["theme:space-content"]["aliases"])
+        self.assertIn("只能在制作页「源码」里写", self.entities["theme:return-icon-send"]["path"])
+
+    def test_toolbar_buttons_and_input_methods_are_entities(self):
+        self.assertEqual("撤销", self.entities["toolbar:undo"]["name"])
+        self.assertEqual("输入法", self.entities["page:InputMethodConfig/engine-wubi"]["kind"])
+
+    def test_each_platforms_version_is_carried(self):
+        self.assertIn("android", self.bundle["platform_versions"])
 
 
 class Checks(unittest.TestCase):
     def test_gone_references_are_reported(self):
         card = ("主题", "t", {"_where": "x.md:1", "问法": "q", "答": "a", "设置": "no_such_key", "主题": "no-such-attr",
                             "文档": "faq.md#没有这节"})
-        errors = kb.check([card], [{"id": "pref:a", "key": "a"}], [{"attr": "fill"}], ["faq.md#用起来"])
-        self.assertEqual(3, len(errors), errors)
+        ents = [{"id": "pref:a", "docs": ["faq.md#也没有"]}]
+        errors = kb.check([card], ents, [{"attr": "fill"}], {"faq.md#用起来"})
+        self.assertEqual(4, len(errors), errors)
+
+    def test_broken_docs_links_are_reported(self):
+        files = {"a.md": "# A\n[x](b.md#没有)\n[y](#a)\n[z](nope.md)\n[w](https://x.org/a.md)\n"}
+        errors = kb.broken_links({**files, "b.md": "# B\n"}, {"a.md#a", "b.md#b"})
+        self.assertEqual(2, len(errors), errors)
 
     def test_over_the_cap_fails_the_build(self):
-        cap = kb.MAX_TOKENS
-        kb.MAX_TOKENS = 10
+        cap = kb.MAX_RESIDENT
+        kb.MAX_RESIDENT = 10
         try:
             self.assertTrue(any("over" in e for e in kb.build("v0.0.0")[1]))
         finally:
-            kb.MAX_TOKENS = cap
+            kb.MAX_RESIDENT = cap
 
     def test_anchors_are_githubs(self):
         self.assertEqual("借手机不用我的输入习惯", kb.slug("借手机：不用我的输入习惯"))
         self.assertEqual("14-键键盘", kb.slug("14 键键盘"))
         self.assertEqual("unicode-输入", kb.slug("Unicode 输入"))
+
+    def test_a_section_summary_is_its_first_sentence_or_its_contents(self):
+        self.assertEqual("先这样。", kb.summary({"text": "## T\n\n先**这样**。再那样。"}, []))
+        self.assertEqual("含：a、b", kb.summary({"text": "## T\n"}, ["a", "b"]))
+
+
+class Release(unittest.TestCase):
+    def run_tool(self, *args):
+        return subprocess.run([sys.executable, TOOL, *args], capture_output=True, text=True)
+
+    def test_only_an_official_release_tag_at_head_makes_a_bundle(self):
+        r = self.run_tool("--tag", "v0.8.0-beta1", "--out", os.devnull)
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn("release", r.stderr)
+        r = self.run_tool("--tag", "v999.0.0", "--out", os.devnull)
+        self.assertNotEqual(0, r.returncode)
+        self.assertIn("not at v999.0.0", r.stderr)
+
+    def test_the_bundle_comes_with_its_sha256(self):
+        with tempfile.TemporaryDirectory() as d:
+            out = os.path.join(d, "kb.json")
+            self.assertEqual(0, self.run_tool("--dev", "--out", out).returncode)
+            data = open(out, "rb").read()
+            self.assertEqual(f"{hashlib.sha256(data).hexdigest()}  kb.json\n", open(out + ".sha256").read())
+            self.assertTrue(json.loads(data)["tag"].startswith("dev-"))
 
 
 if __name__ == "__main__":

@@ -354,7 +354,7 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
   `~/.gradle/gradle.properties` or `SIGN_KEY_*` env; unsigned if absent) and the packs with the pack
   key (`youmo.packKey`, below) → install over the last
   release and type on it, on Android 10 too (the AVD `youmo29`, testing.md: a misreading's hint, the 快速输入 page with an entry) → import the voice pack on a device and run the two voice device tests, `VoiceEngineTest` and `VoicePolisherTest` (`input.voice`, androidTest; also after the voice models change: CI runs `VoiceEngineTest` on the last released voice pack only, never on one not yet released) → GitHub release with the APK, the packs (`release-packs.json` says
-  which changed: an unchanged one need not be uploaded again), the two bundles (文字版, 语音版), `youmo-kb-v<x.y.z>.json` (the QQ group bot's knowledge, which `releaseBundles` makes with `docs/kb/tools/build_kb.py`: docs/kb/README.md) and `SHA256SUMS.txt`, notes in Chinese
+  which changed: an unchanged one need not be uploaded again), the two bundles (文字版, 语音版), `youmo-kb-v<x.y.z>.json` and its `.sha256` (the QQ group bot's knowledge, which `releaseBundles` makes with `docs/kb/tools/build_kb.py` at a release's tag only, never a pre-release's: docs/kb/README.md) and `SHA256SUMS.txt`, notes in Chinese
   and English saying which packs are new → copy `app/build/release-bundles/release-packs.json` to
   `app/packs-released.json` and commit it: the next release compares with it. `releaseBundles`
   fails with no such listing (`app/packs-released.json`, or `-PpreviousPacks=<file>`), unless
