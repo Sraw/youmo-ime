@@ -66,9 +66,9 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 
 ### TM-10 [P1] 多行内容不打进终端
 - **前提**：Termux，剪贴板里是两行 `cd /` 和 `ls`。
-- **操作**：打开编辑面板点 **粘贴**；下滑 v；打开剪贴板面板点这一条。
-- **预期**：终端什么都没收到（不然每一行当场就执行了）；键盘上方说「多行内容请用终端自己的粘贴（长按）」。长按终端用它自己的粘贴照常粘进来、不执行。
-- **JVM**：`TerminalUatTest.linesAreNotPastedIn`；设备上手工照做。
+- **操作**：打开编辑面板点 **粘贴**；下滑 v；打开剪贴板面板点这一条；长按它拆开、选几块上屏；点候选栏上的剪贴板提示。
+- **预期**：终端什么都没收到（不然每一行当场就执行了），候选栏上的提示还在；键盘上方说「多行内容请用终端自己的粘贴（长按）」。长按终端用它自己的粘贴照常粘进来、不执行。
+- **JVM**：`TerminalUatTest.linesAreNotPastedIn`、`TerminalUatTest.theBarsClipOfLinesIsNotPastedIn`；设备上手工照做。
 
 ### TM-11 [P2] 终端里的语音
 - **前提**：Termux，导入了语音包。
@@ -80,4 +80,4 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 - **前提**：Termux。
 - **操作**：切到英文，点 l s 空格，点 t e h 空格。
 - **预期**：收到 `ls teh `：不大写成 Ls，不改成 the，栏上也不出单词提示（和网址、邮箱框一样）。
-- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut`、`cargo test` 的 `only_a_password_a_url_or_an_email_is_code`；设备上手工照做。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`、`cargo test` 的 `only_a_password_a_url_or_an_email_is_code`；设备上手工照做。

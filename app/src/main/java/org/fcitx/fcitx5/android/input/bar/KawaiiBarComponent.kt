@@ -286,7 +286,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             clipboardUi.suggestionView.apply {
                 setOnClickListener {
                     shownEntry?.let {
-                        service.commitOverEngine(it.text)
+                        if (!service.pasteText(it.text)) return@setOnClickListener
                         if (clipboardMoveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(it.id)) }
                     }
                     dropClip()

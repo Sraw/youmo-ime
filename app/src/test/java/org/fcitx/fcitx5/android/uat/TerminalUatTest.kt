@@ -124,6 +124,24 @@ class TerminalUatTest {
         assertEquals("", h.field.text.toString())
     }
 
+    @Test
+    @Uat("TM-10")
+    fun theBarsClipOfLinesIsNotPastedIn() {
+        termux()
+        h.copied("cd /\nls\n")
+        h.waitFor("the clip on the bar") { clipOnBar() != null }
+        h.tap(clipOnBar()!!)
+        h.idle()
+        val said = h.noticeTexts()
+        assertTrue("$said", s(R.string.paste_lines_in_terminal) in said)
+        assertEquals("", h.field.text.toString())
+        assertTrue("kept on the bar", clipOnBar() != null)
+    }
+
+    private fun clipOnBar(): View? = KeyboardHarness.all(h.inputView)
+        .firstOrNull { h.shown(it) && it is TextView && it.text.toString().startsWith("cd /") }
+        ?.let { t -> generateSequence(t) { it.parent as? View }.firstOrNull { it.hasOnClickListeners() } }
+
     // Termux keeps composing text unseen till a commit: voice's words go in whole
     @Test
     @Uat("TM-11")

@@ -58,7 +58,7 @@ class CapabilityFlagsTest {
 
     @Test
     @Uat("EN-36", "EN-41")
-    fun onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut() {
+    fun onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut() {
         // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget; Chrome's textarea with
         // spellcheck=false 0xa00a1, as a chat app's box asking for no suggestions
         assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 0x30001)
