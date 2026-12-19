@@ -2093,6 +2093,9 @@ HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-
 HARMONY_PINYIN_KEYBOARDS = {"B0-九键": "九键"}
 HARMONY_BASES.update({b: HARMONY_BASES["B0"] for b in HARMONY_PINYIN_KEYBOARDS})
 HARMONY_FIELDS = {"text": "try-lines", "url": "try-url", "email": "try-email"}
+# the HarmonyOS testbed (harmony-testbed/, uat/TESTBED-harmony.md) and its built, unsigned HAP
+HARMONY_TESTBED = "io.github.sraw.youmo.testbed"
+HARMONY_TESTBED_HAP = os.path.join(REPO, "harmony-testbed/entry/build/default/outputs/default/entry-default-unsigned.hap")
 # emu-keyboard.sh's names as @ohos.multimodalInput.keyCode's (letters and digits as themselves)
 HARMONY_HARD_KEYS = {"ESC": 2070, "MINUS": 2057, "EQUAL": 2058, "BACKSPACE": 2055, "TAB": 2049, "ENTER": 2054,
                      "CTRL": 2072, "RCTRL": 2073, "SHIFT": 2047, "RSHIFT": 2048, "ALT": 2045, "RALT": 2046,
@@ -2396,6 +2399,37 @@ class HarmonyDriver(Driver):
         if not node:
             raise Blocked(f"鸿蒙的 App 页上找不到「{name}」框")
         self._click(*_middle(node["bounds"]))
+
+    def testbed(self, page="", field=None):
+        """the testbed at one page ("" its list), installed from its built HAP where missing; field: the id of the field
+        tapped, which field_text then reads"""
+        self._need("打开输入测试台")
+        if HARMONY_TESTBED not in self.hdc.sh("bm dump -a"):
+            if not os.path.exists(HARMONY_TESTBED_HAP):
+                raise Blocked("没编输入测试台：harmony-testbed 里 hvigorw assembleHap（uat/TESTBED-harmony.md）")
+            self.hdc._hdc("install", "-r", HARMONY_TESTBED_HAP)
+        self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_TESTBED} --ps page {shlex.quote(page or '')}")
+        time.sleep(1.5)
+        if field:
+            node = self._node(field)
+            if not node:
+                raise Blocked(f"输入测试台的「{page}」页上找不到 {field}")
+            self.field = field
+            self._click(*_middle(node["bounds"]))
+            self._keys = None
+            time.sleep(1)
+
+    def testbed_log(self, field=None):
+        """the testbed's events since hilog was last cleared, oldest first: one dict a line (tag Testbed)"""
+        out = []
+        for line in self.hdc.sh("hilog -x | grep 'Testbed: {'").splitlines():
+            try:
+                e = json.loads(line[line.index("{"):])
+            except ValueError:
+                continue
+            if field is None or e.get("field") == field:
+                out.append(e)
+        return out
 
     def reach(self, base, page):
         """the case's baseline afresh: the app's data and the data group's (the words learned, the settings) cleared but
