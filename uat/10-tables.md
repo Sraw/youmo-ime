@@ -450,33 +450,33 @@
 - **前提**：B0-五笔。空框。
 - **操作**：打「我要」，点 f c u 看第一个，清空；打「蓝天白」，点 f c u 看第一个，清空；在空框点 b 看第一个。再在「我要」后面点 f c u 选「云」上屏，连做两次；第三次在「我要」后面点 f c u，又在「你要」后面点 f c u。
 - **预期**：「我要」后面是「去」，「蓝天白」后面是「云」，b 是「了」。在「我要」后面连选两次「云」以后，「要」后面第一个是「云」；在别的词后面还照原来的。
-- **JVM**：`TablesUatTest.theFirstGoesByTheWordBeforeAndMovesAfterItAlone`（:lib:ime-eval:uatTest，真数据）；鸿蒙、iPhone 用同一个引擎，设备上各看一遍 f c u 和 b。
+- **JVM**：`TableLearningUatTest.theFirstGoesByTheWordBeforeAndMovesAfterItAlone`（:lib:ime-eval:uatTest，真数据）；鸿蒙、iPhone 用同一个引擎，设备上各看一遍 f c u 和 b。
 
 ### TBL-99 [P0] 逐字打出的词：第一次记住，再用一次第二，再用一次第一
 - **前提**：B0-五笔。空框。
 - **操作**：打 g g x a 看候选（没有「王红」）。逐字打「王红」（g g g g ␣、x a ␣），点 `，`，清空，打 g g x a 看候选；再这样打一遍、看一遍；再来一遍。
 - **预期**：第一次之后候选里有「王红」（记住了），第二次之后它排第二（第一是码表的「环绕」），第三次之后排第一；全程没有提示条。
-- **JVM**：`TablesUatTest.aWordTypedApartIsKeptThenSecondThenFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`TableLearningUatTest.aWordTypedApartIsKeptThenSecondThenFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### TBL-100 [P0] 无痕、密码框、终端里逐字打的不学；换框时也不带过去
 <!-- learning: C46 -->
 - **前提**：B0-五笔。测试页的普通框和无痕框（不让输入法学习的框）。
 - **操作**：在无痕框里逐字打「李明」，点 `，`；回普通框点 s b j。再在无痕框里逐字打「李」「明」，不点标点，直接换到普通框点 s b j。最后在普通框逐字打「李明」，不点标点换到无痕框，再回普通框点 s b j。密码框、终端里各照第一步做一遍。
 - **预期**：前两次候选里都没有「李明」；第三次有（在能学的框里打的，换框时就学）。密码框、终端里打的也没有。
-- **JVM**：`TablesUatTest.nothingTypedWhereLearningIsOffIsLearned`（:lib:ime-eval:uatTest，真数据，无痕框和换框）、Rust `tests/runtime/tables.rs` 的 `run_learned` 几条（暂存文件也是空的）；终端由宿主按不学习的框处理：app `CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上密码框、终端各看一遍。
+- **JVM**：`TableLearningUatTest.nothingTypedWhereLearningIsOffIsLearned`（:lib:ime-eval:uatTest，真数据，无痕框和换框）、Rust `tests/runtime/tables.rs` 的 `run_learned` 几条（暂存文件也是空的）；终端由宿主按不学习的框处理：app `CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上密码框、终端各看一遍。
 
 ### TBL-101 [P1] 删掉的词逐字再打也不回来
 - **前提**：B0-五笔，照 TBL-11 学到「李明」。
 - **操作**：点 s b j，长按「李明」点 **删除**，确认；逐字打「李明」，点 `，`，连做三遍；再点 s b j。切到拼音，打 liming 看候选。
 - **预期**：五笔 s b j 的候选里一直没有「李明」；在拼音里用拼音打「李明」照旧能打（词库里有），但它不是你的词。想要回来，在用户词库里手动加。
-- **JVM**：`TablesUatTest.aWordDeletedIsNotLearnedBack`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`TableLearningUatTest.aWordDeletedIsNotLearnedBack`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### TBL-102 [P1] 清空学到的：码表的顺序一起清，学到的词留下
 <!-- learning: U-86 -->
 - **前提**：B0-五笔，照 TBL-11 学到「李明」，照 TBL-14 让「寸」排到 fghy 第一。
 - **操作**：**词库与短语 → 用户词库 → 清空学到的**，看确认框，点 **清空**（不勾全部清空）；回到五笔点 f g h y，清空，再点 s b j。
 - **预期**：确认框「留下」里没有「码表调频学到的顺序」；fghy 回到「雨」「寸」「圷」；s b j 的候选里还有「李明」。
-- **JVM**：`TablesUatTest.clearingWhatWasLearnedClearsATablesOrderNotTheWords`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`TableLearningUatTest.clearingWhatWasLearnedClearsATablesOrderNotTheWords`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### TBL-103 [P1] 从 0.7.3 升级：开过调频的码表第一不变，关着的从码表顺序开始；记住的词成了你的词
 - **前提**：装着 v0.7.3 正式版。添加五笔，打开 **调频**；添加二笔，不开。两个里各找一个重码把第二个连着选两次；五笔里逐字打一个词，点提示条的 **记住**。

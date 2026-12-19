@@ -1050,7 +1050,7 @@
     <string name="im_cangjie_roots">Roots on the keys</string>
     <string name="im_cangjie_roots_summary">日月金… on the letters and in what is typed, the letter in the corner</string>
     <string name="im_wubi_version">Version</string>
-    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. What each version learns (remembered words, the order it learned, blocks under a code) is kept apart and is still there when you switch back</string>
+    <string name="im_wubi_version_summary">Shared by Wubi and Wubi + Pinyin. Each version keeps its own learned order and blocks under a code, still there when you switch back; your words are typed in both</string>
     <string name="im_wubi_version_86">Wubi 86</string>
     <string name="im_wubi_version_98">Wubi 98</string>
     <string name="im_wubi_version_98_needs_pack">Wubi 98 (needs text pack v2)</string>

@@ -1022,7 +1022,7 @@
     <string name="im_cangjie_roots">字根鍵盤</string>
     <string name="im_cangjie_roots_summary">字母鍵和輸入的碼顯示字根（日月金…），字母在角上</string>
     <string name="im_wubi_version">版本</string>
-    <string name="im_wubi_version_summary">五筆和五筆拼音共用。兩個版本學到的東西（記住的詞、學到的順序、按碼屏蔽）各記各的，換回來還在</string>
+    <string name="im_wubi_version_summary">五筆和五筆拼音共用。兩個版本學到的順序和按碼屏蔽各記各的，換回來還在；你的詞兩個版本都能打</string>
     <string name="im_wubi_version_86">86 版</string>
     <string name="im_wubi_version_98">98 版</string>
     <string name="im_wubi_version_98_needs_pack">98 版（需要文字包 v2）</string>

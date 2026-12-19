@@ -30,7 +30,7 @@ VALUE	value:shuangpin_keyboard=Custom@engine-shuangpin	自定义布局		输入�
 SETTING	pref:ShuangpinKeysShown@engine-shuangpin	编码行显示双拼按键	编码行显示按下的双拼字母（小鹤 ni hc），不显示完整拼音（ni hao）；18 键、14 键、九键显示每个键读出的那个字母	输入法 › 双拼 › 输入	拼音行|按键显示|双拼字母
 SETTING	pref:ShuangpinUnpairedSlips@engine-shuangpin	按偏到键中间也纠	两个键按原样拼不成音节时，点在旁边那个键的正中也按旁边的键读（小鹤 xoxp → 谢谢）。通用输入里的「纠正错拼和按偏的键」开着时才起作用	输入法 › 双拼 › 输入	纠错|按偏|临键
 PAGE	page:InputMethodConfig/engine-wubi	五笔		输入法	
-SETTING	pref:WubiVersion@engine-wubi	版本	五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在	输入法 › 五笔 › 输入	
+SETTING	pref:WubiVersion@engine-wubi	版本	五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打	输入法 › 五笔 › 输入	
 VALUE	value:WubiVersion=86@engine-wubi	86 版		输入法 › 五笔 › 输入 › 版本	
 VALUE	value:WubiVersion=98@engine-wubi	98 版（需要文字包 v2）		输入法 › 五笔 › 输入 › 版本	
 SETTING	pref:KeyLabels@engine-wubi	按键显示	显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图	输入法 › 五笔 › 输入	
@@ -40,29 +40,21 @@ VALUE	value:KeyLabels=Roots@engine-wubi	全部字根（键盘高度紧凑时显�
 SETTING	pref:AutoSelect@engine-wubi	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 五笔 › 输入	
 SETTING	pref:TopOnNext@engine-wubi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔 › 输入	
 SETTING	pref:Hint@engine-wubi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔 › 输入	
-SETTING	pref:OrderPolicy@engine-wubi	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 五笔 › 输入	
-SETTING	pref:reset_table_order@engine-wubi	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 五笔 › 输入	
 PAGE	page:InputMethodConfig/engine-cangjie	仓颉		输入法	
 SETTING	pref:KeyLabels@engine-cangjie	字根键盘	字母键和输入的码显示字根（日月金…），字母在角上	输入法 › 仓颉 › 输入	
 SETTING	pref:AutoSelect@engine-cangjie	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 仓颉 › 输入	
 SETTING	pref:TopOnNext@engine-cangjie	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 仓颉 › 输入	
 SETTING	pref:Hint@engine-cangjie	显示编码提示	在每个候选旁显示还要按的键	输入法 › 仓颉 › 输入	
-SETTING	pref:OrderPolicy@engine-cangjie	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 仓颉 › 输入	
-SETTING	pref:reset_table_order@engine-cangjie	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 仓颉 › 输入	
 PAGE	page:InputMethodConfig/engine-ziranma	自然码		输入法	
 SETTING	pref:AutoSelect@engine-ziranma	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 自然码 › 输入	
 SETTING	pref:TopOnNext@engine-ziranma	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 自然码 › 输入	
 SETTING	pref:Hint@engine-ziranma	显示编码提示	在每个候选旁显示还要按的键	输入法 › 自然码 › 输入	
-SETTING	pref:OrderPolicy@engine-ziranma	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 自然码 › 输入	
-SETTING	pref:reset_table_order@engine-ziranma	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 自然码 › 输入	
 PAGE	page:InputMethodConfig/engine-erbi	二笔		输入法	
 SETTING	pref:AutoSelect@engine-erbi	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 二笔 › 输入	
 SETTING	pref:TopOnNext@engine-erbi	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 二笔 › 输入	
 SETTING	pref:Hint@engine-erbi	显示编码提示	在每个候选旁显示还要按的键	输入法 › 二笔 › 输入	
-SETTING	pref:OrderPolicy@engine-erbi	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 二笔 › 输入	
-SETTING	pref:reset_table_order@engine-erbi	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 二笔 › 输入	
 PAGE	page:InputMethodConfig/engine-wubipinyin	五笔拼音		输入法	
-SETTING	pref:WubiVersion@engine-wubipinyin	版本	五笔和五笔拼音共用。两个版本学到的东西（记住的词、调频顺序、按码屏蔽）各记各的，换回来还在	输入法 › 五笔拼音 › 输入	
+SETTING	pref:WubiVersion@engine-wubipinyin	版本	五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打	输入法 › 五笔拼音 › 输入	
 VALUE	value:WubiVersion=86@engine-wubipinyin	86 版		输入法 › 五笔拼音 › 输入 › 版本	
 VALUE	value:WubiVersion=98@engine-wubipinyin	98 版（需要文字包 v2）		输入法 › 五笔拼音 › 输入 › 版本	
 SETTING	pref:KeyLabels@engine-wubipinyin	按键显示	显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图	输入法 › 五笔拼音 › 输入	
@@ -72,8 +64,6 @@ VALUE	value:KeyLabels=Roots@engine-wubipinyin	全部字根（键盘高度紧凑�
 SETTING	pref:AutoSelect@engine-wubipinyin	打满码只有一个字时直接上屏	关掉后不自动上屏，等打下一码时再上屏	输入法 › 五笔拼音 › 输入	
 SETTING	pref:TopOnNext@engine-wubipinyin	再按接不上的键时顶第一个上屏	编码打满或下一个键接不上时，先把第一个候选上屏（顶字）	输入法 › 五笔拼音 › 输入	
 SETTING	pref:Hint@engine-wubipinyin	显示编码提示	在每个候选旁显示还要按的键	输入法 › 五笔拼音 › 输入	
-SETTING	pref:OrderPolicy@engine-wubipinyin	调频	候选按你的选择排，你的词也一起排。关着时码表原有的字词位置不变，适合靠位置盲打	输入法 › 五笔拼音 › 输入	
-SETTING	pref:reset_table_order@engine-wubipinyin	恢复码表顺序	忘掉调频学到的顺序，码表原有的字词回到码表的位置。固定、屏蔽不变	输入法 › 五笔拼音 › 输入	
 PAGE	page:InputMethodConfig/engine-stroke	笔画		输入法	
 SETTING	pref:OrderPolicy@engine-stroke	调频	候选按你的选择排。关着时只按字词常用程度和前面打的字排	输入法 › 笔画 › 输入	
 PAGE	page:InputMethodConfig/keyboard-us	英文		输入法	

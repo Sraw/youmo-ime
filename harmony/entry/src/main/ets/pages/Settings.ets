@@ -641,7 +641,7 @@ struct SettingsPage {
       this.section(nameOf(t.im))
       if (t.im === WUBI || t.im === WUBI_PINYIN) {
         this.optionRow({
-          title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的东西（记住的词、学到的顺序、按码屏蔽）各记各的，换回来还在'
+          title: '版本', summary: '五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打'
         }, WUBI_VERSION, this.wubiVersions(), optionIn(options, WUBI_VERSION))
         if (t.labels !== undefined) {
           this.optionRow({ title: '按键显示', summary: '显示所选版本的键名或每个键的全部字根；显示全部字根时，长按键看大图' }, t.labels,

@@ -139,7 +139,7 @@ private struct InputMethodSettings: View {
     @ViewBuilder
     private func table(_ t: Table) -> some View {
         if [InputMethod.wubi, InputMethod.wubiPinyin].contains(im) {
-            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的东西（记住的词、学到的顺序、按码屏蔽）各记各的，换回来还在",
+            Choice(title: "版本", note: "五笔和五笔拼音共用。两个版本学到的顺序和按码屏蔽各记各的，换回来还在；你的词两个版本都能打",
                    key: "WubiVersion", values: [("86", "86 版")] + (has98 ? [("98", "98 版")] : []), fallback: "86")
             if !has98 { Text("98 版需要文字包 v2").font(.footnote).foregroundStyle(.secondary) }
         }
