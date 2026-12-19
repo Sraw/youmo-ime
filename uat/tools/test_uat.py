@@ -2193,6 +2193,33 @@ class HarmonyReaderTest(unittest.TestCase):
 class HarmonyDriverTest(unittest.TestCase):
     """the HarmonyOS driver: keys tapped at the places the keyboard logs, the bar and the field read by their ids"""
 
+    def test_a_setting_at_the_bottom_edge_is_scrolled_up_before_it_is_tapped(self):
+        class Page(FakeHdc):
+            """设置 on a 2856 px screen, the row asked for showing only its top at the bottom edge (ST-316)"""
+            top = 2780
+
+            def sh(self, cmd):
+                if cmd.startswith("uitest uiInput swipe"):
+                    _, y1, _, y2, _ = map(int, cmd.split()[3:])
+                    self.top -= y1 - y2
+                return super().sh(cmd)
+
+            def layout(self):
+                rows = [_node("open-settings", "[0,100][9,200]"), _node("settings-cat-methods", "[0,300][9,400]")]
+                if self.top < 2856:
+                    rows.append(_node("settings-reset-order-engine-wubi", f"[112,{self.top}][1208,{min(self.top + 235, 2856)}]"))
+                return _node("", "[0,0][1320,2856]", children=rows)
+
+        # the module as well as its cases: one left loaded is not loaded again by a test that needs its cases
+        with mock.patch.dict(uat.CASES, clear=True), mock.patch.dict(sys.modules), mock.patch.object(uat.time, "sleep"):
+            uat.load_scripts(files=["14-settings.py"])
+            app = Page()
+            d = uat.HarmonyDriver("x", hdc=app)
+            with mock.patch.object(d, "_back_home"):
+                sys.modules["uat_14_settings"]._harmony_setting(d, "reset-order-engine-wubi")
+            d._tap_node("settings-reset-order-engine-wubi")
+        self.assertLess(app.clicks()[-1][1], 2856 * 0.85)
+
     def test_the_text_pack_is_imported_where_the_app_has_none(self):
         with tempfile.TemporaryDirectory() as d, mock.patch.object(uat.time, "sleep"):
             pack = os.path.join(d, "p.youmopack")
