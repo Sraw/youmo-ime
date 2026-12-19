@@ -124,7 +124,7 @@ function iconOf(b: BarButton, shown: Shown): string {
 // the buttons that do something here now
 function works(shown: Shown): string[] {
   return BAR_WORKS.filter((k: string) => !(k === 'quick_input' && shown.plain) && !(TOGGLES.includes(k) && toggleOf(k, shown) === undefined) &&
-    !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain)));
+    !(k === 'keyboard' && !keyboardsOffered(shown.im, shown.plain)) && !(k === 'word_hint' && (shown.im !== ENGLISH || shown.plain || shown.field !== 'text')));
 }
 
 function act(key: string, openPanel: (send: string) => void): void {

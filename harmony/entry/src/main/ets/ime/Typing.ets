@@ -193,8 +193,9 @@ export class Shown {
   @Trace layouts: number = 0;
 }
 
-// fields whose keys type themselves, as Android's url/email/number scenes and its password fields: an address or a
-// number has no use for pinyin or Chinese marks, and a password must not be learned
+// fields whose keys type themselves, as Android's number fields and its password fields: a number has no use for pinyin
+// or Chinese marks, and a password must not be learned. An address's field types Chinese as on Android (a browser's
+// address bar is one), only English's keys type themselves there (ADDRESS_PATTERNS)
 const PASSWORD_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_PASSWORD_NUMBER,
   inputMethodEngine.PATTERN_PASSWORD_SCREEN_LOCK, inputMethodEngine.PATTERN_NEW_PASSWORD
@@ -207,10 +208,10 @@ const NUMBER_PATTERNS: number[] = [
 const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_PASSWORD, inputMethodEngine.PATTERN_PASSWORD_NUMBER,
   inputMethodEngine.PATTERN_PASSWORD_SCREEN_LOCK, inputMethodEngine.PATTERN_NEW_PASSWORD,
-  inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI, inputMethodEngine.PATTERN_NUMBER,
-  inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE, inputMethodEngine.PATTERN_DATETIME,
-  inputMethodEngine.PATTERN_ONE_TIME_CODE
+  inputMethodEngine.PATTERN_NUMBER, inputMethodEngine.PATTERN_NUMBER_DECIMAL, inputMethodEngine.PATTERN_PHONE,
+  inputMethodEngine.PATTERN_DATETIME, inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
+const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI];
 
 // in what the keyboard reads of them
 function attributesSame(a: inputMethodEngine.EditorAttribute | undefined, b: inputMethodEngine.EditorAttribute): boolean {
@@ -274,6 +275,8 @@ export class Typing {
   private static kept: ResizeKept | undefined = undefined;
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
+  // a URL's or an email's: English suggests, corrects, capitalises and glides nothing there (the board's english_field)
+  private static addressField: boolean = false;
   // a password's: what is picked there is not kept among the recently used (CapabilityFlag.PasswordOrSensitive)
   private static passwordField: boolean = false;
   // a write ended in = : the sum before it is looked for at the field's next cursor
@@ -679,6 +682,13 @@ export class Typing {
     return Typing.settings.handwriting && !Typing.passwordField && !Typing.shown.numberField;
   }
 
+  private static tellWordHints(): void {
+    const engine = Typing.engine;
+    if (engine !== undefined) {
+      Typing.edit(() => engine.setWordHints(!Typing.passwordField && !Typing.addressField));
+    }
+  }
+
   private static engineCall(call: (engine: Engine) => void): void {
     const engine = Typing.engine;
     if (engine !== undefined && (!Typing.plainField || Typing.writtenInto())) {
@@ -879,6 +889,8 @@ export class Typing {
     TouchGuide.look();
     Typing.plainField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
     Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
+    Typing.addressField = fieldAmong(attribute?.inputPattern, ADDRESS_PATTERNS);
+    Typing.tellWordHints();
     Typing.edit(() => Typing.editing.startCode(Typing.passwordField, Typing.plainField,
       attribute?.isTextPreviewSupported ?? false));
     Typing.enterKeyType = attribute === undefined ? inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED :
@@ -1051,7 +1063,7 @@ export class Typing {
       return;
     }
     let wants = false;
-    if (Typing.english() && !Typing.plainField && Typing.settings.englishAutoCaps) {
+    if (Typing.english() && !Typing.plainField && !Typing.addressField && Typing.settings.englishAutoCaps) {
       // the field's text is from before a write it has not told
       const before = Typing.editing.settled() ? Typing.before(client, CAPS_READ) : null;
       if (before === null) {
@@ -1221,6 +1233,7 @@ export class Typing {
       return false;
     }
     Typing.engine = engine;
+    Typing.tellWordHints();
     const phrases = QuickPhrases.withConfs(store.dataFiles.path('host'), store.dataFiles.path('config'));
     Typing.phrases = phrases;
     Typing.engineIm = PINYIN;
@@ -1975,7 +1988,7 @@ export class Typing {
 
   static nineSpells(): boolean {
     return nineSpells(Typing.settings.ninePredicts, optionIn(Typing.settings.options, ENGLISH_SUGGEST) === 'True',
-      Typing.passwordField, Typing.shown.plain);
+      Typing.passwordField, Typing.shown.plain || Typing.addressField);
   }
 
   static multiTapMs(): number {
@@ -2183,7 +2196,7 @@ export class Typing {
 
   /** 滑行输入 is on and what is typed reads one. */
   static glides(): boolean {
-    return Typing.settings.glide && !Typing.plainField && !Typing.passwordField && Typing.engine !== undefined &&
+    return Typing.settings.glide && !Typing.plainField && !Typing.addressField && Typing.engine !== undefined &&
       Typing.engine.glides();
   }
 
