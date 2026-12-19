@@ -28,6 +28,8 @@
 
 - 「失焦再聚焦」的 `app` 事件把 `requestFocus` 写进了框里（`note()` 把非 text 事件也写进了绑定的文字）：改成只有 text 事件改框。
 
+鸿蒙 harness（`harmony/tools/harness.sh`，TEXT_PACK=v1，这台模拟器）：51 条全过；`uat.py harmony-unit` 22 条通过。没改 Rust，没跑 cargo。
+
 ## 待办（下一轮）
 
 - 数据组：用 `YOUMO_OHOS_PROFILE=agc-debug UAT=1` 签名包，才能 `settings()` 换双拼、五笔、笔画，测这三种在每个框里。
@@ -98,6 +100,8 @@ LC-49（失焦清码行）、LC-50（Next 挪焦点）、LC-51（对话框、半
 
 驱动的改动：网址、邮箱键盘上的 `.`、`@` 是 `dot`、`at`；网页的框按网页记的 `web_rects` 点、按 `web_input` 读；
 `testbed(page, field)` 每次先停掉测试台、清 hilog；reach 也停掉测试台。
+
+鸿蒙 harness（`harmony/tools/harness.sh`，TEXT_PACK=v1，这台模拟器）：51 条全过；`uat.py harmony-unit` 22 条通过。没改 Rust，没跑 cargo。
 
 ## 待办（下一轮）
 
