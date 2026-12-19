@@ -216,7 +216,7 @@ fn pinyin_of(d: &StrokeSessionData, readings: &CharReadings, text: &[u16]) -> Op
         let r = if id == NO_WORD { None } else { plain.reading(id) };
         spelt.push(syllables().spelling(*r?.first()?).to_string());
     }
-    Some(u16s(&spelt.join("'")))
+    Some(u16s(&spelt.join(" ")))
 }
 
 fn b(v: bool) -> &'static str {

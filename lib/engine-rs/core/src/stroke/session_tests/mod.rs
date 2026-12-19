@@ -60,7 +60,7 @@ impl Drawing {
             blocked_under: None,
             held: Box::new(|_| false),
             simplify: Box::new(<[u16]>::to_vec),
-            reading_of: Box::new(|_| Some(u16s("ren'shi"))),
+            reading_of: Box::new(|_| Some(u16s("ren shi"))),
             clock: typist.clock.clone(),
             added_texts: Box::new(Vec::new),
             added_changes: Box::new(|| 0),

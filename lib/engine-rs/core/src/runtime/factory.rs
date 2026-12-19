@@ -633,7 +633,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
             let simplify = parts.simplify();
             Box::new(move |t| simplify(t))
         },
-        reading_of: Box::new(move |w| pinyin_of(&a, w).map(|r| super::lexicon::apostrophed(&r))),
+        reading_of: Box::new(move |w| pinyin_of(&a, w)),
         clock: parts.clock.clone(),
         // `addedNow`: none while habits are off
         added_texts: Box::new(move || if habits_on { lex.borrow().added_texts() } else { Vec::new() }),

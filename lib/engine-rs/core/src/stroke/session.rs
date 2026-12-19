@@ -77,7 +77,7 @@ pub struct StrokeParts<'d> {
     /// 生僻字屏蔽 holds it back.
     pub held: TextTo<'d, bool>,
     pub simplify: TextTo<'d, Text>,
-    /// A word's likeliest pinyin (zhong'guo), None if none: a remembered word's reading.
+    /// A word's likeliest pinyin as the record has it (zhong guo), None if none: a word typed split's reading.
     pub reading_of: TextTo<'d, Option<Text>>,
     pub clock: Rc<Clock>,
     /// The words the user added by hand (`addedNow`), typed as the user's own.

@@ -8,11 +8,11 @@ use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
-use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
 use youmo_engine::runtime::keyboard::{STROKE_KEYS, STROKE_ZERO, event};
 use youmo_engine::runtime::settings::EngineSettings;
+use youmo_engine::runtime::{Engines, UserWordKind};
 use youmo_engine::session::Context;
 use youmo_engine::text::u16s;
 
@@ -112,6 +112,9 @@ fn a_word_typed_split_is_the_users_at_once_and_pinyin_types_it_one_typed_a_chara
                 e.keys(STROKE, "hshnpn");
                 assert_eq!(e.pick(STROKE, "拟"), "拟");
             }
+            // the model has it too, so it is listed and the tables type it
+            let learned = e.user_words(UserWordKind::Learned);
+            assert_eq!(learned.iter().any(|w| text(&w.text) == "好拟"), mine, "split: {split}");
             e.reset(PINYIN);
             e.keys(PINYIN, "haoni");
             let at = e.at(PINYIN, "好拟");
