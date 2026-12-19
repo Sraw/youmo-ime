@@ -3,7 +3,7 @@ androidGradlePlugin = "9.5.3"
 kotlin = "2.5.0"
 ksp = "2.3.16"
 lifecycle = "2.11.1"
-navigation = "2.9.8"
+navigation = "2.10.2"
 room = "2.8.5"
 test = "1.7.0"
 splitties = "3.0.0"
@@ -12,7 +12,7 @@ coroutines = "1.11.0"
 mockk = "1.14.13"
 turbine = "1.2.1"
 robolectric = "4.18.1"
-roborazzi = "1.81.0"
+roborazzi = "1.82.0"
 # dev.detekt (the 2.x line, whose coordinates and config keys differ from detekt 1.x) has only
 # alpha releases on Maven so far. Baselines (config/detekt/baseline-*.xml) are tied to this
 # version's rule set: after bumping it, run `./gradlew detektBaseline` (on its own) and review the
@@ -25,7 +25,7 @@ play-assetDelivery = { module = "com.google.android.play:asset-delivery", versio
 android-gradlePlugin = { group = "com.android.tools.build", name = "gradle", version.ref = "androidGradlePlugin" }
 android-desugarJDKLibs = { group = "com.android.tools", name = "desugar_jdk_libs", version = "2.1.5" }
 # Android API 29 (minSdk), as an animal-sniffer signature (API 29 has no coreLib2 variant)
-gummyBears-api29 = { group = "com.toasttab.android", name = "gummy-bears-api-29", version = "0.15.0" }
+gummyBears-api29 = { group = "com.toasttab.android", name = "gummy-bears-api-29", version = "0.16.0" }
 kotlin-gradlePlugin = { group = "org.jetbrains.kotlin", name = "kotlin-gradle-plugin", version.ref = "kotlin" }
 kotlinx-coroutines = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-android", version.ref = "coroutines" }
 kotlinx-coroutines-test = { module = "org.jetbrains.kotlinx:kotlinx-coroutines-test", version.ref = "coroutines" }
@@ -34,9 +34,9 @@ turbine = { module = "app.cash.turbine:turbine", version.ref = "turbine" }
 robolectric = { module = "org.robolectric:robolectric", version.ref = "robolectric" }
 roborazzi = { module = "io.github.takahirom.roborazzi:roborazzi", version.ref = "roborazzi" }
 roborazzi-junit-rule = { module = "io.github.takahirom.roborazzi:roborazzi-junit-rule", version.ref = "roborazzi" }
-kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.11.0" }
-androidx-activity = { module = "androidx.activity:activity-ktx", version = "1.13.0" }
-androidx-appcompat = { module = "androidx.appcompat:appcompat", version = "1.7.1" }
+kotlinx-serialization-json = { module = "org.jetbrains.kotlinx:kotlinx-serialization-json", version = "1.13.0" }
+androidx-activity = { module = "androidx.activity:activity-ktx", version = "1.13.1" }
+androidx-appcompat = { module = "androidx.appcompat:appcompat", version = "1.8.0" }
 androidx-autofill = { module = "androidx.autofill:autofill", version = "1.3.0" }
 androidx-constraintlayout = { module = "androidx.constraintlayout:constraintlayout", version = "2.2.2" }
 androidx-coordinatorlayout = { module = "androidx.coordinatorlayout:coordinatorlayout", version = "1.3.0" }
@@ -77,13 +77,13 @@ junit = { module = "junit:junit", version = "4.13.2" }
 # the Rust engine's UniFFI bindings call through it (lib/engine-binding); the app takes its aar
 jna = { module = "net.java.dev.jna:jna", version = "5.19.1" }
 # reads FineWeb-2's parquet shards in ime-dict-tool, a host tool: not in the APK
-duckdb-jdbc = { module = "org.duckdb:duckdb_jdbc", version = "1.5.6.0" }
+duckdb-jdbc = { module = "org.duckdb:duckdb_jdbc", version = "2.0.1.0" }
 androidx-test-runner = { module = "androidx.test:runner", version.ref = "test" }
 androidx-test-rules = { module = "androidx.test:rules", version.ref = "test" }
 androidx-test-core = { module = "androidx.test:core", version.ref = "test" }
 androidx-test-uiautomator = { module = "androidx.test.uiautomator:uiautomator", version = "2.4.1" }
 androidx-lifecycle-testing = { module = "androidx.lifecycle:lifecycle-runtime-testing", version.ref = "lifecycle" }
-kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version = "2.3.0" }
+kotlinpoet-ksp = { module = "com.squareup:kotlinpoet-ksp", version = "2.5.0" }
 ksp = { module = "com.google.devtools.ksp:symbol-processing-api", version.ref = "ksp" }
 
 [plugins]
