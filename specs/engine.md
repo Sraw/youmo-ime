@@ -543,7 +543,8 @@ short pieces a line, not every piece of it.
   and the file is written a section at a time, its bytes the same at any budget. `merged.ymd` is a cache of the sources: out of backups, free to change layout (bump
   `DictionaryFile.VERSION` and `MergedDictionary.REVISION`), made again from them. A stamp of the
   sources' names, sizes and times says when to compile again; a stale file is
-  used until the new one is made, then the engine is reloaded. A plain `<name>.txt[.disable]` (0.3.1
+  used until the new one is made, then the engine is reloaded (once the host is ready, where it is still starting:
+  its engine may have read the additions before the file was there). A plain `<name>.txt[.disable]` (0.3.1
   and 0.3.2 kept them so, a restored older backup brings them) is converted to `.gz` on the compile
   thread at the top of the next compile, shown as its first stage (`MergedDictionary.Step.CONVERT`);
   a `.txt` is always whole, so it is converted again over a same-name `.gz` (a kill between the

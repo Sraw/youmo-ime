@@ -14,6 +14,8 @@ class Phone {
   // what fails each time
   fails: string = '';
   message: string = 'Io';
+  // the base's dictionaries compiled, with what was committed and the note as they were then
+  compiled: string[] = [];
   // the call does its work and fails after it
   after: boolean = false;
 
@@ -84,6 +86,9 @@ class Phone {
       done: (_: string, step: string) => this.done(step),
       failed: () => this.call('failed', () => {}),
       recover: () => this.recover(),
+      compile: () => {
+        this.compiled.push(`${this.calls[this.calls.length - 1]} ${this.committed}`);
+      },
       warn: () => {}
     };
   }
@@ -151,6 +156,21 @@ export default function restoreTurnTest() {
       expect(p.calls.join(' ')).assertEqual('held begin commit begins write done begins write done begins revert done over');
       expect(p.written.join(' ')).assertEqual('settings input-methods learning');
       expect(p.restoring).assertFalse();
+    });
+
+    it('compiles_the_dictionaries_a_backup_brought_once_they_are_in_place', 0, async () => {
+      const p = new Phone();
+      await new RestoreTurn(p.doors(), undefined).run(() => p.commit());
+      expect(p.compiled.join()).assertEqual('over false');
+      // in place too with a step still to do
+      const left = new Phone();
+      left.fails = 'revert';
+      await new RestoreTurn(left.doors(), undefined).run(() => left.commit());
+      expect(left.compiled.join()).assertEqual('over true');
+      const none = new Phone();
+      none.fails = 'commit';
+      expect(await said(new RestoreTurn(none.doors(), undefined).run(() => none.commit()))).assertEqual('nothing');
+      expect(none.compiled.join()).assertEqual('');
     });
 
     it('says_nothing_was_restored_only_where_nothing_was', 0, async () => {

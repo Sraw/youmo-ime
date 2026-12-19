@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.HostInstance
 import org.fcitx.fcitx5.android.core.HostLifecycle
 import org.fcitx.fcitx5.android.core.KotlinHost
+import org.fcitx.fcitx5.android.core.launchWhenReady
 import org.fcitx.fcitx5.android.core.lifeCycleScope
 import org.fcitx.fcitx5.android.core.whenReady
 import org.fcitx.fcitx5.android.daemon.HostDaemon.connect
@@ -122,11 +123,14 @@ object HostDaemon {
         }
     }
 
-    /** Runs only if fcitx already runs, without a connection: for work that outlives its page. Not running, fcitx reads the files as it starts. */
+    /**
+     * For work that outlives its page, without a connection, only if fcitx runs: not running, it reads the files as it
+     * starts. Once ready: one still starting may have read the old files.
+     */
     fun runIfRunning(block: suspend HostApi.() -> Unit): Unit = lock.withLock {
         testConnection?.let { return@withLock it("runIfRunning").runIfReady(block) }
-        if (clients.isNotEmpty() && realFcitx.isReady)
-            realFcitx.lifeCycleScope.launch { block(fcitxImpl) }
+        if (clients.isNotEmpty())
+            realFcitx.lifecycle.launchWhenReady { block(fcitxImpl) }
     }
 
     /**

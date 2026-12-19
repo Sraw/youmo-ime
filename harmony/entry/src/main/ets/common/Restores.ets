@@ -12,6 +12,7 @@ import {
 import { localOf, methodsChange, PrefsChange, settingsChange } from './BackupSettings';
 import { BackupTasks, Exported } from './BackupTasks';
 import { CLIPBOARD_UNREAD, KEYBOARD_BUSY, MAIL_WAITS, SETTINGS_UNREAD } from './BackupTexts';
+import { BaseShelf } from './BaseShelf';
 import { unpackBuiltIns } from './BuiltInThemes';
 import { BUILT_IN_DIR } from './DrawnTheme';
 import { INPUT_METHODS } from './InputMethods';
@@ -346,9 +347,17 @@ export class Restores {
       done: (turn: string, step: string) => tasks.done(turn, step),
       failed: (turn: string) => tasks.tell('failed', turn, statfs.getFreeSizeSync(this.group) < NO_ROOM ? 'NoRoom' : ''),
       recover: () => tasks.recover(),
+      compile: () => this.compile(),
       // an error of the settings' may hold a value
       warn: (what: string, e: Error) => hilog.error(DOMAIN, TAG, 'restore, %{public}s: %{private}s', what, e.message)
     };
+  }
+
+  // a failure is told by 基础词库, which compiles again as it opens
+  private compile(): void {
+    const shelf = new BaseShelf(this.context);
+    shelf.owed().then((owed: boolean) => owed ? shelf.update() : undefined)
+      .catch((e: Error) => hilog.warn(DOMAIN, TAG, 'base after a restore: %{public}s', e.message));
   }
 
   // the files may be others now
