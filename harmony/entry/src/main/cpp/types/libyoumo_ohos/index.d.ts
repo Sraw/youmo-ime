@@ -1257,7 +1257,18 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
 export const codeStripDp: (shown: string) => number;
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
-export const noticeTop: (density: number, above: number, candidates: boolean, code: boolean) => number;
+/** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
+ *  code: typed on the floating strip. */
+export interface NoticeRoom {
+  bottom: number;
+  lines: number;
+  least: number;
+}
+// line: px of a line of the notice's words as drawn
+export const noticeRoom: (density: number, above: number, code: boolean, line: number) => NoticeRoom;
+/** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
+ *  not shown, no room there. */
+export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;
 
 /** The bar's ground, as Android's SceneBar.background: a colour (0xAARRGGBB), or, picture set, the picture's part
  * under the bar (blur in dp, brightness in percent, a colour over it) and the colour without one. */

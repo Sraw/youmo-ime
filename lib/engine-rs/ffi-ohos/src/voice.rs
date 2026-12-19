@@ -115,8 +115,9 @@ impl VoiceTap {
                 self.state = TapState::Stopping;
                 Some(VoiceEvent::UserStop { now })
             }
+            // over at once, or once what was said while the models loaded is recognized
             (TapState::Listening, Mic | Mask | Outside) => {
-                self.state = TapState::Over;
+                self.state = TapState::Stopping;
                 Some(VoiceEvent::UserTypeShown { now })
             }
             // stopping already: the tail ends now, what was said still typed
@@ -531,6 +532,8 @@ pub trait Fun: Send {
     /// The call under way returns soon with none, and every later one till [Fun::reset_abort].
     fn aborter(&self) -> Arc<dyn Fn() + Send + Sync>;
     fn reset_abort(&mut self);
+    /// [run] once on each of the threads a call runs on, this one too: what only a thread itself may set.
+    fn on_threads(&mut self, _run: extern "C" fn()) {}
 }
 
 /// The polish tagger's model: [ids] of shape [1, n], each output's [counts] floats.
@@ -797,7 +800,6 @@ impl FunThread {
         let abort = fun.aborter();
         let g = gate.clone();
         std::thread::Builder::new().name("voice-fun".into()).spawn(move || {
-            crate::voice_user_waits();
             for (n, call, back) in called {
                 {
                     let mut g = g.lock().unwrap_or_else(|p| p.into_inner());
@@ -811,10 +813,16 @@ impl FunThread {
                     fun.reset_abort();
                     g.running = Some(n);
                 }
+                // the thread and its pool kept with the models between talks: raised only while a call runs
+                let busy = crate::VoiceBusy::new();
+                fun.on_threads(crate::voice_thread_busy);
                 let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| fun.call(&call)))
                     .unwrap_or_else(|_| Err("a panic".into()));
                 g.lock().unwrap_or_else(|p| p.into_inner()).running = None;
                 let _ = back.send(In::Fun(n, made, voice_watch::take_decodes()));
+                // off the text's way: after the send
+                fun.on_threads(crate::voice_thread_idle);
+                drop(busy);
             }
         })?;
         Ok(FunThread { calls, gate, abort })
@@ -929,7 +937,7 @@ impl Talk {
                 let (loader, me, pack) = (self.loader.clone(), self.me.clone(), self.pack.clone());
                 let spawned = std::thread::Builder::new().name("voice-load".into()).spawn(move || {
                     // Fun-ASR's workers are made here, as their pool opens
-                    crate::voice_user_waits();
+                    let _busy = crate::VoiceBusy::new();
                     let made = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| loader.load(&pack)));
                     let _ = me.send(In::Loaded(made.unwrap_or(Err(Failure::NoModel))));
                 });
@@ -1342,7 +1350,7 @@ impl Voice {
         let (loader, notify, kept, me) = (self.loader.clone(), self.notify.clone(), self.shelf.clone(), to.clone());
         let spawned = std::thread::Builder::new().name("voice".into()).spawn(move || {
             // silero, the base stream and the polish run here
-            crate::voice_user_waits();
+            let _busy = crate::VoiceBusy::new();
             let vad =
                 vad.or_else(|| loader.vad(threshold).inspect_err(|e| crate::voice_log(&format!("silero: {e}"))).ok());
             let (end, told, shelf) = (out.clone(), notify.clone(), kept.clone());
@@ -2139,12 +2147,13 @@ mod tests {
         aborted: Arc<AtomicBool>,
         calls: Arc<AtomicUsize>,
         part_ends: Arc<AtomicUsize>,
+        ms: u64,
     }
 
     impl Fun for FakeFun {
         fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
             self.calls.fetch_add(1, Ordering::SeqCst);
-            for _ in 0..20 {
+            for _ in 0..self.ms {
                 if self.aborted.load(Ordering::SeqCst) {
                     return Ok(None);
                 }
@@ -2180,11 +2189,16 @@ mod tests {
         vads: AtomicUsize,
         lists: Arc<Mutex<Vec<(String, String)>>>,
         fun_calls: Arc<AtomicUsize>,
+        // each Fun call this much slower
+        fun_ms: u64,
+        // the QoS each load's and each talk's thread had as it reached here
+        qos: Arc<Mutex<Vec<(&'static str, i32)>>>,
     }
 
     impl Loader for FakeLoader {
         fn load(&self, pack: &PackAt) -> Result<Models, Failure> {
             self.loads.fetch_add(1, Ordering::SeqCst);
+            self.qos.lock().unwrap().push(("load", crate::voice_qos()));
             std::thread::sleep(Duration::from_millis(self.load_ms));
             if self.fail {
                 return Err(Failure::NoModel);
@@ -2198,7 +2212,8 @@ mod tests {
                 }),
                 fun: (!base).then(|| {
                     let calls = self.fun_calls.clone();
-                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default() }) as Box<dyn Fun>
+                    let ms = 20 + self.fun_ms;
+                    Box::new(FakeFun { aborted: Arc::default(), calls, part_ends: Arc::default(), ms }) as Box<dyn Fun>
                 }),
                 polish: None,
             })
@@ -2206,6 +2221,7 @@ mod tests {
 
         fn vad(&self, threshold: f32) -> Result<Box<dyn Vad>, String> {
             self.vads.fetch_add(1, Ordering::SeqCst);
+            self.qos.lock().unwrap().push(("talk", crate::voice_qos()));
             Ok(Box::new(LoudVad { threshold, fails_after: self.vad_fails_after, windows: 0 }))
         }
     }
@@ -2400,6 +2416,43 @@ mod tests {
     }
 
     #[test]
+    fn a_tap_before_the_models_are_in_types_what_was_recorded() {
+        for engine in [Engine::Base, Engine::Fun] {
+            let mut v = voice(Arc::new(FakeLoader { load_ms: 100, ..FakeLoader::default() }));
+            v.begin(start(engine)).unwrap();
+            talk(&mut v, 10, true);
+            v.press(Press::Mic);
+            // again: the tail ends, the talk goes on
+            v.press(Press::Mic);
+            let turns = till_end(&mut v, &mut none);
+            assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{engine:?}");
+        }
+    }
+
+    // the enhanced voice's first call is still under way: what was said while the models loaded shows nowhere yet
+    #[test]
+    fn a_tap_just_after_the_models_are_in_types_what_was_recorded_before() {
+        let loader = Arc::new(FakeLoader { load_ms: 300, fun_ms: 280, ..FakeLoader::default() });
+        let mut v = voice(loader);
+        v.begin(start(Engine::Fun)).unwrap();
+        talk(&mut v, 30, true);
+        till_shown(&mut v, &[Turn::Status("正在听…")]);
+        v.press(Press::Mic);
+        let turns = till_end_listening(&mut v);
+        assert_eq!(vec!["你好世界".to_string()], committed(&turns), "{turns:?}");
+        assert!(turns.contains(&Turn::Status("识别中…")));
+    }
+
+    #[test]
+    fn a_tap_before_the_models_fail_to_load_says_they_did() {
+        let mut v = voice(Arc::new(FakeLoader { fail: true, load_ms: 100, ..FakeLoader::default() }));
+        v.begin(start(Engine::Base)).unwrap();
+        talk(&mut v, 10, true);
+        v.press(Press::Mic);
+        assert_eq!(Some(&Turn::End("语音模型载入失败")), till_end(&mut v, &mut none).last());
+    }
+
+    #[test]
     fn models_failing_to_load_say_so() {
         let loader = Arc::new(FakeLoader { fail: true, ..FakeLoader::default() });
         let mut v = voice(loader);
@@ -2520,7 +2573,7 @@ mod tests {
         let aborted = Arc::new(AtomicBool::new(false));
         let calls = Arc::new(AtomicUsize::new(0));
         let part_ends = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone() };
+        let fun = FakeFun { aborted: aborted.clone(), calls: calls.clone(), part_ends: part_ends.clone(), ms: 20 };
         let f = FunThread::start(Box::new(fun)).unwrap();
         let (back, got) = mpsc::channel();
         f.abort(1);
@@ -2535,10 +2588,93 @@ mod tests {
         assert_eq!(1, part_ends.load(Ordering::SeqCst));
     }
 
+    // a model telling its thread's QoS as each call and each of its pool's threads sees it
+    struct QosFun {
+        calls: Arc<Mutex<Vec<i32>>>,
+        pool: Option<Arc<Mutex<Vec<i32>>>>,
+    }
+
+    impl Fun for QosFun {
+        fn call(&mut self, _call: &FunCall) -> Result<Option<FunResult>, String> {
+            self.calls.lock().unwrap().push(crate::voice_qos());
+            Ok(Some(FunResult { text: t("你好"), ms: 1, hit_cap: false }))
+        }
+
+        fn part_end(&mut self) {}
+
+        fn aborter(&self) -> Arc<dyn Fn() + Send + Sync> {
+            Arc::new(|| {})
+        }
+
+        fn reset_abort(&mut self) {}
+
+        fn on_threads(&mut self, run: extern "C" fn()) {
+            // a model with no pool to tell of keeps the trait's default, which does nothing
+            if let Some(pool) = &self.pool {
+                run();
+                pool.lock().unwrap().push(crate::voice_qos());
+            }
+        }
+    }
+
+    #[test]
+    fn a_voice_thread_asks_for_the_qos_while_busy_and_lets_it_go_after() {
+        assert_eq!(-1, crate::voice_qos());
+        {
+            let _busy = crate::VoiceBusy::new();
+            assert_eq!(5, crate::voice_qos());
+        }
+        assert_eq!(-1, crate::voice_qos());
+    }
+
+    #[test]
+    fn the_kept_fun_thread_and_its_pool_are_raised_for_a_call_alone() {
+        let (calls, pool) = (Arc::new(Mutex::new(Vec::new())), Arc::new(Mutex::new(Vec::new())));
+        let f = FunThread::start(Box::new(QosFun { calls: calls.clone(), pool: Some(pool.clone()) })).unwrap();
+        for _ in 0..2 {
+            let (back, got) = mpsc::channel();
+            f.call(whole_call(false), back).unwrap();
+            assert!(matches!(got.recv_timeout(Duration::from_secs(2)).unwrap(), In::Fun(_, Ok(Some(_)), _)));
+        }
+        assert_eq!(vec![5, 5], *calls.lock().unwrap());
+        // raised before each call, back to the default after it, while the thread waits for the next talk
+        let at = std::time::Instant::now();
+        while pool.lock().unwrap().len() < 4 && at.elapsed() < Duration::from_secs(2) {
+            std::thread::sleep(Duration::from_millis(1));
+        }
+        assert_eq!(vec![5, -1, 5, -1], *pool.lock().unwrap());
+    }
+
+    #[test]
+    fn a_fun_without_a_pool_still_calls_at_the_voice_s_qos() {
+        let calls = Arc::new(Mutex::new(Vec::new()));
+        let f = FunThread::start(Box::new(QosFun { calls: calls.clone(), pool: None })).unwrap();
+        let (back, got) = mpsc::channel();
+        f.call(whole_call(false), back).unwrap();
+        assert!(matches!(got.recv_timeout(Duration::from_secs(2)).unwrap(), In::Fun(_, Ok(Some(_)), _)));
+        assert_eq!(vec![5], *calls.lock().unwrap());
+    }
+
+    #[test]
+    fn a_talk_s_and_a_load_s_threads_work_at_the_voice_s_qos() {
+        let loader = Arc::new(FakeLoader { load_ms: 30, ..FakeLoader::default() });
+        let mut v = voice(loader.clone());
+        let mut s = start(Engine::Base);
+        s.hold = Some(100.0);
+        v.begin(s).unwrap();
+        talk(&mut v, 20, true);
+        v.press(Press::Lift);
+        assert_eq!(committed(&till_end_listening(&mut v)).concat(), "你好世界");
+        let mut seen = loader.qos.lock().unwrap().clone();
+        seen.sort();
+        assert_eq!(vec![("load", 5), ("talk", 5)], seen);
+        till_shelved(&v);
+    }
+
     #[test]
     fn an_abort_a_talk_left_on_the_kept_fun_thread_skips_none_of_the_next_talk_s_calls() {
         let calls = Arc::new(AtomicUsize::new(0));
-        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default() };
+        let fun = FakeFun { aborted: Arc::default(), calls: calls.clone(), part_ends: Arc::default(), ms: 20 };
         let f = FunThread::start(Box::new(fun)).unwrap();
         // a talk's three calls, aborted as it ends
         let (back, got) = mpsc::channel();
@@ -2587,6 +2723,11 @@ mod tests {
         // stopping already, the field leaving: typed now, not waited for
         assert!(matches!(tap.event(Press::InputEnded, 2), Some(VoiceEvent::Leaving)));
         assert!(tap.event(Press::Mic, 3).is_none());
+        // the talk may go on to recognize what its models' load held up: still the field's to end
+        let mut tap = VoiceTap::default();
+        assert!(matches!(tap.event(Press::Mic, 1), Some(VoiceEvent::UserTypeShown { .. })));
+        assert!(matches!(tap.event(Press::Mic, 2), Some(VoiceEvent::Interrupted { .. })));
+        assert!(matches!(tap.event(Press::InputEnded, 3), Some(VoiceEvent::Leaving)));
     }
 
     #[test]

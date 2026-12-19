@@ -226,8 +226,8 @@ class VoiceSession(
     }
 
     /**
-     * Tapped to end: what shows is typed now, nothing more recorded or recognized; what the talk still had on its way
-     * is dropped. [at]: uptime ms of the tap.
+     * Tapped to end: what shows is typed now, nothing more recorded or recognized, and what the talk still had on its way
+     * dropped; but what was said while the models loaded is recognized first, as after a lift. [at]: uptime ms of the tap.
      */
     fun typeShown(at: Long) {
         if (over || stopped) return

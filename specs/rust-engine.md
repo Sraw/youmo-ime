@@ -43,11 +43,19 @@ What stays on each platform:
   words or the model asks `Engines` (`voiceHomophones`, `voicePick`, `voiceAlike`, `logProbs`), through the
   crate's `Language` trait. `fun`'s `FunHints` (ADPF), `heat_tier` and `pick_cores` are ported and held to Kotlin by
   tests, but Android still runs the Kotlin ones (the app's `FunHints` and `FunEngine`'s cores, ime-core's
-  `FunHeat`); HarmonyOS uses none of them, and asks for QoS `USER_INITIATED` on the talk's, the load's and Fun's
-  threads instead. Every model there runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`),
-  where Android's recognizers have three and its tagger and handwriting two: in a Mate X8's keyboard process two to
-  four threads took eleven times as long a decode as one (its App's process no faster than one), and a helper
-  thread starts with no QoS, which only itself can set. Fun-ASR's calibration is kept by that count too, so what three
+  `FunHeat`); HarmonyOS uses none of them, and asks for QoS `USER_INTERACTIVE` (`VoiceBusy`, `voice_user_waits`) on
+  the talk's and the load's threads, Fun's thread and its pool around each call (`fa_on_threads`), and onnxruntime's
+  pool threads as they start (`YoumoSherpaOnThreadStart`) instead; each goes back to the default when its work ends
+  (onnxruntime's pool only with its models), so an idle keyboard holds no big core. A level that does not take (the
+  emulator) changes nothing. On a Mate X8 the keyboard process's threads at their default, or at `USER_INITIATED`,
+  ran on the small cores: a long talk's text 9.9 s after the lift against the App's 0.7 s, its model loaded in
+  7–9 s; on four threads with every voice thread at `USER_INTERACTIVE`, 0.6 s and 0.8 s, as the App's; on one thread
+  so raised, what ships (the cloud phone's 测速, the keyboard's 新 row), 0.7 s from the lift to the text and the model
+  loaded in 0.8 s. Every model there
+  runs on one thread (ffi-ohos `voice_models::THREADS`, `harmony/ink/ink.cpp`), where Android's recognizers have
+  three and its tagger and handwriting two: in the App one, two and four threads took 0.7, 1.2 and 0.7 s, and one
+  has no helper threads to wake or keep raised, so it costs the least power; a helper thread starts with no QoS,
+  which only itself can set. The last talk's `qos` is the loading thread's, read as the models were loaded. Fun-ASR's calibration is kept by that count too, so what three
   threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
   `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
   Android's `voice talk:` is in every build; a held talk's lift to its end is ArkTS's `voice: the lift to the end`.
@@ -56,7 +64,12 @@ What stays on each platform:
   clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data group,
   `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
   4 threads, then on 2 and 3 whose helpers ask for the QoS too, through `YoumoSherpaOnThreadStart` and
-  `fa_on_threads`; in the App and, asked by a common event, in the keyboard). No talk gives its helpers the QoS.
+  `fa_on_threads`; in the App and, asked by a common event, in the keyboard).
+- **A talk ended while its models load** (both platforms, `VoiceRun`'s): the run notes how much of the sound was heard
+  as `Loaded` came after `Loading` (`waited`). A tap (`UserTypeShown`) with the models not in, or with that much not
+  recognized yet (`unheard`), stops as a lift does: 识别中…, the backlog recognized, then typed. No models 15 s after the
+  stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
+  `BACKLOG`.
 
 ## The boundary
 

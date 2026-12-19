@@ -371,7 +371,92 @@ fn the_models_never_coming_in_give_up_after_15_s() {
     x.push(VoiceEvent::Tick { now: now + 14_999 });
     assert!(!x.run.over());
     x.push(VoiceEvent::Tick { now: now + 15_000 });
-    assert_eq!(Some(&VoiceOp::Stop(Some(Message::Nothing))), x.log.last());
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::NoModel))), x.log.last());
+}
+
+fn loading(engine: Engine) -> Executor {
+    let mut x = executor(Field::Other);
+    x.run = run_for(Field::Other, engine == Engine::Fun);
+    x.finish_with = t("你好世界");
+    x.push(VoiceEvent::Loading);
+    x.talk(40);
+    x
+}
+
+fn fun_text(now: i64) -> VoiceEvent {
+    VoiceEvent::FunText {
+        result: Some(FunResult { text: t("你好世界"), ms: 300, hit_cap: false }), paced: false, now
+    }
+}
+
+#[test]
+fn a_tap_while_the_models_load_recognizes_what_was_said() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = loading(engine);
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(x.log.contains(&VoiceOp::Hint(Hint::Recognizing)));
+        x.tail();
+        x.push(loaded(engine));
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+#[test]
+fn a_tap_just_after_the_models_came_recognizes_what_was_said_while_they_loaded() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = loading(engine);
+        x.fun_silent = true;
+        x.push(loaded(engine));
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(!x.run.over(), "{engine:?}: nothing of it recognized yet");
+        assert_eq!(engine == Engine::Fun, x.log.iter().any(|o| matches!(o, VoiceOp::DecodeFun(_))));
+        x.fun_silent = false;
+        if engine == Engine::Fun {
+            x.push(fun_text(x.now + 300));
+        }
+        x.tail();
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+// the same talk once what was said meanwhile shows: what shows is typed at once
+#[test]
+fn a_tap_past_what_the_load_held_up_types_what_shows() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = loading(engine);
+        x.push(loaded(engine));
+        if engine == Engine::Base {
+            x.talk(30);
+            x.push(VoiceEvent::Partial(t("你好")));
+        }
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(x.run.over(), "{engine:?}");
+        assert_eq!(1, x.committed().len(), "{engine:?}");
+    }
+}
+
+// the models kept but the engine busy: no Loading is told, and they come late all the same
+#[test]
+fn a_tap_just_after_models_at_hand_came_late_recognizes_what_was_said_till_then() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, engine == Engine::Fun);
+        x.finish_with = t("你好世界");
+        x.talk(20);
+        x.fun_silent = true;
+        x.push(loaded(engine));
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(!x.run.over(), "{engine:?}");
+        x.fun_silent = false;
+        if engine == Engine::Fun && x.log.iter().any(|o| matches!(o, VoiceOp::DecodeFun(_))) {
+            x.push(fun_text(x.now + 300));
+        }
+        x.tail();
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
 }
 
 #[test]

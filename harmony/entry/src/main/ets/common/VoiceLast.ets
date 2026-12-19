@@ -20,7 +20,7 @@ export function voiceLastLine(spokeMs: number, toTextMs: number, held: boolean, 
   } else {
     parts.push(`线程 ${cpu.threads}`);
     parts.push(`允许的核 ${cpu.allowed}（${cpu.mhz.length > 0 ? `最高 ${cpu.mhz} MHz` : '主频读不到'}）`);
-    parts.push(`qos ${cpu.qos < 0 ? '读不到' : cpu.qos}`);
+    parts.push(`qos ${cpu.qos < 0 ? '没设上' : cpu.qos}`);
   }
   return parts.join(' · ');
 }

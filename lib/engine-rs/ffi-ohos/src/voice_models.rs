@@ -601,6 +601,11 @@ impl Fun for FunModel {
         // SAFETY: on the calls' thread, between calls
         unsafe { (self.fun.door.fa_reset_abort)(self.fun.ctx) }
     }
+
+    fn on_threads(&mut self, run: extern "C" fn()) {
+        // SAFETY: on the calls' thread, between calls
+        unsafe { (self.fun.door.fa_on_threads)(self.fun.ctx, run) }
+    }
 }
 
 struct TaggerOrt {
@@ -817,7 +822,16 @@ impl Loader for PackLoader {
         seen(pack.engine);
         let (recognizer, fun): (_, Option<Box<dyn Fun>>) = match pack.engine {
             Engine::Base => {
-                let r = Self::base(&dir, THREADS).map_err(|e| {
+                let door = door().map_err(|_| Failure::NoModel)?;
+                // onnxruntime's pool threads, if any, ask for the voice's QoS as they start. At THREADS (1) it makes none, so
+                // the hook is never called for a talk's recognizer.
+                // SAFETY: the hook is a function pointer, stored atomically (sherpa-onnx's session.cc) and read once as each
+                // session is made; 测速 setting its own meanwhile (no room here keeps them apart) changes only whether its
+                // own helpers or ours ask for the QoS, never what a thread runs
+                unsafe { (door.sherpa_on_thread_start)(Some(crate::voice_thread_busy)) };
+                let r = Self::base(&dir, THREADS);
+                unsafe { (door.sherpa_on_thread_start)(None) };
+                let r = r.map_err(|e| {
                     crate::voice_log(&format!("recognizer: {e}"));
                     Failure::NoModel
                 })?;

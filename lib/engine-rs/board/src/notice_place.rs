@@ -150,6 +150,17 @@ pub fn strip(board: &Frame, room: &Frame, width: i32, height: i32) -> StripPlace
     StripPlace { x: board.left.min(room.right - width).max(room.left), y, below }
 }
 
+/// The strip's top where it holds the input method's label alone and a `notice` is up, which never makes way for it: as
+/// placed (`at`) if clear of the notice, else past it, away from the board; None, not shown, with no room there.
+pub fn label_top(at: &StripPlace, width: i32, height: i32, notice: &Frame, gap: i32, room: &Frame) -> Option<i32> {
+    let beside = at.x + width + gap <= notice.left || notice.right + gap <= at.x;
+    if beside || at.y + height <= notice.top || notice.bottom <= at.y {
+        return Some(at.y);
+    }
+    let y = if at.below { notice.bottom + gap } else { notice.top - gap - height };
+    (room.top <= y && y + height <= room.bottom).then_some(y)
+}
+
 /// The strip's left and right over `left..right` with a `pet` standing at its left and right where the strip goes: after a
 /// pet on the left half, before one on the right.
 pub fn strip_beside(left: i32, right: i32, pet: (i32, i32)) -> (i32, i32) {
@@ -159,5 +170,42 @@ pub fn strip_beside(left: i32, right: i32, pet: (i32, i32)) -> (i32, i32) {
         (pet.1.min(right), right)
     } else {
         (left, pet.0.max(left))
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    const ROOM: Frame = Frame { left: 0, top: 60, right: 1000, bottom: 2000 };
+
+    fn up(left: i32, right: i32, top: i32) -> Frame {
+        Frame { left, top, right, bottom: top + 110 }
+    }
+
+    #[test]
+    fn a_label_keeps_off_the_notice_which_stays() {
+        let at = StripPlace { x: 0, y: 1134, below: false };
+        let top = |notice: &Frame| label_top(&at, 80, 66, notice, 10, &ROOM);
+        assert_eq!(top(&up(300, 700, 1080)), Some(1134), "a short one: beside it");
+        assert_eq!(top(&up(85, 915, 1080)), Some(1004), "too near: over it");
+        assert_eq!(top(&up(40, 960, 1080)), Some(1004));
+        assert_eq!(top(&up(40, 960, 1210)), Some(1134), "over the bar, the label above it");
+        assert_eq!(top(&up(40, 960, 130)), Some(1134), "elsewhere");
+    }
+
+    #[test]
+    fn with_no_room_past_the_notice_no_label() {
+        let notice = up(40, 960, 130);
+        let at = StripPlace { x: 0, y: 184, below: false };
+        assert_eq!(label_top(&at, 80, 66, &notice, 10, &ROOM), None);
+        assert_eq!(label_top(&at, 80, 60, &notice, 10, &ROOM), Some(60));
+    }
+
+    #[test]
+    fn under_a_board_at_the_top_the_label_goes_under_the_notice() {
+        let at = StripPlace { x: 0, y: 800, below: true };
+        assert_eq!(label_top(&at, 80, 66, &up(40, 960, 810), 10, &ROOM), Some(930));
+        assert_eq!(label_top(&at, 80, 66, &up(40, 960, 810), 10, &Frame { bottom: 950, ..ROOM }), None);
     }
 }
