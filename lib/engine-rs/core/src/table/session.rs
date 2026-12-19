@@ -331,7 +331,7 @@ impl<'d> TableSession<'d> {
                 let log_prob = |t: &[u16]| l.words.log_prob_after(t, &[]);
                 let held = !table_run_words::function_edged(word)
                     && table_run_words::cohesive(word, &before, &after, log_prob);
-                if !held || !self.saved.staged().seen(word, &before, &after) {
+                if !held || !self.saved.staged_seen(word, &before, &after) {
                     continue;
                 }
             }

@@ -70,6 +70,21 @@ impl Staged {
         self.stretches.len()
     }
 
+    /// Sightings that [seen] in turn leaves the stage as it is, the least lately seen stretch first: as many as the
+    /// sides need, and enough to count as [SEEN] once it was.
+    pub fn sightings(&self) -> Vec<(Text, Text, Text)> {
+        let mut out = Vec::new();
+        for (text, s) in self.stretches.iter() {
+            let (before, after): (Vec<_>, Vec<_>) = (s.before.iter().collect(), s.after.iter().collect());
+            let n = before.len().max(after.len()).max(s.seen.min(SEEN) as usize);
+            for i in 0..n {
+                let side = |v: &[&Text]| v.get(i.min(v.len().saturating_sub(1))).map_or(Text::new(), |t| (*t).clone());
+                out.push((text.clone(), side(&before), side(&after)));
+            }
+        }
+        out
+    }
+
     pub fn is_empty(&self) -> bool {
         self.stretches.is_empty()
     }

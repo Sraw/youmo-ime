@@ -4,7 +4,6 @@
 use super::dictionary::TableDictionary;
 use super::merged::Coded;
 use crate::learn::{Commit, LearnLog, LearnRecord};
-use crate::session::table_run_words::Staged;
 use crate::text::Text;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -32,8 +31,6 @@ pub struct SavedPhrases<'d> {
     tapped: RefCell<Option<Tapped>>,
     // by the record's id and table words' version
     read: RefCell<(u64, i64, Rc<ByCode>)>,
-    // stretches typed apart, waiting to be learned, from any session of the table
-    staged: RefCell<Staged>,
 }
 
 fn lock(log: &Mutex<LearnLog>) -> std::sync::MutexGuard<'_, LearnLog> {
@@ -42,19 +39,12 @@ fn lock(log: &Mutex<LearnLog>) -> std::sync::MutexGuard<'_, LearnLog> {
 
 impl<'d> SavedPhrases<'d> {
     pub fn new(table: Rc<TableDictionary<'d>>, im: Text, log: Option<Arc<Mutex<LearnLog>>>) -> Self {
-        SavedPhrases {
-            table,
-            im,
-            log,
-            tapped: RefCell::new(None),
-            read: RefCell::new((u64::MAX, -1, Rc::default())),
-            staged: RefCell::default(),
-        }
+        SavedPhrases { table, im, log, tapped: RefCell::new(None), read: RefCell::new((u64::MAX, -1, Rc::default())) }
     }
 
-    /// Stretches typed apart, not yet learned.
-    pub fn staged(&self) -> std::cell::RefMut<'_, Staged> {
-        self.staged.borrow_mut()
+    /// `Staged::seen` for this table, kept with the record: whether [text] is to be learned now. Never without one.
+    pub fn staged_seen(&self, text: &[u16], before: &[u16], after: &[u16]) -> bool {
+        self.log.as_ref().is_some_and(|log| lock(log).staged().seen(&self.im, text, before, after))
     }
 
     /// The last [Tapped].

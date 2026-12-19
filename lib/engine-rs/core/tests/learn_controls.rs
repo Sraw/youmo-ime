@@ -811,3 +811,21 @@ fn only_the_logs_last_records_are_dropped_an_emptied_mark_not_among_them() {
     assert_eq!(dropped(&log, &[]), None);
     assert_eq!(dropped(&[log, encode(&forget("你"))].concat(), &[act]), None, "not the last");
 }
+
+#[test]
+fn every_clear_takes_the_staged_stretches_with_it() {
+    let staged =
+        |s: &Scene, before: &str| s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s(before), &u16s(""));
+    for clear in 0..3 {
+        let mut s = Scene::guided();
+        assert!(!staged(&s, "叫"));
+        let on_disk = s.dir.file(&format!("{}.staged", log::FILE));
+        assert!(on_disk.exists());
+        match clear {
+            0 => assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some()),
+            _ => assert!(s.control.clear_learned(clear == 2, &mut |_| {}).unwrap()),
+        }
+        assert!(!on_disk.exists(), "{clear}");
+        assert!(!staged(&s, "去"), "seen once since: {clear}");
+    }
+}

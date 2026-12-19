@@ -249,6 +249,7 @@ impl LearningControl {
         log.check_rewrites()?;
         locked(&self.acts).last = None;
         invalidate(cut);
+        log.staged().clear();
         // nothing to take out still clears a session's kept span and what the disk refused
         if !log.rewrite(&mut |bytes, out| log_rewrites::clear_since(bytes, cut, out))? && !log.drop_unwritten()? {
             log.rewritten();
@@ -283,6 +284,9 @@ impl LearningControl {
             writer.write(r);
         }
         let written = log.replace(out)?;
+        if written {
+            log.staged().clear();
+        }
         drop(log);
         if written {
             self.drop_legacy(all);

@@ -6,6 +6,7 @@ use super::control::log_rewrites;
 use super::habit_ranker;
 use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Mine, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
+use super::staged::{self, StagedStore};
 use super::state::{Changes, LearnState, OldOrder};
 use crate::platform::LogFile;
 use crate::store::{DEFAULT_COMPACT_AT, EMPTIED, Executor, Fold, OnError, OpenAppend, RecordFormat, RecordStore};
@@ -99,11 +100,13 @@ pub struct LearnLog {
     refused: usize,
     /// While set, what the disk refuses is not done in memory either: a deletion that would come back.
     pub only_kept: bool,
+    staged: StagedStore,
 }
 
 impl LearnLog {
     pub fn new(file: Option<Arc<dyn LogFile>>, clock: Arc<dyn LearnClock>, options: LogOptions) -> Self {
         LearnLog {
+            staged: StagedStore::new(file.as_ref().map(|f| f.beside(staged::SUFFIX))),
             file,
             clock,
             on_error: options.on_error,
@@ -128,6 +131,11 @@ impl LearnLog {
 
     pub fn state(&self) -> &LearnState {
         &self.state
+    }
+
+    /// The stretches each table's runs staged, kept beside the record.
+    pub fn staged(&mut self) -> &mut StagedStore {
+        &mut self.staged
     }
 
     /// Which writing of the record this is: changes on every rewrite and differs from any other log's.
