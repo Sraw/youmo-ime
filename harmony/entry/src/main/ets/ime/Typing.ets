@@ -21,7 +21,7 @@ import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
   ZONES_HINT,
-  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND
+  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';
@@ -1436,6 +1436,29 @@ export class Typing {
     }
   }
 
+  /** The folder 快速输入's open list shows (undefined 全部): its ＋添加 adds there, as the settings page's ＋ does. */
+  static quickListFolder: string | undefined = undefined;
+
+  /** 快速输入's open list's folders ('' 未分类); none without an engine, or where its entries are all in one. */
+  static quickFolders(): string[] {
+    try {
+      return Typing.shownBy()?.quickListFolders() ?? [];
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'quick folders: %{public}s', messageOf(e));
+      return [];
+    }
+  }
+
+  /** The candidates of the whole list of folder's entries, ＋添加 last. */
+  static quickRows(folder: string): number[] {
+    try {
+      return Typing.shownBy()?.quickListRows(folder) ?? [];
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'quick rows: %{public}s', messageOf(e));
+      return [];
+    }
+  }
+
   /** The whole list's candidates from the from-th (the expanded grid); none without an engine. */
   static candidatesFrom(from: number, count: number): CandidatePage {
     const engine = Typing.shownBy();
@@ -1502,7 +1525,8 @@ export class Typing {
       Typing.edit(() => Typing.engine?.keepPhrases(Typing.phrases!));
     }
     if (reply.addPhrase) {
-      Typing.openApp(PHRASES_PAGE, { 'add': true });
+      const folder = Typing.quickListFolder;
+      Typing.openApp(PHRASES_PAGE, folder === undefined ? { 'add': true } : { 'add': true, 'folder': folder });
     }
     Typing.offers.told(reply.wordOffer ?? undefined);
     const word = reply.remembered;
@@ -1762,11 +1786,16 @@ export class Typing {
     return Typing.settings.toolbar;
   }
 
+  static toolbarExpand(): boolean {
+    return Typing.settings.toolbarExpand;
+  }
+
   static openApp(page: string, more: Record<string, number | boolean | string> = {}): void {
     const context = Typing.context as InputMethodExtensionContext | undefined;
     context?.startAbility({
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
-      parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'] }
+      parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
+        'folder': more['folder'] }
     }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'app: %{public}s', e.message));
   }
 
@@ -2190,7 +2219,7 @@ export class Typing {
     }
   }
 
-  /** Lines down (up negative): the cursor moves alone, and what it passed is selected. */
+  /** Lines down (up negative), 滑选's or ⌫'s swipe's: the cursor moves alone, and what it passed is selected. */
   static swipeSelectLines(lines: number): void {
     if (Typing.editing.waitLines(lines)) {
       return;
@@ -2199,7 +2228,7 @@ export class Typing {
     for (let i = Math.abs(lines); i > 0 && client !== undefined; i--) {
       let from: FieldEdit[] | null = null;
       if (!Typing.edit(() => {
-        from = Typing.editing.lineFrom();
+        from = Typing.editing.lineFrom(lines > 0);
       }) || from === null || !Typing.write(client, () => from ?? [])) {
         return;
       }
@@ -2566,6 +2595,21 @@ export class Typing {
       Typing.tell(said);
       done();
     }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'flip %{public}s: %{public}s', key, messageOf(e)));
+  }
+
+  /** The bar arranged by a long press on a button: stored as the settings page stores it, said with its undo. */
+  static putToolbar(stored: string, said: string | undefined, undo: (() => void) | undefined, done: () => void): void {
+    const store = Typing.store;
+    if (store === undefined) {
+      return;
+    }
+    store.put(TOOLBAR_BUTTONS, stored).then(() => {
+      Typing.readSettings();
+      if (said !== undefined) {
+        Typing.tell(said, undo);
+      }
+      done();
+    }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'toolbar: %{public}s', messageOf(e)));
   }
 
   /** The bar's 单词提示: what is typed goes in as typed first, as the engine's sessions are made anew. */

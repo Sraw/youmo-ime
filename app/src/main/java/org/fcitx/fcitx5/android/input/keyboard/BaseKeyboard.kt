@@ -440,6 +440,7 @@ abstract class BaseKeyboard(
         g.swipeRepeatEnabled = true
         g.swipeThresholdX = selectionSwipeThreshold
         g.swipeThresholdY = disabledSwipeThreshold
+        g.crossStepY = spaceLineStep
         key.gestureListener = { _, event ->
             when (event.type) {
                 // must stay reachable: it resets what a cancelled swipe left behind
@@ -448,13 +449,10 @@ abstract class BaseKeyboard(
                     onAction(KeyAction.BeginSelectionSwipeAction)
                     false
                 }
-                GestureType.Move -> {
-                    val count = event.countX
-                    if (count != 0) {
-                        onAction(KeyAction.MoveSelectionAction(count))
-                        true
-                    } else false
-                }
+                GestureType.Move -> if (event.countX != 0 || event.countCrossY != 0) {
+                    onAction(KeyAction.MoveSelectionAction(event.countX, lines = lines(event.countCrossY)))
+                    true
+                } else false
                 GestureType.Up -> {
                     // cancelled, the selection stays selected; the next Down resets the swipe
                     if (!event.cancelled) onAction(KeyAction.DeleteSelectionAction(event.totalX))

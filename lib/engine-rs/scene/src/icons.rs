@@ -29,6 +29,7 @@ pub const COMMANDS: [&str; 42] = [
     "candidate-reading",
     "handwriting",
     "floating",
+    "toolbar",
     "choose-keyboard",
     "language",
     "choose-input-method",
@@ -44,7 +45,6 @@ pub const COMMANDS: [&str; 42] = [
     "tone-2",
     "tone-3",
     "tone-4",
-    "toolbar",
 ];
 pub const KEYS: [&str; 13] = [
     "backspace",
@@ -192,7 +192,7 @@ pub const INK: [(&str, Ink); 93] = [
     ("tone-2", Ink(6.1, 6.1, 17.9, 17.9)),
     ("tone-3", Ink(2.4, 7.3, 21.6, 18.7)),
     ("tone-4", Ink(6.1, 6.1, 17.9, 17.9)),
-    ("toolbar", Ink(3.0, 8.0, 21.0, 16.5)),
+    ("toolbar", Ink(6.0, 8.59, 18.0, 16.0)),
     ("toolbar-collapse", Ink(6.0, 8.59, 18.0, 16.0)),
     ("toolbar-expand", Ink(6.0, 8.59, 18.0, 16.0)),
     ("touch-keyboard", Ink(2.0, 5.0, 22.0, 19.0)),

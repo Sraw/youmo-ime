@@ -1,7 +1,7 @@
 import UIKit
 
-/// The bar with nothing typed: Android's IdleUi, the menu key first, the toolbar's buttons while it is open, those the user
-/// keeps at the right always. Which, where and how wide is the board crate's.
+/// The bar with nothing typed: Android's IdleUi, the menu key first (unless the user took it off), those pinned at the left,
+/// the toolbar's buttons while it is open, those pinned at the right. Which, where and how wide is the board crate's.
 final class Toolbar: UIView {
     /// Android's key of a bar button this keyboard has and its words (ToolbarWorks, which 工具栏按钮 offers).
     static let names = Dictionary(uniqueKeysWithValues: ToolbarWorks.names.map { ($0.key, $0.name) })
@@ -19,9 +19,11 @@ final class Toolbar: UIView {
         (key == "key_sound" ? "按键音" : "振动") + (on ? "：开" : "：关")
     }
     // KawaiiBarComponent.MIN_TOUCH_DP
-    private static let button: CGFloat = 44
+    static let button: CGFloat = 44
 
     var tapped: (String) -> Void = { _ in }
+    /// A button held: the menu of where it goes, or its own (🌐 pinned) as the crate says.
+    var pressed: (String) -> Void = { _ in }
     /// An arrow held down and let go: its steps one slide, as the editing panel's arrows.
     var held: (Bool) -> Void = { _ in }
     private static let arrows: Set<String> = ["cursor_left", "cursor_right"]
@@ -37,7 +39,12 @@ final class Toolbar: UIView {
 
     /// Whether [key]'s button is on the bar now; nil before it is laid out.
     func placed(_ key: String) -> Bool? { shown == nil ? nil : buttons[key] != nil }
-    private var shown: (width: CGFloat, open: Bool, stored: String, works: [String], lit: String)?
+    private var shown: (width: CGFloat, open: Bool, stored: String, works: [String], lit: String, menu: Bool)?
+    /// What a long press's pin is measured against: the bar's buttons the keyboard has, its width, the menu key there.
+    private(set) var room: (works: [String], row: Int32, menu: Bool) = ([], 0, true)
+    private(set) var moreOnly = false
+    // arrows held repeat where pinned; on the toolbar they have the menu
+    private var repeating: Set<String> = []
 
     // those of [names] the input method has now: Android's ToolbarConfig.Situation
     private func offered(_ key: String, _ toggles: [BarToggle]) -> Bool {
@@ -56,7 +63,11 @@ final class Toolbar: UIView {
         accessibilityIdentifier = "toolbar"
         addresses.isHidden = true
         addSubview(addresses)
+        // VoiceOver's user has the menu key at once, not at the next layout
+        NotificationCenter.default.addObserver(self, selector: #selector(voiceOverChanged), name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
     }
+
+    @objc private func voiceOverChanged() { setNeedsLayout() }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
@@ -77,23 +88,35 @@ final class Toolbar: UIView {
         let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
         let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
-        let s = barSlots(stored: stored, works: works, row: Int32(bounds.width), preferred: Int32(Self.button))
+        let setting = Shared.settings?.object(forKey: "toolbar_expand_button") as? Bool ?? true
+        let menuShown = barMenuShown(setting: setting, screenReader: UIAccessibility.isVoiceOverRunning)
+        let s = barSlots(stored: stored, works: works, row: Int32(bounds.width), preferred: Int32(Self.button), menuHidden: !menuShown)
+        room = (works, Int32(bounds.width), s.menu)
+        moreOnly = s.moreOnly
         let open = fold.open(moreOnly: s.moreOnly)
         let cell = CGFloat(s.cell)
-        addresses.frame = CGRect(x: cell, y: 0, width: max(0, bounds.width - cell * CGFloat(1 + s.pinned.count)), height: bounds.height)
+        let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
+        addresses.frame = CGRect(x: cell * lead, y: 0, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: bounds.height)
         addresses.folded = !open
-        if let shown, shown == (bounds.width, open, stored, works, lit) { return }
+        if let shown, shown == (bounds.width, open, stored, works, lit, menuShown) { return }
         guard bounds.width > 0 else { return }
-        shown = (bounds.width, open, stored, works, lit)
+        shown = (bounds.width, open, stored, works, lit, menuShown)
         overflow = s.overflow
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
-        var placed: [(BarButton, CGFloat)] = [(first, 0)]
-        if open { placed += s.toolbar.enumerated().map { ($1, cell * CGFloat($0 + 1)) } }
+        var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
+        placed += s.left.enumerated().map { ($1, cell * CGFloat($0 + (s.menu ? 1 : 0))) }
+        if open { placed += s.toolbar.enumerated().map { ($1, cell * (lead + CGFloat($0))) } }
         let right = bounds.width - cell * CGFloat(s.pinned.count)
         placed += s.pinned.enumerated().map { ($1, right + cell * CGFloat($0)) }
+        let sides = Set((s.left + s.pinned).map(\.key))
         var gone = buttons
         for (b, x) in placed {
-            let v = gone.removeValue(forKey: b.key) ?? made(b.key)
+            // an arrow made for the other place is made anew
+            if Self.arrows.contains(b.key), repeating.contains(b.key) != sides.contains(b.key), let old = gone.removeValue(forKey: b.key) {
+                old.removeFromSuperview()
+                buttons[b.key] = nil
+            }
+            let v = gone.removeValue(forKey: b.key) ?? made(b.key, repeats: sides.contains(b.key))
             let toggle = toggles.first { $0.key == b.key }
             let on = b.key == "word_hint" ? wordHint : feedback.first { $0.0 == b.key }?.1
             let icon = on.map { barIcon(key: b.key, on: $0) } ?? toggle?.icon ?? b.icon
@@ -115,15 +138,63 @@ final class Toolbar: UIView {
         accessibilityElements = placed.compactMap { buttons[$0.0.key] } + [addresses]
     }
 
-    private func made(_ key: String) -> UIButton {
+    /// The menu key's tap, there or taken off: the 工具栏 command's, ⋯'s panel where the toolbar has nothing else.
+    func menuTapped() {
+        if moreOnly { return tapped(Self.more) }
+        fold.menuTapped()
+        setNeedsLayout()
+    }
+
+    private lazy var swipe: UIPanGestureRecognizer = {
+        let g = UIPanGestureRecognizer(target: self, action: #selector(swiped(_:)))
+        g.delegate = self
+        return g
+    }()
+
+    @objc private func swiped(_ g: UIPanGestureRecognizer) {
+        guard g.state == .ended else { return }
+        let t = g.translation(in: self)
+        guard barSwipedAcross(x: t.x, y: t.y, threshold: max(Self.button, 40)) else { return }
+        if fold.swiped() { setNeedsLayout() }
+    }
+
+    // held on the keys' clock, as the arrows' repeat, so a test steps it; the tap that ends a hold is not one
+    private var holding: KeyTimer?
+    private var heldDone = false
+    private static let holdAfter = 0.5
+
+    private func holdStart(_ key: String) {
+        holding?.invalidate()
+        heldDone = false
+        holding = KeyClock.after(Self.holdAfter) { [weak self] in
+            self?.holding = nil
+            self?.heldDone = true
+            self?.pressed(key)
+        }
+    }
+
+    private func holdEnd() {
+        holding?.invalidate()
+        holding = nil
+    }
+
+    private func made(_ key: String, repeats: Bool) -> UIButton {
+        if gestureRecognizers?.contains(swipe) != true { addGestureRecognizer(swipe) }
         let b: UIButton
-        if Self.arrows.contains(key) {
+        if Self.arrows.contains(key) && repeats {
             b = UIButton(type: .system)
             b.addAction(UIAction { [weak self] _ in self?.down(key) }, for: .touchDown)
             b.addAction(UIAction { [weak self] _ in self?.stop() }, for: [.touchUpInside, .touchUpOutside, .touchCancel])
+            repeating.insert(key)
         } else {
+            repeating.remove(key)
             b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
+                self.holdEnd()
+                if self.heldDone {
+                    self.heldDone = false
+                    return
+                }
                 if key == Self.menu {
                     self.fold.menuTapped()
                     self.setNeedsLayout()
@@ -131,6 +202,10 @@ final class Toolbar: UIView {
                     self.tapped(key)
                 }
             })
+        }
+        if key != Self.menu && key != Self.more && !(Self.arrows.contains(key) && repeats) {
+            b.addAction(UIAction { [weak self] _ in self?.holdStart(key) }, for: .touchDown)
+            b.addAction(UIAction { [weak self] _ in self?.holdEnd() }, for: [.touchUpOutside, .touchCancel, .touchDragExit])
         }
         b.tintColor = look.quiet
         b.accessibilityIdentifier = "bar-\(key)"
@@ -160,6 +235,17 @@ final class Toolbar: UIView {
     override func willMove(toWindow newWindow: UIWindow?) {
         if newWindow == nil { stop() }
         super.willMove(toWindow: newWindow)
+    }
+}
+
+extension Toolbar: UIGestureRecognizerDelegate {
+    // only a clearly sideways move, as Android's intercept: a tap that wobbles up or down stays its button's, an arrow
+    // held keeps stepping, and the address row scrolls sideways itself
+    override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
+        guard g === swipe else { return super.gestureRecognizerShouldBegin(g) }
+        let t = swipe.translation(in: self)
+        guard timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
+        return addresses.isHidden || !addresses.frame.contains(g.location(in: self))
     }
 }
 

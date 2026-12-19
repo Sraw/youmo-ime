@@ -43,12 +43,46 @@ pub fn clip(text: &str, length: usize) -> &str {
     over.map_or(text, |(i, _)| &text[..i])
 }
 
+/// What a command is, the heading it is listed under in every platform's pickers, in this order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum Group {
+    /// 编辑: the text changed, or copied.
     Edit,
+    /// 光标与选择.
+    Cursor,
+    /// 面板: what opens in the keys' place, or a mode typed in.
     Panel,
+    /// 输入法与键盘.
+    Keyboard,
+    /// 开关: a setting turned, as the toolbar's buttons.
     Switch,
+    /// 笔画.
     Stroke,
+}
+
+impl Group {
+    pub const ALL: [Group; 6] =
+        [Group::Edit, Group::Cursor, Group::Panel, Group::Keyboard, Group::Switch, Group::Stroke];
+
+    /// The platforms' names go by it.
+    pub fn key(self) -> &'static str {
+        match self {
+            Group::Edit => "edit",
+            Group::Cursor => "cursor",
+            Group::Panel => "panel",
+            Group::Keyboard => "keyboard",
+            Group::Switch => "switch",
+            Group::Stroke => "stroke",
+        }
+    }
+}
+
+/// `commands` under their groups, in [Group::ALL]'s order, each group's in the order given; a group with none is left
+/// out.
+pub fn grouped(commands: impl IntoIterator<Item = KeyCommand>) -> Vec<(Group, Vec<KeyCommand>)> {
+    let commands: Vec<KeyCommand> = commands.into_iter().collect();
+    let of = |g| commands.iter().copied().filter(|c: &KeyCommand| c.group() == g).collect::<Vec<_>>();
+    Group::ALL.into_iter().map(|g| (g, of(g))).filter(|(_, c)| !c.is_empty()).collect()
 }
 
 /// By the stored `key`, never renamed (0.7.3 skips a line with an unknown key and drops it on its next save); offered in
@@ -108,13 +142,13 @@ pub enum KeyCommand {
     Tone2,
     Tone3,
     Tone4,
-    /// The toolbar opened, or closed again, as its expand button does.
+    /// The toolbar opened or folded, as the menu key's tap: the way to it with that key taken off the bar.
     Toolbar,
 }
 
 impl KeyCommand {
     pub const ALL: [(KeyCommand, &str, Group); 42] = [
-        (KeyCommand::SelectAll, "select_all", Group::Edit),
+        (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
         (KeyCommand::Paste, "paste", Group::Edit),
@@ -122,12 +156,12 @@ impl KeyCommand {
         (KeyCommand::Redo, "redo", Group::Edit),
         (KeyCommand::Clear, "clear", Group::Edit),
         (KeyCommand::Restore, "restore", Group::Edit),
-        (KeyCommand::FieldStart, "field_start", Group::Edit),
-        (KeyCommand::FieldEnd, "field_end", Group::Edit),
-        (KeyCommand::SelectToStart, "select_to_start", Group::Edit),
-        (KeyCommand::SelectToEnd, "select_to_end", Group::Edit),
+        (KeyCommand::FieldStart, "field_start", Group::Cursor),
+        (KeyCommand::FieldEnd, "field_end", Group::Cursor),
+        (KeyCommand::SelectToStart, "select_to_start", Group::Cursor),
+        (KeyCommand::SelectToEnd, "select_to_end", Group::Cursor),
         (KeyCommand::EditMenu, "edit_menu", Group::Edit),
-        (KeyCommand::SwipeSelect, "swipe_select", Group::Edit),
+        (KeyCommand::SwipeSelect, "swipe_select", Group::Cursor),
         (KeyCommand::Clipboard, "clipboard", Group::Panel),
         (KeyCommand::QuickInput, "quick_input", Group::Panel),
         (KeyCommand::Emoji, "emoji", Group::Panel),
@@ -140,11 +174,11 @@ impl KeyCommand {
         (KeyCommand::Punctuation, "punctuation", Group::Switch),
         (KeyCommand::CandidateReading, "candidate_reading", Group::Switch),
         (KeyCommand::Handwriting, "handwriting", Group::Switch),
-        (KeyCommand::Floating, "floating", Group::Switch),
-        (KeyCommand::ChooseKeyboard, "choose_keyboard", Group::Switch),
-        (KeyCommand::SwitchInputMethod, "switch_input_method", Group::Switch),
-        (KeyCommand::ChooseInputMethod, "choose_input_method", Group::Switch),
-        (KeyCommand::HideKeyboard, "hide_keyboard", Group::Switch),
+        (KeyCommand::Floating, "floating", Group::Keyboard),
+        (KeyCommand::ChooseKeyboard, "choose_keyboard", Group::Keyboard),
+        (KeyCommand::SwitchInputMethod, "switch_input_method", Group::Keyboard),
+        (KeyCommand::ChooseInputMethod, "choose_input_method", Group::Keyboard),
+        (KeyCommand::HideKeyboard, "hide_keyboard", Group::Keyboard),
         (KeyCommand::StrokeHeng, "stroke_h", Group::Stroke),
         (KeyCommand::StrokeShu, "stroke_s", Group::Stroke),
         (KeyCommand::StrokePie, "stroke_p", Group::Stroke),
@@ -155,7 +189,7 @@ impl KeyCommand {
         (KeyCommand::Tone2, "tone_2", Group::Stroke),
         (KeyCommand::Tone3, "tone_3", Group::Stroke),
         (KeyCommand::Tone4, "tone_4", Group::Stroke),
-        (KeyCommand::Toolbar, "toolbar", Group::Panel),
+        (KeyCommand::Toolbar, "toolbar", Group::Keyboard),
     ];
 
     pub fn of_key(key: &str) -> Option<Self> {
@@ -353,5 +387,71 @@ mod tests {
         assert_eq!(typed(text, true, &Now::new(2026, 12, 16, 23, 59, 59)), "马年冬月初八");
         assert_eq!(typed(text, true, &Now::new(2026, 12, 17, 0, 0, 0)), "马年冬月初九");
         assert_eq!(typed(text, false, &Now::new(2026, 12, 17, 0, 0, 0)), text);
+    }
+
+    fn keys(groups: &[(Group, Vec<KeyCommand>)]) -> Vec<(&'static str, Vec<&'static str>)> {
+        groups.iter().map(|(g, c)| (g.key(), c.iter().map(|c| c.key()).collect())).collect()
+    }
+
+    #[test]
+    fn the_commands_are_listed_under_six_groups_each_in_the_tables_order() {
+        let all = grouped(KeyCommand::ALL.map(|c| c.0));
+        let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "edit_menu"];
+        let cursor = vec!["select_all", "field_start", "field_end", "select_to_start", "select_to_end", "swipe_select"];
+        let panel = vec!["clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
+        let keyboard = vec![
+            "floating",
+            "choose_keyboard",
+            "switch_input_method",
+            "choose_input_method",
+            "hide_keyboard",
+            "toolbar",
+        ];
+        let switch = vec!["trad_simp", "full_width", "punctuation", "candidate_reading", "handwriting"];
+        let stroke = vec![
+            "stroke_h",
+            "stroke_s",
+            "stroke_p",
+            "stroke_n",
+            "stroke_z",
+            "filter_kind",
+            "tone_1",
+            "tone_2",
+            "tone_3",
+            "tone_4",
+        ];
+        assert_eq!(
+            keys(&all),
+            vec![
+                ("edit", edit),
+                ("cursor", cursor),
+                ("panel", panel),
+                ("keyboard", keyboard),
+                ("switch", switch),
+                ("stroke", stroke)
+            ]
+        );
+    }
+
+    #[test]
+    fn every_command_is_under_one_group_once_in_the_tables_order() {
+        let all: Vec<KeyCommand> = KeyCommand::ALL.iter().map(|c| c.0).collect();
+        let grouped = grouped(all.iter().copied());
+        let flat: Vec<KeyCommand> = grouped.iter().flat_map(|(_, c)| c.iter().copied()).collect();
+        assert_eq!(flat.len(), all.len());
+        assert!(all.iter().all(|c| flat.contains(c)));
+        for (group, commands) in &grouped {
+            let at: Vec<usize> = commands.iter().map(|c| all.iter().position(|a| a == c).unwrap()).collect();
+            assert!(at.windows(2).all(|w| w[0] < w[1]), "{group:?}");
+        }
+        let groups: Vec<Group> = grouped.iter().map(|(g, _)| *g).collect();
+        assert_eq!(groups, Group::ALL);
+    }
+
+    #[test]
+    fn a_group_none_is_in_is_left_out_and_the_order_given_kept() {
+        let some = grouped([KeyCommand::Paste, KeyCommand::HideKeyboard, KeyCommand::Copy]);
+        assert_eq!(keys(&some), vec![("edit", vec!["paste", "copy"]), ("keyboard", vec!["hide_keyboard"])]);
+        assert!(grouped([]).is_empty());
     }
 }

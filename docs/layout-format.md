@@ -105,7 +105,7 @@
 | `code:U+00E9` | 原样打出这个字符，不随 Shift 变 |
 | `sym:名字` | 按一个功能键：`BackSpace`、`Return`、`space`、`Tab`、`Left`、`KP_Decimal`…… |
 | `layout:Text`、`layout:Number`、`layout:Symbol` | 回字母键盘、到数字键盘、到符号面板 |
-| `shortcut:名字` | 快捷操作：`select_all`、`copy`、`paste`、`undo`、`clipboard`、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`（这八个 0.8.0 起认；0.8.0 起还认 `filter_kind`（切换笔画/声调筛选）、`tone_1`…`tone_4`、`toolbar`）、`switch_input_method`、`stroke_h`……（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
+| `shortcut:名字` | 快捷操作：`select_all`、`copy`、`paste`、`undo`、`clipboard`、`emoji`、`voice`、`symbols`（符号面板）、`number_pad`（数字键盘）、`chaizi`（拆字）、`full_width`、`punctuation`、`candidate_reading`（候选词注音）、`handwriting`、`floating`、`toolbar`（展开/收起工具栏；这九个 0.8.0 起认；0.8.0 起还认 `filter_kind`（切换笔画/声调筛选）、`tone_1`…`tone_4`）、`switch_input_method`、`stroke_h`……（布局动作里 `edit_menu` 是编辑面板、`choose_input_method` 是输入法选择框，滑出一排的菜单只在按键字符和快捷键里设的滑动上） |
 | `keypad:N` | 小键盘的数字 N：没在打字时打出 N，正在打字时选第 N 个候选 |
 | `caps`、`caps:lock` | Shift、锁定大写 |
 | `lang`、`ime-picker`、`quickphrase`、`unicode`、`panel-back`、`panel-lock`、`lookup`…… | 地球键、换输入法、快速输入、Unicode、面板的返回和锁、查字 |

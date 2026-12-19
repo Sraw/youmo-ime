@@ -29,6 +29,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -324,9 +325,9 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-39")
     fun withNothingPinnedAtTheRightTheIdleBarsMiddleStillMakesWayForTheSunkPet() {
-        val all = ToolbarConfig.DEFAULT.items
-        val cut = all.indexOf(ToolbarConfig.Item.Divider)
-        prefs.set(internal.toolbarButtons, ToolbarConfig(all.mapIndexed { i, it -> if (i > cut && it is ToolbarConfig.Item.Button) it.copy(shown = false) else it }).serialize())
+        val all = RustBarRules.toolbarConfig("").items
+        val cut = all.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))
+        prefs.set(internal.toolbarButtons, RustBarRules.toolbarStored(ToolbarConfig(all.mapIndexed { i, it -> if (i > cut && it is ToolbarConfig.Item.Button) it.copy(shown = false) else it }), ""))
         start(theme(""" offset-x="16dp" offset-y="24dp""""))
         assertEquals("nothing pinned", null, h.inputView.kawaiiBar.shownButton(ToolbarButton.Hide))
         val box = petBox()

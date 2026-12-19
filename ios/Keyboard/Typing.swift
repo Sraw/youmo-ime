@@ -528,6 +528,14 @@ final class Typing {
         (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
     }
 
+    /// 快速输入's open list's folders and a folder's candidates, as the engine tells them.
+    var quickFolders: QuickFolders {
+        QuickFolders(
+            folders: { [weak self] in (try? self?.engine?.quickListFolders()) ?? [] },
+            rows: { [weak self] f in ((try? self?.engine?.quickListRows(folder: f)) ?? []).map(Int.init) }
+        )
+    }
+
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
 

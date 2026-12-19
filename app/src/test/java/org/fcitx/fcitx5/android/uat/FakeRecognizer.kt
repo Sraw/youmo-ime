@@ -25,8 +25,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceEvent
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWritingRule
 import org.fcitx.fcitx5.android.input.voice.VoiceListener
 import org.fcitx.fcitx5.android.input.voice.VoiceModels
-import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
-import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
 import org.fcitx.fcitx5.android.input.voice.VoiceSession
 import org.fcitx.fcitx5.android.input.voice.VoiceSink
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
@@ -44,7 +42,7 @@ class FakeRecognizer : VoiceModels {
     val said = mutableListOf<String>()
 
     /** The tagger's tags and labels; null: none, the text as recognized. */
-    var polish: Pair<VoicePolishTags, VoicePolishStream.Tagger>? = null
+    var polish: Pair<RsPolishTags, (IntArray) -> RsLabels>? = null
 
     var opened = 0
     var held = false
@@ -179,7 +177,7 @@ class FakeRecognizer : VoiceModels {
     fun loaded() = sink.loaded(
         RsLoaded(
             if (enhanced) RsVoiceEngine.FUN else RsVoiceEngine.BASE,
-            if (polishNotLoaded) null else polish?.first?.let { RsPolishTags(it.ops, it.afters, it.nums, guard = true) },
+            if (polishNotLoaded) null else polish?.first,
             funMarksStrip = false, units = false, writing = writing.map { RsWritingRule(it.said, it.written, it.afterNumber) }, homophones = null, blocked = emptyList(), held = emptyList(),
             calibration = RsCalibration(0.0, 0.0, 0.0, 0),
         )
@@ -295,8 +293,7 @@ class FakeRecognizer : VoiceModels {
 
     override fun tag(text: IntArray): RsLabels? {
         if (tagFails || finishRaw && stopped) return null
-        val labels = polish?.second?.labels(text) ?: return null
-        return RsLabels(labels.op.toList(), labels.after.toList(), labels.num.toList())
+        return polish?.second?.invoke(text)
     }
 
     override fun decodeFun(call: RsFunCall, sink: VoiceSink) {
@@ -335,8 +332,15 @@ class FakeRecognizer : VoiceModels {
 
     companion object {
         /** A tagger that keeps every character as it is, and fails as any does. */
-        val KEEPING = VoicePolishTags(listOf("keep", "del"), listOf(""), listOf("none")) to
-            VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size)) }
+        val KEEPING = polishTags(listOf(""), listOf("none")) to { w: IntArray -> labels(IntArray(w.size), IntArray(w.size)) }
+
+        // the tagger's ops: polish.rs reads the first two as these
+        const val KEEP = 0
+        const val DEL = 1
+
+        fun polishTags(afters: List<String>, nums: List<String>) = RsPolishTags(listOf("keep", "del"), afters, nums, guard = true)
+
+        fun labels(op: IntArray, after: IntArray, num: IntArray = IntArray(op.size)) = RsLabels(op.asList(), after.asList(), num.asList())
 
         private const val BLOCK = 1600
         private const val SPEECH = 0.1f

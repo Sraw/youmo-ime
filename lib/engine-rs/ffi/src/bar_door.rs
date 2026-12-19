@@ -21,7 +21,7 @@ use youmo_board::im_keyboards::Layout;
 use youmo_board::key_gesture::{Event, GestureType};
 use youmo_board::letter_board::chaizi_key;
 use youmo_board::stroke_lift::StrokeLift;
-use youmo_board::toolbar::{self, Button, Situation, ToolbarConfig};
+use youmo_board::toolbar::{self, Button, Choice, Item, Place, Room, Row, Situation, ToolbarConfig};
 use youmo_engine::reading::ReadingStyle;
 
 use crate::board_door::units;
@@ -64,8 +64,10 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 full_width: i.flag(),
                 punctuation: i.flag(),
                 number_row: i.flag(),
+                menu_hidden: i.flag(),
             });
-            o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable)
+            let o = o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable);
+            o.buttons(&layout.left).flag(layout.menu)
         }
         46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
         50 => o.text(toolbar::reading_flipped(&i.text(), &i.text())),
@@ -81,32 +83,98 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 o.flag(toolbar::feedback_on(&mode, system))
             }
         }
-        // 展开候选's two parts (RustExpandedZones)
-        52 => o.flag(zones::split(FilterBar::of_code(i.number() as i32), i.flag(), i.flag(), i.flag())),
-        53 => o.flag(zones::zone(i.float(), i.float()) == Zone::Draw),
-        54 => o.text(&StrokeLift::of(&i.text()).px(i.float(), i.float()).to_string()),
+        47 => {
+            let (toolbar, pinned, left) = (i.buttons(), i.buttons(), i.buttons());
+            let (row, preferred, reserved) = (i.number() as i32, i.number() as i32, i.number() as i32);
+            let layout = toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag() };
+            let slots = layout.slots(row, preferred, reserved);
+            o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
+        }
+        52 => {
+            let rows = ToolbarConfig::parse(&i.text()).rows(|_| true);
+            o.number(rows.len() as i32).all(rows, |o, r| o.number(row_code(&r)))
+        }
+        53 => {
+            let rows = i.many(|i| row_of(i.number() as i32));
+            o.text(&ToolbarConfig::default().arranged(&rows, |_| true).serialize())
+        }
+        54 => {
+            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
+            let choice = Choice::ALL[i.number() as usize];
+            let room = Room { row_px: i.number() as i32, preferred_px: i.number() as i32, menu: i.flag() };
+            o.maybe(config.edited(button, choice, room, |_| true).map(|c| c.serialize()).as_deref())
+        }
         55 => {
+            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
+            let place = config.place(button);
+            let o = o.number(place as i32).flag(toolbar::long_press_is_menu(button, place));
+            let choices = toolbar::choices(place);
+            o.number(choices.len() as i32).all(choices, |o, c| o.number(*c as i32))
+        }
+        56 => {
+            let (which, stored) = (i.number(), i.text());
+            match which {
+                0 => o.text(&ToolbarConfig::parse(&stored).with_handwriting_pinned().serialize()),
+                1 => o.text(&ToolbarConfig::parse(&stored).with_handwriting_offered().serialize()),
+                _ => o.flag(toolbar::handwriting_never_offered(&stored, i.flag())),
+            }
+        }
+        57 => o.flag(idle_bar::swiped_across(i.float(), i.float(), i.float())),
+        58 => {
+            let config = ToolbarConfig::parse(&i.text());
+            o.flag(
+                config
+                    .fits(Room { row_px: i.number() as i32, preferred_px: i.number() as i32, menu: i.flag() }, |_| {
+                        true
+                    }),
+            )
+        }
+        _ => o.flag(ToolbarConfig::parse(&i.text()).shows(Button::ALL[i.number() as usize])),
+    }
+}
+
+/// RustExpandedZones' ops: 展开候选's two parts.
+pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
+    let o = Out::default();
+    match op {
+        530 => o.flag(zones::split(FilterBar::of_code(i.number() as i32), i.flag(), i.flag(), i.flag())),
+        531 => o.flag(zones::zone(i.float(), i.float()) == Zone::Draw),
+        532 => o.text(&StrokeLift::of(&i.text()).px(i.float(), i.float()).to_string()),
+        533 => {
             let kind = if i.flag() { FilterKind::Tones } else { FilterKind::Strokes };
             o.maybe(zones::drawn(kind, &i.many(|i| i.float())).as_deref())
         }
-        56 => o.flag(ZonesHint::parse(&i.text()).due()),
-        57 => {
+        534 => o.flag(ZonesHint::parse(&i.text()).due()),
+        535 => {
             let (stored, gone) = (i.text(), i.number());
             o.text(&ZonesHint::parse(&stored).shown((gone >= 0).then_some(gone)).serialize())
         }
-        58 => o.all(zones::hint_colors(i.number() as u32, i.number() as u32, i.number() as u32), |o, c| {
+        536 => o.all(zones::hint_colors(i.number() as u32, i.number() as u32, i.number() as u32), |o, c| {
             o.number(c as i32)
         }),
-        59 => o
+        _ => o
             .text(&zones::DRAW_SHARE.to_string())
             .number(zones::FADE_IN_MS as i32)
             .number(zones::STAY_MS as i32)
             .number(zones::FADE_OUT_MS as i32),
-        _ => {
-            let layout = toolbar::Layout { toolbar: i.buttons(), pinned: i.buttons(), unavailable: vec![] };
-            let slots = layout.slots(i.number() as i32, i.number() as i32, i.number() as i32);
-            o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
+    }
+}
+
+// RustBarRules' rows: a heading -1 - its Place, a button its ordinal twice, plus one where shown
+fn row_code(row: &Row) -> i32 {
+    match *row {
+        Row::Section(place) => -1 - place as i32,
+        Row::Button(i) => {
+            2 * Button::ALL.iter().position(|b| *b == i.button).unwrap_or_default() as i32 + i32::from(i.shown)
         }
+    }
+}
+
+fn row_of(code: i32) -> Row {
+    if code < 0 {
+        Row::Section([Place::Toolbar, Place::Left, Place::Right][(-1 - code) as usize])
+    } else {
+        Row::Button(Item { button: Button::ALL[(code / 2) as usize], shown: code % 2 == 1 })
     }
 }
 
@@ -206,6 +274,7 @@ fn told(s: &mut IdleBar, op: jint, a: i64, b: i64) -> i64 {
         10 => return s.drop_calculation().into(),
         11 => return s.cursor_moved(a as i32, b as i32).into(),
         12 => return s.offers_number_row().into(),
+        14 => return shown(s.swiped(a)),
         _ => return s.wake_at(),
     }
     0

@@ -47,7 +47,8 @@ class RustSwipeSelection {
 
     private fun bit(on: Boolean) = if (on) 1L else 0L
 
-    fun reached(): Int = call(REACHED).toInt()
+    /** [back]: backspace's swipe, its free end never right of the cursor it began at. */
+    fun reached(back: Boolean = false): Int = call(REACHED, bit(back)).toInt()
 
     fun end(reported: CursorRange?, settled: Boolean): CursorRange? = range(call(END, packed(reported), bit(settled)))
 
@@ -63,7 +64,7 @@ class RustSwipeSelection {
 
     val anchorAt: Int get() = (call(PLACES) shr Int.SIZE_BITS).toInt()
     val headAt: Int get() = call(PLACES).toInt()
-    val lineable: Boolean get() = told(LINEABLE)
+    fun lineable(down: Boolean): Boolean = call(LINEABLE, bit(down)) == 1L
 
     val lining: Boolean get() = told(LINING)
     val awaitingLines: Boolean get() = told(AWAITING_LINES)

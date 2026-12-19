@@ -14,7 +14,6 @@ import org.fcitx.fcitx5.android.host.QuickPhraseEntry
 import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseMine
 import org.fcitx.fcitx5.android.host.QuickPhraseStore
-import org.fcitx.fcitx5.android.host.QuickPhraseTable
 import org.fcitx.fcitx5.android.utils.appContext
 import java.io.File
 import java.io.IOException
@@ -53,7 +52,7 @@ object QuickPhraseManager {
     fun loadAll(dir: File = dir()): QuickPhraseMine {
         val mine = File(dir, QuickPhraseBook.MINE).takeIf { it.isFile }?.readBytes()?.let(QuickPhraseFiles::readMine) ?: QuickPhraseMine.EMPTY
         val used = File(dir, QuickPhraseBook.USED).takeIf { it.isFile }?.readText()?.let(QuickPhraseFiles::parseUsed).orEmpty()
-        return QuickPhraseMine(QuickPhraseBook(QuickPhraseTable.EMPTY, mine.entries, used).mine, mine.folders)
+        return QuickPhraseMine(QuickPhraseFiles.ordered(mine.entries, used), mine.folders)
     }
 
     /** A duplicate is refused ([Put.Duplicate]); if [old] is gone meanwhile (deleted from the keyboard), [new] is added. */

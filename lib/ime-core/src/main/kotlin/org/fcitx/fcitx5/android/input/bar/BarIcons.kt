@@ -116,6 +116,9 @@ object BarIcons {
 
     val BACKSPACE = Icon("backspace", Fallback.Backspace)
 
+    /** The toolbar's 🌐, the key's picture. */
+    val LANGUAGE = Icon("language", Fallback.Language)
+
     /** As made before its state is known: [TradSimp][ToolbarButton.TradSimp]'s simplified, the other two-picture ones' on. */
     @Suppress("CyclomaticComplexMethod")
     fun of(button: ToolbarButton): Icon = when (button) {
@@ -145,6 +148,7 @@ object BarIcons {
         ToolbarButton.CursorRight -> CURSOR_RIGHT
         ToolbarButton.KeySound -> KEY_SOUND
         ToolbarButton.Vibration -> VIBRATION
+        ToolbarButton.Globe -> LANGUAGE
     }
 
     /** Its picture [on] or off: the bar's button and its cell in ⋯'s panel both draw this one. */

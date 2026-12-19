@@ -18,9 +18,9 @@ object Icons {
     val COMMANDS = listOf(
         "select-all", "content-copy", "content-cut", "content-paste", "undo", "redo", "delete-sweep", "restore",
         "field-start", "field-end", "select-to-start", "select-to-end", "cursor-move", "clipboard", "quick-input", "emoji", "voice",
-        "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating",
+        "symbols", "number-pad", "chaizi", "trad-simp", "full-width", "punctuation", "candidate-reading", "handwriting", "floating", "toolbar",
         "choose-keyboard", "language", "choose-input-method", "hide-keyboard", "swipe-select",
-        "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "tone-1", "tone-2", "tone-3", "tone-4", "toolbar",
+        "stroke-h", "stroke-s", "stroke-p", "stroke-n", "stroke-z", "filter-kind", "tone-1", "tone-2", "tone-3", "tone-4",
     )
 
     /** A key's own (a layout's `icon=`, the keys the app draws an icon on). */
@@ -140,7 +140,7 @@ object Icons {
         "tone-2" to Ink(6.1, 6.1, 17.9, 17.9),
         "tone-3" to Ink(2.4, 7.3, 21.6, 18.7),
         "tone-4" to Ink(6.1, 6.1, 17.9, 17.9),
-        "toolbar" to Ink(3.0, 8.0, 21.0, 16.5),
+        "toolbar" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-collapse" to Ink(6.0, 8.59, 18.0, 16.0),
         "toolbar-expand" to Ink(6.0, 8.59, 18.0, 16.0),
         "touch-keyboard" to Ink(2.0, 5.0, 22.0, 19.0),

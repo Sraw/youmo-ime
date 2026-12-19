@@ -61,7 +61,7 @@ pub const NAMES: [(KeyCommand, &str); 42] = [
     (KeyCommand::Tone2, "ˊ"),
     (KeyCommand::Tone3, "ˇ"),
     (KeyCommand::Tone4, "ˋ"),
-    (KeyCommand::Toolbar, "工具"),
+    (KeyCommand::Toolbar, "工具栏"),
 ];
 
 /// yyyyMMddHHmmss, the local time.

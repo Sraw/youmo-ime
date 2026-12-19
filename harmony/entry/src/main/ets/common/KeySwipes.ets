@@ -26,6 +26,14 @@ export const COMMANDS: string[][] = [
   ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具']
 ];
 
+// the commands' pickers' headings, by KeyCommand's groups' keys
+const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标与选择'], ['panel', '面板'],
+  ['keyboard', '输入法与键盘'], ['switch', '开关'], ['stroke', '笔画与声调']]);
+
+export function commandGroupName(key: string): string {
+  return COMMAND_GROUPS.get(key) ?? key;
+}
+
 export function commandName(key: string): string {
   return COMMANDS.find((c: string[]) => c[0] === key)?.[1] ?? key;
 }

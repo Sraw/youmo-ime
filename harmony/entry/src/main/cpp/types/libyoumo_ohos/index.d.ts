@@ -498,7 +498,7 @@ export class Editing {
   /** Its free end steps characters right (left negative). */
   swipeSelect(steps: number): FieldEdit[];
   /** Before the cursor moves a line: it alone at the free end; null where no line can be moved now. */
-  lineFrom(): FieldEdit[] | null;
+  lineFrom(down: boolean): FieldEdit[] | null;
   /** The cursor moved from there to at: selected up to it. */
   lineTo(at: number | null, before: string | null, after: string | null): FieldEdit[];
   /** The finger lifted, the field read then (nothing where swipeTold). */
@@ -736,6 +736,10 @@ export class Engine {
   candidates(from: number, count: number): string[];
   /** candidates with their readings, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
+  /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
+  quickListFolders(): string[];
+  /** The candidates (of the whole list) of folder's entries, ＋添加 last. */
+  quickListRows(folder: string): number[];
   /** Whether the input method reads a glide. */
   glides(): boolean;
   /** Strokes drawn (the keys 'stroke:h' s p n z) keep some of what is offered: 笔画筛选. */
@@ -1261,7 +1265,18 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
 export const codeStripDp: (shown: string) => number;
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
-export const noticeTop: (density: number, above: number, candidates: boolean, code: boolean) => number;
+/** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
+ *  code: typed on the floating strip. */
+export interface NoticeRoom {
+  bottom: number;
+  lines: number;
+  least: number;
+}
+// line: px of a line of the notice's words as drawn
+export const noticeRoom: (density: number, above: number, code: boolean, line: number) => NoticeRoom;
+/** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
+ *  not shown, no room there. */
+export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;
 
 /** The bar's ground, as Android's SceneBar.background: a colour (0xAARRGGBB), or, picture set, the picture's part
  * under the bar (blur in dp, brightness in percent, a colour over it) and the colour without one. */
@@ -2278,20 +2293,31 @@ export interface BarButton {
   icon: string;
 }
 
-// one of the setting's, in its order; pinned: at the bar's right
-export interface BarItem {
-  button: BarButton;
+// a line of 工具栏: a button by its key, or a section's heading ('|left', '|toolbar', '|right'), the buttons under it
+// that section's
+export interface BarPageRow {
+  key: string;
   shown: boolean;
-  pinned: boolean;
 }
 
-// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself
+// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself;
+// menu: the menu key has the first slot, left after it; pinned: at the right
 export interface BarSlots {
   cell: number;
   toolbar: BarButton[];
   pinned: BarButton[];
+  left: BarButton[];
   overflow: BarButton[];
   moreOnly: boolean;
+  menu: boolean;
+}
+
+// a long press where the setting has it: place 'toolbar', 'left' or 'right'; menu: the menu of choices ('pin_left',
+// 'pin_right', 'unpin', 'remove', 'settings'), else the button's own
+export interface BarPress {
+  place: string;
+  menu: boolean;
+  choices: string[];
 }
 
 // whether the toolbar is open, as the user left it
@@ -2299,6 +2325,8 @@ export class BarFold {
   open(moreOnly: boolean): boolean;
   /** now: uptime ms, which a clip's hint is timed by */
   menuTapped(now?: number): void;
+  /** A swipe across the empty bar or the open toolbar: the menu key's tap there; whether it changed anything. */
+  swiped(now?: number): boolean;
   // a password field is told as any: its toolbar opens only for a number row's button, which this keyboard has not
   fieldStarted(): void;
   /** After a write ending in =: before (read for sumRead() units) with a sum at its end offers its result while the
@@ -2342,9 +2370,22 @@ export interface SumTaken {
   replacing: string;
 }
 
-export const toolbarItems: (stored: string) => BarItem[];
-export const toolbarStored: (items: BarItem[]) => string;
-export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number) => BarSlots;
+/** The buttons of stored this keyboard works with, in order, under the three headings. */
+export const toolbarRows: (stored: string, works: string[]) => BarPageRow[];
+/** stored with this keyboard's buttons as rows has them, the others where they were. */
+export const toolbarArranged: (stored: string, works: string[], rows: BarPageRow[]) => string;
+/** menuHidden: the menu key taken off and no screen reader on (barMenuShown). */
+export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number,
+  menuHidden?: boolean) => BarSlots;
+/** The menu key on the bar: as set, and always for the screen reader. */
+export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
+export const barPress: (stored: string, key: string) => BarPress;
+/** The setting after choice on key; undefined where a pin leaves less than two slots between the bar's sides. */
+export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
+  menu: boolean) => string | undefined;
+export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
+/** A finger moved x and y vp on the bar: a swipe across it. */
+export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
 export const barIcon: (key: string, on: boolean) => string;
 export const menuIcon: (open: boolean) => string;
@@ -2633,6 +2674,12 @@ export interface SwipeAdded {
   full: boolean;
 }
 
+/** KeyCommand's group (its key: 'edit', 'cursor', 'panel', 'keyboard', 'switch', 'stroke') and its commands' keys. */
+export interface SwipeCommandGroup {
+  group: string;
+  commands: string[];
+}
+
 export interface SwipeScrollRow {
   id: string;
   set: boolean;
@@ -2690,6 +2737,10 @@ export class SwipePageDoor {
   scrollNewer(): boolean;
   scrollRows(): SwipeScrollRow[];
   scrollCommands(): string[];
+  /** What a way's 命令 offers here; stored: the way's own as its dialog opened. */
+  swipeCommands(stored?: string): string[];
+  /** swipeCommands (or, scroll, scrollCommands) under their groups, in the order shown. */
+  commandGroups(scroll: boolean, stored?: string): SwipeCommandGroup[];
   canUndo(): boolean;
   /** The last action was refused: key_swipes would have gone past what a backup restores. */
   tooLong(): boolean;
@@ -2938,8 +2989,8 @@ export interface PetActionsRead {
 export function petActionsRead(text: string): PetActionsRead;
 /** pet_actions with gesture index (0 tap, 1 double, 2 swipe) running command ('' for none); a later version's kept. */
 export function petActionsSet(text: string, index: number, command: string): string;
-/** The commands a pet can run, as keys, in the picker's order. */
-export function petActionsOffered(): string[];
+/** The commands a pet can run here, as keys, in the picker's order; stored: the gesture's own. */
+export function petActionsOffered(stored?: string): string[];
 /** Whether pet_spots holds a place the pet was dragged to. */
 export function petSpotsSet(text: string): boolean;
 /** pet_spots with every place forgotten; a later version's kept. */
@@ -3404,10 +3455,17 @@ export interface AuxImport {
   chars: number;
   codes: number;
   skipped: number;
+  /** 乱序17 types it: its letters stand for initials. */
+  onLuan17: boolean;
 }
 
 /** bytes, a `字=码` file the user chose, as the table userDir's engine reads for 辅助码. */
 export function auxCodeImport(userDir: string, bytes: Uint8Array): AuxImport;
 
-/** How many characters userDir's imported 辅助码 table has, 0 for none. */
-export function auxCodeImported(userDir: string): number;
+/** userDir's imported 辅助码 table: how many characters it has, 0 for none, and AuxImport's onLuan17. */
+export interface AuxKept {
+  chars: number;
+  onLuan17: boolean;
+}
+
+export function auxCodeImported(userDir: string): AuxKept;

@@ -952,6 +952,16 @@ impl RustHost {
         })
     }
 
+    /// The folders quick input's open list can be viewed by ("" 未分类): none where its entries are all in one.
+    pub fn quick_list_folders(&self) -> Result<Vec<String>, EngineError> {
+        self.ask(|c| c.quick_list_folders())
+    }
+
+    /// The candidates of quick input's open list whose entries are in [folder], ＋添加 last.
+    pub fn quick_list_rows(&self, folder: String) -> Result<Vec<i32>, EngineError> {
+        self.ask(|c| c.quick_list_rows(&folder).into_iter().map(|i| i as i32).collect())
+    }
+
     pub fn is_empty(&self) -> Result<bool, EngineError> {
         self.ask(|c| c.is_empty())
     }

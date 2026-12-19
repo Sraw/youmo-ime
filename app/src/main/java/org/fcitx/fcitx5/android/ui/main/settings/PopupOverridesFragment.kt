@@ -108,6 +108,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.styledColor
 import kotlin.math.roundToInt
+import org.fcitx.fcitx5.android.engine.rs.RustCommandGroups
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import splitties.dimensions.dp
@@ -1137,11 +1138,12 @@ private class ScrollListsCard(
     }
 
     private fun chooseCommand(ctx: Context, add: (KeyCommand) -> Unit) {
-        val commands = ScrollListStore.COMMANDS
+        val builder = AlertDialog.Builder(ctx)
+        val list = CommandListAdapter(builder, RustCommandGroups.of(scroll = true), single = false)
         show(
-            AlertDialog.Builder(ctx)
+            builder
                 .setTitle(R.string.scroll_list_add_command)
-                .setItems(commands.map { ctx.getString(KeyShortcutLooks.of(it).label) }.toTypedArray()) { _, i -> add(commands[i]) }
+                .setAdapter(list) { _, i -> list.commandAt(i)?.let(add) }
                 .setNegativeButton(android.R.string.cancel, null),
         )
     }

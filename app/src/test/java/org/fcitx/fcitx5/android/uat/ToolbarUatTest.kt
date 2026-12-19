@@ -561,19 +561,19 @@ class ToolbarUatTest {
                 KeyboardHarness.all(row(name)).filterIsInstance<CheckBox>().first { it.isShown }.performClick()
                 st.idle()
             }
-            assertTrue(st.texts().containsAll(listOf(st.s(R.string.undo), st.s(R.string.theme), st.s(R.string.toolbar_divider))))
+            assertTrue(st.texts().containsAll(listOf(st.s(R.string.undo), st.s(R.string.theme)) + listOf(R.string.toolbar_section_left, R.string.toolbar_section_toolbar, R.string.toolbar_section_right).map(st::s)))
             assertFalse(st.texts().contains(st.s(R.string.status_area)))
             check(st.s(R.string.undo))
             check(st.s(R.string.theme))
             check(st.s(R.string.quick_phrases))
-            val divider = adapter.entries.indexOf(ToolbarConfig.Item.Divider)
+            val divider = adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))
             val theme = adapter.indexOf(ToolbarButton.Theme)
             for (i in theme until divider) adapter.swapItem(i, i + 1)
             st.idle()
         }
         assertEquals(
             ToolbarConfig.Layout(
-                listOf(ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard, ToolbarButton.QuickPhrase, ToolbarButton.More),
+                listOf(ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard, ToolbarButton.Globe, ToolbarButton.QuickPhrase, ToolbarButton.More),
                 listOf(ToolbarButton.Theme, ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide)
             ),
             RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
@@ -583,7 +583,8 @@ class ToolbarUatTest {
         assertEquals(pinned.map(::s), barButtons())
         expand()
         assertEquals((listOf(R.string.redo, R.string.text_editing, R.string.clipboard, R.string.status_area) + pinned).map(::s), barButtons())
-        assertEquals(s(R.string.quick_phrases), ToolbarSpacingUatTest.openMore(h).first())
+        // the globe, put in for a bar arranged before it, and 快速输入 have no room: ⋯'s first, in order
+        assertEquals(listOf(R.string.toolbar_globe, R.string.quick_phrases).map(::s), ToolbarSpacingUatTest.openMore(h).take(2))
     }
 
     @Test
@@ -602,7 +603,7 @@ class ToolbarUatTest {
             st.idle()
             for (b in listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Hide)) {
                 var at = adapter.indexOf(b)
-                while (at > adapter.entries.indexOf(ToolbarConfig.Item.Divider)) adapter.swapItem(at, --at)
+                while (at > adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))) adapter.swapItem(at, --at)
                 st.idle()
             }
             val moved = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)
@@ -610,7 +611,7 @@ class ToolbarUatTest {
             (st.page as ToolbarButtonsFragment).reset()
             st.idle()
             assertEquals("", toolbarButtons.getValue())
-            assertEquals(ToolbarConfig.DEFAULT.items, adapter.entries)
+            assertEquals(RustBarRules.toolbarConfig("").items, adapter.entries)
         }
     }
 

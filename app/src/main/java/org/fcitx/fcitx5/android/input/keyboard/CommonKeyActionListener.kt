@@ -191,17 +191,69 @@ class CommonKeyActionListener :
 
     private fun inSwipeSelectField() = service.sameField(swipeSelectField, service.startedField)
 
+    // backspace's swipe selects as 滑选 does: one under way, its field (restarted, another), its touch, whether that
+    // began, whether lifted to delete
+    private var backHeld = false
+    private var backField: EditorInfo? = null
+    private var backTouch = 0
+    private var backBegun = false
+    private var backDeletes = false
+
     // a selection past the field's known end that the editor never took is no longer predicted
     private fun endSwipeSelect(lifted: Boolean = false) {
         val reported = service.reportedSelection
         val settled = service.selectionSettled
         val untaken = if (lifted) swipeSelection.end(reported, settled) else swipeSelection.cancel(reported, settled)
         if (swipeSelection.awaitingLines) linesAfterTouch()
-        if (!inSwipeSelectField()) return
-        untaken?.let(service::forgetSelection)
-        // put in order, as any other is (a line past the anchor left it in order already)
-        val reversed = lineReversed && swipeSelection.headAt < swipeSelection.anchorAt
-        if (untaken == null && reversed && !swipeSelection.lining) select(CursorRange(swipeSelection.headAt, swipeSelection.anchorAt))
+        if (!lifted) backHeld = false
+        if (inSwipeSelectField()) {
+            untaken?.let(service::forgetSelection)
+            // put in order, as any other is (a line past the anchor left it in order already)
+            val reversed = lineReversed && swipeSelection.headAt < swipeSelection.anchorAt
+            if (untaken == null && reversed && !swipeSelection.lining) select(CursorRange(swipeSelection.headAt, swipeSelection.anchorAt))
+        }
+        // another action first: what it selected goes now, before that acts; nothing where it never began
+        if (backDeletes) if (lifted) deleteWhenSelected() else if (backBegun) deleteBack() else backDeletes = false
+    }
+
+    // lines still landing or its steps not begun yet: deleted once they are
+    private fun deleteWhenSelected() {
+        if (backBegun && !swipeSelection.awaitingLines) deleteBack()
+    }
+
+    // what the swipe selected, whatever the editor reports now (a line it moved past the cursor)
+    private fun deleteBack() {
+        backDeletes = false
+        if (service.startedField !== backField) return
+        val (head, anchor) = swipeSelection.headAt to swipeSelection.anchorAt
+        if (head >= anchor) return
+        select(CursorRange(head, anchor))
+        deleteSelected()
+    }
+
+    // the engine first forgets what it committed, maybe deleted with the selection: the cursor reports of both are
+    // predicted and bring no Context
+    private fun deleteSelected() {
+        service.postFcitxJob { reset(drop = true) }
+        service.deleteSelection()
+    }
+
+    private fun swipeSelectMove(steps: Int, lines: List<SpaceCursor.Line>) {
+        val range = if (steps != 0) swipeSelection.move(steps, service.reportedSelection, service.selectionSettled) else null
+        // a step past the end the editor ignored: no longer predicted
+        swipeSelection.untaken?.let(service::forgetSelection)
+        range?.let(::select)
+        // the editor moves the free end, the anchor kept
+        lines.forEach { line ->
+            if (!swipeSelection.lineable(down = line == SpaceCursor.Line.Down)) return@forEach
+            // lines already on their way left it so: set again from the unmoved free end, it would undo them
+            val anchored = swipeSelection.lining
+            if (swipeSelection.headAt < swipeSelection.anchorAt) lineReversed = true
+            if (service.extendLine(line, swipeSelection.anchorAt, swipeSelection.headAt, anchored)) {
+                swipeSelection.lineSent()
+                awaitLines()
+            }
+        }
     }
 
     private val linesWake = MainWake({ swipeSelection.linesWakeAt }, ::linesTick)
@@ -237,6 +289,7 @@ class CommonKeyActionListener :
         service.unpredictedSelection = null
         swipeSelection.linesWaitDone()
         linesWake.rewake()
+        if (backDeletes) deleteWhenSelected()
     }
 
     // below Android 12 the field's read has only the tracked place, true once all predicted is reported.
@@ -244,6 +297,10 @@ class CommonKeyActionListener :
     private fun beginSwipeSelect(touch: Int) = service.whenSelectionSettled(SETTLE_MS) {
         if (inSwipeSelectField()) {
             swipeSelection.begin(touch, service.currentInputSelection, service.readForSwipeSelect())?.let(::select)
+        }
+        if (touch == backTouch) {
+            backBegun = true
+            if (backDeletes) deleteWhenSelected()
         }
     }
 
@@ -317,7 +374,12 @@ class CommonKeyActionListener :
             BoardLog.sink?.action(action, source)
             pet?.invoke(action)
             // another key acting (a second finger) ends a 滑选 under way
-            if (action !is BeginSwipeSelectAction && action !is SwipeSelectAction) endSwipeSelect(lifted = action is EndSwipeSelectAction)
+            when (action) {
+                is BeginSwipeSelectAction, is SwipeSelectAction, is MoveSelectionAction, is DeleteSelectionAction -> {}
+                // a 滑选 lifted after backspace's swipe took over goes on with that
+                is EndSwipeSelectAction -> if (!backHeld) endSwipeSelect(lifted = true)
+                else -> endSwipeSelect()
+            }
             if (secondSpace(action)) return@KeyActionListener
             when (action) {
                 // through the engine a digit would pick a candidate, _ be ——
@@ -359,7 +421,7 @@ class CommonKeyActionListener :
                     KeyCommand.SwipeSelect -> {}
                     // as 🌐: what is typed left to the host's switch, not committed first
                     KeyCommand.SwitchInputMethod, KeyCommand.ChooseInputMethod -> shortcutRunner.run(action.shortcut)
-                    // what is typed stays: 筛选方式 then filters it, the toolbar opens over it
+                    // what is typed stays: 筛选方式 then filters it, the toolbar shows once it is done
                     KeyCommand.FilterKind, KeyCommand.Toolbar -> shortcutRunner.run(action.shortcut)
                     // the engine's stroke or tone key whatever 在键上划 is; it does nothing with nothing typed
                     else -> when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
@@ -378,9 +440,22 @@ class CommonKeyActionListener :
                 is MoveSelectionAction -> {
                     // candidates with nothing typed are predictions, which the swipe deletes before as ever
                     val composing = !preeditState.isEmpty
+                    // a theme's tap of move-selection moves nothing
+                    if (action.start == 0 && action.lines.isEmpty()) return@KeyActionListener
                     when (backspaceSwipe.onMove(composing)) {
-                        BackspaceSwipeBehavior.MoveEffect.ExtendSelection ->
-                            service.applySelectionOffset(action.start, action.end)
+                        BackspaceSwipeBehavior.MoveEffect.ExtendSelection -> {
+                            // nothing typed to commit first, unlike 滑选's
+                            if (!backHeld) {
+                                endSwipeSelect()
+                                backHeld = true
+                                swipeSelectField = service.startedField
+                                backField = service.startedField
+                                backTouch = swipeSelection.reached(back = true)
+                                backBegun = false
+                                beginSwipeSelect(backTouch)
+                            }
+                            if (inSwipeSelectField()) swipeSelectMove(action.start, action.lines)
+                        }
                         BackspaceSwipeBehavior.MoveEffect.None -> {}
                     }
                 }
@@ -398,29 +473,17 @@ class CommonKeyActionListener :
                 is SwipeSelectAction -> if (!inSwipeSelectField()) {
                     endSwipeSelect()
                 } else {
-                    val range = if (action.steps != 0) swipeSelection.move(action.steps, service.reportedSelection, service.selectionSettled) else null
-                    // a step past the end the editor ignored: no longer predicted
-                    swipeSelection.untaken?.let(service::forgetSelection)
-                    range?.let(::select)
-                    // the editor moves the free end, the anchor kept
-                    action.lines.forEach { line ->
-                        if (!swipeSelection.lineable) return@forEach
-                        // lines already on their way left it so: set again from the unmoved free end, it would undo them
-                        val anchored = swipeSelection.lining
-                        if (swipeSelection.headAt < swipeSelection.anchorAt) lineReversed = true
-                        if (service.extendLine(line, swipeSelection.anchorAt, swipeSelection.headAt, anchored)) {
-                            swipeSelection.lineSent()
-                            awaitLines()
-                        }
-                    }
+                    swipeSelectMove(action.steps, action.lines)
                 }
                 is DeleteSelectionAction -> {
                     when (backspaceSwipe.onRelease(action.totalCnt)) {
-                        // the engine first forgets what it committed, maybe deleted with the selection: the cursor reports of
-                        // both are predicted and bring no Context
-                        BackspaceSwipeBehavior.ReleaseEffect.DeleteSelection -> {
-                            service.postFcitxJob { reset(drop = true) }
-                            service.deleteSelection()
+                        // another key ended its selecting (a second finger): what is selected goes now, as ever
+                        BackspaceSwipeBehavior.ReleaseEffect.DeleteSelection -> if (backHeld) {
+                            backHeld = false
+                            backDeletes = true
+                            endSwipeSelect(lifted = true)
+                        } else {
+                            deleteSelected()
                         }
                         BackspaceSwipeBehavior.ReleaseEffect.ResetComposition ->
                             service.postFcitxJob { reset(drop = true) }

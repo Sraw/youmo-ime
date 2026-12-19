@@ -15,7 +15,10 @@ use youmo_board::arrows::ArrowKeys;
 use youmo_board::code_route::CodeInField;
 use youmo_board::cursor::CursorRange;
 use youmo_board::editor::Editor;
-use youmo_board::field::{ArrowAction, Direction, EditorTraits, NumberKind, ReturnAction, newline_commits, on_return};
+use youmo_board::field::{
+    ArrowAction, Direction, EditorTraits, NumberKind, ReturnAction, ReturnSend, newline_commits, on_return,
+    return_sends,
+};
 use youmo_board::formatted::FormattedText;
 use youmo_board::policy::FieldPolicy;
 use youmo_board::posted::{KeptCommits, LastPosted, PostedCommit, SettleWaiters};
@@ -859,6 +862,23 @@ unsafe extern "system" fn return_action(env: *mut JNIEnv, _: jclass, t: jintArra
     }
 }
 
+/// [return_sends] in [package]'s field: the action's id, 1 << 32 (no id) Return as a keyboard's, Long.MIN_VALUE none; of
+/// no board.
+///
+/// # Safety
+/// [env] the calling thread's; [t] as [traits], [package] a live String.
+unsafe extern "system" fn return_sends_door(env: *mut JNIEnv, _: jclass, t: jintArray, package: jstring) -> jlong {
+    // SAFETY: as above
+    let Some(t) = (unsafe { traits(env, t) }) else { return jlong::MIN };
+    // SAFETY: as above
+    let package = String::from_utf16_lossy(&unsafe { units(env, package) });
+    match return_sends(&t, &package) {
+        None => jlong::MIN,
+        Some(ReturnSend::Key) => 1 << 32,
+        Some(ReturnSend::Action(id)) => id as jlong,
+    }
+}
+
 /// [newline_commits]; false of no board.
 ///
 /// # Safety
@@ -1055,6 +1075,7 @@ pub(crate) fn methods() -> Vec<jni_sys::JNINativeMethod> {
         ),
         method(b"returnAction\0", b"([I)J\0", return_action as *mut c_void),
         method(b"newlineCommits\0", b"([I)Z\0", newline_commits_door as *mut c_void),
+        method(b"returnSends\0", b"([ILjava/lang/String;)J\0", return_sends_door as *mut c_void),
         method(
             b"policy\0",
             b"(JLorg/fcitx/fcitx5/android/engine/rs/RustEditing$Port;ILjava/lang/String;JI)I\0",

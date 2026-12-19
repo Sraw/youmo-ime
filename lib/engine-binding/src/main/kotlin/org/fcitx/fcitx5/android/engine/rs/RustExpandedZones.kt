@@ -42,12 +42,12 @@ object RustExpandedZones {
             ?: Times(1f, 0, 0, 0)
     }
 
-    private const val SPLIT = 52
-    private const val DRAWS = 53
-    private const val LINE = 54
-    private const val DRAWN = 55
-    private const val DUE = 56
-    private const val SHOWN = 57
-    private const val COLORS = 58
-    private const val TIMES = 59
+    private const val SPLIT = 530
+    private const val DRAWS = 531
+    private const val LINE = 532
+    private const val DRAWN = 533
+    private const val DUE = 534
+    private const val SHOWN = 535
+    private const val COLORS = 536
+    private const val TIMES = 537
 }

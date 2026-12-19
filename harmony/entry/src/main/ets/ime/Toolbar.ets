@@ -1,9 +1,13 @@
-// The bar with nothing typed: Android's IdleUi, the menu key first, the toolbar's buttons while it is open, those the user
-// keeps at the right always; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
+// The bar with nothing typed: Android's IdleUi, the menu key first (unless the user took it off), those pinned at the left,
+// the toolbar's buttons while it is open, those pinned at the right; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
 import { inputMethodEngine } from '@kit.IMEKit';
-import { AddressOffer, barIcon, BarButton, BarFold, BarItem, BarSlots, BarToggle, menuIcon, SceneBarLook, toolbarItems, toolbarSlots } from 'libyoumo_ohos.so';
-import { BAR_NAMES, BAR_WORKS } from '../common/BarButtons';
-import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE } from '../common/InputMethods';
+import {
+  AddressOffer, barEdited, barIcon, BarButton, BarFold, barMenuShown, barPress, BarSlots, barSwipedAcross, BarToggle, menuIcon,
+  SceneBarLook, toolbarSlots
+} from 'libyoumo_ohos.so';
+import { BAR_CHOICES, BAR_DONE, BAR_NAMES, BAR_WORKS } from '../common/BarButtons';
+import { TouchGuide } from './Speech';
+import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
 import { EDITING, REPEAT_AFTER_MS, REPEAT_MS } from './TextEditPanel';
 import { KEYBOARD_PICKER, keyboardsOffered } from './KeyboardPicker';
@@ -49,11 +53,59 @@ export class ToolbarState {
   @Trace clearing: string = '';
   // asked from the bar's own button: ⋯'s panel, opened to ask, closes as it is cancelled
   clearingFromBar: boolean = false;
+  // a button held: the menu of where it goes, '' none
+  @Trace pressing: string = '';
   readonly fold: BarFold = BAR_FOLD;
   overflow: BarButton[] = [];
+  moreOnly: boolean = false;
+  // what a pin is measured against, as the bar was last laid out
+  room: number = 0;
+  menu: boolean = true;
+  works: string[] = [];
+  // a key command run as the keys run it (KeyboardActs)
+  command: (name: string) => void = () => {};
 }
 
 export const TOOLBAR: ToolbarState = new ToolbarState();
+
+/** The menu key's tap, there or taken off: the 工具栏 command's. */
+export function toggleToolbar(): void {
+  if (TOOLBAR.moreOnly) {
+    TOOLBAR.more = !TOOLBAR.more;
+    return;
+  }
+  TOOLBAR.fold.menuTapped(barNow());
+  timeClipHint();
+  TOOLBAR.turns++;
+}
+
+// a long press's choice, saved at once and said with its undo; a pin the bar has no room for refused. The settings
+// page is the app's
+function choose(key: string, choice: string): void {
+  TOOLBAR.pressing = '';
+  TOOLBAR.more = false;
+  const said = BAR_DONE.get(choice);
+  if (said === undefined) {
+    Typing.openApp(TOOLBAR_PAGE);
+    return;
+  }
+  const before = Typing.toolbar();
+  const after = barEdited(before, TOOLBAR.works, key, choice, TOOLBAR.room, BUTTON, TOOLBAR.menu);
+  if (after === undefined) {
+    Typing.tell('栏太窄，放不下');
+    return;
+  }
+  const done = () => TOOLBAR.turns++;
+  // the undo leaves a bar changed since (the app's page) as it is, and says nothing: Android's and iOS's don't
+  Typing.putToolbar(after, said, () => {
+    if (Typing.toolbar() === after) {
+      Typing.putToolbar(before, undefined, undefined, done);
+    }
+  }, done);
+}
+
+// a sideways move this far is a swipe across the bar, not a tap that wobbled
+const SWIPE_START_VP = 16;
 
 // ToolButton.UNAVAILABLE_ALPHA
 const UNAVAILABLE = 0.38;
@@ -131,6 +183,12 @@ function act(key: string, openPanel: (send: string) => void): void {
   if (key === 'voice') {
     TOOLBAR.more = false;
     VOICE.tap();
+    return;
+  }
+  // as the 🌐 key: the user's next input method
+  if (key === 'globe') {
+    TOOLBAR.more = false;
+    Typing.nextMethod();
     return;
   }
   VOICE.outside();
@@ -217,7 +275,8 @@ export struct Toolbar {
     if (!ARROWS.has(key)) {
       return;
     }
-    if (e.type === TouchType.Down) {
+    // on the toolbar a held arrow has the menu: asked once a touch, not at each move
+    if (e.type === TouchType.Down && !barPress(Typing.toolbar(), key).menu) {
       this.stopArrow();
       this.arrowTouched = true;
       this.heldArrow = key;
@@ -266,17 +325,44 @@ export struct Toolbar {
     }
   }
 
+  // a button's own long press, or the menu of where it goes
+  private pressed(key: string): void {
+    if (barPress(Typing.toolbar(), key).menu) {
+      // on ⋯'s place over the keys
+      this.state.pressing = key;
+      this.state.more = true;
+    } else if (key === 'globe') {
+      this.state.command('choose_input_method');
+    }
+  }
+
+  private swiped(x: number, y: number): void {
+    // an arrow held is stepping, not swiping (still so as its finger lifts)
+    if (this.arrowTouched) {
+      return;
+    }
+    if (barSwipedAcross(x, y, Math.max(this.cell, BUTTON)) && this.state.fold.swiped(barNow())) {
+      timeClipHint();
+      this.state.turns++;
+    }
+  }
+
   private slots(_turns: number): BarSlots {
     const row = Math.round(this.wide);
-    const plain = toolbarSlots(Typing.toolbar(), works(this.shown), row, BUTTON);
+    const hidden = !barMenuShown(Typing.toolbarExpand(), TouchGuide.on());
+    const plain = toolbarSlots(Typing.toolbar(), works(this.shown), row, BUTTON, 0, hidden);
     const cellPx = Math.round(plain.cell * PANEL_ROOM.density);
     // inside the end slots, as Android's IdleUi.petRoom: ⋯ and ⌄ stay where they are
     const cells = (reach: number): number => cellPx <= 0 || reach <= cellPx ? 0 : Math.ceil((Math.round(reach) - cellPx) / cellPx);
     this.petRoom = [cells(this.pet.reachStart), cells(this.pet.reachEnd)];
     const reserved = this.petRoom[0] + this.petRoom[1];
-    const s = reserved > 0 ? toolbarSlots(Typing.toolbar(), works(this.shown), row, BUTTON, reserved) : plain;
+    const s = reserved > 0 ? toolbarSlots(Typing.toolbar(), works(this.shown), row, BUTTON, reserved, hidden) : plain;
     s.cell = plain.cell;
     this.state.overflow = s.overflow;
+    this.state.moreOnly = s.moreOnly;
+    this.state.room = row;
+    this.state.menu = s.menu;
+    this.state.works = works(this.shown);
     return s;
   }
 
@@ -290,9 +376,10 @@ export struct Toolbar {
     const s = this.slots(this.state.turns + this.sums.turns);
     this.cell = s.cell;
     const open = this.state.fold.open(s.moreOnly);
-    const menu: BarButton = { key: s.moreOnly ? MORE : 'menu', icon: s.moreOnly ? MORE : menuIcon(open) };
+    const key: BarButton = { key: s.moreOnly ? MORE : 'menu', icon: s.moreOnly ? MORE : menuIcon(open) };
     const gap: BarButton = { key: '', icon: '' };
     const shown = (b: BarButton): BarButton => ({ key: b.key, icon: iconOf(b, this.shown) });
+    const menu: BarButton[] = (s.menu ? [key] : []).concat(s.left.map(shown));
     const start = this.room(PET_START, this.petRoom[0], s.cell);
     // before the last pinned (⌄); none pinned, the middle ends short of the end slot and the pet
     const pinned = s.pinned.map(shown);
@@ -302,18 +389,18 @@ export struct Toolbar {
     const sum = this.state.fold.sumShown();
     if (sum !== null) {
       const offer: BarButton = { key: SUM, icon: sum };
-      return [menu].concat(start, [offer, gap], right);
+      return menu.concat(start, [offer, gap], right);
     }
     if (this.state.fold.clipShown()) {
       const offer: BarButton = { key: CLIP, icon: clipPreview(CLIP_HINT.text, CLIP_HINT.masked) };
-      return [menu].concat(start, [gap, offer, gap], right);
+      return menu.concat(start, [gap, offer, gap], right);
     }
     if ((!open || s.moreOnly) && this.addresses.offers.length > 0) {
       const offer: BarButton = { key: ADDRESS, icon: '' };
-      return [menu].concat(start, [offer], right);
+      return menu.concat(start, [offer], right);
     }
     // ⋯ alone is the menu key itself
-    return [menu].concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
+    return menu.concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
   }
 
   private tap(b: BarButton): void {
@@ -412,6 +499,11 @@ export struct Toolbar {
             said(b.key, this.shown) ?? (b.key === MORE ? '更多' : '状态区域'))
           .onClick(() => this.tap(b))
           .onTouch((e: TouchEvent) => this.held(b.key, e))
+          .gesture(LongPressGesture().onAction(() => {
+            if (b.key !== 'menu' && b.key !== MORE) {
+              this.pressed(b.key);
+            }
+          }))
           .onDisAppear(() => this.arrowGone(b.key))
           .id(`bar-${b.key}`)
         }
@@ -419,6 +511,9 @@ export struct Toolbar {
     }
     .width('100%')
     .height('100%')
+    // across the empty bar or the open toolbar: the menu key's tap; the address row scrolls itself
+    // past a tap's wobble before it takes the touch from a button's click
+    .gesture(PanGesture({ direction: PanDirection.Horizontal, distance: SWIPE_START_VP }).onActionEnd((e: GestureEvent) => this.swiped(e.offsetX, e.offsetY)))
     .onAreaChange((_old: Area, now: Area) => {
       this.wide = now.width as number;
     })
@@ -436,8 +531,7 @@ export struct MorePanel {
 
   private cells(_turns: number): BarButton[] {
     // Android's has 快速输入 on keys and swipes too; here this is its only place till its button is put on the bar
-    const quick = toolbarItems(Typing.toolbar()).map((i: BarItem) => i.button)
-      .filter((b: BarButton) => b.key === 'quick_input' && !Typing.shown.plain);
+    const quick: BarButton[] = Typing.shown.plain ? [] : [{ key: 'quick_input', icon: 'quick-input' }];
     const rest: BarButton[] = quick.concat([{ key: 'theme', icon: 'theme' }, { key: 'input_method_settings', icon: 'input-method-settings' }]);
     const over = TOOLBAR.overflow.filter((b: BarButton) => !rest.some((r: BarButton) => r.key === b.key) && !OWN.includes(b.key));
     const keyboard: BarButton[] = keyboardsOffered(this.shown.im, this.shown.plain) ? [{ key: 'keyboard', icon: 'choose-keyboard' }] : [];
@@ -467,7 +561,9 @@ export struct MorePanel {
 
   build() {
     Stack() {
-      if (this.state.clearing.length > 0) {
+      if (this.state.pressing.length > 0) {
+        this.pressMenu(this.state.pressing)
+      } else if (this.state.clearing.length > 0) {
         this.clearing()
       } else {
         this.cellsShown()
@@ -475,7 +571,34 @@ export struct MorePanel {
     }
     .width('100%')
     .height('100%')
-    .onDisAppear(() => this.state.clearing = '')
+    .onDisAppear(() => {
+      this.state.clearing = '';
+      this.state.pressing = '';
+    })
+  }
+
+  // Android's popup on a held button: where it goes
+  // scrolled: five lines are taller than a short keyboard
+  @Builder
+  pressMenu(key: string) {
+    Scroll() {
+      Column() {
+        Text(BAR_NAMES.get(key) ?? key).fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
+        ForEach(barPress(Typing.toolbar(), key).choices, (c: string) => this.line(BAR_CHOICES.get(c) ?? c, `toolbar-${c}`, () => choose(key, c)),
+          (c: string) => c)
+        this.line('取消', 'toolbar-menu-cancel', () => {
+          this.state.pressing = '';
+          this.state.more = false;
+        })
+      }
+      .alignItems(HorizontalAlign.Start)
+      .width('100%')
+    }
+    .align(Alignment.TopStart)
+    .width('100%')
+    .height('100%')
+    .backgroundColor(colorOf(this.colors, 'background'))
+    .id('toolbar-menu')
   }
 
   private cancelClearing(): void {

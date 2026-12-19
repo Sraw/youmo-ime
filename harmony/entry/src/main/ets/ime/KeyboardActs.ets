@@ -21,8 +21,6 @@ import {
   separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
-import { TOOLBAR } from './Toolbar';
-import { barNow } from './ClipWatch';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { LayoutEntry } from '../common/Layouts';
 import { KEYBOARD_PICKER } from './KeyboardPicker';
@@ -35,6 +33,7 @@ import { DRAWS_GLIDE, Settings } from '../common/Settings';
 import { CANCEL_SHARE, VOICE } from './Voice';
 import { PANEL_ROOM } from './PanelRoom';
 import { PET } from './Pet';
+import { TOOLBAR, toggleToolbar } from './Toolbar';
 import { FLOATING, STYLE } from './KeyboardStyle';
 
 const DOMAIN = 0x5970;
@@ -177,6 +176,8 @@ export class KeyboardActs {
 
   constructor(view: ActsView) {
     this.view = view;
+    // 🌐 pinned on the bar, held: the list of input methods, as the command's
+    TOOLBAR.command = (name: string) => this.command(name);
   }
 
   /** The fingers on the keys, at the screen's [density] (vp2px(1)). */
@@ -782,6 +783,8 @@ export class KeyboardActs {
       this.showLayout(name === 'symbols' ? 'Symbol' : 'Number');
     } else if (name === 'chaizi') {
       this.chaizi();
+    } else if (name === 'toolbar') {
+      toggleToolbar();
     } else if (name === 'trad_simp') {
       Typing.flipToggle(name);
     } else if (name === 'full_width' || name === 'punctuation') {
@@ -804,9 +807,6 @@ export class KeyboardActs {
         Typing.tell(tonesChosen(context) ? '声调筛选' : '笔画筛选');
       }
       CANDIDATES.tones = this.tonesDrawn();
-    } else if (name === 'toolbar') {
-      TOOLBAR.fold.menuTapped(barNow());
-      TOOLBAR.turns++;
     } else if (name.startsWith('tone_')) {
       // the engine filters where the input method has tones, else keeps what is shown
       if (Typing.composing()) {
@@ -849,6 +849,8 @@ export class KeyboardActs {
       this.inTurn('other', () => Typing.beginSelect());
     } else if (act.kind === 'delete-move') {
       this.inTurn('other', () => Typing.select(act.n));
+    } else if (act.kind === 'delete-lines') {
+      this.inTurn('other', () => Typing.swipeSelectLines(act.n));
     } else if (act.kind === 'delete-end') {
       this.inTurn('other', () => Typing.deleteSelected());
     } else if (act.kind === 'reset') {

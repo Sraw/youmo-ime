@@ -80,6 +80,13 @@
 - **预期**：滑动时光标前的文字随滑动距离被选中（高亮）；松手后选中的部分被删掉。
 - **JVM**：`KeyboardUatTest.swipingBackspaceLeftSelectsAndDeletes`（退格左滑选中光标前的字，松手删掉）；设备上不跑。
 
+### KB-395 [P1] 退格左滑选中删除也能往上挪跨行，往下最多缩回光标
+- **前提**：B0。输入测试台（`types` 页）的「多行」框（`multiline`）里写三行 `one`、`two`、`three`（回车换行），光标放在 `three` 的 `r` 后面；再到「普通文本」单行框里写 `one two three`，光标放在同样的位置（`r` 后面）。
+- **操作**：多行框里手指按在 ⌫ 上往左挪一个字（约 10 dp），不松手往上挪一行（约 28 dp），看一眼，松手。撤回（⌫ 下滑恢复），再按在 ⌫ 上往左挪一个字，往下挪一行，看一眼，松手。单行框里往左挪一个字再往上挪一行，松手。
+- **预期**：多行框往左先选中 `r`；往上挪后选区的起点到上一行差不多同一列（`two` 的 `o` 前面），终点还在光标，选中「o、换行、thr」；松手删掉，剩两行 `one`、`twee`（光标在 `tw` 后面）。⌫ 下滑把删掉的放回原处。往下挪时选区缩回、不越过光标：没有选中光标后面的 `ee`，松手什么也不删。单行框里上挪不做事，松手只删 `r`。
+- **JVM**：`SwipeSelectLinesHostTest.backspaceSwipeSelectsUpALineAndDeletesItNeverPastTheCursor`（真 `KotlinHost` + 真 `EditText`：上一行后选 6..11、松手删掉；往下落在光标后面时选区收回光标、松手不删；单行框不换行）；Rust：`swipe_selection` 的 `a_back_swipe*`（起点不越过光标）、`key_touches::tests::backspace`（多行框里出 `DeleteLines`）、鸿蒙 `swipe_selects::tests::backspaces_swipe_goes_up_and_down_lines_never_past_where_it_began`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 SwipesHarness.backspaceSlideTakesLines（「你好」换行「我们」，⌫ 左挪再上挪一行，松手后「我们」和换行都删掉）。
+
 ### KB-13 [P1] 打拼音时向左滑退格清空正在打的拼音
 - **前提**：B0。
 - **操作**：点 z h o n g g u o，然后在 ⌫ 上向左滑并松手。
@@ -1176,7 +1183,7 @@
 ### KB-390 [P1] 快捷命令：符号面板、数字键盘，工具栏上有的命令和按钮同名同图标
 - **前提**：B0，拼音全键盘；q 的上滑设成 **符号面板**，w 的上滑设成 **数字键盘**。
 - **操作**：打 ni，上滑 q；返回字母键盘，上滑 w；在 **按键字符和快捷键** 里点 q 打开命令列表看一遍。
-- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写**、**悬浮键盘** 接在 **切简繁** 后面；和工具栏按钮同名的，键角画的也是按钮的图标。
+- **预期**：上滑 q 先上屏首选，再打开符号面板；上滑 w 到数字键盘。命令列表里 **符号面板**、**数字键盘**、**拆字** 接在「面板」组的 **语音输入** 后面，**全角**、**中英文标点**、**候选词注音**、**手写** 接在「开关」组的 **切简繁** 后面，**悬浮键盘** 是「输入法与键盘」组的第一个；和工具栏按钮同名的，键角画的也是按钮的图标。
 - **JVM**：`ToolbarCommandsHostTest.aCommandOfTheToolbarsHasItsButtonsNameAndIcon`、`theSymbolPanelAndTheNumberPadOpen`、`theSymbolPanelIsRememberedAsItsKeysIs`、`theNumberPadOpens`。
 
 ### KB-391 [P1] 快捷命令：拆字
@@ -1194,9 +1201,17 @@
 ### KB-393 [P1] 快捷命令：不认识的命令和这个平台没有的命令都留着
 - **前提**：滑动设置里有一个这一版不认识的命令（从更新的版本恢复）。
 - **操作**：打开 **按键字符和快捷键** 改另一个键，再看设置里存的内容；再在那个键的对话框里什么都不改点 **确定**，只改另一个方向点 **确定**；然后改那个键的那个方向。
-- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。
-- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
+- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。鸿蒙上撤销、重做做不到：滑动、滑动列「加命令…」和宠物的列表里都没有；恢复来的在滑动的命令列表里照样显示（下面注「鸿蒙上用不了，滑了当点按」），在宠物的列表里注「鸿蒙上用不了，不做什么」，在滑动列那一行里照样画着、滑了不做什么；语音输入有：滑了开麦克风，没有语音包时提示，不打字母。
+- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`（iOS 和鸿蒙各一条）；鸿蒙的 harness `KeySwipesHarness/voiceCommandRunsVoice`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
 
+
+### KB-394 [P1] 选命令的列表分组：三个平台同一份分组
+- **前提**：B0。
+- **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，从头滚到尾看命令列表；再到滑动列里点一行，点 **加命令…** 看一遍。iPhone、鸿蒙上同样看。
+- **预期**：命令分在六个标题下，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标与选择」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「输入法与键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画」（横竖撇点折）；标题点不了，当前的命令照旧选中。加命令… 一样分组，没有滑选和笔画。安卓界面是英文、繁体时标题跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组不出现。宠物的手势列表不分组，次序照旧。
+- **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
+- **iOS**：手工照做（命令的选择器和「加命令…」菜单里的分节标题）。
+- **鸿蒙**：手工照做（标题 id `swipes-group-<组>`）。
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。
@@ -1262,3 +1277,11 @@
 - **操作**：打 zhong；下滑 q；下滑 p。
 - **预期**：下滑 q 编码行多出 ˊ，候选按二声筛；下滑 p 提示条说「声调筛选」，筛选方式换成声调（展开候选底栏的 **调/笔** 跟着变）。
 - **JVM**：`TwoFingerUatTest.aKeysSwipeFiltersByAToneOrFlipsTheFilter`。
+
+### KB-470 [P1] 回车键直接发送：回车本来换行的聊天框里点回车发送，长按换行
+- **前提**：B0，安卓；设置 → 通用输入 → **回车键直接发送** 打开；测试台 `chat` 页的 `chat_lines_send`（声明了发送、回车换行，像系统短信）和 `chat_lines_key`（没声明动作，只认实体键盘的回车发送），`types` 页的 `multiline`（普通多行框）。
+- **操作**：在 `chat_lines_send` 打「你好」，看回车键，点回车；再打几个字，长按回车不挪松开；打 ni 不上屏，点回车，再点回车。到 `chat_lines_key` 照做一遍。到 `multiline` 打字点回车。把设置关掉，回到 `chat_lines_send` 和 `chat_lines_key` 点回车。
+- **预期**：`chat_lines_send` 的回车键显示发送图标（读屏读「发送」）；`chat_lines_key` 的回车键还是回车箭头（发的是实体键盘的回车，应用认不认看不出来）。两个框点回车都发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
+- **真机才能测**：微信、QQ（没开它们自己的「回车发送」）的聊天框：点回车发送（输入法发的是和实体键盘一样的回车，不带软键盘标记）、长按换行，回车键是回车箭头；朋友圈、收藏笔记、QQ 空间这类不是聊天的多行框：点回车换行、不发出任何东西。Telegram 不在名单里：关着它自己的「回车发送」时照样换行，开着时（框声明发送）本来就发送。还没在真机上试过。
+  - 2026-12-18 模拟器（Android 16，feat/enter-sends 998f76d95 的调试包，导入文字包 v3；那一版 `chat_lines_key` 的回车键也显示发送图标，后来改成回车箭头，这一点由 JVM 断言）：开着时两个聊天框打 nihao 时回车键是回车箭头，第一下回车上屏「nihao」，第二下发出、框清空（`chat_lines_send` 记 actionId=4，`chat_lines_key` 记 `send`「nihao」）；长按回车松开是换行（Shift+回车），接着点回车把两行一起发出。关着时两个框点回车都是换行、回车键是回车箭头。
+- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。

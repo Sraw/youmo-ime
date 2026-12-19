@@ -25,7 +25,6 @@ import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.QuickPhraseBook
 import org.fcitx.fcitx5.android.host.QuickPhraseEntry
-import org.fcitx.fcitx5.android.host.QuickPhraseFiles
 import org.fcitx.fcitx5.android.host.QuickPhraseStore
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.ui.main.MainActivity
@@ -320,7 +319,7 @@ class QuickPhraseSettingsUatTest {
         until("given a key, nothing left to") {
             QuickPhraseManager.load().any { it.key == "dz" && it.note == "地址" } && s(R.string.quick_phrase_keyless_banner, 1) !in shown()
         }
-        assertTrue(File(dir, QuickPhraseBook.MINE).readText().startsWith(QuickPhraseFiles.HEADER + "\n"))
+        assertTrue(File(dir, QuickPhraseBook.MINE).readText().startsWith("#youmo-quickphrase-v2" + "\n"))
         assertTrue(chip(s(R.string.quick_phrase_all)).isChecked)
     }
 

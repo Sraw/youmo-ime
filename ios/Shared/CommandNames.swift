@@ -11,4 +11,9 @@ enum CommandNames {
         "stroke_p": "笔画：撇", "stroke_n": "笔画：点", "stroke_z": "笔画：折", "filter_kind": "切换笔画/声调筛选",
         "tone_1": "一声", "tone_2": "二声", "tone_3": "三声", "tone_4": "四声", "toolbar": "展开/收起工具栏",
     ]
+
+    /// A group's heading by its key (Android's `shortcut_group_…`): the commands' pickers list them under these.
+    static let groups = [
+        "edit": "编辑", "cursor": "光标与选择", "panel": "面板", "keyboard": "输入法与键盘", "switch": "开关", "stroke": "笔画与声调",
+    ]
 }

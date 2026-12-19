@@ -116,6 +116,18 @@ export default function keySwipesHarnessTest() {
       expect(letters).assertEqual('Text');
       expect(code).assertEqual('u');
     }));
+    // voice is wired here: a swipe to it opens the microphone, or says why not (this build has no voice pack), and types no letter
+    // @Uat("KB-393")
+    it('voiceCommandRunsVoice', 0, async () => harnessCase('KeySwipesHarness/voiceCommandRunsVoice', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field, settings(['key_swipes', '@1\tfirst-up\nfull/s.up\tvoice']));
+      h.swipe('s', 0, UP);
+      const said = Typing.shown.said;
+      const typed = `${field.text}|${h.preedit()}`;
+      h.close();
+      expect(typed).assertEqual('|');
+      expect(said.length > 0).assertTrue();
+    }));
     // what is typed goes in first, as before every command
     // @Uat("KB-392")
     it('toggleCommandsCommitFirst', 0, async () => harnessCase('KeySwipesHarness/toggleCommandsCommitFirst', async () => {

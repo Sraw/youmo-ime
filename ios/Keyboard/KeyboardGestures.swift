@@ -27,6 +27,7 @@ extension KeyboardViewController: GestureField {
         case .command("symbols"): show("Symbol")
         case .command("number_pad"): show("Number")
         case .command("chaizi"): chaizi()
+        case .command("toolbar"): panels.toggleToolbar()
         case .command("hide_keyboard"): hideKeyboard()
         case .command("field_start"): fieldEdge(start: true)
         case .command("field_end"): fieldEdge(start: false)
@@ -36,7 +37,6 @@ extension KeyboardViewController: GestureField {
         case .command("filter_kind"):
             panels.flipFilterKind()
             notices.say(panels.tonesShown ? "声调筛选" : "笔画筛选")
-        case .command("toolbar"): panels.toggleToolbar()
         case let .command(name): gestures.command(name)
         case let .method(im): choose(im)
         case let .stroke(s): stroke(s)

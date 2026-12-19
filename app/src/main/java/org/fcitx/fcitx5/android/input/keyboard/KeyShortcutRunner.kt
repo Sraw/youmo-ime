@@ -44,7 +44,7 @@ class KeyShortcutRunner(
     private val symbols: () -> Unit,
     private val numberPad: () -> Unit,
     private val candidateReading: () -> Unit,
-    /** The menu button's tap: the toolbar opened or closed. */
+    /** The menu key's tap, there or taken off. */
     private val toolbar: () -> Unit,
     /** No clear is put back over it. */
     private val typing: () -> Boolean,
@@ -119,7 +119,6 @@ class KeyShortcutRunner(
 
     private fun passOn(command: KeyCommand) {
         BUTTONS[command]?.let { return press(it) }
-        own[command]?.let { return it() }
         when (command) {
             KeyCommand.Paste -> service.performContextMenuAction(android.R.id.paste)
             KeyCommand.Undo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true)
@@ -146,9 +145,10 @@ class KeyShortcutRunner(
             // its menu opens as the swipe passes its threshold; a lift that got here without it, 🌐's picker
             KeyCommand.ChooseInputMethod -> chooseInputMethod()
             KeyCommand.HideKeyboard -> service.requestHideSelf(0)
-            // BUTTONS' and own's
+            KeyCommand.Toolbar -> toolbar()
+            KeyCommand.FilterKind -> flipFilterKind()
+            // BUTTONS'
             KeyCommand.TradSimp, KeyCommand.FullWidth, KeyCommand.Punctuation, KeyCommand.Handwriting, KeyCommand.Floating,
-            KeyCommand.FilterKind, KeyCommand.Toolbar,
             // CommonKeyActionListener's, on the engine's thread
             KeyCommand.Chaizi,
             // the field's commands are KeyShortcutCommands' own, never passed on
@@ -159,8 +159,6 @@ class KeyShortcutRunner(
             -> {}
         }
     }
-
-    private val own = mapOf(KeyCommand.FilterKind to ::flipFilterKind, KeyCommand.Toolbar to { toolbar() })
 
     // the bar's 调/笔 key, the page's and the lines on the keys all read it; said, as nothing else shows it with no page open
     private fun flipFilterKind() {

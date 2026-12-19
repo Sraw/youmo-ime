@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
+import android.view.KeyEvent
 import android.view.inputmethod.EditorInfo
 import android.widget.HorizontalScrollView
 import android.widget.TextView
@@ -495,6 +496,61 @@ class KeyboardUatTest {
         h.after(100)
         assertEquals("\n", h.field.text.toString())
         assertEquals(emptyList<Int>(), done)
+    }
+
+    @Test
+    @Uat("KB-470")
+    fun enterSendsInAChatWhoseReturnIsANewLine() {
+        val enterSends = AppPrefs.getInstance().keyboard.enterSends
+        enterSends.setValue(true)
+        try {
+            val lines = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            assertRows(
+                // the SMS apps declare Send but keep it off Return
+                "a send kept off Return: the field's Send" to {
+                    val h = harness().start(
+                        lines or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
+                        EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_ENTER_ACTION,
+                    )
+                    val done = actions(h)
+                    h.tap(h.describedKey(s(R.string.a11y_key_action_send)))
+                    returnLetThrough(h)
+                    assertEquals(listOf(EditorInfo.IME_ACTION_SEND), done)
+                    assertEquals("", h.field.text.toString())
+                    h.close()
+                },
+                "a known chat declaring nothing: Return as a keyboard's, the key still Return" to {
+                    val h = harness().start(lines, packageName = "com.tencent.mm")
+                    val keys = mutableListOf<KeyEvent>()
+                    h.field.setOnKeyListener { _, code, event ->
+                        val keyboard = code == KeyEvent.KEYCODE_ENTER && event.flags and KeyEvent.FLAG_SOFT_KEYBOARD == 0
+                        if (keyboard) keys += event
+                        keyboard
+                    }
+                    h.tap(h.describedKey(s(R.string.a11y_key_enter)))
+                    returnLetThrough(h)
+                    assertEquals(listOf(KeyEvent.ACTION_DOWN, KeyEvent.ACTION_UP), keys.map { it.action })
+                    assertEquals("", h.field.text.toString())
+                    // holding Return still breaks the line, a soft Shift+Enter the chat leaves alone
+                    h.press(h.describedKey(s(R.string.a11y_key_enter)))
+                    h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+                    h.release()
+                    h.after(100)
+                    assertEquals("\n", h.field.text.toString())
+                    h.close()
+                },
+                "a note's lines: Return stays a new line" to {
+                    val h = harness().start(lines, packageName = "com.example.notes")
+                    h.tap(h.describedKey(s(R.string.a11y_key_enter)))
+                    returnLetThrough(h)
+                    assertEquals("\n", h.field.text.toString())
+                    h.close()
+                },
+            )
+        } finally {
+            enterSends.setValue(false)
+            this.h = null
+        }
     }
 
     @Test
