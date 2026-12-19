@@ -15,7 +15,8 @@ use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::learn::records::{FORMAT, SnapshotWriter};
 use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
-use youmo_engine::runtime::im::{CANGJIE, ENGLISH, WUBI98, ZHUYIN_NINE};
+use youmo_engine::runtime::assets::files;
+use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, WUBI98, ZHUYIN_NINE};
 use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
 use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
@@ -217,6 +218,38 @@ fn a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_t
                 assert_eq!([PINYIN, WUBI].map(|im| shown(e, im, keys(im))), [true, true], "{why} {im}");
             });
         }
+    }
+}
+
+// 大夫 reads da fu and dai fu, and the user has it read da hu too
+#[test]
+fn a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings() {
+    const READINGS: [&str; 3] = ["dafu", "daifu", "dahu"];
+    for (im, keys) in [(WUBI, "dfu"), (STROKE, "h'h")] {
+        let data = Pinyin::new().word("大", -2.0, "da").read("大", "dai", -1.0).word("夫", -2.0, "fu");
+        let data = data.word("大夫", -3.0, "dai fu").read("大夫", "da fu", -1.0).word("虎", -2.0, "hu");
+        let mut w = World::of(data);
+        w.put(files::STROKE_DATA, strokes(&[("大", "hpn"), ("夫", "hhpn")]));
+        w.put_table("wbx.data", wubi(&[("dddd", "大"), ("fufu", "夫"), ("dfuf", "大夫")]));
+        w.run(|e| {
+            assert!(e.add_word("大夫", "da hu"));
+            let shown = |e: &mut Engines<'_>| {
+                READINGS.map(|keys| {
+                    let found = has(&e.afresh(PINYIN, keys), "大夫");
+                    e.reset(PINYIN);
+                    found
+                })
+            };
+            assert_eq!(shown(e), [true; 3], "{im}");
+            e.afresh(im, keys);
+            let at = e.at(im, "大夫");
+            let undo = done(e.act(im, CandidateAct::Block, at, "大夫"));
+            e.reset(im);
+            assert_eq!(shown(e), [false; 3], "{im}");
+            e.apply(Some(im), &LearningOp::Undo(undo));
+            assert_eq!(shown(e), [true; 3], "{im}");
+            assert!(e.words(UserWordKind::Blocked).is_empty(), "{im}");
+        });
     }
 }
 

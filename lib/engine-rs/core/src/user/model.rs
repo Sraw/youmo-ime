@@ -7,6 +7,7 @@ use super::continuations::{self, Continuations, Found};
 use super::counts::Counts;
 use super::dictionary_file::DictionaryFile;
 use super::import_trie::ImportTrie;
+use super::imports::word_text;
 use super::long_completions::{Completion, LongCompletions};
 use super::long_words;
 use super::syllable_trie::SyllableTrie;
@@ -1376,6 +1377,24 @@ impl<'d> UserModel<'d> {
         let mut out: Vec<Entry> = self.ids.borrow().keys().filter(|e| e.text == text).cloned().collect();
         out.sort();
         out
+    }
+
+    /// [e]'s text under every reading it has here, the dictionary's, the user's own and the user's dictionaries'; [e],
+    /// which may be read a character at a time, where it has none.
+    pub fn however_read(&self, e: &Entry) -> Vec<Entry> {
+        let text = &e.text[..];
+        let mut out = self.entries_of(text);
+        let read = word_text::readings_of(self.dictionary, self.vocabulary, text);
+        out.extend(read.into_iter().map(|syllables| Entry { text: text.to_vec(), syllables }));
+        if let Some(file) = self.merged.as_deref() {
+            file.for_each_of_text(text, |place| out.push(file.entry(place)));
+        }
+        if let Some(i) = &self.imports {
+            out.extend(i.places_of(text).into_iter().map(|p| Entry::new(text.to_vec(), i.syllables(p).to_vec())));
+        }
+        out.sort();
+        out.dedup();
+        if out.is_empty() { vec![e.clone()] } else { out }
     }
 
     /// Which model this is: no other made in the process has it.

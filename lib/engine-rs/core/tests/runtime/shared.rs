@@ -525,7 +525,10 @@ fn a_word_blocked_in_a_table_is_so_at_the_next_start_too_and_in_the_list() {
         assert!(e.offered(WUBI, at, Offer::Block));
         e.press(WUBI, event::BLOCK, at);
         assert_eq!(offers(e, "abcd"), ["妤"]);
-        assert_eq!(e.words(UserWordKind::Blocked), ["了解"]);
+        // as the remembered word was read, a character at a time, and as the lexicon reads it
+        let mut read: Vec<_> = e.user_words(UserWordKind::Blocked).iter().map(|w| text(&w.pinyin)).collect();
+        read.sort();
+        assert_eq!(read, ["le jie", "liao jie"]);
     });
     w.run(|e| assert_eq!(offers(e, "abcd"), ["妤"]));
 }

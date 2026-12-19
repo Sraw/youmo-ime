@@ -310,7 +310,7 @@ fn table<'d>(
         let reading = if code_point_count(&r.word) > 1 { pinyin_of(&assets, &r.word) } else { None };
         if let Some(e) = reading.and_then(|p| habit_counts::entry(&r.word, &p)) {
             if act {
-                lexicon.borrow_mut().block_all(&[e], &mut learner.borrow_mut());
+                lexicon.borrow_mut().block_text(&e, &mut learner.borrow_mut());
             }
             return Some(BlockScope::Everywhere);
         }
@@ -426,7 +426,7 @@ fn table_language<'d>(
     l.reranker = assets.picker(s.model_level.min(ModelLevel::Medium), false);
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     l.block = Some(Box::new(move |e: &Entry| {
-        lexicon.borrow_mut().block_all(std::slice::from_ref(e), &mut learner.borrow_mut());
+        lexicon.borrow_mut().block_text(e, &mut learner.borrow_mut());
     }));
     let gate = parts.lexicon.borrow_mut().gate();
     let mut learner = parts.learner.borrow_mut();
@@ -472,7 +472,7 @@ fn look_up<'d>(parts: &Parts<'d>) -> Typing<'d> {
     p.built_in_phrases = false;
     p.long_phrases = false;
     p.clock = parts.clock.clone();
-    p.block = Some(block_with(parts));
+    p.block = Some(block_with(parts, |_, e| vec![e.clone()]));
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.char_readings = assets.shelf().map(|s| s.char_readings());
     let mut learner = parts.learner.borrow_mut();
@@ -627,7 +627,7 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
         coarse,
         habits: learner.habits_now(),
         kind: kinds::table(&u16s(lookup::BLOCK_TABLE)),
-        block: Some(block_with(parts)),
+        block: Some(block_with(parts, |m, e| m.however_read(e))),
         forgotten: Box::new(move |t| forgets.forget(t)),
         // the record's own, not the session's habits: habits off keeps the blocks
         blocked_under: Some(Box::new(move |c| open.blocked_under(c))),
@@ -1044,7 +1044,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
         p.symbols = Box::new(move |w: &str| a.symbols_of(w));
     }
     p.chaizi = spec.chaizi;
-    p.block = Some(block_with(parts));
+    p.block = Some(block_with(parts, |_, e| vec![e.clone()]));
     let added: HashSet<Text> = if habits { lexicon.added_texts().into_iter().collect() } else { HashSet::new() };
     let lex = parts.lexicon.clone();
     p.added_words = if habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
@@ -1063,13 +1063,16 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
 // the session's `block`, as PinyinSession takes it
 type BlockWith<'d> = Box<dyn FnMut(&mut UserModel<'d>, &Entry) + 'd>;
 
-// `lexicon::block`: the lent model blocked by the session's call, the other at home, the lists and pins
-fn block_with<'d>(parts: &Parts<'d>) -> BlockWith<'d> {
+// `lexicon::block`: the lent model blocked by the session's call, the other at home, the lists and pins; [blocked]:
+// the entries that go with the one named, itself among them
+fn block_with<'d>(parts: &Parts<'d>, blocked: impl Fn(&UserModel<'d>, &Entry) -> Vec<Entry> + 'd) -> BlockWith<'d> {
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     Box::new(move |m: &mut UserModel<'d>, e: &Entry| {
-        let entries = [e.clone()];
+        let entries = blocked(m, e);
         lexicon.borrow_mut().list_blocked(&entries);
-        m.block(e);
+        for e in &entries {
+            m.block(e);
+        }
         lexicon.borrow().block_homes(&entries);
         learner.borrow_mut().unpin_everywhere(std::slice::from_ref(&e.text));
     })

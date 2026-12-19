@@ -435,6 +435,13 @@ impl<'d> Lexicon<'d> {
         true
     }
 
+    /// [block_all](Self::block_all) of [e]'s text however it reads: blocked where no reading is shown.
+    pub fn block_text(&mut self, e: &Entry, learner: &mut Learner) {
+        let home = self.user(learner);
+        let entries = home.borrow().as_ref().map_or_else(|| vec![e.clone()], |side| side.model.however_read(e));
+        self.block_all(&entries, learner);
+    }
+
     /// `blockAll`: the lists, both models, and the texts unpinned everywhere.
     pub fn block_all(&mut self, entries: &[Entry], learner: &mut Learner) -> usize {
         let new = self.list_blocked(entries);
