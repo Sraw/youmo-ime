@@ -144,6 +144,8 @@ mod toolbar;
 mod touch_door;
 #[cfg(target_env = "ohos")]
 mod trad_simp_door;
+#[cfg(any(target_env = "ohos", test))]
+mod two_finger_door;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod unicode_door;
 pub mod voice;
@@ -153,6 +155,9 @@ mod voice_models;
 mod voice_napi;
 pub mod voice_room;
 pub mod voice_watch;
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod zones_door;
 
 /// What failed in a talk, for the log: private, as a model's message may name a file.
 pub(crate) fn voice_log(line: &str) {

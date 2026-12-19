@@ -50,6 +50,7 @@ mod toggles_door;
 mod touch_door;
 mod unicode_door;
 mod words_door;
+mod zones_door;
 
 uniffi::setup_scaffolding!();
 

@@ -1075,6 +1075,13 @@ struct SettingsPage {
         .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/ToolbarButtons' }))
         .id('settings-toolbar')
         Row() {
+          this.row({ title: '手势', summary: '两指在字母键上一起滑：每个方向做什么' })
+        }
+        .width('100%')
+        .padding({ top: 8, bottom: 8 })
+        .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Gestures' }))
+        .id('settings-gestures')
+        Row() {
           this.row({ title: '实体键盘', summary: '候选窗、快捷键、每页候选数' })
         }
         .width('100%')

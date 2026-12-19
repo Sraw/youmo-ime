@@ -8,6 +8,7 @@ use std::sync::Arc;
 
 use crate::backspace_swipe::{BackspaceSwipe, Release};
 use crate::board_touch::{self, BoardTouch, Cell, Ink, Out as Route, Pointer};
+use crate::filter_kind::FilterKind;
 use crate::finger_menu;
 use crate::glide::{DOWN, NINE_KEYS_DOWN, Ways};
 use crate::key_gesture::{Action, Event, GestureType, Key, KeyGesture};
@@ -20,10 +21,10 @@ use crate::posted::NEVER;
 use crate::shortcut::{KeyCommand, KeyShortcut, typed};
 use crate::space_cursor::{Line, vertical};
 use crate::stroke_lift::StrokeLift;
-use crate::stroke_shape;
 use crate::swipe_slots::{SwipeSlot, SwipeSlots, Way};
 use crate::typing::TypingClock;
 use youmo_engine::phrase::Now;
+use youmo_engine::stroke::FilterAct;
 use youmo_scene::keys::KeyId;
 
 #[cfg(test)]
@@ -96,6 +97,11 @@ pub struct Live {
     pub strokes: bool,
     /// 笔画筛选灵敏度.
     pub stroke_lift: StrokeLift,
+    /// 筛选方式 is tones and the input method has them: a line drawn is read as a tone.
+    pub tones: bool,
+    /// 两指手势's commands by [crate::swipe_slots::Way]'s order ([crate::two_finger::Gestures::commands]); all none: off,
+    /// as with a screen reader on.
+    pub two_fingers: [Option<KeyCommand>; 4],
     /// 只从没有下滑命令的键起笔.
     pub plain_keys: bool,
     /// 打字时不触发编辑类滑动.
@@ -129,6 +135,8 @@ impl Default for Live {
             glide_setting: false,
             strokes: false,
             stroke_lift: StrokeLift::Medium,
+            tones: false,
+            two_fingers: [None; 4],
             plain_keys: false,
             guard: true,
             nine: false,
@@ -205,6 +213,10 @@ pub enum Act {
     Reset,
     /// 笔画筛选's, one of `hspnz`; no key's.
     Stroke(char),
+    /// 声调筛选's, 1–4; no key's.
+    Tone(i32),
+    /// A two-finger swipe's command; no key's.
+    TwoFinger(&'static str),
     /// A glide's or a stroke's line so far, x and y in turn; empty once it is over. No key's, as [Act::Glided].
     Trail(Vec<f32>),
     /// Handwriting's, no key's either.
@@ -745,10 +757,24 @@ impl board_touch::Port for Letters<'_> {
         self.strokes
     }
     fn stroked(&mut self, path: &[f32]) {
-        self.acts.extend(stroke_shape::classify(path).map(|stroke| (NO_KEY, Act::Stroke(stroke))));
+        let kind = if self.live.tones { FilterKind::Tones } else { FilterKind::Strokes };
+        let act = match kind.read(path) {
+            Some(FilterAct::Stroke(c)) => Act::Stroke(char::from(c as u8)),
+            Some(FilterAct::Tone(t)) => Act::Tone(t),
+            _ => return,
+        };
+        self.acts.push((NO_KEY, act));
     }
     fn stroke_lift(&self, key_height: f32) -> f32 {
         self.live.stroke_lift.px(key_height, self.density)
+    }
+    fn two_fingers(&self) -> bool {
+        self.live.two_fingers.iter().any(Option::is_some)
+    }
+    fn two_finger(&mut self, way: Way) {
+        if let Some(command) = self.live.two_fingers[way as usize] {
+            self.acts.push((NO_KEY, Act::TwoFinger(command.key())));
+        }
     }
     fn key_only(&mut self, x: f32, y: f32) -> bool {
         let name = slot_at(self.slots, x, y).and_then(|s| s.spec.shortcut.as_deref());

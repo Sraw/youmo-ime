@@ -116,6 +116,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val keySwipes = string(KEY_SWIPES, "")
 
+        /** 两指手势: `on` or `off`, then each way's command (the board crate's `two_finger`, RustTwoFinger). */
+        val twoFingerGestures = string("two_finger_gestures", TWO_FINGER_GESTURES)
+
         /**
          * Every key's long press the user set, of every keyboard ([org.fcitx.fcitx5.android.input.keys.KeyLists],
          * `@2` first; 060-keys-unify §2, 060-row-unlock §1.2): 0.5's [POPUP_OVERRIDES] and [T9_SYMBOLS] moved here
@@ -175,8 +178,14 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
          */
         val handwritingRetiredUnseen = string("handwriting_retired_unseen", "")
 
-        /** 展开候选's bar: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]) beside its 调/笔 key, as last chosen. */
-        val expandedFilterKind = string("expanded_filter_kind", FILTER_TONE)
+        /**
+         * 筛选方式: tones ([FILTER_TONE]) or strokes ([FILTER_STROKE]), as 展开候选's 调/笔 key, a two-finger swipe or the quick
+         * command last chose; a line drawn on the keys reads it too, so strokes by default as 笔画筛选 always drew.
+         */
+        val expandedFilterKind = string("expanded_filter_kind", FILTER_STROKE)
+
+        /** How often 展开候选's mask named its two parts, as the board crate's `expanded_zones` keeps it; empty, never. */
+        val expandedZonesHintSeen = string("expanded_zones_hint_seen", "")
 
         /** Whether 0.6.0's 键盘手写 (在键上划, now 关) is still to be told it is the toolbar's 手写 ([migrateKeyHandwriting]). */
         val keyHandwritingUnseen = bool("key_handwriting_unseen", false)
@@ -880,6 +889,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 internal.editorInfoInspector,
                 // every key's swipe: a password may be typed with it before the first unlock (its long press below)
                 internal.keySwipes,
+                internal.twoFingerGestures,
                 // the bar is there before the first unlock too
                 internal.toolbarButtons,
                 internal.toolbarExpandButton,
@@ -1166,6 +1176,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         // 0.6's swipe slots (060-swipe-slots), and the 0.5 settings they took the place of
         const val KEY_SWIPES = "key_swipes"
+        const val TWO_FINGER_GESTURES = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind"
         const val SWIPE_UP = "swipe_up"
         const val SWIPE_DOWN = "swipe_down"
         const val SWIPE_GUARD_TYPING = "swipe_guard_typing"

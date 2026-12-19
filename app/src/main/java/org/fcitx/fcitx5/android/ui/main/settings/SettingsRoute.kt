@@ -159,6 +159,9 @@ sealed class SettingsRoute : Parcelable {
     data object SwipeMarkPlaces : SettingsRoute()
 
     @Serializable
+    data object Gestures : SettingsRoute()
+
+    @Serializable
     data object VoiceWriting : SettingsRoute()
 
     @Serializable
@@ -238,6 +241,9 @@ sealed class SettingsRoute : Parcelable {
             }
             fragment<SwipeMarkPlacesFragment, SwipeMarkPlaces> {
                 label = ctx.getString(R.string.swipe_mark_places)
+            }
+            fragment<GestureSettingsFragment, Gestures> {
+                label = ctx.getString(R.string.gestures)
             }
             fragment<VoiceWritingFragment, VoiceWriting> {
                 label = ctx.getString(R.string.voice_writing)

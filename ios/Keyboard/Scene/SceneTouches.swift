@@ -21,6 +21,8 @@ enum KeyGesture {
     case command(String)
     /// 笔画筛选's, one of `hspnz`.
     case stroke(String)
+    /// 声调筛选's, 1–4.
+    case tone(Int)
     /// An input method picked from the finger's menu.
     case method(String)
     case glide(path: [Float], centres: [GlideKey], shift: Bool, capsLock: Bool)
@@ -72,6 +74,8 @@ final class SceneTouches {
     var glides = false
     /// The input method's candidates can be kept by strokes.
     var filters = false
+    /// 筛选方式 is tones and the input method has them: a line drawn is a tone, its trail in the keys' text colour.
+    var tones: () -> Bool = { false }
     var password = false
     #if DEBUG
     /// The longest a touch that began took to come here, in ms.
@@ -122,9 +126,12 @@ final class SceneTouches {
     private var live: TouchLive {
         TouchLive(clock: clock, longPressMs: settings.longPressMs, up: settings.up, down: settings.down, spaceMoves: settings.spaceMoves,
                   glide: glides && settings.glide && ["Text", "Nine"].contains(view.shownBoard),
-                  strokeLift: strokeLift, plainKeys: settings.plainKeys, left: settings.left, right: settings.right,
+                  strokeLift: strokeLift, plainKeys: settings.plainKeys, tones: strokeLift != nil && tones(),
+                  left: settings.left, right: settings.right,
                   glideSetting: settings.glide, guard: settings.guardTyping, nine: view.shownBoard == "Nine",
-                  composing: view.composing, password: password)
+                  composing: view.composing, password: password,
+                  // VoiceOver takes two fingers itself
+                  gestures: UIAccessibility.isVoiceOverRunning ? nil : settings.gestures)
     }
 
     private func ms(_ t: TimeInterval) -> Int64 { Int64(t * 1000) }
@@ -287,7 +294,7 @@ final class SceneTouches {
         case let .deleteMove(steps): view.gesture(.deleteMove(Int(steps)))
         case .deleteEnd: view.gesture(.deleteEnd)
         case .reset: view.gesture(.reset)
-        case .stroke, .trail, .trailGone, .glided: break
+        case .stroke, .tone, .twoFinger, .trail, .trailGone, .glided: break
         }
     }
 
@@ -304,7 +311,8 @@ final class SceneTouches {
             quietly {
                 if from == 0 {
                     line = CGMutablePath()
-                    trail.strokeColor = UIColor(argb: view.colors["accentKey"] ?? 0).cgColor
+                    let tone = strokeLift != nil && tones()
+                    trail.strokeColor = UIColor(argb: view.colors[tone ? "keyText" : "accentKey"] ?? 0).cgColor
                     view.popLayer.addSublayer(trail)
                 }
                 for i in stride(from: 0, to: points.count - 1, by: 2) {
@@ -317,6 +325,8 @@ final class SceneTouches {
         case .trailGone: quietly { trail.removeFromSuperlayer() }
         case let .glided(path, centres): view.glided(path, centres)
         case let .stroke(stroke): view.gesture(.stroke(stroke))
+        case let .tone(tone): view.gesture(.tone(Int(tone)))
+        case let .twoFinger(command): view.gesture(.command(command))
         default: break
         }
     }

@@ -20,6 +20,7 @@ import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
   DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
+  ZONES_HINT,
   MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
@@ -3112,6 +3113,17 @@ export class Typing {
       },
       seen: (id: number) => Typing.engineCall((e: Engine) => e.offerShown(id))
     });
+  }
+
+  /** The split page's mask's showings so far (ZONES_HINT). */
+  static zonesHint(): string {
+    return Typing.settings.zonesHint;
+  }
+
+  static keepZonesHint(hint: string): void {
+    Typing.settings.zonesHint = hint;
+    Typing.store?.put(ZONES_HINT, Typing.settings.zonesHintKept(hint))
+      .catch((e: Error) => hilog.error(DOMAIN, TAG, 'zones hint: %{public}s', e.message));
   }
 
   private static newInkSwitch(): InkSwitch {

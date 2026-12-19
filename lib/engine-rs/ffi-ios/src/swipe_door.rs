@@ -205,7 +205,7 @@ pub struct CommandGroup {
     pub commands: Vec<String>,
 }
 
-fn groups_of(keys: Vec<String>) -> Vec<CommandGroup> {
+pub(crate) fn groups_of(keys: Vec<String>) -> Vec<CommandGroup> {
     let commands = keys.iter().filter_map(|k| KeyCommand::of_key(k));
     let groups = shortcut::grouped(commands);
     groups

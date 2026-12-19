@@ -51,6 +51,12 @@ object GlideInputTouch {
         fun writingArea(x: Float, y: Float): Boolean
         fun glided(path: FloatArray, layout: GlideLayout)
         fun log(line: String)
+
+        /** 两指手势 on, and no screen reader, which takes two fingers itself. */
+        val twoFingers: Boolean get() = false
+
+        /** Two fingers swiped together, by the way's order (up, down, left, right); their keys already cancelled. */
+        fun twoFinger(way: Int) {}
     }
 
     /** Ink written on the keys. */

@@ -6,11 +6,14 @@
 //! lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]); lifted quick and short it waits a moment
 //! ([BoardTouch::wake_at]): a letter down meanwhile tells, by what its own touch turns out to be, a tap or another stroke.
 //! Where [Port::writes] says so, a touch down in the letter area
-//! ([Port::writing_area]) is ink written there, before any glide or stroke filter.
+//! ([Port::writing_area]) is ink written there, before any glide or stroke filter. Two fingers swiped together on the
+//! letters are a [crate::two_finger] gesture where [Port::two_fingers] says so.
 
 use crate::glide::{GlideDown, GlideKeys, GlideTouch, NO_POINTER, Route, Ways, in_split_gap, unit_y};
 use crate::posted::NEVER;
 use crate::stroke_shape::classify;
+use crate::swipe_slots::Way;
+use crate::two_finger::TwoFinger;
 
 /// How long a quick short stroke waits after its lift: fast typing's next key comes down within ~40ms, a stroke drawn
 /// on purpose is looked at first.
@@ -98,6 +101,14 @@ pub trait Port {
 
     /// Only where the touch is made `traced`.
     fn trace(&mut self, _trace: Trace) {}
+
+    /// 两指手势 on, and no screen reader, which takes two fingers itself.
+    fn two_fingers(&self) -> bool {
+        false
+    }
+
+    /// Two fingers swiped `way` together, their keys' touches cancelled.
+    fn two_finger(&mut self, _way: Way) {}
 }
 
 /// Ink written on the keys.
@@ -209,6 +220,9 @@ pub struct BoardTouch {
     // the lift being dispatched is a quick short stroke's
     quick: bool,
     held: Option<Held>,
+    two: TwoFinger,
+    // a stroke's tap a second finger made, where the two may yet be a gesture: made at the next lift, or dropped by it
+    tap_waiting: Option<(f32, f32)>,
 }
 
 /// A quick short stroke waiting: sent unless a letter goes down before `until`; that touch, `next`, tells at its end: a
@@ -254,6 +268,8 @@ impl BoardTouch {
             fed: None,
             quick: false,
             held: None,
+            two: TwoFinger::default(),
+            tap_waiting: None,
         }
     }
 
@@ -307,6 +323,9 @@ impl BoardTouch {
     pub fn dispatch(&mut self, event: &Event, port: &mut impl Port) -> Out {
         let action = event.action;
         let last = matches!(action, Action::Up | Action::Cancel);
+        if let Some(out) = self.two_fingers(event, port) {
+            return out;
+        }
         self.settle(event, port);
         if action == Action::PointerDown && self.touch.writes_again() && self.inking && port.writes() {
             return self.down_again(event, port);
@@ -335,7 +354,11 @@ impl BoardTouch {
         self.told(action, route, last, port);
         if route == Route::TapKey {
             self.trace(port, Trace::Tapped);
-            port.tap_key(self.down_x, self.down_y);
+            if action == Action::PointerDown && self.two.watching() {
+                self.tap_waiting = Some((self.down_x, self.down_y));
+            } else {
+                port.tap_key(self.down_x, self.down_y);
+            }
         }
         // a stroke written is the pad's, not a path read
         if let Some(path) = self.touch.take_glided().filter(|_| !self.inking) {
@@ -354,6 +377,54 @@ impl BoardTouch {
             Route::CancelKeys => Out::CancelKeys,
             Route::TapKey | Route::Glide => Out::Redraw,
         }
+    }
+
+    // ahead of the rest: once read, every event the gesture's to the last lift; a tap waiting made as it can be no gesture
+    fn two_fingers(&mut self, event: &Event, port: &mut impl Port) -> Option<Out> {
+        let last = matches!(event.action, Action::Up | Action::Cancel);
+        // a down is a new touch, though a lift went untold
+        if self.two.taken() && event.action != Action::Down {
+            self.two.lifted(last);
+            return Some(Out::Taken);
+        }
+        match event.action {
+            Action::Down => {
+                let Pointer { id, x, y } = event.pointers[0];
+                self.two.down(id, x, y, event.time);
+            }
+            Action::PointerDown => self.second_down(event, port),
+            // asked only of two fingers that may be one: a move asks the platform nothing more
+            Action::Move if self.two.watching() => {
+                if port.key_holds() {
+                    self.two.stop();
+                }
+                let fingers: Vec<_> = event.pointers.iter().map(|p| (p.id, p.x, p.y)).collect();
+                if let Some(way) = self.two.moved(&fingers, event.time) {
+                    self.tap_waiting = None;
+                    self.touch.give_up();
+                    port.two_finger(way);
+                    return Some(Out::CancelKeys);
+                }
+            }
+            Action::PointerUp | Action::Up | Action::Cancel => self.two.lifted(last),
+            Action::Move | Action::Other => {}
+        }
+        if let Some((x, y)) = self.tap_waiting.take_if(|_| !self.two.watching()) {
+            if event.action != Action::Cancel {
+                port.tap_key(x, y);
+            }
+        }
+        None
+    }
+
+    fn second_down(&mut self, event: &Event, port: &mut impl Port) {
+        let letters = if port.two_fingers() { port.letters() } else { Vec::new() };
+        let on = |x: f32, y: f32| letters.iter().any(|l| l.1.contains(x, y));
+        let Pointer { id, x, y } = event.at();
+        let first = event.pointers.iter().find(|p| p.id != id).map_or((self.down_x, self.down_y), |p| (p.x, p.y));
+        let may = !self.inking && !self.touch.shown() && !port.key_holds() && on(self.down_x, self.down_y) && on(x, y);
+        let keys = letters.first().map_or((0.0, 0.0), |l| (l.1.width(), l.1.height()));
+        self.two.pointer_down(id, (x, y), first, event.time, may, keys);
     }
 
     // what comes after a held stroke: a letter down in time is the touch that tells ([BoardTouch::told]), anything else
@@ -631,6 +702,182 @@ fn in_gap(letters: &[(u16, Cell)], x: f32, y: f32) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    /// Ten letters a row 100 px wide and 150 tall, space under them; what it is told, in turn.
+    #[derive(Default)]
+    struct Keys {
+        strokes: bool,
+        gestures: bool,
+        told: Vec<String>,
+    }
+
+    impl Port for Keys {
+        fn enabled(&self) -> bool {
+            false
+        }
+        fn letters(&self) -> Vec<(u16, Cell)> {
+            let row = |letters: &str, top: i32| {
+                let cell = move |i: i32| Cell { left: i * 100, top, right: (i + 1) * 100, bottom: top + 150 };
+                letters.encode_utf16().zip(0..).map(move |(c, i)| (c, cell(i))).collect::<Vec<_>>()
+            };
+            [row("qwertyuiop", 0), row("asdfghjkl", 150)].concat()
+        }
+        fn long_press_ms(&self) -> i64 {
+            300
+        }
+        fn strokes(&self) -> bool {
+            self.strokes
+        }
+        fn stroked(&mut self, _path: &[f32]) {
+            self.told.push("stroked".into());
+        }
+        fn stroke_lift(&self, key_height: f32) -> f32 {
+            key_height * 0.3
+        }
+        fn tap_key(&mut self, x: f32, y: f32) {
+            self.told.push(format!("tap {x} {y}"));
+        }
+        fn stroke_keys(&self) -> Vec<Cell> {
+            Vec::new()
+        }
+        fn own_ways(&mut self, _x: f32, _y: f32) -> Ways {
+            Ways::default()
+        }
+        fn key_holds(&self) -> bool {
+            false
+        }
+        fn writes(&self) -> bool {
+            false
+        }
+        fn ink_loadable(&mut self) -> bool {
+            false
+        }
+        fn ink(&mut self, _ink: Ink) {}
+        fn writing_area(&self, _x: f32, _y: f32) -> bool {
+            false
+        }
+        fn glided(&mut self, _path: &[f32], _centres: &[(u16, (f32, f32))]) {}
+        fn two_fingers(&self) -> bool {
+            self.gestures
+        }
+        fn two_finger(&mut self, way: Way) {
+            self.told.push(format!("two {}", way.key()));
+        }
+    }
+
+    /// Events in turn: what, the pointer's index, ms, every finger down (id, x, y).
+    type Script<'a> = &'a [(Action, usize, i64, &'a [(i32, f32, f32)])];
+
+    /// Each event's out and what the keyboard was told by it, `;` between events.
+    fn run(keys: &mut Keys, events: Script<'_>) -> String {
+        let mut touch = BoardTouch::new(crate::glide::DOWN, 20.0, false);
+        let lines: Vec<String> = events
+            .iter()
+            .map(|&(action, index, time, fingers)| {
+                let pointers: Vec<Pointer> = fingers.iter().map(|&(id, x, y)| Pointer { id, x, y }).collect();
+                let out = touch.dispatch(&Event { action, index, time, pointers: &pointers, history: &[] }, keys);
+                let told = std::mem::take(&mut keys.told);
+                format!("{out:?}{}", told.iter().map(|t| format!(" {t}")).collect::<String>())
+            })
+            .collect();
+        lines.join("; ")
+    }
+
+    use Action::{Down, Move, PointerDown, PointerUp, Up};
+
+    // q and o, 50 ms apart, then both a key and a half left
+    const SWIPE: Script<'static> = &[
+        (Down, 0, 0, &[(0, 50.0, 75.0)]),
+        (PointerDown, 1, 50, &[(0, 50.0, 75.0), (1, 850.0, 75.0)]),
+        (Move, 0, 66, &[(0, 0.0, 75.0), (1, 800.0, 75.0)]),
+        (Move, 0, 82, &[(0, 1.0, 76.0), (1, 700.0, 75.0)]),
+        (Move, 0, 98, &[(0, 1.0, 77.0), (1, 650.0, 75.0)]),
+        (PointerUp, 1, 110, &[(0, 1.0, 77.0), (1, 650.0, 75.0)]),
+        (Up, 0, 120, &[(0, 1.0, 77.0)]),
+    ];
+
+    #[test]
+    fn two_fingers_swiped_on_the_letters_cancel_their_keys_and_take_the_touch() {
+        let swipe = [
+            (Down, 0, 0, &[(0, 250.0, 75.0)][..]),
+            (PointerDown, 1, 50, &[(0, 250.0, 75.0), (1, 850.0, 75.0)]),
+            (Move, 0, 66, &[(0, 200.0, 76.0), (1, 800.0, 75.0)]),
+            (Move, 0, 82, &[(0, 150.0, 77.0), (1, 750.0, 75.0)]),
+            (Move, 0, 98, &[(0, 100.0, 77.0), (1, 700.0, 75.0)]),
+            (Move, 0, 114, &[(0, 50.0, 77.0), (1, 650.0, 75.0)]),
+            (PointerUp, 1, 130, &[(0, 50.0, 77.0), (1, 650.0, 75.0)]),
+            (Up, 0, 140, &[(0, 50.0, 77.0)]),
+        ];
+        let mut keys = Keys { gestures: true, ..Keys::default() };
+        assert_eq!(run(&mut keys, &swipe), "Keys; Keys; Keys; CancelKeys two left; Taken; Taken; Taken; Taken");
+        // off: the keys' all through
+        let mut keys = Keys::default();
+        assert_eq!(run(&mut keys, &swipe), "Keys; Keys; Keys; Keys; Keys; Keys; Keys; Keys");
+        // with strokes drawn: the first finger's tap a second finger makes waits, and is dropped by the gesture
+        let mut keys = Keys { gestures: true, strokes: true, ..Keys::default() };
+        assert_eq!(run(&mut keys, &swipe), "KeysKept; Keys; Keys; CancelKeys two left; Taken; Taken; Taken; Taken");
+    }
+
+    #[test]
+    fn two_thumbs_typing_type_both_keys_in_turn() {
+        // e then o, overlapping; e's drift past where a stroke starts, short of its lift
+        let typed: Script = &[
+            (Down, 0, 0, &[(0, 250.0, 75.0)]),
+            (Move, 0, 20, &[(0, 275.0, 75.0)]),
+            (PointerDown, 1, 40, &[(0, 275.0, 75.0), (1, 850.0, 75.0)]),
+            (Move, 0, 56, &[(0, 276.0, 77.0), (1, 851.0, 75.0)]),
+            (PointerUp, 0, 70, &[(0, 276.0, 77.0), (1, 851.0, 75.0)]),
+            (Up, 0, 110, &[(1, 852.0, 76.0)]),
+        ];
+        let mut keys = Keys { gestures: true, ..Keys::default() };
+        assert_eq!(run(&mut keys, typed), "Keys; Keys; Keys; Keys; Keys; Keys");
+        // with strokes drawn, the tap the second finger makes of the first waits for a lift, the first's own here
+        let mut keys = Keys { gestures: true, strokes: true, ..Keys::default() };
+        assert_eq!(run(&mut keys, typed), "KeysKept; CancelKeys; Keys; Keys; Keys tap 250 75; Keys");
+        let mut keys = Keys { strokes: true, ..Keys::default() };
+        assert_eq!(run(&mut keys, typed), "KeysKept; CancelKeys; Keys tap 250 75; Keys; Keys; Keys", "off: as ever");
+        // the second finger lifting first: the first's tap still before its key's lift
+        let mut keys = Keys { gestures: true, strokes: true, ..Keys::default() };
+        let mut second_first = typed[..4].to_vec();
+        second_first
+            .extend([(PointerUp, 1, 70, &[(0, 276.0, 77.0), (1, 851.0, 75.0)][..]), (Up, 0, 110, &[(0, 276.0, 77.0)])]);
+        assert_eq!(run(&mut keys, &second_first), "KeysKept; CancelKeys; Keys; Keys; Keys tap 250 75; Keys");
+        // the two read as a swipe after all: the tap dropped
+        let mut keys = Keys { gestures: true, strokes: true, ..Keys::default() };
+        let mut swiped = typed[..3].to_vec();
+        swiped.extend([
+            (Move, 0, 56, &[(0, 225.0, 75.0), (1, 800.0, 75.0)][..]),
+            (Move, 0, 72, &[(0, 160.0, 75.0), (1, 750.0, 75.0)]),
+            (PointerUp, 0, 90, &[(0, 160.0, 75.0), (1, 750.0, 75.0)]),
+            (Up, 0, 100, &[(1, 750.0, 75.0)]),
+        ]);
+        assert_eq!(run(&mut keys, &swiped), "KeysKept; CancelKeys; Keys; Keys; CancelKeys two left; Taken; Taken");
+    }
+
+    #[test]
+    fn no_gesture_off_the_letters_or_from_a_finger_already_drawing() {
+        let mut keys = Keys { gestures: true, ..Keys::default() };
+        // the first finger on space, under the letters
+        let off: Vec<_> = SWIPE.iter().map(|&(a, i, t, f)| (a, i, t, f)).collect();
+        let mut on_space = off.clone();
+        on_space[0].3 = &[(0, 50.0, 400.0)];
+        on_space[1].3 = &[(0, 50.0, 400.0), (1, 850.0, 75.0)];
+        on_space[2].3 = &[(0, 0.0, 400.0), (1, 800.0, 75.0)];
+        on_space[3].3 = &[(0, -100.0, 400.0), (1, 700.0, 75.0)];
+        on_space[4].3 = &[(0, -150.0, 400.0), (1, 650.0, 75.0)];
+        assert!(!run(&mut keys, &on_space).contains("two"));
+        // a stroke under way when the second finger lands: it swallows the other finger, no gesture
+        let mut keys = Keys { gestures: true, strokes: true, ..Keys::default() };
+        let drawing: Script = &[
+            (Down, 0, 0, &[(0, 250.0, 75.0)]),
+            (Move, 0, 30, &[(0, 300.0, 75.0)]),
+            (Move, 0, 45, &[(0, 350.0, 75.0)]),
+            (PointerDown, 1, 50, &[(0, 350.0, 75.0), (1, 850.0, 75.0)]),
+            (Move, 0, 66, &[(0, 250.0, 75.0), (1, 750.0, 75.0)]),
+            (Move, 0, 82, &[(0, 150.0, 75.0), (1, 650.0, 75.0)]),
+        ];
+        assert!(!run(&mut keys, drawing).contains("two"));
+    }
 
     #[test]
     fn a_letter_at_a_place_is_its_keys_whatever_its_case() {

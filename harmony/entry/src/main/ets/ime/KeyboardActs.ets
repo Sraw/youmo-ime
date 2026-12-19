@@ -6,6 +6,8 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BoardSent, KeyList, KeyTap, KeyTouches, PopupFrame, PopupKeys, PopupOpen, SceneLayout, SceneMeasurer, SceneSize,
   SceneTheme, ShiftRules, TouchAct, TouchKey, TouchLive, functionLongPress, keyStyle, methodMenu, sceneTyped, scenePopup,
   scenePopupKeys, scenePreview, strokeKey } from 'libyoumo_ohos.so';
+import { CANDIDATES } from './CandidateBar';
+import { chooseTones, tonesChosen } from './FilterBar';
 import { KeyFeedback } from './KeyFeedback';
 import { filledIn, KeyResolvings, keysState } from './KeyResolvings';
 import { KEY_EFFECTS } from './KeyEffects';
@@ -65,7 +67,8 @@ const COMMANDS: Map<string, string> = new Map([
   ['trad_simp', '切简繁'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['candidate_reading', '候选词注音'],
   ['handwriting', '手写'], ['floating', '悬浮键盘'], ['choose_keyboard', '切键盘'],
   ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'],
-  ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'], ['toolbar', '展开/收起工具栏']
+  ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'], ['filter_kind', '切换笔画/声调筛选'],
+  ['tone_1', '一声'], ['tone_2', '二声'], ['tone_3', '三声'], ['tone_4', '四声'], ['toolbar', '展开/收起工具栏']
 ]);
 // what a function key's long press runs here (123's and 符's)
 const HELD_RUNS: string[] = ['unicode', 'quickphrase'];
@@ -216,6 +219,7 @@ export class KeyboardActs {
     // a key just typed may have turned Shift into 分词: the finger presses what is drawn now, not what was
     this.preeditChanged();
     this.strokeLift = STROKED.includes(this.shownBoard()) ? Typing.strokeLift() : undefined;
+    CANDIDATES.tones = this.tonesDrawn();
     this.glides = ['Text', 'Nine'].includes(this.shownBoard()) && Typing.glides();
     // the event's clock may not count the time asleep as nowMs's does: an age past any queue's is that, and none
     this.downAgo = ago >= 0 && ago <= DOWN_AGE_MOST_MS ? ago : 0;
@@ -510,16 +514,24 @@ export class KeyboardActs {
     return Math.floor(dp * this.density);
   }
 
+  /** 筛选方式 is tones where strokes are drawn: a line on the keys is a tone, its trail in the keys' text colour. */
+  tonesDrawn(): boolean {
+    const context = Typing.contextOf();
+    return this.strokeLift !== undefined && context !== undefined && tonesChosen(context);
+  }
+
   live(): TouchLive {
     const keys = Typing.keySettings();
     return {
       now: nowMs(), clock: clockOf(new Date()), longPressMs: keys.longPressMs, up: keys.swipeUp, down: keys.swipeDown, spaceMoves: keys.spaceMoves,
-      glide: this.glides, strokeLift: this.strokeLift, plainKeys: keys.strokePlainKeys, guard: keys.swipeGuardTyping,
+      glide: this.glides, strokeLift: this.strokeLift, tones: this.tonesDrawn(), plainKeys: keys.strokePlainKeys,
+      guard: keys.swipeGuardTyping,
       left: keys.swipeLeft, right: keys.swipeRight, glideSetting: keys.drawing === DRAWS_GLIDE,
       nine: NINES.includes(this.shownBoard()),
       writes: this.shown.writing, written: Typing.ink?.written() ?? false,
       composing: Typing.composing(), inField: Typing.wordInField(),
-      multiLine: Typing.multiLine(), password: Typing.inPassword()
+      multiLine: Typing.multiLine(), password: Typing.inPassword(),
+      gestures: TouchGuide.on() ? undefined : keys.twoFingerGestures
     };
   }
 
@@ -618,6 +630,14 @@ export class KeyboardActs {
     }
     if (act.kind === 'stroke') {
       this.inTurn('engine', () => Typing.key(`stroke:${act.text}`, ''));
+      return;
+    }
+    if (act.kind === 'tone') {
+      this.inTurn('engine', () => Typing.key(`filter:tone:${act.n}`, ''));
+      return;
+    }
+    if (act.kind === 'two-finger') {
+      this.inTurn('other', () => this.command(act.text));
       return;
     }
     const line = act.path ?? [];
@@ -780,6 +800,18 @@ export class KeyboardActs {
       STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
       KEYBOARD_PICKER.open();
+    } else if (name === 'filter_kind') {
+      const context = Typing.contextOf();
+      if (context !== undefined) {
+        chooseTones(context, !tonesChosen(context));
+        Typing.tell(tonesChosen(context) ? '声调筛选' : '笔画筛选');
+      }
+      CANDIDATES.tones = this.tonesDrawn();
+    } else if (name.startsWith('tone_')) {
+      // the engine filters where the input method has tones, else keeps what is shown
+      if (Typing.composing()) {
+        Typing.key(`filter:tone:${name.substring('tone_'.length)}`, '');
+      }
     } else if (name.startsWith('stroke_')) {
       // an English word typed would be forgotten by the engine's stroke
       if (Typing.filtersByStrokes()) {

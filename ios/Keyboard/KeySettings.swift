@@ -25,6 +25,8 @@ struct KeySettings: Equatable {
     var guardTyping = true
     /// The user's swipes as Android keeps them (a restored backup's).
     var keySwipes = ""
+    /// 两指手势 as stored (`two_finger_gestures`), youmo-board's `two_finger` reads it.
+    var gestures = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind"
     /// The user's long-press lists and scroll columns' (按键字符和快捷键), as Android keeps them.
     var keyLists = ""
     var scrollLists = ""
@@ -62,6 +64,7 @@ struct KeySettings: Equatable {
         plainKeys = store?.object(forKey: "stroke_plain_keys") as? Bool ?? false
         guardTyping = on("swipe_guard_typing")
         keySwipes = store?.string(forKey: "key_swipes") ?? ""
+        gestures = store?.string(forKey: "two_finger_gestures") ?? gestures
         keyLists = store?.string(forKey: "key_lists") ?? ""
         scrollLists = store?.string(forKey: "scroll_lists") ?? ""
         doubleSpace = store?.string(forKey: "double_space") ?? "Off"

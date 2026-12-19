@@ -1,0 +1,10 @@
+<!-- ˋ, 四声: a swipe slot's tone -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M7.9,6.1L17.9,16.1L16.1,17.9L6.1,7.9Z" />
+</vector>

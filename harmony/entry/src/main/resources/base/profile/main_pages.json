@@ -12,6 +12,7 @@
     "pages/Layouts",
     "pages/Themes",
     "pages/ToolbarButtons",
+    "pages/Gestures",
     "pages/RareChars",
     "pages/WordList",
     "pages/LearnedItems",

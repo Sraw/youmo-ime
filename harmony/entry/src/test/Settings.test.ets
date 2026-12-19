@@ -13,7 +13,7 @@ import {
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
   READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
-  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES
+  VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES, ZONES_HINT, ZONES_HINT_AGAIN
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
 import { PHRASES } from '../main/ets/common/Phrases';
@@ -995,6 +995,29 @@ export default function settingsTest() {
       expect(keyboard.read().handwriting).assertTrue();
       app.change([], [HANDWRITING_OPEN]);
       expect(keyboard.read().handwriting).assertFalse();
+    });
+
+    it('the_split_pages_mask_is_the_keyboards_and_shown_again_from_the_apps_row', 0, () => {
+      const disk = new Disk();
+      const store = (writer: Writer): SettingsStore => {
+        const p = new Process(disk);
+        p.instant = true;
+        return new SettingsStore(p, writer, p, new SeenFiles(p));
+      };
+      const app = store(Writer.APP);
+      const keyboard = store(Writer.KEYBOARD);
+      const keep = (hint: string) => keyboard.put(ZONES_HINT, keyboard.read().zonesHintKept(hint));
+      expect(keyboard.read().zonesHint).assertEqual('');
+      keep('1-early');
+      expect(keyboard.read().zonesHint).assertEqual('1-early');
+      keep('2');
+      // the app may not write it, nor the keyboard the app's row
+      expect(app.appValues()?.has(ZONES_HINT)).assertFalse();
+      // 「再显示一次」: what the keyboard kept before counts no more
+      app.put(ZONES_HINT_AGAIN, 7);
+      expect(keyboard.read().zonesHint).assertEqual('');
+      keep('1');
+      expect(keyboard.read().zonesHint).assertEqual('1');
     });
 
     it('a_request_whose_done_mark_was_lost_with_the_keyboards_file_clears_nothing', 0, () => {

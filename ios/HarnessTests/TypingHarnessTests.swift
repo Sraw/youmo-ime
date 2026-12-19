@@ -17,6 +17,11 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(note) \(format): \(e.exists ? e.label : "not there")")
     }
 
+    private func waitPreedit(_ end: String) {
+        let there = Expect(predicate: NSPredicate { _, _ in self.preedit.hasSuffix(end) }, object: nil)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "\(preedit), not ending \(end)")
+    }
+
     private func openToolbar() {
         if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
     }
@@ -186,6 +191,8 @@ final class TypingHarnessTests: HarnessCase {
     // @From("testFilterBar")
     func testFilterBar() throws {
         try launch()
+        UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
         type("shi")
         XCTAssertTrue(app.buttons["expand"].waitForExistence(timeout: 5))
         app.buttons["expand"].tap()
@@ -573,6 +580,68 @@ final class TypingHarnessTests: HarnessCase {
         let others = Expect(predicate: NSPredicate { _, _ in self.app.buttons["cand-0"].label != first }, object: nil)
         XCTAssertEqual(waiter([others], timeout: 5), .completed)
         XCTAssertTrue(preedit.hasPrefix(typed), preedit)
+    }
+
+    /// 筛选方式 tones: lines drawn are ˉ ˊ ˋ, straight down nothing; strokes again once flipped back. @Uat KB-450
+    func testToneFilterOnTheKeys() throws {
+        try launch(options: "key_drawing=StrokeFilter")
+        UserDefaults.standard.set("Tone", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
+        type("zhong")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        drag("w", 110, 0)
+        drag("x", 80, -60)
+        drag("e", 60, 70)
+        drag("t", 0, 80)
+        waitPreedit("ˉˊˋ")
+        UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
+        drag("t", 0, 80)
+        // the engine shows strokes before tones
+        waitPreedit("丨ˉˊˋ")
+    }
+
+    // two fingers on s and k, the second 30 ms after, swiped together by dx, dy points
+    private func twoFingers(_ dx: CGFloat, _ dy: CGFloat) {
+        let a = at("s"), b = at("k")
+        func path(_ p: CGPoint, _ t0: TimeInterval) -> KeyboardHarness.TimedFinger {
+            var points: KeyboardHarness.TimedFinger = [(p.x, p.y, t0)]
+            for i in 1...10 {
+                let f = CGFloat(i) / 10
+                points.append((p.x + dx * f, p.y + dy * f, 0.03 + 0.016 * Double(i)))
+            }
+            points.append((p.x + dx, p.y + dy, 0.25))
+            return points
+        }
+        h.touches([path(a, 0), path(b, 0.03)])
+    }
+
+    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens the toolbar; up does
+    /// nothing till set to 收起键盘; nothing typed by any.
+    func testTwoFingerSwipes() throws {
+        try launch(options: "key_drawing=StrokeFilter")
+        UserDefaults.standard.set("Stroke", forKey: "expanded_filter_kind")
+        defer { UserDefaults.standard.removeObject(forKey: "expanded_filter_kind") }
+        type("zhong")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let width = app.buttons["key-s"].frame.width
+        twoFingers(-2.5 * width, 0)
+        XCTAssertEqual(UserDefaults.standard.string(forKey: "expanded_filter_kind"), "Tone")
+        // the notice takes the bar's place, the preedit's too
+        XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 3))
+        XCTAssertEqual(app.staticTexts["notice"].label, "声调筛选")
+        drag("x", 80, -60)
+        waitPreedit("ˊ")
+        let height = app.buttons["key-s"].frame.height
+        app.buttons["key-space"].tap()
+        twoFingers(0, 0.9 * height)
+        XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 3), "the toolbar pulled down")
+        let dismissed = h.system.dismissed
+        twoFingers(0, -0.9 * height)
+        XCTAssertEqual(h.system.dismissed, dismissed, "up: nothing by default")
+        try launch(options: "two_finger_gestures=on;up=hide_keyboard")
+        twoFingers(0, -0.9 * height)
+        XCTAssertEqual(h.system.dismissed, dismissed + 1)
+        XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's

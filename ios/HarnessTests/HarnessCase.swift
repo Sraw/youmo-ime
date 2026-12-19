@@ -71,7 +71,7 @@ class HarnessCase: XCTestCase {
             case "-engineOptions":
                 let keyboards = ["shuangpin_keyboard", "english_keyboard", "t9_multi_tap", "t9_english_typing", "toolbar_buttons"]
                     + SizeKeys.all
-                for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists"] + keyboards
+                for k in settingKeys(engine: true) + ["key_drawing", "key_swipes", "key_lists", "scroll_lists", "two_finger_gestures"] + keyboards
                 where k != Shared.modelLevelKey {
                     s.removeObject(forKey: k)
                 }

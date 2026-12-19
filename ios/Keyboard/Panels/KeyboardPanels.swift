@@ -62,6 +62,10 @@ final class KeyboardPanels {
         bar.codeTapped = { at in turn.run { host.reply(Typing.shared.moveCursor(at)) } }
         bar.codeStepped = { [weak keys] in keys?.touches.feedback.buzz(longPress: false) }
         bar.auxCode = { [weak self] in self?.filter("aux") }
+        bar.tonesDrawn = { [weak self, weak keys] in
+            guard let self, let keys else { return false }
+            return keys.touches.settings.strokeLift != nil && tonesShown && Typing.shared.tones
+        }
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
@@ -214,9 +218,7 @@ final class KeyboardPanels {
         case "action:page-down": expanded.page(down: true)
         // drawn as the engine answers: a tap it does not take changes nothing
         case "action:filter-singles": filter("singles:\(bar.shown.singlesOnly ? "off" : "on")")
-        case "action:filter-kind":
-            UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
-            keys.statesChanged()
+        case "action:filter-kind": flipFilterKind()
         case "action:filter-clear": filter("clear")
         // the bar's own while the page is open; the stroke keyboard's strokes are typed
         case _ where expanded.open && name.hasPrefix(Self.tone): filter("tone:" + name.dropFirst(Self.tone.count))
@@ -247,6 +249,13 @@ final class KeyboardPanels {
 
     var states: [String: [String]] { expanded.states }
 
+    /// 筛选方式 the other way: the page's bar, a line drawn on the keys and the bar's 调 all follow.
+    func flipFilterKind() {
+        UserDefaults.standard.set(tonesShown ? Self.strokeKind : Self.toneKind, forKey: Self.filterKind)
+        keys.statesChanged()
+        bar.showToneMark()
+    }
+
     // MARK: the expanded page's bar
 
     private static let tone = "action:tone-", stroke = "action:stroke-"
@@ -254,7 +263,7 @@ final class KeyboardPanels {
     private static let filterKind = "expanded_filter_kind", toneKind = "Tone", strokeKind = "Stroke"
 
     private var bars: Int32 { filterBar(im: Typing.shared.engineIm) }
-    private var tonesShown: Bool { UserDefaults.standard.string(forKey: Self.filterKind) != Self.strokeKind }
+    var tonesShown: Bool { UserDefaults.standard.string(forKey: Self.filterKind) == Self.toneKind }
 
     /// The bar's flags for the scene: which keys it shows and how; none while nothing is typed (联想).
     var input: [String: Any] {
@@ -654,6 +663,43 @@ final class KeyboardPanels {
     private func showExpanded() {
         // a later page's list starts at the first candidate, which the bar no longer shows
         expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.shown.candidates.count)
+        expanded.zones = zones()
+        if expanded.zones != nil { expanded.placed = { [weak self] in self?.showZonesHint() } }
+    }
+
+    // split while strokes or tones filter what is typed and 笔画筛选 draws on the keys; VoiceOver's finger explores
+    private func zones() -> ExpandedCandidates.Zones? {
+        let s = bar.shown, lift = keys.touches.settings.strokeLift
+        let typing = !s.preedit.isEmpty && !s.predicting
+        guard let lift, expandedSplit(bars: bars, typing: typing, strokesDrawn: true, screenReader: UIAccessibility.isVoiceOverRunning)
+        else { return nil }
+        return .init(lift: lift, tones: { [weak self] in self.map { $0.bars == 2 && $0.tonesShown } ?? false }) { [weak self] key in
+            _ = self?.key("action:" + key)
+        }
+    }
+
+    private static let hintSeen = "expanded_zones_hint_seen"
+
+    // the group's, so the app's 「再显示一次」 reaches it; the extension's own where it cannot write there (no 完全访问)
+    private static var hintStored: String {
+        Shared.settings?.string(forKey: hintSeen) ?? UserDefaults.standard.string(forKey: hintSeen) ?? ""
+    }
+
+    private static func storeHint(_ value: String) {
+        Shared.settings?.set(value, forKey: hintSeen)
+        UserDefaults.standard.set(value, forKey: hintSeen)
+    }
+
+    // the first time the page opens split: its two parts named, once more where touched away at once
+    private func showZonesHint() {
+        let stored = Self.hintStored
+        guard expanded.open, let zones = expanded.zones, zonesHintDue(stored: stored) else { return }
+        Self.storeHint(zonesHintShown(stored: stored, goneMs: nil))
+        let c = keys.colors
+        let colors = zonesHintColors(accent: c["accentKey"] ?? 0xFF1A73E8, key: c["key"] ?? 0xFFFFFFFF, under: c["bar"] ?? 0xFFF1F3F4)
+        expanded.showMask(tones: zones.tones(), colors: colors) { after in
+            if let after { Self.storeHint(zonesHintShown(stored: stored, goneMs: after)) }
+        }
     }
 
     private func hold(_ index: Int, _ text: String, paged: Bool) {

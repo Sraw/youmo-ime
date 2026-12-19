@@ -680,6 +680,30 @@ final class TypingUITests: XCTestCase {
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
+    /// The page split while 笔画筛选 draws on the keys: the mask the first time, the right scrolls, a line on the left
+    /// filters by stroke.
+    func testExpandedZones() {
+        launch(options: "key_drawing=StrokeFilter")
+        type("hao")
+        let expand = app.buttons["expand"]
+        XCTAssertTrue(expand.waitForExistence(timeout: 5))
+        expand.tap()
+        XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
+        step("44-zones-mask")
+        // the mask gone by itself
+        Thread.sleep(forTimeInterval: 2.5)
+        let list = app.collectionViews["expanded"], typed = preedit
+        let right = list.coordinate(withNormalizedOffset: CGVector(dx: 0.95, dy: 0.8))
+        right.press(forDuration: 0.05, thenDragTo: right.withOffset(CGVector(dx: 0, dy: -150)))
+        waitFor(app.buttons["key-page-up"], "isEnabled == true")
+        XCTAssertEqual(preedit, typed, "scrolled, nothing filtered")
+        let left = list.coordinate(withNormalizedOffset: CGVector(dx: 0.35, dy: 0.3))
+        left.press(forDuration: 0.05, thenDragTo: left.withOffset(CGVector(dx: -40, dy: 60)))
+        waitFor(app.staticTexts["preedit"], "label CONTAINS '丿'")
+        XCTAssertTrue(preedit.hasPrefix(typed), preedit)
+        step("44-zones-drawn")
+    }
+
     /// The emoji panel from the bar: one typed, then among the recently used at the next opening; a hand's other tones held
     /// and picked; the search by pinyin, its Backspace; the emoticons; ABC back.
     func testEmojiPanel() throws {

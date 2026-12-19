@@ -22,12 +22,13 @@ export const COMMANDS: string[][] = [
   ['choose_keyboard', '切键盘', '键盘'], ['switch_input_method', '切输入法', '切换'],
   ['choose_input_method', '选输入法', '输入法'], ['hide_keyboard', '收起键盘', '收起'],
   ['stroke_h', '笔画：横', '横'], ['stroke_s', '笔画：竖', '竖'], ['stroke_p', '笔画：撇', '撇'], ['stroke_n', '笔画：点', '点'],
-  ['stroke_z', '笔画：折', '折'], ['toolbar', '展开/收起工具栏', '工具']
+  ['stroke_z', '笔画：折', '折'], ['filter_kind', '切换笔画/声调筛选', '调笔'], ['tone_1', '一声', 'ˉ'], ['tone_2', '二声', 'ˊ'],
+  ['tone_3', '三声', 'ˇ'], ['tone_4', '四声', 'ˋ'], ['toolbar', '展开/收起工具栏', '工具']
 ];
 
 // the commands' pickers' headings, by KeyCommand's groups' keys
 const COMMAND_GROUPS: Map<string, string> = new Map([['edit', '编辑'], ['cursor', '光标与选择'], ['panel', '面板'],
-  ['keyboard', '输入法与键盘'], ['switch', '开关'], ['stroke', '笔画']]);
+  ['keyboard', '输入法与键盘'], ['switch', '开关'], ['stroke', '笔画与声调']]);
 
 export function commandGroupName(key: string): string {
   return COMMAND_GROUPS.get(key) ?? key;

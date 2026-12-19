@@ -30,7 +30,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
-import org.fcitx.fcitx5.android.engine.rs.RustBoardTouch
 import org.fcitx.fcitx5.android.engine.rs.RustKeyResolver
 import org.fcitx.fcitx5.android.input.broadcast.ReturnKeyAppearance
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture.GestureType
@@ -236,8 +235,8 @@ abstract class BaseKeyboard(
             letters = letters,
             longPressMillis = { longPressDelay.toLong() },
             down = down,
-            strokes = ::drawsStrokes,
-            stroked = { path -> RustBoardTouch.strokeOf(path)?.let { onAction(KeyAction.SymAction.stroke(it)) } },
+            strokes = ::drawsStrokes, tones = { typingTouches.tones(keysIm) },
+            act = ::onAction,
             keyOnly = { x, y -> typingTouches.keyOnly { swipes.hasDownCommand(sceneKeys.touch?.find(x, y)?.key?.def) } },
             tapKey = { x, y -> sceneKeys.touch?.find(x, y)?.takeIf { it.enabled }?.let { it.key.tap(it.cell, x, y) } },
             // the keys drawn: not a scene remade for a change not drawn yet

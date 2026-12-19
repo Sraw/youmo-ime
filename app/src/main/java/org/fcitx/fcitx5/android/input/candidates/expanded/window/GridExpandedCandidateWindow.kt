@@ -12,6 +12,7 @@ import android.graphics.drawable.shapes.RectShape
 import android.util.DisplayMetrics
 import android.view.Gravity
 import android.view.View
+import android.view.accessibility.AccessibilityManager
 import androidx.paging.Pager
 import androidx.paging.PagingConfig
 import androidx.recyclerview.widget.GridLayoutManager
@@ -30,6 +31,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.engine.rs.RustBar
+import org.fcitx.fcitx5.android.engine.rs.RustExpandedZones
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
@@ -53,6 +55,7 @@ import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.keyboard.CommonKeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
+import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.motion.Motion
@@ -140,11 +143,33 @@ class GridExpandedCandidateWindow :
                 })
             }
             filterBar?.tapped = ::filterTapped
+            zones = zonesOf(filters, row)
             // ⌫ where the keyboard it opens over has it: on top for 九键
             embeddedKeyboard.underBackspaceOnTop = (windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow).backspaceOnTop()
         }
         showFilters()
         return candidateLayout
+    }
+
+    // split while strokes or tones filter what is typed and 笔画筛选 draws on the keys; a screen reader's finger explores
+    private fun zonesOf(filters: Int, row: Int): ExpandedCandidateLayout.Zones? {
+        val reader = context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+        val drawn = prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter
+        if (!RustExpandedZones.split(filters, EngineState.filter.value.typing, drawn, reader)) return null
+        val line = RustExpandedZones.linePx(prefs.keyboard.strokeLift.getValue().name, row.toFloat(), context.resources.displayMetrics.density)
+        return ExpandedCandidateLayout.Zones(line, { filters == RustBar.FILTER_TONES && tonesShown }, ::filterTapped)
+    }
+
+    // the first time the page opens split: its two parts named, once more where touched away at once
+    private fun showZonesHint() {
+        val zones = candidateLayout.zones ?: return
+        val seen = prefs.internal.expandedZonesHintSeen
+        val stored = seen.getValue()
+        if (!RustExpandedZones.hintDue(stored)) return
+        seen.setValue(RustExpandedZones.hintShown(stored, -1))
+        val under = barLook.panel?.value ?: theme.barColor
+        val colors = RustExpandedZones.hintColors(theme.accentKeyBackgroundColor, theme.keyBackgroundColor, under) ?: return
+        candidateLayout.showMask(colors, zones.tones(), animates) { after -> if (after >= 0) seen.setValue(RustExpandedZones.hintShown(stored, after)) }
     }
 
     private val tonesShown: Boolean get() = prefs.internal.expandedFilterKind.getValue() != AppPrefs.FILTER_STROKE
@@ -200,7 +225,10 @@ class GridExpandedCandidateWindow :
     }
 
     val layoutManager by lazy {
-        GridLayoutManager(context, spanCount(context)).apply {
+        object : GridLayoutManager(context, spanCount(context)) {
+            // a finger on the split page's left draws
+            override fun canScrollVertically() = !(::candidateLayout.isInitialized && candidateLayout.holdsList) && super.canScrollVertically()
+        }.apply {
             spanSizeLookup = SpanHelper(adapter, this)
         }
     }
@@ -267,6 +295,7 @@ class GridExpandedCandidateWindow :
             }
         }
         filterJob = imeScope.launch { EngineState.filter.collect { showFilters() } }
+        showZonesHint()
     }
 
     fun bindCandidateUiViewHolder(holder: CandidateViewHolder) {

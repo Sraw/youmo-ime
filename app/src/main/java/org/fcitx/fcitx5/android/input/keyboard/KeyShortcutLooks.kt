@@ -65,6 +65,11 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.StrokePie -> KeyShortcutLooks(R.string.shortcut_stroke_p, R.drawable.ic_stroke_p, R.string.shortcut_mark_stroke_p)
             KeyCommand.StrokeDian -> KeyShortcutLooks(R.string.shortcut_stroke_n, R.drawable.ic_stroke_n, R.string.shortcut_mark_stroke_n)
             KeyCommand.StrokeZhe -> KeyShortcutLooks(R.string.shortcut_stroke_z, R.drawable.ic_stroke_z, R.string.shortcut_mark_stroke_z)
+            KeyCommand.FilterKind -> KeyShortcutLooks(R.string.shortcut_filter_kind, R.drawable.ic_filter_kind, R.string.shortcut_mark_filter_kind)
+            KeyCommand.Tone1 -> KeyShortcutLooks(R.string.shortcut_tone_1, R.drawable.ic_tone_1, R.string.shortcut_mark_tone_1)
+            KeyCommand.Tone2 -> KeyShortcutLooks(R.string.shortcut_tone_2, R.drawable.ic_tone_2, R.string.shortcut_mark_tone_2)
+            KeyCommand.Tone3 -> KeyShortcutLooks(R.string.shortcut_tone_3, R.drawable.ic_tone_3, R.string.shortcut_mark_tone_3)
+            KeyCommand.Tone4 -> KeyShortcutLooks(R.string.shortcut_tone_4, R.drawable.ic_tone_4, R.string.shortcut_mark_tone_4)
             KeyCommand.Toolbar -> KeyShortcutLooks(R.string.shortcut_toolbar, R.drawable.ic_baseline_expand_more_24, R.string.shortcut_mark_toolbar)
         }
 

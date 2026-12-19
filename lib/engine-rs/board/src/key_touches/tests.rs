@@ -4,6 +4,7 @@ use crate::posted::NEVER;
 use crate::shortcut::KeyCommand;
 use crate::stroke_lift::StrokeLift;
 use crate::swipe_slots::Way;
+use crate::two_finger::Gestures;
 
 // as a platform that undoes nothing
 const DONE: [KeyCommand; 11] = [
@@ -84,6 +85,14 @@ impl Board {
                 self.typed.push(format!("stroke {stroke}"));
                 continue;
             }
+            if let Act::Tone(tone) = &act {
+                self.typed.push(format!("tone {tone}"));
+                continue;
+            }
+            if let Act::TwoFinger(command) = &act {
+                self.typed.push(format!("two {command}"));
+                continue;
+            }
             if let Act::Trail(line) = &act {
                 self.trail = line.len() / 2;
                 continue;
@@ -140,13 +149,19 @@ impl Board {
 
 #[test]
 fn each_thumb_types_its_key() {
-    two_thumbs(false);
-    two_thumbs(true);
+    two_thumbs(false, false);
+    two_thumbs(true, false);
+    // two fingers that never go far together are no gesture
+    two_thumbs(false, true);
+    two_thumbs(true, true);
 }
 
-fn two_thumbs(glide: bool) {
+fn two_thumbs(glide: bool, gestures: bool) {
     let mut b = Board::new(&["a", "b", "c", "d", "e", "f", "g", "h"]);
     b.live.glide = glide;
+    if gestures {
+        b.live.two_fingers = Gestures::default().commands();
+    }
     let mut expected = Vec::new();
     let mut seed = 7u64;
     let mut next = |n: u64| {
@@ -178,6 +193,52 @@ fn two_thumbs(glide: bool) {
     }
     assert_eq!(b.typed, expected);
     assert_eq!(b.touches.wake_at(), NEVER);
+}
+
+#[test]
+fn two_fingers_swiped_together_run_their_command_and_type_nothing() {
+    for (gestures, took) in [(true, "two filter_kind"), (false, "")] {
+        let mut b = Board::new(&["a", "b", "c", "d", "e", "f", "g", "h"]);
+        if gestures {
+            b.live.two_fingers = Gestures::default().commands();
+        }
+        b.down(0, 2.5, &[0]);
+        b.live.now += 40;
+        b.down(1, 6.5, &[0, 1]);
+        for i in 1..=6 {
+            b.live.now += 16;
+            let left = 0.25 * i as f32;
+            b.event(&[(0, 2.5 - left, 75.0), (1, 6.5 - left, 75.0)], &[]);
+        }
+        b.up(1, 5.0, 75.0);
+        b.up(0, 1.0, 75.0);
+        let all = b.took();
+        let told: Vec<_> =
+            all.split("; ").filter(|t| !t.is_empty() && !t.contains("Popup") && !t.contains("Bubble")).collect();
+        // off, each key went off its own: nothing typed either
+        assert_eq!(told.join("; "), took, "{all}");
+    }
+}
+
+#[test]
+fn a_down_after_a_gesture_no_lift_ended_types_as_ever() {
+    let mut b = Board::new(&["a", "b", "c", "d", "e", "f", "g", "h"]);
+    b.live.two_fingers = Gestures::default().commands();
+    b.down(0, 2.5, &[0]);
+    b.live.now += 40;
+    b.down(1, 6.5, &[0, 1]);
+    for i in 1..=6 {
+        b.live.now += 16;
+        let left = 0.25 * i as f32;
+        b.event(&[(0, 2.5 - left, 75.0), (1, 6.5 - left, 75.0)], &[]);
+    }
+    assert!(b.took().contains("two filter_kind"));
+    // no lift told (the keyboard hidden by the command, a platform's cleanup missed): the next down is a new touch
+    b.live.now += 500;
+    b.down(2, 4.5, &[2]);
+    b.live.now += 60;
+    b.up(2, 4.5, 75.0);
+    assert!(b.typed.contains(&"e".to_string()), "{:?}", b.typed);
 }
 
 #[test]
@@ -381,6 +442,30 @@ fn strokes_drawn_while_typing() {
     assert_eq!(draw(1.2, 1.6, 75.0), "s");
     // the user's own swipe goes first, the preset's does not
     assert_eq!(draw(2.5, 2.5, 200.0), "d BubbleCommand(\"select_all\"); d Command(\"select_all\")");
+}
+
+#[test]
+fn a_line_drawn_is_a_tone_where_the_filter_is_by_tones() {
+    let mut b = Board::new(&["a", "s", "d", "space"]);
+    b.live = Live { strokes: true, tones: true, stroke_lift: StrokeLift::High, guard: false, ..b.live };
+    b.touches.typed(true);
+    let mut draw = |from: (f32, f32), to: (f32, f32)| {
+        b.down(0, from.0, &[0]);
+        for i in 1..=8 {
+            b.live.now += 12;
+            let part = i as f32 / 8.0;
+            b.moved(0, from.0 + (to.0 - from.0) * part, from.1 + (to.1 - from.1) * part);
+        }
+        b.up(0, to.0, to.1);
+        b.live.now += 500;
+        let took = b.took();
+        took.split("; ").filter(|t| !t.contains("PopupUp")).collect::<Vec<_>>().join("; ")
+    };
+    assert_eq!(draw((0.3, 75.0), (1.5, 75.0)), "tone 1");
+    assert_eq!(draw((0.3, 130.0), (1.5, 20.0)), "tone 2");
+    assert_eq!(draw((0.3, 20.0), (1.5, 130.0)), "tone 4");
+    // straight down is no tone: nothing typed, the key let go
+    assert_eq!(draw((1.5, 20.0), (1.5, 200.0)), "");
 }
 
 #[test]

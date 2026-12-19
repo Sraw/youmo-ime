@@ -487,6 +487,8 @@ final class Typing {
 
     var glides: Bool { methodGlides(im: engineIm) }
     var filters: Bool { methodFilters(im: engineIm) }
+    /// Tones to filter by: pinyin's kinds, where a reading is typed (the bar's 2).
+    var tones: Bool { filterBar(im: engineIm) == 2 }
 
     func glide(_ path: [Float], _ centres: [GlideKey], shift: Bool, capsLock: Bool, learning: Bool) -> Shown? {
         call(starts: !typing) {
