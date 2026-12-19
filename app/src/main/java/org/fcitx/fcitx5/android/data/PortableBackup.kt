@@ -104,7 +104,7 @@ internal object PortableBackup {
             val oldLogsRead = File(dirs.engine, LearningFiles.TABLE_LOGS_READ).exists()
             tree(dirs.engine, RestorePlan.ENGINE) { f ->
                 val path = f.relativeTo(dirs.engine).path
-                f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS || isAuxCode(path) ||
+                f.name.endsWith(".compacting") || path.substringBefore(File.separatorChar) in RestorePlan.OWN_DIRS || isAuxCode(path) || LearningFiles.isThisPhones(path) ||
                     (copied && (path in LEARNED_FROM || RestorePlan.isKeptAside(path))) || ((copied || oldLogsRead) && RestorePlan.isOldLog(path))
             }
         }

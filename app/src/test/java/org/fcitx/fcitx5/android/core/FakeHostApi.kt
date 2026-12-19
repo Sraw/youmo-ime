@@ -344,6 +344,12 @@ class FakeHostApi : HostApi {
         calls += if (drop) "reset(drop)" else "reset()"
     }
 
+    /** The notice the next [takeOrderNotice] takes, as the engine gives it once. */
+    @Volatile
+    var orderNotice = false
+
+    override suspend fun takeOrderNotice() = orderNotice.also { orderNotice = false }
+
     override suspend fun dropPredictions(): Boolean {
         calls += "dropPredictions()"
         return candidatesCached.predicting

@@ -93,6 +93,56 @@ fn a_restored_old_first_waits_for_the_settings_restored_with_it() {
     assert_eq!(cleared, (None, None, true));
 }
 
+// the notice [t]'s input method is due, asked in an incognito field first
+fn told(t: &mut Typist, im: &str) -> bool {
+    t.set_method(im, true).unwrap();
+    assert!(!t.take_order_notice(false).unwrap(), "{im}: in an incognito field");
+    t.take_order_notice(true).unwrap()
+}
+
+/// What a phone upgraded with [stored] is told: opened, killed before any of it is told, then in each of [ims] in turn.
+fn notices(name: &str, old: bool, stored: &[(&str, &str)], ims: &[&str]) -> Vec<bool> {
+    let phone = Phone::new(name);
+    if old {
+        record_of_073(&phone.user);
+    }
+    phone.run(|t| t.set_options("HIGH", &options(stored)).unwrap());
+    let mut out = Vec::new();
+    phone.run(|t| {
+        t.set_options("HIGH", &options(stored)).unwrap();
+        out.extend(ims.iter().map(|im| told(t, im)));
+    });
+    phone.run(|t| {
+        t.set_options("HIGH", &options(stored)).unwrap();
+        assert!(ims.iter().all(|im| !told(t, im)), "{name}: told again");
+    });
+    out
+}
+
+#[test]
+fn a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used() {
+    let all = [im::PINYIN, im::CANGJIE, im::WUBI, im::WUBI, im::STROKE];
+    assert_eq!(notices("notice", true, &[], &all), [false, false, true, false, false]);
+    assert_eq!(notices("notice-on", true, &FREQ, &all), [false; 5], "its order by use was on");
+    assert_eq!(notices("notice-new", false, &[], &all), [false; 5], "a new install");
+    let strokes = [("Wubi/OrderPolicy", "Freq"), ("Stroke/OrderPolicy", "No")];
+    assert_eq!(notices("notice-strokes", true, &strokes, &[im::WUBI, im::STROKE, im::STROKE]), [false, true, false]);
+}
+
+#[test]
+fn the_notice_waits_while_the_habits_are_off() {
+    let phone = Phone::new("notice-habits");
+    record_of_073(&phone.user);
+    phone.run(|t| {
+        assert!(!told(t, im::WUBI), "before the settings");
+        t.set_options("HIGH", &[]).unwrap();
+        t.set_use_habits(false).unwrap();
+        assert!(!told(t, im::WUBI));
+        t.set_use_habits(true).unwrap();
+        assert!(told(t, im::WUBI));
+    });
+}
+
 #[test]
 fn a_clear_of_everything_killed_half_way_is_finished_at_the_next_start_and_then_is_done() {
     let phone = Phone::new("clear-killed");

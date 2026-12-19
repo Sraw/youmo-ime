@@ -522,6 +522,9 @@ final class Typing {
         )
     }
 
+    /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade.
+    func takeOrderNotice(learning: Bool) -> Bool { (try? engine?.takeOrderNotice(learning: learning)) ?? false }
+
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
 

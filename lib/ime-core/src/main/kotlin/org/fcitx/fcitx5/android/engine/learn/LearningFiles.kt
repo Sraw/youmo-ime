@@ -17,6 +17,12 @@ object LearningFiles {
     /** Marks the old table logs read into the record: the clears and the app's backups go by it. */
     const val TABLE_LOGS_READ = "learn.table-logs-read"
 
+    // what was deleted and what waits to be learned; the notice a changed order is due; a clear of everything begun
+    private val BESIDE = listOf("$LOG.kept", "$LOG.staged", "learn.order-notice", "learn.clearing").flatMap { listOf(it, "$it.new") }
+
+    /** Whether [name] is this phone's alone: in no backup, and put in place by none (a clear begun on another phone would clear this one). */
+    fun isThisPhones(name: String) = name in BESIDE
+
     /** The learning backups' own directory, and their names' end. */
     const val BACKUPS = "backups"
     const val BACKUP_EXTENSION = ".fxlb"

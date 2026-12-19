@@ -667,6 +667,11 @@ impl LearnState {
         }
     }
 
+    /// Whether anything was learned under a code of [kind].
+    pub fn learned_under(&self, kind: &[u16]) -> bool {
+        self.stats_by_code.keys().chain(self.firsts.keys().map(|k| &k.code)).any(|c| c.kind == kind)
+    }
+
     /// Whether [move_firsts](Self::move_firsts) has any of [tables] to move yet.
     pub fn has_old_firsts(&self, tables: &[Text]) -> bool {
         !self.firsts_moved && self.firsts.keys().any(|k| k.prev.is_empty() && tables.contains(&k.code.kind))

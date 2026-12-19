@@ -63,6 +63,8 @@ const ADDRESS_READ = 256;
 // Android's learning_restore_unreadable, as much as the code row has room for
 const RESTORE_UNREAD = '恢复的备份里学到的读不出来，没有并进来';
 const RESTORE_UNREAD_MS = 8000;
+const ORDER_CHANGED = '候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。';
+const ORDER_CHANGED_MS = 8000;
 // a preview put this short before another field starts may have gone into that one
 const STRAY_MS = 300;
 // the field's text read lags what was put by some 20 ms (measured)
@@ -665,6 +667,23 @@ export class Typing {
     if (Typing.nextSaid.length > 0 && Typing.shown.said.length === 0) {
       Typing.tell(Typing.nextSaid);
       Typing.nextSaid = '';
+    }
+    Typing.tellOrder();
+  }
+
+  // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now
+  // goes first, and it waits
+  private static tellOrder(): void {
+    const engine = Typing.plainField || Typing.client === undefined ? undefined : Typing.engine;
+    if (engine === undefined || Typing.shown.said.length > 0 || !Typing.idle()) {
+      return;
+    }
+    let due = false;
+    Typing.edit(() => {
+      due = engine.takeOrderNotice(Typing.learns());
+    });
+    if (due) {
+      Typing.say(ORDER_CHANGED, 0, ORDER_CHANGED_MS);
     }
   }
 
@@ -1669,6 +1688,7 @@ export class Typing {
     if (Typing.shown.im !== was) {
       TouchGuide.announce(nameOf(Typing.shown.im));
     }
+    Typing.tellOrder();
   }
   private static keepPrevious(): void {
     const now = Typing.methods.previous() ?? '';

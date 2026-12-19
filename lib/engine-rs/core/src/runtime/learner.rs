@@ -5,7 +5,7 @@
 //! since opening writes; the user's acts on it ([LearningControl]) and what its changes tell the user's words.
 
 use super::im;
-use super::settings::EngineSettings;
+use super::settings::{EngineSettings, STROKE_GROUP};
 use super::shelf::{TABLES, TableMethod};
 use crate::english::EnglishUser;
 use crate::learn::DayCounts;
@@ -16,8 +16,9 @@ use crate::learn::log::{self, LearnLog, LogOptions};
 use crate::learn::record::{LearnRecord, Mine, kinds};
 use crate::learn::state::OldOrder;
 use crate::learn::{Changes, Habits, LogHabits, Off};
-use crate::platform::{LogFile, UserFiles};
-use crate::store::{Executor, is_aside};
+use crate::platform::{self, LogFile, UserFiles};
+use crate::store::{Executor, delete_replaced, is_aside, replace_file};
+use crate::stroke::lookup::BLOCK_TABLE;
 use crate::text::{Text, u16s};
 use crate::user::{Entry, UserModel};
 use std::collections::HashSet;
@@ -59,17 +60,32 @@ pub struct Learner {
     /// Told once per record opened when learning first fails to reach disk (`unkept`).
     pub unkept: Option<Arc<dyn Fn() + Send + Sync>>,
     // None till the user's settings are told: moved by defaults, a 调频 left on would lose its firsts for good
-    old_order: Option<OldOrder>,
+    old_order: Option<OldSettings>,
+    // the input methods whose user is yet to be told their order changed, as [ORDER_NOTICE] has them; None till read
+    order_notice: Option<Vec<String>>,
 }
 
+/// 0.7.3's 调频: what the tables' old firsts move by, and the input methods it was off for, 笔画 too.
+pub struct OldSettings {
+    firsts: OldOrder,
+    off: Vec<&'static str>,
+}
+
+/// The input methods, a line each, whose order changed for their user with the upgrade from 0.7.3 and who was not told
+/// yet. This phone's alone, in no backup.
+const ORDER_NOTICE: &str = "learn.order-notice";
+
 /// 0.7.3's 调频 as [s] has it; None before the tables' settings are given, or while they are not the user's.
-pub fn old_order(s: &EngineSettings) -> Option<OldOrder> {
+pub fn old_order(s: &EngineSettings) -> Option<OldSettings> {
     if s.stand_in || !TABLES.iter().any(|m| s.tables.contains_key(m.group)) {
         return None;
     }
     let on = |m: &&TableMethod| s.tables.get(m.group).and_then(|t| t.order_by_use) == Some(true);
     let kept = TABLES.iter().filter(on).map(|m| (kind_of(m), (m.options)().no_sort_input_length + 1)).collect();
-    Some((TABLES.iter().map(kind_of).collect(), kept))
+    let firsts = (TABLES.iter().map(kind_of).collect(), kept);
+    let was_off = |group: &str| s.tables.get(group).and_then(|t| t.order_by_use) == Some(false);
+    let groups = TABLES.iter().map(|m| (m.im, m.group)).chain([(im::STROKE, STROKE_GROUP)]);
+    Some(OldSettings { firsts, off: groups.filter(|(_, g)| was_off(g)).map(|(im, _)| im).collect() })
 }
 
 fn kind_of(m: &TableMethod) -> Text {
@@ -98,26 +114,72 @@ impl Learner {
             on_open: None,
             unkept: None,
             old_order: None,
+            order_notice: None,
         }
     }
 
     /// 0.7.3's 调频 as the settings now have it: the record's old firsts move by it once both are there. One once known
     /// stays, whatever stand-ins come after. Whether it is known only now.
-    pub fn set_old_order(&mut self, order: Option<OldOrder>) -> bool {
+    pub fn set_old_order(&mut self, order: Option<OldSettings>) -> bool {
         let first = self.old_order.is_none() && order.is_some();
         if order.is_some() {
             self.old_order = order;
         }
-        if let (Some(log), Some(order)) = (&self.log, &self.old_order) {
-            locked(log).move_firsts(order);
+        if let Some(log) = &self.log {
+            self.upgraded(&mut locked(log));
         }
         first
+    }
+
+    // the record [log] of a 0.7.3 taken over, once and when the user's settings are known: whom to tell is written
+    // first, as the moved firsts are what says it was done
+    fn upgraded(&self, log: &mut LearnLog) {
+        let Some(order) = &self.old_order else { return };
+        if log.state().firsts_moved {
+            return;
+        }
+        let used = |im: &&&str| {
+            let name = if **im == im::STROKE { BLOCK_TABLE } else { im };
+            log.state().learned_under(&kinds::table(&u16s(name)))
+        };
+        let due: Vec<&str> = order.off.iter().filter(used).copied().collect();
+        if let Some(f) = self.files.as_ref().filter(|_| !due.is_empty()).map(|d| d.file(ORDER_NOTICE)) {
+            let written = replace_file(&*f, &*f.beside(".new"), |t| platform::write(t, due.join("\n").as_bytes()));
+            if let Err(e) = written {
+                (self.on_error)(e);
+            }
+        }
+        log.move_firsts(&order.firsts);
+    }
+
+    /// Whether the user of [im] is to be told now, this once, that its candidates follow their picks: it was used before
+    /// the upgrade from 0.7.3 with 调频 off, and their habits are on.
+    pub fn take_order_notice(&mut self, im: &str) -> bool {
+        let told_of = im == im::STROKE || im::is_table(im);
+        if !told_of || !self.use_habits || self.old_order.is_none() {
+            return false;
+        }
+        // the upgrade writes it as the record opens
+        self.log();
+        let Some(f) = self.files.as_ref().map(|d| d.file(ORDER_NOTICE)) else { return false };
+        let due = self.order_notice.get_or_insert_with(|| {
+            let bytes = if f.exists() { f.read().unwrap_or_default() } else { Vec::new() };
+            String::from_utf8_lossy(&bytes).lines().map(str::to_string).collect()
+        });
+        if !due.iter().any(|d| d == im) {
+            return false;
+        }
+        due.clear();
+        if let Err(e) = delete_replaced(&*f) {
+            (self.on_error)(e);
+        }
+        true
     }
 
     /// The tables' kinds, and what [set_old_order](Self::set_old_order) keeps of their old firsts: None where it is not
     /// known yet.
     pub fn old_order(&self) -> (Vec<Text>, Option<Vec<(Text, i32)>>) {
-        (TABLES.iter().map(kind_of).collect(), self.old_order.as_ref().map(|o| o.1.clone()))
+        (TABLES.iter().map(kind_of).collect(), self.old_order.as_ref().map(|o| o.firsts.1.clone()))
     }
 
     pub fn files(&self) -> Option<&Arc<dyn UserFiles>> {
@@ -165,9 +227,7 @@ impl Learner {
                 control.finish_drop();
             }
             l.open();
-            if let Some(order) = &self.old_order {
-                l.move_firsts(order);
-            }
+            self.upgraded(&mut l);
             l.listener = Some(self.recorder(None));
             control.attach(&mut l);
             if let Some(f) = self.on_open.as_mut() {

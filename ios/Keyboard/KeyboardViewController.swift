@@ -471,6 +471,7 @@ final class KeyboardViewController: UIInputViewController {
         showMethod()
         tell(started: false)
         UIAccessibility.post(notification: .announcement, argument: InputMethod.name(Typing.shared.im))
+        sayOrderChanged()
         return true
     }
 
@@ -661,6 +662,13 @@ final class KeyboardViewController: UIInputViewController {
         keys.layoutsChanged()
         panels.fieldStarted(password: t.password)
         tell(started: true)
+        sayOrderChanged()
+    }
+
+    /// Once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows).
+    private func sayOrderChanged() {
+        guard !keys.composing, Typing.shared.takeOrderNotice(learning: learning) else { return }
+        notices.say("候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。", lasts: 8)
     }
 
     private func reread() {

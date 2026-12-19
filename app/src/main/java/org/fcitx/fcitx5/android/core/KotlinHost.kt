@@ -348,6 +348,7 @@ class KotlinHost(
     override suspend fun isEmpty(): Boolean = onHost { isEmpty() }
     override suspend fun reset(drop: Boolean) = onHost { reset(drop) }
     override suspend fun dropPredictions() = onHost { dropPredictions() }
+    override suspend fun takeOrderNotice() = onHost { takeOrderNotice() }
     override suspend fun clearTyped(keyboard: (im: String) -> Any?) = onHost { clearTyped(keyboard) }
     override suspend fun retype(typing: Retyping, keyboard: Any?) = onHost { retype(typing, keyboard) }
     override suspend fun moveCursor(position: Int) = onHost { moveCursor(position) }

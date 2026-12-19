@@ -481,7 +481,7 @@
 ### TBL-103 [P1] 从 0.7.3 升级：开过调频的码表第一不变，关着的从码表顺序开始；记住的词成了你的词
 - **前提**：装着 v0.7.3 正式版。添加五笔，打开 **调频**；添加二笔，不开。两个里各找一个重码把第二个连着选两次；五笔里逐字打一个词，点提示条的 **记住**。
 - **操作**：覆盖装要测的这一版，打两个重码各看第一个；五笔的重码前面先打别的字再看一遍；改选五笔重码的另一个字一次，再看；在拼音里打记住的那个词；看五笔、二笔的设置页。把 v0.7.3 里存的整份备份恢复到一台新装的手机上，再看一遍。
-- **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
+- **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。第一次切到二笔时键盘上方出一次「候选现在会按前文和你的选择排……」，切到五笔没有，切走再回来、锁屏再开都不再出。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
 - **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
 
 ### TBL-104 [P1] 屏蔽一个词在拼音和码表里都算数，码表自带的也不再出现；单个的字只管这个编码
@@ -507,3 +507,9 @@
 - **操作**：逐字打「人」「乭」，按。；再逐字打「人」「乵」，按。。打 丿 分词 看候选，长按第一个看 **为什么排在这**。打「交」的前几笔 分词 「𬌗」的前几笔（一 乛 …）。逐字打「𬌗」「王」，再用分词打它们。
 - **预期**：「人乵」在「人乭」前面，都在词典的词前面；理由写「你打过的词，按每个字的笔顺认出来」，词库里的词写「词库自带的顺序」，你的词写「你的词」。「交𬌗」「𬌗王」都打得出。
 - **JVM**：Rust `twenty_words_the_same_strokes_start_list_the_last_typed_first`、`of_the_same_count_the_last_typed_is_first_then_the_users_own_then_the_dictionarys`、`a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part`，真数据 `StrokeInputUatTest.aWordWithACharacterOfTwoUnitsIsRecalledBySplit`（:lib:ime-eval:uatTest）；设备上不跑。
+
+### TBL-110 [P1] 从 0.7.3 升级：用过、没开调频的码表，第一次再用时提示一次候选怎么排；别人都不提示
+- **前提**：同 TBL-103（五笔开着调频、二笔没开，都用过）；另用笔画打过字、关掉了它的 **调频**。
+- **操作**：覆盖装要测的这一版。先在无痕窗口里切到二笔，再到普通框切到拼音、五笔、二笔，每次看键盘上方；停十秒，切走再切回二笔，再切到笔画；强行停止后再打开键盘看二笔。另在新装的手机上打开二笔、五笔各看一次。
+- **预期**：只在普通框里第一次切到二笔时出一次「候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。」，约 8 秒或按下一个键后收起；无痕窗口、拼音、五笔里不出，之后哪里都不再出（笔画也不出：说过一次就够）。新装的手机上从来不出。关着 **用我的输入习惯** 时不出，打开后第一次用才出。
+- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`，安卓 `OrderNoticeUatTest`；设备上同 TBL-103，发版时手动跑。
