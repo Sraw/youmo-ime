@@ -470,6 +470,7 @@ impl Desk {
 
     // words offered and learning, as the field and its program are
     fn told_field(&mut self) {
+        self.typist.set_terminal(self.in_terminal());
         self.typist.set_word_hints(!self.in_terminal() && !self.kind().address);
         let _ = self.typist.tell_field_kind(self.learns());
     }

@@ -557,6 +557,8 @@ pub struct Typist {
     pub(crate) wubi98: AtomicBool,
     // the field takes English suggestions ([Typist::set_word_hints])
     word_hints: bool,
+    // the field is a terminal's ([Typist::set_terminal])
+    terminal: bool,
     // there is text before the cursor, as told or committed ([Typist::field])
     wrote: bool,
     // the user directory asked for, while it could not be written when the engine opened
@@ -660,6 +662,7 @@ impl Typist {
             im: im::PINYIN.to_string(),
             wubi98: AtomicBool::new(false),
             word_hints: true,
+            terminal: false,
             wrote: false,
             waiting,
             cleared: None,
@@ -861,7 +864,9 @@ impl Typist {
     // the field as the host knows it: [learning] false a sensitive one, English suggestions by [word_hints]
     fn capabilities(&mut self, learning: bool) -> Result<(), String> {
         let sensitive = if learning { 0 } else { Capability::SENSITIVE };
-        let flags = sensitive | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK };
+        let flags = sensitive
+            | if self.word_hints { 0 } else { Capability::NO_SPELL_CHECK }
+            | if self.terminal { Capability::TERMINAL } else { 0 };
         if flags != self.flags {
             let told = self.host.set_capabilities(self.time(), flags);
             self.told([told])?;
@@ -874,6 +879,11 @@ impl Typist {
     /// `english_field`). Without them English's keys type themselves.
     pub fn set_word_hints(&mut self, on: bool) {
         self.word_hints = on;
+    }
+
+    /// Whether the field is a terminal's: half-width marks, as Android's terminals have them.
+    pub fn set_terminal(&mut self, on: bool) {
+        self.terminal = on;
     }
 
     /// The field's kind told now, not at the next key: [Typist::would_take] reads it.

@@ -1421,6 +1421,19 @@ fn an_arrow_puts_in_the_english_typed_and_moves_no_highlight() {
 }
 
 #[test]
+fn a_terminals_marks_are_half_width_and_another_programs_are_not() {
+    let mut r = Room::new("terminal-marks");
+    r.shown(1, told(1, false, false));
+    assert_eq!(r.press(1, ',' as i32, 0, false).commit, "，");
+    r.desk.told_program(1, r"C:\Program Files\WindowsApps\Microsoft.WindowsTerminal_1.21\WindowsTerminal.exe");
+    let typed = r.typed(1, "ni");
+    let mark = r.press(1, '.' as i32, 0, false);
+    assert!(typed.taken && mark.commit.chars().count() > 1 && mark.commit.ends_with('.'), "{mark:?}");
+    let bare = r.press(1, ',' as i32, 0, false);
+    assert!(bare.commit == "," || (!bare.taken && bare.commit.is_empty()), "{bare:?}");
+}
+
+#[test]
 fn nothing_is_learned_in_a_terminal() {
     let mut r = Room::new("terminal-learns");
     r.shown(1, told(1, false, false));
