@@ -4884,10 +4884,35 @@ def st381(d):
     return "11 个分类顺序同安卓，进去标题对，标题栏返回和系统返回都回到首页"
 
 
+def _system_dark(d, on):
+    """the system's own dark mode turned by its 设置's 显示和亮度 page, as a user does (no shell command turns it); whether
+    the choice was there"""
+    d.hdc.sh("aa start -b com.huawei.hmos.settings -a com.huawei.hmos.settings.MainAbility -U display_settings")
+    time.sleep(2.5)
+    want = ("深色", "Dark") if on else ("浅色", "Light")
+    stack, hit = [d.hdc.layout()], None
+    while stack and not hit:
+        n = stack.pop()
+        a = n.get("attributes", {})
+        # the choice's whole card ("Dark, tab_unlock"): a tap on its caption alone does nothing
+        if str(a.get("text", "")).split(",")[0] in want and str(a.get("clickable")).lower() == "true" and a.get("bounds"):
+            hit = a["bounds"]
+        stack.extend(n.get("children", []))
+    if hit:
+        x, y = _middle(hit)
+        d.hdc.sh(f"uitest uiInput click {x} {y}")
+        time.sleep(1.5)
+    d.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_BUNDLE}")
+    time.sleep(1.5)
+    return hit is not None
+
+
 @case("ST-382", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的深色模式")
 def st382(d):
     d._home()
     d.look(dark="on")
+    # the keyboard follows the system's colours, not the app's: the system's dark mode too
+    system = _system_dark(d, True)
     try:
         d._back_home()
         shades = {"首页": _shade(d.shot("full", "深色：首页"))}
@@ -4902,8 +4927,15 @@ def st382(d):
         d.open_field("text")
         time.sleep(2)
         d.shot("full", "深色：首页上的键盘")
+        im = d.shot("full", "深色：系统也是深色，键盘是暗的")
+        # the screen's lowest quarter: the keys
+        keyboard = _shade(im.crop((0, im.height * 3 // 4, im.width, im.height)))
     finally:
         d.look(dark="system")
+        if system:
+            _system_dark(d, False)
+    check(system, "没能把系统换成深色（设置的「显示和亮度」页上没找到「深色」）")
+    shades["键盘"] = keyboard
     light = [k for k, v in shades.items() if v > 100]
     check(not light, f"深色模式下这几页还是亮的：{light}（{shades}）")
     return "，".join(f"{k} {v}" for k, v in shades.items())
@@ -4950,11 +4982,20 @@ def st383(d):
 @case("ST-384", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的词库各页")
 def st384(d):
     d._home()
+    # the lists are the keyboard's answer to a page that asked, at the next field it starts on: before, a page says
+    # only to type something first
+    d.app_page("words-added")
+    time.sleep(1)
+    d._back_home()
+    d.open_field("text")
+    time.sleep(3)
     found = {}
     for row, empty in (("words-added", "words-empty"), ("items-pins", "items-empty"), ("custom-phrases", "phrases-empty"),
                        ("common-words", "common-empty"), ("words-english", "english-empty")):
         d.app_page(row)
-        time.sleep(1)
+        end = time.time() + 6
+        while d._node(empty) is None and time.time() < end:
+            time.sleep(0.5)
         found[row] = d._node(empty) is not None
         d.shot("full", f"新装：{_title(d)} 是空的，说明这里放什么、怎么加")
     check(all(found.values()), f"没有空状态说明的页：{[r for r, ok in found.items() if not ok]}")
@@ -5092,23 +5133,30 @@ def st391(d):
         time.sleep(2.5)
         layout = d.hdc.layout()
         texts = _layout_texts(layout)
-        d.shot("full", "点了「去系统设置」：系统设置的「系统」页，列着输入法")
+        d.shot("full", "点了「去系统设置」：系统设置的「输入法」页，列着幽默输入法")
         d.hdc.sh("uitest uiInput keyEvent Back")
         time.sleep(1)
     finally:
         d.hdc.sh(f"ime -e {HARMONY_BUNDLE} -f; ime -s {HARMONY_BUNDLE}")
     check(button, "输入法关着，首页没有「去系统设置」")
-    # the system has no uri of the input methods' page: its 系统 page, which lists them (an emulator may be in English)
-    check(any(t in texts for t in ("输入法", "Input methods")), f"打开的页上没有「输入法」一行：{texts[:12]}")
+    # its 输入法 page itself (set_input), not 系统's list of pages (an emulator may be in English)
+    check(any(t in texts for t in ("输入法", "Input methods")), f"打开的页不是「输入法」：{texts[:12]}")
+    check(not any(t in texts for t in ("语言和地区", "Language & region", "日期和时间", "Date & time")),
+          f"打开的是「系统」页，不是「输入法」页：{texts[:12]}")
+    check(any("幽默" in t or "Youmo" in t for t in texts), f"「输入法」页上没列幽默输入法：{texts[:12]}")
     return f"打开的页：{[t for t in texts if t][:6]}"
 
 
 @case("ST-388", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的语音界面")
 def st388(d):
     d._home()
+    # B0's reset takes the voice pack and the microphone's grant away: without them the case shows nothing of its own
+    d._scroll_to("voice-pack-state")
     state = d._text("voice-pack-state", "读语音包状态")
-    if "还没有" in state or "读不了" in state:
-        raise Blocked(f"这台的语音包：{state}")
+    if not state or "还没有" in state or "读不了" in state:
+        raise Blocked(f"这台的语音包：{state or '首页上没有语音包那一行'}（基线清掉了：手工导入、允许麦克风后照做）")
+    if d._node("voice-microphone") is not None:
+        raise Blocked("麦克风没授权（基线清掉了：首页允许后照做）")
     d.open_field("text")
     time.sleep(1.5)
     d.bar("voice")

@@ -109,7 +109,7 @@ struct InputMethodsPage {
     }
     .width('100%')
     .height('100%')
-    .padding({ bottom: INSETS.bottom })
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

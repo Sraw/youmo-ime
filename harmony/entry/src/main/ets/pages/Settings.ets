@@ -45,8 +45,10 @@ const TAG = 'youmo';
 // characters past which an option's choice no longer fits beside its title
 const LONG_CHOICE = 8;
 
-function longChoices(choices: string[][]): boolean {
-  return choices.some((c: string[]) => c[1].length > LONG_CHOICE);
+// scale: the system's text size over standard; larger text widens a choice and its title's lines alike, so the bar falls
+// with its square (at 1.45 a choice of four characters left its summary five characters a line)
+function longChoices(choices: string[][], scale: number): boolean {
+  return choices.some((c: string[]) => c[1].length > LONG_CHOICE / (scale * scale));
 }
 // Android's im_not_for over the two zhuyin keyboards
 const NOT_ZHUYIN = '。不适用：注音九键、注音全键盘。';
@@ -603,10 +605,15 @@ struct SettingsPage {
     this.pickRow(r, choices, value, (i: number) => this.put(key, choices[i][0]), `settings-${key}`, offered)
   }
 
+  private textScale(): number {
+    const ui = this.getUIContext();
+    return ui.fp2px(1) / Math.max(1, ui.vp2px(1));
+  }
+
   // a title and its choice beside it, or under it where a choice is long (as optionRow)
   @Builder
   pickRow(r: RowText, choices: string[][], value: string, pick: (i: number) => void, id: string, offered: boolean) {
-    if (longChoices(choices)) {
+    if (longChoices(choices, this.textScale())) {
       Column({ space: 6 }) {
         Row() {
           this.row({ title: r.title, summary: r.summary })
@@ -686,7 +693,7 @@ struct SettingsPage {
   optionRow(r: RowText, o: EngineOption, choices: string[][], value: string) {
     // a choice as long as a sentence (性能档位's) beside the title squeezes it into a column a character wide: it goes
     // under the title then, as Android's list preference says its choice under the title
-    if (longChoices(choices)) {
+    if (longChoices(choices, this.textScale())) {
       Column({ space: 6 }) {
         Row() {
           this.row({ title: r.title, summary: r.summary })
@@ -860,12 +867,13 @@ struct SettingsPage {
         .width('100%')
         .height('100%')
         .align(Alignment.Top)
-        .padding({ top: INSETS.top, left: INSETS.left, right: INSETS.right })
+        .padding({ top: INSETS.top })
         .backgroundColor($r('sys.color.background_primary'))
       }
     }
     .width('100%')
     .height('100%')
+    .padding({ left: INSETS.left, right: INSETS.right })
     .backgroundColor(PAGE)
   }
 
@@ -1058,16 +1066,8 @@ struct SettingsPage {
 
     this.section('手写')
     Column() {
-      Row() {
-        this.row({ title: '停笔多久算写完一个字', summary: '停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长' })
-        Select(PAUSES.map((p: string[]) => { const o: SelectOption = { value: p[1] }; return o; }))
-          .selected(this.s.pause)
-          .value(PAUSES[this.s.pause][1])
-          .onSelect((i: number) => this.put(HANDWRITING_PAUSE, PAUSES[i][0]))
-          .id('settings-pause')
-      }
-      .width('100%')
-      .padding({ top: 8, bottom: 8 })
+      this.pickRow({ title: '停笔多久算写完一个字', summary: '停笔超过这个时间，就算写完一个字、开始写下一个：写得快可以调短；写一个字中间常停顿的，调长' },
+        PAUSES, PAUSES[this.s.pause][0], (i: number) => this.put(HANDWRITING_PAUSE, PAUSES[i][0]), 'settings-pause', true)
     }
     .attributeModifier(CARD)
 

@@ -1,7 +1,7 @@
 // The app's home page: whether the keyboard is on and in use, the way to the system's settings, the two packs, a field to
 // try it in, and the way to 设置.
 import { common, Want } from '@kit.AbilityKit';
-import { promptAction } from '@kit.ArkUI';
+import { KeyboardAvoidMode, promptAction } from '@kit.ArkUI';
 import { inputMethod } from '@kit.IMEKit';
 import BuildProfile from 'BuildProfile';
 import { fileIo, picker, statfs } from '@kit.CoreFileKit';
@@ -20,10 +20,9 @@ import { BLUE, CARD, Chevron, GREY, INSETS, MAX_WIDTH, OK, PAGE, RED, TEXT } fro
 
 // the 123 share every release's packs are put in (the app is offline: the browser downloads them)
 const PACKS_DOWNLOAD = 'https://4007097880.share.123pan.cn/123pan/Vmwowh-FpFth?pwd=PUiB#';
-// the system's 设置 app, and its 系统 page, where 输入法 is: it has no uri of the input methods' page itself, and one it
-// does not know opens an empty page
+// the system's 设置 app on its 输入法 page; a uri it does not know opens an empty page and no error
 const SYSTEM_SETTINGS = 'com.huawei.hmos.settings';
-const SYSTEM_PAGE = 'system_and_updates';
+const SYSTEM_PAGE = 'set_input';
 // the picker opens here: the browser puts the packs it downloads in Download
 const DOWNLOADS = 'file://docs/storage/Users/currentUser/Download';
 
@@ -106,6 +105,10 @@ struct Index {
       });
   }
 
+  onPageHide(): void {
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
+  }
+
   aboutToDisappear(): void {
     try {
       inputMethod.getSetting().off('imeChange', this.imeChanged);
@@ -115,6 +118,8 @@ struct Index {
   }
 
   onPageShow(): void {
+    // shrunk over the keyboard, not pushed up: pushed, the title went under the status bar
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     this.look();
     this.lookReady();
   }
@@ -140,7 +145,7 @@ struct Index {
     const want: Want = { bundleName: SYSTEM_SETTINGS, abilityName: 'com.huawei.hmos.settings.MainAbility', uri: SYSTEM_PAGE };
     this.context().startAbility(want).then(() => {
       this.getUIContext().getPromptAction().showToast({
-        message: '在「系统」里点「输入法」，打开幽默输入法', showMode: promptAction.ToastShowMode.TOP_MOST
+        message: '在这里打开幽默输入法', showMode: promptAction.ToastShowMode.TOP_MOST
       });
     }).catch((e: Error) => {
       hilog.warn(0x5970, 'youmo', 'system settings: %{public}s', e.message);
@@ -536,104 +541,110 @@ struct Index {
   }
 
   build() {
-    Scroll() {
-      Column() {
-        Row({ space: 14 }) {
-          Image($r('app.media.app_icon')).width(52).height(52).borderRadius(14).accessibilityLevel('no')
-          Column({ space: 2 }) {
-            Text('幽默输入法').fontSize(24).fontWeight(FontWeight.Bold).fontColor(TEXT)
-            Text('拼音、双拼、五笔等码表、笔画、英文和语音输入').fontSize(13).fontColor(GREY)
-          }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
-          Button({ type: ButtonType.Circle }) {
-            SymbolGlyph($r('sys.symbol.gearshape')).fontSize(22).fontColor([TEXT])
-          }
-          .width(44)
-          .height(44)
-          .backgroundColor($r('sys.color.comp_background_tertiary'))
-          .accessibilityText('设置')
-          .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
-          .id('open-settings')
-        }
-        .width('100%')
-        .padding({ left: 4, top: 16, bottom: 4 })
-
-        Text(this.ready === Ready.CURRENT && this.packOk ? '已经可以用了' : '开始使用')
-          .fontSize(14).fontColor(GREY).fontWeight(FontWeight.Medium).margin({ left: 16, top: 20, bottom: 8 })
-        this.steps()
-
-        this.section('试一试')
-        Column({ space: 8 }) {
-          if (BuildProfile.UAT) {
-            // what an app is told the field holds: not a word that is only its preview text. Above the
-            // field: below it the keyboard covers it
-            Row() {
-              Text('App 收到：').fontSize(14).fontColor(GREY)
-              Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
-            }
-          }
-          TextArea({ placeholder: '在这里打几个字试试' })
-            .height(88)
-            .backgroundColor($r('sys.color.comp_background_tertiary'))
-            .id('try-lines')
-            .onChange((value: string) => {
-              this.told = value;
-            })
-          if (BuildProfile.UAT) {
-            // the fields whose keys type themselves, for uat.py
-            TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
-            TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
-            TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
-          }
-        }
-        .attributeModifier(CARD)
-        .padding(12)
-
-        this.section('资源包')
-        Column({ space: 10 }) {
-          this.pack()
-          Divider().color($r('sys.color.comp_divider')).margin({ top: 4, bottom: 4 })
-          this.voice()
-        }
-        .attributeModifier(CARD)
-        .padding(16)
-
+    Column() {
+      Scroll() {
         Column() {
           Row({ space: 14 }) {
-            Stack() {
-              SymbolGlyph($r('sys.symbol.gearshape')).fontSize(18).fontColor([Color.White])
-            }
-            .width(32)
-            .height(32)
-            .borderRadius(9)
-            .backgroundColor('#0A59F7')
-            .accessibilityLevel('no')
+            Image($r('app.media.app_icon')).width(52).height(52).borderRadius(14).accessibilityLevel('no')
             Column({ space: 2 }) {
-              Text('设置').fontSize(16).fontColor(TEXT)
-              Text('输入法、词库、外观、按键、语音、备份……').fontSize(13).fontColor(GREY)
+              Text('幽默输入法').fontSize(24).fontWeight(FontWeight.Bold).fontColor(TEXT)
+              Text('拼音、双拼、五笔等码表、笔画、英文和语音输入').fontSize(13).fontColor(GREY)
             }
             .alignItems(HorizontalAlign.Start)
             .layoutWeight(1)
-            Chevron()
+            Button({ type: ButtonType.Circle }) {
+              SymbolGlyph($r('sys.symbol.gearshape')).fontSize(22).fontColor([TEXT])
+            }
+            .width(44)
+            .height(44)
+            .backgroundColor($r('sys.color.comp_background_tertiary'))
+            .accessibilityText('设置')
+            .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+            .id('open-settings')
           }
           .width('100%')
-          .constraintSize({ minHeight: 64 })
-          .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
-          .id('home-settings')
+          .padding({ left: 4, top: 16, bottom: 4 })
+
+          Text(this.ready === Ready.CURRENT && this.packOk ? '已经可以用了' : '开始使用')
+            .fontSize(14).fontColor(GREY).fontWeight(FontWeight.Medium).margin({ left: 16, top: 20, bottom: 8 })
+          this.steps()
+
+          this.section('试一试')
+          Column({ space: 8 }) {
+            if (BuildProfile.UAT) {
+              // what an app is told the field holds: not a word that is only its preview text. Above the
+              // field: below it the keyboard covers it
+              Row() {
+                Text('App 收到：').fontSize(14).fontColor(GREY)
+                Text(this.told).fontSize(14).fontColor(GREY).id('try-told')
+              }
+            }
+            TextArea({ placeholder: '在这里打几个字试试' })
+              .height(88)
+              .backgroundColor($r('sys.color.comp_background_tertiary'))
+              .id('try-lines')
+              .onChange((value: string) => {
+                this.told = value;
+              })
+            if (BuildProfile.UAT) {
+              // the fields whose keys type themselves, for uat.py
+              TextInput({ placeholder: '邮箱：字母和 . 原样' }).type(InputType.Email).id('try-email')
+              TextInput({ placeholder: '网址' }).type(InputType.URL).id('try-url')
+              TextInput({ placeholder: '数字' }).type(InputType.Number).id('try-number')
+            }
+          }
+          .attributeModifier(CARD)
+          .padding(12)
+
+          this.section('资源包')
+          Column({ space: 10 }) {
+            this.pack()
+            Divider().color($r('sys.color.comp_divider')).margin({ top: 4, bottom: 4 })
+            this.voice()
+          }
+          .attributeModifier(CARD)
+          .padding(16)
+
+          Column() {
+            Row({ space: 14 }) {
+              Stack() {
+                SymbolGlyph($r('sys.symbol.gearshape')).fontSize(18).fontColor([Color.White])
+              }
+              .width(32)
+              .height(32)
+              .borderRadius(9)
+              .backgroundColor('#0A59F7')
+              .accessibilityLevel('no')
+              Column({ space: 2 }) {
+                Text('设置').fontSize(16).fontColor(TEXT)
+                Text('输入法、词库、外观、按键、语音、备份……').fontSize(13).fontColor(GREY)
+              }
+              .alignItems(HorizontalAlign.Start)
+              .layoutWeight(1)
+              Chevron()
+            }
+            .width('100%')
+            .constraintSize({ minHeight: 64 })
+            .onClick(() => this.getUIContext().getRouter().pushUrl({ url: 'pages/Settings' }))
+            .id('home-settings')
+          }
+          .attributeModifier(CARD)
+          .margin({ top: 20 })
         }
-        .attributeModifier(CARD)
-        .margin({ top: 20 })
+        .padding({ left: 16, right: 16, bottom: 24 + INSETS.bottom })
+        .width('100%')
+        .constraintSize({ maxWidth: MAX_WIDTH })
+        .alignItems(HorizontalAlign.Start)
       }
-      .padding({ left: 16, right: 16, top: INSETS.top, bottom: 24 + INSETS.bottom })
       .width('100%')
-      .constraintSize({ maxWidth: MAX_WIDTH })
-      .alignItems(HorizontalAlign.Start)
+      .layoutWeight(1)
+      .align(Alignment.Top)
+      .edgeEffect(EdgeEffect.Spring)
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
-    .edgeEffect(EdgeEffect.Spring)
+    // the scroll ends under the status bar, not behind it; clear of a cutout turned to a side
+    .padding({ top: INSETS.top, left: INSETS.left, right: INSETS.right })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor(PAGE)
   }
