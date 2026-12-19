@@ -14,6 +14,7 @@ mod gb2312;
 pub mod habit_ranker;
 pub mod habits;
 pub mod imported;
+pub mod kept;
 pub mod keyed_rows;
 pub mod last_word;
 pub mod log;

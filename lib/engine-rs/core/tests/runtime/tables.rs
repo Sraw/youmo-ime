@@ -11,6 +11,7 @@ use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
+use youmo_engine::learn::records::{FORMAT, SnapshotWriter};
 use youmo_engine::learn::{LearnRecord, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::im::{CANGJIE, ENGLISH, WUBI98, ZHUYIN_NINE};
@@ -728,4 +729,76 @@ fn a_run_typed_where_nothing_is_learned_is_not_learned_from_in_the_field_after()
 #[test]
 fn a_word_learned_from_a_run_is_taken_back_with_its_last_character() {
     assert!(!run_learned_then(true, true, true).0);
+}
+
+/// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
+fn cleared_by_073(disk: &Disk) {
+    let mut out = FORMAT.header();
+    disk.earlier(|l| {
+        let (mut sink, kinds) = (|b: Vec<u8>| out.extend(b), std::collections::HashMap::new());
+        let mut writer = SnapshotWriter::new(&mut sink, &kinds);
+        for r in l.state().snapshot(0) {
+            if !matches!(r, LearnRecord::FirstsMovedRow | LearnRecord::BuriedRow { .. }) {
+                writer.write(&r);
+            }
+        }
+    });
+    // written past this build's log: 0.7.3 leaves the files beside it as they are
+    std::fs::write(disk.dir.join(log::FILE), out).unwrap();
+}
+
+#[test]
+fn the_firsts_move_once_though_0_7_3_cleared_the_mark_away() {
+    let world = || {
+        let mut w = fcu_world();
+        w.put_table(
+            "wbx.data",
+            wubi(&[("fcu", "去"), ("fcu", "云"), ("b", "了"), ("b", "子"), ("abc", "甲"), ("abc", "乙")]),
+        );
+        w
+    };
+    let disk = Disk::new();
+    world().on(disk.files()).run(|e| {
+        learned_as_of_old(e);
+        e.set_settings(order_by_use(true));
+        // learned with no word before after the move: first there alone
+        for _ in 0..2 {
+            picked_after(e, "", "abc", "乙");
+        }
+    });
+    cleared_by_073(&disk);
+    world().on(disk.files()).run(|e| {
+        e.set_settings(order_by_use(true));
+        assert_eq!((first_after(e, "", "abc"), first_after(e, "要", "abc")), ("乙".into(), "甲".into()));
+        assert_eq!(first_after(e, "要", "fcu"), "云");
+    });
+}
+
+#[test]
+fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
+    let disk = Disk::new();
+    disk.earlier(|l| l.forget(&u16s("山水")));
+    cleared_by_073(&disk);
+    let mut w =
+        World::of(Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水")]));
+    w.on(disk.files()).run(|e| {
+        e.keys(WUBI, "mmmm");
+        e.keys(WUBI, "iiii");
+        e.reset(WUBI);
+        assert!(!e.words(UserWordKind::Learned).contains(&"山水".to_string()));
+    });
+}
+
+#[test]
+fn a_clear_of_everything_takes_the_words_deleted_beside_the_record_too() {
+    let disk = Disk::new();
+    let kept = disk.dir.join(format!("{}.kept", log::FILE));
+    disk.earlier(|l| l.forget(&u16s("山水")));
+    assert!(std::fs::read_to_string(&kept).unwrap().contains("山水"));
+    World::new().on(disk.files()).run(|e| {
+        let r = e.apply(None, &LearningOp::ClearLearned(true));
+        assert!(matches!(r, LearningResult::Cleared(_)), "{r:?}");
+    });
+    assert!(!kept.exists());
 }

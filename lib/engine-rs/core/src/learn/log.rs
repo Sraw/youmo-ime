@@ -4,6 +4,7 @@
 use super::clock::{self, LearnClock};
 use super::control::log_rewrites;
 use super::habit_ranker;
+use super::kept::{self, KeptStore};
 use super::record::{Before, Code, Commit, EnCommit, LearnRecord, Mine, Row, Take, Words};
 use super::records::{ABSORBED_ROWS, FORMAT, Reader, SnapshotWriter, try_encode};
 use super::staged::{self, StagedStore};
@@ -101,12 +102,14 @@ pub struct LearnLog {
     /// While set, what the disk refuses is not done in memory either: a deletion that would come back.
     pub only_kept: bool,
     staged: StagedStore,
+    kept: KeptStore,
 }
 
 impl LearnLog {
     pub fn new(file: Option<Arc<dyn LogFile>>, clock: Arc<dyn LearnClock>, options: LogOptions) -> Self {
         LearnLog {
             staged: StagedStore::new(file.as_ref().map(|f| f.beside(staged::SUFFIX))),
+            kept: KeptStore::new(file.as_ref().map(|f| f.beside(kept::SUFFIX))),
             file,
             clock,
             on_error: options.on_error,
@@ -159,6 +162,8 @@ impl LearnLog {
         {
             s.compact_soon();
         }
+        self.kept.give_back(&mut self.state);
+        self.kept.keep(&self.state);
         self.state.take_changes();
     }
 
@@ -511,6 +516,7 @@ impl LearnLog {
         // a word some table still keeps the old way goes from there too
         let older = self.state.table_words.keys().any(|k| k.2 == text);
         self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older });
+        self.kept.keep(&self.state);
     }
 
     /// Forgets only the whole phrase [text]'s count.
@@ -603,6 +609,7 @@ impl LearnLog {
         }
         let (tables, kept) = order.clone();
         self.event(|minute, _| LearnRecord::FirstsMoved { minute, tables, kept });
+        self.kept.keep(&self.state);
     }
 
     /// 0.7.3's table words with a reading [reading_of] gives made the user's, once each.
@@ -739,6 +746,7 @@ impl LearnLog {
         let Some(bytes) = bytes else { return Ok(false) };
         self.rewritten();
         self.read(&bytes, true);
+        self.kept.keep(&self.state);
         Ok(true)
     }
 
@@ -760,6 +768,7 @@ impl LearnLog {
         // written: what was read of it before is gone, whatever rereading does
         self.rewritten();
         self.read(&bytes, end_undo);
+        self.kept.keep(&self.state);
         Ok(true)
     }
 

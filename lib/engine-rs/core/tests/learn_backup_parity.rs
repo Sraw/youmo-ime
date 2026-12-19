@@ -272,7 +272,7 @@ fn tree(dir: &Path) -> String {
     names.sort();
     let shown: Vec<String> = names
         .into_iter()
-        .filter(|n| n != "learn.log" && n != backups::BEFORE_RESTORE_STASHES)
+        .filter(|n| n != "learn.log" && n != "learn.log.kept" && n != backups::BEFORE_RESTORE_STASHES)
         .map(|n| {
             let f = dir.join(&n);
             if f.is_dir() {
