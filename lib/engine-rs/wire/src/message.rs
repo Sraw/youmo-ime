@@ -22,7 +22,8 @@ pub struct Field {
     pub secret: bool,
     /// Typed in as any, and nothing is learned of it.
     pub private: bool,
-    /// A web address's, an email's or a number's: English offers no words, so a digit goes in as itself.
+    /// A web address's, a search box's (a browser's address bar is one), an email's or a number's: English offers no
+    /// words, so a digit goes in as itself.
     pub address: bool,
 }
 

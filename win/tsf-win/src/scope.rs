@@ -9,9 +9,9 @@ use windows::Win32::Foundation::E_FAIL;
 use windows::Win32::System::Com::CoTaskMemFree;
 use windows::Win32::UI::TextServices::{
     GUID_PROP_INPUTSCOPE, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET, IS_DIGITS, IS_EMAIL_SMTPEMAILADDRESS,
-    IS_EMAIL_USERNAME, IS_LOGINNAME, IS_NUMBER, IS_NUMERIC_PASSWORD, IS_NUMERIC_PIN, IS_PASSWORD, IS_PRIVATE, IS_URL,
-    ITfContext, ITfInputScope, ITfRange, InputScope, TF_CONTEXT_EDIT_CONTEXT_FLAGS, TF_DEFAULT_SELECTION,
-    TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_SYNC, TF_SELECTION,
+    IS_EMAIL_USERNAME, IS_LOGINNAME, IS_NUMBER, IS_NUMERIC_PASSWORD, IS_NUMERIC_PIN, IS_PASSWORD, IS_PRIVATE,
+    IS_SEARCH, IS_URL, ITfContext, ITfInputScope, ITfRange, InputScope, TF_CONTEXT_EDIT_CONTEXT_FLAGS,
+    TF_DEFAULT_SELECTION, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_SYNC, TF_SELECTION,
 };
 use windows::core::{IUnknown, Interface, Result};
 use youmo_wire::message::Field;
@@ -19,9 +19,11 @@ use youmo_wire::message::Field;
 const SECRET: [InputScope; 5] =
     [IS_PASSWORD, IS_NUMERIC_PASSWORD, IS_NUMERIC_PIN, IS_ALPHANUMERIC_PIN, IS_ALPHANUMERIC_PIN_SET];
 
-// where a digit is part of what is typed, never a pick
-const ADDRESS: [InputScope; 6] =
-    [IS_URL, IS_EMAIL_SMTPEMAILADDRESS, IS_EMAIL_USERNAME, IS_LOGINNAME, IS_NUMBER, IS_DIGITS];
+// where a digit is part of what is typed, never a pick. A search box is one: Edge's and Chrome's address bar says
+// IS_SEARCH, not IS_URL, to an input method of Chinese, Japanese or Korean, and their own list of what may follow is
+// there under the field, where ours would cover it
+const ADDRESS: [InputScope; 7] =
+    [IS_URL, IS_SEARCH, IS_EMAIL_SMTPEMAILADDRESS, IS_EMAIL_USERNAME, IS_LOGINNAME, IS_NUMBER, IS_DIGITS];
 
 pub enum Read {
     Is(Field),

@@ -1652,3 +1652,14 @@ fn nothing_made_here_is_an_invalid_argument() {
     let refused = unsafe { tip.Activate(None, 0) };
     assert_eq!(refused.unwrap_err().code(), E_INVALIDARG);
 }
+
+#[test]
+fn a_search_box_is_told_as_an_address_field() {
+    // Edge's address bar, where the input method is Chinese: IS_SEARCH, and English's digits typed there must go in
+    for (scope, address) in [(IS_SEARCH, true), (IS_URL, true), (IS_DEFAULT, false)] {
+        let p = Program::new();
+        *p.field.scopes.borrow_mut() = vec![scope];
+        p.service.focus(Some(&p.context), true);
+        assert_eq!(p.engine.fields().last().unwrap().1.address, address, "{}", scope.0);
+    }
+}
