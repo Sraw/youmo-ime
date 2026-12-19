@@ -923,6 +923,7 @@
     <string name="handwriting_retired_moved">. Pinyin took its place in your input methods</string>
     <string name="handwriting_retired_traditional">. What you write now follows the simplified/traditional setting of the input method you write in</string>
     <string name="key_handwriting_retired">Handwriting on keys is now the toolbar\'s handwriting button; drawing on keys is set to off</string>
+    <string name="order_changed">Candidates now follow the words before and your picks. To keep one first, hold it and choose “Pin first”.</string>
     <string name="shuangpin_scheme_retired">The %1$s Shuangpin scheme is no longer offered. Switched to Xiaohe; change it in Shuangpin settings.</string>
     <string name="status_keyboard">Keyboard</string>
     <string name="learning_kind_shuangpin_keys18">Shuangpin, 18 keys</string>

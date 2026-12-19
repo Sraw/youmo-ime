@@ -1091,6 +1091,16 @@ impl Typist {
         self.told([dropped])
     }
 
+    /// Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
+    /// upgrade from 0.7.3 ([HostCore::take_order_notice]): asked as a keyboard shows or its input method changes.
+    pub fn take_order_notice(&mut self, learning: bool) -> Result<bool, String> {
+        self.capabilities(learning)?;
+        let taken = self.host.take_order_notice(self.time()).map_err(|e| describe(&e))?;
+        let due = taken.answer;
+        self.told([Ok(taken)])?;
+        Ok(due)
+    }
+
     /// 清除 of what is typed; whether [Typist::retype] can type it again.
     pub fn clear_typed(&mut self, learning: bool) -> Result<(Reply, bool), String> {
         self.capabilities(learning)?;

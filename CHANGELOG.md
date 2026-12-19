@@ -17,7 +17,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
-- 升级前在码表里记住的词都成了你的词，拼音里也能打；开着 **调频** 的码表，原来排第一的照旧第一，直到你改选别的。旧版本的备份照常恢复。
+- 升级前在码表里记住的词都成了你的词，拼音里也能打；开着 **调频** 的码表，原来排第一的照旧第一，直到你改选别的；没开 **调频** 的，升级后第一次用这个码表（或关过调频的笔画）时键盘上方提示一次候选现在怎么排。旧版本的备份照常恢复。
 - 学到的词也会占原本打满码就自动上屏的编码：这个编码从此要按空格、选字或接着打下一个码才上屏。
 - **屏蔽** 一个词（两个字以上）在拼音、码表、笔画里都算数，码表自带的词也不再出现；单个的字照旧只管当时的编码或笔画。笔画里 **删除**、**屏蔽** 的词换一种打法也不再出来。有几个读音的词（「大夫」）每个读音一起屏蔽，撤销时一起恢复。以前在码表里按编码屏蔽过的照旧只管那个编码。
 - 笔画里没用 **分词**、一个字一个字打出来的新词，之后用分词也打得出：打过「甜王来了」，再打 `丿一'一` 就有「甜王」，每个字打几笔都行。它排在词典的前五个后面，只在笔画里；用分词选一次才成你的词，以后排最前；30 个打字日不用就忘。
@@ -30,10 +30,10 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
-- Words a table remembered before the upgrade are yours everywhere now, pinyin included; a table that had **调频** on keeps its old first candidates until you pick others. Older backups restore as before.
+- Words a table remembered before the upgrade are yours everywhere now, pinyin included; a table that had **调频** on keeps its old first candidates until you pick others; one that had it off (and strokes, where you had turned it off) says once above the keyboard, as you first use it, how candidates are ordered now. Older backups restore as before.
 - A learned word may take a code that used to commit itself when complete; that code then waits for space, a pick or the next code.
-- **Blocking a word** (two characters or more) now holds in pinyin, the tables and strokes alike, a table's own words included; a single character is still blocked only under the code or strokes typed. A word deleted or blocked in strokes no longer comes back when spelled with other strokes. Blocks made under one code before the upgrade stay as they were.
-- New words typed in strokes a character at a time, without 分词, can be recalled with it afterwards: after typing 甜王来了, `丿一'一` gives 甜王 first, however many strokes each character gets. They stay in strokes only, become your words once picked with 分词, and are forgotten after 30 typing days unused.
+- **Blocking a word** (two characters or more) now holds in pinyin, the tables and strokes alike, a table's own words included; a single character is still blocked only under the code or strokes typed. A word deleted or blocked in strokes no longer comes back when spelled with other strokes; a word with several readings (大夫) is blocked under all of them, and undone under all. Blocks made under one code before the upgrade stay as they were.
+- New words typed in strokes a character at a time, without 分词, can be recalled with it afterwards: after typing 甜王来了, `丿一'一` has 甜王, however many strokes each character gets. They come after the dictionary's first five and stay in strokes only; picked once with 分词 they become your words and come first. They are forgotten after 30 typing days unused.
 - The strokes' **调频** switch is gone: their candidates always follow your picks, as pinyin's and the tables' do (if it was off, what was learned meanwhile shows after the upgrade; hold a candidate and choose **忘掉** to drop it). With 分词, words typed equally often are listed last typed first; your words with a character such as 𬌗, two code units long, can be typed too; and **为什么排在这** says when a word was recognised by its characters' strokes.
 
 ---

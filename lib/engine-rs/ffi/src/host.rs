@@ -107,6 +107,10 @@ impl EngineHost for EngineDoor {
     fn learning(&mut self, im: Option<&str>, op: &LearningOp) -> LearningResult {
         or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.apply(im, op)))
     }
+
+    fn take_order_notice(&mut self, im: &str) -> bool {
+        or_panic(self.engine.call(Some(&self.time.get()), |e, _| e.take_order_notice(im)))
+    }
 }
 
 #[derive(Clone, Debug, uniffi::Record)]
@@ -857,6 +861,12 @@ impl RustHost {
 
     pub fn drop_predictions(&self, time: Time) -> Result<RsHostOut, EngineError> {
         self.run(time, |c| c.drop_predictions())
+    }
+
+    /// Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
+    /// upgrade ([HostCore::take_order_notice]).
+    pub fn take_order_notice(&self, time: Time) -> Result<RsHostOut, EngineError> {
+        self.run(time, |c| c.take_order_notice())
     }
 
     pub fn move_cursor(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {

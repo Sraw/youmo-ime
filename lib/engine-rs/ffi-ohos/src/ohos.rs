@@ -371,6 +371,13 @@ impl Engine {
         self.typist.drop_predictions().map(Into::into).map_err(failed)
     }
 
+    /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade
+    /// ([Typist::take_order_notice]).
+    #[napi(catch_unwind)]
+    pub fn take_order_notice(&mut self, learning: bool) -> Result<bool> {
+        self.typist.take_order_notice(learning).map_err(failed)
+    }
+
     #[napi(catch_unwind)]
     pub fn filters_by_strokes(&self) -> bool {
         self.typist.filters_by_strokes()

@@ -9,6 +9,7 @@ use super::record::{First, LearnRecord, Words, kinds};
 use super::records::FORMAT;
 use super::state::{ANY_PREV, LearnState};
 use crate::runtime::im;
+use crate::stroke::lookup::BLOCK_TABLE;
 use crate::text::{lossy, u16s};
 use std::collections::HashMap;
 use std::path::Path;
@@ -17,11 +18,15 @@ fn fcu() -> Code {
     Code::new(kinds::table(&u16s(im::WUBI)), u16s("fcu"))
 }
 
-/// 五笔's `fcu` first 云 with no word before, as 0.7.3 learned every table's firsts, written as the record in [dir].
+/// 五笔's `fcu` first 云 with no word before, as 0.7.3 learned every table's firsts, and 笔画's `uz` first 好, written as
+/// the record in [dir].
 pub fn record_of_073(dir: &Path) {
     let mut s = LearnState::new();
     let first = First { first: Some(Words::of(u16s("云"), Vec::new())), set: Vec::new(), last_day: 1, last_by: 1 };
     s.apply(&LearnRecord::FirstRow { code: fcu(), prev: Vec::new(), value: first });
+    let strokes = Code::new(kinds::table(&u16s(BLOCK_TABLE)), u16s("uz"));
+    let first = First { first: Some(Words::of(u16s("好"), Vec::new())), set: Vec::new(), last_day: 1, last_by: 1 };
+    s.apply(&LearnRecord::FirstRow { code: strokes, prev: Vec::new(), value: first });
     let mut log = FORMAT.header();
     write_snapshot(&s, 0, &mut |b| log.extend(b), &HashMap::new(), &|_| true);
     std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(FILE), log)).expect("written");

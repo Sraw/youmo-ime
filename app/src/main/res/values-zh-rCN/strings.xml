@@ -897,6 +897,7 @@
     <string name="handwriting_retired_moved">。输入法列表里已换成拼音</string>
     <string name="handwriting_retired_traditional">。手写的字现在跟所在输入法的简繁走</string>
     <string name="key_handwriting_retired">键盘手写已并入工具栏的手写按钮，在键上划已改为关</string>
+    <string name="order_changed">候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。</string>
     <string name="shuangpin_scheme_retired">你用的%1$s双拼已不再提供，已改成小鹤双拼，可在双拼设置里换。</string>
     <string name="status_keyboard">键盘</string>
     <string name="learning_kind_shuangpin_keys18">双拼 18 键</string>

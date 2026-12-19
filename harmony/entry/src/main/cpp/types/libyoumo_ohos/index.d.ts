@@ -696,6 +696,8 @@ export class Engine {
   moveCursor(at: number): KeyReply;
   /** 联想's words put away, what the engine knows of the text kept. */
   dropPredictions(): KeyReply;
+  /** Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade. */
+  takeOrderNotice(learning: boolean): boolean;
   /** The input methods the text pack has the data for, by Android's names ('engine-pinyin', 'engine-wubi', …,
    *  'keyboard-us'; 'engine-t9' is pinyin's nine keys). */
   methods(): string[];

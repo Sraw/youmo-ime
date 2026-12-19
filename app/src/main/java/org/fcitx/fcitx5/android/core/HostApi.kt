@@ -86,6 +86,12 @@ interface TypingApi {
     /** False where none show; the 联想 setting stays. */
     suspend fun dropPredictions(): Boolean
 
+    /**
+     * Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
+     * upgrade from 0.7.3: only where they ordered otherwise before, never in a password or incognito field.
+     */
+    suspend fun takeOrderNotice(): Boolean
+
     /** Null with nothing typed. */
     suspend fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
 

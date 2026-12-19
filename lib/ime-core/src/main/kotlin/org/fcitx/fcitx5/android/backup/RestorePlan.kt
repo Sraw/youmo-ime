@@ -131,6 +131,6 @@ class RestorePlan(private val clipboard: String, private val followed: List<Stri
 
         private fun isStashed(path: String) = path in STASHED || isOldLog(path)
 
-        private fun isPhones(path: String) = path.substringBefore('/').let { it in PHONES || it in OWN_DIRS || isKeptAside(it) }
+        private fun isPhones(path: String) = path.substringBefore('/').let { it in PHONES || it in OWN_DIRS || isKeptAside(it) || LearningFiles.isThisPhones(it) }
     }
 }

@@ -34,8 +34,10 @@ final class Notices {
     /// What is shown goes, a panel's tabs coming over it.
     func hush() { clear() }
 
-    /// [text] said a while, or till another is said where it [holds], [undo] beside it; nil: gone.
-    func say(_ text: String?, undo: (title: String, id: String, act: () -> Void)? = nil, holds: Bool = false) {
+    /// [text] said a while, or till another is said where it [holds], [undo] beside it; nil: gone. [lasts]: seconds, for
+    /// what takes longer to read.
+    func say(_ text: String?, undo: (title: String, id: String, act: () -> Void)? = nil, holds: Bool = false,
+             lasts: TimeInterval? = nil) {
         clear()
         guard let text else { return }
         holding = holds
@@ -47,7 +49,7 @@ final class Notices {
         } ?? [])
         said = true
         if undo == nil { UIAccessibility.post(notification: .announcement, argument: text) } else { bar.focusUndo() }
-        if !holds { leaveAfter(Self.undoFor) { [weak self] in self?.clear() } }
+        if !holds { leaveAfter(max(lasts ?? 0, Self.undoFor)) { [weak self] in self?.clear() } }
     }
 
     private func leaveAfter(_ s: TimeInterval, _ f: @escaping () -> Void) {

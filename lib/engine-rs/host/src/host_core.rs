@@ -1040,6 +1040,17 @@ impl<'e> HostCore<'e> {
         }
     }
 
+    /// Whether to tell the user now that the candidates of the input method in use follow their picks since the upgrade
+    /// from 0.7.3, which is said once: never in a password or incognito field, whose user it waits for elsewhere.
+    pub fn take_order_notice(&mut self) -> bool {
+        let Some(uid) = self.focused_active() else { return false };
+        if self.contexts.get(uid).is_none_or(|c| c.has(Capability::PASSWORD_OR_SENSITIVE)) {
+            return false;
+        }
+        let im = self.contexts.input_method_of(uid);
+        self.s.engine.take_order_notice(&im)
+    }
+
     /// [text] filtered as the active context shows a candidate (繁體: chttrans).
     pub fn shown_text(&mut self, text: &str) -> Text {
         let t = u16s(text);

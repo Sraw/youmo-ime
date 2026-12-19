@@ -1145,8 +1145,12 @@ it; 五笔's one- and two-key ones, those of a table left off, dropped), behind 
 another is picked over it or 30 typing days unused. The move waits for the user's stored settings
 (`EngineSettings.stand_in`: what an engine starts on before them, or defaults for a file that does not read, moves
 nothing, and a restore with old firsts waits in its stash till then), so every host that opens the engine tells it them,
-the iOS app's word pages too. No page shows a table's `OrderPolicy` now; the option stays in `EngineOptions` and
-the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it). Never under a wildcard nor where the code is kept in order. Then the
+the iOS app's word pages too. No page shows a table's `OrderPolicy` now, nor 笔画's; the option stays in `EngineOptions` and
+the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it).
+With the move, the input methods it was off for that have anything learned are written to `learn.order-notice`
+(`Learner::upgraded`; 笔画, on by default, where the user turned it off). `take_order_notice`, asked as a keyboard shows
+and as its input method changes, is true once, for the first of them used, then the file goes: never in a password or
+incognito field (`HostCore::take_order_notice`) nor with the habits off, which it waits out. The platforms only say it. Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;
 `Session.why` says each one's tier, uses and that code (U-81).
 What is put in is learned into the learning record (`KeyedRows`): a PICK row under the code typed

@@ -105,6 +105,7 @@ impl<'d> Engines<'d> {
         if reverted {
             self.dropped_if_asked();
         }
+        self.finish_clear();
         self.take_waiting();
         self
     }
