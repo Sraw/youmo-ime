@@ -153,8 +153,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         showCandidateHandwriting()
     }
 
-    @Keep
-    private val onFilterKindUpdateListener = ManagedPreference.OnChangeListener<Any> { _, _ -> showToneMark() }
+    @Keep private val onFilterKindUpdateListener = ManagedPreference.OnChangeListener<Any> { _, _ -> showToneMark() }
 
     private val clipboardSuggestion = prefs.clipboard.clipboardSuggestion
     private val clipboardMaskSensitive by prefs.clipboard.clipboardMaskSensitive
@@ -683,12 +682,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private fun im() = imName ?: fcitx.runImmediately { inputMethodEntryCached }.uniqueName
 
-    // strokes, as ever, show nothing: only tones, which a drawn line would otherwise be taken for a stroke
-    private fun showToneMark() {
-        val shown = EngineState.filter.value.typing && prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
-            prefs.internal.expandedFilterKind.getValue() == AppPrefs.FILTER_TONE && InputMethodCatalog.filtersByStrokes(im())
-        candidateUi.toneMark.visibility = if (shown) View.VISIBLE else View.GONE
-    }
+    private fun showToneMark() = candidateUi.toneMark.setVisibility(if (toneMarkShown(prefs, im())) View.VISIBLE else View.GONE)
 
     // turned off, the character being written ends and what it read stays typed
     private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
@@ -888,3 +882,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     }
 
 }
+
+// strokes, as ever, show nothing: only tones, which a drawn line would otherwise be taken for a stroke
+private fun toneMarkShown(prefs: AppPrefs, im: String) =
+    EngineState.filter.value.typing && prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
+        prefs.internal.expandedFilterKind.getValue() == AppPrefs.FILTER_TONE && InputMethodCatalog.filtersByStrokes(im)
