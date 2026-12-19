@@ -1204,4 +1204,25 @@
 - **前提**：B0，鸿蒙；输入法里加上双拼。
 - **操作**：在网址框（回车是「前往」）里打 nihao 空格；到邮箱框打 women 空格；回网址框，点 中/英 切到英文打 helo 空格，再点 中/英 切到双拼打 w o m f 空格（women，自然码和小鹤一样）。
 - **预期**：网址框里是「你好helo 我们」，邮箱框里是「我们」：拼音、双拼在网址、邮箱框里和普通框一样出候选、上屏汉字（同安卓）；英文在这两种框里按键直接上屏，不提示单词、不改。（0.7.3 鸿蒙版把网址、邮箱框当纯输入框，拼音、双拼都只打出字母，点 中/英 也换不过来；网页里 `type=url` 的搜索框和有的浏览器地址栏就是网址框。）
-- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeChinese；系统浏览器搜索栏在模拟器上截图看过。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeChinese；系统浏览器搜索栏在模拟器上截图看过。真的 ArkUI 邮箱框（`InputType.Email`）自己滤掉汉字，见 KB-382。
+
+### KB-382 [P1] 鸿蒙：应用自己改写文字的框里打拼音、双拼、五笔、笔画
+- **前提**：B0，鸿蒙；输入法里加上双拼、五笔、笔画；输入测试台。
+- **操作**：用拼音（nihao）、双拼（n i h c，自然码）、五笔（w q v b）、笔画（丿丨丿乛丨丿丶）各打一遍再点空格，框依次是「输入类型」页的 text、url、user_name，「长度和过滤」页的 han_only（只许汉字）、max10，「应用行为」页的 upper（应用转大写）、address（地址栏补全）、settext_echo（每次设回同样文字），「聊天」页的 chat_clear，「回车动作」页的 ime_search。
+- **预期**：每个框都出候选、码行不进框，空格后框里是首选（拼音、双拼「你好」，五笔「您好」，笔画「你」）；han_only 不吃掉码行里的字母，upper 的改写不冲掉码行。
+- **鸿蒙**：email 框（`InputType.Email`）例外：ArkUI 只收字母、数字和 `@ . _ - +` 一类，汉字框自己丢掉（键盘以为上屏了，接着出联想）；网页里的 email 框收汉字。
+
+### KB-383 [P1] 鸿蒙：地址栏补全选中补上的部分，接着打的字替换选区
+- **前提**：B0-英文，鸿蒙；输入测试台「应用行为」页的 address 框（打的字是 www.baidu.com、www.bilibili.com 的开头就补全，补上的部分选中）。
+- **操作**：依次点 w w w . b（网址键盘上的 `.`），再点 i，再点 ⌫。
+- **预期**：每个字后框里是补全的网址，选中补上的部分；点 i 后是「www.bilibili.com」（键替换了选区）；⌫ 删掉选区，框里是「www.bi」。
+
+### KB-384 [P1] 鸿蒙：网页里各种框打中文、回车
+- **前提**：B0，鸿蒙；输入测试台「网页」页（Web 组件）。
+- **操作**：在 w_text、w_url、w_email、w_search、w_textarea、w_editable（contenteditable）、w_rewrite（JS 转大写）里打 nihao 空格；在 w_rewrite 切英文打 abc；在 w_form_input 打 nihao 空格、回车，打 women、回车，再回车；在 w_search 打 nihao 空格、回车；点 w_number。
+- **预期**：每个框里「你好」（拼音在码行，网页只收上屏的字）；w_rewrite 是「你好ABC」；表单先提交「你好」并清空，women 那次回车只上屏 `women`，再回车提交「women」；w_search 回车网页收到 Enter；w_number 出数字键盘。
+
+### KB-385 [P1] 鸿蒙：应用自己画的框（像终端）用 InputMethodController 叫键盘
+- **前提**：B0，鸿蒙；输入测试台「自绘框」页。
+- **操作**：点 terminal；打 nihao 空格；点 ⌫；点回车。
+- **预期**：键盘出来；应用收到 `insertText`「你好」、`deleteLeft` 后是「你」、回车是 `sendFunctionKey`。

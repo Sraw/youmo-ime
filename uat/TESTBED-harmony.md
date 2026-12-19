@@ -15,8 +15,8 @@ hdc shell aa start -a EntryAbility -b io.github.sraw.youmo.testbed              
 hdc shell aa start -a EntryAbility -b io.github.sraw.youmo.testbed --ps page types    # 直接到某一页（开着时也换页）
 ```
 
-uat.py 的鸿蒙驱动：`d.testbed("types", "url")` 没装就装上面那个 HAP，打开这一页、点这个框，之后 `d.field_text()`
-读的就是它（按 id 从 `uitest dumpLayout` 读）；`d.testbed_log(field=None)` 是事件（见下），从上次 `hilog -r` 起，旧的在前。
+uat.py 的鸿蒙驱动：`d.testbed("types", "url")` 没装就装上面那个 HAP，给了框就先停掉测试台、清掉 hilog（每次从空页面开始），打开这一页、点这个框，之后 `d.field_text()`
+读的就是它（按 id 从 `uitest dumpLayout` 读；网页的框读事件记录里最后一个 `web_input` 的 `value`）；`d.testbed_log(field=None)` 是事件（见下），从上次 `hilog -r` 起，旧的在前。
 
 ## 事件记录
 
@@ -47,6 +47,7 @@ uat.py 的鸿蒙驱动：`d.testbed("types", "url")` 没装就装上面那个 HA
 ### `enter` 回车动作
 
 `ime_go` `ime_search` `ime_send` `ime_next` `ime_previous` `ime_done` `ime_newline`：单行框，enterKeyType 各不同，回车记一条 `action`。
+ArkUI 回车只结束编辑、不挪焦点，`ime_next`、`ime_previous` 像应用那样在 onSubmit 里 `requestFocus` 对方（记一条 `app`），键盘留着。
 
 ### `limits` 长度和过滤
 
@@ -56,7 +57,7 @@ uat.py 的鸿蒙驱动：`d.testbed("types", "url")` 没装就装上面那个 HA
 
 | id | 测什么 |
 |---|---|
-| `address` | 像浏览器地址栏：URL 类型，打的字是 `www.baidu.com`、`www.bilibili.com`、`github.com`、`example.com/中文路径` 的开头就补全，补上的部分选中 |
+| `address` | 像浏览器地址栏：URL 类型，打的字是 `www.baidu.com`、`www.bilibili.com`、`github.com`、`example.com/中文路径` 的开头就补全，补上的部分选中（设好文字 100 ms 后再选中：同一帧选的会被设文字放到末尾的光标盖掉）；按打的字比长短，退格不补 |
 | `upper` | 应用把字母改成大写（改写时拼音在码行里不该被冲掉） |
 | `phone_format` | 手机号改成 3-4-4 加空格 |
 | `settext_echo` | 每次变化应用把同样的文字再设一次 |
@@ -67,17 +68,18 @@ uat.py 的鸿蒙驱动：`d.testbed("types", "url")` 没装就装上面那个 HA
 ### `chat` 聊天
 
 `chat_clear`（回车发送，应用把状态变量设成空）、`chat_send`（旁边的「发送」按钮）、`chat_delete`（回车发送，用
-`controller.deleteText()` 清空）、`chat_area`（多行框回车发送，`keepEditableState` 不收键盘）。发出去的在上面的列表里。
+`controller.deleteText()` 清空）、`chat_area`（多行框回车发送）。三个框都 `keepEditableState()`，像聊天应用那样发完不收键盘
+（ArkUI 单行框回车默认结束编辑、收键盘）。发出去的在上面的列表里。
 
 ### `web` 网页（Web 组件，rawfile 里的 `web.html`，不联网）
 
 `w_text` `w_url` `w_email` `w_search` `w_number` `w_tel` `w_password` `w_textarea` `w_editable`（contenteditable）
-`w_rewrite`（JS 在 input 里转大写）`w_form_input`（表单回车提交后清空）。整个网页在 layout 里是一个节点（`web`），
-框的位置按网页里的顺序往下点。
+`w_rewrite`（JS 在 input 里转大写）`w_form_input`（表单回车提交后清空，清空记一条 `web_input`）。整个网页在 layout 里是一个节点（`web`），
+网页加载完记一条 `web_rects`（每个框的 CSS px 位置和 `dpr`），驱动按它点框（`HarmonyDriver._web_place`）。
 
 ### `custom` 自绘框（像终端）
 
-`terminal`：一块 Text，点一下用 `inputMethod.getController().attach(true, …)` 叫出键盘，`insertText`、`deleteLeft`、
+`terminal`：一块 Text，点一下用 `inputMethod.getController().attach(true, …)` 叫出键盘（attach 之后才注册回调：之前 `on()` 会抛「client detached」），`insertText`、`deleteLeft`、
 `sendFunctionKey`（回车）由应用自己收；没有 composing、读不到周围文字。`terminal_detach` 收起。
 
 ## 没做的

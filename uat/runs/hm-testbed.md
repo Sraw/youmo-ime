@@ -89,3 +89,19 @@
 - **Next 之后焦点去哪**：ArkUI 不自己挪焦点，只结束编辑（ime_next 失焦、没有框拿到焦点）。安卓的 TextView 会自己跳到下一个框，
   鸿蒙要应用在 onSubmit 里 `requestFocus`。测试台的 ime_next/ime_previous 改成这样，键盘留着、下一个打的字进 ime_previous。
   码行有字时 Next 回车先上屏字母 `nihao`、不触发动作（同其它回车）。不是键盘的事。
+
+## 新用例（uat.py run --platform harmony，这台模拟器）
+
+KB-382（拼音、双拼、五笔、笔画 × 10 个框，441 s）、KB-383（地址栏补全）、KB-384（网页的框）、KB-385（自绘框）、LC-48（聊天框回车）、
+LC-49（失焦清码行）、LC-50（Next 挪焦点）、LC-51（对话框、半模态）：8 条都通过（LC-50 第一次阻塞：前一条留着测试台的框聚焦，
+引擎开着，重置清不了数据组；驱动的 reach 现在也停掉测试台，重跑 LC-49、LC-50 通过）。
+
+驱动的改动：网址、邮箱键盘上的 `.`、`@` 是 `dot`、`at`；网页的框按网页记的 `web_rects` 点、按 `web_input` 读；
+`testbed(page, field)` 每次先停掉测试台、清 hilog；reach 也停掉测试台。
+
+## 待办（下一轮）
+
+- 网页 w_text 回车 ArkWeb 当「下一项」跳到 w_url：没写成用例（网页自己的行为）。
+- ArkUI 邮箱框滤掉汉字：记进 080-pending-decisions（推荐先不改）。
+- 九键、14/18 键、仓颉等其它键盘和码表没在测试台里跑；横屏、悬浮、单手下的弹层框没测。
+- 真机签名；测试台的截图在 dev/shots/hm-testbed/（主仓库下，不入库）。

@@ -2418,8 +2418,8 @@ class HarmonyDriver(Driver):
             if not os.path.exists(HARMONY_TESTBED_HAP):
                 raise Blocked("没编输入测试台：harmony-testbed 里 hvigorw assembleHap（uat/TESTBED-harmony.md）")
             self.hdc._hdc("install", "-r", HARMONY_TESTBED_HAP)
-        # the web page logs its fields' places once, as it loads
-        if page == "web" and field:
+        # a field's case starts from an empty page and log (the web page logs its fields' places once, as it loads)
+        if field:
             self.hdc.sh(f"aa force-stop {HARMONY_TESTBED}; hilog -r")
         self.hdc.sh(f"aa start -a EntryAbility -b {HARMONY_TESTBED} --ps page {shlex.quote(page or '')}")
         time.sleep(1.5)
@@ -2475,7 +2475,8 @@ class HarmonyDriver(Driver):
         # the keys logged before are another board's, the last case's; first, as a keyboard started anew logs a board once
         # (with no log limits, which dropped them while the keyboard started, and room for them: 1 MB is full in seconds)
         self.hdc.sh("hilog -Q pidoff; hilog -Q domainoff; hilog -G 16M; hilog -r")
-        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        # the testbed too: a field of its left focused keeps the keyboard's engine on the learning the reset clears
+        self.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}; aa force-stop {HARMONY_TESTBED}")
         self.hdc.sh(f"bm clean -n {HARMONY_BUNDLE} -d")
         self._reset_group()
         # not once the field is focused: it stops the keyboard just started, which comes again only at another tap
