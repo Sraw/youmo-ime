@@ -288,8 +288,8 @@ unsafe extern "system" fn make(env: *mut JNIEnv, _: jclass, readings: jintArray)
     crate::error::hook_panics();
     // SAFETY: the array's own length, copied out before anything runs
     let all = unsafe {
-        let mut all = vec![0; ((**env).GetArrayLength.unwrap())(env, readings) as usize];
-        ((**env).GetIntArrayRegion.unwrap())(env, readings, 0, all.len() as jint, all.as_mut_ptr());
+        let mut all = vec![0; ((**env).v1_6.GetArrayLength)(env, readings) as usize];
+        ((**env).v1_6.GetIntArrayRegion)(env, readings, 0, all.len() as jint, all.as_mut_ptr());
         all
     };
     let matcher = || {

@@ -771,8 +771,8 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     // SAFETY: the VM's own table, as JNI_OnLoad's
     unsafe {
         let f = &**env;
-        let class = (f.FindClass.unwrap())(env, CLASS.as_ptr().cast());
-        !class.is_null() && (f.RegisterNatives.unwrap())(env, class, methods.as_ptr(), methods.len() as jint) == 0
+        let class = (f.v1_6.FindClass)(env, CLASS.as_ptr().cast());
+        !class.is_null() && (f.v1_6.RegisterNatives)(env, class, methods.as_ptr(), methods.len() as jint) == 0
     }
 }
 

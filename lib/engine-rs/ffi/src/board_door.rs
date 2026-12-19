@@ -5,8 +5,8 @@
 //! into Kotlin from inside one could come back into the session while it is borrowed.
 
 use jni_sys::{
-    JNI_FALSE, JNI_TRUE, JNIEnv, jboolean, jclass, jint, jintArray, jlong, jmethodID, jobject, jobjectArray, jsize,
-    jstring, jvalue,
+    JNI_FALSE, JNIEnv, jboolean, jclass, jint, jintArray, jlong, jmethodID, jobject, jobjectArray, jsize, jstring,
+    jvalue,
 };
 use std::cell::RefCell;
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -79,17 +79,17 @@ impl Port {
 
     fn void(&self, id: jmethodID, args: &[jvalue]) {
         // SAFETY: the method is the port's, its signature the one [args] are made for
-        self.call(|env, f| unsafe { (f.CallVoidMethodA.unwrap())(env, self.port, id, args.as_ptr()) });
+        self.call(|env, f| unsafe { (f.v1_6.CallVoidMethodA)(env, self.port, id, args.as_ptr()) });
     }
 
     fn boolean(&self, id: jmethodID, args: &[jvalue]) -> Option<bool> {
         // SAFETY: as [void]
-        self.call(|env, f| unsafe { (f.CallBooleanMethodA.unwrap())(env, self.port, id, args.as_ptr()) != JNI_FALSE })
+        self.call(|env, f| unsafe { (f.v1_6.CallBooleanMethodA)(env, self.port, id, args.as_ptr()) })
     }
 
     fn object(&self, id: jmethodID, args: &[jvalue]) -> Option<jobject> {
         // SAFETY: as [void]
-        self.call(|env, f| unsafe { (f.CallObjectMethodA.unwrap())(env, self.port, id, args.as_ptr()) })
+        self.call(|env, f| unsafe { (f.v1_6.CallObjectMethodA)(env, self.port, id, args.as_ptr()) })
     }
 
     /// A String's units, its local reference let go.
@@ -101,7 +101,7 @@ impl Port {
         // SAFETY: a String the port answered, on this thread
         unsafe {
             let units = units(self.env, s);
-            ((**self.env).DeleteLocalRef.unwrap())(self.env, s);
+            ((**self.env).v1_6.DeleteLocalRef)(self.env, s);
             Some(units)
         }
     }
@@ -113,12 +113,12 @@ impl Port {
         }
         // SAFETY: as [pending]; NewString copies the units
         unsafe {
-            let s = ((**self.env).NewString.unwrap())(self.env, text.as_ptr(), text.len() as jsize);
+            let s = ((**self.env).v1_6.NewString)(self.env, text.as_ptr(), text.len() as jsize);
             if s.is_null() {
                 return None;
             }
             let r = f(s);
-            ((**self.env).DeleteLocalRef.unwrap())(self.env, s);
+            ((**self.env).v1_6.DeleteLocalRef)(self.env, s);
             Some(r)
         }
     }
@@ -129,7 +129,7 @@ fn int(i: i32) -> jvalue {
 }
 
 fn flag(z: bool) -> jvalue {
-    jvalue { z: if z { JNI_TRUE } else { JNI_FALSE } }
+    jvalue { z }
 }
 
 fn obj(l: jobject) -> jvalue {
@@ -206,8 +206,8 @@ impl Editor for PortEditor {
         let mut r = [0; 2];
         // SAFETY: an int[2] the port answered, on this thread; a local ref may be let go with an exception pending
         unsafe {
-            ((**p.env).GetIntArrayRegion.unwrap())(p.env, a, 0, 2, r.as_mut_ptr());
-            ((**p.env).DeleteLocalRef.unwrap())(p.env, a);
+            ((**p.env).v1_6.GetIntArrayRegion)(p.env, a, 0, 2, r.as_mut_ptr());
+            ((**p.env).v1_6.DeleteLocalRef)(p.env, a);
         }
         // a short array threw: thrown on as the door returns, not read as zeros
         (!p.pending()).then(|| CursorRange::new(r[0], r[1]))
@@ -238,7 +238,7 @@ impl Board {
         session.clock = Box::new(move || {
             let p = clock.borrow();
             // SAFETY: as Port::void
-            p.call(|env, f| unsafe { (f.CallLongMethodA.unwrap())(env, p.port, p.ids.clock, std::ptr::null()) })
+            p.call(|env, f| unsafe { (f.v1_6.CallLongMethodA)(env, p.port, p.ids.clock, std::ptr::null()) })
                 .unwrap_or(0)
         });
         let log = port.clone();
@@ -283,9 +283,9 @@ pub(crate) unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
     // SAFETY: as above; the region is the string's own length
     unsafe {
         let f = &**env;
-        let n = (f.GetStringLength.unwrap())(env, s);
+        let n = (f.v1_6.GetStringLength)(env, s);
         let mut out = vec![0u16; n as usize];
-        (f.GetStringRegion.unwrap())(env, s, 0, n, out.as_mut_ptr());
+        (f.v1_6.GetStringRegion)(env, s, 0, n, out.as_mut_ptr());
         out
     }
 }
@@ -296,7 +296,7 @@ pub(crate) unsafe fn units(env: *mut JNIEnv, s: jstring) -> Vec<u16> {
 /// [env] is the calling thread's.
 unsafe fn thrown(env: *mut JNIEnv) -> bool {
     // SAFETY: the env's table, on this thread
-    unsafe { ((**env).ExceptionCheck.unwrap())(env) != JNI_FALSE }
+    unsafe { ((**env).v1_6.ExceptionCheck)(env) }
 }
 
 /// Null once Kotlin threw: the answer is not read.
@@ -306,9 +306,7 @@ unsafe fn thrown(env: *mut JNIEnv) -> bool {
 pub(crate) unsafe fn string(env: *mut JNIEnv, text: Option<&[u16]>) -> jstring {
     match text {
         // SAFETY: NewString copies the units
-        Some(t) if unsafe { !thrown(env) } => unsafe {
-            ((**env).NewString.unwrap())(env, t.as_ptr(), t.len() as jsize)
-        },
+        Some(t) if unsafe { !thrown(env) } => unsafe { ((**env).v1_6.NewString)(env, t.as_ptr(), t.len() as jsize) },
         _ => std::ptr::null_mut(),
     }
 }
@@ -323,9 +321,9 @@ unsafe fn ints(env: *mut JNIEnv, values: &[i32]) -> jintArray {
         if thrown(env) {
             return std::ptr::null_mut();
         }
-        let a = ((**env).NewIntArray.unwrap())(env, values.len() as jsize);
+        let a = ((**env).v1_6.NewIntArray)(env, values.len() as jsize);
         if !a.is_null() {
-            ((**env).SetIntArrayRegion.unwrap())(env, a, 0, values.len() as jsize, values.as_ptr());
+            ((**env).v1_6.SetIntArrayRegion)(env, a, 0, values.len() as jsize, values.as_ptr());
         }
         a
     }
@@ -373,13 +371,13 @@ unsafe extern "system" fn make(env: *mut JNIEnv, _: jclass, port: jobject) -> jl
     // SAFETY: the env's table; the methods are the port's (RustEditing.Port), looked up on its class
     unsafe {
         let f = &**env;
-        let class = (f.GetObjectClass.unwrap())(env, port);
+        let class = (f.v1_6.GetObjectClass)(env, port);
         // none looked up after one missing, its error pending
         let id = |name: &std::ffi::CStr, sig: &std::ffi::CStr| {
             if thrown(env) {
                 return std::ptr::null_mut();
             }
-            (f.GetMethodID.unwrap())(env, class, name.as_ptr(), sig.as_ptr())
+            (f.v1_6.GetMethodID)(env, class, name.as_ptr(), sig.as_ptr())
         };
         let ids = Ids {
             is_available: id(c"isAvailable", c"()Z"),
@@ -705,19 +703,20 @@ unsafe extern "system" fn composed(
     // SAFETY: the calling thread's env; the arrays Kotlin's FormattedText holds
     let text = unsafe {
         let f = &**env;
-        let n = (f.GetArrayLength.unwrap())(env, strings);
+        let n = (f.v1_6.GetArrayLength)(env, strings);
         let mut texts = Vec::with_capacity(n as usize);
         for i in 0..n {
-            let s = (f.GetObjectArrayElement.unwrap())(env, strings, i);
+            let s = (f.v1_6.GetObjectArrayElement)(env, strings, i);
             texts.push(units(env, s));
-            (f.DeleteLocalRef.unwrap())(env, s);
+            (f.v1_6.DeleteLocalRef)(env, s);
         }
-        let mut fl = vec![0; (f.GetArrayLength.unwrap())(env, flags) as usize];
-        (f.GetIntArrayRegion.unwrap())(env, flags, 0, fl.len() as jsize, fl.as_mut_ptr());
+        let mut fl = vec![0; (f.v1_6.GetArrayLength)(env, flags) as usize];
+        (f.v1_6.GetIntArrayRegion)(env, flags, 0, fl.len() as jsize, fl.as_mut_ptr());
         FormattedText { strings: texts, flags: fl, cursor }
     };
     // SAFETY: as door's
-    let r = unsafe {
+
+    unsafe {
         door(env, handle, port, false, |b| match code {
             0 => b.session.write_code(text),
             1 | 2 => {
@@ -730,8 +729,7 @@ unsafe extern "system" fn composed(
             }
             _ => panic!("no composed op {code}"),
         })
-    };
-    if r { JNI_TRUE } else { JNI_FALSE }
+    }
 }
 
 /// [CursorUpdate] as [tag, position]: 0 None, 1 ResetIfNotEmpty, 2 MovePreeditCursor, 3 FocusOutIn. Kotlin counts the
@@ -775,7 +773,7 @@ unsafe fn traits(env: *mut JNIEnv, a: jintArray) -> Option<EditorTraits> {
     let mut t = [0; 4];
     // SAFETY: as above
     let short = unsafe {
-        ((**env).GetIntArrayRegion.unwrap())(env, a, 0, 4, t.as_mut_ptr());
+        ((**env).v1_6.GetIntArrayRegion)(env, a, 0, 4, t.as_mut_ptr());
         thrown(env)
     };
     if short {
@@ -821,8 +819,8 @@ unsafe extern "system" fn backspace(
     // SAFETY: as above
     let Some(t) = (unsafe { traits(env, t) }) else { return JNI_FALSE };
     // SAFETY: as door's
-    let r = unsafe { door(env, handle, port, false, |b| b.session.backspace(&t)) };
-    if r { JNI_TRUE } else { JNI_FALSE }
+
+    unsafe { door(env, handle, port, false, |b| b.session.backspace(&t)) }
 }
 
 /// The code's place told of a field started: [code] 0 the input, 1 the input restarting, 2 its view.
@@ -886,7 +884,7 @@ unsafe extern "system" fn return_sends_door(env: *mut JNIEnv, _: jclass, t: jint
 unsafe extern "system" fn newline_commits_door(env: *mut JNIEnv, _: jclass, t: jintArray) -> jboolean {
     // SAFETY: as above
     let Some(t) = (unsafe { traits(env, t) }) else { return JNI_FALSE };
-    if newline_commits(&t) { JNI_TRUE } else { JNI_FALSE }
+    newline_commits(&t)
 }
 
 /// [code]: 0 the field [text] names focused ([a] 1 a password, 2 sensitive), answering 1 for another one, 2 a password,
@@ -954,7 +952,7 @@ unsafe extern "system" fn told(
         if thrown(env) {
             return std::ptr::null_mut();
         }
-        ((**env).SetIntArrayRegion.unwrap())(env, out, 0, 1, &flags);
+        ((**env).v1_6.SetIntArrayRegion)(env, out, 0, 1, &flags);
         string(env, Some(&told.before))
     }
 }
@@ -973,7 +971,7 @@ unsafe extern "system" fn arrow(
 ) -> jlong {
     // SAFETY: as above
     let Some(t) = (unsafe { traits(env, t) }) else { return jlong::MIN };
-    let direction = if right != JNI_FALSE { Direction::Right } else { Direction::Left };
+    let direction = if right { Direction::Right } else { Direction::Left };
     // SAFETY: as door's
     unsafe {
         door(env, handle, port, jlong::MIN, |b| {
@@ -1015,7 +1013,7 @@ unsafe extern "system" fn take_back(
             let s = &mut b.session;
             let (composing, editor) = (!s.composing.is_empty(), &mut s.editor);
             b.posted
-                .take_back(&asked, sensitive != JNI_FALSE, composing, &s.selection, |n| editor.text_before_cursor(n))
+                .take_back(&asked, sensitive, composing, &s.selection, |n| editor.text_before_cursor(n))
                 .map_or(0, |d| d.count * 2 + d.in_code_points as jint)
         })
     }
@@ -1100,7 +1098,7 @@ mod tests {
     }
 
     unsafe extern "system" fn check(_: *mut JNIEnv) -> jboolean {
-        if THROWN.get() { JNI_TRUE } else { JNI_FALSE }
+        THROWN.get()
     }
 
     unsafe extern "system" fn class_of(_: *mut JNIEnv, o: jobject) -> jclass {
@@ -1118,13 +1116,19 @@ mod tests {
         std::ptr::null_mut()
     }
 
-    // an env of these functions alone: any other called panics here, as CheckJNI aborts with an exception pending
+    extern "system" fn no_other() {
+        panic!("a JNI call with an exception pending");
+    }
+
+    // an env of these functions alone: any other called aborts here, as CheckJNI does with an exception pending
     fn with_env(f: impl FnOnce(*mut JNIEnv)) {
-        // SAFETY: a table of null pointers and Options of functions, None as zero
-        let mut table: jni_sys::JNINativeInterface_ = unsafe { std::mem::zeroed() };
-        table.ExceptionCheck = Some(check);
-        table.GetObjectClass = Some(class_of);
-        table.GetMethodID = Some(no_method);
+        const SLOTS: usize = size_of::<jni_sys::JNINativeInterface_>() / size_of::<usize>();
+        // SAFETY: the table is pointers throughout
+        let mut table: jni_sys::JNINativeInterface_ =
+            unsafe { std::mem::transmute([no_other as extern "system" fn(); SLOTS]) };
+        table.v1_6.ExceptionCheck = check;
+        table.v1_6.GetObjectClass = class_of;
+        table.v1_6.GetMethodID = no_method;
         let mut env: JNIEnv = &table;
         f(&mut env);
     }

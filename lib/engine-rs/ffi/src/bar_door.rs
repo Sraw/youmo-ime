@@ -4,8 +4,7 @@
 //! how wide its starts are, which calls nothing here.
 
 use jni_sys::{
-    JNI_FALSE, JNIEnv, jboolean, jclass, jdouble, jfloat, jfloatArray, jint, jintArray, jmethodID, jobject, jsize,
-    jstring, jvalue,
+    JNIEnv, jboolean, jclass, jdouble, jfloat, jfloatArray, jint, jintArray, jmethodID, jobject, jsize, jstring, jvalue,
 };
 use std::ffi::c_void;
 use std::sync::OnceLock;
@@ -306,7 +305,7 @@ impl Word {
             if thrown(self.env) {
                 return 0.0;
             }
-            ((**self.env).CallFloatMethodA.unwrap())(self.env, self.word, self.start, &jvalue { i: end })
+            ((**self.env).v1_6.CallFloatMethodA)(self.env, self.word, self.start, &jvalue { i: end })
         }
     }
 }
@@ -371,23 +370,23 @@ unsafe extern "system" fn fit(
         width,
         trailing,
         least,
-        english: english != JNI_FALSE,
+        english,
         listed: listed as usize,
         total: usize::try_from(total).ok(),
-        fills: fills != JNI_FALSE,
+        fills,
         most: usize::try_from(most).unwrap_or(0),
     };
     // SAFETY: as above; a region past the array throws
     unsafe {
         // a negative count read as none: the region below throws for it
         let mut wanted = vec![0; usize::try_from(measured).unwrap_or(0)];
-        ((**env).GetIntArrayRegion.unwrap())(env, sizes, 0, measured, wanted.as_mut_ptr());
+        ((**env).v1_6.GetIntArrayRegion)(env, sizes, 0, measured, wanted.as_mut_ptr());
         if thrown(env) {
             return 0;
         }
         let shown = guarded(env, Vec::new(), || fit.sizes(|i| wanted[i]));
         if !thrown(env) {
-            ((**env).SetIntArrayRegion.unwrap())(env, sizes, 0, shown.len() as jsize, shown.as_ptr());
+            ((**env).v1_6.SetIntArrayRegion)(env, sizes, 0, shown.len() as jsize, shown.as_ptr());
         }
         shown.len() as jint
     }
@@ -412,23 +411,23 @@ unsafe extern "system" fn spans(
     unsafe {
         let mut words = vec![0.0; n.max(0) as usize];
         // a negative n throws here, as a region past the array
-        ((**env).GetFloatArrayRegion.unwrap())(env, ems, 0, n, words.as_mut_ptr());
+        ((**env).v1_6.GetFloatArrayRegion)(env, ems, 0, n, words.as_mut_ptr());
         if thrown(env) {
             return;
         }
         let taken = guarded(env, Vec::new(), || {
             let mut grid = Spans { columns: columns as usize, at: at as usize, row: 0 };
-            let laid = words.len() - usize::from(ends == JNI_FALSE);
+            let laid = words.len() - usize::from(!ends);
             (0..laid).map(|i| grid.next(words[i], words.get(i + 1).copied()) as jint).collect()
         });
         if !thrown(env) {
-            ((**env).SetIntArrayRegion.unwrap())(env, spans, 0, taken.len() as jsize, taken.as_ptr());
+            ((**env).v1_6.SetIntArrayRegion)(env, spans, 0, taken.len() as jsize, taken.as_ptr());
         }
     }
 }
 
 extern "system" fn height_dp(_: *mut JNIEnv, _: jclass, text_sp: jint, pinyin: jboolean, percent: jdouble) -> jint {
-    bar::height_dp(text_sp, if pinyin == JNI_FALSE { ReadingStyle::Off } else { ReadingStyle::Pinyin }, percent)
+    bar::height_dp(text_sp, if pinyin { ReadingStyle::Pinyin } else { ReadingStyle::Off }, percent)
 }
 
 extern "system" fn padding_dp(_: *mut JNIEnv, _: jclass, text_sp: jint) -> jint {
@@ -440,7 +439,7 @@ extern "system" fn english_slot(_: *mut JNIEnv, _: jclass, width: jint, trailing
 }
 
 extern "system" fn columns(_: *mut JNIEnv, _: jclass, landscape: jboolean) -> jint {
-    expanded::columns(landscape != JNI_FALSE) as jint
+    expanded::columns(landscape) as jint
 }
 
 extern "system" fn filter_bar_height(_: *mut JNIEnv, _: jclass, row: jint) -> jint {
@@ -475,7 +474,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     ];
     // SAFETY: as above
     unsafe {
-        let word = ((**env).FindClass.unwrap())(env, c"org/fcitx/fcitx5/android/engine/rs/RustBar$Word".as_ptr());
+        let word = ((**env).v1_6.FindClass)(env, c"org/fcitx/fcitx5/android/engine/rs/RustBar$Word".as_ptr());
         if word.is_null() {
             return false;
         }

@@ -424,12 +424,12 @@ pub(crate) unsafe fn figured(
 ) {
     // SAFETY: as above; the regions are within the array's own length, and no longer than what they fill
     unsafe {
-        let n = ((**env).GetArrayLength.unwrap())(env, values) as usize;
+        let n = ((**env).v1_6.GetArrayLength)(env, values) as usize;
         let mut told = [0.0; READ];
         let read = n.min(READ);
-        ((**env).GetDoubleArrayRegion.unwrap())(env, values, 0, read as jsize, told.as_mut_ptr());
+        ((**env).v1_6.GetDoubleArrayRegion)(env, values, 0, read as jsize, told.as_mut_ptr());
         if let Some(answer) = guarded(env, None, || Some(answer(&mut Figures(&told[..read])))) {
-            ((**env).SetDoubleArrayRegion.unwrap())(env, values, 0, n.min(ANSWERED) as jsize, answer.as_ptr());
+            ((**env).v1_6.SetDoubleArrayRegion)(env, values, 0, n.min(ANSWERED) as jsize, answer.as_ptr());
         }
     }
 }

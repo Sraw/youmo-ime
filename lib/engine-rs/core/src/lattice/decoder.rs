@@ -434,18 +434,18 @@ impl<'d> Decoder<'d> {
         }
         // score then arc in one sortable value: best first, ties in arc order
         let mut order: Vec<i64> = Vec::with_capacity(until - from);
-        for i in 0..until - from {
+        for (i, first_score) in self.first_scores[..until - from].iter_mut().enumerate() {
             let a = from + i;
             let word = arcs.word[a];
             if i >= same {
-                self.first_scores[i] = if word == NO_WORD {
+                *first_score = if word == NO_WORD {
                     f32::NEG_INFINITY
                 } else {
                     let scorer = scoring(&p, arcs, a, arcs.to[a] as usize == graph.end());
                     arcs.cost[a] + scorer.score_after(context, trigrams, arcs.scored[a])
                 };
             }
-            order.push(((sortable(-self.first_scores[i]) as i64) << 32) | a as i64);
+            order.push(((sortable(-*first_score) as i64) << 32) | a as i64);
         }
         self.first_scored = until - from;
         self.first_anew = until - from - same;

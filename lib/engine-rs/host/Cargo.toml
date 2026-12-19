@@ -11,7 +11,7 @@ publish.workspace = true
 youmo-engine = { path = "../core" }
 
 [dev-dependencies]
-sha2 = "0.10"
+sha2 = "0.11"
 youmo-golden = { path = "../golden" }
 
 [lints]

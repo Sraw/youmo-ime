@@ -4,8 +4,7 @@
 //! cross in arrays kept between calls.
 
 use jni_sys::{
-    JNI_FALSE, JNI_TRUE, JNIEnv, jboolean, jclass, jfloat, jfloatArray, jint, jintArray, jlong, jmethodID, jobject,
-    jsize, jvalue,
+    JNI_FALSE, JNIEnv, jboolean, jclass, jfloat, jfloatArray, jint, jintArray, jlong, jmethodID, jobject, jsize, jvalue,
 };
 use std::ffi::c_void;
 use std::sync::OnceLock;
@@ -80,7 +79,7 @@ impl Caller<'_> {
             if thrown(self.env) {
                 return 0.0;
             }
-            ((**self.env).CallDoubleMethodA.unwrap())(self.env, self.this, self.ids.ask, &jvalue { i: what })
+            ((**self.env).v1_6.CallDoubleMethodA)(self.env, self.this, self.ids.ask, &jvalue { i: what })
         }
     }
 
@@ -95,27 +94,27 @@ impl Caller<'_> {
             if thrown(self.env) {
                 return 0;
             }
-            ((**self.env).CallIntMethodA.unwrap())(self.env, self.this, self.ids.at, args.as_ptr())
+            ((**self.env).v1_6.CallIntMethodA)(self.env, self.this, self.ids.at, args.as_ptr())
         }
     }
 
     /// Each its letter, left, top, right and bottom.
     fn cells(&self, letters: bool) -> Vec<(u16, Cell)> {
-        let letters = jvalue { z: if letters { JNI_TRUE } else { JNI_FALSE } };
+        let letters = jvalue { z: letters };
         // SAFETY: as [number]; the array is the method's, its region its own length
         let ints = unsafe {
             let f = &**self.env;
             if thrown(self.env) {
                 return Vec::new();
             }
-            let a = (f.CallObjectMethodA.unwrap())(self.env, self.this, self.ids.cells, &letters);
+            let a = (f.v1_6.CallObjectMethodA)(self.env, self.this, self.ids.cells, &letters);
             if thrown(self.env) || a.is_null() {
                 return Vec::new();
             }
-            let n = (f.GetArrayLength.unwrap())(self.env, a);
+            let n = (f.v1_6.GetArrayLength)(self.env, a);
             let mut ints = vec![0; n as usize];
-            (f.GetIntArrayRegion.unwrap())(self.env, a as jintArray, 0, n, ints.as_mut_ptr());
-            (f.DeleteLocalRef.unwrap())(self.env, a);
+            (f.v1_6.GetIntArrayRegion)(self.env, a as jintArray, 0, n, ints.as_mut_ptr());
+            (f.v1_6.DeleteLocalRef)(self.env, a);
             ints
         };
         let cell = |c: &[i32; 5]| (c[0] as u16, Cell { left: c[1], top: c[2], right: c[3], bottom: c[4] });
@@ -251,7 +250,7 @@ unsafe fn read(env: *mut JNIEnv, from: jfloatArray, n: usize, into: &mut Vec<f32
     into.resize(n, 0.0);
     // SAFETY: as above
     unsafe {
-        ((**env).GetFloatArrayRegion.unwrap())(env, from, 0, n as jsize, into.as_mut_ptr());
+        ((**env).v1_6.GetFloatArrayRegion)(env, from, 0, n as jsize, into.as_mut_ptr());
         !thrown(env)
     }
 }
@@ -264,8 +263,8 @@ unsafe fn write(env: *mut JNIEnv, values: &[f32], into: jfloatArray) -> jint {
     let n = values.len() as jsize;
     // SAFETY: as above, the region within the array
     unsafe {
-        if n <= ((**env).GetArrayLength.unwrap())(env, into) {
-            ((**env).SetFloatArrayRegion.unwrap())(env, into, 0, n, values.as_ptr());
+        if n <= ((**env).v1_6.GetArrayLength)(env, into) {
+            ((**env).v1_6.SetFloatArrayRegion)(env, into, 0, n, values.as_ptr());
         }
     }
     n
@@ -279,7 +278,7 @@ unsafe extern "system" fn make(
     traced: jboolean,
 ) -> jlong {
     crate::error::hook_panics();
-    let touch = BoardTouch::new(down_keys, stroke_start, traced != JNI_FALSE);
+    let touch = BoardTouch::new(down_keys, stroke_start, traced);
     let board = Board { touch, acts: Vec::new(), floats: Vec::new(), pointers: Vec::new(), history: Vec::new() };
     boxed(Lent::new(board))
 }
@@ -417,7 +416,7 @@ unsafe extern "system" fn points(env: *mut JNIEnv, _: jobject, handle: jlong, in
 unsafe extern "system" fn in_gap(env: *mut JNIEnv, this: jobject, handle: jlong, x: jfloat, y: jfloat) -> jboolean {
     let gap = |b: &mut Board| {
         let Some(ids) = IDS.get() else { return JNI_FALSE };
-        b.touch.in_gap(x, y, &Caller { env, this, ids, acts: &mut b.acts }) as jboolean
+        b.touch.in_gap(x, y, &Caller { env, this, ids, acts: &mut b.acts })
     };
     // SAFETY: as above
     unsafe { board(env, handle, JNI_FALSE, gap) }
@@ -432,7 +431,7 @@ unsafe extern "system" fn shape(env: *mut JNIEnv, _: jclass, path: jfloatArray) 
     // SAFETY: as above
     unsafe {
         guarded(env, 0, || {
-            let n = ((**env).GetArrayLength.unwrap())(env, path) as usize;
+            let n = ((**env).v1_6.GetArrayLength)(env, path) as usize;
             if !read(env, path, n, &mut floats) {
                 return 0;
             }
@@ -450,7 +449,7 @@ unsafe extern "system" fn tone(env: *mut JNIEnv, _: jclass, path: jfloatArray) -
     // SAFETY: as above
     unsafe {
         guarded(env, 0, || {
-            let n = ((**env).GetArrayLength.unwrap())(env, path) as usize;
+            let n = ((**env).v1_6.GetArrayLength)(env, path) as usize;
             if !read(env, path, n, &mut floats) {
                 return 0;
             }
@@ -544,9 +543,7 @@ unsafe extern "system" fn column_wake(
     there: jboolean,
 ) -> jint {
     // SAFETY: as above
-    unsafe {
-        column(env, handle, -1, |c| c.wake(now_ms, |_| (there != JNI_FALSE).then_some(())).map_or(-1, |i| i as jint))
-    }
+    unsafe { column(env, handle, -1, |c| c.wake(now_ms, |_| there.then_some(())).map_or(-1, |i| i as jint)) }
 }
 
 /// # Safety
@@ -560,21 +557,21 @@ unsafe extern "system" fn column_menu_opened(env: *mut JNIEnv, _: jobject, handl
 /// As [column].
 unsafe extern "system" fn column_live(env: *mut JNIEnv, _: jobject, handle: jlong) -> jboolean {
     // SAFETY: as above
-    unsafe { column(env, handle, JNI_FALSE, |c| c.live() as jboolean) }
+    unsafe { column(env, handle, JNI_FALSE, |c| c.live()) }
 }
 
 /// # Safety
 /// As [column].
 unsafe extern "system" fn column_crowded(env: *mut JNIEnv, _: jobject, handle: jlong, scrolled: jint) -> jboolean {
     // SAFETY: as above
-    unsafe { column(env, handle, JNI_FALSE, |c| c.crowded(scrolled) as jboolean) }
+    unsafe { column(env, handle, JNI_FALSE, |c| c.crowded(scrolled)) }
 }
 
 /// # Safety
 /// As [column].
 unsafe extern "system" fn column_cancel(env: *mut JNIEnv, _: jobject, handle: jlong) -> jboolean {
     // SAFETY: as above
-    unsafe { column(env, handle, JNI_FALSE, |c| c.cancel() as jboolean) }
+    unsafe { column(env, handle, JNI_FALSE, |c| c.cancel()) }
 }
 
 unsafe extern "system" fn column_item_at(_: *mut JNIEnv, _: jclass, at: jfloat, size: jint, count: jint) -> jint {
