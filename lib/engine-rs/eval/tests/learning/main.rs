@@ -188,6 +188,18 @@ fn a_label_is_one_of_three() {
 }
 
 #[test]
+fn words_recalled_from_strokes_typed_apart_are_asked_for_by_fewer_strokes() {
+    let d = Data::new();
+    let text = d.write("text.txt", "甜王来了\n叫\n去云\n");
+    let printed = d.eval("stroke-recall", &[&text]).unwrap();
+    assert!(printed[0][0].starts_with("text: 5 characters typed, "), "{printed:?}");
+    for strokes in ["1", "2", "3"] {
+        let row = printed.iter().find(|r| r.len() > 4 && r[1] == strokes && r[2] == "recalled").unwrap();
+        assert!(row[3] != "0" && row.last().unwrap() == "100.0%", "{row:?}");
+    }
+}
+
+#[test]
 fn keys_are_timed_apart_by_what_the_one_before_did() {
     let d = Data::new();
     let set = d.write("set.tsv", "lequ\t了去\tt\ntianwanglai\t甜王来\tt\njiaole\t叫了\tt\n");
