@@ -70,7 +70,7 @@ export default function keptBackupsTest() {
       doors.kept = false;
       const ask = askedAgain(askOf(''), answerOf(''), { id: 0, op: DELETE, name: 'a' }, 1);
       expect(backupsAnswer(doors, ask, '', 1)).assertUndefined();
-      expect(backupsStatus(askOf(ask), answerOf(''))).assertEqual('键盘还没列过：打开一次键盘再回来；删除下次打开键盘时做');
+      expect(backupsStatus(askOf(ask), answerOf(''))).assertEqual('还没用键盘打过字：打几个字再回来；删除下次打开键盘时做');
     });
 
     it('a_failed_op_is_said_and_a_list_not_read_is_asked_again', 0, () => {

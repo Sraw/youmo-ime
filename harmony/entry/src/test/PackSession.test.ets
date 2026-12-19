@@ -351,7 +351,7 @@ export default function packSessionTest() {
       k.field();
       k.key();
       expect(k.gate).assertUndefined();
-      expect(k.status).assertContain('换一个安装包');
+      expect(k.status).assertContain('从应用市场重新安装');
       expect(k.packs.asked).assertEqual(1);
       k.packs.regroups = true;
       k.field();

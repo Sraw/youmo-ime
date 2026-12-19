@@ -1,6 +1,7 @@
 // KB-370's, TB-352's and VO-82's fields, in uat.py's build alone (`--ps uat fields`, UatReset.uatPage), so a release
 // carries none of their code; each reports to hilog.
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { INSETS } from '../common/Look';
 
 @Entry
 @ComponentV2
@@ -45,7 +46,7 @@ struct UatFields {
       TextArea({ placeholder: '多行：打字，回车换行' }).height(72).id('uat-lines')
       TextInput({ placeholder: '邮箱' }).type(InputType.Email).id('uat-email')
     }
-    .padding(24)
+    .padding({ left: 24, right: 24, bottom: 24, top: 24 + INSETS.top })
     .width('100%')
     .height('100%')
     .alignItems(HorizontalAlign.Start)

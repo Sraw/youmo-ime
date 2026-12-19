@@ -549,6 +549,12 @@ impl Engine {
         self.typist.set_offset(offset_ms);
     }
 
+    /// [Typist::set_word_hints]: off in a password's, a URL's or an email's field, where English's keys type themselves.
+    #[napi(catch_unwind)]
+    pub fn set_word_hints(&mut self, on: bool) {
+        self.typist.set_word_hints(on);
+    }
+
     /// [level] `LOW`, `MEDIUM` or `HIGH` (which sentence models run where `ModelLevel` is `Auto`) and [options] by the
     /// settings schema's keys (`Fuzzy/Z_ZH`, `ShuangpinProfile`, `Wubi/Hint`, `EnglishSuggest`, …), a flag `True` or
     /// `False`; every other setting Android's default. Throws on a key or a value the schema does not have.

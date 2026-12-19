@@ -4,6 +4,7 @@
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { INTO_USER } from './BaseDictionaries';
 import { ImportBatch } from './Words';
+import { dateText } from './Dates';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -183,7 +184,7 @@ export function exportAgain(m: FileMail, now: number): [string, string | number]
 
 // what the dialog says of the export to save
 export function exportSaid(made: ExportResult, clearedAt: number): string {
-  return `键盘 ${new Date(made.at).toLocaleString()} 导出好的一份还没存走。` + (made.recovered === true ?
+  return `${dateText(made.at)} 导出好的一份还没存走。` + (made.recovered === true ?
     '它可能是清空以前的，删掉就找不回来了。' : clearedAt >= made.at ? '它是清空以前的，删掉就找不回来了。' : '');
 }
 
@@ -432,7 +433,7 @@ export function importConfirm(p: PickedFile, m: FileMail): string {
   if (p.outcome === 'backup') {
     const own = exportResult(m)?.install ?? '';
     const of = p.made === 0 ? '这份备份（旧版本的）' :
-      ` ${new Date(p.made).toLocaleString()} 的备份（${own.length > 0 && own === p.install ? '这次安装存的' : '别处来的'}）`;
+      ` ${dateText(p.made)} 的备份（${own.length > 0 && own === p.install ? '这次安装存的' : '别处来的'}）`;
     return `把${of}和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。恢复前会先另存一份现在的。\n\n${when}`;
   }
   const list = p.list;
@@ -467,7 +468,7 @@ export function exportStatus(m: FileMail): string {
   }
   const unsaved = exportUnsaved(m);
   if (unsaved !== undefined) {
-    return `${exportFailed(m) ? '没能重新导出；' : ''}键盘 ${new Date(unsaved.at).toLocaleString()} 导出好了，点这里存成文件`;
+    return `${exportFailed(m) ? '没能重新导出；' : ''}${dateText(unsaved.at)} 导出好了，点这里存成文件`;
   }
   return m.exportAsked > 0 ? '没能导出，点这里再试' :
     '整个用户词库存成一个文件：你的词、导入的词、固定、屏蔽、学到的顺序；要导回或在别的手机上用，在「导入词库」里选它。';

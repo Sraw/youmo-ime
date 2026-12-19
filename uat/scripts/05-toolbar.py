@@ -1255,7 +1255,7 @@ def tb125(d):
 def _settings_value(d, key):
     """the app's 设置 page's value of settings-<key>, and back to the field"""
     d._back_home()
-    d._tap_node("open-settings")
+    d._open_settings(key)
     for _ in range(12):
         if d._node(f"settings-{key}"):
             break

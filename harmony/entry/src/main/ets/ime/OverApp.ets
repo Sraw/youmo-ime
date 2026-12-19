@@ -306,7 +306,8 @@ export struct OverApp {
       Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
         .maxLines(1).textAlign(TextAlign.Center)
     }
-    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48 }).padding({ left: 12, right: 16 }).alignSelf(ItemAlign.Stretch)
+    .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48, minHeight: `${this.noticeRoom().least}px` })
+    .padding({ left: 12, right: 16 }).flexShrink(0)
     .accessibilityGroup(true).accessibilityText(said).onClick(tap).id(id)
   }
 
@@ -382,7 +383,8 @@ export struct OverApp {
               }, (o: Offered) => `${o.id}:${o.index}:${this.shown.offers.length}`)
             }
           }
-          .constraintSize({ minHeight: `${this.noticeRoom().least}px` })
+          // a long notice wraps or ends in … within the screen, its button kept whole on it
+          .constraintSize({ minHeight: `${this.noticeRoom().least}px`, maxWidth: '100%' })
           .borderRadius(18)
           .backgroundColor(css(this.colors['popupBackground'] ?? 0))
           .shadow({ radius: 6, color: '#33000000', offsetY: 2 })

@@ -1,3 +1,4 @@
+import { dateText } from './Dates';
 // 学习备份 across the two sandboxes, as Words.ets: the backups are the keyboard's learning's, so the app's page queues
 // what the user asks and asks for the list (BACKUP_ASK); the keyboard does both at the next field it opens on and writes
 // back what each came to and the backups as they are then (BACKUP_ANSWER), in one value so the two never disagree.
@@ -187,7 +188,7 @@ export function backupsAnswer(doors: BackupDoors, askJson: string, answerJson: s
 }
 
 export function backupTime(at: number): string {
-  return new Date(at).toLocaleString();
+  return dateText(at);
 }
 
 export function backupSource(b: KeptRow): string {
@@ -238,7 +239,7 @@ export function resultSaid(op: BackupOp, result: string): string {
 // the page's line under the title: what waits for the keyboard, or when it listed them
 export function backupsStatus(ask: BackupAsk, answer: BackupAnswer): string {
   const left = opsLeft(ask, answer);
-  const at = answer.at === 0 ? '键盘还没列过：打开一次键盘再回来' : `键盘 ${backupTime(answer.at)} 列的`;
+  const at = answer.at === 0 ? '还没用键盘打过字：打几个字再回来' : `${backupTime(answer.at)} 更新`;
   if (left.length === 0) {
     return at;
   }
