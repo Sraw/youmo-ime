@@ -12,6 +12,9 @@ const NO_START: &str = "的地得了着过是在我你他她它和与跟就也�
 const NO_END_MORE: &str = "说要会能去来有啦嘛嘞滴";
 const NUMERALS: &str = "一二三四五六七八九十百千万两零";
 
+/// A character of a run, and the commit that wrote it, if one was learned.
+pub type Typed = (Text, Option<i64>);
+
 /// `TableRun`.
 #[derive(Default)]
 pub struct TableRun {
@@ -20,9 +23,9 @@ pub struct TableRun {
     // the code being typed has a glided key: its commit is a glide's, which ends a run
     glided: bool,
     // the run's first characters, to learn its words from as it ends
-    run: Vec<Text>,
+    run: Vec<Typed>,
     /// A run just ended, two characters or more, till taken.
-    pub ended: Option<Vec<Text>>,
+    pub ended: Option<Vec<Typed>>,
 }
 
 /// A run's characters learned from at most: its end, past a run this long, is mostly a sentence.
@@ -70,8 +73,8 @@ fn is_han(text: &[u16]) -> bool {
 }
 
 impl TableRun {
-    /// `followed`: what [action] did ([s]) to the run.
-    pub fn followed(&mut self, action: &Action, s: &Snapshot, verified: bool, composing: bool) {
+    /// `followed`: what [action] did ([s], learned as commit [by]) to the run.
+    pub fn followed(&mut self, action: &Action, s: &Snapshot, verified: bool, composing: bool, by: Option<i64>) {
         let glide = matches!(action, Action::Key { glided: true, .. });
         // a glided key starting the next code (顶字) commits a code it is no part of
         let glided_commit = self.glided || glide && !composing;
@@ -90,7 +93,7 @@ impl TableRun {
                 if glided_commit {
                     self.end()
                 } else {
-                    self.committed(&s.commit)
+                    self.committed(&s.commit, by)
                 }
             }
             _ => {}
@@ -103,12 +106,12 @@ impl TableRun {
     }
 
     /// `committed`: one Han character goes on the run, anything else ends it.
-    pub fn committed(&mut self, text: &[u16]) {
+    pub fn committed(&mut self, text: &[u16], by: Option<i64>) {
         if !is_han(text) {
             return self.end();
         }
         if self.run.len() < RUN {
-            self.run.push(text.to_vec());
+            self.run.push((text.to_vec(), by));
         }
         self.count += 1;
     }
@@ -161,11 +164,11 @@ mod tests {
     fn a_run_ends_with_what_is_left_of_it_and_only_its_first_characters() {
         let ended = |typed: &str, deleted: usize, then: &str| {
             let mut r = TableRun::default();
-            typed.chars().for_each(|c| r.committed(&u16s(&c.to_string())));
+            typed.chars().for_each(|c| r.committed(&u16s(&c.to_string()), None));
             (0..deleted).for_each(|_| r.deleted());
-            then.chars().for_each(|c| r.committed(&u16s(&c.to_string())));
-            r.committed(&u16s("a"));
-            r.ended.map(|e| String::from_utf16_lossy(&e.concat()))
+            then.chars().for_each(|c| r.committed(&u16s(&c.to_string()), None));
+            r.committed(&u16s("a"), None);
+            r.ended.map(|e| e.iter().map(|c| String::from_utf16_lossy(&c.0)).collect::<String>())
         };
         assert_eq!(ended("中国人民", 0, ""), Some("中国人民".into()));
         assert_eq!(ended("汪小工", 1, "明"), Some("汪小明".into()));

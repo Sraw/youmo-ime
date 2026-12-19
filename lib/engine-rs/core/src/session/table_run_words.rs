@@ -9,6 +9,7 @@ use super::table_run::word_like;
 use crate::text::Text;
 use crate::util::LinkedMap;
 use std::collections::BTreeSet;
+use std::ops::Range;
 
 /// Stretches waiting at most: the least lately seen goes first.
 pub const STAGED: usize = 256;
@@ -117,8 +118,8 @@ pub fn cohesive(text: &[u16], before: &[u16], after: &[u16], log_prob: impl Fn(&
 
 /// [chars] (one code point each) as the model splits their text at [ends] (offsets in the text, 0 and its length
 /// included): its words of [SHORTEST] to [LONGEST] characters, and each stretch of that many single characters with
-/// the characters beside it.
-pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
+/// the characters beside it, then its place in [chars].
+pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text, Range<usize>)> {
     // the model's words as character ranges
     let mut at = Vec::with_capacity(chars.len() + 1);
     let mut offset = 0;
@@ -141,7 +142,7 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
         if b - a > 1 {
             let part = &chars[a..b];
             if (SHORTEST..=LONGEST).contains(&(b - a)) && word_like(part) {
-                out.push((Found::Word(part.concat()), side(a.checked_sub(1)), side(Some(b))));
+                out.push((Found::Word(part.concat()), side(a.checked_sub(1)), side(Some(b)), a..b));
             }
             i += 1;
             continue;
@@ -153,7 +154,7 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
         let (a, b) = (words[i].0, words[j - 1].1);
         let part = &chars[a..b];
         if (SHORTEST..=LONGEST).contains(&(b - a)) && word_like(part) {
-            out.push((Found::Stretch(part.concat()), side(a.checked_sub(1)), side(Some(b))));
+            out.push((Found::Stretch(part.concat()), side(a.checked_sub(1)), side(Some(b)), a..b));
         }
         i = j;
     }
@@ -174,19 +175,19 @@ mod tests {
         let run = chars("我们去张小明家吃饭");
         let ends = [0, 2, 3, 4, 5, 6, 7, 9];
         let got = found(&run, &ends);
-        let texts: Vec<_> = got.iter().map(|(f, _, _)| f.clone()).collect();
+        let texts: Vec<_> = got.iter().map(|f| f.0.clone()).collect();
         // 去张小明家 is five long; 我们 starts with 我
         assert_eq!(texts, vec![Found::Word(u16s("吃饭"))]);
         let run3 = chars("回张小明吃饭");
         let got = found(&run3, &[0, 1, 2, 3, 4, 6]);
-        assert_eq!(got[0], (Found::Stretch(u16s("回张小明")), Text::new(), u16s("吃")));
+        assert_eq!(got[0], (Found::Stretch(u16s("回张小明")), Text::new(), u16s("吃"), 0..4));
     }
 
     #[test]
     fn a_half_word_never_comes_out_of_the_split() {
         // 结束 | 也: 束也 crosses a word's end
         let got = found(&chars("结束也"), &[0, 2, 3]);
-        assert_eq!(got, vec![(Found::Word(u16s("结束")), Text::new(), u16s("也"))]);
+        assert_eq!(got, vec![(Found::Word(u16s("结束")), Text::new(), u16s("也"), 0..2)]);
     }
 
     #[test]

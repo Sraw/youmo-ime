@@ -95,8 +95,12 @@ pub trait Habits: Send + Sync {
     }
     /// [text] read [reading] the user's word at once.
     fn make_mine(&self, _text: &[u16], _reading: &[u16]) {}
-    /// [make_mine](Self::make_mine) for a word of a run ended by [last], taken back with its commit.
-    fn make_mine_of_run(&self, _text: &[u16], _reading: &[u16], _last: &[u16]) {}
+    /// [make_mine](Self::make_mine) for a word of a run, taken back with the commit [by] that wrote its last character.
+    fn make_mine_of_run(&self, _text: &[u16], _reading: &[u16], _by: Option<i64>) {}
+    /// [record](Self::record) for a word of a run, taken back as [make_mine_of_run](Self::make_mine_of_run)'s.
+    fn record_of_run(&self, rows: Vec<Row>, _by: Option<i64>) {
+        self.record(rows, &[]);
+    }
     /// A word for `LastWord`: the user's.
     fn is_word(&self, text: &[u16]) -> bool;
     /// [words] across one keyboard [kind]'s spellings: uses under codes spelling it in full, corrections under 简拼
@@ -449,8 +453,12 @@ impl Habits for LogHabits {
         self.guarded((), |log| log.make_mine(text, reading))
     }
 
-    fn make_mine_of_run(&self, text: &[u16], reading: &[u16], last: &[u16]) {
-        self.guarded((), |log| log.make_mine_of_run(text, reading, last))
+    fn make_mine_of_run(&self, text: &[u16], reading: &[u16], by: Option<i64>) {
+        self.guarded((), |log| log.make_mine_of_run(text, reading, by))
+    }
+
+    fn record_of_run(&self, rows: Vec<Row>, by: Option<i64>) {
+        self.guarded((), |log| log.record_of_run(rows, by))
     }
 
     fn block_under(&self, code: &Code, text: &[u16], on: bool) {

@@ -59,6 +59,8 @@ impl Default for LogOptions {
 struct Undoable {
     commit: LearnRecord,
     befores: Vec<Before>,
+    /// What a run ending learned of the words it wrote, taken back with it.
+    of_run: Vec<Undoable>,
 }
 
 #[derive(PartialEq)]
@@ -232,6 +234,15 @@ impl LearnLog {
     /// Appends and applies a commit of [rows] (and nine-key [takes]), stamped now; one too long for a record drops
     /// its level-3 rows first, then itself. None if not kept.
     pub fn record(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16]) -> Option<Commit> {
+        self.recorded(rows, takes, continued, None)
+    }
+
+    /// [record](Self::record) for a word of a run, taken back with the commit [by] that wrote its last character.
+    pub fn record_of_run(&mut self, rows: Vec<Row>, by: Option<i64>) {
+        self.recorded(rows, &[], &[], by);
+    }
+
+    fn recorded(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16], by: Option<i64>) -> Option<Commit> {
         if rows.is_empty() {
             return None;
         }
@@ -269,7 +280,7 @@ impl LearnLog {
             a(&record, kept);
         }
         self.changed();
-        self.remember(seq, record, befores, new_day);
+        self.remember(seq, record, befores, new_day, by);
         Some(commit)
     }
 
@@ -278,8 +289,12 @@ impl LearnLog {
     }
 
     // one of the last few to take back; the first commit of a calendar day lets yesterday's records be folded
-    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool) {
-        self.undoable.insert(seq, Undoable { commit, befores });
+    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool, by: Option<i64>) {
+        let made = Undoable { commit, befores, of_run: Vec::new() };
+        match by.filter(|by| self.undoable.contains_key(by)) {
+            Some(by) => self.undoable.entry_or(by, || unreachable!()).of_run.push(made),
+            None => drop(self.undoable.insert(seq, made)),
+        }
         while self.undoable.len() > UNDOABLE {
             let first = *self.undoable.keys().next().unwrap();
             self.undoable.remove(&first);
@@ -294,22 +309,38 @@ impl LearnLog {
 
     /// If one of the last few; whether it was.
     pub fn undo(&mut self, seq: i64) -> bool {
-        let Some(u) = self.undoable.get(&seq) else { return false };
-        let stamp = self.stamp(false);
-        let undo = LearnRecord::Undo {
-            undone_seq: seq,
-            minute: stamp.minute,
-            day: stamp.day,
-            local_day: self.state.local_day,
-            undone: Box::new(u.commit.clone()),
-            befores: u.befores.clone(),
-        };
+        let of = |u: &Undoable| (u.commit.clone(), u.befores.clone());
+        while let Some(u) = self.undoable.get(&seq) {
+            let Some(last) = u.of_run.last().map(of) else { break };
+            if !self.undone(last) {
+                return false;
+            }
+            self.undoable.entry_or(seq, || unreachable!()).of_run.pop();
+        }
+        let Some(own) = self.undoable.get(&seq).map(of) else { return false };
         // taken off the list once written: an Undo too long for a record says so, not silently nothing
-        if !self.write(undo) {
+        if !self.undone(own) {
             return false;
         }
         self.undoable.remove(&seq);
         true
+    }
+
+    fn undone(&mut self, (commit, befores): (LearnRecord, Vec<Before>)) -> bool {
+        let seq = match &commit {
+            LearnRecord::Commit(c) => c.seq,
+            LearnRecord::EnCommit(c) => c.seq,
+            _ => unreachable!("a commit"),
+        };
+        let stamp = self.stamp(false);
+        self.write(LearnRecord::Undo {
+            undone_seq: seq,
+            minute: stamp.minute,
+            day: stamp.day,
+            local_day: self.state.local_day,
+            undone: Box::new(commit),
+            befores,
+        })
     }
 
     /// [undo](Self::undo) for a commit deleted right after writing: only one in the tail (the last hour or the same
@@ -449,10 +480,9 @@ impl LearnLog {
         self.state.mine.contains_key(text)
     }
 
-    /// [make_mine](Self::make_mine) for a word of a run that ended with [last], the last commit: taken back with it.
-    pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], last: &[u16]) {
-        let ours = |u: &Undoable| matches!(&u.commit, LearnRecord::Commit(c) if c.rows.first().is_some_and(|r| r.words.text == last));
-        let Some(seq) = self.undoable.keys().last().copied().filter(|s| self.undoable.get(s).is_some_and(ours)) else {
+    /// [make_mine](Self::make_mine) for a word of a run, taken back with the commit [by] that wrote its last character.
+    pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], by: Option<i64>) {
+        let Some(seq) = by.filter(|by| self.undoable.contains_key(by)) else {
             return self.make_mine(text, reading);
         };
         if self.made_mine(text, reading, seq) {
@@ -544,7 +574,7 @@ impl LearnLog {
         if !self.write(LearnRecord::EnCommit(commit.clone())) {
             return None;
         }
-        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day);
+        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day, None);
         Some(commit)
     }
 

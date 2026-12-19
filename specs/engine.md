@@ -1087,7 +1087,8 @@ nor 笔画 offers anything (逐字打出后给出组词 and its prompt are gone)
 phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an older config's `AutoPhraseLength` and
 `SaveAutoPhraseAfter` are read by nothing): `TableRun` (`session/table_run.rs`) keeps the run of one-character commits,
 and as it ends the words it gives (`table_run_words.rs`: the word model's words at once, a stretch of single characters
-once seen enough) are learned, each under its rule code (`PhraseRules`); nothing is offered or tapped, and the platforms
+once seen enough) are learned, each under its rule code (`PhraseRules`), and taken back with the
+commit that wrote the word's last character (the run keeps each one's seq: `LearnLog::make_mine_of_run`, `record_of_run`); nothing is offered or tapped, and the platforms
 draw no offer. A word so
 saved is the table's alone, may take a lone full code (as the user's own words do, D8), and ranks by the PICK rows as
 pinyin's (`TableHabitOrder`); the phrases an older build saved (its FXUT log, which 0.4

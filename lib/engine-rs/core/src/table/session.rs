@@ -19,7 +19,7 @@ use crate::session::field_journal::Record;
 use crate::session::predictions::Parts;
 use crate::session::predictions::Predictions;
 use crate::session::table_habit_order::{self as habit_order, Ranks};
-use crate::session::table_run::TableRun;
+use crate::session::table_run::{TableRun, Typed};
 use crate::session::table_run_words::{self, Found};
 use crate::session::{
     Action, BlockScope, Choice, Clock, Context, FieldJournal, Offer, Offers, Pager, Session, Snapshot, Why, offer_rules,
@@ -78,6 +78,8 @@ pub struct TableSession<'d> {
     predictor_after: Text,
     journal: FieldJournal,
     words: TableRun,
+    // the commit this action's text was learned as
+    written_by: Option<i64>,
     predictions_at: i64,
     space_picked: bool,
     pub(super) ranked: Ranks,
@@ -118,6 +120,7 @@ impl<'d> TableSession<'d> {
             predictor_after: Text::new(),
             journal,
             words: TableRun::default(),
+            written_by: None,
             predictions_at: 0,
             space_picked: false,
             ranked: Ranks::new(),
@@ -240,6 +243,7 @@ impl<'d> TableSession<'d> {
     // `wrote`: put in, then journaled
     fn wrote(&mut self, text: &[u16], entry: Option<Entry>, commit: Option<Commit>) {
         self.wrote_text(text, entry);
+        self.written_by = commit.as_ref().map(|c| c.seq);
         let learning = self.learning;
         self.journaled(|j, r| j.committed(r, text, commit, learning, None));
     }
@@ -270,7 +274,7 @@ impl<'d> TableSession<'d> {
     // the run [action] went on or ended, learned from as it ends
     fn ran(&mut self, action: &Action, s: Snapshot, verified: bool) -> Snapshot {
         let composing = !self.input_empty();
-        self.words.followed(action, &s, verified, composing);
+        self.words.followed(action, &s, verified, composing, self.written_by);
         if let Some(run) = self.words.ended.take() {
             self.learn_run(&run);
         }
@@ -279,14 +283,15 @@ impl<'d> TableSession<'d> {
 
     // the run's words learned as if each were picked by its code: the first time the user's (or, the table's, used),
     // then up a place a time
-    fn learn_run(&mut self, run: &[Text]) {
+    fn learn_run(&mut self, run: &[Typed]) {
         let h = self.habits();
         if !self.learning || !h.learns() || self.table.rules.is_empty() {
             return;
         }
         let Some(l) = self.language.as_ref() else { return };
-        let ends = l.words.boundaries(&run.concat());
-        for (found, before, after) in table_run_words::found(run, &ends) {
+        let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
+        let ends = l.words.boundaries(&chars.concat());
+        for (found, before, after, at) in table_run_words::found(&chars, &ends) {
             let (Found::Word(word) | Found::Stretch(word)) = &found;
             if h.buried(word) || self.shared.blocked(word) {
                 continue;
@@ -301,11 +306,12 @@ impl<'d> TableSession<'d> {
                     continue;
                 }
             }
-            self.learn_word(word, mine, &before, run.last().map_or(&[][..], |c| c.as_slice()));
+            self.learn_word(word, mine, &before, run[at].iter().rev().find_map(|c| c.1));
         }
     }
 
-    fn learn_word(&mut self, word: &[u16], mine: bool, prev: &[u16], last: &[u16]) {
+    // [by]: the commit that wrote the word's end, deleted with which it is taken back
+    fn learn_word(&mut self, word: &[u16], mine: bool, prev: &[u16], by: Option<i64>) {
         let table = &*self.table;
         let Some(full) = table.encode(word).filter(|c| c.len() == table.max_length) else { return };
         let listed = (1..=full.len()).map(|n| &full[..n]).find(|c| table.contains(c, word));
@@ -318,7 +324,7 @@ impl<'d> TableSession<'d> {
         let h = self.habits();
         if listed.is_none() && !mine {
             if let Some(reading) = (l.pinyin)(word) {
-                h.make_mine_of_run(word, &reading, last);
+                h.make_mine_of_run(word, &reading, by);
             }
             return;
         }
@@ -331,7 +337,7 @@ impl<'d> TableSession<'d> {
             own: false,
             prev: prev.to_vec(),
         };
-        h.record(keyed_rows::of(&kind, &[pick], &[], prev, Row::DICTIONARY), &[]);
+        h.record_of_run(keyed_rows::of(&kind, &[pick], &[], prev, Row::DICTIONARY), by);
     }
 
     // a self-committed word's emoji are offered first after it
@@ -363,6 +369,7 @@ impl<'d> TableSession<'d> {
                 return self.snapshot(Text::new(), true);
             };
             let (picked, learning) = (self.predictions.picked.clone(), self.learning);
+            self.written_by = picked.as_ref().map(|c| c.seq);
             self.journaled(|j, r| j.committed(r, &text, picked, learning, None));
             self.self_emoji.clear();
             self.pager.reset();
@@ -1249,6 +1256,7 @@ impl<'d> TableSession<'d> {
 impl Session for TableSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         let verified = self.journal.journal.verified();
+        self.written_by = None;
         let s = self.space_apply(action);
         let s = self.ran(action, s, verified);
         self.marked(s)
