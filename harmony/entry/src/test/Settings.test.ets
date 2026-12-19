@@ -892,6 +892,9 @@ export default function settingsTest() {
       expect(clearMessage(true).startsWith('回到刚装好')).assertTrue();
       expect(clearMessage(true).includes('手动加的词、导入的词\n· 固定、往后排、屏蔽、不再联想\n\n留下：\n· 自定义短语')).assertTrue();
       expect(clearMessage(false).includes('留下：\n· 手动加的词')).assertTrue();
+      for (const all of [true, false]) {
+        expect(clearMessage(all).split('留下：')[0].includes('码表的也清')).assertTrue();
+      }
     });
 
     it('a_clear_lands_in_one_change_with_the_export_it_gives_up_and_the_queue_it_drops_or_not_at_all', 0, async () => {
