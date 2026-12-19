@@ -791,3 +791,58 @@ test('a pack using what 0.6.3 added gets min-app= on opening and on saving, said
   const need = E.checkLayout(E.layoutSource('qwerty'), E.layoutFormat().version, null).minApp;
   assert.equal(M.withMinApp(E, lay)?.version ?? '0.6.0', need);
 });
+
+test('空格上显示: each choice is a space-content= the engine reads and draws on the space, and reads back as chosen', () => {
+  const T = P.text.ops;
+  const sel = F.selector({ range: 'space', part: 'label' });
+  assert.equal(sel, 'key.space label');
+  const spaceOps = (d) => {
+    const r = E.readTheme(d.xml, null, null);
+    assert.ok(r.ok, JSON.stringify(r.problems));
+    const env = { width: 1080, height: 700, density: 2.75, texts: { imeName: '拼音' } };
+    const t = E.buildScene('qwerty', r.theme, env, E.fixedMeasurer()).scene.text();
+    return t.slice(t.indexOf('key space')).split('\nkey ')[0].split('\n').filter((l) => /^\s+(text "|icon )/.test(l)).map((l) => l.trim().split(' ').slice(0, 2).join(' '));
+  };
+  const base = M.fromBuiltin(E, 'material');
+  const star = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="M12 2l3 7h7l-6 5 2 8-6-5-6 5 2-8-6-5h7z"/></svg>';
+  const withStar = T.setIcon(base, L, 'star', enc(star));
+  for (const [d, kind, arg, drawn] of [
+    [base, '', '', ['text "拼音"']],
+    [base, 'ime-name', '', ['text "拼音"']],
+    [base, 'none', '', []],
+    [base, 'text', '你"好 & <a>', ['text "你\\"好']],
+    [base, 'icon', 'language', ['icon language']],
+    [withStar, 'icon', 'star', ['icon star']],
+  ]) {
+    const v = T.spaceValue(kind, arg);
+    const out = T.set(d, sel, 'space-content', v);
+    assert.equal(F.valueOf(out.xml, sel, 'space-content'), v);
+    assert.deepEqual(T.spaceParts(F.valueOf(out.xml, sel, 'space-content')), { kind, arg }, kind);
+    const ops = spaceOps(out);
+    assert.ok(ops.length === drawn.length && drawn.every((x, i) => ops[i].startsWith(x)), kind + ': ' + JSON.stringify(ops));
+  }
+  // set back to 不设: the style goes, the input method's name again
+  const unset = T.set(T.set(base, sel, 'space-content', 'none'), sel, 'space-content', T.spaceValue('', ''));
+  assert.equal(unset.xml, base.xml);
+});
+
+test('空格上显示: the text the form refuses is the text the engine refuses; a value it does not read is kept as written', () => {
+  const T = P.text.ops;
+  const sel = 'key.space label';
+  const base = M.fromBuiltin(E, 'material');
+  for (const t of ['空格', 'a', '空'.repeat(32), '空'.repeat(33), '😀'.repeat(32), '', 'a(b', 'a)b', 'x\u2028y', '"<&>\'']) {
+    const refused = !!T.spaceTextProblem(t);
+    const read = E.readTheme(T.set(base, sel, 'space-content', 'text(' + t + ')').xml, null, null).ok;
+    assert.equal(read, !refused, JSON.stringify(t));
+  }
+  // a line break in an attribute reads as a space (XML): refused here all the same, a text field has none
+  assert.ok(T.spaceTextProblem('a\nb'));
+  for (const raw of ['text()', 'icon(Send)', 'send', 'text(a(b))']) assert.deepEqual(T.spaceParts(raw), { kind: 'raw', arg: raw });
+  assert.equal(T.spaceValue('raw', 'send'), 'send');
+});
+
+test('空格上显示 is offered only where the selection is the space key\'s label', () => {
+  const T = P.text.ops;
+  for (const s of ['key.space label', '@im=pinyin @dark key.space:pressed label', 'qwerty/space label', 'nine/space label, qwerty/space label']) assert.ok(T.spaceLabel(s), s);
+  for (const s of ['key label', 'key.space', 'key.space mark', 'qwerty/a label', 'qwerty/space label, qwerty/a label', 'key.enter label', null]) assert.ok(!T.spaceLabel(s), String(s));
+});

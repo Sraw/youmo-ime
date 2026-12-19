@@ -124,7 +124,7 @@ class TextEditingWindow : InputWindow.ExtendedInputWindow<TextEditingWindow>(),
             }
             pasteButton.setOnClickListener {
                 userSelection = false
-                service.performContextMenuAction(android.R.id.paste)
+                service.paste()
             }
             backspaceButton.onClickWithRepeating {
                 userSelection = false

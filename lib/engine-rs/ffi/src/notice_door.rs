@@ -45,6 +45,12 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let preedit = i.units().unwrap_or_default();
             o.number(code_row::tap_at(offset, usize::try_from(cursor).ok(), aux, &preedit) as i32)
         }
+        // 64 is the menu's, below
+        65 => {
+            let (code, cursor) = (i.units().unwrap_or_default(), i.number() as usize);
+            let (before, after) = code_row::magnified(&code, cursor);
+            o.text(&before).text(&after)
+        }
         _ => {
             let (current, fit) = (i.text(), i.number());
             let enabled = i.many(In::text);

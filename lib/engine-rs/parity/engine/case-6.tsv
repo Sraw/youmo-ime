@@ -3957,7 +3957,7 @@ c	万两	丅两	丈两	丅丘
 @uptime	293508
 e	engine-pinyin	0	983312	1
 =		ai da 一	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	丅两	丅	七	丈两
+c	丅两	丅	丈	丈两
 @uptime	293620
 e	engine-pinyin	0	983312	1
 =		ai da 一一	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
@@ -4476,7 +4476,7 @@ y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	0	983314	1
 =		ai ang da 丿	0	0	0	1	0	3	0	1		24	0	-1	0	0	-1	0	0
-c	业两	一	业
+c	业两	业	一
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	327416
@@ -4504,7 +4504,7 @@ ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 @uptime	328509
 e	engine-t9	5	0	1
 =		ai ang da lve	1	1	1	1	0	17	4	1		24	0	-1	0	0	-1	0	0
-c	丅丑两乡	丅	一	万
+c	丅丑两乡	业	丛	东
 y	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	A	B	C
 ys	ai	chang	biang	bian	biao	chan	chao	cha	bi	ci	a	b	c	字母 A	字母 B	字母 C
 e	engine-t9	4	0	1
@@ -4797,7 +4797,7 @@ Q	PIN,BLOCK
 @uptime	340589
 e	engine-t9	5	0	1
 =		ou he le	1	1	1	1	0	19	4	1		36	0	-1	0	0	-1	0	0
-c	乸之丒	乴	乵	乸
+c	乸之丒	乴	乸	乷
 y	ou	nv	mu	nu	o	m	n	M	N	O
 ys	ou	nv	mu	nu	o	m	n	字母 M	字母 N	字母 O
 @uptime	340692
@@ -5277,7 +5277,7 @@ y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	5	0	1
 =		xian	1	1	1	1	0	25	4	1		61	0	-1	0	0	-1	0	0
-c	丐	丑	𠜎	亰
+c	丐	亹	仅	亴
 y	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	xian	xiao	zhan	zhao	xia	zha	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	355414

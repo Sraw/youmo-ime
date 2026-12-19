@@ -350,10 +350,10 @@ pub struct NoticeRoom {
 }
 
 /// A notice's over the keyboard from [above] down, whatever the bar shows: over the bar it would hide the toolbar's
-/// buttons and the keys' top. Over the [code] typed on its strip where a line fits there, else over the strip, which
+/// buttons and the keys' top. Over the code typed on its strip, [code_dp] high (0: none, grown while edited), where a line fits there, else over the strip, which
 /// covers no key; over the bar's top only with no band to hold a line (the panel's rect refused, a screen too short).
 /// `line`: px of a line of its words as drawn.
-pub fn notice_room(density: f64, above: i32, code: bool, line: f64) -> NoticeRoom {
+pub fn notice_room(density: f64, above: i32, code_dp: i32, line: f64) -> NoticeRoom {
     let dp = |dp: i32| (f64::from(dp) * density) as i32;
     let gap = dp(NOTICE_GAP_DP);
     let pads = dp(2 * NOTICE_PAD_DP);
@@ -363,7 +363,7 @@ pub fn notice_room(density: f64, above: i32, code: bool, line: f64) -> NoticeRoo
         docked.place(&Chip { width: 0, height: 0, gap }).top
     };
     let one = (line + f64::from(pads)).ceil() as i32;
-    let over_code = code.then(|| bottom_over(Some(above - dp(code_row::FLOAT_DP))));
+    let over_code = (code_dp > 0).then(|| bottom_over(Some(above - dp(code_dp))));
     match over_code.into_iter().chain([bottom_over(None)]).find(|&bottom| bottom >= one) {
         Some(bottom) => NoticeRoom {
             bottom,
@@ -495,11 +495,17 @@ mod tests {
         let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
         // 14 sp at 1.2 and 1.4 times, the system's font at its size and at 1.75
         let (line, tall, large) = (50.4, 58.8, 88.2);
-        assert_eq!(notice_room(3.0, above, false, line), NoticeRoom { bottom: above - 24, lines: 3, least: 120 });
-        assert_eq!(notice_room(3.0, above, true, line), NoticeRoom { bottom: above - 72 - 24, lines: 2, least: 120 });
-        assert_eq!(notice_room(3.0, above, true, tall).lines, 1);
-        assert_eq!(notice_room(3.0, above, false, large).lines, 2);
-        assert_eq!(notice_room(3.0, above, true, large).lines, 1);
+        assert_eq!(notice_room(3.0, above, 0, line), NoticeRoom { bottom: above - 24, lines: 3, least: 120 });
+        assert_eq!(
+            notice_room(3.0, above, code_row::FLOAT_DP, line),
+            NoticeRoom { bottom: above - 72 - 24, lines: 2, least: 120 }
+        );
+        assert_eq!(notice_room(3.0, above, code_row::FLOAT_DP, tall).lines, 1);
+        // the strip grown while its code is edited: the notice over it, not on it, where a line fits there
+        let grown = notice_room(3.0, 600, code_row::ENLARGED_DP, line);
+        assert_eq!(grown.bottom, 600 - 3 * code_row::ENLARGED_DP - 24);
+        assert_eq!(notice_room(3.0, above, 0, large).lines, 2);
+        assert_eq!(notice_room(3.0, above, code_row::FLOAT_DP, large).lines, 1);
     }
 
     #[test]
@@ -507,11 +513,13 @@ mod tests {
         // the least band ([the_keyboard_keeps_within_the_systems_limit_on_any_screen_and_theme]'s), code typed: a line
         // over the strip, drawn as high as the room is
         let least = 64 * 3;
-        assert_eq!(notice_room(3.0, least, true, 50.4), NoticeRoom { bottom: 96, lines: 1, least: 96 });
-        assert_eq!(notice_room(3.0, least, false, 50.4), NoticeRoom { bottom: 168, lines: 2, least: 120 });
+        assert_eq!(notice_room(3.0, least, code_row::FLOAT_DP, 50.4), NoticeRoom { bottom: 96, lines: 1, least: 96 });
+        assert_eq!(notice_room(3.0, least, 0, 50.4), NoticeRoom { bottom: 168, lines: 2, least: 120 });
         // a line not fitting over the strip: over the strip, not over the bar
-        assert_eq!(notice_room(3.0, least, true, 88.2), NoticeRoom { bottom: 168, lines: 1, least: 125 });
-        for (above, code, line) in [(least, true, 50.4), (least, false, 88.2), (240, true, 88.2)] {
+        assert_eq!(notice_room(3.0, least, code_row::FLOAT_DP, 88.2), NoticeRoom { bottom: 168, lines: 1, least: 125 });
+        for (above, code, line) in
+            [(least, code_row::FLOAT_DP, 50.4), (least, 0, 88.2), (240, code_row::FLOAT_DP, 88.2)]
+        {
             let room = notice_room(3.0, above, code, line);
             assert!(
                 room.least <= room.bottom && f64::from(room.least) >= line + 36.0,
@@ -523,18 +531,21 @@ mod tests {
     #[test]
     fn with_no_band_a_notice_is_over_the_bars_top_and_seen() {
         // PanelRoom's fallback where the panel's rect is refused: no band over the keyboard
-        assert_eq!(notice_room(3.0, 0, false, 50.4), NoticeRoom { bottom: 24 + 120, lines: 1, least: 120 });
-        assert_eq!(notice_room(3.0, 0, true, 50.4), NoticeRoom { bottom: 24 + 120, lines: 1, least: 120 });
+        assert_eq!(notice_room(3.0, 0, 0, 50.4), NoticeRoom { bottom: 24 + 120, lines: 1, least: 120 });
+        assert_eq!(
+            notice_room(3.0, 0, code_row::FLOAT_DP, 50.4),
+            NoticeRoom { bottom: 24 + 120, lines: 1, least: 120 }
+        );
         // a band too low for a line: the same, the notice taller than the band would be cut by the panel's top
-        assert_eq!(notice_room(3.0, 60, false, 50.4).bottom, 60 + 24 + 120);
+        assert_eq!(notice_room(3.0, 60, 0, 50.4).bottom, 60 + 24 + 120);
         // a line taller than the notice's least: the notice as high as it
-        assert_eq!(notice_room(3.0, 0, false, 120.0).least, 156);
+        assert_eq!(notice_room(3.0, 0, 0, 120.0).least, 156);
     }
 
     #[test]
     fn a_label_goes_past_the_notice_which_stays() {
         let (_, _, above) = keyboard((1216, 2688), 135, 3.0, None, 0);
-        let bottom = notice_room(3.0, above, false, 50.4).bottom;
+        let bottom = notice_room(3.0, above, 0, 50.4).bottom;
         let notice = |left, right, high| Frame { left, top: bottom - high, right, bottom };
         assert_eq!(label_top(3.0, above, 200, &notice(400, 800, 120)), Some(above - 72), "beside it");
         assert_eq!(label_top(3.0, above, 200, &notice(100, 1100, 120)), Some(0), "over it");

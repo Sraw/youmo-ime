@@ -121,9 +121,9 @@ class KeyShortcutRunner(
         BUTTONS[command]?.let { return press(it) }
         own[command]?.let { return it() }
         when (command) {
-            KeyCommand.Paste -> service.performContextMenuAction(android.R.id.paste)
-            KeyCommand.Undo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true)
-            KeyCommand.Redo -> service.sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = true)
+            KeyCommand.Paste -> service.paste()
+            KeyCommand.Undo -> service.undo(redo = false)
+            KeyCommand.Redo -> service.undo(redo = true)
             // the menu opens as the swipe passes its threshold; a lift that got here without it, the panel
             KeyCommand.EditMenu -> windowManager.attachWindow(TextEditingWindow())
             KeyCommand.Clipboard -> windowManager.attachWindow(ClipboardWindow())

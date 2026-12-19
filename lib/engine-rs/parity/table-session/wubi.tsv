@@ -11026,8 +11026,8 @@ h	ynvv	ynkd	ynyb	ynoq	ynjj
 @uptime	1892320
 >next
 =		ni g	1	1	1	1	0	11	5	1		0	0	-1	1	0	-1	0	0
-c	乭	买	乮	乲	乯
-h	jimc	ycgd	kmrr	ynpg	odjk
+c	乲	乭	买	乮	乯
+h	ynpg	jimc	ycgd	kmrr	odjk
 @uptime	1892440
 @at	1771830947957
 >key	g
@@ -11187,41 +11187,41 @@ c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿下亁	亦乿乨乿
 h	nojy	nojn	nojy	nojn	nojo
 @uptime	1929140
 >cursor	1
-=		乙t r m r	0	0	1	1	0	11	0	1		0	0	1	1	0	-1	0	0
-c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿下亁	亦乿乨乿
-h	nojy	nojn	nojy	nojn	nojo
+=		乙t r m r	0	0	1	1	0	15	0	1		0	0	1	1	0	-1	0	0
+c	乙	乓	乑	乗	乎
+h	vnwm	vnva	nqyq	ovdc	nqxp
 @uptime	1929260
 @at	1771965811913
 >select	4
-=	乙亦乿乨乿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=		乎t r m r	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乽	亦乿乨亁	亦乿下乽	亦乿下亁	亦乿乨乿
+h	nojy	nojn	nojy	nojn	nojo
 @uptime	1929510
 >key	n	0	-	-0.12,-0.41,36.0,48.0|h,-0.5,-1.0,1.0,1.0|j,0.5,-1.0,1.0,1.0|b,-1.0,0.0,1.0,1.0|m,1.0,0.0,1.0,1.0
-=		n	0	0	1	1	0	8	0	1		0	0	-1	1	0	-1	0	0
-c	乴	乲	乭	买	乮
-h	krdk	ynpg	jimc	ycgd	kmrr
+=		乎t r m r n	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乿乴	亦乿下乿乴	亦乿乨乿乲	亦乿乨业乴	亦业乨乿乴
+h	nojk	nojk	nojy	nojk	nojk
 >key	o	0	-	0.55,0.12,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
-=		n o	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乵	乴乸	乭乵	乴乷	买乵
-h	krnj	krvq	jinj	krnq	ycnj
+=		乎t r m r n o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乿乴乵	亦乿下乿乴乵	亦乿乨业乴乵	亦业乨乿乴乵	亦乿乨亁乴乵
+h	nojn	nojn	nojn	nojn	nojn
 @uptime	1930410
 ?reading	0
-Q	乴:117:nv	乵:118:o
+Q	亦:167:ta	乿:128:ren	乨:105:men	乿:128:ren	乴:117:nv	乵:118:o
 @uptime	1930760
 >forget	2
-=		n o	0	0	1	1	0	13	0	1		0	0	-1	1	0	-1	0	0
-c	乴乵	乴乸	乭乵	乴乷	买乵
-h	krnj	krvq	jinj	krnq	ycnj
+=		乎t r m r n o	0	0	1	1	0	11	0	1		0	0	-1	1	0	-1	0	0
+c	亦乿乨乿乴乵	亦乿下乿乴乵	亦乿乨业乴乵	亦业乨乿乴乵	亦乿乨亁乴乵
+h	nojn	nojn	nojn	nojn	nojn
 @uptime	1931110
 ?ends	1
 Q	1
 @uptime	1931360
 >lookup
-=		no	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	久丁产	乍乤乣	人丰
-h	jd	jx	ky
+=	乎	trmrno	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1931610
 >raw
-=	no		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	trmrno		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1932810
 >key	k
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -11819,19 +11819,19 @@ h
 Q	仆乴p乨		
 Q	丐乴p乨		
 Q	仈乭p乨		
+Q	仁乯	nmod	
 Q	仇	jkld	
 Q	仈	nrdm	
 Q	仆	jncf	
 Q	𠜎	jyse	
-Q	丐	ochs	
 @uptime	2008200
 >next
 =		z n p me	1	1	1	1	0	25	5	1		0	0	-1	1	0	-1	0	0
-c	仇	仈	仆	𠜎	丐
-h	jkld	nrdm	jncf	jyse	ochs
+c	仁乯	仇	仈	仆	𠜎
+h	nmod	jkld	nrdm	jncf	jyse
 @uptime	2008240
 >key	,
-=	仇npme		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	仁乯pme		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	2008590
 @at	1772363337311
 >reset
@@ -11884,8 +11884,8 @@ Q	block:不乻
 @at	1772366100981
 >key	j	0	-	-0.39,-0.5,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乙	乑	乗	乎
-h	vnva	vnwm	nqyq	ovdc	nqxp
+c	乓	乎	乑	乗	乌
+h	vnva	nqxp	nqyq	ovdc	ojko
 >key	x
 =		j x	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓亸	乑亸	乓亶	乓亳	乑亶
@@ -11938,13 +11938,13 @@ h	vkyy	vkky	nkyy	nkky	vyyy
 @uptime	2029750
 >next
 =		j x g t n n e	1	1	1	1	0	20	5	1		0	0	-1	1	0	-1	0	0
-c	乓	乙	乑	乎	乌
-h	vnva	vnwm	nqyq	nqxp	ojko
+c	乓	乎	乑	乌	乙
+h	vnva	nqxp	nqyq	ojko	vnwm
 @uptime	2029790
 >step	min
 =		j x g t n n e	1	1	1	1	0	20	5	1		0	0	0	1	0	-1	0	0
-c	乓	乙	乑	乎	乌
-h	vnva	vnwm	nqyq	nqxp	ojko
+c	乓	乎	乑	乌	乙
+h	vnva	nqxp	nqyq	ojko	vnwm
 @uptime	2030990
 ?reading	0
 Q	乓:84:jian	亸:185:xiang	乀:65:ge	亦:167:ta	乴:117:nv	乭:110:n	丼:61:er
@@ -11991,8 +11991,8 @@ Q	DICTIONARY	0	qp	o		0	0
 @uptime	2040960
 >key	j	0	-	0.05,-0.38,36.0,48.0|u,-0.25,-1.0,1.0,1.0|i,0.75,-1.0,1.0,1.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|n,-0.5,1.0,1.0,1.0|m,0.5,1.0,1.0,1.0
 =		j	0	0	1	1	0	15	0	1		0	0	-1	1	0	-1	0	0
-c	乓	乙	乑	乗	乎
-h	vnva	vnwm	nqyq	ovdc	nqxp
+c	乓	乎	乑	乗	乌
+h	vnva	nqxp	nqyq	ovdc	ojko
 >key	n
 =		j n	0	0	1	1	0	20	0	1		0	0	-1	1	0	-1	0	0
 c	乓乴	乑乴	乓乲	乓乭	乑乲

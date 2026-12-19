@@ -113,7 +113,19 @@ final class CandidateBar: UIView {
     deinit { Self.alive -= 1 }
     #endif
 
-    private let preedit = UILabel()
+    private let preedit = CodeLabel()
+    /// A tap or a hold on the code: the code point the cursor goes before.
+    var codeTapped: ((UInt32) -> Void)?
+    /// The code row grown for editing, or back.
+    var codeGrown: ((Bool) -> Void)?
+    /// A step of the cursor under a finger held on the code.
+    var codeStepped: (() -> Void)?
+    /// Where the magnifier goes: the bar is too low for it, so over the candidates in the keyboard's view.
+    weak var magnifierHost: UIView?
+    private let magnifier = UILabel()
+    private var grown = false, touched = false, holding = false
+    private var heldAt: UInt32?
+    private var heldX: CGFloat = 0
     private lazy var preeditHeight = preedit.heightAnchor.constraint(equalToConstant: 15)
     /// 候选字号, 候选词注音 and 首选词加底色.
     var style = SizeStyle() {
@@ -163,6 +175,19 @@ final class CandidateBar: UIView {
         preedit.font = .systemFont(ofSize: 13)
         preedit.textColor = .secondaryLabel
         preedit.accessibilityIdentifier = "preedit"
+        preedit.isUserInteractionEnabled = true
+        // its start cut, not its end: the cursor is mostly at the end
+        preedit.lineBreakMode = .byTruncatingHead
+        preedit.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(codeTap(_:))))
+        let hold = UILongPressGestureRecognizer(target: self, action: #selector(codeHold(_:)))
+        hold.allowableMovement = .greatestFiniteMagnitude
+        preedit.addGestureRecognizer(hold)
+        magnifier.font = .systemFont(ofSize: 26)
+        magnifier.textAlignment = .center
+        magnifier.layer.cornerRadius = 12
+        magnifier.layer.masksToBounds = true
+        magnifier.isAccessibilityElement = false
+        magnifier.accessibilityIdentifier = "code-magnifier"
         list.axis = .horizontal
         list.spacing = 14
         scroll.showsHorizontalScrollIndicator = false
@@ -326,6 +351,105 @@ final class CandidateBar: UIView {
         }
     }
 
+    // the nearest character edge of what the row shows to [x]
+    private func edge(at x: CGFloat) -> Int {
+        let text = (preedit.text ?? "") as NSString
+        let font = preedit.font ?? .systemFont(ofSize: 13)
+        let width = { (t: String) in t.size(withAttributes: [.font: font]).width }
+        // past the row's width the start is cut off: x counts from where the whole would begin
+        let x0 = x + max(0, width(text as String) - preedit.bounds.width)
+        var (best, gap, i) = (0, CGFloat.greatestFiniteMagnitude, 0)
+        while true {
+            let d = abs(width(text.substring(to: i)) - x0)
+            if d < gap { (best, gap) = (i, d) }
+            if i >= text.length { return best }
+            i = NSMaxRange(text.rangeOfComposedCharacterSequence(at: i))
+        }
+    }
+
+    private func codeAt(_ x: CGFloat) -> UInt32? {
+        guard !shown.preedit.isEmpty, !isEmpty else { return nil }
+        let aux = shown.aux.utf16.count
+        return codeTapAt(offset: UInt32(edge(at: x)), cursor: Int32(shown.cursor < 0 ? -1 : aux + shown.cursor),
+                         aux: UInt32(aux), preedit: shown.preedit)
+    }
+
+    @objc private func codeTap(_ g: UITapGestureRecognizer) { tapCode(atX: g.location(in: preedit).x) }
+
+    @objc private func codeHold(_ g: UILongPressGestureRecognizer) { holdCode(g.state, atX: g.location(in: preedit).x) }
+
+    /// A tap at [x] in the code row's points.
+    func tapCode(atX x: CGFloat) {
+        guard let at = codeAt(x) else { return }
+        touched = true
+        grow(true)
+        codeTapped?(at)
+    }
+
+    /// A finger held on the code row at [x], as a long press's [state] tells it.
+    func holdCode(_ state: UIGestureRecognizer.State, atX x: CGFloat) {
+        switch state {
+        case .began:
+            guard codeAt(0) != nil else { return }
+            holding = true
+            heldAt = nil
+            grow(true)
+            held(x)
+        case .changed where holding: held(x)
+        case .ended, .cancelled, .failed: lift()
+        default: break
+        }
+    }
+
+    // the cursor to the edge under the finger, each step felt; the magnifier follows
+    private func held(_ x: CGFloat) {
+        heldX = x
+        guard let at = codeAt(x) else { return }
+        if at != heldAt {
+            if heldAt != nil { codeStepped?() }
+            heldAt = at
+            codeTapped?(at)
+        }
+        magnify()
+    }
+
+    private func lift() {
+        holding = false
+        magnifier.removeFromSuperview()
+    }
+
+    private func magnify() {
+        guard holding, let host = magnifierHost else { return }
+        let code = shown.preedit
+        let units = shown.cursor < 0 ? code.utf16.count : shown.cursor
+        let cursor = String(code.utf16.prefix(units)).map { $0.unicodeScalars.count } ?? 0
+        let around = codeMagnified(code: code, cursor: UInt32(cursor))
+        let text = NSMutableAttributedString(string: around.first ?? "")
+        text.append(NSAttributedString(string: "|", attributes: [.foregroundColor: color("accentKey") ?? UIColor.tintColor]))
+        text.append(NSAttributedString(string: around.last ?? ""))
+        magnifier.attributedText = text
+        magnifier.textColor = color("popupText") ?? .label
+        magnifier.backgroundColor = color("popupBackground") ?? .secondarySystemBackground
+        if magnifier.superview !== host { host.addSubview(magnifier) }
+        host.bringSubviewToFront(magnifier)
+        var size = magnifier.intrinsicContentSize
+        size = CGSize(width: size.width + 24, height: size.height + 12)
+        let row = preedit.convert(preedit.bounds, to: host)
+        let x = preedit.convert(CGPoint(x: heldX, y: 0), to: host).x
+        let at = codeMagnifierAt(x: Double(x), own: [Double(size.width), Double(size.height)],
+                                 row: [Double(row.minY), Double(row.maxY)], roomTop: 0,
+                                 width: Double(host.bounds.width), gap: 8)
+        magnifier.frame = CGRect(x: CGFloat(at[0]), y: CGFloat(at[1]), width: size.width, height: size.height)
+    }
+
+    private func grow(_ on: Bool) {
+        guard on != grown else { return }
+        grown = on
+        let size = codeRowEnlargedSize()
+        preedit.font = .systemFont(ofSize: on ? 13 * CGFloat(size[1]) : 13)
+        codeGrown?(on)
+    }
+
     func candidate(_ i: Int) -> String? {
         shown.candidates.indices.contains(i) ? shown.candidates[i] : nil
     }
@@ -334,6 +458,10 @@ final class CandidateBar: UIView {
         shown = s
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
         preedit.text = isEmpty ? status : s.aux + s.code
+        grow(codeRowEnlarged(was: grown, touched: touched || holding, empty: s.preedit.isEmpty, cursor: Int32(s.cursor)))
+        touched = false
+        if s.preedit.isEmpty, holding { lift() }
+        magnify()
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for (i, c) in s.candidates.enumerated() {
             let first = i == 0 && !s.predicting
@@ -414,4 +542,10 @@ private final class RowButton: UIButton {
     override func point(inside point: CGPoint, with event: UIEvent?) -> Bool {
         bounds.insetBy(dx: -7, dy: -6).contains(point)
     }
+}
+
+/// The code row: a screen reader's double tap is not a tap at its middle (that would move the cursor, go back to a
+/// pick and grow the row); the space bar and the arrows move its cursor.
+private final class CodeLabel: UILabel {
+    override func accessibilityActivate() -> Bool { true }
 }

@@ -169,6 +169,11 @@ pub trait Session {
         0
     }
 
+    /// The pick gone back to, counted from 0, while a pick would take its place.
+    fn piece_held(&self) -> Option<usize> {
+        None
+    }
+
     /// After a pick of the start, what filters the rest is dropped if it keeps no candidate of it; None where nothing is.
     fn unfilter_rest(&mut self) -> Option<Snapshot> {
         None
