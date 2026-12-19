@@ -506,8 +506,8 @@ e	engine-wubi	6	0	1
 =	丢下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	109	1
 =		km	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	亼丫亪	丗	临	亸	丗个	丗亰	丗乿
@@ -644,15 +644,15 @@ h	s
 @uptime	39349
 e	engine-wubi	0	107	1
 =	龡	k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 @uptime	39748
 e	engine-wubi	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	121	1
 =		ky	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	亏	丿亶乴	什亵乍久	交亯亽	丈串丷举	亩乱乫乐五	丰
@@ -686,8 +686,8 @@ e	engine-wubi	7	0	1
 @uptime	40892
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	121	1
 =		ky	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	亏	丿亶乴	什亵乍久	交亯亽	丈串丷举	亩乱乫乐五	丰
@@ -930,12 +930,12 @@ e	engine-wubi	6	1	1
 @uptime	55897
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	107	1
 =		kk	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亅乮乖	且亜亠	丹丿什仂	丈什人乷	丗什之	丰且义	亘
-h	jc	jy	kj	nn	oc	ox	sn
+c	亅乮乖	丈什人乷	且亜亠	丹丿什仂	丗什之	丰且义	亘
+h	jc	nn	jy	kj	oc	ox	sn
 @uptime	56063
 e	engine-wubi	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -950,12 +950,12 @@ h
 @uptime	56736
 e	engine-wubi	0	107	1
 =	乳享乻乡	k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
-h					i	j	t
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
+h		j				i	t
 e	engine-wubi	0	107	1
 =		kk	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亅乮乖	且亜亠	丹丿什仂	丈什人乷	丗什之	丰且义	亘
-h	jc	jy	kj	nn	oc	ox	sn
+c	亅乮乖	丈什人乷	且亜亠	丹丿什仂	丗什之	丰且义	亘
+h	jc	nn	jy	kj	oc	ox	sn
 !unpin	engine-wubi	3	*
 L	Unavailable
 e	engine-wubi	6	0	1
@@ -1961,7 +1961,7 @@ Q	42	0	NAMES	1	1
 Q		0	NONE	0	1
 e	engine-ziranma	0	112	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 @uptime	115045
 e	engine-ziranma	1	0	1
@@ -1969,7 +1969,7 @@ e	engine-ziranma	1	0	1
 @uptime	115247
 e	engine-ziranma	0	112	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 e	engine-ziranma	0	118	1
 =		pv	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -1977,7 +1977,7 @@ c	亷乜乮严龅	丳	龦亣	些买	些	丳于	龦
 h		am	br	gl	mb	pn	yf
 e	engine-ziranma	1	0	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 e	engine-ziranma	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -2602,11 +2602,12 @@ e	engine-ziranma	0	111	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	117	1
 =		u	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	五	乷	乄	乕	两	龃	丞乕亰
+c	两	乄	乕	乷	五	龃	丞乕亰
 h							b
 @uptime	149897
 e	engine-ziranma	6	1	1
-=	乷		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	乄		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
+c	乳享乻乡
 @uptime	150694
 e	engine-ziranma	0	103	1
 =		g	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2640,20 +2641,19 @@ c	丐	串
 h		
 e	engine-ziranma	6	0	1
 =	丐		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-wo	1	乷丐	ubgd
+wo	1	乄丐	uqgd
 e	engine-ziranma	0	983301	1	shown	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-wo	1	乷丐	ubgd
+wo	1	乄丐	uqgd
 e	engine-ziranma	0	983301	1	remember	1	0	乷丐
-=	乷丐		0	0	0	1	0	0	0	0		0	2	-1	0	0	-1	0	0
-rm	乷丐	ubgd
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?offers	engine-ziranma	4
 Q	
 e	engine-ziranma	0	983301	1	unremember	乷丐	ubgd
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	113	1
 =		q	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乸	亞	亜	龉	乴乜	丏乲	上
+c	乸	亜	亞	龉	乴乜	丏乲	上
 h					f	l	v
 e	engine-ziranma	0	103	1
 =		qg	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2677,7 +2677,7 @@ e	engine-ziranma	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	112	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 e	engine-ziranma	0	112	1
 =		pp	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2739,7 +2739,7 @@ e	engine-ziranma	6	5	1
 c	乧乧	亸
 e	engine-ziranma	0	112	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 e	engine-ziranma	0	113	1
 =		pq	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2756,7 +2756,7 @@ e	engine-ziranma	3	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-ziranma	0	112	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 e	engine-ziranma	0	119	1
 =		pw	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -2768,7 +2768,7 @@ c	亿
 @uptime	159582
 e	engine-ziranma	0	112	1
 =		p	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	于	丗	乗	乢	仁	龋	乁
+c	丗	乗	乢	于	仁	龋	乁
 h							d
 e	engine-ziranma	0	103	1
 =		pg	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -2832,7 +2832,7 @@ c	丿亲	乵乀亶丑	亗
 @uptime	162967
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亭	亵	亀	丣	临	乳	乧乧
+c	丣	亀	亭	亵	临	乳	乧乧
 @uptime	163005
 e	engine-erbi	0	118	1
 =		yv	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -2864,7 +2864,7 @@ e	engine-erbi	6	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 e	engine-erbi	0	46	1
 =		x.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	与	亢	乞亼	京书丝乷	亩亯乳丢	亸乗为丱	些
@@ -2877,7 +2877,7 @@ e	engine-erbi	0	106	1
 @uptime	166052
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 e	engine-erbi	0	97	1
 =		xa	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	仅	乖乧且
@@ -2890,10 +2890,10 @@ e	engine-erbi	0	103	1
 @uptime	167386
 e	engine-erbi	0	122	1
 =		z	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	义	丅	今	龍	龠	丛亭	丗亰
+c	丅	义	今	龍	龠	丛亭	丗亰
 e	engine-erbi	0	118	1
 =		zv	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亽	亖	龣	龙	仅乻	丮	丿
+c	亖	亽	龣	龙	仅乻	丮	丿
 @uptime	167802
 e	engine-erbi	0	104	1
 =		zvh	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -2922,7 +2922,7 @@ e	engine-erbi	2	0	1
 @uptime	169762
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	115	1
 =		.s	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	乛乵严亀	丄乕	亥	主丠	亰丌	些买	乲乢乄
@@ -2934,7 +2934,7 @@ e	engine-erbi	0	110	1
 =		.szn	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	121	1
 =		.y	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亼	亻丸为	乌乿丞丅	与乱	亳	丹丿什仂
@@ -2945,7 +2945,7 @@ e	engine-erbi	0	110	1
 =		.yxn	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 ?offers	engine-erbi	1
 Q	PIN,BLOCK,DEMOTE
 e	engine-erbi	5	0	1
@@ -2996,7 +2996,7 @@ e	engine-erbi	6	0	1
 @uptime	175431
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	175584
 e	engine-erbi	0	115	1
 =		.s	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -3010,7 +3010,7 @@ e	engine-erbi	0	110	1
 @uptime	176304
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	176633
 e	engine-erbi	0	121	1
 =		.y	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -3023,17 +3023,17 @@ e	engine-erbi	0	110	1
 @uptime	177707
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 !menu	engine-erbi	2	*
 L	Menu	🔥	DICTIONARY		UNDER_CODE
 W	-
 @uptime	178208
 e	engine-erbi	6	0	1
-=	些		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	七		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	178946
 e	engine-erbi	0	122	1
 =		z	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	义	丅	今	龍	龠	丛亭	丗亰
+c	丅	义	今	龍	龠	丛亭	丗亰
 @uptime	179315
 e	engine-erbi	0	117	1
 =		zu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
@@ -3045,17 +3045,16 @@ c	乨
 @uptime	180655
 e	engine-erbi	0	118	1
 =	乨		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-wo	1	些乨	.sn.
+wo	1	七乨	ztn.
 e	engine-erbi	0	983301	1	shown	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
-wo	1	些乨	.sn.
+wo	1	七乨	ztn.
 e	engine-erbi	0	983301	1	remember	1	0	些乨
-=	些乨		0	0	0	1	0	0	0	0		0	2	-1	0	0	-1	0	0
-rm	些乨	.sn.
+=			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	180951
 e	engine-erbi	0	104	1
 =		h	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乿	乖	严	龑	乱	龆	乲
+c	严	乖	乿	龑	乱	龆	乲
 e	engine-erbi	0	46	1
 =		h.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丞乕亰	丄亄乳亵	万	三	丽之万乣	亼丫亪	龔丹龏龀
@@ -3073,7 +3072,7 @@ c	亼丫亪	龔丹龏龀	亠书仂
 e	engine-erbi	0	44	1
 =	亼丫亪		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	3	0
+Q	0	2	0
 e	engine-erbi	5	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	182298
@@ -3085,7 +3084,7 @@ e	engine-erbi	6	0	1
 @uptime	183496
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	183584
 e	engine-erbi	0	115	1
 =		.s	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -3098,7 +3097,7 @@ e	engine-erbi	0	110	1
 =		.szn	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	121	1
 =		.y	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	亼	亻丸为	乌乿丞丅	与乱	亳	丹丿什仂
@@ -3109,13 +3108,13 @@ e	engine-erbi	0	110	1
 @uptime	185294
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 ?cand	engine-erbi	0	6
-Q	些		
 Q	七		
+Q	乘		
 Q	🔥		
 Q	乤		
-Q	乘		
+Q	些		
 Q	乫		
 @uptime	185611
 e	engine-erbi	7	1	1
@@ -3123,7 +3122,7 @@ e	engine-erbi	7	1	1
 @uptime	186082
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	186142
 e	engine-erbi	0	46	1
 =		..	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3138,9 +3137,9 @@ e	engine-erbi	0	113	1
 @uptime	187131
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 ?counts
-Q	0	3	0
+Q	0	2	0
 e	engine-erbi	1	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	1	0	1
@@ -3166,7 +3165,7 @@ e	engine-erbi	6	1	1
 @uptime	188648
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	46	1
 =		..	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丹三之介	之乕书	乩丟亯	乗之乃	丫于龖丞	乕丛丽乇	乺亻乙亭
@@ -3183,7 +3182,7 @@ e	engine-erbi	6	0	1
 @uptime	189485
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 @uptime	189892
 e	engine-erbi	0	118	1
 =		xv	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3216,7 +3215,7 @@ c	三乏丫乄
 @uptime	191919
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	110	1
 =		.n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丛乱龟亦亭	三乏丫乄	丳于	三乘乩	亞乘丹	龡	丟亅仇乕
@@ -3230,7 +3229,7 @@ e	engine-erbi	0	122	1
 @uptime	192982
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	不	丒业东両	亂	龥	乧京乥	乣乣亹乆	仃于乑
@@ -3242,7 +3241,7 @@ e	engine-erbi	0	99	1
 =		xxhc	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	不	丒业东両	亂	龥	乧京乥	乣乣亹乆	仃于乑
@@ -3255,7 +3254,7 @@ e	engine-erbi	0	113	1
 e	engine-erbi	0	106	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	3	0
+Q	0	2	0
 @uptime	195687
 e	engine-erbi	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3264,7 +3263,7 @@ e	engine-erbi	6	1	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亭	亵	亀	丣	临	乳	乧乧
+c	丣	亀	亭	亵	临	乳	乧乧
 e	engine-erbi	0	110	1
 =		yn	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	亂亘主亽	习乘亵亩	京	丁人乳	乑丙龦	丐乱乍乸	亂乴丙乲
@@ -3278,7 +3277,7 @@ e	engine-erbi	0	122	1
 c	乵仅为	乡九
 e	engine-erbi	0	122	1
 =		z	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	义	丅	今	龍	龠	丛亭	丗亰
+c	丅	义	今	龍	龠	丛亭	丗亰
 e	engine-erbi	0	110	1
 =		zn	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	乵亵	两产乗	乁	乲乚亾	乲亮乻	乵丌	亂丄乲乏
@@ -3290,10 +3289,10 @@ e	engine-erbi	0	121	1
 c	万
 e	engine-erbi	0	122	1
 =		z	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	义	丅	今	龍	龠	丛亭	丗亰
+c	丅	义	今	龍	龠	丛亭	丗亰
 e	engine-erbi	0	118	1
 =		zv	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亽	亖	龣	龙	仅乻	丮	丿
+c	亖	亽	龣	龙	仅乻	丮	丿
 @uptime	198006
 e	engine-erbi	0	111	1
 =		zvo	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -3321,7 +3320,7 @@ c	乀乻乘丗	乑五乗丞
 @uptime	199201
 e	engine-erbi	0	120	0
 =	乀乻乘丗	x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 e	engine-erbi	0	104	0
 =		xh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	临丕义享	亶世亵乲	乂	乣乳亚乻	乓乢丽	乭人	乮
@@ -3349,7 +3348,7 @@ e	engine-erbi	6	2	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亭	亵	亀	丣	临	乳	乧乧
+c	丣	亀	亭	亵	临	乳	乧乧
 @uptime	201333
 e	engine-erbi	0	118	1
 =		yv	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -3362,7 +3361,7 @@ e	engine-erbi	0	110	1
 =	龃		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	101	1
 =		.e	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	之亠	之乘	仂	丼	乷	丹乛
@@ -3384,7 +3383,7 @@ e	engine-erbi	6	2	1
 @uptime	203846
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	204521
 e	engine-erbi	0	118	1
 =		.v	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -3404,7 +3403,7 @@ e	engine-erbi	0	112	1
 @uptime	206555
 e	engine-erbi	0	122	1
 =		z	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	义	丅	今	龍	龠	丛亭	丗亰
+c	丅	义	今	龍	龠	丛亭	丗亰
 e	engine-erbi	0	103	1
 =		zg	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	两亣
@@ -3426,7 +3425,7 @@ c	专	乧乖両亨
 @uptime	209070
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亭	亵	亀	丣	临	乳	乧乧
+c	丣	亀	亭	亵	临	乳	乧乧
 @uptime	209811
 e	engine-erbi	0	104	1
 =		yh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3457,7 +3456,7 @@ e	engine-erbi	0	107	1
 c	不乻
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 @uptime	210935
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3472,7 +3471,7 @@ e	engine-erbi	0	110	1
 c	亖
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 e	engine-erbi	0	100	1
 =		xd	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乷丯
@@ -3486,7 +3485,7 @@ c	pppp乿乼
 @uptime	213378
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	110	1
 =		.n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丛乱龟亦亭	三乏丫乄	丳于	三乘乩	亞乘丹	龡	丟亅仇乕
@@ -3502,7 +3501,7 @@ e	engine-erbi	6	4	1
 c	丠
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	215014
 e	engine-erbi	0	46	1
 =		..	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3515,7 +3514,7 @@ e	engine-erbi	0	46	1
 c	于
 e	engine-erbi	0	121	1
 =		y	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亭	亵	亀	丣	临	乳	乧乧
+c	丣	亀	亭	亵	临	乳	乧乧
 e	engine-erbi	0	46	1
 =		y.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	买亵之	丱	乕	乃举丆	乜乯乏亞龇	乓	丛
@@ -3528,11 +3527,11 @@ c	乄乗	丛丄乇
 @uptime	215361
 e	engine-erbi	0	104	1
 =		h	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乿	乖	严	龑	乱	龆	乲
+c	严	乖	乿	龑	乱	龆	乲
 @uptime	215920
 e	engine-erbi	0	117	1
 =		hu	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	亸买亻	ＡＢ	亜	交亯亽	亹	二
+c	亜	亸买亻	ＡＢ	交亯亽	亹	二
 @uptime	216153
 e	engine-erbi	0	119	1
 =	交亯亽		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
@@ -3540,7 +3539,7 @@ c	仄	乆久丅乎
 @uptime	217050
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 @uptime	217107
 e	engine-erbi	0	117	1
 =		xu	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
@@ -3554,7 +3553,7 @@ e	engine-erbi	6	0	1
 c	亂乴丙乲	丐
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	46	1
 =		..	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	丹三之介	之乕书	乩丟亯	乗之乃	丫于龖丞	乕丛丽乇	乺亻乙亭
@@ -3565,7 +3564,7 @@ e	engine-erbi	0	104	1
 =	乺亻乙亭		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乿
 ?counts
-Q	0	3	0
+Q	0	2	0
 !unpin	engine-erbi	4	*
 L	Unavailable
 e	engine-erbi	6	0	1
@@ -3579,7 +3578,7 @@ Q	nhws|乸|-1038683692|
 c	仁亲	丛亲
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 @uptime	218360
 e	engine-erbi	0	110	1
 =		.n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3593,7 +3592,7 @@ e	engine-erbi	0	122	1
 @uptime	219276
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 @uptime	219635
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3606,7 +3605,7 @@ e	engine-erbi	0	99	1
 =		xxhc	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	120	1
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	些	七	🔥	乤	乘	乫	龚
+c	七	乘	🔥	乤	些	乫	龚
 @uptime	220392
 e	engine-erbi	0	120	1
 =		xx	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -3699,7 +3698,7 @@ e	engine-erbi	0	112	1
 c	乼丑乀今亴亴p	乼丑丿今亴亴p	乼亽乀今亴亴p	乼亽丿今亴亴p	乼丑乄今亴亴p
 h					
 ?counts
-Q	0	3	0
+Q	0	2	0
 @uptime	227187
 e	engine-erbi	6	0	1
 =	乼丑乀今亴亴p		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3726,7 +3725,7 @@ e	engine-erbi	6	0	1
 @uptime	228759
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 e	engine-erbi	0	122	1
 =		.z	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亄乾	义什乌	亄乢	乺乖丼人	义丘乓乙	亻东亲	乗乛乲
@@ -4243,7 +4242,7 @@ e	engine-wubipinyin	0	106	1
 c	于	亰	业产	亰丌	东乬	一专乼井	业
 h		dm	jd	jo	jq	jv	ko
 ?counts
-Q	0	3	0
+Q	0	2	0
 @uptime	258978
 e	engine-wubipinyin	6	0	1
 =	于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4607,9 +4606,8 @@ c	亜
 ?words	LEARNED
 Q	互丐	naoc	0	20428	0	1
 Q	丒亭	gvbt	0	20428	0	2
-Q	些乨	.sn.	0	20428	0	3
-Q	乿龇	ojoi	0	20428	0	4
-Q	亍丷	kbov	0	20428	0	5
+Q	乿龇	ojoi	0	20428	0	3
+Q	亍丷	kbov	0	20428	0	4
 @uptime	284336
 e	engine-wubipinyin	0	118	1
 =		v	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -4885,7 +4883,7 @@ Q	乹乍亱	engine-erbi:乵亳
 Q		0	ROOTS	1	0
 e	engine-wubi	0	107	1
 =		k	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丈	丟	事	龃	乧乧	乗乩乞两	三亯丗亭龀
+c	丈	乗乩乞两	丟	事	龃	乧乧	三亯丗亭龀
 @uptime	300763
 e	engine-wubi	0	114	1
 =		kr	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
@@ -5187,11 +5185,11 @@ Q		0	NAMES	1	1
 @uptime	323451
 e	engine-cangjie	0	104	1
 =		竹	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乼	为	亐	龠	严	乒乡	乔丽
+c	为	乼	亐	龠	严	乒乡	乔丽
 @uptime	323956
 e	engine-cangjie	0	121	1
 =		竹卜	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	亨亶习	乘仄仃	举	乙世亷	丐丸	乲主丞乞	亁
+c	举	乘仄仃	乙世亷	亨亶习	丐丸	乲主丞乞	亁
 e	engine-cangjie	0	112	1
 =		竹卜心	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	亁
@@ -5210,7 +5208,7 @@ c	些买	乛乵严亀	龃了丼	乤丝	万乬	乬丄	乧乖両亨
 @uptime	327018
 e	engine-cangjie	0	121	1
 =		廿卜	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	介之乞且	乞	久	乲仆	乹	乭人	亂亘主亽
+c	乞	介之乞且	久	乲仆	乹	乭人	亂亘主亽
 e	engine-cangjie	0	106	1
 =		廿卜十	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	乭人
@@ -5258,7 +5256,7 @@ e	engine-cangjie	18	0	1
 @uptime	331757
 e	engine-cangjie	0	101	1
 =		水	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丧	一	😀	😁	乂	丷	乐
+c	一	丧	😀	😁	丷	乂	乐
 e	engine-cangjie	0	105	1
 =		水戈	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
 c	亻丸为	乣乎	乂	丄乧丑乵	龞	丹乛	乗亼
@@ -5269,7 +5267,7 @@ c	乞亼
 @uptime	332741
 e	engine-cangjie	0	121	1
 =		卜	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	人	亩	龅	享	丽	乧亶	丄一万
+c	亩	人	龅	享	丽	乧亶	丄一万
 e	engine-cangjie	0	112	1
 =		卜心	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	京书丝乷	二	介	乾乗乷	久丁产	丬丈乖	九乵为乼
@@ -5320,7 +5318,7 @@ c	丑	亄
 @uptime	337456
 e	engine-cangjie	0	121	1
 =		卜	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	人	亩	龅	享	丽	乧亶	丄一万
+c	亩	人	龅	享	丽	乧亶	丄一万
 @uptime	337667
 e	engine-cangjie	0	105	1
 =		卜戈	0	0	0	1	0	5	0	1		0	0	-1	0	0	-1	0	0
@@ -5372,11 +5370,11 @@ e	engine-cangjie	0	118	1
 =	龦		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	104	1
 =		竹	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乼	为	亐	龠	严	乒乡	乔丽
+c	为	乼	亐	龠	严	乒乡	乔丽
 @uptime	342357
 e	engine-cangjie	0	98	1
 =		竹月	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乼乚	乒乡	乔丽	严	丄乭万且乣	丢	书
+c	严	乒乡	乔丽	乼乚	丄乭万且乣	丢	书
 @uptime	343066
 e	engine-cangjie	0	99	1
 =		竹月金	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -5418,7 +5416,7 @@ e	engine-cangjie	0	114	1
 @uptime	348277
 e	engine-cangjie	0	101	1
 =		水	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	丧	一	😀	😁	乂	丷	乐
+c	一	丧	😀	😁	丷	乂	乐
 e	engine-cangjie	0	122	1
 =		水重	0	0	0	1	0	3	0	1		0	0	-1	0	0	-1	0	0
 c	乾乎乜	乤	丛丄乇
@@ -5482,7 +5480,7 @@ e	engine-cangjie	0	119	1
 =		廿金山田	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	京久乢习	乬
 ?counts
-Q	5	5	0
+Q	5	4	0
 e	engine-cangjie	6	0	1
 =	京久乢习		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖之仃乴
@@ -5493,7 +5491,7 @@ e	engine-cangjie	0	99	1
 c	亸	乏之人丸	亷亡亷亹	上京亃	亿	丨	亽乣亣丹
 e	engine-cangjie	0	98	1
 =		金月	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	上京亃	亷亡亷亹	乏之人丸	乲亙乎	万乣乙	龒	亸
+c	乏之人丸	亷亡亷亹	上京亃	乲亙乎	万乣乙	龒	亸
 e	engine-cangjie	0	112	1
 =		金月心	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-cangjie	0	114	1
@@ -5562,7 +5560,7 @@ e	engine-cangjie	0	116	1
 @uptime	356030
 e	engine-cangjie	0	104	1
 =		竹	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乼	为	亐	龠	严	乒乡	乔丽
+c	为	乼	亐	龠	严	乒乡	乔丽
 @uptime	356463
 e	engine-cangjie	0	122	1
 =		竹重	0	0	0	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -5571,7 +5569,7 @@ e	engine-cangjie	0	119	1
 =	一乯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丂
 ?counts
-Q	5	5	0
+Q	5	4	0
 @uptime	356682
 e	engine-cangjie	6	0	1
 =	丂		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -6074,7 +6072,7 @@ e	engine-ziranma	6	0	1
 =	仅乻		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	业	丑乧	乺丬亮仂
 ?counts
-Q	5	5	0
+Q	5	4	0
 e	engine-ziranma	0	117	1
 =		u	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	两	乄	乕	乷	五	龃	丞乕亰
@@ -6300,7 +6298,7 @@ e	engine-erbi	6	0	1
 Q	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 h				a	k	k	q
 e	engine-erbi	0	97	1
 =		.a	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -6323,7 +6321,7 @@ e	engine-erbi	0	46	1
 =	亽仄		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 h				a	k	k	q
 @uptime	399920
 e	engine-erbi	0	46	1
@@ -6462,7 +6460,7 @@ e	engine-erbi	6	0	1
 =	亸亸一亦亽仅丑亸丑k乵乓		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 h				a	k	k	q
 e	engine-erbi	0	110	1
 =		.n	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -6771,7 +6769,7 @@ e	engine-erbi	0	59	1
 @uptime	421085
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 h				a	k	k	q
 @uptime	421675
 e	engine-erbi	0	115	1
@@ -6786,7 +6784,7 @@ e	engine-erbi	0	108	1
 =	些买		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-erbi	0	46	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 h				a	k	k	q
 e	engine-erbi	0	46	1
 =		..	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -6794,7 +6792,7 @@ c	丹三之介	之乕书	乩丟亯	乗之乃	丫于龖丞	乕丛丽乇	乺亻乙
 h	..	.q	.t	hb	hh	hx	nh
 e	engine-erbi	1	0	1
 =		.	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	习	乀	介	両	书	亥丙	亃
+c	乀	习	介	両	书	亥丙	亃
 h				a	k	k	q
 e	engine-erbi	0	46	1
 =		..	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -6809,7 +6807,7 @@ e	engine-erbi	0	44	1
 =	乾乗乷		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乌
 ?counts
-Q	5	5	0
+Q	5	4	0
 !menu	engine-erbi	3	*
 L	Unavailable
 e	engine-erbi	6	0	1
@@ -7366,7 +7364,7 @@ e	engine-wubi	0	114	1
 c	亭丢乽	亭丢亁	亭专乽	亭专亁	京丢乽
 h	voyj	vona	vjyj	vjna	noyj
 ?counts
-Q	5	5	0
+Q	5	4	0
 e	engine-wubi	5	0	1
 =		w c r	1	1	1	1	0	12	5	1		0	0	-1	1	0	-1	0	0
 c	亭	京	七	亪	享
@@ -7520,7 +7518,7 @@ e	engine-wubi	0	100	1
 c	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丰	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仈亦v乨亽乓乓世义乴乴乴乭人乴丯	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丰
 h					
 ?counts
-Q	5	5	0
+Q	5	4	0
 e	engine-wubi	6	0	1
 =	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	469183
@@ -7760,12 +7758,12 @@ c	亐
 h	ch
 e	engine-wubi	0	118	1
 =	亐	v	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乂	乙	龗	乢	之乘	乶乷产	乽亁
-h				b	n	o	q
+c	乂	之乘	乙	龗	乢	乶乷产	乽亁
+h		n			b	o	q
 e	engine-wubi	9	2	1
 =		v	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乂	乙	龗	乢	之乘	乶乷产	乽亁
-h				b	n	o	q
+c	乂	之乘	乙	龗	乢	乶乷产	乽亁
+h		n			b	o	q
 @uptime	485408
 e	engine-wubi	6	0	1
 =	乂		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0

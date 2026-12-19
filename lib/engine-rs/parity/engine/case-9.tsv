@@ -10668,7 +10668,7 @@ c	乞	乹
 @uptime	653982
 e	engine-cangjie	0	102	1
 =		廿卜月火	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	乞	乹
+c	乹	乞
 @uptime	654654
 e	engine-cangjie	0	101	1
 =		廿卜月火水	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -11694,8 +11694,8 @@ c	丈	丟	事	龃
 h				
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乪乣亸	丗乭丗丘
@@ -11802,16 +11802,16 @@ c	丈	丟	事	龃
 h				
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 e	engine-wubi	6	3	1	showntext	不
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 ?cand	engine-wubi	0	9
 Q	乗乩乞两		
-Q	亸产下	jt	
 Q	乪乣亸	km	
+Q	亸产下	jt	
 Q	丗乭丗丘	ky	
 Q	交今	oh	
 Q	临丕义享	on	
@@ -12087,8 +12087,8 @@ c	丈	丟	事	龃
 h				
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乪乣亸	丗乭丗丘
@@ -12185,8 +12185,8 @@ h
 @uptime	751628
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乪乣亸	丗乭丗丘
@@ -12246,8 +12246,8 @@ h
 @uptime	754624
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 @uptime	755500
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -12295,8 +12295,8 @@ h
 @uptime	757979
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 e	engine-wubi	0	99	1
 =	乗乩乞两		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-wubi	0	110	1
@@ -12448,8 +12448,8 @@ h
 @uptime	767986
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
-h		jt	km	ky
+c	乗乩乞两	乪乣亸	亸产下	丗乭丗丘
+h		km	jt	ky
 !demote	engine-wubi	1	*
 L	Done	53
 e	engine-wubi	6	0	1
@@ -12873,8 +12873,8 @@ c	丈	丟	事	龃
 h				
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	乪乣亸	丗乭丗丘	交今
-h		km	ky	oh
+c	乗乩乞两	亸产下	丗乭丗丘	交今
+h		jt	ky	oh
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乪乣亸	丗乭丗丘
@@ -12947,8 +12947,8 @@ h
 @uptime	795126
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	乪乣亸	丗乭丗丘	交今
-h		km	ky	oh
+c	乗乩乞两	亸产下	丗乭丗丘	交今
+h		jt	ky	oh
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	乪乣亸	丗乭丗丘
@@ -13095,8 +13095,8 @@ h
 @uptime	806661
 e	engine-wubi	0	106	1
 =		kj	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	乗乩乞两	乪乣亸	丗乭丗丘	交今
-h		km	ky	oh
+c	乗乩乞两	亸产下	丗乭丗丘	交今
+h		jt	ky	oh
 @uptime	807257
 e	engine-wubi	0	107	1
 =		kjk	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
@@ -13926,7 +13926,7 @@ I	tb:engine-cangjie	te		乤丝		0	demoted
 I	tb:engine-wubi	v		乢		0	demoted
 I	tb:engine-wubi98	jxm		乣		0	demoted
 I	tb:engine-wubi98	jxyr		乣亾		0	demoted
-I	tb:engine-wubi98	kj		亸产下		0	demoted
+I	tb:engine-wubi98	kj		乪乣亸		0	demoted
 I	tb:engine-wubi98	kjk		丗乭丗丘		0	demoted
 I	tb:engine-wubipinyin98	kj		乪乣亸		0	demoted
 I	tb:engine-wubipinyin98	kj		亸产下		0	demoted
@@ -15636,7 +15636,7 @@ I	tb:engine-cangjie	te		乤丝		0	demoted
 I	tb:engine-wubi	v		乢		0	demoted
 I	tb:engine-wubi98	jxm		乣		0	demoted
 I	tb:engine-wubi98	jxyr		乣亾		0	demoted
-I	tb:engine-wubi98	kj		亸产下		0	demoted
+I	tb:engine-wubi98	kj		乪乣亸		0	demoted
 I	tb:engine-wubi98	kjk		丗乭丗丘		0	demoted
 I	tb:engine-wubipinyin98	kj		乪乣亸		0	demoted
 I	tb:engine-wubipinyin98	kj		亸产下		0	demoted
