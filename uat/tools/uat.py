@@ -2647,7 +2647,7 @@ class HarmonyDriver(Driver):
         self._tap_node("open-settings")
         if self._node("settings-no-group"):
             raise Blocked("这个鸿蒙包没有应用数据组，键盘看不到设置")
-        for _ in range(12):
+        for _ in range(24):
             node = self._node(f"settings-{row}")
             if node and _middle(node["bounds"])[1] > 0:
                 break
