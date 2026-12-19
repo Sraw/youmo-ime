@@ -42,8 +42,23 @@ class CapabilityFlagsTest {
     }
 
     @Test
+    @Uat("TM-04", "TM-05")
+    fun aTerminalIsOneAndLearnsNothing() {
+        // Termux's TYPE_NULL with IME_FLAG_NO_FULLSCREEN, ConnectBot's no class with a shown password's variation
+        for (type in listOf(InputType.TYPE_NULL, 0x80090)) {
+            val info = EditorInfo().apply { inputType = type; imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN }
+            val flags = CapabilityFlags.fromEditorInfo(info)
+            assertTrue("$type", flags.has(CapabilityFlag.Terminal))
+            assertTrue("$type", flags.has(CapabilityFlag.Sensitive))
+        }
+        val text = CapabilityFlags.fromEditorInfo(EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT })
+        assertFalse(text.has(CapabilityFlag.Terminal))
+        assertFalse(text.has(CapabilityFlag.Sensitive))
+    }
+
+    @Test
     @Uat("EN-36", "EN-41")
-    fun onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut() {
+    fun onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut() {
         // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget; Chrome's textarea with
         // spellcheck=false 0xa00a1, as a chat app's box asking for no suggestions
         assertEquals(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_AUTO_COMPLETE or InputType.TYPE_TEXT_FLAG_MULTI_LINE, 0x30001)
@@ -56,7 +71,7 @@ class CapabilityFlagsTest {
                 Triple("one asking no suggestions", text or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true),
                 Triple("Chrome's spellcheck=false textarea", 0xa00a1, true),
                 Triple("a multi-line chat box asking none", text or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, true),
-                Triple("TYPE_NULL", InputType.TYPE_NULL, true),
+                Triple("TYPE_NULL", InputType.TYPE_NULL, false),
                 Triple("a number", InputType.TYPE_CLASS_NUMBER, true),
                 Triple("a phone", InputType.TYPE_CLASS_PHONE, true),
                 Triple("a date", InputType.TYPE_CLASS_DATETIME, true),

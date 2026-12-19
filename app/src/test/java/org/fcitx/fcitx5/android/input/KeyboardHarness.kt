@@ -161,6 +161,9 @@ class KeyboardHarness(
 
     private lateinit var connection: InputConnection
 
+    /** Every key event sent to the field, in order. */
+    val sentKeys = mutableListOf<KeyEvent>()
+
     /**
      * [fieldId] tells fields apart as ContextMemory.field does; [terminal]: TYPE_NULL yet taking text, as Termux's view;
      * [sends]: a chat's lines with Return its action, as WeChat's view clears the IME_FLAG_NO_ENTER_ACTION a multi-line
@@ -198,7 +201,7 @@ class KeyboardHarness(
             private val open get() = made > closedThrough
 
             override fun sendKeyEvent(event: KeyEvent): Boolean =
-                open && ((event.isCtrlPressed && event.action == KeyEvent.ACTION_DOWN && target.onKeyShortcut(event.keyCode, event)) ||
+                open && sentKeys.add(event) && ((event.isCtrlPressed && event.action == KeyEvent.ACTION_DOWN && target.onKeyShortcut(event.keyCode, event)) ||
                     target.dispatchKeyEvent(event))
 
             override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
@@ -237,6 +240,9 @@ class KeyboardHarness(
             override fun setSelection(start: Int, end: Int) = open && (writesDropped || edited(super.setSelection(start, end)))
 
             override fun performEditorAction(editorAction: Int) = open && super.performEditorAction(editorAction)
+
+            // a terminal's connection is a plain BaseInputConnection: no menu
+            override fun performContextMenuAction(id: Int) = open && !terminal && super.performContextMenuAction(id)
         }
         if (terminal) info.inputType = InputType.TYPE_NULL
         if (sends) info.imeOptions = info.imeOptions and EditorInfo.IME_FLAG_NO_ENTER_ACTION.inv()

@@ -469,3 +469,15 @@ fn shortcut_commands_as_kotlin() {
         told
     });
 }
+
+// a terminal's connection has no menu: a copy there would say 已复制 with nothing copied
+#[test]
+fn a_terminal_takes_nothing_and_says_so() {
+    for command in [KeyCommand::Copy, KeyCommand::Cut, KeyCommand::SelectAll] {
+        let mut board = Board::new(&units("ls -la"), 6, true);
+        board.set = vec![1, 1, 1, 1, 1, 0, 1, 0, 1, 1, 1000];
+        shortcut_commands::run(&mut board, &KeyShortcut::Command(command));
+        assert_eq!(board.told, ["say CannotSelectHere false"], "{command:?}");
+        assert_eq!(board.text(), units("ls -la").as_slice());
+    }
+}

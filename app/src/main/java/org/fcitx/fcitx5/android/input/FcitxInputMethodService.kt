@@ -128,6 +128,7 @@ import org.fcitx.fcitx5.android.scene.engine.section
 import org.fcitx.fcitx5.android.utils.alpha
 import org.fcitx.fcitx5.android.utils.forceShowSelf
 import org.fcitx.fcitx5.android.utils.inputMethodManager
+import org.fcitx.fcitx5.android.utils.isClassNull
 import org.fcitx.fcitx5.android.utils.isTypeNull
 import org.fcitx.fcitx5.android.utils.monitorCursorAnchor
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
@@ -346,7 +347,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         // the same field restarted (restartInput): a waiting commit is not judged by what a read finds there
         if (commitsField?.fieldIdentity() != attribute.fieldIdentity()) editingSession.commits.forget() else editingSession.commits.moved()
         commitsField = attribute
-        editingSession.commits.on = !sensitive && !CapabilityFlags.isPassword(attribute) && !attribute.isTypeNull()
+        // a terminal sends what it takes on and clears its buffer in the same call: it reads back as if dropped
+        editingSession.commits.on = !sensitive && !CapabilityFlags.isPassword(attribute) && !attribute.isClassNull()
     }
 
     val startedField: EditorInfo? get() = startedWith
@@ -839,6 +841,29 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     fun changedPastSession() = editingSession.commits.moved()
 
+    /** A terminal's connection has no menu (Termux's is a plain BaseInputConnection): there the clip is typed in. */
+    fun paste() {
+        if (currentInputEditorInfo?.isClassNull() != true) return performContextMenuAction(android.R.id.paste)
+        val clip = getSystemService(android.content.ClipboardManager::class.java)?.primaryClip?.takeIf { it.itemCount > 0 }
+        clip?.getItemAt(0)?.coerceToText(this)?.toString()?.takeIf { it.isNotEmpty() }?.let { pasteText(it) }
+    }
+
+    /** A terminal runs each line it is sent, and its own paste's bracketing is out of the keyboard's reach: lines stay out. */
+    fun pasteText(text: String): Boolean {
+        if (currentInputEditorInfo?.isClassNull() == true && text.any { it == '\n' || it == '\r' }) {
+            say(R.string.paste_lines_in_terminal)
+            return false
+        }
+        commitOverEngine(text)
+        return true
+    }
+
+    /** A terminal takes Ctrl+Z as stopping the program that runs: there 撤销 and 重做 only say so. */
+    fun undo(redo: Boolean) {
+        if (currentInputEditorInfo?.isClassNull() == true) return say(R.string.cannot_undo_here)
+        sendCombinationKeyEvents(KeyEvent.KEYCODE_Z, ctrl = true, shift = redo)
+    }
+
     fun performContextMenuAction(id: Int) {
         fieldEditor.changing()
         editingSession.commits.moved()
@@ -846,7 +871,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         currentInputConnection?.performContextMenuAction(id)
     }
 
-    private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isTypeNull(), phone = phoneField)
+    // a terminal draws what it is sent: a cursor put between a pair's halves stays after them
+    private val pairing get() = fieldPolicy.pairs(autoPairs, rawKeys = currentInputEditorInfo.isClassNull(), phone = phoneField)
 
     // read per commit and per Backspace repeat: cheaper than remaking the traits each time
     private var phoneField = false
@@ -1750,8 +1776,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.updateComposingText(text) { it.toSpannedString(highlightColor) }
     }
 
+    // a terminal shows no composing text (Termux's buffer is sent only on a commit)
     val voiceComposes get() = !editingSession.hasComposingText && !inPasswordField &&
-        currentInputEditorInfo?.isTypeNull() == false
+        currentInputEditorInfo?.isClassNull() == false
 
     val voiceOwnsComposing get() = !editingSession.hasComposingText || editingSession.provisional
 
