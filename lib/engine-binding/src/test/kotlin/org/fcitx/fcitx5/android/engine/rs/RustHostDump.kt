@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.core.CandidateWord
 import org.fcitx.fcitx5.android.core.FormattedText
-import org.fcitx.fcitx5.android.engine.rs.ffi.RsAction
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCandidateEntry
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostEvent
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsHostOut
@@ -20,9 +19,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsStatusEntry
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsTextPair
 import org.fcitx.fcitx5.android.engine.rs.ffi.RustHost
 import org.fcitx.fcitx5.android.engine.rs.ffi.Time
-import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.host.HostEvent
-import org.fcitx.fcitx5.android.host.KeySyms
 import org.fcitx.fcitx5.android.host.StatusEntry
 import java.io.ByteArrayOutputStream
 import java.io.DataOutputStream
@@ -117,7 +114,6 @@ class RustHostDump(private val parity: File, private val repo: File) {
         val a = entry.substringAfter(' ', "").split(' ')
         fun int(i: Int) = a[i].toInt()
         fun rest(i: Int) = unesc(a.drop(i).joinToString(" "))
-        fun remember(payload: RsAction) = host.sendKey(t, KeySyms.fromUnicode(Keyboard.REMEMBER), 0, false, true, -1, payload)
         var answers = true
         val o: RsHostOut = when (verb) {
             "activate" -> host.activate(t, int(0)).also { answers = false }
@@ -171,9 +167,6 @@ class RustHostDump(private val parity: File, private val repo: File) {
                 )
                 RsHostOut(offers, emptyList(), null, null, null)
             }
-            "remember" -> remember(RsAction.Remember(int(0), int(1), rest(2)))
-            "unremember" -> remember(RsAction.Unremember(unesc(a[0]), unesc(a[1])))
-            "offershown" -> remember(RsAction.OfferShown(int(0)))
             else -> error("unknown entry $entry")
         }
         if (!answers) noAnswer()
@@ -270,9 +263,6 @@ class RustHostDump(private val parity: File, private val repo: File) {
                     return
                 }
                 e is HostEvent.PunctuationAsTyped -> "astyped\t${e.marks.map(::esc).sorted().joinToString(" ")}"
-                e is HostEvent.WordOffer -> e.offer?.let { o -> "offer\t${o.id}\t${o.words.joinToString(" ") { "${esc(it.text)}:${esc(it.code)}" }}" }
-                    ?: "offer\t-"
-                e is HostEvent.WordRemembered -> "remembered\t${esc(e.word.text)}\t${esc(e.word.code)}"
                 e is HostEvent.Tip -> "tip\t${esc(e.text)}"
                 else -> error("not dumped: $e")
             }

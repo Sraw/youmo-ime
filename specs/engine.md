@@ -1084,23 +1084,12 @@ a table is `Engines.tableKeyboard`: the mode and its roots from the settings, it
 once its session is made (the table is not read to answer), the same answer while none of them changed. **0.8.0**: neither a table
 nor 笔画 offers anything (`Snapshot.wordOffer` is never made, 逐字打出后给出组词 is gone, `Remember`/`Unremember`/`OfferShown`
 answer with an empty snapshot); a run is learned from as it ends, and in 笔画 a word typed split (分词) that no dictionary has,
-2 to 12 Han, is the user's at its first commit (its whole row carries `Row.SPLIT`, formed at once, undone with the commit). What
-follows on offers is 0.7.3's, kept till the platforms' strip code goes (S5). Characters typed one by one make no
+2 to 12 Han, is the user's at its first commit (its whole row carries `Row.SPLIT`, formed at once, undone with the commit). Characters typed one by one make no
 phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an older config's `AutoPhraseLength` and
-`SaveAutoPhraseAfter` are read by nothing): `TableWordOffers` keeps the run of one-character commits and
-offers (`Snapshot.wordOffer`, `HostEvent.WordOffer`, after the commit's events) its whole 2 to 4, its last
-3 and 2, at most two, each under its rule code (`PhraseRules`) where the table has it not, it is no
-function-word or numeral run, not blocked, and no shorter code of it is a lone entry that commits itself first (`keepsPrefixes`; one 顶字 commits at a key leading nowhere may lead on to it, as a pinyin word). The
-app's `WordOfferGate` shows it on the notice strip 0.8 s after the last finger left (never over another
-notice, nor with touch exploration, nor over symbols; only the words the field then reads back before the
-cursor, as the tap checks them); a tap is `Keyboard.REMEMBER` with `Action.Remember(id, index, before)`,
-the text read before the cursor at the tap deciding (`CommitJournal.lastWhole`, which a passed-on key's
-unverified journal does not stop): the run's commits are taken back and the word committed and saved as
-an `Absorbed(added = [TableWordRow], remembered = true)` (the flag appended, only where set; 清掉最近 takes out these alone, not a table word taken in), `HostEvent.WordRemembered` after the commit; 撤销 is
-`Action.Unremember`, sent to the table the word was remembered in (`KotlinHost.rememberedIn`), set aside if another input method is shown since. The strip has no timer: the next key, a field change or the keyboard closing puts it
-away. Once up the app sends `Keyboard.REMEMBER` with `Action.OfferShown(id)`, and only an offer so seen is
-not offered again in the field when withdrawn; a field read as unreadable (`Context.said` false, nothing
-before) gets none. A word so
+`SaveAutoPhraseAfter` are read by nothing): `TableRun` (`session/table_run.rs`) keeps the run of one-character commits,
+and as it ends the words it gives (`table_run_words.rs`: the word model's words at once, a stretch of single characters
+once seen enough) are learned, each under its rule code (`PhraseRules`); nothing is offered or tapped, and the platforms
+draw no offer. A word so
 saved is the table's alone, may take a lone full code (as the user's own words do, D8), and ranks by the PICK rows as
 pinyin's (`TableHabitOrder`); the phrases an older build saved (its FXUT log, which 0.4
 converted into the learning record's `TABLE_WORD` rows) are the same (`SavedPhrases`). A table's delete

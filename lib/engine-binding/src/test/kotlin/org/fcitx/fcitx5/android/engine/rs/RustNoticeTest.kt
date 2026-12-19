@@ -14,8 +14,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.WordCard
-import org.fcitx.fcitx5.android.engine.session.OfferedWord
-import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
@@ -101,34 +99,6 @@ class RustNoticeTest {
             }
             t += told
             t += rust.holdsUndo
-        }
-    }
-
-    @Test
-    fun theWordsOffered() {
-        val rust = RustWordOfferGate()
-        var now = 0L
-        var id = 0
-        repeat(RUNS * 2) {
-            // in steps, so that a word is at times up for just as long as makes it seen
-            now += 100L * random.nextInt(10)
-            val told = when (random.nextInt(9)) {
-                0, 1 -> orNull { WordOffer(++id, WORDS.shuffled(random).take(2).map { OfferedWord(it, "ab") }) }.let { rust.offered(it) }
-                2 -> rust.down()
-                3 -> rust.up()
-                4 -> rust.released()
-                5 -> if (one()) rust.noticed() else rust.hidden()
-                6 -> rust.shown(id, now)
-                7 -> rust.seen(now)
-                else -> {
-                    val (notice, exploring, letters) = Triple(random.nextInt(5) == 0, random.nextInt(5) == 0, random.nextInt(5) > 0)
-                    val before = orNull { "说" + WORDS.random(random) }
-                    var read = 0
-                    val due = rust.due(notice, exploring, letters) { before.also { read++ } }
-                    due to read
-                }
-            }
-            t += told
         }
     }
 
@@ -224,7 +194,6 @@ class RustNoticeTest {
 
     private companion object {
         const val RUNS = 4000
-        val WORDS = listOf("你好", "好", "世界", "字")
         val IMS = listOf("pinyin", "shuangpin", "wubi", "stroke", "keyboard-us")
         val CHAR = CharCard("好", emptyList(), null, null, null, null)
         val CARDS = listOf(

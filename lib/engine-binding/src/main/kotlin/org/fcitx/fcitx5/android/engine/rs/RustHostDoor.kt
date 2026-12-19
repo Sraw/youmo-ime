@@ -29,7 +29,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.openHost
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.host.CandidateEntry
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.HostStrings
@@ -243,8 +242,6 @@ private fun eventOf(e: RsHostEvent): HostEvent = when (e) {
         e.punctuation.associate { it.key to it.value }, e.fullWidth,
     )
     is RsHostEvent.PunctuationAsTyped -> HostEvent.PunctuationAsTyped(e.marks.toSet())
-    is RsHostEvent.WordOffer -> HostEvent.WordOffer(e.offer?.let { o -> WordOffer(o.id, o.words.map(::offeredOf)) })
-    is RsHostEvent.WordRemembered -> HostEvent.WordRemembered(offeredOf(e.word))
     is RsHostEvent.Tip -> HostEvent.Tip(e.text)
     is RsHostEvent.QuickPhraseUsed, is RsHostEvent.QuickPhraseAdd, is RsHostEvent.ProfileChanged, is RsHostEvent.ConfChanged ->
         error("the platform's, not an event: $e")

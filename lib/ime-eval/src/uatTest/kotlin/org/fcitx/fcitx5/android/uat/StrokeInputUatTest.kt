@@ -92,7 +92,6 @@ class StrokeInputUatTest {
         strokes("szhh'hhsh")
         pick("日王")
         expectText("日王")
-        assertEquals(null, offer)
         ime(InputMethodCatalog.PINYIN)
         type("riwang")
         assertTrue(candidates.take(SHOWN).toString(), "日王" in candidates.take(SHOWN))

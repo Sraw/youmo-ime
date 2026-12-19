@@ -78,29 +78,6 @@ def tbl94(d):
     return f"底栏 {has}"
 
 
-def offer(d, want, note):
-    """the notice strip's question after the pause, about the one word [want] (its code after it), shot"""
-    s = d.wait(lambda x: x if x.find(contains="要记住『", where="all") or x.find(text="记住哪个？", where="all") else None,
-               timeout=5, step=0.2, what="提示条「要记住…吗？」")
-    d.shot("full", note)
-    text, _, code = want.partition(" ")
-    asked = f"要记住『{text}』吗？" + (f"编码 {code}" if code else "")
-    q = s.find(text=asked, where="all")
-    check(q is not None, f"提示条不是「{asked}」：{[t for t in s.texts(where='all') if '记住' in t]}")
-    check(s.find(text="记住", where="all") is not None, "提示条上没有按钮「记住」")
-    return asked
-
-
-def remember(d):
-    """tap 记住: kept, the strip says so with 撤销"""
-    n = d.screen().find(text="记住", where="all")
-    if not n:
-        raise Blocked("提示条上没有按钮「记住」")
-    d.tap(n.c, 0.4)
-    return d.wait(lambda x: x if x.find(contains="记住了", where="all") else None, timeout=3, step=0.2,
-                  what="提示条「记住了」")
-
-
 def wang_xiao_ming(d):
     d.type("ig ih je ")
     d.expect_field("汪小明")
@@ -205,13 +182,10 @@ def tbl58(d):
 def tbl59(d):
     d.type("sb je ")
     d.expect_field("李明")
-    offered = offer(d, "李明 sbje", "逐字打「李明」停一下：提示条「要记住『李明』吗？编码 sbje」| 记住")
-    remember(d)
-    d.expect_field("李明")
     d.type(",sbje")
     d.expect_field("李明，李明")
-    d.shot("kb", "记住后 s b j e 直接上屏「李明」")
-    return f"给出 {offered}，记住后 sbje 上屏「李明」"
+    d.shot("kb", "学到后 s b j e 直接上屏「李明」")
+    return "不点也学，sbje 上屏「李明」"
 
 
 @case("TBL-12c", base="B0-设置", mutates=True, heavy=True,

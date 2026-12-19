@@ -23,7 +23,6 @@ import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
-import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.host.EngineOptions
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -44,7 +43,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import java.io.File
-import java.util.Collections
 import java.util.concurrent.CompletableFuture
 import java.util.concurrent.ExecutionException
 import java.util.concurrent.TimeUnit
@@ -58,7 +56,6 @@ class KotlinHostTest {
     private lateinit var engine: TinyEngine
 
     // what went to an input method not shown (EngineSide.aside), as input method and payload
-    private val asides: MutableList<Pair<String, Action?>> = Collections.synchronizedList(ArrayList())
     private lateinit var fcitx: KotlinHost
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val events = HostLog<HostEvent>()
@@ -74,16 +71,9 @@ class KotlinHostTest {
     }
 
     private fun start(
-        side: (TinyEngine) -> KotlinHost.EngineSide = { s ->
-            object : KotlinHost.EngineSide by s {
-                override fun aside(im: String, event: Int, arg: Int, learning: Boolean, payload: Action?) {
-                    asides += im to payload
-                }
-            }
-        },
+        side: (TinyEngine) -> KotlinHost.EngineSide = { it },
     ) {
         engine = TinyEngine(home)
-        asides.clear()
         val readies = events.list().count { it is HostEvent.Ready }
         // the first run is the case's to set: a restart is none
         fcitx = startedHost(side(engine), firstRun = false) { host -> scope.launch { host.eventFlow.collect(events::add) } }
@@ -467,29 +457,6 @@ class KotlinHostTest {
         assertEquals("", fcitx.inputPanelCached.preedit.toString())
         assertEquals(0, events.list().filterIsInstance<HostEvent.Candidates>().last().candidates.size)
         assertEquals(0, fcitx.candidatesCached.candidates.size)
-    }
-
-    // a remembered word's 撤销 goes to the table it was remembered in, set aside if another input method is shown since
-    private fun undoneAfter(switched: Boolean, then: (Action.Unremember) -> Unit) = runBlocking {
-        fcitx.setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI))
-        fcitx.activate(1, "org.example")
-        fcitx.focus(true)
-        fcitx.activateIme(InputMethodCatalog.WUBI)
-        assertEquals(InputMethodCatalog.WUBI, fcitx.inputMethodEntryCached.uniqueName)
-        fcitx.rememberWord(1, 0, "汪小明")
-        if (switched) fcitx.activateIme(InputMethodCatalog.PINYIN)
-        fcitx.unrememberWord("汪小明", "iije")
-        then(Action.Unremember("汪小明", "iije"))
-    }
-
-    @Test
-    fun theUndoOfAWordRememberedInTheTableShownGoesToIt() = undoneAfter(switched = false) { undo ->
-        assertFalse("shown, its own engine's: $undo", asides.any())
-    }
-
-    @Test
-    fun theUndoOfAWordRememberedBeforeASwitchGoesAsideToItsTable() = undoneAfter(switched = true) { undo ->
-        assertEquals(listOf(InputMethodCatalog.WUBI to undo), asides.toList())
     }
 
     @Test

@@ -24,6 +24,7 @@ import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -287,27 +288,22 @@ class EngineCasesUatTest {
 
     @Test
     @Uat("PR-72")
-    fun clearingTheLastMinutesTakesTheTablesWordsRememberedSince() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
-        fun remembered(vararg codes: String) {
+    fun clearingTheLastMinutesTakesTheTablesWordsRememberedSince() {
+        // 李 sb␣, 明 je␣: 李明, a word of the model's the table lacks, learned at the mark and shown under sbj
+        fun learnedThenCleared(ago: Long) = with(HostReplay(im = InputMethodCatalog.WUBI)) {
+            type("sb je ,")
             focus("")
-            codes.forEach { type(it) }
-            remember(0)
-        }
-        fun shown(code: String): List<String> {
+            type("sbj")
+            assertTrue("$candidates", "李明" in candidates)
+            backspace(3)
+            away(ago)
+            assertTrue(engines.learning(null, LearningOp.ClearRecent(LearningOp.Span.TEN_MINUTES)) is LearningResult.Cleared)
             focus("")
-            type(code)
-            return candidates.also { backspace(code.length) }
+            type("sbj")
+            "李明" in candidates
         }
-        // 汪 igg␣, 小 ih␣, 明 je␣; 鲸 qgy␣... as the table commits them
-        remembered("igg ", "ih ", "je ")
-        val (old, oldCode) = remembered.last().let { it.text to it.code }
-        away(30 * MINUTE)
-        remembered("qgy ", "lfq ")
-        val (new, newCode) = remembered.last().let { it.text to it.code }
-        assertTrue("$old $new", old in shown(oldCode) && new in shown(newCode))
-        assertTrue(engines.learning(null, LearningOp.ClearRecent(LearningOp.Span.TEN_MINUTES)) is LearningResult.Cleared)
-        assertTrue("$old after", old in shown(oldCode))
-        assertTrue("$new after", new !in shown(newCode))
+        assertTrue("learned before the span: kept", learnedThenCleared(30 * MINUTE))
+        assertFalse("learned within it: gone", learnedThenCleared(0))
     }
 
     @Test
@@ -476,22 +472,16 @@ class EngineCasesUatTest {
     @Test
     @Uat("TBL-84")
     fun aWordRememberedIn98IsItsAlone() = with(HostReplay(settings(EngineSettings(wubi98 = true)), im = InputMethodCatalog.WUBI)) {
-        type("igg ")
-        type("ih ")
-        type("je ")
-        expectText("汪小明")
-        remember(0)
-        val word = remembered.single()
-        assertEquals("汪小明", word.text)
+        // 李 sb, 明 je in 98 as in 86: learned with no tap, its code alone commits it there
+        type("sb je ,")
+        expectText("李明，")
         focus("")
-        type(word.code)
-        assertTrue("$candidates", "汪小明" in candidates)
-        val menu = engines.learning(im, LearningOp.Menu(candidates.indexOf("汪小明"), "汪小明")) as LearningResult.Menu
-        assertEquals(WordKind.MINE, menu.kind)
+        type("sbje")
+        expectText("李明")
         engines.settings = engines.settings.copy(wubi98 = false)
         focus("")
-        type(word.code)
-        assertTrue("$candidates", "汪小明" !in candidates)
+        type("sbje")
+        assertTrue("$candidates", "李明" !in candidates)
     }
 
     // ---- English

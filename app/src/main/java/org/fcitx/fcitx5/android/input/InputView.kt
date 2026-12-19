@@ -252,8 +252,6 @@ class InputView(
 
     override val undoAnchor: View get() = kawaiiBar.view
 
-    override val wordKeysShown: Boolean get() = windowManager.isAttached(keyboardWindow) && keyboardWindow.wordKeysShown
-
     override val undoAbove: View get() = keyboardView
 
     // a label makes way for the notice, not the notice for it: its buttons would move from under a finger
@@ -495,7 +493,6 @@ class InputView(
         scope += DockFollower()
         keyboardWindow.onLayoutShown = {
             updateKeyboardSize()
-            keysChanged()
         }
 
         add(keyboardView, lParams(if (floating) dp(TextKeyboard.widthDp(context)) else matchParent, wrapContent) {
@@ -537,7 +534,6 @@ class InputView(
     private inner class DockFollower : TypedComponent<DockFollower>(), InputBroadcastReceiver {
         override fun onWindowAttached(window: InputWindow) {
             updateKeyboardSize()
-            keysChanged()
         }
     }
 

@@ -1034,14 +1034,14 @@ def wd57(d):
 def wd66(d):
     tables = script("10-tables")
     tables.wang_xiao_ming(d)
-    tables.offer(d, "汪小明 iije", "给出「汪小明」")
-    tables.remember(d)
+    # the run ends at the mark: learned without a tap
+    d.type(",")
     d.clear()
     user_lexicon(d, "自动学到的词")
     # dated after the code: 五笔 · iije · 最近用于 …
     d.tap_text("五笔 · iije", contains=True, after=1.0)
     menu = [x.text for x in d.screen().nodes if x.text]
-    d.shot("full", "码表记住的「汪小明」：五笔 · iije，菜单里没有编辑")
+    d.shot("full", "码表学到的「汪小明」：五笔 · iije，菜单里没有编辑")
     check("编辑" not in menu, f"码表的词有编辑：{menu[:12]}")
     check("删除" in menu, f"菜单里没有删除：{menu[:12]}")
     d.back(after=0.8)

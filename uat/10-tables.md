@@ -271,12 +271,12 @@
 - **预期**：三次以后「鲸园」仍在「昏天黑地」后面；打 q 时「昏天黑地」被顶上屏，编码栏是 q。
 - **JVM**：`TablesUatTest.withOrderByUseOffTheUsersWordOnAnOnlyCodeStaysSecond`（真数据）。
 
-### TBL-59 [P1] 前缀接不下去的词也给出，记住后打满码直接上屏
+### TBL-59 [P1] 前缀接不下去的词也学，学到后打满码直接上屏
 <!-- learning: U-28 -->
 - **前提**：B0-五笔。空框。
-- **操作**：逐字打「李明」（s b 空格、j e 空格），停一下；点提示条上的 **记住**；接着点 `，`，再点 s b j e。
-- **预期**：停一下后提示条「要记住『李明』吗？编码 sbje」和按钮 **记住**；点了以后框里还是「李明」；s b j e 打满四码直接上屏「李明」（码表里这个码只有它），框里「李明，李明」。
-- **JVM**：`TablesUatTest.aWordWhosePrefixLeadsNowhereIsOfferedAndThenCommitsItself`（真数据）。
+- **操作**：逐字打「李明」（s b 空格、j e 空格），点 `，`，再点 s b j e。
+- **预期**：没有提示条；s b j e 打满四码直接上屏「李明」（码表里这个码只有它），框里「李明，李明」。
+- **JVM**：`TablesUatTest.aWordWhosePrefixLeadsNowhereIsLearnedAndThenCommitsItself`（真数据）。
 
 ### TBL-60 [P2] 调频开：前几码时选过的更长编码的词一起排
 <!-- learning: U-28 -->

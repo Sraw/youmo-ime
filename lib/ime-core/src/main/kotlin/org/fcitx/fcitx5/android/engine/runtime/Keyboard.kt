@@ -102,9 +102,6 @@ object Keyboard {
     /** A table's 拼 key ([Action.LookUp]); as [INK]. */
     const val LOOKUP = 0xF0104
 
-    /** A table's offered word tapped, its notice's 撤销, or the offer shown ([Action.Remember], [Action.Unremember], [Action.OfferShown] as the payload); as [INK]. */
-    const val REMEMBER = 0xF0105
-
     /** One per [StrokeKeys.STROKES] for a stroke drawn while composing (笔画筛选, [Action.Stroke]; [strokeKey]); as [INK], never text. */
     val STROKES = 0xF0110 until 0xF0110 + StrokeKeys.STROKES.length
 

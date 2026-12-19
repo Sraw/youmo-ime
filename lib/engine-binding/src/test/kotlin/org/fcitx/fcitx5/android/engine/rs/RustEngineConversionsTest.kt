@@ -62,7 +62,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsListedItem
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsMenu
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsNear
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsNineKeys
-import org.fcitx.fcitx5.android.engine.rs.ffi.RsOfferedWord
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsOnCandidate
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsOverview
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsPart
@@ -78,7 +77,6 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsUserWordKind
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsVoiceWord
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWhy
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordCard
-import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordOffer
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsWordRow
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
@@ -87,8 +85,6 @@ import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.session.Action
 import org.fcitx.fcitx5.android.engine.session.Offer
-import org.fcitx.fcitx5.android.engine.session.OfferedWord
-import org.fcitx.fcitx5.android.engine.session.WordOffer
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.engine.table.TableRoots
@@ -109,15 +105,13 @@ class RustEngineConversionsTest {
             commit = "你", preedit = "ni hao", candidates = listOf("你好", "拟好"), page = 1, hasPreviousPage = true,
             hasNextPage = true, handled = true, predicting = true, hints = listOf("h"), total = 9, first = 7, actionable = true,
             labels = "12", syllables = listOf("ni"), syllablesId = 3, syllablesSaid = listOf("hao"), deleteBefore = 2, cursor = 4,
-            lookingUp = true, readings = listOf(listOf("ni3")), picked = true, wordOffer = RsWordOffer(5, listOf(RsOfferedWord("词", "ci"))),
-            spacePicks = 1, spaceMarks = true, spacePicksIn = 300, remembered = RsOfferedWord("记", "ji"), preeditMarks = listOf(Range(1, 2)),
+            lookingUp = true, readings = listOf(listOf("ni3")), picked = true,
+            spacePicks = 1, spaceMarks = true, spacePicksIn = 300, preeditMarks = listOf(Range(1, 2)),
         )
         val s = snapshotOf(rs)
         assertEquals("你", s.commit)
         assertEquals(listOf("你好", "拟好"), s.candidates)
         assertEquals(listOf(listOf("ni3")), s.readings)
-        assertEquals(WordOffer(5, listOf(OfferedWord("词", "ci"))), s.wordOffer)
-        assertEquals(OfferedWord("记", "ji"), s.remembered)
         assertEquals(listOf(1..2), s.preeditMarks)
         assertEquals(listOf(1, 9, 7, 3, 2, 4, 1), listOf(s.page, s.total, s.first, s.syllablesId, s.deleteBefore, s.cursor, s.spacePicks))
         assertEquals(300L, s.spacePicksIn)
@@ -158,9 +152,6 @@ class RustEngineConversionsTest {
             Action.Step.END to RsAction.Step(Int.MAX_VALUE),
             Action.LookUp to RsAction.LookUp,
             Action.Reset to RsAction.Reset,
-            Action.Remember(1, 2, "前") to RsAction.Remember(1, 2, "前"),
-            Action.Unremember("词", "ci") to RsAction.Unremember("词", "ci"),
-            Action.OfferShown(4) to RsAction.OfferShown(4),
             Action.DropPredictions to RsAction.DropPredictions,
             Action.Context("前", cleared = true, host = true, started = true, after = "后", selected = true, offers = false, said = true) to
                 RsAction.Context(RsContext("前", true, true, true, "后", true, false, true)),

@@ -13,7 +13,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
-import org.fcitx.fcitx5.android.engine.session.OfferedWord
 import org.fcitx.fcitx5.android.engine.table.KeyLabels
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
@@ -180,104 +179,34 @@ class TablesUatTest {
         } },
     )
 
-    private fun HostReplay.offered() = offer?.words.orEmpty().map { "${it.text} ${it.code}" }
-
-    // 汪 ig, 小 ih, 明 je, each by a space: 汪小明 under its rule code iije, where 水暖 alone committed itself
-    private fun HostReplay.typeWangXiaoMing() {
-        type("ig ih je ")
-        expectText("汪小明")
-    }
-
     @Test
     @Uat("TBL-11")
-    fun aCharacterAtATimeIsOfferedAndKeptOnATap() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
-        typeWangXiaoMing()
-        // 小明 is not: the sentence model reads 汪小明 as one word
-        assertEquals(listOf("汪小明 iije"), offered())
-        remember(0)
-        expectText("汪小明")
-        assertEquals(listOf(OfferedWord("汪小明", "iije")), remembered)
-        type(",iije")
-        expectText("汪小明，")
-        // 调频 off: right after the table's own four under iije, before any of pinyin's
-        assertEquals(listOf("潜水电脑", "水暖", "沙明", "游鸿明", "汪小明"), page.take(5))
-    }
-
-    @Test
-    @Uat("TBL-59")
-    fun aWordWhosePrefixLeadsNowhereIsOfferedAndThenCommitsItself() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
-        type("sb je ")
-        expectText("李明")
-        assertEquals(listOf("李明 sbje"), offered())
-        remember(0)
-        type(",sbje")
-        expectText("李明，李明")
-    }
-
-    @Test
-    @Uat("TBL-11a")
-    fun untappedNothingIsKept() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
-        typeWangXiaoMing()
-        type(",")
-        assertEquals(null, offer)
-        type("iije")
-        assertTrue(page.toString(), "汪小明" !in page)
-    }
-
-    @Test
-    @Uat("TBL-11c")
-    fun tappedByMistakeUndoneByBackspaceOrUndo() = assertRows(
-        "Backspace the word away: unsaved" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
-            typeWangXiaoMing()
-            remember(0)
-            backspace(3)
-            expectText("")
-            type("iije")
-            assertTrue(page.toString(), "汪小明" !in page)
+    fun aCharacterAtATimeIsLearnedWithoutATap() = assertRows(
+        "the run ended by a mark: learned" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
+            // 李 sb, 明 je: 李明, a word of the model's the table lacks, under its rule code sbje
+            type("sb je ,")
+            expectText("李明，")
+            focus("")
+            type("sbj")
+            assertTrue(page.toString(), "李明" in page)
         } },
-        "the notice's 撤销: unsaved, the text stays" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
-            typeWangXiaoMing()
-            remember(0)
-            unremember(OfferedWord("汪小明", "iije"))
-            expectText("汪小明")
-            type(",iije")
-            assertTrue(page.toString(), "汪小明" !in page)
+        "backspaced away before the run ended: not learned" to { with(HostReplay(im = InputMethodCatalog.WUBI)) {
+            type("sb je ")
+            backspace(2)
+            type(",")
+            focus("")
+            type("sbj")
+            assertTrue(page.toString(), "李明" !in page)
         } },
     )
 
     @Test
-    @Uat("TBL-11d")
-    fun rememberedRanksAsPinyinsWords() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
-        engines.settings = engines.settings.copy(tables = engines.settings.tables + ("Wubi" to TableSettings(orderByUse = true)))
-        typeWangXiaoMing()
-        remember(0)
-        type(",iije")
-        val once = page.indexOf("汪小明")
-        // the tap was a pick: second, ahead of the unused
-        assertEquals(page.take(4).toString(), 1, once)
-        pick("汪小明")
-        type(",iije")
-        // the tap was one pick, this the second running: first
-        assertEquals("$once then ${page.take(4)}", "汪小明", page.first())
-    }
-
-    @Test
-    @Uat("TBL-11e")
-    fun wubiPinyinsPinyinCharactersCountToo() = with(HostReplay(im = InputMethodCatalog.WUBI_PINYIN)) {
-        type("qgyi")
-        pick("鲸")
-        type("yuan")
-        pick("园")
-        expectText("鲸园")
-        assertTrue(offered().toString(), "鲸园 qglf" in offered())
-    }
-
-    @Test
-    @Uat("TBL-11f")
-    fun erbiOffersByItsRules() = with(HostReplay(im = InputMethodCatalog.ERBI)) {
-        type("wch xd ms ")
-        expectText("汪小明")
-        assertTrue(offered().toString(), "汪小明 wcxm" in offered())
+    @Uat("TBL-59")
+    fun aWordWhosePrefixLeadsNowhereIsLearnedAndThenCommitsItself() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
+        type("sb je ")
+        expectText("李明")
+        type(",sbje")
+        expectText("李明，李明")
     }
 
     @Test
