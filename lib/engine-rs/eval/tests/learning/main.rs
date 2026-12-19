@@ -141,10 +141,10 @@ fn a_code_typed_by_heart_is_wrong_where_the_engine_puts_another_first() {
             .map(|n| row[at(n)].as_str())
             .to_vec()
     };
-    // in the table's order nothing is ever wrong, nor gained
-    assert_eq!(of("off", "learns nothing"), ["6", "0", "2", "0", "2", "0", "0"]);
-    assert_eq!(of("off", "2 own words"), ["6", "0", "2", "0", "2", "0", "0"]);
-    assert_eq!(of("off", "looks 100%"), ["6", "0", "0", "0", "2", "0", "2"]);
+    // a table always orders by use now: the old switch changes nothing
+    for typist in ["learns nothing", "never looks", "looks 100%", "2 own words"] {
+        assert_eq!(of("off", typist), of("on", typist), "{typist}");
+    }
     assert_eq!(of("on", "learns nothing"), ["6", "0", "2", "2", "2", "2", "0"]);
     // the first of the two by eye takes a look, the next is first by then or not: never more than without the order
     assert_eq!(of("on", "looks 100%")[..4], ["6", "0", "0", "0"]);
@@ -181,18 +181,19 @@ fn characters_typed_apart_are_words_once_their_offer_is_tapped() {
         let found = printed.iter().find(|r| r.len() > 11 && r[3] == stops && r[4] == tapped).unwrap();
         found[5..].to_vec()
     };
+    // too few sightings for a word to be made untapped
     for stops in ["0%", "100%"] {
-        assert_eq!(row(stops, "by itself"), ["not there yet", "-", "-", "-", "-", "-", "-", "0"]);
+        assert_eq!(row(stops, "by itself"), ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0", "0"]);
     }
     assert_eq!(
         row("0%", "offers tapped"),
-        ["0", "0", "0", "-", "0", "0", "0", "0"],
+        ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0", "0"],
         "an offer not stopped for is not read"
     );
     let learned: Vec<_> = d.read("out.tsv").into_iter().skip(1).map(|r| r[5].clone() + &r[6]).collect();
     assert_eq!(learned, ["叫甜X", "来甜?", "甜王W"]);
     // one with no label is in no share; 日期 no more puts itself in under 甜王's code
-    assert_eq!(row("100%", "offers tapped"), ["3", "0", "1", "50%", "1", "1", "1", "0"]);
+    assert_eq!(row("100%", "offers tapped"), ["3", "0", "1", "50%", "1", "1", "1", "0", "0", "0", "0"]);
 }
 
 #[test]
