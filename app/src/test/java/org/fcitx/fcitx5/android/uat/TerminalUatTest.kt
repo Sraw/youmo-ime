@@ -1,0 +1,164 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import android.view.KeyEvent
+import android.view.View
+import android.view.inputmethod.EditorInfo
+import android.widget.TextView
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** A terminal as Termux tells it: no input class, IME_FLAG_NO_FULLSCREEN, a connection with no menu. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class TerminalUatTest {
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    private val h = KeyboardHarness()
+
+    @After
+    fun close() = h.close()
+
+    private fun s(id: Int) = h.service.getString(id)
+
+    private fun termux() = h.start(imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN, terminal = true)
+
+    private fun shown() = h.field.text.toString().let { t -> t.substring(0, h.field.selectionStart) + "|" + t.substring(h.field.selectionStart) }
+
+    private fun expand() {
+        if (KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription == s(R.string.hide_toolbar) }) return
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+    }
+
+    private fun button(text: String): View {
+        val t = KeyboardHarness.all(h.inputView).firstOrNull { h.shown(it) && it is TextView && it.text.toString() == text }
+            ?: error("no $text in ${h.texts(h.inputView)}")
+        return generateSequence(t) { it.parent as? View }.first { it.hasOnClickListeners() }
+    }
+
+    // the terminal draws what it is sent and moves no cursor of the keyboard's: a closing half would stay after it
+    @Test
+    @Uat("TM-01")
+    fun anOpeningBracketGoesInAlone() {
+        prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/w", up = false, SwipeSlot.Text("《")).serialize())
+        termux()
+        val k = h.key("w")
+        h.swipe(k, 0f, k.height * 1.3f)
+        h.idle()
+        assertEquals("《|", shown())
+    }
+
+    @Test
+    @Uat("TM-02")
+    fun undoAndRedoSendNoCtrlZ() {
+        termux()
+        expand()
+        h.sentKeys.clear()
+        h.tap(h.described(s(R.string.undo)))
+        val said = h.noticeTexts()
+        assertTrue("$said", s(R.string.cannot_undo_here) in said)
+        h.tap(h.described(s(R.string.redo)))
+        assertEquals(emptyList<Int>(), h.sentKeys.map(KeyEvent::getKeyCode))
+    }
+
+    // a terminal's connection has no menu: the swipe would say 已复制 with nothing copied
+    @Test
+    @Uat("TM-02")
+    fun aCopySwipeSaysNothingCanBeSelected() {
+        termux()
+        h.field.setText("ls")
+        val k = h.key("c")
+        h.swipe(k, 0f, k.height * 1.3f)
+        h.idle()
+        val said = h.noticeTexts()
+        assertTrue("$said", s(R.string.cannot_select_here) in said)
+        assertTrue("$said", s(R.string.text_copied) !in said)
+    }
+
+    @Test
+    @Uat("TM-03")
+    fun pasteTypesTheClipIn() {
+        termux()
+        val clip = "ls -la | grep \"a b\" && echo ~/x`y`"
+        h.copied(clip)
+        expand()
+        h.tap(h.described(s(R.string.text_editing)))
+        h.tap(button(h.service.getString(android.R.string.paste)))
+        h.waitFor("pasted") { h.field.text.toString() == clip }
+    }
+
+    // a terminal runs each line it is sent: a pasted script would run as it went in
+    @Test
+    @Uat("TM-10")
+    fun linesAreNotPastedIn() {
+        termux()
+        h.copied("cd /\nrm -rf x\n")
+        expand()
+        h.tap(h.described(s(R.string.text_editing)))
+        h.tap(button(h.service.getString(android.R.string.paste)))
+        h.idle()
+        val said = h.noticeTexts()
+        assertTrue("$said", s(R.string.paste_lines_in_terminal) in said)
+        assertEquals("", h.field.text.toString())
+    }
+
+    @Test
+    @Uat("TM-10")
+    fun theBarsClipOfLinesIsNotPastedIn() {
+        termux()
+        h.copied("cd /\nls\n")
+        h.waitFor("the clip on the bar") { clipOnBar() != null }
+        h.tap(clipOnBar()!!)
+        h.idle()
+        val said = h.noticeTexts()
+        assertTrue("$said", s(R.string.paste_lines_in_terminal) in said)
+        assertEquals("", h.field.text.toString())
+        assertTrue("kept on the bar", clipOnBar() != null)
+    }
+
+    private fun clipOnBar(): View? = KeyboardHarness.all(h.inputView)
+        .firstOrNull { h.shown(it) && it is TextView && it.text.toString().startsWith("cd /") }
+        ?.let { t -> generateSequence(t) { it.parent as? View }.firstOrNull { it.hasOnClickListeners() } }
+
+    // Termux keeps composing text unseen till a commit: voice's words go in whole
+    @Test
+    @Uat("TM-11")
+    fun voiceComposesNothingInATerminal() {
+        termux()
+        assertTrue(!h.service.voiceComposes)
+        h.start()
+        assertTrue(h.service.voiceComposes)
+    }
+
+    // a terminal's commands and blind passwords: learned from no more than a password field
+    @Test
+    @Uat("TM-04")
+    fun aTerminalIsKeptFromLearning() {
+        termux()
+        assertTrue(h.service.inSensitiveField)
+        h.start()
+        assertTrue(!h.service.inSensitiveField)
+    }
+}

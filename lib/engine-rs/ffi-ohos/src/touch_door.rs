@@ -156,6 +156,7 @@ fn told((key, act): (u32, Act)) -> TouchAct {
         Act::SelectEnd => n("select-end", 0),
         Act::DeleteBegin => n("delete-begin", 0),
         Act::DeleteMove(steps) => n("delete-move", steps),
+        Act::DeleteLines(lines) => n("delete-lines", lines),
         Act::DeleteEnd => n("delete-end", 0),
         Act::Reset => n("reset", 0),
         Act::Stroke(stroke) => TouchAct { path: Some(Vec::new()), ..text("stroke", stroke.into()) },

@@ -32,6 +32,7 @@ import org.fcitx.fcitx5.android.utils.parcelable
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Before
@@ -270,6 +271,7 @@ class QuickPhraseKeyboardUatTest {
             h.emit(HostEvent.Candidates(2, h.api.candidates.toList()))
             h.waitFor("the list") { shownText("家") != null }
             assertFalse("the keys gave way", lettersShown())
+            assertNull("no folders, no tabs", shownText(s(R.string.quick_phrase_all)))
             // the note a line above the phrase, the whole of a phrase of two lines
             assertEquals("家\n北京市海淀区\n3 号楼", shownText("家")!!.text.toString())
             h.after(500)
@@ -292,6 +294,42 @@ class QuickPhraseKeyboardUatTest {
             assertTrue("as the bar shows it: the keys stay", lettersShown())
         } finally {
             list.setValue(false)
+        }
+    }
+
+    @Test
+    @Uat("QU-34")
+    fun aListOfEntriesInFoldersShowsOneFolderAtATime() {
+        val list = AppPrefs.getInstance().internal.quickPhraseList
+        list.setValue(true)
+        try {
+            h.start()
+            h.api.candidates = arrayOf(CandidateWord("", "北京市海淀区", "家"), CandidateWord("", "下午三点开会", "会议"), CandidateWord("", "＋添加", ""))
+            h.api.quickFolders[""] = listOf(0, 2)
+            h.api.quickFolders["工作"] = listOf(1, 2)
+            quickInput(true)
+            h.emit(HostEvent.Candidates(3, h.api.candidates.toList()))
+            h.waitFor("the tabs") { shownText(s(R.string.quick_phrase_unfiled)) != null && shownText("家") != null }
+            assertNotNull("全部 first, all of them", shownText(s(R.string.quick_phrase_all)))
+            assertNotNull(shownText("会议"))
+            h.tap(shownText("工作")!!)
+            h.waitFor("the folder's alone") { shownText("家") == null && shownText("会议") != null }
+            assertNotNull("＋添加 in every folder", shownText("＋添加"))
+            // its ＋添加 adds there
+            h.waitFor("the host told") { "quickListShown(工作)" in h.api.calls }
+            h.after(500)
+            h.capture("QuickPhraseKeyboardUatTest/folders")
+            h.api.calls.clear()
+            h.tap(generateSequence(shownText("会议") as View) { it.parent as? View }.first { it.isClickable })
+            h.waitFor("its place in the whole list") { "select(1, 下午三点开会)" in h.api.calls }
+            quickInput(false)
+            h.waitFor("the keys back") { lettersShown() }
+            quickInput(true)
+            h.emit(HostEvent.Candidates(3, h.api.candidates.toList()))
+            h.waitFor("on 全部 again") { shownText("家") != null && shownText("会议") != null }
+        } finally {
+            list.setValue(false)
+            h.api.quickFolders.clear()
         }
     }
 

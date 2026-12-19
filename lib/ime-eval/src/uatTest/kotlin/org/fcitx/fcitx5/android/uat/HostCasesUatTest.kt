@@ -107,14 +107,54 @@ class HostCasesUatTest {
 
     @Test
     @Uat("PY-42")
-    fun aCharacterTakenHasNoCursorBeforeItAndBackspaceGivesItBack() = with(HostReplay()) {
+    fun aCharacterTakenIsGoneBackToAndBackspaceTakesThePickBack() = with(HostReplay()) {
         type("nihao")
         pick("你")
         assertTrue("你hao in 「$row」", row.replace(" ", "").startsWith("你hao"))
         tapRow(0)
         assertTrue("the cursor after 你 in 「$row」", row.startsWith("你|"))
+        assertEquals("你", candidates.first())
+        backspace()
+        expectPreedit("ni hao")
         backspace()
         expectPreedit("n hao")
+    }
+
+    @Test
+    @Uat("PY-349")
+    fun aPieceTappedIsSwappedForOneAsLongTheRestKept() = with(HostReplay()) {
+        type("jintiantianqihenhao")
+        pick("今天")
+        pick("天气")
+        tapRowAfter("今天")
+        expectFirst("今天")
+        val other = candidates.drop(1).first { it.length == 2 && it != "今天" }
+        pick(other)
+        assertTrue("$other then 天气 in 「$row」", row.replace(" ", "").startsWith(other + "天气henhao"))
+        space()
+        assertTrue("the field 「$text」", text.startsWith(other + "天气"))
+    }
+
+    @Test
+    @Uat("PY-350")
+    fun aShorterOneLeavesThePicksAfterItToReadAgain() = with(HostReplay()) {
+        type("jintiantianqihenhao")
+        pick("今天")
+        pick("天气")
+        tapRowAfter("今天")
+        pick("金")
+        assertTrue("金tian tian qi in 「$row」", row.replace(" ", "").startsWith("金tiantianqi"))
+    }
+
+    @Test
+    @Uat("PY-351")
+    fun backspaceRightAfterThePicksTakesTheLastBackNoLetterGone() = with(HostReplay()) {
+        type("jintiantianqi")
+        pick("今天")
+        hardware(EngineReplay.HOME)
+        assertTrue("the cursor after 今天 in 「$row」", row.startsWith("今天|"))
+        backspace()
+        expectPreedit("jin tian tian qi")
     }
 
     @Test

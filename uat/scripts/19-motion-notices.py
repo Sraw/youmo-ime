@@ -946,6 +946,7 @@ def _layout_nodes_of(d, prefix):
 # ---- iOS 的主题按键音、按键特效和宠物（XCUITest 和 ffi-ios 的单测） ----
 case("MN-62", platforms="ios", needs="manual:iOS 听主题按键音；选哪个声音见 ffi-ios fx_door::tests，载入看键盘日志")(lambda d: None)
 case("MN-78", platforms="ios", needs="manual:iOS 选内置主题奶油听按键音，看键盘日志 youmo theme sounds")(lambda d: None)
+case("MN-06", platforms="harmony", needs="manual:鸿蒙各种状态下看提示条在键盘上方，截图；位置由 ffi-ohos bar 测试和 ArkTS NoticePlace 断言")(lambda d: None)
 case("MN-79", platforms="harmony", needs="manual:鸿蒙按着键时收起键盘、再弹出后点宠物；收起时清掉按着的键由 ffi-ohos pet 测试断言")(lambda d: None)
 case("MN-63", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemeEffects，ffi-ios fx_door::tests")(lambda d: None)
 case("MN-64", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testThemePet，ffi-ios pet_door::tests")(lambda d: None)

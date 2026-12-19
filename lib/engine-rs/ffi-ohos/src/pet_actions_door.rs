@@ -33,10 +33,10 @@ pub fn pet_actions_set(text: String, index: u32, command: String) -> String {
     a.serialize()
 }
 
-/// The commands a pet can run, as keys, in the picker's order.
+/// The commands a pet can run here, as keys, in the picker's order; `stored` the gesture's own.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
-pub fn pet_actions_offered() -> Vec<String> {
-    offered().into_iter().map(|c| c.key().to_string()).collect()
+pub fn pet_actions_offered(stored: Option<String>) -> Vec<String> {
+    crate::scene::offered_here(offered(), stored.as_deref())
 }
 
 /// Whether `pet_spots` holds a place the pet was dragged to (宠物位置恢复默认 then does something).
@@ -64,7 +64,7 @@ mod tests {
     fn a_gesture_is_set_and_read_back() {
         let none = pet_actions_read(String::new());
         assert_eq!(none.commands, ["", "", ""]);
-        let first = pet_actions_offered()[0].clone();
+        let first = pet_actions_offered(None)[0].clone();
         let set = pet_actions_set(String::new(), 1, first.clone());
         assert_eq!(pet_actions_read(set.clone()).commands, ["".to_string(), first, "".to_string()]);
         assert_eq!(pet_actions_read(pet_actions_set(set, 1, String::new())).commands, ["", "", ""]);
@@ -74,8 +74,22 @@ mod tests {
     fn a_later_versions_text_is_kept() {
         let later = "@9\nwhatever".to_string();
         assert!(pet_actions_read(later.clone()).newer);
-        assert_eq!(pet_actions_set(later.clone(), 0, pet_actions_offered()[0].clone()), later);
+        assert_eq!(pet_actions_set(later.clone(), 0, pet_actions_offered(None)[0].clone()), later);
         assert_eq!(pet_spots_cleared(later.clone()), later);
+    }
+
+    // IME Kit undoes nothing: neither offered, one stored still shown; voice is here
+    #[test]
+    fn only_what_is_done_here_is_offered_and_one_stored_stays_shown() {
+        use crate::swipe_page::SwipeDoor;
+        let offered = [SwipeDoor::swipe_commands(None), SwipeDoor::scroll_commands(), pet_actions_offered(None)];
+        for key in ["undo", "redo"] {
+            assert!(offered.iter().all(|l| !l.iter().any(|c| c == key)), "{key}: {offered:?}");
+        }
+        assert_eq!(offered[0].len(), crate::scene::DONE.len());
+        assert!(offered.iter().all(|l| l.iter().any(|c| c == "voice")), "{offered:?}");
+        let here = |l: Vec<String>| l.contains(&"undo".to_string());
+        assert!(here(SwipeDoor::swipe_commands(Some("undo"))) && here(pet_actions_offered(Some("undo".into()))));
     }
 
     #[test]

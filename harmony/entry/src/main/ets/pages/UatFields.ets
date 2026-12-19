@@ -38,6 +38,10 @@ struct UatFields {
         .onSubmit(() => {
           hilog.info(0x5970, 'youmo', 'uat search SEARCHED');
         })
+      // an address bar's: all of it selected at a tap
+      TextInput({ placeholder: '全选', text: 'example.com/page' }).selectAll(true).id('uat-selected')
+      // as most web fields
+      TextInput({ placeholder: '不支持预上屏' }).enablePreviewText(false).id('uat-no-preview')
       TextArea({ placeholder: '多行：打字，回车换行' }).height(72).id('uat-lines')
       TextInput({ placeholder: '邮箱' }).type(InputType.Email).id('uat-email')
     }

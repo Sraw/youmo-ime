@@ -20,7 +20,7 @@ use youmo_board::key_swipe_touch::{
 use youmo_board::shortcut::{KeyCommand, KeyShortcut};
 use youmo_board::space_cursor::Line;
 use youmo_board::swipe_slots::{SwipeSlot, SwipeSlots, Way};
-use youmo_engine::phrase::Now;
+use youmo_engine::phrase::{Now, TextVariables};
 use youmo_scene::keys::KeyId;
 
 use crate::board_door::{string, units};
@@ -139,6 +139,12 @@ fn bits(ways: Ways) -> jint {
 pub(crate) fn now_of(now: i64) -> Now {
     let two = |from: i64| (now / from % 100) as i32;
     Now::new((now / 10_000_000_000) as i32, two(100_000_000), two(1_000_000), two(10_000), two(100), two(1))
+}
+
+/// What a text of variables types at [clock] (Kotlin's `clockNumber`).
+#[uniffi::export]
+pub fn text_variables_expand(template: String, clock: i64) -> String {
+    TextVariables::expand(&template, &now_of(clock))
 }
 
 impl Caller<'_> {

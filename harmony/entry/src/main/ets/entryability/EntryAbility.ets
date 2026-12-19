@@ -54,7 +54,8 @@ export default class EntryAbility extends UIAbility {
     }
     const page = want.parameters?.['page'];
     this.page = KEYBOARD_PAGES.find((p: string) => p === page) ?? '';
-    this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add'], want.parameters?.['scroll']);
+    this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add'], want.parameters?.['scroll'],
+      want.parameters?.['folder']);
     const share = want.parameters?.['share'];
     if (typeof share === 'number') {
       shareClip(this.context, share);

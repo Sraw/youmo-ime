@@ -88,6 +88,46 @@ pub fn code_strip_dp(shown: String) -> i32 {
     boards::code_strip_dp(&shown)
 }
 
+/// `code_row::tap_at`: a tap at UTF-16 [offset] of the row (aux, then the code with its cursor drawn); [cursor] -1 for
+/// none. The code point the cursor goes before, for `moveCursor`.
+#[napi(catch_unwind)]
+pub fn code_tap_at(offset: u32, cursor: i32, aux: u32, preedit: String) -> u32 {
+    let units: Vec<u16> = preedit.encode_utf16().collect();
+    youmo_board::code_row::tap_at(offset as usize, usize::try_from(cursor).ok(), aux as usize, &units) as u32
+}
+
+/// `code_row::enlarged`: [cursor] -1 at the code's end.
+#[napi(catch_unwind)]
+pub fn code_row_enlarged(was: bool, touched: bool, empty: bool, cursor: i32) -> bool {
+    youmo_board::code_row::enlarged(was, touched, empty, cursor)
+}
+
+/// The row's height grown (vp) and its text's size times the normal one's.
+#[napi(catch_unwind)]
+pub fn code_row_enlarged_size() -> Vec<f64> {
+    use youmo_board::code_row::{ENLARGED_DP, ENLARGED_TEXT};
+    vec![f64::from(ENLARGED_DP), f64::from(ENLARGED_TEXT)]
+}
+
+/// `code_row::magnified`: what is before the cursor at code point [cursor] and after it.
+#[napi(catch_unwind)]
+pub fn code_magnified(code: String, cursor: u32) -> Vec<String> {
+    let units: Vec<u16> = code.encode_utf16().collect();
+    let (before, after) = youmo_board::code_row::magnified(&units, cursor as usize);
+    vec![before, after]
+}
+
+/// `code_row::magnifier_left` and `magnifier_top` (vp): the magnifier's [own] width and height over a [row] from its top
+/// to its bottom.
+#[napi(catch_unwind)]
+pub fn code_magnifier_at(x: f64, own: Vec<f64>, row: Vec<f64>, room_top: f64, width: f64, gap: f64) -> Vec<f64> {
+    use youmo_board::code_row::{magnifier_left, magnifier_top};
+    let at = |v: &[f64], i: usize| v.get(i).copied().unwrap_or(0.0) as i32;
+    let left = magnifier_left(x as i32, at(&own, 0), width as i32);
+    let top = magnifier_top(at(&row, 0), at(&row, 1), at(&own, 1), gap as i32, room_top as i32);
+    vec![f64::from(left), f64::from(top)]
+}
+
 /// The keyboard shown for [im], by the engine's name of 双拼's [scheme].
 #[napi(catch_unwind)]
 pub fn board_shown(

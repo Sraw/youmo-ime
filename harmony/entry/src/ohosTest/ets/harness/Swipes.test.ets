@@ -57,6 +57,21 @@ export default function swipesHarnessTest() {
       expect(typing).assertEqual(`${some}|`);
       expect(held).assertEqual('');
     }));
+    // @Uat("KB-395")
+    it('backspaceSlideTakesLines', 0, async () => harnessCase('SwipesHarness/backspaceSlideTakesLines', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      typed(h, 'nihao');
+      h.tap('enter');
+      h.settle();
+      typed(h, 'women');
+      const was = field.text;
+      h.slide('backspace', [[-0.4, 0], [-0.4, -1.2]]);
+      const up = field.text;
+      h.close();
+      expect(was).assertEqual('你好\n我们');
+      expect(up).assertEqual('你');
+    }));
     // @Uat("KB-150")
     // @From 31d8e44ac:uat/scripts/02-keyboard.py kb150
     it('backspaceUpClearsDownRestores', 0, async () => harnessCase('SwipesHarness/backspaceUpClearsDownRestores',

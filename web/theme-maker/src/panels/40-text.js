@@ -17,6 +17,9 @@
   const ICON_NAME = /^[a-z0-9]+(-[a-z0-9]+)*$/;
   const ICON_NAME_LENGTH = 64;
   const TINT = /\s+tint\s*=\s*("[^"]*"|'[^']*')/;
+  // text(…) on the space: at most 32 characters (Values' shown)
+  const SPACE_TEXT = 32;
+  const SPACE_KINDS = [['', '不设（输入法名）'], ['ime-name', '输入法名'], ['text', '自己写的字'], ['icon', '图标'], ['none', '不显示']];
 
   const TEXT = {
     scale: (v) => F.clamp(v, LIM.scale[0], LIM.scale[1]) + '%',
@@ -147,6 +150,31 @@
     iconProblems,
     raster,
     MAX_FONTS,
+
+    /** Whether [select] (F.selector's) is the space key's label alone: `key.space` or a board's `space`, in any scene or state. */
+    spaceLabel: (select) => !!select && select.split(',').every((s) => /(^|\s)(key\.space|[^\s/]+\/space)(:[a-z]+)?\s+label$/.test(s.trim())),
+    /**
+     * A space-content= value as the form shows it: `{kind, arg}`, kind '' (not set), 'ime-name', 'none', 'text', 'icon',
+     * or 'raw' (one the engine does not read, shown as written).
+     */
+    spaceParts(v) {
+      if (v == null) return { kind: '', arg: '' };
+      if (v === 'ime-name' || v === 'none') return { kind: v, arg: '' };
+      const m = /^(text|icon)\((.*)\)$/s.exec(v);
+      if (m && (m[1] === 'icon' ? ICON_NAME.test(m[2]) : !ops.spaceTextProblem(m[2]))) return { kind: m[1], arg: m[2] };
+      return { kind: 'raw', arg: v };
+    },
+    /** [kind] and [arg] as space-content= has them (null: not set). */
+    spaceValue: (kind, arg) => (!kind ? null : kind === 'text' || kind === 'icon' ? kind + '(' + arg + ')' : kind === 'raw' ? arg : kind),
+    /** What the engine refuses in [t] as text(…) on the space (Values' shown): 1–32 characters, no ( ) nor a line break; null where none. */
+    spaceTextProblem(t) {
+      const n = [...t].length;
+      if (!n) return '不能是空的（什么都不显示选「不显示」）';
+      if (n > SPACE_TEXT) return '最多 ' + SPACE_TEXT + ' 个字';
+      if (/[()]/.test(t)) return '不能有括号 ( )';
+      if (/[\n\r\u0085\u2028\u2029]/.test(t)) return '不能换行';
+      return null;
+    },
   };
 
   const chosen = { part: 'label' };
@@ -161,6 +189,10 @@
     const val = (p) => F.valueOf(d.xml, sel, p);
     const now = (p) => F.valueOf(api.doc().xml, sel, p);
     const set = (p) => (v) => api.apply((x) => ops.set(x, sel, p, v));
+    const groups = api.iconGroups();
+    const appNames = [...new Set(Object.values(groups).flat())];
+    const own = ops.icons(d.xml);
+    if (chosen.part === 'label') spaceRows();
     el.append(row('颜色', color(val('color'), set('color'), F)));
     el.append(row('图标颜色', color(val('icon-color'), set('icon-color'), F)));
     const fonts = F.elements(d.xml, 'font').map((f) => Object.fromEntries(f.attrs).name).filter(Boolean);
@@ -187,9 +219,6 @@
       number(sh ? sh.blur : null, (v) => putShadow({ blur: v ?? 0 }), { min: 0, max: o, step: 0.5, unit: 'dp 模糊' }), sh ? color(sh.color, (c) => (c ? putShadow({ color: c }) : set('text-shadow')(null)), F) : null));
     const hidden = h('input', { type: 'checkbox', checked: val('hidden') === 'true', on: { change: () => set('hidden')(hidden.checked ? true : null) } });
     el.append(row('藏起来', hidden));
-    const groups = api.iconGroups();
-    const appNames = [...new Set(Object.values(groups).flat())];
-    const own = ops.icons(d.xml);
     if (chosen.part === 'icon') {
       const names = [...new Set(appNames.concat(Object.keys(own)))].sort();
       const content = val('content');
@@ -229,7 +258,7 @@
       }
     }
 
-    el.append(h('h4', { textContent: '主题自己的图标（给「画的图标」用）' }));
+    el.append(h('h4', { textContent: '主题自己的图标（给「画的图标」和「空格上显示」用）' }));
     for (const name of Object.keys(own).filter((n) => !appNames.includes(n)).sort()) el.append(iconRow(name, []));
     const fresh = h('input', { type: 'text', placeholder: '名字，比如 backspace-pressed', maxLength: ICON_NAME_LENGTH });
     el.append(row('加一个', fresh, h('button', { type: 'button', textContent: '选图…', on: { click: async () => {
@@ -240,6 +269,35 @@
       }
       await pickIcon(name, false);
     } } })));
+
+    // space-content=: what the space key shows, read from its label
+    function spaceRows() {
+      if (!ops.spaceLabel(sel)) {
+        el.append(h('p', { className: 'muted', textContent: '空格上显示什么（输入法名、自己写的字、图标或不显示）：范围选「空格」再改。' }));
+        return;
+      }
+      const put = (kind, arg) => set('space-content')(ops.spaceValue(kind, arg));
+      const { kind, arg } = ops.spaceParts(val('space-content'));
+      const kinds = kind === 'raw' ? SPACE_KINDS.concat([['raw', arg + '（App 不认）']]) : SPACE_KINDS;
+      const names = [...new Set(appNames.concat(Object.keys(own)))].sort();
+      const firstIcon = names.includes('space') ? 'space' : names[0];
+      const controls = [select(kinds, kind, (v) => put(v, v === 'text' ? '空格' : v === 'icon' ? firstIcon : arg))];
+      if (kind === 'text') {
+        const t = h('input', { type: 'text', value: arg, maxLength: SPACE_TEXT * 2, placeholder: '最多 ' + SPACE_TEXT + ' 个字', on: { change: () => {
+          const next = t.value.trim();
+          const why = ops.spaceTextProblem(next);
+          if (why) {
+            api.toast('空格上的字' + why);
+            t.value = ops.spaceParts(now('space-content')).arg;
+          } else put('text', next);
+        } } });
+        controls.push(t);
+      } else if (kind === 'icon') {
+        controls.push(select(names.map((n) => [n, n + (own[n] ? '（主题的）' : '')]).concat(names.includes(arg) ? [] : [[arg, arg + '（没有这个图标）']]), arg, (v) => put('icon', v)));
+      }
+      el.append(row('空格上显示', ...controls));
+      el.append(h('p', { className: 'muted', textContent: '默认是现在的输入法名（「拼音」「English」……）。自己写的字每个输入法都一样，可以在上面「输入法」里只给一个输入法设；图标用 App 自带的或下面「主题自己的图标」里加的。' }));
+    }
 
     async function pickIcon(name, tint) {
       const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');

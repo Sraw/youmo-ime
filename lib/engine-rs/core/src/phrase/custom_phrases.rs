@@ -54,6 +54,7 @@ pub struct CustomPhrases {
 const BUILT_IN: &str = "rq,2=#$year年$month月$day日
 rq,3=#$year-$month_mm-$day_dd
 rq,4=#$year_cn年$month_cn月$day_cn日
+rq,5=#农历$lunar_year_cn年$lunar_month_cn$lunar_day_cn
 sj,2=#$fullhour:$minute
 sj,3=#$fullhour时$minute分
 xq,2=#星期$weekday_cn
@@ -143,7 +144,8 @@ impl CustomPhrases {
         self.phrases.get(key).map_or(&[], Vec::as_slice)
     }
 
-    /// `offered`: turned-on phrases under [keys], each text once: by order, ties by [keys]' order then the file's.
+    /// `offered`: turned-on phrases under [keys], each text once: by order, ties by [keys]' order then the file's;
+    /// not one with a variable that has no value now, its text broken.
     pub fn offered(&self, keys: &[String], now: &Now) -> Vec<Offered> {
         let mut found: Vec<&Phrase> = keys.iter().flat_map(|k| self.of(k)).filter(|p| p.enabled()).collect();
         // stable: one key's are in order already
@@ -153,6 +155,7 @@ impl CustomPhrases {
         let mut seen = HashSet::new();
         found
             .into_iter()
+            .filter(|p| !p.dynamic() || !TextVariables::lacks_value(&p.value[1..], now))
             .filter_map(|p| {
                 let text = if p.dynamic() { Self::evaluate(&p.value[1..], now) } else { p.value.clone() };
                 (!text.is_empty() && seen.insert(text.clone())).then(|| Offered {
@@ -484,11 +487,24 @@ mod tests {
             ("$fullhour:$minute:$second $ampm", "23:16:06 PM"),
             ("$ampm_cn$halfhour_cn点$minute_cn分$second_cn秒", "下午十一点十六分零六秒"),
             ("$$5 $9 $unknown! ${open", "$5 $9 ! ${open"),
+            ("${zodiac_cn}年$lunar_month_cn${lunar_day_cn}，$lunar_year_cn", "兔年五月廿四，癸卯"),
         ] {
             let offered = CustomPhrases::parse(&format!("k,1=#{value}")).offered_one("k", &now());
             assert_eq!(offered[0].text, want);
             assert_eq!(offered[0].phrase.value, format!("#{value}"));
         }
+    }
+
+    // past 2100's last day a lunar phrase would be 农历年: not offered, the others in their places
+    #[test]
+    fn a_phrase_whose_variable_has_no_value_is_not_offered() {
+        let built_in = CustomPhrases::built_in();
+        let rq = |year, month, day| built_in.lookup("rq", &Now::new(year, month, day, 0, 0, 0));
+        assert_eq!(rq(2101, 1, 28)[3], (4, "农历庚申年腊月廿九".into()));
+        assert_eq!(rq(2101, 1, 29).iter().map(|o| o.0).collect::<Vec<_>>(), [1, 2, 3]);
+        assert_eq!(rq(1900, 1, 30).len(), 3);
+        // an unknown name is dropped as ever, not the phrase
+        assert_eq!(looked_up("k,1=#$yaer好", "k"), at(&[(0, "好")]));
     }
 
     // a candidate ending in … reads only part of the input; one made for a phrase is shown +

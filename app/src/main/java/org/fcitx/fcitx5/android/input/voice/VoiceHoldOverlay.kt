@@ -126,7 +126,7 @@ class VoiceHoldOverlay(
         if (how == BaseInputView.Hold.InputEnd.HIDDEN && session.released) {
             session.hidden(SystemClock.uptimeMillis())
         } else {
-            session.fieldLeft()
+            session.fieldLeft(remade = how == BaseInputView.Hold.InputEnd.REMADE)
         }
     }
 

@@ -22,6 +22,10 @@ extern "C" {
 // its next call here.
 SHERPA_ONNX_API const char *YoumoSherpaLastError(void);
 
+// start is run by each helper thread of the models loaded from now on, as it
+// starts; NULL for none, as at first.
+SHERPA_ONNX_API void YoumoSherpaOnThreadStart(void (*start)(void));
+
 // What the app's Kotlin config carries (VoiceEngine), so that a binding need not
 // lay out upstream's larger structs; 0 or NULL takes upstream's default.
 typedef struct YoumoSherpaRecognizerConfig {

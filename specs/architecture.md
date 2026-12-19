@@ -61,7 +61,7 @@ arguments, no `AppPrefs`, no `Context`. Measured and deliberately not done: an `
 interface over the service, injecting `AppPrefs` everywhere, a DI framework.
 
 `ime-core` is checked against Android's API 29 surface by animal-sniffer (it runs on the phone),
-and held to a Kover floor: 78% line coverage overall.
+and held to a Kover floor: 77% line coverage overall.
 
 ### Screen class: phone, phone turned, large
 

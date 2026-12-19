@@ -291,7 +291,11 @@ class BoardRecorder(private val prefs: SharedPreferences, config: Configuration,
             KeyAction.ShowInputMethodPickerAction -> BoardDump.act("ShowInputMethodPickerAction")
             is KeyAction.SwitchInputMethodAction -> BoardDump.act("SwitchInputMethodAction", "uniqueName" to action.uniqueName)
             is KeyAction.LayoutSwitchAction -> BoardDump.act("LayoutSwitchAction", "act" to action.act)
-            is KeyAction.MoveSelectionAction -> BoardDump.act("MoveSelectionAction", "start" to action.start, "end" to action.end)
+            is KeyAction.MoveSelectionAction -> if (action.lines.isEmpty()) {
+                BoardDump.act("MoveSelectionAction", "start" to action.start, "end" to action.end)
+            } else {
+                BoardDump.act("MoveSelectionAction", "start" to action.start, "end" to action.end, "lines" to action.lines)
+            }
             is KeyAction.DeleteSelectionAction -> BoardDump.act("DeleteSelectionAction", "totalCnt" to action.totalCnt)
             KeyAction.BeginSelectionSwipeAction -> BoardDump.act("BeginSelectionSwipeAction")
             KeyAction.BeginSwipeSelectAction -> BoardDump.act("BeginSwipeSelectAction")

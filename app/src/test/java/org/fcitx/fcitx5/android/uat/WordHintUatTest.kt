@@ -247,7 +247,7 @@ class WordHintUatTest {
             @Suppress("UNCHECKED_CAST")
             val adapter = list.adapter as DynamicListAdapter<ToolbarConfig.Item>
             val at = adapter.entries.indexOf(ToolbarConfig.Item.Button(ToolbarButton.WordHint, false))
-            assertTrue(at in 0 until adapter.entries.indexOf(ToolbarConfig.Item.Divider))
+            assertTrue(at in adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Toolbar)) until adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right)))
             list.scrollToPosition(at)
             st.idle()
             val row = KeyboardHarness.all(list).filterIsInstance<TextView>().first { it.text.startsWith(st.s(R.string.im_word_hint)) }

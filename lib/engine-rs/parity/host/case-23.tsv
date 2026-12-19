@@ -40,12 +40,12 @@ c		義義乸
 c		義乇乵		
 c		乇義乵		
 c		義之乵		
+c		義之		
 c		義		
 c		之		
 c		乇		
 c		與		
 c		麼		
-c		義之		
 c		乊		
 e	panel	h h :0;le:512@6	@-1	@-1	0	1
 e	candidates	12	0	0	0
@@ -54,12 +54,12 @@ c		義義丒
 c		義乇世		
 c		乇義世		
 c		義之世		
+c		義之		
 c		義		
 c		之		
 c		乇		
 c		與		
 c		麼		
-c		義之		
 c		乊		
 = 1
 > select 3
@@ -110,17 +110,17 @@ c		丼乷
 c		主乸		
 c		丸乸		
 c		主乷		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 e	panel	wo:512; :0;ou:512@5	@-1	@-1	0	1
 e	candidates	18	0	0	0
 c		亭乸		
@@ -128,17 +128,17 @@ c		京乸
 c		丼乵乸		
 c		亭乷		
 c		京乷		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 = 1
 > type ua
 e	panel	e :0;ou:512; :0;ju:512@7	@-1	@-1	0	1
@@ -148,17 +148,17 @@ c		丼乷乗
 c		主乸乗		
 c		丸乸乗		
 c		丼乺乗		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 e	panel	e :0;ou:512; :0;ju:512; a:0@9	@-1	@-1	0	1
 e	candidates	18	0	0	0
 c		丼乸乗醜		
@@ -166,17 +166,17 @@ c		丼乸乗一
 c		丼乸乗丅		
 c		丼乷乗醜		
 c		丼乸乗下		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 = 1
 > type g
 e	panel	e :0;ou:512; :0;ju:512; :0;ag:512@10	@-1	@-1	0	1
@@ -186,17 +186,17 @@ c		丼乷乗醜
 c		丼乸乗丏		
 c		丼乷乗丏		
 c		主乸乗醜		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 = 1
 > type nh
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512@11	@-1	@-1	0	1
@@ -206,17 +206,17 @@ c		丼乷乗醜
 c		主乸乗醜		
 c		丸乸乗醜		
 c		丼乺乗醜		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h:0@13	@-1	@-1	0	1
 e	candidates	18	0	0	0
 c		丼乸乗醜義		
@@ -224,17 +224,17 @@ c		丼乷乗醜義
 c		丼乸乗醜之		
 c		丼乸乗丐義		
 c		丼乷乗醜之		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 = 1
 > type sz
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s:0@15	@-1	@-1	0	1
@@ -244,17 +244,17 @@ c		丼乸乗醜義亃
 c		丼乸乗醜義於		
 c		丼乷乗醜之亠		
 c		丼乸乗醜義二		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z:0@17	@-1	@-1	0	1
 e	candidates	18	0	0	0
 c		丼乸乗醜義二仇		
@@ -262,17 +262,17 @@ c		丼乸乗醜義二仈
 c		丼乸乗醜義丅仇		
 c		丼乸乗醜義亟仇		
 c		丼乸乗醜之亠仇		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 = 1
 > type shd
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z s:0@19	@-1	@-1	0	1
@@ -282,17 +282,17 @@ c		丼乸乗醜義二仈於
 c		丼乸乗醜義二仇亃		
 c		丼乸乗醜義丅仈亃		
 c		丼乸乗醜義亟仈亃		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z sh:0@20	@-1	@-1	0	1
 e	candidates	18	0	0	0
 c		丼乸乗醜義二仈亃		
@@ -300,17 +300,17 @@ c		丼乸乗醜義二仈於
 c		丼乸乗醜義二仇亃		
 c		丼乸乗醜義丅仈亃		
 c		丼乸乗醜義亟仈亃		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 e	panel	e :0;ou:512; :0;ju:512; :0;agn:512; h s z sh d:0@22	@-1	@-1	0	1
 e	candidates	18	0	0	0
 c		丼乸乗醜義二仈二丯		
@@ -318,17 +318,17 @@ c		丼乸乗醜義二仈二豐
 c		丼乸乗醜義二仈亃丯		
 c		丼乸乗醜義二仈二丵		
 c		丼乸乗醜義二仈亃豐		
-c		丼		
 c		亭		
-c		麗		
 c		京		
-c		丸		
-c		主		
 c		七		
-c		為		
-c		丹		
 c		亪		
 c		享		
+c		亮		
+c		亯		
+c		丼		
+c		麗		
+c		丸		
+c		主		
 = 1
 > key 46 0
 e	commit	丼乸乗醜義二仈二丯	-1
@@ -710,16 +710,16 @@ c		買乃丿
 c		買乃乀		
 c		買乃乄		
 c		乴乀乂		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 = 1
 > droppred
 = 0
@@ -731,16 +731,16 @@ c		乴乀醜
 c		乴丿醜		
 c		買乃人		
 c		乴乄醜		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 e	panel	n g :0;yi:512; z:0@8	@-1	@-1	0	1
 e	candidates	15	0	0	0
 c		買乃醜仇		
@@ -748,16 +748,16 @@ c		買乃醜仈
 c		買乃醜僕		
 c		買乃醜𠜎		
 c		買乃醜丐		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 = 1
 > type vo
 e	panel	n g :0;yi:512; z v:0@10	@-1	@-1	0	1
@@ -767,16 +767,16 @@ c		買乃醜仈v
 c		買乃醜僕v		
 c		買乃醜𠜎v		
 c		買乃醜丐v		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 e	panel	n g :0;yi:512; z vo:0@11	@-1	@-1	0	1
 e	candidates	15	0	0	0
 c		買乃醜仇vo		
@@ -784,16 +784,16 @@ c		買乃醜仈vo
 c		買乃醜僕vo		
 c		買乃醜𠜎vo		
 c		買乃醜丐vo		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 = 1
 > select 3
 e	commit	買乃醜𠜎vo	-1

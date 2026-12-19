@@ -10,17 +10,17 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, OfferedWord, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, feedbackFlipped, feedbackOn, newlineBy, ResizeKept, resizeField } from 'libyoumo_ohos.so';
+  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, readingFlipped, ResizeKept, resizeField } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, rememberedText, SHUANGPIN_SCHEME,
-  ENGLISH_SUGGEST, CANDIDATE_READING, storedAs } from '../common/InputMethods';
+  ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
 import { DrawnTheme, SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { ChosenLayouts, LayoutWrite } from '../common/Layouts';
 import { APP_ASSETS, OpenPack, PackGate, SystemPacks } from '../common/Packs';
 import { dropUndoAtKeyboard, recoverAtOpen } from '../common/RestoreFiles';
 import {
-  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, Settings, settingsAfter, SettingsStore, Writer,
-  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND
+  DataFiles, DRAWS_STROKES, HANDWRITING_OPEN, LAST_OTHER_METHOD, PAUSES, READING_LAST, Settings, settingsAfter, SettingsStore, Writer,
+  MULTI_TAPS, USE_HABITS, HAPTIC, SOUND, TOOLBAR_BUTTONS
 } from '../common/Settings';
 import { HardSettings } from '../common/HardwareSettings';
 import { StyleSettings } from '../common/StyleSettings';
@@ -63,6 +63,11 @@ const ADDRESS_READ = 256;
 // Android's learning_restore_unreadable, as much as the code row has room for
 const RESTORE_UNREAD = '恢复的备份里学到的读不出来，没有并进来';
 const RESTORE_UNREAD_MS = 8000;
+// a preview put this short before another field starts may have gone into that one
+const STRAY_MS = 300;
+// the field's text read lags what was put by some 20 ms (measured)
+const STRAY_READ_MS = 50;
+const NEXT_SAID_MS = 5 * 60 * 1000;
 // Android's learning_kept_aside, told once a process
 const KEPT_ASIDE = '学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在 学习备份 里恢复。';
 // the engine takes a restore's learning in behind the first keys
@@ -150,6 +155,8 @@ export class Shown {
   showing: boolean = false;
   // preedit as the code row shows it, its cursor where that is not at the end
   @Trace code: string = '';
+  // where code's cursor is drawn (UTF-16), -1 at the end
+  codeCursor: number = -1;
   // the engine opened (its count): the keys' marks are the engine's from then on
   @Trace opens: number = 0;
   // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
@@ -260,6 +267,8 @@ const EXTEND: Map<string, inputMethodEngine.ExtendAction> = new Map([
   ['copy', inputMethodEngine.ExtendAction.COPY], ['paste', inputMethodEngine.ExtendAction.PASTE]
 ]);
 
+const READING_SAID: Map<string, string> = new Map([['Pinyin', '拼音'], ['Zhuyin', '注音符号']]);
+
 export class Typing {
   static shown: Shown = new Shown();
   private static engine: Engine | undefined = undefined;
@@ -288,6 +297,8 @@ export class Typing {
   private static untold: boolean | undefined = undefined;
   private static undo: number = -1;
   private static saying: number = -1;
+  private static nextSaid: string = '';
+  private static nextSaidAt: number = 0;
   private static leading: number = -1;
   // beginWaiting's last read: the cursor, and when
   private static waited: Waited = { at: null, time: 0 };
@@ -654,6 +665,13 @@ export class Typing {
     Typing.tellRestore();
     Typing.startAddresses();
     Typing.voiceRestarted(true);
+    if (Clock.now() - Typing.nextSaidAt > NEXT_SAID_MS) {
+      Typing.nextSaid = '';
+    }
+    if (Typing.nextSaid.length > 0 && Typing.shown.said.length === 0) {
+      Typing.tell(Typing.nextSaid);
+      Typing.nextSaid = '';
+    }
   }
 
   private static tellRestore(): void {
@@ -823,6 +841,12 @@ export class Typing {
     Typing.say(said, undo === undefined ? 0 : 1);
     Typing.undoes = undo;
     Typing.shown.act = act ?? Typing.shown.act;
+  }
+
+  /** Said at the next field's start, if that is soon: this one is going. */
+  static tellAtNext(said: string): void {
+    Typing.nextSaid = said;
+    Typing.nextSaidAt = Clock.now();
   }
 
   private static keeps(): boolean {
@@ -1413,6 +1437,29 @@ export class Typing {
     }
   }
 
+  /** The folder 快速输入's open list shows (undefined 全部): its ＋添加 adds there, as the settings page's ＋ does. */
+  static quickListFolder: string | undefined = undefined;
+
+  /** 快速输入's open list's folders ('' 未分类); none without an engine, or where its entries are all in one. */
+  static quickFolders(): string[] {
+    try {
+      return Typing.shownBy()?.quickListFolders() ?? [];
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'quick folders: %{public}s', messageOf(e));
+      return [];
+    }
+  }
+
+  /** The candidates of the whole list of folder's entries, ＋添加 last. */
+  static quickRows(folder: string): number[] {
+    try {
+      return Typing.shownBy()?.quickListRows(folder) ?? [];
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'quick rows: %{public}s', messageOf(e));
+      return [];
+    }
+  }
+
   /** The whole list's candidates from the from-th (the expanded grid); none without an engine. */
   static candidatesFrom(from: number, count: number): CandidatePage {
     const engine = Typing.shownBy();
@@ -1479,7 +1526,8 @@ export class Typing {
       Typing.edit(() => Typing.engine?.keepPhrases(Typing.phrases!));
     }
     if (reply.addPhrase) {
-      Typing.openApp(PHRASES_PAGE, { 'add': true });
+      const folder = Typing.quickListFolder;
+      Typing.openApp(PHRASES_PAGE, folder === undefined ? { 'add': true } : { 'add': true, 'folder': folder });
     }
     Typing.offers.told(reply.wordOffer ?? undefined);
     const word = reply.remembered;
@@ -1533,6 +1581,7 @@ export class Typing {
     Typing.shown.preedit = reply === undefined ? '' : reply.preedit;
     Typing.shown.aux = reply === undefined ? '' : reply.aux;
     Typing.placeCode(reply === undefined || Typing.wordInField() ? '' : reply.preedit);
+    Typing.shown.codeCursor = reply === undefined || reply.preeditCursor >= reply.preedit.length ? -1 : reply.preeditCursor;
     Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;
@@ -1708,6 +1757,14 @@ export class Typing {
     Typing.openApp(METHODS_PAGE);
   }
 
+  /** A tap or a hold on the code row: the cursor before code point at. */
+  static codeCursorTo(at: number): void {
+    const engine = Typing.plainField ? undefined : Typing.engine;
+    if (engine !== undefined && Typing.client !== undefined && Typing.shown.preedit.length > 0) {
+      Typing.run('', () => engine.moveCursor(at));
+    }
+  }
+
   /** 联想's ×. */
   static dropPredictions(): void {
     const engine = Typing.plainField ? undefined : Typing.engine;
@@ -1739,11 +1796,16 @@ export class Typing {
     return Typing.settings.toolbar;
   }
 
+  static toolbarExpand(): boolean {
+    return Typing.settings.toolbarExpand;
+  }
+
   static openApp(page: string, more: Record<string, number | boolean | string> = {}): void {
     const context = Typing.context as InputMethodExtensionContext | undefined;
     context?.startAbility({
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
-      parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'] }
+      parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
+        'folder': more['folder'] }
     }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'app: %{public}s', e.message));
   }
 
@@ -1773,6 +1835,7 @@ export class Typing {
   private static voicePreviewed: boolean = false;
   private static voicePreviewAt: number = -1;
   private static voicePreviewText: string = '';
+  private static voicePreviewPut: number = 0;
   private static voiceTalk: VoiceHooks | undefined = undefined;
   // what the selection says of the preview, decided in Rust; made at the first talk
   private static voiceWatch: VoicePreviewWatch | undefined = undefined;
@@ -1815,6 +1878,11 @@ export class Typing {
     return Typing.voiceTalk !== undefined && (Typing.voiceWatch?.owns(Typing.fieldIdentity()) ?? false);
   }
 
+  /** Some of the talk shows in the field as its preview. */
+  static voiceShows(): boolean {
+    return Typing.voicePreviewed;
+  }
+
   static voiceEnded(): void {
     Typing.voiceTalk = undefined;
   }
@@ -1823,12 +1891,25 @@ export class Typing {
   private static voiceRestarted(started: boolean): void {
     const talk = Typing.voiceTalk;
     if (started) {
+      const client = Typing.client;
+      // the system turns to the next field some ms before it tells: what was put then is in this one
+      if (client !== undefined && Typing.voicePreviewed && !Typing.voiceOwns() && Clock.now() - Typing.voicePreviewPut < STRAY_MS) {
+        const text = Typing.voicePreviewText;
+        Clock.later(() => Typing.takeStray(client, text), STRAY_READ_MS);
+      }
       Typing.voicePreviewed = false;
       Typing.voicePreviewAt = -1;
     }
     if (talk !== undefined) {
       const said = Typing.voiceWatch?.restarted(Typing.fieldIdentity(), started) ?? [false, false];
-      talk.restarted(said[0], said[1] && Typing.voicePreviewed);
+      talk.restarted(said[0], said[1] && Typing.voicePreviewed, started);
+    }
+  }
+
+  // only if it is there: an empty preview would replace what the field has selected
+  private static takeStray(client: Field, text: string): void {
+    if (client === Typing.client && (Typing.before(client, text.length) ?? '').endsWith(text)) {
+      Typing.endPreview(client);
     }
   }
 
@@ -1857,34 +1938,41 @@ export class Typing {
   }
 
   /** A talk's text: [typed] goes in as typed, never paired as keys are (Android's voice text), then [composing] shows
-   *  in the field's preview after it. */
-  static voiceCompose(typed: string, composing: string): void {
+   *  in the field's preview after it. False: the field took nothing of [typed]. */
+  static voiceCompose(typed: string, composing: string): boolean {
     const client = Typing.client;
     if (client === undefined || !Typing.voiceOwns()) {
-      return;
+      return false;
     }
+    let wrote: Wrote = 'all';
     if (typed.length > 0) {
       const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
       // the preview's text would otherwise stay in the field beside what is typed in its place
       Typing.voicePreview(client, '');
-      Typing.voiceTyped(client, Typing.text(typed, '', false) === 'all' ? at : -1, typed.length);
+      wrote = Typing.text(typed, '', false);
+      Typing.voiceTyped(client, wrote === 'all' ? at : -1, typed.length);
       Typing.voiceWrote(client);
     }
     Typing.voicePreview(client, composing);
+    return wrote !== 'none';
   }
 
-  // the keyboard's own preview comes off whatever the field became; only text waits on the field being the talk's
-  static voiceCommit(text: string): void {
+  // the keyboard's own preview comes off whatever the field became; only text waits on the field being the talk's.
+  // False: the field took nothing of [text]
+  static voiceCommit(text: string): boolean {
     const client = Typing.client;
     if (client === undefined) {
-      return;
+      return false;
     }
+    let wrote: Wrote = 'none';
     const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
     Typing.voicePreview(client, '');
     if (text.length > 0 && Typing.voiceOwns()) {
-      Typing.voiceTyped(client, Typing.text(text, '', false) === 'all' ? at : -1, text.length);
+      wrote = Typing.text(text, '', false);
+      Typing.voiceTyped(client, wrote === 'all' ? at : -1, text.length);
       Typing.voiceWrote(client);
     }
+    return wrote !== 'none';
   }
 
   // a talk's text typed in the place of the preview that was at [at] (-1: none, or the field did not take it all)
@@ -1918,6 +2006,7 @@ export class Typing {
       }
       client.setPreviewTextSync(text, { start: -1, end: -1 });
       Typing.voicePreviewText = text;
+      Typing.voicePreviewPut = Clock.now();
       Typing.voicePreviewed = true;
     });
     Typing.voiceWrote(client);
@@ -2140,7 +2229,7 @@ export class Typing {
     }
   }
 
-  /** Lines down (up negative): the cursor moves alone, and what it passed is selected. */
+  /** Lines down (up negative), 滑选's or ⌫'s swipe's: the cursor moves alone, and what it passed is selected. */
   static swipeSelectLines(lines: number): void {
     if (Typing.editing.waitLines(lines)) {
       return;
@@ -2149,7 +2238,7 @@ export class Typing {
     for (let i = Math.abs(lines); i > 0 && client !== undefined; i--) {
       let from: FieldEdit[] | null = null;
       if (!Typing.edit(() => {
-        from = Typing.editing.lineFrom();
+        from = Typing.editing.lineFrom(lines > 0);
       }) || from === null || !Typing.write(client, () => from ?? [])) {
         return;
       }
@@ -2462,7 +2551,8 @@ export class Typing {
     }
   }
 
-  private static commitFirst(): void {
+  /** What is typed put in as its first candidate. */
+  static commitFirst(): void {
     const engine = Typing.shownBy();
     if (engine !== undefined) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
@@ -2517,6 +2607,21 @@ export class Typing {
     }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'flip %{public}s: %{public}s', key, messageOf(e)));
   }
 
+  /** The bar arranged by a long press on a button: stored as the settings page stores it, said with its undo. */
+  static putToolbar(stored: string, said: string | undefined, undo: (() => void) | undefined, done: () => void): void {
+    const store = Typing.store;
+    if (store === undefined) {
+      return;
+    }
+    store.put(TOOLBAR_BUTTONS, stored).then(() => {
+      Typing.readSettings();
+      if (said !== undefined) {
+        Typing.tell(said, undo);
+      }
+      done();
+    }).catch((e: Object) => hilog.error(DOMAIN, TAG, 'toolbar: %{public}s', messageOf(e)));
+  }
+
   /** The bar's 单词提示: what is typed goes in as typed first, as the engine's sessions are made anew. */
   static flipWordHint(done: () => void): void {
     if (Typing.composing()) {
@@ -2524,6 +2629,25 @@ export class Typing {
     }
     const on = !Typing.wordHintOn();
     Typing.flip(storedAs(ENGLISH_SUGGEST), on ? 'True' : 'False', on ? '单词提示：开' : '单词提示：关（逐个字母上屏）', done);
+  }
+
+  /** The 候选词注音 command's: off, the style kept, or back on in it. */
+  static flipCandidateReading(): void {
+    if (Typing.composing()) {
+      Typing.commitFirst();
+    }
+    const now = optionIn(Typing.settings.options, CANDIDATE_READING);
+    const to = readingFlipped(now, Typing.settings.readingLast);
+    if (to === 'Off') {
+      Typing.store?.put(READING_LAST, now).catch((e: Object) => hilog.error(DOMAIN, TAG, 'reading: %{public}s', messageOf(e)));
+    }
+    Typing.flip(storedAs(CANDIDATE_READING), to, `候选词注音：${READING_SAID.get(to) ?? '关'}`, () => {});
+  }
+
+  /** The letter that opens 拆字 here ('u', 'U'), null where nothing does: an address's keys type themselves. */
+  static chaiziPick(): string | null {
+    return Typing.plainField ? null :
+      chaiziPick(Typing.shown.im, Typing.shown.letters, optionIn(Typing.settings.options, CHAIZI) !== 'False');
   }
 
   /** 按键音 (sound) or 振动 lit on the bar as the keys have it: 跟随系统 by the system's switch. */
@@ -2971,6 +3095,9 @@ export class Typing {
     Typing.voicePreviewed = false;
     Typing.voicePreviewAt = -1;
     Typing.voicePreviewText = '';
+    Typing.voicePreviewPut = 0;
+    Typing.nextSaid = '';
+    Typing.nextSaidAt = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;
   }
@@ -2997,8 +3124,8 @@ export class Typing {
 export interface VoiceHooks {
   // the field the talk began in, as Typing tells one from another
   field: string;
-  // [owns]: the preview in the field is still the talk's
-  restarted: (same: boolean, owns: boolean) => void;
+  // [owns]: the preview in the field is still the talk's; [started]: not only its attributes changed
+  restarted: (same: boolean, owns: boolean, started: boolean) => void;
   taken: (gone: boolean) => void;
 }
 

@@ -12,7 +12,7 @@ import {
   CLEAR_ASKED, CLEAR_DONE, CLEAR_NOT, CLEARED_AT, clearAsk, clearLearnedFor, clearMessage, clearRequest, clearsAll, clearStatus,
   clearToDo, DARK_THEME, DISABLED, ENABLED, FOLLOW_DARK, FOLLOWING_SYSTEM, FUZZY, fuzzyToggled, Getter, HANDWRITING_OPEN, HAPTIC, LIGHT_THEME,
   NORMAL_THEME, PHRASES_GEN, PrefsFiles, DataFiles, SeenFiles, Settings, SettingsStore, KEY_DRAWING, LONG_PRESS_DELAY, SPACE_MOVES, SWIPE_DOWN, SWIPE_LEFT, SWIPE_LEFT_AT, SWIPE_UP, SWIPE_WAYS, SOUND, ThemeChoice, fuzzyOf, settingsAfter,
-  USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
+  READING_LAST, USE_HABITS, Writer, KEY_SWIPES, MOST_KEY_SWIPES, SCROLL_LISTS, TOOLBAR_BUTTONS, SPACE_LONG_PRESS, DOUBLE_SPACE, VOICE_END_MARK, VOICE_PAUSE,
   VOICE_UNIT_SYMBOLS, VOICE_WRITING, VOICE_WRITING_GEN, VOICE_SENSITIVITY, VOICE_MARKS_AS_SPACES
 } from '../main/ets/common/Settings';
 import { feedbackOn, keptUnlessNone } from '../main/ets/ime/KeyFeedback';
@@ -193,12 +193,15 @@ function unseen(): SeenFiles {
 export default function settingsTest() {
   describe('Settings', () => {
     it('the_bars_word_hint_and_habits_are_the_keyboards_picks_over_the_apps', 0, () => {
-      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS]));
+      expect(JSON.stringify(BAR_KEYS)).assertEqual(JSON.stringify([storedAs(ENGLISH_SUGGEST), USE_HABITS, storedAs(CANDIDATE_READING)]));
       const app = new Map<string, preferences.ValueType>([[USE_HABITS, true]]);
-      const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false], [KEYBOARDS_SEEN, 0]]);
+      const ime = new Map<string, preferences.ValueType>([[storedAs(ENGLISH_SUGGEST), 'False'], [USE_HABITS, false],
+        [storedAs(CANDIDATE_READING), 'Zhuyin'], [READING_LAST, 'Pinyin'], [KEYBOARDS_SEEN, 0]]);
       const s = Settings.from((k: string, f: preferences.ValueType) => app.get(k) ?? f, (k: string, f: preferences.ValueType) => ime.get(k) ?? f);
       expect(optionIn(s.options, ENGLISH_SUGGEST)).assertEqual('False');
       expect(s.useHabits).assertFalse();
+      expect(optionIn(s.options, CANDIDATE_READING)).assertEqual('Zhuyin');
+      expect(s.readingLast).assertEqual('Pinyin');
     });
     it('the_column_menus_scroll_lists_is_the_keyboards_pick_while_it_stands', 0, () => {
       const app = new Map<string, preferences.ValueType>([[SCROLL_LISTS, 'app']]);
@@ -625,6 +628,22 @@ export default function settingsTest() {
       await app.put(CLEAR_DONE, 'r1').catch(() => refused++);
       await ime.put(FUZZY, '[]').catch(() => refused++);
       expect(refused).assertEqual(2);
+      done();
+    });
+
+    it('a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one', 0, async (done: Function) => {
+      const disk = new Disk();
+      const appSide = new Process(disk);
+      const imeSide = new Process(disk);
+      appSide.instant = true;
+      imeSide.instant = true;
+      const app = new SettingsStore(appSide, Writer.APP, appSide, unseen());
+      const ime = new SettingsStore(imeSide, Writer.KEYBOARD, imeSide, unseen());
+      ime.read();
+      await ime.put(TOOLBAR_BUTTONS, 'undo,|,hide,|,clipboard');
+      expect(app.read().toolbar).assertEqual('undo,|,hide,|,clipboard');
+      await app.put(TOOLBAR_BUTTONS, 'undo,|,hide');
+      expect(ime.read().toolbar).assertEqual('undo,|,hide');
       done();
     });
 

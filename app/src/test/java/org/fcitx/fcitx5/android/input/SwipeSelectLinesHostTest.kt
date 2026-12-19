@@ -173,6 +173,93 @@ class SwipeSelectLinesHostTest {
     }
 
 
+    // ⌫'s swipe takes 滑选's lines: up from its start, the end where it began, deleted at the lift; down never past the
+    // cursor, which would delete what follows it; a single-line field takes no line
+    @Test
+    @Uat("KB-395")
+    fun backspaceSwipeSelectsUpALineAndDeletesItNeverPastTheCursor() {
+        start()
+        fun swipe(multi: Boolean, dy: Float, moved: String, left: String) = {
+            val type = InputType.TYPE_CLASS_TEXT or if (multi) InputType.TYPE_TEXT_FLAG_MULTI_LINE else 0
+            h.start(type) {
+                it.setText(if (multi) "one\ntwo\nthree" else "one two three")
+                it.setSelection(11)
+            }
+            host.synced()
+            val back = h.keyNamed("backspace")
+            val finger = h.finger(back, h.at(back))
+            val dx = backspaceOneLeft(finger, back)
+            finger.move(h.at(back, dx = dx, dy = dy, ms = 16))
+            host.until("the line's") { selected() == moved }
+            finger.up(h.at(back, dx = dx, dy = dy))
+            host.synced()
+            h.after(400)
+            assertEquals("lifted", left, "${h.field.text}@${selected()}")
+        }
+        assertRows(
+            "up a line: from there to the cursor deleted" to swipe(multi = true, dy = -30f, moved = "11..6", left = "one\ntwee@6..6"),
+            "down past the cursor: nothing selected nor deleted" to
+                swipe(multi = true, dy = 30f, moved = "11..11", left = "one\ntwo\nthree@11..11"),
+            "a single-line field: no line" to swipe(multi = false, dy = -30f, moved = "10..11", left = "one two thee@10..10"),
+        )
+    }
+
+    // ⌫'s finger down at the field's cursor 11 and moved left till a character is selected: its dx
+    private fun backspaceOneLeft(finger: KeyboardHarness.Finger, back: ShownKey): Float {
+        val dx = generateSequence(-2f) { it - 2f }.take(30).first {
+            finger.move(h.at(back, dx = it, ms = 16))
+            h.idle()
+            selected() != "11..11"
+        }
+        assertEquals("a character left", "10..11", selected())
+        return dx
+    }
+
+    // its delete waits for a line the editor never reports; the field restarted meanwhile is another's text
+    @Test
+    fun backspaceSwipesDeleteNeverReachesAFieldRestartedMeanwhile() {
+        start()
+        fun field(text: String, at: Int) = h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE) {
+            it.setText(text)
+            it.setSelection(at)
+            it.setOnKeyListener { _, code, _ -> code == KeyEvent.KEYCODE_DPAD_UP }
+        }
+        field("one\ntwo\nthree", 11)
+        host.synced()
+        val back = h.keyNamed("backspace")
+        val finger = h.finger(back, h.at(back))
+        val dx = backspaceOneLeft(finger, back)
+        finger.move(h.at(back, dx = dx, dy = -30f, ms = 16))
+        finger.up(h.at(back, dx = dx, dy = -30f))
+        field("hello world", 11)
+        h.field.setSelection(6, 11)
+        host.synced()
+        h.after(400)
+        h.idle()
+        assertEquals("hello world", h.field.text.toString())
+    }
+
+    // another key's 滑选 lifting while ⌫'s swipe goes on leaves that going
+    @Test
+    fun backspaceSwipeGoesOnThroughA滑选sLift() {
+        start()
+        h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE) {
+            it.setText("one\ntwo\nthree")
+            it.setSelection(11)
+        }
+        host.synced()
+        val back = h.keyNamed("backspace")
+        val finger = h.finger(back, h.at(back))
+        val dx = backspaceOneLeft(finger, back)
+        val board = KeyboardHarness.all(h.keyboard).filterIsInstance<BaseKeyboard>().first { h.shown(it) }
+        board.keyActionListener!!.onKeyAction(KeyAction.EndSwipeSelectAction, KeyActionListener.Source.Keyboard)
+        finger.move(h.at(back, dx = dx - 10f, ms = 16))
+        host.until("a second character") { selected() == "9..11" }
+        finger.up(h.at(back, dx = dx - 10f))
+        host.synced()
+        assertEquals("one\ntwo\ntee", h.field.text.toString())
+    }
+
     // nothing reported: 300 ms on, the steps go on from where the end was
     @Test
     fun swipeSelectLineIgnoredGivesTheStepsBackAfterTheWait() {

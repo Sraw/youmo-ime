@@ -427,6 +427,8 @@ def py116(d):
     return f"切到「{trad}」：长按「國家」菜单 {menu}；屏蔽后繁體 {after[:4]}，简体 {simp[:4]}"
 
 
+case("PY-42",
+     needs="jvm,iosunit,harmonyunit:HostCasesUatTest.aCharacterTakenIsGoneBackToAndBackspaceTakesThePickBack，iOS harness 的 TypingHarnessTests.testCodeRowTapAndHold，鸿蒙 harness 的 TypingHarness 的 aTapOnAPickGoesBackToItAndBackspaceTakesItBack")(lambda d: None)
 case("PY-120", needs="jvm:EngineCasesUatTest.enterPassedOnToTheAppDropsWhatWasCommittedBefore")(lambda d: None)
 
 

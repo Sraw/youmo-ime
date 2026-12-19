@@ -2,10 +2,11 @@
 // greyed while the pack cannot run, a card saying why. The keyboard reads them at the next field it opens on.
 import { common } from '@kit.AbilityKit';
 import { audio } from '@kit.AudioKit';
+import { fileIo as fs } from '@kit.CoreFileKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { router } from '@kit.ArkUI';
-import { VoiceProbe, voicePackState, voiceStartLine } from 'libyoumo_ohos.so';
+import { VoiceProbe, voicePackState, VoiceSpeed, voiceSpeedStop, voiceStartLine } from 'libyoumo_ohos.so';
 import { HOME_PAGE, VOICE_WRITING_PAGE } from '../common/InputMethods';
 import { askMicrophone, micGranted } from '../common/Microphone';
 import {
@@ -13,11 +14,15 @@ import {
   VOICE_PAUSE, VOICE_SENSITIVITIES, VOICE_SENSITIVITY, Writer
 } from '../common/Settings';
 import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
+import { VOICE_LAST } from '../common/VoiceLast';
+import { SPEED_IN_APP, SPEED_IN_KEYBOARD, speedOf, speedRows, speedSaid, STOPPED_LEFT, STOPPED_TALK } from '../common/VoiceSpeed';
+import { askSpeed, speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const GREY = '#57606A';
 const SILERO = 'voice/silero_vad.ort';
+const SPEED_FIELD = 'voice-speed-field';
 
 interface Titled {
   title: string;
@@ -26,6 +31,14 @@ interface Titled {
 
 // the space's long press as this page offers it: the rest of Android's choices do nothing here
 const HOLD_CHOICES: string[][] = [[HOLD_TALKS, '长按空格说话'], ['None', '长按空格不说话']];
+
+function lastTalk(root: string): string {
+  try {
+    return fs.readTextSync(`${root}/${VOICE_LAST}`);
+  } catch (e) {
+    return '';
+  }
+}
 
 @Entry
 @ComponentV2
@@ -37,10 +50,21 @@ struct VoiceSettingsPage {
   // why the pack cannot run, empty when it can
   @Local card: string = '';
   @Local granted: boolean = false;
+  // the keyboard's last talk in numbers (VoiceLast), empty before one
+  @Local lastTalk: string = '';
   // 试一试: listening while on; the level and, per sensitivity, whether it heard speech since it began
   @Local probing: boolean = false;
   @Local probeLevel: number = 0;
   @Local probeHeard: boolean[] = [false, false, false];
+  // 测速: what it is doing, empty while not on; the App's and the keyboard's answers so far, and why it stopped short
+  @Local speeding: string = '';
+  @Local speedApp: VoiceSpeed[] = [];
+  @Local speedKeyboard: VoiceSpeed[] = [];
+  @Local speedStopped: string = '';
+  // the field's talk may still be to type into it: there until it is left
+  @Local speedFieldKept: boolean = false;
+  private speedFieldFocused: boolean = false;
+  private speedRun: number = 0;
   private capturer: audio.AudioCapturer | undefined = undefined;
   private probeRun: number = 0;
   private probe?: VoiceProbe;
@@ -56,14 +80,95 @@ struct VoiceSettingsPage {
     this.load();
   }
 
+  // the App in the background too
   onPageHide(): void {
     this.stopProbe();
+    this.leaveSpeed();
   }
 
   aboutToDisappear(): void {
     this.stopProbe();
+    this.leaveSpeed();
     this.probe?.close();
     this.probe = undefined;
+  }
+
+  private leaveSpeed(): void {
+    if (this.speeding.length > 0) {
+      this.speedRun++;
+      this.speeding = '';
+      this.speedStopped = STOPPED_LEFT;
+      voiceSpeedStop();
+      askSpeed('');
+    }
+  }
+
+  // the same work here and then in the keyboard, which is brought up for it
+  private async startSpeed(): Promise<void> {
+    const store = this.store;
+    if (this.speeding.length > 0 || store === undefined || !store.shared) {
+      return;
+    }
+    const run = ++this.speedRun;
+    const gone = (): boolean => run !== this.speedRun;
+    const root = store.dataFiles.path('.');
+    this.stopProbe();
+    this.speedApp = [];
+    this.speedKeyboard = [];
+    this.speedStopped = '';
+    this.speedFieldKept = false;
+    this.speeding = SPEED_IN_APP;
+    // a talk just over leaves its models in the keyboard: two sets in memory would slow both
+    askSpeed('');
+    const focus = this.getUIContext().getFocusController();
+    try {
+      await speedHere(this.context().resourceManager, root, () => !gone(), (done: VoiceSpeed[]) => {
+        this.speedApp = done;
+      });
+      if (gone()) {
+        return;
+      }
+      this.speeding = SPEED_IN_KEYBOARD;
+      // the field is drawn with the next frame
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 300);
+      });
+      focus.requestFocus(SPEED_FIELD);
+      const stopped = await speedOfKeyboard(root, `${Date.now()}`, gone, (said: string, done: VoiceSpeed[]) => {
+        this.speeding = said;
+        // assigned only when changed: each assignment renders the rows again
+        if (done.length !== this.speedKeyboard.length) {
+          this.speedKeyboard = done;
+        }
+      });
+      if (!gone()) {
+        this.speedStopped = stopped;
+      }
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'voice speed: %{public}s', (e as Error).message);
+      if (!gone()) {
+        this.speedStopped = `App 里没测成：${(e as Error).message}`;
+      }
+    }
+    if (!gone()) {
+      this.speedFieldKept = this.speedStopped === STOPPED_TALK && this.speedFieldFocused;
+      if (!this.speedFieldKept) {
+        focus.clearFocus();
+      }
+      this.speeding = '';
+      askSpeed('');
+    }
+  }
+
+  private speedSummary(): string {
+    if (this.speeding.length > 0) {
+      return this.speeding;
+    }
+    if (this.speedStopped.length > 0) {
+      return this.speedStopped;
+    }
+    return this.speedKeyboard.length > 0 ? '测完了：把「上次识别」和下面的表截在一张图里发给我们' :
+      '语音慢时用：同一段录音在 App 和键盘里各识别几遍，一般 1 分钟，慢的手机最多 3 分钟';
   }
 
   private async startProbe(): Promise<void> {
@@ -168,6 +273,7 @@ struct VoiceSettingsPage {
       this.card = this.packLine;
       return;
     }
+    this.lastTalk = lastTalk(store.dataFiles.path('.'));
     try {
       const p = voicePackState(store.dataFiles.path('.'));
       this.packLine = p.line;
@@ -236,6 +342,54 @@ struct VoiceSettingsPage {
         .onClick(() => this.home())
         .id('voice-engine')
         Row() {
+          this.titled({
+            title: '上次识别',
+            summary: this.lastTalk.length > 0 ? this.lastTalk : '还没在键盘上说过话；说一次再回来看（语音慢时把这几行截图给我们）'
+          })
+        }
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .onClick(() => this.load())
+        .id('voice-last')
+        Column({ space: 6 }) {
+          Row({ space: 12 }) {
+            this.titled({ title: '测速', summary: this.speedSummary() })
+            Button('开始').enabled(this.speeding.length === 0).onClick(() => this.startSpeed()).id('voice-speed')
+          }
+          .width('100%')
+          if (this.speedApp.length > 0) {
+            ForEach(speedRows(this.speedApp, this.speedKeyboard), (row: string[], r: number) => {
+              Row() {
+                ForEach(row, (cell: string, i: number) => {
+                  Text(cell).fontSize(12).maxLines(1).layoutWeight(i === 0 ? 6 : 2)
+                    .textAlign(i === 0 ? TextAlign.Start : TextAlign.End)
+                    .fontColor($r(r === 0 ? 'sys.color.font_secondary' : 'sys.color.font_primary'))
+                }, (cell: string, i: number) => `${i}-${cell}`)
+              }
+              .width('100%')
+            }, (row: string[]) => row.join('|'))
+            ForEach([speedOf(this.speedApp), speedSaid('App', this.speedApp), speedSaid('键盘', this.speedKeyboard)]
+              .filter((said: string) => said.length > 0), (said: string) => {
+              Text(said).fontSize(12).fontColor($r('sys.color.font_secondary'))
+            }, (said: string) => said)
+          }
+          if ((this.speeding.length > 0 || this.speedFieldKept) && this.speedApp.length > 0) {
+            TextInput({ placeholder: this.speeding.length > 0 ? '键盘要开着才能测' : '' }).fontSize(13).height(36)
+              .id(SPEED_FIELD).onFocus(() => {
+                this.speedFieldFocused = true;
+              }).onBlur(() => {
+                this.speedFieldFocused = false;
+                this.speedFieldKept = false;
+              })
+          }
+        }
+        .alignItems(HorizontalAlign.Start)
+        .width('100%')
+        .padding({ top: 10, bottom: 10 })
+        .enabled(this.card.length === 0)
+        .opacity(this.card.length === 0 ? 1 : 0.4)
+        .id('voice-speed-row')
+        Row() {
           this.titled({ title: '允许使用麦克风', summary: this.granted ? '已允许' : '键盘里的语音输入要用；只在 App 里能允许' })
         }
         .width('100%')
@@ -284,6 +438,8 @@ struct VoiceSettingsPage {
           Row({ space: 12 }) {
             this.titled({ title: '试一试灵敏度', summary: this.probing ? '像平常一样对着手机说一句（小声也行）' : '对着手机说一句，看每一档能不能听到' })
             Button(this.probing ? '停止' : '开始')
+              // the microphone and silero beside 测速 would be in its numbers
+              .enabled(this.speeding.length === 0)
               .onClick(() => this.probing ? this.stopProbe() : this.startProbe())
               .id('voice-sensitivity-test')
           }

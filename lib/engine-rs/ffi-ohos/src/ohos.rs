@@ -47,6 +47,16 @@ const LOG_APP: c_int = 0;
 
 // the class is public; the message private, since an engine's message can quote what was typed
 pub(crate) fn hilog(level: Level, class: &str, message: &str) {
+    print(level, class, message, c"%{public}s: %{private}s");
+}
+
+/// A line of numbers alone (a talk's timings, the cores it ran on): public, so a phone's log shows it, as Android's
+/// `voice talk:` is in every build's.
+pub(crate) fn hilog_numbers(class: &str, message: &str) {
+    print(Level::Info, class, message, c"%{public}s: %{public}s");
+}
+
+fn print(level: Level, class: &str, message: &str, format: &std::ffi::CStr) {
     let level = match level {
         Level::Debug => 3,
         Level::Info => 4,
@@ -55,17 +65,9 @@ pub(crate) fn hilog(level: Level, class: &str, message: &str) {
     };
     let text = |s: &str| CString::new(s.replace('\0', " ")).unwrap_or_default();
     let (class, message) = (text(class), text(message));
-    // SAFETY: NUL-terminated strings that outlive the call, two `%s` for two of them
+    // SAFETY: NUL-terminated strings that outlive the call, [format]'s two `%s` for two of them
     unsafe {
-        OH_LOG_Print(
-            LOG_APP,
-            level,
-            DOMAIN,
-            c"youmo".as_ptr(),
-            c"%{public}s: %{private}s".as_ptr(),
-            class.as_ptr(),
-            message.as_ptr(),
-        );
+        OH_LOG_Print(LOG_APP, level, DOMAIN, c"youmo".as_ptr(), format.as_ptr(), class.as_ptr(), message.as_ptr());
     }
 }
 
@@ -381,6 +383,12 @@ impl Engine {
         self.typist.pick(index, &text, learning).map(Into::into).map_err(failed)
     }
 
+    /// A tap on the code row, before its code point [at].
+    #[napi(catch_unwind)]
+    pub fn move_cursor(&mut self, at: i32) -> Result<KeyReply> {
+        self.typist.move_cursor(at).map(Into::into).map_err(failed)
+    }
+
     /// 联想's words put away, what the engine knows of the text kept.
     #[napi(catch_unwind)]
     pub fn drop_predictions(&mut self) -> Result<KeyReply> {
@@ -504,6 +512,18 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn candidates(&self, from: i32, count: i32) -> Result<Vec<String>> {
         self.typist.candidates(from, count).map_err(failed)
+    }
+
+    /// The folders 快速输入's open list can be viewed by ('' 未分类); none where its entries are all in one.
+    #[napi(catch_unwind)]
+    pub fn quick_list_folders(&self) -> Result<Vec<String>> {
+        self.typist.quick_list_folders().map_err(failed)
+    }
+
+    /// The candidates of the whole list of [folder]'s entries, ＋添加 last.
+    #[napi(catch_unwind)]
+    pub fn quick_list_rows(&self, folder: String) -> Result<Vec<i32>> {
+        self.typist.quick_list_rows(&folder).map_err(failed)
     }
 
     /// [candidates] with their readings, as [KeyReply]'s.
@@ -1186,8 +1206,8 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn line_from(&mut self) -> Option<Vec<FieldEdit>> {
-        self.inner.line_from()
+    pub fn line_from(&mut self, down: bool) -> Option<Vec<FieldEdit>> {
+        self.inner.line_from(down)
     }
 
     #[napi(catch_unwind)]

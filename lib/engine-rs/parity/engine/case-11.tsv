@@ -67,11 +67,11 @@ c	亶	亵	亸	亹	亴	亷	亰丌
 @uptime	4619
 e	engine-pinyin	0	103	1
 =		xiang	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亹	亷	亰丑	亶乂	亶	亰
+c	亸	亹	亷	亰丑	亶乂	亶	亵
 @uptime	5037
 e	engine-pinyin	0	101	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亶
+c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亹
 ?card	engine-pinyin	1	*	0
 Q	Word	xian ge
 K	xian ge		亶乀，读音 xian ge
@@ -289,30 +289,30 @@ e	engine-pinyin	0	105	0
 c	乲	乭i	买i	乮i	乯i	乭	买
 e	engine-pinyin	0	120	0
 =		ni x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亸	乲亶	乲亳	乲亹	乲亰	乭	买
+c	乲亸	乲亶	乲亳	乲亹	乲亰	乲	乭
 e	engine-pinyin	0	105	0
 =		ni xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亰	乲亸	乲亳	乲亶	乲亱	乭	买
+c	乲亰	乲亸	乲亳	乲亶	乲亱	乲	乭
 e	engine-pinyin	0	97	0
 =		ni xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亸	乲亶	乲亳丄	乲亹	乲亵	乭	买
+c	乲亸	乲亶	乲亳丄	乲亹	乲亵	乲	乭
 e	engine-pinyin	0	110	0
 =		ni xian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亶	乲亵	乲亸	乲亹	乲亴	乭	买
+c	乲亶	乲亵	乲亸	乲亹	乲亴	乲	乭
 @uptime	14520
 e	engine-pinyin	0	120	0
 =		ni xian x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亶亸	乲亶亶	乲亶亳	乲亵亸	乲亵亷	乭	买
+c	乲亶亸	乲亶亶	乲亶亳	乲亵亸	乲亵亷	乲	乭
 @uptime	15367
 e	engine-pinyin	0	105	0
 =		ni xian xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亶亰	乲亶亸	乲亶亳	乲亶亶	乲亶亱	乭	买
+c	乲亶亰	乲亶亸	乲亶亳	乲亶亶	乲亶亱	乲	乭
 e	engine-pinyin	0	97	0
 =		ni xian xia	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亶亸	乲亶亶	乲亶亳丄	乲亵亸	乲亵亷	乭	买
+c	乲亶亸	乲亶亶	乲亶亳丄	乲亵亸	乲亵亷	乲	乭
 e	engine-pinyin	0	110	0
 =		ni xian xian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亶亶	乲亵亶	乲亶亵	乲亶亸	乲亵亵	乭	买
+c	乲亶亶	乲亵亶	乲亶亵	乲亶亸	乲亵亵	乲	乭
 ?card	engine-pinyin	1	+	0
 Q	Word	ni xian xian
 K	ni xian xian		乲亵亶，读音 ni xian xian
@@ -324,10 +324,10 @@ Q
 @uptime	15703
 e	engine-pinyin	5	0	1
 =		ni xian xian	1	1	0	1	0	11	7	1		0	0	-1	0	0	-1	0	0
-c	乮	乲	乯	乬
+c	买	乮	乯	乬
 e	engine-pinyin	4	0	1
 =		ni xian xian	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	乲亶亶	乲亵亶	乲亶亵	乲亶亸	乲亵亵	乭	买
+c	乲亶亶	乲亵亶	乲亶亵	乲亶亸	乲亵亵	乲	乭
 @uptime	15959
 e	engine-pinyin	6	3	1
 =	乲亶亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -349,10 +349,10 @@ c	亶	亸	亵	亹	亴	亷	亰丌
 @uptime	17143
 e	engine-pinyin	0	103	1
 =		xiang	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亸	亹	亷	亶乂	亰丑	亶	亰
+c	亸	亹	亷	亶乂	亰丑	亶	亵
 e	engine-pinyin	0	101	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亶
+c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亹
 ?card	engine-pinyin	4	不	0
 Q	-
 @uptime	18022
@@ -550,34 +550,34 @@ c	亸	亶丿	亹	亷	亰丑	亶乂	亶
 @uptime	32832
 e	engine-pinyin	0	106	1
 =		xiang j	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓	亸乑	亹乓	亸乗	亹乑	亸	亶
+c	亸乓	亸乑	亹乓	亸乗	亹乑	亸	亶丿
 e	engine-pinyin	0	105	1
 =		xiang ji	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓	亸乑	亹乓	亹乑	亸乎	亸	亶
+c	亸乓	亸乑	亹乓	亹乑	亸乎	亸	亶丿
 e	engine-pinyin	0	97	1
 =		xiang jia	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乎	亸乌	亸乓	亸乑	亹乎	亸	亶
+c	亸乎	亸乌	亸乓	亸乑	亹乎	亸	亶丿
 @uptime	33285
 e	engine-pinyin	0	110	1
 =		xiang jian	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓	亸乑	亹乓	亹乑	亷乓	亸	亶
+c	亸乓	亸乑	亹乓	亹乑	亷乓	亸	亶丿
 e	engine-pinyin	0	103	1
 =		xiang jian g	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓乂	亸乓丿	亸乑乂	亸乓乀	亸乑丿	亸	亶
+c	亸乓乂	亸乓丿	亸乑乂	亸乓乀	亸乑丿	亸	亶丿
 e	engine-pinyin	0	120	1
 =		xiang jian g x	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓乀亸	亸乕亸	亸乓丿亸	亸乓乀亶	亸乕亶	亸	亶
+c	亸乓乀亸	亸乕亸	亸乓丿亸	亸乓乀亶	亸乕亶	亸	亶丿
 @uptime	33860
 e	engine-pinyin	0	105	1
 =		xiang jian g xi	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓乀亰	亸乓丿亲	亸乕亰	亸乓丿亰	亸乓乀亸	亸	亶
+c	亸乓乀亰	亸乓丿亲	亸乕亰	亸乓丿亰	亸乓乀亸	亸	亶丿
 @uptime	34522
 e	engine-pinyin	0	100	1
 =		xiang jian g xi d	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓乀亲两	亸乕亲两	亸乓丿亲两	亸乑乀亲两	亸乑丿亲两	亸	亶
+c	亸乓乀亲两	亸乕亲两	亸乓丿亲两	亸乑乀亲两	亸乑丿亲两	亸	亶丿
 e	engine-pinyin	0	97	1
 =		xiang jian g xi da	0	0	1	1	0	18	0	1		0	0	-1	0	0	-1	0	0
-c	亸乓乀亲两	亸乕亲两	亸乓丿亲两	亸乑乀亲两	亸乑丿亲两	亸	亶
+c	亸乓乀亲两	亸乕亲两	亸乓丿亲两	亸乑乀亲两	亸乑丿亲两	亸	亶丿
 ?card	engine-pinyin	4	+	1
 Q	Word	xiang jian ge xi da
 K	xiang jian ge xi da		亸乑丿亲两，读音 xiang jian ge xi da
@@ -789,7 +789,7 @@ c	亸	亶丿	亹	亷	亰丑	亶乂	亶
 @uptime	51551
 e	engine-pinyin	0	101	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亶
+c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亹
 ?card	engine-pinyin	1	+	1
 Q	Word	xian ge
 K	xian ge		亶乀，读音 xian ge
@@ -797,10 +797,10 @@ k	亶	xian		-	-	xian:?	亶，xian
 k	乀	ge		-	-	ge:?	乀，ge
 e	engine-pinyin	5	0	1
 =		xian ge	1	1	1	1	0	17	7	1		0	0	-1	0	0	-1	0	0
-c	亹	亰	亵	亳	亱	亷	亴
+c	亷	亶	亵	亴	亰丌	亰	亳
 e	engine-pinyin	4	0	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亶
+c	亶丿	亶乀	亸丼	亵丿	亵乀	亸	亹
 e	engine-pinyin	6	1	1
 =	亶乀		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	117	1
@@ -1264,88 +1264,88 @@ r	lüe
 r	lüe
 e	engine-pinyin	0	115	1
 =		lve ni s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	习	乡乲
+c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	乡乲	习
 r	lüe	ni	shang
 r	lüe	ni	shi
 r	lüe	ni	shi
 r	lüe	ni	shang
 r	lüe	ni	shi
-r	lüe
 r	lüe	ni
+r	lüe
 e	engine-pinyin	0	104	1
 =		lve ni sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	习	乡乲
+c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	乡乲	习
 r	lüe	ni	shang
 r	lüe	ni	shi
 r	lüe	ni	shi
 r	lüe	ni	shang
 r	lüe	ni	shi
-r	lüe
 r	lüe	ni
+r	lüe
 @uptime	62241
 e	engine-pinyin	0	97	1
 =		lve ni sha	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
-r	lüe
 r	lüe	ni
+r	lüe
 @uptime	62372
 e	engine-pinyin	0	110	1
 =		lve ni shan	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
-r	lüe
 r	lüe	ni
+r	lüe
 @uptime	62461
 e	engine-pinyin	0	103	1
 =		lve ni shang	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
 r	lüe	ni	shang
-r	lüe
 r	lüe	ni
+r	lüe
 e	engine-pinyin	0	121	1
 =		lve ni shang y	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲丅丑	乡乲亃丑	乡乲亅丑	乡乲亄丑	乡乲丅亽	习	乡乲
+c	乡乲丅丑	乡乲亃丑	乡乲亅丑	乡乲亄丑	乡乲丅亽	乡乲	习
 r	lüe	ni	shang	yi
 r	lüe	ni	shang	yi
 r	lüe	ni	shang	yi
 r	lüe	ni	shang	yi
 r	lüe	ni	shang	you
-r	lüe
 r	lüe	ni
+r	lüe
 e	engine-pinyin	0	111	1
 =		lve ni shang yo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲丅亽	乡乲亃亽	乡乲亅亽	乡乲亄亽	乡乲丅丆	习	乡乲
+c	乡乲丅亽	乡乲亃亽	乡乲亅亽	乡乲亄亽	乡乲丅丆	乡乲	习
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
-r	lüe
 r	lüe	ni
+r	lüe
 @uptime	63179
 e	engine-pinyin	0	117	1
 =		lve ni shang you	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲丈亽	习	乡乲
+c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲丈亽	乡乲	习
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
 r	lüe	ni	shang	you
-r	lüe
 r	lüe	ni
+r	lüe
 ?card	engine-pinyin	2	不	0
 Q	-
 ?charcard	东	ge?
@@ -3020,7 +3020,7 @@ r
 r
 e	engine-pinyin	0	97	1
 =		ai a	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丅一	丅丑	丅丅	丅下	丅丏	一	丅
+c	丅一	丅丑	丅丅	丅下	丅丏	丅	万
 r
 r
 r
@@ -3030,7 +3030,7 @@ r
 r
 e	engine-pinyin	0	108	1
 =		ai a l	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丅一世	丅一丒	丅丅世	丅一乛	丅一习	一	丅
+c	丅一世	丅一丒	丅丅世	丅一乛	丅一习	丅	万
 r
 r
 r
@@ -3041,7 +3041,7 @@ r
 @uptime	102926
 e	engine-pinyin	0	101	1
 =		ai a le	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	丅一世	丅一丒	丅丅世	丅丑世	丅丅丒	一	丅
+c	丅一世	丅一丒	丅丅世	丅丑世	丅丅丒	丅	万
 r
 r
 r
@@ -3994,7 +3994,7 @@ r
 r
 e	engine-pinyin	0	101	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亵丿	亵乀	亸丼	亸	亶
+c	亶丿	亶乀	亵丿	亵乀	亸丼	亸	亹
 r
 r
 r
@@ -4083,7 +4083,7 @@ r
 r
 e	engine-pinyin	0	115	1
 =		lve ni s	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	习	乡乲
+c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	乡乲	习
 r
 r
 r
@@ -4094,7 +4094,7 @@ r
 @uptime	130052
 e	engine-pinyin	0	104	1
 =		lve ni sh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	习	乡乲
+c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	乡乲	习
 r
 r
 r
@@ -4105,7 +4105,7 @@ r
 @uptime	130597
 e	engine-pinyin	0	97	1
 =		lve ni sha	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 r
 r
 r
@@ -4115,7 +4115,7 @@ r
 r
 e	engine-pinyin	0	110	1
 =		lve ni shan	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 r
 r
 r
@@ -4126,7 +4126,7 @@ r
 @uptime	130909
 e	engine-pinyin	0	103	1
 =		lve ni shang	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 r
 r
 r
@@ -4136,7 +4136,7 @@ r
 r
 e	engine-pinyin	0	121	1
 =		lve ni shang y	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃丑	乡乲丅丑	乡乲亃亽	乡乲亅丑	乡乲亄丑	习	乡乲
+c	乡乲亃丑	乡乲丅丑	乡乲亃亽	乡乲亅丑	乡乲亄丑	乡乲	习
 r
 r
 r
@@ -4146,7 +4146,7 @@ r
 r
 e	engine-pinyin	0	111	1
 =		lve ni shang yo	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲亃丆	习	乡乲
+c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲亃丆	乡乲	习
 r
 r
 r
@@ -4157,7 +4157,7 @@ r
 @uptime	131322
 e	engine-pinyin	0	117	1
 =		lve ni shang you	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲亃丆	习	乡乲
+c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲亃丆	乡乲	习
 r
 r
 r
@@ -4285,7 +4285,7 @@ r
 r
 e	engine-pinyin	0	101	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亵丿	亵乀	亸丼	亸	亶
+c	亶丿	亶乀	亵丿	亵乀	亸丼	亸	亹
 r
 r
 r
@@ -4356,7 +4356,7 @@ r
 @uptime	134333
 e	engine-pinyin	0	101	1
 =		xian ge	0	0	1	1	0	17	0	1		0	0	-1	0	0	-1	0	0
-c	亶丿	亶乀	亵丿	亵乀	亸丼	亸	亶
+c	亶丿	亶乀	亵丿	亵乀	亸丼	亸	亹
 r
 r
 r
@@ -4657,26 +4657,26 @@ c	下	丼	丌	𠜎	丽	仇	丸
 y	ㄢ	ㄦ	ㄓ	ㄗ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄓㄤ	0	0	1	1	0	27	0	1		7	0	-1	0	0	-1	0	0
-c	丐	仅	𠜎丐	仄	丼于	下	丼
+c	丐	仅	𠜎丐	仄	丼于	仇	仃
 y	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
 @uptime	142943
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄦ ㄕㄤ	0	0	1	1	0	25	0	1		8	0	-1	0	0	-1	0	0
-c	丼亃	丼丅	丌亃	丐于	下亃	下	丼
+c	丼亃	丼丅	丌亃	丐于	下亃	𠜎亄	丐
 y	ㄦ	ㄓㄨㄤ	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄓ	ㄗ
 e	engine-pinyin#zhuyin9	0	984151	1
 =		ㄦ ㄕㄤ ㄡ	0	0	1	1	0	25	0	1		8	0	-1	0	0	-1	0	0
-c	丼丅乸	丐丏亷	丼亃乸	丌亃乸	丌丅乸	下	丼
+c	丼丅乸	丐丏亷	丼亃乸	丌亃乸	丌丅乸	𠜎亄	丐
 y	ㄦ	ㄓㄨㄤ	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄓ	ㄗ
 @uptime	143363
 e	engine-pinyin#zhuyin9	0	984149	1
 =		ㄓㄤ ㄤ ㄒㄧ	0	0	1	1	0	25	0	1		9	0	-1	0	0	-1	0	0
-c	丐丏亷	丼亃亰	丼丅亰	丌亃亰	丐于亰	下	丼
+c	丐丏亷	丼亃亰	丼丅亰	丌亃亰	丐于亰	𠜎亄	丐
 y	ㄓㄤ	ㄓㄨㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄦ	ㄓ	ㄗ
 @uptime	143928
 e	engine-pinyin#zhuyin9	0	984146	1
 =		ㄦ ㄕㄤ ㄒㄧㄢ	0	0	1	1	0	25	0	1		10	0	-1	0	0	-1	0	0
-c	丼丅亶	丼亃亶	丌亃亶	丌丅亶	丐二亶	下	丼
+c	丼丅亶	丼亃亶	丌亃亶	丌丅亶	丐二亶	𠜎亄	丐
 y	ㄦ	ㄓㄨㄤ	ㄓㄤ	ㄗㄤ	ㄓㄨ	ㄗㄨ	ㄢ	ㄓ	ㄗ
 ?card	engine-pinyin#zhuyin9	0	+	0
 Q	Word	
@@ -4694,25 +4694,25 @@ y	ㄧ	ㄣ	ㄔ	ㄘ
 @uptime	145004
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄔㄨ	0	0	1	1	0	16	0	1		13	0	-1	0	0	-1	0	0
-c	丢	专	丑丑	丑于	丞	丑	人
+c	丢	专	丑丑	丑于	丞	业	丝
 y	ㄔㄨ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 @uptime	145890
 e	engine-pinyin#zhuyin9	0	984148	1
 =		ㄔㄨ ㄑ	0	0	1	1	0	19	0	1		14	0	-1	0	0	-1	0	0
-c	丢乼	专乼	业乼	丑一乼	丑二乼	丑	丢
+c	丢乼	专乼	业乼	丑一乼	丑二乼	丢	业
 y	ㄔㄨ	ㄔㄨㄟ	ㄘㄨㄟ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 e	engine-pinyin#zhuyin9	0	984154	1
 =		ㄔㄤ ㄑㄩ	0	0	1	1	0	19	0	1		15	0	-1	0	0	-1	0	0
-c	业乼	丢乼	丑于乼	专乼	丑一乼	丑	丢
+c	业乼	丢乼	丑于乼	专乼	丑一乼	丢	业
 y	ㄔㄤ	ㄔㄨㄟ	ㄘㄨㄟ	ㄔㄨ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 e	engine-pinyin#zhuyin9	0	984151	1
 =		ㄔㄤ ㄑㄩ ㄡ	0	0	1	1	0	20	0	1		15	0	-1	0	0	-1	0	0
-c	业乼乸	业乼亰	丢乼乸	业乼乷	丑于乼乸	丑	丢
+c	业乼乸	业乼亰	丢乼乸	业乼乷	丑于乼乸	专乼乸	丢
 y	ㄔㄤ	ㄔㄨㄟ	ㄘㄨㄟ	ㄔㄨ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 @uptime	146376
 e	engine-pinyin#zhuyin9	0	984149	1
 =		ㄔㄤ ㄑㄩ ㄒㄧ	0	0	1	1	0	19	0	1		15	0	-1	0	0	-1	0	0
-c	业乼亰	丢乼亰	丑于乼亰	专乼亰	丑一乼亰	丑	丢
+c	业乼亰	丢乼亰	丑于乼亰	专乼亰	丑一乼亰	丢	业
 y	ㄔㄤ	ㄔㄨㄟ	ㄘㄨㄟ	ㄔㄨ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 ?card	engine-pinyin#zhuyin9	3	*	0
 Q	Word	
@@ -4732,7 +4732,7 @@ c	主	下	丼	丌	𠜎	丽	仇
 y	ㄦ	ㄢ	ㄓ	ㄗ
 e	engine-pinyin#zhuyin9	0	984144	1
 =		ㄦ ㄚ	0	0	1	1	0	21	0	1		18	0	-1	0	0	-1	0	0
-c	主一	𠜎丒	主七	丼一	𠜎一	主	𠜎
+c	主一	𠜎丒	主七	丼一	𠜎一	主丯	主
 y	ㄦ	ㄗㄚ	ㄓㄚ	ㄢ	ㄓ	ㄗ
 @uptime	147239
 e	engine-pinyin#zhuyin9	0	984144	1
@@ -4760,31 +4760,31 @@ c	于	丑	😀	😁	二	些	一
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984147	0
 =		ㄨㄛ	0	0	1	1	0	41	0	1		21	0	-1	0	0	-1	0	0
-c	亭	京	🔥	七	一乵	二乵	于
+c	亭	京	🔥	七	一乵	二乵	亪
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984149	0
 =		ㄨㄛ ㄧ	0	0	1	1	0	43	0	1		21	0	-1	0	0	-1	0	0
-c	亭丑	京丑	一乵丑	二乵丑	七丑	于	丑
+c	亭丑	京丑	一乵丑	二乵丑	七丑	亭	京
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984152	0
 =		ㄨㄛ ㄔㄨ	0	0	1	1	0	43	0	1		21	0	-1	0	0	-1	0	0
-c	亭丢	京丢	亭业	京业	七丢	于	丑
+c	亭丢	京丢	亭业	京业	七丢	亭	京
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	148069
 e	engine-pinyin#zhuyin9	0	984150	0
 =		ㄨㄛ ㄧ ㄕ ㄋ	0	0	1	1	0	43	0	1		21	0	-1	0	0	-1	0	0
-c	亭丑予乭	亭丢乴	京丢乴	亭丢乭	京丢乭	于	丑
+c	亭丑予乭	亭丢乴	京丢乴	亭丢乭	京丢乭	亭	京
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	148369
 e	engine-pinyin#zhuyin9	0	984149	0
 =		ㄨㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	43	0	1		21	0	-1	0	0	-1	0	0
-c	亭丢乨	京丢乨	七丢乨	一乵丢乨	亭业乨	于	丑
+c	亭丢乨	京丢乨	七丢乨	一乵丢乨	亭业乨	亭	京
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 ?card	engine-pinyin#zhuyin9	3	不	0
 Q	-
 e	engine-pinyin#zhuyin9	14	1	1
 =		ㄨㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	43	0	1		21	0	1	0	0	-1	0	0
-c	亭丢乨	京丢乨	七丢乨	一乵丢乨	亭业乨	于	丑
+c	亭丢乨	京丢乨	七丢乨	一乵丢乨	亭业乨	亭	京
 y	ㄨㄛ	ㄤ	ㄨ	ㄕ	ㄙ
 @context	engine-pinyin#zhuyin9	on	亍丅争	x	-
 Q	0
@@ -4800,31 +4800,31 @@ y	ㄤ	ㄨ	ㄕ	ㄙ
 @uptime	149109
 e	engine-pinyin#zhuyin9	0	984153	1
 =		ㄕ ㄌㄩㄝ ㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	5	0	0	-1	0	0
-c	一习乵丢乨	二习乵丢乨	丑习乵丢乨	于习乵丢乨	一习乵业乨	于	丑
+c	一习乵丢乨	二习乵丢乨	丑习乵丢乨	于习乵丢乨	一习乵业乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984150	1
 =		ㄕ ㄌㄩㄝ ㄋ ㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	7	0	0	-1	0	0
-c	一习乭乵丢乨	二习乭乵丢乨	丑习乭乵丢乨	于习乭乵丢乨	一习乭乵业乨	于	丑
+c	一习乭乵丢乨	二习乭乵丢乨	丑习乭乵丢乨	于习乭乵丢乨	一习乭乵业乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984149	1
 =		ㄤ ㄌㄩㄝ ㄋㄧ ㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	8	0	0	-1	0	0
-c	丑乡乲乵丢乨	二乡乲乵丢乨	于乡乲乵丢乨	一乡乲乵丢乨	些乡乲乵丢乨	于	丑
+c	丑乡乲乵丢乨	二乡乲乵丢乨	于乡乲乵丢乨	一乡乲乵丢乨	些乡乲乵丢乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄤ ㄌㄩㄝ ㄋㄧ ㄨㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	10	0	0	-1	0	0
-c	丑乡乲享丢乨	二乡乲享丢乨	于乡乲享丢乨	一乡乲享丢乨	丑乡乲享业乨	于	丑
+c	丑乡乲享丢乨	二乡乲享丢乨	于乡乲享丢乨	一乡乲享丢乨	丑乡乲享业乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄤ ㄌㄩㄝ ㄋㄧ ㄕㄨㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	11	0	0	-1	0	0
-c	丑乡乲亟丢乨	二乡乲亟丢乨	于乡乲亟丢乨	一乡乲亟丢乨	丑乡乲亟专乨	于	丑
+c	丑乡乲亟丢乨	二乡乲亟丢乨	于乡乲亟丢乨	一乡乲亟丢乨	丑乡乲亟专乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984149	1
 =		ㄤ ㄌㄩㄝ ㄋㄧ ㄕㄤ ㄧ ㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	13	0	0	-1	0	0
-c	丑乡乲亃丑乵丢乨	二乡乲亃丑乵丢乨	于乡乲亃丑乵丢乨	一乡乲亃丑乵丢乨	些乡乲亃丑乵丢乨	于	丑
+c	丑乡乲亃丑乵丢乨	二乡乲亃丑乵丢乨	于乡乲亃丑乵丢乨	一乡乲亃丑乵丢乨	些乡乲亃丑乵丢乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 e	engine-pinyin#zhuyin9	0	984151	1
 =		ㄤ ㄌㄩㄝ ㄋㄧ ㄕㄤ ㄧㄡ ㄛ ㄔㄨ ㄇㄣ	0	0	1	1	0	52	0	1		22	0	14	0	0	-1	0	0
-c	丑乡乲亃亽乵丢乨	于乡乲亃亽乵丢乨	二乡乲亃亽乵丢乨	一乡乲亃亽乵丢乨	丑乡乲亃亽乵业乨	于	丑
+c	丑乡乲亃亽乵丢乨	于乡乲亃亽乵丢乨	二乡乲亃亽乵丢乨	一乡乲亃亽乵丢乨	丑乡乲亃亽乵业乨	亄乢	于
 y	ㄤ	ㄨ	ㄕ	ㄙ
 ?card	engine-pinyin#zhuyin9	2	不	0
 Q	-
@@ -4842,7 +4842,7 @@ c	下	主	丼	丌	𠜎	丽	仇
 y	ㄢ	ㄦ	ㄓ	ㄗ
 e	engine-pinyin#zhuyin9	0	984144	1
 =		ㄗ ㄚ	0	0	1	1	0	21	0	1		25	0	-1	0	0	-1	0	0
-c	𠜎一	𠜎丒	下一	丼一	丌一	𠜎	主
+c	𠜎一	𠜎丒	下一	丼一	丌一	𠜎七	𠜎
 y	ㄗㄚ	ㄓㄚ	ㄢ	ㄦ	ㄓ	ㄗ
 e	engine-pinyin#zhuyin9	0	984144	1
 =		ㄗ ㄅㄚ	0	0	1	1	0	20	0	1		25	0	-1	0	0	-1	0	0
@@ -4882,7 +4882,7 @@ y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 @uptime	150530
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄌㄩㄝ ㄋㄧ ㄕ	0	0	1	1	0	10	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲于	乡乲丑	乡乲二	乡乲一	乡乲丐	习	乡乲
+c	乡乲于	乡乲丑	乡乲二	乡乲一	乡乲丐	乡乲	习
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 @uptime	151139
 e	engine-pinyin#zhuyin9	1	0	1
@@ -4892,28 +4892,28 @@ y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 @uptime	151167
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄌㄩㄝ ㄋㄧ ㄕ	0	0	1	1	0	10	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲于	乡乲丑	乡乲二	乡乲一	乡乲丐	习	乡乲
+c	乡乲于	乡乲丑	乡乲二	乡乲一	乡乲丐	乡乲	习
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄌㄩㄝ ㄋㄧ ㄕㄤ	0	0	1	1	0	10	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	习乨亃	乡乲亄	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	习乨亃	乡乲亄	乡乲	习
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 e	engine-pinyin#zhuyin9	1	0	1
 =		ㄌㄩㄝ ㄋㄧ ㄕ	0	0	1	1	0	10	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲于	乡乲丑	乡乲二	乡乲一	乡乲丐	习	乡乲
+c	乡乲于	乡乲丑	乡乲二	乡乲一	乡乲丐	乡乲	习
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄌㄩㄝ ㄋㄧ ㄕㄤ	0	0	1	1	0	10	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	习乨亃	乡乲亄	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	习乨亃	乡乲亄	乡乲	习
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 @uptime	152028
 e	engine-pinyin#zhuyin9	0	984149	1
 =		ㄌㄩㄝ ㄋㄧ ㄕㄤ ㄧ	0	0	1	1	0	11	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲亃丑	乡乲亃亽	乡乲丅丑	乡乲亅丑	乡乲亄丑	习	乡乲
+c	乡乲亃丑	乡乲亃亽	乡乲丅丑	乡乲亅丑	乡乲亄丑	习乨丅丑	乡乲
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 e	engine-pinyin#zhuyin9	0	984151	1
 =		ㄌㄩㄝ ㄋㄧ ㄕㄤ ㄧㄡ	0	0	1	1	0	10	0	1		29	0	-1	0	0	-1	0	0
-c	乡乲亃亽	习乨亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	习	乡乲
+c	乡乲亃亽	习乨亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲	习
 y	ㄌㄩㄝ	ㄈㄥ	ㄌㄥ	ㄌㄩ	ㄈ	ㄌ
 ?card	engine-pinyin#zhuyin9	1	不	0
 Q	-
@@ -5020,15 +5020,15 @@ c	丑	人	亻	亽	亼	丢	专
 y	ㄧ	ㄣ	ㄔ	ㄘ
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄔㄨ	0	0	1	1	0	16	0	1		38	0	-1	0	0	-1	0	0
-c	丢	业	专	丑丑	丑于	丑	人
+c	丢	业	专	丑丑	丑于	丞	丝
 y	ㄔㄨ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 e	engine-pinyin#zhuyin9	0	984145	1
 =		ㄔㄨ ㄞ	0	0	1	1	0	20	0	1		39	0	-1	0	0	-1	0	0
-c	丢丅	业丅	专丅	丢万	丢丈	丑	丢
+c	丢丅	业丅	专丅	丢万	丢丈	両乏	丢
 y	ㄔㄨ	ㄔㄨㄞ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 e	engine-pinyin#zhuyin9	0	984150	1
 =		ㄔㄨ ㄍㄜ	0	0	1	1	0	19	0	1		39	0	-1	0	0	-1	0	0
-c	丢丿	丢乀	业丿	业乀	专丿	丑	丢
+c	丢丿	丢乀	业丿	业乀	专丿	丢	业
 y	ㄔㄨ	ㄔㄨㄞ	ㄔㄤ	ㄘㄤ	ㄘㄨ	ㄧㄤ	ㄧ	ㄣ	ㄔ	ㄘ
 ?card	engine-pinyin#zhuyin9	2	*	1
 Q	Word	
@@ -5164,7 +5164,7 @@ y	ㄚ	ㄅ	ㄉ
 @uptime	162110
 e	engine-pinyin#zhuyin9	0	984144	1
 =		ㄅㄚ	0	0	1	1	0	15	0	1		48	0	-1	0	0	-1	0	0
-c	世	丒	专	一一	丘	一	七
+c	世	丒	专	一一	丘	严	两
 y	ㄅㄚ	ㄉㄚ	ㄚ	ㄅ	ㄉ
 @uptime	163005
 e	engine-pinyin#zhuyin9	0	984146	1
@@ -5183,7 +5183,7 @@ y	ㄉㄚ	ㄅㄚ	ㄚ	ㄅ	ㄉ
 @uptime	163530
 e	engine-pinyin#zhuyin9	0	984152	1
 =		ㄉㄚ ㄗ ㄓㄤ ㄕ	0	0	1	1	0	20	0	1		49	0	-1	0	0	-1	0	0
-c	丘𠜎丐于	丘𠜎丐些	世𠜎丐于	丒𠜎丐于	丘𠜎丐丑	世	丒
+c	丘𠜎丐于	丘𠜎丐些	世𠜎丐于	丒𠜎丐于	丘𠜎丐丑	世𠜎丐丑	世
 y	ㄉㄚ	ㄅㄚ	ㄚ	ㄅ	ㄉ
 ?card	engine-pinyin#zhuyin9	0	不	0
 Q	-
@@ -5202,35 +5202,35 @@ c	乗	乙	丅乿	丅业	乘	丅	万
 y	ㄐㄩ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 e	engine-pinyin#zhuyin9	0	984149	0
 =		ㄐㄩ ㄧ	0	0	1	1	0	10	0	1		53	0	-1	0	0	-1	0	0
-c	乗亼	乗丑	丅业	丅乿	丅三	丅	乗
+c	乗亼	乗丑	丅业	丅乿	丅三	乗	丅
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 @uptime	164023
 e	engine-pinyin#zhuyin9	0	984151	0
 =		ㄐㄩ ㄧ ㄡ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
-c	乗亼乸	乗亽	乗亼乷	乗亼亸	乗亼义	丅	乗亼
+c	乗亼乸	乗亽	乗亼乷	乗亼亸	乗亼义	乗亼	乗
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 e	engine-pinyin#zhuyin9	0	984144	0
 =		ㄐㄩ ㄧ ㄡ ㄚ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
-c	乗亼乸一	乗亽一	乗亼乷一	乗亽七	乗亽丯	丅	乗亼
+c	乗亼乸一	乗亽一	乗亼乷一	乗亽七	乗亽丯	乗亼	乗
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 e	engine-pinyin#zhuyin9	0	984144	0
 =		ㄐㄩ ㄧㄡ ㄅㄚ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
-c	乗亽世	乗亽丘	乗亽丒	乗亼乸世	乗亼乸丘	丅	乗亼
+c	乗亽世	乗亽丘	乗亽丒	乗亼乸世	乗亼乸丘	乗亼	乗
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 @uptime	164118
 e	engine-pinyin#zhuyin9	0	984145	0
 =		ㄐㄩ ㄧㄡ ㄅㄚ ㄞ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
-c	乗亽世丅	乗亼乸世丅	乗亽丄一万	乗亽丘丅	乗亼乷世丅	丅	乗亼
+c	乗亽世丅	乗亼乸世丅	乗亽丄一万	乗亽丘丅	乗亼乷世丅	乗亼	乗
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 @uptime	164368
 e	engine-pinyin#zhuyin9	0	984154	0
 =		ㄐㄩ ㄧㄡ ㄅㄚ ㄐㄩ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
-c	乗亽世乗	乗亽丒乗	乗亽丘乗	乗亼乸世乗	乗亼乸丒乗	丅	乗亼
+c	乗亽世乗	乗亽丒乗	乗亽丘乗	乗亼乸世乗	乗亼乸丒乗	乗亼	乗
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 @uptime	164929
 e	engine-pinyin#zhuyin9	0	984153	0
 =		ㄐㄩ ㄧㄡ ㄉㄚ ㄐㄩㄝ	0	0	1	1	0	11	0	1		53	0	-1	0	0	-1	0	0
-c	乗亽丘乙	乗亼乸丘乙	乗亽世乙	乗亼乷丘乙	乗亽丒乙	丅	乗亼
+c	乗亽丘乙	乗亼乸丘乙	乗亽世乙	乗亼乷丘乙	乗亽丒乙	乗亼	乗
 y	ㄐㄩ	ㄐㄩㄣ	ㄍㄥ	ㄞ	ㄍ	ㄐ
 ?card	engine-pinyin#zhuyin9	1	*	1
 Q	Word	
@@ -5458,24 +5458,24 @@ c	丘	严	两	丣	丯一	丯
 @uptime	172803
 e	engine-shuangpin	0	122	1
 =		da z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丘𠜎	丘仁	丘什	丘丝	丘丛	丘	丯
+c	丘𠜎	丘仁	丘什	丘丝	丘丛	丘	严
 @uptime	173137
 e	engine-shuangpin	0	105	1
 =		da zi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丘𠜎	丘仉	丘介	两𠜎	严𠜎	丘	丯
+c	丘𠜎	丘仉	丘介	两𠜎	严𠜎	丘	严
 e	engine-shuangpin	0	118	1
 =		da zi v	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丘𠜎仇	丘𠜎仈	丘𠜎仆	丘𠜎丐	丘𠜎仅	丘	丯
+c	丘𠜎仇	丘𠜎仈	丘𠜎仆	丘𠜎丐	丘𠜎仅	丘	严
 e	engine-shuangpin	0	104	1
 =		da zi zhang	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丘𠜎丐	丘𠜎仅	丘𠜎仄	丘𠜎仃	两𠜎丐	丘	丯
+c	丘𠜎丐	丘𠜎仅	丘𠜎仄	丘𠜎仃	两𠜎丐	丘	严
 e	engine-shuangpin	0	117	1
 =		da zi zhang u	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
 c	丘𠜎丐亃	丘𠜎丐于	丘𠜎丐些	丘𠜎丐二	丘𠜎丐丅	丘𠜎丐予	丘
 @uptime	173767
 e	engine-shuangpin	0	105	1
 =		da zi zhang shi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	丘𠜎丐于	丘𠜎丐些	丘𠜎丐二	丘𠜎丐一	丘𠜎丐亚	丘	丯
+c	丘𠜎丐于	丘𠜎丐些	丘𠜎丐二	丘𠜎丐一	丘𠜎丐亚	丘	严
 ?card	engine-shuangpin	1	不	0
 Q	-
 e	engine-shuangpin	7	0	1
@@ -5499,17 +5499,17 @@ e	engine-shuangpin	0	105	1
 c	乡乲	习乲	乡乲东	不乲	乡乲丢	习	乡
 e	engine-shuangpin	0	117	1
 =		lve ni u	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	习	乡乲
+c	乡乲亃	乡乲于	乡乲二	乡乲丅	乡乲予	乡乲	习
 e	engine-shuangpin	0	104	1
 =		lve ni shang	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	习	乡乲
+c	乡乲亃	乡乲丅	乡乲亅	乡乲亄	乡乲丈	乡乲	习
 e	engine-shuangpin	0	121	1
 =		lve ni shang y	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃丑	乡乲亃亽	乡乲丅丑	乡乲亅丑	乡乲亄丑	习	乡乲
+c	乡乲亃丑	乡乲亃亽	乡乲丅丑	乡乲亅丑	乡乲亄丑	乡乲	习
 @uptime	175709
 e	engine-shuangpin	0	98	1
 =		lve ni shang you	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲亃丆	习	乡乲
+c	乡乲亃亽	乡乲丅亽	乡乲亅亽	乡乲亄亽	乡乲亃丆	乡乲	习
 ?card	engine-shuangpin	2	+	0
 Q	Word	lüe ni shang you
 K	lüe ni shang you		乡乲亅亽，读音 lüe ni shang you
@@ -5522,14 +5522,14 @@ Q	乡乲丅亽
 Q	乡乲亅亽		
 Q	乡乲亄亽		
 Q	乡乲亃丆		
-Q	习		
 Q	乡乲		
+Q	习		
 Q	乡		
-Q	世		
+Q	不		
 @uptime	176110
 e	engine-shuangpin	5	0	1
 =		lve ni shang you	1	1	0	1	0	12	7	1		0	0	-1	0	0	-1	0	0
-c	乡	世	丒	不	乢
+c	乡	不	乢	世	丒
 e	engine-shuangpin	6	0	1
 =	乡乲亃亽		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	仄	乆久丅乎

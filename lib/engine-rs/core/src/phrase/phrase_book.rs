@@ -167,7 +167,10 @@ mod tests {
     #[test]
     fn the_date_time_and_weekday_are_built_in_after_the_first_candidate() {
         let b = book("");
-        assert_eq!(b.offered(true, "rq"), ["1:2026年10月17日", "2:2026-10-17", "3:二〇二六年十月十七日"]);
+        assert_eq!(
+            b.offered(true, "rq"),
+            ["1:2026年10月17日", "2:2026-10-17", "3:二〇二六年十月十七日", "4:农历丙午年九月初八"]
+        );
         assert_eq!(b.offered(true, "sj"), CLOCK);
         assert_eq!(b.offered(true, "xq"), ["1:星期六", "2:周六"]);
         assert_eq!(b.offered(false, "xq"), [""; 0]);

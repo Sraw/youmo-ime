@@ -35,6 +35,7 @@ enum class CapabilityFlag(bits: Long) {
     Sensitive(Capability.SENSITIVE),
 
     CommitStringWithCursor(Capability.COMMIT_STRING_WITH_CURSOR),
+    Terminal(Capability.TERMINAL),
 
     PasswordOrSensitive(Capability.PASSWORD_OR_SENSITIVE);
 
@@ -78,8 +79,11 @@ value class CapabilityFlags constructor(val flags: ULong) {
             }
             info.inputType.let {
                 when (it and InputType.TYPE_MASK_CLASS) {
+                    // a terminal: its lines are commands and passwords typed blind, so nothing is learned there
                     InputType.TYPE_NULL -> {
                         flags -= CapabilityFlag.Preedit
+                        flags += CapabilityFlag.Terminal
+                        flags += CapabilityFlag.Sensitive
                     }
                     InputType.TYPE_CLASS_TEXT -> {
                         // NO_SUGGESTIONS is not read: chat apps set it to keep the system's spell check away, and only a

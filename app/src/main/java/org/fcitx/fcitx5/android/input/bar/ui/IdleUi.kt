@@ -9,7 +9,9 @@ import android.content.res.ColorStateList
 import android.transition.Slide
 import android.transition.TransitionManager
 import android.transition.TransitionSet
+import android.annotation.SuppressLint
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.ViewGroup
 import android.view.animation.AlphaAnimation
@@ -157,12 +159,15 @@ class IdleUi(
         return view
     }
 
-    /** Pinned at the right, or on the toolbar while it is out. */
+    /** Pinned at either side, or on the toolbar while it is out. */
     fun onScreen(button: ToolbarButton): Boolean = made[button]?.parent.let {
-        it === pinnedBar || (it != null && currentState == Display.Toolbar)
+        it === pinnedBar || it === leftBar || (it != null && currentState == Display.Toolbar)
     }
 
     private val pinnedBar = horizontalLayout()
+
+    // after the menu key, or in its place where it is taken off
+    private val leftBar = horizontalLayout()
 
     private var arranged: ToolbarConfig.Layout? = null
 
@@ -184,8 +189,9 @@ class IdleUi(
     /** The same ones but for which are greyed only greyed anew. */
     fun arrange(layout: ToolbarConfig.Layout) {
         if (layout == arranged) return
-        val placed = arranged?.let { it.toolbar == layout.toolbar && it.pinned == layout.pinned } == true
+        val placed = arranged?.let { it.toolbar == layout.toolbar && it.pinned == layout.pinned && it.left == layout.left && it.menu == layout.menu } == true
         arranged = layout
+        menuButton.visibility = if (layout.menu) View.VISIBLE else View.GONE
         made.forEach { (button, view) -> view.available = button !in layout.unavailable }
         showMenuKey()
         if (placed) return
@@ -199,6 +205,7 @@ class IdleUi(
         val size = ctx.dp(KawaiiBarComponent.heightDp(ctx))
         val buttonWidth = ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx))
         layout.pinned.forEach { pinnedBar.addView(button(it), LinearLayout.LayoutParams(buttonWidth, size)) }
+        layout.left.forEach { leftBar.addView(button(it), LinearLayout.LayoutParams(buttonWidth, size)) }
         sizeCells()
     }
 
@@ -233,7 +240,7 @@ class IdleUi(
         val s = RustBarRules.slots(layout, root.width, preferred, startCells + endCells)
         slots = s
         buttonsUi.cellPx = cell
-        (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt)).forEach {
+        (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt) + (0 until leftBar.childCount).map(leftBar::getChildAt)).forEach {
             if (it.layoutParams.width != cell) {
                 it.layoutParams.width = cell
                 it.requestLayout()
@@ -308,7 +315,42 @@ class IdleUi(
 
     val inlineSuggestionsBar = InlineSuggestionsUi(ctx)
 
-    private val animator = ViewAnimator(ctx).apply {
+    /** A swipe across the empty bar or the open toolbar ([swipesHere]): the menu key's tap, so the toolbar opens with that key taken off. */
+    var onSwipedAcross: (() -> Unit)? = null
+
+    // an address suggestion's strip scrolls sideways itself
+    private val swipesHere get() = currentState == Display.Toolbar ||
+        currentState == Display.Empty && (0 until emptyBar.childCount).none { emptyBar.getChildAt(it).visibility == View.VISIBLE }
+
+    private val animator = object : ViewAnimator(ctx) {
+        private var downX = 0f
+        private var downY = 0f
+
+        private fun across(e: MotionEvent) =
+            RustBarRules.swipedAcross(e.x - downX, e.y - downY, cellPx.toFloat().coerceAtLeast(dp(SWIPE_DP).toFloat()))
+
+        // taken from a button it began on once it is a swipe across: the button gets a cancel, no tap
+        override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) {
+                downX = e.x
+                downY = e.y
+            }
+            return onSwipedAcross != null && swipesHere && e.actionMasked == MotionEvent.ACTION_MOVE && across(e)
+        }
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (onSwipedAcross == null || !swipesHere) return false
+            when (e.actionMasked) {
+                MotionEvent.ACTION_DOWN -> {
+                    downX = e.x
+                    downY = e.y
+                }
+                MotionEvent.ACTION_UP -> if (across(e)) onSwipedAcross?.invoke()
+            }
+            return true
+        }
+    }.apply {
         add(emptyBar, lParams(matchParent, matchParent))
         add(buttonsUi.root, lParams(matchParent, matchParent))
         add(clipboardUi.root, lParams(matchParent, matchParent))
@@ -380,20 +422,24 @@ class IdleUi(
             centerVertically()
         })
         // never over the menu key, however many there are
-        add(pinnedBar, lParams(wrapContent, size) {
+        add(leftBar, lParams(wrapContent, size) {
             after(menuButton)
+            centerVertically()
+        })
+        add(pinnedBar, lParams(wrapContent, size) {
+            after(leftBar)
             endOfParent()
             horizontalBias = 1f
             constrainedWidth = true
             centerVertically()
         })
         add(animator, lParams(matchConstraints, matchParent) {
-            after(menuButton)
+            after(leftBar)
             before(pinnedBar)
             centerVertically()
         })
         add(workUi, lParams(matchConstraints, matchParent) {
-            after(menuButton)
+            after(leftBar)
             before(pinnedBar)
             centerVertically()
         })
@@ -554,6 +600,9 @@ class IdleUi(
 
     companion object {
         private const val WORK_BAR_DP = 2
+
+        // a swipe across the bar at least this, or a slot's width where that is more
+        private const val SWIPE_DP = 40
 
         // a cell narrower than the icon and this shrinks the icon
         private const val ICON_MARGIN_DP = 6

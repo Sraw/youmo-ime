@@ -39,7 +39,8 @@ extension TypingUITests {
         }
     }
 
-    /// 工具栏按钮: 快速输入 shown is on the bar at the next showing, 恢复默认 hides it again; 按键's rows are there.
+    /// 工具栏按钮: 快速输入 shown is on the bar at the next showing, 恢复默认 hides it again; the right's heading under the
+    /// list; 按键's rows are there.
     func testToolbarPage() {
         launch()
         open("settings-keys")
@@ -52,7 +53,7 @@ extension TypingUITests {
         turn("toolbar-shown-quick_input", true)
         step("91-toolbar-page")
         // under the switches, made once scrolled to
-        let apart = app.staticTexts["以下一直显示在栏的右边"]
+        let apart = app.staticTexts["toolbar-heading-right"]
         reveal(apart)
         XCTAssertTrue(apart.exists, app.debugDescription)
         back()

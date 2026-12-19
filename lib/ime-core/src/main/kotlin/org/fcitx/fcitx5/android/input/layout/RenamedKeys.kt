@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.layout
 
 import org.fcitx.fcitx5.android.input.keys.KeyLists
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.shortcut.SwipeWay
 import org.fcitx.fcitx5.android.scene.keys.KeyId
 
 /** A pack's key settings copied from old to new names as its layout is converted, the old kept; never over the user's; null where nothing changes or the text is not this version's. */
@@ -27,9 +28,7 @@ object RenamedKeys {
         val slots = SwipeSlots.parse(text.orEmpty())
         var out = slots
         for ((old, new) in renames) {
-            for (up in listOf(true, false)) {
-                if (slots.isSet(old, up) && !out.isSet(new, up)) out = out.with(new, up, slots.resolve(old, up))
-            }
+            for (way in listOf(SwipeWay.Up, SwipeWay.Down)) out = out.copiedWay(slots, old, new, way)
         }
         return out.takeIf { it != slots }?.serialize()
     }

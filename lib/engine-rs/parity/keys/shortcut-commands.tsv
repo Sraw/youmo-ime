@@ -727,82 +727,82 @@ aaaa	3 3
 aaaa	3 3
 read 1000 64	aaa	2 2
 say CannotSelectHere false	aaa	2 2
-past	menu SelectAll	menu Cut		0 0
-	0 0
-	0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-	0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-pass quick_input		0 0
-read 1000 64		0 0
-edge true false		0 0
-say FieldCleared true		0 0
-retype im		0 0
-	0 0
-z	1 1
-commit $no	z$no	4 4
-say CannotSelectHere false	z$no	4 4
-read 1000 64	z$n	3 3
-pass trad_simp	z$n	3 3
-z$n	0 0
-z$n	0 0
-z$n	0 0
-z$n	0 0
-say NothingToRestore false	z$n	0 0
-say NothingToRestore false	z$n	0 0
-say NothingToRestore false	z$n	0 0
-say NothingToRestore false	z$n	0 0
-say NothingToRestore false	z$n	0 0
-say NothingToRestore false	z$n	0 0
-z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-say NothingToRestore false	z$n	3 3
-z$nz	4 4
-read 1000 64	z$n	3 3
-z$	2 2
-past	z$nz	4 4
-commit hi	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-say NothingToRestore false	z$nzhi	6 6
-read 1000 64	z$nzh	5 5
-z$nz	4 4
-z$n	3 3
-z$	2 2
-z	1 1
-z	1 1
-za	2 2
-read 1000 64	z	1 1
-z	1 1
-say FieldCleared true	z	1 1
-retype im	z	1 1
-say CannotSelectHere false	z	1 1
-z	1 1
-read 1000 64	z	1 1
+say CannotSelectHere false	aaa	2 2
+aa	1 1
+a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+a	0 0
+say NothingToRestore false	a	0 0
+say NothingToRestore false	a	0 0
+pass quick_input	a	0 0
+read 1000 64	a	0 0
+edge true false	a	0 0
+say FieldCleared true	a	0 0
+retype im	a	0 0
+a	0 1
+az	0 2
+commit $no	$no	3 3
+say CannotSelectHere false	$no	3 3
+read 1000 64	$n	2 2
+pass trad_simp	$n	2 2
+$n	0 0
+$n	0 0
+$n	0 0
+$n	0 0
+past	$no$n	3 3
+say NothingToRestore false	$no$n	3 3
+say NothingToRestore false	$no$n	3 3
+say NothingToRestore false	$no$n	3 3
+say NothingToRestore false	$no$n	3 3
+say NothingToRestore false	$no$n	3 3
+$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+say NothingToRestore false	$no$n	4 5
+$no$nz	4 6
+read 1000 64	$no$	4 4
+$no	3 3
+past	$no$nz	6 6
+commit hi	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+say NothingToRestore false	$no$nzhi	8 8
+read 1000 64	$no$nzh	7 7
+$no$nz	6 6
+$no$n	5 5
+$no$	4 4
+$no	3 3
+$no	3 3
+$noa	4 4
+read 1000 64	$no	3 3
+$no	3 3
+say FieldCleared true	$no	3 3
+retype im	$no	3 3
+say CannotSelectHere false	$no	3 3
+$no	1 3
+read 1000 64	$	1 1
 abababab	7 7
 past	menu SelectAll	menu Copy	say TextCopied false	abababab	7 7
 read 1000 64	abababb	6 6
@@ -1316,7 +1316,7 @@ read 1000 64		0 0
 	0 0
 read 1000 64		0 0
 	0 0
-past	menu SelectAll	menu Copy	say TextCopied false		0 0
+say CannotSelectHere false		0 0
 read 1000 64		0 0
 	0 0
 read 1000 64		0 0
@@ -1338,23 +1338,23 @@ say NothingToRestore false	́eb́	4 4
 say NothingToRestore false	́eb́	4 4
 say NothingToRestore false	́eb́	4 4
 say NothingToRestore false	́eb́	4 4
-past	menu SelectAll	menu Cut		0 0
-read 1000 64		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
+say CannotSelectHere false	́eb́	4 4
+read 1000 64	́eb	3 3
+past	́eb́	4 4
+say NothingToRestore false	́eb́	4 4
+read 1000 64	́e	2 2
+́e	2 2
+read 1000 64	́e	2 2
+́	1 1
+	0 0
+	0 0
 read 1000 64		0 0
 	0 0
 read 1000 64		0 0
-read 1000 64		0 0
-read 1000 64		0 0
 	0 0
-read 1000 64		0 0
+past	́e	2 2
+read 1000 64	́	1 1
 	0 0
-read 1000 64		0 0
-	0 0
-say NothingToRestore false		0 0
-read 1000 64		0 0
-read 1000 64		0 0
 	0 0
 read 1000 64		0 0
 	0 0
@@ -3318,33 +3318,33 @@ say NothingToCut false		0 0
 commit $no	$no	3 3
 $noa	4 4
 say NothingToRestore false	$noa	4 4
-past	menu SelectAll	menu Cut		0 0
-b́	2 2
-b́z	3 3
-read 1000 64	b́z	3 3
-b́z	3 3
-read 1000 64	b́	2 2
-read 1000 64		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-	0 0
-say NothingToRestore false		0 0
-say NothingToRestore false		0 0
-past	menu SelectAll	menu Copy		0 0
-read 1000 64		0 0
-	0 0
-read 1000 64		0 0
-read 1000 64		0 0
-	0 0
+say CannotSelectHere false	$noa	4 4
+$noab́	6 6
+$noab́z	7 7
+read 1000 64	$noab́z	7 7
+$noab́z	7 7
+read 1000 64	$noab́	6 6
+read 1000 64	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+$noa	4 4
+say NothingToRestore false	$noa	4 4
+say NothingToRestore false	$noa	4 4
+say CannotSelectHere false	$noa	4 4
+read 1000 64	$no	3 3
+$no	3 3
+read 1000 64	$n	2 2
+read 1000 64	$	1 1
+$	1 1
 read 1000 64		0 0
 	0 0
 read 1000 64		0 0
@@ -7048,9 +7048,9 @@ say NothingToRestore false	‍a	2 2
 3201 <DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8>a -127423135	3201 3201
 3201 <DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8>a -127423135	3201 3201
 read 1000 64	3200 <D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8> -1251036416	3200 3200
-menu SelectAll	3200 <D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8> -1251036416	0 3200
-read 1000 64		0 0
-	0 0
+say CannotSelectHere false	3200 <D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8> -1251036416	3200 3200
+3196 <D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8><D83C><DDE8> -679262296	3196 3196
+past	say FieldCleared true		0 0
 commit 05	05	2 2
 read 1000 64	0	1 1
 	0 0
@@ -7079,29 +7079,29 @@ read 1000 64	0	1 1
 	0 0
 past	05	2 2
 say NothingToRestore false	05	2 2
-past	menu SelectAll	menu Cut		0 0
-say NothingToRestore false		0 0
-commit hi	hi	2 2
-hib́	4 4
-hib́z	5 5
-hib́z	5 5
-hib́zz	6 6
-say NothingToRestore false	hib́zz	6 6
-hib́zz	6 6
-hib́zz	6 6
-edge false true	hib́zz	6 6
-read 1000 64	hib́z	5 5
-past	hib́zz	6 6
-hib́zz	3 5
-hib́zz	5 5
-hib́zz	5 5
-hib́zz	2 5
-read 1000 64	hiz	2 2
-hz	1 1
-z	0 0
-z	1 1
-z	1 1
-z	1 1
+say CannotSelectHere false	05	2 2
+say NothingToRestore false	05	2 2
+commit hi	05hi	4 4
+05hib́	6 6
+05hib́z	7 7
+05hib́z	7 7
+05hib́zz	8 8
+say NothingToRestore false	05hib́zz	8 8
+05hib́zz	8 8
+05hib́zz	8 8
+edge false true	05hib́zz	8 8
+read 1000 64	05hib́z	7 7
+past	05hib́zz	8 8
+05hib́zz	3 5
+05hib́zz	5 5
+05hib́zz	5 5
+05hib́zz	2 5
+read 1000 64	05́zz	2 2
+0́zz	1 1
+́zz	0 0
+́zz	1 3
+read 1000 64	́	1 1
+́	1 1
 read 1000 64		0 0
 	0 0
 read 1000 64		0 0
@@ -10105,64 +10105,64 @@ say NothingToRestore false	14997 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00
 say NothingToRestore false	14997 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz 1316370506	14994 14994
 say NothingToRestore false	14997 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz 1316370506	14994 14994
 pass hide_keyboard	14997 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz 1316370506	14994 14994
-past	menu SelectAll	menu Cut		0 0
-a	1 1
-say NothingToRestore false	a	1 1
-read 1000 64		0 0
-	0 0
-	0 0
-read 1000 64		0 0
-read 1000 64		0 0
-read 1000 64		0 0
-	0 0
-read 1000 64		0 0
-	0 0
-past	a	1 1
-say NothingToRestore false	a	1 1
-say NothingToRestore false	a	1 1
-say NothingToRestore false	a	1 1
-say NothingToRestore false	a	1 1
-say NothingToRestore false	a	1 1
-say NothingToRestore false	a	1 1
-commit $no	a$no	4 4
-read 1000 64	a$n	3 3
-a$n	3 3
-a$n	3 3
-a$n	3 3
-pass choose_keyboard	a$n	3 3
-a$n	3 3
-a$n	3 3
-past	menu SelectAll	menu Cut		0 0
-say NothingToRestore false		0 0
-	0 0
-read 1000 64		0 0
-read 1000 64		0 0
-a	1 1
-a	1 1
-a	1 1
-a	1 1
-commit hi	ahi	3 3
-ahia	4 4
-read 1000 64	ahi	3 3
-ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-say NothingToRestore false	ah	2 2
-read 1000 64	a	1 1
-past	ah	2 2
-say NothingToRestore false	ah	2 2
-ahz	3 3
+say CannotSelectHere false	14997 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz 1316370506	14994 14994
+14998 <DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>a\nzz -2139702967	14995 14995
+say NothingToRestore false	14998 <DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>a\nzz -2139702967	14995 14995
+read 1000 64	14997 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz 1316370506	14994 14994
+14995 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -1881507507	14992 14992
+14995 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -1881507507	14992 14992
+read 1000 64	14994 \n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\nzz -614879651	14991 14991
+14993 <DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\nzz 395807754	14990 14990
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz -125775872	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\nzz -125775872	14989 14989
+read 1000 64	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+say NothingToRestore false	14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+commit $no	14993 <DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$no\nzz 604135788	14990 14990
+read 1000 64	14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+pass choose_keyboard	14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+say CannotSelectHere false	14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+say NothingToRestore false	14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$n\nzz -1366078663	14989 14989
+read 1000 64	14991 \n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n$\nzz -1568180339	14988 14988
+14990 \r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzz -604797309	14987 14987
+14991 \n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzza -1568847298	14987 14987
+14991 \n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzza -1568847298	14987 14987
+14991 \n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzza -1568847298	5 6
+14991 \n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzza -1568847298	5 6
+commit hi	14992 \n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzza 1502869878	7 7
+14993 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -655673941	7 7
+read 1000 64	14992 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -1739384706	6 6
+14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+say NothingToRestore false	14991 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa -50999190	5 5
+read 1000 64	14990 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa 1282888800	4 4
+say NothingToRestore false	14990 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa 1282888800	4 4
+say NothingToRestore false	14990 <D83D><DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaa 1282888800	4 4
+14991 <DE00>\n\r\n<D83D><DE00>\n\r\n<D83D><DE00>\n\r\n\nzzaaz 1114847258	4 4
 aaaaa	5 5
 aaaaa	5 5
 read 1000 64	aaaa	4 4
@@ -11612,7 +11612,7 @@ say NothingToRestore false	10801 ‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>�
 commit hi	10803 <DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍ahi 2034373410	10803 10803
 10803 <DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍ahi 2034373410	10803 10803
 read 1000 64	10802 <D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍ah 1866740263	10802 10802
-past	menu SelectAll	menu Copy	10802 <D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍ah 1866740263	10802 10802
+say CannotSelectHere false	10802 <D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍ah 1866740263	10802 10802
 10801 ‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍a 614406753	10801 10801
 10800 <DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍ -1642748416	10800 10800
 10799 <D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68>‍<D83D><DC68> -2131202131	10799 10799
@@ -11646,43 +11646,43 @@ read 1000 64	a	1 1
 past	aa	2 2
 say NothingToRestore false	aa	2 2
 say NothingToRestore false	aa	2 2
-past	menu SelectAll	menu Cut		0 0
+say CannotSelectHere false	aa	2 2
+aaa	3 3
+say NothingToRestore false	aaa	3 3
+aaaa	4 4
+read 1000 64	aaa	3 3
+aaa	3 3
+aa	2 2
+aaz	3 3
+aa	2 2
+a	1 1
+a	1 1
+past	say FieldCleared true		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+read 1000 64		0 0
+past	a	1 1
+say NothingToRestore false	a	1 1
+say NothingToRestore false	a	1 1
+say NothingToRestore false	a	1 1
 a	1 1
 say NothingToRestore false	a	1 1
-aa	2 2
-read 1000 64	a	1 1
-a	1 1
-	0 0
-z	1 1
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-	0 0
-past	aa	2 2
-say NothingToRestore false	aa	2 2
-say NothingToRestore false	aa	2 2
-say NothingToRestore false	aa	2 2
-aa	2 2
-say NothingToRestore false	aa	2 2
-say NothingToRestore false	aa	2 2
+say NothingToRestore false	a	1 1
 ́你ba	4 4
 ́你ba	4 4
 ́你ba	4 4

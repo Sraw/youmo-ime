@@ -28,10 +28,14 @@ mod edit_door;
 mod error;
 #[cfg(feature = "binding")]
 mod floating_door;
+#[cfg(feature = "binding")]
+mod fun_hints_door;
 mod guide_door;
 #[cfg(feature = "binding")]
 mod hardware_door;
 mod host;
+#[cfg(feature = "binding")]
+mod ink_door;
 #[cfg(feature = "binding")]
 mod jni_door;
 #[cfg(feature = "binding")]
@@ -48,6 +52,8 @@ mod panel_door;
 mod policy_door;
 #[cfg(feature = "binding")]
 mod popup_door;
+#[cfg(feature = "binding")]
+mod quickphrase_door;
 mod replay_door;
 mod scene;
 #[cfg(feature = "binding")]
@@ -59,6 +65,8 @@ mod text;
 #[cfg(feature = "binding")]
 mod touch_door;
 mod voice_door;
+#[cfg(feature = "binding")]
+mod voice_text_door;
 #[cfg(feature = "binding")]
 mod words_door;
 

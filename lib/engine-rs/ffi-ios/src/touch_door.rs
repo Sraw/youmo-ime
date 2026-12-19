@@ -19,8 +19,9 @@ use youmo_board::swipe_slots::Way;
 #[cfg(test)]
 mod tests;
 
-/// What a swipe does here: a document proxy selects nothing and reaches no undo.
-pub const DONE: [KeyCommand; 21] = [
+/// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
+/// keyboard are not here.
+pub const DONE: [KeyCommand; 28] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -32,7 +33,13 @@ pub const DONE: [KeyCommand; 21] = [
     KeyCommand::Clipboard,
     KeyCommand::QuickInput,
     KeyCommand::Emoji,
+    KeyCommand::Symbols,
+    KeyCommand::NumberPad,
+    KeyCommand::Chaizi,
     KeyCommand::TradSimp,
+    KeyCommand::FullWidth,
+    KeyCommand::Punctuation,
+    KeyCommand::CandidateReading,
     KeyCommand::ChooseKeyboard,
     KeyCommand::SwitchInputMethod,
     KeyCommand::ChooseInputMethod,
@@ -42,6 +49,7 @@ pub const DONE: [KeyCommand; 21] = [
     KeyCommand::StrokePie,
     KeyCommand::StrokeDian,
     KeyCommand::StrokeZhe,
+    KeyCommand::Toolbar,
 ];
 
 fn lock<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -300,7 +308,9 @@ impl Inner {
             Act::Cursor(steps) => TouchAct::Cursor { steps },
             // no handwriting on iOS's keys: Live.writes is never on
             Act::Lines(_) | Act::Ink(_) => return None,
-            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd => return None,
+            Act::SelectBegin | Act::Select(_) | Act::SelectLines(_) | Act::SelectEnd | Act::DeleteLines(_) => {
+                return None;
+            }
             Act::Menu { command, disabled, down } => TouchAct::Menu { command: command.into(), disabled, down },
             Act::DeleteBegin => TouchAct::DeleteBegin,
             Act::DeleteMove(steps) => TouchAct::DeleteMove { steps },

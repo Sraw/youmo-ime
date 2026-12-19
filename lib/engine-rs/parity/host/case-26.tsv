@@ -57,8 +57,8 @@ c		舉
 c		乃		
 c		乁		
 c		久		
-c		乂		
 c		乆		
+c		乂		
 = 1
 > type gss
 e	panel	g g:0@3	@-1	@-1	0	1
@@ -146,10 +146,10 @@ c		乲豐
 c		乲丵		
 c		乲丶		
 c		乲丬		
+c		乲		
 c		乭		
 c		買		
 c		乮		
-c		乲		
 c		乯		
 c		乬		
 = 1
@@ -194,16 +194,16 @@ c		買乃於
 c		買乃二		
 c		買乃丅		
 c		買乃予		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 e	panel	n g s v:0@7	@-1	@-1	0	1
 e	candidates	15	0	0	0
 c		買乃亃v		
@@ -211,16 +211,16 @@ c		買乃於v
 c		買乃二v		
 c		買乃丅v		
 c		買乃亟v		
+c		買乃		
+c		亂		
 c		乴		
 c		乭		
-c		買乃		
 c		買		
 c		乮		
 c		乲		
 c		乯		
 c		乳		
 c		乬		
-c		亂		
 = 1
 > key 32 0
 e	commit	買乃亃v	-1
@@ -667,7 +667,7 @@ c	3	丅亭丿仇wa
 c	4	丅亭丿仈wa		
 c	5	丅京乀仇wa		
 c	6	丅		
-c	7	一		
+c	7	萬		
 e	panel	ai i w g z wa:0@4	@-1	@-1	0	1
 e	paged	0	0	1	NotSet
 c	1	丅i亭乀仇wa		
@@ -676,7 +676,7 @@ c	3	丅i亭丿仇wa
 c	4	丅i亭丿仈wa		
 c	5	丅i京乀仇wa		
 c	6	丅		
-c	7	一		
+c	7	萬		
 = 1
 > type o
 e	panel	ai i o w g z wa:0@6	@-1	@-1	0	1
@@ -687,7 +687,7 @@ c	3	丅i乵亭丿仇wa
 c	4	丅i乵亭丿仈wa		
 c	5	丅i乵京乀仇wa		
 c	6	丅		
-c	7	一		
+c	7	萬		
 = 1
 > type v
 e	panel	ai i o v w g z wa:0@8	@-1	@-1	0	1
@@ -698,7 +698,7 @@ c	3	丅i乵v亭丿仇wa
 c	4	丅i乵v亭丿仈wa		
 c	5	丅i乵v京乀仇wa		
 c	6	丅		
-c	7	一		
+c	7	萬		
 = 1
 > action 2
 e	status	engine-pinyin	1	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～

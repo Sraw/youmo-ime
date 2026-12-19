@@ -17,8 +17,6 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.floating.FloatingHandle
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
-import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
-import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
 import org.fcitx.fcitx5.android.input.voice.VoiceSession
 import org.fcitx.fcitx5.android.input.voice.VoiceTap
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
@@ -360,9 +358,9 @@ class VoiceTapUatTest : VoiceTapUat() {
     private val wait = "你等我一下我们一起去吃饭吧好不好"
 
     private fun polishDroppingUmMarkingLe() {
-        val tags = VoicePolishTags(listOf("keep", "del"), listOf("", "，", "。"), listOf("none"))
-        val tagger = VoicePolishStream.Tagger { w ->
-            VoicePolishStream.Labels(IntArray(w.size) { if (w[it] == '嗯'.code) VoicePolishTags.DEL else VoicePolishTags.KEEP }, IntArray(w.size) { if (w[it] == '了'.code) 2 else 0 })
+        val tags = FakeRecognizer.polishTags(listOf("", "，", "。"), listOf("none"))
+        val tagger = { w: IntArray ->
+            FakeRecognizer.labels(IntArray(w.size) { if (w[it] == '嗯'.code) FakeRecognizer.DEL else FakeRecognizer.KEEP }, IntArray(w.size) { if (w[it] == '了'.code) 2 else 0 })
         }
         voice.polish = tags to tagger
     }

@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.input.voice
 
 /**
  * Tap to talk: listens with no finger held, a mask over the keys, till a tap ends it: what shows is typed at once, with
- * nothing more recorded or recognized. Stopped otherwise (quiet a minute, a call ringing) the microphone stays on for the
+ * nothing more recorded or recognized, unless the models' load held some of it up: that is recognized first. Stopped otherwise (quiet a minute, a call ringing) the microphone stays on for the
  * tail, then what is left is typed once recognized; a press meanwhile ends the tail. Hidden: stopped, the rest typed
  * straight into the field. Another field: what was heard so far typed at once (its connection is about to go).
  */
@@ -36,7 +36,7 @@ class VoiceTap {
     enum class Act {
         NONE,
 
-        /** Tapped: what shows typed now, the recognizer not waited for. */
+        /** Tapped: what shows typed now, the recognizer waited for only with what the models' load held up. */
         TYPE_SHOWN,
 
         /** The microphone closed a tail from now; what is left typed once recognized. */
@@ -78,8 +78,9 @@ class VoiceTap {
             }
         }
         when (act) {
-            Act.STOP, Act.STOP_NOW, Act.HIDE -> state = State.STOPPING
-            Act.TYPE_NOW, Act.TYPE_SHOWN -> state = State.OVER
+            // the talk tells when a tap ended it ([ended]): at once, or once the rest is recognized
+            Act.STOP, Act.STOP_NOW, Act.HIDE, Act.TYPE_SHOWN -> state = State.STOPPING
+            Act.TYPE_NOW -> state = State.OVER
             Act.NONE, Act.CUT -> {}
         }
         return act

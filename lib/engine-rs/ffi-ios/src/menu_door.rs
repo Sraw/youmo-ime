@@ -59,6 +59,11 @@ impl Keyboard {
         self.typist().undo_act(token).map(Into::into).map_err(failed)
     }
 
+    /// A tap on the code row, before its code point [at].
+    pub fn move_cursor(&self, at: i32) -> Result<KeyReply, TypingError> {
+        self.typist().move_cursor(at).map(Into::into).map_err(failed)
+    }
+
     /// 联想's ×.
     pub fn drop_predictions(&self) -> Result<KeyReply, TypingError> {
         self.typist().drop_predictions().map(Into::into).map_err(failed)
@@ -67,6 +72,16 @@ impl Keyboard {
     /// [count] of the whole list from the [from]th, fewer at its end.
     pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<String>, TypingError> {
         self.typist().candidates(from, count).map_err(failed)
+    }
+
+    /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
+    pub fn quick_list_folders(&self) -> Result<Vec<String>, TypingError> {
+        self.typist().quick_list_folders().map_err(failed)
+    }
+
+    /// The candidates of the whole list, as [Keyboard::candidates_from] counts, of [folder]'s entries, ＋添加 last.
+    pub fn quick_list_rows(&self, folder: String) -> Result<Vec<i32>, TypingError> {
+        self.typist().quick_list_rows(&folder).map_err(failed)
     }
 
     /// The [index]th of the whole list, as [Keyboard::candidates_from] counts; nothing where it no longer is [text].

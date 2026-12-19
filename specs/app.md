@@ -35,10 +35,13 @@ ends with `=`, worked out by `Calculation` in ime-core, and dropped as the curso
 `FcitxInputMethodService.dropPredictions` → `HostCore.dropPredictions`, `EngineEvent.DROP_PREDICTIONS` while the list
 shown is still 联想's: `Action.DropPredictions`, the list alone put away, the session's context, own space and correction's undo
 kept; Escape's reset lost them, and the context told again after it had English offer a correction's typed word; 0.6.1). Its buttons besides the menu key are the user's
-(`internal.toolbarButtons`, one string): `ToolbarConfig` in ime-core parses it (empty is the v0.4
-bar) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
-offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end)
-and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
+(`internal.toolbarButtons`, one string: `toolbar,|,right[,|,left]`, the third section only when something is pinned at the
+left, so a version before 0.8.0 reads it with every button kept, the left's at its right): the board crate's `toolbar::ToolbarConfig`
+parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; an
+unticked one at a side read as the toolbar's unticked; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
+offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end),
+which at the left (after the menu key, or in its slot where 显示展开按钮, `internal.toolbarExpandButton`, is off and no screen reader
+is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
 `IdleUi.arrange` places them. The bar is split into slots of one width, `ToolbarConfig.Layout.slots`, again as its width
 changes: as many as fit at about a bar button's own width, never fewer than the menu key, the right's and two between; the
@@ -49,14 +52,24 @@ as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's pict
 past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
 show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
 read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
-A bar arranged before 手写 was on the list (0.6.0's, `ToolbarConfig.handwritingNeverOffered`) gets it after 表情 at the start (`AppPrefs.offerHandwriting`, in `dropRetired`). The ⋯ panel's own actions live in `PanelActions`, called by
+A long press on a button (`KawaiiBarComponent.setLongPress`, `RustBarRules.toolbarPress`) opens a `PopupMenu` of the crate's
+`toolbar::choices` for where it is (pin left or right, unpin, remove, 工具栏设置…), save at once with an undo chip; a pin is refused
+(「栏太窄，放不下」, `toolbarEdited` null) where the sides would leave fewer than two slots between. Pinned 🌐 (the input method
+picker) and the cursor arrows (their repeat) keep their own long press; on the toolbar every button has the menu
+(`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
+toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
+row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
+menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) lists three headed sections (`Item.Section`,
+not draggable: `DynamicListAdapter.removable`), written back by `toolbar::ToolbarConfig::arranged`, and previews the bar at
+the screen's width.
+A bar arranged before 手写 was on the list (0.6.0's, `RustBarRules.handwritingNeverOffered`) gets it after 表情 at the start (`AppPrefs.offerHandwriting`, in `dropRetired`). The ⋯ panel's own actions live in `PanelActions`, called by
 `StatusAreaWindow` and the bar's buttons alike. A new panel entry that should be a button too is a
 `ToolbarButton`, its `ToolbarButtonLooks`, its icon in `BarIcons.of` (a name a theme may replace; `Icons.TOOLBAR` if new), its action in `PanelActions`, and a branch in
 `KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same).
 简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, unticked by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells); being the panel's own (`PanelActions.OWN`) they are never added to it as overflow.
 单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where `Capability.NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL or email; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, TYPE_NULL or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
-The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (`ToolbarConfig.DEFAULT`: 表情, 手写,
-语音, 收起; `withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
+The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (the crate's default: 表情, 手写,
+语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
 `HandwritingMode.offered` (not English, not a password). Its state is `Internal.handwritingOpen`, kept across
 keyboards, input methods and restarts; lit (`ToolButton.setOn`, checkable for TalkBack) while on, and as
 `CandidateUi`'s `candidate_handwriting_btn`, left of ⌄, while candidates show. Turned on it warms the recognizer;
@@ -281,6 +294,19 @@ hidden or detached, they stop (detached, every node's drawing let go). `KeyEffec
 
 ### Keys
 
+The commands that are a bar button too (简繁, 全角, 中英文标点, 手写, 悬浮) are that button's tap (`KawaiiBarComponent.press`), its name and its
+icon, so neither says nor does anything else where it cannot act. What is typed goes in first on every platform (the bar's buttons are
+not there while typing), but for 简繁 on iOS and HarmonyOS, which leaves it. 符号面板 is 符's `KeyboardWindow.switchLayout`, remembered as its is. 拆字 asks `letter_board::chaizi_key` what opens it on the keyboard the
+input method types on: u on full pinyin's, 双拼's U, or a grouped keyboard's code as a long press's U sends; none is said
+(`chaizi_not_here`), nothing put in. Its letter is sent in the job that puts in what is typed, so a key pressed straight after comes after it. 笔画查字 has no command: the same u or U opens it. 候选词注音 writes pinyin's `CandidateReading` by
+`toolbar::reading_flipped`, the style turned off kept in `candidate_reading_last`. What a platform has not (`touch_door::DONE`, `scene::DONE`: HarmonyOS's IME Kit undoes nothing)
+is not offered there (`offered_here`) and does nothing, the line kept (the iOS and HarmonyOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
+unknown (from 0.8.0; 0.7.3 drops it as it saves) till that way of the key is set (a dialog's OK writes the ways changed alone) or the key reset, and a key renamed takes it along; the pet's and the scroll lists' stores always have.
+Every platform's command pickers (a way's, a scroll list's 加命令…) list the commands under the board crate's `shortcut::Group`s
+(编辑, 光标与选择, 面板, 输入法与键盘, 开关, 笔画; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
+keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
+HarmonyOS's `SwipePageDoor.commandGroups`. The pet's picker keeps its own order (`pet_stores::offered`).
+
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,
 `Swipe`, `DoubleTap`), each a `KeyAction` (`HostKeyAction`, `SymAction`, `CommitAction`,
@@ -458,6 +484,10 @@ SceneTouch's Pointer), so typing done Shift is back as it was left. A tap that w
 lifted on 分词 is 分词's too, only where the scene shows the `apostrophe` key: a theme's or user's qwerty without it keeps
 its Shift Shift (drawn, read, tapped, locked and swiped as ever). 快速输入 run from a shortcut or menu
 (`KeyShortcutRunner`) commits what is typed first, as 符's long press does, so its keyword never starts on pinyin.
+快速输入 shown as a list (`QuickPhraseListWindow`; iOS's and HarmonyOS's `QuickListPanel`) has a row of folder tabs
+where the user's entries are in more than one folder: the host's `quick_list_folders` (none while a key is typed) and
+`quick_list_rows(folder)`, the candidates of a folder's entries and ＋添加, which a tap and a long press go by. ＋添加 in a
+folder opens the editor in it, as the settings page's ＋ does (`HostApi.quickListShown`, HarmonyOS's `Typing.quickListFolder`).
 The keyboard's height (0.6.1, 061-landscape-height): upright the level's percent of the screen's height; 横屏 four rows
 of the level's dp (`KeyboardSizes.heightPx`, `KeyboardHeightLevels.landscapeRowDp`: a phone's 34/41/48/54/59, a large
 screen's 48/52/56/60/64, a value between two levels between their rows), a large screen one whose display's short
@@ -2448,17 +2478,18 @@ resets it and ends the engine's window.
   Its labels are the whole clip's, tagged once by voice-eval, not the app's: on the phone the tagger sees only the
   window it is asked about (`VoicePolishStream.WINDOW`, 64 characters, nothing after it), so a clip longer than a window
   is scored with labels that saw more context than the app's would. The run's `tagged:` line counts those clips (`long=`).
-- `VoiceLive` (ime-core) keeps the closed segments and the one being said: joined with nothing where neither has a
+- The talk's post-processing is the voice crate's (`lib/engine-rs/voice`: `live.rs`, `polish.rs`, `numbers.rs`, `text.rs`,
+  `writing.rs`; the app runs only the tagger's model for it). `VoiceLive` keeps the closed segments and the one being said: joined with nothing where neither has a
   mark (a mark at a pause is the tagger's, its after and num heads: the owner's decision 2026-11-10; the tagger's
   training data, voice-eval `fusion_exp.py`'s `joined`, still has a 「，」 there, retraining is a later task), a
   space between English words or numbers in digits, and a segment that starts with a mark (the recognizer's context
   outliving the reset) ends the one before with it, not two marks in a row. 语音整理 is always on (no switch; `voice_polish` retired): its
   `VoicePolishStream` (K = 16, window 64) runs the polish tagger (`VoicePolisher`: ELECTRA-small int8 through
-  `OrtModel.runLongs`, `voice/polish-tagger.ort` + `.json`; outputs op, after and num) on the text as it grows,
+  `OrtModel.runLongs`, its ids and labels by the crate's `VoicePolishVocab`, `voice/polish-tagger.ort` + `.json`; outputs op, after and num) on the text as it grows,
   freezing each character's three labels once 16 characters follow. Numbers are the tagger's alone: adjacent
   characters of a num class not none (deleted ones skipped) are one run, written as its majority class by
-  `ChineseNumbers.written` (value, digits, date, time, money, percent, model, ratio; conversion only, no rules on
-  whether; a time's 半, 刻, 整 and a bare hour stay characters: 8点半, 7点整, 8点; hour and minutes 10:15). `VoiceText.clean` (spaces, spelled letters, noise) runs after it. A tagger that fails to load, or
+  `numbers::written` (value, digits, date, time, money, percent, model, ratio; conversion only, no rules on
+  whether; a time's 半, 刻, 整 and a bare hour stay characters: 8点半, 7点整, 8点; hour and minutes 10:15). `text::clean` (spaces, spelled letters, noise) runs after it. A tagger that fails to load, or
   fails at the end, leaves the raw recognized text typed, numbers in characters.
 - What is heard so far is the field's composing text (`FcitxInputMethodService.composeVoice`): voice's text is the
   text itself, as English's word (pitfalls.md). Not in a password field, a raw-key (`TYPE_NULL`) one, nor when the
@@ -2483,7 +2514,8 @@ resets it and ends the engine's window.
   listener closed, so nothing recognized later is typed; no tail, no last recognition, no end polish), `cut`,
   `drop`, `typeNow`. `VoiceHoldSession` adds the held finger (`VoiceHold`'s cancel zone, the lift);
   `VoiceTapOverlay` adds the tap's: what each press does is `VoiceTap` (ime-core): the microphone, the mask or a
-  press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`; no ×: the user's
+  press off it (the bar's other buttons, the candidates) end it with what shows (`TYPE_SHOWN`, stopping till the run
+  says it is over: at once, but for what the models' load held up, rust-engine.md; no ×: the user's
   decision 2026-11-07, what is not wanted is deleted after; no last recognition: 2026-12-04, 071-plan M5, what the
   last recognition would have added is lost, measured in `dev/design/071-work/voice.md`), a press after another
   stop (the quiet minute, an interruption) cuts the tail,
@@ -2498,12 +2530,12 @@ resets it and ends the engine's window.
   microphone's own touch before its tap; the floating keyboard's handle (`InputView.handleShown`) is not off it:
   dragging the keyboard talks on. No Enter on the mask (the user's decision 2026-11-06: it would not follow
   the theme): to send, stop it, then the keyboard's Enter.
-- Tapped, what is settled is typed as it is said (060-voice-tap-to-talk.md, the user's decision): `VoiceLive.Heard`
+- Tapped, what is settled is typed as it is said (060-voice-tap-to-talk.md, the user's decision): `live::Heard`
   carries `settled`, the end of the part that cannot change: of the closed segments only (`VoiceChoice` may still
   choose the open one otherwise), of the tagger's frozen labels only (`VoicePolishStream.frozenPrefix`), and cut
-  just after a pause or end mark followed by something said (`VoiceLive.settledEnd`), so neither the tagger's
-  marks nor `VoiceText.clean`'s joins straddle the cut. A Fun block's head closed with its end held for a seam
-  (`FunTalk.Out.closed(text, held = true)`, `VoiceLive.closed(raw, held)`) is followed by what is said next, not by
+  just after a pause or end mark followed by something said (`live::settled_end`), so neither the tagger's
+  marks nor `text::clean`'s joins straddle the cut. A Fun block's head closed with its end held for a seam
+  (`FunTalk.Out.closed(text, held = true)`, `VoiceLive::closed(raw, held)`) is followed by what is said next, not by
   the next segment's own mark: its last mark settles once the first character said after it shows and, with the
   polish, is frozen and kept (a deleted 「嗯」 there leaves it open till the segment closes); a held tail closed as a
   noise ends that. `VoiceTalk` (ime-core) types what newly settled (cleaned on
@@ -2511,12 +2543,12 @@ resets it and ends the engine's window.
   typed at the end. The raw text instead (the polish failed: mid-talk, `Heard.fallback`, or at the end,
   `VoiceRun`'s `said` raw), what was typed is found in it as a subsequence, its marks skipped and a character of
   raw's it lacks (the 「嗯」 the polish took out) passed over (`VoiceTalk.rest(raw = true)`): 「我到了。」 typed, raw
-  「嗯我到了马上走」, only 「马上走」 is left. `VoiceLive.settled` types nothing where what shows does not start with
+  「嗯我到了马上走」, only 「马上走」 is left. `live::settled` types nothing where what shows does not start with
   the frozen part (out of step: it should not be). Mid-talk parts go straight in (`FcitxInputMethodService.voiceHeard`: `commitVoice`, synchronous,
   then the tail composed, in one batch edit); the last part goes through fcitx as the hold's does.  Another field mid-talk types what was heard so far into the first at once (`typeNow`,
   `commitVoice`: its connection is about to go); what the recognizer had not decoded yet is lost. Given up (15 s)
   or failed, tapped or held (`VoiceSession.endTypingWhatWasHeard`, every session), what was heard last is typed too (what was said stays, the user's rule), and the message is
-  `voice_tap_cut_short` if anything went in (as it was said or now), `voice_hold_nothing` only if nothing did. The polish failing (`VoiceLive.Heard.fallback`: the raw text, not in step with the
+  `voice_tap_cut_short` if anything went in (as it was said or now), `voice_hold_nothing` only if nothing did. The polish failing (`Heard::fallback`: the raw text, not in step with the
   polished part typed) stops typing as it is said for the rest of the talk. Each part is cleaned on its own, so a
   sound alone between two marks (「嗯，」「哦。」) can go where the whole cleaned at once keeps it: accepted. Held,
   nothing is typed before the lift (`asItGoes = false`).
@@ -2536,7 +2568,7 @@ resets it and ends the engine's window.
   `VoiceOddsInput`), silero's `compute` scoring each window; a sensitivity hears speech at its threshold for 0.16 s.
   It shows silero alone: the base voice still types soft text the detector missed under −50 dB (`VoiceQuiet`'s SOFT),
   the enhanced one's cut needs 0.25 s.
-- 语音写法 (`VoiceWriting`, ime-core; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `VoiceText.clean`, before
+- 语音写法 (`writing.rs`; the file and the page's checks through engine-binding's `VoiceWriting`; `dev/design/070-doubao-voice/voice-custom-writing.md`): after `text::clean`, before
   the end mark, over all `VoiceTalk` gives out (each part typed, the composing tail, `rest`, the card's `shown`), never
   over the heard text it keeps, which the raw text is matched against when the polish fails. 单位写成符号
   (`keyboard.voiceUnitSymbols`, off) writes the preset's units (毫克 mg … 摄氏度 ℃; no 度, 秒 or 百分之) right after a
@@ -2604,7 +2636,7 @@ of it tones aside, `PROMPT_FUZZY`'s pairs too (speech's blurs, not the typing fu
 `fa_decode_whole`'s `hotwords`, the context prompt (`lib/funasr/README.md`). Fun's marks are kept (`FunMarks.KEEP`: `VoicePolisher.stream(addMarks = false)`,
 but for a talk's end it left unmarked, which takes the tagger's stop at `finish` (ASCII `.?!` when the talk has no Han
 and ends in an ASCII letter: `englishEnd`), and a seam's 。 FunTalk took out
-(`VoiceMarks.SEAM`, below), which takes the tagger's mark there;
+(`marks::SEAM`, below), which takes the tagger's mark there;
 written CER 13.98 against 14.34 stripped; a debug build can strip them, below). `youmo-voice`'s `FunBlocking` runs `unheld` then `fix` on each block, inside the run: held characters come from `rareHeld` over the CJK blocks (`recognizerChars`, no tokens to read). `alike` is
 `HostApi.voiceAlike` (ime-core `EngineAssets.voiceAlike`: the dictionary's words of the same reading, tones and length, a
 held character's only among 通用规范 levels 1–2), asked once a word a talk; a word still there after `FunTalk` decodes its
@@ -2623,17 +2655,17 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   `loadFailure`), not the models' message.
 
 - Seams (fun-test1-issues.md §6.5): a block whose next may begin within `FunConfig.seamPauseMs` (3 s) closes typing up to
-  its last clause (`VoiceLive.settledEnd`) and holds the rest; the next block is decoded with it (`fa_decode_seam`: the
+  its last clause (`live::settled_end`) and holds the rest; the next block is decoded with it (`fa_decode_seam`: the
   audio from the held block's start, what is typed of it the forced prefix, hotwords and banned phrases as a whole
   block's, the cap a tick's less the prefix) when that fits where the block alone would (before the next tick, on the
   block's first try only, as a tick cuts the longer run short the likelier; at the release, a chosen block upgraded
   newest first with what `FunRelease.plan` left, `FunRelease.seams`), not past `seamMaxMs` (40 s) from that start.
-  Otherwise the block is decoded alone and joined to the held end with its 。 replaced by `VoiceMarks.SEAM` (U+2063),
+  Otherwise the block is decoded alone and joined to the held end with its 。 replaced by `marks::SEAM` (U+2063),
   but between two ASCII letters or digits, which the 。 alone keeps apart (100。200); a blocked phrase the join makes is
-  cleaned. `VoicePolishTags.read` takes SEAM as a Fun mark and `markAfter` writes the tagger's label there (after a
+  cleaned. `VoicePolishTags::read` takes SEAM as a Fun mark and `markAfter` writes the tagger's label there (after a
   closing quote Fun wrote before it, too); it is never typed nor read as text (the polish's `rest`, `VoiceRerank.bare`,
-  `VoiceChoice.Talk.kept`'s stretches), and with no polish it is Fun's 。 again (`restored`: `VoiceLive.raw`,
-  `VoiceText.clean`). A held block's typed text is never redone; the next prefix after a seam goes back to the held
+  `VoiceChoice.Talk.kept`'s stretches), and with no polish it is Fun's 。 again (`restored`: `VoiceLive::raw`,
+  `text::clean`). A held block's typed text is never redone; the next prefix after a seam goes back to the held
   block's start (chains), after a join only the block's own typed text; a join past `seamMaxMs` from the chain's start
   types the held end and starts the chain at its own start. `FunTiming` counts seams and downgrades, the talk's last
   block apart (`seamsMid`, `seamsLast`, `seamDownsMid`, `seamDownsLast`, `seamMs`); a seam is neither learnt from nor
@@ -2642,7 +2674,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
 - With Fun, the words of `VoiceHomophones` a stretch has as they are (`writtenIn`: Fun wrote them from the prompt) go to
   the polish's kept words as those put in do (`VoiceChoice.Talk`'s `told`), so no number rule writes 萧十一郎 萧11郎.
   `promptWords` reads each word's toneless syllables once and only the words whose first is at a place.
-- ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (one per
+- ADPF (fun-adpf.md): where the phone has PerformanceHintManager (API 31) and gives sessions, `FunHints` (the voice crate's `fun/hints.rs` over the app's sessions; one per
   `Models.Fun`, closed with it) tells it each call's pace as `FunTalk` says it (`FunRecognizer.pace`): a live tick in a
   draft session, its target `tickTargetShare` (0.4) less part ends' share of its interval (`FunInterval.tickTargetMs`,
   never under the tick at full speed), so a tick slowed to it keeps ticks and part ends within `duty`; part ends, wholes,
@@ -2920,7 +2952,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   room was never heard as text (it takes a longer stretch of room alone), so no Latin was typed with
   the Chinese. The q44 clips: 3rd loudest window −59.5 dBFS as made, the debug log's env −60 to −54
   on the emulator. the quiet golden's golden cases: `lib/ime-core/src/test/resources/voice/quiet_golden.py`.
-- **Polish guard**: `VoicePolishStream` applies `VoicePolishTags.guarded` to the tagger's labels:
+- **Polish guard**: `VoicePolishStream` applies `VoicePolishTags::guarded` to the tagger's labels:
   an English letter is kept, nothing written after a full stop. Its del took the second r of
   「sorry」 (「I'm sory.。」); on ascend's 142 texts with English it changed letters in 10, guarded
   in 0, the Chinese unchanged; repeated English words (「big big」) are no longer taken out.
@@ -2936,7 +2968,7 @@ block again without it is deleted (`VoiceBlocking.deleted`).
   one end to the next, is a copy of the sentence beside it (「发微信给我。发微信给我。」, VO-72: the v4 tagger takes only the
   second 信, the older one all of it); the talk's start and end count as ends, and a deleted run over an end is judged a
   sentence at a time (「好的。好的。好的。」 keeps all three). The ends
-  are Fun's 。？！, the .?! it writes after English, and a block's pause (`VoiceMarks.SEAM`), its marks read apart from
+  are Fun's 。？！, the .?! it writes after English, and a block's pause (`marks::SEAM`), its marks read apart from
   the text, and with either pack the segments' ends (Fun's blocks; the voice pack's endpoints: 1.2 s of silence, or a
   segment grown too long), which `VoiceLive` passes to `VoicePolishStream.update`/`finish` and keeps over a restart.
   The voice pack's recognizer writes no marks, and Fun often writes none after a block it reads as going on (said

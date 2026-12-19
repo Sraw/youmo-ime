@@ -76,7 +76,7 @@ class ClipboardChunksWindow(
 
     private val ui by lazy {
         ClipboardChunksUi(context, theme, ScenePanels.clipboard(context, theme), shown, cut = shown.length < text.length) {
-            service.commitOverEngine(it)
+            if (!service.pasteText(it)) return@ClipboardChunksUi
             // now, not when it closes as the panel's: no list here to shift under the finger
             if (moveUsedFirst) service.lifecycleScope.launch { ClipboardManager.used(listOf(id)) }
             if (ClipboardWindow.returnsAfterPaste(returnAfterPaste)) windowManager.attachWindow(KeyboardWindow)

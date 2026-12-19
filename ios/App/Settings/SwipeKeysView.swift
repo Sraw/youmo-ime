@@ -499,6 +499,12 @@ private struct KeyDialog: View {
         }
     }
 
+    // the command the way had as the dialog opened, one of another platform's too
+    private func stored(_ id: String) -> String? {
+        let way = ["down": cap.down, "left": cap.left, "right": cap.right][id] ?? cap.up
+        return way.command.isEmpty ? nil : way.command
+    }
+
     private func wayEditor(_ name: String, _ w: Binding<SwipeWay>, on: Bool, id: String) -> some View {
         Section {
             Picker("做什么", selection: w.kind) {
@@ -516,7 +522,11 @@ private struct KeyDialog: View {
                 TextField("显示为", text: Binding(get: { w.wrappedValue.label ?? "" }, set: { w.wrappedValue.label = $0.isEmpty ? nil : $0 }))
             case "command":
                 Picker("命令", selection: w.command) {
-                    ForEach(swipeCommands(), id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
+                    ForEach(swipeCommandGroups(stored: stored(id)), id: \.group) { g in
+                        Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
+                            ForEach(g.commands, id: \.self) { Text(SwipeKeysView.commandNames[$0] ?? $0).tag($0) }
+                        }
+                    }
                 }
                 .accessibilityIdentifier("wayCommand-\(id)")
                 Toggle("显示成文字", isOn: w.asText)
@@ -535,7 +545,7 @@ private struct KeyDialog: View {
             }
         }
         .changed(w.wrappedValue.kind) { kind in
-            if kind == "command", w.wrappedValue.command.isEmpty { w.wrappedValue.command = swipeCommands().first ?? "" }
+            if kind == "command", w.wrappedValue.command.isEmpty { w.wrappedValue.command = swipeCommands(stored: nil).first ?? "" }
         }
     }
 }
@@ -560,8 +570,12 @@ private struct ScrollDialog: View {
                 Section {
                     ItemsEditor(editor: list, long: false, asIs: row.keepsAsIs, version: $version)
                     Menu("加命令…") {
-                        ForEach(scrollCommands(), id: \.self) { c in
-                            Button(SwipeKeysView.commandNames[c] ?? c) { _ = list.addCommand(key: c); version += 1 }
+                        ForEach(scrollCommandGroups(), id: \.group) { g in
+                            Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
+                                ForEach(g.commands, id: \.self) { c in
+                                    Button(SwipeKeysView.commandNames[c] ?? c) { _ = list.addCommand(key: c); version += 1 }
+                                }
+                            }
                         }
                     }
                     Text("点一项选中，再用上面的按钮挪动、删除。").font(.caption).foregroundStyle(.secondary)

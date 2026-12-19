@@ -78,6 +78,8 @@ struct State {
     list: Option<TempCandidateList>,
     // one for each candidate; None for ＋添加
     found: Vec<Option<Found>>,
+    // the book's, while the user's entries are listed (nothing typed)
+    folders: Vec<String>,
 }
 
 impl State {
@@ -172,6 +174,20 @@ impl QuickPhrase {
         state_ref(ic).filter(|s| s.active).and_then(|s| s.found.get(global_index).cloned().flatten())
     }
 
+    /// The folders the open list can be viewed by one at a time ("" 未分类), the settings page's order: none where its
+    /// entries are all in one, or a key is typed.
+    pub fn list_folders(&self, ic: &InputContext) -> Vec<String> {
+        let folders = state_ref(ic).filter(|s| s.active).map(|s| s.folders.clone()).unwrap_or_default();
+        if folders.len() < 2 { Vec::new() } else { folders }
+    }
+
+    /// The candidates of the open list whose entries are in `folder`, ＋添加 last, as they are now.
+    pub fn list_rows(&self, ic: &InputContext, folder: &str) -> Vec<usize> {
+        let Some(s) = state_ref(ic).filter(|s| s.active) else { return Vec::new() };
+        let of = |f: &Option<Found>| f.as_ref().is_none_or(|f| f.folder == folder);
+        s.found.iter().enumerate().filter(|(_, f)| of(f)).map(|(i, _)| i).collect()
+    }
+
     /// `QuickPhraseTempMode::trigger`; fcitx's text/prefix/key arguments only come from pinyin's hand-off, never here.
     pub fn start(&mut self, ic: &mut InputContext, out: &mut Vec<TempEvent>) {
         let s = state(ic);
@@ -209,6 +225,7 @@ impl QuickPhrase {
             Some(list)
         };
         s.found = found;
+        s.folders = if empty && with_mine { book.folders().to_vec() } else { Vec::new() };
         let none_yet = with_mine && book.mine().is_empty();
         s.hint = if empty && none_yet { u16s(&self.strings.empty_hint) } else { Text::new() };
         self.show(ic, out);

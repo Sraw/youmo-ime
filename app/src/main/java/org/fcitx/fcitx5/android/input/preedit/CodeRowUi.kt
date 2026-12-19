@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.preedit
 
 import android.content.Context
 import android.text.SpannedString
+import android.util.TypedValue
 import android.view.GestureDetector
 import android.view.MotionEvent
 import android.view.View
@@ -15,6 +16,7 @@ import android.widget.TextView
 import androidx.core.text.buildSpannedString
 import androidx.core.view.doOnPreDraw
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.rs.RustCodeRow
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -34,6 +36,24 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
 
     /** In code points (HostApi.moveCursor). */
     var onTap: ((Int) -> Unit)? = null
+
+    /** The row grown for editing, or back ([RustCodeRow.enlarged]). */
+    var onEnlarged: ((Boolean) -> Unit)? = null
+
+    /** A finger held on the row: where it is in the window and the code around the cursor; [onMagnified] as it lifts. */
+    var onMagnify: ((x: Int, before: String, after: String) -> Unit)? = null
+    var onMagnified: (() -> Unit)? = null
+
+    /** A step of the cursor under a finger held on the row. */
+    var onStep: (() -> Unit)? = { InputFeedbacks.hapticFeedback(root) }
+
+    var enlarged = false
+        private set
+    // a tap's or hold's: the code the engine answers with keeps the row grown, the cursor at its end too
+    private var touched = false
+    private var holding = false
+    private var heldAt = -1
+    private var heldX = 0f
 
     /** [notice] units of the line below (0 for none): a tap on it is [onNotice]'s, a screen reader's click on the row too. */
     var onNotice: (() -> Unit)? = null
@@ -78,15 +98,73 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
                     return true
                 }
                 if (preeditShown.isEmpty()) return false
+                touched = true
+                grow(true)
                 onTap?.invoke(RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown))
                 return true
             }
+
+            override fun onLongPress(e: MotionEvent) {
+                if (preeditShown.isEmpty()) return
+                holding = true
+                touched = true
+                heldAt = -1
+                row.requestDisallowInterceptTouchEvent(true)
+                // before growing: a new text size leaves no layout till the next pass
+                held(e.x)
+                grow(true)
+            }
         })
-        upView.setOnTouchListener { _, e -> taps.onTouchEvent(e) }
+        upView.setOnTouchListener { _, e ->
+            if (holding) {
+                when (e.actionMasked) {
+                    MotionEvent.ACTION_MOVE -> held(e.x)
+                    MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> {
+                        holding = false
+                        onMagnified?.invoke()
+                    }
+                }
+                true
+            } else {
+                taps.onTouchEvent(e)
+            }
+        }
         // touches are the detector's; this is a screen reader's double tap
         upView.setOnClickListener { if (notice > 0) onNotice?.invoke() }
         upView.isClickable = false
     }
+
+    // the cursor to the character edge under the finger, each step felt; the magnifier follows
+    private fun held(x: Float) {
+        heldX = x
+        val layout = upView.layout ?: return
+        val at = RustCodeRow.tapAt(layout.getOffsetForHorizontal(0, x - upView.totalPaddingLeft), cursorShown, auxShown, preeditShown)
+        if (at != heldAt) {
+            if (heldAt >= 0) onStep?.invoke()
+            heldAt = at
+            onTap?.invoke(at)
+        }
+        magnify()
+    }
+
+    private fun magnify() {
+        if (!holding) return
+        val code = preeditShown
+        val cursor = if (cursorShown < 0) code.codePointCount(0, code.length) else code.codePointCount(0, (cursorShown - auxShown).coerceIn(0, code.length))
+        val (before, after) = RustCodeRow.magnified(code, cursor)
+        val at = IntArray(2).also { upView.getLocationInWindow(it) }
+        onMagnify?.invoke(at[0] + heldX.toInt(), before, after)
+    }
+
+    private fun grow(on: Boolean) {
+        if (on == enlarged) return
+        enlarged = on
+        if (on) normalSize = upView.textSize
+        upView.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (on) normalSize * RustCodeRow.ENLARGED_TEXT else normalSize)
+        onEnlarged?.invoke(on)
+    }
+
+    private var normalSize = 0f
 
     override fun lines(above: SpannedString, below: SpannedString): Pair<CharSequence, CharSequence> {
         val line = if (below.isEmpty()) above else buildSpannedString { append(above); append(GAP); append(below) }
@@ -100,6 +178,13 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         belowShown = belowAt + if (cursorShown in 0..belowAt) 1 else 0
         auxShown = inputPanel.auxUp.length
         preeditShown = inputPanel.preedit.toString()
+        grow(RustCodeRow.enlarged(enlarged, touched || holding, preeditShown.isEmpty(), cursorShown))
+        touched = false
+        if (preeditShown.isEmpty() && holding) {
+            holding = false
+            onMagnified?.invoke()
+        }
+        magnify()
         // one waiting at a time, while the window draws nothing
         if (visible && !revealing) {
             revealing = true

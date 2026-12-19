@@ -20,7 +20,7 @@ extern "C" {
 #endif
 
 // raised with any change to the table below
-#define YOUMO_VOICE_DOOR 1
+#define YOUMO_VOICE_DOOR 2
 
 typedef struct youmo_voice_tagger youmo_voice_tagger;
 
@@ -39,6 +39,7 @@ typedef struct youmo_voice_door {
     uint32_t version;
     uint32_t size;
     const char *(*sherpa_last_error)(void);
+    void (*sherpa_on_thread_start)(void (*start)(void));
     const SherpaOnnxOnlineRecognizer *(*create_recognizer)(const YoumoSherpaRecognizerConfig *config);
     void (*destroy_recognizer)(const SherpaOnnxOnlineRecognizer *recognizer);
     const SherpaOnnxOnlineStream *(*create_stream)(const SherpaOnnxOnlineRecognizer *recognizer, const char *hotwords,
@@ -69,6 +70,7 @@ typedef struct youmo_voice_door {
     fa_ctx *(*fa_open)(const char *backend_dir, const char *enc_gguf, const char *llm_gguf, int32_t n_threads,
                        uint64_t cpumask, uint32_t flags, char *err, size_t err_cap);
     void (*fa_close)(fa_ctx *ctx);
+    void (*fa_on_threads)(fa_ctx *ctx, void (*run)(void));
     int32_t (*fa_tick)(fa_ctx *ctx, const float *pcm, int32_t n, int32_t keep, int32_t max_tokens, int32_t final_,
                        char *out, int32_t out_cap, fa_stats *st);
     void (*fa_part_end)(fa_ctx *ctx);

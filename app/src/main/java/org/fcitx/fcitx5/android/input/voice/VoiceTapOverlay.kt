@@ -160,6 +160,10 @@ class VoiceTapOverlay(
         BaseInputView.Hold.InputEnd.STARTED -> if (!session.sameField) press(Press.INPUT_ENDED) else Unit
         // before its connection goes
         BaseInputView.Hold.InputEnd.LEFT -> press(Press.INPUT_ENDED)
+        BaseInputView.Hold.InputEnd.REMADE -> {
+            session.remade = true
+            press(Press.INPUT_ENDED)
+        }
     }
 
     // on the screen: moved and scaled with the keyboard (floating), which its width and height alone do not tell

@@ -3,9 +3,9 @@
 //! one emoji is Swift's to see.
 
 use std::sync::{Arc, Mutex, MutexGuard};
-use youmo_board::idle_bar::{Display, IdleBar};
+use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
-use youmo_board::toolbar::{Button, Situation, ToolbarConfig};
+use youmo_board::toolbar::{self, Button, Choice, Room, Situation, ToolbarConfig};
 use youmo_board::{a11y_tree, bar_icons, emoji_tones};
 use youmo_engine::phrase::EmojiData;
 use youmo_scene::layout::model::Face;
@@ -157,21 +157,30 @@ impl From<Button> for BarButton {
 }
 
 /// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel. [more_only]: the menu key is ⋯ itself.
+/// [menu]: the menu key has the first slot, [left] after it.
 #[derive(uniffi::Record)]
 pub struct BarSlots {
     pub cell: i32,
     pub toolbar: Vec<BarButton>,
     pub pinned: Vec<BarButton>,
+    pub left: Vec<BarButton>,
     pub overflow: Vec<BarButton>,
     pub more_only: bool,
+    pub menu: bool,
+}
+
+fn worked(stored: &str, works: &[String]) -> ToolbarConfig {
+    let mut c = ToolbarConfig::parse(stored);
+    let lists = c.toolbar.iter_mut().chain(&mut c.pinned).chain(&mut c.left);
+    lists.for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
+    c
 }
 
 /// The setting [stored] held to the buttons this keyboard [works] with; the others keep their places in the setting.
+/// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`).
 #[uniffi::export]
-pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32) -> BarSlots {
-    let mut c = ToolbarConfig::parse(&stored);
-    c.toolbar.iter_mut().chain(&mut c.pinned).for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
-    let layout = c.layout(&Situation {
+pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, menu_hidden: bool) -> BarSlots {
+    let layout = worked(&stored, &works).layout(&Situation {
         voice: true,
         trad_simp: true,
         one_handed: true,
@@ -181,6 +190,7 @@ pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32) -
         full_width: true,
         punctuation: true,
         number_row: false,
+        menu_hidden,
     });
     let s = layout.slots(row, preferred, 0);
     let told = |b: &[Button]| b.iter().map(|b| BarButton::from(*b)).collect();
@@ -188,9 +198,67 @@ pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32) -
         cell: s.cell_px,
         toolbar: told(&s.toolbar),
         pinned: told(&layout.pinned),
+        left: told(&layout.left),
         overflow: told(&s.overflow),
         more_only: layout.more_only(),
+        menu: layout.menu,
     }
+}
+
+/// The menu key on the bar: as set, and always for VoiceOver.
+#[uniffi::export]
+pub fn bar_menu_shown(setting: bool, screen_reader: bool) -> bool {
+    toolbar::menu_key_shown(setting, screen_reader)
+}
+
+/// What a long press on [key] does where [stored] has it: [place] `toolbar`, `left` or `right`; [menu] whether it opens
+/// the menu of [choices] (`pin_left`, `pin_right`, `unpin`, `remove`, `settings`) or does the button's own.
+#[derive(uniffi::Record)]
+pub struct BarPress {
+    pub place: String,
+    pub menu: bool,
+    pub choices: Vec<String>,
+}
+
+#[uniffi::export]
+pub fn bar_press(stored: String, key: String) -> BarPress {
+    let Some(button) = Button::of_key(&key) else {
+        return BarPress { place: "toolbar".into(), menu: false, choices: vec![] };
+    };
+    let place = ToolbarConfig::parse(&stored).place(button);
+    let choices = toolbar::choices(place).iter().map(|c| c.key().into()).collect();
+    BarPress { place: place.key().into(), menu: toolbar::long_press_is_menu(button, place), choices }
+}
+
+/// [stored] after [choice] on [key]; None where a pin leaves the bar, [row] wide in slots of about [preferred], less than
+/// two slots between its sides, counting the buttons this keyboard [works] with.
+#[uniffi::export]
+pub fn bar_edited(
+    stored: String,
+    works: Vec<String>,
+    key: String,
+    choice: String,
+    row: i32,
+    preferred: i32,
+    menu: bool,
+) -> Option<String> {
+    let (button, choice) = (Button::of_key(&key)?, Choice::of_key(&choice)?);
+    let room = Room { row_px: row, preferred_px: preferred, menu };
+    let has = |b: Button| works.iter().any(|w| w == b.key());
+    ToolbarConfig::parse(&stored).edited(button, choice, room, has).map(|c| c.serialize())
+}
+
+/// Whether the bar holds what [stored] pins with two slots between, as [bar_edited] counts.
+#[uniffi::export]
+pub fn bar_fits(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> bool {
+    let has = |b: Button| works.iter().any(|w| w == b.key());
+    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu }, has)
+}
+
+/// A finger moved [x] and [y] pt on the bar's empty middle: a swipe across, which opens or folds the toolbar.
+#[uniffi::export]
+pub fn bar_swiped_across(x: f64, y: f64, threshold: f64) -> bool {
+    idle_bar::swiped_across(x as f32, y as f32, threshold as f32)
 }
 
 /// Whether the toolbar is open: as the user left it.
@@ -216,6 +284,12 @@ impl BarFold {
 
     pub fn field_started(&self, password: bool) {
         held(&self.0).field_started(password);
+    }
+
+    /// A swipe across the empty bar, or the 工具栏 command: the menu key's tap where the bar is empty or the toolbar
+    /// open; whether it changed anything.
+    pub fn swiped(&self) -> bool {
+        held(&self.0).swiped(0).is_some()
     }
 }
 

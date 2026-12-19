@@ -17,7 +17,4 @@ object VoiceEnd {
         /** No closing mark at the end of any field, "etc." too. */
         DROP,
     }
-
-    // a full stop and a comma left at a stretch's end, not a colon, a question's or an exclamation's
-    private const val CLOSING = VoiceMarks.CLOSING
 }

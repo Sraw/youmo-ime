@@ -198,6 +198,8 @@ pub enum Act {
     DeleteBegin,
     /// A step longer (right shorter) the selection [Act::DeleteEnd] deletes.
     DeleteMove(i32),
+    /// Its free end lines down (up negative), as [Act::SelectLines]; never past where it began.
+    DeleteLines(i32),
     DeleteEnd,
     /// What is typed dropped.
     Reset,
@@ -390,7 +392,7 @@ impl Touches {
             s.swipe_threshold_y = px(OFF);
             s.repeat = spec.kind == Kind::Backspace;
         }
-        if spec.kind == Kind::Space {
+        if matches!(spec.kind, Kind::Space | Kind::Backspace) {
             s.cross_step_y = px(LINE);
         }
         self.swipes.attach(s, &swipe);
@@ -1009,12 +1011,18 @@ impl Held<'_> {
                 *self.selecting = false;
                 false
             }
-            (Kind::Backspace, GestureType::Move) if e.count_x != 0 => {
+            (Kind::Backspace, GestureType::Move) if e.count_x != 0 || e.count_cross_y != 0 => {
                 if self.back.on_move(self.out.live.composing) {
                     if !std::mem::replace(self.selecting, true) {
                         self.act(Act::DeleteBegin);
                     }
-                    self.act(Act::DeleteMove(e.count_x));
+                    if e.count_x != 0 {
+                        self.act(Act::DeleteMove(e.count_x));
+                    }
+                    let lines = lines_moved(&self.out.lines(e.count_cross_y));
+                    if lines != 0 {
+                        self.act(Act::DeleteLines(lines));
+                    }
                 }
                 true
             }

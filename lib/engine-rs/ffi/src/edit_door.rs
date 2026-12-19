@@ -76,6 +76,7 @@ unsafe extern "system" fn selection(
     let s = unsafe { &mut *(handle as usize as *mut SwipeSelection) };
     let run = || {
         match op {
+            0 if a != 0 => s.reached_back() as jlong,
             0 => s.reached() as jlong,
             1 => range(s.end(ranged(a), b != 0)),
             2 => range(s.cancel(ranged(a), b != 0)),
@@ -87,7 +88,7 @@ unsafe extern "system" fn selection(
             4 => range(s.move_by((b >> 1) as i32, ranged(a), b & 1 != 0)),
             5 => range(s.untaken()),
             6 => range(Some(CursorRange::new(s.anchor_at(), s.head_at()))),
-            7 => s.lineable() as jlong,
+            7 => s.lineable(a != 0) as jlong,
             8 => s.lining() as jlong,
             9 => s.awaiting_lines() as jlong,
             11 => ranged(a).is_some_and(|r| s.line_reads(r)) as jlong,

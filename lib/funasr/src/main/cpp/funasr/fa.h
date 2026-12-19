@@ -76,6 +76,9 @@ void fa_part_end(fa_ctx *ctx);
  */
 int32_t fa_threads(fa_ctx *ctx, int32_t *tids, int32_t cap);
 
+/* run once on each of fa_threads' threads, for what only a thread itself may set. On the recognizer thread. */
+void fa_on_threads(fa_ctx *ctx, void (*run)(void));
+
 /*
  * A whole block, no prefix. draft: what was shown of it, checked as a draft; NULL for none. banned: phrases whose first
  * token is never generated; with any, draft is ignored, as it would write them again. hotwords: the user's words the

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.ui.main.settings.im
 
+import android.content.Context
 import android.net.Uri
 import android.os.Bundle
 import androidx.activity.result.ActivityResultLauncher
@@ -20,6 +21,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.restoreDirectory
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustAuxCode
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.ui.main.settings.HostPreferenceFragment
 import org.fcitx.fcitx5.android.ui.main.settings.openInputStreamOrThrow
 import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
@@ -51,9 +53,8 @@ class SharedInputFragment : HostPreferenceFragment() {
     private fun sayAuxCode() {
         val dir = userDir
         lifecycleScope.launch {
-            val chars = withContext(Dispatchers.IO) { RustAuxCode.imported(dir) }
-            findPreference<Preference>(AUX_CODE_IMPORT)?.summary =
-                if (chars == 0) getString(R.string.aux_code_import_none) else getString(R.string.aux_code_import_count, chars)
+            val kept = withContext(Dispatchers.IO) { RustAuxCode.imported(dir) }
+            findPreference<Preference>(AUX_CODE_IMPORT)?.summary = auxCodeSummary(requireContext(), kept, onLuan17)
         }
     }
 
@@ -84,7 +85,12 @@ class SharedInputFragment : HostPreferenceFragment() {
         }
     }
 
-    override suspend fun obtainConfig(fcitx: HostApi) = fcitx.imOptions(InputMethodCatalog.PINYIN)
+    // read with the page's options, so the import row speaks of 乱序17 only to whoever uses it
+    @Volatile private var onLuan17 = false
+
+    override suspend fun obtainConfig(fcitx: HostApi) = fcitx.imOptions(InputMethodCatalog.PINYIN).also {
+        onLuan17 = fcitx.imOptions(InputMethodCatalog.SHUANGPIN)?.get(EngineSettings.SHUANGPIN_PROFILE) == EngineSettings.LUAN17
+    }
 
     override suspend fun saveConfig(fcitx: HostApi, newConfig: Map<String, String>) {
         // the shared options alone: pinyin's own on its page, which may be open behind this one
@@ -96,6 +102,13 @@ class SharedInputFragment : HostPreferenceFragment() {
         AppPrefs.getInstance().syncToDeviceEncryptedStorage()
         super.onStop()
     }
+}
+
+/** What the import row says is there, and, to one using 乱序17 ([luan17]), why it has no 形 with it. */
+internal fun auxCodeSummary(ctx: Context, kept: RustAuxCode.Kept, luan17: Boolean): String = when {
+    kept.chars == 0 -> ctx.getString(R.string.aux_code_import_none)
+    kept.onLuan17 || !luan17 -> ctx.getString(R.string.aux_code_import_count, kept.chars)
+    else -> "${ctx.getString(R.string.aux_code_import_count, kept.chars)}\n${ctx.getString(R.string.aux_code_import_not_luan17)}"
 }
 
 // the Rust table's own most (aux_code::MOST_BYTES)

@@ -1,6 +1,7 @@
 //! 按键字符和快捷键 for the app: board's [SwipePage] (Android's `PopupOverridesFragment` without its views), its keys'
 //! long-press lists edited through [PopupEditor], each key's built-in list from the built-in board it is on.
 
+use crate::touch_door::DONE;
 use std::collections::HashSet;
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::key_lists::{ItemMark, KeyLists};
@@ -8,7 +9,7 @@ use youmo_board::key_resolver::{KeyEdit, KeyResolver};
 use youmo_board::pet_stores::Gesture;
 use youmo_board::popup_editor::PopupEditor;
 use youmo_board::scroll_list_store::{self, MAX_ITEMS};
-use youmo_board::shortcut::KeyCommand;
+use youmo_board::shortcut::{self, KeyCommand};
 use youmo_board::shortcut_pages::{self, APP};
 use youmo_board::swipe_editor::{self, LongPress, ResetAllSays, Step, Stored, SwipePage};
 use youmo_board::swipe_slots::{SwipeOrientation, SwipeSlot, SwipeSlots, Way};
@@ -178,16 +179,51 @@ pub fn mark_places(on: Vec<bool>, positions: Vec<String>) -> Vec<MarkPlace> {
     places.into_iter().map(|(position, way)| MarkPlace { position: position.into(), way }).collect()
 }
 
-/// Every command a way can run, by its stored key, in the order offered.
+// those done here, and the one `stored`: another platform's is kept, and shown as what it is
+fn offered_here(commands: impl IntoIterator<Item = KeyCommand>, stored: Option<&str>) -> Vec<String> {
+    let commands = commands.into_iter().filter(|c| DONE.contains(c) || Some(c.key()) == stored);
+    commands.map(|c| c.key().to_string()).collect()
+}
+
+/// Every command a way can run, by its stored key, in the order offered; `stored` the way's own.
 #[uniffi::export]
-pub fn swipe_commands() -> Vec<String> {
-    KeyCommand::ALL.iter().map(|(_, key, _)| key.to_string()).collect()
+pub fn swipe_commands(stored: Option<String>) -> Vec<String> {
+    offered_here(KeyCommand::ALL.into_iter().map(|c| c.0), stored.as_deref())
 }
 
 /// The commands a scroll list's 加命令… offers.
 #[uniffi::export]
 pub fn scroll_commands() -> Vec<String> {
-    scroll_list_store::commands().into_iter().map(|c| c.key().to_string()).collect()
+    offered_here(scroll_list_store::commands(), None)
+}
+
+/// A group of commands: its key (`edit`, `cursor`, `panel`, `keyboard`, `switch`, `stroke`) and theirs, in the order
+/// offered.
+#[derive(uniffi::Record, Clone, Debug, PartialEq)]
+pub struct CommandGroup {
+    pub group: String,
+    pub commands: Vec<String>,
+}
+
+fn groups_of(keys: Vec<String>) -> Vec<CommandGroup> {
+    let commands = keys.iter().filter_map(|k| KeyCommand::of_key(k));
+    let groups = shortcut::grouped(commands);
+    groups
+        .into_iter()
+        .map(|(g, c)| CommandGroup { group: g.key().into(), commands: c.into_iter().map(|c| c.key().into()).collect() })
+        .collect()
+}
+
+/// [swipe_commands] under their groups, in the order shown.
+#[uniffi::export]
+pub fn swipe_command_groups(stored: Option<String>) -> Vec<CommandGroup> {
+    groups_of(swipe_commands(stored))
+}
+
+/// [scroll_commands] under their groups, in the order shown.
+#[uniffi::export]
+pub fn scroll_command_groups() -> Vec<CommandGroup> {
+    groups_of(scroll_commands())
 }
 
 // the marks fcitx's Chinese punctuation turns (punc.mb.zh_CN): an item of one may be kept as it is
@@ -602,10 +638,10 @@ pub struct PetRow {
     pub command: Option<String>,
 }
 
-/// What a pet's gesture may run, in its picker's order.
+/// What a pet's gesture may run, in its picker's order; `stored` what it runs now.
 #[uniffi::export]
-pub fn pet_commands() -> Vec<String> {
-    youmo_board::pet_stores::offered().into_iter().map(|c| c.key().into()).collect()
+pub fn pet_commands(stored: Option<String>) -> Vec<String> {
+    offered_here(youmo_board::pet_stores::offered(), stored.as_deref())
 }
 
 // a function key's slot key has its long press under the key's name, where it has one
@@ -679,6 +715,40 @@ mod tests {
         now = e.settings();
         now.up = !now.up;
         assert!(!SwipeEditor::new(now, e.undo_step()).can_undo());
+    }
+
+    // a document proxy selects and undoes nothing, and 手写 and 悬浮键盘 are not here
+    #[test]
+    fn only_what_is_done_here_is_offered_and_one_stored_stays_shown() {
+        let offered = [swipe_commands(None), scroll_commands(), pet_commands(None)];
+        for key in ["handwriting", "floating", "select_all", "undo", "voice"] {
+            assert!(offered.iter().all(|l| !l.iter().any(|c| c == key)), "{key}: {offered:?}");
+        }
+        assert_eq!(offered[0].len(), DONE.len());
+        assert!(offered.iter().all(|l| l.iter().any(|c| c == "symbols")), "{offered:?}");
+        let here = |l: Vec<String>| l.contains(&"handwriting".to_string());
+        assert!(here(swipe_commands(Some("handwriting".into()))) && here(pet_commands(Some("handwriting".into()))));
+    }
+
+    // the same commands, under the board's groups: 光标与选择 has no 全选 here
+    #[test]
+    fn the_pickers_commands_come_under_their_groups() {
+        let flat = |g: Vec<CommandGroup>| g.into_iter().flat_map(|g| g.commands).collect::<Vec<_>>();
+        let mut swipes = swipe_commands(Some("handwriting".into()));
+        let groups = swipe_command_groups(Some("handwriting".into()));
+        let names: Vec<&str> = groups.iter().map(|g| g.group.as_str()).collect();
+        assert_eq!(names, ["edit", "cursor", "panel", "keyboard", "switch", "stroke"]);
+        assert!(
+            groups[4].commands.contains(&"handwriting".to_string())
+                && !groups[1].commands.contains(&"select_all".into())
+        );
+        let mut grouped = flat(groups);
+        swipes.sort();
+        grouped.sort();
+        assert_eq!(grouped, swipes);
+        let scroll = scroll_command_groups();
+        assert!(scroll.iter().all(|g| g.group != "stroke"), "{scroll:?}");
+        assert_eq!(flat(scroll).len(), scroll_commands().len());
     }
 
     #[test]

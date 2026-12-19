@@ -136,6 +136,8 @@ pub const CANDIDATES_NEXT: Icon = icon("candidates-next", Fallback::ArrowNext);
 pub const KEYBOARD_SETTINGS: Icon = icon("keyboard-settings", Fallback::Keyboard);
 pub const APP_SETTINGS: Icon = icon("app-settings", Fallback::Settings);
 pub const BACKSPACE: Icon = icon("backspace", Fallback::Backspace);
+/// The toolbar's 🌐, the key's picture.
+pub const LANGUAGE: Icon = icon("language", Fallback::Language);
 
 /// As made before its state is known: 简繁's simplified, the other two-picture ones' on.
 pub fn of(button: Button) -> Icon {
@@ -166,6 +168,7 @@ pub fn of(button: Button) -> Icon {
         Button::CursorRight => CURSOR_RIGHT,
         Button::KeySound => KEY_SOUND,
         Button::Vibration => VIBRATION,
+        Button::Globe => LANGUAGE,
     }
 }
 

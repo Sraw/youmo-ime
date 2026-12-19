@@ -746,6 +746,9 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         private const val CODE_PLACE = 3
         private const val CODE_PLACE_IN_FIELD = 4
 
+        /** board_door.rs' Key: past any action id. */
+        private const val RETURN_SENDS_KEY = 1L shl 32
+
         /** What Enter does in a field of [traits]; a plain Enter where the library did not load. */
         fun onReturn(traits: EditorTraits): EditorKeyPolicy.ReturnAction {
             val action = try {
@@ -756,6 +759,22 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
                 Long.MIN_VALUE
             }
             return if (action == Long.MIN_VALUE) EditorKeyPolicy.ReturnAction.SendEnter else EditorKeyPolicy.ReturnAction.PerformEditorAction(action.toInt())
+        }
+
+        /** 回车直接发送 in [packageName]'s field of [traits]: null keeps [onReturn]'s, as where the library did not load. */
+        fun returnSends(traits: EditorTraits, packageName: String): EditorKeyPolicy.ReturnSend? {
+            val send = try {
+                JniDoor.load()
+                returnSends(traitsOf(traits), packageName)
+            } catch (e: LinkageError) {
+                CoreLog.e("the field's library did not load: $e")
+                Long.MIN_VALUE
+            }
+            return when (send) {
+                Long.MIN_VALUE -> null
+                RETURN_SENDS_KEY -> EditorKeyPolicy.ReturnSend.Key
+                else -> EditorKeyPolicy.ReturnSend.Action(send.toInt())
+            }
         }
 
         /** Whether long-press Return's 换行 breaks the line itself in a field of [traits], else taps Return; Return where the library did not load. */
@@ -810,6 +829,8 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         @JvmStatic private external fun returnAction(traits: IntArray): Long
 
         @JvmStatic private external fun newlineCommits(traits: IntArray): Boolean
+
+        @JvmStatic private external fun returnSends(traits: IntArray, packageName: String): Long
 
         @JvmStatic private external fun policy(handle: Long, port: Port, code: Int, text: String, a: Long, x: Int): Int
 

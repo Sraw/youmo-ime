@@ -31,7 +31,11 @@ pub const WINDOW: usize = 512;
 /// The base recognizer's last word needs this much silence after it to come out.
 pub const TAIL_PADDING: usize = (SAMPLE_RATE * 242 / 100) as usize;
 const FINISH_MS: i64 = 15_000;
+// what measures ends within seconds of a talk's begin; a load of its own stuck would hold the room for good
+const ROOM_MS: i64 = 120_000;
 const OVERDUE_ASK_MS: i64 = 1_000;
+/// Samples heard before the models come when they are at hand already: below it nothing waited for them.
+const BACKLOG: i64 = SAMPLE_RATE as i64 / 4;
 const LEVEL_EVERY: u32 = 3;
 // speech at a phone's distance is some 0.05 to 0.2: scaled so that reads as most of the way
 const LEVEL_SCALE: f32 = 5.0;
@@ -123,6 +127,13 @@ pub struct RecordTime {
 pub enum VoiceEvent {
     /// The models have to be read in first.
     Loading,
+    /// The models cannot be read in yet, another's being in their room (HarmonyOS's 测速): however long that takes is not
+    /// the recognizer's time, so nothing is given up till [VoiceEvent::Placed].
+    Waiting,
+    /// The room is the talk's, the models read in from here.
+    Placed {
+        now: i64,
+    },
     Loaded(Box<Loaded>),
     /// The microphone's samples, as read; [now] the platform's monotonic ms; [at] none where the record has no time.
     Pcm {
@@ -158,7 +169,7 @@ pub enum VoiceEvent {
     UserStop {
         now: i64,
     },
-    /// Tapped to end at once: what shows is typed now.
+    /// Tapped to end at once: what shows is typed now; what was said while the models loaded is recognized first.
     UserTypeShown {
         now: i64,
     },
@@ -212,6 +223,8 @@ pub enum Message {
     NoMicrophone,
     RecognitionFailed,
     FunUnavailable,
+    /// The field was left before what was said could be typed into it.
+    FieldLeft,
 }
 
 /// A window for silero: [for_silero] for the base detector, [odds] for the cut odds when it scores one.
@@ -248,7 +261,8 @@ pub enum VoiceOp {
     StopMic,
     /// The talk is over; the models are let go.
     Stop(Option<Message>),
-    /// The `voice talk:` line, numbers only.
+    /// A line of numbers alone (`voice talk:`, `voice timing:`, `voice capture:`, `voice segments:`): HarmonyOS logs it
+    /// public, as Android's `voice talk:` is in every build, so nothing said, nor any word of the user's, goes in it.
     Log(String),
 }
 
@@ -366,6 +380,12 @@ pub struct VoiceRun {
     stopped: bool,
     gave_up: bool,
     give_up_at: Option<i64>,
+    // the models' room still another's
+    waiting: bool,
+    // the models had to be read in, or came late; when they were, and how much of the sound was heard by then
+    loading: bool,
+    loaded_at: i64,
+    waited: Option<i64>,
     // the `voice talk:` line written: a talk ended before its text came writes one as closed or failed
     talk_logged: bool,
     put_any: bool,
@@ -418,6 +438,10 @@ impl VoiceRun {
             stopped: false,
             gave_up: false,
             give_up_at: None,
+            waiting: false,
+            loading: false,
+            loaded_at: i64::MIN,
+            waited: None,
             talk_logged: false,
             put_any: false,
             config,
@@ -458,8 +482,16 @@ impl VoiceRun {
     fn event(&mut self, event: VoiceEvent) {
         match event {
             VoiceEvent::Loading => {
+                self.loading = true;
                 if !self.stopped {
                     self.op(VoiceOp::Hint(Hint::Loading));
+                }
+            }
+            VoiceEvent::Waiting => self.waiting = true,
+            VoiceEvent::Placed { now } => {
+                self.waiting = false;
+                if self.stopped {
+                    self.give_up_at = Some(now + FINISH_MS);
                 }
             }
             VoiceEvent::Loaded(l) => self.loaded(*l),
@@ -547,6 +579,12 @@ impl VoiceRun {
             }),
         };
         self.models = Some(models);
+        let heard = |f: &Fed| if let Fed::Window(s, ..) = f { s.len() as i64 } else { 0 };
+        let backlog = self.fed.iter().map(heard).sum();
+        if self.loading || backlog >= BACKLOG {
+            self.loaded_at = self.now;
+            self.waited = Some(backlog);
+        }
         // the cut odds are scored for the enhanced voice only; from here if the pack was not known for it
         if fun && !self.config.enhanced {
             self.odds = VoiceOdds::new(WINDOW, SAMPLE_RATE, true).at(self.config.sensitivity.threshold());
@@ -678,7 +716,8 @@ impl VoiceRun {
                     if m.engine == Engine::Base {
                         self.op(VoiceOp::FinishStream { padding: TAIL_PADDING });
                     } else {
-                        m.fun.as_mut().expect("fun").release(now);
+                        // its budget and give-up count from here, not while its models loaded
+                        m.fun.as_mut().expect("fun").release(now.max(self.loaded_at));
                     }
                 }
             }
@@ -975,7 +1014,7 @@ impl VoiceRun {
         self.stopped = true;
         self.op(VoiceOp::Hint(Hint::Recognizing));
         // the models not coming in, or a stretch not coming back: not waiting for good
-        self.give_up_at = Some(now + FINISH_MS);
+        self.give_up_at = Some(now + if self.waiting { ROOM_MS } else { FINISH_MS });
         self.lift = Some(now);
         self.done();
     }
@@ -995,15 +1034,38 @@ impl VoiceRun {
                 self.end(hint);
             }
             None => {
-                let message = if self.talk.typed_any { self.polish_hint() } else { Some(Message::Nothing) };
+                let message = if self.talk.typed_any { self.polish_hint() } else { Some(self.nothing()) };
                 self.end(message);
             }
         }
     }
 
-    fn type_shown(&mut self, _now: i64) {
+    // why nothing is typed
+    fn nothing(&self) -> Message {
+        if !self.same_field && self.quiet.voice() {
+            Message::FieldLeft
+        } else if self.models.is_none() {
+            Message::NoModel
+        } else {
+            Message::Nothing
+        }
+    }
+
+    // some of what was said while the models loaded is not recognized yet, so it does not show
+    fn unheard(&self) -> bool {
+        let Some(m) = &self.models else { return true };
+        self.waited.is_some_and(|to| match &m.fun {
+            Some(fun) => fun.behind(to),
+            None => m.segments.fed() < to + TAIL_PADDING as i64,
+        })
+    }
+
+    fn type_shown(&mut self, now: i64) {
         if self.stopped {
             return;
+        }
+        if self.unheard() {
+            return self.finish(now);
         }
         self.stopped = true;
         let put = match self.typed(self.talk.rest_shown()) {
@@ -1013,7 +1075,7 @@ impl VoiceRun {
             }
             None => false,
         };
-        let message = if put || self.talk.typed_any { self.polish_hint() } else { Some(Message::Nothing) };
+        let message = if put || self.talk.typed_any { self.polish_hint() } else { Some(self.nothing()) };
         self.end(message);
     }
 
@@ -1069,10 +1131,14 @@ impl VoiceRun {
     }
 
     fn type_now(&mut self) {
-        if let Some(t) = self.leaving_text() {
-            self.put(t);
-        }
-        self.end(None);
+        let left = match self.leaving_text() {
+            Some(t) => {
+                self.put(t);
+                None
+            }
+            None => (self.unheard() && !self.talk.typed_any && self.quiet.voice()).then_some(Message::FieldLeft),
+        };
+        self.end(left);
     }
 
     // given up or failed: what was heard is typed; "nothing heard" only if nothing went in
@@ -1085,7 +1151,11 @@ impl VoiceRun {
             None => false,
         };
         let some = self.talk.typed_any || put;
-        self.end(Some(if some && message == Message::Nothing { Message::CutShort } else { message }));
+        self.end(Some(match message {
+            Message::Nothing if some => Message::CutShort,
+            Message::Nothing => self.nothing(),
+            m => m,
+        }));
     }
 
     fn put(&mut self, text: Text) {

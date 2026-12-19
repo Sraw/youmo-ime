@@ -52,6 +52,7 @@ data class ToolbarButtonLooks(val icon: BarIcons.Icon, @param:StringRes val labe
             ToolbarButton.CursorRight -> R.string.move_cursor_right
             ToolbarButton.KeySound -> R.string.toolbar_key_sound
             ToolbarButton.Vibration -> R.string.toolbar_vibration
+            ToolbarButton.Globe -> R.string.toolbar_globe
         }
 
         @Suppress("CyclomaticComplexMethod")

@@ -328,3 +328,6 @@ def hw58(d):
     check(q == "xiao" and d.field_text() == "", f"搜索行「{q}」，框里「{d.field_text()}」")
     d.press("back")
     return f"搜索行「{q}」"
+
+
+case("HW-60", platforms="harmony", needs="manual:真机上看手写一个线程跟不跟手")(lambda d: None)

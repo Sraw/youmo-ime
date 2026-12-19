@@ -442,7 +442,7 @@ final class SceneTouches {
     }
 
     /// What PopupKeyboardUi.onTrigger gives, through the engine or past it.
-    private func type(_ text: String, commit: String) {
+    func type(_ text: String, commit: String) {
         if view.board == "Text", commit == "key", let sent = view.letterKeys?.picked(text: text, spells: view.spells) {
             view.boardSent(sent, nil)
             view.shiftUsed()

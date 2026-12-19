@@ -71,7 +71,7 @@ struct QuickPhrasesPage {
         this.edit(undefined, clip.text);
       }
     } else if (ask?.add === true) {
-      this.edit(undefined);
+      this.edit(undefined, '', ask.folder !== undefined && this.list.folders.includes(ask.folder) ? ask.folder : undefined);
     }
   }
 
@@ -125,12 +125,12 @@ struct QuickPhrasesPage {
     return { key: this.word, content: this.content, note: phraseNote(this.note), folder: this.folder };
   }
 
-  private edit(old: QuickPhrase | undefined, content: string = ''): void {
+  private edit(old: QuickPhrase | undefined, content: string = '', folder?: string): void {
     this.old = old;
     this.word = old?.key ?? '';
     this.content = old?.content ?? content;
     this.note = old?.note ?? '';
-    this.folder = old?.folder ?? (this.shelf.startsWith(FOLDER) ? this.shelf.substring(FOLDER.length) : '');
+    this.folder = old?.folder ?? folder ?? (this.shelf.startsWith(FOLDER) ? this.shelf.substring(FOLDER.length) : '');
     this.error = '';
     this.filled = JSON.stringify(this.typed());
     this.editing = true;

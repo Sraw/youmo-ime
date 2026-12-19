@@ -187,7 +187,9 @@ page tapped is the same field) and when the keyboard is put away (`onFinishInput
 What keeps it off fields that are only odd: the commit's own report ends the wait; a read that differs is
 landed (an app that upper-cases, cuts short, or reports late: its reads are in order with its writes);
 a read not given judges nothing. Not checked at all: a password or a field not to be learned from
-(never read), a field of no type, and an editor that has not said where its cursor is (a terminal's or
+(never read), a field of no input class (`isClassNull`: Termux says TYPE_NULL with IME_FLAG_NO_FULLSCREEN, or a
+variation and no class, and its full-editor `BaseInputConnection` sends and clears its buffer inside `commitText`,
+so the reads before and after agree), and an editor that has not said where its cursor is (a terminal's or
 a game's `BaseInputConnection` with no `Editable` reads back empty before and after a commit it did
 take). Left as they are: an editor of a type and a cursor that empties itself at each commit would get
 the line at every word (none known); a field that refuses the text and reports nothing (full to its
@@ -269,7 +271,8 @@ and leaves the window alone; `showWindow` tells nothing back. The view hears VIS
 itself, when it really went away in between. The app's screen remade (the system's dark mode switched)
 hides and shows the keyboard at once with the window staying, and a view that stops on GONE (the theme's pet)
 stayed stopped till the process died. `FcitxInputMethodService.onWindowShown` tells VISIBLE where the window
-stayed since `onWindowHidden` (`InputViewShown`). `View.getWindowVisibility()` reads the window, not this.
+stayed since `onWindowHidden` (`InputViewShown`). `View.getWindowVisibility()` reads the window, not this. The view's
+`isShown` stays true too: a notice said to it is never seen (`windowHidden`).
 
 ### Direct boot
 
@@ -359,3 +362,16 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
   commands in a bash script or an array.
 - `pgrep -f <pattern>` inside a wait loop matches the loop's own shell. Wait on a file marker or a
   PID instead.
+
+## Terminals
+
+A terminal tells no input class (`EditorInfo.isClassNull`, not `isTypeNull`: Termux says TYPE_NULL with
+IME_FLAG_NO_FULLSCREEN, ConnectBot 0x80090, a shown password's variation and no class). Its connection draws what it
+is sent and keeps no cursor of the keyboard's, so: a pair's closing half would stay after the cursor (no pairing);
+`performContextMenuAction` does nothing (Termux's is a plain `BaseInputConnection`), so 粘贴 commits the clip;
+Ctrl+Z stops the program running, so 撤销 and 重做 send nothing and say so. `CapabilityFlags.fromEditorInfo` marks it
+`Terminal` and `Sensitive`: nothing is learned there, and the host's punctuation module keeps
+a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`); the start keys a fresh host draws stay by the saved toggle. `TERMINAL` is one of
+`NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). A paste of lines is kept out
+(`pasteText`): a terminal runs each line it is sent, and only its own paste brackets them. Anything of no class counts
+(remote desktops, emulators, old games): there the toolbar's undo only says it can't.

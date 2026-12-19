@@ -11,6 +11,8 @@ final class KeyboardSizing {
     private weak var keys: SceneView?
     private(set) var style = SizeStyle()
     private var placed: (screen: CGSize, room: KeyboardRoom)?
+    // the code row grown for editing: the keyboard as much taller
+    private var codeGrown = false
     // the first candidate's block as last read: of this theme, turned or not, 首选词加底色 or not
     private var blocked: (theme: ObjectIdentifier, turned: Bool, block: Bool)?
 
@@ -28,6 +30,11 @@ final class KeyboardSizing {
         height.priority = .defaultHigh
         NSLayoutConstraint.activate([leading, trailing, bottom, barHeight, height,
                                      rows.topAnchor.constraint(equalTo: view.topAnchor, constant: Self.barTop)])
+        bar.magnifierHost = view
+        bar.codeGrown = { [weak self] on in
+            self?.codeGrown = on
+            self?.heights()
+        }
     }
 
     /// The settings anew, as a field starts.
@@ -54,11 +61,18 @@ final class KeyboardSizing {
         leading.constant = side
         trailing.constant = -side
         bottom.constant = -CGFloat(r.bottom)
-        barHeight.constant = CGFloat(r.bar)
-        height.constant = Self.barTop + CGFloat(r.bar + r.keys + r.bottom)
-        bar?.codeHeight = CGFloat(r.code)
         keys.compact = r.compact
-        keys.roomAbove = CGFloat(r.bar) + Self.barTop
+        heights()
+    }
+
+    private func heights() {
+        guard let r = placed?.room else { return }
+        let code = codeGrown ? max(CGFloat(r.code), CGFloat(codeRowEnlargedSize()[0])) : CGFloat(r.code)
+        let bar = CGFloat(r.bar) + code - CGFloat(r.code)
+        barHeight.constant = bar
+        height.constant = Self.barTop + bar + CGFloat(r.keys + r.bottom)
+        self.bar?.codeHeight = code
+        keys?.roomAbove = bar + Self.barTop
     }
 
     /// A scene was shown in the theme's [colors]: its sizes may be others.

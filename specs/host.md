@@ -221,7 +221,7 @@ goes through the host's panel list (`HostCore`'s `TempModeCandidates`), which ru
 - `QuickPhraseFiles`, version 2 (design 060-quick-input-folders): `mine.mb` is still fcitx's `.mb`, so
   fcitx5 on a computer and older builds read it and the export is the same format: a first line
   `#youmo-quickphrase-v2` and folder lines `【目录】name` (no whitespace: fcitx skips them; read through
-  `QuickPhraseTable.parse(bytes, bare, each)`), entry lines `key｜note content` (the note after a
+  `QuickPhraseTable::parse_with_bare`), entry lines `key｜note content` (the note after a
   full-width bar, its spaces as U+00A0). A key splits from its note at its first character that is
   not visible ASCII (`split`), one `｜` at the note's start dropped and its U+00A0 spaces again,
   the same for version 1 (no first line: a file of before, an old backup, a computer's `.mb`, or one
@@ -237,7 +237,8 @@ goes through the host's panel list (`HostCore`'s `TempModeCandidates`), which ru
   limit) are left out, and so are gone from the file at its next write; the entries are written
   grouped by folder (none first, then the folders in order, an empty one a line alone). The app's
   `QuickPhraseManager` writes both files whole under one lock (page and keyboard both write), and
-  finds the keyboard's entry (used, deleted) by key, note and content, its folder aside.
+  finds the keyboard's entry (used, deleted) by key, note and content, its folder aside. The app reads, orders, writes
+  and checks them through engine-binding's `QuickPhraseFiles`, `quickphrase_book.rs`'s `files` (none of it in Kotlin).
   `HostCore.refreshQuickPhrase` (after `reloadConfig`) shows an open quick input's list again from
   the new book, so an entry deleted from its card goes at once.
 - `QuickPhraseTable` (`quickphraseprovider.cpp:29-104`): `data/QuickPhrase.mb` from the first

@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.core
 
+import android.os.SystemClock
 import android.widget.Toast
 import androidx.annotation.StringRes
 import androidx.core.content.ContextCompat
@@ -28,7 +29,9 @@ object EngineNotices {
     // said before any keyboard showed (several at host start): said there when it next shows. Main thread only.
     private val unseen = LinkedHashMap<Int, Unseen>()
 
-    private class Unseen(val text: String, val steady: Boolean, val seen: () -> Unit, val ms: Long? = null)
+    private class Unseen(val text: String, val steady: Boolean, val seen: () -> Unit, val ms: Long? = null, val keptMs: Long? = null) {
+        val until = keptMs?.let { SystemClock.elapsedRealtime() + it }
+    }
 
     /** Not put away by the next key typed. [ms] null: NoticeState.STEADY_MS. */
     fun failed(@StringRes id: Int, ms: Long? = null) = post(steady = true, ms = ms) { appContext.getString(id) }
@@ -41,15 +44,19 @@ object EngineNotices {
 
     /**
      * One-time news, not a failure: no toast, which would come before the keyboard it is about. [seen] runs on main
-     * once said, so one never seen is told again; told again while on its way does nothing. [ms] null: NoticeState.SAID_MS.
+     * once said, so one never seen is told again; told again while on its way does nothing but keep it longer. [ms] null:
+     * NoticeState.SAID_MS. [keptMs]: how long it waits for a keyboard to show, null for ever.
      */
-    fun toldUntilSeen(@StringRes id: Int, vararg args: Any, ms: Long? = null, seen: () -> Unit = {}) {
-        if (!telling.add(id)) return
+    fun toldUntilSeen(@StringRes id: Int, vararg args: Any, ms: Long? = null, keptMs: Long? = null, seen: () -> Unit = {}) {
+        if (!telling.add(id)) {
+            if (keptMs != null) ContextCompat.getMainExecutor(appContext).execute { unseen.computeIfPresent(id) { _, u -> Unseen(u.text, u.steady, u.seen, u.ms, keptMs) } }
+            return
+        }
         val done = {
             telling.remove(id)
             seen()
         }
-        post(steady = false, ms = ms, toast = { null }, said = done, unsaid = untilSeen(id, steady = false, done, ms)) { appContext.getString(id, *args) }
+        post(steady = false, ms = ms, toast = { null }, said = done, unsaid = untilSeen(id, steady = false, done, ms, keptMs)) { appContext.getString(id, *args) }
     }
 
     private val telling: MutableSet<Int> = ConcurrentHashMap.newKeySet()
@@ -90,6 +97,11 @@ object EngineNotices {
     fun forgetUnseen(@StringRes vararg ids: Int) = ContextCompat.getMainExecutor(appContext).execute { ids.forEach { unseen.remove(it) } }
 
     fun keyboardShown() = ContextCompat.getMainExecutor(appContext).execute {
+        val now = SystemClock.elapsedRealtime()
+        for ((id, _) in unseen.filterValues { u -> u.until?.let { it < now } == true }) {
+            unseen.remove(id)
+            telling.remove(id)
+        }
         if (unseen.isEmpty()) return@execute
         val pending = unseen.toMap()
         val steady = pending.values.any { it.steady }
@@ -106,8 +118,8 @@ object EngineNotices {
     /** fcitx addons' tips (showTip): 1 s, typed away. */
     fun tip(message: String) = post(steady = false) { message }
 
-    private fun untilSeen(@StringRes id: Int, steady: Boolean, seen: () -> Unit = {}, ms: Long? = null): (String) -> Unit = { said ->
-        unseen[id] = Unseen(said, unseen[id]?.steady == true || steady, seen, ms)
+    private fun untilSeen(@StringRes id: Int, steady: Boolean, seen: () -> Unit = {}, ms: Long? = null, keptMs: Long? = null): (String) -> Unit = { said ->
+        unseen[id] = Unseen(said, unseen[id]?.steady == true || steady, seen, ms, keptMs)
     }
 
     // looked up on the main thread as it is said

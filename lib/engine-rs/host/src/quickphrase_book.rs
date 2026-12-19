@@ -132,6 +132,8 @@ pub struct QuickPhraseBook {
     pub built_in: QuickPhraseTable,
     // the file's order, the tie-break between two never used
     entries: Vec<QuickPhraseEntry>,
+    // the entries never change: read off them once
+    folders: Vec<String>,
     state: Mutex<(HashMap<QuickPhraseEntry, i64>, Vec<QuickPhraseEntry>)>,
 }
 
@@ -145,7 +147,16 @@ impl QuickPhraseBook {
     pub fn new(built_in: QuickPhraseTable, mine: Vec<QuickPhraseEntry>, used: HashMap<QuickPhraseEntry, i64>) -> Self {
         let entries = files::distinct(mine);
         let ordered = Self::order(&entries, &used);
-        Self { built_in, entries, state: Mutex::new((used, ordered)) }
+        let folders = Self::folders_of(&entries);
+        Self { built_in, entries, folders, state: Mutex::new((used, ordered)) }
+    }
+
+    fn folders_of(entries: &[QuickPhraseEntry]) -> Vec<String> {
+        let mut seen = HashSet::new();
+        let mut out: Vec<String> =
+            entries.iter().filter(|e| seen.insert(e.folder.as_str())).map(|e| e.folder.clone()).collect();
+        out.sort_by_key(|f| !f.is_empty());
+        out
     }
 
     fn order(entries: &[QuickPhraseEntry], times: &HashMap<QuickPhraseEntry, i64>) -> Vec<QuickPhraseEntry> {
@@ -157,6 +168,12 @@ impl QuickPhraseBook {
 
     pub fn mine(&self) -> Vec<QuickPhraseEntry> {
         self.state.lock().unwrap().1.clone()
+    }
+
+    /// The folders the user's entries are in, as the settings page has them: "" (none, 未分类) first, then the file's
+    /// order; one without an entry is not here.
+    pub fn folders(&self) -> &[String] {
+        &self.folders
     }
 
     /// One not in the book is left alone.

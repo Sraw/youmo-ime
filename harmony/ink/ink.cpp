@@ -59,7 +59,8 @@ public:
 // as Android's (lib/handwriting, ort-jni.cpp), which says why of each
 Ort::SessionOptions options() {
     Ort::SessionOptions o;
-    o.SetIntraOpNumThreads(2);
+    // not its two: helpers are many times slower than one thread alone in a phone's keyboard process
+    o.SetIntraOpNumThreads(1);
     o.SetInterOpNumThreads(1);
     o.AddConfigEntry("session.intra_op.allow_spinning", "0");
     o.DisableCpuMemArena();

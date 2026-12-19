@@ -32,7 +32,6 @@ import org.fcitx.fcitx5.android.ui.main.settings.VoiceWritingFragment
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
-import org.junit.Assert.assertSame
 import org.junit.Assert.assertTrue
 import org.junit.Before
 import org.junit.Test
@@ -200,20 +199,19 @@ class VoiceWritingPageUatTest {
     @Uat("VO-71", "VO-72")
     fun aTalkWritesAsTheFileAndTheSwitchSayNow() {
         try {
-            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
-            assertEquals("吃了50mg", VoiceWritingManager.writing(true).write("吃了50毫克"))
+            assertTrue(VoiceWritingManager.rules().isEmpty())
+            assertEquals("吃了50mg", talkWrites(true, "吃了50毫克"))
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat")))
-            assertEquals("发WeChat", VoiceWritingManager.writing(false).write("发微信"))
+            assertEquals("发WeChat", talkWrites(false, "发微信"))
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat"), Rule("克", "g", afterNumber = true)), listOf("坏"))
-            val both = VoiceWritingManager.writing(false)
-            assertEquals("发WeChat，5g", both.write("发微信，5克"))
+            assertEquals("发WeChat，5g", talkWrites(false, "发微信，5克"))
             // the user's said over the preset's
             VoiceWritingManager.write(listOf(Rule("毫克", "毫克"), Rule("公斤", "公斤")))
-            assertEquals("吃了50毫克，3公斤，跑了5m", VoiceWritingManager.writing(true).write("吃了50毫克，3公斤，跑了5米"))
+            assertEquals("吃了50毫克，3公斤，跑了5m", talkWrites(true, "吃了50毫克，3公斤，跑了5米"))
         } finally {
             VoiceWritingManager.write(emptyList())
         }
-        assertEquals(VoiceWriting.NONE.write("微信"), VoiceWritingManager.writing(false).write("微信"))
+        assertEquals("微信", talkWrites(false, "微信"))
     }
 
     @Test
@@ -268,19 +266,19 @@ class VoiceWritingPageUatTest {
         val said = sayer()
         try {
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat")), listOf("微 信\tx", "空"))
-            assertEquals("发WeChat", VoiceWritingManager.writing(false).write("发微信"))
+            assertEquals("发WeChat", talkWrites(false, "发微信"))
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat")), listOf("空"))
-            VoiceWritingManager.writing(false)
+            VoiceWritingManager.rules()
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(listOf(s(R.string.voice_writing_unread, 2)), said)
 
             said.clear()
             file().writeText("# youmo-voice-writing 2\n微信\tWeChat\n")
-            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
+            assertTrue(VoiceWritingManager.rules().isEmpty())
             // another length: the file's time alone may not tell it changed
-            file().writeText(VoiceWriting.HEADER + "\n微信\tWeChat\n公斤\tkg\n")
+            file().writeText("# youmo-voice-writing 1\n微信\tWeChat\n公斤\tkg\n")
             file().setReadable(false)
-            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
+            assertTrue(VoiceWritingManager.rules().isEmpty())
             shadowOf(Looper.getMainLooper()).idle()
             assertEquals(listOf(s(R.string.voice_writing_newer), s(R.string.voice_writing_unreadable)), said)
         } finally {
@@ -297,11 +295,11 @@ class VoiceWritingPageUatTest {
     fun aSaveTheFileTimeMissesIsReadAll() {
         try {
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat")))
-            assertEquals("WeChat", VoiceWritingManager.writing(false).write("微信"))
+            assertEquals("WeChat", talkWrites(false, "微信"))
             val time = file().lastModified()
             VoiceWritingManager.write(listOf(Rule("微信", "WeXhat")))
             file().setLastModified(time)
-            assertEquals("WeXhat", VoiceWritingManager.writing(false).write("微信"))
+            assertEquals("WeXhat", talkWrites(false, "微信"))
         } finally {
             VoiceWritingManager.write(emptyList())
         }

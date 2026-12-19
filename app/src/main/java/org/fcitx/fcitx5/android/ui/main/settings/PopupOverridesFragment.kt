@@ -108,6 +108,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.search.SearchablePage
 import org.fcitx.fcitx5.android.utils.onPositiveButtonClick
 import org.fcitx.fcitx5.android.utils.styledColor
 import kotlin.math.roundToInt
+import org.fcitx.fcitx5.android.engine.rs.RustCommandGroups
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.rs.RustKeySettings
 import splitties.dimensions.dp
@@ -753,7 +754,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
 
     private fun resetButton(builder: AlertDialog.Builder, slotKey: String, longPress: LongPress?, stored: SwipeSlots) {
         val edited = !listsReadOnly && longPress?.let { lists[it.id] } != null
-        if (!edited && !stored.isSet(slotKey)) return
+        if (!edited && !stored.isSet(slotKey) && !stored.holdsLater(slotKey)) return
         builder.setNeutralButton(R.string.reset_this_key) { _, _ ->
             change {
                 longPress?.let { lists = lists.without(listOf(it.id)) }
@@ -830,7 +831,8 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
             .onPositiveButtonClick onClick@{
                 val chosen = sections.mapIndexed { i, section -> section.chosen() ?: return@onClick false.also { cards.showError(way = i) } }
                 if (editor != null && !addTyped()) return@onClick false.also { cards.showError(way = null) }
-                val next = ways.zip(chosen).fold(stored) { s, (way, slot) -> s.with(slotKey, way, slot) }
+                // the ways changed alone: a later version's command shows as the preset
+                val next = ways.zip(chosen).fold(stored) { s, (way, slot) -> if (slot == stored.resolve(slotKey, way)) s else s.with(slotKey, way, slot) }
                 if (swipesTooLong(stored, next)) return@onClick false.also { tooLong() }
                 change {
                     if (longPress != null && start != null) editor?.let { save(longPress, it, start, default) }
@@ -1136,11 +1138,12 @@ private class ScrollListsCard(
     }
 
     private fun chooseCommand(ctx: Context, add: (KeyCommand) -> Unit) {
-        val commands = ScrollListStore.COMMANDS
+        val builder = AlertDialog.Builder(ctx)
+        val list = CommandListAdapter(builder, RustCommandGroups.of(scroll = true), single = false)
         show(
-            AlertDialog.Builder(ctx)
+            builder
                 .setTitle(R.string.scroll_list_add_command)
-                .setItems(commands.map { ctx.getString(KeyShortcutLooks.of(it).label) }.toTypedArray()) { _, i -> add(commands[i]) }
+                .setAdapter(list) { _, i -> list.commandAt(i)?.let(add) }
                 .setNegativeButton(android.R.string.cancel, null),
         )
     }

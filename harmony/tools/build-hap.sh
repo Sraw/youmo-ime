@@ -81,6 +81,8 @@ fi
 rm -rf entry/src/main/resources/rawfile/voice
 mkdir -p entry/src/main/resources/rawfile/voice
 cp .voice/silero_vad.ort entry/src/main/resources/rawfile/voice/
+# 测速's recording: one sentence of FLEURS (CC-BY-4.0, in app/licenses/credits.json)
+cp voice/speed.wav entry/src/main/resources/rawfile/voice/
 if [ -n "${VOICE_PACK:-}" ]; then
   cp -c "$VOICE_PACK" entry/src/main/resources/rawfile/voice/pack.youmopack 2>/dev/null ||
     cp "$VOICE_PACK" entry/src/main/resources/rawfile/voice/pack.youmopack

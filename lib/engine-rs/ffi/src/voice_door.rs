@@ -392,6 +392,7 @@ pub enum RsMessage {
     NoMicrophone,
     RecognitionFailed,
     FunUnavailable,
+    FieldLeft,
 }
 
 #[derive(Clone, Debug, PartialEq)]
@@ -739,6 +740,7 @@ fn voice_op(o: VoiceOp) -> RsVoiceOp {
                 Message::NoMicrophone => RsMessage::NoMicrophone,
                 Message::RecognitionFailed => RsMessage::RecognitionFailed,
                 Message::FunUnavailable => RsMessage::FunUnavailable,
+                Message::FieldLeft => RsMessage::FieldLeft,
             }),
         },
         VoiceOp::Log(line) => RsVoiceOp::Log { line },

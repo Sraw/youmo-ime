@@ -89,7 +89,9 @@ need only be made to the streaming recognizer; the changes below that predate 0.
   (so the graph cache above holds); a result carries the n-best and its scores as the JNI's does; the VAD loads from
   bytes (`YoumoSherpaCreateVadFromBytes`: HarmonyOS reads silero from the HAP's rawfile) through the same template
   constructors the Android asset manager's path takes (`ModelBytes`, `csrc/file-utils.h`). `host-check.sh` holds the
-  door to the JNI on recorded speech.
+  door to the JNI on recorded speech. `YoumoSherpaOnThreadStart` (`SetSessionThreadStart`, `csrc/session.h`) has each
+  helper thread of the sessions made next run a function as it starts, for HarmonyOS's 测速 to set its QoS; with none
+  set, as always on Android and iOS, onnxruntime makes its threads itself.
 - **JSON quoting (upstream's #4017, after v1.13.8):** `AsJsonString` quotes text, tokens and the n-best with
   `QuoteJsonString` (`csrc/text-utils.h`), not `std::quoted`, whose output is not JSON for a control character; its
   test file `text-utils-test.cc` is back, in `host-test.sh`. Not marked `youmo`: upstream's own, gone at the next update.

@@ -1,5 +1,6 @@
 // 快速输入 as a list (Android's QuickPhraseListWindow): the phrases one to a row in place of the keys, as the clipboard
-// lists its entries; a tap commits one, 返回 gives the keys back for a keyword.
+// lists its entries; a tap commits one, 返回 gives the keys back for a keyword. Where they are in more than one folder, a
+// row of tabs over them shows one folder's at a time (全部 all of them), as the engine tells them.
 import { Shown, Typing } from './Typing';
 
 // fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
@@ -9,15 +10,90 @@ function colorOf(colors: Record<string, number>, name: string): string {
   return `#${((colors[name] ?? 0xFF808080) >>> 0).toString(16).padStart(8, '0')}`;
 }
 
+interface QuickRow {
+  index: number;
+  text: string;
+}
+
 @ComponentV2
 export struct QuickListPanel {
   @Param colors: Record<string, number> = {};
   @Local shown: Shown = Typing.shown;
   @Local fetched: number = BATCH;
+  // read once as the candidates change, not at each redraw: each is a call into the engine
+  @Local folders: string[] = [];
+  // undefined: 全部; dropped when its folder goes
+  @Local folder: string | undefined = undefined;
+  @Local rows: QuickRow[] = [];
+  // the chosen folder's rows, in the whole list
+  private places: number[] = [];
 
-  // read anew as the candidates change under it: 快速输入's come after it opens
-  private rows(): string[] {
-    return this.shown.candidates.length === 0 ? [] : Typing.candidatesFrom(0, this.fetched).words;
+  aboutToAppear(): void {
+    Typing.quickListFolder = undefined;
+    this.read();
+  }
+
+  aboutToDisappear(): void {
+    Typing.quickListFolder = undefined;
+  }
+
+  // 快速输入's candidates come after it opens
+  @Monitor('shown.candidates')
+  private read(): void {
+    this.folders = this.shown.candidates.length === 0 ? [] : Typing.quickFolders();
+    if (this.folder !== undefined && !this.folders.includes(this.folder)) {
+      this.folder = undefined;
+      Typing.quickListFolder = undefined;
+    }
+    this.places = this.folder === undefined ? [] : Typing.quickRows(this.folder);
+    this.rows = [];
+    this.fill();
+  }
+
+  // each row's place in the whole list, which a tap and the notes go by, and its text
+  private fill(): void {
+    if (this.shown.candidates.length === 0) {
+      this.rows = [];
+    } else if (this.folder === undefined) {
+      this.rows = Typing.candidatesFrom(0, this.fetched).words.map((text: string, i: number): QuickRow => ({ index: i, text: text }));
+    } else {
+      const known = new Map<number, string>(this.rows.map((r: QuickRow): [number, string] => [r.index, r.text]));
+      this.rows = this.places.slice(0, this.fetched)
+        .map((i: number): QuickRow => ({ index: i, text: known.get(i) ?? Typing.candidatesFrom(i, 1).words[0] ?? '' }));
+    }
+  }
+
+  private scroller: Scroller = new Scroller();
+
+  private choose(folder: string | undefined): void {
+    if (folder === this.folder) {
+      return;
+    }
+    this.folder = folder;
+    Typing.quickListFolder = folder;
+    this.places = folder === undefined ? [] : Typing.quickRows(folder);
+    this.fetched = BATCH;
+    this.rows = [];
+    this.fill();
+    this.scroller.scrollToIndex(0);
+  }
+
+  @Builder
+  tab(name: string, on: boolean, id: number, pick: () => void) {
+    Text(name)
+      .fontSize(15)
+      .fontWeight(on ? FontWeight.Bold : FontWeight.Normal)
+      .fontColor(colorOf(this.colors, on ? 'keyText' : 'altKeyText'))
+      .backgroundColor(on ? colorOf(this.colors, 'clipboardEntry') : Color.Transparent)
+      .borderRadius(6)
+      .maxLines(1)
+      .textOverflow({ overflow: TextOverflow.Ellipsis })
+      .constraintSize({ maxWidth: 140 })
+      .padding({ left: 10, right: 10 })
+      .height('100%')
+      .onClick(pick)
+      .accessibilitySelected(on)
+      .id(`quick-tab-${id}`)
   }
 
   build() {
@@ -36,14 +112,31 @@ export struct QuickListPanel {
       }
       .width('100%')
       .height(40)
-      List({ space: 4 }) {
-        ForEach(this.rows(), (text: string, i: number) => {
+      if (this.folders.length > 0) {
+        Scroll() {
+          Row({ space: 4 }) {
+            this.tab('全部', this.folder === undefined, 0, () => this.choose(undefined))
+            ForEach(this.folders, (f: string, i: number) => {
+              this.tab(f === '' ? '未分类' : f, this.folder === f, i + 1, () => this.choose(f))
+            }, (f: string) => `${f}:${this.folder === f}`)
+          }
+          .height('100%')
+          .padding({ left: 4, right: 4 })
+        }
+        .scrollable(ScrollDirection.Horizontal)
+        .scrollBar(BarState.Off)
+        .width('100%')
+        .height(36)
+        .id('quick-tabs')
+      }
+      List({ space: 4, scroller: this.scroller }) {
+        ForEach(this.rows, (row: QuickRow) => {
           ListItem() {
             Column() {
-              if (i < this.shown.hints.length && this.shown.hints[i] !== '') {
-                Text(this.shown.hints[i]).fontSize(12).fontColor(colorOf(this.colors, 'altKeyText'))
+              if (row.index < this.shown.hints.length && this.shown.hints[row.index] !== '') {
+                Text(this.shown.hints[row.index]).fontSize(12).fontColor(colorOf(this.colors, 'altKeyText'))
               }
-              Text(text).fontSize(14).maxLines(4).textOverflow({ overflow: TextOverflow.Ellipsis })
+              Text(row.text).fontSize(14).maxLines(4).textOverflow({ overflow: TextOverflow.Ellipsis })
                 .fontColor(colorOf(this.colors, 'keyText'))
             }
             .alignItems(HorizontalAlign.Start)
@@ -51,16 +144,18 @@ export struct QuickListPanel {
             .padding({ left: 8, right: 8, top: 4, bottom: 4 })
             .borderRadius(6)
             .backgroundColor(colorOf(this.colors, 'clipboardEntry'))
-            .onClick(() => Typing.pick(i, text))
-            .id(`quick-list-${i}`)
+            .onClick(() => Typing.pick(row.index, row.text))
+            .id(`quick-list-${row.index}`)
           }
-        }, (text: string, i: number) => `${i}:${text}`)
+        }, (row: QuickRow) => `${row.index}:${row.text}`)
       }
       .layoutWeight(1)
       .padding({ left: 4, right: 4 })
       .onReachEnd(() => {
-        if (Typing.candidatesFrom(this.fetched, 1).words.length > 0) {
+        if (this.folder === undefined ? Typing.candidatesFrom(this.fetched, 1).words.length > 0 :
+          this.places.length > this.fetched) {
           this.fetched += BATCH;
+          this.fill();
         }
       })
     }

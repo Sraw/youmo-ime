@@ -38,9 +38,9 @@ impl Gesture {
 /// What a pet can run, in the picker's order: the panels first (a wrong one is closed again), 清除 last. Not 划动选择
 /// (only a swipe across a key selects) nor the strokes (one stroke off the keys means nothing).
 pub fn offered() -> Vec<KeyCommand> {
-    let of = |group| KeyCommand::ALL.into_iter().filter(move |c| c.2 == group).map(|c| c.0);
-    let edits = of(Group::Edit).filter(|c| !matches!(c, KeyCommand::SwipeSelect | KeyCommand::Clear));
-    of(Group::Panel).chain(of(Group::Switch)).chain(edits).chain([KeyCommand::Clear]).collect()
+    let of = |groups: &'static [Group]| KeyCommand::ALL.into_iter().filter(move |c| groups.contains(&c.2)).map(|c| c.0);
+    let edits = of(&[Group::Edit, Group::Cursor]).filter(|c| !matches!(c, KeyCommand::SwipeSelect | KeyCommand::Clear));
+    of(&[Group::Panel]).chain(of(&[Group::Switch, Group::Keyboard])).chain(edits).chain([KeyCommand::Clear]).collect()
 }
 
 /// What tapping, double-tapping and swiping the pet run: `gesture<TAB>command key` lines, none for nothing.

@@ -542,7 +542,7 @@ c	亶丿	亶乀	亵丿	亵乀	亶举	亶	亵
 @uptime	40581
 e	engine-shuangpin	5	0	1
 =		xian ge	1	1	0	1	0	12	7	1		0	0	-1	0	0	-1	0	0
-c	亸	亴	亰	亱	且
+c	亴	亸	亰	亱	且
 e	engine-shuangpin	4	0	1
 =		xian ge	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
 c	亶丿	亶乀	亵丿	亵乀	亶举	亶	亵
@@ -710,10 +710,10 @@ Q	世
 Q	丒		
 Q	专		
 Q	且		
-Q	丗		
+Q	丕		
 e	engine-shuangpin	5	0	1
 =		ba zi he	1	1	0	1	0	11	7	1		0	0	-1	0	0	-1	0	0
-c	专	且	丗	丕
+c	专	且	丕	丗
 e	engine-shuangpin	6	1	1
 =	丒𠜎之		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	51209
@@ -1111,11 +1111,11 @@ e	engine-shuangpin	17	105	1
 c	乲	乴东	乴丢	乴专	乴业	乴
 e	engine-shuangpin	17	117	1
 =		n chu	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乴丢	乴专	乴丞	乴丝	乴丠	乴	乲
+c	乴丢	乴专	乴丞	乴丝	乴丠	乲	乴
 @uptime	80040
 e	engine-shuangpin	17	105	1
 =		ni shi	0	0	0	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乲于	乲二	乲些	乲一	乲亚	乴	乲
+c	乲于	乲二	乲些	乲一	乲亚	乲	乴
 !delete	engine-shuangpin	1	*
 L	Unavailable
 e	engine-shuangpin	6	0	1
@@ -1822,23 +1822,23 @@ ys	zi	zuo	z	字母 Z
 @uptime	126145
 e	engine-shuangpin	0	63691	1
 =		zi ta l	0	0	1	1	0	10	0	1		8	0	-1	0	0	-1	0	0
-c	𠜎亦世	𠜎亦丒	𠜎亦乛	仉亥世	𠜎亦习	𠜎	仉亥
+c	𠜎亦世	𠜎亦丒	𠜎亦乛	仉亥世	𠜎亦习	仉亥	𠜎
 y	zi	zuo	z	Z
 ys	zi	zuo	z	字母 Z
 e	engine-shuangpin	0	63691	1
 =		zi ta lai	0	0	1	1	0	10	0	1		8	0	-1	0	0	-1	0	0
-c	𠜎亦乛	仉亥乛	𠜎亦九	𠜎亦丏	𠜎亦乚	𠜎	仉亥
+c	𠜎亦乛	仉亥乛	𠜎亦九	𠜎亦丏	𠜎亦乚	仉亥	𠜎
 y	zi	zuo	z	Z
 ys	zi	zuo	z	字母 Z
 @uptime	126658
 e	engine-shuangpin	0	63685	1
 =		zi ta lai g	0	0	1	1	0	10	0	1		8	0	-1	0	0	-1	0	0
-c	𠜎亦乛乂	𠜎亦丏乂	𠜎亦乛丿	𠜎亦乛乀	𠜎亦丏丿	𠜎	仉亥
+c	𠜎亦乛乂	𠜎亦丏乂	𠜎亦乛丿	𠜎亦乛乀	𠜎亦丏丿	仉亥	𠜎
 y	zi	zuo	z	Z
 ys	zi	zuo	z	字母 Z
 e	engine-shuangpin	0	63702	1
 =		zi ta lai ge	0	0	1	1	0	10	0	1		8	0	-1	0	0	-1	0	0
-c	𠜎亦乛丿	仉亥乛丿	𠜎亦丏丿	𠜎亦乛乀	𠜎亦九丿	𠜎	仉亥
+c	𠜎亦乛丿	仉亥乛丿	𠜎亦丏丿	𠜎亦乛乀	𠜎亦九丿	仉亥	𠜎
 y	zi	zuo	z	Z
 ys	zi	zuo	z	字母 Z
 e	engine-shuangpin	6	3	1
@@ -1877,7 +1877,7 @@ y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	0	63689	1
 =		ang he le j	0	0	1	1	0	13	0	1		11	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	丐
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	A
 ys	ang	字母 A
 @uptime	128302
@@ -1888,7 +1888,7 @@ y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	1	0	1
 =		ang he le j	0	0	1	1	0	13	0	1		11	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	丐
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	A
 ys	ang	字母 A
 @uptime	129196
@@ -1981,7 +1981,7 @@ ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	133588
 e	engine-shuangpin	0	63681	1
 =		jue wo b	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙	乘
+c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙亭乲	乙
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	134323
@@ -1992,7 +1992,7 @@ y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	1	0	1
 =		jue wo b	0	0	1	1	0	11	0	1		17	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙	乘
+c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙亭乲	乙
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	135030
@@ -2033,7 +2033,7 @@ ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	137688
 e	engine-shuangpin	0	63681	1
 =		jue wo b	0	0	1	1	0	11	0	1		20	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙	乘
+c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙亭乲	乙
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	137947
@@ -2081,7 +2081,7 @@ ys	b	n	字母 B	字母 N
 @uptime	141142
 e	engine-shuangpin	0	63680	1
 =		ba	0	0	1	1	0	11	0	1		26	0	-1	0	0	-1	0	0
-c	世	丒	专	世丑	世一	乴	丗
+c	世	丒	专	世丑	世一	丕	且
 y	ba	na	b	n	B	N
 ys	ba	na	b	n	字母 B	字母 N
 e	engine-shuangpin	0	63705	1
@@ -2250,7 +2250,7 @@ ys	ang	字母 A
 @uptime	152032
 e	engine-shuangpin	0	63689	1
 =		ang he le j	0	0	1	1	0	13	0	1		39	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	丐
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	A
 ys	ang	字母 A
 @uptime	152840
@@ -2261,7 +2261,7 @@ y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	1	0	1
 =		ang he le j	0	0	1	1	0	13	0	1		39	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	丐
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	1	0	1
@@ -2381,7 +2381,7 @@ y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	0	63689	1
 =		ang he le j	0	0	1	1	0	13	0	1		46	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	丐
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	0	63698	1
@@ -2428,7 +2428,7 @@ y	a	A
 ys	a	字母 A
 e	engine-shuangpin	0	63681	1
 =		an	0	0	1	1	0	8	0	1		52	0	-1	0	0	-1	0	0
-c	下	丌	ＡＢ	三	上	丑	不
+c	下	丌	ＡＢ	三	上	不	丑
 y	an	A
 ys	an	字母 A
 e	engine-shuangpin	0	63692	1
@@ -2466,7 +2466,7 @@ y	an	A
 ys	an	字母 A
 e	engine-shuangpin	5	0	1
 =		an ma xian le	1	1	0	1	0	13	7	1		52	0	-1	0	0	-1	0	0
-c	ＡＢ	三	丑	上	不	丐
+c	ＡＢ	三	上	不	丑	丐
 y	an	A
 ys	an	字母 A
 @uptime	162011
@@ -2501,12 +2501,12 @@ y	er	w	W	E
 ys	er	w	字母 W	字母 E
 e	engine-shuangpin	0	63700	1
 =		er chu sh	0	0	1	1	0	13	0	1		55	0	-1	0	0	-1	0	0
-c	主丠亃	主丠于	主丠二	主丠丅	主丠予	丼	丽
+c	主丠亃	主丠于	主丠二	主丠丅	主丠予	主丠	丼
 y	er	w	W	E
 ys	er	w	字母 W	字母 E
 e	engine-shuangpin	0	63688	1
 =		er chu shi	0	0	1	1	0	13	0	1		55	0	-1	0	0	-1	0	0
-c	主丠于	主丠二	主丠亟	主丠些	主丠亢	丼	丽
+c	主丠于	主丠二	主丠亟	主丠些	主丠亢	主丠	丼
 y	er	w	W	E
 ys	er	w	字母 W	字母 E
 @uptime	163361
@@ -2522,7 +2522,7 @@ ys	b	n	字母 B	字母 N
 @uptime	163382
 e	engine-shuangpin	0	63680	1
 =		ba	0	0	1	1	0	11	0	1		58	0	-1	0	0	-1	0	0
-c	世	丒	专	世丑	世一	乴	丗
+c	世	丒	专	世丑	世一	丕	且
 y	ba	na	b	n	B	N
 ys	ba	na	b	n	字母 B	字母 N
 e	engine-shuangpin	0	63705	1
@@ -2612,7 +2612,7 @@ ys	ang	字母 A
 @uptime	166213
 e	engine-shuangpin	0	63689	1
 =		ang he le j	0	0	1	1	0	13	0	1		64	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	丐
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	A
 ys	ang	字母 A
 e	engine-shuangpin	0	63698	1
@@ -2691,8 +2691,8 @@ Q	世丆
 Q	世		
 Q	丒		
 Q	乞		
-Q	乛		
 Q	也		
+Q	乛		
 @uptime	168759
 e	engine-shuangpin	6	0	1
 =	世丅		0	0	0	1	0	0	0	0		69	0	-1	0	0	-1	0	0
@@ -2706,7 +2706,7 @@ ys	a	字母 A
 @uptime	169390
 e	engine-shuangpin	0	63681	1
 =		an	0	0	1	1	0	9	0	1		71	0	-1	0	0	-1	0	0
-c	下	丌	ＡＢ	三	上	丑	丅
+c	下	丌	ＡＢ	三	上	不	丑
 y	an	A
 ys	an	字母 A
 e	engine-shuangpin	0	63692	1
@@ -2777,7 +2777,7 @@ y	x	c	X	C
 ys	x	c	字母 X	字母 C
 e	engine-shuangpin	0	63688	1
 =		xi	0	0	1	1	0	8	0	1		79	0	-1	0	0	-1	0	0
-c	亰	亳	亱	亲	亸乵	亸	亶
+c	亰	亳	亱	亲	亸乵	且	亸
 y	xi	ci	cuo	x	c	X	C
 ys	xi	ci	cuo	x	c	字母 X	字母 C
 e	engine-shuangpin	6	2	1
@@ -2811,7 +2811,7 @@ ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	176731
 e	engine-shuangpin	0	63681	1
 =		jue wo b	0	0	1	1	0	11	0	1		82	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙	乘
+c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙亭乲	乙
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	176931
@@ -2919,27 +2919,27 @@ c	乕	丂	乎丯	乎丰	乎丵	乎	乙
 @uptime	180540
 e	engine-shuangpin	17	118	1
 =		jiang v	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乕仇	乕仈	乕仆	乕丐	乕仅	乕	乎
+c	乕仇	乕仈	乕仆	乕丐	乕仅	乕	丂
 e	engine-shuangpin	17	115	1
 =		jiang zhong	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乕仇	乕仈	乕丗	乕仆	丂仇	乕	乎
+c	乕仇	乕仈	乕丗	乕仆	丂仇	乕	丂
 @uptime	180715
 e	engine-shuangpin	17	108	1
 =		jiang zhong l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乕仈世	乕仇世	乕仈丒	乕仇丒	乕仆世	乕	乎
+c	乕仈世	乕仇世	乕仈丒	乕仇丒	乕仆世	乕	丂
 @uptime	180870
 e	engine-shuangpin	17	101	1
 =		jiang zhong le	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乕仈世	乕仇世	乕仈丒	乕仆世	乕仇丒	乕	乎
+c	乕仈世	乕仇世	乕仈丒	乕仆世	乕仇丒	乕	丂
 e	engine-shuangpin	17	120	1
 =		jiang zhong le x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乕仈世亸	乕仇世亸	乕仈世亶	乕仇世亶	乕仆世亸	乕	乎
+c	乕仈世亸	乕仇世亸	乕仈世亶	乕仇世亶	乕仆世亸	乕	丂
 e	engine-shuangpin	17	105	1
 =		jiang zhong le xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乕仈世亰	乕仈世亱	乕仇世亰	乕仇世亱	乕仆世亰	乕	乎
+c	乕仈世亰	乕仈世亱	乕仇世亰	乕仇世亱	乕仆世亰	乕	丂
 e	engine-shuangpin	5	0	1
 =		jiang zhong le xi	1	1	0	1	0	10	7	1		0	0	-1	0	0	-1	0	0
-c	丂	乙	乍
+c	乎	乙	乍
 @uptime	181109
 e	engine-shuangpin	6	3	1
 =	乕仇世亱		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3037,7 +3037,7 @@ e	engine-shuangpin	17	111	1
 c	乙亭乲世	乙亭乲丒	乙亭乲且	乙亭乲专	乙京乲世	乙	乘
 e	engine-shuangpin	17	98	1
 =		jue wo b ni ba	0	0	1	1	0	11	0	1		0	0	8	0	0	-1	0	0
-c	乙亭世乲世	乙亭世乲丒	乙亭世乲且	乙亭丗乲世	乙亭丗乲丒	乙	乘
+c	乙亭世乲世	乙亭世乲丒	乙亭世乲且	乙亭丗乲世	乙亭丗乲丒	乙亭丗	乙
 e	engine-shuangpin	17	117	1
 =		jue wo bu ni ba	0	0	1	1	0	11	0	1		0	0	9	0	0	-1	0	0
 c	乙亭丗乲世	乙亭丗乲丒	乙亭丗乲且	乙亭丗乲专	乙亭丙乲世	乙亭丗	乙
@@ -3736,21 +3736,21 @@ e	engine-shuangpin	17	116	1
 c	乙	乘	乓亦	乓交	乎亦	乓	乎
 e	engine-shuangpin	17	119	1
 =		jue w	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	230418
 e	engine-shuangpin	17	111	1
 =		jue wo	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乓
+c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乘
 e	engine-shuangpin	17	98	1
 =		jue wo b	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	17	117	1
 =		jue wo bu	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乘
 @uptime	231175
 e	engine-shuangpin	14	0	1
 =		jue wo bu	0	0	1	1	0	12	0	1		0	0	0	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乘
 @uptime	231499
 e	engine-shuangpin	6	1	1
 =	乙亭丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3783,7 +3783,7 @@ Q	世
 Q	专		
 Q	丒		
 Q	且		
-Q	丗		
+Q	丕		
 !pin	engine-shuangpin	2	*
 L	Done	7
 @uptime	232327
@@ -3949,24 +3949,24 @@ e	engine-shuangpin	17	116	1
 c	乙	乘	乓亦	乓交	乎亦	乓	乎
 e	engine-shuangpin	17	118	1
 =		jue v	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙仇	乙仈	乙仆	乙丐	乙仅	乙	乓
+c	乙仇	乙仈	乙仆	乙丐	乙仅	乙	乘
 e	engine-shuangpin	17	115	1
 =		jue zhong	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙仇	乙仈	乙丗	乙仆	乘仈	乙	乓
+c	乙仇	乙仈	乙丗	乙仆	乘仈	乙	乘
 e	engine-shuangpin	17	111	1
 =		jue zhong o	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙仈乵	乙仇乵	乙仈丑	乙丗乵	乙仆乵	乙	乓
+c	乙仈乵	乙仇乵	乙仈丑	乙丗乵	乙仆乵	乙	乘
 @uptime	244484
 e	engine-shuangpin	17	108	1
 =		jue zhong ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙仈丅	乙仇丅	乙丗丅	乙仆丅	乙仈万	乙	乓
+c	乙仈丅	乙仇丅	乙丗丅	乙仆丅	乙仈万	乙	乘
 e	engine-shuangpin	1	0	1
 =		jue zhong o	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙仈乵	乙仇乵	乙仈丑	乙丗乵	乙仆乵	乙	乓
+c	乙仈乵	乙仇乵	乙仈丑	乙丗乵	乙仆乵	乙	乘
 @uptime	245058
 e	engine-shuangpin	17	108	1
 =		jue zhong ai	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙仈丅	乙仇丅	乙丗丅	乙仆丅	乙仈万	乙	乓
+c	乙仈丅	乙仇丅	乙丗丅	乙仆丅	乙仈万	乙	乘
 ?offers	engine-shuangpin	4
 Q	PIN,BLOCK,DEMOTE
 @uptime	245542
@@ -3980,16 +3980,16 @@ e	engine-shuangpin	17	116	1
 c	乙	乘	乓亦	乓交	乎亦	乓	乎
 e	engine-shuangpin	17	119	1
 =		jue w	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 e	engine-shuangpin	17	111	1
 =		jue wo	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乓
+c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乘
 e	engine-shuangpin	17	98	1
 =		jue wo b	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	17	117	1
 =		jue wo bu	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乙京丘	乙	乘
 @uptime	246261
 e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4160,22 +4160,22 @@ e	engine-shuangpin	17	116	1
 c	乙	乘	乓亦	乓交	乎亦	乓	乎
 e	engine-shuangpin	17	119	1
 =		jue w	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	256485
 e	engine-shuangpin	17	111	1
 =		jue wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乓
+c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乘
 e	engine-shuangpin	17	98	1
 =		jue wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 @uptime	257052
 e	engine-shuangpin	17	117	1
 =		jue wo bu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丗	乘亭丗	乙	乘
 @uptime	257705
 e	engine-shuangpin	5	0	1
 =		jue wo bu	1	1	0	1	0	13	7	1		0	0	-1	0	0	-1	0	0
-c	乘	乎	乍	乗	乕	乐
+c	乓	乎	乍	乗	乕	乐
 @uptime	258294
 e	engine-shuangpin	6	4	1
 =	乘亭丗		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -4276,18 +4276,18 @@ e	engine-shuangpin	0	116	1
 c	乙	乘	乓亦	乓交	乎亦	乓	乎
 e	engine-shuangpin	0	119	1
 =		jue w	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	263672
 e	engine-shuangpin	0	111	1
 =		jue wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乓
+c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乘
 @uptime	264266
 e	engine-shuangpin	0	98	1
 =		jue wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	0	117	1
 =		jue wo bu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乘亭丗	乙亭丙	乙京丗	乙	乓
+c	乙亭丗	乙亭丘	乘亭丗	乙亭丙	乙京丗	乙	乘
 e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	亶
@@ -4356,17 +4356,17 @@ e	engine-shuangpin	0	116	1
 c	乙	乘	乓亦	乓交	乎亦	乓	乎
 e	engine-shuangpin	0	119	1
 =		jue w	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	266915
 e	engine-shuangpin	0	111	1
 =		jue wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乓
+c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乘
 e	engine-shuangpin	0	98	1
 =		jue wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	0	117	1
 =		jue wo bu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乘亭丗	乙亭丙	乙京丗	乙	乓
+c	乙亭丗	乙亭丘	乘亭丗	乙亭丙	乙京丗	乙	乘
 @uptime	267512
 e	engine-shuangpin	6	3	1
 =	乙亭丙		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4408,19 +4408,19 @@ c	亷乩	亸乨	亹乨	亸乪	亷乨	亸	亷
 @uptime	270391
 e	engine-shuangpin	0	122	1
 =		xiang men z	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亷乩𠜎	亷乩仁	亷乩什	亷乩丝	亷乩丛	亸	亷乩
+c	亷乩𠜎	亷乩仁	亷乩什	亷乩丝	亷乩丛	亷乩	亸
 @uptime	271015
 e	engine-shuangpin	0	108	1
 =		xiang men zai	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亷乩什	亷乩丝	亷乩丛	亸乨什	亸乨丝	亸	亷乩
+c	亷乩什	亷乩丝	亷乩丛	亸乨什	亸乨丝	亷乩	亸
 e	engine-shuangpin	0	118	1
 =		xiang men zai v	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亷乩什仇	亷乩什仈	亷乩什仆	亷乩什丐	亷乩丝仇	亸	亷乩
+c	亷乩什仇	亷乩什仈	亷乩什仆	亷乩什丐	亷乩丝仇	亷乩	亸
 e	engine-shuangpin	0	115	1
 =		xiang men zai zhong	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	亷乩什仇	亷乩什仈	亷乩什仆	亷乩什丗	亷乩丝仇	亸	亷乩
+c	亷乩什仇	亷乩什仈	亷乩什仆	亷乩什丗	亷乩丝仇	亷乩	亸
 !report	engine-shuangpin	4	*
-L	Text	youmo learning report 1\nim engine-shuangpin\ncode sp:MS xdmfzlvs\n1 亷乩什仇 DICTIONARY 0\n2 亷乩什仈 DICTIONARY 0\n3 亷乩什仆 DICTIONARY 0\n4 亷乩什丗 DICTIONARY 0\n5 亷乩丝仇 DICTIONARY 0\n6 亸 USED 6\n7 亷乩 DICTIONARY 0\n8 亷 USED 1\n9 亹 DICTIONARY 0\n10 亶 ? 0\n11 亰 ? 0\n12 亳 ? 0\n13 亱 ? 0\n14 且 ? 0\n
+L	Text	youmo learning report 1\nim engine-shuangpin\ncode sp:MS xdmfzlvs\n1 亷乩什仇 DICTIONARY 0\n2 亷乩什仈 DICTIONARY 0\n3 亷乩什仆 DICTIONARY 0\n4 亷乩什丗 DICTIONARY 0\n5 亷乩丝仇 DICTIONARY 0\n6 亷乩 DICTIONARY 0\n7 亸 USED 6\n8 亷 USED 1\n9 亹 DICTIONARY 0\n10 亶 ? 0\n11 亰 ? 0\n12 亳 ? 0\n13 亱 ? 0\n14 且 ? 0\n
 @uptime	271811
 e	engine-shuangpin	6	0	1
 =	亷乩什仇		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -4452,7 +4452,7 @@ e	engine-shuangpin	0	101	1
 c	专𠜎之	世𠜎之	丒𠜎之	且𠜎之	世介之	世	专
 e	engine-shuangpin	5	0	1
 =		ba zi he	1	1	0	1	0	12	7	1		0	0	-1	0	0	-1	0	0
-c	丒	且	丗	丕	丘
+c	丒	且	丕	丗	丘
 @uptime	273256
 e	engine-shuangpin	4	0	1
 =		ba zi he	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -4509,14 +4509,14 @@ c	乙	乘	乓亦	乓交	乎亦	乓	乎
 @uptime	275877
 e	engine-shuangpin	0	119	1
 =		jue w	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	275905
 e	engine-shuangpin	0	111	1
 =		jue wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乓
+c	乙亭	乙京	乙七	乘亭	乓亦亭	乙	乘
 e	engine-shuangpin	0	98	1
 =		jue wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 @uptime	276363
 e	engine-shuangpin	0	117	1
 =		jue wo bu	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
@@ -4635,17 +4635,17 @@ y	o	ch	I	O
 ys	o	ch	字母 I	字母 O
 e	engine-shuangpin	0	63688	1
 =		o	0	0	1	1	0	14	0	1		2	0	-1	0	0	-1	0	0
-c	乵	主丠	丅乵	丌乵	丑乵	丑	丅
+c	乵	主丠	丅乵	丌乵	丑乵	丅丑	丑
 y	o	chi	chuo	ch	I	O
 ys	o	chi	chuo	ch	字母 I	字母 O
 e	engine-shuangpin	0	63696	1
 =		o q	0	0	1	1	0	15	0	1		2	0	-1	0	0	-1	0	0
-c	乵乼	乵乻	丅丅乼	丌丅乼	丑丅乼	乵	丑
+c	乵乼	乵乻	丅丅乼	丌丅乼	丑丅乼	乵	主丠
 y	o	chi	chuo	ch	I	O
 ys	o	chi	chuo	ch	字母 I	字母 O
 e	engine-shuangpin	0	63700	1
 =		o qu	0	0	1	1	0	15	0	1		2	0	-1	0	0	-1	0	0
-c	乵乼	丅丅乼	丌丅乼	丑丅乼	乵乻	乵	丑
+c	乵乼	丅丅乼	丌丅乼	丑丅乼	乵乻	乵	主丠
 y	o	chi	chuo	ch	I	O
 ys	o	chi	chuo	ch	字母 I	字母 O
 @uptime	283806
@@ -4660,7 +4660,7 @@ y	o	ch	I	O
 ys	o	ch	字母 I	字母 O
 e	engine-shuangpin	0	63687	1
 =		ang	0	0	1	1	0	13	0	1		5	0	-1	0	0	-1	0	0
-c	丑	丐	业	丏	丛	丅	上
+c	丑	丐	业	丏	丛	上	与
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 @uptime	284719
@@ -4680,22 +4680,22 @@ ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	285588
 e	engine-shuangpin	0	63702	1
 =		jue e	0	0	1	1	0	13	0	1		8	0	-1	0	0	-1	0	0
-c	乙丼	乙亭	乙京	乙七	乙享	乙	乓
+c	乙丼	乙亭	乙京	乙七	乙享	乙	乘
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63688	1
 =		jue wo	0	0	1	1	0	13	0	1		8	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乘京	乙	乓
+c	乙亭	乙京	乙七	乘亭	乘京	乙	乘
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63681	1
 =		jue wo b	0	0	1	1	0	14	0	1		8	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙	乓
+c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙亭乲	乙
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63700	1
 =		jue wo bu	0	0	1	1	0	13	0	1		8	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乘
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	285713
@@ -4712,18 +4712,18 @@ ys	x	c	字母 X	字母 C
 @uptime	287094
 e	engine-shuangpin	0	63688	1
 =		xi	0	0	1	1	0	8	0	1		11	0	-1	0	0	-1	0	0
-c	亰	亳	亱	亲	亸乵	亸	亶
+c	亰	亳	亱	亲	亸乵	且	亸
 y	xi	ci	cuo	x	c	X	C
 ys	xi	ci	cuo	x	c	字母 X	字母 C
 @uptime	287738
 e	engine-shuangpin	5	0	1
 =		xi	1	1	0	1	0	8	7	1		11	0	-1	0	0	-1	0	0
-c	且
+c	亶
 y	xi	ci	cuo	x	c	X	C
 ys	xi	ci	cuo	x	c	字母 X	字母 C
 e	engine-shuangpin	4	0	1
 =		xi	0	0	1	1	0	8	0	1		11	0	-1	0	0	-1	0	0
-c	亰	亳	亱	亲	亸乵	亸	亶
+c	亰	亳	亱	亲	亸乵	且	亸
 y	xi	ci	cuo	x	c	X	C
 ys	xi	ci	cuo	x	c	字母 X	字母 C
 @uptime	288511
@@ -4748,23 +4748,23 @@ ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	289749
 e	engine-shuangpin	0	63702	1
 =		jue e	0	0	1	1	0	13	0	1		14	0	-1	0	0	-1	0	0
-c	乙丼	乙亭	乙京	乙七	乙享	乙	乓
+c	乙丼	乙亭	乙京	乙七	乙享	乙	乘
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63688	1
 =		jue wo	0	0	1	1	0	13	0	1		14	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乙亪	乙	乓
+c	乙亭	乙京	乙七	乘亭	乙亪	乙	乘
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63681	1
 =		jue wo b	0	0	1	1	0	14	0	1		14	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙	乓
+c	乙亭世	乙亭丗	乙亭乴	乙亭丒	乙亭丘	乙亭乲	乙
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	290280
 e	engine-shuangpin	0	63700	1
 =		jue wo bu	0	0	1	1	0	13	0	1		14	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙京丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙京丗	乙	乘
 y	jue	juan	kuan	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	49	1
@@ -4838,16 +4838,16 @@ y	x	c	X	C
 ys	x	c	字母 X	字母 C
 e	engine-shuangpin	0	63688	1
 =		xi	0	0	1	1	0	8	0	1		20	0	-1	0	0	-1	0	0
-c	亰	亳	亱	亲	亸乵	亸	亶
+c	亰	亳	亱	亲	亸乵	且	亸
 y	xi	ci	cuo	x	c	X	C
 ys	xi	ci	cuo	x	c	字母 X	字母 C
 ?cand	engine-shuangpin	2	10
 Q	亱		
 Q	亲		
 Q	亸乵		
+Q	且		
 Q	亸		
 Q	亶		
-Q	且		
 e	engine-shuangpin	6	4	1
 =	亸乵		0	0	0	1	1	3	0	1		21	0	-1	0	0	-1	0	0
 c	亴乲乾	丙亀举不	么
@@ -4859,7 +4859,7 @@ ys	r	t	字母 R	字母 T
 @uptime	294455
 e	engine-shuangpin	0	63680	1
 =		ta	0	0	0	1	0	7	0	1		23	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	业	产
+c	亦	交	亨	亩	亥	产	业
 y	ta	r	t	R	T
 ys	ta	r	t	字母 R	字母 T
 @uptime	295329
@@ -5000,7 +5000,7 @@ y	o	ch	I	O
 ys	o	ch	字母 I	字母 O
 e	engine-shuangpin	0	63687	1
 =		ang	0	0	1	1	0	13	0	1		35	0	-1	0	0	-1	0	0
-c	丑	丐	业	丏	丛	丅	上
+c	丑	丐	业	丏	丛	上	与
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 e	engine-shuangpin	0	63687	1
@@ -5028,7 +5028,7 @@ ys	ang	chang	ch	字母 I	字母 O
 @uptime	301576
 e	engine-shuangpin	0	63689	1
 =		ang he le j	0	0	1	1	0	19	0	1		37	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑	业
+c	丑之世乓	丑之世乕	丑之世乑	丑之世乗	丑之世乎	丑之世乌	丑
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 @uptime	302075
@@ -5096,7 +5096,7 @@ ys	o	ch	字母 I	字母 O
 @uptime	305268
 e	engine-shuangpin	0	63687	1
 =		ang	0	0	1	1	0	13	0	1		43	0	-1	0	0	-1	0	0
-c	丑	丏	丐	业	丛	丅	上
+c	丑	丏	丐	业	丛	上	与
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 e	engine-shuangpin	6	0	1
@@ -5158,7 +5158,7 @@ ys	yi	yo	y	字母 Y
 @uptime	307802
 e	engine-shuangpin	0	63688	1
 =		yi o	0	0	1	1	0	11	0	1		52	0	-1	0	0	-1	0	0
-c	丑乵	丑丑	丑丅	丑下	丑丏	丑	人
+c	丑乵	丑丑	丑丅	丑下	丑丏	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	308481
@@ -5170,7 +5170,7 @@ ys	yi	yo	y	字母 Y
 @uptime	308634
 e	engine-shuangpin	1	0	1
 =		yi o	0	0	1	1	0	11	0	1		52	0	-1	0	0	-1	0	0
-c	丑乵	丑丑	丑丅	丑下	丑丏	丑	人
+c	丑乵	丑丑	丑丅	丑下	丑丏	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	308805
@@ -5232,7 +5232,7 @@ y	o	ch	I	O
 ys	o	ch	字母 I	字母 O
 e	engine-shuangpin	0	63687	1
 =		ang	0	0	1	1	0	13	0	1		58	0	-1	0	0	-1	0	0
-c	丑	丏	业	丐	丛	丅	上
+c	丑	丏	业	丐	丛	上	与
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 @uptime	311248
@@ -5260,7 +5260,7 @@ y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 e	engine-shuangpin	0	63689	1
 =		ang he le j	0	0	1	1	0	19	0	1		60	0	-1	0	0	-1	0	0
-c	丑之世乓	丑之世乕	丑之世乑	丐之世乓	丐之世乑	业	丏
+c	丑之世乓	丑之世乕	丑之世乑	丐之世乓	丐之世乑	丑之世乗	业
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 e	engine-shuangpin	0	63698	1
@@ -5494,7 +5494,7 @@ y	x	c	X	C
 ys	x	c	字母 X	字母 C
 e	engine-shuangpin	0	63688	1
 =		xi	0	0	1	1	0	8	0	1		84	0	-1	0	0	-1	0	0
-c	亰	亸乵	亳	亱	亲	亸	亶
+c	亰	亸乵	亳	亱	亲	且	亸
 y	xi	ci	cuo	x	c	X	C
 ys	xi	ci	cuo	x	c	字母 X	字母 C
 e	engine-shuangpin	6	0	1
@@ -5547,7 +5547,7 @@ y	lai	ling	l	L
 ys	lai	ling	l	字母 L
 e	engine-shuangpin	5	0	1
 =		lai zi an yi	1	1	0	1	0	12	7	1		87	0	-1	0	0	-1	0	0
-c	丏	乚	世	乜	习
+c	丏	乚	乜	世	习
 y	lai	ling	l	L
 ys	lai	ling	l	字母 L
 e	engine-shuangpin	4	0	1
@@ -5574,7 +5574,7 @@ ys	yi	yo	y	字母 Y
 @uptime	324120
 e	engine-shuangpin	0	63688	1
 =		yi o	0	0	1	1	0	11	0	1		90	0	-1	0	0	-1	0	0
-c	丑乵	丑丑	丑丅	丑下	丑丏	丑	人
+c	丑乵	丑丑	丑丅	丑下	丑丏	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 e	engine-shuangpin	0	63687	1
@@ -5621,7 +5621,7 @@ ys	r	t	字母 R	字母 T
 @uptime	325746
 e	engine-shuangpin	0	63685	1
 =		ren	0	0	1	1	0	8	0	1		93	0	-1	0	0	-1	0	0
-c	乿	业	三	亁	亀	亦	乽
+c	乿	业	三	亁	亀	乽	乾
 y	ren	reng	teng	r	t	R	T
 ys	ren	reng	teng	r	t	字母 R	字母 T
 @uptime	326502
@@ -5666,7 +5666,7 @@ y	o	ch	I	O
 ys	o	ch	字母 I	字母 O
 e	engine-shuangpin	0	63687	1
 =		ang	0	0	1	1	0	13	0	1		96	0	-1	0	0	-1	0	0
-c	丑	业	丏	丐	丛	丅	上
+c	丑	业	丏	丐	丛	上	与
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 e	engine-shuangpin	0	63689	1
@@ -5687,7 +5687,7 @@ ys	ang	chang	ch	字母 I	字母 O
 @uptime	327661
 e	engine-shuangpin	1	0	1
 =		ang	0	0	1	1	0	13	0	1		96	0	-1	0	0	-1	0	0
-c	丑	业	丏	丐	丛	丅	上
+c	丑	业	丏	丐	丛	上	与
 y	ang	chang	ch	I	O
 ys	ang	chang	ch	字母 I	字母 O
 @uptime	328139
@@ -5773,17 +5773,17 @@ c	乙	乘	乓亦	乓交	乎亦	乓	乎
 @uptime	331888
 e	engine-shuangpin	17	119	1
 =		jt w	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乙亪	乙	乓
+c	乙亭	乙京	乙七	乙享	乙亪	乙	乘
 e	engine-shuangpin	17	111	1
 =		jt wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乙亪	乙	乓
+c	乙亭	乙京	乙七	乘亭	乙亪	乙	乘
 e	engine-shuangpin	17	98	1
 =		jt wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 @uptime	332129
 e	engine-shuangpin	17	117	1
 =		jt wo bu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙京丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙京丗	乙	乘
 ?words	LEARNED
 Q	乙亭丗	jue wo bu	0	20433	0	3
 Q	亶丿	xian ge	0	20430	3	1
@@ -5899,11 +5899,11 @@ c	亶丿	亵丿	亶乀	亵乀	亶举	亶	亷乩
 Q	0
 e	engine-shuangpin	17	97	1
 =		a xm ge	0	0	1	1	0	24	0	1		0	0	1	0	0	-1	0	0
-c	一亶丿	丑亶丿	七亶丿	一亵丿	丅亶丿	丑	一
+c	一亶丿	丑亶丿	七亶丿	一亵丿	丅亶丿	丑亶	丑
 @uptime	339033
 e	engine-shuangpin	17	104	1
 =		ah xm ge	0	0	1	1	0	15	0	1		0	0	2	0	0	-1	0	0
-c	丑亶丿	丑亵丿	丐亶丿	丐亵丿	丏亶丿	丑	丐
+c	丑亶丿	丑亵丿	丐亶丿	丐亵丿	丏亶丿	丑亶	丑
 @uptime	339096
 e	engine-shuangpin	17	104	1
 =		ah h xm ge	0	0	1	1	0	14	0	1		0	0	4	0	0	-1	0	0
@@ -5922,11 +5922,11 @@ c	丑之世亶丿	丑之世亵丿	丑之丒亶丿	丑之丒亵丿	丑之世亶�
 @uptime	339861
 e	engine-shuangpin	17	106	1
 =		ah he le j xm ge	0	0	1	1	0	15	0	1		0	0	10	0	0	-1	0	0
-c	丑之世乓亶丿	丑之世乓亵丿	丑之世乎亶丿	丑之世乎亵丿	丑之世乕亶丿	丑	丐
+c	丑之世乓亶丿	丑之世乓亵丿	丑之世乎亶丿	丑之世乎亵丿	丑之世乕亶丿	丑之世乕	丑
 @uptime	340150
 e	engine-shuangpin	17	108	1
 =		ah he le jl xm ge	0	0	1	1	0	15	0	1		0	0	11	0	0	-1	0	0
-c	丑之世乕亶丿	丑之世乕亵丿	丑之世乕亶乀	丑之世乕亵乀	丑之世乕亶举	丑	丑之世乕
+c	丑之世乕亶丿	丑之世乕亵丿	丑之世乕亶乀	丑之世乕亵乀	丑之世乕亶举	丑之世乕	丑
 @uptime	340204
 e	engine-shuangpin	0	32	1
 =	丑之世乕亶丿		0	0	0	1	1	1	0	1		0	0	-1	0	1	-1	0	0
@@ -5992,7 +5992,7 @@ Q	丙
 Q	亣		
 Q	亠		
 Q	亞		
-Q	于		
+Q	亡		
 e	engine-shuangpin	3	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-shuangpin	17	98	0
@@ -6140,7 +6140,7 @@ c	亽之丅	亽之万	亽之丈	丆之丅	亽之丆	亽	丆
 @uptime	351943
 e	engine-shuangpin	5	0	1
 =		yz he ai	1	1	0	1	0	10	7	1		0	0	-1	0	0	-1	0	0
-c	丑	东	亾
+c	东	亾	丑
 e	engine-shuangpin	4	0	1
 =		yz he ai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	亽之丅	亽之万	亽之丈	丆之丅	亽之丆	亽	丆
@@ -6462,26 +6462,26 @@ c	乙	乘	乓亦	乓交	乌亦	乓	乌
 @uptime	373164
 e	engine-shuangpin	17	119	1
 =		jt w	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	373259
 e	engine-shuangpin	17	111	1
 =		jt wo	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乘京	乙	乓
+c	乙亭	乙京	乙七	乘亭	乘京	乙	乘
 @uptime	373885
 e	engine-shuangpin	17	98	1
 =		jt wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 @uptime	374406
 e	engine-shuangpin	17	117	1
 =		jt wo bu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乘
 @uptime	374803
 e	engine-shuangpin	1	0	1
 =		jt wo b	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	17	117	1
 =		jt wo bu	0	0	1	1	0	13	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乘
 @uptime	375207
 e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -6588,17 +6588,17 @@ c	乙	乘	乓亦	乓交	乌亦	乓	乌
 @uptime	380882
 e	engine-shuangpin	17	119	1
 =		jt w	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 @uptime	380951
 e	engine-shuangpin	17	111	1
 =		jt wo	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乘京	乙	乓
+c	乙亭	乙京	乙七	乘亭	乘京	乙	乘
 e	engine-shuangpin	17	98	1
 =		jt wo b	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	17	117	1
 =		jt wo bu	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乘
 e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	亶
@@ -6730,24 +6730,24 @@ e	engine-shuangpin	17	116	1
 c	乙	乘	乓亦	乓交	乌亦	乓	乌
 e	engine-shuangpin	17	119	1
 =		jt w	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 e	engine-shuangpin	17	111	1
 =		jt wo	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乘京	乙	乓
+c	乙亭	乙京	乙七	乘亭	乘京	乙	乘
 e	engine-shuangpin	17	98	1
 =		jt wo b	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 @uptime	388968
 e	engine-shuangpin	17	117	1
 =		jt wo bu	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乘
 @uptime	389462
 e	engine-shuangpin	5	0	1
 =		jt wo bu	1	1	0	1	0	14	7	1		0	0	-1	0	0	-1	0	0
-c	乘	乌	乖	乍	乗	乕	乐
+c	乓	乌	乖	乍	乗	乕	乐
 e	engine-shuangpin	4	0	1
 =		jt wo bu	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乘亭丗	乙	乘
 e	engine-shuangpin	6	3	1
 =	乙京丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	389997
@@ -6851,17 +6851,17 @@ c	乙	乘	乓亦	乓交	乌亦	乓	乌
 @uptime	396323
 e	engine-shuangpin	17	119	1
 =		jt w	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乘亭	乙	乓
+c	乙亭	乙京	乙七	乙享	乘亭	乙	乘
 e	engine-shuangpin	17	111	1
 =		jt wo	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乘京	乙	乓
+c	乙亭	乙京	乙七	乘亭	乘京	乙	乘
 @uptime	396853
 e	engine-shuangpin	17	98	1
 =		jt wo b	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 e	engine-shuangpin	17	117	1
 =		jt wo bu	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙京丘	乙亭丘	乙亭丙	乘亭丗	乙	乓
+c	乙亭丗	乙京丘	乙亭丘	乙亭丙	乘亭丗	乙	乘
 @uptime	397232
 e	engine-shuangpin	6	0	1
 =	乙亭丗		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -6935,23 +6935,23 @@ e	engine-shuangpin	17	116	1
 c	乙	乘	乓亦	乓交	乌亦	乓	乌
 e	engine-shuangpin	17	116	1
 =		jt t	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亦	乙交	乙亩	乘亦	乙亥	乙	乓
+c	乙亦	乙交	乙亩	乘亦	乙亥	乙	乘
 e	engine-shuangpin	17	97	1
 =		jt ta	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亦	乘亦	乙交	乓亦亦	乙亨	乙	乓
+c	乙亦	乘亦	乙交	乓亦亦	乙亨	乙	乘
 e	engine-shuangpin	17	100	1
 =		jt ta d	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亦丯	乙亦丰	乙亦丵	乙亦丶	乙亦丬	乙	乓
+c	乙亦丯	乙亦丰	乙亦丵	乙亦丶	乙亦丬	乙	乘
 e	engine-shuangpin	17	97	1
 =		jt ta da	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亦丘	乘亦丘	乙交丘	乙亨丘	乓亦亦丘	乙	乓
+c	乙亦丘	乘亦丘	乙交丘	乙亨丘	乓亦亦丘	乙	乘
 @uptime	402260
 e	engine-shuangpin	17	100	1
 =		jt ta da d	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亦丘丯	乙亦丘丰	乙亦丘丵	乙亦丘丶	乙亦丘丬	乙	乓
+c	乙亦丘丯	乙亦丘丰	乙亦丘丵	乙亦丘丶	乙亦丘丬	乙	乘
 e	engine-shuangpin	17	101	1
 =		jt ta da de	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亦丘丯	乙亦丘丰	乙亦丘丶	乙亦丘丬	乙亦丘丫	乙	乓
+c	乙亦丘丯	乙亦丘丰	乙亦丘丶	乙亦丘丬	乙亦丘丫	乙	乘
 @uptime	402951
 e	engine-shuangpin	6	0	1
 =	乙亦丘丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7293,9 +7293,9 @@ Q	下下亶世
 Q	下		
 Q	丌		
 Q	三		
-Q	丑		
-Q	丅		
 Q	上		
+Q	不		
+Q	丑		
 e	engine-shuangpin	6	0	1
 =	下乧亶世		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乥
@@ -7372,18 +7372,18 @@ c	乙	乘	乓亦	乓交	乌亦	乓	乌
 @uptime	430572
 e	engine-shuangpin	0	119	1
 =		jt w	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乙享	乙亪	乙	乓
+c	乙亭	乙京	乙七	乙享	乙亪	乙	乘
 e	engine-shuangpin	0	111	1
 =		jt wo	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乙亪	乙	乓
+c	乙亭	乙京	乙七	乘亭	乙亪	乙	乘
 @uptime	430650
 e	engine-shuangpin	0	98	1
 =		jt wo b	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乓
+c	乙亭世	乙亭丗	乙亭丒	乙亭丘	乙亭专	乙	乘
 @uptime	431464
 e	engine-shuangpin	0	117	1
 =		jt wo bu	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙亭丗	乙京丘	乙亭丘	乙亭丙	乙七丘	乙	乓
+c	乙亭丗	乙京丘	乙亭丘	乙亭丙	乙七丘	乙	乘
 @uptime	431674
 e	engine-shuangpin	6	2	1
 =	乙亭丘		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7426,15 +7426,15 @@ c	乙	乘	乓亦	乓交	乌亦	乓	乌
 @uptime	434230
 e	engine-shuangpin	0	105	1
 =		jt i	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙东	乙丢	乙专	乙丞	乙丝	乙	乓
+c	乙东	乙丢	乙专	乙丞	乙丝	乙	乘
 @uptime	434537
 e	engine-shuangpin	0	104	1
 =		jt ih	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙丛	乙丛义	乘丛	乘丛义	乙东	乙	乓
+c	乙丛	乙丛义	乘丛	乘丛义	乙东	乙	乘
 @uptime	434739
 e	engine-shuangpin	12	3	1
 =		jt ih	0	0	1	1	0	14	0	1		0	0	-1	0	0	-1	0	0
-c	乙丛	乙丛义	乘丛	乘丛义	乙东	乙	乓
+c	乙丛	乙丛义	乘丛	乘丛义	乙东	乙	乘
 e	engine-shuangpin	6	0	1
 =	乙丛		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	两乔乖
@@ -7588,7 +7588,7 @@ y	r	t	R	T
 ys	r	t	字母 R	字母 T
 e	engine-shuangpin	0	63680	1
 =		ta	0	0	0	1	0	7	0	1		4	0	-1	0	0	-1	0	0
-c	亦	交	亨	亩	亥	业	产
+c	亦	交	亨	亩	亥	产	业
 y	ta	r	t	R	T
 ys	ta	r	t	字母 R	字母 T
 e	engine-shuangpin	0	63680	1
@@ -7654,12 +7654,12 @@ y	xm	x	c	X	C
 ys	xian	x	c	字母 X	字母 C
 e	engine-shuangpin	0	63685	1
 =		x mf	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
-c	亷乩	亶丿	亵丿	亶乂	亵乂	亶	亵
+c	亷乩	亶丿	亵丿	亶乂	亵乂	亶乀	亶
 y	xm	x	c	X	C
 ys	xian	x	c	字母 X	字母 C
 e	engine-shuangpin	0	63702	1
 =		xm ge	0	0	1	1	0	14	0	1		7	0	-1	0	0	-1	0	0
-c	亶丿	亵丿	亶乀	亵乀	亶举	亶	亵
+c	亶丿	亵丿	亶乀	亵乀	亶举	亷乩	亶
 y	xm	x	c	X	C
 ys	xian	x	c	字母 X	字母 C
 e	engine-shuangpin	6	0	1
@@ -7678,40 +7678,40 @@ y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63702	1
 =		jt e	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
-c	乙丼	乙亭	乙京	乙七	乙享	乙	乓
+c	乙丼	乙亭	乙京	乙七	乙享	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63688	1
 =		jt wo	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乙亪	乙	乓
+c	乙亭	乙京	乙七	乘亭	乙亪	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	449483
 e	engine-shuangpin	0	63681	1
 =		jt wo b	0	0	1	1	0	15	0	1		10	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丘	乙亭乴	乙亭丒	乙	乓
+c	乙亭世	乙亭丗	乙亭丘	乙亭乴	乙亭丒	乙亭乲	乙
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	449818
 e	engine-shuangpin	1	0	1
 =		jt wo	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乙亪	乙	乓
+c	乙亭	乙京	乙七	乘亭	乙亪	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63681	1
 =		jt wo b	0	0	1	1	0	15	0	1		10	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丘	乙亭乴	乙亭丒	乙	乓
+c	乙亭世	乙亭丗	乙亭丘	乙亭乴	乙亭丒	乙亭乲	乙
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63700	1
 =		jt wo bu	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙七丘	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙七丘	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	450126
 e	engine-shuangpin	9	3	1
 =		jt wo bu	0	0	1	1	0	14	0	1		10	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙七丘	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙七丘	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	6	0	1
@@ -7762,7 +7762,7 @@ y	r	t	R	T
 ys	r	t	字母 R	字母 T
 e	engine-shuangpin	0	63685	1
 =		rf	0	0	1	1	0	8	0	1		18	0	-1	0	0	-1	0	0
-c	乿	业	三	亁	亀	亦	乽
+c	乿	业	三	亁	亀	乽	乾
 y	rf	rg	tg	r	t	R	T
 ys	ren	reng	teng	r	t	字母 R	字母 T
 e	engine-shuangpin	0	63703	1
@@ -7871,7 +7871,7 @@ ys	yi	yo	y	字母 Y
 @uptime	454542
 e	engine-shuangpin	0	63688	0
 =		yi o	0	0	1	1	0	11	0	1		30	0	-1	0	0	-1	0	0
-c	丑乵	丑东	丑乸	人乵	丑丢	丑	人
+c	丑乵	丑东	丑乸	人乵	丑丢	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	455236
@@ -7883,7 +7883,7 @@ ys	yi	yo	y	字母 Y
 @uptime	455456
 e	engine-shuangpin	0	63688	0
 =		yi o	0	0	1	1	0	11	0	1		30	0	-1	0	0	-1	0	0
-c	丑乵	丑东	丑乸	人乵	丑丢	丑	人
+c	丑乵	丑东	丑乸	人乵	丑丢	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	456140
@@ -7968,24 +7968,24 @@ ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	461695
 e	engine-shuangpin	0	63702	1
 =		jt e	0	0	1	1	0	14	0	1		36	0	-1	0	0	-1	0	0
-c	乙丼	乙亭	乙京	乙七	乙享	乙	乓
+c	乙丼	乙亭	乙京	乙七	乙享	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63688	1
 =		jt wo	0	0	1	1	0	14	0	1		36	0	-1	0	0	-1	0	0
-c	乙亭	乙京	乙七	乘亭	乙亪	乙	乓
+c	乙亭	乙京	乙七	乘亭	乙亪	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	462545
 e	engine-shuangpin	0	63681	1
 =		jt wo b	0	0	1	1	0	15	0	1		36	0	-1	0	0	-1	0	0
-c	乙亭世	乙亭丗	乙亭丘	乙亭乴	乙亭丒	乙	乓
+c	乙亭世	乙亭丗	乙亭丘	乙亭乴	乙亭丒	乙亭乲	乙
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	462846
 e	engine-shuangpin	0	63700	1
 =		jt wo bu	0	0	1	1	0	14	0	1		36	0	-1	0	0	-1	0	0
-c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙七丘	乙	乓
+c	乙亭丗	乙亭丘	乙亭丙	乙京丘	乙七丘	乙	乘
 y	jt	jr	kr	j	k	J	K
 ys	jue	juan	kuan	j	k	字母 J	字母 K
 @uptime	463130
@@ -8051,7 +8051,7 @@ y	z	Z
 ys	z	字母 Z
 e	engine-shuangpin	0	63698	1
 =		zd	0	0	0	1	0	7	0	1		42	0	-1	0	0	-1	0	0
-c	什	丝	丛	仁	仂	𠜎	亿
+c	什	丝	丛	仁	仂	亿	𠜎
 y	zd	zs	z	Z
 ys	zai	zong	z	字母 Z
 e	engine-shuangpin	0	63697	1
@@ -8079,7 +8079,7 @@ ys	a	字母 A
 @uptime	466869
 e	engine-shuangpin	0	63681	1
 =		an	0	0	1	1	0	10	0	1		45	0	-1	0	0	-1	0	0
-c	下	丌	ＡＢ	三	上	丑	丅
+c	下	丌	ＡＢ	三	上	不	丑
 y	an	A
 ys	an	字母 A
 e	engine-shuangpin	1	0	1
@@ -8089,7 +8089,7 @@ y	aa	A
 ys	a	字母 A
 e	engine-shuangpin	0	63681	1
 =		an	0	0	1	1	0	10	0	1		47	0	-1	0	0	-1	0	0
-c	下	丌	ＡＢ	三	上	丑	丅
+c	下	丌	ＡＢ	三	上	不	丑
 y	an	A
 ys	an	字母 A
 @uptime	467354
@@ -8138,7 +8138,7 @@ ys	an	字母 A
 @uptime	468835
 e	engine-shuangpin	5	0	1
 =		an ma xm le	1	1	1	1	0	15	7	1		47	0	-1	0	0	-1	0	0
-c	ＡＢ	三	丑	丅	上	不	一
+c	ＡＢ	三	上	不	丑	丅	一
 y	an	A
 ys	an	字母 A
 e	engine-shuangpin	4	0	1
@@ -8180,31 +8180,31 @@ y	jl	kl	j	k	J	K
 ys	jiang	kuang	j	k	字母 J	字母 K
 e	engine-shuangpin	0	63689	1
 =		jl j	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
-c	乕乓	乕乑	乕乗	乕乌	乕乒	乕	乓
+c	乕乓	乕乑	乕乗	乕乌	乕乒	乕	丂
 y	jl	kl	j	k	J	K
 ys	jiang	kuang	j	k	字母 J	字母 K
 @uptime	470109
 e	engine-shuangpin	0	63691	1
 =		jl jl	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
-c	乕乕	丂乕	乓世乕	乕丂	乕乓世	乕	乓
+c	乕乕	丂乕	乓世乕	乕丂	乕乓世	乕	丂
 y	jl	kl	j	k	J	K
 ys	jiang	kuang	j	k	字母 J	字母 K
 @uptime	470276
 e	engine-shuangpin	0	63680	1
 =		jl jl a	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
-c	乕乕丑	乕乕一	乕乕丅	乕乕下	乕乕丏	乕	乓
+c	乕乕丑	乕乕一	乕乕丅	乕乕下	乕乕丏	乕	丂
 y	jl	kl	j	k	J	K
 ys	jiang	kuang	j	k	字母 J	字母 K
 @uptime	470791
 e	engine-shuangpin	0	63681	1
 =		jl jl an	0	0	1	1	0	14	0	1		53	0	-1	0	0	-1	0	0
-c	乕乕下	乕乕丌	乕乕ＡＢ	乕乕三	丂乕下	乕	乓
+c	乕乕下	乕乕丌	乕乕ＡＢ	乕乕三	丂乕下	乕	丂
 y	jl	kl	j	k	J	K
 ys	jiang	kuang	j	k	字母 J	字母 K
 @uptime	470865
 e	engine-shuangpin	6	5	1
 =		乕jl an	0	0	1	1	0	14	0	1		54	0	-1	0	0	-1	0	0
-c	乕下	乕丌	乕ＡＢ	乕三	乕上	乕	乓
+c	乕下	乕丌	乕ＡＢ	乕三	乕上	乕	丂
 y	jl	kl	j	k	J	K
 ys	jiang	kuang	j	k	字母 J	字母 K
 @uptime	471206
@@ -8219,7 +8219,7 @@ ys	a	字母 A
 @uptime	471972
 e	engine-shuangpin	0	63681	1
 =		an	0	0	1	1	0	10	0	1		57	0	-1	0	0	-1	0	0
-c	下	丌	ＡＢ	三	上	丑	丅
+c	下	丌	ＡＢ	三	上	不	丑
 y	an	A
 ys	an	字母 A
 e	engine-shuangpin	0	63692	1
@@ -8266,7 +8266,7 @@ ys	b	n	字母 B	字母 N
 @uptime	474379
 e	engine-shuangpin	0	63680	1
 =		ba	0	0	1	1	0	11	0	1		60	0	-1	0	0	-1	0	0
-c	世	丒	专	世丑	世一	乴	丗
+c	世	丒	专	世丑	世一	丕	且
 y	ba	na	b	n	B	N
 ys	ba	na	b	n	字母 B	字母 N
 @uptime	474577
@@ -8359,7 +8359,7 @@ ys	yi	yo	y	字母 Y
 @uptime	478270
 e	engine-shuangpin	0	63688	1
 =		yi o	0	0	1	1	0	11	0	1		69	0	-1	0	0	-1	0	0
-c	丑乵	丑东	丑乸	人乵	丑丢	丑	人
+c	丑乵	丑东	丑乸	人乵	丑丢	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	479150
@@ -8463,7 +8463,7 @@ ys	yi	yo	y	字母 Y
 @uptime	483760
 e	engine-shuangpin	0	63688	1
 =		yi o	0	0	1	1	0	11	0	1		78	0	-1	0	0	-1	0	0
-c	丑乵	丑东	丑乸	人乵	丑丢	丑	人
+c	丑乵	丑东	丑乸	人乵	丑丢	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	483989
@@ -8523,7 +8523,7 @@ ys	b	n	字母 B	字母 N
 @uptime	486900
 e	engine-shuangpin	0	63680	1
 =		ba	0	0	1	1	0	11	0	1		84	0	-1	0	0	-1	0	0
-c	世	丒	专	世丑	世一	乴	丗
+c	世	丒	专	世丑	世一	丕	且
 y	ba	na	b	n	B	N
 ys	ba	na	b	n	字母 B	字母 N
 !block	engine-shuangpin	1	*
@@ -8581,7 +8581,7 @@ y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 e	engine-shuangpin	0	63688	1
 =		yi o	0	0	1	1	0	11	0	1		93	0	-1	0	0	-1	0	0
-c	丑乵	人乵	丑东	丑乸	人东	丑	人
+c	丑乵	人乵	丑东	丑乸	人东	亼乵	丑
 y	yi	yo	y	Y
 ys	yi	yo	y	字母 Y
 @uptime	492047

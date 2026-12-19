@@ -53,9 +53,9 @@ c		乯i
 c		乭		
 c		買		
 c		乮		
-c		乲		
 c		乯		
 c		乬		
+c		乲		
 = 1
 ? candidates 0 3
 = 3
@@ -64,17 +64,16 @@ c		買i
 c		乮i		
 > act 7 13
 e	panel	n i:0@3	@-1	@-1	0	1
-e	candidates	10	0	0	0
+e	candidates	9	0	0	0
 c		乭i		
 c		買i		
 c		乮i		
-c		乯i		
 c		乬i		
 c		乭		
 c		買		
 c		乮		
-c		乯		
 c		乬		
+c		乲		
 = 1
 ? candidates 0 3
 = 3
@@ -84,19 +83,7 @@ c		乮i
 > candaction 5 11 乭
 > candaction 0 11 不是它
 > act 9 11
-e	panel	n i:0@3	@-1	@-1	0	1
-e	candidates	10	0	0	0
-c		乭i		
-c		買i		
-c		乮i		
-c		乯i		
-c		乬i		
-c		乬		
-c		乭		
-c		買		
-c		乮		
-c		乯		
-= 1
+= 0
 > key 65307 0
 e	panel	@-1	@-1	@-1	0	0
 e	candidates	0	0	0	0
@@ -104,25 +91,24 @@ e	candidates	0	0	0	0
 > type ni
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	7	0	0	0
-c		乬		
 c		乴		
+c		乲		
 c		乭		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乬		
 e	panel	n i:0@3	@-1	@-1	0	1
-e	candidates	10	0	0	0
+e	candidates	9	0	0	0
 c		乭i		
 c		買i		
 c		乮i		
-c		乯i		
 c		乬i		
-c		乬		
 c		乭		
 c		買		
 c		乮		
-c		乯		
+c		乬		
+c		乲		
 = 1
 ? candidates 0 3
 = 3
@@ -233,15 +219,15 @@ c		乵義
 c		乵乂		
 c		乵之		
 c		乵丿		
+c		乲		
+c		乵乊		
+c		亂		
 c		乵		
 c		乭		
 c		買		
 c		乮		
-c		乵乊		
 c		乣		
-c		乯		
 c		乬		
-c		亂		
 = 1
 ? candidates 0 3
 = 3
@@ -348,25 +334,24 @@ e	candidates	0	0	0	0
 > type ni
 e	panel	n:0@1	@-1	@-1	0	1
 e	candidates	7	0	0	0
-c		乬		
 c		乴		
+c		乲		
 c		乭		
 c		買		
 c		乮		
-c		乯		
 c		乳		
+c		乬		
 e	panel	n i:0@3	@-1	@-1	0	1
-e	candidates	10	0	0	0
+e	candidates	9	0	0	0
 c		乭i		
 c		買i		
 c		乮i		
-c		乯i		
 c		乬i		
-c		乬		
 c		乭		
 c		買		
 c		乮		
-c		乯		
+c		乬		
+c		乲		
 = 1
 > key 32 0
 e	commit	乭i	-1

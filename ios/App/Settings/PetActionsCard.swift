@@ -28,7 +28,7 @@ struct PetActionsCard: View {
                 let name = Self.names[r.gesture] ?? r.gesture
                 Picker(name, selection: Binding(get: { r.command }, set: { pick(r.gesture, $0) })) {
                     Text("不做什么").tag(String?.none)
-                    ForEach(petCommands(), id: \.self) { Text(CommandNames.all[$0] ?? $0).tag(String?.some($0)) }
+                    ForEach(petCommands(stored: r.command), id: \.self) { Text(CommandNames.all[$0] ?? $0).tag(String?.some($0)) }
                 }
                 .pickerStyle(.menu)
                 .disabled(!hasPet || newer)

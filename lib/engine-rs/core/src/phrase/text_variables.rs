@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-/// The moment variables are filled in at, in the user's zone: what `Calendar` hands `TextVariables.kt`. The caller
+use super::lunar::Lunar;
+
+/// The moment variables are filled in at, in the user's zone: Android's `clockNumber`. The caller
 /// reads the clock, so a test or a replay sets it.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub struct Now {
@@ -16,18 +18,21 @@ pub struct Now {
     pub second: i32,
 }
 
+/// Days from 1970-01-01, a Thursday (Howard Hinnant's days_from_civil).
+pub(super) fn days_from_civil(year: i32, month: i32, day: i32) -> i64 {
+    let y = (if month <= 2 { year - 1 } else { year }) as i64;
+    let era = y.div_euclid(400);
+    let yoe = y - era * 400;
+    let mp = (month as i64 + 9) % 12;
+    let doy = (153 * mp + 2) / 5 + day as i64 - 1;
+    let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
+    era * 146097 + doe - 719468
+}
+
 impl Now {
     /// The weekday as the Gregorian calendar has it.
     pub fn new(year: i32, month: i32, day: i32, hour: i32, minute: i32, second: i32) -> Self {
-        // days from 1970-01-01, a Thursday (Howard Hinnant's days_from_civil)
-        let y = (if month <= 2 { year - 1 } else { year }) as i64;
-        let era = y.div_euclid(400);
-        let yoe = y - era * 400;
-        let mp = (month as i64 + 9) % 12;
-        let doy = (153 * mp + 2) / 5 + day as i64 - 1;
-        let doe = yoe * 365 + yoe / 4 - yoe / 100 + doy;
-        let days = era * 146097 + doe - 719468;
-        let weekday = (days + 4).rem_euclid(7) as i32;
+        let weekday = (days_from_civil(year, month, day) + 4).rem_euclid(7) as i32;
         Now { year, month, day, weekday, hour, minute, second }
     }
 }
@@ -50,8 +55,8 @@ pub struct TextProblem {
     pub dropped: bool,
 }
 
-/// Date and time variables (`$name` / `${name}`, fcitx5-chinese-addons's names; `$$` a `$`), filled in alike for
-/// dynamic phrases, long-press items and swipe texts (`TextVariables.kt`).
+/// Date and time variables (`$name` / `${name}`, fcitx5-chinese-addons's names and the lunar ones; `$$` a `$`), filled in alike for
+/// dynamic phrases, long-press items and swipe texts (Android's `RustTextVariables`).
 pub struct TextVariables;
 
 const DIGITS: [char; 10] = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];
@@ -73,7 +78,9 @@ fn chinese_year(digits: &str) -> String {
     digits.chars().map(|d| DIGITS[(d as u32 - '0' as u32) as usize]).collect()
 }
 
+/// None for an unknown name; empty for a lunar one on a day its table lacks.
 fn value(name: &str, c: &Now) -> Option<String> {
+    let lunar = |part: fn(&Lunar) -> String| Lunar::of(c).as_ref().map(part).unwrap_or_default();
     Some(match name {
         "year" => c.year.to_string(),
         "year_yy" => two_digits(c.year % 100),
@@ -97,6 +104,10 @@ fn value(name: &str, c: &Now) -> Option<String> {
         "halfhour_cn" => TextVariables::chinese_number(half_hour(c), false),
         "minute_cn" => TextVariables::chinese_number(c.minute, true),
         "second_cn" => TextVariables::chinese_number(c.second, true),
+        "lunar_year_cn" => lunar(Lunar::year_name),
+        "zodiac_cn" => lunar(Lunar::zodiac),
+        "lunar_month_cn" => lunar(Lunar::month_name),
+        "lunar_day_cn" => lunar(Lunar::day_name),
         _ => return None,
     })
 }
@@ -111,7 +122,7 @@ fn is_name_char(c: char) -> bool {
 
 impl TextVariables {
     /// In the order the editor offers them and docs/words.md lists them.
-    pub const VARIABLES: [&'static str; 22] = [
+    pub const VARIABLES: [&'static str; 26] = [
         "year",
         "year_yy",
         "month",
@@ -134,6 +145,10 @@ impl TextVariables {
         "halfhour_cn",
         "minute_cn",
         "second_cn",
+        "lunar_year_cn",
+        "zodiac_cn",
+        "lunar_month_cn",
+        "lunar_day_cn",
     ];
 
     /// `expand`: unknown names dropped, `$$` a `$`.
@@ -146,6 +161,13 @@ impl TextVariables {
             }
         }
         out
+    }
+
+    /// Whether a variable of [template] has no value at [now]: a lunar one, out of its table's years.
+    pub fn lacks_value(template: &str, now: &Now) -> bool {
+        Self::scan(template)
+            .iter()
+            .any(|p| matches!(p, Piece::Variable { name, .. } if value(name, now).is_some_and(|v| v.is_empty())))
     }
 
     /// `problems`: unknown names (`$yaer`, `${lua:x}`), dropped, and `$`s starting none, typed as is.
@@ -248,5 +270,56 @@ impl TextVariables {
             out.push(NUMBERS[ones as usize]);
         }
         out
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn every_variable_is_filled_in() {
+        let now = Now::new(2009, 1, 4, 0, 5, 0);
+        let want = [
+            "2009",
+            "09",
+            "1",
+            "01",
+            "4",
+            "04",
+            "0",
+            "00",
+            "12",
+            "AM",
+            "上午",
+            "05",
+            "00",
+            "二〇〇九",
+            "〇九",
+            "一",
+            "四",
+            "日",
+            "零",
+            "十二",
+            "零五",
+            "零",
+            "戊子",
+            "鼠",
+            "腊月",
+            "初九",
+        ];
+        assert_eq!(TextVariables::VARIABLES.map(|n| TextVariables::expand(&format!("${{{n}}}"), &now)), want);
+        assert_eq!(TextVariables::chinese_number(31, true), "三十一");
+    }
+
+    #[test]
+    fn a_lunar_variable_gives_nothing_out_of_its_table() {
+        let out = Now::new(2101, 1, 29, 0, 0, 0);
+        let text = "$year $lunar_year_cn$zodiac_cn$lunar_month_cn${lunar_day_cn}.";
+        assert_eq!(TextVariables::expand(text, &out), "2101 .");
+        assert!(TextVariables::lacks_value(text, &out) && !TextVariables::lacks_value("$year$yaer", &out));
+        assert!(!TextVariables::lacks_value(text, &Now::new(2101, 1, 28, 23, 59, 59)));
+        // known all the same: the editor marks no mistake
+        assert!(TextVariables::problems(text).is_empty());
     }
 }

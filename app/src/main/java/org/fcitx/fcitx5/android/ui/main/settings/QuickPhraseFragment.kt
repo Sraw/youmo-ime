@@ -361,7 +361,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS
             // told as typed: Chinese typed here is what the note is for
             doAfterTextChanged { t ->
-                error = if (t.isNullOrEmpty() || t.all(QuickPhraseFiles::keyChar)) null else getString(R.string.quick_phrase_key_invalid, QuickPhraseBook.MAX_KEY)
+                error = if (t.isNullOrEmpty() || QuickPhraseFiles.keyChars(t.toString())) null else getString(R.string.quick_phrase_key_invalid, QuickPhraseBook.MAX_KEY)
             }
         }
         val (contentLayout, contentField) = ctx.materialTextInput { hint = contentLabel }

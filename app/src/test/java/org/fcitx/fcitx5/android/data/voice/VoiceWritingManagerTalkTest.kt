@@ -10,9 +10,9 @@ import org.fcitx.fcitx5.android.core.phoneStorage
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting
 import org.fcitx.fcitx5.android.input.voice.VoiceWriting.Rule
-import org.fcitx.fcitx5.android.uat.write
+import org.fcitx.fcitx5.android.uat.talkWrites
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -29,7 +29,7 @@ class VoiceWritingManagerTalkTest {
     fun aTalkReadsAFileReplacedUnderItAnewAndNoneOnceItIsGone() {
         phoneStorage()
         val file = File(HostConfigDir.inUse(ConfigHome.DATA).dir, VoiceWritingManager.FILE)
-        fun said() = VoiceWritingManager.writing(false).write("微信")
+        fun said() = talkWrites(false, "微信")
         try {
             VoiceWritingManager.write(listOf(Rule("微信", "WeChat")))
             assertEquals("WeChat", said())
@@ -41,7 +41,7 @@ class VoiceWritingManagerTalkTest {
             file.setLastModified(time)
             assertEquals("of one time, another length", "WX", said())
             file.delete()
-            assertSame(VoiceWriting.NONE, VoiceWritingManager.writing(false))
+            assertTrue(VoiceWritingManager.rules().isEmpty())
         } finally {
             VoiceWritingManager.write(emptyList())
         }

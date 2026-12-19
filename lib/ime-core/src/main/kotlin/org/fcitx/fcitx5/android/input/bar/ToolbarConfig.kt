@@ -52,7 +52,10 @@ enum class ToolbarButton(val key: String) {
 
     /** 按键音 and 振动: the settings page's switches (sound_on_keypress, haptic_on_keypress), lit unless 禁用. */
     KeySound("key_sound"),
-    Vibration("vibration");
+    Vibration("vibration"),
+
+    /** 🌐: a tap the next input method, a long press the system's list of them, as the key's. */
+    Globe("globe");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
@@ -61,20 +64,22 @@ enum class ToolbarButton(val key: String) {
     }
 }
 
-/** One list: before [DIVIDER] the toolbar, after it the bar's right. A button new in a later version comes in hidden before the divider. */
+/**
+ * The settings page's lines, as the board crate's `toolbar.rs` reads and writes the stored list (RustBarRules): each
+ * [Place]'s heading, the buttons under it its own.
+ */
 data class ToolbarConfig(val items: List<Item>) {
+
+    /** Where a button is: on the toolbar, shown once it is opened, or pinned at either side, always shown. Ordinals are the crate's. */
+    enum class Place { Toolbar, Left, Right }
+
+    /** What a long press on a button offers (the crate's `Choice`, by ordinal). */
+    enum class Choice { PinLeft, PinRight, Unpin, Remove, Settings }
 
     sealed interface Item {
         data class Button(val button: ToolbarButton, val shown: Boolean) : Item
 
-        data object Divider : Item
-    }
-
-    fun serialize(): String = items.joinToString(",") {
-        when (it) {
-            Item.Divider -> DIVIDER
-            is Item.Button -> if (it.shown) it.button.key else HIDDEN + it.button.key
-        }
+        data class Section(val place: Place) : Item
     }
 
     data class Situation(
@@ -88,91 +93,25 @@ data class ToolbarConfig(val items: List<Item>) {
         val fullWidth: Boolean = false,
         val punctuation: Boolean = false,
         val numberRow: Boolean = false,
+        /** The menu key taken off and no screen reader on: its slot the left's. */
+        val menuHidden: Boolean = false,
     )
 
-    /** 手写 shown first at the right, once, as 0.6.0's handwriting input method becomes it (KotlinHost, AppPrefs). */
-    fun withHandwritingPinned(): ToolbarConfig {
-        val rest = items.filterNot { it is Item.Button && it.button == ToolbarButton.Handwriting }
-        // none but where made so (parse puts one in): 手写 alone at the right
-        val divider = rest.indexOf(Item.Divider).takeIf { it >= 0 } ?: return ToolbarConfig(rest + Item.Divider + Item.Button(ToolbarButton.Handwriting, true))
-        return ToolbarConfig(rest.subList(0, divider + 1) + Item.Button(ToolbarButton.Handwriting, true) + rest.subList(divider + 1, rest.size))
-    }
-
-    /** For a bar arranged before 手写 was offered ([handwritingNeverOffered]): after 表情, as [DEFAULT] has it. */
-    fun withHandwritingOffered(): ToolbarConfig {
-        val rest = items.filterNot { it is Item.Button && it.button == ToolbarButton.Handwriting }.toMutableList()
-        if (Item.Divider !in rest) rest += Item.Divider
-        val divider = rest.indexOf(Item.Divider)
-        val emoji = rest.indexOfFirst { it is Item.Button && it.button == ToolbarButton.Emoji }
-        rest.add(if (emoji > divider) emoji + 1 else divider + 1, Item.Button(ToolbarButton.Handwriting, true))
-        return ToolbarConfig(rest)
-    }
-
-    /** [unavailable] drawn greyed in their place, a tap saying why. */
+    /** [unavailable] drawn greyed in their place, a tap saying why; [menu]: the menu key has the first slot, [left] after it. */
     data class Layout(
         val toolbar: List<ToolbarButton>,
         val pinned: List<ToolbarButton>,
         val unavailable: Set<ToolbarButton> = emptySet(),
+        val left: List<ToolbarButton> = emptyList(),
+        val menu: Boolean = true,
     ) {
-        /** Nothing of the toolbar's to show: the menu key is ⋯ itself. */
-        val moreOnly: Boolean get() = toolbar.all { it == ToolbarButton.More }
+        /** Nothing of the toolbar's to show: the menu key is ⋯ itself. With no menu key the toolbar opens to ⋯ alone. */
+        val moreOnly: Boolean get() = menu && toolbar.all { it == ToolbarButton.More }
     }
 
     /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. */
     data class Slots(val count: Int, val cellPx: Int, val toolbar: List<ToolbarButton>, val overflow: List<ToolbarButton>)
 
-    companion object {
-        const val DIVIDER = "|"
-
-        private const val HIDDEN = "-"
-
-        /** 快速输入 comes hidden, first on the toolbar, as any button added later; 手写 at the right. */
-        val DEFAULT = ToolbarConfig(
-            listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.CursorMove, ToolbarButton.Clipboard)
-                .map { Item.Button(it, true) } +
-                listOf(
-                    ToolbarButton.QuickPhrase, ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits,
-                    ToolbarButton.ClearRecent, ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard, ToolbarButton.WordHint,
-                    ToolbarButton.CursorLeft, ToolbarButton.CursorRight,
-                    ToolbarButton.KeySound, ToolbarButton.Vibration,
-                ).map { Item.Button(it, false) } +
-                Item.Divider +
-                listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Voice, ToolbarButton.Hide).map { Item.Button(it, true) }
-        )
-
-        /** Empty is [DEFAULT]; an unknown or repeated key, and ⋯ and 数字行, dropped; a missing button put in hidden before the divider. */
-        fun parse(raw: String): ToolbarConfig {
-            if (raw.isEmpty()) return DEFAULT
-            val items = mutableListOf<Item>()
-            for (token in raw.split(',')) {
-                val item = if (token == DIVIDER) Item.Divider else {
-                    val hidden = token.startsWith(HIDDEN)
-                    ToolbarButton.ofKey(token.removePrefix(HIDDEN))?.takeIf { it in ToolbarButton.settable }?.let { Item.Button(it, !hidden) }
-                }
-                if (item != null && items.none { it.sameAs(item) }) items += item
-            }
-            if (Item.Divider !in items) items += Item.Divider
-            val missing = ToolbarButton.settable.filter { b -> items.none { it is Item.Button && it.button == b } }
-            items.addAll(items.indexOf(Item.Divider), missing.map { Item.Button(it, false) })
-            return ToolbarConfig(items)
-        }
-
-        /**
-         * Whether a user-arranged [raw] predates 手写 on the list: 0.6.0's (none in it), or with [firstLook] the first
-         * test build's (unticked before the divider). One the user moved or unticked since stays so.
-         */
-        fun handwritingNeverOffered(raw: String, firstLook: Boolean): Boolean {
-            if (raw.isEmpty()) return false
-            val tokens = raw.split(',')
-            val at = tokens.indexOfFirst { it.removePrefix(HIDDEN) == ToolbarButton.Handwriting.key }
-            if (at < 0) return true
-            val divider = tokens.indexOf(DIVIDER).takeIf { it >= 0 } ?: tokens.size
-            return firstLook && at < divider && tokens[at].startsWith(HIDDEN)
-        }
-
-        private fun Item.sameAs(other: Item) = when (this) {
-            Item.Divider -> other == Item.Divider
-            is Item.Button -> other is Item.Button && other.button == button
-        }
-    }
+    /** A long press on a button where it is: the menu of [choices], or ([menu] false) the button's own. */
+    data class Press(val place: Place, val menu: Boolean, val choices: List<Choice>)
 }

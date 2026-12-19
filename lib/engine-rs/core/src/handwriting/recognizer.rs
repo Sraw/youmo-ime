@@ -107,3 +107,41 @@ fn log_softmax(v: &mut [f32]) {
         *x = (*x as f64 - log) as f32;
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn the_likeliest_are_a_stable_sorts_first_equal_ones_in_class_order() {
+        // a fixed walk of few values: many ties, and a NaN, which Double.compareTo puts above all
+        let mut seed = 7u64;
+        let mut next = |n: u64| {
+            seed = seed.wrapping_mul(6_364_136_223_846_793_005).wrapping_add(1_442_695_040_888_963_407);
+            (seed >> 33) % n
+        };
+        for round in 0..50 {
+            let mut s: Vec<f64> = (0..1 + next(60)).map(|_| next(8) as f64).collect();
+            if round % 10 == 0 {
+                let at = next(s.len() as u64) as usize;
+                s[at] = f64::NAN;
+            }
+            for count in [0, 1, 5, 20, 100] {
+                let mut sorted: Vec<usize> = (0..s.len()).collect();
+                sorted.sort_by(|&a, &b| java_double_cmp(s[b], s[a]));
+                sorted.truncate(count);
+                assert_eq!(top(&s, count), sorted, "{s:?} {count}");
+            }
+        }
+    }
+
+    #[test]
+    fn log_softmax_gives_log_probabilities_in_place() {
+        let mut v = [1f32, 2.0, 3.0];
+        log_softmax(&mut v);
+        let z = (1f64.exp() + 2f64.exp() + 3f64.exp()).ln();
+        for (x, said) in v.iter().zip([1.0, 2.0, 3.0]) {
+            assert!((*x as f64 - (said - z)).abs() < 1e-6);
+        }
+    }
+}

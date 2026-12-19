@@ -28,8 +28,6 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
 import org.fcitx.fcitx5.android.input.voice.VoiceSession
 import org.fcitx.fcitx5.android.input.voice.VoicePermissionActivity
-import org.fcitx.fcitx5.android.input.voice.VoicePolishStream
-import org.fcitx.fcitx5.android.input.voice.VoicePolishTags
 import org.fcitx.fcitx5.android.input.voice.VoiceStyle
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -218,7 +216,7 @@ class VoiceHoldUatTest {
         assertEquals(0 to 4, composing())
         voice.said += "很好。"
         f.lift()
-        // the segments joined with nothing where they have no mark: one there is the tagger's (VoiceLive)
+        // the segments joined with nothing where they have no mark: one there is the tagger's (live.rs)
         assertEquals("今天天气很好。", text())
         assertEquals(-1 to -1, composing())
     }
@@ -451,17 +449,17 @@ class VoiceHoldUatTest {
         assertTrue(shown().toString(), string(R.string.voice_polish_failed) in shown())
     }
 
-    private val numberTags = VoicePolishTags(listOf("keep", "del"), listOf(""), listOf("none", "value", "digits", "date", "time", "money", "percent"))
-    private val numberTagger = VoicePolishStream.Tagger { w ->
+    private val numberTags = FakeRecognizer.polishTags(listOf(""), listOf("none", "value", "digits", "date", "time", "money", "percent"))
+    private val numberTagger = { w: IntArray ->
         val s = String(w, 0, w.size)
-        VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size), IntArray(w.size) { if (s[it] == '年') 0 else if ('百' in s) 6 else 3 })
+        FakeRecognizer.labels(IntArray(w.size), IntArray(w.size), IntArray(w.size) { if (s[it] == '年') 0 else if ('百' in s) 6 else 3 })
     }
 
     @Test
     @Uat("VO-07")
     fun wordsWithNumeralsAreLeftAlone() {
         allowMicrophone()
-        voice.polish = numberTags to VoicePolishStream.Tagger { w -> VoicePolishStream.Labels(IntArray(w.size), IntArray(w.size)) }
+        voice.polish = numberTags to { w: IntArray -> FakeRecognizer.labels(IntArray(w.size), IntArray(w.size)) }
         h.start()
         say("这个电影十分有趣")
         assertEquals("这个电影十分有趣", text())

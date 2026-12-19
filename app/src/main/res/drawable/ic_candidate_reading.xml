@@ -1,0 +1,10 @@
+<!-- Tone marks over a character: the 候选词注音 command -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp"
+    android:height="24dp"
+    android:viewportWidth="24"
+    android:viewportHeight="24">
+    <path
+        android:fillColor="#ffffff"
+        android:pathData="M5,5.5h6v2H5ZM14,7.5L17,3h2.4L16,7.5ZM5,10h14v11H5ZM7,12v7h10v-7Z" />
+</vector>

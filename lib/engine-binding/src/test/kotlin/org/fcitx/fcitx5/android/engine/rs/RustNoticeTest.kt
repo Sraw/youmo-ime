@@ -181,6 +181,11 @@ class RustNoticeTest {
     }
 
     @Test
+    fun theCodeRowGrownIsRustsSize() {
+        assertEquals(44 to 1.6f, RustCodeRow.ENLARGED_DP to RustCodeRow.ENLARGED_TEXT)
+    }
+
+    @Test
     fun theLabelsTop() {
         val (notice, room) = Box(40, 1080, 960, 1190) to Box(0, 60, 1000, 2000)
         val top = { x: Int, y: Int, below: Boolean -> RustNoticePlace.labelTop(CodeStripPlacement.Place(x, y, below), 80, 66, notice, 10, room) }

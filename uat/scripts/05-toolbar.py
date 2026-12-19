@@ -249,7 +249,8 @@ def tb352(d):
 def tb355(d):
     # copied first: copy_word goes by 文本编辑, which the arrows put into ⋯
     copy_word(d, "公园")
-    app_prefs(d, {"toolbar_buttons": "cursor_left,cursor_right,clipboard,undo,redo,cursor_move,|,emoji,handwriting,voice,hide"})
+    # pinned at the left: on the toolbar a hold is the button's menu (TB-372)
+    app_prefs(d, {"toolbar_buttons": "clipboard,undo,redo,cursor_move,|,emoji,handwriting,voice,hide,|,cursor_left,cursor_right"})
     d.open_page("text")
 
     def paste():
@@ -261,9 +262,9 @@ def tb355(d):
     d.expand_toolbar()
     s = d.screen()
     left, right = s.find(desc="向左移动光标", where="ime"), s.find(desc="向右移动光标", where="ime")
-    check(left and right, "工具栏上没有 ← →")
+    check(left and right, "栏左边没有 ← →")
     back = s.find(desc="隐藏工具栏", where="ime")
-    d.shot((0, back.b[1] - 20, d.png().size[0], back.b[3] + 20) if back else "kb", "工具栏上的 ← →（箭头加光标竖线）")
+    d.shot((0, back.b[1] - 20, d.png().size[0], back.b[3] + 20) if back else "kb", "固定在栏左边的 ← →（箭头加光标竖线）")
     d.tap(left.c, 0.6)
     paste()
     first = d.expect_field("公公园园", msg="点 ← 一下后贴进去：「{got}」")
@@ -1714,11 +1715,11 @@ def tb343(d):
         d.hdc.sh("uitest uiInput swipe 600 2200 600 900 1500")
         time.sleep(0.8)
     check(d._node("toolbar-shown-emoji") is not None and d._node("toolbar-default") is not None,
-          "滑不到分隔线下面的按钮和恢复默认")
-    d._tap_node("toolbar-down-keyboard")
-    time.sleep(0.8)
-    d._tap_node("toolbar-down-keyboard")
-    time.sleep(0.8)
+          "滑不到「右侧固定」下面的按钮和恢复默认")
+    # under 字词提示, ←, →, 按键音, 振动 and the 右侧固定 heading
+    for _ in range(6):
+        d._tap_node("toolbar-down-keyboard")
+        time.sleep(0.8)
     d._tap_node("toolbar-shown-keyboard")
     time.sleep(0.8)
     on = d._node("toolbar-shown-keyboard")
@@ -1741,7 +1742,7 @@ def tb343(d):
           f"恢复默认后右边的开关：{reset}")
     check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
     check(pinned is not None, "栏右边没有键盘按钮")
-    return "滑得到分隔线下面；键盘挪到右边、打开后栏上有它，回来开关照旧"
+    return "滑得到「右侧固定」下面；键盘挪到右边、打开后栏上有它，回来开关照旧"
 case("TB-371", needs="manual:横屏悬浮键盘在手势、三键导航下各拖到底边一次看停在哪、落点框在哪；落点框不在无障碍树里，脚本读不到；JVM 两条自己设 inset")(lambda d: None)
 case("TB-344", platforms="harmony", needs="manual:鸿蒙关着记录剪贴板历史时复制、打开后不补记；脚本待加，判断由 ClipRead.test.ets 断言")(lambda d: None)
 case("TB-347", platforms="harmony", needs="manual:鸿蒙；剪贴板搜索快打、删字，结果跟着搜索框里最后那串")(lambda d: None)

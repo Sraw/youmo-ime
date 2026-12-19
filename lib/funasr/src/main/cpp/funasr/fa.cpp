@@ -89,6 +89,21 @@ void put_tid(ggml_tensor *, const ggml_tensor *, int ith, int, void *ud) {
 }
 #endif
 
+void call_run(ggml_tensor *, const ggml_tensor *, int, int, void *ud) { ((void (*)(void))ud)(); }
+
+// op once on each of the pool's threads
+void on_threads(fa_ctx *c, ggml_custom1_op_t op, void *ud) {
+    ggml_init_params ip = {ggml_tensor_overhead() * 4 + ggml_graph_overhead() + 1024, nullptr, false};
+    ggml_context *gc = ggml_init(ip);
+    if (!gc) return;
+    ggml_tensor *a = ggml_new_tensor_1d(gc, GGML_TYPE_F32, 1);
+    ggml_cgraph *gf = ggml_new_graph(gc);
+    ggml_build_forward_expand(gf, ggml_map_custom1(gc, a, op, GGML_N_TASKS_MAX, ud));
+    // one node: it runs on every thread before an abort pending could stop the graph
+    ggml_backend_graph_compute(c->enc.be, gf);
+    ggml_free(gc);
+}
+
 void fill(fa_stats *st, const fa_stats &s) {
     if (st) *st = s;
 }
@@ -309,15 +324,7 @@ void fa_part_end(fa_ctx *c) { c->shown.clear(); }
 int32_t fa_threads(fa_ctx *c, int32_t *tids, int32_t cap) {
 #if defined(__linux__)
     int32_t got[kMaxThreads] = {0};
-    ggml_init_params ip = {ggml_tensor_overhead() * 4 + ggml_graph_overhead() + 1024, nullptr, false};
-    ggml_context *gc = ggml_init(ip);
-    if (!gc) return 0;
-    ggml_tensor *a = ggml_new_tensor_1d(gc, GGML_TYPE_F32, 1);
-    ggml_cgraph *gf = ggml_new_graph(gc);
-    ggml_build_forward_expand(gf, ggml_map_custom1(gc, a, put_tid, GGML_N_TASKS_MAX, got));
-    // one node: it runs on every thread before an abort pending could stop the graph
-    ggml_backend_graph_compute(c->enc.be, gf);
-    ggml_free(gc);
+    on_threads(c, put_tid, got);
     int32_t n = 0;
     for (int i = 0; i < kMaxThreads && n < cap; i++)
         if (got[i] > 0) tids[n++] = got[i];
@@ -327,6 +334,8 @@ int32_t fa_threads(fa_ctx *c, int32_t *tids, int32_t cap) {
     return 0;
 #endif
 }
+
+void fa_on_threads(fa_ctx *c, void (*run)(void)) { on_threads(c, call_run, (void *)run); }
 
 int32_t fa_decode_whole(fa_ctx *c, const float *pcm, int32_t n, const char *draft, const char *const *banned,
                         int32_t n_banned, const char *const *hotwords, int32_t n_hotwords, int32_t max_tokens, char *out,

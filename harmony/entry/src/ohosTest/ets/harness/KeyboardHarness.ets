@@ -332,6 +332,32 @@ export class KeyboardHarness {
     }
   }
 
+  /** A finger from the key's centre through each of [legs] (across, down: key widths from the centre), lifted at the last. */
+  slide(id: string, legs: number[][]): void {
+    const b = this.key(id).hit.bounds;
+    const width = this.key('w').hit.bounds.left - this.key('q').hit.bounds.left;
+    const fingers = present(this.acts.fingers, 'fingers');
+    const f = ++this.finger;
+    this.acts.beforeDown(0);
+    let x = (b.left + b.right) / 2;
+    let y = (b.top + b.bottom) / 2;
+    const x0 = x;
+    const y0 = y;
+    fingers.down({ id: f, x: x, y: y }, Clock.now(), [f]);
+    for (const leg of legs) {
+      const from = [x, y];
+      for (let i = 1; i <= 10; i++) {
+        this.clock.advance(20);
+        x = from[0] + (x0 + leg[0] * width - from[0]) * i / 10;
+        y = from[1] + (y0 + leg[1] * width - from[1]) * i / 10;
+        fingers.moved([{ id: f, x: x, y: y }], [], Clock.now());
+        this.settle();
+      }
+    }
+    fingers.up({ id: f, x: x, y: y }, Clock.now());
+    this.settle();
+  }
+
   /**
    * A finger put down at the key's centre and left there, among [lift]'s others still down. KeyboardPage.touched's
    * KEY_EFFECTS.touchedAt is left out, here and in tap: it moves only the effects drawn. Settled, as the device runs

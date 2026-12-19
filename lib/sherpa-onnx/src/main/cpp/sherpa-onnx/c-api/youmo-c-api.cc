@@ -14,6 +14,7 @@
 #include "sherpa-onnx/c-api/c-api-objects.h"
 #include "sherpa-onnx/csrc/file-utils.h"
 #include "sherpa-onnx/csrc/macros.h"
+#include "sherpa-onnx/csrc/session.h"
 
 namespace {
 
@@ -112,6 +113,10 @@ SherpaOnnxVadModelConfig Upstream(const YoumoSherpaVadConfig &c) {
 }  // namespace
 
 const char *YoumoSherpaLastError(void) { return last_error.c_str(); }
+
+void YoumoSherpaOnThreadStart(void (*start)(void)) {
+  sherpa_onnx::SetSessionThreadStart(start);
+}
 
 const SherpaOnnxOnlineRecognizer *YoumoSherpaCreateRecognizer(
     const YoumoSherpaRecognizerConfig *config) {

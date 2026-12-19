@@ -39,4 +39,10 @@ fun EditorInfo.isTypeNull(): Boolean {
     return inputType == InputType.TYPE_NULL && imeOptions == EditorInfo.IME_NULL
 }
 
+/**
+ * No input class: a view that takes key events and text without an editable text of its own (a terminal). Termux
+ * says TYPE_NULL with IME_FLAG_NO_FULLSCREEN, or a variation without a class, so [isTypeNull] misses it.
+ */
+fun EditorInfo.isClassNull(): Boolean = inputType and InputType.TYPE_MASK_CLASS == InputType.TYPE_NULL
+
 fun Int.alpha(a: Float) = ColorUtils.setAlphaComponent(this, (a * 0xff).roundToInt())

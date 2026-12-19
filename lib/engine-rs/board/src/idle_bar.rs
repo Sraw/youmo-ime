@@ -132,6 +132,12 @@ impl IdleBar {
         Some(self.shown)
     }
 
+    /// A swipe across the bar's empty middle ([swiped_across]): the menu key's tap while the bar is empty or the toolbar
+    /// open, so the toolbar opens with the menu key taken off; over a hint or the number row, nothing.
+    pub fn swiped(&mut self, now: i64) -> Option<Display> {
+        [Display::Empty, Display::Toolbar].contains(&self.shown).then(|| self.menu_tapped(now)).flatten()
+    }
+
     /// An `empty` one ends the hint before its time, which still runs out.
     pub fn copied(&mut self, empty: bool, now: i64) {
         self.has.clipboard_fresh = !empty;
@@ -191,6 +197,12 @@ impl IdleBar {
     }
 }
 
+/// A finger moved `total_x` and `total_y` px on the bar: sideways past `threshold`, and more than twice as far across as
+/// down, so a slip of a tap or a swipe down is none.
+pub fn swiped_across(total_x: f32, total_y: f32, threshold: f32) -> bool {
+    total_x.abs() >= threshold && total_x.abs() > 2.0 * total_y.abs()
+}
+
 /// How long what was just copied is hinted at.
 pub const CLIP_MS: i64 = 30_000;
 
@@ -207,4 +219,40 @@ pub fn clip_preview(text: &str, masked: bool) -> String {
         return "•".repeat(text.encode_utf16().take(CLIP_CHARS).count());
     }
     text.chars().take(CLIP_CHARS).collect()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn a_swipe_across_the_empty_bar_opens_the_toolbar_and_folds_it_again() {
+        let mut bar = IdleBar::default();
+        bar.decide(false);
+        assert_eq!(bar.swiped(0), Some(Display::Toolbar));
+        assert_eq!(bar.swiped(0), Some(Display::Empty));
+    }
+
+    #[test]
+    fn a_swipe_over_a_hint_or_the_number_row_changes_nothing() {
+        let mut bar = IdleBar::default();
+        bar.copied(false, 0);
+        bar.decide(false);
+        assert_eq!(bar.shown(), Display::Clipboard);
+        assert_eq!(bar.swiped(0), None);
+        assert_eq!(bar.shown(), Display::Clipboard);
+        bar.drop_clip();
+        bar.ask_number_row(true);
+        bar.decide(false);
+        assert_eq!(bar.swiped(0), None);
+        assert_eq!(bar.shown(), Display::NumberRow);
+    }
+
+    #[test]
+    fn only_a_swipe_mostly_across_and_far_enough_counts() {
+        assert!(swiped_across(-60.0, 10.0, 50.0));
+        assert!(swiped_across(60.0, -29.0, 50.0));
+        assert!(!swiped_across(40.0, 0.0, 50.0), "a tap that slipped");
+        assert!(!swiped_across(60.0, 30.0, 50.0), "as much down as across");
+    }
 }

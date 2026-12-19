@@ -195,6 +195,9 @@ pub struct Punctuation<C> {
     told: u32,
     told_for: Told<C>,
     focused: Option<C>,
+    // the focused context is a terminal: its toggle is `terminal_on`, off at the start and never saved
+    in_terminal: bool,
+    terminal_on: bool,
 }
 
 impl<C: Copy + Eq + Hash> Punctuation<C> {
@@ -209,6 +212,8 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
             told: 0,
             told_for: Told::Nobody,
             focused: None,
+            in_terminal: false,
+            terminal_on: false,
         }
     }
 
@@ -220,8 +225,21 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         self.config
     }
 
+    /// The toggle as the focused context has it: a terminal's own, else the saved one.
     pub fn enabled(&self) -> bool {
-        self.config.enabled
+        if self.in_terminal { self.terminal_on } else { self.config.enabled }
+    }
+
+    /// The focused context is a terminal (`Capability::TERMINAL`) or no longer: the keys' marks told anew.
+    pub fn set_terminal(&mut self, terminal: bool, out: &mut Vec<ModuleEvent<C>>) {
+        if terminal == self.in_terminal {
+            return;
+        }
+        self.in_terminal = terminal;
+        if let Some(f) = self.focused {
+            out.push(ModuleEvent::StatusChanged(f));
+            self.tell(f, false, out);
+        }
     }
 
     pub fn action_id(&self) -> i32 {
@@ -307,9 +325,17 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
         out.push(ModuleEvent::AsTyped(ic, marks));
     }
 
-    /// `setEnabled`: saved, and the action shown anew.
+    /// `setEnabled`: saved, and the action shown anew; in a terminal its own toggle, not saved.
     pub fn set_enabled(&mut self, enabled: bool, ic: C, out: &mut Vec<ModuleEvent<C>>) {
-        if enabled == self.config.enabled {
+        if enabled == self.enabled() {
+            return;
+        }
+        if self.in_terminal {
+            self.terminal_on = enabled;
+            for c in self.focused.into_iter().chain((Some(ic) != self.focused).then_some(ic)) {
+                out.push(ModuleEvent::StatusChanged(c));
+                self.tell(c, false, out);
+            }
             return;
         }
         self.set_config(PunctuationConfig { enabled, ..self.config }, out);
@@ -321,12 +347,16 @@ impl<C: Copy + Eq + Hash> Punctuation<C> {
 
     /// `keys`: a key's first mark, none where off or without the toggle; drawn on the keys, sent with the status.
     pub fn keys(&self, area: &StatusArea<C>, ic: C) -> Vec<(Text, Text)> {
-        self.keys_with(self.in_white_list(area, ic))
+        self.marks(self.enabled() && self.in_white_list(area, ic))
     }
 
-    /// `keys(hasToggle)`: before a context exists (the host's start).
+    /// `keys(hasToggle)`: before a context exists (the host's start), so by the saved toggle, not a terminal's.
     pub fn keys_with(&self, has_toggle: bool) -> Vec<(Text, Text)> {
-        if !self.enabled() || !has_toggle {
+        self.marks(self.config.enabled && has_toggle)
+    }
+
+    fn marks(&self, on: bool) -> Vec<(Text, Text)> {
+        if !on {
             return Vec::new();
         }
         let mut out: Vec<(Text, Text)> = Vec::new();

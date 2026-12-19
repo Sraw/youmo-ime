@@ -1,5 +1,6 @@
 import backupTest from './Backup.test';
 import packsTest from './Packs.test';
+import noticePlaceTest from './NoticePlace.test';
 import packSessionTest from './PackSession.test';
 import touchesTest from './Touches.test';
 import commonWordsTest from './CommonWords.test';
@@ -76,6 +77,7 @@ export default function testsuite() {
   wordsTest();
   wordFilesTest();
   packsTest();
+  noticePlaceTest();
   packSessionTest();
   touchesTest();
   backupTest();

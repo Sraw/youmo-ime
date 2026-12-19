@@ -253,6 +253,10 @@ they stay: a pack carries no code.
   restarting it: that one may have read the old files), then `Shelf.sweep`; a host still starting
   after 10 s (before or after the restart) is not known to have left them: not deleted then, left
   for the next start's load. A killed import leaves the old pack in use; the next start deletes what is not `current`.
+  On HarmonyOS the App imports and the keyboard sweeps, two processes: an import marks its staging till `current` names
+  it, and a sweep deletes nothing while a mark younger than 30 minutes is there. `current` unreadable for any reason but
+  not being there is an error, not "no pack". With none, a sweep clears all (a first import killed). An import finding the same pack already installed but its files not
+  readable through logs why it copies anew (`pack import: … not used: …`).
   What fails after the copy (the restart, the state told) is logged: the import stands, counted.
   The user's file is never deleted; the results say they may delete it.
 - **Storage.** Device-protected (`createDeviceProtectedStorageContext().filesDir/packs`), so Direct Boot

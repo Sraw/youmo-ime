@@ -17,11 +17,14 @@ export class PanelAsk {
   readonly add: boolean;
   // a scroll column's list to edit, from its menu on the keyboard
   readonly scroll: string | undefined;
+  // the folder the keyboard's list showed as its ＋添加 was tapped
+  readonly folder: string | undefined;
 
-  constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object) {
+  constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object, folder?: Object) {
     this.clip = typeof clip === 'number' ? clip : undefined;
     this.add = add === true;
     this.scroll = typeof scroll === 'string' ? scroll : undefined;
+    this.folder = typeof folder === 'string' ? folder : undefined;
   }
 }
 

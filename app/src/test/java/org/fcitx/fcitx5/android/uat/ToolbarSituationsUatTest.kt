@@ -70,7 +70,7 @@ class ToolbarSituationsUatTest {
     @Test
     @Uat("TB-43")
     fun thePanelsTogglesOnTheBar() {
-        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "habits,one_handed,trad_simp,|,emoji,hide")
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "habits,one_handed,trad_simp,-globe,|,emoji,hide")
         prefs.setStyleDefault()
         prefs.set(AppPrefs.getInstance().internal.useHabits, true)
         h.start()
@@ -104,7 +104,7 @@ class ToolbarSituationsUatTest {
     @Test
     @Uat("TB-92")
     fun fullWidthAndPunctuationOnTheBarFollowTheEngine() {
-        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "full_width,punctuation,|,emoji,hide")
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "full_width,punctuation,-globe,|,emoji,hide")
         h.start()
         // no such toggles where the engine has none: nothing of the toolbar's, the menu key is ⋯
         assertTrue(has(R.string.toolbar_more))

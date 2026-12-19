@@ -15,5 +15,6 @@
   { "name": "字的读音和声调、部首、笔画：Unicode 的 Unihan 字库（kMandarin、kHanyuPinlu、kXHC1983、kTGHZ2013、kHanyuPinyin、kRSUnicode、kTotalStrokes）和部首表 CJKRadicals", "licence": "Unicode-3.0", "url": "https://www.unicode.org/license.txt" },
   { "name": "Unihan 读音的整理：mozillazg/pinyin-data", "licence": "MIT", "url": "https://github.com/mozillazg/pinyin-data", "text": "pinyin-data" },
   { "name": "词的声调：mozillazg/phrase-pinyin-data，本项目校订", "licence": "MIT", "url": "https://github.com/mozillazg/phrase-pinyin-data", "text": "phrase-pinyin-data" },
+  { "name": "语音输入设置页「测速」用的录音：FLEURS 普通话测试集里的一句（Google），转成了 16 位", "licence": "CC-BY-4.0", "url": "https://huggingface.co/datasets/google/fleurs", "only": "ohos" },
   { "name": "键盘图标：Material Icons", "licence": "Apache-2.0", "url": "https://github.com/google/material-design-icons" }
 ]

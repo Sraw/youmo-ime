@@ -75,7 +75,7 @@ class ToolbarMoreUatTest {
     @Test
     @Uat("TB-69")
     fun aToolbarWithNothingToShowHasMoreForTheMenuKey() {
-        prefs.set(internal.toolbarButtons, "-undo,-redo,-cursor_move,-clipboard,|,emoji,handwriting,voice,hide")
+        prefs.set(internal.toolbarButtons, "-undo,-redo,-cursor_move,-clipboard,-globe,|,emoji,handwriting,voice,hide")
         h.start()
         val cells = ToolbarSpacingUatTest.barCells(h)
         assertEquals(cells.toString(), s(R.string.toolbar_more), cells.first().first)

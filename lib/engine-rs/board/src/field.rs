@@ -101,6 +101,42 @@ pub fn newline_commits(traits: &EditorTraits) -> bool {
     (traits.is_multi_line || traits.sends && traits.is_plain_text) && !traits.is_raw_key_input
 }
 
+/// How Return sends under 回车直接发送 where [on_return] would type a new line.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ReturnSend {
+    /// The field's own send, declared but kept off Return (`actionSend|flagNoEnterAction`, Android's SMS apps): sure
+    /// to send, so the key shows Send.
+    Action(i32),
+    /// Return as a hardware keyboard's: an app that sends on that key sends, any other types a new line, so the key
+    /// keeps its Return.
+    Key,
+}
+
+/// Android's `IME_ACTION_SEND`.
+pub const ACTION_SEND: i32 = 4;
+
+/// Apps whose chat box declares nothing (Return a new line), told the hardware keyboard's Return. Not Telegram: its
+/// boxes take no such key without its own 回车发送, which declares Send.
+const SEND_BY_KEY: &[&str] = &["com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.minihd.qq"];
+
+/// 回车直接发送: how Return sends in a box of several lines of plain text whose Return types a new line, of the app
+/// [package]; `None` keeps [on_return]'s. A send the field declares, else a hardware Return in a known chat app's box or
+/// a short message's; never a terminal's. The keyboard's 换行 ([newline_commits]) still breaks the line there.
+pub fn return_sends(traits: &EditorTraits, package: &str) -> Option<ReturnSend> {
+    // plain text is no number, password, mail or address; a terminal's is checked as well, never to send there
+    let lines = traits.is_multi_line && traits.is_plain_text;
+    if !lines || traits.is_raw_key_input || traits.is_search || on_return(traits) != ReturnAction::SendEnter {
+        return None;
+    }
+    if traits.sends {
+        Some(ReturnSend::Action(traits.custom_action_id.unwrap_or(ACTION_SEND)))
+    } else if SEND_BY_KEY.contains(&package) || traits.is_short_message {
+        Some(ReturnSend::Key)
+    } else {
+        None
+    }
+}
+
 /// An arrow moves a collapsed cursor one code point, never splitting a surrogate pair; on a selection it collapses to
 /// that side. Where the text tells nothing the move is one unit. -1 or past the end is ignored by the editor.
 pub fn on_arrow(
@@ -182,5 +218,43 @@ mod tests {
         // a tap on Return still sends where holding it breaks the line
         assert_eq!(on_return(&chat), ReturnAction::PerformEditorAction(4));
         assert_eq!(on_return(&qq), ReturnAction::PerformEditorAction(4));
+    }
+
+    #[test]
+    fn return_sends_only_in_a_chat_whose_return_is_a_new_line() {
+        let lines = EditorTraits { is_multi_line: true, is_plain_text: true, ..Default::default() };
+        // the SMS apps: actionSend|flagNoEnterAction
+        let sms = EditorTraits {
+            sends: true,
+            ime_action: Some(4),
+            no_enter_action: true,
+            is_short_message: true,
+            ..lines.clone()
+        };
+        assert_eq!(return_sends(&sms, "com.google.android.apps.messaging"), Some(ReturnSend::Action(4)));
+        let labelled = EditorTraits { sends: true, custom_action_id: Some(4), no_enter_action: true, ..lines.clone() };
+        assert_eq!(return_sends(&labelled, "any"), Some(ReturnSend::Action(4)));
+        assert_eq!(return_sends(&lines, "com.tencent.mm"), Some(ReturnSend::Key));
+        assert_eq!(return_sends(&lines, "com.tencent.mobileqq"), Some(ReturnSend::Key));
+        assert_eq!(
+            return_sends(&EditorTraits { is_short_message: true, ..lines.clone() }, "any"),
+            Some(ReturnSend::Key)
+        );
+        // a note's lines in an app not known, Telegram's too: Return stays a new line
+        assert_eq!(return_sends(&lines, "com.example.notes"), None);
+        assert_eq!(return_sends(&lines, "org.telegram.messenger"), None);
+        // Return already sends (QQ with its own 回车发送), searches, or is no box of text lines
+        let qq = EditorTraits { sends: true, ime_action: Some(4), is_plain_text: true, ..Default::default() };
+        let rows = [
+            ("sends already", EditorTraits { ime_action: Some(4), ..lines.clone() }),
+            ("one line that sends", qq),
+            ("one line", EditorTraits { is_plain_text: true, ..Default::default() }),
+            // a terminal reporting lines of text still gets its raw Return
+            ("terminal", EditorTraits { is_raw_key_input: true, ..lines.clone() }),
+            ("search", EditorTraits { is_search: true, no_enter_action: true, ime_action: Some(3), ..lines.clone() }),
+        ];
+        for (name, traits) in rows {
+            assert_eq!(return_sends(&traits, "com.tencent.mm"), None, "{name}");
+        }
     }
 }

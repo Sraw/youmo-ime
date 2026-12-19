@@ -13,8 +13,8 @@ use youmo_board::key_lists::KeyLists;
 use youmo_board::key_resolver::{KeyPopup, KeyResolver, KeyState};
 use youmo_board::quick_switch::QuickSwitch;
 use youmo_board::scroll_list_menu::{Op, ScrollListMenu, Undo};
-use youmo_board::scroll_list_store::ScrollListStore;
-use youmo_board::shortcut::{KeyCommand, KeyShortcuts};
+use youmo_board::scroll_list_store::{self, ScrollListStore};
+use youmo_board::shortcut::{self, KeyCommand, KeyShortcuts};
 use youmo_board::space_cursor::{self, Line, LineRush};
 use youmo_board::swipe_slots::{Layer, Migrated, SwipeLayers, SwipeSlots};
 use youmo_board::{english_field, key_lists_migration, renamed_keys};
@@ -207,6 +207,13 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let at: [At; 4] = std::array::from_fn(|_| i.at());
             o.all(key_marks::mark_places(on, at), |o, (place, way)| {
                 o.number(place as i32).number(way.map_or(-1, |w| w as i32))
+            })
+        }
+        // the commands a way (or a scroll list's 加命令…) offers under their groups: each group's key, how many, their keys
+        33 => {
+            let offered = if i.flag() { scroll_list_store::commands() } else { KeyCommand::ALL.map(|c| c.0).to_vec() };
+            o.all(shortcut::grouped(offered), |o, (g, commands)| {
+                o.text(g.key()).number(commands.len() as i32).all(commands, |o, c| o.text(c.key()))
             })
         }
         _ => unreachable!("KeyPolicyDoor's op {op}"),

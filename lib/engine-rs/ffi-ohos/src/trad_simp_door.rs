@@ -62,6 +62,18 @@ pub fn feedback_flipped(mode: String, system_on: bool) -> String {
     youmo_board::toolbar::feedback_flipped(&mode, Some(system_on)).into()
 }
 
+/// The 候选词注音 command's `CandidateReading` (`toolbar::reading_flipped`).
+#[napi(catch_unwind)]
+pub fn reading_flipped(now: String, last: String) -> String {
+    youmo_board::toolbar::reading_flipped(&now, &last).into()
+}
+
+/// The letter the 拆字 command picks on the keyboard `kind` (`letter_board::chaizi_pick`); null where nothing opens it.
+#[napi(catch_unwind)]
+pub fn chaizi_pick(im: String, kind: String, on: bool) -> Option<String> {
+    youmo_board::letter_board::chaizi_pick(&im, &kind, on).map(Into::into)
+}
+
 /// 按键音 or 振动 as the keys have it now, lit on the bar (`toolbar::feedback_on`).
 #[napi(catch_unwind)]
 pub fn feedback_on(mode: String, system_on: bool) -> bool {

@@ -26,8 +26,9 @@ mod tests {
     #[test]
     fn each_variable_types_its_part_of_the_clock() {
         let rows = text_variable_rows(20_261_209_134_502.0);
-        assert_eq!(rows.len(), 22);
+        assert_eq!(rows.len(), 26);
         assert_eq!((rows[0].name.as_str(), rows[0].now.as_str()), ("year", "2026"));
         assert!(rows.iter().any(|r| r.name == "ampm_cn" && r.now == "下午"));
+        assert!(rows.iter().any(|r| r.name == "lunar_month_cn" && r.now == "冬月"));
     }
 }

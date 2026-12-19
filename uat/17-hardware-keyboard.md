@@ -389,6 +389,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（cargo test）。
 - **设备**：脚本。
 
+### HK-71 [P2] 乱序17 的辅码用实体键盘：按键名的第一个字母；键盘上没有的字母就是它自己
+- **前提**：B0-实体；双拼方案乱序17；辅助码选「自然码」。
+- **操作**：打 z s（zhen）按 `` ` ``，看候选上方；按 j、z；退回，按 k；再打 s h（sheng）按 `` ` ``，按 o、u。
+- **预期**：「镇」上方写 `JKZh`；按 j、z（JK、Zh 的第一个字母）后「镇」第一，编码行 `zhen ·JKZh`。按 k 只留码头是 k 的字（实体 k 不当 JK 键用）。sheng 按 o（码里的 o 本身）、u（Sh）后「胜」在前面，编码行末尾 `·QSh`。
+- **JVM**：`cargo test` 的 `on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter`（还有 `luan17s_keys_type_the_letters_of_the_initials_they_are_labelled_with`）；设备上不跑。
+
 ## Windows
 
 用开发版在测试虚拟机里跑（specs/rust-engine.md 的 `win/`）：`win/tools/stage-dev.sh` 编出引擎、两种位数的文字服务和试用的小程序 `youmo-field`，`install-dev.ps1` 装上。键用 `youmo-winprobe` 的 `/vk` 发，和真键盘一样带按下、松开；看截图。

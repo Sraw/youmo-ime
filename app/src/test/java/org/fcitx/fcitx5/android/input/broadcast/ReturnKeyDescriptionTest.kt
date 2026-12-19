@@ -38,6 +38,33 @@ class ReturnKeyDescriptionTest {
         }
     }
 
+    /** 回车直接发送 shows Send where the chat declares it; a hardware Return may still type a line, so it keeps Return. */
+    @Test
+    fun enterSendsShowsSendOnlyInAChat() {
+        val sms = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE
+            imeOptions = EditorInfo.IME_ACTION_SEND or EditorInfo.IME_FLAG_NO_ENTER_ACTION
+        }
+        val wechat = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            packageName = "com.tencent.mm"
+        }
+        val notes = EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        assertEquals(R.string.a11y_key_action_send, appearanceFromEditorInfo(sms, enterSends = true).labelRes)
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(wechat, enterSends = true))
+        val labelled = EditorInfo().apply {
+            inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
+            imeOptions = EditorInfo.IME_FLAG_NO_ENTER_ACTION
+            actionLabel = "Post"
+            actionId = EditorInfo.IME_ACTION_SEND
+        }
+        assertEquals("Post", appearanceFromEditorInfo(labelled, enterSends = true).customLabel)
+        assertEquals(R.drawable.ic_baseline_send_24, appearanceFromEditorInfo(labelled, enterSends = true).icon)
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(sms, enterSends = false))
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(wechat, enterSends = false))
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(notes, enterSends = true))
+    }
+
     @Test
     fun noActionIsEnter() {
         assertEquals(ReturnKeyAppearance.Enter, appearance { imeOptions = EditorInfo.IME_ACTION_UNSPECIFIED })

@@ -56,7 +56,8 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   stop short; one that has no room for a single token is `FA_ERROR`, not an empty text.
 - **Threads' ids** (`fa_threads`): the Linux tids of the caller and the pool's workers (made at `fa_open`, kept till
   `fa_close`), each written by its own thread in a one-node graph of a custom op, so ggml's pool struct is not read;
-  the app gives them to Android's ADPF. Nothing on macOS.
+  the app gives them to Android's ADPF. Nothing on macOS. `fa_on_threads` runs a function on each the same way, for what
+  only a thread itself may set (HarmonyOS's 测速: its QoS).
 - **Abort:** `fa_abort` from any thread; the running call returns `FA_ABORTED` at ggml's next graph
   node, and so does any call started before `fa_reset_abort`, which the caller makes before each call under the
   lock it aborts under: no abort is lost before a call starts, nor lands on the next.

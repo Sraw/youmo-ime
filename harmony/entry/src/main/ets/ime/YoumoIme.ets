@@ -3,6 +3,7 @@ import { InputMethodExtensionAbility, inputMethodEngine } from '@kit.IMEKit';
 import { AbilityConstant, Configuration, ConfigurationConstant, Want } from '@kit.AbilityKit';
 import { display } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { onSpeedWanted } from '../common/VoiceSpeedCalls';
 import { clipWatchHidden, clipWatchShown } from './ClipWatch';
 import { RealField } from './Field';
 import { HARDWARE } from './Hardware';
@@ -19,6 +20,7 @@ const TAG = 'youmo';
 export default class YoumoIme extends InputMethodExtensionAbility {
   private panel: inputMethodEngine.Panel | undefined = undefined;
   private environment: number = -1;
+  private offSpeedWanted: () => void = () => {};
   // a turn, a fold or a tablet's window changes the screen's width under the panel: the fingers let go, the code stays
   private readonly displayChanged = (): void => {
     if (!this.screenChanged()) {
@@ -53,6 +55,7 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     // the extension's own sandbox: the app's files are out of its sight but for the data group's
     Typing.setFiles(this.context.filesDir, this.context.resourceManager);
     Typing.setStore(this.context);
+    this.offSpeedWanted = onSpeedWanted((run: string) => VOICE.speed(run));
     this.environment = this.context.getApplicationContext().on('environment', {
       onConfigurationUpdated: (config: Configuration) => {
         if (config.colorMode !== undefined) {
@@ -104,6 +107,8 @@ export default class YoumoIme extends InputMethodExtensionAbility {
     } catch (e) {
       hilog.warn(DOMAIN, TAG, 'display: %{public}s', JSON.stringify(e));
     }
+    this.offSpeedWanted();
+    VOICE.speed('');
     Typing.closeInk();
     Typing.close();
     if (this.panel !== undefined) {

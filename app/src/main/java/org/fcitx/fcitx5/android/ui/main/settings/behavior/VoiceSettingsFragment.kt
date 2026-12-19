@@ -46,7 +46,8 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceCategory
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsProbeState
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.input.keyboard.SpaceLongPressBehavior
 import org.fcitx.fcitx5.android.input.keyboard.VoiceSensitivity
 import org.fcitx.fcitx5.android.input.voice.VoiceAvailability
@@ -371,7 +372,7 @@ class VoiceSettingsFragment : ManagedPreferenceFragment(AppPrefs.getInstance().k
         fun howToStart(): VoiceStart {
             val prefs = AppPrefs.getInstance()
             val holdTalks = prefs.keyboard.spaceKeyLongPressBehavior.getValue() == SpaceLongPressBehavior.Voice
-            return VoiceStart.of(holdTalks, VoiceStart.micOnBar(ToolbarConfig.parse(prefs.internal.toolbarButtons.getValue())))
+            return VoiceStart.of(holdTalks, RustBarRules.toolbarShows(prefs.internal.toolbarButtons.getValue(), ToolbarButton.Voice))
         }
 
         @StringRes

@@ -629,3 +629,54 @@ def sp93(d):
     check(first(c) == "你好", f"nihc 的候选 {c[:4]}")
     check(t == "你好", f"框里「{t}」")
     return f"候选 {c[:3]}，框里「{t}」"
+
+
+# a character, its 乱序17 keys, its 自然码 code's keys there
+LUAN17_CODES = [("胜", "sy", "qs"), ("阿", "qh", "qj"), ("破", "hx", "sh"), ("轻", "qy", "cg"), ("跑", "hb", "wb"),
+                ("睡", "sc", "qc"), ("饭", "fn", "sf"), ("歌", "gw", "qg"), ("捉", "zm", "fw")]
+
+
+@case("SP-95", base="B0-双拼", mutates=True, visual=True)
+def sp95(d):
+    """乱序17's aux codes by the keys' initials: each character found by one key, then two"""
+    def aux(keys):
+        d.clear()
+        d.type(keys)
+        n = d.screen().find(desc="辅助码", where="ime")
+        if n is None:
+            raise Blocked(f"打 {keys} 后候选栏没有「形」")
+        d.tap(n.c, 0.8)
+
+    script("06-pinyin").aux_code_on(d)
+    luan17(d)
+    aux("zs")
+    p0 = d.preedit()
+    d.shot("kb", "乱序17 zhen 点形：「镇」上方写 JKZh，是键上印的字")
+    d.type("j")
+    j, pj = d.cands(), d.preedit()
+    d.type("z")
+    jz, pjz = d.cands(), d.preedit()
+    d.shot("kb", "再按 JK、Zh：编码行 zhen ·JKZh，「镇」第一")
+    check((p0, pj, pjz) == ("zhen ·", "zhen ·JK", "zhen ·JKZh"), f"编码行「{p0}」「{pj}」「{pjz}」")
+    check("镇" in j and "针" in j and "真" not in j, f"按 JK 后 {j[:6]}")
+    check(jz[:1] == ["镇"], f"按 JK Zh 后 {jz[:4]}")
+    got = []
+    for c, keys, code in LUAN17_CODES:
+        aux(keys)
+        d.type(code[0])
+        one = d.cands()
+        d.type(code[1])
+        two = d.cands()
+        got.append(f"{c} {one[:3]} {two[:2]}")
+        check(c in one[:3] and c in two[:2], f"{c}：按 {code[0]} 后 {one[:4]}，按 {code} 后 {two[:4]}")
+    d.clear()
+    gear(d, "双拼")
+    choose(d, "双拼方案", "小鹤")
+    d.open_page("text")
+    d.switch_im("双拼")
+    aux("vf")
+    d.type("jv")
+    p, c = d.preedit(), d.cands()
+    d.clear()
+    check(p == "zhen ·jv" and c[:1] == ["镇"], f"换回小鹤 编码行「{p}」，候选 {c[:3]}")
+    return f"镇 {jz[:2]}；" + "；".join(got)

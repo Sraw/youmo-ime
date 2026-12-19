@@ -264,6 +264,17 @@ fn backspace() {
     b.moved(0, 2.0, 75.0);
     b.up(0, 2.0, 75.0);
     assert_eq!(b.took(), "backspace DeleteBegin; backspace DeleteMove(-2); backspace DeleteEnd");
+    // then up or down, lines as 滑选's; only where the field has lines
+    for multi_line in [true, false] {
+        b.live.multi_line = multi_line;
+        b.down(0, 2.5, &[0]);
+        b.moved(0, 2.0, 75.0);
+        b.moved(0, 2.0, -5.0);
+        b.up(0, 2.0, -5.0);
+        let lines = if multi_line { "backspace DeleteLines(-1); " } else { "" };
+        assert_eq!(b.took(), format!("backspace DeleteBegin; backspace DeleteMove(-2); {lines}backspace DeleteEnd"));
+    }
+    b.live.multi_line = false;
     b.live.composing = true;
     b.down(0, 2.5, &[0]);
     b.moved(0, 2.0, 75.0);

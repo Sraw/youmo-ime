@@ -43,6 +43,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustCodeRow
 import org.fcitx.fcitx5.android.engine.rs.RustFloating
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -78,6 +79,7 @@ import org.fcitx.fcitx5.android.input.pet.PetHost
 import org.fcitx.fcitx5.android.input.pet.PetSpotStore
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.keyboard.SplitDock
+import org.fcitx.fcitx5.android.input.preedit.CodeMagnifier
 import org.fcitx.fcitx5.android.input.preedit.CodeStripPlacement
 import org.fcitx.fcitx5.android.scene.rules.SplitKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
@@ -235,7 +237,7 @@ class InputView(
      * method and status told again, which pick the letters and the code row's height.
      */
     fun remakeKeyboards(info: EditorInfo?, capFlags: CapabilityFlags) {
-        hold?.inputEnded(Hold.InputEnd.LEFT)
+        hold?.inputEnded(Hold.InputEnd.REMADE)
         dismissPopups()
         keyboardWindow.remakeKeyboards()
         windowManager.attachWindow(KeyboardWindow)
@@ -510,6 +512,8 @@ class InputView(
                 leftToLeft = LayoutParams.PARENT_ID
             })
         }
+        // over the app above the code row, or over the bar with no room there; at the top left, moved by its translation
+        add(CodeMagnifier(context, theme).also { it.follow(preedit.ui, { roomInset }) { updateCodeRow(fcitx.runImmediately { inputMethodEntryCached }.uniqueName) } }, lParams(wrapContent, wrapContent))
         add(popup.root, lParams(matchParent, matchParent) {
             centerVertically()
             centerHorizontally()
@@ -821,13 +825,14 @@ class InputView(
 
     private fun updateCodeRow(im: String) {
         codeStrip?.let { strip ->
-            val h = dp(KawaiiBarComponent.stripHeight(im))
+            val h = dp(grownDp(preedit.ui.enlarged, KawaiiBarComponent.stripHeight(im)))
             if (strip.layoutParams.height != h) strip.updateLayoutParams { height = h }
         }
         val rowDp = KawaiiBarComponent.preeditHeight(im)
-        if (rowDp == codeRowDp) return
+        // in the strip the row is the strip's to size
+        if (rowDp == codeRowDp && (codeStrip != null || preedit.ui.root.layoutParams.height == dp(grownDp(preedit.ui.enlarged, rowDp)))) return
         codeRowDp = rowDp
-        preedit.ui.root.updateLayoutParams { height = dp(rowDp) }
+        preedit.ui.root.updateLayoutParams { height = dp(grownDp(preedit.ui.enlarged, rowDp)) }
         updateKeyboardSize()
     }
 
@@ -877,3 +882,6 @@ class InputView(
     }
 
 }
+
+// a row not shown (0) stays so when the other one grows
+private fun grownDp(enlarged: Boolean, rowDp: Int) = if (enlarged && rowDp > 0) maxOf(RustCodeRow.ENLARGED_DP, rowDp) else rowDp

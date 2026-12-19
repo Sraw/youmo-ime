@@ -111,7 +111,7 @@ class RustKeySwipes<F : SwipeFirst>(
     private fun label(shortcut: KeyShortcut): String = when (shortcut) {
         is KeyShortcut.Command -> port.commandLabel(shortcut.command)
         // the clock read only for variables: this runs each Move
-        is KeyShortcut.Text -> if (shortcut.variables) shortcut.typed(calendar()) else shortcut.text
+        is KeyShortcut.Text -> if (shortcut.variables) shortcut.typed(calendar(), RustTextVariables) else shortcut.text
         KeyShortcut.None -> ""
     }
 

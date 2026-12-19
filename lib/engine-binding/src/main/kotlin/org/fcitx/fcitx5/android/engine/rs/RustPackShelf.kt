@@ -57,6 +57,8 @@ class RustPackShelf(
             override fun freeSpace(dir: String): ULong = File(dir).usableSpace.toULong()
 
             override fun refusal(engine: String): String? = support.refusal(engine)?.name
+
+            override fun log(line: String) = CoreLog.e(line)
         },
     )
 

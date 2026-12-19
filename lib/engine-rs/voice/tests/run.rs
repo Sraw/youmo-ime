@@ -371,7 +371,182 @@ fn the_models_never_coming_in_give_up_after_15_s() {
     x.push(VoiceEvent::Tick { now: now + 14_999 });
     assert!(!x.run.over());
     x.push(VoiceEvent::Tick { now: now + 15_000 });
-    assert_eq!(Some(&VoiceOp::Stop(Some(Message::Nothing))), x.log.last());
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::NoModel))), x.log.last());
+}
+
+fn loading(engine: Engine) -> Executor {
+    let mut x = executor(Field::Other);
+    x.run = run_for(Field::Other, engine == Engine::Fun);
+    x.finish_with = t("你好世界");
+    x.push(VoiceEvent::Loading);
+    x.talk(40);
+    x
+}
+
+fn fun_text(now: i64) -> VoiceEvent {
+    VoiceEvent::FunText {
+        result: Some(FunResult { text: t("你好世界"), ms: 300, hit_cap: false }), paced: false, now
+    }
+}
+
+#[test]
+fn a_tap_while_the_models_load_recognizes_what_was_said() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = loading(engine);
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(x.log.contains(&VoiceOp::Hint(Hint::Recognizing)));
+        x.tail();
+        x.push(loaded(engine));
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+#[test]
+fn a_tap_just_after_the_models_came_recognizes_what_was_said_while_they_loaded() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = loading(engine);
+        x.fun_silent = true;
+        x.push(loaded(engine));
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(!x.run.over(), "{engine:?}: nothing of it recognized yet");
+        assert_eq!(engine == Engine::Fun, x.log.iter().any(|o| matches!(o, VoiceOp::DecodeFun(_))));
+        x.fun_silent = false;
+        if engine == Engine::Fun {
+            x.push(fun_text(x.now + 300));
+        }
+        x.tail();
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+// the same talk once what was said meanwhile shows: what shows is typed at once
+#[test]
+fn a_tap_past_what_the_load_held_up_types_what_shows() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = loading(engine);
+        x.push(loaded(engine));
+        if engine == Engine::Base {
+            x.talk(30);
+            x.push(VoiceEvent::Partial(t("你好")));
+        }
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(x.run.over(), "{engine:?}");
+        assert_eq!(1, x.committed().len(), "{engine:?}");
+    }
+}
+
+#[test]
+fn leaving_the_field_before_the_models_types_nothing_and_says_so() {
+    for stopped in [false, true] {
+        let mut x = loading(Engine::Base);
+        if stopped {
+            x.push(VoiceEvent::UserTypeShown { now: x.now });
+        }
+        x.push(VoiceEvent::Leaving);
+        assert!(x.committed().is_empty());
+        assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last());
+    }
+    // the field only known to be another: told once it is recognized
+    let mut x = loading(Engine::Base);
+    x.push(VoiceEvent::FieldInfo { same_field: false, password: false, owns_composing: false });
+    x.push(VoiceEvent::UserStop { now: x.now });
+    x.tail();
+    x.push(loaded(Engine::Base));
+    x.till_over();
+    assert!(x.committed().is_empty());
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::FieldLeft))), x.log.last());
+}
+
+// the mic tapped by mistake
+#[test]
+fn leaving_before_the_models_with_nothing_said_says_nothing_of_it() {
+    for same_field in [true, false] {
+        let mut x = executor(Field::Other);
+        x.push(VoiceEvent::Loading);
+        x.speaking = false;
+        x.talk(40);
+        x.push(VoiceEvent::FieldInfo { same_field, password: false, owns_composing: false });
+        x.push(VoiceEvent::Leaving);
+        assert_eq!(Some(&VoiceOp::Stop(None)), x.log.last());
+    }
+}
+
+// the models kept but the engine busy: no Loading is told, and they come late all the same
+#[test]
+fn a_tap_just_after_models_at_hand_came_late_recognizes_what_was_said_till_then() {
+    for engine in [Engine::Base, Engine::Fun] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, engine == Engine::Fun);
+        x.finish_with = t("你好世界");
+        x.talk(20);
+        x.fun_silent = true;
+        x.push(loaded(engine));
+        x.push(VoiceEvent::UserTypeShown { now: x.now });
+        assert!(!x.run.over(), "{engine:?}");
+        x.fun_silent = false;
+        if engine == Engine::Fun && x.log.iter().any(|o| matches!(o, VoiceOp::DecodeFun(_))) {
+            x.push(fun_text(x.now + 300));
+        }
+        x.tail();
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+#[test]
+fn a_room_that_never_comes_is_given_up_two_minutes_after_the_stop() {
+    let mut x = executor(Field::Other);
+    x.push(VoiceEvent::Waiting);
+    x.talk(10);
+    let now = x.now;
+    x.push(VoiceEvent::UserTypeShown { now });
+    x.tick(now + 119_999);
+    assert!(!x.run.over());
+    x.tick(now + 120_000);
+    assert_eq!(Some(&VoiceOp::Stop(Some(Message::NoModel))), x.log.last());
+}
+
+#[test]
+fn a_wait_for_the_models_room_is_not_the_recognizers_time() {
+    for (engine, enhanced) in [(Engine::Base, false), (Engine::Fun, true)] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, enhanced);
+        x.finish_with = t("你好世界");
+        x.push(VoiceEvent::Loading);
+        x.push(VoiceEvent::Waiting);
+        x.talk(10);
+        let stop = x.now;
+        x.push(VoiceEvent::UserStop { now: stop });
+        x.tail();
+        x.tick(stop + 60_000);
+        assert!(!x.run.over(), "{engine:?}");
+        x.push(VoiceEvent::Placed { now: stop + 60_000 });
+        x.tick(stop + 74_999);
+        assert!(!x.run.over(), "{engine:?}");
+        x.push(loaded(engine));
+        x.till_over();
+        assert_eq!(vec![t("你好世界")], x.committed(), "{engine:?}");
+    }
+}
+
+#[test]
+fn the_models_not_in_15_s_after_their_room_came_are_given_up() {
+    for stopped_first in [true, false] {
+        let mut x = executor(Field::Other);
+        x.push(VoiceEvent::Waiting);
+        x.talk(10);
+        let now = x.now;
+        let (stop, placed) = (VoiceEvent::UserStop { now }, VoiceEvent::Placed { now });
+        for e in if stopped_first { [stop, placed] } else { [placed, stop] } {
+            x.push(e);
+        }
+        x.tick(now + 14_999);
+        assert!(!x.run.over());
+        x.tick(now + 15_000);
+        assert!(x.run.over());
+    }
 }
 
 #[test]
