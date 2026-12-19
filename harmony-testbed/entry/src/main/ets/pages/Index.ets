@@ -89,7 +89,10 @@ struct Index {
       e.before = before;
       e.preview = preview;
     }
-    this.texts.set(field, text);
+    // what the app did is logged, not the field's text
+    if (event === 'text') {
+      this.texts.set(field, text);
+    }
     this.emit(e);
   }
 
