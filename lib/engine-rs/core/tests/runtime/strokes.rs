@@ -197,16 +197,18 @@ fn enter_passed_on_to_the_app_drops_what_was_committed_before() {
     }
 }
 
-/// Ten words a 木 begins are the lexicon's, 木甲 on by their frequency; four characters more that it does not follow.
+/// Ten words a 木 begins are the lexicon's, 木甲 on by their frequency; four characters more that it does not follow, and
+/// 木辰 so rare that its characters apart are likelier.
 fn ten_words() -> World {
     let mut data = Pinyin::new().word("木", -2.0, "mu");
-    let (firsts, others) = ("甲乙丙丁戊己庚辛壬癸", "子丑寅卯");
+    let (firsts, others) = ("甲乙丙丁戊己庚辛壬癸", "子丑寅卯辰");
     let mut orders = vec![("木".to_string(), "hspn".to_string())];
     for (i, c) in firsts.chars().chain(others.chars()).enumerate() {
         data = data.word(&c.to_string(), -3.0, "jia");
         orders.push((c.to_string(), format!("s{}", "h".repeat(i + 1))));
-        if i < 10 {
-            data = data.word(&format!("木{c}"), -3.0 - i as f32 / 10.0, "mu jia");
+        if i < 10 || c == '辰' {
+            let p = if c == '辰' { -9.0 } else { -3.0 - i as f32 / 10.0 };
+            data = data.word(&format!("木{c}"), p, "mu jia");
         }
     }
     let mut w = World::of(data.word("丙丁", -4.0, "jia jia").after("卯", "丙丁", -0.5));
@@ -242,6 +244,20 @@ fn recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_nex
         e.pick(STROKE, "木丑");
         e.reset(STROKE);
         assert_eq!(places(e), "丑甲乙丙丁戊卯己庚辛壬寅子", "picked: the user's own");
+    });
+}
+
+#[test]
+fn a_word_the_lexicon_has_keeps_its_place_though_typed_a_character_at_a_time() {
+    ten_words().run(|e| {
+        let at = |e: &mut Engines<'_>| {
+            let shown = e.afresh(STROKE, "h's");
+            e.reset(STROKE);
+            shown.iter().position(|t| t == "木辰")
+        };
+        let before = at(e);
+        typed_apart(e, "木辰");
+        assert_eq!((before, at(e)), (Some(10), Some(10)));
     });
 }
 
