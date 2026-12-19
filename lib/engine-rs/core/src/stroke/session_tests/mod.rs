@@ -207,13 +207,13 @@ fn twenty_words_the_same_strokes_start_list_the_last_typed_first() {
         words.push(format!("{a}{b}"));
     }
     let last_first: Vec<String> = words.into_iter().rev().filter(|w| w != "乭人").collect();
-    let shown: Vec<String> = typist.habits.typed_whole(2).iter().map(|t| lossy(t)).collect();
+    let shown: Vec<String> = typist.habits.typed_apart(2).iter().map(|t| lossy(t)).collect();
     assert_eq!(shown, last_first);
 }
 
 // @Uat("TBL-107")
 #[test]
-fn of_the_same_count_the_last_typed_is_first_then_the_users_own_then_the_dictionarys() {
+fn the_users_own_then_the_dictionarys_then_those_typed_apart_the_last_of_the_same_count_first() {
     let typist = Typist::new();
     let mut d = Drawing::new(&typist);
     for (second, strokes) in [("乭", "hh"), ("乵", "pn")] {
@@ -222,7 +222,7 @@ fn of_the_same_count_the_last_typed_is_first_then_the_users_own_then_the_diction
         d.act(Action::Reset);
     }
     d.own("人亵", 9.0);
-    assert_eq!(d.listed("p'")[..4], ["人乵", "人乭", "人亵", "乵交"]);
+    assert_eq!(d.listed("p'")[..6], ["人亵", "乵交", "乵亵", "乵亁", "人乵", "人乭"]);
     let why = |d: &mut Drawing, text: &str| {
         let at = d.all().iter().position(|t| t == text).unwrap_or_else(|| panic!("{text}"));
         reason(d.session.why(at as i32).as_ref())
@@ -256,7 +256,7 @@ fn a_word_with_a_character_past_the_bmp_is_matched_a_character_a_part() {
     d.act(Action::Reset);
     d.pick("hzs", "𬌗");
     d.pick("ps", "人");
-    assert_eq!(d.listed("h'p")[0], "𬌗人");
+    assert!(d.listed("h'p").contains(&"𬌗人".into()));
 }
 
 #[test]
@@ -342,8 +342,8 @@ fn characters_typed_one_at_a_time_are_recalled_split_at_once_and_are_no_word_of_
     // the very 分词 after them has them already, whatever strokes they were typed by
     d.pick("ps", "人");
     d.pick("szh", "交");
-    d.keys("p's");
-    assert_eq!(d.all()[0], "人交");
+    let listed = d.listed("p's");
+    assert_eq!(listed[..2], ["乵交", "人交"], "never picked: after the dictionary's");
     assert_eq!((typist.habits.mine_order(&u16s("人交")), typist.habits.buried(&u16s("人交"))), (-1, false));
     let at = d.all().iter().position(|t| t == "人交").unwrap() as i32;
     assert!(d.session.offers(at).has(Offer::Forget));
@@ -374,7 +374,7 @@ fn characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are
         (
             "a word deleted before",
             |t, d| {
-                t.habits.forget(&u16s("人交"));
+                t.habits.delete(&u16s("人交"));
                 d.act(Action::key(StrokeKeys::SPLIT));
             },
             false,
@@ -386,7 +386,7 @@ fn characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are
         typed(&mut d);
         after(&typist, &mut d);
         d.act(Action::Reset);
-        (why, typist.habits.typed_whole(2).contains(&u16s("人交")), recalled)
+        (why, typist.habits.typed_apart(2).contains(&u16s("人交")), recalled)
     }));
     let typist = Typist::new();
     let mut d = Drawing::new(&typist);

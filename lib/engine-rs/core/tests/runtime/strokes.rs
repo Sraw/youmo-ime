@@ -114,7 +114,7 @@ fn a_word_typed_split_is_the_users_at_once_and_pinyin_types_it_one_typed_a_chara
             }
             // recalled by 分词 either way, the last typed apart too; 好拟 is in no dictionary
             e.keys(STROKE, "zp'h");
-            assert_eq!(e.listed(STROKE)[0], "好拟", "split: {split}");
+            assert!(e.listed(STROKE).contains(&"好拟".to_string()), "split: {split}");
             e.reset(STROKE);
             // the model has it too, so it is listed and the tables type it
             let learned = e.user_words(UserWordKind::Learned);
@@ -193,6 +193,80 @@ fn enter_passed_on_to_the_app_drops_what_was_committed_before() {
                 e.press(PINYIN, event::ENTER, 0);
             }
             assert_eq!(listed(&e.keys(PINYIN, "ni")), want, "Enter: {enter}");
+        });
+    }
+}
+
+/// Ten words a 木 begins are the lexicon's, 木甲 on by their frequency; four characters more that it does not follow.
+fn ten_words() -> World {
+    let mut data = Pinyin::new().word("木", -2.0, "mu");
+    let (firsts, others) = ("甲乙丙丁戊己庚辛壬癸", "子丑寅卯");
+    let mut orders = vec![("木".to_string(), "hspn".to_string())];
+    for (i, c) in firsts.chars().chain(others.chars()).enumerate() {
+        data = data.word(&c.to_string(), -3.0, "jia");
+        orders.push((c.to_string(), format!("s{}", "h".repeat(i + 1))));
+        if i < 10 {
+            data = data.word(&format!("木{c}"), -3.0 - i as f32 / 10.0, "mu jia");
+        }
+    }
+    let mut w = World::of(data.word("丙丁", -4.0, "jia jia").after("卯", "丙丁", -0.5));
+    let orders: Vec<(&str, &str)> = orders.iter().map(|(c, o)| (&c[..], &o[..])).collect();
+    w.put(files::STROKE_DATA, strokes(&orders));
+    w
+}
+
+fn typed_apart(e: &mut Engines<'_>, word: &str) {
+    e.reset(STROKE);
+    e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+    for c in word.chars() {
+        e.keys(STROKE, if c == '木' { "h" } else { "s" });
+        assert_eq!(e.pick(STROKE, &c.to_string()), c.to_string());
+    }
+    e.reset(STROKE);
+}
+
+// @Uat("TBL-107")
+#[test]
+fn recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_next_four() {
+    ten_words().run(|e| {
+        for word in ["木子", "木丑", "木寅", "木卯"] {
+            typed_apart(e, word);
+        }
+        let places = |e: &mut Engines<'_>| {
+            let shown = e.afresh(STROKE, "h's").concat();
+            e.reset(STROKE);
+            shown.replace('木', "")[..13 * 3].to_string()
+        };
+        assert_eq!(places(e), "甲乙丙丁戊卯己庚辛壬寅丑子");
+        e.afresh(STROKE, "h's");
+        e.pick(STROKE, "木丑");
+        e.reset(STROKE);
+        assert_eq!(places(e), "丑甲乙丙丁戊卯己庚辛壬寅子", "picked: the user's own");
+    });
+}
+
+// @Uat("TBL-106")
+#[test]
+fn a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character() {
+    for (erased, recalled) in [(0, true), (2, true), (3, false), (4, false)] {
+        ten_words().run(|e| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, after: Some(Vec::new()), ..Context::of(Vec::new()) }, true);
+            for (key, c) in [("h", "木"), ("s", "卯")] {
+                e.keys(STROKE, key);
+                assert_eq!(e.pick(STROKE, c), c);
+            }
+            assert_eq!(e.pick(STROKE, "丙丁"), "丙丁", "联想");
+            let field = Context { after: Some(Vec::new()), ..Context::of(u16s("木卯丙丁")) };
+            e.context(STROKE, &field, true);
+            for _ in 0..erased {
+                e.on_event(STROKE, event::BACKSPACE, 0, true, None);
+            }
+            // deletions are settled by the next action
+            e.reset(STROKE);
+            let shown = e.afresh(STROKE, "h's");
+            // recalled after five of the lexicon's, else made of the two characters after them all
+            assert_eq!(shown[5] == "木卯", recalled, "erased {erased}: {shown:?}");
         });
     }
 }

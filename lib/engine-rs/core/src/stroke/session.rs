@@ -889,7 +889,8 @@ impl Session for StrokeSession<'_> {
             self.own.borrow().by.get(code_point_count(t)).is_some_and(|w| w.iter().flatten().any(|o| o == t))
         };
         // the order knows uses under these strokes alone: a word listed for being typed or the user's says so
-        let tier = if h.typed_whole(code_point_count(&item.text)).contains(&item.text) {
+        let length = code_point_count(&item.text);
+        let tier = if [h.typed_whole(length), h.typed_apart(length)].iter().any(|t| t.contains(&item.text)) {
             Tier::Alone
         } else if own(&item.text) {
             Tier::Mine
@@ -929,7 +930,7 @@ impl Session for StrokeSession<'_> {
     }
 }
 
-/// What the session's user has learned, as the finder reads it (`allowed`, `ownWords`, `byHabit`); the 调频 ranks
+/// What the session's user has learned, as the finder reads it (`allowed`, `ownWords`, `byHabit`); the ranks by use
 /// made kept for the long press.
 struct Learned<'a, 'd> {
     habits: &'a dyn Habits,
@@ -1004,6 +1005,10 @@ impl StrokeUser for Learned<'_, '_> {
         self.habits.typed_whole(n)
     }
 
+    fn typed_apart(&self, n: usize) -> Arc<Vec<Text>> {
+        self.habits.typed_apart(n)
+    }
+
     fn used(&self, pattern: &[u16]) -> Vec<Text> {
         let code = self.code(pattern);
         let mut texts: Vec<Text> = self.habits.used(&code).into_iter().map(|w| w.text).collect();
@@ -1011,7 +1016,7 @@ impl StrokeUser for Learned<'_, '_> {
         texts
     }
 
-    // 调频 and pins under the strokes as typed
+    // the order by use and pins under the strokes as typed
     fn by_habit(&self, pattern: &[u16], texts: Vec<Text>) -> Vec<Text> {
         let code = self.code(pattern);
         let mut order: Vec<usize> = (0..texts.len()).collect();

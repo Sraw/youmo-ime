@@ -376,6 +376,13 @@ impl Keyboard {
         state.mine.keys().cloned().chain(remembered).chain(added).collect()
     }
 
+    /// The words 笔画 recalls of characters typed one at a time.
+    pub fn recalled(&self) -> BTreeSet<Text> {
+        let log = self.engines.learner().borrow_mut().log();
+        let log = log.lock().unwrap_or_else(|e| e.into_inner());
+        log.state().runs.keys().cloned().collect()
+    }
+
     pub fn is_own(&self, word: &Text) -> bool {
         self.own_words().contains(word)
     }

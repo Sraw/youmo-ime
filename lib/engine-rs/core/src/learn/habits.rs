@@ -119,10 +119,14 @@ pub trait Habits: Send + Sync {
     fn spelled_from(&self, _kind: &[u16], _first: u16) -> Arc<Vec<SpelledWord>> {
         Arc::new(Vec::new())
     }
-    /// The texts of [length] characters put in whole with no reading (by strokes or a table), or typed by strokes a
-    /// character at a time, in the last 30 typing days, most used first, then the last used; of all lengths the first
-    /// [TYPED_MOST].
+    /// The texts of [length] characters put in whole with no reading (by strokes or a table) in the last 30 typing
+    /// days, or typed by strokes a character at a time and the user's since, most used first, then the last used; of
+    /// all lengths, with [typed_apart](Self::typed_apart)'s, the first [TYPED_MOST].
     fn typed_whole(&self, _length: usize) -> Arc<Vec<Text>> {
+        Arc::default()
+    }
+    /// Those only ever typed by strokes a character at a time ([run_typed](Self::run_typed)), in the same order.
+    fn typed_apart(&self, _length: usize) -> Arc<Vec<Text>> {
         Arc::default()
     }
     /// How often each syllable was taken for [digits] on the nine keys of [layout].
@@ -266,7 +270,8 @@ impl View for RankView<'_> {
 
 type Bars = HashMap<(Text, Text), HashMap<Text, i32>>;
 type KeptByKind = HashMap<Text, Arc<Vec<Kept>>>;
-type TypedWhole = HashMap<usize, Arc<Vec<Text>>>;
+/// By length: [Habits::typed_whole]'s and [Habits::typed_apart]'s.
+type TypedWhole = [HashMap<usize, Arc<Vec<Text>>>; 2];
 
 // what is gathered once per record state (its id and version): asked many times a key
 #[derive(Default)]
@@ -417,6 +422,48 @@ impl LogHabits {
 
     fn several(words: &Words) -> bool {
         code_point_count(&words.text) > 1
+    }
+
+    // gathered once a state: each 分词 key asks, and the record may hold tens of thousands of words
+    fn typed(&self, apart: bool, length: usize) -> Arc<Vec<Text>> {
+        self.read(|s| {
+            let mut c = lock(&self.caches);
+            let fresh = c.whole.as_ref().is_some_and(|(id, v, day, _)| (*id, *v, *day) == (s.id, s.version, s.day));
+            if !fresh {
+                let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
+                let mut uses: HashMap<&Text, (i32, i32)> = HashMap::new();
+                let whole = s.word_uses.iter().filter_map(|(t, readings)| Some((t, readings.get(&[][..])?)));
+                for (text, u) in whole.chain(&s.runs).filter(|(text, _)| text.len() > 1) {
+                    let n = u.sum_from(from);
+                    if n > 0 {
+                        let (count, last) = uses.entry(text).or_insert((0, i32::MIN));
+                        *count += n;
+                        *last = (*last).max(u.last_day());
+                    }
+                }
+                // most used, then the last used, then by text
+                let mut counted: Vec<_> =
+                    uses.into_iter().map(|(text, (n, last))| (Reverse((n, last, s.last_put_in(text))), text)).collect();
+                if counted.len() > TYPED_MOST {
+                    counted.select_nth_unstable(TYPED_MOST);
+                    counted.truncate(TYPED_MOST);
+                }
+                counted.sort_unstable();
+                // by characters, not UTF-16 units, a part of 分词 being a character
+                let mut by: [HashMap<usize, Vec<Text>>; 2] = Default::default();
+                for (_, text) in counted {
+                    let chars = code_point_count(text);
+                    if chars > 1 {
+                        let put_in = s.word_uses.get(text).is_some_and(|r| r.contains_key(&[][..]));
+                        let apart = !put_in && !s.mine.contains_key(text);
+                        by[apart as usize].entry(chars).or_default().push(text.clone());
+                    }
+                }
+                let by: TypedWhole = by.map(|by| by.into_iter().map(|(n, texts)| (n, Arc::new(texts))).collect());
+                c.whole = Some((s.id, s.version, s.day, Arc::new(by)));
+            }
+            c.whole.as_ref().and_then(|(_, _, _, by)| by[apart as usize].get(&length).cloned()).unwrap_or_default()
+        })
     }
 }
 
@@ -575,44 +622,12 @@ impl Habits for LogHabits {
         self.read(|s| Self::spelled_in(s, kind, words))
     }
 
-    // gathered once a state: each 分词 key asks, and the record may hold tens of thousands of words
     fn typed_whole(&self, length: usize) -> Arc<Vec<Text>> {
-        self.read(|s| {
-            let mut c = lock(&self.caches);
-            let fresh = c.whole.as_ref().is_some_and(|(id, v, day, _)| (*id, *v, *day) == (s.id, s.version, s.day));
-            if !fresh {
-                let from = s.day.wrapping_sub(WINDOW).wrapping_add(1);
-                let mut uses: HashMap<&Text, (i32, i32)> = HashMap::new();
-                let whole = s.word_uses.iter().filter_map(|(t, readings)| Some((t, readings.get(&[][..])?)));
-                for (text, u) in whole.chain(&s.runs).filter(|(text, _)| text.len() > 1) {
-                    let n = u.sum_from(from);
-                    if n > 0 {
-                        let (count, last) = uses.entry(text).or_insert((0, i32::MIN));
-                        *count += n;
-                        *last = (*last).max(u.last_day());
-                    }
-                }
-                // most used, then the last used, then by text
-                let mut counted: Vec<_> =
-                    uses.into_iter().map(|(text, (n, last))| (Reverse((n, last, s.last_put_in(text))), text)).collect();
-                if counted.len() > TYPED_MOST {
-                    counted.select_nth_unstable(TYPED_MOST);
-                    counted.truncate(TYPED_MOST);
-                }
-                counted.sort_unstable();
-                // by characters, not UTF-16 units, a part of 分词 being a character
-                let mut by: HashMap<usize, Vec<Text>> = HashMap::new();
-                for (_, text) in counted {
-                    let chars = code_point_count(text);
-                    if chars > 1 {
-                        by.entry(chars).or_default().push(text.clone());
-                    }
-                }
-                let by: TypedWhole = by.into_iter().map(|(n, texts)| (n, Arc::new(texts))).collect();
-                c.whole = Some((s.id, s.version, s.day, Arc::new(by)));
-            }
-            c.whole.as_ref().and_then(|(_, _, _, by)| by.get(&length).cloned()).unwrap_or_default()
-        })
+        self.typed(false, length)
+    }
+
+    fn typed_apart(&self, length: usize) -> Arc<Vec<Text>> {
+        self.typed(true, length)
     }
 
     fn spelled_from(&self, kind: &[u16], first: u16) -> Arc<Vec<SpelledWord>> {

@@ -37,6 +37,11 @@ pub trait StrokeUser {
         Arc::default()
     }
 
+    /// `Habits.typedApart`: those only typed a character at a time, never picked.
+    fn typed_apart(&self, _n: usize) -> Arc<Vec<Vec<u16>>> {
+        Arc::default()
+    }
+
     /// `Habits.used(code)`, then `Habits.pinned(code)`: what was picked or pinned under [pattern].
     fn used(&self, _pattern: &[u16]) -> Vec<Vec<u16>> {
         Vec::new()
@@ -70,6 +75,9 @@ const MAX_LOOKED: usize = 3000;
 const OWN_FIRST: usize = 2;
 // a pattern of a stroke a character matches many: the most used lead, the rest wait for the dictionary's best
 const TYPED_FIRST: usize = 4;
+// one only recalled from characters typed apart, never picked, may be any two neighbours (才烧): so many of the
+// dictionary's, then so many of these, so that the dictionary's first five stay and one is on the first page of ten
+const APART_AMONG: [(usize, usize); 2] = [(5, 1), (4, 3)];
 // a word made of two: the first part's likeliest few, each with the rest's likeliest many, at most so many kept
 const COMPOSED_LEFT: usize = 8;
 const COMPOSED_RIGHT: usize = 64;
@@ -177,13 +185,11 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
         let mut listed = Vec::new();
         if parts.len() >= MIN_LENGTH {
             // what was put in whole by its look before, however many strokes each character had then, first
-            let typed: Vec<Vec<u16>> = self
-                .user
-                .typed_whole(parts.len())
-                .iter()
-                .filter(|t| self.words.matches(t, &parts) && ok(t))
-                .cloned()
-                .collect();
+            let matching = |texts: Arc<Vec<Vec<u16>>>| -> Vec<Vec<u16>> {
+                texts.iter().filter(|t| self.words.matches(t, &parts) && ok(t)).cloned().collect()
+            };
+            let typed = matching(self.user.typed_whole(parts.len()));
+            let apart = matching(self.user.typed_apart(parts.len()));
             // the user's typed most first, a few ahead of the dictionary's
             let mine: Vec<Vec<u16>> = self
                 .user
@@ -202,8 +208,14 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let mut texts = Listed::default();
             typed.iter().take(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
-            top.iter().for_each(|t| texts.add(t));
+            let (mut top, mut apart) = (top.iter(), apart.iter());
+            for (dictionary, recalled) in APART_AMONG {
+                top.by_ref().take(dictionary).for_each(|t| texts.add(t));
+                apart.by_ref().take(recalled).for_each(|t| texts.add(t));
+            }
+            top.for_each(|t| texts.add(t));
             typed.iter().skip(TYPED_FIRST).for_each(|t| texts.add(t));
+            apart.for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
             // one the dictionary lacks, of each part's character of just its strokes (日'王): second, as such a
