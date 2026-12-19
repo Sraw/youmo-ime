@@ -14,7 +14,7 @@
 | Engine data alone | `./gradlew :app:compileEngineData` (and `:app:compileEnglishData`, `:app:copySentenceModels`) |
 | Build-logic's own tests | `./gradlew -p build-logic test` |
 
-Needs: SDK platform 36, build-tools 36.1.0, NDK 28.0.13004108, CMake 3.31.6 (or `cmake.dir` in
+Needs: SDK platform 36, build-tools 36.1.0, NDK 30.0.16248370, CMake 3.31.6 (or `cmake.dir` in
 `local.properties`; for `lib/handwriting` and `lib/sherpa-onnx`), the Rust `lib/engine-rs/rust-toolchain.toml` names (rustup fetches it) with the Android targets
 (`aarch64-linux-android`, `x86_64-linux-android` for an x86_64 build) and cargo-ndk 4.1.2 in `~/.cargo/bin` for the Rust
 engine, which every build needs (`-Pcargo=<path>` where cargo is not on the PATH; [rust-engine.md](rust-engine.md#the-crate)), a JDK 21 to run Gradle (CI uses 21, as the local build, so the unit tests' screenshots are compared on the JDK they were recorded on;

@@ -55,6 +55,15 @@ if(NOT _src MATCHES "youmo: pages back")
   file(WRITE "${_loader}" "${_src}")
 endif()
 
+# Ours too: of ggml's CPU variants for Android only the two that ship (../CMakeLists.txt). NDK r30's clang crashes on the
+# SVE2 code of the armv9 ones.
+set(_variants "${llama_cpp_SOURCE_DIR}/ggml/src/CMakeLists.txt")
+file(READ "${_variants}" _src)
+string(REGEX REPLACE "ggml_add_cpu_backend_variant\\(android_armv(8\\.0|8\\.2_1|9)[^)]*\\)" "" _src_ours "${_src}")
+if(NOT _src_ours STREQUAL _src)
+  file(WRITE "${_variants}" "${_src_ours}")
+endif()
+
 set(LLAMA_BUILD_COMMON OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TESTS OFF CACHE BOOL "" FORCE)
 set(LLAMA_BUILD_TOOLS OFF CACHE BOOL "" FORCE)
