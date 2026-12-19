@@ -905,6 +905,6 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W104 [P1] Windows：快捷键能改，按的是键的位置
 - **前提**：B0-Windows，输入法页开着拼音、五笔。
-- **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。记事本里按 `Ctrl+Alt+N`、`Ctrl+Shift+'`。点「全部恢复默认」。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
-- **预期**：`Ctrl+Alt+N` 换到五笔；`Ctrl+Shift+'` 不再换，给了记事本。`Ctrl+.` 说「中英文标点」已经用了它，`Ctrl+空格` 说是 Windows 自己的，`N` 说要带 Ctrl 或 Alt，三次都没改；Esc 不改。恢复默认后 `Ctrl+Shift+'` 又能换。德文键盘上 `Ctrl+Shift+Ä`（美式键盘 `'` 的位置）换输入法。备份里有 `desk_shortcuts`，手机恢复时跳过它。
+- **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。在 `youmo-field edit` 里打 `hao` 再按 `Ctrl+Alt+N`，再按 `Ctrl+Shift+'`（Windows 11 的记事本自己拿走 Ctrl+Alt 的组合键，到不了输入法）。点「全部恢复默认」。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
+- **预期**：`hao` 先上屏，`Ctrl+Alt+N` 换到五笔；`Ctrl+Shift+'` 不再换，给了程序。`Ctrl+.` 说「中英文标点」已经用了它，`Ctrl+空格` 说是 Windows 自己的，`N` 说要带 Ctrl 或 Alt，三次都没改；Esc 不改。恢复默认后 `Ctrl+Shift+'` 又能换。德文键盘上 `Ctrl+Shift+Ä`（美式键盘 `'` 的位置）换输入法。备份里有 `desk_shortcuts`，手机恢复时跳过它。
 - **Rust**：youmo-desk 的 `bindings::tests::a_shortcut_is_its_key_on_any_layout`、`tests::the_shortcuts_are_where_the_user_set_them`；**JS**：`shortcuts.test.mjs`。
