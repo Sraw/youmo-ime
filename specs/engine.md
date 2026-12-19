@@ -1087,7 +1087,8 @@ nor 笔画 offers anything (逐字打出后给出组词 and its prompt are gone)
 phrase by themselves (U-28 C46: 自动造词 and its two settings are gone; an older config's `AutoPhraseLength` and
 `SaveAutoPhraseAfter` are read by nothing): `TableRun` (`session/table_run.rs`) keeps the run of one-character commits,
 and as it ends the words it gives (`table_run_words.rs`: the word model's words at once, a stretch of single characters
-once seen enough) are learned, each under its rule code (`PhraseRules`); nothing is offered or tapped, and the platforms
+once seen enough) are learned, each under its rule code (`PhraseRules`), and taken back with the
+commit that wrote the word's last character (the run keeps each one's seq: `LearnLog::make_mine_of_run`, `record_of_run`); nothing is offered or tapped, and the platforms
 draw no offer. A word so
 saved is the table's alone, may take a lone full code (as the user's own words do, D8), and ranks by the PICK rows as
 pinyin's (`TableHabitOrder`); the phrases an older build saved (its FXUT log, which 0.4
@@ -1141,7 +1142,10 @@ spelt one, nor under a lone code). A first 0.7.3 learned with no word before (it
 table's 调频 (`OrderPolicy`) was on, is the code's first after any word (`ANY_PREV`; event `FirstsMoved` 20 and
 row `FirstsMovedRow` 52, once per record by the settings then, a backup without it by the settings restored with
 it; 五笔's one- and two-key ones, those of a table left off, dropped), behind a first after the word before, till
-another is picked over it or 30 typing days unused. No page shows a table's `OrderPolicy` now; the option stays in `EngineOptions` and
+another is picked over it or 30 typing days unused. The move waits for the user's stored settings
+(`EngineSettings.stand_in`: what an engine starts on before them, or defaults for a file that does not read, moves
+nothing, and a restore with old firsts waits in its stash till then), so every host that opens the engine tells it them,
+the iOS app's word pages too. No page shows a table's `OrderPolicy` now; the option stays in `EngineOptions` and
 the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it). Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;
 `Session.why` says each one's tier, uses and that code (U-81).

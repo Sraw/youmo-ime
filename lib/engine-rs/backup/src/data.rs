@@ -174,7 +174,7 @@ pub(crate) fn own_settings(
 
 // an install's own record or a setting an older app's backup has, gone from the schema since: dropped, as
 // [SettingDef::local] is, not left as a later app's setting (calculation_replaces_sum: both of the sum's results offered;
-// */OfferWords, Stroke/OrderPolicy: the tables and strokes learn unasked)
+// */OfferWords: the tables and strokes learn their words unasked)
 const RETIRED: &[&str] = &[
     "stroke_page_hint_shown",
     "calculation_replaces_sum",
@@ -184,7 +184,6 @@ const RETIRED: &[&str] = &[
     "Erbi/OfferWords",
     "WubiPinyin/OfferWords",
     "Stroke/OfferWords",
-    "Stroke/OrderPolicy",
 ];
 
 fn read_settings(
@@ -396,24 +395,25 @@ mod tests {
     }
 
     #[test]
-    fn a_073_backups_offer_of_words_and_strokes_order_are_dropped_not_left() {
+    fn a_073_backups_offer_of_words_is_dropped_not_left() {
         let json = r#"{"v":1,"values":{"Wubi/OfferWords":true,"Cangjie/OfferWords":true,"Ziranma/OfferWords":false,
-            "Erbi/OfferWords":true,"WubiPinyin/OfferWords":true,"Stroke/OfferWords":true,"Stroke/OrderPolicy":"No","floating_portrait_x":0.5}}"#;
+            "Erbi/OfferWords":true,"WubiPinyin/OfferWords":true,"Stroke/OfferWords":true,"floating_portrait_x":0.5}}"#;
         for platform in ["android", IOS, OHOS] {
             let (values, left) = take(json, platform).unwrap();
             assert!(left.is_empty(), "{platform}: {left:?}");
-            assert!(!values.contains("OfferWords") && !values.contains("OrderPolicy"), "{values}");
+            assert!(!values.contains("OfferWords"), "{values}");
         }
     }
 
     // the phone moves the old firsts by it, restored before the learning (Learner::old_order)
     #[test]
     fn an_old_phones_table_order_comes_back_and_is_never_left() {
-        let json = r#"{"v":1,"values":{"Wubi/OrderPolicy":"Freq","Erbi/OrderPolicy":"No"}}"#;
+        let json = r#"{"v":1,"values":{"Wubi/OrderPolicy":"Freq","Erbi/OrderPolicy":"No","Stroke/OrderPolicy":"No"}}"#;
         for platform in ["android", IOS, OHOS] {
             let (values, left) = take(json, platform).unwrap();
             assert!(left.is_empty(), "{platform}: {left:?}");
             assert!(values.contains(r#""Wubi/OrderPolicy":"Freq""#), "{values}");
+            assert!(values.contains(r#""Stroke/OrderPolicy":"No""#), "{values}");
         }
     }
 

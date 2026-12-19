@@ -99,11 +99,15 @@ pub trait Habits: Send + Sync {
     }
     /// [text] read [reading] the user's word at once.
     fn make_mine(&self, _text: &[u16], _reading: &[u16]) {}
-    /// [make_mine](Self::make_mine) for a word of a run ended by [last], taken back with its commit.
-    fn make_mine_of_run(&self, _text: &[u16], _reading: &[u16], _last: &[u16]) {}
-    /// [words] of characters 笔画 typed one at a time, the last of them [last]: its 分词 recalls them
-    /// ([typed_whole](Self::typed_whole)), and they are no words of the user's. Taken back with [last]'s commit.
-    fn run_typed(&self, _words: Vec<Text>, _last: &[u16]) {}
+    /// [make_mine](Self::make_mine) for a word of a run, taken back with the commit [by] that wrote its last character.
+    fn make_mine_of_run(&self, _text: &[u16], _reading: &[u16], _by: Option<i64>) {}
+    /// [record](Self::record) for a word of a run, taken back as [make_mine_of_run](Self::make_mine_of_run)'s.
+    fn record_of_run(&self, rows: Vec<Row>, _by: Option<i64>) {
+        self.record(rows, &[]);
+    }
+    /// [word] typed a character at a time in 笔画: its 分词 recalls it ([typed_whole](Self::typed_whole)), and it is no
+    /// word of the user's. Taken back as [make_mine_of_run](Self::make_mine_of_run)'s.
+    fn run_typed(&self, _word: Text, _by: Option<i64>) {}
     /// A word for `LastWord`: the user's.
     fn is_word(&self, text: &[u16]) -> bool;
     /// [words] across one keyboard [kind]'s spellings: uses under codes spelling it in full, corrections under 简拼
@@ -457,12 +461,16 @@ impl Habits for LogHabits {
         self.guarded((), |log| log.make_mine(text, reading))
     }
 
-    fn make_mine_of_run(&self, text: &[u16], reading: &[u16], last: &[u16]) {
-        self.guarded((), |log| log.make_mine_of_run(text, reading, last))
+    fn make_mine_of_run(&self, text: &[u16], reading: &[u16], by: Option<i64>) {
+        self.guarded((), |log| log.make_mine_of_run(text, reading, by))
     }
 
-    fn run_typed(&self, words: Vec<Text>, last: &[u16]) {
-        self.guarded((), |log| log.run_typed(words, last))
+    fn record_of_run(&self, rows: Vec<Row>, by: Option<i64>) {
+        self.guarded((), |log| log.record_of_run(rows, by))
+    }
+
+    fn run_typed(&self, word: Text, by: Option<i64>) {
+        self.guarded((), |log| log.run_typed(word, by))
     }
 
     fn block_under(&self, code: &Code, text: &[u16], on: bool) {

@@ -87,6 +87,16 @@ struct Disk {
     refuse_next_write: AtomicBool,
     not_cut_back: AtomicBool,
     killed_at_rename: AtomicBool,
+    /// Killed at this many changes of its files from now; 0: not.
+    kill_in: AtomicUsize,
+}
+
+impl Disk {
+    fn changes(&self) {
+        let left = self.kill_in.load(Ordering::SeqCst);
+        self.kill_in.store(left.saturating_sub(1), Ordering::SeqCst);
+        assert!(left != 1, "killed");
+    }
 }
 
 fn on(flag: &AtomicBool) -> bool {
@@ -156,6 +166,7 @@ impl LogFile for OnDisk {
         self.real.set_last_modified(time)
     }
     fn create(&self) -> io::Result<Box<dyn LogOutput>> {
+        self.disk.changes();
         if on(&self.disk.full) { refused() } else { self.real.create() }
     }
     fn append(&self) -> io::Result<Box<dyn LogOutput>> {
@@ -169,9 +180,11 @@ impl LogFile for OnDisk {
     }
     fn rename_to(&self, dest: &dyn LogFile) -> bool {
         assert!(!on(&self.disk.killed_at_rename), "killed");
+        self.disk.changes();
         self.real.rename_to(dest)
     }
     fn delete(&self) -> bool {
+        self.disk.changes();
         self.real.delete()
     }
     fn create_new(&self) -> io::Result<bool> {
@@ -830,15 +843,95 @@ fn every_clear_takes_the_staged_stretches_with_it() {
     }
 }
 
-#[test]
-fn a_word_made_before_and_taken_back_since_stays_gone_through_a_clear_of_the_recent() {
-    let mut s = Scene::new();
-    s.log().make_mine(&u16s("指导"), &u16s("zhi dao"));
-    s.clock.minutes(60);
-    s.log().unmake_mine(&u16s("指导"));
-    assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some());
-    for state in [s.log().state(), &s.filed()] {
-        assert!(!state.mine.contains_key(&u16s("指导")));
-        assert!(!state.buried.contains(&u16s("指导")));
+/// The files of [dir] holding [text] as plain UTF-8, with the record's name cut off.
+fn holding(dir: &Dir, text: &str) -> Vec<String> {
+    let mut names: Vec<String> = std::fs::read_dir(&dir.0)
+        .unwrap()
+        .map(|f| f.unwrap().path())
+        .filter(|f| f.is_file() && String::from_utf8_lossy(&std::fs::read(f).unwrap()).contains(text))
+        .map(|f| f.file_name().unwrap().to_string_lossy().strip_prefix(log::FILE).unwrap().to_string())
+        .collect();
+    names.sort();
+    names
+}
+
+/// 指导 deleted, and 甜王 staged; what a writing of each file killed halfway left beside it.
+fn with_files_beside() -> Scene {
+    let mut s = Scene::guided();
+    s.forget("指导");
+    assert!(!s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s("叫"), &u16s("")));
+    std::fs::write(s.dir.0.join("learn.log.kept.new"), "youmo-kept 1\nburied\t指导\n").unwrap();
+    std::fs::write(s.dir.0.join("learn.log.staged.new"), "youmo-staged 1\nwubi\t甜王\t叫\t\n").unwrap();
+    assert_eq!(holding(&s.dir, "指导"), ["", ".kept", ".kept.new"]);
+    assert_eq!(holding(&s.dir, "甜王"), [".staged", ".staged.new"]);
+    s
+}
+
+fn no_word(dir: &Dir, why: &str) {
+    for text in ["指导", "甜王"] {
+        assert_eq!(holding(dir, text), [""; 0], "{why}: {text}");
     }
+}
+
+#[test]
+fn a_clear_of_everything_killed_at_any_step_leaves_no_word_beside_a_cleared_record() {
+    let mut kills = 0;
+    loop {
+        let mut s = with_files_beside();
+        s.disk.kill_in.store(kills + 1, Ordering::SeqCst);
+        let killed = catch_unwind(AssertUnwindSafe(|| s.control.clear_learned(true, &mut |_| {}).unwrap())).is_err();
+        s.disk.kill_in.store(0, Ordering::SeqCst);
+        let cleared = !holding(&s.dir, "指导").contains(&String::new());
+        assert!(killed || cleared);
+        if cleared {
+            no_word(&s.dir, &format!("killed at {kills}"));
+        }
+        // the next start, and the clear again where it was not done
+        let mut log = LearnLog::new(Some(s.dir.file(log::FILE)), s.clock.clone(), LogOptions::default());
+        log.open();
+        assert_eq!(log.state().buried.contains(&u16s("指导")), !cleared, "killed at {kills}");
+        let log = Arc::new(Mutex::new(log));
+        let shared = log.clone();
+        let mut control = LearningControl::new(move || shared.clone(), s.clock.clone());
+        if !cleared {
+            assert!(control.clear_learned(true, &mut |_| {}).unwrap());
+        }
+        assert!(log.lock().unwrap().state().buried.is_empty());
+        no_word(&s.dir, &format!("after the start past a kill at {kills}"));
+        if !killed {
+            break;
+        }
+        kills += 1;
+    }
+    assert!(kills >= 6, "{kills}: the four files, the record's new one and its rename");
+}
+
+#[test]
+fn a_clear_of_everything_fails_where_a_file_beside_the_record_is_not_deleted() {
+    for name in [".kept", ".kept.new", ".staged", ".staged.new"] {
+        let mut s = with_files_beside();
+        let stuck = s.dir.0.join(format!("{}{name}", log::FILE));
+        std::fs::remove_file(&stuck).unwrap();
+        std::fs::create_dir_all(stuck.join("in the way")).unwrap();
+        let (state, written) = (s.state(), s.dir.log());
+        let mut told = 0;
+        assert!(s.control.clear_learned(true, &mut |_| told += 1).is_err(), "{name}");
+        assert!(state == s.state() && written == s.dir.log(), "{name}");
+        assert_eq!(told, 0, "{name}: the backups stay");
+        std::fs::remove_dir_all(&stuck).unwrap();
+        assert!(s.control.clear_learned(true, &mut |_| {}).unwrap());
+        no_word(&s.dir, name);
+    }
+}
+
+#[test]
+fn a_clear_of_everything_the_record_does_not_take_keeps_the_words_deleted_beside_it() {
+    let mut s = with_files_beside();
+    s.full(true);
+    assert!(s.control.clear_learned(true, &mut |_| {}).is_err());
+    s.full(false);
+    assert!(s.log().state().buried.contains(&u16s("指导")));
+    // written with the next deletion if not at once
+    s.forget("直到");
+    assert!(holding(&s.dir, "指导").contains(&".kept".to_string()));
 }

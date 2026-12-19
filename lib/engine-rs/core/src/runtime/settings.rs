@@ -18,6 +18,8 @@ pub const XIAOHE: &str = "Xiaohe";
 pub const MS: &str = "MS";
 pub const SHOUDAO: &str = "Shoudao";
 pub const LUAN17: &str = "Luan17";
+/// `EngineSettings.STROKE_GROUP`: 笔画's table settings.
+pub const STROKE_GROUP: &str = "Stroke";
 /// `StrokeFilter.SINGLES`.
 pub const STROKE_SINGLES: i32 = crate::stroke::FILTER_SINGLES as i32;
 
@@ -100,6 +102,9 @@ pub struct EngineSettings {
     pub wubi98: bool,
     /// 辅助码's table. Kotlin's has none.
     pub aux_code: AuxScheme,
+    /// Typed with till the platform read the user's: no word of what 0.7.3's 调频 was. In no equality, changing nothing
+    /// typed.
+    pub stand_in: bool,
 }
 
 impl Default for EngineSettings {
@@ -130,6 +135,7 @@ impl Default for EngineSettings {
             stroke_mode: StrokeMode::Head,
             wubi98: false,
             aux_code: AuxScheme::Off,
+            stand_in: false,
         }
     }
 }

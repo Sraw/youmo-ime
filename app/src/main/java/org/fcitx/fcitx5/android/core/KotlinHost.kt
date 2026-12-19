@@ -189,6 +189,8 @@ class KotlinHost(
     @Volatile
     private var core: HostSeam? = null
     private val options = EngineOptions()
+    // whether [options] are the user's: their file read, or sure not to be there
+    private var optionsRead = false
     private var writer: ConfigWriter? = null
 
     // ends when idle, so a stopped host keeps no thread
@@ -367,7 +369,7 @@ class KotlinHost(
         if (!options.setPage(im, ConfigTree.of(values))) return@onHost
         val text = options.text()
         writer?.write(EngineOptions.PATH) { text }
-        configure(options)
+        configure(options, standIn = !optionsRead)
     }
 
     override suspend fun punctuationMap(lang: String) = withContext(dispatcher) {
@@ -517,7 +519,7 @@ class KotlinHost(
         val loaded = Profile.load(readConfig(PROFILE).getOrNull(), available + HandwritingRetire.OLD, strings.defaultGroup)
         val retired = retireHandwriting(loaded, directBoot)
         this.directBoot = directBoot
-        loadOptions(readConfig(EngineOptions.PATH).getOrNull(), directBoot)
+        readOptions(directBoot)
         for (path in CONF_FILES) confTexts[path] = readConfig(path).getOrNull()
         retireTraditionalHandwriting(retired, directBoot)
         if (!directBoot) tellUnseen()
@@ -529,7 +531,7 @@ class KotlinHost(
             else -> noHost(tell = doors is EngineUnavailable)
         }
         core = made.also(::keepEnabledIme)
-        made.configure(options)
+        made.configure(options, standIn = !optionsRead)
         // the modules are built with the host: 简繁's list exists only now
         publishTraditional()
         step("configure")
@@ -589,9 +591,9 @@ class KotlinHost(
         punctuationCached = rust.punctuationKeys()
         rust.keepStartKeys()
         publishTraditional()
-        readConfig(EngineOptions.PATH).onSuccess { loadOptions(it, directBoot) }
+        readOptions(directBoot, again = true)
         if (!directBoot) tellUnseen()
-        rust.configure(options)
+        rust.configure(options, standIn = !optionsRead)
     }
 
     /** What the module files say, for the Rust host: quick input's directories as bytes, the user's (only what hides a built-in table) first. */
@@ -802,6 +804,14 @@ class KotlinHost(
         writer?.write(ModuleConfigs.CHTTRANS) { text }
         val internal = AppPrefs.getInstance().internal
         if (out.lost && retired.changed) internal.handwritingRetiredUnseen.setValue(internal.handwritingRetiredUnseen.getValue() + ",$RETIRED_TRADITIONAL")
+    }
+
+    // [options] as the file has them, the defaults where it does not read; [again]: then as they were
+    private fun readOptions(directBoot: Boolean, again: Boolean = false) {
+        val read = readConfig(EngineOptions.PATH)
+        if (again && read.isFailure) return
+        loadOptions(read.getOrNull(), directBoot)
+        optionsRead = read.isSuccess && !directBoot && configHome != null
     }
 
     /**

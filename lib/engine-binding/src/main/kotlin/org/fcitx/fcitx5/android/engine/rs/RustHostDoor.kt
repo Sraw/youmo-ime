@@ -120,8 +120,8 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 
     fun tick() = enter { tick(it) }
 
-    /** The engine options' file text. */
-    fun configure(options: String) = enter { configure(it, options) }
+    /** The engine options' file text; [standIn]: not the user's, which did not read or cannot yet. */
+    fun configure(options: String, standIn: Boolean = false) = enter { configure(it, options, standIn) }
 
     fun setOwnKeys(own: List<String>?) = enter { setOwnKeys(it, own) }
 

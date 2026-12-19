@@ -173,6 +173,11 @@ impl<'d> Engines<'d> {
     /// `settings =`: changing them remakes the sessions, dropping input, except 候选词注音 alone, which keeps input,
     /// and a layout's own groups alone, which remake only the session typing on them.
     pub fn set_settings(&mut self, value: EngineSettings) {
+        // before the equality: the user's may be the defaults that stood in for them
+        let known = self.parts.learner.borrow_mut().set_old_order(super::learner::old_order(&value));
+        if known {
+            self.take_waiting();
+        }
         if value == self.settings {
             return;
         }
@@ -181,7 +186,6 @@ impl<'d> Engines<'d> {
         let version_changed = value.wubi98 != self.settings.wubi98;
         self.settings = value;
         self.settings_made += 1;
-        self.parts.learner.borrow_mut().set_old_order(super::learner::old_order(&self.settings));
         self.own_keys = self.settings.own_keyboard().is_some();
         if reading_only {
             return;

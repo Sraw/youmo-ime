@@ -82,18 +82,18 @@ class EngineOptions {
     private val autoSelect = Option(TableSettings.AUTO_SELECT, Flag, TRUE)
     private val topOnNext = Option(TableSettings.TOP_ON_NEXT, Flag, TRUE)
     private val hint = Option(TableSettings.HINT, Flag, TRUE)
-    // a table's is 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by
+    // 0.7.3's 调频, on no page now: kept for the engine to move its old firsts by, and to tell whom it was off
     private val orderPolicy = Option(TableSettings.ORDER_POLICY, Names(listOf(NO_ORDER, "Freq", "Fast")), NO_ORDER)
     private val tableOptions = listOf(autoSelect, topOnNext, hint, orderPolicy)
 
     // the app's own (仓颉, 五笔): what keys show of roots; the preset's by default even in a fresh group
     private fun keyLabels(default: KeyLabels) = Option(TableSettings.KEY_LABELS, Names(KeyLabels.entries.map { it.key }), default.key)
 
-    // each table's group, named as androidengine.cpp lists them
+    // each table's group, named as androidengine.cpp lists them; 笔画's too, 调频 on at first
     private val tables: Map<String, Group> = InputMethodCatalog.TABLES.mapValues { (_, method) ->
         val options = method.keyLabels?.let { tableOptions + keyLabels(it) } ?: tableOptions
         Group(method.group, options, mapOf(TableSettings.HINT to flag(method.hint)))
-    }
+    } + (InputMethodCatalog.STROKE to Group(EngineSettings.STROKE_GROUP, listOf(orderPolicy), mapOf(TableSettings.ORDER_POLICY to TableSettings.ORDER_BY_USE)))
 
     /** In order; the two `ExternalOption`s are never saved. Internal: the schema's test reads what is declared. */
     internal val entries: List<Any> = listOf(
@@ -299,7 +299,7 @@ class EngineOptions {
         InputMethodCatalog.ENGLISH -> listOf(englishSuggest, englishAutoSpace)
         // one version for both: 五笔拼音 98 is 五笔 98's table with pinyin
         InputMethodCatalog.WUBI, InputMethodCatalog.WUBI_PINYIN -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel, wubiVersion)
-        InputMethodCatalog.STROKE, in tables -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel)
+        in tables -> listOf(pageSize, prediction, spacePicks, emoji, symbols, modelLevel)
         else -> null
     }
 

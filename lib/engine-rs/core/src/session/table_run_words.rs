@@ -10,6 +10,7 @@ use crate::learn::state::MAX_SPLIT;
 use crate::text::Text;
 use crate::util::LinkedMap;
 use std::collections::BTreeSet;
+use std::ops::Range;
 
 /// Stretches waiting at most: the least lately seen goes first.
 pub const STAGED: usize = 256;
@@ -120,8 +121,8 @@ pub fn cohesive(text: &[u16], before: &[u16], after: &[u16], log_prob: impl Fn(&
 
 /// [chars] (one code point each) as the model splits their text at [ends] (offsets in the text, 0 and its length
 /// included): its words of [SHORTEST] to [LONGEST] characters, and each stretch of that many single characters with
-/// the characters beside it.
-pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
+/// the characters beside it, then its place in [chars].
+pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text, Range<usize>)> {
     let words = ranges(chars, ends);
     let side = |i: Option<usize>| i.and_then(|i| chars.get(i)).cloned().unwrap_or_default();
     let mut out = Vec::new();
@@ -131,7 +132,7 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
         if b - a > 1 {
             let part = &chars[a..b];
             if (SHORTEST..=LONGEST).contains(&(b - a)) && word_like(part) {
-                out.push((Found::Word(part.concat()), side(a.checked_sub(1)), side(Some(b))));
+                out.push((Found::Word(part.concat()), side(a.checked_sub(1)), side(Some(b)), a..b));
             }
             i += 1;
             continue;
@@ -143,7 +144,7 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
         let (a, b) = (words[i].0, words[j - 1].1);
         let part = &chars[a..b];
         if (SHORTEST..=LONGEST).contains(&(b - a)) && word_like(part) {
-            out.push((Found::Stretch(part.concat()), side(a.checked_sub(1)), side(Some(b))));
+            out.push((Found::Stretch(part.concat()), side(a.checked_sub(1)), side(Some(b)), a..b));
         }
         i = j;
     }
@@ -152,9 +153,9 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text)> {
 
 /// What 笔画's 分词 recalls of a run, split as for [found]: each stretch of single characters, its grammar's characters
 /// at either end off it (甜王 of 甜王来了), and each of the model's words with a character past the BMP, which the
-/// strokes' dictionary has not. The last [RECALLED], a run being mostly words the dictionary has.
-pub fn recalled(chars: &[Text], ends: &[usize]) -> Vec<Text> {
-    let mut out: Vec<Text> = Vec::new();
+/// strokes' dictionary has not, each with its place in [chars]. The last [RECALLED], a run being mostly words the dictionary has.
+pub fn recalled(chars: &[Text], ends: &[usize]) -> Vec<(Text, Range<usize>)> {
+    let mut out = Vec::new();
     for stretch in ranges(chars, ends).chunk_by(|x, y| x.1 - x.0 == 1 && y.1 - y.0 == 1) {
         let (mut a, mut b) = (stretch[0].0, stretch[stretch.len() - 1].1);
         if stretch[0].1 - a > 1 {
@@ -170,7 +171,7 @@ pub fn recalled(chars: &[Text], ends: &[usize]) -> Vec<Text> {
             }
         }
         if (SHORTEST..=MAX_SPLIT).contains(&(b - a)) && word_like(&chars[a..b]) {
-            out.push(chars[a..b].concat());
+            out.push((chars[a..b].concat(), a..b));
         }
     }
     out.split_off(out.len().saturating_sub(RECALLED))
@@ -204,18 +205,18 @@ mod tests {
         let run = chars("我们去张小明家吃饭");
         let ends = [0, 2, 3, 4, 5, 6, 7, 9];
         let got = found(&run, &ends);
-        let texts: Vec<_> = got.iter().map(|(f, _, _)| f.clone()).collect();
+        let texts: Vec<_> = got.iter().map(|f| f.0.clone()).collect();
         // 去张小明家 is five long; 我们 starts with 我
         assert_eq!(texts, vec![Found::Word(u16s("吃饭"))]);
         let run3 = chars("回张小明吃饭");
         let got = found(&run3, &[0, 1, 2, 3, 4, 6]);
-        assert_eq!(got[0], (Found::Stretch(u16s("回张小明")), Text::new(), u16s("吃")));
+        assert_eq!(got[0], (Found::Stretch(u16s("回张小明")), Text::new(), u16s("吃"), 0..4));
     }
 
     #[test]
     fn strokes_recall_the_stretches_less_their_grammar_and_the_words_past_the_bmp() {
         let recalls = |run: &str, ends: &[usize]| -> Vec<String> {
-            recalled(&chars(run), ends).iter().map(|t| String::from_utf16_lossy(t)).collect()
+            recalled(&chars(run), ends).iter().map(|t| String::from_utf16_lossy(&t.0)).collect()
         };
         assert_eq!(recalls("甜王来了", &[0, 1, 2, 4]), ["甜王"]);
         assert_eq!(recalls("我找甜王来了", &[0, 1, 2, 3, 4, 5, 6]), ["找甜王"]);
@@ -231,7 +232,7 @@ mod tests {
     fn a_half_word_never_comes_out_of_the_split() {
         // 结束 | 也: 束也 crosses a word's end
         let got = found(&chars("结束也"), &[0, 2, 3]);
-        assert_eq!(got, vec![(Found::Word(u16s("结束")), Text::new(), u16s("也"))]);
+        assert_eq!(got, vec![(Found::Word(u16s("结束")), Text::new(), u16s("也"), 0..2)]);
     }
 
     #[test]

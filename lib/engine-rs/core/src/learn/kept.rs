@@ -4,11 +4,13 @@
 //! What an older build's 清空学到的 takes out of the record, not knowing its rows, kept again beside it: the words the
 //! user deleted and that the tables' firsts were moved.
 
+use super::record::LearnRecord;
 use super::state::LearnState;
 use crate::platform::LogFile;
-use crate::store::replace_file;
+use crate::store::{delete_replaced, replace_file};
 use crate::text::{Text, u16s};
 use std::collections::HashSet;
+use std::io;
 use std::sync::Arc;
 
 /// Beside the record's file.
@@ -28,22 +30,34 @@ impl KeptStore {
         KeptStore { file, held: None }
     }
 
-    /// What [s], just read, has lost given back to it; a word the user's again is not.
-    pub fn give_back(&mut self, s: &mut LearnState) {
-        let Some(bytes) = self.file.as_ref().and_then(|f| f.read().ok()) else { return };
+    /// The rows [s], just read, has lost, to be written into the record again, as a rewrite reads it anew; none for a
+    /// word the user's again.
+    pub fn lost(&mut self, s: &LearnState) -> Vec<LearnRecord> {
+        let Some(bytes) = self.file.as_ref().and_then(|f| f.read().ok()) else { return Vec::new() };
         let text = String::from_utf8_lossy(&bytes);
         let mut lines = text.lines();
         if lines.next() != Some(HEADER) {
-            return;
+            return Vec::new();
         }
         let (mut moved, mut buried) = (false, HashSet::new());
         for l in lines {
             moved |= l == FIRSTS_MOVED;
             buried.extend(l.strip_prefix(BURIED).map(u16s));
         }
-        s.firsts_moved |= moved;
-        s.buried.extend(buried.iter().filter(|t| !s.mine.contains_key(*t)).cloned());
+        let mut gone: Vec<&Text> =
+            buried.iter().filter(|t| !s.buried.contains(*t) && !s.mine.contains_key(*t)).collect();
+        gone.sort();
+        let mut rows: Vec<_> = gone.into_iter().map(|t| LearnRecord::BuriedRow { text: t.clone() }).collect();
+        rows.extend((moved && !s.firsts_moved).then_some(LearnRecord::FirstsMovedRow));
         self.held = Some((moved, buried));
+        rows
+    }
+
+    /// The file gone, before a clear of everything rewrites the record; an error if it stays. [keep](Self::keep) makes it
+    /// again of what the record then has.
+    pub fn clear(&mut self) -> io::Result<()> {
+        self.held = None;
+        self.file.as_ref().map_or(Ok(()), |f| delete_replaced(&**f))
     }
 
     /// The file as [s] has it, none where [s] has nothing to keep. One not written is tried again the next time.

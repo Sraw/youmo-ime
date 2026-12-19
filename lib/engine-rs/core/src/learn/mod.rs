@@ -25,6 +25,7 @@ pub mod simplifier;
 pub mod spelled_form;
 pub mod staged;
 pub mod state;
+pub mod testing;
 
 pub use day_counts::DayCounts;
 pub use habits::{Habits, LearnTo, LogHabits, Off};

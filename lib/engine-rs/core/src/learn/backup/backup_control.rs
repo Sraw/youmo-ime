@@ -12,7 +12,7 @@ use crate::learn::LearnLog;
 use crate::learn::clock::{LearnClock, MINUTE};
 use crate::learn::control::backup_ops::{BackupOp, BackupResult};
 use crate::learn::record::{Head, LearnRecord};
-use crate::learn::state::{LearnState, OldOrder};
+use crate::learn::state::LearnState;
 use crate::text::Text;
 use std::cell::Cell;
 use std::collections::HashSet;
@@ -49,6 +49,9 @@ pub type PutListsFn<'a> = dyn Fn(&[ListedWord], &[ListedWord]) + 'a;
 pub type LogBytesFn = dyn Fn() -> io::Result<Option<Vec<u8>>> + Send + Sync;
 /// Address data or texts put in, merged (true) or as the only ones (false).
 pub type PutFn<'a, T> = dyn Fn(&T, bool) + 'a;
+/// Every table's kind, and those 0.7.3's 调频 was on for with the shortest code it sorted, as the settings restored
+/// before the learning have it (a backup's old firsts move by it): None while the user's settings are not told.
+pub type OldOrderFn<'a> = dyn Fn() -> (Vec<Text>, Option<Vec<(Text, i32)>>) + 'a;
 
 /// Restores and makes learning backups (`BackupControl`); its callbacks run on the owner's thread, only the log's
 /// read goes to the background.
@@ -71,8 +74,7 @@ pub struct BackupControl<'a> {
     voice_always: Box<dyn Fn() -> Vec<Text> + 'a>,
     /// Marked on top (true) or as the only ones (false, 退回恢复前).
     put_voice_always: Box<PutFn<'a, [Text]>>,
-    /// 0.7.3's 调频 as the settings, restored before the learning, have it: a backup's old firsts move by it.
-    old_order: Box<dyn Fn() -> OldOrder + 'a>,
+    old_order: Box<OldOrderFn<'a>>,
     /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose them.
     read: Box<dyn Fn() -> bool + 'a>,
     /// Writes again what the disk refused; whether the lists and the record are all on it.
@@ -120,7 +122,7 @@ impl<'a> BackupControl<'a> {
             put_addresses: Box::new(|_, _| {}),
             voice_always: Box::new(Vec::new),
             put_voice_always: Box::new(|_, _| {}),
-            old_order: Box::new(|| (Vec::new(), Vec::new())),
+            old_order: Box::new(|| (Vec::new(), Some(Vec::new()))),
             read: Box::new(|| true),
             saved: Box::new(|| true),
             left: Cell::new(false),
@@ -220,7 +222,7 @@ impl<'a> BackupControl<'a> {
         self
     }
 
-    pub fn old_order(mut self, get: impl Fn() -> OldOrder + 'a) -> Self {
+    pub fn old_order(mut self, get: impl Fn() -> (Vec<Text>, Option<Vec<(Text, i32)>>) + 'a) -> Self {
         self.old_order = Box::new(get);
         self
     }
@@ -363,10 +365,18 @@ impl<'a> BackupControl<'a> {
 
     // [of]: what names this backup in another try
     fn merge(&self, mut backup: Backup, since: Option<i64>, of: &str) -> io::Result<Option<BackupHead>> {
-        // a phone not moved yet moves the backup's with its own, once it knows how
-        if !backup.state.firsts_moved && self.with_state(|s| s.firsts_moved) {
-            let (tables, kept) = (self.old_order)();
-            backup.state.move_firsts(&tables, &kept);
+        // a phone not moved yet moves the backup's with its own, once it knows how; merged with one moved already, the
+        // old firsts of the other would never move
+        let (tables, kept) = (self.old_order)();
+        let (moved, theirs) = (self.with_state(|s| s.firsts_moved), backup.state.firsts_moved);
+        if kept.is_none() && moved != theirs {
+            let old = |s: &LearnState| s.has_old_firsts(&tables);
+            if old(&backup.state) || self.with_state(old) {
+                return Err(io::Error::other("the tables' old order waits for the user's settings"));
+            }
+        }
+        if moved && !theirs {
+            backup.state.move_firsts(&tables, &kept.unwrap_or_default());
         }
         // a word deleted on the phone comes back from no backup, unless the user has it again
         let gone: Vec<Text> = self.with_state(|s| {

@@ -498,6 +498,7 @@ impl From<&RsSettings> for EngineSettings {
             wubi98: s.wubi98,
             symbols: s.symbols,
             aux_code: AuxScheme::of(&s.aux_code),
+            stand_in: false,
         }
     }
 }

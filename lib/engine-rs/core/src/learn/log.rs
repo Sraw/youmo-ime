@@ -59,6 +59,8 @@ impl Default for LogOptions {
 struct Undoable {
     commit: LearnRecord,
     befores: Vec<Before>,
+    /// What a run ending learned of the words it wrote, taken back with it.
+    of_run: Vec<Undoable>,
 }
 
 #[derive(PartialEq)]
@@ -141,6 +143,13 @@ impl LearnLog {
         &mut self.staged
     }
 
+    /// Deletes the files beside the record that a clear takes, before it rewrites the record: the staged stretches, and
+    /// for [all] the words deleted, so a kill between leaves no word to come back. An error if one stays.
+    pub fn clear_beside(&mut self, all: bool) -> io::Result<()> {
+        self.staged.clear()?;
+        if all { self.kept.clear() } else { Ok(()) }
+    }
+
     /// Which writing of the record this is: changes on every rewrite and differs from any other log's.
     pub fn rewrites(&self) -> i64 {
         self.rewrites
@@ -162,7 +171,12 @@ impl LearnLog {
         {
             s.compact_soon();
         }
-        self.kept.give_back(&mut self.state);
+        for row in self.kept.lost(&self.state) {
+            // not written, kept for this run and written at the next
+            if !self.write(row.clone()) {
+                self.state.apply(&row);
+            }
+        }
         self.kept.keep(&self.state);
         self.state.take_changes();
     }
@@ -232,6 +246,15 @@ impl LearnLog {
     /// Appends and applies a commit of [rows] (and nine-key [takes]), stamped now; one too long for a record drops
     /// its level-3 rows first, then itself. None if not kept.
     pub fn record(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16]) -> Option<Commit> {
+        self.recorded(rows, takes, continued, None)
+    }
+
+    /// [record](Self::record) for a word of a run, taken back with the commit [by] that wrote its last character.
+    pub fn record_of_run(&mut self, rows: Vec<Row>, by: Option<i64>) {
+        self.recorded(rows, &[], &[], by);
+    }
+
+    fn recorded(&mut self, rows: Vec<Row>, takes: &[Take], continued: &[u16], by: Option<i64>) -> Option<Commit> {
         if rows.is_empty() {
             return None;
         }
@@ -269,7 +292,7 @@ impl LearnLog {
             a(&record, kept);
         }
         self.changed();
-        self.remember(seq, record, befores, new_day);
+        self.remember(seq, record, befores, new_day, by);
         Some(commit)
     }
 
@@ -278,8 +301,12 @@ impl LearnLog {
     }
 
     // one of the last few to take back; the first commit of a calendar day lets yesterday's records be folded
-    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool) {
-        self.undoable.insert(seq, Undoable { commit, befores });
+    fn remember(&mut self, seq: i64, commit: LearnRecord, befores: Vec<Before>, new_day: bool, by: Option<i64>) {
+        let made = Undoable { commit, befores, of_run: Vec::new() };
+        match by.filter(|by| self.undoable.contains_key(by)) {
+            Some(by) => self.undoable.entry_or(by, || unreachable!()).of_run.push(made),
+            None => drop(self.undoable.insert(seq, made)),
+        }
         while self.undoable.len() > UNDOABLE {
             let first = *self.undoable.keys().next().unwrap();
             self.undoable.remove(&first);
@@ -294,22 +321,38 @@ impl LearnLog {
 
     /// If one of the last few; whether it was.
     pub fn undo(&mut self, seq: i64) -> bool {
-        let Some(u) = self.undoable.get(&seq) else { return false };
-        let stamp = self.stamp(false);
-        let undo = LearnRecord::Undo {
-            undone_seq: seq,
-            minute: stamp.minute,
-            day: stamp.day,
-            local_day: self.state.local_day,
-            undone: Box::new(u.commit.clone()),
-            befores: u.befores.clone(),
-        };
+        let of = |u: &Undoable| (u.commit.clone(), u.befores.clone());
+        while let Some(u) = self.undoable.get(&seq) {
+            let Some(last) = u.of_run.last().map(of) else { break };
+            if !self.undone(last) {
+                return false;
+            }
+            self.undoable.entry_or(seq, || unreachable!()).of_run.pop();
+        }
+        let Some(own) = self.undoable.get(&seq).map(of) else { return false };
         // taken off the list once written: an Undo too long for a record says so, not silently nothing
-        if !self.write(undo) {
+        if !self.undone(own) {
             return false;
         }
         self.undoable.remove(&seq);
         true
+    }
+
+    fn undone(&mut self, (commit, befores): (LearnRecord, Vec<Before>)) -> bool {
+        let seq = match &commit {
+            LearnRecord::Commit(c) => c.seq,
+            LearnRecord::EnCommit(c) => c.seq,
+            _ => unreachable!("a commit"),
+        };
+        let stamp = self.stamp(false);
+        self.write(LearnRecord::Undo {
+            undone_seq: seq,
+            minute: stamp.minute,
+            day: stamp.day,
+            local_day: self.state.local_day,
+            undone: Box::new(commit),
+            befores,
+        })
     }
 
     /// [undo](Self::undo) for a commit deleted right after writing: only one in the tail (the last hour or the same
@@ -449,38 +492,21 @@ impl LearnLog {
         self.state.mine.contains_key(text)
     }
 
-    /// [make_mine](Self::make_mine) for a word of a run that ended with [last], the last commit: taken back with it.
-    pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], last: &[u16]) {
-        let Some(seq) = self.last_commit_of(last) else { return self.make_mine(text, reading) };
+    /// [make_mine](Self::make_mine) for a word of a run, taken back with the commit [by] that wrote its last character.
+    pub fn make_mine_of_run(&mut self, text: &[u16], reading: &[u16], by: Option<i64>) {
+        let Some(seq) = by.filter(|by| self.undoable.contains_key(by)) else {
+            return self.make_mine(text, reading);
+        };
         if self.made_mine(text, reading, seq) {
             let u = self.undoable.entry_or(seq, || unreachable!());
             u.befores.push(Before::OfMine { text: text.to_vec(), value: None });
         }
     }
 
-    // the last commit, if it put in [text]
-    fn last_commit_of(&self, text: &[u16]) -> Option<i64> {
-        let ours = |u: &Undoable| matches!(&u.commit, LearnRecord::Commit(c) if c.rows.first().is_some_and(|r| r.words.text == text));
-        self.undoable.keys().last().copied().filter(|s| self.undoable.get(s).is_some_and(ours))
-    }
-
-    /// [words] of a run of characters 笔画 typed one at a time that ended with [last], the last commit: gone with it.
-    pub fn run_typed(&mut self, words: Vec<Text>, last: &[u16]) {
-        let seq = self.last_commit_of(last).unwrap_or(0);
-        self.event(|minute, day| LearnRecord::RunTyped { seq, minute, day, words });
-    }
-
-    /// [text] no longer the user's word, as if never made: not buried. Not cleared with the recent: that would bring
-    /// back a word made before.
-    pub fn unmake_mine(&mut self, text: &[u16]) {
-        let Some(value) = self.state.mine.get(text).cloned() else { return };
-        let stamp = self.stamp(false);
-        self.write(LearnRecord::Absorbed {
-            minute: stamp.minute,
-            added: Vec::new(),
-            removed: vec![LearnRecord::MineRow { text: text.to_vec(), value }],
-            remembered: false,
-        });
+    /// [word] typed a character at a time in 笔画, gone with the commit [by] that wrote its last one.
+    pub fn run_typed(&mut self, word: Text, by: Option<i64>) {
+        let seq = by.filter(|by| self.undoable.contains_key(by)).unwrap_or(0);
+        self.event(|minute, day| LearnRecord::RunTyped { seq, minute, day, words: vec![word] });
     }
 
     /// A word [im]'s table remembers under [code], from today.
@@ -553,7 +579,7 @@ impl LearnLog {
         if !self.write(LearnRecord::EnCommit(commit.clone())) {
             return None;
         }
-        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day);
+        self.remember(commit.seq, LearnRecord::EnCommit(commit.clone()), Vec::new(), new_day, None);
         Some(commit)
     }
 
@@ -749,10 +775,14 @@ impl LearnLog {
             return Ok(false);
         }
         let bytes = match self.store.as_mut() {
-            Some(s) => s.replace(written)?,
-            None => Some(written),
+            Some(s) => s.replace(written),
+            None => Ok(Some(written)),
         };
-        let Some(bytes) = bytes else { return Ok(false) };
+        let Ok(Some(bytes)) = bytes else {
+            // still the record before, with what [clear_beside](Self::clear_beside) took
+            self.kept.keep(&self.state);
+            return bytes.map(|_| false);
+        };
         self.rewritten();
         self.read(&bytes, true);
         self.kept.keep(&self.state);

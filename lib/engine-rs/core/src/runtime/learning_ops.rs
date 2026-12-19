@@ -8,6 +8,7 @@
 use super::engines::Engines;
 use super::im;
 use super::keyboard::event;
+use crate::learn::backup::restore_stash;
 use crate::learn::control::LearningControl;
 use crate::learn::control::learning_control::{ALL, TakenBack};
 use crate::learn::control::learning_op::{
@@ -188,14 +189,21 @@ impl<'d> Engines<'d> {
 
     fn clear_learned(&mut self, all: bool) -> LearningResult {
         let lexicon = self.parts.lexicon.clone();
+        let files = self.parts.learner.borrow().files().filter(|_| all).cloned();
         self.cleared(|c, invalidate| {
-            if !c.clear_learned(all, invalidate)? {
+            let mut waiting = Ok(());
+            let cleared = c.clear_learned(all, &mut |minute| {
+                invalidate(minute);
+                waiting = files.as_ref().map_or(Ok(()), |f| restore_stash::drop_pending(&**f));
+            })?;
+            if !cleared {
                 return Ok(None);
             }
             // the lists only once the record is cleared: a failed clear forgets nothing
             if all {
                 lexicon.borrow_mut().clear_lists();
             }
+            waiting?;
             Ok(Some(LearningResult::Cleared(ALL)))
         })
     }

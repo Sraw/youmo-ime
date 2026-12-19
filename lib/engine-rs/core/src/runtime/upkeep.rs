@@ -105,10 +105,20 @@ impl<'d> Engines<'d> {
         if reverted {
             self.dropped_if_asked();
         }
+        self.take_waiting();
+        self
+    }
+
+    /// Learning a settings restore left taken in: at the start, and once the settings restored with it are told where it
+    /// waits for them.
+    pub(super) fn take_waiting(&mut self) {
+        let (files, on_error) = {
+            let l = self.parts.learner.borrow();
+            (l.files().cloned(), l.on_error().clone())
+        };
         if let Some(dir) = files {
             self.take_stashes(&*dir, &on_error);
         }
-        self
     }
 
     /// A backup op through the management door.
@@ -273,7 +283,7 @@ fn control<'d>(
         },
         BackupLists,
     )
-    .old_order(move || l9.borrow().old_order_or_off())
+    .old_order(move || l9.borrow().old_order())
     .voice_always(
         move || x5.borrow().voice_always().iter().map(|t| crate::text::u16s(t)).collect(),
         move |texts, merge| {

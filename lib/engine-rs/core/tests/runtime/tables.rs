@@ -6,6 +6,7 @@
 
 use crate::small::*;
 use youmo_engine::handwriting::InkReading;
+use youmo_engine::learn::control::Span;
 use youmo_engine::learn::control::backup_ops::{BackupOp, BackupResult};
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
@@ -725,11 +726,6 @@ fn the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with
 /// 山水甜王 typed a character at a time in a field that learns [first], then the field changes to one that learns
 /// [then]: whether 山水 came to be the user's, and whether 甜王 was staged.
 fn run_learned(first: bool, then: bool) -> (bool, bool) {
-    run_learned_then(first, then, false)
-}
-
-// [erased]: the run's last character deleted in its field after it ended, else another field focused
-fn run_learned_then(first: bool, then: bool, erased: bool) -> (bool, bool) {
     let disk = Disk::new();
     let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
     let mut w = World::of(data.word("甜", -6.0, "tian").word("王", -6.0, "wang").after("甜", "王", -0.5));
@@ -748,18 +744,10 @@ fn run_learned_then(first: bool, then: bool, erased: bool) -> (bool, bool) {
             };
             assert_eq!(text(&commit), word);
         }
-        if erased {
-            // the cursor moved away and back: the run ends, the field as written
-            e.context(WUBI, &Context { after: Some(Vec::new()), ..Context::of(u16s("山水甜王")) }, then);
-            e.on_event(WUBI, event::BACKSPACE, 0, then, None);
-            // deletions are settled by the next action
-            e.on_event(WUBI, event::RESET, 0, then, None);
-        } else {
-            // the next field's first key, before its context
-            e.on_event(WUBI, event::CHAR, 'w' as i32, then, None);
-            e.reset(WUBI);
-            e.context(WUBI, &Context { started: true, ..Context::of(u16s("")) }, then);
-        }
+        // the next field's first key, before its context
+        e.on_event(WUBI, event::CHAR, 'w' as i32, then, None);
+        e.reset(WUBI);
+        e.context(WUBI, &Context { started: true, ..Context::of(u16s("")) }, then);
         e.words(UserWordKind::Learned).contains(&"山水".to_string())
     });
     let staged = std::fs::read(disk.dir.join(format!("{}.staged", log::FILE))).unwrap_or_default();
@@ -774,9 +762,59 @@ fn a_run_typed_where_nothing_is_learned_is_not_learned_from_in_the_field_after()
     assert_eq!(run_learned(true, false), (true, true), "a run is learned from as it was typed");
 }
 
+/// [codes] typed one after another in one field, then the last [erased] characters of [field] deleted one at a time:
+/// whether 山水 is learned, and the uses the record has of the table's own 甜王.
+fn run_then_erased(codes: &[&str], field: &str, erased: usize) -> (bool, i32) {
+    let disk = Disk::new();
+    let data = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui").word("山水", -3.0, "shan shui");
+    let mut w = World::of(data.word("甜", -2.0, "tian").word("王", -2.0, "wang").word("甜王", -3.0, "tian wang"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水"), ("tttt", "甜"), ("gggg", "王"), ("ttgg", "甜王")]));
+    let learned = w.on(disk.files()).run(|e| {
+        e.context(WUBI, &Context { started: true, after: Some(Vec::new()), ..Context::of(u16s("")) }, true);
+        for code in codes {
+            let typed = code.chars().map(|c| e.on_event(WUBI, event::CHAR, c as i32, true, None)).last().unwrap();
+            if typed.commit.is_empty() {
+                e.on_event(WUBI, event::PICK, 0, true, None);
+            }
+        }
+        // the cursor moved away and back: the run ends if it has not
+        e.context(WUBI, &Context { after: Some(Vec::new()), ..Context::of(u16s(field)) }, true);
+        for _ in 0..erased {
+            e.on_event(WUBI, event::BACKSPACE, 0, true, None);
+        }
+        // deletions are settled by the next action
+        e.on_event(WUBI, event::RESET, 0, true, None);
+        e.words(UserWordKind::Learned).contains(&"山水".to_string())
+    });
+    let mut uses = 0;
+    disk.earlier(|l| {
+        let of = l.state().stats().iter().filter(|(k, _)| k.text == u16s("甜王"));
+        uses = of.map(|(_, s)| s.uses.sum_from(i32::MIN)).sum();
+    });
+    (learned, uses)
+}
+
 #[test]
 fn a_word_learned_from_a_run_is_taken_back_with_its_last_character() {
-    assert!(!run_learned_then(true, true, true).0);
+    const RUN: [&str; 4] = ["mmmm", "iiii", "tttt", "gggg"];
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 0), (true, 1));
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 1), (true, 0), "甜王 broken, 山水 as it was typed");
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 3), (false, 0));
+}
+
+#[test]
+fn a_word_learned_from_a_run_is_taken_back_though_a_word_of_the_table_is_before_it() {
+    const RUN: [&str; 4] = ["tttt", "gggg", "mmmm", "iiii"];
+    assert_eq!(run_then_erased(&RUN, "甜王山水", 0), (true, 1));
+    assert_eq!(run_then_erased(&RUN, "甜王山水", 1), (false, 1));
+    assert_eq!(run_then_erased(&RUN, "甜王山水", 3), (false, 0));
+}
+
+#[test]
+fn a_word_learned_from_a_run_a_word_ended_is_taken_back() {
+    const RUN: [&str; 3] = ["mmmm", "iiii", "ttgg"];
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 0), (true, 1));
+    assert_eq!(run_then_erased(&RUN, "山水甜王", 3), (false, 0));
 }
 
 /// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
@@ -835,6 +873,27 @@ fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
         e.keys(WUBI, "iiii");
         e.reset(WUBI);
         assert!(!e.words(UserWordKind::Learned).contains(&"山水".to_string()));
+    });
+}
+
+#[test]
+fn what_0_7_3_cleared_away_is_in_the_record_again_through_a_clear_of_the_recent_and_without_the_file_beside_it() {
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.forget(&u16s("山水"));
+        l.move_firsts(&(Vec::new(), Vec::new()));
+    });
+    cleared_by_073(&disk);
+    World::new().on(disk.files()).run(|e| {
+        e.keys(PINYIN, "ni");
+        e.pick(PINYIN, "你");
+        let r = e.apply(None, &LearningOp::ClearRecent(Span::TenMinutes));
+        assert!(matches!(r, LearningResult::Cleared(_)), "{r:?}");
+    });
+    std::fs::remove_file(disk.dir.join(format!("{}.kept", log::FILE))).unwrap();
+    disk.earlier(|l| {
+        assert!(l.state().buried.contains(&u16s("山水")));
+        assert!(l.state().firsts_moved);
     });
 }
 

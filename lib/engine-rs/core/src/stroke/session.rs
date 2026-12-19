@@ -115,6 +115,8 @@ pub struct StrokeSession<'d> {
     split: Text,
     // the characters typed one at a time: their words are 分词's to recall
     run: TableRun,
+    // the commit this action's text was learned as
+    written_by: Option<i64>,
     // when the 联想 shown came, and whether a space just took one: 空格上屏联想词 as a table has it
     predictions_at: i64,
     space_picked: bool,
@@ -138,6 +140,7 @@ impl<'d> StrokeSession<'d> {
             journal: FieldJournal::default(),
             split: Text::new(),
             run: TableRun::default(),
+            written_by: None,
             predictions_at: 0,
             space_picked: false,
             own: RefCell::new(OwnWords::default()),
@@ -436,6 +439,7 @@ impl<'d> StrokeSession<'d> {
         let commit = self.learn(&item.text, (!item.partial).then_some(&typed[..]), how, &first, word.as_deref());
         let entry = self.entry_of(&item.text);
         let learning = self.learning;
+        self.written_by = commit.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &item.text, commit, learning, None));
         self.predictions.wrote(&item.text, entry, learning);
         // a character of the first part, its rest left typed; none left (p' and its 人): a pick as any other
@@ -499,7 +503,7 @@ impl<'d> StrokeSession<'d> {
         if split && !s.commit.is_empty() {
             self.run.end();
         } else {
-            self.run.followed(action, s, verified, self.composing());
+            self.run.followed(action, s, verified, self.composing(), self.written_by);
         }
         self.learn_run();
     }
@@ -517,15 +521,14 @@ impl<'d> StrokeSession<'d> {
             return;
         }
         let user = self.model();
-        let words: Vec<Text> = table_run_words::recalled(&run, &self.p.words.boundaries(&run.concat()))
-            .iter()
-            .map(|w| (self.p.simplify)(w))
-            .filter(|w| !h.buried(w) && !user.is_some_and(|u| u.has_text(w) || u.blocks_text(w)))
-            .collect();
-        if let Some(last) = run.last().filter(|_| !words.is_empty()) {
-            h.run_typed(words, last);
-            self.sync();
+        let chars: Vec<Text> = run.iter().map(|c| c.0.clone()).collect();
+        for (word, at) in table_run_words::recalled(&chars, &self.p.words.boundaries(&chars.concat())) {
+            let word = (self.p.simplify)(&word);
+            if !h.buried(&word) && !user.is_some_and(|u| u.has_text(&word) || u.blocks_text(&word)) {
+                h.run_typed(word, run[at].iter().rev().find_map(|c| c.1));
+            }
         }
+        self.sync();
     }
 
     // `Predictions.pick`, the record reaching the user's model before the next 联想 reads it
@@ -560,6 +563,7 @@ impl<'d> StrokeSession<'d> {
         self.predicting(|pr, p| pr.predict(p));
         let picked = self.predictions.picked.clone();
         let learning = self.learning;
+        self.written_by = picked.as_ref().map(|c| c.seq);
         self.record(|j, r| j.committed(r, &text, picked, learning, None));
         self.pager.reset();
         self.snapshot(text, true)
@@ -795,6 +799,7 @@ fn predictor<'a, 'd>(
 impl Session for StrokeSession<'_> {
     fn apply(&mut self, action: &Action) -> Snapshot {
         self.sync();
+        self.written_by = None;
         let was = self.offered_texts();
         let verified = self.journal.journal.verified();
         let split = !self.split.is_empty() || self.pattern.contains(&StrokeKeys::SEPARATOR);
