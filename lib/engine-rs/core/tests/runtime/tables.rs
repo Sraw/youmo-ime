@@ -6,6 +6,7 @@
 
 use crate::small::*;
 use youmo_engine::handwriting::InkReading;
+use youmo_engine::learn::control::Span;
 use youmo_engine::learn::control::backup_ops::{BackupOp, BackupResult};
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, OnCandidate, WordKind,
@@ -833,6 +834,27 @@ fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
         e.keys(WUBI, "iiii");
         e.reset(WUBI);
         assert!(!e.words(UserWordKind::Learned).contains(&"山水".to_string()));
+    });
+}
+
+#[test]
+fn what_0_7_3_cleared_away_is_in_the_record_again_through_a_clear_of_the_recent_and_without_the_file_beside_it() {
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.forget(&u16s("山水"));
+        l.move_firsts(&(Vec::new(), Vec::new()));
+    });
+    cleared_by_073(&disk);
+    World::new().on(disk.files()).run(|e| {
+        e.keys(PINYIN, "ni");
+        e.pick(PINYIN, "你");
+        let r = e.apply(None, &LearningOp::ClearRecent(Span::TenMinutes));
+        assert!(matches!(r, LearningResult::Cleared(_)), "{r:?}");
+    });
+    std::fs::remove_file(disk.dir.join(format!("{}.kept", log::FILE))).unwrap();
+    disk.earlier(|l| {
+        assert!(l.state().buried.contains(&u16s("山水")));
+        assert!(l.state().firsts_moved);
     });
 }
 

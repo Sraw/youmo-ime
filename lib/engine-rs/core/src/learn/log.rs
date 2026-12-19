@@ -164,7 +164,12 @@ impl LearnLog {
         {
             s.compact_soon();
         }
-        self.kept.give_back(&mut self.state);
+        for row in self.kept.lost(&self.state) {
+            // not written, kept for this run and written at the next
+            if !self.write(row.clone()) {
+                self.state.apply(&row);
+            }
+        }
         self.kept.keep(&self.state);
         self.state.take_changes();
     }
