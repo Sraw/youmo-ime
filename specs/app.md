@@ -29,7 +29,9 @@ autofill (shown, it takes the right's pinned buttons' room but the end one's, `I
 shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, `IdleUiPolicy.offersNumberRow`:
 a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
 sideways, and goes as the row is swiped right, `NumberRow.checkGesture`; till 0.7.0 the row stood over the toolbar there by default); the sum is read off the field when what the service commits
-ends with `=`, worked out by `Calculation` in ime-core, and dropped as the cursor leaves the `=`) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
+ends with a digit, `)`, `%` or `=` (`Calculation.mayEnd` in ime-core) or at the cursor report after a Backspace, worked out by the board crate's `calculation` (with no `=` typed,
+nothing that may be a date, a phone number, a range, a size or an id; the text after the cursor read only for a sum found, none where it goes on with it), shown as 「6」 (`CalculationUi.resultView`, replacing the sum) beside 「3+3=6」
+(`writtenView`, appended), and dropped as the cursor leaves the sum's end) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
 `RustExpandButton`; with 联想's words, `HostEvent.Candidates.predicting` from the engine's list's
 `CandidateList.predicting`, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
 `FcitxInputMethodService.dropPredictions` → `HostCore.dropPredictions`, `EngineEvent.DROP_PREDICTIONS` while the list

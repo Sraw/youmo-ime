@@ -234,7 +234,7 @@ fn word_hint(lines: &[&str]) -> Vec<String> {
 
 fn calculation(lines: &[&str]) -> Vec<String> {
     fields(lines, |f| {
-        let worked = calculation::of(&utf16(f[0]), f[1] == "1");
+        let worked = calculation::of(&utf16(f[0]), f[1] == "1", None);
         let sum = worked.as_ref().map(|w| String::from_utf16(&w.sum).unwrap());
         said![or_null(worked.map(|w| w.result)), or_null(sum)]
     })
@@ -246,7 +246,8 @@ fn calculation_offer(lines: &[&str]) -> Vec<String> {
             let text = utf16(f[2]);
             Some(text[text.len().saturating_sub(n)..].to_vec())
         };
-        let read = calculation::read(f[0].starts_with('1'), f[0].ends_with('1'), f[1].parse().unwrap(), before);
+        let read =
+            calculation::read(f[0].starts_with('1'), f[0].ends_with('1'), f[1].parse().unwrap(), before, || None);
         let mut offer = CalculationOffer::new(read.clone().unwrap_or_else(three), 5);
         let keeps = f[3].split(',').map(|at| {
             let (start, end) = at.split_once(' ').unwrap();

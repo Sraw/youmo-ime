@@ -541,9 +541,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** Shown on the shared page: Return sends in a chat whose Return types a new line (RustEditing.returnSends). */
         val enterSends = bool(ENTER_SENDS, false)
 
-        /** Shown on the shared page too: a sum is typed in any input method. */
-        val calculationReplacesSum = bool(CALCULATION_REPLACES_SUM, false)
-
         /** Shown on the shared page: what a second tap of the space soon after the first types in Chinese ([DoubleSpaceText]). */
         val doubleSpace = stringLike(DOUBLE_SPACE, ManagedPreference.enumCodec<DoubleSpaceText>(), DoubleSpaceText.Off)
 
@@ -942,7 +939,8 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         // the key views (the scene's keys always take their touches so), and 扩大按键触摸区 (the engine always
         // gives a key its cell to the edge); voice_polish, the voice's 整理 switch, gone with it always on; and
         // last_candidate_reading, the 注音 style 0.6.0's handwriting pad's 注 key turned back on, gone with the pad;
-        // a stored one, of any type, read by nothing
+        // calculation_replaces_sum, gone with the bar offering both of a sum's results; a stored one, of any type, read
+        // by nothing
         val stale = RETIRED.filter(sharedPreferences::contains)
         if (stale.isNotEmpty()) sharedPreferences.edit { stale.forEach(::remove) }
         migrateSwipe()
@@ -1168,6 +1166,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         private val RETIRED = listOf(
             ENGLISH_ON_NINE_KEYS, "canvas_keyboard", "vivo_keypress_workaround", "expand_keypress_area", "voice_polish", "last_candidate_reading",
             "rust_engine", "rust_engine_off_by_panics", "stroke_page_hint_shown", "swipe_guard_hint_shown",
+            "calculation_replaces_sum",
         )
 
         // 0.5's swipe setting, and 0.5.1's that took its place
@@ -1221,7 +1220,6 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
 
         const val AUTO_PAIRS = "auto_pairs"
         const val ENTER_SENDS = "enter_sends"
-        const val CALCULATION_REPLACES_SUM = "calculation_replaces_sum"
         const val DOUBLE_SPACE = "double_space"
         const val HANDWRITING_PAUSE = "handwriting_pause"
 

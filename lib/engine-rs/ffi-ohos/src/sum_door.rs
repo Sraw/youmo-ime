@@ -1,5 +1,6 @@
-//! 计算结果 for ArkTS: the sum just written before the cursor worked out (the board crate's `calculation`), offered on the
-//! idle bar till the cursor moves (`IdleBar`'s), and put in when tapped, as Android's `KawaiiBarComponent`.
+//! 计算结果 for ArkTS: the sum just written before the cursor worked out, its `=` typed or not (the board crate's
+//! `calculation`), offered on the idle bar till the cursor moves (`IdleBar`'s), and put in when tapped, as Android's
+//! `KawaiiBarComponent`: 「6」 in the sum's place, 「3+3=6」 after it.
 use crate::toolbar::BarFold;
 use napi_derive_ohos::napi;
 use youmo_board::calculation;
@@ -23,13 +24,15 @@ pub struct SumTaken {
 
 #[napi]
 impl BarFold {
-    /// After a write ending in `=`: [before] (read for [SUM_READ] units) with a sum at its end offers its result while
-    /// the cursor stays at [at]; the result, none where there is none.
+    /// After a write ending in a digit, `)`, `%` or `=`: [before] (read for [SUM_READ] units) with a sum at its end
+    /// offers its result while the cursor stays at [at]; the result, none where there is none or [after], the text past
+    /// the cursor, goes on with it (`10*2|5`).
     #[napi(catch_unwind)]
-    pub fn offer_sum(&mut self, before: String, at: i32) -> Option<String> {
+    pub fn offer_sum(&mut self, before: String, after: Option<String>, at: i32) -> Option<String> {
         let units: Vec<u16> = before.encode_utf16().collect();
         // at least: the system may count a read in characters, a long one then more units
-        let worked = calculation::of(&units, units.len() >= SUM_READ as usize)?;
+        let worked =
+            calculation::of(&units, units.len() >= SUM_READ as usize, after.and_then(|a| a.encode_utf16().next()))?;
         let result = worked.result.clone();
         self.0.offer(worked, at);
         Some(result)
@@ -41,6 +44,14 @@ impl BarFold {
         (self.0.shown() == Display::Calculation)
             .then(|| self.0.calculation().map(|c| c.worked.result.clone()))
             .flatten()
+    }
+
+    /// The sum as written with the result after it, `3+3=6`, none where the bar shows no sum.
+    #[napi(catch_unwind)]
+    pub fn sum_written(&self) -> Option<String> {
+        self.sum_shown()?;
+        let worked = &self.0.calculation()?.worked;
+        Some(String::from_utf16_lossy(&worked.sum) + &worked.appended())
     }
 
     /// The sum's length in UTF-16 units, for the read before a tap; 0 with none.
@@ -55,15 +66,16 @@ impl BarFold {
         self.0.cursor_moved(start, end)
     }
 
-    /// Tapped, [before] the text before the cursor as long as the sum (none where not read): what to put in, none where the
-    /// sum is no longer there; the offer goes either way.
+    /// 「6」 ([replaces]) or 「3+3=6」 tapped, [before] the text before the cursor as long as the sum (none where not
+    /// read): what to put in, none where the sum is no longer there; the offer goes either way.
     #[napi(catch_unwind)]
     pub fn take_sum(&mut self, before: Option<String>, replaces: bool) -> Option<SumTaken> {
         let units: Option<Vec<u16>> = before.map(|b| b.encode_utf16().collect());
         let offer = self.0.calculation()?;
+        let worked = &offer.worked;
         let taken = offer.still_there(units.as_deref()).then(|| SumTaken {
-            text: offer.worked.result.clone(),
-            replacing: if replaces { String::from_utf16_lossy(&offer.worked.sum) } else { String::new() },
+            text: if replaces { worked.result.clone() } else { worked.appended() },
+            replacing: if replaces { String::from_utf16_lossy(&worked.sum) } else { String::new() },
         });
         self.0.drop_calculation();
         taken

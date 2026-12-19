@@ -126,14 +126,38 @@ class KeyboardFieldsUatTest {
     @Test
     @Uat("TB-26")
     fun theResultReplacesTheWholeSum() {
-        prefs.set(AppPrefs.getInstance().keyboard.calculationReplacesSum, true)
         val h = english()
         h.field.setText("1+2*2")
         h.field.setSelection(5)
         h.idle()
         // English passes keys on as they are
         h.emit(HostEvent.Commit("=", -1))
-        h.tap(h.button("= 5"))
+        h.tap(h.button("5"))
         assertEquals("5", h.field.text.toString())
+        h.field.setText("价格 1+2*")
+        h.field.setSelection(7)
+        h.idle()
+        h.emit(HostEvent.Commit("2", -1))
+        h.tap(h.button("5"))
+        assertEquals("价格 5", h.field.text.toString())
+    }
+
+    // after Chinese punctuation a sum is offered as after 。; with the cursor mid-number, the sum before it is not the one written
+    @Test
+    @Uat("TB-98")
+    fun aSumAfterAChineseCommaButNotMidNumber() {
+        val h = english()
+        h.field.setText("好的，3+")
+        h.field.setSelection(5)
+        h.idle()
+        h.emit(HostEvent.Commit("3", -1))
+        h.tap(h.button("3+3=6"))
+        assertEquals("好的，3+3=6", h.field.text.toString())
+        h.field.setText("10*5")
+        h.field.setSelection(3)
+        h.idle()
+        h.emit(HostEvent.Commit("2", -1))
+        assertEquals("10*25", h.field.text.toString())
+        assertTrue("10*2 is not the sum", KeyboardHarness.all(h.inputView).none { h.shown(it) && it is TextView && it.text.contains('=') })
     }
 }

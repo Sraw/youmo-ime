@@ -309,8 +309,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   emojiTone: number = 0;
   sound: string = FOLLOWING_SYSTEM;
   glide: boolean = false;
-  // 点算式结果时替换整个算式 (Android's calculation_replaces_sum)
-  sumReplaced: boolean = false;
   // 网址/邮箱后缀's lists as stored, a line each; undefined for the default ones
   addressEmail: string | undefined = undefined;
   addressUrl: string | undefined = undefined;
@@ -529,7 +527,6 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.handwritingRestored = time(app, HANDWRITING_RESTORED);
     s.handwriting = [true, false].find((on: boolean) => ime(HANDWRITING_OPEN, '') === s.handwritingKept(on)) ??
       app(HANDWRITING_OPEN, false) === true;
-    s.sumReplaced = app('calculation_replaces_sum', false) === true;
     const email = app('address_email_suffixes', 0);
     const url = app('address_url_suffixes', 0);
     s.addressEmail = typeof email === 'string' ? email : undefined;

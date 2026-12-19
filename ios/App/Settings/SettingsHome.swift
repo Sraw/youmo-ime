@@ -88,7 +88,6 @@ enum SettingTexts {
             SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔",
                         look: .plain(names: [("Head", "首字笔顺"), ("PerChar", "逐字（每字一笔）")])),
             SettingItem(id: "auto_pairs", title: "括号和引号成对输入，光标停在中间"),
-            SettingItem(id: "calculation_replaces_sum", title: "点算式结果时替换整个算式"),
             SettingItem(id: "addresses", title: "网址和邮箱", summary: "网址框、邮箱框里候选栏给的建议",
                         look: .link { AnyView(AddressesView()) }),
         ]

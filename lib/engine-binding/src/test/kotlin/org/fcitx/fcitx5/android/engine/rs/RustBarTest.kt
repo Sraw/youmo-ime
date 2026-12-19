@@ -159,7 +159,7 @@ class RustBarTest {
             now += random.nextInt(40_000)
             val on = one()
             val (a, b) = random.nextInt(4) to random.nextInt(4)
-            val worked = Calculation.Worked("$a", "$b=")
+            val worked = Calculation.Worked("$a", "$b=", "$a")
             val told = when (random.nextInt(13)) {
                 0, 1 -> rust.decide(on)
                 2 -> rust.menuTapped(now)
@@ -204,7 +204,7 @@ class RustBarTest {
         val sum = List(random.nextInt(0, 9)) { SUM.random(random) }.joinToString("") + "="
         val (sensitive, notText) = (random.nextInt(9) == 0) to (random.nextInt(9) == 0)
         val chars = if (random.nextInt(4) == 0) sum.length else 64
-        t += RustBarRules.calculation(sensitive, notText, chars) { sum }
+        t += RustBarRules.calculation(sensitive, notText, chars, { sum }) { "" }
     }
 
     @Test

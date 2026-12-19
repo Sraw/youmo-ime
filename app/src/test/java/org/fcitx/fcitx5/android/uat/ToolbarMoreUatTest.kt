@@ -158,7 +158,7 @@ class ToolbarMoreUatTest {
         h.idle()
         h.emit(HostEvent.Commit("=", -1))
         h.relayout()
-        val sum = "= 1.21932631"
+        val sum = "123456789*987654321=1.21932631"
         h.waitFor("the sum offered") { h.relayout(); KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.startsWith(sum) } }
         assertInMiddle("the sum", sum)
         assertEquals(cells, ToolbarSpacingUatTest.barCells(h))

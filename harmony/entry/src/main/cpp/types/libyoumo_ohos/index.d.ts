@@ -2343,17 +2343,20 @@ export class BarFold {
   swiped(now?: number): boolean;
   // a password field is told as any: its toolbar opens only for a number row's button, which this keyboard has not
   fieldStarted(): void;
-  /** After a write ending in =: before (read for sumRead() units) with a sum at its end offers its result while the
-   *  cursor stays at at; the result, null where there is none. */
-  offerSum(before: string, at: number): string | null;
+  /** After a write ending in a digit, ), % or =: before (read for sumRead() units) with a sum at its end, its = typed
+   *  or not, offers its result while the cursor stays at at; the result, null where there is none or after, the text
+   *  past the cursor, goes on with it (10*2|5). */
+  offerSum(before: string, after: string | undefined | null, at: number): string | null;
   /** The result the bar shows now, null where it shows no sum. */
   sumShown(): string | null;
+  /** The sum as written with the result after it, 3+3=6, null where the bar shows no sum. */
+  sumWritten(): string | null;
   /** The sum's length in UTF-16 units, for the read before a tap; 0 with none. */
   sumLength(): number;
   /** The field told its cursor: whether the sum went with it. */
   sumCursor(start: number, end: number): boolean;
-  /** Tapped, before the text before the cursor as long as the sum (null where not read): what to put in, null where
-   *  the sum is no longer there; the offer goes either way. */
+  /** 6 (replaces) or 3+3=6 tapped, before the text before the cursor as long as the sum (null where not read): what to
+   *  put in, null where the sum is no longer there; the offer goes either way. */
   takeSum(before: string | null, replaces: boolean): SumTaken | null;
   /** No sum offered any more; false where none was. */
   dropSum(): boolean;

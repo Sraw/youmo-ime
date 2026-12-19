@@ -181,7 +181,7 @@ final class KeyboardPanels {
     /// [edits] written to the field of [proxy].
     func wrote(_ edits: [FieldEdit], in proxy: UITextDocumentProxy) {
         offers.before = { [weak proxy] in proxy?.documentContextBeforeInput }
-        offers.wrote(edits, before: proxy.documentContextBeforeInput, password: keys.touches.password)
+        offers.wrote(edits, before: proxy.documentContextBeforeInput, after: proxy.documentContextAfterInput, password: keys.touches.password)
         update()
     }
 

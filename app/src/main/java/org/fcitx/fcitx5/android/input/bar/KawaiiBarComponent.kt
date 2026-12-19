@@ -158,7 +158,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val clipboardSuggestion = prefs.clipboard.clipboardSuggestion
     private val clipboardMaskSensitive by prefs.clipboard.clipboardMaskSensitive
     private val clipboardMoveUsedFirst by prefs.clipboard.clipboardMoveUsedFirst
-    private val calculationReplacesSum by prefs.keyboard.calculationReplacesSum
 
     private var clipboardTimeoutJob: Job? = null
 
@@ -315,17 +314,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                     true
                 }
             }
-            calculationUi.suggestionView.setOnClickListener {
-                // the `=` deleted before its report, or a move no report told apart from a late one: the result would land wrongly
-                idle.calculation?.takeIf {
-                    service.currentInputConnection?.getTextBeforeCursor(it.sum.length, 0)?.toString() == it.sum
-                }?.let {
-                    // replacing what is still there before the cursor: the editor may have moved on
-                    if (calculationReplacesSum) service.commitOverEngine(it.result, replacing = it.sum)
-                    else service.commitOverEngine(it.result)
-                }
-                dropCalculation()
-            }
+            calculationUi.resultView.setOnClickListener { takeCalculation(replaces = true) }
+            calculationUi.writtenView.setOnClickListener { takeCalculation(replaces = false) }
             // back to a password's toolbar
             numberRowCollapsed = { askNumberRow(false) }
         }
@@ -732,8 +722,19 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     fun offerCalculation(worked: Calculation.Worked, at: Int) {
         idle.offer(worked, at)
-        idleUi.calculationUi.text.text = "= ${worked.result}"
+        idleUi.calculationUi.show(worked)
         evalIdleUiState()
+    }
+
+    private fun takeCalculation(replaces: Boolean) {
+        // the sum's end deleted before its report, or a move no report told apart from a late one: it would land wrongly
+        idle.calculation?.takeIf {
+            service.currentInputConnection?.getTextBeforeCursor(it.sum.length, 0)?.toString() == it.sum
+        }?.let {
+            // replacing what is still there before the cursor: the editor may have moved on
+            if (replaces) service.commitOverEngine(it.result, replacing = it.sum) else service.commitOverEngine(it.appended)
+        }
+        dropCalculation()
     }
 
     private fun dropCalculation() {
