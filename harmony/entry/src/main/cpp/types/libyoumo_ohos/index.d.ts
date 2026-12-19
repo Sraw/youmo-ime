@@ -1281,8 +1281,8 @@ export interface NoticeRoom {
   lines: number;
   least: number;
 }
-// line: px of a line of the notice's words as drawn
-export const noticeRoom: (density: number, above: number, code: boolean, line: number) => NoticeRoom;
+// line: px of a line of the notice's words as drawn; codeDp: the code strip's height, 0 with none
+export const noticeRoom: (density: number, above: number, codeDp: number, line: number) => NoticeRoom;
 /** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
  *  not shown, no room there. */
 export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;

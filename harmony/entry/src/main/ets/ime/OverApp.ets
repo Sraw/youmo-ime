@@ -215,8 +215,11 @@ export struct OverApp {
   }
 
   private noticeRoom(): NoticeRoom {
-    return noticeRoom(this.room.density, this.room.above - this.room.code, this.room.code === 0 && this.code().length > 0 && !this.label(),
-      this.lineHigh());
+    // over the row as drawn: grown while edited, it reaches higher than the room the keyboard gave it
+    const px = this.room.density;
+    const strip = this.room.code === 0 && this.code().length > 0 && !this.label();
+    const above = this.room.code > 0 ? this.room.above - Math.max(this.room.code, Math.round(this.rowHeight() * px)) : this.room.above;
+    return noticeRoom(px, above, strip ? this.rowHeight() : 0, this.lineHigh());
   }
 
   // px of a line of the notice's words, as the system's font draws them up to MOST_SCALE
