@@ -499,8 +499,6 @@ fn on_luan17_a_phrase_key_is_typed_by_the_keys_labelled_with_it() {
         ] {
             assert_eq!(w.offered(SHUANGPIN, keys)[at], text, "{keys}");
         }
-        w.reset(SHUANGPIN);
-        assert!(w.keys(SHUANGPIN, "dz").syllables.is_empty());
     });
     // elsewhere 自然码's v types zh, yet a phrase key is the letters typed
     run(&Files::default(), phrases_on("Ziranma", "zd,1=字典\n"), |w| {

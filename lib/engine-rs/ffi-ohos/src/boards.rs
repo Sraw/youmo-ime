@@ -1,5 +1,6 @@
 //! The letter keyboards past the full one (`board`'s `letter_board`) as HarmonyOS asks for them: which is shown, and what
 //! a key of it sends. Plain Rust, so the host's tests run it ([boards_door](crate::boards_door) exports it).
+use youmo_board::code_row;
 use youmo_board::im_keyboards::{self, Chosen, ImKeyboard, Layout, Shown};
 use youmo_board::letter_board::{Face, LetterBoard, Now, Sent};
 use youmo_engine::pinyin::NineKeyLetters;
@@ -51,10 +52,19 @@ pub fn shown(im: &str, chosen: [&str; 3], scheme: &str, password: bool) -> Strin
     format!("{layout:?}")
 }
 
+fn layout_named(shown: &str) -> Layout {
+    Layout::ALL.into_iter().find(|l| format!("{l:?}") == shown).unwrap_or(Layout::Text)
+}
+
 /// The code row's dp in the keyboard (编码行 嵌在键盘里) over the keyboard [shown] (its `Layout`'s name, as [shown]'s).
 pub fn code_strip_dp(shown: &str) -> i32 {
-    let layout = Layout::ALL.into_iter().find(|l| format!("{l:?}") == shown).unwrap_or(Layout::Text);
-    youmo_board::code_row::keyboard_dp(layout, false)
+    code_row::keyboard_dp(layout_named(shown), false)
+}
+
+/// The strip's dp over the app where the syllables are beside the code over [shown], 0 where they are not.
+pub fn syllable_strip_dp(shown: &str) -> i32 {
+    let layout = layout_named(shown);
+    if code_row::holds_syllables(layout) { code_row::strip_dp(layout) } else { 0 }
 }
 
 /// The keyboards [im] may choose from, as the settings store them.

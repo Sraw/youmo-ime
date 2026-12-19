@@ -159,9 +159,10 @@ impl KeyboardPair {
         let char = event == event::CHAR;
         let keyed = if char { self.keyed_of(arg, own) } else { None };
         let syllable = char && keyed.is_none() && (0..=0xFFFF).contains(&arg) && SYLLABLES.has(arg);
-        // a syllable from a stale strip: nothing to take or commit
-        if syllable && !self.keyed_active() {
-            let shown = if self.full_made { b.showing(self.name).cloned() } else { None };
+        let full = || if self.full_made { b.showing(self.name) } else { None };
+        // a syllable from a stale strip: nothing to take or commit; 乱序17's full keys have a strip of their own
+        if syllable && !self.keyed_active() && full().is_none_or(|s| s.syllables.is_empty()) {
+            let shown = full().cloned();
             let s = shown.unwrap_or_else(nothing);
             return Snapshot { commit: Text::new(), delete_before: 0, handled: true, ..s };
         }

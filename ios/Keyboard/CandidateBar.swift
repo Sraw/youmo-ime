@@ -114,6 +114,8 @@ final class CandidateBar: UIView {
     #endif
 
     private let preedit = CodeLabel()
+    /// Beside the code: what the first keys not taken may be read as.
+    let syllables = SyllableStrip()
     /// A tap or a hold on the code: the code point the cursor goes before.
     var codeTapped: ((UInt32) -> Void)?
     /// The code row grown for editing, or back.
@@ -126,7 +128,8 @@ final class CandidateBar: UIView {
     private var grown = false, touched = false, holding = false
     private var heldAt: UInt32?
     private var heldX: CGFloat = 0
-    private lazy var preeditHeight = preedit.heightAnchor.constraint(equalToConstant: 15)
+    private let codeLine = UIStackView()
+    private lazy var preeditHeight = codeLine.heightAnchor.constraint(equalToConstant: 15)
     /// 候选字号, 候选词注音 and 首选词加底色.
     var style = SizeStyle() {
         didSet { if style != oldValue { show(shown) } }
@@ -264,7 +267,11 @@ final class CandidateBar: UIView {
         // 形 where × stands: 联想 has nothing typed to give a code to
         [petLead, toneMark, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
         line.spacing = 4
-        let rows = UIStackView(arrangedSubviews: [preedit, line])
+        // the code gives way, not the syllables
+        preedit.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
+        preedit.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        [preedit, syllables].forEach(codeLine.addArrangedSubview)
+        let rows = UIStackView(arrangedSubviews: [codeLine, line])
         rows.axis = .vertical
         // ⌄ is the last, so it stays where it is as the others come and go
         content.addArrangedSubview(rows)
@@ -276,13 +283,14 @@ final class CandidateBar: UIView {
         addSubview(notices)
         NSLayoutConstraint.activate([
             notices.leadingAnchor.constraint(equalTo: preedit.leadingAnchor, constant: 6),
-            notices.trailingAnchor.constraint(lessThanOrEqualTo: preedit.trailingAnchor),
+            notices.trailingAnchor.constraint(lessThanOrEqualTo: codeLine.trailingAnchor),
             notices.centerYAnchor.constraint(equalTo: preedit.centerYAnchor),
             all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 4),
             all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -4),
             all.topAnchor.constraint(equalTo: topAnchor),
             all.bottomAnchor.constraint(equalTo: bottomAnchor),
             preeditHeight,
+            syllables.widthAnchor.constraint(lessThanOrEqualTo: codeLine.widthAnchor, multiplier: SyllableStrip.mostShare),
             list.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             list.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             list.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
@@ -302,6 +310,8 @@ final class CandidateBar: UIView {
         layer.insertSublayer(ground, at: 0)
         setNeedsLayout()
         preedit.textColor = color("candidateComment") ?? .secondaryLabel
+        syllables.color = color("candidateComment") ?? .secondaryLabel
+        syllables.pressed = color("keyPressHighlight") ?? .systemGray4
         switchKey.tintColor = color("candidateText") ?? tintColor
         for b in [previousPage, nextPage] { b.setTitleColor(color("candidateText") ?? tintColor, for: .normal) }
         for b in [dropKey, expandKey] { b.tintColor = color("candidateText") ?? tintColor }
@@ -325,6 +335,7 @@ final class CandidateBar: UIView {
         notices.arrangedSubviews.forEach { $0.removeFromSuperview() }
         notices.isHidden = notice == nil
         preedit.alpha = notice == nil ? 1 : 0
+        syllables.alpha = notice == nil ? 1 : 0
         guard let notice else { return }
         let said = UILabel()
         said.text = notice.text

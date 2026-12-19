@@ -116,11 +116,17 @@ impl NineKeys {
         data: &PinyinData,
     ) {
         // a letter taken off the bar is a fixed letter as 连按's is, but done with
-        let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i]) && !pressed.column(i)) else {
+        let free = |i: usize| !pressed.column(i) && pressed.pinned(i).is_none();
+        let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i]) && free(i)) else {
             return self.show(Vec::new(), -1, Vec::new());
         };
         // an initial taken that binds this key as its final (grouped 双拼): its syllables from the initial on
-        let at = bound_from(input, from, key, graph).unwrap_or(key);
+        let pinned = || {
+            let initial =
+                |at: &usize| pressed.pinned(*at).is_some_and(|r| r.length == 1) && binds(graph, from, *at, key);
+            key.checked_sub(1).filter(|&at| at >= from).filter(initial)
+        };
+        let at = if keyed.pins() { pinned() } else { bound_from(input, from, key, graph) }.unwrap_or(key);
         let first = self.best.get(&at).copied().unwrap_or(-1);
         let found = syllables_at(graph, from, at);
         let mut bars: HashMap<usize, HashMap<Text, i32>> = HashMap::new();
@@ -130,7 +136,7 @@ impl NineKeys {
             let b = bars.entry(len).or_insert_with(|| bar(&pressed.keys(at, at + len, &none)));
             taken.insert(s, b.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0));
         }
-        let taps = pressed.taps(at, input.len());
+        let taps = if keyed.pins() { None } else { pressed.taps(at, input.len()) };
         let objections: HashMap<i32, bool> = match &taps {
             None => HashMap::new(),
             Some(t) => {
@@ -217,11 +223,18 @@ impl NineKeys {
         let length_before = input.len();
         let runs = pressed.runs(at, at + was.len());
         if is_letter(&spelling) {
-            input[at] = spelling[0];
+            input[at] = keyed.letter_taken(spelling[0]);
             pressed.set_column(at, vec![spelling[0] + 32]);
             let then = input.clone();
-            self.taken.push(Taken { at, was, put: spelling.clone(), spelling, added: false, then, runs, letter: true });
+            self.taken.push(Taken { at, was, put: vec![input[at]], spelling, added: false, then, runs, letter: true });
             return Some(cursor);
+        }
+        if keyed.pins() {
+            let end = at + was.len();
+            pressed.pin(at, end, spelling.clone());
+            let then = input.clone();
+            self.taken.push(Taken { at, put: was.clone(), was, spelling, added: false, then, runs, letter: false });
+            return Some(if cursor < at { cursor } else { cursor.max(end) });
         }
         // an initial taken as a key goes on into the next, no separator (no syllable is spelt as an initial)
         let key = keyed.key_of(&spelling);
@@ -276,6 +289,11 @@ impl NineKeys {
 
     /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts.
     pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<usize> {
+        // an edit within its keys took it back already
+        let edited = |t: &Taken| t.then == *input && t.put == t.was && pressed.pinned(t.at).is_none();
+        while self.taken.last().is_some_and(edited) {
+            self.taken.pop();
+        }
         let last = self.taken.last()?;
         // the input itself, not its length: a letter typed as itself replaces the last key in place
         if last.then != *input {
@@ -361,8 +379,12 @@ fn bound_from(input: &[u16], from: usize, key: usize, graph: &SyllableGraph) -> 
     while start > from && (b'a' as u16..=b'z' as u16).contains(&input[start - 1]) {
         start -= 1;
     }
-    (start < key - 1 && graph.edges(start - from).any(|e| graph.kind(e) == Kind::Syllable && graph.to(e) > key - from))
-        .then_some(start)
+    (start < key - 1 && binds(graph, from, start, key)).then_some(start)
+}
+
+// whether [graph] reads a syllable from [start] over [key]
+fn binds(graph: &SyllableGraph, from: usize, start: usize, key: usize) -> bool {
+    graph.edges(start - from).any(|e| graph.kind(e) == Kind::Syllable && graph.to(e) > key - from)
 }
 
 // syllables [graph] reads at [at], each to its most presses, in read order

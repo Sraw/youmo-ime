@@ -33,7 +33,7 @@ pub use emoji::EmojiData;
 pub use keyed_parts::{CharWeights, KeyedParts};
 pub use phrase_book::{PhraseBook, SavePhrases};
 pub use phrase_keys::{PhraseKeys, Taken, Ways};
-pub use shuangpin_parts::ShuangpinParts;
+pub use shuangpin_parts::{ShuangpinParts, with_taken};
 pub use symbols::Symbols;
 pub use text_variables::{Now, Piece, TextProblem, TextVariables};
 

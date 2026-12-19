@@ -1,0 +1,122 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! 乱序17's bar of syllables through the engines: taken with 辅助码, a stroke filter, 拆字, a phrase or a common word's
+//! replacement at the same time, and the session of the 26 keys it types on having no bar elsewhere.
+
+use crate::small::*;
+use youmo_engine::runtime::Engines;
+use youmo_engine::runtime::assets::files;
+use youmo_engine::runtime::im::SHUANGPIN;
+use youmo_engine::runtime::keyboard::{event, filter_key, stroke_key, syllable_key};
+use youmo_engine::runtime::lexicon::Additions;
+use youmo_engine::runtime::settings::LUAN17;
+use youmo_engine::session::Snapshot;
+use youmo_engine::stroke::aux_code::AuxScheme;
+use youmo_engine::stroke::{FilterAct, StrokeMode};
+
+fn world() -> World {
+    let words = Pinyin::new()
+        .word("花", -2.0, "hua")
+        .word("话", -2.2, "hua")
+        .word("怕", -3.0, "pa")
+        .word("爬", -3.2, "pa")
+        .word("今", -2.0, "jin")
+        .word("你", -2.0, "ni")
+        .word("日", -3.0, "ri");
+    let mut w = World::of(words);
+    w.settings.shuangpin = LUAN17.into();
+    w.put(files::AUX_CODE_DATA, "花=ah\n话=us\n怕=xb\n爬=vb\n".as_bytes().to_vec());
+    w.settings.aux_code = AuxScheme::Ziranma;
+    w.settings.stroke_mode = StrokeMode::PerChar;
+    w.put(files::STROKE_DATA, strokes(&[("花", "h"), ("怕", "n"), ("爬", "p")]));
+    w.put(files::CHAIZI_DATA, "huahua\t话\npapa\t怕\n".into());
+    w
+}
+
+fn bar(s: &Snapshot) -> Vec<String> {
+    s.syllables.iter().map(|t| text(t)).collect()
+}
+
+fn take(e: &mut Engines<'_>, s: &Snapshot, syllable: &str) -> Snapshot {
+    let all = bar(s);
+    let i = all.iter().position(|t| t == syllable).unwrap_or_else(|| panic!("{syllable} in {all:?}"));
+    e.press(SHUANGPIN, event::CHAR, syllable_key(i as i32, s.syllables_id).into())
+}
+
+// @Uat("SP-101")
+#[test]
+fn a_syllable_tapped_on_luan17s_bar_is_taken_and_backspace_gives_it_back() {
+    world().run(|e| {
+        let hh = e.keys(SHUANGPIN, "hh");
+        assert_eq!((listed(&hh)[0].as_str(), &bar(&hh)[..2]), ("花", &["hua", "pa"].map(String::from)[..]));
+        let pa = take(e, &hh, "pa");
+        assert_eq!((text(&pa.preedit).as_str(), listed(&pa)), ("pa", vec!["怕".to_string(), "爬".into()]));
+        // the strip drawn before it: nothing taken or put in
+        let stale = take(e, &hh, "hua");
+        assert_eq!((text(&stale.preedit).as_str(), stale.commit.len()), ("pa", 0));
+        let back = e.press(SHUANGPIN, event::BACKSPACE, 0);
+        assert_eq!((text(&back.preedit).as_str(), bar(&back)), ("hua", bar(&hh)));
+        assert_eq!(text(&e.press(SHUANGPIN, event::BACKSPACE, 0).preedit), "h");
+    });
+    // the other schemes' 26 keys are a syllable each: no bar, and a stale tap types nothing
+    let mut w = world();
+    w.settings.shuangpin = "Xiaohe".into();
+    w.run(|e| {
+        assert!(e.keys(SHUANGPIN, "ni").syllables.is_empty());
+        let s = e.press(SHUANGPIN, event::CHAR, syllable_key(0, 0).into());
+        assert!(s.handled && s.commit.is_empty() && text(&s.preedit) == "ni");
+    });
+}
+
+// @Uat("SP-105")
+#[test]
+fn an_aux_code_and_strokes_filter_what_the_syllable_taken_leaves() {
+    world().run(|e| {
+        let hh = e.keys(SHUANGPIN, "hh");
+        let pa = take(e, &hh, "pa");
+        assert!(pa.aux_code_offered);
+        e.press(SHUANGPIN, event::CHAR, filter_key(FilterAct::Aux));
+        // v is on Zh
+        let s = e.press(SHUANGPIN, event::CHAR, 'z' as i32);
+        assert_eq!(listed(&s), ["爬"]);
+        e.reset(SHUANGPIN);
+        let hh = e.keys(SHUANGPIN, "hh");
+        take(e, &hh, "pa");
+        let s = e.press(SHUANGPIN, event::CHAR, stroke_key('p' as u16));
+        assert_eq!(listed(&s), ["爬"]);
+    });
+}
+
+// @Uat("SP-106")
+#[test]
+fn a_part_taken_in_chaizi_keeps_the_characters_with_it_there() {
+    world().run(|e| {
+        let u = e.keys(SHUANGPIN, "Uhhhh");
+        assert!(["话", "怕"].iter().all(|c| listed(&u).contains(&c.to_string())), "{:?}", listed(&u));
+        let pa = take(e, &u, "pa");
+        assert!(listed(&pa)[0] == "怕" && !listed(&pa).contains(&"话".to_string()), "{:?}", listed(&pa));
+        assert!(text(&pa.preedit).starts_with("U pa"), "{}", text(&pa.preedit));
+    });
+}
+
+#[test]
+fn a_phrase_is_typed_by_the_initial_taken_and_a_common_word_by_its_own_syllable() {
+    let mut w = world();
+    w.additions = Some(Additions {
+        phrases: "rq,1=日期\nnq,1=您请\n".into(),
+        common_words: "# youmo-common-words 1\n花[hua]\t華\n".into(),
+        ..Additions::default()
+    });
+    w.run(|e| {
+        let nq = e.keys(SHUANGPIN, "nq");
+        assert!(["日期", "您请"].iter().all(|t| listed(&nq).contains(&t.to_string())), "{:?}", listed(&nq));
+        let r = take(e, &nq, "r");
+        assert!(listed(&r).contains(&"日期".into()) && !listed(&r).contains(&"您请".into()), "{:?}", listed(&r));
+        e.reset(SHUANGPIN);
+        let hh = e.keys(SHUANGPIN, "hh");
+        assert_eq!(listed(&hh)[0], "華");
+        let pa = take(e, &hh, "pa");
+        assert_eq!(listed(&pa)[0], "怕", "{:?}", listed(&pa));
+    });
+}

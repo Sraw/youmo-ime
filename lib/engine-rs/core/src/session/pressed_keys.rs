@@ -2,9 +2,9 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use crate::english::chars::lower;
-use crate::pinyin::NineKeyLetters;
 use crate::pinyin::Touch;
 use crate::pinyin::is_separator;
+use crate::pinyin::{NineKeyLetters, Pin};
 use crate::text::Text;
 use std::collections::BTreeMap;
 
@@ -19,11 +19,14 @@ pub struct Run {
     pub touch: Option<Touch>,
     /// A letter taken off the bar.
     pub column: bool,
+    /// A syllable or initial taken off the bar for these places, their keys left as typed ([`Pin`]). An edit within them
+    /// splits the run, so takes it back.
+    pub pin: Option<Text>,
 }
 
 impl Run {
     fn new(length: usize, keys: Text, glided: bool, multi_tap: bool) -> Self {
-        Run { length, keys, glided, multi_tap, at: f32::NAN, touch: None, column: false }
+        Run { length, keys, glided, multi_tap, at: f32::NAN, touch: None, column: false, pin: None }
     }
 }
 
@@ -117,6 +120,32 @@ impl PressedKeys {
     pub fn any_column(&self, from: usize, to: usize) -> bool {
         let (i, j) = self.indices(from, to);
         self.runs[i..j].iter().any(|r| r.column)
+    }
+
+    /// [spelling] taken for places [from]..[to].
+    pub fn pin(&mut self, from: usize, to: usize, spelling: Text) {
+        let keys = self.keys(from, to, &BTreeMap::new());
+        self.replace(from, to, to - from, keys, 0);
+        if let Some((i, _)) = self.run_at(from) {
+            self.runs[i].pin = Some(spelling);
+        }
+    }
+
+    /// What is taken within [from]..[to], each from [from] on.
+    pub fn pins(&self, from: usize, to: usize) -> Vec<Pin> {
+        let mut place = 0;
+        let mut out = Vec::new();
+        for r in &self.runs {
+            if let Some(spelling) = r.pin.as_ref().filter(|_| place >= from && place + r.length <= to) {
+                out.push(Pin { at: place - from, keys: r.length, spelling: spelling.clone() });
+            }
+            place += r.length;
+        }
+        out
+    }
+
+    pub fn pinned(&self, at: usize) -> Option<&Run> {
+        self.run_at(at).map(|(i, _)| &self.runs[i]).filter(|r| r.pin.is_some())
     }
 
     pub fn replace(&mut self, from: usize, to: usize, length: usize, keys: Text, added: usize) {

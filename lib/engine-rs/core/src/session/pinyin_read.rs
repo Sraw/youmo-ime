@@ -17,8 +17,10 @@ use crate::data::{NO_WORD, PinyinData};
 use crate::lattice::{Candidate, DEFAULT_WORDS, UserWords};
 use crate::learn::habit_ranker::Tier;
 use crate::phrase::PartsLookup;
-use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase};
-use crate::pinyin::{CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables};
+use crate::phrase::{AsideCandidates, CommonWordBook, EmojiCandidates, Found, Now, Phrase, with_taken};
+use crate::pinyin::{
+    CHAIZI, Keyed, Kind, NineKeyLetters, SEPARATOR, SyllableGraph, ZhuyinKeys, syllables, taken_letter,
+};
 use crate::text::{Text, code_point_count, code_points, is_ideographic, lossy, u16s};
 use crate::user::UserModel;
 use crate::user::long_completions::Completion;
@@ -205,7 +207,7 @@ impl<'d> PinyinSession<'d> {
     fn offer_syllables(&mut self, graph: &SyllableGraph) {
         let learns = self.learning() && self.recorder.learns();
         let from = self.read_from();
-        let (Some(n), Some(k)) = (self.nine_keys.as_mut(), self.p.segmenter.keyed()) else { return };
+        let (Some(n), Some(k)) = (self.nine_keys.as_mut(), self.p.segmenter.bar()) else { return };
         let habits = self.recorder.habits.clone();
         let layout = self.recorder.take_layout.clone();
         let bar = |digits: &[u16]| if learns { habits.bar(&layout, digits) } else { HashMap::new() };
@@ -269,7 +271,14 @@ impl<'d> PinyinSession<'d> {
         let grouped = self.keyed().is_some_and(|k| k.letters().is_grouped);
         let taps = if grouped { self.recorder.pressed.taps(from, len) } else { None };
         let touches = self.recorder.pressed.touches(from, len);
-        let graph = self.p.segmenter.segment(&self.input[from..], taps.as_deref(), touches.as_deref());
+        let pins = self.recorder.pressed.pins(from, len);
+        if pins != self.pins_read {
+            // the same edges may show otherwise: a lone key as typed, as the initial taken
+            self.shows.borrow_mut().clear();
+            self.pins_read = pins;
+        }
+        let graph =
+            self.p.segmenter.segment_pinned(&self.input[from..], taps.as_deref(), touches.as_deref(), &self.pins_read);
         let (prev2, prev) = self.prev_pair();
         let after = self.ranked_after();
         let p = &self.p;
@@ -326,11 +335,25 @@ impl<'d> PinyinSession<'d> {
             return None;
         }
         let rest = &self.input[from..];
-        let upper = |c: u16| (b'A' as u16..=b'Z' as u16).contains(&c);
-        if !rest.iter().all(|&c| upper(c) || crate::pinyin::is_separator(c)) {
+        let letter = |c: u16| taken_letter(c).or_else(|| (b'A' as u16..=b'Z' as u16).contains(&c).then(|| c + 32));
+        if !rest.iter().all(|&c| letter(c).is_some() || crate::pinyin::is_separator(c)) {
             return None;
         }
-        Some(rest.iter().filter(|&&c| upper(c)).map(|&c| char::from((c + 32) as u8)).collect())
+        Some(rest.iter().filter_map(|&c| letter(c)).map(|c| char::from(c as u8)).collect())
+    }
+
+    // what is left to read as a custom phrase's key: each place taken off the bar over its keys by its initial's letter
+    fn phrase_keys_typed(&self) -> Text {
+        let mut typed = self.input[self.read_from()..].to_vec();
+        let Some(keyed) = self.p.segmenter.bar() else { return typed };
+        for p in &self.pins_read {
+            let spelling = lossy(&p.spelling);
+            let initial = crate::pinyin::split(&spelling).map_or(spelling.as_str(), |(i, _)| i);
+            if let Some(&letter) = initial.as_bytes().first() {
+                typed[p.at] = keyed.letter_taken(letter.to_ascii_uppercase() as u16);
+            }
+        }
+        typed
     }
 
     fn place(&mut self, decoded: Rc<Decoded>, time: Option<Now>) {
@@ -344,7 +367,7 @@ impl<'d> PinyinSession<'d> {
         let taken = |s: &str| keyed.map(|k| k.taken_as(s)).unwrap_or_default();
         // built-ins under their keys only on full pinyin: 双拼's sj, xq spell syllables
         let built_ins = self.p.segmenter.spells_full_pinyin() && self.p.built_in_phrases;
-        let (phrases, keys) = self.p.phrase_book.typed(&self.input[from..], built_ins, letters, &ways, &taken);
+        let (phrases, keys) = self.p.phrase_book.typed(&self.phrase_keys_typed(), built_ins, letters, &ways, &taken);
         // asked once, so what is shown and what is kept agree
         let time = time.or_else(|| (!keys.is_empty()).then(|| self.now()));
         let placed: HashMap<String, Phrase> = match &time {
@@ -454,9 +477,10 @@ impl<'d> PinyinSession<'d> {
             shown.truncate(EmojiCandidates::NAMES);
             shown
         };
+        let parts = if self.pins_read.is_empty() { key.clone() } else { with_taken(&key, &self.pins_read) };
         let with_aside = AsideCandidates::place(
             &read,
-            &key,
+            &parts,
             &emoji_of,
             &symbols_of,
             Some(self.p.chaizi.as_ref()),
@@ -644,9 +668,12 @@ impl<'d> PinyinSession<'d> {
             o.found_in = o.generation;
             o.found = found;
         }
-        let found = &self.owned.found;
+        // a word taken off the bar's other readings is not typed
+        let pinned = !self.pins_read.is_empty();
+        let found: Vec<Found> =
+            self.owned.found.iter().filter(|f| !pinned || list.iter().any(|c| c.text == f.word)).cloned().collect();
         let by_text = found.iter().map(|f| (f.text.clone(), f.clone())).collect();
-        (CommonWordBook::first(found, list, |c| c.text.as_str(), as_text), by_text)
+        (CommonWordBook::first(&found, list, |c| c.text.as_str(), as_text), by_text)
     }
 
     /// `Shows.readings`: each word of [c] read along [graph]; None if one is raw text.
@@ -736,6 +763,13 @@ impl<'d> PinyinSession<'d> {
         // a Latin word's letter in lower case, as typed on the full keyboard
         if kind == Kind::Letter {
             return u16s(&syllables().spelling(syllable).to_lowercase());
+        }
+        // several syllables a key: shown as its keys, what was taken would not tell
+        let pins = if self.pins_read.is_empty() { None } else { Some(&self.recorder.pressed) };
+        let pin = pins.and_then(|p| p.pinned(self.read_from() + graph.from(edge)));
+        if let Some((pin, length)) = pin.and_then(|r| Some((r.pin.as_ref()?, r.length))) {
+            let whole = kind == Kind::Syllable && (length == 1 || !self.p.keys_shown);
+            return if whole { spelling() } else { pin.clone() };
         }
         if self.p.keys_shown {
             return self.keys_of(graph, edge, syllable);

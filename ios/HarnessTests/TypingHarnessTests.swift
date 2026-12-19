@@ -468,6 +468,40 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit, "zhen ·JKZh")
     }
 
+    /// 乱序17's syllables beside the code, each wide enough for a finger and the row as tall: one tapped is taken, ⌫
+    /// gives it back; the nine keys' stay in their column.
+    // @Uat("SP-108")
+    func testLuan17sSyllablesBesideTheCode() throws {
+        func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
+        try launch(methods: "engine-shuangpin", options: "ShuangpinProfile=Luan17", key: "key-lang")
+        let b = try XCTUnwrap(bar(h.controller.view))
+        XCTAssertEqual(b.codeHeight, 32)
+        XCTAssertTrue(b.syllables.isHidden)
+        type("hh")
+        let pa = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'code-syllable-' AND label == 'pa'")).firstMatch
+        XCTAssertTrue(pa.waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(preedit, "hua")
+        XCTAssertEqual(app.buttons["code-syllable-0"].label, "hua")
+        let letter = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'code-syllable-' AND label == '字母 P'")).firstMatch
+        XCTAssertTrue(letter.exists, "the key's letter said apart")
+        XCTAssertGreaterThanOrEqual(pa.frame.width, 40)
+        XCTAssertGreaterThanOrEqual(pa.frame.height, 31)
+        XCTAssertGreaterThanOrEqual(app.buttons["code-syllable-0"].frame.minX, app.staticTexts["preedit"].frame.maxX)
+        let hua = ("hua" as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 16)]).width
+        XCTAssertGreaterThanOrEqual(app.buttons["code-syllable-0"].frame.width, hua + 16, "on one line: the strip scrolls")
+        step("50-luan17-syllables")
+        pa.tap()
+        waitFor(app.staticTexts["preedit"], "label == 'pa'")
+        XCTAssertTrue(b.syllables.isHidden, "nothing left to take")
+        XCTAssertFalse(b.shown.candidates.contains("花"))
+        app.buttons["key-backspace"].tap()
+        waitFor(app.staticTexts["preedit"], "label == 'hua'")
+        XCTAssertFalse(b.syllables.isHidden)
+        try launch(nine: true)
+        type("64")
+        XCTAssertTrue(try XCTUnwrap(bar(h.controller.view)).syllables.isHidden, "the nine keys' are in their column")
+    }
+
     /// 五笔 with its roots on the keys, its words remembered from the bar; 拼 looks a character up; 仓颉.
     // @From("testTables")
     func testTables() throws {

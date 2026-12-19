@@ -251,3 +251,142 @@ fn enter_puts_in_the_latin_words_letters_and_the_rest_as_the_code_shows() {
         }
     }
 }
+
+/// 乱序17's letters: a key is two initials or several finals, and a syllable taken leaves the keys as typed.
+fn luan17(l: &Learner, fuzzy: &[Fuzzy], keys_shown: bool) -> Typist {
+    l.letters(|p| {
+        p.segmenter = Keys::Pinned(Box::new(ShuangpinSegmenter::new(scheme("LUAN17"), fuzzy, true, true)));
+        p.spell = true;
+        p.keys_shown = keys_shown;
+        p.learn_to = l.learn_to("sp:Luan17");
+    })
+}
+
+fn luan17_words() -> Lexicon {
+    lexicon(
+        &[
+            ("花", -2.0, "hua"),
+            ("哈", -3.0, "ha"),
+            ("怕", -3.5, "pa"),
+            ("你", -2.0, "ni"),
+            ("日", -3.0, "ri"),
+            ("好", -2.5, "hao"),
+            ("跑", -3.5, "pao"),
+            ("你好", -2.5, "ni hao"),
+            ("啊", -2.0, "a"),
+            ("恰", -3.0, "qia"),
+            ("才", -2.0, "cai"),
+            ("的", -1.0, "de"),
+        ],
+        &[],
+    )
+}
+
+fn typed(s: &mut Typist, keys: &str) -> Snapshot {
+    keys.chars().map(|c| s.key(c)).last().expect("a key")
+}
+
+// @Uat("SP-101")
+#[test]
+fn luan17_offers_the_syllables_two_keys_make_then_the_keys_initials_as_printed() {
+    let l = Learner::new(luan17_words());
+    let mut s = luan17(&l, &[], false);
+    assert_eq!(bar(&typed(&mut s, "h")), ["h", "p", "H", "P"]);
+    let hh = typed(&mut s, "h");
+    assert_eq!(lossy(&hh.preedit), "hua");
+    assert_eq!(bar(&hh), ["hua", "ha", "pa", "h", "p", "H", "P"]);
+    let pa = take(&mut s, &hh, "pa");
+    assert_eq!((shown(&pa), lossy(&pa.preedit).as_str(), bar(&pa).len()), (vec!["怕".to_string()], "pa", 0));
+    for (keys, initials) in [("qh", "a qia q Q"), ("fl", "cai c f C F"), ("z", "zh"), ("s", "sh")] {
+        s.act(Action::Reset);
+        assert_eq!(bar(&typed(&mut s, keys)).join(" "), initials, "{keys}");
+    }
+}
+
+// @Uat("SP-102")
+#[test]
+fn luan17s_initial_taken_keeps_the_next_key_its_final() {
+    let mut s = luan17(&Learner::new(luan17_words()), &[], false);
+    let page = typed(&mut s, "njhb");
+    assert_eq!(
+        (shown(&page)[0].as_str(), bar(&page)),
+        ("你好", ["ni", "ri", "n", "r", "N", "R"].map(String::from).into())
+    );
+    let r = take(&mut s, &page, "r");
+    assert_eq!((lossy(&r.preedit).as_str(), bar(&r)), ("ri hao", vec!["ri".to_string()]));
+    let ri = take(&mut s, &r, "ri");
+    assert_eq!(bar(&ri), ["hao", "pao", "h", "p", "H", "P"]);
+    assert_eq!(lossy(&take(&mut s, &ri, "pao").preedit), "ri pao");
+    // each one back, last first, no key deleted
+    assert_eq!(lossy(&s.act(Action::Backspace).preedit), "ri hao");
+    assert_eq!(bar(&s.act(Action::Backspace)), ["ri"]);
+    let back = s.act(Action::Backspace);
+    assert_eq!((lossy(&back.preedit), bar(&back)), ("ni hao".into(), bar(&page)));
+    assert_eq!(lossy(&s.act(Action::Backspace).preedit), "ni h");
+    // an initial alone at the end shows as taken, and binds the key typed next
+    s.act(Action::Reset);
+    let h = typed(&mut s, "h");
+    assert_eq!(lossy(&take(&mut s, &h, "p").preedit), "p");
+    assert_eq!(shown(&typed(&mut s, "h")), ["怕"]);
+}
+
+// @Uat("SP-103")
+#[test]
+fn luan17s_bar_and_what_is_taken_show_as_pinyin_where_keys_are_shown() {
+    let mut s = luan17(&Learner::new(luan17_words()), &[], true);
+    let page = typed(&mut s, "hhhb");
+    assert!(lossy(&page.preedit) == "hh hb" && bar(&page)[..3] == ["hua", "ha", "pa"], "{:?}", bar(&page));
+    assert_eq!(lossy(&take(&mut s, &page, "pa").preedit), "pa hb");
+    assert_eq!(lossy(&s.act(Action::CommitRaw).commit), "hhhb", "Enter puts in the keys");
+}
+
+// @Uat("SP-104")
+#[test]
+fn luan17s_keys_learn_as_before_and_count_what_was_taken() {
+    let l = Learner::new(luan17_words());
+    let mut s = luan17(&l, &[], false);
+    let page = typed(&mut s, "hh");
+    take(&mut s, &page, "pa");
+    s.first();
+    assert!(l.whole().0.starts_with("sp:Luan17"), "{}", l.whole().0);
+    // the reading first, then the one taken before
+    assert_eq!(bar(&typed(&mut s, "hh"))[..3], ["hua", "pa", "ha"]);
+}
+
+#[test]
+fn luan17s_syllable_taken_reads_its_fuzzy_partner_and_goes_with_an_edit_of_its_keys() {
+    let words = lexicon(&[("金", -1.0, "jin"), ("经", -4.0, "jing"), ("能", -3.0, "neng")], &[]);
+    let mut s = luan17(&Learner::new(words), &[Fuzzy::InIng], false);
+    let page = typed(&mut s, "jy");
+    let jing = take(&mut s, &page, "jing");
+    let mut all = shown(&jing);
+    all.sort();
+    assert_eq!(all, ["经", "金"]);
+    let mut s = luan17(&Learner::new(luan17_words()), &[], false);
+    let page = typed(&mut s, "njhh");
+    let n = take(&mut s, &page, "ni");
+    take(&mut s, &n, "pa");
+    s.act(Action::Cursor(4));
+    // a key typed amid them: read anew, what is before kept
+    let amid = s.key('b');
+    assert!(
+        lossy(&amid.preedit).starts_with("ni ") && !lossy(&amid.preedit).contains("pa"),
+        "{}",
+        lossy(&amid.preedit)
+    );
+    assert_eq!(lossy(&s.act(Action::Backspace).preedit), "ni hua");
+}
+
+#[test]
+fn luan17s_letters_are_taken_one_by_one() {
+    let mut s = luan17(&Learner::new(luan17_words()), &[], false);
+    let page = typed(&mut s, "gdh");
+    let g = take(&mut s, &page, "G");
+    let d = take(&mut s, &g, "D");
+    let p = take(&mut s, &d, "P");
+    assert_eq!((shown(&p)[0].as_str(), bar(&p).len(), lossy(&p.preedit).as_str()), ("gdp", 0, "gdp"));
+    assert_eq!(lossy(&s.key(' ').commit), "gdp");
+    let page = typed(&mut s, "hh");
+    take(&mut s, &page, "P");
+    assert_eq!(lossy(&s.act(Action::CommitRaw).commit), "ph");
+}

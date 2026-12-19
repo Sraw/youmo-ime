@@ -138,10 +138,12 @@ final class KeyboardViewController: UIInputViewController {
             self?.notices.touched(down)
         }
         bar.switchKey.addTarget(self, action: #selector(handleInputModeList(from:with:)), for: .allTouchEvents)
-        keys.syllablePicked = { [weak self] i, id in
+        let syllablePicked = { [weak self] (i: Int, id: Int32) in
             guard let k = syllableKey(index: Int32(i), id: id) else { return }
             self?.turn.run(.key) { self?.press(KeyPress(name: k)) }
         }
+        keys.syllablePicked = syllablePicked
+        bar.syllables.picked = syllablePicked
         rows.addArrangedSubview(keys)
         keys.roomAbove = 44 + KeyboardSizing.barTop
         keys.barLook = { [weak self] colors, ground in
@@ -869,6 +871,7 @@ final class KeyboardViewController: UIInputViewController {
         bar.status = Typing.shared.problem
         keys.composing = !r.preedit.isEmpty
         keys.syllables = (r.syllables, r.syllablesId, r.syllablesSaid)
+        bar.syllables.show(keys.rowSyllables && !r.preedit.isEmpty ? r.syllables : [], id: r.syllablesId, said: r.syllablesSaid)
         // the engine may open at a key, after the field's first build
         keys.punctuation = Typing.shared.punctuation()
         notices.told(r)

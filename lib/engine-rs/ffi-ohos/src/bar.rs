@@ -631,6 +631,11 @@ mod tests {
         assert_eq!(crate::boards::code_strip_dp("Pinyin14"), 32);
         assert_eq!(crate::boards::code_strip_dp("Text"), 18);
         assert_eq!(crate::boards::code_strip_dp("Qwerty?"), 18);
+        assert_eq!(crate::boards::code_strip_dp("Shuangpin17"), 32);
+        for (shown, dp) in [("Shuangpin17", 32), ("Pinyin18", 32), ("ShuangpinNine", 0), ("PinyinNine", 0), ("Text", 0)]
+        {
+            assert_eq!(crate::boards::syllable_strip_dp(shown), dp, "{shown}");
+        }
     }
 
     #[test]

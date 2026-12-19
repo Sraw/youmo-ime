@@ -370,6 +370,59 @@ def sp77(d):
     return f"njhb {c[:3]}→「{t}」；ztgm {zg[:3]}；hh 有花、怕；ql {ai[:3]}"
 
 
+@case("SP-101", base="B0-双拼", mutates=True)
+def sp101(d):
+    luan17(d)
+    d.type("hh")
+    row, bar = d.preedit(), d.syllables()
+    d.shot("kb", "乱序17 HH：编码行 hua，右边音节条 hua ha pa h p H P")
+    d.syllable_tap("pa")
+    taken, c, left = d.preedit(), d.cands(), d.syllables()
+    d.shot("kb", "点 pa：编码行 pa，候选全是 pa 音的字")
+    d.press("backspace", after=0.6)
+    back, again = d.preedit(), d.syllables()
+    d.press("backspace", after=0.6)
+    one = d.preedit()
+    d.clear()
+    shown = {}
+    for keys in ("qh", "fl", "z"):
+        d.type(keys)
+        shown[keys] = d.syllables()
+        d.clear()
+    check(row == "hua" and bar[0] == "hua", f"hh 的编码行「{row}」，音节条 {bar}")
+    # the last may be past the row's edge, to be scrolled to
+    check(sorted(bar[:3]) == ["ha", "hua", "pa"] and len(bar) > 4 and bar[3:] == ["h", "p", "H", "P"][:len(bar) - 3], f"hh 的音节条 {bar}")
+    check(taken == "pa" and not left, f"点 pa 后编码行「{taken}」，音节条 {left}")
+    check(first(c) in "怕爬帕啪趴" and "花" not in c and "哈" not in c, f"点 pa 后的候选 {c[:8]}")
+    check(back == "hua" and again == bar, f"退格后编码行「{back}」，音节条 {again}")
+    check(one == "h", f"再退格后编码行「{one}」")
+    check("a" in shown["qh"] and "qia" in shown["qh"] and shown["qh"][-2:] == ["q", "Q"], f"qh 的音节条 {shown['qh']}")
+    check(shown["fl"][-4:] == ["c", "f", "C", "F"], f"fl 的音节条 {shown['fl']}")
+    check(shown["z"] == ["zh"], f"z 的音节条 {shown['z']}")
+    return f"hh「{row}」{bar}；点 pa「{taken}」{c[:4]}；退格「{back}」「{one}」"
+
+
+@case("SP-102", base="B0-双拼", mutates=True)
+def sp102(d):
+    luan17(d)
+    d.type("njhb")
+    start, bar, c = d.preedit(), d.syllables(), d.cands()
+    rows = []
+    for s in ("r", "ri", "pao"):
+        d.syllable_tap(s)
+        rows.append((d.preedit(), d.syllables()))
+    d.shot("kb", "依次点 r、ri、pao：编码行 ri pao")
+    for _ in range(3):
+        d.press("backspace", after=0.6)
+    back, again = d.preedit(), d.syllables()
+    d.clear()
+    check(first(c) == "你好" and {"ni", "ri", "n", "r"} <= set(bar), f"njhb 的候选 {c[:4]}，音节条 {bar}")
+    check(rows[0][0] in ("ri hao", "ri pao") and rows[0][1] == ["ri"], f"点 r 后 {rows[0]}")
+    check({"hao", "pao"} <= set(rows[1][1]) and rows[2][0] == "ri pao", f"点 ri、pao 后 {rows[1:]}")
+    check(back == start == "ni hao" and again == bar, f"三次退格后「{back}」{again}")
+    return f"njhb「{start}」{bar}；" + "；".join(f"「{p}」{b}" for p, b in rows)
+
+
 @case("SP-78", base="B0-双拼", mutates=True)
 def sp78(d):
     gear(d, "双拼")
@@ -680,3 +733,7 @@ def sp95(d):
     d.clear()
     check(p == "zhen ·jv" and c[:1] == ["镇"], f"换回小鹤 编码行「{p}」，候选 {c[:3]}")
     return f"镇 {jz[:2]}；" + "；".join(got)
+
+
+case("SP-108",
+     needs="iosunit,harmonyunit:iOS harness 的 TypingHarnessTests.testLuan17sSyllablesBesideTheCode，鸿蒙 harness 的 BoardsHarness 的 luan17sSyllablesBesideTheCode")(lambda d: None)

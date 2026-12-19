@@ -42,9 +42,10 @@ struct SizeStyle: Equatable {
                              upDown: choice("key_v_spacing_choice"), radius: choice("key_radius_choice"))
     }
 
-    /// The keyboard's room on [screen], the system's row [below] it, by [theme]'s sizes under these.
-    func room(screen: CGSize, below: CGFloat, theme: SceneTheme?) -> KeyboardRoom {
+    /// The keyboard's room on [screen], the system's row [below] it, by [theme]'s sizes under these; [syllables]: the
+    /// code row has them beside the code.
+    func room(screen: CGSize, below: CGFloat, theme: SceneTheme?, syllables: Bool) -> KeyboardRoom {
         keyboardRoom(theme: theme, wide: Double(screen.width), high: Double(screen.height), below: Double(below),
-                     set: sizes, textSp: textSp, reading: reading, codeRow: codeRow)
+                     set: sizes, textSp: textSp, reading: reading, codeRow: codeRow, syllables: syllables)
     }
 }

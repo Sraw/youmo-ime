@@ -59,7 +59,8 @@ pub struct KeyboardRoom {
 }
 
 /// The keyboard's room on a screen [wide] by [high] (pt) with the system's row [below] it. [text_sp]
-/// `candidate_text_size`, [reading] `CandidateReading`, [code_row] `code_row_style`.
+/// `candidate_text_size`, [reading] `CandidateReading`, [code_row] `code_row_style`, [syllables] `Letters.row_syllables`:
+/// the row is then as tall as a finger needs, the keyboard that much taller.
 #[uniffi::export]
 pub fn keyboard_room(
     theme: Option<Arc<SceneTheme>>,
@@ -70,6 +71,7 @@ pub fn keyboard_room(
     text_sp: i32,
     reading: String,
     code_row: String,
+    syllables: bool,
 ) -> KeyboardRoom {
     let turned = wide > high;
     let t = theme.as_ref().map(|t| &t.0);
@@ -89,12 +91,14 @@ pub fn keyboard_room(
     };
     let text_sp = text_sp.clamp(TEXT_SP_RANGE.0, TEXT_SP_RANGE.1);
     let line = f64::from(bar_layout::height_dp(text_sp, ReadingStyle::of(Some(&reading)), percent));
-    let (bar, code) = if code_row == "Embedded" {
+    let (bar, thin) = if code_row == "Embedded" {
         let row = f64::from(code_row::THIN_DP);
         (row + line, row)
     } else {
         (line + FLOAT_SHARE_PT, FLOAT_ROW_PT)
     };
+    let code = if syllables { f64::from(code_row::STRIP_DP) } else { thin };
+    let bar = bar + code - thin;
     let (high_px, wide_px) = (high as i32, wide as i32);
     let large = wide_px.min(high_px) >= sizes::LARGE_SHORT_SIDE_DP;
     let bottom = sizes.bottom_padding_dp(turned).max(0.0);
@@ -167,7 +171,7 @@ mod tests {
     }
 
     fn room(set: SizeSettings, screen: (f64, f64)) -> KeyboardRoom {
-        keyboard_room(Some(pixel()), screen.0, screen.1, 34.0, set, 20, "Off".into(), "Floating".into())
+        keyboard_room(Some(pixel()), screen.0, screen.1, 34.0, set, 20, "Off".into(), "Floating".into(), false)
     }
 
     #[test]
@@ -222,9 +226,11 @@ mod tests {
 
     #[test]
     fn the_bar_grows_with_its_text_and_readings() {
-        let bar = |sp: i32, reading: &str, code: &str| {
-            keyboard_room(Some(pixel()), 393.0, 852.0, 34.0, SizeSettings::default(), sp, reading.into(), code.into())
+        let held = |sp: i32, reading: &str, code: &str, syllables| {
+            let set = SizeSettings::default();
+            keyboard_room(Some(pixel()), 393.0, 852.0, 34.0, set, sp, reading.into(), code.into(), syllables)
         };
+        let bar = |sp, reading, code| held(sp, reading, code, false);
         let plain = bar(20, "Off", "Floating");
         assert_eq!((plain.bar, plain.code), (44.0, 15.0), "as before the sizes were read");
         assert!(bar(28, "Off", "Floating").bar > plain.bar);
@@ -232,6 +238,11 @@ mod tests {
         assert_eq!(bar(20, "Zhuyin", "Floating").bar, plain.bar, "zhuyin beside the characters");
         let embedded = bar(20, "Off", "Embedded");
         assert_eq!((embedded.bar, embedded.code), (58.0, 18.0));
+        for (code, plain) in [("Floating", &plain), ("Embedded", &embedded)] {
+            let row = held(20, "Off", code, true);
+            assert_eq!((row.code, row.bar - row.code), (32.0, plain.bar - plain.code), "{code}: the words' room kept");
+            assert_eq!(row.keys, plain.keys);
+        }
         assert_eq!(bar(99, "Off", "InField").bar, bar(28, "Off", "Floating").bar, "kept in its bounds");
     }
 

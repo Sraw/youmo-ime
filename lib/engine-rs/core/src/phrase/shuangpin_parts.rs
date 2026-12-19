@@ -2,7 +2,10 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::PartsLookup;
-use crate::pinyin::{CAPITAL_U, Kind, Segmenter, ShuangpinScheme, ShuangpinSegmenter, SyllableGraph, syllables};
+use crate::pinyin::{
+    CAPITAL_U, Kind, Pin, Segmenter, ShuangpinScheme, ShuangpinSegmenter, SyllableGraph, split_spelling, syllables,
+};
+use crate::text::u16s;
 use crate::util::LinkedMap;
 use std::cell::{OnceCell, RefCell};
 
@@ -22,6 +25,40 @@ pub struct ShuangpinParts<'s, B: PartsLookup> {
 const MAX_READINGS: usize = 16;
 // zhuang, shuang
 const LONGEST: usize = 6;
+// around what was taken off the bar, after its keys: no 双拼 key
+const TAKEN: [char; 2] = ['<', '>'];
+
+/// [typed] with what was taken off the bar for its keys said after them, as [`ShuangpinParts`] reads it: `nf<niu>nf`.
+pub fn with_taken(typed: &str, pins: &[Pin]) -> String {
+    let mut out = String::new();
+    for (i, c) in typed.chars().enumerate() {
+        out.push(c);
+        if let Some(p) = pins.iter().find(|p| p.at + p.keys == i + 1) {
+            out.push(TAKEN[0]);
+            out.push_str(&String::from_utf16_lossy(&p.spelling));
+            out.push(TAKEN[1]);
+        }
+    }
+    out
+}
+
+fn taken_in(said: &str) -> (String, Vec<Pin>) {
+    let mut keys = String::new();
+    let mut pins = Vec::new();
+    for (i, part) in said.split(TAKEN[0]).enumerate() {
+        let typed = match part.split_once(TAKEN[1]).filter(|_| i > 0) {
+            Some((spelling, rest)) => {
+                // an initial for its own key, a syllable for two
+                let n = if split_spelling(spelling).is_some() { 2 } else { 1 };
+                pins.push(Pin { at: keys.len().saturating_sub(n), keys: n, spelling: u16s(spelling) });
+                rest
+            }
+            None => part,
+        };
+        keys.push_str(typed);
+    }
+    (keys, pins)
+}
 
 impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
     pub fn new(scheme: &'s ShuangpinScheme, base: B) -> Self {
@@ -50,8 +87,20 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
             return Vec::new();
         }
         let segmenter = self.segmenter.get_or_init(|| ShuangpinSegmenter::new(self.scheme, &[], false, false));
-        let graph = segmenter.segment(keys);
-        let exact = |edge: usize| graph.kind(edge) == Kind::Syllable && graph.matches(edge).flags.contains(&0);
+        let (keys, pins) = taken_in(keys);
+        let graph = segmenter.segment(&keys);
+        let reads = |edge: usize, i: usize| {
+            let m = graph.matches(edge);
+            let spelling = syllables().spelling(m.syllables[i]);
+            m.flags[i] == 0
+                && pins.iter().filter(|p| p.at == graph.from(edge)).all(|p| {
+                    let whole =
+                        if p.keys > 1 { Some(spelling) } else { split_spelling(spelling).map(|(init, _)| init) };
+                    whole.is_some_and(|s| u16s(s) == p.spelling)
+                })
+        };
+        let exact =
+            |edge: usize| graph.kind(edge) == Kind::Syllable && (0..graph.matches(edge).len()).any(|i| reads(edge, i));
         // only ways on to the end are walked: a last key that ends no syllable (half the time while typing) costs nothing
         let end = graph.end();
         let mut reaches = vec![false; end + 1];
@@ -60,7 +109,8 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
             reaches[at] = graph.edges(at).any(|e| exact(e) && reaches[graph.to(e)]);
         }
         let mut out = Vec::new();
-        fn walk(graph: &SyllableGraph, reaches: &[bool], at: usize, spelt: &str, out: &mut Vec<String>) {
+        type Reads<'a> = &'a dyn Fn(usize, usize) -> bool;
+        fn walk(graph: &SyllableGraph, reads: Reads, reaches: &[bool], at: usize, spelt: &str, out: &mut Vec<String>) {
             if out.len() >= MAX_READINGS {
                 return;
             }
@@ -74,9 +124,10 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
                 }
                 let m = graph.matches(edge);
                 for i in 0..m.len() {
-                    if m.flags[i] == 0 {
+                    if reads(edge, i) {
                         walk(
                             graph,
+                            reads,
                             reaches,
                             graph.to(edge),
                             &format!("{spelt}{}", syllables().spelling(m.syllables[i])),
@@ -87,7 +138,7 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
             }
         }
         if reaches[0] {
-            walk(&graph, &reaches, 0, "", &mut out);
+            walk(&graph, &reads, &reaches, 0, "", &mut out);
         }
         out
     }
@@ -145,6 +196,10 @@ impl<B: PartsLookup> PartsLookup for ShuangpinParts<'_, B> {
             }
         }
         found.values().cloned().collect()
+    }
+
+    fn read(&self, typed: &str) -> String {
+        typed.chars().filter(|&c| c.is_ascii_lowercase() || c == ';' || TAKEN.contains(&c)).collect()
     }
 
     fn shown_in(&self, text: &str, before: &str, hint: Option<&str>) -> Option<String> {

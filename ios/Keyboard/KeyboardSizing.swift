@@ -54,7 +54,8 @@ final class KeyboardSizing {
         guard let view, let keys else { return }
         // out of a window the screen is not known: placed once in one
         guard let screen = view.window?.screen.bounds.size, screen.width > 0, screen.height > 0 else { return }
-        let r = style.room(screen: screen, below: view.window?.safeAreaInsets.bottom ?? 0, theme: keys.sceneTheme?.theme)
+        let r = style.room(screen: screen, below: view.window?.safeAreaInsets.bottom ?? 0, theme: keys.sceneTheme?.theme,
+                           syllables: keys.rowSyllables)
         if let placed, placed.screen == screen, placed.room == r { return }
         placed = (screen, r)
         let side = CGFloat(r.side)

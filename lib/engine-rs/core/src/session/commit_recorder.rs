@@ -37,7 +37,6 @@ pub struct Env<'e, 'd> {
 /// for its input under its kind (连按 letters under theirs, glides as full pinyin), after the word before.
 pub struct CommitRecorder {
     pub habits: Arc<dyn Habits>,
-    layout: Option<Text>,
     kind: Text,
     /// `takeLayout`: where a bar-taken syllable is kept; empty where the keys have no bar.
     pub take_layout: Text,
@@ -76,7 +75,6 @@ impl CommitRecorder {
         let multi_tap_kind = layout.as_ref().filter(|_| !grouped).map(|l| kinds::nine_keys_multi_tap(l));
         CommitRecorder {
             habits: to.habits.clone(),
-            layout,
             kind,
             take_layout,
             multi_tap_kind,
@@ -90,6 +88,15 @@ impl CommitRecorder {
             text: Text::new(),
             first_at_take: None,
         }
+    }
+
+    /// What is taken off the bar over keys that are letters (乱序17's) is counted beside a grouped keyboard's; the
+    /// words stay under their own kind.
+    pub fn taking_on(mut self, letters: &NineKeyLetters) -> Self {
+        let tag = u16s(&letters.tag());
+        let at = self.kind.iter().position(|&c| c == b':' as u16).map_or(self.kind.len(), |i| i + 1);
+        self.take_layout = kinds::take_layout(&kinds::shuangpin_keys(&self.kind[at..], &tag), &tag);
+        self
     }
 
     fn with_record<T>(&mut self, f: impl FnOnce(&mut FieldJournal, &Record) -> T) -> T {
@@ -202,7 +209,7 @@ impl CommitRecorder {
         if !self.learns() {
             return;
         }
-        let takes = if self.layout.is_none() {
+        let takes = if self.take_layout.is_empty() {
             Vec::new()
         } else {
             nine_keys.map(|n| n.takes(&self.take_layout)).unwrap_or_default()
