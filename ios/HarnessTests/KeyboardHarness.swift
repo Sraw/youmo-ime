@@ -149,6 +149,16 @@ final class KeyboardHarness {
         gone = c
     }
 
+    /// The host app ended with the keyboard up: its controller let go of, told nothing.
+    func hostEnded() {
+        guard shown, let c = controller else { return }
+        shown = false
+        c.view.removeFromSuperview()
+        controller = nil
+        letGone()
+        settle()
+    }
+
     /// The user taps another field of the app, the keyboard up: as LifecycleTable.otherField has it, the same controller
     /// told of the text alone, the field's traits [set] anew.
     func otherField(text: String = "", _ set: (FakeProxy) -> Void = { _ in }) {

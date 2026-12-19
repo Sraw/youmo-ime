@@ -70,4 +70,24 @@ final class PanelsHarnessTests: HarnessCase {
             XCTAssertEqual(recent(), on)
         }
     }
+
+    /// The host app ended with the clipboard open, which tells the keyboard nothing: the panel goes with its controller,
+    /// its clips (2 MB at most, and the search's copy of them) not kept for as long as the process lives.
+    func testHostEndedLetsTheClipboardGo() throws {
+        for how in ["cards", "search", "typed"] {
+            let before = ClipboardPanel.alive
+            try autoreleasepool {
+                try launch(["-testPanels", "YES", "-fillClips", "8"])
+                app.buttons["bar-menu"].tap()
+                app.buttons["bar-clipboard"].tap()
+                XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5), app.debugDescription)
+                if how != "cards" { app.buttons["clip-search"].tap() }
+                if how == "typed" { for c in "clip" { app.buttons["clip-key-\(c)"].tap() } }
+                XCTAssertEqual(ClipboardPanel.alive, before + 1, how)
+                h.hostEnded()
+            }
+            h.settle()
+            XCTAssertEqual(ClipboardPanel.alive, before, how)
+        }
+    }
 }
