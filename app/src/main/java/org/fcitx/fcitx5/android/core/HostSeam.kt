@@ -61,7 +61,8 @@ internal interface HostSeam {
     fun offsetCandidatePage(delta: Int)
     fun actOnCandidate(index: Int, id: Int, text: String): Boolean
     fun shownText(text: String): String
-    fun configure(options: EngineOptions)
+    /** [standIn]: not the user's, whose file did not read or cannot yet: the engine moves no old table order by them. */
+    fun configure(options: EngineOptions, standIn: Boolean)
     fun punctuationKeys(): Map<String, String>
     fun startPunctuationKeys(): Map<String, String>
 
@@ -184,9 +185,9 @@ internal interface HostSeam {
         }
         override fun actOnCandidate(index: Int, id: Int, text: String) = entry { door.enterPinned { actOnCandidate(it, index, id, text) } }
         override fun shownText(text: String) = guard(text) { door.shownText(text) }
-        override fun configure(options: EngineOptions) {
+        override fun configure(options: EngineOptions, standIn: Boolean) {
             // unpinned though a reading shown on or off decodes again: settings sent may start the engine-model thread
-            entry { door.configure(options.text()) }
+            entry { door.configure(options.text(), standIn) }
         }
         override fun punctuationKeys() = guard(emptyMap()) { door.punctuationKeys() }
         override fun startPunctuationKeys() = guard(emptyMap()) { door.startPunctuationKeys() }
@@ -241,7 +242,7 @@ internal interface HostSeam {
         override fun offsetCandidatePage(delta: Int) = Unit
         override fun actOnCandidate(index: Int, id: Int, text: String) = false
         override fun shownText(text: String) = text
-        override fun configure(options: EngineOptions) = Unit
+        override fun configure(options: EngineOptions, standIn: Boolean) = Unit
         override fun punctuationKeys() = emptyMap<String, String>()
         override fun startPunctuationKeys() = emptyMap<String, String>()
         override fun conf(path: String, old: String?): String? = null

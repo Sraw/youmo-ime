@@ -58,19 +58,22 @@ pub struct Learner {
     pub on_open: Option<OnOpen>,
     /// Told once per record opened when learning first fails to reach disk (`unkept`).
     pub unkept: Option<Arc<dyn Fn() + Send + Sync>>,
-    // None till the settings name the tables': moved by defaults, a 调频 left on would lose its firsts
+    // None till the user's settings are told: moved by defaults, a 调频 left on would lose its firsts for good
     old_order: Option<OldOrder>,
 }
 
-/// 0.7.3's 调频 as [s] has it; None before the tables' settings are given.
+/// 0.7.3's 调频 as [s] has it; None before the tables' settings are given, or while they are not the user's.
 pub fn old_order(s: &EngineSettings) -> Option<OldOrder> {
-    if !TABLES.iter().any(|m| s.tables.contains_key(m.group)) {
+    if s.stand_in || !TABLES.iter().any(|m| s.tables.contains_key(m.group)) {
         return None;
     }
     let on = |m: &&TableMethod| s.tables.get(m.group).and_then(|t| t.order_by_use) == Some(true);
-    let kind = |m: &TableMethod| kinds::table(&u16s(m.im));
-    let kept = TABLES.iter().filter(on).map(|m| (kind(m), (m.options)().no_sort_input_length + 1)).collect();
-    Some((TABLES.iter().map(kind).collect(), kept))
+    let kept = TABLES.iter().filter(on).map(|m| (kind_of(m), (m.options)().no_sort_input_length + 1)).collect();
+    Some((TABLES.iter().map(kind_of).collect(), kept))
+}
+
+fn kind_of(m: &TableMethod) -> Text {
+    kinds::table(&u16s(m.im))
 }
 
 pub(super) fn locked<T>(m: &Mutex<T>) -> MutexGuard<'_, T> {
@@ -98,19 +101,23 @@ impl Learner {
         }
     }
 
-    /// 0.7.3's 调频 as the settings now have it: the record's old firsts move by it once both are there.
-    pub fn set_old_order(&mut self, order: Option<OldOrder>) {
-        self.old_order = order;
+    /// 0.7.3's 调频 as the settings now have it: the record's old firsts move by it once both are there. One once known
+    /// stays, whatever stand-ins come after. Whether it is known only now.
+    pub fn set_old_order(&mut self, order: Option<OldOrder>) -> bool {
+        let first = self.old_order.is_none() && order.is_some();
+        if order.is_some() {
+            self.old_order = order;
+        }
         if let (Some(log), Some(order)) = (&self.log, &self.old_order) {
             locked(log).move_firsts(order);
         }
+        first
     }
 
-    /// [set_old_order](Self::set_old_order)'s, or every table's 调频 off where the settings are not given.
-    pub fn old_order_or_off(&self) -> OldOrder {
-        self.old_order
-            .clone()
-            .unwrap_or_else(|| (TABLES.iter().map(|m| kinds::table(&u16s(m.im))).collect(), Vec::new()))
+    /// The tables' kinds, and what [set_old_order](Self::set_old_order) keeps of their old firsts: None where it is not
+    /// known yet.
+    pub fn old_order(&self) -> (Vec<Text>, Option<Vec<(Text, i32)>>) {
+        (TABLES.iter().map(kind_of).collect(), self.old_order.as_ref().map(|o| o.1.clone()))
     }
 
     pub fn files(&self) -> Option<&Arc<dyn UserFiles>> {

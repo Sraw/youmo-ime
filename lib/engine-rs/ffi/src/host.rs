@@ -823,10 +823,11 @@ impl RustHost {
         self.act(time, |c| c.activate_action(id))
     }
 
-    /// [options] the engine options' file text.
-    pub fn configure(&self, time: Time, options: String) -> Result<RsHostOut, EngineError> {
+    /// [options] the engine options' file text; [stand_in]: not the user's, which are not read (yet) or did not read.
+    pub fn configure(&self, time: Time, options: String, stand_in: bool) -> Result<RsHostOut, EngineError> {
         let mut o = EngineOptions::new();
         o.load(&options, false);
+        o.stand_in = stand_in;
         self.act(time, |c| c.configure(&o))
     }
 

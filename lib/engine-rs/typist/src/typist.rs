@@ -644,7 +644,7 @@ impl Typist {
             cleared: None,
             nine: Mutex::default(),
         };
-        typist.set_options("HIGH", &[]).map_err(failed)?;
+        typist.configure("HIGH", &[], true).map_err(failed)?;
         typist.tell_habits(true).map_err(failed)?;
         for out in host::focus(&typist.host, typist.time(), typist.flags).map_err(|e| failed(describe(&e)))? {
             typist.told([Ok(out)]).map_err(failed)?;
@@ -667,7 +667,7 @@ impl Typist {
     /// Which sentence models run by the settings' names: `LOW` none, `MEDIUM` the small one, `HIGH` the large one too
     /// where the small is unsure; every other setting Android's default, so no 模糊音 pairs.
     pub fn set_model_level(&self, level: &str) -> Result<(), String> {
-        self.set_options(level, &[])
+        self.configure(level, &[], true)
     }
 
     /// [level] as [Typist::set_model_level], and [fuzzy] the 模糊音 pairs read as one by the engine's names
@@ -677,14 +677,20 @@ impl Typist {
             return Err(format!("no such fuzzy pair: {bad}"));
         }
         let on: Vec<_> = fuzzy.iter().map(|f| (format!("{FUZZY}/{f}"), TRUE.to_string())).collect();
-        self.set_options(level, &on)
+        self.configure(level, &on, true)
     }
 
     /// The engine's settings by the settings schema's keys (its `Store::Engine`: `ShuangpinProfile`, `WubiVersion`,
     /// `Wubi/Hint`, `Fuzzy/L_N`, `EnglishSuggest`, …), a flag `True` or `False`; each one not in [options] Android's
     /// default. [level] (as [Typist::set_model_level]) is what `ModelLevel` `Auto` stands for. One whose key or value is
-    /// not the schema's (a later version's) is the default and logged, the others set.
+    /// not the schema's (a later version's) is the default and logged, the others set. All of them the user's as stored:
+    /// 0.7.3's table firsts move by their `OrderPolicy`, once.
     pub fn set_options(&self, level: &str, options: &[(String, String)]) -> Result<(), String> {
+        self.configure(level, options, false)
+    }
+
+    // [stand_in]: not the user's, or not all of them
+    fn configure(&self, level: &str, options: &[(String, String)], stand_in: bool) -> Result<(), String> {
         let auto = match level {
             "LOW" => ModelLevel::Low,
             "MEDIUM" => ModelLevel::Medium,
@@ -708,7 +714,7 @@ impl Typist {
             set.at(MODEL_LEVEL).value = auto.key().to_string();
             read.set_page(im::PINYIN, &set);
         }
-        let out = self.host.configure(self.time(), read.text()).map_err(|e| describe(&e))?;
+        let out = self.host.configure(self.time(), read.text(), stand_in).map_err(|e| describe(&e))?;
         let Some(taken) = &out.settings else { return Err("the engine did not take the settings".into()) };
         self.wubi98.store(taken.wubi98, Ordering::Relaxed);
         self.told([Ok(out)]).map(|_| ())

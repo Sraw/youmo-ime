@@ -639,6 +639,11 @@ impl LearnState {
         }
     }
 
+    /// Whether [move_firsts](Self::move_firsts) has any of [tables] to move yet.
+    pub fn has_old_firsts(&self, tables: &[Text]) -> bool {
+        !self.firsts_moved && self.firsts.keys().any(|k| k.prev.is_empty() && tables.contains(&k.code.kind))
+    }
+
     // a table first learned with no word before is the code's first after any word where [kept] keeps it, else gone
     pub fn move_firsts(&mut self, tables: &[Text], kept: &[(Text, i32)]) {
         self.firsts_moved = true;

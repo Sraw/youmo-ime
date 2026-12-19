@@ -102,6 +102,9 @@ pub struct EngineSettings {
     pub wubi98: bool,
     /// 辅助码's table. Kotlin's has none.
     pub aux_code: AuxScheme,
+    /// Typed with till the platform read the user's: no word of what 0.7.3's 调频 was. In no equality, changing nothing
+    /// typed.
+    pub stand_in: bool,
 }
 
 impl Default for EngineSettings {
@@ -132,6 +135,7 @@ impl Default for EngineSettings {
             stroke_mode: StrokeMode::Head,
             wubi98: false,
             aux_code: AuxScheme::Off,
+            stand_in: false,
         }
     }
 }

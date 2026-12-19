@@ -33,6 +33,7 @@ use youmo_engine_ffi::{
 use youmo_pack::testing::{scratch, stored_zip};
 
 mod addresses;
+mod old_order;
 mod saving;
 
 pub(crate) const ZONE: i32 = 8 * 3_600_000;

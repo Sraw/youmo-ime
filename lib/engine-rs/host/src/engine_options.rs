@@ -205,6 +205,8 @@ pub struct EngineOptions {
     tables: Vec<(&'static str, usize)>,
     values: HashMap<String, String>,
     scheme_migrated: Option<Outcome>,
+    /// Not the user's, which are not read (yet): [EngineSettings::stand_in].
+    pub stand_in: bool,
 }
 
 impl Default for EngineOptions {
@@ -283,7 +285,8 @@ impl EngineOptions {
             options: vec![order_policy],
             defaults: vec![(ORDER_POLICY, ORDER_BY_USE.to_string())],
         }));
-        let mut options = EngineOptions { entries, tables, values: HashMap::new(), scheme_migrated: None };
+        let mut options =
+            EngineOptions { entries, tables, values: HashMap::new(), scheme_migrated: None, stand_in: false };
         options.reset();
         options
     }
@@ -472,6 +475,7 @@ impl EngineOptions {
             stroke_mode: StrokeMode::of(self.value(STROKE_MODE)),
             aux_code: AuxScheme::of(self.value(AUX_CODE)),
             wubi98: self.value(WUBI_VERSION) == WUBI_98,
+            stand_in: self.stand_in,
             ..EngineSettings::default()
         }
     }

@@ -18,6 +18,7 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationMapEntry
+import org.fcitx.fcitx5.android.debug.TestRustDoors
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
@@ -372,6 +373,41 @@ class KotlinHostTest {
                 if (!fcitx.isReady) start()
             }
         }
+    }
+
+    // a record's old table firsts (0.7.3's) move once by 调频 as stored, and are lost where it was off: defaults standing
+    // in for a file that does not read move none
+    @Test
+    fun theTablesOldOrderMovesOnlyByOptionsThatRead() = runBlocking {
+        val user = File(home, "user")
+        val record = File(user, "learn.log")
+        val file = config(EngineOptions.PATH)
+        // the event naming every table moved
+        fun moved() = "tb:${InputMethodCatalog.ERBI}" in record.readText(Charsets.ISO_8859_1)
+        suspend fun started() {
+            fcitx.stop()
+            start { tiny ->
+                object : KotlinHost.EngineSide by tiny {
+                    private val made by lazy { TestRustDoors.engines(TinyEngine.TYPING, user) }
+                    override fun doors() = made
+                }
+            }
+            // a key reads the record
+            fcitx.activate(1, "org.example")
+            fcitx.focus(true)
+            fcitx.sendKey('n', 0u, 0, false, 0)
+        }
+        fcitx.stop()
+        file.apply { parentFile!!.mkdirs() }.writeText("[Wubi]\nOrderPolicy=Freq\n")
+        assumeTrue("an unreadable file (not as root)", file.setReadable(false) && !file.canRead())
+        try {
+            started()
+            assertFalse("the defaults stand in", moved())
+        } finally {
+            file.setReadable(true)
+        }
+        started()
+        assertTrue(moved())
     }
 
     // found cleanly gone at a reload: the defaults, safe to write again

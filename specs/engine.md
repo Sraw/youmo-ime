@@ -1141,7 +1141,10 @@ spelt one, nor under a lone code). A first 0.7.3 learned with no word before (it
 table's 调频 (`OrderPolicy`) was on, is the code's first after any word (`ANY_PREV`; event `FirstsMoved` 20 and
 row `FirstsMovedRow` 52, once per record by the settings then, a backup without it by the settings restored with
 it; 五笔's one- and two-key ones, those of a table left off, dropped), behind a first after the word before, till
-another is picked over it or 30 typing days unused. No page shows a table's `OrderPolicy` now; the option stays in `EngineOptions` and
+another is picked over it or 30 typing days unused. The move waits for the user's stored settings
+(`EngineSettings.stand_in`: what an engine starts on before them, or defaults for a file that does not read, moves
+nothing, and a restore with old firsts waits in its stash till then), so every host that opens the engine tells it them,
+the iOS app's word pages too. No page shows a table's `OrderPolicy` now; the option stays in `EngineOptions` and
 the settings schema, so a phone's and an old backup's reach that move (dropped, 0.7.3's firsts would go with it). Never under a wildcard nor where the code is kept in order. Then the
 one pinned under the code (`Habits.pin` on `Code(tb:<im>, typed)`) first;
 `Session.why` says each one's tier, uses and that code (U-81).

@@ -55,6 +55,7 @@ enum LearnedWords {
                     }
                     // a clear saves a backup where it is on, as an engine opens
                     try engine.setAutoBackup(on: Shared.autoBackup)
+                    try engine.tellStored()
                     return try f(engine)
                 }
                 // not reached: the last ask's Busy is thrown from the loop
