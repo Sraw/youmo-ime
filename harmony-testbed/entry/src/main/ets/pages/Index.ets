@@ -329,6 +329,14 @@ struct Index {
     const cfg: inputMethod.TextConfig = {
       inputAttribute: { textInputType: inputMethod.TextInputType.TEXT, enterKeyType: inputMethod.EnterKeyType.NONE }
     };
+    // listeners only once attached: before, on() throws "input method client detached"
+    try {
+      await ime.attach(true, cfg);
+    } catch (e) {
+      const err = e as BusinessError;
+      this.note('terminal', 'app', `attach failed: ${err.code} ${err.message}`, false);
+      return;
+    }
     ime.off('insertText');
     ime.off('deleteLeft');
     ime.off('sendFunctionKey');
@@ -348,13 +356,7 @@ struct Index {
       this.emit(e);
       this.custom += '\n$ ';
     });
-    try {
-      await ime.attach(true, cfg);
-      this.note('terminal', 'app', 'attach', false);
-    } catch (e) {
-      const err = e as BusinessError;
-      this.note('terminal', 'app', `attach failed: ${err.code} ${err.message}`, false);
-    }
+    this.note('terminal', 'app', 'attach', false);
   }
 
   @Builder
