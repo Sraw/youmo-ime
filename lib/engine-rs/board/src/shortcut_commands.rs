@@ -107,6 +107,10 @@ pub fn run<T>(port: &mut dyn Port<T>, shortcut: &KeyShortcut) {
 fn run_command<T>(port: &mut dyn Port<T>, command: KeyCommand) {
     let CursorRange { start, end } = port.selection();
     match command {
+        // a terminal's connection has no menu: nothing would be selected or copied, 已复制 said all the same
+        KeyCommand::SelectAll | KeyCommand::Copy | KeyCommand::Cut if port.raw_keys() => {
+            port.say(Said::CannotSelectHere, false)
+        }
         KeyCommand::SelectAll => port.menu(Menu::SelectAll),
         // nothing selected in a field read empty: the clipboard kept, that said (one not read is taken whole)
         KeyCommand::Copy if nothing_to_take(port, start, end) => port.say(Said::NothingToCopy, false),

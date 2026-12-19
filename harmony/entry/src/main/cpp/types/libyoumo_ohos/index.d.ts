@@ -703,6 +703,8 @@ export class Engine {
   undoAct(token: number): MenuDone;
   /** The index-th candidate, as candidates counts; nothing is picked where it no longer is text. */
   pick(index: number, text: string, learning: boolean): KeyReply;
+  /** A tap on the code row, before its code point at. */
+  moveCursor(at: number): KeyReply;
   /** 联想's words put away, what the engine knows of the text kept. */
   dropPredictions(): KeyReply;
   /** The input methods the text pack has the data for, by Android's names ('engine-pinyin', 'engine-wubi', …,
@@ -1260,6 +1262,17 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
   sizes?: SizeSettings, handle?: number) => KeyboardRoom;
 /** The code row's dp in the keyboard over the keyboard shown (boardShown's). */
 export const codeStripDp: (shown: string) => number;
+/** A tap at UTF-16 offset of the code row (aux, then the code with its cursor drawn; cursor -1 for none): the code
+ *  point the cursor goes before, for Keyboard.moveCursor. */
+export const codeTapAt: (offset: number, cursor: number, aux: number, preedit: string) => number;
+/** The code row grown for editing: touched now, or was with the cursor amid the code (cursor -1: at its end). */
+export const codeRowEnlarged: (was: boolean, touched: boolean, empty: boolean, cursor: number) => boolean;
+/** The grown row's height (vp) and its text's size times the normal one's. */
+export const codeRowEnlargedSize: () => number[];
+/** What the magnifier shows before the cursor at code point cursor and after it. */
+export const codeMagnified: (code: string, cursor: number) => string[];
+/** The magnifier's left and top (vp): own its width and height, row the code row's top and bottom. */
+export const codeMagnifierAt: (x: number, own: number[], row: number[], roomTop: number, width: number, gap: number) => number[];
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
 /** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
@@ -1269,8 +1282,8 @@ export interface NoticeRoom {
   lines: number;
   least: number;
 }
-// line: px of a line of the notice's words as drawn
-export const noticeRoom: (density: number, above: number, code: boolean, line: number) => NoticeRoom;
+// line: px of a line of the notice's words as drawn; codeDp: the code strip's height, 0 with none
+export const noticeRoom: (density: number, above: number, codeDp: number, line: number) => NoticeRoom;
 /** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
  *  not shown, no room there. */
 export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;

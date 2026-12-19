@@ -155,6 +155,8 @@ export class Shown {
   showing: boolean = false;
   // preedit as the code row shows it, its cursor where that is not at the end
   @Trace code: string = '';
+  // where code's cursor is drawn (UTF-16), -1 at the end
+  codeCursor: number = -1;
   // the engine opened (its count): the keys' marks are the engine's from then on
   @Trace opens: number = 0;
   // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
@@ -1579,6 +1581,7 @@ export class Typing {
     Typing.shown.preedit = reply === undefined ? '' : reply.preedit;
     Typing.shown.aux = reply === undefined ? '' : reply.aux;
     Typing.placeCode(reply === undefined || Typing.wordInField() ? '' : reply.preedit);
+    Typing.shown.codeCursor = reply === undefined || reply.preeditCursor >= reply.preedit.length ? -1 : reply.preeditCursor;
     Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;
@@ -1752,6 +1755,14 @@ export class Typing {
   /** The app opened on its 输入法 page. */
   static openMethods(): void {
     Typing.openApp(METHODS_PAGE);
+  }
+
+  /** A tap or a hold on the code row: the cursor before code point at. */
+  static codeCursorTo(at: number): void {
+    const engine = Typing.plainField ? undefined : Typing.engine;
+    if (engine !== undefined && Typing.client !== undefined && Typing.shown.preedit.length > 0) {
+      Typing.run('', () => engine.moveCursor(at));
+    }
   }
 
   /** 联想's ×. */

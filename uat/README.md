@@ -32,6 +32,7 @@
 | [19-motion-notices.md](19-motion-notices.md) | 提示条（位置、替换、配色）、始终显示悬浮条、候选字号、主题里的宠物 |
 | [20-accessibility.md](20-accessibility.md) | 读屏：开着 TalkBack 探索触摸每个键盘、表情/颜文字/符号面板的格子、长按候选的菜单（读的话、节点框、焦点） |
 | [21-guide.md](21-guide.md) | 新装的引导（启用、选为默认、导入文字包、选中文输入法、功能介绍）、升级后的版本介绍、关于里的版本介绍 |
+| [22-terminal.md](22-terminal.md) | 终端（Termux、ConnectBot）：收到的字节、括号、粘贴、撤销、不学、半角标点 |
 | [fixtures/](fixtures/) | 测试页 `fields.html` 和导入用的词表 |
 
 大词库用例（WD-14d、14h、TBL-12c 发版时用发布包脚本跑，平时不跑；14i、14s 等搬到 JVM 的用 fixtures 里的 big-words.txt 或小词表，不要它）要雾凇拼音（[rime-frost](https://github.com/gaboolic/rime-frost/releases)）发布的
@@ -268,7 +269,7 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1792 条（P0 196、P1 1388、P2 208）：模拟器上跑 367 条（其中 295 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1425 条（JVM 995、发版时 30、真机或手工 190、语音 29、增强语音 7、没有语音包 2、鸿蒙 117、iOS 的 XCUITest 25、iOS 的 harness 9、鸿蒙的 harness 21）。
+现在共 1813 条（P0 196、P1 1404、P2 213）：模拟器上跑 367 条（其中 295 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1446 条（JVM 1011、发版时 30、真机或手工 195、语音 29、增强语音 7、没有语音包 2、鸿蒙 117、iOS 的 XCUITest 25、iOS 的 harness 9、鸿蒙的 harness 21）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 

@@ -383,6 +383,12 @@ impl Engine {
         self.typist.pick(index, &text, learning).map(Into::into).map_err(failed)
     }
 
+    /// A tap on the code row, before its code point [at].
+    #[napi(catch_unwind)]
+    pub fn move_cursor(&mut self, at: i32) -> Result<KeyReply> {
+        self.typist.move_cursor(at).map(Into::into).map_err(failed)
+    }
+
     /// 联想's words put away, what the engine knows of the text kept.
     #[napi(catch_unwind)]
     pub fn drop_predictions(&mut self) -> Result<KeyReply> {

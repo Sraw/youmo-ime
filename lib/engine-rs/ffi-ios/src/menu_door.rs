@@ -59,6 +59,11 @@ impl Keyboard {
         self.typist().undo_act(token).map(Into::into).map_err(failed)
     }
 
+    /// A tap on the code row, before its code point [at].
+    pub fn move_cursor(&self, at: i32) -> Result<KeyReply, TypingError> {
+        self.typist().move_cursor(at).map(Into::into).map_err(failed)
+    }
+
     /// 联想's ×.
     pub fn drop_predictions(&self) -> Result<KeyReply, TypingError> {
         self.typist().drop_predictions().map(Into::into).map_err(failed)

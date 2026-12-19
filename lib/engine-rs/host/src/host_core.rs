@@ -567,6 +567,7 @@ impl<'e> HostCore<'e> {
             h.contexts.set_capabilities(uid, flags, &mut out);
             h.switched_all(out);
             h.contexts.apply_capabilities(uid);
+            h.terminal_told(uid);
         })
     }
 
@@ -1166,6 +1167,16 @@ impl<'e> HostCore<'e> {
         }
     }
 
+    // a field of the focused app restarted as a terminal, or as none: the focus stays, the marks change
+    fn terminal_told(&mut self, uid: i32) {
+        let Some(c) = self.contexts.get(uid).filter(|c| c.has_focus) else { return };
+        let terminal = c.has(Capability::TERMINAL);
+        let Some(m) = self.s.modules.as_mut() else { return };
+        let mut told = Vec::new();
+        m.punctuation.set_terminal(terminal, &mut told);
+        self.modules_told(uid, told);
+    }
+
     fn modules_told(&mut self, uid: i32, told: Vec<ModuleEvent<i32>>) {
         let im = self.contexts.input_method_of(uid);
         let active = self.contexts.active();
@@ -1567,8 +1578,10 @@ impl KeyStages for HostCore<'_> {
     }
 
     fn on_focus_in(&mut self, uid: i32) {
+        let terminal = self.contexts.get(uid).is_some_and(|c| c.has(Capability::TERMINAL));
         let Some(m) = self.s.modules.as_mut() else { return };
         let mut told = Vec::new();
+        m.punctuation.set_terminal(terminal, &mut told);
         m.punctuation.on_focus_in(uid, &mut told);
         self.modules_told(uid, told);
     }

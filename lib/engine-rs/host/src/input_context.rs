@@ -24,9 +24,11 @@ impl Capability {
     pub const SENSITIVE: i64 = 1 << 36;
     pub const DISABLE: i64 = 1 << 40;
     pub const COMMIT_STRING_WITH_CURSOR: i64 = 1 << 41;
+    /// A terminal (Android's field of no input class): its punctuation half width till toggled there.
+    pub const TERMINAL: i64 = 1 << 42;
     pub const PASSWORD_OR_SENSITIVE: i64 = Self::PASSWORD | Self::SENSITIVE;
     /// Where English never suggests words, its 单词提示 on or off: a code field (the board's `english_field`).
-    pub const NO_WORD_HINTS: i64 = Self::PASSWORD | Self::NO_SPELL_CHECK | Self::URL | Self::EMAIL;
+    pub const NO_WORD_HINTS: i64 = Self::PASSWORD | Self::NO_SPELL_CHECK | Self::URL | Self::EMAIL | Self::TERMINAL;
 }
 
 /// `InputState`: the part of fcitx's that picks the input method; `local_im` chosen for this context only.

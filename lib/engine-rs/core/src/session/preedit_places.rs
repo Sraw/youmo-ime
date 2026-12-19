@@ -8,11 +8,22 @@ use crate::text::Text;
 pub struct PreeditPlaces {
     rest_at: usize,
     in_input: Vec<usize>,
+    /// Each piece picked: where its text ends in the preedit.
+    pub pieces: Vec<usize>,
 }
 
 impl PreeditPlaces {
     pub fn none() -> Self {
-        PreeditPlaces { rest_at: 0, in_input: vec![0] }
+        PreeditPlaces { rest_at: 0, in_input: vec![0], pieces: Vec::new() }
+    }
+
+    /// The piece picked whose text place [at] is on, its end taken as its own: a tap anywhere on a word picked is
+    /// after it.
+    pub fn piece_at(&self, at: usize) -> Option<usize> {
+        if at > self.rest_at {
+            return None;
+        }
+        self.pieces.iter().position(|&end| at <= end)
     }
 
     pub fn input_at(&self, at: usize, read_from: usize) -> usize {
@@ -60,6 +71,6 @@ impl PlacesBuilder {
 
     pub fn places(mut self, picked: usize, end: usize) -> (Text, PreeditPlaces) {
         self.places.push(end);
-        (self.text, PreeditPlaces { rest_at: picked, in_input: self.places })
+        (self.text, PreeditPlaces { rest_at: picked, in_input: self.places, pieces: Vec::new() })
     }
 }

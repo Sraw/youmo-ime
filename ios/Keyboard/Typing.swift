@@ -31,6 +31,8 @@ final class Typing {
         var preedit = ""
         /// What is typed as the bar shows it: its cursor too where that is not at the end.
         var code = ""
+        /// Where the cursor is drawn in [code] (UTF-16); -1 at the end.
+        var cursor = -1
         var candidates: [String] = []
         var predicting = false
         var hasPreviousPage = false
@@ -75,6 +77,7 @@ final class Typing {
             if at >= 0, at < preedit.utf16.count, let before = String(preedit.utf16.prefix(at)),
                let after = String(preedit.utf16.dropFirst(at)) {
                 code = before + "|" + after
+                cursor = at
             } else {
                 code = preedit
             }
@@ -536,6 +539,9 @@ final class Typing {
 
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
+
+    /// A tap or a hold on the code row: the cursor before code point [at].
+    func moveCursor(_ at: UInt32) -> Shown? { call { try $0.moveCursor(at: Int32(at)) } }
 
     func pickAt(_ index: Int, _ text: String, learning: Bool) -> Shown? {
         call { try $0.pickAt(index: Int32(index), text: text, learning: learning) }

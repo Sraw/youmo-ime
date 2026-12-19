@@ -269,5 +269,27 @@ export default function typingHarnessTest() {
         h.close();
         expect(text).assertEqual('  ');
       }));
+    // a tap on the code row's 你 goes back to it, 你 first; ⌫ takes the pick back, no letter gone
+    // @Uat("PY-42")
+    it('aTapOnAPickGoesBackToItAndBackspaceTakesItBack', 0, async () =>
+      harnessCase('TypingHarness/aTapOnAPickGoesBackToItAndBackspaceTakesItBack', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        h.type('nihao');
+        Typing.pick(Typing.shown.candidates.indexOf('你'), '你');
+        h.settle();
+        const picked = Typing.shown.code;
+        Typing.codeCursorTo(1);
+        h.settle();
+        const back = Typing.shown.code;
+        const first = Typing.shown.candidates[0];
+        h.tap('backspace');
+        h.settle();
+        const undone = Typing.shown.code;
+        h.close();
+        expect(picked.replace(/ /g, '')).assertEqual('你hao');
+        expect(back.startsWith('你|')).assertTrue();
+        expect(first).assertEqual('你');
+        expect(undone).assertEqual('ni| hao');
+      }));
   });
 }

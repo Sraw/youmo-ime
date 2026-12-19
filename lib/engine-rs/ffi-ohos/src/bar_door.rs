@@ -280,10 +280,10 @@ pub struct NoticeRoom {
     pub least: i32,
 }
 
-/// `line`: px of a line of the notice's words as drawn.
+/// `line`: px of a line of the notice's words as drawn; `code_dp`: the code strip's height, 0 with none.
 #[napi(catch_unwind)]
-pub fn notice_room(density: f64, above: i32, code: bool, line: f64) -> NoticeRoom {
-    let r = bar::notice_room(density, above, code, line);
+pub fn notice_room(density: f64, above: i32, code_dp: i32, line: f64) -> NoticeRoom {
+    let r = bar::notice_room(density, above, code_dp, line);
     NoticeRoom { bottom: r.bottom, lines: r.lines, least: r.least }
 }
 
