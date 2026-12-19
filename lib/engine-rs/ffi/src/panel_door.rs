@@ -16,6 +16,7 @@ use youmo_board::address_suggestions::suggest;
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
 use youmo_board::clipboard_pages::{self as pages, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
+use youmo_board::code_row;
 use youmo_host::quickphrase_book::QuickPhraseEntry;
 use youmo_host::quickphrase_store::{QuickPhraseStore, Removed};
 
@@ -220,6 +221,11 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         68 => one(pages::shows_enter(f.flag(), f.flag()).into()),
         69 => one(youmo_board::quick_list::opens(f.flag(), f.flag(), f.flag()).into()),
         70 => one(youmo_board::quick_list::closes(f.flag(), f.flag()).into()),
+        // the code row's, asked as a finger moves
+        71 => one(code_row::enlarged(f.flag(), f.flag(), f.flag(), f.int()).into()),
+        72 => one(code_row::magnifier_top(f.int(), f.int(), f.int(), f.int(), f.int())),
+        73 => one(code_row::magnifier_left(f.int(), f.int(), f.int())),
+        74 => [code_row::ENLARGED_DP.into(), code_row::ENLARGED_TEXT.into(), 0.0, 0.0, 0.0, 0.0],
         _ => one(chunks::scroll_direction(f.float(), (f.float(), f.float()), f.int(), f.int(), f.float())),
     }
 }
