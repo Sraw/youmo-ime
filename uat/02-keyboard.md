@@ -1174,10 +1174,10 @@
 - **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `has_stroke_command`、`own_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。
 
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
-- **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。
+- **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），只有自己用 `inputMethod.getController().attach` 叫键盘的框能报 MULTILINE：把 `harmony-testbed` 里 custom 页的 `terminal` 临时改成 `TextInputType.MULTILINE`、`EnterKeyType.DONE` 编一份（不提交）照做。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。
 - **预期**：框里多一个换行，键盘不收起、不执行「完成」；打着 ni 时先上屏「你」再换行。
-- **鸿蒙**：youmo-engine-ohos `newline` 的测试（`by(1, false, false) == "text"`）；设备上没有能照做的框之前，只靠这个测试。
+- **鸿蒙**：youmo-engine-ohos `newline` 的测试（`by(1, false, false) == "text"`）；设备上手工照做（2026-12-19 在 Pura 90 上通过，见 `runs/hm-0.7.3-release.md`）。
 
 ### KB-378 [P0] 打字时点过字母后，还没碰过的键照样能滑
 - **前提**：B0，拼音全键盘；**打字时不触发编辑类滑动** 开着（默认）；**按键 → 按键字符和快捷键 → 全键盘**：j 的下滑设文字「好的」。键盘重新打开（切走输入法再切回，或重开应用）。

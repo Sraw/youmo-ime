@@ -1990,7 +1990,7 @@ def kb376(d):
     return f"{was[:3]} → 横 {heng[:3]}；i 右滑竖 {shu[:3]}"
 
 
-case("KB-377", platforms="harmony", needs="manual:鸿蒙报多行（MULTILINE）、回车是完成的框，ArkUI 的 TextArea、TextInput 都报 -1，做不出来；规则由 youmo-engine-ohos newline 的测试断言")(lambda d: None)
+case("KB-377", platforms="harmony", needs="manual:鸿蒙报多行（MULTILINE）、回车是完成的框，ArkUI 的 TextArea、TextInput 都报 -1，要临时改测试台的自绘框（见用例）；规则由 youmo-engine-ohos newline 的测试断言")(lambda d: None)
 
 
 @case("KB-378", mutates=True)
