@@ -117,7 +117,7 @@ class ExpandedZonesUatTest {
     }
 
     @Test
-    @Uat("PY-348")
+    @Uat("PY-356")
     fun aLineOnTheLeftFiltersByStrokeTheListStayingAndATapThereStillPicks() {
         seen.setValue("1")
         start()
@@ -134,7 +134,7 @@ class ExpandedZonesUatTest {
     }
 
     @Test
-    @Uat("PY-349")
+    @Uat("PY-357")
     fun theRightPartScrollsAndFiltersNothing() {
         seen.setValue("1")
         start()
@@ -146,7 +146,7 @@ class ExpandedZonesUatTest {
     }
 
     @Test
-    @Uat("PY-350")
+    @Uat("PY-358")
     fun tonesChosenTheLeftReadsTones() {
         seen.setValue("1")
         prefs.set(kind, AppPrefs.FILTER_TONE)
@@ -159,7 +159,7 @@ class ExpandedZonesUatTest {
     }
 
     @Test
-    @Uat("PY-351")
+    @Uat("PY-359")
     fun notSplitWhereStrokesAreNotDrawnNorForEnglishNorWhileOffering() {
         start(drawing = KeyDrawing.Off)
         page()
@@ -177,7 +177,7 @@ class ExpandedZonesUatTest {
     }
 
     @Test
-    @Uat("PY-352")
+    @Uat("PY-360")
     fun theMaskShowsTheFirstTimeATouchStillPicksAndOnceMoreWhereTouchedAtOnce() {
         // 移除动画: Robolectric's frames move the clock, a fade past a tap's long press
         prefs.set(AppPrefs.getInstance().advanced.disableAnimation, true)
