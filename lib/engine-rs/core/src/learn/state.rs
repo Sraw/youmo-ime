@@ -18,6 +18,8 @@ use std::sync::atomic::{AtomicU64, Ordering};
 pub const WINDOW: i32 = 30;
 /// A commit longer than this is not made a word.
 pub const MAX_FORMED: usize = 4;
+/// A word typed split by its parts' strokes is the user's at its first commit up to this long.
+pub const MAX_SPLIT: usize = 12;
 /// A first's last change by a forget: no undo restores it.
 pub const FORGOTTEN: i64 = -1;
 /// The word before of a first under its code after any word ([LearnRecord::FirstsMoved]'s): never a text typed.
@@ -654,14 +656,19 @@ impl LearnState {
         }
     }
 
-    /// Text in no dictionary (2 to 4 Han) or imported, committed twice within [WINDOW] typing days, becomes the user's.
+    /// Text in no dictionary (2 to 4 Han) or imported, committed twice within [WINDOW] typing days, becomes the user's;
+    /// one typed split by strokes (2 to [MAX_SPLIT] Han) at once.
     fn form(&mut self, row: &Row, c: &Commit, befores: &mut LinkedMap<BeforeKey, Before>) {
         let text = &row.words.text;
-        if !formable(row) || row.words.reading.is_empty() || self.mine.contains_key(text) {
+        let split = row.flags & Row::SPLIT != 0
+            && row.origin == Row::NONE
+            && (2..=MAX_SPLIT).contains(&code_point_count(text))
+            && all_han(text);
+        if !(split || formable(row)) || row.words.reading.is_empty() || self.mine.contains_key(text) {
             return;
         }
         let was = self.pending.get(text).cloned();
-        if was.as_ref().is_some_and(|w| c.day.wrapping_sub(w.first_day) < WINDOW) {
+        if split || was.as_ref().is_some_and(|w| c.day.wrapping_sub(w.first_day) < WINDOW) {
             befores.entry_or(BeforeKey::Mine(text.clone()), || Before::OfMine { text: text.clone(), value: None });
             let how = if row.origin == Row::IMPORTED { Mine::FORMED_FROM_IMPORT } else { Mine::FORMED };
             let mine = Mine {
@@ -1288,6 +1295,43 @@ mod tests {
             takes: vec![],
             continued: Text::new(),
         })
+    }
+
+    #[test]
+    fn a_word_typed_split_is_the_users_at_once_up_to_twelve_characters_and_only_split() {
+        let made = |text: &str, flags: i32| {
+            let n = text.chars().count();
+            let row = Row {
+                flags,
+                code: Code::new(u16s("tb:stroke"), Text::new()),
+                prev: Text::new(),
+                words: words(text, &vec!["ren"; n].join("'")),
+                how: Row::HOW_PICKED,
+                origin: Row::NONE,
+                shown: Text::new(),
+            };
+            let c = Commit {
+                seq: 1,
+                minute: 2,
+                day: 1,
+                local_day: 20000,
+                flags: 0,
+                rows: vec![row],
+                takes: vec![],
+                continued: Text::new(),
+            };
+            let mut s = LearnState::default();
+            s.apply(&LearnRecord::Commit(c));
+            s.mine.contains_key(&u16s(text))
+        };
+        let twelve = "人人人人人人人人人人人人";
+        assert_eq!(
+            [made(&twelve[3..], Row::WHOLE | Row::SPLIT), made(twelve, Row::WHOLE | Row::SPLIT)],
+            [true, true],
+            "11 and 12"
+        );
+        assert!(!made(&format!("{twelve}人"), Row::WHOLE | Row::SPLIT), "13");
+        assert!(!made("人乭", Row::WHOLE), "not split: twice, as ever");
     }
 
     fn first_of(s: &LearnState, kind: &str, keys: &str, prev: &[u16]) -> Option<String> {

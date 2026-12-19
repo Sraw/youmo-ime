@@ -242,41 +242,38 @@ fn a_space_takes_the_first_prediction_after_a_moment_and_once() {
 }
 
 #[test]
-fn characters_typed_one_at_a_time_are_offered_as_a_word_none_the_dictionary_has_or_the_user_blocked() {
-    // (why, the two typed, a word blocked in pinyin, what is offered)
-    let rows = [
-        ("no word yet", ["ps", "hh"], None, Some("人乭")),
-        ("the dictionary's", ["hh", "ps"], None, None),
-        ("blocked: saving it would unblock it", ["ps", "hh"], Some("人乭"), None),
+fn a_word_typed_split_the_dictionary_lacks_is_the_users_at_its_first_commit_picked_whole_or_part_by_part() {
+    // (why, the parts picked: [keys, text] each, the user's word after)
+    type Picks = &'static [(&'static str, &'static str)];
+    let rows: [(&str, Picks, bool); 4] = [
+        ("whole", &[("ps'hh", "人乭")], true),
+        ("a part at a time", &[("ps'hh", "人"), ("", "乭")], true),
+        ("the dictionary's", &[("hh'ps", "乭人")], false),
+        ("typed a character at a time", &[("ps", "人"), ("hh", "乭")], false),
     ];
-    agree(rows.map(|(why, typed, blocked, offered)| {
+    agree(rows.map(|(why, picks, mine)| {
         let typist = Typist::new();
         let mut d = Drawing::new(&typist);
-        if let Some(text) = blocked {
-            d.session.user.as_mut().expect("a user").model.block(&entry(text));
+        for (keys, text) in picks {
+            u16s(keys).into_iter().for_each(|c| _ = d.act(Action::key(c)));
+            let at = d.all().iter().position(|c| c == text).unwrap_or_else(|| panic!("{text}"));
+            d.act(Action::Pick(at as i32));
         }
-        d.keys(typed[0]);
-        d.act(Action::Select(0));
-        d.keys(typed[1]);
-        let offer = d.act(Action::Select(0)).word_offer;
-        (why, offer.map(|o| lossy(&o.words[0].text)), offered.map(str::to_string))
+        let text: String = picks.iter().map(|p| p.1).collect();
+        (why, typist.habits.mine_order(&u16s(&text)) >= 0, mine)
     }));
 }
 
 #[test]
-fn a_tapped_word_replaces_its_characters_only_where_the_field_still_ends_with_them() {
-    agree([("where it was", "说人乭", (2, "人乭")), ("the field moved on", "说", (0, ""))].map(
-        |(why, before, expected)| {
-            let typist = Typist::new();
-            let mut d = Drawing::new(&typist);
-            d.keys("ps");
-            d.act(Action::Select(0));
-            d.keys("hh");
-            let id = d.act(Action::Select(0)).word_offer.expect("an offer").id;
-            let s = d.act(Action::Remember { id, index: 0, before: u16s(before) });
-            (why, (s.delete_before, lossy(&s.commit)), (expected.0, expected.1.to_string()))
-        },
-    ));
+fn a_split_word_made_the_users_is_not_once_its_commit_is_deleted() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.pick("ps'hh", "人乭");
+    assert!(typist.habits.mine_order(&u16s("人乭")) >= 0);
+    d.act(Action::Backspace);
+    d.act(Action::Backspace);
+    d.act(Action::Reset);
+    assert_eq!(typist.habits.mine_order(&u16s("人乭")), -1);
 }
 
 #[test]

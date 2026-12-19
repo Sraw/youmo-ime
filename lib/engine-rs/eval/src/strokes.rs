@@ -336,7 +336,7 @@ fn session<'s>(
         words,
         scored_by_user: false,
         strokes: Some((by, buckets)),
-        options: StrokeOptions { offer_words: false, ..StrokeOptions::default() },
+        options: StrokeOptions::default(),
         prediction: true,
         coarse: Default::default(),
         habits: Arc::new(Off),

@@ -258,7 +258,6 @@ pub fn table_options(method: &TableMethod, s: &EngineSettings) -> TableOptions {
     if let Some(l) = labels.filter(|_| o.roots.is_some()) {
         o.key_labels = l;
     }
-    o.offer_words = t.offer_words.unwrap_or(o.offer_words);
     o
 }
 
@@ -275,11 +274,9 @@ fn table<'d>(
     let reading_of = |t: &[u16]| pinyin_of(&parts.assets, t);
     let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut(), &reading_of)? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
-    // nothing offered to remember where nothing is learned
     let mut options = table_options(method, s);
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
-    options.offer_words = options.offer_words && habits;
     // 五笔拼音 mixes pinyin in, no lookup; made on first lookup: most tables never do
     let look_up: Option<Box<dyn Session + 'd>> = if options.pinyin_key.is_none() && !options.look_up_key {
         None
@@ -608,7 +605,6 @@ fn stroke<'d>(s: &EngineSettings, parts: &Parts<'d>) -> Option<Box<dyn EngineSes
     let options = StrokeOptions {
         page_size: s.page_size as usize,
         order_by_use: own.and_then(|t| t.order_by_use).unwrap_or(true),
-        offer_words: own.and_then(|t| t.offer_words).unwrap_or(true) && learner.use_habits,
         space_picks_prediction: s.space_picks_prediction,
     };
     let open = learner.habits();

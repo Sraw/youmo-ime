@@ -9,7 +9,7 @@ use crate::engine::dealt;
 use crate::typist::{
     self, As, Dice, Files, Keyboard, Order, Script, Table, Unit, World, columns, labels, scripts, yet,
 };
-use crate::{Result, ensure, fail, metrics, write_lines};
+use crate::{Result, ensure, metrics, write_lines};
 use std::collections::{BTreeMap, BTreeSet};
 use youmo_engine::runtime::settings::ModelLevel;
 use youmo_engine::text::{Text, code_point_count, lossy};
@@ -20,9 +20,8 @@ const LOOKED: i32 = 60;
 struct Hand {
     /// How many of the table's words are typed a character at a time.
     spell: f64,
-    /// How often it stops after a character, long enough to read an offer.
+    /// How often it stops after a character: nothing the engine hears now that nothing is offered.
     pause: f64,
-    taps: bool,
 }
 
 #[derive(Default)]
@@ -62,9 +61,6 @@ fn typed(w: &World, order: &Order, k: &mut Keyboard, lines: &[String], hand: Han
                 }
             }
             out.wrong += (put != text) as usize;
-            if code_point_count(&text) == 1 && dice.under(hand.pause) {
-                k.stops(hand.taps);
-            }
             out.chars += code_point_count(&text);
             k.on_day(out.chars / DAY);
             if out.chars >= chars {
@@ -131,7 +127,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         for script in &scripts {
             for &spell in &spells {
                 for &pause in &pauses {
-                    jobs.extend([false, true].map(|taps| Job { table, script, hand: Hand { spell, pause, taps } }));
+                    jobs.push(Job { table, script, hand: Hand { spell, pause } });
                 }
             }
         }
@@ -145,44 +141,33 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
                 orders.insert(j.table.name, Order::new(&files, j.table)?);
             }
             let mut k = keyboard(&world, j.table);
-            let l = typed(&world, &orders[j.table.name], &mut k, &j.script.lines, j.hand, chars, seed);
-            // or the numbers would go on saying it is not there
-            let untapped = !j.hand.taps && !l.words.is_empty();
-            if untapped && !yet::MAKES_WORDS_UNTAPPED {
-                return fail("the engine makes words with no tap: yet::MAKES_WORDS_UNTAPPED is to say so".into());
-            }
-            Ok(l)
+            Ok(typed(&world, &orders[j.table.name], &mut k, &j.script.lines, j.hand, chars, seed))
         };
         mine.into_iter().map(run).collect()
     })?;
 
-    let head = "table,text,a character at a time,stops,learned,words,in the table,not words,of the new labelled,unlabelled,codes stopped,typed by their code once,the split's (A),A not words,A labelled,typed wrong";
+    let head = "table,text,a character at a time,stops,words,in the table,not words,of the new labelled,unlabelled,codes stopped,typed by their code once,the split's (A),A not words,A labelled,typed wrong";
     // the word model's own words are what the split learns; the rest came through the stage
     let split = World::new(&files)?;
     let mut rows = vec![head.split(',').map(String::from).collect::<Vec<_>>()];
-    let mut listed = vec!["table\ttext\tspell\tpause\ttapped\tword\tlabel\tsplit".to_string()];
+    let mut listed = vec!["table\ttext\tspell\tpause\tword\tlabel\tsplit".to_string()];
     for (j, l) in jobs.iter().zip(&done) {
-        let Hand { spell, pause, taps } = j.hand;
+        let Hand { spell, pause } = j.hand;
         let share = |p: f64| format!("{}%", (p * 100.0).round());
-        let tapped = if taps { "offers tapped" } else { "by itself" };
-        let mut row = vec![j.table.name.into(), j.script.name.clone(), share(spell), share(pause), tapped.into()];
-        if !taps && !yet::MAKES_WORDS_UNTAPPED {
-            row.extend([yet::NOT_YET.to_string()].into_iter().chain((0..9).map(|_| "-".into())));
-        } else {
-            let sorted = Sorted::of(&l.new, &labels);
-            let pieces = metrics::percent(sorted.pieces, sorted.labelled, 0);
-            let counts = [l.words.len(), l.words.len() - l.new.len(), sorted.pieces].map(|n| n.to_string());
-            let rest = [sorted.unlabelled, l.stopped.len(), l.tried.len()].map(|n| n.to_string());
-            let a: BTreeSet<Text> = l.new.iter().filter(|w| split.words(w).len() == 1).cloned().collect();
-            let by_a = Sorted::of(&a, &labels);
-            let a_cols = [a.len().to_string(), by_a.pieces.to_string(), by_a.labelled.to_string()];
-            row.extend(counts.into_iter().chain([pieces]).chain(rest).chain(a_cols));
-            listed.extend(l.words.iter().map(|w| {
-                let label = labels.get(w).map_or("?".into(), char::to_string);
-                let how = if split.words(w).len() == 1 { "A" } else { "B" };
-                format!("{}\t{}\t{spell}\t{pause}\t{tapped}\t{}\t{label}\t{how}", j.table.name, j.script.name, lossy(w))
-            }));
-        }
+        let mut row = vec![j.table.name.into(), j.script.name.clone(), share(spell), share(pause)];
+        let sorted = Sorted::of(&l.new, &labels);
+        let pieces = metrics::percent(sorted.pieces, sorted.labelled, 0);
+        let counts = [l.words.len(), l.words.len() - l.new.len(), sorted.pieces].map(|n| n.to_string());
+        let rest = [sorted.unlabelled, l.stopped.len(), l.tried.len()].map(|n| n.to_string());
+        let a: BTreeSet<Text> = l.new.iter().filter(|w| split.words(w).len() == 1).cloned().collect();
+        let by_a = Sorted::of(&a, &labels);
+        let a_cols = [a.len().to_string(), by_a.pieces.to_string(), by_a.labelled.to_string()];
+        row.extend(counts.into_iter().chain([pieces]).chain(rest).chain(a_cols));
+        listed.extend(l.words.iter().map(|w| {
+            let label = labels.get(w).map_or("?".into(), char::to_string);
+            let how = if split.words(w).len() == 1 { "A" } else { "B" };
+            format!("{}\t{}\t{spell}\t{pause}\t{}\t{label}\t{how}", j.table.name, j.script.name, lossy(w))
+        }));
         row.push(l.wrong.to_string());
         rows.push(row);
     }

@@ -5,15 +5,15 @@
 
 use crate::small::*;
 use youmo_engine::learn::control::learning_op::{
-    BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem,
+    BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::runtime::Engines;
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
-use youmo_engine::runtime::keyboard::{REMEMBER, STROKE_KEYS, STROKE_ZERO, event};
+use youmo_engine::runtime::keyboard::{STROKE_KEYS, STROKE_ZERO, event};
 use youmo_engine::runtime::settings::EngineSettings;
-use youmo_engine::session::{Action, Context};
+use youmo_engine::session::Context;
 use youmo_engine::text::u16s;
 
 fn blocked(e: &mut Engines<'_>) -> Vec<ListedItem> {
@@ -95,29 +95,30 @@ fn the_screens_zero_ends_the_input_each_parts_first_going_in_before_it() {
 }
 
 #[test]
-fn a_word_remembered_is_the_users_and_its_undo_takes_it_back_even_after_a_switch() {
-    let disk = Disk::new();
-    let mut w = World::new().on(disk.files());
-    w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
-    w.run(|e| {
-        e.reset(STROKE);
-        e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
-        e.keys(STROKE, "zphzsh");
-        assert_eq!(e.pick(STROKE, "好"), "好");
-        e.keys(STROKE, "hshnpn");
-        let at = e.at(STROKE, "拟");
-        let offer = e.press(STROKE, event::PICK, at).word_offer.expect("offered");
-        assert_eq!(offer.words.iter().map(|w| text(&w.text)).collect::<Vec<_>>(), ["好拟"]);
-        e.sent(STROKE, REMEMBER, &Action::OfferShown(offer.id));
-        let tap = Action::Remember { id: offer.id, index: 0, before: u16s("好拟") };
-        assert_eq!(e.sent(STROKE, REMEMBER, &tap).remembered.map(|r| text(&r.text)), Some("好拟".into()));
-        let mine = |e: &mut Engines<'_>| e.all_user_words().iter().any(|w| w.text == u16s("好拟"));
-        assert!(mine(e));
-        assert!(e.afresh(PINYIN, "haoni").contains(&"好拟".to_string()));
-        e.reset(PINYIN);
-        e.sent(PINYIN, REMEMBER, &Action::Unremember { text: u16s("好拟"), code: offer.words[0].code.clone() });
-        assert!(!mine(e));
-    });
+fn a_word_typed_split_is_the_users_at_once_and_pinyin_types_it_one_typed_a_character_at_a_time_is_not() {
+    for (split, mine) in [(true, true), (false, false)] {
+        let disk = Disk::new();
+        let mut w = World::new().on(disk.files());
+        w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
+        w.run(|e| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            if split {
+                e.keys(STROKE, "zphzsh'hshnpn");
+                assert_eq!(e.pick(STROKE, "好拟"), "好拟");
+            } else {
+                e.keys(STROKE, "zphzsh");
+                assert_eq!(e.pick(STROKE, "好"), "好");
+                e.keys(STROKE, "hshnpn");
+                assert_eq!(e.pick(STROKE, "拟"), "拟");
+            }
+            e.reset(PINYIN);
+            e.keys(PINYIN, "haoni");
+            let at = e.at(PINYIN, "好拟");
+            let LearningResult::Menu(menu) = e.act(PINYIN, CandidateAct::Menu, at, "好拟") else { panic!() };
+            assert_eq!(menu.kind == WordKind::Mine, mine, "split: {split}: {menu:?}");
+        });
+    }
 }
 
 // no prediction shown after the commit, so nothing but the key passed on ends the context

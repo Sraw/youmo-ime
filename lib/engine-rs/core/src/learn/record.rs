@@ -210,6 +210,8 @@ impl Row {
     pub const CORRECTED: i32 = 8;
     pub const RETYPED: i32 = 16;
     pub const OWN_FIRST: i32 = 32;
+    /// A whole row of a word typed by its parts' strokes (分词), the user's at once (2 to [MAX_SPLIT] Han).
+    pub const SPLIT: i32 = 64;
     pub const HOW_FIRST: u16 = b'A' as u16;
     pub const HOW_PICKED: u16 = b'B' as u16;
     pub const DICTIONARY: i32 = 0;

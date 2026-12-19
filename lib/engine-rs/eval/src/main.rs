@@ -22,7 +22,6 @@ mod sets;
 mod strokes;
 mod table;
 mod table_blind;
-mod table_rules;
 mod table_words;
 mod touch;
 mod tuning;
@@ -264,25 +263,11 @@ const COMMANDS: &[Command] = &[
         run: table_words::command,
     },
     Command {
-        name: "table-rules",
-        usage: "<data dir> <text.txt or set.tsv>... [--labels <word, W|P|X>.tsv] [--tables <preset>,...] [--pauses <p>,...] [--spell <p>,...] [--models on|off] [--chars <n a text>] [--seed <n>] [--threads <n>] [--out <words.tsv>]",
-        operands: (2, usize::MAX),
-        options: "labels tables pauses spell models chars seed threads out",
-        run: table_rules::command,
-    },
-    Command {
         name: "key-times",
         usage: "<data dir> <set.tsv> [--tables <preset>,...] [--tiers low,medium,high] [--own <words>,...] [--new-words <n>] [--limit <samples>] [--seed <n>]",
         operands: (2, 2),
         options: "tables tiers own new-words limit seed",
         run: key_times::command,
-    },
-    Command {
-        name: "table-offers",
-        usage: "<pinyin.data> <set.tsv> <x.data> [--names <names.txt>]",
-        operands: (3, 3),
-        options: "names",
-        run: table::offers,
     },
     Command {
         name: "predict-learn",

@@ -440,15 +440,13 @@ fn a_wildcards_commit_is_learned_whole_and_taken_back() {
 }
 
 #[test]
-fn a_traditional_tables_run_is_remembered_as_it_writes_it_and_learned_simplified() {
+fn a_traditional_tables_characters_are_learned_simplified() {
     let typist = Typist::new();
     let table = dictionary(&["ig 說", "iggg 說", "ih 訂", "ihty 訂", "ihjx 尖", "igix 水"]);
     let mut parts = typist.parts(&table, TableOptions::wubi());
     parts.language.as_mut().unwrap().simplify = Box::new(|t| u16s(&lossy(t).replace('說', "说").replace('訂', "订")));
     let mut t = typist.with(&table, parts);
-    let offer = t.keys("ig ih ").word_offer.expect("an offer");
+    t.keys("ig ih ");
     let learned = |text: &str| typist.log.lock().unwrap().state().word_uses.contains_key(&u16s(text));
     assert!(learned("说") && !learned("說"));
-    assert_eq!(lossy(&t.remember(&offer, "說訂").commit), "說訂");
-    assert_eq!(typist.remembered(), [("igih".into(), "說訂".into())]);
 }

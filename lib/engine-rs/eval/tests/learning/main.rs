@@ -170,44 +170,18 @@ fn words_of_the_users_own_stop_a_code_and_take_no_first_place() {
 }
 
 #[test]
-fn characters_typed_apart_are_words_once_their_offer_is_tapped() {
+fn characters_typed_apart_seen_too_few_times_make_no_word_paused_or_not() {
     let d = Data::new();
     let text = d.write("text.txt", "叫甜王，来甜王\n甜王来\n");
     let labels = d.write("labels.tsv", "甜王\tW\n叫甜\tX\n");
     let out = d.path("out.tsv");
     let args = [&text, "--labels", &labels, "--spell", "1", "--pauses", "0,1", "--own", "2", "--out", &out];
     let printed = d.eval("table-words", &args).unwrap();
-    let row = |stops: &str, tapped: &str| -> Vec<String> {
-        let found = printed.iter().find(|r| r.len() > 11 && r[3] == stops && r[4] == tapped).unwrap();
-        found[5..].to_vec()
-    };
-    // too few sightings for a word to be made untapped
     for stops in ["0%", "100%"] {
-        assert_eq!(row(stops, "by itself"), ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0", "0"]);
+        let found = printed.iter().find(|r| r.len() > 11 && r[3] == stops).unwrap();
+        assert_eq!(found[4..], ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0", "0"], "{stops}");
     }
-    assert_eq!(
-        row("0%", "offers tapped"),
-        ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0", "0"],
-        "an offer not stopped for is not read"
-    );
-    let learned: Vec<_> = d.read("out.tsv").into_iter().skip(1).map(|r| r[5].clone() + &r[6]).collect();
-    assert_eq!(learned, ["叫甜X", "来甜?", "甜王W"]);
-    // one with no label is in no share; 日期 no more puts itself in under 甜王's code
-    assert_eq!(row("100%", "offers tapped"), ["3", "0", "1", "50%", "1", "1", "1", "0", "0", "0", "0"]);
-}
-
-#[test]
-fn a_word_offered_once_is_learned_by_a_gate_alone_never_by_the_repeats() {
-    let d = Data::new();
-    let text = d.write("text.txt", "叫甜王\n");
-    let out = d.path("out.tsv");
-    let args = [&text, "--spell", "1", "--pauses", "0", "--models", "off", "--out", &out];
-    let printed = d.eval("table-rules", &args).unwrap();
-    let learned = |rule: &str| printed.iter().find(|r| r.len() > 10 && r[3] == rule).map(|r| r[4].clone());
-    assert_eq!(learned("repeats").as_deref(), Some("0"));
-    assert_ne!(learned("n-gram alone").as_deref(), Some("0"));
-    let words: Vec<String> = d.read("out.tsv").into_iter().skip(1).map(|r| r[4].clone() + ":" + &r[5]).collect();
-    assert!(words.iter().all(|w| w.starts_with("n-gram alone:") || w.contains(" alone:")), "{words:?}");
+    assert_eq!(d.read("out.tsv").len(), 1, "the head alone");
 }
 
 #[test]

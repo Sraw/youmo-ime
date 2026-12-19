@@ -246,7 +246,7 @@ fn option(o: &mut TableOptions, arg: &str) {
         "selectionKeys" => o.selection_keys = keys(),
         "pageSize" => o.page_size = int() as usize,
         "lookUpKey" => o.look_up_key = on,
-        "offerWords" => o.offer_words = on,
+        "offerWords" => {}
         "spacePicks" => o.space_picks_prediction = on,
         "keyLabels" => o.key_labels = KeyLabels::named(value).expect("a KeyLabels"),
         _ => panic!("no option {name}"),

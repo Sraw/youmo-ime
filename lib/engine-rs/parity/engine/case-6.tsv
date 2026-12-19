@@ -6291,15 +6291,12 @@ c	京	亾两业仆	乗乛乲
 e	engine-wubi	6	0	1
 =	京		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亱	世
-wo	1	主京	ovnh
 e	engine-wubi	0	983301	1	shown	1
 =			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亱	世
-wo	1	主京	ovnh
 e	engine-wubi	0	983301	1	remember	1	0	主京
-=	主京		0	0	0	1	1	2	0	1		0	2	-1	0	0	-1	0	0
+=			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	亱	世
-rm	主京	ovnh
 e	engine-wubi	0	111	1
 =		o	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	东	並	个	丷
@@ -6744,7 +6741,7 @@ e	engine-wubi	0	106	1
 =	乌不介五		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	仆京乞
 ?counts
-Q	0	7	1
+Q	0	6	1
 @uptime	432798
 e	engine-wubi	6	0	1
 =	仆京乞		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
@@ -6877,7 +6874,7 @@ e	engine-wubi	0	106	1
 c	乗乩乞两	亸产下	乪乣亸	丗乭丗丘
 h		jt	km	ky
 ?counts
-Q	0	7	1
+Q	0	6	1
 e	engine-wubi	0	12290	1
 =	乗乩乞两		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @context	engine-wubi	on		y	-
@@ -6937,7 +6934,7 @@ e	engine-wubi	0	983313	1
 e	engine-wubi	0	983312	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?counts
-Q	0	7	1
+Q	0	6	1
 e	engine-wubi	5	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	444036
@@ -7305,15 +7302,12 @@ h	q
 e	engine-wubi	0	113	1
 =	並		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	书	两	亰
-wo	2	东並	ojoh
 e	engine-wubi	0	983301	1	shown	2
 =			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	书	两	亰
-wo	2	东並	ojoh
 e	engine-wubi	0	983301	1	remember	2	0	东並
-=	东並		0	0	0	1	1	3	0	1		0	2	-1	0	0	-1	0	0
+=			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	书	两	亰
-rm	东並	ojoh
 e	engine-wubi	0	983315	1
 =			0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	书	两	亰

@@ -27,8 +27,6 @@ pub struct TableOptions {
     pub key_labels: KeyLabels,
     /// Whether 拼 (`Action::LookUp`) turns pinyin lookup on: the keyboard has the key.
     pub look_up_key: bool,
-    /// 逐字打出后给出组词: characters typed one at a time are offered as a word to remember.
-    pub offer_words: bool,
     /// 空格上屏联想词.
     pub space_picks_prediction: bool,
 }
@@ -52,7 +50,6 @@ impl Default for TableOptions {
             roots: None,
             key_labels: KeyLabels::None,
             look_up_key: true,
-            offer_words: true,
             space_picks_prediction: false,
         }
     }

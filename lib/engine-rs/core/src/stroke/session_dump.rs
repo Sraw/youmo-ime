@@ -389,7 +389,6 @@ impl<'d> Runner<'d> {
             options: StrokeOptions {
                 page_size: self.page,
                 order_by_use: self.on("order"),
-                offer_words: self.on("offer"),
                 space_picks_prediction: self.on("spacepicks"),
             },
             prediction: self.on("prediction"),

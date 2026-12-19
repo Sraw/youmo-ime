@@ -173,25 +173,18 @@ impl Timed<'_> {
         }
     }
 
-    /// [word] made the user's as this keyboard makes one: typed twice in pinyin; its characters one at a time and the
-    /// offer tapped elsewhere. Whether it is.
+    /// [word] made the user's: typed twice in pinyin, by a table too (a made-up word is learned from runs only once
+    /// seen apart, which a few lines do not give; the words are one copy); split by strokes. Whether it is.
     fn new_word(&mut self, method: &Method, (word, reading): &(Text, String)) -> bool {
-        if let Method::Pinyin = method {
-            let text = youmo_engine::text::lossy(word);
-            (0..2).for_each(|_| self.pinyin(&reading.replace(' ', ""), &text));
-        } else {
-            // a run of its own
-            self.k.context(false);
-            for c in characters(word) {
-                match method {
-                    Method::Table(_, order) => match order.known(&c) {
-                        Some(known) => drop(self.word(&known.code, &c)),
-                        None => return false,
-                    },
-                    _ => self.strokes(&c),
-                }
+        match method {
+            Method::Strokes => self.strokes(word),
+            _ => {
+                let was = std::mem::replace(&mut self.k.im, im::PINYIN);
+                let text = youmo_engine::text::lossy(word);
+                (0..2).for_each(|_| self.pinyin(&reading.replace(' ', ""), &text));
+                self.k.im = was;
+                self.k.context(false);
             }
-            self.k.stops(true);
         }
         self.rest();
         self.k.is_own(word)

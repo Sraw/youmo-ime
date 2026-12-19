@@ -24,12 +24,12 @@ use youmo_engine::runtime::assets::{Blobs, DirBlobs, EngineAssets, Lazy};
 use youmo_engine::runtime::engines::Engines;
 use youmo_engine::runtime::factory::NoSeams;
 use youmo_engine::runtime::im;
-use youmo_engine::runtime::keyboard::{REMEMBER, event};
+use youmo_engine::runtime::keyboard::event;
 use youmo_engine::runtime::settings::{EngineSettings, ModelLevel, TableSettings};
 use youmo_engine::runtime::shelf::{Shelf, TABLE_DIR, table_method};
 use youmo_engine::session::predictions::ModelWords;
 use youmo_engine::session::table_word_offers::is_han_script;
-use youmo_engine::session::{Action, Clock, Context, Session, Snapshot, WordOffer};
+use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::stroke::Strokes;
 use youmo_engine::table::{TableDictionary, TableOptions};
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
@@ -37,10 +37,6 @@ use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 /// What the engine does not do yet and the measurements wait for, all of it here: the step that brings one changes it
 /// here alone, and a test says so when it has not.
 pub mod yet {
-    /// Characters typed one at a time make a word with no tap on its offer.
-    pub const MAKES_WORDS_UNTAPPED: bool = true;
-    /// Said in place of a number that cannot be measured.
-    pub const NOT_YET: &str = "not there yet";
     /// The orders a table is typed in: its settings' 调频 off and on. With the switch gone, the engine's one.
     pub const ORDERS: [(&str, Option<bool>); 2] = [("off", Some(false)), ("on", Some(true))];
 }
@@ -160,11 +156,6 @@ impl World {
         })
     }
 
-    /// The small and the large sentence model, where read.
-    pub fn models(&self) -> [Option<&'static SentenceModel<'static>>; 2] {
-        [self.small, self.large]
-    }
-
     pub fn with_strokes(mut self) -> Result<World> {
         let file = path(&self.roots, "engine/stroke.data")?;
         self.strokes = Some(Box::leak(Box::new(engine::strokes(&file, self.data, self.index)?)));
@@ -197,7 +188,7 @@ impl World {
             tables: table_method(own).map(|m| (m.group.to_string(), group)).into_iter().collect(),
             ..EngineSettings::default()
         });
-        Keyboard { engines, im: listed, clock, learning: true, before: String::new(), offer: None, shown: None }
+        Keyboard { engines, im: listed, clock, learning: true, before: String::new(), shown: None }
     }
 
     /// [line] as it is typed: the model's words the table has, else its characters; one at a time [spell] of the words.
@@ -310,8 +301,6 @@ pub struct Keyboard {
     clock: Arc<StepClock>,
     pub learning: bool,
     pub before: String,
-    /// What the last key offered to remember.
-    pub offer: Option<WordOffer>,
     // a list is up: a code's, or 联想's (true)
     shown: Option<bool>,
 }
@@ -323,7 +312,6 @@ impl Keyboard {
             self.before.pop();
         }
         self.before.push_str(&lossy(&s.commit));
-        self.offer = s.word_offer.clone();
         self.shown = (!s.preedit.is_empty() || !s.candidates.is_empty()).then_some(s.predicting);
         s
     }
@@ -378,16 +366,6 @@ impl Keyboard {
     /// [text]'s place among the first [among] shown.
     pub fn at(&mut self, text: &[u16], among: i32) -> Option<i32> {
         self.engines.candidates(self.im, 0, among).iter().position(|c| c.text == text).map(|i| i as i32)
-    }
-
-    /// The typist stops with the offer of the last key up: all the engine hears of a stop. [tap]: takes its first word.
-    pub fn stops(&mut self, tap: bool) {
-        let Some(offer) = self.offer.take() else { return };
-        self.send(event::CHAR, REMEMBER, Some(&Action::OfferShown(offer.id)));
-        if tap {
-            let before = u16s(&self.before);
-            self.send(event::CHAR, REMEMBER, Some(&Action::Remember { id: offer.id, index: 0, before }));
-        }
     }
 
     /// The day [n] days after the first.
