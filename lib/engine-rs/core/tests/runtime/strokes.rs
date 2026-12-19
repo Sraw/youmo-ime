@@ -248,6 +248,34 @@ fn recalled_words_never_picked_wait_for_the_lexicons_first_five_then_for_its_nex
 }
 
 #[test]
+fn of_the_words_typed_the_same_day_the_last_is_first_on_the_days_after_too() {
+    let disk = Disk::new();
+    let w = ten_words().on(disk.files());
+    w.run(|e| ["木子", "木丑"].iter().for_each(|word| typed_apart(e, word)));
+    // picked whole, 丑's use as one typed apart before
+    w.run(|e| {
+        for word in ["木卯", "木寅"] {
+            e.afresh(STROKE, "h's");
+            assert_eq!(e.pick(STROKE, word), word);
+            e.reset(STROKE);
+        }
+    });
+    for day in 0..3 {
+        w.run(|e| {
+            let shown = e.afresh(STROKE, "h's");
+            assert_eq!(shown[..2], ["木寅", "木卯"], "day {day}");
+            let at = |text: &str| shown.iter().position(|t| t == text);
+            assert_eq!((at("木丑"), at("木子")), (Some(7), Some(12)), "day {day}: {shown:?}");
+            e.reset(STROKE);
+            // the day's first commit folds the days before
+            e.keys(PINYIN, "mu");
+            e.pick(PINYIN, "木");
+        });
+        w.now.0.fetch_add(DAY, std::sync::atomic::Ordering::SeqCst);
+    }
+}
+
+#[test]
 fn a_word_the_lexicon_has_keeps_its_place_though_typed_a_character_at_a_time() {
     ten_words().run(|e| {
         let at = |e: &mut Engines<'_>| {

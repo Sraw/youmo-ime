@@ -411,6 +411,7 @@ impl Keyboard {
                     text: text.clone(),
                     reading,
                     uses: DayCounts::of(&[(day, times)]),
+                    last: 0,
                 });
             }
         }

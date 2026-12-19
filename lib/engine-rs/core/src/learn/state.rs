@@ -149,7 +149,7 @@ pub struct LearnState {
     /// Words of characters 笔画 typed one at a time, for its 分词 alone.
     pub runs: HashMap<Text, DayCounts>,
     // the commits of the last day each of [runs] was typed by, for their undo, and the last each text was put in whole
-    // by: these order the texts of one day. The tail is replayed at each open, so neither needs a row
+    // by: these order the texts of one day, the last of the two kept in their rows
     run_by: HashMap<Text, Vec<i64>>,
     put_in: HashMap<Text, i64>,
     pub firsts: LinkedMap<FirstKey, First>,
@@ -441,10 +441,12 @@ impl LearnState {
                 self.buried.insert(text.clone());
             }
             TableBlockRow { im, code, text } => self.table_block(im, code, text, true),
-            WordUseRow { text, reading, uses } => {
+            WordUseRow { text, reading, uses, last } => {
+                self.put_in_row(text, *last);
                 self.word_uses.entry(text.clone()).or_default().insert(reading.clone(), uses.clone());
             }
-            RunRow { text, uses } => {
+            RunRow { text, uses, last } => {
+                self.put_in_row(text, *last);
                 self.runs.insert(text.clone(), uses.clone());
             }
             DateRow { day, local_day } => {
@@ -529,7 +531,7 @@ impl LearnState {
             !uses.is_empty()
         });
         let (words, runs) = (&self.word_uses, &self.runs);
-        self.put_in.retain(|t, _| words.contains_key(t));
+        self.put_in.retain(|t, _| words.contains_key(t) || runs.contains_key(t));
         self.run_by.retain(|t, _| runs.contains_key(t));
         // yesterday's are past undoing
         self.run_by.values_mut().for_each(|by| by.drain(..by.len().saturating_sub(1)).for_each(drop));
@@ -812,7 +814,13 @@ impl LearnState {
         });
     }
 
-    /// The commit [text] was last put in whole or typed in a run by, 0 if folded since: orders those of one day.
+    fn put_in_row(&mut self, text: &Text, last: i64) {
+        if last != 0 {
+            self.put_in.insert(text.clone(), last);
+        }
+    }
+
+    /// The commit [text] was last put in whole or typed in a run by, 0 not known: orders those of one day.
     pub fn last_put_in(&self, text: &[u16]) -> i64 {
         let run = self.run_by.get(text).and_then(|by| by.last());
         run.max(self.put_in.get(text)).copied().unwrap_or(0)
@@ -1010,7 +1018,7 @@ impl LearnState {
                     // its sequence taken: no later commit shares it
                     self.next_seq = self.next_seq.max(value.since_seq.wrapping_add(1));
                 }
-                WordUseRow { text, reading, uses } => {
+                WordUseRow { text, reading, uses, .. } => {
                     let readings = self.word_uses.entry(text.clone()).or_default();
                     readings.entry(reading.clone()).or_insert_with(|| uses.clone());
                 }
@@ -1199,11 +1207,12 @@ impl LearnState {
         }
         for (text, readings) in sorted(&self.word_uses) {
             for (reading, uses) in sorted(readings) {
-                row(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone() });
+                let last = if reading.is_empty() { self.last_put_in(text) } else { 0 };
+                row(WordUseRow { text: text.clone(), reading: reading.clone(), uses: uses.clone(), last });
             }
         }
         for (text, uses) in sorted(&self.runs) {
-            row(RunRow { text: text.clone(), uses: uses.clone() });
+            row(RunRow { text: text.clone(), uses: uses.clone(), last: self.last_put_in(text) });
         }
         for (&d, &local) in sorted(&self.dates) {
             row(DateRow { day: d, local_day: local });

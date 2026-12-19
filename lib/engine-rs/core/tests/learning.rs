@@ -395,6 +395,7 @@ fn words_taken_in_keep_their_uses_where_the_phone_has_none() {
         text: u16s(text),
         reading: u16s("ni hao"),
         uses: DayCounts::of(&[(day, n)]),
+        last: 0,
     };
     log.absorb(&[mine_row("拟好", "ni hao"), used("拟好", 3), used("你好", 5)]);
     assert_eq!((uses(log.state(), "拟好"), uses(log.state(), "你好")), (3, 1));

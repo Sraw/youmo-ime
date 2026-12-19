@@ -313,7 +313,7 @@ impl Learner {
             let used = state.word_uses.get(&e.text).and_then(|r| r.get(&reading)).is_some();
             if *count > 0.0 && !used {
                 let uses = DayCounts::of(&[(state.day, crate::user::dictionary_compiler::java_round(*count).max(1))]);
-                rows.push(LearnRecord::WordUseRow { text: e.text.clone(), reading, uses });
+                rows.push(LearnRecord::WordUseRow { text: e.text.clone(), reading, uses, last: 0 });
             }
         }
         l.absorb(&rows);

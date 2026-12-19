@@ -345,10 +345,11 @@ pub enum LearnRecord {
     Cut,
     BatchRow { id: i32, file: Text, local_day: i32, count: i32 },
     ImportedRow { batch: i32, order: i32, text: Text, reading: Text },
-    WordUseRow { text: Text, reading: Text, uses: DayCounts },
+    // [last], as a [RunRow]'s: the commit it was last put in whole by, 0 not known, for the order of one day's.
+    WordUseRow { text: Text, reading: Text, uses: DayCounts, last: i64 },
     DateRow { day: i32, local_day: i32 },
     // A [RunTyped]'s word.
-    RunRow { text: Text, uses: DayCounts },
+    RunRow { text: Text, uses: DayCounts, last: i64 },
     // [FirstsMoved] was done.
     FirstsMovedRow,
     // A word the user deleted: never learned again with no pick of it.

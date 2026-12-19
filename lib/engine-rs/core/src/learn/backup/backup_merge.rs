@@ -322,10 +322,10 @@ fn both(ours: LearnRecord, theirs: LearnRecord) -> LearnRecord {
             older: older.max(o),
             first_seq,
         },
-        (WordUseRow { text, reading, uses }, WordUseRow { uses: u, .. }) => {
-            WordUseRow { text, reading, uses: max(&uses, &u) }
+        (WordUseRow { text, reading, uses, last }, WordUseRow { uses: u, .. }) => {
+            WordUseRow { text, reading, uses: max(&uses, &u), last }
         }
-        (RunRow { text, uses }, RunRow { uses: u, .. }) => RunRow { text, uses: max(&uses, &u) },
+        (RunRow { text, uses, last }, RunRow { uses: u, .. }) => RunRow { text, uses: max(&uses, &u), last },
         (MineRow { text, value: o }, MineRow { value: t, .. }) => {
             // another reading is another word: the phone's
             if t.reading != o.reading {
@@ -403,8 +403,8 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
             older,
             first_seq,
         },
-        WordUseRow { text, reading, uses } => WordUseRow { text, reading, uses: shifted_counts(&uses, by) },
-        RunRow { text, uses } => RunRow { text, uses: shifted_counts(&uses, by) },
+        WordUseRow { text, reading, uses, last } => WordUseRow { text, reading, uses: shifted_counts(&uses, by), last },
+        RunRow { text, uses, last } => RunRow { text, uses: shifted_counts(&uses, by), last },
         FirstRow { code, prev, mut value } => {
             value.last_day = value.last_day.wrapping_add(by);
             FirstRow { code, prev, value }

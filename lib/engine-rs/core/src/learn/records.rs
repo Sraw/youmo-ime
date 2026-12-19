@@ -269,7 +269,15 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
                 o.boolean(true);
             }
         }
-        _ => row_fields(o, r, kind),
+        _ => {
+            row_fields(o, r, kind);
+            // past 0.7.3's fields, so of a row alone: one absorbed is followed by the next with nothing between
+            if let WordUseRow { last, .. } | RunRow { last, .. } = r
+                && *last != 0
+            {
+                o.long(*last);
+            }
+        }
     }
 }
 
@@ -317,7 +325,7 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
             o.int(*last_day);
         }
         FirstsMovedRow => {}
-        RunRow { text, uses } => {
+        RunRow { text, uses, .. } => {
             o.utf(text);
             days(o, uses);
         }
@@ -362,7 +370,7 @@ fn row_fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i
         Cut => {}
         BatchRow { id, file, local_day, count } => batch(o, *id, file, *local_day, *count),
         ImportedRow { batch, order, text, reading } => imported(o, *batch, *order, text, reading),
-        WordUseRow { text, reading, uses } => {
+        WordUseRow { text, reading, uses, .. } => {
             o.utf(text);
             o.utf(reading);
             days(o, uses);
@@ -525,7 +533,10 @@ impl Reader {
     /// None for a [KIND] row; one that does not read is [LearnRecord::Unknown], its fields as they are.
     pub fn decode(&mut self, kind: i8, fields: &[u8]) -> Option<LearnRecord> {
         let mut input = DataIn::new(fields);
-        let read = if kind >= HEAD { self.row(kind, &mut input) } else { self.event(kind, &mut input).map(Some) };
+        let mut read = if kind >= HEAD { self.row(kind, &mut input) } else { self.event(kind, &mut input).map(Some) };
+        if let Ok(Some(LearnRecord::WordUseRow { last, .. } | LearnRecord::RunRow { last, .. })) = &mut read {
+            *last = input.long().unwrap_or(0);
+        }
         read.unwrap_or_else(|_| Some(LearnRecord::Unknown { kind, fields: fields.to_vec() }))
     }
 
@@ -678,13 +689,13 @@ impl Reader {
             NO_PREDICT_ROW => NoPredictRow { prev: i.utf()?, text: i.utf()? },
             BATCH_ROW => BatchRow { id: i.int()?, file: i.utf()?, local_day: i.int()?, count: i.int()? },
             IMPORTED_ROW => ImportedRow { batch: i.int()?, order: i.int()?, text: i.utf()?, reading: i.utf()? },
-            WORD_USE_ROW => WordUseRow { text: i.utf()?, reading: i.utf()?, uses: read_days(i)? },
+            WORD_USE_ROW => WordUseRow { text: i.utf()?, reading: i.utf()?, uses: read_days(i)?, last: 0 },
             DATE_ROW => DateRow { day: i.int()?, local_day: i.int()? },
             TABLE_BLOCK_ROW => TableBlockRow { im: i.utf()?, code: i.utf()?, text: i.utf()? },
             PHRASE_ROW => PhraseRow { text: i.utf()?, count: i.int()?, last_day: i.int()? },
             DEMOTE_ROW => DemoteRow { code: read_code(i)?, text: i.utf()?, reading: i.utf()? },
             FIRSTS_MOVED_ROW => FirstsMovedRow,
-            RUN_ROW => RunRow { text: i.utf()?, uses: read_days(i)? },
+            RUN_ROW => RunRow { text: i.utf()?, uses: read_days(i)?, last: 0 },
             BURIED_ROW => BuriedRow { text: i.utf()? },
             _ => Unknown { kind, fields: i.rest().to_vec() },
         }))
@@ -1009,10 +1020,10 @@ mod tests {
             (45, R::Cut),
             (46, R::BatchRow { id: 1, file: u16s("words.txt"), local_day: 20_746, count: 2 }),
             (47, R::ImportedRow { batch: 1, order: 4, text: name().0, reading: name().1 }),
-            (48, R::WordUseRow { text: name().0, reading: name().1, uses: DayCounts::of(&[(2, 1), (3, 2)]) }),
+            (48, R::WordUseRow { text: name().0, reading: name().1, uses: DayCounts::of(&[(2, 1), (3, 2)]), last: 0 }),
             (49, R::PhraseRow { text: u16s("你好呀亲爱的"), count: 3, last_day: 2 }),
             (50, R::DemoteRow { code: code("qp", "shi"), text: u16s("是"), reading: u16s("shi") }),
-            (51, R::RunRow { text: u16s("甜王"), uses: DayCounts::of(&[(2, 1), (3, 2)]) }),
+            (51, R::RunRow { text: u16s("甜王"), uses: DayCounts::of(&[(2, 1), (3, 2)]), last: 7 }),
             (52, R::FirstsMovedRow),
             (53, R::BuriedRow { text: u16s("读取") }),
             (65, R::TableBlockRow { im, code: keys, text }),

@@ -70,10 +70,10 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
                 row("picked", text(&words.text), code.clone(), u.sum_from(i32::MIN) + older);
                 row("corrected", text(&words.text), code, corrections.sum_from(i32::MIN));
             }
-            LearnRecord::WordUseRow { text: t, reading, uses: u } => {
+            LearnRecord::WordUseRow { text: t, reading, uses: u, .. } => {
                 row("word", text(&t), text(&reading), u.sum_from(i32::MIN))
             }
-            LearnRecord::RunRow { text: t, uses: u } => row("run", text(&t), String::new(), u.sum_from(i32::MIN)),
+            LearnRecord::RunRow { text: t, uses: u, .. } => row("run", text(&t), String::new(), u.sum_from(i32::MIN)),
             LearnRecord::PairRow { prev, next, next_reading, count, .. } => {
                 row("pair", format!("{} {}", text(&prev), text(&next)), text(&next_reading), count)
             }
