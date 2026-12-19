@@ -35,8 +35,8 @@ napi-derive-ohos = "1.2"
 
 [dev-dependencies]
 # packs signed with the committed test key
-ed25519-dalek = { version = "2", default-features = false }
-sha2 = { version = "0.10", default-features = false }
+ed25519-dalek = { version = "3", default-features = false }
+sha2 = { version = "0.11", default-features = false }
 tempfile = "3"
 
 [features]

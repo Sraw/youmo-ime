@@ -234,7 +234,7 @@ impl Caller<'_> {
             if thrown(self.env) {
                 return 0;
             }
-            ((**self.env).CallLongMethodA.unwrap())(self.env, self.this, self.ids.ask, [int(what)].as_ptr())
+            ((**self.env).v1_6.CallLongMethodA)(self.env, self.this, self.ids.ask, [int(what)].as_ptr())
         }
     }
 
@@ -245,12 +245,12 @@ impl Caller<'_> {
                 return None;
             }
             let args = [int(what), int(limit)];
-            let s = ((**self.env).CallObjectMethodA.unwrap())(self.env, self.this, self.ids.text, args.as_ptr());
+            let s = ((**self.env).v1_6.CallObjectMethodA)(self.env, self.this, self.ids.text, args.as_ptr());
             if s.is_null() || thrown(self.env) {
                 return None;
             }
             let text = units(self.env, s);
-            ((**self.env).DeleteLocalRef.unwrap())(self.env, s);
+            ((**self.env).v1_6.DeleteLocalRef)(self.env, s);
             Some(text)
         }
     }
@@ -263,9 +263,9 @@ impl Caller<'_> {
                 return;
             }
             let args = [int(what), int(a), int(b), jvalue { l }];
-            ((**self.env).CallVoidMethodA.unwrap())(self.env, self.this, self.ids.act, args.as_ptr());
+            ((**self.env).v1_6.CallVoidMethodA)(self.env, self.this, self.ids.act, args.as_ptr());
             if !l.is_null() {
-                ((**self.env).DeleteLocalRef.unwrap())(self.env, l);
+                ((**self.env).v1_6.DeleteLocalRef)(self.env, l);
             }
         }
     }

@@ -30,7 +30,7 @@ youmo-replay = { path = "../replay", optional = true }
 uniffi = "0.33"
 memmap2 = "0.9"
 self_cell = "1.3"
-jni-sys = "0.3"
+jni-sys = "0.4"
 
 [lints.rust]
 # mapping the app's files and the thread-bound door; the core stays without

@@ -484,15 +484,15 @@ unsafe extern "system" fn drawn(
 ) -> jboolean {
     // SAFETY: as above; the region is the array's own length
     unsafe {
-        let mut read = vec![0; ((**env).GetArrayLength.unwrap())(env, cells) as usize];
-        ((**env).GetIntArrayRegion.unwrap())(env, cells, 0, read.len() as jsize, read.as_mut_ptr());
+        let mut read = vec![0; ((**env).v1_6.GetArrayLength)(env, cells) as usize];
+        ((**env).v1_6.GetIntArrayRegion)(env, cells, 0, read.len() as jsize, read.as_mut_ptr());
         if thrown(env) {
             return JNI_FALSE;
         }
         guarded(env, JNI_FALSE, || {
             let cells =
                 read.as_chunks::<4>().0.iter().map(|c| Cells { left: c[0], top: c[1], right: c[2], bottom: c[3] });
-            touch::drawn(&cells.collect::<Vec<_>>(), cell_px, x, y).into()
+            touch::drawn(&cells.collect::<Vec<_>>(), cell_px, x, y)
         })
     }
 }

@@ -10,8 +10,8 @@ plugins {
     id("youmo.lib-convention")
 }
 
-val ortVersion = "1.30.0"
-val ortSha256 = "150d1fd3356220e7539e17cb4ec81a7f6649218e5d2bab5afbeef6e23daf9641"
+val ortVersion = "1.32.0"
+val ortSha256 = "e251f0ef368717ddf1f12da0bd8b9e175edb07ec96eea7a6cbc21c3d29547989"
 
 // the app keeps whichever copy comes first, so this pin and sherpa-onnx's are held equal
 for (abi in listOf("arm", "aarch64", "x86_64", "i686")) {
@@ -27,10 +27,12 @@ val downloadOnnxruntime = tasks.register<DownloadTask>("downloadOnnxruntime") {
 
 val onnxruntimeDir = layout.buildDirectory.dir("onnxruntime")
 
-// the headers and the libraries, of the archive's AAR layout; not its Java API
+// the headers and the libraries, of the archive's AAR layout under its one top directory; not its Java API
 val unpackOnnxruntime = tasks.register<Sync>("unpackOnnxruntime") {
     from(downloadOnnxruntime.flatMap { it.outputFile }.map { zipTree(it) }) {
-        include("headers/**", "jni/*/libonnxruntime.so")
+        include("*/headers/**", "*/jni/*/libonnxruntime.so")
+        eachFile { path = path.substringAfter('/') }
+        includeEmptyDirs = false
     }
     into(onnxruntimeDir)
 }

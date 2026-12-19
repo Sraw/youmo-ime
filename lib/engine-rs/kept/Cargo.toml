@@ -25,3 +25,8 @@ libc = "0.2"
 
 [dev-dependencies]
 tempfile = "3"
+
+[lints.rust]
+# libc's calls on files (files.rs alone)
+unsafe_code = "allow"
+unsafe_op_in_unsafe_fn = "deny"

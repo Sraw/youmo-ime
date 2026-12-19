@@ -251,7 +251,8 @@ class LegacyBackupGoldenTest {
         makeFull("v0.6.1-beta2", "full-start-alt")
     }
 
-    private fun resource(path: String) = File(checkNotNull(javaClass.classLoader!!.getResource(path)) { "$path: none" }.toURI())
+    // where it lies, the tests running in the module's directory: AGP leaves hidden files (layouts/.converted) off the classpath
+    private fun resource(path: String) = File("src/test/resources/$path").also { check(it.exists()) { "$path: none" } }
 
     private fun matches(name: String, now: String): Boolean {
         if (System.getenv("BACKUP_GOLDEN_RECORD") == "1") {

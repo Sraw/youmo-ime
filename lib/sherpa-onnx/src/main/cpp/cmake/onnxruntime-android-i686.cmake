@@ -14,16 +14,16 @@ if(NOT BUILD_SHARED_LIBS)
   message(FATAL_ERROR "This file is for building shared libraries. BUILD_SHARED_LIBS: ${BUILD_SHARED_LIBS}")
 endif()
 
-set(onnxruntime_URL  "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.30.0/onnxruntime-android-1.30.0.zip")
-set(onnxruntime_HASH "SHA256=150d1fd3356220e7539e17cb4ec81a7f6649218e5d2bab5afbeef6e23daf9641")
+set(onnxruntime_URL  "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.32.0/onnxruntime-android-1.32.0.zip")
+set(onnxruntime_HASH "SHA256=e251f0ef368717ddf1f12da0bd8b9e175edb07ec96eea7a6cbc21c3d29547989")
 
 set(possible_file_locations
-  $ENV{HOME}/Downloads/onnxruntime-android-1.30.0.zip
-  ${CMAKE_SOURCE_DIR}/onnxruntime-android-1.30.0.zip
-  ${CMAKE_BINARY_DIR}/onnxruntime-android-1.30.0.zip
-  /tmp/onnxruntime-android-1.30.0.zip
+  $ENV{HOME}/Downloads/onnxruntime-android-1.32.0.zip
+  ${CMAKE_SOURCE_DIR}/onnxruntime-android-1.32.0.zip
+  ${CMAKE_BINARY_DIR}/onnxruntime-android-1.32.0.zip
+  /tmp/onnxruntime-android-1.32.0.zip
   # youmo: lib/handwriting's download of this archive (its build holds the two pins equal), not fetched twice
-  ${CMAKE_CURRENT_LIST_DIR}/../../../../../../.gradle/engine-downloads/onnxruntime-android-1.30.0.zip
+  ${CMAKE_CURRENT_LIST_DIR}/../../../../../../.gradle/engine-downloads/onnxruntime-android-1.32.0.zip
 )
 
 foreach(f IN LISTS possible_file_locations)

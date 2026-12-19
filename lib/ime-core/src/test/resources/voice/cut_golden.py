@@ -5,6 +5,7 @@ car-speech and car-only, unfiltered and through VoiceHighPass. A line: case, fil
     python3 cut_golden.py cut-golden.tsv   (needs onnxruntime and quiet_golden.py's)
 """
 import os, sys
+os.environ['ORT_DISABLE_TELEMETRY'] = '1'  # before the import: onnxruntime sends usage records to Microsoft otherwise
 import numpy as np
 import onnxruntime as ort
 sys.path.insert(0, os.path.dirname(__file__))

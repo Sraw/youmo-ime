@@ -59,7 +59,7 @@ class PacksUatTest {
     @Suppress("DEPRECATION") // getParcelableExtra(name, class) is API 33's
     private fun openedPacks(intent: Intent?) =
         intent?.component?.className == MainActivity::class.java.name &&
-            intent.getParcelableExtra<SettingsRoute>(MainActivity.EXTRA_SETTINGS_ROUTE) == SettingsRoute.Packs
+            intent?.getParcelableExtra<SettingsRoute>(MainActivity.EXTRA_SETTINGS_ROUTE) == SettingsRoute.Packs
 
     // a SettingsHarness test or one reading PackStore without a KeyboardHarness would else see the shelf a test before
     // it left

@@ -1,9 +1,9 @@
 {
     "uniqueId": "k2-fsa/sherpa-onnx",
-    "artifactVersion": "1.13.8",
+    "artifactVersion": "2.0.4",
     "description": "runs the basic voice pack's recognizer and silero: built from its source with this project's changes (lib/sherpa-onnx), in libyoumo_voice.so, voice input's library",
     "name": "k2-fsa/sherpa-onnx",
-    "website": "https://github.com/k2-fsa/sherpa-onnx/blob/v1.13.8/LICENSE",
+    "website": "https://github.com/k2-fsa/sherpa-onnx/blob/v2.0.4/LICENSE",
     "tag": "native",
     "licenses": [
         "Apache-2.0"

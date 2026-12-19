@@ -1,0 +1,11 @@
+{
+    "uniqueId": "JuliaStrings/utf8proc",
+    "artifactVersion": "2.12.0",
+    "description": "sherpa-onnx's reading of hotwords, in libyoumo_voice.so, voice input's library",
+    "name": "utf8proc",
+    "website": "https://github.com/JuliaStrings/utf8proc/blob/v2.12.0/LICENSE.md",
+    "tag": "native",
+    "licenses": [
+        "MIT"
+    ]
+}

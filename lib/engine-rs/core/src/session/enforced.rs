@@ -194,8 +194,8 @@ fn text_offset(c: &Cand, ctext: &[u16], k: usize, text: TextOf) -> Option<usize>
 
 fn from_end(c: &Cand, ctext: &[u16], k: usize, text: TextOf) -> Option<usize> {
     let mut after = 0;
-    for w in k..c.words.len() {
-        after += word_text(c.words[w], text)?.len();
+    for &w in &c.words[k..] {
+        after += word_text(w, text)?.len();
     }
     Some(ctext.len() - after)
 }

@@ -3,6 +3,7 @@ import java.nio.ByteOrder
 import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
+import java.util.jar.JarFile
 import java.util.zip.ZipFile
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
@@ -66,7 +67,11 @@ fun Test.unitTestSettings() {
     val test = this
     // the version mockk resolved to
     jvmArgumentProviders.add(CommandLineArgumentProvider {
-        val agents = test.classpath.files.filter { f -> f.name.startsWith("byte-buddy-agent-") }
+        // AGP 9.5 lists a second jar of each name, its resources alone: the agent is the one with the manifest's entry
+        val agents = test.classpath.files.filter { f ->
+            f.name.startsWith("byte-buddy-agent-") &&
+                JarFile(f).use { j -> j.manifest?.mainAttributes?.getValue("Premain-Class") != null }
+        }
         val agent = agents.singleOrNull()
             ?: error("${test.name}: one byte-buddy-agent expected on the classpath, found ${agents.map { f -> f.name }} (mockk's dependency changed?)")
         listOf("-javaagent:${agent.path}")
@@ -433,8 +438,8 @@ abstract class CargoNdkTask : DefaultTask() {
     }
 }
 
-// Every ABI of the APK has the engine's library and JNA's, each loadable on 16 KB pages: without them no Chinese is
-// typed. The ELF headers are read, not zipalign's: legacy packaging compresses the .so, which `zipalign -P 16` skips.
+// Every ABI of the APK has the engine's library and JNA's, without which no Chinese is typed, and every library there
+// loads on 16 KB pages. The ELF headers are read, not zipalign's: legacy packaging compresses the .so, which `zipalign -P 16` skips.
 abstract class CheckEngineLibsTask : DefaultTask() {
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
@@ -451,15 +456,16 @@ abstract class CheckEngineLibsTask : DefaultTask() {
         val apks = loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
         if (apks.isEmpty()) throw GradleException("no APK in ${apkDir.get().asFile}")
         val problems = apks.flatMap { apk -> problemsIn(apk).map { "${apk.name}: $it" } }
-        if (problems.isNotEmpty()) throw GradleException("the engine's libraries:\n" + problems.joinToString("\n"))
+        if (problems.isNotEmpty()) throw GradleException("the APK's libraries:\n" + problems.joinToString("\n"))
         report.get().asFile.writeText(apks.joinToString("\n", postfix = "\n") { it.name })
     }
 
     private fun problemsIn(apk: File): List<String> = ZipFile(apk).use { zip ->
-        val abis = zip.entries().asSequence().mapNotNull { Regex("lib/([^/]+)/[^/]+\\.so").matchEntire(it.name)?.groupValues?.get(1) }.toSortedSet()
-        if (abis.isEmpty()) return@use listOf("no lib/<abi>/ at all")
-        abis.flatMap { abi ->
-            LIBS.mapNotNull { name ->
+        val libs = zip.entries().asSequence().mapNotNull { Regex("lib/([^/]+)/([^/]+\\.so)").matchEntire(it.name)?.destructured }
+            .groupBy({ (abi, _) -> abi }, { (_, name) -> name }).toSortedMap()
+        if (libs.isEmpty()) return@use listOf("no lib/<abi>/ at all")
+        libs.flatMap { (abi, names) ->
+            (LIBS + names).distinct().mapNotNull { name ->
                 val entry = zip.getEntry("lib/$abi/$name") ?: return@mapNotNull "lib/$abi/$name missing"
                 val aligns = loadAligns(zip.getInputStream(entry).use { it.readBytes() })
                 when {
@@ -507,7 +513,7 @@ run {
             seams.set(buildType != "release" && buildType != "play")
             abis.set(Versions.buildABIs(buildAbiOverride).toList())
             ndk.set(androidComponents.sdkComponents.ndkDirectory.map { it.asFile.path })
-            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
+            sources.from(fileTree(engineRs) { include("Cargo.*", "*/Cargo.toml", "core/src/**", "kernel/src/**", "ffi/src/**", "ffi/build.rs", "host/src/**", "board/src/**", "scene/src/**", "settings/src/**",
                 "backup/src/**", "backup/door/**", "zip/src/**", "pack/src/**", "pack/build.rs", "replay/src/**", "voice/src/**") })
             // what core reads with include_str!
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/ime-core/src/main/resources")) { include("**/lattice/coarse.txt", "**/english/misspellings.txt") })
@@ -522,7 +528,7 @@ run {
         cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val check = tasks.register<CheckEngineLibsTask>("check${name}EngineLibs") {
-            description = "The $name APK's engine libraries: each ABI's, 16 KB aligned."
+            description = "The $name APK's libraries: the engine's for each ABI, all 16 KB aligned."
             apkDir.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
             loader.set(variant.artifacts.getBuiltArtifactsLoader())
             report.set(layout.buildDirectory.file("intermediates/engine-libs/$name.txt"))

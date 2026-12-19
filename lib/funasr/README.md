@@ -22,7 +22,8 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
 - **Built:** arm64 only. `libfunasr-jni`, `libllama`, `libggml`, `libggml-base` at plain armv8-a, and
   two CPU backends ggml chooses between at `fa_open` by the phone's features
   (`libggml-cpu-android_armv8.2_2`: dotprod and fp16; `_armv8.6_1`: i8mm too). A phone without them
-  loads the libraries but `fa_cpu_missing()` is not 0. An x86_64 build has no Fun voice.
+  loads the libraries but `fa_cpu_missing()` is not 0. ggml's other variants are left out of the build
+  (`llama-cpp.cmake`): NDK r30's clang crashes on the armv9 ones' SVE2 code (`ggml_gemm_q8_0_4x8_q8_0`). An x86_64 build has no Fun voice.
   HarmonyOS (`harmony/tools/build-voice.sh`): static, into `libyoumo_voice.so`, with one CPU backend linked in
   (`FA_OHOS_ARCH`, armv8.2-a with dotprod and fp16), since ggml chooses variants only on Linux and Android and loads
   them only as shared libraries; i8mm's faster kernels wait for a phone that shows it has them.

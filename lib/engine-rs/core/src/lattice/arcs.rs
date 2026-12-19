@@ -66,11 +66,8 @@ impl Lattice {
                 b += 1;
             }
             // the groups differ from here; sorted by end, every arc ending before the first of these is in place
-            for i in a..a_end {
-                until = until.min(last.to[i] as usize);
-            }
-            for i in b..b_end {
-                until = until.min(self.to[i] as usize);
+            for &to in last.to[a..a_end].iter().chain(&self.to[b..b_end]) {
+                until = until.min(to as usize);
             }
             at += 1;
         }
@@ -118,9 +115,9 @@ impl Lattice {
             self.ends[self.to[a] as usize] += 1;
         }
         let mut next = first as u32;
-        for q in 0..=end {
-            let c = self.ends[q];
-            self.ends[q] = next;
+        for ends in &mut self.ends[..=end] {
+            let c = *ends;
+            *ends = next;
             next += c;
         }
         for &(to, word, scored, cost, flags) in &self.copy {

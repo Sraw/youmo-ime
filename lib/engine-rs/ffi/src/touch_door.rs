@@ -3,9 +3,7 @@
 //! keyboard made again cancels the key under the finger. As Kotlin's did, such a call goes on with the same state at
 //! once ([Lent]).
 
-use jni_sys::{
-    JNI_FALSE, JNI_TRUE, JNIEnv, JNINativeMethod, jboolean, jclass, jfloat, jint, jlong, jmethodID, jobject, jvalue,
-};
+use jni_sys::{JNIEnv, JNINativeMethod, jboolean, jclass, jfloat, jint, jlong, jmethodID, jobject, jvalue};
 use std::cell::{Cell, UnsafeCell};
 use std::ffi::{CStr, c_void};
 use std::panic::{AssertUnwindSafe, catch_unwind};
@@ -74,7 +72,7 @@ impl<T> Drop for Back<'_, T> {
 /// [env] is the calling thread's.
 pub(crate) unsafe fn thrown(env: *mut JNIEnv) -> bool {
     // SAFETY: the env's table, on this thread
-    unsafe { ((**env).ExceptionCheck.unwrap())(env) != JNI_FALSE }
+    unsafe { ((**env).v1_6.ExceptionCheck)(env) }
 }
 
 /// [f]'s answer; a panic is told to Kotlin's `TouchLibrary`, which counts it and throws, and is answered [failed].
@@ -90,14 +88,13 @@ pub(crate) unsafe fn guarded<R>(env: *mut JNIEnv, failed: R, f: impl FnOnce() ->
             if trace.is_null() {
                 return failed;
             }
-            let class = (f.FindClass.unwrap())(env, LIBRARY.as_ptr());
+            let class = (f.v1_6.FindClass)(env, LIBRARY.as_ptr());
             if class.is_null() {
                 return failed;
             }
-            let told =
-                (f.GetStaticMethodID.unwrap())(env, class, c"panicked".as_ptr(), c"(Ljava/lang/String;)V".as_ptr());
+            let told = (f.v1_6.GetStaticMethodID)(env, class, c"panicked".as_ptr(), c"(Ljava/lang/String;)V".as_ptr());
             if !told.is_null() {
-                (f.CallStaticVoidMethodA.unwrap())(env, class, told, [jvalue { l: trace }].as_ptr());
+                (f.v1_6.CallStaticVoidMethodA)(env, class, told, [jvalue { l: trace }].as_ptr());
             }
         }
         failed
@@ -135,7 +132,7 @@ macro_rules! ids {
                 unsafe {
                     Some(Self {
                         $($field: {
-                            let id = ((**env).GetMethodID.unwrap())(env, class, $name.as_ptr(), $sig.as_ptr());
+                            let id = ((**env).v1_6.GetMethodID)(env, class, $name.as_ptr(), $sig.as_ptr());
                             if id.is_null() {
                                 return None;
                             }
@@ -194,7 +191,7 @@ impl Caller<'_> {
         // SAFETY: the env is the calling thread's; the method is the class's, its signature the one [args] are made for
         unsafe {
             !thrown(self.env)
-                && ((**self.env).CallBooleanMethodA.unwrap())(self.env, self.this, id, args.as_ptr()) != JNI_FALSE
+                && ((**self.env).v1_6.CallBooleanMethodA)(self.env, self.this, id, args.as_ptr())
                 && !thrown(self.env)
         }
     }
@@ -203,7 +200,7 @@ impl Caller<'_> {
         // SAFETY: as [boolean]
         unsafe {
             if !thrown(self.env) {
-                ((**self.env).CallVoidMethodA.unwrap())(self.env, self.this, id, args.as_ptr());
+                ((**self.env).v1_6.CallVoidMethodA)(self.env, self.this, id, args.as_ptr());
             }
         }
     }
@@ -237,7 +234,7 @@ impl Key for Caller<'_> {
             if thrown(self.env) {
                 return 0;
             }
-            ((**self.env).CallLongMethodA.unwrap())(self.env, self.this, self.ids.uptime, std::ptr::null())
+            ((**self.env).v1_6.CallLongMethodA)(self.env, self.this, self.ids.uptime, std::ptr::null())
         }
     }
 
@@ -313,7 +310,7 @@ impl Key for Caller<'_> {
             if thrown(self.env) {
                 return None;
             }
-            ((**self.env).CallFloatMethodA.unwrap())(self.env, self.this, self.ids.across, [].as_ptr())
+            ((**self.env).v1_6.CallFloatMethodA)(self.env, self.this, self.ids.across, [].as_ptr())
         };
         // SAFETY: as above
         (!unsafe { thrown(self.env) } && !across.is_nan()).then_some(across)
@@ -388,7 +385,7 @@ unsafe extern "system" fn touch(
         // another finger's on a view of its own: not its touch
         _ => return 1,
     };
-    let of = (width, height, long_press_delay_ms, Some(enabled != JNI_FALSE));
+    let of = (width, height, long_press_delay_ms, Some(enabled));
     // SAFETY: as above
     unsafe {
         door(env, this, handle, of, REFUSED, |g, key| g.on_touch(key, action, x, y, pointer_id, event_time) as jint)
@@ -493,12 +490,12 @@ unsafe extern "system" fn hold_make(_: *mut JNIEnv, _: jclass) -> jlong {
 
 unsafe extern "system" fn hold_press(_: *mut JNIEnv, _: jobject, handle: jlong, composing: jboolean) {
     // SAFETY: as [hold]
-    unsafe { hold(handle) }.press(composing != JNI_FALSE);
+    unsafe { hold(handle) }.press(composing);
 }
 
 unsafe extern "system" fn hold_repeat(_: *mut JNIEnv, _: jobject, handle: jlong, composing: jboolean) -> jboolean {
     // SAFETY: as [hold]
-    if unsafe { hold(handle) }.repeat(composing != JNI_FALSE) { JNI_TRUE } else { JNI_FALSE }
+    unsafe { hold(handle) }.repeat(composing)
 }
 
 unsafe extern "system" fn hold_release(_: *mut JNIEnv, _: jclass, handle: jlong) {
@@ -541,9 +538,9 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
 pub(crate) unsafe fn bind(env: *mut JNIEnv, class: &CStr, methods: &[JNINativeMethod]) -> Option<jclass> {
     // SAFETY: as above
     unsafe {
-        let class = ((**env).FindClass.unwrap())(env, class.as_ptr());
+        let class = ((**env).v1_6.FindClass)(env, class.as_ptr());
         let bound = !class.is_null()
-            && ((**env).RegisterNatives.unwrap())(env, class, methods.as_ptr(), methods.len() as jint) == 0;
+            && ((**env).v1_6.RegisterNatives)(env, class, methods.as_ptr(), methods.len() as jint) == 0;
         bound.then_some(class)
     }
 }

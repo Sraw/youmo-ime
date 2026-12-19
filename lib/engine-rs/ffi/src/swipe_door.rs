@@ -4,8 +4,7 @@
 //! says stay with Kotlin, which reads a swipe's shortcut once a touch ([slot]).
 
 use jni_sys::{
-    JNI_FALSE, JNI_TRUE, JNIEnv, jboolean, jclass, jfloat, jfloatArray, jint, jlong, jmethodID, jobject, jstring,
-    jvalue,
+    JNI_FALSE, JNIEnv, jboolean, jclass, jfloat, jfloatArray, jint, jlong, jmethodID, jobject, jstring, jvalue,
 };
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
@@ -124,7 +123,7 @@ pub(crate) fn int(i: i32) -> jvalue {
 }
 
 pub(crate) fn boolean(on: bool) -> jvalue {
-    jvalue { z: if on { JNI_TRUE } else { JNI_FALSE } }
+    jvalue { z: on }
 }
 
 fn ways(bits: i32) -> Ways {
@@ -158,7 +157,7 @@ impl Caller<'_> {
             if thrown(self.env) {
                 return 0;
             }
-            ((**self.env).CallIntMethodA.unwrap())(self.env, self.this, id, args.as_ptr())
+            ((**self.env).v1_6.CallIntMethodA)(self.env, self.this, id, args.as_ptr())
         }
     }
 
@@ -166,7 +165,7 @@ impl Caller<'_> {
         // SAFETY: as [number]
         unsafe {
             if !thrown(self.env) {
-                ((**self.env).CallVoidMethodA.unwrap())(self.env, self.this, id, args.as_ptr());
+                ((**self.env).v1_6.CallVoidMethodA)(self.env, self.this, id, args.as_ptr());
             }
         }
     }
@@ -177,12 +176,12 @@ impl Caller<'_> {
             if thrown(self.env) {
                 return None;
             }
-            let s = ((**self.env).CallObjectMethodA.unwrap())(self.env, self.this, id, args.as_ptr());
+            let s = ((**self.env).v1_6.CallObjectMethodA)(self.env, self.this, id, args.as_ptr());
             if s.is_null() || thrown(self.env) {
                 return None;
             }
             let text = String::from_utf16_lossy(&units(self.env, s));
-            ((**self.env).DeleteLocalRef.unwrap())(self.env, s);
+            ((**self.env).v1_6.DeleteLocalRef)(self.env, s);
             Some(text)
         }
     }
@@ -196,8 +195,7 @@ impl Caller<'_> {
         // SAFETY: as [number]
         self.swipes.touch.lend(touch, || unsafe {
             !thrown(self.env)
-                && ((**self.env).CallBooleanMethodA.unwrap())(self.env, self.this, self.ids.act, args.as_ptr())
-                    != JNI_FALSE
+                && ((**self.env).v1_6.CallBooleanMethodA)(self.env, self.this, self.ids.act, args.as_ptr())
         })
     }
 
@@ -213,7 +211,7 @@ impl Port for &Caller<'_> {
             if thrown(self.env) {
                 0
             } else {
-                ((**self.env).CallLongMethodA.unwrap())(self.env, self.this, self.ids.now, std::ptr::null())
+                ((**self.env).v1_6.CallLongMethodA)(self.env, self.this, self.ids.now, std::ptr::null())
             }
         };
         now_of(now)
@@ -455,8 +453,7 @@ unsafe extern "system" fn touched(
 /// As [swipes].
 unsafe extern "system" fn holds(env: *mut JNIEnv, _: jobject, handle: jlong) -> jboolean {
     // SAFETY: as above
-    let held = unsafe { guarded(env, false, || swipes(handle).touch.with(|t| t.holds()).unwrap_or(false)) };
-    if held { JNI_TRUE } else { JNI_FALSE }
+    unsafe { guarded(env, false, || swipes(handle).touch.with(|t| t.holds()).unwrap_or(false)) }
 }
 
 fn code(shortcut: &KeyShortcut) -> Option<String> {
@@ -495,7 +492,7 @@ unsafe extern "system" fn actions(
     let flags = (on & 15) << WAYS_SHIFT | if on & ACTIONS_PASSWORD != 0 { PASSWORD } else { 0 };
     let (target, def, shown_again) = (std::ptr::null_mut(), RefCell::default(), Cell::default());
     let caller = Caller { env, this, ids, swipes, target, key: 0, held: 0, flags, told: true, def, shown_again };
-    let key = SwipeKey { shortcut, own_swipe: own_swipe != JNI_FALSE, both_ways: both_ways != JNI_FALSE };
+    let key = SwipeKey { shortcut, own_swipe, both_ways };
     let said = |(way, slot): (Way, SwipeSlot)| {
         let label: String = slot.label().unwrap_or_default().chars().filter(|c| ![FIELD, RECORD].contains(c)).collect();
         let code = code(&slot.shortcut()).filter(|c| !c.contains([FIELD, RECORD]))?;
@@ -573,9 +570,9 @@ unsafe extern "system" fn attach(
     // SAFETY: as above
     unsafe {
         let shortcut = (!name.is_null()).then(|| String::from_utf16_lossy(&units(env, name)));
-        let key = SwipeKey { shortcut, own_swipe: own_swipe != JNI_FALSE, both_ways: both_ways != JNI_FALSE };
+        let key = SwipeKey { shortcut, own_swipe, both_ways };
         let mut f = [0f32; 5];
-        ((**env).GetFloatArrayRegion.unwrap())(env, settings, 0, 5, f.as_mut_ptr());
+        ((**env).v1_6.GetFloatArrayRegion)(env, settings, 0, 5, f.as_mut_ptr());
         let taken = guarded(env, false, || {
             let mut gesture = KeyGesture::new(0.0);
             let s = gesture.settings();
@@ -598,8 +595,8 @@ unsafe extern "system" fn attach(
         if thrown(env) {
             return JNI_FALSE;
         }
-        ((**env).SetFloatArrayRegion.unwrap())(env, settings, 0, 5, f.as_ptr());
-        if taken { JNI_TRUE } else { JNI_FALSE }
+        ((**env).v1_6.SetFloatArrayRegion)(env, settings, 0, 5, f.as_ptr());
+        taken
     }
 }
 

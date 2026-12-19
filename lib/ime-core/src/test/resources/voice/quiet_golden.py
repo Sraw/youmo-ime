@@ -10,6 +10,7 @@ voiced). The English clips are quiet_eval.py's (en_clips). Made with sherpa-onnx
     python3 quiet_golden.py quiet-golden.tsv   (needs numpy, scipy, soundfile, sherpa_onnx; paths below)
 """
 import math, os, random, re, sys
+os.environ['ORT_DISABLE_TELEMETRY'] = '1'  # before the import: onnxruntime sends usage records to Microsoft otherwise
 import numpy as np, soundfile as sf
 import sherpa_onnx as so
 from scipy.signal import butter, resample_poly, sosfilt

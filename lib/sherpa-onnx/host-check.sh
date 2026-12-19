@@ -8,6 +8,8 @@
 #   <silero_vad.onnx> <silero_vad.ort> <refs.jsonl of 16 kHz mono wavs (voice-eval's "wav" and "ref")>
 # CMake as the Android SDK ships it; JAVA_HOME for the JNI's headers (default: java_home's).
 set -euo pipefail
+# onnxruntime's official builds send usage records to Microsoft unless told not to
+export ORT_DISABLE_TELEMETRY=1
 here=$(cd "$(dirname "$0")" && pwd)
 voice=$1 onnx=$2 ort=$3 refs=$4
 cmake_bin=$(ls -d "${ANDROID_HOME:-$HOME/Library/Android/sdk}"/cmake/*/bin | sort -V | tail -1)

@@ -11,7 +11,7 @@ publish.workspace = true
 name = "youmo_zip"
 
 [dependencies]
-miniz_oxide = "0.8"
+miniz_oxide = "0.9"
 
 [lints]
 workspace = true

@@ -14,18 +14,18 @@ if(BUILD_SHARED_LIBS)
   message(FATAL_ERROR "This file is for building static libraries. BUILD_SHARED_LIBS: ${BUILD_SHARED_LIBS}")
 endif()
 
-set(onnxruntime_URL  "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.30.0/onnxruntime-android-x86_64-static_lib-1.30.0.zip")
-set(onnxruntime_HASH "SHA256=085fd2739a6237b9c089d210191e551cf682f0993ebfb452b50a00f08d42f83b")
+set(onnxruntime_URL  "https://github.com/csukuangfj/onnxruntime-libs/releases/download/v1.32.0/onnxruntime-android-x86_64-static_lib-1.32.0.zip")
+set(onnxruntime_HASH "SHA256=b9ecbd4fb7cf1a5c2d9a3f64077e3f6668afeba4d536ec8c63f3e22d60282ed9")
 
 # If you don't have access to the Internet,
 # please download onnxruntime to one of the following locations.
 # You can add more if you want.
 set(possible_file_locations
-  $ENV{HOME}/Downloads/onnxruntime-android-x86_64-static_lib-1.30.0.zip
-  ${CMAKE_SOURCE_DIR}/onnxruntime-android-x86_64-static_lib-1.30.0.zip
-  ${CMAKE_BINARY_DIR}/onnxruntime-android-x86_64-static_lib-1.30.0.zip
-  /tmp/onnxruntime-android-x86_64-static_lib-1.30.0.zip
-  /star-fj/fangjun/download/github/onnxruntime-android-x86_64-static_lib-1.30.0.zip
+  $ENV{HOME}/Downloads/onnxruntime-android-x86_64-static_lib-1.32.0.zip
+  ${CMAKE_SOURCE_DIR}/onnxruntime-android-x86_64-static_lib-1.32.0.zip
+  ${CMAKE_BINARY_DIR}/onnxruntime-android-x86_64-static_lib-1.32.0.zip
+  /tmp/onnxruntime-android-x86_64-static_lib-1.32.0.zip
+  /star-fj/fangjun/download/github/onnxruntime-android-x86_64-static_lib-1.32.0.zip
 )
 
 foreach(f IN LISTS possible_file_locations)
