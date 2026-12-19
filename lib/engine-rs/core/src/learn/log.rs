@@ -438,7 +438,8 @@ impl LearnLog {
         });
     }
 
-    /// [text] no longer the user's word, as if never made: not buried.
+    /// [text] no longer the user's word, as if never made: not buried. Not cleared with the recent: that would bring
+    /// back a word made before.
     pub fn unmake_mine(&mut self, text: &[u16]) {
         let Some(value) = self.state.mine.get(text).cloned() else { return };
         let stamp = self.stamp(false);
@@ -446,7 +447,7 @@ impl LearnLog {
             minute: stamp.minute,
             added: Vec::new(),
             removed: vec![LearnRecord::MineRow { text: text.to_vec(), value }],
-            remembered: true,
+            remembered: false,
         });
     }
 

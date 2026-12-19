@@ -9,7 +9,6 @@ use super::assets::EngineAssets;
 use super::learner::{Learner, prediction_off};
 use super::{UserWord, UserWordKind};
 use crate::english::EnglishBlocks;
-use crate::learn::LearnRecord;
 use crate::phrase::{CommonWordBook, CommonWords, CustomPhrases, PhraseBook};
 use crate::platform::UserFiles;
 use crate::session::UserSide;
@@ -623,7 +622,7 @@ impl<'d> Lexicon<'d> {
 }
 
 impl<'d> Lexicon<'d> {
-    /// `removeWords`: an added word becomes untypeable, a learned one forgotten (a table's under its code alone), a
+    /// `removeWords`: an added word becomes untypeable, a learned one forgotten (a table's from every table too), a
     /// blocked one offered again; sessions are the caller's to drop.
     pub fn remove_words(&mut self, words: &[UserWord], learner: &mut Learner) {
         let of = |kind: UserWordKind| -> Vec<Entry> {
@@ -632,21 +631,10 @@ impl<'d> Lexicon<'d> {
         if words.iter().any(|w| w.kind == UserWordKind::Added) {
             self.remove_added(&of(UserWordKind::Added), learner);
         }
-        let learned: Vec<Text> = words
-            .iter()
-            .filter(|w| w.kind == UserWordKind::Learned && w.table.is_empty())
-            .map(|w| w.text.clone())
-            .collect();
-        forgotten(&learned, learner);
-        let tables: HashSet<(Text, Text, Text)> = words
-            .iter()
-            .filter(|w| w.kind == UserWordKind::Learned && !w.table.is_empty())
-            .map(|w| (w.table.clone(), w.pinyin.clone(), w.text.clone()))
-            .collect();
-        if !tables.is_empty() {
-            let rows: Vec<LearnRecord> = table_rows(learner).into_iter().filter(|r| row_in(r, &tables)).collect();
-            super::learner::locked(&learner.log()).drop_table_words(&rows);
-        }
+        // one copy of the user's words: a table's goes as the text, from every input, not learned back
+        let learned: BTreeSet<Text> =
+            words.iter().filter(|w| w.kind == UserWordKind::Learned).map(|w| w.text.clone()).collect();
+        forgotten(&learned.into_iter().collect::<Vec<_>>(), learner);
         if words.iter().any(|w| w.kind == UserWordKind::Blocked) {
             self.unblock(&of(UserWordKind::Blocked));
         }
@@ -836,28 +824,6 @@ fn table_words(learner: &mut Learner) -> Vec<(Text, Text, Text)> {
     let log = learner.log();
     let l = super::learner::locked(&log);
     l.state().table_words.iter().map(|(k, _)| k.clone()).collect()
-}
-
-fn table_rows(learner: &mut Learner) -> Vec<LearnRecord> {
-    let log = learner.log();
-    let l = super::learner::locked(&log);
-    l.state()
-        .table_words
-        .iter()
-        .map(|((im, code, text), since)| LearnRecord::TableWordRow {
-            im: im.clone(),
-            code: code.clone(),
-            text: text.clone(),
-            since: *since,
-        })
-        .collect()
-}
-
-fn row_in(row: &LearnRecord, keys: &HashSet<(Text, Text, Text)>) -> bool {
-    match row {
-        LearnRecord::TableWordRow { im, code, text, .. } => keys.contains(&(im.clone(), code.clone(), text.clone())),
-        _ => false,
-    }
 }
 
 /// 生僻字屏蔽's gate as [Lexicon::gate] lends it: the held words' own.

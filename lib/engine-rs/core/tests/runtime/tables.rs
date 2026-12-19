@@ -16,7 +16,7 @@ use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::im::{CANGJIE, ENGLISH, WUBI98, ZHUYIN_NINE};
 use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
-use youmo_engine::runtime::{Engines, UserWordKind};
+use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
 use youmo_engine::session::{Action, Offer, Snapshot};
 use youmo_engine::table::{KeyLabels, TableRoots};
 use youmo_engine::text::u16s;
@@ -438,6 +438,21 @@ fn an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_he
         e.afresh(WUBI, "wqvb");
         let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "你好") else { panic!() };
         assert_eq!(menu.kind, WordKind::Mine);
+    });
+}
+
+#[test]
+fn an_old_table_word_removed_from_the_users_words_goes_from_every_table_and_is_not_learned_back() {
+    let disk = Disk::new();
+    let row = |im: &str| LearnRecord::TableWordRow { im: u16s(im), code: u16s("tgtr"), text: u16s("你好"), since: 1 };
+    disk.earlier(|l| assert!(l.absorb(&[row(WUBI), row(WUBI98)])));
+    World::new().on(disk.files()).run(|e| {
+        let word = UserWord { table: u16s(WUBI), ..UserWord::new(u16s("你好"), u16s("tgtr"), UserWordKind::Learned) };
+        assert!(matches!(e.apply(None, &LearningOp::RemoveWords(vec![word])), LearningResult::Done(_)));
+    });
+    disk.earlier(|l| {
+        assert!(l.state().table_words.is_empty());
+        assert!(l.state().buried.contains(&u16s("你好")));
     });
 }
 
