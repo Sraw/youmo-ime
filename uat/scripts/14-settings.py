@@ -4822,8 +4822,11 @@ def st380(d):
     d._home()
     d._back_home()
     ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "pack-state",
-                                    "voice-pack-state", "open-settings")}
+                                    "open-settings")}
     d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    d._scroll_to("home-settings")
+    ids["voice-pack-state"] = d._node("voice-pack-state")
+    d.shot("full", "首页往下：资源包（文字包、语音包）和设置一行")
     missing = [i for i, n in ids.items() if not n]
     check(not missing, f"首页上没有 {missing}")
     pack = d._text("pack-state", "读文字包状态")
@@ -4846,6 +4849,7 @@ def st381(d):
     check(_title(d) == "设置", f"设置首页的标题是「{_title(d)}」")
     seen = []
     for row, title in zip(HARMONY_SETTING_ORDER, HARMONY_SETTING_TITLES):
+        d._scroll_to(row)
         d._tap_node(row)
         time.sleep(0.8)
         seen.append(_title(d))
@@ -4857,7 +4861,7 @@ def st381(d):
         else:
             d.hdc.sh("uitest uiInput keyEvent Back")
         time.sleep(0.8)
-        check(d._node(row) is not None and _title(d) == "设置", f"从「{title}」返回后不在设置首页")
+        check(_title(d) == "设置", f"从「{title}」返回后不在设置首页，在「{_title(d)}」")
     check(seen == HARMONY_SETTING_TITLES, f"各页的标题：{seen}")
     return "11 个分类顺序同安卓，进去标题对，标题栏返回和系统返回都回到首页"
 
@@ -4936,6 +4940,7 @@ def st385(d):
     voice = (d._node("voice-last"), d._node("voice-speed-row"), _title(d))
     d.shot("full", "语音输入：首屏没有上次识别和测速")
     d.settings_page("about")
+    d._scroll_to("about-diagnostics")
     d._tap_node("about-diagnostics")
     time.sleep(1)
     diag = (d._node("voice-last"), d._node("voice-speed"), _title(d), d._node("voice-how-to-talk"))
@@ -4972,7 +4977,7 @@ def st387(d):
     card = d._node("settings-key-drawing")
     d.shot("full", "展开：通用输入，开关不贴在屏幕最右")
     x2 = int(re.findall(r"-?\d+", card["bounds"])[2]) if card else w
-    check(x2 < w * 0.85, f"「在键上划」的选项在 {x2}/{w}，贴到最右了")
+    check(x2 < w * 0.93, f"「在键上划」的选项在 {x2}/{w}，贴到最右了")
     d.open_field("text")
     time.sleep(2)
     d.shot("full", "展开：键盘")

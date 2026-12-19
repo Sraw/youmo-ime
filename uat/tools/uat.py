@@ -2716,13 +2716,19 @@ class HarmonyDriver(Driver):
         """the app's 设置 page, then its row settings-<row>'s page"""
         self._back_home()
         self._open_settings(row)
-        for _ in range(12):
-            node = self._node(f"settings-{row}")
-            if node and _middle(node["bounds"])[1] > 0:
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        self._scroll_to(f"settings-{row}")
         self._tap_node(f"settings-{row}")
+
+    def _scroll_to(self, id):
+        """the page scrolled until id is well on the screen, not under its bottom edge or the gesture bar"""
+        for _ in range(12):
+            layout = self.hdc.layout()
+            node = self._node(id, layout)
+            bottom = int(re.findall(r"-?\d+", layout.get("attributes", {}).get("bounds", "[0,0][0,2400]"))[3]) or 2400
+            if node and 0 < _middle(node["bounds"])[1] < bottom * 0.85:
+                return
+            self.hdc.sh(f"uitest uiInput swipe 600 {bottom * 3 // 4} 600 {bottom * 2 // 5} 2000")
+            time.sleep(0.6)
 
     def hard_settings(self, **chosen):
         """设置 → 实体键盘: a list's option chosen by its name (window, orientation, page_size), a switch turned (shortcuts),

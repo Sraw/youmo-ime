@@ -15,8 +15,8 @@ export const DANGER_FILL: Resource = $r('app.color.danger_fill');
 export const OK: Resource = $r('app.color.ok');
 export const PAGE: Resource = $r('sys.color.background_secondary');
 export const CARD_FILL: Resource = $r('sys.color.comp_background_list_card');
-// past this a line of text is too long to read and a switch drifts far from its title (an unfolded Mate X is ~1000 vp)
-export const MAX_WIDTH = 720;
+// past this a line of text is too long to read and a switch drifts far from its title (an unfolded Mate X7 is ~707 vp)
+export const MAX_WIDTH = 600;
 
 // the status bar's and the gesture bar's heights in vp: the window is laid out under both, so a page pads itself
 @ObservedV2
