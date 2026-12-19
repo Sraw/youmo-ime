@@ -40,7 +40,7 @@ class HostSettingsTest {
     fun theHostsSettingsAreKeptNotSentAgainAndTheAppsChangesStartFromThem() {
         val nine = NineKeyLetters.of(listOf("ab", "cdef"))
         assertNull(host.setPlatformFacts(time(), RsPlatformFacts(rsNineKeys(nine), hasWubi98 = false)).settings)
-        val sent = host.configure(time(), "ShuangpinProfile=Xiaohe\nWubiVersion=98\nPageSize=7\n").settings!!
+        val sent = host.configure(time(), "ShuangpinProfile=Xiaohe\nWubiVersion=98\nPageSize=7\n", standIn = false).settings!!
         val calls = engines.doorStats.calls
         engines.adopt(sent)
         assertEquals("kept, not sent again", calls, engines.doorStats.calls)

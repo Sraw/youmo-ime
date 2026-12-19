@@ -143,7 +143,7 @@ class RustHostDump(private val parity: File, private val repo: File) {
             "requick" -> host.refreshQuickPhrase(t).also { answers = false }
             "unicode" -> host.triggerUnicode(t).also { answers = false }
             "action" -> host.activateAction(t, int(0)).also { answers = false }
-            "options" -> host.configure(t, rest(0)).also { answers = false }
+            "options" -> host.configure(t, rest(0), standIn = false).also { answers = false }
             "reset" -> host.reset(t, a[0] == "drop").also { answers = false }
             "commitcode" -> host.commitCode(t)
             "droppred" -> host.dropPredictions(t)
