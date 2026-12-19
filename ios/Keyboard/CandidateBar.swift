@@ -186,6 +186,8 @@ final class CandidateBar: UIView {
         preedit.textColor = .secondaryLabel
         preedit.accessibilityIdentifier = "preedit"
         preedit.isUserInteractionEnabled = true
+        // the system makes a label with a tap on it a button to VoiceOver (and the UI tests), where a double tap does nothing
+        preedit.accessibilityTraits = .staticText
         // its start cut, not its end: the cursor is mostly at the end
         preedit.lineBreakMode = .byTruncatingHead
         preedit.addGestureRecognizer(UITapGestureRecognizer(target: self, action: #selector(codeTap(_:))))
