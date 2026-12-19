@@ -343,10 +343,9 @@ impl LearnState {
                 }
             }
             TableOrderReset { im, .. } => self.table_order_reset(im),
-            TableForget { im, code, text, .. } => {
-                self.buried.insert(text.clone());
-                self.forget_under(&Code::new(kinds::table(im), code.clone()), text)
-            }
+            // a table's own word: its order under the code forgotten, no tombstone: it is no word of the user's to come
+            // back, and its uses count again as pinyin's do
+            TableForget { im, code, text, .. } => self.forget_under(&Code::new(kinds::table(im), code.clone()), text),
             TableBlock { im, code, text, on, .. } => self.table_block(im, code, text, *on),
             EnCommit(c) => self.en_commit(c),
             EnForget { word, .. } => {
@@ -1516,7 +1515,7 @@ mod tests {
     }
 
     #[test]
-    fn a_word_deleted_anywhere_is_buried_and_stays_so_through_a_snapshot() {
+    fn a_word_deleted_anywhere_is_buried_and_stays_so_through_a_snapshot_a_tables_own_forgotten_is_not() {
         let mut s = LearnState::new();
         s.apply(&LearnRecord::Forget { minute: 1, day: 1, text: u16s("读取"), older: false });
         let (im, code, text) = (u16s("wubi86"), u16s("yfbw"), u16s("语法"));
@@ -1527,6 +1526,6 @@ mod tests {
         }
         let mut buried: Vec<Text> = again.buried.into_iter().collect();
         buried.sort();
-        assert_eq!(buried, vec![u16s("语法"), u16s("读取")]);
+        assert_eq!(buried, vec![u16s("读取")]);
     }
 }
