@@ -9,7 +9,7 @@ use crate::session::UserSide;
 use crate::session::predictions::ModelWords;
 use crate::text::Text;
 use crate::user::scorer::DEFAULT_WEIGHT;
-use crate::user::{Entry, UserModel, UserScorer};
+use crate::user::{Entry, UserModel, UserScorer, habit_counts};
 use std::cell::RefCell;
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -144,6 +144,12 @@ impl<'d> TableLanguage<'d> {
             }
             if theirs { user.and_then(|u| u.new_entry_of(text)) } else { None }
         })
+    }
+
+    /// [text] as the one list of blocked words has it: by its reading, the user's own or the dictionary's, else by its
+    /// characters'; None for one that cannot be read.
+    pub fn blocked_entry(&self, text: &[u16]) -> Option<Entry> {
+        self.entry_of(text, true).or_else(|| habit_counts::entry(text, &(self.pinyin)(text)?))
     }
 
     /// `words.logProb(text, prev2, prev)` of each of [texts].

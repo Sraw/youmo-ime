@@ -14,11 +14,12 @@ use crate::session::field_journal::Record;
 use crate::session::predictions::{ModelWords, Parts, Predictions};
 use crate::session::table_habit_order::{self, Ranks};
 use crate::session::{
-    Action, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why, offer_rules,
+    Action, BlockScope, Choice, Clock, FieldJournal, Offer, Offers, Pager, Session, Snapshot, UserSide, Why,
+    offer_rules,
 };
-use crate::text::{Text, u16s};
+use crate::text::{Text, code_point_count, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
-use crate::user::{Entry, UserModel, UserScorer};
+use crate::user::{Entry, UserModel, UserScorer, habit_counts};
 use std::cell::{OnceCell, RefCell};
 use std::collections::HashSet;
 use std::rc::Rc;
@@ -539,8 +540,16 @@ impl<'d> StrokeSession<'d> {
         }
         let code = self.code();
         let h = self.p.habits.clone();
-        if offer == Offer::Forget {
+        let word = code_point_count(&item.text) > 1;
+        if offer == Offer::Forget && word {
+            // one copy of the user's words: gone from every input, whatever its strokes
+            (self.p.forgotten)(&item.text);
+        } else if offer == Offer::Forget {
             h.forget_under(&code, &item.text);
+        } else if let Some(e) = self.blocked_everywhere(&item.text) {
+            if let (Some(b), Some(u)) = (self.p.block.as_mut(), self.user.as_mut()) {
+                b(&mut u.model, &e);
+            }
         } else {
             // the block wins: a pin of it would show it all the same
             if h.pinned(&code).is_some_and(|p| p.text == item.text) {
@@ -549,7 +558,21 @@ impl<'d> StrokeSession<'d> {
             h.block_under(&code, &item.text, true);
         }
         self.sync();
+        // or the next pick would learn it again, as the word before it
+        if word && self.predictions.last_entry.as_ref().is_some_and(|e| e.text == item.text) {
+            self.predictions.last_entry = None;
+        }
         self.kept_page()
+    }
+
+    // a word's block is the one every input method has; None for a character or a text that cannot be read, blocked
+    // under the strokes alone
+    fn blocked_everywhere(&self, text: &[u16]) -> Option<Entry> {
+        if self.p.block.is_none() || self.user.is_none() || code_point_count(text) < 2 {
+            return None;
+        }
+        let own = || self.model().and_then(|u| u.new_entry_of(text));
+        self.entry_of(text).or_else(own).or_else(|| habit_counts::entry(text, &(self.p.reading_of)(text)?))
     }
 
     // `Predictions.press`, the user's model blocked in place before the 联想 are made anew
@@ -782,9 +805,11 @@ impl Session for StrokeSession<'_> {
         let Some(item) = usize::try_from(index).ok().and_then(|i| self.found.get(i)) else { return Offers::NONE };
         let h = self.habits();
         let keeps = h.learns() && !self.wild() && !item.partial;
+        // a word is known by its look, whatever strokes it was typed by; a character under these alone
+        let word = code_point_count(&item.text) > 1;
         offer_rules::offers_demoting(
             self.learning,
-            || self.ranks.get(&item.text).is_some_and(|r| r.uses > 0),
+            || if word { h.knows(&item.text) } else { self.ranks.get(&item.text).is_some_and(|r| r.uses > 0) },
             || keeps,
             || h.pinned(&self.code()).is_some_and(|p| p.text == item.text),
             || keeps,
@@ -804,6 +829,11 @@ impl Session for StrokeSession<'_> {
         }
         let demoted = self.demoted(&item.text);
         table_habit_order::why(self.habits(), &self.code(), &item.text, self.ranks.get(&item.text), false, demoted)
+    }
+
+    fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
+        let item = usize::try_from(index).ok().and_then(|i| self.found.get(i)).filter(|_| self.composing())?;
+        self.blocked_everywhere(&item.text).map(|_| BlockScope::Everywhere)
     }
 
     fn passed_on(&mut self) {

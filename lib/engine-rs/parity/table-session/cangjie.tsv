@@ -903,9 +903,9 @@ h
 ?saved
 Q	
 ?state
-Q	27	0	1	0	0
+Q	26	0	0	0	0
 ?told
-Q	
+Q	block:乎仂
 @slips	-
 @opt	pageSize=3
 @new
@@ -1922,7 +1922,7 @@ Q	0
 ?saved
 Q	
 ?state
-Q	58	0	2	1	0
+Q	57	0	1	1	0
 ?told
 Q	block:亠书仂,block:丹乛
 @opt	spacePicks=on
@@ -1962,7 +1962,7 @@ c	亸	一	丧
 c	亻东亲	乗乩乞两	人乹什龇
 @uptime	390570
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	391470
 >next
 =		*廿	1	1	0	1	0	4	3	1	;'	0	0	-1	0	0	-1	0	0
@@ -2870,9 +2870,9 @@ h
 ?saved
 Q	
 ?state
-Q	92	0	3	2	0
+Q	90	0	1	2	0
 ?told
-Q	block:下丈
+Q	block:下丈,block:丄亄乳亵
 @habits	off
 @opt	spacePicks=off
 @opt	selectionKeys=-
@@ -3760,7 +3760,7 @@ c	丒业东両
 ?saved
 Q	
 ?state
-Q	92	0	3	2	0
+Q	90	0	1	2	0
 ?told
 Q	
 @habits	on
@@ -4813,7 +4813,7 @@ h
 ?saved
 Q	
 ?state
-Q	103	0	3	2	0
+Q	101	0	1	2	0
 ?told
 Q	
 @language	off
@@ -5842,7 +5842,7 @@ c	两	丬
 ?saved
 Q	
 ?state
-Q	111	0	3	2	0
+Q	109	0	1	2	0
 ?told
 Q	
 @language	on
@@ -6866,7 +6866,7 @@ c	亿	乱乵乱	乪产
 ?saved
 Q	
 ?state
-Q	140	0	3	2	0
+Q	138	0	1	2	0
 ?told
 Q	
 @predictor	on
@@ -7825,7 +7825,7 @@ h	卜一人竹戈	卜金山	水大大	金戈難	竹口難
 ?saved
 Q	
 ?state
-Q	156	0	4	3	0
+Q	154	0	2	3	0
 ?told
 Q	
 @saved	on
@@ -8955,7 +8955,7 @@ h	竹尸尸土
 ?saved
 Q	
 ?state
-Q	159	0	4	3	0
+Q	157	0	2	3	0
 ?told
 Q	
 @opt	autoSelectLength=-1
@@ -9102,8 +9102,8 @@ c	一	丧	丷
 h			
 >key	n
 =		水弓	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	龊	乻乾	乨
-h			十
+c	龊	乎仂	乻乾
+h			
 >key	'
 =	龊		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	g
@@ -10018,7 +10018,7 @@ h	一
 ?saved
 Q	
 ?state
-Q	185	0	6	4	0
+Q	183	0	4	4	0
 ?told
 Q	block:丑乸亿乔,block:亽乣亣丹
 @lookup	on
@@ -10296,8 +10296,8 @@ Q	-
 @uptime	1951080
 >lookup
 =		水弓	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	龊	乻乾	今乤
-h			戈卜
+c	龊	乎仂	乻乾
+h			
 @uptime	1951430
 >key	o	0	-	-0.04,-0.06,36.0,48.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.75,1.0,1.0,1.0|l,0.25,1.0,1.0,1.0
 =		水弓人	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -11025,9 +11025,9 @@ h
 ?saved
 Q	
 ?state
-Q	222	0	9	4	0
+Q	218	0	5	4	0
 ?told
-Q	
+Q	block:乄乗,block:亸乗为丱
 @opt	autoSelect=off
 @opt	matchingKey=*
 @opt	sortByCodeLength=on
@@ -11329,7 +11329,7 @@ c	乣乣亹乆	丑乧
 h		竹水
 @uptime	2122900
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	2123150
 @at	1771450578204
 >select	1
@@ -12026,6 +12026,6 @@ h	水廿難竹	心心日火卜	心水心十	水口金
 ?saved
 Q	
 ?state
-Q	246	0	11	4	0
+Q	241	0	6	4	0
 ?told
-Q	
+Q	block:乲乚亾

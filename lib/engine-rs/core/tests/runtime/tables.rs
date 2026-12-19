@@ -180,6 +180,45 @@ fn a_code_typed_is_blocked_under_it_alone_kept_by_the_clear_of_what_was_learned(
     });
 }
 
+// @Uat("TBL-104")
+#[test]
+fn a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_tables_own() {
+    let rows: [(&str, &[(&str, &str)]); 2] =
+        [("alone", &[("wqvb", "你好")]), ("beside another", &[("wqvb", "你好"), ("wqvb", "拟好")])];
+    for (why, coded) in rows {
+        for im in [PINYIN, WUBI] {
+            let mut w = world(false);
+            let entries = [&[("wqiy", "你"), ("vbg", "好")], coded].concat();
+            w.put_table("wbx.data", wubi(&entries));
+            w.run(|e| {
+                let shown = |e: &mut Engines<'_>, im: &str, keys: &str| {
+                    let found = has(&e.afresh(im, keys), "你好");
+                    e.reset(im);
+                    found
+                };
+                // a code of one word commits itself: read one key before
+                let keys = |im: &str| if im == PINYIN { "nihao" } else { "wqv" };
+                e.afresh(im, keys(im));
+                let at = e.at(im, "你好");
+                let LearningResult::Menu(menu) = e.act(im, CandidateAct::Menu, at, "你好") else { panic!() };
+                assert_eq!(menu.scope, BlockScope::Everywhere, "{why} {im}");
+                let undo = done(e.act(im, CandidateAct::Block, at, "你好"));
+                assert_eq!(e.words(UserWordKind::Blocked), ["你好"], "{why} {im}");
+                assert!(items(e, Listed::TableBlocks).is_empty(), "{why} {im}");
+                assert_eq!([PINYIN, WUBI].map(|im| shown(e, im, keys(im))), [false, false], "{why} {im}");
+                // the code commits nothing by itself that it did not before
+                e.reset(WUBI);
+                let full = e.keys(WUBI, "wqvb");
+                assert_eq!(text(&full.commit), "", "{why} {im}");
+                assert_eq!(has(&listed(&full), "拟好"), coded.len() > 1, "{why} {im}");
+                e.reset(WUBI);
+                e.apply(Some(im), &LearningOp::Undo(undo));
+                assert_eq!([PINYIN, WUBI].map(|im| shown(e, im, keys(im))), [true, true], "{why} {im}");
+            });
+        }
+    }
+}
+
 #[test]
 fn a_clear_of_everything_the_disk_refused_keeps_the_words_a_table_remembered() {
     let disk = Disk::new();

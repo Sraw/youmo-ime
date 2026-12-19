@@ -75,6 +75,8 @@ pub(crate) struct Ranking<'d> {
     later: VecDeque<Item>,
     // read from the source for the emoji of entries not listed yet, listed from here first
     ahead: VecDeque<Item>,
+    // a table's own entry was left out as blocked everywhere
+    hid_own: bool,
 }
 
 impl<'d> Ranking<'d> {
@@ -102,6 +104,7 @@ impl<'d> Ranking<'d> {
             page: 0,
             later: VecDeque::new(),
             ahead: VecDeque::new(),
+            hid_own: false,
         }
     }
 
@@ -134,9 +137,7 @@ impl<'d> Ranking<'d> {
     }
 
     fn blocked(&self, item: &Item, env: &Env) -> bool {
-        self.blocked_here.contains(&item.text)
-            || env.held(&item.text)
-            || (!item.in_table() && env.shared.blocked(&item.text))
+        self.blocked_here.contains(&item.text) || env.held(&item.text) || env.shared.blocked(&item.text)
     }
 
     fn step(&mut self, env: &Env) {
@@ -169,7 +170,9 @@ impl<'d> Ranking<'d> {
                 while self.place_custom(false) || self.place_aside() || self.place_custom(true) {}
             }
             Some(item) => {
-                if !self.blocked(&item, env) && self.seen.insert(item.text.clone()) {
+                if self.blocked(&item, env) {
+                    self.hid_own |= item.in_table() && !self.blocked_here.contains(&item.text) && !env.held(&item.text);
+                } else if self.seen.insert(item.text.clone()) {
                     if self.items.len() < self.page && self.demoted(&item, env) {
                         self.later.push_back(item);
                     } else {
@@ -246,7 +249,8 @@ impl<'d> Ranking<'d> {
         }
     }
 
-    /// `only`: the one candidate not put in as text, None where there are none or several.
+    /// `only`: the one candidate not put in as text, None where there are none or several; a word of the table's blocked
+    /// everywhere still counts, so that a block made in another input method starts no code committing itself.
     pub fn only(&mut self, env: &Env) -> Option<Item> {
         let mut found: Option<Item> = None;
         let mut i = 0;
@@ -261,7 +265,7 @@ impl<'d> Ranking<'d> {
             }
             found = Some(item.clone());
         }
-        found
+        found.filter(|_| !self.hid_own)
     }
 
     /// `size`: -1 till all are made.

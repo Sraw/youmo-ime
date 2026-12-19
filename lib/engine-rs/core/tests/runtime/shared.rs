@@ -81,7 +81,7 @@ fn known_to_pinyin(more: &[(&str, &str)]) -> World {
 }
 
 #[test]
-fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_by_its_code_alone() {
+fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_is_so_everywhere() {
     World::new().run(|e| {
         put_together(e, "nihao", &["你", "好"]);
         assert_eq!(wubi_types(e, "wqvb").0, "你好");
@@ -89,8 +89,8 @@ fn a_word_put_together_in_pinyin_is_typed_in_wubi_and_blocked_there_by_its_code_
         assert_eq!(e.listed(WUBI), ["你好"]);
         assert!(e.offered(WUBI, 0, Offer::Block));
         assert!(listed(&e.press(WUBI, event::BLOCK, 0)).is_empty());
-        assert_eq!(e.words(UserWordKind::Learned), ["你好"]);
-        assert_eq!(wubi_types(e, "wqvb").0, "你好");
+        assert_eq!(e.words(UserWordKind::Blocked), ["你好"]);
+        assert_eq!(wubi_types(e, "wqvb").0, "");
         assert!(e.block_word("好", "hao"));
         assert!(e.afresh(PINYIN, "uzphzsh").is_empty());
     });
@@ -148,7 +148,7 @@ fn an_undo_in_a_table_shows_its_list_anew_for_the_code_typed() {
         done(e.apply(Some(WUBI), &LearningOp::Undo(undo)));
         assert!(has(&listed(&e.press(WUBI, event::CHAR, AGAIN)), "你好"));
         e.act(WUBI, CandidateAct::Block, at, "你好");
-        assert!(has(&e.afresh(PINYIN, "nihao"), "你好"), "blocked under the table's code alone");
+        assert!(!has(&e.afresh(PINYIN, "nihao"), "你好"));
     });
 }
 
@@ -515,7 +515,7 @@ fn a_word_imported_with_no_reading_is_read_as_the_dictionary_reads_it_whole() {
 }
 
 #[test]
-fn a_word_blocked_in_a_table_is_so_under_its_code_at_the_next_start_too_and_not_in_the_list() {
+fn a_word_blocked_in_a_table_is_so_at_the_next_start_too_and_in_the_list() {
     let disk = Disk::new();
     disk.remembered(&[("abcd", "了解")]);
     let w = liao_jie().on(disk.files());
@@ -525,7 +525,7 @@ fn a_word_blocked_in_a_table_is_so_under_its_code_at_the_next_start_too_and_not_
         assert!(e.offered(WUBI, at, Offer::Block));
         e.press(WUBI, event::BLOCK, at);
         assert_eq!(offers(e, "abcd"), ["妤"]);
-        assert!(e.words(UserWordKind::Blocked).is_empty());
+        assert_eq!(e.words(UserWordKind::Blocked), ["了解"]);
     });
     w.run(|e| assert_eq!(offers(e, "abcd"), ["妤"]));
 }

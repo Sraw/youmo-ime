@@ -19,6 +19,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - 升级前在码表里记住的词都成了你的词，拼音里也能打；开着 **调频** 的码表，原来排第一的照旧第一，直到你改选别的。旧版本的备份照常恢复。
 - 学到的词也会占原本打满码就自动上屏的编码：这个编码从此要按空格、选字或接着打下一个码才上屏。
+- **屏蔽** 一个词（两个字以上）在拼音、码表、笔画里都算数，码表自带的词也不再出现；单个的字照旧只管当时的编码或笔画。笔画里 **删除**、**屏蔽** 的词换一种打法也不再出来。以前在码表里按编码屏蔽过的照旧只管那个编码。
 
 ### Main changes
 
@@ -29,6 +30,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 - Words a table remembered before the upgrade are yours everywhere now, pinyin included; a table that had **调频** on keeps its old first candidates until you pick others. Older backups restore as before.
 - A learned word may take a code that used to commit itself when complete; that code then waits for space, a pick or the next code.
+- **Blocking a word** (two characters or more) now holds in pinyin, the tables and strokes alike, a table's own words included; a single character is still blocked only under the code or strokes typed. A word deleted or blocked in strokes no longer comes back when spelled with other strokes. Blocks made under one code before the upgrade stay as they were.
 
 ---
 

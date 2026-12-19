@@ -99,15 +99,16 @@ fn a_block_hides_a_candidate_under_its_code_alone_its_pin_gone() {
 }
 
 #[test]
-fn a_word_blocked_elsewhere_hides_only_what_comes_from_outside_the_table() {
+fn a_word_blocked_everywhere_is_hidden_the_tables_own_too() {
     let typist = Typist::new();
     let table = wubi();
-    let shared =
-        Given {
-            words: vec![("aaaa", "恭工"), ("aaaa", "工恭")], blocked: vec!["工", "恭工"], ..Given::default()
-        };
+    let shared = Given {
+        words: vec![("aaaa", "恭工"), ("aaaa", "工恭")],
+        blocked: vec!["恭恭敬敬", "恭工"],
+        ..Given::default()
+    };
     let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
-    assert_eq!(texts(&t.keys("aaaa").candidates), ["工", "恭恭敬敬", "工恭"]);
+    assert_eq!(texts(&t.keys("aaaa").candidates), ["工", "工恭"]);
 }
 
 #[test]
@@ -119,6 +120,7 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
         ..Given::default()
     };
     let twice = || dictionary(&["wqiy 他", "wqiy 他"]);
+    let everywhere = |g: Given| Given { blocked: vec!["你"], words: Vec::new(), ..g };
     // (why, the table, the others' words, what is blocked under wqiy, committed, shown)
     type Row<'a> = (&'a str, Dictionary, Given, Option<&'a str>, &'a str, &'a [&'a str]);
     let rows: Vec<Row> = vec![
@@ -127,6 +129,9 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
         ("the user's own joins it, which then waits", wubi(), given(true, &[]), None, "", &["你", "你们"]),
         ("the table's blocked: the other one is alone", wubi(), given(false, &[]), Some("你"), "你们", &[]),
         ("a row the table has twice is one", twice(), given(false, &[]), None, "他", &[]),
+        // blocked in pinyin, it is still the code's: what is left does not start to commit itself
+        ("the table's blocked everywhere", wubi(), everywhere(given(false, &[])), None, "", &[]),
+        ("one of two so", dictionary(&["wqiy 你", "wqiy 他"]), everywhere(given(false, &[])), None, "", &["他"]),
     ];
     agree(rows.into_iter().map(|(why, table, shared, blocked, commit, shown)| {
         let typist = Typist::new();

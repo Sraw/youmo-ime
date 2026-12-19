@@ -4959,6 +4959,8 @@ e	engine-wubi	0	111	1
 e	engine-wubi	0	106	1
 =		navnjchnovkkyvojyoqvxwyoioj	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	BLOCKED
+Q	乛乯乂亠亩	lai n ge shuo ta	0	-2147483648	-2147483648	0
+Q	亾两业仆	you da chang zhong	0	-2147483648	-2147483648	0
 e	engine-wubi	0	32	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	1	-1	0	0
 e	engine-wubi	6	0	1
@@ -5421,7 +5423,7 @@ e	engine-cangjie	0	119	1
 =		廿金山田	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	京久乢习	乬
 ?counts
-Q	5	0	0
+Q	5	0	2
 e	engine-cangjie	6	0	1
 =	京久乢习		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乖之仃乴
@@ -5510,7 +5512,7 @@ e	engine-cangjie	0	119	1
 =	一乯		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丂
 ?counts
-Q	5	0	0
+Q	5	0	2
 @uptime	356682
 e	engine-cangjie	6	0	1
 =	丂		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -5750,6 +5752,8 @@ h	b	h
 e	engine-ziranma	0	104	0
 =	业		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	BLOCKED
+Q	乛乯乂亠亩	lai n ge shuo ta	0	-2147483648	-2147483648	0
+Q	亾两业仆	you da chang zhong	0	-2147483648	-2147483648	0
 @uptime	371220
 e	engine-ziranma	5	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -6012,7 +6016,7 @@ e	engine-ziranma	6	0	1
 =	仅乻		0	0	0	1	1	3	0	1		0	0	-1	0	0	-1	0	0
 c	业	丑乧	乺丬亮仂
 ?counts
-Q	5	0	0
+Q	5	0	2
 e	engine-ziranma	0	117	1
 =		u	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
 c	两	乄	乕	乷	五	龃	丞乕亰
@@ -6747,7 +6751,7 @@ e	engine-erbi	0	44	1
 =	乾乗乷		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乌
 ?counts
-Q	5	0	0
+Q	5	0	2
 !menu	engine-erbi	3	*
 L	Unavailable
 e	engine-erbi	6	0	1
@@ -7027,6 +7031,8 @@ e	engine-wubi	0	104	1
 e	engine-wubi	0	121	1
 =		ykhbxazxhznnhzzzthfyvnzyxnrxwhy	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	BLOCKED
+Q	乛乯乂亠亩	lai n ge shuo ta	0	-2147483648	-2147483648	0
+Q	亾两业仆	you da chang zhong	0	-2147483648	-2147483648	0
 @uptime	444748
 e	engine-wubi	6	0	1
 =		ykhbxazxhznnhzzzthfyvnzyxnrxwhy	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -7218,9 +7224,7 @@ e	engine-wubi	6	0	1
 !habits	on
 L	Done	0
 !list	TABLE_BLOCKS
-L	Listed	3
-I	tb:engine-wubi	ynoj		亾两业仆		1
-I	tb:engine-wubipinyin	kovv		乛乯乂亠亩		1
+L	Listed	1
 I	tb:engine-wubipinyin	y		乜		1
 @table	-
 @settings
@@ -7302,7 +7306,7 @@ e	engine-wubi	0	114	1
 c	亭丢乽	亭丢亁	亭专乽	亭专亁	京丢乽
 h	voyj	vona	vjyj	vjna	noyj
 ?counts
-Q	5	0	0
+Q	5	0	2
 e	engine-wubi	5	0	1
 =		w c r	1	1	1	1	0	12	5	1		0	0	-1	1	0	-1	0	0
 c	亭	京	七	亪	享
@@ -7456,7 +7460,7 @@ e	engine-wubi	0	100	1
 c	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丰	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丯	p义仈亦v乨亽乓乓世义乴乴乴乭人乴丯	p义仇亦v乨丑乓乓世义乴乴乴乭人乴丰
 h					
 ?counts
-Q	5	0	0
+Q	5	0	2
 e	engine-wubi	6	0	1
 =	p义仈亦v乨丑乓乓世义乴乴乴乭人乴丯		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	469183

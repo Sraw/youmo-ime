@@ -53,9 +53,9 @@ use crate::table::{
     KeyLabels, SLIPS as TABLE_SLIPS, SavedPhrases, TableDictionary, TableLanguage, TableOptions, TableParts,
     TablePredictor, TableSession, TableUser,
 };
-use crate::text::{Text, lossy, u16s};
+use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
-use crate::user::{Entry, UserModel, UserScorer, word_lists};
+use crate::user::{Entry, UserModel, UserScorer, habit_counts, word_lists};
 use std::cell::OnceCell;
 use std::cell::{Cell, RefCell};
 use std::collections::HashSet;
@@ -304,14 +304,21 @@ fn table<'d>(
     let session = TableSession::new(t.dictionary.clone(), p);
     let kind = kinds::table(&u16s(im));
     let read = table_read(im, s, parts, home, shelf, t.dictionary.clone(), kind.clone());
-    let learner = parts.learner.clone();
-    // under its code, as the table blocks its own
+    let (lexicon, learner, assets) = (parts.lexicon.clone(), parts.learner.clone(), parts.assets.clone());
+    // a word everywhere, a character under its code, as the table blocks its own
     let block_other: BlockOther<'d> = Box::new(move |r: &GlideReading, act| {
+        let reading = if code_point_count(&r.word) > 1 { pinyin_of(&assets, &r.word) } else { None };
+        if let Some(e) = reading.and_then(|p| habit_counts::entry(&r.word, &p)) {
+            if act {
+                lexicon.borrow_mut().block_all(&[e], &mut learner.borrow_mut());
+            }
+            return Some(BlockScope::Everywhere);
+        }
         if act {
             let code = Code::new(kind.clone(), r.keys.clone());
             learner.borrow_mut().habits().block_under(&code, &r.word, true);
         }
-        true
+        Some(BlockScope::UnderCode)
     });
     // a glide after a typed code picks its first candidate: the next code is the glide's
     let g = GlideSession::new(session, Action::Pick(0), read).blocked(coarse_held_back(parts)).block_other(block_other);
@@ -375,10 +382,12 @@ impl TableGlideUser for TableGlideBy<'_, '_> {
         self.language.user.with(|u| u.is_some_and(|u| u.typed_text(text)))
     }
 
-    // only the table's own code blocks (a pinyin block hides none of them), plus 生僻字屏蔽 everywhere
+    // the table's own code blocks, and 生僻字屏蔽 and the words blocked everywhere
     fn blocked(&self, code: &[u16], text: &[u16]) -> bool {
         let under = Code::new(self.kind.to_vec(), code.to_vec());
-        self.habits.blocked_under(&under).contains(text) || (self.language.held)(text)
+        self.habits.blocked_under(&under).contains(text)
+            || (self.language.held)(text)
+            || code_point_count(text) >= 2 && self.language.user.with(|u| u.is_some_and(|u| u.blocks_text(text)))
     }
 }
 
@@ -866,11 +875,11 @@ fn held_back(s: &mut Box<dyn EngineSession + '_>, r: &GlideReading) {
 fn block_other_reading<'d>(parts: &Parts<'d>) -> BlockOther<'d> {
     let (lexicon, learner) = (parts.lexicon.clone(), parts.learner.clone());
     Box::new(move |r: &GlideReading, act| {
-        let Some(e) = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin)) else { return false };
+        let Some(e) = word_lists::entry(&lossy(&r.word), &lossy(&r.pinyin)) else { return None };
         if act {
             lexicon.borrow_mut().block_all(&[e], &mut learner.borrow_mut());
         }
-        true
+        Some(BlockScope::Everywhere)
     })
 }
 

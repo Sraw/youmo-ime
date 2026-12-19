@@ -1004,6 +1004,12 @@ impl<'d> TableSession<'d> {
         if item.as_text() || !self.offers_of(&item, false).has(Offer::Block) {
             return self.snapshot(Text::new(), true);
         }
+        if let Some(e) = self.blocked_everywhere(&item.text) {
+            if let Some(b) = self.language.as_ref().and_then(|l| l.block.as_ref()) {
+                b(&e);
+            }
+            return self.ranked_again();
+        }
         let code = self.keyed(&self.input);
         let h = self.habits();
         // the block wins: a pin of it would show it all the same
@@ -1012,6 +1018,13 @@ impl<'d> TableSession<'d> {
         }
         h.block_under(&code, &item.text, true);
         self.ranked_again()
+    }
+
+    // a word's block is the one every input method has; None for a character or a text that cannot be read, blocked
+    // under the code alone
+    fn blocked_everywhere(&self, text: &[u16]) -> Option<Entry> {
+        let l = self.language.as_ref().filter(|l| l.block.is_some())?;
+        if self.shared.blockable(text) { l.blocked_entry(text) } else { None }
     }
 
     fn pin(&mut self, index: i32, on: bool) -> Snapshot {
@@ -1364,8 +1377,12 @@ impl Session for TableSession<'_> {
         if self.looking_up() { self.look().reading_of(index) } else { None }
     }
 
-    fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
-        if self.looking_up() { self.look().block_scope() } else { None }
+    fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
+        if self.looking_up() {
+            return self.look().block_scope();
+        }
+        let item = self.at(index).filter(|i| !self.offering() && !i.as_text())?;
+        self.blocked_everywhere(&item.text).map(|_| BlockScope::Everywhere)
     }
 
     fn reread(&mut self) -> Option<Snapshot> {

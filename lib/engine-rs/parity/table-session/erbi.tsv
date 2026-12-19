@@ -1359,7 +1359,7 @@ c	丄乧丑乵
 @uptime	248790
 @at	1765659679163
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	248910
 >lookup
 =		*xzz	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -2034,7 +2034,7 @@ c	乧乧	丣	专
 c	乧乧	丣	专
 @uptime	417420
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	418320
 ?reread
 =		yp	0	0	1	1	0	-1	0	1	;'	0	0	-1	0	0	-1	0	0
@@ -4626,9 +4626,9 @@ Q	DICTIONARY	0	qp	xiang		0	0
 ?saved
 Q	
 ?state
-Q	96	0	2	5	0
+Q	95	0	1	5	0
 ?told
-Q	
+Q	block:丿乓亖
 @language	off
 @opt	endKeys=,.
 @new
@@ -5594,7 +5594,7 @@ c	乱	龆	乲
 ?saved
 Q	
 ?state
-Q	112	0	2	5	0
+Q	111	0	1	5	0
 ?told
 Q	
 @language	on
@@ -6088,7 +6088,7 @@ c	乼乚
 @uptime	1180830
 @uptime	1181180
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	1181430
 >select	1
 =		zm	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
@@ -6653,7 +6653,7 @@ h	zyga	.wev	htdt	huek	yacm
 ?saved
 Q	
 ?state
-Q	143	0	2	5	0
+Q	142	0	1	5	0
 ?told
 Q	
 @predictor	on
@@ -6930,7 +6930,7 @@ c	买亵之
 c	买亵之
 @uptime	1324830
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	1324870
 ?handback
 Q		y..;	-
@@ -7544,9 +7544,9 @@ c	乊亂乣乕
 ?saved
 Q	
 ?state
-Q	169	0	3	6	0
+Q	167	0	1	6	0
 ?told
-Q	
+Q	block:丒业东両
 @saved	on
 @opt	autoSelect=on
 @opt	topOnNext=on
@@ -8328,7 +8328,7 @@ c	乖乵
 h	zr
 @uptime	1572720
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	1576720
 >key	d
 =		ztd	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -8595,7 +8595,7 @@ c	亂乴丙乲	丐
 ?saved
 Q	
 ?state
-Q	187	0	3	7	0
+Q	185	0	1	7	0
 ?told
 Q	block:亂乴丙乲
 @opt	autoSelectLength=-1
@@ -9404,7 +9404,7 @@ h	xexy	xjxy	xnxy
 @uptime	1750880
 @uptime	1754880
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	1758880
 >select	0
 =	予乭		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -9634,15 +9634,12 @@ c	丈	龧	乍
 h			.
 >key	h
 =		nh	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	亱乔亡	亷且亅	久乭仃亱
-h	n	q	pr
+c	亱乔亡	亷且亅	乸
+h	n	q	ws
 >key	p
-=		nhp	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
-c	久乭仃亱
-h	r
+=		nhp	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	r
-=	久乭仃亱		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
-c	予
+=		nhpr	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	1783830
 >key	x	0	-	0.31,-0.04,36.0,48.0|s,-0.5,-1.0,1.0,1.0|d,0.5,-1.0,1.0,1.0|z,-1.0,0.0,1.0,1.0|c,1.0,0.0,1.0,1.0
 =		x	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
@@ -9828,7 +9825,7 @@ Q	0
 ?saved
 Q	
 ?state
-Q	218	0	3	8	0
+Q	215	0	1	8	0
 ?told
 Q	block:久乭仃亱,block:久乭仃亱
 @lookup	on
@@ -11040,7 +11037,7 @@ h
 ?saved
 Q	
 ?state
-Q	252	0	3	8	0
+Q	249	0	1	8	0
 ?told
 Q	block:丗什之
 @opt	autoSelect=off
@@ -12029,6 +12026,6 @@ h	.hxn	.hxy	.zxn	.zxy	.hxn
 ?saved
 Q	
 ?state
-Q	257	0	5	8	0
+Q	254	0	3	8	0
 ?told
 Q	

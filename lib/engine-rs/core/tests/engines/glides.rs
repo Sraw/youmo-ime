@@ -152,11 +152,23 @@ fn wubi_word() -> Files {
 }
 
 #[test]
-fn a_table_glide_keeps_the_tables_own_blocked_in_pinyin() {
+fn a_table_glide_leaves_out_a_word_blocked_in_pinyin_never_a_character() {
     run(&wubi_word(), With::default(), |w| {
+        assert_eq!(w.glides(WUBI, "vbgf")[0], "你好");
         assert!(w.engines.block_word("好", "hao") && w.engines.block_word("你好", "ni'hao"));
         assert_eq!(w.glides(WUBI, "vbg")[0], "好");
-        assert_eq!(w.glides(WUBI, "vbgf")[0], "你好");
+        assert!(!w.glides(WUBI, "vbgf").contains(&"你好".to_string()));
+    });
+}
+
+#[test]
+fn a_table_glides_other_word_is_blocked_everywhere() {
+    run(&wubi_word(), With::default(), |w| {
+        let shown = w.glides(WUBI, "vbg");
+        assert!(shown[0] != "你好" && shown.contains(&"你好".to_string()), "{shown:?}");
+        assert_eq!(w.menu(WUBI, "你好").scope, BlockScope::Everywhere);
+        done(w.press(WUBI, CandidateAct::Block, "你好"));
+        assert_eq!(w.words(UserWordKind::Blocked), ["你好"]);
     });
 }
 

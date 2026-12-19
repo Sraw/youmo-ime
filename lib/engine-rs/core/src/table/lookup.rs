@@ -125,8 +125,7 @@ impl<'s> Ranking<'s> {
             self.done = true;
             return;
         };
-        let blocked =
-            self.user.hidden(&self.code, &item.text) || (!item.in_table() && self.user.shared_blocked(&item.text));
+        let blocked = self.user.hidden(&self.code, &item.text) || self.user.shared_blocked(&item.text);
         if !blocked && self.seen.insert(item.text.clone()) {
             self.items.push(item);
         }

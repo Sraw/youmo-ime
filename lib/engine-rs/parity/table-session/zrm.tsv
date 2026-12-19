@@ -1053,7 +1053,7 @@ c	互乖乾	且丙交
 h		
 @uptime	123710
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	124610
 >select	0
 =	互乖乾		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -1902,9 +1902,9 @@ c	乞	不乕乳	乏义乇乢
 h	l	l	bp
 @uptime	264160
 >key	q
-=		buq	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
-c	丏丄乛乵	乇
-h	q	w
+=		buq	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
+c	乇
+h	w
 >key	w	0	-	0.29,0.46,36.0,48.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.75,1.0,1.0,1.0|s,0.25,1.0,1.0,1.0
 =	乇		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	268160
@@ -2218,9 +2218,9 @@ h
 ?saved
 Q	
 ?state
-Q	84	0	2	3	0
+Q	83	0	1	3	0
 ?told
-Q	block:丏丄乛乵
+Q	block:丏丄乛乵,block:乀乻乘丗
 @opt	spacePicks=on
 @opt	selectionKeys=;'
 @slips	off
@@ -3252,7 +3252,7 @@ h
 ?saved
 Q	
 ?state
-Q	110	0	3	3	0
+Q	109	0	2	3	0
 ?told
 Q	
 @habits	off
@@ -3770,10 +3770,10 @@ Q
 Q	
 @uptime	582920
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	582960
 ?scope	0
-Q	-
+Q	EVERYWHERE
 @uptime	584160
 ?ends	a
 Q	0
@@ -4307,7 +4307,7 @@ c	pcu亃	pcu于	pcu二	pcu丅	pcu予
 ?saved
 Q	
 ?state
-Q	110	0	3	3	0
+Q	109	0	2	3	0
 ?told
 Q	block:乑乳仄𠜎
 @habits	on
@@ -5486,7 +5486,7 @@ h	g
 ?saved
 Q	
 ?state
-Q	139	0	4	3	0
+Q	138	0	3	3	0
 ?told
 Q	
 @language	off
@@ -6553,7 +6553,7 @@ Q		g	-
 ?saved
 Q	
 ?state
-Q	139	0	4	3	0
+Q	138	0	3	3	0
 ?told
 Q	
 @language	on
@@ -7667,7 +7667,7 @@ h
 ?saved
 Q	
 ?state
-Q	178	0	6	3	0
+Q	177	0	5	3	0
 ?told
 Q	
 @predictor	on
@@ -8524,9 +8524,9 @@ c	乳
 ?saved
 Q	
 ?state
-Q	191	0	8	3	0
+Q	188	0	5	3	0
 ?told
-Q	
+Q	block:亱亽,block:乲九
 @saved	on
 @opt	autoSelect=on
 @opt	topOnNext=on
@@ -9502,9 +9502,9 @@ c	乣乳亚乻	亽乣亣丹
 ?saved
 Q	
 ?state
-Q	232	0	10	4	0
+Q	228	0	6	4	0
 ?told
-Q	block:亸买亻,block:丿乓亖,block:丳乳乙
+Q	block:亸买亻,block:丿乓亖,block:今亅丅乞,block:丳乳乙
 @opt	autoSelectLength=-1
 @opt	noMatchAutoSelectLength=-1
 @lookup	off
@@ -10631,7 +10631,7 @@ c	一专乼井
 ?saved
 Q	
 ?state
-Q	282	0	11	4	0
+Q	278	0	7	4	0
 ?told
 Q	block:下丈,block:亂享丩,block:乁丹𠜎乘
 @lookup	on
@@ -10916,8 +10916,8 @@ h	p
 @uptime	1803520
 >key	q	0	-	-0.37,0.51,36.0,48.0|w,1.0,0.0,1.0,1.0|a,0.25,1.0,1.0,1.0
 =		bq	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	东乆亽乱	ＡＢ	龇
-h	bp	c	ip
+c	东乆亽乱	ＡＢ	今亅丅乞
+h	bp	c	db
 >key	d	0	-	0.02,0.48,36.0,48.0|e,-0.25,-1.0,1.0,1.0|r,0.75,-1.0,1.0,1.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|x,-0.5,1.0,1.0,1.0|c,0.5,1.0,1.0,1.0
 =		bqd	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	今亅丅乞
@@ -11628,7 +11628,7 @@ c	事
 ?saved
 Q	
 ?state
-Q	314	0	11	4	0
+Q	310	0	7	4	0
 ?told
 Q	block:乫乩乴
 @opt	autoSelect=off
@@ -12167,8 +12167,8 @@ c	乐	亭	乺
 h	p		c
 >key	q
 =		bq	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	ＡＢ	东乆亽乱	龇
-h	c	bp	ip
+c	ＡＢ	东乆亽乱	今亅丅乞
+h	c	bp	db
 >key	p
 =		bqp	0	0	0	1	0	2	0	1		0	0	-1	0	0	-1	0	0
 c	亱乸不	专亃乨仉
@@ -12332,8 +12332,8 @@ c	乐	亭	乺
 h	p		c
 >key	q
 =		bq	0	0	1	1	0	-1	0	1		0	0	-1	0	0	-1	0	0
-c	ＡＢ	东乆亽乱	龇
-h	c	bp	ip
+c	ＡＢ	东乆亽乱	今亅丅乞
+h	c	bp	db
 >key	u
 =		bqu	0	0	0	1	0	1	0	1		0	0	-1	0	0	-1	0	0
 c	临丕义享
@@ -12688,6 +12688,6 @@ h
 ?saved
 Q	
 ?state
-Q	331	0	11	4	0
+Q	327	0	7	4	0
 ?told
 Q	

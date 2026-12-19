@@ -74,7 +74,8 @@ impl SentencePicker for Picker {
 struct Shared {
     coded: CodedWords,
     mine: HashSet<Text>,
-    blocked: HashSet<Text>,
+    // the session's blocks go in too, as into the lexicon's list
+    blocked: Rc<RefCell<HashSet<Text>>>,
     merged: Vec<(Text, Text)>,
 }
 
@@ -94,7 +95,7 @@ impl Shared {
         Shared {
             coded: CodedWords::new(table, texts.iter().map(Vec::as_slice)),
             mine: shared.iter().filter_map(|t| strip(t, b'*')).collect(),
-            blocked: shared.iter().filter_map(|t| strip(t, b'!')).collect(),
+            blocked: Rc::new(RefCell::new(shared.iter().filter_map(|t| strip(t, b'!')).collect())),
             merged: coded_merged,
         }
     }
@@ -129,7 +130,7 @@ impl SharedWords for Shared {
     }
 
     fn blocked(&self, text: &[u16]) -> bool {
-        self.blocked.contains(text)
+        self.blocked.borrow().contains(text)
     }
 
     fn blockable(&self, text: &[u16]) -> bool {
@@ -442,7 +443,8 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         }
         let c = &self.config;
         let x = self.x;
-        let language = c.on("language").then(|| self.language());
+        let shared = Rc::new(Shared::new(&x.table, &c.shared, &c.merged));
+        let language = c.on("language").then(|| self.language(shared.blocked.clone()));
         let log = c.on("saved").then(|| self.log.clone());
         let saved = Rc::new(SavedPhrases::new(x.table.clone(), c.im.clone(), log));
         let pinyin: Option<Box<dyn Session + 'l>> = if c.on("lookup") {
@@ -452,7 +454,6 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         } else {
             None
         };
-        let shared = Rc::new(Shared::new(&x.table, &c.shared, &c.merged));
         let phrases = PhraseBook::new(CustomPhrases::parse(&c.phrases), CustomPhrases::empty(), Box::new(|_| Ok(())));
         let parts = TableParts {
             options: c.options.clone(),
@@ -468,7 +469,7 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         self.session = Some(TableSession::new(x.table.clone(), parts));
     }
 
-    fn language(&self) -> TableLanguage<'l> {
+    fn language(&self, blocked: Rc<RefCell<HashSet<Text>>>) -> TableLanguage<'l> {
         let (c, x) = (&self.config, self.x);
         let predictor = || TablePredictor {
             model: &x.data.model,
@@ -491,7 +492,10 @@ impl<'l, 'd: 'l> Runner<'l, 'd> {
         if c.on("picker") {
             l.reranker = Some(Box::new(Picker));
         }
-        l.block = Some(Box::new(move |e| blocks.borrow_mut().push([u16s("block:"), e.text.clone()].concat())));
+        l.block = Some(Box::new(move |e| {
+            blocked.borrow_mut().insert(e.text.clone());
+            blocks.borrow_mut().push([u16s("block:"), e.text.clone()].concat())
+        }));
         l.forgotten = Box::new(move |t| forgets.borrow_mut().push([u16s("forgot:"), t.to_vec()].concat()));
         l.emoji = Box::new(move |w| emoji.get(w).cloned().unwrap_or_default());
         l.symbols = Box::new(move |w| symbols.get(w).cloned().unwrap_or_default());

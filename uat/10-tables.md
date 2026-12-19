@@ -483,3 +483,15 @@
 - **操作**：覆盖装要测的这一版，打两个重码各看第一个；五笔的重码前面先打别的字再看一遍；改选五笔重码的另一个字一次，再看；在拼音里打记住的那个词；看五笔、二笔的设置页。把 v0.7.3 里存的整份备份恢复到一台新装的手机上，再看一遍。
 - **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
 - **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
+
+### TBL-104 [P1] 屏蔽一个词在拼音和码表里都算数，码表自带的也不再出现；单个的字只管这个编码
+- **前提**：B0-五笔。空框。
+- **操作**：打 w q v b，长按「你好」看菜单，点 **屏蔽**，看确认框，确认；再打 w q v b。切到拼音打 nihao 看候选。到 **用户词库 → 屏蔽的词** 恢复「你好」，回五笔再打 w q v b。
+- **预期**：确认框写所有输入法里都不再出现；五笔 wqvb、拼音 nihao 都没有「你好」，五笔里剩下别的字词时也不因此自动上屏；恢复后两边都有。在拼音里屏蔽「你好」，五笔里一样没有。
+- **JVM**：Rust `a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_tables_own`、`a_word_blocked_everywhere_is_hidden_the_tables_own_too`；单个的字见 TBL-36；设备上不跑。
+
+### TBL-105 [P1] 笔画里删除、屏蔽的词，换一种打法也不再出来
+- **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
+- **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
+- **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。
+- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`；设备上不跑。

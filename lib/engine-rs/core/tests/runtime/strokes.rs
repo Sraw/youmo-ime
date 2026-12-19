@@ -124,6 +124,57 @@ fn a_word_typed_split_is_the_users_at_once_and_pinyin_types_it_one_typed_a_chara
     }
 }
 
+// @Uat("TBL-105")
+#[test]
+fn a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by() {
+    let disk = Disk::new();
+    let mut w = World::new().on(disk.files());
+    w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
+    w.run(|e| {
+        let shown = |e: &mut Engines<'_>, im: &str, keys: &str, text: &str| {
+            let found = e.afresh(im, keys).contains(&text.to_string());
+            e.reset(im);
+            found
+        };
+        let learn = |e: &mut Engines<'_>| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            e.keys(STROKE, "zphzsh'hshnpn");
+            e.pick(STROKE, "好拟");
+            e.reset(STROKE);
+        };
+        let learned = |e: &mut Engines<'_>| e.words(UserWordKind::Learned).contains(&"好拟".to_string());
+        learn(e);
+        assert!(learned(e));
+        // offered and done under strokes it was not typed by
+        e.keys(STROKE, "z'h");
+        let at = e.at(STROKE, "好拟");
+        let LearningResult::Menu(menu) = e.act(STROKE, CandidateAct::Menu, at, "好拟") else { panic!() };
+        assert!(menu.items.contains(&MenuItem::Delete) && menu.scope == BlockScope::Everywhere, "{menu:?}");
+        let LearningResult::Done(undo) = e.act(STROKE, CandidateAct::Delete, at, "好拟") else { panic!() };
+        e.reset(STROKE);
+        assert!(!learned(e));
+        e.apply(Some(STROKE), &LearningOp::Undo(undo));
+        assert!(learned(e));
+        e.keys(STROKE, "z'h");
+        let at = e.at(STROKE, "好拟");
+        e.act(STROKE, CandidateAct::Delete, at, "好拟");
+        learn(e);
+        assert!(!learned(e), "a word deleted is not learned back");
+
+        assert!(shown(e, STROKE, "p'z", "你好") && shown(e, PINYIN, "nihao", "你好"));
+        e.keys(STROKE, "psn'zph");
+        let at = e.at(STROKE, "你好");
+        let LearningResult::Done(undo) = e.act(STROKE, CandidateAct::Block, at, "你好") else { panic!() };
+        e.reset(STROKE);
+        assert_eq!(e.words(UserWordKind::Blocked), ["你好"]);
+        assert!(blocked(e).is_empty());
+        assert!(!shown(e, STROKE, "p'z", "你好") && !shown(e, PINYIN, "nihao", "你好"));
+        e.apply(Some(STROKE), &LearningOp::Undo(undo));
+        assert!(shown(e, STROKE, "p'z", "你好") && shown(e, PINYIN, "nihao", "你好"));
+    });
+}
+
 // no prediction shown after the commit, so nothing but the key passed on ends the context
 #[test]
 fn enter_passed_on_to_the_app_drops_what_was_committed_before() {

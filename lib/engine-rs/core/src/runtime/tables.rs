@@ -470,7 +470,7 @@ pub fn same_code(
     };
     let mut out: Vec<(Text, Text)> = Vec::new();
     for text in texts {
-        if let Some(word) = cut_short(dictionary, options, text, hidden, &joined) {
+        if let Some(word) = cut_short(dictionary, options, text, hidden, &joined, &|t| shared.blocked(t)) {
             // toMap: a text again keeps its place, its last word
             match out.iter_mut().find(|(t, _)| t == text) {
                 Some(e) => e.1 = word,
@@ -489,6 +489,7 @@ fn cut_short(
     text: &[u16],
     hidden: &dyn Fn(&[u16], &[u16]) -> bool,
     joined: &dyn Fn(&[u16]) -> Vec<Text>,
+    blocked: &dyn Fn(&[u16]) -> bool,
 ) -> Option<Text> {
     if code_point_count(text) < 2 {
         return None;
@@ -520,6 +521,10 @@ fn cut_short(
             continue;
         }
         let lone = texts.remove(0);
+        // blocked everywhere it commits no more, though nothing joins it
+        if blocked(&lone) {
+            continue;
+        }
         if joined(prefix).iter().all(|t| *t == lone || hidden(prefix, t)) {
             return Some(lone);
         }

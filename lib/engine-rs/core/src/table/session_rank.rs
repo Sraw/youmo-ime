@@ -167,9 +167,7 @@ impl<'d> TableSession<'d> {
         found: &mut Found,
         blocked_here: &HashSet<Text>,
     ) -> Text {
-        let blocked = |item: &Item| {
-            self.hidden(blocked_here, &item.text) || (!item.in_table() && self.shared.blocked(&item.text))
-        };
+        let blocked = |item: &Item| self.hidden(blocked_here, &item.text) || self.shared.blocked(&item.text);
         for &at in head.iter() {
             let item = found.candidate(at, &self.table);
             if !blocked(&item) {
