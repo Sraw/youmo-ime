@@ -168,13 +168,13 @@
 - **前提**：B0-英文。
 - **操作**：打开输入测试台的「搜索框和自动补全」页（`search`，见 TESTBED.md），依次在「自动补全框」（AutoCompleteTextView）、「系统搜索框」（SearchView）、「appcompat 搜索框的写法」（和 appcompat SearchView 一样的 inputType）里点 t e h，看候选栏，点空格。
 - **预期**：三个框里候选栏都有「the」，空格后框里是「the 」（和普通输入框一样改正，不是「teh 」）。应用说了不要提示的框（EN-14、EN-41）也一样。
-- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut`（`0x30001`、`0x90001`、NO_SUGGESTIONS 都是普通框，单词提示按钮照常出现）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`（`0x30001`、`0x90001`、NO_SUGGESTIONS 都是普通框，单词提示按钮照常出现）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。
 
 ### EN-41 [P1] 只有网址、邮箱、密码框不提示不大写；不要提示的框、终端框照设置提示和句首大写
 - **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），**单词提示** 开着。
 - **操作**：测试台 `types` 页点「不要提示」框（`no_suggestions`），切到英文，点 t e h，看候选栏，点空格；`behavior` 页的终端框（`terminal`，TYPE_NULL）同样做；再到 `types` 页的「显示明文的密码」（`pw_visible`）、「网址」（`uri`）、「邮箱」（`email`）框各点 t e h，看候选栏。
 - **预期**：不要提示的框：开头 t 自动大写，候选栏有「The」，空格后框里是「The 」。终端框：候选栏有「the」，空格后收到「the 」（终端读不到光标前的字，不知道是不是句首，所以不大写）。明文密码、网址、邮箱框：t e h 直接上屏，小写，没有候选。
-- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlOrAnEmailKeepsWordHintsOut`（哪些框不出单词提示）+ `EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（EN-42）+ `EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（EN-14）；设备上照跑。
+- **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`（哪些框不出单词提示）+ `EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（EN-42）+ `EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（EN-14）；设备上照跑。
 
 ### EN-42 [P1] 句首自动大写不看应用要不要：除网址、邮箱、密码框外都大写
 - **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着）。
