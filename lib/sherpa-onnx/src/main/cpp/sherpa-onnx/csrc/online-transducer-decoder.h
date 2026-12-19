@@ -42,8 +42,7 @@ struct OnlineTransducerDecoderResult {
   std::vector<std::vector<int64_t>> nbest_tokens;
   std::vector<float> nbest_scores;
 
-  OnlineTransducerDecoderResult()
-      : tokens{}, num_trailing_blanks(0), decoder_out{nullptr}, hyps{} {}
+  OnlineTransducerDecoderResult() : tokens{}, decoder_out{nullptr}, hyps{} {}
 
   OnlineTransducerDecoderResult(const OnlineTransducerDecoderResult &other);
 

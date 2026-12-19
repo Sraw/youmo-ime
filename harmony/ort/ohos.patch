@@ -62,6 +62,19 @@ index 89dacf5..155390b 100644
      memset(lut_buffer.get(), 0, lut_buffer_size);
  
      int8_t* qlut = reinterpret_cast<int8_t*>(lut_buffer.get());
+diff --git a/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc b/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
+index ac86ba3..26e968c 100644
+--- a/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
++++ b/onnxruntime/core/providers/cpu/math/einsum_utils/einsum_auxiliary_ops.cc
+@@ -71,7 +71,7 @@ Status MatMul<BFloat16>(const BFloat16* input_1_data, const BFloat16* input_2_da
+                         size_t output_stride, size_t num_batches, size_t M, size_t K, size_t N,
+                         concurrency::ThreadPool* tp, [[maybe_unused]] const void* mlas_backend_config,
+                         void* /*einsum_cuda_assets*/) {
+-#if defined(__aarch64__) && defined(__linux__)
++#if defined(__aarch64__) && defined(__linux__) && !defined(__OHOS__)
+   if (M > 0 && N > 0 && K > 0 && num_batches > 0 && MlasBf16AccelerationSupported()) {
+     const size_t left_matrix_size = static_cast<size_t>(SafeInt<size_t>(M) * K);
+     const size_t right_matrix_size = static_cast<size_t>(SafeInt<size_t>(K) * N);
 diff --git a/onnxruntime/core/platform/posix/env.cc b/onnxruntime/core/platform/posix/env.cc
 index 43b2c4b..e830c60 100644
 --- a/onnxruntime/core/platform/posix/env.cc
@@ -75,3 +88,31 @@ index 43b2c4b..e830c60 100644
        if (p->affinity.has_value() && !p->affinity->empty()) {
          cpu_set_t cpuset;
          CPU_ZERO(&cpuset);
+diff --git a/onnxruntime/core/session/plugin_ep/ep_library.h b/onnxruntime/core/session/plugin_ep/ep_library.h
+index d99b9ca..b2ec526 100644
+--- a/onnxruntime/core/session/plugin_ep/ep_library.h
++++ b/onnxruntime/core/session/plugin_ep/ep_library.h
+@@ -4,8 +4,8 @@
+ #pragma once
+ 
+ #include <cstddef>
+-#include <ranges>
+ #include <string>
++#include <vector>
+ #include "core/common/status.h"
+ #include "core/framework/provider_options.h"
+ #include "core/framework/session_options.h"
+@@ -26,9 +26,10 @@ class EpLibrary {
+   virtual Status Load() { return Status::OK(); }
+   virtual Status Unload() { return Status::OK(); }
+ 
+-  std::ranges::view auto GetFactories() const {
+-    return std::views::iota(size_t{0}, GetFactoryCount()) |
+-           std::views::transform([this](size_t index) { return GetFactory(index); });
++  std::vector<OrtEpFactory*> GetFactories() const {
++    std::vector<OrtEpFactory*> factories;
++    for (size_t i = 0; i < GetFactoryCount(); ++i) factories.push_back(GetFactory(i));
++    return factories;
+   }
+ 
+   ORT_DISALLOW_COPY_AND_ASSIGNMENT(EpLibrary);

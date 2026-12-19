@@ -4,18 +4,17 @@ The speech recognizer of voice input (its models are the voice pack's): [sherpa-
 (k2-fsa, Apache-2.0, `src/main/cpp/LICENSE`), built from source by this module instead of taken as
 upstream's AAR, so that it is ours to change.
 
-- **Upstream:** v1.13.8 (11afbd0). Of it, `src/main/cpp` holds the top `CMakeLists.txt`,
+- **Upstream:** v2.0.4 (4d40f91; v1.13.8 until 0.8.0). Of it, `src/main/cpp` holds the top `CMakeLists.txt`,
   `cmake/`, `LICENSE`, and of `sherpa-onnx/` the `CMakeLists.txt`, `csrc/`, `jni/` and
-  `kotlin-api/`, as they were: the commit "Vendor sherpa-onnx v1.13.8, unmodified". `c-api/`'s `c-api.h`, `c-api.cc`
-  and `CMakeLists.txt` came later from the same tag, for HarmonyOS (0.7.3, "its C API restored from v1.13.8,
-  unmodified").
-- **Ours:** every later commit touching `src/main/cpp`. `git log -p -- lib/sherpa-onnx/src/main/cpp`
-  after that commit is the whole difference from upstream.
+  `kotlin-api/`, and `c-api/`'s `c-api.h`, `c-api.cc` and `CMakeLists.txt` (for HarmonyOS).
+- **Ours:** what differs from that tag, less the files in `upstream-removed.txt`. 2.0.4 came in merged with our changes
+  in one commit, so compare with a checkout of the tag:
+  `git diff --no-index --diff-filter=M <sherpa-onnx at v2.0.4>/sherpa-onnx lib/sherpa-onnx/src/main/cpp/sherpa-onnx`.
 - **Built:** by the module's CMake build (`build.gradle.kts`), recognizer, VAD and JNI only, no
   speech synthesis; for HarmonyOS by `harmony/tools/build-voice.sh`, recognizer, VAD and the C door below, statically
   into `libyoumo_voice.so`. CMake downloads onnxruntime's Android libraries and the small dependencies
-  (kaldi-native-fbank, kaldi-decoder, simple-sentencepiece, eigen, json), each SHA-256 checked by
-  its `cmake/*.cmake`. kaldi-decoder brings kaldifst and openfst with it, kaldi-native-fbank kissfft.
+  (kaldi-native-fbank, kaldi-decoder, kaldifst, kissfft, simple-sentencepiece, utf8proc, eigen, json), each SHA-256 checked by
+  its `cmake/*.cmake`. kaldifst brings openfst with it.
   Each of them is credited on the app's licences page (`VoiceFeature.credits`, app `input/voice/`):
   a dependency added or updated here is changed there too. The app depends on the module
   (one APK since 0.6.0; without the voice pack it is never loaded).
@@ -92,9 +91,15 @@ need only be made to the streaming recognizer; the changes below that predate 0.
   door to the JNI on recorded speech. `YoumoSherpaOnThreadStart` (`SetSessionThreadStart`, `csrc/session.h`) has each
   helper thread of the sessions made next run a function as it starts, for HarmonyOS's 测速 to set its QoS; with none
   set, as always on Android and iOS, onnxruntime makes its threads itself.
-- **JSON quoting (upstream's #4017, after v1.13.8):** `AsJsonString` quotes text, tokens and the n-best with
-  `QuoteJsonString` (`csrc/text-utils.h`), not `std::quoted`, whose output is not JSON for a control character; its
-  test file `text-utils-test.cc` is back, in `host-test.sh`. Not marked `youmo`: upstream's own, gone at the next update.
+- **OpenFst's lookahead and n-gram extensions:** off (`cmake/openfst.cmake`); upstream 2.0 links them whole for vosk's
+  graphs, 320 KB of the JNI library, and the app loads no graph file.
+- **Hotwords with an unknown token:** upstream 2.0 drops every hotword when one encodes to `<unk>`, and logs that line,
+  which may be the user's words; `EncodeHotwords` (`csrc/utils.cc`) takes them as 1.13.8 did.
+- **Leading punctuation:** upstream 2.0 takes a segment's leading punctuation off `text` (not off the n-best) unless the
+  stream's option `keep_leading_punct` is set; here it is kept by default, for the app joins segments and takes `text`
+  as the first of `nbest`.
+- **Threads:** upstream 2.0 caps a session's threads at the CPUs the process may run on as it loads, few for a keyboard
+  in the background; `csrc/session.cc` uses what the app asks for.
 
 Each change is marked `youmo` in the source, except the deletions under "What we removed". Their C++ unit tests run on this machine with
 `lib/sherpa-onnx/host-test.sh`; the app's `VoiceEngineTest` covers them through the JNI.
@@ -134,10 +139,8 @@ and leaving them keeps the next upstream diff small.
 
 ## Updating upstream
 
-Copy the same paths of the new release over `src/main/cpp` in a commit of its own, delete what
-`upstream-removed.txt` lists in the next (new upstream files that we don't use get added to the
-list there), then bring our commits forward onto it (`git log` above lists them; the
-`CMakeLists.txt` changes are among them).
+Merge each vendored file three ways (the old tag, ours, the new tag: `git merge-file`), take the new files our roots
+below need, and add the others to `upstream-removed.txt`. The `CMakeLists.txt` changes are among ours.
 
 `csrc/CMakeLists.txt` lists its sources itself (`set(sources …)`), so upstream's edits to its list never
 reach us. To sort the new release's files:

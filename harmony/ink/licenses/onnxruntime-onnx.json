@@ -1,9 +1,9 @@
 {
     "uniqueId": "onnx/onnx",
-    "artifactVersion": "1.22.0",
+    "artifactVersion": "1.23.2",
     "description": "built into handwriting's onnxruntime",
     "name": "onnx/onnx",
-    "website": "https://github.com/onnx/onnx/blob/v1.22.0/LICENSE",
+    "website": "https://github.com/onnx/onnx/blob/v1.23.2/LICENSE",
     "tag": "native",
     "licenses": [
         "Apache-2.0"

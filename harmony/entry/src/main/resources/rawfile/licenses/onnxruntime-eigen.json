@@ -1,9 +1,9 @@
 {
-    "uniqueId": "onnxruntime-eigen",
-    "artifactVersion": "1d8b82b0",
+    "uniqueId": "eigen-mirror/eigen",
+    "artifactVersion": "bc3b3987",
     "description": "built into handwriting's onnxruntime",
     "name": "eigen",
-    "website": "https://github.com/eigen-mirror/eigen/tree/1d8b82b0740839c0de7f1242a3585e3390ff5f33",
+    "website": "https://github.com/eigen-mirror/eigen/tree/bc3b39870ecb690a623a3f49149a358b95c5781d",
     "tag": "native",
     "licenses": [
         "MPL-2.0"
