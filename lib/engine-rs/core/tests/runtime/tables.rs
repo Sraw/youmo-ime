@@ -405,9 +405,8 @@ fn a_word_remembered_in_one_version_is_the_users_under_each_versions_own_code() 
     };
     disk.earlier(|l| assert!(l.absorb(&[row(WUBI98, "年我"), row(WUBI, "你好")])));
     World::new().on(disk.files()).run(|e| {
-        // 86 codes 你好 by its rule, not where 0.7.3 kept it; 98 cannot code 好
-        assert!(shown_in(e, false, "tgtr").is_empty());
-        assert_eq!(shown_in(e, false, "wqvb"), ["你好"]);
+        // 86's rule codes 你好 wqvb, not where it was kept: it stays there, a table word; 98 cannot code 好
+        assert_eq!(shown_in(e, false, "tgtr"), ["你好"]);
         assert_eq!(shown_in(e, true, "tgtr"), ["年我"]);
         e.afresh(WUBI, "tgtr");
         let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "年我") else { panic!() };
@@ -418,7 +417,7 @@ fn a_word_remembered_in_one_version_is_the_users_under_each_versions_own_code() 
 #[test]
 fn an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here() {
     let old = Disk::new();
-    let row = |text: &str| LearnRecord::TableWordRow { im: u16s(WUBI), code: u16s("tgtr"), text: u16s(text), since: 1 };
+    let row = |text: &str| LearnRecord::TableWordRow { im: u16s(WUBI), code: u16s("wqvb"), text: u16s(text), since: 1 };
     old.earlier(|l| {
         assert!(l.absorb(&[row("你好"), row("你们")]));
         l.make_mine(&u16s("好你"), &u16s("hao ni"));
@@ -433,7 +432,6 @@ fn an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_he
         assert!(!shown_in(e, false, "wqvb").contains(&"你好".to_string()));
         assert!(backup(e, BackupOp::Restore(copy)).ok);
         assert_eq!(shown_in(e, false, "wqvb"), ["你好"]);
-        assert!(shown_in(e, false, "tgtr").is_empty());
         assert!(!shown_in(e, false, "vbwq").contains(&"好你".to_string()));
         e.afresh(WUBI, "wqvb");
         let LearningResult::Menu(menu) = e.act(WUBI, CandidateAct::Menu, 0, "你好") else { panic!() };

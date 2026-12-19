@@ -15,7 +15,7 @@ pub const WORDS: usize = 100;
 /// The records that make [s]'s table words the user's: a text's rows in every table go in the record its word is added
 /// in (one the user's already is only removed), its oldest day its `since`; not `remembered`, so 清掉最近 leaves them.
 /// A text stays a table word where [reading_of] has no reading for it, or no row of it is one [codes] (a table that
-/// codes it by its rules: one with no rules would lose it).
+/// codes it so by its rules: one with no rules would lose it); a row [codes] does not stays.
 pub fn table_words_converted(
     s: &LearnState,
     minute: i32,
@@ -55,7 +55,13 @@ pub fn table_words_converted(
             };
             added.push(LearnRecord::MineRow { text: text.clone(), value });
         }
-        removed.extend(rows);
+        // a row under a code its table's rules do not give stays, typed as it was
+        removed.extend(rows.into_iter().filter(|r| match r {
+            LearnRecord::TableWordRow { im, code, text, .. } => {
+                buried || codes(&(im.clone(), code.clone(), text.clone()))
+            }
+            _ => true,
+        }));
         words += 1;
         if words == WORDS {
             records.push(absorbed(minute, &mut added, &mut removed));
@@ -103,6 +109,20 @@ mod tests {
         // a table with no rules keeps its word; a second time changes nothing
         assert!(!table_words_converted(&s, 9, &|_| true, &reading).is_empty());
         assert!(table_words_converted(&s, 9, &|k| k.0 != u16s("cangjie5"), &reading).is_empty());
+    }
+
+    #[test]
+    fn a_row_under_a_code_the_rules_do_not_give_stays_where_it_was() {
+        let mut s = LearnState::new();
+        saved(&mut s, "wubi86", "abcd", "读取", 30);
+        saved(&mut s, "wubi86", "zzzz", "读取", 30);
+        for r in table_words_converted(&s, 9, &|k| k.1 == u16s("abcd"), &reading) {
+            s.apply(&r);
+        }
+        assert!(s.mine.contains_key(&u16s("读取")));
+        let left: Vec<Text> = s.table_words.keys().map(|k| k.1.clone()).collect();
+        assert_eq!(left, vec![u16s("zzzz")]);
+        assert!(table_words_converted(&s, 9, &|k| k.1 == u16s("abcd"), &reading).is_empty());
     }
 
     #[test]

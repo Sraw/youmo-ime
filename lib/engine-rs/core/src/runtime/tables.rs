@@ -104,7 +104,7 @@ impl<'d> TableRegistry<'d> {
             if self.converted.borrow().get(im) == Some(&at(&l)) {
                 return;
             }
-            let codes = |k: &crate::learn::state::TableWordKey| k.0 == im16 && d.encode(&k.2).is_some();
+            let codes = |k: &crate::learn::state::TableWordKey| k.0 == im16 && d.encode(&k.2).is_some_and(|c| c == k.1);
             l.convert_table_words(&codes, reading_of);
             self.converted.borrow_mut().insert(im.to_string(), at(&l));
         };
