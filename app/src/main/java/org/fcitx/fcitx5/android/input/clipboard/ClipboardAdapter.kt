@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.clipboard
 
+import android.view.View
 import android.view.ViewGroup
 import android.widget.PopupMenu
 import androidx.annotation.DrawableRes
@@ -91,9 +92,9 @@ abstract class ClipboardAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(ClipboardEntryUi(parent.context, theme, look, entryRadius))
 
-    private fun act(action: ClipboardAction, entry: ClipboardEntry) = when (action) {
+    private fun act(action: ClipboardAction, entry: ClipboardEntry, starred: ClipboardEntry?) = when (action) {
         ClipboardAction.Favorite -> onFavorite(entry.id)
-        ClipboardAction.Unfavorite -> onUnfavorite(entry.id)
+        ClipboardAction.Unfavorite -> onUnfavorite((starred ?: entry).id)
         ClipboardAction.MoveFirst -> onMoveFirst(entry.id)
         ClipboardAction.Split -> onSplit(entry)
         ClipboardAction.Edit -> onEdit(entry.id)
@@ -112,33 +113,41 @@ abstract class ClipboardAdapter(
             root.setOnClickListener(null)
             root.setOnLongClickListener(null)
         }
-        val masked = entry.sensitive && maskSensitive
-        val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked, first = position == 0)
-        with(holder.entryUi) {
-            setEntry(RustClipboardPages.excerpt(entry.text, masked), masked)
-            readOut.forEach { action ->
-                holder.a11yActions += ViewCompat.addAccessibilityAction(root, ctx.getString(label(action))) { _, _ ->
-                    act(action, entry)
-                    true
-                }
+        holder.entryUi.setEntry(RustClipboardPages.excerpt(entry.text, masked(entry)), masked(entry))
+        root.setOnClickListener {
+            onPaste(entry)
+        }
+        holder.a11yActions += offerMenu(root, entry, first = position == 0)
+    }
+
+    private fun masked(entry: ClipboardEntry) = entry.sensitive && maskSensitive
+
+    /**
+     * [entry]'s menu by a long press of [view], a card or a search's result, and its actions for a screen reader, their ids given.
+     * [starred]: the favourite of its text, which 取消收藏 is for: one of 最近 may be gone by then.
+     */
+    fun offerMenu(view: View, entry: ClipboardEntry, first: Boolean, starred: ClipboardEntry? = null): List<Int> {
+        val ctx = view.context
+        val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked(entry), first, starred != null)
+        view.setOnLongClickListener {
+            val popup = PopupMenu(ctx, view)
+            val menu = popup.menu
+            val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
+            actions.forEach { action -> menu.item(label(action), icon(action), iconTint) { act(action, entry, starred) } }
+            if (!DeviceUtil.isSamsungOneUI && !DeviceUtil.isFlyme) {
+                popup.setForceShowIcon(true)
             }
-            root.setOnClickListener {
-                onPaste(entry)
+            popup.setOnDismissListener {
+                if (it === popupMenu) popupMenu = null
             }
-            root.setOnLongClickListener {
-                val popup = PopupMenu(ctx, root)
-                val menu = popup.menu
-                val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
-                actions.forEach { action -> menu.item(label(action), icon(action), iconTint) { act(action, entry) } }
-                if (!DeviceUtil.isSamsungOneUI && !DeviceUtil.isFlyme) {
-                    popup.setForceShowIcon(true)
-                }
-                popup.setOnDismissListener {
-                    if (it === popupMenu) popupMenu = null
-                }
-                popupMenu?.dismiss()
-                popupMenu = popup
-                popup.show()
+            popupMenu?.dismiss()
+            popupMenu = popup
+            popup.show()
+            true
+        }
+        return readOut.map { action ->
+            ViewCompat.addAccessibilityAction(view, ctx.getString(label(action))) { _, _ ->
+                act(action, entry, starred)
                 true
             }
         }
@@ -146,7 +155,7 @@ abstract class ClipboardAdapter(
 
     fun getEntryAt(position: Int) = getItem(position)
 
-    fun onDetached() {
+    fun closeMenu() {
         popupMenu?.dismiss()
         popupMenu = null
     }

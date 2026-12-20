@@ -242,7 +242,14 @@ pub struct ClipHit {
     pub shown: String,
     pub start: u32,
     pub end: u32,
-    pub favorite: bool,
+    /// The id of its text's favourite.
+    pub favorite: Option<i64>,
+    /// Its long-press menu, as clip_actions gives a card's.
+    pub actions: Vec<String>,
+}
+
+fn names(actions: Vec<pages::ClipboardAction>) -> Vec<String> {
+    actions.into_iter().map(|a| format!("{a:?}")).collect()
 }
 
 /// The clips as they were when it was made, searched by letters.
@@ -271,6 +278,7 @@ impl ClipSearch {
             start: h.at.start as u32,
             end: h.at.end as u32,
             favorite: h.favorite,
+            actions: names(h.actions),
         };
         self.0.find(&typed, before as usize, chars as usize).into_iter().map(hit).collect()
     }
@@ -280,7 +288,7 @@ impl ClipSearch {
 /// marked so is never kept.
 #[uniffi::export]
 pub fn clip_actions(favorites: bool, first: bool) -> Vec<String> {
-    pages::actions(page(favorites), false, false, first).into_iter().map(|a| format!("{a:?}")).collect()
+    names(pages::actions(page(favorites), false, false, first, false))
 }
 
 /// What the panel's page shows: `List`, `Empty` or `EnableListening`.

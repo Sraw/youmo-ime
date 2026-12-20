@@ -131,13 +131,15 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                         ClipboardManager.Favorited.Already -> R.string.clipboard_already_favorite
                         ClipboardManager.Favorited.Gone -> R.string.clipboard_entry_gone
                     }
+                    searchAgain()
                     service.say(said)
                 }
             }
 
             override fun onUnfavorite(id: Int) {
-                service.lifecycleScope.launch {
-                    val unfavored = ClipboardManager.unfavorite(id) ?: return@launch
+                ifKept(id) {
+                    val unfavored = ClipboardManager.unfavorite(id) ?: return@ifKept
+                    searchAgain()
                     val (_, undo) = unfavorites.deleted(listOf(unfavored))
                     val said = when (RustClipboardPages.unfavorited(unfavored.dropped, moved = unfavored.timestamp != null)) {
                         Unfavorited.Dropped -> R.string.clipboard_unfavorited_dropped
@@ -149,11 +151,14 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onMoveFirst(id: Int) {
-                service.lifecycleScope.launch { ClipboardManager.moveFavoriteFirst(id) }
+                ifKept(id) {
+                    ClipboardManager.moveFavoriteFirst(id)
+                    searchAgain()
+                }
             }
 
             override fun onEdit(id: Int) {
-                AppUtil.launchClipboardEdit(context, id)
+                ifKept(id) { AppUtil.launchClipboardEdit(context, id) }
             }
 
             override fun onSaveQuickPhrase(entry: ClipboardEntry) {
@@ -161,7 +166,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onSplit(entry: ClipboardEntry) {
-                windowManager.attachWindow(ClipboardChunksWindow(entry.text, entry.id, page))
+                windowManager.attachWindow(ClipboardChunksWindow(entry.text, entry.id, this@ClipboardWindow.page))
             }
 
             override fun onShare(entry: ClipboardEntry) {
@@ -176,13 +181,23 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onDelete(id: Int) {
-                service.lifecycleScope.launch {
+                ifKept(id) {
                     ClipboardManager.delete(id)
+                    searchAgain()
                     sayDeleted(id)
                 }
             }
 
             override fun onPaste(entry: ClipboardEntry) = paste(entry)
+        }
+    }
+
+    // a result outlives its entry when the limit cleans up during the search
+    private fun ifKept(id: Int, act: suspend () -> Unit) {
+        service.lifecycleScope.launch {
+            if (!ClipboardManager.isGone(id)) return@launch act()
+            searchAgain()
+            service.say(R.string.clipboard_entry_gone)
         }
     }
 
@@ -206,7 +221,13 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     // what a search looks through, read when it opens: the matcher and the entries
     private var searched: Deferred<Searched>? = null
 
-    private class Searched(val matcher: RustClipboardSearch, val entries: List<ClipboardEntry>, val favorites: Set<String>)
+    private class Searched(val matcher: RustClipboardSearch, val entries: List<ClipboardEntry>, val favorites: List<ClipboardEntry>) {
+        // as ClipboardManager.favorite tells one kept already
+        private val starred = favorites.associateBy { it.text to it.sensitive }
+
+        fun hit(entry: ClipboardEntry, match: IntRange) =
+            ClipboardSearchUi.Hit(entry, match, starred[entry.text to entry.sensitive], entry.id == favorites.firstOrNull()?.id)
+    }
 
     private var searchJob: Job? = null
 
@@ -243,25 +264,40 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         searched = null
         // made the first time it opens, not with the panel
         val search = if (on) ui.openSearch(::setUpSearch) else ui.search ?: return
+        closeMenus()
         if (on) {
-            val from = page
-            val listening = clipboardEnabledPref.getValue()
-            searched = service.lifecycleScope.async {
-                // awaited in a launch of no handler: a failure thrown on would take the IME down
-                try {
-                    readSearched(from, listening)
-                } catch (e: CancellationException) {
-                    throw e
-                } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
-                    Timber.w(e, "The clipboard's entries unread for its search")
-                    Searched(RustClipboardSearch(emptyMap()), emptyList(), emptySet())
-                }
-            }
+            searched = readToSearch()
             search.show("", emptyList())
         }
         search.isVisible = on
         showPage()
     }
+
+    private fun readToSearch(): Deferred<Searched> {
+        val from = page
+        val listening = clipboardEnabledPref.getValue()
+        return service.lifecycleScope.async {
+            // awaited in a launch of no handler: a failure thrown on would take the IME down
+            try {
+                readSearched(from, listening)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (@Suppress("TooGenericExceptionCaught") e: Exception) {
+                Timber.w(e, "The clipboard's entries unread for its search")
+                Searched(RustClipboardSearch(emptyMap()), emptyList(), emptyList())
+            }
+        }
+    }
+
+    /** After one of a result's actions or its undo: the same letters over the entries as they are now. */
+    private fun searchAgain() {
+        if (!searching) return
+        searched?.cancel()
+        searched = readToSearch()
+        searchFor(query.text)
+    }
+
+    private fun closeMenus() = lists.values.forEach { it.adapter.closeMenu() }
 
     private suspend fun readSearched(from: ClipboardPage, listening: Boolean): Searched {
         // no readings (the engine failed): Latin letters still match
@@ -277,17 +313,23 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         val recent = if (listening) ClipboardManager.entries(favorite = false) else emptyList()
         val entries = RustClipboardPages.searched(from, listening, recent, favorites, masked = { it.sensitive && clipboardMaskSensitive }) { it.text }
         // a favourite is a copy: found first on 最近, it is starred all the same
-        return Searched(matcher, entries, favorites.mapTo(HashSet()) { it.text })
+        return Searched(matcher, entries, favorites)
     }
 
     private fun setUpSearch(search: ClipboardSearchUi) {
         search.keyboard.popupActionListener = popup.listener
         search.keyboard.keyActionListener = searchKeyActionListener
         search.onPick = ::paste
+        // its own page's card's, wherever the search was opened
+        search.onMade = { view, hit ->
+            val from = if (hit.entry.favorite) ClipboardPage.Favorites else ClipboardPage.Recent
+            lists.getValue(from).adapter.offerMenu(view, hit.entry, hit.first, hit.favorite)
+        }
     }
 
     private fun searchFor(typed: String) {
         searchJob?.cancel()
+        closeMenus()
         val search = ui.search ?: return
         val source = searched ?: return
         if (RustClipboardSearch.letters(typed).isEmpty()) return search.show(typed, emptyList())
@@ -295,10 +337,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             val found = source.await()
             val hits = withContext(Dispatchers.Default) {
                 // stopped at the next entry once a newer key cancels it: a long history is not searched for nothing
-                found.matcher.search(found.entries, typed, beforeEach = { ensureActive() }) { it.text }.map { (entry, match) ->
-                    ClipboardSearchUi.Hit(entry, match, entry.text in found.favorites)
-                }
+                found.matcher.search(found.entries, typed, beforeEach = { ensureActive() }) { it.text }.map { (entry, match) -> found.hit(entry, match) }
             }
+            // one opened meanwhile hangs on a result about to go
+            closeMenus()
             search.show(typed, hits)
         }
     }
@@ -384,14 +426,21 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
     // one per page: an undo on one never brings back what the other took
     private val deleted = DeletedEntries<Int>(
-        undoDelete = { ids -> service.lifecycleScope.launch { ClipboardManager.undoDelete(*ids.toIntArray()) } },
+        undoDelete = { ids -> undoing { ClipboardManager.undoDelete(*ids.toIntArray()) } },
         purge = { ids -> service.lifecycleScope.launch { ClipboardManager.purgeMarked(*ids.toIntArray()) } },
     )
 
     private val unfavorites = DeletedEntries<ClipboardManager.Unfavored>(
-        undoDelete = { u -> service.lifecycleScope.launch { ClipboardManager.undoUnfavorite(*u.toTypedArray()) } },
+        undoDelete = { u -> undoing { ClipboardManager.undoUnfavorite(*u.toTypedArray()) } },
         purge = { u -> service.lifecycleScope.launch { ClipboardManager.purgeUnfavored(*u.toTypedArray()) } },
     )
+
+    private fun undoing(undo: suspend () -> Unit) {
+        service.lifecycleScope.launch {
+            undo()
+            searchAgain()
+        }
+    }
 
     private fun sayDeleted(vararg id: Int) {
         val (count, undo) = deleted.deleted(id.toList())
@@ -446,7 +495,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
     }
 
     // the input view replaced (a rotation, a theme) never detaches its windows, but finishes their input
-    override fun onFinishInput() = movePasted()
+    override fun onFinishInput() {
+        closeMenus()
+        movePasted()
+    }
 
     override fun onDetached() {
         search(false)
@@ -455,7 +507,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
         clipboardEnabledPref.unregisterOnChangeListener(clipboardEnabledListener)
         prefs.clipboardHistoryLimit.unregisterOnChangeListener(clipboardLimitListener)
         for (list in lists.values) {
-            list.adapter.onDetached()
+            list.adapter.closeMenu()
             list.adapter.removeLoadStateListener(list.loadStateListener)
             list.submitJob?.cancel()
         }

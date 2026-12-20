@@ -294,6 +294,9 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     suspend fun get(id: Int): ClipboardEntry? = orNeutral(null) { clbDao.get(id) }
 
+    /** false too when it cannot be read: not known to be deleted. */
+    suspend fun isGone(id: Int): Boolean = orNeutral(false) { clbDao.get(id) == null }
+
     // Room's paging source lets by a change landing while its first load runs, and the page then listed what was there
     // before till the next change: each one handed out is invalidated after every write here
     private val pages = WeakHashSet<PagingSource<Int, ClipboardEntry>>()
@@ -365,12 +368,12 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
         written {
             mutex.withLock {
                 clbDb.withTransaction {
-                    val entry = clbDao.get(id)?.takeIf { it.favorite } ?: return@withTransaction null
+                    val entry = clbDao.get(id)?.let { if (it.favorite) it else clbDao.findFavorite(it.text, it.sensitive) } ?: return@withTransaction null
                     val keeps = enabledPref.getValue() && limitPref.getValue() > 0
                     when {
-                        clbDao.findRecent(entry.text, entry.sensitive) != null -> Unfavored(id, null).also { clbDao.markAsDeleted(id) }
-                        !keeps -> Unfavored(id, null, dropped = true).also { clbDao.markAsDeleted(id) }
-                        else -> Unfavored(id, entry.timestamp, movedAt = now).also { clbDao.setFavorite(id, false, now) }
+                        clbDao.findRecent(entry.text, entry.sensitive) != null -> Unfavored(entry.id, null).also { clbDao.markAsDeleted(entry.id) }
+                        !keeps -> Unfavored(entry.id, null, dropped = true).also { clbDao.markAsDeleted(entry.id) }
+                        else -> Unfavored(entry.id, entry.timestamp, movedAt = now).also { clbDao.setFavorite(entry.id, false, now) }
                     }
                 }
             }

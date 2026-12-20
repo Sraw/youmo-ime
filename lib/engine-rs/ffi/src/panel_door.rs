@@ -211,7 +211,7 @@ pub(crate) fn worked(op: jint, f: &mut Figures) -> [f64; 6] {
         64 => one(pages::unfavorited(f.flag(), f.flag()) as i32),
         // the menu's and the screen reader's of it, a bit each: they come in the enum's order
         65 => {
-            let menu = pages::actions(on(f), f.flag(), f.flag(), f.flag());
+            let menu = pages::actions(on(f), f.flag(), f.flag(), f.flag(), f.flag());
             let bits =
                 |all: &mut dyn Iterator<Item = &pages::ClipboardAction>| all.map(|&a| 1 << a as i32).sum::<i32>();
             let read_out = bits(&mut menu.iter().filter(|a| a.read_out()));
