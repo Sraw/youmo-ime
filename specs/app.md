@@ -172,14 +172,21 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
    [pitfalls](pitfalls.md)), no `Snackbar`. A toast only when no keyboard is shown to say it on.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
-`utils/KeyboardPages.open`, since a system may drop it with no error (MIUI's 后台弹出界面, off by default; `startActivity` returns as
-if it had started). Whether it came is ime-core's `PageOpening`: one of the app's own activities created, started or resumed (one
-already in front is only resumed for its new intent), or the keyboard's window hidden, ends the wait, 1.5 s for a page of ours, 5 s
-for another app's, whose process may have to start; after it, or at once on an exception, `EngineNotices.failedIfShown` says
-`page_not_opened` for 6 s (`page_not_opened_pop_up`, naming the permission, where `Build.MANUFACTURER` is one whose settings are
-known to have it), over `PackGateView` too. Nothing with the screen off; locked, that the page opens once unlocked. Asked again
-meanwhile, the first wait stands. The microphone's page keeps its own wait and words (`VoicePermissionActivity`): they lead to the
-microphone's permission, which needs no page. To see it: `am task lock <task>` refuses new tasks with no error (LC-52).
+`utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
+and OPPO's 后台弹出界面). Whether one of the app's own came is ime-core's `PageOpening`: an activity created, started or resumed (one
+already in front is only resumed for its new intent), or the keyboard's window hidden, ends the wait of 1.5 s; after it
+`EngineNotices.failedIfShown` says `page_not_opened` for 6 s (`page_not_opened_pop_up`, naming the permission, only where
+`Build.MANUFACTURER` is one whose settings are known to have it), over `PackGateView` too. It says 可能: all that is known is that no
+page was seen, and a slow one may still come after it. Asked again meanwhile, the first wait stands; nothing with the screen off.
+Another app's page (the share sheet, the system's settings) is not waited for: no sign of it reaches an input method for certain. A
+sheet whose window takes no input focus from the field leaves the keyboard, the editor and the window as they are, as a refusal does,
+and the chooser's callback tells a pick only; a false notice over an open sheet is worse than none.
+Locked, no page is asked for, the app's or another's (it would come up behind the lock and put the field away):
+`page_not_opened_locked` at once. An exception is said at once in its own words: a `SecurityException` as a refusal, no such activity,
+a text too long for the intent, anything else as just not opened. Each logs one `page not opened: <why>, <maker>`.
+The microphone's page keeps its own wait and words (`VoicePermissionActivity`): they lead to the microphone's permission, which needs
+no page. To see a refusal: `am task lock <task>` refuses new tasks with no error (LC-52).
+On HarmonyOS `Typing.openApp` is told of a refusal by `startAbility`'s error, and says it in the same one notice.
 
 A toast anywhere goes through `utils/Toast.kt` (`Context.toast`, `Toast.showBriefly`): Android's 2 s and
 3.5 s are longer than the user wants, so it is cancelled after 1 s (short) or 2 s (long), later as

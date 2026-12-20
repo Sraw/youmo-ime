@@ -25,7 +25,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 笔画设置里的 **调频** 去掉了，一直按你的选择排，和拼音、码表一样；以前关着的，升级后会用上已经学到的顺序，不想要的长按选 **忘掉**。用分词打时，打过一样多次的词最近打的在前；带「𬌗」这类手机上要两个编码单元的字的词（你打过的、手动加的）也能用分词打出；**为什么排在这** 写明「你打过的词，按每个字的笔顺认出来」。
 - 整句和候选里，近几年的新词比以前容易出来一点；常用词几乎不受影响。
 - 乱序17 有了音节条：编码右边列出这两个键能读成的音节，点一个就定下来；鸿蒙、iPhone 的 14 键、18 键也有了。
-- 安卓：从键盘上打开 App 的页面（**⋯** 面板的 **主题**、**输入法设置**、**按键** 等）被手机系统拦下时（小米的「后台弹出界面」默认不允许），键盘上方说明没打开、去哪里允许；以前点了什么都不出现。见[常见问题](docs/faq.md#遇到问题)。
+- 从键盘上打开 App 的页面（**⋯** 面板的 **主题**、**输入法设置**、**按键** 等）没打开时，键盘上方说一声、告诉你怎么办：多半是被手机系统拦下了，可以从桌面的图标打开，小米、OPPO、vivo 也可以允许「后台弹出界面」；手机锁着时提示解锁后再打开。以前点了什么都不出现。鸿蒙上系统拒绝打开时也会提示。见[常见问题](docs/faq.md#遇到问题)。
 
 ### 修复
 
@@ -48,7 +48,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The strokes' **调频** switch is gone: their candidates always follow your picks, as pinyin's and the tables' do (if it was off, what was learned meanwhile shows after the upgrade; hold a candidate and choose **忘掉** to drop it). With 分词, words typed equally often are listed last typed first; your words with a character such as 𬌗, two code units long, can be typed too; and **为什么排在这** says when a word was recognised by its characters' strokes.
 - Recent words come up a little more readily, in sentences and among candidates; common ones hardly move.
 - 乱序17 has a syllable bar: beside the code are the syllables the two keys can be read as, and a tap settles on one; the 14- and 18-key layouts on HarmonyOS and iPhone have it too.
-- Android: when the phone's system keeps a page of the app from opening from the keyboard (**主题**, **输入法设置**, **按键** and others of the **⋯** panel; Xiaomi denies it by default), a line above the keyboard says so and what to allow. Before, the tap did nothing. See the [FAQ](docs/faq.md#遇到问题).
+- When a page of the app does not open from the keyboard (**主题**, **输入法设置**, **按键** and others of the **⋯** panel), a line above the keyboard says so and what to do: most likely the phone's system blocked it, and the app's icon opens it; on Xiaomi, OPPO and vivo you can also allow 「后台弹出界面」. With the phone locked it says to unlock first. Before, the tap did nothing. HarmonyOS says it too when the system refuses. See the [FAQ](docs/faq.md#遇到问题).
 
 ### Fixes
 

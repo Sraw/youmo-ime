@@ -962,7 +962,7 @@ def lc51(d):
 
 @case("LC-52", mutates=True)
 def lc52(d):
-    note = "系统没让这个页面打开"
+    note = "页面没有打开"
     entries = ("主题", "输入法设置", "按键")
 
     def panel(title):
@@ -974,18 +974,28 @@ def lc52(d):
         return any(note in t for t in s.texts("all"))
 
     def opens(title, how):
+        d.sh("logcat -c")
         panel(title)
         d.wait(lambda s: PKG in d.top_activity() or None, timeout=8, step=0.3, what=f"{how}，{title} 的页面")
         time.sleep(2)
-        check(not said(d.screen()), f"{how}，{title} 打开了还提示没打开")
+        # the notice goes with the keyboard, so on the screen it is never seen here
+        check("page not opened" not in d.sh("logcat -d"), f"{how}，{title} 打开了还提示没打开")
         d.open_page("text")
 
-    for title in entries:
-        opens(title, "App 没开着")
-    d.open_settings()
+    # its tasks gone, the process kept: the keyboard is in use
+    def no_page():
+        for t in re.findall(r"taskId=(\d+): " + re.escape(PKG) + "/", d.sh("am stack list")):
+            d.sh(f"am stack remove {t}")
+        time.sleep(1)
+        check(PKG + "/" not in d.sh("am stack list"), "App 还有页面开着")
+        check(d.sh(f"pidof {PKG}").strip(), "键盘的进程没了")
+
     d.open_page("text")
     for title in entries:
-        opens(title, "App 开着")
+        no_page()
+        opens(title, "App 没有页面开着")
+    for title in entries:
+        opens(title, "App 有页面开着")
     # screen pinning refuses a new task with no error, as a phone's background pop-up limit does
     task = re.search(r"topResumedActivity=.* t(\d+)", d.sh("dumpsys activity activities"))
     if not task:
@@ -1002,3 +1012,7 @@ def lc52(d):
     time.sleep(1.5)
     opens("主题", "解除后")
     return "没拦时都打开、不提示；拦下时三个都提示了"
+
+
+case("LC-53", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 aPageTheSystemRefusesIsSaidAboveTheKeys")(lambda d: None)
