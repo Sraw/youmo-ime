@@ -8,7 +8,7 @@ use std::collections::{HashMap, HashSet};
 use youmo_engine::user::source_text::{is_blank, trim};
 
 /// `lexicon/apart.tsv` over the coarse words (`coarse.txt`): an n-gram of two or more is left out when a coarse word is
-/// in it or its words put together make one, or when it has a word of each side of a line. Left out, its words back
+/// in it or its words put together make one, or when two next to each other are of either side of a line. Left out, its words back
 /// off to what each is alone. Whatever holds an n-gram left out is left out too, so no trigram loses its context.
 #[derive(Default)]
 pub struct Apart {
@@ -74,8 +74,11 @@ impl Apart {
     }
 
     fn is_apart(&self, words: &[&str]) -> bool {
-        let sides: Vec<(u64, u64)> = words.iter().map(|w| self.sides.get(*w).copied().unwrap_or_default()).collect();
-        (0..sides.len()).any(|i| (0..sides.len()).any(|j| i != j && sides[i].0 & sides[j].1 != 0))
+        let sides = |word: &str| self.sides.get(word).copied().unwrap_or_default();
+        words.windows(2).any(|pair| {
+            let (a, b) = (sides(pair[0]), sides(pair[1]));
+            a.0 & b.1 != 0 || a.1 & b.0 != 0
+        })
     }
 }
 
@@ -108,13 +111,14 @@ mod tests {
     }
 
     #[test]
-    fn the_two_sides_of_a_line_are_apart_either_way_round_and_over_a_word() {
+    fn the_two_sides_of_a_line_are_apart_either_way_round_and_only_next_to_each_other() {
         let a = apart("# a comment\n成人 性爱 + 电影 影院\n欧美 日韩 + 日韩 欧美\n");
-        for gone in [&["成人", "电影"][..], &["影院", "成人"], &["成人", "在线", "电影"], &["欧美", "日韩"]]
+        for gone in [&["成人", "电影"][..], &["影院", "成人"], &["看", "成人", "电影"], &["欧美", "日韩"]]
         {
             assert!(a.leaves_out(gone), "{gone:?}");
         }
-        for stays in [&["成人", "教育"][..], &["成人", "性爱"], &["免费", "电影"], &["欧美", "风格"]] {
+        for stays in [&["成人", "教育"][..], &["成人", "性爱"], &["成人", "的", "电影"], &["欧美", "风格"]]
+        {
             assert!(!a.leaves_out(stays), "{stays:?}");
         }
     }

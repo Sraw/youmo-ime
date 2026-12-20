@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.junit.Assert.assertEquals
@@ -41,6 +42,18 @@ class LexiconUatTest {
         val c = typed("chengwei")
         assertEquals("$c", listOf("成为", "称为"), c.take(2))
         assertTrue("$c", c.indexOf("橙味") in 2..4)
+    }
+
+    // lexicon/apart.tsv cuts what is obscene or an advert as it stands, and none of what is said near it: at each level no
+    // fewer come first than before there were such cuts
+    @Test
+    fun whatIsSaidNearTheVulgarWordsComesFirstAsBefore() {
+        val said = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+        for ((level, before) in listOf(ModelLevel.LOW to 230, ModelLevel.HIGH to 234)) with(EngineReplay()) {
+            engines.settings = engines.settings.copy(modelLevel = level)
+            val lost = said.filter { (keys, text) -> typed(keys).firstOrNull() != text }
+            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, $before before; not: ${lost.map { it.second }}", said.size - lost.size >= before)
+        }
     }
 
     @Test
@@ -279,7 +292,8 @@ class LexiconUatTest {
     @Test
     @Uat("WD-25")
     fun clearingTheLearnedKeepsYourWordsUnlessAll() = with(EngineReplay()) {
-        repeat(2) { taDl("点了") }
+        val fresh = taDl("点了").first()
+        taDl("点了")
         learnWangXiaoming()
         focus("")
         type("shi")
@@ -296,7 +310,7 @@ class LexiconUatTest {
         ime(InputMethodCatalog.PINYIN)
 
         assertTrue(engines.learning(null, LearningOp.ClearLearned(all = false)) is LearningResult.Cleared)
-        assertEquals("到了", taDl(null).first())
+        assertEquals(fresh, taDl(null).first())
         focus("")
         commit("。")
         type("wxm")
