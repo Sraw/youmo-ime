@@ -170,9 +170,11 @@ class PinyinUatTest {
     @Uat("PY-54")
     fun afterTheSameWordsPickedOnceIsSecondTwiceFirst() = with(EngineReplay()) {
         // the field emptied between them: after 他点了他 the model's own first is another
-        assertEquals("到了", afterTa("dl", "点了").first())
-        assertEquals(listOf("到了", "点了"), afterTa("dl", "点了").take(2))
-        assertEquals(listOf("点了", "到了"), afterTa("dl", null).take(2))
+        // the model's own first, whichever it is: 的脸 and 得了 are 0.005 apart there, and compiling the data anew may swap them
+        val first = afterTa("dl", "点了").first()
+        assertNotEquals("点了", first)
+        assertEquals(listOf(first, "点了"), afterTa("dl", "点了").take(2))
+        assertEquals(listOf("点了", first), afterTa("dl", null).take(2))
     }
     // U-20 (D32 B): the input after 他, picked or not, the list as shown; the field then emptied
     private fun EngineReplay.afterTa(keys: String, pick: String?, after: Boolean = true): List<String> {
@@ -192,6 +194,7 @@ class PinyinUatTest {
     @Uat("PY-09")
     fun aWordTypedTwiceInFullGoesThirdUnderItsInitials() = with(EngineReplay()) {
         assertTrue("fresh", "奉化" !in afterTa("fh", null).take(4))
+        val first = afterTa("dl", null).first()
         repeat(2) { afterTa("fenghua", "奉化") }
         val fh = afterTa("fh", "奉化")
         assertEquals("fh $fh", 2, fh.indexOf("奉化"))
@@ -199,7 +202,7 @@ class PinyinUatTest {
         assertEquals("picked twice under fh", "奉化", afterTa("fh", null).first())
         repeat(2) { afterTa("dianle", "点了") }
         val dl = afterTa("dl", null)
-        assertEquals("dl $dl", "到了", dl.first())
+        assertEquals("dl $dl", first, dl.first())
         assertTrue("dl $dl", "点了" in dl.take(3))
     }
 
@@ -456,7 +459,7 @@ class PinyinUatTest {
         expectText("他")
         type("dl")
         val after = candidates
-        assertEquals("forgotten: $after (before ${start.take(4)})", "到了", after.first())
+        assertEquals("forgotten: $after (before ${start.take(4)})", start.first(), after.first())
         assertNotEquals("点了", after[1])
     }
 
@@ -517,7 +520,7 @@ class PinyinUatTest {
     @Test
     @Uat("PY-37")
     fun predictionsGoOnToNothingObscene() {
-        val obscene = setOf("逼", "穴", "性爱", "激情", "色情", "影院", "午夜", "成人", "久久", "无码", "美女", "色图", "老妇", "在线")
+        val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪")
         val everyday = listOf(
             "cao" to "艹" to null, "sao" to "骚" to "操作", "oumei" to "欧美" to "时尚", "chengren" to "成人" to "教育", "yazhou" to "亚洲" to "第一",
         )

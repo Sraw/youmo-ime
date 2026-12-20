@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.eval.parity.Sequence
 import org.fcitx.fcitx5.android.eval.parity.Step
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.fcitx.fcitx5.android.Uat
 import org.junit.Test
@@ -206,7 +207,7 @@ class HostReplayUatTest {
         pick("点了"); type(".")
         type("ta"); pick("他"); type("dl")
         val second = candidates.take(SHOWN)
-        assertEquals("first of $first", "到了", first.first())
+        assertNotEquals("first of $first", "点了", first.first())
         assertTrue("点了 before 带领 in $first", "点了" in first && "带领" in first && first.indexOf("点了") < first.indexOf("带领"))
         assertEquals("first of $second", "点了", second.first())
     }
