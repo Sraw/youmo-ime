@@ -27,4 +27,18 @@ class PasswordFieldTest {
         val confirm = page.copy(field = page.field.copy(fieldName = "confirm"), cursor = 2)
         assertFalse(PasswordField.goesOn(page, confirm, 2, identical = false))
     }
+
+    @Test
+    fun emptiedByItsAppAFieldOfItsOwnGoesOn() {
+        fun emptied(fieldId: Int, inputType: Int = 0x81) =
+            page.copy(field = page.field.copy(fieldId = fieldId, inputType = inputType)).let { PasswordField.goesOn(it, it, 2, identical = false) }
+        assertTrue("a layout's id", emptied(0x7f0a0012))
+        assertTrue("the system's", emptied(0x01020003))
+        assertFalse("none: Compose", emptied(-1))
+        assertFalse(emptied(0))
+        assertFalse("made at run time: Flutter's one view", emptied(0x2a))
+        assertFalse("a WebView with an id", emptied(0x7f0a0012, inputType = 0xe1))
+        val own = page.copy(field = page.field.copy(fieldId = 0x7f0a0012))
+        assertFalse("another action", PasswordField.goesOn(own, own.copy(imeOptions = 5), 2, identical = false))
+    }
 }

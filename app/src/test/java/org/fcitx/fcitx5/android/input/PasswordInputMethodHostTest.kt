@@ -182,6 +182,23 @@ class PasswordInputMethodHostTest {
     }
 
     @Test
+    @Uat("PR-109")
+    fun emptiedByItsAppForAnotherTryItKeepsIt() {
+        enable(pinyin, english)
+        password(fieldId = android.R.id.edit)
+        pressGlobe(pinyin)
+        type("ni")
+        h.tap(h.keys().first { it.description?.startsWith("空格") == true })
+        host.until("committed") { h.field.text.toString() == "你" }
+        h.field.setText("")
+        h.restart()
+        host.synced()
+        assertEquals(pinyin, im)
+        type("ni")
+        assertEquals("", h.field.text.toString())
+    }
+
+    @Test
     @Uat("PR-106")
     fun withoutEnglishEnabledItIsSwitchedBackToAllTheSame() {
         enable(pinyin)

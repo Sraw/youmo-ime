@@ -116,6 +116,43 @@ def pr107(d):
     return f"横屏、竖屏、深色、浅色后空格键 {said}；再进来「{again}」"
 
 
+@case("PR-109", visual=True)
+def pr109(d):
+    d.testbed("login")
+    time.sleep(1.0)
+
+    def into(name, hint):
+        d.tap(d.wait(lambda s: s.find(rid=name), what=f"「{hint}」框").find(rid=name).c, 1.2)
+        d._keys = None
+
+    def typed():
+        d.type("nihao")
+        time.sleep(0.6)
+        held = box()
+        d.space()
+        time.sleep(0.6)
+        return held, box()
+
+    def box():
+        return d.testbed_state()["login_retry"]["text"]
+
+    into("login_retry", "输错就清空的密码")
+    check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
+    first = typed()
+    d.enter()
+    time.sleep(1.5)
+    d._keys = None
+    check(box() == "", "回车后应用没有清空框")
+    check("拼音" in (lab := d.im_label()), f"清空后空格键「{lab}」")
+    d.shot("emptied", "密码输错、框被清空后，空格键还是拼音")
+    again = typed()
+    check(first == again == ("", "你好"), f"打 nihao 时和选了以后框里：第一次 {first}，第二次 {again}")
+    into("login_user", "用户名")
+    into("login_retry", "输错就清空的密码")
+    check("英文" in (back := d.im_label()), f"从别的框再点回来空格键「{back}」")
+    return f"清空后「{lab}」，重输框里「{again[1]}」；再点回来「{back}」"
+
+
 def backup(d):
     """备份全部 → 保存 in 下载; returns (the new file, any message seen)"""
     d.hide_keyboard()

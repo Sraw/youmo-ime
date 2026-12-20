@@ -38,14 +38,20 @@
 - **前提**：B0。
 - **操作**：点「密码」框，点地球键换成拼音，点 n i；把屏幕转成横屏，再转回来，看空格键；系统换成深色，再换回浅色，看空格键。
 - **预期**：一直是"拼音"；再点别的框又点回来才是"英文"。
-- **JVM**：`PasswordInputMethodHostTest.restartedTurnedOrMadeAnewTheFieldKeepsIt`（同一个框重新开始输入、转屏、键盘收起再弹出、换深浅色后应用重做页面，都还是拼音；过了 2 秒再进来是英文）、`PasswordFieldTest`（怎样算同一个框）；设备上照跑。
+- **JVM**：`PasswordInputMethodHostTest.restartedTurnedOrMadeAnewTheFieldKeepsIt`（同一个框重新开始输入、转屏、键盘收起再弹出、换深浅色后应用重做页面，都还是拼音；过了 2 秒再进来是英文）、`PasswordInputMethodHostTest.aChangeToldAgainOnceTheFieldIsFinishedKeepsItAndTheCode`（尺寸变化报了两次、中间应用收了这个框：还是拼音，打到一半的编码还在、没有当字母进框）、`PasswordFieldTest`（怎样算同一个框）；设备上照跑。
 
 ### PR-108 [P0] 密码框里打的中文什么都不留
 <!-- learning: U-87 -->
 - **前提**：B0，在「普通文本」框打 w a n g x i a o m i n g，第一个是「王小明」，清空。
 - **操作**：点「密码」框，点地球键；点 w a n g x i a o m i n g，依次点「汪」「小明」，这样做两次；回「普通文本」框再打 w a n g x i a o m i n g，看第一个；打开 **词库与短语 → 用户词库**。
 - **预期**：第一个仍是「王小明」；用户词库里没有「汪小明」。
-- **JVM**：`PrivacyUatTest.chineseTypedInAPasswordIsNotLearned`（:lib:ime-eval:uatTest，真数据）（密码框里换成拼音、选两次「汪小明」后，普通框里仍是王小明，学习记录没有变）；设备上不跑。
+- **JVM**：`PrivacyUatTest.chineseTypedInAPasswordIsNotLearned`（:lib:ime-eval:uatTest，真数据）（密码框里换成拼音、选两次「汪小明」后，普通框里仍是王小明，学习记录没有变）、`PrivacyUatTest.aWordMadeInAPasswordIsNotLearnedByTablesAndStrokes`（五笔逐字打三次「王红」、笔画用分词打「日王」也一样）；设备上不跑。
+
+### PR-109 [P1] 密码输错、应用清空了框，重输时还是中文
+- **前提**：B0。
+- **操作**：打开测试台的登录页（`--es page login`），点「输错就清空的密码」框，点地球键换成拼音；点 n i h a o，点空格，点回车键（应用把框清空）；看空格键；再点 n i h a o，点空格；点「用户名」框，再点回「输错就清空的密码」框，看空格键。
+- **预期**：清空后还是"拼音"，第二次打的 nihao 也是在键盘上方、选了才进框，框里是「你好」；从别的框再点回来是"英文"。
+- **JVM**：`PasswordInputMethodHostTest.emptiedByItsAppForAnotherTryItKeepsIt`（清空后重新开始输入，还是拼音，编码不进框）、`PasswordFieldTest.emptiedByItsAppAFieldOfItsOwnGoesOn`（有自己编号的原生框清空了还是同一个；Compose、Flutter、网页一个 View 里有几个框，清空了当另一个）；设备上照跑。
 
 ### PR-05 [P1] 密码框里工具栏展开着，数字行是工具栏上的一个按钮
 - **前提**：B0。

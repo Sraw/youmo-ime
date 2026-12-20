@@ -405,9 +405,9 @@ the globe would go under the finger (`InputMethodMenu.toward`). Where the globe 
 it on down the list from where it began, past the one gone back to till round at the start, the changes the
 presses made told late not taken for other switches (`Burst.pending`); told every change by `HostEvent.InputMethodChanged` (a password field's English as the field's own, `field_put`: not counted, nor when the host tells it again under the next field's flags as the field is left), the one before kept in
 `last_other_input_method` (local, not backed up). A password field has one of its own (`forPassword`, `FcitxInputMethodService.quickSwitch`),
-its way back the method other fields are on, kept nowhere; there `service.switchable` adds English to the enabled list for
+its way back the method other fields are on (none told yet where the process starts in a password: the next in the list), kept nowhere; there `service.switchable` adds English to the enabled list for
 🌐, the menu, the picker and the hardware keys, whose own memory is not told either. The choice goes on through a restart of
-the same field (`PasswordField.goesOn`) and a screen made anew within 2 s of a configuration change (`passwordKept`):
+the same field (`PasswordField.goesOn`: emptied by its app it is the same one, but where a view may hold several, as Compose, Flutter and web pages do) and a screen made anew within 2 s of a configuration change (`passwordKept`):
 `CapabilityFlag.SameField` with the flags (host.md). iOS and HarmonyOS reach the same through typist's
 `InputMethods::switch_quick`. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
