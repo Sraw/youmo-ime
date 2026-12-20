@@ -40,6 +40,10 @@
 # 15 times, pmi 1 and entropy 1 or more (a run of two entropy alone: NewWords.GATHER_PMI). A newer
 # crawl: CRAWL=CC-MAIN-... (and FROM, FILES); several, CRAWL="CC-MAIN-... CC-MAIN-...", the same files of each.
 # Since then WebText, CommonCrawl (MIN_HAN) and PageCleaner count Extension A as Han too (TextChars), as NewWords did.
+# From December 2026 PageCleaner also leaves out pages that sell porn, gambling or drugs in few words, and lines with an
+# obscene one; October's releases (engine-data-20261005*) were cleaned by its older rule, 3 spam words in 1,000 Han
+# characters. On 100 files of CC-MAIN-2026-51, 61,743 pages stayed under the older and 60,307 under this; of 110 of
+# those gone, read, none was a page of news, law or health (spam sites copy news under a bookmaker's name).
 set -o pipefail
 WORK=${1:?usage: engine-data.sh <work dir>}
 : "${TOOL:?TOOL: the ime-dict-tool launcher}" "${DICT:?DICT: youmo-dict}"

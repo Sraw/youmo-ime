@@ -89,6 +89,51 @@ class PageCleanerTest {
         assertNull(cleaner.clean("哈嘿".repeat(5000) + "。"))
     }
 
+    /** Pages [first] to [last] with [words], one ending each of the first sentences. */
+    private fun saying(first: Int, last: Int, vararg words: String) = (first..last).flatMap(::article)
+        .mapIndexed { i, line -> words.getOrNull(i)?.let { line.dropLast(it.length + 1) + it + "。" } ?: line }.joinToString("\n")
+
+    @Test
+    fun aPageOfPornGamblingOrDrugSellingGoesThoughItsWordsAreFew() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        // two words in 750 Han characters: under the old 3 a thousand
+        for (sold in listOf(arrayOf("蜜穴", "抽插"), arrayOf("约炮", "人妻"), arrayOf("乐鱼", "体育官网"), arrayOf("百家樂", "博彩"), arrayOf("催情水", "持久液"))) {
+            val page = saying(10, 12, *sold)
+            assertNull(sold.joinToString(), cleaner.clean(page))
+        }
+        // one of them alone, three times
+        assertNull(cleaner.clean(saying(10, 12, "娛樂城", "娛樂城", "娛樂城")))
+        // a long novel with three words in 5000
+        assertNull(cleaner.clean(saying(10, 29, "潮吹", "小穴", "抽插")))
+    }
+
+    @Test
+    fun newsLawHealthAndThePagesAgainstThemStay() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        for (told in listOf(
+            arrayOf("色情", "赌博", "赌场", "卖淫嫖娼"), arrayOf("冰毒", "海洛因", "禁毒", "缉毒"), arrayOf("自慰", "内射", "人妻", "自慰"),
+            // an everyday word's part: 国内射击, 人口爆炸, 韦德 the player
+            arrayOf("国内射击", "人口爆炸", "韦德", "博彩"), arrayOf("威而钢", "催情", "持久液"), arrayOf("裸聊"),
+        )) {
+            val page = saying(36, 39, *told)
+            assertEquals(told.joinToString(), page, cleaner.clean(page))
+        }
+        // the police telling of it, and the same page without them
+        val told = saying(36, 39, "博彩", "百家乐", "警方", "判处")
+        assertEquals(told, cleaner.clean(told))
+        assertNull(cleaner.clean(told.replace("警方", "大家").replace("判处", "都说")))
+    }
+
+    @Test
+    fun aLineWithAnObsceneWordIsLeftOutOfAPageThatStays() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        val page = article(34) + article(35)
+        val said = page.toMutableList().apply { add(5, "这句话里有个操逼的词。") }
+        assertEquals(page.joinToString("\n"), cleaner.clean(said.joinToString("\n")))
+        val near = page + "春节日益逼近，生日逼近，懵逼的人说牛逼。"
+        assertEquals(near.joinToString("\n"), cleaner.clean(near.joinToString("\n")))
+    }
+
     @Test
     fun theHashIsFnv1a() {
         // the published FNV-1a test vector for "a", 0xaf63dc4c8601ec8c, over chars rather than bytes: one and the same for ASCII
