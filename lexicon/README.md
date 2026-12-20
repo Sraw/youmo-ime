@@ -90,9 +90,9 @@ each word the next one's reading, which a syllable count alone does not catch.
 
 A changed mind is an edit by hand: the line moves from one list to the other. Before words go from `add.tsv`,
 type their readings without them: where no word comes first in its place (是韩 for 诗涵, 另含 for 凌寒), read
-the word again and keep it if people know it. A word gone from `add.tsv` is no
-candidate of pinyin once the pack is made again, but it stays a word of a model mixed with the old pack
-(`WORDS` of `engine-data.sh`), so 联想 and the code tables give it until the model is mixed with the new one.
+the word again and keep it if people know it. A word moved to `reject.tsv` is gone from pinyin,
+联想 and the code tables at the next build: the model and the pack are compiled without it, though both were made
+when it was still in. A new word waits for a new pack.
 
 Two passes keep the reading down: `--brief` batches hold 1000 candidates with the word, reading,
 count and the engine's candidates only, where a curator may also answer `unsure` (nothing else on
