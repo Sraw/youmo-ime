@@ -1354,12 +1354,23 @@ def tb302(d):
     d.type("12")
     d._tap_node("side--")
     d.type("3=", after=0.8)
-    shown = "".join(_texts(d.hdc.layout(), "bar-sum"))
-    check(shown == "= 9", f"栏上是「{shown}」，框里「{d.field_text()}」")
+    sums = lambda: ["".join(_texts(layout, id)) for layout in (d.hdc.layout(),) for id in ("bar-sum", "bar-sum-written")]
+    shown = sums()
+    check(shown == ["9", "12-3=9"], f"栏上是 {shown}，框里「{d.field_text()}」")
+    d._tap_node("bar-sum-written")
+    time.sleep(0.6)
+    got = d.field_text()
+    check(got == "12-3=9" and not any(sums()), f"点后框里「{got}」，栏上 {sums()}")
+    d.clear()
+    d.type("2")
+    d._tap_node("side-+")
+    d.type("3", after=0.8)
+    bare = sums()
+    check(bare == ["5", "2+3=5"], f"没打 = 时栏上是 {bare}")
     d._tap_node("bar-sum")
     time.sleep(0.6)
-    check(d.field_text() == "12-3=9" and not d._node("bar-sum"), f"点后框里「{d.field_text()}」")
-    return f"栏上「{shown}」，框里「{d.field_text()}」"
+    check(d.field_text() == "5", f"点「5」后框里「{d.field_text()}」")
+    return f"栏上 {shown}，点后框里「{got}」；{bare}，点后「5」"
 
 
 def _bar_button(d, key):
