@@ -240,6 +240,7 @@ fn the_list_holds_the_spellings_and_no_everyday_word() {
         "小鸡吧",
         "鸡吧",
         "裸聊",
+        "抽插",
         "催情水",
     ] {
         assert!(held.contains(&w), "{w}");
@@ -276,6 +277,10 @@ fn the_list_holds_the_spellings_and_no_everyday_word() {
         "禁毒",
         "缉毒",
         "卖淫",
+        "淫窝",
+        "内奸",
+        "轮奸",
+        "性奴隶",
         "嫖娼",
         "百家乐",
         "彩票",
