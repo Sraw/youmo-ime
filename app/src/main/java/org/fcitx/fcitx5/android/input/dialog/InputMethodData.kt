@@ -4,9 +4,9 @@
  */
 package org.fcitx.fcitx5.android.input.dialog
 
-import android.content.Context
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.utils.inputMethodManager
 
 data class InputMethodData(
@@ -15,8 +15,8 @@ data class InputMethodData(
     val ime: Boolean
 ) {
     companion object {
-        suspend fun resolve(fcitx: HostApi, context: Context): List<InputMethodData> {
-            val enabled = fcitx.enabledIme()
+        suspend fun resolve(fcitx: HostApi, context: FcitxInputMethodService): List<InputMethodData> {
+            val enabled = context.switchable(fcitx.enabledIme())
                 .map { InputMethodData(it.uniqueName, InputMethodNames.of(context, it), false) }
                 .toMutableList()
             enabled += context.inputMethodManager.enabledInputMethodList

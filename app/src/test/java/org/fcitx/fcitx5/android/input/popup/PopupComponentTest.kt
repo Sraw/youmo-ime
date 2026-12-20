@@ -9,12 +9,16 @@ import android.util.Log
 import android.view.ContextThemeWrapper
 import android.view.View
 import android.widget.FrameLayout
+import io.mockk.every
+import io.mockk.mockk
 import kotlinx.coroutines.test.TestScope
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.FakeHostConnection
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.input.FcitxInputMethodService
+import org.fcitx.fcitx5.android.input.InputMethodQuickSwitch
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
@@ -70,6 +74,11 @@ class PopupComponentTest {
         scope += theme.wrapToUniqueComponent()
         val host: HostConnection = FakeHostConnection(TestScope())
         scope += host.wrapToUniqueComponent()
+        val service = mockk<FcitxInputMethodService> {
+            every { switchable(any()) } answers { firstArg() }
+            every { quickSwitch } returns InputMethodQuickSwitch("", { true }, {})
+        }
+        scope += service.wrapToUniqueComponent()
         // off (no engine here): a symbol shown as it is
         scope += PunctuationComponent()
         scope += popup

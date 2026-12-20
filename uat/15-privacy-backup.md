@@ -16,7 +16,7 @@
 - **预期**：没有通知、通讯录、位置、存储、相机权限；导入导出文件走的是系统文件选择器。
 - **JVM**：`BackupUatTest.noStorageContactsOrOtherPermissions`（没有通知、通讯录、位置、存储、相机、录音）；设备上不跑。
 
-### PR-03 [P0] 密码框里自动用英文，字母直接上屏
+### PR-03 [P0] 密码框打开时是英文，字母直接上屏
 - **前提**：B0（当前是拼音）。
 - **操作**：点「密码」框，看空格键；点 n i h a o。
 - **预期**：空格键上显示"英文"；没有候选，框里是 5 个圆点（内容是 nihao）。
@@ -27,6 +27,31 @@
 - **操作**：点「密码」框；再点「普通文本」框，看空格键，点 q。
 - **预期**：在密码框里是英文；回到「普通文本」框后空格键上是"五笔"，q 出五笔候选（「我」）。
 - **JVM**：`HostCasesUatTest.leavingAPasswordFieldGoesBackToTheInputMethodBefore`（密码框英文，离开回五笔）；设备上不跑。
+
+### PR-106 [P0] 密码框里换成中文，只管这一个框
+- **前提**：B0（拼音、英文，当前是拼音）。
+- **操作**：点「密码」框，点地球键，看空格键；点 n i h a o，看候选栏（截图）；点空格；再点 m i m a，选第一个；长按候选里的一个字；点地球键，点 a b；点「普通文本」框，看空格键；再点「密码」框，看空格键。
+- **预期**：地球键后空格键上是"拼音"；打 nihao 时编码在键盘上方、候选第一个是「你好」，框里还是空的；选了才进框，框里的内容是「你好密码」（屏幕上是圆点）；上屏后没有联想；长按候选只出读音和卡，没有菜单项；地球键回到英文，ab 直接上屏，内容是「你好密码ab」。「普通文本」框里是"拼音"；再点进「密码」框又是"英文"。
+- **JVM**：`PasswordInputMethodHostTest.theGlobeSwitchesToChineseAndBackForThatFieldAlone`（真的宿主：换成别的框用的那个、再回英文；下一个密码框、再进来的同一个框是英文；普通框的输入法和地球键回到的那个不变）、`PasswordInputMethodHostTest.whatIsTypedShowsAboveTheKeysAndOnlyWhatIsPickedGoesIn`（编码不进框，选了才进，没有联想）、`PasswordInputMethodHostTest.withoutEnglishEnabledItIsSwitchedBackToAllTheSame`（只添加了拼音也能换过去再换回英文）、`PasswordInputMethodHostTest.theMenuAndThePickerOfferThemToo`（滑动的选输入法菜单、长按地球键的列表）；设备上照跑。
+
+### PR-107 [P1] 密码框里换成中文后，转屏、换深浅色、输入重新开始都不变
+- **前提**：B0。
+- **操作**：点「密码」框，点地球键换成拼音，点 n i；把屏幕转成横屏，再转回来，看空格键；系统换成深色，再换回浅色，看空格键。
+- **预期**：一直是"拼音"；再点别的框又点回来才是"英文"。
+- **JVM**：`PasswordInputMethodHostTest.restartedTurnedOrMadeAnewTheFieldKeepsIt`（同一个框重新开始输入、转屏、键盘收起再弹出、换深浅色后应用重做页面，都还是拼音；过了 2 秒再进来是英文）、`PasswordInputMethodHostTest.aChangeToldAgainOnceTheFieldIsFinishedKeepsItAndTheCode`（尺寸变化报了两次、中间应用收了这个框：还是拼音，打到一半的编码还在、没有当字母进框）、`PasswordFieldTest`（怎样算同一个框）；设备上照跑。
+
+### PR-108 [P0] 密码框里打的中文什么都不留
+<!-- learning: U-87 -->
+- **前提**：B0，在「普通文本」框打 w a n g x i a o m i n g，第一个是「王小明」，清空。
+- **操作**：点「密码」框，点地球键；点 w a n g x i a o m i n g，依次点「汪」「小明」，这样做两次；回「普通文本」框再打 w a n g x i a o m i n g，看第一个；打开 **词库与短语 → 用户词库**。
+- **预期**：第一个仍是「王小明」；用户词库里没有「汪小明」。
+- **JVM**：`PrivacyUatTest.chineseTypedInAPasswordIsNotLearned`（:lib:ime-eval:uatTest，真数据）（密码框里换成拼音、选两次「汪小明」后，普通框里仍是王小明，学习记录没有变）、`PrivacyUatTest.aWordMadeInAPasswordIsNotLearnedByTablesAndStrokes`（五笔逐字打三次「王红」、笔画用分词打「日王」也一样）；设备上不跑。
+
+### PR-109 [P1] 密码输错、应用清空了框，重输时还是中文
+- **前提**：B0。
+- **操作**：打开测试台的登录页（`--es page login`），点「输错就清空的密码」框，点地球键换成拼音；点 n i h a o，点空格，点回车键（应用把框清空）；看空格键；再点 n i h a o，点空格；点「用户名」框，再点回「输错就清空的密码」框，看空格键。
+- **预期**：清空后还是"拼音"，第二次打的 nihao 也是在键盘上方、选了才进框，框里是「你好」；从别的框再点回来是"英文"。
+- **JVM**：`PasswordInputMethodHostTest.emptiedByItsAppForAnotherTryItKeepsIt`（清空后重新开始输入，还是拼音，编码不进框）、`PasswordFieldTest.emptiedByItsAppAFieldOfItsOwnGoesOn`（有自己编号的原生框清空了还是同一个；Compose、Flutter、网页一个 View 里有几个框，清空了当另一个）；设备上照跑。
 
 ### PR-05 [P1] 密码框里工具栏展开着，数字行是工具栏上的一个按钮
 - **前提**：B0。

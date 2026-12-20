@@ -711,6 +711,46 @@ fn a_password_field_switches_without_the_name_or_a_switch_event() {
 }
 
 #[test]
+fn what_is_typed_in_a_password_with_another_input_method_shows_above_is_never_learnt_nor_kept_after() {
+    let mut t = T::new();
+    t.open();
+    t.core.set_capabilities(CAPS | Capability::PASSWORD);
+    t.mark();
+    t.persisted.clear();
+    t.fake.0.lock().unwrap().calls.clear();
+    t.core.switch_input_method(im::PINYIN);
+    t.pull();
+    // a choice, so its name and the event that brings the keyboard up; nothing of it saved
+    assert_eq!(1, t.count(|e| matches!(e, HostEvent::SwitchInputMethod(SwitchReason::Other, _))));
+    assert_eq!("拼", t.last_panel().1);
+    t.answer(on_char(snap("", "ni", &["你"])));
+    t.press('n');
+    assert_eq!(("ni".to_string(), true), (t.last_panel().0, t.last_panel().2));
+    assert_eq!(0, t.count(|e| matches!(e, HostEvent::ClientPreedit(p) if !p.is_empty())));
+    // 清除 cannot type it again
+    assert_eq!(None, t.core.clear_typed(|_| None).unwrap().keys);
+    t.press('n');
+    t.core.set_capabilities(CAPS | Capability::PASSWORD);
+    t.pull();
+    assert_eq!(KEYBOARD_US, t.core.current_input_method());
+    assert_eq!("", t.last_panel().0);
+    let calls = t.calls();
+    assert!(calls.iter().filter(|c| !c.starts_with("settings")).all(|c| c.ends_with(" nolearn")), "{calls:?}");
+    assert!(t.persisted.is_empty(), "{:?}", t.persisted);
+}
+
+#[test]
+fn englishs_word_is_no_composing_text_in_a_password() {
+    let mut t = T::new();
+    t.core.configure(&Default::default());
+    t.open_with(CAPS | Capability::PASSWORD);
+    t.answer(Box::new(|_| snap("", "pass", &["pass"])));
+    t.mark();
+    t.press('s');
+    assert_eq!(0, t.count(|e| matches!(e, HostEvent::ClientPreedit(p) if !p.is_empty())));
+}
+
+#[test]
 fn a_new_list_switches_the_focused_context_without_a_switch_event_its_name_after_30_ms_saved() {
     let mut t = T::new();
     t.open();

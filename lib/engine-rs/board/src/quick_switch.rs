@@ -73,6 +73,12 @@ impl QuickSwitch {
         self.held = Some(im.into());
     }
 
+    /// A password field's own, where what is switched to is that field's alone: from its English back to the one other
+    /// fields are on.
+    pub fn for_password(&self) -> Self {
+        Self::restored(self.current.clone())
+    }
+
     /// Where a press at `now_ms` would go, nothing changed: 选输入法 puts the finger there.
     pub fn target<'a>(&self, current: &str, enabled: &'a [String], now_ms: i64, quick: bool) -> Option<&'a str> {
         let mut q = self.clone();
@@ -340,6 +346,20 @@ mod tests {
         let q = seen("pinyin", Some("wubi"));
         assert_eq!(q.target("pinyin", &all, 0, true), Some("wubi"));
         assert_eq!(q, seen("pinyin", Some("wubi")));
+    }
+
+    #[test]
+    fn a_passwords_goes_between_its_english_and_the_one_other_fields_are_on() {
+        let all = list(&["english", "wubi", "pinyin"]);
+        let mut q = seen("pinyin", Some("wubi"));
+        q.field_put("english");
+        let mut own = q.for_password();
+        assert_eq!(own.press("english", &all, 0, true), Some("pinyin"));
+        assert_eq!(own.press("pinyin", &all, 5_000, true), Some("english"));
+        assert_eq!(own.press("english", &all, 5_500, true), Some("wubi"));
+        assert_eq!(q.previous.as_deref(), Some("wubi"));
+        // other fields on English too: the list
+        assert_eq!(seen("english", None).for_password().press("english", &all, 0, true), Some("wubi"));
     }
 
     #[test]

@@ -48,7 +48,7 @@
 - 词典和模型在你自己导入的资源包（文字包）里：应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
 - 拼音解码、句子模型以及其他输入方式的识别都在手机上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在手机上这个应用自己的存储空间里。
-- 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在手机上处理。密码框等敏感输入框不读、不学。
+- 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在手机上处理。密码框等敏感输入框不读、不学；在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储），这些数据才会写成文件，存到你选的位置。
 - 卸载应用会删除它的全部数据。
 
@@ -119,7 +119,7 @@ Also: iCloud and computer backups of the iPhone take the app's data along by the
 - The dictionaries and models are in the resource packs (text pack) you import yourself: the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on the phone.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on the phone.
-- To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on the phone only, and it is neither read nor learned from in password or other sensitive fields.
+- To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on the phone only, and it is neither read nor learned from in password or other sensitive fields. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump), to a place you choose.
 - Uninstalling the app deletes all of its data.
 

@@ -184,6 +184,9 @@ object Pages {
         field("login_password", "密码（autofillHints=password）", TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD) {
             setAutofillHints(View.AUTOFILL_HINT_PASSWORD)
         }
+        field("login_retry", "输错就清空的密码", TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, EditorInfo.IME_ACTION_DONE) {
+            onAction = { setText(""); true }
+        }
     }
 
     // the widgets force their inputType: AutoCompleteTextView adds AUTO_COMPLETE, SearchView AUTO_COMPLETE + NO_SUGGESTIONS

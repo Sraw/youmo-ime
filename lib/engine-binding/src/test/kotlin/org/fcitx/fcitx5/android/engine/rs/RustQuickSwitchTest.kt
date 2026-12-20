@@ -40,6 +40,17 @@ class RustQuickSwitchTest {
     }
 
     @Test
+    fun aPasswordsOwnGoesBackToTheOneOtherFieldsAreOn() {
+        val q = RustQuickSwitch("wubi")
+        q.changed("pinyin")
+        q.fieldPut("keyboard-us")
+        val own = q.forPassword()
+        assertEquals("pinyin", own.press("keyboard-us", all, 0, quick = true))
+        assertEquals("keyboard-us", own.press("pinyin", all, 60_000, quick = true))
+        assertEquals("wubi", q.previous)
+    }
+
+    @Test
     fun aPreviousNoLongerEnabledIsTheListsNext() {
         val q = RustQuickSwitch("stroke")
         q.changed("pinyin")

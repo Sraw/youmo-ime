@@ -314,6 +314,13 @@ class KeyboardHarness(
         relayout()
     }
 
+    /** The field's input finished, no other started: its app's screen going. */
+    fun finish() {
+        closeConnection()
+        InputMethodService::class.java.getDeclaredMethod("doFinishInput").apply { isAccessible = true }.invoke(service)
+        idle()
+    }
+
     /** Input restarted with the same EditorInfo (resetStateForNewConfiguration). */
     fun turn() {
         doStartInput(connection, info, restarting = true)

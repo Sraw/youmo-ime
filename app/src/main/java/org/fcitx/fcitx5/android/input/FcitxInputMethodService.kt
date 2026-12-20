@@ -56,6 +56,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.RustEngineSetup
@@ -77,6 +78,7 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceProvider
 import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustAddressLearning
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
@@ -88,6 +90,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustResizeKept
 import org.fcitx.fcitx5.android.engine.rs.RustStickyNumbers
 import org.fcitx.fcitx5.android.engine.rs.RustTakenKey
 import org.fcitx.fcitx5.android.engine.rs.TouchLibrary
+import org.fcitx.fcitx5.android.host.InputMethodEntries
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ui.idle.InlineSuggestionsUi
 import org.fcitx.fcitx5.android.input.preedit.CodeRowStyle
@@ -191,14 +194,42 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
     }
 
-    /** Where 🌐 and the other ways to the next input method go. */
-    val quickSwitch get() = InputMethodQuickSwitch.shared
+    /** Where 🌐 and the other ways to the next input method go; a password field has its own. */
+    val quickSwitch get() = passwordSwitch ?: InputMethodQuickSwitch.shared
+
+    @Volatile
+    private var passwordSwitch: InputMethodQuickSwitch? = null
+
+    // a password field's, its English or one chosen there, is that field's alone: the ways back stay other fields'
+    private fun tellSwitches(im: String) {
+        if (!capabilityFlags.has(CapabilityFlag.Password)) {
+            hardwareKeyboard.inputMethodChanged(im)
+            quickSwitch.changed(im)
+            return
+        }
+        hardwareKeyboard.fieldStarted()
+        InputMethodQuickSwitch.shared.fieldPut(im)
+        passwordSwitch?.changed(im)
+    }
+
+    /** [flags] with whether the password field goes on in them, and the field's own [passwordSwitch] made or let go. */
+    private fun passwordStarts(flags: CapabilityFlags, goesOn: Boolean): CapabilityFlags {
+        if (goesOn && flags.choosesInPassword) return CapabilityFlags(flags.flags + CapabilityFlag.SameField)
+        passwordSwitch = if (flags.choosesInPassword) InputMethodQuickSwitch.shared.forPassword() else null
+        return flags
+    }
+
+    /** What the field can switch to: the enabled ones, and in a password the English it opens in though not enabled. */
+    fun switchable(enabled: Array<InputMethodEntry>): Array<InputMethodEntry> =
+        if (passwordSwitch == null || enabled.any { it.uniqueName == InputMethodCatalog.ENGLISH }) enabled
+        else enabled + InputMethodEntries.of(InputMethodCatalog.ENGLISH)
 
     private val hardwareKeyboard = HardwareKeyboard(
         post = { postFcitxJob(it) },
         inTextField = { currentInputEditorInfo?.isTypeNull() == false },
         shortcutsOn = { switchShortcuts },
-        quickSwitch = quickSwitch,
+        quickSwitch = { quickSwitch },
+        switchable = ::switchable,
     )
 
     // true from onStartInputView to onFinishInputView: a touch keyboard brought back meanwhile is started here
@@ -759,9 +790,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             is HostEvent.InputMethodChanged -> {
                 val im = event.im
-                hardwareKeyboard.inputMethodChanged(im)
-                // a password field's English is the host's, not a choice: 🌐's way back stays the user's own
-                if (capabilityFlags.has(CapabilityFlag.Password)) quickSwitch.fieldPut(im) else quickSwitch.changed(im)
+                tellSwitches(im)
                 // the new session knows nothing of the field: told after fcitx's reset of it (Policy.inputMethodChanged). Not when
                 // the same one is refocused (screen turn)
                 if (fieldPolicy.inputMethodChanged(im)) {
@@ -1248,6 +1277,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // the system's finish then start of a remade screen comes within some 300 ms of the resize (emulator, API 36)
     private val resizeKept = RustResizeKept(withinMs = 2000)
 
+    // the same for the input method chosen in a password, code or none
+    private val passwordKept = RustResizeKept(withinMs = 2000)
+
     // a browser's fields share its view's id and often the type: the name and hint tell them apart
     private fun resizedField(info: EditorInfo) =
         ContextMemory.field(info.packageName, info.fieldId, info.inputType, info.fieldName, info.hintText)
@@ -1264,6 +1296,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         lastKnownConfig = Configuration(newConfig)
         // turned by 180°: nothing laid out anew, so the code and a held voice stay
         if (diff == CONFIG_WINDOW_CONFIGURATION) return
+        passwordKept.resized(startedWith?.let(::resizedField), composing = passwordSwitch != null, SystemClock.uptimeMillis())
         // folded, unfolded or turned: the views made anew for the new size and nothing restarted, so the code stays.
         // super's resetStateForNewConfiguration would restart input, and the restart drops it. Not what the field itself
         // holds as composing text: an app's remade screen keeps that as plain text, so it is ended as before
@@ -1489,10 +1522,19 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return kept == RustResizeKept.Start.KEEP
     }
 
+    /** Whether [now] is the password field before, restarted or on a screen made anew: what was switched to in it stays. */
+    private fun passwordGoesOn(now: EditorInfo, restarting: Boolean, cursor: Int): Boolean {
+        val kept = passwordKept.started(resizedField(now), SystemClock.uptimeMillis()) == RustResizeKept.Start.KEEP
+        fun start(of: EditorInfo) = PasswordField.Start(of.fieldIdentity(), of.imeOptions, of.initialSelStart)
+        return passwordSwitch != null &&
+            (kept || restarting && PasswordField.goesOn(startedWith?.let(::start), start(now), cursor, identical = now === startedWith))
+    }
+
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
         val restartedAnew = !keptThroughResize(attribute) && restarting
         // the screen turned (resetStateForNewConfiguration): input restarts with the first start's EditorInfo
         val again = restarting && attribute === startedWith
+        val passwordGoesOn = passwordGoesOn(attribute, restarting, selection.latest.start)
         // sometimes when restarting input, onUpdateSelection happens before onStartInput, and
         // initialSel{Start,End} is outdated: the client app's job, a workaround would add bugs
         selection.startInput(again, attribute.initialSelStart, attribute.initialSelEnd)
@@ -1522,6 +1564,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.inlineCompletion = traits.isUri || traits.isEmail
         syncCodePlace()
         capabilityFlags = flags
+        val told = passwordStarts(flags, passwordGoesOn)
         editingSession.pairs.forget()
         editingSession.arrows.forget()
         contextReads.forget()
@@ -1548,7 +1591,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             // EditorInfo can be different in onStartInput and onStartInputView,
             // especially in browsers
-            setCapFlags(flags)
+            setCapFlags(told)
             // for hardware keyboard, focus to allow switching input methods before onStartInputView
             if (!isNullType) {
                 focus(true)
@@ -1876,6 +1919,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         editingSession.resetComposingState()
         syncCodePlace()
+        passwordKept.finishing(SystemClock.uptimeMillis())
         if (!resizeKept.finishing(SystemClock.uptimeMillis())) postFcitxJob { focusOutIn() }
         contextDropped = true
         hideStatusIcon()
@@ -1891,6 +1935,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (editingSession.codeInField) editingSession.leaveComposition()
         editingSession.codeFinishesInput()
         syncCodePlace()
+        passwordKept.finishing(SystemClock.uptimeMillis())
         if (!resizeKept.finishing(SystemClock.uptimeMillis())) {
             postFcitxJob {
                 focus(false)

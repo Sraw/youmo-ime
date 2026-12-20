@@ -86,6 +86,134 @@ fn a_password_field_is_temporarily_english() {
     assert!(!c.get(a).unwrap().state.active);
 }
 
+// [flags] told of the field, the switches applied as the host does
+fn told(c: &mut InputContexts, uid: i32, flags: i64) -> Vec<String> {
+    let mut out = Vec::new();
+    c.set_capabilities(uid, flags, &mut out);
+    c.apply_capabilities(uid);
+    shown(&out)
+}
+
+const PW: i64 = Capability::PASSWORD;
+
+#[test]
+fn in_a_password_another_is_switched_to_and_back_for_that_field_alone() {
+    let mut c = contexts();
+    let a = open(&mut c, 1);
+    told(&mut c, a, PW);
+    let (group, state) = (c.group.clone(), c.get(a).unwrap().state.clone());
+    let mut out = Vec::new();
+    // local (a hardware key, the picker) or not (🌐, a swipe): the field's alone
+    c.set_current_input_method(Some(a), "wubi", false, &mut out);
+    assert_eq!("wubi", c.input_method_of(a));
+    c.set_current_input_method(Some(a), US, true, &mut out);
+    c.set_current_input_method(Some(a), "pinyin", true, &mut out);
+    assert_eq!(
+        vec![format!("1 Other {US}>wubi"), format!("1 Other wubi>{US}"), format!("1 Other {US}>pinyin")],
+        shown(&out)
+    );
+    assert_eq!((&group, &state), (&c.group, &c.get(a).unwrap().state));
+    // the next password field, of this app or the same one entered anew
+    assert_eq!(vec![format!("1 CapabilityChanged pinyin>{US}")], told(&mut c, a, PW));
+    assert_eq!(US, c.input_method_of(a));
+    c.set_current_input_method(Some(a), "wubi", false, &mut out);
+    assert_eq!(vec!["1 CapabilityChanged wubi>pinyin"], told(&mut c, a, 0));
+    assert_eq!(None, c.get(a).unwrap().password_im);
+}
+
+#[test]
+fn a_password_field_that_goes_on_keeps_what_was_chosen() {
+    let mut c = contexts();
+    let a = open(&mut c, 1);
+    told(&mut c, a, PW);
+    c.set_current_input_method(Some(a), "wubi", false, &mut Vec::new());
+    assert!(told(&mut c, a, PW | Capability::SAME_FIELD).is_empty());
+    // as a restart does it: out of focus, the flags, in again
+    c.focus(a, false);
+    assert!(told(&mut c, a, PW | Capability::SAME_FIELD).is_empty());
+    c.focus(a, true);
+    assert_eq!("wubi", c.input_method_of(a));
+    c.focus(a, false);
+    told(&mut c, a, PW);
+    c.focus(a, true);
+    assert_eq!(US, c.input_method_of(a));
+}
+
+#[test]
+fn a_password_chosen_in_one_app_is_not_anothers() {
+    let mut c = contexts();
+    let a = open(&mut c, 1);
+    told(&mut c, a, PW);
+    c.set_current_input_method(Some(a), "wubi", false, &mut Vec::new());
+    let b = open(&mut c, 2);
+    assert_eq!("pinyin", c.input_method_of(b));
+    told(&mut c, b, PW);
+    assert_eq!(US, c.input_method_of(b));
+}
+
+#[test]
+fn a_password_toggles_english_with_the_input_method_of_other_fields_and_walks_the_list() {
+    let mut c = contexts();
+    let mut out = Vec::new();
+    let a = open(&mut c, 1);
+    c.set_current_input_method(Some(a), "wubi", false, &mut out);
+    told(&mut c, a, PW);
+    assert!(c.toggle(a, SwitchReason::Trigger, &mut out));
+    assert_eq!("wubi", c.input_method_of(a));
+    assert!(c.toggle(a, SwitchReason::Trigger, &mut out));
+    assert_eq!(US, c.input_method_of(a));
+    let mut walked = Vec::new();
+    for _ in 0..3 {
+        assert!(c.enumerate(a, true, &mut out));
+        walked.push(c.input_method_of(a));
+    }
+    assert_eq!(s(&["wubi", "pinyin", US]), walked);
+    assert_eq!("wubi", c.group.default_input_method);
+    // English elsewhere too: the first Chinese one
+    told(&mut c, a, 0);
+    c.set_current_input_method(Some(a), US, false, &mut out);
+    told(&mut c, a, PW);
+    c.toggle(a, SwitchReason::Trigger, &mut out);
+    assert_eq!("pinyin", c.input_method_of(a));
+}
+
+#[test]
+fn the_one_input_method_enabled_is_reached_from_a_passwords_english_and_left_again() {
+    let mut c = InputContexts::new(ImGroup::of("Default", s(&["pinyin"]), ""), DEFAULT_CAPACITY);
+    let mut out = Vec::new();
+    let a = open(&mut c, 1);
+    told(&mut c, a, PW);
+    c.set_current_input_method(Some(a), "pinyin", false, &mut out);
+    assert_eq!("pinyin", c.input_method_of(a));
+    c.set_current_input_method(Some(a), US, false, &mut out);
+    assert_eq!(US, c.input_method_of(a));
+    assert!(c.enumerate(a, true, &mut out));
+    assert!(c.toggle(a, SwitchReason::Trigger, &mut out));
+    assert_eq!(US, c.input_method_of(a));
+    // one no longer enabled is not stayed on
+    c.set_current_input_method(Some(a), "pinyin", false, &mut out);
+    c.set_input_methods(&s(&["wubi"]), &available(), &mut out);
+    assert_eq!(US, c.input_method_of(a));
+    // not where it is not enabled at all
+    c.set_current_input_method(Some(a), "english", false, &mut out);
+    assert_eq!(US, c.input_method_of(a));
+}
+
+#[test]
+fn a_pin_and_a_disabled_field_stay_on_english() {
+    for flags in [PW | Capability::NUMBER, PW | Capability::DISABLE, Capability::DISABLE] {
+        let mut c = contexts();
+        let mut out = Vec::new();
+        let a = open(&mut c, 1);
+        told(&mut c, a, flags);
+        c.set_current_input_method(Some(a), "wubi", true, &mut out);
+        c.enumerate(a, true, &mut out);
+        c.toggle(a, SwitchReason::Trigger, &mut out);
+        assert_eq!(US, c.input_method_of(a), "{flags}");
+        assert!(out.is_empty(), "{flags}");
+    }
+}
+
 // the old flags are back for the old input method's leaving; a failing switch must not leave a password field on them
 #[test]
 fn a_capability_switch_leaves_the_old_flags_till_applied() {

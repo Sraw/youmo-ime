@@ -18,6 +18,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### 小改动
 
+- **密码框里能打中文了**：密码框打开时还是英文，点地球键（或长按选输入法、滑动切换、实体键盘的 Ctrl+空格、Shift、Ctrl+Shift）就换成中文，选字和平时一样，再点一下回到英文。只管这一个密码框，下一个又从英文开始，别的框不受影响。打的字照样不学、不记、不出联想。数字密码框不变。只有安卓有：鸿蒙和 iPhone 的密码框由系统换成自己的键盘。
 - 升级前在码表里记住的词都成了你的词，拼音里也能打；开着 **调频** 的码表，原来排第一的照旧第一，直到你改选别的；没开 **调频** 的，升级后第一次用这个码表（或关过调频的笔画）时键盘上方提示一次候选现在怎么排。旧版本的备份照常恢复。
 - 学到的词也会占原本打满码就自动上屏的编码：这个编码从此要按空格、选字或接着打下一个码才上屏。
 - **屏蔽** 一个词（两个字以上）在拼音、码表、笔画里都算数，码表自带的词也不再出现；单个的字照旧只管当时的编码或笔画。笔画里 **删除**、**屏蔽** 的词换一种打法也不再出来。有几个读音的词（「大夫」）在码表、笔画、手写里屏蔽，或者从联想里屏蔽，每个读音一起屏蔽，撤销时一起恢复；拼音打出来的照旧只屏蔽打的那个读音。以前在码表里按编码屏蔽过的照旧只管那个编码。
@@ -42,6 +43,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 
 ### Smaller changes
 
+- **Chinese in password fields**: a password field still opens in English; the globe key (or its picker, a swipe that switches, or Ctrl+Space, Shift and Ctrl+Shift on a hardware keyboard) switches to a Chinese input method there, with candidates as usual, and back. It holds for that one field: the next one opens in English again and other fields are not affected. Nothing typed there is learned or kept, and nothing is predicted. PIN fields are unchanged. Android only: HarmonyOS and iOS put up the system's own keyboard in password fields.
 - Words a table remembered before the upgrade are yours everywhere now, pinyin included; a table that had **调频** on keeps its old first candidates until you pick others; one that had it off (and strokes, where you had turned it off) says once above the keyboard, as you first use it, how candidates are ordered now. Older backups restore as before.
 - A learned word may take a code that used to commit itself when complete; that code then waits for space, a pick or the next code.
 - **Blocking a word** (two characters or more) now holds in pinyin, the tables and strokes alike, a table's own words included; a single character is still blocked only under the code or strokes typed. A word deleted or blocked in strokes no longer comes back when spelled with other strokes; a word with several readings (大夫) blocked in a table, in strokes, in handwriting or among the predictions is blocked under all of them, and undone under all; one typed in pinyin is still blocked as it was typed. Blocks made under one code before the upgrade stay as they were.

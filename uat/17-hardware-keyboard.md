@@ -174,8 +174,9 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-24 [P1] 密码框里用实体键盘
 - **前提**：B0-实体，点「密码」框。
-- **操作**：按 a b c 1 2 3。
-- **预期**：直接打进去（显示为圆点），没有候选窗。
+- **操作**：按 a b c 1 2 3；按 Ctrl+空格，按 n i 空格；再按 Ctrl+空格，按 d；点「普通文本」框，按 n i。
+- **预期**：abc123 直接打进去（显示为圆点），没有候选窗；Ctrl+空格 后是拼音，n i 出候选窗，空格「你」上屏；再按一次回到英文，d 直接打进去，框里的内容是「abc123你d」。「普通文本」框里还是拼音。
+- **JVM**：`PasswordInputMethodHostTest.aHardwareKeyboardsCtrlSpaceGoesBetweenEnglishAndTheOneOtherFieldsAreOn`（真的宿主：Ctrl+空格 在英文和别的框用的输入法之间换，离开后普通框的输入法和 Ctrl+空格 回到的那个不变）；设备上照跑。
 
 ### HK-25 [P1] 关掉实体键盘的候选窗
 - **前提**：B0-设置，**实体键盘 → 显示候选窗口** 选"禁用"；接上实体键盘，回测试页点「普通文本」框。
