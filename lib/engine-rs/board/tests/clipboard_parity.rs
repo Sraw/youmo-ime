@@ -39,7 +39,7 @@ fn pages_as_kotlin() {
         let page = PAGES[usize::from(b[0])];
         let limit = i32::from_str_radix(&f[0][6..], 2).unwrap();
         let back_from = b[2].then(|| PAGES[usize::from(b[3])]);
-        let actions = clipboard_pages::actions(page, b[3], b[4], b[5]);
+        let actions = clipboard_pages::actions(page, b[3], b[4], b[5], false);
         let read_out = actions.iter().filter(|a| a.read_out());
         said![
             format!("{:?}", clipboard_pages::opening(page, 2, limit.into(), b[1], back_from)),

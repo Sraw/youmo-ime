@@ -41,8 +41,8 @@ class ClipboardSearchUi(
     private val radius: Float,
 ) : LinearLayout(context) {
 
-    /** [favorite]: the text is among the favourites, found on 最近 or not. */
-    class Hit(val entry: ClipboardEntry, val match: IntRange, val favorite: Boolean)
+    /** [favorite]: the one of its text, found on 最近 or not; [first]: the first of them. */
+    class Hit(val entry: ClipboardEntry, val match: IntRange, val favorite: ClipboardEntry?, val first: Boolean)
 
     private val query = TextView(context).apply {
         textSize = 16f
@@ -76,6 +76,11 @@ class ClipboardSearchUi(
     val keyboard = EmojiSearchUi.Keyboard(context, theme)
 
     var onPick: ((ClipboardEntry) -> Unit)? = null
+
+    /** A result's view made: its long press and a screen reader's actions put on. */
+    var onMade: ((View, Hit) -> Unit)? = null
+
+    private var shown = ""
 
     private var lines = 1
 
@@ -123,7 +128,9 @@ class ClipboardSearchUi(
         for (hit in hits) row.addView(chip(hit), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
             setMargins(dp(MARGIN), 0, dp(MARGIN), 0)
         })
-        results.scrollTo(0, 0)
+        // the same letters after one of a result's actions: the row stays where it was, as far as it still goes
+        if (typed != shown) results.scrollTo(0, 0)
+        shown = typed
     }
 
     private fun chip(hit: Hit) = TextView(context).apply {
@@ -150,7 +157,7 @@ class ClipboardSearchUi(
                 setColor(Color.WHITE)
             }
         )
-        if (hit.favorite) {
+        if (hit.favorite != null) {
             ContextCompat.getDrawable(context, R.drawable.ic_baseline_star_24)?.mutate()?.let { star ->
                 star.setTint(look.color.value)
                 star.setBounds(0, 0, dp(STAR), dp(STAR))
@@ -160,6 +167,7 @@ class ClipboardSearchUi(
             contentDescription = context.getString(R.string.clipboard_search_favorite, shown)
         }
         setOnClickListener { onPick?.invoke(hit.entry) }
+        onMade?.invoke(this, hit)
     }
 
     private companion object {

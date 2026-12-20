@@ -53,6 +53,7 @@ final class ClipboardPanel: UIView {
     private var search: ClipSearch?
     private var typed = ""
     private var hits: [ClipHit] = []
+    private var foundFor = ""
     // one at a time, off the main thread: a full clipboard is some 700,000 characters to match
     private let finding = OperationQueue()
     private var split: (pieces: ClipPieces, texts: [String], id: Int64)?
@@ -154,7 +155,16 @@ final class ClipboardPanel: UIView {
 
     func reload() {
         load()
-        show()
+        guard search != nil else { return show() }
+        // what it looks through was read as it was made; let go first, as a full clipboard's twice is too much memory
+        // (a find still running holds it until it ends)
+        search = nil
+        search = try? newSearch()
+        guard search != nil, list?.accessibilityIdentifier == "clip-hits" else { return show() }
+        sheet?.removeFromSuperview()
+        sheet = nil
+        showHeader()
+        find(typed)
     }
 
     private func choose(favorites: Bool) {
@@ -192,13 +202,18 @@ final class ClipboardPanel: UIView {
         if settings.returns && !Self.locked { host.close() } else if search == nil, split == nil { reload() }
     }
 
-    private func act(_ name: String, _ id: Int64) {
+    private func act(_ name: String, _ clip: Menu) {
+        // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
+        let id = name == "Unfavorite" ? clip.favorite ?? clip.id : clip.id
+        guard text(id) != nil else { return }
         let now = ClipStore.now
         switch name {
         case "Split": startSplit(id)
         case "Edit": host.say("在幽默输入法 App 的「剪贴板」里编辑", nil)
         case "SaveQuickPhrase": host.say("在幽默输入法 App 的「剪贴板」里存为快速输入", nil)
-        case "Favorite": change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
+        case "Favorite":
+            change { host.say(ClipWords.favorited[try $0.favorite(id: id, now: now)] ?? "", nil) }
+            reload()
         case "Unfavorite":
             change {
                 guard let done = try $0.unfavorite(id: id, now: now, keeps: settings.keeps) else { return }
@@ -395,24 +410,32 @@ final class ClipboardPanel: UIView {
         fill(v)
     }
 
-    private func card(_ g: UIGestureRecognizer) -> ClipCard? {
-        guard split == nil, let list, let at = list.indexPathForItem(at: g.location(in: list)), cards.indices.contains(at.item)
-        else { return nil }
-        return cards[at.item]
+    private func item(_ g: UIGestureRecognizer) -> Int? {
+        split == nil ? list.flatMap { $0.indexPathForItem(at: g.location(in: $0))?.item } : nil
     }
 
     @objc private func held(_ g: UILongPressGestureRecognizer) {
-        guard g.state == .began, let c = card(g) else { return }
-        ask(nil, actions(c).map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, c.id) }) })
+        guard g.state == .began, let i = item(g), let clip = menu(i) else { return }
+        ask(nil, clip.actions.map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, clip) }) })
     }
 
     @objc private func swiped(_ g: UISwipeGestureRecognizer) {
-        if let c = card(g) { remove(c.id) }
+        if let i = item(g), cards.indices.contains(i) { remove(cards[i].id) }
     }
 
-    /// 分享 is not offered: a keyboard has no window for it.
-    private func actions(_ c: ClipCard) -> [String] {
-        clipActions(favorites: settings.favorites, first: cards.first?.id == c.id).filter { ClipWords.lines[$0] != nil }
+    /// Of the card or the search's hit at [i]. 分享 is not offered: a keyboard has no window for it.
+    private typealias Menu = (id: Int64, favorite: Int64?, actions: [String])
+
+    private func menu(_ i: Int) -> Menu? {
+        let offered: Menu
+        if search != nil {
+            guard hits.indices.contains(i) else { return nil }
+            offered = (hits[i].id, hits[i].favorite, hits[i].actions)
+        } else {
+            guard cards.indices.contains(i) else { return nil }
+            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, first: i == 0))
+        }
+        return (offered.id, offered.favorite, offered.actions.filter { ClipWords.lines[$0] != nil })
     }
 
     private func askClear() {
@@ -479,8 +502,7 @@ final class ClipboardPanel: UIView {
             search = nil
         } else {
             do {
-                guard let clips else { throw CocoaError(.fileReadNoPermission) }
-                search = try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, engine: host.engine())
+                search = try newSearch()
             } catch {
                 host.say("剪贴板现在读不出，过一会儿再试", nil)
             }
@@ -488,6 +510,11 @@ final class ClipboardPanel: UIView {
         typed = ""
         hits = []
         show()
+    }
+
+    private func newSearch() throws -> ClipSearch {
+        guard let clips else { throw CocoaError(.fileReadNoPermission) }
+        return try ClipSearch(clips: clips, favorites: settings.favorites, listening: settings.on, engine: host.engine())
     }
 
     private func find(_ typed: String) {
@@ -505,10 +532,17 @@ final class ClipboardPanel: UIView {
     }
 
     private func found(_ hits: [ClipHit]) {
+        sheet?.removeFromSuperview()
+        sheet = nil
         self.hits = hits
         typedLabel?.text = typed.isEmpty ? "打拼音或字母" : hits.isEmpty ? "\(typed)：没有找到" : typed
-        list?.reloadData()
-        list?.contentOffset = .zero
+        guard let list else { return }
+        // the same letters after one of a hit's actions: the row stays where it was, as far as it still goes
+        let x = typed == foundFor ? list.contentOffset.x : 0
+        foundFor = typed
+        list.reloadData()
+        list.layoutIfNeeded()
+        list.contentOffset.x = min(x, max(0, list.contentSize.width - list.bounds.width))
     }
 
     private func showSearch() {
@@ -526,6 +560,7 @@ final class ClipboardPanel: UIView {
         found.dataSource = self
         found.delegate = self
         found.accessibilityIdentifier = "clip-hits"
+        found.addGestureRecognizer(UILongPressGestureRecognizer(target: self, action: #selector(held)))
         list = found
         let top = UIStackView(arrangedSubviews: [side, found])
         top.spacing = 8
@@ -656,22 +691,24 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
         cell.contentView.backgroundColor = entry
         if search != nil {
             let h = hits[at.item]
-            let star = h.favorite ? "★ " : ""
+            let star = h.favorite != nil ? "★ " : ""
             let text = NSMutableAttributedString(string: star + h.shown)
             text.addAttribute(.foregroundColor, value: accent,
                               range: NSRange(location: star.utf16.count + Int(h.start), length: Int(h.end - h.start)))
             cell.label.numberOfLines = 2
             cell.label.attributedText = text
-            cell.say(h.favorite ? "\(h.shown)，收藏" : h.shown, "clip-hit-\(at.item)")
+            cell.say(h.favorite != nil ? "\(h.shown)，收藏" : h.shown, "clip-hit-\(at.item)")
         } else {
             let c = cards[at.item]
             cell.label.numberOfLines = 4
             cell.label.text = c.shown
             cell.say(c.shown, "clip-\(at.item)")
-            // the menu's, which a long press opens for the eye
-            cell.accessibilityCustomActions = actions(c).map { a in
+        }
+        // the menu's, which a long press opens for the eye
+        cell.accessibilityCustomActions = menu(at.item).map { clip in
+            clip.actions.map { a in
                 UIAccessibilityCustomAction(name: ClipWords.lines[a] ?? "") { [weak self] _ in
-                    self?.act(a, c.id)
+                    self?.act(a, clip)
                     return true
                 }
             }

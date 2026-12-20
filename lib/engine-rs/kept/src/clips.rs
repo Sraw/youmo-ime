@@ -308,7 +308,9 @@ impl Clips {
     /// next copy: that would take what the undo puts back.
     pub fn unfavorite(&self, id: i64, now: i64, keeps: bool) -> io::Result<Option<UnfavoredClip>> {
         self.change(|all| {
-            let Some(at) = all.clips.iter().position(|c| c.id == id && c.favorite) else { return (None, false) };
+            let its = |c: &Clip, text: &str| c.favorite && c.text == text;
+            let text = all.clips.iter().find(|c| c.id == id).map(|c| c.text.clone());
+            let Some(at) = text.and_then(|t| all.clips.iter().position(|c| its(c, &t))) else { return (None, false) };
             let was = all.clips.remove(at);
             let there = all.find(false, &was.text).is_some();
             let moved_at = (keeps && !there).then(|| all.first(false, now));

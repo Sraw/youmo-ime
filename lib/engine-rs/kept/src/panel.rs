@@ -4,11 +4,11 @@
 use crate::clips::{Clip, Clips};
 use crate::confs::Confs;
 use crate::phrases::{Files, Phrases};
-use std::collections::HashSet;
+use std::collections::HashMap;
 use std::io;
 use std::ops::Range;
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
-use youmo_board::clipboard_pages::{self as pages, ClipboardPage};
+use youmo_board::clipboard_pages::{self as pages, ClipboardAction, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
 use youmo_typist::typist::{Reply, Typist};
 
@@ -123,12 +123,22 @@ pub struct Hit {
     pub id: i64,
     pub shown: Vec<u16>,
     pub at: Range<usize>,
-    pub favorite: bool,
+    /// The id of its text's favourite, which 取消收藏 is for: one of 最近 may be gone by then.
+    pub favorite: Option<i64>,
+    /// Its card's menu, on the page it is of.
+    pub actions: Vec<ClipboardAction>,
+}
+
+struct Among {
+    id: i64,
+    text: Vec<u16>,
+    favorite: Option<i64>,
+    actions: Vec<ClipboardAction>,
 }
 
 pub struct ClipSearch {
     matcher: ClipboardSearch,
-    among: Vec<(i64, Vec<u16>, bool)>,
+    among: Vec<Among>,
 }
 
 impl ClipSearch {
@@ -141,18 +151,23 @@ impl ClipSearch {
     pub fn begin(&mut self, clips: &Clips, favorites: bool, listening: bool) -> io::Result<()> {
         let (recent, kept) = clips.pages()?;
         let found = pages::searched(page(favorites), listening, &recent, &kept, |_| false, |c| &c.text);
-        let starred: HashSet<&str> = kept.iter().map(|k| k.text.as_str()).collect();
-        let among = |c: &Clip| (c.id, c.text.encode_utf16().collect(), starred.contains(c.text.as_str()));
+        let starred: HashMap<&str, i64> = kept.iter().map(|k| (k.text.as_str(), k.id)).collect();
+        let first = kept.first().map(|k| k.id);
+        let among = |c: &Clip| {
+            let favorite = starred.get(c.text.as_str()).copied();
+            let actions = pages::actions(page(c.favorite), false, false, first == Some(c.id), favorite.is_some());
+            Among { id: c.id, text: c.text.encode_utf16().collect(), favorite, actions }
+        };
         self.among = found.into_iter().map(among).collect();
         Ok(())
     }
 
     pub fn find(&self, typed: &str, before: usize, chars: usize) -> Vec<Hit> {
-        let hits = self.matcher.search(self.among.iter().map(|a| a.1.as_slice()), typed, search::LIMIT, || true);
+        let hits = self.matcher.search(self.among.iter().map(|a| a.text.as_slice()), typed, search::LIMIT, || true);
         let hit = |(i, at): (usize, Range<usize>)| {
-            let (id, text, favorite) = &self.among[i];
-            let (shown, at) = search::excerpt(text, &at, before, chars);
-            Hit { id: *id, shown, at, favorite: *favorite }
+            let a = &self.among[i];
+            let (shown, at) = search::excerpt(&a.text, &at, before, chars);
+            Hit { id: a.id, shown, at, favorite: a.favorite, actions: a.actions.clone() }
         };
         hits.into_iter().map(hit).collect()
     }
@@ -191,8 +206,71 @@ mod tests {
         let mut s = ClipSearch::of(None);
         s.begin(&clips, false, true).unwrap();
         let hits = s.find("hel", 8, 40);
-        assert_eq!(hits.iter().map(|h| (h.at.clone(), h.favorite)).collect::<Vec<_>>(), [(4..7, false), (0..3, true)]);
+        assert_eq!(
+            hits.iter().map(|h| (h.at.clone(), h.favorite.is_some())).collect::<Vec<_>>(),
+            [(4..7, false), (0..3, true)]
+        );
         s.begin(&clips, false, false).unwrap();
         assert_eq!(s.find("hel", 8, 40).len(), 1);
+    }
+
+    // once the listed copy of 最近 is deleted the favourite is found, with its own page's menu
+    #[test]
+    fn a_hits_menu_is_its_pages_a_starred_one_not_favourited_again() {
+        use ClipboardAction::{Delete, Favorite, MoveFirst, Unfavorite};
+        let dir = tempfile::tempdir().unwrap();
+        let clips = Clips::new(dir.path().to_str().unwrap());
+        for (i, t) in ["one", "two", "three"].into_iter().enumerate() {
+            clips.add(t.into(), i as i64, UNLIMITED).unwrap();
+            if t != "three" {
+                clips.favorite(clips.list(false).unwrap()[0].id, i as i64).unwrap();
+            }
+        }
+        let mut s = ClipSearch::of(None);
+        let mut menu = |typed: &str| {
+            s.begin(&clips, false, true).unwrap();
+            let hit = s.find(typed, 8, 40).remove(0);
+            let told =
+                [Favorite, Unfavorite, MoveFirst, Delete].into_iter().filter(|a| hit.actions.contains(a)).collect();
+            (hit.id, hit.favorite.is_some(), told)
+        };
+        assert_eq!(menu("three").2, [Favorite, Delete]);
+        let (one, starred, told): (i64, bool, Vec<ClipboardAction>) = menu("one");
+        assert_eq!((starred, told), (true, vec![Unfavorite, Delete]));
+        clips.delete(Some(one)).unwrap();
+        assert_eq!(menu("one").2, [Unfavorite, MoveFirst]);
+        let two = menu("two").0;
+        clips.delete(Some(two)).unwrap();
+        assert_eq!(menu("two").2, [Unfavorite]);
+        assert!(clips.unfavorite(two, 9, true).unwrap().is_none());
+    }
+
+    #[test]
+    fn unfavoriting_one_of_最近_takes_the_star_off_its_text() {
+        let dir = tempfile::tempdir().unwrap();
+        let clips = Clips::new(dir.path().to_str().unwrap());
+        clips.add("one".into(), 1, UNLIMITED).unwrap();
+        let recent = clips.list(false).unwrap()[0].id;
+        clips.favorite(recent, 2).unwrap();
+        let done = clips.unfavorite(recent, 3, true).unwrap().unwrap();
+        assert_eq!(done.said, "merged");
+        assert_eq!((clips.list(false).unwrap().len(), clips.list(true).unwrap().len()), (1, 0));
+        clips.undo(done.undo).unwrap();
+        assert_eq!(clips.list(true).unwrap().len(), 1);
+    }
+
+    #[test]
+    fn a_starred_hit_the_limit_cleaned_up_is_unfavourited_by_its_favourite() {
+        let dir = tempfile::tempdir().unwrap();
+        let clips = Clips::new(dir.path().to_str().unwrap());
+        clips.add("one".into(), 1, 1).unwrap();
+        clips.favorite(clips.list(false).unwrap()[0].id, 2).unwrap();
+        let mut s = ClipSearch::of(None);
+        s.begin(&clips, false, true).unwrap();
+        let hit = s.find("one", 8, 40).remove(0);
+        clips.add("two".into(), 3, 1).unwrap();
+        assert!(clips.unfavorite(hit.id, 4, true).unwrap().is_none());
+        assert!(clips.unfavorite(hit.favorite.unwrap(), 4, true).unwrap().is_some());
+        assert!(clips.list(true).unwrap().is_empty());
     }
 }
