@@ -292,9 +292,7 @@ fn pinyin_data(o: &Options) -> Result<()> {
     println!("{}", counts(&read_all));
     model.weigh_backoffs();
     let idle = apart.idle(|w| model.id(w).is_some());
-    if !idle.is_empty() {
-        println!("lines of --apart and --together that do nothing: {}", idle.join(", "));
-    }
+    ensure!(idle.is_empty(), "--apart and --together have what does nothing, to be taken out: {}", idle.join(", "));
     if o.values.contains_key("--cut") {
         let prob = |word: &str, after: Option<&str>| match after {
             Some(prev) => model.prob_after(model.id(prev)?, model.id(word)?),

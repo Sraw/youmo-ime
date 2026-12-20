@@ -20,8 +20,8 @@ pub struct Apart {
     starts: HashSet<String>,
     // each word's lines: those it is on the left of, those it is on the right of
     sides: HashMap<String, (u128, u128)>,
-    // by each word on the right of an `after` line, those on its left
-    after: HashMap<String, HashSet<String>>,
+    // by each word on the right of an `after` line, those on its left; whether the two cut anything
+    after: HashMap<String, HashMap<String, bool>>,
     // what together.tsv keeps, its words a tab apart; whether a rule would have cut it
     kept: HashMap<String, bool>,
 }
@@ -59,7 +59,10 @@ impl Apart {
             let (left, right) = sides.unwrap_or_default();
             if after {
                 for word in right.split_whitespace() {
-                    out.after.entry(word.into()).or_default().extend(left.split_whitespace().map(Into::into));
+                    out.after
+                        .entry(word.into())
+                        .or_default()
+                        .extend(left.split_whitespace().map(|w| (w.into(), false)));
                 }
                 return Ok(());
             }
@@ -104,21 +107,25 @@ impl Apart {
             }
         }
         let &[_, b, c] = words else { return None };
-        let why = if self.coarse.contains(&words.concat()) {
-            Cut::Spelt
-        } else if self.after.get(c).is_some_and(|before| before.contains(b)) {
-            Cut::After
-        } else {
+        if self.coarse.contains(&words.concat()) {
+            return (!self.keeps(words)).then_some(Cut::Spelt);
+        }
+        if !self.after.get(c).is_some_and(|before| before.contains_key(b)) || self.keeps(words) {
             return None;
-        };
-        (!self.keeps(words)).then_some(why)
+        }
+        *self.after.get_mut(c)?.get_mut(b)? = true;
+        Some(Cut::After)
     }
 
-    /// The words of `apart.tsv` the model ([known]) has not, and the lines of `together.tsv` that kept nothing: once the
-    /// model is read.
+    /// What can go from the two files, once the model is read: the words of `apart.tsv` the model ([known]) has not, those
+    /// of its `after` lines that cut nothing, and the lines of `together.tsv` that kept nothing.
     pub fn idle(&self, known: impl Fn(&str) -> bool) -> Vec<String> {
-        let after = self.after.iter().flat_map(|(word, before)| before.iter().chain([word]));
-        let words = self.sides.keys().chain(&self.alone).chain(after).filter(|w| !known(w));
+        let cutting: HashSet<&String> = (self.after.iter())
+            .flat_map(|(c, before)| before.iter().filter(|(_, used)| **used).flat_map(move |(b, _)| [b, c]))
+            .collect();
+        let after = self.after.iter().flat_map(|(c, before)| before.keys().chain([c]));
+        let words =
+            (self.sides.keys().chain(&self.alone).filter(|w| !known(w))).chain(after.filter(|w| !cutting.contains(w)));
         let kept = self.kept.iter().filter(|(_, used)| !**used).map(|(words, _)| words.replace('\t', " + "));
         let mut idle: Vec<String> = words.cloned().chain(kept).collect();
         idle.sort_unstable();
@@ -327,11 +334,14 @@ mod tests {
 
     #[test]
     fn lines_that_do_nothing_are_told() {
-        let mut a = apart("成人 图区 + 电影\nafter 的 + 阴道\nalone 色图\n");
+        let mut a = apart("成人 图区 + 电影\nafter 的 给 + 阴道 胴体\nalone 色图\n");
         a.keep("成人\t电影\n成人\t教育\n女性\t的\t阴道\n成人 电影\t网\n", "together.tsv").unwrap();
         for words in [&["成人", "电影"][..], &["成人", "教育"], &["姑姑", "的", "阴道"]] {
             a.cut(words);
         }
-        assert_eq!(a.idle(|w| w != "图区"), ["图区", "女性 + 的 + 阴道", "成人 + 教育", "成人 电影 + 网"]);
+        assert_eq!(
+            a.idle(|w| w != "图区"),
+            ["图区", "女性 + 的 + 阴道", "成人 + 教育", "成人 电影 + 网", "给", "胴体"]
+        );
     }
 }

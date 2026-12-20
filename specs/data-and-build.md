@@ -97,7 +97,7 @@ GitHub release of this repository, and pinned in `EngineDataPlugin` by tag and S
 Downloads go to `.gradle/engine-downloads` at the root (survives `clean`). The build also applies
 `lexicon/remove.tsv`, `reject.tsv`, `apart.tsv`, `together.tsv`, `readings.tsv`, `misreadings.tsv`, `tones.tsv`, `latin.words` and
 `emoji.tsv` when compiling. The first four clean the model as released: n-grams (unigrams too) of a word in remove.tsv,
-or in reject.tsv and in no dictionary, go, and so do those `apart.tsv` parts, but for what `together.tsv` keeps; the backoff of each context that lost one
+or in reject.tsv and in no dictionary, go, and so do those `apart.tsv` parts, but for what `together.tsv` keeps (a word or line of the two that does nothing fails the compile); the backoff of each context that lost one
 is weighed anew, so what may follow it still adds up to one. The code tables take their words from that pinyin.data.
 
 To ship new data: run the job, check its `report.txt` against the last release's numbers, publish the
