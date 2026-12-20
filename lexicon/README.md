@@ -5,9 +5,9 @@ together; many are no words (作为一, 获得各种, 日皮视频). Packed unre
 (dev/TRAINING-PLAN.md 11.7b: on the new-word set a clean layer of 363 words +8.9, a dirty one of
 780,000 nothing, and −4.2 once ranked above the rest). These lists are what was decided, kept in the repository so a decision is made once:
 each release's word pack is `pack --lexicon lexicon/add.tsv`, and a word in either list is never
-put before a curator again. In December 2026 `add.tsv` holds 72,622 words, `reject.tsv` 378,294: of that month's
-18,153 candidates 393 were taken, and of October's 8,918 words of two characters, read again by the rule below
-(How a candidate is judged), 6,199 went to `reject.tsv`.
+put before a curator again. In December 2026 `add.tsv` holds 72,838 words, `reject.tsv` 378,078: of that month's
+18,153 candidates 377 were taken, and of October's 8,918 words of two characters, read again by the rule below
+(How a candidate is judged), 5,967 went to `reject.tsv`.
 
 | File | A line |
 |---|---|
@@ -34,7 +34,7 @@ combination nobody types as one, or one so long it is a sentence's part: 获得�
 `typo` (a misspelling or misuse: 总得来说), `junk` (spam, SEO stuffing, machine text: 万霖 when only spam pages
 use it; and, however frequent, porn, prostitution, gambling and its sites' names, drugs for sale, loan and
 coin adverts, a brand only its adverts name: 日皮视频, 一肖), `obscure` (a name or term an ordinary reader has not seen
-or does not know: 外呼, 学情, 数智; of the Latin words, one nobody
+or does not know, or so rare that it would push out a common word under the same reading: 外呼, 学情, 数智; of the Latin words, one nobody
 types inside Chinese: SBS, ZZZ, a person's name, an English word that is no loanword), `case` (a
 Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
 
@@ -54,7 +54,8 @@ Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
 - Look at the engine's first candidate for the same reading. When it is itself a common, right
   word or phrase (主要有 for 主要由, 小时候 for 小时后, 等多种 for 等多重), take the candidate only
   if people type it at least as often (第二步 beside 第二部: yes); otherwise leave the choice to
-  the sentence around it (`phrase`). When it is a wrong guess (胀气服用, 面试的点), take the
+  the sentence around it (`phrase`). What people type counts, not only the crawl's pages: 烧汤 before 少糖,
+  形势政策 before 刑事政策, 那一段 before 哪一段. When it is a wrong guess (胀气服用, 面试的点), take the
   candidate if it is right.
 - A fragment often starts with the end of a longer word (化建设 of 数字化建设, 业数字化 of
   企业数字化, 页第 of 首页第) or stops inside one (市市场监, 进一步推); the examples show it.
@@ -86,7 +87,9 @@ to the lists, dated. An add whose reading shares under half its syllables with t
 needs a note saying why (婠婠 wan'wan: 婠 is wan, not guan): a curator that slipped a line gives
 each word the next one's reading, which a syllable count alone does not catch.
 
-A changed mind is an edit by hand: the line moves from one list to the other. A word gone from `add.tsv` is no
+A changed mind is an edit by hand: the line moves from one list to the other. Before words go from `add.tsv`,
+type their readings without them: where no word comes first in its place (是韩 for 诗涵, 另含 for 凌寒), read
+the word again and keep it if people know it. A word gone from `add.tsv` is no
 candidate of pinyin once the pack is made again, but it stays a word of a model mixed with the old pack
 (`WORDS` of `engine-data.sh`), so 联想 and the code tables give it until the model is mixed with the new one.
 
