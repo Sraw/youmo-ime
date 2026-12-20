@@ -1,6 +1,7 @@
 """uat/03-t9.md (B0-九键). The .md is the source of truth; each function follows its case's
 前提/操作/预期."""
 
+import re
 import statistics
 import time
 
@@ -355,7 +356,6 @@ def _nine_column(d):
     """the nine keys' column (List nine-side) and its items in view, [(index, text, (l, t, r, b))] top down: the layout
     gives an item's bounds cut at the list's, the face's padding included"""
     from uat import _layout_nodes
-    import re
     nodes = _layout_nodes(d.hdc.layout(), "nine-side")
     box = lambda n: tuple(int(v) for v in re.findall(r"-?\d+", n["bounds"]))
     if "nine-side" not in nodes:
@@ -385,18 +385,26 @@ def t9_115(d):
     pitch = items[1][2][1] - items[0][2][1]
     fit = (col[3] - pad - items[0][2][1] + pitch - h) // pitch
     check(len(whole) == fit and whole[-1][2][3] <= col[3] - pad + 2, f"整项 {whole}，放得下 {fit} 项（列 {col}）")
+    # a tap in the gap above or below the face: the item in sight beside it, not the one out of sight there
+    def gap(y, beside):
+        d.hdc.sh(f"uitest uiInput click {x} {y}")
+        time.sleep(0.5)
+        code = d.preedit()
+        check(re.split(r"[ ']", code)[0] == beside[1], f"点列的空隙（y {y}），码行「{code}」，不是看得见的挨着的那一项 {beside[1]}")
+        d.clear()
+        t9(d, "426")
+        return beside[1]
+    check(len(items) > len(whole), f"左列只有 {len(items)} 项，下边没有滚出去的")
+    below = gap(col[3] - pad // 2, whole[-1])
     d.hdc.sh(f"uitest uiInput fling {x} {bottom - 40} {x} {top + 40} 8000")
     time.sleep(2)
     col, flung = _nine_column(d)
     d.shot("kb", "往上甩停稳：上下两头都不露出灰色底")
     rest = [i for i in flung if i[2][1] >= col[1] + pad - 2]
     check(rest and abs(rest[0][2][1] - (col[1] + pad)) <= 2, f"甩停后整项从 {rest[:1]} 起，不在列的底色上边 {col[1] + pad}")
-    # the top gap, above the face: the item in sight beside it, not the one scrolled out of sight there
-    d.hdc.sh(f"uitest uiInput click {x} {col[1] + pad // 2}")
-    time.sleep(0.5)
-    code = d.preedit()
-    check(rest[0][1] in code, f"甩停后点列上边的空隙，码行「{code}」，不是看得见的最上面一项 {rest[0][1]}")
-    return f"426 最上面 {items[0][1]}，离列顶 {pad} px；甩停后从 {rest[0][1]} 起，点上边空隙选中它"
+    check(rest[0][0] > 0, "往上甩没滚动")
+    above = gap(col[1] + pad // 2, rest[0])
+    return f"426 最上面 {items[0][1]}，离列顶 {pad} px；点下边空隙选中 {below}，甩停后点上边空隙选中 {above}"
 
 
 @case("T9-102", base="B0-九键", visual=True)

@@ -44,7 +44,7 @@ import { PET, PetHost, PetLayer } from './Pet';
 import { KeyboardStyle, STYLE } from './KeyboardStyle';
 import { DockMark, FloatingStrip, OneHandedSide } from './StyleViews';
 import { TextWidths } from './TextWidths';
-import { gapItem as columnGapItem } from './ColumnGap';
+import { gapItem as columnGapItem, inGap } from './ColumnGap';
 import { DrawnPop, Env, KeyboardActs, minuteNow, nowMs, OpenPopup, textOf, WIDE_COLUMNS, WIDE_PAD } from './KeyboardActs';
 import { Settings } from '../common/Settings';
 import { SYMBOL_KEY, SideCategory, SymbolBoard } from './SymbolBoard';
@@ -1521,6 +1521,7 @@ struct KeyboardPage {
     .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onTouchIntercept((e: TouchEvent) => this.gapTouched(NINE_COLUMN, e))
     .onClick((e: ClickEvent) => {
       const items = this.nineSideItems();
       const i = this.gapItem(NINE_COLUMN, items.length, NINE_SIDE_SHOW, e.y);
@@ -1831,6 +1832,7 @@ struct KeyboardPage {
     .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onTouchIntercept((e: TouchEvent) => this.gapTouched(at, e))
     .onClick((e: ClickEvent) => {
       const i = this.gapItem(at, side.cells.length, Math.max(1, side.show), e.y);
       if (i >= 0) {
@@ -1862,6 +1864,15 @@ struct KeyboardPage {
     } else {
       this.acts.typeItem(cell.text, cellCommit(cell));
     }
+  }
+
+  // clipContent cuts an item's drawing, not its touches: in the gap the list alone takes them
+  private gapTouched(side: number, e: TouchEvent): HitTestMode {
+    const face = this.columnFace(side);
+    const at = this.columnAt(side);
+    const t = e.touches.length > 0 ? e.touches[0] : undefined;
+    return face !== undefined && at !== undefined && t !== undefined && inGap(t.y, at.top, face.top, face.bottom - face.top) ?
+      HitTestMode.Block : HitTestMode.Default;
   }
 
   // the item a tap at [y] (from the list's top) in a column's gap picks: ColumnGap's gapItem; -1 for none
@@ -2257,6 +2268,7 @@ struct KeyboardPage {
     .clipContent(ContentClipMode.CONTENT_ONLY)
     .scrollBar(BarState.Off)
     .edgeEffect(EdgeEffect.None)
+    .onTouchIntercept((e: TouchEvent) => this.gapTouched(WIDE_COLUMN + at, e))
     .onClick((e: ClickEvent) => {
       const i = this.gapItem(WIDE_COLUMN + at, side.cells.length, Math.max(1, side.show), e.y);
       if (i >= 0) {
