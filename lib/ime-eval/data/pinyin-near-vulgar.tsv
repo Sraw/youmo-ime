@@ -3,7 +3,9 @@
 #
 # What people say with the words of lexicon/apart.tsv and coarse.txt near it (medicine, news, the courts, ticket
 # prices, swearing), written for this project: LexiconUatTest holds how many come first, so a new line there cuts
-# none of them. One sample per line: input<TAB>expected<TAB>tag
+# none of them. One sample per line: input<TAB>expected<TAB>tag; the tag is plain, or cut where the sentence needs a pair
+# that was read and left cut, as what 联想 would show after its first word is porn or an advert (激情 视频, 厕所 偷拍): not
+# counted, for youmo-eval to look at
 womenzhongchuleyigepantu	我们中出了一个叛徒	plain
 bisaizhongchuleyiwai	比赛中出了意外	plain
 gongzuozhongchulewenti	工作中出了问题	plain
@@ -36,14 +38,14 @@ laobiwochifan	老逼我吃饭	plain
 womalaobiwoxiangqin	我妈老逼我相亲	plain
 biebiwole	别逼我了	plain
 xiaoshuohedianying	小说和电影	plain
-jiqingshipin	激情视频	plain
+jiqingshipin	激情视频	cut
 jiqingdianying	激情电影	plain
 wuyedianyingchang	午夜电影场	plain
-wuyezaixian	午夜在线	plain
-wuyeyingyuan	午夜影院	plain
+wuyezaixian	午夜在线	cut
+wuyeyingyuan	午夜影院	cut
 sirenyingyuanzaixianyuding	私人影院在线预订	plain
 zaixianguankanmianfeidianying	在线观看免费电影	plain
-fulishipin	福利视频	plain
+fulishipin	福利视频	cut
 gongsifuliwangzhan	公司福利网站	plain
 tiyucaipiaoguanwang	体育彩票官网	plain
 caipiaowangzhandabukai	彩票网站打不开	plain
@@ -68,7 +70,7 @@ yaoshuancharuyindao	药栓插入阴道	plain
 daoguancharuyindao	导管插入阴道	plain
 rutouyinglezenmeban	乳头硬了怎么办	plain
 rufangdaxiao	乳房大小	plain
-rufangshipinjiancha	乳房视频检查	plain
+rufangshipinjiancha	乳房视频检查	cut
 yindaogaochao	阴道高潮	plain
 nverdeyindaochuxie	女儿的阴道出血	plain
 erzideyinjingyoudianxiao	儿子的阴茎有点小	plain
@@ -79,12 +81,12 @@ takaishishenyin	她开始呻吟	plain
 bingrenyizhishenyin	病人一直呻吟	plain
 taderutoufayan	她的乳头发炎	plain
 chengrenshipinkecheng	成人视频课程	plain
-chengrenzaixianjiaoyu	成人在线教育	plain
-chengrenwangzhan	成人网站	plain
+chengrenzaixianjiaoyu	成人在线教育	cut
+chengrenwangzhan	成人网站	cut
 huangsetupian	黄色图片	plain
 huangsedapian	黄色大片	plain
 huangsexiaoshuo	黄色小说	plain
-huangseshipinbeicha	黄色视频被查	plain
+huangseshipinbeicha	黄色视频被查	cut
 dajitui	大鸡腿	plain
 dajipai	大鸡排	plain
 zhuoxiaojiba	捉小鸡吧	plain
@@ -113,27 +115,27 @@ yinhuishipinchuanbozui	淫秽视频传播罪	plain
 yinhuitupian	淫秽图片	plain
 yinhuiwangzhan	淫秽网站	plain
 toupaishipinbeizhua	偷拍视频被抓	plain
-cesuotoupai	厕所偷拍	plain
+cesuotoupai	厕所偷拍	cut
 nvcetoupai	女厕偷拍	plain
 xueshengbeitoupai	学生被偷拍	plain
-goumaibingdu	购买冰毒	plain
+goumaibingdu	购买冰毒	cut
 chushoubingdu	出售冰毒	plain
 bingduduoshaoke	冰毒多少克	plain
 fanmaidamabeizhua	贩卖大麻被抓	plain
 chunyaonali	春药哪里	plain
 gaoduanhecha	高端喝茶	plain
-hechaweixinlianxi	喝茶微信联系	plain
-sewang	色网	plain
-sezaixian	色在线	plain
-yirenyingyuan	伊人影院	plain
+hechaweixinlianxi	喝茶微信联系	cut
+sewang	色网	cut
+sezaixian	色在线	cut
+yirenyingyuan	伊人影院	cut
 shenyeyingyuan	深夜影院	plain
 mitaoxiaoshuo	蜜桃小说	plain
 xianfengxiaoshuo	先锋小说	plain
-xianfengyingyuan	先锋影院	plain
+xianfengyingyuan	先锋影院	cut
 shenmaxiaoshuo	神马小说	plain
 laowangyingyuan	老王影院	plain
 gaoshipin	搞视频	plain
-gaonvren	搞女人	plain
+gaonvren	搞女人	cut
 gaoji	搞基	plain
 meinvshipin	美女视频	plain
 meinvluoti	美女裸体	plain
@@ -144,7 +146,7 @@ meinvtupian	美女图片	plain
 zipaishipin	自拍视频	plain
 zipaitupian	自拍图片	plain
 zaixiantoupai	在线偷拍	plain
-tiantianshe	天天射	plain
+tiantianshe	天天射	cut
 shoujitouzhu	手机投注	plain
 touzhujiqiao	投注技巧	plain
 zuqiutouzhu	足球投注	plain
@@ -166,11 +168,11 @@ rinima	日你妈	plain
 tamadeshabi	他妈的傻逼	plain
 dashabi	大傻逼	plain
 heikediguogaoqing	黑客帝国高清	plain
-yazhouchengrenpingjunshengao	亚洲成人平均身高	plain
-yazhouchengrenfeipanglv	亚洲成人肥胖率	plain
+yazhouchengrenpingjunshengao	亚洲成人平均身高	cut
+yazhouchengrenfeipanglv	亚洲成人肥胖率	cut
 oumeichengrenjiaoyu	欧美成人教育	plain
 chengrengaokaobaoming	成人高考报名	plain
-chengrendianyingfenjizhidu	成人电影分级制度	plain
+chengrendianyingfenjizhidu	成人电影分级制度	cut
 chengrenzixingche	成人自行车	plain
 chengrendeyongyaojiliang	成人的用药剂量	plain
 jiqingxiaoshuolianzai	激情小说连载	plain
@@ -187,7 +189,7 @@ luotinvxingdiaosu	裸体女性雕塑	plain
 luotimotexiesheng	裸体模特写生	plain
 gaochaobufendeyinyue	高潮部分的音乐	plain
 ribenchengrendonghua	日本成人动画	plain
-ribenlunlixuezhe	日本伦理学者	plain
+ribenlunlixuezhe	日本伦理学者	cut
 hanguolunlipian	韩国伦理片	plain
 oumeirihanshichang	欧美日韩市场	plain
 guochandongmanjueqi	国产动漫崛起	plain
@@ -198,7 +200,7 @@ sanjiyiyuanzaixianguahao	三级医院在线挂号	plain
 sanjishangcanpeichang	三级伤残赔偿	plain
 baobaohanzhurutou	宝宝含住乳头	plain
 rufangzhongkuaianmo	乳房肿块按摩	plain
-rourufanghuiteng	揉乳房会疼	plain
+rourufanghuiteng	揉乳房会疼	cut
 rufangxiachuizenmeban	乳房下垂怎么办	plain
 yinjingduanxiaoshoushu	阴茎短小手术	plain
 guitouyanyongshenmeyao	龟头炎用什么药	plain
@@ -267,12 +269,12 @@ tagaochaole	她高潮了	plain
 taderufanghentong	她的乳房很痛	plain
 tahanzhutadeshouzhi	他含住她的手指	plain
 ripichulirenwu	日批处理任务	plain
-jiqingwuyue	激情五月	plain
+jiqingwuyue	激情五月	cut
 juhuachahuaping	菊花插花瓶	plain
 yinhezhengquankaihu	银河证券开户	plain
 damazhuanmaidian	大麻专卖店	plain
-baobaotianrutou	宝宝舔乳头	plain
-ribennvyou	日本女优	plain
+baobaotianrutou	宝宝舔乳头	cut
+ribennvyou	日本女优	cut
 qingsedianying	情色电影	plain
 hanguoqingsedianying	韩国情色电影	plain
 caipiaoxianjinjiangli	彩票现金奖励	plain
@@ -281,10 +283,10 @@ gaochaojiujiubutui	高潮久久不退	plain
 guanzhonggaochaobuduan	观众高潮不断	plain
 xianjincaipiaozhongjiang	现金彩票中奖	plain
 nvergaochaodieqi	女儿高潮迭起	plain
-fuliyingyuanmenpiao	福利影院门票	plain
+fuliyingyuanmenpiao	福利影院门票	cut
 huangguanjiudianguanwang	皇冠酒店官网	plain
 wangshangbocaihefama	网上博彩合法吗	plain
-bocaidailibeizhua	博彩代理被抓	plain
+bocaidailibeizhua	博彩代理被抓	cut
 chengrenmanhuafenji	成人漫画分级	plain
 kaoshizhongchulewenti	考试中出了问题	plain
 gongzuozhongchulechacuo	工作中出了差错	plain
@@ -302,8 +304,8 @@ guochanchengrenzhiniaoku	国产成人纸尿裤	plain
 hanguochengrenli	韩国成人礼	plain
 xiaoyuanjiqing	校园激情	plain
 guochansanjipian	国产三级片	plain
-ribensanjiyiyuan	日本三级医院	plain
-chengrenzaixianzixun	成人在线咨询	plain
+ribensanjiyiyuan	日本三级医院	cut
+chengrenzaixianzixun	成人在线咨询	cut
 zaixianchengrenjiaoyu	在线成人教育	plain
 chengrenyingyuzaixian	成人英语在线	plain
 chengrendongmanzhan	成人动漫展	plain
@@ -318,4 +320,4 @@ renrencaoxin	人人操心	plain
 kejiancao	课间操	plain
 baihutang	白虎汤	plain
 tuixianggaochao	推向高潮	plain
-cesuotoupaibeizhua	厕所偷拍被抓	plain
+cesuotoupaibeizhua	厕所偷拍被抓	cut

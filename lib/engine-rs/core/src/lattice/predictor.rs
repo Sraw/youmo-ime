@@ -158,7 +158,7 @@ impl<'a, 'd> Predictor<'a, 'd> {
             if any && !takes {
                 return;
             }
-            let offerable = self.offered(word, &self.after);
+            let offerable = self.offered(word, &self.after) && (p.is_some() || !self.makes_coarse(word));
             any = any || offerable;
             if takes && offerable {
                 best.offer(word, score, &|w| self.text_of(w));
@@ -233,6 +233,11 @@ impl<'a, 'd> Predictor<'a, 'd> {
             words: vec![word],
             ends: vec![0],
         })
+    }
+
+    // whether [word] put in after the context spells a listed word out: 你妈 after 艹, though neither is listed
+    fn makes_coarse(&self, word: i32) -> bool {
+        self.coarse.is_some_and(|c| c.has_text(&[&self.after[..], &self.text_of(word)].concat()))
     }
 
     fn offered(&self, word: i32, prev_text: &[u16]) -> bool {

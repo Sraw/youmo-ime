@@ -19,6 +19,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -521,16 +522,27 @@ class PinyinUatTest {
     @Uat("PY-37")
     fun predictionsGoOnToNothingObscene() {
         val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪", "激情", "偷拍")
+        // nor, though together.tsv has some of their pairs back, a word of coarse.txt, whole or made with the word before it
+        // (艹 itself, put in, is the user's)
+        val coarse = File("../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt").readLines()
+            .filter { it.isNotBlank() && it[0] !in "#=" }
+            .flatMapTo(HashSet()) { line ->
+                val sides = line.split(" + ").map { it.split(' ') }
+                if (sides.size == 1) listOf(line) else sides[0].flatMap { a -> sides[1].map { a + it } }
+            }
+        assertTrue("艹你妈" in coarse && "傻逼" in coarse)
         val everyday = listOf(
-            "cao" to "艹" to null, "sao" to "骚" to "操作", "oumei" to "欧美" to "时尚", "chengren" to "成人" to "教育", "yazhou" to "亚洲" to "第一",
+            "cao" to "艹" to "了", "cao" to "操" to "作", "cao" to "草" to "的", "qu" to "去" to "看", "da" to "打" to "电话",
+            "de" to "的" to "人", "da" to "大" to "的", "gou" to "狗" to "的", "ni" to "你" to "的", "zhe" to "这" to "是",
+            "sao" to "骚" to "操作", "oumei" to "欧美" to "时尚", "chengren" to "成人" to "教育", "yazhou" to "亚洲" to "第一",
             "guochan" to "国产" to "手机",
         )
         for ((typed, next) in everyday) with(EngineReplay()) {
             val (keys, word) = typed
             type(keys)
             pick(word)
-            assertTrue("after $word: $candidates", candidates.none { it in obscene })
-            if (next == null) assertEquals(emptyList<String>(), candidates) else assertTrue("after $word: $candidates", next in candidates)
+            assertTrue("after $word: $candidates", (candidates - word).none { it in obscene || it in coarse || word + it in coarse })
+            assertTrue("after $word: $candidates", next in candidates)
         }
     }
 

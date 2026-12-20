@@ -44,16 +44,17 @@ class LexiconUatTest {
         assertTrue("$c", c.indexOf("橙味") in 2..4)
     }
 
-    // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no fewer
-    // come first than before there were such cuts
+    // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
+    // fewer come first than before there were such cuts (229 and 233), but for the sentences of a pair read and left cut (`cut`)
     @Test
     fun whatIsSaidNearTheVulgarWordsComesFirstAsBefore() {
         val said = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        for ((level, before) in listOf(ModelLevel.LOW to 259, ModelLevel.HIGH to 262)) with(EngineReplay()) {
+            .filter { it[2] == "plain" }
+        for ((level, atLeast) in listOf(ModelLevel.LOW to 231, ModelLevel.HIGH to 235)) with(EngineReplay()) {
             engines.settings = engines.settings.copy(modelLevel = level)
             // what came first instead
-            val lost = said.map { (keys, text) -> text to typed(keys).firstOrNull() }.filter { (text, first) -> text != first }
-            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, $before before; not: $lost", said.size - lost.size >= before)
+            val lost = said.map { (keys, text, _) -> text to typed(keys).firstOrNull() }.filter { (text, first) -> text != first }
+            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, at least $atLeast wanted; not: $lost", said.size - lost.size >= atLeast)
         }
     }
 

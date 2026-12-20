@@ -101,6 +101,32 @@ the line). Most candidates need no sentences: a fragment, a brand of a gambling 
 phrase shows as one. apply.py writes the unsure ones to `batch-NNN.unsure.txt`, and
 `batches.py --words <that file>` makes the second pass's batches, with the sentences.
 
+## Cleaning the model
+
+The model is made from web pages, porn, gambling and adverts among them. How it is kept clean, as the user set it
+(2026-12-19): 「规则可以严一点，然后把过滤掉的一一审核，再把误删的加回去，这样就简单了」. At each new model, crawl or change of the rules:
+
+1. The rules are strict and simple: broad groups in `apart.tsv`, the words of `coarse.txt`, no exception in either. A
+   dirty pair seen in 联想 widens a group; a plain one cut never narrows it.
+2. `youmo-dict pinyin ... --cut now.tsv` writes out all they cut. Every pair new since the last time is read, by a reader
+   and not a script; nothing is put back unread. Those read before are what the last release cuts: compile its model in a
+   worktree of its tag with `--cut then.tsv` (the rules, coarse.txt and the pinned model are all in the tag), and
+
+   ```
+   awk -F'\t' 'NR==FNR { read[$1 FS $2]; next } !(($1 FS $2) in read)' then.tsv now.tsv
+   ```
+
+   is what is left to read; a pair in `together.tsv` is not cut, so in neither. The first time, December 2026, all 29,015
+   were read and 1,258 put back.
+3. A pair with a plain use goes in `together.tsv`: news, law, police, medicine, the body, everyday speech and cursing, a
+   bad word beside 的, 了 or a mark. One mostly seen in porn or adverts does not, though a plain sentence could have it
+   (激情 视频): 联想 would show it to everybody.
+4. The plain sentences of `lib/ime-eval/data/pinyin-near-vulgar.tsv` are the last check (LexiconUatTest). For one lost,
+   read the pair it needs: plain, it goes in `together.tsv`; if not, the sentence's tag becomes `cut`.
+
+A pair put back never brings a word of `coarse.txt` to 联想, whole or made with the word before it, unless the user put
+it in there before (PinyinUatTest.predictionsGoOnToNothingObscene).
+
 ## Words in the code tables (a release standard)
 
 Every release's code tables (五笔, 二笔, 自然码 ...) take the words of pinyin.data, base dictionary and new-word

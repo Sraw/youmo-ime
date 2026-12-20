@@ -7,7 +7,8 @@ use crate::typist::{Learner, Lexicon, few_words, lexicon, shown};
 use std::rc::Rc;
 use youmo_engine::data::NO_WORD;
 use youmo_engine::lattice::{
-    CharReadings, ModelScores, PREDICTOR_LIMIT, PREDICTOR_USER_WEIGHT, Predictor, TextWords, char_readings_of,
+    CharReadings, CoarseWords, ModelScores, PREDICTOR_LIMIT, PREDICTOR_USER_WEIGHT, Predictor, TextWords,
+    char_readings_of,
 };
 use youmo_engine::learn::habit_ranker::Tier;
 use youmo_engine::learn::{Code, Habits, Off, Row, Words};
@@ -27,6 +28,7 @@ struct Foretelling {
     readings: CharReadings,
     p: Predictions,
     learning: bool,
+    coarse: Option<CoarseWords>,
     // whether the sentence model is there
     predicts: bool,
 }
@@ -41,6 +43,7 @@ impl Foretelling {
             readings: char_readings_of(&of.data.dictionary, &of.data.vocabulary),
             p: Predictions::default(),
             learning: true,
+            coarse: None,
             predicts: true,
             l,
         }
@@ -55,7 +58,7 @@ impl Foretelling {
             dictionary: Some(&data.dictionary),
             user: Some(&self.user.model),
             user_weight: PREDICTOR_USER_WEIGHT,
-            coarse: None,
+            coarse: self.coarse.as_ref(),
             char_readings: &self.readings,
             after: Text::new(),
         };
@@ -289,6 +292,23 @@ fn the_rest_of_a_phrase_goes_before_the_words_but_not_before_one_put_first_there
     f.used_whole(PAIRS, "你你们");
     assert_eq!(f.after("你"), ["你们", "好", "吗", "呀", "啊"]);
     assert_eq!(lossy(&f.p.why(true, 0).unwrap().whole), "你你们");
+}
+
+#[test]
+fn a_coarse_word_is_offered_neither_whole_nor_in_two_till_the_user_puts_it_in() {
+    let mut f = you();
+    let index = f.l.lexicon.index;
+    let list = || Some(CoarseWords::of(&["好".into(), "你吗".into()], |w| index.find(&u16s(w))));
+    f.coarse = list();
+    assert_eq!(f.after("你"), ["呀", "啊", "你们"]);
+    // 吗 put in after 你 often enough is theirs, 你吗 or not
+    f.coarse = None;
+    for _ in 0..PAIRS {
+        let at = f.after("你").iter().position(|t| t == "吗").unwrap();
+        f.pick(at as i32);
+    }
+    f.coarse = list();
+    assert_eq!(f.after("你"), ["吗", "呀", "啊", "你们"]);
 }
 
 #[test]
