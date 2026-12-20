@@ -2249,6 +2249,21 @@ class HarmonyDriverTest(unittest.TestCase):
             d._refuse_permission()
             self.assertEqual([], hdc.clicks())
 
+    def test_the_permission_sheet_asked_once_refused_is_answered_by_a_choice_and_its_button(self):
+        rows = ("Allow this time only", "Allow all the time", "Deny", "Confirm")
+        sheet = {"children": [{"attributes": {"text": t, "bounds": f"[0,{i * 100}][100,{i * 100 + 50}]"}} for i, t in enumerate(rows)]}
+        with mock.patch.object(uat.time, "sleep"):
+            d, hdc = self.driver([sheet])
+            d._refuse_permission()
+            self.assertEqual([(50, 225), (50, 325)], hdc.clicks())
+            d, hdc = self.driver([sheet])
+            self.assertTrue(d.answer_permission("始终允许", "Allow all the time"))
+            self.assertEqual([(50, 125), (50, 325)], hdc.clicks())
+            # the first dialog's own button is its answer
+            d, hdc = self.driver([{"children": sheet["children"][:3]}])
+            self.assertTrue(d.answer_permission("始终允许", "Allow all the time"))
+            self.assertEqual([(50, 125)], hdc.clicks())
+
     def test_typing_taps_each_keys_middle_where_the_keyboard_canvas_is(self):
         d, hdc = self.driver()
         d.type("ni ")

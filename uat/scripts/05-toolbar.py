@@ -830,6 +830,15 @@ def harmony_clip(d, text):
     d.expect_field("")
 
 
+def harmony_keep_clips(d, on):
+    """记录剪贴板历史 of the page shown turned: turned on, it asks again to read the pasteboard, over the page"""
+    d._tap_node("clipboard-clipboard_enable")
+    time.sleep(1)
+    d._refuse_permission()
+    got = (d._node("clipboard-clipboard_enable") or {}).get("checked")
+    check(got == on, f"点了「记录剪贴板历史」，开关是 {got}，不是 {on}")
+
+
 def harmony_clip_act(d, line):
     d.hold_node("clip-0")
     d._tap_node(f"clip-act-{line}")
@@ -892,16 +901,17 @@ def tb93(d):
 def tb94(d):
     harmony_clip(d, "not kept")
     d.app_page("clipboard")
-    d._tap_node("clipboard-clipboard_enable")
-    d._tap_node("clipboard-clipboard_enable")
-    d._tap_node("clipboard-clipboard_enable")
+    if not d._node("clipboard-grant"):
+        raise Blocked("已经允许过读取剪贴板（TB-340 等跑过）：卸载重装再跑")
+    for on in ("false", "true", "false"):
+        harmony_keep_clips(d, on)
     d.back_to_field()
     d.bar("clipboard")
     check(d._node("clip-enable"), "关着时面板没说要开启")
     d._tap_node("clip-paste")
     d.expect_field("not kept")
     d.app_page("clipboard")
-    d._tap_node("clipboard-clipboard_enable")
+    harmony_keep_clips(d, "true")
     d.back_to_field()
     d.bar("clipboard")
     check(d._node("clip-empty"), "关着时粘贴的记下了")
@@ -984,12 +994,9 @@ def harmony_grant_pasteboard(d):
     def allow():
         end = time.time() + 6
         while time.time() < end:
-            layout = d.hdc.layout()
             # the emulator may be in English; 始终允许 rather than 仅本次允许, which lasts till the app stops
-            button = next(filter(None, (_layout_text(layout, t) for t in ("始终允许", "Allow all the time", "允许", "Allow"))), None)
-            if button:
-                d._click(*_middle(button["bounds"]))
-                time.sleep(1.5)
+            if d.answer_permission("始终允许", "Allow all the time", "允许", "Allow"):
+                time.sleep(0.7)
                 return True
             time.sleep(0.5)
         return False
@@ -1709,30 +1716,25 @@ def tb326(d):
 def tb343(d):
     d.app_page("toolbar")
     time.sleep(1)
-    for _ in range(4):
-        if d._node("toolbar-default"):
-            break
-        d.hdc.sh("uitest uiInput swipe 600 2200 600 900 1500")
-        time.sleep(0.8)
-    check(d._node("toolbar-shown-emoji") is not None and d._node("toolbar-default") is not None,
-          "滑不到「右侧固定」下面的按钮和恢复默认")
-    # under 字词提示, ←, →, 按键音, 振动 and the 右侧固定 heading
-    for _ in range(6):
-        d._tap_node("toolbar-down-keyboard")
-        time.sleep(0.8)
+    d._scroll_to("toolbar-default")
+    check(d._node("toolbar-shown-emoji") is not None, "滑不到「右侧固定」下面的按钮")
+    # on first: one that is off stays in 展开后显示
     d._tap_node("toolbar-shown-keyboard")
     time.sleep(0.8)
+    under = lambda: _middle(d._node("toolbar-shown-keyboard")["bounds"])[1] > _middle(d._node("toolbar-heading-right")["bounds"])[1]
+    downs = 0
+    while not under() and downs < 15:
+        d._tap_node("toolbar-down-keyboard")
+        downs += 1
+        time.sleep(0.8)
+    check(under(), f"↓ 点了 {downs} 下，键盘还在「右侧固定」上面")
     on = d._node("toolbar-shown-keyboard")
     d.back_to_field()
-    d.shot("kb", "键盘挪到右边并打开")
+    d.shot("kb", "键盘打开并挪到右边")
     pinned = d._node("bar-keyboard")
     d.app_page("toolbar")
     time.sleep(1)
-    for _ in range(4):
-        if d._node("toolbar-default"):
-            break
-        d.hdc.sh("uitest uiInput swipe 600 2200 600 900 1500")
-        time.sleep(0.8)
+    d._scroll_to("toolbar-default")
     kept = d._node("toolbar-shown-keyboard")
     d._tap_node("toolbar-default")
     time.sleep(0.8)
@@ -1742,7 +1744,7 @@ def tb343(d):
           f"恢复默认后右边的开关：{reset}")
     check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
     check(pinned is not None, "栏右边没有键盘按钮")
-    return "滑得到「右侧固定」下面；键盘挪到右边、打开后栏上有它，回来开关照旧"
+    return f"滑得到「右侧固定」下面；键盘打开、↓ 点 {downs} 下挪到右边后栏上有它，回来开关照旧"
 case("TB-371", needs="manual:横屏悬浮键盘在手势、三键导航下各拖到底边一次看停在哪、落点框在哪；落点框不在无障碍树里，脚本读不到；JVM 两条自己设 inset")(lambda d: None)
 case("TB-344", platforms="harmony", needs="manual:鸿蒙关着记录剪贴板历史时复制、打开后不补记；脚本待加，判断由 ClipRead.test.ets 断言")(lambda d: None)
 case("TB-347", platforms="harmony", needs="manual:鸿蒙；剪贴板搜索快打、删字，结果跟着搜索框里最后那串")(lambda d: None)
