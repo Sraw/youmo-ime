@@ -5,16 +5,16 @@ together; many are no words (作为一, 获得各种, 日皮视频). Packed unre
 (dev/TRAINING-PLAN.md 11.7b: on the new-word set a clean layer of 363 words +8.9, a dirty one of
 780,000 nothing, and −4.2 once ranked above the rest). These lists are what was decided, kept in the repository so a decision is made once:
 each release's word pack is `pack --lexicon lexicon/add.tsv`, and a word in either list is never
-put before a curator again. In December 2026 `add.tsv` holds 72,838 words, `reject.tsv` 378,078: of that month's
+put before a curator again. In December 2026 `add.tsv` holds 73,185 words, `reject.tsv` 377,731: of that month's
 18,153 candidates 377 were taken, and of October's 8,918 words of two characters, read again by the rule below
-(How a candidate is judged), 5,967 went to `reject.tsv`.
+(How a candidate is judged), 5,620 went to `reject.tsv`.
 
 | File | A line |
 |---|---|
 | `add.tsv` | `word  reading  kind  date  note`: goes in the `new` layer, read as written |
 | `reject.tsv` | `word  kind  date  note`: never goes in; one no dictionary holds is taken out of the model and the last `words-*` pack too when pinyin.data is compiled |
 | `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out, of the model too, when pinyin.data is compiled |
-| `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them (the file's head has the `joined` and `alone` lines) |
+| `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side next to each other, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them. Only a pair obscene or an advert as it stands goes in, as a word parted from what people say with it loses to a homophone when typed: `lib/ime-eval/data/pinyin-near-vulgar.tsv` has such sentences, and LexiconUatTest holds how many come first (the file's head has the `joined` and `alone` lines) |
 | `readings.tsv` | `word  reading  date  note`: a word of libime's dictionary it reads wrongly; compiled under the readings listed here (a line each) instead |
 | `misreadings.tsv` | `word  reading  misreadings`: a word often read wrongly (般若, bō rě, read ban'ruo), its reading with tones (a space between syllables) and its misreadings as typed (`,` between them); compiled under both, a tenth as likely under a misreading, so either types it, and typed by a misreading its candidate shows the reading, tones and all |
 | `tones.tsv` | `word  reading  date  note`: a word whose tones the downloaded lists give wrongly (the wrong one of a polyphone's tones), its reading with tones as in `misreadings.tsv`; compiled into pinyin.data's tones after those lists, before `misreadings.tsv`'s readings; never taken from `lib/ime-eval/data/readings/chat.tsv` (the test set). No 轻声 (the user, 2026-11-02): pinyin.data reads a word's neutral tone, a list's or a line's, as its character's usual tone (东西 dōng xī), so a line only for a 轻声 has no use; a character whose usual tone is the neutral one (的, 吗, 们) keeps it |
@@ -41,12 +41,12 @@ Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
 
 ## How a candidate is judged
 
-- Would an ordinary reader, not of the trade, have seen this word, and know what it means? Only then can it be
-  taken (the user, 2026-12-19, of 外呼 and 学情: 「这是什么词？没见过」). A trade's jargon and official shorthand
-  (外呼, 学情, 数智, 提质, 等保) are `obscure` however frequent in the crawl: of two characters without
-  exception, as each takes the place of a common word of the same reading; of three or more, unless the meaning is
-  plain to anyone reading it (充电桩, 预制菜) or people look the thing up. What began in a trade and is now
-  in the news, the shops, games and shows is known (双碳, 推流).
+- Would an ordinary reader, not of the trade, know this word at sight? Then it is taken, plain verbs and measures
+  too (吻住, 蜷起, 几株), and what began in a trade and is now in the news, the shops, games and shows (双碳, 推流,
+  固废). One such a reader does not know (the user, 2026-12-19, of 外呼 and 学情: 「这是什么词？没见过」), a trade's
+  jargon or official shorthand (数智, 提质, 等保), is `obscure` where it takes the place of a commoner word of the same
+  reading, as most of two characters do, however frequent in the crawl, or is junk; of three or more characters it
+  may stay where the meaning is plain to anyone reading it (充电桩, 预制菜) or people look the thing up.
 - Would someone typing Chinese type these characters together and want them as one candidate?
   Then take it, phrase or not: the engine got it wrong alone (only such candidates are shown).
 - News, law and medicine's ordinary words about drugs, gambling and sex (禁毒, 反诈, 赌资) are judged as any word.
