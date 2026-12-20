@@ -14,14 +14,19 @@ import org.fcitx.fcitx5.android.utils.appContext
  * Where 🌐, a swipe's 切输入法, 长按空格 轮换 and Ctrl+Shift go (RustQuickSwitch decides), told every change of input
  * method; [keep] is given the one before the current, [previous] at the start. Any thread.
  */
-class InputMethodQuickSwitch(
-    previous: String,
+class InputMethodQuickSwitch private constructor(
+    private val rust: RustQuickSwitch,
     private val quick: () -> Boolean,
     private val keep: (String) -> Unit,
-    private val clock: () -> Long = SystemClock::uptimeMillis,
+    private val clock: () -> Long,
 ) {
-    private val rust = RustQuickSwitch(previous)
-    private var kept = previous
+    constructor(previous: String, quick: () -> Boolean, keep: (String) -> Unit, clock: () -> Long = SystemClock::uptimeMillis) :
+        this(RustQuickSwitch(previous), quick, keep, clock)
+
+    private var kept = rust.previous.orEmpty()
+
+    /** A password field's own, kept nowhere: this one stays as if the field had not been. */
+    fun forPassword() = InputMethodQuickSwitch(rust.forPassword(), quick, keep = {}, clock)
 
     fun changed(im: String) {
         rust.changed(im)

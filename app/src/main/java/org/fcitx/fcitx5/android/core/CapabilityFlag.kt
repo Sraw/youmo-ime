@@ -23,7 +23,7 @@ enum class CapabilityFlag(bits: Long) {
     Uppercase(1L shl 9),
     Url(Capability.URL),
     Dialable(1L shl 13),
-    Number(1L shl 14),
+    Number(Capability.NUMBER),
     SpellCheck(1L shl 16),
     NoSpellCheck(Capability.NO_SPELL_CHECK),
     UppercaseWords(1L shl 19),
@@ -36,6 +36,7 @@ enum class CapabilityFlag(bits: Long) {
 
     CommitStringWithCursor(Capability.COMMIT_STRING_WITH_CURSOR),
     Terminal(Capability.TERMINAL),
+    SameField(Capability.SAME_FIELD),
 
     PasswordOrSensitive(Capability.PASSWORD_OR_SENSITIVE);
 
@@ -120,7 +121,7 @@ value class CapabilityFlags constructor(val flags: ULong) {
                             }
                             if (equals(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD)) {
                                 flags += CapabilityFlag.Sensitive
-                                // Password would turn the input method off; this keeps English's word hints out
+                                // Password would open it in English; this keeps English's word hints out
                                 flags += CapabilityFlag.NoSpellCheck
                             }
                             if (equals(InputType.TYPE_TEXT_VARIATION_URI)) {
@@ -168,6 +169,9 @@ value class CapabilityFlags constructor(val flags: ULong) {
 
     /** [has] needs all bits, which a field rarely has of a combined flag such as [CapabilityFlag.PasswordOrSensitive]. */
     fun hasAny(flag: CapabilityFlag) = (flags and flag.flag) != 0UL
+
+    /** A password field the user may switch the input method in, for it alone; a PIN's stays on English. */
+    val choosesInPassword get() = has(CapabilityFlag.Password) && !has(CapabilityFlag.Number)
 
     fun toLong() = flags.toLong()
 }

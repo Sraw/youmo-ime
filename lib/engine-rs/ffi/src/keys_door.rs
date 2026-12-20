@@ -236,6 +236,10 @@ fn quick_switch(i: &mut In) -> Out {
             q.field_put(&im);
             None
         }
+        4 => {
+            q = q.for_password();
+            None
+        }
         _ => q.target(&im, &enabled, now, quick).map(str::to_owned),
     };
     Out::default().maybe(to.as_deref()).maybe(q.previous.as_deref()).text(&q.encode())

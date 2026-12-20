@@ -30,6 +30,14 @@ class RustQuickSwitch(previous: String?) {
         ask(FIELD_PUT, im, 0L, false, emptyList())
     }
 
+    /** A password field's own: from its English back to the one other fields are on, this one left as it is. */
+    fun forPassword(): RustQuickSwitch = synchronized(this) { state }.let { now ->
+        RustQuickSwitch(null).also {
+            it.state = now
+            it.ask(FOR_PASSWORD, "", 0L, false, emptyList())
+        }
+    }
+
     /** Where a press at [nowMs] goes; null: nowhere. [quick]: the setting. */
     @Synchronized
     fun press(current: String, enabled: List<String>, nowMs: Long, quick: Boolean): String? =
@@ -66,5 +74,6 @@ class RustQuickSwitch(previous: String?) {
         const val PRESS = 1
         const val TARGET = 2
         const val FIELD_PUT = 3
+        const val FOR_PASSWORD = 4
     }
 }

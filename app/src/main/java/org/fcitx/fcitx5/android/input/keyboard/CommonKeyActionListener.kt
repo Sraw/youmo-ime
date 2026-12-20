@@ -149,13 +149,13 @@ class CommonKeyActionListener :
 
     // each on its own keyboard, the nine keys' English one of English's
     private suspend fun HostApi.nextInputMethod() {
-        val to = service.quickSwitch.press(inputMethodEntryCached.uniqueName, enabledIme().map { it.uniqueName }) ?: return
+        val to = service.quickSwitch.press(inputMethodEntryCached.uniqueName, service.switchable(enabledIme()).map { it.uniqueName }) ?: return
         switchIme(to)
     }
 
     // with one input method there is no next: the prompt to add one rather than nothing
     private suspend fun HostApi.nextInputMethodOrPrompt() {
-        if (enabledIme().size < 2) {
+        if (service.switchable(enabledIme()).size < 2) {
             service.lifecycleScope.launch { service.showDialog(AddMoreInputMethodsPrompt.build(context)) }
         } else {
             nextInputMethod()
