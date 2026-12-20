@@ -74,10 +74,10 @@ class EngineDataPlugin : Plugin<Project> {
         private const val LM_FILE = "lm.arpa"
         const val WORDS_TASK = "downloadEngineWords"
         // the curated new words (lexicon/add.tsv) packed for that model: a layer of pinyin.data
-        private const val WORDS_RELEASE = "words-202610"
+        private const val WORDS_RELEASE = "words-202612"
         private val WORDS = Download(
             "$RELEASES_URL$WORDS_RELEASE/youmo-new.words",
-            "92fec7e7b8d0e9540676a87a27e93d824428e170e7bcf183a5c9af924dc52b76",
+            "5f86ffd67f064f031684fca67f389723ca6ca8f186334299ddc80a4c4f08502f",
             "engine-data/$WORDS_RELEASE-youmo-new.words",
         )
 
