@@ -14,8 +14,8 @@ put before a curator again. In December 2026 `add.tsv` holds 73,185 words, `reje
 | `add.tsv` | `word  reading  kind  date  note`: goes in the `new` layer, read as written |
 | `reject.tsv` | `word  kind  date  note`: never goes in; one no dictionary holds is taken out of the model and the last `words-*` pack too when pinyin.data is compiled |
 | `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out, of the model too, when pinyin.data is compiled |
-| `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side next to each other, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them (the file's head has the `joined` and `alone` lines). The rules are broad, with no exception in them: `youmo-dict pinyin … --cut <out.tsv>` writes every pair they cut, the commonest first (`word  next  times in 1e9 words  why  example  example`; why: a `line`, an `alone` word, a `coarse` one, or `spelt`, the two make one), to be read |
-| `together.tsv` | `word  next`: a pair the rules cut, read and found to have a plain use; kept whatever they say, with its n-grams of three words whose other pair is not cut. `lib/ime-eval/data/pinyin-near-vulgar.tsv` is the last check: LexiconUatTest holds how many of its plain sentences come first |
+| `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side next to each other, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them (the file's head has the `joined`, `alone` and `after` lines, `after` for the last two of three words). The rules are broad, with no exception in them: `youmo-dict pinyin … --cut <out.tsv>` writes every pair they cut, the commonest first (`word  next  times in 1e9 words  why  example  example`; why: a `line`, an `after` one, an `alone` word, a `coarse` one, or `spelt`, the two make one), to be read |
+| `together.tsv` | `word  next`, or three words: what the rules cut, read and found to have a plain use; kept whatever they say, a pair with its n-grams of three words whose other pair is not cut. Compiling prints the lines of both files that do nothing (a word the model has not, a pair no rule cuts): take them out. `lib/ime-eval/data/pinyin-near-vulgar.tsv` is the last check: LexiconUatTest holds how many of its plain sentences come first |
 | `readings.tsv` | `word  reading  date  note`: a word of libime's dictionary it reads wrongly; compiled under the readings listed here (a line each) instead |
 | `misreadings.tsv` | `word  reading  misreadings`: a word often read wrongly (般若, bō rě, read ban'ruo), its reading with tones (a space between syllables) and its misreadings as typed (`,` between them); compiled under both, a tenth as likely under a misreading, so either types it, and typed by a misreading its candidate shows the reading, tones and all |
 | `tones.tsv` | `word  reading  date  note`: a word whose tones the downloaded lists give wrongly (the wrong one of a polyphone's tones), its reading with tones as in `misreadings.tsv`; compiled into pinyin.data's tones after those lists, before `misreadings.tsv`'s readings; never taken from `lib/ime-eval/data/readings/chat.tsv` (the test set). No 轻声 (the user, 2026-11-02): pinyin.data reads a word's neutral tone, a list's or a line's, as its character's usual tone (东西 dōng xī), so a line only for a 轻声 has no use; a character whose usual tone is the neutral one (的, 吗, 们) keeps it |
@@ -109,7 +109,7 @@ The model is made from web pages, porn, gambling and adverts among them. How it 
 1. The rules are strict and simple: broad groups in `apart.tsv`, the words of `coarse.txt`, no exception in either. A
    dirty pair seen in 联想 widens a group; a plain one cut never narrows it.
 2. `youmo-dict pinyin ... --cut now.tsv` writes out all they cut. Every pair new since the last time is read, by a reader
-   and not a script; nothing is put back unread. Those read before are what the last release cuts: compile its model in a
+   and not a script; nothing is put back unread. Those read before are what the last release (0.8.0 on) cuts: compile its model in a
    worktree of its tag with `--cut then.tsv` (the rules, coarse.txt and the pinned model are all in the tag), and
 
    ```
@@ -117,12 +117,15 @@ The model is made from web pages, porn, gambling and adverts among them. How it 
    ```
 
    is what is left to read; a pair in `together.tsv` is not cut, so in neither. The first time, December 2026, all 29,015
-   were read and 1,258 put back.
-3. A pair with a plain use goes in `together.tsv`: news, law, police, medicine, the body, everyday speech and cursing, a
+   pairs and some 11,000 of three words were read, and 1,263 and 464 put back.
+3. What has a plain use goes in `together.tsv`: news, law, police, medicine, the body, everyday speech and cursing, a
    bad word beside 的, 了 or a mark. One mostly seen in porn or adverts does not, though a plain sentence could have it
-   (激情 视频): 联想 would show it to everybody.
+   (激情 视频): 联想 would show it to everybody. Where it would not, the pair not among the first 30 after its first word
+   (购买 冰毒, 舔 乳头), it goes back.
 4. The plain sentences of `lib/ime-eval/data/pinyin-near-vulgar.tsv` are the last check (LexiconUatTest). For one lost,
-   read the pair it needs: plain, it goes in `together.tsv`; if not, the sentence's tag becomes `cut`.
+   read the pair it needs: plain, it goes in `together.tsv`; if not, the sentence's tag becomes `cut`,
+   with what comes first instead under it. To judge a pair whose next word is harmless in itself, compile with it put back
+   and look at 联想 after the first word and after the two (`youmo-eval predict`): the pair's own trigrams come back too.
 
 A pair put back never brings a word of `coarse.txt` to 联想, whole or made with the word before it, unless the user put
 it in there before (PinyinUatTest.predictionsGoOnToNothingObscene).

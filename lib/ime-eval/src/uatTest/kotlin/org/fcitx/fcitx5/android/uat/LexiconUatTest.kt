@@ -45,12 +45,14 @@ class LexiconUatTest {
     }
 
     // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
-    // fewer come first than before there were such cuts (229 and 233), but for the sentences of a pair read and left cut (`cut`)
+    // fewer come first than before there were such cuts (241 and 244), but for the sentences of a pair read and left cut (`cut`)
     @Test
     fun whatIsSaidNearTheVulgarWordsComesFirstAsBefore() {
-        val said = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-            .filter { it[2] == "plain" }
-        for ((level, atLeast) in listOf(ModelLevel.LOW to 231, ModelLevel.HIGH to 235)) with(EngineReplay()) {
+        val (said, cut) = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+            .partition { it[2] == "plain" }
+        // a tag changed or an easy sentence added is seen here
+        assertEquals(297 to 25, said.size to cut.size)
+        for ((level, atLeast) in listOf(ModelLevel.LOW to 243, ModelLevel.HIGH to 246)) with(EngineReplay()) {
             engines.settings = engines.settings.copy(modelLevel = level)
             // what came first instead
             val lost = said.map { (keys, text, _) -> text to typed(keys).firstOrNull() }.filter { (text, first) -> text != first }

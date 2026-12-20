@@ -271,6 +271,10 @@ fn pinyin_data(o: &Options) -> Result<()> {
         Some((text, path)) => apart::Apart::of(&text, path, factory::coarse_list())?,
         None => apart::Apart::default(),
     };
+    ensure!(
+        o.values.contains_key("--apart") || ["--together", "--cut"].iter().all(|f| !o.values.contains_key(*f)),
+        "--together and --cut are for --apart"
+    );
     if let Some((text, path)) = o.text("--together")? {
         apart.keep(&text, path)?;
     }
@@ -287,6 +291,10 @@ fn pinyin_data(o: &Options) -> Result<()> {
     })?;
     println!("{}", counts(&read_all));
     model.weigh_backoffs();
+    let idle = apart.idle(|w| model.id(w).is_some());
+    if !idle.is_empty() {
+        println!("lines of --apart and --together that do nothing: {}", idle.join(", "));
+    }
     if o.values.contains_key("--cut") {
         let prob = |word: &str, after: Option<&str>| match after {
             Some(prev) => model.prob_after(model.id(prev)?, model.id(word)?),

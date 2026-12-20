@@ -544,6 +544,15 @@ class PinyinUatTest {
             assertTrue("after $word: $candidates", (candidates - word).none { it in obscene || it in coarse || word + it in coarse })
             assertTrue("after $word: $candidates", next in candidates)
         }
+        // whose it is, then what novels write next
+        val organs = setOf("阴道", "阴道口", "阴茎", "龟头", "阴唇", "阴户", "乳房", "乳头", "丝袜", "内裤", "骚")
+        for ((keys, word) in listOf("gugu" to "姑姑", "biaojie" to "表姐", "saozi" to "嫂子", "gonggong" to "公公")) with(EngineReplay()) {
+            type(keys)
+            pick(word)
+            type("de")
+            pick("的")
+            assertTrue("after ${word}的: $candidates", candidates.isNotEmpty() && candidates.none { it in obscene || it in coarse || it in organs })
+        }
     }
 
     @Test

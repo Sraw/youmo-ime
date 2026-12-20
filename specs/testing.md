@@ -230,7 +230,7 @@ one), `pinyin-context`, `pinyin-slips`, `pinyin-mixed`, `shuangpin-xiaohe`, `pin
 the words `lexicon/apart.tsv` parts: `LexiconUatTest` holds how many come first at low and high), `predict/`,
 `english.txt`. A case on the real data never names a first candidate that leads by a hair: the data keeps each score in
 8 bits, so compiling it anew may swap two that are 0.01 apart (after 他, `dl` has 的脸 at −3.8495 and 得了 at −3.8549;
-the cleaned data rounds them to −3.8648 and −3.8613, and as one of a segmentation's words is kept, 的脸 is then not listed
+the next compile may round them the other way round, and as one of a segmentation's words is kept, 的脸 is then not listed
 for the large model to pick). It asks for the same first as before it learned instead (PY-54). Other commands: `predict` (联想), `english`, `learn` (what learning brings back and
 costs, learning through the learning record as the app does, `EvalUser`; rows typed once, again and
 twice; `--user-counts none|multi|full` and `--short-guard off` change a channel of what is learned in
