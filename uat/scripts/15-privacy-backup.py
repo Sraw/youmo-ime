@@ -122,7 +122,7 @@ def pr109(d):
     time.sleep(1.0)
 
     def into(name, hint):
-        d.tap(d.wait(lambda s: s.find(rid=name), what=f"「{hint}」框").find(rid=name).c, 1.2)
+        d.tap(d.wait(lambda s: s.find(rid=name), what=f"「{hint}」框").c, 1.2)
         d._keys = None
 
     def typed():
