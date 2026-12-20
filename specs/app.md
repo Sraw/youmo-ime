@@ -387,7 +387,11 @@ the globe would go under the finger (`InputMethodMenu.toward`). Where the globe 
 (`RustQuickSwitch`, KeyPolicyDoor op 29): pressed after 1.5 s it goes back to the one used before (Alt+Tab), within
 it on down the list from where it began, past the one gone back to till round at the start, the changes the
 presses made told late not taken for other switches (`Burst.pending`); told every change by `HostEvent.InputMethodChanged` (a password field's English as the field's own, `field_put`: not counted, nor when the host tells it again under the next field's flags as the field is left), the one before kept in
-`last_other_input_method` (local, not backed up). iOS and HarmonyOS reach the same through typist's
+`last_other_input_method` (local, not backed up). A password field has one of its own (`forPassword`, `FcitxInputMethodService.quickSwitch`),
+its way back the method other fields are on, kept nowhere; there `service.switchable` adds English to the enabled list for
+🌐, the menu, the picker and the hardware keys, whose own memory is not told either. The choice goes on through a restart of
+the same field (`PasswordField.goesOn`) and a screen made anew within 2 s of a configuration change (`passwordKept`):
+`CapabilityFlag.SameField` with the flags (host.md). iOS and HarmonyOS reach the same through typist's
 `InputMethods::switch_quick`. 滑选 (`KeyCommand.SwipeSelect`) reached there takes the touch
 instead: its sideways steps (`SwipeSteps`, the same counting and the same 10 dp threshold the
 backspace's selection gets from `KeyGestureRecognizer`) go to `CommonKeyActionListener`'s

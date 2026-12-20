@@ -33,6 +33,29 @@ class PrivacyUatTest {
     }
 
     @Test
+    @Uat("PR-108")
+    fun chineseTypedInAPasswordIsNotLearned() = with(HostReplay()) {
+        type("wangxiaoming")
+        expectFirst("王小明")
+        val before = engines.userWords().map { it.text }
+        repeat(2) {
+            focus("", EngineReplay.Field.PASSWORD)
+            assertEquals(InputMethodCatalog.ENGLISH, im)
+            ime(InputMethodCatalog.PINYIN)
+            type("wangxiaoming")
+            pick("汪")
+            pick("小明")
+            expectText("汪小明")
+            assertTrue("predictions $candidates", candidates.isEmpty())
+        }
+        focus("", EngineReplay.Field.TEXT)
+        assertEquals(InputMethodCatalog.PINYIN, im)
+        type("wangxiaoming")
+        expectFirst("王小明")
+        assertEquals(before, engines.userWords().map { it.text })
+    }
+
+    @Test
     @Uat("PR-17a")
     fun notUsingHabitsTheBaseDictionaryStillTypes() = with(EngineReplay()) {
         // dict-words.txt merged into the base, as the app compiles its merged file

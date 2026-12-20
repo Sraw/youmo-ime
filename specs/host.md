@@ -84,7 +84,8 @@ with an `InputState` (`active`, `localIm`). `ShareInputState=All`, fcitx's defau
 
 - a change to one context's state is every context's (`propagateProperty`); a new context starts from an
   existing one's (`inputcontextmanager.cpp:159-185`). So every app is on the same input method;
-- `inputMethod(ic)` (`fcitx/instance.cpp:1735-1768`): `keyboard-us` in a password or disabled field;
+- `inputMethod(ic)` (`fcitx/instance.cpp:1735-1768`): `keyboard-us` in a password or disabled field (a password
+  may have one chosen in it, below);
   otherwise the local input method or the group's default when active, the group's first when not;
 - `setCapabilities` on a focused context that crosses the password/disabled line switches the old input
   method out and the new one in (`:725-764`): the engine commits what was typed, and leaving the field
@@ -94,6 +95,12 @@ with an `InputState` (`active`, `localIm`). `ShareInputState=All`, fcitx's defau
   changed is reported to `onSwitch(ic, reason, old, new)`, the reason `SwitchReason` in the app's
   `SwitchInputMethodEvent.Reason` order; the host deactivates the old engine and activates the new one
   (`instance.cpp:1178-1188`), and leaves temp modes (`KeyPipeline.switchedInputMethod`).
+
+A password field (`chooses_in_password`: PASSWORD, not a PIN's NUMBER, not DISABLE) opens in `keyboard-us`; `toggle`,
+`enumerate` and `setCurrentInputMethod` there, local or not, choose over the group's list and English
+(`password_methods`) into the context's `password_im` alone: no state, default or profile touched. Told capabilities
+without `Capability::SAME_FIELD` are another field's and drop it; the platform adds the bit only where it knows the
+field goes on. A password's PREEDIT is masked, so no code ever goes into it as composing text.
 
 `ImGroup` is fcitx's group: the default is never the first while there is a second
 (`inputmethodgroup.cpp:93-114`). `ImGroup.firstRun(name, pinyin, available)` is a new install: fcitx's

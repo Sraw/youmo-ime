@@ -273,7 +273,24 @@ def hk24(d):
     t = d.field_text(s) or ""
     check(len(t) == 6, f"框里「{t}」")
     check(not fcands(s) and not fpre(s), f"有候选窗：`{fpre(s)}` {fcands(s)[:3]}")
-    return f"框里 {len(t)} 个字符（「{t}」），没有候选窗"
+    combo(d, "CTRL", "SPACE", after=0.8)
+    typ(d, "ni")
+    c = fcands(d.screen())
+    check(c and c[0] == "你", f"Ctrl+空格 后打 ni，候选窗 {c[:3]}")
+    key(d, "SPACE")
+    combo(d, "CTRL", "SPACE", after=0.8)
+    typ(d, "d")
+    for _ in range(6):
+        t = d.field_text(d.screen()) or ""
+        if len(t) >= 8:
+            break
+        time.sleep(0.4)
+    check(t == "abc123你d", f"框里「{t}」")
+    d.open_page("text")
+    typ(d, "ni")
+    c2 = fcands(d.screen())
+    check(c2 and c2[0] == "你", f"「普通文本」框打 ni，候选窗 {c2[:3]}")
+    return f"框里「{t}」；Ctrl+空格 后候选窗 {c[:2]}，普通框仍是拼音"
 
 
 case("HK-33", base="B0-实体", needs="manual:要一个输入框在屏幕最顶上的应用（候选窗贴屏幕顶）；测试页的框不够高，手动跑")(lambda d: None)
