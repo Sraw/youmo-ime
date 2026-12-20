@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
+import org.fcitx.fcitx5.android.utils.KeyboardPages
 import org.fcitx.fcitx5.android.utils.toast
 import splitties.dimensions.dp
 import splitties.resources.styledDrawable
@@ -59,12 +60,15 @@ object InputMethodPickerDialog {
                 AppUtil.launchMainToInputMethodList(context)
             }
             .setPositiveButton(R.string.system_input_method_settings) { _, _ ->
-                // some ROMs and work profiles have no such page: a throw here would take the keyboard down
-                try {
-                    InputMethodUtil.startSettingsActivity(context)
-                } catch (e: ActivityNotFoundException) {
-                    Timber.w(e, "no system input method settings")
-                    context.toast(R.string.system_input_method_settings_missing)
+                KeyboardPages.open(own = false) {
+                    // some ROMs and work profiles have no such page: a throw here would take the keyboard down
+                    try {
+                        InputMethodUtil.startSettingsActivity(context)
+                    } catch (e: ActivityNotFoundException) {
+                        Timber.w(e, "no system input method settings")
+                        KeyboardPages.over()
+                        context.toast(R.string.system_input_method_settings_missing)
+                    }
                 }
             }
             .create()

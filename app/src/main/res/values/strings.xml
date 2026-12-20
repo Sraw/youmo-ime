@@ -1854,6 +1854,9 @@
     <string name="pack_text_needed_update">The text pack needs updating to v%1$d</string>
     <string name="pack_text_needed_app">The text pack v%1$d is for a newer app: update Youmo IME</string>
     <string name="pack_text_damaged">The text pack is damaged: import it again</string>
+    <string name="page_not_opened">The system did not let this page open: allow Youmo IME to open pages from the background in the system settings, or tap its icon on the home screen</string>
+    <string name="page_not_opened_pop_up">The system did not let this page open: allow Youmo IME to show pop-up windows while running in the background in the system settings, or tap its icon on the home screen</string>
+    <string name="page_not_opened_locked">This page opens once the phone is unlocked</string>
     <string name="pack_gate_hint">Tap here to open Resource packs</string>
     <string name="pack_gate_switch">Switch keyboard</string>
     <string name="pack_text_needed_short">The text pack is needed: Settings → Resource packs</string>
