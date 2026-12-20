@@ -314,70 +314,416 @@ e	key	70	5	70	0	-1
 = 0
 > page -1
 > im engine-pinyin
+e	imchanged	engine-pinyin
+e	switch	Other	keyboard-us
+e	panel	@-1	拼:0@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 ? empty
 = 1
 > im engine-shuangpin
 > key 65363 0
 e	key	65363	0	0	0	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
 = 0
 > type sng
-e	key	115	0	115	0	-1
-e	key	110	0	110	0	-1
-e	key	103	0	103	0	-1
-= 0
+e	panel	s:0@1	@-1	@-1	0	1
+e	candidates	41	0	0	0
+c		于		
+c		亃		
+c		予		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+c		亢		
+c		丙		
+c		亄		
+c		一		
+c		亣		
+c		亏		
+e	panel	s n:0@3	@-1	@-1	0	1
+e	candidates	47	0	0	0
+c		予乭		
+c		二乴		
+c		于乴		
+c		亅乴		
+c		丅乴		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+c		亢		
+e	panel	s n g:0@5	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃		
+c		于买乃		
+c		亅买乃		
+c		丅买乃		
+c		亟买乃		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+= 1
 > type zio
-e	key	122	0	122	0	-1
-e	key	105	0	105	0	-1
-e	key	111	0	111	0	-1
-= 0
+e	panel	s n g z:0@7	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃仇		
+c		于买乃仇		
+c		亅买乃仇		
+c		丅买乃仇		
+c		亟买乃仇		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+e	panel	s n g zi:0@8	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃𠜎		
+c		于买乃𠜎		
+c		亅买乃𠜎		
+c		丅买乃𠜎		
+c		亟买乃𠜎		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+e	panel	s n g zi o:0@10	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃𠜎乵		
+c		于买乃𠜎乵		
+c		亅买乃𠜎乵		
+c		丅买乃𠜎乵		
+c		亟买乃𠜎乵		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+= 1
 > type e
-e	key	101	0	101	0	-1
-= 0
+e	panel	s n g zi :0;le:512@11	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃𠜎世		
+c		于买乃𠜎世		
+c		亅买乃𠜎世		
+c		丅买乃𠜎世		
+c		亟买乃𠜎世		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+= 1
 > type gv
-e	key	103	0	103	0	-1
-e	key	118	0	118	0	-1
-= 0
+e	panel	s n g zi :0;le:512; g:0@13	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃𠜎世乂		
+c		二买乃𠜎世乀		
+c		于买乃𠜎世乂		
+c		亅买乃𠜎世乂		
+c		丅买乃𠜎世乂		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+e	panel	s n g zi :0;le:512; g v:0@15	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二买乃𠜎世乀v		
+c		于买乃𠜎世乀v		
+c		亅买乃𠜎世乀v		
+c		二买乃𠜎世丿v		
+c		丅买乃𠜎世乀v		
+c		予乭		
+c		些买		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+= 1
 > key 70 5
-e	key	70	5	70	0	-1
-= 0
+e	persist	conf	conf/chttrans.conf
+e	tip	Switch to Traditional Chinese: Traditional Chinese is enabled.
+e	panel	s n g zi :0;le:512; g v:0@15	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二買乃𠜎世乀v		
+c		於買乃𠜎世乀v		
+c		亅買乃𠜎世乀v		
+c		二買乃𠜎世丿v		
+c		丅買乃𠜎世乀v		
+c		予乭		
+c		些買		
+c		於		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亞		
+c		五		
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-active	Traditional Chinese	1
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
 > type h
-e	key	104	0	104	0	-1
-= 0
+e	panel	s n g zi :0;le:512; g v h:0@17	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二買乃𠜎世乀v義		
+c		於買乃𠜎世乀v義		
+c		亅買乃𠜎世乀v義		
+c		二買乃𠜎世丿v義		
+c		丅買乃𠜎世乀v義		
+c		予乭		
+c		些買		
+c		於		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亞		
+c		五		
+= 1
 > cursor 1
+e	panel	s n g zi :0;le:512; g v h:0@1	@-1	@-1	0	1
+e	candidates	48	0	0	0
+c		二買乃𠜎世乀v義		
+c		於買乃𠜎世乀v義		
+c		亅買乃𠜎世乀v義		
+c		二買乃𠜎世丿v義		
+c		丅買乃𠜎世乀v義		
+c		予乭		
+c		些買		
+c		於		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亞		
+c		五		
 > type d
-e	key	100	0	100	0	-1
-= 0
+e	panel	s d n g zi :0;le:512; g v h:0@3	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二豐買乃𠜎世乀v義		
+c		於豐買乃𠜎世乀v義		
+c		亅豐買乃𠜎世乀v義		
+c		二豐買乃𠜎世丿v義		
+c		丅豐買乃𠜎世乀v義		
+c		於		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亞		
+c		五		
+c		亢		
+c		丙		
+= 1
 > key 70 5
-e	key	70	5	70	0	-1
-= 0
+e	persist	conf	conf/chttrans.conf
+e	tip	Switch to Simplified Chinese: Simplified Chinese is enabled.
+e	panel	s d n g zi :0;le:512; g v h:0@3	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二丰买乃𠜎世乀v义		
+c		于丰买乃𠜎世乀v义		
+c		亅丰买乃𠜎世乀v义		
+c		二丰买乃𠜎世丿v义		
+c		丅丰买乃𠜎世乀v义		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+c		亢		
+c		丙		
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
+= 1
 > type w
-e	key	119	0	119	0	-1
-= 0
+e	panel	s d w n g zi :0;le:512; g v h:0@5	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二丰亭买乃𠜎世乀v义		
+c		二丰京买乃𠜎世乀v义		
+c		于丰亭买乃𠜎世乀v义		
+c		亅丰亭买乃𠜎世乀v义		
+c		二丰亭买乃𠜎世丿v义		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+c		亢		
+c		丙		
+= 1
 > type dd
-e	key	100	0	100	0	-1
-e	key	100	0	100	0	-1
-= 0
+e	panel	s d w d n g zi :0;le:512; g v h:0@7	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二丰亭丰买乃𠜎世乀v义		
+c		二丰京丰买乃𠜎世乀v义		
+c		二丰亭丰买乃𠜎世丿v义		
+c		二丰京丰买乃𠜎世丿v义		
+c		二丰亭临买乃𠜎世乀v义		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+c		亢		
+c		丙		
+e	panel	s d w d d n g zi :0;le:512; g v h:0@9	@-1	@-1	0	1
+e	candidates	46	0	0	0
+c		二丰亭丰丰买乃𠜎世乀v义		
+c		二丰京丰丰买乃𠜎世乀v义		
+c		二丰亭丰丰买乃𠜎世丿v义		
+c		二丰京丰丰买乃𠜎世丿v义		
+c		二丰亭临丰买乃𠜎世乀v义		
+c		于		
+c		亃		
+c		二		
+c		丅		
+c		亅		
+c		亟		
+c		些		
+c		亚		
+c		五		
+c		亢		
+c		丙		
+= 1
 > select 3
-= 0
+e	commit	二丰京丰丰买乃𠜎世丿v义	-1
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+= 1
 > key 65293 0
 e	key	65293	0	13	0	-1
 = 0
 > type iod
-e	key	105	0	105	0	-1
-e	key	111	0	111	0	-1
-e	key	100	0	100	0	-1
-= 0
+e	panel	i:0@1	@-1	@-1	0	1
+e	candidates	1	0	0	0
+c		i		
+e	panel	i o:0@3	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i乵		
+c		i乸		
+c		i乷		
+c		i乹		
+c		i乶		
+e	panel	i o d:0@5	@-1	@-1	0	1
+e	candidates	5	0	0	0
+c		i乵丯		
+c		i乵丰		
+c		i乵丫		
+c		i乵临		
+c		i乵丵		
+= 1
 > focusoutin
-e	imchanged	keyboard-us
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	engine-pinyin
 e	astyped	
-e	status	keyboard-us	0	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > type h
-e	key	104	0	104	0	-1
-= 0
+e	panel	h:0@1	@-1	@-1	0	1
+e	candidates	6	0	0	0
+c		义		
+c		之		
+c		乇		
+c		与		
+c		么		
+c		乊		
+= 1
 > focusoutin
-e	imchanged	keyboard-us
+e	panel	@-1	@-1	@-1	0	0
+e	candidates	0	0	0	0
+e	imchanged	engine-pinyin
 e	astyped	
-e	status	keyboard-us	0	
+e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
+s	3	chttrans	fcitx-chttrans-inactive	Simplified Chinese	0
+s	1	punctuation	fcitx-punc-active	Full width punctuation	1
+s	2	fullwidth	fcitx-fullwidth-inactive	Half width Character	0
 > caps 2
 e	imchanged	engine-pinyin
 e	status	engine-pinyin	0	!=！ "=“ #=# $=$ %=% '=‘ (=（ )=） ,=， .=。 :=： ;=； <=《 >=》 ?=？ [=【 \\=、 ]=】 ^=…… _=—— `=` {={ }=} ~=～
