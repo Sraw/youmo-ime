@@ -4,12 +4,17 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.app.AlertDialog
 import android.app.KeyguardManager
 import android.content.ActivityNotFoundException
+import android.content.DialogInterface
 import android.content.Intent
 import android.os.PowerManager
+import android.os.TransactionTooLargeException
 import android.view.View
 import android.widget.TextView
+import androidx.lifecycle.lifecycleScope
+import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -17,12 +22,14 @@ import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.PackGateView
 import org.fcitx.fcitx5.android.input.PageOpening
+import org.fcitx.fcitx5.android.input.dialog.InputMethodPickerDialog
 import org.fcitx.fcitx5.android.ui.main.ClipboardEditActivity
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.KeyboardPages
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Before
 import org.junit.Test
@@ -34,6 +41,7 @@ import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowBuild
+import org.robolectric.shadows.ShadowDialog
 
 /** Pages opened from the keyboard. Robolectric starts no activity by itself: not built here, the system refused it. */
 @RunWith(RobolectricTestRunner::class)
@@ -68,8 +76,7 @@ class PageNotOpenedUatTest {
 
     private fun opened(): Intent? = shadowOf(app).nextStartedActivity
 
-    private fun pastTheWait(own: Boolean = true) =
-        h.advance((if (own) PageOpening.OWN_MS else PageOpening.OTHER_MS) + 100)
+    private fun pastTheWait() = h.advance(PageOpening.COMES_UP_MS + 100)
 
     private fun said() = h.noticeTexts().filter { it.isNotEmpty() }
 
@@ -127,42 +134,132 @@ class PageNotOpenedUatTest {
 
     @Test
     @Uat("LC-52")
-    fun anErrorIsSaidAtOnceAndOnce() {
-        KeyboardPages.open { throw ActivityNotFoundException() }
-        h.idle()
-        assertEquals(listOf(s(R.string.page_not_opened)), said())
-        h.after(7000)
-        assertNull(h.notice())
-    }
-
-    @Test
-    @Uat("LC-52")
-    fun anotherAppsPageIsToldByTheKeyboardGoing() {
-        KeyboardPages.open(own = false) {}
-        pastTheWait()
-        assertNull("its process may have to start", h.notice())
+    fun theKeyboardPutAwayEndsTheWait() {
+        AppUtil.launchMain(h.service)
         h.service.onWindowHidden()
         h.service.onWindowShown()
-        pastTheWait(own = false)
+        pastTheWait()
         assertNull(h.notice())
-        KeyboardPages.open(own = false) {}
-        pastTheWait(own = false)
-        assertEquals(listOf(s(R.string.page_not_opened)), said())
+    }
+
+    // each of the app's pages the keyboard opens, by the call its button makes
+    @Test
+    @Uat("LC-52")
+    fun everyPageOfTheAppsIsWaitedFor() {
+        val pages = mapOf<String, () -> Unit>(
+            "home" to { AppUtil.launchMain(h.service) },
+            "packs" to { AppUtil.launchMainToPacks(h.service) },
+            "keys" to { AppUtil.launchMainToKeyboard(h.service) },
+            "toolbar" to { AppUtil.launchMainToToolbar(h.service) },
+            "input methods" to { AppUtil.launchMainToInputMethodList(h.service) },
+            "scroll list" to { AppUtil.launchMainToScrollList(h.service, "nine") },
+            "themes" to { AppUtil.launchMainToThemeList(h.service) },
+            "input method" to { AppUtil.launchMainToInputMethodConfig(h.service, "pinyin", "拼音") },
+            "phrase" to { AppUtil.launchQuickPhraseEditor(h.service, content = "你好") },
+            "clip" to { AppUtil.launchClipboardEdit(h.service, 1) },
+        )
+        for ((page, open) in pages) {
+            open()
+            assertNotNull(page, opened())
+            assertNull("$page: not before its time", h.notice())
+            pastTheWait()
+            assertEquals(page, listOf(s(R.string.page_not_opened)), said())
+            h.after(7000)
+            assertNull("$page: gone by itself", h.notice())
+        }
     }
 
     @Test
     @Uat("LC-52")
-    fun withTheScreenOffNothingIsSaidAndLockedSaysWhen() {
-        val power = shadowOf(app.getSystemService(PowerManager::class.java))
-        power.turnScreenOn(false)
+    fun lockedNoPageIsOpenedAndItSaysWhen() {
+        shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
+        panel(R.string.theme)
+        assertNull("nothing comes up behind the lock", opened())
+        assertEquals(listOf(s(R.string.page_not_opened_locked)), said())
+    }
+
+    private fun clipMenu(item: Int) {
+        h.copied("公园")
+        h.clipboard("公园")
+        h.entry("公园")!!.performLongClick()
+        h.idle()
+        h.menuPick(s(item))
+        h.idle()
+    }
+
+    // its sheet may leave the keyboard up, so not coming is not told
+    @Test
+    @Uat("LC-52")
+    fun theShareSheetIsNotWaitedFor() {
+        clipMenu(R.string.share)
+        assertEquals(Intent.ACTION_CHOOSER, opened()?.action)
+        h.advance(10_000)
+        assertNull(h.notice())
+    }
+
+    @Test
+    @Uat("LC-52")
+    fun lockedTheShareSheetIsNotOpenedEither() {
+        shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
+        clipMenu(R.string.share)
+        assertNull(opened())
+        assertEquals(listOf(s(R.string.page_not_opened_locked)), said())
+    }
+
+    private fun picked(button: Int) {
+        h.service.lifecycleScope.launch {
+            h.service.showDialog(InputMethodPickerDialog.build(h.api, h.service, h.inputView.context))
+        }
+        h.idle()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(button).performClick()
+        h.idle()
+    }
+
+    @Test
+    @Uat("LC-52")
+    fun thePickersInputMethodsPageIsWaitedFor() {
+        picked(DialogInterface.BUTTON_NEUTRAL)
+        assertNotNull(opened())
+        pastTheWait()
+        assertEquals(listOf(s(R.string.page_not_opened)), said())
+    }
+
+    // a phone without the system's page
+    @Test
+    @Uat("LC-52")
+    fun thePickersMissingSystemPageIsSaidInItsOwnWordsOnce() {
+        shadowOf(app).checkActivities(true)
+        picked(DialogInterface.BUTTON_POSITIVE)
+        assertEquals(listOf(s(R.string.system_input_method_settings_missing)), said())
+        h.advance(10_000)
+        assertNull(h.notice())
+    }
+
+    @Test
+    @Uat("LC-52")
+    fun anErrorIsSaidAtOnceInItsOwnWords() {
+        val errors = mapOf(
+            SecurityException() to R.string.page_not_opened,
+            ActivityNotFoundException() to R.string.page_missing,
+            RuntimeException("Failure from system", TransactionTooLargeException()) to R.string.page_text_too_long,
+            IllegalStateException() to R.string.page_failed,
+        )
+        for ((error, words) in errors) {
+            KeyboardPages.open { throw error }
+            h.idle()
+            assertEquals("$error", listOf(s(words)), said())
+            h.after(7000)
+            assertNull("$error: once", h.notice())
+        }
+    }
+
+    @Test
+    @Uat("LC-52")
+    fun withTheScreenOffNothingIsSaid() {
         AppUtil.launchMain(h.service)
+        shadowOf(app.getSystemService(PowerManager::class.java)).turnScreenOn(false)
         pastTheWait()
         assertNull(h.notice())
-        power.turnScreenOn(true)
-        shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
-        AppUtil.launchMain(h.service)
-        pastTheWait()
-        assertEquals(listOf(s(R.string.page_not_opened_locked)), said())
     }
 
     @Test

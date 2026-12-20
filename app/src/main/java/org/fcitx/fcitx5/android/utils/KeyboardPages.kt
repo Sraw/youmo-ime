@@ -7,39 +7,58 @@ package org.fcitx.fcitx5.android.utils
 import android.app.Activity
 import android.app.Application
 import android.app.KeyguardManager
+import android.content.ActivityNotFoundException
 import android.os.Build
 import android.os.Bundle
 import android.os.Handler
 import android.os.Looper
 import android.os.PowerManager
 import android.os.SystemClock
+import android.os.TransactionTooLargeException
+import androidx.annotation.StringRes
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.input.PageOpening
-import org.fcitx.fcitx5.android.input.PageOpening.Outcome
+import org.fcitx.fcitx5.android.input.PageOpening.Look
 import timber.log.Timber
 
-/** Pages opened from the keyboard: one the system keeps from coming up is said above the keys. Main thread. */
+/** Pages opened from the keyboard: one that does not come up is said above the keys. Main thread. */
 object KeyboardPages : Application.ActivityLifecycleCallbacks {
 
     // two lines to read through
-    private const val NOTICE_MS = 6000L
+    private const val BLOCKED_MS = 6000L
 
     private val opening = PageOpening()
     private val main = Handler(Looper.getMainLooper())
-    private val look = Runnable {
-        told(opening.looked(SystemClock.uptimeMillis(), appContext.getSystemService(PowerManager::class.java).isInteractive, locked()))
+    private val look: Runnable = Runnable {
+        val seen = opening.looked(SystemClock.uptimeMillis(), appContext.getSystemService(PowerManager::class.java).isInteractive, locked())
+        if (seen == Look.NOT_OPENED) sayBlocked("dropped with no error")
+        lookWhenDue()
     }
 
-    /** [own]: a page of this app, whose coming up is seen; another app's is told by the keyboard going. */
-    fun open(own: Boolean = true, start: () -> Unit) {
-        opening.asked(SystemClock.uptimeMillis(), own)
-        lookWhenDue()
+    /**
+     * [own]: a page of this app, waited for. Another app's is not: nothing tells an input method that it came up, as a share
+     * sheet may leave the keyboard where it is. [missing]: what is said where the phone has no such page.
+     */
+    fun open(own: Boolean = true, @StringRes missing: Int = R.string.page_missing, start: () -> Unit) {
+        // it would come up behind the lock, and put away the field an app shows over it
+        if (locked()) return say(R.string.page_not_opened_locked, "the phone locked")
         try {
             start()
         } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-            Timber.w(e, "page refused")
-            told(opening.failed(locked()))
+            Timber.w(e, "page")
+            over()
+            val why = e.javaClass.simpleName
+            return when {
+                e is SecurityException -> sayBlocked(why)
+                e is ActivityNotFoundException -> say(missing, why)
+                e.cause is TransactionTooLargeException -> say(R.string.page_text_too_long, why)
+                else -> say(R.string.page_failed, why)
+            }
+        }
+        if (own) {
+            opening.asked(SystemClock.uptimeMillis())
+            lookWhenDue()
         }
     }
 
@@ -54,15 +73,12 @@ object KeyboardPages : Application.ActivityLifecycleCallbacks {
         opening.dueAt?.let { main.postAtTime(look, it) }
     }
 
-    private fun told(outcome: Outcome) {
-        lookWhenDue()
-        val id = when (outcome) {
-            Outcome.NONE, Outcome.WAIT -> return
-            Outcome.LOCKED -> R.string.page_not_opened_locked
-            Outcome.REFUSED -> if (PageOpening.hasPopUpPermission(Build.MANUFACTURER)) R.string.page_not_opened_pop_up else R.string.page_not_opened
-        }
-        Timber.i("page not opened: $outcome")
-        EngineNotices.failedIfShown(id, NOTICE_MS)
+    private fun sayBlocked(why: String) =
+        say(if (PageOpening.hasPopUpPermission(Build.MANUFACTURER)) R.string.page_not_opened_pop_up else R.string.page_not_opened, why, BLOCKED_MS)
+
+    private fun say(@StringRes words: Int, why: String, ms: Long? = null) {
+        Timber.i("page not opened: $why, ${Build.MANUFACTURER}")
+        EngineNotices.failedIfShown(words, ms)
     }
 
     private fun locked() = appContext.getSystemService(KeyguardManager::class.java).isKeyguardLocked

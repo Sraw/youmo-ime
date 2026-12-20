@@ -4,10 +4,9 @@
  */
 package org.fcitx.fcitx5.android.input
 
+import org.fcitx.fcitx5.android.input.PageOpening.Companion.COMES_UP_MS
 import org.fcitx.fcitx5.android.input.PageOpening.Companion.LATE_MS
-import org.fcitx.fcitx5.android.input.PageOpening.Companion.OTHER_MS
-import org.fcitx.fcitx5.android.input.PageOpening.Companion.OWN_MS
-import org.fcitx.fcitx5.android.input.PageOpening.Outcome
+import org.fcitx.fcitx5.android.input.PageOpening.Look
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -21,83 +20,65 @@ class PageOpeningTest {
     private fun look(now: Long, screenOn: Boolean = true, locked: Boolean = false) = opening.looked(now, screenOn, locked)
 
     @Test
-    fun aPageThatNeverCameIsRefusedOnce() {
-        opening.asked(T, own = true)
-        assertEquals(T + OWN_MS, opening.dueAt)
-        assertEquals(Outcome.WAIT, look(T + OWN_MS - 1))
-        assertEquals(Outcome.REFUSED, look(T + OWN_MS))
+    fun aPageThatNeverCameIsToldOnce() {
+        opening.asked(T)
+        assertEquals(T + COMES_UP_MS, opening.dueAt)
+        assertEquals(Look.WAIT, look(T + COMES_UP_MS - 1))
+        assertEquals(Look.NOT_OPENED, look(T + COMES_UP_MS))
         assertNull(opening.dueAt)
-        assertEquals(Outcome.NONE, look(T + OWN_MS + 1))
+        assertEquals(Look.NONE, look(T + COMES_UP_MS + 1))
     }
 
     @Test
     fun aPageThatCameOrAKeyboardThatWentIsNothing() {
-        opening.asked(T, own = true)
+        opening.asked(T)
         opening.over()
         assertNull(opening.dueAt)
-        assertEquals(Outcome.NONE, look(T + OWN_MS))
-    }
-
-    @Test
-    fun anotherAppsPageHasLongerToStart() {
-        opening.asked(T, own = false)
-        assertEquals(Outcome.WAIT, look(T + OWN_MS))
-        assertEquals(Outcome.REFUSED, look(T + OTHER_MS))
+        assertEquals(Look.NONE, look(T + COMES_UP_MS))
     }
 
     @Test
     fun askedAgainTheEarlierLookStands() {
-        opening.asked(T, own = true)
-        opening.asked(T + 1000, own = true)
-        assertEquals(T + OWN_MS, opening.dueAt)
-        assertEquals(Outcome.REFUSED, look(T + OWN_MS))
-        opening.asked(T, own = false)
-        opening.asked(T + 1000, own = true)
-        assertEquals(T + 1000 + OWN_MS, opening.dueAt)
+        opening.asked(T)
+        opening.asked(T + 1000)
+        assertEquals(T + COMES_UP_MS, opening.dueAt)
+        assertEquals(Look.NOT_OPENED, look(T + COMES_UP_MS))
     }
 
     @Test
-    fun askedAgainAfterANoticeIsSaidAgain() {
+    fun askedAgainAfterANoticeIsToldAgain() {
         repeat(2) {
-            opening.asked(T, own = true)
-            assertEquals(Outcome.REFUSED, look(T + OWN_MS))
+            opening.asked(T)
+            assertEquals(Look.NOT_OPENED, look(T + COMES_UP_MS))
         }
     }
 
     @Test
-    fun withTheScreenOffNothingIsSaidAndLockedSaysSo() {
-        opening.asked(T, own = true)
-        assertEquals(Outcome.NONE, look(T + OWN_MS, screenOn = false, locked = true))
-        opening.asked(T, own = true)
-        assertEquals(Outcome.LOCKED, look(T + OWN_MS, locked = true))
+    fun withTheScreenOffOrLockedMeanwhileNothingIsTold() {
+        opening.asked(T)
+        assertEquals(Look.NONE, look(T + COMES_UP_MS, screenOn = false))
+        opening.asked(T)
+        assertEquals(Look.NONE, look(T + COMES_UP_MS, locked = true))
         assertNull(opening.dueAt)
     }
 
     @Test
     fun aPhoneTooBusyToLookInTimeIsGivenOneMoreWait() {
-        opening.asked(T, own = true)
-        val late = T + OWN_MS + LATE_MS + 1
-        assertEquals(Outcome.WAIT, look(late))
-        assertEquals(late + OWN_MS, opening.dueAt)
-        assertEquals("once only", Outcome.REFUSED, look(late + OWN_MS + LATE_MS + 1))
-        opening.asked(T, own = true)
-        assertEquals("the next page anew", Outcome.WAIT, look(late))
+        opening.asked(T)
+        val late = T + COMES_UP_MS + LATE_MS + 1
+        assertEquals(Look.WAIT, look(late))
+        assertEquals(late + COMES_UP_MS, opening.dueAt)
+        assertEquals("once only", Look.NOT_OPENED, look(late + COMES_UP_MS + LATE_MS + 1))
+        opening.asked(T)
+        assertEquals("the next page anew", Look.WAIT, look(late))
         opening.over()
-        assertEquals(Outcome.NONE, look(late + OWN_MS))
-    }
-
-    @Test
-    fun anErrorIsRefusedAtOnceAndWaitedForNoMore() {
-        opening.asked(T, own = true)
-        assertEquals(Outcome.REFUSED, opening.failed(locked = false))
-        assertNull(opening.dueAt)
-        assertEquals(Outcome.LOCKED, opening.failed(locked = true))
+        assertEquals(Look.NONE, look(late + COMES_UP_MS))
     }
 
     @Test
     fun thePermissionIsNamedWhereThePhonesSettingsHaveIt() {
         listOf("Xiaomi", "vivo", "OPPO").forEach { assertTrue(it, PageOpening.hasPopUpPermission(it)) }
-        listOf("Google", "samsung", "HUAWEI", "unknown", "").forEach { assertFalse(it, PageOpening.hasPopUpPermission(it)) }
+        listOf("Google", "samsung", "HUAWEI", "OnePlus", "unknown", "").forEach { assertFalse(it, PageOpening.hasPopUpPermission(it)) }
     }
 
     private companion object {
