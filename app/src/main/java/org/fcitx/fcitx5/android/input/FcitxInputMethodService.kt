@@ -200,6 +200,25 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     @Volatile
     private var passwordSwitch: InputMethodQuickSwitch? = null
 
+    // a password field's, its English or one chosen there, is that field's alone: the ways back stay other fields'
+    private fun tellSwitches(im: String) {
+        if (!capabilityFlags.has(CapabilityFlag.Password)) {
+            hardwareKeyboard.inputMethodChanged(im)
+            quickSwitch.changed(im)
+            return
+        }
+        hardwareKeyboard.fieldStarted()
+        InputMethodQuickSwitch.shared.fieldPut(im)
+        passwordSwitch?.changed(im)
+    }
+
+    /** [flags] with whether the password field goes on in them, and the field's own [passwordSwitch] made or let go. */
+    private fun passwordStarts(flags: CapabilityFlags, goesOn: Boolean): CapabilityFlags {
+        if (goesOn && flags.choosesInPassword) return CapabilityFlags(flags.flags + CapabilityFlag.SameField)
+        passwordSwitch = if (flags.choosesInPassword) InputMethodQuickSwitch.shared.forPassword() else null
+        return flags
+    }
+
     /** What the field can switch to: the enabled ones, and in a password the English it opens in though not enabled. */
     fun switchable(enabled: Array<InputMethodEntry>): Array<InputMethodEntry> =
         if (passwordSwitch == null || enabled.any { it.uniqueName == InputMethodCatalog.ENGLISH }) enabled
@@ -771,15 +790,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             is HostEvent.InputMethodChanged -> {
                 val im = event.im
-                // a password field's, its English or one chosen there, is that field's alone: the ways back stay other fields'
-                if (capabilityFlags.has(CapabilityFlag.Password)) {
-                    hardwareKeyboard.fieldStarted()
-                    InputMethodQuickSwitch.shared.fieldPut(im)
-                    passwordSwitch?.changed(im)
-                } else {
-                    hardwareKeyboard.inputMethodChanged(im)
-                    quickSwitch.changed(im)
-                }
+                tellSwitches(im)
                 // the new session knows nothing of the field: told after fcitx's reset of it (Policy.inputMethodChanged). Not when
                 // the same one is refocused (screen turn)
                 if (fieldPolicy.inputMethodChanged(im)) {
@@ -1553,8 +1564,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         editingSession.inlineCompletion = traits.isUri || traits.isEmail
         syncCodePlace()
         capabilityFlags = flags
-        if (!flags.choosesInPassword) passwordSwitch = null
-        else if (!passwordGoesOn) passwordSwitch = InputMethodQuickSwitch.shared.forPassword()
+        val told = passwordStarts(flags, passwordGoesOn)
         editingSession.pairs.forget()
         editingSession.arrows.forget()
         contextReads.forget()
@@ -1581,7 +1591,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             // EditorInfo can be different in onStartInput and onStartInputView,
             // especially in browsers
-            setCapFlags(if (passwordGoesOn) CapabilityFlags(flags.flags + CapabilityFlag.SameField) else flags)
+            setCapFlags(told)
             // for hardware keyboard, focus to allow switching input methods before onStartInputView
             if (!isNullType) {
                 focus(true)
