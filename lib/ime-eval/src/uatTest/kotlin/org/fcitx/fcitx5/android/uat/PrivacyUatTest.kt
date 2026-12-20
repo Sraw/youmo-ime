@@ -56,6 +56,34 @@ class PrivacyUatTest {
     }
 
     @Test
+    @Uat("PR-108")
+    fun aWordMadeInAPasswordIsNotLearnedByTablesAndStrokes() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
+        val before = engines.userWords().map { it.text }
+        repeat(3) {
+            focus("", EngineReplay.Field.PASSWORD)
+            ime(InputMethodCatalog.WUBI)
+            type("gggg xa ,")
+            expectText("王红，")
+        }
+        fun split() {
+            ime(InputMethodCatalog.STROKE)
+            strokes("szhh'hhsh")
+            pick("日王")
+            expectText("日王")
+        }
+        focus("", EngineReplay.Field.PASSWORD)
+        split()
+        focus("", EngineReplay.Field.TEXT)
+        assertEquals(InputMethodCatalog.WUBI, im)
+        type("ggxa")
+        assertFalse("$candidates", "王红" in candidates)
+        assertEquals(before, engines.userWords().map { it.text })
+        focus("")
+        split()
+        assertTrue("learned where learning is on", "日王" in engines.userWords().map { it.text })
+    }
+
+    @Test
     @Uat("PR-17a")
     fun notUsingHabitsTheBaseDictionaryStillTypes() = with(EngineReplay()) {
         // dict-words.txt merged into the base, as the app compiles its merged file
