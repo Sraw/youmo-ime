@@ -56,6 +56,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
 import org.fcitx.fcitx5.android.input.wm.InputWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.utils.AppUtil
+import org.fcitx.fcitx5.android.utils.KeyboardPages
 import org.fcitx.fcitx5.android.utils.item
 import org.fcitx.fcitx5.android.utils.styledColorOrDefault
 import org.mechdancer.dependency.manager.must
@@ -171,7 +172,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
                 val chooser = Intent.createChooser(target, null).apply {
                     addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
                 }
-                service.startActivity(chooser)
+                KeyboardPages.open(own = false) { service.startActivity(chooser) }
             }
 
             override fun onDelete(id: Int) {

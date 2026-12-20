@@ -6,6 +6,7 @@ import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
+import { Want } from '@kit.AbilityKit';
 
 // 连按两下空格打出 「。」
 const FULL_STOP: Map<string, preferences.ValueType> = new Map<string, preferences.ValueType>([['double_space', 'FullStop']]);
@@ -290,6 +291,38 @@ export default function typingHarnessTest() {
         expect(back.startsWith('你|')).assertTrue();
         expect(first).assertEqual('你');
         expect(undone).assertEqual('ni| hao');
+      }));
+    // @Uat("LC-53")
+    it('aPageTheSystemRefusesIsSaidAboveTheKeys', 0, async () =>
+      harnessCase('TypingHarness/aPageTheSystemRefusesIsSaidAboveTheKeys', async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const pages: string[] = [];
+        let refused = true;
+        Typing.pageStarter = async (want: Want) => {
+          pages.push(`${want.parameters?.['page']}`);
+          if (refused) {
+            throw new Error('refused');
+          }
+        };
+        Typing.openApp('themes');
+        await h.until(() => Typing.shown.said !== '', 1000);
+        const said = Typing.shown.said;
+        const undoable = Typing.shown.undoable;
+        h.clock.advance(60000);
+        const later = Typing.shown.said;
+        refused = false;
+        Typing.openApp('themes');
+        await new Promise<void>((done: () => void) => {
+          setTimeout(done, 100);
+        });
+        const opened = Typing.shown.said;
+        Typing.pageStarter = undefined;
+        h.close();
+        expect(pages.join()).assertEqual('themes,themes');
+        expect(said).assertEqual('页面没有打开，可以从桌面点幽默输入法的图标');
+        expect(undoable).assertFalse();
+        expect(later).assertEqual('');
+        expect(opened).assertEqual('');
       }));
   });
 }

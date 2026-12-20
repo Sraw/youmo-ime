@@ -38,6 +38,7 @@ import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.ui.guide.IntroPages
 import org.fcitx.fcitx5.android.ui.main.LogActivity
 import org.fcitx.fcitx5.android.utils.AppUtil
+import org.fcitx.fcitx5.android.utils.KeyboardPages
 import org.fcitx.fcitx5.android.utils.Locales
 import org.fcitx.fcitx5.android.utils.setupForest
 import org.fcitx.fcitx5.android.utils.startActivity
@@ -50,6 +51,10 @@ import kotlin.system.exitProcess
 class FcitxApplication : Application() {
 
     val coroutineScope = MainScope() + CoroutineName("FcitxApplication")
+
+    init {
+        registerActivityLifecycleCallbacks(KeyboardPages)
+    }
 
     // waiting for the host on the main thread could ANR: goAsync and work on IO
     private fun BroadcastReceiver.offMain(block: () -> Unit) {

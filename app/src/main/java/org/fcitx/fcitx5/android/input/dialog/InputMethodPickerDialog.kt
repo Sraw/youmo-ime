@@ -5,7 +5,6 @@
 package org.fcitx.fcitx5.android.input.dialog
 
 import android.app.AlertDialog
-import android.content.ActivityNotFoundException
 import android.content.Context
 import android.view.ViewGroup
 import androidx.lifecycle.lifecycleScope
@@ -15,7 +14,7 @@ import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.input.FcitxInputMethodService
 import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.utils.InputMethodUtil
-import org.fcitx.fcitx5.android.utils.toast
+import org.fcitx.fcitx5.android.utils.KeyboardPages
 import splitties.dimensions.dp
 import splitties.resources.styledDrawable
 import splitties.views.dsl.core.matchParent
@@ -23,7 +22,6 @@ import splitties.views.dsl.core.wrapContent
 import splitties.views.dsl.recyclerview.recyclerView
 import splitties.views.recyclerview.verticalLayoutManager
 import splitties.views.topPadding
-import timber.log.Timber
 
 object InputMethodPickerDialog {
     suspend fun build(
@@ -59,12 +57,9 @@ object InputMethodPickerDialog {
                 AppUtil.launchMainToInputMethodList(context)
             }
             .setPositiveButton(R.string.system_input_method_settings) { _, _ ->
-                // some ROMs and work profiles have no such page: a throw here would take the keyboard down
-                try {
+                // some ROMs and work profiles have no such page
+                KeyboardPages.open(own = false, missing = R.string.system_input_method_settings_missing) {
                     InputMethodUtil.startSettingsActivity(context)
-                } catch (e: ActivityNotFoundException) {
-                    Timber.w(e, "no system input method settings")
-                    context.toast(R.string.system_input_method_settings_missing)
                 }
             }
             .create()

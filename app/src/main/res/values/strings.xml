@@ -1854,6 +1854,12 @@
     <string name="pack_text_needed_update">The text pack needs updating to v%1$d</string>
     <string name="pack_text_needed_app">The text pack v%1$d is for a newer app: update Youmo IME</string>
     <string name="pack_text_damaged">The text pack is damaged: import it again</string>
+    <string name="page_not_opened">The page did not open; the system may have blocked it. You can open Youmo IME from its icon</string>
+    <string name="page_not_opened_pop_up">The page did not open; the system may have blocked it. Open Youmo IME from its icon, or allow it background pop-ups in the system settings</string>
+    <string name="page_not_opened_locked">Pages open once the phone is unlocked</string>
+    <string name="page_missing">This phone has no such page</string>
+    <string name="page_text_too_long">Too much text to open the page with</string>
+    <string name="page_failed">The page could not be opened</string>
     <string name="pack_gate_hint">Tap here to open Resource packs</string>
     <string name="pack_gate_switch">Switch keyboard</string>
     <string name="pack_text_needed_short">The text pack is needed: Settings → Resource packs</string>

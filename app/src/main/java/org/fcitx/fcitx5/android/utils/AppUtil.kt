@@ -17,13 +17,13 @@ import kotlin.system.exitProcess
 
 object AppUtil {
 
-    fun launchMain(context: Context) {
+    fun launchMain(context: Context) = KeyboardPages.open {
         context.startActivity<MainActivity> {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK or Intent.FLAG_ACTIVITY_EXCLUDE_FROM_RECENTS)
         }
     }
 
-    private fun launchMainToDest(context: Context, route: SettingsRoute, packGate: Boolean = false) {
+    private fun launchMainToDest(context: Context, route: SettingsRoute, packGate: Boolean = false) = KeyboardPages.open {
         context.startActivity<MainActivity> {
             action = Intent.ACTION_RUN
             putExtra(MainActivity.EXTRA_SETTINGS_ROUTE, route)
@@ -91,7 +91,7 @@ object AppUtil {
         return true
     }
 
-    fun launchClipboardEdit(context: Context, id: Int) {
+    fun launchClipboardEdit(context: Context, id: Int) = KeyboardPages.open {
         context.startActivity<ClipboardEditActivity> {
             addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
             putExtra(ClipboardEditActivity.ENTRY_ID, id)
