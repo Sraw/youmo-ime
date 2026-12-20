@@ -1870,7 +1870,8 @@ struct KeyboardPage {
   private gapTouched(side: number, e: TouchEvent): HitTestMode {
     const face = this.columnFace(side);
     const at = this.columnAt(side);
-    const t = e.touches.length > 0 ? e.touches[0] : undefined;
+    // the finger that came down, not another held on a key
+    const t: TouchObject | undefined = e.changedTouches[0] ?? e.touches[0];
     return face !== undefined && at !== undefined && t !== undefined && inGap(t.y, at.top, face.top, face.bottom - face.top) ?
       HitTestMode.Block : HitTestMode.Default;
   }
