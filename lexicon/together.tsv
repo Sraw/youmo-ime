@@ -1,0 +1,3 @@
+# Pairs the rules of apart.tsv cut, read one by one and found to have a plain use: kept in the model whatever the rules
+# say, with their n-grams of three words (where the other pair of those is not cut). A pair a line, in the order typed:
+# word	next word

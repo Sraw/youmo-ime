@@ -41,7 +41,7 @@ const MANY: usize = usize::MAX;
 
 const COMMANDS: [Command; 15] = [
     Command {
-        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv>] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
+        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
 the text's words corrected by lexicon/'s lists; the tones of Unihan's readings (likeliest list first), of
 phrase-pinyin-data's words and tones.tsv's",
@@ -267,19 +267,33 @@ fn pinyin_data(o: &Options) -> Result<()> {
     let rejected = o.text("--reject")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
     let texts = texts.into_iter().map(|path| Ok((read(path)?, path))).collect::<Result<Vec<_>>>()?;
     let gone = lists::gone(&removed, rejected, texts.iter().map(|t| t.0.as_str()));
-    let apart = match o.text("--apart")? {
-        Some((text, path)) => Some(apart::Apart::of(&text, path, factory::coarse_list())?),
-        None => None,
+    let mut apart = match o.text("--apart")? {
+        Some((text, path)) => apart::Apart::of(&text, path, factory::coarse_list())?,
+        None => apart::Apart::default(),
     };
+    if let Some((text, path)) = o.text("--together")? {
+        apart.keep(&text, path)?;
+    }
+    let mut cut = apart::CutList::default();
     let read_all = ngram::read_arpa(&read(lm)?, lm, |words, prob, backoff| {
-        if words.iter().any(|w| gone.contains(*w)) || apart.as_ref().is_some_and(|a| a.leaves_out(words)) {
-            model.leave_out(words, prob);
-            return Ok(());
+        let turned_down = words.iter().any(|w| gone.contains(*w));
+        if let Some(why) = apart.cut(words).filter(|_| !turned_down) {
+            cut.add(words, why, prob);
+        } else if !turned_down {
+            return model.ngram(words, prob, backoff);
         }
-        model.ngram(words, prob, backoff)
+        model.leave_out(words, prob);
+        Ok(())
     })?;
     println!("{}", counts(&read_all));
     model.weigh_backoffs();
+    if o.values.contains_key("--cut") {
+        let prob = |word: &str, after: Option<&str>| match after {
+            Some(prev) => model.prob_after(model.id(prev)?, model.id(word)?),
+            None => model.id(word).map(|w| model.prob(w)),
+        };
+        std::fs::write(o.path("--cut"), cut.text(&apart, prob))?;
+    }
     println!("left out of the {}", counts(&model.left_out));
 
     let misread = o.text("--misreadings")?.map_or(Ok(Vec::new()), |(t, path)| lists::misreadings(&t, path))?;

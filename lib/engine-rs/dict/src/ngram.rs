@@ -226,6 +226,12 @@ impl Ngrams {
         self.uni[word as usize].0
     }
 
+    /// The probability of [word] after [prev], where the model has the two; once [weigh_backoffs](Self::weigh_backoffs)
+    /// has them in order.
+    pub fn prob_after(&self, prev: i32, word: i32) -> Option<f32> {
+        self.bi.binary_search_by_key(&(prev, word), |b| (b.0, b.1)).ok().map(|at| self.bi[at].2)
+    }
+
     /// How many words have a unigram.
     pub fn size(&self) -> usize {
         self.uni.len()

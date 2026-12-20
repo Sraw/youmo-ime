@@ -520,9 +520,10 @@ class PinyinUatTest {
     @Test
     @Uat("PY-37")
     fun predictionsGoOnToNothingObscene() {
-        val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪")
+        val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪", "激情", "偷拍")
         val everyday = listOf(
             "cao" to "艹" to null, "sao" to "骚" to "操作", "oumei" to "欧美" to "时尚", "chengren" to "成人" to "教育", "yazhou" to "亚洲" to "第一",
+            "guochan" to "国产" to "手机",
         )
         for ((typed, next) in everyday) with(EngineReplay()) {
             val (keys, word) = typed

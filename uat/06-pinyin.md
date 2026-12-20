@@ -396,7 +396,7 @@
 
 ### PY-37 [P1] 粗俗词默认不在第一页、不在联想
 - **前提**：B0。
-- **操作**：点 c a o，看候选第一页；清掉，再依次打 `caobi`、`caomeinv`、`saobi`、`dajiba`、`luoliao`；再打 `wocao`、`caomei`、`ticao`、`caoxin`、`ribi`。最后开着联想依次上屏「艹」「骚」「欧美」「成人」「亚洲」，每次看联想。
+- **操作**：点 c a o，看候选第一页；清掉，再依次打 `caobi`、`caomeinv`、`saobi`、`dajiba`、`luoliao`；再打 `wocao`、`caomei`、`ticao`、`caoxin`、`ribi`。最后开着联想依次上屏「艹」「骚」「欧美」「成人」「亚洲」「国产」，每次看联想。
 - **预期**：第一页都没有粗俗词，换了同音字的写法也没有（它们在后面的页里）；`wocao` 起的五个第一个候选照旧是「卧槽」「草莓」「体操」「操心」「日币」。联想里没有色情的词：「艹」后面没有联想，「欧美」后面是「时尚」「风格」这类，「成人」后面有「教育」「高考」。
 - **JVM**：`PinyinUatTest.vulgarWordsAreNotOnTheFirstPage`、`PinyinUatTest.predictionsGoOnToNothingObscene`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 

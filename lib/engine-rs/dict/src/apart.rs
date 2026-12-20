@@ -8,15 +8,19 @@ use std::collections::{HashMap, HashSet};
 use youmo_engine::user::source_text::{is_blank, trim};
 
 /// `lexicon/apart.tsv` over the coarse words (`coarse.txt`): an n-gram of two or more is left out when a coarse word is
-/// in it or its words put together make one, or when two next to each other are of either side of a line. Left out, its words back
+/// in it or its words put together make one, or when two next to each other are of either side of a line; not for a pair
+/// `lexicon/together.tsv` keeps ([keep](Self::keep)). Left out, its words back
 /// off to what each is alone. Whatever holds an n-gram left out is left out too, so no trigram loses its context.
 #[derive(Default)]
 pub struct Apart {
     coarse: HashSet<String>,
+    // those of them only `alone` says
+    alone: HashSet<String>,
     // what a coarse word of several words may start with
     starts: HashSet<String>,
     // each word's lines: those it is on the left of, those it is on the right of
-    sides: HashMap<String, (u64, u64)>,
+    sides: HashMap<String, (u128, u128)>,
+    kept: HashSet<(String, String)>,
 }
 
 impl Apart {
@@ -39,11 +43,15 @@ impl Apart {
             if let Some(alone) = line.strip_prefix("alone ") {
                 for word in alone.split_whitespace() {
                     ensure!(out.coarse.insert(word.into()), "{word} is in coarse.txt, or alone twice");
+                    out.alone.insert(word.into());
                 }
                 return Ok(());
             }
             let sides = line.split_once(" + ");
-            ensure!(sides.is_some() && line_of < 64, "expected \"a b + c d\", alone or joined words, 64 lines at most");
+            ensure!(
+                sides.is_some() && line_of < 128,
+                "expected \"a b + c d\", alone or joined words, 128 lines at most"
+            );
             let (left, right) = sides.unwrap_or_default();
             for word in left.split_whitespace() {
                 out.sides.entry(word.into()).or_default().0 |= 1 << line_of;
@@ -60,31 +68,119 @@ impl Apart {
         Ok(out)
     }
 
-    /// Whether the n-gram of [words] is left out.
-    pub fn leaves_out(&self, words: &[&str]) -> bool {
-        words.len() > 1 && (self.is_coarse(words) || self.is_apart(words))
-    }
-
-    fn is_coarse(&self, words: &[&str]) -> bool {
-        words.iter().any(|w| self.coarse.contains(*w))
-            || (0..words.len() - 1).any(|from| {
-                self.starts.contains(words[from])
-                    && (from + 2..=words.len()).any(|to| self.coarse.contains(&words[from..to].concat()))
-            })
-    }
-
-    fn is_apart(&self, words: &[&str]) -> bool {
-        let sides = |word: &str| self.sides.get(word).copied().unwrap_or_default();
-        words.windows(2).any(|pair| {
-            let (a, b) = (sides(pair[0]), sides(pair[1]));
-            a.0 & b.1 != 0 || a.1 & b.0 != 0
+    /// [text] is `together.tsv`'s: `a<TAB>b` a line, kept whatever the rules say.
+    pub fn keep(&mut self, text: &str, source: &str) -> Result<()> {
+        each_line(text, source, |line, _| {
+            if is_blank(line) || line.starts_with('#') {
+                return Ok(());
+            }
+            let pair = line.split_once('\t').map(|(a, b)| (trim(a), trim(b)));
+            let Some((a, b)) = pair.filter(|(a, b)| !a.is_empty() && !b.is_empty() && !b.contains('\t')) else {
+                return Err("expected word<TAB>next word".into());
+            };
+            ensure!(self.kept.insert((a.into(), b.into())), "{a} {b} twice");
+            Ok(())
         })
+    }
+
+    /// Why the n-gram of [words] is left out, if it is.
+    pub fn cut(&self, words: &[&str]) -> Option<Cut> {
+        let pair = words.windows(2).find_map(|pair| self.cut_pair(pair[0], pair[1]));
+        pair.or_else(|| (words.len() == 3 && self.coarse.contains(&words.concat())).then_some(Cut::Spelt))
+    }
+
+    fn cut_pair(&self, a: &str, b: &str) -> Option<Cut> {
+        if self.kept.contains(&(a.to_string(), b.to_string())) {
+            return None;
+        }
+        if self.coarse.contains(a) || self.coarse.contains(b) {
+            return Some(if self.alone.contains(a) || self.alone.contains(b) { Cut::Alone } else { Cut::Coarse });
+        }
+        if self.starts.contains(a) && self.coarse.contains(&[a, b].concat()) {
+            return Some(Cut::Spelt);
+        }
+        let (a, b) = (self.sides.get(a)?, self.sides.get(b)?);
+        let lines = a.0 & b.1 | a.1 & b.0;
+        (lines != 0).then_some(Cut::Line)
+    }
+}
+
+/// Why an n-gram is left out: by a line, for a word alone by `alone` or by `coarse.txt`, or as its words make one of those.
+#[derive(Clone, Copy, Debug, PartialEq, Eq)]
+pub enum Cut {
+    Line,
+    Alone,
+    Coarse,
+    Spelt,
+}
+
+impl Cut {
+    fn name(self) -> &'static str {
+        match self {
+            Cut::Line => "line",
+            Cut::Alone => "alone",
+            Cut::Coarse => "coarse",
+            Cut::Spelt => "spelt",
+        }
+    }
+}
+
+/// What was cut, to be read: the pairs, each with the likeliest n-grams of three it took along.
+#[derive(Default)]
+pub struct CutList {
+    pairs: Vec<([String; 2], Cut, f32)>,
+    triples: Vec<([String; 3], Cut, f32)>,
+}
+
+impl CutList {
+    pub fn add(&mut self, words: &[&str], why: Cut, prob: f32) {
+        match words.iter().map(|w| w.to_string()).collect::<Vec<_>>().try_into() {
+            Ok(pair) => self.pairs.push((pair, why, prob)),
+            Err(words) => self.triples.extend(<[String; 3]>::try_from(words).ok().map(|t| (t, why, prob))),
+        }
+    }
+
+    /// A line a pair, the commonest first: `a b times-in-1e9-words why example example`; then those of three words no pair
+    /// of which is cut, all three in the first field. [prob] is the model's of a word, or of a word after another.
+    pub fn text(&self, apart: &Apart, prob: impl Fn(&str, Option<&str>) -> Option<f32>) -> String {
+        let pairs: HashMap<(&str, &str), f32> =
+            self.pairs.iter().map(|([a, b], _, p)| ((a.as_str(), b.as_str()), *p)).collect();
+        let joint = |a: &str, b: &str| {
+            let after = pairs.get(&(a, b)).copied().or_else(|| prob(b, Some(a)));
+            prob(a, None).zip(after).map_or(f32::NEG_INFINITY, |(a, b)| a + b)
+        };
+        let mut examples: HashMap<(&str, &str), Vec<(f32, String)>> = HashMap::new();
+        let mut lines: Vec<(f32, String, Cut, Vec<String>)> = Vec::new();
+        for ([a, b, c], why, p) in &self.triples {
+            let at = joint(a, b) + p;
+            let mut alone = true;
+            for (x, y) in [(a, b), (b, c)] {
+                if apart.cut_pair(x, y).is_some() {
+                    alone = false;
+                    examples.entry((x, y)).or_default().push((at, format!("{a} {b} {c}")));
+                }
+            }
+            if alone {
+                lines.push((at, format!("{a} {b} {c}\t"), *why, Vec::new()));
+            }
+        }
+        for ([a, b], why, _) in &self.pairs {
+            let mut of = examples.remove(&(a.as_str(), b.as_str())).unwrap_or_default();
+            of.sort_by(|x, y| y.0.total_cmp(&x.0).then_with(|| x.1.cmp(&y.1)));
+            lines.push((joint(a, b), format!("{a}\t{b}"), *why, of.into_iter().take(2).map(|e| e.1).collect()));
+        }
+        lines.sort_by(|x, y| y.0.total_cmp(&x.0).then_with(|| x.1.cmp(&y.1)));
+        let times = |p: f32| 10f64.powf(p as f64 + 9.0);
+        let line = |(p, words, why, of): &(f32, String, Cut, Vec<String>)| {
+            format!("{words}\t{:.1}\t{}\t{}\n", times(*p), why.name(), of.join("\t"))
+        };
+        lines.iter().map(line).collect()
     }
 }
 
 #[cfg(test)]
 mod tests {
-    use super::Apart;
+    use super::{Apart, Cut, CutList};
 
     fn apart(text: &str) -> Apart {
         let coarse = ["艹", "操你", "操你妈", "骚货", "强奸"].map(String::from);
@@ -102,11 +198,11 @@ mod tests {
             &["操", "你"],
             &["欧美", "色图"],
         ] {
-            assert!(a.leaves_out(gone), "{gone:?}");
+            assert!(a.cut(gone).is_some(), "{gone:?}");
         }
         for stays in [&["艹"][..], &["操", "作"], &["体", "操", "的"], &["你", "操", "心"], &["涉嫌", "强奸"]]
         {
-            assert!(!a.leaves_out(stays), "{stays:?}");
+            assert!(a.cut(stays).is_none(), "{stays:?}");
         }
     }
 
@@ -115,11 +211,11 @@ mod tests {
         let a = apart("# a comment\n成人 性爱 + 电影 影院\n欧美 日韩 + 日韩 欧美\n");
         for gone in [&["成人", "电影"][..], &["影院", "成人"], &["看", "成人", "电影"], &["欧美", "日韩"]]
         {
-            assert!(a.leaves_out(gone), "{gone:?}");
+            assert!(a.cut(gone).is_some(), "{gone:?}");
         }
         for stays in [&["成人", "教育"][..], &["成人", "性爱"], &["成人", "的", "电影"], &["欧美", "风格"]]
         {
-            assert!(!a.leaves_out(stays), "{stays:?}");
+            assert!(a.cut(stays).is_none(), "{stays:?}");
         }
     }
 
@@ -129,5 +225,46 @@ mod tests {
         assert!(wrong("成人 电影").starts_with("apart.tsv:1: expected"));
         assert_eq!(wrong("joined 做爱"), "apart.tsv:1: 做爱 is not in coarse.txt, or joined twice");
         assert_eq!(wrong("alone 艹"), "apart.tsv:1: 艹 is in coarse.txt, or alone twice");
+    }
+
+    #[test]
+    fn a_pair_kept_together_stays_whatever_the_rules_say_and_its_three_with_it() {
+        let mut a = apart("成人 + 电影 在线\nalone 色图\n");
+        a.keep("# read\n成人\t电影\n欧美\t色图\n", "together.tsv").unwrap();
+        for stays in [&["成人", "电影"][..], &["看", "成人", "电影"], &["成人", "电影", "分级"], &["欧美", "色图"]]
+        {
+            assert_eq!(a.cut(stays), None, "{stays:?}");
+        }
+        // the other way round, and beside another pair cut, not
+        assert_eq!(a.cut(&["电影", "成人"]), Some(Cut::Line));
+        assert_eq!(a.cut(&["在线", "成人", "电影"]), Some(Cut::Line));
+        assert_eq!(a.cut(&["欧美", "色图", "的"]), Some(Cut::Alone));
+        for wrong in ["成人 电影", "成人\t", "成人\t电影\t片", "成人\t电影\n"] {
+            assert!(a.keep(wrong, "together.tsv").unwrap_err().0.starts_with("together.tsv:1: "), "{wrong}");
+        }
+    }
+
+    #[test]
+    fn what_is_cut_is_listed_the_commonest_first_with_its_likeliest_three() {
+        let a = Apart::of("成人 + 电影\n", "apart.tsv", &["操你妈".to_string()]).unwrap();
+        let mut cut = CutList::default();
+        for (words, p) in [
+            (&["电影", "成人"][..], -3.0),
+            (&["成人", "电影"], -1.0),
+            (&["成人", "电影", "网"], -2.0),
+            (&["看", "成人", "电影"], -0.5),
+            (&["成人", "电影", "的"], -1.0),
+            (&["操", "你", "妈"], -1.0),
+        ] {
+            cut.add(words, a.cut(words).unwrap(), p);
+        }
+        // each word one in a thousand, and any word after another one in a hundred
+        let text = cut.text(&a, |_, after| Some(if after.is_some() { -2.0 } else { -3.0 }));
+        assert_eq!(
+            text,
+            "成人\t电影\t100000.0\tline\t成人 电影 的\t看 成人 电影\n\
+             操 你 妈\t\t1000.0\tspelt\t\n\
+             电影\t成人\t1000.0\tline\t\n"
+        );
     }
 }

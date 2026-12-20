@@ -95,9 +95,9 @@ GitHub release of this repository, and pinned in `EngineDataPlugin` by tag and S
 | Traditional-to-simplified character tables: OpenCC's `TSCharacters.txt`, `STCharacters.txt` (Apache-2.0), verbatim from tag [ver.1.2.0](https://github.com/BYVoid/OpenCC/tree/ver.1.2.0/data/dictionary) (SHA-256 `ad870b4f…`, `9cedfb8b…`), the version fcitx's chttrans has | checked in | copied | `app/src/main/assets/learn/`, read by `Simplifier` for the learning record (the text before the cursor read simplified) |
 
 Downloads go to `.gradle/engine-downloads` at the root (survives `clean`). The build also applies
-`lexicon/remove.tsv`, `reject.tsv`, `apart.tsv`, `readings.tsv`, `misreadings.tsv`, `tones.tsv`, `latin.words` and
-`emoji.tsv` when compiling. The first three clean the model as released: n-grams (unigrams too) of a word in remove.tsv,
-or in reject.tsv and in no dictionary, go, and so do those `apart.tsv` parts; the backoff of each context that lost one
+`lexicon/remove.tsv`, `reject.tsv`, `apart.tsv`, `together.tsv`, `readings.tsv`, `misreadings.tsv`, `tones.tsv`, `latin.words` and
+`emoji.tsv` when compiling. The first four clean the model as released: n-grams (unigrams too) of a word in remove.tsv,
+or in reject.tsv and in no dictionary, go, and so do those `apart.tsv` parts, but for the pairs `together.tsv` keeps; the backoff of each context that lost one
 is weighed anew, so what may follow it still adds up to one. The code tables take their words from that pinyin.data.
 
 To ship new data: run the job, check its `report.txt` against the last release's numbers, publish the
@@ -186,7 +186,7 @@ APK and the text pack follow the rule above. It is disclosed on the licences pag
 ### `lexicon/`
 
 The curated decisions: `add.tsv` (new words with readings), `reject.tsv` (never again),
-`remove.tsv` (libime words that should not be there), `apart.tsv` (words the model is not to join), `readings.tsv` (libime words read wrongly),
+`remove.tsv` (libime words that should not be there), `apart.tsv` (words the model is not to join), `together.tsv` (pairs of those read and kept), `readings.tsv` (libime words read wrongly),
 `misreadings.tsv`, `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words`. See `lexicon/README.md` for how a candidate is judged and how a
 batch is curated. A word in either list is never put before a curator again.
 
