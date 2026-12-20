@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { gapItem } from '../main/ets/ime/ColumnGap';
+import { gapItem, inGap } from '../main/ets/ime/ColumnGap';
 
 // a list 10 px above its face 200 px tall, 4 items of 50 px to a face
 const LIST_TOP = 0;
@@ -17,6 +17,8 @@ export default function columnGapTest() {
           LIST_TOP, FACE_TOP, 150, 12, 3],
         ['the bottom gap scrolled to item 3: item 6, the last in sight, not item 7', FACE_TOP + TALL + 5, LIST_TOP,
           FACE_TOP, 150, 12, 6],
+        ['the top gap, at rest a pixel short of item 3: still item 3', 2, LIST_TOP, FACE_TOP, 149.3, 12, 3],
+        ['the bottom gap, at rest a pixel past item 3: still item 6', FACE_TOP + TALL + 5, LIST_TOP, FACE_TOP, 150.7, 12, 6],
         ['the blank face under two items in a face of four: none', FACE_TOP + 120, LIST_TOP, FACE_TOP, 0, 2, -1],
         ['the gap below a short column: none', FACE_TOP + TALL + 5, LIST_TOP, FACE_TOP, 0, 2, -1],
         ['an empty column: none', FACE_TOP + 5, LIST_TOP, FACE_TOP, 0, 0, -1],
@@ -29,6 +31,14 @@ export default function columnGapTest() {
         return got === r[6] ? '' : `${r[0]}: ${got}`;
       }).filter((w: string) => w.length > 0);
       expect(wrong.join('\n')).assertEqual('');
+    });
+
+    // the item scrolled into the gap is under the finger there, and would take the tap
+    it('theGapsTapsAreTheColumnsNotAnItems', 0, () => {
+      const at = [0, FACE_TOP - 1, FACE_TOP, FACE_TOP + TALL - 1, FACE_TOP + TALL, FACE_TOP + TALL + 9];
+      expect(at.map((y: number) => inGap(y, LIST_TOP, FACE_TOP, TALL)).join()).assertEqual('true,true,false,false,true,true');
+      expect(inGap(5, 40, 50, TALL)).assertTrue();
+      expect(inGap(10, 40, 50, TALL)).assertFalse();
     });
   });
 }
