@@ -10,8 +10,9 @@ put before a curator again.
 | File | A line |
 |---|---|
 | `add.tsv` | `word  reading  kind  date  note`: goes in the `new` layer, read as written |
-| `reject.tsv` | `word  kind  date  note`: never goes in |
-| `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out when pinyin.data is compiled |
+| `reject.tsv` | `word  kind  date  note`: never goes in; one no dictionary holds is taken out of the model and the last `words-*` pack too when pinyin.data is compiled |
+| `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out, of the model too, when pinyin.data is compiled |
+| `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them (the file's head has the `joined` and `alone` lines) |
 | `readings.tsv` | `word  reading  date  note`: a word of libime's dictionary it reads wrongly; compiled under the readings listed here (a line each) instead |
 | `misreadings.tsv` | `word  reading  misreadings`: a word often read wrongly (般若, bō rě, read ban'ruo), its reading with tones (a space between syllables) and its misreadings as typed (`,` between them); compiled under both, a tenth as likely under a misreading, so either types it, and typed by a misreading its candidate shows the reading, tones and all |
 | `tones.tsv` | `word  reading  date  note`: a word whose tones the downloaded lists give wrongly (the wrong one of a polyphone's tones), its reading with tones as in `misreadings.tsv`; compiled into pinyin.data's tones after those lists, before `misreadings.tsv`'s readings; never taken from `lib/ime-eval/data/readings/chat.tsv` (the test set). No 轻声 (the user, 2026-11-02): pinyin.data reads a word's neutral tone, a list's or a line's, as its character's usual tone (东西 dōng xī), so a line only for a 轻声 has no use; a character whose usual tone is the neutral one (的, 吗, 们) keeps it |

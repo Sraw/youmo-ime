@@ -599,7 +599,8 @@ short pieces a line, not every piece of it.
   anatomy, words common in another sense), is the file's header; single characters are on it too (a vulgar
   character the web made common, such as 肏 or 艹 for `cao`). An `a b + c d` line spells out every pair (操 草 艹 日 with
   逼 美女 妹妹 …): the engine puts such spellings together from single words, so a run of a candidate's words that
-  makes one holds it back too, and the predictor gives no word that makes one of what it follows. A `= word` line
+  makes one holds it back too. The model has no n-gram of them (`lexicon/apart.tsv`), so 联想 goes on neither to nor
+  from one. A `= word` line
   (`coarse_alone`) counts only as the whole candidate: 鸡吧 waits, 买只鸡吧 does not.
 - **Misreadings** (`lexicon/misreadings.tsv`): a word is also under its common misreading, a tenth
   as likely, and its candidate then shows the right reading with tones when the typed letters fit
