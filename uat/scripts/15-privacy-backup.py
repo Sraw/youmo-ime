@@ -42,6 +42,117 @@ def pr03(d):
     return f"空格「{lab}」，框里「{t}」"
 
 
+def globe(d):
+    """🌐 as after a pause, then the space key's name"""
+    time.sleep(1.8)
+    d.tap(d.keys(refresh=True)["globe"], 1.0)
+    d._keys = None
+    return d.im_label()
+
+
+def password_text(d, want):
+    """the 「密码」 box's text, which lags behind in the WebView"""
+    for _ in range(8):
+        t = d.field_text(d.screen()) or ""
+        if t == want:
+            break
+        time.sleep(0.4)
+    return t
+
+
+@case("PR-106", visual=True)
+def pr106(d):
+    password(d)
+    check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
+    d.type("nihao")
+    s = d.screen()
+    c, box = d.candidates(s), d.field_text(s) or ""
+    d.shot("candidates", "密码框里打 nihao：编码和候选在键盘上方，框里还是空的")
+    check(c and c[0] == "你好", f"候选 {c[:3]}")
+    check("你" not in box and "ni" not in box, f"还没选，框里「{box}」")
+    d.space()
+    time.sleep(0.6)
+    check(not (c := d.candidates()), f"上屏后有联想 {c[:3]}")
+    d.type("mima")
+    d.pick("密码")
+    t = password_text(d, "你好密码")
+    check(t == "你好密码", f"框里「{t}」")
+    check("英文" in (lab := globe(d)), f"再点地球键，空格键「{lab}」")
+    d.type("ab")
+    t = password_text(d, "你好密码ab")
+    check(t == "你好密码ab", f"换回英文打 ab，框里「{t}」")
+    d.shot("field", "密码框里的内容是圆点")
+    d.open_page("text")
+    check("拼音" in (text := d.im_label()), f"「普通文本」空格键「{text}」")
+    password(d)
+    check("英文" in (again := d.im_label()), f"再进「密码」框空格键「{again}」")
+    return f"框里「{t}」；普通框「{text}」，再进密码框「{again}」"
+
+
+@case("PR-107")
+def pr107(d):
+    password(d)
+    check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
+    d.type("ni")
+    said = []
+    try:
+        for r in (1, 0):
+            d.rotate(r)
+            time.sleep(1.5)
+            d._keys = None
+            said.append(d.im_label())
+        for mode in ("yes", "no"):
+            d.sh(f"cmd uimode night {mode}")
+            time.sleep(2.0)
+            d._keys = None
+            said.append(d.im_label())
+    finally:
+        d.rotate(0)
+        d.sh("cmd uimode night no")
+    check(all("拼音" in x for x in said), f"横屏、竖屏、深色、浅色后空格键 {said}")
+    d.open_page("text")
+    password(d)
+    check("英文" in (again := d.im_label()), f"再进「密码」框空格键「{again}」")
+    return f"横屏、竖屏、深色、浅色后空格键 {said}；再进来「{again}」"
+
+
+@case("PR-109", visual=True)
+def pr109(d):
+    d.testbed("login")
+    time.sleep(1.0)
+
+    def into(name, hint):
+        d.tap(d.wait(lambda s: s.find(rid=name), what=f"「{hint}」框").c, 1.2)
+        d._keys = None
+
+    def typed():
+        d.type("nihao")
+        time.sleep(0.6)
+        held = box()
+        d.space()
+        time.sleep(0.6)
+        return held, box()
+
+    def box():
+        return d.testbed_state()["login_retry"]["text"]
+
+    into("login_retry", "输错就清空的密码")
+    check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
+    first = typed()
+    d.enter()
+    time.sleep(1.5)
+    d._keys = None
+    check(box() == "", "回车后应用没有清空框")
+    check("拼音" in (lab := d.im_label()), f"清空后空格键「{lab}」")
+    d.shot("emptied", "密码输错、框被清空后，空格键还是拼音")
+    again = typed()
+    check(first == again == ("", "你好"), f"打 nihao 时和选了以后框里：第一次 {first}，第二次 {again}")
+    into("login_user", "用户名")
+    into("login_retry", "输错就清空的密码")
+    check("英文" in (back := d.im_label()), f"从别的框再点回来空格键「{back}」")
+    return f"清空后「{lab}」，重输框里「{again[1]}」；再点回来「{back}」"
+
+
 def backup(d):
     """备份全部 → 保存 in 下载; returns (the new file, any message seen)"""
     d.hide_keyboard()

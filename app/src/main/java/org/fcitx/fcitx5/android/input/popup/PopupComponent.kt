@@ -24,13 +24,13 @@ import org.fcitx.fcitx5.android.engine.rs.RustInputMethodMenu
 import org.fcitx.fcitx5.android.engine.rs.RustNoticePlace
 import org.fcitx.fcitx5.android.engine.rs.RustPopupItems
 import org.fcitx.fcitx5.android.engine.rs.RustPreview
-import org.fcitx.fcitx5.android.input.InputMethodQuickSwitch
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.broadcast.PunctuationComponent
 import org.fcitx.fcitx5.android.input.dependency.TypedComponent
 import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
+import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyDef
@@ -67,6 +67,7 @@ class PopupComponent :
     private val imeScope by manager.imeScope()
     private val context by manager.context()
     private val fcitx by manager.fcitx()
+    private val service by manager.inputMethodService()
     private val theme by manager.theme()
     private val punctuation: PunctuationComponent by manager.must()
 
@@ -413,10 +414,11 @@ class PopupComponent :
         val scenes = scenesFor(key) ?: return false
         // cells of words, as wide as the engine draws those (Popups.menuKeys)
         val width = floor(scenes.px(Popups.MENU_CELL_DP) * Popups.MENU_WORDS_WIDTH).toInt().coerceAtLeast(1)
-        val (enabled, current) = fcitx.runImmediately { enabledImeCached to inputMethodEntryCached.uniqueName }
+        val (all, current) = fcitx.runImmediately { enabledImeCached to inputMethodEntryCached.uniqueName }
+        val enabled = service.switchable(all.toTypedArray())
         val byName = enabled.associateBy { it.uniqueName }
         val names = enabled.map { it.uniqueName }
-        val menu = RustInputMethodMenu.of(names, current, keyboardWidth() / width, InputMethodQuickSwitch.shared.target(current, names))
+        val menu = RustInputMethodMenu.of(names, current, keyboardWidth() / width, service.quickSwitch.target(current, names))
         // the names the space shows
         val methods = menu.methods.map { KeyDef.Popup.Menu.Item(InputMethodNames.of(context, byName.getValue(it)), 0, KeyAction.SwitchInputMethodAction(it)) }
         val items = methods + KeyDef.Popup.Menu.Item(context.getString(R.string.input_method_menu_more), 0, KeyAction.ShowInputMethodPickerAction)

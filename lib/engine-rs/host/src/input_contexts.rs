@@ -4,7 +4,7 @@
 //! `InputContexts` and `SwitchReason` (ime-core `host/InputContexts.kt`).
 
 use crate::im_group::{ImGroup, KEYBOARD_US};
-use crate::input_context::{InputContext, InputState};
+use crate::input_context::{Capability, InputContext, InputState};
 
 /// `SwitchReason`: fcitx's `InputMethodSwitchedReason`; the app reads it by ordinal, so keep the order.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -33,7 +33,8 @@ pub const DEFAULT_CAPACITY: usize = 80;
 
 /// `InputContexts`: fcitx's `InputContextManager` with `ShareInputState=All` (Android's default), plus `Instance`'s
 /// switching: one context's [`InputState`] is copied to all, so every app is on the same input method. A password
-/// or disabled field is on `keyboard-us` whatever its state. Each focused context that changed comes back as a
+/// or disabled field is on `keyboard-us` whatever its state; what is switched to in a password field is that field's
+/// alone, the state and the group untouched. Each focused context that changed comes back as a
 /// [`Switch`], in the order Kotlin's `onSwitch` gets them; contexts are named by uid.
 pub struct InputContexts {
     pub group: ImGroup,
@@ -133,18 +134,26 @@ impl InputContexts {
         }
     }
 
-    /// `Instance::inputMethod`: `keyboard-us` in a password or disabled field; else local, or the group's
-    /// default/first.
+    /// `Instance::inputMethod`: `keyboard-us` in a password (unless another was chosen in it) or disabled field; else
+    /// local, or the group's default/first.
     pub fn input_method(&self, ic: &InputContext) -> String {
         if ic.disables_input_method() {
+            if let Some(im) =
+                ic.password_im.as_ref().filter(|im| ic.chooses_in_password() && self.group.input_methods.contains(im))
+            {
+                return im.clone();
+            }
             // `keyboard-<group layout>`, always `us` here, whether or not the group lists it
             return KEYBOARD_US.into();
         }
+        self.method_of_state(&ic.state)
+    }
+
+    fn method_of_state(&self, state: &InputState) -> String {
         let ims = &self.group.input_methods;
         if ims.is_empty() {
             return String::new();
         }
-        let state = &ic.state;
         if state.active {
             return if !state.local_im.is_empty() && ims.contains(&state.local_im) {
                 state.local_im.clone()
@@ -160,22 +169,24 @@ impl InputContexts {
         self.get(uid).map_or_else(String::new, |c| self.input_method(c))
     }
 
-    /// Focused and crossing the password/disabled line (`shouldSwitchIM`): switched out and in. The switch is
+    /// Focused and crossing the password/disabled line (`shouldSwitchIM`), or leaving the input method chosen in a
+    /// password for another field's English: switched out and in. The switch is
     /// pushed with the old flags still on the context (the old input method leaves under them, a password's text
     /// never learnt); the caller calls [`apply_capabilities`](Self::apply_capabilities) once it has handled it,
     /// failed or not.
     pub fn set_capabilities(&mut self, uid: i32, flags: i64, out: &mut Vec<Switch>) {
         let Some(i) = self.at(uid) else { return };
-        let ic = &self.contexts[i];
+        let old = self.input_method(&self.contexts[i]);
+        let ic = &mut self.contexts[i];
+        let chosen = if flags & Capability::SAME_FIELD == 0 { ic.password_im.take() } else { None };
         let switches = ic.has_focus
-            && InputContext::is_input_method_disabled(ic.capabilities) != InputContext::is_input_method_disabled(flags);
+            && (chosen.is_some()
+                || InputContext::is_input_method_disabled(ic.capabilities)
+                    != InputContext::is_input_method_disabled(flags));
+        let before = std::mem::replace(&mut ic.capabilities, flags);
         if !switches {
-            self.contexts[i].capabilities = flags;
             return;
         }
-        let before = ic.capabilities;
-        let old = self.input_method(ic);
-        self.contexts[i].capabilities = flags;
         let new = self.input_method(&self.contexts[i]);
         self.contexts[i].capabilities = before;
         self.pending_capabilities = Some(flags);
@@ -195,8 +206,38 @@ impl InputContexts {
         self.group.input_methods.len() > 1
     }
 
-    /// `Instance::toggle`: first ↔ default.
+    /// What can be switched to in `uid`'s password field: the group's, and English, which it opens in. None elsewhere.
+    fn password_methods(&self, uid: i32) -> Option<Vec<String>> {
+        self.get(uid).filter(|c| c.chooses_in_password())?;
+        let mut list = self.group.input_methods.clone();
+        if !list.iter().any(|im| im == KEYBOARD_US) {
+            list.push(KEYBOARD_US.into());
+        }
+        Some(list)
+    }
+
+    fn choose_in_password(&mut self, uid: i32, name: &str, reason: SwitchReason, out: &mut Vec<Switch>) {
+        let before = self.focused_ims();
+        if let Some(ic) = self.get_mut(uid) {
+            ic.password_im = Some(name).filter(|n| *n != KEYBOARD_US).map(Into::into);
+        }
+        self.switched(Some(uid), reason, before, out);
+    }
+
+    /// `Instance::toggle`: first ↔ default. In a password: English ↔ the input method other fields are on, the group's
+    /// first Chinese one where they are on English too.
     pub fn toggle(&mut self, uid: i32, reason: SwitchReason, out: &mut Vec<Switch>) -> bool {
+        if let Some(list) = self.password_methods(uid) {
+            let to = if self.input_method_of(uid) != KEYBOARD_US {
+                Some(KEYBOARD_US.to_string())
+            } else {
+                let elsewhere = self.get(uid).map(|c| self.method_of_state(&c.state)).unwrap_or_default();
+                Some(elsewhere).filter(|im| im != KEYBOARD_US).or_else(|| list.into_iter().find(|im| im != KEYBOARD_US))
+            };
+            let Some(to) = to else { return false };
+            self.choose_in_password(uid, &to, reason, out);
+            return true;
+        }
         if !self.can_trigger() {
             return false;
         }
@@ -209,13 +250,19 @@ impl InputContexts {
 
     /// `Instance::enumerate` (`EnumerateSkipFirst` false): next, wrapping; any but the first becomes the default.
     pub fn enumerate(&mut self, uid: i32, forward: bool, out: &mut Vec<Switch>) -> bool {
-        if !self.can_trigger() {
+        let in_password = self.password_methods(uid);
+        if !self.can_trigger() && in_password.as_ref().is_none_or(|l| l.len() < 2) {
             return false;
         }
-        let list = self.group.input_methods.clone();
+        let password = in_password.is_some();
+        let list = in_password.unwrap_or_else(|| self.group.input_methods.clone());
         let current = self.input_method_of(uid);
         let Some(idx) = list.iter().position(|im| *im == current) else { return false };
         let next = (idx + if forward { 1 } else { list.len() - 1 }) % list.len();
+        if password {
+            self.choose_in_password(uid, &list[next], SwitchReason::Enumerate, out);
+            return true;
+        }
         let before = self.focused_ims();
         if next != 0 {
             self.group = self.group.with_default(&list[next]);
@@ -229,8 +276,14 @@ impl InputContexts {
     }
 
     /// `Instance::setCurrentInputMethod`: `local` keeps it to the context's state, else it becomes the default; the
-    /// first means inactive. `uid` None: no context, only the default.
+    /// first means inactive. `uid` None: no context, only the default. In a password, for that field alone either way.
     pub fn set_current_input_method(&mut self, uid: Option<i32>, name: &str, local: bool, out: &mut Vec<Switch>) {
+        if let Some((uid, list)) = uid.and_then(|u| Some((u, self.password_methods(u)?))) {
+            if list.iter().any(|im| im == name) && self.input_method_of(uid) != name {
+                self.choose_in_password(uid, name, SwitchReason::Other, out);
+            }
+            return;
+        }
         if !self.can_trigger() {
             return;
         }

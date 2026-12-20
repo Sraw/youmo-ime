@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input
 
 import android.view.KeyEvent
 import org.fcitx.fcitx5.android.core.HostApi
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.engine.rs.RustHardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareKeys
 import org.fcitx.fcitx5.android.input.hardware.HardwareShortcuts
@@ -13,27 +14,28 @@ import timber.log.Timber
 
 /**
  * The decisions are [RustHardwareKeys]'; what it does to fcitx is [post]ed. [inTextField]: not one of raw keys
- * (`EditorInfo.isTypeNull`).
+ * (`EditorInfo.isTypeNull`). [switchable]: what can be switched to in the field, of the enabled ones.
  */
 class HardwareKeyboard(
     private val post: (suspend HostApi.() -> Unit) -> Unit,
     private val inTextField: () -> Boolean,
     private val shortcutsOn: () -> Boolean,
-    private val quickSwitch: InputMethodQuickSwitch,
+    private val quickSwitch: () -> InputMethodQuickSwitch,
+    private val switchable: (Array<InputMethodEntry>) -> Array<InputMethodEntry> = { it },
 ) {
 
     private val keys = RustHardwareKeys(object : HardwareKeys.Port {
         override val shortcutsOn get() = this@HardwareKeyboard.shortcutsOn()
         override val inTextField get() = this@HardwareKeyboard.inTextField()
-        override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this, quickSwitch).job() }
+        override fun post(job: suspend HardwareKeys.Host.() -> Unit) = this@HardwareKeyboard.post { Host(this).job() }
     })
 
-    private class Host(private val api: HostApi, private val quickSwitch: InputMethodQuickSwitch) : HardwareKeys.Host {
+    private inner class Host(private val api: HostApi) : HardwareKeys.Host {
         override val current get() = api.inputMethodEntryCached.uniqueName
-        override suspend fun enabled() = api.enabledIme().map { it.uniqueName }
+        override suspend fun enabled() = switchable(api.enabledIme()).map { it.uniqueName }
         override suspend fun activate(to: String, from: String, shortcut: HardwareShortcuts.Action) {
             // Ctrl+Shift as 🌐: after a pause back to the one used before
-            val target = if (shortcut == HardwareShortcuts.Action.NEXT) quickSwitch.press(from, enabled()) ?: to else to
+            val target = if (shortcut == HardwareShortcuts.Action.NEXT) quickSwitch().press(from, enabled()) ?: to else to
             Timber.d("hardware keyboard $shortcut: $from -> $target")
             api.activateIme(target)
         }

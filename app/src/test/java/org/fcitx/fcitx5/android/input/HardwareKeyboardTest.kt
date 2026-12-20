@@ -29,7 +29,7 @@ class HardwareKeyboardTest {
     private var now = 0L
     private var quick = false
     private val quickSwitch = InputMethodQuickSwitch("", { quick }, {}, { now })
-    private val keyboard = HardwareKeyboard({ posted += it }, { textField }, { shortcutsOn }, quickSwitch)
+    private val keyboard = HardwareKeyboard({ posted += it }, { textField }, { shortcutsOn }, { quickSwitch })
 
     private val current get() = api.inputMethodEntryCached.uniqueName
 

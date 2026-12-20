@@ -17,15 +17,19 @@ impl Capability {
     pub const FORMATTED_PREEDIT: i64 = 1 << 4;
     pub const CLIENT_UNFOCUS_COMMIT: i64 = 1 << 5;
     pub const PASSWORD: i64 = 1 << 3;
+    pub const NUMBER: i64 = 1 << 14;
     pub const EMAIL: i64 = 1 << 7;
     pub const URL: i64 = 1 << 12;
-    /// Android's shown password (Password would turn the input method off), the typist's code field.
+    /// Android's shown password (Password would open it in English), the typist's code field.
     pub const NO_SPELL_CHECK: i64 = 1 << 17;
     pub const SENSITIVE: i64 = 1 << 36;
     pub const DISABLE: i64 = 1 << 40;
     pub const COMMIT_STRING_WITH_CURSOR: i64 = 1 << 41;
     /// A terminal (Android's field of no input class): its punctuation half width till toggled there.
     pub const TERMINAL: i64 = 1 << 42;
+    /// Told with the flags: the password field goes on (restarted, the screen turned), so the input method chosen in it
+    /// stays. Without it every field told is another one.
+    pub const SAME_FIELD: i64 = 1 << 43;
     pub const PASSWORD_OR_SENSITIVE: i64 = Self::PASSWORD | Self::SENSITIVE;
     /// Where English never suggests words, its 单词提示 on or off: a code field (the board's `english_field`).
     pub const NO_WORD_HINTS: i64 = Self::PASSWORD | Self::NO_SPELL_CHECK | Self::URL | Self::EMAIL | Self::TERMINAL;
@@ -45,6 +49,8 @@ pub struct InputContext {
     /// Tells a context pushed out of the cache from the one made again for its uid.
     pub serial: u64,
     pub state: InputState,
+    /// Chosen in the password field the context is on, for it alone; None: its English.
+    pub password_im: Option<String>,
     pub has_focus: bool,
     pub capabilities: i64,
     /// `InputContext::inputPanel`.
@@ -62,6 +68,7 @@ impl InputContext {
             uid,
             serial: 0,
             state,
+            password_im: None,
             has_focus: false,
             capabilities: 0,
             panel: Panel::default(),
@@ -71,9 +78,10 @@ impl InputContext {
         }
     }
 
-    /// `effectiveCapabilities` (`calculateFlags`).
+    /// `effectiveCapabilities` (`calculateFlags`). What is typed for a password never goes into its field as composing
+    /// text, which the app could show or keep.
     pub fn effective_capabilities(&self) -> i64 {
-        if self.preedit_enabled {
+        if self.preedit_enabled && self.capabilities & Capability::PASSWORD == 0 {
             self.capabilities
         } else {
             self.capabilities & !(Capability::PREEDIT | Capability::FORMATTED_PREEDIT)
@@ -102,8 +110,14 @@ impl InputContext {
         Self::is_input_method_disabled(self.capabilities)
     }
 
-    /// `isInputMethodDisabled`, with `AllowInputMethodForPassword` false.
+    /// `isInputMethodDisabled`, with `AllowInputMethodForPassword` false: not on the user's input method.
     pub fn is_input_method_disabled(flags: i64) -> bool {
         flags & Capability::DISABLE != 0 || flags & Capability::PASSWORD != 0
+    }
+
+    /// A password field another input method may be chosen in; a PIN's is not.
+    pub fn chooses_in_password(&self) -> bool {
+        let of = Capability::PASSWORD | Capability::NUMBER | Capability::DISABLE;
+        self.capabilities & of == Capability::PASSWORD
     }
 }

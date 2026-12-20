@@ -26,7 +26,7 @@ class ServiceLibraryTest {
             RustLineRush()
             RustTakenKey()
             RustAddressLearning()
-            HardwareKeyboard({}, { true }, { true }, InputMethodQuickSwitch("", { true }, {}))
+            HardwareKeyboard({}, { true }, { true }, { InputMethodQuickSwitch("", { true }, {}) })
         }
     }
 }
