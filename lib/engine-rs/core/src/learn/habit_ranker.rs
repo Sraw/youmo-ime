@@ -12,7 +12,7 @@ use super::spelled_form::SpelledForm;
 use super::{Code, Words};
 
 /// Why an item is where it is. The order of tiers is this one, except V (wherever [rank]'s first puts it) and
-/// [Tier::Alone] (right before or after V, by how the code reads).
+/// [Tier::Alone] (right before or after V, by how the code reads); an import goes ahead only of words as long.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, PartialOrd, Ord, Hash)]
 pub enum Tier {
     Pinned,
@@ -23,8 +23,8 @@ pub enum Tier {
     Floored,
     Lifted,
     Mine,
-    Dictionary,
     Imported,
+    Dictionary,
 }
 
 impl Tier {
@@ -64,7 +64,7 @@ pub const IMPORTS_AFTER: usize = 16;
 /// letters; [imported] only an import has it; [injected] the session added it; [exact] its keys spell out the code;
 /// [alone] under 双拼, a user-typed word read as whole syllables with two or more lone keys; [spelt_out] an
 /// import's keys spell every syllable whole, as typed; [length] its characters, an import going ahead of words as long
-/// alone, 0 where it does of all (tables).
+/// alone, 0 where it does of all (tables); [aside] hidden or put back by the user, so never V.
 #[derive(Clone, Debug)]
 pub struct Item<T> {
     pub value: T,
@@ -77,6 +77,7 @@ pub struct Item<T> {
     pub alone: bool,
     pub spelt_out: bool,
     pub length: usize,
+    pub aside: bool,
 }
 
 impl<T> Item<T> {
@@ -92,6 +93,7 @@ impl<T> Item<T> {
             alone: false,
             spelt_out: false,
             length: 0,
+            aside: false,
         }
     }
 }
@@ -157,7 +159,7 @@ pub fn rank<'a, T>(
     let uses = uses(items, code, view);
     let tiers = tiers(items, view, &uses);
     let order = order(items, code, view, &uses, &tiers);
-    let v = (0..items.len()).find(|&i| !items[i].injected && !items[i].imported);
+    let v = (0..items.len()).find(|&i| !items[i].injected && !items[i].imported && !items[i].aside);
     let first = first(items, code, prev, view, &uses, &order, v);
     let ranked_at =
         |i: usize, tier: Tier| Ranked { index: i, item: &items[i], tier, uses: uses[i], original: Some(i) == v };
@@ -325,8 +327,8 @@ fn first<T>(
 }
 
 // rule 4: used (by uses, then first use), the user's own, the rest in the decoder's order: imports spelt out ahead of
-// the first word as long (`xian` reads both 现 and an imported 溪岸, which goes before 西安), others after the last word
-// spelt as the code
+// the first word as long (`xian` reads both 现 and an imported 溪岸, which goes before 西安; where 西安 was if that is
+// used or the user's), others after the last word spelt as the code
 fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers: &[Tier]) -> Vec<usize> {
     let of = |tier: Tier| (0..items.len()).filter(move |&i| tiers[i] == tier);
     let mut used: Vec<(usize, i64)> = of(Tier::Used)
@@ -342,19 +344,29 @@ fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers
     // among the first IMPORTS_AFTER, so their place holds as more are read; none spelt as the code: after those
     let span = rest.len().min(IMPORTS_AFTER);
     let at = rest[..span].iter().rposition(|&i| items[i].exact).map_or(span, |i| i + 1);
-    let (mut ahead, after): (Vec<usize>, Vec<usize>) = imported
+    let (ahead, after): (Vec<usize>, Vec<usize>) = imported
         .into_iter()
         .map(|p| p.0)
-        .partition(|&i| items[i].spelt_out && rest.iter().any(|&d| items[d].length == items[i].length));
+        .partition(|&i| items[i].spelt_out && items.iter().any(|d| !d.imported && d.length == items[i].length));
+    // each length's first left, else where its first was
+    let before = |a: usize| {
+        let as_long = |d: &usize| !items[*d].imported && items[*d].length == items[a].length;
+        rest.iter().copied().find(as_long).or_else(|| (0..items.len()).find(as_long))
+    };
+    let mut ahead: Vec<(usize, Option<usize>)> = ahead.into_iter().map(|a| (a, before(a))).collect();
     rest.splice(at..at, after);
     let mut out: Vec<usize> = used.into_iter().map(|p| p.0).collect();
     out.extend(mine.into_iter().map(|p| p.0));
     for i in rest {
-        let (as_long, others) = ahead.into_iter().partition(|&a| items[a].length == items[i].length);
-        out.extend::<Vec<usize>>(as_long);
+        // those after the dictionary's first IMPORTS_AFTER are no place of its own
+        if tiers[i] == Tier::Dictionary {
+            let (now, later): (Vec<_>, Vec<_>) = ahead.into_iter().partition(|a| a.1 <= Some(i));
+            out.extend(now.into_iter().map(|a| a.0));
+            ahead = later;
+        }
         out.push(i);
-        ahead = others;
     }
+    out.extend(ahead.into_iter().map(|a| a.0));
     out
 }
 
@@ -449,6 +461,11 @@ mod tests {
             ranked.iter().map(|r| *r.value()).collect::<Vec<_>>()
         };
         assert_eq!(order(&items), ["先", "现", "溪岸", "息案", "西安", "县"]);
+        // the one as long used already: where it was
+        let used = Learned { uses: vec![("西安", 1, 1)], ..Learned::default() };
+        let ranked = rank(&items, &Code::new(u16s("qp"), u16s("xian")), &[], &used, false, false);
+        let ranked: Vec<_> = ranked.iter().map(|r| *r.value()).collect();
+        assert_eq!(ranked, ["先", "西安", "现", "溪岸", "息案", "县"]);
         items.remove(2);
         assert_eq!(order(&items), ["先", "现", "县", "溪岸", "息案"]);
     }

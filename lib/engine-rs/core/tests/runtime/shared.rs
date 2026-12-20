@@ -191,6 +191,27 @@ fn a_word_from_outside_the_table_comes_after_its_first_and_only_the_users_own_st
 }
 
 #[test]
+fn a_word_the_table_has_added_by_hand_goes_where_a_learned_one_does() {
+    for added in [false, true] {
+        let w = known_to_pinyin(&[("vbwq", "你"), ("vbwq", "好"), ("vbwq", "好你")]);
+        w.run(|e| {
+            let before = wubi_types(e, "vbwq").1;
+            assert_eq!(before.last().map(String::as_str), Some("好你"), "{before:?}");
+            if added {
+                assert!(e.add_word("好你", "hao ni"));
+            } else {
+                for _ in 0..2 {
+                    e.keys(PINYIN, "haoni");
+                    e.pick(PINYIN, "好你");
+                    e.reset(PINYIN);
+                }
+            }
+            assert_eq!(wubi_types(e, "vbwq").1, [&before[0], "好你", &before[1]], "added {added}");
+        });
+    }
+}
+
+#[test]
 fn an_imported_word_put_in_twice_is_the_users_own_at_the_reading_typed() {
     let table = [("vbwq", "妁"), ("vbwq", "妃")];
     let in_wubi = |e: &mut Engines<'_>| {

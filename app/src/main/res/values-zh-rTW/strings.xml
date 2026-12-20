@@ -1415,7 +1415,7 @@
     <string name="home_clipboard_summary">剪貼簿歷史、表情膚色</string>
     <string name="home_hardware_summary">候選窗、快捷鍵、每頁候選數</string>
     <string name="home_backup_summary">設定、詞、主題和剪貼簿存成一個檔案</string>
-    <string name="word_packs_hint">使用者詞庫的詞排得靠前，選得越多越靠前；還沒選過的，可能排在很常用的同音詞後面。拼音和碼表都用這些詞，英文詞庫在英文的設定裡。</string>
+    <string name="word_packs_hint">使用者詞庫的詞排得靠前，選得越多越靠前；還沒選過的，一般從第二個排起。拼音和碼表都用這些詞，英文詞庫在英文的設定裡。</string>
     <string name="layer_base_recommended">基礎詞庫（推薦）</string>
     <string name="imported_lists">匯入的詞</string>
     <string name="imported_lists_summary">從別的輸入法匯入的詞表，可以整批撤掉</string>

@@ -52,7 +52,19 @@ impl<'d> TableSession<'d> {
         // apart from [self], which placing by habit changes
         let table = &*self.table.clone();
         let text = |at: usize| found.text(at, table);
-        let by_habit = self.by_habit(code, placed, ranks, |at| found.item(at).is_none() && !found.spelt(at), text);
+        let demoted = self.demoted_here(code);
+        let aside: Vec<usize> = placed[..ranks]
+            .iter()
+            .copied()
+            .filter(|&at| {
+                let t = text(at);
+                self.hidden(&blocked_here, &t)
+                    || self.shared.blocked(&t)
+                    || (pinned.as_ref() != Some(&t) && !demoted.is_empty() && demoted.contains(&self.simplify(&t)))
+            })
+            .collect();
+        let own_at = |at: usize| found.item(at).is_none() && !found.spelt(at);
+        let by_habit = self.by_habit(code, placed, ranks, own_at, &aside, text);
         let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
         // one pinned past what is shown put first, its later place skipped
         let front = pinned.filter(|p| !shown.iter().any(|&at| found.text(at, table) == *p)).and_then(|p| {
@@ -61,7 +73,6 @@ impl<'d> TableSession<'d> {
         });
         let next = head.len();
         let source = Source { found, order, front, shown, shown_at: 0, next };
-        let demoted = self.demoted_here(code);
         Ranking::new(Some(source), blocked_here, own, custom).with_demoted(demoted, pinned_text, self.options.page_size)
     }
 
@@ -252,6 +263,7 @@ impl<'d> TableSession<'d> {
         original: Vec<usize>,
         reach: usize,
         own: impl Fn(usize) -> bool,
+        aside: &[usize],
         text: impl Fn(usize) -> Text,
     ) -> Vec<usize> {
         let ordered = if reach == 0 || self.wild() {
@@ -259,8 +271,20 @@ impl<'d> TableSession<'d> {
         } else {
             let prev = self.word_before();
             let h = self.habits();
-            let mine: Vec<Text> = self.shared.mine(code).into_iter().map(|(_, t)| t).collect();
-            habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &text)
+            let mut mine: Vec<Text> = self.shared.mine(code).into_iter().map(|(_, t)| t).collect();
+            // what the table has itself too, as a learned one is found
+            let mut added: Vec<(usize, Text)> = original[..reach]
+                .iter()
+                .map(|&at| text(at))
+                .filter(|t| !mine.contains(t))
+                .filter_map(|t| Some((self.shared.added_at(&t)?, t)))
+                .collect();
+            added.sort_unstable();
+            mine.extend(added.into_iter().map(|(_, t)| t));
+            // the user's of 0.7.3 that could not be converted
+            mine.extend(self.saved.saved(code).into_iter().filter(|(c, _)| c == code).map(|(_, t)| t));
+            let aside = |at: usize| aside.contains(&at);
+            habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &aside, &text)
         };
         match ordered {
             Some((placed, ranked)) => {

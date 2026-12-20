@@ -44,6 +44,7 @@ struct Coding {
     // added by hand, coded apart from the listed: whether a lone code commits itself must not wait on them
     added: Option<Rc<CodedWords>>,
     added_at: i32,
+    added_places: HashMap<Text, usize>,
     coded_for: Option<u64>,
     listed_at: i32,
     listed_from: usize,
@@ -60,6 +61,7 @@ impl Default for Coding {
             own: None,
             added: None,
             added_at: -1,
+            added_places: HashMap::new(),
             coded_for: None,
             listed_at: -1,
             listed_from: 0,
@@ -368,6 +370,7 @@ impl<'d> Shared<'d> {
         }
         let texts = lexicon.added_texts();
         let a = Rc::new(CodedWords::new(&self.table.dictionary, texts.iter().map(Vec::as_slice)));
+        c.added_places = texts.into_iter().enumerate().map(|(i, t)| (t, i)).collect();
         c.added = Some(a.clone());
         c.added_at = at;
         a
@@ -404,14 +407,21 @@ impl SharedWords for Shared<'_> {
         if self.dictionaries_only {
             return Vec::new();
         }
-        let under = |w: &CodedWords| -> Vec<Coded> { w.words(code).into_iter().filter(|(c, _)| c == code).collect() };
-        let mut out = under(&self.own());
-        for w in under(&self.added()) {
-            if !out.contains(&w) {
-                out.push(w);
+        let mut out = self.own().under(code).to_vec();
+        for t in self.added().under(code) {
+            if !out.contains(t) {
+                out.push(t.clone());
             }
         }
-        out
+        out.into_iter().map(|t| (code.to_vec(), t)).collect()
+    }
+
+    fn added_at(&self, text: &[u16]) -> Option<usize> {
+        if self.dictionaries_only {
+            return None;
+        }
+        self.added();
+        self.table.coded.borrow().added_places.get(text).copied()
     }
 
     fn longer<'a>(&self, prefix: &[u16], by_length: bool) -> Box<dyn Iterator<Item = Coded> + 'a>

@@ -1448,7 +1448,7 @@
     <string name="home_clipboard_summary">Clipboard history, emoji skin tone</string>
     <string name="home_hardware_summary">Candidate window, shortcuts, candidates per page</string>
     <string name="home_backup_summary">Settings, words, themes and clipboard history in one file</string>
-    <string name="word_packs_hint">The user dictionary\'s words rank high, higher the more you pick them; one not yet picked may come after a very common word that sounds the same. Pinyin and the tables use these words; the English words are in English\'s settings.</string>
+    <string name="word_packs_hint">The user dictionary\'s words rank high, higher the more you pick them; one not yet picked usually starts from second place. Pinyin and the tables use these words; the English words are in English\'s settings.</string>
     <string name="layer_base_recommended">Base dictionary (recommended)</string>
     <string name="imported_lists">Imported lists</string>
     <string name="imported_lists_summary">Lists imported from other input methods, each undone whole</string>

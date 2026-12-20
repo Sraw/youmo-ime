@@ -14,6 +14,11 @@ pub trait SharedWords {
         Vec::new()
     }
 
+    /// [text]'s place among the words added by hand, the table's own among them.
+    fn added_at(&self, _text: &[u16]) -> Option<usize> {
+        None
+    }
+
     /// `longer`: the merged dictionaries' words under codes longer than [prefix], lazily; holding nothing of
     /// these words, so a ranking may keep it.
     fn longer<'a>(&self, _prefix: &[u16], _by_length: bool) -> Box<dyn Iterator<Item = Coded> + 'a>

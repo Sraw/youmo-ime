@@ -158,7 +158,7 @@ impl<'d> TableSession<'d> {
         Now::new(y, mo, d, h, mi, s)
     }
 
-    fn simplify(&self, t: &[u16]) -> Text {
+    pub(super) fn simplify(&self, t: &[u16]) -> Text {
         match &self.language {
             Some(l) => (l.simplify)(t),
             None => t.to_vec(),

@@ -29,7 +29,8 @@ fn item(at: usize, text: &[u16]) -> Item<usize> {
 
 /// `order`: [original] positions reordered under [here] after [prev], the user's own words ([mine] among them,
 /// hand-added ones the learner has not; None for no such tier) next after those used there; None where nothing is
-/// learned. Only the first [reach] (the 重码) may move.
+/// learned. Only the first [reach] (the 重码) may move. The first is the table's next where its first is [aside]: hidden,
+/// or put back by the user.
 pub fn order(
     h: &dyn Habits,
     here: &Code,
@@ -38,6 +39,7 @@ pub fn order(
     original: &[usize],
     reach: usize,
     own: &dyn Fn(usize) -> bool,
+    aside: &dyn Fn(usize) -> bool,
     text: &dyn Fn(usize) -> Text,
 ) -> Option<(Vec<usize>, Ranks)> {
     if !h.learns() {
@@ -54,14 +56,15 @@ pub fn order(
     };
     let outside: Vec<Item<usize>> = original[..reach].iter().copied().filter(|&at| !own(at)).map(imported).collect();
     // the outside words among themselves first, then all: used here, then the user's own, imported, then the table's
-    let mut items: Vec<Item<usize>> = ours.map(|at| item(at, &text(at))).collect();
+    let mut items: Vec<Item<usize>> = ours.map(|at| Item { aside: aside(at), ..item(at, &text(at)) }).collect();
     let mut first_imported = None;
     for r in habit_ranker::rest(&outside, here, &view) {
         let mut i = item(*r.value(), &text(*r.value()));
         i.imported = r.tier == Tier::Imported;
         i.spelt_out = true;
-        // where the table has none of its own an import may be the first as any other is
-        if i.imported && items.is_empty() {
+        i.aside = aside(i.value);
+        // where the table has none of its own left an import may be the first as any other is
+        if i.imported && !i.aside && items.iter().all(|i| i.aside) {
             i.imported = false;
             first_imported = Some(i.value);
         }

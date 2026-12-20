@@ -56,6 +56,11 @@ impl CodedWords {
         self.range(prefix).flat_map(|(code, list)| list.iter().map(move |t| (code.clone(), t.clone()))).collect()
     }
 
+    /// The texts under [code] itself.
+    pub fn under(&self, code: &[u16]) -> &[Vec<u16>] {
+        self.by_code.get(code).map_or(&[], Vec::as_slice)
+    }
+
     pub fn leads_anywhere(&self, prefix: &[u16]) -> bool {
         self.range(prefix).next().is_some()
     }

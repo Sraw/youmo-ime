@@ -442,6 +442,19 @@ fn a_coarse_word_the_user_adds_comes_on_the_first_page() {
     });
 }
 
+// the first held past the page leaves its place to the dictionary's next, not to an import
+#[test]
+fn an_import_is_not_first_where_a_coarse_first_is_held() {
+    let data =
+        Pinyin::new().word("小穴", -1.0, "xiao xue").word("小学", -3.0, "xiao xue").word("小雪", -3.5, "xiao xue");
+    let mut w = World::of(data);
+    w.settings = EngineSettings { model_level: ModelLevel::Low, typos: false, ..EngineSettings::default() };
+    w.run(|e| {
+        assert_eq!(e.import_words(&["消雪 xiao'xue".into()], "a.txt").imported, 1);
+        assert_eq!(listed(&e.keys(PINYIN, "xiaoxue"))[..3], ["小学", "消雪", "小雪"]);
+    });
+}
+
 #[test]
 fn a_learned_word_removed_is_appended_to_the_record_not_the_record_rewritten() {
     let disk = Disk::new();

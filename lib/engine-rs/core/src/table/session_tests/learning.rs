@@ -210,13 +210,83 @@ fn an_imported_word_comes_after_the_tables_first_and_the_users_own() {
     assert_eq!(t.session.why(1).and_then(|w| w.tier), Some(Tier::Imported));
 }
 
+fn one_import(typist: &Typist) {
+    typist.log.lock().unwrap().imports(vec![
+        LearnRecord::ImportBatch { id: 1, file: u16s("词.txt"), local_day: 0, count: 1 },
+        LearnRecord::Imported { batch: 1, order: 0, text: u16s("人山"), reading: u16s("ren shan") },
+    ]);
+}
+
+// the ways the table's first goes away: blocked everywhere, a rare character held, blocked under the code, 往后排
+fn with_its_first_gone(own: bool, options: TableOptions, gone: &[&'static str], way: usize) -> Typing {
+    let typist = Typist::new();
+    if !own {
+        one_import(&typist);
+    }
+    let table = wubi();
+    let blocked = if way == 0 { gone.to_vec() } else { Vec::new() };
+    let shared = Given { words: vec![("kkkk", "人山")], own, blocked, ..Given::default() };
+    let mut parts = TableParts { shared: Rc::new(shared), ..typist.parts(&table, options) };
+    if way == 1 {
+        let gone: Vec<Text> = gone.iter().map(|t| u16s(t)).collect();
+        parts.language.as_mut().unwrap().held = Box::new(move |t| gone.iter().any(|g| g == t));
+    }
+    let mut t = typist.with(&table, parts);
+    if way > 1 {
+        t.keys("kkk");
+        for text in gone {
+            let shown = texts(&t.keys("k").candidates);
+            let index = shown.iter().position(|c| c == text).unwrap() as i32;
+            t.act(if way == 2 { Action::Block(index) } else { Action::Demote { index, on: true } });
+            t.act(Action::Backspace);
+        }
+        t.act(Action::Reset);
+    }
+    t
+}
+
 #[test]
-fn a_saved_word_comes_after_the_tables_own_of_its_code() {
+fn where_the_tables_first_is_gone_its_next_is_the_first_and_what_is_put_in_blind() {
+    for own in [false, true] {
+        for way in 0..4 {
+            let typed = |keys: &str| with_its_first_gone(own, kept(), &["叫"], way).keys(keys);
+            let shown = if way == 3 { vec!["员", "人山", "天", "叫"] } else { vec!["员", "人山", "天"] };
+            assert_eq!(texts(&typed("kkkk").candidates), shown, "own {own}, way {way}");
+            assert_eq!(lossy(&typed("kkkk ").commit), "员", "space; own {own}, way {way}");
+            let mut t = with_its_first_gone(own, TableOptions::wubi(), &["叫"], way);
+            assert_eq!(lossy(&t.keys("kkkk").commit), "", "several: none by itself; own {own}, way {way}");
+            assert_eq!(lossy(&t.keys("h").commit), "员", "the fifth key; own {own}, way {way}");
+        }
+    }
+}
+
+#[test]
+fn where_the_table_has_no_word_left_one_from_outside_is_first() {
+    for own in [false, true] {
+        for way in 0..3 {
+            let mut t = with_its_first_gone(own, kept(), &["叫", "员", "天"], way);
+            assert_eq!(texts(&t.keys("kkkk").candidates), ["人山"], "own {own}, way {way}");
+        }
+    }
+}
+
+#[test]
+fn a_word_added_by_hand_the_table_has_too_is_second_as_a_learned_one() {
+    let typist = Typist::new();
+    let table = wubi();
+    let shared = Given { added: vec!["天"], ..Given::default() };
+    let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
+    assert_eq!(texts(&t.keys("kkkk").candidates), ["叫", "天", "员"]);
+    assert_eq!(t.session.why(1).and_then(|w| w.tier), Some(Tier::Mine));
+}
+
+#[test]
+fn a_saved_word_comes_after_the_tables_first_of_its_code() {
     let typist = Typist::new();
     let table = wubi();
     let parts = typist.parts(&table, kept());
     parts.saved.remember(&u16s("kkkk"), &u16s("工工"), None);
-    assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "员", "天", "工工"]);
+    assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "工工", "员", "天"]);
 }
 
 #[test]

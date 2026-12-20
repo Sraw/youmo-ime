@@ -1415,7 +1415,7 @@
     <string name="home_clipboard_summary">剪贴板历史、表情肤色</string>
     <string name="home_hardware_summary">候选窗、快捷键、每页候选数</string>
     <string name="home_backup_summary">设置、词、主题和剪贴板存成一个文件</string>
-    <string name="word_packs_hint">用户词库的词排得靠前，选得越多越靠前；还没选过的，可能排在很常用的同音词后面。拼音和码表都用这些词，英文词库在英文的设置里。</string>
+    <string name="word_packs_hint">用户词库的词排得靠前，选得越多越靠前；还没选过的，一般从第二个排起。拼音和码表都用这些词，英文词库在英文的设置里。</string>
     <string name="layer_base_recommended">基础词库（推荐）</string>
     <string name="imported_lists">导入的词</string>
     <string name="imported_lists_summary">从别的输入法导入的词表，可以整批撤掉</string>

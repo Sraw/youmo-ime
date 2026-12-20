@@ -501,7 +501,20 @@ impl<'d> PinyinSession<'d> {
         let (mut common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
         // a demotion, the user's word on this very candidate, moves it after
         in_blocks(&mut common);
-        let (placed_order, demoted) = self.place_demoted(common, &graph, &placed);
+        let (mut placed_order, demoted) = self.place_demoted(common, &graph, &placed);
+        // an import is never first for the first being put back or held: the dictionary's next is
+        let dictionary_next = match placed_order.first() {
+            Some(f) if ordered.tier(f) == Some(Tier::Imported) => placed_order.iter().position(|c| {
+                c.end == f.end
+                    && ordered.tier(c) == Some(Tier::Dictionary)
+                    && !demoted.contains(&ById(c.clone()))
+                    && !holds(&held, c)
+            }),
+            _ => None,
+        };
+        if let Some(i) = dictionary_next {
+            placed_order[..=i].rotate_right(1);
+        }
         // letters taken off the bar and every key fixed: the letters themselves first, no word to learn
         let spelt = self.column_letters();
         let mut shown_order: Vec<Cand> = match &spelt {
@@ -524,9 +537,11 @@ impl<'d> PinyinSession<'d> {
         // the first reading of all the input shown: preedit, offered syllables and Enter's text go by it; one not
         // demoted if there is
         let fits = |c: &&Cand| c.end == rest && !holds(&held, c);
-        let best = ordered
-            .list
-            .iter()
+        let best = dictionary_next
+            .map(|_| &placed_order[0])
+            .filter(fits)
+            .into_iter()
+            .chain(&ordered.list)
             .find(|c| fits(c) && !demoted.contains(&ById((*c).clone())))
             .or_else(|| ordered.list.iter().find(fits))
             .cloned()

@@ -241,6 +241,8 @@ fn a_converted_word_demoted_goes_last_till_put_back() {
 struct Given {
     words: Vec<(&'static str, &'static str)>,
     own: bool,
+    /// Added by hand, whether or not the table has them.
+    added: Vec<&'static str>,
     /// Merged dictionaries' words, read under the codes they go on from.
     longer: Vec<(&'static str, &'static str)>,
     blocked: Vec<&'static str>,
@@ -256,6 +258,10 @@ impl SharedWords for Given {
 
     fn mine(&self, code: &[u16]) -> Vec<Coded> {
         self.words(code).into_iter().filter(|(c, _)| self.own && c == code).collect()
+    }
+
+    fn added_at(&self, text: &[u16]) -> Option<usize> {
+        self.added.iter().position(|t| u16s(t) == text)
     }
 
     fn longer<'a>(&self, prefix: &[u16], _by_length: bool) -> Box<dyn Iterator<Item = Coded> + 'a>

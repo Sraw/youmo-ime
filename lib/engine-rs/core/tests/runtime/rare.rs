@@ -399,3 +399,16 @@ fn a_character_of_the_users_words_is_in_the_grid_as_long_as_they_are() {
         e.press(PINYIN, event::RESET, 0);
     });
 }
+
+#[test]
+fn an_import_is_not_first_where_the_first_is_held() {
+    world().run(|e| {
+        assert_eq!(e.import_words(&["打打 da'da".into()], "a.txt").imported, 1);
+        e.reset(PINYIN);
+        assert_eq!(listed(&e.keys(PINYIN, "dada"))[..2], ["大龘", "打打"]);
+        choose(e, true, "OUT EXT", "");
+        e.reset(PINYIN);
+        let shown = listed(&e.keys(PINYIN, "dada"));
+        assert!(shown[0] == "大大" && shown.contains(&"打打".to_string()), "{shown:?}");
+    });
+}

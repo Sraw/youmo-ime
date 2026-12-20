@@ -582,7 +582,8 @@ short pieces a line, not every piece of it.
   (`Item::spelt_out`); one read by a lone key, a fuzzy pair or a typo goes
   after the last dictionary word spelt exactly as the code (`Reading.exact`) among the first `IMPORTS_AFTER` (16)
   of them, after those if none is (so its place does not hang on how many were read: `sj` spells hundreds). It is
-  ordered by batch and place (D24), and never takes one as the original first (D23); `HabitOrder` puts in a
+  ordered by batch and place (D24), and never takes one as the original first (D23), nor where that is put back, blocked or held while another of the dictionary's (in a
+  table, the table's, ahead of the user's words too) reads the same keys; `HabitOrder` puts in a
   page of them a level. Committed twice it is the user's (`Mine.FORMED_FROM_IMPORT`) and leaves the
   tier. It is no voice hotword (`userWords` leaves it out) and not in the test-only text export (the user's export is the FXLB backup, which carries it and its
   batch); the tables take it

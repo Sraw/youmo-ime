@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Another input method's list imported: after the dictionary's words, never in a sentence, undone by batch.
+//! Another input method's list imported: after the first and before the dictionary's words as long, never in a
+//! sentence, undone by batch.
 
 use crate::fixture::{Dir, Files, With, World, done, record, run, shown};
 use std::collections::HashSet;
@@ -261,4 +262,21 @@ fn an_imported_word_is_deleted_as_the_users() {
         done(w.press(PINYIN, CandidateAct::Delete, "汪晓明"));
         assert_eq!(w.imported(), ["王晓鸣"]);
     });
+}
+
+#[test]
+fn an_import_is_not_first_where_the_first_is_put_back_or_blocked() {
+    let files = Files::with_words(&[("吃饭", -2.0, "chi fan"), ("迟饭", -3.0, "chi fan"), ("持饭", -4.0, "chi fan")]);
+    for (act, then) in [
+        (CandidateAct::Demote, ["迟饭", "痴饭", "持饭", "吃饭"].as_slice()),
+        (CandidateAct::Block, ["迟饭", "痴饭", "持饭"].as_slice()),
+    ] {
+        run(&files, With::default(), |w| {
+            assert_eq!(w.import(&["痴饭 chi'fan 5"]).imported, 1);
+            assert_eq!(w.every("chifan")[..4], ["吃饭", "痴饭", "迟饭", "持饭"]);
+            w.keys(PINYIN, "chifan");
+            done(w.press(PINYIN, act, "吃饭"));
+            assert_eq!(w.every("chifan")[..then.len()], *then, "{act:?}");
+        });
+    }
 }
