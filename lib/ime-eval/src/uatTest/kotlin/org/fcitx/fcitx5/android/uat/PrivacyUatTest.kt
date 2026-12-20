@@ -111,14 +111,15 @@ class PrivacyUatTest {
     @Test
     @Uat("PR-21")
     fun clearingTheLastHourForgetsItsPicksNotThePins() = with(EngineReplay()) {
-        repeat(2) { taDl("点了") }
+        val fresh = taDl("点了").first()
+        taDl("点了")
         focus("")
         type("shi")
         val c = candidates[4]
         engines.learning(im, LearningOp.Pin(4, c))
         assertTrue(engines.learning(null, LearningOp.ClearRecent(LearningOp.Span.HOUR)) is LearningResult.Cleared)
         val after = taDl(null)
-        assertEquals("的脸", after.first())
+        assertEquals(fresh, after.first())
         assertTrue("$after", after.getOrNull(1) != "点了")
         assertEquals(c, typed("shi").first())
     }
@@ -157,7 +158,8 @@ class PrivacyUatTest {
     @Test
     @Uat("PR-26")
     fun clearedThenRestoredFromThisInstallsBackupBringsNothingBack() = with(EngineReplay()) {
-        repeat(2) { taDl("点了") }
+        val fresh = taDl("点了").first()
+        taDl("点了")
         UatEngines.settle()
         val before = backups(BackupOp.Kept).backups.filter { it.own && it.head.kind == BackupHead.AUTO }
         assertEquals("$before", 1, before.size)
@@ -167,7 +169,7 @@ class PrivacyUatTest {
         assertEquals("$after", 1, after.size)
         assertTrue(after.single().name != before.single().name)
         assertTrue(backups(BackupOp.RestoreKept(after.single().name)).ok)
-        assertEquals("的脸", taDl(null).first())
+        assertEquals(fresh, taDl(null).first())
     }
 
     @Test

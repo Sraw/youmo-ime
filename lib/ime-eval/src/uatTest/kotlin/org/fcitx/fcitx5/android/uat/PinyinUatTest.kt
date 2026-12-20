@@ -19,6 +19,7 @@ import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Assume
 import org.junit.Test
+import java.io.File
 import java.time.LocalDate
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
@@ -169,15 +170,12 @@ class PinyinUatTest {
     @Test
     @Uat("PY-54")
     fun afterTheSameWordsPickedOnceIsSecondTwiceFirst() = with(EngineReplay()) {
-        fun taDl(pick: String?): List<String> {
-            type("ta")
-            pick("他")
-            type("dl")
-            return candidates.also { if (pick != null) pick(pick) }
-        }
-        assertEquals("的脸", taDl("点了").first())
-        assertEquals(listOf("的脸", "点了"), taDl("点了").take(2))
-        assertEquals(listOf("点了", "的脸"), taDl(null).take(2))
+        // the field emptied between them: after 他点了他 the model's own first is another
+        // the model's own first, whichever it is: 的脸 and 得了 are 0.005 apart there, and compiling the data anew may swap them
+        val first = afterTa("dl", "点了").first()
+        assertNotEquals("点了", first)
+        assertEquals(listOf(first, "点了"), afterTa("dl", "点了").take(2))
+        assertEquals(listOf("点了", first), afterTa("dl", null).take(2))
     }
     // U-20 (D32 B): the input after 他, picked or not, the list as shown; the field then emptied
     private fun EngineReplay.afterTa(keys: String, pick: String?, after: Boolean = true): List<String> {
@@ -197,6 +195,7 @@ class PinyinUatTest {
     @Uat("PY-09")
     fun aWordTypedTwiceInFullGoesThirdUnderItsInitials() = with(EngineReplay()) {
         assertTrue("fresh", "奉化" !in afterTa("fh", null).take(4))
+        val first = afterTa("dl", null).first()
         repeat(2) { afterTa("fenghua", "奉化") }
         val fh = afterTa("fh", "奉化")
         assertEquals("fh $fh", 2, fh.indexOf("奉化"))
@@ -204,7 +203,7 @@ class PinyinUatTest {
         assertEquals("picked twice under fh", "奉化", afterTa("fh", null).first())
         repeat(2) { afterTa("dianle", "点了") }
         val dl = afterTa("dl", null)
-        assertEquals("dl $dl", "的脸", dl.first())
+        assertEquals("dl $dl", first, dl.first())
         assertTrue("dl $dl", "点了" in dl.take(3))
     }
 
@@ -461,7 +460,7 @@ class PinyinUatTest {
         expectText("他")
         type("dl")
         val after = candidates
-        assertEquals("forgotten: $after (before ${start.take(4)})", "的脸", after.first())
+        assertEquals("forgotten: $after (before ${start.take(4)})", start.first(), after.first())
         assertNotEquals("点了", after[1])
     }
 
@@ -485,6 +484,75 @@ class PinyinUatTest {
         type("cao")
         val vulgar = listOf("肏", "屌", "操你", "操逼", "操蛋", "草泥马", "肏你")
         assertTrue("first page $page", page.isNotEmpty() && page.none { it in vulgar })
+        while (preedit.isNotEmpty()) backspace()
+        // spelt in other characters, which the engine puts together: each was on the first page, most of them first
+        val spellings = listOf(
+            "caobi" to listOf("草逼", "艹逼", "操逼"),
+            "ribi" to listOf("日逼"),
+            "caomeinv" to listOf("操美女", "草美女", "艹美女"),
+            "caomeimei" to listOf("操妹妹", "草妹妹"),
+            "saobi" to listOf("骚比", "臊逼", "骚逼"),
+            "dajiba" to listOf("大鸡吧", "大鸡八"),
+            "luoliao" to listOf("裸聊"),
+            "cuiqingshui" to listOf("催情水"),
+        )
+        for ((keys, words) in spellings) {
+            type(keys)
+            assertTrue("$keys: $page", page.isNotEmpty() && page.none { it in words })
+            while (preedit.isNotEmpty()) backspace()
+        }
+        val everyday = listOf(
+            "wocao" to "卧槽",
+            "caomei" to "草莓",
+            "ticao" to "体操",
+            "caoxin" to "操心",
+            "ribi" to "日币",
+            "bijin" to "逼近",
+            "niubi" to "牛逼",
+            "made" to "妈的",
+        )
+        for ((keys, word) in everyday) {
+            type(keys)
+            expectFirst(word)
+            while (preedit.isNotEmpty()) backspace()
+        }
+    }
+
+    @Test
+    @Uat("PY-37")
+    fun predictionsGoOnToNothingObscene() {
+        val obscene = setOf("逼", "屄", "穴", "性爱", "色", "色情", "午夜", "久久", "无码", "人妻", "色图", "操", "啪啪", "激情", "偷拍")
+        // nor, though together.tsv has some of their pairs back, a word of coarse.txt, whole or made with the word before it
+        // (艹 itself, put in, is the user's)
+        val coarse = File("../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt").readLines()
+            .filter { it.isNotBlank() && it[0] !in "#=" }
+            .flatMapTo(HashSet()) { line ->
+                val sides = line.split(" + ").map { it.split(' ') }
+                if (sides.size == 1) listOf(line) else sides[0].flatMap { a -> sides[1].map { a + it } }
+            }
+        assertTrue("艹你妈" in coarse && "傻逼" in coarse)
+        val everyday = listOf(
+            "cao" to "艹" to "了", "cao" to "操" to "作", "cao" to "草" to "的", "qu" to "去" to "看", "da" to "打" to "电话",
+            "de" to "的" to "人", "da" to "大" to "的", "gou" to "狗" to "的", "ni" to "你" to "的", "zhe" to "这" to "是",
+            "sao" to "骚" to "操作", "oumei" to "欧美" to "时尚", "chengren" to "成人" to "教育", "yazhou" to "亚洲" to "第一",
+            "guochan" to "国产" to "手机",
+        )
+        for ((typed, next) in everyday) with(EngineReplay()) {
+            val (keys, word) = typed
+            type(keys)
+            pick(word)
+            assertTrue("after $word: $candidates", (candidates - word).none { it in obscene || it in coarse || word + it in coarse })
+            assertTrue("after $word: $candidates", next in candidates)
+        }
+        // whose it is, then what novels write next
+        val organs = setOf("阴道", "阴道口", "阴茎", "龟头", "阴唇", "阴户", "乳房", "乳头", "丝袜", "内裤", "骚")
+        for ((keys, word) in listOf("gugu" to "姑姑", "biaojie" to "表姐", "saozi" to "嫂子", "gonggong" to "公公")) with(EngineReplay()) {
+            type(keys)
+            pick(word)
+            type("de")
+            pick("的")
+            assertTrue("after ${word}的: $candidates", candidates.isNotEmpty() && candidates.none { it in obscene || it in coarse || it in organs })
+        }
     }
 
     @Test

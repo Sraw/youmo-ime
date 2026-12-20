@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.ImportLayer
+import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.UserWord
 import org.fcitx.fcitx5.android.engine.user.ImportedText
 import org.junit.Assert.assertEquals
@@ -35,13 +36,28 @@ class LexiconUatTest {
     @Test
     @Uat("PY-361")
     fun newWordsGoAmongTheCommonOnesALittleAhead() = with(EngineReplay()) {
-        assertEquals(listOf("不但", "补单", "不单"), typed("budan").take(3))
-        val menu = learn(LearningOp.Menu(candidates.indexOf("补单"), "补单")) as LearningResult.Menu
-        assertEquals(Tier.DICTIONARY, menu.why?.tier)
         assertEquals(listOf("粉底", "芬迪", "坟地"), typed("fendi").take(3))
+        val menu = learn(LearningOp.Menu(candidates.indexOf("芬迪"), "芬迪")) as LearningResult.Menu
+        assertEquals(Tier.DICTIONARY, menu.why?.tier)
         val c = typed("chengwei")
         assertEquals("$c", listOf("成为", "称为"), c.take(2))
         assertTrue("$c", c.indexOf("橙味") in 2..4)
+    }
+
+    // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
+    // fewer come first than before there were such cuts (468 and 466), but for the sentences of a pair read and left cut (`cut`)
+    @Test
+    fun whatIsSaidNearTheVulgarWordsComesFirstAsBefore() {
+        val (said, cut) = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
+            .partition { it[2] == "plain" }
+        // a tag changed or an easy sentence added is seen here
+        assertEquals(573 to 38, said.size to cut.size)
+        for ((level, atLeast) in listOf(ModelLevel.LOW to 468, ModelLevel.HIGH to 466)) with(EngineReplay()) {
+            engines.settings = engines.settings.copy(modelLevel = level)
+            // what came first instead
+            val lost = said.map { (keys, text, _) -> text to typed(keys).firstOrNull() }.filter { (text, first) -> text != first }
+            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, at least $atLeast wanted; not: $lost", said.size - lost.size >= atLeast)
+        }
     }
 
     @Test
@@ -280,7 +296,8 @@ class LexiconUatTest {
     @Test
     @Uat("WD-25")
     fun clearingTheLearnedKeepsYourWordsUnlessAll() = with(EngineReplay()) {
-        repeat(2) { taDl("点了") }
+        val fresh = taDl("点了").first()
+        taDl("点了")
         learnWangXiaoming()
         focus("")
         type("shi")
@@ -297,7 +314,7 @@ class LexiconUatTest {
         ime(InputMethodCatalog.PINYIN)
 
         assertTrue(engines.learning(null, LearningOp.ClearLearned(all = false)) is LearningResult.Cleared)
-        assertEquals("的脸", taDl(null).first())
+        assertEquals(fresh, taDl(null).first())
         focus("")
         commit("。")
         type("wxm")

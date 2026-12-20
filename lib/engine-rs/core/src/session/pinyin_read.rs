@@ -524,6 +524,11 @@ impl<'d> PinyinSession<'d> {
             }
         };
         by_keys_read(&mut shown_order, |c| demoted.contains(&ById(c.clone())));
+        // that put the coarse ones held, as long as the first, back ahead of the shorter readings
+        let user = self.model();
+        let coarse = CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user };
+        let risen = coarse.held(&shown_order, page, &kept);
+        shown_order = coarse.order(&shown_order, page, &risen);
         // a piece gone back to: what it is now first
         let offered = self.held.as_ref().map(|_| shown_order.clone());
         if let Some(h) = &self.held {

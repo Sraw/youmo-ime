@@ -20,6 +20,21 @@ pub fn words(text: &str) -> HashSet<String> {
         .collect()
 }
 
+/// The words that are to be nowhere, nor in the model: `remove.tsv`'s, and `reject.tsv`'s (rejected) no
+/// dictionary holds (a pack or the model may still have one from before it was turned down).
+pub fn gone<'t>(
+    removed: &HashSet<String>,
+    rejected: HashSet<String>,
+    dictionaries: impl Iterator<Item = &'t str>,
+) -> HashSet<String> {
+    let mut gone = rejected;
+    for word in dictionaries.flat_map(str::lines).filter_map(|line| fields(line).first().copied()) {
+        gone.remove(word);
+    }
+    gone.extend(removed.iter().cloned());
+    gone
+}
+
 /// `pin'yin` as syllable ids, None for one the engine does not know.
 pub fn syllable_ids(pinyin: &str) -> Option<Vec<i32>> {
     pinyin.split('\'').map(|s| Some(syllables().id(s)).filter(|&id| id >= 0)).collect()
@@ -207,6 +222,14 @@ pub fn curated_tones(text: &str, source: &str, into: &mut PinyinBuilder) -> Resu
 mod tests {
     use super::*;
     use crate::pinyin::tests::ids;
+
+    #[test]
+    fn a_word_turned_down_is_gone_unless_a_dictionary_holds_it() {
+        let removed = words("好骚\tjunk\n");
+        let rejected = words("# word\tkind\n快三\tjunk\n长期\tphrase\n");
+        let gone = gone(&removed, rejected, ["长期 chang'qi\n好骚 hao'sao 0\n"].into_iter());
+        assert_eq!(gone, words("好骚\n快三\n"));
+    }
 
     #[test]
     fn a_curated_list_is_refused_at_a_reading_the_engine_does_not_know() {

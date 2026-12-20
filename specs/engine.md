@@ -597,7 +597,13 @@ short pieces a line, not every piece of it.
   the user typed one (committed it once) it is theirs and none of this applies: it is ranked and
   predicted as any word. What goes on the list, and what stays off (words typed on purpose, plain
   anatomy, words common in another sense), is the file's header; single characters are on it too (a vulgar
-  character the web made common, such as 肏 for `cao`).
+  character the web made common, such as 肏 or 艹 for `cao`). An `a b + c d` line spells out every pair (操 草 艹 日 with
+  逼 美女 妹妹 …): the engine puts such spellings together from single words, so a run of a candidate's words that
+  makes one holds it back too, and 联想 offers none that makes one with the word before it (你妈 after 艹) but where the
+  user put it there (`Predictor::makes_coarse`). The model has no n-gram of them (`lexicon/apart.tsv`) but the pairs
+  read and kept (`together.tsv`: 的 after 傻逼), so otherwise 联想 goes on neither to nor
+  from one. A `= word` line
+  (`coarse_alone`) counts only as the whole candidate: 鸡吧 waits, 买只鸡吧 does not.
 - **Misreadings** (`lexicon/misreadings.tsv`): a word is also under its common misreading, a tenth
   as likely, and its candidate then shows the right reading with tones when the typed letters fit
   a misreading and not the reading, syllable by syllable, each by a start of it, the last ones

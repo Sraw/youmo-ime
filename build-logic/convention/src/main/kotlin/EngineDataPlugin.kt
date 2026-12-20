@@ -246,6 +246,9 @@ class EngineDataPlugin : Plugin<Project> {
             // the base layer as this project corrects it: libime's words wrongly there, readings put right
             val lexicon = target.rootProject.layout.projectDirectory.dir("lexicon")
             remove.set(lexicon.file("remove.tsv"))
+            reject.set(lexicon.file("reject.tsv"))
+            apart.set(lexicon.file("apart.tsv"))
+            together.set(lexicon.file("together.tsv"))
             readings.set(lexicon.file("readings.tsv"))
             misreadings.set(lexicon.file("misreadings.tsv"))
             unihan.forEach { download -> charTones.from(download.flatMap { it.outputFile }) }
@@ -400,6 +403,18 @@ class EngineDataPlugin : Plugin<Project> {
 
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val reject: RegularFileProperty
+
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val apart: RegularFileProperty
+
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val together: RegularFileProperty
+
+        @get:InputFile
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
         abstract val readings: RegularFileProperty
 
         @get:InputFile
@@ -424,7 +439,9 @@ class EngineDataPlugin : Plugin<Project> {
             runTool("pinyin.data") {
                 listOf(
                     "pinyin", "-o", it, "--lm", lm.get().asFile.path,
-                    "--remove", remove.get().asFile.path, "--readings", readings.get().asFile.path,
+                    "--remove", remove.get().asFile.path, "--reject", reject.get().asFile.path,
+                    "--apart", apart.get().asFile.path, "--together", together.get().asFile.path,
+                    "--readings", readings.get().asFile.path,
                     "--misreadings", misreadings.get().asFile.path,
                     "--char-tones", charTones.files.joinToString(File.pathSeparator) { file -> file.path },
                     "--phrase-tones", phraseTones.get().asFile.path, "--tones", tones.get().asFile.path,

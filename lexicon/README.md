@@ -5,13 +5,17 @@ together; many are no words (作为一, 获得各种, 日皮视频). Packed unre
 (dev/TRAINING-PLAN.md 11.7b: on the new-word set a clean layer of 363 words +8.9, a dirty one of
 780,000 nothing, and −4.2 once ranked above the rest). These lists are what was decided, kept in the repository so a decision is made once:
 each release's word pack is `pack --lexicon lexicon/add.tsv`, and a word in either list is never
-put before a curator again.
+put before a curator again. In December 2026 `add.tsv` holds 73,185 words, `reject.tsv` 377,731: of that month's
+18,153 candidates 377 were taken, and of October's 8,918 words of two characters, read again by the rule below
+(How a candidate is judged), 5,620 went to `reject.tsv`.
 
 | File | A line |
 |---|---|
 | `add.tsv` | `word  reading  kind  date  note`: goes in the `new` layer, read as written |
-| `reject.tsv` | `word  kind  date  note`: never goes in |
-| `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out when pinyin.data is compiled |
+| `reject.tsv` | `word  kind  date  note`: never goes in; one no dictionary holds is taken out of the model and the last `words-*` pack too when pinyin.data is compiled |
+| `remove.tsv` | `word  kind  date  note`: a word of libime's dictionary (the base layer) that should not be there; left out, of the model too, when pinyin.data is compiled |
+| `apart.tsv` | `a b + c d`: words the model's pages of porn, gambling and drugs write side by side; the model's n-grams with one of each side next to each other, and those with a word of coarse.txt, are left out when pinyin.data is compiled, so neither a sentence nor 联想 joins them (the file's head has the `joined`, `alone` and `after` lines, `after` for the last two of three words). The rules are broad, with no exception in them: `youmo-dict pinyin … --cut <out.tsv>` writes every pair they cut, the commonest first (`word  next  times in 1e9 words  why  example  example`; why: a `line`, an `after` one, an `alone` word, a `coarse` one, or `spelt`, the two make one), to be read |
+| `together.tsv` | `word  next`, or three words: what the rules cut, read and found to have a plain use; kept whatever they say, a pair with its n-grams of three words whose other pair is not cut. Compiling fails and names what does nothing in either file (a word the model has not, an `after` word that cuts nothing, a pair no rule cuts): take it out. `lib/ime-eval/data/pinyin-near-vulgar.tsv` is the last check: LexiconUatTest holds how many of its plain sentences come first |
 | `readings.tsv` | `word  reading  date  note`: a word of libime's dictionary it reads wrongly; compiled under the readings listed here (a line each) instead |
 | `misreadings.tsv` | `word  reading  misreadings`: a word often read wrongly (般若, bō rě, read ban'ruo), its reading with tones (a space between syllables) and its misreadings as typed (`,` between them); compiled under both, a tenth as likely under a misreading, so either types it, and typed by a misreading its candidate shows the reading, tones and all |
 | `tones.tsv` | `word  reading  date  note`: a word whose tones the downloaded lists give wrongly (the wrong one of a polyphone's tones), its reading with tones as in `misreadings.tsv`; compiled into pinyin.data's tones after those lists, before `misreadings.tsv`'s readings; never taken from `lib/ime-eval/data/readings/chat.tsv` (the test set). No 轻声 (the user, 2026-11-02): pinyin.data reads a word's neutral tone, a list's or a line's, as its character's usual tone (东西 dōng xī), so a line only for a 轻声 has no use; a character whose usual tone is the neutral one (的, 吗, 们) keeps it |
@@ -25,26 +29,35 @@ Tab-separated, `#` starts a comment. A reading is `pin'yin`, a syllable a charac
 
 Taken: `word` (a word or set phrase people type as one: 内卷, 面试地点, 长期服用), `name` (a person,
 place, work, brand or organisation people know: 墨雨云间, 坦佩, 多抓鱼), `slang` (吗喽, 尬聊, 那咋了),
-`term` (a field's word: 酸甲酯).
+`term` (a field's word people outside it know: 双碳).
 
 Left out: `fragment` (a run across a word's edge: 作为一, 外还有, 长效运), `phrase` (a loose
 combination nobody types as one, or one so long it is a sentence's part: 获得各种, 无需专业),
-`typo` (a misspelling or misuse: 总得来说), `junk` (spam, adult or gambling ads, SEO stuffing,
-machine text: 日皮视频, 万霖 when only spam pages use it), `obscure` (a name or term so rare that
-lifting it would push out a common word under the same reading; of the Latin words, one nobody
+`typo` (a misspelling or misuse: 总得来说), `junk` (spam, SEO stuffing, machine text: 万霖 when only spam pages
+use it; and, however frequent, porn, prostitution, gambling and its sites' names, drugs for sale, loan and
+coin adverts, a brand only its adverts name: 日皮视频, 一肖), `obscure` (a name or term an ordinary reader has not seen
+or does not know, or so rare that it would push out a common word under the same reading: 外呼, 学情, 数智; of the Latin words, one nobody
 types inside Chinese: SBS, ZZZ, a person's name, an English word that is no loanword), `case` (a
 Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
 
 ## How a candidate is judged
 
+- Would an ordinary reader, not of the trade, know this word at sight? Then it is taken, plain verbs and measures
+  too (吻住, 蜷起, 几株), and what began in a trade and is now in the news, the shops, games and shows (双碳, 推流,
+  固废). One such a reader does not know (the user, 2026-12-19, of 外呼 and 学情: 「这是什么词？没见过」), a trade's
+  jargon or official shorthand (数智, 提质, 等保), is `obscure` where it takes the place of a commoner word of the same
+  reading, as most of two characters do, however frequent in the crawl, or is junk; of three or more characters it
+  may stay where the meaning is plain to anyone reading it (充电桩, 预制菜) or people look the thing up.
 - Would someone typing Chinese type these characters together and want them as one candidate?
   Then take it, phrase or not: the engine got it wrong alone (only such candidates are shown).
+- News, law and medicine's ordinary words about drugs, gambling and sex (禁毒, 反诈, 赌资) are judged as any word.
 - The reading is the one people say in this word: 长期 chang'qi, 行业 hang'ye, 音乐 yin'yue,
   便宜 pian'yi. Correct it when the suggested one is wrong; that is the commonest error.
 - Look at the engine's first candidate for the same reading. When it is itself a common, right
   word or phrase (主要有 for 主要由, 小时候 for 小时后, 等多种 for 等多重), take the candidate only
   if people type it at least as often (第二步 beside 第二部: yes); otherwise leave the choice to
-  the sentence around it (`phrase`). When it is a wrong guess (胀气服用, 面试的点), take the
+  the sentence around it (`phrase`). What people type counts, not only the crawl's pages: 烧汤 before 少糖,
+  形势政策 before 刑事政策, 那一段 before 哪一段. When it is a wrong guess (胀气服用, 面试的点), take the
   candidate if it is right.
 - A fragment often starts with the end of a longer word (化建设 of 数字化建设, 业数字化 of
   企业数字化, 页第 of 首页第) or stops inside one (市市场监, 进一步推); the examples show it.
@@ -76,11 +89,48 @@ to the lists, dated. An add whose reading shares under half its syllables with t
 needs a note saying why (婠婠 wan'wan: 婠 is wan, not guan): a curator that slipped a line gives
 each word the next one's reading, which a syllable count alone does not catch.
 
+A changed mind is an edit by hand: the line moves from one list to the other. Before words go from `add.tsv`,
+type their readings without them: where no word comes first in its place (是韩 for 诗涵, 另含 for 凌寒), read
+the word again and keep it if people know it. A word moved to `reject.tsv` is gone from pinyin,
+联想 and the code tables at the next build: the model and the pack are compiled without it, though both were made
+when it was still in. A new word waits for a new pack.
+
 Two passes keep the reading down: `--brief` batches hold 1000 candidates with the word, reading,
 count and the engine's candidates only, where a curator may also answer `unsure` (nothing else on
 the line). Most candidates need no sentences: a fragment, a brand of a gambling site or a set
 phrase shows as one. apply.py writes the unsure ones to `batch-NNN.unsure.txt`, and
 `batches.py --words <that file>` makes the second pass's batches, with the sentences.
+
+## Cleaning the model
+
+The model is made from web pages, porn, gambling and adverts among them. How it is kept clean, as the user set it
+(2026-12-19): 「规则可以严一点，然后把过滤掉的一一审核，再把误删的加回去，这样就简单了」. At each new model, crawl or change of the rules:
+
+1. The rules are strict and simple: broad groups in `apart.tsv`, the words of `coarse.txt`, no exception in either. A
+   dirty pair seen in 联想 widens a group; a plain one cut never narrows it.
+2. `youmo-dict pinyin ... --cut now.tsv` writes out all they cut. Every pair new since the last time is read, by a reader
+   and not a script; nothing is put back unread. Those read before are what the last release (0.8.0 on) cuts: compile its model in a
+   worktree of its tag with `--cut then.tsv` (the rules, coarse.txt and the pinned model are all in the tag), and
+
+   ```
+   awk -F'\t' 'NR==FNR { read[$1 FS $2]; next } !(($1 FS $2) in read)' then.tsv now.tsv
+   ```
+
+   is what is left to read; a pair in `together.tsv` is not cut, so in neither. The first time, December 2026, all 29,015
+   pairs and some 11,000 of three words were read, and 1,263 and 2812 put back.
+3. What has a plain use goes in `together.tsv`: news, law, police, medicine, the body, everyday speech and cursing, a
+   bad word beside 的, 了 or a mark. One mostly seen in porn or adverts does not, though a plain sentence could have it
+   (激情 视频): 联想 would show it to everybody. Where it would not, the pair not among the first 30 after its first word
+   (购买 冰毒, 舔 乳头), it goes back; so do three words an `after` line cut, the last not among the first 30 after the
+   other two, unless they are porn or an advert themselves (两侧 的 睾丸 back; 湿透 的 内裤, shown third, not). Shown, they
+   go back only where the first two say as much: 女性 的 乳房, 卖淫 的 妓女, 阴茎 和 阴道.
+4. The plain sentences of `lib/ime-eval/data/pinyin-near-vulgar.tsv` are the last check (LexiconUatTest). For one lost,
+   read the pair it needs: plain, it goes in `together.tsv`; if not, the sentence's tag becomes `cut`,
+   with what comes first instead under it. To judge a pair whose next word is harmless in itself, compile with it put back
+   and look at 联想 after the first word and after the two (`youmo-eval predict`): the pair's own trigrams come back too.
+
+A pair put back never brings a word of `coarse.txt` to 联想, whole or made with the word before it, unless the user put
+it in there before (PinyinUatTest.predictionsGoOnToNothingObscene).
 
 ## Words in the code tables (a release standard)
 

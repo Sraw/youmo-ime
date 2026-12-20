@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.dicttool
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -87,6 +88,79 @@ class PageCleanerTest {
         assertEquals(long, cleaner.clean(long))
         // two over and over is left out however long
         assertNull(cleaner.clean("哈嘿".repeat(5000) + "。"))
+    }
+
+    /** Pages [first] to [last] with [words], one ending each of the first sentences. */
+    private fun saying(first: Int, last: Int, vararg words: String) = (first..last).flatMap(::article)
+        .mapIndexed { i, line -> words.getOrNull(i)?.let { line.dropLast(it.length + 1) + it + "。" } ?: line }.joinToString("\n")
+
+    @Test
+    fun aPageOfPornGamblingOrDrugSellingGoesThoughItsWordsAreFew() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        // two words in 750 Han characters: under the old 3 a thousand
+        for (sold in listOf(arrayOf("蜜穴", "抽插"), arrayOf("约炮", "人妻"), arrayOf("乐鱼", "体育官网"), arrayOf("百家樂", "博彩"), arrayOf("催情水", "持久液"))) {
+            val page = saying(10, 12, *sold)
+            assertNull(sold.joinToString(), cleaner.clean(page))
+        }
+        // one of them alone, three times
+        assertNull(cleaner.clean(saying(10, 12, "娛樂城", "娛樂城", "娛樂城")))
+        // a long novel with three words in 5000
+        assertNull(cleaner.clean(saying(10, 29, "潮吹", "小穴", "抽插")))
+    }
+
+    @Test
+    fun newsLawHealthAndThePagesAgainstThemStay() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        for (told in listOf(
+            arrayOf("色情", "赌博", "赌场", "卖淫嫖娼"), arrayOf("冰毒", "海洛因", "禁毒", "缉毒"), arrayOf("自慰", "内射", "人妻", "自慰"),
+            // an everyday word's part: 国内射击, 人口爆炸, 韦德 the player
+            arrayOf("国内射击", "人口爆炸", "韦德", "博彩"), arrayOf("威而钢", "催情", "持久液"), arrayOf("裸聊"),
+        )) {
+            val page = saying(36, 39, *told)
+            assertEquals(told.joinToString(), page, cleaner.clean(page))
+        }
+        // the police telling of it, and the same page without them
+        val told = saying(36, 39, "博彩", "百家乐", "警方", "判处")
+        assertEquals(told, cleaner.clean(told))
+        assertNull(cleaner.clean(told.replace("警方", "大家").replace("判处", "都说")))
+    }
+
+    @Test
+    fun aWordInsideAnEverydayOneIsNotCounted() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        // each word three times, which its own page does not survive
+        for ((inside, alone) in listOf(
+            "曹操逼迫" to "操逼", "体操逼近" to "操逼", "青草逼近" to "草逼", "小穴位" to "小穴", "小鸡八只" to "鸡八", "牛乳交易" to "乳交", "巨乳症" to "巨乳",
+            "浪潮吹来" to "潮吹", "音乐竞赛" to "乐竞", "快乐竞猜" to "乐竞", "快乐鱼" to "乐鱼", "北京28日电" to "北京28", "北京2800" to "北京28",
+            "中华体会" to "华体会", "清华体会" to "华体会", "米兰体育场" to "米兰体育", "皇冠体育馆" to "皇冠体育", "开云官方宣布" to "开云官方",
+            "雷公藤素" to "藤素", "黄藤素" to "藤素",
+        )) {
+            val page = saying(36, 39, inside, inside, inside)
+            assertEquals(inside, page, cleaner.clean(page))
+            // alone it costs the page, or its line
+            val said = saying(36, 39, "$alone，$alone，$alone")
+            assertNotEquals(alone, said, cleaner.clean(said))
+        }
+    }
+
+    @Test
+    fun thePolicesWarningOfNudeChatsAndPornSitesStays() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        for (told in listOf(arrayOf("裸聊", "裸聊", "裸聊", "反诈", "民警"), arrayOf("成人网站", "裸聊", "约炮", "警方", "嫌疑人"))) {
+            val page = saying(36, 39, *told)
+            assertEquals(told.joinToString(), page, cleaner.clean(page))
+            assertNull(cleaner.clean(saying(36, 39, *told.take(3).toTypedArray())))
+        }
+    }
+
+    @Test
+    fun aLineWithAnObsceneWordIsLeftOutOfAPageThatStays() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        val page = article(34) + article(35)
+        val said = page.toMutableList().apply { add(5, "这句话里有个操逼的词。") }
+        assertEquals(page.joinToString("\n"), cleaner.clean(said.joinToString("\n")))
+        val near = page + "春节日益逼近，生日逼近，懵逼的人说牛逼。" + "曹操逼迫百官，野草逼近。"
+        assertEquals(near.joinToString("\n"), cleaner.clean(near.joinToString("\n")))
     }
 
     @Test

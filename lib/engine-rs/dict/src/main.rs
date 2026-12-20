@@ -3,6 +3,7 @@
 
 //! Compiles the data files the engine maps, from their text sources (specs/data-and-build.md), on the build host.
 
+mod apart;
 mod char_readings;
 mod chars;
 mod container;
@@ -23,6 +24,7 @@ use std::process::ExitCode;
 use text::{Fail, Ordered, Result, ensure, fixed, read};
 use youmo_engine::PinyinData;
 use youmo_engine::data::{CharInfo, CharLevels, Misreading, WordLayers};
+use youmo_engine::runtime::factory;
 use youmo_engine::user::word_pack;
 use youmo_engine::voice::is_han_script;
 use youmo_host::chinese_converter::{ChineseConverter, OpenCcData};
@@ -39,7 +41,7 @@ const MANY: usize = usize::MAX;
 
 const COMMANDS: [Command; 15] = [
     Command {
-        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
+        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
 the text's words corrected by lexicon/'s lists; the tones of Unihan's readings (likeliest list first), of
 phrase-pinyin-data's words and tones.tsv's",
@@ -261,14 +263,48 @@ fn pinyin_data(o: &Options) -> Result<()> {
     let mut builder = pinyin::PinyinBuilder::new(&layers)?;
     let lm = o.path("--lm");
     let model = &mut builder.model;
-    println!(
-        "{}",
-        counts(&ngram::read_arpa(&read(lm)?, lm, |words, prob, backoff| model.ngram(words, prob, backoff))?)
+    let removed = o.text("--remove")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
+    let rejected = o.text("--reject")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
+    let texts = texts.into_iter().map(|path| Ok((read(path)?, path))).collect::<Result<Vec<_>>>()?;
+    let gone = lists::gone(&removed, rejected, texts.iter().map(|t| t.0.as_str()));
+    let mut apart = match o.text("--apart")? {
+        Some((text, path)) => apart::Apart::of(&text, path, factory::coarse_list())?,
+        None => apart::Apart::default(),
+    };
+    ensure!(
+        o.values.contains_key("--apart") || ["--together", "--cut"].iter().all(|f| !o.values.contains_key(*f)),
+        "--together and --cut are for --apart"
     );
+    if let Some((text, path)) = o.text("--together")? {
+        apart.keep(&text, path)?;
+    }
+    let mut cut = apart::CutList::default();
+    let read_all = ngram::read_arpa(&read(lm)?, lm, |words, prob, backoff| {
+        let turned_down = words.iter().any(|w| gone.contains(*w));
+        if let Some(why) = apart.cut(words).filter(|_| !turned_down) {
+            cut.add(words, why, prob);
+        } else if !turned_down {
+            return model.ngram(words, prob, backoff);
+        }
+        model.leave_out(words, prob);
+        Ok(())
+    })?;
+    println!("{}", counts(&read_all));
+    model.weigh_backoffs();
+    let idle = apart.idle(|w| model.id(w).is_some());
+    ensure!(idle.is_empty(), "--apart and --together have what does nothing, to be taken out: {}", idle.join(", "));
+    if o.values.contains_key("--cut") {
+        let prob = |word: &str, after: Option<&str>| match after {
+            Some(prev) => model.prob_after(model.id(prev)?, model.id(word)?),
+            None => model.id(word).map(|w| model.prob(w)),
+        };
+        std::fs::write(o.path("--cut"), cut.text(&apart, prob))?;
+    }
+    println!("left out of the {}", counts(&model.left_out));
 
     let misread = o.text("--misreadings")?.map_or(Ok(Vec::new()), |(t, path)| lists::misreadings(&t, path))?;
     let mut dictionary = lists::Dictionary {
-        removed: o.text("--remove")?.map(|(t, _)| lists::words(&t)).unwrap_or_default(),
+        removed,
         readings: o.text("--readings")?.map_or(Ok(Ordered::new()), |(t, path)| lists::curated(&t, path))?,
         misread: Ordered::new(),
         entries: 0,
@@ -279,8 +315,8 @@ fn pinyin_data(o: &Options) -> Result<()> {
     for (m, typed) in &misread {
         dictionary.misread.put(m.word.clone(), std::iter::once(typed).chain(&m.misread).cloned().collect());
     }
-    for path in &texts {
-        dictionary.read(&read(path)?, path, &mut builder)?;
+    for (text, path) in &texts {
+        dictionary.read(text, path, &mut builder)?;
     }
     dictionary.corrected(&mut builder)?;
     if dictionary.corrections > 0 {
@@ -289,17 +325,24 @@ fn pinyin_data(o: &Options) -> Result<()> {
     // scored as a user's pack, but a word the dictionary has stays in its layer; the first pack to list a word holds it
     for (name, pack) in &packs {
         let layer = layers.iter().position(|l| *l == pack.layer).unwrap_or(0);
-        let mut scored = 0;
+        let (mut scored, mut turned_down) = (0, 0);
         for word in &pack.words {
             let text = String::from_utf16_lossy(&word.entry.text);
+            if gone.contains(&text) {
+                turned_down += 1;
+                continue;
+            }
             builder.entry(&text, word.entry.syllables.clone(), 0.0, layer)?;
             if builder.model.id(&text).is_none() {
                 builder.model.unigram(&text, word.score, 0.0)?;
                 scored += 1;
             }
         }
-        let words = pack.words.len();
+        let words = pack.words.len() - turned_down;
         println!("{name}: {words} words in layer {}, {scored} of them scored as the pack says", pack.layer);
+        if turned_down > 0 {
+            println!("{name}: {turned_down} words left out, turned down since");
+        }
     }
     println!("dictionary: {} readings", dictionary.entries);
     if dictionary.skipped > 0 {
@@ -357,7 +400,7 @@ fn code_table(o: &Options) -> Result<()> {
     }
     let words = o.text("--words")?;
     if words.is_some() || o.values.contains_key("--pinyin") {
-        let pack: Vec<(String, f32)> = match &words {
+        let mut pack: Vec<(String, f32)> = match &words {
             Some((text, path)) => {
                 let pack = word_pack::parse(text::all_lines(text), path)?;
                 pack.words.iter().map(|w| (String::from_utf16_lossy(&w.entry.text), w.score)).collect()
@@ -366,6 +409,12 @@ fn code_table(o: &Options) -> Result<()> {
         };
         let held = o.values.get("--pinyin").map(|path| bytes(path)).transpose()?;
         let data = held.as_deref().map(|b| PinyinData::open(b, false)).transpose()?;
+        // a word turned down since the pack was made is not in the data it went into
+        if let Some(data) = &data {
+            let held: std::collections::HashSet<String> =
+                (0..data.vocabulary.size()).map(|id| data.vocabulary.word(id)).collect();
+            pack.retain(|w| held.contains(&w.0));
+        }
         let all = table::words_by_use(&pack, data.as_ref());
         let fresh: std::collections::HashSet<&str> = pack.iter().map(|w| w.0.as_str()).collect();
         let added = table.add_words(&all, table::scorer(&pack, data.as_ref()), |w| fresh.contains(w))?;

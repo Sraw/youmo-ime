@@ -4,7 +4,7 @@
 use super::{Cand, holds};
 use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CoarseWords, UserWords};
-use crate::text::Text;
+use crate::text::{Text, u16s};
 use crate::user::UserModel;
 use std::collections::HashMap;
 
@@ -50,7 +50,12 @@ impl CoarseCandidates<'_, '_> {
 
     // one word coarse, or consecutive words spelling one the user never typed (射 then 精)
     fn is_coarse(&self, c: &Cand, typed_once: &mut HashMap<Text, bool>) -> bool {
+        let text = u16s(&c.text);
         let words = &c.words;
+        // a phrase the user wrote has no word
+        if self.coarse.is_alone(&text) && !words.contains(&NO_WORD) && !self.typed(&text) {
+            return true;
+        }
         let user = self.user.map(|u| u as &dyn UserWords);
         for i in 0..words.len() {
             if self.coarse.unasked(words[i], user, self.data.vocabulary.size()) {

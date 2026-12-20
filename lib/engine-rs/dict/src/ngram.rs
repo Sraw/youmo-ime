@@ -5,7 +5,7 @@
 
 use crate::container::{Writer, elias_fano, packed};
 use crate::text::{Result, each_line, ensure};
-use std::collections::HashMap;
+use std::collections::{HashMap, HashSet};
 use youmo_engine::data::ngram_sections as section;
 use youmo_engine::user::source_text::{fields, is_separator, java_float};
 
@@ -128,6 +128,12 @@ pub struct Ngrams {
     uni: Vec<(f32, f32)>,
     bi: Vec<(i32, i32, f32, f32)>,
     tri: Vec<(i32, i32, i32, f32)>,
+    /// How many n-grams of each order were left out ([leave_out](Self::leave_out)).
+    pub left_out: [usize; MAX_ORDER],
+    // what the left out words had between them, and the contexts that lost an n-gram
+    lost: f64,
+    lost_after: HashSet<i32>,
+    lost_after_two: HashSet<(i32, i32)>,
 }
 
 impl Ngrams {
@@ -153,6 +159,53 @@ impl Ngrams {
         Ok(())
     }
 
+    /// [words], one to three, are not to be in the model: what the model has goes on without them once its
+    /// [backoffs](Self::weigh_backoffs) are weighed anew.
+    pub fn leave_out(&mut self, words: &[&str], prob: f32) {
+        self.left_out[words.len() - 1] += 1;
+        match words {
+            [_] => self.lost += 10f64.powf(prob as f64),
+            [prev, _] => self.lost_after.extend(self.id(prev)),
+            [prev2, prev, _] => self.lost_after_two.extend(self.id(prev2).zip(self.id(prev))),
+            _ => {}
+        }
+    }
+
+    /// The backoff weight of each context that lost an n-gram, so what may follow it adds up to one again (`Mixer`'s
+    /// formula); the others' as they were, though a word left out may have had 0.4% of what they back off to.
+    pub fn weigh_backoffs(&mut self) {
+        if self.lost_after.is_empty() && self.lost_after_two.is_empty() {
+            return;
+        }
+        let p = |log10: f32| 10f64.powf(log10 as f64);
+        let mut sums: HashMap<i32, (f64, f64)> = self.lost_after.iter().map(|&v| (v, (0.0, self.lost))).collect();
+        for &(v, w, prob, _) in &self.bi {
+            if let Some(s) = sums.get_mut(&v) {
+                *s = (s.0 + p(prob), s.1 + p(self.uni[w as usize].0));
+            }
+        }
+        for (v, s) in sums {
+            self.uni[v as usize].1 = backoff(s);
+        }
+        self.bi.sort_unstable_by_key(|b| (b.0, b.1));
+        let mut sums: HashMap<(i32, i32), (f64, f64)> =
+            self.lost_after_two.iter().map(|&context| (context, (0.0, 0.0))).collect();
+        for &(u, v, w, prob) in &self.tri {
+            if let Some(s) = sums.get_mut(&(u, v)) {
+                let lower = match self.bi.binary_search_by_key(&(v, w), |b| (b.0, b.1)) {
+                    Ok(at) => p(self.bi[at].2),
+                    Err(_) => p(self.uni[v as usize].1) * p(self.uni[w as usize].0),
+                };
+                *s = (s.0 + p(prob), s.1 + lower);
+            }
+        }
+        for b in &mut self.bi {
+            if let Some(&s) = sums.get(&(b.0, b.1)) {
+                b.3 = backoff(s);
+            }
+        }
+    }
+
     pub fn id(&self, word: &str) -> Option<i32> {
         self.ids.get(word).copied()
     }
@@ -171,6 +224,12 @@ impl Ngrams {
 
     pub fn prob(&self, word: i32) -> f32 {
         self.uni[word as usize].0
+    }
+
+    /// The probability of [word] after [prev], where the model has the two; once [weigh_backoffs](Self::weigh_backoffs)
+    /// has them in order.
+    pub fn prob_after(&self, prev: i32, word: i32) -> Option<f32> {
+        self.bi.binary_search_by_key(&(prev, word), |b| (b.0, b.1)).ok().map(|at| self.bi[at].2)
     }
 
     /// How many words have a unigram.
@@ -225,6 +284,16 @@ impl Ngrams {
         out.add(section::TRI_PROB_CODEBOOK, book);
         Ok(())
     }
+}
+
+// log10 of what is left after the n-grams of a context, [explicit] together, over what they have where it backs off to
+fn backoff((explicit, lower): (f64, f64)) -> f32 {
+    // nothing follows, or every word does
+    if explicit == 0.0 || 1.0 - lower <= 1e-6 {
+        return 0.0;
+    }
+    // never quite nothing: rounding can take a full context past one
+    ((1.0 - explicit).max(1e-9) / (1.0 - lower)).log10() as f32
 }
 
 // a NaN would poison the quantizer: it equals nothing, so it breaks every bin it lands in
@@ -366,6 +435,35 @@ mod tests {
         assert_eq!(wrong("-0.7 a b a", "-0.7 a b a 0"), "lm:17: expected a 3-gram, got \"-0.7 a b a 0\"");
         assert_eq!(wrong("-0.2 a", "x a"), "lm:13: bad probability \"x\"");
         assert_eq!(wrong("ngram 2 = 2", "ngram 3=2"), "lm:4: header lists order 3 where 2 was expected");
+    }
+
+    // each context's words add up to one, with b gone and nothing after a: as before for c, which lost nothing
+    #[test]
+    fn what_follows_a_context_adds_up_to_one_without_what_is_left_out() {
+        let full = [
+            ("a", 0.4, 0.5),
+            ("b", 0.3, 1.0),
+            ("c", 0.3, 1.0),
+            ("a b", 0.7, 1.0),
+            ("c a", 0.4, 0.75),
+            ("c b", 0.2, 1.0),
+            ("c a c", 0.6, 1.0),
+            ("c a b", 0.1, 1.0),
+        ];
+        let mut n = Ngrams::default();
+        for (words, p, backoff) in full {
+            let words: Vec<&str> = words.split(' ').collect();
+            let (p, backoff) = (f32::log10(p), f32::log10(backoff));
+            if words.contains(&"b") { n.leave_out(&words, p) } else { n.ngram(&words, p, backoff).unwrap() }
+        }
+        assert_eq!(n.left_out, [1, 2, 1]);
+        n.weigh_backoffs();
+        let weight = |log10: f32| (10f32.powf(log10) * 1000.0).round() / 1000.0;
+        assert_eq!(weight(n.uni[0].1), 1.0, "a has nothing after it any more");
+        // (1 - 0.4) over (1 - 0.3 of b - 0.4 of a), so a and c after c are 0.4 + 2.0 * 0.3
+        assert_eq!(weight(n.uni[1].1), 2.0);
+        // (1 - 0.6) over (1 - 0.3), what c has after a alone
+        assert_eq!(weight(n.bi[0].3), 0.571);
     }
 
     #[test]

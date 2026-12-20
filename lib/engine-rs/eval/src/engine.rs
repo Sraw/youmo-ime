@@ -17,6 +17,7 @@ use youmo_engine::pinyin::{
 use youmo_engine::reading::ReadingTable;
 use youmo_engine::rerank::reranker::{LIMIT, WEIGHT};
 use youmo_engine::rerank::{GatedPicker, Reranker, SentenceModel, SentencePicker};
+use youmo_engine::runtime::factory;
 use youmo_engine::session::{Keys, PinyinParts};
 use youmo_engine::stroke::Strokes;
 use youmo_engine::text::{Text, u16s};
@@ -63,7 +64,7 @@ pub fn text_words(data: Data, index: &'static WordIndex<'static, 'static>) -> Wo
 
 /// The words never offered unasked, as the app's session has them.
 pub fn coarse(index: &WordIndex) -> CoarseWords {
-    CoarseWords::of(youmo_engine::runtime::factory::coarse_list(), |w| index.find(&u16s(w)))
+    CoarseWords::of(factory::coarse_list(), |w| index.find(&u16s(w))).with_alone(factory::coarse_alone())
 }
 
 pub const NO_LATIN: &str = "no-latin";
