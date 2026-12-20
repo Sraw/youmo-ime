@@ -29,6 +29,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### 修复
 
 - 从备份恢复后，导入的词库有时在键盘里不生效：安卓上偶尔出现，鸿蒙上要打开一次 **基础词库** 页才生效；备份里还没转换的 `.txt` 词库也一样。现在恢复完就能用。
+- iPhone：打字时候选栏右边的 ⌄ 和没打字时的 **隐藏键盘** 在有些屏幕宽度上错开 1–2 点，现在在同一个位置。
 
 ### Main changes
 
@@ -49,6 +50,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 ### Fixes
 
 - Dictionaries you imported did not always work in the keyboard after restoring a backup: now and then on Android, and on HarmonyOS until the base dictionaries page was opened; `.txt` ones not yet converted neither. They work right after the restore now.
+- iPhone: on some screen widths the ⌄ at the right of the candidates stood 1–2 points off **Hide keyboard**, whose place it takes while you type; they are in the same place now.
 
 ---
 

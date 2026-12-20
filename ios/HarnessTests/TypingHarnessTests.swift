@@ -284,6 +284,43 @@ final class TypingHarnessTests: HarnessCase {
         waitFor(app.buttons["key-n"], "exists == false", "hidden")
     }
 
+    /// ⌄ is in 隐藏键盘's place at every phone's width, not only the simulator's: what stays does not move by a point.
+    // @Uat("TB-110")
+    func testExpandKeyStaysAtEveryWidth() throws {
+        try harness()
+        let whole = h.window.frame
+        let window = h.window
+        // not a defer: a failure leaves the test without running it
+        addTeardownBlock { window.frame = whole }
+        for width: CGFloat in [320, 375, 390, 393, 402, 430, 440, 844] {
+            h.window.frame = CGRect(x: 0, y: 0, width: width, height: whole.height)
+            try launch()
+            let hide = app.buttons["bar-hide"].frame
+            XCTAssertEqual(hide.maxX, width - 4, "the keyboard is \(width) wide")
+            type("ni")
+            XCTAssertEqual(app.buttons["expand"].frame, hide, "\(width) wide")
+        }
+    }
+
+    /// The room changed with words up, when the toolbar is not laid out (turned, or iOS's 下一个键盘 key come): ⌄ is already
+    /// where 隐藏键盘 is once they are gone.
+    func testExpandKeyFollowsTheRoomWhileTyping() throws {
+        try launch()
+        let window = h.window, whole = window.frame
+        addTeardownBlock { window.frame = whole }
+        for (width, switchKey) in [(375, false), (375, true), (320, true), (440, false), (440, true)] as [(CGFloat, Bool)] {
+            type("ni")
+            window.frame = CGRect(x: 0, y: 0, width: width, height: whole.height)
+            h.needsSwitchKey = switchKey
+            h.controller.view.setNeedsLayout()
+            window.layoutIfNeeded()
+            let expand = app.buttons["expand"].frame
+            XCTAssertEqual(expand.maxX, width - (switchKey ? 44 : 4), "\(width) wide")
+            for _ in 0..<2 { app.buttons["key-backspace"].tap() }
+            XCTAssertEqual(app.buttons["bar-hide"].frame, expand, "\(width) wide, 下一个键盘 \(switchKey)")
+        }
+    }
+
     /// 符 opens the symbol panel: a category's symbols, one typed goes back to the letters and is among the recently
     /// used; 123 the number board, its keypad and side column typed as they are.
     // @From("test9Panels")

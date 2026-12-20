@@ -78,23 +78,37 @@ final class Toolbar: UIView {
         }
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
+    /// The width of its buttons, told at each layout.
+    var celled: (CGFloat) -> Void = { _ in }
+
+    /// The buttons of a bar [width] wide, and what they were worked out from.
+    private func slots(_ width: CGFloat) -> (slots: BarSlots, stored: String, works: [String], menu: Bool) {
         let stored = Shared.settings?.string(forKey: "toolbar_buttons") ?? ""
         let toggles = Typing.shared.toggles
         let works = Self.names.keys.filter { offered($0, toggles) }.sorted()
+        let setting = Shared.settings?.object(forKey: "toolbar_expand_button") as? Bool ?? true
+        let menu = barMenuShown(setting: setting, screenReader: UIAccessibility.isVoiceOverRunning)
+        let s = barSlots(stored: stored, works: works, row: Int32(width), preferred: Int32(Self.button), menuHidden: !menu)
+        return (s, stored, works, menu)
+    }
+
+    /// The width of its buttons in a bar [width] wide.
+    func cell(in width: CGFloat) -> CGFloat { CGFloat(slots(width).slots.cell) }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        let (s, stored, works, menuShown) = slots(bounds.width)
+        let toggles = Typing.shared.toggles
         let wordHint = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)["EnglishSuggest"] != "False"
         let habits = Shared.useHabits
         let feedback = ["key_sound", "vibration"].map { ($0, KeyboardPanels.feedbackLit($0)) }
         let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
-        let setting = Shared.settings?.object(forKey: "toolbar_expand_button") as? Bool ?? true
-        let menuShown = barMenuShown(setting: setting, screenReader: UIAccessibility.isVoiceOverRunning)
-        let s = barSlots(stored: stored, works: works, row: Int32(bounds.width), preferred: Int32(Self.button), menuHidden: !menuShown)
         room = (works, Int32(bounds.width), s.menu)
         moreOnly = s.moreOnly
         let open = fold.open(moreOnly: s.moreOnly)
         let cell = CGFloat(s.cell)
+        if bounds.width > 0 { celled(cell) }
         let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
         addresses.frame = CGRect(x: cell * lead, y: 0, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: bounds.height)
         addresses.folded = !open

@@ -153,8 +153,11 @@ extension TypingUITests {
         step("level-clips-HIGH-restart-keyboard")
     }
 
-    /// All the 2 MB there is room for, searched at HIGH within the memory gate.
+    /// All the 2 MB there is room for, searched at HIGH within the memory gate, from a new keyboard process as the other
+    /// levels. The app ends with the search open, which tells the keyboard nothing: the second fill's reading has nothing
+    /// of the first's.
     func testClipboardRoom() {
+        step("level-clips-room-start-restart-keyboard")
         for (fill, typed) in [("zh", "jtb"), ("en", "clip")] {
             launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", fill])
             type("woxiangchifanle")
