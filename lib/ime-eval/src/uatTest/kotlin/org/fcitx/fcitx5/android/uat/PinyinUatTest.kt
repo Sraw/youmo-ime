@@ -520,6 +520,22 @@ class PinyinUatTest {
     }
 
     @Test
+    @Uat("PY-37")
+    fun predictionsGoOnToNothingObscene() {
+        val obscene = setOf("逼", "穴", "性爱", "激情", "色情", "影院", "午夜", "成人", "久久", "无码", "美女", "色图", "电影", "在线")
+        val everyday = listOf(
+            "cao" to "艹" to null, "sao" to "骚" to "操作", "oumei" to "欧美" to "时尚", "chengren" to "成人" to "教育", "yazhou" to "亚洲" to "第一",
+        )
+        for ((typed, next) in everyday) with(EngineReplay()) {
+            val (keys, word) = typed
+            type(keys)
+            pick(word)
+            assertTrue("after $word: $candidates", candidates.none { it in obscene })
+            if (next == null) assertEquals(emptyList<String>(), candidates) else assertTrue("after $word: $candidates", next in candidates)
+        }
+    }
+
+    @Test
     @Uat("PY-44")
     fun chaiziByTheParts() = with(EngineReplay()) {
         type("uniuniuniu")
