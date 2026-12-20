@@ -5,7 +5,7 @@ import { pasteboard } from '@kit.BasicServicesKit';
 import { inputMethod, InputMethodExtensionContext, inputMethodEngine } from '@kit.IMEKit';
 import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { common } from '@kit.AbilityKit';
+import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
   learningFree, LentFile, MenuDone, MenuLine, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
@@ -98,6 +98,7 @@ const NOT_WRITTEN_HERE = '这里不能手写：英文和密码框里没有手写
 const UNLOADABLE = '输入法数据无法加载，请重新安装应用；如果是导入的码表，请重新导入。';
 // the learning directory is another engine's for now
 const NOT_KEPT = '没存下，过一会儿再试一次';
+const PAGE_NOT_OPENED = '页面没有打开，可以从桌面点幽默输入法的图标';
 // either side of the cursor: a longer text is not told apart from another
 const WHOLE_READ = 10000;
 // handwriting's models stay this long after 手写 is off
@@ -1827,13 +1828,24 @@ export class Typing {
     return Typing.settings.toolbarExpand;
   }
 
+  // the harness's, in place of the system's
+  static pageStarter: ((want: Want) => Promise<void>) | undefined = undefined;
+
   static openApp(page: string, more: Record<string, number | boolean | string> = {}): void {
     const context = Typing.context as InputMethodExtensionContext | undefined;
-    context?.startAbility({
+    if (context === undefined) {
+      return;
+    }
+    const want: Want = {
       bundleName: context.applicationInfo.name, abilityName: 'EntryAbility',
       parameters: { 'page': page, 'clip': more['clip'], 'add': more['add'], 'scroll': more['scroll'], 'share': more['share'],
         'folder': more['folder'] }
-    }).catch((e: Error) => hilog.error(DOMAIN, TAG, 'app: %{public}s', e.message));
+    };
+    const started = Typing.pageStarter === undefined ? context.startAbility(want) : Typing.pageStarter(want);
+    started.catch((e: BusinessError) => {
+      hilog.error(DOMAIN, TAG, 'app: %{public}d %{public}s', e.code, e.message);
+      Typing.tell(PAGE_NOT_OPENED);
+    });
   }
 
   /** The engine whose language a talk asks: none in a password field. */

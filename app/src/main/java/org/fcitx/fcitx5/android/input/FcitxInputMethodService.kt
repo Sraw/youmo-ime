@@ -128,6 +128,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceCommit
 import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.scene.engine.section
+import org.fcitx.fcitx5.android.utils.KeyboardPages
 import org.fcitx.fcitx5.android.utils.alpha
 import org.fcitx.fcitx5.android.utils.forceShowSelf
 import org.fcitx.fcitx5.android.utils.inputMethodManager
@@ -1322,6 +1323,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         super.onWindowHidden()
         windowHidden = true
         inputViewShown.hidden()
+        KeyboardPages.over()
     }
 
     override fun onWindowShown() {
@@ -1953,6 +1955,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     override fun onDestroy() {
         if (BoardLog.opened === boardOpened) BoardLog.opened = null
         if (EngineNotices.sayer === engineSayer) EngineNotices.sayer = null
+        KeyboardPages.over()
         editingSession.kept.cancel()
         // its wake posted takes the service with it till it runs
         keptWake.rewake()

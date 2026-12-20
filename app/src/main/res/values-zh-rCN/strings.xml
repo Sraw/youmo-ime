@@ -1817,6 +1817,12 @@
     <string name="pack_text_needed_update">文字包需要更新到 v%1$d</string>
     <string name="pack_text_needed_app">文字包 v%1$d 是给更新版应用的：请更新幽默输入法</string>
     <string name="pack_text_damaged">文字包已损坏，请重新导入</string>
+    <string name="page_not_opened">页面没有打开，可能被系统拦下了。可以从桌面点幽默输入法的图标打开</string>
+    <string name="page_not_opened_pop_up">页面没有打开，可能被系统拦下了。可以从桌面点幽默输入法的图标打开，或在系统设置里给它允许「后台弹出界面」</string>
+    <string name="page_not_opened_locked">手机解锁后才能打开页面</string>
+    <string name="page_missing">这台手机上没有这个页面</string>
+    <string name="page_text_too_long">内容太长，打不开页面</string>
+    <string name="page_failed">页面打不开</string>
     <string name="pack_gate_hint">点这里打开「资源包」</string>
     <string name="pack_gate_switch">切换输入法</string>
     <string name="pack_text_needed_short">需要导入文字包：设置 → 资源包</string>

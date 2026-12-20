@@ -958,3 +958,61 @@ def lc51(d):
         d._keys = None
         d.type("nihao ")
         d.expect_field("你好", msg=f"{field} 里是「{{got}}」")
+
+
+@case("LC-52", mutates=True)
+def lc52(d):
+    note = "页面没有打开"
+    entries = ("主题", "输入法设置", "按键")
+
+    def panel(title):
+        d.expand_toolbar()
+        d.tap_text("状态区域", where="ime", scroll=False, after=0.8)
+        d.tap_text(title, where="ime", scroll=False, after=0)
+
+    def said(s):
+        return any(note in t for t in s.texts("all"))
+
+    def opens(title, how):
+        d.sh("logcat -c")
+        panel(title)
+        d.wait(lambda s: PKG in d.top_activity() or None, timeout=8, step=0.3, what=f"{how}，{title} 的页面")
+        time.sleep(2)
+        # the notice goes with the keyboard, so on the screen it is never seen here
+        check("page not opened" not in d.sh("logcat -d"), f"{how}，{title} 打开了还提示没打开")
+        d.open_page("text")
+
+    # its tasks gone, the process kept: the keyboard is in use
+    def no_page():
+        for t in re.findall(r"taskId=(\d+): " + re.escape(PKG) + "/", d.sh("am stack list")):
+            d.sh(f"am stack remove {t}")
+        time.sleep(1)
+        check(PKG + "/" not in d.sh("am stack list"), "App 还有页面开着")
+        check(d.sh(f"pidof {PKG}").strip(), "键盘的进程没了")
+
+    d.open_page("text")
+    for title in entries:
+        no_page()
+        opens(title, "App 没有页面开着")
+    for title in entries:
+        opens(title, "App 有页面开着")
+    # screen pinning refuses a new task with no error, as a phone's background pop-up limit does
+    task = re.search(r"topResumedActivity=.* t(\d+)", d.sh("dumpsys activity activities"))
+    if not task:
+        raise Blocked("找不到测试页的 task")
+    d.after_case.append(lambda: d.sh("am task lock stop"))
+    d.sh(f"am task lock {task.group(1)}")
+    time.sleep(1.5)
+    for title in entries:
+        panel(title)
+        d.wait(lambda s: said(s) or None, timeout=5, step=0.3, what=f"{title} 被拦下后键盘上方的提示")
+        d.shot("ime", f"{title} 被拦下")
+        d.wait(lambda s: not said(s) or None, timeout=10, step=0.3, what="提示自己消失")
+    d.sh("am task lock stop")
+    time.sleep(1.5)
+    opens("主题", "解除后")
+    return "没拦时都打开、不提示；拦下时三个都提示了"
+
+
+case("LC-53", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 aPageTheSystemRefusesIsSaidAboveTheKeys")(lambda d: None)
