@@ -2804,6 +2804,23 @@ class HarmonyDriver(Driver):
         if buttons:
             self._click(*_middle(buttons[max(buttons)]["bounds"]))
             time.sleep(0.8)
+        else:
+            self.answer_permission("不允许", "禁止", "Deny")
+
+    def answer_permission(self, *choices):
+        """the first of choices there is tapped in the system's permission dialog; once refused it is 设置's own sheet that
+        is asked, where a choice is done by the button under the list. Whether there was one"""
+        layout = self.hdc.layout()
+        choice = next(filter(None, (_layout_text(layout, t) for t in choices)), None)
+        if not choice:
+            return False
+        done = next(filter(None, (_layout_text(layout, t) for t in ("确定", "Confirm"))), None)
+        self._click(*_middle(choice["bounds"]))
+        time.sleep(0.8)
+        if done:
+            self._click(*_middle(done["bounds"]))
+            time.sleep(0.8)
+        return True
 
     def _scroll_to(self, id, back=False):
         """the page scrolled until id is well on the screen, not under its bottom edge or the gesture bar; back: towards

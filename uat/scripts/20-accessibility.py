@@ -262,7 +262,8 @@ def ax25(d):
         r.twice({"bounds": f"[{left},{(top + bottom) // 2}][{left + (right - left) // 20},{bottom}]"})
         check(r.comes(lambda: not r.node("menu-out")), "双击菜单外面没关掉菜单")
         r.twice(second, 1500)
-        r.twice(r.node("menu-0"))
+        # a line's number is its act's, not its place
+        r.twice(next(a for a in r.nodes() if a.get("id", "").startswith("menu-") and a.get("text") == "屏蔽"))
         nodes = r.nodes()
         lines = {a["text"]: a for a in nodes if a.get("id", "").startswith("menu-") and a.get("text")}
         can = {a["bounds"]: a["enabled"] for a in nodes if a.get("type") == "ListItem"}
@@ -275,11 +276,12 @@ def ax25(d):
         r.twice(undo)
         check(second["text"] in d.cands(), f"双击撤销后「{second['text']}」没回来")
         r.twice(r.node("expand"))
-        r.comes(lambda: len(r.keys()) < 10)
+        r.comes(lambda: len(r.keys()) < 20)
         side = [a["text"] for a in r.keys().values()]
-        check(side == ["上一页候选词", "更多候选词", "退格", "回车"], f"展开后旁边的键读 {side}")
+        check(side == ["上一页候选词", "更多候选词", "退格", "回车", "只列单字：关", "按笔画筛选，点按改按声调", "横", "竖", "撇", "点", "折",
+                       "清空声调和笔画"], f"展开后旁边和底下的键读 {side}")
         r.twice(r.node("expand"))
-        r.comes(lambda: len(r.keys()) > 10)
+        r.comes(lambda: len(r.keys()) > 20)
         r.twice(r.node("cand-0"))
         field = r.node("try-lines")["text"]
         check(field == first["text"], f"双击候选后框里「{field}」")

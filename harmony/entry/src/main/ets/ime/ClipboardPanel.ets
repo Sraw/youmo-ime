@@ -618,6 +618,8 @@ export struct ClipboardPanel {
     .columnsGap(6)
     .rowsGap(6)
     .padding(6)
+    // a card scrolled into the padding takes its tap there: drawn there too
+    .clipContent(ContentClipMode.BOUNDARY)
     .width('100%')
     .height('100%')
   }
@@ -834,6 +836,7 @@ export struct ClipboardPanel {
       }
     }
     .padding(SPLIT_PADDING)
+    .clipContent(ContentClipMode.BOUNDARY)
     .scrollBar(BarState.Auto)
     .width('100%')
     .height('100%')
