@@ -1919,6 +1919,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         }
         editingSession.resetComposingState()
         syncCodePlace()
+        passwordKept.finishing(SystemClock.uptimeMillis())
         if (!resizeKept.finishing(SystemClock.uptimeMillis())) postFcitxJob { focusOutIn() }
         contextDropped = true
         hideStatusIcon()
@@ -1934,6 +1935,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (editingSession.codeInField) editingSession.leaveComposition()
         editingSession.codeFinishesInput()
         syncCodePlace()
+        passwordKept.finishing(SystemClock.uptimeMillis())
         if (!resizeKept.finishing(SystemClock.uptimeMillis())) {
             postFcitxJob {
                 focus(false)

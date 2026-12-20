@@ -28,6 +28,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.shadows.ShadowDialog
@@ -157,6 +158,27 @@ class PasswordInputMethodHostTest {
         h.recreate()
         host.synced()
         assertEquals(english, im)
+    }
+
+    @Test
+    @Uat("PR-107")
+    fun aChangeToldAgainOnceTheFieldIsFinishedKeepsItAndTheCode() {
+        enable(pinyin, english)
+        password()
+        pressGlobe(pinyin)
+        type("ni")
+        fun resizedTo(qualifiers: String) {
+            RuntimeEnvironment.setQualifiers(qualifiers)
+            h.service.onConfigurationChanged(Configuration(h.service.resources.configuration))
+            h.idle()
+        }
+        resizedTo("+w851dp-h393dp-land")
+        h.finish()
+        resizedTo("+w800dp")
+        password()
+        assertEquals(pinyin, im)
+        assertEquals("ni", host.preedit)
+        assertEquals("", h.field.text.toString())
     }
 
     @Test
