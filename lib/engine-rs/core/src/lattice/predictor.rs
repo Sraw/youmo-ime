@@ -158,7 +158,7 @@ impl<'a, 'd> Predictor<'a, 'd> {
             if any && !takes {
                 return;
             }
-            let offerable = self.offered(word, &self.after);
+            let offerable = self.offered(word, &self.after) && (p.is_some() || !self.spells_coarse(word));
             any = any || offerable;
             if takes && offerable {
                 best.offer(word, score, &|w| self.text_of(w));
@@ -232,6 +232,14 @@ impl<'a, 'd> Predictor<'a, 'd> {
             score: f32::NEG_INFINITY,
             words: vec![word],
             ends: vec![0],
+        })
+    }
+
+    // whether [word] makes a coarse word of what it follows (妹妹 after 操), one the user never typed
+    fn spells_coarse(&self, word: i32) -> bool {
+        self.coarse.is_some_and(|c| {
+            let joined = [&self.after[..], &self.text_of(word)].concat();
+            c.has_text(&joined) && !self.user.is_some_and(|u| u.typed_text(&joined))
         })
     }
 

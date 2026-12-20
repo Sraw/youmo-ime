@@ -6,7 +6,10 @@
 # same: a word an everyday word sounds the same as, which the web would put first (自慰, 手淫, 精液
 # and 强奸, for 自卫, 手印, 敬业 and 强健).
 # Single characters too (肏), where the web made a vulgar one common.
-# One word a line; Chinese and English alike.
+# One word a line; Chinese and English alike. `a b + c d` is each before the + with each after it (ac, ad, bc, bd): the
+# same thing in other characters, which no dictionary has and the engine puts together, so a candidate whose words spell
+# one is ranked lower too; only whole words count (日 in 生日 is none). `= word`: only where it is the whole candidate,
+# as its characters are an everyday run inside others (买只鸡吧, 草死了).
 
 # 中文：性俚语与色情用语
 小穴
@@ -73,7 +76,49 @@
 毛片
 春药
 强奸
+裸聊
+裸聊视频
+淫趴
+淫叫
+淫液
+淫妻
+淫奴
+淫逼
+自慰棒
+准强奸
+艹
+操 草 艹 肏 日 + 逼 屄 美女 妹妹 妹子 你妈 你娘 你吗 你妹 你大爷 尼玛 他妈 她妈 你妈的 他妈的 她妈的
+操 艹 肏 + 比 你 他 她 死 翻 爆 烂 哭 爽
+草 + 你 他 她 翻 爆 哭 爽
+骚 臊 搔 + 逼 屄 比 货
+小 嫩 肥 美 粉 黑 老 干 舔 插 抠 扣 摸 + 逼 屄
+插 抠 舔 + 穴
+大鸡 小鸡 吃鸡 舔鸡 + 巴 八 芭
+鸡 + 八 芭
+大鸡吧
+小鸡吧
+= 鸡吧
+= 日你
+= 日她
+= 日死
+= 草死
+= 逼紧
+# 中文：赌博招揽与下药，博彩网站的名字；赌博、赌场、彩票、百家乐、冰毒这些词照常
+开云体育
+新葡京
+澳门葡京
+澳门新葡京
+真人荷官
+时时彩
+博彩网
+催情水
+催情药
+听话水
+乖乖水
+迷奸药
 # 中文：重度辱骂
+傻比
+沙比
 傻逼
 傻屄
 煞笔

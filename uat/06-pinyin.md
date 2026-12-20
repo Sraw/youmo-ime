@@ -396,8 +396,8 @@
 
 ### PY-37 [P1] 粗俗词默认不在第一页、不在联想
 - **前提**：B0。
-- **操作**：点 c a o，看候选第一页。
-- **预期**：第一页没有粗俗词（它们在后面的页里）。
+- **操作**：点 c a o，看候选第一页；清掉，再依次打 `caobi`、`caomeinv`、`saobi`、`dajiba`、`luoliao`；最后打 `wocao`、`caomei`、`ticao`、`caoxin`、`ribi`。
+- **预期**：第一页都没有粗俗词，换了同音字的写法也没有（它们在后面的页里）；最后五个的第一个候选照旧是「卧槽」「草莓」「体操」「操心」「日币」。
 - **JVM**：`PinyinUatTest.vulgarWordsAreNotOnTheFirstPage`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ## 改拼音

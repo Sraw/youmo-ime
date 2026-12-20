@@ -150,7 +150,7 @@ impl<'d> Parts<'d> {
         let added = self.added_now();
         let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
         let index = self.assets.index;
-        CoarseWords::of(&words, |w| index.find(&u16s(w)))
+        CoarseWords::of(&words, |w| index.find(&u16s(w))).with_alone(coarse_alone())
     }
 }
 
@@ -173,17 +173,37 @@ pub struct NoSeams;
 
 impl Seams<'_> for NoSeams {}
 
-/// `coarse.txt`: the words never offered unasked (`CoarseWords.LIST`).
+/// `coarse.txt`: the words never offered unasked (`CoarseWords.LIST`), its `a b + c d` lines spelt out.
 pub fn coarse_list() -> &'static [String] {
     static LIST: OnceLock<Vec<String>> = OnceLock::new();
     LIST.get_or_init(|| {
-        include_str!("../../../../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt")
-            .lines()
-            .map(str::trim)
-            .filter(|l| !l.is_empty() && !l.starts_with('#'))
-            .map(str::to_string)
-            .collect()
+        let mut words = Vec::new();
+        for line in coarse_lines().filter(|l| !l.starts_with(ALONE)) {
+            match line.split_once(" + ") {
+                Some((firsts, lasts)) => {
+                    let pairs = firsts.split(' ').flat_map(|a| lasts.split(' ').map(move |b| format!("{a}{b}")));
+                    words.extend(pairs);
+                }
+                None => words.push(line.to_string()),
+            }
+        }
+        words
     })
+}
+
+/// `coarse.txt`'s `= word` lines: held back only as a whole candidate ([CoarseWords::with_alone]).
+pub fn coarse_alone() -> &'static [String] {
+    static LIST: OnceLock<Vec<String>> = OnceLock::new();
+    LIST.get_or_init(|| coarse_lines().filter_map(|l| l.strip_prefix(ALONE)).map(str::to_string).collect())
+}
+
+const ALONE: &str = "= ";
+
+fn coarse_lines() -> impl Iterator<Item = &'static str> {
+    include_str!("../../../../ime-core/src/main/resources/org/fcitx/fcitx5/android/engine/lattice/coarse.txt")
+        .lines()
+        .map(str::trim)
+        .filter(|l| !l.is_empty() && !l.starts_with('#'))
 }
 
 /// `SessionFactory.make`: [im]'s session, 笔画筛选 round it where it filters by strokes and handwriting over its
@@ -328,7 +348,8 @@ fn table<'d>(
 // `glideHeldBack { false }`: coarse words not added by the user
 fn coarse_held_back<'d>(parts: &Parts<'d>) -> Withheld<'d> {
     let added = parts.added_now();
-    let coarse: HashSet<Text> = coarse_list().iter().map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
+    let listed = coarse_list().iter().chain(coarse_alone());
+    let coarse: HashSet<Text> = listed.map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
     Box::new(move |w| coarse.contains(w))
 }
 
@@ -848,7 +869,8 @@ fn pinyin_read<'d>(parts: &Parts<'d>, home: Home<'d>, spelling: GlideSpelling) -
 // `glideHeldBack()`: blocked words and coarse ones not added by the user, as the decoders leave out
 fn glide_held_back<'d>(parts: &Parts<'d>) -> Withheld<'d> {
     let added = parts.added_now();
-    let coarse: HashSet<Text> = coarse_list().iter().map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
+    let listed = coarse_list().iter().chain(coarse_alone());
+    let coarse: HashSet<Text> = listed.map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
     let lexicon = parts.lexicon.clone();
     Box::new(move |w| lexicon.borrow_mut().withheld(w) || coarse.contains(w))
 }
@@ -1047,7 +1069,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     p.added_words = if habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
     let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
     let index = assets.index;
-    p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w)));
+    p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w))).with_alone(coarse_alone());
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));

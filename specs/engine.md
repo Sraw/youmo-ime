@@ -597,7 +597,10 @@ short pieces a line, not every piece of it.
   the user typed one (committed it once) it is theirs and none of this applies: it is ranked and
   predicted as any word. What goes on the list, and what stays off (words typed on purpose, plain
   anatomy, words common in another sense), is the file's header; single characters are on it too (a vulgar
-  character the web made common, such as 肏 for `cao`).
+  character the web made common, such as 肏 or 艹 for `cao`). An `a b + c d` line spells out every pair (操 草 艹 日 with
+  逼 美女 妹妹 …): the engine puts such spellings together from single words, so a run of a candidate's words that
+  makes one holds it back too, and the predictor gives no word that makes one of what it follows. A `= word` line
+  (`coarse_alone`) counts only as the whole candidate: 鸡吧 waits, 买只鸡吧 does not.
 - **Misreadings** (`lexicon/misreadings.tsv`): a word is also under its common misreading, a tenth
   as likely, and its candidate then shows the right reading with tones when the typed letters fit
   a misreading and not the reading, syllable by syllable, each by a start of it, the last ones

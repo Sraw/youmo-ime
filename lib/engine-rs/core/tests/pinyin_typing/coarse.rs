@@ -9,7 +9,7 @@ use youmo_engine::lattice::{CoarseWords, DEFAULT_WORDS};
 use youmo_engine::learn::record::kinds;
 use youmo_engine::learn::{Code, Habits, Row, Words};
 use youmo_engine::pinyin::PinyinSegmenter;
-use youmo_engine::runtime::factory::coarse_list;
+use youmo_engine::runtime::factory::{coarse_alone, coarse_list};
 use youmo_engine::session::{Action, PinyinParts, Session};
 use youmo_engine::text::{Text, lossy, u16s};
 
@@ -28,7 +28,7 @@ fn words() -> Lexicon {
 // the list shipped, two a page
 fn holding(l: Lexicon, p: &mut PinyinParts<'static>) {
     p.page_size = 2;
-    p.coarse = CoarseWords::of(coarse_list(), |w| l.index.find(&u16s(w)));
+    p.coarse = CoarseWords::of(coarse_list(), |w| l.index.find(&u16s(w))).with_alone(coarse_alone());
 }
 
 fn learner(l: &Learner) -> Typist {
@@ -53,6 +53,18 @@ fn has(page: &[String], text: &str) -> bool {
 fn a_candidate_with_a_coarse_word_waits_past_the_first_page() {
     let mut s = session(|_| {});
     assert_eq!(shown(&s.keys("xiaoxue")), ["小学", "小雪"]);
+    assert_eq!(shown(&s.act(Action::NextPage))[0], "小穴");
+}
+
+// the shorter readings are listed after the whole ones, but before one held
+#[test]
+fn with_few_whole_readings_the_shorter_ones_fill_the_page_before_it() {
+    let l = lexicon(&[("小穴", -1.0, "xiao xue"), ("小学", -3.0, "xiao xue"), ("小", -2.0, "xiao")], &[]);
+    let mut s = on(l, plain(PinyinSegmenter::new()), |p| {
+        holding(l, p);
+        p.page_size = 3;
+    });
+    assert_eq!(shown(&s.keys("xiaoxue")), ["小学", "小xue", "小"]);
     assert_eq!(shown(&s.act(Action::NextPage))[0], "小穴");
 }
 
@@ -152,4 +164,123 @@ fn a_coarse_word_of_their_own_unused_is_not_held() {
     }
     s.model();
     assert!(has(&s.all("xiaoxue"), "小穴"));
+}
+
+// 草 then 逼: in no dictionary, put together by the engine
+#[test]
+fn a_vulgar_word_spelt_in_other_characters_waits_too() {
+    let words = [
+        ("草", -2.0, "cao"),
+        ("操", -2.1, "cao"),
+        ("艹", -2.2, "cao"),
+        ("逼", -2.0, "bi"),
+        ("笔", -4.0, "bi"),
+        ("闭", -4.1, "bi"),
+        ("操心", -3.0, "cao xin"),
+        ("日", -2.0, "ri"),
+        ("币", -4.0, "bi"),
+        ("日币", -4.5, "ri bi"),
+        ("草莓", -4.5, "cao mei"),
+        ("美女", -3.0, "mei nv"),
+        ("女", -3.0, "nv"),
+        ("每", -4.0, "mei"),
+        ("没", -4.1, "mei"),
+    ];
+    let l = Learner::new(lexicon(&words, &[]));
+    for (keys, vulgar, right) in [
+        ("caobi", ["草逼", "操逼", "艹逼"].as_slice(), "草笔"),
+        ("ribi", &["日逼"], "日币"),
+        ("caomeinv", &["草美女", "操美女", "艹美女"], "草莓女"),
+        ("caoxin", &[], "操心"),
+    ] {
+        let mut s = learner(&l);
+        let all = s.all(keys);
+        assert_eq!(all[0], right, "{keys}: {all:?}");
+        assert!(!all[..2].iter().any(|c| vulgar.contains(&c.as_str())), "{keys}: {all:?}");
+    }
+    let mut s = learner(&l);
+    s.keys("caobi");
+    s.take("草逼");
+    s.act(Action::Reset);
+    assert!(has(&s.all("caobi")[..2], "草逼"), "theirs once committed");
+}
+
+// 鸡 then 吧 is 鸡吧 alone, and a chicken and a particle after 只
+#[test]
+fn one_coarse_only_alone_is_held_only_as_the_whole_candidate() {
+    let words = [
+        ("鸡", -2.0, "ji"),
+        ("吧", -2.0, "ba"),
+        ("几", -4.0, "ji"),
+        ("把", -4.0, "ba"),
+        ("爸", -4.1, "ba"),
+        ("只", -2.0, "zhi"),
+    ];
+    let l = Learner::new(lexicon(&words, &[]));
+    let page = learner(&l).all("jiba")[..2].to_vec();
+    assert!(!has(&page, "鸡吧"), "{page:?}");
+    assert_eq!(learner(&l).all("zhijiba")[0], "只鸡吧");
+}
+
+#[test]
+fn the_list_holds_the_spellings_and_no_everyday_word() {
+    let held: Vec<&str> = coarse_list().iter().chain(coarse_alone()).map(String::as_str).collect();
+    for w in [
+        "草逼",
+        "艹逼",
+        "操逼",
+        "肏",
+        "艹",
+        "日逼",
+        "操美女",
+        "草妹妹",
+        "艹你妈",
+        "骚比",
+        "大鸡八",
+        "小鸡吧",
+        "鸡吧",
+        "裸聊",
+        "催情水",
+    ] {
+        assert!(held.contains(&w), "{w}");
+    }
+    for w in [
+        "卧槽",
+        "我操",
+        "我草",
+        "我艹",
+        "妈的",
+        "他妈的",
+        "草莓",
+        "体操",
+        "操心",
+        "操场",
+        "草",
+        "操",
+        "日",
+        "日币",
+        "日比",
+        "逼近",
+        "紧逼",
+        "懵逼",
+        "牛逼",
+        "装逼",
+        "草泥马",
+        "干妹妹",
+        "草地",
+        "吃鸡吧",
+        "色情",
+        "赌博",
+        "赌场",
+        "冰毒",
+        "禁毒",
+        "缉毒",
+        "卖淫",
+        "嫖娼",
+        "百家乐",
+        "彩票",
+    ] {
+        assert!(!held.contains(&w), "{w}");
+    }
+    assert!(!held.iter().any(|w| w.contains(['+', '=', ' ']) && !w.is_ascii()), "a line not spelt out");
 }

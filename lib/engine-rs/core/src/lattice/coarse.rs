@@ -11,6 +11,8 @@ use std::collections::HashSet;
 pub struct CoarseWords {
     ids: Vec<u64>,
     texts: HashSet<Vec<u16>>,
+    // coarse only as a whole candidate
+    alone: HashSet<Vec<u16>>,
     // the merged dictionaries' ids of the listed texts, sorted, for the model (serial) they came from
     merged: RefCell<Option<(i64, Vec<i32>)>>,
 }
@@ -35,8 +37,19 @@ impl CoarseWords {
         CoarseWords {
             ids,
             texts: words.iter().map(|w| w.encode_utf16().collect()).collect(),
+            alone: HashSet::new(),
             merged: RefCell::new(None),
         }
+    }
+
+    /// Those coarse only where one is a candidate's whole text (鸡吧, but not in 买只鸡吧).
+    pub fn with_alone(mut self, words: &[String]) -> Self {
+        self.alone = words.iter().map(|w| w.encode_utf16().collect()).collect();
+        self
+    }
+
+    pub fn is_alone(&self, text: &[u16]) -> bool {
+        self.alone.contains(text)
     }
 
     /// [word] is an id of the vocabulary this was made for.

@@ -485,6 +485,38 @@ class PinyinUatTest {
         type("cao")
         val vulgar = listOf("肏", "屌", "操你", "操逼", "操蛋", "草泥马", "肏你")
         assertTrue("first page $page", page.isNotEmpty() && page.none { it in vulgar })
+        while (preedit.isNotEmpty()) backspace()
+        // spelt in other characters, which the engine puts together: each was on the first page, most of them first
+        val spellings = listOf(
+            "caobi" to listOf("草逼", "艹逼", "操逼"),
+            "ribi" to listOf("日逼"),
+            "caomeinv" to listOf("操美女", "草美女", "艹美女"),
+            "caomeimei" to listOf("操妹妹", "草妹妹"),
+            "saobi" to listOf("骚比", "臊逼", "骚逼"),
+            "dajiba" to listOf("大鸡吧", "大鸡八"),
+            "luoliao" to listOf("裸聊"),
+            "cuiqingshui" to listOf("催情水"),
+        )
+        for ((keys, words) in spellings) {
+            type(keys)
+            assertTrue("$keys: $page", page.isNotEmpty() && page.none { it in words })
+            while (preedit.isNotEmpty()) backspace()
+        }
+        val everyday = listOf(
+            "wocao" to "卧槽",
+            "caomei" to "草莓",
+            "ticao" to "体操",
+            "caoxin" to "操心",
+            "ribi" to "日币",
+            "bijin" to "逼近",
+            "niubi" to "牛逼",
+            "made" to "妈的",
+        )
+        for ((keys, word) in everyday) {
+            type(keys)
+            expectFirst(word)
+            while (preedit.isNotEmpty()) backspace()
+        }
     }
 
     @Test
