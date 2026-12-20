@@ -190,7 +190,8 @@ pub struct ClipHit {
     pub shown: Utf16String,
     pub start: u32,
     pub end: u32,
-    pub favorite: bool,
+    /// The id of its text's favourite.
+    pub favorite: Option<i64>,
     /// Its long-press menu, as clip_actions gives a card's.
     pub actions: Vec<String>,
 }

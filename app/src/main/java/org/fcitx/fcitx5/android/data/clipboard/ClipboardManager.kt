@@ -294,6 +294,9 @@ object ClipboardManager : ClipboardManager.OnPrimaryClipChangedListener,
 
     suspend fun get(id: Int): ClipboardEntry? = orNeutral(null) { clbDao.get(id) }
 
+    /** false too when it cannot be read: not known to be deleted. */
+    suspend fun isGone(id: Int): Boolean = orNeutral(false) { clbDao.get(id) == null }
+
     // Room's paging source lets by a change landing while its first load runs, and the page then listed what was there
     // before till the next change: each one handed out is invalidated after every write here
     private val pages = WeakHashSet<PagingSource<Int, ClipboardEntry>>()

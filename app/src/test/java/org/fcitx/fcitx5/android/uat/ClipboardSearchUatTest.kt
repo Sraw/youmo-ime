@@ -11,6 +11,7 @@ import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
+import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -378,6 +379,45 @@ class ClipboardSearchUatTest {
     }
 
     // the window under it goes or its result does: left up, it would act on what is no longer there
+    // 公园 (a favourite too) and 公司 found, then cleaned up on 最近 by the limit as another app copies
+    private fun foundThenCleanedUp() {
+        prefs.set(AppPrefs.getInstance().clipboard.clipboardHistoryLimit, 2)
+        h.start()
+        readings()
+        h.copied("公司")
+        h.copied("公园")
+        h.clipboard("公园")
+        menu(h.entry("公园")!!, R.string.clipboard_favorite)
+        said(s(R.string.clipboard_favorited))
+        openSearch()
+        type("g")
+        found("both", listOf("公园", "公司"))
+        h.copied("今天")
+        h.copied("天气")
+        h.waitFor("cleaned up") { runBlocking { ClipboardManager.entries(false) }.none { it.text in results() } }
+        assertEquals("still shown", listOf("公园", "公司"), results())
+    }
+
+    @Test
+    @Uat("TB-379")
+    fun aStarredResultTheLimitCleanedUpIsStillUnfavourited() {
+        foundThenCleanedUp()
+        menu(result("公园"), R.string.clipboard_unfavorite)
+        said(s(R.string.clipboard_unfavorited_moved))
+        found("the one gone left out", listOf("公园"))
+        assertFalse("no star left", starred("公园"))
+    }
+
+    @Test
+    @Uat("TB-379")
+    fun aResultTheLimitCleanedUpSaysSoAndGoes() {
+        foundThenCleanedUp()
+        menu(result("公司"), R.string.delete)
+        said(s(R.string.clipboard_entry_gone))
+        found("searched again", listOf("公园"))
+        assertTrue("still searching", searching())
+    }
+
     @Test
     @Uat("TB-379")
     fun aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard() {

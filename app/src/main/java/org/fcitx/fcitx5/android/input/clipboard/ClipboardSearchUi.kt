@@ -41,8 +41,8 @@ class ClipboardSearchUi(
     private val radius: Float,
 ) : LinearLayout(context) {
 
-    /** [favorite]: the text is among the favourites, found on 最近 or not; [first]: the first of them. */
-    class Hit(val entry: ClipboardEntry, val match: IntRange, val favorite: Boolean, val first: Boolean)
+    /** [favorite]: the one of its text, found on 最近 or not; [first]: the first of them. */
+    class Hit(val entry: ClipboardEntry, val match: IntRange, val favorite: ClipboardEntry?, val first: Boolean)
 
     private val query = TextView(context).apply {
         textSize = 16f
@@ -157,7 +157,7 @@ class ClipboardSearchUi(
                 setColor(Color.WHITE)
             }
         )
-        if (hit.favorite) {
+        if (hit.favorite != null) {
             ContextCompat.getDrawable(context, R.drawable.ic_baseline_star_24)?.mutate()?.let { star ->
                 star.setTint(look.color.value)
                 star.setBounds(0, 0, dp(STAR), dp(STAR))

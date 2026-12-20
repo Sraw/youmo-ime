@@ -137,8 +137,8 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onUnfavorite(id: Int) {
-                service.lifecycleScope.launch {
-                    val unfavored = ClipboardManager.unfavorite(id) ?: return@launch
+                ifKept(id) {
+                    val unfavored = ClipboardManager.unfavorite(id) ?: return@ifKept
                     searchAgain()
                     val (_, undo) = unfavorites.deleted(listOf(unfavored))
                     val said = when (RustClipboardPages.unfavorited(unfavored.dropped, moved = unfavored.timestamp != null)) {
@@ -151,14 +151,14 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onMoveFirst(id: Int) {
-                service.lifecycleScope.launch {
+                ifKept(id) {
                     ClipboardManager.moveFavoriteFirst(id)
                     searchAgain()
                 }
             }
 
             override fun onEdit(id: Int) {
-                AppUtil.launchClipboardEdit(context, id)
+                ifKept(id) { AppUtil.launchClipboardEdit(context, id) }
             }
 
             override fun onSaveQuickPhrase(entry: ClipboardEntry) {
@@ -181,7 +181,7 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onDelete(id: Int) {
-                service.lifecycleScope.launch {
+                ifKept(id) {
                     ClipboardManager.delete(id)
                     searchAgain()
                     sayDeleted(id)
@@ -189,6 +189,15 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
             }
 
             override fun onPaste(entry: ClipboardEntry) = paste(entry)
+        }
+    }
+
+    // a result outlives its entry when the limit cleans up during the search
+    private fun ifKept(id: Int, act: suspend () -> Unit) {
+        service.lifecycleScope.launch {
+            if (!ClipboardManager.isGone(id)) return@launch act()
+            searchAgain()
+            service.say(R.string.clipboard_entry_gone)
         }
     }
 
@@ -214,10 +223,10 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
     private class Searched(val matcher: RustClipboardSearch, val entries: List<ClipboardEntry>, val favorites: List<ClipboardEntry>) {
         // as ClipboardManager.favorite tells one kept already
-        private val starred = favorites.mapTo(HashSet()) { it.text to it.sensitive }
+        private val starred = favorites.associateBy { it.text to it.sensitive }
 
         fun hit(entry: ClipboardEntry, match: IntRange) =
-            ClipboardSearchUi.Hit(entry, match, (entry.text to entry.sensitive) in starred, entry.id == favorites.firstOrNull()?.id)
+            ClipboardSearchUi.Hit(entry, match, starred[entry.text to entry.sensitive], entry.id == favorites.firstOrNull()?.id)
     }
 
     private var searchJob: Job? = null

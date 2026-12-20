@@ -157,6 +157,7 @@ final class ClipboardPanel: UIView {
         load()
         guard search != nil else { return show() }
         // what it looks through was read as it was made; let go first, as a full clipboard's twice is too much memory
+        // (a find still running holds it until it ends)
         search = nil
         search = try? newSearch()
         guard search != nil, list?.accessibilityIdentifier == "clip-hits" else { return show() }
@@ -201,7 +202,10 @@ final class ClipboardPanel: UIView {
         if settings.returns && !Self.locked { host.close() } else if search == nil, split == nil { reload() }
     }
 
-    private func act(_ name: String, _ id: Int64) {
+    private func act(_ name: String, _ clip: Menu) {
+        // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
+        let id = name == "Unfavorite" ? clip.favorite ?? clip.id : clip.id
+        guard text(id) != nil else { return }
         let now = ClipStore.now
         switch name {
         case "Split": startSplit(id)
@@ -411,8 +415,8 @@ final class ClipboardPanel: UIView {
     }
 
     @objc private func held(_ g: UILongPressGestureRecognizer) {
-        guard g.state == .began, let i = item(g), let (id, actions) = menu(i) else { return }
-        ask(nil, actions.map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, id) }) })
+        guard g.state == .began, let i = item(g), let clip = menu(i) else { return }
+        ask(nil, clip.actions.map { a in (ClipWords.lines[a] ?? "", "clip-act-\(a)", { [weak self] in self?.act(a, clip) }) })
     }
 
     @objc private func swiped(_ g: UISwipeGestureRecognizer) {
@@ -420,16 +424,18 @@ final class ClipboardPanel: UIView {
     }
 
     /// Of the card or the search's hit at [i]. 分享 is not offered: a keyboard has no window for it.
-    private func menu(_ i: Int) -> (id: Int64, actions: [String])? {
-        let offered: (id: Int64, actions: [String])
+    private typealias Menu = (id: Int64, favorite: Int64?, actions: [String])
+
+    private func menu(_ i: Int) -> Menu? {
+        let offered: Menu
         if search != nil {
             guard hits.indices.contains(i) else { return nil }
-            offered = (hits[i].id, hits[i].actions)
+            offered = (hits[i].id, hits[i].favorite, hits[i].actions)
         } else {
             guard cards.indices.contains(i) else { return nil }
-            offered = (cards[i].id, clipActions(favorites: settings.favorites, first: i == 0))
+            offered = (cards[i].id, nil, clipActions(favorites: settings.favorites, first: i == 0))
         }
-        return (offered.id, offered.actions.filter { ClipWords.lines[$0] != nil })
+        return (offered.id, offered.favorite, offered.actions.filter { ClipWords.lines[$0] != nil })
     }
 
     private func askClear() {
@@ -526,6 +532,8 @@ final class ClipboardPanel: UIView {
     }
 
     private func found(_ hits: [ClipHit]) {
+        sheet?.removeFromSuperview()
+        sheet = nil
         self.hits = hits
         typedLabel?.text = typed.isEmpty ? "打拼音或字母" : hits.isEmpty ? "\(typed)：没有找到" : typed
         guard let list else { return }
@@ -683,13 +691,13 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
         cell.contentView.backgroundColor = entry
         if search != nil {
             let h = hits[at.item]
-            let star = h.favorite ? "★ " : ""
+            let star = h.favorite != nil ? "★ " : ""
             let text = NSMutableAttributedString(string: star + h.shown)
             text.addAttribute(.foregroundColor, value: accent,
                               range: NSRange(location: star.utf16.count + Int(h.start), length: Int(h.end - h.start)))
             cell.label.numberOfLines = 2
             cell.label.attributedText = text
-            cell.say(h.favorite ? "\(h.shown)，收藏" : h.shown, "clip-hit-\(at.item)")
+            cell.say(h.favorite != nil ? "\(h.shown)，收藏" : h.shown, "clip-hit-\(at.item)")
         } else {
             let c = cards[at.item]
             cell.label.numberOfLines = 4
@@ -697,10 +705,10 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
             cell.say(c.shown, "clip-\(at.item)")
         }
         // the menu's, which a long press opens for the eye
-        cell.accessibilityCustomActions = menu(at.item).map { id, actions in
-            actions.map { a in
+        cell.accessibilityCustomActions = menu(at.item).map { clip in
+            clip.actions.map { a in
                 UIAccessibilityCustomAction(name: ClipWords.lines[a] ?? "") { [weak self] _ in
-                    self?.act(a, id)
+                    self?.act(a, clip)
                     return true
                 }
             }

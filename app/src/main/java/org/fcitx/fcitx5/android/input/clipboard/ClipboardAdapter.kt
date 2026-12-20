@@ -92,9 +92,9 @@ abstract class ClipboardAdapter(
     override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): ViewHolder =
         ViewHolder(ClipboardEntryUi(parent.context, theme, look, entryRadius))
 
-    private fun act(action: ClipboardAction, entry: ClipboardEntry) = when (action) {
+    private fun act(action: ClipboardAction, entry: ClipboardEntry, starred: ClipboardEntry?) = when (action) {
         ClipboardAction.Favorite -> onFavorite(entry.id)
-        ClipboardAction.Unfavorite -> onUnfavorite(entry.id)
+        ClipboardAction.Unfavorite -> onUnfavorite((starred ?: entry).id)
         ClipboardAction.MoveFirst -> onMoveFirst(entry.id)
         ClipboardAction.Split -> onSplit(entry)
         ClipboardAction.Edit -> onEdit(entry.id)
@@ -124,16 +124,16 @@ abstract class ClipboardAdapter(
 
     /**
      * [entry]'s menu by a long press of [view], a card or a search's result, and its actions for a screen reader, their ids given.
-     * [starred]: one of 最近 shown as a favourite.
+     * [starred]: the favourite of its text, which 取消收藏 is for: one of 最近 may be gone by then.
      */
-    fun offerMenu(view: View, entry: ClipboardEntry, first: Boolean, starred: Boolean = false): List<Int> {
+    fun offerMenu(view: View, entry: ClipboardEntry, first: Boolean, starred: ClipboardEntry? = null): List<Int> {
         val ctx = view.context
-        val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked(entry), first, starred)
+        val (actions, readOut) = RustClipboardPages.actions(page, entry.sensitive, masked(entry), first, starred != null)
         view.setOnLongClickListener {
             val popup = PopupMenu(ctx, view)
             val menu = popup.menu
             val iconTint = ctx.styledColor(android.R.attr.colorControlNormal)
-            actions.forEach { action -> menu.item(label(action), icon(action), iconTint) { act(action, entry) } }
+            actions.forEach { action -> menu.item(label(action), icon(action), iconTint) { act(action, entry, starred) } }
             if (!DeviceUtil.isSamsungOneUI && !DeviceUtil.isFlyme) {
                 popup.setForceShowIcon(true)
             }
@@ -147,7 +147,7 @@ abstract class ClipboardAdapter(
         }
         return readOut.map { action ->
             ViewCompat.addAccessibilityAction(view, ctx.getString(label(action))) { _, _ ->
-                act(action, entry)
+                act(action, entry, starred)
                 true
             }
         }

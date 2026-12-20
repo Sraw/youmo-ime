@@ -559,8 +559,8 @@
 ### TB-379 [P0] 剪贴板搜索的结果长按：和列表里一样的菜单，做完搜索还开着
 - **前提**：B0，依次复制「公司」「公园」。
 - **操作**：打开剪贴板面板点放大镜，点 g；长按「公园」（截图），点 **收藏**；再长按它（截图）；点 **取消收藏**，点 **撤销**；长按「公司」点 **删除**，点 **撤销**；长按「公园」点 **删除**，再长按「公园」；点 **切词**，点返回。
-- **预期**：第一次长按和列表里长按同一条一样：收藏、切词、编辑、存为快速输入、分享、删除，菜单不超出屏幕。收藏后提示「已收藏」，字母 `g` 和结果都还在、位置不变，「公园」前面多了星；带星的菜单里是 **取消收藏**，没有 **收藏**。取消后星没了，撤销后星回来；删除「公司」后只剩「公园」，撤销后回到原位。最近里的「公园」删掉后还找得到收藏的那份（带星，排在后面），它的菜单没有 **删除**。切词打开格子，返回后安卓是打开搜索的那一页列表（搜索关了），鸿蒙、iPhone 是原来的搜索。菜单开着时点字母、关掉搜索、收起键盘，菜单都跟着关。整个过程没有往框里粘贴。
-- **JVM**：`ClipboardSearchUatTest.aResultsMenuIsItsCardsAndTheSearchStaysUpToDate`（图 `search_starred`）、`ClipboardSearchUatTest.aFavouriteFoundMovesFirstAndItsPiecesComeBackToTheListsPage`（**移到最前**、读屏的动作、切词返回）、`ClipboardSearchUatTest.aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard`；设备上冒烟：搜索、长按、收藏、删除、撤销。
+- **预期**：第一次长按和列表里长按同一条一样：收藏、切词、编辑、存为快速输入、分享、删除，菜单不超出屏幕。收藏后提示「已收藏」，字母 `g` 和结果都还在、位置不变，「公园」前面多了星；带星的菜单里是 **取消收藏**，没有 **收藏**。取消后星没了，撤销后星回来；删除「公司」后只剩「公园」，撤销后回到原位。最近里的「公园」删掉后还找得到收藏的那份（带星，排在后面），它的菜单没有 **删除**。切词打开格子，返回后安卓是打开搜索的那一页列表（搜索关了），鸿蒙、iPhone 是原来的搜索。菜单开着时点字母、关掉搜索、收起键盘，菜单都跟着关。整个过程没有往框里粘贴。搜索开着时条目被条数上限清掉：带星的 **取消收藏** 照样成功，其余的 **删除** 等提示「这一条已经删除」，结果里不再有它。iPhone 的 **编辑**、**存为快速输入** 只提示到 App 里做，没有 **分享**。
+- **JVM**：`ClipboardSearchUatTest.aResultsMenuIsItsCardsAndTheSearchStaysUpToDate`（图 `search_starred`）、`ClipboardSearchUatTest.aFavouriteFoundMovesFirstAndItsPiecesComeBackToTheListsPage`（**移到最前**、读屏的动作、切词返回）、`ClipboardSearchUatTest.aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard`、`ClipboardSearchUatTest.aStarredResultTheLimitCleanedUpIsStillUnfavourited`、`ClipboardSearchUatTest.aResultTheLimitCleanedUpSaysSoAndGoes`（上限清理）；设备上冒烟：搜索、长按、收藏、删除、撤销。
 - **鸿蒙**：手工照做（`clip-hit-<n>` 长按，`clip-act-<名>`）。
 - **iOS**：`PanelsUITests.testClipboardSearchMenu`。
 

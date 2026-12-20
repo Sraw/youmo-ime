@@ -39,6 +39,7 @@ interface SplitNext {
 // a card's or a search's hit's, by clipActions' names
 interface ClipMenu {
   id: number;
+  favorite?: number | null;
   actions: string[];
 }
 
@@ -200,37 +201,42 @@ class ClipboardState {
 
   act(name: string, clip: ClipMenu): void {
     this.menu = undefined;
+    // the star stands for the favourite: one of 最近 may be gone, cleaned up by the limit during the search
+    const id = name === 'Unfavorite' ? clip.favorite ?? clip.id : clip.id;
+    const text = this.textOf(id);
+    if (text === undefined) {
+      return;
+    }
     const now = Date.now();
     if (name === 'Split') {
-      this.startSplit(clip.id);
+      this.splitText(text, id);
     } else if (name === 'Edit') {
-      Typing.openClip(clip.id);
+      Typing.openClip(id);
     } else if (name === 'SaveQuickPhrase') {
-      const text = this.textOf(clip.id);
-      if (text !== undefined && text.length > MAX_CONTENT) {
+      if (text.length > MAX_CONTENT) {
         Typing.tell(`超过 ${MAX_CONTENT} 字，存不成快速输入`);
-      } else if (text !== undefined) {
-        Typing.openClip(clip.id, true);
+      } else {
+        Typing.openClip(id, true);
       }
     } else if (name === 'Favorite') {
-      this.with((clips: Clips) => Typing.tell(FAVORITED[clips.favorite(clip.id, now)]));
+      this.with((clips: Clips) => Typing.tell(FAVORITED[clips.favorite(id, now)]));
       this.reload();
     } else if (name === 'Unfavorite') {
       const s = Typing.settingsNow();
       this.with((clips: Clips) => {
-        const done: UnfavoredClip | null = clips.unfavorite(clip.id, now, s.clipboardSet && s.clipboardLimit > 0);
+        const done: UnfavoredClip | null = clips.unfavorite(id, now, s.clipboardSet && s.clipboardLimit > 0);
         if (done !== null) {
           Typing.tell(UNFAVORITED[done.said], () => this.undo(done.undo));
         }
       });
       this.reload();
     } else if (name === 'MoveFirst') {
-      this.with((clips: Clips) => clips.moveFirst(clip.id, now));
+      this.with((clips: Clips) => clips.moveFirst(id, now));
       this.reload();
     } else if (name === 'Share') {
-      Typing.shareClip(clip.id);
+      Typing.shareClip(id);
     } else if (name === 'Delete') {
-      this.remove(clip.id);
+      this.remove(id);
     }
   }
 
@@ -255,19 +261,23 @@ class ClipboardState {
   private reload(): void {
     this.menu = undefined;
     this.load();
-    const search = this.search;
-    if (search !== undefined) {
-      this.with((clips: Clips) => search.begin(clips, this.favorites, Typing.settingsNow().clipboardOn));
+    if (this.search !== undefined) {
+      this.with((clips: Clips) => this.newSearch(clips));
       this.type(this.typed);
     }
+  }
+
+  // not the one in use begun again: that waits on the UI thread for the search it is in
+  private newSearch(clips: Clips): void {
+    const search = Typing.engineNow()?.clipSearch() ?? plainClipSearch();
+    search.begin(clips, this.favorites, Typing.settingsNow().clipboardOn);
+    this.search = search;
   }
 
   startSearch(): void {
     this.menu = undefined;
     this.with((clips: Clips) => {
-      const search = Typing.engineNow()?.clipSearch() ?? plainClipSearch();
-      search.begin(clips, this.favorites, Typing.settingsNow().clipboardOn);
-      this.search = search;
+      this.newSearch(clips);
       this.searching = true;
     });
   }
@@ -290,6 +300,7 @@ class ClipboardState {
     }
     search.findLater(typed, HIT_BEFORE, HIT_CHARS).then((hits: ClipHit[]) => {
       if (n === this.searches) {
+        this.menu = undefined;
         this.hits = hits;
       }
     }).catch((e: Error) => {
@@ -298,13 +309,6 @@ class ClipboardState {
         this.hits = [];
       }
     });
-  }
-
-  private startSplit(id: number): void {
-    const text = this.textOf(id);
-    if (text !== undefined) {
-      this.splitText(text, id);
-    }
   }
 
   private splitText(text: string, id: number | undefined): void {
@@ -713,7 +717,7 @@ export struct ClipboardPanel {
             ForEach(this.s.hits, (h: ClipHit, i: number) => {
               ListItem() {
                 Text() {
-                  Span(h.favorite ? '★ ' : '')
+                  Span(typeof h.favorite === 'number' ? '★ ' : '')
                   Span(h.shown.substring(0, h.start))
                   Span(h.shown.substring(h.start, h.end)).fontColor(this.color('accentKey'))
                   Span(h.shown.substring(h.end))
@@ -729,11 +733,11 @@ export struct ClipboardPanel {
                 .backgroundColor(this.color('clipboardEntry'))
                 .onClick(() => this.s.paste(h.id))
                 .gesture(LongPressGesture().onAction(() => {
-                  this.s.menu = { id: h.id, actions: h.actions };
+                  this.s.menu = { id: h.id, favorite: h.favorite, actions: h.actions };
                 }))
                 .id(`clip-hit-${i}`)
               }
-            }, (h: ClipHit) => `${h.id}:${h.start}:${h.end}:${h.actions.join()}`)
+            }, (h: ClipHit) => `${h.id}:${h.start}:${h.end}:${h.favorite}:${h.actions.join()}`)
           }
           .listDirection(Axis.Horizontal)
           .scrollBar(BarState.Off)

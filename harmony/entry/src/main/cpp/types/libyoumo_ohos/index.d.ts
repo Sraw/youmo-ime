@@ -2096,7 +2096,8 @@ export interface ClipHit {
   shown: string;
   start: number;
   end: number;
-  favorite: boolean;
+  /** The id of its text's favourite. */
+  favorite?: number | null;
   /** Its long-press menu, as clipActions gives a card's. */
   actions: string[];
 }
