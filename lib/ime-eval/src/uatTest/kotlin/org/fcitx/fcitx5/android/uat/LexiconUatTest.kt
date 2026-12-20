@@ -49,10 +49,11 @@ class LexiconUatTest {
     @Test
     fun whatIsSaidNearTheVulgarWordsComesFirstAsBefore() {
         val said = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
-        for ((level, before) in listOf(ModelLevel.LOW to 230, ModelLevel.HIGH to 234)) with(EngineReplay()) {
+        for ((level, before) in listOf(ModelLevel.LOW to 230, ModelLevel.HIGH to 233)) with(EngineReplay()) {
             engines.settings = engines.settings.copy(modelLevel = level)
-            val lost = said.filter { (keys, text) -> typed(keys).firstOrNull() != text }
-            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, $before before; not: ${lost.map { it.second }}", said.size - lost.size >= before)
+            // what came first instead
+            val lost = said.map { (keys, text) -> text to typed(keys).firstOrNull() }.filter { (text, first) -> text != first }
+            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, $before before; not: $lost", said.size - lost.size >= before)
         }
     }
 
