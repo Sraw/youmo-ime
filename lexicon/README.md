@@ -5,7 +5,9 @@ together; many are no words (作为一, 获得各种, 日皮视频). Packed unre
 (dev/TRAINING-PLAN.md 11.7b: on the new-word set a clean layer of 363 words +8.9, a dirty one of
 780,000 nothing, and −4.2 once ranked above the rest). These lists are what was decided, kept in the repository so a decision is made once:
 each release's word pack is `pack --lexicon lexicon/add.tsv`, and a word in either list is never
-put before a curator again.
+put before a curator again. In December 2026 `add.tsv` holds 72,622 words, `reject.tsv` 378,294: of that month's
+18,153 candidates 393 were taken, and of October's 8,918 words of two characters, read again by the rule below
+(How a candidate is judged), 6,199 went to `reject.tsv`.
 
 | File | A line |
 |---|---|
@@ -25,20 +27,28 @@ Tab-separated, `#` starts a comment. A reading is `pin'yin`, a syllable a charac
 
 Taken: `word` (a word or set phrase people type as one: 内卷, 面试地点, 长期服用), `name` (a person,
 place, work, brand or organisation people know: 墨雨云间, 坦佩, 多抓鱼), `slang` (吗喽, 尬聊, 那咋了),
-`term` (a field's word: 酸甲酯).
+`term` (a field's word people outside it know: 双碳).
 
 Left out: `fragment` (a run across a word's edge: 作为一, 外还有, 长效运), `phrase` (a loose
 combination nobody types as one, or one so long it is a sentence's part: 获得各种, 无需专业),
-`typo` (a misspelling or misuse: 总得来说), `junk` (spam, adult or gambling ads, SEO stuffing,
-machine text: 日皮视频, 万霖 when only spam pages use it), `obscure` (a name or term so rare that
-lifting it would push out a common word under the same reading; of the Latin words, one nobody
+`typo` (a misspelling or misuse: 总得来说), `junk` (spam, SEO stuffing, machine text: 万霖 when only spam pages
+use it; and, however frequent, porn, prostitution, gambling and its sites' names, drugs for sale, loan and
+coin adverts, a brand only its adverts name: 日皮视频, 一肖), `obscure` (a name or term an ordinary reader has not seen
+or does not know: 外呼, 学情, 数智; of the Latin words, one nobody
 types inside Chinese: SBS, ZZZ, a person's name, an English word that is no loanword), `case` (a
 Latin word's spelling alone, where another is kept: WIFI beside WiFi and wifi).
 
 ## How a candidate is judged
 
+- Would an ordinary reader, not of the trade, have seen this word, and know what it means? Only then can it be
+  taken (the user, 2026-12-19, of 外呼 and 学情: 「这是什么词？没见过」). A trade's jargon and official shorthand
+  (外呼, 学情, 数智, 提质, 等保) are `obscure` however frequent in the crawl: of two characters without
+  exception, as each takes the place of a common word of the same reading; of three or more, unless the meaning is
+  plain to anyone reading it (充电桩, 预制菜) or people look the thing up. What began in a trade and is now
+  in the news, the shops, games and shows is known (双碳, 推流).
 - Would someone typing Chinese type these characters together and want them as one candidate?
   Then take it, phrase or not: the engine got it wrong alone (only such candidates are shown).
+- News, law and medicine's ordinary words about drugs, gambling and sex (禁毒, 反诈, 赌资) are judged as any word.
 - The reading is the one people say in this word: 长期 chang'qi, 行业 hang'ye, 音乐 yin'yue,
   便宜 pian'yi. Correct it when the suggested one is wrong; that is the commonest error.
 - Look at the engine's first candidate for the same reading. When it is itself a common, right
@@ -75,6 +85,10 @@ and `python3 lexicon/tools/apply.py <dir>/batch-NNN.out.tsv` checks it against t
 to the lists, dated. An add whose reading shares under half its syllables with the suggested one
 needs a note saying why (婠婠 wan'wan: 婠 is wan, not guan): a curator that slipped a line gives
 each word the next one's reading, which a syllable count alone does not catch.
+
+A changed mind is an edit by hand: the line moves from one list to the other. A word gone from `add.tsv` is no
+candidate of pinyin once the pack is made again, but it stays a word of a model mixed with the old pack
+(`WORDS` of `engine-data.sh`), so 联想 and the code tables give it until the model is mixed with the new one.
 
 Two passes keep the reading down: `--brief` batches hold 1000 candidates with the word, reading,
 count and the engine's candidates only, where a curator may also answer `unsure` (nothing else on

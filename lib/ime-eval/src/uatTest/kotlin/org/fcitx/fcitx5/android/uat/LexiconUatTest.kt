@@ -35,10 +35,9 @@ class LexiconUatTest {
     @Test
     @Uat("PY-361")
     fun newWordsGoAmongTheCommonOnesALittleAhead() = with(EngineReplay()) {
-        assertEquals(listOf("不但", "补单", "不单"), typed("budan").take(3))
-        val menu = learn(LearningOp.Menu(candidates.indexOf("补单"), "补单")) as LearningResult.Menu
-        assertEquals(Tier.DICTIONARY, menu.why?.tier)
         assertEquals(listOf("粉底", "芬迪", "坟地"), typed("fendi").take(3))
+        val menu = learn(LearningOp.Menu(candidates.indexOf("芬迪"), "芬迪")) as LearningResult.Menu
+        assertEquals(Tier.DICTIONARY, menu.why?.tier)
         val c = typed("chengwei")
         assertEquals("$c", listOf("成为", "称为"), c.take(2))
         assertTrue("$c", c.indexOf("橙味") in 2..4)
