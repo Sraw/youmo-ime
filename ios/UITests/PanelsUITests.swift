@@ -129,6 +129,48 @@ extension TypingUITests {
         app.buttons["clip-lock"].tap()
     }
 
+    /// A search's hit held: its card's menu, and the search stays open with its letters, up to date after each action.
+    // @Uat("TB-379")
+    func testClipboardSearchMenu() {
+        launch(["-testPanels", "YES", "-fillClips", "2"])
+        panel("clipboard")
+        XCTAssertTrue(app.buttons["clip-search"].waitForExistence(timeout: 5))
+        app.buttons["clip-search"].tap()
+        for c in "clip" { app.buttons["clip-key-\(c)"].tap() }
+        XCTAssertTrue(cell("clip-hit-1").waitForExistence(timeout: 5))
+        func starred(_ i: Int, _ wanted: Bool = true) {
+            let format = wanted ? "label ENDSWITH '，收藏'" : "NOT label ENDSWITH '，收藏'"
+            let there = expectation(for: NSPredicate(format: format), evaluatedWith: cell("clip-hit-\(i)"))
+            XCTAssertEqual(XCTWaiter.wait(for: [there], timeout: 5), .completed, app.debugDescription)
+        }
+        cell("clip-hit-1").press(forDuration: 0.8)
+        XCTAssertTrue(app.buttons["clip-act-Favorite"].waitForExistence(timeout: 3), app.debugDescription)
+        XCTAssertFalse(app.buttons["clip-act-Unfavorite"].exists)
+        step("66-clip-search-menu")
+        app.buttons["clip-act-Favorite"].tap()
+        XCTAssertEqual(notice, "已收藏")
+        starred(1)
+        cell("clip-hit-1").press(forDuration: 0.8)
+        XCTAssertTrue(app.buttons["clip-act-Unfavorite"].waitForExistence(timeout: 3))
+        XCTAssertFalse(app.buttons["clip-act-Favorite"].exists, "a favourite is not favourited again")
+        app.buttons["clip-act-Unfavorite"].tap()
+        starred(1, false)
+        app.buttons["undo"].tap()
+        starred(1)
+        cell("clip-hit-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Delete"].tap()
+        starred(0)
+        XCTAssertFalse(cell("clip-hit-1").exists)
+        app.buttons["undo"].tap()
+        XCTAssertTrue(cell("clip-hit-1").waitForExistence(timeout: 5), "taken back")
+        XCTAssertEqual(app.staticTexts["clip-search-typed"].label, "clip")
+        cell("clip-hit-0").press(forDuration: 0.8)
+        app.buttons["clip-act-Split"].tap()
+        XCTAssertTrue(cell("clip-piece-0").waitForExistence(timeout: 5))
+        app.buttons["clip-split-back"].tap()
+        XCTAssertTrue(cell("clip-hit-1").waitForExistence(timeout: 5), "back in the search")
+    }
+
     /// A thousand clips at HIGH: the keyboard's log says how long each opening took, the last step its memory.
     func testClipboardFull() {
         launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", "1000"])

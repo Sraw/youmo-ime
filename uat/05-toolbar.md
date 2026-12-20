@@ -556,6 +556,14 @@
 - **预期**：面板换成搜索：上面一行左边是打的字母，右边是找到的条目，下面是三排字母键，栏上没有垃圾桶。`gy` 找到「去公园散步」（「公园」加粗、带下划线）；`bj` 找到「北京」，前面有星（收藏的）；`gmail` 找到「my Gmail」；点它粘贴「my Gmail」并回到键盘。
 - **JVM**：`ClipboardSearchUatTest.aSearchByPinyinFindsInBothPagesAndATapPastesAndGoesBack`（图 `search_gy`）、`ClipboardSearchUatTest.readingsThatCannotBeSpelledLeaveTheLatinLettersToFind`；设备上冒烟：从「长文本」框复制「公园」「散步」，在「普通文本」框打开面板点放大镜，g y 找到「公园」、读「搜索 gy：找到 1 条」（截图），退格两次，s b 找到「散步」，点它粘贴并回到键盘。
 
+### TB-379 [P0] 剪贴板搜索的结果长按：和列表里一样的菜单，做完搜索还开着
+- **前提**：B0，依次复制「公司」「公园」。
+- **操作**：打开剪贴板面板点放大镜，点 g；长按「公园」（截图），点 **收藏**；再长按它（截图）；点 **取消收藏**，点 **撤销**；长按「公司」点 **删除**，点 **撤销**；长按「公园」点 **删除**，再长按「公园」；点 **切词**，点返回。
+- **预期**：第一次长按和列表里长按同一条一样：收藏、切词、编辑、存为快速输入、分享、删除，菜单不超出屏幕。收藏后提示「已收藏」，字母 `g` 和结果都还在、位置不变，「公园」前面多了星；带星的菜单里是 **取消收藏**，没有 **收藏**。取消后星没了，撤销后星回来；删除「公司」后只剩「公园」，撤销后回到原位。最近里的「公园」删掉后还找得到收藏的那份（带星，排在后面），它的菜单没有 **删除**。切词打开格子，返回后安卓是打开搜索的那一页列表（搜索关了），鸿蒙、iPhone 是原来的搜索。菜单开着时点字母、关掉搜索、收起键盘，菜单都跟着关。整个过程没有往框里粘贴。
+- **JVM**：`ClipboardSearchUatTest.aResultsMenuIsItsCardsAndTheSearchStaysUpToDate`（图 `search_starred`）、`ClipboardSearchUatTest.aFavouriteFoundMovesFirstAndItsPiecesComeBackToTheListsPage`（**移到最前**、读屏的动作、切词返回）、`ClipboardSearchUatTest.aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard`；设备上冒烟：搜索、长按、收藏、删除、撤销。
+- **鸿蒙**：手工照做（`clip-hit-<n>` 长按，`clip-act-<名>`）。
+- **iOS**：`PanelsUITests.testClipboardSearchMenu`。
+
 ### TB-81 [P1] 搜索没找到、退格删到框里、返回列表
 - **前提**：B0，「普通文本」框里是「你好」；复制「公园」。
 - **操作**：打开剪贴板面板，点放大镜；点 z z（截图）；点三次退格；点左下 **返回**。

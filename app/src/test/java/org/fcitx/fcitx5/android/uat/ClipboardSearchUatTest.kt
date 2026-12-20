@@ -10,6 +10,7 @@ import android.text.InputType
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -34,8 +35,10 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowPopupMenu
 
 /** The clipboard panel's lock (a paste stays in the panel) and its search by letters over both pages. */
 @RunWith(RobolectricTestRunner::class)
@@ -262,6 +265,149 @@ class ClipboardSearchUatTest {
             "two letters taken, then one ⌫ sent to the field" to { assertEquals(1, sent) },
             "返回: the list again" to { assertFalse(searching()); assertTrue(h.entry("公园") != null) },
         )
+    }
+
+    private fun menuItems(entry: View): List<String> {
+        entry.performLongClick()
+        h.idle()
+        h.menuUp()
+        val menu = ShadowPopupMenu.getLatestPopupMenu()
+        return (0 until menu.menu.size()).map { menu.menu.getItem(it).title.toString() }.also { menu.dismiss() }
+    }
+
+    private fun menu(entry: View, item: Int) {
+        assertTrue("a menu by a long press", entry.performLongClick())
+        h.idle()
+        h.menuPick(s(item))
+    }
+
+    private fun starred(text: String) = results().contains(text) && result(text).contentDescription?.toString() == s(R.string.clipboard_search_favorite).format(text)
+
+    private fun said(text: String) = h.waitFor("said $text") { text in h.noticeTexts() }
+
+    private fun undo() {
+        assertTrue(KeyboardHarness.all(h.notice()!!.contentView).filterIsInstance<TextView>().last { it.text.toString() == s(R.string.undo) }.performClick())
+        h.idle()
+    }
+
+    private fun tab(page: Int) = h.entry(s(page))!!
+
+    @Test
+    @Uat("TB-379")
+    fun aResultsMenuIsItsCardsAndTheSearchStaysUpToDate() {
+        h.start()
+        readings()
+        h.copied("公司")
+        h.copied("公园")
+        h.clipboard("公园")
+        val card = menuItems(h.entry("公园")!!)
+        openSearch()
+        type("g")
+        found("both", listOf("公园", "公司"))
+        val plain = menuItems(result("公园"))
+        menu(result("公园"), R.string.clipboard_favorite)
+        said(s(R.string.clipboard_favorited))
+        h.waitFor("starred") { starred("公园") }
+        val afterFavorite = results()
+        val star = menuItems(result("公园"))
+        h.capture("ClipboardSearchUatTest/search_starred")
+        menu(result("公园"), R.string.clipboard_unfavorite)
+        said(s(R.string.clipboard_unfavorited))
+        h.waitFor("the star gone") { results().size == 2 && !starred("公园") }
+        undo()
+        h.waitFor("the star back") { starred("公园") }
+        menu(result("公司"), R.string.delete)
+        said(h.service.resources.getString(R.string.num_items_deleted, 1))
+        found("the deleted one gone", listOf("公园"))
+        undo()
+        found("back in its place", listOf("公园", "公司"))
+        // its copy on 最近 deleted: the favourite is found, with its own page's menu
+        menu(result("公园"), R.string.delete)
+        h.waitFor("the favourite alone") { results() == listOf("公司", "公园") && starred("公园") }
+        val favorite = menuItems(result("公园"))
+        fun list(vararg ids: Int) = ids.map(::s)
+        assertRows(
+            "a card's menu" to { assertEquals(card, plain) },
+            "in its place with the letters typed" to { assertEquals(listOf("公园", "公司"), afterFavorite) },
+            "starred: 取消收藏 for 收藏, the rest as on 最近" to {
+                assertEquals(card.map { if (it == s(R.string.clipboard_favorite)) s(R.string.clipboard_unfavorite) else it }, star)
+            },
+            "the favourite itself: no 删除, the only one nowhere to move" to {
+                assertEquals(list(R.string.clipboard_unfavorite, R.string.clipboard_split, R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share), favorite)
+            },
+            "still searching" to { assertTrue(searching()) },
+            "nothing typed in the field" to { assertEquals("", h.field.text.toString()) },
+        )
+    }
+
+    @Test
+    @Uat("TB-379")
+    fun aFavouriteFoundMovesFirstAndItsPiecesComeBackToTheListsPage() {
+        h.start()
+        readings()
+        h.copied("公园")
+        h.copied("公司")
+        h.clipboard("公司")
+        favorite("公司")
+        h.entry("公园")!!.performLongClick()
+        h.idle()
+        h.menuPick(s(R.string.clipboard_favorite))
+        h.waitFor("both favourites") { ClipboardManager.favoriteCount == 2 }
+        h.tap(tab(R.string.clipboard_favorites))
+        openSearch()
+        type("g")
+        found("as 收藏 lists them", listOf("公园", "公司"))
+        val (first, second) = menuItems(result("公园")) to menuItems(result("公司"))
+        menu(result("公司"), R.string.clipboard_move_first)
+        found("moved first", listOf("公司", "公园"))
+        val offered = AccessibilityNodeInfoCompat.wrap(result("公园").createAccessibilityNodeInfo()).actionList.mapNotNull { it.label?.toString() }
+        menu(result("公司"), R.string.clipboard_split)
+        h.relayout()
+        val split = !searching() && h.entry(s(R.string.clipboard_split_commit)) != null
+        h.tap(h.described(s(R.string.back_to_clipboard)))
+        h.waitFor("收藏 again") { h.entry("公园") != null }
+        assertRows(
+            "the first has nowhere to move" to { assertFalse(s(R.string.clipboard_move_first) in first) },
+            "the second has" to { assertTrue(s(R.string.clipboard_move_first) in second) },
+            "read out as a card's" to {
+                assertTrue(offered.toString(), offered.containsAll(listOf(R.string.clipboard_unfavorite, R.string.clipboard_move_first).map(::s)))
+            },
+            "切词 in the panel's place" to { assertTrue(split) },
+            "back on the page it was opened from, the search closed" to { assertFalse(searching()); assertTrue(tab(R.string.clipboard_favorites).isSelected) },
+        )
+    }
+
+    // the window under it goes or its result does: left up, it would act on what is no longer there
+    @Test
+    @Uat("TB-379")
+    fun aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard() {
+        h.start()
+        readings()
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("g")
+        found("one", listOf("公园"))
+        fun openAfter(leave: () -> Unit): Boolean {
+            result("公园").performLongClick()
+            h.idle()
+            h.menuUp()
+            val menu = ShadowPopupMenu.getLatestPopupMenu()
+            assertTrue("open", shadowOf(menu).isShowing)
+            leave()
+            h.idle()
+            return shadowOf(menu).isShowing
+        }
+        val typed = openAfter { type("y") }
+        found("still", listOf("公园"))
+        val hidden = openAfter { h.hide() }
+        h.restart()
+        h.clipboard("公园")
+        openSearch()
+        type("g")
+        found("again", listOf("公园"))
+        val closed = openAfter { h.tap(h.described(s(R.string.clipboard_search))) }
+        assertEquals("still up after a letter, the keys hidden, the search closed", listOf(false, false, false), listOf(typed, hidden, closed))
     }
 
     @Test

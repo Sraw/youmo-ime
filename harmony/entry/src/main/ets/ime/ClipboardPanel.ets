@@ -36,13 +36,19 @@ interface SplitNext {
   id: number | undefined;
 }
 
+// a card's or a search's hit's, by clipActions' names
+interface ClipMenu {
+  id: number;
+  actions: string[];
+}
+
 @ObservedV2
 class ClipboardState {
   @Trace favorites: boolean = false;
   @Trace list: ClipCard[] = [];
   // its file did not read: not the same as none
   @Trace unread: boolean = false;
-  @Trace menu: ClipCard | undefined = undefined;
+  @Trace menu: ClipMenu | undefined = undefined;
   @Trace asking: boolean = false;
   @Trace searching: boolean = false;
   @Trace typed: string = '';
@@ -147,7 +153,7 @@ class ClipboardState {
     this.with((clips: Clips) => {
       clip = clips.get(id);
       if (clip === null) {
-        this.load();
+        this.reload();
         Typing.tell('这一条已经删除');
       }
     });
@@ -192,7 +198,7 @@ class ClipboardState {
     this.taking.take().catch((e: Error) => hilog.error(DOMAIN, TAG, 'paste: %{public}s', e.message));
   }
 
-  act(name: string, clip: ClipCard): void {
+  act(name: string, clip: ClipMenu): void {
     this.menu = undefined;
     const now = Date.now();
     if (name === 'Split') {
@@ -208,6 +214,7 @@ class ClipboardState {
       }
     } else if (name === 'Favorite') {
       this.with((clips: Clips) => Typing.tell(FAVORITED[clips.favorite(clip.id, now)]));
+      this.reload();
     } else if (name === 'Unfavorite') {
       const s = Typing.settingsNow();
       this.with((clips: Clips) => {
@@ -216,10 +223,10 @@ class ClipboardState {
           Typing.tell(UNFAVORITED[done.said], () => this.undo(done.undo));
         }
       });
-      this.load();
+      this.reload();
     } else if (name === 'MoveFirst') {
       this.with((clips: Clips) => clips.moveFirst(clip.id, now));
-      this.load();
+      this.reload();
     } else if (name === 'Share') {
       Typing.shareClip(clip.id);
     } else if (name === 'Delete') {
@@ -236,12 +243,23 @@ class ClipboardState {
         Typing.tell(`已删除 ${undo.clips.length} 项`, () => this.undo(undo));
       }
     });
-    this.load();
+    this.reload();
   }
 
   private undo(undo: ClipUndo): void {
     this.with((clips: Clips) => clips.undo(undo));
+    this.reload();
+  }
+
+  // the clips changed by an action here or its undo: a search looks through what was read as it began
+  private reload(): void {
+    this.menu = undefined;
     this.load();
+    const search = this.search;
+    if (search !== undefined) {
+      this.with((clips: Clips) => search.begin(clips, this.favorites, Typing.settingsNow().clipboardOn));
+      this.type(this.typed);
+    }
   }
 
   startSearch(): void {
@@ -255,6 +273,7 @@ class ClipboardState {
   }
 
   endSearch(): void {
+    this.menu = undefined;
     this.searching = false;
     this.search = undefined;
     this.type('');
@@ -583,7 +602,7 @@ export struct ClipboardPanel {
             .backgroundColor(this.color('clipboardEntry'))
             .onClick(() => this.s.paste(c.item.id))
             .gesture(LongPressGesture().onAction(() => {
-              this.s.menu = c.item;
+              this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.list[0]?.id === c.item.id) };
             }))
             .id(`clip-${c.index}`)
         }
@@ -625,18 +644,18 @@ export struct ClipboardPanel {
   }
 
   @Builder
-  lines(clip: ClipCard) {
+  lines(menu: ClipMenu) {
     Column() {
       Scroll() {
         Column() {
-          ForEach(clipActions(this.s.favorites, this.s.list[0]?.id === clip.id).filter((a: string) => CLIP_LINES[a] !== undefined),
+          ForEach(menu.actions.filter((a: string) => CLIP_LINES[a] !== undefined),
             (a: string) => {
               Text(CLIP_LINES[a])
                 .fontSize(16)
                 .fontColor(this.color('popupText'))
                 .width('100%')
                 .padding({ left: 20, right: 20, top: 9, bottom: 9 })
-                .onClick(() => this.s.act(a, clip))
+                .onClick(() => this.s.act(a, menu))
                 .id(`clip-act-${a}`)
             }, (a: string) => a)
         }
@@ -709,9 +728,12 @@ export struct ClipboardPanel {
                 .borderRadius(8)
                 .backgroundColor(this.color('clipboardEntry'))
                 .onClick(() => this.s.paste(h.id))
+                .gesture(LongPressGesture().onAction(() => {
+                  this.s.menu = { id: h.id, actions: h.actions };
+                }))
                 .id(`clip-hit-${i}`)
               }
-            }, (h: ClipHit) => `${h.id}:${h.start}:${h.end}`)
+            }, (h: ClipHit) => `${h.id}:${h.start}:${h.end}:${h.actions.join()}`)
           }
           .listDirection(Axis.Horizontal)
           .scrollBar(BarState.Off)

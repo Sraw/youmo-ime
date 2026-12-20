@@ -2097,6 +2097,8 @@ export interface ClipHit {
   start: number;
   end: number;
   favorite: boolean;
+  /** Its long-press menu, as clipActions gives a card's. */
+  actions: string[];
 }
 
 /** Made by Engine.clipSearch, or plainClipSearch. */

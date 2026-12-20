@@ -39,9 +39,9 @@ object RustClipboardPages {
 
     fun unfavorited(dropped: Boolean, moved: Boolean): Unfavorited = asked(64, figure(dropped), figure(moved))?.let(Unfavorited.entries::get) ?: Unfavorited.Moved
 
-    /** The menu's, and those of them a screen reader offers. */
-    fun actions(page: ClipboardPage, sensitive: Boolean, masked: Boolean, first: Boolean): Pair<List<ClipboardAction>, List<ClipboardAction>> {
-        val (menu, readOut) = KeyPolicyDoor.figures(65, figure(page), figure(sensitive), figure(masked), figure(first)) ?: return emptyList<ClipboardAction>() to emptyList()
+    /** The menu's, and those of them a screen reader offers; [starred]: one of 最近 a search shows as a favourite. */
+    fun actions(page: ClipboardPage, sensitive: Boolean, masked: Boolean, first: Boolean, starred: Boolean = false): Pair<List<ClipboardAction>, List<ClipboardAction>> {
+        val (menu, readOut) = KeyPolicyDoor.figures(65, figure(page), figure(sensitive), figure(masked), figure(first), figure(starred)) ?: return emptyList<ClipboardAction>() to emptyList()
         fun of(bits: Double) = ClipboardAction.entries.filter { bits.toInt() shr it.ordinal and 1 != 0 }
         return of(menu) to of(readOut)
     }

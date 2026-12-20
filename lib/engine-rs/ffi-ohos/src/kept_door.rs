@@ -191,6 +191,12 @@ pub struct ClipHit {
     pub start: u32,
     pub end: u32,
     pub favorite: bool,
+    /// Its long-press menu, as clip_actions gives a card's.
+    pub actions: Vec<String>,
+}
+
+fn names(actions: Vec<pages::ClipboardAction>) -> Vec<String> {
+    actions.into_iter().map(|a| format!("{a:?}")).collect()
 }
 
 // shared with the searches on libuv's threads: a begin waits for those running to end
@@ -213,6 +219,7 @@ fn found(search: &Shared, typed: &str, before: u32, chars: u32) -> Vec<ClipHit> 
         start: h.at.start as u32,
         end: h.at.end as u32,
         favorite: h.favorite,
+        actions: names(h.actions),
     };
     let search = search.read().unwrap_or_else(PoisonError::into_inner);
     search.find(typed, before as usize, chars as usize).into_iter().map(hit).collect()
@@ -270,7 +277,7 @@ impl Task for ClipFinding {
 /// as HarmonyOS marks no copy so.
 #[napi(catch_unwind)]
 pub fn clip_actions(favorites: bool, first: bool) -> Vec<String> {
-    pages::actions(page(favorites), false, false, first).into_iter().map(|a| format!("{a:?}")).collect()
+    names(pages::actions(page(favorites), false, false, first, false))
 }
 
 /// What the panel's page shows: `List`, `Empty` or `EnableListening`.

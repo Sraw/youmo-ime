@@ -127,13 +127,13 @@ pub fn unfavorited(dropped: bool, moved: bool) -> Unfavorited {
 }
 
 /// An entry's long-press menu. `masked`: shown as dots, its pieces would show it; `sensitive`: never quick input, offered on
-/// every keyboard. A favourite goes by 取消收藏, not 删除.
-pub fn actions(page: ClipboardPage, sensitive: bool, masked: bool, first: bool) -> Vec<ClipboardAction> {
+/// every keyboard. A favourite goes by 取消收藏, not 删除; one of 最近 shown as `starred`, in a search, is one already.
+pub fn actions(page: ClipboardPage, sensitive: bool, masked: bool, first: bool, starred: bool) -> Vec<ClipboardAction> {
     use ClipboardAction::{Delete, Edit, Favorite, MoveFirst, SaveQuickPhrase, Share, Split, Unfavorite};
     let recent = page == ClipboardPage::Recent;
     let all = [
-        (recent, Favorite),
-        (!recent, Unfavorite),
+        (recent && !starred, Favorite),
+        (!recent || starred, Unfavorite),
         (!recent && !first, MoveFirst),
         (!masked, Split),
         (true, Edit),
@@ -178,6 +178,14 @@ mod tests {
         let text: Vec<u16> = "ab😀c".encode_utf16().collect();
         assert_eq!(String::from_utf16(&excerpt(&text, false, 4, 3)).unwrap(), "ab");
         assert_eq!(String::from_utf16(&excerpt(&text, false, 4, 4)).unwrap(), "ab😀");
+    }
+
+    #[test]
+    fn one_of_最近_starred_is_unfavourited_not_favourited_again() {
+        use ClipboardAction::{Delete, Edit, Favorite, Share, Split, Unfavorite};
+        let menu = |starred| actions(ClipboardPage::Recent, true, false, true, starred);
+        assert_eq!(menu(false), [Favorite, Split, Edit, Share, Delete]);
+        assert_eq!(menu(true), [Unfavorite, Split, Edit, Share, Delete]);
     }
 
     #[test]
