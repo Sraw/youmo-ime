@@ -1,5 +1,6 @@
 """uat/05-toolbar.md. The .md is the source of truth; each function follows its case's 前提/操作/预期."""
 import re
+import tempfile
 import time
 
 from uat import BAR_BOTTOM, TESTBED, Blocked, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, case, check, open_host, open_url, script, wait_for
@@ -1756,6 +1757,40 @@ def tb343(d):
     check(kept is not None and kept.get("checked") == "true", "回到这一页键盘的开关又关了")
     check(pinned is not None, "栏右边没有键盘按钮")
     return f"滑得到「右侧固定」下面；键盘打开、↓ 点 {downs} 下挪到右边后栏上有它，回来开关照旧"
+
+
+@case("TB-378", base="B0", mutates=True, platforms="harmony", needs=HARMONY_CLIPBOARD)
+def tb378(d):
+    from PIL import Image
+    box = lambda n: tuple(map(int, re.findall(r"-?\d+", n["bounds"])))
+    cards = lambda: sorted((box(a), a["text"]) for k, a in _layout_nodes(d.hdc.layout(), "clip-").items() if k[5:].isdigit())
+    d.app_page("clipboard")
+    for i in range(6):
+        d._tap_node("clipboard-add")
+        d.fill("clip-text", f"card{i} " + "lorem ipsum dolor " * 5)
+        d._tap_node("clip-ok")
+    d.back_to_field()
+    d.bar("clipboard")
+    (x1, top, x2, bottom), panel = cards()[0][0], box(d._node("clipboard"))
+    x, y = (x1 + x2) // 2, panel[3] - 100
+    # slowly and stopped: no fling. Half the first row or more goes out of sight
+    d.hdc.sh(f"uitest uiInput swipe {x} {y} {x} {y - (bottom - top) // 2 - 40} 2500")
+    time.sleep(1.5)
+    card, text = cards()[0]
+    check(card[1] == panel[1] and card[3] - card[1] < bottom - top - 20, f"没滚到半截：{card}，面板 {panel}")
+    d.hdc.sh("snapshot_display -f /data/local/tmp/uat-clip.jpeg >/dev/null")
+    with tempfile.TemporaryDirectory() as tmp:
+        d.hdc.recv("/data/local/tmp/uat-clip.jpeg", f"{tmp}/clip.jpeg")
+        shot = Image.open(f"{tmp}/clip.jpeg").convert("L")
+        # the card's left margin, where no text is: in the padding at the top, and well inside
+        edge, inside = (shot.getpixel((card[0] + 12, card[1] + dy)) for dy in (9, 60))
+    d.shot("kb", "剪贴板滚了半排")
+    d.hdc.sh(f"uitest uiInput click {x} {card[1] + 9}")
+    d.expect_field(text)
+    check(abs(edge - inside) <= 2, f"卡片上沿没画：亮度 {edge}，卡片里是 {inside}")
+    return f"上沿画着卡片（亮度 {edge}），点它粘贴的是「{text[:6]}」"
+
+
 case("TB-371", needs="manual:横屏悬浮键盘在手势、三键导航下各拖到底边一次看停在哪、落点框在哪；落点框不在无障碍树里，脚本读不到；JVM 两条自己设 inset")(lambda d: None)
 case("TB-344", platforms="harmony", needs="manual:鸿蒙关着记录剪贴板历史时复制、打开后不补记；脚本待加，判断由 ClipRead.test.ets 断言")(lambda d: None)
 case("TB-347", platforms="harmony", needs="manual:鸿蒙；剪贴板搜索快打、删字，结果跟着搜索框里最后那串")(lambda d: None)
