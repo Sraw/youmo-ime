@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.dicttool
 
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -125,12 +126,40 @@ class PageCleanerTest {
     }
 
     @Test
+    fun aWordInsideAnEverydayOneIsNotCounted() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        // each word three times, which its own page does not survive
+        for ((inside, alone) in listOf(
+            "曹操逼迫" to "操逼", "体操逼近" to "操逼", "青草逼近" to "草逼", "小穴位" to "小穴", "小鸡八只" to "鸡八", "牛乳交易" to "乳交", "巨乳症" to "巨乳",
+            "浪潮吹来" to "潮吹", "音乐竞赛" to "乐竞", "快乐竞猜" to "乐竞", "快乐鱼" to "乐鱼", "北京28日电" to "北京28", "北京2800" to "北京28",
+            "中华体会" to "华体会", "清华体会" to "华体会", "米兰体育场" to "米兰体育", "皇冠体育馆" to "皇冠体育", "开云官方宣布" to "开云官方",
+            "雷公藤素" to "藤素", "黄藤素" to "藤素",
+        )) {
+            val page = saying(36, 39, inside, inside, inside)
+            assertEquals(inside, page, cleaner.clean(page))
+            // alone it costs the page, or its line
+            val said = saying(36, 39, "$alone，$alone，$alone")
+            assertNotEquals(alone, said, cleaner.clean(said))
+        }
+    }
+
+    @Test
+    fun thePolicesWarningOfNudeChatsAndPornSitesStays() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        for (told in listOf(arrayOf("裸聊", "裸聊", "裸聊", "反诈", "民警"), arrayOf("成人网站", "裸聊", "约炮", "警方", "嫌疑人"))) {
+            val page = saying(36, 39, *told)
+            assertEquals(told.joinToString(), page, cleaner.clean(page))
+            assertNull(cleaner.clean(saying(36, 39, *told.take(3).toTypedArray())))
+        }
+    }
+
+    @Test
     fun aLineWithAnObsceneWordIsLeftOutOfAPageThatStays() {
         val cleaner = PageCleaner(sketchBits = 12)
         val page = article(34) + article(35)
         val said = page.toMutableList().apply { add(5, "这句话里有个操逼的词。") }
         assertEquals(page.joinToString("\n"), cleaner.clean(said.joinToString("\n")))
-        val near = page + "春节日益逼近，生日逼近，懵逼的人说牛逼。"
+        val near = page + "春节日益逼近，生日逼近，懵逼的人说牛逼。" + "曹操逼迫百官，野草逼近。"
         assertEquals(near.joinToString("\n"), cleaner.clean(near.joinToString("\n")))
     }
 

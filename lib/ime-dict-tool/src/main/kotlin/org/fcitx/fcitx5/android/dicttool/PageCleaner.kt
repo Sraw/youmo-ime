@@ -18,7 +18,7 @@ class PageCleaner(sketchBits: Int = NewWords.SKETCH_BITS, private val minRepeats
         val kept = StringBuilder()
         lines(text) { line ->
             val prose = line.any { it in END } || line.count(TextChars::isHan) >= MIN_LINE_HAN
-            if (prose && seen.count(hash(line)) < minRepeats && OBSCENE.none { it in line }) {
+            if (prose && seen.count(hash(line)) < minRepeats && OBSCENE.none { line.occurrences(it) > 0 }) {
                 if (kept.isNotEmpty()) kept.append('\n')
                 kept.append(line)
             }
@@ -87,7 +87,10 @@ class PageCleaner(sketchBits: Int = NewWords.SKETCH_BITS, private val minRepeats
         }
     }
 
-    private val vices = listOf(Vice(PORN, PORN_BESIDE, told = false), Vice(BETTING, BETTING_BESIDE, told = true), Vice(DRUGS, DRUGS_BESIDE, told = true))
+    private val vices = listOf(
+        Vice(PORN, PORN_BESIDE + PORN_TOLD, told = false), Vice(PORN_TOLD, PORN + PORN_BESIDE, told = true),
+        Vice(BETTING, BETTING_BESIDE, told = true), Vice(DRUGS, DRUGS_BESIDE, told = true),
+    )
 
     private fun String.occurrences(word: String): Int {
         var n = 0
@@ -99,8 +102,10 @@ class PageCleaner(sketchBits: Int = NewWords.SKETCH_BITS, private val minRepeats
         return n
     }
 
-    // a Latin word only whole: not the av of have or Java
+    // a Latin word only whole: not the av of have or Java; nor any inside an everyday word (曹操逼迫)
     private fun String.whole(word: String, at: Int): Boolean {
+        val inside = INSIDE[word]
+        if (inside != null && (getOrNull(at - 1)?.let { it in inside.before } == true || getOrNull(at + word.length)?.let { it in inside.after } == true)) return false
         val joinedBefore = latin(word.first()) && latin(getOrNull(at - 1))
         val joinedAfter = latin(word.last()) && latin(getOrNull(at + word.length))
         return !joinedBefore && !joinedAfter
@@ -137,13 +142,31 @@ class PageCleaner(sketchBits: Int = NewWords.SKETCH_BITS, private val minRepeats
             "操逼", "草逼", "艹逼", "肏", "屄", "鸡巴", "雞巴", "鷄巴", "骚穴", "騷穴", "嫩穴", "淫穴", "骚逼", "騷逼", "淫水", "大屌",
         )
 
-        // a common word's part is in none of the first lists (内射, as in 国内射击), a name's (韦德, 九游) or news' (博彩)
+        /** The characters that make a word the part of an everyday one, [before] it (曹 操逼) or [after] it (操逼 近). */
+        private class Inside(val before: String, val after: String)
+
+        private const val COUNTED = "日℃度个岁家年名中路号0123456789"
+        private val INSIDE = mapOf(
+            "操逼" to Inside("曹体情", "近迫真"), "草逼" to Inside("", "近真"), "小穴" to Inside("", "位道"),
+            "鸡八" to Inside("", "只块宝个斤两元千百十万种月"), "乳交" to Inside("牛羊母豆", "易换叉"), "巨乳" to Inside("", "症"),
+            "潮吹" to Inside("海浪热寒", "来拂过响"), "乐竞" to Inside("音娱快", "赛争技猜相"), "乐鱼" to Inside("快音娱可欢", ""),
+            "北京28" to Inside("", COUNTED), "加拿大28" to Inside("", COUNTED), "华体会" to Inside("中清才年精", ""),
+            "米兰体育" to Inside("", "场馆"), "皇冠体育" to Inside("", "场馆"), "开云官方" to Inside("", "宣"),
+            "藤素" to Inside("公黄钩青血", ""),
+        )
+
+        // a common word's part is in none of the first lists unless INSIDE tells it apart (内射, as in 国内射击, is not), nor
+        // is a name's (韦德, 九游) or news' (博彩)
         private val PORN = listOf(
             listOf("操逼", "草逼", "艹逼"), listOf("肏"), listOf("屄"), listOf("鸡巴", "鸡吧", "雞巴", "鷄巴", "鸡八"),
             listOf("小穴", "骚穴", "騷穴", "嫩穴", "蜜穴", "淫穴", "肉穴"), listOf("骚逼", "騷逼", "骚货", "騷貨"), listOf("乳交"),
-            listOf("颜射", "顏射"), listOf("潮吹"), listOf("淫水"), listOf("裸聊"), listOf("爆乳", "巨乳"), listOf("大屌"),
-            listOf("约炮", "約炮", "约啪", "約啪"), listOf("成人影片", "成人视频", "成人网站", "成人小说", "成人視頻", "成人網站", "成人小說"),
+            listOf("颜射", "顏射"), listOf("潮吹"), listOf("淫水"), listOf("爆乳", "巨乳"), listOf("大屌"),
             listOf("黑料网", "黑料網", "吃瓜网", "吃瓜網"), listOf("麻豆传媒", "麻豆傳媒"), listOf("av女优", "av女優"),
+        )
+        // the police's warnings and news of raids say these too
+        private val PORN_TOLD = listOf(
+            listOf("裸聊"), listOf("约炮", "約炮", "约啪", "約啪"),
+            listOf("成人影片", "成人视频", "成人网站", "成人小说", "成人視頻", "成人網站", "成人小說"),
         )
         private val PORN_BESIDE = listOf(
             listOf("自慰"), listOf("抽插"), listOf("淫荡", "淫蕩"), listOf("内射", "內射"), listOf("口爆"), listOf("肉棒"),
