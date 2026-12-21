@@ -126,7 +126,7 @@ const SEND_BY_KEY: &[&str] = &["com.tencent.mm"];
 const QQ: &str = "com.tencent.mobileqq";
 
 /// QQ's chat box as 9.3.75 declares it with its own 回车发送 off: a hardware Return only types a line there, Send's action
-/// sends. Its other boxes of lines (a Qzone post, a favourites note) lack no-suggestions; there Send might publish, or
+/// sends. The two others looked at (a Qzone post, a favourites note) lack no-suggestions; there Send might publish, or
 /// do nothing and lose the new line.
 fn is_qq_chat(traits: &EditorTraits) -> bool {
     traits.no_suggestions && traits.no_enter_action && traits.ime_action == Some(ACTION_DONE)

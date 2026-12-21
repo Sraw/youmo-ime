@@ -60,7 +60,7 @@ object EditorKeyPolicy {
 
     /** How Return sends under 回车键直接发送 where it would type a new line (youmo-board's `ReturnSend`). */
     sealed interface ReturnSend {
-        /** The field's own declared send: the key shows it. */
+        /** The field's own declared send, or the one QQ's chat box takes undeclared: the key shows it. */
         data class Action(val actionId: Int) : ReturnSend
 
         /** Return as a hardware keyboard's: sends where the app takes it, else a new line, so the key keeps its Return. */
