@@ -304,6 +304,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             it.say = { message, undo -> service.say(message, undo) }
             it.typingTouches.clock = typingClock
             it.inPasswordField = service.inPasswordField
+            (it as? T9Keyboard)?.fieldCapabilities = fieldCapabilities
             it.address = address
             (it as? NumberKeyboard)?.locked = sticky.locked
             it.inMultiLineField = multiLine
@@ -477,6 +478,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
         typingClock.reset()
         fieldCapabilities = capFlags.toLong()
         currentKeyboard?.inPasswordField = service.inPasswordField
+        (currentKeyboard as? T9Keyboard)?.fieldCapabilities = fieldCapabilities
         currentKeyboard?.catchUpMinute()
         val traits = info.toEditorTraits()
         service.stickyInfo = info

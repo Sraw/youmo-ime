@@ -7,6 +7,7 @@ use std::cell::RefCell;
 use std::ffi::c_void;
 use youmo_board::auto_caps::{AutoCaps, Caps, NineKeyShift};
 use youmo_board::auto_pairs;
+use youmo_board::english_field::is_code;
 use youmo_board::field::EditorTraits;
 use youmo_board::field_track::{Field, FieldTrack};
 use youmo_board::handwriting::Writes;
@@ -215,7 +216,7 @@ fn answer(op: jint, i: &mut In) -> Out {
             let shown = im::shown(&im, &chosen, &scheme, password);
             o.number(shown.layout as i32).flag(shown.custom.is_some())
         }
-        13 => o.flag(im::spells_words(i.flag(), i.flag(), i.flag(), i.flag())),
+        13 => o.flag(im::spells_words(i.flag(), i.flag(), is_code(i.number()))),
         14 => o.number(match pending_input::resolve(&i.text(), i.flag(), i.flag()) {
             Resolution::SelectFirstCandidate => 0,
             Resolution::FinishComposing => 1,

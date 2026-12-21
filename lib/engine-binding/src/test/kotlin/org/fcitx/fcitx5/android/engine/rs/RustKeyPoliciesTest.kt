@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.engine.rs
 
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
+import org.fcitx.fcitx5.android.host.Capability
 import org.fcitx.fcitx5.android.input.editing.EditorTraits
 import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.input.keyboard.AutoCaps
@@ -57,7 +58,7 @@ class RustKeyPoliciesTest {
     fun whatAFieldMakesOfItsKeys() {
         for (n in 0 until 32) {
             fun on(i: Int) = n shr i and 1 == 1
-            t += RustImKeyboards.spellsWords(on(0), on(1), on(2), on(3))
+            t += RustImKeyboards.spellsWords(on(0), on(1), (if (on(2)) Capability.PASSWORD else 0L) or if (on(3)) Capability.URL else 0L)
             val traits = EditorTraits(isUri = on(0), isEmail = on(1))
             t += RustKeyRules.addressKeys(traits)
             for (language in listOf("zh_CN", "zh", "en", "")) t += RustKeyRules.resolve(language, on(0), on(1))

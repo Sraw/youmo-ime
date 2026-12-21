@@ -63,7 +63,7 @@ class NineKeysTapUatTest {
         h = it
         it.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
         it.api.enabledIme = it.api.availableIme
-    }.start(inputType)
+    }.start(if (inputType == InputType.TYPE_NULL) InputType.TYPE_CLASS_TEXT else inputType, terminal = inputType == InputType.TYPE_NULL)
 
     private fun KeyboardHarness.chinese() = apply { chinesePunctuation() }
 
@@ -218,13 +218,15 @@ class NineKeysTapUatTest {
 
     // a field's flags never ask for multi-tap: NO_SUGGESTIONS, a search box's, a completing field's all spell words
     @Test
-    @Uat("T9-44", "EN-36")
+    @Uat("T9-44", "EN-36", "TM-13")
     fun aFieldsFlagsDecideMultiTapOrSpelling() = assertRows(
         listOf(
             FieldFlags("aFieldAskingNoSuggestionsSpellsEnglishWords", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "4663", "", "4663"),
             // SearchView's AUTO_COMPLETE + NO_SUGGESTIONS, AutoCompleteTextView's AUTO_COMPLETE: ordinary fields
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: a SearchView's", 0x90001, "4663", "", "4663"),
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: an AutoCompleteTextView's", 0x30001, "4663", "", "4663"),
+            // the engine leaves a terminal's keys as they are: a nine-key code would type nothing
+            FieldFlags("aTerminalTakesLetters", InputType.TYPE_NULL, "46", "gm", ""),
         ),
         { it.why },
     ) { row ->

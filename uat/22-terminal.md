@@ -81,3 +81,9 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 - **操作**：切到英文，点 l s 空格，点 t e h 空格。
 - **预期**：收到 `ls teh `：不大写成 Ls，不改成 the，栏上也不出单词提示（和网址、邮箱框一样）。
 - **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`、`cargo test` 的 `a_password_a_url_an_email_or_a_terminal_is_code`；设备上手工照做。
+
+### TM-13 [P1] 终端里九键英文直接打出字母
+- **前提**：Termux；**英文** 的键盘选九键，**九键英文打法** 是预测（默认），**单词提示** 开着。
+- **操作**：切到英文，快速点两下 5，停一下，再快速点四下 7。
+- **预期**：收到 `ks`：一个个字母连按打出（和网址、邮箱框一样），没有码行，也不是什么都打不出来。
+- **JVM**：`NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（aTerminalTakesLetters 一行）；设备上手工照做。
