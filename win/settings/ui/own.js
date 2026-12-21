@@ -51,6 +51,7 @@ export const OWN = {
   methods_last: ['至少留一个输入法', 'One input method has to stay on'],
   move_up: ['上移', 'Move up'],
   move_down: ['下移', 'Move down'],
+  im_english_about: ['字母直接进程序，单词提示和自动纠错可以打开', 'Letters go straight into the program; suggestions and corrections can be turned on'],
   im_pinyin_about: ['全拼、简拼，整句出字', 'Full and initial-letter pinyin, whole sentences'],
   model_auto: ['自动：按这台电脑的速度选', 'Auto: by how fast this computer is'],
   aux_code_summary: ['打完拼音按 ` 再打一两个字母，只留第一个字的辅助码对得上的候选', 'After the pinyin, press ` and type a letter or two: only candidates whose first character has that code stay'],

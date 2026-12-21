@@ -86,7 +86,6 @@ export const ANDROID = {
   im_chaizi: ["拆字", "Characters by their parts"],
   im_emoji: ["表情候选", "Emoji among the candidates"],
   im_english: ["英文", "English"],
-  im_english_about: ["一次打一个词，有单词提示和改正", "A word at a time, with suggestions and corrections"],
   im_erbi: ["二笔", "Erbi"],
   im_erbi_about: ["字形码", "A shape code"],
   im_fuzzy: ["模糊音", "Fuzzy pinyin"],
