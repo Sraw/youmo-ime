@@ -489,7 +489,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关。
 - **操作**：点「其它表外字」卡片下面的勾选条，看底部提示；返回，打 da 翻候选。再进这一页，搜 da，点「龘」那一格；返回，打 da。再进这一页，点「三级字」卡片进去，长按一格，不抬手往后拖过几格、再往回拖一格，抬手；看这几格和底部提示，点 **撤销**。
 - **预期**：勾上后勾选条是勾上的，写「已屏蔽 N/N」（两个数一样），底部提示「已屏蔽 N 个字」带 **撤销**；da 里没有「龘」，「大」照常。点「龘」后它不再变淡、没有斜线，其它表外字的勾选条变成半选；da 里「龘」回来。拖动时从按住的那格到手指下那格都变成屏蔽（变淡加斜线），往回拖退出的那格恢复；抬手后底部提示「已屏蔽 N 个字」带 **撤销**，点了这几格都回到放行。
-- **JVM**：ime-eval `RareCharsUatTest.theOtherOutOfTableHeldThenOneLetThrough`（真数据）、`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（勾选条三态、点格、存下的文件）、`RareCharsPageUatTest.aDragHoldsBackARunAndOneUndoTakesItBack`（按住拖动、往回拖、撤销）、ime-core `RarePageTest.aDragSetsTheRangeToTheStartsOppositeAndLeavesTheRestAsTheyWere`；设备上不跑（拖动手势由 JVM 行查）。
+- **JVM**：ime-eval `RareCharsUatTest.theOtherOutOfTableHeldThenOneLetThrough`（真数据）、`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（勾选条三态、点格、存下的文件）、`RareCharsPageUatTest.aDragHoldsBackARunAndOneUndoTakesItBack`（按住拖动、往回拖、撤销）、engine-binding `RarePageTest.aDragSetsTheRangeToTheStartsOppositeAndLeavesTheRestAsTheyWere`；设备上不跑（拖动手势由 JVM 行查）。
 
 ### WD-53 [P1] 生僻字屏蔽：含屏蔽字的词和联想也不出；五笔勾上「其它表外字」后打 adwe 直接上屏「期」（原来和「朞」重码），放行「朞」后又要选
 - **前提**：B0-设置；五笔的 **自动上屏** 开着（默认）。
@@ -519,13 +519,13 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 打开开关。
 - **操作**：在页上的搜索框打 da（拼音键盘打了按回车上屏字母）；清空，粘贴「大」；清空，粘贴「龘」；清空。点「三级字」卡片下面的勾选条，右上角菜单 → **恢复默认**，确定。点一下搜索框（键盘弹出来），不打字，直接点一张分组卡片进去，再打几个键，返回。设置首页搜「生僻」。转一下屏。
 - **预期**：搜 da 列出读 da 的字（跨组，格子上的读音是 dá、dà……）；粘贴「大」写「大：常用字，不能屏蔽」，没有格子；粘贴「龘」只有「龘」一格；恢复默认先问「回到只屏蔽扩展区，并清空单独屏蔽和放行的字？」，确定后三级字的勾选条回到不勾、扩展区的回到勾上，底部有 **撤销**；搜索框弹着键盘时点开分组：键盘收下，搜索框不再有焦点，再按的键不会在看不见的搜索框里搜，返回时是分组卡片、不是搜索结果（这一步脚本不跑，JVM 上断言，设备上手工看）；设置搜索里有「生僻字屏蔽」，点了进这一页；转屏后改动和搜的字都还在。
-- **JVM**：`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（搜拼音、粘贴一级字、粘贴一个字定位）、`RareCharsTouchTest.aGroupOpenedPutsTheSearchsKeyboardAway`（搜索框弹着键盘时点开分组：键盘收下、搜索框不再有焦点）、`RareCharsPageUatTest.resetATurnAndALaterVersionsFile`（恢复默认、转屏）、`SettingsIndexTest.theRareCharactersPageIsFound`、ime-core `RarePageTest.aSearchFindsASpellingOrThePastedCharacter`；设备上跑搜 da 和恢复默认。
+- **JVM**：`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（搜拼音、粘贴一级字、粘贴一个字定位）、`RareCharsTouchTest.aGroupOpenedPutsTheSearchsKeyboardAway`（搜索框弹着键盘时点开分组：键盘收下、搜索框不再有焦点）、`RareCharsPageUatTest.resetATurnAndALaterVersionsFile`（恢复默认、转屏）、`SettingsIndexTest.theRareCharactersPageIsFound`、engine-binding `RarePageTest.aSearchFindsASpellingOrThePastedCharacter`；设备上跑搜 da 和恢复默认。
 
 ### WD-60 [P1] 生僻字屏蔽：默认屏蔽的扩展区排第一，一打开开关第一栏就有屏蔽的字
 - **前提**：B0-设置；**词库与短语 → 生僻字屏蔽** 关着，没改过。
 - **操作**：进 **词库与短语 → 生僻字屏蔽**，看四张卡片的顺序；打开开关，看第一张卡片的勾选条和页顶的说明。
 - **预期**：卡片两列两行，顺序是 **扩展区**、**三级字**、**繁体字**、**其它表外字**：默认屏蔽的扩展区在最前，其余三组照原来的先后。打开后扩展区卡片的勾选条勾着，写「已屏蔽 N/N」，N 大于 0，和页顶「已屏蔽 N 个字」的 N 一样；三级字写「已屏蔽 0/…」。
-- **JVM**：ime-core `RarePageTest.thePageListsTheGroupsHeldByDefaultFirstTheRestInTheirOrder`（页上的组序：默认屏蔽的在前，其余按原序；存的文件和组的编号不变）、`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（卡片的先后：扩展区、三级字、繁体字、其它表外字）；设备上照跑。
+- **JVM**：engine-binding `RarePageTest.thePageListsTheGroupsHeldByDefaultFirstTheRestInTheirOrder`（页上的组序：默认屏蔽的在前，其余按原序；存的文件和组的编号不变）、`RareCharsPageUatTest.thePageHoldsBackAndLetsThrough`（卡片的先后：扩展区、三级字、繁体字、其它表外字）；设备上照跑。
 
 ### WD-61 [P1] 生僻字屏蔽：九键、全键盘来回切，照样挡；开关还开着，卡片上看得出默认挡什么
 <!-- 061-rare-switch-research.md：测试版 1 反馈「切到九键再切回全键盘不好使」 -->

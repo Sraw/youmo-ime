@@ -357,37 +357,37 @@
 - **JVM**：`StrokeInputUatTest.aWordTheDictionaryHasNotWholeIsComposedAndTheFirstCharacterFollowsTheWords`、`StrokeInputUatTest.aWordTheModelMostlySplitsStillLeadsItsStrokes`（:lib:ime-eval:uatTest，真数据）；设备上跑（打、看第一页、点单字接着打）。
 
 ### TBL-80 [P0] 五笔选 98 版：按 98 版编码出字，键名、字根换成 98 版
-- **前提**：B0-五笔，导入的是文字包 v2。五笔设置的 **版本** 选 **98 版**；**按键显示** 选 **键名**。
+- **前提**：B0-五笔，导入的是文字包 v2 以上。五笔设置的 **版本** 选 **98 版**；**按键显示** 选 **键名**。
 - **操作**：看字母键；点 t r n y，按空格；再点 t g j，看候选。回设置把 **版本** 换回 **86 版**，回来再点 t r n y。
 - **预期**：键上是 98 版的键名（X 键「幺」，其余王土大木工…照旧）；trny 第一个是「我」，空格上屏「我」；tgj 的候选里有「年」。换回 86 版后 trny 第一个不是「我」（86 版「我」是 trnt），键名 X 是「纟」。
 - **JVM**：`TablesWubi98UatTest.wubi98TypesItsOwnCodes`（:lib:ime-eval:uatTest，真数据）、Rust `wubi98_has_its_own_key_names_and_roots`（98 版键名、每键字根）。
 
 ### TBL-81 [P1] 文字包是 v1 时选不了 98 版，恢复来的 98 版先按 86 版打
 - **前提**：装着文字包 v1（0.7.0 的）。
-- **操作**：打开五笔设置的 **版本**，看列表，点 **98 版**。再从一份选着 98 版的备份恢复，回测试页用五笔点 t r n t；然后导入文字包 v2，再点 t r n y。
+- **操作**：打开五笔设置的 **版本**，看列表，点 **98 版**。再从一份选着 98 版的备份恢复，回测试页用五笔点 t r n t；然后导入现在的文字包，再点 t r n y。
 - **预期**：列表里写「98 版（需要文字包 v2）」，点了提示「98 版需要文字包 v2」，仍是 86 版。恢复后 **版本** 下面写着「98 版（需要文字包 v2）」，五笔先按 86 版打（trnt 出「我」）；导入 v2 后不用再改设置，trny 出「我」。
 - **JVM**：app `InputMethodSettingsTest.wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables`（两页同一项、没有 98 码表时拒绝）、`EngineBridgeTest.wubi98ReachesTheEngineOnlyWithItsTables`（没有 98 码表时引擎打 86 版）+ ime-core `InputMethodCatalogTest.aTextPackHas98WithBothItsTablesOnly`（按文件列表判断）；设备上手工跑（要 v1、v2 两个文字包和一份备份）。
 
 ### TBL-82 [P1] 98 版的 z 拼音反查，提示的是 98 版编码
-- **前提**：B0-五笔，文字包 v2，**版本** 选 98 版。
+- **前提**：B0-五笔，文字包 v2 以上，**版本** 选 98 版。
 - **操作**：点 z n i a n，看「年」旁的编码；选它。
 - **预期**：「年」旁写 `tgj`（86 版时写 `rh` 开头的 86 码）；选了上屏「年」，按全拼学。
 - **JVM**：`TablesWubi98UatTest.wubi98LooksUpByPinyinWithItsCodes`（:lib:ime-eval:uatTest，真数据）。
 
 ### TBL-83 [P1] 86 版、98 版学到的各记各的
-- **前提**：B0-五笔，文字包 v2。
+- **前提**：B0-五笔，文字包 v2 以上。
 - **操作**：98 版下在一个重码上选第二个两次；换 86 版，在一个重码上长按 **屏蔽**；再换回 98 版看这两个编码。
 - **预期**：98 版里学到的顺序在 86 版里没有，86 版按码屏蔽的字在 98 版的同一编码下还在；换回去各自学到的都在。
 - **JVM**：`EngineCasesUatTest.whatIsLearnedUnderACodeIsEachWubis`。
 
 ### TBL-84 [P1] 一个版本里学到的词两个版本都能打
-- **前提**：B0-五笔，文字包 v2，**版本** 选 98 版。空框。
+- **前提**：B0-五笔，文字包 v2 以上，**版本** 选 98 版。空框。
 - **操作**：逐字打出「方明」（y y ␣ 方、j e ␣ 明），点 `，`（不点任何提示，自动学）；清空，打 y y j e；换 86 版再打 y y j e；到用户词库的「自动学到的词」看这一条。
 - **预期**：两个版本 y y j e 第二个候选都是「方明」（第一个「文明」；各按自己的码表组码，这个词两版一样）；词库里只有一条「方明」。
 - **JVM**：`EngineCasesUatTest.aWordLearnedIn98IsTheUsersIn86Too`。
 
 ### TBL-85 [P1] 五笔拼音跟着选 98 版
-- **前提**：B0-五笔拼音，文字包 v2。五笔拼音设置的 **版本** 选 98 版。
+- **前提**：B0-五笔拼音，文字包 v2 以上。五笔拼音设置的 **版本** 选 98 版。
 - **操作**：看五笔设置的 **版本**；回来点 t r n y，空格；再打 n i a n。
 - **预期**：五笔设置里也是 98 版（同一项）；trny 第一个是「我」；nian 照常按拼音出「年」等。
 - **JVM**：`TablesWubi98UatTest.wubiPinyin98MixesPinyinIn`（:lib:ime-eval:uatTest，真数据）+ app `InputMethodSettingsTest.wubisVersionIsOneChoiceAnd98NeedsTheTextPacksTables`（两页同一项）。
