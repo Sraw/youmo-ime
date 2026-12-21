@@ -97,7 +97,7 @@
 - **前提**：B0。
 - **操作**：点 n i h a o，点空格，再点底排的 **，**，再点 **。**。
 - **预期**：框里是「你好，。」。
-- **JVM**：`HostCasesUatTest.commaAndFullStopAfterChineseAreChinese`（Kotlin 宿主的标点模块，「你好，。」）；设备上不跑。
+- **JVM**：`HostCasesUatTest.commaAndFullStopAfterChineseAreChinese`（宿主的标点模块，「你好，。」）；设备上不跑。
 
 ### KB-15 [P1] 跟在数字后面的逗号也是中文的
 - **前提**：B0。

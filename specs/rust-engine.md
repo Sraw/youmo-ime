@@ -66,7 +66,7 @@ What stays on each platform:
 
 ## The boundary
 
-Coarse calls, data passed by value, the engine on one thread (`HostThread`).
+Coarse calls, data passed by value, the engine on one thread (the host's thread).
 
 - **Typing door**: `EngineHost`'s calls, `event(im, event, arg, learning, payload) → Snapshot`,
   `candidates`, `offers`, `settings`. One call per key, a snapshot back. Callbacks in the middle of a key are the
@@ -525,8 +525,8 @@ per line.
   Kotlin generator, a crate apart so Android builds never compile it; it writes the iOS binding's Swift too.
 - `pack` (`youmo-pack`): the resource packs. `DataSource` finds the engine's files in a `.youmopack` read in place
   (its STORED entries, by the central directory, read with `pread`; also a pack lying inside a larger file, as a HAP's
-  rawfile) or a directory. `manifest`, `ed25519` and `shelf` are ime-core's `PackManifest`, `Ed25519` and
-  `PackShelf` ported (a stream's zip read by `youmo-zip`'s `ZipStream` as `ZipInputStream` reads it: STORED and DEFLATED entries, data descriptors, sizes and CRCs checked); the app runs
+  rawfile) or a directory. `manifest`, `ed25519` and `shelf` check and install a pack, once ime-core's
+  (a stream's zip read by `youmo-zip`'s `ZipStream` as `ZipInputStream` reads it: STORED and DEFLATED entries, data descriptors, sizes and CRCs checked); the app runs
   `Shelf` through `ffi`'s `RsPackShelf` (engine-binding's `RustPackShelf`), the clock, free space and which engines this
   phone runs answered by `PackPorts`. `Checker::begin` and `Checking::write_to` read a pack file through as an import does and write it
   STORED, to be mapped in place, whatever zip it came as (iOS's `checkPack`; HarmonyOS's `ffi-ohos` `packs` imports through `write_watched`, which tells its progress and can be stopped). `built` has the keys and formats of `app/pack-keys` and `app/packs.properties` (build.rs).
@@ -631,6 +631,9 @@ per line.
 - `voice-ohos` (`youmo-voice-ohos`, `libyoumo_voice.so`): voice input's library for HarmonyOS, apart so that a keyboard
   without voice never loads it; sherpa-onnx's C door, Fun-ASR's runtime and onnxruntime linked in, none of their symbols
   exported (`harmony/tools/build-voice.sh`). Empty on the host.
+- `themes` (`youmo-themes`): the user's themes where the app keeps them by id (iOS, HarmonyOS; Android's `ThemeFilesManager`
+  keeps them by name): listed, imported, exported, restored; the platform decodes images and opens fonts (`Codec`).
+- `golden`: the reading and recording of the golden files under `parity/`, for the crates' tests.
 - `kept` (`youmo-kept`): the quick phrases (`phrases`, Android's files) and the clipboard's items (`clips`) where the app
   and the keyboard are two processes, for `ffi-ios` and `ffi-ohos` (their `kept_door`s): one lock file a directory, held
   for a change alone on iOS, nothing written over what did not read. A restore leaves a backup's favourites beside the

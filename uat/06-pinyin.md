@@ -1160,7 +1160,7 @@
 - **前提**：B0；另外在 **通用输入** 里打开 **符号候选**（默认关）。
 - **操作**：打 s h e s h i d u，看候选；点「℃」。再打 b u d e n g y u，看候选；清空，打 d a y u，看候选。最后把 **符号候选** 关掉，再打 sheshidu。
 - **预期**：sheshidu 的第一个是「摄氏度」，第三个候选起有「℃」（还有「°C」），点了框里是「℃」；budengyu 第一个是「不等于」，第三个起有「≠」；一个名称最多三个符号，排在这个词的表情前面。名称不用是第一个候选，在前五个里就出：dayu 第一个是「大雨」、「大于」在前五个里时也有「＞」；几个名称都有符号时按候选的排位给，合起来最多三个。关掉后 sheshidu 不再有「℃」。
-- **JVM**：`AsideNamesUatTest.aSymbolNameNotFirstStillBringsIt`（app，经 Rust 宿主的小数据：大雨第一、大于第二，出 ＞；关掉不出）；Kotlin 的引擎没有符号候选，JVM 回放不跑；Rust `phrase::symbols` 的测试（表的格式、加号给 + ＋、摄氏度给 ℃ °C）、`phrase::aside` 的测试（符号在表情前、最多三个、不重复、已在候选里的不再给；前五个候选的名称按排位给、第六个不算、只读了一部分的不算）、`phrase::symbols::no_symbol_is_letters_one_types_anyway`（不收 km、USD 这样的字母组合）；会话：`session_parity.rs` 的 `a_symbol_named_is_offered_never_learned_and_blockable`（拼音：排在第三个起、只能屏蔽、选了不学、屏蔽后不再给）和 `a_symbol_name_among_the_first_five_is_offered_by_rank`（第三、第五个候选的名称也给，几个名称按排位、合起来最多三个）、`table_session_parity.rs` 的 `a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions`（五笔：候选里和自己上屏后的联想里都有，点了替换刚上屏的字）；设备上照跑。
+- **JVM**：`AsideNamesUatTest.aSymbolNameNotFirstStillBringsIt`（app，经 Rust 宿主的小数据：大雨第一、大于第二，出 ＞；关掉不出）；Rust `phrase::symbols` 的测试（表的格式、加号给 + ＋、摄氏度给 ℃ °C）、`phrase::aside` 的测试（符号在表情前、最多三个、不重复、已在候选里的不再给；前五个候选的名称按排位给、第六个不算、只读了一部分的不算）、`phrase::symbols::no_symbol_is_letters_one_types_anyway`（不收 km、USD 这样的字母组合）；会话：`session_parity.rs` 的 `a_symbol_named_is_offered_never_learned_and_blockable`（拼音：排在第三个起、只能屏蔽、选了不学、屏蔽后不再给）和 `a_symbol_name_among_the_first_five_is_offered_by_rank`（第三、第五个候选的名称也给，几个名称按排位、合起来最多三个）、`table_session_parity.rs` 的 `a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predictions`（五笔：候选里和自己上屏后的联想里都有，点了替换刚上屏的字）；设备上照跑。
 
 ### PY-312 [P1] 鸿蒙：符号候选
 - **前提**：B0，鸿蒙；另外在设置 → 通用输入 · 中文输入法里打开 **符号候选**（默认关）。
