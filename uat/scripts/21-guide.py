@@ -241,7 +241,9 @@ def gd06(d):
     tick(d, "双拼")
     d.step("杀进程，从最近任务回来")
     d.sh("input keyevent KEYCODE_HOME")
-    time.sleep(1.0)
+    # its state is saved as it stops: the system drops a page whose process died before, as it kills none itself
+    d.wait(lambda _: "state=STOPPED" in d.sh("dumpsys activity activities | grep -A40 'Hist .*SetupActivity' | grep -m1 -o ' state=[A-Z]*'"),
+           timeout=15, step=0.5, what="引导页停下")
     # am kill leaves it: the current keyboard's service holds the process
     pid = d.sh(f"pidof {PKG}").strip()
     check(pid, "应用没在跑")

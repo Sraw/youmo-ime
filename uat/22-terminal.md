@@ -86,4 +86,4 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 - **前提**：Termux；**英文** 的键盘选九键，**九键英文打法** 是预测（默认），**单词提示** 开着。
 - **操作**：切到英文，快速点两下 5，停一下，再快速点四下 7。
 - **预期**：收到 `ks`：一个个字母连按打出（和网址、邮箱框一样），没有码行，也不是什么都打不出来。
-- **JVM**：`NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（aTerminalTakesLetters 一行）；设备上手工照做。
+- **JVM**：`NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（aTerminalTakesLetters、aTerminalsLetterPressedAgainIsTheNext 两行）、Rust `a_terminals_letter_is_taken_back_where_nothing_came_after_it`；设备上手工照做。

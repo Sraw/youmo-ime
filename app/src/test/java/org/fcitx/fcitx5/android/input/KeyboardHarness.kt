@@ -205,7 +205,12 @@ class KeyboardHarness(
                     target.dispatchKeyEvent(event))
 
             override fun getTextBeforeCursor(n: Int, flags: Int): CharSequence? =
-                if (nothingBeforeGiven || !open) null else super.getTextBeforeCursor(n, flags).also { beforeReads += n }
+                when {
+                    nothingBeforeGiven || !open -> null
+                    // Termux sends what it is given on and holds none of it
+                    terminal -> ""
+                    else -> super.getTextBeforeCursor(n, flags).also { beforeReads += n }
+                }
 
             override fun getSurroundingText(beforeLength: Int, afterLength: Int, flags: Int): android.view.inputmethod.SurroundingText? =
                 if (nothingBeforeGiven || nothingAfterGiven || !open) null else super.getSurroundingText(beforeLength, afterLength, flags)

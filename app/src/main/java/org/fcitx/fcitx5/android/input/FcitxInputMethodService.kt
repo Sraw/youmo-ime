@@ -1178,7 +1178,11 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private val postedField = object : RustEditing.PostedField {
         override val sensitive: Boolean get() = fieldPolicy.sensitive
 
+        override val terminal: Boolean get() = currentInputEditorInfo?.isClassNull() == true
+
         override fun delete(count: Int, inCodePoints: Boolean) {
+            // what a terminal was sent is taken back by its key alone
+            if (terminal) return repeat(count) { sendBackspaceKey() }
             if (inCodePoints) handleDeleteSurrounding(count, 0) else editingSession.deleteSurrounding(count, 0, inCodePoints = false)
         }
 

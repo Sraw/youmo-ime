@@ -227,6 +227,7 @@ class NineKeysTapUatTest {
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: an AutoCompleteTextView's", 0x30001, "4663", "", "4663"),
             // the engine leaves a terminal's keys as they are: a nine-key code would type nothing
             FieldFlags("aTerminalTakesLetters", InputType.TYPE_NULL, "46", "gm", ""),
+            FieldFlags("aTerminalsLetterPressedAgainIsTheNext", InputType.TYPE_NULL, "557777", "ks", ""),
         ),
         { it.why },
     ) { row ->
