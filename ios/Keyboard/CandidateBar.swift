@@ -536,6 +536,16 @@ final class CandidateBar: UIView {
         changed?()
     }
 
+    /// The first candidate of its page that ends past the words' edge, which ⌄'s list goes on from; the page's count where
+    /// all are in view.
+    var firstOutOfView: Int {
+        layoutIfNeeded()
+        let edge = scroll.contentOffset.x + scroll.bounds.width + 0.5
+        let faces = list.arrangedSubviews.compactMap { $0 as? CandidateFace }
+        // one wider than the bar is the bar's
+        return max(1, faces.firstIndex { $0.frame.maxX > edge } ?? faces.count)
+    }
+
     private func placeSyllables() {
         syllablesMost.isActive = false
         if syllablesInWords, let next = line.arrangedSubviews.firstIndex(of: nextPage) {

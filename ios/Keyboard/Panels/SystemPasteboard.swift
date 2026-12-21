@@ -9,7 +9,7 @@ struct SystemPasteboard: Pasteboard {
     func text(most: Int) -> ClipTake.Copy {
         let items = UIPasteboard.general.itemProviders
         // an item that gave no text leaves the next one's, its rich text or the address to be read
-        for item in items {
+        for item in items where !Self.plainOfHtml(item.registeredTypeIdentifiers) {
             let plain = item.registeredTypeIdentifiers.filter { id in
                 id == UTType.text.identifier || UTType(id)?.conforms(to: .plainText) == true
             }
@@ -25,6 +25,14 @@ struct SystemPasteboard: Pasteboard {
             if copy != .none { return copy }
         }
         return UIPasteboard.general.url.map { .text($0.absoluteString) } ?? .none
+    }
+
+    /// The item's plain text is the system's own, made of its HTML and listed after the RTFD it makes too; one the app
+    /// copied comes before that. HTML that names no charset it reads by the phone's language: UTF-8 as GBK on a Chinese one.
+    private static func plainOfHtml(_ types: [String]) -> Bool {
+        guard let html = types.firstIndex(of: UTType.html.identifier), let made = types.firstIndex(of: UTType.flatRTFD.identifier),
+              let plain = types.firstIndex(of: UTType.utf8PlainText.identifier) else { return false }
+        return html < made && made < plain
     }
 
     private static func rich(_ type: String) -> NSAttributedString.DocumentType? {

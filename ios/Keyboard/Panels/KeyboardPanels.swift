@@ -679,7 +679,7 @@ final class KeyboardPanels {
 
     private func showExpanded() {
         // a later page's list starts at the first candidate, which the bar no longer shows
-        expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.shown.candidates.count)
+        expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.firstOutOfView)
         expanded.zones = zones()
         if expanded.zones != nil { expanded.placed = { [weak self] in self?.showZonesHint() } }
     }
