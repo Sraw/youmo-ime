@@ -50,10 +50,6 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertEqual(files(), before)
     }
 
-    /// The app is told that it came up, for 开始使用's ticks (that a device's sandbox lets it out: by hand).
-    // @Uat("SET-32")
-    func testTellsTheAppItCameUp() throws {
-        try without()
     /// 滑行输入 needs no learning: a line over nihao types 你好, as on Android.
     func testGlidesWithoutLearning() throws {
         try without(options: "key_drawing=Glide")
@@ -63,6 +59,10 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertEqual(fieldText(), "你好")
     }
 
+    /// The app is told that it came up, for 开始使用's ticks (that a device's sandbox lets it out: by hand).
+    // @Uat("SET-32")
+    func testTellsTheAppItCameUp() throws {
+        try without()
         h.hide()
         let told = expectation(forNotification: Shared.keyboardShownNote, object: nil)
         h.show()
@@ -201,10 +201,6 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertNil(Shared.settings?.string(forKey: "haptic_on_keypress"))
     }
 
-    /// The clipboard's place says why it has none; no pasteboard is read.
-    // @Uat("SET-24")
-    func testClipboardSaysWhy() throws {
-        UIPasteboard.general.string = "别处复制的"
     /// 清掉最近 says at once why it cannot, before asking anything.
     func testClearingSaysWhyFirst() throws {
         try without()
@@ -213,6 +209,10 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertFalse(app.buttons["clear-Hour"].exists, "asked first")
     }
 
+    /// The clipboard's place says why it has none; no pasteboard is read.
+    // @Uat("SET-24")
+    func testClipboardSaysWhy() throws {
+        UIPasteboard.general.string = "别处复制的"
         try without()
         // the notice is over the toolbar
         h.advance(8.5)
