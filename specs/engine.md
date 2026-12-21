@@ -3,7 +3,22 @@
 The input methods are this project's own, in Rust, replacing libime and fcitx5-chinese-addons'
 engines (the crates: [rust-engine.md](rust-engine.md)). The types below are the crate's; methods are written as Kotlin
 spells them (`sameCodes` is `same_codes`), and a class that is no type there is the module of its work
-(`SessionFactory` is `runtime/factory.rs`). Read an item's doc comment before changing it: most say why they are as
+(`HabitRanker` is `learn/habit_ranker.rs`), or, where the names differ:
+
+| Below | In the crate |
+|---|---|
+| `PinyinDecoder` | `Decoder` (`lattice/decoder.rs`) |
+| `SessionFactory`, `ChineseLanguage` | `runtime/factory.rs` |
+| `LearningFacade` | `Learner` (`runtime/learner.rs`), its acts in `learning_ops.rs` |
+| `UserLexicon`, `UserAdditions` | `Lexicon`, `Additions` (`runtime/lexicon.rs`) |
+| `LexiconFacade`, `EnglishLexicon` | `runtime/queries.rs` |
+| `FieldContext`, `WarmUp` | `runtime/engines.rs` |
+| `InBackground` | `runtime/background.rs` |
+| `VoiceEditsGlue`, `VoiceRerank` | `runtime/voice.rs`, `voice/rerank.rs` |
+| `KeyedSegmenter` | `Keyed` (`pinyin/keyed.rs`) |
+| a row or event of the record (`TableBlockRow`, `RunTyped`) | `learn/records.rs` |
+
+ Read an item's doc comment before changing it: most say why they are as
 they are, with the measurement that decided it.
 
 ## What every Chinese input method has

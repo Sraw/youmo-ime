@@ -3,7 +3,7 @@
 ## Product rules (decided; do not reopen without the owner)
 
 - **Offline, always.** No network permission, no cloud features, no analytics or crash upload. Two
-  builds only: `text` and `voice`. No on-phone LLM layer beyond the two sentence models.
+  builds only: with the text pack, or with the voice pack too. No on-phone LLM layer beyond the two sentence models.
 - **Accuracy over size.** A 1–2 GB app is acceptable; spend size on accuracy, not on slimming.
 - **The user's words come first.** What the user typed, added or blocked outranks the dictionary:
   a word they keep picking must not stay below one they never picked; a word they typed is theirs
@@ -19,7 +19,7 @@
 - **Licences.** Nothing research-only or non-commercial ships, and nothing that ships is trained on
   it (LCCC only measures, and helps choose parameters such as the model's mix weight). Check a
   dataset's README/data card as well as its LICENSE, and a model's training data. One exception,
-  disclosed: the voice pack's polish tagger (v2, 0.6.0's) is trained on non-commercial data, so the
+  disclosed: the voice packs' polish tagger is trained from non-commercial data, so a
   voice pack is licensed for non-commercial use only (data-and-build.md "Licences of what ships").
 - **Privacy.** Nothing is read from or learned in sensitive fields (`FieldPolicy`; the address bar
   reads around the cursor to suggest and keeps nothing, app.md "Permissions and privacy"); a backup is a
@@ -27,9 +27,9 @@
 
 ## Code
 
-- **Where:** decisions in `lib/ime-core` as pure classes with values passed in; `app` reads state and
-  applies results (see [architecture.md](architecture.md#where-logic-goes)).
-- **Kotlin**, matching the surrounding code: idiomatic, small functions, `val` over `var`, sealed
+- **Where:** decisions in `lib/engine-rs` with values passed in, so that the three platforms decide alike; `lib/ime-core`
+  has the values and what only Android decides; each platform's app reads state and applies results (see [architecture.md](architecture.md#where-logic-goes)).
+- **Rust** as `cargo fmt` and clippy have it; **Kotlin**, matching the surrounding code: idiomatic, small functions, `val` over `var`, sealed
   classes for states and actions, data classes for values. No new DI framework, no `AppPrefs` in
   ime-core, no `runBlocking` on the main thread.
 - **Allocation-free hot paths.** The decode path runs on every key: primitive collections

@@ -66,7 +66,7 @@ What stays on each platform:
 
 ## The boundary
 
-Coarse calls, data passed by value, the engine on one thread (`HostThread`).
+Coarse calls, data passed by value, the engine on one thread (the host's thread).
 
 - **Typing door**: `EngineHost`'s calls, `event(im, event, arg, learning, payload) → Snapshot`,
   `candidates`, `offers`, `settings`. One call per key, a snapshot back. Callbacks in the middle of a key are the
