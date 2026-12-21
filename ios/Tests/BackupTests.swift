@@ -238,6 +238,13 @@ final class BackupTests: XCTestCase {
         XCTAssertTrue(try Themes(home: p.dir.path).list().isEmpty)
     }
 
+    func testTheBuildIsTheVersionCode() {
+        XCTAssertEqual(Restores.build("712.0"), 712)
+        XCTAssertEqual(Restores.build("712.3"), 712)
+        XCTAssertEqual(Restores.build("712"), 712)
+        XCTAssertEqual(Restores.build(nil), 0)
+    }
+
     func testAnotherFileIsRefused() throws {
         let file = home.appendingPathComponent("old.zip")
         try Data("PK no backup".utf8).write(to: file)

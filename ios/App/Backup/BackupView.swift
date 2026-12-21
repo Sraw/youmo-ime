@@ -70,7 +70,8 @@ final class BackupModel: ObservableObject {
 
     private func file(_ name: String) throws -> URL {
         try? FileManager.default.removeItem(at: temp)
-        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true, attributes: [.protectionKey: FileProtectionType.complete])
+        // the system's default class, as the App Group's own files: with .complete an export still running when the phone locks fails
+        try FileManager.default.createDirectory(at: temp, withIntermediateDirectories: true)
         return temp.appendingPathComponent(name)
     }
 
