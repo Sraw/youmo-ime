@@ -476,6 +476,10 @@ class RustEditingTest {
             EditorKeyPolicy.ReturnSend.Action(4),
             RustEditing.returnSends(lines.copy(sends = true, imeAction = 4, noEnterAction = true), "any"),
         )
+        // QQ's chat box, told from its other boxes by no-suggestions
+        val qq = lines.copy(showsLines = true, imeAction = 6, noEnterAction = true, noSuggestions = true)
+        assertEquals(EditorKeyPolicy.ReturnSend.Action(4), RustEditing.returnSends(qq, "com.tencent.mobileqq"))
+        assertEquals(null, RustEditing.returnSends(qq.copy(noSuggestions = false), "com.tencent.mobileqq"))
         assertEquals(null, RustEditing.returnSends(lines, "com.example.notes"))
         assertEquals("Return sends already", null, RustEditing.returnSends(lines.copy(imeAction = 4), "com.tencent.mm"))
         // an app's own action id may be any int, -1 too: not read as the hardware Return

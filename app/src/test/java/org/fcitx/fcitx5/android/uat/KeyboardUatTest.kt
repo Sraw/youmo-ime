@@ -539,6 +539,28 @@ class KeyboardUatTest {
                     assertEquals("\n", h.field.text.toString())
                     h.close()
                 },
+                "QQ's chat box: Send's action, the key Send; held, a new line" to {
+                    val h = harness().start(0xa0001, 0x44000006, packageName = "com.tencent.mobileqq")
+                    val done = actions(h)
+                    h.press(h.describedKey(s(R.string.a11y_key_action_send)))
+                    h.after(AppPrefs.getInstance().keyboard.longPressDelay.getValue() + 100L)
+                    h.release()
+                    h.after(100)
+                    assertEquals("\n", h.field.text.toString())
+                    assertEquals(emptyList<Int>(), done)
+                    h.tap(h.describedKey(s(R.string.a11y_key_action_send)))
+                    returnLetThrough(h)
+                    assertEquals(listOf(EditorInfo.IME_ACTION_SEND), done)
+                    assertEquals("\n", h.field.text.toString())
+                    h.close()
+                },
+                "a Qzone post in QQ: Return stays a new line" to {
+                    val h = harness().start(0x20001, 0x48000006, packageName = "com.tencent.mobileqq")
+                    h.tap(h.describedKey(s(R.string.a11y_key_enter)))
+                    returnLetThrough(h)
+                    assertEquals("\n", h.field.text.toString())
+                    h.close()
+                },
                 "a note's lines: Return stays a new line" to {
                     val h = harness().start(lines, packageName = "com.example.notes")
                     h.tap(h.describedKey(s(R.string.a11y_key_enter)))

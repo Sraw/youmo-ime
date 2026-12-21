@@ -59,5 +59,6 @@ fun EditorInfo.toEditorTraits(ownPackage: String? = null): EditorTraits {
         showsLines = type == InputType.TYPE_CLASS_TEXT && inputType and InputType.TYPE_TEXT_FLAG_MULTI_LINE != 0,
         isShortMessage = type == InputType.TYPE_CLASS_TEXT && variation == InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE,
         isPlainText = type == InputType.TYPE_CLASS_TEXT && !isUri && !isEmail && !isPassword,
+        noSuggestions = type == InputType.TYPE_CLASS_TEXT && inputType and InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS != 0,
     )
 }

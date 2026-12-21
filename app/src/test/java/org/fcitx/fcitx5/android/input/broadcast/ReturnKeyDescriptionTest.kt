@@ -49,7 +49,21 @@ class ReturnKeyDescriptionTest {
             inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE
             packageName = "com.tencent.mm"
         }
+        // as QQ 9.3.75 declares its chat box (its own 回车发送 off) and a Qzone post
+        val qq = EditorInfo().apply {
+            inputType = 0xa0001
+            imeOptions = 0x44000006
+            packageName = "com.tencent.mobileqq"
+        }
+        val qzone = EditorInfo().apply {
+            inputType = 0x20001
+            imeOptions = 0x48000006
+            packageName = "com.tencent.mobileqq"
+        }
         val notes = EditorInfo().apply { inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_MULTI_LINE }
+        assertEquals(R.string.a11y_key_action_send, appearanceFromEditorInfo(qq, enterSends = true).labelRes)
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(qq, enterSends = false))
+        assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(qzone, enterSends = true))
         assertEquals(R.string.a11y_key_action_send, appearanceFromEditorInfo(sms, enterSends = true).labelRes)
         assertEquals(ReturnKeyAppearance.Enter, appearanceFromEditorInfo(wechat, enterSends = true))
         val labelled = EditorInfo().apply {

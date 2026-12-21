@@ -33,6 +33,8 @@ data class EditorTraits(
     val isShortMessage: Boolean = false,
     /** A text field not asking for an address's, a mail's or a password's letters: the number keyboard opened before may stay. */
     val isPlainText: Boolean = false,
+    /** `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, read only to tell QQ's chat box from its other boxes. */
+    val noSuggestions: Boolean = false,
 ) {
     /** A terminal's, a password's, a number's, a phone's or a date's: typed as it is, so two quick spaces stay two, as
      *  on iOS and HarmonyOS. */

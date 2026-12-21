@@ -795,6 +795,7 @@ unsafe fn traits(env: *mut JNIEnv, a: jintArray) -> Option<EditorTraits> {
         shows_lines: on(11),
         is_short_message: on(12),
         is_plain_text: on(13),
+        no_suggestions: on(14),
         number: match t[1] {
             0 => Some(NumberKind::Number),
             1 => Some(NumberKind::Phone),
