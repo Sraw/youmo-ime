@@ -637,7 +637,8 @@ per line.
   the one in use; where that one does not open at the start, the one put in is tried, an older one too. `settings`: one
   flat JSON object by the settings schema's keys (`Store::Engine`, `learning.use_habits`, `hardware_switch_shortcuts`,
   the candidate window's direction and font size, the themes) with `input_methods` beside them; a wrong line is left out
-  and said, the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. `home`'s
+  and said, the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. A key not in it is
+  a phone's default but for `DESK_DEFAULTS` (联想 and English's 单词提示, off at a desk), which `youmo-backup` carries neither way untouched. `home`'s
   tests kill a process that types at a dozen moments and hold the learning to what it was.
 - `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
   loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
@@ -688,7 +689,7 @@ per line.
   first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
   written over; a button puts it aside. The phone's input methods a computer has not are kept
   beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their
-  places (`youmo_backup::sent_home`). Keys a newer version or a phone has are kept as they are (Schema `platforms`:
+  places (`youmo_backup::sent_home`); `hints_off` in it says 单词提示 was not turned on by that restore, as 0.8.0-test.3's did: without it, one on is taken out once as the engine starts. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
   `windows` for what does something there), and go back in a backup.
 - `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry
   the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to

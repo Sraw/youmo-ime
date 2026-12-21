@@ -3,7 +3,7 @@
 
 use super::{Answered, Done, Fail, Here, LEARNING_WAIT, Manager, What, answer, fail, now_ms, random, text};
 use crate::home::Home;
-use crate::settings::{METHODS, METHODS_AWAY, Settings, value};
+use crate::settings::{HINTS_OFF, METHODS, METHODS_AWAY, Settings, value};
 use serde_json::{Map, Value as Json, json};
 use std::fs::{self, File};
 use std::io::ErrorKind;
@@ -78,7 +78,7 @@ fn put_methods(json: &str, stored: &mut Map<String, Json>) -> Option<()> {
         return Some(());
     }
     let on = root["enabled"].is_array().then(|| root["enabled"].clone())?;
-    stored.insert(METHODS_AWAY.into(), json!({"all": root["all"], "took": on}));
+    stored.insert(METHODS_AWAY.into(), json!({"all": root["all"], "took": on, HINTS_OFF: true}));
     stored.insert(METHODS.into(), on);
     Some(())
 }

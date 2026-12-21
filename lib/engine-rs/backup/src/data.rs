@@ -145,7 +145,7 @@ fn never_saved(d: &SettingDef, v: &Value, platform: &str, from: &str) -> bool {
     match d.key {
         "keyboard_layouts_offered" => matches!(v, Value::Text(t) if t.is_empty()),
         // a computer's default is not a phone's: a phone's untouched one, or none, leaves the computer's as it is
-        "candidates_window_font_size" | "Prediction" => {
+        "candidates_window_font_size" | "Prediction" | "EnglishSuggest" => {
             platform == WINDOWS && from != WINDOWS && d.default.as_ref() == Some(v)
         }
         _ => false,
@@ -504,32 +504,34 @@ mod tests {
     }
 
     #[test]
-    fn next_words_stay_off_on_a_computer_through_a_backup() {
-        let own = |json: &str| {
-            let (v, _) = own_settings(json.as_bytes(), &schema(), WINDOWS, &|_, t| Some(t.to_owned())).unwrap();
-            settings_json(&v)
-        };
-        let restored = |json: &str, from: &str| {
-            settings(json.as_bytes(), &schema(), WINDOWS, from, &|_, t| Some(t.to_owned()))
-                .unwrap()
-                .0
-                .get("Prediction")
-                .cloned()
-        };
-        // the computer's own, never set: not in its backup, so a restore to a computer leaves it off
-        let untouched = own(r#"{"v":1,"values":{"PageSize":5}}"#);
-        assert!(!untouched.contains("\"Prediction\""), "{untouched}");
-        assert_eq!(restored(&untouched, WINDOWS), None);
-        // turned on at the computer: back on
-        assert_eq!(restored(&own(r#"{"v":1,"values":{"Prediction":true}}"#), WINDOWS), Some(Value::Bool(true)));
-        // a phone's, at its default or not
-        let phone = |on: bool| format!("{{\"v\":1,\"values\":{{\"Prediction\":{on}}}}}");
-        assert_eq!(restored(&phone(true), "android"), None, "a phone's default leaves the computer's off");
-        assert_eq!(restored(&phone(false), "android"), Some(Value::Bool(false)));
-        // a phone's own backup still has it
-        let (v, _) =
-            own_settings(b"{\"v\":1,\"values\":{}}", &schema(), "android", &|_, t| Some(t.to_owned())).unwrap();
-        assert_eq!(v.get("Prediction"), Some(&Value::Bool(true)));
+    fn next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup() {
+        for key in ["Prediction", "EnglishSuggest"] {
+            let own = |json: &str| {
+                let (v, _) = own_settings(json.as_bytes(), &schema(), WINDOWS, &|_, t| Some(t.to_owned())).unwrap();
+                settings_json(&v)
+            };
+            let restored = |json: &str, from: &str| {
+                settings(json.as_bytes(), &schema(), WINDOWS, from, &|_, t| Some(t.to_owned()))
+                    .unwrap()
+                    .0
+                    .get(key)
+                    .cloned()
+            };
+            let set = |on: bool| format!("{{\"v\":1,\"values\":{{\"{key}\":{on}}}}}");
+            // the computer's own, never set: not in its backup, so a restore to a computer leaves it off, a phone's as it is
+            let untouched = own(r#"{"v":1,"values":{"PageSize":5}}"#);
+            assert!(!untouched.contains(&format!("\"{key}\"")), "{untouched}");
+            assert_eq!(restored(&untouched, WINDOWS), None);
+            // turned on at the computer: back on
+            assert_eq!(restored(&own(&set(true)), WINDOWS), Some(Value::Bool(true)));
+            // a phone's, at its default or not
+            assert_eq!(restored(&set(true), "android"), None, "a phone's default leaves the computer's off");
+            assert_eq!(restored(&set(false), "android"), Some(Value::Bool(false)));
+            // a phone's own backup still has it
+            let (v, _) =
+                own_settings(b"{\"v\":1,\"values\":{}}", &schema(), "android", &|_, t| Some(t.to_owned())).unwrap();
+            assert_eq!(v.get(key), Some(&Value::Bool(true)));
+        }
     }
 
     #[test]

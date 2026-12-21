@@ -58,8 +58,9 @@ struct Room {
 impl Room {
     fn new(name: &str) -> Room {
         let mut desk = Desk::new(typist(name), "0.8.0", false, Shortcuts::Shift).unwrap();
-        // next words on, as on a phone, for the tests of what follows a pick
-        assert!(desk.set(settings(r#"{"PageSize": 5, "Prediction": true}"#)).unwrap().is_empty());
+        // next words and English's words on, as on a phone, for the tests of them
+        let phones = r#"{"PageSize": 5, "Prediction": true, "EnglishSuggest": true}"#;
+        assert!(desk.set(settings(phones)).unwrap().is_empty());
         let mut room = Room { desk, seq: 0, time: 0, front: None, sandboxed: None, page: 0, unseen: false };
         room.hello(1, 11);
         room
@@ -1300,6 +1301,34 @@ fn quick_inputs_adding_opens_the_settings() {
 }
 
 #[test]
+fn english_is_the_programs_key_by_key_until_its_words_are_turned_on() {
+    let mut r = Room::new("english-default");
+    r.shown(1, told(1, false, false));
+    r.shift(1);
+    let nothing = Shown { chinese: false, ..Shown::default() };
+    // 自动纠错 has no word to correct where none is held
+    for of in ["{}", r#"{"desk_english_autocorrect": true}"#] {
+        assert!(r.desk.set(settings(of)).unwrap().is_empty());
+        for word in ["hello", "becuase", "user"] {
+            for after in [KeySyms::SPACE, KeySyms::RETURN, KeySyms::TAB, KeySyms::ESCAPE, 0xff54, 0xff08]
+                .into_iter()
+                .chain(",.;)1290".chars().map(|c| c as i32))
+            {
+                assert_eq!(r.typed(1, word), nothing, "{word}");
+                assert_eq!(r.tap(1, after), nothing, "{word}, then {after:x}");
+            }
+            r.typed(1, word);
+            assert_eq!(r.press(1, 's' as i32, KeyStates::CTRL, false), nothing);
+            r.press(1, 's' as i32, KeyStates::CTRL, true);
+        }
+    }
+    let on = r#"{"EnglishSuggest": true, "desk_english_autocorrect": true}"#;
+    assert!(r.desk.set(settings(on)).unwrap().is_empty());
+    r.typed(1, "becuase");
+    assert_eq!(r.tap(1, KeySyms::SPACE).commit, "because ", "both on, as chosen before");
+}
+
+#[test]
 fn a_digit_picks_from_english_words_only_where_they_are_on_show() {
     let mut r = Room::new("english-unseen");
     r.shown(1, told(1, false, false));
@@ -1372,7 +1401,7 @@ fn a_shortcut_puts_in_the_english_typed_first_and_is_the_programs() {
 #[test]
 fn a_key_the_shortcuts_give_the_program_puts_in_the_english_typed_first() {
     let mut r = Room::new("english-program-key");
-    assert!(r.desk.set(settings(r#"{"desk_shortcuts": "chttrans="}"#)).unwrap().is_empty());
+    assert!(r.desk.set(settings(r#"{"EnglishSuggest": true, "desk_shortcuts": "chttrans="}"#)).unwrap().is_empty());
     r.shown(1, told(1, false, false));
     r.shift(1);
     r.typed(1, "teh");
@@ -1402,7 +1431,8 @@ fn english_learns_what_goes_in_and_corrects_only_when_asked() {
     let s = r.typed(1, "qzx");
     assert!(s.candidates.iter().any(|c| c.text == "qzxv"), "{s:?}");
     r.tap(1, KeySyms::ESCAPE);
-    assert!(r.desk.set(settings(r#"{"PageSize": 5, "desk_english_autocorrect": true}"#)).unwrap().is_empty());
+    let corrects = r#"{"PageSize": 5, "EnglishSuggest": true, "desk_english_autocorrect": true}"#;
+    assert!(r.desk.set(settings(corrects)).unwrap().is_empty());
     let s = r.typed(1, "becuase");
     assert_eq!(s.candidates[0].text, "because");
     assert_eq!(r.tap(1, KeySyms::SPACE).commit, "because ");

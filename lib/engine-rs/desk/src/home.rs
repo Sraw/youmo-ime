@@ -88,7 +88,7 @@ impl Home {
         let text = |dir: &str| root.join(dir).to_string_lossy().into_owned();
         let (phrases, confs) = (Phrases::new(&text("host-data")), Confs::new(&text("host-config")));
         let (root, app, checker) = (root.to_owned(), app.to_owned(), Arc::new(checker));
-        Ok(Home {
+        let mut home = Home {
             root,
             app,
             checker,
@@ -101,7 +101,14 @@ impl Home {
             waits: None,
             unkept: Vec::new(),
             failed: None,
-        })
+        };
+        if let Ok(mut all) = home.stored()
+            && settings::take_back_hints(&mut all)
+        {
+            // one that cannot be written now is looked at again at the next start
+            let _ = home.store(&all);
+        }
+        Ok(home)
     }
 
     /// The text pack to open: the one in use, or else the one put in.

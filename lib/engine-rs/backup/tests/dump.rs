@@ -127,6 +127,7 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
         l.starts_with("file\tclipboard/favorites.json\t")
             || l.contains("candidates_window_font_size")
             || l == "setting\tPrediction=true"
+            || l == "setting\tEnglishSuggest=true"
     };
     assert!(lost.iter().all(|l| gone(l)), "{lost:?}");
     let back = again("android", "5", "6");

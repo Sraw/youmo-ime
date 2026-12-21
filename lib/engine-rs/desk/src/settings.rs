@@ -10,8 +10,10 @@ use youmo_themes::{BUILT_IN, Slots};
 
 /// The enabled input methods' key: each platform keeps those its own way, so the schema has none.
 pub const METHODS: &str = "input_methods";
-/// Those in use where the last restore came from, and which of them were taken here: for the way back.
+/// Those in use where the last restore came from, and which of them were taken here: for the way back. [HINTS_OFF] in it:
+/// that restore left a phone's default of 单词提示 out.
 pub const METHODS_AWAY: &str = "input_methods_away";
+pub(crate) const HINTS_OFF: &str = "hints_off";
 const HABITS: &str = "learning.use_habits";
 const AUTO_BACKUP: &str = "learning.auto_backup";
 const SWITCHING: &str = "hardware_switch_shortcuts";
@@ -50,8 +52,11 @@ pub struct Settings {
 }
 
 /// Where a desktop's default is not a phone's: the next words offered after each pick suit a phone's keyboard more than
-/// typing at a desk. A setting not in settings.json is this; a backup taken back to a phone has the phone's.
-const DESK_DEFAULTS: [(&str, bool); 1] = [("Prediction", false)];
+/// typing at a desk, and English goes straight into the program, as Windows' own keyboards have it. A setting not in
+/// settings.json is this; a backup taken back to a phone has the phone's.
+const DESK_DEFAULTS: [(&str, bool); 2] = [("Prediction", false), (HINTS, false)];
+/// 单词提示.
+pub(crate) const HINTS: &str = "EnglishSuggest";
 
 /// A phone's choices that have no meaning with a computer's keyboard, and what is typed with in their place: 乱序17 is
 /// laid out for 17 keys on a screen. Kept as they are in settings.json, so a backup goes back to a phone unchanged.
@@ -210,6 +215,18 @@ fn takes(kind: &Kind) -> String {
     }
 }
 
+/// 单词提示 as a restore of 0.8.0-test.3 wrote it for the user, taken out of `all` once; whether anything changed.
+pub(crate) fn take_back_hints(all: &mut Map<String, Json>) -> bool {
+    let Some(Json::Object(away)) = all.get_mut(METHODS_AWAY) else { return false };
+    if away.insert(HINTS_OFF.into(), Json::Bool(true)).is_some() {
+        return false;
+    }
+    if all.get(HINTS) == Some(&Json::Bool(true)) {
+        all.remove(HINTS);
+    }
+    true
+}
+
 /// What a first settings.json is.
 pub fn first() -> String {
     let methods = Settings::default().methods;
@@ -262,7 +279,13 @@ mod tests {
         assert_eq!(s.methods, ["engine-wubi", "keyboard-us"]);
         assert_eq!(
             options(&s),
-            [("Prediction", "False"), ("Fuzzy/L_N", "True"), ("PageSize", "5"), ("WubiVersion", "98")]
+            [
+                ("Prediction", "False"),
+                ("EnglishSuggest", "False"),
+                ("Fuzzy/L_N", "True"),
+                ("PageSize", "5"),
+                ("WubiVersion", "98")
+            ]
         );
         assert!(!s.use_habits && !s.switching && s.wrong.is_empty());
         assert_eq!(Settings::read(b"{}"), Ok(Settings::default()));
@@ -274,7 +297,7 @@ mod tests {
             br#"{"PageSize": 99, "Pagesize": 5, "WubiVersion": 86, "Prediction": false, "input_methods": "pinyin"}"#,
         )
         .unwrap();
-        assert_eq!(options(&s), [("Prediction", "False")]);
+        assert_eq!(options(&s), [("EnglishSuggest", "False"), ("Prediction", "False")]);
         assert_eq!(s.methods, Settings::default().methods);
         assert_eq!(
             s.wrong,
@@ -290,22 +313,22 @@ mod tests {
     }
 
     #[test]
-    fn next_words_are_off_on_a_desk_until_the_user_turns_them_on() {
-        let prediction = |json: &str| {
-            let options = Settings::read(json.as_bytes()).unwrap().options;
-            let all: Vec<_> = options.iter().filter(|(k, _)| k == "Prediction").map(|(_, v)| v.clone()).collect();
-            all
-        };
-        assert_eq!(prediction("{}"), ["False"]);
-        assert_eq!(prediction(r#"{"Prediction": true}"#), ["True"]);
-        assert_eq!(prediction(r#"{"Prediction": "yes"}"#), ["False"]);
-        let def = here().find(|d| d.key == "Prediction").unwrap();
-        assert_eq!(def.default, Some(Value::Bool(false)));
-        // a phone's own default is untouched
-        assert_eq!(
-            schema::schema().into_iter().find(|d| d.key == "Prediction").unwrap().default,
-            Some(Value::Bool(true))
-        );
+    fn next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on() {
+        for key in ["Prediction", "EnglishSuggest"] {
+            let told = |json: String| {
+                let options = Settings::read(json.as_bytes()).unwrap().options;
+                let all: Vec<_> = options.iter().filter(|(k, _)| k == key).map(|(_, v)| v.clone()).collect();
+                all
+            };
+            assert_eq!(told("{}".into()), ["False"]);
+            assert_eq!(told(format!("{{\"{key}\": true}}")), ["True"]);
+            assert_eq!(told(format!("{{\"{key}\": \"yes\"}}")), ["False"]);
+            let def = here().find(|d| d.key == key).unwrap();
+            assert_eq!(def.default, Some(Value::Bool(false)));
+            // a phone's own default is untouched
+            let phones = schema::schema().into_iter().find(|d| d.key == key).unwrap().default;
+            assert_eq!(phones, Some(Value::Bool(true)));
+        }
     }
 
     #[test]

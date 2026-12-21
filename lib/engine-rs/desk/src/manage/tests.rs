@@ -413,6 +413,37 @@ fn a_phones_luan17_shows_as_what_is_typed_with_and_stays_in_the_file() {
 }
 
 #[test]
+fn englishs_words_a_restore_turned_on_before_they_were_off_here_are_off_once() {
+    let root = scratch("manage-hints");
+    let path = root.join("settings.json");
+    let away = r#""input_methods_away": {"all": ["engine-t9"], "took": ["engine-pinyin"]}"#;
+    let hints = |stored: &str| {
+        fs::write(&path, stored).unwrap();
+        let mut e = Engine::open(&root);
+        let is = e.is("EnglishSuggest");
+        e.close();
+        is
+    };
+    assert_eq!(hints(r#"{"EnglishSuggest": true}"#), json!(true), "the user's own");
+    assert_eq!(hints(&format!("{{\"EnglishSuggest\": true, {away}}}")), json!(false), "the phone's default");
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": true}}));
+    e.close();
+    let mut e = Engine::open(&root);
+    assert_eq!(e.is("EnglishSuggest"), json!(true), "turned on since");
+    e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": null}}));
+    let theirs = phones(&root, learning("manage-hints-words"));
+    let token = e.ok(json!({"do": "backup.file", "path": theirs}))["token"].clone();
+    e.ok(json!({"do": "backup.restore", "token": token}));
+    assert_eq!(e.is("EnglishSuggest"), json!(false), "a phone's default stays there");
+    e.ok(json!({"do": "settings.set", "values": {"EnglishSuggest": true}}));
+    e.close();
+    let mut e = Engine::open(&root);
+    assert_eq!(e.is("EnglishSuggest"), json!(true), "turned on after a restore here");
+    e.close();
+}
+
+#[test]
 fn a_theme_is_asked_about_put_in_shown_and_removed() {
     let root = scratch("manage-theme");
     let mut e = Engine::open(&root);
@@ -447,7 +478,7 @@ fn phones(root: &Path, learning: Vec<u8>) -> PathBuf {
 }
 
 fn phones_with(root: &Path, learning: Vec<u8>, methods: &[&str]) -> PathBuf {
-    let settings = r#"{"v":1,"values":{"PageSize":9,"Prediction":false,"keyboard_height_percent":40,
+    let settings = r#"{"v":1,"values":{"PageSize":9,"Prediction":false,"EnglishSuggest":true,"keyboard_height_percent":40,
         "ShuangpinKeysShown":false,"dark_mode_theme":"suya#dark","auto_pairs":false}}"#;
     let files: [(&str, &str, Vec<u8>); 5] = [
         ("settings", "settings.json", settings.into()),
@@ -599,6 +630,8 @@ fn a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same() {
     assert_eq!((&made["words"], &made["lacks"]), (&json!(true), &json!([])));
     let (theirs, ours) = (values(&theirs), values(&ours));
     for (key, value) in theirs.as_object().unwrap() {
+        // its default there, off here untouched: left to the phone
+        let value = if key == "EnglishSuggest" { &Json::Null } else { value };
         assert_eq!(&ours[key], value, "{key}");
     }
 

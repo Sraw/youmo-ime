@@ -464,6 +464,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **预期**：都出「你好」，候选窗挨着编码；搜索框在屏幕最下面，候选窗在它上面。Windows Terminal 打第一个字母时不会整个关掉；终端里逗号句号是半角「,.」，打过的词不学，英文不出候选。
 - **Rust**：youmo-tip 的 `service::tests::nothing_posted_on_the_programs_thread_is_a_number_it_may_have_for_itself`（在 Windows 上 `cargo test`）、youmo-desk 的 `tests::a_terminals_marks_are_half_width_and_another_programs_are_not`。
 
+### HK-W105 [P0] Windows：英文默认字母直接上屏，和微软拼音的英文一样
+- **前提**：B0-Windows，设置没动过；记事本和 Edge 网页里的输入框。再从旧的测试版（0.8.0-test.3）升级一次，那边没碰过「单词提示」。
+- **操作**：单按 Shift 切到英文，逐条打、每条换一个新行：`hello` 回车；`hello` 空格 `world`；`hello.world`；`teh` 空格；`user1` 空格 `;`；`hel` `Tab`；`hel` `↓` 回车；`hel` `Esc`；`hel` `Ctrl+A`。看设置 → 输入法 → 英文的 **›**。再从手机的备份恢复一次（手机上没动过「单词提示」），打 `hello`；把这里的备份恢复到手机，看手机的「单词提示」。
+- **预期**：一直没有下划线和列表，字母、数字、标点原样进框（`user1` 不丢 1），回车是换行，空格是一个空格，`Tab`、`↓`、`Esc`、`Ctrl+A` 都归程序。英文页上「单词提示」是关的，「自动纠错」变灰。恢复手机的备份以后仍然没有列表；手机上仍是开的。升级前自己开关过「单词提示」的，照自己选的来。
+- **Rust**：youmo-desk 的 `tests::english_is_the_programs_key_by_key_until_its_words_are_turned_on`、`settings::tests::next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on`、`manage::tests::englishs_words_a_restore_turned_on_before_they_were_off_here_are_off_once`；youmo-backup 的 `data::tests::next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup`。
+
 ### HK-W12 [P2] Windows：只在管理员窗口里打字时引擎没了，一分钟内自己回来
 - **前提**：用管理员身份开的记事本，开发版。
 - **操作**：结束 `youmo-engine.exe`，别碰其他程序，等一分钟，打 nihao 空格。
@@ -796,7 +802,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **前提**：全新安装，设置没动过。
 - **操作**：在记事本里打 `nihao` 选「你好」。设置 → 输入法看「联想下一个词」。再打开它，重复。
 - **预期**：开关是关的，选完不出联想；打开后选完出联想。关着时备份全部，再从这个备份恢复，仍是关；从手机上没改过这一项的备份恢复，仍是关。
-- **Rust**：youmo-desk 的 `settings::tests::next_words_are_off_on_a_desk_until_the_user_turns_them_on`；youmo-backup 的 `data::tests::next_words_stay_off_on_a_computer_through_a_backup`。
+- **Rust**：youmo-desk 的 `settings::tests::next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on`；youmo-backup 的 `data::tests::next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup`。
 
 ### HK-W85 [P1] Windows：每个输入法有自己的设置页
 - **前提**：B0-Windows。
@@ -826,7 +832,7 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-tip 的 `service::tests::the_taskbar_turned_light_or_dark_is_heard_before_the_first_letter_and_with_the_focus_where_it_was`、`mode::tests::the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text`（在 Windows 上跑）。
 
 ### HK-W90 [P0] Windows：英文打字母出单词，打的排第一，空格回车标点原样上屏
-- **前提**：B0-Windows，设置没动过；记事本和 Edge 的地址栏/搜索框。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），别的设置没动过；记事本和 Edge 网页里的输入框。
 - **操作**：单按 Shift 切到英文，打 `teh`；看列表；按空格。再打 `teh`，分别按 `,`、`.`、回车、`)`。打 `hello` 空格后再按一次空格，再打 `,`。
 - **预期**：光标旁出列表，第一个是 `teh`，后面有改正和补全，编号 1、2、3…。空格后上屏 `teh `，列表收起，不出下一个词；标点和回车都是 `teh` 加那个键本身。两下空格是两个空格不变句号；`hello  ,` 的逗号留在空格后面，空格不挪。
 - **Rust**：youmo-desk 的 `tests::english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is`；youmo-engine 的 `english_desk` 测试。
@@ -839,12 +845,12 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 
 ### HK-W92 [P1] Windows：英文学打过的词；自动纠错默认关，打开后才改
 - **前提**：同 HK-W90。
-- **操作**：英文里打 `qzxv` 空格；再打 `qzx`。设置 → 输入法 → 英文的 **›**，看两个开关，打开「自动纠错」；回记事本打 `becuase` 空格。关掉「单词提示」，打 `teh`。
-- **预期**：第二次 `qzxv` 在列表里。英文页有「单词提示」（开）和「自动纠错」（关）。开了自动纠错，列表第一个是 `because`，空格上屏 `because `。关了单词提示，字母直接上屏、没有列表，「自动纠错」变灰。
-- **Rust**：youmo-desk 的 `tests::english_learns_what_goes_in_and_corrects_only_when_asked`。
+- **操作**：英文里打 `qzxv` 空格；再打 `qzx`。设置 → 输入法 → 英文的 **›**，看两个开关，打开「自动纠错」；回记事本打 `becuase` 空格。关掉「单词提示」，打 `becuase` 空格；再打开「单词提示」看「自动纠错」。
+- **预期**：第二次 `qzxv` 在列表里。英文页有「单词提示」（开）和「自动纠错」（关）。开了自动纠错，列表第一个是 `because`，空格上屏 `because `。关了单词提示，字母直接上屏、没有列表、`becuase ` 不改，「自动纠错」变灰并说要先打开「单词提示」；再打开单词提示，「自动纠错」又是开的。
+- **Rust**：youmo-desk 的 `tests::english_learns_what_goes_in_and_corrects_only_when_asked`、`tests::english_is_the_programs_key_by_key_until_its_words_are_turned_on`。
 
 ### HK-W93 [P0] Windows：密码框和终端里英文不出列表
-- **前提**：B0-Windows，切到英文。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文。
 - **操作**：在 Edge 打开一个有密码框的网页，在密码框里打 `abc`；打开 Windows Terminal（PowerShell）和「命令提示符」，各打 `dir`、`git status`。
 - **预期**：密码框和两个终端里都没有列表，字母直接上屏，回车照常执行命令。
 - **Rust**：youmo-desk 的 `tests::english_offers_nothing_in_a_terminal_or_a_password_box`。
@@ -856,19 +862,19 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-engine 的 `english_auto_space` 测试和英文 golden 文件不变。
 
 ### HK-W95 [P0] Windows：英文打着词按 Ctrl、Alt 组合键，字母先上屏
-- **前提**：B0-Windows，切到英文。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文。
 - **操作**：在记事本里打 `teh` 后按 `Ctrl+A`；再打 `teh` 按 `Ctrl+S`（取消保存框）；在 Edge 的网页输入框里打 `teh` 按 `Ctrl+Enter`；打 `teh` 按 `↓`。
 - **预期**：每次 `teh` 都先原样上屏、列表收起，组合键或方向键再照常起作用（全选、保存框、网页收到 Ctrl+Enter、光标下移），没有残留的半截字母。
 - **Rust**：youmo-desk 的 `tests::a_shortcut_puts_in_the_english_typed_first_and_is_the_programs`、`tests::an_arrow_puts_in_the_english_typed_and_moves_no_highlight`。
 
 ### HK-W96 [P0] Windows：网址框和邮箱框里英文不出列表
-- **前提**：B0-Windows，切到英文。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文。
 - **操作**：在 Edge 地址栏打 `web3.com`；在一个邮箱输入框（`type=email`）里打 `user1@x.com`。
 - **预期**：都不出列表，字母和数字原样上屏，地址栏里是 `web3.com`，邮箱框里是 `user1@x.com`。
 - **Rust**：youmo-desk 的 `tests::english_offers_nothing_in_a_web_address_and_its_digits_go_in`；youmo-wire 的 `message::tests::a_frame_cut_short_or_with_more_after_it_is_no_message`（旧版文字服务的 Focus 照收）。
 
 ### HK-W97 [P1] Windows：英文列表里没有的数字照常打出
-- **前提**：B0-Windows，切到英文，记事本。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文，记事本。
 - **操作**：打一个列表只有两三个词的生造词（如 `qzxv`），按 `9`。
 - **预期**：`qzxv9` 上屏，列表收起。
 - **Rust**：youmo-engine 的 `english_desk::a_digit_past_the_list_puts_in_what_was_typed_and_is_the_apps`。
@@ -899,13 +905,13 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **设备**：手动。
 
 ### HK-W102 [P0] Windows：Edge、Chrome 的地址栏里英文的数字照打
-- **前提**：B0-Windows，英文（单按 Shift 切到「英」）。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），英文（单按 Shift 切到「英」）。
 - **操作**：在 Edge 里按 `Ctrl+L`，按 t e h 1 2；再在 Chrome 的地址栏里做一遍。
 - **预期**：地址栏里是 `teh12`，数字一个不少；我们的候选条不出现，不盖住浏览器自己的下拉建议。网页里的普通输入框照常出英文候选。
 - **Rust**：youmo-tip 的 `service::tests::a_search_box_is_told_as_an_address_field`（在 Windows 上跑）。
 
 ### HK-W103 [P1] Windows：看不到的候选不让数字去选
-- **前提**：B0-Windows，英文；一个候选窗放不出来的地方（框在屏幕外、滚出了视野，或第一个键的位置程序还没给）。
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），英文；一个候选窗放不出来的地方（框在屏幕外、滚出了视野，或第一个键的位置程序还没给）。
 - **操作**：打 t e h，按 1。
 - **预期**：上屏 `teh1`，不是看不见的第一个候选。候选窗看得见时按 1、2 照常选。
 - **Rust**：youmo-desk 的 `tests::a_digit_picks_from_english_words_only_where_they_are_on_show`。
