@@ -590,7 +590,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0，iOS。
 - **操作**：在符号面板点 @，键盘不收起；到 App 的 **词库与短语 → 清空学到的 → 全部清空**；回到框里打开符号面板，点 #。
 - **预期**：清空后面板里没有「最近」；点 # 后「最近」只有 #，@ 没有被写回来。
-- **iOS**：手工照做；单测 SymbolPanelTests `testAListWrittenFromBeforeTheAppClearedItIsNone`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testClearingLearnedClearsTheRecentSymbols（ManualCasesHarnessTests：键盘开着时照 App 那样清掉）；单测 SymbolPanelTests `testAListWrittenFromBeforeTheAppClearedItIsNone`。
 
 ### WD-78 [P1] 手动加的词正好是整串拼音时，同音的整句还在
 - **前提**：B0-设置。

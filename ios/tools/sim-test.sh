@@ -4,9 +4,11 @@
 # (YoumoTests, YoumoKeyboardTests; with all) and the UI tests (the first imports the pack through the app's document
 # picker); then, 完全访问 taken away, the test of the keyboard without it. At each step the tests stop for a
 # screenshot (simctl io) and the keyboard process's footprint; a step named `*-restart-keyboard` also kills the keyboard
-# process, `*-open-pack` opens the pack in Files with the app (as 用其他应用打开 does: the system's copy in the app's
-# Documents/Inbox, which the run fails on if it is left); `*-dark`, `*-light` first switch the system's appearance (it
-# starts light). Shuts the simulator down at the end.
+# process, `*-kill-keyboard` kills it with SIGKILL while it is up (as jetsam does), `*-open-pack` opens the pack in Files
+# with the app (as 用其他应用打开 does: the system's copy in the app's Documents/Inbox, which the run fails on if it is
+# left); `*-dark`, `*-light` first switch the system's appearance (it starts light), `*-text-huge`, `*-text-normal` the
+# text size (Dynamic Type's largest, and back). The unit and harness tests get a tiny full volume (YOUMO_FULL_VOLUME:
+# its root's `filler` fills it; a test shortens it to set up, then fills it again). Shuts the simulator down at the end.
 #   ios/tools/sim-test.sh <text.youmopack> [unit|smoke|full|fresh|test,…]
 #     fresh: a build as the App Store has it (CONFIGURATION=Release, build.sh's RELEASE_HOOKS=off and TEXT_PACK), installed
 #     anew each time: a sentence typed without 完全访问 (the App Group read-only, as a device has it then), which writes
@@ -20,7 +22,7 @@
 # UNIT=1: the unit tests too, in the same boot (always with all).
 # CONFIGURATION: the build tested, as given to build.sh (default Debug; Release for memory to compare).
 # SHOTS: where the screenshots and footprint.txt go (default dev/design/port-ios-shots).
-# LEVEL_LIMIT_MB: the test5Levels… tests, testShowings and the clipboard's (its search too) fail the run when the
+# LEVEL_LIMIT_MB: the test5Levels… tests, testShowings and the clipboard's (its search and a long paste too) fail the run when the
 # keyboard's dirty + swapped memory at a level's end passes it (default 60: the 77 MB an iPhone 11 on iOS 26.4 allows, less a margin). Not the footprint, whose peak
 # was 32 to 45 MB for the same code by how much of the process the Mac had swapped out. XCTest's accessibility is in it:
 # about 3 MB of heap a keyboard used without VoiceOver does not have.
@@ -65,7 +67,20 @@ if [ -z "$UDID" ]; then
   UDID=$(xcrun simctl create "$NAME" "iPhone 17" "$RUNTIME")
 fi
 echo "simulator $UDID"
-trap 'xcrun simctl shutdown "$UDID" 2>/dev/null || true' EXIT
+# a volume with no room, for the tests of a full disk: made without root, on its own dmg per run
+FULL_DMG=$OUT_DIR/full.dmg
+FULL_VOLUME=$OUT_DIR/full-volume
+hdiutil detach -force "$FULL_VOLUME" >/dev/null 2>&1 || true
+mkdir -p "$FULL_VOLUME"
+# not made, the tests that want it fail (strict) and the rest run
+if hdiutil create -size 16m -fs HFS+ -volname youmo-full -ov "$FULL_DMG" >/dev/null &&
+  hdiutil attach -nobrowse -mountpoint "$FULL_VOLUME" "$FULL_DMG" >/dev/null; then
+  dd if=/dev/zero of="$FULL_VOLUME/filler" bs=1k count=100000 2>/dev/null || true
+else
+  echo "no full volume" >&2
+fi
+trap 'xcrun simctl ui "$UDID" content_size large 2>/dev/null || true; xcrun simctl shutdown "$UDID" 2>/dev/null || true
+  hdiutil detach -force "$FULL_VOLUME" >/dev/null 2>&1 || true; rm -f "$FULL_DMG"' EXIT
 
 sim() { xcrun simctl spawn "$UDID" "$@"; }
 DATA=$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data
@@ -147,6 +162,7 @@ reboot_with() {
   xcrun simctl boot "$UDID"
   xcrun simctl bootstatus "$UDID" -b >/dev/null
   xcrun simctl ui "$UDID" appearance light
+  xcrun simctl ui "$UDID" content_size large
 }
 
 LOG=$OUT_DIR/uitest.log
@@ -179,6 +195,7 @@ run_tests() {
     echo; } >"$OUT_DIR/tests-$RUNS.commit"
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
     TEST_RUNNER_YOUMO_GROUP="$GROUP" TEST_RUNNER_YOUMO_TEST_PACK="$PACK" TEST_RUNNER_YOUMO_HARNESS_STRICT=1 TEST_RUNNER_YOUMO_THEMES="$GROUP/test-themes" \
+    TEST_RUNNER_YOUMO_FULL_VOLUME="$FULL_VOLUME" \
     TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \
     -project "$IOS/Youmo.xcodeproj" -scheme "${SCHEME:-Youmo}" -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \
@@ -193,8 +210,12 @@ run_tests() {
       case $step in
         *-dark) xcrun simctl ui "$UDID" appearance dark; sleep 2 ;;
         *-light) xcrun simctl ui "$UDID" appearance light; sleep 2 ;;
+        *-text-huge) xcrun simctl ui "$UDID" content_size accessibility-extra-extra-extra-large; sleep 2 ;;
+        *-text-normal) xcrun simctl ui "$UDID" content_size large; sleep 2 ;;
         # a copy made outside the app
         *-copy) printf '我在北京 hello' | LC_ALL=en_US.UTF-8 xcrun simctl pbcopy "$UDID" ;;
+        # 99 characters 3000 times, 891 KB
+        *-copy-long) python3 -c 'print(("长文的头" + "字" * 91 + "长文的尾") * 3000, end="")' | LC_ALL=en_US.UTF-8 xcrun simctl pbcopy "$UDID" ;;
         *-copy-huge) head -c 20000000 /dev/zero | tr '\0' x | xcrun simctl pbcopy "$UDID" ;;
         *-memory-warning) sim notifyutil -p UISimulatedMemoryWarningNotification ;;
         *-copy-again) printf '再来' | LC_ALL=en_US.UTF-8 xcrun simctl pbcopy "$UDID" ;;
@@ -203,7 +224,7 @@ run_tests() {
       xcrun simctl io "$UDID" screenshot "$SHOTS/$step.png" >/dev/null 2>&1
       fp=$(footprint_of)
       echo "$step: $fp" | tee -a "$SHOTS/footprint.txt"
-      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|29-showings|29-showings-heavy|29-showings-heavy-dark)
+      case $step in level-*LOW-restart-keyboard|level-*MEDIUM-restart-keyboard|level-*HIGH-restart-keyboard|level-emoji-HIGH-*|level-*HIGH*-search|level-long-paste-HIGH|29-showings|29-showings-heavy|29-showings-heavy-dark)
         used=$(echo "$fp" | sed -n 's/.*dirty+swapped: *\([0-9.]*\)M.*/\1/p')
         if [ -z "$used" ] || awk -v p="$used" -v l="$LEVEL_LIMIT_MB" 'BEGIN { exit !(p > l) }'; then
           echo "$step: ${used:-unread} MB dirty + swapped, over $LEVEL_LIMIT_MB" | tee -a "$STEPS/over-limit"
@@ -212,6 +233,7 @@ run_tests() {
       # a user's theme that was drawn, or given up on, is marked no more (youmo_themes::guard)
       case $step in *-no-mark*) if [ -e "$GROUP/theme-drawing" ]; then echo "$step: theme-drawing is there" | tee -a "$STEPS/over-limit"; fi ;; esac
       case $step in *-restart-keyboard) pid=$(keyboard_pid); [ -z "$pid" ] || kill "$pid" || true ;; esac
+      case $step in *-kill-keyboard) pid=$(keyboard_pid); [ -z "$pid" ] || kill -9 "$pid" || true ;; esac
       case $step in *-open-pack) xcrun simctl openurl "$UDID" "file://$FILES/text.youmopack" ;; esac
       touch "$STEPS/$step.done"
     done

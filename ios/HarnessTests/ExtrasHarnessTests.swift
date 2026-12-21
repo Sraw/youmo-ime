@@ -29,6 +29,7 @@ final class ExtrasHarnessTests: HarnessCase {
     /// An empty email field offers the suffixes, @gmail.com tapped goes in with the cursor before its @, a name typed
     /// there comes before it (KB-44, KB-45); and a glide there types no word, as Android's (I22).
     // @From("testAddresses")
+    // @Uat("KB-44", "KB-45")
     func testAddresses() throws {
         try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", options: "key_drawing=Glide", key: "key-y")
         let menu = app.buttons["bar-menu"]
@@ -37,6 +38,8 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
         // the defaults' order: each test's book is new
         XCTAssertEqual(first.label, "@qq.com")
+        let suffixes = (0..<7).map { app.buttons["address-\($0)"] }.map { $0.exists ? $0.label : "" }
+        XCTAssertEqual(suffixes, ["@qq.com", "@163.com", "@gmail.com", "@outlook.com", "@126.com", "@foxmail.com", "@icloud.com"])
         if #available(iOS 26, *) {
             let row = try XCTUnwrap(sequence(first: h.find("address-0") as? UIView, next: { $0?.superview }).lazy.compactMap { $0 as? UIScrollView }.first)
             XCTAssertTrue(row.leftEdgeEffect.isHidden && row.rightEdgeEffect.isHidden, "a suffix blurred at the bar's end")
@@ -63,6 +66,10 @@ final class ExtrasHarnessTests: HarnessCase {
         sleep(1)
         // no glide in an email field: the line is h's swipe up, its first (/), at the cursor, as on Android
         XCTAssertEqual(typed(), "zhang/@gmail.com", "no glide in an email field")
+        // KB-44: a plain field offers none
+        h.otherField { $0.keyboardType = .default }
+        sleep(1)
+        XCTAssertFalse(app.buttons["address-0"].exists, "a suffix in a plain field\n\(app.debugDescription)")
     }
 
     /// `12*3` and `=` from the symbols: 「36」 and 「12*3=36」 on the idle bar, the second's tap typing the result after the `=`;

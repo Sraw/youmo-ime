@@ -91,7 +91,7 @@
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
 - **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。
 - **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；设备上不跑。
-- **iOS**：复制后打开剪贴板面板，收进最近的是去掉 utm_source 的（`ffi-ios` 的 `clear_urls_door` 单测；没有 XCTest，手动照做）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptWithoutItsTrackingParameters（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 去掉了 utm_source，粘贴板仍是原样；iOS 的文本编辑面板没有全选）；`ffi-ios` 的 `clear_urls_door` 单测。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
 - **前提**：B0-设置，**剪贴板与表情 → 记录剪贴板历史** 关掉。
@@ -373,13 +373,14 @@
 - **操作**：点候选栏上复制的建议；等框里排好字。再把测试台重新打开（框又是空的）、点「多行」，打开剪贴板面板，点最上面这一条。
 - **预期**：两次框里都是整段 29.7 万字，开头结尾都对（以前超过约 25 万字时一个字也粘不上）。粘贴时框所在的应用要排一两秒版，
   这期间应用和键盘都不动，排完恢复。
+- **iOS**：`PanelsUITests.testClipboardLong`（只做「粘贴」那一次：iPhone 栏上不提示复制的内容；891 KB 的 29.7 万字整段上屏，先提示「刚复制的内容太长，没记下」，不进「最近」；键盘没被系统关掉，内存过门槛）、`testClipboardHuge`（20 MB，超过 1 MB 的上限：提示「内容太长，键盘不读，请用系统的粘贴」，不上屏）。
 
 ### TB-351 [P1] 剪贴板里的括号照原样粘上：一对的光标在后面，单个的不补另一半
 - **前提**：B0（**按键 → 括号成对** 开着，默认）。用测试宿主（见 README「测试宿主」）把 `（）` 放上剪贴板（`--es clip '（）'`），再打开输入测试台「types」页，点空的「多行」框。
 - **操作**：打开剪贴板面板，点 `（）` 这一条，看框和光标；再用测试宿主把 `（` 放上剪贴板，重新打开测试台、点「多行」，点候选栏上复制的提示 `（`，看框和光标。
 - **预期**：第一次框里是 `（）`，光标在两个后面（不是中间）；第二次框里只有 `（`，没补上 `）`，光标在它后面。粘贴照原样上屏，和括号成对无关（docs/keyboard.md「括号成对」）。
 - **JVM**：`TypedPairsUatTest.aPasteGoesInAsItIs`（剪贴板面板贴 `（）`、`（`：`（）|`、`（）（|`）；设备上留作冒烟（两条路都走一遍）。
-- **iOS**：youmo-engine-ios 的 `editing::pairs::a_paste_goes_in_as_it_is`（`field_paste`：一对、单个左括号、右括号前的右括号都照原样）；剪贴板面板、「粘贴」命令、「恢复」经 `typeText(paste: true)`，手工照做。
+- **iOS**：youmo-engine-ios 的 `editing::pairs::a_paste_goes_in_as_it_is`（`field_paste`：一对、单个左括号、右括号前的右括号都照原样）；剪贴板面板的「粘贴」：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheClipboardPastesBracketsAsTheyAre（ManualCasesHarnessTests：`（）`、`（` 照原样，光标在后面）；「恢复」和候选栏的复制提示手工照做。
 - **鸿蒙**：手工照做：剪贴板面板（`ClipboardPanel.ets`）和候选栏的复制提示（`ClipWatch.ets`）经 `Typing.text(…, paired = false)`，不配对。
 
 ### TB-55 [P1] 新装时常驻区是表情、手写、语音、收起
@@ -784,7 +785,7 @@
 - **操作**：在 Mac 上只往粘贴板写 HTML（不带纯文字）：`osascript -l JavaScript -e 'ObjC.import("AppKit"); const p = $.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType("<b>粗体</b>字", "public.html")'`；模拟器开着 Simulator 的 **Edit → Automatically Sync Pasteboard**，点一下模拟器窗口让它同步过去（真机：用「通用剪贴板」从这台 Mac 带过去）；回到幽默输入法的普通文本框，打开剪贴板面板，点 **粘贴**。不要用 Safari、备忘录复制粗体字来做：它们同时放了纯文字，走的是纯文字那一支，测不到这里。
 - **操作（两项）**：再往粘贴板写两项，第一项只有一张图的 HTML、第二项是带字的 HTML：`osascript -l JavaScript -e 'ObjC.import("AppKit"); const p = $.NSPasteboard.generalPasteboard; p.clearContents; const a = $.NSPasteboardItem.alloc.init; a.setStringForType("<img src=\"a.png\">", "public.html"); const b = $.NSPasteboardItem.alloc.init; b.setStringForType("<b>第二项</b>", "public.html"); p.writeObjects($([a, b]))'`，同上同步过去，打开剪贴板面板点 **粘贴**。同步过去的只剩一项时（看 `UIPasteboard.general.numberOfItems`，或真机上用「通用剪贴板」），这一步记为设备上不可达。
 - **预期**：框里是「粗体字」（没有标签），「最近」第一条也是「粗体字」；不提示「没读到：系统没允许，或里面没有文字」。超过约 30 万字节的 HTML 照旧说太长。两项时框里是「第二项」：第一项读不出字就读下一项，不说没读到。
-- **iOS**：手工照做（XCUITest 待加）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testHtmlOnlyCopiesPasteTheirText（ManualCasesHarnessTests：粘贴板只放没写编码的 UTF-8 HTML，一项、两项；系统自己按 GBK 转出的纯文字不用）、testACopyWithItsOwnPlainTextPastesIt（自己带纯文字的用纯文字）；Mac 经模拟器同步过来的那条路手工照做。
 
 ### TB-128 [P1] iOS：⋯ 里的「键盘」
 - **前提**：B0，iOS。
@@ -802,7 +803,7 @@
 - **前提**：B0，iOS；「普通文本」框，拼音。
 - **操作**：看逗号键的键面，按住它看气泡和长按弹出的字符，点一下；点 ⋯，点 **中文标点** 换成英文标点，回到键盘再看一遍、点一下；再换回中文标点看一遍。
 - **预期**：中文标点时键面、气泡、长按都是 `，`，打出 `，`；换成英文标点后马上都变成 `,`，打出 `,`，显示的和打出的一样；换回后又都是 `，`。
-- **iOS**：手工（键面跟着引擎的标点表，开关一换就重读）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheCommaKeyFollowsThePunctuationToggle（ManualCasesHarnessTests：键面和打出的跟着开关变；气泡和长按仍手工看）。
 
 ### TB-380 [P1] iOS：小屏上 ⋯ 面板的「关闭」、长按候选的菜单都看得全
 - **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍。

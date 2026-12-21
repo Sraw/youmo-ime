@@ -35,7 +35,7 @@ class HarnessCase: XCTestCase {
         let text = value(of: "-text", in: args) ?? ""
         // launched again: a new process on the settings kept, the field as the app starts it
         if h == nil { try harness(text: text) } else { h.relaunched(text: text) }
-        try written(args)
+        try h.settings.asTheApp { try written(args) }
         h.show()
         XCTAssertTrue(app.buttons["key-space"].waitForExistence(timeout: 5), app.debugDescription)
         let first = String(methods.split(separator: ",")[0])
@@ -190,13 +190,13 @@ final class HApp {
 
     init(_ h: KeyboardHarness) { self.h = h }
 
-    var buttons: HQuery { HQuery(h) }
-    var staticTexts: HQuery { HQuery(h) }
-    var cells: HQuery { HQuery(h) }
+    var buttons: HQuery { HQuery(h, kind: .button) }
+    var staticTexts: HQuery { HQuery(h, kind: .staticText) }
+    var cells: HQuery { HQuery(h, kind: .cell) }
     var otherElements: HQuery { HQuery(h) }
-    var collectionViews: HQuery { HQuery(h) }
-    var scrollViews: HQuery { HQuery(h) }
-    var images: HQuery { HQuery(h) }
+    var collectionViews: HQuery { HQuery(h, kind: .collectionView) }
+    var scrollViews: HQuery { HQuery(h, kind: .scrollView) }
+    var images: HQuery { HQuery(h, kind: .image) }
 
     var field: HElement { HElement(h, field: true) }
 
@@ -215,31 +215,33 @@ final class HApp {
 
 final class HQuery {
     private let h: KeyboardHarness
+    private let kind: ElementKind
     private let filter: NSPredicate?
     // under this one alone
     private let within: (() -> NSObject?)?
 
-    init(_ h: KeyboardHarness, filter: NSPredicate? = nil, within: (() -> NSObject?)? = nil) {
+    init(_ h: KeyboardHarness, kind: ElementKind = .any, filter: NSPredicate? = nil, within: (() -> NSObject?)? = nil) {
         self.h = h
+        self.kind = kind
         self.filter = filter
         self.within = within
     }
 
     /// By identifier, or by label where none has it, as XCUIElementQuery's subscript finds a text.
     subscript(id: String) -> HElement {
-        guard within != nil || filter != nil else { return HElement(h, id: id) }
+        guard within != nil || filter != nil else { return HElement(h, id: id, kind: kind) }
         return matching(NSPredicate(format: "identifier == %@ OR label == %@", id, id)).firstMatch
     }
 
     func matching(_ p: NSPredicate) -> HQuery {
         let both = filter.map { NSCompoundPredicate(andPredicateWithSubpredicates: [$0, p]) } ?? p
-        return HQuery(h, filter: both, within: within)
+        return HQuery(h, kind: kind, filter: both, within: within)
     }
 
     func matching(identifier: String) -> HQuery { matching(NSPredicate(format: "identifier == %@", identifier)) }
 
-    private static func all(_ h: KeyboardHarness, _ within: (() -> NSObject?)?) -> [(id: String, object: NSObject)] {
-        let all = h.elements()
+    private static func all(_ h: KeyboardHarness, _ kind: ElementKind, _ within: (() -> NSObject?)?) -> [(id: String, object: NSObject)] {
+        let all = h.elements().filter { kind.has($0.object) }
         guard let within else { return all }
         guard let root = within() as? UIView else { return [] }
         return all.filter { e in
@@ -249,14 +251,14 @@ final class HQuery {
     }
 
     private var found: [(id: String, object: NSObject)] {
-        Self.all(h, within).filter { e in filter?.evaluate(with: HElement(h, bound: e.object, id: e.id)) ?? true }
+        Self.all(h, kind, within).filter { e in filter?.evaluate(with: HElement(h, bound: e.object, id: e.id)) ?? true }
     }
 
     var count: Int { found.count }
 
     var firstMatch: HElement {
-        let h = h, filter = filter, within = within
-        return HElement(h) { Self.all(h, within).first { filter?.evaluate(with: HElement(h, bound: $0.object, id: $0.id)) ?? true } }
+        let h = h, kind = kind, filter = filter, within = within
+        return HElement(h) { Self.all(h, kind, within).first { filter?.evaluate(with: HElement(h, bound: $0.object, id: $0.id)) ?? true } }
     }
 
     func element(boundBy i: Int) -> HElement {
@@ -277,9 +279,9 @@ final class HElement: NSObject {
     // what it was asked by, for a failure's message
     private var asked = ""
 
-    init(_ h: KeyboardHarness, id: String) {
+    init(_ h: KeyboardHarness, id: String, kind: ElementKind = .any) {
         self.h = h
-        resolve = { h.find(id).map { (id, $0) } }
+        resolve = { h.find(id, kind).map { (id, $0) } }
         asked = id
     }
 
@@ -381,9 +383,9 @@ final class HElement: NSObject {
 
     var placeholderValue: String? { isField ? h.proxy.placeholder : nil }
 
-    var cells: HQuery { HQuery(h, within: { [resolve] in resolve()?.object }) }
+    var cells: HQuery { HQuery(h, kind: .cell, within: { [resolve] in resolve()?.object }) }
 
-    var buttons: HQuery { HQuery(h, within: { [resolve] in resolve()?.object }) }
+    var buttons: HQuery { HQuery(h, kind: .button, within: { [resolve] in resolve()?.object }) }
 
     func coordinate(withNormalizedOffset v: CGVector) -> HCoordinate {
         if isField { return HCoordinate(h, field: v.dx) }
@@ -465,6 +467,8 @@ final class HCoordinate {
 
     func tap() {
         if let along {
+            // a short text's start or past its end, as the UI tests tap; in between is a glyph's place, not faked
+            guard along <= 0.05 || along >= 0.9 else { return XCTFail("the harness puts the cursor at the field's start or end only, not at \(along)") }
             let n = h.proxy.text.utf16.count
             h.proxy.tapCursor(at: along > 0.5 ? n : 0)
             h.settle()

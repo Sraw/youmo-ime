@@ -135,7 +135,7 @@
 - **前提**：App Store 的包（自带文字包）新装，没导入过文字包；只在 **设置 → 通用 → 键盘 → 键盘 → 添加新键盘** 里加了幽默输入法，没开 **允许完全访问**。
 - **操作**：打开 App，看首页「文字包」一栏；点首页的输入框，换到幽默输入法，看键盘上方；打 j i n t i a n t i a n q i h e n h a o 空格；点工具栏的 **剪贴板**；返回，点 **单手模式**；打开 **允许完全访问**，再弹出键盘打 n i h a o 空格；看 App 的「学到的词」页；关掉 **允许完全访问** 再看一次这一页。
 - **预期**：首页写「自带 v…（… MB）」，没有 **删除导入的文字包**；键盘有键，上方写「没开「允许完全访问」，不学新词：可在系统设置 → 键盘里打开」（头三次弹出时写，以后不写）；第 1 个候选「今天天气很好」，空格上屏；剪贴板的位置写「没开「允许完全访问」，用不了剪贴板」和在哪里打开，没有 **粘贴**；单手模式当场变了，上方写「没开「允许完全访问」，改动不保存」，键盘收起再弹出，等系统换过键盘进程后变回去；打开后打的字照常学；再关掉，学到的词还在。
-- **iOS**：harness 的 FullAccessHarnessTests（打字、剪贴板、改动不保存、开了再关）；`ios/tools/sim-test.sh` 的 testNoFullAccess，发布包用 `fresh`（FreshInstallUITests）。iOS 自己不让写共用文件夹只有真机上看得到，模拟器上用只读的目录代替。加的、屏蔽的、固定的词和导入的辅助码码表没开时也管用由 testTheUsersWordsAreUsedAndNotChanged 断言；打字用的那份词库副本不留下、不动别的键盘进程的，由 testNoCopyOfTheWordsIsLeft、testACopyOfTheWordsIsItsProcesssAlone 断言。
+- **iOS**：harness 的 FullAccessHarnessTests（打字、剪贴板、改动不保存、开了再关）；`ios/tools/sim-test.sh` 的 testNoFullAccess，发布包用 `fresh`（FreshInstallUITests）。iOS 自己不让写共用文件夹只有真机上看得到，模拟器上用只读的目录代替。加的、屏蔽的、固定的词和导入的辅助码码表没开时也管用由 testTheUsersWordsAreUsedAndNotChanged 断言；打字用的那份词库副本不留下、不动别的键盘进程的，由 testNoCopyOfTheWordsIsLeft、testACopyOfTheWordsIsItsProcesssAlone 断言。没开时固定工具栏按钮、挪宠物、表情和符号的「最近」、邮箱后缀、码表新排序的提示都不写共用文件夹（目录和文件只读，词库的文件比对内容）也不写设置（harness 记下每次写入，有就判失败），剪贴板不读系统剪贴板的内容（换掉 UIPasteboard 的读取方法来数）：testPinningOnTheToolbarWritesNothing、testMovingThePetWritesNothing、testEmojiRecentsWriteNothing、testSymbolRecentsWriteNothing、testAddressCountsWriteNothing、testOrderNoticeWritesNothing、testClipboardSaysWhy。
 
 ### SET-25 [P0] iOS：开了完全访问，在 App 里导入文字包后马上能打字
 - **前提**：B0，iOS，不带文字包的测试包（`ios/tools/build.sh` 没给 `TEXT_PACK`），**允许完全访问** 开着；App 首页点 **删除导入的文字包 → 删除**，首页写「还没有文字包」。

@@ -170,7 +170,7 @@
 - **操作**：长按 k 键选 `(`（打中文时是「（」）。
 - **预期**：框里是「（）」，光标在两个括号中间。
 - **JVM**：`cargo test` 的 `a_bracket_comes_in_pairs_the_cursor_between`；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPairs（符号面板的 `(`、`)`、`(`、⌫：`()`、`()`、`()()`、`()`，KB-26–28 一起）；XCUITest testFullWidthPairs（长按 k、l 的「（」「）」：「（）」、⌫ 一起删、「（你好）」）；`ffi-ios` 的 `editing::pairs` 单测和 replay 的 pairs 门。
 
 ### KB-27 [P1] 打右括号跳过已有的那个
 - **前提**：B0，按 KB-26 打出「（）」，光标在中间，再打 n i 空格出「你」。
@@ -944,7 +944,7 @@
 - **前提**：B0，iOS 模拟器。
 - **操作**：打开 Safari，点地址栏，看候选栏；在英文键盘上滑行 h-e-l-l-o；清掉后打 github，看候选栏；再回到 App 的「普通文本」框滑行 h-e-l-l-o。
 - **预期**：地址栏的栏上给 `https://`、`www.`；打完主机名后给 `.com` 等后缀；有网址用的标点那一列；滑行不出整词，也没有单词提示；首字母不大写。回到普通文本框后滑行照常出词。
-- **iOS**：手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
+- **iOS**：XCUITest testSafarisAddressBar（模拟器的 Safari：栏上有 `https://`、`www.`，换到英文打 github 后有 `.com`，首字母不大写）；滑行、标点列和回到普通文本框手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
 
 ### KB-472 [P1] iOS：要数字和标点的框先出数字键盘，能换到字母打中文
 - **前提**：B0，iOS；网页里的数字框（`<input type=number>`，键盘类型是 `numbersAndPunctuation`）。
@@ -1111,7 +1111,7 @@
 - **前提**：B0，iOS；**输入法** 里加上双拼，方案小鹤。
 - **操作**：**拼音键盘** 选 18 键，在拼音里按「你好」的键，点候选「你好」；再 **双拼键盘** 选九键，换到双拼，按 n i h c 的键，点候选「你好」。
 - **预期**：键盘换成选的那种；18 键前五个候选里有「你好」，双拼九键候选里有「你好」，点了都上屏（同鸿蒙 KB-169、KB-172）。
-- **iOS**：没有 XCUITest，手动照做。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testPinyin18AndShuangpinNineType（ManualCasesHarnessTests：18 键按 n i h a o 所在的键，前五个候选有「你好」；双拼九键按 6442 出「你好」，点了都上屏）。
 
 ### KB-340 [P1] iOS：键盘高度、两侧和底部边距
 - **前提**：B0，iOS；外观 → 大小与样式。
@@ -1123,7 +1123,7 @@
 - **前提**：B0，iOS。
 - **操作**：候选字号设 28、候选词注音选 **拼音**，打 nihao；再改成候选词注音 **注音**、打开 **首选加底色**、编码行选 **嵌在键盘里**、按键边框 **无边框**、横向间距 **宽松**、圆角 **大圆角**，打 nihao，选「你好」。
 - **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo），一个词的拼音连成一行、音节间隔一样，字一个挨一个、不被拼音拉开（见 PY-346）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **矮一点** 时是候选栏上沿那一小行，选 **高一点** 时再高一点）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
-- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks。
+- **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks；`ios/tools/sim-test.sh unit` 的 harness 测试 LooksHarnessTests 的 testTheFirstBlockIsUnderTheFirstCandidate（首选底色只在 cand-0 下）、testTheKeyStyleReachesTheScene（无边框、宽松、大圆角各自改了 q 键）、testZhuyinKeepsTheBarsHeight（注音时栏高同不注音，拼音时更高）、testAnEmbeddedCodeRowIsALineOfItsOwn（嵌在键盘里时编码行更高、单独一行在候选上面）。
 
 ### KB-342 [P1] iOS：单手模式
 - **前提**：B0，iOS。

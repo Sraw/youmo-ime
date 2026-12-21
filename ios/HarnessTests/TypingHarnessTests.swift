@@ -774,6 +774,7 @@ final class TypingHarnessTests: HarnessCase {
     }
 
     /// A password's two quick spaces stay two, Chinese chosen there or not.
+    // kept as a guard: iOS gives a secure field its own keyboard, but a host may not mark one secure
     func testDoubleSpaceInAPassword() throws {
         try launch(options: "double_space=FullStop")
         h.otherField { $0.isSecureTextEntry = true }
