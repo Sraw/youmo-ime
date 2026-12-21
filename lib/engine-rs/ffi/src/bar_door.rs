@@ -274,7 +274,7 @@ fn told(s: &mut IdleBar, op: jint, a: i64, b: i64) -> i64 {
         7 => s.ask_number_row(on),
         8 => s.inline_suggestions(on),
         // its words stay with Kotlin
-        9 => s.offer(Worked { result: String::new(), sum: vec![] }, a as i32),
+        9 => s.offer(Worked { result: String::new(), sum: vec![] }, a as i32, b != 0),
         10 => return s.drop_calculation().into(),
         11 => return s.cursor_moved(a as i32, b as i32).into(),
         12 => return s.offers_number_row().into(),

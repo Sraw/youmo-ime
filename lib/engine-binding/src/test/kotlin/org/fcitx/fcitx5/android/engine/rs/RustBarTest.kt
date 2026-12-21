@@ -171,7 +171,7 @@ class RustBarTest {
                 7 -> rust.layoutSwitched(on)
                 8 -> rust.askNumberRow(on)
                 9 -> rust.inlineSuggestions(on)
-                10 -> rust.offer(worked, a)
+                10 -> rust.offer(worked, a, reported = false)
                 11 -> if (on) rust.dropCalculation() else rust.keyboardsRemade()
                 else -> (if (on) a else b).let { rust.cursorMoved(a, it) }
             }

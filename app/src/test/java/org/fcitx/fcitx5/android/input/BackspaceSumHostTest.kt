@@ -53,6 +53,37 @@ class BackspaceSumHostTest {
         assertTrue(h.texts().toString(), h.offers("6"))
     }
 
+    // the offer comes after the field's report of the deletion: the next deletion's is not one of a key typed before it
+    @Uat("TB-25")
+    @Test
+    fun aSumDeletedPastGoes() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
+        h.start()
+        h.held("3+3456", 3)
+        h.advance(300)
+        assertTrue(h.texts().toString(), h.offers("6"))
+        for (left in listOf("3+", "3", "")) {
+            h.backspace()
+            h.advance(300)
+            assertEquals(left, h.field.text.toString())
+            assertFalse("over '$left'", h.offers("6"))
+        }
+    }
+
+    // an app busy tells once of all that came meanwhile, a place before the sum's end as a late report's is
+    @Uat("TB-25")
+    @Test
+    fun aSumDeletedPastBeforeItsReportGoes() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
+        h.start()
+        h.selectionLags = true
+        "3+3".forEach { h.emit(HostEvent.Commit("$it", -1)) }
+        assertTrue(h.texts().toString(), h.offers("6"))
+        h.backspace()
+        h.selectionLags = false
+        h.advance(300)
+        assertEquals("3+", h.field.text.toString())
+        assertFalse(h.offers("6"))
+    }
+
     @Uat("TB-25")
     @Test
     fun aFieldLeftMeanwhileOffersNothingInTheNext() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->

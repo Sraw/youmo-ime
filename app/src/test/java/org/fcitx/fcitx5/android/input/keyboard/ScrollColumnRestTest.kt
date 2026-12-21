@@ -111,12 +111,48 @@ class ScrollColumnRestTest {
         lay(HEIGHT)
         view.scrollTo(0, item * 2)
         val top = view.paddingTop
-        val bottom = view.height - view.paddingBottom
         assertTrue("a padding to touch", top > 0)
         fun picked(y: Float) = column.itemAt(WIDTH / 2f, y + column.intoSight(WIDTH / 2f, y).second)
         assertEquals(2, picked(0f))
         assertEquals(2, picked(top + 1f))
-        assertEquals(column.itemAt(WIDTH / 2f, bottom - 1f), picked(view.height - 1f))
+        assertEquals(5, picked(view.height - 1f))
+    }
+
+    // a height four items do not fill: the pixels left over show the item past the last at rest, the one before the first at the end
+    @Test
+    @Uat("T9-102")
+    fun aTouchBesideTheItemsIsOnTheWholeOneThere() {
+        lay(HEIGHT)
+        for (over in 0..3) {
+            lay(HEIGHT + (4 - (HEIGHT - view.paddingTop - view.paddingBottom) % 4) + over)
+            assertEquals(over, view.height - view.paddingTop - view.paddingBottom - item * 4)
+            fun picked(y: Float) = column.itemAt(WIDTH / 2f, y + column.intoSight(WIDTH / 2f, y).second)
+            for (first in listOf(0, 2, 6)) {
+                view.scrollTo(0, item * first)
+                assertEquals("above item $first, $over px over", first, picked(0f))
+                assertEquals("below item ${first + 3}, $over px over", first + 3, picked(view.height - 1f))
+            }
+        }
+    }
+
+    @Test
+    fun aRowsTouchBesideTheItemsIsOnTheWholeOneThere() {
+        val row = ScrollColumn(
+            RuntimeEnvironment.getApplication(), TestThemes.PixelLight, vertical = false, show = 4,
+            labels = { (1..10).map { ScrollColumn.Label("$it") } }, pick = {},
+        ).apply { refresh(ScrollRefresh(anew = true, typing = false, sameItems = false, closesMenu = true)) }
+        Robolectric.buildActivity(Activity::class.java).setup().get().let {
+            it.setContentView(FrameLayout(it).apply { addView(row.view, FrameLayout.LayoutParams(HEIGHT + 3, WIDTH)) })
+        }
+        repeat(3) { shadowOf(Looper.getMainLooper()).idle() }
+        val size = row.itemView(0)!!.width
+        assertTrue("pixels left over", row.view.width - row.view.paddingLeft - row.view.paddingRight > size * 4)
+        fun picked(x: Float) = row.itemAt(x + row.intoSight(x, WIDTH / 2f).first, WIDTH / 2f)
+        for (first in listOf(0, 2, 6)) {
+            row.view.scrollTo(size * first, 0)
+            assertEquals("before item $first", first, picked(0f))
+            assertEquals("after item ${first + 3}", first + 3, picked(row.view.width - 1f))
+        }
     }
 
     private companion object {

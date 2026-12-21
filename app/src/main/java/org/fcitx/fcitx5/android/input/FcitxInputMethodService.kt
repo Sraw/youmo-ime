@@ -1092,18 +1092,21 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val landed = editingSession.commitText(text, cursor)
         contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(landed)
-        if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation()
+        if (cursor == -1 && Calculation.mayEnd(landed)) offerCalculation(reported = false)
     }
 
-    /** Read off the field, however its digits got there; the editor has the commit by then, its commands in order. */
-    private fun offerCalculation() {
+    /**
+     * Read off the field, however its digits got there; the editor has the commit by then, its commands in order.
+     * [reported]: read once the field told its cursor, so where it has no sum any more the one offered goes.
+     */
+    private fun offerCalculation(reported: Boolean) {
         val worked = RustBarRules.calculation(
             fieldPolicy.sensitive,
             currentInputEditorInfo.isTypeNull(),
             CALCULATION_CHARS,
             { currentInputConnection?.getTextBeforeCursor(it, 0) },
-        ) { currentInputConnection?.getTextAfterCursor(1, 0) } ?: return
-        inputView?.offerCalculation(worked, selection.latest.start)
+        ) { currentInputConnection?.getTextAfterCursor(1, 0) }
+        if (worked != null || reported) inputView?.offerCalculation(worked, selection.latest.start, reported)
     }
 
     /**
@@ -1757,10 +1760,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             if (sumHeld) {
                 sumLater = lifecycleScope.launch {
                     delay(SUM_HELD_MS)
-                    if (selection.latest.isEmpty()) offerCalculation()
+                    if (selection.latest.isEmpty()) offerCalculation(reported = true)
                 }
             } else if (newSelStart == newSelEnd) {
-                offerCalculation()
+                offerCalculation(reported = true)
             }
         }
         settle { wake() }

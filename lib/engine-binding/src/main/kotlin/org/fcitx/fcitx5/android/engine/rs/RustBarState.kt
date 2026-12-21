@@ -116,8 +116,9 @@ class RustIdleBar {
         kept.tell(8, present)
     }
 
-    fun offer(worked: Calculation.Worked, at: Int) {
-        if (kept.tell(9, at.toLong()) != null) calculation = worked
+    /** [reported]: read once the field told its cursor at [at]; else reports of the keys before may still come. */
+    fun offer(worked: Calculation.Worked, at: Int, reported: Boolean) {
+        if (kept.tell(9, at.toLong(), if (reported) 1L else 0L) != null) calculation = worked
     }
 
     fun dropCalculation(): Boolean = (kept.tell(10) == 1L).also { calculation = null }
