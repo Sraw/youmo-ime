@@ -1299,7 +1299,8 @@
 - **预期**：`chat_lines_send` 的回车键显示发送图标（读屏读「发送」）；`chat_lines_key` 的回车键还是回车箭头（发的是实体键盘的回车，应用认不认看不出来）。两个框点回车都发出去、框清空、没有换行（`chat_lines_send` 记 `action` actionId=4，`chat_lines_key` 记 `send`）；长按松开只换行、不发送；打着 ni 时第一下回车把「ni」原样上屏、不发送，第二下才发送。`multiline` 回车键还是回车箭头，点了换行。设置关掉后两个聊天框里回车键是回车箭头，点了换行（和以前一样）。
 - **真机才能测**：QQ（设置 → 通用 → 聊天 →「回车键发送消息」关着）的聊天框：回车键是「发送」，点回车发出一次、框清空，长按换行，接着点回车两行一起发出；QQ 里别的多行框（空间说说、收藏笔记）回车键是回车箭头。QQ 那项开着时，点回车也只发一次。微信（没开它自己的「回车发送」）的聊天框：点回车发送（输入法发的是和实体键盘一样的回车，不带软键盘标记）、长按换行，回车键是回车箭头；朋友圈这类不是聊天的多行框：点回车换行、不发出任何东西。微信还没在真机上试过。Telegram 不在名单里：关着它自己的「回车发送」时照样换行，开着时（框声明发送）本来就发送。TIM、QQ HD 没试过，也不在名单里。
   - 2026-12-18 模拟器（Android 16，feat/enter-sends 998f76d95 的调试包，导入文字包 v3；那一版 `chat_lines_key` 的回车键也显示发送图标，后来改成回车箭头，这一点由 JVM 断言）：开着时两个聊天框打 nihao 时回车键是回车箭头，第一下回车上屏「nihao」，第二下发出、框清空（`chat_lines_send` 记 actionId=4，`chat_lines_key` 记 `send`「nihao」）；长按回车松开是换行（Shift+回车），接着点回车把两行一起发出。关着时两个框点回车都是换行、回车键是回车箭头。
-- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`、`return_sends_by_action_in_qqs_chat_box_alone`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。
+  - 2026-12-21 真机（Android 11，QQ 9.3.75，0.7.3-423-g46371d8c2 的调试包，全键盘，QQ 的「我的电脑」）：QQ 的「回车键发送消息」关着时，回车键是「发送」；打着 shurufaceshi 没选字时键是回车箭头，回车只上屏字母、不发送；长按换行，接着点回车两行一次发出、框清空。QQ 那项开着时点回车只发一次。空间说说的框回车键是回车箭头（没打字、没点回车）；收藏笔记的框只读了它的声明（不带「不要建议」），没看键。评论框没试。
+- **JVM**：`KeyboardUatTest.enterSendsInAChatWhoseReturnIsANewLine`、`QqReturnUatTest`、`ReturnKeyDescriptionTest.enterSendsShowsSendOnlyInAChat`、youmo-board `field::tests::return_sends_only_in_a_chat_whose_return_is_a_new_line`、`return_sends_by_action_in_qqs_chat_box_alone`；设备上没有登记脚本，上面的记录是手工在模拟器上看的。
 
 ### KB-388 [P1] 鸿蒙：浏览器地址栏、网址框、邮箱框里拼音和双拼照样打中文
 - **前提**：B0，鸿蒙；输入法里加上双拼。
