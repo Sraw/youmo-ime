@@ -2190,7 +2190,6 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
-  aesCbc: (key: Uint8Array, iv: Uint8Array, sealed: Uint8Array) => Uint8Array | null;
 }
 
 export interface ThemeVersions {

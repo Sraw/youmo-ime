@@ -183,7 +183,8 @@ pub fn refused(r: &Refused, name: &str) -> String {
             Reason::UnpackedTooBig => "皮肤里有文件解压后太大".into(),
             Reason::Encrypted => "皮肤里有加密或用读不了的方式压缩的文件".into(),
             Reason::UnsafeName => format!("皮肤里有文件的名字指向皮肤以外的位置：{}", e.detail),
-            Reason::SogouEncrypted => "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）".into(),
+            Reason::SogouEncrypted if cfg!(feature = "sealed-skins") => "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）".into(),
+            Reason::SogouEncrypted => "这个搜狗皮肤是加密的，导入不了：请换一个皮肤".into(),
             Reason::SogouPc => "这是搜狗电脑版的皮肤：里面没有键盘可以转换".into(),
             Reason::NoKeyboard => "皮肤里没找到键盘".into(),
             Reason::Unsupported => format!(

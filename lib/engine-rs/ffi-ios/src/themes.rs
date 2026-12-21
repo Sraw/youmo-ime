@@ -5,7 +5,6 @@ use std::collections::HashMap;
 use std::path::{Path, PathBuf};
 use std::sync::{Arc, Mutex, PoisonError};
 use youmo_scene::built_in;
-use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
@@ -31,16 +30,9 @@ pub trait ThemeCodec: Send + Sync {
 
     /// nil: no image, or one past [most] pixels (by its header, before decoding).
     fn image(&self, bytes: Vec<u8>, most: u64) -> Option<ThemePixels>;
-
-    /// AES-256-CBC, PKCS#7; nil where it does not open.
-    fn unseal(&self, sealed: Vec<u8>, key: Vec<u8>, iv: Vec<u8>) -> Option<Vec<u8>>;
 }
 
 struct Codec(Arc<dyn ThemeCodec>);
-
-fn hex(s: &str) -> Vec<u8> {
-    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap_or(0)).collect()
-}
 
 impl t::Codec for Codec {
     fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
@@ -61,10 +53,6 @@ impl t::Codec for Codec {
         }
         let argb = p.rgba.as_chunks::<4>().0.iter().map(|c| i32::from_be_bytes([c[3], c[0], c[1], c[2]])).collect();
         Some(Pixels { width, height, argb })
-    }
-
-    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
-        self.0.unseal(sealed.to_vec(), hex(SOGOU_KEY), hex(SOGOU_IV))
     }
 }
 
@@ -506,9 +494,6 @@ mod layout_tests {
         fn image(&self, _: Vec<u8>, _: u64) -> Option<ThemePixels> {
             None
         }
-        fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
-            None
-        }
     }
 
     #[test]
@@ -546,9 +531,6 @@ mod layout_tests {
         }
         fn image(&self, _: Vec<u8>, _: u64) -> Option<ThemePixels> {
             Some(ThemePixels { width: 2, height: 2, rgba: vec![0; 4] })
-        }
-        fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
-            None
         }
     }
 

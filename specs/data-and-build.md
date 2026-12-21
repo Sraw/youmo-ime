@@ -249,12 +249,15 @@ they stay: a pack carries no code.
   the app's own caught up with, or this app no longer reads, is deleted as the app starts, the app's own opened first. `ios/tools/build.sh` puts in what
   `TEXT_PACK` names; with none (the tests' build) the keyboard asks for an import.
 - **The App Store's build** is `ios/tools/release.sh`: pack, data and engine made, an archive in Release without the tests'
-  hooks, then `release-check.py` on it (arm64 for iOS alone, version, icon, both privacy manifests against the symbols used and
+  hooks, then `release-check.py` on it (arm64 for iOS alone, the iPhone alone as device (`TARGETED_DEVICE_FAMILY` 1 on the app and
+  keyboard targets: xcodegen's preset sets "1,2" per target, over the project's), version, icon, both privacy manifests against the symbols used and
   with Apple's reasons, one pack, whole, of packs.properties' version and signed with the release key, no test code, no network
   symbol, no path of the machine, sizes); on the exported .ipa too, with its entitlements. `sign` and `upload` take the team and
   the API key from a file the user names, both private to their owner; `sign` wants a tagged HEAD or `VERSION`, `upload` only
   the .ipa `sign` got through Apple's validation at this commit. The version is Versions.kt's, which a tag has to agree with
   (`ios/tools/version.sh`), the build number its version code and `BUILD`. `ios/tools/test_release.py` holds each check to a bad sample.
+  The app's Info.plist carries `YoumoICPNumber` (关于's 「ICP备案号：…」, linking beian.miit.gov.cn, shown once set) and
+  `YoumoPrivacyPolicyURL` (关于's 隐私政策 when an https address, else PRIVACY.md), both empty in the repository.
 - **Import** (`youmo-pack`'s `Shelf` in Rust, the app's through engine-binding's `RustPackShelf`; a directory entry holding bytes is refused (BadFile), a file the manifest does not list is refused unnamed (`?`, shown as `pack_unlisted_file`), and a pack mapped in place (iOS, HarmonyOS) whose local headers disagree with its central directory, whose entries overlap or repeat a name, or whose data runs into the directory does not open; where the engine library does not load, `PackStore` holds `UnloadedShelf` (`PackStore.unloaded`): every pack, voice too, reads as missing and an import is refused as `engine_unavailable_here`, and the keyboard shows the engine's failure, not the import gate; `PackStore`/`PackImports` in the app; iOS's import reads a pack through with `checkPack` before renaming it into place, refusing one not a text pack, too big for the free space or older than the installed one before anything is written, and its keyboard checks the installed pack's signature again at every open; only the iOS simulator's library, built with the `test-key` feature, trusts the committed test key, so a pack signed with it (`:app:packs` without the release key) is refused on an iPhone, debug builds included; unlike Android, which asks, iOS refuses a pack older than the installed one, having no dialog for it yet): the manifest's signature is
   checked first, then each file is copied into a new generation directory while its size and SHA-256 are
   checked, after a free-space check against the manifest's sizes; only when all are right is the

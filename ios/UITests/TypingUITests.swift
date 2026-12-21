@@ -960,6 +960,27 @@ final class TypingUITests: XCTestCase {
         step("licenses-5-light")
     }
 
+    /// 关于's 「ICP备案号：…」: not there without a number; with one at the page's foot, opening MIIT's site in Safari.
+    func testAboutFilingNumber() {
+        start([])
+        open("about")
+        XCTAssertTrue(app.staticTexts["about-version"].waitForExistence(timeout: 5), app.debugDescription)
+        reveal(app.descendants(matching: .any)["about-feedback"].firstMatch)
+        XCTAssertFalse(app.descendants(matching: .any)["about-icp"].firstMatch.exists, app.debugDescription)
+        app.terminate()
+        start(["-icpNumber", "京ICP备12345678号-1A"])
+        open("about")
+        let icp = app.descendants(matching: .any)["about-icp"].firstMatch
+        reveal(icp)
+        XCTAssertTrue(icp.exists, app.debugDescription)
+        XCTAssertEqual(icp.label, "ICP备案号：京ICP备12345678号-1A")
+        step("about-icp")
+        icp.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
+        safari.terminate()
+    }
+
     /// A key held while the field changes under it, or the keyboard goes, is let go of unacted: Backspace stops
     /// deleting, the comma's list open types nothing into the next field.
     func testLetGo() {

@@ -270,3 +270,4 @@ case("SET-33", needs="release:要 root 模拟器上的 Google Play 版，改它�
 case("SET-34", needs="release:要装着旧文字包、还没打开过的 Google Play 版；发 Play 版时手动跑")(lambda d: None)
 case("SET-35", needs="release:要 Play 封闭测试装的版本，真机、只用移动网络；发 Play 版时手动跑")(lambda d: None)
 case("SET-30", needs="release:要装着旧文字包的 Google Play 版，占满空间、导入中强行停止；发 Play 版时手动跑")(lambda d: None)
+case("SET-40", platforms="ios", needs="release:iOS 发版前手动跑一次：App Store 的包装到 iPad 上（兼容模式）")(lambda d: None)

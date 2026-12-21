@@ -130,6 +130,16 @@ class AppTest(Case):
         (self.dir / "Youmo.app").mkdir()
         self.assertMiss("no Info.plist in Youmo.app", rc.check_app, self.dir / "Youmo.app", "1.0.0", "1.0")
 
+    def test_the_iphone_alone(self):
+        import plistlib
+        app = self.dir / "Youmo.app"
+        app.mkdir()
+        for family, missed in (([1, 2], True), (None, True), ([1], False)):
+            info = {"ITSAppUsesNonExemptEncryption": False, **({"UIDeviceFamily": family} if family else {})}
+            (app / "Info.plist").write_bytes(plistlib.dumps(info))
+            found = any("not the iPhone alone" in m for m in self.misses(rc.bundle, app, "1.0.0", "1.0", False))
+            self.assertEqual(found, missed, family)
+
     def test_the_hooks_are_types_of_the_app(self):
         source = "".join(p.read_text() for d in ["App", "Keyboard"] for p in (TOOLS.parent / d).glob("*.swift"))
         for name in [h.decode() for names in rc.HOOKS.values() for h in names]:

@@ -163,6 +163,8 @@ def bundle(path, version, build, signed):
     need(info.get("CFBundleShortVersionString") == version and info.get("CFBundleVersion") == build,
          f"{name}: version {info.get('CFBundleShortVersionString')} ({info.get('CFBundleVersion')}), not {version} ({build})")
     need(info.get("ITSAppUsesNonExemptEncryption") is False, f"{name}: no ITSAppUsesNonExemptEncryption")
+    # the iPhone alone is what the store texts and screenshots are for (project.yml's TARGETED_DEVICE_FAMILY)
+    need(info.get("UIDeviceFamily") == [1], f"{name}: devices {info.get('UIDeviceFamily')}, not the iPhone alone")
     exe = path / info.get("CFBundleExecutable", "none")
     manifest = plist(path / "PrivacyInfo.xcprivacy")
     if not exe.is_file():

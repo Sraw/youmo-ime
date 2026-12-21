@@ -194,3 +194,10 @@
 - **前提**：真机，Play 的封闭测试轨道装的版本（`--local-testing` 的包不出这个框），没有文字包或装着旧的；只用移动网络，没有 Wi-Fi；系统的自动旋转开着。
 - **操作**：打开应用，在「资源包」页点文字包那一行，Play 的确认框弹出后把手机转成横屏，再点同意。另做一遍：转屏后点拒绝。
 - **预期**：同意后马上开始下载，进度在资源包页上；拒绝后不下载，那一行仍可点。两次应用都不崩溃。
+
+### SET-40 [P2] iOS：只发 iPhone，装到 iPad 上以兼容模式运行
+- **前提**：App Store 的包（`ios/tools/release.sh` 出的，`TARGETED_DEVICE_FAMILY` 是 `1`）；一台 iPad（或 iPad 模拟器）。
+- **操作**：装上，打开 App；在 **设置 → 通用 → 键盘** 加上幽默输入法，到备忘录里换到它打 n i h a o 空格。
+- **预期**：App 在 iPad 上是 iPhone 大小的窗口（兼容模式），能用；键盘能加、能打出「你好」。App Store 的「iPhone 与 iPad App」里它只列在 iPhone 下。
+- **设备**：手工照做（发版前一次）；包里 `UIDeviceFamily` 只有 1 由 `ios/tools/release-check.py` 看。
+

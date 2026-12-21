@@ -1649,6 +1649,18 @@
 - **鸿蒙**：单测 `harmony/entry/src/test/PrivacyLink.test.ets` 的 `theHostedStatementElseGitHubs`（托管的隐私声明；调用出错、没有托管、只有用户协议、链接为空时退回 GitHub）；托管链接只能在真机上的上架包里看。
 
 
+### ST-405 [P1] iOS：关于页的 ICP 备案号
+- **前提**：B0，iOS。
+- **操作**：**关于**，滑到页面最下面。再用带备案号的包（`project.yml` 的 `YoumoICPNumber` 填了号；测试包用启动参数 `-icpNumber 京ICP备12345678号-1A`）打开 **关于**，滑到最下面，点那一行。
+- **预期**：没填备案号时，「反馈问题」下面什么都没有。填了时最下面居中一行小字「ICP备案号：京ICP备12345678号-1A」，点它离开 App，Safari 打开 https://beian.miit.gov.cn/ 。键盘里没有这一行，也没有任何能打开网页的地方。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAboutFilingNumber；有没有、写法由单测 AboutTests 断言。
+
+### ST-406 [P1] 鸿蒙、iOS：加密的搜狗皮肤导入不了，说清楚
+- **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。
+- **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。
+- **预期**：加密的：提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
+- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）。鸿蒙手工照做。
+
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 按键 → 按键字符和快捷键 → 功能键**，点 **空格**；展开 **下滑**，选 **命令：全选**，点 **确定**；再点空格，选 **空**，确定。

@@ -4663,6 +4663,8 @@ def st335(d):
 
 
 case("ST-290", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbarPage")(lambda d: None)
+case("ST-406", platforms="ios,harmony", needs="iosunit,manual:iOS 单测 ThemesTests.testAnEncryptedSogouSkinIsRefused；Rust youmo-themes 的 an_encrypted_sogou_skin；鸿蒙手工照做")(lambda d: None)
+case("ST-405", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testAboutFilingNumber；单测 AboutTests")(lambda d: None)
 case("ST-291", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSoundAndSharedPages")(lambda d: None)
 case("ST-292", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testLookPage")(lambda d: None)
 case("ST-399", platforms="ios", needs="ios:SettingsPagesUITests 的 testSoundAndSharedPages；外观页看截图")(lambda d: None)
