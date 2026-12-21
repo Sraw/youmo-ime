@@ -37,6 +37,7 @@ mod nine_letters_door;
 mod offers_door;
 mod pages_door;
 mod panels_door;
+mod panics;
 mod pet_door;
 mod restore_door;
 mod scene;

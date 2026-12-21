@@ -14,8 +14,8 @@ final class FullAccessHarnessTests: HarnessCase {
         Set((FileManager.default.enumerator(atPath: h.home.path)?.allObjects as? [String]) ?? [])
     }
 
-    private func without(_ more: [String] = []) throws {
-        try launch(more)
+    private func without(_ more: [String] = [], options: String = "") throws {
+        try launch(more, options: options)
         h.hide()
         try group(writable: false)
         h.fullAccess = false
@@ -54,6 +54,15 @@ final class FullAccessHarnessTests: HarnessCase {
     // @Uat("SET-32")
     func testTellsTheAppItCameUp() throws {
         try without()
+    /// 滑行输入 needs no learning: a line over nihao types 你好, as on Android.
+    func testGlidesWithoutLearning() throws {
+        try without(options: "key_drawing=Glide")
+        h.touches([glideLine("nihao")])
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好")
+    }
+
         h.hide()
         let told = expectation(forNotification: Shared.keyboardShownNote, object: nil)
         h.show()
@@ -196,6 +205,14 @@ final class FullAccessHarnessTests: HarnessCase {
     // @Uat("SET-24")
     func testClipboardSaysWhy() throws {
         UIPasteboard.general.string = "别处复制的"
+    /// 清掉最近 says at once why it cannot, before asking anything.
+    func testClearingSaysWhyFirst() throws {
+        try without()
+        h.controller?.panels.act("clear_recent")
+        XCTAssertEqual(notice, FullAccess.clearing)
+        XCTAssertFalse(app.buttons["clear-Hour"].exists, "asked first")
+    }
+
         try without()
         // the notice is over the toolbar
         h.advance(8.5)

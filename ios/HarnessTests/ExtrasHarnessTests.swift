@@ -157,3 +157,12 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertEqual(h.controller.keys.board, "Text")
     }
 }
+
+    /// A memory warning puts the pet's sheets on the low budget (3 MB) for the rest of the process, as HarmonyOS's.
+    func testMemoryWarningLowersThePetsBudget() throws {
+        try launch()
+        defer { PetView.lowMemory = false }
+        XCTAssertFalse(PetView.lowMemory)
+        h.controller.didReceiveMemoryWarning()
+        XCTAssertTrue(PetView.lowMemory)
+    }

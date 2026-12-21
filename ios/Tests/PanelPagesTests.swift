@@ -108,6 +108,11 @@ final class PanelPagesTests: XCTestCase {
         XCTAssertEqual(PasteMarks.seen, UIPasteboard.general.changeCount)
         Shared.settings?.set([7, 0], forKey: "clipboard.seen")
         XCTAssertNil(PasteMarks.seen, "counted before a restart")
+        XCTAssertFalse(PasteMarks.session.isEmpty)
+        Shared.settings?.set([7, PasteMarks.session], forKey: "clipboard.seen")
+        XCTAssertEqual(PasteMarks.seen, 7, "the same boot, whatever the clock says")
+        Shared.settings?.set([7, "another boot"], forKey: "clipboard.seen")
+        XCTAssertNil(PasteMarks.seen, "counted before a restart")
     }
 
     func testTheClipboardsSettings() throws {

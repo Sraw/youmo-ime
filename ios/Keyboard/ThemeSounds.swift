@@ -66,7 +66,12 @@ final class ThemeSounds {
         }()
         p.volume = Float(min(1, max(0, volume)))
         p.currentTime = 0
-        p.play()
-        return true
+        return p.play()
+    }
+
+    /// The players and their files let go of under memory pressure: loaded again at the next press.
+    func letGo() {
+        players = [:]
+        loadedFor = nil
     }
 }

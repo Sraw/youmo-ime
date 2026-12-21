@@ -311,15 +311,17 @@ final class Typing {
         }
     }
 
-    func tell(before: String, started: Bool) {
+    func tell(before: String, started: Bool, learning: Bool) {
         do {
-            try engine?.field(before: before, started: started, learning: !Shared.readOnly)
+            try engine?.field(before: before, started: started, learning: learning)
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
     }
 
     private func open() {
+        // a panic in a door without `throws` is answered as nothing done there, and logged by [logPanics]
+        hookPanics()
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -642,6 +644,13 @@ final class Typing {
         engine == nil ? nil : reset()
     }
 
+    /// Rust's panics since the last time, to the log: what they say may hold typed text.
+    func logPanics() {
+        for line in takePanics() {
+            Shared.log.error("rust panic \(panicCount(), privacy: .public): \(line, privacy: .private)")
+        }
+    }
+
     func footprintLine() -> String {
         let f = Shared.footprint()
         let mb = { (b: UInt64) in Double(b) / 1_048_576 }
@@ -685,6 +694,7 @@ final class Typing {
             // as Android's host: the engine's state dropped, the key typed as if there were none; its error may quote
             // what was typed
             Shared.log.error("key failed: \(String(describing: error), privacy: .private)")
+            logPanics()
             _ = try? engine.reset()
             fieldDrop()
             return nil

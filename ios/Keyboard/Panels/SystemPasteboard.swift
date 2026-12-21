@@ -6,7 +6,7 @@ struct SystemPasteboard: Pasteboard {
     var types: [[String]] { UIPasteboard.general.types(forItemSet: nil) ?? [] }
 
     /// By way of a file, whose size is known before it is read: a whole book as a string would end the keyboard.
-    func text() -> ClipTake.Copy {
+    func text(most: Int) -> ClipTake.Copy {
         let items = UIPasteboard.general.itemProviders
         // an item that gave no text leaves the next one's, its rich text or the address to be read
         for item in items {
@@ -14,13 +14,14 @@ struct SystemPasteboard: Pasteboard {
                 id == UTType.text.identifier || UTType(id)?.conforms(to: .plainText) == true
             }
             guard let type = plain.first(where: { $0 == UTType.utf8PlainText.identifier }) ?? plain.first else { continue }
-            let copy = Self.read(item, type)
+            let copy = Self.read(item, type, most: most)
             if copy != .none { return copy }
         }
         // only rich text, as some apps and web views copy: its text, as Android's coerceToText
         for item in items {
             guard let type = item.registeredTypeIdentifiers.first(where: { Self.rich($0) != nil }) else { continue }
-            let copy = Self.read(item, type)
+            // rich text is parsed whole, at many times its size
+            let copy = Self.read(item, type, most: min(most, ClipTake.mostBytes))
             if copy != .none { return copy }
         }
         return UIPasteboard.general.url.map { .text($0.absoluteString) } ?? .none
@@ -31,7 +32,7 @@ struct SystemPasteboard: Pasteboard {
         return type.conforms(to: .html) ? .html : type.conforms(to: .rtf) ? .rtf : nil
     }
 
-    private static func read(_ item: NSItemProvider, _ type: String) -> ClipTake.Copy {
+    private static func read(_ item: NSItemProvider, _ type: String, most: Int) -> ClipTake.Copy {
         let done = DispatchSemaphore(value: 0)
         var copy = ClipTake.Copy.none
         var bytes: Data?
@@ -42,7 +43,7 @@ struct SystemPasteboard: Pasteboard {
                 Shared.log.error("paste: \(String(describing: error), privacy: .public)")
                 return
             }
-            if size > ClipTake.mostBytes {
+            if size > most {
                 copy = .long
             } else {
                 bytes = try? Data(contentsOf: url)

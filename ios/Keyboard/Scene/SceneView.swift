@@ -251,6 +251,7 @@ final class SceneView: UIView {
     func memoryShort() {
         painter.files?.letGoOfUnshown()
         effects.stop()
+        touches.feedback.themeSounds.letGo()
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
@@ -394,7 +395,8 @@ final class SceneView: UIView {
             }, files: { SceneSources.shared.files(source, $0) })
             painter.files = themes.shown?.files
         }
-        guard let t = sceneTheme?.theme else { return }
+        // not built: the next layout tries again
+        guard let t = sceneTheme?.theme else { built = nil; return }
         self.envJson = envJson
         do {
             let scene = try SceneRounds.scene {
@@ -422,6 +424,8 @@ final class SceneView: UIView {
                 UserLayouts.shared.tryAgain()
                 dropTheme()
                 rebuild(force: true)
+            } else {
+                built = nil
             }
         }
     }

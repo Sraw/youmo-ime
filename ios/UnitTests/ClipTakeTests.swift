@@ -7,9 +7,10 @@ private final class Board: Pasteboard {
     var reads = 0
     /// While the system asks.
     var meanwhile: () -> Void = {}
-    func text() -> ClipTake.Copy {
+    func text(most: Int) -> ClipTake.Copy {
         reads += 1
         meanwhile()
+        if case .text(let t) = content, t.utf8.count > most { return .long }
         return content
     }
 }
@@ -198,18 +199,39 @@ final class ClipTakeTests: XCTestCase {
             take.tapped()
             answer()
         }
-        XCTAssertEqual(said.count, 4)
-        XCTAssertEqual(typed + kept, [])
+        // over 100,000 characters: said at the opening, typed by 粘贴 and not kept; over 1 MB neither
+        XCTAssertEqual(said.count, 3)
+        XCTAssertEqual(typed, [String(repeating: "x", count: ClipTake.most + 1)])
+        XCTAssertEqual(kept, [])
+        typed = []
         board.changeCount += 1
         board.content = .text("a")
         board.meanwhile = { XCTAssertEqual(self.trying, self.board.changeCount) }
         trying = board.changeCount
         take.opened()
         XCTAssertEqual(board.reads, 4)
+        board.content = .text("a")
         take.tapped()
         answer()
         XCTAssertEqual(typed, ["a"])
         XCTAssertNil(trying)
+    }
+
+    /// 粘贴 types a copy of a few hundred thousand characters whole, as Android's, without keeping it; one past 1 MB is refused.
+    func testALongPasteIsTypedNotKept() {
+        let long = String(repeating: "长", count: 300_000)
+        board.content = .text(long)
+        take.tapped()
+        answer()
+        XCTAssertEqual(typed, [long])
+        XCTAssertEqual(kept, [])
+        XCTAssertEqual(seen, board.changeCount, "not said again at the next opening")
+        board.changeCount += 1
+        board.content = .text(String(repeating: "x", count: ClipTake.pasteBytes + 1))
+        take.tapped()
+        answer()
+        XCTAssertEqual(typed.count, 1)
+        XCTAssertEqual(said, ["内容太长，键盘不读，请用系统的粘贴"])
     }
 
     func testAPasteWaitingForAFieldThatIsGoneIsDropped() {

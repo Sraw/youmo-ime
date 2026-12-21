@@ -256,6 +256,7 @@ final class KeyboardViewController: UIInputViewController {
         panels.warned()
         Typing.shared.warned()
         keys.memoryShort()
+        petMemoryLow()
     }
 
     override func viewWillAppear(_ animated: Bool) {
@@ -312,6 +313,7 @@ final class KeyboardViewController: UIInputViewController {
         #endif
         keys.leaves()
         pet?.shown(false)
+        Typing.shared.logPanics()
         panels.close(leaving: true)
         panels.closeQuickList()
     }
@@ -420,8 +422,15 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     func tell(started: Bool) {
-        guard learning, let before = proxy.documentContextBeforeInput else { return }
-        Typing.shared.tell(before: before, started: started)
+        guard let before = proxy.documentContextBeforeInput else { return }
+        tell(before, started: started)
+    }
+
+    /// Told where nothing is learned too (no 完全访问, a username's field), so ranking and quotes follow the text, as on
+    /// Android and HarmonyOS; a password's is not read.
+    func tell(_ before: String, started: Bool) {
+        guard !traits.password else { return }
+        Typing.shared.tell(before: before, started: started, learning: learning)
     }
 
     /// English's Shift as the text before the cursor wants it.
@@ -451,9 +460,9 @@ final class KeyboardViewController: UIInputViewController {
         // the engine may open at a key, after the field's first build
         keys.punctuation = typing.punctuation()
         // not in an address's field, as Android's
-        keys.touches.glides = learning && typing.glides && traits.kind == "text"
+        keys.touches.glides = typing.glides && traits.kind == "text" && !traits.password
         keys.touches.filters = typing.filters
-        keys.touches.tones = { [unowned self] in panels.tonesShown && Typing.shared.tones }
+        keys.touches.tones = { [weak self] in self.map { $0.panels.tonesShown && Typing.shared.tones } ?? false }
         let t = traits
         keys.letterKeys = UserLayouts.shared.letterBoard(im: typing.im, password: t.password)
         let options = EngineOptions.set(["EnglishSuggest"], in: Shared.settings)

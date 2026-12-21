@@ -141,7 +141,7 @@ extension KeyboardViewController: GestureField {
 
     func tell(before: String?) {
         guard let before else { return tell(started: false) }
-        if learning { Typing.shared.tell(before: before, started: false) }
+        tell(before, started: false)
     }
 
     func reset() { apply(Typing.shared.reset(), key: nil) }

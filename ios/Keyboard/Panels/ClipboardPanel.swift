@@ -177,7 +177,12 @@ final class ClipboardPanel: UIView {
 
     /// The copy just made is wanted under the finger.
     private func copied() {
-        guard search == nil, split == nil, sheet == nil else { return load() }
+        guard search == nil, split == nil, sheet == nil else {
+            load()
+            // the cards shown are the list's: a tap after the sheet is on the one it shows
+            list?.reloadData()
+            return
+        }
         choose(favorites: false)
     }
 
@@ -729,6 +734,7 @@ extension ClipboardPanel: UICollectionViewDataSource, UICollectionViewDelegate, 
             let i = UInt32(at.item)
             pick(picked.contains(i) ? picked.filter { $0 != i } : picked + [i])
         } else {
+            guard (search == nil ? cards.indices : hits.indices).contains(at.item) else { return }
             paste(search == nil ? cards[at.item].id : hits[at.item].id)
         }
     }

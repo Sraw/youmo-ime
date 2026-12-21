@@ -121,6 +121,24 @@ class HarnessCase: XCTestCase {
         }
     }
 
+    func at(_ key: String) -> CGPoint {
+        let f = app.buttons["key-" + key].frame
+        return CGPoint(x: f.midX, y: f.midY)
+    }
+
+    func glideLine(_ word: String) -> KeyboardHarness.TimedFinger {
+        var line: KeyboardHarness.TimedFinger = []
+        let keys = word.map { at(String($0)) }
+        for (p, q) in zip(keys, keys.dropFirst()) {
+            for i in 0..<12 {
+                let s = CGFloat(i) / 12
+                line.append((p.x + (q.x - p.x) * s, p.y + (q.y - p.y) * s, Double(line.count) * 0.016))
+            }
+        }
+        line.append((keys[keys.count - 1].x, keys[keys.count - 1].y, Double(line.count) * 0.016))
+        return line
+    }
+
     func type(_ letters: String) {
         for c in letters { app.buttons["key-\(c)"].tap() }
     }

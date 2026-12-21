@@ -54,19 +54,26 @@ enum PasteMarks {
         set { set("clipboard.trying", newValue) }
     }
 
-    // when the phone started, by a clock the user may set
-    private static var started: Int {
-        var at = timeval(), size = MemoryLayout<timeval>.size
-        return sysctlbyname("kern.boottime", &at, &size, nil, 0) == 0 ? at.tv_sec : 0
+    // this boot of the phone: no clock in it, which the user may set and kern.boottime follows
+    static var session: String {
+        var size = 0
+        if sysctlbyname("kern.bootsessionuuid", nil, &size, nil, 0) == 0, size > 1 {
+            var at = [CChar](repeating: 0, count: size)
+            if sysctlbyname("kern.bootsessionuuid", &at, &size, nil, 0) == 0 { return String(cString: at) }
+        }
+        // not given: when the phone started, by the clock
+        var at = timeval(), size2 = MemoryLayout<timeval>.size
+        return sysctlbyname("kern.boottime", &at, &size2, nil, 0) == 0 ? "boot \(at.tv_sec)" : ""
     }
 
     private static func get(_ key: String) -> Int? {
-        guard let mark = Shared.settings?.array(forKey: key) as? [Int], mark.count == 2, abs(mark[1] - started) < 60 else { return nil }
-        return mark[0]
+        guard let mark = Shared.settings?.array(forKey: key), mark.count == 2, let count = mark[0] as? Int,
+              let at = mark[1] as? String, at == session, !at.isEmpty else { return nil }
+        return count
     }
 
     private static func set(_ key: String, _ count: Int?) {
-        Shared.settings?.set(count.map { [$0, started] }, forKey: key)
+        Shared.settings?.set(count.map { [$0, session] as [Any] }, forKey: key)
     }
 }
 

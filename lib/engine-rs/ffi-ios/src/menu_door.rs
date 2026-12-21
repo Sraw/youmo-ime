@@ -52,7 +52,7 @@ impl Keyboard {
 
     /// Another number each time the candidates are told anew: an open menu goes then, the expanded ones are read again.
     pub fn lists(&self) -> u64 {
-        self.typist().lists()
+        crate::panics::calm(|| 0, || self.typist().lists())
     }
 
     pub fn undo_act(&self, token: i64) -> Result<HeldDone, TypingError> {
