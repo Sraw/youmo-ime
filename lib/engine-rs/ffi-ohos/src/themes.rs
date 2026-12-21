@@ -2,7 +2,7 @@
 //! taskpool's: N-API calls a function on no other). Failures are thrown in the user's words.
 
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::{Function, Uint8Array};
+use napi_ohos::bindgen_prelude::{FnArgs, Function, Uint8Array};
 use napi_ohos::{Error, Result, Status};
 use std::collections::BTreeMap;
 use std::path::Path;
@@ -97,7 +97,7 @@ pub struct ThemeCodec<'a> {
     pub image_size: Function<'a, String, Option<ThemeImageSize>>,
     pub font_reads: Function<'a, String, bool>,
     /// The image's bytes, and the most pixels it may have.
-    pub pixels: Function<'a, (Uint8Array, f64), Option<ThemePixels>>,
+    pub pixels: Function<'a, FnArgs<(Uint8Array, f64)>, Option<ThemePixels>>,
 }
 
 struct Codec<'a>(ThemeCodec<'a>);
@@ -113,7 +113,7 @@ impl t::Codec for Codec<'_> {
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
-        let p = self.0.pixels.call((bytes.to_vec().into(), most as f64)).ok()??;
+        let p = self.0.pixels.call((Uint8Array::from(bytes.to_vec()), most as f64).into()).ok()??;
         let argb = p.pixels.as_ref().as_chunks::<4>().0.iter().map(|&[b, g, r, a]| {
             let plain = |c: u8| match a {
                 0 => 0,
