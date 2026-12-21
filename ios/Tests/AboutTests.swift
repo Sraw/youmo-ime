@@ -12,8 +12,19 @@ final class AboutTests: XCTestCase {
         XCTAssertEqual(AboutView.filingSite.absoluteString, "https://beian.miit.gov.cn/")
     }
 
-    func testTheBuildCarriesBothKeys() {
-        for key in ["YoumoICPNumber", "YoumoPrivacyPolicyURL"] {
+    // @Uat("ST-407")
+    func testTheSourceIsTheTagsOfThisBuild() {
+        let tagged = AboutView.source("ios-v0.8.0-712.0")
+        XCTAssertEqual(tagged.summary, "LGPL-2.1-or-later，这一版的标签 ios-v0.8.0-712.0")
+        XCTAssertEqual(tagged.url.absoluteString, "https://github.com/Sraw/youmo-ime/tree/ios-v0.8.0-712.0")
+        for none in [nil, ""] {
+            XCTAssertEqual(AboutView.source(none).summary, "LGPL-2.1-or-later")
+            XCTAssertEqual(AboutView.source(none).url.absoluteString, "https://github.com/Sraw/youmo-ime")
+        }
+    }
+
+    func testTheBuildCarriesTheKeys() {
+        for key in ["YoumoICPNumber", "YoumoPrivacyPolicyURL", "YoumoSourceTag"] {
             XCTAssertNotNil(Bundle.main.object(forInfoDictionaryKey: key) as? String, "project.yml's \(key)")
         }
     }

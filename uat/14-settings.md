@@ -1655,6 +1655,12 @@
 - **预期**：没填备案号时，「反馈问题」下面什么都没有。填了时最下面居中一行小字「ICP备案号：京ICP备12345678号-1A」，点它离开 App，Safari 打开 https://beian.miit.gov.cn/ 。键盘里没有这一行，也没有任何能打开网页的地方。
 - **iOS**：`ios/tools/sim-test.sh` 的 testAboutFilingNumber；有没有、写法由单测 AboutTests 断言。
 
+### ST-407 [P2] iOS：关于页的源代码指向这一版的标签
+- **前提**：App Store 的包（`ios/tools/release.sh sign` 出的，提交上有标签 `ios-v<版本>-<构建号>`，已推到 GitHub）。
+- **操作**：**关于**，看「源代码」一行，点它。
+- **预期**：写着「LGPL-2.1-or-later，这一版的标签 ios-v…」，版本和构建号同最上面的版本号；Safari 打开 GitHub 上那个标签的源代码。没有标签的测试包只写「LGPL-2.1-or-later」，打开仓库首页。
+- **iOS**：单测 AboutTests 的 testTheSourceIsTheTagsOfThisBuild；包里的标签对不对由 `ios/tools/release-check.py` 看，推没推由 `release.sh upload` 看；打开网页发版时手工看。
+
 ### ST-406 [P1] 鸿蒙、iOS：加密的搜狗皮肤导入不了，说清楚
 - **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。
 - **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。

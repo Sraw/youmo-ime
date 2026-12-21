@@ -191,6 +191,9 @@ def check_app(app, version, build, test_pack=False, signed=False):
     keyboard = app / "PlugIns" / "YoumoKeyboard.appex"
     for b in (app, keyboard):
         bundle(b, version, build, signed)
+    if signed:
+        tag = plist(app / "Info.plist").get("YoumoSourceTag")
+        need(tag == f"ios-v{version}-{build}", f"the source it names is {tag!r}, not ios-v{version}-{build}")
     icons = plist(app / "Info.plist").get("CFBundleIcons", {}).get("CFBundlePrimaryIcon", {})
     need(icons.get("CFBundleIconName") == "AppIcon" and (app / "Assets.car").is_file(), "no app icon")
     packs = list(app.rglob("*.youmopack"))
@@ -201,10 +204,10 @@ def check_app(app, version, build, test_pack=False, signed=False):
     for f in app.rglob("*"):
         if f.is_file() and f != pack and b"/Users/" in f.read_bytes():
             need(False, f"{f.relative_to(app)}: a path of this Mac")
+    need(not any(app.rglob("clearurls*")), "ClearURLs' rules, which are not to be on iOS")
     others = [p.name for p in app.rglob("*.xctest")] + [p.name for p in app.glob("Frameworks/*")]
     need(not others, f"not the app's: {others}")
     print(f"app {size(app) / 1e6:.1f} MB, of it the keyboard {size(keyboard) / 1e6 if keyboard.is_dir() else 0:.1f} MB")
-    need(not any(app.rglob("clearurls*")), "ClearURLs' rules, which are not to be on iOS")
 
 
 def main(args):

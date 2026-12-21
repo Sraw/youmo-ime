@@ -129,5 +129,7 @@
 	<string></string>
 	<key>YoumoPrivacyPolicyURL</key>
 	<string></string>
+	<key>YoumoSourceTag</key>
+	<string>$(YOUMO_SOURCE_TAG)</string>
 </dict>
 </plist>

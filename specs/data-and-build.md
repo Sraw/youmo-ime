@@ -253,11 +253,14 @@ they stay: a pack carries no code.
   keyboard targets: xcodegen's preset sets "1,2" per target, over the project's), version, icon, both privacy manifests against the symbols used and
   with Apple's reasons, one pack, whole, of packs.properties' version and signed with the release key, no test code, no network
   symbol, no path of the machine, sizes); on the exported .ipa too, with its entitlements. `sign` and `upload` take the team and
-  the API key from a file the user names, both private to their owner; `sign` wants a tagged HEAD or `VERSION`, `upload` only
-  the .ipa `sign` got through Apple's validation at this commit. The version is Versions.kt's, which a tag has to agree with
+  the API key from a file the user names, both private to their owner; `sign` wants HEAD tagged
+  `ios-v<x.y.z>-<build>`, `upload` only the .ipa `sign` got through Apple's validation at this commit, its tag on origin. The version is Versions.kt's, which a tag has to agree with
   (`ios/tools/version.sh`), the build number its version code and `BUILD`. `ios/tools/test_release.py` holds each check to a bad sample.
   The app's Info.plist carries `YoumoICPNumber` (关于's 「ICP备案号：…」, linking beian.miit.gov.cn, shown once set) and
-  `YoumoPrivacyPolicyURL` (关于's 隐私政策 when an https address, else PRIVACY.md), both empty in the repository.
+  `YoumoPrivacyPolicyURL` (关于's 隐私政策 when an https address, else PRIVACY.md), both empty in the repository; `YoumoSourceTag`, that tag,
+  is where 关于's 源代码 leads (the LGPL's source of this very build). `ios/EULA.txt` is the App Store's custom licence agreement
+  (App Store Connect takes plain text): Apple's minimum terms, and the LGPL parts under the LGPL alone; its 【…】 are filled in there, not here.
+  ClearURLs' rules (LGPL-3.0) are not in the package, so `clipboard_clear_urls` is no setting of iOS's.
 - **Import** (`youmo-pack`'s `Shelf` in Rust, the app's through engine-binding's `RustPackShelf`; a directory entry holding bytes is refused (BadFile), a file the manifest does not list is refused unnamed (`?`, shown as `pack_unlisted_file`), and a pack mapped in place (iOS, HarmonyOS) whose local headers disagree with its central directory, whose entries overlap or repeat a name, or whose data runs into the directory does not open; where the engine library does not load, `PackStore` holds `UnloadedShelf` (`PackStore.unloaded`): every pack, voice too, reads as missing and an import is refused as `engine_unavailable_here`, and the keyboard shows the engine's failure, not the import gate; `PackStore`/`PackImports` in the app; iOS's import reads a pack through with `checkPack` before renaming it into place, refusing one not a text pack, too big for the free space or older than the installed one before anything is written, and its keyboard checks the installed pack's signature again at every open; only the iOS simulator's library, built with the `test-key` feature, trusts the committed test key, so a pack signed with it (`:app:packs` without the release key) is refused on an iPhone, debug builds included; unlike Android, which asks, iOS refuses a pack older than the installed one, having no dialog for it yet): the manifest's signature is
   checked first, then each file is copied into a new generation directory while its size and SHA-256 are
   checked, after a free-space check against the manifest's sizes; only when all are right is the

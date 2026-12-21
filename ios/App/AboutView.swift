@@ -30,6 +30,13 @@ struct AboutView: View {
         return URL(string: repository + "/blob/HEAD/PRIVACY.md")!
     }
 
+    /// The source this build was made from: [tag]'s (Info.plist's YoumoSourceTag), the repository where it has none.
+    static func source(_ tag: String?) -> (summary: String, url: URL) {
+        let licence = "LGPL-2.1-or-later"
+        guard let tag, !tag.isEmpty else { return (licence, URL(string: repository)!) }
+        return ("\(licence)，这一版的标签 \(tag)", URL(string: "\(repository)/tree/\(tag)")!)
+    }
+
     static var version: String {
         let info = { Bundle.main.object(forInfoDictionaryKey: $0) as? String ?? "" }
         return "\(info("CFBundleShortVersionString"))（\(info("CFBundleVersion"))）"
@@ -58,7 +65,8 @@ struct AboutView: View {
                      Self.privacyPolicy(Bundle.main.object(forInfoDictionaryKey: "YoumoPrivacyPolicyURL") as? String), id: "privacyPolicy")
                 NavigationLink { LicensesView() } label: { SettingLabel(title: "开源软件许可", summary: "用到的库、词典和模型") }
                     .accessibilityIdentifier("licenses")
-                link("源代码", "LGPL-2.1-or-later", "", id: "about-source")
+                let source = Self.source(Bundle.main.object(forInfoDictionaryKey: "YoumoSourceTag") as? String)
+                link("源代码", source.summary, source.url, id: "about-source")
             } footer: {
                 Text("有箭头的用浏览器打开。")
             }

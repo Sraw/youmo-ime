@@ -146,6 +146,15 @@ class AppTest(Case):
             found = any("not the iPhone alone" in m for m in self.misses(rc.bundle, app, "1.0.0", "1.0", False))
             self.assertEqual(found, missed, family)
 
+    def test_a_signed_app_names_its_source(self):
+        import plistlib
+        app = self.dir / "Youmo.app"
+        app.mkdir()
+        for tag, missed in ((None, True), ("", True), ("ios-v1.0.0-1.1", True), ("ios-v1.0.0-1.0", False)):
+            (app / "Info.plist").write_bytes(plistlib.dumps({} if tag is None else {"YoumoSourceTag": tag}))
+            found = any("the source it names" in m for m in self.misses(rc.check_app, app, "1.0.0", "1.0", False, True))
+            self.assertEqual(found, missed, tag)
+
     def test_the_hooks_are_types_of_the_app(self):
         source = "".join(p.read_text() for d in ["App", "Keyboard"] for p in (TOOLS.parent / d).glob("*.swift"))
         for name in [h.decode() for names in rc.HOOKS.values() for h in names]:
@@ -237,9 +246,17 @@ class ScriptTest(Case):
         self.git("tag", "v1.2.4")
         self.assertStops("built at v1.2.4 with 1.2.3", version)
 
-    def test_sign_says_which_version(self):
-        self.assertStops("HEAD has no version tag: this would be 1.2.3 (10115.0)", f"ios/tools/release.sh sign {self.config}")
-        self.assertStops("HEAD has no version tag", f"ios/tools/release.sh sign {self.config}", VERSION="1.2.4")
+    def test_sign_wants_the_sources_tag(self):
+        tag = '. ios/tools/version.sh; echo "[$YOUMO_SOURCE_TAG]"'
+        sign = f"ios/tools/release.sh sign {self.config}"
+        self.git("tag", "v1.2.3")
+        self.assertEqual(self.sh(tag), (0, "[]\n"))
+        self.assertStops("HEAD is not tagged ios-v1.2.3-10115.0: this would be 1.2.3 (10115.0)", sign)
+        self.git("tag", "ios-v1.2.3-10115.0")
+        self.assertEqual(self.sh(tag), (0, "[ios-v1.2.3-10115.0]\n"))
+        self.assertStops("HEAD is not tagged ios-v1.2.3-10115.1", sign, BUILD="1")
+        self.commit()
+        self.assertStops("HEAD is not tagged ios-v1.2.3-10115.0", sign)
 
     def test_key_files_open_to_others(self):
         upload = f"ios/tools/release.sh upload {self.config}"
@@ -267,6 +284,12 @@ class ScriptTest(Case):
         self.assertStops("not the .ipa signed at this commit", upload)
         self.git("reset", "-q", "--soft", "HEAD~1")
         self.assertStops("a test pack is never shipped", upload, TEST_PACK="1")
+        origin, tag = self.dir / "origin.git", "ios-v1.2.3-10115.0"
+        subprocess.run(["git", "init", "-q", "--bare", str(origin)], check=True)
+        self.git("remote", "add", "origin", str(origin))
+        self.git("tag", "-a", tag, "-m", "x")
+        self.assertStops(f"{tag} is not on origin", upload)
+        self.git("push", "-q", "origin", tag)
         self.assertEqual(self.sh(upload)[0], 0)
         self.assertIn("altool --upload-package", (self.dir / "asked").read_text())
 

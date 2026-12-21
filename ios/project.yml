@@ -13,6 +13,7 @@ settings:
     # tools/version.sh's, from Versions.kt or the tag
     MARKETING_VERSION: "${YOUMO_VERSION}"
     CURRENT_PROJECT_VERSION: "${YOUMO_BUILD}"
+    YOUMO_SOURCE_TAG: "${YOUMO_SOURCE_TAG}"
     # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
@@ -143,6 +144,8 @@ targets:
         # hosted where the developer's name and mail are filled in)
         YoumoICPNumber: ""
         YoumoPrivacyPolicyURL: ""
+        # the tag 关于's 源代码 leads to, empty for a build of no such tag
+        YoumoSourceTag: $(YOUMO_SOURCE_TAG)
         # for an iPad build (TARGETED_DEVICE_FAMILY "1,2"), portrait alone there too: without it App Store validation
         # wants all four orientations (multitasking). An iPhone-only build has it unused
         UIRequiresFullScreen: true
