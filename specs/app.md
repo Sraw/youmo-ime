@@ -1310,7 +1310,7 @@ drag once the column has moved), one on a key types, a column's finger never gli
 `ListPopupWindow` anchored on the item as the candidate menu's, drawn as a system menu (icons and names; 移到最前 / 编辑这一列… / 删除「x」 named as the column shows it,
 each a TalkBack action too): the finger's moves and lift after it do nothing, an item is run by a tap, the item stays
 `activated` (the pressed colour) while it is open. Back only closes it (the keyboard stays), a tap elsewhere on the
-keyboard only closes it (types nothing), a tap on the app closes it and reaches the app too (`ScrollColumnMenuTest.theMenuClosesWhen`). ime-core's `ScrollListMenu` decides: the first has no 移到最前, an only
+keyboard only closes it (types nothing), a tap on the app closes it and reaches the app too (`ScrollColumnMenuTest.theMenuClosesWhen`). The board crate's `scroll_list_menu.rs` decides (ime-core's `ScrollListMenu` its values): the first has no 移到最前, an only
 item no delete, all three faded for a newer `scroll_lists` or before the first unlock; a pick checks the column still shows
 that category with the item at that index, else does nothing. Delete and 移到最前 are written back through
 `ScrollListStore` and said on the notice bar with an undo (`ScrollListMenu.Undo`: the items before, put back only while the
@@ -2006,12 +2006,13 @@ Rules for settings, all decided:
 
 1. Decide the default first; the setting exists only if a user will want both values.
 2. App-side behaviour: add it to the right `AppPrefs` category (title and summary in strings);
-   pass its value into the ime-core class that decides, never read `AppPrefs` from ime-core.
+   pass its value to the Rust that decides (`lib/engine-rs/board`), never read `AppPrefs` from ime-core. iOS and HarmonyOS
+   have the same setting (the shared schema, `lib/engine-rs/settings`).
 3. Engine behaviour: add an option to `EngineOptions`, a field of `EngineSettings` it fills in `toSettings`, show it
    with an `Item` in `InputMethodSettings`; `nearest` maps old or odd stored values to a shown one.
 4. Strings: `values/strings.xml` (English) and `values-zh-rCN`, `values-zh-rTW` at least; the other
    locales fall back to English. Write the summary as what the user gets, not how it works.
-5. Test the decision in ime-core. A new page is a line in `SettingsPages`; a row or control on a page drawn by
+5. Test the decision beside it. A new page is a line in `SettingsPages`; a row or control on a page drawn by
    hand is named in that page's `searchEntries` (`SettingsPagesTest` fails until it is). Words a user may
    search it by that are not in its title go in `SearchKeywords` (and the three `search_keywords.xml`).
 6. Describe it in `docs/settings.md`.
