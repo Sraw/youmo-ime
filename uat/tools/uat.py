@@ -1889,6 +1889,7 @@ IOS_BASES = {b: ["-pinyinKeyboard", keyboard, "-inputMethods", methods, "-engine
     ("B0", "Full", "engine-pinyin,keyboard-us"), ("B0-九键", "NineKeys", "engine-pinyin,keyboard-us"),
     ("B0-英文", "Full", "keyboard-us,engine-pinyin"), ("B0-五笔", "Full", "engine-wubi,engine-pinyin,keyboard-us"),
     ("B0-双拼", "Full", "engine-shuangpin,engine-pinyin,keyboard-us"),
+    ("B0-小鹤双拼", "Full", "engine-shuangpin,engine-pinyin,keyboard-us"),
     ("B0-笔画", "Full", "engine-stroke,engine-pinyin,keyboard-us"))}
 IOS_BUNDLE = "io.github.sraw.youmo"
 
@@ -2088,7 +2089,8 @@ HARMONY_KEYS = {" ": "space", ",": "comma", ".": "period", "bksp": "backspace"}
 HARMONY_KEY_ALTS = {"period": "dot", "@": "at"}
 # the baselines the HarmonyOS keyboard has: the input method added after 拼音 and 英文, and how many presses of 🌐 reach
 # the one typed with; a page's field by its id in the app
-HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-shuangpin", 2), "B0-五笔": ("engine-wubi", 2),
+HARMONY_BASES = {"B0": (None, 0), "B0-英文": (None, 1), "B0-双拼": ("engine-shuangpin", 2), "B0-小鹤双拼": ("engine-shuangpin", 2),
+                 "B0-五笔": ("engine-wubi", 2),
                  "B0-仓颉": ("engine-cangjie", 2), "B0-自然码": ("engine-ziranma", 2), "B0-二笔": ("engine-erbi", 2),
                  "B0-五笔拼音": ("engine-wubipinyin", 2), "B0-笔画": ("engine-stroke", 2)}
 # baselines that are B0 with 拼音's 键盘 chosen on the settings page
@@ -3289,7 +3291,7 @@ def ensure_ime(d):
 # baselines "B0-<x>": B0, then this input method added and switched to by the globe key; the third is 双拼's 键盘
 IM_BASES = {"B0-五笔": ("五笔", "五笔", None),
             "B0-二笔": ("二笔", "二笔", None), "B0-仓颉": ("仓颉", "仓颉", None),
-            "B0-双拼": ("双拼", "双拼", None),
+            "B0-双拼": ("双拼", "双拼", None), "B0-小鹤双拼": ("双拼", "双拼", None),
             "B0-自然码": ("自然码", "自然码", None), "B0-五笔拼音": ("五笔拼音", "五笔拼音", None),
             "B0-笔画": ("笔画", "笔画", None),
             "B0-英文": (None, "英文", None),
@@ -3469,7 +3471,7 @@ def reset(d, base, page):
         if name:
             add_im(d, name)
             if name == "双拼":
-                shuangpin_scheme(d, keyboard)
+                shuangpin_scheme(d, keyboard, "小鹤" if base == "B0-小鹤双拼" else "自然码")
             d.open_page(page)
         d.switch_im(label)
     elif base in PINYIN_KEYBOARDS:
@@ -3687,11 +3689,11 @@ def shuangpin_keyboard(d, option):
     choose(d, "键盘", option)
 
 
-def shuangpin_scheme(d, keyboard=None):
-    """输入法 → 双拼's 方案 set to 自然码, as the 双拼 baselines have it (a new install's is 小鹤), and its
+def shuangpin_scheme(d, keyboard=None, scheme="自然码"):
+    """输入法 → 双拼's 方案 set to 自然码, as most 双拼 baselines have it (a new install's is 小鹤), and its
     键盘 to keyboard if given; stays on the page"""
     gear(d, "双拼")
-    choose(d, "双拼方案", "自然码")
+    choose(d, "双拼方案", scheme)
     if keyboard:
         choose(d, "键盘", keyboard)
 

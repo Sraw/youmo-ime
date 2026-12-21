@@ -253,7 +253,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄一台自己的模拟器，再
 `uat.py run --platform ios --sim <名字> [--pack <文字包>]`（不写 `--pack` 就用 `app/build/packs/` 里最新的；不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
-（B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
+（B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-小鹤双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
 
 鸿蒙上跑：`UAT=1 harmony/tools/build-hap.sh`、`hdc install -r` 装好，再 `uat.py run --platform harmony [--hdc <serial>]`。
 HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用 `hdc` 叫 App 清掉学到的词和设置，别的包不认这条命令，用例记"阻塞"；这种包不要给人用。App 里没有能用的文字包时（第一条用例，或上一条删了它），驱动把 `HARMONY_TEXT_PACK`（默认 `app/build/packs/` 里最新的）放进「下载」，点「导入文字包」选它。

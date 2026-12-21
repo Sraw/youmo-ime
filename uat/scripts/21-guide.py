@@ -338,10 +338,9 @@ def gd13(d):
     d.goto("版本介绍")
     # the 0.7.0 pages a user of any keyboard can see, the two 拆字 stand-ins included
     want = ["长句联想", "增强语音包和语音写法", "双拼也能拆字", "九键、14 键、18 键也能拆字"]
-    if newest() == "0.7.0":
-        s = on(d, newest())
-        check(s.find(text="、".join(want)), f"版本介绍里 0.7.0 一行没写这四页：{s.texts()[:10]}")
-    d.tap_text(newest(), after=1.5)
+    s = on(d, "0.7.0")
+    check(s.find(text="、".join(want)), f"版本介绍里 0.7.0 一行没写这四页：{s.texts()[:10]}")
+    d.tap_text("0.7.0", after=1.5)
     s = on(d, "长句联想")
     check(not s.find(text="以后不再显示"), "关于里打开的介绍有「以后不再显示」")
     d.step("一页页翻完")
@@ -352,10 +351,10 @@ def gd13(d):
             break
         button(d, "下一步")
         s = d.screen()
-    check(newest() != "0.7.0" or titles == want, f"关于里 0.7.0 的页是 {titles}")
+    check(titles == want, f"关于里 0.7.0 的页是 {titles}")
     button(d, "完成", after=1.5)
     s = d.screen()
-    check(s.find(text=newest()), f"点完成后不是版本介绍：{s.texts()[:8]}")
+    check(s.find(text="0.7.0"), f"点完成后不是版本介绍：{s.texts()[:8]}")
     return f"关于里的页 {titles}"
 
 
