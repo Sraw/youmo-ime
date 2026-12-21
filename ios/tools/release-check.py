@@ -204,6 +204,7 @@ def check_app(app, version, build, test_pack=False, signed=False):
     others = [p.name for p in app.rglob("*.xctest")] + [p.name for p in app.glob("Frameworks/*")]
     need(not others, f"not the app's: {others}")
     print(f"app {size(app) / 1e6:.1f} MB, of it the keyboard {size(keyboard) / 1e6 if keyboard.is_dir() else 0:.1f} MB")
+    need(not any(app.rglob("clearurls*")), "ClearURLs' rules, which are not to be on iOS")
 
 
 def main(args):

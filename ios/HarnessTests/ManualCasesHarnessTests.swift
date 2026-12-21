@@ -137,15 +137,15 @@ final class ManualCasesHarnessTests: HarnessCase {
         until("the plain text") { self.fieldText() == "原来的字" }
     }
 
-    /// A copied link is kept in 最近 without its tracking parameter; the system's pasteboard keeps it whole.
+    /// A copied link is kept in 最近 as it was copied: iOS has no rules to clean it by (their licence, docs/platforms.md).
     // @Uat("TB-13")
-    func testACopiedLinkIsKeptWithoutItsTrackingParameters() throws {
+    func testACopiedLinkIsKeptAsItIs() throws {
         try launch(["-testPanels", "YES", "-fillClips", "0"])
         let link = "https://example.com/a?id=1&utm_source=x"
         UIPasteboard.general.string = link
         openPanel("clipboard")
         XCTAssertTrue(any("clip-0").waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertEqual(any("clip-0").label, "https://example.com/a?id=1")
+        XCTAssertEqual(any("clip-0").label, link)
         XCTAssertEqual(UIPasteboard.general.string, link)
     }
 

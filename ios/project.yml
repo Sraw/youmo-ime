@@ -37,9 +37,6 @@ targetTemplates:
         type: folder
         buildPhase: resources
       # the scene's layouts and app icons, from where Android and the theme maker take them
-      # ClearURLs' rules, Android's raw resource, for links copied into 最近
-      - path: ../app/src/main/res/raw/clearurls_rules.json
-        buildPhase: resources
       - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
         buildPhase: resources
         group: Scene

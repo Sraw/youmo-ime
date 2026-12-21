@@ -16,8 +16,8 @@ APPS = {
     "ios": ("youmo-engine-ios", "aarch64-apple-ios", []),
     "ohos": ("youmo-engine-ohos", "aarch64-unknown-linux-ohos", [REPO / "harmony/ink/licenses", REPO / "harmony/voice/licenses"]),
 }
-# the rules the clipboards of Android and iOS have
-NOT_ON = {"ohos": {"ClearURLs-Rules"}}
+# the rules the clipboards of Android and HarmonyOS have
+NOT_ON = {"ios": {"ClearURLs-Rules"}}
 
 
 def read(path):

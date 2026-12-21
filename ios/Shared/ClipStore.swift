@@ -5,15 +5,6 @@ import UIKit
 struct ClipSettings: Equatable {
     static let onKey = "clipboard_enable", limitKey = "clipboard_limit", usedFirstKey = "clipboard_move_used_first"
     static let returnsKey = "clipboard_return_after_paste", pageKey = "clipboard_page"
-    static let clearUrlsKey = "clipboard_clear_urls"
-
-    /// A copy as 最近 keeps it: a link without its tracking parameters where the setting is on (Android's ClearURLs);
-    /// the pasteboard is left as it is.
-    static func kept(_ text: String) -> String {
-        guard Shared.settings?.object(forKey: clearUrlsKey) as? Bool ?? true,
-              let rules = Shared.resources.path(forResource: "clearurls_rules", ofType: "json") else { return text }
-        return clearUrls(text: text, rules: rules)
-    }
     /// 无上限.
     static let unlimited = Int(Int32.max)
 

@@ -89,9 +89,9 @@
 ### TB-13 [P1] 复制的链接去掉跟踪参数
 - **前提**：B0，点「链接」框（预先填好 `https://example.com/a?id=1&utm_source=x`），用文本编辑面板的 **全选**、**复制** 复制它。
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
-- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。
+- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上面板里也是原样（iPhone 版不带 ClearURLs 规则）。
 - **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；设备上不跑。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptWithoutItsTrackingParameters（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 去掉了 utm_source，粘贴板仍是原样；iOS 的文本编辑面板没有全选）；`ffi-ios` 的 `clear_urls_door` 单测。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptAsItIs（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 和粘贴板都是原样，带 utm_source；iOS 的文本编辑面板没有全选）；包里没有规则由 `ios/tools/release-check.py` 看；安卓、鸿蒙备份里的这项设置在 iPhone 上跳过由 `youmo-backup` 的 `what_this_phone_has_no_setting_for_is_left` 断言。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
 - **前提**：B0-设置，**剪贴板与表情 → 记录剪贴板历史** 关掉。

@@ -130,6 +130,12 @@ class AppTest(Case):
         (self.dir / "Youmo.app").mkdir()
         self.assertMiss("no Info.plist in Youmo.app", rc.check_app, self.dir / "Youmo.app", "1.0.0", "1.0")
 
+    def test_the_link_rules_are_a_miss(self):
+        keyboard = self.dir / "Youmo.app/PlugIns/YoumoKeyboard.appex"
+        keyboard.mkdir(parents=True)
+        (keyboard / "clearurls_rules.json").write_text("{}")
+        self.assertMiss("ClearURLs' rules", rc.check_app, self.dir / "Youmo.app", "1.0.0", "1.0")
+
     def test_the_iphone_alone(self):
         import plistlib
         app = self.dir / "Youmo.app"
