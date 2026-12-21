@@ -61,6 +61,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 剪贴板搜索出来的条目能长按了：和列表里一样的菜单（收藏、切词、编辑、存为快速输入、分享、删除；已经收藏的是取消收藏），做完还在搜索里，结果跟着更新，也能撤销。以前长按什么都不出现。安卓、鸿蒙、iPhone 都一样（iPhone 的键盘里没有分享，编辑和存为快速输入只提示到 App 里做，搜索还开着）。
 - 有些应用每打一个字就重新开始一次输入，这时手指还按着的键会丢字，两个拇指打得快时也会；现在照常打出来。在键上手写，写到一半的字也不再丢掉已写的笔画，也不会先把认了一半的字打出来。安卓。
 - iPhone：双拼九键、英文九键左边那一列是空的，现在和拼音九键一样有标点，打双拼时列出音节；邮箱、网址框里栏上的后缀在边上会发虚；小屏手机上 **⋯** 面板的 **关闭** 在屏幕外面、点不到；剪贴板、文本编辑、快速输入打开时，旁白还会读到下面的字母键；**工具栏按钮** 页开着时在键盘上固定的按钮，回到这一页再改别的就被改回去；在 App 里打字时从系统键盘换到幽默输入法，输入框会被挡住。
+- iPhone：没开 **允许完全访问** 时、在用户名框里，滑行输入用不了，候选也不看前文，现在都行；候选栏放不下的几个候选，点 ⌄ 展开后也找不到，现在接着往下列；从网页复制的内容有时粘贴出来是乱码；很长的内容（几十万字，最多约 1 MB）也能整段粘贴，超过 10 万字的不记进剪贴板；导出备份时手机锁屏，不再导出失败。
 - 安卓 14 及更早：应用藏起了状态栏时，键盘弹出来屏幕顶上多一条浅色的边（0.7.3 才有）；现在没有了。
 - 安卓 12 及更早：横过来再转回竖屏，英文键盘还是分体的，悬浮键盘被切掉一截，打到一半的拼音没了；现在都对。
 - 逐字选字时，选好前几个字以后，后面的字画过的笔画、声调还算数，不用重画。
@@ -69,6 +70,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 长按屏蔽了一个英文词，再点 **撤销**，词其实还被屏蔽着；现在真的放回来。
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
+- 鸿蒙：导入别的输入法的皮肤时图片能读出来了，没加密的搜狗皮肤能导入；加密的导入不了，会说明原因（iPhone 也一样）。
 
 ### Main changes
 
@@ -119,6 +121,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - What a clipboard search finds can be long-pressed: the same menu as in the list (favorite, split, edit, save as quick phrase, share, delete; remove from favorites for one that is there already). The search stays open, its results follow, and undo works. A long press did nothing before. The same on Android, HarmonyOS and iPhone (where the keyboard cannot share, and edit and save as quick phrase only point to the app, the search staying open).
 - Some apps start the input anew after every letter: a key still held at that moment, or one of two fast thumbs, lost its letter; it is typed now. A character half written on the keys keeps its strokes too (Android).
 - iPhone: the left column of the nine-key Shuangpin and English keyboards was empty; it has punctuation as the nine-key Pinyin's, and the syllables while Shuangpin is typed. The suffixes on the bar in email and URL fields blurred at its ends. On small phones the **⋯** panel's **关闭** was off the screen. With the clipboard, text editing or quick input open, VoiceOver still read the letter keys beneath. A button pinned on the keyboard while the **工具栏按钮** page was open went back once something else was changed on the page. Changing from the system's keyboard to this one while typing in the app hid the field behind it.
+- iPhone: without **Allow Full Access**, and in user name fields, glide typing did not work and candidates ignored the text before the cursor; both work now. Candidates the bar had no room for were missing behind ⌄ too; its list goes on from the last one in view. Text copied from a web page could paste as garbage. Very long text (up to about 1 MB) pastes whole, though the clipboard does not keep more than 100,000 characters. A backup being exported no longer fails when the phone locks.
 - HarmonyOS: after a sum, a backspace that left no sum (2+) kept the old result on the bar; it goes now.
 - HarmonyOS: in the dialogs of **按键字符和快捷键**, **换** beside a command stuck out of its card; it is inside now.
 - Android 14 and older: over an app that hides its status bar, the keyboard put a light strip at the top of the screen (new in 0.7.3); it is gone.
@@ -129,6 +132,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **撤销** after blocking an English word left it blocked; it comes back now.
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
+- HarmonyOS: the pictures of other keyboards' skins are read on import, so unencrypted Sogou skins can be imported; encrypted ones cannot, and the app says why (the same on iPhone).
 
 ---
 
