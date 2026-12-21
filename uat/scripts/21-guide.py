@@ -57,7 +57,12 @@ def from_recents(d, after=2.0):
     d.sh("input keyevent KEYCODE_APP_SWITCH")
     time.sleep(1.5)
     w, h = (int(x) for x in d.sh("wm size").strip().splitlines()[-1].split()[-1].split("x"))
-    d.tap((w // 2, h // 2), after)
+    # a loaded machine is slow to bring the cards up, and a tap before them is lost
+    for _ in range(4):
+        d.tap((w // 2, h // 2), after)
+        if f" {PKG}/" in d.sh("dumpsys activity activities | grep -m1 topResumedActivity"):
+            return
+    raise Blocked("最近任务里点中间那张卡，没有回到应用")
 
 
 def radio(s, text):

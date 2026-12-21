@@ -3847,11 +3847,16 @@ def to_downloads(d, s=None):
     description, not a place), or tapped where a wide window lists the roots with no ☰; blocked where
     neither shows"""
     s = s or d.screen()
-    menu = next((n for n in s.nodes if n.desc in ("显示根目录", "Show roots")), None)
-    if menu:
+    # read again at each try: the picker slides in, and ☰ was seen where it no longer is
+    for _ in range(4):
+        menu = next((n for n in s.nodes if n.desc in ("显示根目录", "Show roots")), None)
+        if not menu:
+            break
         d.tap(menu.c, 1.0)
-        d.tap_text("下载", scroll=False, after=2.0)
-        return
+        s = d.screen()
+        if d.visible("下载", s):
+            d.tap_text("下载", scroll=False, after=2.0)
+            return
     root = next((n for n in s.nodes if n.pkg.endswith("documentsui") and n.text in ("下载", "Downloads")), None)
     if not root:
         raise Blocked("文件选择里找不到「显示根目录」（☰），也没有「下载」")
