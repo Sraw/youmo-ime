@@ -4,18 +4,21 @@ import Foundation
 /// text pack says so now, not at the first key), then renamed over the old one. A keyboard still typing on the old
 /// pack keeps reading the file it opened.
 enum PackImport {
-    private static var part: URL? { Shared.pack?.appendingPathExtension("part") }
+    // a pack put in place, or a useless one deleted: never the new one taken for the old
+    private static let placing = NSLock()
+    private static var part: URL? { Shared.importedPack?.appendingPathExtension("part") }
 
     /// What the pack page says of the installed pack: its version and size, or why the keyboard cannot use it.
     static func status() -> String {
         guard let pack = Shared.pack else { return "App Group 不可用" }
         guard FileManager.default.fileExists(atPath: pack.path) else { return "还没有文字包" }
-        return describe(Result { try installedPack(path: pack.path) })
+        let passed = Shared.brokenPack != nil && pack == Shared.bundledPack && imported ? "；导入的打不开，没有用它" : ""
+        return describe(Result { try installedPack(path: pack.path) }, bundled: pack == Shared.bundledPack) + passed
     }
 
-    static func describe(_ installed: Result<PackInfo, Error>) -> String {
+    static func describe(_ installed: Result<PackInfo, Error>, bundled: Bool = false) -> String {
         switch installed {
-        case .success(let p): return "已导入 v\(p.version)（\(p.size / 1_000_000) MB）"
+        case .success(let p): return "\(bundled ? "自带" : "已导入") v\(p.version)（\(p.size / 1_000_000) MB）"
         case .failure(let e): return "文字包不能用（\(said(e))），请重新导入"
         }
     }
@@ -53,12 +56,58 @@ enum PackImport {
         }
     }
 
-    static var installed: Bool { Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
+    /// One was imported, there to be deleted.
+    static var imported: Bool { Shared.importedPack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false }
 
-    /// Takes the pack away; a keyboard that is up is told, lets go of the file it opened and shows the gate. Says why
-    /// it failed, nil when it did not.
+    /// An imported pack the app's own has caught up with, or this app no longer reads, after an update: 300 MB nothing
+    /// reads. Only where the app's own [opens].
+    static func dropSuperseded(opens: (URL) -> Bool = opens) {
+        guard imported, let pack = Shared.importedPack, let bundled = Shared.bundledPack, let own = bundledVersion,
+              superseded(pack, by: own), opens(bundled) else { return }
+        placing.withLock {
+            if superseded(pack, by: own) { try? FileManager.default.removeItem(at: pack) }
+        }
+    }
+
+    /// As the app starts, off the main thread: what is of no use deleted, and an imported pack that does not open passed
+    /// over, as the keyboard did, so that the app says so and reads the app's own.
+    static func look() {
+        dropSuperseded()
+        if let pack = Shared.pack, pack == Shared.importedPack, Shared.bundledPack != nil { _ = gaveWay(pack, Shared.stamp(pack)) }
+    }
+
+    /// An engine did not open with [pack], [opened] its stamp just before, on the user's words: whether it was the pack's
+    /// doing (not the words', nor want of room) and another takes its place, or one was imported since.
+    static func gaveWay(_ pack: URL, _ opened: String?) -> Bool {
+        placing.withLock { (Shared.stamp(pack) != opened || !opens(pack)) && Shared.passOver(pack, opened) }
+    }
+
+    private static func superseded(_ pack: URL, by own: Int32) -> Bool {
+        switch packGate(path: pack.path) {
+        case nil: return ((try? installedPack(path: pack.path))?.version).map { $0 <= own } ?? false
+        case .needsUpdate, .unsigned: return true
+        // a newer app's: for after the next update
+        case .needsNewerApp, .damaged: return false
+        }
+    }
+
+    static func opens(_ pack: URL) -> Bool {
+        guard let probe = try? Keyboard(data: pack.path, userDir: nil, offsetMs: Shared.offsetMs, lockWaitMs: 0) else { return false }
+        _ = try? probe.close(timeoutMs: 1000)
+        return true
+    }
+
+    private static func refuseSuperseded(_ pack: URL) throws {
+        guard let own = bundledVersion, let version = (try? installedPack(path: pack.path))?.version, version <= own else { return }
+        throw TypingError.Failed(message: "App 自带的文字包（v\(own)）不比它旧，不用导入")
+    }
+
+    private static var bundledVersion: Int32? { Shared.bundledPack.flatMap { try? installedPack(path: $0.path) }?.version }
+
+    /// Takes the imported pack away; a keyboard that is up is told, lets go of the file it opened and goes on with the
+    /// app's own, or shows the gate without one. Says why it failed, nil when it did not.
     static func delete() -> String? {
-        guard let pack = Shared.pack else { return "App Group 不可用" }
+        guard let pack = Shared.importedPack else { return "App Group 不可用" }
         if unlink(pack.path) != 0 && errno != ENOENT {
             return "删除失败：\(String(cString: strerror(errno)))"
         }
@@ -84,7 +133,7 @@ enum PackImport {
             if scoped { source.stopAccessingSecurityScopedResource() }
             if copy { try? fm.removeItem(at: source) }
         }
-        guard let pack = Shared.pack, let part else { return "App Group 不可用" }
+        guard let pack = Shared.importedPack, let part else { return "App Group 不可用" }
         do {
             try? fm.removeItem(at: part)
             // refused before a byte is written: not a text pack, no room, or older than the one installed (its
@@ -100,14 +149,17 @@ enum PackImport {
             var copied: Error?
             NSFileCoordinator().coordinate(readingItemAt: source, options: [], error: &coordination) { url in
                 do {
+                    // before 300 MB are copied, where its head reads without
+                    try refuseSuperseded(url)
                     _ = try checkPack(path: url.path, out: part.path, free: UInt64(max(free, 0)), installed: installed)
                 } catch { copied = error }
             }
             if let e = coordination ?? copied { throw e }
+            try refuseSuperseded(part)
             let probe = try Keyboard(data: part.path, userDir: nil, offsetMs: Shared.offsetMs, lockWaitMs: 0)
             _ = try? probe.close(timeoutMs: 1000)
             // rename(2), not FileManager's replace: a keyboard holding the old pack open keeps its inode
-            if rename(part.path, pack.path) != 0 { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
+            if placing.withLock({ rename(part.path, pack.path) }) != 0 { throw POSIXError(POSIXErrorCode(rawValue: errno) ?? .EIO) }
             Shared.packChanged()
             return nil
         } catch {

@@ -157,7 +157,7 @@
 - **前提**：B0，点「邮箱」框。
 - **操作**：点 x i a o m i n g，再点 **@** 键，再点 q q，点 **.com**。
 - **预期**：框里是「xiaoming@qq.com」，没有出现汉字。
-- **JVM**：`KeysUatTest.anEmailFieldsLettersBeforeAtAreCommittedAsTyped`（:lib:ime-eval:uatTest，真数据）（邮箱框 @ 和 .com 按 PendingInputPolicy 先把字母原样上屏：「xiaoming@qq.com」）；设备上不跑。
+- **JVM**：`KeysUatTest.anEmailFieldsLettersBeforeAtAreCommittedAsTyped`（:lib:ime-eval:uatTest，真数据）（邮箱框 @ 和 .com 按共用的规则（board 的 `pending_input.rs`）先把字母原样上屏：「xiaoming@qq.com」）；设备上不跑。
 
 ### KB-25 [P1] 网址框里数字和符号原样打出
 - **前提**：B0，点「网址」框。
@@ -276,7 +276,7 @@
 - **前提**：笔画开。
 - **操作**：打 hao；从 w 往右划过三个键抬起（横）；从 t 往下划两行（竖）；从 o 往左下划（撇）；从 e 往右下划（点）；从 e 往右划再往下拐（折）；再从 x 往上划两行；接着从 x（最下一行）往下划一个多键高、在 e 上往右下划一个多键高、在 a 上往右划一个多键高（都要超过 **笔画筛选灵敏度** 的距离，默认「中」是 0.48 个键高，约 4mm）；再点一下 q。然后在 **输入法 → 拼音** 里把 **键盘** 选成「14 键」，打 hao，从 GH 往下划两行；再把键盘选成「九键」，点 9 2 6 4，从 2 往右下划。最后键盘换回全键盘，横过手机（分体），打 hao，从 T 和 Y 中间的空白处往下划两行，再在空白处点一下。最后到测试页「网址」框（`url`），切到拼音打 hao，从 w 往右划过三个键。
 - **预期**：划的时候画出手指走过的线，抬手后编码行末尾依次多出 一 丨 丿 丶 乛，候选跟着筛，没有打出字母，也没有滑行出词。往上划不算一笔，编码行不变。短的那三下也各是一笔（竖、点、横），不打出角标（短过灵敏度的距离是点按，见 KB-101）；点一下 q 照常打出 q。14 键、九键上一样能画（14 键上竖、九键上点）。分体时从中间空白处起笔也是一笔（竖），点一下空白处什么也不发生。网址框里也一样是一笔横（0.7.3 起只有密码框不画，见 KB-43）。
-- **JVM**：`StrokeUatTest.aStrokeDrawnWhilePinyinIsTypedIsSentAsOneTheKeysNone`（26 键短的、长的五种笔画都只发笔画键，没有滑行，向上不发，点按照旧；门槛见 Rust 引擎的测试）、`StrokeUatTest.theNineAndFourteenKeysSendAStrokeToo`（拼音九键、14 键、18 键和双拼九键各发一笔，不发别的键）、`StrokeUatTest.aStrokeStartsInTheSplitGapTooATapOrAGlideThereDoNothing`（横屏分体，从中间空白起笔发一笔，点空白不发键，开滑行输入时从空白划不滑行；空白怎么认见 Rust 引擎的测试）、`aSecondFingerOnALetterWhileOneRestsInTheGapTypesIt`（一指停在空白、另一指点字母照常打字母）、`aStrokeFromTheGapCancelledSendsNothingAndLeavesNoTrail`（划到一半被取消不发、线消失）、`noOtherLayoutHasAGap` 和 `theSweepFindsTheSplitGap`（不分体的全键盘、单手、14 键、18 键、九键、注音都没有空白，分体的有）、`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（网址、邮箱框发笔画，密码、看得见的密码框不发）；筛候选见 `StrokeFilterUatTest`；设备上不跑。
+- **JVM**：`StrokeUatTest.aStrokeDrawnWhilePinyinIsTypedIsSentAsOneTheKeysNone`（26 键短的、长的五种笔画都只发笔画键，没有滑行，向上不发，点按照旧；门槛见 Rust `a_stroke_starts_12_dp_on_whatever_the_keys_width`）、`StrokeUatTest.theNineAndFourteenKeysSendAStrokeToo`（拼音九键、14 键、18 键和双拼九键各发一笔，不发别的键）、`StrokeUatTest.aStrokeStartsInTheSplitGapTooATapOrAGlideThereDoNothing`（横屏分体，从中间空白起笔发一笔，点空白不发键，开滑行输入时从空白划不滑行；空白怎么认只由这一条和下面两条查）、`aSecondFingerOnALetterWhileOneRestsInTheGapTypesIt`（一指停在空白、另一指点字母照常打字母）、`aStrokeFromTheGapCancelledSendsNothingAndLeavesNoTrail`（划到一半被取消不发、线消失）、`noOtherLayoutHasAGap` 和 `theSweepFindsTheSplitGap`（不分体的全键盘、单手、14 键、18 键、九键、注音都没有空白，分体的有）、`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（网址、邮箱框发笔画，密码、看得见的密码框不发）；筛候选见 `StrokeFilterUatTest`；设备上不跑。
 
 ### KB-144 [P1] 笔画筛选开着，键上自己设了下滑「笔画：横」：打着拼音往下滑发横，不画竖（GitHub #14）
 - **前提**：B0；**通用输入** 的 **在键上划** 选「笔画筛选」；**按键 → 按键字符和快捷键 → 全键盘**，点 q，**下滑** 选命令「笔画：横」，确定（q 的上滑不动）。
@@ -322,7 +322,7 @@
 - **前提**：笔画开，**笔画筛选灵敏度** 是「中」（默认）。
 - **操作**：打 hao；按住 q 往右滑约 2.5mm（15dp，不到 q 键宽的一半）抬起；再打 hao，按住 q 往下滑同样一段抬起；再打 hao，按住 q 往右划到 w 上（约 5mm）再滑回 q 中间抬起；再打 hao，按住 q 往右慢慢滑大半个键高（超过中档的 0.48 个键高，约 4mm），看手指下有没有线。再打 hao，一只拇指按住 q 往下滑约 2.5mm 不抬，另一只拇指按 a，先抬 q 再抬 a（两手快打时常有）。然后在 **输入法 → 拼音** 把 **键盘** 选成「九键」，点 9 2 6 4，按住 2 往右下滑约 3mm 抬起。
 - **预期**：前两次都和点一下 q 一样，编码行是 `haoq`（或候选随 q 变），编码行里没有笔画，手指下也不画线。划到 w 再滑回来的那次是一笔（横），编码行末尾多一个 `一`，没打 q：算不算笔画看手指离按下的点最远到过哪里，不看抬手的地方。慢慢滑时，过了约半个键高才开始画线。两只拇指那次编码行是 `haoqa`，q、a 都打出，没有笔画。九键上滑一点和点一下 2 一样（编码行多一个 2 键的码），不发笔画。
-- **JVM**：`StrokeUatTest.aFingerThatSlidesShortOfTheLiftDistanceIsTheKeysTap`（横、竖、斜、向上向左 15–23.5dp 都和点按发的键一样；先到 30dp 再回 5dp 是一笔；线过了灵敏度才画；九键滑 18dp 和点 2 一样；14 键上从 GH 左边按下划 15dp 和点左边发的码一样，落点照算）、`CustomGestureViewTest.aSwipesTapAndAStrokeLiftedShortHaveWhereTheFingerCameDown`（这样补出的点按和上下滑没设东西时的点按都带按下的位置）、`StrokeUatTest.aShortStrokeAsAnotherFingerLandsIsItsTapAndTheOtherKeyTypedToo`（两只拇指快打：q 往下滑了 14dp 时 a 按下，q 先抬再抬 a，q、a 都打出，不发笔画）；起笔 12dp、抬手判定见 Rust 引擎的测试；设备上不跑。
+- **JVM**：`StrokeUatTest.aFingerThatSlidesShortOfTheLiftDistanceIsTheKeysTap`（横、竖、斜、向上向左 15–23.5dp 都和点按发的键一样；先到 30dp 再回 5dp 是一笔；线过了灵敏度才画；九键滑 18dp 和点 2 一样；14 键上从 GH 左边按下划 15dp 和点左边发的码一样，落点照算）、`CustomGestureViewTest.aSwipesTapAndAStrokeLiftedShortHaveWhereTheFingerCameDown`（这样补出的点按和上下滑没设东西时的点按都带按下的位置）、`StrokeUatTest.aShortStrokeAsAnotherFingerLandsIsItsTapAndTheOtherKeyTypedToo`（两只拇指快打：q 往下滑了 14dp 时 a 按下，q 先抬再抬 a，q、a 都打出，不发笔画）、`FieldRestartTouchUatTest.aTapWaitingForTheOtherThumbOutlivesItsFieldsRestart`（九键上两只拇指都按着时同一个框重启输入，两个键照打）；起笔 12dp 见 Rust `a_stroke_starts_12_dp_on_whatever_the_keys_width`，抬手判定见 Rust `in_key_heights_within_bounds`、`a_fast_short_stroke_waits_for_what_comes_next`；设备上不跑。
 
 ### KB-102 [P1] 点在键边上、手指滑出这个键：还是打这个键
 - **前提**：笔画开，**笔画筛选灵敏度** 是「中」。
@@ -457,7 +457,7 @@
 - **前提**：B0，上滑、下滑是默认，输入框里有字。
 - **操作**：空格上滑不松手，左挪一格松开；框里写 `one two three`，选中 `two` 退格上滑；光标放在 `one` 后再上滑两次；退格下滑三次；打拼音 `nihao` 时退格上滑，再下滑。换到 B0-九键，打 6 4，点音节栏上第一个音节，退格上滑清除，再退格下滑。开着 TalkBack（做法同 MN-13）时空格上滑，手指在编辑菜单的格子上移动。
 - **预期**：空格上滑出一排五格（全选、剪切、复制、粘贴、撤销），在键盘上方（"已复制"这类提示出现的地方，手指挡不住），粘贴对着空格；和菜单重叠的提示先收起，按键出错的提示（「词库没装上」这类）和菜单开着时新来的提示藏到菜单后、菜单收起后出现；候选栏上的提示不受影响；左挪一格松开是复制。悬浮键盘、横屏时也在键盘上方。第一次上滑删掉 `two`，接着删掉光标前的 `one`，再删掉光标后的部分，框空了；每次提示"已清除"带撤销。下滑三次按倒序放回，最后 `two` 又是选中的。打拼音时上滑只清掉拼音串，什么都不上屏；下滑拼音串回来，候选照旧。清除后打了字再下滑，提示"没有可恢复的内容"。九键在音节栏选了音节后清除的，下滑也提示"没有可恢复的内容"，拼音不回来（14、18 键的音节栏一样）。TalkBack 按格子上的字读（全选、剪切、复制、粘贴、撤销），不读 select_all 这类内部名字。
-- **JVM**：`BaseKeyboardTest.theSpaceUpIsTheEditMenuAndTheBackspaceUpAndDownClearAndRestore`（弹出编辑菜单；退格上下滑发出清除、恢复）；菜单在键盘上方、提示收起、左挪一格松开复制见 `SwipePopupScreenshotTest.theEditMenuIsAboveTheKeyboardAndPicksAsBefore`，出错提示藏起再回来见 `SwipePopupScreenshotTest.aFailureIsHiddenUnderTheEditMenuAndBackAsItGoes`、`UndoChipTest.theEditMenuPutsAwayWhatWasDoneAndHidesAFailureTillItGoes`，摆放规则见 Rust 引擎的测试，竖屏、紧凑、悬浮、横屏的样子见 `SwipePopupScreenshotTest` 的 `edit_menu_*` 金样；清除和恢复对输入框做什么、倒序放回、改动后不放回见 Rust 引擎的测试；只给出部分光标前文本的应用里清除只删那部分、撤销放回光标处、在光标前打了字就不放回见 Rust 引擎的测试；光标前什么都不给的应用里清除光标后的部分、撤销后放回，光标回到原处而不是开头见 Rust 引擎的测试，设备上在输入测试台的 `null_before` 框里手工看见 KB-88；光标刚挪、输入框的报告还没到就清除的，放回后光标在输入框那时报告的位置（不是清除时滞后的那个）见 `KeyShortcutsHostTest.aClearMadeBeforeTheCursorsReportIsInIsPutBackWithTheCursorWhereItIsReportedThen`；拼音串清掉不上屏、放回同样的拼音见 Rust 引擎的测试，音节栏选过音节后清除的不放回见 Rust 引擎的测试；TalkBack 读格子的字见 `SwipePopupScreenshotTest.theEditMenusCellsAreReadByTheirLabels`；设备上的冒烟见报告。
+- **JVM**：`BaseKeyboardTest.theSpaceUpIsTheEditMenuAndTheBackspaceUpAndDownClearAndRestore`（弹出编辑菜单；退格上下滑发出清除、恢复）；菜单在键盘上方、提示收起、左挪一格松开复制见 `SwipePopupScreenshotTest.theEditMenuIsAboveTheKeyboardAndPicksAsBefore`，出错提示藏起再回来见 `SwipePopupScreenshotTest.aFailureIsHiddenUnderTheEditMenuAndBackAsItGoes`、`UndoChipTest.theEditMenuPutsAwayWhatWasDoneAndHidesAFailureTillItGoes`，摆放规则见 Rust `finger_menus_as_kotlin`，竖屏、紧凑、悬浮、横屏的样子见 `SwipePopupScreenshotTest` 的 `edit_menu_*` 金样；清除和恢复对输入框做什么、倒序放回、改动后不放回，只给出部分光标前文本的应用里清除只删那部分、撤销放回光标处、在光标前打了字就不放回，光标前什么都不给的应用里清除光标后的部分、撤销后放回，光标回到原处而不是开头见 Rust `edit_plan_as_kotlin`、`shortcut_commands_as_kotlin`；最后一种设备上在输入测试台的 `null_before` 框里手工看见 KB-88；光标刚挪、输入框的报告还没到就清除的，放回后光标在输入框那时报告的位置（不是清除时滞后的那个）见 `KeyShortcutsHostTest.aClearMadeBeforeTheCursorsReportIsInIsPutBackWithTheCursorWhereItIsReportedThen`；拼音串清掉不上屏见 Rust `retype_goes_to_the_engine_as_escape_and_never_to_the_app_an_escape_key_does`；TalkBack 读格子的字见 `SwipePopupScreenshotTest.theEditMenusCellsAreReadByTheirLabels`；设备上的冒烟见报告。
 
 ### KB-105 [P1] 编辑菜单看得清选了哪一格
 - **前提**：B0，输入框里有字；主题依次换成 Material 浅色、Material 深色、Deep Blue（再看一个自己的 3.0 主题更好）；Android 12+ 的 Monet（动态取色）也看一眼。
@@ -467,15 +467,15 @@
 
 ### KB-113 [P1] 关掉地球键，用滑动切输入法
 - **前提**：B0，输入法里启用拼音和英文；**按键 → 显示语言切换键** 关掉；**按键字符和快捷键** 里把 q 的上滑设成 **切输入法**。
-- **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。
-- **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。
+- **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。鸿蒙上再把 **输入法** 里只留拼音，q 上滑。
+- **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。只有一个输入法时（鸿蒙）弹出输入法列表，说没有输入法可供切换，带 **添加**，不是没反应。
 - **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
 
 ### KB-114 [P1] 选输入法：滑出一排输入法选
 - **前提**：B0，输入法里再添加双拼（列表是拼音、英文、双拼），现在是拼音；q 的上滑设成 **选输入法**。
 - **操作**：q 上滑不松手看菜单，直接松开；切回拼音再上滑，右挪一格松开；再上滑，往下滑回 q 上松开；再上滑，一直右挪到 **更多…** 松开；切成悬浮键盘再上滑、松开。
 - **预期**：菜单弹在编辑菜单的位置：拼音（灰）、英文、双拼、更多…，手指对着英文，每挪一格轻振一下；直接松开换到英文；右挪一格松开换到双拼；滑回键上松开不换、不打出 q；在灰的那格上松开不换。挪到 **更多…** 松开弹出输入法选择框（下面列着别的应用的键盘）。悬浮时菜单在键盘朝屏幕中间那侧，格数按悬浮键盘的宽（393 dp 手机上是现在的、下一个和 **更多…** 三格），直接松开换到下一个。只启用一个输入法时菜单是它（灰）和 **更多…**，手指对着 **更多…**（JVM 上断言，设备上不跑）。菜单弹不出来时（没有画菜单的地方、放不下），松开弹出输入法选择框，和长按地球键一样（JVM 上断言，设备上不跑）。
-- **JVM**：`InputMethodCommandsHostTest.aSwipeOfChooseInputMethodPicksFromItsMenu`、`withOneInputMethodItsMenuIsItAndMore`、`aMenuThatCannotOpenIsTheGlobesLongPress`（菜单建不出时改成长按地球键的输入法选择框）、`PopupComponentTest.aMenuTheEngineCannotMakeIsToldAsNotShown`（引擎画不出菜单时报没弹出，上滑才会改成长按地球键）、`aPickWhilePinyinIsTypedIsTheGlobesTapToo`、`aPickBecomesTheDefault`（选中的成为默认、存下来，和地球键一样）；格子、起始格、放不下时的取法见 Rust 引擎的测试，行的左右位置见 Rust 引擎的测试。设备截图见报告。
+- **JVM**：`InputMethodCommandsHostTest.aSwipeOfChooseInputMethodPicksFromItsMenu`、`withOneInputMethodItsMenuIsItAndMore`、`aMenuThatCannotOpenIsTheGlobesLongPress`（菜单建不出时改成长按地球键的输入法选择框）、`aPickWhilePinyinIsTypedIsTheGlobesTapToo`、`aPickBecomesTheDefault`（选中的成为默认、存下来，和地球键一样）；`PopupComponentTest.aMenuTheEngineCannotMakeIsToldAsNotShown`（引擎画不出菜单时报没弹出，上滑才会改成长按地球键）；格子、起始格、放不下时的取法、行的左右位置见 Rust `finger_menus_as_kotlin`。设备截图见报告。
 
 ### KB-115 [P1] 下滑弹出的菜单：往下走不取消，滑回键上取消
 - **前提**：B0，输入法里再添加双拼。
@@ -493,7 +493,7 @@
 - **前提**：B0，**按键字符和快捷键** 里把 Q 的 **下滑** 设成命令 **选中至文首**，W 的 **下滑** 设成 **选中至文尾**；**按键 → 长按和滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
 - **操作**：看命令列表。在测试台「多行」框（`multiline`）里写两行 `hello`、`world`，光标放在 `wo` 后面；Q 下滑。接着（选区还在）W 下滑。光标放到末尾，打拼音 `nihao`（不选候选），Q 下滑。再到测试页（WebView）的文字框打 `hello`，光标放在 `hel` 后面，Q 下滑，接着 W 下滑，按退格。再到测试台「终端」框（`terminal`）打 `ls`，Q 下滑。
 - **预期**：命令列表里「光标到结尾」后面是「选中至文首」「选中至文尾」。Q 下滑选中从开头到 `wo` 后面（跨过换行，选到整个框的开头，不只是这一行）；接着 W 下滑，原来离结尾远的那一端（开头）不动，一直选到末尾：整段都选中。打着拼音时先上屏「你好」，再从开头选到「你好」后面。框里除了上屏的「你好」没有别的变化，没打出 q、w。网页框里 Q 下滑选中 `hel`，W 下滑后整段选中，退格后框是空的。终端框里键盘上方的提示条说「这个输入框不能选中文字」，框里还是 `ls`，焦点还在终端框（什么键也没发）。
-- **JVM**：`KeyShortcutsHostTest.selectToStartAndToEndFromTheMiddleOfTheWholeField`、`selectToAnEdgeKeepsTheSelectionsFarEnd`（往两个方向选的选区）、`selectToAnEdgeCommitsWhatIsTypedFirst`、`aRawKeyFieldIsSentNothingAndToldSo`（终端这类 TYPE_NULL 的框什么键也不发，只提示）（真 `KotlinHost` + 真 `EditText`；`selectToAnEdgeAtItOrInAnEmptyFieldSelectsNothing`、`selectToEndReachesALongFieldsVeryEnd` 是已在边上、空框、3 万字的框），规则见 Rust 引擎的测试；设备上留作冒烟（真应用的输入框认不认 Shift+Ctrl+Home / End，终端框的提示条）。
+- **JVM**：`KeyShortcutsHostTest.selectToStartAndToEndFromTheMiddleOfTheWholeField`、`selectToAnEdgeKeepsTheSelectionsFarEnd`（往两个方向选的选区）、`selectToAnEdgeCommitsWhatIsTypedFirst`、`aRawKeyFieldIsSentNothingAndToldSo`（终端这类 TYPE_NULL 的框什么键也不发，只提示）（真 `KotlinHost` + 真 `EditText`；`selectToAnEdgeAtItOrInAnEmptyFieldSelectsNothing`、`selectToEndReachesALongFieldsVeryEnd` 是已在边上、空框、3 万字的框），规则见 Rust `shortcut_commands_as_kotlin`；设备上留作冒烟（真应用的输入框认不认 Shift+Ctrl+Home / End，终端框的提示条）。
 
 ### KB-63 [P2] 自己设的文字快捷键
 - **前提**：B0，**按键字符和快捷键** 里把 Q 的下滑设成文字「你好」。
@@ -511,7 +511,7 @@
 - **前提**：B0，**按键时弹出显示字符** 开着；**按键字符和快捷键** 里把 Q 的下滑设成文字「我的邮箱是 someone@example.com」，W 的下滑设成 **快速输入**，E 的下滑设成 **恢复刚删除的**。
 - **操作**：A、W、E、Q 各下滑过阈值不松手，看键上方的小框；键盘高度换成紧凑、悬浮键盘、横屏各看一次；拼音键盘换成 14 键，给 QW 键的下滑设同样的文字，按 Shift 后下滑看小框；再按住 ZX 看小框（Shift 仍是刚按的一次大写，没打字）。
 - **预期**：小框里是「全选」「快速输入」「恢复刚删除的」「我的邮箱是 s…」，字比键上的字母小一号，和底排「符」「123」差不多；框最宽约五个字，没有横跨半个键盘、也不盖住工具栏；紧凑、悬浮时字跟着键上的字缩小。14 键上小框里的字照设的写（「someone@…」不变成大写）；字母键自己的小框照键面的大小写（ZX 键上是 X）。
-- **JVM**：`SwipePopupScreenshotTest.theBubbleSaysTheShortcutFitted`（三个键的框里的字）；`GroupedKeyboardTest.aSwipesShortcutShowsAsItIsNamedNotInTheLettersCase`（14/18 键上快捷键的字不随字母大小写变，字母键的小框照键面的大小写）；规则见 Rust 引擎的测试；样子见 `SwipePopupScreenshotTest` 的 `select_all_*`、`quick_input_*`、`restore_*`、`text_*`、`trad_simp_en` 金样。
+- **JVM**：`SwipePopupScreenshotTest.theBubbleSaysTheShortcutFitted`（三个键的框里的字）；`GroupedKeyboardTest.aSwipesShortcutShowsAsItIsNamedNotInTheLettersCase`（14/18 键上快捷键的字不随字母大小写变，字母键的小框照键面的大小写）；规则见 Rust `preview_as_kotlin`；样子见 `SwipePopupScreenshotTest` 的 `select_all_*`、`quick_input_*`、`restore_*`、`text_*`、`trad_simp_en` 金样。
 
 ### KB-66 [P1] 每个方向的图标各在自己选的位置，开着的方向不能选同一处，第一次打开和改过设置后一样
 - **前提**：新装（B0），第一次打开键盘，**滑动方向**、**滑动图标位置** 都是默认（上、下开，左、右关；上滑右上、下滑左上、左滑左侧、右滑右侧）。
@@ -541,7 +541,7 @@
 - **前提**：B0，上滑、下滑是默认，**按键字符和快捷键** 里把 Q 的 **上滑** 设成命令 **滑选**；**按键 → 长按和滑动** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音的那一步什么也不做，见 KB-351）。
 - **操作**：框里写 `hello world`，光标放在 `hello` 后面；Q 上滑过阈值不松手，往左挪约 3 个字的距离（约 30 dp），再往右挪到起点右边约 2 个字，松手。再清空框，打拼音 `nihao`（不选候选），Q 上滑不松手往左挪约 2 个字，松手。框里写 `a👨‍👩‍👧`，光标在末尾，Q 上滑不松手往左挪一个字，松手。看 Q 的键角和设置页的命令列表。
 - **预期**：Q 上滑过阈值轻振一下，键上方小框是「滑选」；往左挪选中 `llo`，往右挪选区缩回、越过光标后选中 ` w`（空格和 w），松手后仍选中 ` w`，框里还是 `hello world`，没有打出 q。打着拼音时先上屏「你好」，再选中「你好」。一家人的表情一次整个选中。Q 的右上角（上滑图标位置）画着滑选的图标，不再有小字 1；命令列表里「编辑菜单」后面是「滑选」。
-- **JVM**：`KeyShortcutsHostTest.swipeSelectSelectsFromTheCursorAsTheFingerMovesSideways`、`KeyShortcutsHostTest.swipeSelectCommitsWhatIsTypedFirst`、`KeyShortcutsHostTest.swipeSelectStepsOverAnEmojiWhole`（真 `KotlinHost` + 真 `EditText`）；规则（已有选中时接着选、上一次的起点、读不到框时按单位、上屏前挪的步数补上）见 Rust 引擎的测试，步数见 Rust 引擎的测试；设备上 2026-11-10 在模拟器上手动看过一遍。
+- **JVM**：`KeyShortcutsHostTest.swipeSelectSelectsFromTheCursorAsTheFingerMovesSideways`、`KeyShortcutsHostTest.swipeSelectCommitsWhatIsTypedFirst`、`KeyShortcutsHostTest.swipeSelectStepsOverAnEmojiWhole`（真 `KotlinHost` + 真 `EditText`）；规则（已有选中时接着选、上一次的起点、读不到框时按单位、上屏前挪的步数补上）见 Rust `swipe_selection_as_kotlin`；设备上 2026-11-10 在模拟器上手动看过一遍。
 
 ### KB-70 [P1] 空格左右滑动光标后，再上下挪换行
 - **前提**：B0，点「多行」框（`multiline`），写三行 `aaa`、`bbb`、`ccc`（回车换行），光标在末尾。
@@ -662,7 +662,7 @@
 - **前提**：B0，**按键字符和快捷键** 里把 q 的 **上滑** 设成命令 **滑选**。输入测试台（`types` 页）的「多行」框（`multiline`）里打一段不带换行、在框里自动折成五行以上的长文字（脚本打 24 段 `abcdefghij`，每段回车上屏字母），用空格滑动把光标放到中间一行的中间。
 - **操作**：q 上滑过阈值不松手，往左挪一个字（约 10 dp），再往上挪三行（每行约 28 dp），然后往下挪回五行（越过起点），再往左挪一个字，松手。再到测试台的「普通文本」单行框里写 `hello`，q 上滑不松手往左挪一个字，再往上挪一个键高，松手。
 - **预期**：往左挪选中一个字；往上每挪一行，选区跟着手指的一端到屏幕上的上一行（折出来的行也算一行，不是跳到整段开头），差不多同一列，三行后选中跨四行的一段，起点一直不动；往下挪回时选区缩回、越过起点后往下选到起点下面两行；再往左挪从那一端接着缩一个字。松手后选区留着，框里内容不变，没有打出 q。单行框里只选中 `o`，上挪不做事。不认 Shift 加上下键的输入框里上下挪不做事：选区不竖着动，也不改成按换行符挪。
-- **JVM**：`SwipeSelectLinesHostTest.swipeSelectMovesItsFreeEndALineUpAndDown`（真 `KotlinHost` + 真 `EditText`：按键次序 Shift↓、↑、↑、Shift↑，起点不动，之后横挪从输入框报的那一端接着）；同一个类里还有：`swipeSelectLineAtTheFieldsFirstOrLastLineGoesToItsEdge`（第一行上挪选到开头、最后一行下挪选到结尾）、`swipeSelectLinesAfterAStepStaySelectedAtTheLift`（越过起点的一行松手后仍选着；一次连发两行）、`swipeSelectLineIgnoredGivesTheStepsBackAfterTheWait`（不认 Shift 加上下键：300 ms 后横挪从原处接着）、`swipeSelectLineNeverReportedIsNoLongerWaitedForAfterTheTouch`（松手或换框后不再等那一行，之后输入框自己的选区不被改）、`swipeSelectStepAndLineDownInOneSampleGoOnFromTheLine`（同一次里横挪加下挪），上下挪从第一次横挪起算见 Rust 引擎的测试。折行的屏幕行和单行框设备上跑；不认 Shift 加上下键的输入框只在 JVM 上查（测试台的框都认）。
+- **JVM**：`SwipeSelectLinesHostTest.swipeSelectMovesItsFreeEndALineUpAndDown`（真 `KotlinHost` + 真 `EditText`：按键次序 Shift↓、↑、↑、Shift↑，起点不动，之后横挪从输入框报的那一端接着）；同一个类里还有：`swipeSelectLineAtTheFieldsFirstOrLastLineGoesToItsEdge`（第一行上挪选到开头、最后一行下挪选到结尾）、`swipeSelectLinesAfterAStepStaySelectedAtTheLift`（越过起点的一行松手后仍选着；一次连发两行）、`swipeSelectLineIgnoredGivesTheStepsBackAfterTheWait`（不认 Shift 加上下键：300 ms 后横挪从原处接着）、`swipeSelectLineNeverReportedIsNoLongerWaitedForAfterTheTouch`（松手或换框后不再等那一行，之后输入框自己的选区不被改）、`swipeSelectStepAndLineDownInOneSampleGoOnFromTheLine`（同一次里横挪加下挪），上下挪从第一次横挪起算见 Rust `swipe_selection_as_kotlin`。折行的屏幕行和单行框设备上跑；不认 Shift 加上下键的输入框只在 JVM 上查（测试台的框都认）。
 
 ### KB-87 [P2] 长按首选太长时键角画前两个字加「…」，不伸出键外
 - **前提**：B0-设置；**按键 → 按键字符和快捷键 → 全键盘**，点 q，添加 `13895801474` 并设为首选，确定。
@@ -674,7 +674,7 @@
 - **前提**：B0；装了输入测试台（uat/TESTBED.md），打开它的 `behavior`（模拟应用行为）页，点 `null_before` 框（应用不给光标前的字：`getTextBeforeCursor` 这些都返回 null）。
 - **操作**：切到英文，在框里打 `hello world`（不打 `abc` 这类不是单词的字母：英文按空格时会把它改成词库里的写法 `ABC`），把光标点到 `hello` 后面（`o` 和空格之间）；退格上滑；再退格下滑。
 - **预期**：上滑清掉光标后的 ` world`，框里剩 `hello`，提示"已清除"带撤销；下滑放回，框里是 `hello world`，光标仍在 `hello` 后（不跳到开头或末尾）。
-- **JVM**：`KeyShortcutsHostTest.whereOneSideOfTheCursorIsNotGivenTheOtherIsClearedAndPutBackAtTheCursor`（真键盘、输入框的 `getTextBeforeCursor` 返回 null：上滑清掉光标后的、提示"已清除"，下滑放回、光标在原处；反过来，光标后读不到的应用：清掉光标前的、放回）、`KeyShortcutsHostTest.whereNothingBeforeTheCursorIsGivenAFieldWithNothingAfterItIsNotTakenForAnEmptyOne`（光标后也没字时不清除，复制不当成空框）、`KeyShortcutsHostTest.whereNothingBeforeTheCursorIsGivenWhatIsTypedIsPutBackUnlessSomethingWasCommittedSince`（清掉正在打的拼音能放回；之后上屏过字就不放回，提示"没有可恢复的内容"）、（前一条也记在 KB-62）。这一条还没写进脚本，在模拟器上手工跑。
+- **JVM**：`KeyShortcutsHostTest.whereOneSideOfTheCursorIsNotGivenTheOtherIsClearedAndPutBackAtTheCursor`（真键盘、输入框的 `getTextBeforeCursor` 返回 null：上滑清掉光标后的、提示"已清除"，下滑放回、光标在原处；反过来，光标后读不到的应用：清掉光标前的、放回）、`KeyShortcutsHostTest.whereNothingBeforeTheCursorIsGivenAFieldWithNothingAfterItIsNotTakenForAnEmptyOne`（光标后也没字时不清除，复制不当成空框）、`KeyShortcutsHostTest.whereNothingBeforeTheCursorIsGivenWhatIsTypedIsPutBackUnlessSomethingWasCommittedSince`（清掉正在打的拼音能放回；之后上屏过字就不放回，提示"没有可恢复的内容"）；清掉哪些、放回哪里的规则见 Rust `edit_plan_as_kotlin`（也记在 KB-62）。这一条还没写进脚本，在模拟器上手工跑。
 
 ### KB-90 [P1] 九键点 123：数字键盘和九键是同一副格子，键都在原位
 - **前提**：B0-九键。
@@ -919,7 +919,7 @@
 - **前提**：0.6.3（或 0.7.0 测试包）里在全键盘上改过 H 的长按和上滑、把 D 的长按改成 `+ D`；覆盖装这一版（或恢复那时的备份）。
 - **操作**：打开键盘，**方案** 选乱序17，看 HP、D；在全键盘上再改一次 H 的长按，重启输入法，看 HP。
 - **预期**：HP 的长按、上滑是全键盘改过的样子；D 的长按是 `+ D`，没有 U（照原样复制，不补）；之后在全键盘上再改 H，HP 不跟着变（只复制一次）。乱序17 上已经改过的键不被覆盖。新装的也写上「已复制」的标记，以后全键盘的改动不会被当成旧设置复制过去。降回 0.6.x 时全键盘的设置一个不丢；在 0.6.x 存过一次再升上来，乱序17 上还没改过的键会再复制一次，改过的不动。
-- **JVM**：`.aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied`、`.theMarkOutlivesEveryChangeAndARenamedPack`；app `KeyListsUpgradeTest.aNewInstallHasTheEmptyLists`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`、`.directBootReadsTheOldOnesMigratedInMemory`；设备上不跑（发版时从 0.6.3 覆盖装手工看一次）。
+- **JVM**：ime-core `RenamedKeysTest.theOneTimeCopiesKeepTheUsersOwnAndAreMadeOnce`（复制一次、不盖掉你设过的）、`.aMarkLostTo060sSaveCopiesOnlyTheKeysStillUnset`（0.6.x 保存过后再复制只补没设的）、`.aNewInstallIsMarkedSoTheFullKeyboardsLaterSettingsAreNotCopied`、`.theMarkOutlivesEveryChangeAndARenamedPack`；app `KeyListsUpgradeTest.aNewInstallHasTheEmptyLists`、`.aBackupImportedIsMigratedAtTheStartAfterOr0_6sKept`、`.directBootReadsTheOldOnesMigratedInMemory`；设备上不跑（发版时从 0.6.3 覆盖装手工看一次）。
 
 ## 鸿蒙的按键手势
 
@@ -945,6 +945,12 @@
 - **操作**：打开 Safari，点地址栏，看候选栏；在英文键盘上滑行 h-e-l-l-o；清掉后打 github，看候选栏；再回到 App 的「普通文本」框滑行 h-e-l-l-o。
 - **预期**：地址栏的栏上给 `https://`、`www.`；打完主机名后给 `.com` 等后缀；有网址用的标点那一列；滑行不出整词，也没有单词提示；首字母不大写。回到普通文本框后滑行照常出词。
 - **iOS**：手工照做；地址栏（`.webSearch`）算网址框由单测 FieldTests `testAFieldIsAsItSays` 断言。
+
+### KB-472 [P1] iOS：要数字和标点的框先出数字键盘，能换到字母打中文
+- **前提**：B0，iOS；网页里的数字框（`<input type=number>`，键盘类型是 `numbersAndPunctuation`）。
+- **操作**：键盘收着时点这个框，点 5；点 **返回**，打 n i 空格；再点一个普通文本框。
+- **预期**：先出数字键盘，5 打进框里；返回后是拼音键盘，候选里有「你」，空格上屏；普通文本框出字母键盘。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testNumbersAndPunctuation；网页里的框：testWebNumberField；哪些框先出数字键盘：FieldTests。
 
 ### KB-148 [P1] 鸿蒙：字母键上滑、下滑、长按，一串快按不丢键
 - **前提**：B0，鸿蒙。
@@ -1029,7 +1035,7 @@
 
 ### KB-175 [P1] 鸿蒙：导入自己分组的布局打拼音
 - **前提**：B0，鸿蒙。
-- **操作**：设置 → 布局，导入 web/theme-maker/examples/layouts/k17.layout，用在拼音上；回到框里按 BN、IO、HJK、A、IO，点「你好」。
+- **操作**：设置 → 外观 → 布局，导入 web/theme-maker/examples/layouts/k17.layout，用在拼音上；回到框里按 BN、IO、HJK、A、IO，点「你好」。
 - **预期**：确认页写着能用在拼音的键盘；键盘是导入的 17 键，前五个候选里有「你好」，点了上屏。
 
 ### KB-301 [P1] 鸿蒙：滑动命令光标到开头/结尾、选中至文首/文尾
@@ -1116,7 +1122,7 @@
 ### KB-341 [P1] iOS：候选字号、候选词注音、首选加底色、编码行嵌入、按键样式
 - **前提**：B0，iOS。
 - **操作**：候选字号设 28、候选词注音选 **拼音**，打 nihao；再改成候选词注音 **注音**、打开 **首选加底色**、编码行选 **嵌在键盘里**、按键边框 **无边框**、横向间距 **宽松**、圆角 **大圆角**，打 nihao，选「你好」。
-- **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo），一个词的拼音连成一行、音节间隔一样，字一个挨一个、不被拼音拉开（见 PY-346）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **浮在键盘上方** 时 iOS 没法画到 App 上，编码在候选栏上沿那一小行）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
+- **预期**：拼音时候选栏变高，每个字上面一行小字拼音（nǐ hǎo），一个词的拼音连成一行、音节间隔一样，字一个挨一个、不被拼音拉开（见 PY-346）；注音时注音竖排在每个字右边，栏不变高；首选「你好」下面一块底色；编码行单独一行在候选上面（选 **矮一点** 时是候选栏上沿那一小行，选 **高一点** 时再高一点）；键没有边框、键之间更宽、圆角更大。「你好」上屏。
 - **iOS**：`ios/tools/sim-test.sh` 的 testCandidateLooks。
 
 ### KB-342 [P1] iOS：单手模式
@@ -1190,7 +1196,7 @@
 - **前提**：B0，拼音全键盘；空格的下滑设成 **拆字**。
 - **操作**：下滑空格，打 niuniuniu；清空，下滑空格后马上按 n；清空，打 ni 后下滑空格；拼音换成九键，下滑空格再按 648648648；换成五笔，下滑空格；**通用输入** 里关掉 **拆字** 再在拼音上滑一次。
 - **预期**：全键盘编码行出 `u`，接着打出「犇」；马上按的 n 排在 u 后面（`un`）；打着 ni 时先上屏首选再出 `u`；九键编码行出 `U`，出「犇」；五笔上、关掉拆字后什么都不打，打着的也不上屏，键盘上方提示「这里不能拆字」。网址、邮箱框里拼音下照样出 `u`（鸿蒙 App 自己的邮箱框先用英文，切回拼音后一样）；在这两种框里打着 baidu 时下滑空格，先上屏的是字母 `baidu`，不是「百度」，快速输入、剪贴板、全选、移光标这些命令也一样（鸿蒙 0.7.3 上屏的是「百度」）。
-- **JVM**：`ToolbarCommandsHostTest.chaiziTypesUOnFullPinyinWhatIsTypedInFirst`、`chaiziSaysWhereNothingOpensIt`、`chaiziOffInTheSettingsIsSaid`、`aKeyPressedStraightAfterChaiziComesAfterItsLetter`、`chaiziWorksInAnEmailField`；Rust `the_chaizi_command_types_what_opens_it_on_each_keyboard`。
+- **JVM**：`ToolbarCommandsHostTest.chaiziTypesUOnFullPinyinWhatIsTypedInFirst`、`chaiziSaysWhereNothingOpensIt`、`chaiziOffInTheSettingsIsSaid`、`aKeyPressedStraightAfterChaiziComesAfterItsLetter`、`chaiziRightAfterASwitchIsTheNewInputMethods`（刚切到五笔就滑：按五笔算，说不能拆字）、`chaiziWorksInAnEmailField`；Rust `the_chaizi_command_types_what_opens_it_on_each_keyboard`。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.chaiziInAnAddressNotInANumber、addressesKeepTheLettersUnderCommands（网址、邮箱框里打着 baidu，十二种命令逐个做，框里都是 `baidu`；普通框是「百度」）。
 
 ### KB-392 [P1] 快捷命令：候选词注音、手写、悬浮键盘、全角、中英文标点
@@ -1198,18 +1204,19 @@
 - **操作**：上滑 q 两次，各打 ni 看候选；上滑 e 两次；上滑 r 看工具栏的 **全角**；上滑 t 点逗号；上滑 w，再上滑逗号键；切到英文再上滑 w；回到拼音，打着 hao 时把这五个各滑一次；把数字键盘 1 的上滑设成候选词注音，在数字键盘上滑一次。
 - **预期**：q 第一次关掉注音、第二次回到注音符号，键盘上方各说一次现在是哪种；w 开手写（这时在字母键上滑是写字），上滑逗号键关掉；e 键盘浮起来、再回到底部；r 后是全角，t 后逗号打英文的；英文里上滑 w 提示「这里不能手写」；打着 hao 时先上屏「好」再执行，不丢字；在数字键盘上滑 1 后还是数字键盘。
 - **JVM**：`ToolbarCommandsHostTest.candidateReadingGoesOffAndBackToItsStyle`、`handwritingFlipsAndIsSaidWhereItDoesNotWrite`、`floatingFloats`、`fullWidthAndPunctuationFlipTheEnginesToggles`。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.toggleCommandsCommitFirst、candidateReadingComesBackInItsStyle。
 
 ### KB-393 [P1] 快捷命令：不认识的命令和这个平台没有的命令都留着
 - **前提**：滑动设置里有一个这一版不认识的命令（从更新的版本恢复）。
-- **操作**：打开 **按键字符和快捷键** 改另一个键，再看设置里存的内容；再在那个键的对话框里什么都不改点 **确定**，只改另一个方向点 **确定**；然后改那个键的那个方向。
-- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。鸿蒙上撤销、重做做不到：滑动、滑动列「加命令…」和宠物的列表里都没有；恢复来的在滑动的命令列表里照样显示（下面注「鸿蒙上用不了，滑了当点按」），在宠物的列表里注「鸿蒙上用不了，不做什么」，在滑动列那一行里照样画着、滑了不做什么；语音输入有：滑了开麦克风，没有语音包时提示，不打字母。
-- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条，和 `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`（iOS 和鸿蒙各一条）；鸿蒙的 harness `KeySwipesHarness/voiceCommandRunsVoice`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
+- **操作**：打开 **按键字符和快捷键** 改另一个键，再看设置里存的内容；再在那个键的对话框里什么都不改点 **确定**，只改另一个方向点 **确定**；点 **多选** 选中那个键，点 **翻转**，看存的内容，再点一次 **翻转**；点两次 **翻转上下滑**，每次看存的内容；然后改那个键的那个方向。
+- **预期**：改别的键、改这个键的别的方向时那一行都原样留着，键照默认画、照默认滑，这个键的对话框有 **恢复此键默认**；翻转、翻转上下滑一次，那条命令连同它的样子和标签到了相反的方向，再来一次回到原样，内容和没翻过时一样；改了它自己的那个方向才换掉。iPhone 上没有手写、悬浮键盘两个命令：列表里不出现（全选、撤销、语音输入这些做不到的也不出现），恢复来的留着、对话框里照样显示、滑了当作空。鸿蒙上撤销、重做做不到：滑动、滑动列「加命令…」和宠物的列表里都没有；恢复来的在滑动的命令列表里照样显示（下面注「鸿蒙上用不了，滑了当点按」），在宠物的列表里注「鸿蒙上用不了，不做什么」，在滑动列那一行里照样画着、滑了不做什么；语音输入有：滑了开麦克风，没有语音包时提示，不打字母。
+- **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条；翻转的 `SwipeSlotsTest.aLaterVersionsCommandGoesWithItsSlotWhenFlipped`、Rust `a_later_versions_command_flips_with_its_way`； `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`（iOS 和鸿蒙各一条）；鸿蒙的 harness `KeySwipesHarness/voiceCommandRunsVoice`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
 
 
 ### KB-394 [P1] 选命令的列表分组：三个平台同一份分组
 - **前提**：B0。
 - **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，从头滚到尾看命令列表；再到滑动列里点一行，点 **加命令…** 看一遍。iPhone、鸿蒙上同样看。
-- **预期**：命令分在六个标题下，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标与选择」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「输入法与键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画」（横竖撇点折）；标题点不了，当前的命令照旧选中。加命令… 一样分组，没有滑选和笔画。安卓界面是英文、繁体时标题跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组不出现。宠物的手势列表不分组，次序照旧。
+- **预期**：命令分在六个标题下，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标与选择」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「输入法与键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画与声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；标题点不了，当前的命令照旧选中。加命令… 一样分组，没有滑选和「笔画与声调」这一组。安卓界面是英文、繁体时标题跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组不出现。宠物的手势列表不分组，次序照旧。
 - **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
 - **iOS**：手工照做（命令的选择器和「加命令…」菜单里的分节标题）。
 - **鸿蒙**：手工照做（标题 id `swipes-group-<组>`）。
@@ -1265,6 +1272,13 @@
 - **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
 - **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedUnderTheKeySwipesGroupsOrSetToNone`（命令按按键滑动的分组列出，**无** 是对话框的按钮）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
+- **鸿蒙**：手工照做；两指滑的认法和 KB-451 的 `KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone` 是同一段代码。
+
+### KB-473 [P2] 两指手势的设置在开机第一次解锁前就生效
+- **前提**：B0；**按键 → 手势** 里把 **两指上滑** 设成 **收起键盘**，返回离开这一页；手机设一个字母密码（不是 PIN：PIN 键盘不用输入法）作锁屏，按 ST-103 的做法。
+- **操作**：重启，不解锁，在锁屏的密码框打开键盘，两指按在 s、k 上一起往上滑。
+- **预期**：键盘收起（默认的上滑什么都不做）；什么也没打出。锁屏上弹不出我们的键盘时记阻塞。
+- **JVM**：没有查效果的（`GestureSettingsFragmentTest` 查离开页面时设置复制到设备加密存储）；设备上手工跑。
 
 ### KB-453 [P0] 两个拇指快打不误认成两指手势，也不吞键
 - **前提**：B0，点「普通」框；**在键上划** 分别选关、笔画筛选、滑行输入各试一轮。
@@ -1316,12 +1330,18 @@
 
 ### KB-386 [P1] 鸿蒙：App 自己的邮箱框先用英文，中/英 能切回中文；网页的邮箱框不变
 - **前提**：B0，鸿蒙；输入法里有英文；输入测试台。
-- **操作**：在「输入类型」页的 email 框（ArkUI `InputType.Email`）打 ab；点 中/英，打 nihao 空格；到「网页」页的 w_email 打 nihao 空格；再回 email 框，然后点 text 框。
-- **预期**：email 框一进去就是英文键盘，ab 直接上屏；点 中/英 后是拼音，出候选（这种框自己丢掉汉字，框里只剩 ab）；网页的 w_email 不变，还是拼音、收到「你好」；再进 email 框又是英文，离开到 text 框回到拼音。（ArkUI 的邮箱框只收字母、数字和 `@ . _ - +`，以前拼音照常出候选，选了框里却没字；网页的框不告诉键盘它属于哪个 ability，靠这个分开。）
-- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.arkUiEmailStartsInEnglish；测试台的 email 框在模拟器上截图看过。
+- **操作**：在「输入类型」页的 email 框（ArkUI `InputType.Email`）打 ab；点 中/英，打 nihao 空格；到「网页」页的 w_email 打 nihao 空格；再回 email 框，然后点 text 框。再在 text 框打 wang（不选字），直接点 email 框。
+- **预期**：email 框一进去就是英文键盘，ab 直接上屏；点 中/英 后是拼音，出候选（这种框自己丢掉汉字，框里只剩 ab）；网页的 w_email 不变，还是拼音、收到「你好」；再进 email 框又是英文，离开到 text 框回到拼音。（ArkUI 的邮箱框只收字母、数字和 `@ . _ - +`，以前拼音照常出候选，选了框里却没字；网页的框不告诉键盘它属于哪个 ability，靠这个分开。）打了一半的 wang 丢掉：text 框和 email 框里都没有它，email 框是英文键盘。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.arkUiEmailStartsInEnglish、halfTypedThenAnEmailFieldIsDropped；测试台的 email 框在模拟器上截图看过。
 
 ### KB-387 [P1] 鸿蒙：网址、邮箱框里拼音打到一半，数字和符号键原样上屏
-- **前提**：B0，鸿蒙；输入测试台。
-- **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。再到邮箱框：双拼（小鹤）打 nihc，点 `;`；方案改成微软，打 x，点 `;`。
-- **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 PendingInputPolicy.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）
-- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes。
+- **前提**：B0，鸿蒙；输入法里加上双拼、五笔、笔画；输入测试台。
+- **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。清空邮箱框，双拼（小鹤）打 nihc，点 `;`；方案改成微软，清空邮箱框，打 x，点 `;`。清空网址框，切到五笔打 gg，再打 -；清空，切到笔画打 一丨，再打 -；清空，再打 一丨，点 *。再到 **设置 → 输入法** 里加上二笔和仓颉，在网址框切到二笔打 s，点 ;；清空切到仓颉打 a，点 *；清空切到五笔打 gg，再打 1。切回二笔，到设置里把五笔版本换成另一版，回到网址框（不切输入法）打 s，点 ;。
+- **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 RustKeyRules.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）五笔框里是「gg-」，笔画是「一丨-」（码表只认它自己的键）；笔画的 * 还是通配，框里没字、候选照出。二笔的 ; 和仓颉的 * 是它们自己的键：框里没字、编码接着打；五笔框里是「gg1」。改过设置后二笔的 ; 照样接着打，框里不是「s;」。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes、addressFieldsTablesMarks、addressFieldsTablesMarksAfterASettingChanged。
+
+### KB-471 [P2] 工具栏一个按钮都显示不了时，横扫候选栏不打开空工具栏
+- **前提**：B0，拼音全键盘；**设置 → 按键 → 工具栏按钮** 里「展开后显示」一个都不勾。
+- **操作**：没打字时看栏最左边的键；在空的候选栏上左右各横扫一次。复制一段字，回到输入框，剪贴板提示出来时在它上面横扫一次。再回设置勾上 **剪贴板**，回到输入框。
+- **预期**：最左边是 ⋯；横扫后栏不变，没有变成空的一条；有剪贴板提示时横扫，提示还在。勾上剪贴板后，工具栏没有自己打开，最左边是菜单键。
+- **Rust**：`idle_bar.rs` 的 `a_swipe_where_the_toolbar_has_nothing_to_show_opens_none_then_or_later`；设备上手工跑。

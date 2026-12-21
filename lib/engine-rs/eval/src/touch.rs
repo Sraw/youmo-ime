@@ -398,3 +398,181 @@ pub fn with_places(samples: Vec<Sample>, letters: &NineKeyLetters) -> Vec<Sample
     };
     samples.into_iter().map(places).collect()
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use std::collections::BTreeSet;
+
+    fn sample(input: &str, expected: &str) -> Sample {
+        Sample { input: input.into(), expected: expected.into(), tag: "t".into(), ..Sample::default() }
+    }
+
+    fn samples() -> Vec<Sample> {
+        [("nihao", "你好"), ("tama", "他吗"), ("yama", "呀吗"), ("nikanwanle", "你看完了")]
+            .map(|s| sample(s.0, s.1))
+            .into()
+    }
+
+    fn tapped(spec: &str) -> Vec<Sample> {
+        TouchSim::parse(spec).unwrap().convert(&samples())
+    }
+
+    fn on(keys: &NineKeyLetters, letters: &str) -> String {
+        press(letters, false, keys).unwrap()
+    }
+
+    #[test]
+    fn clean_taps_keep_the_input_each_in_its_own_key() {
+        let clean = tapped("qwerty:s0.25:clean");
+        assert_eq!(clean.len(), 4);
+        for (s, t) in samples().iter().zip(&clean) {
+            assert_eq!((&s.input, &s.tag), (&t.input, &t.tag));
+            let touches = t.touches.as_ref().unwrap();
+            assert_eq!(touches.len(), t.input.len());
+            assert!(touches.iter().flatten().all(|t| t.dx.abs() <= 0.5 && t.dy.abs() <= 0.5));
+            assert!(touches.iter().all(Option::is_some));
+        }
+        let beside: BTreeSet<char> = Board::named("qwerty").unwrap().around('n').into_iter().collect();
+        assert_eq!(beside, BTreeSet::from(['b', 'm', 'j']));
+    }
+
+    #[test]
+    fn a_slip_lands_one_key_on_one_beside_it() {
+        let (board, slipped) = (Board::named("qwerty").unwrap(), tapped("qwerty:s0.25:slip"));
+        assert_eq!(slipped.len(), 4);
+        for (s, t) in samples().iter().zip(&slipped) {
+            let off: Vec<_> = s.input.chars().zip(t.input.chars()).filter(|(a, b)| a != b).collect();
+            let [(meant, hit)] = off[..] else { panic!("{} as {}", s.input, t.input) };
+            assert!(board.around(meant).contains(&hit), "{meant} as {hit}");
+            assert_eq!(t.tag, "slip");
+        }
+        // the same again by the same seed, another by another
+        assert_eq!(slipped, tapped("qwerty:s0.25:slip:1"));
+        assert_ne!(slipped, tapped("qwerty:s0.25:slip:2"));
+    }
+
+    #[test]
+    fn the_boards_keys_are_where_the_apps_are() {
+        let board = |name| Board::named(name).unwrap().keys;
+        let near = |a: f32, b: f32| assert!((a - b).abs() < 1e-3, "{a} not {b}");
+        let sizes = ["qwerty", "qwerty-ms", "nine", "k14", "k18", "luan17", "nine-sp", "zy9"].map(|n| board(n).len());
+        assert_eq!(sizes, [26, 27, 8, 14, 18, 17, 8, 11]);
+        // the 18 keys: a row's keys as wide as each other, the rows not, each row centred
+        let k18 = board("k18");
+        let key = |c: char| k18[&on(NineKeyLetters::g18(), &c.to_string()).chars().next().unwrap()];
+        let (q, w, a, m) = (key('q'), key('w'), key('a'), key('m'));
+        near(q.w(), w.w());
+        near(q.w(), KEY_W * 10.0 / 7.0);
+        near(a.w(), KEY_W * 10.0 / 6.0);
+        near(m.right + (m.right - 5.0 * m.w()), KEY_W * 10.0);
+        // 乱序17: its letters as its layout, six a row
+        let luan17 = board("luan17");
+        near(luan17[&'q'].w(), KEY_W * 10.0 / 6.0);
+        near(luan17[&'h'].left, luan17[&'c'].left);
+        assert!(Board::named("k26").is_err());
+    }
+
+    #[test]
+    fn a_tap_is_told_from_its_keys_middle_in_the_keys_own_size() {
+        // a: 20 to 60 across, 56 to 112 down
+        let t = Board::named("qwerty").unwrap().touch('a', 50.0, 70.0).unwrap();
+        assert_eq!((t.dx, t.dy, t.width_dp, t.height_dp), (0.25, -0.25, KEY_W, KEY_H));
+        let s = t.near.iter().find(|n| n.char == b's' as u16).unwrap();
+        assert_eq!((s.nx, s.ny, s.nw, s.nh), (1.0, 0.0, 1.0, 1.0));
+        let w = t.near.iter().find(|n| n.char == b'w' as u16).unwrap();
+        assert_eq!((w.nx, w.ny), (0.5, -1.0));
+    }
+
+    #[test]
+    fn the_hands_are_those_named() {
+        let hand = |name| Hand::parse(name).map(|h| [h.sigma, h.dx, h.dy, h.halves]);
+        assert_eq!(hand("s0.2down").unwrap(), [0.2, 0.0, 0.15, 0.0]);
+        assert_eq!(hand("s0.3/0.1/0/0.05").unwrap(), [0.3, 0.1, 0.0, 0.05]);
+        assert!(hand("big").is_err());
+        // with no spread a hand lands where it is shifted to; two thumbs inward on either side
+        let board = Board::named("qwerty").unwrap();
+        let at = |name: &str, c: char| {
+            let (hit, t) = board.tap(c, &[c], &Hand::parse(name).unwrap(), &mut Random::new(1)).unwrap();
+            assert_eq!(hit, c);
+            (t.dx, t.dy * KEY_H / KEY_W)
+        };
+        let near =
+            |a: (f32, f32), b: (f32, f32)| assert!((a.0 - b.0).abs() + (a.1 - b.1).abs() < 1e-4, "{a:?} not {b:?}");
+        near(at("s0/0.1/0.2", 'q'), (0.1, 0.2));
+        near(at("s0/0/0/0.3", 'q'), (0.3, 0.0));
+        near(at("s0/0/0/0.3", 'p'), (-0.3, 0.0));
+    }
+
+    #[test]
+    fn the_eighteen_keys_taps_go_with_their_place_and_another_keyboards_not() {
+        let g18 = NineKeyLetters::g18();
+        let tapped = TouchSim::parse("k18:s0.2:clean").unwrap().convert(&[sample(&on(g18, "nihao"), "你好")]);
+        let with = with_places(tapped.clone(), g18);
+        let (taps, touches) = (with[0].taps.as_ref().unwrap(), with[0].touches.as_ref().unwrap());
+        assert_eq!(taps.len(), 5);
+        for (tap, touch) in taps.iter().zip(touches.iter().flatten()) {
+            // dx from the middle, to a sixteenth
+            assert!((tap - (touch.dx + 0.5)).abs() <= 1.0 / 32.0 + 1e-6 && (tap * 16.0).fract() == 0.0);
+        }
+        assert_eq!(with_places(tapped.clone(), NineKeyLetters::standard()), tapped);
+    }
+
+    fn taps(spec: &str) -> Vec<Sample> {
+        let samples = [("nihao", "你好"), ("bugao", "不高"), ("lama", "拉马")].map(|s| sample(s.0, s.1));
+        Taps::parse(spec).unwrap().convert(&samples, NineKeyLetters::g14())
+    }
+
+    #[test]
+    fn a_perfect_hand_taps_each_letters_centre() {
+        let typed = taps("perfect:1");
+        assert_eq!(typed[0].input, on(NineKeyLetters::g14(), "nihao"));
+        // n i h a o: right, right, right, left, left; one-letter keys at their middle
+        assert_eq!(typed[0].taps.as_deref().unwrap(), [0.75, 0.75, 0.75, 0.25, 0.25]);
+        assert_eq!(typed[2].taps.as_deref().unwrap(), [0.5, 0.25, 0.5, 0.25]);
+        assert_eq!(taps("sigma0.2:1"), taps("sigma0.2:1:1"));
+        assert_ne!(taps("sigma0.2:1"), taps("sigma0.2:1:2"));
+    }
+
+    #[test]
+    fn the_hands_draw_as_they_are_defined() {
+        let many = sample(&"ni".repeat(200), &"你".repeat(200));
+        let places = |hand: &str| {
+            let typed =
+                Taps::parse(&format!("{hand}:1")).unwrap().convert(std::slice::from_ref(&many), NineKeyLetters::g14());
+            typed.into_iter().next().unwrap().taps.unwrap()
+        };
+        // 0.9 cut at the right edge: some 0.86
+        let rows = [
+            ("sigma0.2", 0.75, 0.03),
+            ("right0.15", 0.86, 0.03),
+            ("left0.15", 0.6, 0.03),
+            ("middle", 0.5, 0.02),
+            ("uniform", 0.5, 0.04),
+        ];
+        let wrong: Vec<String> = rows
+            .into_iter()
+            .filter_map(|(hand, mean, off)| {
+                let at = places(hand);
+                let of = at.iter().sum::<f32>() / at.len() as f32;
+                let on_the_key = at.iter().all(|p| (0.0..=1.0).contains(p) && (p * 16.0).fract() == 0.0);
+                ((of - mean).abs() >= off || !on_the_key)
+                    .then(|| format!("{hand}: {of}, not {mean}; on the key in sixteenths: {on_the_key}"))
+            })
+            .collect();
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+    }
+
+    #[test]
+    fn a_spec_is_a_named_hand_a_cost_and_a_seed() {
+        let t = Taps::parse("sigma0.3:1.5:7").unwrap();
+        assert_eq!((t.alpha, t.seed), (1.5, 7));
+        assert_eq!(Taps::parse("middle:1").unwrap().seed, 1);
+        for wrong in ["0.2:1", "perfect", "perfect:-1", "perfect:NaN", "perfect:1:x"] {
+            assert!(Taps::parse(wrong).is_err(), "{wrong}");
+        }
+        for wrong in ["qwerty:s0.2", "qwerty:s0.2:wild", "k26:s0.2:clean", "qwerty:big:clean", "qwerty:s0.2:slip:x"] {
+            assert!(TouchSim::parse(wrong).is_err(), "{wrong}");
+        }
+    }
+}

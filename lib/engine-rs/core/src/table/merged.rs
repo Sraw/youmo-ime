@@ -106,6 +106,25 @@ impl Found {
         }
     }
 
+    // the text at [at]: its length and first unit, read without copying it
+    fn starts(&self, at: usize, table: &TableDictionary) -> (usize, Option<u16>) {
+        match self.item(at) {
+            Some(i) => (i.text.len(), i.text.first().copied()),
+            None => {
+                let (t, e) = (table.table(), self.entry(at));
+                let n = t.text_length(e);
+                (n, (n > 0).then(|| t.text_char(e, 0)))
+            }
+        }
+    }
+
+    fn text_is(&self, at: usize, text: &[u16], table: &TableDictionary) -> bool {
+        match self.item(at) {
+            Some(i) => i.text == text,
+            None => table.table().text_is(self.entry(at), text),
+        }
+    }
+
     /// `Longer.item`: the candidate at [at].
     pub fn candidate(&self, at: usize, table: &TableDictionary) -> Item {
         match self.item(at) {
@@ -172,6 +191,32 @@ impl<'s> MergedOrder<'s> {
         outside: Option<Item>,
     ) -> Option<usize> {
         let k = self.sorted.iter().position(|&at| matching(found, at));
+        self.earlier(found, k, outside)
+    }
+
+    /// [first](Self::first) of each of [wanted] (a text, and its merged word), none of what pinyin spelt: the sorted
+    /// read once for them all, as one key's are thousands.
+    pub fn firsts(&self, found: &mut Found, table: &TableDictionary, wanted: Vec<(Text, Option<Item>)>) -> Vec<usize> {
+        let mut places: Vec<Option<usize>> = vec![None; wanted.len()];
+        let mut left = wanted.len();
+        for (k, &at) in self.sorted.iter().enumerate().filter(|&(_, &at)| !found.spelt(at)) {
+            if left == 0 {
+                break;
+            }
+            let (length, first) = found.starts(at, table);
+            for ((t, _), place) in wanted.iter().zip(&mut places) {
+                if place.is_none() && t.len() == length && t.first().copied() == first && found.text_is(at, t, table) {
+                    *place = Some(k);
+                    left -= 1;
+                }
+            }
+        }
+        let wanted = wanted.into_iter().zip(places);
+        wanted.filter_map(|((_, outside), k)| self.earlier(found, k, outside)).collect()
+    }
+
+    // the sorted's [k]th, or [outside] where that goes before it
+    fn earlier(&self, found: &mut Found, k: Option<usize>, outside: Option<Item>) -> Option<usize> {
         match (k, outside) {
             (None, outside) => outside.map(|o| found.add_tail(o)),
             (Some(k), Some(o)) if self.before(self.keys[k], &o) => Some(found.add_tail(o)),

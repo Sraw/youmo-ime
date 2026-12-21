@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Merged dictionaries both ways (`parity/user/dict-N.src`, `.ymd` and `dict.tsv`): the Rust compiler makes Kotlin's bytes of the same sources, and the Rust reader reads in
-//! Kotlin's bytes what the Kotlin reader does.
+//! Merged dictionaries both ways (`parity/user/dict-N.src`, `.ymd` and `dict.tsv`): the compiler's bytes of the
+//! sources, and what the reader reads in them.
 
 use std::fmt::Write;
 use std::path::PathBuf;
@@ -48,11 +48,12 @@ fn read(bytes: &[u8], every: usize, out: &mut String) {
 }
 
 #[test]
-fn rust_compiles_and_reads_dictionaries_as_kotlin_does() {
+fn dictionaries_are_compiled_and_read_as_recorded() {
     let buf = std::fs::read(parity("fixture.data")).expect("parity/fixture.data");
     let data = PinyinData::open(&buf, true).expect("the fixture opens");
     let base = in_base(&data);
     let mut dump = String::new();
+    let mut compiled = Vec::new();
     for n in 0..CASES {
         let text = std::fs::read_to_string(parity(&format!("user/dict-{n}.src"))).expect("a source file");
         let sources = sources(&text);
@@ -63,16 +64,26 @@ fn rust_compiles_and_reads_dictionaries_as_kotlin_does() {
         match made {
             Err(e) => {
                 writeln!(dump, "!\t{e}").unwrap();
+                if youmo_golden::recording() && path.exists() {
+                    std::fs::remove_file(&path).unwrap();
+                }
                 assert!(!path.exists(), "dict-{n}: compiled when recorded");
+                compiled.push(None);
             }
             Ok(made) => {
                 writeln!(dump, "=\t{}\t{}\t{}", made.words, made.in_base, made.unread).unwrap();
-                youmo_golden::hold_bytes(&path, &made.bytes);
                 let words: Vec<String> = source_words(&made.bytes).iter().map(|(k, v)| format!("{k}={v}")).collect();
                 writeln!(dump, "S\t{}", words.join("\t")).unwrap();
                 read(&made.bytes, if n == CASES - 1 { BIG_EVERY } else { 1 }, &mut dump);
+                compiled.push(Some(made.bytes));
             }
         }
     }
+    youmo_golden::each(0..CASES, |n| {
+        if let Some(bytes) = &compiled[n] {
+            youmo_golden::hold_bytes(parity(&format!("user/dict-{n}.ymd")), bytes);
+        }
+    });
+    youmo_golden::no_more(parity(&format!("user/dict-{CASES}.src")));
     youmo_golden::hold(parity("user/dict.tsv"), &dump);
 }

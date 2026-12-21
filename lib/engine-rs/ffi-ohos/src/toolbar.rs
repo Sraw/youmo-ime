@@ -1,12 +1,15 @@
 //! The bar's buttons with nothing typed, for ArkTS: the board crate's `toolbar`, `idle_bar` and `bar_icons`, held to the
 //! buttons this keyboard `works` with. The setting keeps the others where the user, or another phone's backup, put them.
+#[cfg(target_env = "ohos")]
 use napi_derive_ohos::napi;
 use youmo_board::bar_icons;
-use youmo_board::idle_bar::{self, Display, IdleBar};
+use youmo_board::idle_bar;
+#[cfg(target_env = "ohos")]
+use youmo_board::idle_bar::{Display, IdleBar};
 use youmo_board::toolbar::{self, Button, Choice, Item, Place, Room, Row, Situation, ToolbarConfig};
 
 /// `icon`: its name among the engine's icons.
-#[napi(object)]
+#[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarButton {
     pub key: String,
     pub icon: String,
@@ -20,7 +23,7 @@ impl From<Button> for BarButton {
 
 /// A line of 工具栏: a button by its key, or a section's heading (`|left`, `|toolbar`, `|right`), the buttons under it
 /// that section's.
-#[napi(object)]
+#[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarPageRow {
     pub key: String,
     pub shown: bool,
@@ -28,7 +31,7 @@ pub struct BarPageRow {
 
 /// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel. `more_only`: the menu key is ⋯ itself.
 /// `menu`: the menu key has the first slot, `left` after it.
-#[napi(object)]
+#[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarSlots {
     pub cell: f64,
     pub toolbar: Vec<BarButton>,
@@ -48,7 +51,7 @@ fn heading(place: Place) -> String {
 }
 
 /// The buttons of `stored` that this keyboard `works` with, in order, under the three headings.
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn toolbar_rows(stored: String, works: Vec<String>) -> Vec<BarPageRow> {
     let row = |r: Row| match r {
         Row::Section(p) => BarPageRow { key: heading(p), shown: true },
@@ -58,7 +61,7 @@ pub fn toolbar_rows(stored: String, works: Vec<String>) -> Vec<BarPageRow> {
 }
 
 /// `stored` with this keyboard's buttons as `rows` has them, the others where they were (`ToolbarConfig::arranged`).
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn toolbar_arranged(stored: String, works: Vec<String>, rows: Vec<BarPageRow>) -> String {
     let row = |r: &BarPageRow| match Place::ALL.into_iter().find(|p| heading(*p) == r.key) {
         Some(p) => Some(Row::Section(p)),
@@ -69,7 +72,7 @@ pub fn toolbar_arranged(stored: String, works: Vec<String>, rows: Vec<BarPageRow
 }
 
 /// `menu_hidden`: the menu key taken off and no screen reader on (`bar_menu_shown`).
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn toolbar_slots(
     stored: String,
     works: Vec<String>,
@@ -109,21 +112,21 @@ pub fn toolbar_slots(
 }
 
 /// The menu key on the bar: as set, and always for the screen reader.
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_menu_shown(setting: bool, screen_reader: bool) -> bool {
     toolbar::menu_key_shown(setting, screen_reader)
 }
 
 /// What a long press on a button does where the setting has it: `place` `toolbar`, `left` or `right`; `menu` whether it
 /// opens the menu of `choices` (`pin_left`, `pin_right`, `unpin`, `remove`, `settings`) or does the button's own.
-#[napi(object)]
+#[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarPress {
     pub place: String,
     pub menu: bool,
     pub choices: Vec<String>,
 }
 
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_press(stored: String, key: String) -> BarPress {
     let Some(button) = Button::of_key(&key) else {
         return BarPress { place: "toolbar".into(), menu: false, choices: vec![] };
@@ -133,9 +136,9 @@ pub fn bar_press(stored: String, key: String) -> BarPress {
     BarPress { place: place.key().into(), menu: toolbar::long_press_is_menu(button, place), choices }
 }
 
-/// The setting after `choice` on `key`; undefined where a pin leaves the bar, `row` wide in slots of about
+/// The setting after `choice` on `key`; null where a pin leaves the bar, `row` wide in slots of about
 /// `preferred`, less than two slots between its sides, counting the buttons this keyboard `works` with.
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_edited(
     stored: String,
     works: Vec<String>,
@@ -151,22 +154,24 @@ pub fn bar_edited(
 }
 
 /// Whether the bar holds what `stored` pins with two slots between, as `bar_edited` counts.
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_fits(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> bool {
     ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu }, has(&works))
 }
 
 /// A finger moved `x` and `y` vp on the bar's empty middle: a swipe across, which opens or folds the toolbar.
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_swiped_across(x: f64, y: f64, threshold: f64) -> bool {
     idle_bar::swiped_across(x as f32, y as f32, threshold as f32)
 }
 
 /// Whether the toolbar is open: as the user left it.
+#[cfg(target_env = "ohos")]
 #[napi]
 #[derive(Default)]
 pub struct BarFold(pub(crate) IdleBar);
 
+#[cfg(target_env = "ohos")]
 #[napi]
 impl BarFold {
     #[napi(constructor, catch_unwind)]
@@ -180,14 +185,14 @@ impl BarFold {
         self.0.shown() == Display::Toolbar
     }
 
-    /// `now`: uptime ms, which a clip's hint is timed by
+    /// The menu key's tap and the 工具栏 command's; `now`: uptime ms, which a clip's hint is timed by
     #[napi(catch_unwind)]
     pub fn menu_tapped(&mut self, now: Option<i64>) {
         self.0.menu_tapped(now.unwrap_or(0));
     }
 
-    /// A swipe across the empty bar, or the 工具栏 command: the menu key's tap where the bar is empty or the toolbar
-    /// open; whether it changed anything. `now`: uptime ms, as `menu_tapped`'s.
+    /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed
+    /// anything. `now`: uptime ms, as `menu_tapped`'s.
     #[napi(catch_unwind)]
     pub fn swiped(&mut self, now: Option<i64>) -> bool {
         self.0.swiped(now.unwrap_or(0)).is_some()
@@ -201,7 +206,57 @@ impl BarFold {
 }
 
 /// The menu key's icon.
-#[napi(catch_unwind)]
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn menu_icon(open: bool) -> String {
     bar_icons::menu(open).name.into()
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn keys(b: &[&str]) -> Vec<String> {
+        b.iter().map(|b| b.to_string()).collect()
+    }
+
+    fn of(b: &[BarButton]) -> Vec<&str> {
+        b.iter().map(|b| b.key.as_str()).collect()
+    }
+
+    #[test]
+    fn each_side_has_its_own_buttons_and_the_menu_key_goes_where_taken_off() {
+        let slots =
+            |works: &[&str], hidden| toolbar_slots("undo,|,hide,|,globe".into(), keys(works), 393, 44, None, hidden);
+        let s = slots(&["hide", "globe", "undo"], Some(true));
+        assert_eq!(
+            (s.menu, of(&s.left), of(&s.toolbar), of(&s.pinned)),
+            (false, vec!["globe"], vec!["undo", "more"], vec!["hide"])
+        );
+        let s = slots(&["hide", "undo"], None);
+        assert_eq!((s.menu, of(&s.left), of(&s.pinned)), (true, vec![], vec!["hide"]));
+    }
+
+    #[test]
+    fn a_long_press_tells_its_place_and_pins_what_fits() {
+        let works = keys(&["undo", "redo", "clipboard", "globe", "emoji", "voice", "hide"]);
+        let press = bar_press(String::new(), "clipboard".into());
+        assert_eq!((press.place.as_str(), press.menu), ("toolbar", true));
+        assert_eq!(press.choices, ["pin_left", "pin_right", "remove", "settings"]);
+        let edited = |stored: &str, key: &str, choice: &str| {
+            bar_edited(stored.into(), works.clone(), key.into(), choice.into(), 393, 44, true)
+        };
+        let pinned = edited("", "globe", "pin_left").unwrap();
+        let press = bar_press(pinned.clone(), "globe".into());
+        assert_eq!(
+            (press.place.as_str(), press.menu),
+            ("left", false),
+            "its own long press: the list of input methods"
+        );
+        assert!(bar_fits(pinned.clone(), works.clone(), 393, 44, true));
+        let two = edited(&pinned, "undo", "pin_left").unwrap();
+        let three = edited(&two, "redo", "pin_right").unwrap();
+        assert_eq!(edited(&three, "clipboard", "pin_left"), None, "less than two slots left between the sides");
+        let s = toolbar_slots(three, works.clone(), 393, 44, None, None);
+        assert_eq!((of(&s.left), of(&s.pinned)), (vec!["globe", "undo"], vec!["redo", "emoji", "voice", "hide"]));
+    }
 }

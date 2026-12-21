@@ -33,6 +33,7 @@ import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.doAfterTextChanged
 import androidx.lifecycle.lifecycleScope
+import androidx.navigation.fragment.findNavController
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -50,6 +51,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.quickphrase.QuickPhraseManager
@@ -142,7 +144,13 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
     override suspend fun initialize(): View {
         val read = try {
             // after any change still being saved from before a rotation
-            withContext(changes) { QuickPhraseManager.loadAll() }
+            withContext(changes) { load() }
+        } catch (e: EngineNotLoaded) {
+            // every edit asks the library too
+            Timber.w(e, "quick phrases")
+            requireContext().toast(e)
+            findNavController().popBackStack()
+            return View(requireContext())
         } catch (e: IOException) {
             Timber.w(e, "quick phrases")
             requireContext().toast(e)
@@ -827,6 +835,7 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
 
     // scrolled to first: a table switch at the list's end, ＋目录 at its top
     override fun reveal(id: String, found: (View) -> Unit) {
+        if (!::list.isInitialized) return
         val at = when (id) {
             NEW_FOLDER -> 0
             LIST_VIEW -> adapter.listAt()
@@ -869,6 +878,9 @@ class QuickPhraseFragment : ProgressFragment(), SearchAnchors {
         @OptIn(ExperimentalCoroutinesApi::class)
         @VisibleForTesting
         internal val changes = Dispatchers.IO.limitedParallelism(1)
+
+        @VisibleForTesting
+        internal var load: () -> QuickPhraseMine = { QuickPhraseManager.loadAll() }
 
         private fun Bundle.putEntry(name: String, entry: QuickPhraseEntry?) {
             if (entry != null) putStringArray(name, arrayOf(entry.key, entry.content, entry.note, entry.folder))

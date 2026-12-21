@@ -246,6 +246,7 @@ export class KeyboardHarness {
       await app.put(e[0], e[1]);
     }
     Typing.useStore(context, new SettingsStore(prefs, Writer.KEYBOARD, new SystemData(context, dir), new SeenFiles(own)));
+    h.app = app;
     h.begin(PAGE_WIDTH, PAGE_HEIGHT, PAGE_DENSITY);
     h.follow();
     h.switchField(field);
@@ -255,6 +256,12 @@ export class KeyboardHarness {
   }
 
   field: FakeField | undefined = undefined;
+  private app: SettingsStore | undefined = undefined;
+
+  /** A setting changed on the app's pages, which the keyboard reads at its next field. */
+  put(key: string, value: preferences.ValueType): Promise<void> {
+    return present(this.app, 'the app').put(key, value);
+  }
 
   // KeyboardPage's monitors, which the keys follow: Typing tells its changes by the same fields
   private follow(): void {

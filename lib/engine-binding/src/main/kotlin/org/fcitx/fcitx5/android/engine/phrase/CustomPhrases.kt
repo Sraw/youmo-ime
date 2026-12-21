@@ -8,6 +8,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.RsPhrase
 import org.fcitx.fcitx5.android.engine.rs.ffi.customPhrasesFormat
 import org.fcitx.fcitx5.android.engine.rs.ffi.customPhrasesRead
 import org.fcitx.fcitx5.android.engine.rs.wellFormed
+import org.fcitx.fcitx5.android.engine.user.dictionaryCall
 
 /** 自定义短语's file, read and written by the engine's rules. */
 class CustomPhrases private constructor(val all: List<Phrase>) {
@@ -16,8 +17,9 @@ class CustomPhrases private constructor(val all: List<Phrase>) {
     data class Phrase(val key: String, val order: Int, val value: String)
 
     companion object {
-        fun parse(text: String) = CustomPhrases(customPhrasesRead(text).map { Phrase(it.key, it.order, it.value) })
+        fun parse(text: String) = CustomPhrases(dictionaryCall { customPhrasesRead(text) }.map { Phrase(it.key, it.order, it.value) })
 
-        fun format(phrases: List<Phrase>): String = customPhrasesFormat(phrases.map { RsPhrase(it.key.wellFormed(), it.order, it.value.wellFormed()) })
+        fun format(phrases: List<Phrase>): String =
+            dictionaryCall { customPhrasesFormat(phrases.map { RsPhrase(it.key.wellFormed(), it.order, it.value.wellFormed()) }) }
     }
 }

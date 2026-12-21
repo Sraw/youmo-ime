@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin pinyin session's snapshots and answers over scripts of actions on the made-up `fixture.data`
-//! (`parity/session/`), held to the Rust session's byte for byte.
+//! The pinyin session's snapshots and answers over scripts of actions on the made-up `fixture.data`, held to the golden
+//! files (`parity/session/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -20,18 +20,17 @@ fn script_of(dump: &str) -> String {
 }
 
 #[test]
-fn sessions_answer_as_kotlin() {
+fn sessions_answer_as_recorded() {
     let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
     let data = PinyinData::open(&buf, true).expect("the fixture opens");
-    let mut cases = 0;
-    for n in 0.. {
-        let Ok(expected) = std::fs::read_to_string(parity(&format!("session/case-{n}.tsv"))) else { break };
+    youmo_golden::each(0..9, |n| {
+        let name = format!("session/case-{n}.tsv");
+        let expected = std::fs::read_to_string(parity(&name)).expect(&name);
         let mut actual = String::new();
         dump::run_in(&data, &script_of(&expected), &parity(""), &mut actual);
-        youmo_golden::hold(parity(&format!("session/case-{n}.tsv")), &actual);
-        cases += 1;
-    }
-    assert_eq!(cases, 9, "the session cases: a case-n.tsv missing ends the run early");
+        youmo_golden::hold(parity(&name), &actual);
+    });
+    youmo_golden::no_more(parity("session/case-9.tsv"));
 }
 
 /// Rust's alone, no golden: 符号候选 through the session (EmojiCandidates' placing, aside_blocks, learning).

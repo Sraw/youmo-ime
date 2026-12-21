@@ -8,6 +8,8 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.backup.RestorePlan
+import org.fcitx.fcitx5.android.core.dirsUnder
 import org.fcitx.fcitx5.android.utils.ZipEnd
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.Assert.assertEquals
@@ -72,6 +74,16 @@ class BackupEntriesTest {
                 assertFalse(File(dir.parentFile, "enough.restore.zip").exists())
             },
         )
+    }
+
+    @Test
+    fun howThisInstallsPlayDownloadsWentIsNotBackedUp() {
+        val dirs = dirsUnder(folder.newFolder("phone"))
+        dirs.sharedPrefs.mkdirs()
+        for (name in listOf("play_text_pack.xml", "other.xml")) File(dirs.sharedPrefs, name).writeText("<map/>")
+        val names = PortableBackup.picked(dirs, copied = false).map { it.first }
+        assertTrue(names.toString(), "${RestorePlan.PREFS}/other.xml" in names)
+        assertFalse(names.toString(), "${RestorePlan.PREFS}/play_text_pack.xml" in names)
     }
 
     private fun stored(name: String, bytes: ByteArray) = ByteArrayOutputStream().also { out ->

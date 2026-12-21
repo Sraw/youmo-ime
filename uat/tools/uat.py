@@ -2110,9 +2110,12 @@ HARMONY_STORAGE = "/storage/media/100/local/files/Docs"
 HARMONY_DOWNLOAD = f"{HARMONY_STORAGE}/Download"
 
 
+def newest_text_pack():
+    return max(glob.glob(os.path.join(REPO, "app/build/packs/youmo-text-v*.youmopack")), key=os.path.getmtime, default=None)
+
+
 def harmony_pack():
-    built = glob.glob(os.path.join(REPO, "app/build/packs/youmo-text-v*.youmopack"))
-    return os.environ.get("HARMONY_TEXT_PACK") or max(built, key=os.path.getmtime, default=None)
+    return os.environ.get("HARMONY_TEXT_PACK") or newest_text_pack()
 KEY_LOG_RE = re.compile(r"youmo: key (\S+)=(-?\d+),(-?\d+),(-?\d+),(-?\d+)")
 
 
@@ -2200,7 +2203,7 @@ def _middle(bounds):
 # A row of the home itself (voice, hardware, backup, about) needs none.
 HARMONY_SETTING_PAGES = {
     "methods": ["methods", "pinyin-keyboard", "shuangpin-keyboard", "english-keyboard", "t9_multi_tap", "t9_english_typing",
-                "t9-letters", "english_auto_caps", "english-words", "reset-order-", "engine/ShuangpinProfile",
+                "t9-letters", "english_auto_caps", "english-words", "engine/ShuangpinProfile",
                 "engine/ShuangpinKeysShown", "engine/ShuangpinUnpairedSlips", "engine/WubiVersion", "engine/Stroke/",
                 "engine/EnglishSuggest", "engine/EnglishAutoSpace"],
     "typing": ["key-drawing", "stroke-lift", "stroke_plain_keys", "auto_pairs", "addresses", "pause", "double-space", "aux-import",
@@ -2889,11 +2892,7 @@ class HarmonyDriver(Driver):
         self._need(f"设置里的 {key}")
         self._back_home()
         self._open_settings(key)
-        for _ in range(12):
-            if self._node(f"settings-{key}"):
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        self._scroll_to(f"settings-{key}")
         for on in states:
             if (self._node(f"settings-{key}") or {}).get("checked") != str(on).lower():
                 self._tap_node(f"settings-{key}")
@@ -2910,11 +2909,7 @@ class HarmonyDriver(Driver):
         self._need(f"设置里的 {name}")
         self._home()
         self._open_settings(key)
-        for _ in range(12):
-            if self._node(f"settings-{key}"):
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        self._scroll_to(f"settings-{key}")
         # the menu's item, not the page's group or row of the same name (拼音 → 九键)
         before = set(_layout_all(self.hdc.layout(), name))
         self._tap_node(f"settings-{key}")
@@ -2932,11 +2927,7 @@ class HarmonyDriver(Driver):
         self._need("布局页")
         self._home()
         self._open_settings("layouts")
-        for _ in range(12):
-            if self._node("settings-layouts"):
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        self._scroll_to("settings-layouts")
         self._tap_node("settings-layouts")
         name = "uat-" + os.path.basename(local)
         self.hdc.send(local, f"{HARMONY_DOWNLOAD}/{name}")
@@ -3036,11 +3027,7 @@ class HarmonyDriver(Driver):
         self._need("主题页")
         self._home()
         self._open_settings("themes")
-        for _ in range(12):
-            if self._node("settings-themes"):
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        self._scroll_to("settings-themes")
         self._tap_node("settings-themes")
         self._await("theme-pixel", "主题页")
 
@@ -3101,11 +3088,7 @@ class HarmonyDriver(Driver):
         self._need("备份页")
         self._home()
         self._open_settings("backup")
-        for _ in range(16):
-            if self._node("settings-backup"):
-                break
-            self.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
+        self._scroll_to("settings-backup")
         self._tap_node("settings-backup")
         self._await("backup-undo", "备份页")
         self._backup_done("备份页")
@@ -5117,9 +5100,9 @@ def run_ios(a, cases):
     """the cases tagged for iOS (or [cases] named) on the simulator a.sim, one at a time; the simulator shut down
     after unless --keep"""
     udid = ios_sim(a.sim)
-    pack = os.path.expanduser(a.pack)
+    pack = os.path.expanduser(a.pack or newest_text_pack() or "")
     if not os.path.isfile(pack):
-        sys.exit(f"no text pack at {pack} (--pack; ./gradlew :app:packTextPack)")
+        sys.exit(f"no text pack at {pack or 'app/build/packs'} (--pack; ./gradlew :app:packTextPack)")
     run = Run(f"{datetime.date.today().isoformat()}-ios-{ios_version()}", [c.id for c in cases], "ios")
     loop = ios_up(udid, pack, os.path.join(run.dir, "loop"))
     d = IosDriver(udid, run, loop)
@@ -5172,8 +5155,8 @@ def run_harmony(a, cases):
 
 
 # the test sources `uat.py jvm` reads @Uat from
-JVM_ROOTS = [os.path.join(REPO, p) for p in ("app/src/test", "lib/ime-core/src/test", "lib/ime-eval/src/uatTest",
-                                             "lib/keyboard-scene/src/commonTest")]
+JVM_ROOTS = [os.path.join(REPO, p) for p in ("app/src/test", "lib/ime-core/src/test", "lib/engine-binding/src/test",
+                                             "lib/ime-eval/src/uatTest", "lib/keyboard-scene/src/commonTest")]
 # the Rust tests it reads // @Uat from, and the `cargo test` output their results come from
 CARGO_ROOTS = [os.path.join(REPO, "lib/engine-rs")]
 CARGO_LOG = "lib/engine-rs/target/test.log"
@@ -5240,6 +5223,11 @@ def uat_tests(roots):
 CARGO_UAT_RE = re.compile(r"^[ \t]*// @Uat\(([^)]*)\)[ \t]*\n(?:[ \t]*//[^\n]*\n)*[ \t]*#\[test\][ \t]*\n[ \t]*fn[ \t]+(\w+)[ \t]*\(", re.M)
 
 
+def _uat_tags(text):
+    """the // @Uat comments of text, one missing its ("ID") too: the readers pass over it without a word"""
+    return len(re.findall(r"^\s*//\s*@Uat\b", text, re.M))
+
+
 def cargo_uat_tests(roots):
     """{case id: [("cargo", function)]} from // @Uat("…") above Rust #[test] functions under [roots]"""
     found = {}
@@ -5251,8 +5239,8 @@ def cargo_uat_tests(roots):
                     continue
                 text = open(os.path.join(dirpath, name), encoding="utf-8").read()
                 matched = CARGO_UAT_RE.findall(text)
-                if len(matched) != text.count("// @Uat("):
-                    print(f"warning: {name}: {text.count('// @Uat(')} @Uat, {len(matched)} read", file=sys.stderr)
+                if len(matched) != _uat_tags(text):
+                    print(f"warning: {name}: {_uat_tags(text)} @Uat, {len(matched)} read", file=sys.stderr)
                 for ids, fn in matched:
                     for cid in re.findall(r'"([^"]+)"', ids):
                         found.setdefault(cid, []).append(("cargo", fn))
@@ -5298,8 +5286,8 @@ def ios_uat_tests(roots):
                 text = open(os.path.join(dirpath, name), encoding="utf-8").read()
                 classes = [(m.start(), m.group(1) or m.group(2)) for m in SWIFT_CLASS_RE.finditer(text)]
                 matched = len(IOS_UAT_RE.findall(text))
-                if matched != text.count("// @Uat("):
-                    print(f"warning: {name}: {text.count('// @Uat(')} @Uat, {matched} read", file=sys.stderr)
+                if matched != _uat_tags(text):
+                    print(f"warning: {name}: {_uat_tags(text)} @Uat, {matched} read", file=sys.stderr)
                 for m in IOS_UAT_RE.finditer(text):
                     cls = next((n for at, n in reversed(classes) if at < m.start()), None)
                     if not cls:
@@ -5341,8 +5329,10 @@ def xcresult_tests(doc):
 
 
 def named_tests(needs):
-    """the "Class.method" names a needs=jvm text lists ("Class" alone names no method), separated by 、"""
-    return [n.strip() for n in needs.split(":", 1)[1].split("、") if "." in n]
+    """the "Class.method" names a needs=jvm text lists ("Class" alone names no method), separated by 、; what follows a
+    name after ， is said of the other platforms"""
+    names = [n.split("，", 1)[0].strip() for n in needs.split(":", 1)[1].split("、")]
+    return [n for n in names if "." in n]
 
 
 def needs_problems(cases, found):
@@ -5457,8 +5447,8 @@ def harmony_uat_tests(roots):
                     continue
                 text = open(os.path.join(dirpath, name), encoding="utf-8").read()
                 matched = HARMONY_UAT_RE.findall(text)
-                if len(matched) != text.count("// @Uat("):
-                    print(f"warning: {name}: {text.count('// @Uat(')} @Uat, {len(matched)} read", file=sys.stderr)
+                if len(matched) != _uat_tags(text):
+                    print(f"warning: {name}: {_uat_tags(text)} @Uat, {len(matched)} read", file=sys.stderr)
                 for ids, cls, method in matched:
                     for cid in re.findall(r'"([^"]+)"', ids):
                         found.setdefault(cid, []).append((cls, method))
@@ -5757,6 +5747,21 @@ def jvm_name_problems(lines, functions, rust=frozenset()):
     return out
 
 
+def untagged_rust_tests(cases, lines, found, rust):
+    """{case id: names} of the tests in [rust] a needs=jvm case's **JVM** line names that carry no @Uat of the case in
+    [found]: they pass or fail without the case's record showing it"""
+    out = {}
+    for cid, line in sorted(lines.items()):
+        if place(cases.get(cid)) != "jvm":
+            continue
+        tagged = {method for cls, method in found.get(cid, []) if cls == "cargo"}
+        # told with its module or not
+        named = {m.group(1) for m in map(TOLD_TEST_RE.fullmatch, re.findall(r"`([^`]+)`", line)) if m} & set(rust)
+        if named - tagged:
+            out[cid] = sorted(named - tagged)
+    return out
+
+
 def class_name_problems(texts, classes):
     """the test classes a case's text {file: text} names that are not in [classes]"""
     return [f"{f}:{n}: names {name}, which is no test class"
@@ -5803,12 +5808,17 @@ def cmd_counts(a):
     everywhere = {c.id for c in CASES.values() if set(c.platforms) == set(PLATFORMS)}
     n, problems = tally({c.id: c.needs for c in CASES.values()}, priority, set(lines), everywhere,
                         ios_uat_tests(IOS_UAT_ROOTS), harmony_uat_tests(HARMONY_UAT_ROOTS))
-    problems += jvm_name_problems(lines, test_functions(REPO), rust_tests(REPO))
+    cases, found, rust = {c.id: c.needs for c in CASES.values()}, all_uat_tests(), rust_tests(REPO)
+    problems += jvm_name_problems(lines, test_functions(REPO), rust)
+    problems += needs_problems(cases, found)
     texts = {f: open(os.path.join(UAT, f), encoding="utf-8").read() for f in os.listdir(UAT) if CASES_RE.match(f)}
     problems += class_name_problems(texts, test_classes(REPO))
     problems += platform_problems(CASES.values())
     line = counts_line(n)
     print(line)
+    untagged = untagged_rust_tests(cases, lines, found, rust)
+    print(f"note: {sum(map(len, untagged.values()))} Rust tests named by jvm cases without the case's // @Uat, so uat.py jvm "
+          f"does not read them: {'、'.join(untagged)}")
     for p in problems:
         print("problem:", p)
     readme = open(os.path.join(UAT, "README.md"), encoding="utf-8").read()
@@ -5841,8 +5851,7 @@ def main():
     r.add_argument("--real-device", action="store_true",
                    help="HarmonyOS: run on a device that is not an emulator (each case clears the app's data)")
     r.add_argument("--sim", default="youmo-ios-uat", help="the iOS simulator's name (a clone of its own)")
-    r.add_argument("--pack", default=os.path.join(REPO, "app/build/packs/youmo-text-v1.youmopack"),
-                   help="the text pack the iOS app imports")
+    r.add_argument("--pack", help="the text pack the iOS app imports (default: app/build/packs' newest)")
     r.add_argument("--keep", action="store_true", help="iOS: the simulator left booted")
     r_voice = r.add_mutually_exclusive_group()
     r_voice.add_argument("--no-voice", action="store_true", help="the voice pack not imported: the voice cases elsewhere")
@@ -5870,7 +5879,7 @@ def main():
     f.add_argument("runs", nargs="*")
     j = sub.add_parser("jvm")
     j.add_argument("--results", default="app/build/test-results/testDebugUnitTest,app/build/test-results/testDebugUnitTestAt29,"
-                                         "lib/ime-core/build/test-results/test,"
+                                         "lib/ime-core/build/test-results/test,lib/engine-binding/build/test-results/test,"
                                          "lib/ime-eval/build/test-results/uatTest,lib/keyboard-scene/build/test-results/jvmTest")
     j.add_argument("--cargo-log", default=CARGO_LOG, help="the output of lib/engine-rs's cargo test, kept there")
     hu = sub.add_parser("harmony-unit", help="the cases the HarmonyOS harness asserts by // @Uat, from harness.sh's results")

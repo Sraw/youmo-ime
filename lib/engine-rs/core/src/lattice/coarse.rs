@@ -11,6 +11,7 @@ use std::collections::HashSet;
 pub struct CoarseWords {
     ids: Vec<u64>,
     texts: HashSet<Vec<u16>>,
+    longest: usize,
     // coarse only as a whole candidate
     alone: HashSet<Vec<u16>>,
     // the merged dictionaries' ids of the listed texts, sorted, for the model (serial) they came from
@@ -34,9 +35,11 @@ impl CoarseWords {
                 ids[i] |= 1 << b;
             }
         }
+        let texts: HashSet<Vec<u16>> = words.iter().map(|w| w.encode_utf16().collect()).collect();
         CoarseWords {
             ids,
-            texts: words.iter().map(|w| w.encode_utf16().collect()).collect(),
+            longest: texts.iter().map(Vec::len).max().unwrap_or(0),
+            texts,
             alone: HashSet::new(),
             merged: RefCell::new(None),
         }
@@ -46,6 +49,10 @@ impl CoarseWords {
     pub fn with_alone(mut self, words: &[String]) -> Self {
         self.alone = words.iter().map(|w| w.encode_utf16().collect()).collect();
         self
+    }
+
+    pub fn any_alone(&self) -> bool {
+        !self.alone.is_empty()
     }
 
     pub fn is_alone(&self, text: &[u16]) -> bool {
@@ -63,7 +70,7 @@ impl CoarseWords {
 
     /// `longest`: the longest listed text, in UTF-16 units.
     pub fn longest(&self) -> usize {
-        self.texts.iter().map(Vec::len).max().unwrap_or(0)
+        self.longest
     }
 
     /// Listed and never typed by the user; [word] in a vocabulary of [vocabulary_size], or the [user]'s past it.

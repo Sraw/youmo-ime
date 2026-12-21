@@ -278,6 +278,7 @@ impl BarFold {
         bar.shown() == Display::Toolbar
     }
 
+    /// The menu key's tap and the 工具栏 command's.
     pub fn menu_tapped(&self) {
         held(&self.0).menu_tapped(0);
     }
@@ -286,8 +287,8 @@ impl BarFold {
         held(&self.0).field_started(password);
     }
 
-    /// A swipe across the empty bar, or the 工具栏 command: the menu key's tap where the bar is empty or the toolbar
-    /// open; whether it changed anything.
+    /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed
+    /// anything.
     pub fn swiped(&self) -> bool {
         held(&self.0).swiped(0).is_some()
     }

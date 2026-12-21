@@ -6,7 +6,6 @@ package org.fcitx.fcitx5.android.data.prefs
 
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyles
-import org.fcitx.fcitx5.android.input.keyboard.SwipeSlotsCache
 import org.fcitx.fcitx5.android.settings.SettingsSchema
 import org.fcitx.fcitx5.android.utils.appContext
 import org.fcitx.fcitx5.android.utils.vibrator
@@ -61,7 +60,6 @@ object SettingConditions {
     private fun fact(name: String): Boolean = when (name) {
         "amplitude_control" -> appContext.vibrator.hasAmplitudeControl()
         "split_dock_offered" -> KeyboardStyles.splitDockOffered(appContext)
-        "swipe_strokes" -> SwipeSlotsCache.current.strokes
         else -> false
     }
 }

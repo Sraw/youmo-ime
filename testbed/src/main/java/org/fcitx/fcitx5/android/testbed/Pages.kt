@@ -187,6 +187,17 @@ object Pages {
         field("login_retry", "输错就清空的密码", TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD, EditorInfo.IME_ACTION_DONE) {
             onAction = { setText(""); true }
         }
+        // above its field, so in sight with the keyboard up. The type itself changes (and input restarts), as in a web
+        // page's; Material's eye only changes how the text is drawn
+        val hidden = TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        lateinit var shows: TbEdit
+        button("显示密码") {
+            val show = shows.inputType == hidden
+            shows.inputType = if (show) TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD else hidden
+            shows.setSelection(shows.length())
+            it.text = if (show) "隐藏密码" else "显示密码"
+        }
+        shows = field("login_show", "能显示的密码", hidden)
     }
 
     // the widgets force their inputType: AutoCompleteTextView adds AUTO_COMPLETE, SearchView AUTO_COMPLETE + NO_SUGGESTIONS

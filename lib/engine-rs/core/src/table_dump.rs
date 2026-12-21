@@ -10,7 +10,8 @@
 //! code as read and whether a key was read as another. A line starting with `@` sets what follows, and is echoed:
 //! `@preset` a `TableOptions` preset's name or `DEFAULT`; `@opt name=value` one option (`autoSelect`,
 //! `sortByCodeLength`, `hint` `on`/`off`; `autoSelectLength`, `noMatchAutoSelectLength`,
-//! `noSortInputLength` a number; `matchingKey`, `pinyinKey` a key or `-`; `endKeys`, `selectionKeys` keys or `-`);
+//! `noSortInputLength` a number, of no effect on the order; `matchingKey`, `pinyinKey` a key or `-`; `endKeys`,
+//! `selectionKeys` keys or `-`);
 //! `@language on|off` the word model for 重码 and slips; `@before` the text before, or `-`; `@shared` and
 //! `@merged` comma-separated texts the user's lexicon shares (`*` first: the user's own; `!`: blocked) and the
 //! merged dictionaries' longer-code words, or `-`; `@hidden code:text,...` blocked under a code and `@held

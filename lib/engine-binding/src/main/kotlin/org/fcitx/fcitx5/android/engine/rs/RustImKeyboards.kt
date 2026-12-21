@@ -133,7 +133,7 @@ object RustImKeyboards {
 
 /** What a field makes of its keys, decided by the board crate; on any thread. */
 object RustKeyRules {
-    /** [PendingInputPolicy.resolve]. */
+    /** What becomes of half-typed input at a key that types none: the board's `pending_input`. */
     fun resolve(languageCode: String, hasPreedit: Boolean, address: Boolean): Resolution =
         KeyPolicyDoor.ask(RESOLVE) { text(languageCode).flag(hasPreedit).flag(address) }?.let { Resolution.entries[it.number()] } ?: Resolution.None
 
@@ -141,7 +141,7 @@ object RustKeyRules {
     fun typesAsIs(key: String, address: Boolean, reads: (Int) -> Boolean): Boolean =
         address && KeyPolicyDoor.ask(TYPES_AS_IS) { text(key) }?.flag() == true && !reads(key.codePointAt(0))
 
-    /** [ShiftSeparator.on]. */
+    /** Shift is 分词 ([ShiftSeparator]) on what is [shown] and what the engine last [answered]. */
     fun shiftSeparates(shown: String, answered: String, composing: Boolean): Boolean =
         composing && KeyPolicyDoor.ask(SHIFT_SEPARATES) { text(shown).text(answered) }?.flag() == true
 

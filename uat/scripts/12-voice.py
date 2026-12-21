@@ -548,18 +548,6 @@ def vo50_in(d, chrome):
     return f"{where}：说出「{t}」，重打「徐婧」后问了（微信、备忘录要在 6T 上跑，待做）"
 
 
-case("VO-42", needs="jvm:VoiceAskUatTest.notTappedNothingIsAdded、"
-     "VoiceEditsTest.asked once in a window, again in the next (Q6)")(lambda d: None)
-
-
-case("VO-43", needs="jvm:VoiceEditsTest.what is not asked about、VoiceEditsTest.the word to ask about、"
-     "VoiceEditsTest.typed by what is no word typed, the window ends (Q5)")(lambda d: None)
-
-
-case("VO-44", needs="jvm:"
-     "VoiceEditsTest.asked again at the same place, the word it adds takes the first's place (review M4)")(lambda d: None)
-
-
 case("VO-46", needs="jvm:VoiceAskUatTest.aFieldThatLearnsNothingIsNotFollowed")(lambda d: None)
 
 
@@ -579,17 +567,6 @@ def vo47(d):
     d.open_page("text")
     t = retyped_asks(d, between=nothing_said)
     return f"说出「{t}」，再按住空格什么都没说（没上屏），之后删到句末重打「徐婧」照样问"
-
-
-case("VO-49", needs="jvm:VoiceEditsTest.edits made other ways than Backspace at the end、"
-     "VoiceEditsTest.the window ends where what happened is not sure、VoiceEditsTest.an emoji's Backspace is not counted")(lambda d: None)
-
-
-case("VO-51", needs="jvm:VoiceAskUatTest.howToHaveAWordRememberedIsSaidOnce、"
-     "VoiceEditsTest.one character typed again is told once how to have it remembered (Q3)")(lambda d: None)
-
-
-case("VO-52", needs="jvm:VoiceEditsTest.asked once in a window, again in the next (Q6)")(lambda d: None)
 
 
 @case("VO-54", base="B0-设置", mutates=True, needs=EV)

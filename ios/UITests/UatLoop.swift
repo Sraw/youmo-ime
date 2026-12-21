@@ -115,14 +115,14 @@ final class UatLoop: XCTestCase {
     /// The app with the text pack in (imported from PACK_PATH when not), its field focused, our keyboard up.
     private func launch(_ args: [String]) throws {
         app = XCUIApplication()
-        app.launchArguments = ["-focusField"] + args
+        app.launchArguments = ["-focusField", "-setup_tried", "YES"] + args
         app.launch()
         let status = app.staticTexts["packStatus"]
         guard status.waitForExistence(timeout: 10) else { throw Failed(description: "no packStatus") }
         if !status.label.hasPrefix("已导入") {
             guard let pack = env["PACK_PATH"], !pack.isEmpty else { throw Failed(description: "no pack, no PACK_PATH") }
             app.terminate()
-            app.launchArguments = ["-focusField", "-importPack", pack] + args
+            app.launchArguments = ["-focusField", "-setup_tried", "YES", "-importPack", pack] + args
             app.launch()
             let until = Date().addingTimeInterval(180)
             while !app.staticTexts["packStatus"].label.hasPrefix("已导入") {

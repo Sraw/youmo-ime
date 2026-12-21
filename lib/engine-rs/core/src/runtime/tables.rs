@@ -448,11 +448,6 @@ impl SharedWords for Shared<'_> {
     fn blockable(&self, text: &[u16]) -> bool {
         code_point_count(text) >= 2 && super::factory::pinyin_of(&self.parts.assets, text).is_some()
     }
-
-    fn forget(&self, text: &[u16]) {
-        let habits = self.parts.learner.borrow_mut().habits();
-        crate::learn::Habits::forget(&*habits, text);
-    }
 }
 
 /// `sameCode`: of [texts], those [table] cannot type, each with the table word that commits first: a shorter code

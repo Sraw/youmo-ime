@@ -398,6 +398,9 @@ class KeyboardHarness(
         relayout()
     }
 
+    /** False: a read the test holds on the recognizer's thread, as a slow one, is not waited for. */
+    var readsAwaited = true
+
     fun idle() {
         // one task at a time, so a task reposting itself for ever fails here instead of hanging at 100% CPU
         val looper = shadowOf(Looper.getMainLooper())
@@ -409,7 +412,7 @@ class KeyboardHarness(
                 check(++ran <= IDLE_TASKS) { "the main looper never idles: $IDLE_TASKS tasks run, more posted each time" }
                 looper.runOneTask()
             }
-            if (!HandwritingRecognition.sharedBusy) break
+            if (!readsAwaited || !HandwritingRecognition.sharedBusy) break
             check(System.currentTimeMillis() < end) { "the handwriting recognizer's reads not in after $WAIT_MS ms" }
             Thread.sleep(1)
         }

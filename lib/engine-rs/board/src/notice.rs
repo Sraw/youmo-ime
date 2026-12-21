@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The keyboard's one notice (ime-core's `NoticeState` and `ChipTyping`): when typing puts it away and how long it stays.
+//! The keyboard's one notice (ime-core's `NoticeState` and `ChipTyping`): when typing puts it away and how long it
+//! stays.
 
 /// One with a button (撤销, 记住): long enough to reach for it.
 pub const UNDO_MS: i64 = 3000;
@@ -11,9 +12,6 @@ pub const STEADY_MS: i64 = 2000;
 
 /// A line said, with nothing to reach for.
 pub const SAID_MS: i64 = 1000;
-
-/// Words offered to remember: no time of their own; a key, another field or the keyboard going puts them away.
-pub const STAYS: i64 = i64::MAX;
 
 /// `lapsed`: the replaced one's act.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -117,7 +115,8 @@ impl<U: PartialEq> NoticeState<U> {
     }
 }
 
-/// Whether typing went on since the undo chip came: typing hides it, an act's own list shown anew (same preedit) keeps it.
+/// Whether typing went on since the undo chip came: typing hides it, an act's own list shown anew (same preedit) keeps
+/// it.
 #[derive(Clone, Debug)]
 pub struct ChipTyping {
     /// The editor's, the bar's.

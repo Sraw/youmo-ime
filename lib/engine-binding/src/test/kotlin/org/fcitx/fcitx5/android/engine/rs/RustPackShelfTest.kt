@@ -221,7 +221,7 @@ class RustPackShelfTest {
         ).take(2).forEach { assertTrue(it, it.startsWith("bad file")) }
     }
 
-    // the shelf 0.7.1 left (pack-0.7.1, `key` its public key): two text packs imported, a voice pack damaged, a staging left
+    // contract: the shelf 0.7.1 left (pack-0.7.1, `key` its public key): two text packs imported, a voice pack damaged, a staging left
     @Test
     fun a071ShelfIsRead() {
         val fixture = File("src/test/resources/pack-0.7.1")

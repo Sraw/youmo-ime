@@ -77,8 +77,28 @@ class ClipboardSearchUi(
 
     var onPick: ((ClipboardEntry) -> Unit)? = null
 
-    /** A result's view made: its long press and a screen reader's actions put on. */
-    var onMade: ((View, Hit) -> Unit)? = null
+    /** A result put on a view: its long press and a screen reader's actions put on, their ids given. */
+    var onMade: ((View, Hit) -> List<Int>)? = null
+
+    private class Chip(val view: TextView) {
+        var entry: ClipboardEntry? = null
+
+        // the last result's, taken off before the next one's go on
+        var a11yActions = emptyList<Int>()
+    }
+
+    // by place, kept as the results change: a screen reader's focus stays on one, and not all are made anew at each letter
+    private val chips = mutableListOf<Chip>()
+
+    // the query's description says it
+    private val none = TextView(context).apply {
+        setText(R.string.clipboard_search_none)
+        textSize = 14f
+        setTextColor(theme.altKeyTextColor)
+        importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        visibility = View.GONE
+        row.addView(this, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+    }
 
     private var shown = ""
 
@@ -115,30 +135,22 @@ class ClipboardSearchUi(
         // the search stops at its limit: more may be there
         val found = if (hits.size >= RustClipboardSearch.LIMIT) R.string.clipboard_search_found_more else R.string.clipboard_search_found
         query.contentDescription = if (letters.isEmpty()) null else context.getString(found, letters, hits.size)
-        row.removeAllViews()
-        if (letters.isNotEmpty() && hits.isEmpty()) {
-            row.addView(TextView(context).apply {
-                setText(R.string.clipboard_search_none)
-                textSize = 14f
-                setTextColor(theme.altKeyTextColor)
-                // the query's description says it
-                importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
-            }, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT))
+        none.visibility = if (letters.isNotEmpty() && hits.isEmpty()) View.VISIBLE else View.GONE
+        while (chips.size > hits.size) row.removeView(chips.removeAt(chips.lastIndex).view)
+        while (chips.size < hits.size) {
+            val chip = Chip(chipView())
+            chips += chip
+            row.addView(chip.view, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
+                setMargins(dp(MARGIN), 0, dp(MARGIN), 0)
+            })
         }
-        for (hit in hits) row.addView(chip(hit), LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT).apply {
-            setMargins(dp(MARGIN), 0, dp(MARGIN), 0)
-        })
+        hits.forEachIndexed { i, hit -> put(hit, chips[i]) }
         // the same letters after one of a result's actions: the row stays where it was, as far as it still goes
         if (typed != shown) results.scrollTo(0, 0)
         shown = typed
     }
 
-    private fun chip(hit: Hit) = TextView(context).apply {
-        val (shown, at) = RustClipboardSearch.excerpt(hit.entry.text, hit.match)
-        text = SpannableString(shown).apply {
-            setSpan(StyleSpan(Typeface.BOLD), at.first, at.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            setSpan(UnderlineSpan(), at.first, at.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-        }
+    private fun chipView() = TextView(context).apply {
         textSize = 14f
         maxLines = lines
         maxWidth = dp(CHIP_MAX_WIDTH)
@@ -157,17 +169,32 @@ class ClipboardSearchUi(
                 setColor(Color.WHITE)
             }
         )
-        if (hit.favorite != null) {
-            ContextCompat.getDrawable(context, R.drawable.ic_baseline_star_24)?.mutate()?.let { star ->
-                star.setTint(look.color.value)
-                star.setBounds(0, 0, dp(STAR), dp(STAR))
-                setCompoundDrawablesRelative(star, null, null, null)
-                compoundDrawablePadding = dp(2)
-            }
-            contentDescription = context.getString(R.string.clipboard_search_favorite, shown)
+        compoundDrawablePadding = dp(2)
+    }
+
+    private fun star() = ContextCompat.getDrawable(context, R.drawable.ic_baseline_star_24)?.mutate()?.also {
+        it.setTint(look.color.value)
+        it.setBounds(0, 0, dp(STAR), dp(STAR))
+    }
+
+    private fun put(hit: Hit, chip: Chip) = chip.view.run {
+        // a finger down on it meant the one before: its lift and its long press do nothing
+        if (chip.entry != hit.entry) {
+            cancelPendingInputEvents()
+            isPressed = false
         }
+        chip.entry = hit.entry
+        val (shown, at) = RustClipboardSearch.excerpt(hit.entry.text, hit.match)
+        text = SpannableString(shown).apply {
+            setSpan(StyleSpan(Typeface.BOLD), at.first, at.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+            setSpan(UnderlineSpan(), at.first, at.last + 1, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        }
+        val favorite = hit.favorite != null
+        setCompoundDrawablesRelative(if (favorite) star() else null, null, null, null)
+        contentDescription = if (favorite) context.getString(R.string.clipboard_search_favorite, shown) else null
         setOnClickListener { onPick?.invoke(hit.entry) }
-        onMade?.invoke(this, hit)
+        chip.a11yActions.forEach { ViewCompat.removeAccessibilityAction(this, it) }
+        chip.a11yActions = onMade?.invoke(this, hit).orEmpty()
     }
 
     private companion object {

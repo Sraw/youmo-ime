@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.engine.runtime
 
-
 /** Words imported in batches, learned from only once the user types them. */
 object ImportLayer {
     /** [localDay]: days since the epoch; [left]: words not the user's yet. */

@@ -344,17 +344,14 @@ Java_com_k2fsa_sherpa_onnx_OnlineRecognizer_createStream(JNIEnv *env,
                                                          jstring hotwords) {
   auto recognizer = reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
 
-  const char *p = env->GetStringUTFChars(hotwords, nullptr);
-  if (!p) return 0;  // OutOfMemoryError pending
-  std::string hws = p;
-  env->ReleaseStringUTFChars(hotwords, p);
-
   // youmo: building the hotwords' graph (~78k words) can throw (bad_alloc): a
   // Java RuntimeException, as createStreamWithBlocked's
   // The user is responsible to free the returned pointer.
   return SafeJNI(
       env, "OnlineRecognizer_createStream",
       [&]() -> jlong {
+        // not GetStringUTFChars, as createStreamWithBlocked's
+        std::string hws = JStringToUtf8(env, hotwords);
         std::unique_ptr<sherpa_onnx::OnlineStream> stream =
             hws.empty() ? recognizer->CreateStream()
                         : recognizer->CreateStream(hws);
@@ -374,18 +371,11 @@ Java_com_k2fsa_sherpa_onnx_OnlineRecognizer_createStreamWithBlocked(
       [&]() -> jlong {
         auto recognizer =
             reinterpret_cast<sherpa_onnx::OnlineRecognizer *>(ptr);
-        auto str = [env](jstring j) {
-          std::string s;
-          if (!j) return s;
-          const char *utf = env->GetStringUTFChars(j, nullptr);
-          if (utf) {
-            s = utf;
-            env->ReleaseStringUTFChars(j, utf);
-          }
-          return s;
-        };
+        // not GetStringUTFChars: its surrogates match no token, so a held
+        // character past U+FFFF would not be kept out
         std::unique_ptr<sherpa_onnx::OnlineStream> s =
-            recognizer->CreateStream(str(j_hotwords), str(j_blocked));
+            recognizer->CreateStream(JStringToUtf8(env, j_hotwords),
+                                     JStringToUtf8(env, j_blocked));
         return (jlong)s.release();
       },
       (jlong)0);

@@ -1,5 +1,6 @@
-# The engine in Rust (specs/rust-engine.md): the core library, its command line, which the parity checks run, and
-# the sentence model's SIMD kernel.
+# The engine in Rust (specs/rust-engine.md): the core library and the sentence model's SIMD kernel, what the apps share
+# beside it, the bindings of each platform, and the tools: dict makes the data, eval measures, golden records what the
+# tests hold, replay runs cases.
 [workspace]
 members = ["core", "dict", "eval", "golden", "kernel", "ffi", "bindgen", "scene", "pack", "typist", "ffi-ios", "ffi-ohos", "ffi-web", "host", "settings", "zip", "backup", "board", "replay", "themes", "kept", "voice", "voice-ohos"]
 resolver = "3"

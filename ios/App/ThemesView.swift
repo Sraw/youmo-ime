@@ -276,40 +276,68 @@ struct ThemesView: View {
     @Environment(\.colorScheme) private var scheme
     @State private var importing = false
     @State private var deleting: ThemeModel.Card?
+
+    private static let maker = URL(string: "https://sraw.github.io/youmo-ime/theme-maker/")!
+
+    // not a List: one row of it would draw every card at once, and its long press lift them all
     var body: some View {
         ScrollView {
-            VStack(alignment: .leading, spacing: 16) {
-                Toggle("跟随系统深色模式", isOn: Binding(get: { model.follows }, set: { model.set([ThemeStore.followKey: $0]) }))
-                    .accessibilityIdentifier("themeFollow")
-                if model.follows {
-                    slot("浅色模式主题", ThemeStore.lightKey, dark: false)
-                    slot("深色模式主题", ThemeStore.darkKey, dark: true)
-                } else if let s = model.shown(dark: scheme == .dark), !s.user,
-                          let c = model.cards.first(where: { !$0.user && $0.id == s.id }), c.light, c.dark {
-                    Picker("版本", selection: Binding(get: { s.dark }, set: { model.pick(c, systemDark: $0) })) {
-                        Text("浅色").tag(false)
-                        Text("深色").tag(true)
+            VStack(alignment: .leading, spacing: 24) {
+                group {
+                    NavigationLink { SettingsPage(title: "大小与样式", sections: SettingTexts.look) } label: {
+                        HStack {
+                            SettingLabel(title: "大小与样式", summary: "键盘高度、边距、编码行、候选字号、按键边框、间距和圆角")
+                                .multilineTextAlignment(.leading)
+                            Spacer()
+                            Image(systemName: "chevron.right").font(.footnote.weight(.semibold)).foregroundStyle(.tertiary)
+                                .accessibilityHidden(true)
+                        }
+                        .contentShape(Rectangle())
                     }
-                    .pickerStyle(.segmented)
+                    .buttonStyle(.plain)
+                    .accessibilityIdentifier("settings-look")
                 }
-                NavigationLink { SettingsPage(title: "大小与样式", sections: SettingTexts.look) } label: {
-                    SettingLabel(title: "大小与样式", summary: "键盘高度、边距、编码行、候选字号、按键边框、间距和圆角")
-                        .frame(maxWidth: .infinity, alignment: .leading)
+                titled("主题") {
+                    Toggle("跟随系统深色模式", isOn: Binding(get: { model.follows }, set: { model.set([ThemeStore.followKey: $0]) }))
+                        .accessibilityIdentifier("themeFollow")
+                    if model.follows {
+                        Divider()
+                        slot("浅色模式主题", ThemeStore.lightKey, dark: false)
+                        Divider()
+                        slot("深色模式主题", ThemeStore.darkKey, dark: true)
+                    } else if let s = model.shown(dark: scheme == .dark), !s.user,
+                              let c = model.cards.first(where: { !$0.user && $0.id == s.id }), c.light, c.dark {
+                        Divider()
+                        Picker("版本", selection: Binding(get: { s.dark }, set: { model.pick(c, systemDark: $0) })) {
+                            Text("浅色").tag(false)
+                            Text("深色").tag(true)
+                        }
+                        .pickerStyle(.segmented)
+                    }
                 }
-                .accessibilityIdentifier("settings-look")
-                Button(model.busy ? "请稍候…" : "导入主题文件") { importing = true }
-                    .disabled(model.busy)
-                    .accessibilityIdentifier("importTheme")
-                Text("主题文件（.theme）在主题制作网页上做；也能导入百度、讯飞、搜狗手机版、FlorisBoard、同文的皮肤。iPhone 键盘不显示背景图。")
-                    .font(.footnote)
-                    .foregroundStyle(.secondary)
-                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12)], spacing: 16) {
+                VStack(alignment: .leading, spacing: 8) {
+                    group {
+                        Button(model.busy ? "请稍候…" : "导入主题文件") { importing = true }
+                            .disabled(model.busy)
+                            .accessibilityIdentifier("importTheme")
+                        Divider()
+                        Link("在网页上做主题", destination: Self.maker).accessibilityIdentifier("themeMaker")
+                    }
+                    Text("主题文件（.theme）在网页上做；也能导入百度、讯飞、搜狗手机版、FlorisBoard、同文的皮肤。iPhone 键盘不显示背景图。")
+                        .font(.footnote)
+                        .foregroundStyle(.secondary)
+                        .padding(.horizontal, Self.inset)
+                }
+                LazyVGrid(columns: [GridItem(.adaptive(minimum: 150), spacing: 12, alignment: .top)], spacing: 16) {
                     ForEach(model.cards, id: \.key) { card($0) }
                 }
             }
-            .padding()
+            .padding(.horizontal, 16)
+            .padding(.vertical, 12)
         }
-        .navigationTitle("主题")
+        .background(Color(.systemGroupedBackground).ignoresSafeArea())
+        .navigationTitle("外观")
+        .navigationBarTitleDisplayMode(.inline)
         .onAppear { model.refresh() }
         .fileImporter(isPresented: $importing, allowedContentTypes: [.data]) { result in
             if case let .success(url) = result { model.open(url) }
@@ -322,6 +350,27 @@ struct ThemesView: View {
         }
         .sheet(isPresented: Binding(get: { model.exported != nil }, set: { if !$0 { model.exported = nil } })) {
             if let url = model.exported { ShareSheet(url: url) }
+        }
+    }
+
+    private static let inset: CGFloat = 20
+
+    // as a Form's section draws its rows, rounder since iOS 26
+    private func group<Rows: View>(@ViewBuilder _ rows: () -> Rows) -> some View {
+        var corner: CGFloat = 10
+        if #available(iOS 26, *) { corner = 26 }
+        return VStack(alignment: .leading, spacing: 12, content: rows)
+            .frame(maxWidth: .infinity, alignment: .leading)
+            .padding(.horizontal, Self.inset)
+            .padding(.vertical, 14)
+            .background(Color(.secondarySystemGroupedBackground), in: RoundedRectangle(cornerRadius: corner, style: .continuous))
+    }
+
+    private func titled<Rows: View>(_ title: String, @ViewBuilder _ rows: () -> Rows) -> some View {
+        VStack(alignment: .leading, spacing: 8) {
+            Text(title).font(.subheadline.weight(.semibold)).foregroundStyle(.secondary).padding(.horizontal, Self.inset)
+                .accessibilityAddTraits(.isHeader)
+            group(rows)
         }
     }
 

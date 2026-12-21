@@ -27,7 +27,10 @@ internal fun utf16Bytes(text: String): ByteArray {
     return bytes
 }
 
-/** Half a character a text field may hold, as `?`, as a file has it: a Rust String cannot hold one, and its encoder throws. */
+/**
+ * Half a character a text field may hold, as `?`, as a file written of it has: a Rust String cannot hold one, and its
+ * encoder throws. The doors that take UTF-16 ([Packed], uniffi.toml's Utf16) read it as U+FFFD instead.
+ */
 internal fun String.wellFormed(): String = if (none { it.isSurrogate() }) this else String(toByteArray())
 
 private const val BYTE = 0xff

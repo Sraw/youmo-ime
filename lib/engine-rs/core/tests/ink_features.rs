@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The recognizer's input held to `parity/handwriting/ink-golden.json.gz`, made by the training sources'
+//! contract: the recognizer's input held to `parity/handwriting/ink-golden.json.gz`, made by the training sources'
 //! `gen_golden.py` through `portable.py`: what the models were trained on, so a feature drawn otherwise misreads.
 
 use serde_json::Value;

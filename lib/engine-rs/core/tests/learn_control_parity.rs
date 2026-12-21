@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Sessions of typing on the Kotlin `LearnLog` with a `LearningControl` attached, under a made-up clock
-//! (`parity/learn-control`): acts taken back, 清掉最近, 清空学到的,
-//! the older builds' files set aside and dropped; held to the Rust control's file, state and files after each act.
+//! Sessions of typing on a `LearnLog` with a `LearningControl` attached, under a made-up clock
+//! (`parity/learn-control`): acts taken back, 清掉最近, 清空学到的, the older builds' files set aside and dropped; held to the
+//! file, the state and the files after each act.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -315,8 +315,8 @@ fn typed(shared: &SharedLog, seqs: &Mutex<Vec<i64>>, line: &str) -> String {
 }
 
 #[test]
-fn controls_its_log_as_kotlin() {
-    for n in 0..3 {
+fn controls_its_log_as_recorded() {
+    youmo_golden::each(0..3, |n| {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-control script");
         let dir = std::env::temp_dir().join(format!("youmo-learn-control-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -325,5 +325,6 @@ fn controls_its_log_as_kotlin() {
         let actual = Runner::new(dir.clone()).run(&lines);
         let _ = std::fs::remove_dir_all(&dir);
         youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
-    }
+    });
+    youmo_golden::no_more(parity("session-3.txt"));
 }

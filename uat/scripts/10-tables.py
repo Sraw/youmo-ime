@@ -78,19 +78,34 @@ def tbl94(d):
     return f"底栏 {has}"
 
 
-def wang_xiao_ming(d):
-    d.type("ig ih je ")
-    d.expect_field("汪小明")
-
-
 @case("TBL-11", base="B0-五笔", mutates="learn", clean=True)
 def tbl11(d):
-    wang_xiao_ming(d)
+    def after(run, code):
+        d.type(run)
+        d.clear()
+        d.type(code)
+        got = words(d.cands())
+        d.clear()
+        return got
+
+    d.type("sb je ")
+    d.expect_field("李明")
     time.sleep(2)
-    d.shot("full", "逐字打出「汪小明」停 2 秒：键盘上方没有提示条")
+    d.shot("full", "逐字打出「李明」停 2 秒：键盘上方没有提示条")
     asked = [t for t in d.screen().texts(where="all") if "记住" in t]
     check(not asked, f"停下后有提示 {asked}")
-    return "停下后没有提示条"
+    found = after(",", "sbj")
+    check("李明" in found, f"sbj 的候选 {found[:8]}")
+    once = after("wynbgd twt geq ,", "twge")
+    check("徐静" not in once, f"徐静只见过一处，twge 的候选 {once[:8]}")
+    twice = after("twt geq je gd ,", "twge")
+    check("徐静" in twice, f"徐静见过两处，twge 的候选 {twice[:8]}")
+    d.switch_im("拼音")
+    d.type("liming")
+    menu = d.long_pick("李明")
+    d.back(after=0.6)
+    check("删除" in menu, f"拼音里「李明」的菜单 {menu}")
+    return f"没有提示条；sbj {found[:4]}；twge {once[:3]} → {twice[:3]}"
 
 
 @case("TBL-47a", base="B0-五笔", mutates="learn", visual=True)
@@ -233,6 +248,11 @@ def tbl12c(d):
 
 case("TBL-43", needs="release:要 v0.4.0 装好学过词后导出的 .zip，再重置装这一版恢复；发版时手动跑")(lambda d: None)
 case("TBL-103", needs="release:要装着 v0.7.3 学过词的手机，覆盖装这一版；发版时手动跑")(lambda d: None)
+case("TBL-111", needs="manual:五笔、笔画里长按手动加的词删除；规则由 Rust 的测试断言")(lambda d: None)
+case("TBL-112", needs="manual:笔画分词选了第一段再删光，看学到的词；规则由 Rust 的测试断言")(lambda d: None)
+case("TBL-113", needs="manual:五笔逐字打的词在三处各看第一个；规则由 Rust 的测试断言")(lambda d: None)
+case("TBL-115", needs="manual:五笔逐字打繁体词，看学到的词；规则由 Rust 的测试断言")(lambda d: None)
+case("TBL-114", needs="manual:五笔拼音里五笔、拼音各打一个字")(lambda d: None)
 case("TBL-110", needs="release:要装着 v0.7.3 用过码表的手机，覆盖装这一版；发版时手动跑")(lambda d: None)
 
 
@@ -360,6 +380,8 @@ def tbl64(d):
 def tbl66(d):
     stroke_keys(d, "丨乛一一")
     stroke_keys(d, ["分词", "一", "一", "丨", "一"])
+    cs = words(d.cands())
+    check(cs[1:2] == ["日王"], f"「日王」不是第二个：{cs[:5]}")
     d.pick("日王")
     d.expect_field("日王")
     time.sleep(2)
@@ -368,8 +390,11 @@ def tbl66(d):
     d.switch_im("拼音")
     d.type("riwang")
     cs = d.cands(want="日王")
-    check("日王" in words(cs), f"拼音 riwang 的候选 {cs[:8]}")
-    return f"拼音 riwang 候选 {cs[:4]}"
+    # pinyin makes 日王 up unlearned as well: only the user's word has 删除
+    menu = d.long_pick("日王")
+    d.back(after=0.6)
+    check("删除" in menu, f"riwang 的「日王」不是你的词：菜单 {menu}")
+    return f"拼音 riwang 候选 {cs[:4]}，日王 的菜单有删除"
 
 
 @case("TBL-67", base="B0-笔画", mutates=True, clean=True)

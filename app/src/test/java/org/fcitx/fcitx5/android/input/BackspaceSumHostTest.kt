@@ -1,0 +1,68 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input
+
+import android.widget.TextView
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.KeyStates
+import org.fcitx.fcitx5.android.host.HostEvent
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+
+/** A held ⌫ reads the field for a sum once, after its last repeat; a single one at once (ToolbarUatTest's TB-25). */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+class BackspaceSumHostTest {
+
+    private fun KeyboardHarness.offers(result: String) =
+        KeyboardHarness.all(inputView).any { shown(it) && it is TextView && it.text.toString() == result }
+
+    private fun KeyboardHarness.backspace() {
+        emit(HostEvent.Key(FcitxKeyMapping.FcitxKey_BackSpace, KeyStates.Virtual.states.toInt(), 0, false, 0))
+    }
+
+    private fun KeyboardHarness.held(text: String, presses: Int) {
+        field.setText(text)
+        field.setSelection(text.length)
+        idle()
+        repeat(presses) {
+            if (it > 0) advance(50)
+            backspace()
+        }
+    }
+
+    @Uat("TB-25")
+    @Test
+    fun aHeldBackspaceOffersTheSumItStopsAt() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
+        h.start()
+        h.held("3+3456", 3)
+        assertEquals("3+3", h.field.text.toString())
+        assertFalse("not read at each repeat", h.offers("6"))
+        h.advance(300)
+        assertTrue(h.texts().toString(), h.offers("6"))
+    }
+
+    @Uat("TB-25")
+    @Test
+    fun aFieldLeftMeanwhileOffersNothingInTheNext() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
+        h.start()
+        h.held("3+3456", 3)
+        h.start(prefill = {
+            it.setText("5+5=")
+            it.setSelection(4)
+        })
+        h.advance(300)
+        assertFalse(h.offers("10"))
+    }
+}

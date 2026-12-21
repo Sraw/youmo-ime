@@ -10,14 +10,13 @@ import {
   RareRowItem, RareSaves, RareStore
 } from '../common/RareChars';
 import { SettingsStore, Writer } from '../common/Settings';
-import { BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, PageBar, RED, TEXT } from '../common/Look';
+import { BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const CELL_WIDTH = 48;
 const CELL_HEIGHT = 56;
 const LETTERS_WIDTH = 24;
-const MAX_WIDTH = 600;
 const OFF_OPACITY = 0.5;
 const HELD_OPACITY = 0.35;
 const EDGE = 48;

@@ -126,8 +126,8 @@
 ### SP-41 [P1] 双拼的中间简拼和按偏的键一起：只打声母的读法只看打没打过，不看点在哪
 - **前提**：B0-双拼（自然码），**纠正错拼和按偏的键** 开着，没打过「什么时候」。
 - **操作**：每个键点在正中打 u f m u h，看第一页；删光，再打一遍，其中 `m` 点在靠 `n` 的边上；删光，全码打一次「什么时候」（u f m e u i h b）并选上；再照前两种点法各打一遍 u f m u h。
-- **预期**：没打过时两种点法都没有「什么时候」；打过以后两种点法第一页都有它，排在按音节读的后面，首选和没打过时一样。相邻两个声母点在正中时不读成一个按偏的音节；按偏的键读出来的不限于打过的词（t 后面的 q 点在靠 a 的边上，没打过任何词也出「他」）。只打声母的读法和按偏的读法谁在前按各自的分数排，不另外保证。
-- **JVM**：`ShuangpinUatTest.initialsInTheMiddleReadTheWordsTypedWhereverTapped`（:lib:ime-eval:uatTest，真数据）、Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`（:lib:ime-core:test）；设备上不跑。
+- **预期**：没打过时两种点法都没有「什么时候」；打过以后，m 点在正中时它排第一，点在靠 n 的边上时第一页有它。相邻两个声母点在正中时不读成一个按偏的音节；按偏的键读出来的不限于打过的词（t 后面的 q 点在靠 a 的边上，没打过任何词也出「他」）。只打声母的读法和按偏的读法谁在前按各自的分数排，不另外保证。
+- **JVM**：`ShuangpinUatTest.initialsInTheMiddleReadTheWordsTypedWhereverTapped`（:lib:ime-eval:uatTest，真数据）、Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`；设备上不跑。
 
 ### SP-42 [P1] 编码行显示纠正后的拼写
 - **前提**：B0-双拼（小鹤）。
@@ -385,7 +385,7 @@
 - **前提**：B0-双拼（自然码），**输入法 → 双拼** 的键盘选 18 键，**通用输入** 的 **模糊音** 里只勾 c ↔ ch。
 - **操作**：点 XC，在音节条上点 c，往下翻候选；再点 IO，往下翻候选；取消勾选 c ↔ ch 再做一遍；键盘换成九键（点 2 键，在左边一列点 c，再点 6 键）各做一遍。
 - **预期**：勾着时只点了 c 的候选里有「吃」，再点 IO 后前 30 个有「错」，往下有「戳」（chuo）；取消勾选后只有 c 开头的字，没有「吃」「戳」。
-- **JVM**：`FuzzyUatTest.anInitialTakenOnTheGroupedKeysReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，18 键和九键）、Rust `a_taken_syllable_or_initial_reads_its_fuzzy_partner`（ime-core）；设备上不跑。
+- **JVM**：`FuzzyUatTest.anInitialTakenOnTheGroupedKeysReadsItsFuzzyPartner`（:lib:ime-eval:uatTest，真数据，18 键和九键）、Rust `a_taken_syllable_or_initial_reads_its_fuzzy_partner`；设备上不跑。
 
 ## 中英混输
 
@@ -473,12 +473,12 @@
 
 ### SP-106 [P2] 乱序17 拆字时定部件
 - **前提**：同 SP-76。
-- **操作**：长按 D 选 U，点 H H H H，点音节条上的 **pa**。
-- **预期**：定 pa 前两部分是 hua 的字、是 pa 的字都有；定了以后只剩第一部分是 pa 的，编码行 `U pa …`。
-- **JVM**：Rust `a_part_taken_in_chaizi_keeps_the_characters_with_it_there`；设备上不跑。
+- **操作**：长按 D 选 U，点 H H H H，点音节条上的 **pa**。清空，长按 D 选 U，点 HP MS HP MS HP MS，看候选；清空，长按 D 选 U，点 G HP MS HP MS HP MS，点音节条上的大写 **G**，看候选。
+- **预期**：定 pa 前两部分是 hua 的字、是 pa 的字都有；定了以后只剩第一部分是 pa 的，编码行 `U pa …`。U 后面是 huo huo huo 时第一个是「焱」；前面的 G 定成字母后，候选里没有「焱」：有键定成了字母就不再拆字，不会丢开它只按其余的键拆。
+- **JVM**：Rust `a_part_taken_in_chaizi_keeps_the_characters_with_it_there`、`keys_with_a_letter_taken_off_the_bar_spell_no_parts`；设备上不跑。
 
 ### SP-107 [P1] 乱序17 的编码行嵌在键盘里：行高 32dp，键不变小，窄屏也好点
-- **前提**：同 SP-76；**主题 → 大小与样式 → 编码行** 选「嵌在键盘里」。
+- **前提**：同 SP-76；**外观 → 大小与样式 → 编码行** 选「嵌在键盘里」。
 - **操作**：看键盘高度，换到英文再看；打 H H，点音节条上的 **pa**；横屏再做一遍。
 - **预期**：乱序17 的编码行是 32dp，英文是 18dp，键盘高矮差 14dp，键一样高；宽 320dp 的手机上每个键也不小于 40×40dp；音节条每项至少 40dp 宽，点得准。
 - **JVM**：App `ShuangpinKeysUatTest.luan17sKeysKeepTheirSizeUnderTheTallerRowOnANarrowPhone`、`KeyboardWindowTest.theTallCodeRowGoesWithTheGroupedLetters`；Rust `heights_as_kotlin`；设备上不跑。
@@ -576,7 +576,7 @@
 - **前提**：B0-双拼；**方案** 选"小鹤"，键盘换成 18 键；先打一次「特别」（te bie，点「特别」，再删掉）。
 - **操作**：打 t、b（声母）和 tian，点展开，点第二行的一个单字；删掉，再打一遍，展开后收起，点栏上第 8 个候选。
 - **预期**：两次编码行开头都是点的那个字，不是它前面（左边、上一行）的那个。
-- **JVM**：`CandidatesReadOnUatTest.xiaohe18sPanelAndBarPastTheSixthPickTheWordShown`（:lib:ime-eval:uatTest，真数据）；`GridPickReadOnUatTest.aGridCellPutsInTheWordItShows`（App，Robolectric：真宿主、真栏和展开页，引擎在展开时重排，点「词20」上屏「词20」）；设备上不跑脚本，合入后在模拟器上手工照做一遍。
+- **JVM**：`CandidatesReadOnUatTest.xiaohe18sPanelAndBarPastTheSixthPickTheWordShown`（:lib:ime-eval:uatTest，真数据）；`GridPickReadOnUatTest.aGridCellPutsInTheWordItShows`（App，Robolectric：真宿主、真栏和展开页，点展开页第 21 个字，上屏的就是那个字；这里列表不重排）；设备上不跑脚本，合入后在模拟器上手工照做一遍。
 
 ### SP-92 [P1] 按偏到键中间也纠：只在关掉简拼时能开，开了拼不成的两个键点在正中也纠
 - **前提**：B0-双拼；**方案** 选"小鹤"，全键盘；**通用输入 → 拼音** 里 **简拼** 开着。

@@ -1,7 +1,7 @@
-import { dateText } from './Dates';
 // The word library across the two sandboxes: the learning is the keyboard's alone, so the app's word pages queue what
 // the user asks (WORD_OPS) and ask for the lists (WORDS_ASKED); the keyboard does both at the next field it opens on
 // and writes back what it did and the lists as they are then.
+import { dateText } from './Dates';
 
 // the app's keys
 export const WORD_OPS = 'words_ops';
@@ -356,6 +356,10 @@ function opDone(doors: WordDoors, op: WordOp): string {
     }
     if (op.op === 'restore_english') {
       doors.restoreEnglishCorrection([op.text]);
+      return 'done';
+    }
+    // asked by an older app, which could reset a table's own order: there is none now, the learning took its place
+    if (op.op === 'reset_table') {
       return 'done';
     }
     if (op.op !== 'add' && op.op !== 'block') {

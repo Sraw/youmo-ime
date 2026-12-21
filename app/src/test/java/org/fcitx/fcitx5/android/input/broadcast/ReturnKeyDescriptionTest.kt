@@ -38,7 +38,7 @@ class ReturnKeyDescriptionTest {
         }
     }
 
-    /** 回车直接发送 shows Send where the chat declares it; a hardware Return may still type a line, so it keeps Return. */
+    /** 回车键直接发送 shows Send where the chat declares it; a hardware Return may still type a line, so it keeps Return. */
     @Test
     fun enterSendsShowsSendOnlyInAChat() {
         val sms = EditorInfo().apply {

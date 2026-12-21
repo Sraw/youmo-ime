@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Word lists as the Kotlin engine reads and writes them (`parity/user-imports/lists.tsv` from `lists-in.txt` and `lists-ops.txt`): files of every layout, charset and flaw through
-//! DictionaryFormat's analysis, WordListFiles and WordLists' line readers, and the lists' files changed op by op.
+//! Word lists as they are read and written (`parity/user-imports/lists.tsv` from `lists-in.txt` and `lists-ops.txt`):
+//! files of every layout, charset and flaw through `dictionary_format`'s analysis, `word_list_files` and the line
+//! readers of `word_lists`, and the lists' files changed op by op.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -480,7 +481,7 @@ fn ops(script: &str) -> String {
 }
 
 #[test]
-fn word_lists_read_as_kotlin() {
+fn word_lists_are_read_as_recorded() {
     let root = PathBuf::from(env!("CARGO_MANIFEST_DIR")).join("../../..");
     let input = std::fs::read_to_string(parity("lists-in.txt")).unwrap();
     let script = std::fs::read_to_string(parity("lists-ops.txt")).unwrap();

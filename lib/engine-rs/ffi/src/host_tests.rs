@@ -457,6 +457,32 @@ fn the_platforms_facts_lie_over_the_settings_and_the_ones_the_engine_took_come_b
     assert_eq!(s, rs_settings(&back, s.nine_keys.clone()));
 }
 
+// 0.7.3's table firsts move by the 调频 stored: the defaults told while the options file is not read leave them be
+#[test]
+fn an_old_table_first_stays_till_the_users_options_are_told() {
+    use youmo_engine::learn::testing::{firsts_in, record_of_073};
+    let dir = std::env::temp_dir().join(format!("youmo-ffi-old-order-{}", std::process::id()));
+    let _ = std::fs::remove_dir_all(&dir);
+    record_of_073(&dir);
+    let run = |options: &[(&str, bool)]| {
+        let engine = RustEngine::open(Arc::new(Files::default()), start(Some(dir.to_string_lossy().into())));
+        let host = open(&engine, false);
+        for (text, stand_in) in options {
+            host.configure(time(2), (*text).into(), *stand_in).unwrap();
+        }
+        typed(&host, 3, "ni");
+        host.close_host().unwrap();
+        engine.close_engine().unwrap();
+        assert!(engine.await_writes(5000));
+        firsts_in(&dir)
+    };
+    let cloud = Some("云".to_string());
+    let stored = "[Wubi]\nOrderPolicy=Freq\n";
+    assert_eq!(run(&[("", true)]), (cloud.clone(), None, false));
+    assert_eq!(run(&[("", true), (stored, false)]), (None, cloud, true));
+    std::fs::remove_dir_all(&dir).unwrap();
+}
+
 #[test]
 fn an_entry_tells_when_the_next_timer_is_due_so_the_platform_asks_no_more() {
     let engine = RustEngine::open(Arc::new(Files::default()), start(None));

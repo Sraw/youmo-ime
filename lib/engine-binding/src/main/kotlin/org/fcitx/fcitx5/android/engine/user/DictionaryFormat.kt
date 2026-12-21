@@ -109,8 +109,8 @@ object DictionaryFormat {
     }
 }
 
-/** The text pack's pinyin data, which imported words are held to. */
-class PinyinBase(internal val mapped: DictionaryBase)
+/** The text pack's pinyin data, which imported words are held to: mapped till closed, a replaced pack's file on the disk till then. */
+class PinyinBase(internal val mapped: DictionaryBase) : AutoCloseable by mapped
 
 /** The engine's calls back during a long read or compile, what they throw thrown on from [run]. */
 internal class Work(private val guess: ((List<String>) -> Map<String, String?>)? = null, private val progress: (Float) -> Unit) : DictionaryWork {

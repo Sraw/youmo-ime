@@ -135,25 +135,57 @@ def user_title(t):
     return re.sub(r"（本机：[^）]*）", "", t).strip()
 
 
+# settings search's rows whose schema key is written another way; an input method's own option is <its group>/<key>
+SCHEMA_KEYS = {"learning_use_habits": "learning.use_habits", "learning_auto_backup": "learning.auto_backup",
+               "learning_voice_ask": "learning.voice_ask_remember", "address_remember_row": "address_remember",
+               "InputMethodList/quick_switch": "quick_switch_input_methods", "toolbar/expand": "toolbar_expand_button",
+               "voicewriting/units": "voice_unit_symbols",
+               **{f"two_finger_{row}_row": "two_finger_gestures" for row in ("on", "up", "down", "left", "right")}}
+STRINGS = os.path.join(ROOT, "app", "src", "main", "res", "values-zh-rCN", "strings.xml")
+
+
+def schema_row(schema, key, im):
+    """The schema's row of a settings search entry [key], on the input method's page [im] ("" on none); {} without one."""
+    if key in schema:
+        return schema[key]
+    own = f"{im.removeprefix('engine-')}/{key}".lower()
+    return schema.get(SCHEMA_KEYS.get(key)) or next((s for k, s in schema.items() if im and k.lower() == own), {})
+
+
+def two_finger_defaults(stored):
+    """手势's five rows {key: default in the app's words} from the one setting they share: `on;up=none;down=toolbar;…`."""
+    strings = dict(re.findall(r'<string name="(\w+)">([^<]*)</string>', open(STRINGS, encoding="utf-8").read()))
+    on, *ways = stored.split(";")
+    out = {"two_finger_on_row": "开" if on == "on" else "关"}
+    for way, command in (w.split("=") for w in ways):
+        out[f"two_finger_{way}_row"] = strings["two_finger_none" if command == "none" else f"shortcut_{command}"]
+    return out
+
+
 def settings():
     """Settings search's entries (docs/kb/settings.tsv) with the schema's default, in the words the app shows."""
     rows = tsv("settings.tsv")
     schema = {s["key"]: s for s in json.load(open(SCHEMA, encoding="utf-8"))["settings"]}
+    two_finger = two_finger_defaults(schema["two_finger_gestures"]["default"])
     values = {}
     for kind, id_, title, *_ in rows:
         if kind == "VALUE":
-            m = re.match(r"value:([^=]+)=([^@]*)", id_)
+            m = re.match(r"value:([^=]+)=([^@]*)@?(.*)", id_)
             if m:
-                values.setdefault(m.group(1), []).append((m.group(2), user_title(title)))
+                values.setdefault((m.group(1), m.group(3)), []).append((m.group(2), user_title(title)))
     out = []
     for kind, id_, title, summary_, path, keywords in rows:
         if kind not in ("PAGE", "SETTING", "COMMAND"):
             continue
-        key = re.sub(r"^\w+:", "", id_).split("@")[0]
-        spec = schema.get(key, {})
-        d, opts = spec.get("default"), values.get(key, [])
-        if isinstance(d, bool) or d in ("On", "Off"):
-            default = "开" if d in (True, "On") else "关"
+        key, _, im = re.sub(r"^\w+:", "", id_).partition("@")
+        spec = schema_row(schema, key, im)
+        d, opts = spec.get("default"), values.get((key, im), [])
+        # 仓颉's 字根键盘 is a switch over KeyLabels: no options of its own
+        switch = isinstance(d, bool) or d in ("On", "Off") or key == "KeyLabels" and not opts
+        if switch and d is not None:
+            default = "开" if d in (True, "On", "Names") else "关"
+        elif key in two_finger:
+            default = two_finger[key]
         else:
             # a choice's own label, or nothing: a raw value (Default, pixel#light) means nothing to a user
             default = next((t for v, t in opts if v == str(d)), "") if d is not None else ""
@@ -185,8 +217,10 @@ def platform_versions():
     m = re.search(r'baseVersionName = "([^"]+)"', open(os.path.join(ROOT, "build-logic", "convention", "src", "main", "kotlin", "Versions.kt"), encoding="utf-8").read())
     if m:
         out["android"] = m.group(1)
+        # ios/tools/version.sh: the iPhone's is the same
+        if os.path.exists(os.path.join(ROOT, "ios", "project.yml")):
+            out["ios"] = m.group(1)
     for plat, path, pat in (("ohos", "harmony/AppScope/app.json5", r'"versionName":\s*"([^"]+)"'),
-                            ("ios", "ios/project.yml", r'MARKETING_VERSION:\s*"([^"]+)"'),
                             ("windows", "windows/Cargo.toml", r'^version\s*=\s*"([^"]+)"')):
         p = os.path.join(ROOT, path)
         if os.path.exists(p):

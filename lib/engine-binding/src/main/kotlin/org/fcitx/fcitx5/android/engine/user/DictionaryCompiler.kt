@@ -69,10 +69,10 @@ object DictionaryCompiler {
     val version: Int get() = dictionaryVersionNow().toInt()
 
     /** The format [file] is in; null for none of the engine's. */
-    fun versionOf(file: File): Int? = dictionaryVersion(file.path)?.toInt()
+    fun versionOf(file: File): Int? = dictionaryCall { dictionaryVersion(file.path) }?.toInt()
 
     /** How many words each source of the compiled [file] read, by name. */
-    fun sourceWords(file: File): Map<String, Int> = dictionarySources(file.path)
+    fun sourceWords(file: File): Map<String, Int> = dictionaryCall { dictionarySources(file.path) }
 
     /** How [text] scores in the compiled [file], at each of its readings there: the tests' look into one. */
     fun scores(file: File, text: String): List<Float> = dictionaryScores(file.path, text)

@@ -103,6 +103,11 @@ class InkPad {
         piece = pieces.getAndIncrement()
     }
 
+    /** The piece, its stroke under the pen too, goes on under a new number: the engine takes no more readings of the old one. */
+    fun renumber() {
+        piece = pieces.getAndIncrement()
+    }
+
     /** Whether the one being written was among them, now wiped. */
     fun ended(latest: Int): Boolean {
         if (latest < piece) return false

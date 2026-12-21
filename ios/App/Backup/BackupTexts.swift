@@ -3,7 +3,7 @@ import Foundation
 /// What a backup and a restore say, as Android's RestoreTexts: the app does not start again here, the keyboard reads
 /// everything anew as it next opens.
 enum BackupTexts {
-    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。安卓和鸿蒙版也能从它恢复它们有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
+    static let exportSummary = "设置、学到和添加的词、自定义短语、快速输入、主题、布局和剪贴板收藏，存成一个文件。其他手机上的幽默输入法也能从它恢复它有的那些。剪贴板最近记录不带。里面有你学到的词，别随便发给别人"
     private static let nextOpen = "键盘下次打开时生效。"
     private static let busy = "上次恢复还没做完。点「接着做上次恢复」再试一次。"
 
@@ -24,7 +24,7 @@ enum BackupTexts {
         case .theme: return "主题"
         case .layout: return "布局"
         case .favorites: return "剪贴板收藏"
-        case .android: return "只有安卓用得上的"
+        case .android: return "iPhone 上用不到的"
         case nil: return "别的内容"
         }
     }
@@ -42,12 +42,15 @@ enum BackupTexts {
     }
 
     static func confirm(_ p: BackupPreview) -> String {
-        let from = ["android": "安卓手机", "ios": "iPhone", "ohos": "鸿蒙手机"][p.platform] ?? "别的设备"
+        let from = p.platform == "ios" ? "iPhone" : "其他手机"
         let lists: [(BackupHow, String)] = [(.replace, "会换成备份里的："), (.clear, "备份里没有、iPhone 上的会清空："), (.merge, "与 iPhone 上现有的合并：")]
         let items = lists.map { how, title -> String in
             // the settings it has are written over the phone's, the others of which stay
             var names: [String] = []
-            for r in p.restore where (r.kind == .settings ? .replace : r.how) == how && !names.contains(name(r.kind)) { names.append(name(r.kind)) }
+            // 语音写法 is only kept for another phone's backup: there is no voice here to name it for
+            for r in p.restore where (r.kind == .settings ? .replace : r.how) == how && r.kind != .voiceWriting && !names.contains(name(r.kind)) {
+                names.append(name(r.kind))
+            }
             return names.isEmpty ? "" : title + names.joined(separator: "、") + "。"
         }.joined()
         let skipped = p.skip.reduce(0) { $0 + $1.count }
@@ -97,7 +100,7 @@ enum BackupTexts {
         if let e = e as? RestoreFailure { return own(e) }
         switch e as? BackupFailure {
         case .NotABackup:
-            return "这个文件不是幽默输入法的备份。安卓 0.7.1 及以前的 .zip 备份 iPhone 读不了：先在安卓上装新版、再点一次「备份全部」，用新的 .youmobackup"
+            return "这个文件不是幽默输入法的备份。其他手机上 0.7.1 及以前的 .zip 备份这里读不了：先在那台手机上更新、再点一次「备份全部」，用新的 .youmobackup"
         case .NewerFormat: return "这个备份来自更新的版本，请先升级应用"
         case .Corrupt, .BadPath: return "备份不完整：什么都没有恢复"
         case .TooBig: return "文件超过 2 GB，不是本应用的备份"

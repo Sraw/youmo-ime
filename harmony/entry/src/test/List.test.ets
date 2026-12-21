@@ -41,9 +41,11 @@ import styleSettingsTest from './StyleSettings.test';
 import voiceTest from './Voice.test';
 import readingLineTest from './ReadingLine.test';
 import privacyLinkTest from './PrivacyLink.test';
+import askedPageTest from './AskedPage.test';
 
 export default function testsuite() {
   settingsTest();
+  askedPageTest();
   voiceTest();
   settleTest();
   keptBackupsTest();

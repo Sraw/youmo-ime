@@ -270,11 +270,15 @@ class VoiceSession(
     /** [typeNow] for the keyboard made anew (theme, rotation), not for the field left. */
     var remade = false
 
+    // [typeNow] had no text to type
+    private var leftWithNothing = false
+
     /** The field is being left and its connection is about to go, so not through fcitx's thread. */
     fun typeNow() {
         if (over) return
         // what composed is the field's text now, typed in its place
         val ops = listener?.leave()
+        leftWithNothing = ops?.none { it is RsVoiceOp.Commit && it.text.isNotBlank() } == true
         ops?.forEach { op ->
             if (op is RsVoiceOp.Commit) {
                 composing = false
@@ -288,8 +292,12 @@ class VoiceSession(
 
     private fun apply(op: RsVoiceOp) {
         if (over) {
-            // answered late: the run was busy as the field went
-            if ((op as? RsVoiceOp.Stop)?.message == RsMessage.FieldLeft) message(RsMessage.FieldLeft)
+            // answered late: the run was busy as the field went, its first text too late for it
+            val lost = op is RsVoiceOp.Commit && op.text.isNotBlank() && leftWithNothing
+            if (lost || (op as? RsVoiceOp.Stop)?.message == RsMessage.FieldLeft) {
+                leftWithNothing = false
+                message(RsMessage.FieldLeft)
+            }
             return
         }
         when (op) {

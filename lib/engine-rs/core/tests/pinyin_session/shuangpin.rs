@@ -368,6 +368,28 @@ fn luan17s_take_undone_by_an_edit_of_its_keys_is_not_counted() {
 }
 
 #[test]
+fn luan17s_take_undone_is_not_counted_for_another_at_its_place() {
+    let l = Learner::new(luan17_words());
+    let mut s = luan17(&l, &[], false);
+    let taken = || l.commits().last().unwrap().takes.iter().map(|t| lossy(&t.syllable)).collect::<Vec<_>>();
+    typed(&mut s, "hh");
+    let page = s.act(Action::Cursor(2));
+    take(&mut s, &page, "pa");
+    s.act(Action::Cursor(1));
+    s.act(Action::Backspace);
+    let page = s.key('h');
+    take(&mut s, &page, "hua");
+    s.first();
+    assert_eq!(taken(), ["hua"]);
+    // a syllable over its initial: both stand
+    let page = typed(&mut s, "njhb");
+    let r = take(&mut s, &page, "r");
+    take(&mut s, &r, "ri");
+    s.first();
+    assert_eq!(taken(), ["r", "ri"]);
+}
+
+#[test]
 fn luan17s_syllable_taken_reads_its_fuzzy_partner_and_goes_with_an_edit_of_its_keys() {
     let words = lexicon(&[("金", -1.0, "jin"), ("经", -4.0, "jing"), ("能", -3.0, "neng")], &[]);
     let mut s = luan17(&Learner::new(words), &[Fuzzy::InIng], false);

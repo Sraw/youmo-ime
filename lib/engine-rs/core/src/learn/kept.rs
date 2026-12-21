@@ -31,7 +31,7 @@ impl KeptStore {
     }
 
     /// The rows [s], just read, has lost, to be written into the record again, as a rewrite reads it anew; none for a
-    /// word the user's again.
+    /// word the user's again or imported again.
     pub fn lost(&mut self, s: &LearnState) -> Vec<LearnRecord> {
         let Some(bytes) = self.file.as_ref().and_then(|f| f.read().ok()) else { return Vec::new() };
         let text = String::from_utf8_lossy(&bytes);
@@ -44,8 +44,8 @@ impl KeptStore {
             moved |= l == FIRSTS_MOVED;
             buried.extend(l.strip_prefix(BURIED).map(u16s));
         }
-        let mut gone: Vec<&Text> =
-            buried.iter().filter(|t| !s.buried.contains(*t) && !s.mine.contains_key(*t)).collect();
+        let again = |t: &Text| s.mine.contains_key(t) || !s.imports.places_of(t).is_empty();
+        let mut gone: Vec<&Text> = buried.iter().filter(|t| !s.buried.contains(*t) && !again(t)).collect();
         gone.sort();
         let mut rows: Vec<_> = gone.into_iter().map(|t| LearnRecord::BuriedRow { text: t.clone() }).collect();
         rows.extend((moved && !s.firsts_moved).then_some(LearnRecord::FirstsMovedRow));
@@ -53,8 +53,8 @@ impl KeptStore {
         rows
     }
 
-    /// The file gone, before a clear of everything rewrites the record; an error if it stays. [keep](Self::keep) makes it
-    /// again of what the record then has.
+    /// The file gone, before a clear of everything rewrites the record; an error if it stays. [keep](Self::keep) makes
+    /// it again of what the record then has.
     pub fn clear(&mut self) -> io::Result<()> {
         self.held = None;
         self.file.as_ref().map_or(Ok(()), |f| delete_replaced(&**f))

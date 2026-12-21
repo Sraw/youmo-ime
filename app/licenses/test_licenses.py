@@ -46,6 +46,11 @@ class LicensesTest(unittest.TestCase):
         # stroke input there reads the text pack's stroke orders, cnchar's at first
         self.assertTrue([n for n in rows if "cnchar" in n])
         self.assertFalse([n for n in rows if "onnxruntime" in n])
+        # its pack has no handwriting (AssetPacksPlugin's packTextIosPack)
+        self.assertFalse([n for n in rows if "手写识别模型" in n])
+        # the keyboard's resources: a file of another's work there is credited
+        self.assertIn("app/src/main/res/raw/clearurls_rules.json", licenses.read(licenses.REPO / "ios/project.yml"))
+        self.assertNamed(rows, "ClearURLs/Rules:")
 
 
 if __name__ == "__main__":

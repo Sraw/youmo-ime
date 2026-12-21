@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input.shortcut
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Command
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.Empty
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot.First
@@ -30,14 +31,6 @@ class SwipeSlotsTest {
         assertEquals("no shortcut preset", Empty, s.resolve("full/q", up = false))
         assertEquals(SwipeSlot.of(KeyShortcutPreset.of("t9/2")), s.resolve("t9/2", up = false))
         assertEquals(First, s.resolve("zy9/3", up = true))
-    }
-
-    @Test
-    fun aStrokeSetOnAnySlotIsSaid() {
-        assertFalse(SwipeSlots.Default.strokes)
-        assertFalse(SwipeSlots.Default.with("full/a", up = false, copy).strokes)
-        assertTrue(SwipeSlots.Default.with("full/a", up = false, Command(KeyCommand.StrokeShu)).strokes)
-        assertTrue(SwipeSlots.parse(SwipeSlots.Default.with("t9/2", up = true, Command(KeyCommand.StrokeHeng)).serialize()).strokes)
     }
 
     @Test
@@ -374,5 +367,26 @@ class SwipeSlotsTest {
         assertEquals("@1\tfirst-up\nfull/b.left\tthing2", slots.with("full/a", up = true, SwipeSlot.First).serialize())
         assertEquals("@1\tfirst-up", slots.without(listOf("full/a", "full/b")).serialize())
         assertTrue("\nfull/a.down\tnext_thing" in slots.flippedAll(emptyList()).serialize())
+    }
+
+    // 翻转 and 翻转上下滑, a letter and a function key: the other way has it, and back again
+    @Uat("KB-393")
+    @Test
+    fun aLaterVersionsCommandGoesWithItsSlotWhenFlipped() {
+        val flips = { key: String ->
+            listOf<Pair<String, (SwipeSlots) -> SwipeSlots>>(
+                "翻转" to { it.flipped(listOf(key)) }, "翻转上下滑" to { it.flippedAll(emptyList()) }, "翻转上下滑, the key listed" to { it.flippedAll(listOf(space)) },
+            )
+        }
+        val rows = listOf("full/a", space).flatMap { key -> flips(key).map { (how, flip) -> Triple(key, how, flip) } }
+        assertRows(rows, { (key, how) -> "$key $how" }) { (key, _, flip) ->
+            val slots = SwipeSlots.parse("@1\tfirst-up\n$key.up\tnext_thing\n$key.up.look\ttext\n$key.up.label\t新\n$key.down\tcopy\nfull/b.left\tthing2")
+            val once = flip(slots).serialize()
+            for (line in listOf("$key.down\tnext_thing", "$key.down.look\ttext", "$key.down.label\t新", "$key.up\tcopy", "full/b.left\tthing2")) {
+                assertTrue("$line in $once", line in once.lines())
+            }
+            assertEquals(once, copy, SwipeSlots.parse(once).resolve(key, up = true))
+            assertEquals("twice", slots, flip(flip(slots)))
+        }
     }
 }

@@ -1,13 +1,13 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Glide typing on a keyboard's letters (ime-core's `GlideInputTouch`): while it glides the keys have none of the touch,
-//! cancelled as it starts. Where [Port::strokes] says so the touch is a stroke (笔画筛选) instead, started far sooner;
-//! lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]); lifted quick and short it waits a moment
-//! ([BoardTouch::wake_at]): a letter down meanwhile tells, by what its own touch turns out to be, a tap or another stroke.
-//! Where [Port::writes] says so, a touch down in the letter area
-//! ([Port::writing_area]) is ink written there, before any glide or stroke filter. Two fingers swiped together on the
-//! letters are a [crate::two_finger] gesture where [Port::two_fingers] says so.
+//! Glide typing on a keyboard's letters (ime-core's `GlideInputTouch`): while it glides the keys have none of the
+//! touch, cancelled as it starts. Where [Port::strokes] says so the touch is a stroke (笔画筛选) instead, started far
+//! sooner; lifted short of [Port::stroke_lift] it was a tap ([Port::tap_key]); lifted quick and short it waits a moment
+//! ([BoardTouch::wake_at]): a letter down meanwhile tells, by what its own touch turns out to be, a tap or another
+//! stroke. Where [Port::writes] says so, a touch down in the letter area ([Port::writing_area]) is ink written there,
+//! before any glide or stroke filter. Two fingers swiped together on the letters are a [crate::two_finger] gesture
+//! where [Port::two_fingers] says so.
 
 use crate::glide::{GlideDown, GlideKeys, GlideTouch, NO_POINTER, Route, Ways, in_split_gap, unit_y};
 use crate::posted::NEVER;
@@ -286,9 +286,11 @@ impl BoardTouch {
         }
     }
 
-    /// A held stroke dropped, nothing typed: the system's cancel, its field ended.
+    /// A held stroke or a tap waiting dropped, nothing typed: the system's cancel, its field ended.
     pub fn forget(&mut self) {
         self.held = None;
+        self.tap_waiting = None;
+        self.two.stop();
     }
 
     /// A held stroke done with now, as the keyboard changes: sent, or its key tapped where the touch that was to tell
@@ -379,12 +381,16 @@ impl BoardTouch {
         }
     }
 
-    // ahead of the rest: once read, every event the gesture's to the last lift; a tap waiting made as it can be no gesture
+    // ahead of the rest: once read, every event the gesture's to the last lift; a tap waiting made as it can be no
+    // gesture
     fn two_fingers(&mut self, event: &Event, port: &mut impl Port) -> Option<Out> {
         let last = matches!(event.action, Action::Up | Action::Cancel);
         // a down is a new touch, though a lift went untold
         if self.two.taken() && event.action != Action::Down {
             self.two.lifted(last);
+            if last {
+                self.trace_up(event, port);
+            }
             return Some(Out::Taken);
         }
         match event.action {
@@ -418,11 +424,13 @@ impl BoardTouch {
     }
 
     fn second_down(&mut self, event: &Event, port: &mut impl Port) {
-        let letters = if port.two_fingers() { port.letters() } else { Vec::new() };
+        // the settings and the letters are read last: the app's, asked across the door
+        let free = !self.inking && !self.touch.shown() && !port.key_holds();
+        let letters = if free && port.two_fingers() { port.letters() } else { Vec::new() };
         let on = |x: f32, y: f32| letters.iter().any(|l| l.1.contains(x, y));
         let Pointer { id, x, y } = event.at();
         let first = event.pointers.iter().find(|p| p.id != id).map_or((self.down_x, self.down_y), |p| (p.x, p.y));
-        let may = !self.inking && !self.touch.shown() && !port.key_holds() && on(self.down_x, self.down_y) && on(x, y);
+        let may = on(self.down_x, self.down_y) && on(x, y);
         let keys = letters.first().map_or((0.0, 0.0), |l| (l.1.width(), l.1.height()));
         self.two.pointer_down(id, (x, y), first, event.time, may, keys);
     }
@@ -443,9 +451,9 @@ impl BoardTouch {
         }
     }
 
-    // the touch after a held stroke shown for what it is, before its own tap or stroke: a stroke (its path out now) sends
-    // the held one first; a tap (lifted, or made one by another finger) makes it its key's tap first; still drawn, it
-    // waits
+    // the touch after a held stroke shown for what it is, before its own tap or stroke: a stroke (its path out now)
+    // sends the held one first; a tap (lifted, or made one by another finger) makes it its key's tap first; still
+    // drawn, it waits
     fn told(&mut self, action: Action, route: Route, last: bool, port: &mut impl Port) {
         if !self.held.as_ref().is_some_and(|h| h.next) {
             return;
@@ -530,8 +538,8 @@ impl BoardTouch {
         port.trace(Trace::Down { x, y, time: event.time, cell, stroking, long_press_ms });
     }
 
-    // written on with a key held (a thumb on space or ⌫), a finger down on the letters is a stroke all the same, the held
-    // key let go of
+    // written on with a key held (a thumb on space or ⌫), a finger down on the letters is a stroke all the same, the
+    // held key let go of
     fn pointer_down(&mut self, event: &Event, port: &mut impl Port) -> Route {
         if self.touch.gliding() || !self.inking || !port.writes() {
             // two thumbs typing fast: the first finger's drift no stroke, where the other comes down on a letter as
@@ -709,6 +717,8 @@ mod tests {
         strokes: bool,
         gestures: bool,
         told: Vec<String>,
+        // Trace::Up told
+        ups: usize,
     }
 
     impl Port for Keys {
@@ -762,6 +772,9 @@ mod tests {
         }
         fn two_finger(&mut self, way: Way) {
             self.told.push(format!("two {}", way.key()));
+        }
+        fn trace(&mut self, trace: Trace) {
+            self.ups += usize::from(matches!(trace, Trace::Up { .. }));
         }
     }
 
@@ -852,6 +865,43 @@ mod tests {
             (Up, 0, 100, &[(1, 750.0, 75.0)]),
         ]);
         assert_eq!(run(&mut keys, &swiped), "KeysKept; CancelKeys; Keys; Keys; CancelKeys two left; Taken; Taken");
+    }
+
+    #[test]
+    fn a_tap_waiting_as_its_field_ends_is_typed_in_no_other() {
+        let mut keys = Keys { gestures: true, strokes: true, ..Keys::default() };
+        let mut touch = BoardTouch::new(crate::glide::DOWN, 20.0, false);
+        let mut send = |touch: &mut BoardTouch, action, index, time, fingers: &[(i32, f32, f32)]| {
+            let pointers: Vec<Pointer> = fingers.iter().map(|&(id, x, y)| Pointer { id, x, y }).collect();
+            touch.dispatch(&Event { action, index, time, pointers: &pointers, history: &[] }, &mut keys);
+        };
+        send(&mut touch, Down, 0, 0, &[(0, 250.0, 75.0)]);
+        send(&mut touch, Move, 0, 20, &[(0, 275.0, 75.0)]);
+        send(&mut touch, PointerDown, 1, 40, &[(0, 275.0, 75.0), (1, 850.0, 75.0)]);
+        assert!(touch.tap_waiting.is_some());
+        touch.forget();
+        send(&mut touch, PointerUp, 0, 70, &[(0, 276.0, 77.0), (1, 851.0, 75.0)]);
+        send(&mut touch, Up, 0, 110, &[(1, 852.0, 76.0)]);
+        assert_eq!(keys.told, [""; 0]);
+    }
+
+    #[test]
+    fn a_traced_touch_the_gesture_took_is_ended_at_its_last_lift() {
+        let mut keys = Keys { gestures: true, ..Keys::default() };
+        let mut touch = BoardTouch::new(crate::glide::DOWN, 20.0, true);
+        let swipe: Script = &[
+            (Down, 0, 0, &[(0, 250.0, 75.0)]),
+            (PointerDown, 1, 50, &[(0, 250.0, 75.0), (1, 850.0, 75.0)]),
+            (Move, 0, 80, &[(0, 150.0, 77.0), (1, 750.0, 75.0)]),
+            (PointerUp, 1, 130, &[(0, 150.0, 77.0), (1, 750.0, 75.0)]),
+            (Up, 0, 140, &[(0, 150.0, 77.0)]),
+        ];
+        for &(action, index, time, fingers) in swipe {
+            let pointers: Vec<Pointer> = fingers.iter().map(|&(id, x, y)| Pointer { id, x, y }).collect();
+            touch.dispatch(&Event { action, index, time, pointers: &pointers, history: &[] }, &mut keys);
+        }
+        assert!(keys.told.contains(&"two left".into()), "{:?}", keys.told);
+        assert_eq!(keys.ups, 1);
     }
 
     #[test]

@@ -38,7 +38,7 @@ What stays on each platform:
   threads taught is not read. Its talk's numbers (`voice talk:`, `voice timing:`, `voice capture:`, `voice load:`,
   `fun cpu:`, `voice threads:`: the cores allowed, their clocks, the QoS the thread got) are public in hilog, as
   Android's `voice talk:` is in every build; a talk's length and its stop to the text are ArkTS's `voice: spoke`.
-  For a phone with no hdc the same is on the voice settings page, to screenshot: the last talk (ffi-ohos
+  For a phone with no hdc the same is on 关于 → 诊断, to screenshot: the last talk (ffi-ohos
   `voice_watch`: the time after the lift by stage, each decode's wall time against its threads' CPU time, cores and
   clocks, read before and after a decode with nothing running beside it; the keyboard leaves it in the data group,
   `voice-last.txt`) and 测速 (`voice_models::speed`: a bundled recording through the pack in use and plain work on 1 to
@@ -58,7 +58,7 @@ What stays on each platform:
   stop: `NoModel`. Models at hand that came late all the same (the engine busy: no `Loading`) count so from a backlog of
   `BACKLOG`. The field left before any of it could be typed, a voice heard (`VoiceQuiet::voice`): nothing typed,
   `FieldLeft`, said above the next field's keyboard within 5 minutes (`EngineNotices.toldUntilSeen(keptMs =)`;
-  HarmonyOS's `Typing.tellAtNext`, which keeps no other word). Android's views made anew over the same field
+  HarmonyOS's `Typing.tellAtNext`, which keeps no other word). Part of it typed, the rest is lost without a word. Android's views made anew over the same field
   (`InputEnd.REMADE`) end the talk too and say only that it was not typed.
   HarmonyOS ends the talk at the next field's `inputStart` too (within a window no `inputStop` comes), and says the same
   where the text came to a field already gone (Home closes the field's connection and tells nothing: the insert fails), or only
@@ -80,9 +80,9 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
   the call, never into the engine.
 - **The app's door, `EngineDoors`** (ime-core `engine/runtime`): every call the app makes on an engine, wider than
   the two above (the bridge's ink, glides, context and table keys; the settings pages' words, readings, cards, voice
-  and imports). `Engines` implements it, and so does `RustEngines` (`lib/engine-binding`) over the binding, so the
-  app holds an `EngineDoors` and never knows which; what the binding throws comes out as `Engines` throws it
-  (`DataFormatException`, `IOException`, the pack's own exception). `EnginesHost` puts the typing door over either. Values the app keeps past the call or reads on other
+  and imports). `RustEngines` (`lib/engine-binding`) implements it over the binding, and `EngineUnavailable` stands in
+  where the library did not load, every call throwing its `EngineUnavailableException`; the app holds an `EngineDoors`
+  and never knows which. What the binding throws comes out as `DataFormatException`, `IOException` or the pack's own exception. Values the app keeps past the call or reads on other
   threads cross by value, made with ime-core's public factories: `VoiceHomophones.of(words, own, chars, added)`
   (used on the decoder thread and after the engine restarts), `RareGrid.of(...)` (the settings page), and
   `VoiceEdits.Ask` with its `cells`.
@@ -107,6 +107,9 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
   outlast it are waited for by the next one made (30 s), so two engines never write one file. A close on the main
   thread leaves its 5 s to the next make (specs/architecture.md, threads). A close that throws is waited for all the
   same, and the bridge drops the engine.
+  The settings pages that read the user's files by the library (common words, custom and quick phrases, rare characters)
+  turn the `LinkageError` into an `IOException` (`withEngineLibrary`, app `core/EngineMissing.kt`): they say the engine did
+  not load and are left.
 - **Platform ports**: few and coarse, all on `EngineListener`, each caught on the platform's side and answered with
   an agreed value so no exception reaches the engine.
   - *Time* comes in through the door: every call that may learn carries `Time(now, uptime, offset)`; `offset(at)`
@@ -183,14 +186,14 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    keys read as their neighbours). The table session itself (`parity/table-session/`): on the same four tables, with the decoder's fixture as word model and
    pinyin, a typist driving a live session through scenes of settings (auto-commit and empty codes, wildcards,
    end and label keys, pages of three, space picks, habits off and on, the 拼 key and the lookup,
-   offers to remember words, shared and merged words, held characters, slips, the sentence picker), and after
+   shared and merged words, held characters, slips, the sentence picker), and after
    every step the snapshot, with asks of candidates, offers, why, readings, rereads, hand-backs and the
-   remembered words and the log's state between scenes. 笔画 (`parity/stroke/`): the stroke index, the words by
+   user's words and the log's state between scenes. 笔画 (`parity/stroke/`): the stroke index, the words by
    strokes, the lookup's and `StrokeFilter`'s lists, and the ranking after the text before. The 笔画 sessions
    (`parity/stroke-session/`, over `parity/stroke/`'s data): scripts typed into
    `StrokeSession`, `StrokeFilter` over it and `StrokeLookup` over a stand-in pinyin, each step chosen from
    what the last one showed: strokes typed by letter and screen key, `*` and 分词, pages,
-   picks, digits, space and other keys, Backspace, CommitRaw, 联想 after a commit, word offers remembered,
+   picks, digits, space and other keys, Backspace, CommitRaw, 联想 after a commit,
    contexts, pins, forgets and blocks taken back, under each setting; each snapshot and the answers to every
    question (`why`, `lookedUp`, `readingOf`, `blockScope`, the record's uses, pins and blocks). Phrases
    (`parity/phrase/`): made-up 拆字, emoji, custom phrases, common words and
@@ -299,8 +302,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    fuzzy pairs and habits off and on; the 14, 18 and nine keys, a layout's own and 注音's nine through the pair;
    three 双拼 schemes as hardware keys and on the 18 keys; the nine keys alone and 注音; English and back; 笔画查字 by
    full pinyin's u and 双拼's capital U; 笔画 on its keyboard (its order and offers off, habits off) and 笔画筛选's
-   strokes after pinyin, the nine keys and 五笔; the five tables with codes cut short, glided and looked up, their
-   offers to remember words acted on as the keyboard acts on them, their settings, `sameCodes` across them with
+   strokes after pinyin, the nine keys and 五笔; the five tables with codes cut short, glided and looked up, their settings, `sameCodes` across them with
    words added, `tableKeys` and `tableKeyboard`, their order reset; glides on full pinyin, the nine keys, 双拼,
    English and 五笔, and the pad's readings over pinyin, the nine keys, English, 五笔 and 笔画; 往后排 from the
    keyboard and the door with keys sent with the text shown, on pinyin, the nine keys, 双拼 with taps placed (简拼 off
@@ -341,7 +343,7 @@ Coarse calls, data passed by value, the engine on one thread (`HostThread`).
    `tools/VoiceChars.java`; ART's ICU may differ on characters newer than the JVM's tables.
 2. **The UAT cases** (`:lib:ime-eval:uatTest`): uat/'s cases typed on the engine through its Android binding, with the
    app's data.
-3. **The binding's answers** (`lib/engine-binding/src/test/resources/told`): what the doors tell Kotlin, written anew
+3. **The binding's answers** (`lib/engine-binding/src/test/resources/told`): what the doors tell Kotlin, the first 60 lines in full, then a digest for every 200, written anew
    with `-Ptold.record=true`.
 4. **The other bindings' replays** (`harmony/tools/replay.sh`, `ios/tools/replay.sh`): the golden sessions through
    N-API and Swift.
@@ -355,6 +357,7 @@ cases, over 8 million lines, identical; the counts are in this page at the tag `
 ```
 cd lib/engine-rs && cargo test                       # unit tests and the golden files
 PARITY_RECORD=1 cargo test                           # the golden files anew after a deliberate change; read git diff
+./gradlew :app:testDebugUnitTest --tests '*InkKeysParityTest' -Pparity.record=true   # ink-typed*, made by the app's keyboard (repo root)
 cargo build --release -p youmo-eval -p youmo-dict    # what measures the engine, what builds its data
 ```
 
@@ -497,8 +500,7 @@ per line.
   `jni_door` carries the doors of every key through plain JNI (onEvent, candidates, offers, inkEnded, tableKeyboard,
   withheld, context, make, glide, ink, inkSent, tableKeys, withheldOf, and the Rust host's sendKey through the engine's
   door), registered when Kotlin's `JniDoor` loads the
-  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app;
-  `EngineDoorBenchmark` measures both). `board_door` is the board crate's editing session for the service (engine-binding's
+  library, answering UniFFI's bytes; the rest go through JNA (`RustEngines.Parts.jni`, on in the app). `board_door` is the board crate's editing session for the service (engine-binding's
   `RustEditing`), over the same plain JNI: the field reached back through `RustEditing.Port` inside each call, what the
   session tells queued and told after it, a call from inside another refused, a cursor report that comes inside one
   (Android 10 to 13 in the app's own fields, on the stack of the edit) queued by `RustEditing.reported` and answered as
@@ -580,12 +582,19 @@ per line.
   engine on memory alone (`keeps` false). Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
-  `ios/project.yml`). Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
+  `ios/project.yml`); the store's build: specs/data-and-build.md, Resource packs. Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs
   `replayCheck` from Swift on this Mac.
   `methods_door.rs` has the user's input methods (`InputMethods`), each one's keyboard, the tap's place and the words to
   remember. `editing.rs` (through `field_door.rs`) is the field behind `UITextDocumentProxy`: what the engine may delete
   there, and English's word, typed into the field letter by letter; its rules are at the top of the file, held by the
   random fields of `editing/typed_fields.rs` and `editing/typed_words.rs` (`YOUMO_FIELD_RUNS=<n>` for more).
+  Without 允许完全访问 (asked as each field starts, `Shared.tellAccess`) iOS lets a keyboard read the App Group and not write
+  there: the engine opens on a copy of the user directory in the extension's own temporary one (`WordsCopy`: it writes where it
+  reads; made at each open, its process's alone by a lock beside it, gone at the close, and one whose process ended first at
+  the next open), told of no field to learn from, the settings are `ReadOnlySettings` (the
+  group's, by the defaults system or else its plist; a change held in memory), the marks of `themes::guard` are in the
+  extension's own directory until the group takes them (`guard::marks`), the pasteboard is not asked, and `FullAccess` has
+  the sentences said. The simulator's sandbox does not enforce this; the tests make the directory read-only.
   The keyboard's panels (`ios/Keyboard/Panels`: emoji, the whole list of candidates,
   a held candidate's menu, the idle bar, the clipboard) are laid by `KeyboardPanels`; `menu_door.rs` and `panels_door.rs` hand them the
   typist's and the board crate's rules, and the keys' words for VoiceOver. A panel with keys is a board of the scene's:

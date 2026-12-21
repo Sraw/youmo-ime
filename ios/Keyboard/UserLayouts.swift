@@ -10,7 +10,7 @@ final class UserLayouts {
     #endif
 
     // made as the process starts: a layout that ended the last ones is not drawn again
-    private let chosen = Shared.container.map { ChosenLayouts(home: $0.path) }
+    private let chosen = Shared.container.map { ChosenLayouts(home: $0.path, own: Shared.guardDir) }
     // the scene refused these as their files are now: the app's board in their place
     private var refused: Set<String> = []
 

@@ -12,12 +12,12 @@ extension SettingTexts {
         [
             SettingSection(title: "", items: [
                 SettingItem(id: "toolbar_buttons", title: "工具栏按钮",
-                            summary: "键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单",
+                            summary: "键盘上方的按钮：在左侧固定、展开后显示、右侧固定三处排顺序，选显示哪些；展开按钮也可以不显示",
                             look: .link { AnyView(ToolbarButtonsView()) }),
                 SettingItem(id: "two_finger_gestures", title: "手势", summary: "两指在字母键上一起滑：每个方向做什么",
                             look: .link { AnyView(GestureSettingsView()) }),
                 SettingItem(id: "key_swipes", title: "按键字符和快捷键",
-                            summary: "长按弹出的字符，各方向滑动做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字",
+                            summary: "长按弹出的字符，各方向滑动做什么：长按首选、快捷键（复制、粘贴、清除、恢复）、一段文字",
                             look: .link { AnyView(SwipeKeysView()) }),
             ]),
             SettingSection(title: "键面", items: [
@@ -33,7 +33,7 @@ extension SettingTexts {
                 SettingItem(id: "swipe_places", title: "滑动图标位置", summary: "每个方向的小图标画在键的哪里",
                             look: .link { AnyView(SwipePlacesView()) }),
                 SettingItem(id: "swipe_guard_typing", title: "打字时不触发编辑类滑动",
-                            summary: "有拼音时，字母键和九键数字键上的全选、复制、剪切、粘贴、撤销、重做、删除、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常"),
+                            summary: "有拼音时，字母键和九键数字键上的复制、剪切、粘贴、清除、恢复、移光标、编辑菜单和打字、短语这类滑动不触发；开了笔画筛选时这一划当笔画。切换输入法、收键盘、打开面板、长按首选照常"),
             ]),
             SettingSection(title: "空格和语言键", items: [
                 SettingItem(id: "space_swipe_move_cursor", title: "滑动空格移动光标"),
@@ -42,11 +42,13 @@ extension SettingTexts {
     }
 
     // 音色 and 音量 are the theme's sounds' (FxSettings): the system's click plays at the system's volume
+    private static let feedbackNeeds = "要在系统设置里给键盘打开「允许完全访问」"
+
     static var sound: [SettingSection] {
         [SettingSection(title: "", items: [
-            SettingItem(id: "haptic_on_keypress", title: "按键时振动", look: .plain(names: feedback)),
+            SettingItem(id: "haptic_on_keypress", title: "按键时振动", summary: feedbackNeeds, look: .plain(names: feedback)),
             SettingItem(id: "vibration_strength_level", title: "振动强度", look: .level(["系统默认", "轻", "中", "强"])),
-            SettingItem(id: "sound_on_keypress", title: "按键音", look: .plain(names: feedback)),
+            SettingItem(id: "sound_on_keypress", title: "按键音", summary: feedbackNeeds, look: .plain(names: feedback)),
             SettingItem(id: "key_sound_source", title: "按键音音色", look: .plain(names: [("FollowTheme", followTheme), ("System", "系统")])),
             SettingItem(id: "button_sound_volume", title: "按键音音量", summary: "0 是系统默认"),
         ])]
@@ -75,10 +77,9 @@ extension SettingTexts {
                 SettingItem(id: "keyboard_side_padding_level", title: "键盘两侧边距", look: .level([followTheme, "无", "窄", "宽"])),
                 // no 贴底: no navigation bar's room under an iOS keyboard to give back
                 SettingItem(id: "keyboard_bottom_padding_level", title: "键盘底部边距", look: .level([followTheme, "无", "少", "多"])),
-                SettingItem(id: "code_row_style", title: "编码行", look: .plain(names: [
-                    ("Embedded", "嵌在键盘里"), ("Floating", "浮在键盘上方"), ("InField", "输入框里（实验性）"),
-                ]), confirm: ("InField", "输入框里（实验性）",
-                              "拼音带着下划线直接出现在输入框里，选了字才换成字。这时应用能看到你正在打的拼音：搜索框会按拼音搜，按了应用的发送键发出去的就是拼音。转屏、点另一个输入框、切到别的应用时，拼音可能留在原来的框里变成普通文字（比如「ni hao」「你hao」），要自己删掉，输入法不会替你删。密码、数字、终端一类的框，和会改写你打的字的应用，拼音仍显示在键盘上方。")),
+                // nothing is drawn above an iOS keyboard, nor typed into the field meanwhile: the row is thin or a little less so
+                SettingItem(id: "code_row_style", title: "编码行", summary: "候选栏上沿那一行拼音有多高",
+                            look: .plain(names: [("Floating", "矮一点"), ("Embedded", "高一点")])),
                 SettingItem(id: "candidate_text_size", title: "候选字号"),
                 SettingItem(id: "candidate_bar_count", title: "候选栏最多显示几个词", look: .plain(names: [
                     ("Auto", "自动"), ("Three", "3 个"), ("Four", "4 个"), ("Five", "5 个"), ("Six", "6 个"), ("Seven", "7 个"),
@@ -103,7 +104,8 @@ extension SettingTexts {
                 SettingItem(id: "keyboard_motion", title: "键盘动效",
                             summary: "按主题的设定让按键渐变、缩放。系统低电量模式或“减弱动态效果”时自动关闭"),
                 SettingItem(id: "disable_animation", title: "禁用动画", summary: "按键动效和宠物都不动，和系统的“减弱动态效果”一样"),
-                SettingItem(id: "pet_above", title: "宠物可以站到键盘上面", summary: "主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边"),
+                SettingItem(id: "pet_above", title: "宠物可以换边站",
+                            summary: "站在键盘上面的宠物，在 iPhone 上站在候选栏一头，长按能拖到另一头；关掉就一直待在右边"),
             ]),
         ]
     }

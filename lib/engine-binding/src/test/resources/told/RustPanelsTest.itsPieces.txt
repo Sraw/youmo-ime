@@ -58,4 +58,20 @@ http
 略👨‍👩‍👧女略长
 [Chunk(text=略, from=2, to=3), Chunk(text=👨‍👩‍👧, from=4, to=12), Chunk(text=女, from=12, to=13), Chunk(text=略, from=14, to=15), Chunk(text=长, from=17, to=18), Chunk(text=好, from=15, to=16)]
 [Chunk(text=略, from=2, to=3), Chunk(text=👨‍👩‍👧, from=4, to=12), Chunk(text=女, from=12, to=13), Chunk(text=略, from=14, to=15), Chunk(text=长, from=17, to=18), Chunk(text=略, from=1, to=2), Chunk(text=n, from=3, to=4), Chunk(text=好, from=15, to=16)]
-3312 more, 1fa63fbe6b6db2c69e1f2f8a9afe96e929549b22e924732234928391f73b03f1
+61-260 292cfe5813a80e2c
+261-460 52f5e35921a78afd
+461-660 a093e5cb66c23aa0
+661-860 c7c8ae825cdd34c5
+861-1060 5fc869ef49fe9aeb
+1061-1260 72b3fbee80df680c
+1261-1460 185fa82401c7856b
+1461-1660 9f28bc1dbd50b791
+1661-1860 936d505bd3853026
+1861-2060 7f616290a755380c
+2061-2260 3a41ac7c64d84233
+2261-2460 dc1cf8738632fba4
+2461-2660 34589ace3f4c7808
+2661-2860 93dbf0b205f36b4f
+2861-3060 3b20976273407238
+3061-3260 701907783d2573c2
+3261-3372 26c28284a634bef1

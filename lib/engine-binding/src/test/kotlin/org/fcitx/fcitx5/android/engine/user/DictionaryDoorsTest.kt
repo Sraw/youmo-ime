@@ -116,7 +116,7 @@ class DictionaryDoorsTest {
 
     @Test
     fun aCommonWordKeepsItsPinyinAndKeys() {
-        val word = CommonWords.parse("").let { CommonWords.Word("你好", CommonWords.syllables("你好", "nihao")!!, listOf("您好")) }
+        val word = CommonWords.Word("你好", CommonWords.syllables("你好", "nihao")!!, listOf("您好"))
         assertEquals("ni'hao", word.pinyin)
         assertTrue(CommonWords.keys(word).any { (_, key) -> key == "nihao" })
     }

@@ -43,7 +43,6 @@ final class SettingValuesTests: XCTestCase {
                     XCTAssertTrue(names.contains { .text(text: $0.value) == rows[item.id]?.value }, item.id)
                 default: XCTFail("\(item.id) is no row")
                 }
-                if let c = item.confirm { XCTAssertTrue(names.contains { $0.value == c.value }, item.id) }
             case .level(let names):
                 let now = levelShown(row: item.id, stored: [:])
                 XCTAssertNotNil(now, item.id)
@@ -53,5 +52,16 @@ final class SettingValuesTests: XCTestCase {
             case .link: break
             }
         }
+    }
+
+    /// 编码行: the two heights alone; 输入框里, from an Android phone's backup, shown as the one drawn for it, kept as it is.
+    func testTheCodeRowsTwoHeights() throws {
+        let item = try XCTUnwrap(SettingTexts.look.flatMap(\.items).first { $0.id == "code_row_style" })
+        guard case .plain(let names) = item.look else { return XCTFail("no list") }
+        XCTAssertEqual(names.map(\.name), ["矮一点", "高一点"])
+        XCTAssertEqual(SettingItem.offered("Embedded", names), "Embedded")
+        XCTAssertEqual(SettingItem.offered("InField", names), "Floating")
+        SettingValues.put("code_row_style", .text(text: "InField"), in: settings)
+        XCTAssertEqual(settingRows(stored: SettingValues.stored(in: settings), facts: [])["code_row_style"]?.value, .text(text: "InField"))
     }
 }

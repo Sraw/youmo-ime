@@ -13,8 +13,8 @@ use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
 
 /// Beside `.youmo-restore/`, so it outlives each restore's own directory.
 pub const LOCK: &str = ".youmo-restore.lock";
-/// Each volume's directory of what is let go of: no restore's, anyone deletes what is in it without the lock. One name, as
-/// Android's backup rules leave out no other; made with a restore and never deleted, so a full disk still has it.
+/// Each volume's directory of what is let go of: no restore's, anyone deletes what is in it without the lock. One name,
+/// as Android's backup rules leave out no other; made with a restore and never deleted, so a full disk still has it.
 pub const TRASH: &str = ".youmo-restore-trash";
 /// Trash beside where it was, by the start of its name: what [TRASH] does not take, its file system refusing a
 /// directory another parent (HarmonyOS's data group).
@@ -31,8 +31,8 @@ const STRAY: &str = ".youmo-stray-";
 const ROOM: &str = "room";
 /// 100 themes' directories, twice over.
 const ROOM_BYTES: usize = 2 << 20;
-/// Whether the file system lets a directory be renamed and not given another parent: HarmonyOS's data group. Nowhere else,
-/// as Android's backup rules name each file a restore leaves and [carry]'s are beside the user's themes.
+/// Whether the file system lets a directory be renamed and not given another parent: HarmonyOS's data group. Nowhere
+/// else, as Android's backup rules name each file a restore leaves and [carry]'s are beside the user's themes.
 const ONE_PARENT: bool = cfg!(target_env = "ohos");
 
 macro_rules! ask {
@@ -138,8 +138,8 @@ fn unparented(e: &io::Error, from: &Path, to: &Path) -> bool {
 
 /// The directory `from` moved by its files. One rename takes it from its place and one puts it in the other, so neither
 /// ever shows a part of it; in between it is in neither, and [CARRY] has the next holder of the lock finish before it
-/// looks. All that needs room is made before the first, in [ROOM]'s place on a full disk. Failed, it is where it was, or
-/// still to be finished.
+/// looks. All that needs room is made before the first, in [ROOM]'s place on a full disk. Failed, it is where it was,
+/// or still to be finished.
 fn carry(home: &Path, from: &Path, to: &Path) -> io::Result<()> {
     finish(home)?;
     if there(to)? {

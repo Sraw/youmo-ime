@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! 生僻字屏蔽 as the Kotlin engine holds it (`parity/user/rare.tsv` from
-//! `rare-in.txt` over `rare-pinyin.data` and `rare-levels.data`): levels, grids, choices parsed, changed and
-//! written, their gates, and the page's edits and searches, held to the Rust ones byte for byte.
+//! 生僻字屏蔽 (`parity/user/rare.tsv` from `rare-in.txt` over `rare-pinyin.data` and `rare-levels.data`): levels, grids,
+//! choices parsed, changed and written, their gates, and the page's edits and searches, byte for byte.
 
 use std::fmt::Write;
 use std::path::PathBuf;
@@ -176,7 +175,7 @@ fn edits(data: &PinyinData, levels: &CharLevels, f: &[&str], out: &mut String) {
 }
 
 #[test]
-fn rust_holds_rare_characters_as_kotlin_does() {
+fn rare_characters_are_held_as_recorded() {
     let pinyin = std::fs::read(parity("rare-pinyin.data")).expect("parity/user/rare-pinyin.data");
     let data = PinyinData::open(&pinyin, true).expect("the data opens");
     let level_bytes = std::fs::read(parity("rare-levels.data")).expect("parity/user/rare-levels.data");

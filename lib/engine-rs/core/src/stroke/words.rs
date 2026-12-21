@@ -12,8 +12,9 @@ use std::ops::Range;
 /// Words of 2 to 12 characters by a pattern a character each (笔画's 分词), `StrokeWords` of
 /// `engine/stroke/StrokeIndex.kt`: each word of up to [`BUCKETED`] in the bucket of its characters' first strokes
 /// (in several where a character's orders start differently), each bucket likeliest first; and each by its length
-/// and first character, for a first part few characters start. Longer ones are one list, likeliest first. [of](Self::of)'s are made at their first need or [build](Self::build)
-/// (the warm-up's), where the Kotlin one makes them aside: seconds on a phone, which 笔画's first key must not wait.
+/// and first character, for a first part few characters start. Longer ones are one list, likeliest first.
+/// [of](Self::of)'s are made at their first need or [build](Self::build) (the warm-up's), where the Kotlin one makes
+/// them aside: seconds on a phone, which 笔画's first key must not wait.
 pub struct StrokeWords<'s, 'a> {
     strokes: &'s Strokes<'a>,
     vocabulary: &'s Vocabulary<'a>,

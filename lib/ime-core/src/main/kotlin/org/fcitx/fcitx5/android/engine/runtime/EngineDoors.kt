@@ -21,7 +21,7 @@ import org.fcitx.fcitx5.android.input.voice.VoiceHomophones
 import java.io.Closeable
 
 /**
- * All of an engine the app reaches, wider than the typing door ([org.fcitx.fcitx5.android.host.EngineHost]). Every call
+ * All of an engine the app reaches, wider than the typing door (`EngineHost`). Every call
  * on the fcitx thread; the values handed back ([VoiceHomophones], [RareGrid]) are read on any.
  */
 interface EngineDoors : Closeable {

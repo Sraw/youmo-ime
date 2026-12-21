@@ -387,18 +387,11 @@ final class CandidateBar: UIView {
 
     // the nearest character edge of what the row shows to [x]
     private func edge(at x: CGFloat) -> Int {
-        let text = (preedit.text ?? "") as NSString
+        let text = preedit.text ?? ""
         let font = preedit.font ?? .systemFont(ofSize: 13)
         let width = { (t: String) in t.size(withAttributes: [.font: font]).width }
         // past the row's width the start is cut off: x counts from where the whole would begin
-        let x0 = x + max(0, width(text as String) - preedit.bounds.width)
-        var (best, gap, i) = (0, CGFloat.greatestFiniteMagnitude, 0)
-        while true {
-            let d = abs(width(text.substring(to: i)) - x0)
-            if d < gap { (best, gap) = (i, d) }
-            if i >= text.length { return best }
-            i = NSMaxRange(text.rangeOfComposedCharacterSequence(at: i))
-        }
+        return codeEdge(text, at: x + max(0, width(text) - preedit.bounds.width), width: width)
     }
 
     private func codeAt(_ x: CGFloat) -> UInt32? {

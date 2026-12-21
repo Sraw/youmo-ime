@@ -85,7 +85,8 @@ pub fn order(
     Some((placed, ranks))
 }
 
-/// `why`: what 为什么排在这 says of [text]: the pin first, else its tier; nothing unranked unless [remembered] or [demoted] there.
+/// `why`: what 为什么排在这 says of [text]: the pin first, else its tier; nothing unranked unless [remembered] or [demoted]
+/// there.
 pub fn why(
     h: &dyn Habits,
     code: &Code,

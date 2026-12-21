@@ -20,6 +20,7 @@ struct SettingsHome: View {
                 SettingsPage(title: "剪贴板与表情", sections: SettingTexts.clipboard)
             }
             link("备份与恢复", "设置、词和主题存成一个文件", id: "settings-backup") { BackupView() }
+            link("关于", "版本、使用说明、隐私政策、许可、反馈", id: "about") { AboutView() }
         }
     }
 
@@ -60,10 +61,13 @@ struct SettingItem: Identifiable {
     let title: String
     var summary = ""
     var look = Look.plain(names: [])
-    /// Asked before this choice is taken: its value and what is said.
-    var confirm: (value: String, title: String, text: String)?
     /// A [Look.flags]' switches greyed while setting [key] is [value], [note] said under them.
     var held: (flags: [String], key: String, value: String, note: String)?
+
+    /// The choice shown for [stored]: itself, or the first for one this platform does not offer (it stays stored).
+    static func offered(_ stored: String, _ names: [(value: String, name: String)]) -> String {
+        names.contains { $0.value == stored } ? stored : names.first?.value ?? stored
+    }
 }
 
 struct SettingSection: Identifiable {
@@ -156,7 +160,6 @@ struct SettingsPage: View {
     let sections: [SettingSection]
     @State private var rows = SettingsPage.read()
     @State private var picks = 0
-    @State private var asking: (key: String, value: String, title: String, text: String)?
 
     private static func read() -> [String: SettingRow] {
         settingRows(stored: SettingValues.stored(), facts: [])
@@ -179,12 +182,6 @@ struct SettingsPage: View {
         .navigationTitle(title)
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { rows = Self.read() }
-        .alert(asking?.title ?? "", isPresented: Binding(get: { asking != nil }, set: { if !$0 { asking = nil } })) {
-            Button("确定") { if let a = asking { put(a.key, .text(text: a.value)) } }
-            Button("取消", role: .cancel) {}
-        } message: {
-            Text(asking?.text ?? "")
-        }
     }
 
     // the import row is the app's, not the schema's: shown while the imported table is the one used, as on Android
@@ -271,6 +268,7 @@ struct SettingsPage: View {
                     Text("\(number(item.id))").tag(number(item.id))
                 }
             } label: { label }
+            .pickedOnItsPage()
         case .plain(let names):
             switch rows[item.id]?.kind {
             case .switch: Toggle(isOn: flag(item.id)) { label }
@@ -286,18 +284,11 @@ struct SettingsPage: View {
             case .choice:
                 // a choice this keyboard does not have yet (a backup's) shows as the first, which it types as
                 let now = text(item.id)
-                let picker = Picker(selection: Binding(get: { names.contains { $0.value == now } ? now : names.first?.value ?? now },
-                                          set: { v in
-                                              if let c = item.confirm, c.value == v, v != now {
-                                                  asking = (item.id, v, c.title, c.text)
-                                              } else {
-                                                  put(item.id, .text(text: v))
-                                              }
-                                          })) {
+                Picker(selection: Binding(get: { SettingItem.offered(now, names) },
+                                          set: { put(item.id, .text(text: $0)) })) {
                     ForEach(names, id: \.value) { Text($0.name).tag($0.value) }
                 } label: { label }
-                // a list page closing as the question opens would lose it
-                if item.confirm == nil { picker.pickedOnItsPage() } else { picker.pickerStyle(.menu) }
+                .pickedOnItsPage()
             case .other, nil: EmptyView()
             }
         }

@@ -45,7 +45,7 @@ import kotlin.reflect.KProperty1
  *
  * Scores compare only on an app with no data of its own, so it stops where the app has learned words or logs
  * unless `-e evalLearned true`. `-e evalHistory <name>` replaces the learning record with that history (`youmo-eval history-log`'s) first.
- * `-e evalLevel low|medium|high` types at that 性能档位 with no emoji, as ime-eval lists none, refuses other settings than the defaults, and writes
+ * `-e evalLevel low|medium|high` types at that 性能档位 with no emoji, as youmo-eval lists none, refuses other settings than the defaults, and writes
  * `eval/<evalSet>-<evalIme>-<level>.tsv` (tier-guard.sh --device); a set pushed to `eval/<evalSet>.tsv` is read before the test assets.
  * `-e pin off` (unpinned, to measure what the big cores bring) adds `-unpinned` to that name.
  */

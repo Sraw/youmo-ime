@@ -59,35 +59,35 @@
 - **预期**：「奉化」在第三，第一个、第二个和开始时一样（docs/pinyin.md「完整拼音和简拼」）；fengh 下「奉化」也在第三；shouj 下是「手机、收集、售价、📱」（表情候选开着：表情仍出，排在提到第三的词后面，docs/pinyin.md「表情候选」）。在 `fh` 下再选两次，它第一。
 - **操作**：打「他」，点 d i a n l e 选「点了」，点 **。**，再做一次；打「他」，点 d l。
 - **预期**：「点了」在前三，第一个仍是没学过时的那个。在 `zd` 下选过两次「知道」后，全拼打两次「指导」：`zd` 第一个仍是「知道」，「指导」在前三。
-- **JVM**：`PinyinUatTest.aWordTypedTwiceInFullGoesThirdUnderItsInitials`、`aWordTypedTwiceInFullGoesThirdUnderPartsOfItToo`（fengh 第三、shouj 的表情排在后面）、`aWordUsedUnderTheInitialsStaysFirstThere`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.aWordTypedTwiceInFullGoesThirdUnderItsInitials`、`aWordTypedTwiceInFullGoesThirdUnderPartsOfItToo`（fengh 第三、shouj 的表情排在后面）、`aWordUsedUnderTheInitialsStaysFirstThere`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-09c [P1] 有固定的词时，提上来的词往后挪一位
 <!-- learning: U-20 D32 -->
 - **前提**：B0。打「他」，点 f e n g h u a 选「奉化」，点 **。**；再做一次；打「他」，点 f h，看「奉化」在第三，记下第一个 A、第二个 B，「奉化」后面第一个词 C（跳过表情：前五个候选里的名称会带出表情）。
 - **操作**：长按 C，选 **固定首位**；点 ⌫ 删光；打「他」，点 f h。
 - **预期**：不算表情，前四个词依次是 C、A、B、「奉化」：固定的排第一，其余各往后一位，「奉化」第四。
-- **JVM**：`PinyinUatTest.aPinGoesFirstAndTheLiftedWordAPlaceDown`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.aPinGoesFirstAndTheLiftedWordAPlaceDown`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-09d [P1] 「为什么排在这」写出完整拼音和简拼互相带的原因
 <!-- learning: U-20 D32 U-81 -->
 - **前提**：B0。
 - **操作**：打「他」，点 f e n g h u a 选「奉化」，点 **。**；再做一次；打「他」，点 f h，长按「奉化」，选 **为什么排在这**；关掉；长按第一个候选，选 **为什么排在这**。点 ⌫ 删光。打「他」，点 d l，选「点了」（展开候选往后翻），点 **。**；打「他」，点 d i a n l，长按「点了」，选 **为什么排在这**。
 - **预期**：`fh` 下的「奉化」写着"这种键盘上打全时常选它"，第一个候选不是这句；`dianl` 下的「点了」写着"在简拼下改选过它"。
-- **JVM**：`PinyinUatTest.whyItIsHereTellsTheLiftAndTheFloor`（理由的文字）（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.whyItIsHereTellsTheLiftAndTheFloor`（理由的文字）（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-09b [P1] 简拼下改选过的词，完整拼音下不低于第二
 <!-- learning: U-20 D32 -->
 - **前提**：B0，没有前文。点 d i a n l，看「点了」不在前两个（新设备上它在第一页之后），点 ⌫ 删光。
 - **操作**：打「他」，点 d l，选「点了」；清空，点 d i a n l，看候选；删掉，点 d i a n l e。
 - **预期**：两次「点了」都在前两个（`dianle` 下它新设备上本来就在前两个，那半只看没有变坏；`dianl` 那半才看得出这条规则）。过了 30 个打字日、没在 `dl` 下用过它，`dianl` 的前两个又没有它。
-- **JVM**：`PinyinUatTest.aWordCorrectedToUnderTheInitialsIsNoLowerThanSecondInFullTillItExpires`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.aWordCorrectedToUnderTheInitialsIsNoLowerThanSecondInFullTillItExpires`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-77b [P1] 滑行打过两次的词，简拼下排到第三
 <!-- learning: U-20 D32 -->
 - **前提**：B0，**通用输入** 的 **在键上划** 里选 **滑行输入**。点 f h，看前五个里没有「奉化」，点 ⌫ 删光。
 - **操作**：打「他」，滑 f-e-n-g-h-u-a，选「奉化」，点 **。**；再做一次；打「他」，点 f h。
 - **预期**：「奉化」在前三（滑行算全拼的完整拼音）。
-- **JVM**：`PinyinUatTest.aWordGlidedTwiceGoesThirdUnderItsInitials`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.aWordGlidedTwiceGoesThirdUnderItsInitials`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-10 [P0] 按上下文选词
 - **前提**：B0，「普通文本」框里已有「昨天晚上下了一场」（用拼音打出来），光标在末尾。
@@ -125,7 +125,7 @@
 - **前提**：B0。
 - **操作**：每个键都点在正中，点 n i k w l（你看完了：首字全码，后面声母）。
 - **预期**：首选和关掉 **纠正错拼和按偏的键** 时一样（「你看完了」）；候选里没有把 `kw` 读成 `ke` 这类按偏读法。
-- **JVM**：Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`、`NeighbourCentreTapTest.fullPinyinTappedInTheMiddleReadsAsWithNoPlace`（点在正中时首选和不带落点一样）；设备上不跑。
+- **JVM**：Rust `consonants_alone_read_as_typed_where_tapped_in_the_middle`、`NeighbourCentreTapTest.fullPinyinTappedInTheMiddleReadsAsWithSlipsOff`（点在正中时首选和不带落点一样）；设备上不跑。
 
 ### PY-139 [P1] 实体键盘全拼：拼不成的照旧纠，一串声母不纠
 - **前提**：B0，接上实体键盘（模拟器上用电脑键盘）。
@@ -215,7 +215,7 @@
 - **前提**：B0-14键，**通用输入** 的 **模糊音** 里只勾 l ↔ n。
 - **操作**：点 `bn ui`，在音节条上点 ni，再点 `zx ui as bn gh`（xiang），往下翻候选；取消勾选 l ↔ n 再做一遍。
 - **预期**：勾着时候选前面（前 30 个以内）有「理想」；取消勾选后没有。
-- **JVM**：`Keys14UatTest.aSyllableTakenStillReadsTheFuzzyPairsOn`（:lib:ime-eval:uatTest，真数据）、Rust `a_taken_or_fixed_reading_reads_the_fuzzy_pairs_on` 的 14 键那一行（ime-core）；设备上不跑。
+- **JVM**：`Keys14UatTest.aSyllableTakenStillReadsTheFuzzyPairsOn`（:lib:ime-eval:uatTest，真数据）、Rust `a_taken_or_fixed_reading_reads_the_fuzzy_pairs_on` 的 14 键那一行；设备上不跑。
 
 ### PY-164 [P1] 注音九键点定的声母照样按模糊音读
 - **前提**：B0-注音九键，**通用输入** 的 **模糊音** 里只勾 z ↔ zh。
@@ -253,7 +253,7 @@
 - **前提**：B0，打出「今天」，候选栏显示联想。
 - **操作**：看候选栏右边；点 ×；再点 m i n g t i a n，空格。
 - **预期**：联想时 ⌄ 左边有 ×（⌄ 仍在最右边，位置和打字时一样，见 TB-86），打字时（有编码）没有 ×；点 × 后联想收起，栏上回到工具栏，什么都没上屏也没删；「联想下一个词」设置还开着，「明天」上屏后照常给出联想。
-- **JVM**：`BarUatTest.theCrossWithThePredictionsDropsThem`（联想时 ⌄ 在最右、× 在它左边，点了只请宿主收起联想、不改设置，也不再把前文告诉引擎；没有联想、有编码时没有 ×）；宿主那一边见 Rust 引擎的测试。
+- **JVM**：`BarUatTest.theCrossWithThePredictionsDropsThem`（联想时 ⌄ 在最右、× 在它左边，点了只请宿主收起联想、不改设置，也不再把前文告诉引擎；没有联想、有编码时没有 ×）；宿主那一边见 Rust `the_cross_puts_predictions_away_and_keeps_what_came_before`。
 
 ### PY-160 [P1] 空格上屏联想词：开着时空格上屏联想词，后面不多空格
 - **前提**：B0，**通用输入** 里打开 **空格上屏联想词**。空框。
@@ -295,7 +295,7 @@
 - **前提**：PY-170 的前提。
 - **操作**：打 cangmangdeti，点第二个的整句；清空，再来一次；第三次打 cangmangdeti 看候选；长按整句。另：打 cangmangdeti，长按整句选 **固定首位**。
 - **预期**：点了整句全部上屏；连选两次后第三次它第一；长按菜单有 **固定首位**、**屏蔽**，为什么一行写「你词库里的句子，打了开头就给出」；固定后立刻第一。自定义短语照旧在它设的位置，表情在整句后面；常用词替换照旧在最前、整句在解码的第一个后面。另：打 wojuedecangmangde，先选「我觉得」，剩下的第二位照样是整句（整句要从剩下的第一个音节开始，先选「苍茫」后剩下的「的…」不补）。
-- **JVM**：`LearningMenuTest.eachTierHasItsReason`；设备上走 PY-175。
+- **JVM**：`LongSentencesUatTest.pickedItGoesInWholeAndTwiceGoesFirstAsPinnedAtOnce`（:lib:ime-eval:uatTest，真数据）+ `LearningMenuTest.eachTierHasItsReason`（「为什么排在这」的字）；设备上走 PY-175。
 
 ### PY-175 [P1] 设备上：手动加两句，打开头第二位出整句，点了上屏；三十多字的句子在候选栏上
 - **前提**：B0；**词库与短语 → 用户词库 → 手动添加的词** 里加「苍茫的天涯是我的爱」和「今天晚上我们一起去海边看星星然后吃烧烤喝啤酒聊到天亮再回家睡觉」（31 个字），读音不填（按字自动标）。
@@ -345,14 +345,14 @@
 - **前提**：B0。
 - **操作**：点 s h i，长按第五个候选 C，选 **固定首位**；清空，再点 s h i；再在框里先打「他」，点 s h i；固定着时打开 **自定义短语** 看。然后回测试页点 s h i，长按排第一的 C，选 **取消固定**；清空，再打 s h i。
 - **预期**：固定后两次 C 都排第一（固定不看前文），原来的第一个排第二，其余照原来的顺序往后挪一位；固定着时 **自定义短语** 里没有新增的一条。取消固定后 C 不再在第一位，第一个是原来的第一个（C 只用过固定前后那一次以内，不够换第一）。
-- **JVM**：`PinyinUatTest.pinnedFirstThenUnpinned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.pinnedFirstThenUnpinned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-32 [P1] 忘掉学到的
 <!-- learning: U-82 U-84 -->
 - **前提**：B0。打「他」，点 d l，记下第一个，选「点了」；清空输入框，点 **。**，打「他」，点 d l 选「点了」；再清空，点 **。**，打「他」，点 d l，确认第一个是「点了」。
 - **操作**：长按「点了」，选 **忘掉学到的**；点 ⌫ 删掉拼音，再点 d l。
 - **预期**：第一个回到一开始记下的那个，「点了」回到没选过时的位置（不在第二）。
-- **JVM**：`PinyinUatTest.forgettingWhatWasLearned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.forgettingWhatWasLearned`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-33 [P1] 长按候选的菜单只列适用的项
 <!-- learning: U-82 -->
@@ -364,14 +364,14 @@
 ### PY-180 [P1] 往后排：第一页的词排到第 8 个以后，展开能点到，点了恢复
 - **前提**：B0。
 - **操作**：点 s h i，长按第一个候选 A，看菜单，选 **往后排**；看候选栏；清空，再点 s h i，点展开，找 A；长按第 9 个以后的一个候选，看菜单；收起，点 A 上屏；清空，再点 s h i。
-- **预期**：菜单里有 **往后排**；选了以后第一页（前 7 个，按每页候选数）没有 A，原来第 2 到第 8 个往前补，A 在第 8 个，展开能看到；再打 shi 还是这样；第 9 个以后的候选菜单里没有 **往后排**；点 A 上屏的就是 A；之后打 shi，A 回到第一个。双拼、九键、14/18 键一样，只管这种键盘的这串键：`shide`、简拼 `s` 不受影响。
-- **JVM**：`DemoteUatTest.pinyinPutsAWordPastThePageTillPickedAndAPinWins`；设备上看 A 排在第 8 个（竖屏候选栏一屏能放 9 个以上时它仍看得见，这是对的）。
+- **预期**：菜单里有 **往后排**；选了以后第一页（前 7 个，按每页候选数）没有 A，原来第 2 到第 8 个往前补（第 8 个是粗俗词时跳过它，见 PY-37），A 在第 8 个，展开能看到；再打 shi 还是这样；第 9 个以后的候选菜单里没有 **往后排**；点 A 上屏的就是 A；之后打 shi，A 回到第一个。双拼、九键、14/18 键一样，只管这种键盘的这串键：`shide`、简拼 `s` 不受影响。
+- **JVM**：`DemoteUatTest.pinyinPutsAWordPastThePageTillPickedAndAPinWins`、core `pinyin_typing::demote` 的 `one_ranked_right_past_the_page_goes_first_after_it_too`（准确位置）、补上来的不会是粗俗词 core `pinyin_typing::coarse` 的 `a_word_demoted_off_the_page_brings_no_coarse_one_onto_it`；设备上看 A 排在第 8 个（竖屏候选栏一屏能放 9 个以上时它仍看得见，这是对的）。
 
 ### PY-181 [P1] 往后排的提示条能撤销，为什么排在这写明，取消往后排
 - **前提**：B0。
 - **操作**：点 s h i，长按第一个候选 A 选 **往后排**，提示条上点 **撤销**；再长按 A 选 **往后排**；展开找到 A，长按它，看菜单，点 **为什么排在这**；再长按 A 选 **取消往后排**。再长按 A 选 **往后排**，展开点 A 上屏（往后排随之取消），清空，再点 s h i 长按 A 选 **固定**；工具栏 **⋯ → 清掉最近 → 最近 10 分钟**，确认；再点 s h i，长按 A，看菜单，点 **为什么排在这**。
 - **预期**：提示条写「已把「A」往后排」，撤销后 A 回到第一个；第二次往后排后 A 的菜单里有 **取消往后排**、没有 **往后排**，为什么排在这写「你让它在这串键下往后排了，选它一次就恢复」；取消往后排后提示「已取消往后排「A」」，A 回到第一个。固定了的词菜单里没有 **往后排**；固定一个往后排了的词，往后排取消。固定和往后排同时在的词（选它取消了往后排，清掉最近把那次选撤了，固定还在）排第一，菜单里有 **取消固定**、没有 **取消往后排**，为什么排在这不写往后排。
-- **JVM**：app `CandidateLearningMenuTest.aDemotionIsWordedDoneWithItsUndoAndSaidInWhy`（菜单和提示的字、不用确认）；设备上不跑。
+- **JVM**：`DemoteUatTest.pinyinPutsAWordPastThePageTillPickedAndAPinWins`（:lib:ime-eval:uatTest，真数据）+ app `CandidateLearningMenuTest.aDemotionIsWordedDoneWithItsUndoAndSaidInWhy`（菜单和提示的字、不用确认）；设备上不跑。
 
 ### PY-182 [P1] 滑行打出的候选按学到的顺序排：固定、选过的、往后排，和点着打全拼一样
 - **前提**：B0，**通用输入** 的 **在键上划** 里选 **滑行输入**。
@@ -392,13 +392,13 @@
 - **前提**：B0，输入框清空。点 w a n g x i a o m i n g，第一个是「王小明」；点 ⌫ 删光拼音，点 **。**，点 w x m，记下第一个候选，点 ⌫ 删光。
 - **操作**：在候选里依次选「汪」「小明」（上屏「汪小明」），点 **。**；点 w a n g x i a o m i n g 看候选，再依次选「汪」「小明」，点 **。**；再点 w a n g x i a o m i n g 看候选；点 ⌫ 删光拼音，点 **。**，点 w x m。
 - **预期**：第二次打时「汪小明」排第二（「王小明」第一）；第三次「汪小明」排第一。wxm 的第一个是它自己的词（和前提里记下的一样，不是「汪小明」「汪」「小明」），「汪小明」紧跟其后排第二。中间不要用 ⌫ 删上屏的字（马上删掉算撤回，见 PY-64）。
-- **JVM**：`PinyinUatTest.aNamePickedPieceByPieceTwiceIsAWordAndInItsInitials`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.aNamePickedPieceByPieceTwiceIsAWordAndInItsInitials`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-37 [P1] 粗俗词默认不在第一页、不在联想
 - **前提**：B0。
-- **操作**：点 c a o，看候选第一页；清掉，再依次打 `caobi`、`caomeinv`、`saobi`、`dajiba`、`luoliao`；再打 `wocao`、`caomei`、`ticao`、`caoxin`、`ribi`。最后开着联想依次上屏「艹」「骚」「欧美」「成人」「亚洲」「国产」，每次看联想；再上屏「姑姑」「的」，看联想。
-- **预期**：第一页都没有粗俗词，换了同音字的写法也没有（它们在后面的页里）；`wocao` 起的五个第一个候选照旧是「卧槽」「草莓」「体操」「操心」「日币」。联想里没有色情的词：「艹」后面没有美女、欧美这类，也没有「你妈」（和它连起来是粗俗词，用户自己打过才有），「欧美」后面是「时尚」「风格」这类，「成人」后面有「教育」「高考」；「姑姑的」后面没有身体部位和色情的词。
-- **JVM**：`PinyinUatTest.vulgarWordsAreNotOnTheFirstPage`、`PinyinUatTest.predictionsGoOnToNothingObscene`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **操作**：点 c a o，看候选第一页；清掉，再依次打 `caobi`、`caomeinv`、`saobi`、`dajiba`、`jiba`、`luoliao`；再打 `wocao`、`caomei`、`ticao`、`caoxin`、`ribi`；再打 `xiaojibazhi`、`yizhijibayuan`，看第一页。打 `caobi`，长按第一页的一个词选 **往后排**，看第一页；清空，再打一次。最后开着联想依次上屏「艹」「骚」「欧美」「成人」「亚洲」「国产」，每次看联想；再上屏「姑姑」「的」，看联想。另在拼音里打 `xiaojiba`，看第一页；到 **用户词库 → 手动添加的词** 加「小鸡吧」（xiao ji ba），再打 `xiaojiba`；删掉它，再打一次。
+- **预期**：第一页都没有粗俗词，换了同音字的写法也没有（它们在后面的页里）；`wocao` 起的五个第一个候选照旧是「卧槽」「草莓」「体操」「操心」「日币」；`xiaojibazhi` 的第一页有「小鸡八只」、`yizhijibayuan` 的第一页有「一只鸡八元」（「鸡八」单独才算粗俗，数量、价钱里不算；不一定排第一）。`caobi` 把一个词往后排以后，第一页补上来的也不是粗俗词，再打一次还是这样。联想里没有色情的词：「艹」后面没有美女、欧美这类，也没有「你妈」（和它连起来是粗俗词，用户自己打过才有），「欧美」后面是「时尚」「风格」这类，「成人」后面有「教育」「高考」；「姑姑的」后面没有身体部位和色情的词。`xiaojiba` 第一页没有「小鸡吧」（它单独才算粗俗，「买只小鸡吧」这样的句子不受影响）；手动加了以后它排第一，联想里也可以出现；删掉后第一页又没有它。
+- **JVM**：`PinyinUatTest.vulgarWordsAreNotOnTheFirstPage`、`PinyinUatTest.predictionsGoOnToNothingObscene`、**性能档位** 低档和高档都有「小鸡八只」「一只鸡八元」 `LexiconUatTest.whatIsSaidNearTheVulgarWordsComesFirstAsBefore`（:lib:ime-eval:uatTest，真数据）；把第一页的词往后排不会把粗俗词带上来 Rust `a_word_demoted_off_the_page_brings_no_coarse_one_onto_it`；单独才算粗俗的词（coarse.txt 里 `=` 开头的行）不联想 Rust `a_coarse_word_is_offered_neither_whole_nor_in_two_till_the_user_puts_it_in`，手动加了的在第一页、也联想 Rust `a_coarse_word_the_user_adds_comes_on_the_first_page_and_in_predictions`（自带的数据里没有哪个词后面会联想到它们，只能在这里断言）；设备上不跑。
 
 ## 改拼音
 
@@ -448,28 +448,28 @@
 
 ### PY-352 [P2] 空格左滑过拼音最左边，一个个回到已选的词；九键、双拼一样
 - **前提**：B0；另试 B0-九键、B0-双拼（小鹤）。
-- **操作**：打 nihaozaijian，点「你好」「再」；在空格上慢慢向左滑，再向右滑回来。九键打 64426 点「你」，点拼音行里的「你」，按 ⌫。小鹤打 nihc 点「拟」或「你」，点它。
-- **预期**：左滑先到 jian 的最左边，再滑一格回到「再」（候选换成 zai 的），再一格回到「你好」，到头停住；右滑依次回来，回到 jian 里面就是平常的光标。九键退格后是 `ni hao`（不删数字）；双拼点回去候选是 ni 的。
-- **JVM**：core `pinyin_typing::cursor` 的 `steps_go_back_a_piece_at_a_time_and_forth_again`、`the_nine_keys_go_back_to_a_piece_too`、`shuangpin_goes_back_to_a_piece_by_its_keys`、`a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_dropped`；设备上不跑。
+- **操作**：打 nihaozaijian，点「你好」「再」；在空格上慢慢向左滑，再向右滑回来。点拼音行里的「你好」，按分词；再按 Home（实体键盘），再按 End。九键打 64426 点「你」，点拼音行里的「你」，按 1，再按 ⌫。小鹤打 nihc 点「拟」或「你」，点它。
+- **预期**：左滑先到 jian 的最左边，再滑一格回到「再」（候选换成 zai 的），再一格回到「你好」，到头停住；右滑依次回来，回到 jian 里面就是平常的光标。回到「你好」时按分词什么都不变，「再」还在；Home 到 jian 的最左边，End 到末尾，选好的都在。九键按 1 什么都不变，退格后是 `ni hao`（不删数字）；双拼点回去候选是 ni 的。
+- **JVM**：core `pinyin_typing::cursor` 的 `steps_go_back_a_piece_at_a_time_and_forth_again`、`a_key_that_types_nothing_on_a_piece_gone_back_to_leaves_all_as_it_was`、`home_on_a_piece_gone_back_to_is_the_start_of_the_pinyin`、`the_nine_keys_go_back_to_a_piece_too`、`shuangpin_goes_back_to_a_piece_by_its_keys`、`a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_dropped`、`a_letter_held_down_on_a_piece_gone_back_to_goes_in_after_it`；设备上不跑。
 
 ### PY-353 [P2] 笔画筛选选出的词，回去撤销时用掉的笔画也回来
-- **前提**：B0；**在键上划** 选 **笔画筛选**，**笔画筛选方式**「逐字」。
-- **操作**：打 duanzhangshi，画 丿 丿，点「段长」；点拼音行里的「段长」；按 ⌫。
-- **预期**：拼音行回到 `duan zhang shi 丿丿`，两笔都在。
-- **JVM**：core `runtime::partial_picks` 的 `a_pick_gone_back_to_and_taken_back_returns_what_it_used`；设备上不跑。
+- **前提**：B0；**在键上划** 选 **笔画筛选**，**笔画筛选方式**「逐字」，**辅助码** 选「自然码」。
+- **操作**：打 duanzhangshi，画 丿 丿，点「段长」；点拼音行里的「段长」；按 ⌫。清空，再打一遍、选「段长」，点拼音行里的「段长」，点候选栏的 **形**（不打辅助码），再点拼音行里的「段长」，按 ⌫。
+- **预期**：两次拼音行都回到 `duan zhang shi 丿丿`，两笔都在，候选照它们筛（第一个「段长是」，没有「断掌是」）；第二次 **形** 在再点「段长」时就灭了。
+- **JVM**：core `runtime::partial_picks` 的 `a_pick_gone_back_to_and_taken_back_returns_what_it_used`、打开 **形** 的 `an_aux_code_begun_changes_nothing_of_what_picks_used_up`；设备上不跑。
 
 ### PY-354 [P1] 点编码行放大，光标回到末尾恢复
 - **前提**：B0。
-- **操作**：打 nihaozaijian；点拼音行中间（hao 和 zai 之间）；接着打 m；点候选第一个；再打 nihao，点拼音行中间，按 End（或空格右滑到底），再打 a。另在深色主题、系统大字体下各点一次。
-- **预期**：点了以后这一行马上变高、字变大（行高约 44dp，字约 1.6 倍），候选栏和键盘整体往上让出地方，不盖键；光标在中间打字时一直大着；选词上屏、或光标回到末尾再打字，恢复原来的高度；深色主题下颜色照主题；系统大字体不影响这一行（字号固定）。iPhone 上候选栏一起变高；鸿蒙的键盘不变高，这一行向上长、盖住 App 底下一点（盖住的地方点了归键盘）。拼音长得一行放不下时，开头省略、结尾留着，点行尾光标落在拼音末尾附近（三个平台都是）。
-- **JVM**：`CodeRowEditTest.aTapGrowsTheRowWhichStaysSoTillTheCursorIsAtTheEnd`（Robolectric）；`youmo-board` `code_row` 的 `the_row_grows_when_touched_and_stays_so_while_the_cursor_is_amid_the_code`。
+- **操作**：打 nihaozaijian；点拼音行中间（hao 和 zai 之间）；接着打 m；点候选第一个；再打 nihao，点拼音行中间，按 End（或空格右滑到底），再打 a。清空，打 nihao，直接点拼音行的最右边，再打 a。另在深色主题、系统大字体下各点一次。编码行设成「嵌在键盘里」，打 nihao，长按第二个候选点 **往后排**，趁键盘上方「已把「…」往后排」还在，点编码行中间。再切到英文打 hel，点那一行的左边，再打 p。
+- **预期**：点了以后这一行马上变高、字变大（行高约 44dp，字约 1.6 倍），候选栏和键盘整体往上让出地方，不盖键；光标在中间打字时一直大着；选词上屏、或光标回到末尾再打字，恢复原来的高度；光标本来就在末尾时点最右边，再打 a 时这一行就是原来的高度，不一直大着（三个平台都是）；深色主题下颜色照主题；系统大字体不影响这一行（字号固定）。iPhone 上候选栏一起变高；鸿蒙的键盘不变高，这一行向上长、盖住 App 底下一点（盖住的地方点了归键盘）。拼音长得一行放不下时，开头省略、结尾留着，点行尾光标落在拼音末尾附近（三个平台都是）。编码行放大时提示条跟着键盘上沿往上移，不盖住编码行，也不留空隙。英文的词在输入框里，点这一行不变大、不移光标，框里是 help。
+- **JVM**：`CodeRowEditTest.aTapGrowsTheRowWhichStaysSoTillTheCursorIsAtTheEnd`（Robolectric）；提示条跟着键盘上沿 `NoticeLabelUatTest.theNoticeStaysOnTheKeyboardAsTheCodeRowGrowsAndShrinks`；`youmo-board` `code_row` 的 `the_row_grows_when_touched_and_stays_so_while_the_cursor_is_amid_the_code`。
 - **设备**：手工看（截图 `dev/shots/reselect/`）。
 
 ### PY-355 [P1] 长按编码行左右滑：光标跟手，上方放大镜
 - **前提**：B0；按键振动开着。
-- **操作**：打 nihaozaijian；长按拼音行，不松手左右慢慢滑；松手。再点「你好」后长按滑过「你好」。开着读屏时试一次。
-- **预期**：长按后行放大，手指上方（iPhone、鸿蒙多半盖在候选栏上：键盘窗口上方放不下）出现圆角小窗，放大显示光标两边各 4 个字，光标是强调色的竖线；手指每跨过一个字母光标走一格、轻振一下（振动关着时不振）；小窗跟着手指左右走，不出键盘左右边；松手小窗消失、光标留在松手处，行仍是放大的。滑过已选的词时进入回去重选（候选换成那个词的）。读屏时这一行照旧读出，移光标用空格滑动或方向键。
-- **JVM**：`CodeRowEditTest.aFingerHeldMovesTheCursorStepByStepUnderAMagnifierGoneAsItLifts`（Robolectric）；`code_row` 的 `the_magnifier_shows_a_few_each_side_of_the_cursor`、`the_magnifier_goes_above_the_row_where_there_is_room_and_else_below_it`。
+- **操作**：打 nihaozaijian；长按拼音行，不松手左右慢慢滑；松手。再长按拼音行，快速拖到最右端立刻松手，看行高，再打 a。清空，打 nihaozaijian，点「你好」后长按滑过「你好」。开着读屏时试一次。
+- **预期**：长按后行放大，手指上方（iPhone、鸿蒙多半盖在候选栏上：键盘窗口上方放不下）出现圆角小窗，放大显示光标两边各 4 个字，光标是强调色的竖线；手指每跨过一个字母光标走一格、轻振一下（振动关着时不振）；小窗跟着手指左右走，不出键盘左右边；松手小窗消失、光标留在松手处，行仍是放大的；快速拖到末尾就松手也一样，再打 a 才恢复原来的高度。滑过已选的词时进入回去重选（候选换成那个词的）。读屏时这一行照旧读出，移光标用空格滑动或方向键。
+- **JVM**：`CodeRowEditTest.aFingerHeldMovesTheCursorStepByStepUnderAMagnifierGoneAsItLifts`、`CodeRowEditTest.movedToTheEndAndLiftedBeforeTheAnswersTheRowStaysGrown`（快速拖到末尾）（Robolectric）；`code_row` 的 `the_magnifier_shows_a_few_each_side_of_the_cursor`、`the_magnifier_goes_above_the_row_where_there_is_room_and_else_below_it`。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 TypingHarnessTests.testCodeRowTapAndHold（长按从头滑到尾，放大镜 ` hao|`，松手收起；不经 UIKit 的手势识别）；`testLongCodeRow`（长拼音开头省略，点行尾落在末尾附近；读屏激活不动光标）。
 - **设备**：手工看（截图 `dev/shots/reselect/`）。
 
@@ -586,7 +586,7 @@
 - **前提**：B0。
 - **操作**：打「他」，点 d l 看候选，选「点了」；清空输入框，点 **。**，打「他」，点 d l 看候选，选「点了」；再清空，点 **。**，打「他」，点 d l。（不清空时前面是「他点了他」，前文不同，第一个会是别的词。）
 - **预期**：第一次的第一个记作甲（不是「点了」）；第二次是「甲、点了」（选一次只排到前面）；第三次是「点了、甲」。
-- **JVM**：`PinyinUatTest.afterTheSameWordsPickedOnceIsSecondTwiceFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **JVM**：`PinyinLearningUatTest.afterTheSameWordsPickedOnceIsSecondTwiceFirst`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
 
 ### PY-64 [P1] 选错了马上删，删掉的不算，重打的算改选
 <!-- learning: U-03 D2 -->
@@ -641,13 +641,13 @@
 - **前提**：B0。在「普通文本」框点 w o z h i d a o，记下候选里第一个单字排第几（展开后的第一页也算；表情不算单字），点 ⌫ 八下删掉拼音。
 - **操作**：打「我」，点 z h i d a o 选「指导」，点 **。**；再做一次；点 w o z h i d a o 看候选（展开后的第一页也看）。长按候选栏上第一个不带「指导」的整句（记作 Y，多半是「我知道」），选 **固定首位**；点 ⌫ 八下删掉拼音，再点 w o z h i d a o。
 - **预期**：两次之后第一个是「我指导」，「我知道」还在候选里（不是只剩带「指导」的整句）；第一个单字比开始时最多往后 2 个。固定 Y 以后前两个是 Y、「我指导」：整串上固定的整句算排在最前的 2 条里的一条（docs/pinyin.md「整句」）。
-- **iOS、鸿蒙**：手工照做；排序在共用的 Rust 引擎里，`learning_ops.rs` 的 `two_with_the_word_go_first_the_rest_with_the_decoders_own`、`a_pin_over_the_whole_input_is_one_of_the_two` 断言（fixture 数据）。
+- **iOS、鸿蒙**：手工照做；排序在共用的 Rust 引擎里，`learning_ops.rs` 的 `two_with_the_word_go_first_the_rest_with_the_decoders_own`、`kept.rs` 的 `a_pin_over_the_whole_input_is_one_of_the_two` 断言（fixture 数据）。
 
 ### PY-344 [P1] 照用的词切分和本来的第一个不一样时不提前，用 ' 切成一样才排第一
 - **前提**：B0。点 g u o x i a n，记下第一个候选，点 ⌫ 七下删掉拼音。
 - **操作**：点 g u o，点 ⇧ 位置的 **分词**，点 x i，再点 **分词**，记下候选里的两字词（读 guo xi 的），删掉拼音。点 g u o x i，长按候选栏上第一个以外、也在刚才记下的那些里的第一个两字词（记作 X，读 guo xi，不是 guo xian 的前半），选 **固定首位**；点 ⌫ 五下；点 g u o x i a n 看第一个候选；点 ⌫ 七下；点 g u o，点 ⇧ 位置的 **分词**，点 x i，再点 **分词**，点 a n，看第一个候选。
 - **预期**：`guoxian` 的第一个和固定 X 之前一样（按 guo xian 读的整句；带 X 的整句按 guo xi an 切，和它不一样，跟别的一起排）；`guo'xi'an` 的第一个以 X 开头（切分和本来的第一个一样了，提前）。docs/pinyin.md「整句」的「切分得和解码器第一一样才提前」。
-- **iOS、鸿蒙**：手工照做；`learning_ops.rs` 的 `a_sentence_with_the_word_split_otherwise_waits_until_typed_so` 断言（fixture 数据）。
+- **iOS、鸿蒙**：手工照做；`kept.rs` 的 `a_sentence_with_the_word_split_otherwise_waits_until_typed_so` 断言（fixture 数据）。
 
 ### PY-345 [P1] 两个照用词（手动加的词、固定的词）、本来排第一的整句只带其中一个时，带另一个的整句也排进前 2 条
 - **前提**：B0。**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；再加「有膜」，拼音空着。
@@ -862,9 +862,9 @@
 
 ### PY-356 [P1] 展开候选分左右：左边划一笔按筛选方式筛，点照旧选
 - **前提**：B0，**在键上划** 选笔画筛选，第一次的分区提示已看过。
-- **操作**：打 hao 展开候选，在页面左边（约左 70%）从右上往左下划一撇；再点左边的一个候选。
-- **预期**：页面中间偏右有一条淡虚线；划的时候有一道轨迹，松手后编码行多一个 丿，只留首笔撇的字，列表不动；点的候选上屏，不会当成一笔。
-- **JVM**：`ExpandedZonesUatTest.aLineOnTheLeftFiltersByStrokeTheListStayingAndATapThereStillPicks`。
+- **操作**：打 hao 展开候选，在页面左边（约左 70%）从右上往左下划一撇；再点左边的一个候选。再长按左边一个候选，菜单出来后手指不松、往左下移一段再松手。收起再打 hao 展开，在右边往上甩一下让列表滑起来，没停就在左边划一撇。再打 hao 展开，在左边划一撇不松手，另一只手指按一下页面，两只手指都松开。
+- **预期**：页面中间偏右有一条淡虚线；划的时候有一道轨迹，松手后编码行多一个 丿，只留首笔撇的字，列表不动；点的候选上屏，不会当成一笔。长按后移动不画线、不筛选，菜单还在（鸿蒙一样）。列表还在滑时划，列表当即停住，有轨迹，编码行照样多一个 丿。第二只手指按下时这一笔作废：两只手指松开都不上屏候选，编码行不多笔画，接着再划一撇照常筛（鸿蒙一样）。
+- **JVM**：`ExpandedZonesUatTest.aLineOnTheLeftFiltersByStrokeTheListStayingAndATapThereStillPicks`；长按后移动不画线 `ExpandedLineTouchTest.aDriftAfterTheLongPressFiltersNothing`、列表还在滑时划 `ExpandedLineTouchTest.aLineBegunWhileTheListSettlesFilters`；第二只手指 `ExpandedLineTouchTest.aSecondFingerDuringTheLineEndsIt`、`ExpandedLineTouchTest.aSecondFingerBeforeTheLineEndsIt`（鸿蒙在设备上手工看）。
 - **Rust**：`expanded_zones` 的测试（左右按 0.70 分、划的笔按筛选方式读、过了笔画筛选灵敏度才算一笔）。
 - **设备**：模拟器和 Pura 90 上手工看，截图在 dev/shots/gestures/。
 
@@ -887,8 +887,8 @@
 - **JVM**：`ExpandedZonesUatTest.notSplitWhereStrokesAreNotDrawnNorForEnglishNorWhileOffering`（读屏由 `expanded_zones` 的 Rust 测试管）。
 
 ### PY-360 [P1] 分区提示：第一次打开时闪一下，点哪都照常；太快点掉下次再来一次，最多两次；手势页能再显示一次
-- **前提**：B0，**在键上划** 选笔画筛选，没看过分区提示（新装，或 设置 → 手势 →「再显示一次候选页分区提示」）。
-- **操作**：打 hao 展开候选，看；马上（半秒内）点一个候选。再打 hao 展开，等它自己消失。再打一次展开。到 设置 → 手势 点「再显示一次候选页分区提示」，回来打 hao 展开。
+- **前提**：B0，**在键上划** 选笔画筛选，没看过分区提示（新装，或 设置 → 按键 → 手势 →「再显示一次候选页分区提示」）。
+- **操作**：打 hao 展开候选，看；马上（半秒内）点一个候选。再打 hao 展开，等它自己消失。再打一次展开。到 设置 → 按键 → 手势 点「再显示一次候选页分区提示」，回来打 hao 展开。
 - **预期**：第一次展开时左右两块蒙版写着「✎ 划笔画筛选（丿 → 只剩首笔撇的字）」「↕ 滑动 翻页」（选了 调 时写声调），淡入、停约 2 秒、淡出；蒙版不挡手指，点的候选照常上屏，蒙版跟着消失。半秒内点掉的，下次展开再显示一次；第二次后不再显示；点了「再显示一次」后又显示。关了动画时不淡入淡出，读屏开着时不显示。
 - **JVM**：`ExpandedZonesUatTest.theMaskShowsTheFirstTimeATouchStillPicksAndOnceMoreWhereTouchedAtOnce`。
 - **Rust**：`expanded_zones` 的 `ZonesHint` 测试（几次、半秒内算太快、颜色对比度不够时换白底黑字）。

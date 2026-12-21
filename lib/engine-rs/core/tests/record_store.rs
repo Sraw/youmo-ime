@@ -977,7 +977,7 @@ fn a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_si
                 *held.lock().unwrap() = Some((syncs, gone_on));
                 let at = later.clone();
                 let task = thread::spawn(move || at.run());
-                at_sync.recv().unwrap();
+                at_sync.recv_timeout(std::time::Duration::from_secs(10)).unwrap();
                 refuse(&mut s);
                 go_on.send(()).unwrap();
                 task.join().unwrap();

@@ -353,9 +353,9 @@ pub struct NoticeRoom {
 }
 
 /// A notice's over the keyboard from [above] down, whatever the bar shows: over the bar it would hide the toolbar's
-/// buttons and the keys' top. Over the code typed on its strip, [code_dp] high (0: none, grown while edited), where a line fits there, else over the strip, which
-/// covers no key; over the bar's top only with no band to hold a line (the panel's rect refused, a screen too short).
-/// `line`: px of a line of its words as drawn.
+/// buttons and the keys' top. Over the code typed on its strip, [code_dp] high (0: none, grown while edited), where a
+/// line fits there, else over the strip, which covers no key; over the bar's top only with no band to hold a line (the
+/// panel's rect refused, a screen too short). `line`: px of a line of its words as drawn.
 pub fn notice_room(density: f64, above: i32, code_dp: i32, line: f64) -> NoticeRoom {
     let dp = |dp: i32| (f64::from(dp) * density) as i32;
     let gap = dp(NOTICE_GAP_DP);

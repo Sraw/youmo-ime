@@ -101,7 +101,7 @@ pub fn newline_commits(traits: &EditorTraits) -> bool {
     (traits.is_multi_line || traits.sends && traits.is_plain_text) && !traits.is_raw_key_input
 }
 
-/// How Return sends under 回车直接发送 where [on_return] would type a new line.
+/// How Return sends under 回车键直接发送 where [on_return] would type a new line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReturnSend {
     /// The field's own send, declared but kept off Return (`actionSend|flagNoEnterAction`, Android's SMS apps): sure
@@ -119,7 +119,7 @@ pub const ACTION_SEND: i32 = 4;
 /// boxes take no such key without its own 回车发送, which declares Send.
 const SEND_BY_KEY: &[&str] = &["com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.minihd.qq"];
 
-/// 回车直接发送: how Return sends in a box of several lines of plain text whose Return types a new line, of the app
+/// 回车键直接发送: how Return sends in a box of several lines of plain text whose Return types a new line, of the app
 /// [package]; `None` keeps [on_return]'s. A send the field declares, else a hardware Return in a known chat app's box or
 /// a short message's; never a terminal's. The keyboard's 换行 ([newline_commits]) still breaks the line there.
 pub fn return_sends(traits: &EditorTraits, package: &str) -> Option<ReturnSend> {

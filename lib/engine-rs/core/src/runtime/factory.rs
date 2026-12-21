@@ -16,7 +16,7 @@ use super::settings::{EngineSettings, LUAN17, ModelLevel};
 use super::shelf::{Shelf, TableMethod};
 use super::tables::{Shared, TableRegistry};
 use super::{EngineSession, im};
-use crate::data::NO_WORD;
+use crate::data::{NO_WORD, WordIndex};
 use crate::english::{EnglishParts, EnglishPhrases, EnglishSession, EnglishUser};
 use crate::glide::pinyin_glide::{SEPARATOR, WEIGHTS};
 use crate::glide::session::{BlockOther, NINE_KEYS_READINGS, Read, Withheld, glided_key};
@@ -147,11 +147,24 @@ impl<'d> Parts<'d> {
 
     // `coarse()`: coarse words minus the added words
     fn coarse(&self) -> CoarseWords {
-        let added = self.added_now();
-        let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
-        let index = self.assets.index;
-        CoarseWords::of(&words, |w| index.find(&u16s(w))).with_alone(coarse_alone())
+        coarse_but(&self.added_now(), self.assets.index)
     }
+}
+
+// the words of coarse.txt's [list] but the user's [added]
+fn not_added<'l>(list: &'l [String], added: &'l HashSet<Text>) -> impl Iterator<Item = &'l String> {
+    list.iter().filter(|w| !added.contains(&u16s(w)))
+}
+
+// coarse words, those coarse alone too, but the user's [added]
+fn coarse_but(added: &HashSet<Text>, index: &WordIndex) -> CoarseWords {
+    let [words, alone] = [coarse_list(), coarse_alone()].map(|l| not_added(l, added).cloned().collect::<Vec<_>>());
+    CoarseWords::of(&words, |w| index.find(&u16s(w))).with_alone(&alone)
+}
+
+// [coarse_but]'s texts, for a glide
+fn coarse_texts(added: &HashSet<Text>) -> HashSet<Text> {
+    [coarse_list(), coarse_alone()].into_iter().flat_map(|l| not_added(l, added)).map(|w| u16s(w)).collect()
 }
 
 /// The tables' and 笔画's sessions for an owner that hands in no [Shelf] (`SessionFactory.table`, `stroke`): each gets
@@ -347,9 +360,7 @@ fn table<'d>(
 
 // `glideHeldBack { false }`: coarse words not added by the user
 fn coarse_held_back<'d>(parts: &Parts<'d>) -> Withheld<'d> {
-    let added = parts.added_now();
-    let listed = coarse_list().iter().chain(coarse_alone());
-    let coarse: HashSet<Text> = listed.map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
+    let coarse = coarse_texts(&parts.added_now());
     Box::new(move |w| coarse.contains(w))
 }
 
@@ -868,9 +879,7 @@ fn pinyin_read<'d>(parts: &Parts<'d>, home: Home<'d>, spelling: GlideSpelling) -
 
 // `glideHeldBack()`: blocked words and coarse ones not added by the user, as the decoders leave out
 fn glide_held_back<'d>(parts: &Parts<'d>) -> Withheld<'d> {
-    let added = parts.added_now();
-    let listed = coarse_list().iter().chain(coarse_alone());
-    let coarse: HashSet<Text> = listed.map(|w| u16s(w)).filter(|w| !added.contains(w)).collect();
+    let coarse = coarse_texts(&parts.added_now());
     let lexicon = parts.lexicon.clone();
     Box::new(move |w| lexicon.borrow_mut().withheld(w) || coarse.contains(w))
 }
@@ -1067,9 +1076,7 @@ fn pinyin_session<'d>(im: &str, spec: Spec<'d>, s: &EngineSettings, parts: &Part
     let added: HashSet<Text> = if habits { lexicon.added_texts().into_iter().collect() } else { HashSet::new() };
     let lex = parts.lexicon.clone();
     p.added_words = if habits { Box::new(move || lex.borrow().added_texts()) } else { Box::new(Vec::new) };
-    let words: Vec<String> = coarse_list().iter().filter(|w| !added.contains(&u16s(w))).cloned().collect();
-    let index = assets.index;
-    p.coarse = CoarseWords::of(&words, |w| index.find(&u16s(w))).with_alone(coarse_alone());
+    p.coarse = coarse_but(&added, assets.index);
     p.learn_to = LearnTo { habits: learner.habits_now(), kind: spec.kind, simplify: parts.simplify() };
     p.extensions = Some(parts.extensions.for_session(home.clone()));
     p.reranker = assets.picker(s.model_level, im::NINE_KEYS.contains(&im));

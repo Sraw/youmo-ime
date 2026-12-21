@@ -688,6 +688,9 @@ class MergedDictionaryTest {
             "a${SourceNames.CONVERT_TMP}" to true,
             "a.txt.tmp" to true,
             MergedDictionary.FILE to true,
+            "${MergedDictionary.FILE}.tmp" to true,
+            // a bounded compile's parts
+            ".${MergedDictionary.FILE}.build/0" to true,
             // these notes are this phone's, not the next's
             ".merged.failed" to true,
             ".merged.unreadable" to true,

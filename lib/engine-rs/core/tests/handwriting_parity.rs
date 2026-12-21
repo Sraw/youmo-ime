@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's handwriting over a small made-up `pinyin.data` (`parity/handwriting/`): the decoder's sentences for made-up recognizer readings, and the recognizers' inputs
-//! for made-up ink, held to the Rust port's byte for byte.
+//! Handwriting over a small made-up `pinyin.data`: the decoder's sentences for made-up recognizer readings, and the
+//! recognizers' inputs for made-up ink, held to the golden files (`parity/handwriting/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -31,16 +31,16 @@ fn check(dump_name: &str) {
 }
 
 #[test]
-fn decodes_as_kotlin() {
+fn decodes_as_recorded() {
     check("decode.tsv");
 }
 
 #[test]
-fn decodes_with_user_words_as_kotlin() {
+fn decodes_with_user_words_as_recorded() {
     check("user.tsv");
 }
 
 #[test]
-fn makes_the_recognizers_inputs_as_kotlin() {
+fn makes_the_recognizers_inputs_as_recorded() {
     check("ink.tsv");
 }

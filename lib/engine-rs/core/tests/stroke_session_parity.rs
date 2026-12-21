@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin 笔画 sessions driven by scripts over parity/stroke's made-up data (`parity/stroke-session/`), held to the Rust port's byte for byte.
+//! The 笔画 sessions driven by scripts over parity/stroke's made-up data, held to the golden file
+//! (`parity/stroke-session/`) byte for byte.
 
 use std::path::PathBuf;
 use std::time::{Duration, Instant};
@@ -56,17 +57,17 @@ fn running(script: &str) -> String {
 }
 
 #[test]
-fn types_strokes_as_kotlin() {
+fn types_strokes_as_recorded() {
     check("session.tsv");
 }
 
 #[test]
-fn filters_by_strokes_as_kotlin() {
+fn filters_by_strokes_as_recorded() {
     check("filter.tsv");
 }
 
 #[test]
-fn looks_up_by_strokes_as_kotlin() {
+fn looks_up_by_strokes_as_recorded() {
     check("lookup.tsv");
 }
 

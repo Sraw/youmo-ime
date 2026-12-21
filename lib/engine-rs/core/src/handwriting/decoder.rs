@@ -281,7 +281,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
             next.sort_by(|a, b| java_double_cmp(b.score, a.score));
             beams[end] = Some(Rc::new(if end == n { next } else { self.distinct(&next) }));
         }
-        let all = beams[n].clone().unwrap_or_default();
+        let all = self.alone_lower(beams[n].clone().unwrap_or_default());
         self.searched_beams = beams;
         self.beams_of = read;
         self.beams_prev2 = prev2;
@@ -331,6 +331,41 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
             k += 1;
         }
         if k == positions.len() && k < last { k as i32 - 1 } else { k as i32 }
+    }
+
+    // [all] with the texts coarse only alone (鸡吧, not 只鸡吧) as much lower as a listed word is; a list of its own, as
+    // the beam goes on into longer texts
+    fn alone_lower(&self, all: Beam) -> Beam {
+        if !self.coarse.any_alone() {
+            return all;
+        }
+        // the whole text, not a path's last word (吧 of 好吧)
+        let typed = |text: &[u16]| {
+            let word = self.index.find(text);
+            self.user.is_some_and(|u| word >= 0 && u.count(word) > 0.0 || u.typed_text(text))
+        };
+        let mut lowered = false;
+        let mut states: Vec<Rc<State>> = Vec::with_capacity(all.len());
+        for s in all.iter() {
+            let text = text_of(s);
+            if !self.coarse.is_alone(&text) || typed(&text) {
+                states.push(Rc::clone(s));
+                continue;
+            }
+            lowered = true;
+            states.push(Rc::new(State {
+                score: s.score + CoarseWords::PENALTY as f64,
+                prev: s.prev,
+                word: s.word,
+                arc: s.arc.clone(),
+                back: s.back.clone(),
+            }));
+        }
+        if !lowered {
+            return all;
+        }
+        states.sort_by(|a, b| java_double_cmp(b.score, a.score));
+        Rc::new(states)
     }
 
     // one per last word pair: both continue alike, so the worse could never come first again
@@ -561,7 +596,8 @@ impl Search<'_, '_, '_> {
                 && d.user.and_then(|u| u.merged_words()).is_some_and(|m| m.child_count(merged_node) > 0))
     }
 
-    // the text as a word ending at [end], once: at the user's reading while their choice, else the dictionary's likeliest
+    // the text as a word ending at [end], once: at the user's reading while their choice, else the dictionary's
+    // likeliest
     fn word(&mut self, end: usize, node: i32, user_node: i32, merged_node: i32, ink: f64) {
         let d = self.decoder;
         let t = self.text.clone();
@@ -569,7 +605,8 @@ impl Search<'_, '_, '_> {
         let read = || self.path[..end - self.start].to_vec();
         if node >= 0 {
             let id = d.index.find(&t);
-            // only a word at the node itself, not one sharing text with a child's: 银行 via 银杏's yin xing would be learned so
+            // only a word at the node itself, not one sharing text with a child's: 银行 via 银杏's yin xing would be
+            // learned so
             let k =
                 if id == NO_WORD || d.user.is_some_and(|u| u.blocked_anyhow(id)) { -1 } else { word_at(d, node, id) };
             if k >= 0 {
@@ -611,9 +648,11 @@ impl Search<'_, '_, '_> {
         let found = self.found_texts.get(t).copied();
         for k in 0..user.word_count(user_node) {
             let id = user.word(user_node, k);
-            // a word only imported is in no sentence till the user's, as the pinyin decoder holds it to the input's start
+            // a word only imported is in no sentence till the user's, as the pinyin decoder holds it to the input's
+            // start
             if user.text(id) == *t && !user.blocked_anyhow(id) && !user.start_only(id) {
-                // a reading the dictionary lacks replaces the dictionary's while the user's choice; else only where nothing else reads it
+                // a reading the dictionary lacks replaces the dictionary's while the user's choice; else only where
+                // nothing else reads it
                 let weight = if user.reading(id).is_some() { self.decoder.theirs(id) } else { f32::NEG_INFINITY };
                 if found.is_none_or(|f| weight > f.1) {
                     let arc = self.arc(end, id, t, ink, self.path[..end - self.start].to_vec());

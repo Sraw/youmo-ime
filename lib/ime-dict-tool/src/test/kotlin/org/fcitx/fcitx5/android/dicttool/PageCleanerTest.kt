@@ -130,7 +130,7 @@ class PageCleanerTest {
         val cleaner = PageCleaner(sketchBits = 12)
         // each word three times, which its own page does not survive
         for ((inside, alone) in listOf(
-            "曹操逼迫" to "操逼", "体操逼近" to "操逼", "青草逼近" to "草逼", "小穴位" to "小穴", "小鸡八只" to "鸡八", "牛乳交易" to "乳交", "巨乳症" to "巨乳",
+            "曹操逼迫" to "操逼", "体操逼近" to "操逼", "青草逼近" to "草逼", "小穴位" to "小穴", "小鸡八只" to "鸡八", "牛乳交易" to "乳交", "水乳交融" to "乳交", "去吃鸡吧" to "鸡吧", "巨乳症" to "巨乳",
             "浪潮吹来" to "潮吹", "音乐竞赛" to "乐竞", "快乐竞猜" to "乐竞", "快乐鱼" to "乐鱼", "北京28日电" to "北京28", "北京2800" to "北京28",
             "中华体会" to "华体会", "清华体会" to "华体会", "米兰体育场" to "米兰体育", "皇冠体育馆" to "皇冠体育", "开云官方宣布" to "开云官方",
             "雷公藤素" to "藤素", "黄藤素" to "藤素",
@@ -161,6 +161,13 @@ class PageCleanerTest {
         assertEquals(page.joinToString("\n"), cleaner.clean(said.joinToString("\n")))
         val near = page + "春节日益逼近，生日逼近，懵逼的人说牛逼。" + "曹操逼迫百官，野草逼近。"
         assertEquals(near.joinToString("\n"), cleaner.clean(near.joinToString("\n")))
+    }
+
+    @Test
+    fun aPageIsJudgedWithItsObsceneLines() {
+        val cleaner = PageCleaner(sketchBits = 12)
+        // three words in 750 Han characters, each on a line of its own
+        assertNull(cleaner.clean(saying(10, 12, "操逼", "鸡巴", "淫水")))
     }
 
     @Test

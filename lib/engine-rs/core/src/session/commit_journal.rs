@@ -174,44 +174,8 @@ impl CommitJournal {
         }
     }
 
-    /// `lastWhole`: the texts of the [n] entries right before the cursor, each whole.
-    pub fn last_whole(&self, n: usize) -> Option<Vec<Text>> {
-        if n < 1 || self.cursor < n || self.selected {
-            return None;
-        }
-        let last = &self.entries[self.cursor - n..self.cursor];
-        last.iter()
-            .all(|e| e.borrow().left == e.borrow().length)
-            .then(|| last.iter().map(|e| e.borrow().text.clone()).collect())
-    }
-
-    /// `merge`: the [n] entries before the cursor become one of [text] as [commit]; their commits.
-    pub fn merge(&mut self, n: usize, text: &[u16], commit: Option<Commit>) -> Vec<Option<Commit>> {
-        self.charge = None;
-        let merged = self.entries[self.cursor - n..self.cursor].iter().map(|e| e.borrow().commit.clone()).collect();
-        for _ in 0..n {
-            self.cursor -= 1;
-            self.entries.remove(self.cursor);
-        }
-        self.deleted.clear();
-        self.written += 1;
-        self.entries.insert(self.cursor, new_entry(text, commit, self.written));
-        self.cursor += 1;
-        merged
-    }
-
-    /// `forgo`: [commit], taken back elsewhere, is no longer taken back when its text is deleted.
-    pub fn forgo(&mut self, commit: &Commit) {
-        for e in &self.entries {
-            let mut b = e.borrow_mut();
-            if b.commit.as_ref() == Some(commit) {
-                b.commit = None;
-            }
-        }
-        self.deleted.retain(|e| e.borrow().commit.as_ref() != Some(commit));
-    }
-
-    // drop the entry farther from the cursor: with the cursor before all of them, dropping the front would lose the new commit
+    // drop the entry farther from the cursor: with the cursor before all of them, dropping the front would lose the new
+    // commit
     fn trim(&mut self) {
         if self.cursor as i64 > (self.entries.len() - self.cursor) as i64 {
             if let Some(h) = self.head.take() {

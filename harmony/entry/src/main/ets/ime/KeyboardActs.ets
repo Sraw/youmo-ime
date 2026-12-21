@@ -22,6 +22,7 @@ import {
 } from './KeyRules';
 import { TouchGuide } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
+import { commandName } from '../common/KeySwipes';
 import { LayoutEntry } from '../common/Layouts';
 import { KEYBOARD_PICKER } from './KeyboardPicker';
 import { isPanel, panelBoard, withPanel } from './EmojiData';
@@ -56,20 +57,6 @@ const FRAGMENTS: string[] = ['grouped-bottom'];
 const ADDRESS_ROLES = ['slash', 'at', 'dot', 'domain', 'semicolon', 'star'];
 // KeyState::ALL's index of Disabled: a faded key takes no touch
 const DISABLED = 4;
-// KeyShortcutLooks' names of the commands a swipe runs here
-const COMMANDS: Map<string, string> = new Map([
-  ['select_all', '全选'], ['cut', '剪切'], ['copy', '复制'], ['paste', '粘贴'], ['edit_menu', '编辑菜单'],
-  ['swipe_select', '滑选'], ['switch_input_method', '切输入法'], ['choose_input_method', '选输入法'],
-  ['clear', '清除'], ['restore', '恢复刚删除的'], ['field_start', '光标到开头'], ['field_end', '光标到结尾'],
-  ['select_to_start', '选中至文首'], ['select_to_end', '选中至文尾'],
-  ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['emoji', '表情'], ['hide_keyboard', '收起键盘'],
-  ['symbols', '符号面板'], ['number_pad', '数字键盘'], ['chaizi', '拆字'],
-  ['trad_simp', '切简繁'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['candidate_reading', '候选词注音'],
-  ['handwriting', '手写'], ['floating', '悬浮键盘'], ['choose_keyboard', '切键盘'],
-  ['stroke_h', '笔画：横'], ['stroke_s', '笔画：竖'], ['stroke_p', '笔画：撇'],
-  ['stroke_n', '笔画：点'], ['stroke_z', '笔画：折'], ['filter_kind', '切换笔画/声调筛选'],
-  ['tone_1', '一声'], ['tone_2', '二声'], ['tone_3', '三声'], ['tone_4', '四声'], ['toolbar', '展开/收起工具栏']
-]);
 // what a function key's long press runs here (123's and 符's)
 const HELD_RUNS: string[] = ['unicode', 'quickphrase'];
 // pinyin's and 双拼's nine keys; the 14 and 18 keys; where 笔画筛选 draws (Android: not English's nine keys nor zhuyin's)
@@ -141,8 +128,11 @@ export class KeyboardActs {
   scene: Scene | undefined = undefined;
   // by TouchAct.key: a split keyboard's two G's have one id
   readonly pressed: Map<number, KeyNode> = new Map();
-  // a finger on the wide side area's keys (KeyboardPage's own fingers): the keyboard is still touched while it stays
-  wideDown: boolean = false;
+  // the wide side area's keys under a finger (KeyboardPage's own fingers), by TouchAct.key: the keyboard is still touched
+  // while one stays
+  readonly wideDown: Set<number> = new Set();
+  // the expanded page's side keys'
+  readonly sideDown: Set<number> = new Set();
   // the keys' looks changed since they were drawn
   stale: boolean = false;
   // whether the touch may glide, asked as it comes down
@@ -653,6 +643,21 @@ export class KeyboardActs {
     this.view.trail(line);
   }
 
+  /** A finger down or up on any of the keys: the keyboard is touched while one stays. */
+  tellTouched(): void {
+    Typing.touched(this.pressed.size > 0 || this.wideDown.size > 0 || this.sideDown.size > 0);
+  }
+
+  /** A 'pressed' of a key of KeyboardPage's own: [down] is wideDown or sideDown. */
+  pressedOn(down: Set<number>, act: TouchAct): void {
+    if (act.n === 1) {
+      down.add(act.key);
+    } else {
+      down.delete(act.key);
+    }
+    this.tellTouched();
+  }
+
   keyAct(key: KeyNode, act: TouchAct): void {
     this.view.heard(key, act);
     const first = this.firstOf(key);
@@ -669,7 +674,7 @@ export class KeyboardActs {
           this.pressed.delete(act.key);
         }
         this.stale = true;
-        Typing.touched(this.pressed.size > 0 || this.wideDown);
+        this.tellTouched();
         break;
       case 'feel':
         if (act.n === 1) {
@@ -700,7 +705,7 @@ export class KeyboardActs {
         this.bubble(act.key, key, first === undefined ? undefined : this.firstShown(key, first));
         break;
       case 'bubble-command':
-        this.bubble(act.key, key, COMMANDS.get(act.text));
+        this.bubble(act.key, key, commandName(act.text));
         break;
       case 'bubble-text':
         this.bubble(act.key, key, act.text);
@@ -741,7 +746,7 @@ export class KeyboardActs {
   }
 
   fingerMenu(key: KeyNode, act: TouchAct): void {
-    let items = EDIT_MENU.map((c: string) => COMMANDS.get(c) ?? '');
+    let items = EDIT_MENU.map((c: string) => commandName(c));
     let commits = EDIT_MENU.map((c: string) => `command:${c}`);
     let start = EDIT_MENU.length - 1;
     let disabled = act.disabled ?? [];
@@ -757,13 +762,20 @@ export class KeyboardActs {
     this.openPopup(act.key, key, list, start, disabled, act.n === 1);
   }
 
+  // 🌐, its command and the toolbar's: with no other input method, the picker says so and offers to add one
+  private nextMethod(): void {
+    if (!Typing.nextMethod()) {
+      this.view.pick(Typing.enabledMethods());
+    }
+  }
+
   command(name: string): void {
     // in the emoji search 清空 and 恢复 are the query's, as Android's PickerWindow
     if (EMOJI_PANEL.command(name)) {
       return;
     }
     if (name === 'switch_input_method') {
-      Typing.nextMethod();
+      this.nextMethod();
     } else if (name === 'choose_input_method') {
       this.view.pick(Typing.enabledMethods());
     } else if (name === 'clipboard') {
@@ -1196,9 +1208,7 @@ export class KeyboardActs {
     if (send === 'lang') {
       // a long press taken back as a tap (its lift waited behind a stalled main thread) had opened it
       this.view.pick([]);
-      if (!Typing.nextMethod()) {
-        this.view.pick(Typing.enabledMethods());
-      }
+      this.nextMethod();
       return;
     }
     if (send === 'sym:Clear' || send === 'sym:Escape') {

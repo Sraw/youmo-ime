@@ -38,6 +38,15 @@ object Versions {
         return baseVersionCode * 10 + abiId
     }
 
+    /** Google Play's, which takes no code twice: [bump] up from [calculateVersionCode] for each re-upload of this version. */
+    fun playVersionCode(bump: Int): Int {
+        val code = calculateVersionCode() + bump
+        require(bump >= 1 && code / 10 == baseVersionCode) {
+            "youmo.playVersionCodeBump $bump: 1 to ${9 - calculateVersionCode() % 10}, or the code is an earlier upload's or the next version's"
+        }
+        return code
+    }
+
     /** The version code of the release [name], major.minor.patch: 12 at 0.1.0, +1 a patch, +100 a minor, +10,000 a major. */
     internal fun versionCodeOf(name: String): Int {
         // minor and patch below 100: 0.1.100 would have 0.2.0's code

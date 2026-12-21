@@ -81,7 +81,6 @@ fn swipe_slots_as_kotlin() {
         said![
             SwipeSlots::is_later(f[0]),
             s.fills_in(),
-            s.strokes(),
             s.keys().join(" "),
             s.serialize(),
             changed.serialize(),

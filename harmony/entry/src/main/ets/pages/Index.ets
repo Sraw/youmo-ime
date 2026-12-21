@@ -84,6 +84,8 @@ struct Index {
   @Local voiceReady: boolean = false;
   @Local micAllowed: boolean = true;
   @Local ready: Ready = Ready.UNKNOWN;
+  // the one in use, also in BASIC, where it does not start
+  @Local current: boolean = false;
   // the text pack is there and the keyboard can type with it
   @Local packOk: boolean = false;
   private store: SettingsStore | undefined = undefined;
@@ -130,9 +132,10 @@ struct Index {
     try {
       const own = this.context().abilityInfo.bundleName;
       const current = inputMethod.getCurrentInputMethod()?.name === own;
+      this.current = current;
       inputMethod.getSetting().getInputMethodState().then((st: inputMethod.EnabledState) => {
-        this.ready = current ? Ready.CURRENT : st === inputMethod.EnabledState.FULL_EXPERIENCE_MODE ? Ready.ON :
-          st === inputMethod.EnabledState.BASIC_MODE ? Ready.BASIC : Ready.OFF;
+        this.ready = st === inputMethod.EnabledState.BASIC_MODE ? Ready.BASIC : current ? Ready.CURRENT :
+          st === inputMethod.EnabledState.FULL_EXPERIENCE_MODE ? Ready.ON : Ready.OFF;
       }).catch((e: Error) => {
         hilog.warn(0x5970, 'youmo', 'ime state: %{public}s', e.message);
         this.ready = current ? Ready.CURRENT : Ready.UNKNOWN;
@@ -464,7 +467,7 @@ struct Index {
   }
 
   private stepDone(n: number): boolean {
-    return n === 1 ? this.packOk : n === 2 ? this.ready === Ready.ON || this.ready === Ready.CURRENT : this.ready === Ready.CURRENT;
+    return n === 1 ? this.packOk : n === 2 ? this.ready === Ready.ON || this.ready === Ready.CURRENT : this.current;
   }
 
   private stepTitle(n: number): string {

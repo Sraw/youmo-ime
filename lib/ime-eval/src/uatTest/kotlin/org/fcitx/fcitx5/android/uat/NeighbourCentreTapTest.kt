@@ -24,9 +24,9 @@ class NeighbourCentreTapTest {
     private fun same(im: String, board: Map<Char, KeyBoxes.Box>, inputs: List<String>, scheme: String = EngineSettings.ZIRANMA, code: (Char) -> Int = Char::code) {
         val boxes = KeyBoxes(board)
         with(EngineReplay(im = im)) {
-            engines.settings = engines.settings.copy(shuangpin = scheme)
             fun first(keys: String, touched: Boolean): String? {
                 focus("")
+                engines.settings = engines.settings.copy(shuangpin = scheme, typos = touched)
                 for (c in keys) {
                     val touch = if (touched) boxes.touch(c, 0f, 0f)?.copy(dx = 0f, dy = 0f) else null
                     key(EngineReplay.symOf(code(c)), payload = Action.Key(code(c).toChar(), touch = touch))
@@ -38,18 +38,18 @@ class NeighbourCentreTapTest {
     }
 
     @Test
-    fun fullPinyinTappedInTheMiddleReadsAsWithNoPlace() =
+    fun fullPinyinTappedInTheMiddleReadsAsWithSlipsOff() =
         same(InputMethodCatalog.PINYIN, Boards.QWERTY, listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12))
 
     @Test
-    fun shuangpinTappedInTheMiddleReadsAsWithNoPlace() {
+    fun shuangpinTappedInTheMiddleReadsAsWithSlipsOff() {
         // 自然码 nikwl: n's upper neighbour j reads ji kua le (击垮了) only from a tap keys above n
         same(InputMethodCatalog.SHUANGPIN, Boards.QWERTY, listOf("nikwl", "nikjwjle"))
         same(InputMethodCatalog.SHUANGPIN, Boards.QWERTY, lines("data/shuangpin-xiaohe.tsv", 12), scheme = "Xiaohe")
     }
 
     @Test
-    fun theNineKeysTappedInTheMiddleReadAsWithNoPlace() {
+    fun theNineKeysTappedInTheMiddleReadAsWithSlipsOff() {
         val digits = (listOf("nikanwanle") + lines("data/pinyin-chat.tsv", 12)).map { line -> line.map { NineKeyLetters.STANDARD.key(it) }.joinToString("") }
         same(InputMethodCatalog.PINYIN, Boards.NINE, digits) { Keyboard.pinyinNineKey(it) }
     }

@@ -65,7 +65,7 @@ object InputMethodCatalog {
      * Whether [im] takes non-letter [c] as a key: grouped keyboards' codes, a 双拼 [scheme]'s own keys,
      * the separator `'` and a table's keys while [composing] (as PinyinSession.reads has them). [tableKeys]
      * is fcitx-thread only, so asked only then. Anything else an address field takes as it is
-     * (PendingInputPolicy.typesAsIs).
+     * (`RustKeyRules.typesAsIs`).
      */
     fun readsAsKey(
         im: String,
@@ -126,17 +126,8 @@ object InputMethodCatalog {
     /** Read if the app has it. */
     const val EMOJI_DATA = "engine/emoji.data"
 
-    /** Read if the app has it. */
-    const val CHAIZI_DATA = "engine/chaizi.data"
-
-    /** Read if the app has it. */
-    const val CHAR_INFO_DATA = "engine/charinfo.data"
-
     /** Without it 生僻字屏蔽 is off. */
     const val CHAR_LEVELS_DATA = "engine/charlevels.data"
-    /** Optional; without it the engine types by the decoder alone. */
-    const val SENTENCE_MODEL = "engine/sentence-model.safetensors"
-    const val LARGE_MODEL = "engine/sentence-model-large.safetensors"
     const val TABLE_DIR = "engine/table"
 
     fun hasTableKeys(im: String) = im in TABLES
@@ -149,16 +140,11 @@ object InputMethodCatalog {
         WUBI_PINYIN to TableMethod("wbpy.data", "WubiPinyin", "wbpy", keyLabels = KeyLabels.NONE, lookUpKey = false),
     )
 
-    /** 五笔 98's tables, typed by [WUBI]'s and [WUBI_PINYIN]'s sessions where 98 is chosen ([tableOf]): never listed nor a host's input method, so what is learned under them stays apart from 86's. */
+    /** 五笔 98's tables, typed by [WUBI]'s and [WUBI_PINYIN]'s sessions where 98 is chosen: never listed nor a host's input method, so what is learned under them stays apart from 86's. */
     const val WUBI98 = "engine-wubi98"
     const val WUBI_PINYIN98 = "engine-wubipinyin98"
 
     private val FILES98 = listOf("wbx98.data", "wbpy98.data")
-
-    private val NINETY_EIGHT = mapOf(WUBI to WUBI98, WUBI_PINYIN to WUBI_PINYIN98)
-
-    /** The table [im] types with: its 98 one where [wubi98]. */
-    fun tableOf(im: String, wubi98: Boolean): String = if (wubi98) NINETY_EIGHT[im] ?: im else im
 
     /** Whether a text pack of these [paths] (its manifest's) has 98's tables: a v1 pack has not. */
     fun hasWubi98(paths: Collection<String>): Boolean = FILES98.all { "$TABLE_DIR/$it" in paths }

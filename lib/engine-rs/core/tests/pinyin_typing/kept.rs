@@ -140,7 +140,7 @@ fn a_sentence_with_the_word_split_otherwise_waits_until_typed_so() {
     let mut s = over(&words);
     let fresh = s.all("guoxian");
     s.pins("guoxi", "过西", true);
-    assert_eq!(s.all("guoxian")[0], fresh[0]);
+    assert_eq!(s.all("guoxian")[..3], fresh[..3]);
     assert_eq!(s.all("guo'xi'an")[0], "过西安");
     // its ends on the decoder's first's
     let words =
@@ -170,7 +170,7 @@ fn where_the_decoder_reads_the_word_first_nothing_is_put_in() {
         s.all(WITH_LE)
     };
     let own = session(false);
-    assert_eq!(own[0], "王小明了");
+    assert_eq!(long(&own, 4)[..5], ["王小明了", "王小明乐", "往小明了", "网小明了", "汪小明了"]);
     assert_eq!(long(&session(true), 4), long(&own, 4));
 }
 
@@ -200,9 +200,7 @@ fn a_pin_puts_two_sentences_first_and_as_many_as_before_after() {
 #[test]
 fn a_word_added_over_the_whole_input_leaves_its_homophones_shown() {
     let words = || lexicon(&[("王", -2.0, "wang"), ("汪", -4.0, "wang"), ("小明", -2.0, "xiao ming")], &[]);
-    let page = added(words(), |_| {}).all(WANG);
-    assert_eq!(page[0], "汪小明");
-    assert!(has(&page, "王小明"), "{page:?}");
+    assert_eq!(added(words(), |_| {}).all(WANG)[..2], ["汪小明", "王小明"]);
     // a sentence model picks among those after it
     assert_eq!(added(words(), |p| p.reranker = picking(&["王小明"])).all(WANG)[..2], ["汪小明", "王小明"]);
 }

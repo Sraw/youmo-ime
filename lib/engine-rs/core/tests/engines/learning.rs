@@ -471,8 +471,9 @@ fn an_older_builds_files_go_with_a_clear_a_tables_log_only_once_read() {
         let left = names.map(|n| dir.path().join(n).exists());
         assert_eq!(left, [table_left, table_left, false], "read {read}, {op:?}");
         assert!(legacy.iter().all(|(path, _)| !path.exists()), "{op:?}");
-        let renamed = fs::read_dir(dir.path()).unwrap().any(|f| f.unwrap().path().ends_with(".cleared"));
-        assert!(!renamed);
+        let names = fs::read_dir(dir.path()).unwrap().map(|f| f.unwrap().file_name().to_string_lossy().into_owned());
+        let renamed: Vec<String> = names.filter(|n| n.ends_with(".cleared")).collect();
+        assert!(renamed.is_empty(), "{renamed:?}");
     }
 }
 

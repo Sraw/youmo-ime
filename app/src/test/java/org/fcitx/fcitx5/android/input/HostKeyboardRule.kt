@@ -25,8 +25,9 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
 
     private var started = false
 
-    /** The keyboard is not started. */
+    /** The keyboard is not started. One already up is taken down first. */
     fun up(side: (File) -> KotlinHost.EngineSide = { TinyEngine(it) }, api: (KotlinHost) -> HostApi = { it }): KeyboardHarness {
+        down()
         started = true
         home = File(appContext.filesDir, dir).apply { deleteRecursively() }
         fcitx = startedHost(side(home))
@@ -48,7 +49,7 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
         h.idle()
     }
 
-    /** For a test that starts another host, else run after it. */
+    /** Run after the test, and before another host. */
     fun down() {
         if (!started) return
         started = false

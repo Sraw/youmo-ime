@@ -17,7 +17,7 @@
 # The note says why the character's strokes are not as many as Unihan's kTotalStrokes counts, or why
 # rime-stroke has none of its orders of these kinds; the build fails on a character either is so of
 # without one, and on a note with nothing to say why of: a note is no place for a line's history
-# (ime-dict-tool charinfo). Kept by hand from here on: a wrong stroke is corrected in place (git keeps
+# (youmo-dict charinfo). Kept by hand from here on: a wrong stroke is corrected in place (git keeps
 # what it was). The card shows it (CharCard, StrokeShape): ㇤ and ㇥ as ⺄ and ㄣ, which Android's Noto
 # Sans CJK (2.004) has not.
 #

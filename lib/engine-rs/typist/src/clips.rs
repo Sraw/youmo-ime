@@ -2,13 +2,23 @@
 
 use crate::typist::{Typist, describe};
 use std::collections::HashMap;
+use std::sync::Arc;
+use youmo_board::clipboard_search::ClipboardSearch;
 use youmo_engine_ffi::Utf16;
 
 impl Typist {
-    /// Each character's syllables, by their ids.
-    pub fn char_syllables(&self) -> Result<HashMap<u32, Vec<i32>>, String> {
-        let all = self.engine.char_syllables().map_err(|e| describe(&e))?;
-        Ok(all.into_iter().map(|c| (c.char, c.syllables)).collect())
+    /// What the clipboard is searched by. The readings are the data's and never change, so a search begun anew while
+    /// the one before is open takes its matcher; none is held once no search is. Latin letters alone, if they do not read.
+    pub fn clip_matcher(&self) -> Arc<ClipboardSearch> {
+        let mut held = self.clip_matcher.lock().unwrap_or_else(|p| p.into_inner());
+        if let Some(matcher) = held.upgrade() {
+            return matcher;
+        }
+        let Ok(all) = self.engine.char_syllables() else { return Arc::default() };
+        let readings = all.into_iter().map(|c| (c.char, c.syllables)).collect();
+        let matcher = Arc::new(ClipboardSearch::of(&readings));
+        *held = Arc::downgrade(&matcher);
+        matcher
     }
 
     /// Where the model ends each word of [runs], Han characters alone.

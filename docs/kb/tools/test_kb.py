@@ -31,6 +31,25 @@ class KnowledgeBundle(unittest.TestCase):
         self.assertTrue(e["default"])
         self.assertTrue(e["docs"])
 
+    def test_an_input_methods_own_option_and_a_learning_switch_have_their_defaults(self):
+        default = lambda id: self.entities[id]["default"]
+        self.assertEqual("开", default("pref:AutoSelect@engine-wubi"))
+        self.assertEqual("关", default("pref:Hint@engine-cangjie"))
+        self.assertEqual("字母", default("pref:KeyLabels@engine-wubi"))
+        self.assertEqual("开", default("pref:KeyLabels@engine-cangjie"))
+        self.assertEqual(["开", "开"], [default("pref:learning_use_habits"), default("pref:learning_auto_backup")])
+
+    def test_the_two_finger_rows_have_the_defaults_of_the_setting_they_share(self):
+        self.assertEqual(["开", "无", "展开/收起工具栏", "切换笔画/声调筛选", "切换笔画/声调筛选"],
+                         [self.entities[f"pref:two_finger_{row}_row"]["default"] for row in ("on", "up", "down", "left", "right")])
+
+    def test_every_option_of_an_input_method_and_every_renamed_key_is_the_schemas(self):
+        schema = {s["key"]: s for s in json.load(open(kb.SCHEMA, encoding="utf-8"))["settings"]}
+        self.assertEqual([], [k for k in kb.SCHEMA_KEYS.values() if k not in schema])
+        own = [r[1][5:].split("@") for r in kb.tsv("settings.tsv") if r[1].startswith("pref:") and "@engine-" in r[1]]
+        self.assertTrue(own)
+        self.assertEqual([], [f"{key}@{im}" for key, im in own if not kb.schema_row(schema, key, im)])
+
     def test_defaults_are_in_the_users_words(self):
         # a raw schema value (Off, Default, pixel#light) or the test machine's reading means nothing to a user
         self.assertIsNone(re.search(r"默认 [A-Za-z]", self.bundle["resident"]))

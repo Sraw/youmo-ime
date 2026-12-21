@@ -312,8 +312,8 @@ class CustomKeyboardTest {
         prefs.setImKeyboard(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, mine.id)
         val chosen = prefs.imKeyboards()
         assertEquals(ImKeyboard.CUSTOM, chosen.of(InputMethodCatalog.PINYIN))
-        assertEquals(ImKeyboard.FULL, ImKeyboards.effective(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, EngineState.shuangpinScheme, chosen.customOf(InputMethodCatalog.PINYIN)))
-        assertEquals(ImKeyboards.Shown(ImKeyboards.Layout.TEXT), ImKeyboards.shown(InputMethodCatalog.PINYIN, chosen, EngineState.shuangpinScheme))
+        assertEquals(ImKeyboard.FULL, RustImKeyboards.effective(InputMethodCatalog.PINYIN, ImKeyboard.CUSTOM, EngineState.shuangpinScheme, chosen.customOf(InputMethodCatalog.PINYIN)))
+        assertEquals(ImKeyboards.Shown(ImKeyboards.Layout.TEXT), RustImKeyboards.shown(InputMethodCatalog.PINYIN, chosen, EngineState.shuangpinScheme))
     }
 
     private fun pinyinList(): ListPreference {
@@ -329,7 +329,7 @@ class CustomKeyboardTest {
         val (offered, current) = KeyboardPicker(context) { InputMethodCatalog.PINYIN }.offered()!!
         assertEquals(KeyboardPicker.Offered(ImKeyboard.CUSTOM, mine), offered.last())
         assertEquals(KeyboardPicker.Offered(ImKeyboard.CUSTOM, mine), current)
-        val shown = ImKeyboards.shown(InputMethodCatalog.PINYIN, prefs.imKeyboards(), EngineState.shuangpinScheme)
+        val shown = RustImKeyboards.shown(InputMethodCatalog.PINYIN, prefs.imKeyboards(), EngineState.shuangpinScheme)
         assertEquals(ImKeyboards.Layout.PINYIN18, shown.layout)
         assertEquals(mine, shown.custom)
         // English cannot type on grouped keys
@@ -342,7 +342,7 @@ class CustomKeyboardTest {
         val gone = prefs.imKeyboards()
         assertEquals("my-k18", gone.layoutOf(InputMethodCatalog.PINYIN))
         assertNull(gone.customOf(InputMethodCatalog.PINYIN))
-        assertEquals(ImKeyboards.Shown(ImKeyboards.Layout.TEXT), ImKeyboards.shown(InputMethodCatalog.PINYIN, gone, EngineState.shuangpinScheme))
+        assertEquals(ImKeyboards.Shown(ImKeyboards.Layout.TEXT), RustImKeyboards.shown(InputMethodCatalog.PINYIN, gone, EngineState.shuangpinScheme))
         val after = pinyinList()
         assertEquals("Custom:my-k18", after.value)
         assertTrue(after.entries.last().toString(), after.entries.size == after.entryValues.size)
@@ -410,11 +410,11 @@ class CustomKeyboardTest {
             val chosen = prefs.imKeyboards()
             assertTrue(bad, chosen.customs.isEmpty())
             for (im in listOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN, InputMethodCatalog.ENGLISH, wubi)) {
-                assertEquals("$bad $im", ImKeyboards.Shown(ImKeyboards.layoutOf(im, chosen, EngineState.shuangpinScheme)), ImKeyboards.shown(im, chosen, EngineState.shuangpinScheme))
-                assertEquals("$bad $im", null, ImKeyboards.shown(im, chosen, EngineState.shuangpinScheme).custom)
+                assertEquals("$bad $im", ImKeyboards.Shown(RustImKeyboards.layoutOf(im, chosen, EngineState.shuangpinScheme)), RustImKeyboards.shown(im, chosen, EngineState.shuangpinScheme))
+                assertEquals("$bad $im", null, RustImKeyboards.shown(im, chosen, EngineState.shuangpinScheme).custom)
             }
-            assertEquals(bad, ImKeyboards.Layout.TEXT, ImKeyboards.layoutOf(InputMethodCatalog.PINYIN, chosen, EngineState.shuangpinScheme))
-            assertEquals(bad, ImKeyboards.Layout.TEXT, ImKeyboards.layoutOf(wubi, chosen, EngineState.shuangpinScheme))
+            assertEquals(bad, ImKeyboards.Layout.TEXT, RustImKeyboards.layoutOf(InputMethodCatalog.PINYIN, chosen, EngineState.shuangpinScheme))
+            assertEquals(bad, ImKeyboards.Layout.TEXT, RustImKeyboards.layoutOf(wubi, chosen, EngineState.shuangpinScheme))
         }
     }
 

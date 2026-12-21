@@ -30,11 +30,42 @@ class InkKeys(
     fun restart() {
         pad.next()
         since = pad.pad.piece
+        recognition.goneOff()
+    }
+
+    // the piece last delivered, and its reading
+    private var offered = NONE
+    private var offeredReading: InkReading? = null
+
+    private fun numbered(piece: Int) = recognition.numbered(piece)
+
+    /**
+     * A piece that goes on under a new number: the engine is to take back the reading of [was] before its focus out
+     * would put it in, and be given [reading] (null: none was given) again as [now].
+     */
+    class GoesOn(val was: Int, val now: Int, val reading: InkReading?)
+
+    /**
+     * The same field's input restarting, before the engine's focus out, which puts in what it was given and ends the
+     * piece's number: the ink stays and goes on as another piece. Null with no stroke finished, which nothing ends.
+     */
+    fun restartSameField(): GoesOn? {
+        if (pad.pad.finished.isEmpty()) return null
+        val piece = pad.pad.piece
+        pad.pad.renumber()
+        recognition.goesOn(piece, pad.pad.piece)
+        val reading = offeredReading.takeIf { offered == piece }
+        if (reading != null) offered = pad.pad.piece
+        return GoesOn(piece, pad.pad.piece, reading)
     }
 
     fun read(read: InkPad.Read) {
         recognition.read(read) { reading ->
-            if (read.piece >= since) deliver(reading, read.piece)
+            if (read.piece >= since) {
+                offered = numbered(read.piece)
+                offeredReading = reading
+                deliver(reading, offered)
+            }
         }
     }
 
@@ -47,7 +78,7 @@ class InkKeys(
             val strokes = pad.pad.finished.size
             recognition.afterReads {
                 if (!attached() || at != since) return@afterReads
-                commits = pressed
+                commits = numbered(pressed)
                 commitsStrokes = strokes
                 try {
                     act()

@@ -6,10 +6,14 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
+import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.engine.session.Action
+import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
@@ -233,6 +237,36 @@ class HostCasesUatTest {
         type("ni")
         keyboardHidden()
         expectText("人")
+    }
+
+    // the same field restarted with a character half written: the service takes back what was read of it before the
+    // engine's focus out (which puts in what it was given) and gives it again as the piece going on: it goes in once,
+    // the character finished before it as before
+    @Test
+    @Uat("HW-62")
+    fun theFieldRestartedTheCharacterHalfWrittenGoesInOnce() = with(HostReplay(im = InputMethodCatalog.PINYIN)) {
+        offer(1, "人", "入", "八")
+        offer(2, "一")
+        offer(2)
+        core.focus(false)
+        core.focus(true)
+        pause()
+        expectText("人")
+        offer(3, "一")
+        offer(3, "大", "太", "犬")
+        assertEquals("大", preedit)
+        pick("大")
+        expectText("人大")
+    }
+
+    // what the keys' ink hands the host for [piece], read as [readings] (none: its reading taken back), as the service does
+    private fun HostReplay.offer(piece: Int, vararg readings: String) {
+        val reading = if (readings.isEmpty()) InkReading.NONE else InkReading(readings.toList(), DoubleArray(readings.size) { -it.toDouble() })
+        val ink = Action.Ink(piece, reading)
+        engines.ink(ink, shown = true, im = im)
+        key(EngineReplay.symOf(Keyboard.INK), HostKeyStates.VIRTUAL, payload = ink)
+        engines.inkSent(ink, im)
+        pause()
     }
 
     // the field tapped while characters are written: they go in as they are, where they were to go

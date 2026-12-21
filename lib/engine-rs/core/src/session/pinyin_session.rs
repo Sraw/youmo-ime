@@ -4,7 +4,7 @@
 //! `PinyinSession`: pinyin, 双拼, the nine keys and grouped keyboards as one session.
 
 use super::aside_blocks;
-use super::coarse_candidates::word_text;
+use super::coarse_candidates::{CoarseCandidates, word_text};
 use super::commit_recorder::{self, CommitRecorder, Env};
 use super::habit_order::HabitOrder;
 use super::long_placing::Shown;
@@ -29,7 +29,7 @@ use crate::rerank::SentencePicker;
 use crate::text::{Text, is_letter, lossy, u16s};
 use crate::user::{Entry, HabitCounts, LearningUse, UserModel, UserScorer};
 use crate::util::LinkedMap;
-use std::cell::{OnceCell, RefCell};
+use std::cell::{Cell, OnceCell, RefCell};
 use std::collections::{BTreeMap, HashMap};
 use std::rc::Rc;
 use std::sync::{Arc, Mutex};
@@ -678,8 +678,8 @@ impl<'d> PinyinSession<'d> {
         if !matches!(action, Action::Context(_)) {
             self.recording(|r, _| r.settle());
         }
-        if self.held.is_some() {
-            self.let_go(action);
+        if self.held.is_some() && !self.let_go(action) {
+            return self.snapshot(Text::new(), true);
         }
         let moves = matches!(action, Action::Cursor(_) | Action::Step(_));
         // the keyboard counts presses unaware of a tap on the preedit: the next press is a press of its own
@@ -753,17 +753,21 @@ impl<'d> PinyinSession<'d> {
         let held = self.held.as_ref().map(|h| h.pieces.len());
         let k = self.pieces.len();
         match held {
+            // End, and Home as with no piece gone back to: the ends of the pinyin
+            Some(_) if by == i32::MAX || by == i32::MIN => {
+                self.put_back_read();
+                self.moved(if by > 0 { self.input.len() } else { self.read_from() })
+            }
             Some(_) if by < 0 => {
                 if k > 0 {
                     return self.hold(k - 1);
                 }
                 self.snapshot(Text::new(), true)
             }
-            Some(n) if by > 0 && by < i32::MAX && n > 1 => self.hold(k + 1),
+            Some(n) if by > 0 && n > 1 => self.hold(k + 1),
             Some(_) if by > 0 => {
                 self.put_back_read();
-                let to = if by == i32::MAX { self.input.len() } else { self.read_from() };
-                self.moved(to)
+                self.moved(self.read_from())
             }
             // Home goes to the pinyin's start, not past it
             None if by < 0 && by > i32::MIN && k > 0 && self.cursor == self.read_from() && self.goes_back() => {
@@ -816,40 +820,37 @@ impl<'d> PinyinSession<'d> {
         }
     }
 
-    // what [action] does to a piece gone back to: the list's own acts keep it; a key typed goes in after it, the pieces
-    // after it dropped (as nothing is typed before a piece); a syllable taken reads it anew; the rest put all back
-    fn let_go(&mut self, action: &Action) {
-        let typed = match action {
-            Action::Key { char, .. } => !self.ends_input(*char),
-            Action::Letter { .. } => true,
-            // not read again: the syllables offered are the piece's, a stale one taking nothing
-            Action::Syllable { of, .. } => {
-                if self.nine_keys.as_ref().is_some_and(|n| *of == Action::ANY || *of == n.id) {
-                    let h = self.held.take().expect("a piece gone back to");
-                    self.cursor = self.input.len();
-                    self.input.extend(h.input);
-                    self.recorder.pressed.append(h.pressed);
-                }
-                return;
+    // what [action] does to a piece gone back to: the list's own acts keep it, a syllable taken reads it anew; a key
+    // typed goes in after it, the pieces after it dropped (as nothing is typed before a piece), and is read with it;
+    // the rest put all back. False where it is a key that types nothing there, which leaves all as it is
+    fn let_go(&mut self, action: &Action) -> bool {
+        let end = self.input.len();
+        let types = match action {
+            Action::Key { char, .. } if !self.ends_input(*char) => {
+                // right after a piece a separator separates nothing
+                self.key_put_in(*char, end, end).is_some_and(|k| k != SEPARATOR)
             }
-            Action::CommitRaw | Action::DropPredictions => false,
+            Action::Letter { letter, .. } => {
+                self.nine_keys.is_some() && self.keyed().is_some() && (b'a' as u16..=b'z' as u16).contains(letter)
+            }
+            Action::Key { .. } | Action::CommitRaw | Action::DropPredictions => {
+                self.put_back_read();
+                return true;
+            }
             Action::Reset | Action::Context(_) => {
                 self.held = None;
-                return;
+                return true;
             }
-            _ => return,
+            _ => return true,
         };
-        if !typed {
-            self.put_back_read();
-            return;
+        if types {
+            let h = self.held.take().expect("a piece gone back to");
+            self.pieces.extend(h.pieces.into_iter().next());
+            self.input.extend(h.input);
+            self.recorder.pressed.append(h.pressed);
+            self.cursor = end;
         }
-        let h = self.held.take().expect("a piece gone back to");
-        let end = self.input.len();
-        self.pieces.extend(h.pieces.into_iter().next());
-        self.input.extend(h.input);
-        self.recorder.pressed.append(h.pressed);
-        self.cursor = end;
-        self.read();
+        types
     }
 
     // past the places the preedit cannot show (a taken syllable's keys shown as fewer letters), or a step looks lost
@@ -904,16 +905,8 @@ impl<'d> PinyinSession<'d> {
             return self.leave();
         }
         let from = self.read_from();
-        let Some(c) = semicolon_read(typed, self.keyed(), &self.input, from, self.cursor) else {
+        let Some(key) = self.key_put_in(typed, from, self.cursor) else {
             return self.snapshot(Text::new(), true);
-        };
-        // on the nine keys 1 is 分词; on 大千 a space after a syllable with no tone is its first tone
-        let key = if c == NINE_KEYS_SEPARATOR && self.nine_keys.as_ref().is_some_and(|n| n.one_separates) {
-            SEPARATOR
-        } else if c == b' ' as u16 {
-            self.keyed().and_then(|k| k.space_tone()).unwrap_or(c)
-        } else {
-            c
         };
         // the unseen separator after a syllable taken, pressed for: the user's from now on, so it shows
         let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
@@ -936,6 +929,24 @@ impl<'d> PinyinSession<'d> {
         self.insert(&[key], glided, at, touch);
         self.read();
         self.snapshot(Text::new(), true)
+    }
+
+    // what [typed] puts in at [cursor], the input read from [from]; None for nothing. On the nine keys 1 is 分词; on
+    // 大千 a space after a syllable with no tone is its first tone
+    fn key_put_in(&self, typed: u16, from: usize, cursor: usize) -> Option<u16> {
+        let c = semicolon_read(typed, self.keyed(), &self.input, from, cursor)?;
+        Some(if c == NINE_KEYS_SEPARATOR && self.nine_keys.as_ref().is_some_and(|n| n.one_separates) {
+            SEPARATOR
+        } else if c == b' ' as u16 {
+            self.keyed().and_then(|k| k.space_tone()).unwrap_or(c)
+        } else {
+            c
+        })
+    }
+
+    // the keys a key typed now goes in after: none after a piece, one gone back to too
+    fn keys_before(&self) -> &[u16] {
+        if self.held.is_some() { &[] } else { &self.input[self.read_from()..self.cursor] }
     }
 
     fn insert(&mut self, keys: &[u16], glided: bool, at: f32, touch: Option<Touch>) {
@@ -1046,7 +1057,15 @@ impl<'d> PinyinSession<'d> {
             let read = &self.last_read;
             let aside = |c: &Cand| read.shown_aside(c);
             let n = self.nine_keys.as_ref().expect("nine keys");
-            self.recorder.taking(n, &read.candidates, rest, &aside);
+            self.recorder.taking(n, read.offered.as_deref().unwrap_or(&read.candidates), rest, &aside);
+        }
+        // a piece gone back to is read anew with all after it; not read here: a stale syllable takes nothing
+        if self.nine_keys.as_ref().is_some_and(|n| of == Action::ANY || of == n.id)
+            && let Some(h) = self.held.take()
+        {
+            self.cursor = self.input.len();
+            self.input.extend(h.input);
+            self.recorder.pressed.append(h.pressed);
         }
         let k = self.p.segmenter.bar().expect("a bar");
         let n = self.nine_keys.as_mut().expect("nine keys");
@@ -1266,40 +1285,45 @@ impl<'d> PinyinSession<'d> {
     }
 
     /// `LongPress.place`: [list] with its first page's demoted ones past it, and those; a custom phrase ([placed])
-    /// keeps its place, a pin under its own code too.
+    /// keeps its place, a pin under its own code too. A coarse one past the page ([held] or ranked there), but those
+    /// [kept], does not move up onto it. And the demoted, and how many coarse ones went past with them.
     pub(super) fn place_demoted(
         &self,
         list: Vec<Cand>,
+        held: &[Cand],
+        kept: &dyn Fn(&Cand) -> bool,
         graph: &SyllableGraph,
         placed: &HashMap<String, crate::phrase::Phrase>,
-    ) -> (Vec<Cand>, std::collections::HashSet<ById>) {
-        let mut demoted = std::collections::HashSet::new();
+    ) -> (Vec<Cand>, std::collections::HashSet<ById>, usize) {
         if !self.recorder.learns() || !self.recorder.habits.demotes_any() {
-            return (list, demoted);
+            return (list, std::collections::HashSet::new(), 0);
         }
         // candidates ending alike share a code, each a walk for a glide
-        let mut demoted_at: HashMap<usize, Vec<crate::learn::Words>> = HashMap::new();
-        let page = self.p.page_size;
-        for c in list.iter().take(page) {
-            let set = demoted_at
-                .entry(c.end)
-                .or_insert_with(|| self.recorder.habits.demoted(&self.demote_code(c, Some(graph))));
+        let demoted_at: RefCell<HashMap<usize, Vec<crate::learn::Words>>> = RefCell::default();
+        let found = RefCell::new(std::collections::HashSet::new());
+        let demoted = |c: &Cand| {
+            let mut at = demoted_at.borrow_mut();
+            let set =
+                at.entry(c.end).or_insert_with(|| self.recorder.habits.demoted(&self.demote_code(c, Some(graph))));
             // pinned and demoted at once (an undone pick demotes again): the pin wins
-            if self.demotion_in(c, Some(graph), set).is_some() && self.pinned_on(c, Some(graph)).is_none() {
-                demoted.insert(ById(c.clone()));
+            let is = self.demotion_in(c, Some(graph), set).is_some() && self.pinned_on(c, Some(graph)).is_none();
+            if is {
+                found.borrow_mut().insert(ById(c.clone()));
             }
-        }
-        if demoted.is_empty() {
-            return (list, demoted);
-        }
-        let out = super::demotions::place(
-            &list,
-            0,
-            page,
-            |c| demoted.contains(&ById(c.clone())),
-            |c| c.words.contains(&NO_WORD) && placed.contains_key(&c.text),
-        );
-        (out, demoted)
+            is
+        };
+        let anchored = |c: &Cand| c.words.contains(&NO_WORD) && placed.contains_key(&c.text);
+        let coarse =
+            CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user: self.model() };
+        let on_page = &list[..self.p.page_size.min(list.len().saturating_sub(held.len()))];
+        let low = Cell::new(0);
+        let stays_past = |c: &Cand| {
+            let is = !super::holds(on_page, c) && !coarse.held(std::slice::from_ref(c), 1, kept).is_empty();
+            low.set(low.get() + usize::from(is));
+            is
+        };
+        let out = super::demotions::place(&list, 0, self.p.page_size, |c| demoted(c) || stays_past(c), anchored);
+        (out, found.into_inner(), low.get())
     }
 
     fn pin(&mut self, index: i32) -> Snapshot {
@@ -1897,7 +1921,7 @@ impl Session for PinyinSession<'_> {
     }
 
     fn ends_input(&self, c: u16) -> bool {
-        !self.reads(c) || !self.p.segmenter.reads_after(&self.input[self.read_from()..self.cursor], c)
+        !self.reads(c) || !self.p.segmenter.reads_after(self.keys_before(), c)
     }
 
     // a zhuyin tone with nothing typed is not typed (it would go unseen); a separator only after something typed
@@ -1909,7 +1933,7 @@ impl Session for PinyinSession<'_> {
             || reads_key
             || c == CHAIZI && self.input.is_empty() && self.p.chaizi.key() == c
             || !self.input.is_empty() && separates(c, one_separates)
-            || c == space && self.keyed().is_some_and(|k| k.tones_by_space(&self.input[self.read_from()..self.cursor]))
+            || c == space && self.keyed().is_some_and(|k| k.tones_by_space(self.keys_before()))
     }
 
     fn learning(&self) -> bool {

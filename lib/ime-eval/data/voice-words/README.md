@@ -13,7 +13,7 @@ cv-test-acc, ali-test-long-061).
 
 Whole sets with all the words at once (the CER should fall with the wanted ones and rise little with the others):
 
-    ime-eval voice-post seg-*.jsonl --words words-wanted.tsv --data app/build/generated/engine-assets [--bonus 1.5,1]
+    youmo-eval voice-post seg-*.jsonl --words words-wanted.tsv --data app/build/generated/engine-assets [--bonus 1.5,1]
 
 The polish's marks on what it now sees: `--picked <dir>` writes the segments with the words put in, voice-eval's
 `tag_segs.py` tags them, then `youmo-eval voice-post <dir>/seg-*.jsonl --source tagged --tagger polish-tagger.json`.

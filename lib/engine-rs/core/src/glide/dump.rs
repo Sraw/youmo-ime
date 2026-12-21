@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A [GlideSession] over a [StandInSession] driven by a script (ime-eval's `GlideSessionDump` at the tag v0.7.3, whose doc gives the
-//! format): the glides read by a real [PinyinGlide] or [TableGlide] over the user's model and learning record, picks
-//! of the stand-in learned there. The Kotlin dump's lines are held to these byte for byte.
+//! A [GlideSession] over a [StandInSession] driven by a script (ime-eval's `GlideSessionDump` at the tag v0.7.3, whose
+//! doc gives the format): the glides read by a real [PinyinGlide] or [TableGlide] over the user's model and learning
+//! record, picks of the stand-in learned there. The golden files are held to these byte for byte.
 
 use super::pinyin_glide::{SEPARATOR, WEIGHTS};
 use super::session::READINGS;

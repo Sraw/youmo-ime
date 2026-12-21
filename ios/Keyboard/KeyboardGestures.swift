@@ -124,8 +124,8 @@ extension KeyboardViewController: GestureField {
     var english: Bool { Typing.shared.english }
 
     var clipboard: String? {
-        get { UIPasteboard.general.string }
-        set { UIPasteboard.general.string = newValue }
+        get { Shared.readOnly ? nil : UIPasteboard.general.string }
+        set { if !Shared.readOnly { UIPasteboard.general.string = newValue } }
     }
 
     func step(right: Bool) { press(KeyPress(name: right ? "right" : "left")) }

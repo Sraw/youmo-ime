@@ -234,6 +234,14 @@ pub struct Typist {
     pub s: PinyinSession<'static>,
 }
 
+/// Every row's (why, got, expected) that differs, at once.
+#[track_caller]
+pub fn agree<W: std::fmt::Display, T: PartialEq + std::fmt::Debug>(rows: impl IntoIterator<Item = (W, T, T)>) {
+    let differ = rows.into_iter().filter(|(_, got, expected)| got != expected);
+    let wrong: Vec<String> = differ.map(|(why, got, e)| format!("{why}: {got:?}, not {e:?}")).collect();
+    assert!(wrong.is_empty(), "{}", wrong.join("\n"));
+}
+
 pub fn strings(list: &[Text]) -> Vec<String> {
     list.iter().map(|t| lossy(t)).collect()
 }

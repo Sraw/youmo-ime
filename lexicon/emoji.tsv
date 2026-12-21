@@ -1,5 +1,5 @@
 # word	emoji...	# note
-# The emoji candidates (engine/emoji.data, ime-dict-tool's emoji) as this project corrects CLDR's
+# The emoji candidates (engine/emoji.data, youmo-dict's emoji) as this project corrects CLDR's
 # Chinese annotations. `word<TAB>emoji...` puts those emoji first under the word (a new word too);
 # `-word<TAB>emoji...` takes them out of it; `-word` alone takes the word out. Emoji apart by spaces,
 # U+FE0F as you like: the tool writes each as emoji-test.txt has it.

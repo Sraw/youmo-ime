@@ -17,6 +17,7 @@ final class KeyboardViewController: UIInputViewController {
     private(set) lazy var panels = KeyboardPanels(bar, keys, turn: turn, host: .init(
         type: { [weak self] text in self?.typeText(text) }, reply: { [weak self] r in self?.apply(r, key: nil) },
         stays: { [weak self] in self?.reground(key: nil, wanted: true) == .go }, learning: { [weak self] in self?.learning == true },
+        acts: { [weak self] in self?.mayLearn == true },
         hide: { [weak self] in self?.hideKeyboard() }, restart: { [weak self] in self?.turn.run { self?.startField() } },
         reread: { [weak self] in self?.turn.run { self?.reread() } },
         say: { [weak self] text, undo in self?.notices.say(text, undo: undo.map { ("撤销", "undo-act", $0) }) },
@@ -24,7 +25,9 @@ final class KeyboardViewController: UIInputViewController {
         quickInput: { [weak self] in self?.quickInput() },
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], host: Self.clipboardHost(self)) }))
     private var rows: UIView?
-    private(set) var learning = true
+    private var mayLearn = true
+    /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
+    var learning: Bool { mayLearn && !Shared.readOnly }
     // the field as last seen: another is told apart by these, though the keyboard stayed up
     private struct Field: Equatable {
         var type: UITextContentType?
@@ -164,6 +167,8 @@ final class KeyboardViewController: UIInputViewController {
                                                object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(themeChanged), name: Shared.themeChangedNote,
                                                object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(settingNotKept), name: ReadOnlySettings.changedNote,
+                                               object: nil)
     }
 
     // UIKit (iOS 27's simulator) lets go of the controller of each showing but never of its view, an empty one
@@ -181,6 +186,10 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func themeChanged() { keys.themeChanged() }
+
+    @objc private func settingNotKept() {
+        if view.window != nil { notices.changedUnkept() }
+    }
 
     /// The app imported or deleted the pack with the keyboard up (its own field): the new one, or the gate, now.
     @objc private func packChanged() {
@@ -251,6 +260,7 @@ final class KeyboardViewController: UIInputViewController {
 
     override func viewWillAppear(_ animated: Bool) {
         super.viewWillAppear(animated)
+        Shared.keyboardShown()
         #if DEBUG
         life("viewWillAppear")
         debugProxy.start()
@@ -612,6 +622,7 @@ final class KeyboardViewController: UIInputViewController {
     /// emoji or symbols stay open.
     private func startField(again: Bool = false) {
         fieldLeft = false
+        if Shared.tellAccess(full: fullAccess) { Typing.shared.accessChanged() }
         // a key held in the last field is not acted on in this one
         keys.letGo()
         if !again { keys.resetTyping() }
@@ -624,12 +635,12 @@ final class KeyboardViewController: UIInputViewController {
         unkeptSaid = false
         let t = traits
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
-        learning = t.learned
+        mayLearn = t.learned
         field = shownField
         keys.returnKey = t.returnKey
         UserLayouts.shared.choose()
         // NumberPad.of: a number's field opens on the number board, any other on the letters
-        if !again { keys.board = t.number ? "Number" : "Text" }
+        if !again { keys.board = t.numbersFirst ? "Number" : "Text" }
         keys.letterCase = Shared.letterCase
         sizing?.read()
         keys.hands.show()
@@ -650,7 +661,7 @@ final class KeyboardViewController: UIInputViewController {
         panels.addresses.tapped = { [weak self] o in self?.turn.run { self?.takeAddress(o) } }
         let name = "\(field?.document?.uuidString ?? "")\t\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
         addresses.start(name: name, kind: t.password ? "text" : t.kind, around: around, learns: learning && Shared.useHabits)
-        let g = KeyboardGate.of(fullAccess: fullAccess, packThere: {
+        let g = KeyboardGate.of(packThere: {
             Shared.pack.map { FileManager.default.fileExists(atPath: $0.path) } ?? false
         }, packRefused: { Typing.shared.opened() })
         panels.remove()
@@ -667,12 +678,22 @@ final class KeyboardViewController: UIInputViewController {
         keys.layoutsChanged()
         panels.fieldStarted(password: t.password)
         tell(started: true)
-        sayOrderChanged()
+        if Typing.shared.takeBrokenPack() {
+            notices.say("导入的文字包打不开，先用 App 自带的：请在 App 里重新导入或删掉它", lasts: 8)
+        } else if !accessSaid, FullAccess.says(readOnly: Shared.readOnly) {
+            accessSaid = true
+            notices.say(FullAccess.learning(settings: Shared.groupReads), lasts: 8)
+        } else {
+            sayOrderChanged()
+        }
     }
+
+    // once a showing: a setting flipped starts the field anew
+    private var accessSaid = false
 
     /// Once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows).
     private func sayOrderChanged() {
-        guard !keys.composing, Typing.shared.takeOrderNotice(learning: learning) else { return }
+        guard !Shared.readOnly, !keys.composing, Typing.shared.takeOrderNotice(learning: learning) else { return }
         notices.say("候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。", lasts: 8)
     }
 
@@ -687,7 +708,7 @@ final class KeyboardViewController: UIInputViewController {
 
     /// What is learned this time is not kept: said once a field, and not over the code of what is typed.
     private func sayUnkept() {
-        guard !unkeptSaid, learning, !keys.composing, Typing.shared.problem == nil, !Typing.shared.keeps else { return }
+        guard !unkeptSaid, !Shared.readOnly, learning, !keys.composing, Typing.shared.problem == nil, !Typing.shared.keeps else { return }
         unkeptSaid = true
         notices.say("这次学的词不保存：词库暂时打不开")
     }

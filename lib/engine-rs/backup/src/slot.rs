@@ -238,8 +238,8 @@ pub(crate) fn primarys(volume: usize, r: io::Result<()>) -> io::Result<()> {
     if volume == 0 { r } else { Ok(()) }
 }
 
-/// `token`'s `<token>/` let go of on every volume there but the primary; one with something still in its `undo/` did not
-/// answer as that was taken back, and is kept for when it does.
+/// `token`'s `<token>/` let go of on every volume there but the primary; one with something still in its `undo/` did
+/// not answer as that was taken back, and is kept for when it does.
 pub(crate) fn let_go_elsewhere(roots: &Roots, token: &Token) -> io::Result<()> {
     for (_, v) in roots.there().filter(|(i, _)| *i != 0) {
         let dir = token_dir(v, token);

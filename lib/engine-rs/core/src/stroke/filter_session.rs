@@ -368,8 +368,17 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             }
         }
         if !self.filtering() {
+            // an aux code begun, no letter yet: the session's list as it is
             if self.aux_on() {
-                return self.unfiltered_aux(action);
+                if *action == Action::Backspace {
+                    return self.erase();
+                }
+                // a page turned or the long press's menu keeps the code, as with letters typed; the rest ends it alone
+                if !Self::acts_on_the_list(action)
+                    && let Some(f) = self.filter.as_mut()
+                {
+                    f.aux_off();
+                }
             }
             // what a pick used up returns as Backspace takes the pick back, also after going back to it; a key typed
             // drops it as it drops a stroke
@@ -419,21 +428,6 @@ impl<'s, 'a, S: Session> StrokeFilterSession<'s, 'a, S> {
             }
             _ => self.passed(action),
         }
-    }
-
-    // an aux code begun, no letter yet: the session's list as it is; a page turn keeps the code, the rest ends it
-    fn unfiltered_aux(&mut self, action: &Action) -> Snapshot {
-        if *action == Action::Backspace {
-            return self.erase();
-        }
-        // the long press's menu acts on a candidate and keeps the code, as it does with letters typed
-        if !Self::acts_on_the_list(action)
-            && let Some(f) = self.filter.as_mut()
-        {
-            if matches!(action, Action::Select(_) | Action::Pick(_)) { f.aux_off() } else { f.end() }
-        }
-        let s = self.session.apply(action);
-        self.shown(s)
     }
 
     // a page turned, or the long press's menu: what is typed stays as it is

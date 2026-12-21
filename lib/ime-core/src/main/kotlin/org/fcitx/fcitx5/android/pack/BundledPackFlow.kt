@@ -112,9 +112,12 @@ class BundledPackFlow {
      */
     data class Memory(val fetched: Boolean = false, val refusals: Int = 0, val declined: Boolean = false, val noRoom: Boolean = false) {
         companion object {
-            /** The [stored] memory, if it is this [version]'s: an update starts afresh, its pack being another. */
-            fun of(storedVersion: Int, version: Int, stored: Memory) =
-                if (storedVersion == version) stored.copy(refusals = stored.refusals.coerceAtLeast(0)) else Memory()
+            /**
+             * The [stored] memory, if it is this [version]'s: an update starts afresh, its pack being another. Nor another
+             * [install]'s (a restored backup, a phone-to-phone transfer), which says nothing of Play here.
+             */
+            fun of(storedVersion: Int, version: Int, storedInstall: Long, install: Long, stored: Memory) =
+                if (storedVersion == version && storedInstall == install) stored.copy(refusals = stored.refusals.coerceAtLeast(0)) else Memory()
         }
     }
 

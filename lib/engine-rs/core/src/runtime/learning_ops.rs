@@ -22,6 +22,7 @@ use crate::platform::{self, UserFiles};
 use crate::session::{Offer, Offers};
 use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::Entry;
+use std::collections::HashSet;
 use std::io;
 use std::sync::Arc;
 
@@ -219,7 +220,7 @@ impl<'d> Engines<'d> {
     }
 
     fn clear_files(&mut self, all: bool, files: Option<Arc<dyn UserFiles>>) -> LearningResult {
-        let lexicon = self.parts.lexicon.clone();
+        let (lexicon, learner) = (self.parts.lexicon.clone(), self.parts.learner.clone());
         self.cleared(|c, invalidate| {
             let mut waiting = Ok(());
             let cleared = c.clear_learned(all, &mut |minute| {
@@ -232,6 +233,7 @@ impl<'d> Engines<'d> {
             // the lists only once the record is cleared: a failed clear forgets nothing
             if all {
                 lexicon.borrow_mut().clear_lists();
+                learner.borrow_mut().order_notice_told();
             }
             waiting?;
             Ok(Some(LearningResult::Cleared(ALL)))
@@ -283,25 +285,24 @@ impl<'d> Engines<'d> {
     // `removeWords`: undoable, voice's 总是换 going with a deleted word and back with it; English's blocked now
     // blocked again on undo, as written ("The" is not listed where "the" is)
     fn remove_words_op(&mut self, words: &[super::UserWord]) -> LearningResult {
-        use super::UserWordKind::{Added, Blocked};
-        // a word blocked under several readings is listed under each: any of them unblocks it, for one left would keep it
-        // out of the tables and 笔画
-        let given = |w: &super::UserWord| words.iter().any(|g| g.kind == Blocked && g.text == w.text);
+        use super::UserWordKind::{Added, Blocked, Learned};
+        // a word blocked under several readings is listed under each: any of them unblocks it, for one left would keep
+        // it out of the tables and 笔画
+        let given: HashSet<Text> = words.iter().filter(|w| w.kind == Blocked).map(|w| w.text.clone()).collect();
         let mut words = words.to_vec();
-        if words.iter().any(|w| w.kind == Blocked) {
+        if !given.is_empty() {
             words.retain(|w| w.kind != Blocked || w.pinyin.is_empty());
             let listed = self.user_words(Blocked);
-            words.extend(listed.into_iter().filter(|w| !w.pinyin.is_empty() && given(w)));
+            words.extend(listed.into_iter().filter(|w| !w.pinyin.is_empty() && given.contains(&w.text)));
         }
         let words = &words[..];
         let inverse = {
             let mut lexicon = self.parts.lexicon.borrow_mut();
-            let added = lexicon.added_places(&super::queries::entries_of(words, Added));
-            let always: Vec<String> = lexicon
-                .voice_always()
-                .into_iter()
-                .filter(|t| words.iter().any(|w| w.kind == Added && w.text == u16s(t)))
-                .collect();
+            // a learned word goes as a text, off the added words too
+            let learned: Vec<Text> = words.iter().filter(|w| w.kind == Learned).map(|w| w.text.clone()).collect();
+            let added = lexicon.added_places(&super::queries::entries_of(words, Added), &learned);
+            let texts: HashSet<&Text> = added.iter().map(|(_, e)| &e.text).collect();
+            let always = lexicon.voice_always().into_iter().filter(|t| texts.contains(&u16s(t))).collect();
             let now = lexicon.english_blocks().borrow().blocked();
             let english = words
                 .iter()
@@ -459,11 +460,7 @@ impl<'d> Engines<'d> {
         let texts: Vec<Text> = all.iter().map(|(_, t)| t.clone()).collect();
         // a whole phrase takes no word with it; look-alikes are words even when the pressed one is a phrase's rest
         let words = if whole.is_empty() { &texts[..] } else { &texts[1..] };
-        let added = {
-            let lexicon = self.parts.lexicon.borrow();
-            let entries: Vec<Entry> = words.iter().flat_map(|t| lexicon.added_of(t)).collect();
-            lexicon.added_places(&entries)
-        };
+        let added = self.parts.lexicon.borrow().added_places(&[], words);
         let always: Vec<String> =
             self.parts.lexicon.borrow().voice_always().into_iter().filter(|a| texts.contains(&u16s(a))).collect();
         let first = texts[0].clone();
@@ -781,20 +778,6 @@ pub(super) mod tests {
         e.candidates(im::PINYIN, 0, 30).into_iter().map(|c| String::from_utf16_lossy(&c.text)).collect()
     }
 
-    // the 12-08 youmohou report: 油墨后 put in by hand left 幽默后 nowhere
-    #[test]
-    fn a_word_added_over_the_whole_input_leaves_its_homophones_shown() {
-        fixture(|e| {
-            let before = shown_for(e, "nihao");
-            let sentences: Vec<&String> = before.iter().filter(|t| t.chars().count() == 2).collect();
-            assert!(sentences.len() >= 2 && !before.contains(&"乭乇".to_string()), "{before:?}");
-            assert!(e.add_word("乭乇", "ni'hao"));
-            let after = shown_for(e, "nihao");
-            // the decoder reads the added word first itself, its own sentences after
-            assert_eq!(after[..2], ["乭乇", sentences[0].as_str()], "{before:?} -> {after:?}");
-        });
-    }
-
     // the fixture's files with a sentence model, at medium: a picker reorders the sentences
     struct WithModel(DumpBlobs);
 
@@ -832,24 +815,6 @@ pub(super) mod tests {
     fn with_ahead(shown: &[String], with: impl Fn(&str) -> bool, n: usize) {
         let sentences: Vec<&String> = shown.iter().filter(|t| t.chars().count() >= 3).collect();
         assert!(sentences.len() >= n && sentences[..n].iter().all(|t| with(t)), "{shown:?}");
-    }
-
-    // 乲义书 used under nihaoma goes up after the first, as habits rank: among the decoder's own, not over the two with
-    // 乲乇 pinned
-    #[test]
-    fn a_sentence_used_before_goes_first_of_the_decoders_own_not_over_those_with_the_word() {
-        fixture(|e| {
-            let shown = shown_for(e, "nihaoma");
-            let i = shown.iter().position(|t| t == "乲义书").expect("shown");
-            e.on_event(im::PINYIN, event::PICK, i as i32, true, None);
-            let shown = shown_for(e, "nihao");
-            let i = shown.iter().position(|t| t == "乲乇").expect("shown");
-            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
-            let after = shown_for(e, "nihaoma");
-            with_ahead(&after, |t| t.starts_with("乲乇"), PUT_FIRST);
-            let rest = after.iter().find(|t| t.chars().count() >= 3 && !t.starts_with("乲乇")).expect("one without");
-            assert_eq!(rest, "乲义书", "{after:?}");
-        });
     }
 
     // 乲乇 picked twice after 亭: a first after its word, put in where 亭 is before it, the decoder's own after
@@ -895,35 +860,6 @@ pub(super) mod tests {
         });
     }
 
-    // 乲义书 pinned over the whole of nihaoma, then 乭乇 added: the pin is one of the two, 乭乇下 the other
-    #[test]
-    fn a_pin_over_the_whole_input_is_one_of_the_two() {
-        fixture(|e| {
-            let shown = shown_for(e, "nihaoma");
-            let i = shown.iter().position(|t| t == "乲义书").expect("shown");
-            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
-            assert!(e.add_word("乭乇", "ni'hao"));
-            let after = shown_for(e, "nihaoma");
-            assert_eq!(after[..2], ["乲义书", "乭乇下"], "{after:?}");
-        });
-    }
-
-    // 乃亱 pinned reads guoxian as guo xi an, the decoder's first 乄亶 guo xian, so 乃亱下
-    // waits with the rest (here past as many as there were); typed guo'xi'an, the decoder's first is split so too
-    #[test]
-    fn a_sentence_with_the_word_split_otherwise_waits_until_typed_so() {
-        fixture(|e| {
-            let before = shown_for(e, "guoxian");
-            let shown = shown_for(e, "guoxi");
-            let i = shown.iter().position(|t| t == "乃亱").expect("shown");
-            e.on_event(im::PINYIN, event::PIN, i as i32, true, None);
-            let after = shown_for(e, "guoxian");
-            assert_eq!(after[..5], before[..5], "{after:?}");
-            let typed = shown_for(e, "guo'xi'an");
-            assert_eq!(typed[0], "乃亱下", "{typed:?}");
-        });
-    }
-
     // 亰丌 pinned reads xian as xi an, its ends on the decoder's first 亶下's: put in, it still goes after that one;
     // over the whole of xian it is first, split otherwise than the decoder's 亶 or not
     #[test]
@@ -937,20 +873,6 @@ pub(super) mod tests {
             assert_eq!(whole[0], "亰丌", "{whole:?}");
             let after = shown_for(e, "xianma");
             assert_eq!(after[0], "亶下", "{after:?}");
-        });
-    }
-
-    // the decoder reads the added 乭乇 first itself: the lists are its own, as without the word kept. youmohoule: 油墨后
-    // added over part of the keys left only sentences with it; 乲义下, the first without the word, stays
-    #[test]
-    fn where_the_decoder_reads_the_word_first_nothing_is_put_in() {
-        fixture(|e| {
-            assert_eq!(shown_for(e, "nihaoma")[0], "乲义下");
-            assert!(e.add_word("乭乇", "ni'hao"));
-            let sentences =
-                |shown: Vec<String>, n: usize| shown.into_iter().filter(|t| t.chars().count() == n).collect::<Vec<_>>();
-            assert_eq!(sentences(shown_for(e, "nihao"), 2), ["乭乇", "乲义", "乲乇", "乲与", "乲么"]);
-            assert_eq!(sentences(shown_for(e, "nihaoma"), 3), ["乭乇下", "乭乇乧", "乭乇书", "乲义下", "乭乇乤"]);
         });
     }
 

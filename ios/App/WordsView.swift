@@ -33,21 +33,24 @@ enum LearnedWords {
         }
         queue.async {
             let result = Result { () throws -> T in
-                guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
-                    throw TypingError.Failed(message: "还没有文字包")
-                }
                 for left in (0..<asks).reversed() {
+                    guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
+                        throw TypingError.Failed(message: "还没有文字包")
+                    }
                     guard use.begin() else { throw TypingError.Failed(message: "没读到词库，请再试一次") }
                     defer { use.finish() }
                     Shared.wantStore()
                     guard let store = Shared.learningDir() else { throw TypingError.Failed(message: "App Group 不可用") }
                     AddressBackups.register(learning: store)
+                    let file = Shared.stamp(pack)
                     let engine: Keyboard
                     do {
                         engine = try Keyboard.onStore(data: pack.path, userDir: store.path, offsetMs: Shared.offsetMs,
                                                       lockWaitMs: Shared.appLockWaitMs, clearing: clearing)
                     } catch TypingError.Busy where left > 0 {
                         if let waiting { DispatchQueue.main.async(execute: waiting) }
+                        continue
+                    } catch TypingError.Failed where left > 0 && PackImport.gaveWay(pack, file) {
                         continue
                     }
                     defer {
@@ -85,16 +88,26 @@ enum LearnedWords {
     static func dictionary<T>(_ f: @escaping (Keyboard) throws -> T, done: @escaping (Result<T, Error>) -> Void) {
         queue.async {
             let result = Result { () throws -> T in
-                guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
-                    throw TypingError.Failed(message: "还没有文字包")
-                }
-                guard let engine = try Opener().open(data: pack.path, assets: EngineFiles.directory?.path, userDir: nil,
-                                                     offsetMs: Shared.offsetMs, lockWaitMs: 0)
-                else { throw TypingError.Failed(message: "文字包打不开") }
+                let engine = try onPack()
                 defer { _ = try? engine.close(timeoutMs: 1000) }
                 return try f(engine)
             }
             DispatchQueue.main.async { done(result) }
+        }
+    }
+
+    private static func onPack() throws -> Keyboard {
+        guard let pack = Shared.pack, FileManager.default.fileExists(atPath: pack.path) else {
+            throw TypingError.Failed(message: "还没有文字包")
+        }
+        let file = Shared.stamp(pack)
+        do {
+            guard let engine = try Opener().open(data: pack.path, assets: EngineFiles.directory?.path, userDir: nil,
+                                                 offsetMs: Shared.offsetMs, lockWaitMs: 0)
+            else { throw TypingError.Failed(message: "文字包打不开") }
+            return engine
+        } catch where PackImport.gaveWay(pack, file) {
+            return try onPack()
         }
     }
 

@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's management beyond typing over hand-written scripts on the made-up `fixture.data` (removals,
-//! exports, imports, backups and a restore's stash over a user directory, 生僻字屏蔽, the sentence models, English's
-//! list, the dictionary's readings; `parity/engine-ops/`), held to the
-//! Rust `Engines`' byte for byte.
+//! What `Engines` manages beyond typing over hand-written scripts on the made-up `fixture.data` (removals, exports,
+//! imports, backups and a restore's stash over a user directory, 生僻字屏蔽, the sentence models, English's list, the
+//! dictionary's readings), held to the golden files (`parity/engine-ops/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -21,17 +20,16 @@ fn script_of(dump: &str) -> String {
 }
 
 #[test]
-fn engines_manage_as_kotlin() {
+fn engines_manage_as_recorded() {
     let buf = std::fs::read(parity("fixture.data")).expect("fixture.data");
     let data = PinyinData::open(&buf, true).expect("the fixture opens");
     let blobs = DumpBlobs(Some(parity("engine-ops/files")));
-    let mut cases = 0;
-    for n in 0.. {
-        let Ok(expected) = std::fs::read_to_string(parity(&format!("engine-ops/ops-{n}.tsv"))) else { break };
+    youmo_golden::each(0..5, |n| {
+        let name = format!("engine-ops/ops-{n}.tsv");
+        let expected = std::fs::read_to_string(parity(&name)).expect(&name);
         let mut actual = String::new();
         dump::run(&data, &blobs, &script_of(&expected), &mut actual);
-        youmo_golden::hold(parity(&format!("engine-ops/ops-{n}.tsv")), &actual);
-        cases += 1;
-    }
-    assert_eq!(cases, 5, "the ops cases: an ops-n.tsv missing ends the run early");
+        youmo_golden::hold(parity(&name), &actual);
+    });
+    youmo_golden::no_more(parity("engine-ops/ops-5.tsv"));
 }

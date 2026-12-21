@@ -39,8 +39,11 @@ pub fn merge(
     let pin_blocked = |r: &LearnRecord| matches!(r, LearnRecord::PinRow { text, .. } | LearnRecord::DemoteRow { text, .. } if blocked.contains(text));
     let ours: Vec<LearnRecord> =
         swept(phone.snapshot(phone.cut), today).into_iter().filter(|r| !is_origin(r) && !pin_blocked(r)).collect();
+    // deleted there, imported here: wanted again
+    let imported =
+        |r: &LearnRecord| matches!(r, LearnRecord::BuriedRow { text } if !phone.imports.places_of(text).is_empty());
     let theirs_rows: Vec<LearnRecord> =
-        backup.snapshot(backup.cut).into_iter().filter(|r| !is_origin(r) && !pin_blocked(r)).collect();
+        backup.snapshot(backup.cut).into_iter().filter(|r| !is_origin(r) && !pin_blocked(r) && !imported(r)).collect();
     let theirs = swept(
         renumbered(&ours, theirs_rows, phone.imports.last_id.max(last_batch))
             .into_iter()
@@ -498,6 +501,21 @@ mod tests {
         let ours = vec![np("a", "b"), tb("a")];
         let theirs = vec![np("a", "b"), np("a", "c"), tb("a"), tb("aa"), np("a", "c")];
         assert_eq!(rows(ours, theirs), vec![np("a", "c"), tb("aa"), np("a", "c"), np("a", "b"), tb("a")]);
+    }
+
+    #[test]
+    fn a_word_the_backup_has_deleted_and_the_phone_imported_stays_no_deleted_one() {
+        let text = |t: &str| u16s(t);
+        let imported = || {
+            let batch = LearnRecord::BatchRow { id: 1, file: text("a"), local_day: 1, count: 1 };
+            vec![batch, LearnRecord::ImportedRow { batch: 1, order: 0, text: text("妮浩"), reading: text("ni hao") }]
+        };
+        let buried = || ["妮浩", "尼好"].map(|t| LearnRecord::BuriedRow { text: text(t) }).to_vec();
+        let merged = merge(&state(9, imported()), &state(9, buried()), 7, false, 1001, &HashSet::new(), 1).unwrap();
+        assert_eq!(merged.buried, HashSet::from([text("尼好")]));
+        // the phone's own deletion stays, though the backup has it imported
+        let merged = merge(&state(9, buried()), &state(9, imported()), 7, false, 1001, &HashSet::new(), 1).unwrap();
+        assert_eq!(merged.buried.len(), 2);
     }
 
     fn state(day: i32, rows: Vec<LearnRecord>) -> LearnState {

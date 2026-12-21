@@ -30,17 +30,19 @@ final class SymbolPanel {
     private(set) var selected: Int
     // a category the user tapped is opened on from then on; else the recently used, while there are any
     private var picked: Bool
-    private let store: UserDefaults?
+    // asked each time: 允许完全访问 turned on or off changes it
+    private let given: () -> UserDefaults?
+    private var store: UserDefaults? { given() }
     private let habits: () -> Bool
     private var recent: [String] { RecentSymbols.list(in: store, habits: habits()) }
 
     /// [habits]: 用我的输入习惯; off, the recently used are neither shown nor kept.
-    init(store: UserDefaults?, habits: @escaping () -> Bool) {
-        self.store = store
+    init(store: @autoclosure @escaping () -> UserDefaults?, habits: @escaping () -> Bool) {
+        given = store
         self.habits = habits
         let all = [SymbolCategory(id: "recent", name: "最近", symbols: [])] + symbolCategories
         categories = all
-        let id = store?.string(forKey: Self.pickedKey)
+        let id = store()?.string(forKey: Self.pickedKey)
         let kept = id.flatMap { i in all.firstIndex { $0.id == i } }
         selected = kept ?? Self.first
         picked = kept != nil

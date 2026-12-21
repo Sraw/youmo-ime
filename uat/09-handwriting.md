@@ -139,7 +139,7 @@
 - **前提**：B0-手写。
 - **操作**：写「天」，长按候选里的「天」看菜单；再接着写「人」（不上屏），长按候选里的「人」看菜单，选 **屏蔽**，确认；然后在 **屏蔽的词** 里恢复「人」，再写一遍「人」。
 - **预期**：两次菜单里都有 **屏蔽**（屏蔽的是候选上显示的那个字：连写时候选栏显示的是最后一段写的字的几种可能，屏蔽的就是它；前面的字在它是最后一个时一样能长按屏蔽）；屏蔽后候选里不再有「人」，最后那段换成别的读法，候选不空；屏蔽的词里列着「人」；恢复后又写得出「人」。
-- **JVM**：`HandwritingEngineUatTest.theLastCharacterWrittenIsBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据：写「天」「人」，屏蔽「人」后「天人」这个词也不再把「人」带出来）、「a long press on what may follow or on a candidate forgets what was learned of it or blocks it」「a character blocked then unblocked comes back when what is written is read again」。设备上跑过（2026-11-08，emulator-5574）。
+- **JVM**：`HandwritingEngineUatTest.theLastCharacterWrittenIsBlockedFromTheKeyboard`（:lib:ime-eval:uatTest，真数据：写「天」「人」，屏蔽「人」后「天人」这个词也不再把「人」带出来）；恢复后再写又有它 Rust `a_written_character_blocked_is_back_once_the_block_is_undone`（core `engines::ink`），设备上照跑。
 
 ## 写在键上
 
@@ -291,3 +291,15 @@
 - **前提**：鸿蒙真机（最好是麒麟 9 系的手机），有文字包，打开手写。
 - **操作**：连着写「今天天气很好」，每个字停笔看候选，再点空格。
 - **预期**：每个字停笔后候选马上出来，写下一个字时笔迹不卡；六个字都在候选第一个或前几个，点空格后框里是「今天天气很好」。（识别在键盘里改成了一个线程：模拟器上图像模型一次 13 → 21 毫秒，真机没量过。）
+
+### HW-61 [P2] 手写：单独写的粗俗词不排第一，写在别的词里照常
+- **前提**：无（JVM；字写得两可时才看得出来，手写不出固定的分数）。
+- **操作**：识别器给「鸡」「机」两可、「吧」「把」两可，连着写这两个字；清空，先写「只」再写这两个字。在拼音里打 ba 选「吧」两次，清空，再单独写这两个字。再在拼音里打 jiba 选「鸡吧」，清空，又写这两个字。
+- **预期**：第一次编码处不是「鸡吧」；第二次是「只鸡吧」；只打过「吧」的那次仍不是「鸡吧」；自己打过「鸡吧」以后（手动加的一样），单独写也是「鸡吧」。
+- **JVM**：Rust `one_coarse_only_alone_written_by_hand_is_low_alone_and_not_inside_more`；拼音和联想见 PY-37；设备上不跑。
+
+### HW-62 [P1] 写到一半 App 重启同一个输入框，已写的笔画还在
+- **前提**：B0-手写，**通用输入 → 停笔多久算写完一个字** 选「很长（1.5 秒）」；输入测试台 `behavior` 页的 `restart_target` 框（它下面的 `restartInput` 按钮点一下就重启它的输入）。
+- **操作**：在字母键上写「大」：写完第一笔抬起手，马上点 `restartInput`；写第二笔，手指还按着时另一只手点 `restartInput`，把这一笔写完，再写第三笔；看候选，点「大」。再写一笔，马上点另一个框。
+- **预期**：两次重启后键上的笔迹都还在，手指下的一笔不断，框里都还没有字（写到一半认出的「一」不会先上屏）；候选按整个字的笔画认，有「大」，不是只按后几笔。点「大」后框里只有「大」，没有多出的字。换到另一个框时笔迹没了，那一笔不带过去。
+- **JVM**：`KeyHandwritingRestartUatTest.theFieldRestartedTheCharacterHalfWrittenStaysAndInAnotherFieldItGoes`、`KeyHandwritingRestartUatTest.theFieldRestartedThePieceWrittenIsTakenBackBeforeTheFocusOutAndGivenAgainAfter`（这两条守键盘和服务给引擎的先后：先收回、再失焦得焦、再按新号给，认字还在排队时重启也一样）、`HostCasesUatTest.theFieldRestartedTheCharacterHalfWrittenGoesInOnce`（只守引擎那一半：照这个先后给，框里只有「大」）、`InkKeysTest.itsFieldRestartedTheStrokesGoOnAsAPieceTheEngineTakes`、`InkKeysTest.restartedTwiceAReadAndAKeyFromBeforeTheFirstAreOfThePieceGoingOn`、`InkKeysTest.aPadMadeBetweenTwoRestartsKeepsItsNumber`；设备上不跑。

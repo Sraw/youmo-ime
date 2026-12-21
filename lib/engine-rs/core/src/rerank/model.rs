@@ -391,7 +391,8 @@ impl<'a> SentenceModel<'a> {
     }
 
     /// `load`: the weights as stored, int8 matrices multiplied on int8-rounded activations, what the app computes;
-    /// with `unpack`, as floats, quicker for tools but not the app's numbers. An error if not a chinese-ime-lm v1 model.
+    /// with `unpack`, as floats, quicker for tools but not the app's numbers. An error if not a chinese-ime-lm v1
+    /// model.
     pub fn load(bytes: &'a [u8], unpack: bool) -> Result<SentenceModel<'a>> {
         Self::load_with(bytes, unpack, &Scalar)
     }

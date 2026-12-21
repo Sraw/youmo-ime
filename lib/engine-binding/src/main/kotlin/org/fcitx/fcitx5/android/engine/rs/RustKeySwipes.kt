@@ -111,8 +111,24 @@ class RustKeySwipes<F : SwipeFirst>(
     private fun label(shortcut: KeyShortcut): String = when (shortcut) {
         is KeyShortcut.Command -> port.commandLabel(shortcut.command)
         // the clock read only for variables: this runs each Move
-        is KeyShortcut.Text -> if (shortcut.variables) shortcut.typed(calendar(), RustTextVariables) else shortcut.text
+        is KeyShortcut.Text -> if (shortcut.variables) filled(shortcut) else shortcut.text
         KeyShortcut.None -> ""
+    }
+
+    // the bubble's text with variables, filled in once a second: each Move asks
+    private var filledOf: KeyShortcut.Text? = null
+    private var filledAt = 0L
+    private var filled = ""
+
+    private fun filled(shortcut: KeyShortcut.Text): String {
+        val now = calendar()
+        val at = clockNumber(now)
+        if (filledOf != shortcut || filledAt != at) {
+            filled = shortcut.typed(now, RustTextVariables)
+            filledOf = shortcut
+            filledAt = at
+        }
+        return filled
     }
 
     /** [way]: 0 up, 1 down, 2 left, 3 right. */

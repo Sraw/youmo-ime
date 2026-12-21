@@ -164,6 +164,8 @@ pub struct BuiltInTheme {
 #[derive(uniffi::Object)]
 pub struct Themes {
     home: PathBuf,
+    // the keyboard's ([Themes::keyboard])
+    own: Option<PathBuf>,
     themes: PathBuf,
 }
 
@@ -176,7 +178,14 @@ impl Themes {
     #[uniffi::constructor]
     pub fn new(home: String) -> Arc<Self> {
         let home = PathBuf::from(home);
-        Arc::new(Themes { themes: home.join("themes"), home })
+        Arc::new(Themes { themes: home.join("themes"), home, own: None })
+    }
+
+    /// The keyboard's, with its [own] directory (ThemeGuard::keyboard's).
+    #[uniffi::constructor]
+    pub fn keyboard(home: String, own: String) -> Arc<Self> {
+        let home = PathBuf::from(home);
+        Arc::new(Themes { themes: home.join("themes"), home, own: Some(own.into()) })
     }
 
     /// The theme or skin at [path], named [name] by who gave it.
@@ -239,7 +248,13 @@ impl Themes {
 
     /// The theme the settings show in the system's light or dark; not one that ended the keyboard ([ended]).
     pub fn shown(&self, slots: ThemeSlots, system_dark: bool) -> ThemeShown {
-        let stopped = guard::stopped(&self.home, guard::KEYBOARD);
+        let stopped = match &self.own {
+            Some(own) => guard::stopped_here(&self.home, own, guard::KEYBOARD, |name| {
+                let chosen = |s: &Option<String>| s.as_deref().is_some_and(|s| t::named(s).0 == t::named(name).0);
+                [&slots.light, &slots.dark, &slots.normal].into_iter().any(chosen)
+            }),
+            None => guard::stopped(&self.home, guard::KEYBOARD),
+        };
         let key = |id: &str| guard::key(&format!("user:{id}"), &self.themes.join(id));
         let drawn = |id: &str| {
             (youmo_backup::valid_id(id) && (stopped.is_empty() || !stopped.contains(&key(id))))
@@ -335,10 +350,11 @@ impl ThemeGuard {
 
 #[uniffi::export]
 impl ThemeGuard {
-    /// The keyboard's, in the App Group [home].
+    /// The keyboard's, in the App Group [home], or in its [own] directory while it may not write there.
     #[uniffi::constructor]
-    pub fn keyboard(home: String) -> Arc<Self> {
-        Self::of(home, guard::KEYBOARD, guard::KEYBOARD_MOST)
+    pub fn keyboard(home: String, own: String) -> Arc<Self> {
+        let at = guard::marks(Path::new(&home), Path::new(&own), guard::KEYBOARD);
+        Self::of(at.to_string_lossy().into_owned(), guard::KEYBOARD, guard::KEYBOARD_MOST)
     }
 
     /// The theme page's, in a directory of the app's: each card is drawn at once, so one end is the theme's.

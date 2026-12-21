@@ -129,7 +129,7 @@ impl Typist {
         self.habits.uses(&Code::new(kinds::table(&u16s("wubi")), u16s(keys)), &Words::of(u16s(text), Text::new()))
     }
 
-    fn pair(&self, prev: &str, next: &str) -> bool {
+    pub(crate) fn pair(&self, prev: &str, next: &str) -> bool {
         let log = self.log.lock().unwrap();
         log.state().pairs.keys().any(|p| p.prev == u16s(prev) && p.next == u16s(next))
     }
@@ -247,7 +247,6 @@ struct Given {
     longer: Vec<(&'static str, &'static str)>,
     blocked: Vec<&'static str>,
     blockable: bool,
-    asked_to_forget: RefCell<Vec<String>>,
 }
 
 impl SharedWords for Given {
@@ -284,10 +283,6 @@ impl SharedWords for Given {
     fn blockable(&self, _text: &[u16]) -> bool {
         self.blockable
     }
-
-    fn forget(&self, text: &[u16]) {
-        self.asked_to_forget.borrow_mut().push(lossy(text));
-    }
 }
 
 fn kept() -> TableOptions {
@@ -312,9 +307,9 @@ fn saved_words_are_one_tables_those_it_lacks_by_their_whole_code() {
     let saved = |table: &Dictionary, im| SavedPhrases::new(table.clone(), u16s(im), Some(typist.log.clone()));
     let words = saved(&wubi, WUBI);
     for (code, text) in [("wqwu", "你们"), ("wuwq", "们你"), ("wqvb", "你好"), ("aaaa", "恭恭敬敬")] {
-        assert_eq!(words.remember(&u16s(code), &u16s(text), None), Some(true));
+        assert!(words.remember(&u16s(code), &u16s(text)));
     }
-    assert_eq!(saved(&wubi, "engine-cangjie").remember(&u16s("abcd"), &u16s("你我"), None), Some(true));
+    assert!(saved(&wubi, "engine-cangjie").remember(&u16s("abcd"), &u16s("你我")));
     let pairs = |l: Vec<Coded>| l.iter().map(|(c, t)| format!("{} {}", lossy(c), lossy(t))).collect::<Vec<_>>();
     assert_eq!(pairs(words.all()), ["wqvb 你好", "wqwu 你们", "wuwq 们你"]);
     assert_eq!(
@@ -327,13 +322,8 @@ fn saved_words_are_one_tables_those_it_lacks_by_their_whole_code() {
     let later = dictionary(&["aaaa 工", "aaaa 敬", "wqiy 你"]);
     assert!(saved(&later, WUBI).is_saved(&u16s("aaaa"), &u16s("恭恭敬敬")));
 
-    assert!(words.forget(&u16s("wqwu"), &u16s("你们")) && !words.forget(&u16s("aaaa"), &u16s("工")));
-    assert_eq!(pairs(words.all()), ["wqvb 你好", "wuwq 们你"]);
-
     let off = SavedPhrases::new(wubi, u16s(WUBI), None);
-    assert!(
-        off.remember(&u16s("wqwu"), &u16s("你们"), None).is_none() && !off.leads_anywhere(&[]) && off.all().is_empty()
-    );
+    assert!(!off.remember(&u16s("wqwu"), &u16s("你们")) && !off.leads_anywhere(&[]) && off.all().is_empty());
 }
 
 #[test]
@@ -348,7 +338,6 @@ fn another_input_methods_word_comes_after_the_tables_own_and_is_blocked_here_und
     assert_eq!(texts(&t.act(Action::Backspace).candidates), ["你们", "你门"]);
     t.act(Action::Reset);
     assert_eq!(texts(&t.keys("wqwu").candidates), ["你们"]);
-    assert_eq!(shared.asked_to_forget.borrow().len(), 0);
 }
 
 #[test]
@@ -365,7 +354,6 @@ fn a_tables_own_word_forgotten_loses_its_order_here_and_stays_pinyins() {
     t.act(Action::Forget(0));
     assert!(!t.session.offers(0).has(Offer::Forget));
     assert_eq!(texts(&t.act(Action::Forget(1)).candidates), ["你们", "你门"]);
-    assert_eq!(shared.asked_to_forget.borrow().len(), 0);
 }
 
 #[test]
@@ -378,7 +366,7 @@ fn a_saved_word_another_input_method_has_too_shows_once_and_forgotten_goes_from_
         };
     let shared = Rc::new(shared);
     let parts = TableParts { shared, ..typist.parts(&wubi, kept()) };
-    parts.saved.remember(&u16s("wqwu"), &u16s("你们"), None);
+    parts.saved.remember(&u16s("wqwu"), &u16s("你们"));
     let saved = parts.saved.clone();
     let mut t = typist.with(&wubi, parts);
     // not on its code's start

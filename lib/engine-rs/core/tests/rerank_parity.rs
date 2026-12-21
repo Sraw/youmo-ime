@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin sentence reranker's answers (`parity/rerank`), held to the
-//! Rust one's: the float formulas' bits, why a file does not load, and a script of scorers, rerankers and gated
-//! pickers over two made-up models, each score's bits and each pick.
+//! The sentence reranker's answers, held to the golden files (`parity/rerank`): the float formulas' bits, why a file
+//! does not load, and a script of scorers, rerankers and gated pickers over two made-up models, each score's bits and
+//! each pick.
 
 use std::collections::HashMap;
 use std::path::PathBuf;
@@ -80,7 +80,7 @@ fn check(name: &str, mut run: impl FnMut(&[&str]) -> String) {
 }
 
 #[test]
-fn rust_formulas_give_the_kotlin_bits() {
+fn formulas_give_the_recorded_bits() {
     check("functions.tsv", |f| {
         let args: Vec<f32> = f[1].split(',').filter(|s| !s.is_empty()).map(float).collect();
         match f[0] {
@@ -98,7 +98,7 @@ fn rust_formulas_give_the_kotlin_bits() {
 }
 
 #[test]
-fn rust_loads_what_kotlin_loads() {
+fn loads_models_as_recorded() {
     check("loads.tsv", |f| {
         let bytes: Vec<u8> =
             (0..f[1].len() / 2).map(|i| u8::from_str_radix(&f[1][2 * i..2 * i + 2], 16).unwrap()).collect();
@@ -213,7 +213,7 @@ impl<'m> Script<'m> {
 }
 
 #[test]
-fn rust_scores_and_picks_as_kotlin_does() {
+fn scores_and_picks_as_recorded() {
     let text = std::fs::read_to_string(parity("script.tsv")).unwrap();
     let files: Vec<(String, String, bool)> = text
         .lines()

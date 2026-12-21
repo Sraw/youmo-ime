@@ -110,7 +110,7 @@ class InputWindowManager : UniqueViewComponent<InputWindowManager, FrameLayout>(
      * [attachWindow] includes the operation done by [addEssentialWindow].
      */
     fun attachWindow(window: InputWindow) {
-        // not skipped: InputView.startInput re-attaches KeyboardWindow to reset it
+        // not skipped: InputView.startInput re-attaches KeyboardWindow to reset it (but for KeyboardWindow.keepsTouch)
         if (window === currentWindow)
             Timber.d("Re-attaching $window")
         val newView = if (window is EssentialWindow) {

@@ -216,9 +216,9 @@ final class ThemesTests: XCTestCase {
         let home = dir.appendingPathComponent("home").path
         for _ in 0..<2 {
             XCTAssertEqual(m.shown(dark: false)?.id, id, "one end may be the system's doing")
-            _ = ThemeGuard.keyboard(home: home).begin(key: key, landscape: false)
+            _ = ThemeGuard.keyboard(home: home, own: home + "-own").begin(key: key, landscape: false)
         }
-        _ = ThemeGuard.keyboard(home: home)
+        _ = ThemeGuard.keyboard(home: home, own: home + "-own")
         XCTAssertEqual(m.shown(dark: false)?.id, "pixel")
         XCTAssertNotNil(settings.string(forKey: ThemeStore.lightKey))
         // as the app starts, its list not read yet
@@ -232,6 +232,33 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual(m.shown(dark: false)?.id, id)
     }
 
+    /// A keyboard without 允许完全访问 marks in its own directory, and stops the theme all the same.
+    func testAThemeIsStoppedWhereTheGroupTakesNoMarks() throws {
+        let (m, themes) = model()
+        m.open(try file("one"))
+        wait("read") { m.opened != nil }
+        m.place()
+        wait("placed") { m.cards.contains { $0.name == "one" && $0.usable } }
+        m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
+        let key = try XCTUnwrap(m.shown(dark: false)).key
+        let home = dir.appendingPathComponent("home").path, own = home + "-own"
+        let access = { (mode: Int) in try FileManager.default.setAttributes([.posixPermissions: mode], ofItemAtPath: home) }
+        try access(0o555)
+        defer { try? access(0o755) }
+        for _ in 0..<2 { _ = ThemeGuard.keyboard(home: home, own: own).begin(key: key, landscape: false) }
+        let shown = {
+            Themes.keyboard(home: home, own: own).shown(slots: ThemeStore.slots(self.settings), systemDark: false).id
+        }
+        XCTAssertEqual(shown(), themeKeyId(key: key), "one end may be the system's doing")
+        _ = ThemeGuard.keyboard(home: home, own: own)
+        XCTAssertEqual(shown(), "pixel")
+        XCTAssertTrue(themes.ended().isEmpty)
+        // turned on: the app is told
+        try access(0o755)
+        _ = ThemeGuard.keyboard(home: home, own: own)
+        XCTAssertEqual(themes.ended(), [key])
+    }
+
     /// Imported anew before the user was told: that copy is not the one that ended, so nothing is said or changed.
     func testAThemeImportedAnewAfterItEndedIsLetGoUnsaid() throws {
         let (m, themes) = model()
@@ -242,8 +269,8 @@ final class ThemesTests: XCTestCase {
         m.pick(try XCTUnwrap(m.cards.first { $0.name == "one" }), systemDark: false)
         let key = try XCTUnwrap(m.shown(dark: false)).key
         let home = dir.appendingPathComponent("home").path
-        for _ in 0..<2 { _ = ThemeGuard.keyboard(home: home).begin(key: key, landscape: false) }
-        _ = ThemeGuard.keyboard(home: home)
+        for _ in 0..<2 { _ = ThemeGuard.keyboard(home: home, own: home + "-own").begin(key: key, landscape: false) }
+        _ = ThemeGuard.keyboard(home: home, own: home + "-own")
         XCTAssertEqual(themes.ended(), [key])
         // a later stamp than the first copy's
         Thread.sleep(forTimeInterval: 0.01)

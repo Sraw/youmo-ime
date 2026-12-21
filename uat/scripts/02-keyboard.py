@@ -1873,6 +1873,7 @@ def kb344(d):
     check(back, "收起候选后左边那一列没回来")
     return "⋯ 的面板和展开的候选上没有左边那一列，收起后回来"
 case("KB-347", platforms="ios", needs="manual:iOS Safari 地址栏当网址框；.webSearch 算网址由 FieldTests testAFieldIsAsItSays 断言")(lambda d: None)
+case("KB-472", platforms="ios", needs="ios,iosunit:ExtrasHarnessTests 的 testNumbersAndPunctuation；TypingUITests 的 testWebNumberField（网页）")(lambda d: None)
 
 
 def sideways(d, prefs):
@@ -2023,6 +2024,8 @@ def kb379(d):
 case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)
 
 
+case("KB-471", needs="manual:工具栏按钮一个都不勾，横扫看栏变不变；规则由 idle_bar.rs 的测试断言")(lambda d: None)
+case("KB-473", needs="manual:设了字母密码的锁屏，重启后第一次解锁前两指上滑")(lambda d: None)
 case("KB-381", platforms="harmony", needs="manual:鸿蒙设置页的排版，窄屏和大字体看一眼")(lambda d: None)
 case("KB-388", platforms="harmony", needs="harmonyunit:FieldHarness 的 addressFieldsTypeChinese")(lambda d: None)
 case("KB-386", platforms="harmony", needs="harmonyunit:FieldHarness 的 arkUiEmailStartsInEnglish")(lambda d: None)

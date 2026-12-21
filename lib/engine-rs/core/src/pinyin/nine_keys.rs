@@ -215,7 +215,8 @@ impl NineKeyLetters {
         })
     }
 
-    /// `t9_letters` as Android stores it: 2–9's letters, comma-separated; anything else as on a phone (Kotlin's `parse`).
+    /// `t9_letters` as Android stores it: 2–9's letters, comma-separated; anything else as on a phone (Kotlin's
+    /// `parse`).
     pub fn parse(text: &str) -> Self {
         let keys: Vec<&str> = text.split(',').collect();
         if keys.len() == STANDARD_KEYS.len() { Self::of(&keys) } else { Self::standard().clone() }
@@ -317,7 +318,8 @@ impl NineKeyLetters {
         against_rows(index, x, if y.is_nan() { HALF } else { y }, &cells)
     }
 
-    /// `sameKey`: whether [c] is on the key [key] stands for: a code's letters, or the group of a letter typed as itself.
+    /// `sameKey`: whether [c] is on the key [key] stands for: a code's letters, or the group of a letter typed as
+    /// itself.
     pub fn same_key(&self, key: u16, c: u16) -> bool {
         if self.is_code(key) {
             return self.letters(key).contains(&c);

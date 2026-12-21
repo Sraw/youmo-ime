@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.data.pinyin
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -15,6 +16,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
+import java.util.concurrent.Future
 import java.util.zip.GZIPOutputStream
 
 class MergedDictionaryKilledTest {
@@ -56,6 +58,7 @@ class MergedDictionaryKilledTest {
     }
 
     @Test
+    @Uat("WD-14x3")
     fun aCompileAKillEndedIsMadeOnceMoreByItself() {
         source("mine", "你好 ni'hao 0.0\n")
         killed()
@@ -83,6 +86,7 @@ class MergedDictionaryKilledTest {
     }
 
     @Test
+    @Uat("WD-14x3")
     fun aCompileTwoKillsEndedHasFailedTillRetried() {
         source("mine", "你好 ni'hao 0.0\n")
         repeat(2) { killed() }
@@ -103,5 +107,27 @@ class MergedDictionaryKilledTest {
         MergedDictionary.retry(dictionaries)!!.get()
         assertEquals(1, MergedDictionary.current(dictionaries).file!!.words)
         assertFalse(mark.exists())
+    }
+
+    // 词库 opened while the compile runs: a kill ending it then must still count
+    @Test
+    fun aRetryLeavesTheMarkOfTheCompileUnderWay() {
+        source("mine", "你好 ni'hao 0.0\n")
+        var before: String? = null
+        var after: String? = null
+        var retried: Future<*>? = null
+        MergedDictionary.told = {
+            if (it.stage == MergedDictionary.Step.MERGE && retried == null) {
+                before = failedMark.readText()
+                retried = MergedDictionary.retry(dictionaries)
+                after = failedMark.takeIf(File::exists)?.readText()
+            }
+        }
+        MergedDictionary.refresh(dictionaries)!!.get()
+        retried!!.get()
+        assertTrue("$before", before!!.endsWith("once"))
+        assertEquals(before, after)
+        assertEquals(1, MergedDictionary.current(dictionaries).file!!.words)
+        assertFalse(failedMark.exists())
     }
 }

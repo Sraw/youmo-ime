@@ -298,9 +298,13 @@ fn the_rest_of_a_phrase_goes_before_the_words_but_not_before_one_put_first_there
 fn a_coarse_word_is_offered_neither_whole_nor_in_two_till_the_user_puts_it_in() {
     let mut f = you();
     let index = f.l.lexicon.index;
-    let list = || Some(CoarseWords::of(&["好".into(), "你吗".into()], |w| index.find(&u16s(w))));
+    let list = || {
+        let words = CoarseWords::of(&["好".into(), "你吗".into()], |w| index.find(&u16s(w)));
+        Some(words.with_alone(&["呀".into()]))
+    };
     f.coarse = list();
-    assert_eq!(f.after("你"), ["呀", "啊", "你们"]);
+    // 呀 coarse only alone: alone is how it would be offered
+    assert_eq!(f.after("你"), ["啊", "你们"]);
     // 吗 put in after 你 often enough is theirs, 你吗 or not
     f.coarse = None;
     for _ in 0..PAIRS {
@@ -308,7 +312,10 @@ fn a_coarse_word_is_offered_neither_whole_nor_in_two_till_the_user_puts_it_in() 
         f.pick(at as i32);
     }
     f.coarse = list();
-    assert_eq!(f.after("你"), ["吗", "呀", "啊", "你们"]);
+    assert_eq!(f.after("你"), ["吗", "啊", "你们"]);
+    // and 呀 once typed
+    f.l.log.lock().unwrap().record(vec![whole_row("qp", "ya", "", "呀", "ya")], &[], &[]);
+    assert!(f.after("你").contains(&"呀".to_string()));
 }
 
 #[test]

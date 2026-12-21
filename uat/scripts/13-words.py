@@ -777,18 +777,6 @@ def wd42(d):
         check(text.startswith("# youmo-common-words 1\n") and "木字旁[mu'zi'pang]\t木\n" in text, f"导出的 {new[0]}：{text[:160]!r}")
 
 
-case("WD-46", needs="jvm:StatusAreaNotSavingTest.thePanelSaysLearningIsNotSavedOnlyWhileItIsNot、"
-     "StatusAreaNotSavingTest.thePanelAsksOnlyWhetherLearningSavesNotTheOverview、"
-     "UserWordsNotSavingTest.thePageSaysLearningIsNotSavedOnlyWhileItIsNot、"
-     "RecordStoreTest.aStoreWhoseWritesKeepFailingIsNotWritingUntilOneIsWritten、"
-     "RecordStoreTest.aStoreAWriteWasRefusedIsWritingAgainOnceTheLogIsWrittenWhole、"
-     "RecordStoreTest.aCompactionPutInPlaceAfterAWriteRefusedIsWritingOnlyIfWrittenSince、RecordStoreTest.aRewriteOfALogNotOpenedAgainBehindItsCompactionThrowsAndWritesNothing、LearningClearedTest.aFailedClearSaysToRestartOnlyWhenTheRecordTakesNoRewrite、"
-     "LearningClearedTest.aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord、"
-     "CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo、"
-     "WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy")(lambda d: None)
-case("WD-47", needs="jvm:RecordStoreTest.recordsGarbledMidLogAreDroppedAndTheRestReadOn、"
-     "RecordStoreTest.aLogThatIsNotOneThisReadsIsKeptAsideAndSaidSo、"
-     "EngineBridgeTest$Made.aLearningRecordThatDoesNotReadIsSaidKeptAside、EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords")(lambda d: None)
 case("WD-48", needs="jvm:"
      "EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords、"
      "EngineBridgeTest$Made.aPhraseOrCommonWordNotSavedIsSaidOnceInItsOwnWordsNotAsLearning、"
@@ -890,8 +878,6 @@ case("WD-53", needs="jvm:RareCharsUatTest.wubiAutoCommitsTheOneLeftAndAgainChoos
 case("WD-54", needs="jvm:RareCharsUatTest.handwritingStrokesPartsAndGlideOfferNoneHeld、RareCharsUatTest.withEveryGroupHeldNoListedChineseInputMethodOffersOne")(lambda d: None)
 case("WD-55", needs="jvm:UserDataManagerTest.theConfigDataAndThemesAreBackedUpWhereBackupsHaveThemAndRestoredIntoTheirOwnDirectories、"
      "UserDataManagerTest.theUsersTextFilesFollowTheBackupItsCollectionsAndDotEntriesStay、RareCharsUatTest.turnedOnExtensionBIsGoneTheRestStaysTurnedOffItIsBack")(lambda d: None)
-case("WD-56", needs="jvm:RareCharsPageUatTest.aUserWordWithACharacterHeldIsMarkedAndLetThrough、RareChoiceTest.theCharactersHeldInAWord、"
-     "HeldWordsTest.theUserModelAsksItsWordsAsTheDictionarysAndTheUsersByText")(lambda d: None)
 
 
 @case("WD-62", base="B0-设置", visual=True)
@@ -1071,6 +1057,11 @@ def wd78(d):
     c = [x.split(" ")[0] for x in d.cands(want="幽默后")]
     check(c[:1] == ["油墨后"] and "幽默后" in c, f"加了「油墨后」后打 youmohou：{c[:6]}")
     d.clear()
+
+
+case("WD-81", needs="manual:屏蔽后手动加回，五笔和笔画里打；规则由 Rust 的测试断言")(lambda d: None)
+case("WD-83", needs="manual:自定义短语排在只用到一部分拼音的候选后面，数位置；规则由 Rust 的测试断言")(lambda d: None)
+case("WD-82", needs="manual:删掉学到的词再撤销，看两个列表；规则由 Rust 的测试断言")(lambda d: None)
 
 
 @case("WD-79", base="B0-设置", mutates=True)

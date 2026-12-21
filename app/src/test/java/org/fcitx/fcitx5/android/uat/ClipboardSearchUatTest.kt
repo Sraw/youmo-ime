@@ -8,6 +8,7 @@ import android.content.ClipData
 import android.os.PersistableBundle
 import android.text.InputType
 import android.view.View
+import android.view.ViewConfiguration
 import android.view.inputmethod.EditorInfo
 import android.widget.TextView
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
@@ -31,6 +32,7 @@ import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -284,7 +286,12 @@ class ClipboardSearchUatTest {
 
     private fun starred(text: String) = results().contains(text) && result(text).contentDescription?.toString() == s(R.string.clipboard_search_favorite).format(text)
 
-    private fun said(text: String) = h.waitFor("said $text") { text in h.noticeTexts() }
+    // a screen reader's
+    private fun offered(text: String): List<String> =
+        AccessibilityNodeInfoCompat.wrap(result(text).createAccessibilityNodeInfo()).actionList.mapNotNull { it.label?.toString() }
+
+    // the fake clock held, or the notice could lapse unseen
+    private fun said(text: String) = h.waitFor("said $text") { h.notice()?.let { text in h.texts(it.contentView) } == true }
 
     private fun undo() {
         assertTrue(KeyboardHarness.all(h.notice()!!.contentView).filterIsInstance<TextView>().last { it.text.toString() == s(R.string.undo) }.performClick())
@@ -315,6 +322,7 @@ class ClipboardSearchUatTest {
         menu(result("公园"), R.string.clipboard_unfavorite)
         said(s(R.string.clipboard_unfavorited))
         h.waitFor("the star gone") { results().size == 2 && !starred("公园") }
+        val unstarred = offered("公园")
         undo()
         h.waitFor("the star back") { starred("公园") }
         menu(result("公司"), R.string.delete)
@@ -335,6 +343,9 @@ class ClipboardSearchUatTest {
             },
             "the favourite itself: no 删除, the only one nowhere to move" to {
                 assertEquals(list(R.string.clipboard_unfavorite, R.string.clipboard_split, R.string.edit, R.string.clipboard_save_quick_phrase, R.string.share), favorite)
+            },
+            "unstarred in its place, read out as it is now" to {
+                assertTrue(unstarred.toString(), s(R.string.clipboard_favorite) in unstarred && s(R.string.clipboard_unfavorite) !in unstarred)
             },
             "still searching" to { assertTrue(searching()) },
             "nothing typed in the field" to { assertEquals("", h.field.text.toString()) },
@@ -361,7 +372,7 @@ class ClipboardSearchUatTest {
         val (first, second) = menuItems(result("公园")) to menuItems(result("公司"))
         menu(result("公司"), R.string.clipboard_move_first)
         found("moved first", listOf("公司", "公园"))
-        val offered = AccessibilityNodeInfoCompat.wrap(result("公园").createAccessibilityNodeInfo()).actionList.mapNotNull { it.label?.toString() }
+        val offered = offered("公园")
         menu(result("公司"), R.string.clipboard_split)
         h.relayout()
         val split = !searching() && h.entry(s(R.string.clipboard_split_commit)) != null
@@ -378,7 +389,6 @@ class ClipboardSearchUatTest {
         )
     }
 
-    // the window under it goes or its result does: left up, it would act on what is no longer there
     // 公园 (a favourite too) and 公司 found, then cleaned up on 最近 by the limit as another app copies
     private fun foundThenCleanedUp() {
         prefs.set(AppPrefs.getInstance().clipboard.clipboardHistoryLimit, 2)
@@ -395,6 +405,9 @@ class ClipboardSearchUatTest {
         h.copied("今天")
         h.copied("天气")
         h.waitFor("cleaned up") { runBlocking { ClipboardManager.entries(false) }.none { it.text in results() } }
+        // the cards behind move as 最近 reads the copies: that still to come, it ran the clock past a notice of a second
+        h.waitFor("the copies listed") { h.entry("天气") != null }
+        h.idle()
         assertEquals("still shown", listOf("公园", "公司"), results())
     }
 
@@ -418,6 +431,7 @@ class ClipboardSearchUatTest {
         assertTrue("still searching", searching())
     }
 
+    // the window under it goes or its result does: left up, it would act on what is no longer there
     @Test
     @Uat("TB-379")
     fun aResultsMenuGoesWithTheLettersThePanelOrTheKeyboard() {
@@ -448,6 +462,31 @@ class ClipboardSearchUatTest {
         found("again", listOf("公园"))
         val closed = openAfter { h.tap(h.described(s(R.string.clipboard_search))) }
         assertEquals("still up after a letter, the keys hidden, the search closed", listOf(false, false, false), listOf(typed, hidden, closed))
+    }
+
+    // the last letter's results come a moment after it
+    @Test
+    @Uat("TB-80")
+    fun aResultReplacedUnderTheFingerIsNotPasted() {
+        h.start()
+        readings()
+        h.copied("公园散步")
+        h.copied("公园")
+        h.clipboard("公园")
+        openSearch()
+        type("gy")
+        found("both", listOf("公园", "公园散步"))
+        val chip = result("公园")
+        val finger = h.finger(chip, h.at(chip))
+        type("s")
+        found("narrowed under it", listOf("公园散步"))
+        h.advance(ViewConfiguration.getLongPressTimeout() + 100L)
+        assertNull("held on, no menu of the one now there", ShadowPopupMenu.getLatestPopupMenu())
+        finger.up(h.at(chip))
+        assertEquals("", h.field.text.toString())
+        assertTrue("still searching", searching())
+        h.finger(chip, h.at(chip)).up(h.at(chip))
+        assertEquals("the next tap is its own", "公园散步", h.field.text.toString())
     }
 
     @Test

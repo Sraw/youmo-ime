@@ -960,3 +960,27 @@ fn an_index_at_the_ends_of_the_range_asks_for_nothing_and_does_not_overflow() {
     assert!(t.core.candidates(i32::MAX - 1, i32::MAX).is_empty());
     assert!(!t.core.select(i32::MAX, "你"));
 }
+
+// the app's text goes in past the engine: what is typed first, else nothing of the engine's is asked for
+#[test]
+fn commit_first_puts_in_what_is_typed_with_nothing_listed_and_no_prediction_gone_from_the_list() {
+    let first = |t: &T| t.last_call() == format!("{} {} 0", im::PINYIN, event::COMMIT_FIRST);
+    let mut t = T::new();
+    t.open();
+    assert!(!t.core.commit_first(), "nothing typed, nothing listed");
+    assert!(!first(&t));
+    t.answer(on_char(snap("", "vv", &[])));
+    t.press('v');
+    assert!(t.core.commit_first());
+    assert!(first(&t));
+
+    // nothing typed: the word listed is a prediction, gone as the engine read on
+    let mut t = T::new();
+    t.open();
+    t.fake.0.lock().unwrap().all = s(&["吗"]);
+    t.answer(on_char(snap("", "", &["吗"])));
+    t.press('a');
+    t.fake.0.lock().unwrap().all = s(&["呢"]);
+    assert!(!t.core.commit_first());
+    assert!(!first(&t));
+}

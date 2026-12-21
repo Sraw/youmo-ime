@@ -47,6 +47,7 @@ import org.fcitx.fcitx5.android.pack.PackKind
 import org.fcitx.fcitx5.android.pack.PackStatus
 import org.fcitx.fcitx5.android.pack.Refusal
 import org.fcitx.fcitx5.android.ui.main.MainActivity
+import org.fcitx.fcitx5.android.ui.setup.SetupActivity
 import org.fcitx.fcitx5.android.utils.openUrl
 import org.fcitx.fcitx5.android.utils.toast
 import timber.log.Timber
@@ -68,6 +69,7 @@ object PlayTextPack {
     private const val CONFIRM_KEY = "play-text-pack-confirm"
     private const val PREFS = "play_text_pack"
     private const val PREF_VERSION = "version"
+    private const val PREF_INSTALL = "install"
     private const val PREF_FETCHED = "fetched"
     private const val PREF_REFUSALS = "refusals"
     private const val PREF_DECLINED = "declined"
@@ -100,6 +102,12 @@ object PlayTextPack {
     @Volatile
     private var front: WeakReference<ComponentActivity>? = null
 
+    // for Play's dialog, registered as each page is made: one made anew under the dialog (a rotation) hears the answer
+    private val launchers = HashMap<Activity, ActivityResultLauncher<IntentSenderRequest>>()
+
+    // an answer that came before the start was done, a process killed behind the dialog
+    private var answer: Boolean? = null
+
     // the gate's intent already counted: Play's dialog closing resumes the same activity with it
     private var gateIntent: WeakReference<Intent>? = null
 
@@ -120,7 +128,7 @@ object PlayTextPack {
         // kept across processes: only the very first download is the app's own
         val prefs = app.getSharedPreferences(PREFS, Context.MODE_PRIVATE)
         val memory = BundledPackFlow.Memory.of(
-            prefs.getInt(PREF_VERSION, 0), BuildConfig.VERSION_CODE,
+            prefs.getInt(PREF_VERSION, 0), BuildConfig.VERSION_CODE, prefs.getLong(PREF_INSTALL, 0), installedAt(),
             BundledPackFlow.Memory(
                 prefs.getBoolean(PREF_FETCHED, false), prefs.getInt(PREF_REFUSALS, 0), prefs.getBoolean(PREF_DECLINED, false), prefs.getBoolean(PREF_NO_ROOM, false),
             ),
@@ -135,9 +143,12 @@ object PlayTextPack {
         act { started(standing(), copy != null, memory) }
         main.post {
             ready.value = true
+            answer?.let(::answered)
             front?.get()?.let(::resumed)
         }
     }
+
+    private fun installedAt() = app.packageManager.getPackageInfo(app.packageName, 0).firstInstallTime
 
     private fun standing() = BundledPack.standing(PackStore.status(PackKind.TEXT), BuildConfig.PACK_TEXT_VERSION)
 
@@ -194,8 +205,8 @@ object PlayTextPack {
     private fun keepMemory() = synchronized(keeping) {
         val m = synchronized(flow) { flow.memory }
         app.getSharedPreferences(PREFS, Context.MODE_PRIVATE).edit()
-            .putInt(PREF_VERSION, BuildConfig.VERSION_CODE).putBoolean(PREF_FETCHED, m.fetched).putInt(PREF_REFUSALS, m.refusals)
-            .putBoolean(PREF_DECLINED, m.declined).putBoolean(PREF_NO_ROOM, m.noRoom).commit()
+            .putInt(PREF_VERSION, BuildConfig.VERSION_CODE).putLong(PREF_INSTALL, installedAt()).putBoolean(PREF_FETCHED, m.fetched)
+            .putInt(PREF_REFUSALS, m.refusals).putBoolean(PREF_DECLINED, m.declined).putBoolean(PREF_NO_ROOM, m.noRoom).commit()
     }
 
     private fun fetch() {
@@ -343,22 +354,20 @@ object PlayTextPack {
     }
 
     private fun confirm() {
-        val activity = front?.get() ?: return act {
-            notAsked()
-            Action.NOTHING
-        }
-        var launcher: ActivityResultLauncher<IntentSenderRequest>? = null
-        launcher = activity.activityResultRegistry.register(CONFIRM_KEY, ActivityResultContracts.StartIntentSenderForResult()) { r ->
-            launcher?.unregister()
+        val launcher = front?.get()?.let { launchers[it] }
+        if (launcher == null || !manager.showConfirmationDialog(launcher)) {
             act {
-                confirmed(r.resultCode == Activity.RESULT_OK)
+                notAsked()
                 Action.NOTHING
             }
         }
-        if (!manager.showConfirmationDialog(launcher)) {
-            launcher.unregister()
+    }
+
+    private fun answered(accepted: Boolean) {
+        answer = accepted.takeIf { !ready.value }
+        if (answer == null) {
             act {
-                notAsked()
+                confirmed(accepted)
                 Action.NOTHING
             }
         }
@@ -493,15 +502,21 @@ object PlayTextPack {
 
     private object Resumed : Application.ActivityLifecycleCallbacks {
         override fun onActivityResumed(activity: Activity) {
-            front = (activity as? ComponentActivity)?.let(::WeakReference)
-            if (ready.value) resumed(activity)
+            val page = page(activity) ?: return
+            front = WeakReference(page)
+            if (ready.value) resumed(page)
         }
 
         override fun onActivityPaused(activity: Activity) {
             if (front?.get() === activity) front = null
         }
 
-        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = Unit
+        override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) {
+            val page = page(activity) ?: return
+            launchers[page] = page.activityResultRegistry.register(CONFIRM_KEY, ActivityResultContracts.StartIntentSenderForResult()) { r ->
+                answered(r.resultCode == Activity.RESULT_OK)
+            }
+        }
 
         override fun onActivityStarted(activity: Activity) = Unit
 
@@ -509,6 +524,11 @@ object PlayTextPack {
 
         override fun onActivitySaveInstanceState(activity: Activity, outState: Bundle) = Unit
 
-        override fun onActivityDestroyed(activity: Activity) = Unit
+        override fun onActivityDestroyed(activity: Activity) {
+            launchers.remove(activity)
+        }
+
+        // the app opened, not a window of its own over another app (the microphone's permission, a clip to edit)
+        private fun page(activity: Activity) = (activity as? ComponentActivity)?.takeIf { it is MainActivity || it is SetupActivity }
     }
 }

@@ -55,8 +55,8 @@ pub struct TextProblem {
     pub dropped: bool,
 }
 
-/// Date and time variables (`$name` / `${name}`, fcitx5-chinese-addons's names and the lunar ones; `$$` a `$`), filled in alike for
-/// dynamic phrases, long-press items and swipe texts (Android's `RustTextVariables`).
+/// Date and time variables (`$name` / `${name}`, fcitx5-chinese-addons's names and the lunar ones; `$$` a `$`), filled
+/// in alike for dynamic phrases, long-press items and swipe texts (Android's `RustTextVariables`).
 pub struct TextVariables;
 
 const DIGITS: [char; 10] = ['〇', '一', '二', '三', '四', '五', '六', '七', '八', '九'];

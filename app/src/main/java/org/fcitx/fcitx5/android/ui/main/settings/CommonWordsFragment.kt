@@ -318,11 +318,13 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
             .setMessage(message)
             .setPositiveButton(android.R.string.ok) { _, _ ->
                 // merged over the list as it is now: a reread while the picker was up is not undone
-                val now = CommonWords.of(ui.entries.toList()).importing(parsed.words)
-                if (now.added + now.updated == 0) return@setPositiveButton
-                // shown whole: an add offered an undo that deleted the pre-import words too
-                ui.showAll(now.words.words)
-                dirty = true
+                requireContext().showingFileErrors("common words import") {
+                    val now = CommonWords.of(ui.entries.toList()).importing(parsed.words)
+                    if (now.added + now.updated == 0) return@setPositiveButton
+                    // shown whole: an add offered an undo that deleted the pre-import words too
+                    ui.showAll(now.words.words)
+                    dirty = true
+                }
             }
             .setNegativeButton(android.R.string.cancel, null)
             .show()
@@ -334,10 +336,12 @@ class CommonWordsFragment : Fragment(), OnItemChangedListener<CommonWords.Word> 
         lifecycleScope.launch {
             read?.join()
             if (!readable) return@launch
-            // keeps the file's unread lines: an export moved to another phone loses none
-            val words = CommonWords.merged(loaded, CommonWords.of(ui.entries.toList()), loaded)
+            val base = loaded
+            val mine = CommonWords.of(ui.entries.toList())
             ctx.showingFileErrors("common words export") {
                 withContext(Dispatchers.IO) {
+                    // keeps the file's unread lines: an export moved to another phone loses none
+                    val words = CommonWords.merged(base, mine, base)
                     val temp = File(ctx.cacheDir, "commonwords.export")
                     try {
                         CommonWordsManager.write(words, temp)

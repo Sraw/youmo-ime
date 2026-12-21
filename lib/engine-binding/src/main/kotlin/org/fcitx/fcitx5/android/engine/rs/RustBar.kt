@@ -27,7 +27,7 @@ object RustBar {
     fun heightDp(textSp: Int, reading: ReadingStyle, percent: Double): Int =
         if (TouchLibrary.loaded) height(textSp, reading == ReadingStyle.PINYIN, percent) else CandidateBarHeight.DEFAULT_DP
 
-    /** As [CandidateSpacing.paddingDp]. */
+    /** The space on each side of a candidate. */
     fun paddingDp(textSp: Int): Int = if (TouchLibrary.loaded) padding(textSp) else DEFAULT_PADDING_DP
 
     /** Where [text], [width] px wide and its label and comment [aside], is cut on a bar whose words have [room], -1 where it is shown whole. */

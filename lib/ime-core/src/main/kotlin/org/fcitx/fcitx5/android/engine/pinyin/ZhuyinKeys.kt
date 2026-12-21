@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.engine.pinyin
 
 /**
  * The zhuyin keyboards' keys: 注音九键's eleven groups ([NINE]) and 大千's one symbol per key ([DACHEN]),
- * read by [T9Segmenter] via [KeySpelling.Bopomofo]. Codes are private use from U+F880 (symbols, groups,
+ * read by the engine's `T9Segmenter`. Codes are private use from U+F880 (symbols, groups,
  * tones); learned as keys under the zhuyin kinds, so never renumber them.
  */
 object ZhuyinKeys {

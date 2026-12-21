@@ -258,9 +258,9 @@ const COMMANDS: &[Command] = &[
     },
     Command {
         name: "table-words",
-        usage: "<data dir> <text.txt or set.tsv>... [--labels <word, W|P|X>.tsv] [--tables <preset>,...] [--pauses <p>,...] [--spell <p>,...] [--own <words>,...] [--chars <n a text>] [--seed <n>] [--threads <n>] [--out <words.tsv>]",
+        usage: "<data dir> <text.txt or set.tsv>... [--labels <word, W|P|X>.tsv] [--tables <preset>,...] [--spell <p>,...] [--own <words>,...] [--chars <n a text>] [--seed <n>] [--threads <n>] [--out <words.tsv>]",
         operands: (2, usize::MAX),
-        options: "labels tables pauses spell own chars seed threads out",
+        options: "labels tables spell own chars seed threads out",
         run: table_words::command,
     },
     Command {

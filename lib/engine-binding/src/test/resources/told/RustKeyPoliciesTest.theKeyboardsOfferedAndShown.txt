@@ -58,4 +58,23 @@
 [[FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL], false, false, [CustomChoice(id=c, name=名 c, family=letters, basedOn=null, groups=[], drawn=true, tableExtras=true, stamp=1, pads=[])], true, ZHUYIN_NINE, ZHUYIN_NINE, null, null, [], [], [], [], [CustomChoice(id=c, name=名 c, family=letters, basedOn=null, groups=[], drawn=true, tableExtras=true, stamp=1, pads=[])], [], TypedWith(layout=ZHUYIN_NINE, scheme=null, groups=null), Shown(layout=ZHUYIN_NINE, custom=null), ZHUYIN_NINE, false]
 [[FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL], true, true, [CustomChoice(id=a, name=名 a, family=nine, basedOn=qwerty, groups=[qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m], drawn=true, tableExtras=false, stamp=0, pads=[full]), CustomChoice(id=c, name=名 c, family=grouped, basedOn=k18, groups=[], drawn=true, tableExtras=false, stamp=0, pads=[])], true, ZHUYIN_FULL, NINE_KEYS, null, null, [table FULL], [table FULL], [table FULL], [table], [], [engine-pinyin], TypedWith(layout=ZHUYIN_FULL, scheme=null, groups=null), Shown(layout=ZHUYIN_FULL, custom=null), ZHUYIN_FULL, false]
 [[FULL, KEYS18, KEYS14, NINE_KEYS, ZHUYIN_NINE, ZHUYIN_FULL], false, true, [CustomChoice(id=a, name=名 a, family=letters, basedOn=k14, groups=[qw, er], drawn=true, tableExtras=true, stamp=2, pads=[full]), CustomChoice(id=b, name=名 b, family=letters, basedOn=k18, groups=[qw, er, ty, ui, op, as, df, gh, jk, l, zx, cv, bn, m], drawn=true, tableExtras=false, stamp=2, pads=[full]), CustomChoice(id=c, name=名 c, family=grouped, basedOn=k18, groups=[qw, er], drawn=true, tableExtras=true, stamp=2, pads=[])], true, CUSTOM, FULL, null, null, [engine-shuangpin FULL, keyboard-us FULL], [engine-shuangpin KEYS14, keyboard-us FULL], [], [engine-shuangpin, keyboard-us], [CustomChoice(id=a, name=名 a, family=letters, basedOn=k14, groups=[qw, er], drawn=true, tableExtras=true, stamp=2, pads=[full])], [engine-pinyin, engine-shuangpin, keyboard-us, table], TypedWith(layout=TEXT, scheme=null, groups=null), Shown(layout=TEXT, custom=null), TEXT, false]
-3940 more, 37933caa31ca5e5c837f1f555016e818205f95b1f153aadcdda32c713f0b538a
+61-260 fd55f8163ae8e1ff
+261-460 665f6e138f0e5e10
+461-660 faf8dff689c61615
+661-860 275490c84448ac01
+861-1060 94d705fb04a6a3d8
+1061-1260 552e898df0d899ca
+1261-1460 fffad6eb5787f965
+1461-1660 1be9b5777e086002
+1661-1860 59bb2019656d5e8b
+1861-2060 1bbfef1311663e1c
+2061-2260 00e813d0538171ef
+2261-2460 a9f40da8dc473f59
+2461-2660 5962d9b66191b851
+2661-2860 b5d13af2f7bd6ca1
+2861-3060 369babdc806608ac
+3061-3260 cd170c02d883c89a
+3261-3460 9d3048c7f0d5f94c
+3461-3660 ad3964a7351aba60
+3661-3860 52246a6c2b5cf902
+3861-4000 f7556a2689bb8b42

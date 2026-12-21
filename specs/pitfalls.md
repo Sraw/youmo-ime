@@ -347,8 +347,8 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
 - A class that reads `AppPrefs` in its initialiser fails in a JVM test until
   `AppPrefs.init(...)` is called; the message says so.
 - `isReturnDefaultValues = false`: reaching an android.jar stub throws. Use Robolectric for that test.
-- `FakeHostApi` simulates no input; a test that needs the engine to type belongs in ime-core
-  against `Engines` / a `Session`, or in the instrumented tests.
+- `FakeHostApi` simulates no input; a test that needs the engine to type belongs in `lib/engine-rs`
+  against `Engines` / a `Session`, in `lib/ime-eval`'s uatTest, or in the instrumented tests.
 - What a Rust binding hands back is a new object each call (a pack's status, a map of readings): never tell "the same"
   by `===` (nor `==` on a class without `equals`, `PackStatus` and `PackManifest` among them) between two reads.
   0.7.2's voice hung at the first talk on one (`VoiceEngine.onePack`; `PackManifest.sameAs` now), and the clipboard's

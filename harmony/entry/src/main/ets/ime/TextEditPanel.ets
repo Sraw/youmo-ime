@@ -107,9 +107,13 @@ export struct TextEditPanel {
   }
 
   private stop(): void {
+    if (this.held === -1) {
+      return;
+    }
     clearTimeout(this.held);
     clearInterval(this.held);
     this.held = -1;
+    Typing.touched(false);
   }
 
   @Builder
@@ -130,6 +134,8 @@ export struct TextEditPanel {
         }
         if (e.type === TouchType.Down) {
           this.stop();
+          // a held ⌫ looks for a sum once, as it lifts
+          Typing.touched(true);
           act(key);
           this.held = setTimeout(() => {
             this.held = setInterval(() => act(key), REPEAT_MS);

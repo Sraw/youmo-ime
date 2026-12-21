@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `learn.log`'s records as bytes (`LearnRecords`): the same types, fields and order as the Kotlin engine's, so
-//! either reads and writes the other's log. See the Kotlin object for the format's rules (types never reused,
-//! fields appended only at a type's end, records this build does not read kept as they are).
+//! `learn.log`'s records as bytes. Older and later builds read the same log and its backups, so a type's id is never
+//! used for another, a field is added only at a type's end, and a record this build does not read is kept as it is.
+//! Events are from 1, a snapshot's rows from 32; 0 (`EMPTIED`) and 70–79 (`learn_backup`, `ORIGIN`) are taken elsewhere.
 
 use super::DayCounts;
 use super::record::{Before, Code, First, LearnRecord, Mine, Pending, Row, Take, Word, Words};

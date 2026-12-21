@@ -150,9 +150,9 @@ pub struct LearnState {
     pub word_uses: HashMap<Text, HashMap<Text, DayCounts>>,
     /// Words of characters 笔画 typed one at a time, for its 分词 alone.
     pub runs: HashMap<Text, DayCounts>,
-    // the commits of the last day each of [runs] was typed by, for their undo, and the last each text was put in whole
-    // by: these order the texts of one day, the last of the two kept in their rows
-    run_by: HashMap<Text, Vec<i64>>,
+    // the commits of the last day each of [runs] was typed by with the day each was counted on, for their undo, and the
+    // last each text was put in whole by: these order the texts of one day, the last of the two kept in their rows
+    run_by: HashMap<Text, Vec<(i64, i32)>>,
     put_in: HashMap<Text, i64>,
     // the texts put in whole, typed in a run or become the user's, with the version each was at; all from the second
     put_in_at: VecDeque<(i64, Text)>,
@@ -174,7 +174,7 @@ pub struct LearnState {
     /// In save order, which a table offers them in under one code.
     pub table_words: LinkedMap<TableWordKey, i32>,
     pub no_predict: HashSet<(Text, Text)>,
-    /// Words the user deleted: what is learned unpicked never brings them back.
+    /// Words the user deleted and has not imported since: what is learned unpicked never brings them back.
     pub buried: HashSet<Text>,
     pub dates: HashMap<i32, i32>,
     pub imports: ImportedWords,
@@ -385,6 +385,10 @@ impl LearnState {
             }
             ImportBatch { .. } | Imported { .. } | ImportUndo { .. } => {
                 let changed = self.imports.apply(record);
+                // wanted again: its batch undone later is no deletion of it
+                if changed && let Imported { text, .. } = record {
+                    self.buried.remove(text);
+                }
                 self.note_imports(changed);
             }
             _ => self.row(record),
@@ -834,16 +838,16 @@ impl LearnState {
 
     fn run_typed(&mut self, word: &[u16], day: i32, seq: i64) {
         self.runs.entry(word.to_vec()).or_default().add(day, 1);
-        self.run_by.entry(word.to_vec()).or_default().push(seq);
+        self.run_by.entry(word.to_vec()).or_default().push((seq, day));
         self.note_put_in(word);
     }
 
     // the words commit [seq] ended go with it
-    fn run_undone(&mut self, seq: i64, day: i32) {
+    fn run_undone(&mut self, seq: i64) {
         let LearnState { runs, run_by, .. } = self;
         run_by.retain(|text, by| {
-            while let Some(i) = by.iter().position(|&s| s == seq) {
-                by.remove(i);
+            while let Some(i) = by.iter().position(|&(s, _)| s == seq) {
+                let (_, day) = by.remove(i);
                 if let Some(uses) = runs.get_mut(text) {
                     uses.add(day, -1);
                     if uses.is_empty() {
@@ -863,7 +867,7 @@ impl LearnState {
 
     /// The commit [text] was last put in whole or typed in a run by, 0 not known: orders those of one day.
     pub fn last_put_in(&self, text: &[u16]) -> i64 {
-        let run = self.run_by.get(text).and_then(|by| by.last());
+        let run = self.run_by.get(text).and_then(|by| by.last()).map(|(seq, _)| seq);
         run.max(self.put_in.get(text)).copied().unwrap_or(0)
     }
 
@@ -871,7 +875,7 @@ impl LearnState {
         self.changes.recount = true;
         match undone {
             LearnRecord::Commit(c) => {
-                self.run_undone(undone_seq, c.day);
+                self.run_undone(undone_seq);
                 self.uncount(c)
             }
             LearnRecord::EnCommit(c) => {
@@ -1510,6 +1514,14 @@ mod tests {
         assert_eq!(uses(&again, "甜王"), 2);
         again.sweep_to(WINDOW + 1);
         assert!(again.runs.is_empty());
+
+        // its commit of the day before, as about midnight
+        let mut s = LearnState::new();
+        let seq = s.next_seq;
+        s.apply(&table_pick(seq, 1, "王", false));
+        s.apply(&LearnRecord::RunTyped { seq, minute: 1, day: 2, words: vec![u16s("甜王")] });
+        s.apply(&undo(seq));
+        assert!(s.runs.is_empty());
     }
 
     #[test]
@@ -1684,5 +1696,30 @@ mod tests {
         let mut buried: Vec<Text> = again.buried.into_iter().collect();
         buried.sort();
         assert_eq!(buried, vec![u16s("读取")]);
+    }
+
+    // a snapshot with both is an older build's, read as it was
+    #[test]
+    fn a_word_deleted_then_imported_is_buried_no_more_its_batch_undone_or_not() {
+        let text = || u16s("读取");
+        let forget = || LearnRecord::Forget { minute: 1, day: 1, text: text(), older: false, buries: true };
+        let batch = || LearnRecord::ImportBatch { id: 1, file: u16s("a"), local_day: 1, count: 1 };
+        let import = |id| LearnRecord::Imported { batch: id, order: 0, text: text(), reading: u16s("du qu") };
+        let row = || LearnRecord::ImportedRow { batch: 1, order: 0, text: text(), reading: u16s("du qu") };
+        let undo = || LearnRecord::ImportUndo { batch: 1 };
+        let rows = [
+            ("imported after", vec![forget(), batch(), import(1)], false),
+            ("that batch undone", vec![forget(), batch(), import(1), undo()], false),
+            ("imported before", vec![batch(), import(1), forget()], true),
+            ("deleted again", vec![forget(), batch(), import(1), forget()], true),
+            ("a batch not there", vec![forget(), import(2)], true),
+            ("a snapshot's", vec![LearnRecord::BuriedRow { text: text() }, batch(), row()], true),
+        ];
+        let told = rows.each_ref().map(|(why, records, _)| {
+            let mut s = LearnState::new();
+            records.iter().for_each(|r| drop(s.apply(r)));
+            (*why, s.buried.contains(&text()))
+        });
+        assert_eq!(told, rows.each_ref().map(|r| (r.0, r.2)));
     }
 }

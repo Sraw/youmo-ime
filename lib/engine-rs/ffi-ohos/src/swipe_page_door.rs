@@ -196,11 +196,6 @@ impl SwipePageDoor {
     }
 
     #[napi(catch_unwind)]
-    pub fn scroll_commands(&self) -> Vec<String> {
-        SwipeDoor::scroll_commands()
-    }
-
-    #[napi(catch_unwind)]
     pub fn swipe_commands(&self, stored: Option<String>) -> Vec<String> {
         SwipeDoor::swipe_commands(stored.as_deref())
     }
@@ -289,10 +284,4 @@ pub fn swipe_variables_now(text: String, clock: f64, item: bool) -> SwipeVariabl
 #[napi(catch_unwind)]
 pub fn mark_places(on: Vec<bool>, positions: Vec<String>) -> Vec<crate::swipe_page::MarkPlace> {
     crate::swipe_page::mark_places(&on, &positions)
-}
-
-/// Whether a key's swipe is set to a stroke (`key_swipes` as stored): the settings' swipe_strokes fact.
-#[napi(catch_unwind)]
-pub fn swipe_strokes(swipes: String) -> bool {
-    youmo_board::swipe_slots::SwipeSlots::parse(&swipes).strokes()
 }

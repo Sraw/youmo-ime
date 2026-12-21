@@ -15,28 +15,26 @@ class PageCleaner(sketchBits: Int = NewWords.SKETCH_BITS, private val minRepeats
 
     /** [text] with the lines that stay, or null for a page that does not. */
     fun clean(text: String): String? {
-        val kept = StringBuilder()
+        val own = ArrayList<String>()
         lines(text) { line ->
             val prose = line.any { it in END } || line.count(TextChars::isHan) >= MIN_LINE_HAN
-            if (prose && seen.count(hash(line)) < minRepeats && OBSCENE.none { line.occurrences(it) > 0 }) {
-                if (kept.isNotEmpty()) kept.append('\n')
-                kept.append(line)
-            }
+            if (prose && seen.count(hash(line)) < minRepeats) own.add(line)
         }
-        // a String's indexOf is the JVM's own search, a StringBuilder's a generic loop
-        val page = kept.toString()
+        // judged with its obscene lines, the strongest word of what it is, and then without them
+        val said = own.joinToString("\n")
+        // lower-cased once (av and AV are one): an indexOf that ignores case is a generic loop
+        val lower = said.lowercase()
+        val saidHan = said.count(TextChars::isHan)
+        if (spam(lower) * PER_MILLE > saidHan * MAX_SPAM || vices.any { it.sold(lower, saidHan) }) return null
+        val page = own.filter { line -> OBSCENE.none { line.occurrences(it) > 0 } }.joinToString("\n")
         var han = 0
         val chars = BitSet()
         for (c in page) {
             if (TextChars.isHan(c)) han++
             chars.set(c.code)
         }
-        // lower-cased once (av and AV are one): an indexOf that ignores case is a generic loop
-        val lower = page.lowercase()
         return when {
             han < MIN_PAGE_HAN -> null
-            spam(lower) * PER_MILLE > han * MAX_SPAM -> null
-            vices.any { it.sold(lower, han) } -> null
             chars.cardinality() * MIN_VARIETY < minOf(han, VARIETY_HAN) -> null
             else -> page
         }
@@ -148,7 +146,7 @@ class PageCleaner(sketchBits: Int = NewWords.SKETCH_BITS, private val minRepeats
         private const val COUNTED = "日℃度个岁家年名中路号0123456789"
         private val INSIDE = mapOf(
             "操逼" to Inside("曹体情", "近迫真"), "草逼" to Inside("", "近真"), "小穴" to Inside("", "位道"),
-            "鸡八" to Inside("", "只块宝个斤两元千百十万种月"), "乳交" to Inside("牛羊母豆", "易换叉"), "巨乳" to Inside("", "症"),
+            "鸡八" to Inside("", "只块宝个斤两元千百十万种月"), "乳交" to Inside("牛羊母豆水", "易换叉融"), "鸡吧" to Inside("吃买炸烤只", ""), "巨乳" to Inside("", "症"),
             "潮吹" to Inside("海浪热寒", "来拂过响"), "乐竞" to Inside("音娱快", "赛争技猜相"), "乐鱼" to Inside("快音娱可欢", ""),
             "北京28" to Inside("", COUNTED), "加拿大28" to Inside("", COUNTED), "华体会" to Inside("中清才年精", ""),
             "米兰体育" to Inside("", "场馆"), "皇冠体育" to Inside("", "场馆"), "开云官方" to Inside("", "宣"),

@@ -331,3 +331,6 @@ def hw58(d):
 
 
 case("HW-60", platforms="harmony", needs="manual:真机上看手写一个线程跟不跟手")(lambda d: None)
+case("HW-62", needs="jvm:KeyHandwritingRestartUatTest.theFieldRestartedTheCharacterHalfWrittenStaysAndInAnotherFieldItGoes、"
+     "KeyHandwritingRestartUatTest.theFieldRestartedThePieceWrittenIsTakenBackBeforeTheFocusOutAndGivenAgainAfter、"
+     "HostCasesUatTest.theFieldRestartedTheCharacterHalfWrittenGoesInOnce")(lambda d: None)

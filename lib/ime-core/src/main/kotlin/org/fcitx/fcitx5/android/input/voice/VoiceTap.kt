@@ -6,9 +6,10 @@ package org.fcitx.fcitx5.android.input.voice
 
 /**
  * Tap to talk: listens with no finger held, a mask over the keys, till a tap ends it: what shows is typed at once, with
- * nothing more recorded or recognized, unless the models' load held some of it up: that is recognized first. Stopped otherwise (quiet a minute, a call ringing) the microphone stays on for the
- * tail, then what is left is typed once recognized; a press meanwhile ends the tail. Hidden: stopped, the rest typed
- * straight into the field. Another field: what was heard so far typed at once (its connection is about to go).
+ * nothing more recorded or recognized, unless the models' load held some of it up: that is recognized first. Stopped
+ * otherwise (quiet a minute, a call ringing) the microphone stays on for the tail, then what is left is typed once
+ * recognized; a press meanwhile ends the tail. Hidden: stopped, the rest typed straight into the field. Another field:
+ * what was heard so far typed at once (its connection is about to go).
  */
 class VoiceTap {
 

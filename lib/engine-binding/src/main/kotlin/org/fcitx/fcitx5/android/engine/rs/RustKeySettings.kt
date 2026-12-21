@@ -17,10 +17,10 @@ object RustKeySettings {
     /** False: nothing can be moved at this start, so nothing is to be stored over what waits. */
     val loaded: Boolean get() = TouchLibrary.loaded
 
-    /** [text] as [KeyListsMigration.upgrade] leaves what it migrated; what could not be kept, a line each. */
+    /** [text] as stored now; [lost]: what could not be kept, a line each. */
     class Lists(val text: String, val lost: List<String>)
 
-    /** [KeyListsMigration.migrate], then [KeyListsMigration.upgrade] by the user's [nineLetters]. */
+    /** 0.5's long presses and 九键 symbols as 按键长按's lists, 九键's digits by the user's [nineLetters]: the board's `key_lists_migration`. */
     fun lists(popupOverrides: String?, t9Symbols: String?, nineLetters: Map<Char, String>): Lists? = KeyPolicyDoor.ask(LISTS) {
         text(popupOverrides.orEmpty()).text(t9Symbols.orEmpty()).pairs(nineLetters.mapKeys { "${it.key}" })
     }?.run { Lists(text()!!, all { text()!! }) }

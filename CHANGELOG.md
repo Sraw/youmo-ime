@@ -28,13 +28,21 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 联想干净多了：自带的模型里去掉了大部分色情、赌博网页带进来的搭配，常见的词、「姑姑的」这类说法后面很少再跟出脏词。词库补进五笔、自然码、二笔码表的词，词库里清掉了，码表里也一起去掉；码表自己带的词不动。你自己打过的不受影响。
 - 乱序17 有了音节条：编码右边列出这两个键能读成的音节，点一个就定下来；鸿蒙、iPhone 的 14 键、18 键也有了。
 - 从键盘上打开 App 的页面（**⋯** 面板的 **主题**、**输入法设置**、**按键** 等）没打开时，键盘上方说一声、告诉你怎么办：多半是被手机系统拦下了，可以从桌面的图标打开，小米、OPPO、vivo 也可以允许「后台弹出界面」；手机锁着时提示解锁后再打开。以前点了什么都不出现。鸿蒙上系统拒绝打开时也会提示。见[常见问题](docs/faq.md#遇到问题)。
+- iPhone：装好、加上键盘就能打字。文字包在 App 里，不用自己导入（更新的照样能导入）；不开 **允许完全访问** 也能打字，你加的、固定的、屏蔽的词和导入的辅助码码表照样管用，只是不学新词、用不了剪贴板、没有振动和按键音，键盘上改的设置不保存，用到时写明为什么、在哪里打开，什么时候打开都马上生效。App 有了图标。
+- iPhone 的 App：首页最上面是「开始使用」三步：添加键盘（按钮直接打开系统设置）、允许完全访问（可选，写明开了多什么）、试打字；做完收成一行。最下面多了 **关于**：版本、使用说明、隐私政策、开源软件许可、反馈问题。**外观** 页重新排过；**编码行** 只留 iPhone 上有区别的 **矮一点**、**高一点**；每种输入法的设置页最下面能进 **通用输入设置**。
+- iPhone：要数字和标点的框先出数字键盘，点返回换到字母。长按候选的菜单是一张浮起来的卡片，小屏上也看得全。
 
 ### 修复
 
 - 从备份恢复后，导入的词库有时在键盘里不生效：安卓上偶尔出现，鸿蒙上要打开一次 **基础词库** 页才生效；备份里还没转换的 `.txt` 词库也一样。现在恢复完就能用。
 - iPhone：打字时候选栏右边的 ⌄ 和没打字时的 **隐藏键盘** 在有些屏幕宽度上错开 1–2 点，现在在同一个位置。
 - 鸿蒙：九键左列（数字键盘左列、宽屏侧区的符号列也是）滑过以后，点最上面一项上方的空隙，选中的是滚出去、看不见的那一项；现在选看得见的、挨着的那一项，下边的空隙也一样。剪贴板的卡片滚到半截时一直画到标题行下沿，不再有一条看着空、点了却会粘贴的边。
+- 鸿蒙：App 没在运行时从键盘打开它的页（**主题**、**设置**、**编辑这一列…** 等），首页会盖在那一页上面，要按返回才看到；现在直接就是那一页。
+- 鸿蒙：打完算式再按 ⌫，剩下的已经不是算式（比如 2+）时，栏上还留着刚才的结果；现在跟着收起。
+- 鸿蒙：**按键字符和快捷键** 的对话框里，命令旁边的 **换** 伸出了卡片边框；现在在框里。
 - 剪贴板搜索出来的条目能长按了：和列表里一样的菜单（收藏、切词、编辑、存为快速输入、分享、删除；已经收藏的是取消收藏），做完还在搜索里，结果跟着更新，也能撤销。以前长按什么都不出现。安卓、鸿蒙、iPhone 都一样（iPhone 的键盘里没有分享，编辑和存为快速输入只提示到 App 里做，搜索还开着）。
+- 有些应用每打一个字就重新开始一次输入，这时手指还按着的键会丢字，两个拇指打得快时也会；现在照常打出来。在键上手写，写到一半的字也不再丢掉已写的笔画，也不会先把认了一半的字打出来。安卓。
+- iPhone：双拼九键、英文九键左边那一列是空的，现在和拼音九键一样有标点，打双拼时列出音节；邮箱、网址框里栏上的后缀在边上会发虚；小屏手机上 **⋯** 面板的 **关闭** 在屏幕外面、点不到；剪贴板、文本编辑、快速输入打开时，旁白还会读到下面的字母键；**工具栏按钮** 页开着时在键盘上固定的按钮，回到这一页再改别的就被改回去；在 App 里打字时从系统键盘换到幽默输入法，输入框会被挡住。
 
 ### Main changes
 
@@ -54,13 +62,19 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Cleaner next-word predictions: most of the word pairs and phrases that porn and gambling pages brought into the built-in model are gone, so everyday words are seldom followed by obscene ones any more. Words the dictionary had added to the Wubi, Ziranma and Erbi tables and no longer has go from them too; the tables' own words stay. What you have typed yourself stays.
 - 乱序17 has a syllable bar: beside the code are the syllables the two keys can be read as, and a tap settles on one; the 14- and 18-key layouts on HarmonyOS and iPhone have it too.
 - When a page of the app does not open from the keyboard (**主题**, **输入法设置**, **按键** and others of the **⋯** panel), a line above the keyboard says so and what to do: most likely the phone's system blocked it, and the app's icon opens it; on Xiaomi, OPPO and vivo you can also allow 「后台弹出界面」. With the phone locked it says to unlock first. Before, the tap did nothing. HarmonyOS says it too when the system refuses. See the [FAQ](docs/faq.md#遇到问题).
+- iPhone: the keyboard types as soon as it is added. The text pack comes inside the app, with no import (a newer one can still be imported), and typing no longer needs **Allow Full Access**: without it the words you added, pinned and blocked and an imported aux code table still apply, but the keyboard learns no new words, has no clipboard, vibration or key sounds and does not keep settings changed on it, and says why and where to turn it on; turned on later, it takes effect at once. The app has an icon.
+- The iPhone app: its first page opens with three steps (add the keyboard, with a button to the system's settings; Full Access, optional, and what it gives; try typing), folded into a line once done. A new **关于** page at the bottom has the version, the help, the privacy policy, the licences and where to report a problem. The **外观** page is laid out anew; **编码行** offers only the two heights that differ on iPhone; every input method's page ends with a link to the settings they share.
+- iPhone: a field for numbers and punctuation opens on the number pad, the letters a key away. A held candidate's menu is a floating card, whole on small screens too.
 
 ### Fixes
 
 - Dictionaries you imported did not always work in the keyboard after restoring a backup: now and then on Android, and on HarmonyOS until the base dictionaries page was opened; `.txt` ones not yet converted neither. They work right after the restore now.
 - iPhone: on some screen widths the ⌄ at the right of the candidates stood 1–2 points off **Hide keyboard**, whose place it takes while you type; they are in the same place now.
 - HarmonyOS: once the nine keys' left column (or the number pad's, or a wide screen's symbol column) had been scrolled, a tap in the gap above its top item picked the one scrolled out of sight; it picks the visible one beside the gap now, at the bottom too. Clipboard cards scrolled half out are drawn up to the header, without the strip that looked empty and still pasted.
+- HarmonyOS: a page of the app opened from the keyboard (**主题**, **设置**, **编辑这一列…** and others) while the app was not running came up under the home page, seen only after Back; now it is the page shown.
 - What a clipboard search finds can be long-pressed: the same menu as in the list (favorite, split, edit, save as quick phrase, share, delete; remove from favorites for one that is there already). The search stays open, its results follow, and undo works. A long press did nothing before. The same on Android, HarmonyOS and iPhone (where the keyboard cannot share, and edit and save as quick phrase only point to the app, the search staying open).
+- Some apps start the input anew after every letter: a key still held at that moment, or one of two fast thumbs, lost its letter; it is typed now. A character half written on the keys keeps its strokes too (Android).
+- iPhone: the left column of the nine-key Shuangpin and English keyboards was empty; it has punctuation as the nine-key Pinyin's, and the syllables while Shuangpin is typed. The suffixes on the bar in email and URL fields blurred at its ends. On small phones the **⋯** panel's **关闭** was off the screen. With the clipboard, text editing or quick input open, VoiceOver still read the letter keys beneath. A button pinned on the keyboard while the **工具栏按钮** page was open went back once something else was changed on the page. Changing from the system's keyboard to this one while typing in the app hid the field behind it.
 
 ---
 

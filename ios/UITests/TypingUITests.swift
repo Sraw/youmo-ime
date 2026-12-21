@@ -15,9 +15,10 @@ final class TypingUITests: XCTestCase {
 
     private var env: [String: String] { ProcessInfo.processInfo.environment }
 
-    func start(_ args: [String]) {
+    /// [setUp]: 开始使用 folded, whatever the app kept.
+    func start(_ args: [String], setUp: Bool = true) {
         app = XCUIApplication()
-        app.launchArguments = args
+        app.launchArguments = args + (setUp ? ["-setup_tried", "YES"] : [])
         app.launch()
     }
 
@@ -56,7 +57,8 @@ final class TypingUITests: XCTestCase {
     func show(_ wanted: XCUIElement) {
         XCTAssertTrue(field.waitForExistence(timeout: 10))
         field.tap()
-        for _ in 0..<4 where !wanted.waitForExistence(timeout: 3) {
+        for _ in 0..<4 {
+            if wanted.waitForExistence(timeout: 3) { break }
             // the globe's label is the system language's
             let globe = ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }
             // no keys at all: the tap only stopped the page still scrolling from a swipe
@@ -76,7 +78,8 @@ final class TypingUITests: XCTestCase {
 
     func ensurePack(_ more: [String] = []) {
         XCTAssertTrue(app.staticTexts["packStatus"].waitForExistence(timeout: 10))
-        if !packStatus.hasPrefix("已导入") { importPack(more) }
+        // 自带: a build with TEXT_PACK
+        if !["已导入", "自带"].contains(where: packStatus.hasPrefix) { importPack(more) }
     }
 
     /// Through the document picker (Files' 我的 iPhone, where sim-test.sh put it), or `-importPack` with PACK_PATH.
@@ -824,12 +827,110 @@ final class TypingUITests: XCTestCase {
         }
     }
 
+    /// 开始使用: nothing ticked by the system's keyboard typing, the first and third steps as ours comes up, nothing
+    /// moving; folded at the app's next opening, what Full Access gives still there; the system's settings opened from it.
+    // @Uat("SET-32")
+    func testSetupSteps() {
+        func step1() -> XCUIElement { app.descendants(matching: .any)["setup-step-1"].firstMatch }
+        func step3() -> XCUIElement { app.descendants(matching: .any)["setup-step-3"].firstMatch }
+        start([])
+        ensurePack()
+        // the system's keyboard the last used: the one that comes up next
+        show(app.buttons["key-lang"])
+        systemKeyboard()
+        app.terminate()
+
+        start(["-newUser", "YES"], setUp: false)
+        XCTAssertTrue(app.buttons["setup-settings"].waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertEqual(step1().label, "第 1 步，添加键盘")
+        step("setup-0-new-dark")
+        step("setup-0-new-light")
+        // a small screen has it below, not made yet
+        reveal(field)
+        field.tap()
+        let a = app.keyboards.keys.matching(NSPredicate(format: "label ==[c] 'a'")).firstMatch
+        XCTAssertTrue(a.waitForExistence(timeout: 5), "not the system's keyboard:\n\(app.debugDescription)")
+        a.tap()
+        XCTAssertEqual(fieldText().lowercased(), "a")
+        sleep(1)
+        XCTAssertEqual(step3().label, "第 3 步，试打字")
+        step("setup-1-system-keyboard")
+        let before = step3().frame
+        show(app.buttons["key-lang"])
+        waitFor(step3(), "label == '第 3 步，试打字，已完成'")
+        XCTAssertEqual(step3().frame.height, before.height, accuracy: 0.5)
+        fieldInSight("ours, taller than the system's")
+        step("setup-2-done-dark")
+        step("setup-2-done-light")
+        app.terminate()
+
+        // what the app itself kept
+        start([], setUp: false)
+        let done = app.descendants(matching: .any)["setup-done"].firstMatch
+        XCTAssertTrue(done.waitForExistence(timeout: 10), app.debugDescription)
+        XCTAssertFalse(step3().exists)
+        open("setup-done")
+        XCTAssertTrue(step1().waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertEqual(step1().label, "第 1 步，添加键盘，已完成")
+        XCTAssertTrue(app.staticTexts["fullAccessWhy"].waitForExistence(timeout: 5))
+        open("setup-settings")
+        let settings = XCUIApplication(bundleIdentifier: "com.apple.Preferences")
+        XCTAssertTrue(settings.wait(for: .runningForeground, timeout: 10))
+        settings.terminate()
+    }
+
+    /// From ours, which is up.
+    private func systemKeyboard() {
+        let globe = ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }
+        XCTAssertNotNil(globe, app.debugDescription)
+        globe?.tap()
+        XCTAssertTrue(app.keyboards.keys.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+    }
+
+    /// A sheet's last field too stays above our keyboard, taller than the system's it was focused with.
+    // @Uat("SET-36")
+    func testLowFieldStaysInSight() {
+        start([])
+        ensurePack()
+        show(app.buttons["key-lang"])
+        systemKeyboard()
+        open("settings-words")
+        open("quickPhrases")
+        app.buttons["quickAdd"].tap()
+        let note = app.textFields["quickNote"]
+        XCTAssertTrue(note.waitForExistence(timeout: 5), app.debugDescription)
+        // two lines more put it where only the taller one reaches
+        let content = app.descendants(matching: .any)["quickContent"].firstMatch
+        content.tap()
+        content.typeText("1\n2\n3\n4\n5")
+        reveal(note)
+        note.tap()
+        XCTAssertTrue(app.keyboards.keys.firstMatch.waitForExistence(timeout: 5), app.debugDescription)
+        sleep(1)
+        step("low-field-0-system")
+        ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }?.tap()
+        XCTAssertTrue(app.buttons["key-lang"].waitForExistence(timeout: 5), app.debugDescription)
+        fieldInSight("a sheet's", note)
+        step("low-field-1-ours")
+    }
+
+    /// The field typed in whole above the keyboard, once the page has scrolled.
+    func fieldInSight(_ note: String, _ typed: XCUIElement? = nil) {
+        let typed = typed ?? field, top = app.buttons["bar-menu"].exists ? app.buttons["bar-menu"] : app.buttons["cand-0"]
+        let above = XCTNSPredicateExpectation(predicate: NSPredicate { _, _ in typed.frame.maxY <= top.frame.minY }, object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [above], timeout: 5), .completed, "\(note): the field \(typed.frame), the keyboard from \(top.frame)")
+        XCTAssertTrue(typed.isHittable, note)
+    }
+
     /// The licences page: each kind of credit on it, a licence's text in the app.
     func testLicenses() {
         start([])
-        let link = app.buttons["licenses"]
-        for _ in 0..<5 where !link.isHittable { app.swipeUp() }
-        link.tap()
+        open("about")
+        XCTAssertTrue(app.staticTexts["about-version"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["about-version"].label.hasPrefix("版本 0."), app.staticTexts["about-version"].label)
+        for id in ["about-help", "privacyPolicy", "about-feedback"] { XCTAssertTrue(app.descendants(matching: .any)[id].firstMatch.exists, id) }
+        step("licenses-0-about")
+        open("licenses")
         XCTAssertTrue(app.staticTexts["拼音词典和语言模型：libime"].waitForExistence(timeout: 5))
         step("licenses-1-light")
         step("licenses-2-dark")
@@ -1018,14 +1119,20 @@ final class TypingUITests: XCTestCase {
         step("15-host-ended")
     }
 
-    /// Without 完全访问 (sim-test.sh takes it away), pack or not: the keyboard is the gate saying so, no keys.
+    /// Without 完全访问 (sim-test.sh takes it away): it types, and says what it does not do.
     func testNoFullAccess() {
-        start(["-focusField"])
-        show(app.staticTexts["gateTitle"])
-        XCTAssertEqual(gateTitle, "需要「允许完全访问」才能打字")
-        XCTAssertTrue(app.staticTexts["gateHint"].label.contains("允许完全访问"))
-        XCTAssertFalse(app.buttons["key-n"].exists)
+        // the pack first: over the gate the notice would be said already; and the keys whatever the last test left
+        start([])
+        ensurePack()
+        start(["-focusField", "-pinyinKeyboard", "Full", "-inputMethods", "engine-pinyin,keyboard-us", "-engineOptions", ""])
+        show(app.buttons["key-n"])
+        XCTAssertTrue(app.staticTexts["notice"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(app.staticTexts["notice"].label.contains("允许完全访问"))
         step("13-no-full-access")
+        type("nihao")
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(fieldText().hasSuffix("你好"), fieldText())
     }
 
     // MARK: the input methods
@@ -1070,6 +1177,27 @@ final class TypingUITests: XCTestCase {
         XCTAssertNotEqual(full[1], "olderwords12", "corrected")
         XCTAssertTrue(full.allSatisfy { $0.hasPrefix("olderwor") }, "\(full)")
         print("full web field: \(full)")
+    }
+
+    /// A web page's number field, the keyboard coming up for it: the number board first, the letters a key away. (Tapped
+    /// with the keyboard up on another field, it is told nothing of the new one's kind.)
+    // @Uat("KB-472")
+    func testWebNumberField() {
+        start(["-inputMethods", "engine-pinyin,keyboard-us", "-webField", "page <input type=number>"])
+        ensurePack(["-webField", "page <input type=number>"])
+        let web = app.webViews.textFields.firstMatch
+        XCTAssertTrue(web.waitForExistence(timeout: 10))
+        reveal(web)
+        web.tap()
+        for _ in 0..<4 where !app.buttons["key-space"].waitForExistence(timeout: 5) {
+            ["Next keyboard", "下一个键盘"].map { app.buttons[$0] }.first { $0.exists }?.tap()
+        }
+        XCTAssertTrue(app.buttons["key-5"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-5"].tap()
+        step("43-web-number")
+        XCTAssertEqual(web.value as? String, "5")
+        app.buttons["key-back"].tap()
+        XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5))
     }
 
     /// A chat page whose script clears its field after a word, telling the keyboard nothing: the next word as typed,

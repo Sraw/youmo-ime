@@ -123,6 +123,23 @@ class ScrollColumnMenuTest {
 
     private val nine get() = ScrollDefaults.of(ScrollDefaults.NINE)!!
 
+    // scrolled, the item above lies in the padding there, not drawn
+    @Test
+    fun aTapInThePaddingPicksTheItemInSight() {
+        start()
+        val list = KeyboardHarness.all(h.keyboard).filterIsInstance<ScrollView>().first { h.shown(it) }
+        assertTrue("a padding to touch", list.paddingTop > 1)
+        h.tap(column()[1])
+        val second = h.field.text.toString()
+        assertFalse(second.isEmpty())
+        list.scrollTo(0, column()[1].top)
+        assertEquals("scrolled by an item", column()[1].top, list.scrollY)
+        val edge = h.at(list, dy = (0.5f - list.height / 2f) / list.resources.displayMetrics.density)
+        h.finger(list, edge).up(edge)
+        h.idle()
+        assertEquals(second + second, h.field.text.toString())
+    }
+
     @Test
     @Uat("KB-117", "PAN-28")
     fun aHeldItemsMenuStaysAfterTheLiftAndMovesToTheFrontUndone() {

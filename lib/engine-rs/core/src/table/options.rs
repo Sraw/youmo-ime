@@ -4,6 +4,9 @@
 use super::roots::{KeyLabels, TableRoots};
 use crate::text::Text;
 
+/// Codes this long or shorter (一、二码, by keys typed) keep the table's order but for habits: no word model places them.
+pub const SHORT: usize = 2;
+
 /// A table input method's behaviour beyond its data (`table/TableOptions.kt`), fcitx's table `.conf` options as
 /// libime reads them. A length limit of -1 holds at any length, 0 turns its rule off. Keys are UTF-16 units.
 #[derive(Clone, Debug, PartialEq)]
@@ -14,6 +17,8 @@ pub struct TableOptions {
     pub top_on_next: bool,
     pub auto_select_length: i32,
     pub no_match_auto_select_length: i32,
+    /// 0.7.3's: codes this long or shorter were never sorted, so the firsts it kept there are dropped as its record is
+    /// converted. Ranking goes by [SHORT].
     pub no_sort_input_length: i32,
     pub sort_by_code_length: bool,
     pub matching_key: Option<u16>,

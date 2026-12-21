@@ -56,8 +56,8 @@ pub fn pending(root: &dyn UserFiles) -> Vec<(Arc<dyn UserFiles>, i64)> {
     out
 }
 
-/// Every stash in [user_dir] deleted, for a clear of everything: merged after, one would bring back what was cleared. An
-/// error if one stays.
+/// Every stash in [user_dir] deleted, for a clear of everything: merged after, one would bring back what was cleared.
+/// An error if one stays.
 pub fn drop_pending(user_dir: &dyn UserFiles) -> io::Result<()> {
     for (dir, _) in pending(&*user_dir.dir(DIR)) {
         if !dir.delete_all() && dir.exists() {
@@ -76,9 +76,9 @@ fn to_long(s: &str) -> Option<i64> {
     s.parse().ok()
 }
 
-/// Sets [stash] aside beside [DIR] (`setAside`): by its files where the directory does not move, as HarmonyOS's data group
-/// gives one no other parent. Where a file does not move either, the stash stays whole for the next start: it may be the
-/// only copy, and what was moved would go with the aside that start clears.
+/// Sets [stash] aside beside [DIR] (`setAside`): by its files where the directory does not move, as HarmonyOS's data
+/// group gives one no other parent. Where a file does not move either, the stash stays whole for the next start: it may
+/// be the only copy, and what was moved would go with the aside that start clears.
 pub fn set_aside(user_dir: &dyn UserFiles, stash: &dyn UserFiles) {
     let aside = user_dir.dir(UNREADABLE);
     aside.delete_all();

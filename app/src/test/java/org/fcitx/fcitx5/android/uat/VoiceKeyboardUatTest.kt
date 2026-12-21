@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.voice.VoicePermissionActivity
 import org.junit.After
+import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,13 +49,14 @@ class VoiceKeyboardUatTest {
     private fun microphone() = KeyboardHarness.all(h.inputView).firstOrNull { it.contentDescription == h.service.getString(R.string.voice_input) }
 
     @Test
-    @Uat("VO-11")
+    @Uat("VO-11", "PR-110")
     fun aPasswordFieldHasNoVoice() {
         h.start()
         assertTrue(microphone()?.let { h.shown(it) } == true)
         hold(space)
         assertTrue(asked())
         h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        assertEquals("in Chinese", KeyboardHarness.PINYIN.uniqueName, h.api.inputMethodEntryCached.uniqueName)
         assertFalse(microphone()?.let { h.shown(it) } == true)
         hold(space)
         assertFalse(asked())

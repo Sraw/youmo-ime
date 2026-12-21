@@ -5,7 +5,8 @@
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
 repo="$here/../../.."
-pack="${TEXT_PACK:-$repo/app/build/packs/youmo-text-v1.youmopack}"
+version="$(sed -n 's/^text\.version=//p' "$repo/app/packs.properties")"
+pack="${TEXT_PACK:-$repo/app/build/packs/youmo-text-v$version.youmopack}"
 [ -f "$pack" ] || { echo "no text pack at $pack: set TEXT_PACK" >&2; exit 1; }
 app=io.github.sraw.youmo.debug
 test=$app.test

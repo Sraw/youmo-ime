@@ -71,9 +71,16 @@
 ### TBL-11 [P0] 逐字打出的词不点也学，没有提示条
 <!-- learning: U-28 C46 -->
 - **前提**：B0-五笔。空框。
-- **操作**：点 i g 空格、i h 空格、j e 空格（汪、小、明），手离开键等 2 秒，看键盘上方（截图）；点 `，`；再在两个不同的地方各逐字打一次同一个词库里没有的三个字（前后接不同的字，各以 `，` 断开）；然后点它的编码看候选，切到拼音打它的拼音。
-- **预期**：停下后键盘上方没有提示条（不问记不记住），候选栏照旧是联想；设置里码表页没有「逐字打出后给出组词」。断开后词库里的词（「小明」这类）成了你的词：按组词规则的编码能打出，拼音里也能打，第一次就排在码表的第一个后面。词库里没有的三个字，第一次见到不记，前后接不同的字见过两处以后才记。长按删除以后再逐字打不再记回来。密码框里打的不记。
-- **JVM**：Rust `a_run_gives_the_models_words_and_its_stretches_of_single_characters`、`a_stretch_is_learned_seen_twice_with_two_characters_on_each_side`、`an_old_table_word_removed_from_the_users_words_goes_from_every_table_and_is_not_learned_back`；设备上跑（看没有提示条、看候选）。
+- **操作**：
+  1. 点 s b 空格、j e 空格（李、明），手离开键等 2 秒，看键盘上方（截图）；点 `，`，清空，点 s b j 看候选。
+  2. 清空，逐字打「今天徐静」（w y n b、g d 空格、t w t 空格、g e q 空格），点 `，`，清空，点 t w g e 看候选；再逐字打「徐静明天」（t w t 空格、g e q 空格、j e 空格、g d 空格），点 `，`，清空，再点 t w g e 看候选。
+  3. 切到拼音打 liming，长按「李明」看菜单。
+- **预期**：
+  1. 停下后键盘上方没有提示条（不问记不记住），候选栏照旧是联想；设置里码表页没有「逐字打出后给出组词」。断开后五笔 s b j 的候选里有「李明」（词库里有、码表里没有的词，一次就学）。
+  2. 「徐静」是词库按单字切开的，第一次之后 t w g e 的候选里没有，第二次（前后接的字不同）之后有。
+  3. 拼音里「李明」也是你的词（菜单里有 **删除**）。
+- 删掉以后不再记回来见 TBL-101；无痕、密码框、终端里打的不记见 TBL-100。
+- **JVM**：`TablesUatTest.aCharacterAtATimeIsLearnedWithoutATap`（:lib:ime-eval:uatTest，真数据，「李明」）、Rust `a_run_gives_the_models_words_and_its_stretches_of_single_characters`、`a_stretch_is_learned_seen_twice_with_two_characters_on_each_side`、`a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_different_characters`；设备上跑（看没有提示条、看候选）。
 
 ### TBL-12 [P1] 你的词进码表的唯一码，这个码不再自动上屏
 <!-- learning: D8 -->
@@ -255,7 +262,7 @@
 - **前提**：B0-仓颉，**纠正错拼和按偏的键** 开（默认）；编码行嵌在键盘里或浮在键盘上方（默认）。
 - **操作**：同 TBL-54 打 h d，再按 `e`，手指落在 `e` 靠 `r` 的右边上，看编码栏；按 ⌫；再按 `r`（点在中间）；清空，切到五笔，同 TBL-55 打 e t n 再按 `j` 落在最靠 `h` 的边上，看编码栏。
 - **预期**：`hdr` 显示 竹木口，「口」的颜色比 竹木 淡（主题里候选注释的颜色，和拼音编码行上纠过的音节一样）；⌫ 后再按对的 `r`，「口」不再变淡；五笔 `etnh` 的最后一个键变淡，前面三个不变。编码行放在输入框里时不变色。
-- **JVM**：画法同 PY-183（App `PreeditCorrectedTest`）；设备上看一眼颜色。
+- **JVM**：Rust `a_tap_into_an_empty_code_is_read_as_the_key_beside_it_and_marked_unless_slips_are_off`（改读的键有标记）；画法同 PY-183（App `PreeditCorrectedTest`）；设备上看一眼颜色。
 
 ### TBL-57 [P1] 唯一码上你的词按选用排
 <!-- learning: U-28 D8 -->
@@ -298,7 +305,7 @@
 ### TBL-63 [P0] 笔画打单字；空闲时 、 和 * 打出自己，打字时是分词和通配；0 结束输入再打 0
 - **前提**：B0-笔画。空框。
 - **操作**：看键盘；点 丨 乛 一 丨，看候选和键盘；点空格。再点 `、` 和 `*`。再点 一 丨，点 重输。点 0；再点 丨 乛 一 丨，点 0；再点 丨 乛 一 丨 分词 通配 丿 乛 丨，看候选，点 0。
-- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。空闲时 0 打出「0」；打着笔画时点 0，先上屏第一个候选再打「0」（框里「中、*0中0」），不当笔画、不选第 10 个候选；打词没出词时（后一段以通配开头，句子模型不拼词，第一个候选是单字「中」）每个字都上屏第一个候选再打「0」（「中」后面还有 *丿乛丨 的第一个候选（顾），不只「中0」；*一一一、*乛乛乛 会出 中建、螺丝 这些词）。
+- **预期**：空闲时第 3 行左边的键是「、」、第 2 行右边是「*」；点了 丨 以后这两个键变成「分词」「通配」。丨乛一丨 后第一个候选是「中」，空格上屏「中」；空闲时 、 和 * 打出「、」「*」，框里「中、*」。重输清掉打的笔画，候选消失，框里不变。空闲时 0 打出「0」；打着笔画时点 0，先上屏第一个候选再打「0」（框里「中、*0中0」），不当笔画、不选第 10 个候选；打词没出词时（后一段以通配开头，句子模型不拼词，第一个候选是单字「中」）每个字都上屏第一个候选再打「0」（「中」后面还有 *丿乛丨 的第一个候选（孕），不只「中0」；*一一一、*乛乛乛 会出 中建、螺丝 这些词）。
 - **JVM**：`StrokeInputUatTest.aCharacterByItsStrokesAndTheTwoKeysIdleTypeThemselves`（:lib:ime-eval:uatTest，真数据）+ app `StrokeKeyboardTest`（键码、两种键面、截图；`zeroIsStrokesOwnCode` 空闲、打字时都把 0 当笔画自己的键码发给引擎）；设备上留作冒烟（看键盘）。
 
 ### TBL-64 [P1] 分词打词：每个字打头几笔
@@ -316,7 +323,7 @@
 ### TBL-66 [P1] 分词打出的词第一次上屏就是你的词，拼音里也能打
 - **前提**：B0-笔画。空框。
 - **操作**：打「日」的笔画（丨 乛 一 一），按分词，再打「王」的（一 一 丨 一），点候选「日王」；停一下；然后切到拼音打 r i w a n g，长按「日王」看菜单。
-- **预期**：框里「日王」；停下后键盘上方没有提示条（不问记不记住）；拼音里打 riwang 第一页有「日王」，长按它是你的词（有 **删除**）；五笔里 j j g g 也打得出。另打一次：逐字打「日」「王」（各自点候选）不成词，拼音里长按「日王」不是你的词。
+- **预期**：第一次打时候选里「日王」是第二个（词典的「呈现」第一）。框里「日王」；停下后键盘上方没有提示条（不问记不记住）；拼音里打 riwang 第一页有「日王」，长按它是你的词（有 **删除**）；五笔里 j j g g 也打得出。另打一次：逐字打「日」「王」（各自点候选）不成词，拼音里长按「日王」不是你的词。
 - **JVM**：`StrokeInputUatTest.aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt`（:lib:ime-eval:uatTest，真数据）；设备上照跑。
 
 ### TBL-67 [P1] 笔画：选一次排到没用过的前面，连选两次排第一；没有「调频」开关
@@ -449,7 +456,7 @@
 ### TBL-98 [P0] 重码的第一个跟着前面的词；学了也只在那个词后面变；一、二码没学过不动
 - **前提**：B0-五笔。空框。
 - **操作**：打「我要」，点 f c u 看第一个，清空；打「蓝天白」，点 f c u 看第一个，清空；在空框点 b 看第一个。再在「我要」后面点 f c u 选「云」上屏，连做两次；第三次在「我要」后面点 f c u，又在「你要」后面点 f c u。
-- **预期**：「我要」后面是「去」，「蓝天白」后面是「云」，b 是「了」。在「我要」后面连选两次「云」以后，「要」后面第一个是「云」；在别的词后面还照原来的。
+- **预期**：「我要」后面是「去」，「蓝天白」后面是「云」，b 是「了」。在「我要」后面连选两次「云」以后，「要」后面第一个是「云」；在别的词后面还照原来的。（逐字、分词打出的词跟着哪个词见 TBL-113。）
 - **JVM**：`TableLearningUatTest.theFirstGoesByTheWordBeforeAndMovesAfterItAlone`（:lib:ime-eval:uatTest，真数据）；鸿蒙、iPhone 用同一个引擎，设备上各看一遍 f c u 和 b。
 
 ### TBL-99 [P0] 逐字打出的词：第一次记住就排第二，三次第一
@@ -466,14 +473,14 @@
 - **JVM**：`TableLearningUatTest.nothingTypedWhereLearningIsOffIsLearned`（:lib:ime-eval:uatTest，真数据，无痕框和换框）、Rust `tests/runtime/tables.rs` 的 `run_learned` 几条（暂存文件也是空的）；终端由宿主按不学习的框处理：app `CapabilityFlagsTest.aTerminalIsOneAndLearnsNothing`；设备上密码框、终端各看一遍。
 
 ### TBL-101 [P1] 删掉的词逐字再打也不回来
-- **前提**：B0-五笔，照 TBL-11 学到「李明」。
-- **操作**：点 s b j，长按「李明」点 **删除**，确认；逐字打「李明」，点 `，`，连做三遍；再点 s b j。切到拼音，打 liming 看候选。
-- **预期**：五笔 s b j 的候选里一直没有「李明」；在拼音里用拼音打「李明」照旧能打（词库里有），但它不是你的词。想要回来，在用户词库里手动加。
-- **JVM**：`TableLearningUatTest.aWordDeletedIsNotLearnedBack`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
+- **前提**：B0-五笔，照 TBL-11 第 1 步学到「李明」。
+- **操作**：点 s b j，长按「李明」点 **删除**，确认；逐字打「李明」，点 `，`，连做三遍；再点 s b j。切到拼音，打 liming 看候选。到 **用户词库 → 手动添加的词** 加「李明」（li ming），回五笔点 s b j；清空，再逐字打一遍「李明」，点 `，`，看 **自动学到的词**。
+- **预期**：五笔 s b j 的候选里一直没有「李明」；在拼音里用拼音打「李明」照旧能打（词库里有），但它不是你的词。想要回来，在用户词库里手动加：加了以后 s b j 又有「李明」，再逐字打它也照常学，自动学到的词里有「李明」。
+- **JVM**：`TableLearningUatTest.aWordDeletedIsNotLearnedBack`（:lib:ime-eval:uatTest，真数据）；手动加回后照常学 Rust `a_word_typed_a_character_at_a_time_is_learned_but_where_blocked_or_deleted_and_not_the_users_again`（「deleted, then added by hand」一行）；设备上不跑。
 
 ### TBL-102 [P1] 清空学到的：码表的顺序一起清，学到的词留下
 <!-- learning: U-86 -->
-- **前提**：B0-五笔，照 TBL-11 学到「李明」，照 TBL-14 让「寸」排到 fghy 第一。
+- **前提**：B0-五笔，照 TBL-11 第 1 步学到「李明」，照 TBL-14 让「寸」排到 fghy 第一。
 - **操作**：**词库与短语 → 用户词库 → 清空学到的**，看确认框，点 **清空**（不勾全部清空）；回到五笔点 f g h y，清空，再点 s b j。
 - **预期**：确认框「清掉」里写着「各处学到的顺序（码表的也清）」，「留下」里没有「码表调频学到的顺序」；fghy 回到「雨」「寸」「圷」；s b j 的候选里还有「李明」。
 - **JVM**：`TableLearningUatTest.clearingWhatWasLearnedClearsATablesOrderNotTheWords`（:lib:ime-eval:uatTest，真数据）；设备上不跑。
@@ -482,25 +489,25 @@
 - **前提**：装着 v0.7.3 正式版。添加五笔，打开 **调频**；添加二笔，不开。两个里各找一个重码把第二个连着选两次；五笔里逐字打一个词，点提示条的 **记住**。
 - **操作**：覆盖装要测的这一版，打两个重码各看第一个；五笔的重码前面先打别的字再看一遍；改选五笔重码的另一个字一次，再看；在拼音里打记住的那个词；看五笔、二笔的设置页。把 v0.7.3 里存的整份备份恢复到一台新装的手机上，再看一遍。
 - **预期**：五笔的第一还是选过的那个，前面打什么都一样，改选一次后让位；二笔的第一是码表原来的。记住的词在拼音里也能打，长按有 **删除**。第一次切到二笔时键盘上方出一次「候选现在会按前文和你的选择排……」，切到五笔没有，切走再回来、锁屏再开都不再出。两个设置页都没有「调频」「恢复码表顺序」。恢复备份的手机上一样，恢复结果里没有「没恢复的设置」。
-- **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
+- **JVM**：Rust `an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till_another_is_picked`、`the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on`（读 0.7.3 原样写的记录）、`the_old_firsts_move_once_and_a_backup_of_before_by_the_settings_restored_with_it`、`an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`、youmo-backup `an_old_phones_table_order_comes_back_and_is_never_left`；发版时用 v0.7.3 的安装包跑一遍。
 
 ### TBL-104 [P1] 屏蔽一个词在拼音和码表里都算数，码表自带的也不再出现；单个的字只管这个编码
 - **前提**：B0-五笔。空框。
-- **操作**：打 w q v b，长按「你好」看菜单，点 **屏蔽**，看确认框，确认；再打 w q v b。切到拼音打 nihao 看候选。到 **用户词库 → 屏蔽的词** 恢复「你好」，回五笔再打 w q v b。
-- **预期**：确认框写所有输入法里都不再出现；五笔 wqvb、拼音 nihao 都没有「你好」，五笔里剩下别的字词时也不因此自动上屏；恢复后两边都有。在拼音里屏蔽「你好」，五笔里一样没有。
-- **JVM**：Rust `a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_tables_own`、`a_word_blocked_everywhere_is_hidden_the_tables_own_too`；单个的字见 TBL-36；设备上不跑。
+- **操作**：打 w q v b，长按「你好」看菜单，点 **屏蔽**，看确认框，确认；再打 w q v b。切到拼音打 nihao 看候选。到 **用户词库 → 屏蔽的词** 恢复「你好」，回五笔再打 w q v b。再到 **用户词库** 导入 `uat/fixtures/dict-words.txt`（里面有「氪喵糖铺」，编码和「打嘴炮」一样是 rkoq），切到拼音打 dazuipao 屏蔽第一个「打嘴炮」，回五笔打 r k o q；恢复「打嘴炮」，再打 r k o q。
+- **预期**：确认框写所有输入法里都不再出现；五笔 wqvb、拼音 nihao 都没有「你好」，五笔里剩下别的字词时也不因此自动上屏；恢复后两边都有。在拼音里屏蔽「你好」，五笔里一样没有。屏蔽「打嘴炮」后 rkoq 的候选里是导入的「氪喵糖铺」，等你选，不自动上屏；恢复后打满四码又自动上屏「打嘴炮」。
+- **JVM**：Rust `a_word_blocked_in_pinyin_or_in_a_table_is_shown_by_neither_though_it_is_the_tables_own`、`a_word_blocked_everywhere_is_hidden_the_tables_own_too`、`a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own`（屏蔽后只剩导入的词，不自动上屏）；单个的字见 TBL-36；设备上不跑。
 
 ### TBL-105 [P1] 笔画里删除、屏蔽的词，换一种打法也不再出来
 - **前提**：B0-笔画，照 TBL-66 用分词打出「日王」。
 - **操作**：丨 分词 一，长按「日王」点 **删除**；再打 丨 乛 分词 一 一，又切到拼音打 riwang。在笔画里长按词库里的「中国」点 **屏蔽**，再用别的笔画数打它，拼音里打 zhongguo。
 - **预期**：删除后笔画换几笔打、拼音里打都不再是你的词；「中国」在笔画（不管打几笔）、拼音、码表里都不再出现，在 **屏蔽的词** 里恢复。屏蔽「大夫」，拼音 dafu、daifu 都不再出现；手写里屏蔽一个多音字、从联想里屏蔽「大夫」也一样；**屏蔽的词** 里「大夫」每个读音一行，恢复任一行，拼音、五笔、笔画里都回来。
-- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`；设备上不跑。
+- **JVM**：Rust `a_word_deleted_or_blocked_in_strokes_goes_from_every_input_method_whatever_strokes_it_is_typed_by`、`a_word_blocked_in_a_table_or_in_strokes_is_shown_by_none_of_its_readings`、`a_word_blocked_in_handwriting_or_as_a_prediction_is_shown_by_none_of_its_readings`、`a_recalled_word_forgotten_is_recalled_again_once_typed_again_and_the_users_once_picked`、`a_split_word_is_the_users_as_it_is_learned_simplified`（繁体输出时分词打出的词按简体记，删除、屏蔽对得上）；设备上不跑。
 
 ### TBL-106 [P1] 笔画里一个字一个字打出的词，用分词能打出来；拼音里不多出来
 - **前提**：B0-笔画。空框。
-- **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。
-- **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个都是词典的词；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。
-- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`、`a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character`（联想结尾的一段）；设备上不跑。
+- **操作**：打 丿 一 分词 一 看候选，重输。不按分词，逐字打「甜」「王」「来」「了」（各自点候选），中间不停；再打 丿 一 分词 一。切到拼音打 t i a n w a n g。另在无痕框里照样逐字打一遍别的两个字，回普通框用分词打它。空框里打 丨 乛 一 丨 分词 * 丿 乛 丨（* 是通配），看候选，不选字，直接按数字键 0，看 **自动学到的词**；清空，再打同样的笔画。
+- **预期**：打之前第一页没有「甜王」，打之后第六个是「甜王」，前五个都是词典的词；选它一次后再打，它排第一；拼音第一页没有「甜王」，长按它也不是你的词。在无痕框里打的用分词打时不提前。全程没有提示条。带通配的那次候选全是单字（「中」第一），没有词；按 0 后框里「中孕0」，「中孕」不算你的词：自动学到的词里没有它，再打同样的笔画第一个还是「中」。手动加过的词没等选、按别的键这样上屏，算用过一次（只在 JVM 上断言）。
+- **JVM**：`StrokeInputUatTest.charactersTypedOneAtATimeAreRecalledBySplitAndAreNoWordOfTheUsers`（:lib:ime-eval:uatTest，真数据）、Rust `characters_typed_one_at_a_time_and_taken_back_or_where_nothing_is_learned_are_not_recalled`、`a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_character`（联想结尾的一段）、`a_key_ending_a_split_makes_a_word_only_of_what_was_shown`（按别的键结束分词）、`the_users_own_word_put_in_unseen_as_a_key_ends_a_split_is_a_use_of_it`（这样上屏的是手动加的词）；设备上不跑。
 
 ### TBL-107 [P1] 笔画分词：打过一样多次的词最近打的在前，长按写明按笔顺认出来；带「𬌗」的词也能打
 - **前提**：B0-笔画。空框；用户词库里手动加「交𬌗」（读音随意）。
@@ -510,6 +517,36 @@
 
 ### TBL-110 [P1] 从 0.7.3 升级：用过、没开调频的码表，第一次再用时提示一次候选怎么排；别人都不提示
 - **前提**：同 TBL-103（五笔开着调频、二笔没开，都用过）；另用笔画打过字、关掉了它的 **调频**。
-- **操作**：覆盖装要测的这一版。先在无痕窗口里切到二笔，再到普通框切到拼音、五笔、二笔，每次看键盘上方；停十秒，切走再切回二笔，再切到笔画；强行停止后再打开键盘看二笔。另在新装的手机上打开二笔、五笔各看一次。
-- **预期**：只在普通框里第一次切到二笔时出一次「候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。」，约 8 秒或按下一个键后收起；无痕窗口、拼音、五笔里不出，之后哪里都不再出（笔画也不出：说过一次就够）。新装的手机上从来不出。关着 **用我的输入习惯** 时不出，打开后第一次用才出。五笔按正在用的版本算（86、98 各记各的）。
-- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`、`the_notice_is_of_the_wubi_typed_with`，安卓 `OrderNoticeUatTest`，iOS `OrderNoticeHarnessTests`（一行放得下，不截断）；设备上同 TBL-103，发版时手动跑。
+- **操作**：覆盖装要测的这一版。先在无痕窗口里切到二笔，再到普通框切到拼音、五笔、二笔，每次看键盘上方；停十秒，切走再切回二笔，再切到笔画；强行停止后再打开键盘看二笔。从 v0.7.3 重来一遍：覆盖装后先到 **用户词库 → 清空学到的** 勾 **全部清空** 点 **清空**，再到普通框切到二笔。另在新装的手机上打开二笔、五笔各看一次。
+- **预期**：只在普通框里第一次切到二笔时出一次「候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。」，约 8 秒或按下一个键后收起；无痕窗口、拼音、五笔里不出，之后哪里都不再出（笔画也不出：说过一次就够）。先全部清空的那一遍，切到二笔不出。新装的手机上从来不出。关着 **用我的输入习惯** 时不出，打开后第一次用才出。五笔按正在用的版本算（86、98 各记各的）。
+- **JVM**：Rust `a_table_whose_order_changed_for_its_user_is_told_of_once_where_it_is_used`、`the_notice_waits_while_the_habits_are_off`、`the_notice_is_of_the_wubi_typed_with`、`a_clear_of_everything_takes_the_notice_of_the_order_too`，安卓 `OrderNoticeUatTest`，iOS `OrderNoticeHarnessTests`（一行放得下，不截断）；设备上同 TBL-103，发版时手动跑。
+
+### TBL-111 [P1] 手动加的、导入的词，在码表和笔画里也能长按删除
+- **前提**：B0-五笔，启用笔画。空框；用户词库里手动加「甜恭」，读音 tian gong；按 WD-09 的做法把 `uat/fixtures/dict-words.txt` 导入用户词库。
+- **操作**：五笔打 t d a w，长按「甜恭」看菜单；切到笔画，打 丿 一 丨 分词 一 丨 丨，长按看菜单和 **为什么排在这**，点 **删除**，确认；回五笔再打 t d a w。再打 j b y s，长按「量子计算机」（导入后没选过），点 **删除**，确认；再打 j b y s；切到拼音打 liangzijisuanji，长按「量子计算机」看菜单。
+- **预期**：五笔里「甜恭」在候选里，笔画里它第一；两处菜单里都有 **删除**；笔画里的理由写「你的词」；删除后五笔、笔画里都没有它，用户词库里也没有。「量子计算机」在五笔里也有 **删除**，删后 j b y s 里没有它，**导入的词** 里这次导入少一个词；拼音里它只是按整句拼出来的（「量子」「计算机」词库里都有），长按的菜单里没有 **删除**。
+- **JVM**：Rust `a_word_of_the_users_can_be_deleted_in_a_table_a_merged_dictionarys_only_blocked`（加的、导入的有删除，并入基础词库的只能屏蔽）、`a_word_added_by_hand_is_the_users_under_a_split_and_can_be_deleted_there`；设备上手工跑。
+
+### TBL-112 [P1] 笔画分词：选了第一段又把后面的笔画删光，接着打的字不和它连成词
+- **前提**：B0-笔画。空框。
+- **操作**：打 丨 乛 一 一 分词 一 一 丨 一，点「日」，连点 ⌫ 到笔画删光（框里「日」留着）；打 丶 一 丿 丶 丿 丶，点「交」，点 `，`。看 **用户词库 → 自动学到的词**，切到拼音打 rijiao，长按「日交」。清空，再打 丨 乛 一 一 分词 一 一 丨 一，点「日」，点三下 ⌫（剩一个 一），打 一 丨 一，点「王」，看自动学到的词。
+- **预期**：第一遍框里「日交，」，自动学到的词里没有「日交」，拼音里长按它没有 **删除**（不是你的词）。第二遍笔画没删光，是同一次打的：框里「日王」，自动学到的词里有「日王」。
+- **JVM**：Rust `a_first_part_picked_is_no_part_of_the_next_word_once_the_rest_is_deleted`；设备上手工跑。
+
+### TBL-113 [P1] 逐字、分词打出的词跟着它第一个字前面的词
+- **前提**：B0-五笔。空框；没打过「请示」「请求」。
+- **操作**：打 t r w u 空格上屏「我们」（trwu 下还有别的词，不自动上屏），接着逐字打「请」（y g e 空格）、「示」（f i 空格），点 `，`，清空；再这样打一遍。空框里打 y g f i 点「请求」，清空，再一遍。然后在空框、「他们」后面、「我们」后面各打 y g f i 看第一个。
+- **预期**：空框里和「他们」后面第一个是「请求」；「我们」后面第一个是「请示」（它跟的是「我们」，不是「请」）。
+- **JVM**：`TableLearningUatTest.aWordTypedApartGoesByTheWordBeforeItsFirstCharacter`（:lib:ime-eval:uatTest，真数据，照上面的步骤）、Rust `a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed`，笔画分词一段一段选出的词 Rust `a_word_typed_split_follows_the_word_before_its_first_part`（在设备上看不出差别，只在这里断言）；五笔这一半设备上手工跑。
+
+### TBL-114 [P2] 五笔拼音：一个字用五笔、一个字用拼音逐字打出的词，也成你的词
+- **前提**：B0-五笔拼音。空框；没打过「李明」。
+- **操作**：点 s b 选「李」，点 m i n g 选「明」，点 `，`；清空，点 s b j，看候选，再点 e。
+- **预期**：sbj 的候选里有「李明」；打到 sbje 自动上屏「李明」（和帮助文档写的一样）。
+- **JVM**：Rust `a_word_typed_by_its_codes_and_by_pinyin_in_turn_is_the_users_under_its_code`；设备上手工跑。
+
+### TBL-115 [P2] 五笔逐字打的繁体词，码表里没有的不学
+- **前提**：B0-五笔。空框；用户词库「自动学到的词」里没有「开会」。
+- **操作**：点 u g a 选「開」，点 w g l j 选「會」，点 `，`；打开 **用户词库** 看「自动学到的词」；回测试页点 u g w g 看候选。
+- **预期**：「自动学到的词」里没有「开会」，也没有「開會」；u g w g 的候选里没有「開會」。
+- **JVM**：Rust `a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users`（码表里有的繁体词照旧在它的编码下算选了一次）；设备上手工跑。

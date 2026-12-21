@@ -12,7 +12,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置，打开 **用户词库** 的"手动添加的词"。
 - **操作**：点 **+**，词填「幽默」，拼音留空，保存。
 - **预期**：列表里「幽默」旁显示拼音 you mo。
-- **JVM**：`SettingsUatTest.aBlankPinyinIsFilledIn`（拼音留空 → 问引擎 → 填进框 → 保存 → 列表里 you mo）；引擎怎么读由 Rust 引擎的测试 测；设备上不跑。
+- **JVM**：`SettingsUatTest.aBlankPinyinIsFilledIn`（拼音留空 → 问引擎 → 填进框 → 保存 → 列表里 you mo）；设备上不跑。
 
 ### WD-03 [P0] 手动添加的词：立刻能打、整句照用、编辑、删除
 <!-- learning: U-65 U-08 -->
@@ -262,6 +262,12 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：候选里有「鲸喵屿」（文件第一行，截断前的词照常并入），juxingyu 第一页没有「橘星屿」（文件最后一个词，在截断之后；还在就是没重新合）；词库页 big-words 的行上写着「文件损坏，并入了 N 个词，可能不全：删掉后重新导入」，N 大于 0、小于 1001，不是「读不了」。
 - **JVM**：`DictionaryUatTest.aFileDamagedHalfwayGivesWhatWasReadBefore`（截到三分之二：列为文件损坏、并入的词数在 1 到 1000 之间，有鲸喵屿、没有橘星屿）；设备上不跑。
 
+### WD-14x3 [P1] 并入基础词库时应用被强行停止：自己再并一次，连着两次就停下，等打开基础词库页
+- **前提**：B0-设置，`big-words.txt` 已放到"下载"目录。
+- **操作**：**导入词库** 选它并入"基础词库"，还在并入时强行停止应用；回测试页弹出键盘，等并完，打 j i n g m i a o y u。再导入一遍，连着两次：并入时强行停止、弹出键盘等它开始并、再强行停止；弹出键盘打 j i n g m i a o y u；打开 **词库与短语 → 基础词库** 页，等并完，再打一遍。
+- **预期**：停一次：下次弹出键盘时自己再并，候选里有「鲸喵屿」。停两次：键盘照常打字，不再自己并，没有「鲸喵屿」；打开基础词库页（或再导入、删掉、停用一个词库）后重新并，候选里又有「鲸喵屿」。
+- **JVM**：`MergedDictionaryKilledTest.aCompileAKillEndedIsMadeOnceMoreByItself`（停一次，自己再并）、`MergedDictionaryKilledTest.aCompileTwoKillsEndedHasFailedTillRetried`（停两次不再并；来源变了、打开页面后再并）；设备上不跑。
+
 ### WD-14y [P1] 升级时词库没能转换（手机空间不够）：原文本留着、行上写明，腾出空间再开词库页就转换
 - **前提**：B0-设置；强行停止应用，在词库目录放一个 0.3.1 的词库 `small.txt`（一行「氪喵星港 ke'miao'xing'gang 0.0」）。模拟器上没法安全地把空间占满（当初 redroid 上也一样）：在压缩文件要写的位置放一个非空目录顶替（`adb shell 'mkdir -p <目录>/small.txt.gz.convert.tmp/full && touch <目录>/small.txt.gz.convert.tmp/full/x'`），写入同样失败。真手机上可以改成真的占满空间（拷大文件把剩余空间占到几 MB 以内），腾出空间就是删掉这些大文件。
 - **操作**：回测试页弹出键盘，等词库目录里出现 `.merged.unwritten`（`ls -a`，最多两分钟）；打 k e m i a o x i n g g a n g；打开词库页（最多等一分钟，行上的字在这次打开的重试做完后更新）；看词库目录；删掉那个目录（`adb shell rm -r <目录>/small.txt.gz.convert.tmp`，即腾出空间）；离开词库页再打开，等目录里出现 `small.txt.gz`（最多两分钟）；看词库页；打 k e m i a o x i n g g a n g。
@@ -317,7 +323,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 
 ### WD-66 [P1] 码表里逐字学到的词列在「自动学到的词」里，能删能撤销
 <!-- learning: U-28 U-80 -->
-- **前提**：B0-五笔，照 TBL-11 学到「李明」。
+- **前提**：B0-五笔，照 TBL-11 第 1 步学到「李明」。
 - **操作**：**设置 → 词库与短语 → 用户词库 → 自动学到的词**，点「李明」，看菜单；选删除，点提示条的 **撤销**。然后点右下角 **+**，看拼音框下面的说明。
 - **预期**：「李明」和拼音学到的词列在一起（同一份词，拼音、码表都能打）；删除后能撤销，撤销后又在。加词框的拼音框下面写着「码表里也能打这个词，编码按组词规则自动算，不用填」。没有读音、只在一个码表里的旧词照旧写着「五笔 · 编码 · 最近用于 <日期>」，没有「编辑」。
 - **JVM**：app `TableWordRowTest`（旧词的「五笔 · 编码」、日期、没有编辑）；设备上跑。
@@ -347,7 +353,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」，按 PY-34 让「汪小明」成为你的词，点 s h i，长按第五个候选 C 选 **固定首位**，按 PY-29 屏蔽「是」；另外按 TBL-36 在五笔的 fghy 下屏蔽「寸」。
 - **操作**：打开 **用户词库**，点 **清空学到的**，读确认框，不勾 **全部清空**，确认；回测试页打「他」，点 d l；点 ⌫ 删掉，点 **。**，点 w x m；点 ⌫，点 s h i。再打开 **用户词库**，点 **清空学到的**，勾 **全部清空**，读确认框，确认；回测试页点 w a n g x i a o m i n g；点 ⌫，点 s h i；切到五笔，点 f g h y。
 - **预期**：不勾时确认框逐项写着清什么、留什么，写明自定义短语不在这里清、清空以后不能"退回恢复前"；清空后「他 dl」第一个是没学过时的那个；wxm 里仍有「汪小明」（还是你的词，次数 0）；shi 的第一个仍是 C；候选里仍没有「是」。勾上后确认框写明"屏蔽的 2 个词会重新出现"（「是」和码表里的「寸」），并改为"回到刚装好，清掉：…"，固定、屏蔽、你的词都列在清掉里，"留下"只有自定义短语；清空后「王小明」第一、候选里没有「汪小明」；shi 里有「是」，C 不再固定；fghy 下「寸」又出现了。
-- **JVM**：`LexiconUatTest.clearingTheLearnedKeepsYourWordsUnlessAll`（:lib:ime-eval:uatTest，真数据）（不勾：他 dl 第一和没学过时一样、wxm 有汪小明、shi 第一仍 C、没有是；勾上：王小明第一、没有汪小明、是回来、fghy 有寸（确认框文字是界面））；勾上时词表里这一版读不懂的行（以后的版本写的）也删掉、不在下一版里回来见 Rust 引擎的测试（只有后来的版本写的文件才看得到，设备上造不出），这次没读出来的词表文件也删掉、下次启动不回来见 Rust 引擎的测试；设备上不跑。
+- **JVM**：`LexiconUatTest.clearingTheLearnedKeepsYourWordsUnlessAll`（:lib:ime-eval:uatTest，真数据）（不勾：他 dl 第一和没学过时一样、wxm 有汪小明、shi 第一仍 C、没有是；勾上：王小明第一、没有汪小明、是回来、fghy 有寸（确认框文字是界面））；勾上时词表里这一版读不懂的行（以后的版本写的）也删掉、不在下一版里回来见 Rust `a_clear_of_everything_empties_the_lists_of_the_lines_this_build_does_not_read`（只有后来的版本写的文件才看得到，设备上造不出），这次没读出来的词表文件也删掉、下次启动不回来见 Rust `a_clear_deletes_a_list_that_did_not_read_or_says_it_could_not`；设备上不跑。
 - **鸿蒙**：设备上手工照做「不勾全部清空」那一半（设置 → 用户词库 → **清空学到的**）：清空后学到的（他 dl 的「点了」）没了，汪小明还在；之前恢复过备份的，**学习备份** 里「退回恢复前」变灰。
 
 ### WD-30 [P1] 搜索、多选删除、点"撤销"就回来
@@ -409,7 +415,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置；把 `uat/fixtures/common-words-mixed.txt`（一行空格分隔的「木字旁 木」、一行带 [拼音] 的「中华人民共和国」、一行没有替换项的「米字旁」）推到 `/sdcard/Download/`。
 - **操作**：**词库与短语 → 常用词** ⋮ → **导入**，选它，读确认框，确定；⋮ → **导出**，在下载里保存，取回看内容；工具栏 ⋯ → **不用我的输入习惯**，打 mzp。
 - **预期**：确认框写着"新增 2 个，更新 0 个，跳过 1 行"，下面写着第 4 行「米字旁[mi'zi'pang]」没有替换项；列表里有「木字旁 → 木」「中华人民共和国 → 中国」；导出的文件第一行是 `# youmo-common-words 1`，每行用 Tab 分隔；借手机时打 mzp 前面没有「木」。
-- **JVM**：`CommonWordsPageUatTest.aCommonWordAddedImportedAndExported`（确认框的数字和原因、导出的内容）、`CommonWordsPageUatTest.anExportKeepsTheLinesNotRead`（手机上的文件里页面读不出的行（没写 `[拼音]` 的「米字旁<Tab>米」）导出时原样带上；页面上造不出这种行，设备上不跑这一项）、`CommonWordsPageUatTest.anImportConfirmedAfterTheKeyboardDeletedKeepsTheDeletion`（键盘上删了一个替换项后，再确认导入，删除仍在）；设备上跑导入导出（真的文件选择器），借手机那半不跑。
+- **JVM**：`CommonWordsPageUatTest.aCommonWordAddedImportedAndExported`（确认框的数字和原因、导出的内容）、`CommonWordsPageUatTest.anExportKeepsTheLinesNotRead`（手机上的文件里页面读不出的行（没写 `[拼音]` 的「米字旁<Tab>米」）导出时原样带上；页面上造不出这种行，设备上不跑这一项）、`CommonWordsPageUatTest.anImportConfirmedAfterTheKeyboardDeletedKeepsTheDeletion`（键盘上删了一个替换项后，再确认导入，删除仍在）；借手机时不出由 Rust `common_words_lead_their_word_in_pinyin_and_are_off_with_the_habits` 查；设备上跑导入导出（真的文件选择器），借手机那半不跑。
 
 ### WD-43 [P1] 常用词：在候选上长按「从常用词中删除」
 - **前提**：同 WD-39（导入了「米字旁 → 米、糸」）。
@@ -427,19 +433,19 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置。
 - **操作**：**词库与短语 → 常用词**，点 **+**，词写「你好」，拼音留空，替换项写两行「你好」「您好」，保存。回「普通文本」框打 nihao，看候选栏，点空格。
 - **预期**：保存不报错，列表里有「你好 → 你好、您好」。打 nihao 时候选前两个是「你好」「您好」，「你好」只出现一次；点空格框里是「你好」。
-- **JVM**：Rust `replacements_are_kept_once_nine_at_most_the_word_itself_too`（词本身算替换项，重复的只留一个，最多九个）；设备上不跑。
+- **JVM**：Rust `the_word_itself_as_a_replacement_goes_first_and_only_there`（排在第一，只出现一次，上屏不另学）、Rust `replacements_are_kept_once_nine_at_most_the_word_itself_too`（词本身算替换项，重复的只留一个，最多九个）；设备上不跑。
 
 ### WD-46 [P1] 学到的词存不下时，用户词库页和 ⋯ 面板顶上都说一声，存得下了就不说
 - **前提**：B0-设置；学习记录写不进存储（模拟器上 `adb root` 后用大文件把 `/data` 填满，见 PR-50 的做法：之后的写都失败，截回和重新打开文件仍成功），打几个字让它写一次。
 - **操作**：打开 **词库与短语 → 用户词库** 看页顶；回测试页点工具栏 **⋯** 看面板最上面。删掉大文件，打几个字（让它再写一次），再看这两处，不重启键盘。
-- **预期**：存不下时，用户词库页顶第一行和 ⋯ 面板最上面一行都是「学到的词现在没在保存：只记在内存里……」；面板下面的按钮照旧。删掉大文件后下一次写成功，两处都没有这一行，不用重启；存得下以后在用户词库里 **清空学到的** 成功（把学习记录整个重写），这一行同样消失；清掉最近一段时间只在学习记录文件里有这段时间的记录、文件因此重写时才让它消失，这段时间在文件里没有记录时（存不下那会儿打的字只在内存里，常常就是这样）这一行留到下一次写成功，但这段时间学到的照样忘掉：没写下、只在内存里的，不管什么时候打的、做的（存不下那会儿做的固定、不再联想也算），清掉最近时一起忘掉（它们本来也撑不过键盘重启）。写失败后学习记录文件截不回、也重开不了时（学习记录从此不再接受写，到键盘重启为止），**清掉最近** 和 **清空学到的** 都提示「没清掉：学习记录现在改不了，重启键盘后再清」，什么都没清（自动备份和「退回恢复前」那份也都还在）；出路是重启键盘（在系统设置的应用信息里强行停止，或重启手机）后再清。这时（或这次学习记录根本没打开）从备份恢复、退回恢复前没做成，同样提示「没做成：学习记录现在改不了，重启键盘后再试」。长按 **删除** 删的词（连同一起删掉的、显示一样的词）没写进学习记录、只在内存里时（存储满，或记录停写），存不下以来没写进去的只有这一次删除，点候选栏上方小条里的 **撤销** 照常撤回，和平常撤销一样；它之前或之后还有别的只在内存里（存不下以后才学到、又删掉的词，或删词以后又打的字），小条说「已经撤销不了了」，什么都不动，别的也不丢。长按 **删除** 时按的那个没删成，提示「候选已经变了，没做」（不带撤销）；一起删掉的显示一样的词平时当场放回，存不下且另有只在内存里的学习时仍删着，别的不丢。固定首位、不再联想、屏蔽的撤销不重写学习记录（固定、不再联想和形码的屏蔽写一条相反的记录，拼音、英文的屏蔽记在各自的文件里），存不下时也照常撤回；这次学习记录根本没打开（只在内存里学）时，撤销删词也说「已经撤销不了了」，词仍删着；删除已经写进学习记录、撤销时重写学习记录没成（记录停写，或重写时存储满）时，小条换成「没撤销成：学到的词现在存不下」，不再带 **撤销** 按钮，不提再试或重启；用户词库页里删词后点底部提示的 **撤销** 没写成时，也提示这一句，撤销不了时同样提示「已经撤销不了了」。只是存储满（像这里填满 `/data`：学习记录还开着，只是写不下）时没清掉、没做成，提示的是「没清掉，再试一次」「没做成，再试一次」（清除、恢复、退回），不说重启：重启没用，清出空间后不重启再试就行；学到的词照常在保存、别的原因没清掉、没做成时也是这两句。存一份备份不重写学习记录，但要读得出学习记录和词表：没做成时，这次学习记录没打开或词表没读出来（只有重启后才重读）提示先重启，其余是「没做成，再试一次」；词表没读出来时恢复、退回没做成也提示先重启。（这几句提示和撤销只由下面 JVM 行的 `LearningClearedTest`、`CandidateMenuUatTest`、`WordsPagesUatTest` 和 Rust 引擎的测试查，步骤里不做：满盘时撤销的重写成不成要看还剩多少空间，设备上定不准。学习记录连打开都打不开时，这一行留到键盘重启：之后的重试在以后的版本里做。）
+- **预期**：存不下时，用户词库页顶第一行和 ⋯ 面板最上面一行都是「学到的词现在没在保存：只记在内存里……」；面板下面的按钮照旧。删掉大文件后下一次写成功，两处都没有这一行，不用重启；存得下以后在用户词库里 **清空学到的** 成功（把学习记录整个重写），这一行同样消失；清掉最近一段时间只在学习记录文件里有这段时间的记录、文件因此重写时才让它消失，这段时间在文件里没有记录时（存不下那会儿打的字只在内存里，常常就是这样）这一行留到下一次写成功，但这段时间学到的照样忘掉：没写下、只在内存里的，不管什么时候打的、做的（存不下那会儿做的固定、不再联想也算），清掉最近时一起忘掉（它们本来也撑不过键盘重启）。写失败后学习记录文件截不回、也重开不了时（学习记录从此不再接受写，到键盘重启为止），**清掉最近** 和 **清空学到的** 都提示「没清掉：学习记录现在改不了，重启键盘后再清」，什么都没清（自动备份和「退回恢复前」那份也都还在）；出路是重启键盘（在系统设置的应用信息里强行停止，或重启手机）后再清。这时（或这次学习记录根本没打开）从备份恢复、退回恢复前没做成，同样提示「没做成：学习记录现在改不了，重启键盘后再试」。长按 **删除** 删的词（连同一起删掉的、显示一样的词）没写进学习记录、只在内存里时（存储满，或记录停写），存不下以来没写进去的只有这一次删除，点候选栏上方小条里的 **撤销** 照常撤回，和平常撤销一样；它之前或之后还有别的只在内存里（存不下以后才学到、又删掉的词，或删词以后又打的字），小条说「已经撤销不了了」，什么都不动，别的也不丢。长按 **删除** 时按的那个没删成，提示「候选已经变了，没做」（不带撤销）；一起删掉的显示一样的词平时当场放回，存不下且另有只在内存里的学习时仍删着，别的不丢。固定首位、不再联想、屏蔽的撤销不重写学习记录（固定、不再联想和形码的屏蔽写一条相反的记录，拼音、英文的屏蔽记在各自的文件里），存不下时也照常撤回；这次学习记录根本没打开（只在内存里学）时，撤销删词也说「已经撤销不了了」，词仍删着；删除已经写进学习记录、撤销时重写学习记录没成（记录停写，或重写时存储满）时，小条换成「没撤销成：学到的词现在存不下」，不再带 **撤销** 按钮，不提再试或重启；用户词库页里删词后点底部提示的 **撤销** 没写成时，也提示这一句，撤销不了时同样提示「已经撤销不了了」。只是存储满（像这里填满 `/data`：学习记录还开着，只是写不下）时没清掉、没做成，提示的是「没清掉，再试一次」「没做成，再试一次」（清除、恢复、退回），不说重启：重启没用，清出空间后不重启再试就行；学到的词照常在保存、别的原因没清掉、没做成时也是这两句。存一份备份不重写学习记录，但要读得出学习记录和词表：没做成时，这次学习记录没打开或词表没读出来（只有重启后才重读）提示先重启，其余是「没做成，再试一次」；词表没读出来时恢复、退回没做成也提示先重启。（这几句提示和撤销只由下面 JVM 行的 `LearningClearedTest`、`CandidateMenuUatTest`、`WordsPagesUatTest` 和 Rust 的 `an_act_with_an_opposite_is_taken_back_whatever_is_unwritten`、`a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back`、`a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_nothing` 查，步骤里不做：满盘时撤销的重写成不成要看还剩多少空间，设备上定不准。学习记录连打开都打不开时，这一行留到键盘重启：之后的重试在以后的版本里做。）
 - 在词库页里删词、撤掉导入的一批、取消固定，这一次没写进存储时不做，词（那一批）仍在列表里，提示「没改成：现在存不下，清出一些存储空间后再试」，每次一条；这样重启后也不会又冒出来。导入词表、放回删掉的词没全写下时，只在内存里，说一遍「学到的词暂时无法保存……」：导入时写在「导入完成」下面，其余的弹出来。从备份恢复、退回恢复前没全写下时提示「没全存下：清出一些存储空间后再试一次」，再试还是退回到第一次恢复之前；要不要说这句只看引擎答的 `pending`（引擎下一次再试也按它）。之后打了字并且都写下了，那次恢复就算做完：再恢复同一份时另存一份现在的，退回只退这一次；打过字但还没写下时也另存（同一分钟内打的字分不出来）。前一次恢复没全写下、也没打字时恢复另一份备份：另存一份现在的，**退回恢复前** 只退这一次恢复（不退到前一次之前）。**退回恢复前** 的确认框写出那份是什么时候存的。这一次都写下了就不提示，以前有没写下的也一样。词库页 **编辑** 一个词，旧的没删掉（存不下）时不改：把刚加的新词也拿掉，提示「没改成：现在存不下……」；新的也拿不掉时两个都留着，提示「没改成：现在存不下，新旧两个词都还在；清出一些存储空间后删掉不要的那个」。旧词在内存里删掉了、却没写进存储时（新词照常在），提示「学到的词暂时无法保存……」（只在内存里）。这次学习记录没打开、或停写了（清空间没用，只有重启才好）时，删词、撤掉一批、取消固定没做成提示「没改成：学习记录现在改不了，重启键盘后再试」。
 - **JVM**：`KeptWordsTest.aPagesRefusedChangeIsToldOnceEachTimeAndNoOtherIs`（这次没写下的每次说一条，引擎自己的那条不另说；这次都写下了不说；记录既不收写也不能重写时说先重启，只在内存里的照旧）、`KeptWordsTest.anEditTheDiskRefusesIsNotLeftAsOneMoreWord`（编辑时旧词删不掉：新词拿掉并提示；新词也拿不掉：两个都在并照实说；旧词只在内存里删掉：编辑成了，提示只在内存里）、`LearningBackupsFragmentTest.goingBackSaysWhenTheCopyIsFrom`（退回的确认框写那份的时间，读不出时用原来那句）、Rust `learn_backup_parity.rs` 的 `a_restore_not_all_saved_keeps_its_first_copy_only_till_typed_or_saved`（打过字或之后写下了，再试另存一份；`pending` 和退回那份的时间）、typist `a_restore_finished_by_a_later_write_is_not_the_next_ones_first_try`（之后写下了，再恢复同一份后退回，手加的词和学到的都在）、`learn_backup_parity.rs` 的 `another_restore_after_one_not_all_saved_copies_anew`（前一次没全写下、没打字时恢复另一份：另存一份，退回只退这一次）、Rust `what_is_unwritten_is_counted_a_record_and_anew_once_the_state_is_the_files`（没写下的还剩几条）、`an_act_with_an_opposite_is_taken_back_whatever_is_unwritten`（固定、不再联想照常撤回）、`a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back`（记录停写时清不掉、撤不回）、Rust `learning_ops.rs` 的 `kept::a_removal_the_record_refuses_is_taken_back_whole`（列表收下、学习记录拒收的删除整个撤回，答没改成）、`kept::a_list_refused_keeps_the_word_counted_once_and_written_once_it_can_be`（列表拒收时词仍按一次计，存得下以后写一次）、`StatusAreaNotSavingTest.thePanelSaysLearningIsNotSavedOnlyWhileItIsNot`（saving 为 false 时面板有这一行，为 true 时没有）、`StatusAreaNotSavingTest.thePanelAsksOnlyWhetherLearningSavesNotTheOverview`（面板只问 `LearningOp.Saving`，不等整份 `Overview`）、`UserWordsNotSavingTest.thePageSaysLearningIsNotSavedOnlyWhileItIsNot`（用户词库页顶第一行同样）、Rust `a_store_whose_writes_keep_failing_is_not_writing_until_one_is_written`（同上，存储这一层）、Rust `a_store_a_write_was_refused_is_writing_again_once_the_log_is_written_whole`（拒过写以后整个文件重写或压缩成功一次就回到在保存）、Rust `a_compaction_put_in_place_after_a_write_refused_is_writing_only_if_written_since`（拒过写以后压缩换上，只有之后真写下过才回到在保存）、app `LearningClearedTest.aFailedClearSaysToRestartOnlyWhenTheRecordTakesNoRewrite`（清除失败时记录停写，提示「没清掉：学习记录现在改不了，重启键盘后再清」；存储满、在保存或问不到时提示「没清掉，再试一次」）、`LearningClearedTest.aBackupActThatFailedSaysToRestartOnlyIfItRewritesTheRecord`（恢复、退回没做成时只在记录停写时提示先重启，存储满、在保存、问不到时「没做成，再试一次」；存一份备份等不重写记录的没做成一律「没做成，再试一次」）、`CandidateMenuUatTest.anUndoThatFailedSaysWhatToDo`（撤销小条：引擎答没撤销成时说「没撤销成：学到的词现在存不下」、不带 **撤销**、不去问记录在不在保存，撤销不了时说「已经撤销不了了」）、`WordsPagesUatTest.anUndoOfARemovalNotTakenBackSaysWhy`（用户词库页删词后撤销，引擎答没撤销成时提示「没撤销成：学到的词现在存不下」，答撤销不了时提示「已经撤销不了了」）、Rust `a_rewrite_of_a_log_not_opened_again_behind_its_compaction_throws_and_writes_nothing`（换上压缩后记录没能重开时，清除报失败，什么都不写）；设备上不跑。
 
 ### WD-47 [P1] 学习记录有一部分读不出来：提示一次，读得出的照常；另存的副本清空时删掉
 - **前提**：B0-设置；在「普通文本」框打 n i h a o 空格（「你好」），再按 PY-34 让「汪小明」成为你的词。强行停止应用，弄坏 `files/engine/learn.log` 里「你好」那条记录的正文（`adb root` 后先 `adb shell grep -abo 你好 /data/data/<包名>/files/engine/learn.log` 找到第一处的偏移 N，再 `adb shell "printf '\\377' | dd of=/data/data/<包名>/files/engine/learn.log bs=1 seek=N conv=notrunc"` 改掉那一个字节）：改的是记录里的字，不是记录的长度，不要随便挑偏移，落在长度上时读到那里就停、后面不再照常；再在同一目录放一个 `learn.log.unreadable.x`（名字像但不是副本）。
 - **操作**：回测试页点「普通文本」框弹出键盘，看提示；点 w x m；强行停止再弹出一次键盘；看 `files/engine/` 里的文件。再打开 **用户词库**，点 **清空学到的**（不勾 **全部清空**），确认；再看 `files/engine/`。
-- **预期**：第一次弹出键盘时提示「学习记录有读不出来的内容……」一次（停 2 秒，不因打字收起）；坏的那条前后读得出的照常（坏的是「你好」那条，后面「汪小明」的记录照读：wxm 里仍有「汪小明」）；`files/engine/` 里有 `learn.log.unreadable`（原文件整份另存）；第二次弹出不再提示，也没有多出 `learn.log.unreadable.1`。清空以后 `learn.log.unreadable` 不在了，`learn.log.unreadable.x` 还在。勾 **全部清空**、清掉最近也一样删副本（这一句由 Rust 引擎的测试查，步骤里不做）。
+- **预期**：第一次弹出键盘时提示「学习记录有读不出来的内容……」一次（停 2 秒，不因打字收起）；坏的那条前后读得出的照常（坏的是「你好」那条，后面「汪小明」的记录照读：wxm 里仍有「汪小明」）；`files/engine/` 里有 `learn.log.unreadable`（原文件整份另存）；第二次弹出不再提示，也没有多出 `learn.log.unreadable.1`。清空以后 `learn.log.unreadable` 不在了，`learn.log.unreadable.x` 还在。勾 **全部清空**、清掉最近也一样删副本（这一句由 Rust `a_clear_takes_the_copies_of_the_record_kept_aside` 查，步骤里不做）。
 - **JVM**：Rust `records_garbled_mid_log_are_dropped_and_the_rest_read_on`（中间坏的记录跳过、其余照读、原文件另存）、Rust `a_clear_takes_the_copies_of_the_record_kept_aside`（清空时删掉另存的副本）、Rust `a_log_that_is_not_one_this_reads_is_kept_aside_and_said_so`（整份读不出时另存并报 KeptAside）、`EngineBridgeTest$Made.aLearningRecordThatDoesNotReadIsSaidKeptAside`（读不出的学习记录另存、在键盘上说一次）、`EngineBridgeTest$Made.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（KeptAside 说 `learning_kept_aside`，每个进程一次）；设备上不跑。
 
 ### WD-48 [P1] 手动加的词、屏蔽的词、常用词、自定义短语存不下：各自提示一次，这次只在内存里
@@ -590,7 +596,7 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **前提**：B0-设置。
 - **操作**：**词库与短语 → 用户词库** → **手动添加的词** → +，加「油墨后」，拼音空着；回测试页「普通文本」框打 `youmohou`。
 - **预期**：第一个是「油墨后」，「幽默后」还在候选里（0.7.2 及以前只剩「油墨后」，同音的整句都没了）。
-- **iOS、鸿蒙**：手工照做（12-08 的报告来自鸿蒙）；排序在共用的 Rust 引擎里，`learning_ops.rs` 的 `a_word_added_over_the_whole_input_leaves_its_homophones_shown`、`…_stays_first_over_the_models_pick` 断言。
+- **iOS、鸿蒙**：手工照做（12-08 的报告来自鸿蒙）；排序在共用的 Rust 引擎里，`kept.rs` 的 `a_word_added_over_the_whole_input_leaves_its_homophones_shown`、`learning_ops.rs` 的 `a_word_added_over_the_whole_input_stays_first_over_the_models_pick` 断言。
 
 ### WD-79 [P1] 手动加的词只盖住一段拼音时，同音的整句也还在
 - **前提**：B0-设置。
@@ -604,3 +610,21 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **预期**：选择器里 `phrases-wd80` 和 `shot.png` 都能选（不灰）；`phrases-wd80` 照常导入，页底提示条「导入了 N 条短语」，列表里有 sh →「上海」；`shot.png` 提示「没有导入：这不是文本文件」，列表不变。**常用词**、**语音输入 → 语音写法** 的 ⋮ → **导入** 和 **通用输入 → 导入辅助码码表** 的选择器也一样什么文件都能选（三星的「我的文件」以前把不是 `.txt` 的文件灰掉）。
 - **JVM**：`OpenedFilesUatTest.theTextImportsPickAnyFile`（三页的选择器要的是 `*/*`）、`OpenedFilesUatTest.aPhraseFileOfAnyNameImportsAndOneThatIsNoTextIsRefused`。
 - **设备**：脚本（只跑 `phrases-wd80` 的导入）。
+
+### WD-81 [P2] 屏蔽过的多音词又手动加回，五笔、笔画里也有
+- **前提**：B0-五笔，启用笔画；**用户词库 → 屏蔽的词** 里有「大夫」（在拼音里打 dafu，长按「大夫」屏蔽）。
+- **操作**：在 **手动添加的词** 里加「大夫」，读音 dai fu；切到五笔打 d d f w；切到笔画，打 一 丿 丶 分词 一 一 丿 丶。
+- **预期**：加之前五笔 ddfw 里没有「大夫」；加了以后五笔、笔画里「大夫」都是第一个，不因为以前屏蔽过而没有。
+- **JVM**：Rust `a_word_blocked_however_read_and_added_by_hand_as_one_reading_is_typed_in_the_tables_and_strokes_again`；设备上手工跑。
+
+### WD-82 [P2] 删掉学到的词后撤销，手动加的同一个词也回来
+- **前提**：B0。先打 x u j i n g，点「徐」再点「婧」，清空，再这样打一遍，「徐婧」进了 **自动学到的词**；然后在 **手动添加的词** 里加「徐婧」（xu jing）。顺序不能反：先手动加，再打就是整个词上屏，进不了自动学到的词。
+- **操作**：看两个列表里都有「徐婧」；在自动学到的词里删掉它，看两个列表；点提示条的 **撤销**，再看两个列表；打 x u j i n g。
+- **预期**：删掉后两个列表里都没有；撤销后两处都回来，打得出「徐婧」。
+- **JVM**：Rust `always_goes_with_a_deleted_word_and_comes_back_with_its_undo`；设备上手工跑。
+
+### WD-83 [P1] 自定义短语排在设定的位置：前面有只用到一部分拼音的候选时也一样
+- **前提**：B0-设置，在 **自定义短语** 里加 `tianqibucuo` → 测试短语（位置 7）。
+- **操作**：回测试页打 tianqibucuo，看前八个候选；点第一个「天气不错」，清空，再打一遍。
+- **预期**：两遍「测试短语」都正好是第七个，前面六个里有「天气」（只用到 tianqi 的，不是整串拼音的），不会因为它少算一位排到第六。
+- **JVM**：Rust `a_phrase_and_the_emoji_keep_their_places_among_words_over_a_part_of_the_keys`、`LexiconUatTest.aPhraseKeepsItsPlaceAfterAWordOverPartOfTheKeys`（:lib:ime-eval:uatTest，真数据，第一遍）；设备上手工跑。

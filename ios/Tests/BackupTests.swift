@@ -1,15 +1,15 @@
 import XCTest
 @testable import Youmo
 
-/// 备份与恢复 on directories and settings of the tests' own, with no text pack: the files and the settings. The learning
-/// is ffi-ios' restore_door tests' and testBackup's.
+/// 备份与恢复 on directories and settings of the tests' own, with no text pack: the files and the settings; the learning
+/// with the app's own pack. The rest of it is ffi-ios' restore_door tests' and testBackup's.
 final class BackupTests: XCTestCase {
     private struct Phone {
         let dir: URL
         let settings: UserDefaults
 
         func restores(_ launch: String = Restores.random()) throws -> Restores {
-            try Restores(dir: dir, settings: settings, launch: launch, wait: 0, wantStore: {})
+            try Restores(dir: dir, settings: settings, launch: launch, wait: 0, wantStore: {}, pack: { nil })
         }
     }
 
@@ -120,6 +120,72 @@ final class BackupTests: XCTestCase {
         XCTAssertNil(r.undoInfo())
     }
 
+    private func learned(_ p: Phone) throws -> Set<String> {
+        let e = try Keyboard.onStore(data: home.appendingPathComponent("own.youmopack").path, userDir: p.dir.appendingPathComponent("engine").path,
+                                     offsetMs: 0, lockWaitMs: 2000, clearing: false)
+        defer { _ = try? e.close(timeoutMs: 5000) }
+        return Set(try e.userWords(kind: .learned).map(\.text) + e.userWords(kind: .added).map(\.text))
+    }
+
+    /// As from the App Store, nothing imported: the words go into the backup, come back on another phone, and go again
+    /// as the restore is undone. The same with an imported pack that does not open.
+    func testTheLearningWithTheAppsOwnPackAlone() throws {
+        let own = home.appendingPathComponent("own.youmopack")
+        try TestPack.real(at: own)
+        addTeardownBlock {
+            Shared.testContainer = nil
+            Shared.resetForTests()
+        }
+        for broken in [false, true] {
+            let a = try phone("a\(broken)"), b = try phone("b\(broken)")
+            // the pack as the app asks for it (Shared.pack)
+            func on(_ p: Phone) throws -> Restores {
+                Shared.testContainer = p.dir
+                Shared.testBundledPack = own
+                return try Restores(dir: p.dir, settings: p.settings, wait: 2000, wantStore: {})
+            }
+            if broken {
+                for p in [a, b] { try TestPack.make(version: 99_999).write(to: p.dir.appendingPathComponent("text.youmopack")) }
+            }
+            let file = home.appendingPathComponent("learning-\(broken).youmobackup")
+            let from = try on(a)
+            if broken { XCTAssertEqual(Shared.pack, Shared.importedPack) }
+            try FileManager.default.createDirectory(at: a.dir.appendingPathComponent("engine"), withIntermediateDirectories: true)
+            let engine = try Keyboard.onStore(data: own.path, userDir: a.dir.appendingPathComponent("engine").path, offsetMs: 0,
+                                              lockWaitMs: 2000, clearing: false)
+            XCTAssertEqual(try engine.putWord(text: "莫猴键", pinyin: "", block: false), .done)
+            // 莫猴 typed a character at a time, then whole: no word of the dictionary's, the user's own once committed twice
+            var shown: KeyReply?
+            for text in ["莫", "猴", "莫猴"] {
+                if text != "猴" { shown = try "mohou".map { try engine.key(key: String($0), learning: true) }.last }
+                for _ in 0..<40 where shown?.candidates.contains(text) == false { shown = try engine.key(key: "pageDown", learning: true) }
+                let at = try XCTUnwrap(shown?.candidates.firstIndex(of: text), text)
+                shown = try engine.pick(index: Int32(at), text: text, learning: true)
+            }
+            XCTAssertTrue(try engine.close(timeoutMs: 5000))
+            let typed = try learned(a)
+            XCTAssertTrue(typed.isSuperset(of: ["莫猴键", "莫猴"]), "\(typed)")
+
+            let made = try from.export(to: file)
+            XCTAssertTrue(made.learning)
+            XCTAssertFalse(BackupTexts.lacks(made).contains("学到的词没有带上"), BackupTexts.lacks(made))
+
+            let to = try on(b)
+            let read = try to.inspect(file)
+            XCTAssertTrue(read.preview.restore.contains { $0.kind == .learning })
+            XCTAssertEqual(try to.restore(read.id), 0)
+            let waiting = b.dir.appendingPathComponent("engine/learn.restore").path
+            XCTAssertEqual((try? FileManager.default.contentsOfDirectory(atPath: waiting)) ?? [], [], "merged in the app, not left to the keyboard")
+            let there = try learned(b)
+            XCTAssertTrue(there.isSuperset(of: ["莫猴键", "莫猴"]), "\(there)")
+
+            XCTAssertNotNil(to.undoInfo())
+            try to.undo()
+            XCTAssertNil(to.pending)
+            XCTAssertTrue(try learned(b).isDisjoint(with: ["莫猴键", "莫猴"]))
+        }
+    }
+
     /// The app ended right after the commit: its next start writes what was left, and it can still be undone.
     func testGoneOnWithAtTheNextStart() throws {
         let file = try full()
@@ -176,7 +242,7 @@ final class BackupTests: XCTestCase {
         let file = home.appendingPathComponent("old.zip")
         try Data("PK no backup".utf8).write(to: file)
         XCTAssertThrowsError(try phone("none").restores().inspect(file)) {
-            XCTAssertTrue(BackupTexts.failed($0).contains("安卓 0.7.1 及以前"), "\($0)")
+            XCTAssertTrue(BackupTexts.failed($0).contains("其他手机上 0.7.1 及以前"), "\($0)")
         }
     }
 
@@ -189,10 +255,11 @@ final class BackupTests: XCTestCase {
         func item(_ kind: BackupKind, _ how: BackupHow) -> BackupRestore { BackupRestore(kind: kind, count: 1, how: how) }
         let skip = [BackupSkip(kind: .favorites, reason: .notOnThisPlatform, count: 1, examples: [])]
         let p = BackupPreview(platform: "android", version: "0.7.2", created: 0, androidSame: false,
-                              restore: [item(.settings, .merge), item(.customPhrase, .replace), item(.commonWords, .clear), item(.learning, .merge)],
+                              restore: [item(.settings, .merge), item(.customPhrase, .replace), item(.commonWords, .clear), item(.voiceWriting, .clear),
+                                        item(.learning, .merge)],
                               skip: skip)
         let said = BackupTexts.confirm(p)
-        for part in ["安卓手机上的幽默输入法 0.7.2", "会换成备份里的：设置、自定义短语。", "iPhone 上的会清空：常用词。", "合并：学到的词。", "有 1 项"] {
+        for part in ["其他手机上的幽默输入法 0.7.2", "会换成备份里的：设置、自定义短语。", "iPhone 上的会清空：常用词。", "合并：学到的词。", "有 1 项"] {
             XCTAssertTrue(said.contains(part), "\(part): \(said)")
         }
         XCTAssertEqual(BackupTexts.skipped(skip), "剪贴板收藏：这个平台没有")

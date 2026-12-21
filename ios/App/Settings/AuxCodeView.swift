@@ -1,7 +1,7 @@
 import SwiftUI
 
 /// 导入辅助码码表: a `字=码` file read by the engine's own rules into the App Group's learning directory, which the
-/// keyboard reads as an input starts (with 完全访问; without it the keyboard sees none).
+/// keyboard reads as an input starts.
 struct AuxCodeView: View {
     @State private var kept = AuxKept(chars: 0, onLuan17: false)
     @State private var picking = false
@@ -25,7 +25,6 @@ struct AuxCodeView: View {
                     .foregroundStyle(Color.primary)
                     .accessibilityIdentifier("auxImport")
                 if let said { Text(said).foregroundStyle(.secondary).accessibilityIdentifier("auxSaid") }
-                Text("键盘要开「完全访问」才读得到导入的码表；内置的自然码不用。").font(.subheadline).foregroundStyle(.secondary)
             }
         }
         // the saved table read off the main thread: up to 8 MB to parse

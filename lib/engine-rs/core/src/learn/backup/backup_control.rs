@@ -75,7 +75,8 @@ pub struct BackupControl<'a> {
     /// Marked on top (true) or as the only ones (false, 退回恢复前).
     put_voice_always: Box<PutFn<'a, [Text]>>,
     old_order: Box<OldOrderFn<'a>>,
-    /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose them.
+    /// Whether the lists and the record were read: else a copy would hold them as empty, and going back to it lose
+    /// them.
     read: Box<dyn Fn() -> bool + 'a>,
     /// Writes again what the disk refused; whether the lists and the record are all on it.
     saved: Box<dyn Fn() -> bool + 'a>,
@@ -378,11 +379,23 @@ impl<'a> BackupControl<'a> {
         if moved && !theirs {
             backup.state.move_firsts(&tables, &kept.unwrap_or_default());
         }
-        // a word deleted on the phone comes back from no backup, unless the user has it again
+        // a word deleted on the phone comes back from no backup, unless the user has it again; one the backup has added
+        // by hand is the user's again with its list, uses and all
+        let here: HashSet<Text> = (self.lists)().0.into_iter().map(|w| w.text).collect();
         let gone: Vec<Text> = self.with_state(|s| {
-            let had = |t: &Text| s.buried.contains(t) && !s.mine.contains_key(t);
-            let texts = backup.state.mine.keys().chain(backup.state.table_words.keys().map(|k| &k.2));
-            texts.filter(|t| had(t)).cloned().collect::<HashSet<_>>().into_iter().collect()
+            let b = &backup.state;
+            let again = |t: &Text| s.mine.contains_key(t) || here.contains(t) || !s.imports.places_of(t).is_empty();
+            let tables: HashSet<&Text> = b.table_words.keys().map(|k| &k.2).collect();
+            let added: HashSet<&Text> = backup.added.iter().map(|w| &w.text).collect();
+            let learned = |t: &Text| {
+                !b.imports.places_of(t).is_empty()
+                    || b.word_uses.contains_key(t)
+                    || b.runs.contains_key(t)
+                    || b.pending.contains_key(t)
+            };
+            let theirs =
+                |t: &&Text| b.mine.contains_key(*t) || tables.contains(*t) || !added.contains(*t) && learned(t);
+            s.buried.iter().filter(|t| !again(t)).filter(theirs).cloned().collect()
         });
         for text in gone {
             // as of the backup's own last record: its head stays as it was
@@ -455,9 +468,9 @@ impl<'a> BackupControl<'a> {
         self.with_state(|s| s.last_minute <= (made.div_euclid(MINUTE) as i32).max(s.restored_minute))
     }
 
-    /// 退回恢复前: restores lists and learning from the pre-restore copy, then deletes it once all is saved; typing day and seq stay the
-    /// phone's so later backups are not in its future (`revert`). One under way is finished, from the disk where
-    /// another engine left it.
+    /// 退回恢复前: restores lists and learning from the pre-restore copy, then deletes it once all is saved; typing day and
+    /// seq stay the phone's so later backups are not in its future (`revert`). One under way is finished, from the disk
+    /// where another engine left it.
     pub fn revert(&self) -> io::Result<bool> {
         self.check_read()?;
         let Some(bytes) = self.backups.before_restore()? else { return Ok(false) };

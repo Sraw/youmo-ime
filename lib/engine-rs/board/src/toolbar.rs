@@ -397,8 +397,8 @@ impl ToolbarConfig {
         self.toolbar.insert(at, item);
     }
 
-    /// The settings page's lines of the buttons the keyboard `has`: the left's, the toolbar's, the right's, each under its
-    /// heading.
+    /// The settings page's lines of the buttons the keyboard `has`: the left's, the toolbar's, the right's, each under
+    /// its heading.
     pub fn rows(&self, has: impl Fn(Button) -> bool) -> Vec<Row> {
         let section = |place, items: &[Item]| {
             let mine = items.iter().filter(|i| has(i.button)).map(|&i| Row::Button(i));
@@ -768,7 +768,7 @@ mod tests {
         let config = ToolbarConfig::parse("undo,redo,cursor_move,|,hide,|,globe");
         let layout = config.layout(&EVERYTHING);
         assert_eq!(keys(&layout.left), ["globe"]);
-        // 8 slots: menu, 🌐, three of the toolbar's and ⋯ (undo redo cursor_move... no: 8 - 1 - 1 - 1 - ⋯ = 4 for the toolbar)
+        // 8 slots: the menu key, 🌐, ⌄ and ⋯ leave 4, more than the 3 shown
         let slots = layout.slots(800, 100, 0);
         assert_eq!(slots.count, 8);
         assert_eq!(keys(&slots.toolbar), ["undo", "redo", "cursor_move", "more"]);

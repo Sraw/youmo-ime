@@ -244,7 +244,7 @@ fn char_length(text: &[u16], i: usize, end: usize) -> usize {
     if (0xD800..0xDC00).contains(&text[i]) && i + 1 < end && (0xDC00..0xE000).contains(&text[i + 1]) { 2 } else { 1 }
 }
 
-/// `OpenCCData`: `engine/opencc-s2tw.data` (ime-dict-tool's `opencc`). Big-endian: `OCS2TW01`, the dictionary
+/// `OpenCCData`: `engine/opencc-s2tw.data` (youmo-dict's `opencc`). Big-endian: `OCS2TW01`, the dictionary
 /// count, then each: key count n, longest key, key and value char lengths, n+1 key offsets, n+1 value offsets, key
 /// chars, value chars (UTF-16).
 pub struct OpenCcData;

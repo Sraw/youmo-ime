@@ -38,8 +38,8 @@ pub struct Own {
     pub favorites: Vec<Favorite>,
     /// the themes made in Android's App, each written as a pack for the other platforms
     pub custom_themes: Vec<CustomTheme>,
-    /// Android's own files and empty directories, by their names under `android/`; one the backup has as an item is left
-    /// out, and one gone since it was listed
+    /// Android's own files and empty directories, by their names under `android/`; one the backup has as an item is
+    /// left out, and one gone since it was listed
     pub android: Vec<(String, PathBuf)>,
 }
 
@@ -236,8 +236,8 @@ impl Writer {
     }
 }
 
-/// The id of a theme named `name`: the name where it can be one, else what it has of one and its hash. The same on every
-/// phone and whatever else is there: a restore replaces the theme of its id.
+/// The id of a theme named `name`: the name where it can be one, else what it has of one and its hash. The same on
+/// every phone and whatever else is there: a restore replaces the theme of its id.
 pub fn theme_id(name: &str) -> String {
     let name = to_nfc(name);
     if valid_id(&name) {

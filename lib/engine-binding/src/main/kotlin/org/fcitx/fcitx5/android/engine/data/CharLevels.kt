@@ -4,9 +4,9 @@
  */
 package org.fcitx.fcitx5.android.engine.data
 
-import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryException
 import org.fcitx.fcitx5.android.engine.rs.ffi.Opened
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsCharLevels
+import org.fcitx.fcitx5.android.engine.user.dictionaryCall
 import java.io.IOException
 import java.util.Arrays
 
@@ -27,10 +27,6 @@ class CharLevels private constructor(private val table: RsCharLevels) {
 
     companion object {
         /** @throws IOException if [file] cannot be read as the table */
-        fun load(file: Opened): CharLevels = try {
-            CharLevels(RsCharLevels.open(file))
-        } catch (e: DictionaryException) {
-            throw IOException(e.message, e)
-        }
+        fun load(file: Opened): CharLevels = dictionaryCall { CharLevels(RsCharLevels.open(file)) }
     }
 }

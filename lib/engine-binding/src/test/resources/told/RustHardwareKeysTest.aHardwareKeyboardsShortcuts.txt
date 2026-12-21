@@ -58,4 +58,5 @@
 [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
 [true, TOGGLE pinyin keyboard-us, false, false, false, false, false, true, false, false, TOGGLE wubi keyboard-us, true, false, false, TOGGLE keyboard-us pinyin, false, false, false, false, false, false, false, false, false, false, false, false, true, false, TOGGLE shuangpin keyboard-us, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
 [false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false, false]
-340 more, 3dbb5fb8d70cb24f9bf7d495e9a7168b7632d0997a9527e2170d307c9eb8eaeb
+61-260 83bc6aadced50875
+261-400 84ad908951fc39aa

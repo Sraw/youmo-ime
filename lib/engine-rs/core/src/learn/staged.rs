@@ -15,13 +15,21 @@ use std::sync::Arc;
 /// Beside the record's file.
 pub const SUFFIX: &str = ".staged";
 const HEADER: &str = "youmo-staged 1";
-/// Lines at most before the file is written anew from what is staged.
+/// Lines at most before the file is written anew from what is staged; twice what is staged where that is more.
 pub const MOST_LINES: usize = 4 * STAGED;
 
 pub struct StagedStore {
     file: Option<Arc<dyn LogFile>>,
     by_im: BTreeMap<Text, Staged>,
+    // the file begins with our header line: without, the next read takes it for another build's
+    ours: bool,
+    // those of the file, or the sightings since a disk refused its first, and at how many it is written anew
     lines: usize,
+    fold_at: usize,
+    // the last writing anew failed
+    refused: bool,
+    // an append failed since the last writing anew: part of a line may be there
+    torn: bool,
     read: bool,
 }
 
@@ -32,7 +40,8 @@ fn line(im: &[u16], text: &[u16], before: &[u16], after: &[u16]) -> String {
 
 impl StagedStore {
     pub fn new(file: Option<Arc<dyn LogFile>>) -> Self {
-        StagedStore { file, by_im: BTreeMap::new(), lines: 0, read: false }
+        let by_im = BTreeMap::new();
+        StagedStore { file, by_im, ours: false, lines: 0, fold_at: 0, refused: false, torn: false, read: false }
     }
 
     /// [Staged::seen] for [im]'s table, kept.
@@ -43,12 +52,32 @@ impl StagedStore {
         if fields.iter().any(|f| f.iter().any(|&c| c == u16::from(b'\t') || c == u16::from(b'\n'))) {
             return learned;
         }
-        // a file without its header line is another build's to the next read
-        if self.lines == 0 || self.lines >= MOST_LINES {
-            self.fold();
-        } else if let Some(f) = &self.file {
-            let written = f.append().and_then(|mut o| o.write_all(line(im, text, before, after).as_bytes()));
-            self.lines = if written.is_ok() { self.lines + 1 } else { MOST_LINES };
+        if self.lines >= self.fold_at && self.fold() {
+            return learned;
+        }
+        if !self.ours {
+            self.lines += 1;
+            return learned;
+        }
+        if let Some(f) = &self.file {
+            match f.append().and_then(|mut o| o.write_all(line(im, text, before, after).as_bytes())) {
+                Ok(()) => {
+                    self.lines += 1;
+                    if std::mem::take(&mut self.torn) {
+                        // the disk takes writes again: written anew at the next sighting
+                        self.fold_at = self.lines;
+                    }
+                }
+                Err(_) => {
+                    self.torn = true;
+                    if self.refused {
+                        // a disk refusing both: counted as a line, so written anew after as many as [fold] waits for
+                        self.lines += 1;
+                    } else {
+                        self.fold_at = self.lines;
+                    }
+                }
+            }
         }
         learned
     }
@@ -64,7 +93,7 @@ impl StagedStore {
             delete_replaced(&**f)?;
         }
         self.by_im.clear();
-        self.lines = 0;
+        (self.ours, self.lines, self.fold_at, self.refused, self.torn) = (false, 0, 0, false, false);
         self.read = true;
         Ok(())
     }
@@ -79,9 +108,9 @@ impl StagedStore {
         let mut lines = text.lines();
         if lines.next() != Some(HEADER) {
             // another build's: written anew at the next sighting
-            self.lines = MOST_LINES;
             return;
         }
+        (self.ours, self.fold_at) = (true, MOST_LINES);
         for l in lines {
             self.lines += 1;
             let u = |s: &str| -> Text { s.encode_utf16().collect() };
@@ -91,8 +120,9 @@ impl StagedStore {
         }
     }
 
-    fn fold(&mut self) {
-        let Some(f) = &self.file else { return };
+    // whether the file is written anew
+    fn fold(&mut self) -> bool {
+        let Some(f) = &self.file else { return false };
         let mut out = format!("{HEADER}\n");
         let mut lines = 0;
         for (im, staged) in &self.by_im {
@@ -102,8 +132,14 @@ impl StagedStore {
             }
         }
         let written = replace_file(&**f, &*f.beside(".new"), |t| crate::platform::write(t, out.as_bytes()));
-        // what did not go on disk is tried again at the next sighting
-        self.lines = if written.is_ok() { lines } else { MOST_LINES };
+        self.refused = written.is_err();
+        if written.is_ok() {
+            (self.ours, self.lines, self.fold_at, self.torn) = (true, lines, MOST_LINES.max(2 * lines), false);
+        } else {
+            // not tried again at each sighting: the disk may refuse for long
+            self.fold_at = self.lines + STAGED;
+        }
+        written.is_ok()
     }
 }
 
@@ -169,6 +205,45 @@ mod tests {
         // the newest stays: one other neighbour each side and it is learned
         let newest = format!("{}王", char::from_u32(0x4e00 + ((MOST_LINES + 9) % 300) as u32).unwrap());
         assert!(seen(&mut again, "wubi", &newest, "去", ""));
+    }
+
+    // the lines of the file after each of [n] more sightings by the last of [tables]
+    fn lines_after(s: &mut StagedStore, d: &Dir, tables: &[&str], n: usize) -> Vec<usize> {
+        let sight = |s: &mut StagedStore, im: &str, i: usize| {
+            let text = format!("{}王", char::from_u32(0x4e00 + i as u32).unwrap());
+            // two neighbours before it, one after: never learned
+            assert!(!seen(s, im, &text, "叫", "来") && !seen(s, im, &text, "去", "来"));
+        };
+        tables.iter().for_each(|im| (0..STAGED).for_each(|i| sight(s, im, i)));
+        let lines = || String::from_utf8(d.file().read().unwrap()).unwrap().lines().count();
+        (0..n)
+            .map(|i| {
+                sight(s, tables[tables.len() - 1], STAGED + i);
+                lines()
+            })
+            .collect()
+    }
+
+    #[test]
+    fn tables_full_have_their_file_appended_to_not_written_anew_at_each_sighting() {
+        let d = Dir::new("tables");
+        let mut s = StagedStore::new(Some(d.file()));
+        let lines = lines_after(&mut s, &d, &["wubi", "cj", "erbi"], 50);
+        assert!(lines[0] > MOST_LINES, "{lines:?}");
+        assert!(lines.windows(2).filter(|w| w[1] != w[0] + 2).count() <= 1, "{lines:?}");
+    }
+
+    #[test]
+    fn a_file_the_disk_does_not_write_anew_is_appended_to() {
+        let d = Dir::new("refused");
+        let mut s = StagedStore::new(Some(d.file()));
+        assert!(!seen(&mut s, "wubi", "甜王", "叫", "来"));
+        std::fs::create_dir_all(d.0.join("learn.log.staged.new/in the way")).unwrap();
+        let lines = lines_after(&mut s, &d, &["wubi", "cj", "erbi"], 50);
+        assert!(lines[0] > MOST_LINES && lines.windows(2).all(|w| w[1] == w[0] + 2), "{lines:?}");
+        let mut again = StagedStore::new(Some(d.file()));
+        again.read();
+        assert_eq!(again.by_im[&u("erbi")].sightings(), s.by_im[&u("erbi")].sightings());
     }
 
     #[test]

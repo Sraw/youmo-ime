@@ -15,6 +15,7 @@ import android.widget.CheckBox
 import android.widget.CompoundButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -157,6 +158,7 @@ class ImeSwitchUatTest {
                 callback.onMove(list, list.findViewHolderForAdapterPosition(to + 1)!!, list.findViewHolderForAdapterPosition(to)!!)
                 idle()
             }
+            callback.onSelectedChanged(null, ItemTouchHelper.ACTION_STATE_IDLE)
             idle()
             assertEquals(listOf(wubi, KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH).map(::name), rows(list))
         }

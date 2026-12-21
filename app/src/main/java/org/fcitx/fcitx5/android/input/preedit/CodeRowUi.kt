@@ -49,8 +49,8 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
 
     var enlarged = false
         private set
-    // a tap's or hold's: the code the engine answers with keeps the row grown, the cursor at its end too
-    private var touched = false
+    // a tap's or a hold's steps the engine has yet to answer: each answer keeps the row grown, the cursor at its end too
+    private var asked = 0
     private var holding = false
     private var heldAt = -1
     private var heldX = 0f
@@ -98,7 +98,7 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
                     return true
                 }
                 if (preeditShown.isEmpty()) return false
-                touched = true
+                asked++
                 grow(true)
                 onTap?.invoke(RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown))
                 return true
@@ -107,7 +107,6 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
             override fun onLongPress(e: MotionEvent) {
                 if (preeditShown.isEmpty()) return
                 holding = true
-                touched = true
                 heldAt = -1
                 row.requestDisallowInterceptTouchEvent(true)
                 // before growing: a new text size leaves no layout till the next pass
@@ -142,6 +141,8 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         if (at != heldAt) {
             if (heldAt >= 0) onStep?.invoke()
             heldAt = at
+            // a fast drag is lifted with several to come
+            asked++
             onTap?.invoke(at)
         }
         magnify()
@@ -177,9 +178,13 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         upView.isClickable = notice > 0
         belowShown = belowAt + if (cursorShown in 0..belowAt) 1 else 0
         auxShown = inputPanel.auxUp.length
-        preeditShown = inputPanel.preedit.toString()
-        grow(RustCodeRow.enlarged(enlarged, touched || holding, preeditShown.isEmpty(), cursorShown))
-        touched = false
+        val code = inputPanel.preedit.toString()
+        val touched = asked > 0 || holding
+        // the steps asked on the code before are dropped, never answered
+        asked = if (code == preeditShown) maxOf(0, asked - 1) else 0
+        preeditShown = code
+        // at every key: not asked of a row never touched
+        grow((enlarged || touched) && RustCodeRow.enlarged(enlarged, touched, preeditShown.isEmpty(), cursorShown))
         if (preeditShown.isEmpty() && holding) {
             holding = false
             onMagnified?.invoke()

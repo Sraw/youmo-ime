@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.keyboard.canvas
 import android.app.Activity
 import android.content.Context
 import android.content.ContextWrapper
+import android.os.LocaleList
 import androidx.annotation.MainThread
 import androidx.annotation.VisibleForTesting
 import org.fcitx.fcitx5.android.data.theme.BoardImages
@@ -156,7 +157,8 @@ class SceneBoard(
         // by look and a pack's fonts (two packs of one look may name others): as many as SceneThemes keeps
         // of one kind (4), not the scenes
         private const val KEPT_LOOKS = 4
-        private val measurers = lruMap<Pair<ThemeLook, Map<String, String>>, AndroidTextMeasurer>(KEPT_LOOKS)
+        // by the languages too: a Paint keeps those it was made in, and with them the fonts it falls back to
+        private val measurers = lruMap<Triple<ThemeLook, Map<String, String>, LocaleList>, AndroidTextMeasurer>(KEPT_LOOKS)
         private val scenesKept = ArrayDeque<Made>()
 
         private const val KEPT_FELL_BACK = 16
@@ -214,7 +216,9 @@ class SceneBoard(
         var measurerFor: (() -> TextMeasurer)? = null
 
         internal fun measurer(of: Theme, look: ThemeLook): AndroidTextMeasurer =
-            measurers.getOrPut(look to (of as? Theme.Pack)?.drawn?.fonts.orEmpty()) { AndroidTextMeasurer(SceneFonts.of(of, look)) }
+            measurers.getOrPut(Triple(look, (of as? Theme.Pack)?.drawn?.fonts.orEmpty(), LocaleList.getDefault())) {
+                AndroidTextMeasurer(SceneFonts.of(of, look))
+            }
 
         /**
          * [theme], or the built-in of the same lightness where the engine makes no theme of it or the shown

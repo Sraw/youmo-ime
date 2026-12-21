@@ -10,12 +10,36 @@ import {
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MIN_CANDIDATE_SP,
   SIDE_LEVELS, SizeLevels
 } from '../common/SizeStyle';
-import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
-
+import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
 
 interface RowText {
   title: string;
   summary: string;
+}
+
+interface ListRow extends RowText {
+  names: string[];
+  at: number;
+  puts: (i: number) => [string, preferences.ValueType][];
+  id: string;
+}
+
+interface LevelsRow extends RowText {
+  levels: SizeLevels;
+  follow: boolean;
+  held: number[];
+  id: string;
+}
+
+interface ChoiceRow {
+  title: string;
+  key: string;
+  choices: string[][];
+  value: string;
+}
+
+function indexed(names: string[]): string[][] {
+  return names.map((n: string, i: number) => [`${i}`, n]);
 }
 
 @Entry
@@ -94,31 +118,31 @@ struct SizeStylePage {
     .layoutWeight(1)
   }
 
-  // [names] by index; choosing [i] writes [puts(i)]; [id] the row's
+  // one object literal for each of these builders, so that a row shows what is stored again (Look.ets's pickRow says why).
+  // [names] by index; choosing [i] writes [puts(i)]
   @Builder
-  listRow(r: RowText, names: string[], at: number, puts: (i: number) => [string, preferences.ValueType][], id: string) {
-    Row() {
-      this.row({ title: r.title, summary: r.summary })
-      Select(names.map((n: string) => { const o: SelectOption = { value: n }; return o; }))
-        .selected(at)
-        .value(names[at] ?? '')
-        .onSelect((i: number) => this.put(puts(i)))
-        .id(id)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+  listRow(r: ListRow) {
+    pickRow({
+      title: r.title, summary: r.summary, choices: indexed(r.names), value: `${r.at}`, said: '', id: r.id, offered: true,
+      wide: longChoices(this.getUIContext(), indexed(r.names)), pick: (i: number) => this.put(r.puts(i))
+    })
   }
 
   @Builder
-  levelsRow(title: string, summary: string, l: SizeLevels, follow: boolean, held: number[], id: string) {
-    this.listRow({ title: title, summary: summary }, [FOLLOW_THEME_LABEL].concat(l.names), this.levelAt(l, follow, held),
-      (i: number) => l.puts(i), id)
+  levelsRow(r: LevelsRow) {
+    this.listRow({
+      title: r.title, summary: r.summary, names: [FOLLOW_THEME_LABEL].concat(r.levels.names), at: this.levelAt(r.levels, r.follow, r.held),
+      puts: (i: number) => r.levels.puts(i), id: r.id
+    })
   }
 
   @Builder
-  choiceRow(title: string, key: string, choices: string[][], value: string) {
-    this.listRow({ title: title, summary: '' }, choices.map((c: string[]) => c[1]),
-      Math.max(0, choices.findIndex((c: string[]) => c[0] === value)), (i: number) => [[key, choices[i][0]]], `size-${key}`)
+  choiceRow(r: ChoiceRow) {
+    this.listRow({
+      title: r.title, summary: '', names: r.choices.map((c: string[]) => c[1]),
+      at: Math.max(0, r.choices.findIndex((c: string[]) => c[0] === r.value)), puts: (i: number) => [[r.key, r.choices[i][0]]],
+      id: `size-${r.key}`
+    })
   }
 
   build() {
@@ -128,20 +152,31 @@ struct SizeStylePage {
         Column() {
 
           this.section('大小')
-          this.levelsRow('键盘高度', '跟随主题：用主题里定的高度，主题没定就是标准', this.heights, this.s.size.heightFollow, this.s.size.height,
-            'size-keyboard_height_level')
-          this.levelsRow('键盘两侧边距', '手大屏小时加宽能减少按到边上的键', SIDE_LEVELS, this.s.size.sideFollow, this.s.size.side,
-            'size-keyboard_side_padding_level')
-          this.levelsRow('键盘底部边距', '全面屏手势条挡键时加一点；手势条隐藏了、键盘下面还空着一条时选「贴底」', BOTTOM_LEVELS,
-            this.s.size.bottomFollow, this.s.size.bottom, 'size-keyboard_bottom_padding_level')
-          this.listRow({ title: '编码行', summary: '' }, CODE_ROWS.map((c: string[]) => c[1]),
-            Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), (i: number) => this.codeRowPuts(i),
-            `size-${CODE_ROW}`)
-          this.listRow({ title: '候选字号', summary: '候选栏里字的大小；联想词和展开的候选跟着变' },
-            CANDIDATE_SIZES.map((sp: number) => `${sp} sp`),
-            this.s.size.candidateTextSp - MIN_CANDIDATE_SP, (i: number) => [[CANDIDATE_TEXT_SIZE, MIN_CANDIDATE_SP + i]],
-            `size-${CANDIDATE_TEXT_SIZE}`)
-          this.choiceRow('候选栏最多显示几个词', CANDIDATE_BAR_COUNT, CANDIDATE_BAR_COUNTS, this.s.size.candidateBarCount)
+          this.levelsRow({
+            title: '键盘高度', summary: '跟随主题：用主题里定的高度，主题没定就是标准', levels: this.heights,
+            follow: this.s.size.heightFollow, held: this.s.size.height, id: 'size-keyboard_height_level'
+          })
+          this.levelsRow({
+            title: '键盘两侧边距', summary: '手大屏小时加宽能减少按到边上的键', levels: SIDE_LEVELS,
+            follow: this.s.size.sideFollow, held: this.s.size.side, id: 'size-keyboard_side_padding_level'
+          })
+          this.levelsRow({
+            title: '键盘底部边距', summary: '全面屏手势条挡键时加一点；手势条隐藏了、键盘下面还空着一条时选「贴底」', levels: BOTTOM_LEVELS,
+            follow: this.s.size.bottomFollow, held: this.s.size.bottom, id: 'size-keyboard_bottom_padding_level'
+          })
+          this.listRow({
+            title: '编码行', summary: '', names: CODE_ROWS.map((c: string[]) => c[1]),
+            at: Math.max(0, CODE_ROWS.findIndex((c: string[]) => c[0] === this.s.size.codeRow)), puts: (i: number) => this.codeRowPuts(i),
+            id: `size-${CODE_ROW}`
+          })
+          this.listRow({
+            title: '候选字号', summary: '候选栏里字的大小；联想词和展开的候选跟着变', names: CANDIDATE_SIZES.map((sp: number) => `${sp} sp`),
+            at: this.s.size.candidateTextSp - MIN_CANDIDATE_SP, puts: (i: number) => [[CANDIDATE_TEXT_SIZE, MIN_CANDIDATE_SP + i]],
+            id: `size-${CANDIDATE_TEXT_SIZE}`
+          })
+          this.choiceRow({
+            title: '候选栏最多显示几个词', key: CANDIDATE_BAR_COUNT, choices: CANDIDATE_BAR_COUNTS, value: this.s.size.candidateBarCount
+          })
           Row() {
             this.row({ title: '首选加底色', summary: '打字时，按空格会上屏的那个候选垫一块浅底色' })
             Toggle({ type: ToggleType.Switch, isOn: this.s.size.candidateFirstBlock })
@@ -162,10 +197,10 @@ struct SizeStylePage {
 
           this.section('按键样式')
           Text('跟随主题：用主题里的样式；选别的会盖过主题里的。').fontSize(13).fontColor(GREY)
-          this.choiceRow('按键边框', KEY_BORDER, KEY_BORDERS, this.s.size.keyBorder)
-          this.choiceRow('横向间距', KEY_H_SPACING, KEY_H_SPACINGS, this.s.size.keyHSpacing)
-          this.choiceRow('纵向间距', KEY_V_SPACING, KEY_V_SPACINGS, this.s.size.keyVSpacing)
-          this.choiceRow('按键圆角', KEY_RADIUS, KEY_RADII, this.s.size.keyRadius)
+          this.choiceRow({ title: '按键边框', key: KEY_BORDER, choices: KEY_BORDERS, value: this.s.size.keyBorder })
+          this.choiceRow({ title: '横向间距', key: KEY_H_SPACING, choices: KEY_H_SPACINGS, value: this.s.size.keyHSpacing })
+          this.choiceRow({ title: '纵向间距', key: KEY_V_SPACING, choices: KEY_V_SPACINGS, value: this.s.size.keyVSpacing })
+          this.choiceRow({ title: '按键圆角', key: KEY_RADIUS, choices: KEY_RADII, value: this.s.size.keyRadius })
         }
         .alignItems(HorizontalAlign.Start)
         .padding(24)

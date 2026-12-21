@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `table-blind`, `table-words` and `key-times` over a few made-up words.
+//! `table-blind`, `table-words`, `key-times` and `key-work` over a few made-up words.
 
 #![allow(dead_code)]
 
@@ -20,6 +20,8 @@ mod pinyin;
 #[path = "../../../dict/src/text.rs"]
 mod text;
 
+mod measures;
+
 use container::Writer;
 use pinyin::PinyinBuilder;
 use std::path::PathBuf;
@@ -29,7 +31,7 @@ use youmo_engine::data::CodeTable;
 use youmo_engine::pinyin::syllables;
 
 // each with the word model's log10, its reading and its strokes
-const WORDS: [(&str, f32, &str, &str); 8] = [
+const WORDS: [(&str, f32, &str, &str); 9] = [
     ("了", -1.5, "le", "zs"),
     ("去", -4.0, "qu", "hshzn"),
     ("云", -2.0, "yun", "hhzn"),
@@ -38,10 +40,11 @@ const WORDS: [(&str, f32, &str, &str); 8] = [
     ("来", -2.5, "lai", "hnphspn"),
     ("叫", -2.5, "jiao", "szhzs"),
     ("日期", -3.0, "ri qi", ""),
+    ("王云", -4.0, "wang yun", ""),
 ];
 
-// 去 before 云 in the table, whatever the model says; 日期 alone under the code 甜王 makes
-const WUBI: [(&str, &str); 8] = [
+// 去 before 云 in the table, whatever the model says; 日期 alone under the code 甜王 makes, 期 under 来叫's
+const WUBI: [(&str, &str); 9] = [
     ("b", "了"),
     ("fcua", "去"),
     ("fcua", "云"),
@@ -50,6 +53,7 @@ const WUBI: [(&str, &str); 8] = [
     ("goii", "来"),
     ("knhh", "叫"),
     ("tdgg", "日期"),
+    ("gokn", "期"),
 ];
 
 /// The app's data made up, in a directory gone with it.
@@ -88,8 +92,11 @@ impl Data {
 
     /// youmo-eval's [command] over this data: what it printed, told apart by columns, or why it did not run.
     fn eval(&self, command: &str, args: &[&str]) -> Result<Vec<Vec<String>>, String> {
-        let mut run = Command::new(env!("CARGO_BIN_EXE_youmo-eval"));
-        let out = run.arg(command).arg(&self.0).args(args).output().unwrap();
+        self.run(&[&[command, &self.path("")], args].concat())
+    }
+
+    fn run(&self, args: &[&str]) -> Result<Vec<Vec<String>>, String> {
+        let out = Command::new(env!("CARGO_BIN_EXE_youmo-eval")).args(args).output().unwrap();
         if !out.status.success() {
             return Err(String::from_utf8(out.stderr).unwrap());
         }
@@ -111,6 +118,8 @@ fn words() -> Vec<u8> {
         b.model.unigram(word, prob, 0.0).unwrap();
         b.entry(word, reading.split(' ').map(|s| syllables().id(s)).collect(), 0.0, 0).unwrap();
     }
+    // the only two that hold together when typed apart
+    b.model.ngram(&["来", "叫"], -0.5, 0.0).unwrap();
     b.build(&[]).unwrap()
 }
 
@@ -164,18 +173,36 @@ fn words_of_the_users_own_stop_a_code_and_take_no_first_place() {
 }
 
 #[test]
-fn characters_typed_apart_seen_too_few_times_make_no_word_paused_or_not() {
+fn characters_typed_apart_seen_too_few_times_make_no_word() {
     let d = Data::new();
     let text = d.write("text.txt", "叫甜王，来甜王\n甜王来\n");
     let labels = d.write("labels.tsv", "甜王\tW\n叫甜\tX\n");
     let out = d.path("out.tsv");
-    let args = [&text, "--labels", &labels, "--spell", "1", "--pauses", "0,1", "--own", "2", "--out", &out];
+    let args = [&text, "--labels", &labels, "--spell", "1", "--own", "2", "--out", &out];
     let printed = d.eval("table-words", &args).unwrap();
-    for stops in ["0%", "100%"] {
-        let found = printed.iter().find(|r| r.len() > 11 && r[3] == stops).unwrap();
-        assert_eq!(found[4..], ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0", "0"], "{stops}");
-    }
+    let found = printed.iter().find(|r| r.len() > 9 && r[0] == "wubi").unwrap();
+    assert_eq!(found[3..], ["0", "0", "0", "-", "0", "0", "0", "0", "0", "0"]);
     assert_eq!(d.read("out.tsv").len(), 1, "the head alone");
+}
+
+#[test]
+fn characters_typed_apart_often_enough_make_a_word_that_stops_its_code() {
+    let d = Data::new();
+    let text = d.write("text.txt", "王云来叫\n来叫王云\n");
+    let labels = d.write("labels.tsv", "来叫\tX\n王云\tW\n");
+    let out = d.path("out.tsv");
+    let row = |labels: &[&str]| -> Vec<String> {
+        let args = [&[text.as_str(), "--spell", "1", "--own", "2", "--out", &out], labels].concat();
+        let printed = d.eval("table-words", &args).unwrap();
+        printed.into_iter().find(|r| r.len() > 9 && r[0] == "wubi").unwrap().split_off(3)
+    };
+    // 来叫's code gokn, which put 期 in by itself till then, waits for a pick; 王云 is a word of the model's (A)
+    assert_eq!(row(&["--labels", &labels]), ["2", "0", "1", "50%", "0", "1", "1", "0", "1", "0"]);
+    assert_eq!(row(&[]), ["2", "0", "0", "-", "2", "1", "1", "0", "0", "0"]);
+    let mut rows = d.read("out.tsv");
+    rows[1..].sort();
+    let head = ["table", "text", "spell", "word", "label", "split"];
+    assert_eq!(rows, [head, ["wubi", "text", "1", "来叫", "?", "B"], ["wubi", "text", "1", "王云", "?", "A"]]);
 }
 
 #[test]
@@ -216,6 +243,16 @@ fn keys_are_timed_apart_by_what_the_one_before_did() {
             }
         }
     }
+}
+
+#[test]
+fn the_work_gate_fails_where_it_has_too_little_to_type() {
+    let d = Data::new();
+    for set in ["shuangpin-xiaohe.tsv", "pinyin-chat.tsv"] {
+        d.write(set, "lequ\t了去\tt\n");
+    }
+    let why = d.run(&["key-work", &d.path("words/engine/pinyin.data"), &d.path("")]).unwrap_err();
+    assert!(why.contains("1 lines to type, not 8"), "{why}");
 }
 
 #[test]

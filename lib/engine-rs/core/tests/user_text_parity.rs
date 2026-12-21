@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Words as text, as the Kotlin engine reads them (`parity/user/text.tsv` from `text-in.txt`): libime dictionary lines, word packs, likeliest readings and a typed
-//! history's rows, held to the Rust ones byte for byte.
+//! Words as text (`parity/user/text.tsv` from `text-in.txt`): libime dictionary lines, word packs, likeliest readings
+//! and a typed history's rows, byte for byte.
 
 use std::collections::BTreeSet;
 use std::fmt::Write;
@@ -51,7 +51,7 @@ fn readings(data: &PinyinData, texts: &str, stray_first: bool, out: &mut String)
     let wanted: BTreeSet<Vec<u16>> = texts.split(' ').filter(|t| !t.is_empty()).map(u16s).collect();
     let found = word_text::readings(&data.dictionary, &data.vocabulary, &wanted, stray_first);
     writeln!(out, "R\t{}", found.len()).unwrap();
-    // Kotlin sorts the texts as Strings, by UTF-16 units
+    // sorted by UTF-16 units
     for (text, s) in &found {
         writeln!(out, "r\t{}\t{}", lossy(text), spelled(s)).unwrap();
     }
@@ -72,7 +72,7 @@ fn history(data: &PinyinData, index: &WordIndex, text: &str, out: &mut String) {
 }
 
 #[test]
-fn rust_reads_word_text_as_kotlin_does() {
+fn word_text_is_read_as_recorded() {
     let buf = std::fs::read(parity("fixture.data")).expect("parity/fixture.data");
     let data = PinyinData::open(&buf, true).expect("the fixture opens");
     let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);

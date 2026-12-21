@@ -1,7 +1,7 @@
-import { dateText } from './Dates';
 // 学习备份 across the two sandboxes, as Words.ets: the backups are the keyboard's learning's, so the app's page queues
 // what the user asks and asks for the list (BACKUP_ASK); the keyboard does both at the next field it opens on and writes
 // back what each came to and the backups as they are then (BACKUP_ANSWER), in one value so the two never disagree.
+import { dateText } from './Dates';
 
 // the app's: 自动备份 (the engine makes them, so the keyboard tells it) and the request
 export const AUTO_BACKUP = 'learning.auto_backup';
@@ -187,10 +187,6 @@ export function backupsAnswer(doors: BackupDoors, askJson: string, answerJson: s
   return { answer: JSON.stringify(answer), changed: changed };
 }
 
-export function backupTime(at: number): string {
-  return dateText(at);
-}
-
 export function backupSource(b: KeptRow): string {
   return b.own ? '这次安装存的' : '别处来的';
 }
@@ -202,18 +198,18 @@ export function backupDetail(b: KeptRow): string {
 
 // Android's learning_restore_confirm
 export function restoreQuestion(b: KeptRow): string {
-  return `把 ${backupTime(b.time)} 的备份（${backupSource(b)}）和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。` +
+  return `把 ${dateText(b.time)} 的备份（${backupSource(b)}）和手机上学到的合并？次数取两边较大的；固定、屏蔽、首选冲突时以手机上的为准。` +
     '恢复前会先另存一份现在的，后悔了可以退回。\n\n下次打开键盘时恢复。';
 }
 
 // Android's learning_backup_delete_confirm
 export function deleteQuestion(b: KeptRow): string {
-  return `删除 ${backupTime(b.time)} 的备份（${backupSource(b)}）？删了不能找回。`;
+  return `删除 ${dateText(b.time)} 的备份（${backupSource(b)}）？删了不能找回。`;
 }
 
 // Android's learning_revert_confirm_dated, or learning_revert_confirm where the copy does not say when
 export function revertQuestion(made: number): string {
-  const said = made > 0 ? `退回到 ${backupTime(made)} 那次恢复之前：那以后学到的、加的、删的、固定、屏蔽都会回到当时的样子（更早的恢复不退）。继续吗？` :
+  const said = made > 0 ? `退回到 ${dateText(made)} 那次恢复之前：那以后学到的、加的、删的、固定、屏蔽都会回到当时的样子（更早的恢复不退）。继续吗？` :
     '最近一次恢复以后学到的、加的、删的、固定、屏蔽都会回到那次恢复前（更早的恢复不退）。继续吗？';
   return `${said}\n\n下次打开键盘时退回。`;
 }
@@ -239,7 +235,7 @@ export function resultSaid(op: BackupOp, result: string): string {
 // the page's line under the title: what waits for the keyboard, or when it listed them
 export function backupsStatus(ask: BackupAsk, answer: BackupAnswer): string {
   const left = opsLeft(ask, answer);
-  const at = answer.at === 0 ? '还没用键盘打过字：打几个字再回来' : `${backupTime(answer.at)} 更新`;
+  const at = answer.at === 0 ? '还没用键盘打过字：打几个字再回来' : `${dateText(answer.at)} 更新`;
   if (left.length === 0) {
     return at;
   }

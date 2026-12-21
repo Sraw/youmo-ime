@@ -5,8 +5,8 @@ use super::{BitPacked, Result, ensure};
 use crate::pinyin::syllables;
 use crate::reading::{MAINLAND, ReadingTable, ToneMark};
 
-/// Tones per character and syllable (key code point * [KEY_SPAN](Self::KEY_SPAN) + syllable, sorted), and per word where they
-/// differ from the characters' usual ones (爱好 ài hào): `ToneTable.kt`.
+/// Tones per character and syllable (key code point * [KEY_SPAN](Self::KEY_SPAN) + syllable, sorted), and per word
+/// where they differ from the characters' usual ones (爱好 ài hào): `ToneTable.kt`.
 pub struct ToneTable<'a> {
     char_keys: BitPacked<'a>,
     char_tones: &'a [u8],

@@ -2384,9 +2384,9 @@ export const toolbarSlots: (stored: string, works: string[], row: number, prefer
 /** The menu key on the bar: as set, and always for the screen reader. */
 export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
 export const barPress: (stored: string, key: string) => BarPress;
-/** The setting after choice on key; undefined where a pin leaves less than two slots between the bar's sides. */
+/** The setting after choice on key; null where a pin leaves less than two slots between the bar's sides. */
 export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
-  menu: boolean) => string | undefined;
+  menu: boolean) => string | null;
 export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
@@ -2712,9 +2712,6 @@ export interface MarkPlace {
 /** 滑动图标位置's nine places; on and positions: up, down, left, right. way: the index of the way on there, -1 none. */
 export function markPlaces(on: boolean[], positions: string[]): MarkPlace[];
 
-/** Whether a key's swipe is set to a stroke (key_swipes as stored): the settings' swipe_strokes fact. */
-export function swipeStrokes(swipes: string): boolean;
-
 /** board's SwipePage: each action true where it changed something (write stored() back then); the undo step is kept
  *  between pages. layouts: each board's scene file by name ('qwerty', 'nine', ...), fragments what they include. */
 export class SwipePageDoor {
@@ -2745,10 +2742,9 @@ export class SwipePageDoor {
   resetScroll(id: string): boolean;
   scrollNewer(): boolean;
   scrollRows(): SwipeScrollRow[];
-  scrollCommands(): string[];
   /** What a way's 命令 offers here; stored: the way's own as its dialog opened. */
   swipeCommands(stored?: string): string[];
-  /** swipeCommands (or, scroll, scrollCommands) under their groups, in the order shown. */
+  /** swipeCommands (or, scroll, what a wheel's 命令 offers) under their groups, in the order shown. */
   commandGroups(scroll: boolean, stored?: string): SwipeCommandGroup[];
   canUndo(): boolean;
   /** The last action was refused: key_swipes would have gone past what a backup restores. */
@@ -2977,8 +2973,8 @@ export function expandedDraws(x: number, width: number): boolean;
 /** px a finger goes on the left before it draws: 笔画筛选灵敏度 lift (its name), a row row px high, density px a vp. */
 export function expandedLine(lift: string, row: number, density: number): number;
 
-/** A line (x and y in turn, px) as the bar's key of its filter names it ('stroke-p', 'tone-4'); none where neither. */
-export function expandedDrawn(tones: boolean, path: number[]): string | undefined;
+/** A line (x and y in turn, px) as the bar's key of its filter names it ('stroke-p', 'tone-4'); null where neither. */
+export function expandedDrawn(tones: boolean, path: number[]): string | null;
 
 /** Whether the mask shows as the page opens split, by its showings as stored. */
 export function zonesHintDue(stored: string): boolean;

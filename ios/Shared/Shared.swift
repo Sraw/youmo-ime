@@ -18,6 +18,7 @@ enum Shared {
     static var testContainer: URL?
     static var testSettings: UserDefaults?
     static var testResources: Bundle?
+    static var testBundledPack: URL?
     #endif
 
     static var container: URL? {
@@ -35,19 +36,115 @@ enum Shared {
         return Bundle.main
     }
 
-    static var pack: URL? { container?.appendingPathComponent("text.youmopack") }
+    /// The text pack the user imported.
+    static var importedPack: URL? { container?.appendingPathComponent("text.youmopack") }
+
+    /// The one that comes with the app, once: in the keyboard's bundle, where the app reads it too; nil in a build without
+    /// it (ios/tools/build.sh).
+    static var bundledPack: URL? {
+        #if DEBUG
+        if let testBundledPack { return testBundledPack }
+        #endif
+        let url = (keyboardBundle ?? resources.bundleURL).appendingPathComponent("pack/text.youmopack")
+        return FileManager.default.fileExists(atPath: url.path) ? url : nil
+    }
+
+    // nil in the extension itself
+    private static var keyboardBundle: URL? {
+        Bundle.main.bundleURL.pathExtension == "appex" ? nil
+            : Bundle.main.builtInPlugInsURL?.appendingPathComponent("YoumoKeyboard.appex", isDirectory: true)
+    }
+
+    /// The imported pack, as it was, that did not open: passed over for the app's own in this process, or until another
+    /// is imported.
+    static var brokenPack: String? { accessLock.withLock { passedOver } }
+    private static var passedOver: String?
+
+    /// [pack], [opened] its stamp just before, did not open: whether another takes its place from now on, the app's own
+    /// or one imported since.
+    static func passOver(_ pack: URL, _ opened: String?) -> Bool {
+        guard pack == importedPack, let opened else { return false }
+        if stamp(pack) != opened { return true }
+        guard bundledPack != nil else { return false }
+        accessLock.withLock { passedOver = opened }
+        return true
+    }
+
+    /// Which file is at [pack]; nil: none.
+    static func stamp(_ pack: URL) -> String? {
+        var s = stat()
+        return stat(pack.path, &s) == 0 ? "\(s.st_ino) \(s.st_size) \(s.st_mtimespec.tv_sec).\(s.st_mtimespec.tv_nsec)" : nil
+    }
+
+    /// The text pack typed with: the imported one only where it is newer than the app's own, and opens.
+    static var pack: URL? {
+        guard let bundled = bundledPack else { return importedPack }
+        guard let imported = importedPack, let now = stamp(imported), now != brokenPack,
+              packNewer(imported: (try? installedPack(path: imported.path))?.version,
+                        bundled: (try? installedPack(path: bundled.path))?.version) else { return bundled }
+        return imported
+    }
+
+    /// nil: not one this build takes.
+    static func packNewer(imported: Int32?, bundled: Int32?) -> Bool {
+        guard let imported else { return false }
+        return bundled.map { imported > $0 } ?? true
+    }
     /// 并入基础词库's dictionaries and their compiled file, as Android's `pinyinDicDir`: under the host data, which backups
     /// take and put back (as HarmonyOS keeps them).
     static let dictionariesPath = "host/pinyin/dictionaries"
     static var dictionariesDir: URL? { container?.appendingPathComponent(dictionariesPath, isDirectory: true) }
 
     /// The settings, each under the shared schema's key with its value (lib/engine-rs/settings), as on Android.
-    static var settings: UserDefaults? {
+    static var settings: UserDefaults? { readOnlyNow ?? writtenSettings }
+
+    private static var writtenSettings: UserDefaults? {
         #if DEBUG
         if let testSettings { return testSettings }
         #endif
         return groupSettings
     }
+
+    // told on the main thread, read on others too (the clipboard's)
+    private static let accessLock = NSLock()
+    private static var readOnlySettings: ReadOnlySettings?
+    private static var readOnlyNow: ReadOnlySettings? { accessLock.withLock { readOnlySettings } }
+
+    /// The keyboard has no 允许完全访问: it reads the App Group, writes nothing there and learns nothing. Told as each field
+    /// starts ([tellAccess]), never in the app.
+    static var readOnly: Bool { readOnlyNow != nil }
+
+    /// True where it is another than before.
+    static func tellAccess(full: Bool) -> Bool {
+        guard full == readOnly else {
+            readOnlyNow?.reread()
+            return false
+        }
+        let now = full ? nil : ReadOnlySettings(over: writtenSettings,
+                                                file: container?.appendingPathComponent("Library/Preferences/\(group).plist"))
+        accessLock.withLock { readOnlySettings = now }
+        return true
+    }
+
+    /// Where this process marks what it draws while it may not write in the App Group (ThemeGuard): its own, always there.
+    static var guardDir: String {
+        #if DEBUG
+        if let testContainer { return testContainer.path + "-guard" }
+        #endif
+        let own = FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask).first
+        return (own ?? FileManager.default.temporaryDirectory).appendingPathComponent("guard").path
+    }
+
+    #if DEBUG
+    static func resetForTests() {
+        _ = tellAccess(full: true)
+        accessLock.withLock { passedOver = nil }
+        testBundledPack = nil
+    }
+    #endif
+
+    /// The App Group may be read at all.
+    static var groupReads: Bool { container.map { access($0.path, R_OK) == 0 } ?? false }
 
     private static let groupSettings: UserDefaults? = {
         let settings = UserDefaults(suiteName: group)
@@ -139,6 +236,14 @@ enum Shared {
     static func themeChanged() { post(themeName) }
 
     static var themeChangedNote: Notification.Name { forwarded(themeName) }
+
+    private static var shownName: String { "\(group).keyboard-shown" }
+
+    /// Our keyboard comes up, here or in another app: all the app can know of its having been added. It carries nothing;
+    /// a word left in the App Group would want 允许完全访问.
+    static func keyboardShown() { post(shownName) }
+
+    static var keyboardShownNote: Notification.Name { forwarded(shownName) }
 
     private static func post(_ name: String) {
         CFNotificationCenterPostNotification(CFNotificationCenterGetDarwinNotifyCenter(), CFNotificationName(name as CFString),

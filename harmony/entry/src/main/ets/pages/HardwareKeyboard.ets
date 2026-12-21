@@ -8,9 +8,18 @@ import {
 } from '../common/HardwareSettings';
 import { optionIn, PAGE_SIZE, storedAs } from '../common/InputMethods';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
+import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, RED } from '../common/Look';
 
 const SIZES: string[] = ['3', '4', '5', '6', '7', '8', '9', '10'];
+
+interface ChoiceRow {
+  title: string;
+  summary: string;
+  key: string;
+  choices: string[][];
+  value: string;
+  id: string;
+}
 
 @Entry
 @ComponentV2
@@ -35,25 +44,13 @@ struct HardwareKeyboard {
     this.s = this.store.read();
   }
 
+  // one object literal, so that the row follows the settings (Look.ets's pickRow says why)
   @Builder
-  choice(title: string, summary: string, key: string, options: string[][], now: string, id: string) {
-    Row() {
-      Column({ space: 2 }) {
-        Text(title).fontSize(16)
-        if (summary.length > 0) {
-          Text(summary).fontSize(13).fontColor(GREY)
-        }
-      }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-      Select(options.map((o: string[]) => { const s: SelectOption = { value: o[1] }; return s; }))
-        .selected(Math.max(0, options.findIndex((o: string[]) => o[0] === now)))
-        .value(options.find((o: string[]) => o[0] === now)?.[1] ?? options[0][1])
-        .onSelect((i: number) => this.put(key, options[i][0]))
-        .id(id)
-    }
-    .width('100%')
-    .padding({ top: 8, bottom: 8 })
+  choice(r: ChoiceRow) {
+    pickRow({
+      title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: '', id: r.id, offered: true,
+      wide: longChoices(this.getUIContext(), r.choices), pick: (i: number) => this.put(r.key, r.choices[i][0])
+    })
   }
 
   build() {
@@ -65,7 +62,9 @@ struct HardwareKeyboard {
             Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
           }
           Text('实体键盘的候选窗').fontSize(14).fontColor(BLUE).margin({ top: 12 })
-          this.choice('显示候选窗口', '', HARD_WINDOW, WINDOW_MODES, this.s.hard.window, 'hard-window')
+          this.choice({
+            title: '显示候选窗口', summary: '', key: HARD_WINDOW, choices: WINDOW_MODES, value: this.s.hard.window, id: 'hard-window'
+          })
           Row() {
             Column({ space: 2 }) {
               Text('实体键盘快捷键').fontSize(16)
@@ -83,7 +82,9 @@ struct HardwareKeyboard {
           }
           .width('100%')
           .padding({ top: 8, bottom: 8 })
-          this.choice('候选词列表方向', '', HARD_ORIENTATION, ORIENTATIONS, this.s.hard.orientation, 'hard-orientation')
+          this.choice({
+            title: '候选词列表方向', summary: '', key: HARD_ORIENTATION, choices: ORIENTATIONS, value: this.s.hard.orientation, id: 'hard-orientation'
+          })
           Row() {
             Text('浮动候选窗字号').fontSize(16).layoutWeight(1)
             Text(`${this.s.hard.fontSize} 号`).fontSize(14).fontColor(GREY).id('hard-font-value')
@@ -97,8 +98,10 @@ struct HardwareKeyboard {
               }
             })
             .id('hard-font')
-          this.choice('每页候选数', '只用于实体键盘的候选窗，所有输入法都用，包括英文', storedAs(PAGE_SIZE),
-            SIZES.map((n: string) => [n, n]), optionIn(this.s.options, PAGE_SIZE), 'hard-page-size')
+          this.choice({
+            title: '每页候选数', summary: '只用于实体键盘的候选窗，所有输入法都用，包括英文', key: storedAs(PAGE_SIZE),
+            choices: SIZES.map((n: string) => [n, n]), value: optionIn(this.s.options, PAGE_SIZE), id: 'hard-page-size'
+          })
         }
         .alignItems(HorizontalAlign.Start)
         .padding(24)

@@ -118,7 +118,7 @@ impl Apart {
     }
 
     /// What can go from the two files, once the model is read: the words of `apart.tsv` the model ([known]) has not, those
-    /// of its `after` lines that cut nothing, and the lines of `together.tsv` that kept nothing.
+    /// of its `after` lines that cut nothing, and the lines of `together.tsv` that kept nothing, as it has them.
     pub fn idle(&self, known: impl Fn(&str) -> bool) -> Vec<String> {
         let cutting: HashSet<&String> = (self.after.iter())
             .flat_map(|(c, before)| before.iter().filter(|(_, used)| **used).flat_map(move |(b, _)| [b, c]))
@@ -126,8 +126,8 @@ impl Apart {
         let after = self.after.iter().flat_map(|(c, before)| before.keys().chain([c]));
         let words =
             (self.sides.keys().chain(&self.alone).filter(|w| !known(w))).chain(after.filter(|w| !cutting.contains(w)));
-        let kept = self.kept.iter().filter(|(_, used)| !**used).map(|(words, _)| words.replace('\t', " + "));
-        let mut idle: Vec<String> = words.cloned().chain(kept).collect();
+        let kept = self.kept.iter().filter(|(_, used)| !**used).map(|(words, _)| words);
+        let mut idle: Vec<String> = words.chain(kept).cloned().collect();
         idle.sort_unstable();
         idle.dedup();
         idle
@@ -339,9 +339,6 @@ mod tests {
         for words in [&["成人", "电影"][..], &["成人", "教育"], &["姑姑", "的", "阴道"]] {
             a.cut(words);
         }
-        assert_eq!(
-            a.idle(|w| w != "图区"),
-            ["图区", "女性 + 的 + 阴道", "成人 + 教育", "成人 电影 + 网", "给", "胴体"]
-        );
+        assert_eq!(a.idle(|w| w != "图区"), ["图区", "女性\t的\t阴道", "成人\t教育", "成人 电影\t网", "给", "胴体"]);
     }
 }

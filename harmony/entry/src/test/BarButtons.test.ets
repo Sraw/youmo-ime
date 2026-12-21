@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { BAR_HEADINGS, BAR_NAMES, BarRow, moved } from '../main/ets/common/BarButtons';
+import { BAR_HEADINGS, BAR_NAMES, BarRow, moved, movedBy } from '../main/ets/common/BarButtons';
 
 function rows(keys: string): BarRow[] {
   return keys.split(' ').map((k: string) => new BarRow(k, true));
@@ -16,6 +16,16 @@ export default function barButtonsTest() {
       expect(said(moved(page, 2, 1))).assertEqual('|left clipboard |toolbar globe |right emoji hide');
       expect(said(moved(page, 5, 4))).assertEqual('|left |toolbar clipboard globe emoji |right hide');
       expect(said(moved(page, 6, 7))).assertEqual(said(page));
+    });
+
+    // the keyboard may have pinned one since the page was drawn: moved from where it is now
+    it('a_button_moves_by_its_name_from_where_it_is', 0, () => {
+      const page = rows('|left emoji |toolbar clipboard |right hide');
+      expect(said(movedBy(page, 'clipboard', -1))).assertEqual('|left emoji clipboard |toolbar |right hide');
+      expect(said(movedBy(page, 'clipboard', 1))).assertEqual('|left emoji |toolbar |right clipboard hide');
+      for (const still of [movedBy(page, 'emoji', -1), movedBy(page, 'hide', 1), movedBy(page, 'globe', 1)]) {
+        expect(said(still)).assertEqual(said(page));
+      }
     });
 
     it('a_heading_never_moves', 0, () => {

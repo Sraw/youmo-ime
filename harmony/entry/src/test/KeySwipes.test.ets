@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import type { SwipeSlotData, SwipeStored } from 'libyoumo_ohos.so';
-import { FatesOf, commandGroupName, fateNote, fateSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
+import { FatesOf, commandGroupName, fateNote, fateSaid, gestureSaid, layoutTabsOf, slotSummary, swipeWrites, titleOf, variablesSaid, waysSaid } from '../main/ets/common/KeySwipes';
 import { SHUANGPIN, STROKE, PINYIN } from '../main/ets/common/InputMethods';
 import { LayoutEntry } from '../main/ets/common/Layouts';
 
@@ -30,6 +30,15 @@ export default function keySwipesTest() {
       expect(commandGroupName('keyboard')).assertEqual('输入法与键盘');
       // one a later engine adds is shown by its key, not left out
       expect(commandGroupName('later')).assertEqual('later');
+    });
+
+    it('says a gesture\'s command, one this keyboard does not do, and one of a later version', 0, () => {
+      const offered = ['none', 'toolbar'];
+      expect(gestureSaid('none', offered)).assertEqual('无');
+      expect(gestureSaid('toolbar', offered)).assertEqual('展开/收起工具栏');
+      // another platform's, in a backup restored here
+      expect(gestureSaid('undo', offered)).assertEqual('撤销（鸿蒙上用不了）');
+      expect(gestureSaid('later', offered)).assertEqual('新版本的命令');
     });
 
     it('writes only what an action changed, and an undone key_lists as removed', 0, () => {

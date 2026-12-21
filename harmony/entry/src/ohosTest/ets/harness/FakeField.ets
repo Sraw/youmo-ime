@@ -12,6 +12,8 @@ export class FakeField implements Field {
   end: number = 0;
   preview: string = '';
   readonly calls: string[] = [];
+  // the lengths read before the cursor, each read being a call to the app on a device
+  readonly reads: number[] = [];
   // the selection changes the system would tell, oldest first
   readonly told: number[][] = [];
   private readonly attribute: inputMethodEngine.EditorAttribute;
@@ -62,6 +64,7 @@ export class FakeField implements Field {
   }
 
   getForwardSync(length: number): string {
+    this.reads.push(length);
     return this.text.substring(Math.max(0, this.start - length), this.start);
   }
 

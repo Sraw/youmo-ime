@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.core.EngineBridge
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.core.FakeHostApi
 import org.fcitx.fcitx5.android.core.HostApi
@@ -135,6 +136,33 @@ class NoEngineWordPagesTest {
             EngineNotices.sayer = null
             EngineNotices.forgetToldOnce()
             listed = false
+        }
+    }
+
+    @Test
+    fun thePagesOfFilesTheLibraryReadsSayWhyAndAreLeft() {
+        val words = CommonWordsFragment.load
+        val phrases = PinyinCustomPhraseFragment.load
+        val quick = QuickPhraseFragment.load
+        val gone: () -> Nothing = { throw EngineNotLoaded(UnsatisfiedLinkError("no libyoumo_engine_ffi.so")) }
+        CommonWordsFragment.load = gone
+        PinyinCustomPhraseFragment.load = gone
+        QuickPhraseFragment.load = gone
+        fun left(route: SettingsRoute) = toasted(R.string.engine_unavailable_here, route) {
+            until("left", step = ::idled) {
+                page !is CommonWordsFragment && page !is PinyinCustomPhraseFragment && page !is QuickPhraseFragment
+            }
+        }
+        try {
+            assertRows(
+                "常用词" to { left(SettingsRoute.CommonWords) },
+                "自定义短语" to { left(SettingsRoute.PinyinCustomPhrase) },
+                "快速输入" to { left(SettingsRoute.QuickPhrase()) },
+            )
+        } finally {
+            CommonWordsFragment.load = words
+            PinyinCustomPhraseFragment.load = phrases
+            QuickPhraseFragment.load = quick
         }
     }
 

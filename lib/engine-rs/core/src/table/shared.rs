@@ -34,8 +34,6 @@ pub trait SharedWords {
 
     /// `blockable`: whether a 联想 block may reach [text].
     fn blockable(&self, text: &[u16]) -> bool;
-
-    fn forget(&self, _text: &[u16]) {}
 }
 
 /// `SharedWords.NONE`.

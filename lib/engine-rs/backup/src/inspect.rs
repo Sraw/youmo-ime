@@ -583,8 +583,9 @@ impl Staging<'_> {
                     if self.derived[item] {
                         return Ok(());
                     }
-                    // a theme is its name, whatever id the file has it under: Android's directory is the name itself, the
-                    // others' its id, as at an import and in the next backup. By the file's, it could be there twice
+                    // a theme is its name, whatever id the file has it under: Android's directory is the name itself,
+                    // the others' its id, as at an import and in the next backup. By the file's, it could be there
+                    // twice
                     let android = caps.platform == Platform::Android;
                     let here = if android { name } else { theme_id(&name) };
                     // nor, on Android, a built-in pack's: its list would show the built-in in its place
@@ -672,7 +673,8 @@ impl Staging<'_> {
         Ok(())
     }
 
-    /// The value of the theme setting `key` as this phone writes it: the theme's directory, `user:` before it but on Android.
+    /// The value of the theme setting `key` as this phone writes it: the theme's directory, `user:` before it but on
+    /// Android.
     fn theme(&self, m: &Manifest, key: &str, value: &str) -> Option<String> {
         let (name, asked) = theme_version(value);
         let Some(id) = name.strip_prefix("user:") else {

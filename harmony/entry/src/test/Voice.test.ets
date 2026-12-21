@@ -7,6 +7,7 @@ import {
   SPEED_IN_KEYBOARD, SPEED_RUNS, SpeedDesk, SpeedFile, speedOf, speedRead, SpeedRun, speedRows, speedSaid, SpeedWait, STOPPED_HIDDEN,
   STOPPED_SHORT
 } from '../main/ets/common/VoiceSpeed';
+import { VoiceLost } from '../main/ets/ime/VoiceLost';
 import { writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid } from '../main/ets/common/VoiceWriting';
 
 class Run implements VoiceRun {
@@ -319,6 +320,58 @@ export default function voiceTest() {
       expect(writingDeleteAllSaid(3, 0)).assertEqual('删除全部 3 条语音写法？');
       expect(writingDeleteAllSaid(3, 2)).assertEqual('删除全部 3 条语音写法，连同读不懂的 2 行？');
       expect(writingExportName(new Date(2026, 0, 5))).assertEqual('youmo-voice-writing-2026-01-05.txt');
+    });
+
+    // when the end of a talk tells that the field left took something said with it
+    it('whatATalksEndTellsOfTheFieldLeft', 0, () => {
+      // [why, the talk's turns, what its layer showed at the end, told]
+      const rows: [string, (l: VoiceLost) => void, string, boolean][] = [
+        ['kept in its field, and only hidden', () => {}, '今天', false],
+        ['left with what only the layer showed', (l: VoiceLost) => l.leave(), '今天', true],
+        ['left with nothing heard', (l: VoiceLost) => l.leave(), '', false],
+        ['some of it typed', (l: VoiceLost) => {
+          l.took('今天', true);
+          l.leave();
+        }, '很好', false],
+        ['shown in the field as its preview, off the field while it is left', (l: VoiceLost) => {
+          l.composes(true);
+          l.leave();
+          l.composes(false);
+        }, '今天', false],
+        ['the talk gone with the field, a password\'s say', (l: VoiceLost) => {
+          l.leave();
+          l.dropped();
+        }, '今天', false],
+        ['the field refused it', (l: VoiceLost) => {
+          l.took('今天', false);
+        }, '', true],
+        ['refused, then a later text went in', (l: VoiceLost) => {
+          l.took('今天', false);
+          l.took('今天', true);
+        }, '', false]
+      ];
+      const wrong = rows.map((r: [string, (l: VoiceLost) => void, string, boolean]) => {
+        const l = new VoiceLost();
+        l.began();
+        r[1](l);
+        const told = l.ended(r[2]);
+        return told === r[3] ? '' : `${r[0]}: ${told}`;
+      }).filter((w: string) => w.length > 0);
+      expect(wrong.join('\n')).assertEqual('');
+    });
+
+    it('whatWasToldAtTheLeavingIsNotToldAtTheTalksEnd', 0, () => {
+      const l = new VoiceLost();
+      l.began();
+      l.leave();
+      l.took('今天', false);
+      expect(l.refusedLeaving()).assertTrue();
+      l.leaving = false;
+      expect(l.ended('今天')).assertFalse();
+      // the next talk starts anew
+      l.took('今天', false);
+      l.began();
+      expect(l.ended('')).assertFalse();
     });
   });
 }

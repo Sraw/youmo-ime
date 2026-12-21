@@ -8,11 +8,14 @@ struct YoumoApp: App {
     #endif
 
     init() {
+        FieldInSight.watch()
         #if DEBUG
         // UI tests pick the sentence models the keyboard runs: `-modelLevel LOW|MEDIUM|HIGH`
         if let level = UserDefaults.standard.string(forKey: "modelLevel") {
             Shared.setModelLevel(engine: level)
         }
+        // 开始使用 as on a new phone: `-newUser YES`
+        if UserDefaults.standard.bool(forKey: "newUser") { UserDefaults.standard.removeObject(forKey: Setup.triedKey) }
         // and the pinyin keyboard: `-pinyinKeyboard Full|NineKeys`
         if let keyboard = UserDefaults.standard.string(forKey: "pinyinKeyboard") {
             Shared.settings?.set(keyboard, forKey: Shared.pinyinKeyboardKey)
@@ -78,7 +81,7 @@ private final class Turns: NSObject, UIApplicationDelegate {
 struct HomeView: View {
     @ObservedObject private var backup = BackupModel.shared
     @State private var status = PackImport.status()
-    @State private var installed = PackImport.installed
+    @State private var imported = PackImport.imported
     // why the last import or delete failed, apart from what is installed (which a failed import leaves)
     @State private var failure: String?
     @State private var importing = false
@@ -88,6 +91,9 @@ struct HomeView: View {
     @Environment(\.scenePhase) private var phase
     @State private var deleting = false
     @State private var text = ""
+    @State private var tried = UserDefaults.standard.bool(forKey: Setup.triedKey)
+    // as the app was opened: the steps done are folded at the next opening, nothing moving under the finger in this one
+    @State private var setUp = UserDefaults.standard.bool(forKey: Setup.triedKey)
     @FocusState private var focused: Bool
     #if DEBUG
     @State private var other = "12345678"
@@ -119,6 +125,9 @@ struct HomeView: View {
     var body: some View {
         Pages {
             Form {
+                if !setUp {
+                    Section(tried ? "已经可以用了" : "开始使用") { SetupSteps(tried: tried) }
+                }
                 Section("试打字") {
                     GrowingField("在这里打字", text: $text)
                         .twoToFiveLines()
@@ -210,6 +219,15 @@ struct HomeView: View {
                         }
                     }
                     #endif
+                    if setUp {
+                        DisclosureGroup {
+                            SetupSteps(tried: tried)
+                        } label: {
+                            SettingLabel(title: "已经可以用了", summary: "怎么添加键盘、允许完全访问")
+                                .accessibilityElement(children: .combine)
+                                .accessibilityIdentifier("setup-done")
+                        }
+                    }
                 }
                 Section("文字包") {
                     Text(status).font(.footnote).accessibilityIdentifier("packStatus")
@@ -219,24 +237,17 @@ struct HomeView: View {
                     Button(busy ? "导入中…" : "导入文字包") { importing = true }
                         .disabled(busy)
                         .accessibilityIdentifier("importPack")
-                    if installed {
-                        Button("删除文字包", role: .destructive) { deleting = true }
+                    if imported {
+                        Button("删除导入的文字包", role: .destructive) { deleting = true }
                             .disabled(busy)
                             .accessibilityIdentifier("deletePack")
                     }
-                    Text("资源包（.youmopack）在「文件」里点开、或从别的 App 用「共享」→ 幽默输入法，也能导入。")
+                    Text((Shared.bundledPack == nil ? "" : "App 自带文字包，不用导入；有更新的可以导入换上。")
+                        + "资源包（.youmopack）在「文件」里点开、或从别的 App 用「共享」→ 幽默输入法，也能导入。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                 }
                 SettingsHome()
-                Section("启用键盘") {
-                    Text("设置 → 通用 → 键盘 → 键盘 → 添加新键盘 → 幽默输入法，再点它打开「允许完全访问」。")
-                        .font(.footnote)
-                    Text("键盘要「允许完全访问」才能打字：文字包导入在本 App 和键盘共用的文件夹里，键盘学到的词也存在那里，好在这里查看和删除。幽默输入法不联网，不收集也不上传你打的字。")
-                        .font(.footnote)
-                        .foregroundStyle(.secondary)
-                }
-                NavigationLink("开源软件许可") { LicensesView() }.accessibilityIdentifier("licenses")
             }
             .navigationTitle("幽默输入法")
         }
@@ -257,7 +268,8 @@ struct HomeView: View {
             }
                 .accessibilityIdentifier("confirmDelete")
         } message: {
-            Text("删除后键盘不能打字，直到再导入文字包。学到的词不删。")
+            Text(Shared.bundledPack == nil ? "删除后键盘不能打字，直到再导入文字包。学到的词不删。"
+                : "删除后用 App 自带的文字包。学到的词不删。")
         }
         // 用其他应用打开 and the share sheet: the system's copy in the app's container, removed once read
         .onOpenURL { url in
@@ -266,12 +278,24 @@ struct HomeView: View {
             if ThemeModel.takes(url) { return ThemeModel.shared.open(url, given: true) }
             if busy { queued.append(url) } else { importPack(url, opened: true) }
         }
+        .onReceive(NotificationCenter.default.publisher(for: Shared.keyboardShownNote)) { _ in
+            guard !tried else { return }
+            tried = true
+            UserDefaults.standard.set(true, forKey: Setup.triedKey)
+        }
         .changed(phase) { p in
             if p == .background && !busy && !ThemeModel.shared.reading && !BackupModel.shared.busy { PackImport.sweepInboxes() }
         }
         .onAppear {
             // a `.part` is an import's while it runs, else one cut short
-            if !busy { PackImport.dropPartial() }
+            if !busy {
+                PackImport.dropPartial()
+                refresh()
+                if !Self.looked {
+                    Self.looked = true
+                    LearnedWords.inTurn("text pack", PackImport.look) { refresh() }
+                }
+            }
             #if DEBUG
             // the tests' path past the picker: `-importPack <file>`, the same import after the pick
             if !busy, let path = UserDefaults.standard.string(forKey: "importPack") {
@@ -298,9 +322,12 @@ struct HomeView: View {
     }
     #endif
 
+    // the packs, once in a process: it opens an engine
+    private static var looked = false
+
     private func refresh() {
         status = PackImport.status()
-        installed = PackImport.installed
+        imported = PackImport.imported
     }
 
     private func importPack(_ url: URL, opened: Bool = false) {

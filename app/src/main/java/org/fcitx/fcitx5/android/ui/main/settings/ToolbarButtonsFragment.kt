@@ -56,13 +56,15 @@ import splitties.views.padding
 
 /**
  * The bar's three places under their headings: dragged between them and in order, ticked to show (an unticked one at
- * a side goes back to the expanded toolbar's unticked); the preview above is the bar at this width.
+ * a side goes back to the expanded toolbar's unticked); the preview at the top is the bar at this width.
  */
 class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAnchors {
 
     private val prefs get() = AppPrefs.getInstance().internal
 
     private val pref get() = prefs.toolbarButtons
+
+    private fun stored() = RustBarRules.toolbarConfig(pref.getValue()).items
 
     private lateinit var ui: BaseDynamicListUi<Item>
 
@@ -76,7 +78,7 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAn
         val ctx = requireContext()
         ui = ctx.DynamicListUi(
             mode = BaseDynamicListUi.Mode.Immutable(),
-            initialEntries = RustBarRules.toolbarConfig(pref.getValue()).items,
+            initialEntries = stored(),
             enableOrder = true,
             initCheckBox = { item ->
                 setOnCheckedChangeListener(null)
@@ -124,10 +126,9 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAn
 
             override fun onMenuItemSelected(menuItem: MenuItem) = false
         }, viewLifecycleOwner, Lifecycle.State.STARTED)
-        return ctx.verticalLayout {
-            add(header(ctx), lParams(matchParent, wrapContent))
-            add(ui.root, lParams(matchParent, 0) { weight = 1f })
-        }.also { showPreview() }
+        ui.setHeader(header(ctx))
+        showPreview()
+        return ui.root
     }
 
     override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
@@ -215,8 +216,16 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAn
     @VisibleForTesting
     internal fun reset() {
         pref.setValue("")
-        ui.removeItems(0, ui.entries.size)
-        ui.addItems(RustBarRules.toolbarConfig("").items)
+        ui.showAll(RustBarRules.toolbarConfig("").items)
+        showPreview()
+    }
+
+    // a button may have been pinned on the keyboard meanwhile
+    override fun onStart() {
+        super.onStart()
+        val now = stored()
+        if (now == ui.entries) return
+        ui.showAll(now)
         showPreview()
     }
 
@@ -231,30 +240,39 @@ class ToolbarButtonsFragment : Fragment(), OnItemChangedListener<Item>, SearchAn
         super.onDestroyView()
     }
 
-    private fun save() {
-        pref.setValue(RustBarRules.toolbarStored(ToolbarConfig(ui.entries), pref.getValue()))
+    // [changed] is the stored list with the one change, never the page's own: in a split screen the keyboard pins beside
+    // it. An unticked one at a side is moved down to the toolbar's: the list as saved
+    private fun save(changed: List<Item>) {
+        pref.setValue(RustBarRules.toolbarStored(ToolbarConfig(changed), pref.getValue()))
         showPreview()
+        val now = stored()
+        if (now != ui.entries) ui.showAll(now)
     }
 
-    override fun onItemSwapped(fromIdx: Int, toIdx: Int, item: Item) = save()
+    override fun onItemSwapped(fromIdx: Int, toIdx: Int, item: Item) = save(dropped(stored(), ui.entries, toIdx))
 
-    // an unticked one at a side is moved down to the toolbar's: the list as saved
-    override fun onItemUpdated(idx: Int, old: Item, new: Item) {
-        save()
-        val now = RustBarRules.toolbarConfig(pref.getValue()).items
-        if (now != ui.entries) {
-            ui.removeItemChangedListener()
-            ui.removeItems(0, ui.entries.size)
-            ui.addItems(now)
-            ui.addOnItemChangedListener(this)
-        }
-    }
+    override fun onItemUpdated(idx: Int, old: Item, new: Item) =
+        save(stored().map { if (it is Item.Button && new is Item.Button && isSame(it, new)) it.copy(shown = new.shown) else it })
 
     companion object : SearchablePage {
         private const val SUMMARY_SIZE = 0.8f
         private const val PREVIEW_DP = 40
         private const val PREVIEW_PAD_DP = 8
         private const val EXPAND = "view:toolbar/expand"
+
+        private fun isSame(a: Item, b: Item) = a == b || a is Item.Button && b is Item.Button && a.button == b.button
+
+        private fun headingOf(items: List<Item>, item: Item) = items.takeWhile { !isSame(it, item) }.lastOrNull { it is Item.Section }
+
+        /** [stored] with the row let go at [to] of [shown] under the nearest row above it there that is still in that place. */
+        private fun dropped(stored: List<Item>, shown: List<Item>, to: Int): List<Item> {
+            val row = stored.firstOrNull { isSame(it, shown[to]) } ?: return stored
+            val rest = stored - row
+            val heading = headingOf(shown, shown[to])
+            val above = shown.take(to).lastOrNull { it == heading || headingOf(rest, it) == heading }
+            val at = if (above == null) 0 else rest.indexOfFirst { isSame(it, above) } + 1
+            return rest.take(at) + row + rest.drop(at)
+        }
 
         // ⋮'s items: no View to point at, said where they are
         override fun searchEntries(context: Context) = listOf(

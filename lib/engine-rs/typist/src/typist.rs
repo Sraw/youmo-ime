@@ -14,8 +14,9 @@ use std::io::ErrorKind as IoKind;
 use std::os::fd::IntoRawFd;
 use std::path::{Path, PathBuf};
 use std::sync::atomic::{AtomicBool, AtomicI32, AtomicU64, AtomicUsize, Ordering};
-use std::sync::{Arc, Mutex, OnceLock};
+use std::sync::{Arc, Mutex, OnceLock, Weak};
 use std::time::{Duration, Instant, SystemTime, UNIX_EPOCH};
+use youmo_board::clipboard_search::ClipboardSearch;
 use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::Code;
 use youmo_engine::learn::record::kinds;
@@ -544,6 +545,8 @@ pub struct Typist {
     cleared: Option<RsRetyping>,
     // 九键's letters, 2's first ([Typist::set_nine_letters]); empty: a phone's
     nine: Mutex<Vec<String>>,
+    // the open clipboard searches' ([Typist::clip_matcher])
+    pub(crate) clip_matcher: Mutex<Weak<ClipboardSearch>>,
 }
 
 // whether [dir] can be made and written now: el2's files cannot before the first unlock, nor an App Group's without
@@ -643,6 +646,7 @@ impl Typist {
             waiting,
             cleared: None,
             nine: Mutex::default(),
+            clip_matcher: Mutex::default(),
         };
         typist.configure("HIGH", &[], true).map_err(failed)?;
         typist.tell_habits(true).map_err(failed)?;
@@ -1092,7 +1096,8 @@ impl Typist {
     }
 
     /// Whether to say now, this once, that the candidates of the input method in use follow the user's picks since the
-    /// upgrade from 0.7.3 ([HostCore::take_order_notice]): asked as a keyboard shows or its input method changes.
+    /// upgrade from 0.7.3 (the host's `order_notice_due`, then `order_notice_told`): asked as a keyboard shows or its
+    /// input method changes. Counted as said here, so true is to be shown at once.
     pub fn take_order_notice(&mut self, learning: bool) -> Result<bool, String> {
         self.capabilities(learning)?;
         let asked = self.host.order_notice_due(self.time()).map_err(|e| describe(&e))?;

@@ -24,6 +24,7 @@ import androidx.annotation.RequiresApi
 import androidx.annotation.VisibleForTesting
 import androidx.constraintlayout.widget.ConstraintLayout
 import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.doOnNextLayout
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.lifecycle.lifecycleScope
@@ -736,11 +737,14 @@ class InputView(
         undoStripMoved()
     }
 
+    /** [KeyboardWindow.inputStarting]. */
+    fun inputStarting(info: EditorInfo, restarting: Boolean) = keyboardWindow.inputStarting(info, restarting)
+
     fun startInput(info: EditorInfo, capFlags: CapabilityFlags) {
         hold?.inputEnded(Hold.InputEnd.STARTED)
         broadcaster.onStartInput(info, capFlags)
         returnKeyDrawable.updateDrawableOnEditorInfo(info)
-        windowManager.attachWindow(KeyboardWindow)
+        if (!keyboardWindow.keepsTouch) windowManager.attachWindow(KeyboardWindow)
     }
 
     fun finishInput(finishingInput: Boolean) {
@@ -830,6 +834,8 @@ class InputView(
         codeRowDp = rowDp
         preedit.ui.root.updateLayoutParams { height = dp(grownDp(preedit.ui.enlarged, rowDp)) }
         updateKeyboardSize()
+        // a notice up stands on the keyboard's top, which the row moves once laid out
+        doOnNextLayout { post { undoStripMoved() } }
     }
 
     fun updateSelection(start: Int, end: Int) {

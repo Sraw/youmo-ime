@@ -218,8 +218,14 @@ const PLAIN_PATTERNS: number[] = [
   inputMethodEngine.PATTERN_DATETIME, inputMethodEngine.PATTERN_ONE_TIME_CODE
 ];
 const ADDRESS_PATTERNS: number[] = [inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.PATTERN_URI];
-// the address keys' marks (KeyboardActs' ADDRESS_ROLES): never a table's codes
-const ADDRESS_MARKS: string[] = ['/', '@', '.', '*'];
+// what a sum ends in, its = typed or not
+const MAY_END_A_SUM = /[0-9０-９)）%％=＝]$/;
+
+/** The input method English took the place of, and 🌐's previous then. */
+interface BeforeEmail {
+  im: string | null;
+  previous: string | null;
+}
 
 // ArkUI's email field (InputType.Email) keeps only letters, digits and @ . _ - +: the Chinese put in is dropped, so it
 // starts in English, the user free to switch. A web page's email field takes Chinese: ArkWeb tells no ability
@@ -297,6 +303,10 @@ export class Typing {
   private static passwordField: boolean = false;
   // a write ended in a digit, ), % or =, or a deletion: the sum before the cursor is looked for at the field's next cursor
   private static sumWanted: boolean = false;
+  // the last write was a deletion: a held ⌫'s sum is looked for once the finger lets go, a read being a call to the app
+  private static sumDeleted: boolean = false;
+  // the cursor such a look waits at; -1 for none
+  private static sumAt: number = -1;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
   private static methods: InputMethods = new InputMethods();
@@ -346,8 +356,8 @@ export class Typing {
   private static context: common.Context | undefined = undefined;
   // the input method the engine types with
   private static engineIm: string = PINYIN;
-  // an ArkUI email field put English in place of these (the input method, then 🌐's previous): back after it if still English
-  private static beforeEmail: (string | null)[] | undefined = undefined;
+  // an ArkUI email field put English in place of these: back after it if still English
+  private static beforeEmail: BeforeEmail | undefined = undefined;
 
   static setFiles(filesDir: string, resources: resourceManager.ResourceManager): void {
     Typing.filesDir = filesDir;
@@ -562,7 +572,7 @@ export class Typing {
       Typing.ink?.wipe();
       Typing.inkRest = Clock.later(() => Typing.restInk(), INK_REST_MS);
     } else if (Typing.client !== undefined && Typing.writtenInto()) {
-      // an address opened none
+      // a one-time code's field opened none
       Typing.opened();
     }
     Typing.tellWriting();
@@ -719,7 +729,7 @@ export class Typing {
     }
   }
 
-  // an address is written on the keys too, though its keys type themselves
+  // a one-time code's field too, though its keys type themselves: neither a password's nor a number's
   private static writtenInto(): boolean {
     return Typing.settings.handwriting && !Typing.passwordField && !Typing.shown.numberField;
   }
@@ -763,6 +773,15 @@ export class Typing {
   /** Whether a finger is on the keys. */
   static touched(down: boolean): void {
     Typing.down = down;
+    // one finger more, or one of several lifted: the look still waits for the last
+    if (down) {
+      return;
+    }
+    const at = Typing.sumAt;
+    Typing.sumAt = -1;
+    if (at >= 0 && Typing.client !== undefined) {
+      Typing.offerSum(Typing.client, at);
+    }
   }
 
   /** A held candidate's menu: index on the page shown if paged, else of the whole list. Empty for none. */
@@ -897,9 +916,10 @@ export class Typing {
     if (attributesSame(Typing.attribute, attribute)) {
       return;
     }
-    Typing.attributes(attribute);
+    // first: an email's field may switch to English, which would put the code in there
     Typing.ink?.restart();
     Typing.clear();
+    Typing.attributes(attribute);
     Typing.tellWriting();
     Typing.tellCaps();
     Typing.tellField(false);
@@ -909,6 +929,7 @@ export class Typing {
 
   private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined): void {
     Typing.attribute = attribute;
+    Typing.sumAt = -1;
     TouchGuide.look();
     Typing.plainField = fieldAmong(attribute?.inputPattern, PLAIN_PATTERNS);
     Typing.passwordField = fieldAmong(attribute?.inputPattern, PASSWORD_PATTERNS);
@@ -940,9 +961,17 @@ export class Typing {
     if (BAR_FOLD.sumCursor(newBegin, newEnd)) {
       SUMS.turns++;
     }
+    // the same cursor may be told twice
+    if (newBegin !== Typing.sumAt || newBegin !== newEnd) {
+      Typing.sumAt = -1;
+    }
     if (Typing.sumWanted && newBegin === newEnd && Typing.client !== undefined) {
       Typing.sumWanted = false;
-      Typing.offerSum(Typing.client, newBegin);
+      if (Typing.sumDeleted && Typing.down) {
+        Typing.sumAt = newBegin;
+      } else {
+        Typing.offerSum(Typing.client, newBegin);
+      }
     }
     if (Typing.voiceTalk !== undefined && Typing.client !== undefined) {
       Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
@@ -1729,13 +1758,13 @@ export class Typing {
     }
     Typing.beforeEmail = undefined;
     let changed = false;
-    if (before !== undefined && Typing.english() && before[0] !== null) {
-      Typing.methods.choose(before[0]);
-      Typing.methods.restorePrevious(before[1]);
+    if (before !== undefined && Typing.english() && before.im !== null) {
+      Typing.methods.choose(before.im);
+      Typing.methods.restorePrevious(before.previous);
       changed = true;
     }
     if (here && !Typing.english() && Typing.methods.enabled().includes(ENGLISH)) {
-      Typing.beforeEmail = [Typing.methods.current(), Typing.methods.previous()];
+      Typing.beforeEmail = { im: Typing.methods.current(), previous: Typing.methods.previous() };
       Typing.methods.choose(ENGLISH);
       changed = true;
     }
@@ -1785,9 +1814,9 @@ export class Typing {
     Typing.openApp(METHODS_PAGE);
   }
 
-  /** A tap or a hold on the code row: the cursor before code point at. */
+  /** A tap or a hold on the code row: the cursor before code point at. Not English's word, whose letters are the field's. */
   static codeCursorTo(at: number): void {
-    const engine = Typing.plainField ? undefined : Typing.engine;
+    const engine = Typing.plainField || Typing.wordInField() ? undefined : Typing.engine;
     if (engine !== undefined && Typing.client !== undefined && Typing.shown.preedit.length > 0) {
       Typing.run('', () => engine.moveCursor(at));
     }
@@ -1844,7 +1873,10 @@ export class Typing {
     const started = Typing.pageStarter === undefined ? context.startAbility(want) : Typing.pageStarter(want);
     started.catch((e: BusinessError) => {
       hilog.error(DOMAIN, TAG, 'app: %{public}d %{public}s', e.code, e.message);
-      Typing.tell(PAGE_NOT_OPENED);
+      // with the field gone the next would be told of it
+      if (Typing.client !== undefined) {
+        Typing.tell(PAGE_NOT_OPENED);
+      }
     });
   }
 
@@ -2091,7 +2123,7 @@ export class Typing {
     }
   }
 
-  // where keys type themselves (an address's field) they are on English's keyboard, as Android's are
+  // where keys type themselves (a password's, a one-time code's) they are on English's keyboard, as Android's are
   private static tellBoard(): void {
     Typing.shown.letters = boardShown(Typing.shown.plain ? ENGLISH : Typing.shown.im, Typing.layouts.pinyinKeyboard,
       Typing.layouts.shuangpinKeyboard, Typing.layouts.englishKeyboard, Typing.shown.scheme, Typing.passwordField);
@@ -2403,15 +2435,20 @@ export class Typing {
     if (Typing.passwordField) {
       return;
     }
-    let before: string | null = null;
-    let after: string | null = null;
+    let offered: boolean = false;
     Typing.edit(() => {
-      before = client.getForwardSync(SUM_READ);
-      // what follows may go on with the sum (10*2|5)
-      after = client.getBackwardSync(1);
+      const before = client.getForwardSync(SUM_READ);
+      offered = BAR_FOLD.offerSum(before, null, at) !== null;
+      if (!offered) {
+        return;
+      }
+      // what follows may go on with the sum (10*2|5): read only where there is one, each read being a call to the app
+      offered = BAR_FOLD.offerSum(before, client.getBackwardSync(1), at) !== null;
+      if (!offered) {
+        BAR_FOLD.dropSum();
+      }
     });
-    const read = before as string | null;
-    if (read !== null && BAR_FOLD.offerSum(read, after, at) !== null) {
+    if (offered) {
       SUMS.turns++;
     }
   }
@@ -2649,7 +2686,8 @@ export class Typing {
   /** The bar arranged by a long press on a button: stored as the settings page stores it, said with its undo. */
   static putToolbar(stored: string, said: string | undefined, undo: (() => void) | undefined, done: () => void): void {
     const store = Typing.store;
-    if (store === undefined) {
+    // the door's answers are typed by a hand-written file: anything but a string would replace the user's bar
+    if (store === undefined || typeof stored !== 'string') {
       return;
     }
     store.put(TOOLBAR_BUTTONS, stored).then(() => {
@@ -2876,8 +2914,8 @@ export class Typing {
     return name === plain && typesAsIs(name) && !Typing.readsAsKey(name);
   }
 
-  // InputMethodCatalog.readsAsKey: a 双拼 scheme's own ; (微软's), pinyin's ' while typing; a table's or the strokes' keys
-  // are not known here, so while typing there only the address keys' marks are surely no code
+  // InputMethodCatalog.readsAsKey: a 双拼 scheme's own ; (微软's); while typing, pinyin's ', a table's own keys, and the
+  // strokes' wildcard and divider
   private static readsAsKey(c: string): boolean {
     const im = Typing.methods.current();
     if (c === ';' && semicolonKey(im, Typing.shown.scheme)) {
@@ -2886,7 +2924,16 @@ export class Typing {
     if (!Typing.composing()) {
       return false;
     }
-    return c === "'" || (isTable(im) || im === STROKE) && !ADDRESS_MARKS.includes(c);
+    if (isTable(im)) {
+      // asked now: the keyboard's copy was told before the session was made where the settings or the words changed, with
+      // no keys of its own
+      let keys = '';
+      Typing.edit(() => {
+        keys = Typing.engine?.tableBoard()?.keys ?? '';
+      });
+      return keys.includes(c);
+    }
+    return c === "'" || im === STROKE && c === '*';
   }
 
   // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,
@@ -3083,7 +3130,8 @@ export class Typing {
       Typing.edit(() => Typing.editing.start());
     }
     // read once the field tells its cursor: read now, it may answer from before the write
-    Typing.sumWanted = written && (deleted || /[0-9０-９)）%％=＝]$/.test(last));
+    Typing.sumWanted = written && (deleted || MAY_END_A_SUM.test(last));
+    Typing.sumDeleted = deleted;
     return written ? 'all' : some ? 'some' : 'none';
   }
 
@@ -3118,8 +3166,14 @@ export class Typing {
     Typing.resources = undefined;
     Typing.attribute = undefined;
     Typing.plainField = true;
+    Typing.addressField = false;
     Typing.passwordField = false;
     Typing.sumWanted = false;
+    Typing.sumDeleted = false;
+    Typing.sumAt = -1;
+    Typing.beforeEmail = undefined;
+    Typing.quickListFolder = undefined;
+    Typing.pageStarter = undefined;
     Typing.asideTold = false;
     Typing.methods = new InputMethods();
     Typing.previousMethod = undefined;

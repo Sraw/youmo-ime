@@ -194,6 +194,45 @@ fn a_key_typed_on_a_piece_gone_back_to_goes_in_after_it_the_pieces_after_it_drop
     assert_eq!(s.raw(), "你好再jian");
 }
 
+// 分词 and the nine keys' 1
+// @Uat("PY-352")
+#[test]
+fn a_key_that_types_nothing_on_a_piece_gone_back_to_leaves_all_as_it_was() {
+    let mut s = picked_twice();
+    let back = s.cursor(1);
+    let separator = s.key('\'');
+    assert!(separator.handled);
+    assert_eq!((at(&separator), shown(&separator)), (at(&back), shown(&back)));
+    assert_eq!(at(&s.end()), is("你好再jian", -1));
+    let mut s = nine_keys();
+    let page = s.keys("64426");
+    s.tap(&page, "你");
+    let back = s.cursor(0);
+    let one = s.key('1');
+    assert!(one.handled);
+    assert_eq!((at(&one), shown(&one)), (at(&back), shown(&back)));
+}
+
+// @Uat("PY-352")
+#[test]
+fn a_letter_held_down_on_a_piece_gone_back_to_goes_in_after_it() {
+    let mut s = nine_keys();
+    let page = s.keys("64426");
+    s.tap(&page, "你");
+    s.cursor(0);
+    assert_eq!(at(&s.act(letter('n', false))), is("你ni 26", 2));
+}
+
+// @Uat("PY-352")
+#[test]
+fn home_on_a_piece_gone_back_to_is_the_start_of_the_pinyin() {
+    let mut s = picked_twice();
+    s.cursor(1);
+    assert_eq!(at(&s.home()), is("你好再jian", 3));
+    assert_eq!(first(&s.step(0)), "见");
+    assert_eq!(at(&s.end()), is("你好再jian", -1));
+}
+
 // @Uat("PY-352")
 #[test]
 fn steps_go_back_a_piece_at_a_time_and_forth_again() {
@@ -522,6 +561,22 @@ fn a_piece_picked_again_is_learned_against_what_the_engine_offered_not_the_last_
     let page = s.end();
     s.tap(&page, "再见");
     assert!(learned(&l).iter().all(|(_, shown)| shown != "拟好"), "{:?}", learned(&l));
+}
+
+// the bar's syllable changes what is read, not what was offered first
+#[test]
+fn a_piece_read_otherwise_by_the_bar_is_learned_against_what_was_offered() {
+    let words = [("你", -2.0, "ni"), ("米", -3.0, "mi"), ("好", -2.5, "hao"), ("你好", -3.0, "ni hao")];
+    let l = crate::typist::Learner::new(crate::typist::lexicon(&words, &[]));
+    let mut s = l.nine_keys(|p| p.prediction = false);
+    let page = s.keys("64426");
+    s.tap(&page, "你");
+    let back = s.cursor(0);
+    let mi = s.bar(&back, "mi");
+    s.tap(&mi, "米");
+    let page = s.end();
+    s.tap(&page, "好");
+    assert!(learned(&l).contains(&("米".into(), "你".into())), "{:?}", learned(&l));
 }
 
 #[test]

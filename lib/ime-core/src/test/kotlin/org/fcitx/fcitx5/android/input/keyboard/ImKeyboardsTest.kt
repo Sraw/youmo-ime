@@ -10,7 +10,6 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog.SHUANGPIN
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog.WUBI
 import org.fcitx.fcitx5.android.engine.assertRows
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.CUSTOM
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.FULL
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.KEYS14
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard.KEYS18
@@ -25,7 +24,6 @@ import org.junit.Test
 class ImKeyboardsTest {
 
     private val ziranma = ShuangpinScheme.ZIRANMA
-    private val microsoft = ShuangpinScheme.MICROSOFT
 
     @Test
     fun eachInputMethodOffersItsKeyboardsInOrder() {
@@ -72,22 +70,4 @@ class ImKeyboardsTest {
         assertEquals(Layout.TEXT, ImKeyboards.layoutOf(ENGLISH, Chosen(english = NINE_KEYS), ziranma, password = true))
         assertEquals(Layout.PINYIN_NINE, ImKeyboards.layoutOf(PINYIN, Chosen(pinyin = NINE_KEYS), ziranma, password = true))
     }
-
-    // a layout of the user's own: who may use it, what is shown, what stands in for it
-    private val g18 = listOf("q", "we", "rt", "y", "u", "io", "p", "a", "sd", "fg", "h", "jk", "l;", "z", "xc", "v", "bn", "m")
-    private val g14 = listOf("qw", "er", "ty", "ui", "op", "as", "df", "gh", "jk", "l", "zx", "cv", "bn", "m")
-    private val letters = CustomChoice("my-qwerty", "我的", "letters", "qwerty", tableExtras = true)
-    private val nine = CustomChoice("my-nine", "九", "nine", "nine")
-    private val k18 = CustomChoice("my-k18", "18", "grouped", "k18", g18.reversed())
-    private val k14 = CustomChoice("my-k14", "14", "grouped", "k14", g14)
-    private val k17 = CustomChoice("k17", "17", "grouped", "k18", listOf("qw", "er", "t", "y", "u", "io", "p", "as", "df", "g", "h", "jk", "l", "zx", "cv", "bn", "m"))
-
-    private fun chosen(im: String, layout: CustomChoice, table: Boolean = false) = Chosen(
-        pinyin = if (im == PINYIN) CUSTOM else FULL,
-        shuangpin = if (im == SHUANGPIN) CUSTOM else FULL,
-        english = if (im == ENGLISH) CUSTOM else FULL,
-        table = if (table) CUSTOM else FULL,
-        layouts = mapOf(ImKeyboards.slot(im) to layout.id),
-        customs = mapOf(layout.id to layout),
-    )
 }

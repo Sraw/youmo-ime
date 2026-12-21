@@ -1,10 +1,11 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Learning's backups and the controls around them against the Kotlin engine (`parity/learn-backup`): long-press menus' rows, ops and reasons; sessions of typing on a log with
-//! automatic backups, copies, every backup op, restores of this install's and other installs' backups (an older
-//! build's, a later build's, a bare log, an export, garbled and torn ones), 退回恢复前, clears, restore stashes taken
-//! (one resumed), install ids and the lexicon page's lists; held to the file, state, lists and files after each act.
+//! Learning's backups and the controls around them (`parity/learn-backup`): long-press menus' rows, ops and reasons;
+//! sessions of typing on a log with automatic backups, copies, every backup op, restores of this install's and other
+//! installs' backups (an older build's, a later build's, a bare log, an export, garbled and torn ones), 退回恢复前,
+//! clears, restore stashes taken (one resumed), install ids and the lexicon page's lists; held to the file, state,
+//! lists and files after each act.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -180,7 +181,7 @@ fn menus(script: &[&str]) -> String {
 }
 
 #[test]
-fn menus_as_kotlin() {
+fn menus_as_recorded() {
     let script = std::fs::read_to_string(parity("menu.txt")).expect("parity/learn-backup menu");
     let lines: Vec<&str> = script.lines().filter(|l| !l.is_empty()).collect();
     youmo_golden::hold(parity("menu.tsv"), &menus(&lines));
@@ -265,7 +266,7 @@ fn crc(bytes: &[u8]) -> String {
     format!("{:08x}", crc32(bytes))
 }
 
-// every file under [dir] but the log and the list Kotlin never had, with its length and CRC
+// every file under [dir] but the log and the list the goldens were recorded without, with its length and CRC
 fn tree(dir: &Path) -> String {
     let Ok(read) = std::fs::read_dir(dir) else { return String::new() };
     let mut names: Vec<String> = read.map(|e| e.unwrap().file_name().into_string().unwrap()).collect();
@@ -345,7 +346,7 @@ struct Runner {
     log: Arc<Mutex<SharedLog>>,
     control: LearningControl,
     backups: BackupControl<'static>,
-    // what the control's on_disk says of the lists and the record: all on the disk (Kotlin's, which has no such ask)
+    // what the control's on_disk says of the lists and the record: all on the disk, for the goldens
     saved: Arc<AtomicBool>,
 }
 
@@ -853,8 +854,8 @@ fn plus(a: &[u16], b: &[u16]) -> Text {
 }
 
 #[test]
-fn backs_up_its_learning_as_kotlin() {
-    for n in 0..3 {
+fn backs_up_its_learning_as_recorded() {
+    youmo_golden::each(0..3, |n| {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-backup script");
         let dir = std::env::temp_dir().join(format!("youmo-learn-backup-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -863,10 +864,11 @@ fn backs_up_its_learning_as_kotlin() {
         let actual = Runner::new(dir.clone(), n).run(&lines);
         let _ = std::fs::remove_dir_all(&dir);
         youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
-    }
+    });
+    youmo_golden::no_more(parity("session-3.txt"));
 }
 
-/// Rust's alone (before-restore.unsaved; Kotlin has no such mark): a restore the disk took only part of is tried again
+/// No golden has before-restore.unsaved: a restore the disk took only part of is tried again
 /// from the copy its first try made while nothing was typed and the rest did not reach the disk, else from a copy made
 /// anew, so 退回恢复前 never drops what was typed since; and the page is told when the copy is from.
 #[test]

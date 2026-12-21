@@ -205,6 +205,7 @@ fn what_ended_its_process_is_done_once_more_unasked_and_what_failed_not_at_all()
         .unwrap();
         fs::write(dir.join(FAILED), mark).unwrap();
     };
+    let left = [dir.join(".merged.ymd.build"), dir.join("merged.ymd.tmp")];
     let texts: [&dyn Fn(); 2] = [&|| {}, &|| fs::write(dir.join("old.txt"), "乲么 ni'hao 2\n").unwrap()];
     for (i, more) in texts.iter().enumerate() {
         more();
@@ -212,7 +213,10 @@ fn what_ended_its_process_is_done_once_more_unasked_and_what_failed_not_at_all()
         killed();
         assert!(owed(true), "{i}: killed once");
         killed();
+        fs::create_dir(&left[0]).unwrap();
+        fs::write(&left[1], "half").unwrap();
         assert!(!owed(true) && owed(false), "{i}: killed twice, the page's alone");
+        assert!(left.iter().all(|f| !f.exists()), "{i}: not left for a make that is not to come");
     }
     // asked for it is done, and nothing kept of it
     assert_eq!(d.make(Some(&base)).unwrap().unwrap().words, 2);
@@ -228,6 +232,30 @@ fn what_ended_its_process_is_done_once_more_unasked_and_what_failed_not_at_all()
     assert!(owed(true));
     fs::remove_dir_all(dir.join(FILE)).unwrap();
     assert!(d.make(Some(&base)).unwrap().is_some() && !owed(false));
+}
+
+#[test]
+fn a_killed_compiles_files_and_mark_go_though_there_is_nothing_to_compile() {
+    let at = scratch("base-dicts-swept");
+    let dir = at.join("dicts");
+    let d = Dictionaries::new(&dir);
+    imported(&d, &at, "mine", "好你 ni hao 1\n").unwrap();
+    d.make(None).unwrap().unwrap();
+    let work = [dir.join(".merged.ymd.build"), dir.join("merged.ymd.tmp")];
+    let killed = || {
+        fs::create_dir(&work[0]).unwrap();
+        fs::write(work[0].join("0"), "a run").unwrap();
+        fs::write(&work[1], "half").unwrap();
+    };
+    killed();
+    d.marking(None, || fs::copy(dir.join(FAILED), at.join("mark")).map_err(|e| e.to_string())).unwrap();
+    fs::copy(at.join("mark"), dir.join(FAILED)).unwrap();
+    assert_eq!(d.make(None).unwrap(), None, "already of them");
+    assert!(work.iter().all(|f| !f.exists()) && d.marked().is_none());
+    assert!(d.delete("mine").unwrap());
+    killed();
+    assert_eq!(d.make(None).unwrap(), None, "none on");
+    assert!(work.iter().all(|f| !f.exists()) && !dir.join(FILE).exists());
 }
 
 #[test]

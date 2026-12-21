@@ -134,9 +134,9 @@ impl ChangedTexts {
 /// counts [UserScorer](super::UserScorer) mixes in, filled by [HabitCounts](super::HabitCounts). Whether a word is the
 /// user's ([owns](Self::owns)) is never a count, so it does not fade.
 ///
-/// Where the Kotlin model hands out a hash set's order ([own_words](Self::own_words), [listed_texts](Self::listed_texts),
-/// [for_each_after](Self::for_each_after), [for_each_predicted](Self::for_each_predicted), [entries_of](Self::entries_of)),
-/// this one goes by id, then reading.
+/// Where the Kotlin model hands out a hash set's order ([own_words](Self::own_words),
+/// [listed_texts](Self::listed_texts), [for_each_after](Self::for_each_after),
+/// [for_each_predicted](Self::for_each_predicted), [entries_of](Self::entries_of)), this one goes by id, then reading.
 pub struct UserModel<'d> {
     dictionary: &'d PinyinDictionary<'d>,
     vocabulary: &'d Vocabulary<'d>,
@@ -1647,6 +1647,10 @@ impl UserWords for UserModel<'_> {
 
     fn count(&self, word: i32) -> f32 {
         UserModel::count(self, word)
+    }
+
+    fn typed_text(&self, text: &[u16]) -> bool {
+        UserModel::typed_text(self, text)
     }
 
     fn typed(&self, word: i32) -> bool {

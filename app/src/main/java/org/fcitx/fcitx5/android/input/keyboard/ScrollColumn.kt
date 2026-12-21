@@ -251,6 +251,16 @@ internal class ScrollColumn(
 
     val size: Int get() = shown.size
 
+    /** How far a touch in the padding is to move to be on an item in sight: one scrolled past lies there, not drawn. */
+    fun intoSight(x: Float, y: Float): Pair<Float, Float> {
+        fun into(at: Float, from: Int, to: Int) = if (to > from) at.coerceIn(from.toFloat(), to - 1f) - at else 0f
+        return if (vertical) {
+            0f to into(y, view.paddingTop, view.height - view.paddingBottom)
+        } else {
+            into(x, view.paddingLeft, view.width - view.paddingRight) to 0f
+        }
+    }
+
     /** Of the item under ([x], [y]) in the view; -1 for none. */
     fun itemAt(x: Float, y: Float): Int {
         val at = if (vertical) y - view.paddingTop + view.scrollY else x - view.paddingLeft + view.scrollX
@@ -682,6 +692,9 @@ internal class ScrollColumns(
         override val enabled = true
 
         private var downTime = 0L
+
+        // the whole touch moved alike, so a drag out of the column still scrolls by as much
+        private var shift = 0f to 0f
         private val touch = RustScrollTouch<ScrollItem>(ViewConfiguration.get(context).scaledTouchSlop)
         private val longPress = Runnable {
             val item = touch.wake(SystemClock.uptimeMillis()) { column.items.getOrNull(it) }
@@ -698,8 +711,11 @@ internal class ScrollColumns(
         override fun send(event: MotionEvent, action: Int, pointerIndex: Int) {
             if (!touch.live) return
             val v = column.view.view
-            val x = event.getX(pointerIndex)
-            val y = event.getY(pointerIndex)
+            if (action == MotionEvent.ACTION_DOWN) {
+                shift = column.view.intoSight(event.getX(pointerIndex) - v.left, event.getY(pointerIndex) - v.top)
+            }
+            val x = event.getX(pointerIndex) + shift.first
+            val y = event.getY(pointerIndex) + shift.second
             when (action) {
                 MotionEvent.ACTION_DOWN -> {
                     downTime = event.eventTime

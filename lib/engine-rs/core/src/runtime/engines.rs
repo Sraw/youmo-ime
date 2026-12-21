@@ -21,7 +21,7 @@ use crate::reading::ReadingStyle;
 use crate::session::{Action, Choice, Clock, Context, GlidePath, Offers, Snapshot};
 use crate::text::{Text, lossy, u16s};
 use std::cell::RefCell;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::rc::Rc;
 use std::sync::Arc;
 
@@ -120,7 +120,6 @@ pub struct Engines<'d> {
     pub(super) undo: Option<(i64, super::learning_ops::Inverse)>,
     // the latest handwriting piece ended by a dropped session, so the replacement does not let a late reading in
     ink_ended_before: i32,
-    // 笔画's last remembered word, which its 撤销 may take off
     pub(super) upkeep: super::upkeep::Upkeep<'d>,
     // 语音先问再记 follows voice text as the user edits it; on Engines, not a session, since adding a word drops sessions
     pub(super) voice: super::voice::VoiceGlue,
@@ -399,8 +398,10 @@ impl<'d> Engines<'d> {
     pub(super) fn forgotten(&mut self) {
         self.pieces_told();
         let texts = self.parts.learner.borrow().take_forgotten();
-        for t in texts {
-            self.parts.lexicon.borrow_mut().un_add(&t);
+        if !texts.is_empty() {
+            let mut lexicon = self.parts.lexicon.borrow_mut();
+            let added: HashSet<Text> = lexicon.added_texts().into_iter().collect();
+            texts.iter().filter(|t| added.contains(*t)).for_each(|t| lexicon.un_add(t));
         }
         self.backup_if_due();
     }

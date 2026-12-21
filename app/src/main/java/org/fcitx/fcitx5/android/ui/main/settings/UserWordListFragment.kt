@@ -46,7 +46,9 @@ import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.InputMethodNames
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
 import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.data.pinyin.RareCharsManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
@@ -565,7 +567,13 @@ class UserWordListFragment : Fragment() {
                     }
                     return@onClick false
                 }
-                val read = ImportedText.typedPinyin(text, pinyin)
+                val read = try {
+                    withEngineLibrary { ImportedText.typedPinyin(text, pinyin) }
+                } catch (e: EngineNotLoaded) {
+                    Timber.w(e, "a typed word's pinyin")
+                    context.toast(e)
+                    return@onClick false
+                }
                 if (read == null) {
                     pinyinField.error = getString(R.string.word_pinyin_invalid)
                     return@onClick false

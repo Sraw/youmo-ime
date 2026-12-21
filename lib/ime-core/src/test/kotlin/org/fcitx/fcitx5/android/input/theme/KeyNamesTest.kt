@@ -34,6 +34,19 @@ class KeyNamesTest {
     )
 
     @Test
+    fun aBoardDecodesItsOwnImagesOnly() {
+        assertEquals(
+            setOf(slice("fn-down.png"), slice("bs.png"), slice("q.png")),
+            KeyStyleResolver.imagesOn(keys, "qwerty", KeyNames.POSITIONS.getValue("qwerty") + KeyNames.ROLES),
+        )
+        assertEquals(setOf(slice("fn-down.png"), slice("zq.png")), KeyStyleResolver.imagesOn(keys, "zhuyin", listOf("q")))
+        // a name no board has does nothing to the others
+        assertEquals(setOf(slice("fn-down.png"), slice("bs.png")), KeyStyleResolver.imagesOn(keys, "nine", listOf("backspace", "2")))
+        // a keyboard of no board name (the number row): the kinds' and its roles', no board's own
+        assertEquals(setOf(slice("fn-down.png"), slice("bs.png")), KeyStyleResolver.imagesOn(keys, null, listOf("backspace", "q")))
+    }
+
+    @Test
     fun keyImagesOverBudgetAreDecodedSmaller() {
         val small = listOf(KeyImageBudget.Image("a", 100, 150), KeyImageBudget.Image("b", 100, 150))
         assertEquals(2L * 100 * 150 * 4, KeyImageBudget.bytes(small))

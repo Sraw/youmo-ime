@@ -9,7 +9,7 @@ fun interface InkNet {
     fun run(x: FloatArray, shape: LongArray): FloatArray
 }
 
-/** Characters, best first; [scores] are log-probabilities the text before may re-weigh ([HandwritingSession]). */
+/** Characters, best first; [scores] are log-probabilities the text before may re-weigh (the engine's `HandwritingSession`). */
 class InkReading(val texts: List<String>, val scores: DoubleArray) {
     init {
         require(texts.size == scores.size) { "a score for each reading" }

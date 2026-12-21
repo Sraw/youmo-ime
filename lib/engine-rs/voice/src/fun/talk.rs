@@ -380,8 +380,9 @@ impl FunTalk {
     /// Something said before sample [to] is not recognized yet.
     pub fn behind(&self, to: i64) -> bool {
         let c = &self.cutter;
-        let unread =
-            |p: &FunPart| !p.is_final && c.blocks[p.block].whole.is_none() && (p.ended() || self.ticked_to < to);
+        // one the soft cut opened before where the last tick, the part before's, got to: none of it shows yet
+        let shows = |p: &FunPart| !p.ended() && p.ticks > 0 && self.ticked_to >= to;
+        let unread = |p: &FunPart| !p.is_final && c.blocks[p.block].whole.is_none() && !shows(p);
         c.speech_from.is_some_and(|s| s < to) || c.parts.iter().any(|p| p.from < to && unread(p))
     }
 

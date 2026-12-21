@@ -79,7 +79,7 @@
 ### EN-14 [P1] 应用说了不要提示的输入框里照常提示和改正
 - **前提**：B0-英文，点「不要提示」框。
 - **操作**：点 t e h，点空格。
-- **预期**：候选栏有「the」，框里是「the 」：和普通输入框一样提示和改正（只有网址、邮箱、密码框不提示，EN-13、EN-41）。
+- **预期**：候选栏有「the」，框里是「the 」：和普通输入框一样提示和改正（只有网址、邮箱、密码框和终端不提示，EN-13、EN-41）。
 - **JVM**：`EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（:lib:ime-eval:uatTest，真数据）；设备上见 EN-41。
 
 ### EN-15 [P1] 关掉单词提示
@@ -170,17 +170,17 @@
 - **预期**：三个框里候选栏都有「the」，空格后框里是「the 」（和普通输入框一样改正，不是「teh 」）。应用说了不要提示的框（EN-14、EN-41）也一样。
 - **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`（`0x30001`、`0x90001`、NO_SUGGESTIONS 都是普通框，单词提示按钮照常出现）+ `CapabilityFlagsWidgetsTest.completingAndSearchWidgetsAreOrdinaryFields`（四种控件实际给的 inputType）+ `NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（九键英文照常预测，不连按）；改正本身同 EN-02；设备上照跑（真控件、真引擎）。
 
-### EN-41 [P1] 只有网址、邮箱、密码框不提示不大写；不要提示的框、终端框照设置提示和句首大写
+### EN-41 [P1] 只有网址、邮箱、密码框和终端不提示不大写；不要提示的框照设置提示和句首大写
 - **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着），**单词提示** 开着。
-- **操作**：测试台 `types` 页点「不要提示」框（`no_suggestions`），切到英文，点 t e h，看候选栏，点空格；`behavior` 页的终端框（`terminal`，TYPE_NULL）同样做；再到 `types` 页的「显示明文的密码」（`pw_visible`）、「网址」（`uri`）、「邮箱」（`email`）框各点 t e h，看候选栏。
-- **预期**：不要提示的框：开头 t 自动大写，候选栏有「The」，空格后框里是「The 」。终端框：候选栏有「the」，空格后收到「the 」（终端读不到光标前的字，不知道是不是句首，所以不大写）。明文密码、网址、邮箱框：t e h 直接上屏，小写，没有候选。
+- **操作**：测试台 `types` 页点「不要提示」框（`no_suggestions`），切到英文，点 t e h，看候选栏，点空格；再到 `types` 页的「显示明文的密码」（`pw_visible`）、「网址」（`uri`）、「邮箱」（`email`）框和 `behavior` 页的终端框（`terminal`，TYPE_NULL）各点 t e h，看候选栏。
+- **预期**：不要提示的框：开头 t 自动大写，候选栏有「The」，空格后框里是「The 」。明文密码、网址、邮箱、终端框：t e h 直接上屏，小写，没有候选。
 - **JVM**：`CapabilityFlagsTest.onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut`（哪些框不出单词提示）+ `EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（EN-42）+ `EnglishUatTest.aFieldAskingNoSuggestionsGetsWordsAsAnyOther`（EN-14）；设备上照跑。
 
-### EN-42 [P1] 句首自动大写不看应用要不要：除网址、邮箱、密码框外都大写
+### EN-42 [P1] 句首自动大写不看应用要不要：除网址、邮箱、密码框和终端外都大写
 - **前提**：B0-英文，到英文设置里打开 **句首自动大写**（基线关着）。
-- **操作**：在测试台的「普通文本」框（没要求大写）、「不要提示」框、「单词首字母」框各点 a b；在「网址」「邮箱」「显示明文的密码」框各点 a b。到英文设置关掉 **句首自动大写**，在「句首」框点 a，再打开。
-- **预期**：前三个框是「Ab」（开头自动大写，应用没要求也一样）；网址、邮箱、明文密码框是「ab」；关掉后「句首」框是小写「a」。
-- **JVM**：`EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（Robolectric，KeyboardHarness；规则在 Rust 的 `english_field`）；设备上 EN-41 看不要提示的框。
+- **操作**：在测试台的「普通文本」框（没要求大写）、「不要提示」框、「单词首字母」框各点 a b；在「网址」「邮箱」「显示明文的密码」框和 `behavior` 页的终端框（`terminal`）各点 a b。到英文设置关掉 **句首自动大写**，在「句首」框点 a，再打开。
+- **预期**：前三个框是「Ab」（开头自动大写，应用没要求也一样）；网址、邮箱、明文密码、终端框是「ab」；关掉后「句首」框是小写「a」。
+- **JVM**：`EnglishCapsUatTest.everyFieldButACodeOneStartsASentenceWithACapitalWhateverItAsks`（Robolectric，KeyboardHarness）；终端框由 Rust `a_password_a_url_an_email_or_a_terminal_is_code`、`a_field_asking_no_capitals_gets_a_sentences_start_a_code_field_none` 断言；设备上 EN-41 看不要提示的框和终端框。
 
 ### EN-43 [P1] 关掉「自动加空格」：点候选、打完词接标点都不加空格
 - **前提**：B0-英文，到英文设置里关掉 **自动加空格**（默认开）。

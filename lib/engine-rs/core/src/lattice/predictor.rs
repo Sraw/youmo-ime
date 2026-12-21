@@ -248,6 +248,12 @@ impl<'a, 'd> Predictor<'a, 'd> {
             return false;
         }
         let text = self.text_of(word);
+        // offered by itself, one coarse only alone is alone
+        if self.coarse.is_some_and(|c| c.is_alone(&text))
+            && !self.user.is_some_and(|u| u.count(word) > 0.0 || u.typed_text(&text))
+        {
+            return false;
+        }
         if self.user.is_some_and(|u| u.not_predicted(prev_text, &text)) {
             return false;
         }

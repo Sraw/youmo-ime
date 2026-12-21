@@ -93,4 +93,24 @@ class DynamicListAdapterTest {
         assertEquals(listOf(1 to 2), removed)
         assertEquals(listOf(listOf(2 to "c", 1 to "b")), batches)
     }
+
+    @Test
+    fun aDragPastSeveralRowsKeepsTheirOrderAndIsToldOnceAsItIsLetGo() {
+        val adapter = object : DynamicListAdapter<String>(listOf("a", "b", "c", "d"), enableOrder = true) {
+            override fun showEntry(x: String) = x
+        }
+        val told = mutableListOf<Triple<Int, Int, String>>()
+        adapter.addOnItemChangedListener(object : OnItemChangedListener<String> {
+            override fun onItemSwapped(fromIdx: Int, toIdx: Int, item: String) {
+                told += Triple(fromIdx, toIdx, item)
+            }
+        })
+        adapter.moveItem(0, 2)
+        adapter.moveItem(2, 3)
+        assertEquals(listOf("b", "c", "d", "a"), adapter.entries)
+        assertEquals(emptyList<Triple<Int, Int, String>>(), told)
+        adapter.dropped()
+        adapter.dropped()
+        assertEquals(listOf(Triple(0, 3, "a")), told)
+    }
 }

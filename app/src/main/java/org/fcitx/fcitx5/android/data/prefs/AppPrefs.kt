@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.input.address.AddressLists
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesMode
 import org.fcitx.fcitx5.android.input.candidates.floating.FloatingCandidatesOrientation
 import org.fcitx.fcitx5.android.input.floating.FloatingKeyboard
@@ -1123,9 +1124,15 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
     private fun offerHandwriting() {
         val stored = internal.toolbarButtons.getValue()
         val firstLook = !internal.toolbarHandwritingLooked.getValue()
-        // unanswered (no library, or its code panicked), the first look is kept for a start that has it
-        val never = runCatching { RustBarRules.handwritingNeverOffered(stored, firstLook) }.getOrNull() ?: return
-        if (never) internal.toolbarButtons.setValue(RustBarRules.withHandwritingOffered(stored))
+        // the list's own answer: asking would load the library on the main thread at every start
+        val answered = stored.isEmpty() || (!firstLook && stored.split(',').any { it.removePrefix(HIDDEN_BUTTON) == ToolbarButton.Handwriting.key })
+        if (!answered) {
+            // unanswered (no library, or its code panicked), the first look is kept for a start that has it
+            val offered = runCatching {
+                RustBarRules.handwritingNeverOffered(stored, firstLook)?.let { never -> if (never) RustBarRules.withHandwritingOffered(stored) else stored }
+            }.onFailure { Timber.w(it, "handwriting not offered on the toolbar") }.getOrNull() ?: return
+            if (offered != stored) internal.toolbarButtons.setValue(offered)
+        }
         if (firstLook) internal.toolbarHandwritingLooked.setValue(true)
     }
 
@@ -1168,6 +1175,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
             "rust_engine", "rust_engine_off_by_panics", "stroke_page_hint_shown", "swipe_guard_hint_shown",
             "calculation_replaces_sum",
         )
+
+        // before an unticked button's name in [Internal.toolbarButtons]
+        private const val HIDDEN_BUTTON = "-"
 
         // 0.5's swipe setting, and 0.5.1's that took its place
         private const val SWIPE_SYMBOL_BEHAVIOR = "swipe_symbol_behavior"

@@ -24,6 +24,15 @@ class VersionsTest {
     }
 
     @Test
+    fun aBumpForPlayStaysWithinThisVersionsCodes() {
+        val shipped = Versions.calculateVersionCode()
+        assertEquals(listOf(shipped + 1, Versions.baseVersionCode * 10 + 9), listOf(1, 7).map(Versions::playVersionCode))
+        for (bump in listOf(-1, 0, 8, 10)) {
+            assertThrows("$bump", IllegalArgumentException::class.java) { Versions.playVersionCode(bump) }
+        }
+    }
+
+    @Test
     fun theCodeRisesWithTheName() {
         assertEquals("0.1.0, released, keeps its code", 12, Versions.versionCodeOf("0.1.0"))
         assertEquals(Versions.versionCodeOf(Versions.baseVersionName), Versions.baseVersionCode)

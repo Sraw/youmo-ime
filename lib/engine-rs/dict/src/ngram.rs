@@ -206,6 +206,15 @@ impl Ngrams {
         }
     }
 
+    /// Each n-gram: its words' ids, its probability and its backoff.
+    pub fn each(&self, mut see: impl FnMut(&[i32], f32, f32)) {
+        for (w, &(p, b)) in self.uni.iter().enumerate() {
+            see(&[w as i32], p, b);
+        }
+        self.bi.iter().for_each(|&(v, w, p, b)| see(&[v, w], p, b));
+        self.tri.iter().for_each(|&(u, v, w, p)| see(&[u, v, w], p, 0.0));
+    }
+
     pub fn id(&self, word: &str) -> Option<i32> {
         self.ids.get(word).copied()
     }

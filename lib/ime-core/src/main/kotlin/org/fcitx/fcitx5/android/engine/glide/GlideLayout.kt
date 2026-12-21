@@ -71,7 +71,7 @@ class GlideLayout(val keys: List<Pair<Char, Pair<Float, Float>>>) {
     companion object {
         const val LETTERS = 26
 
-        /** Row height in key widths (keys 1.4 times as tall as wide): [GlidePath]'s radii unit. */
+        /** Row height in key widths (keys 1.4 times as tall as wide): the engine's radii unit. */
         const val ROW_HEIGHT = 1.4f
 
         fun rows(

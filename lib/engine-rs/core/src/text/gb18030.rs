@@ -1505,7 +1505,8 @@ pub(super) static TWO: [u16; 23940] = [
     58562, 58563, 58564, 58565,
 ];
 
-/// Four-byte codes below 39420 (their linear index from 81 30 81 30) map to the BMP in runs: (first index, its character).
+/// Four-byte codes below 39420 (their linear index from 81 30 81 30) map to the BMP in runs: (first index, its
+/// character).
 #[rustfmt::skip]
 pub(super) static FOUR_RUNS: [(u32, u16); 221] = [
     (0, 0x0080), (36, 0x00A5), (38, 0x00A9), (45, 0x00B2), (50, 0x00B8), (81, 0x00D8),

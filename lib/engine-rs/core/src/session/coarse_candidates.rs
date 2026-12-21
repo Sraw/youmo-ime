@@ -50,11 +50,13 @@ impl CoarseCandidates<'_, '_> {
 
     // one word coarse, or consecutive words spelling one the user never typed (射 then 精)
     fn is_coarse(&self, c: &Cand, typed_once: &mut HashMap<Text, bool>) -> bool {
-        let text = u16s(&c.text);
         let words = &c.words;
         // a phrase the user wrote has no word
-        if self.coarse.is_alone(&text) && !words.contains(&NO_WORD) && !self.typed(&text) {
-            return true;
+        if self.coarse.any_alone() && !words.contains(&NO_WORD) {
+            let text = u16s(&c.text);
+            if self.coarse.is_alone(&text) && !self.typed(&text) {
+                return true;
+            }
         }
         let user = self.user.map(|u| u as &dyn UserWords);
         for i in 0..words.len() {

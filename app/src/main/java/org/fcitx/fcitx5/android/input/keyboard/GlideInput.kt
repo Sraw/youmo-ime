@@ -71,9 +71,16 @@ class GlideInput(
     private val twoFingerGestures = AppPrefs.getInstance().internal.twoFingerGestures
     private val a11y = keyboard.context.getSystemService(AccessibilityManager::class.java)
 
+    // asked at every second finger down: read into commands only when the setting changed
+    private var gesturesOf: Pair<String, List<String?>>? = null
+
     // TalkBack takes two fingers itself
-    private fun gestures() =
-        if (a11y?.isTouchExplorationEnabled == true) emptyList() else RustTwoFinger.commands(twoFingerGestures.getValue())
+    private fun gestures(): List<String?> {
+        if (a11y?.isTouchExplorationEnabled == true) return emptyList()
+        val stored = twoFingerGestures.getValue()
+        val read = gesturesOf?.takeIf { it.first == stored } ?: (stored to RustTwoFinger.commands(stored)).also { gesturesOf = it }
+        return read.second
+    }
 
     private val rect = Rect()
 
@@ -191,7 +198,7 @@ class GlideInput(
         return true
     }
 
-    /** A stroke held after its lift dropped, its timer with it: the field it was drawn for ended. */
+    /** A stroke held after its lift (its timer with it) or a tap waiting dropped: the field they were for ended. */
     fun forget() {
         handler.removeCallbacks(woken)
         touch.forget()

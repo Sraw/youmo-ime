@@ -38,6 +38,17 @@ export function commandName(key: string): string {
   return COMMANDS.find((c: string[]) => c[0] === key)?.[1] ?? key;
 }
 
+// a two-finger gesture's command as its page says it: [offered] what the keyboard does here, another platform's noted
+export function gestureSaid(key: string, offered: string[]): string {
+  if (key === 'none') {
+    return '无';
+  }
+  if (!COMMANDS.some((c: string[]) => c[0] === key)) {
+    return '新版本的命令';
+  }
+  return offered.includes(key) ? commandName(key) : `${commandName(key)}（鸿蒙上用不了）`;
+}
+
 export function commandMark(key: string): string {
   return COMMANDS.find((c: string[]) => c[0] === key)?.[2] ?? '';
 }

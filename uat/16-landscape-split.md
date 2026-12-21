@@ -209,7 +209,7 @@
 - **前提**：同 LS-60。
 - **操作**：九键打 nihao 不选；折叠；再展开；选「你好」。
 - **预期**：编码和候选都还在，「你好」上屏。应用自己处理尺寸变化（不重建页面）和重建页面、同一个框重新开始的两种都一样；重建后换了别的框（网页里同一页的另一个框也算），编码清掉。内外屏密度不同时也一样。编码行选 **输入框里** 时照旧（编码在框里，重建的页面留不住它）。
-- **JVM**：`FoldableUatTest.halfTypedPinyinStaysThroughAFoldAndAnUnfold`、`FoldableUatTest.anAppRemadeForTheFoldKeepsTheCodeForItsSameField`、`FoldableUatTest.aFoldToAScreenOfAnotherDensityKeepsTheCode`；同页另一个框：ime-core `ResizedTest.aFieldOfTheSamePageIsAnotherField`。
+- **JVM**：`FoldableUatTest.halfTypedPinyinStaysThroughAFoldAndAnUnfold`、`FoldableUatTest.anAppRemadeForTheFoldKeepsTheCodeForItsSameField`、`FoldableUatTest.aFoldToAScreenOfAnotherDensityKeepsTheCode`；同页另一个框：engine-binding `RustResizedTest.aFieldOfTheSamePageIsAnotherField`。
 - **设备**：手动，`wm size` 换外屏、内屏尺寸（测试台的普通文本框会重建页面，`VideoActivity` 的弹幕框不重建）；密度不同用 `wm density` 改（手势导航下 IME 自己画的导航条要到下一次弹出键盘才按新密度算高，差几 dp，看得过去）。
 
 ### LS-62 [P0] 按住一个键时折叠：不上屏、不删字
@@ -444,8 +444,8 @@
 
 ### LS-76 [P1] 鸿蒙：展开后九键旁边的数字侧区、两侧符号栏、换边箭头
 - **前提**：鸿蒙，B0-九键，Mate X7 模拟器展开；**分体时其他面板** 靠右，**宽屏时窄键盘旁边** 数字侧区。
-- **操作**：点侧区的 7；点换边箭头；设置里改成两侧符号栏，点左列的「，」；改成空着。
-- **预期**：同 LS-60、LS-63、LS-64、LS-65：侧区贴屏边，7 上屏；箭头把九键和侧区一起换边，设置页显示靠左；两侧符号栏时九键居中、没有箭头；空着时只有箭头。设置里这两项在用不到分体的屏上灰掉。
+- **操作**：点侧区的 7；点换边箭头；设置里改成两侧符号栏，点左列的「，」；改成空着。最后把「分体时其他面板」选「铺满」，不离开外观页看下一行「宽屏时窄键盘旁边」。
+- **预期**：同 LS-60、LS-63、LS-64、LS-65：侧区贴屏边，7 上屏；箭头把九键和侧区一起换边，设置页显示靠左；两侧符号栏时九键居中、没有箭头；空着时只有箭头。选「铺满」后「宽屏时窄键盘旁边」当场变灰，不用重新打开设置页。设置里这两项在用不到分体的屏上灰掉。
 - **设备**：手动（Mate X7 模拟器，截图见 dev/design/073-hm-foldable-report.md）。未验：设置页显示靠左、两项灰掉、两侧符号栏和空着（模拟器包没有数据组，App 的设置传不到键盘）。
 
 ### LS-77 [P1] 鸿蒙：展开竖拿时调悬浮键盘的宽度，松手后不弹回

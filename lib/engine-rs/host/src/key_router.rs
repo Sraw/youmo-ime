@@ -491,7 +491,6 @@ pub struct KeyRouter {
     glided_as_is: bool,
     // what was typed since nothing was, for 清除's undo; None once part was committed or a candidate acted on
     typed: Option<Vec<Typed>>,
-    // the table's word offer last told
 }
 
 impl Default for HostStrings {
@@ -934,11 +933,12 @@ impl KeyRouter {
         sv: &mut dyn RouterHost,
     ) -> bool {
         let typing = !ic.panel.client_preedit.is_empty() || !ic.panel.preedit.is_empty();
-        let at = word.map_or(0, |w| self.engine.now(sv.engine(), im_name, w.index, &w.text));
-        if at < 0 || word.is_none() && !typing {
+        let at = word.map_or(-1, |w| self.engine.now(sv.engine(), im_name, w.index, &w.text));
+        if at < 0 && !typing {
             return false;
         }
-        self.send(ic, im_name, event::COMMIT_FIRST, at, None, sv);
+        // the word shown gone from the list: what is typed goes in all the same, by the first there is
+        self.send(ic, im_name, event::COMMIT_FIRST, at.max(0), None, sv);
         true
     }
 

@@ -62,15 +62,15 @@ struct SwipeMarkPlacesPage {
   }
 
   @Builder
-  place(position: string, places: MarkPlace[]) {
+  place(position: string) {
     if (position.length === 0) {
       Text('A').fontSize(36).layoutWeight(1).textAlign(TextAlign.Center)
     } else {
       Column() {
         Text(NAMES[position] ?? position).fontSize(14)
-          .fontColor(this.taken(position, places) >= 0 ? GREY : this.at()[this.way] === position ? BLUE : undefined)
-        if (this.taken(position, places) >= 0) {
-          Text(`${SWIPE_WAYS[this.taken(position, places)][1]}在这里`).fontSize(11).fontColor(GREY)
+          .fontColor(this.taken(position) >= 0 ? GREY : this.at()[this.way] === position ? BLUE : undefined)
+        if (this.taken(position) >= 0) {
+          Text(`${SWIPE_WAYS[this.taken(position)][1]}在这里`).fontSize(11).fontColor(GREY)
         }
       }
       .layoutWeight(1)
@@ -78,21 +78,21 @@ struct SwipeMarkPlacesPage {
       .borderRadius(6)
       .borderWidth(this.at()[this.way] === position ? 2 : 1)
       .borderColor(this.at()[this.way] === position ? BLUE : LINE)
-      .opacity(this.taken(position, places) >= 0 ? 0.5 : 1)
-      .enabled(this.taken(position, places) < 0)
+      .opacity(this.taken(position) >= 0 ? 0.5 : 1)
+      .enabled(this.taken(position) < 0)
       .onClick(() => this.pick(position))
       // one node read as a whole, picked or given away said in words: the colours alone tell a reader nothing
       .accessibilityGroup(true)
-      .accessibilityText(this.taken(position, places) >= 0
-        ? `${NAMES[position] ?? position}，${SWIPE_WAYS[this.taken(position, places)][1]}在这里` : NAMES[position] ?? position)
+      .accessibilityText(this.taken(position) >= 0
+        ? `${NAMES[position] ?? position}，${SWIPE_WAYS[this.taken(position)][1]}在这里` : NAMES[position] ?? position)
       .accessibilitySelected(this.at()[this.way] === position)
       .id(`places-${position}`)
     }
   }
 
   // the other way on there, -1 none
-  private taken(position: string, places: MarkPlace[]): number {
-    const way = places.find((p: MarkPlace) => p.position === position)?.way ?? -1;
+  private taken(position: string): number {
+    const way = this.places().find((p: MarkPlace) => p.position === position)?.way ?? -1;
     return this.at()[this.way] === position || way === this.way ? -1 : way;
   }
 
@@ -121,7 +121,7 @@ struct SwipeMarkPlacesPage {
                 ForEach(GRID, (row: string[]) => {
                   Row({ space: 8 }) {
                     ForEach(row, (p: string) => {
-                      this.place(p, this.places())
+                      this.place(p)
                     }, (p: string) => `${p}|${this.way}|${this.at().join()}|${this.on().join()}`)
                   }
                   .width('100%')
@@ -133,7 +133,7 @@ struct SwipeMarkPlacesPage {
               .backgroundColor(SOFT)
               .width('100%')
               Row() {
-                this.place('None', this.places())
+                this.place('None')
               }
               .width('50%')
               .height(48)

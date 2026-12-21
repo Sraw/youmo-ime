@@ -13,18 +13,13 @@ pub struct Record<'a> {
 }
 
 /// `FieldJournal`: a session's [CommitJournal] tied to the learning record, dropped once the record was rewritten
-/// or learning stopped. The Kotlin one's `undone` hook is [undone] while [tells]: a table drains it after each
-/// call that settles; its `cleared` hook, handwriting's, is [clears].
+/// or learning stopped; handwriting sees that by [clears](Self::clears).
 #[derive(Default)]
 pub struct FieldJournal {
     pub journal: CommitJournal,
     // the record writing the journal goes with: another means its entries may no longer be the record's
     rewrites: i64,
-    /// Whether commits taken back as their text was deleted are kept in [undone].
-    pub tells: bool,
-    /// `undone`: the commits taken back as their text was deleted, oldest first.
-    pub undone: Vec<Commit>,
-    /// How many times it dropped all: the Kotlin one's `cleared` hook, which handwriting reads by count.
+    /// How many times it dropped all.
     pub clears: u64,
 }
 
@@ -49,16 +44,7 @@ impl FieldJournal {
 
     pub fn settle(&mut self, r: &Record) {
         let habits = r.habits;
-        let tells = self.tells;
-        let mut undone = Vec::new();
-        self.now(r).settle(&mut |c| {
-            let done = undo(habits, c);
-            if done && tells {
-                undone.push(c.clone());
-            }
-            done
-        });
-        self.undone.extend(undone);
+        self.now(r).settle(&mut |c| habits.learns() && habits.undo(c));
     }
 
     /// `before`: a context checks the field; anything else settles deletions, a Reset leaving the field unknown.
@@ -133,34 +119,11 @@ impl FieldJournal {
         }
     }
 
-    pub fn last_whole(&mut self, r: &Record, n: usize) -> Option<Vec<Text>> {
-        self.now(r).last_whole(n)
-    }
-
-    /// `merge`: the merged commits taken back, last first.
-    pub fn merge(&mut self, r: &Record, n: usize, text: &[u16], commit: Option<Commit>) {
-        let text = (r.simplify)(text);
-        let merged = self.now(r).merge(n, &text, commit);
-        for c in merged.iter().rev().flatten() {
-            undo(r.habits, c);
-        }
-    }
-
-    /// `takeBack`: [commit] taken back now, its text left in the field.
-    pub fn take_back(&mut self, r: &Record, commit: &Commit) -> bool {
-        self.now(r).forgo(commit);
-        undo(r.habits, commit)
-    }
-
     /// `own`: written by the session on its own, journaled as any commit.
     pub fn own(&mut self, r: &Record, text: &[u16], commit: Option<Commit>) {
         let text = (r.simplify)(text);
         self.now(r).committed(&text, commit, 0, false);
     }
-}
-
-fn undo(habits: &dyn Habits, c: &Commit) -> bool {
-    habits.learns() && habits.undo(c)
 }
 
 #[cfg(test)]
@@ -182,11 +145,15 @@ mod tests {
         }
     }
 
-    /// The journal over a record in memory, told which commits it took back, and a simplifier of 說話 alone.
+    /// The journal over a record in memory, and a simplifier of 說話 alone.
     struct Field {
         journal: FieldJournal,
         log: Arc<Mutex<LearnLog>>,
         habits: Box<dyn Habits>,
+    }
+
+    fn code() -> Code {
+        Code::new(u16s(kinds::FULL), u16s("hao"))
     }
 
     fn simplify(t: &[u16]) -> Text {
@@ -198,7 +165,7 @@ mod tests {
             let log = Arc::new(Mutex::new(LearnLog::new(None, Arc::new(Noon), LogOptions::default())));
             lock(&log).open();
             let habits = Box::new(LogHabits::new(log.clone(), Arc::new(|why| panic!("{why}"))));
-            let mut f = Field { journal: FieldJournal { tells: true, ..FieldJournal::default() }, log, habits };
+            let mut f = Field { journal: FieldJournal::default(), log, habits };
             f.with(|j, r| j.settle(r));
             f
         }
@@ -212,7 +179,7 @@ mod tests {
             let words = Words::of(u16s(text), u16s("hao"));
             let row = Row {
                 flags: Row::PICK | Row::WHOLE,
-                code: Code::new(u16s(kinds::FULL), u16s("hao")),
+                code: code(),
                 prev: Text::new(),
                 words,
                 how: Row::HOW_FIRST,
@@ -233,16 +200,26 @@ mod tests {
             self.with(|j, r| j.told(r, &c, learning));
         }
 
-        // [n] Backspaces, then the next action
+        // how often the record has each of the texts these tests write
+        fn recorded_uses(&self) -> Vec<(&'static str, i32)> {
+            let record = LogHabits::new(self.log.clone(), Arc::new(|why| panic!("{why}")));
+            let uses = |t| record.uses(&code(), &Words::of(u16s(t), u16s("hao")));
+            ["好", "話", "說話"].map(|t| (t, uses(t))).to_vec()
+        }
+
+        // [n] Backspaces, then the next action: the texts the record lost
         #[track_caller]
-        fn deleting(&mut self, n: usize, takes_back: &[&Commit]) {
+        fn deleting(&mut self, n: usize, takes_back: &[&str]) {
+            let before = self.recorded_uses();
             self.with(|j, r| {
                 for _ in 0..n {
                     j.backspace(r);
                 }
                 j.settle(r);
             });
-            assert_eq!(self.journal.undone.iter().collect::<Vec<_>>(), takes_back);
+            let after = self.recorded_uses();
+            let lost: Vec<&str> = before.iter().zip(&after).filter(|(b, a)| a.1 < b.1).map(|(b, _)| b.0).collect();
+            assert_eq!(lost, takes_back);
         }
     }
 
@@ -251,8 +228,7 @@ mod tests {
         let mut f = Field::new();
         let c = f.commit("好");
         f.with(|j, r| j.backspace(r));
-        assert!(f.journal.undone.is_empty());
-        f.deleting(0, &[&c]);
+        f.deleting(0, &["好"]);
         assert_eq!(f.with(|j, r| j.pending(r)), [c]);
     }
 
@@ -283,8 +259,8 @@ mod tests {
         lock(&f.log).rewritten();
         f.commit("好");
         f.deleting(1, &[]);
-        let d = f.commit("好");
-        f.deleting(1, &[&d]);
+        f.commit("好");
+        f.deleting(1, &["好"]);
     }
 
     #[test]
@@ -304,18 +280,20 @@ mod tests {
         // nor with no record to learn into
         let mut f = Field { journal: FieldJournal::default(), habits: Box::new(Off), ..Field::new() };
         f.with(|j, r| j.committed(r, &u16s("好"), None, true, None));
-        assert!(f.with(|j, r| j.last_whole(r, 1)).is_none());
+        let clears = f.journal.clears;
+        f.deleting(0, &[]);
+        assert!(f.journal.clears > clears);
     }
 
     // a glide's word held back
     #[test]
     fn a_word_the_engine_wrote_on_its_own_fits_its_own_context() {
         let mut f = Field::new();
-        let c = f.commit("好");
+        f.commit("好");
         f.with(|j, r| j.own(r, &u16s("的"), None));
         f.told("好的", false, true);
         assert!(f.journal.journal.verified());
-        f.deleting(2, &[&c]);
+        f.deleting(2, &["好"]);
     }
 
     #[test]
@@ -340,10 +318,10 @@ mod tests {
     fn a_traditional_field_is_compared_simplified() {
         for host in [true, false] {
             let mut f = Field::new();
-            let c = f.commit("說話");
+            f.commit("說話");
             f.told("說話", host, true);
             assert!(f.journal.journal.verified());
-            f.deleting(2, &[&c]);
+            f.deleting(2, &["說話"]);
         }
     }
 
@@ -354,11 +332,11 @@ mod tests {
         let after = |t: &str| Some(u16s(t));
         let empty = Context { host: true, started: true, after: after("說"), ..Context::of(Text::new()) };
         f.with(|j, r| j.told(r, &empty, true));
-        let c = f.commit("好");
+        f.commit("好");
         f.commit("話");
         let back = Context { host: true, after: after("話說"), ..Context::of(u16s("好")) };
         f.with(|j, r| j.told(r, &back, true));
-        f.deleting(1, &[&c]);
+        f.deleting(1, &["好"]);
     }
 
     #[test]
@@ -367,7 +345,7 @@ mod tests {
         f.with(|j, r| j.followed(r, &u16s("好"), true, None));
         f.deleting(1, &[]);
         let c = f.recorded("好");
-        f.with(|j, r| j.followed(r, &u16s("好"), true, Some(c.clone())));
-        f.deleting(1, &[&c]);
+        f.with(|j, r| j.followed(r, &u16s("好"), true, Some(c)));
+        f.deleting(1, &["好"]);
     }
 }

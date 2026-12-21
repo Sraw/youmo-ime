@@ -5,13 +5,18 @@ import tempfile
 import time
 import zipfile
 
-from uat import (PKG, Blocked, case, check, choose, ensure_ime, first, home, open_url,
-                 reset, script, in_picker, to_downloads, HARMONY_DOWNLOAD, _layout_text, _layout_texts, _middle)
+from uat import (PKG, Blocked, case, check, choose, ensure_ime, first, glide_on, home, open_url,
+                 path_steps, reset, script, in_picker, to_downloads, HARMONY_DOWNLOAD, _layout_text, _layout_texts, _middle)
 
 
 def words13():
     """13-words.py's helpers (words, phrases)"""
     return script("13-words")
+
+
+def voice12():
+    """12-voice.py's helpers (what listening says)"""
+    return script("12-voice")
 
 DOWNLOAD = "/sdcard/Download"
 
@@ -114,6 +119,68 @@ def pr107(d):
     password(d)
     check("英文" in (again := d.im_label()), f"再进「密码」框空格键「{again}」")
     return f"横屏、竖屏、深色、浅色后空格键 {said}；再进来「{again}」"
+
+
+@case("PR-110", base="B0-语音", mutates=True, visual=True,
+      needs="voice:长按空格那一步要语音包（uat.py run 默认导入；--no-voice 时不跑）：没有语音包，听不听都看不出来")
+def pr110(d):
+    v = voice12()
+    glide_on(d, page="password")
+    d._keys = None
+    check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
+    d.shot("bar", "密码框里换成拼音：没有能用的麦克风，手写按钮灰着")
+    d.clip_mic()
+    x, y = d.keys(refresh=True)["space"]
+    # read with the finger down: lifted, a talk is over and its card says nothing of it
+    d.touch(("down", x, y))
+    heard = []
+    try:
+        end = time.time() + 4
+        while time.time() < end and not heard:
+            s = d.screen()
+            heard = [t for t in (v.LISTEN, v.PREPARING, v.SILENT, "加载中…") if v.anywhere(s, t)]
+            if "permission" in d.top_activity().lower():
+                heard.append("要录音权限")
+            time.sleep(0.2)
+        d.shot("full", "长按空格按住时：没有「正在听…」")
+    finally:
+        d.touch(("up", x, y))
+    check(not heard, f"长按空格在听：{heard}")
+    time.sleep(0.6)
+    before = d.field_text() or ""
+    k = d.keys(refresh=True)
+    # ends on its first key's row: not glided it is that key's swipe, one ended a row up types the key's corner mark
+    pts = [k[c] for c in "mingtian"]
+    d.touch(*path_steps(pts))
+    d.shot("kb", "从 m 划到 n（mingtian）、没抬手：没有轨迹")
+    d.touch(("up", *pts[-1]))
+    time.sleep(0.8)
+    s = d.screen()
+    c, box = d.candidates(s), d.field_text(s) or ""
+    check("明天" not in c and box == before, f"滑行出了 {c[:3]}，框里「{before}」→「{box}」")
+
+    d.step("在键上划选笔画筛选")
+    glide_on(d, page="password", option="笔画筛选")
+    d._keys = None
+    check("拼音" in (lab := globe(d)), f"地球键后空格键「{lab}」")
+    d.type("ni")
+    time.sleep(0.6)
+    was, code = d.candidates(), d.preedit()
+    check(was, "密码框里换成拼音打 ni，没有候选")
+    k = d.keys(refresh=True)
+    (x, y), across = k["v"], k["b"][0] - k["v"][0]
+    end = (x - across, y + across * 3 // 2)
+    d.touch(*path_steps([(x, y), end]))
+    d.shot("kb", "打着 ni 从 v 往左下划一撇、没抬手：没有轨迹")
+    d.touch(("up", *end))
+    time.sleep(1.0)
+    now, drawn = d.candidates(), d.preedit()
+    check(now == was and drawn == code, f"划一撇前「{code}」{was[:4]}，后「{drawn}」{now[:4]}")
+    return f"长按空格没有听，划 mingtian 候选 {c[:3]}，框里「{box}」；ni 划一撇前后都是「{code}」{was[:3]}"
+
+
+case("PR-112", needs="manual:笔画逐字打成的词随清掉最近删掉；规则由 Rust 的测试断言")(lambda d: None)
+case("PR-113", needs="manual:删掉导入的词后恢复备份；规则由 Rust 的测试断言")(lambda d: None)
 
 
 @case("PR-109", visual=True)
@@ -838,6 +905,7 @@ def pr95(d):
         d.undo_restore()
         undone = _hm_base_word(d, False, 30)
     word = "氪喵糖铺"
+    check(before and deleted and undone, f"没有候选：并入前 {before[:3]}，删掉后 {deleted[:3]}，撤销后 {undone[:3]}")
     check(word not in before and word in merged and word not in deleted, f"前提：{before[:3]}，并入后 {merged[:3]}，删掉后 {deleted[:3]}")
     check(dicts == [f"data/pinyin/dictionaries/{name}.txt.gz"], f"备份里的词库 {dicts}")
     check(word in restored, f"恢复后没开基础词库页，kemiaotangpu {restored[:4]}")

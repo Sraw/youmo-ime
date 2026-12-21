@@ -249,7 +249,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn neighbours_are_the_kotlin_ones() {
+    fn neighbours_touch_on_qwerty() {
         assert_eq!(key_neighbours(b'g' as u16), b"tyfhv");
         assert_eq!(key_neighbours(b'q' as u16), b"wa");
         assert_eq!(key_neighbours(b'm' as u16), b"kn");

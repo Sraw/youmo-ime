@@ -3,8 +3,9 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
+import { dateText } from '../common/Dates';
 import {
-  answerOf, askedAgain, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus, backupTime,
+  answerOf, askedAgain, askOf, BACKUP_ASK, BackupAnswer, BackupAsk, BackupOp, backupDetail, backupsStatus,
   DELETE, deleteQuestion, KeptRow, opsLeft, RESTORE, restoreQuestion, resultsSaid, REVERT, revertQuestion
 } from '../common/KeptBackups';
 import { BLUE, DANGER_FILL, GREY, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
@@ -69,7 +70,7 @@ struct KeptBackupsPage {
   private async picked(b: KeptRow): Promise<void> {
     try {
       const what = await this.getUIContext().getPromptAction().showActionMenu({
-        title: backupTime(b.time), buttons: [{ text: '恢复', color: BLUE }, { text: '删除', color: RED }]
+        title: dateText(b.time), buttons: [{ text: '恢复', color: BLUE }, { text: '删除', color: RED }]
       });
       const restore: BackupOp = { id: 0, op: RESTORE, name: b.name };
       const remove: BackupOp = { id: 0, op: DELETE, name: b.name };
@@ -131,7 +132,7 @@ struct KeptBackupsPage {
           ForEach(this.answer.backups, (b: KeptRow) => {
             ListItem() {
               Column({ space: 2 }) {
-                Text(backupTime(b.time)).fontSize(16)
+                Text(dateText(b.time)).fontSize(16)
                 Text(backupDetail(b)).fontSize(13).fontColor(GREY)
               }
               .alignItems(HorizontalAlign.Start)

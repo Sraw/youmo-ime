@@ -33,63 +33,63 @@ c	乨义亦	乨乇亦	乪义亦	乨义交
 L	Done	1
 e	engine-pinyin	5	0	1
 =		men hao ta	1	1	1	1	0	10	4	1		0	0	-1	0	0	-1	0	0
-c	乨	乪	乩	乫
+c	乨义亦	乨	乪	乩
 e	engine-pinyin	6	4	1
-=		乨hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦	乇亦	义交	义亩
+=	乨义亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
+c	仇乣产乁	亄	乫	丙亴亞
 @uptime	5010
 e	engine-pinyin	0	122	1
-=		乨hao ta z	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义交今	义亦仇	义亦仈	义亦丐
+=		z	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	丐	仁
 e	engine-pinyin	0	104	1
-=		乨hao ta zh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇	义亦仈	义交今义	义亦丐
+=		zh	0	0	1	1	0	19	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	丐	仆
 e	engine-pinyin	0	111	1
-=		乨hao ta zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇	义亦仈	义亦仆	乇亦仇
+=		zho	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	仆	仇乵
 e	engine-pinyin	0	110	1
-=		乨hao ta zhon	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇	义亦仈	义亦仆	乇亦仇
-pm	8-11
+=		zhon	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆
+pm	0-3
 @uptime	5134
 e	engine-pinyin	0	103	1
-=		乨hao ta zhong	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇	义亦仈	义亦仆	乇亦仇
+=		zhong	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
+c	仇	仈	👍	仆
 e	engine-pinyin	0	113	1
-=		乨hao ta zhong q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼	义亦仈乼	义亦仆乼	乇亦仇乼
+=		zhong q	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼	仈乼	仆乼	丗乼
 @uptime	5745
 e	engine-pinyin	0	117	1
-=		乨hao ta zhong qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼	义亦仈乼	义亦仆乼	乇亦仇乼
+=		zhong qu	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼	仈乼	仆乼	丗乼
 e	engine-pinyin	0	109	1
-=		乨hao ta zhong qu m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乧	义亦仇乼下	义亦仇乼乨	义亦仈乼乧
+=		zhong qu m	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乧	仇乼下	仇乼乨	仈乼乧
 @uptime	6308
 e	engine-pinyin	0	101	1
-=		乨hao ta zhong qu me	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乨	义亦仈乼乨	义亦仆乼乨	义亦仇乼乪
+=		zhong qu me	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乨	仈乼乨	仆乼乨	仇乼乪
 @uptime	7171
 e	engine-pinyin	0	110	1
-=		乨hao ta zhong qu men	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乨	义亦仈乼乨	义亦仆乼乨	义亦仇乼乪
+=		zhong qu men	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乨	仈乼乨	仆乼乨	仇乼乪
 e	engine-pinyin	0	108	1
-=		乨hao ta zhong qu men l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乨世	义亦仈乼乨世	义亦仆乼乨世	义亦仇乼乨丒
+=		zhong qu men l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乨世	仈乼乨世	仆乼乨世	仇乼乨丒
 @uptime	7918
 e	engine-pinyin	0	97	1
-=		乨hao ta zhong qu men la	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乨乛	义亦仈乼乨乛	义亦仆乼乨乛	义亦仇乼乨九
+=		zhong qu men la	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乨乛	仈乼乨乛	仆乼乨乛	仇乼乨九
 @uptime	8788
 e	engine-pinyin	0	105	1
-=		乨hao ta zhong qu men lai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乨乛	义亦仈乼乨乛	义亦仆乼乨乛	义亦仇乼乨九
+=		zhong qu men lai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乨乛	仈乼乨乛	仆乼乨乛	仇乼乨九
 e	engine-pinyin	20	1	1
-=		乨hao ta zhong qu men lai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义亦仇乼乨乛	义亦仈乼乨乛	义亦仆乼乨乛	义亦仇乼乨九
+=		zhong qu men lai	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
+c	仇乼乨乛	仈乼乨乛	仆乼乨乛	仇乼乨九
 @uptime	9297
 e	engine-pinyin	0	32	1
-=	乨义亦仇乼乨乛		0	0	0	1	1	2	0	1		0	0	-1	0	1	-1	0	0
+=	仇乼乨乛		0	0	0	1	1	2	0	1		0	0	-1	0	1	-1	0	0
 c	亊	京
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
@@ -750,7 +750,7 @@ e	engine-pinyin	0	111	1
 =		jie ni o guo	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
 c	乖乲乵乄	乖乲乵乃	乖乲乷乄	乖乲乵乆
 ?offers	engine-pinyin	4
-Q	FORGET,PIN,BLOCK
+Q	PIN,BLOCK,UNDEMOTE
 !list	NO_PREDICT
 L	Listed	0
 @uptime	53991
@@ -784,7 +784,7 @@ e	engine-pinyin	0	97	1
 c	义乴世	义乴丒	义乳世	义乴专
 e	engine-pinyin	0	120	1
 =		hao nv ba x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世亸	义乴世亶	义乴世亳	义乳世亸
+c	义乴世亸	义乴世亶	义乳世亸	义乴世亳
 @uptime	55595
 e	engine-pinyin	0	105	1
 =		hao nv ba xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -794,7 +794,7 @@ e	engine-pinyin	6	2	1	showntext	义乴世亳
 =	义乴世亳		0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	丄	乬丄
 ?counts
-Q	0	1	1
+Q	0	2	1
 !undo	engine-pinyin
 L	Unavailable
 @uptime	56153
@@ -912,7 +912,7 @@ c	乿	业	三	亁
 @uptime	67652
 e	engine-pinyin	19	2	1
 =		ren	0	0	1	1	0	7	0	1		0	0	-1	0	0	-1	0	0
-c	乿	业	亁	亀
+c	乿	业	亁	乽
 e	engine-pinyin	6	0	1
 =	乿		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	6	1	1
@@ -1031,11 +1031,11 @@ c	乨义	乨乇	乪义	乨与
 @uptime	75574
 e	engine-pinyin	0	116	0
 =		men hao t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乨义交	乨义亩	乨乇亦
+c	乨义亦	乨义交	乨乇亦	乨义亩
 @uptime	76006
 e	engine-pinyin	0	97	0
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乪义亦	乨乇亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乪义亦	乨义交
 e	engine-pinyin	6	1	1	showntext	乨义亦
 =	乨义亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
@@ -1071,11 +1071,11 @@ c	乨义	乨乇	乪义	乨与
 @uptime	79126
 e	engine-pinyin	0	116	1
 =		men hao t	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乨义交	乨义亩	乨乇亦
+c	乨义亦	乨义交	乨乇亦	乨义亩
 @uptime	79640
 e	engine-pinyin	0	97	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨乇亦	乨义交
+c	乨义亦	乨乇亦	乪义亦	乨义交
 !demote	engine-pinyin	2	*
 L	Done	9
 ?words	ADDED
@@ -1101,15 +1101,15 @@ c	义乴	义乳	乇乳	乇乴
 @uptime	80731
 e	engine-pinyin	0	98	1
 =		hao nv b	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世	义乴丒	义乴丘	义乴专
+c	义乴世	义乴丒	义乴丘	义乳世
 @uptime	81094
 e	engine-pinyin	0	97	1
 =		hao nv ba	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世	义乴丒	义乴专	义乳世
+c	义乴世	义乴丒	义乳世	义乴专
 @uptime	81238
 e	engine-pinyin	0	120	1
 =		hao nv ba x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世亸	义乴世亶	义乴世亳	义乴专亸
+c	义乴世亸	义乴世亶	义乴世亳	义乳世亸
 @uptime	81532
 e	engine-pinyin	0	105	1
 =		hao nv ba xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -1258,7 +1258,7 @@ e	engine-pinyin	0	111	1
 c	乖乲乵	乖乲乸	乖乲乷	乖乲乹
 e	engine-pinyin	0	103	1
 =		jie ni o g	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乲乵乄	乖乲乵乂	乖乲乵乀	乖乲乵丿
+c	乖乲乵乂	乖乲乵乄	乖乲乵乀	乖乲乵丿
 @uptime	92608
 e	engine-pinyin	0	117	1
 =		jie ni o gu	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
@@ -1409,7 +1409,7 @@ e	engine-pinyin	0	111	1
 c	丰乵	临乵	丯乵	丬乵
 e	engine-pinyin	0	117	1
 =		de ou	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸	临乸	丯乸	丬乸
+c	丰乸	丯乸	临乸	丬乸
 e	engine-pinyin	0	115	1
 =		de ou s	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
 c	丰乸于	丰乸亃	丰乸予	丰乸二
@@ -1419,11 +1419,11 @@ e	engine-pinyin	0	104	1
 c	丰乸于	丰乸亃	丰乸予	丰乸二
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丯乸于	丬乸于
+c	丰乸于	丯乸于	临乸于	丬乸于
 @uptime	105269
 e	engine-pinyin	19	2	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丫乸于
+c	丰乸于	丯乸于	丬乸于	丫乸于
 e	engine-pinyin	6	0	1
 =	丰乸于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	丳于
@@ -1452,13 +1452,13 @@ c	丰乸于	丰乸亃	丰乸予	丰乸二
 @uptime	106807
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丫乸于
+c	丰乸于	丯乸于	丬乸于	丫乸于
 e	engine-pinyin	1	0	1
 =		de ou sh	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
 c	丰乸于	丰乸亃	丰乸予	丰乸二
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丫乸于
+c	丰乸于	丯乸于	丬乸于	丫乸于
 ?offers	engine-pinyin	3
 Q	PIN,BLOCK,DEMOTE
 e	engine-pinyin	1	0	1
@@ -1491,7 +1491,7 @@ e	engine-pinyin	1	0	1
 Q	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	买	乮
+c	乴	乭	乲	买
 @uptime	107288
 e	engine-pinyin	0	118	1
 =		nv	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -1526,15 +1526,15 @@ c	丰仇	丬仇	临仇	丯仇
 pm	3-6
 e	engine-pinyin	0	103	1
 =		de zhong	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰仇	临仇	丬仇	丯仇
+c	丰仇	丬仇	临仇	丯仇
 e	engine-pinyin	6	3	1	showntext	丬仈
 =		de zhong	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰仇	临仇	丬仇	丯仇
+c	丰仇	丬仇	临仇	丯仇
 ?cand	engine-pinyin	1	8
-Q	临仇		
 Q	丬仇		
+Q	临仇		
 Q	丯仇		
-Q	丶仇		
+Q	丰仈		
 Q	丯		
 Q	丰		
 Q	丫		
@@ -1584,11 +1584,12 @@ c	义乴世亸	义乴世亳	义乴世亱	义乴世亰
 !undemote	engine-pinyin	4	*
 L	Unavailable
 ?words	LEARNED
-Q	乨义亦	men hao ta	0	20428	0	3
-Q	乖乲乵乄	jie ni o guo	0	20428	0	1
-Q	乌亸	jia xiang	0	20428	0	2
-Q	义乴世亸	hao nv ba xiang	0	20428	0	4
-Q	丰乸于	de ou shi	0	20428	0	5
+Q	乨义亦	men hao ta	0	20428	0	4
+Q	仇乼乨乛	zhong qu men lai	0	20428	0	1
+Q	乖乲乵乄	jie ni o guo	0	20428	0	2
+Q	乌亸	jia xiang	0	20428	0	3
+Q	义乴世亸	hao nv ba xiang	0	20428	0	5
+Q	丰乸于	de ou shi	0	20428	0	6
 e	engine-pinyin	6	0	1
 =	义乴世亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	100	1
@@ -1794,7 +1795,7 @@ e	engine-pinyin	0	103	1
 c	丑	丐	丏	上
 @uptime	121883
 e	engine-pinyin	0	120	1
-=		ang x	0	0	1	1	0	21	0	1		0	0	-1	0	0	-1	0	0
+=		ang x	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
 c	丏亷	丐亸	丑亸	丐亶
 e	engine-pinyin	0	105	1
 =		ang xi	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
@@ -1984,7 +1985,7 @@ e	engine-pinyin	0	105	1
 c	义乴世亸	义乴世亱	义乴世亰	义乴世亶
 e	engine-pinyin	20	4	1
 =		hao nv ba xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世亸	义乴世亱	义乴世亰	义乴世亶
+c	义乴世亸	义乴世亳	义乴世亱	义乴世亰
 !unpin	engine-pinyin	3	*
 L	Unavailable
 @uptime	135203
@@ -2019,10 +2020,10 @@ c	乨义亦	乨义交	乨义亩	乨乇亦
 @uptime	138110
 e	engine-pinyin	0	97	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 e	engine-pinyin	20	0	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 e	engine-pinyin	2	0	1
 =	menhaota		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?offers	engine-pinyin	2
@@ -2057,7 +2058,7 @@ e	engine-pinyin	0	120	1
 c	义乴世亸	义乴世亶	义乴世亳	义乴世亵
 e	engine-pinyin	0	105	1
 =		hao nv ba xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世亸	义乴世亱	义乴世亰	义乴世亶
+c	义乴世亸	义乴世亳	义乴世亱	义乴世亰
 ?offers	engine-pinyin	3
 Q	PIN,BLOCK,DEMOTE
 @uptime	140096
@@ -2135,23 +2136,23 @@ c	乨义亦	乨义交	乨义亩	乨乇亦
 @uptime	143886
 e	engine-pinyin	0	97	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 e	engine-pinyin	11	1	1	showntext	乨义亦
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 e	engine-pinyin	14	1	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 !overview
-L	Overview	8	0	3	2	0	1	0	17
+L	Overview	9	0	3	2	0	1	0	15
 @uptime	144797
 e	engine-pinyin	0	106	1
 =		m he n hao ta	0	0	1	1	0	16	0	1		0	0	3	0	0	-1	0	0
-c	下之乴义亦	下之乭义亦	乨之乴义亦	下之买义亦
+c	下之乴义亦	乨之乴义亦	下之乭义亦	下之买义亦
 pm	2-3
 e	engine-pinyin	0	117	1
 =		m jue n hao ta	0	0	1	1	0	15	0	1		0	0	4	0	0	-1	0	0
-c	乨乙乴义亦	下乙乴义亦	乨乙乭义亦	乨乘乴义亦
+c	乨乙乴义亦	下乙乴义亦	乨乘乴义亦	乨乙乭义亦
 e	engine-pinyin	0	122	1
 =		m ju zen hao ta	0	0	1	1	0	15	0	1		0	0	6	0	0	-1	0	0
 c	乨乗zen义亦	下乗zen义亦	书乗zen义亦	乧乗zen义亦
@@ -2237,14 +2238,14 @@ e	engine-pinyin	0	120	1
 c	义乴世亸	义乴世亶	义乴世亳	义乴世亵
 e	engine-pinyin	0	105	1
 =		hao nv ba xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世亸	义乴世亱	义乴世亰	义乴世亶
+c	义乴世亸	义乴世亳	义乴世亱	义乴世亰
 e	engine-pinyin	1	0	1
 =		hao nv ba x	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	义乴世亸	义乴世亶	义乴世亳	义乴世亵
 @uptime	152230
 e	engine-pinyin	0	105	1
 =		hao nv ba xi	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世亸	义乴世亱	义乴世亰	义乴世亶
+c	义乴世亸	义乴世亳	义乴世亱	义乴世亰
 e	engine-pinyin	6	3	1	showntext	义乴世亸
 =	义乴世亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	152900
@@ -2290,7 +2291,7 @@ e	engine-pinyin	0	110	1
 c	仇乼乨	仈乼乨	仆乼乨	仇乼乪
 e	engine-pinyin	0	108	1
 =		zhong qu men l	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	仇乼乨世	仇乼乨丒	仇乼乨乛	仇乼乨习
+c	仇乼乨世	仇乼乨乛	仇乼乨丒	仇乼乨习
 e	engine-pinyin	0	97	1
 =		zhong qu men la	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	仇乼乨乛	仇乼乨九	仈乼乨乛	仇乼乨丏
@@ -2356,10 +2357,10 @@ e	engine-pinyin	18	0	1
 c	乴乼	乳乼	乴乻	乳乻
 e	engine-pinyin	0	122	1
 =		世nv qu z	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乴乼仇	乴乼仈	乳乼仇	乴乼丐
+c	乴乼仇	乴乼仈	乴乼丐	乴乼仁
 e	engine-pinyin	0	104	1
 =		世nv qu zh	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
-c	乴乼仇	乴乼仈	乳乼仇	乴乼丐
+c	乴乼仇	乴乼仈	乴乼丐	乳乼仇
 @uptime	160444
 e	engine-pinyin	0	111	1
 =		世nv qu zho	0	0	1	1	0	12	0	1		0	0	-1	0	0	-1	0	0
@@ -2513,7 +2514,7 @@ e	engine-pinyin	6	0	1
 @uptime	173311
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	买	乮
+c	乴	乭	乲	买
 @uptime	173958
 e	engine-pinyin	0	118	1
 =		nv	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
@@ -2669,16 +2670,16 @@ e	engine-pinyin	20	2	1
 c	乌亸	乎亸	乌𠜎丑	乌𠜎丐
 pm	4-8
 ?words	LEARNED
-Q	义乴世亸	hao nv ba xiang	0	20429	0	4
-Q	乌亸	jia xiang	0	20429	0	2
-Q	乨义亦	men hao ta	0	20428	1	3
-Q	仇乼乨乛	zhong qu men lai	0	20429	0	9
+Q	义乴世亸	hao nv ba xiang	0	20429	0	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	0	1
+Q	乌亸	jia xiang	0	20429	0	3
+Q	乨义亦	men hao ta	0	20428	1	4
 Q	习丼亸习	lve er xiang lve	0	20429	0	10
-Q	乖乲乵乄	jie ni o guo	0	20428	1	1
-Q	丰乸于	de ou shi	0	20428	1	5
-Q	乖乲乵乃	jie ni o guo	0	20428	1	6
-Q	习丼亹习	lve er xiang lve	0	20428	1	7
-Q	亶乓	xian jian	0	20429	0	8
+Q	乖乲乵乄	jie ni o guo	0	20428	1	2
+Q	丰乸于	de ou shi	0	20428	1	6
+Q	乖乲乵乃	jie ni o guo	0	20428	1	7
+Q	习丼亹习	lve er xiang lve	0	20428	1	8
+Q	亶乓	xian jian	0	20429	0	9
 e	engine-pinyin	6	0	1
 =	乌亸		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	106	1
@@ -2711,7 +2712,7 @@ e	engine-pinyin	0	117	1
 c	乖乲乵乄	乖乲乵乃	乖乲乵乆	乖乲乵久
 e	engine-pinyin	0	111	1
 =		jie ni o guo	0	0	1	1	0	6	0	1		0	0	-1	0	0	-1	0	0
-c	乖乲乵乃	乖乲乸乃	乖乲乵乆	乖
+c	乖乲乵乃	乖乲乸乃	乖乲乷乃	乖
 !demote	engine-pinyin	4	*
 L	Unavailable
 @uptime	188146
@@ -2768,7 +2769,7 @@ e	engine-pinyin	6	4	1
 c	乌乿丞丅	世
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	买	乮
+c	乴	乭	乲	买
 e	engine-pinyin	0	118	1
 =		nv	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乳	乮v	乭v	买v
@@ -2800,7 +2801,7 @@ c	乨hanv	乨ha乴	乪hanv	乨ha乳
 @uptime	191561
 e	engine-pinyin	0	111	1
 =		men hao nv	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
-c	乨义乴	乨义乳	乪义乴	乨乇乳
+c	乨义乴	乨义乳	乨乇乳	乪义乴
 @uptime	191786
 e	engine-pinyin	0	116	1
 =		men hao t nv	0	0	1	1	0	11	0	1		0	0	9	0	0	-1	0	0
@@ -2808,17 +2809,17 @@ c	乨义亦乴	乨义亦乳	乨乇亦乴	乪义亦乴
 @uptime	192300
 e	engine-pinyin	0	97	1
 =		men hao ta nv	0	0	1	1	0	11	0	1		0	0	10	0	0	-1	0	0
-c	乨义亦乴	乨义亦乳	乪义亦乴	乨乇亦乴
+c	乨义亦乴	乨义亦乳	乨乇亦乴	乨乇亦乳
 @uptime	192494
 e	engine-pinyin	20	3	1
 =		men hao ta nv	0	0	1	1	0	11	0	1		0	0	10	0	0	-1	0	0
-c	乨义亦乴	乨义亦乳	乪义亦乴	乨乇亦乴
+c	乨义亦乴	乨义亦乳	乨乇亦乴	乨乇亦乳
 ?cand	engine-pinyin	0	8
 Q	乨义亦乴		
 Q	乨义亦乳		
-Q	乪义亦乴		
 Q	乨乇亦乴		
-Q	乪义亦乳		
+Q	乨乇亦乳		
+Q	乪义亦乴		
 Q	乨义亦		
 Q	乨		
 Q	乪		
@@ -2881,10 +2882,10 @@ e	engine-pinyin	0	116	1
 c	乨义亦	乨义交	乨义亩	乨乇亦
 e	engine-pinyin	0	97	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 e	engine-pinyin	20	2	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 @uptime	196581
 e	engine-pinyin	6	0	1
 =	乨义亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -2928,16 +2929,16 @@ e	engine-pinyin	6	0	1
 =	丏亷		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	乀
 ?words	LEARNED
-Q	义乴世亸	hao nv ba xiang	0	20429	0	4
-Q	乌亸	jia xiang	0	20429	0	2
-Q	乨义亦	men hao ta	0	20429	0	3
-Q	仇乼乨乛	zhong qu men lai	0	20429	0	9
+Q	义乴世亸	hao nv ba xiang	0	20429	0	5
+Q	乨义亦	men hao ta	0	20429	0	4
+Q	乌亸	jia xiang	0	20429	0	3
+Q	仇乼乨乛	zhong qu men lai	0	20429	0	1
 Q	习丼亸习	lve er xiang lve	0	20429	0	10
-Q	乖乲乵乄	jie ni o guo	0	20428	1	1
-Q	丰乸于	de ou shi	0	20428	1	5
-Q	乖乲乵乃	jie ni o guo	0	20428	1	6
-Q	习丼亹习	lve er xiang lve	0	20428	1	7
-Q	亶乓	xian jian	0	20429	0	8
+Q	乖乲乵乄	jie ni o guo	0	20428	1	2
+Q	丰乸于	de ou shi	0	20428	1	6
+Q	乖乲乵乃	jie ni o guo	0	20428	1	7
+Q	习丼亹习	lve er xiang lve	0	20428	1	8
+Q	亶乓	xian jian	0	20429	0	9
 @uptime	200612
 e	engine-pinyin	0	100	1
 =		d	0	0	1	1	0	22	0	1		0	0	-1	0	0	-1	0	0
@@ -2963,15 +2964,15 @@ c	丰乸于	丰乸亃	丰乸予	丰乸二
 @uptime	202737
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丰乸二
+c	丰乸于	丬乸于	丯乸于	丰乸二
 @uptime	202828
 e	engine-pinyin	20	3	1	showntext	丶乸于
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丰乸二
+c	丰乸于	丬乸于	丯乸于	丰乸二
 @uptime	203097
 e	engine-pinyin	9	3	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丰乸二
+c	丰乸于	丬乸于	丯乸于	丰乸二
 @uptime	203264
 e	engine-pinyin	6	0	1
 =	丰乸于		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -3036,7 +3037,7 @@ e	engine-pinyin	0	104	1
 c	丰乸于	丰乸亃	丰乸予	丰乸二
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丰乸二
+c	丰乸于	丬乸于	丯乸于	丰乸二
 @uptime	207099
 e	engine-pinyin	1	0	1
 =		de ou sh	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
@@ -3044,7 +3045,7 @@ c	丰乸于	丰乸亃	丰乸予	丰乸二
 @uptime	207271
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丬乸于	丰乸二
+c	丰乸于	丬乸于	丯乸于	丰乸二
 !demote	engine-pinyin	2	*
 L	Done	23
 e	engine-pinyin	0	32	1
@@ -3079,17 +3080,17 @@ e	engine-pinyin	0	116	1
 c	乨义亦	乨义交	乨义亩	乨乇亦
 e	engine-pinyin	0	97	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 e	engine-pinyin	19	4	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 @uptime	207451
 e	engine-pinyin	5	0	1
 =		men hao ta	1	1	1	1	0	10	4	1		0	0	-1	0	0	-1	0	0
-c	乨	乪	乩	乫
+c	乪义亦	乨	乪	乩
 e	engine-pinyin	4	0	1
 =		men hao ta	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨义交	乨义亩
+c	乨义亦	乨乇亦	乨义交	乨义亩
 @uptime	208335
 e	engine-pinyin	6	3	1
 =	乨义亩		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3122,10 +3123,10 @@ c	丰乸于	丰乸亃	丰乸予	丰乸二
 @uptime	209799
 e	engine-pinyin	0	105	1
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丰乸二	丯
+c	丰乸于	丬乸于	丰乸二	丯
 e	engine-pinyin	20	1	1	showntext	丰乸于
 =		de ou shi	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乸于	临乸于	丰乸二	丯
+c	丰乸于	丬乸于	丰乸二	丯
 @uptime	210646
 e	engine-pinyin	7	0	1
 =			0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
@@ -3143,13 +3144,13 @@ e	engine-pinyin	19	1	1
 =		an	0	0	1	1	0	15	0	1		0	0	-1	0	0	-1	0	0
 c	下	丑	三	一乯
 !report	engine-pinyin	3	*
-L	Text	youmo learning report 1\nim engine-pinyin\ncode qp an\n1 下 DICTIONARY 0\n2 丑 DICTIONARY 0\n3 三 DICTIONARY 0\n4 一乯 DICTIONARY 0\n5 上 DICTIONARY 0\n6 丐 DICTIONARY 0\n7 不 DICTIONARY 0\n8 丏 DICTIONARY 0\n9 与 DICTIONARY 0\n10 一 DICTIONARY 0\n11 七 DICTIONARY 0\n12 丁 DICTIONARY 0\n13 丄 DICTIONARY 0\n14 丂 DICTIONARY 0\n15 丌 DICTIONARY 0\n
+L	Text	youmo learning report 1\nim engine-pinyin\ncode qp an\n1 下 DICTIONARY 0\n2 丑 DICTIONARY 0\n3 三 DICTIONARY 0\n4 一乯 DICTIONARY 0\n5 丌 DICTIONARY 0\n6 上 DICTIONARY 0\n7 丐 DICTIONARY 0\n8 不 DICTIONARY 0\n9 丏 DICTIONARY 0\n10 与 DICTIONARY 0\n11 一 DICTIONARY 0\n12 七 DICTIONARY 0\n13 丁 DICTIONARY 0\n14 丄 DICTIONARY 0\n15 丂 DICTIONARY 0\n
 @uptime	212401
 e	engine-pinyin	6	0	1
 =	下		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	110	1
 =		n	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
-c	乴	乲	买	乮
+c	乴	乭	乲	买
 e	engine-pinyin	0	118	1
 =		nv	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
 c	乳	乮v	乭v	买v
@@ -3160,7 +3161,7 @@ c	乳	乮v	乭v	买v
 ?counts
 Q	0	10	2
 !report	engine-pinyin	1	*
-L	Text	youmo learning report 1\nim engine-pinyin\ncode qp nv\n1 乳 USED 4\n2 乮v USED 1\n3 乭v USED 1\n4 买v DICTIONARY 0\n5 乭 ? 0\n6 买 ? 0\n7 乮 ? 0\n8 乯 ? 0\n9 乬 ? 0\n10 乴 USED 12\n
+L	Text	youmo learning report 1\nim engine-pinyin\ncode qp nv\n1 乳 USED 4\n2 乮v USED 1\n3 乭v USED 1\n4 买v DICTIONARY 0\n5 乴 USED 12\n6 乭 ? 0\n7 买 ? 0\n8 乮 ? 0\n9 乯 ? 0\n10 乬 ? 0\n
 e	engine-pinyin	6	0	1
 =	乳		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 e	engine-pinyin	0	121	1
@@ -3178,29 +3179,26 @@ c	丿乓亖	丑
 e	engine-pinyin	18	0	1
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 !list	DEMOTED
-L	Listed	20
+L	Listed	17
 I	qp	aide		丅丰	ai de	0	demoted
 I	qp	an		丌	an	0	demoted
 I	qp	angxi		丐亰	ang xi	0	demoted
 I	qp	da		两	da	0	demoted
-I	qp	deoushi		丬乸于	de ou shi	0	demoted
 I	qp	deoushi		丯乸于	de ou shi	0	demoted
+I	qp	deoushi		临乸于	de ou shi	0	demoted
 I	qp	erxianglvemenda		丼亸习乨两	er xiang lve men da	0	demoted
-I	qp	haonvbaxi		义乴世亳	hao nv ba xi	0	demoted
 I	qp	jiaxiang		乎亸	jia xiang	0	demoted
 I	qp	jienioguo		乖乲乵乄	jie ni o guo	0	demoted
 I	qp	lve		不	lve	0	demoted
 I	qp	lvechutashuo		乡丢亦亟	lve chu ta shuo	0	demoted
 I	qp	mahe		乧之	ma he	0	demoted
-I	qp	men		乨	men	0	demoted
-I	qp	menhaota		乨乇亦	men hao ta	0	demoted
+I	qp	menhaota		乪义亦	men hao ta	0	demoted
 I	qp	menjiazhang		乨乌仃	men jia zhang	0	demoted
-I	qp	n		乭	n	0	demoted
 I	qp	nv		乴	nv	0	demoted
 I	qp	ren		三	ren	0	demoted
 I	qp	ren		亀	ren	0	demoted
 !overview
-L	Overview	10	0	3	2	0	1	0	20
+L	Overview	10	0	3	2	0	1	0	17
 @uptime	213214
 e	engine-t9	0	54	0
 =		o	0	0	1	1	0	25	0	1		1	0	-1	0	0	-1	0	0
@@ -3500,7 +3498,7 @@ ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 @uptime	225373
 e	engine-t9	0	52	1
 =		lve er xiang	0	0	1	1	0	12	0	1		26	0	-1	0	0	-1	0	0
-c	习丼亸	习丼亹	习丼丐	乡丼亸
+c	习丼亸	习丼亹	乡丼亸	习丼丐
 y	lve	jue	ju	ku	lu	lv	j	k	l	J	K	L
 ys	lve	jue	ju	ku	lu	lv	j	k	l	字母 J	字母 K	字母 L
 e	engine-t9	0	53	1
@@ -3618,7 +3616,7 @@ y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	55	1
 =		zhong s	0	0	1	1	0	24	0	1		36	0	-1	0	0	-1	0	0
-c	仇于	仈于	仇亃	仇二
+c	仇于	仈于	仇亃	仈亃
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	56	1
@@ -3629,7 +3627,7 @@ ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	230603
 e	engine-t9	0	54	1
 =		zhong qu o	0	0	1	1	0	24	0	1		36	0	-1	0	0	-1	0	0
-c	仇乼乵	仇乼乭	仇乼乴	仈乼乵
+c	仇乼乵	仇乼乭	仈乼乵	仇乼乴
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	231366
@@ -3687,7 +3685,7 @@ y	o	me	ne	m	n	M	N	O
 ys	o	me	ne	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	54	0
 =		men zhong qu men lai	0	0	1	1	0	16	0	1		39	0	3	0	0	-1	0	0
-c	乨仇乼乨乛	乪仇乼乨乛	乨仈乼乨乛	乩仇乼乨乛
+c	乨仇乼乨乛	乪仇乼乨乛	乩仇乼乨乛	乨仈乼乨乛
 y	men	nen	me	ne	o	m	n	M	N	O
 ys	men	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	52	0
@@ -3702,23 +3700,23 @@ y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
 ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	54	0
 =		men hao zhong qu men lai	0	0	1	1	0	16	0	1		40	0	7	0	0	-1	0	0
-c	乨义仇乼乨乛	乨乇仇乼乨乛	乨义仈乼乨乛	乪义仇乼乨乛
+c	乨义仇乼乨乛	乨乇仇乼乨乛	乪义仇乼乨乛	乨义仈乼乨乛
 y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
 ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	0	56	0
 =		men hao t zhong qu men lai	0	0	1	1	0	17	0	1		40	0	9	0	0	-1	0	0
-c	乨义亦仇乼乨乛	乨义亦仈乼乨乛	乨义交仇乼乨乛	乨义亩仇乼乨乛
+c	乨义亦仇乼乨乛	乨乇亦仇乼乨乛	乨义交仇乼乨乛	乨义亦仈乼乨乛
 y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
 ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	235805
 e	engine-t9	0	50	0
 =		men hao ta zhong qu men lai	0	0	1	1	0	17	0	1		40	0	10	0	0	-1	0	0
-c	乨义亦仇乼乨乛	乨义亦仈乼乨乛	乨义亦仆乼乨乛	乨义亦仇乼乨九
+c	乨义亦仇乼乨乛	乨义亦仈乼乨乛	乨义亦仆乼乨乛	乪义亦仇乼乨乛
 y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
 ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 e	engine-t9	11	1	1	showntext	乨义亦仇乼乨乛
 =		men hao ta zhong qu men lai	0	0	1	1	0	17	0	1		40	0	10	0	0	-1	0	0
-c	乨义亦仇乼乨乛	乨义亦仈乼乨乛	乨义亦仆乼乨乛	乨义亦仇乼乨九
+c	乨义亦仇乼乨乛	乨义亦仈乼乨乛	乨义亦仆乼乨乛	乪义亦仇乼乨乛
 y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
 ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	236545
@@ -3764,7 +3762,7 @@ ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	238261
 e	engine-t9	0	56	1
 =		men hao t	0	0	1	1	0	16	0	1		45	0	-1	0	0	-1	0	0
-c	乨义亦	乨义交	乨义亩	乨义亥
+c	乨义亦	乨义交	乨义亩	乨乇亦
 y	men	meng	neng	nen	me	ne	o	m	n	M	N	O
 ys	men	meng	neng	nen	me	ne	o	m	n	字母 M	字母 N	字母 O
 @uptime	238965
@@ -4214,7 +4212,7 @@ y	hao	gan	gao	han	ga	ha	g	h	G	H	I
 ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 e	engine-t9	0	50	1
 =		hao nv ba	0	0	1	1	0	10	0	1		80	0	-1	0	0	-1	0	0
-c	义乴世	义乴丒	义乴专	义乴ＡＢ
+c	义乴世	义乴丒	义乴专	义乳世
 y	hao	gan	gao	han	ga	ha	g	h	G	H	I
 ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 @uptime	266408
@@ -4355,7 +4353,7 @@ ys	de	e	d	f	字母 D	字母 E	字母 F
 @uptime	271505
 e	engine-t9	0	54	0
 =		de o	0	0	1	1	0	23	0	1		93	0	-1	0	0	-1	0	0
-c	丰乵	丯乵	丬乵	临乵
+c	丰乵	丯乵	临乵	丬乵
 y	de	den	fen	e	d	f	D	E	F
 ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	271774
@@ -4407,7 +4405,7 @@ y	de	den	fen	e	d	f	D	E	F
 ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 e	engine-t9	1	0	1
 =		de o	0	0	1	1	0	23	0	1		93	0	-1	0	0	-1	0	0
-c	丰乵	丯乵	丬乵	临乵
+c	丰乵	丯乵	临乵	丬乵
 y	de	den	fen	e	d	f	D	E	F
 ys	de	den	fen	e	d	f	字母 D	字母 E	字母 F
 @uptime	274546
@@ -4516,7 +4514,7 @@ y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	0	55	1
 =		zhong s	0	0	1	1	0	24	0	1		7	0	-1	0	0	-1	0	0
-c	仇于	仈于	仇亃	仇二
+c	仇于	仈于	仇亃	仈亃
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	280956
@@ -4598,7 +4596,7 @@ ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 @uptime	286857
 e	engine-t9	1	0	1
 =		zhong s	0	0	1	1	0	24	0	1		7	0	-1	0	0	-1	0	0
-c	仇于	仈于	仇亃	仇二
+c	仇于	仈于	仇亃	仈亃
 y	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	W	X	Y	Z
 ys	zhong	xiong	xin	yin	yi	zi	xi	w	x	y	z	字母 W	字母 X	字母 Y	字母 Z
 e	engine-t9	1	0	1
@@ -4699,7 +4697,7 @@ c	义乴世丑	义乴世亸	义乴世𠜎	义乴世亰
 y	hao	gan	gao	han	ga	ha	g	h	G	H	I
 ys	hao	gan	gao	han	ga	ha	g	h	字母 G	字母 H	字母 I
 !overview
-L	Overview	11	0	5	2	0	1	0	27
+L	Overview	11	0	5	2	0	1	0	24
 @uptime	292828
 e	engine-t9	6	0	1
 =	义乴世丑		0	0	0	1	1	2	0	1		12	0	-1	0	0	-1	0	0
@@ -5489,7 +5487,7 @@ e	engine-shuangpin	0	99	1	key	c	0	-	-0.45,-2.5,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.
 c	乨义	乨乇	乪义	乨与
 e	engine-shuangpin	0	116	1	key	t	0	-	-0.45,-0.5,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0
 =		men hao t	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乨义交	乨义亩	乨义亥
+c	乨义亦	乨义交	乨义亩	乨乇亦
 e	engine-shuangpin	0	115	1	key	s	0	-	0.45,-1.5,40.0,56.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|w,-0.5,-1.0,1.0,1.0|e,0.5,-1.0,1.0,1.0|z,0.0,1.0,1.0,1.0
 =		men hao ts	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
 c	乨义ts	乨乇ts	乪义ts	乨与ts
@@ -5544,7 +5542,7 @@ pm	3-4	9-10
 @uptime	337900
 e	engine-shuangpin	5	0	1
 =		hf nv ba xi	1	1	0	1	0	5	4	1		0	0	-1	0	0	-1	0	0
-c	hf乴专亰
+c	hf乳世亰
 pm	3-4	9-10
 @uptime	338469
 e	engine-shuangpin	6	2	1
@@ -5628,9 +5626,9 @@ Q	hf乴世亰
 Q	hf乴世亳		
 Q	hf乴世亱		
 Q	hf乴丒亰		
-Q	hf乴专亰		
+Q	hf乳世亰		
 !report	engine-shuangpin	3	*
-L	Text	youmo learning report 1\nim engine-shuangpin\ncode sp:Xiaohe hfnvbaxi\n1 hf乴世亰 DICTIONARY 0\n2 hf乴世亳 DICTIONARY 0\n3 hf乴世亱 DICTIONARY 0\n4 hf乴丒亰 DICTIONARY 0\n5 hf乴专亰 DICTIONARY 0\n
+L	Text	youmo learning report 1\nim engine-shuangpin\ncode sp:Xiaohe hfnvbaxi\n1 hf乴世亰 DICTIONARY 0\n2 hf乴世亳 DICTIONARY 0\n3 hf乴世亱 DICTIONARY 0\n4 hf乴丒亰 DICTIONARY 0\n5 hf乳世亰 DICTIONARY 0\n
 e	engine-shuangpin	6	0	1
 =	hf乴世亰		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	乩九	主	亣	乨
@@ -5666,17 +5664,17 @@ c	义乴世𠜎	义乴丒𠜎	义乴专𠜎	义乳世𠜎
 ?offers	engine-shuangpin	1
 Q	PIN,BLOCK,DEMOTE
 ?words	LEARNED
-Q	义乴世亸	hao nv ba xiang	0	20429	0	4
-Q	丰乸于	de ou shi	0	20429	0	5
-Q	乨义亦	men hao ta	0	20429	0	3
-Q	乌亸	jia xiang	0	20429	0	2
-Q	仇乼乨乛	zhong qu men lai	0	20429	0	9
-Q	乖乲乵乃	jie ni o guo	0	20429	0	6
+Q	乨义亦	men hao ta	0	20429	0	4
+Q	义乴世亸	hao nv ba xiang	0	20429	0	5
+Q	丰乸于	de ou shi	0	20429	0	6
+Q	仇乼乨乛	zhong qu men lai	0	20429	0	1
+Q	乌亸	jia xiang	0	20429	0	3
+Q	乖乲乵乃	jie ni o guo	0	20429	0	7
 Q	习丼亸习	lve er xiang lve	0	20429	0	10
 Q	义乴世丑	hao nv ba yi	0	20429	0	11
-Q	乖乲乵乄	jie ni o guo	0	20428	1	1
-Q	习丼亹习	lve er xiang lve	0	20428	1	7
-Q	亶乓	xian jian	0	20429	0	8
+Q	乖乲乵乄	jie ni o guo	0	20428	1	2
+Q	习丼亹习	lve er xiang lve	0	20428	1	8
+Q	亶乓	xian jian	0	20429	0	9
 Q	丑丑	ang yi	0	20429	0	12
 Q	丐亰	ang xi	0	20429	0	13
 @uptime	345548
@@ -5754,14 +5752,14 @@ e	engine-shuangpin	0	99	1	key	c	0	-	0.2,-2.5,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,
 c	乨义	乨乇	乪义	乨与
 e	engine-shuangpin	0	116	1	key	t	0	-	0.2,-0.5,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.0,0.0,1.0,1.0|f,-0.5,1.0,1.0,1.0|g,0.5,1.0,1.0,1.0
 =		men hao t	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乨义交	乨义亩	乨义亥
+c	乨义亦	乨义交	乨义亩	乨乇亦
 @uptime	351538
 e	engine-shuangpin	0	97	1	key	a	0	-	-0.2,-1.5,40.0,56.0|s,1.0,0.0,1.0,1.0|q,-0.5,-1.0,1.0,1.0|w,0.5,-1.0,1.0,1.0
 =		men hao ta	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨乇亦	乨义交
+c	乨义亦	乨乇亦	乪义亦	乨义交
 e	engine-shuangpin	19	3	1
 =		men hao ta	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨义亦	乪义亦	乨乇亦	乨义亩
+c	乨义亦	乨乇亦	乪义亦	乨义亩
 e	engine-shuangpin	6	0	1
 =	乨义亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
 c	仇乣产乁	亄	乫	丙亴亞
@@ -6152,7 +6150,7 @@ pm	0-1
 @uptime	372983
 e	engine-shuangpin	0	117	1	key	u	0	-	0.45,-0.5,40.0,56.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.5,1.0,1.0,1.0|j,0.5,1.0,1.0,1.0
 =		er ou	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	丼乸	丼乷	丽乸	主乸
+c	丼乸	丼乷	丽乸	丼乹
 pm	0-1
 @uptime	373079
 e	engine-shuangpin	0	117	1	key	u	0	-	-0.45,-0.5,40.0,56.0|y,-1.0,0.0,1.0,1.0|i,1.0,0.0,1.0,1.0|h,-0.5,1.0,1.0,1.0|j,0.5,1.0,1.0,1.0
@@ -6176,7 +6174,7 @@ pm	0-1
 @uptime	374601
 e	engine-shuangpin	1	0	1
 =		er ou	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	丼乸	丼乷	丽乸	主乸
+c	丼乸	丼乷	丽乸	丼乹
 pm	0-1
 @uptime	375267
 e	engine-shuangpin	1	0	1
@@ -6440,7 +6438,7 @@ e	engine-shuangpin	20	2	1
 c	习丼dl习	习丼dl乡	习丼dl乙	乡丼dl习
 pm	0-2	10-12
 !overview
-L	Overview	13	0	7	2	0	1	0	37
+L	Overview	13	0	7	2	0	1	0	34
 @uptime	385908
 e	engine-shuangpin	6	0	1
 =	习丼dl习		0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
@@ -6488,7 +6486,7 @@ e	engine-shuangpin	0	101	1	key	e	0	-	-0.45,-0.5,40.0,56.0|w,-1.0,0.0,1.0,1.0|r,1
 c	丯	丰	临	丫
 e	engine-shuangpin	0	111	1	key	o	0	-	0.2,-0.5,40.0,56.0|i,-1.0,0.0,1.0,1.0|p,1.0,0.0,1.0,1.0|k,-0.5,1.0,1.0,1.0|l,0.5,1.0,1.0,1.0
 =		de o	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
-c	丰乵	丬乵	临乵	丯乵
+c	丰乵	临乵	丬乵	丯乵
 e	engine-shuangpin	0	106	1	key	j	0	-	-0.45,-1.5,40.0,56.0|h,-1.0,0.0,1.0,1.0|k,1.0,0.0,1.0,1.0|u,-0.5,-1.0,1.0,1.0|i,0.5,-1.0,1.0,1.0|n,0.0,1.0,1.0,1.0
 =		de ou	0	0	1	1	0	23	0	1		0	0	-1	0	0	-1	0	0
 c	丰乸	临乸	丯乸	丬乸
@@ -6724,7 +6722,7 @@ c	丙yurd	丘yurd	丗yurd	丙
 ?offers	engine-shuangpin	1
 Q	
 !overview
-L	Overview	13	0	7	2	0	1	0	37
+L	Overview	13	0	7	2	0	1	0	34
 e	engine-shuangpin	6	0	1
 =	丙yurd		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 @uptime	403402
@@ -6941,11 +6939,11 @@ c	义乴	义乲	乇乴	乇乲
 @uptime	415824
 e	engine-shuangpin	0	118	1	key	v	0	-	-0.2,-2.5,40.0,56.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0|g,0.0,-1.0,1.0,1.0
 =		hao nv	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	义乴	义乳	乇乳	乇乴
+c	义乳	义乴	乇乳	乇乴
 @uptime	416516
 e	engine-shuangpin	0	98	1	key	b	0	-	0.45,-2.5,40.0,56.0|v,-1.0,0.0,1.0,1.0|n,1.0,0.0,1.0,1.0|h,0.0,-1.0,1.0,1.0
 =		hao nv b	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	义乴世	义乴丒	义乳世	义乴丘
+c	义乴世	义乳世	义乴丒	义乴丘
 @uptime	416936
 e	engine-shuangpin	0	115	1	key	s	0	-	0.2,-1.5,40.0,56.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|w,-0.5,-1.0,1.0,1.0|e,0.5,-1.0,1.0,1.0|z,0.0,1.0,1.0,1.0
 =		hao nv b s	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -7077,7 +7075,7 @@ c	仇乼乨世	仇乼乨乛	仇乼乨丒	仇乼乨习
 pm	9-11
 e	engine-shuangpin	0	100	0	key	d	0	-	0.45,-1.5,40.0,56.0|s,-1.0,0.0,1.0,1.0|f,1.0,0.0,1.0,1.0|e,-0.5,-1.0,1.0,1.0|r,0.5,-1.0,1.0,1.0|x,0.0,1.0,1.0,1.0
 =		zhong qu men lai	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	仇乼乨乛	仈乼乨乛	仇乼乨世	仆乼乨乛
+c	仇乼乨乛	仈乼乨乛	仆乼乨乛	仇乼乨世
 pm	9-11
 @uptime	426830
 e	engine-shuangpin	7	0	1
@@ -7219,7 +7217,7 @@ c	义乴	义乲	乇乴	乇乲
 @uptime	434096
 e	engine-shuangpin	0	118	1	key	v	0	-	-0.45,-2.5,40.0,56.0|c,-1.0,0.0,1.0,1.0|b,1.0,0.0,1.0,1.0|g,0.0,-1.0,1.0,1.0
 =		hao nv	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	义乴	义乳	乇乳	乇乴
+c	义乳	义乴	乇乳	乇乴
 @uptime	434291
 e	engine-shuangpin	0	104	1	key	h	0	-	0.45,-1.5,40.0,56.0|g,-1.0,0.0,1.0,1.0|j,1.0,0.0,1.0,1.0|y,-0.5,-1.0,1.0,1.0|u,0.5,-1.0,1.0,1.0|b,0.0,1.0,1.0,1.0
 =		hao nv h	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -7230,7 +7228,7 @@ c	义乴义丑	义乴义万	义乴义一	义乴义丅
 @uptime	434669
 e	engine-shuangpin	0	120	1	key	x	0	-	0.2,-2.5,40.0,56.0|z,-1.0,0.0,1.0,1.0|c,1.0,0.0,1.0,1.0|d,0.0,-1.0,1.0,1.0
 =		hao nv h a x	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
-c	义乴义丏亷	义乴义丅	义乳义丏亷	义乴义一亸
+c	义乴义丏亷	义乴义丅	义乳义丏亷	义乳义丅
 @uptime	435411
 e	engine-shuangpin	0	105	1	key	i	0	-	0.45,-0.5,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0
 =		hao nv h a xi	0	0	1	1	0	11	0	1		0	0	-1	0	0	-1	0	0
@@ -7370,13 +7368,13 @@ e	engine-shuangpin	0	120	1	key	x	0	-	0.45,-2.5,40.0,56.0|z,-1.0,0.0,1.0,1.0|c,1.
 c	丅亸	乼亸	丅亶	丅亳
 pm	0-1
 e	engine-shuangpin	0	105	1	key	i	0	-	0.45,-0.5,40.0,56.0|u,-1.0,0.0,1.0,1.0|o,1.0,0.0,1.0,1.0|j,-0.5,1.0,1.0,1.0|k,0.5,1.0,1.0,1.0
-=		ai xi	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
-c	丅亰	乼亰	万亰	丅亳
+=		qu xi	0	0	1	1	0	16	0	1		0	0	-1	0	0	-1	0	0
+c	乼亰	丅亰	万亰	丅亳
 pm	0-1
 @uptime	447318
 e	engine-shuangpin	14	1	1
-=		ai xi	0	0	1	1	0	16	0	1		0	0	1	0	0	-1	0	0
-c	丅亰	乼亰	万亰	丅亳
+=		qu xi	0	0	1	1	0	16	0	1		0	0	1	0	0	-1	0	0
+c	乼亰	丅亰	万亰	丅亳
 pm	0-1
 @at	1765187320000
 e	engine-shuangpin	0	108	1	key	l	0	-	-0.2,-1.5,40.0,56.0|k,-1.0,0.0,1.0,1.0|o,-0.5,-1.0,1.0,1.0|p,0.5,-1.0,1.0,1.0
@@ -7445,7 +7443,7 @@ c	乨	乪	乩	乫
 @uptime	449946
 e	engine-shuangpin	0	121	1	key	y	0	-	0.45,-0.5,40.0,56.0|t,-1.0,0.0,1.0,1.0|u,1.0,0.0,1.0,1.0|g,-0.5,1.0,1.0,1.0|h,0.5,1.0,1.0,1.0
 =		men y	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨丑	乨亽	乨人	乪丑
+c	乨丑	乨亽	乪丑	乨人
 e	engine-shuangpin	0	99	1	key	c	0	-	0.2,-2.5,40.0,56.0|x,-1.0,0.0,1.0,1.0|v,1.0,0.0,1.0,1.0|f,0.0,-1.0,1.0,1.0
 =		men yc	0	0	1	1	0	8	0	1		0	0	-1	0	0	-1	0	0
 c	乨yc	乪yc	乩yc	乫yc
@@ -7455,13 +7453,13 @@ e	engine-shuangpin	0	116	1	key	t	0	-	-0.2,-0.5,40.0,56.0|r,-1.0,0.0,1.0,1.0|y,1.
 c	乨yc亦	乨yc交	乪yc亦	乨yc亩
 e	engine-shuangpin	0	97	1	key	a	0	-	-0.45,-1.5,40.0,56.0|s,1.0,0.0,1.0,1.0|q,-0.5,-1.0,1.0,1.0|w,0.5,-1.0,1.0,1.0
 =		men yc ta	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨yc亦	乪yc亦	乨yc交	乨yc亩
+c	乨yc亦	乪yc亦	乩yc亦	乨yc交
 ?counts
 Q	0	14	2
 @uptime	450934
 e	engine-shuangpin	14	0	1
 =		men yc ta	0	0	1	1	0	9	0	1		0	0	0	0	0	-1	0	0
-c	乨yc亦	乪yc亦	乨yc交	乨yc亩
+c	乨yc亦	乪yc亦	乩yc亦	乨yc交
 !pin	engine-shuangpin	1	不
 L	Unavailable
 e	engine-shuangpin	0	107	1	key	k	0	-	0.0,-1.5,40.0,56.0|j,-1.0,0.0,1.0,1.0|l,1.0,0.0,1.0,1.0|i,-0.5,-1.0,1.0,1.0|o,0.5,-1.0,1.0,1.0|m,0.0,1.0,1.0,1.0
@@ -7763,10 +7761,10 @@ c	乨uc亦	乨uc交	乪uc亦	乨uc亩
 @uptime	477133
 e	engine-shuangpin	0	97	1	key	a	0	-	0.0,-1.5,40.0,56.0|s,1.0,0.0,1.0,1.0|q,-0.5,-1.0,1.0,1.0|w,0.5,-1.0,1.0,1.0
 =		men uc ta	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨uc亦	乪uc亦	乨uc交	乨uc亩
+c	乨uc亦	乪uc亦	乨uc交	乩uc亦
 e	engine-shuangpin	9	3	1
 =		men uc ta	0	0	1	1	0	9	0	1		0	0	-1	0	0	-1	0	0
-c	乨uc亦	乪uc亦	乨uc交	乨uc亩
+c	乨uc亦	乪uc亦	乨uc交	乩uc亦
 @uptime	477557
 e	engine-shuangpin	6	0	1
 =	乨uc亦		0	0	0	1	1	4	0	1		0	0	-1	0	0	-1	0	0
@@ -7860,7 +7858,7 @@ c	vjpbio乵亟	vjpbio乵丙	vjpbio乵亢	vjpbio乵亣
 pm	9-12
 e	engine-shuangpin	0	115	1	key	s	0	-	0.45,-1.5,40.0,56.0|a,-1.0,0.0,1.0,1.0|d,1.0,0.0,1.0,1.0|w,-0.5,-1.0,1.0,1.0|e,0.5,-1.0,1.0,1.0|z,0.0,1.0,1.0,1.0
 =		zhong jie bi o shuo	0	0	1	1	0	10	0	1		0	0	5	0	0	-1	0	0
-c	仇乖bi乵亟	仈乖bi乵亟	仇乖bi乵丙	仈乖bi乵丙
+c	仇乖bi乵亟	仇乖bi乵丙	仈乖bi乵亟	仈乖bi乵丙
 pm	15-18
 e	engine-shuangpin	0	119	1	key	w	0	-	0.0,-0.5,40.0,56.0|q,-1.0,0.0,1.0,1.0|e,1.0,0.0,1.0,1.0|a,-0.5,1.0,1.0,1.0|s,0.5,1.0,1.0,1.0
 =		zhong wjpbio o shuo	0	0	1	1	0	10	0	1		0	0	7	0	0	-1	0	0
@@ -8883,18 +8881,18 @@ e	engine-wubi	20	0	1
 =			0	0	0	1	1	1	0	1		0	0	-1	0	0	-1	0	0
 c	习
 ?words	LEARNED
-Q	丰乸于	de ou shi	0	20429	1	5
-Q	乨义亦	men hao ta	0	20429	1	3
-Q	义乴世亸	hao nv ba xiang	0	20429	1	4
-Q	乌亸	jia xiang	0	20429	1	2
-Q	乖乲乵乃	jie ni o guo	0	20429	1	6
-Q	仇乼乨乛	zhong qu men lai	0	20429	1	9
-Q	习丼亹习	lve er xiang lve	0	20429	1	7
-Q	亶乓	xian jian	0	20430	0	8
+Q	丰乸于	de ou shi	0	20429	1	6
+Q	乨义亦	men hao ta	0	20429	1	4
+Q	义乴世亸	hao nv ba xiang	0	20429	1	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	1	1
+Q	乌亸	jia xiang	0	20429	1	3
+Q	乖乲乵乃	jie ni o guo	0	20429	1	7
+Q	习丼亹习	lve er xiang lve	0	20429	1	8
+Q	亶乓	xian jian	0	20430	0	9
 Q	习丼亸习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	丐亰	ang xi	0	20430	0	13
-Q	乖乲乵乄	jie ni o guo	0	20428	2	1
+Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
 @uptime	545921
@@ -10088,7 +10086,7 @@ c	乖丝	亘
 ?counts
 Q	0	14	3
 !overview
-L	Overview	14	0	8	3	0	1	0	38
+L	Overview	14	0	8	3	0	1	0	35
 @uptime	619051
 e	engine-cangjie	6	0	1
 =	乖丝		0	0	1	1	1	5	0	1		0	0	-1	0	0	-1	0	0
@@ -10253,18 +10251,18 @@ e	engine-cangjie	0	101	1
 e	engine-cangjie	20	1	1
 =		卜口卜水	0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	LEARNED
-Q	丰乸于	de ou shi	0	20429	1	5
-Q	乨义亦	men hao ta	0	20429	1	3
-Q	义乴世亸	hao nv ba xiang	0	20429	1	4
-Q	乌亸	jia xiang	0	20429	1	2
-Q	乖乲乵乃	jie ni o guo	0	20429	1	6
-Q	仇乼乨乛	zhong qu men lai	0	20429	1	9
-Q	习丼亹习	lve er xiang lve	0	20429	1	7
-Q	亶乓	xian jian	0	20430	0	8
+Q	丰乸于	de ou shi	0	20429	1	6
+Q	乨义亦	men hao ta	0	20429	1	4
+Q	义乴世亸	hao nv ba xiang	0	20429	1	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	1	1
+Q	乌亸	jia xiang	0	20429	1	3
+Q	乖乲乵乃	jie ni o guo	0	20429	1	7
+Q	习丼亹习	lve er xiang lve	0	20429	1	8
+Q	亶乓	xian jian	0	20430	0	9
 Q	习丼亸习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	丐亰	ang xi	0	20430	0	13
-Q	乖乲乵乄	jie ni o guo	0	20428	2	1
+Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
 @uptime	629652
@@ -10533,18 +10531,18 @@ c	久仁	丧	丗什之	乖亡仃乻
 !demote	engine-cangjie	0	*
 L	Unavailable
 ?words	LEARNED
-Q	丰乸于	de ou shi	0	20429	1	5
-Q	乨义亦	men hao ta	0	20429	1	3
-Q	义乴世亸	hao nv ba xiang	0	20429	1	4
-Q	乌亸	jia xiang	0	20429	1	2
-Q	乖乲乵乃	jie ni o guo	0	20429	1	6
-Q	仇乼乨乛	zhong qu men lai	0	20429	1	9
-Q	习丼亹习	lve er xiang lve	0	20429	1	7
-Q	亶乓	xian jian	0	20430	0	8
+Q	丰乸于	de ou shi	0	20429	1	6
+Q	乨义亦	men hao ta	0	20429	1	4
+Q	义乴世亸	hao nv ba xiang	0	20429	1	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	1	1
+Q	乌亸	jia xiang	0	20429	1	3
+Q	乖乲乵乃	jie ni o guo	0	20429	1	7
+Q	习丼亹习	lve er xiang lve	0	20429	1	8
+Q	亶乓	xian jian	0	20430	0	9
 Q	习丼亸习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	丐亰	ang xi	0	20430	0	13
-Q	乖乲乵乄	jie ni o guo	0	20428	2	1
+Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
 e	engine-cangjie	6	0	1
@@ -10776,18 +10774,18 @@ e	engine-cangjie	0	121	1
 e	engine-cangjie	6	0	1	showntext	不
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?words	LEARNED
-Q	丰乸于	de ou shi	0	20429	1	5
-Q	乨义亦	men hao ta	0	20429	1	3
-Q	义乴世亸	hao nv ba xiang	0	20429	1	4
-Q	乌亸	jia xiang	0	20429	1	2
-Q	乖乲乵乃	jie ni o guo	0	20429	1	6
-Q	仇乼乨乛	zhong qu men lai	0	20429	1	9
-Q	习丼亹习	lve er xiang lve	0	20429	1	7
-Q	亶乓	xian jian	0	20430	0	8
+Q	丰乸于	de ou shi	0	20429	1	6
+Q	乨义亦	men hao ta	0	20429	1	4
+Q	义乴世亸	hao nv ba xiang	0	20429	1	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	1	1
+Q	乌亸	jia xiang	0	20429	1	3
+Q	乖乲乵乃	jie ni o guo	0	20429	1	7
+Q	习丼亹习	lve er xiang lve	0	20429	1	8
+Q	亶乓	xian jian	0	20430	0	9
 Q	习丼亸习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	丐亰	ang xi	0	20430	0	13
-Q	乖乲乵乄	jie ni o guo	0	20428	2	1
+Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
 @uptime	669656
@@ -11195,18 +11193,18 @@ e	engine-cangjie	20	4	1
 =			0	0	0	1	1	2	0	1		0	0	-1	0	0	-1	0	0
 c	丌	乡仆仈
 ?words	LEARNED
-Q	丰乸于	de ou shi	0	20429	1	5
-Q	乨义亦	men hao ta	0	20429	1	3
-Q	义乴世亸	hao nv ba xiang	0	20429	1	4
-Q	乌亸	jia xiang	0	20429	1	2
-Q	乖乲乵乃	jie ni o guo	0	20429	1	6
-Q	仇乼乨乛	zhong qu men lai	0	20429	1	9
-Q	习丼亹习	lve er xiang lve	0	20429	1	7
-Q	亶乓	xian jian	0	20430	0	8
+Q	丰乸于	de ou shi	0	20429	1	6
+Q	乨义亦	men hao ta	0	20429	1	4
+Q	义乴世亸	hao nv ba xiang	0	20429	1	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	1	1
+Q	乌亸	jia xiang	0	20429	1	3
+Q	乖乲乵乃	jie ni o guo	0	20429	1	7
+Q	习丼亹习	lve er xiang lve	0	20429	1	8
+Q	亶乓	xian jian	0	20430	0	9
 Q	习丼亸习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	丐亰	ang xi	0	20430	0	13
-Q	乖乲乵乄	jie ni o guo	0	20428	2	1
+Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
 @uptime	704247
@@ -11462,18 +11460,18 @@ e	engine-wubi	0	106	1
 ?offers	engine-wubi	2
 Q	
 ?words	LEARNED
-Q	丰乸于	de ou shi	0	20429	1	5
-Q	乨义亦	men hao ta	0	20429	1	3
-Q	义乴世亸	hao nv ba xiang	0	20429	1	4
-Q	乌亸	jia xiang	0	20429	1	2
-Q	乖乲乵乃	jie ni o guo	0	20429	1	6
-Q	仇乼乨乛	zhong qu men lai	0	20429	1	9
-Q	习丼亹习	lve er xiang lve	0	20429	1	7
-Q	亶乓	xian jian	0	20430	0	8
+Q	丰乸于	de ou shi	0	20429	1	6
+Q	乨义亦	men hao ta	0	20429	1	4
+Q	义乴世亸	hao nv ba xiang	0	20429	1	5
+Q	仇乼乨乛	zhong qu men lai	0	20429	1	1
+Q	乌亸	jia xiang	0	20429	1	3
+Q	乖乲乵乃	jie ni o guo	0	20429	1	7
+Q	习丼亹习	lve er xiang lve	0	20429	1	8
+Q	亶乓	xian jian	0	20430	0	9
 Q	习丼亸习	lve er xiang lve	0	20429	1	10
 Q	义乴世丑	hao nv ba yi	0	20429	1	11
 Q	丐亰	ang xi	0	20430	0	13
-Q	乖乲乵乄	jie ni o guo	0	20428	2	1
+Q	乖乲乵乄	jie ni o guo	0	20428	2	2
 Q	丑丑	ang yi	0	20429	1	12
 Q	亵乓	xian jian	0	20429	1	14
 e	engine-wubi	7	1	1
@@ -13788,24 +13786,21 @@ e	engine-wubipinyin	6	0	1
 !block	engine-wubipinyin	1	*
 L	Unavailable
 !list	DEMOTED
-L	Listed	48
+L	Listed	45
 I	qp	aide		丅丰	ai de	0	demoted
 I	qp	an		丌	an	0	demoted
 I	qp	angxi		丐亰	ang xi	0	demoted
 I	qp	da		两	da	0	demoted
-I	qp	deoushi		丬乸于	de ou shi	0	demoted
 I	qp	deoushi		丯乸于	de ou shi	0	demoted
+I	qp	deoushi		临乸于	de ou shi	0	demoted
 I	qp	erxianglvemenda		丼亸习乨两	er xiang lve men da	0	demoted
-I	qp	haonvbaxi		义乴世亳	hao nv ba xi	0	demoted
 I	qp	jiaxiang		乎亸	jia xiang	0	demoted
 I	qp	jienioguo		乖乲乵乄	jie ni o guo	0	demoted
 I	qp	lve		不	lve	0	demoted
 I	qp	lvechutashuo		乡丢亦亟	lve chu ta shuo	0	demoted
 I	qp	mahe		乧之	ma he	0	demoted
-I	qp	men		乨	men	0	demoted
-I	qp	menhaota		乨乇亦	men hao ta	0	demoted
+I	qp	menhaota		乪义亦	men hao ta	0	demoted
 I	qp	menjiazhang		乨乌仃	men jia zhang	0	demoted
-I	qp	n		乭	n	0	demoted
 I	qp	nv		乴	nv	0	demoted
 I	qp	ren		三	ren	0	demoted
 I	qp	ren		亀	ren	0	demoted
@@ -15471,24 +15466,21 @@ e	engine-stroke	6	2	1
 @context	engine-stroke	off	九乻九乐	sx	-
 Q	0
 !list	DEMOTED
-L	Listed	49
+L	Listed	46
 I	qp	aide		丅丰	ai de	0	demoted
 I	qp	an		丌	an	0	demoted
 I	qp	angxi		丐亰	ang xi	0	demoted
 I	qp	da		两	da	0	demoted
-I	qp	deoushi		丬乸于	de ou shi	0	demoted
 I	qp	deoushi		丯乸于	de ou shi	0	demoted
+I	qp	deoushi		临乸于	de ou shi	0	demoted
 I	qp	erxianglvemenda		丼亸习乨两	er xiang lve men da	0	demoted
-I	qp	haonvbaxi		义乴世亳	hao nv ba xi	0	demoted
 I	qp	jiaxiang		乎亸	jia xiang	0	demoted
 I	qp	jienioguo		乖乲乵乄	jie ni o guo	0	demoted
 I	qp	lve		不	lve	0	demoted
 I	qp	lvechutashuo		乡丢亦亟	lve chu ta shuo	0	demoted
 I	qp	mahe		乧之	ma he	0	demoted
-I	qp	men		乨	men	0	demoted
-I	qp	menhaota		乨乇亦	men hao ta	0	demoted
+I	qp	menhaota		乪义亦	men hao ta	0	demoted
 I	qp	menjiazhang		乨乌仃	men jia zhang	0	demoted
-I	qp	n		乭	n	0	demoted
 I	qp	nv		乴	nv	0	demoted
 I	qp	ren		三	ren	0	demoted
 I	qp	ren		亀	ren	0	demoted

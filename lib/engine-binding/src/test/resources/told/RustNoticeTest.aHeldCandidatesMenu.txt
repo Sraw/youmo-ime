@@ -58,4 +58,43 @@ Learn(op=Delete(index=83, text=国家), done=Said(words=LEARNING_DONE_DELETE, te
 null
 [Line(label=Said(words=LEARNING_BLOCK, text=null, im=null, count=null), act=null, then=[Line(label=Said(words=LEARNING_BLOCK_UNDER_CODE, text=國家, im=null, count=null), act=null, then=null, enabled=false), Line(label=Said(words=CANCEL, text=null, im=null, count=null), act=null, then=null, enabled=true), Line(label=Said(words=LEARNING_BLOCK_CONFIRM, text=null, im=null, count=null), act=Learn(op=OnPage(op=Block(index=12, text=国家)), done=Said(words=LEARNING_DONE_BLOCK, text=國家, im=null, count=null)), then=null, enabled=true)], enabled=true), Line(label=Said(words=LEARNING_PIN, text=null, im=null, count=null), act=Learn(op=OnPage(op=Pin(index=12, text=国家)), done=Said(words=LEARNING_DONE_PIN, text=國家, im=null, count=null)), then=null, enabled=true), Line(label=Said(words=LEARNING_NO_PREDICT, text=null, im=null, count=null), act=Learn(op=OnPage(op=NoPredict(index=12, text=国家)), done=Said(words=LEARNING_DONE_NO_PREDICT, text=國家, im=null, count=null)), then=null, enabled=true)]
 null
-7942 more, aa552f824c19ffe189cdf05207c9df93adc5abc910b80168b49f1c5a3f59f5e1
+61-260 b5c2f1bba69437c0
+261-460 45a6ffb106dae96b
+461-660 7189b8ff90c0fe78
+661-860 a33f21e4a3a0227c
+861-1060 ec61376776945160
+1061-1260 cb9286f34ce9b2de
+1261-1460 54c412c77583b373
+1461-1660 a425b923312e4517
+1661-1860 98d4eecce7a64e4b
+1861-2060 1403ab6f1cffc1a7
+2061-2260 e5bc6d9f0fa3f5f7
+2261-2460 9f666753f342b68f
+2461-2660 e0aa61b3ea58edc3
+2661-2860 83606068d69e96e6
+2861-3060 a361f1be48f4caf0
+3061-3260 170a2fc15d86a7b8
+3261-3460 66dcb140dcf22b1c
+3461-3660 4fb30cceb79151a9
+3661-3860 dafb5e1970c420ca
+3861-4060 575459ae33047d66
+4061-4260 58d1abd03286ec8e
+4261-4460 70dd64948322f319
+4461-4660 2c44b3284c0426e3
+4661-4860 2746438eaf30dafb
+4861-5060 82ae1c9c30bfa258
+5061-5260 575d69c6656aeff5
+5261-5460 d2f2eedac277b927
+5461-5660 4b3e034bb0175451
+5661-5860 d5bdc2c7475e4237
+5861-6060 bbc9e10c35bc35b5
+6061-6260 d607bdf32786e355
+6261-6460 fe1315b3b011cfa3
+6461-6660 9f6207f57014569b
+6661-6860 d2e83f30c17c0369
+6861-7060 ce8cab6611ec1530
+7061-7260 409923c64d538d26
+7261-7460 e34332405f32a417
+7461-7660 5477535ad0b5e3e8
+7661-7860 de9409ddfcdd9c78
+7861-8002 1ef469ee8f861bc6

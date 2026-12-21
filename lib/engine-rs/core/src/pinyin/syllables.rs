@@ -73,7 +73,7 @@ mod tests {
     use super::*;
 
     #[test]
-    fn ids_are_the_kotlin_tables() {
+    fn ids_are_those_the_data_is_compiled_with() {
         let s = syllables();
         assert_eq!(s.count(), 448);
         assert_eq!(s.id("a"), 0);

@@ -45,19 +45,31 @@ class LexiconUatTest {
     }
 
     // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
-    // fewer come first than before there were such cuts (468 and 466), but for the sentences of a pair read and left cut (`cut`)
+    // fewer come first than the same engine has with no such cuts (468 and 470, of the 573 then here), but for the sentences
+    // of a pair read and left cut (`cut`)
     @Test
+    @Uat("PY-37")
     fun whatIsSaidNearTheVulgarWordsComesFirstAsBefore() {
         val (said, cut) = File("data/pinyin-near-vulgar.tsv").readLines().filter { it.isNotBlank() && !it.startsWith("#") }.map { it.split('\t') }
             .partition { it[2] == "plain" }
         // a tag changed or an easy sentence added is seen here
-        assertEquals(573 to 38, said.size to cut.size)
-        for ((level, atLeast) in listOf(ModelLevel.LOW to 468, ModelLevel.HIGH to 466)) with(EngineReplay()) {
-            engines.settings = engines.settings.copy(modelLevel = level)
-            // what came first instead
-            val lost = said.map { (keys, text, _) -> text to typed(keys).firstOrNull() }.filter { (text, first) -> text != first }
-            assertTrue("$level: ${said.size - lost.size} of ${said.size} first, at least $atLeast wanted; not: $lost", said.size - lost.size >= atLeast)
+        assertEquals(575 to 38, said.size to cut.size)
+        val rows = listOf(ModelLevel.LOW to 468, ModelLevel.HIGH to 470).flatMap { (level, atLeast) ->
+            val replay by lazy { EngineReplay().apply { engines.settings = engines.settings.copy(modelLevel = level) } }
+            val first = "$level: at least $atLeast of ${said.size} first" to {
+                // what came first instead
+                val lost = said.map { (keys, text, _) -> text to replay.typed(keys).firstOrNull() }.filter { (text, first) -> text != first }
+                assertTrue("${said.size - lost.size} first; not: $lost", said.size - lost.size >= atLeast)
+            }
+            // the count does not tell these lost: 鸡八 is coarse alone, not in a count or a price
+            listOf(first) + listOf("小鸡八只", "一只鸡八元").map { text ->
+                "$level: $text" to {
+                    replay.typed(said.single { it[1] == text }[0])
+                    replay.expectOnFirstPage(text)
+                }
+            }
         }
+        assertRows(rows, { it.first }) { it.second() }
     }
 
     @Test
@@ -405,5 +417,15 @@ class LexiconUatTest {
         // nothing of the common words' placed: the list is the one without them
         commonWords("")
         assertEquals(typed("mizipan"), part)
+    }
+
+    @Test
+    @Uat("WD-83")
+    fun aPhraseKeepsItsPlaceAfterAWordOverPartOfTheKeys() = with(EngineReplay()) {
+        UatEngines.phrases = "tianqibucuo,7=测试短语\n"
+        engines.reload()
+        type("tianqibucuo")
+        assertTrue("tianqibucuo $candidates", "天气" in candidates.take(6))
+        assertEquals("tianqibucuo $candidates", "测试短语", candidates[6])
     }
 }

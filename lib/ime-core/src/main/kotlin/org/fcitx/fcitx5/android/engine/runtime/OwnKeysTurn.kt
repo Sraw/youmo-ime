@@ -8,7 +8,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 
 /**
  * When a layout's own groups ([EngineSettings.ownKeys]) become the ones codes are read by, asked before each key
- * (EngineBridge.syncOwnKeys). New groups take over as another keyboard does in [KeyboardPair]: keys other than
+ * (EngineBridge.syncOwnKeys). New groups take over as another keyboard does in `KeyboardPair`: keys other than
  * their codes still act on the old groups' input; their first code commits it as Return would, then is read by them.
  */
 object OwnKeysTurn {

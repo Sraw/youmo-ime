@@ -129,7 +129,7 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     fun setPlatformFacts(nineKeys: NineKeyLetters, hasWubi98: Boolean) =
         enter { setPlatformFacts(it, RsPlatformFacts(rsNineKeys(nineKeys), hasWubi98)) }
 
-    /** The module files read anew; the app then asks the punctuation keys again and tells the options (see [RustHost.reloadModules]). */
+    /** The module files read anew; the app then asks the punctuation keys again and tells the options. */
     fun reload(files: RsModuleFiles) = enter { reloadModules(it, files) }
 
     /** What was typed, dropped, to be typed again on [keyboard] by [retype]. */

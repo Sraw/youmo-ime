@@ -30,8 +30,8 @@ import java.nio.ByteBuffer
 import org.fcitx.fcitx5.android.until as waitUntil
 
 /**
- * The real KotlinHost and the app's bar and expanded grid, read on page after page: tapping a grid cell puts in the
- * word the cell shows.
+ * The real KotlinHost and the app's bar and expanded grid: tapping a grid cell puts in the word the cell shows. Nothing
+ * here moves a word as the list is read on; that is CandidatesReadOnUatTest's, on the real data.
  */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)

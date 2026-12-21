@@ -3,9 +3,9 @@
 import { common } from '@kit.AbilityKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { SwipeCommandGroup, TwoFingerShown, twoFingerOffered, twoFingerShown, twoFingerWith } from 'libyoumo_ohos.so';
-import { commandGroupName, commandName } from '../common/KeySwipes';
+import { commandGroupName, gestureSaid } from '../common/KeySwipes';
 import { Settings, SettingsStore, TWO_FINGER_GESTURES, Writer, ZONES_HINT_AGAIN } from '../common/Settings';
-import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
+import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED, scrollAt, scrollToShow } from '../common/Look';
 
 const WAYS: string[][] = [['up', '两指上滑'], ['down', '两指下滑'], ['left', '两指左滑'], ['right', '两指右滑']];
 const NONE = 'none';
@@ -19,6 +19,7 @@ struct Gestures {
   @Local hintAgain: boolean = false;
   // the way whose command is being picked, from the key swipes' grouped list (KeySwipes' commandForm); -1: none
   @Local picking: number = -1;
+  private scroller: Scroller = new Scroller();
   private groups: SwipeCommandGroup[] = twoFingerOffered();
   private offered: string[] = this.groups.reduce((all: string[], g: SwipeCommandGroup) => all.concat(g.commands), [NONE]);
 
@@ -39,27 +40,37 @@ struct Gestures {
     }
     this.store?.put(TWO_FINGER_GESTURES, twoFingerWith(this.s.twoFingerGestures, way, key))
       .then(() => this.read())
-      .catch((e: Error) => hilog.error(0x5970, 'youmo', 'gestures: %{public}s', e.message));
+      .catch((e: Error) => this.unsaved('gestures', e));
+  }
+
+  private unsaved(what: string, e: Error): void {
+    hilog.error(0x5970, 'youmo', '%{public}s: %{public}s', what, e.message);
+    this.getUIContext().getPromptAction().showToast({ message: `没能保存：${e.message}` });
   }
 
   private said(key: string): string {
-    if (key === NONE) {
-      return '无';
-    }
-    return this.offered.includes(key) ? commandName(key) : '新版本的命令';
+    return gestureSaid(key, this.offered);
   }
 
   onBackPress(): boolean {
     if (this.picking < 0) {
       return false;
     }
-    this.picking = -1;
+    this.open(-1);
     return true;
   }
 
   private pick(key: string): void {
-    this.put(WAYS[this.picking][0], key);
-    this.picking = -1;
+    if (key !== this.shown.ways[this.picking]) {
+      this.put(WAYS[this.picking][0], key);
+    }
+    this.open(-1);
+  }
+
+  // the list and the page share one Scroll: each begins at its top
+  private open(way: number): void {
+    scrollAt(this.scroller, 0);
+    this.picking = way;
   }
 
   @Builder
@@ -80,10 +91,20 @@ struct Gestures {
   commandList() {
     Column() {
       this.commandRow(NONE)
+      // one stored that the keyboard cannot do here stays shown, and says so
+      if (!this.offered.includes(this.shown.ways[this.picking])) {
+        this.commandRow(this.shown.ways[this.picking])
+      }
       ForEach(this.groups, (g: SwipeCommandGroup) => {
         Text(commandGroupName(g.group)).fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium)
           .margin({ top: 16, bottom: 4 })
+          .id(`gestures-group-${g.group}`)
           .accessibilityDescription('分组')
+          .onAppear(() => {
+            if (g.commands.includes(this.shown.ways[this.picking])) {
+              scrollToShow(this.getUIContext(), this.scroller, `gestures-group-${g.group}`, 'gestures-scroll');
+            }
+          })
         ForEach(g.commands, (key: string) => {
           this.commandRow(key)
         }, (key: string) => key)
@@ -97,7 +118,7 @@ struct Gestures {
   build() {
     Column() {
       PageBar({ title: this.picking >= 0 ? WAYS[this.picking][1] : '手势', onBack: () => this.onBackPress() })
-      Scroll() {
+      Scroll(this.scroller) {
         if (this.picking >= 0) {
           this.commandList()
         } else {
@@ -131,9 +152,7 @@ struct Gestures {
               .padding({ top: 12, bottom: 12 })
               .enabled(this.shown.on && this.s.appOk)
               .opacity(this.shown.on ? 1 : 0.4)
-              .onClick(() => {
-                this.picking = i;
-              })
+              .onClick(() => this.open(i))
               .id(`gestures-${w[0]}`)
             }, (w: string[], i: number) => `${w[0]}:${this.shown.ways[i]}:${this.shown.on}`)
             Text('读屏开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。')
@@ -156,7 +175,7 @@ struct Gestures {
                 .then(() => {
                   this.hintAgain = true;
                 })
-                .catch((e: Error) => hilog.error(0x5970, 'youmo', 'zones hint: %{public}s', e.message));
+                .catch((e: Error) => this.unsaved('zones hint', e));
             })
             .id('zones-hint-again')
           }

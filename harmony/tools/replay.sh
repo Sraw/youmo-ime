@@ -5,7 +5,7 @@
 # as `cargo test` does, ink/check's inks are read as on Android, and the doors connected as Android (those not yet are named). Not in CI (no N-API off a device): a gate run here before merging.
 # HDC_SERIAL: the device (default hdc's only one); HARMONY_TEXT_PACK the inks' text pack; HARMONY_VOICE_PACK and
 # HARMONY_VOICE_CLIP (16 kHz mono WAV) for Voice.test.ets's run of the real models, which is skipped without them
-# (HARMONY_VOICE_FUN_PACK: the enhanced pack, for its held talk, skipped without it); TEXT_PACK and the rest as for build-hap.sh. Ends by building the
+# (HARMONY_VOICE_FUN_PACK: the enhanced pack, for its held talk, skipped without it); TEXT_PACK the HAP's (default the inks'); the rest as for build-hap.sh. Ends by building the
 # library again without the feature (on any exit), so entry/libs holds the app's; the device keeps the test build.
 set -e
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -19,8 +19,11 @@ export DEVECO_SDK_HOME="$deveco/sdk"
 export PATH="$deveco/tools/node/bin:$deveco/tools/ohpm/bin:$PATH"
 # before the trap, whose build would bury what it says when there is no onnxruntime
 "$here/build-ink.sh"
-pack="${HARMONY_TEXT_PACK:-$repo/app/build/packs/youmo-text-v1.youmopack}"
+version="$(sed -n 's/^text\.version=//p' "$repo/app/packs.properties")"
+pack="${HARMONY_TEXT_PACK:-$repo/app/build/packs/youmo-text-v$version.youmopack}"
 [ -f "$pack" ] || { echo "no text pack at $pack: set HARMONY_TEXT_PACK" >&2; exit 1; }
+# the harness's cases run here too: without one in the HAP each waits 20 s for its engine, then fails
+export TEXT_PACK="${TEXT_PACK:-$pack}"
 # the test library from here on (hvigorfile.ts lets a HAP take it only so), the app's again however this ends
 export YOUMO_OHOS_FEATURES=replay
 stage=""

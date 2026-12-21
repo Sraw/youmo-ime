@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin GlideSession's steps (`parity/glide-session/`): pinyin
-//! and 双拼 glides over the decoder's fixture, 五笔 and 仓颉 ones over the table goldens' tables, each over the same
-//! stand-in input method, held to the Rust session's byte for byte.
+//! The glide session's steps: pinyin and 双拼 glides over the decoder's fixture, 五笔 and 仓颉 ones over the table goldens'
+//! tables, each over the same stand-in input method, held to the golden files (`parity/glide-session/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -38,21 +37,21 @@ fn check(name: &str, table: Option<&str>) {
 }
 
 #[test]
-fn glides_as_kotlin_in_pinyin() {
+fn glides_as_recorded_in_pinyin() {
     check("pinyin", None);
 }
 
 #[test]
-fn glides_as_kotlin_in_shuangpin() {
+fn glides_as_recorded_in_shuangpin() {
     check("shuangpin", None);
 }
 
 #[test]
-fn glides_as_kotlin_in_wubi() {
+fn glides_as_recorded_in_wubi() {
     check("wubi", Some("wubi"));
 }
 
 #[test]
-fn glides_as_kotlin_in_cangjie() {
+fn glides_as_recorded_in_cangjie() {
     check("cangjie", Some("cangjie"));
 }

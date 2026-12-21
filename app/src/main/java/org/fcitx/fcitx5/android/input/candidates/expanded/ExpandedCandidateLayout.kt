@@ -257,6 +257,8 @@ class ExpandedCandidateLayout(
     var holdsList = false
         private set
 
+    // a menu opened under the finger: it draws nothing till it lifts
+    private var menu = false
     private var drawing = false
     private var path = FloatArray(PATH_START)
     private var count = 0
@@ -291,10 +293,18 @@ class ExpandedCandidateLayout(
         when (ev.actionMasked) {
             MotionEvent.ACTION_DOWN -> {
                 count = 0
+                menu = false
                 holdsList = ev.y < recyclerView.bottom && RustExpandedZones.draws(ev.x, width.toFloat())
-                if (holdsList) add(ev.x, ev.y)
+                if (holdsList) {
+                    add(ev.x, ev.y)
+                    // a list still flinging takes the whole touch for its drag: stopped, the touch is the line's alone
+                    if (recyclerView.scrollState != RecyclerView.SCROLL_STATE_IDLE) {
+                        recyclerView.stopScroll()
+                        return true
+                    }
+                }
             }
-            MotionEvent.ACTION_MOVE -> if (holdsList) {
+            MotionEvent.ACTION_MOVE -> if (holdsList && !menu) {
                 add(ev.x, ev.y)
                 if (hypot(ev.x - path[0], ev.y - path[1]) >= z.linePx) {
                     drawing = true
@@ -323,6 +333,11 @@ class ExpandedCandidateLayout(
         }
         invalidate()
         return true
+    }
+
+    /** The cell under the finger opened its menu: a drift before the lift is no line. */
+    fun heldForMenu() {
+        menu = true
     }
 
     private fun endLine() {

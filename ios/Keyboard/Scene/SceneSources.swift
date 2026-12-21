@@ -14,7 +14,7 @@ final class SceneSources {
     let layouts: [String: SceneLayout]
     let icons: [String: SceneIcon]
     /// Made before a theme is chosen: one that ended the last processes is not drawn again.
-    let drawGuard = Shared.container.map { ThemeGuard.keyboard(home: $0.path) }
+    let drawGuard = Shared.container.map { ThemeGuard.keyboard(home: $0.path, own: Shared.guardDir) }
     private var kept = KeptFiles<ThemeFiles>()
     private var themes: (text: String, filesIn: String?, read: [Bool: SceneTheme])?
 

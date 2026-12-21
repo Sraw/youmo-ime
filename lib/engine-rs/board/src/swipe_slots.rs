@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Every key's two swipes as the user set them (ime-core's `SwipeSlot`), and 0.5's settings as these (`SwipeMigration`).
+//! Every key's two swipes as the user set them (ime-core's `SwipeSlot`), and 0.5's settings as these
+//! (`SwipeMigration`).
 
 use std::collections::{HashMap, HashSet};
 
@@ -141,7 +142,8 @@ impl Way {
     }
 }
 
-/// The slot before the user sets any; keys named as the layout's `shortcut=` names them (`full/a`, `t9/2`, `fn/<name>`).
+/// The slot before the user sets any; keys named as the layout's `shortcut=` names them (`full/a`, `t9/2`,
+/// `fn/<name>`).
 /// Left and right have none: a character key's types it, a function key has no such swipe.
 pub fn slot_preset(key: &str, up: bool, orientation: SwipeOrientation) -> SwipeSlot {
     preset_of(key, Way::of_up(up), orientation)
@@ -170,6 +172,15 @@ fn way_name(key: &str, way: Way) -> String {
     format!("{key}.{}", way.key())
 }
 
+// up for down and down for up; left and right their own
+fn flipped(name: &str) -> String {
+    match Way::of_name(name) {
+        Some(Way::Up) => way_name(before_dot(name), Way::Down),
+        Some(Way::Down) => way_name(before_dot(name), Way::Up),
+        _ => name.into(),
+    }
+}
+
 const VERSION: char = '@';
 const HEADER: &str = "@1";
 const FIRST: &str = "first";
@@ -188,10 +199,11 @@ pub(crate) fn sorted<'a>(marks: impl IntoIterator<Item = &'a String>) -> Vec<&'a
     sorted
 }
 
-/// The user's slots over [slot_preset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value` (`first`,
-/// `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by `key.up|down.look<TAB>text`,
-/// and a text or such a command with its own label by `key.up|down.label<TAB>`…. A slot at its preset is not stored; a
-/// line that does not parse is skipped, a command this version does not know kept as it is and read as the preset.
+/// The user's slots over [slot_preset]'s. Stored as text: `@1<TAB>orientation`, then `key.up|down|left|right<TAB>value`
+/// (`first`, `none`, `text:`…, `vtext:`…, or a command's key), a command drawn as text followed by
+/// `key.up|down.look<TAB>text`, and a text or such a command with its own label by `key.up|down.label<TAB>`…. A slot at
+/// its preset is not stored; a line that does not parse is skipped, a command this version does not know kept as it is
+/// and read as the preset.
 #[derive(Clone, Debug, Default)]
 pub struct SwipeSlots {
     orientation: SwipeOrientation,
@@ -199,8 +211,10 @@ pub struct SwipeSlots {
     // one-time copies done ([COPIED] lines, which older builds skip); kept by every change
     copied: HashSet<String>,
     // a later version's commands, as stored (the line's value, as text or not, its label), till the way is set
-    later: OMap<String, (String, bool, Option<String>)>,
+    later: OMap<String, LaterCommand>,
 }
+
+type LaterCommand = (String, bool, Option<String>);
 
 // the marks are no setting: a list reset is the default with them or without
 impl PartialEq for SwipeSlots {
@@ -255,11 +269,6 @@ impl SwipeSlots {
     /// Then its marks are drawn anew each minute.
     pub fn fills_in(&self) -> bool {
         self.table.iter().any(|(_, slot)| matches!(slot, SwipeSlot::Text { variables: true, .. }))
-    }
-
-    /// 首页单字 then reorders what one filters too.
-    pub fn strokes(&self) -> bool {
-        self.table.iter().any(|(_, s)| matches!(s, SwipeSlot::Command { command, .. } if command.stroke().is_some()))
     }
 
     /// Those set, each once.
@@ -322,16 +331,37 @@ impl SwipeSlots {
     pub fn flip(&mut self, keys: &[&str]) {
         for key in keys {
             let (up, down) = (self.resolve(key, true), self.resolve(key, false));
+            let later = self.take_later(|k| k == *key);
             self.set(key, true, down);
             self.set(key, false, up);
+            self.put_later(later);
         }
     }
 
-    /// Character keys by flipping the orientation; `function_keys` each swapped explicitly (their presets have their own
-    /// ways).
+    // a later version's commands of the keys `of` says, taken out and named for the other way
+    fn take_later(&mut self, of: impl Fn(&str) -> bool) -> OMap<String, LaterCommand> {
+        let (taken, kept): (Vec<_>, Vec<_>) =
+            std::mem::take(&mut self.later).into_iter().partition(|(name, _)| of(before_dot(name)));
+        self.later = kept;
+        taken.into_iter().map(|(name, command)| (flipped(&name), command)).collect()
+    }
+
+    // a way with one has no slot set: it reads as its preset
+    fn put_later(&mut self, later: OMap<String, LaterCommand>) {
+        for (name, command) in later {
+            self.table.retain(|(n, _)| *n != name);
+            oput(&mut self.later, name, command);
+        }
+    }
+
+    /// Character keys by flipping the orientation; `function_keys` each swapped explicitly (their presets have their
+    /// own ways).
     pub fn flip_all(&mut self, function_keys: &[&str]) {
         let mut seen = HashSet::new();
-        let set = self.keys().into_iter().filter(|k| is_function(k));
+        let later = self.take_later(is_function);
+        let vertical = |name: &str| Way::of_name(name).is_some_and(Way::vertical);
+        let held = later.iter().filter(|(name, _)| vertical(name)).map(|(name, _)| before_dot(name));
+        let set = self.keys().into_iter().chain(held).filter(|k| is_function(k));
         let functions: Vec<(String, SwipeSlot, SwipeSlot)> = function_keys
             .iter()
             .copied()
@@ -341,19 +371,14 @@ impl SwipeSlots {
             .collect();
         self.orientation = self.orientation.flipped();
         self.table.retain(|(name, _)| !is_function(before_dot(name)));
-        self.later.retain(|(name, _)| !is_function(before_dot(name)));
         for name in self.table.iter_mut().map(|s| &mut s.0).chain(self.later.iter_mut().map(|s| &mut s.0)) {
-            let flipped = match Way::of_name(name) {
-                Some(Way::Up) => Way::Down,
-                Some(Way::Down) => Way::Up,
-                _ => continue,
-            };
-            *name = way_name(before_dot(name), flipped);
+            *name = flipped(name);
         }
         for (key, up, down) in functions {
             self.set(&key, true, down);
             self.set(&key, false, up);
         }
+        self.put_later(later);
     }
 
     /// No slot set.
@@ -374,7 +399,8 @@ impl SwipeSlots {
         }
         for (name, slot) in &self.table {
             out += &format!("\n{name}\t{}", value_of(slot));
-            // a line of its own: 0.6.3 reads only lines ending in .up or .down, so it keeps the command and draws its icon
+            // a line of its own: 0.6.3 reads only lines ending in .up or .down, so it keeps the command and draws its
+            // icon
             if matches!(slot, SwipeSlot::Command { as_text: true, .. }) {
                 out += &format!("\n{name}{LOOK}\t{AS_TEXT}");
             }
@@ -522,8 +548,8 @@ impl Default for SwipeLayers {
 }
 
 impl SwipeLayers {
-    /// The old `Down`/`Up`/`Disabled`: symbol that way, shortcuts the other; disabled, both off (a swiped backspace must
-    /// not start clearing fields).
+    /// The old `Down`/`Up`/`Disabled`: symbol that way, shortcuts the other; disabled, both off (a swiped backspace
+    /// must not start clearing fields).
     pub fn from_legacy(value: Option<&str>) -> Self {
         match value {
             Some("Up") => Self { up: Layer::Symbol, down: Layer::Shortcut },

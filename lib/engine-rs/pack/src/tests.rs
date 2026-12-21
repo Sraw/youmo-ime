@@ -231,8 +231,10 @@ fn manifests_are_read_as_kotlins_reads_them() {
     let voice = Manifest::parse(br#"{"pack":"voice","engine":"fun","version":1,"format":2,"files":[]}"#).unwrap();
     assert_eq!(voice.engine, "fun");
     assert!(matches!(built::checker().judge(&voice), Status::Ready(_) | Status::NeedsUpdate(_)));
-    // the content hash AssetPacksPlugin also writes: sorted by path, format first
-    assert_eq!(m.content_sha256().len(), 64);
+    // contract: the content hash AssetPacksPlugin and PackManifestTest.kt have for the same manifest
+    let one = r#"{"pack":"voice","version":1,"format":1,"files":[{"path":"voice/a","size":1,"sha256":"ZEROS"}]}"#;
+    let one = Manifest::parse(one.replace("ZEROS", &"0".repeat(64)).as_bytes()).unwrap();
+    assert_eq!(one.content_sha256(), "22673f57195026c437f22687cb73a037475ed8f8f1a6d27980e4b389971da34e");
     assert!(m.same_as(&Manifest::parse(&manifest_json("text", 2, 1, &[FILES[1], FILES[0]])).unwrap()));
     assert_eq!(key_name(&b64("02FVPxAbApzuvozq7cQSHWSYMO3BkTbmq2FJghOZOxk=")).len(), 16);
 }

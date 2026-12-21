@@ -79,9 +79,9 @@ pub fn of(before: &[u16], cut: bool, after: Option<u16>) -> Option<Worked> {
 }
 
 // the cursor mid-number (`10*2|5`) or mid-sum (`3+3|*2`): the sum before it is not the one written; the result after an
-// `=` would run into a number after it (`3+3=|5`)
+// `=` would run into a number after it (`3+3=|5`); `10*2|x5` is written on, though `x` with no `=` is no times sign
 fn goes_on(after: u16, equals: bool) -> bool {
-    match normal(after, false) {
+    match normal(after, true) {
         _ if after == 0xFF0C => false,
         Some(c) if equals => c.is_ascii_digit() || c == b'.',
         Some(c) => c != b' ',
@@ -273,7 +273,8 @@ impl CalculationOffer {
     pub fn keeps(&mut self, start: i32, end: i32) -> bool {
         let here = start == self.at && end == start;
         self.reached |= here;
-        // or a late report of a key typed before the sum's last
+        // or a late report of a key typed before the sum's last: Android's, which offers before the field reports;
+        // HarmonyOS offers once it has, so its offer starts reached
         here || !self.reached && end == start && start < self.at
     }
 
@@ -431,9 +432,10 @@ mod tests {
         }
     }
 
+    // @Uat("TB-98")
     #[test]
     fn a_sum_goes_on_past_the_cursor_or_not() {
-        for c in ['5', '.', ',', '*', '+', ')', '%', '５', '－'] {
+        for c in ['5', '.', ',', '*', '+', ')', '%', '５', '－', 'x', '·'] {
             assert_eq!(after("10*2", Some(c)), None, "10*2|{c}");
         }
         for c in [' ', '\n', '元', '，', '。', '='] {

@@ -360,9 +360,13 @@ fn order<T>(items: &[Item<T>], code: &Code, view: &dyn View, uses: &[i32], tiers
     for i in rest {
         // those after the dictionary's first IMPORTS_AFTER are no place of its own
         if tiers[i] == Tier::Dictionary {
-            let (now, later): (Vec<_>, Vec<_>) = ahead.into_iter().partition(|a| a.1 <= Some(i));
-            out.extend(now.into_iter().map(|a| a.0));
-            ahead = later;
+            ahead.retain(|&(a, place)| {
+                let here = place <= Some(i);
+                if here {
+                    out.push(a);
+                }
+                !here
+            });
         }
         out.push(i);
     }

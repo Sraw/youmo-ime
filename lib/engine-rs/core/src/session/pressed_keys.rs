@@ -19,8 +19,8 @@ pub struct Run {
     pub touch: Option<Touch>,
     /// A letter taken off the bar.
     pub column: bool,
-    /// A syllable or initial taken off the bar for these places, their keys left as typed ([`Pin`]). An edit within them
-    /// splits the run, so takes it back.
+    /// A syllable or initial taken off the bar for these places, their keys left as typed ([`Pin`]). An edit within
+    /// them splits the run, so takes it back.
     pub pin: Option<Text>,
 }
 

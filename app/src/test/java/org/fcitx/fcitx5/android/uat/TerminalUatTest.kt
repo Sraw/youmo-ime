@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -11,6 +12,7 @@ import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
@@ -25,7 +27,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
-/** A terminal as Termux tells it: no input class, IME_FLAG_NO_FULLSCREEN, a connection with no menu. */
+/** A terminal as Termux tells it, in either of its ways: no input class, IME_FLAG_NO_FULLSCREEN, a connection with no menu. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
@@ -34,7 +36,7 @@ class TerminalUatTest {
     @get:Rule
     val prefs = PrefsRule()
 
-    private val h = KeyboardHarness()
+    private var h = KeyboardHarness()
 
     @After
     fun close() = h.close()
@@ -42,6 +44,27 @@ class TerminalUatTest {
     private fun s(id: Int) = h.service.getString(id)
 
     private fun termux() = h.start(imeOptions = EditorInfo.IME_FLAG_NO_FULLSCREEN, terminal = true)
+
+    // a keyboard of its own each: what the first said or opened is not the second's
+    private fun inBothModes(check: () -> Unit) {
+        fun with(type: Int) {
+            h.close()
+            h = KeyboardHarness()
+            termux()
+            h.info.inputType = type
+            h.service.onStartInput(h.info, true)
+            h.service.onStartInputView(h.info, true)
+            h.idle()
+            h.relayout()
+            check()
+        }
+        assertRows(
+            "Termux as installed: TYPE_NULL" to { with(InputType.TYPE_NULL) },
+            "enforce-char-based-input: a variation with no class" to {
+                with(InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS)
+            },
+        )
+    }
 
     private fun shown() = h.field.text.toString().let { t -> t.substring(0, h.field.selectionStart) + "|" + t.substring(h.field.selectionStart) }
 
@@ -63,24 +86,26 @@ class TerminalUatTest {
     @Uat("TM-01")
     fun anOpeningBracketGoesInAlone() {
         prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/w", up = false, SwipeSlot.Text("《")).serialize())
-        termux()
-        val k = h.key("w")
-        h.swipe(k, 0f, k.height * 1.3f)
-        h.idle()
-        assertEquals("《|", shown())
+        inBothModes {
+            val k = h.key("w")
+            h.swipe(k, 0f, k.height * 1.3f)
+            h.idle()
+            assertEquals("《|", shown())
+        }
     }
 
     @Test
     @Uat("TM-02")
     fun undoAndRedoSendNoCtrlZ() {
-        termux()
-        expand()
-        h.sentKeys.clear()
-        h.tap(h.described(s(R.string.undo)))
-        val said = h.noticeTexts()
-        assertTrue("$said", s(R.string.cannot_undo_here) in said)
-        h.tap(h.described(s(R.string.redo)))
-        assertEquals(emptyList<Int>(), h.sentKeys.map(KeyEvent::getKeyCode))
+        inBothModes {
+            expand()
+            h.sentKeys.clear()
+            h.tap(h.described(s(R.string.undo)))
+            val said = h.noticeTexts()
+            assertTrue("$said", s(R.string.cannot_undo_here) in said)
+            h.tap(h.described(s(R.string.redo)))
+            assertEquals(emptyList<Int>(), h.sentKeys.map(KeyEvent::getKeyCode))
+        }
     }
 
     // a terminal's connection has no menu: the swipe would say 已复制 with nothing copied
@@ -100,28 +125,30 @@ class TerminalUatTest {
     @Test
     @Uat("TM-03")
     fun pasteTypesTheClipIn() {
-        termux()
-        val clip = "ls -la | grep \"a b\" && echo ~/x`y`"
-        h.copied(clip)
-        expand()
-        h.tap(h.described(s(R.string.text_editing)))
-        h.tap(button(h.service.getString(android.R.string.paste)))
-        h.waitFor("pasted") { h.field.text.toString() == clip }
+        inBothModes {
+            val clip = "ls -la | grep \"a b\" && echo ~/x`y`"
+            h.copied(clip)
+            expand()
+            h.tap(h.described(s(R.string.text_editing)))
+            h.tap(button(h.service.getString(android.R.string.paste)))
+            h.waitFor("pasted") { h.field.text.toString() == clip }
+        }
     }
 
     // a terminal runs each line it is sent: a pasted script would run as it went in
     @Test
     @Uat("TM-10")
     fun linesAreNotPastedIn() {
-        termux()
-        h.copied("cd /\nrm -rf x\n")
-        expand()
-        h.tap(h.described(s(R.string.text_editing)))
-        h.tap(button(h.service.getString(android.R.string.paste)))
-        h.idle()
-        val said = h.noticeTexts()
-        assertTrue("$said", s(R.string.paste_lines_in_terminal) in said)
-        assertEquals("", h.field.text.toString())
+        inBothModes {
+            h.copied("cd /\nrm -rf x\n")
+            expand()
+            h.tap(h.described(s(R.string.text_editing)))
+            h.tap(button(h.service.getString(android.R.string.paste)))
+            h.idle()
+            val said = h.noticeTexts()
+            assertTrue("$said", s(R.string.paste_lines_in_terminal) in said)
+            assertEquals("", h.field.text.toString())
+        }
     }
 
     @Test
@@ -156,8 +183,9 @@ class TerminalUatTest {
     @Test
     @Uat("TM-04")
     fun aTerminalIsKeptFromLearning() {
-        termux()
-        assertTrue(h.service.inSensitiveField)
+        inBothModes {
+            assertTrue(h.service.inSensitiveField)
+        }
         h.start()
         assertTrue(!h.service.inSensitiveField)
     }

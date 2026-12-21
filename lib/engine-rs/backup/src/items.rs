@@ -104,8 +104,8 @@ pub const AUX_CODE: &str = "engine/auxcode.txt";
 /// The fcitx modules' configs a backup carries, each its own item.
 pub const FCITX_CONFIGS: [&str; 2] = ["punctuation.conf", "chttrans.conf"];
 
-/// The replaced items and the path each has in a backup: what a writer's `owns` clears when the backup lacks it. Not the
-/// 辅助码 table: a backup without one is from before it was carried, so the phone keeps its own.
+/// The replaced items and the path each has in a backup: what a writer's `owns` clears when the backup lacks it. Not
+/// the 辅助码 table: a backup without one is from before it was carried, so the phone keeps its own.
 pub fn replaced() -> Vec<(ItemKind, String)> {
     let mut out: Vec<(ItemKind, String)> = [
         ItemKind::CustomPhrase,

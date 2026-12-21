@@ -8,7 +8,8 @@ mod rig;
 
 use rig::Rig;
 use youmo_engine::runtime::keyboard::{self as kb, G14_FIRST, INK, NINE_DIGITS, SYLLABLES};
-use youmo_host::key::{KeyStates, KeySyms};
+use youmo_host::input_context::Capability;
+use youmo_host::key::{InvokeAction, KeyStates, KeySyms};
 use youmo_host::quickphrase::QuickPhraseHooks;
 use youmo_host::temp_mode::{TempMode, temp_keys};
 
@@ -102,6 +103,24 @@ fn retype_clears_quick_input_and_leaves_it() {
     assert!(!r.quick_phrase.is_active(&r.ic));
     r.press(KeySyms::RETURN);
     assert!(r.commits().is_empty());
+}
+
+// the code row shows the keyword whether or not the field takes a preedit: a tap there is to type in the middle of it
+#[test]
+fn a_tap_in_quick_inputs_code_moves_its_cursor_in_any_field() {
+    for preedit in [false, true] {
+        let mut r = rig();
+        r.ic.capabilities = if preedit { Capability::PREEDIT } else { 0 };
+        r.press_with(temp_keys::GRAVE, KeyStates::SUPER);
+        r.type_text("gz");
+        assert!(r.invoke_action(InvokeAction::LeftClick, 1).accepted());
+        r.type_text("a");
+        assert!(r.quick_phrase.is_active(&r.ic), "{preedit}");
+        assert_eq!("gaz", if preedit { r.client_preedit() } else { r.preedit() }, "{preedit}");
+        // any other action still leaves it
+        r.invoke_action(InvokeAction::RightClick, 1);
+        assert!(!r.quick_phrase.is_active(&r.ic), "{preedit}");
+    }
 }
 
 #[test]

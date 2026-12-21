@@ -22,6 +22,7 @@ import org.fcitx.fcitx5.android.data.prefs.PinyinKeyboard
 import org.fcitx.fcitx5.android.data.prefs.ShuangpinKeyboard
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.rs.RustAuxCode
+import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.ModelLevel
 import org.fcitx.fcitx5.android.engine.runtime.TableSettings
@@ -48,7 +49,6 @@ import org.fcitx.fcitx5.android.ui.main.settings.placeholder
 import org.fcitx.fcitx5.android.data.layout.CustomKeyboards
 import org.fcitx.fcitx5.android.data.layout.CustomLayouts
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
-import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.input.keyboard.canvas.BuiltInLayouts
 import org.fcitx.fcitx5.android.utils.appContext
@@ -558,7 +558,7 @@ class InputMethodSettingsScreenTest {
                 .findPreference<ListPreference>(AppPrefs.ENGLISH_KEYBOARD)!!
             val said = appContext.getString(R.string.keyboard_custom_unusable, "我的", appContext.getString(R.string.pinyin_keyboard_full))
             assertTrue(real.entries.toList().toString(), real.entries.any { it.toString() == said })
-            assertEquals(ImKeyboard.FULL, ImKeyboards.effective(InputMethodCatalog.ENGLISH, ImKeyboard.CUSTOM, EngineState.shuangpinScheme, CustomKeyboards.choice("mine")))
+            assertEquals(ImKeyboard.FULL, RustImKeyboards.effective(InputMethodCatalog.ENGLISH, ImKeyboard.CUSTOM, EngineState.shuangpinScheme, CustomKeyboards.choice("mine")))
         } finally {
             keyboard.setImKeyboard(InputMethodCatalog.ENGLISH, ImKeyboard.FULL)
             keyboard.englishKeyboardLayout.setValue(keyboard.englishKeyboardLayout.defaultValue)

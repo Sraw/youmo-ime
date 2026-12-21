@@ -103,8 +103,6 @@ impl RsFunHints {
 
     /// As the model is let go (`close` frees this object).
     pub fn let_go(&self) {
-        if let Ok(mut h) = self.0.lock() {
-            h.close();
-        }
+        self.0.lock().unwrap_or_else(|poisoned| poisoned.into_inner()).close();
     }
 }

@@ -4,9 +4,11 @@
 //! The engines typed at through their doors over a few words compiled in memory, so each expected candidate is plain
 //! from the data beside it.
 
+mod disk;
 mod small;
 
-// the compilers' own source: their crate depends on this one, so it cannot be a dependency of its tests
+// the compilers' own source: their crate is a command alone, with no library to depend on; their unit tests run here
+// again, accepted: a library made for this alone is not worth it
 #[allow(dead_code)]
 #[path = "../../../dict/src/char_readings.rs"]
 mod char_readings;

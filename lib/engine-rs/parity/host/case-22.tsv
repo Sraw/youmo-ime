@@ -168,85 +168,35 @@ tick 1500
 e	key	46	4	46	0	-1
 = 0
 > cursor 3
-e	panel	@-1	@-1	@-1	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
 e	candidates	0	0	0	0
 > type e
-e	panel	e:0@1	Unicode: :0@-1	@-1	0	0
-e	candidates	2	0	0	0
-c		e	LATIN SMALL LETTER E	
-c		A	LATIN CAPITAL LETTER A	
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
 = 1
 > type gg
-e	panel	eg:0@2	Unicode: :0@-1	@-1	0	0
-e	candidates	5161	0	0	0
-c		࢐	ARABIC POUND MARK ABOVE	
-c		࢑	ARABIC PIASTRE MARK ABOVE	
-c		↑	UPWARDS ARROW	
-c		㱭	CJK UNIFIED IDEOGRAPH-3C6D	
-c		㲉	CJK UNIFIED IDEOGRAPH-3C89	
-c		䗚	CJK UNIFIED IDEOGRAPH-45DA	
-c		䳙	CJK UNIFIED IDEOGRAPH-4CD9	
-c		䴉	CJK UNIFIED IDEOGRAPH-4D09	
-c		刔	CJK UNIFIED IDEOGRAPH-5214	
-c		刲	CJK UNIFIED IDEOGRAPH-5232	
-c		刳	CJK UNIFIED IDEOGRAPH-5233	
-c		剔	CJK UNIFIED IDEOGRAPH-5254	
-c		剜	CJK UNIFIED IDEOGRAPH-525C	
-c		卵	CJK UNIFIED IDEOGRAPH-5375	
-c		圗	CJK UNIFIED IDEOGRAPH-5717	
-c		孚	CJK UNIFIED IDEOGRAPH-5B5A	
-e	panel	egg:0@3	Unicode: :0@-1	@-1	0	0
-e	candidates	24	0	0	0
-c		㱭	CJK UNIFIED IDEOGRAPH-3C6D	
-c		㲉	CJK UNIFIED IDEOGRAPH-3C89	
-c		䗚	CJK UNIFIED IDEOGRAPH-45DA	
-c		卵	CJK UNIFIED IDEOGRAPH-5375	
-c		孚	CJK UNIFIED IDEOGRAPH-5B5A	
-c		孵	CJK UNIFIED IDEOGRAPH-5B75	
-c		慂	CJK UNIFIED IDEOGRAPH-6142	
-c		樨	CJK UNIFIED IDEOGRAPH-6A28	
-c		毈	CJK UNIFIED IDEOGRAPH-6BC8	
-c		疍	CJK UNIFIED IDEOGRAPH-758D	
-c		膥	CJK UNIFIED IDEOGRAPH-81A5	
-c		茄	CJK UNIFIED IDEOGRAPH-8304	
-c		蟣	CJK UNIFIED IDEOGRAPH-866E	
-c		蚔	CJK UNIFIED IDEOGRAPH-8694	
-c		蚳	CJK UNIFIED IDEOGRAPH-86B3	
-c		蛋	CJK UNIFIED IDEOGRAPH-86CB	
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
 = 1
 > key 65364 0
-e	panel	egg:0@3	Unicode: :0@-1	@-1	0	0
-e	candidates	24	0	-1	0
-c		㱭	CJK UNIFIED IDEOGRAPH-3C6D	
-c		㲉	CJK UNIFIED IDEOGRAPH-3C89	
-c		䗚	CJK UNIFIED IDEOGRAPH-45DA	
-c		卵	CJK UNIFIED IDEOGRAPH-5375	
-c		孚	CJK UNIFIED IDEOGRAPH-5B5A	
-c		孵	CJK UNIFIED IDEOGRAPH-5B75	
-c		慂	CJK UNIFIED IDEOGRAPH-6142	
-c		樨	CJK UNIFIED IDEOGRAPH-6A28	
-c		毈	CJK UNIFIED IDEOGRAPH-6BC8	
-c		疍	CJK UNIFIED IDEOGRAPH-758D	
-c		膥	CJK UNIFIED IDEOGRAPH-81A5	
-c		茄	CJK UNIFIED IDEOGRAPH-8304	
-c		蟣	CJK UNIFIED IDEOGRAPH-866E	
-c		蚔	CJK UNIFIED IDEOGRAPH-8694	
-c		蚳	CJK UNIFIED IDEOGRAPH-86B3	
-c		蛋	CJK UNIFIED IDEOGRAPH-86CB	
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
 = 1
 > type es
-e	panel	egge:0@4	Unicode: :0@-1	@-1	0	0
-e	candidates	0	0	-1	0
-e	panel	egges:0@5	Unicode: :0@-1	@-1	0	0
-e	candidates	0	0	-1	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
 = 1
 > type z
-e	panel	eggesz:0@6	Unicode: :0@-1	@-1	0	0
-e	candidates	0	0	-1	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
 = 1
 > type a
-e	panel	eggesza:0@7	Unicode: :0@-1	@-1	0	0
-e	candidates	0	0	-1	0
+e	panel	sngav.hiwhgogovnnoodaaiawggion:0@3	Quick Phrase: :0@-1	@-1	1	0
+e	candidates	0	0	0	0
 = 1
 tick 10
 > key 65307 0
@@ -255,60 +205,34 @@ e	candidates	0	0	0	0
 = 1
 > focus 1
 > type aha
-e	panel	a:0@1	@-1	@-1	0	1
-e	candidates	20	0	0	0
-c		醜		
-c		萬		
-c		😀		
-c		😁		
-c		一		
-c		丅		
-c		下		
-c		丏		
-c		七		
-c		丐		
-c		丌		
-c		丈		
-c		三		
-c		上		
-c		不		
-c		丆		
-e	panel	a h:0@3	@-1	@-1	0	1
-e	candidates	23	0	0	0
-c		一義		
-c		丅義		
-c		丌義		
-c		醜義		
-c		丐義		
-c		醜		
-c		一		
-c		丅		
-c		下		
-c		七		
-c		丐		
-c		丌		
-c		萬		
-c		丈		
-c		丏		
-c		三		
-e	panel	a ha:0@4	@-1	@-1	0	1
-e	candidates	23	0	0	0
-c		一義		
-c		丅義		
-c		丌義		
-c		醜義		
-c		丐義		
-c		醜		
-c		一		
-c		丅		
-c		下		
-c		七		
-c		丐		
-c		丌		
-c		萬		
-c		丈		
-c		丏		
-c		三		
+e	panel	a:0@1	Unicode: :0@-1	@-1	0	0
+e	candidates	2	0	0	0
+c		a	LATIN SMALL LETTER A	
+c		=	EQUALS SIGN	
+e	panel	ah:0@2	Unicode: :0@-1	@-1	0	0
+e	candidates	109	0	0	0
+c		ࡄ	MANDAIC LETTER AH	
+c		ះ	KHMER SIGN REAHMUK	
+c		៏	KHMER SIGN AHSDA	
+c		ᢗ	MONGOLIAN LETTER ALI GALI AH	
+c		ᱽ	OL CHIKI AHAD	
+c		ⵋ	TIFINAGH LETTER AHAGGAR YAZH	
+c		ㆿ	BOPOMOFO LETTER AH	
+c		㔕	CJK UNIFIED IDEOGRAPH-3515	
+c		㥞	CJK UNIFIED IDEOGRAPH-395E	
+c		㪀	CJK UNIFIED IDEOGRAPH-3A80	
+c		䞭	CJK UNIFIED IDEOGRAPH-47AD	
+c		䟅	CJK UNIFIED IDEOGRAPH-47C5	
+c		䢐	CJK UNIFIED IDEOGRAPH-4890	
+c		劌	CJK UNIFIED IDEOGRAPH-528C	
+c		喲	CJK UNIFIED IDEOGRAPH-54DF	
+c		喤	CJK UNIFIED IDEOGRAPH-55A4	
+e	panel	aha:0@3	Unicode: :0@-1	@-1	0	0
+e	candidates	4	0	0	0
+c		ᱽ	OL CHIKI AHAD	
+c		ⵋ	TIFINAGH LETTER AHAGGAR YAZH	
+c		褠	CJK UNIFIED IDEOGRAPH-8920	
+c		꫱	MEETEI MAYEK AHANG KHUDAM	
 = 1
 > activate 3
 > type w
@@ -328,7 +252,6 @@ e	key	110	0	110	0	-1
 e	key	101	0	101	0	-1
 = 0
 > im keyboard-us
-e	commit	aha	-1
 > key 49 0
 e	key	49	0	49	0	-1
 = 0

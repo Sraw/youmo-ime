@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input.keyboard
 
-/** Half-typed input when a key does something other than typing (a symbol, quick phrase, unicode); fcitx is reset after either way. */
+/** Half-typed input when a key does something other than typing (a symbol, quick phrase, unicode), as `RustKeyRules.resolve` says; fcitx is reset after either way. */
 object PendingInputPolicy {
 
     enum class Resolution {
@@ -18,13 +18,5 @@ object PendingInputPolicy {
         CommitAsTyped,
 
         None,
-    }
-
-    /** Chinese takes the first candidate (no preedit: predictions, not taken); others keep the preedit. In an [address] field what is typed is meant (`xiaoming@`, not 小明@). */
-    fun resolve(languageCode: String, hasPreedit: Boolean, address: Boolean = false): Resolution = when {
-        !languageCode.startsWith("zh") -> Resolution.FinishComposing
-        hasPreedit && address -> Resolution.CommitAsTyped
-        hasPreedit -> Resolution.SelectFirstCandidate
-        else -> Resolution.None
     }
 }

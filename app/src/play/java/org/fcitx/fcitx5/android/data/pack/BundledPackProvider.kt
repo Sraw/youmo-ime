@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.data.pack
 
+import android.app.Application
 import android.content.BroadcastReceiver
 import android.content.ContentProvider
 import android.content.ContentValues
@@ -25,6 +26,8 @@ class BundledPackProvider : ContentProvider() {
 
     override fun onCreate(): Boolean {
         PlayTextPack.hook()
+        // at once: before Android 14 an activity launched with the process resumes ahead of the message below
+        PlayTextPack.watch(checkNotNull(context).applicationContext as Application)
         // a provider is made before Application.onCreate: the main thread's next message runs after it
         Handler(Looper.getMainLooper()).post(::begin)
         return true
@@ -32,8 +35,6 @@ class BundledPackProvider : ContentProvider() {
 
     private fun begin() {
         val app = FcitxApplication.getInstance()
-        // before any activity resumes: the one in front when the start is done is asked then
-        PlayTextPack.watch(app)
         val begun = AtomicBoolean(false)
         // registered before the check: an unlock between the two is not missed, and go() runs once
         val unlocked = object : BroadcastReceiver() {

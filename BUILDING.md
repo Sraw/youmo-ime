@@ -9,7 +9,7 @@
 ### 需要
 
 - Android SDK Platform 36 与 Build-Tools 36.1.0；
-- Android NDK 30.0.16248370 与 CMake 3.31.6（编手写识别和语音识别的原生库：onnxruntime 的 JNI、句子模型的矩阵核心、sherpa-onnx）。
+- Android NDK 30.0.16248370 与 CMake 3.31.6（编手写识别和语音识别的原生库：onnxruntime 的 JNI、读处理器信息和自检 SDOT 的 youmo-cpu、sherpa-onnx）。
 
 仓库没有子模块。
 
@@ -113,7 +113,7 @@ signKeyPwd=...
 ### Requirements
 
 - Android SDK Platform 36 and Build-Tools 36.1.0;
-- Android NDK 30.0.16248370 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, the CPU's clocks and SDOT self-test, sherpa-onnx).
+- Android NDK 30.0.16248370 and CMake 3.31.6 (for the handwriting and speech native libraries: onnxruntime's JNI, youmo-cpu for the CPU's facts and SDOT self-test, sherpa-onnx).
 
 The repository has no submodules.
 

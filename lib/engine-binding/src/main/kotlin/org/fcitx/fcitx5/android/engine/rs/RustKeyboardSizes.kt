@@ -64,7 +64,7 @@ class RustKeyboardSizes(private val sizes: KeyboardSizes) {
             15, requested.toDouble(), available.toDouble(), barsHeight.toDouble(), bottomPadding.toDouble(), handleHeight.toDouble(), rows, density.toDouble(),
         )?.get(0)?.toInt() ?: requested
 
-        /** [ImeRoom.available]. */
+        /** The keyboard's room under the [statusBar], above the navigation keys. */
         fun room(displayHeight: Int, statusBar: Int, imeNav: Int, flush: Boolean): Int =
             KeyPolicyDoor.figures(16, displayHeight.toDouble(), statusBar.toDouble(), imeNav.toDouble(), figure(flush))?.get(0)?.toInt() ?: (displayHeight - statusBar - imeNav)
     }

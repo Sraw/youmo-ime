@@ -125,15 +125,15 @@ impl Learner {
         if order.is_some() {
             self.old_order = order;
         }
-        if let Some(log) = &self.log {
-            self.upgraded(&mut locked(log));
+        if let Some(log) = self.log.clone() {
+            self.upgraded(&mut locked(&log));
         }
         first
     }
 
     // the record [log] of a 0.7.3 taken over, once and when the user's settings are known: whom to tell is written
     // first, as the moved firsts are what says it was done
-    fn upgraded(&self, log: &mut LearnLog) {
+    fn upgraded(&mut self, log: &mut LearnLog) {
         let Some(order) = &self.old_order else { return };
         if log.state().firsts_moved {
             return;
@@ -143,17 +143,24 @@ impl Learner {
             log.state().learned_under(&kinds::table(&u16s(name)))
         };
         let due: Vec<&str> = order.off.iter().filter(used).copied().collect();
+        let mut untold = None;
         if let Some(f) = self.files.as_ref().filter(|_| !due.is_empty()).map(|d| d.file(ORDER_NOTICE)) {
             let written = replace_file(&*f, &*f.beside(".new"), |t| platform::write(t, due.join("\n").as_bytes()));
             if let Err(e) = written {
                 (self.on_error)(e);
+                // told in this run, then
+                untold = Some(due.iter().map(|im| im.to_string()).collect());
             }
         }
         log.move_firsts(&order.firsts);
+        if untold.is_some() {
+            self.order_notice = untold;
+        }
     }
 
-    /// Whether the user of [im], a table as it learns or 笔画, is to be told that its candidates follow their picks: it was
-    /// used before the upgrade from 0.7.3 with 调频 off, and their habits are on. Till [told](Self::order_notice_told).
+    /// Whether the user of [im], a table as it learns or 笔画, is to be told that its candidates follow their picks: it
+    /// was used before the upgrade from 0.7.3 with 调频 off, and their habits are on. Till
+    /// [told](Self::order_notice_told).
     pub fn order_notice_due(&mut self, im: &str) -> bool {
         if !self.use_habits || self.old_order.is_none() {
             return false;

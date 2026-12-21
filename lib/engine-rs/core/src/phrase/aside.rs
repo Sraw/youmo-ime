@@ -161,7 +161,8 @@ impl AsideCandidates {
             );
             return Placed { candidates: with_emoji, aside: added.into_iter().map(|a| (a, String::new())).collect() };
         }
-        // no emoji for u… readings (slips); but u before a vowel may be a slip for y (uao): reading first, then characters
+        // no emoji for u… readings (slips); but u before a vowel may be a slip for y (uao): reading first, then
+        // characters
         let others: Vec<&T> = read.iter().filter(|c| !parts.iter().any(|p| p.0 == text(c))).collect();
         let at = if chaizi.map(|c| c.key()) == Some(Chaizi::KEY)
             && second.is_some_and(|s| s < 128 && VOWELS.contains(s as u8 as char))

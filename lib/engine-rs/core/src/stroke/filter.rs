@@ -86,7 +86,8 @@ enum Tier {
 /// first character starts so (its order in [strokes], the one `stroke.data` has, as 笔画 types it), in
 /// the source's order; an emoji or mark goes as the candidate before it went. The first [look_ahead] are looked
 /// through, asked a chunk at a time. The first kept stays first and the first [singles] lone characters come
-/// right after it. This is the filter's list; [`StrokeFilterSession`](super::StrokeFilterSession) is the session around it.
+/// right after it. This is the filter's list; [`StrokeFilterSession`](super::StrokeFilterSession) is the session around
+/// it.
 ///
 /// 展开候选's bar filters by more, all of it at once: tones (the nth the nth character's, by its reading now; a lone
 /// character by every tone of its syllable, a neutral one by any), lone characters only, and strokes 逐字
@@ -231,7 +232,8 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         true
     }
 
-    /// The aux code's hint for [text]: its first character's codes, from 形 on (before a letter too); empty where it has none.
+    /// The aux code's hint for [text]: its first character's codes, from 形 on (before a letter too); empty where it has
+    /// none.
     pub fn aux_hint(&self, text: &[u16]) -> String {
         match (&self.aux, self.aux_on, text.is_empty()) {
             (Some(t), true, false) => t.hint(code_point_at(text, 0) as u32, self.aux_keys),

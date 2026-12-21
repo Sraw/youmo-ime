@@ -1,7 +1,7 @@
 //! `youmo-backup dump <backup>`: what is in a backup, one sorted line each, to compare two platforms' by. Reads the
 //! entries itself: nothing of a restore's code stands between.
-//! `youmo-backup again <android|ios|ohos> <backup> <dir> <out>`: the backup restored on that platform's phone, empty, in
-//! the new directory `dir`, and written again to `out`: the Rust turn among the bindings' own.
+//! `youmo-backup again <android|ios|ohos> <backup> <dir> <out>`: the backup restored on that platform's phone, empty,
+//! in the new directory `dir`, and written again to `out`: the Rust turn among the bindings' own.
 
 use serde_json::{Value, json};
 use std::collections::BTreeMap;
@@ -96,6 +96,7 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             LearnRecord::NoPredictRow { prev, text: t } => {
                 row("no-predict", format!("{} {}", text(&prev), text(&t)), String::new(), 1)
             }
+            LearnRecord::BuriedRow { text: t } => row("deleted", text(&t), String::new(), 1),
             LearnRecord::MineRow { text: t, value } => row("mine", text(&t), text(&value.reading), value.how),
             LearnRecord::FirstRow { code, prev, value } => {
                 let prev = if prev == ANY_PREV { "*".to_string() } else { text(&prev) };
@@ -110,7 +111,6 @@ fn learned(bytes: &[u8]) -> Res<Vec<String>> {
             | LearnRecord::PendingRow { .. }
             | LearnRecord::BarRow { .. }
             | LearnRecord::FirstsMovedRow
-            | LearnRecord::BuriedRow { .. }
             | LearnRecord::Unknown { .. } => {}
             // the log's, in no snapshot
             LearnRecord::Commit(_)

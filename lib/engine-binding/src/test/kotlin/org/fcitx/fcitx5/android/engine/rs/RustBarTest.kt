@@ -21,6 +21,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -190,7 +191,6 @@ class RustBarTest {
         val button = HideSwipe.Button(random.nextInt(50, 150), random.nextInt(50, 150), random.nextFloat() * 90, random.nextFloat() * 90)
         val rust = RustBarRules.hideSwipe(e, button, offers, rtl)
         t += rust.does
-        // atan2 is each platform's: its last bit may differ
         t += floatArrayOf(rust.turn ?: -999f)
         t += RustBarRules.hides(e)
     }
@@ -205,6 +205,19 @@ class RustBarTest {
         val (sensitive, notText) = (random.nextInt(9) == 0) to (random.nextInt(9) == 0)
         val chars = if (random.nextInt(4) == 0) sum.length else 64
         t += RustBarRules.calculation(sensitive, notText, chars, { sum }) { "" }
+    }
+
+    // what follows the cursor crosses, read only where a sum ends at it
+    @Test
+    fun aSumWithoutItsEqualsAndOneTheCursorIsInside() {
+        fun sum(before: String, after: String?): Calculation.Worked? = RustBarRules.calculation(sensitive = false, notText = false, 64, { before }) { after }
+        assertEquals(Calculation.Worked("6", "3+3", "=6"), sum("价格 3+3", ""))
+        assertEquals(Calculation.Worked("6", "3+3", "=6"), sum("价格 3+3", null))
+        assertEquals(Calculation.Worked("6", "3+3", "=6"), sum("3+3", "元5"))
+        assertNull(sum("3+3", "5"))
+        assertEquals(Calculation.Worked("6", "3+3=", "6"), sum("3+3=", "元"))
+        assertNull(sum("3+3=", "5"))
+        assertNull(RustBarRules.calculation(sensitive = false, notText = false, 64, { "3+" }) { error("read though no sum ends at the cursor") })
     }
 
     @Test

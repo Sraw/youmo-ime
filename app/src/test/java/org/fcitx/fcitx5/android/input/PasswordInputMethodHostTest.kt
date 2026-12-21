@@ -10,12 +10,15 @@ import android.os.SystemClock
 import android.text.InputType
 import android.view.KeyEvent
 import android.view.View
+import android.view.inputmethod.InputBinding
+import android.view.inputmethod.InputMethod
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.InputMethodNames
 import org.fcitx.fcitx5.android.core.KotlinHost
+import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
@@ -23,6 +26,7 @@ import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -198,6 +202,81 @@ class PasswordInputMethodHostTest {
         assertEquals("", h.field.text.toString())
     }
 
+    private fun switchTo(im: String) {
+        h.service.postFcitxJob { activateIme(im) }
+        on(im)
+        host.synced()
+    }
+
+    private fun shownOrHidden(type: Int) {
+        h.restart(type)
+        host.synced()
+    }
+
+    @Test
+    @Uat("PR-111")
+    fun shownAndHiddenByItsAppItKeepsItForThatFieldAlone() {
+        enable(pinyin, shuangpin, english)
+        val before = previous
+        password(fieldId = android.R.id.edit)
+        switchTo(shuangpin)
+        shownOrHidden(SHOWN)
+        assertEquals("shown", shuangpin, im)
+        assertTrue("nothing learned", h.service.inSensitiveField)
+        shownOrHidden(PASSWORD)
+        assertEquals("hidden again", shuangpin, im)
+        shownOrHidden(SHOWN)
+        // switched while shown: the field's alone still
+        switchTo(english)
+        shownOrHidden(PASSWORD)
+        assertEquals(english, im)
+        switchTo(shuangpin)
+        shownOrHidden(SHOWN)
+        password(fieldId = 8)
+        assertEquals("the next password", english, im)
+        ordinary()
+        assertEquals("other fields' untouched", pinyin, im)
+        assertEquals("🌐's way back too", before, previous)
+    }
+
+    // the new host knows of no choice: what the field is switched to from then on is every field's
+    @Test
+    @Uat("PR-111")
+    fun theHostRestartedAShownPasswordIsAsAnyOtherField() {
+        enable(pinyin, shuangpin, english)
+        (h.service.onCreateInputMethodInterface() as InputMethod).bindInput(InputBinding(null, null, 1, 0))
+        password(fieldId = android.R.id.edit)
+        switchTo(shuangpin)
+        shownOrHidden(SHOWN)
+        assertEquals(shuangpin, im)
+        val before = previous
+        HostDaemon.restartFcitx()
+        on(pinyin)
+        host.synced()
+        switchTo(shuangpin)
+        assertNotEquals(pinyin, before)
+        assertEquals("🌐's way back is told of it", pinyin, previous)
+    }
+
+    @Test
+    @Uat("PR-111")
+    fun aShownPasswordNothingWasChosenInIsOnWhatOtherFieldsAre() {
+        enable(pinyin, shuangpin, english)
+        password(fieldId = android.R.id.edit)
+        shownOrHidden(SHOWN)
+        assertEquals("on its English till shown", pinyin, im)
+        shownOrHidden(PASSWORD)
+        assertEquals(english, im)
+        // never hidden: what is switched to in it is every field's
+        password(fieldId = 8, type = SHOWN)
+        assertEquals(pinyin, im)
+        switchTo(shuangpin)
+        shownOrHidden(PASSWORD)
+        assertEquals(english, im)
+        ordinary()
+        assertEquals(shuangpin, im)
+    }
+
     @Test
     @Uat("PR-106")
     fun withoutEnglishEnabledItIsSwitchedBackToAllTheSame() {
@@ -274,5 +353,6 @@ class PasswordInputMethodHostTest {
 
     private companion object {
         const val PASSWORD = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        const val SHOWN = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_VISIBLE_PASSWORD
     }
 }

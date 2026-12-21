@@ -131,7 +131,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                     }),
             )
         }
-        _ => o.flag(ToolbarConfig::parse(&i.text()).shows(Button::ALL[i.number() as usize])),
+        59 => o.flag(ToolbarConfig::parse(&i.text()).shows(Button::ALL[i.number() as usize])),
+        _ => unreachable!("RustBarRules' op {op}"),
     }
 }
 
@@ -154,11 +155,12 @@ pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
         536 => o.all(zones::hint_colors(i.number() as u32, i.number() as u32, i.number() as u32), |o, c| {
             o.number(c as i32)
         }),
-        _ => o
+        537 => o
             .text(&zones::DRAW_SHARE.to_string())
             .number(zones::FADE_IN_MS as i32)
             .number(zones::STAY_MS as i32)
             .number(zones::FADE_OUT_MS as i32),
+        _ => unreachable!("RustExpandedZones' op {op}"),
     }
 }
 

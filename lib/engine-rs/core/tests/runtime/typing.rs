@@ -427,19 +427,32 @@ fn a_character_found_by_its_strokes_is_read_after_the_text_before_it() {
 }
 
 // listed, it has no count to say it is the user's
+// @Uat("PY-37")
 #[test]
-fn a_coarse_word_the_user_adds_comes_on_the_first_page() {
-    let data =
-        Pinyin::new().word("小穴", -1.0, "xiao xue").word("小学", -3.0, "xiao xue").word("小雪", -3.5, "xiao xue");
-    let mut w = World::of(data);
-    w.settings =
-        EngineSettings { page_size: 2, model_level: ModelLevel::Low, typos: false, ..EngineSettings::default() };
-    w.run(|e| {
-        assert!(!listed(&e.keys(PINYIN, "xiaoxue")).contains(&"小穴".to_string()));
-        assert!(e.add_word("小穴", "xiao xue"));
-        e.reset(PINYIN);
-        assert!(listed(&e.keys(PINYIN, "xiaoxue")).contains(&"小穴".to_string()));
+fn a_coarse_word_the_user_adds_comes_on_the_first_page_and_in_predictions() {
+    // 性药 is coarse alone
+    let rows = [("小穴", "xiao xue", ["小学", "小雪"]), ("性药", "xing yao", ["杏药", "醒药"])];
+    let got = rows.map(|(word, reading, others)| {
+        let data = Pinyin::new().word(word, -1.0, reading).word(others[0], -3.0, reading);
+        let data = data.word(others[1], -3.5, reading).word("好", -2.0, "hao").after("好", word, -0.1);
+        let mut w = World::of(data.after("好", others[0], -0.5));
+        w.settings =
+            EngineSettings { page_size: 2, model_level: ModelLevel::Low, typos: false, ..EngineSettings::default() };
+        w.run(|e| {
+            let has = |shown: Vec<String>| shown.contains(&word.to_string());
+            let shown = |e: &mut Engines<'_>| {
+                e.reset(PINYIN);
+                let first_page = has(listed(&e.keys(PINYIN, &reading.replace(' ', ""))));
+                e.afresh(PINYIN, "hao");
+                e.pick(PINYIN, "好");
+                (first_page, has(e.listed(PINYIN)))
+            };
+            let before = shown(e);
+            assert!(e.add_word(word, reading));
+            (word, before, shown(e))
+        })
     });
+    assert_eq!(got, rows.map(|(word, ..)| (word, (false, false), (true, true))));
 }
 
 // the first held past the page leaves its place to the dictionary's next, not to an import

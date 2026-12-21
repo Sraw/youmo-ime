@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin table session's every snapshot and answer over scripts of a typist on the made-up tables of
-//! `parity/table/` (`parity/table-session/` with the decoder's fixture
-//! as the word model and pinyin), held to the Rust session's byte for byte.
+//! The table session's every snapshot and answer over scripts of a typist on the made-up tables of `parity/table/`, the
+//! decoder's fixture as the word model and pinyin, held to the golden files (`parity/table-session/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -40,22 +39,22 @@ fn check(kind: &str) {
 }
 
 #[test]
-fn types_as_kotlin_in_wubi() {
+fn types_as_recorded_in_wubi() {
     check("wubi");
 }
 
 #[test]
-fn types_as_kotlin_in_cangjie() {
+fn types_as_recorded_in_cangjie() {
     check("cangjie");
 }
 
 #[test]
-fn types_as_kotlin_in_erbi() {
+fn types_as_recorded_in_erbi() {
     check("erbi");
 }
 
 #[test]
-fn types_as_kotlin_in_ziranma() {
+fn types_as_recorded_in_ziranma() {
     check("zrm");
 }
 
@@ -87,7 +86,8 @@ fn a_symbol_named_follows_its_word_and_after_a_word_put_in_alone_leads_the_predi
     // kx: after the first two, before the emoji
     assert_eq!(off_lists[1], "亖\t亨\t😀\t亞\t九也");
     assert_eq!(on_lists[1], "亖\t亨\t+\t＋\t😀");
-    // kxrf puts 亖 in by itself: its symbols lead what follows, and a tap puts the symbol in its place as an emoji's does
+    // kxrf puts 亖 in by itself: its symbols lead what follows, and a tap puts the symbol in its place as an emoji's
+    // does
     assert_eq!(off_lists[3], "😀");
     assert_eq!(on_lists[3], "+\t＋\t😀");
     let commits = |out: &str| -> Vec<String> {

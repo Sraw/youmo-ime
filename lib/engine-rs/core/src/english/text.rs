@@ -144,36 +144,125 @@ impl Splitter {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use crate::table::session_tests::agree;
 
     fn u(s: &str) -> Vec<u16> {
         s.encode_utf16().collect()
     }
 
-    fn all_runs(text: &str) -> Vec<(Vec<String>, bool)> {
+    // each run's words, ^ before one that starts a sentence
+    fn all_runs(text: &str) -> Vec<String> {
         let mut out = Vec::new();
-        runs(&u(text), |w, s| out.push((w.to_vec(), s)));
+        runs(&u(text), |w, s| out.push(format!("{}{}", if s { "^" } else { "" }, w.join(" "))));
         out
+    }
+
+    // contract: the rows of EnglishTextTest (lib/ime-dict-tool), whose copy of this split counts the model's data
+    #[test]
+    fn text_is_read_as_runs_of_words() {
+        let long = format!("a {} b", "x".repeat(MAX_WORD + 1));
+        let rows: [(&str, &str, &[&str]); 11] = [
+            (
+                "sentences are runs that start one",
+                "Hello there. How are you?\nFine",
+                &["^Hello there", "^How are you", "^Fine"],
+            ),
+            (
+                "any Unicode space separates words, U+2028 and U+2029 break lines as \\n does",
+                "Hi\u{A0}there.\u{2003}Fine\u{2028}Ok\u{2029}Yes",
+                &["^Hi there", "^Fine", "^Ok", "^Yes"],
+            ),
+            ("a vertical tab and a form feed break lines too", "Hi\u{B}Yes\u{C}Ok", &["^Hi", "^Yes", "^Ok"]),
+            (
+                "commas, quotes and dashes keep a run going",
+                "Well, I said \"yes\" - and (no)",
+                &["^Well I said yes and no"],
+            ),
+            (
+                "an apostrophe between letters, curly or not, is the word's; quotes round a word are not",
+                "I don’t know 'it's' John's",
+                &["^I don't know it's John's"],
+            ),
+            (
+                "a number, a symbol or a letter past ASCII breaks the run, starting no sentence",
+                "I have 3 cats and & dogs café is here",
+                &["^I have", "cats and", "dogs", "is here"],
+            ),
+            (
+                "an abbreviation or an initial ends no sentence",
+                "Mr. Smith met J. Doe. Then",
+                &["^Mr Smith met J Doe", "^Then"],
+            ),
+            (
+                "no, etc. and I end one",
+                "I said no. Then so do I. Pens etc. Last",
+                &["^I said no", "^Then so do I", "^Pens etc", "^Last"],
+            ),
+            ("the No. of a number too: what follows the number starts none", "No. 5 is here", &["^No", "is here"]),
+            ("a full stop inside a word spoils it", "see example.com for more", &["^see", "for more"]),
+            ("a word too long is none", &long, &["^a", "b"]),
+        ];
+        agree(
+            rows.map(|(why, text, expected)| (why, all_runs(text), expected.iter().map(|r| r.to_string()).collect())),
+        );
     }
 
     #[test]
     fn context_is_the_last_two_words_with_the_sentence_start() {
-        assert_eq!(context(&u(""), true), vec![START]);
-        assert!(context(&u(""), false).is_empty());
-        assert_eq!(context(&u("Hello "), true), vec![START, "Hello"]);
-        assert_eq!(context(&u("I fed the "), true), vec!["fed", "the"]);
-        assert!(context(&u("I fed th"), true).is_empty());
-        assert_eq!(context(&u("Done. "), true), vec![START]);
-        assert_eq!(context(&u("Mr. Smith "), true), vec!["Mr", "Smith"]);
-        assert_eq!(context(&u("it’s ok "), true), vec!["it's", "ok"]);
-        assert!(context(&u("call 911 "), true).is_empty());
+        let rows: [(&str, &str, bool, &[&str]); 23] = [
+            ("an empty field starts a sentence", "", true, &[START]),
+            ("nothing read, but not known to be the field's start", "", false, &[]),
+            ("the field's first word starts one", "Hello ", true, &[START, "Hello"]),
+            ("cut off before it, a word may be inside one", "Hello ", false, &["Hello"]),
+            ("a full stop ends a sentence wherever the text was cut", "hello. ", false, &[START]),
+            ("two words are enough, the sentence's start further back", "Hi. How are you ", true, &["are", "you"]),
+            ("the last two, not the first", "I fed the ", true, &["fed", "the"]),
+            ("a word being typed has no context read before it", "I fed th", true, &[]),
+            ("nor has the field's first word being typed", "Hello", true, &[]),
+            ("after a full stop and a space a sentence starts", "Done. ", true, &[START]),
+            ("a no-break space after the full stop is a space", "Hi.\u{A0}", true, &[START]),
+            ("I is no initial: its full stop ends the sentence", "So do I. ", true, &[START]),
+            ("an abbreviation's full stop does not", "Mr. Smith ", true, &["Mr", "Smith"]),
+            ("the curly apostrophe is read as the straight one", "it’s ok ", true, &["it's", "ok"]),
+            ("a number is no word and hides those before it", "call 911 ", true, &[]),
+            ("only what follows the number counts, a comma ending nothing", "I have 3 you, ", true, &["you"]),
+            ("right after a number there is none", "I have 3 ", true, &[]),
+            ("an initial at the end goes on", "J. ", false, &["J"]),
+            ("with a no-break space after it too", "J.\u{A0}", false, &["J"]),
+            ("an abbreviation at the end goes on", "Mr. ", false, &["Mr"]),
+            ("a word being typed right after a sentence", "Hi. Hello", false, &[]),
+            ("several spaces are one", "c   ", false, &["c"]),
+            ("a no-break space ends a word", "c\u{A0}", false, &["c"]),
+        ];
+        agree(rows.map(|(why, before, start, expected)| {
+            (why, context(&u(before), start), expected.iter().map(|w| w.to_string()).collect())
+        }));
+        let ends = [
+            ("a full stop with no space yet", "Hi."),
+            ("an ellipsis", "Wait… "),
+            ("a question mark", "Why? "),
+            ("a line break", "Hi\n"),
+            ("a Windows line break among spaces", "Hi \r\n "),
+            ("a full stop and an em space", "Hi.\u{2003}"),
+            ("U+2028, a line separator", "Hi\u{2028}"),
+            ("U+2029, a paragraph separator", "Hi\u{2029} "),
+            ("U+0085, a next line", "Hi\u{85}"),
+            ("a vertical tab", "Hi\u{B}"),
+            ("a form feed", "Hi\u{C}"),
+        ];
+        agree(ends.map(|(why, before)| (why, context(&u(before), false), vec![START.to_string()])));
+    }
+
+    // only the end is looked at: where it is cut, no sentence is known to start
+    #[test]
+    fn a_long_text_is_read_from_its_end() {
+        assert_eq!(context(&u(&"word ".repeat(CONTEXT_CHARS)), true), ["word", "word"]);
+        let cut = format!("{}x 3 word ", "word ".repeat(CONTEXT_CHARS / 5 - 1));
+        assert_eq!(context(&u(&cut), true), ["word"]);
     }
 
     #[test]
-    fn runs_break_at_numbers_and_sentences() {
-        let r = all_runs("Hi there. It is 5 pm now");
-        assert_eq!(r[0], (vec!["Hi".to_string(), "there".to_string()], true));
-        assert_eq!(r[1], (vec!["It".to_string(), "is".to_string()], true));
-        assert_eq!(r[2], (vec!["pm".to_string(), "now".to_string()], false));
-        assert!(is_word(&u("don't")) && !is_word(&u("'s")) && !is_word(&u(&"a".repeat(25))));
+    fn a_word_is_letters_with_an_apostrophe_or_hyphen_among_them() {
+        assert!(is_word(&u("don't")) && !is_word(&u("'s")) && !is_word(&u(&"a".repeat(MAX_WORD + 1))));
     }
 }

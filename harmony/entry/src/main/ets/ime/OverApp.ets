@@ -6,6 +6,7 @@ import {
 import { KeyFeedback } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
+import { nearestEdge } from './CodeEdges';
 import { cellSaid } from './KeyRules';
 import { labelAlone, noticeRegion, stripRegion } from './NoticePlace';
 import { PANEL_ROOM, PanelRoom } from './PanelRoom';
@@ -67,6 +68,8 @@ export struct OverApp {
   private downX: number = 0;
   private holdTimer: number = -1;
   private codeWidth: number = 0;
+  // lineHigh's, for the font's scale and the density it was measured at: asked for several times a build
+  private lineOf: number[] = [0, 0, 0];
   private readonly syllableScroller: Scroller = new Scroller();
   private readonly grownSize: number[] = codeRowEnlargedSize();
 
@@ -92,7 +95,7 @@ export struct OverApp {
   // vp: the embedded row's, else the strip's, as tall all through a word where syllables may stand in it; the font's,
   // grown or not
   private rowHeight(): number {
-    const strip = this.shown.preedit.length > 0 ? syllableStripDp(this.shown.letters) : 0;
+    const strip = this.shown.preedit.length > 0 ? syllablesHigh(this.shown.letters) : 0;
     const normal = this.room.code > 0 ? this.room.code / this.room.density : Math.max(STRIP, strip);
     return this.grown ? Math.max(normal, this.grownSize[0]) : normal;
   }
@@ -102,9 +105,14 @@ export struct OverApp {
     return this.grown ? normal * this.grownSize[1] : normal;
   }
 
+  // English's word is the field's: there is no cursor of its own to move
+  private editable(): boolean {
+    return this.shown.preedit.length > 0 && this.shown.status.length === 0 && !Typing.wordInField();
+  }
+
   // the code point under x (vp in the row), by the nearest character edge of what the row shows
   private codeAt(x: number): number | undefined {
-    if (this.shown.preedit.length === 0 || this.shown.status.length > 0) {
+    if (!this.editable()) {
       return undefined;
     }
     const text = this.code();
@@ -112,18 +120,9 @@ export struct OverApp {
     const width = (t: string): number =>
       this.getUIContext().px2vp(measure.measureText({ textContent: t, fontSize: `${this.fontSize()}vp` }));
     // past the row's width the start is cut off
-    const x0 = x - CODE_PADDING + Math.max(0, width(text) - (this.codeWidth - 2 * CODE_PADDING));
-    let best = 0;
-    let gap = Number.MAX_VALUE;
-    let i = 0;
-    for (const c of text + '\u0000') {
-      const d = Math.abs(width(text.substring(0, i)) - x0);
-      if (d < gap) {
-        best = i;
-        gap = d;
-      }
-      i += c.length;
-    }
+    const all = width(text);
+    const x0 = x - CODE_PADDING + Math.max(0, all - (this.codeWidth - 2 * CODE_PADDING));
+    const best = nearestEdge(text, x0, (start: string): number => start.length === text.length ? all : width(start));
     const aux = this.shown.aux.length;
     return codeTapAt(best, this.shown.codeCursor < 0 ? -1 : aux + this.shown.codeCursor, aux, this.shown.preedit);
   }
@@ -135,11 +134,16 @@ export struct OverApp {
     }
     this.touched = true;
     this.grown = true;
+    const was = this.shown.code;
     Typing.codeCursorTo(at);
+    if (this.shown.code === was) {
+      // no change for the monitor: the touch is not left for the next key's
+      this.codeChanged();
+    }
   }
 
   private hold(x: number): void {
-    if (this.codeAt(x) === undefined) {
+    if (!this.editable()) {
       return;
     }
     this.holding = true;
@@ -303,9 +307,13 @@ export struct OverApp {
   // px of a line of the notice's words, as the system's font draws them up to MOST_SCALE
   private lineHigh(): number {
     const ui = this.getUIContext();
-    const scale = ui.fp2px(NOTICE_FONT) / ui.vp2px(NOTICE_FONT);
-    const high = ui.getMeasureUtils().measureTextSize({ textContent: '撤销 Ag', fontSize: NOTICE_FONT }).height as number;
-    return high * Math.min(1, MOST_SCALE / scale);
+    const fp = ui.fp2px(NOTICE_FONT);
+    const vp = ui.vp2px(NOTICE_FONT);
+    if (fp !== this.lineOf[0] || vp !== this.lineOf[1]) {
+      const high = ui.getMeasureUtils().measureTextSize({ textContent: '撤销 Ag', fontSize: NOTICE_FONT }).height as number;
+      this.lineOf = [fp, vp, high * Math.min(1, MOST_SCALE * vp / fp)];
+    }
+    return this.lineOf[2];
   }
 
   // the strip moved off the keyboard's top for a notice: a tab no longer
@@ -370,23 +378,24 @@ export struct OverApp {
     }
   }
 
+  // these two read [shown] themselves: a builder given the text as a value is not drawn again as it changes
   @Builder
-  words(text: string, id: string) {
-    Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontColor(css(this.colors['popupText'] ?? 0)).maxLines(this.noticeRoom().lines)
+  words() {
+    Text(this.shown.said).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontColor(css(this.colors['popupText'] ?? 0)).maxLines(this.noticeRoom().lines)
       .textOverflow({ overflow: TextOverflow.Ellipsis }).flexShrink(1)
-      .padding({ left: 16, right: 12, top: NOTICE_PAD, bottom: NOTICE_PAD }).id(id)
+      .padding({ left: 16, right: 12, top: NOTICE_PAD, bottom: NOTICE_PAD }).id('said')
   }
 
   @Builder
-  choice(text: string, id: string, tap: () => void, said: string = text) {
+  choice() {
     // as high as the notice, its words in the middle: the region takes the notice's touches over and under them too
     Row() {
-      Text(text).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
+      Text(this.shown.act).fontSize(NOTICE_FONT).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Medium).fontColor(css(this.colors['accentKey'] ?? 0))
         .maxLines(1).textAlign(TextAlign.Center)
     }
     .justifyContent(FlexAlign.Center).constraintSize({ minWidth: 48, minHeight: `${this.noticeRoom().least}px` })
     .padding({ left: 12, right: 16 }).flexShrink(0)
-    .accessibilityGroup(true).accessibilityText(said).onClick(tap).id(id)
+    .accessibilityGroup(true).accessibilityText(this.shown.act).onClick(() => Typing.undoAct()).id('undo-act')
   }
 
   @Builder
@@ -431,10 +440,10 @@ export struct OverApp {
       if (this.told()) {
         Row() {
           Row() {
-            this.words(this.shown.said, 'said')
+            this.words()
             if (this.shown.undoable) {
               this.line()
-              this.choice(this.shown.act, 'undo-act', () => Typing.undoAct())
+              this.choice()
             }
           }
           // a long notice wraps or ends in … within the screen, its button kept whole on it
@@ -496,9 +505,21 @@ export struct TitleRow {
   }
 }
 
+let highOf: string | undefined = undefined;
+let high: number = 0;
+
+// syllableStripDp, kept: asked for many times a key
+function syllablesHigh(letters: string): number {
+  if (letters !== highOf) {
+    high = syllableStripDp(letters);
+    highOf = letters;
+  }
+  return high;
+}
+
 /** What the first keys not taken may be read as, beside the code where this keyboard has them there. */
 export function codeSyllables(shown: Shown): string[] {
-  return shown.preedit.length > 0 && syllableStripDp(shown.letters) > 0 ? shown.syllables : [];
+  return shown.preedit.length > 0 && syllablesHigh(shown.letters) > 0 ? shown.syllables : [];
 }
 
 /** The code line over the bar as shown: the pack's status, English's aux, else the aux and the code with its cursor. */

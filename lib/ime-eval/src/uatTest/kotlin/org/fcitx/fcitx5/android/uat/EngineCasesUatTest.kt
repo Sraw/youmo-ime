@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.BackupResult
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
 import org.fcitx.fcitx5.android.engine.learn.control.MenuItem
-import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.pinyin.Near
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
@@ -634,7 +633,7 @@ class EngineCasesUatTest {
     }
 
     private companion object {
-        // a full code waits to be seen, and a pick moves it up
+        // a full code waits to be seen
         val WUBI_SHOWN = EngineSettings(tables = mapOf("Wubi" to TableSettings(autoSelect = false, orderByUse = true)))
 
         const val TYPING_DAYS = 31

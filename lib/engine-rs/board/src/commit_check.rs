@@ -231,3 +231,26 @@ impl CommitCheck {
         self.set_kept(Vec::new());
     }
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    use crate::fake::FakeEditor;
+
+    // @Uat("LC-36")
+    #[test]
+    fn no_more_than_the_last_units_are_kept_and_no_pair_is_cut() {
+        let units = |t: String| t.encode_utf16().collect::<Vec<u16>>();
+        let mut deaf = FakeEditor::new(&[], 0, false);
+        let mut check = CommitCheck::default();
+        check.set_on(true);
+        let typed = [units("😀".repeat(100)), units(format!("x{}", "😀".repeat(100)))];
+        for text in &typed {
+            let before = check.before(&mut deaf, text, 0, true);
+            check.committed(&mut deaf, text, before.as_deref(), -1, 0);
+            assert!(check.judge(&mut deaf));
+        }
+        let all = typed.concat();
+        assert_eq!(check.told().kept, all[all.len() - (CommitCheck::KEPT_MAX - 1)..]);
+    }
+}

@@ -384,7 +384,7 @@ unsafe extern "system" fn wake(env: *mut JNIEnv, this: jobject, handle: jlong, n
     unsafe { board(env, handle, REFUSED, woken) }
 }
 
-/// A held stroke dropped: its field ended.
+/// A held stroke or a tap waiting dropped: its field ended.
 ///
 /// # Safety
 /// As [board].
@@ -652,6 +652,6 @@ pub(crate) fn gestures_answer(op: i32, i: &mut In) -> Answer {
         523 => o.all(shortcut::grouped(two_finger::offered()), |o, (g, commands)| {
             o.text(g.key()).number(commands.len() as i32).all(commands, |o, c| o.text(c.key()))
         }),
-        _ => o,
+        _ => unreachable!("RustTwoFinger's op {op}"),
     }
 }

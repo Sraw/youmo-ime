@@ -37,6 +37,10 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
         // the defaults' order: each test's book is new
         XCTAssertEqual(first.label, "@qq.com")
+        if #available(iOS 26, *) {
+            let row = try XCTUnwrap(sequence(first: h.find("address-0") as? UIView, next: { $0?.superview }).lazy.compactMap { $0 as? UIScrollView }.first)
+            XCTAssertTrue(row.leftEdgeEffect.isHidden && row.rightEdgeEffect.isHidden, "a suffix blurred at the bar's end")
+        }
         step("addresses")
         app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'address-' AND label == '@gmail.com'")).firstMatch.tap()
         let typed = { self.fieldText() }
@@ -133,5 +137,23 @@ final class ExtrasHarnessTests: HarnessCase {
         pairsHold("()()", "a pair after it: the cursor was past the first")
         app.buttons["key-backspace"].tap()
         pairsHold("()", "the empty pair taken whole")
+    }
+
+    /// A field of digits and marks opens on the number board, the letters a key away; the next field on the letters.
+    // @Uat("KB-472")
+    func testNumbersAndPunctuation() throws {
+        try launch()
+        h.otherField { $0.keyboardType = .numbersAndPunctuation }
+        XCTAssertEqual(h.controller.keys.board, "Number")
+        app.buttons["key-5"].tap()
+        XCTAssertEqual(fieldText(), "5")
+        app.buttons["key-back"].tap()
+        XCTAssertEqual(h.controller.keys.board, "Text")
+        type("ni")
+        XCTAssertTrue(candidate("你").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-space"].tap()
+        XCTAssertTrue(fieldText().hasPrefix("5") && fieldText().count > 1, fieldText())
+        h.otherField { $0.keyboardType = .default }
+        XCTAssertEqual(h.controller.keys.board, "Text")
     }
 }

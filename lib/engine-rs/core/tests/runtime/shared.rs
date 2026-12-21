@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The user's words, one list for pinyin and the tables: where each is typed, whose it is, and what taking it off leaves.
+//! The user's words, one list for pinyin and the tables: where each is typed, whose it is, and what taking it off
+//! leaves.
 
 use crate::indexing::Later;
 use crate::small::*;
@@ -673,7 +674,7 @@ fn sessions_dropped_leave_nothing_typed_and_type_anew() {
 }
 
 #[test]
-fn a_word_added_by_hand_leads_its_keys_till_deleted_from_the_keyboard() {
+fn a_word_added_by_hand_comes_next_after_the_lexicons_first_till_deleted_from_the_keyboard() {
     let disk = Disk::new();
     let mut w = known_to_pinyin(&[]).on(disk.files());
     w.settings.model_level = ModelLevel::Low;
@@ -681,6 +682,7 @@ fn a_word_added_by_hand_leads_its_keys_till_deleted_from_the_keyboard() {
         assert!(e.add_word("拟好", "ni hao"));
         e.keys(PINYIN, "nihao");
         let at = e.at(PINYIN, "拟好");
+        assert_eq!(at, 1);
         done(e.act(PINYIN, CandidateAct::Delete, at, "拟好"));
         assert!(e.words(UserWordKind::Added).is_empty());
         let after = e.afresh(PINYIN, "nihao");

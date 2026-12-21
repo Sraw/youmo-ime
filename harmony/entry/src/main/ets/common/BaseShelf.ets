@@ -108,16 +108,22 @@ export class BaseShelf {
   }
 
   // compiled where the sources changed or the text pack did (an app update), as Android's page does when it opens;
-  // unasked, not what failed or ended the app twice before
-  owed(unasked: boolean): Promise<boolean> {
-    return inTurn(() => {
-      const dir = this.where();
-      return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
+  // unasked, not what failed or ended the app twice before. In one turn: asked twice at once, the second sees what the
+  // first came to and does not repeat it. [starts] as it compiles; whether it did
+  updateOwed(unasked: boolean, starts: () => void = () => {}): Promise<boolean> {
+    return inTurn(async () => {
+      if (!await this.compileOwed(unasked)) {
+        return false;
+      }
+      starts();
+      await this.compile();
+      return true;
     });
   }
 
-  update(): Promise<BaseMade> {
-    return inTurn(() => this.compile());
+  private compileOwed(unasked: boolean): Promise<boolean> {
+    const dir = this.where();
+    return this.pack<Promise<boolean>>((p: OpenPack) => baseOwed(dir, p.fd, p.offset, p.length, unasked));
   }
 
   private async compile(): Promise<BaseMade> {

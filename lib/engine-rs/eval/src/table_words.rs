@@ -14,14 +14,6 @@ use youmo_engine::text::{Text, code_point_count, lossy};
 
 const LOOKED: i32 = 60;
 
-#[derive(Clone, Copy)]
-struct Hand {
-    /// How many of the table's words are typed a character at a time.
-    spell: f64,
-    /// How often it stops after a character: nothing the engine hears now that nothing is offered.
-    pause: f64,
-}
-
 #[derive(Default)]
 struct Learned {
     chars: usize,
@@ -32,17 +24,16 @@ struct Learned {
     new: BTreeSet<Text>,
     /// Codes that put their one entry in by themselves till these words came.
     stopped: BTreeSet<Text>,
-    /// The same once each word was typed by its own code: a word on trial stops none before.
-    tried: BTreeSet<Text>,
 }
 
-fn typed(w: &World, order: &Order, k: &mut Keyboard, lines: &[String], hand: Hand, chars: usize, seed: i64) -> Learned {
+/// [lines] typed on [k], [spell] of the table's words a character at a time.
+fn typed(w: &World, order: &Order, k: &mut Keyboard, lines: &[String], spell: f64, chars: usize, seed: i64) -> Learned {
     const DAY: usize = 1000;
     let mut dice = Dice::new(seed);
     let mut out = Learned::default();
     'typing: for line in lines {
         k.context(true);
-        for unit in w.units(line, order, &mut dice, hand.spell) {
+        for unit in w.units(line, order, &mut dice, spell) {
             let text = match unit {
                 Unit::Word(word) => word,
                 Unit::Other(other) => {
@@ -71,19 +62,6 @@ fn typed(w: &World, order: &Order, k: &mut Keyboard, lines: &[String], hand: Han
     out.words = k.own_words();
     out.new = out.words.iter().filter(|w| !order.has(w)).cloned().collect();
     out.stopped = stopped(order, k, &out.words);
-    k.learning = true;
-    for word in &out.words {
-        let Some(code) = order.dictionary.encode(word) else { continue };
-        k.context(true);
-        if k.code(&code).is_empty() {
-            match k.at(word, LOOKED) {
-                Some(at) => drop(k.pick(at)),
-                None => k.drop_code(),
-            }
-        }
-    }
-    k.context(true);
-    out.tried = stopped(order, k, &out.words);
     out
 }
 
@@ -103,13 +81,13 @@ fn stopped(order: &Order, k: &mut Keyboard, words: &BTreeSet<Text>) -> BTreeSet<
 struct Job<'s> {
     table: Table,
     script: &'s Script,
-    hand: Hand,
+    /// How many of the table's words are typed a character at a time.
+    spell: f64,
 }
 
 /// `table-words <data dir> <text>...`.
 pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let tables = typist::tables(o, "wubi")?;
-    let pauses = o.list("pauses", "0.05,0.2", |p| (0.0..=1.0).contains(p))?;
     let spells = o.list("spell", "0,1", |p| (0.0..=1.0).contains(p))?;
     let own = o.list("own", "5000,50000", |n| *n > 0)?;
     let (chars, seed) = (o.count("chars", 20_000)?, o.count("seed", 1)? as i64);
@@ -121,11 +99,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
     let mut jobs = Vec::new();
     for &table in &tables {
         for script in &scripts {
-            for &spell in &spells {
-                for &pause in &pauses {
-                    jobs.push(Job { table, script, hand: Hand { spell, pause } });
-                }
-            }
+            jobs.extend(spells.iter().map(|&spell| Job { table, script, spell }));
         }
     }
     let threads = o.threads()?;
@@ -137,24 +111,23 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
                 orders.insert(j.table.name, Order::new(&files, j.table)?);
             }
             let mut k = keyboard(&world, j.table);
-            Ok(typed(&world, &orders[j.table.name], &mut k, &j.script.lines, j.hand, chars, seed))
+            Ok(typed(&world, &orders[j.table.name], &mut k, &j.script.lines, j.spell, chars, seed))
         };
         mine.into_iter().map(run).collect()
     })?;
 
-    let head = "table,text,a character at a time,stops,words,in the table,not words,of the new labelled,unlabelled,codes stopped,typed by their code once,the split's (A),A not words,A labelled,typed wrong";
+    let head = "table,text,a character at a time,words,in the table,not words,of the new labelled,unlabelled,codes stopped,the split's (A),A not words,A labelled,typed wrong";
     // the word model's own words are what the split learns; the rest came through the stage
     let split = World::new(&files)?;
     let mut rows = vec![head.split(',').map(String::from).collect::<Vec<_>>()];
-    let mut listed = vec!["table\ttext\tspell\tpause\tword\tlabel\tsplit".to_string()];
+    let mut listed = vec!["table\ttext\tspell\tword\tlabel\tsplit".to_string()];
     for (j, l) in jobs.iter().zip(&done) {
-        let Hand { spell, pause } = j.hand;
-        let share = |p: f64| format!("{}%", (p * 100.0).round());
-        let mut row = vec![j.table.name.into(), j.script.name.clone(), share(spell), share(pause)];
+        let spell = j.spell;
+        let mut row = vec![j.table.name.into(), j.script.name.clone(), format!("{}%", (spell * 100.0).round())];
         let sorted = Sorted::of(&l.new, &labels);
         let pieces = metrics::percent(sorted.pieces, sorted.labelled, 0);
         let counts = [l.words.len(), l.words.len() - l.new.len(), sorted.pieces].map(|n| n.to_string());
-        let rest = [sorted.unlabelled, l.stopped.len(), l.tried.len()].map(|n| n.to_string());
+        let rest = [sorted.unlabelled, l.stopped.len()].map(|n| n.to_string());
         let a: BTreeSet<Text> = l.new.iter().filter(|w| split.words(w).len() == 1).cloned().collect();
         let by_a = Sorted::of(&a, &labels);
         let a_cols = [a.len().to_string(), by_a.pieces.to_string(), by_a.labelled.to_string()];
@@ -162,7 +135,7 @@ pub fn command(operands: &[String], o: &Options) -> Result<i32> {
         listed.extend(l.words.iter().map(|w| {
             let label = labels.get(w).map_or("?".into(), char::to_string);
             let how = if split.words(w).len() == 1 { "A" } else { "B" };
-            format!("{}\t{}\t{spell}\t{pause}\t{}\t{label}\t{how}", j.table.name, j.script.name, lossy(w))
+            format!("{}\t{}\t{spell}\t{}\t{label}\t{how}", j.table.name, j.script.name, lossy(w))
         }));
         row.push(l.wrong.to_string());
         rows.push(row);

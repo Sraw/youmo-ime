@@ -15,8 +15,9 @@ use std::collections::HashSet;
 /// A restore's day offsets, a record type this build keeps unread (`BackupMerge.ORIGIN`).
 pub const ORIGIN: i8 = 73;
 
-/// 清掉最近: [log] without commits at or after [cut], their undos and the words tables remembered then; the
-/// snapshot, other user acts (a word deleted stays so) and unknown records stay. False if nothing to take out.
+/// 清掉最近: [log] without commits at or after [cut], their undos, the words tables remembered then and those typed a
+/// character at a time; the snapshot, other user acts (a word deleted stays so) and unknown records stay. False if
+/// nothing to take out.
 pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
     let spans = spans(log);
     let mut reader = Reader::new();
@@ -43,7 +44,10 @@ pub fn clear_since(log: &[u8], cut: i32, to: &mut Vec<u8>) -> bool {
         }
         // in the log after the commit it takes back, so that one is known by now
         let undone = matches!(r, Some(LearnRecord::Undo { undone_seq, .. }) if gone.contains(undone_seq));
-        keep[i] = seq.is_none() && !undone && !remembered(r, cut);
+        // one a commit ended goes with it whatever its own minute: with the commit's undo gone, a word backspaced would
+        // come back
+        let run = matches!(r, Some(LearnRecord::RunTyped { seq, minute, .. }) if *minute >= cut || gone.contains(seq));
+        keep[i] = seq.is_none() && !undone && !run && !remembered(r, cut);
     }
     if keep.iter().all(|&k| k) {
         return false;
@@ -72,7 +76,8 @@ fn never_corrected(c: &EnCommit) -> Vec<u8> {
 }
 
 /// [log] without the import [batch], taken back: its words, its undo, nothing else. False, nothing written, for none,
-/// and where the rest would not replay to the same: one still there, or a word of it that another batch has too.
+/// and where the rest would not replay to the same: one still there, a word of it that another batch has too, or one
+/// deleted before it was imported, buried again without it.
 pub fn without_import(log: &[u8], batch: i32, to: &mut Vec<u8>) -> bool {
     use LearnRecord::*;
     let mut reader = Reader::new();
@@ -196,4 +201,54 @@ fn spans(log: &[u8]) -> Vec<(usize, usize)> {
 // one that does not read is kept as it is; None for a kind's name
 fn decode(log: &[u8], (start, end): (usize, usize), reader: &mut Reader) -> Option<LearnRecord> {
     reader.decode(log[start + 4] as i8, &log[start + 5..end - 4])
+}
+
+#[cfg(test)]
+mod tests {
+    use super::{clear_since, without_import};
+    use crate::learn::log::replay;
+    use crate::learn::records::{FORMAT, encode};
+    use crate::learn::{Commit, LearnRecord};
+    use crate::text::{lossy, u16s};
+
+    // contract: no build writes the words it takes in so any more, older ones' records have them
+    // @Uat("PR-72")
+    #[test]
+    fn words_taken_in_during_the_minutes_cleared_stay() {
+        let words = |text: &str, minute, remembered| {
+            let row = LearnRecord::TableWordRow { im: u16s("wbx"), code: u16s("sbje"), text: u16s(text), since: 1 };
+            encode(&LearnRecord::Absorbed { minute, added: vec![row], removed: Vec::new(), remembered })
+        };
+        let log =
+            [FORMAT.header(), words("李明", 99, true), words("王明", 100, true), words("张明", 100, false)].concat();
+        let mut cleared = Vec::new();
+        assert!(clear_since(&log, 100, &mut cleared));
+        let left: Vec<String> = replay(&cleared).table_words.keys().map(|k| lossy(&k.2)).collect();
+        assert_eq!(left, ["李明", "张明"]);
+    }
+
+    #[test]
+    fn a_word_a_cleared_commit_ended_goes_with_it_though_stamped_before() {
+        let (rows, takes) = (Vec::new(), Vec::new());
+        let commit = Commit { seq: 7, minute: 100, day: 1, local_day: 1, flags: 0, rows, takes, continued: Vec::new() };
+        let typed = |text: &str, seq| LearnRecord::RunTyped { seq, minute: 99, day: 1, words: vec![u16s(text)] };
+        let log = [LearnRecord::Commit(commit), typed("甲子", 7), typed("乙丑", 0)].map(|r| encode(&r)).concat();
+        let mut cleared = Vec::new();
+        assert!(clear_since(&[FORMAT.header(), log].concat(), 100, &mut cleared));
+        assert_eq!(replay(&cleared).runs.keys().map(|t| lossy(t)).collect::<Vec<_>>(), ["乙丑"]);
+    }
+
+    #[test]
+    fn an_import_that_lifted_a_deletion_stays_in_the_log_till_it_is_folded() {
+        for (deleted, taken_out) in [("妮浩", false), ("尼好", true)] {
+            let log = [
+                LearnRecord::Forget { minute: 1, day: 1, text: u16s(deleted), older: false, buries: true },
+                LearnRecord::ImportBatch { id: 1, file: u16s("a"), local_day: 1, count: 1 },
+                LearnRecord::Imported { batch: 1, order: 0, text: u16s("妮浩"), reading: u16s("ni hao") },
+                LearnRecord::ImportUndo { batch: 1 },
+            ];
+            let log = [FORMAT.header(), log.map(|r| encode(&r)).concat()].concat();
+            assert_eq!(without_import(&log, 1, &mut Vec::new()), taken_out, "{deleted}");
+        }
+    }
 }

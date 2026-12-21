@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The 笔画 sessions driven by a script (ime-eval's `StrokeSessionDump` at the tag v0.7.3, whose doc gives the settings and
-//! questions it adds to `SessionDump`'s format): the Kotlin sessions' lines are held to these byte for byte.
+//! The 笔画 sessions driven by a script (ime-eval's `StrokeSessionDump` at the tag v0.7.3, whose doc gives the settings
+//! and questions it adds to `SessionDump`'s format): the golden file is held to these lines byte for byte.
 
 use super::filter::{LOOK_AHEAD, SINGLES};
 use super::lookup::{BLOCK_TABLE, KEY};
@@ -47,7 +47,7 @@ pub fn run<'d>(d: &'d StrokeSessionData<'d>, script: &str, out: &mut String) {
     }
 }
 
-const ON: [&str; 6] = ["offer", "prediction", "user", "block", "strokes", "lookupblock"];
+const ON: [&str; 5] = ["prediction", "user", "block", "strokes", "lookupblock"];
 
 /// `StrokeSessionDump.clock`.
 struct LearnAt(AtomicI64);

@@ -221,7 +221,8 @@ impl<'d, S: Session> InkOver<'d, S> {
     }
 
     /// What is typed put in before something else goes in: the [index]th candidate, then the first of what is left.
-    /// What was picked always goes in, with the rest as typed if none reads it; nothing picked and none listed: nothing.
+    /// What was picked always goes in, with the rest as typed if none reads it; nothing picked and none listed:
+    /// nothing.
     pub fn commit_first(&mut self, index: i32) -> Snapshot {
         if !self.typing() {
             return self.apply(&Action::Pick(index));

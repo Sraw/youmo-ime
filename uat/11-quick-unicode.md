@@ -106,9 +106,9 @@
 
 ### QU-17 [P2] 候选长按的卡片
 - **前提**：同 QU-10，另加一条 `zz`，三条按用的先后是 gh、addr、zz（依次长按「符」点 zz、addr、gh）。
-- **操作**：快速输入里长按自己的一条，依次试「复制」「上屏」「编辑」「删除」，删了再点「撤销」；长按一条自带的。再长按「符」，长按中间的 addr 点「删除」再点「撤销」，看栏，再到快速输入页看。最后在快速输入页再加几条，让什么都不打时栏上的条目够两页、右边那页至少两条；长按「符」，翻到右边那页，长按这一页上的一条点「删除」。再到快速输入页删几条，让右边那页只剩一条；长按「符」，翻到右边那页，长按那唯一的一条点「删除」。
-- **预期**：自己的有上屏、复制、编辑、删除，复制的是整段；删了同一菜单里出「已删除」「撤销」，候选栏马上少了这条，撤销后回来；自带的只有上屏、复制。addr 撤销后回到原来的位置：栏上仍是 gh、addr、zz，快速输入页也是这个顺序（不跑到末尾）。在右边那页（还剩别的条目）删了一条后栏仍停在那一页，不跳回第一页；删了右边那页唯一的一条后栏退到前一页（现在的最后一页），亮着这一页的最后一条。
-- **JVM**：`QuickPhraseKeyboardUatTest.aCandidatesCardCommitsCopiesEditsDeletesAndUndoes`；列表马上刷新 ，刷新后停在原来那页 ，末页删空退到前一页、亮它的最后一条 ；撤销放回原位并带回使用时间 `QuickPhraseManagerTest.aDeletionUndoneIsPutBackWhereItWasWithItsTimeOfUse`。
+- **操作**：快速输入里长按自己的一条，依次试「复制」「上屏」「编辑」「删除」，删了再点「撤销」；长按一条自带的。再长按「符」，长按中间的 addr 点「删除」再点「撤销」，看栏，再到快速输入页看。最后在快速输入页再加几条，让什么都不打时栏上的条目够两页、右边那页至少两条；长按「符」，翻到右边那页，长按这一页上的一条点「删除」。再到快速输入页删几条，让右边那页除「＋添加」外只剩一条；长按「符」，翻到右边那页，长按那唯一的一条点「删除」。最后加六条按键都是 k 的，长按「符」打 k，翻到右边那页（只有一条），长按它点「删除」。
+- **预期**：自己的有上屏、复制、编辑、删除，复制的是整段；删了同一菜单里出「已删除」「撤销」，候选栏马上少了这条，撤销后回来；自带的只有上屏、复制。addr 撤销后回到原来的位置：栏上仍是 gh、addr、zz，快速输入页也是这个顺序（不跑到末尾）。在右边那页（还剩别的条目）删了一条后栏仍停在那一页，不跳回第一页；什么都不打时删了右边那页唯一的一条，栏仍在那一页，只剩「＋添加」；打了 k 时删了右边那页唯一的一条，栏退到前一页（现在的最后一页），亮着这一页的最后一条。
+- **JVM**：`QuickPhraseKeyboardUatTest.aCandidatesCardCommitsCopiesEditsDeletesAndUndoes`；列表马上刷新 Rust `refreshed_after_a_reload_the_list_is_the_new_books`（停在哪一页、亮哪一条：Rust `refreshed_after_a_deletion_the_list_stays_on_its_page_or_its_new_last`）；撤销放回原位并带回使用时间 `QuickPhraseManagerTest.aDeletionUndoneIsPutBackWhereItWasWithItsTimeOfUse`。
 
 ### QU-18 [P2] 剪贴板「存为快速输入」
 - **前提**：同 QU-10；剪贴板里有一条普通文字、一条超过 5000 字的（在测试页「普通文本」框里粘贴或打出超过 5000 字的一段，全选后复制）、一条标为敏感的（放法同 PR-08 的前提）。
@@ -162,7 +162,7 @@
 - **前提**：0.5.x 存过 `#wz百度 www.baidu.com`、`#wz新浪 www.sina.com.cn`、`地址 北京市海淀区`（关键词开头就是中文），用过其中几条。
 - **操作**：装新版覆盖升级（或在新版里恢复 0.5.x 的备份，或导入 0.5.x 导出的 / 电脑上 fcitx5 的 `.mb`）；打开快速输入页；点「待补关键词」，点开「地址」那条补关键词 `dz`；导出。
 - **预期**：`#wz百度` 变成关键词 `#wz`、注释「百度」，`#wz新浪` 同理，一条不少；用过的先后不变。`地址` 那条还在：关键词空、注释「地址」，页面上方提示「有 1 条原来的关键词是中文……」，目录条里有「待补关键词 (1)」，行上写「（没有关键词）」；键盘上什么都不打时照样列出、点了上屏，按关键词找不到。补上 `dz` 后提示和「待补关键词」消失。导入时提示另说「其中 N 条没有英文关键词……」。文件在下一次改动时写成新格式（第一行 `#youmo-quickphrase-v2`），电脑上的 fcitx5 照样读得懂（关键词 `#wz｜百度`）。装回 0.5.x 改过一条再升级回来，注释不会多出 `｜`。
-- **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` ；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」 ；5000 字上限和重复 ；设备上的读法见 QU-25。
+- **JVM**：`QuickPhraseFilesTest.aFileOfBeforeHasItsKeysSplitFromTheFirstCharacterNotAsciiOnAndNoneLost`、`QuickPhraseManagerTest.filesOfBeforeAreReadConvertedAndWrittenAnewAtTheNextChange`、`QuickPhraseManagerTest.anImportOfBeforeOrAComputersIsConvertedIntoItsFoldersKeylessOnesCounted`、`QuickPhraseSettingsUatTest.aFileOfBeforeIsConvertedAndItsKeylessOnesAreListedToBeGivenAKey`、`UserDataManagerTest.quickInputOfABackupOfBeforeIsReadConvertedAndOneOfNowKeepsItsFolders`；装回 0.5.x 改过再升级回来不多出 `｜` 见 Rust `a_file_of_now_a_build_before_wrote_again_reads_as_it_was_meant_not_with_bars_piled_up`；0.5.x 的关键词就是一个 `｜` 的条目留着、注释是「｜」见 Rust `a_key_that_was_a_bar_alone_is_kept_as_its_note_and_one_with_neither_is_no_entry`；5000 字上限和重复见 Rust `version2_keeps_the_content_limit_and_each_entry_once`；设备上的读法见 QU-25。
 
 ### QU-28 [P2] 笔画键盘的 0 在快速输入和 Unicode 里打出 0
 - **前提**：B0-笔画（见 [10-tables.md](10-tables.md#笔画)）。
@@ -209,9 +209,17 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.quickInputOverThePadShowsTheLetters（数字键盘、符号面板、九键的数字键盘）。
 
 ### QU-34 [P1] 快速输入显示成列表：条目在几个目录里时按目录看
-- **前提**：B0；快速输入页打开「列表」；条目：`dz`（注释「家里地址」，没放目录）、`hy`（注释「会议」，目录「工作」）、`hh`（注释「哈哈」，目录「聊天」）。
-- **操作**：长按「符」，看列表上方；点「工作」，再点「会议」那一行；再长按「符」，看选中的是哪个；点「工作」后点「＋添加」，看打开的编辑框；把三条都挪进「工作」后再进一次。
-- **预期**：列表上方一排「全部」「未分类」「工作」「聊天」，选中的是「全部」，列出全部三条和「＋添加」；点「工作」只剩「会议」和「＋添加」；点「会议」上屏它的内容；再进来又是「全部」。在「工作」里点「＋添加」打开 App 的编辑框，目录已选「工作」（iPhone 上照旧提示去 App 里添加）。都在一个目录里时没有这一排。打关键词、候选栏的顺序不变。
-- **JVM**：`QuickPhraseKeyboardUatTest.aListOfEntriesInFoldersShowsOneFolderAtATime`（图 `folders`）；Rust `quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in`、`quick_inputs_list_in_one_folder_has_none_to_view_it_by`；设备上冒烟。
+- **前提**：B0；快速输入页打开「列表」；条目：`dz`（注释「家里地址」，没放目录）、`hy`（注释「会议」，目录「工作」）、`hh`（注释「哈哈」，目录「聊天」）、`kh`（注释「客户」，目录「工作」），照这个顺序加。
+- **操作**：长按「符」，看列表上方；点「工作」，看哪个是选中的样子，点回「全部」再看；点「工作」，再点「会议」那一行；再长按「符」，看选中的是哪个；点「工作」后点「＋添加」，看打开的编辑框，返回。长按「符」，点「工作」，不选条目，直接转成横屏再转回来；到快速输入页关掉「列表」，长按「符」，点栏上的「＋添加」，看编辑框，返回，再打开「列表」。把四条都挪进「工作」后再进一次。
+- **预期**：列表上方一排「全部」「未分类」「工作」「聊天」，选中的是「全部」，列出全部四条和「＋添加」；点「工作」后只有「工作」是选中的样子，「全部」不再是，点回「全部」反过来；「工作」里只有「会议」「客户」和「＋添加」（中间隔着的「哈哈」不在）；点「会议」上屏它的内容；再进来又是「全部」。在「工作」里点「＋添加」打开 App 的编辑框，目录已选「工作」（iPhone 上照旧提示去 App 里添加）；转过屏以后从栏上点的「＋添加」，编辑框没有选目录。都在一个目录里时没有这一排。打关键词、候选栏的顺序不变。
+- **JVM**：`QuickPhraseKeyboardUatTest.aListOfEntriesInFoldersShowsOneFolderAtATime`（图 `folders`）；Rust `quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in`、`quick_inputs_list_in_one_folder_has_none_to_view_it_by`；转屏后不记着目录 `QuickPhraseFolderTest.theViewReplacedUnderAFoldersListForgetsTheFolder`；设备上冒烟。
 - **iOS**：手工照做（`quick-tab-<序号>`，0 是「全部」）。
-- **鸿蒙**：手工照做（`quick-tab-<序号>`，0 是「全部」）。
+- **鸿蒙**：手工照做（`quick-tab-<序号>`，0 是「全部」），选中的样子每点一次都看：以前点了别的目录「全部」还画成选中。
+
+### QU-302 [P1] 快速输入里点编码行是移光标，不会退出
+- **前提**：B0，拼音全键盘，编码行在候选栏上方。
+- **操作**：长按「符」进快速输入，打 `gz`；点编码行上 g 和 z 中间，打 `a`。再长按编码行左右滑一下松手。安卓上在输入测试台 `behavior` 页的终端框（`terminal`）里再做一遍：以前的错只在终端框和 iPhone、鸿蒙上有，普通框里看不出来。
+- **预期**：点了以后还在快速输入，打 `a` 后编码行是 `gaz`，候选跟着变；长按滑动只移光标，字母都在，没有退出。
+- **iOS**：手工照做，普通框就行。
+- **鸿蒙**：手工照做，普通框就行。
+- **Rust**：`temp_mode_taps.rs` 的 `a_tap_in_quick_inputs_code_moves_its_cursor_in_any_field`、`host_tests.rs` 的 `a_tap_on_quick_inputs_code_row_moves_its_cursor`；设备上手工跑。

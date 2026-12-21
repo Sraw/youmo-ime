@@ -29,6 +29,7 @@ fn learning() -> Vec<u8> {
     let (im, code, prev) = (t("wubi98"), t("aaaa"), t("你"));
     state.apply(&LearnRecord::TableBlockRow { im, code, text: t("恭恭敬敬") });
     state.apply(&LearnRecord::NoPredictRow { prev, text: t("妈") });
+    state.apply(&LearnRecord::BuriedRow { text: t("哈哈哈") });
     let code = Code { kind: t("pinyin"), keys: t("shi") };
     let first = Words::new(vec![Word { text: t("事"), reading: t("shi") }]);
     let value = First { first: Some(first), set: vec![], last_day: 1, last_by: 1 };
@@ -97,6 +98,7 @@ fn a_backup_handed_round_the_platforms_holds_the_same() {
         "phrase\t明天见\t\t3",
         "table-blocked\t恭恭敬敬\twubi98:aaaa\t1",
         "no-predict\t你 妈\t\t1",
+        "deleted\t哈哈哈\t\t1",
         "first\t事\tpinyin:shi \t0",
         "mine\t幽默猴\tyou'mo'hou\t0",
         "added\t幽默\tyou'mo\t1",

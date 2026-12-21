@@ -250,8 +250,10 @@ abstract class BaseKeyboard(
         )
     }
 
-    fun restartInk() {
-        keyInk?.restart()
+    val ink: KeyInk? get() = keyInk
+
+    fun restartInk(sameField: Boolean) {
+        keyInk?.restart(sameField)
         keyWriting?.update()
     }
 

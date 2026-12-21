@@ -32,6 +32,7 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         backgroundColor = color("keyboard", .secondarySystemBackground)
         accessibilityIdentifier = "quick-list"
         list.backgroundColor = .clear
+        list.plainInKeyboard()
         list.dataSource = self
         list.delegate = self
         list.rowHeight = UITableView.automaticDimension
@@ -43,7 +44,7 @@ final class QuickListPanel: UIView, UITableViewDataSource, UITableViewDelegate {
         // the row as a whole is the tab bar; each tab says it is selected by isSelected
         tabs.accessibilityTraits = .tabBar
         tabs.translatesAutoresizingMaskIntoConstraints = false
-        tabRow.showsHorizontalScrollIndicator = false
+        tabRow.plainInKeyboard()
         tabRow.translatesAutoresizingMaskIntoConstraints = false
         tabRow.addSubview(tabs)
         let column = UIStackView(arrangedSubviews: [tabRow, list])

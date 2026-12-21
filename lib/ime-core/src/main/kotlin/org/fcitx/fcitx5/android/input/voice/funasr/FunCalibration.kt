@@ -13,12 +13,6 @@ object FunCalibration {
     data class State(val tickMs0: Double, val tickMsPerS: Double, val wholeMsPerS: Double, val samples: Int) {
         companion object {
             val NONE = State(0.0, 0.0, 0.0, 0)
-
-            /** Before anything is known: a flagship's guess, three times a Mac's with the encoder repacked and drafts checked. */
-            val GUESS = State(42.0, 66.0, 75.0, 0)
         }
     }
-
-    // a target this much over the line at least gave the clocks room to go down
-    const val ROOM = 0.05
 }

@@ -136,6 +136,12 @@ export struct ExpandedGrid {
   private drawing: boolean = false;
   // the last finger drew a line: the cell it lifts on picks nothing
   private lined: boolean = false;
+  // a menu opened under the finger: it draws nothing till it lifts, nor does the list take its drag
+  private menu: boolean = false;
+  private readonly heldCell = (index: number, text: string): void => {
+    this.menu = true;
+    this.held(index, text);
+  };
 
   private lineTouched(e: TouchEvent): void {
     const z = this.zones;
@@ -147,12 +153,16 @@ export struct ExpandedGrid {
     const x = t.x * d;
     const y = t.y * d;
     if (e.type === TouchType.Down) {
-      this.lined = false;
+      // a second finger ends the line, whose own finger still picks nothing as it lifts
+      if (e.touches.length === 1) {
+        this.lined = false;
+        this.menu = false;
+      }
       this.endLine();
       this.path = e.touches.length === 1 && expandedDraws(x, z.wide) ? [x, y] : [];
       return;
     }
-    if (this.path.length === 0) {
+    if (this.path.length === 0 || this.menu && e.type === TouchType.Move) {
       return;
     }
     if (e.type === TouchType.Move && e.touches.length === 1) {
@@ -162,17 +172,18 @@ export struct ExpandedGrid {
         this.lined = true;
       }
       if (this.drawing) {
+        // the way gone before it was a line first
         const points: number[][] = [];
-        for (let i = 0; i + 1 < this.path.length; i += 2) {
+        for (let i = this.trail.length * 2; i + 1 < this.path.length; i += 2) {
           points.push([this.path[i] / d, this.path[i + 1] / d]);
         }
-        this.trail = points;
+        this.trail = this.trail.concat(points);
       }
       return;
     }
     if (e.type === TouchType.Up && this.drawing) {
       const key = expandedDrawn(z.tones(), this.path);
-      if (key !== undefined && key !== null) {
+      if (key !== null) {
         z.drawn(key);
       }
     }
@@ -189,7 +200,7 @@ export struct ExpandedGrid {
   cell(p: Place) {
     CandidateCell({
       word: p.word, look: this.s.look!.plain, high: this.s.row?.height ?? 0, family: this.family(this.s.look!.plain.font),
-      held: this.held, picks: () => !this.lined
+      held: this.heldCell, picks: () => !this.lined
     })
     if (p.divided && this.s.look?.divider !== undefined) {
       Column()

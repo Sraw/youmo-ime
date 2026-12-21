@@ -34,4 +34,6 @@ mod kept;
 mod keys_shown;
 mod reads_along;
 mod touches;
+#[allow(dead_code)]
+#[path = "../pinyin_session/typist.rs"]
 mod typist;

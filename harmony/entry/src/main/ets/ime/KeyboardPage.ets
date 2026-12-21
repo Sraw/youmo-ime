@@ -31,7 +31,6 @@ import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './Keyb
 import { MorePanel, Toolbar, TOOLBAR, ToolbarState } from './Toolbar';
 import { isPanel } from './EmojiData';
 import { Choices, EmojiPanel, EmojiTabs } from './EmojiPanel';
-import { PackGate } from '../common/Packs';
 import { QuickListPanel } from './QuickListPanel';
 import { Shown, Typing } from './Typing';
 import { CANDIDATE_TEXT, CANDIDATES, CandidateBar } from './CandidateBar';
@@ -69,6 +68,12 @@ const SIDE = 'scene/expanded-side.xml';
 const FILTER_BAR = 'scene/expanded-bottom.xml';
 const TONE = 'action:tone-';
 const STROKE = 'action:stroke-';
+
+// the engine's filter by a tone's or a stroke's key of the bar; empty for another's
+function filterOf(send: string): string {
+  return send.startsWith(TONE) ? `tone:${send.substring(TONE.length)}` :
+    send.startsWith(STROKE) ? `stroke:${send.substring(STROKE.length)}` : '';
+}
 // Android's ScrollColumn.ITEM_TEXT_DP
 const SCROLL_TEXT = 16;
 // InputView's SIDE_BUTTON_DP: the swap button between the docked keys and their side
@@ -197,8 +202,7 @@ struct KeyboardPage {
       ink: () => this.colors[this.tonesShown() ? 'keyText' : 'accentKey'] ?? 0xFF808080,
       tones: () => this.tonesShown(),
       drawn: (key: string) => {
-        const filter = key.startsWith('tone-') ? `tone:${key.substring(5)}` : `stroke:${key.substring(7)}`;
-        this.acts.inTurn('engine', () => Typing.key(`filter:${filter}`, ''));
+        this.acts.inTurn('engine', () => Typing.key(`filter:${filterOf(`action:${key}`)}`, ''));
       }
     };
   }
@@ -367,8 +371,7 @@ struct KeyboardPage {
         // 单 drawn as the engine answers: a tap it does not take changes nothing
         const filter = send === 'action:filter-singles' ? `singles:${this.shown.singlesOnly ? 'off' : 'on'}` :
           send === 'action:filter-clear' ? 'clear' :
-            send.startsWith(TONE) ? `tone:${send.substring(TONE.length)}` :
-              send.startsWith(STROKE) ? `stroke:${send.substring(STROKE.length)}` : '';
+            filterOf(send);
         if (filter !== '') {
           this.acts.inTurn('engine', () => Typing.key(`filter:${filter}`, ''));
         }
@@ -430,6 +433,7 @@ struct KeyboardPage {
     switch (act.kind) {
       case 'pressed':
         this.sidePressed = act.n === 1 ? key : undefined;
+        this.acts.pressedOn(this.acts.sideDown, act);
         break;
       case 'feel':
         KeyFeedback.press(key.sound, key.kind);
@@ -636,9 +640,7 @@ struct KeyboardPage {
     switch (act.kind) {
       case 'pressed':
         this.widePressed = act.n === 1 ? key : undefined;
-        this.acts.wideDown = act.n === 1;
-        // a finger still on the main keys keeps it touched
-        Typing.touched(act.n === 1 || this.acts.pressed.size > 0);
+        this.acts.pressedOn(this.acts.wideDown, act);
         break;
       case 'feel':
         if (act.n === 1) {
@@ -2141,16 +2143,17 @@ struct KeyboardPage {
       .id('menu-out')
     }
     if (this.shown.gate !== undefined) {
-      this.gatePage(this.shown.gate)
+      this.gatePage()
     }
   }
 
+  // [shown] read here: a gate given as a value would not be drawn again as it changes
   @Builder
-  gatePage(gate: PackGate) {
+  gatePage() {
     Column({ space: 12 }) {
-      Text(gate.title).fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.color('keyText')).textAlign(TextAlign.Center)
+      Text(this.shown.gate?.title ?? '').fontSize(18).fontWeight(FontWeight.Bold).fontColor(this.color('keyText')).textAlign(TextAlign.Center)
         .id('gate-title')
-      Text(gate.hint).fontSize(14).fontColor(this.color('keyText')).opacity(0.7).textAlign(TextAlign.Center).id('gate-hint')
+      Text(this.shown.gate?.hint ?? '').fontSize(14).fontColor(this.color('keyText')).opacity(0.7).textAlign(TextAlign.Center).id('gate-hint')
       Button('切换输入法').margin({ top: 8 }).onClick(() => Typing.switchAway()).id('gate-switch')
     }
     .justifyContent(FlexAlign.Center)

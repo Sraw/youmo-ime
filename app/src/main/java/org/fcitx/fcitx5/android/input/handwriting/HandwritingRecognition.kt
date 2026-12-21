@@ -30,7 +30,7 @@ import java.util.concurrent.Executors
  * Runs on its own [worker] thread, readings handed on on [main]. [shared]'s two models, mapped from the
  * text pack, open as the keyboard is first shown ([warmUp]). A newer read of a piece makes its waiting
  * ones stale; an earlier piece's last read is not (it is what that piece commits). Reads of a piece the
- * engine [ended] are dropped.
+ * engine [ended], by the number it has now, are dropped.
  */
 class HandwritingRecognition internal constructor(
     private val worker: Executor,
@@ -53,6 +53,26 @@ class HandwritingRecognition internal constructor(
 
     // an older read of the piece still waiting is not run
     private val newest = ConcurrentHashMap<Int, Int>()
+
+    // the numbers of one piece, its last the one it has now (its field restarted): a read still waiting of an earlier
+    // one is of that, which the engine has not ended. Each number, not a range: a pad made between two restarts has
+    // one between.
+    @Volatile
+    private var goneOn = emptyList<Int>()
+
+    /** [was], its earlier numbers too, goes on as [now]. Main thread. */
+    fun goesOn(was: Int, now: Int) {
+        val numbers = goneOn
+        goneOn = (if (was == numbers.lastOrNull()) numbers else listOf(was)) + now
+    }
+
+    /** Another input started: the piece that went on is done with. Main thread. */
+    fun goneOff() {
+        goneOn = emptyList()
+    }
+
+    /** [piece] under the number it has now. */
+    fun numbered(piece: Int): Int = goneOn.let { if (piece in it) it.last() else piece }
 
     // main thread: reads not handed on yet, and actions held behind them
     private var pending = 0
@@ -105,7 +125,7 @@ class HandwritingRecognition internal constructor(
 
     private fun recognize(read: InkPad.Read): InkReading? {
         // run, and forgotten unless a newer came meanwhile
-        if (!newest.remove(read.piece, read.id) || read.piece <= ended()) return null
+        if (!newest.remove(read.piece, read.id) || numbered(read.piece) <= ended()) return null
         return if (read.strokes.isEmpty()) InkReading.NONE else reader.read(read.strokes)
     }
 

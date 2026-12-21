@@ -632,7 +632,7 @@ class PopupOverridesFragment : KeyCapsPageFragment(), SearchAnchors {
         val first = longPress?.let { resolverOf(ctx, it)?.edit(it.id)?.first }
         val hint = first?.takeIf { it != label }.orEmpty()
         val set = longPress?.let { user[it.id] }
-        val marked = stored.isSet(slotKey) || set != null
+        val marked = stored.isSet(slotKey) || stored.holdsLater(slotKey) || set != null
         val state = listOfNotNull(
             getString(R.string.edited_x, label).takeIf { marked },
             getString(R.string.long_press_none).takeIf { set?.off == true },

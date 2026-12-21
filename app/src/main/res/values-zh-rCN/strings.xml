@@ -522,7 +522,7 @@
     <string name="section_sound_and_vibration">声音与振动</string>
     <string name="long_press_characters_summary">长按弹出的字符，上滑和下滑做什么：长按首选、快捷键（全选、复制、粘贴、撤销）、一段文字</string>
     <string name="toolbar_buttons">工具栏按钮</string>
-    <string name="toolbar_buttons_summary">键盘上方的按钮：排顺序、选显示哪些。菜单键一直在；分隔线上面的当时一个都显示不了时，菜单键就是 ⋯，点了直接开菜单</string>
+    <string name="toolbar_buttons_summary">键盘上方的按钮：在左侧固定、展开后显示、右侧固定三处排顺序，选显示哪些；展开按钮也可以不显示</string>
     <string name="toolbar_globe">切换输入法</string>
     <string name="toolbar_pin_left">固定到左侧</string>
     <string name="toolbar_pin_right">固定到右侧</string>
@@ -535,7 +535,7 @@
     <string name="toolbar_unpinned">已取消固定</string>
     <string name="toolbar_removed">已从工具栏移除</string>
     <string name="toolbar_expand_button">显示展开按钮</string>
-    <string name="toolbar_expand_button_summary">关掉后，在候选栏空白处横滑，或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示</string>
+    <string name="toolbar_expand_button_summary">关掉后，在候选栏空白处横滑，在字母键上两指下滑（手势没改过时），或用快捷命令「展开/收起工具栏」打开工具栏。读屏开着时一直显示</string>
     <string name="toolbar_section_left">左侧固定（一直显示）</string>
     <string name="toolbar_section_toolbar">展开后显示</string>
     <string name="toolbar_section_right">右侧固定（一直显示）</string>
@@ -1718,6 +1718,7 @@
     <string name="quick_phrase_change">改快速输入</string>
     <string name="quick_phrase_commit">上屏</string>
     <string name="quick_phrase_copy">复制</string>
+    <string name="clipboard_not_written">剪贴板现在读不出或存不下，过一会儿再试</string>
     <string name="clipboard_save_quick_phrase">存为快速输入</string>
     <string name="voice_no_model">语音模型载入失败</string>
     <string name="voice_no_microphone">无法使用麦克风</string>

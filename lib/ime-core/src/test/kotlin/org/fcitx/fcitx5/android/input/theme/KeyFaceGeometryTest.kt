@@ -142,6 +142,14 @@ class KeyFaceGeometryTest {
     private fun overlap(lo: Float, hi: Float, px: Int): Double = maxOf(0.0, minOf(hi.toDouble(), px + 1.0) - maxOf(lo.toDouble(), px.toDouble()))
 
     @Test
+    fun aPictureFillsTheBoardItsMiddleKept() {
+        // a wide picture on a taller keyboard: fit to height, the sides cut
+        assertEquals(PictureWindow.Placement(1f, -500f, 0f), PictureWindow.centerCrop(2000, 1000, 1000f, 1000f))
+        // a tall picture: fit to width, scaled up, top and bottom cut
+        assertEquals(PictureWindow.Placement(2f, 0f, -1500f), PictureWindow.centerCrop(500, 2000, 1000f, 1000f))
+    }
+
+    @Test
     fun blurRadiusZeroLeavesThePixels() {
         val px = intArrayOf(1, 2, 3, 4)
         assertArrayEquals(px, BoxBlur.blur(px, 2, 2, 0))

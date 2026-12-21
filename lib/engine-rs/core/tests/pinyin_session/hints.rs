@@ -6,7 +6,7 @@
 
 use crate::pinyin::PinyinBuilder;
 use crate::touch::Board;
-use crate::typist::{Learner, Lexicon, Typist, ids, lexicon, open, shown};
+use crate::typist::{Learner, Lexicon, Typist, agree, ids, lexicon, open, shown};
 use youmo_engine::data::Misreading;
 use youmo_engine::pinyin::{Fuzzy, PinyinSegmenter, ShuangpinScheme, ShuangpinSegmenter};
 use youmo_engine::session::{Action, Keys, Session, Snapshot};
@@ -58,25 +58,20 @@ fn a_word_typed_by_its_misreading_shows_its_reading() {
         ("莘莘学子", "xinxinxuez", Some("shēn shēn xué zǐ")),
         ("莘莘学子", "xxxuez", Some("shēn shēn xué zǐ")),
         ("莘莘学子", "xxxz", Some("shēn shēn xué zǐ")),
+        // keys that do not type it
         ("莘莘学子", "xinxinxue", None),
+        ("般若", "bx", None),
+        ("说服", "shu", None),
         ("说服", "shuifu", Some("shuō fú")),
         ("暴露", "pulu", Some("bào lù")),
+        // a start both readings share claims no misreading
+        ("般若", "br", Some("")),
+        ("般若", "bor", Some("")),
+        ("说服", "sf", Some("")),
+        ("说服", "shf", Some("")),
+        ("说服", "shuof", Some("")),
     ];
-    for (word, keys, expected) in rows {
-        assert_eq!(hint(&mut s, keys, word).as_deref(), expected, "{keys}");
-    }
-    // a start both readings share, or letters fitting neither, claim no misreading
-    for (word, keys) in [
-        ("般若", "br"),
-        ("般若", "bor"),
-        ("般若", "bx"),
-        ("说服", "shu"),
-        ("说服", "sf"),
-        ("说服", "shf"),
-        ("说服", "shuof"),
-    ] {
-        assert_eq!(hint(&mut s, keys, word).unwrap_or_default(), "", "{keys}");
-    }
+    agree(rows.map(|(word, keys, expected)| (keys, hint(&mut s, keys, word), expected.map(String::from))));
 }
 
 #[test]

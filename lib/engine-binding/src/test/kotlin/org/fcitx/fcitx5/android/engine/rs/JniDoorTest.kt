@@ -183,7 +183,7 @@ class JniDoorTest {
         assertEquals(listOf(7L), idle)
     }
 
-    // timed only with -Pdoor.bench=true (the phone's numbers are EngineDoorBenchmark's); else a few calls, each counted once
+    // timed only with -Pdoor.bench=true; else a few calls, each counted once
     private val bench = System.getProperty("door.bench") == "true"
     private val rounds = if (bench) ROUNDS else 2
     private val warm = if (bench) WARM else 1

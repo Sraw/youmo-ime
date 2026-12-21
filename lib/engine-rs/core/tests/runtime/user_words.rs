@@ -443,18 +443,10 @@ fn an_english_word_blocked_is_listed_taken_off_put_back_and_restored_as_pinyins_
         assert!(backup(e, BackupOp::Restore(copy)).ok);
         assert!(!shown(e));
 
-        let writable = std::fs::metadata(&disk.dir).unwrap().permissions();
-        let mut read_only = writable.clone();
-        read_only.set_readonly(true);
-        std::fs::set_permissions(&disk.dir, read_only).unwrap();
-        // a user who may write anywhere is refused nothing
-        let refused = std::fs::write(disk.dir.join("new"), "").is_err();
-        let removed = e.apply(None, &LearningOp::RemoveWords(blocked));
-        std::fs::set_permissions(&disk.dir, writable).unwrap();
-        if refused {
-            assert_eq!(removed, LearningResult::Failed);
-            assert!(!shown(e) && e.words(Blocked) == ["you"]);
-        }
+        disk.refusing.creates.store(true, SeqCst);
+        assert_eq!(e.apply(None, &LearningOp::RemoveWords(blocked)), LearningResult::Failed);
+        disk.refusing.creates.store(false, SeqCst);
+        assert!(!shown(e) && e.words(Blocked) == ["you"]);
     });
 }
 

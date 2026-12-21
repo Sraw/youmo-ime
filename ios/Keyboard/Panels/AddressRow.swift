@@ -15,7 +15,7 @@ final class AddressRow: UIScrollView {
 
     init() {
         super.init(frame: .zero)
-        showsHorizontalScrollIndicator = false
+        plainInKeyboard()
         accessibilityIdentifier = "address-row"
         row.axis = .horizontal
         row.alignment = .fill

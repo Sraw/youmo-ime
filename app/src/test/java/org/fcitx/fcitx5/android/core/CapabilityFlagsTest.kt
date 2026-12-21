@@ -57,7 +57,7 @@ class CapabilityFlagsTest {
     }
 
     @Test
-    @Uat("EN-36", "EN-41")
+    @Uat("EN-36", "EN-41", "TM-12")
     fun onlyAPasswordAUrlAnEmailOrATerminalKeepsWordHintsOut() {
         // AutoCompleteTextView's 0x30001 and SearchView's 0x90001, both forced by the widget; Chrome's textarea with
         // spellcheck=false 0xa00a1, as a chat app's box asking for no suggestions
@@ -86,7 +86,6 @@ class CapabilityFlagsTest {
             { it.first },
         ) { (_, type, suggests) ->
             val flags = CapabilityFlags.fromEditorInfo(EditorInfo().apply { inputType = type })
-            assertEquals(suggests, RustBarRules.wordHintOffered(InputMethodCatalog.ENGLISH, flags.toLong()))
             assertEquals(suggests, RustBarRules.wordHintOffered(InputMethodCatalog.ENGLISH, flags.toLong()))
         }
     }

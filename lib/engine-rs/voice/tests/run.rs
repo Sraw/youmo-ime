@@ -433,7 +433,8 @@ fn a_tap_past_what_the_load_held_up_types_what_shows() {
         }
         x.push(VoiceEvent::UserTypeShown { now: x.now });
         assert!(x.run.over(), "{engine:?}");
-        assert_eq!(1, x.committed().len(), "{engine:?}");
+        let shown = if engine == Engine::Base { "你好" } else { "你好世界" };
+        assert_eq!(vec![t(shown)], x.committed(), "{engine:?}");
     }
 }
 

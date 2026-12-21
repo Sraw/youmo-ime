@@ -761,7 +761,7 @@ impl PackLoader {
             hotwords_score: youmo_typist::voice::SCORE,
         };
         // SAFETY: the config's strings live through the call
-        let r = voice_watch::loading(|| unsafe { (door.create_recognizer)(&config) });
+        let r = voice_watch::loading(threads, || unsafe { (door.create_recognizer)(&config) });
         if r.is_null() {
             return Err(text(unsafe { (door.sherpa_last_error)() }));
         }
@@ -781,7 +781,7 @@ impl PackLoader {
         let (enc, llm) = (f(ENCODER)?, f(LLM)?);
         let mut err = [0 as c_char; 256];
         // SAFETY: the paths live through the call; [err] as long as said
-        let ctx = voice_watch::loading(|| unsafe {
+        let ctx = voice_watch::loading(threads, || unsafe {
             (door.fa_open)(
                 c"".as_ptr(),
                 enc.as_ptr(),
@@ -823,17 +823,18 @@ impl Loader for PackLoader {
         seen(pack.engine);
         let (recognizer, fun): (_, Option<Box<dyn Fun>>) = match pack.engine {
             Engine::Base => {
-                let door = door().map_err(|_| Failure::NoModel)?;
+                let no_model = |e: String| {
+                    crate::voice_log(&format!("recognizer: {e}"));
+                    Failure::NoModel
+                };
+                let door = door().map_err(no_model)?;
                 // onnxruntime's pool threads, if any, ask for the voice's QoS as they start: none may ask for another
-                // SAFETY: the room lets one load at a time, so no other recognizer is loading beside this one
+                // SAFETY: the function lives as long as the process. The hook is the process's, and the first of two
+                // talks' loads to end clears it under the other: no loss while [THREADS] is 1, with no pool threads
                 unsafe { (door.sherpa_on_thread_start)(Some(crate::voice_thread_busy)) };
                 let r = Self::base(&dir, THREADS);
                 unsafe { (door.sherpa_on_thread_start)(None) };
-                let r = r.map_err(|e| {
-                    crate::voice_log(&format!("recognizer: {e}"));
-                    Failure::NoModel
-                })?;
-                (Some(r), None)
+                (Some(r.map_err(no_model)?), None)
             }
             Engine::Fun => (None, Some(Box::new(Self::fun(&dir, THREADS)?))),
         };
@@ -980,7 +981,8 @@ pub fn speed(
     on()?;
     made.asks = ASKS.load(Ordering::Relaxed);
     made.asks_qos = if made.asks == 0 { -1 } else { ASKS_QOS.load(Ordering::Relaxed) };
-    made.plain = voice_watch::plain(threads as usize, if asked { || _ = crate::voice_user_waits() } else { || {} });
+    let begin = if asked { || _ = crate::voice_user_waits() } else { || {} };
+    made.plain = voice_watch::plain(threads as usize, begin, &|| turn.stopped());
     made.cpu = cpu_info(door).split_whitespace().find_map(|w| w.strip_prefix("hwcaps=")).unwrap_or_default().into();
     // a talk's models may have come in beside the plain work
     on()?;

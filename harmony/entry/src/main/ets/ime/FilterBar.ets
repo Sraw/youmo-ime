@@ -10,17 +10,23 @@ const KIND = 'expanded_filter_kind';
 const STROKES = 'Stroke';
 const TONES = 'Tone';
 
-// the choice for this run where a context has no preferences (the harness's application context has none)
-let chosen = false;
+// read once: asked at every key and redraw, and written here alone. Also the choice for this run where a context has no
+// preferences (the harness's application context has none)
+let chosen: boolean | undefined = undefined;
 
 /** 筛选方式: tones where 调 was chosen last (the bar's key, a two-finger swipe, the quick command), else strokes. */
 export function tonesChosen(context: common.Context): boolean {
-  try {
-    return preferences.getPreferencesSync(context, { name: PREFS }).getSync(KIND, '') === TONES;
-  } catch (e) {
-    hilog.warn(DOMAIN, TAG, 'filter kind: %{public}s', (e as Error).message);
+  if (chosen !== undefined) {
     return chosen;
   }
+  let tones = false;
+  try {
+    tones = preferences.getPreferencesSync(context, { name: PREFS }).getSync(KIND, '') === TONES;
+    chosen = tones;
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'filter kind: %{public}s', (e as Error).message);
+  }
+  return tones;
 }
 
 export function chooseTones(context: common.Context, tones: boolean): void {

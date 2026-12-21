@@ -56,7 +56,6 @@ class KotlinHostTest {
     private lateinit var home: File
     private lateinit var engine: TinyEngine
 
-    // what went to an input method not shown (EngineSide.aside), as input method and payload
     private lateinit var fcitx: KotlinHost
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     private val events = HostLog<HostEvent>()
@@ -376,7 +375,7 @@ class KotlinHostTest {
     }
 
     // a record's old table firsts (0.7.3's) move once by 调频 as stored, and are lost where it was off: defaults standing
-    // in for a file that does not read move none
+    // in for a file that does not read, or cannot yet, move none
     @Test
     fun theTablesOldOrderMovesOnlyByOptionsThatRead() = runBlocking {
         val user = File(home, "user")
@@ -384,12 +383,14 @@ class KotlinHostTest {
         val file = config(EngineOptions.PATH)
         // the event naming every table moved
         fun moved() = "tb:${InputMethodCatalog.ERBI}" in record.readText(Charsets.ISO_8859_1)
-        suspend fun started() {
+        suspend fun started(settled: Boolean = true) {
             fcitx.stop()
             start { tiny ->
                 object : KotlinHost.EngineSide by tiny {
                     private val made by lazy { TestRustDoors.engines(TinyEngine.TYPING, user) }
                     override fun doors() = made
+                    override fun config() =
+                        if (settled) tiny.config() else HostConfig(File(home, "config"), writable = false, ConfigHome.Problem.EXTERNAL_AWAY)
                 }
             }
             // a key reads the record
@@ -406,8 +407,45 @@ class KotlinHostTest {
         } finally {
             file.setReadable(true)
         }
+        started(settled = false)
+        assertFalse("a home not settled", moved())
+        directBoot(true)
+        try {
+            started()
+            assertFalse("before the first unlock", moved())
+        } finally {
+            directBoot(false)
+        }
         started()
         assertTrue(moved())
+    }
+
+    // the upgrade's list of those to tell, read through the host's own doors
+    @Test
+    fun theOldOrderNoticeIsDueTillTold() = runBlocking {
+        val user = File(home, "user")
+        suspend fun started() {
+            fcitx.stop()
+            start { tiny ->
+                object : KotlinHost.EngineSide by tiny {
+                    private val made by lazy { TestRustDoors.engines(TinyEngine.TYPING, user) }
+                    override fun doors() = made
+                }
+            }
+            fcitx.setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI))
+            fcitx.activate(1, "org.example")
+            fcitx.focus(true)
+            fcitx.activateIme(InputMethodCatalog.WUBI)
+        }
+        fcitx.stop()
+        config(EngineOptions.PATH).apply { parentFile!!.mkdirs() }.writeText("[Wubi]\nOrderPolicy=No\n")
+        File(user.apply { mkdirs() }, "learn.order-notice").writeText(InputMethodCatalog.WUBI)
+        started()
+        assertTrue(fcitx.orderNoticeDue())
+        fcitx.orderNoticeTold()
+        assertFalse(fcitx.orderNoticeDue())
+        started()
+        assertFalse("told once, a restart later too", fcitx.orderNoticeDue())
     }
 
     // found cleanly gone at a reload: the defaults, safe to write again

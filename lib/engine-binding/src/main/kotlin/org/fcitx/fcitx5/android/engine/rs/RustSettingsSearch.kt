@@ -19,7 +19,10 @@ class RustSettingsSearch<T>(entries: List<SettingsSearch.Entry<T>>) {
 
     private val search = RsSettingsSearch(
         this.entries.map {
-            RsSettingEntry(it.title, it.summary, it.path, it.id, kindOf(it.kind), it.keywords, it.demoted)
+            RsSettingEntry(
+                it.title.wellFormed(), it.summary.wellFormed(), it.path.map { p -> p.wellFormed() }, it.id, kindOf(it.kind),
+                it.keywords.map { k -> k.wellFormed() }, it.demoted,
+            )
         },
     )
 
@@ -29,7 +32,7 @@ class RustSettingsSearch<T>(entries: List<SettingsSearch.Entry<T>>) {
     companion object {
         private const val LIMIT = 50
 
-        fun isWorthAValue(label: String): Boolean = settingsWorthAValue(label)
+        fun isWorthAValue(label: String): Boolean = settingsWorthAValue(label.wellFormed())
 
         private fun kindOf(kind: SettingsSearch.Kind) = when (kind) {
             SettingsSearch.Kind.PAGE -> RsSettingKind.PAGE

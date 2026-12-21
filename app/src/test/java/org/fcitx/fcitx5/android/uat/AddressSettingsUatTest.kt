@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.address.AddressLists
 import org.fcitx.fcitx5.android.input.address.AddressStore
+import org.fcitx.fcitx5.android.ui.common.drag
 import org.fcitx.fcitx5.android.ui.main.settings.AddressSettingsFragment
 import org.fcitx.fcitx5.android.ui.main.settings.AddressSuffixesFragment
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -112,7 +113,7 @@ class AddressSettingsUatTest {
         assertFalse(add("abc"))
         assertFalse(add("qq.com"))
         assertEquals(AddressLists.DEFAULT_EMAIL + "work.cn", AddressStore.lists().email)
-        (st.page as AddressSuffixesFragment).ui.swapItem(list().size - 1, 0)
+        (st.page as AddressSuffixesFragment).ui.drag(list().size - 1, 0)
         st.idle()
         assertEquals("work.cn", AddressStore.lists().email.first())
         val menu = shadowOf(st.activity).optionsMenu

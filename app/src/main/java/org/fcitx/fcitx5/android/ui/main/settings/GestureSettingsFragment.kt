@@ -108,6 +108,12 @@ class GestureSettingsFragment : PaddingPreferenceFragment() {
         show()
     }
 
+    // used before the first unlock too: copied there as the page is left
+    override fun onStop() {
+        AppPrefs.getInstance().syncToDeviceEncryptedStorage()
+        super.onStop()
+    }
+
     companion object : SearchablePage {
         private const val NONE = "none"
         const val ON_KEY = "two_finger_on_row"

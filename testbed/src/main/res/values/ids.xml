@@ -46,6 +46,7 @@
     <item name="landscape_extract" type="id" />
     <item name="login_password" type="id" />
     <item name="login_retry" type="id" />
+    <item name="login_show" type="id" />
     <item name="login_user" type="id" />
     <item name="max10" type="id" />
     <item name="multiline" type="id" />

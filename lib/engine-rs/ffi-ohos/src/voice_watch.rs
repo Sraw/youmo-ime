@@ -99,14 +99,19 @@ fn take_spans() -> Vec<Span> {
 
 static HELPERS: Mutex<Vec<i32>> = Mutex::new(Vec::new());
 
-/// [load] makes a recognizer: the threads that appear meanwhile are its helpers.
-pub fn loading<R>(load: impl FnOnce() -> R) -> R {
+/// [load] makes a recognizer of [threads]: those that appear meanwhile are its helpers.
+pub fn loading<R>(threads: i32, load: impl FnOnce() -> R) -> R {
     let before = os::threads();
     let made = load();
-    let mut after = os::threads();
-    after.retain(|t| !before.contains(t));
-    *HELPERS.lock().unwrap_or_else(|p| p.into_inner()) = after;
+    *HELPERS.lock().unwrap_or_else(|p| p.into_inner()) = helpers_of(threads, &before, os::threads());
     made
+}
+
+// of the threads there [after], a recognizer's helpers: none for one thread alone, beside which only others' start (the
+// microphone's)
+fn helpers_of(threads: i32, before: &[i32], mut after: Vec<i32>) -> Vec<i32> {
+    after.retain(|t| threads > 1 && !before.contains(t));
+    after
 }
 
 /// How a talk came by its models.
@@ -461,8 +466,8 @@ const WAKES: usize = 100;
 // however slow the phone, each part's time
 const PLAIN_MS: f64 = 1000.0;
 
-/// [begin] is each helper's first act.
-pub fn plain(threads: usize, begin: fn()) -> Plain {
+/// [begin] is each helper's first act. [stopped]: cut short, its numbers no one's, as a talk wants the cores.
+pub fn plain(threads: usize, begin: fn(), stopped: &dyn Fn() -> bool) -> Plain {
     let helpers = threads.max(1) - 1;
     let team = Team { all: AtomicUsize::new(helpers + 1), last: AtomicUsize::new(usize::MAX), ..Team::default() };
     let run = || {
@@ -489,8 +494,8 @@ pub fn plain(threads: usize, begin: fn()) -> Plain {
         let helpers = others.len();
         team.all.store(helpers + 1, Ordering::Release);
         let own = run();
-        let round_us = team.lead();
-        let wake_us = team.wake(helpers);
+        let round_us = team.lead(stopped);
+        let wake_us = team.wake(helpers, stopped);
         let mhz = others.into_iter().filter_map(|t| t.join().ok()).fold(own, f64::min);
         Plain { mhz, round_us, wake_us }
     })
@@ -522,11 +527,11 @@ impl Team {
         }
     }
 
-    fn lead(&self) -> f64 {
+    fn lead(&self, stopped: &dyn Fn() -> bool) -> f64 {
         let from = clock();
         for n in 1.. {
             std::hint::black_box(adds(PIECE));
-            if n == ROUNDS || clock() - from > PLAIN_MS {
+            if n == ROUNDS || clock() - from > PLAIN_MS || stopped() {
                 self.last.store(n, Ordering::Release);
             }
             self.meet();
@@ -552,9 +557,9 @@ impl Team {
         self.news.notify_all();
     }
 
-    fn wake(&self, helpers: usize) -> f64 {
+    fn wake(&self, helpers: usize, stopped: &dyn Fn() -> bool) -> f64 {
         let (from, mut waited, mut n) = (clock(), 0.0, 0);
-        while helpers > 0 && n < WAKES && clock() - from < PLAIN_MS {
+        while helpers > 0 && n < WAKES && clock() - from < PLAIN_MS && !stopped() {
             // till they are asleep
             std::hint::black_box(adds(10 * PIECE));
             n += 1;
@@ -938,11 +943,28 @@ mod tests {
         let begin = || {
             BEGUN.fetch_add(1, Ordering::SeqCst);
         };
-        let one = plain(1, begin);
+        let one = plain(1, begin, &|| false);
         assert!(one.mhz > 1.0 && one.round_us > 0.0);
         assert_eq!((one.wake_us, BEGUN.load(Ordering::SeqCst)), (0.0, 0));
-        let three = plain(3, begin);
+        let three = plain(3, begin, &|| false);
         assert!(three.mhz > 1.0 && three.round_us > 0.0 && three.wake_us > 0.0);
         assert_eq!(BEGUN.load(Ordering::SeqCst), 2);
+    }
+
+    #[test]
+    fn a_recognizer_of_one_thread_has_no_helpers() {
+        assert_eq!(helpers_of(2, &[1, 2], vec![1, 3, 2, 4]), [3, 4]);
+        assert!(helpers_of(1, &[1, 2], vec![1, 3, 2]).is_empty());
+    }
+
+    #[test]
+    fn plain_work_stopped_ends_after_a_round() {
+        let asked = AtomicUsize::new(0);
+        let cut = plain(2, || {}, &|| {
+            asked.fetch_add(1, Ordering::SeqCst);
+            true
+        });
+        // the rounds' first, then the wakes': none told
+        assert_eq!((asked.load(Ordering::SeqCst), cut.wake_us), (2, 0.0));
     }
 }

@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.input
 
-/** Unicode's punctuation categories (`，` `“` `-` `%`, not `+`). Shared by AutoPairs and VoiceRerank; a rule of one goes in that one. */
+/** Unicode's punctuation categories (`，` `“` `-` `%`, not `+`). */
 object UnicodePunctuation {
 
     private val CATEGORIES = setOf(

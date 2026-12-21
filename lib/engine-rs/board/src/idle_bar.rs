@@ -65,13 +65,22 @@ pub struct IdleBar {
     wake_at: i64,
     calculation: Option<CalculationOffer>,
     has: Inputs,
+    // as last decided: nothing of the toolbar's to show, so a swipe opens nothing
+    more_only: bool,
     // the toolbar the user had open before folding a password's: open again from the next field on
     open_past_shut: bool,
 }
 
 impl Default for IdleBar {
     fn default() -> Self {
-        Self { shown: Display::Empty, wake_at: NEVER, calculation: None, has: Inputs::default(), open_past_shut: false }
+        Self {
+            shown: Display::Empty,
+            wake_at: NEVER,
+            calculation: None,
+            has: Inputs::default(),
+            more_only: false,
+            open_past_shut: false,
+        }
     }
 }
 
@@ -96,6 +105,7 @@ impl IdleBar {
     /// What to show instead, None for no change; `more_only`: nothing of the toolbar's to show
     /// ([Layout::more_only](crate::toolbar::Layout::more_only)).
     pub fn decide(&mut self, more_only: bool) -> Option<Display> {
+        self.more_only = more_only;
         let display = decide(&Inputs {
             toolbar_toggled: self.has.toolbar_toggled && !more_only,
             calculation: self.calculation.is_some(),
@@ -133,9 +143,11 @@ impl IdleBar {
     }
 
     /// A swipe across the bar's empty middle ([swiped_across]): the menu key's tap while the bar is empty or the toolbar
-    /// open, so the toolbar opens with the menu key taken off; over a hint or the number row, nothing.
+    /// open, so the toolbar opens with the menu key taken off; over a hint or the number row, or where the toolbar has
+    /// nothing to show, nothing.
     pub fn swiped(&mut self, now: i64) -> Option<Display> {
-        [Display::Empty, Display::Toolbar].contains(&self.shown).then(|| self.menu_tapped(now)).flatten()
+        let bare = [Display::Empty, Display::Toolbar].contains(&self.shown) && !self.more_only;
+        bare.then(|| self.menu_tapped(now)).flatten()
     }
 
     /// An `empty` one ends the hint before its time, which still runs out.
@@ -181,7 +193,7 @@ impl IdleBar {
         self.has.inline_suggestion = present;
     }
 
-    /// Offered till the cursor leaves `at`, the end of the sum's `=`.
+    /// Offered till the cursor leaves `at`, the sum's end (its `=` where typed).
     pub fn offer(&mut self, worked: Worked, at: i32) {
         self.calculation = Some(CalculationOffer::new(worked, at));
     }
@@ -246,6 +258,17 @@ mod tests {
         bar.decide(false);
         assert_eq!(bar.swiped(0), None);
         assert_eq!(bar.shown(), Display::NumberRow);
+    }
+
+    #[test]
+    fn a_swipe_where_the_toolbar_has_nothing_to_show_opens_none_then_or_later() {
+        let mut bar = IdleBar::default();
+        bar.decide(true);
+        assert_eq!(bar.swiped(0), None);
+        assert_eq!(bar.decide(true), None);
+        // a button ticked since: still folded, as the user left it
+        assert_eq!(bar.decide(false), None);
+        assert_eq!(bar.swiped(0), Some(Display::Toolbar));
     }
 
     #[test]

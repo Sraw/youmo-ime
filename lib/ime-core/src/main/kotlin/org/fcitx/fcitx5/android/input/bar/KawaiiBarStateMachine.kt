@@ -4,10 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.State.Candidate
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.State.Idle
-import org.fcitx.fcitx5.android.input.bar.KawaiiBarStateMachine.State.Title
-
 object KawaiiBarStateMachine {
     enum class State {
         Idle, Candidate, Title

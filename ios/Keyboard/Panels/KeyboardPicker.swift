@@ -48,6 +48,7 @@ final class KeyboardPicker: UIView {
             list.addArrangedSubview(b)
         }
         let scroll = UIScrollView()
+        scroll.plainInKeyboard()
         scroll.addSubview(list)
         let cancel = UIButton(type: .system, primaryAction: UIAction { _ in picked(nil) })
         style(cancel, "取消", "keyboard-cancel")

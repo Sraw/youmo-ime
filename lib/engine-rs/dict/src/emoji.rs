@@ -198,7 +198,7 @@ impl Emoji {
 }
 
 const EMOJI_HEADER: &str =
-    "emoji.data, ime-dict-tool's emoji: the panel's groups (@), then the Chinese words emoji stand for
+    "emoji.data, youmo-dict's emoji: the panel's groups (@), then the Chinese words emoji stand for
 from Unicode's emoji-test.txt and CLDR's annotations (Unicode-3.0, https://www.unicode.org/license.txt)";
 
 /// `emoji.data` and what to say of it. Words alike in the panel's search are listed the commoner first (笑 before 孝).
@@ -237,8 +237,7 @@ const MAX_PARTS: usize = 4;
 const RADICALS: [(&str, &str); 7] =
     [("艹", "草"), ("氵", "水"), ("亻", "人"), ("扌", "手"), ("犭", "犬"), ("刂", "刀"), ("灬", "火")];
 
-const CHAIZI_HEADER: &str =
-    "chaizi.data, ime-dict-tool's chaizi: characters by the pinyin of their parts, from the open
+const CHAIZI_HEADER: &str = "chaizi.data, youmo-dict's chaizi: characters by the pinyin of their parts, from the open
 汉语拆字字典 (https://github.com/kfcd/chaizi, CC BY 3.0, https://creativecommons.org/licenses/by/3.0/)";
 
 /// `chaizi.data` and what to say of it, less ways with a part the dictionary cannot read: each part by its likeliest
@@ -326,5 +325,81 @@ mod tests {
         assert!(words("happy\t👋").unwrap_err().starts_with("not a word and its emoji"));
         assert!(Emoji::read("# group: Robots\n").err().unwrap().0.contains("Robots"));
         assert!(Emoji::read("").err().unwrap().0.contains("lacks groups"));
+    }
+
+    /// The characters by their parts' spellings, as `chaizi.data` has them.
+    fn spelt(words: &[(&str, &str, f32)], lines: &str) -> BTreeMap<String, String> {
+        let mut b = crate::pinyin::PinyinBuilder::new(&["base".into()]).unwrap();
+        b.model.unigram("<unk>", -9.0, 0.0).unwrap();
+        let mut known = HashSet::new();
+        for (i, (c, reading, weight)) in words.iter().enumerate() {
+            if known.insert(c) {
+                b.model.unigram(c, -1.0 - i as f32 / 100.0, 0.0).unwrap();
+            }
+            b.entry(c, crate::pinyin::tests::ids(reading), *weight, 0).unwrap();
+        }
+        let bytes = b.build(&[]).unwrap();
+        let (text, _) = with_engine(&PinyinData::open(&bytes, true).unwrap(), |reader| chaizi(lines, reader));
+        let row = |l: &str| l.split_once('\t').map(|(s, chars)| (s.to_string(), chars.to_string()));
+        text.lines().filter(|l| !l.starts_with('#')).filter_map(row).collect()
+    }
+
+    #[test]
+    fn a_character_is_spelt_by_its_parts_likeliest_readings() {
+        // the side radicals' likeliest readings as dict_sc.txt has them: each is read as the character it stands for
+        let words = [
+            ("牛", "niu", 0.0),
+            ("木", "mu", 0.0),
+            ("林", "lin", 0.0),
+            ("人", "ren", 0.0),
+            ("弓", "gong", 0.0),
+            ("长", "chang", 0.0),
+            ("长", "zhang", -1.0),
+            ("龙", "long", 0.0),
+            ("可", "ke", 0.0),
+            ("巴", "ba", 0.0),
+            ("艹", "ao", 0.0),
+            ("草", "cao", 0.0),
+            ("氵", "san", 0.0),
+            ("水", "shui", 0.0),
+            ("亻", "dan", 0.0),
+            ("扌", "ti", 0.0),
+            ("手", "shou", 0.0),
+            ("犭", "fan", 0.0),
+            ("犬", "quan", 0.0),
+            ("刂", "li", 0.0),
+            ("刀", "dao", 0.0),
+            ("灬", "biao", 0.0),
+            ("火", "huo", 0.0),
+        ];
+        let lines = "犇\t牛 牛 牛\n森\t木 木 木\t木 林\n张\t弓 长\n芭\t草 巴\t艹 巴\n河\t氵 可\n何\t亻 可\n抲\t扌 可\n\
+            犄\t犭 可\n剞\t可 刂\n炣\t可 灬\n从\t人 人\t从 人\n龘\t龙 龙 龙 龙 龙\n□\t人 木\n休\t人 木\n杀\t乂 木\n";
+        let expected = [
+            ("caoba", "芭"),
+            ("gongchang", "张"),
+            ("kedao", "剞"),
+            ("kehuo", "炣"),
+            ("mulin", "森"),
+            ("mumumu", "森"),
+            ("niuniuniu", "犇"),
+            ("quanke", "犄"),
+            ("renke", "何"),
+            ("renmu", "休"),
+            ("renren", "从"),
+            ("shouke", "抲"),
+            ("shuike", "河"),
+        ];
+        assert_eq!(spelt(&words, lines), expected.map(|(s, c)| (s.into(), c.into())).into());
+    }
+
+    #[test]
+    fn a_spellings_characters_are_the_commonest_first_and_so_many() {
+        let many: Vec<String> =
+            (0..=Chaizi::MAX as u32).map(|i| char::from_u32(0x4E00 + i).unwrap().to_string()).collect();
+        let lines: String = many.iter().rev().map(|c| format!("{c}\t口 木\n")).collect();
+        let mut words: Vec<(&str, &str, f32)> = many.iter().map(|c| (c.as_str(), "yi", 0.0)).collect();
+        words.extend([("口", "kou", 0.0), ("木", "mu", 0.0)]);
+        let chars: String = spelt(&words, &lines)["koumu"].split_whitespace().collect();
+        assert_eq!(chars, many[..Chaizi::MAX].concat());
     }
 }

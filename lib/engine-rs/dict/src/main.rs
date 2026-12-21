@@ -19,7 +19,7 @@ mod text;
 mod words;
 
 use char_readings::ReadingSource;
-use std::collections::{BTreeMap, HashMap};
+use std::collections::{BTreeMap, HashMap, HashSet};
 use std::process::ExitCode;
 use text::{Fail, Ordered, Result, ensure, fixed, read};
 use youmo_engine::PinyinData;
@@ -41,10 +41,11 @@ const MANY: usize = usize::MAX;
 
 const COMMANDS: [Command; 15] = [
     Command {
-        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
+        synopsis: "pinyin -o <out> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--readings <readings.tsv>] [--misreadings <misreadings.tsv>] [--apart <apart.tsv> [--together <together.tsv>] [--cut <out.tsv>] [--idle <out.tsv>]] [--char-tones <kX.txt>[:<kY.txt>...]] [--phrase-tones <pinyin.txt>] [--tones <tones.tsv>] <dict>...",
         about: "a pinyin dictionary and model, from libime's text and word packs (.words), each pack a layer of its own;
 the text's words corrected by lexicon/'s lists; the tones of Unihan's readings (likeliest list first), of
-phrase-pinyin-data's words and tones.tsv's",
+phrase-pinyin-data's words and tones.tsv's; what --apart and --together have to no use fails it, or with --idle,
+for a model they were not made for, is written there",
         inputs: (1, MANY),
         run: pinyin_data,
     },
@@ -118,9 +119,9 @@ one of them",
         run: hotwords,
     },
     Command {
-        synopsis: "check <pinyin.data> <lm.arpa>",
-        about: "compare compiled scores with the model",
-        inputs: (2, 2),
+        synopsis: "check --data <pinyin.data> --lm <lm.arpa> [--remove <remove.tsv>] [--reject <reject.tsv>] [--apart <apart.tsv> [--together <together.tsv>]] <dict>...",
+        about: "compare compiled scores with the model, less what the lists it was compiled with take out",
+        inputs: (1, MANY),
         run: check,
     },
     Command {
@@ -200,6 +201,12 @@ impl Options {
         }
     }
 
+    fn finite(&self, flag: &str, default: f64) -> Result<f64> {
+        let value = self.number(flag, default)?;
+        ensure!(value.is_finite() || !self.values.contains_key(flag), "bad {flag} {value}");
+        Ok(value)
+    }
+
     fn text(&self, flag: &str) -> Result<Option<(String, &str)>> {
         self.values.get(flag).map(|path| Ok((read(path)?, path.as_str()))).transpose()
     }
@@ -209,7 +216,11 @@ impl Options {
     }
 
     fn write(&self, what: impl AsRef<[u8]>) -> Result<()> {
-        let path = self.path("-o");
+        self.write_to("-o", what)
+    }
+
+    fn write_to(&self, flag: &str, what: impl AsRef<[u8]>) -> Result<()> {
+        let path = self.path(flag);
         std::fs::write(path, &what).map_err(|e| format!("{path}: {e}"))?;
         println!("wrote {path}: {} bytes", what.as_ref().len());
         Ok(())
@@ -248,8 +259,54 @@ fn counts(counts: &[usize]) -> String {
     format!("model: {} n-grams", counts.join(" / "))
 }
 
+/// `--lm`'s n-grams as `pinyin` compiles them, without the words [gone](lists::gone) and what `--apart` cuts.
+struct Cleaned {
+    model: ngram::Ngrams,
+    gone: HashSet<String>,
+    apart: apart::Apart,
+    cut: apart::CutList,
+}
+
+impl Cleaned {
+    /// [texts]: the dictionaries'.
+    fn of<'t>(o: &Options, removed: &HashSet<String>, texts: impl Iterator<Item = &'t str>) -> Result<Cleaned> {
+        let rejected = o.text("--reject")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
+        let gone = lists::gone(removed, rejected, texts);
+        let mut apart = match o.text("--apart")? {
+            Some((text, path)) => apart::Apart::of(&text, path, factory::coarse_list())?,
+            None => apart::Apart::default(),
+        };
+        ensure!(
+            o.values.contains_key("--apart")
+                || ["--together", "--cut", "--idle"].iter().all(|f| !o.values.contains_key(*f)),
+            "--together, --cut and --idle are for --apart"
+        );
+        if let Some((text, path)) = o.text("--together")? {
+            apart.keep(&text, path)?;
+        }
+        let (mut model, mut cut) = (ngram::Ngrams::default(), apart::CutList::default());
+        let lm = o.path("--lm");
+        let read_all = ngram::read_arpa(&read(lm)?, lm, |words, prob, backoff| {
+            if !words.iter().any(|w| gone.contains(*w)) {
+                let Some(why) = apart.cut(words) else { return model.ngram(words, prob, backoff) };
+                cut.add(words, why, prob);
+            }
+            model.leave_out(words, prob);
+            Ok(())
+        })?;
+        println!("{}", counts(&read_all));
+        model.weigh_backoffs();
+        Ok(Cleaned { model, gone, apart, cut })
+    }
+}
+
+/// The word packs among the inputs, and the dictionaries.
+fn packs_and_texts(o: &Options) -> (Vec<&String>, Vec<&String>) {
+    o.inputs.iter().partition(|p| p.ends_with(".words"))
+}
+
 fn pinyin_data(o: &Options) -> Result<()> {
-    let (packs, texts): (Vec<&String>, Vec<&String>) = o.inputs.iter().partition(|p| p.ends_with(".words"));
+    let (packs, texts) = packs_and_texts(o);
     let packs = packs
         .into_iter()
         .map(|p| Ok((name_of(p), word_pack::parse(text::all_lines(&read(p)?), p)?)))
@@ -262,43 +319,29 @@ fn pinyin_data(o: &Options) -> Result<()> {
     }
     let mut builder = pinyin::PinyinBuilder::new(&layers)?;
     let lm = o.path("--lm");
-    let model = &mut builder.model;
     let removed = o.text("--remove")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
-    let rejected = o.text("--reject")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
     let texts = texts.into_iter().map(|path| Ok((read(path)?, path))).collect::<Result<Vec<_>>>()?;
-    let gone = lists::gone(&removed, rejected, texts.iter().map(|t| t.0.as_str()));
-    let mut apart = match o.text("--apart")? {
-        Some((text, path)) => apart::Apart::of(&text, path, factory::coarse_list())?,
-        None => apart::Apart::default(),
-    };
-    ensure!(
-        o.values.contains_key("--apart") || ["--together", "--cut"].iter().all(|f| !o.values.contains_key(*f)),
-        "--together and --cut are for --apart"
-    );
-    if let Some((text, path)) = o.text("--together")? {
-        apart.keep(&text, path)?;
-    }
-    let mut cut = apart::CutList::default();
-    let read_all = ngram::read_arpa(&read(lm)?, lm, |words, prob, backoff| {
-        let turned_down = words.iter().any(|w| gone.contains(*w));
-        if let Some(why) = apart.cut(words).filter(|_| !turned_down) {
-            cut.add(words, why, prob);
-        } else if !turned_down {
-            return model.ngram(words, prob, backoff);
-        }
-        model.leave_out(words, prob);
-        Ok(())
-    })?;
-    println!("{}", counts(&read_all));
-    model.weigh_backoffs();
-    let idle = apart.idle(|w| model.id(w).is_some());
-    ensure!(idle.is_empty(), "--apart and --together have what does nothing, to be taken out: {}", idle.join(", "));
+    let Cleaned { model, gone, apart, cut } = Cleaned::of(o, &removed, texts.iter().map(|t| t.0.as_str()))?;
+    builder.model = model;
+    let model = &builder.model;
+    // before the idle rules can stop it: a new model's are told by reading what they cut
     if o.values.contains_key("--cut") {
         let prob = |word: &str, after: Option<&str>| match after {
             Some(prev) => model.prob_after(model.id(prev)?, model.id(word)?),
             None => model.id(word).map(|w| model.prob(w)),
         };
-        std::fs::write(o.path("--cut"), cut.text(&apart, prob))?;
+        o.write_to("--cut", cut.text(&apart, prob))?;
+    }
+    let idle = apart.idle(|w| model.id(w).is_some());
+    if o.values.contains_key("--idle") {
+        println!("idle: {} words and lines of --apart and --together do nothing in this model", idle.len());
+        o.write_to("--idle", idle.iter().map(|line| format!("{line}\n")).collect::<String>())?;
+    } else {
+        ensure!(
+            idle.is_empty(),
+            "--apart and --together have what does nothing, to be taken out:\n{}",
+            idle.join("\n")
+        );
     }
     println!("left out of the {}", counts(&model.left_out));
 
@@ -411,12 +454,11 @@ fn code_table(o: &Options) -> Result<()> {
         let data = held.as_deref().map(|b| PinyinData::open(b, false)).transpose()?;
         // a word turned down since the pack was made is not in the data it went into
         if let Some(data) = &data {
-            let held: std::collections::HashSet<String> =
-                (0..data.vocabulary.size()).map(|id| data.vocabulary.word(id)).collect();
+            let held: HashSet<String> = (0..data.vocabulary.size()).map(|id| data.vocabulary.word(id)).collect();
             pack.retain(|w| held.contains(&w.0));
         }
         let all = table::words_by_use(&pack, data.as_ref());
-        let fresh: std::collections::HashSet<&str> = pack.iter().map(|w| w.0.as_str()).collect();
+        let fresh: HashSet<&str> = pack.iter().map(|w| w.0.as_str()).collect();
         let added = table.add_words(&all, table::scorer(&pack, data.as_ref()), |w| fresh.contains(w))?;
         println!(
             "words: {} new words and {} others of {} added, {} of them left out as rare beside their code's commonest",
@@ -555,6 +597,11 @@ fn hotwords(o: &Options) -> Result<()> {
 
 /// Each order's deviation of the compiled scores from the model's; unigrams are exact, the rest within quantisation.
 fn check(o: &Options) -> Result<()> {
+    print!("{}", deviations(o)?);
+    Ok(())
+}
+
+fn deviations(o: &Options) -> Result<String> {
     #[derive(Default)]
     struct Errors {
         worst: f32,
@@ -577,15 +624,21 @@ fn check(o: &Options) -> Result<()> {
             format!("max error {}, mean {}", fixed(self.worst as f64, 4), fixed(mean, 5))
         }
     }
-    let held = bytes(&o.inputs[0])?;
+    let held = o.data("--data")?;
     let data = PinyinData::open(&held, true)?;
+    let removed = o.text("--remove")?.map(|(t, _)| lists::words(&t)).unwrap_or_default();
+    let texts = packs_and_texts(o).1.into_iter().map(|path| read(path)).collect::<Result<Vec<_>>>()?;
+    let model = Cleaned::of(o, &removed, texts.iter().map(String::as_str))?.model;
     let m = &data.model;
-    let ids: HashMap<String, i32> = (0..data.vocabulary.size()).map(|i| (data.vocabulary.word(i), i as i32)).collect();
+    let compiled: HashMap<String, i32> =
+        (0..data.vocabulary.size()).map(|i| (data.vocabulary.word(i), i as i32)).collect();
+    let ids = (model.words.iter())
+        .map(|w| compiled.get(w).copied().ok_or_else(|| format!("\"{w}\" is not in the compiled vocabulary").into()))
+        .collect::<Result<Vec<i32>>>()?;
     let (mut prob, mut backoff): ([Errors; 3], [Errors; 2]) = Default::default();
-    let lm = &o.inputs[1];
-    let counts = ngram::read_arpa(&read(lm)?, lm, |words, p, b| {
-        let id = |w: &&str| ids.get(*w).copied().ok_or_else(|| format!("\"{w}\" is not in the compiled vocabulary"));
-        match words.iter().map(id).collect::<std::result::Result<Vec<i32>, String>>()?[..] {
+    model.each(|words, p, b| {
+        let words: Vec<i32> = words.iter().map(|&w| ids[w as usize]).collect();
+        match words[..] {
             [w] => {
                 prob[0].add(m.score1(w), p);
                 backoff[0].add(m.backoff1(w), b);
@@ -597,13 +650,13 @@ fn check(o: &Options) -> Result<()> {
             [w1, w2, w3] => prob[2].add(m.score_after_context(m.context(w1, w2), w3), p),
             _ => {}
         }
-        Ok(())
-    })?;
-    for (i, count) in counts.iter().enumerate() {
-        let backoff = if i + 1 < counts.len() { format!(", backoff {}", backoff[i].said()) } else { String::new() };
-        println!("{}-grams: {count}, probability {}{backoff}", i + 1, prob[i].said());
+    });
+    let mut out = String::new();
+    for (i, prob) in prob.iter().enumerate() {
+        let backoff = backoff.get(i).map(|b| format!(", backoff {}", b.said())).unwrap_or_default();
+        out.push_str(&format!("{}-grams: {}, probability {}{backoff}\n", i + 1, prob.count, prob.said()));
     }
-    Ok(())
+    Ok(out)
 }
 
 fn known(o: &Options) -> Result<()> {
@@ -622,11 +675,12 @@ fn pack(o: &Options) -> Result<()> {
     let least = words::Least {
         count: o.number("--min-count", 50)?,
         // a run ten times as frequent as its parts predict, with a handful of different neighbours
-        pmi: o.number("--min-pmi", 1.0)?,
-        entropy: o.number("--min-entropy", 1.5)?,
+        pmi: o.finite("--min-pmi", 1.0)?,
+        entropy: o.finite("--min-entropy", 1.5)?,
         // none by default: on FineWeb-2 it told the model's domain apart more than phrases from words
-        surprise: o.number("--min-surprise", f64::NEG_INFINITY)?,
+        surprise: o.finite("--min-surprise", f64::NEG_INFINITY)?,
     };
+    ensure!(least.count >= 1, "bad --min-count {}", least.count);
     let take = match (o.text("--lexicon")?, o.text("--only")?) {
         (Some((text, path)), _) => words::Take::Curated(lists::curated(&text, path)?),
         (None, Some((text, _))) => words::Take::Only(lists::words(&text)),
@@ -678,11 +732,196 @@ mod tests {
         }
     }
 
+    /// A directory of its own, gone with it.
+    struct Files(std::path::PathBuf);
+
+    impl Files {
+        fn new(test: &str) -> Files {
+            let dir = std::env::temp_dir().join(format!("youmo-dict-{test}-{}", std::process::id()));
+            std::fs::create_dir_all(&dir).unwrap();
+            Files(dir)
+        }
+
+        fn with(self, files: &[(&str, &str)]) -> Files {
+            files.iter().for_each(|(name, text)| std::fs::write(self.0.join(name), text).unwrap());
+            self
+        }
+
+        /// [line]'s options, `@` the directory.
+        fn options(&self, line: &str) -> Options {
+            parse(&line.replace('@', &format!("{}/", self.0.display()))).unwrap_or_else(|| panic!("{line}"))
+        }
+
+        fn run(&self, line: &str) -> Result<()> {
+            let name = text::before(line, ' ');
+            (COMMANDS.iter().find(|c| c.name() == name).unwrap().run)(&self.options(line))
+        }
+
+        fn bytes(&self, name: &str) -> Option<Vec<u8>> {
+            std::fs::read(self.0.join(name)).ok()
+        }
+
+        fn text(&self, name: &str) -> String {
+            String::from_utf8(self.bytes(name).unwrap()).unwrap()
+        }
+    }
+
+    impl Drop for Files {
+        fn drop(&mut self) {
+            let _ = std::fs::remove_dir_all(&self.0);
+        }
+    }
+
+    // 快三 is in reject.tsv, 坏词 in remove.tsv; 成人 电影 a line of apart.tsv, 成人 教育 kept by together.tsv
+    const LM: &str = "\\data\\\nngram 1=9\nngram 2=5\nngram 3=3\n\n\\1-grams:\n\
+        -5\t<unk>\n-1\t你\t-0.5\n-1.5\t好\n-3\t成人\t-0.2\n-3\t电影\n-3\t教育\n-4\t快三\t-0.3\n-4\t坏词\n-2\t甲丙\n\n\\2-grams:\n\
+        -0.3\t你 好\t-0.1\n-0.5\t成人 电影\t-0.1\n-0.6\t成人 教育\t-0.4\n-1\t你 快三\n-1\t快三 成人\n\n\\3-grams:\n\
+        -0.7\t你 好 你\n-0.2\t快三 成人 教育\n-0.9\t成人 教育 好\n\n\\end\\\n";
+
+    fn lists(test: &str) -> Files {
+        Files::new(test).with(&[
+            ("lm.arpa", LM),
+            (
+                "dict.txt",
+                "你\tni\t0\n好 hao\n坏词 huai'ci\n成人 cheng'ren\n教育 jiao'yu\n电影 dian'ying\n甲丙 jia'bing\n",
+            ),
+            ("remove.tsv", "坏词\tjunk\n"),
+            ("reject.tsv", "快三\tjunk\n好\tphrase\n"),
+            ("apart.tsv", "成人 + 电影 教育\n"),
+            ("together.tsv", "成人\t教育\n"),
+            (
+                "new.words",
+                "# youmo words 1\n# layer: new\n耗子\thao'zi\t-4.000\n好\thao\t-3.000\n快三\tkuai'san\t-2.000\n",
+            ),
+            ("latin.words", "# youmo words 1\n# layer: latin\n好耶\thao'ye\t-5.000\n耗子\thao'zi\t-6.000\n"),
+        ])
+    }
+
+    const LISTS: &str =
+        "--lm @lm.arpa --remove @remove.tsv --reject @reject.tsv --apart @apart.tsv --together @together.tsv";
+
+    #[test]
+    fn the_data_is_the_model_less_the_lists_and_the_packs_in_layers() {
+        let d = lists("pinyin");
+        d.run(&format!("pinyin -o @p.data {LISTS} @dict.txt @new.words @latin.words")).unwrap();
+        let held = d.bytes("p.data").unwrap();
+        let data = PinyinData::open(&held, true).unwrap();
+        let words: Vec<String> = (0..data.vocabulary.size()).map(|i| data.vocabulary.word(i)).collect();
+        let id = |w: &str| words.iter().position(|x| x == w).map(|i| i as i32);
+        // 快三 from the model and the pack, though the pack was made before; 好 is in reject.tsv and a dictionary
+        assert_eq!((id("快三"), id("坏词")), (None, None));
+        let word = |w: &str| (data.layers.layer(id(w).unwrap()), data.model.score1(id(w).unwrap()));
+        assert_eq!(word("好"), (0, -1.5), "the dictionary's layer and the model's score");
+        assert_eq!(word("耗子"), (1, -4.0), "the first pack's");
+        assert_eq!(word("好耶"), (2, -5.0));
+        let pair = |a: &str, b: &str| data.model.context(id(a).unwrap(), id(b).unwrap()) as i32 >= 0;
+        assert!(pair("你", "好") && pair("成人", "教育") && !pair("成人", "电影"));
+        assert!(
+            data.model.backoff1(id("成人").unwrap()) != -0.2,
+            "成人 lost 电影, so what it backs off to is weighed anew"
+        );
+        assert_eq!(data.model.backoff1(id("好").unwrap()), 0.0);
+
+        let exact = "probability max error 0.0000, mean 0.00000";
+        let said = deviations(&d.options(&format!("check --data @p.data {LISTS} @dict.txt @new.words"))).unwrap();
+        assert_eq!(
+            said,
+            format!(
+                "1-grams: 7, {exact}, backoff max error 0.0000, mean 0.00000\n2-grams: 2, {exact}, backoff max error 0.0000, mean 0.00000\n3-grams: 2, {exact}\n"
+            )
+        );
+        // a pair's probability half off in the one, its context's and the others' as they were
+        let d = d.with(&[("off.arpa", &LM.replace("-0.3\t你 好", "-0.8\t你 好"))]);
+        let off = LISTS.replace("@lm.arpa", "@off.arpa");
+        let said = deviations(&d.options(&format!("check --data @p.data {off} @dict.txt @new.words"))).unwrap();
+        assert!(said.contains(&format!("1-grams: 7, {exact}")), "{said}");
+        assert!(said.contains("2-grams: 2, probability max error 0.5000, mean 0.25000"), "{said}");
+        // against the model as it came, what was taken out is missed
+        let whole = deviations(&d.options("check --data @p.data --lm @lm.arpa @dict.txt")).unwrap_err().0;
+        assert_eq!(whole, "\"快三\" is not in the compiled vocabulary");
+    }
+
+    #[test]
+    fn rules_that_do_nothing_stop_the_compile_unless_they_are_asked_for() {
+        let d = lists("idle").with(&[("together.tsv", "成人\t教育\n你\t好\n成人\t快三\n")]);
+        // 成人 快三 too goes with 快三, not by the rules
+        let d = d.with(&[("apart.tsv", "成人 + 电影 教育 快三\n"), ("lm.arpa", &LM.replace("你 快三", "成人 快三"))]);
+        let compile = format!("pinyin -o @p.data {LISTS} --cut @cut.tsv");
+        let stopped = d.run(&format!("{compile} @dict.txt")).unwrap_err().0;
+        assert!(stopped.ends_with("to be taken out:\n你\t好\n快三\n成人\t快三"), "{stopped}");
+        assert!(d.bytes("p.data").is_none());
+        assert_eq!(
+            d.text("cut.tsv").split('\t').take(2).collect::<Vec<_>>(),
+            ["成人", "电影"],
+            "to be read all the same"
+        );
+        d.run(&format!("{compile} --idle @idle.tsv @dict.txt")).unwrap();
+        assert_eq!(d.text("idle.tsv"), "你\t好\n快三\n成人\t快三\n");
+        assert!(d.bytes("p.data").is_some());
+
+        let nowhere = d.run(&format!("pinyin -o @p.data {LISTS} --idle @idle.tsv --cut @no/cut.tsv @dict.txt"));
+        assert!(nowhere.unwrap_err().0.contains("no/cut.tsv: "));
+        let alone = d.run("pinyin -o @p.data --lm @lm.arpa --idle @idle.tsv @dict.txt").unwrap_err().0;
+        assert_eq!(alone, "--together, --cut and --idle are for --apart");
+    }
+
+    // contract: lexicon/'s files, passed as EngineDataPlugin passes them, are read by this build
+    #[test]
+    fn the_lists_the_app_build_passes_compile() {
+        let d = lists("lexicon");
+        let lexicon = concat!(env!("CARGO_MANIFEST_DIR"), "/../../../lexicon");
+        let flags = ["remove", "reject", "apart", "together", "readings", "misreadings", "tones"]
+            .map(|list| format!("--{list} {lexicon}/{list}.tsv"));
+        d.run(&format!(
+            "pinyin -o @p.data --lm @lm.arpa --idle @idle.tsv {} @dict.txt {lexicon}/latin.words",
+            flags.join(" ")
+        ))
+        .unwrap();
+    }
+
+    #[test]
+    fn a_table_takes_the_packs_words_the_data_still_has() {
+        let table = "键码=abcd\n码长=4\n[组词规则]\ne2=p11+p12+p21+p22\n[数据]\naa 甲\nbb 乙\ncc 丙\ndd 丁\naacc 旧\naadc 串\nbbdc 串\n";
+        let d = lists("table").with(&[
+            ("t.txt", table),
+            ("t.words", "# youmo words 1\n# layer: new\n乙丁\tyi'ding\t-4.000\n快三\tkuai'san\t-2.000\n甲丁\tjia'ding\t-2.000\n"),
+            ("gone.tsv", "甲丁\tjunk\n"),
+        ]);
+        d.run("pinyin -o @p.data --lm @lm.arpa --reject @gone.tsv @dict.txt @t.words").unwrap();
+        d.run("table -o @t.data --words @t.words --pinyin @p.data @t.txt").unwrap();
+        let held = d.bytes("t.data").unwrap();
+        let t = youmo_engine::data::CodeTable::open(&held, true).unwrap();
+        let of = |code: &str| -> Vec<String> {
+            t.exact_range(&youmo_engine::text::u16s(code)).map(|i| String::from_utf16_lossy(&t.text(i))).collect()
+        };
+        assert_eq!(of("bbdd"), ["乙丁"], "the pack's");
+        assert_eq!(of("aacc"), ["甲丙", "旧"], "the model's");
+        assert!(of("aadd").is_empty(), "turned down since the pack was made");
+    }
+
+    #[test]
+    fn a_pack_is_refused_thresholds_that_compare_with_nothing() {
+        let d = lists("pack");
+        d.run("pinyin -o @p.data --lm @lm.arpa @dict.txt").unwrap();
+        let rows = "你\t999\t2025\t5.0\t2.0\t2.0\t0.0\t1\n好\t99\t2025\t5.0\t2.0\t2.0\t0.0\t1\n好好\t99\t2025\t5.0\t2.0\t2.0\t0.0\t0\n";
+        let d = d.with(&[("c.tsv", &format!("{}\n{rows}", words::HEADER))]);
+        let pack =
+            |flags: &str| d.run(&format!("pack -o @n.words --data @p.data --layer new{flags} @c.tsv")).map_err(|e| e.0);
+        let refused = [
+            ("every run is seen once or more", " --min-count 0", "bad --min-count 0"),
+            ("nothing is less than NaN", " --min-pmi nan", "bad --min-pmi NaN"),
+            ("nothing reaches infinity", " --min-entropy inf", "bad --min-entropy inf"),
+            ("everything is over minus infinity", " --min-surprise -inf", "bad --min-surprise -inf"),
+        ];
+        text::agree(refused.map(|(why, flags, wrong)| (why, pack(flags).unwrap_err(), wrong.to_string())));
+        pack(" --min-count 1 --min-pmi -1").unwrap();
+        assert_eq!(d.text("n.words").lines().nth(2).and_then(|l| l.split('\t').nth(1)), Some("hao'hao"));
+    }
+
     #[test]
     fn a_zips_entry_is_read_by_its_name() {
-        let dir = std::env::temp_dir().join(format!("youmo-dict-{}", std::process::id()));
-        std::fs::create_dir_all(&dir).unwrap();
-        let path = dir.join("u.zip");
+        let d = Files::new("zip");
+        let path = d.0.join("u.zip");
         let mut zip = youmo_zip::ZipWriter::new(std::fs::File::create(&path).unwrap());
         for (name, text) in [("a.txt", "甲"), ("b.txt", "乙")] {
             zip.deflated(name, text.as_bytes()).unwrap();
@@ -691,6 +930,5 @@ mod tests {
         let path = path.to_str().unwrap();
         assert_eq!(unzipped(path, "b.txt").unwrap(), "乙");
         assert!(unzipped(path, "c.txt").unwrap_err().0.ends_with("no c.txt"));
-        std::fs::remove_dir_all(&dir).unwrap();
     }
 }

@@ -160,6 +160,7 @@ Activity，再自动回来」（另一个 Activity 停 2 秒自己 finish）。
 | `login_user` | 用户名框，`autofillHints=username`：密码管理器（模拟器上用 autofill-dummy）在这里给出账号建议 |
 | `login_password` | 密码框（textPassword），`autofillHints=password` |
 | `login_retry` | 密码框，回车（完成）当作密码输错：应用 `setText("")` 清空，等着重输 |
+| `login_show` | 密码框，上方的「显示密码」按钮用 `setInputType` 在 0x81（密码）和 0x91（可见密码）之间切换，每次重启输入；显示时按钮写「隐藏密码」 |
 
 ### `search` 搜索框和自动补全：控件自己定的输入类型
 

@@ -43,7 +43,7 @@ struct Sightings {
     after: BTreeSet<Text>,
 }
 
-/// Stretches seen, not yet learned.
+/// Stretches seen, not yet learned, each with at most [SIDES] characters a side: more would only be written out.
 #[derive(Default)]
 pub struct Staged {
     stretches: LinkedMap<Text, Sightings>,
@@ -55,8 +55,11 @@ impl Staged {
     pub fn seen(&mut self, text: &[u16], before: &[u16], after: &[u16]) -> bool {
         let mut s = self.stretches.remove(&text.to_vec()).unwrap_or_default();
         s.seen += 1;
-        s.before.insert(before.to_vec());
-        s.after.insert(after.to_vec());
+        for (side, c) in [(&mut s.before, before), (&mut s.after, after)] {
+            if side.len() < SIDES {
+                side.insert(c.to_vec());
+            }
+        }
         if s.seen >= SEEN && s.before.len() >= SIDES && s.after.len() >= SIDES {
             return true;
         }
@@ -153,7 +156,8 @@ pub fn found(chars: &[Text], ends: &[usize]) -> Vec<(Found, Text, Text, Range<us
 
 /// What 笔画's 分词 recalls of a run, split as for [found]: each stretch of single characters, its grammar's characters
 /// at either end off it (甜王 of 甜王来了), and each of the model's words with a character past the BMP, which the
-/// strokes' dictionary has not, each with its place in [chars]. The last [RECALLED], a run being mostly words the dictionary has.
+/// strokes' dictionary has not, each with its place in [chars]. The last [RECALLED], a run being mostly words the
+/// dictionary has.
 pub fn recalled(chars: &[Text], ends: &[usize]) -> Vec<(Text, Range<usize>)> {
     let mut out = Vec::new();
     for stretch in ranges(chars, ends).chunk_by(|x, y| x.1 - x.0 == 1 && y.1 - y.0 == 1) {
@@ -243,6 +247,23 @@ mod tests {
         assert!(!s.seen(&t, &u16s("找"), &u16s("来")));
         assert!(s.seen(&t, &Text::new(), &u16s("来")));
         assert!(s.is_empty());
+    }
+
+    #[test]
+    fn a_stretch_among_many_characters_on_one_side_is_two_sightings_and_still_waits_for_the_other_side() {
+        let mut s = Staged::default();
+        let t = u16s("张小明");
+        for before in chars("找叫去问和给让喊请带") {
+            assert!(!s.seen(&t, &before, &u16s("说")));
+        }
+        let sightings = s.sightings();
+        assert_eq!(sightings.len(), SIDES);
+        let mut again = Staged::default();
+        for (text, before, after) in &sightings {
+            assert!(!again.seen(text, before, after));
+        }
+        assert_eq!(again.sightings(), sightings);
+        assert!(again.seen(&t, &u16s("找"), &u16s("来")) && s.seen(&t, &u16s("找"), &u16s("来")));
     }
 
     #[test]

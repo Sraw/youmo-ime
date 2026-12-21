@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's 笔画 lists over a small made-up `stroke.data` (`parity/stroke/`), held to the Rust port's byte for byte.
+//! 笔画's lists over a small made-up `stroke.data`, held to the golden file (`parity/stroke/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -37,27 +37,27 @@ fn check(dump_name: &str) {
 }
 
 #[test]
-fn ranks_a_sessions_characters_as_kotlin() {
+fn ranks_a_sessions_characters_as_recorded() {
     check("session.tsv");
 }
 
 #[test]
-fn ranks_a_sessions_words_as_kotlin() {
+fn ranks_a_sessions_words_as_recorded() {
     check("words.tsv");
 }
 
 #[test]
-fn looks_up_as_kotlin() {
+fn looks_up_as_recorded() {
     check("lookup.tsv");
 }
 
 #[test]
-fn filters_another_lists_as_kotlin() {
+fn filters_another_lists_as_recorded() {
     check("filter.tsv");
 }
 
 #[test]
-fn indexes_as_kotlin() {
+fn indexes_as_recorded() {
     check("index.tsv");
 }
 

@@ -17,7 +17,7 @@ import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
 import { SPEED_IN_APP, SPEED_IN_KEYBOARD, speedOf, speedRows, speedSaid, STOPPED_LEFT, STOPPED_TALK } from '../common/VoiceSpeed';
 import { askSpeed, speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
-import { BLUE, Chevron, GREY, HINT_FILL, INSETS, MAX_WIDTH, PageBar } from '../common/Look';
+import { BLUE, Chevron, GREY, HINT_FILL, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -302,6 +302,14 @@ struct VoiceSettingsPage {
     return VOICE_SENSITIVITIES.find((m: string[]) => m[0] === this.s.voiceSensitivity) ?? VOICE_SENSITIVITIES[0];
   }
 
+  private endMark(): string[] {
+    return VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0];
+  }
+
+  private long(choices: string[][]): boolean {
+    return longChoices(this.getUIContext(), choices);
+  }
+
   private home(): void {
     this.getUIContext().getRouter().pushUrl({ url: HOME_PAGE }, router.RouterMode.Single)
       .catch((e: Error) => hilog.error(DOMAIN, TAG, 'page: %{public}s', e.message));
@@ -415,16 +423,11 @@ struct VoiceSettingsPage {
             .id('settings-microphone')
 
             this.section('说话')
-            Row({ space: 12 }) {
-              this.titled({ title: '怎么开始说话', summary: voiceStartLine(this.s.holdTalks, this.s.toolbar) })
-              Select(HOLD_CHOICES.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
-                .selected(this.s.holdTalks ? 0 : 1)
-                .value(HOLD_CHOICES[this.s.holdTalks ? 0 : 1][1])
-                .onSelect((i: number) => this.put(SPACE_LONG_PRESS, HOLD_CHOICES[i][0]))
-                .id('voice-how-to-talk')
-            }
-            .width('100%')
-            .padding({ top: 10, bottom: 10 })
+            pickRow({
+              title: '怎么开始说话', summary: voiceStartLine(this.s.holdTalks, this.s.toolbar), choices: HOLD_CHOICES,
+              value: HOLD_CHOICES[this.s.holdTalks ? 0 : 1][0], said: '', id: 'voice-how-to-talk', offered: true, wide: this.long(HOLD_CHOICES),
+              pick: (i: number) => this.put(SPACE_LONG_PRESS, HOLD_CHOICES[i][0])
+            })
             Row({ space: 12 }) {
               this.titled({ title: '说话时暂停播放', summary: '说话时其他应用的音乐、视频暂停，说完继续' })
               Toggle({ type: ToggleType.Switch, isOn: this.s.voicePause })
@@ -439,18 +442,11 @@ struct VoiceSettingsPage {
             .padding({ top: 10, bottom: 10 })
             .enabled(this.card.length === 0)
             .opacity(this.card.length === 0 ? 1 : 0.4)
-            Row({ space: 12 }) {
-              this.titled({ title: '灵敏度', summary: this.sensitivity()[2] })
-              Select(VOICE_SENSITIVITIES.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
-                .selected(Math.max(0, VOICE_SENSITIVITIES.findIndex((m: string[]) => m[0] === this.s.voiceSensitivity)))
-                .value(this.sensitivity()[1])
-                .onSelect((i: number) => this.put(VOICE_SENSITIVITY, VOICE_SENSITIVITIES[i][0]))
-                .id('voice-sensitivity')
-            }
-            .width('100%')
-            .padding({ top: 10, bottom: 10 })
-            .enabled(this.card.length === 0)
-            .opacity(this.card.length === 0 ? 1 : 0.4)
+            pickRow({
+              title: '灵敏度', summary: this.sensitivity()[2], choices: VOICE_SENSITIVITIES, value: this.sensitivity()[0], said: '',
+              id: 'voice-sensitivity', offered: this.card.length === 0, wide: this.long(VOICE_SENSITIVITIES),
+              pick: (i: number) => this.put(VOICE_SENSITIVITY, VOICE_SENSITIVITIES[i][0])
+            })
             Column({ space: 6 }) {
               Row({ space: 12 }) {
                 this.titled({ title: '试一试灵敏度', summary: this.probing ? '像平常一样对着手机说一句（小声也行）' : '对着手机说一句，看每一档能不能听到' })
@@ -478,19 +474,12 @@ struct VoiceSettingsPage {
             .opacity(this.card.length === 0 ? 1 : 0.4)
 
             this.section('写出来的字')
-            Row({ space: 12 }) {
-              this.titled({ title: '句末句号', summary: this.s.voiceMarksAsSpaces ? '开着「标点换成空格」时句末什么都不加' :
-                (VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[2] })
-              Select(VOICE_END_MARKS.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
-                .selected(Math.max(0, VOICE_END_MARKS.findIndex((m: string[]) => m[0] === this.s.voiceEndMark)))
-                .value((VOICE_END_MARKS.find((m: string[]) => m[0] === this.s.voiceEndMark) ?? VOICE_END_MARKS[0])[1])
-                .onSelect((i: number) => this.put(VOICE_END_MARK, VOICE_END_MARKS[i][0]))
-                .id('voice-end-mark')
-            }
-            .width('100%')
-            .padding({ top: 10, bottom: 10 })
-            .enabled(this.card.length === 0 && !this.s.voiceMarksAsSpaces)
-            .opacity(this.card.length === 0 && !this.s.voiceMarksAsSpaces ? 1 : 0.4)
+            pickRow({
+              title: '句末句号', summary: this.s.voiceMarksAsSpaces ? '开着「标点换成空格」时句末什么都不加' : this.endMark()[2],
+              choices: VOICE_END_MARKS, value: this.endMark()[0], said: '', id: 'voice-end-mark',
+              offered: this.card.length === 0 && !this.s.voiceMarksAsSpaces, wide: this.long(VOICE_END_MARKS),
+              pick: (i: number) => this.put(VOICE_END_MARK, VOICE_END_MARKS[i][0])
+            })
             Row({ space: 12 }) {
               this.titled({ title: '标点换成空格', summary: '逗号、句号、问号这些都换成一个空格，句末不加标点' })
               Toggle({ type: ToggleType.Switch, isOn: this.s.voiceMarksAsSpaces })

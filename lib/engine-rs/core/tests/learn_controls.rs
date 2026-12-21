@@ -4,7 +4,11 @@
 //! The user's controls over the learning record where the goldens' sessions do not go: a disk that refuses writes or
 //! reads, and a clear killed half way.
 
-use std::io::{self, Write};
+#[allow(dead_code)]
+#[path = "runtime/disk.rs"]
+mod disk;
+
+use disk::{OnDisk, Refusing};
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::path::PathBuf;
 use std::sync::atomic::{AtomicBool, AtomicI64, AtomicUsize, Ordering};
@@ -16,7 +20,7 @@ use youmo_engine::learn::control::{LearningControl, Span};
 use youmo_engine::learn::record::{kinds, words};
 use youmo_engine::learn::records::{FORMAT, encode};
 use youmo_engine::learn::{Code, LearnLog, LearnRecord, LearnState, LogOptions, Row, log};
-use youmo_engine::platform::{LogFile, LogOutput, StdFile};
+use youmo_engine::platform::{LogFile, StdFile};
 use youmo_engine::store::EMPTIED;
 use youmo_engine::text::{Text, u16s};
 
@@ -78,127 +82,8 @@ impl Drop for Dir {
     }
 }
 
-/// What fails of the record's disk, as a phone's would.
-#[derive(Default)]
-struct Disk {
-    full: AtomicBool,
-    unreadable: AtomicBool,
-    refuse_opens: AtomicBool,
-    refuse_next_write: AtomicBool,
-    not_cut_back: AtomicBool,
-    killed_at_rename: AtomicBool,
-    /// Killed at this many changes of its files from now; 0: not.
-    kill_in: AtomicUsize,
-}
-
-impl Disk {
-    fn changes(&self) {
-        let left = self.kill_in.load(Ordering::SeqCst);
-        self.kill_in.store(left.saturating_sub(1), Ordering::SeqCst);
-        assert!(left != 1, "killed");
-    }
-}
-
-fn on(flag: &AtomicBool) -> bool {
-    flag.load(Ordering::SeqCst)
-}
-
 fn set(flag: &AtomicBool, to: bool) {
     flag.store(to, Ordering::SeqCst);
-}
-
-fn refused<T>() -> io::Result<T> {
-    Err(io::Error::other("refused"))
-}
-
-struct OnDisk {
-    real: Arc<dyn LogFile>,
-    disk: Arc<Disk>,
-}
-
-struct Appended {
-    real: Box<dyn LogOutput>,
-    disk: Arc<Disk>,
-}
-
-impl Write for Appended {
-    fn write(&mut self, buf: &[u8]) -> io::Result<usize> {
-        if on(&self.disk.full) || self.disk.refuse_next_write.swap(false, Ordering::SeqCst) {
-            return refused();
-        }
-        self.real.write(buf)
-    }
-
-    fn flush(&mut self) -> io::Result<()> {
-        self.real.flush()
-    }
-}
-
-impl LogOutput for Appended {
-    fn sync(&mut self) -> io::Result<()> {
-        self.real.sync()
-    }
-}
-
-impl LogFile for OnDisk {
-    fn name(&self) -> String {
-        self.real.name()
-    }
-    fn exists(&self) -> bool {
-        self.real.exists()
-    }
-    fn taken(&self) -> bool {
-        self.real.taken()
-    }
-    fn length(&self) -> u64 {
-        self.real.length()
-    }
-    fn read(&self) -> io::Result<Vec<u8>> {
-        if on(&self.disk.unreadable) { refused() } else { self.real.read() }
-    }
-    fn read_prefix(&self, length: usize) -> io::Result<Vec<u8>> {
-        self.real.read_prefix(length)
-    }
-    fn last_modified(&self) -> i64 {
-        self.real.last_modified()
-    }
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.real.set_last_modified(time)
-    }
-    fn create(&self) -> io::Result<Box<dyn LogOutput>> {
-        self.disk.changes();
-        if on(&self.disk.full) { refused() } else { self.real.create() }
-    }
-    fn append(&self) -> io::Result<Box<dyn LogOutput>> {
-        if on(&self.disk.refuse_opens) {
-            return refused();
-        }
-        Ok(Box::new(Appended { real: self.real.append()?, disk: self.disk.clone() }))
-    }
-    fn truncate(&self, length: u64) -> io::Result<()> {
-        if on(&self.disk.not_cut_back) { refused() } else { self.real.truncate(length) }
-    }
-    fn rename_to(&self, dest: &dyn LogFile) -> bool {
-        assert!(!on(&self.disk.killed_at_rename), "killed");
-        self.disk.changes();
-        self.real.rename_to(dest)
-    }
-    fn delete(&self) -> bool {
-        self.disk.changes();
-        self.real.delete()
-    }
-    fn create_new(&self) -> io::Result<bool> {
-        self.real.create_new()
-    }
-    fn mkdirs(&self) {
-        self.real.mkdirs();
-    }
-    fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
-        Arc::new(OnDisk { real: self.real.beside(suffix), disk: self.disk.clone() })
-    }
-    fn path(&self) -> String {
-        self.real.path()
-    }
 }
 
 fn corrected(keys: &str, text: &str, reading: &str, prev: &str, origin: i32) -> Vec<Row> {
@@ -226,7 +111,7 @@ fn uses(state: &LearnState, text: &str) -> i32 {
 /// A record on a [Disk] with its control, and what each told.
 struct Scene {
     dir: Dir,
-    disk: Arc<Disk>,
+    disk: Arc<Refusing>,
     clock: Arc<Clock>,
     log: SharedLog,
     control: LearningControl,
@@ -235,12 +120,16 @@ struct Scene {
 
 impl Scene {
     fn new() -> Scene {
-        Scene::opened(Disk::default())
+        Scene::opened(Refusing::default())
     }
 
-    fn opened(disk: Disk) -> Scene {
-        let (dir, clock, disk) = (Dir::new(), Clock::new(), Arc::new(disk));
-        let file = Arc::new(OnDisk { real: dir.file(log::FILE), disk: disk.clone() });
+    fn opened(disk: Refusing) -> Scene {
+        Scene::over(Dir::new(), disk)
+    }
+
+    fn over(dir: Dir, disk: Refusing) -> Scene {
+        let (clock, disk) = (Clock::new(), Arc::new(disk));
+        let file = Arc::new(OnDisk { real: dir.file(log::FILE), refusing: disk.clone() });
         let options = LogOptions { compact_at: 1 << 30, ..Default::default() };
         let mut log = LearnLog::new(Some(file), clock.clone(), options);
         log.open();
@@ -259,6 +148,23 @@ impl Scene {
         let s = Scene::new();
         s.guide();
         s
+    }
+
+    // 指导 in a file damaged under it, as a rewrite refused found
+    fn damaged() -> Scene {
+        let s = Scene::guided();
+        let mut log = s.dir.log();
+        log[FORMAT.header().len() + 4] ^= 1;
+        std::fs::write(s.dir.0.join(log::FILE), log).unwrap();
+        assert!(s.log().rewrite(&mut |_, _| true).is_err());
+        assert!(s.log().on_disk() && !s.log().takes_rewrites());
+        s
+    }
+
+    /// The next start, [disk] refusing.
+    fn reopened(self, disk: Refusing) -> Scene {
+        self.log().close();
+        Scene::over(self.dir, disk)
     }
 
     fn log(&self) -> std::sync::MutexGuard<'_, LearnLog> {
@@ -352,8 +258,8 @@ fn a_clear_of_a_record_that_stopped_taking_writes_fails_with_no_backup_told_to_g
         for recent in [true, false] {
             let why = format!("not cut back {not_cut_back}, the recent {recent}");
             let mut s = Scene::guided();
-            set(if not_cut_back { &s.disk.not_cut_back } else { &s.disk.refuse_opens }, true);
-            set(&s.disk.refuse_next_write, true);
+            set(if not_cut_back { &s.disk.cuts } else { &s.disk.opens }, true);
+            set(&s.disk.next, true);
             s.guide();
             assert!(!s.log().saving(), "{why}");
             let mut told = Vec::new();
@@ -420,8 +326,8 @@ fn a_forget_the_file_never_took_is_taken_back_in_memory() {
     s.taken_back_in_memory(token, "a second one");
 
     let mut s = Scene::guided();
-    set(&s.disk.refuse_opens, true);
-    set(&s.disk.refuse_next_write, true);
+    set(&s.disk.opens, true);
+    set(&s.disk.next, true);
     let token = s.forget("指导");
     assert!(!s.log().takes_rewrites());
     s.taken_back_in_memory(token, "the record stopped");
@@ -439,7 +345,7 @@ fn a_forget_is_not_taken_back_where_the_disk_still_refuses() {
     let mut s = Scene::guided();
     s.full(true);
     let token = s.forget("指导");
-    set(&s.disk.unreadable, true);
+    set(&s.disk.reads, true);
     assert_eq!(s.control.take_back(token), TakenBack::Failed, "the file does not read");
     assert_eq!((uses(s.log().state(), "指导"), s.told()), (0, 1));
     assert_eq!(s.control.take_back(token), TakenBack::Gone);
@@ -578,7 +484,7 @@ fn a_record_whose_file_did_not_open_takes_no_rewrite_and_no_act_back() {
             })
             .unwrap()
     };
-    let mut s = Scene::opened(Disk { refuse_opens: AtomicBool::new(true), ..Default::default() });
+    let mut s = Scene::opened(Refusing { opens: AtomicBool::new(true), ..Default::default() });
     assert!(!s.log().on_disk() && !s.log().takes_rewrites());
     assert!(!copied(&s));
     s.guide();
@@ -643,9 +549,9 @@ fn a_killed_clear_is_finished_as_the_clear_it_was() {
 fn a_whole_clear_killed_half_way_is_finished_with_the_tables_logs() {
     let mut s = Scene::guided();
     let (pinyin, wubi) = (s.dir.made("pinyin.user"), s.dir.made("wubi.log"));
-    let disk = Arc::new(Disk::default());
+    let disk = Arc::new(Refusing::default());
     set(&disk.killed_at_rename, true);
-    let killing: Arc<dyn LogFile> = Arc::new(OnDisk { real: pinyin.clone(), disk });
+    let killing: Arc<dyn LogFile> = Arc::new(OnDisk { real: pinyin.clone(), refusing: disk });
     let legacy = |pinyin: Arc<dyn LogFile>| {
         let wubi = wubi.clone();
         move |all: bool| if all { vec![pinyin.clone(), wubi.clone()] } else { vec![pinyin.clone()] }
@@ -829,8 +735,15 @@ fn only_the_logs_last_records_are_dropped_an_emptied_mark_not_among_them() {
 fn every_clear_takes_the_staged_stretches_with_it() {
     let staged =
         |s: &Scene, before: &str| s.log().staged().seen(&u16s("wubi"), &u16s("甜王"), &u16s(before), &u16s(""));
-    for clear in 0..3 {
-        let mut s = Scene::guided();
+    let rows = [
+        ("the recent", false, 0),
+        ("what is learned", false, 1),
+        ("everything", false, 2),
+        ("what is learned, the record damaged", true, 1),
+        ("everything, the record damaged", true, 2),
+    ];
+    let left = rows.map(|(why, damaged, clear)| {
+        let mut s = if damaged { Scene::damaged() } else { Scene::guided() };
         assert!(!staged(&s, "叫"));
         let on_disk = s.dir.file(&format!("{}.staged", log::FILE));
         assert!(on_disk.exists());
@@ -838,9 +751,126 @@ fn every_clear_takes_the_staged_stretches_with_it() {
             0 => assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some()),
             _ => assert!(s.control.clear_learned(clear == 2, &mut |_| {}).unwrap()),
         }
-        assert!(!on_disk.exists(), "{clear}");
-        assert!(!staged(&s, "去"), "seen once since: {clear}");
+        // a stretch still staged is learned as it is seen again
+        (why, on_disk.exists(), staged(&s, "去"))
+    });
+    assert_eq!(left, rows.map(|(why, ..)| (why, false, false)));
+}
+
+// 甜王 and as many more as it takes, each seen once; those the file beside the record has
+fn stages(s: &Scene, from: u32, n: u32) {
+    for i in from..from + n {
+        let text = format!("{}王", char::from_u32(0x4e00 + i).unwrap());
+        assert!(!s.log().staged().seen(&u16s("wubi"), &u16s(&text), &u16s("叫"), &u16s("")));
     }
+}
+
+fn staged_on_disk(s: &Scene) -> Vec<String> {
+    let file = std::fs::read_to_string(s.dir.0.join(format!("{}.staged", log::FILE))).unwrap();
+    file.lines().skip(1).map(|l| l.split('\t').nth(1).unwrap().chars().next().unwrap().to_string()).collect()
+}
+
+#[test]
+fn a_stretch_the_disk_did_not_take_is_in_the_file_at_the_next_one_seen() {
+    let s = Scene::guided();
+    stages(&s, 0, 1);
+    set(&s.disk.next, true);
+    stages(&s, 1, 1);
+    assert_eq!(staged_on_disk(&s), ["一"]);
+    stages(&s, 2, 1);
+    assert_eq!(staged_on_disk(&s), ["一", "丁", "丂"]);
+}
+
+#[test]
+fn a_full_disk_is_not_asked_to_write_the_staged_stretches_anew_at_each_one_seen() {
+    // (seen before the disk was full, seen after it until those meanwhile are in the file)
+    let rows = [("with a file", 1, 2), ("with none yet", 0, 200)];
+    let told = rows.map(|(why, before, after)| {
+        let s = Scene::guided();
+        stages(&s, 0, before);
+        s.full(true);
+        s.disk.kill_in.store(1000, Ordering::SeqCst);
+        stages(&s, 1, 100);
+        let few = 1000 - s.disk.kill_in.load(Ordering::SeqCst) < 10;
+        s.full(false);
+        stages(&s, 101, after);
+        (why, few, staged_on_disk(&s).contains(&"乢".to_string()))
+    });
+    assert_eq!(told, rows.map(|r| (r.0, true, true)));
+}
+
+// @Uat("PR-112")
+#[test]
+fn a_clear_of_the_recent_takes_the_words_typed_a_character_at_a_time_in_it() {
+    let runs = |s: &LearnState| {
+        let mut words: Vec<String> = s.runs.keys().map(|t| String::from_utf16_lossy(t)).collect();
+        words.sort();
+        words
+    };
+    let mut s = Scene::new();
+    let typed = |s: &Scene, word: &str, by: Option<i64>| s.log().run_typed(u16s(word), by);
+    let seq = s.guide();
+    typed(&s, "甲子", Some(seq));
+    s.clock.minutes(60);
+    let seq = s.guide();
+    typed(&s, "乙丑", Some(seq));
+    typed(&s, "丙寅", None);
+    let seq = s.guide();
+    typed(&s, "丁卯", Some(seq));
+    assert!(s.log().undo(seq));
+    assert_eq!(runs(s.log().state()), ["丙寅", "乙丑", "甲子"], "丁卯 backspaced");
+    assert!(s.control.clear_recent(Span::TenMinutes, &mut |_| {}).unwrap().is_some());
+    assert_eq!(runs(s.log().state()), ["甲子"]);
+    assert_eq!(runs(&s.filed()), ["甲子"]);
+}
+
+// the lines of the file beside the record, its header left out
+fn kept(dir: &Dir) -> Vec<String> {
+    let file = std::fs::read_to_string(dir.0.join(format!("{}.kept", log::FILE))).unwrap_or_default();
+    file.lines().skip(1).map(str::to_string).collect()
+}
+
+#[test]
+fn the_old_firsts_the_disk_did_not_take_as_moved_are_moved_at_the_next_start() {
+    let order = || (vec![u16s("tb:wbx")], Vec::new());
+    let rows = [("the file not opened", true), ("its write refused", false)];
+    let got = rows.map(|(why, opens)| {
+        let s = Scene::guided().reopened(Refusing { opens: AtomicBool::new(opens), ..Default::default() });
+        set(&s.disk.next, !opens);
+        s.log().move_firsts(&order());
+        assert!(s.log().state().firsts_moved);
+        let refused = kept(&s.dir);
+        let s = s.reopened(Refusing::default());
+        let moved = s.log().state().firsts_moved;
+        s.log().move_firsts(&order());
+        (why, refused, moved, kept(&s.dir))
+    });
+    assert_eq!(got, rows.map(|(why, _)| (why, vec![], false, vec!["firsts_moved".to_string()])));
+}
+
+#[test]
+fn the_words_deleted_beside_the_record_are_those_it_has() {
+    let mut s = Scene::guided();
+    set(&s.disk.next, true);
+    s.forget("直到");
+    s.forget("指导");
+    assert_eq!(s.log().unwritten(), 1);
+    assert_eq!(kept(&s.dir), [""; 0], "not while the record lacks one");
+    assert!(s.log().drop_unwritten().unwrap());
+    assert_eq!(kept(&s.dir), ["buried\t指导"]);
+}
+
+#[test]
+fn many_words_deleted_at_once_write_the_file_beside_the_record_once() {
+    let words: Vec<Text> = (0..20).map(|i| u16s(&format!("甲{i}"))).collect();
+    let changes = |texts: &[Text]| {
+        let s = Scene::guided();
+        s.disk.kill_in.store(1000, Ordering::SeqCst);
+        s.log().delete_all(texts);
+        assert_eq!((kept(&s.dir).len(), s.filed().buried.len()), (texts.len(), texts.len()));
+        1000 - s.disk.kill_in.load(Ordering::SeqCst)
+    };
+    assert_eq!(changes(&words), changes(&words[..1]));
 }
 
 /// The files of [dir] holding [text] as plain UTF-8, with the record's name cut off.
@@ -904,6 +934,24 @@ fn a_clear_of_everything_killed_at_any_step_leaves_no_word_beside_a_cleared_reco
         kills += 1;
     }
     assert!(kills >= 6, "{kills}: the four files, the record's new one and its rename");
+}
+
+// a kill between the import and the file beside the record
+#[test]
+fn a_word_deleted_then_imported_is_not_buried_again_by_the_file_beside_left_as_it_was() {
+    let s = Scene::guided();
+    s.log().delete_all(&[u16s("指导")]);
+    let beside = s.dir.0.join(format!("{}.kept", log::FILE));
+    let before = std::fs::read(&beside).unwrap();
+    s.log().imports(vec![
+        LearnRecord::ImportBatch { id: 1, file: u16s("a"), local_day: 1, count: 1 },
+        LearnRecord::Imported { batch: 1, order: 0, text: u16s("指导"), reading: u16s("zhi dao") },
+    ]);
+    std::fs::write(&beside, before).unwrap();
+    let mut log = LearnLog::new(Some(s.dir.file(log::FILE)), s.clock.clone(), LogOptions::default());
+    log.open();
+    assert!(log.state().buried.is_empty());
+    assert!(!beside.exists(), "nothing left to keep");
 }
 
 #[test]

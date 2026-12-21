@@ -60,9 +60,9 @@ class UndoChip(
 ) {
     /**
      * Exactly one of [undo] and [lapsed] is called, once, on the main thread. [action]: the button's
-     * words (撤销, or 记住 of what is asked); [said] to a screen reader in their place.
+     * words (撤销, or 记住 of what is asked).
      */
-    class Undo(val undo: () -> Unit, val lapsed: () -> Unit = {}, @StringRes val action: Int = R.string.learning_undo, val said: String? = null)
+    class Undo(val undo: () -> Unit, val lapsed: () -> Unit = {}, @StringRes val action: Int = R.string.learning_undo)
 
     private var window: PopupWindow? = null
 
@@ -148,7 +148,7 @@ class UndoChip(
             if (replacing) ViewCompat.setAccessibilityPaneTitle(it, null)
             ViewCompat.setAccessibilityPaneTitle(it, message)
         }
-        val shownFor = if (shownMs == NoticeState.STAYS) shownMs else anchor.context.getSystemService(AccessibilityManager::class.java)?.let { a ->
+        val shownFor = anchor.context.getSystemService(AccessibilityManager::class.java)?.let { a ->
             // as long as its user needs: to read it, and to reach its button
             val content = if (undo != null) AccessibilityManager.FLAG_CONTENT_TEXT or AccessibilityManager.FLAG_CONTENT_CONTROLS
             else AccessibilityManager.FLAG_CONTENT_TEXT
@@ -212,9 +212,8 @@ class UndoChip(
         timed()
     }
 
-    // a time past the uptime clock's end would run at once
     private fun timed() {
-        if (shownFor != NoticeState.STAYS) anchor.postDelayed(timeout, shownFor)
+        anchor.postDelayed(timeout, shownFor)
     }
 
     // hidden, it neither shows nor takes a touch meant for what is under it
@@ -425,7 +424,7 @@ class UndoChip(
         // taken, not lapsed
         dismiss(animated = true)
         undo.undo()
-    }.apply { contentDescription = undo.said }
+    }
 
     // a text button in the accent colour, no block of colour
     private fun button(label: String, onClick: () -> Unit) = anchor.context.textView {

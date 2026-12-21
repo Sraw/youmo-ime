@@ -11,6 +11,7 @@ import android.content.DialogInterface
 import android.content.Intent
 import android.os.PowerManager
 import android.os.TransactionTooLargeException
+import android.os.UserManager
 import android.view.View
 import android.widget.TextView
 import androidx.lifecycle.lifecycleScope
@@ -18,6 +19,7 @@ import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.pack.TestShelves
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.PackGateView
@@ -49,7 +51,7 @@ import org.robolectric.shadows.ShadowDialog
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class PageNotOpenedUatTest {
 
-    private val h = KeyboardHarness()
+    private var h = KeyboardHarness()
 
     @Before
     fun start() {
@@ -172,10 +174,27 @@ class PageNotOpenedUatTest {
     @Test
     @Uat("LC-52")
     fun lockedNoPageIsOpenedAndItSaysWhen() {
-        shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(true)
-        panel(R.string.theme)
-        assertNull("nothing comes up behind the lock", opened())
-        assertEquals(listOf(s(R.string.page_not_opened_locked)), said())
+        // a keyboard of its own each, made unlocked, no page left over: a row that fails leaves nothing for the next
+        fun locked(keyguard: Boolean, unlocked: Boolean) {
+            h.close()
+            shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(false)
+            shadowOf(app.getSystemService(UserManager::class.java)).setUserUnlocked(true)
+            h = KeyboardHarness()
+            h.start()
+            generateSequence { opened() }.count()
+            shadowOf(app.getSystemService(KeyguardManager::class.java)).setKeyguardLocked(keyguard)
+            shadowOf(app.getSystemService(UserManager::class.java)).setUserUnlocked(unlocked)
+            AppUtil.launchMainToThemeList(h.service)
+            h.idle()
+            assertNull("nothing comes up behind the lock", opened())
+            assertEquals(listOf(s(R.string.page_not_opened_locked)), said())
+            h.after(7000)
+            assertNull("gone by itself", h.notice())
+        }
+        assertRows(
+            "on the lock screen" to { locked(keyguard = true, unlocked = true) },
+            "the lock screen gone, the storage not unlocked yet" to { locked(keyguard = false, unlocked = false) },
+        )
     }
 
     private fun clipMenu(item: Int) {

@@ -13,6 +13,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.daemon.HostConnection
 import org.fcitx.fcitx5.android.engine.learn.backup.BackupHead
 import org.fcitx.fcitx5.android.engine.learn.control.BackupOp
@@ -102,7 +103,7 @@ internal class LearningRestore(
                 // the picker takes any file: a wrong one (a video) is told from its head, never read whole, a backup read with a bound
                 val bytes = withContext(Dispatchers.IO) {
                     ctx.contentResolver.openInputStreamOrThrow(uri).use { input ->
-                        input.readPicked(HEAD, MAX_BACKUP) { ImportedText.isLearningBackup(it) || ImportedText.isUserExport(it) }
+                        input.readPicked(HEAD, MAX_BACKUP) { withEngineLibrary { ImportedText.isLearningBackup(it) || ImportedText.isUserExport(it) } }
                     }
                 }
                 if (bytes == null) {

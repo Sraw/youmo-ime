@@ -5,6 +5,7 @@ import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { Engine, RareChars, wordReads } from 'libyoumo_ohos.so';
 import { rareCharsOf, withEngine } from '../common/AppEngine';
+import { WordListParams } from '../common/InputMethods';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   ADDED, BLOCKED, LEARNED, ListsRead, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
@@ -13,10 +14,6 @@ import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-
-interface WordListParams {
-  kind: string;
-}
 
 @Entry
 @ComponentV2

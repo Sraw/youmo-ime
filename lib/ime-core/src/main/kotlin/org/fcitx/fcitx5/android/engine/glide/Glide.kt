@@ -4,7 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.glide
 
-/** A glide as the keyboard hands it: [path] over [layout] ([GlidePath]); [shift] capitalises an English word's first letter. */
+/** A glide as the keyboard hands it: [path] over [layout]; [shift] capitalises an English word's first letter. */
 class Glide(val path: FloatArray, val layout: GlideLayout, val shift: Boolean = false, val capsLock: Boolean = false)
 
 /** A glide reading: the [keys] it types, its likeliest [word] and score; [pinyin]: the word's syllables space-separated, for a pinyin glide. */

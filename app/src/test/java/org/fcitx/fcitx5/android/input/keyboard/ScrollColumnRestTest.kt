@@ -15,6 +15,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.Robolectric
@@ -102,6 +103,20 @@ class ScrollColumnRestTest {
         lay(HEIGHT * 3 / 4)
         rest()
         assertEquals(item * 3, view.scrollY)
+    }
+
+    // scrolled past the top, an item still lies in the padding there: not drawn, not to be picked
+    @Test
+    fun aTouchInThePaddingIsOnTheNearestItemInSight() {
+        lay(HEIGHT)
+        view.scrollTo(0, item * 2)
+        val top = view.paddingTop
+        val bottom = view.height - view.paddingBottom
+        assertTrue("a padding to touch", top > 0)
+        fun picked(y: Float) = column.itemAt(WIDTH / 2f, y + column.intoSight(WIDTH / 2f, y).second)
+        assertEquals(2, picked(0f))
+        assertEquals(2, picked(top + 1f))
+        assertEquals(column.itemAt(WIDTH / 2f, bottom - 1f), picked(view.height - 1f))
     }
 
     private companion object {

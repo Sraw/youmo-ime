@@ -3,7 +3,8 @@
 
 //! 笔画筛选 over a session whose list moves, is picked of and asked by place.
 
-use super::super::filter::{LOOK_AHEAD, StrokeFilter};
+use super::super::aux_code::{AuxKeys, AuxTable};
+use super::super::filter::{LOOK_AHEAD, StrokeFilter, StrokeMode};
 use super::super::filter_session::{FilterAct, StrokeFilterSession};
 use super::*;
 use crate::reading::WordReading;
@@ -162,4 +163,100 @@ fn with_lone_characters_only_a_backspace_deletes_what_is_typed() {
     f.session.filter_act(FilterAct::Singles(true));
     let s = f.session.apply(&Action::Backspace);
     assert_eq!((f.last(), lossy(&s.preedit), s.singles_only), (Some(Action::Backspace), "x".into(), true));
+}
+
+/// x typed, its candidates taken a piece at a time as pinyin's are: a pick stands for the start till a Backspace takes
+/// it back, and the cursor goes back to the piece it is at.
+#[derive(Default)]
+struct Pieces {
+    typed: bool,
+    picks: usize,
+    back: Option<usize>,
+}
+
+impl Pieces {
+    fn shown(&self) -> Snapshot {
+        let preedit = if self.typed { u16s("x") } else { Text::new() };
+        let all = if self.typed { ["样", "养", "羊", "王", "望"].map(u16s).to_vec() } else { Vec::new() };
+        Snapshot { total: all.len() as i32, ..Snapshot::new(Text::new(), preedit, all, 0, false, false, true, false) }
+    }
+}
+
+impl Session for Pieces {
+    fn apply(&mut self, action: &Action) -> Snapshot {
+        match action {
+            Action::Key { .. } => self.typed = true,
+            Action::Pick(_) | Action::Select(_) => {
+                self.picks = self.back.take().unwrap_or(self.picks) + 1;
+            }
+            Action::Cursor(at) => self.back = Some(*at as usize),
+            Action::Backspace => {
+                self.picks = self.back.take().unwrap_or(self.picks.saturating_sub(1));
+            }
+            _ => {}
+        }
+        self.shown()
+    }
+
+    fn reads(&self, _c: u16) -> bool {
+        true
+    }
+
+    fn learning(&self) -> bool {
+        true
+    }
+
+    fn set_learning(&mut self, _on: bool) {}
+
+    fn candidates(&mut self, from: i32, count: i32) -> Vec<Choice> {
+        let all = self.shown().candidates.into_iter().skip(from as usize).take(count as usize);
+        all.map(|text| Choice { text, ..Choice::default() }).collect()
+    }
+
+    fn offers(&mut self, _index: i32) -> Offers {
+        Offers::NONE
+    }
+
+    fn picks_held(&self) -> usize {
+        self.picks
+    }
+
+    fn piece_held(&self) -> Option<usize> {
+        self.back
+    }
+}
+
+// @Uat("PY-353")
+#[test]
+fn an_aux_code_begun_changes_nothing_of_what_picks_used_up() {
+    // 养 picked by its stroke n; then, with the code begun or not, (why, what is done, whether n filters again)
+    type Done = &'static [Action];
+    let rows: [(&str, Done, bool); 3] = [
+        ("the pick taken back", &[Action::Select(1), Action::Backspace, Action::Backspace], true),
+        ("gone back to and taken back", &[Action::Cursor(0), Action::Backspace], true),
+        ("gone back to and picked again", &[Action::Cursor(0), Action::Pick(0), Action::Backspace], false),
+    ];
+    let done = |aux: bool, actions: Done| {
+        let table = Rc::new(AuxTable::parse("养=ab\n羊=cd\n".as_bytes()).unwrap().table);
+        let strokes = strokes(&[("hshpn", "样"), ("nphhh", "养")], Box::new(|_| 0.0));
+        let filter = StrokeFilter::new(Some(strokes), LOOK_AHEAD, 0).with_mode(StrokeMode::PerChar);
+        let mut s = StrokeFilterSession::new(Pieces::default(), Some(filter), 3)
+            .with_aux(Box::new(move || Some(table.clone())), AuxKeys::Letters);
+        s.apply(&Action::key(b'x' as u16));
+        assert_eq!(texts(&s.apply(&Action::Stroke(b'n' as u16)).candidates), ["养"]);
+        assert!(!s.filtering() || s.apply(&Action::Pick(0)).commit.is_empty());
+        let mut last = None;
+        for a in actions {
+            // begun anew before each, but for the Backspace that would only end it
+            if aux && !matches!(a, Action::Backspace) {
+                assert!(s.filter_act(FilterAct::Aux).aux_code_on);
+            }
+            last = Some(s.apply(a));
+            assert!(!last.as_ref().unwrap().aux_code_on);
+        }
+        let last = last.expect("something done");
+        assert_eq!(s.filtering(), last.candidates.len() == 1, "the list is the one filtered");
+        s.filtering()
+    };
+    agree(rows.iter().map(|&(why, actions, filters)| (why, [false, true].map(|aux| done(aux, actions)), [filters; 2])));
 }

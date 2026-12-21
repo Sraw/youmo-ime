@@ -122,8 +122,8 @@ struct SettingsFile {
     values: Values,
 }
 
-/// The version of a theme (has light, has dark) the setting `key` is given by `asked` (`#light`, `#dark` or ""), as every
-/// app writes it: "" for a theme of one. None where it has not that one.
+/// The version of a theme (has light, has dark) the setting `key` is given by `asked` (`#light`, `#dark` or ""), as
+/// every app writes it: "" for a theme of one. None where it has not that one.
 pub(crate) fn version_for(key: &str, asked: &str, (light, dark): (bool, bool)) -> Option<&'static str> {
     match (asked, light && dark) {
         // one its theme had alone, the other added since
@@ -141,8 +141,8 @@ fn never_saved(d: &SettingDef, v: &Value) -> bool {
     d.key == "keyboard_layouts_offered" && matches!(v, Value::Text(t) if t.is_empty())
 }
 
-/// The settings of a settings.json that `platform` has, by key. `theme`: the value of the theme setting of a key as this
-/// phone writes it, None for a theme or a version it has not.
+/// The settings of a settings.json that `platform` has, by key. `theme`: the value of the theme setting of a key as
+/// this phone writes it, None for a theme or a version it has not.
 pub(crate) fn settings(
     bytes: &[u8],
     defs: &[SettingDef],
@@ -173,8 +173,8 @@ pub(crate) fn own_settings(
 }
 
 // an install's own record or a setting an older app's backup has, gone from the schema since: dropped, as
-// [SettingDef::local] is, not left as a later app's setting (calculation_replaces_sum: both of the sum's results offered;
-// */OfferWords: the tables and strokes learn their words unasked)
+// [SettingDef::local] is, not left as a later app's setting (calculation_replaces_sum: both of the sum's results
+// offered; */OfferWords: the tables and strokes learn their words unasked)
 const RETIRED: &[&str] = &[
     "stroke_page_hint_shown",
     "calculation_replaces_sum",

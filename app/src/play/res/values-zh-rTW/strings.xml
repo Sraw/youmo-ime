@@ -40,6 +40,6 @@
     <string name="play_pack_newer_no_space_before">剛才手機空間不夠，點此重試%1$s</string>
     <string name="play_pack_newer_network">沒有網路，沒下載下來，點此重試%1$s</string>
     <string name="play_pack_newer_failed">沒下載下來，點此重試%1$s</string>
-    <string name="play_pack_newer_damaged">下載的文件壞了，點此重新下載%1$s</string>
+    <string name="play_pack_newer_damaged">下載的檔案壞了，點此重新下載%1$s</string>
     <string name="play_pack_newer_broken">Google Play 下載的不能用，請在 Google Play 更新應用程式</string>
 </resources>

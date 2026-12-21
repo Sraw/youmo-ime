@@ -35,6 +35,7 @@ final class Restores {
     private let settings: UserDefaults
     private let wantStore: () -> Void
     private let wait: UInt32
+    private let pack: () -> URL?
     let backups: Backups
     /// A restore or an undo committed and not over: neither can be made, nor a backup.
     private(set) var pending: BackupPending?
@@ -50,16 +51,15 @@ final class Restores {
     // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)
     private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"
 
-    /// [launch]: this process's own name, another each start.
+    /// [launch]: this process's own name, another each start. [pack]: the text pack in force.
     init(dir: URL, settings: UserDefaults, launch: String = Restores.random(), wait: UInt32 = Shared.appLockWaitMs,
-         wantStore: @escaping () -> Void = Shared.wantStore) throws {
-        (self.dir, self.settings, self.wait, self.wantStore) = (dir, settings, wait, wantStore)
+         wantStore: @escaping () -> Void = Shared.wantStore, pack: @escaping () -> URL? = { Shared.pack }) throws {
+        (self.dir, self.settings, self.wait, self.wantStore, self.pack) = (dir, settings, wait, wantStore, pack)
         backups = try Backups(roots: .inGroup(dir), launch: launch)
     }
 
     static func random() -> String { UUID().uuidString.lowercased() }
 
-    private var pack: URL { dir.appendingPathComponent("text.youmopack") }
     private var engine: URL { dir.appendingPathComponent("engine", isDirectory: true) }
     private var clips: Clips { Clips(dir: dir.appendingPathComponent("clipboard").path) }
 
@@ -86,15 +86,18 @@ final class Restores {
 
     // MARK: the learning
 
-    private var hasPack: Bool { FileManager.default.fileExists(atPath: pack.path) && packGate(path: pack.path) == nil }
+    private var usable: URL? {
+        pack().flatMap { FileManager.default.fileExists(atPath: $0.path) && packGate(path: $0.path) == nil ? $0 : nil }
+    }
 
     /// [use] on an engine of the app's on the learning, which merges a restore waiting there as it opens or is told the
     /// settings; nil without a text pack that opens.
     private func onStore<T>(_ use: (Keyboard) throws -> T) throws -> T? {
-        guard hasPack else { return nil }
+        guard let pack = usable else { return nil }
         wantStore()
         try FileManager.default.createDirectory(at: engine, withIntermediateDirectories: true)
         AddressBackups.register(learning: engine, container: dir)
+        let file = Shared.stamp(pack)
         let opened: Keyboard
         do {
             opened = try Keyboard.onStore(data: pack.path, userDir: engine.path, offsetMs: Shared.offsetMs, lockWaitMs: wait,
@@ -102,6 +105,8 @@ final class Restores {
         } catch TypingError.Busy {
             throw RestoreFailure.keyboardBusy
         } catch {
+            if PackImport.gaveWay(pack, file) { return try onStore(use) }
+            if !PackImport.opens(pack) { return nil }
             throw RestoreFailure.wordsUnread
         }
         defer { if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) } }
@@ -239,7 +244,7 @@ final class Restores {
     func undo() throws {
         try refuseWhilePending()
         // asked for now, not left half done till there is a pack
-        if backups.undoInfo()?.learning == .latest, !hasPack { throw RestoreFailure.noPack }
+        if backups.undoInfo()?.learning == .latest, usable == nil { throw RestoreFailure.noPack }
         try committing { try backups.undo(owner: Self.random(), local: local()) }
     }
 
@@ -262,7 +267,7 @@ final class Restores {
         // a backup has the base's dictionaries without their compiled file: the keyboard has them once compiled here
         let dictionaries = dir.appendingPathComponent(Shared.dictionariesPath, isDirectory: true)
         if FileManager.default.fileExists(atPath: dictionaries.path) {
-            BaseShelf.change(in: dictionaries, pack: hasPack ? pack.path : nil, nil) { _, _ in }
+            BaseShelf.change(in: dictionaries, pack: usable?.path, nil) { _, _ in }
         }
         return p
     }

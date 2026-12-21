@@ -16,9 +16,9 @@ export const DIVIDER_INSET = 8;
 // px either side of a candidate's text: a Text a fraction short of room drops its last character
 const SLACK = 8;
 
-/** A text's width in px at a size in px, in the theme's font named. */
 const TONE_MARK_FP = 10;
 
+/** A text's width in px at a size in px, in the theme's font named. */
 export type Measure = (text: string, px: number, weight: number, font?: string) => number;
 
 export interface ShownWord {

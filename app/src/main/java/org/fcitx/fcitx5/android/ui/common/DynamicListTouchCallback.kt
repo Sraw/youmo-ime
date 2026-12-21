@@ -64,8 +64,18 @@ open class DynamicListTouchCallback<T>(
         viewHolder: RecyclerView.ViewHolder,
         target: RecyclerView.ViewHolder
     ): Boolean {
-        adapter.swapItem(viewHolder.bindingAdapterPosition, target.bindingAdapterPosition)
+        adapter.moveItem(viewHolder.bindingAdapterPosition, target.bindingAdapterPosition)
         return true
+    }
+
+    // a page's header is another adapter's row, whose position is not one of the list's
+    override fun canDropOver(recyclerView: RecyclerView, current: RecyclerView.ViewHolder, target: RecyclerView.ViewHolder) =
+        target.bindingAdapter === current.bindingAdapter
+
+    // not clearView: the row still settling there, a page left at once would lose the order
+    override fun onSelectedChanged(viewHolder: RecyclerView.ViewHolder?, actionState: Int) {
+        super.onSelectedChanged(viewHolder, actionState)
+        if (actionState == ItemTouchHelper.ACTION_STATE_IDLE) adapter.dropped()
     }
 
     override fun onSwiped(viewHolder: RecyclerView.ViewHolder, direction: Int) {

@@ -101,7 +101,6 @@ sealed class LearningOp {
     /** Removes [items] from their [ListItems] list. */
     data class RemoveItems(val items: List<ListedItem>) : LearningOp()
 
-
     enum class Listed { PINS, NO_PREDICT, TABLE_BLOCKS, DEMOTED }
 }
 

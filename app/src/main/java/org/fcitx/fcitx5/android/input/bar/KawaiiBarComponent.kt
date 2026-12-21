@@ -275,6 +275,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             onSwipedAcross = {
                 panelActions.dismiss()
                 idle.swiped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
+                timeClipboard()
             }
             onButtonMade = { button, made ->
                 val action: ((View) -> Unit)? = when (button) {

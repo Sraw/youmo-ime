@@ -496,6 +496,63 @@ mod tests {
     }
 
     #[test]
+    fn what_handwriting_knows_is_covered_or_the_build_fails() {
+        use crate::pinyin::{PinyinBuilder, UNKNOWN};
+        use youmo_engine::pinyin::syllables;
+        // [n] characters from 一 on, all but the last [parts] of them taken apart, but the last [orders] with an order
+        let check = |n: u32, parts: u32, orders: u32, cover: &str, table: &[i32]| {
+            let chars: Vec<char> = (0..n).map(|i| char::from_u32(0x4E00 + i).unwrap()).collect();
+            let mut i = Info::default();
+            let lines =
+                chars.iter().map(|&c| format!("U+{:X}\tkRSUnicode\t1.1\nU+{0:X}\tkTotalStrokes\t2\n", c as u32));
+            i.unihan(&lines.collect::<String>(), "u").unwrap();
+            i.radicals("1; 2F00; 4E00\n", "r").unwrap();
+            let first = |missing: u32| chars.iter().take((n - missing) as usize);
+            i.chaizi(&first(parts).map(|c| format!("{c}\t艹 龘\n")).collect::<String>());
+            i.orders(&first(orders).map(|c| format!("{c}\tH S\n")).collect::<String>(), "o").unwrap();
+            let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
+            b.model.unigram(UNKNOWN, -9.0, 0.0).unwrap();
+            let yi = syllables().id("yi");
+            // 㐀 has a reading and no card, 㐁 neither
+            for c in chars.iter().copied().chain(['㐀']) {
+                b.readings.add(crate::char_readings::ReadingSource::Tghz, c as i32, yi, 1);
+            }
+            let (info, data) = (i.build().unwrap(), b.build(&[]).unwrap());
+            let all: String = chars.iter().collect();
+            let cover = cover.replace('*', &all);
+            check_cover(
+                (&cover, "dir/c.txt"),
+                table,
+                &CharInfo::open(&info, true).unwrap(),
+                &PinyinData::open(&data, true).unwrap(),
+            )
+            .map_err(|e| e.0)
+        };
+        let said = check(100, 6, 8, "*，a\n", &[0x4E00, 0x4E01]).unwrap();
+        assert!(said.contains("of c.txt's 100: parts 94 (94.0%)"), "{said}");
+        assert!(said.contains("of c.txt's 100: the mainland's stroke order 92 (92.0%)"), "{said}");
+        assert!(said.ends_with("of the 通用规范汉字表's 2: 2 in c.txt\n"), "{said}");
+        assert!(check(8400, 470, 650, "*", &[]).is_ok());
+        let rows = [
+            (100, 7, 0, "*", &[][..], "7 characters without parts, below 94% or over 470: "),
+            (100, 0, 9, "*", &[], "9 characters without the mainland's stroke order, below 92% or over 650: "),
+            // the share alone would pass them
+            (8400, 471, 0, "*", &[], "471 characters without parts, "),
+            (8400, 0, 651, "*", &[], "651 characters without the mainland's stroke order, "),
+            (100, 0, 0, "*㐀", &[], "1 characters without radical, below 100% or over 0: 㐀"),
+            (100, 0, 0, "*㐁", &[], "1 characters without readings, below 100% or over 0: 㐁"),
+            (100, 0, 0, "a，b", &[], "no Han characters to check"),
+            (2, 0, 0, "*", &[0x4E01, 0x4E02], "1 characters of the 通用规范汉字表 (Unihan kTGH) missing: 丂"),
+        ];
+        // each said as far as [wrong] goes
+        crate::text::agree(rows.map(|(n, parts, orders, cover, table, wrong)| {
+            let wrong = format!("dir/c.txt:0: {wrong}");
+            let failed = check(n, parts, orders, cover, table).err().unwrap_or_default();
+            (format!("{n} {cover}"), failed.chars().take(wrong.chars().count()).collect(), wrong)
+        }));
+    }
+
+    #[test]
     fn levels_are_by_rank_and_the_traditional_of_what_is_ranked() {
         let ranks = ranked("U+4E00\tkTGH\t2013:1\nU+4E1C\tkTGH\t2013:2\n", "u", 2).unwrap();
         let bytes = levels(&ranks, "# x\n東\t东\n龘\t龘\n");

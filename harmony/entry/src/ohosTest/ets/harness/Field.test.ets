@@ -1,4 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
+import { sumRead, TouchAct } from 'libyoumo_ohos.so';
 import { preferences } from '@kit.ArkData';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
@@ -8,6 +9,15 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { Typing } from '../../../main/ets/ime/Typing';
+import { storedAs, WUBI_VERSION } from '../../../main/ets/common/InputMethods';
+
+// [key] after a code typed in [field]: the field's text, with + where the code goes on by it
+function keyAfterACode(h: KeyboardHarness, field: FakeField, key: string): string {
+  const before = h.preedit().length;
+  Typing.key(key);
+  h.settle();
+  return `${field.text}${h.preedit().length > before ? '+' : ''}`;
+}
 
 export default function fieldHarnessTest() {
   describe('FieldHarness', () => {
@@ -58,6 +68,72 @@ export default function fieldHarnessTest() {
       expect(text).assertEqual('10*25');
       expect(mid).assertEqual(0);
     }));
+    // a sum offered goes with the digit that made it, though the field told its cursor before the offer
+    it('aSumGoesAsADeletionEndsIt', 0, async () => harnessCase('FieldHarness/aSumGoesAsADeletionEndsIt', async () => {
+      const field = new FakeField();
+      field.text = '2+3 ';
+      field.start = field.end = 4;
+      const h = await KeyboardHarness.typing(field);
+      const offered: string[] = [];
+      for (let i = 0; i < 4; i++) {
+        h.tap('backspace');
+        h.settle();
+        offered.push(`${field.text}|${TOOLBAR.fold.sumLength()}`);
+      }
+      h.close();
+      expect(offered.join(' ')).assertEqual('2+3|3 2+|0 2|0 |0');
+    }));
+    // a held ⌫ deletes on without the sum looked for at each step: once the finger lets go, where the cursor is then
+    it('aHeldBackspaceLooksForTheSumOnce', 0, async () => harnessCase('FieldHarness/aHeldBackspaceLooksForTheSumOnce', async () => {
+      const field = new FakeField();
+      field.text = '1+'.repeat(100);
+      field.start = field.end = field.text.length;
+      const h = await KeyboardHarness.typing(field);
+      const looks = (): number => field.reads.filter((n: number) => n === sumRead()).length;
+      const before = looks();
+      const whole = field.text.length;
+      const f = h.press('backspace');
+      for (let i = 0; i < 20; i++) {
+        h.clock.advance(50);
+        h.settle();
+      }
+      const held = looks() - before;
+      const left = field.text.length;
+      h.lift(f, 'backspace');
+      const lifted = looks() - before;
+      h.close();
+      expect(left < whole - 2).assertTrue();
+      expect(held).assertEqual(0);
+      expect(lifted).assertEqual(1);
+    }));
+    // ⌫ down on the expanded page's side keys, another of them and a wide side's key tapped meanwhile: the sum waits for
+    // the last finger
+    it('aSumWaitsForTheLastFinger', 0, async () => harnessCase('FieldHarness/aSumWaitsForTheLastFinger', async () => {
+      const field = new FakeField();
+      field.text = '3+3 ';
+      field.start = field.end = 4;
+      const h = await KeyboardHarness.typing(field);
+      const pressed = (down: Set<number>, key: number, n: number): void => {
+        const act: TouchAct = { key: key, kind: 'pressed', x: 0, y: 0, n: n, text: '' };
+        h.acts.pressedOn(down, act);
+      };
+      pressed(h.acts.sideDown, 1, 1);
+      Typing.key('backspace');
+      h.settle();
+      const held: number[] = [];
+      for (const other of [h.acts.sideDown, h.acts.wideDown]) {
+        pressed(other, 2, 1);
+        pressed(other, 2, 0);
+        held.push(TOOLBAR.fold.sumLength());
+      }
+      pressed(h.acts.sideDown, 1, 0);
+      const lifted = TOOLBAR.fold.sumLength();
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('3+3');
+      expect(held.join()).assertEqual('0,0');
+      expect(lifted).assertEqual(3);
+    }));
     // ClientCases' measured order: another input method switched to (inputStop), ours again (nothing), then a field
     // focused: the keyboard types into it as into a new process's
     it('awayAndBackTypesInTheNextField', 0, async () => harnessCase('FieldHarness/awayAndBackTypesInTheNextField', async () => {
@@ -74,6 +150,19 @@ export default function fieldHarnessTest() {
       const texts = `${first.text}|${next.text}`;
       h.close();
       expect(texts).assertEqual('|你好');
+    }));
+    // English put on for an ArkUI email field, told of before the field starts: the code of the field left goes into
+    // neither
+    // @Uat("KB-386")
+    it('halfTypedThenAnEmailFieldIsDropped', 0, async () => harnessCase('FieldHarness/halfTypedThenAnEmailFieldIsDropped', async () => {
+      const first = new FakeField();
+      const h = await KeyboardHarness.typing(first);
+      h.type('wang');
+      const email = new FakeField(inputMethodEngine.PATTERN_EMAIL, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, 'EntryAbility');
+      h.switchField(email);
+      const seen = `${first.text}|${email.text}|${h.preedit()}|${Typing.shown.im}`;
+      h.close();
+      expect(seen).assertEqual('|||keyboard-us');
     }));
     // another field focused mid-word: what was typed is not carried into it
     it('switchFieldMidWord', 0, async () => harnessCase('FieldHarness/switchFieldMidWord', async () => {
@@ -210,6 +299,70 @@ export default function fieldHarnessTest() {
         expect(Typing.shown.scheme).assertEqual('MS');
         expect(text).assertEqual('');
         expect(offered > 0).assertTrue();
+      }));
+    // a table and 笔画 read their own keys alone there (二笔's marks, 仓颉's and the strokes' wildcard *): another mark, or
+    // a digit, puts the letters in as typed and itself after them
+    // @Uat("KB-387")
+    it('addressFieldsTablesMarks', 0, async () => harnessCase('FieldHarness/addressFieldsTablesMarks', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([
+        ['input_methods', '["engine-pinyin","engine-wubi","engine-erbi","engine-cangjie","engine-stroke"]']]));
+      const wrong: string[] = [];
+      // [why, input method, letters, the key after them, the field's text with + where the code goes on by that key]
+      const rows: [string, string, string, string, string][] = [
+        ['五笔 has no mark among its keys', 'engine-wubi', 'gg', '-', 'gg-'],
+        ['a digit picks no candidate in an address', 'engine-wubi', 'gg', '1', 'gg1'],
+        ['二笔 writes codes with ;', 'engine-erbi', 's', ';', '+'],
+        ['* is 二笔\'s wildcard', 'engine-erbi', 's', '*', '+'],
+        ['- is no key of 二笔\'s', 'engine-erbi', 's', '-', 's-'],
+        ['* is 仓颉\'s wildcard', 'engine-cangjie', 'a', '*', '+'],
+        ['- is no stroke; the strokes go in as drawn', 'engine-stroke', 'hs', '-', '一丨-'],
+        ['* is the strokes\' wildcard', 'engine-stroke', 'hs', '*', '+']
+      ];
+      // one keyboard for all, whose opening takes seconds
+      for (const r of rows) {
+        let got = '';
+        try {
+          const url = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+          h.switchField(url);
+          Typing.chooseMethod(r[1]);
+          h.settle();
+          for (const c of r[2]) {
+            Typing.key(c);
+            h.settle();
+          }
+          got = keyAfterACode(h, url, r[3]);
+        } catch (e) {
+          got = (e as Error).message;
+        } finally {
+          // its code ends with its field, none left to the next row
+          ImeEvents.inputStop();
+          h.settle();
+        }
+        if (got !== r[4]) {
+          wrong.push(`${r[0]} (${r[1]} ${r[2]} ${r[3]}): ${got}`);
+        }
+      }
+      h.close();
+      expect(wrong.join('\n')).assertEqual('');
+    }));
+    // a setting changed in the app has the table opened anew at the field's first code: its marks are its keys there too
+    // @Uat("KB-387")
+    it('addressFieldsTablesMarksAfterASettingChanged', 0, async () =>
+      harnessCase('FieldHarness/addressFieldsTablesMarksAfterASettingChanged', async () => {
+        const h = await KeyboardHarness.typing(new FakeField(), new Map<string, preferences.ValueType>([
+          ['input_methods', '["engine-pinyin","engine-erbi"]']]));
+        Typing.chooseMethod('engine-erbi');
+        h.settle();
+        await h.put(storedAs(WUBI_VERSION), '98');
+        const url = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+        h.switchField(url);
+        Typing.key('s');
+        h.settle();
+        const im = Typing.shown.im;
+        const got = keyAfterACode(h, url, ';');
+        h.close();
+        expect(im).assertEqual('engine-erbi');
+        expect(got).assertEqual('+');
       }));
     // ArkUI's email field drops Chinese put in: it starts in English, 中/英 still goes to 拼音; a web page's email field
     // (no ability told) keeps the input method, and the next field is back on 拼音

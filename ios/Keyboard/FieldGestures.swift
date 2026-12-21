@@ -73,7 +73,6 @@ final class FieldGestures {
     private var swipe: (before: String, selected: String, after: String, count: Int)?
     // the notice's, its middle left out where longer
     private static let said = 16
-    private static let noAccess = "要在系统设置里给键盘「允许完全访问」才能复制"
 
     init(_ field: GestureField) {
         self.field = field
@@ -270,7 +269,7 @@ final class FieldGestures {
             field.clipboard = text
             // without 完全访问 nothing is kept there: the text stays in the field
             guard field.clipboard == text else {
-                field.say(Self.noAccess, restore: false)
+                field.say(FullAccess.copying, restore: false)
                 return
             }
             guard name == "cut" else {

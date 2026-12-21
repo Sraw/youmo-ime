@@ -18,7 +18,8 @@ use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::Touch;
 use youmo_engine::session::{Action, Clock, Context, Session, Snapshot};
 use youmo_engine::table::{
-    NoShared, SLIPS, SavedPhrases, SlipCosts, TableDictionary, TableLanguage, TableOptions, TableParts, TableSession,
+    NoShared, SHORT, SLIPS, SavedPhrases, SlipCosts, TableDictionary, TableLanguage, TableOptions, TableParts,
+    TableSession,
 };
 use youmo_engine::text::{Text, code_point_count, lossy, u16s};
 
@@ -333,7 +334,7 @@ impl<'r> TableRun<'r> {
             // nothing to pick: a word missing or committing itself, one with no 重码, or a code too short to be sorted
             let Some((code, typed)) = piece.step else { continue };
             let shared = self.dictionary.table().exact_range(&code).len() >= 2;
-            if !typed.auto && shared && code.len() as i32 > self.options.no_sort_input_length {
+            if !typed.auto && shared && code.len() > SHORT {
                 out.push((text[piece.from..piece.to].to_vec(), code, text[..piece.from].to_vec()));
             }
         }

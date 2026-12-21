@@ -17,8 +17,9 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.commonWordsUnread
 import org.fcitx.fcitx5.android.engine.rs.ffi.syllablesPinyin
 import org.fcitx.fcitx5.android.engine.rs.ffi.wordSyllables
 import org.fcitx.fcitx5.android.engine.rs.wellFormed
+import org.fcitx.fcitx5.android.engine.user.dictionaryCall
 
-/** 常用词's file, read and written by the engine's rules: each word with what it may be typed for. */
+/** 常用词's file, read and written by the engine's rules, an IOException where they fail: each word with what it may be typed for. */
 class CommonWords private constructor(private val of: RsCommonWords) {
 
     val words: List<Word> by lazy { of.words.map(::wordOf) }
@@ -55,10 +56,10 @@ class CommonWords private constructor(private val of: RsCommonWords) {
     /** [full]: the words past the most kept. */
     class Imported(val words: CommonWords, val added: Int, val updated: Int, val full: List<Word>)
 
-    fun format(): String = commonWordsFormat(of)
+    fun format(): String = dictionaryCall { commonWordsFormat(of) }
 
-    /** These and [file]'s: a word both have takes [file]'s replacements after its own. */
-    fun importing(file: CommonWords): Imported = commonWordsImporting(of, file.of).let { i ->
+    /** These and [file]'s: a word both have becomes [file]'s; new ones are added, up to the most kept. */
+    fun importing(file: CommonWords): Imported = dictionaryCall { commonWordsImporting(of, file.of) }.let { i ->
         Imported(CommonWords(i.words), i.added.toInt(), i.updated.toInt(), i.full.map(::wordOf))
     }
 
@@ -73,7 +74,8 @@ class CommonWords private constructor(private val of: RsCommonWords) {
         fun of(words: List<Word>) = CommonWords(RsCommonWords(words.map { it.given() }, emptyList(), newer = false))
 
         /** [mine]'s changes since [base] laid over [theirs]. */
-        fun merged(base: CommonWords, mine: CommonWords, theirs: CommonWords) = CommonWords(commonWordsMerged(base.of, mine.of, theirs.of))
+        fun merged(base: CommonWords, mine: CommonWords, theirs: CommonWords) =
+            CommonWords(dictionaryCall { commonWordsMerged(base.of, mine.of, theirs.of) })
 
         /** What types [word] in full pinyin. */
         fun keys(word: Word): List<Pair<Kind, String>> = commonWordKeys(word.given()).map { Kind.entries[it.kind] to it.key }
@@ -90,8 +92,8 @@ class CommonWords private constructor(private val of: RsCommonWords) {
         /** [guess] is asked for the readings of the words the file gives none, all at once. */
         fun parse(text: String, guess: (List<String>) -> Map<String, String?> = { emptyMap() }): Read {
             val guessed = HashMap<String, String>()
-            commonWordsUnread(text).takeIf { it.isNotEmpty() }?.let(guess)?.forEach { (word, pinyin) -> if (pinyin != null) guessed[word] = pinyin }
-            val read = commonWordsRead(text, guessed)
+            dictionaryCall { commonWordsUnread(text) }.takeIf { it.isNotEmpty() }?.let(guess)?.forEach { (word, pinyin) -> if (pinyin != null) guessed[word] = pinyin }
+            val read = dictionaryCall { commonWordsRead(text, guessed) }
             return Read(CommonWords(read.words), read.skipped.map { Skipped(it.line.toInt(), it.text, Problem.entries[it.problem]) })
         }
     }

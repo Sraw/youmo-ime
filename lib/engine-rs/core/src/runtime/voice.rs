@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Voice behind the engine's door (`VoiceEditsGlue.kt` and `EngineAssets`' and `Engines`' voice calls): the user's words
-//! as voice's homophones and where they go in, same-sounding writings, and [VoiceEdits] fed the engines' commits,
+//! Voice behind the engine's door (`VoiceEditsGlue.kt` and `EngineAssets`' and `Engines`' voice calls): the user's
+//! words as voice's homophones and where they go in, same-sounding writings, and [VoiceEdits] fed the engines' commits,
 //! Backspaces and contexts, reading the user's words and the dictionary.
 
 use super::assets::EngineAssets;
@@ -622,7 +622,8 @@ impl<'d> Engines<'d> {
         let word = lossy(&ask.word);
         {
             let mut lexicon = self.parts.lexicon.borrow_mut();
-            // one added before and deleted while asked: nothing to mark; one marked meanwhile on the word list is marked
+            // one added before and deleted while asked: nothing to mark; one marked meanwhile on the word list is
+            // marked
             if ask.always && !lexicon.set_voice_always(&word, true) && !lexicon.voice_always().contains(&word) {
                 return false;
             }

@@ -1,9 +1,11 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
-import { harnessCase } from './Strict';
+import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
+import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
+import { choose, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { Want } from '@kit.AbilityKit';
@@ -298,6 +300,9 @@ export default function typingHarnessTest() {
         const h = await KeyboardHarness.typing(new FakeField());
         const pages: string[] = [];
         let refused = true;
+        afterCase(() => {
+          Typing.pageStarter = undefined;
+        });
         Typing.pageStarter = async (want: Want) => {
           pages.push(`${want.parameters?.['page']}`);
           if (refused) {
@@ -316,13 +321,82 @@ export default function typingHarnessTest() {
           setTimeout(done, 100);
         });
         const opened = Typing.shown.said;
-        Typing.pageStarter = undefined;
+        // refused with the field gone before the answer: not said. Read with no field, as the next one's start clears it
+        refused = true;
+        Typing.openApp('themes');
+        ImeEvents.inputStop();
+        await new Promise<void>((done: () => void) => {
+          setTimeout(done, 100);
+        });
+        const gone = Typing.shown.said;
         h.close();
-        expect(pages.join()).assertEqual('themes,themes');
+        expect(pages.join()).assertEqual('themes,themes,themes');
+        expect(gone).assertEqual('');
         expect(said).assertEqual('页面没有打开，可以从桌面点幽默输入法的图标');
         expect(undoable).assertFalse();
         expect(later).assertEqual('');
         expect(opened).assertEqual('');
       }));
+    // a tap on the code line is no edit of English's word, whose letters are the field's
+    it('aTapOnTheCodeLineLeavesEnglishsWord', 0, async () => harnessCase('TypingHarness/aTapOnTheCodeLineLeavesEnglishsWord', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      Typing.chooseMethod('keyboard-us');
+      h.settle();
+      h.type('hel');
+      Typing.codeCursorTo(0);
+      h.settle();
+      h.type('p');
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('help');
+    }));
+    // a pin the bar has no room for is refused and said, the bar as it was
+    // @Uat("TB-372")
+    it('aPinWithNoRoomIsRefused', 0, async () => harnessCase('TypingHarness/aPinWithNoRoomIsRefused', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const room = TOOLBAR.room;
+      const works = TOOLBAR.works;
+      const menu = TOOLBAR.menu;
+      afterCase(() => {
+        TOOLBAR.room = room;
+        TOOLBAR.works = works;
+        TOOLBAR.menu = menu;
+      });
+      TOOLBAR.works = ['undo', 'redo', 'clipboard', 'globe', 'emoji', 'voice', 'hide'];
+      TOOLBAR.menu = true;
+      TOOLBAR.room = 100;
+      const was = Typing.toolbar();
+      choose('globe', 'pin_left');
+      const said = Typing.shown.said;
+      await new Promise<void>((done: () => void) => {
+        setTimeout(done, 100);
+      });
+      const refused = Typing.toolbar();
+      TOOLBAR.room = 393;
+      choose('globe', 'pin_left');
+      await h.until(() => Typing.toolbar() !== was, 5000);
+      h.close();
+      expect(said).assertEqual('栏太窄，放不下');
+      expect(refused).assertEqual(was);
+    }));
+    it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {
+      let measures = 0;
+      // ten a character, 𠮷 (two units) one of them; Array.from would count its units on the device
+      const width = (start: string): number => {
+        measures++;
+        let wide = 0;
+        for (const _ of start) {
+          wide += 10;
+        }
+        return wide;
+      };
+      expect([-5, 0, 4, 5, 6, 14, 16, 25, 29, 99].map((x: number) => nearestEdge('a𠮷b', x, width)).join())
+        .assertEqual('0,0,0,0,1,1,3,3,4,4');
+      expect(nearestEdge('', 5, width)).assertEqual(0);
+      measures = 0;
+      nearestEdge('a'.repeat(60), 333, width);
+      expect(measures <= 7).assertTrue();
+    }));
   });
 }

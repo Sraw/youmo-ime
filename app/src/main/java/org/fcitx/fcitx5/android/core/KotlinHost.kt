@@ -189,8 +189,9 @@ class KotlinHost(
     @Volatile
     private var core: HostSeam? = null
     private val options = EngineOptions()
-    // whether [options] are the user's: their file read, or sure not to be there
+    // whether [options] are the user's: their file read, or sure not to be there, in a home that is settled
     private var optionsRead = false
+    private var configSettled = false
     private var writer: ConfigWriter? = null
 
     // ends when idle, so a stopped host keeps no thread
@@ -498,6 +499,7 @@ class KotlinHost(
         dataHome = data.dir
         val config = engine.config()
         configHome = config.dir
+        configSettled = config.writable
         configNotMoved = config.problem == ConfigHome.Problem.NOT_MOVED
         configUnreadableTold = false
         step("config")
@@ -814,7 +816,7 @@ class KotlinHost(
         val read = readConfig(EngineOptions.PATH)
         if (again && read.isFailure) return
         loadOptions(read.getOrNull(), directBoot)
-        optionsRead = read.isSuccess && !directBoot && configHome != null
+        optionsRead = read.isSuccess && !directBoot && configSettled
     }
 
     /**

@@ -1053,7 +1053,8 @@ fn alone_shape(cx: &Ctx, graph: &SyllableGraph, c: &Cand, readings: &mut Reading
     }
 }
 
-// whether [c] takes a slot of [level]: anything where no slip is held back, else what reads along [whole] or was recorded
+// whether [c] takes a slot of [level]: anything where no slip is held back, else what reads along [whole] or was
+// recorded
 fn ranks_here(
     cx: &Ctx,
     graph: &SyllableGraph,

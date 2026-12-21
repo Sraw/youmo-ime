@@ -170,7 +170,7 @@ class AddressSuffixesFragment : Fragment(), OnItemChangedListener<String> {
 
     private val isEmail get() = args.kind == EMAIL
 
-    // internal: tests drag as the touch helper would (swapItem)
+    // internal: tests drag as the touch helper would
     internal lateinit var ui: BaseDynamicListUi<String>
 
     override fun onCreateView(inflater: android.view.LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {

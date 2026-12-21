@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.engine.rs
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Entry
 import org.fcitx.fcitx5.android.ui.search.SettingsSearch.Kind
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 
@@ -37,6 +38,15 @@ class RustSettingsSearchTest {
     fun aResultIsTheEntryGiven() {
         val found = RustSettingsSearch(entries).find("振动").single()
         assertSame(entries[1], found.entry)
+    }
+
+    // one that threw would leave the whole search without an answer
+    @Test
+    fun halfACharacterInAnEntryIsRead() {
+        val half = "\uD83D"
+        val entry = Entry("振动$half", "强$half", listOf("按键$half"), "a", "a", keywords = listOf("震动$half"))
+        assertSame(entry, RustSettingsSearch(listOf(entry)).find("振动").single().entry)
+        assertTrue(RustSettingsSearch.isWorthAValue("振动强度$half"))
     }
 
     @Test

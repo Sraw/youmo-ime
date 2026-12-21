@@ -51,7 +51,6 @@ class ScrollListStoreTest {
         assertEquals(long.take(KeyLists.MAX_ITEM), (s["url"].first() as Text).text)
     }
 
-    // a full list saved over a later version's: its commands still written back, not cut by the limit
     @Test
     fun aCommandNotOfferedIsHiddenAndWrittenBack() {
         val s = ScrollListStore.parse("@1\nnumber\tt|+\tc|later_command\tc|stroke_h\tc|copy")

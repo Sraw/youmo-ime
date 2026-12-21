@@ -38,7 +38,8 @@ def candidates(path):
 
 def decided(lexicon):
     words = set()
-    for name in ('add.tsv', 'reject.tsv'):
+    # a word of remove.tsv is none the data knows any more, so a crawl brings it back as new
+    for name in ('add.tsv', 'reject.tsv', 'remove.tsv'):
         path = os.path.join(lexicon, name)
         if os.path.exists(path):
             words.update(r[0] for r in rows(path))

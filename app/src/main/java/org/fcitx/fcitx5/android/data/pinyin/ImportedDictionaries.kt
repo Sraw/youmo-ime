@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.data.pinyin
 
+import org.fcitx.fcitx5.android.core.EngineNotLoaded
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.data.pinyin.dict.SourceNames
 import org.fcitx.fcitx5.android.data.pinyin.dict.TextDictionary
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
@@ -257,8 +259,10 @@ object ImportedDictionaries {
         val times = killedReading(file.parentFile!!)?.takeIf { it.file == file }?.times ?: 0
         runCatching { mark.writeText("${times + 1}\t${file.name}") }.onFailure { Timber.w(it, "%s", READING) }
         try {
-            read(file, text)
-            return text.useLines(block = use)
+            return withEngineLibrary {
+                read(file, text)
+                text.useLines(block = use)
+            }
         } finally {
             text.delete()
             mark.delete()
@@ -319,6 +323,9 @@ object ImportedDictionaries {
             Timber.i("libime's dictionary %s: it reads, not noted", file.name)
             null
         }
+    } catch (e: EngineNotLoaded) {
+        // says nothing of the file either
+        throw e
     } catch (e: IOException) {
         // a full disk says nothing of the file
         if (dir.usableSpace < TEXT_PER_BYTE * file.length()) throw e

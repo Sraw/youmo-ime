@@ -1,5 +1,7 @@
 // The app pages' shared look: colours that follow dark mode, the title bar with its way back, cards, and the width a
 // page keeps on an unfolded or tablet screen.
+import { UIContext } from '@kit.ArkUI';
+import { hilog } from '@kit.PerformanceAnalysisKit';
 
 export const GREY: Resource = $r('sys.color.font_secondary');
 export const FAINT: Resource = $r('sys.color.font_tertiary');
@@ -106,6 +108,122 @@ export struct PageBar {
 export struct Chevron {
   build() {
     SymbolGlyph($r('sys.symbol.chevron_right')).fontSize(18).fontColor([FAINT]).margin({ left: 8 })
+  }
+}
+
+// characters past which an option's choice no longer fits beside its title
+const LONG_CHOICE = 8;
+
+// larger text widens a choice and its title's lines alike, so the bar falls with the square of the system's text size
+// (at 1.45 a choice of four characters left its summary five characters a line)
+export function longChoices(ui: UIContext, choices: string[][]): boolean {
+  const scale = ui.fp2px(1) / Math.max(1, ui.vp2px(1));
+  return choices.some((c: string[]) => c[1].length > LONG_CHOICE / (scale * scale));
+}
+
+interface RowWords {
+  title: string;
+  summary: string;
+}
+
+// a setting picked from [choices], each its value and text
+export interface PickRow extends RowWords {
+  choices: string[][];
+  value: string;
+  // shown for a [value] that is none of them
+  said: string;
+  id: string;
+  // greyed out where it means nothing (Android's enableUiOn)
+  offered: boolean;
+  // longChoices
+  wide: boolean;
+  pick: (i: number) => void;
+}
+
+@Builder
+function pickWords(r: RowWords) {
+  Column({ space: 2 }) {
+    Text(r.title).fontSize(16)
+    if (r.summary.length > 0) {
+      Text(r.summary).fontSize(13).fontColor(GREY)
+    }
+  }
+  .alignItems(HorizontalAlign.Start)
+  .layoutWeight(1)
+}
+
+@Builder
+function pickSelect(r: PickRow) {
+  Select(r.choices.map((c: string[]) => { const o: SelectOption = { value: c[1] }; return o; }))
+    .selected(Math.max(r.said.length > 0 ? -1 : 0, r.choices.findIndex((c: string[]) => c[0] === r.value)))
+    .value(r.choices.find((c: string[]) => c[0] === r.value)?.[1] ?? r.said)
+    .layoutWeight(r.wide ? 1 : 0)
+    // under the title the whole sentence shows: 性能档位's 自动 names this phone's tier at its end
+    .font({ size: r.wide ? 14 : 16 })
+    .onSelect((i: number) => r.pick(i))
+    .enabled(r.offered)
+    .id(r.id)
+}
+
+// A title and its choice beside it, or under it where a choice is long: beside, it squeezes the title into a narrow
+// column. Every one of these builders takes one object literal, written out at each call: ArkUI hands only that on by
+// reference, and any other argument stays what it was when the page was built.
+@Builder
+export function pickRow(r: PickRow) {
+  if (r.wide) {
+    Column({ space: 6 }) {
+      Row() {
+        pickWords({ title: r.title, summary: r.summary })
+      }
+      .width('100%')
+      Row() {
+        pickSelect({
+          title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: r.said, id: r.id, offered: r.offered,
+          wide: r.wide, pick: r.pick
+        })
+      }
+      .width('100%')
+    }
+    .alignItems(HorizontalAlign.Start)
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+    .opacity(r.offered ? 1 : 0.4)
+  } else {
+    Row({ space: 12 }) {
+      pickWords({ title: r.title, summary: r.summary })
+      pickSelect({
+        title: r.title, summary: r.summary, choices: r.choices, value: r.value, said: r.said, id: r.id, offered: r.offered,
+        wide: r.wide, pick: r.pick
+      })
+    }
+    .width('100%')
+    .padding({ top: 8, bottom: 8 })
+    .opacity(r.offered ? 1 : 0.4)
+  }
+}
+
+// a list opens where the one ticked is, as Android's does: [id] brought to the top of [within], which [scroller] moves.
+// After layout, when it has a place
+export function scrollToShow(ui: UIContext, scroller: Scroller, id: string, within: string): void {
+  setTimeout(() => {
+    try {
+      const at = ui.getComponentUtils().getRectangleById(id);
+      const top = ui.getComponentUtils().getRectangleById(within);
+      const y = scroller.currentOffset().yOffset + ui.px2vp(at.windowOffset.y - top.windowOffset.y);
+      scroller.scrollTo({ xOffset: 0, yOffset: Math.max(0, y) });
+    } catch (e) {
+      // the list left before its turn came: getRectangleById throws for what is gone
+      hilog.warn(0x5970, 'youmo', 'not scrolled: %{public}s', (e as Error).message);
+    }
+  }, 0);
+}
+
+// at once, so before another list is put in a Scroll both share; a Scroll that has gone is let be
+export function scrollAt(scroller: Scroller, y: number): void {
+  try {
+    scroller.scrollTo({ xOffset: 0, yOffset: y });
+  } catch (e) {
+    hilog.warn(0x5970, 'youmo', 'not scrolled: %{public}s', (e as Error).message);
   }
 }
 

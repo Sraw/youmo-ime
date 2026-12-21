@@ -6,6 +6,7 @@
 use super::*;
 use crate::learn::LearnRecord;
 use crate::learn::habit_ranker::Tier;
+use crate::learn::simplifier::Simplifier;
 use crate::pinyin::syllables;
 use crate::user::Entry;
 
@@ -133,6 +134,14 @@ fn a_lone_whole_code_commits_itself_but_for_a_word_of_the_users_own() {
         // blocked in pinyin, it is still the code's: what is left does not start to commit itself
         ("the table's blocked everywhere", wubi(), everywhere(given(false, &[])), None, "", &[]),
         ("one of two so", dictionary(&["wqiy 你", "wqiy 他"]), everywhere(given(false, &[])), None, "", &["他"]),
+        (
+            "the table's blocked everywhere, an import shown and left to pick",
+            wubi(),
+            Given { blocked: vec!["你"], ..given(false, &[("wqiyy", "你们呢")]) },
+            None,
+            "",
+            &["你们", "你们呢"],
+        ),
     ];
     agree(rows.into_iter().map(|(why, table, shared, blocked, commit, shown)| {
         let typist = Typist::new();
@@ -285,7 +294,7 @@ fn a_saved_word_comes_after_the_tables_first_of_its_code() {
     let typist = Typist::new();
     let table = wubi();
     let parts = typist.parts(&table, kept());
-    parts.saved.remember(&u16s("kkkk"), &u16s("工工"), None);
+    parts.saved.remember(&u16s("kkkk"), &u16s("工工"));
     assert_eq!(texts(&typist.with(&table, parts).keys("kkkk").candidates), ["叫", "工工", "员", "天"]);
 }
 
@@ -504,7 +513,7 @@ fn a_remembered_word_the_user_made_in_pinyin_is_the_word_before_the_next() {
     let language = parts.language.as_mut().unwrap();
     language.predictor = None;
     language.user = TableUser::Held(Box::leak(Box::new(user)));
-    parts.saved.remember(&u16s("abcd"), &u16s("人山"), None);
+    parts.saved.remember(&u16s("abcd"), &u16s("人山"));
     let mut t = typist.with(&table, parts);
     pick(&mut t, "abcd", "人山");
     pick(&mut t, "g", "高");
@@ -542,4 +551,164 @@ fn a_traditional_tables_characters_are_learned_simplified() {
     t.keys("ig ih ");
     let learned = |text: &str| typist.log.lock().unwrap().state().word_uses.contains_key(&u16s(text));
     assert!(learned("说") && !learned("說"));
+}
+
+// 乵交, 乵亵 and 乭人 are the model's words; with [listed] the table has 乵交 too, second of its code
+fn apart(listed: bool) -> Dictionary {
+    let mut entries = vec!["wa 乵", "vb 交", "hh 乭", "ps 人", "kkkk 乵亵"];
+    if listed {
+        entries.extend(["wavb 天", "wavb 乵交"]);
+    }
+    dictionary(&entries)
+}
+
+// the codes typed each by itself, then the run of them ended
+fn typed_apart(t: &mut Typing, codes: &str) {
+    codes.split(' ').for_each(|c| _ = t.keys(&format!("{c} ")));
+    t.act(Action::Reset);
+}
+
+fn reading_any(parts: &mut TableParts<'static>) {
+    parts.language.as_mut().unwrap().pinyin = Box::new(|_| Some(u16s("ren ren")));
+}
+
+#[test]
+fn a_word_typed_a_character_at_a_time_is_learned_but_where_blocked_or_deleted_and_not_the_users_again() {
+    type Before = fn(&Typist);
+    let delete: Before = |t| t.habits.delete(&u16s("乵交"));
+    let nothing = Given::default;
+    // (why, what was done before, the other input methods' words, learned)
+    let rows: [(&str, Before, Given, bool); 6] = [
+        ("new", |_| {}, nothing(), true),
+        (
+            "blocked under its code",
+            |t| {
+                let code = Code::new(kinds::table(&u16s("wubi")), u16s("wavb"));
+                t.habits.block_under(&code, &u16s("乵交"), true);
+            },
+            nothing(),
+            false,
+        ),
+        ("blocked everywhere", |_| {}, Given { blocked: vec!["乵交"], ..nothing() }, false),
+        ("deleted", delete, nothing(), false),
+        (
+            "deleted, then the user's again",
+            |t| {
+                t.habits.delete(&u16s("乵交"));
+                t.log.lock().unwrap().make_mine(&u16s("乵交"), &u16s("ren ren"));
+            },
+            nothing(),
+            true,
+        ),
+        ("deleted, then added by hand", delete, Given { added: vec!["乵交"], ..nothing() }, true),
+    ];
+    agree(rows.into_iter().map(|(why, before, shared, learned)| {
+        let shared = Rc::new(shared);
+        // its uses and whether it is the user's: where the table has it, where not
+        let each = [true, false].map(|listed| {
+            let typist = Typist::new();
+            before(&typist);
+            let table = apart(listed);
+            let mut parts = TableParts { shared: shared.clone(), ..typist.parts(&table, kept()) };
+            reading_any(&mut parts);
+            let already = typist.habits.mine_order(&u16s("乵交")) >= 0;
+            typed_apart(&mut typist.with(&table, parts), "wa vb");
+            // a use of one the table has or the user's, another the user's now
+            let expected = (i32::from(learned && (listed || already)), already || learned && !listed);
+            ((typist.uses("wavb", "乵交"), typist.habits.mine_order(&u16s("乵交")) >= 0), expected)
+        });
+        (why, each.map(|e| e.0), each.map(|e| e.1))
+    }));
+}
+
+#[test]
+fn a_word_typed_a_character_at_a_time_is_first_after_the_word_it_followed() {
+    // (why, what is typed before, the word before)
+    let rows = [("after a word picked", "kkkk", "乵亵"), ("after one typed so too", "hh ps", "乭人")];
+    agree(rows.map(|(why, before, prev)| {
+        let typist = Typist::new();
+        let mut t = typist.session(&apart(true), kept());
+        (0..2).for_each(|_| typed_apart(&mut t, &format!("{before} wa vb")));
+        let code = Code::new(kinds::table(&u16s("wubi")), u16s("wavb"));
+        let first = |prev: &str| typist.habits.first(&code, &u16s(prev)).map(|w| lossy(&w.text));
+        (why, [prev, "", "人"].map(first), [Some("乵交".into()), None, None])
+    }));
+}
+
+// 丁訂 is 乵交 simplified: 丁, which simplified text has too, only beside 訂
+#[test]
+fn a_traditional_word_typed_a_character_at_a_time_is_a_use_where_the_table_has_it_and_never_the_users() {
+    type Before = fn(&Typist);
+    let delete: Before = |t| t.habits.delete(&u16s("乵交"));
+    // (why, whether the table has 丁訂, what was done before, its uses, whether 乵交 is the user's after)
+    let rows: [(&str, bool, Before, i32, bool); 5] = [
+        ("the table's own", true, |_| {}, 1, false),
+        (
+            "blocked under its code",
+            true,
+            |t| {
+                let code = Code::new(kinds::table(&u16s("wubi")), u16s("wavb"));
+                t.habits.block_under(&code, &u16s("丁訂"), true);
+            },
+            0,
+            false,
+        ),
+        ("deleted as it is simplified", true, delete, 0, false),
+        ("not the table's: its code would never offer it", false, |_| {}, 0, false),
+        (
+            "nor is it a use of the user's, simplified",
+            false,
+            |t| t.log.lock().unwrap().make_mine(&u16s("乵交"), &u16s("ren ren")),
+            0,
+            true,
+        ),
+    ];
+    agree(rows.map(|(why, listed, before, uses, mine)| {
+        let typist = Typist::new();
+        before(&typist);
+        let table = dictionary(&["wa 丁", "vb 訂", "wavb 丁訂"][..if listed { 3 } else { 2 }]);
+        let mut parts = typist.parts(&table, kept());
+        let simplifier = Simplifier::read("訂\t交\n丁\t乵 丁\n".as_bytes(), b"");
+        parts.language.as_mut().unwrap().simplify = Box::new(move |t| simplifier.simplify(t));
+        reading_any(&mut parts);
+        typed_apart(&mut typist.with(&table, parts), "wa vb");
+        let is_mine = |text: &str| typist.habits.mine_order(&u16s(text)) >= 0;
+        let got = (typist.uses("wavb", "丁訂"), is_mine("乵交"), is_mine("丁訂") || is_mine("丁交"));
+        (why, got, (uses, mine, false))
+    }));
+}
+
+#[test]
+fn a_word_of_the_users_can_be_deleted_in_a_table_a_merged_dictionarys_only_blocked() {
+    let rows = [
+        ("added by hand", vec!["人山"], false, true),
+        ("imported", vec![], true, true),
+        ("a merged dictionary's", vec![], false, false),
+    ];
+    agree(rows.map(|(why, added, imported, deletes)| {
+        let typist = Typist::new();
+        if imported {
+            one_import(&typist);
+        }
+        let table = wubi();
+        let shared = Given { words: vec![("wqiy", "人山")], added, blockable: true, ..Given::default() };
+        let mut t = typist.with(&table, TableParts { shared: Rc::new(shared), ..typist.parts(&table, kept()) });
+        let shown = texts(&t.keys("wqiy").candidates);
+        let at = shown.iter().position(|c| c == "人山").unwrap_or_else(|| panic!("{shown:?}")) as i32;
+        (why, [Offer::Forget, Offer::Block].map(|o| t.session.offers(at).has(o)), [deletes, true])
+    }));
+}
+
+// 五笔拼音: one character by its code, the next by its pinyin
+#[test]
+fn a_word_typed_by_its_codes_and_by_pinyin_in_turn_is_the_users_under_its_code() {
+    let meta = format!("header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n{RULES}");
+    let table = made(&meta, &["wa 乵", "vb 交", "@jiao 交"]);
+    agree(["wa vb", "wa jiao", "wa"].map(|codes| {
+        let typist = Typist::new();
+        let mut parts = typist.parts(&table, TableOptions { auto_select: false, ..TableOptions::wubi_pinyin() });
+        reading_any(&mut parts);
+        typed_apart(&mut typist.with(&table, parts), codes);
+        (codes, typist.habits.mine_order(&u16s("乵交")) >= 0, codes != "wa")
+    }));
 }

@@ -53,4 +53,41 @@ final class NineColumnHarnessTests: HarnessCase {
         XCTAssertEqual(hao.currentTitle, "hao")
         XCTAssertEqual((hao.superview as? UIScrollView)?.contentOffset.y ?? -1, 0, "426's syllables shown from where 42's were scrolled to")
     }
+
+    private func column() -> [String] {
+        (0..<40).map { app.buttons["nine-side-\($0)"] }.prefix { $0.exists }.map(\.label)
+    }
+
+    /// The other boards of nine keys have the column too: 双拼's the marks, then what its keys spell; English's its own.
+    // @Uat("T9-117")
+    func testTheOtherNinesColumns() throws {
+        try launch(methods: "engine-shuangpin,engine-pinyin", options: "shuangpin_keyboard=NineKeys", key: "key-6")
+        XCTAssertEqual(h.controller.keys.shownBoard, "ShuangpinNine")
+        XCTAssertEqual(column().first, "，")
+        app.buttons["nine-side-0"].tap()
+        XCTAssertEqual(fieldText(), "，")
+        // ni in 小鹤 and 自然码 both
+        type("64")
+        XCTAssertTrue(column().contains("ni"), "\(column())")
+        step("sp9-column")
+        topBackspace()
+        app.buttons["key-reset"].tap()
+
+        try launch(methods: "keyboard-us,engine-pinyin", options: "english_keyboard=NineKeys,t9_english_typing=MultiTap", key: "key-4")
+        XCTAssertEqual(h.controller.keys.shownBoard, "EnglishNine")
+        XCTAssertTrue(h.controller.keys.backspaceTop)
+        XCTAssertTrue(column().contains("'"), "\(column())")
+        XCTAssertFalse(column().contains("，"), "\(column())")
+        app.buttons["nine-side-0"].tap()
+        XCTAssertEqual(fieldText(), ",")
+    }
+
+    /// ⌄'s page has ⌫ in its first row, where these nine keys have it.
+    private func topBackspace() {
+        app.buttons["expand"].tap()
+        XCTAssertTrue(app.cells["expanded-0"].waitForExistence(timeout: 5), app.debugDescription)
+        XCTAssertTrue(h.controller.keys.board.hasPrefix("ExpandedTop"), h.controller.keys.board)
+        app.buttons["expand"].tap()
+        XCTAssertFalse(app.cells["expanded-0"].exists)
+    }
 }

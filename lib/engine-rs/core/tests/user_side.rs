@@ -1,9 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! `UserSide` hears a step's records together but counts each against the state it left, as Kotlin's listener
-//! counts it as it is written: steps of several records (commits taken back and committed again, as a table's 造词
-//! does, pins, forgets) count as if synced after each record.
+//! `UserSide` hears a step's records together but counts each against the state it left, as one told of each as it is
+//! written would: steps of several records (commits taken back and committed again, as a table's 造词 does, pins,
+//! forgets) count as if synced after each record.
 
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};

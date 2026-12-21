@@ -20,6 +20,8 @@ extension TypingUITests {
     }
 
     private func checkPrediction(_ on: Bool, _ note: String) {
+        // the home page is left at its end, 备份与恢复's
+        reveal(app.descendants(matching: .any)["settings-shared"].firstMatch, up: true)
         open("settings-shared")
         let row = app.switches["setting-Prediction"].firstMatch
         XCTAssertTrue(row.waitForExistence(timeout: 5))

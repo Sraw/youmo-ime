@@ -53,6 +53,18 @@
 - **预期**：清空后还是"拼音"，第二次打的 nihao 也是在键盘上方、选了才进框，框里是「你好」；从别的框再点回来是"英文"。
 - **JVM**：`PasswordInputMethodHostTest.emptiedByItsAppForAnotherTryItKeepsIt`（清空后重新开始输入，还是拼音，编码不进框）、`PasswordFieldTest.emptiedByItsAppAFieldOfItsOwnGoesOn`（有自己编号的原生框清空了还是同一个；Compose、Flutter、网页一个 View 里有几个框，清空了当另一个）；设备上照跑。
 
+### PR-110 [P0] 密码框里换成中文后，语音、手写、滑行照样不能用
+- **前提**：B0-语音；**在键上划** 选滑行输入。
+- **操作**：点「密码」框，点地球键换成拼音；看工具栏（截图）；按住空格几秒，按着时看屏幕，再松手；从 m 不抬手依次划过 i、n、g、t、i、a，到 n 抬手（mingtian）；看候选栏和框里。再把 **在键上划** 选成笔画筛选，同样换成拼音，点 n i，从 v 键往左下划一撇。
+- **预期**：工具栏上没有能用的麦克风，手写按钮灰着；按着空格时不出现「准备中…」「加载中…」「正在听…」，也不要录音权限；划的时候没有轨迹，不出「明天」，框里不多字（首尾两个键在同一行：从一个键划到上面一行抬手，是这个键的上滑，会打出它的角标）；划一撇也没有轨迹、不筛选，候选还是 ni 的。
+- **JVM**：`VoiceKeyboardUatTest.aPasswordFieldHasNoVoice`（拼音状态下没有语音）；`HandwritingUatTest.aPasswordIsTypedOnAndHandwritingComesBackAfter`（HW-16，拼音和英文下手写都灰着）；`StrokeUatTest.anAddresssFieldDrawsStrokesAPasswordsNone`（拼音下密码框里划不出笔画）；滑行的 `KeyboardFieldsUatTest.noGlideInAPasswordInChinese`（换成拼音后滑行不问引擎，普通框里问）。
+
+### PR-111 [P1] 密码框里换成中文后，点应用的「显示密码」再藏起来，还是中文
+- **前提**：B0（拼音、双拼、英文都启用，别的框用拼音）；测试台的登录页（`--es page login`），「能显示的密码」框（`login_show`）上方的「显示密码」按钮用 `setInputType` 切换（Material 的眼睛图标不改输入类型，测不到）。
+- **操作**：点「用户名」框，换成双拼，打「你好」的双拼编码，记下第一页候选的顺序，删掉编码，换回拼音。点「能显示的密码」框，长按地球键选双拼；点「显示密码」，看空格键；打同样的编码，选第一页最后一个候选；点「隐藏密码」，看空格键；再打同样的编码，选同一个候选；点「输错就清空的密码」框，看空格键；点「用户名」框，看空格键，换成双拼打同样的编码，看候选，再换回拼音。重新打开登录页，不换输入法，点「能显示的密码」框，点「显示密码」再点「隐藏密码」，每次看空格键。
+- **预期**：显示时、藏起来后都是"双拼"；别的密码框是"英文"，普通框是"拼音"。「用户名」框里候选的顺序和开始时一样：两种状态下打的字都不学。没换过的：显示时是"拼音"（和一直显示明文的密码框一样），藏起来是"英文"。
+- **JVM**：`PasswordInputMethodHostTest.shownAndHiddenByItsAppItKeepsItForThatFieldAlone`、`aShownPasswordNothingWasChosenInIsOnWhatOtherFieldsAre`、`theHostRestartedAShownPasswordIsAsAnyOtherField`（引擎重启后忘掉）、`PasswordFieldTest.shownAndHiddenByItsAppItIsTheSame`。
+
 ### PR-05 [P1] 密码框里工具栏展开着，数字行是工具栏上的一个按钮
 - **前提**：B0。
 - **操作**：点「密码」框，看键盘上方（截图）；点工具栏上的 **数字行**（截图）；点那一排里的 1、2、3；在数字行上往右划一段；点最左边的菜单键；再点一次菜单键；再点一次菜单键（收起→展开→再收起）；在 ⌄ 上往左划一段；点「普通文本」框，看工具栏，再展开工具栏看；工具栏展开着再点「密码」框，点菜单键收起，回「普通文本」框看。
@@ -184,7 +196,7 @@
 - **前提**：B0-五笔。逐字打「李明」（s b ␣、j e ␣），点 `，`，它自动学成你的词；等 30 分钟以上（或在 JVM 里拨钟），清空后再逐字打一遍「李明」，点 `，`。
 - **操作**：**⋯ → 清掉最近 → 最近 10 分钟**，确认；点 s b j 看候选。另做一遍：第一次打完不等，直接清掉最近 10 分钟，再点 s b j。
 - **预期**：30 分钟前学到的「李明」留着，s b j 的候选里有它；10 分钟内学到的被删掉，s b j 里没有它。密码框里逐字打的不学。备份带着学到的词，恢复后回来。这段时间里带进码表的词（旧版留下的、导入的）留着（只在 JVM 上断言）。
-- **JVM**：`EngineCasesUatTest.clearingTheLastMinutesTakesTheTablesWordsRememberedSince`；设备上不跑。
+- **JVM**：`EngineCasesUatTest.clearingTheLastMinutesTakesTheTablesWordsRememberedSince`（30 分钟前学到的留着、刚学到的删掉）、Rust `words_taken_in_during_the_minutes_cleared_stay`（带进码表的词留着）、Rust `an_old_backups_table_words_are_the_users_once_restored_but_not_one_deleted_here`（备份里码表的词恢复后回来）；设备上不跑。
 
 ## 备份与恢复（学到的）
 
@@ -261,7 +273,7 @@
 - **操作**：**用户数据 → 学习备份 → 复制备份**（或等自动备份）；然后在邮箱框打 li@qq.com 离开；**从这份备份恢复**；看 **通用输入 → 网址和邮箱**；再点「退回恢复前」再看。
 - **预期**：恢复后两个地址都在，li@qq.com 在前；@gmail.com 的次数取两边大的（不相加）。退回后只有 li@qq.com。用 0.4 做的学习备份恢复，不动这里的地址。
 - **JVM**：`BackupUatTest.aLearningBackupBringsWhatTheAddressBarLearned`（引擎做的备份带上地址，恢复时合并、取大次数、手机上的在前，退回恢复前回到原样）；设备上不跑。
-- **iOS**：`youmo-typist` 的 `tests::addresses`（按学习目录登记的地址簿随学习备份导出、恢复时合并、退回恢复前换回）；设备上不跑（BackupTests 没有文字包）。
+- **iOS**：`youmo-typist` 的 `tests::addresses`（按学习目录登记的地址簿随学习备份导出、恢复时合并、退回恢复前换回）；设备上不跑。学到的词、加的词随 **备份全部** 走、恢复、撤销，只有 App 自带的文字包时也一样：BackupTests 的 testTheLearningWithTheAppsOwnPackAlone；界面上走一遍是 `ios/tools/sim-test.sh` 的 testBackup。
 
 ### PR-46 [P1] 从「备份全部」恢复时邮箱地址也是合并，退回恢复前是手机原来的
 - **前提**：B0，旧手机记住过 zhang@gmail.com（@gmail.com 用过 3 次），做了「备份全部」；这台手机记住过 li@qq.com。
@@ -515,3 +527,15 @@
 - **操作**：设置 → **备份与恢复** → **从备份恢复**，连着做二十次，中间撤销五次，每次看这一页和提示；再恢复一次，点了「恢复」马上结束 App，重新打开。
 - **预期**：每次都是「已恢复」「已撤销」，这一页照常能备份、恢复、撤销，词库和学到的词跟着换。中途结束的，重新打开后是恢复前或恢复后的完整一份。（622 及以前偶尔说「上次恢复还没做完」：恢复其实做完了，什么都没丢，只是把正在后台删的临时文件当成了还没做完；离开这一页再进来就好。）
 - **鸿蒙**：`harmony/tools/harness.sh` 的 RestoresHarness.aRestoreLetGoOfIsOver（删到一半的不算）、aRestoreAtAnyOfItsStagesIsNot（真没做完的每一步都算）。
+
+### PR-112 [P1] 清掉最近：笔画里逐字打成的词一起删掉
+- **前提**：B0-笔画，空框；照 TBL-106 不按分词逐字打「甜」「王」「来」「了」，再打 丿 一 分词 一，候选里有「甜王」。
+- **操作**：点 **重输** 清掉打着的笔画；**⋯ → 清掉最近 → 最近 10 分钟**，确认；再打 丿 一 分词 一。
+- **预期**：第一页没有「甜王」，和没打过时一样。10 分钟以前打成的词留着（只由下面的 Rust 测试断言）。
+- **JVM**：Rust `a_clear_of_the_recent_takes_the_words_typed_a_character_at_a_time_in_it`；设备上手工跑。
+
+### PR-113 [P1] 手机上删掉的导入词，恢复备份后不回来；手动加的会回来
+- **前提**：B0；导入一份只有 `妮浩 ni'hao` 一行的 `.txt` 到用户词库，再手动加「拟好」（ni hao）。
+- **操作**：在 **学习备份** 里另存一份；打 n i h a o，展开候选，长按「妮浩」点 **删除**、确认，「拟好」同样删；从这份备份恢复；再打 n i h a o，展开看候选。另做一遍：重新导入、另存一份，在 **导入的词** 里点 **撤掉这批**，再从备份恢复。再从 B0 做一遍：同样导入「妮浩」、手动加「拟好」，各选用两次；记下 **用户词库 → 自动学到的词** 里「妮浩」写的「打过 N 次」，看 **手动添加的词** 里「拟好」写着「最近用于 <今天>」（这一页不写次数）；另存一份；在候选里把两个都删除；重新导入那份 `.txt`，重新手动加「拟好」，再看 **手动添加的词**；从备份恢复，再看这两页。
+- **预期**：删掉的「妮浩」不回来；「拟好」回来了。撤掉这批不是删词：恢复后这一批和「妮浩」都回来。最后一遍：重新加的「拟好」没有「最近用于」；恢复后两个词都在，「妮浩」又在 **自动学到的词** 里（不只在导入的词里），「打过 N 次」和另存之前一样，「拟好」又写着「最近用于 <今天>」。
+- **JVM**：Rust `what_was_learned_of_a_word_deleted_here_is_not_back_with_a_backup_unless_the_user_has_it_again`（重新有了的是「deleted, then added by hand here」「deleted, then imported here」「one deleted, imported again and that batch taken back」三行；用过两次的词比次数，手动加的词比最近一次用的日子：重新加的没有，恢复后回来）；设备上手工跑。

@@ -415,7 +415,8 @@ impl Index {
             .collect()
     }
 
-    /// `found`: replacements under [keys], each text once: by [`WordKind`], then word order, then each word's own order.
+    /// `found`: replacements under [keys], each text once: by [`WordKind`], then word order, then each word's own
+    /// order.
     pub fn found(&self, keys: &[String], initials: bool) -> Vec<Found> {
         self.of_hits(keys.iter().flat_map(|k| self.by_key.get(k).into_iter().flatten()).collect(), initials)
     }

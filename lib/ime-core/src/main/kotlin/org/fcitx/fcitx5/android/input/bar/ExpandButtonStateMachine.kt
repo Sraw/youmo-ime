@@ -4,10 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input.bar
 
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.State.ClickToAttachWindow
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.State.ClickToDetachWindow
-import org.fcitx.fcitx5.android.input.bar.ExpandButtonStateMachine.State.Hidden
-
 object ExpandButtonStateMachine {
     enum class State {
         ClickToAttachWindow,

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.data.quickphrase
 
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostConfigDir
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.engine.platform.jvm.replaceFile
 import org.fcitx.fcitx5.android.engine.rs.RustQuickPhrases
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -49,10 +50,10 @@ object QuickPhraseManager {
     fun load(dir: File = dir()): List<QuickPhraseEntry> = loadAll(dir).entries
 
     @Synchronized
-    fun loadAll(dir: File = dir()): QuickPhraseMine {
+    fun loadAll(dir: File = dir()): QuickPhraseMine = withEngineLibrary {
         val mine = File(dir, QuickPhraseBook.MINE).takeIf { it.isFile }?.readBytes()?.let(QuickPhraseFiles::readMine) ?: QuickPhraseMine.EMPTY
         val used = File(dir, QuickPhraseBook.USED).takeIf { it.isFile }?.readText()?.let(QuickPhraseFiles::parseUsed).orEmpty()
-        return QuickPhraseMine(QuickPhraseFiles.ordered(mine.entries, used), mine.folders)
+        QuickPhraseMine(QuickPhraseFiles.ordered(mine.entries, used), mine.folders)
     }
 
     /** A duplicate is refused ([Put.Duplicate]); if [old] is gone meanwhile (deleted from the keyboard), [new] is added. */

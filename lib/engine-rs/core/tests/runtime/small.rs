@@ -5,14 +5,15 @@
 
 use crate::char_readings::ReadingSource;
 use crate::container::Writer;
+use crate::disk::{OnDisk, Refusing};
 use crate::ngram::Ngrams;
 use crate::pinyin::PinyinBuilder;
 use std::cell::{Cell, RefCell};
 use std::collections::HashMap;
-use std::io::{self, Write};
+use std::io;
 use std::path::PathBuf;
 use std::rc::Rc;
-use std::sync::atomic::{AtomicBool, AtomicI64, AtomicU32, Ordering};
+use std::sync::atomic::{AtomicI64, AtomicU32, Ordering};
 use std::sync::{Arc, Mutex};
 use youmo_engine::PinyinData;
 use youmo_engine::data::{Bytes, CharInfo, CodeTable, WordIndex, code_table_sections as section};
@@ -24,7 +25,7 @@ use youmo_engine::learn::log::{self, LogOptions};
 use youmo_engine::learn::records::{FORMAT, Reader};
 use youmo_engine::learn::{LearnLog, LearnRecord};
 use youmo_engine::pinyin::{LatinWords, NineKeyLetters, syllables};
-use youmo_engine::platform::{LogFile, LogOutput, StdFiles, UserFiles};
+use youmo_engine::platform::{StdFiles, UserFiles};
 use youmo_engine::rerank::SentenceModel;
 use youmo_engine::runtime::assets::{EngineAssets, Lazy, MemoryBlobs, MergedFiles, files};
 use youmo_engine::runtime::factory::NoSeams;
@@ -347,14 +348,6 @@ pub fn wubi_settings(table: TableSettings) -> EngineSettings {
     EngineSettings { tables: [("Wubi".to_string(), table)].into(), ..EngineSettings::default() }
 }
 
-/// What a disk refuses of what is appended to a file.
-#[derive(Default)]
-pub struct Refusing {
-    pub full: AtomicBool,
-    pub next: AtomicBool,
-    pub opens: AtomicBool,
-}
-
 /// A directory of its own for the user's files, its record's writes refused as told.
 pub struct Disk {
     pub dir: PathBuf,
@@ -372,7 +365,8 @@ impl Disk {
     }
 
     pub fn files(&self) -> Arc<dyn UserFiles> {
-        Arc::new(OnDisk { real: Arc::new(StdFiles::new(&self.dir)), refusing: self.refusing.clone() })
+        let real: Arc<dyn UserFiles> = Arc::new(StdFiles::new(&self.dir));
+        Arc::new(OnDisk { real, refusing: self.refusing.clone() })
     }
 
     /// The learning record's bytes, to tell a rewrite by.
@@ -416,130 +410,6 @@ impl Disk {
 impl Drop for Disk {
     fn drop(&mut self) {
         let _ = std::fs::remove_dir_all(&self.dir);
-    }
-}
-
-struct OnDisk<T: ?Sized> {
-    real: Arc<T>,
-    refusing: Arc<Refusing>,
-}
-
-impl UserFiles for OnDisk<StdFiles> {
-    fn file(&self, name: &str) -> Arc<dyn LogFile> {
-        Arc::new(OnDisk { real: self.real.file(name), refusing: self.refusing.clone() })
-    }
-    fn dir(&self, name: &str) -> Arc<dyn UserFiles> {
-        self.real.dir(name)
-    }
-    fn exists(&self) -> bool {
-        self.real.exists()
-    }
-    fn mkdirs(&self) -> bool {
-        self.real.mkdirs()
-    }
-    fn files(&self) -> Vec<String> {
-        self.real.files()
-    }
-    fn dirs(&self) -> Vec<String> {
-        self.real.dirs()
-    }
-    fn size(&self) -> u64 {
-        self.real.size()
-    }
-    fn delete(&self) -> bool {
-        self.real.delete()
-    }
-    fn delete_all(&self) -> bool {
-        self.real.delete_all()
-    }
-    fn rename_to(&self, dest: &dyn UserFiles) -> bool {
-        self.real.rename_to(dest)
-    }
-    fn path(&self) -> String {
-        self.real.path()
-    }
-}
-
-impl LogFile for OnDisk<dyn LogFile> {
-    fn name(&self) -> String {
-        self.real.name()
-    }
-    fn exists(&self) -> bool {
-        self.real.exists()
-    }
-    fn taken(&self) -> bool {
-        self.real.taken()
-    }
-    fn length(&self) -> u64 {
-        self.real.length()
-    }
-    fn read(&self) -> io::Result<Vec<u8>> {
-        self.real.read()
-    }
-    fn read_prefix(&self, length: usize) -> io::Result<Vec<u8>> {
-        self.real.read_prefix(length)
-    }
-    fn last_modified(&self) -> i64 {
-        self.real.last_modified()
-    }
-    fn set_last_modified(&self, time: i64) -> bool {
-        self.real.set_last_modified(time)
-    }
-    fn create(&self) -> io::Result<Box<dyn LogOutput>> {
-        self.real.create()
-    }
-    fn append(&self) -> io::Result<Box<dyn LogOutput>> {
-        if self.refusing.opens.load(Ordering::SeqCst) {
-            return Err(io::Error::other("refused"));
-        }
-        Ok(Box::new(Appended { real: self.real.append()?, refusing: self.refusing.clone() }))
-    }
-    fn truncate(&self, length: u64) -> io::Result<()> {
-        self.real.truncate(length)
-    }
-    fn rename_to(&self, dest: &dyn LogFile) -> bool {
-        self.real.rename_to(dest)
-    }
-    fn delete(&self) -> bool {
-        self.real.delete()
-    }
-    fn create_new(&self) -> io::Result<bool> {
-        self.real.create_new()
-    }
-    fn mkdirs(&self) {
-        self.real.mkdirs()
-    }
-    fn beside(&self, suffix: &str) -> Arc<dyn LogFile> {
-        Arc::new(OnDisk { real: self.real.beside(suffix), refusing: self.refusing.clone() })
-    }
-    fn path(&self) -> String {
-        self.real.path()
-    }
-}
-
-struct Appended {
-    real: Box<dyn LogOutput>,
-    refusing: Arc<Refusing>,
-}
-
-impl Write for Appended {
-    fn write(&mut self, b: &[u8]) -> io::Result<usize> {
-        if self.refusing.full.load(Ordering::SeqCst) {
-            return Err(io::Error::other("full"));
-        }
-        if self.refusing.next.swap(false, Ordering::SeqCst) {
-            return Err(io::Error::other("refused"));
-        }
-        self.real.write(b)
-    }
-    fn flush(&mut self) -> io::Result<()> {
-        self.real.flush()
-    }
-}
-
-impl LogOutput for Appended {
-    fn sync(&mut self) -> io::Result<()> {
-        self.real.sync()
     }
 }
 

@@ -64,9 +64,19 @@ class KeyInk(
         reads.value.warmUp()
     }
 
-    fun restart() {
-        if (reads.isInitialized()) keys.restart() else next()
+    /** [sameField]: the app restarted the field written in, which it may do after every edit: the ink stays ([goOn]). */
+    fun restart(sameField: Boolean) {
+        when {
+            sameField -> Unit
+            !reads.isInitialized() -> next()
+            else -> keys.restart()
+        }
     }
+
+    /** The same field's input restarting, before the engine is told: [InkKeys.restartSameField]. */
+    fun goOn(): InkKeys.GoesOn? = if (reads.isInitialized()) keys.restartSameField() else null
+
+    val drawn: Boolean get() = pad.drawing || pad.finished.isNotEmpty()
 
     private val ink = Paint(Paint.ANTI_ALIAS_FLAG).apply {
         this.color = color

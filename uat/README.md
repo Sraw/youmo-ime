@@ -229,14 +229,14 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 
 | `needs=` | 在哪跑 | 例子 |
 |---|---|---|
-| `voice:…` | 导入了语音包的 debug 包（默认就是；`--no-voice` 时、发布包上在别处跑：发布包没有片段麦克风） | 12 语音 |
+| `voice:…` | 导入了语音包的 debug 包（默认就是；`--no-voice` 时、发布包上在别处跑：发布包没有片段麦克风） | 12 语音、PR-110 |
 | `voicefun:…` | 导入了增强语音包的 debug 包（`uat.py run --voice-fun`）；这时基础语音包的 `voice:` 用例在别处跑，`voice,either:` 的两种包上都跑 | VO-60、VO-61、VO-64、VO-73–VO-76（either：VO-71、VO-72、VO-77） |
 | `novoice:…` | 没导入语音包的 debug 包（`uat.py run --no-voice`）；用例中途自己导入基础语音包看变化，最后在 `finally` 里用 `drop_voice` 删掉，下一条照样没有语音包；平常带语音包的一轮里在别处跑 | ST-250、VO-34 |
-| `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、TBL-43、TBL-103、TBL-110、QU-20、ST-82、ST-85、TB-76、ST-226、ST-229、SET-16、ST-264、LC-39、SET-17、SET-29、SET-30、SET-31、PR-75、PR-85、PR-87 |
+| `release:…` | 发版时手动（要上一版正式包或两个版本的包） | PR-13、PR-14、PR-35、PR-36、PR-37、TBL-43、TBL-103、TBL-110、QU-20、ST-82、ST-85、TB-76、ST-226、ST-229、SET-16、ST-264、LC-39、SET-17、SET-29、SET-30、SET-31、SET-33、SET-34、SET-35、PR-75、PR-85、PR-87 |
 | `release,scripted:…` | 发版时用发布包脚本跑（`UAT_BUILD=release` 时脚本照跑，平时不跑；要雾凇拼音，一条三四分钟） | WD-14d、WD-14h、TBL-12c |
 | `manual:…` | 真机或手工 | HK-03a、HK-03b、HK-30、HK-33、MN-13、SET-11、ST-56、ST-57、ST-58、QU-24、ST-68、ST-69、ST-70、ST-73、ST-74、TB-53、VO-37、ST-75、ST-76、ST-77、ST-78、ST-79、ST-80、ST-81、TB-46a、PR-51、ST-83、ST-84、ST-86、ST-87、ST-88、ST-89、ST-91、ST-92、ST-93、ST-94、ST-102、ST-103、KB-84、ST-111、WD-49、PR-52a、ST-116、KB-88、VO-40、PY-121a、LC-33、ST-131、ST-141、ST-189、ST-190、PY-156、ST-224、ST-246、ST-247、ST-249、TB-90、ST-252、ST-262、ST-263、KB-142、TB-88、TB-89、ST-25、MN-42、TBL-81、PR-05、TB-92、PR-79、PR-81、PR-82、PR-83、PR-86、PR-89、SP-90、SP-91、SP-92、PY-183、TBL-88、PAN-44、ST-261、ST-265、ST-266、LC-40、HK-54、TB-324 |
 | `ios:…` | iOS 的 XCUITest 和单测（`ios/tools/sim-test.sh`，.md 的 **iOS** 行写是哪几个）：用 `IosDriver` 的步骤做不到的 iOS 自己的用例，`platforms="ios"` | PAN-60、PY-200、TB-110 |
-| `jvm:<测试>` | JVM 上的测试（.md 有 **JVM** 行、脚本里没有这条的，`uat.py` 自动按 jvm 算，测试名从 `@Uat` 读；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29` 的 Robolectric，`:lib:ime-eval:uatTest` 的引擎回放，`:lib:ime-core:test`，`:lib:keyboard-scene:jvmTest`，和 lib/engine-rs 的 `cargo test`），`uat.py jvm` 记录 | T9-01、PAN-09、ST-01、MN-20 |
+| `jvm:<测试>` | JVM 上的测试（.md 有 **JVM** 行、脚本里没有这条的，`uat.py` 自动按 jvm 算，测试名从 `@Uat` 读；`:app:testDebugUnitTest`、`:app:testDebugUnitTestAt29` 的 Robolectric，`:lib:ime-eval:uatTest` 的引擎回放，`:lib:ime-core:test`，`:lib:engine-binding:test`，`:lib:keyboard-scene:jvmTest`，和 lib/engine-rs 的 `cargo test`），`uat.py jvm` 记录 | T9-01、PAN-09、ST-01、MN-20 |
 
 `skip:…`／`block:…` 只留给别的原因，记"跳过"／"阻塞"。
 
@@ -252,7 +252,7 @@ adb shell su 0 am start -n io.github.sraw.youmo.debug/org.fcitx.fcitx5.android.i
 学到的词和设置在数据组里，`bm clean` 不清，由 debug 包自己清（`aa start … --ps uat reset`，`UatReset.ets`），只留文字包。release 包不认这个参数，用例记"阻塞"。
 
 iOS 上跑：`ios/tools/build.sh`，`xcrun simctl clone <一台> <名字>` 弄一台自己的模拟器，再
-`uat.py run --platform ios --sim <名字> --pack <文字包>`（不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
+`uat.py run --platform ios --sim <名字> [--pack <文字包>]`（不写 `--pack` 就用 `app/build/packs/` 里最新的；不写 `--ids` 就跑标了 iOS 的全部）。`IOS_BASES` 里有的基线
 （B0、B0-九键、B0-英文、B0-五笔、B0-双拼、B0-笔画）按 App 的启动参数（`-inputMethods`、`-pinyinKeyboard`）设好；别的基线记"阻塞：基线没到"。
 
 鸿蒙上跑：`UAT=1 harmony/tools/build-hap.sh`、`hdc install -r` 装好，再 `uat.py run --platform harmony [--hdc <serial>]`。
@@ -269,7 +269,7 @@ HAP 要是这一版带 `UAT=1` 编的 debug 包：每条用例开始时驱动用
 格子里是结果，没通过的带原因；「—」是没标这个平台，「没跑」是没有这个平台的 run 或那次 run 里没有它）和
 `dev/uat-out/<同名>/matrix.tsv`（每个用例 × 平台一行：`id platform state seen`）。run 的平台看名字：`-ios-`、`-harmony-`，其余是 Android。
 
-现在共 1869 条（P0 206、P1 1446、P2 217）：模拟器上跑 374 条（其中 295 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1495 条（JVM 1038、发版时 33、真机或手工 195、语音 29、增强语音 7、没有语音包 2、鸿蒙 131、iOS 的 XCUITest 24、iOS 的 harness 10、鸿蒙的 harness 26）。
+现在共 1906 条（P0 207、P1 1468、P2 231）：模拟器上跑 374 条（其中 295 条在 JVM 上也断言，设备上留作冒烟或照跑；13 条标了三个平台都跑），在别处跑 1532 条（JVM 1043、发版时 36、真机或手工 215、语音 30、增强语音 7、没有语音包 2、鸿蒙 132、iOS 的 XCUITest 28、iOS 的 harness 13、鸿蒙的 harness 26）。
 
 （2026-11 从 redroid 搬到模拟器时 `needs=` 改了两处：原来的 `emu:` 去掉，实体键盘用例不再单独跑；`release,redroid:` 改名 `release,scripted:`，意思不变：发版时脚本跑。）
 
@@ -327,19 +327,19 @@ debug 包（要先有 arm64-v8a debug 包），只当宿主应用、把它自己
 有些用例的 **预期** 在 JVM 上就能完整断言：`app/src/test` 里的 `KeyboardHarness` 在 Robolectric 里造出整个键盘
 （真的输入法服务和 `InputView`，引擎换成 `FakeHostApi`，候选等用假事件推进来），设置页用 `MainActivity` 加同一个假引擎；
 样子用 Roborazzi 截图，和 `app/src/test/screenshots/` 里提交的金图比。测试方法上标 `@Uat("<编号>")`（keyboard-scene 的测试用它自己的 `org.fcitx.fcitx5.android.scene.Uat`），用例 .md 里多一行
-**JVM** 写测试名（「暂无」「没有」「无」开头的不算 JVM 行）；整条搬走的，脚本里不再登记（`uat.py` 把它算作 `jvm:`，测试名从 `@Uat` 读），设备上不跑。`uat.py counts`（CI 跑）把没有一个测试标它的 `@Uat` 的、**JVM** 行写的 `类.方法`、不带类名的长名字和 Rust 的测试名不是哪个测试的，正文里写的测试类不存在的，都报成问题。还在设备上留一条冒烟的（看引擎和界面之间的胶水），
+**JVM** 写测试名（「暂无」「没有」「无」开头的不算 JVM 行）；整条搬走的，脚本里不再登记（`uat.py` 把它算作 `jvm:`，测试名从 `@Uat` 读），设备上不跑。`uat.py counts`（CI 跑）把没有一个测试标它的 `@Uat` 的、**JVM** 行写的 `类.方法`、不带类名的长名字和 Rust 的测试名不是哪个测试的，脚本 `needs=jvm` 点名的测试没标这条 `@Uat` 的，正文里写的测试类不存在的，都报成问题。还在设备上留一条冒烟的（看引擎和界面之间的胶水），
 .md 里写明。
 
 ```sh
-./gradlew :app:testDebugUnitTest :app:testDebugUnitTestAt29 :lib:ime-core:test :lib:ime-eval:uatTest :lib:keyboard-scene:jvmTest
-                                                 # 五个都要跑：jvm 读这五处的结果；截图默认就比对（gradle.properties 的 roborazzi.test.verify）
+./gradlew :app:testDebugUnitTest :app:testDebugUnitTestAt29 :lib:ime-core:test :lib:engine-binding:test :lib:ime-eval:uatTest :lib:keyboard-scene:jvmTest
+                                                 # 六个都要跑：jvm 读这六处的结果；截图默认就比对（gradle.properties 的 roborazzi.test.verify）
 (cd lib/engine-rs && cargo test --release --locked | tee target/test.log)   # 标了 @Uat 的 Rust 测试，jvm 读这份输出
 ./gradlew :app:testDebugUnitTest --tests '*UatTest' -Proborazzi.test.record=true -Proborazzi.test.verify=false   # 改了样子后重录
 uat/tools/uat.py jvm                             # 读 JUnit 结果，按编号写 runs/<日期>-jvm-<版本>.md
 ```
 
 `jvm` 读的是结果目录里现有的 XML，不看它是哪次构建留下的：少跑一个任务，那些用例就记成上一次（可能是旧提交）的结果，
-不会报"没有结果"。所以在 `jvm` 前把五个任务和 `cargo test` 一起跑（或先删掉 `build/test-results`）。
+不会报"没有结果"。所以在 `jvm` 前把六个任务和 `cargo test` 一起跑（或先删掉 `build/test-results`）。
 
 发版的"全部 P0 + 改过的功能区"照旧逐条对号：设备的 run 文件和 `jvm` 的 run 文件两份都要绿。
 

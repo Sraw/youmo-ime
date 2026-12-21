@@ -108,7 +108,6 @@ pub enum Cond {
 pub const FACTS: &[(&str, &str)] = &[
     ("amplitude_control", "the vibrator can be told how strong"),
     ("split_dock_offered", "the screen is wide enough for a split keyboard"),
-    ("swipe_strokes", "a key's swipe is set to a stroke"),
     ("pinyin_nine_drawn", "pinyin's keyboard draws as the nine keys"),
     ("english_nine_drawn", "English's keyboard draws as the nine keys"),
     ("user_letter_layouts", "the user has made a letter layout of their own"),

@@ -234,31 +234,55 @@ fn an_added_word_the_model_left_is_asked_about_always_and_taking_that_back_keeps
 #[test]
 fn always_goes_with_a_deleted_word_and_comes_back_with_its_undo() {
     let on_the_list = |e: &mut Engines<'_>| {
-        e.apply(None, &LearningOp::RemoveWords(vec![UserWord::new(u16s("攻势"), u16s("gong shi"), Added)]))
+        e.apply(None, &LearningOp::RemoveWords(vec![UserWord::new(u16s("徐婧"), u16s("xu jing"), Added)]))
     };
     let on_the_bar = |e: &mut Engines<'_>| {
-        e.afresh(PINYIN, "gongshi");
-        let at = e.at(PINYIN, "攻势");
-        e.act(PINYIN, CandidateAct::Delete, at, "攻势")
+        e.afresh(PINYIN, "xujing");
+        let at = e.at(PINYIN, "徐婧");
+        e.act(PINYIN, CandidateAct::Delete, at, "徐婧")
+    };
+    // one word to the user, gone as a text
+    let as_learned = |e: &mut Engines<'_>| {
+        e.apply(None, &LearningOp::RemoveWords(vec![UserWord::new(u16s("徐婧"), u16s("xu jing"), Learned)]))
     };
     type Delete<'a> = (&'a str, &'a dyn Fn(&mut Engines<'_>) -> LearningResult);
-    let deletes: [Delete<'_>; 2] = [("on the word list", &on_the_list), ("from a candidate", &on_the_bar)];
-    for (which, delete) in deletes {
+    let deletes: [Delete<'_>; 3] =
+        [("on the word list", &on_the_list), ("from a candidate", &on_the_bar), ("as a learned one", &as_learned)];
+    let sorted = |e: &mut Engines<'_>| {
+        let mut all = marked(e);
+        all.sort();
+        all
+    };
+    // each: what is marked and on the two lists before, after the deletion and after its undo
+    let told = deletes.map(|(which, delete)| {
         let disk = Disk::new();
         world().on(disk.files()).run(|e| {
-            for (word, pinyin) in [("攻势", "gong shi"), ("徐婧", "xu jing")] {
+            // learned before it is added: picks of an added word do not make it a learned one
+            for _ in 0..2 {
+                e.afresh(PINYIN, "xujing");
+                e.pick(PINYIN, "徐婧");
+            }
+            e.reset(PINYIN);
+            for (word, pinyin) in [("徐婧", "xu jing"), ("攻势", "gong shi")] {
                 assert!(e.add_word(word, pinyin));
                 always(e, word, true);
             }
-            let LearningResult::Done(undo) = delete(e) else { panic!("{which}") };
-            assert_eq!(marked(e), [("徐婧".into(), true)], "{which}");
-            always(e, "徐婧", false);
+            let lists = |e: &mut Engines<'_>| (sorted(e), e.words(Added).len(), e.words(Learned));
+            let before = lists(e);
+            let LearningResult::Done(undo) = delete(e) else { return (which, vec![before]) };
+            let after = lists(e);
+            always(e, "攻势", false);
             e.apply(Some(PINYIN), &LearningOp::Undo(undo));
-            let mut back = marked(e);
-            back.sort();
-            assert_eq!(back, [("徐婧".into(), false), ("攻势".to_string(), true)], "{which}");
-        });
-    }
+            (which, vec![before, after, lists(e)])
+        })
+    });
+    let (xu_jing, gong_shi) = (|| "徐婧".to_string(), || "攻势".to_string());
+    let expected = vec![
+        (vec![(xu_jing(), true), (gong_shi(), true)], 2, vec![xu_jing()]),
+        (vec![(gong_shi(), true)], 1, vec![]),
+        (vec![(xu_jing(), true), (gong_shi(), false)], 2, vec![xu_jing()]),
+    ];
+    assert_eq!(told, deletes.map(|d| (d.0, expected.clone())));
 }
 
 #[test]

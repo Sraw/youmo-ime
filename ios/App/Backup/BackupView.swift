@@ -247,7 +247,7 @@ private struct BackupQuestion: View {
                     DisclosureGroup("详情") { Text(BackupTexts.skipped(preview.skip)).font(.footnote) }
                         .accessibilityIdentifier("backup-details")
                 }
-                Text("键盘要在 设置 → 通用 → 键盘 里打开完全访问才能用。").font(.footnote).foregroundStyle(.secondary)
+                Text("恢复后键盘要接着学词，在 设置 → 通用 → 键盘 里打开「允许完全访问」。").font(.footnote).foregroundStyle(.secondary)
             }
             .navigationTitle("从备份恢复")
             .navigationBarTitleDisplayMode(.inline)

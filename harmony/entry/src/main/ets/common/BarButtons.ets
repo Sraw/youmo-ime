@@ -1,6 +1,9 @@
 // The bar's buttons this keyboard has, as Android names them (ToolbarButtonLooks); a button that comes to work is put here
 // and in Toolbar.ets's act. Where they go is the board crate's (toolbarRows, toolbarArranged, barEdited).
 
+// a button's width on the bar (KawaiiBarComponent.MIN_TOUCH_DP)
+export const BAR_BUTTON = 40;
+
 export const BAR_NAMES: Map<string, string> = new Map([
   ['emoji', '表情'], ['clipboard', '剪贴板'], ['quick_input', '快速输入'], ['handwriting', '手写'], ['hide', '收起键盘'], ['theme', '主题'], ['input_method_settings', '输入法设置'],
   ['trad_simp', '简繁切换'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['keyboard', '键盘'], ['word_hint', '单词提示'],
@@ -45,4 +48,10 @@ export function moved(rows: BarRow[], from: number, to: number): BarRow[] {
     out.splice(to, 0, out.splice(from, 1)[0]);
   }
   return out;
+}
+
+// [key]'s button one line up (-1) or down (1) from where it is in [rows]; the same rows where it goes no further
+export function movedBy(rows: BarRow[], key: string, by: number): BarRow[] {
+  const at = rows.findIndex((r: BarRow) => r.key === key);
+  return at < 1 || at + by < 1 || at + by >= rows.length ? rows : moved(rows, at, at + by);
 }

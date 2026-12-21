@@ -6,6 +6,7 @@
 
 use crate::listener::Opened;
 use crate::owner::{map_file, map_opened};
+use std::cell::Cell;
 use std::collections::HashMap;
 use std::fmt;
 use std::fs::File;
@@ -130,12 +131,15 @@ pub fn dictionary_analyse(
     };
     let mut out = BufWriter::new(File::create(&lines).map_err(io(&lines))?);
     let mut failed = None;
+    // the rest is not read once a write failed (a full disk)
+    let stopped = Cell::new(false);
     let mut write = |line: &str| {
         if failed.is_none() {
             failed = out.write_all(line.as_bytes()).and_then(|_| out.write_all(b"\n")).err();
+            stopped.set(failed.is_some());
         }
     };
-    let mut progress = |share: f32| if work.went(share) { Ok(()) } else { Err(Cancelled) };
+    let mut progress = |share: f32| if !stopped.get() && work.went(share) { Ok(()) } else { Err(Cancelled) };
     let options = Options {
         size: std::fs::metadata(&text).map_err(io(&text))?.len(),
         write: Some(&mut write),
@@ -246,12 +250,13 @@ pub fn is_own_export(head: Vec<u8>) -> bool {
     word_list_files::is_own_export(&head)
 }
 
-/// Whether a file that starts with [head] is an export of the user dictionary, the old ones' too.
+/// Whether a file that starts with [head] is a backup of what is learned, or its journal alone.
 #[uniffi::export]
 pub fn is_learning_backup(head: Vec<u8>) -> bool {
     youmo_engine::learn::backup::learn_backup::is_backup(&head)
 }
 
+/// Whether a file that starts with [head] is an export of the user dictionary, the old ones' too.
 #[uniffi::export]
 pub fn is_user_export(head: Vec<u8>) -> bool {
     word_list_files::is_user_export(&head)

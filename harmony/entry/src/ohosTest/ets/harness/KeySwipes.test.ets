@@ -6,7 +6,10 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
-import { CANDIDATE_READING, optionIn } from '../../../main/ets/common/InputMethods';
+import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
+import { act } from '../../../main/ets/ime/Toolbar';
+import { BarToggle } from 'libyoumo_ohos.so';
+import { CANDIDATE_READING, optionIn, storedAs } from '../../../main/ets/common/InputMethods';
 
 // uat.py's slide: a key's width is the unit, down positive
 const UP = -1.5;
@@ -128,22 +131,63 @@ export default function keySwipesHarnessTest() {
       expect(typed).assertEqual('|');
       expect(said.length > 0).assertTrue();
     }));
-    // what is typed goes in first, as before every command
+    // what is typed goes in first, as before every command, and each flips its own
     // @Uat("KB-392")
     it('toggleCommandsCommitFirst', 0, async () => harnessCase('KeySwipesHarness/toggleCommandsCommitFirst', async () => {
       const left: string[] = [];
+      const reading = (): string => optionIn(Typing.settingsNow().options, CANDIDATE_READING) ?? '';
+      const state = (name: string): string => name === 'candidate_reading' ? reading() :
+        name === 'handwriting' ? `${Typing.shown.handwriting}` : name === 'floating' ? STYLE.shown() :
+          `${Typing.shown.toggles.find((t: BarToggle) => t.key === name)?.on}`;
       for (const name of ['full_width', 'punctuation', 'candidate_reading', 'handwriting', 'floating']) {
         const field = new FakeField();
         const h = await KeyboardHarness.typing(field);
         h.type('hao');
+        const was = state(name);
         h.acts.command(name);
         h.settle();
+        // the store answers 候选词注音 in its own time
+        try {
+          await h.until(() => state(name) !== was, 5000);
+        } catch (e) {
+          left.push(`${name}: not flipped (${(e as Error).message})`);
+        }
         if (h.preedit() !== '' || field.text !== '好') {
           left.push(`${name}: ${field.text}|${h.preedit()}`);
         }
         h.close();
       }
       expect(left.join(', ')).assertEqual('');
+    }));
+    // off and on again, it is back in the style it was on in
+    // @Uat("KB-392")
+    it('candidateReadingComesBackInItsStyle', 0, async () => harnessCase('KeySwipesHarness/candidateReadingComesBackInItsStyle', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([storedAs(CANDIDATE_READING), 'Zhuyin']));
+      const reading = (): string => optionIn(Typing.settingsNow().options, CANDIDATE_READING) ?? '';
+      const at = reading();
+      h.acts.command('candidate_reading');
+      await h.until(() => reading() === 'Off' && Typing.settingsNow().readingLast === 'Zhuyin', 5000);
+      h.acts.command('candidate_reading');
+      await h.until(() => reading() !== 'Off', 5000);
+      const back = reading();
+      h.close();
+      expect(at).assertEqual('Zhuyin');
+      expect(back).assertEqual('Zhuyin');
+    }));
+    // 切输入法 with no other: the picker, which says so and offers to add one, as the 🌐 key's tap
+    // @Uat("KB-113")
+    it('switchingWithNoOtherOpensThePicker', 0, async () => harnessCase('KeySwipesHarness/switchingWithNoOtherOpensThePicker', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings(['input_methods', '["engine-pinyin"]']));
+      h.acts.command('switch_input_method');
+      const rows = h.view.picker.join();
+      // the toolbar's 🌐 too
+      h.view.picker = [];
+      act('globe', () => {});
+      h.settle();
+      const fromBar = h.view.picker.join();
+      h.close();
+      expect(rows).assertEqual('engine-pinyin');
+      expect(fromBar).assertEqual('engine-pinyin');
     }));
     // pinyin types in an address as anywhere; a number's keys type themselves, so nothing there opens 拆字
     // @Uat("KB-391")
@@ -323,7 +367,7 @@ export default function keySwipesHarnessTest() {
       expect(back.includes('是')).assertTrue();
       expect(p).assertEqual('shif');
     }));
-    // @Uat KB-450
+    // @Uat("KB-450")
     it('withTonesChosenALineDrawnIsATone', 0, async () => harnessCase('KeySwipesHarness/withTonesChosenALineDrawnIsATone',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));
@@ -348,7 +392,7 @@ export default function keySwipesHarnessTest() {
           chooseTones(context, false);
         }
       }));
-    // @Uat KB-451
+    // @Uat("KB-451")
     it('twoFingersLeftFlipToTonesAndALineIsATone', 0, async () => harnessCase('KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));
@@ -372,7 +416,7 @@ export default function keySwipesHarnessTest() {
           chooseTones(context, false);
         }
       }));
-    // @Uat KB-453
+    // @Uat("KB-453")
     it('twoThumbsTypingTypeBothKeysInTurn', 0, async () => harnessCase('KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn',
       async () => {
         const h = await KeyboardHarness.typing(new FakeField(), settings(['key_drawing', 'StrokeFilter']));

@@ -13,9 +13,6 @@ object BundledPack {
 
     private const val PERCENT = 100
 
-    // the import's own (shelf.rs DEFAULT_MARGIN)
-    private const val MARGIN = 32L shl 20
-
     // the shelf's directories; an import under way writes in ".staging-…"
     private val GENERATION = Regex("g\\d+-\\d+")
     private const val STAGING = ".staging-"
@@ -49,7 +46,7 @@ object BundledPack {
      */
     fun roomShort(shipped: Long, copied: Boolean, done: Long, free: Long): Long {
         val copy = if (copied) 0 else (shipped - done).coerceIn(0, shipped)
-        return (copy + shipped + MARGIN - free).coerceAtLeast(0)
+        return (copy + shipped + PackShelf.DEFAULT_MARGIN - free).coerceAtLeast(0)
     }
 
     enum class Tidy {

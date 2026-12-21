@@ -282,6 +282,8 @@ final class SceneView: UIView {
     var rowSyllables: Bool { look.rowSyllables }
     /// Letters and digits on the keys shown are an input method's codes.
     var lettersAreCodes: Bool { ["Nine", "Stroke"].contains(shownBoard) }
+    /// ⌫ is in the keys' first row, as on every nine keys.
+    var backspaceTop: Bool { lettersAreCodes || shownBoard.hasSuffix("Nine") || shownBoard == "Number" }
     var colors: [String: UInt32] { slotColors }
 
     // the letters' board is the input method's own
@@ -770,11 +772,12 @@ final class SceneView: UIView {
     // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
     private var nineSideItems: [String] {
         composing && !syllables.items.isEmpty
-            ? syllables.items : scrollItems(list: nil, field: method.field, lists: touches.settings.scrollLists)
+            ? syllables.items
+            : scrollItems(list: shownBoard == "EnglishNine" ? "nine-english" : nil, field: method.field, lists: touches.settings.scrollLists)
     }
 
     private func showNineSide() {
-        guard lettersAreCodes, let list = nineSide else { return }
+        guard let list = nineSide else { return }
         let typing = composing && !syllables.items.isEmpty
         let marks = typing ? [:] : punctuation
         list.show(nineSideItems.enumerated().map { i, t in

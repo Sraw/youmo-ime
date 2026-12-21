@@ -176,8 +176,13 @@ object RustCodeRow {
         KeyPolicyDoor.figures(73, x.toDouble(), own.toDouble(), width.toDouble())?.get(0)?.toInt() ?: 0
 
     /** `code_row::ENLARGED_DP`, `ENLARGED_TEXT`: the row grown, its least height and its text's scale. */
-    val ENLARGED_DP: Int get() = KeyPolicyDoor.figures(74, 0.0, 0.0)?.get(0)?.toInt() ?: 0
-    val ENLARGED_TEXT: Float get() = KeyPolicyDoor.figures(74, 0.0, 0.0)?.get(1)?.toFloat() ?: 1f
+    val ENLARGED_DP: Int get() = enlarged()?.get(0)?.toInt() ?: 0
+    val ENLARGED_TEXT: Float get() = enlarged()?.get(1)?.toFloat() ?: 1f
+
+    // kept once the library answered, not by lazy: asked before it loads, that would keep none
+    private var enlarged: DoubleArray? = null
+
+    private fun enlarged(): DoubleArray? = enlarged ?: KeyPolicyDoor.figures(74, 0.0, 0.0)?.also { enlarged = it }
 
     private val Boolean.d get() = if (this) 1.0 else 0.0
 }

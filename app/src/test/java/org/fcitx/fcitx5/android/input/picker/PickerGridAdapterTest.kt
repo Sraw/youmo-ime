@@ -86,6 +86,22 @@ class PickerGridAdapterTest {
         assertEquals(1, PickerWindow.firstShown(adapter.categories.size))
     }
 
+    // from eight characters on: what is shorter is whole in one (PickerSceneCellTest)
+    @Test
+    fun theSymbolPanelsLongPiecesTakeTwoCells() {
+        val panel = PickerGridView(RuntimeEnvironment.getApplication(), TestThemes.PixelDark, PickerGridView.Density.Panel)
+        val pieces = arrayOf("https://", "http://", "@163.com", "@qq.com")
+        PickerGridAdapter(
+            panel, KeyActionListener { _, _ -> }, PopupActionListener {}, listOf(PickerData.Category("url") to pieces),
+            "PickerGridAdapterTest", bordered = false, policy = CountingPolicy()
+        ).apply {
+            rebuild()
+            val spans = panel.gridLayoutManager.spanSizeLookup
+            val first = startOf(1) + 1
+            assertEquals(listOf(2, 1, 2, 1), pieces.indices.map { spans.getSpanSize(first + it) })
+        }
+    }
+
     companion object {
         private const val HIDDEN = "hidden"
     }

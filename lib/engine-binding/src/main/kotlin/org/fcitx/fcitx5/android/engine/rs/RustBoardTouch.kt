@@ -171,7 +171,7 @@ class RustBoardTouch<P>(
         }
     }
 
-    /** A held stroke dropped: its field ended. */
+    /** A held stroke or a tap waiting dropped: its field ended. */
     fun forget() {
         if (handle == 0L || !ready()) return
         forget(handle)

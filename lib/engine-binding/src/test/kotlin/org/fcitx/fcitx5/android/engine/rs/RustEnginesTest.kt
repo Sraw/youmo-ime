@@ -115,6 +115,17 @@ class RustEnginesTest {
         assertFalse(engines.tableKeyboard(wubi)!!.lookingUp)
     }
 
+    // half a character a text field was left with: the binding's strings cannot hold it, and throw
+    @Test
+    fun aWordWithHalfACharacterIsAddedAsAFileWouldHaveIt() {
+        val given = ArrayList<Any?>()
+        val fake = Fake(mutableMapOf("addWord" to { a -> given.addAll(a.drop(1)) }, "blockWord" to { a -> given.addAll(a.drop(1)) }))
+        val engines = RustEngines(parts(), fake.open)
+        assertTrue(engines.addWord("你\uD83D", "ni'hao"))
+        assertTrue(engines.blockWord("你好", "ni'hao\uDE00"))
+        assertEquals(listOf("你?", "ni'hao", "你好", "ni'hao?"), given)
+    }
+
     @Test
     fun awaitWritesTellsATimeoutAndLetsTheHandleGoOnlyOnceDone() {
         var writing = true

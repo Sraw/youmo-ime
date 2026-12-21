@@ -56,7 +56,7 @@ object EditorKeyPolicy {
         data class PerformEditorAction(val actionId: Int) : ReturnAction
     }
 
-    /** How Return sends under 回车直接发送 where it would type a new line (youmo-board's `ReturnSend`). */
+    /** How Return sends under 回车键直接发送 where it would type a new line (youmo-board's `ReturnSend`). */
     sealed interface ReturnSend {
         /** The field's own declared send: the key shows it. */
         data class Action(val actionId: Int) : ReturnSend

@@ -69,8 +69,8 @@ impl Step {
     }
 }
 
-/// The phone's settings and input methods, in the shape of a backup's settings.json and input-methods.json. An undo hands
-/// the settings back as they are here: each theme as this phone writes it (`我的#dark`), not as a backup does.
+/// The phone's settings and input methods, in the shape of a backup's settings.json and input-methods.json. An undo
+/// hands the settings back as they are here: each theme as this phone writes it (`我的#dark`), not as a backup does.
 #[derive(Clone, Debug, Default, PartialEq, Eq)]
 pub struct LocalState {
     pub settings_json: String,
@@ -317,8 +317,8 @@ fn inspected(roots: &Roots, token: &Token) -> Result<Inspected, Refusal> {
     Ok((steps, texts(&v["platform"]), kept))
 }
 
-/// A staged theme the platform cannot open, left out before `prepare`; with it the settings that choose it (`user:<id>`),
-/// unless the phone has one of its name. Those settings' keys.
+/// A staged theme the platform cannot open, left out before `prepare`; with it the settings that choose it
+/// (`user:<id>`), unless the phone has one of its name. Those settings' keys.
 pub fn leave_theme(roots: &Roots, owner: &Token, id: &str) -> Result<Vec<String>, Refusal> {
     if !valid_id(id) || !slot::owned(roots, owner).map_err(refusal)? {
         return Err(Refusal::ReadAgain);
@@ -849,8 +849,8 @@ impl<'a> Run<'a> {
         Ok(())
     }
 
-    /// Before step `i` is taken back: the dictionary it put in its place, under another name since (Android gzips a text
-    /// one, the user turns one off), would stay beside the one coming back, and Android keep only the newer. A
+    /// Before step `i` is taken back: the dictionary it put in its place, under another name since (Android gzips a
+    /// text one, the user turns one off), would stay beside the one coming back, and Android keep only the newer. A
     /// restore's goes; an undo's, the phone's own, goes back into the snapshot to be put back by the name it has now.
     fn renamed_dictionary(&mut self, i: usize) -> io::Result<()> {
         let steps = &self.journal.steps;
@@ -965,7 +965,8 @@ impl<'a> Run<'a> {
                 let mut dirs = vec![token_dir(v, self.token).join(UNDO)];
                 dirs.extend(src);
                 let root = self.roots.named(&s.dst.root).map_or(v, |r| &r.path);
-                // the root made too; one outside the volume's directory, like Android's shared_prefs, up to the one above
+                // the root made too; one outside the volume's directory, like Android's shared_prefs, up to the one
+                // above
                 let top = if root.starts_with(v) { v } else { root.parent().unwrap_or(root) };
                 dirs.extend(disk::up_to(top, &dst).skip(1));
                 dirs

@@ -14,7 +14,6 @@ import org.fcitx.fcitx5.android.engine.learn.control.WordKind
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.WordCard
-import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement.Box
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardSizes
@@ -87,7 +86,7 @@ class RustNoticeTest {
         val acts = List(3) { "act $it" }
         repeat(RUNS * 2) {
             val act = acts.random(random)
-            val (steady, hidden, ms) = Triple(one(), one(), listOf(null, null, 700L, NoticeState.STAYS).random(random))
+            val (steady, hidden, ms) = Triple(one(), one(), listOf(null, null, 700L, Long.MAX_VALUE).random(random))
             val told = when (random.nextInt(8)) {
                 0, 1 -> orNull { act }.let { rust.show(it, steady, hidden, ms) }
                 2 -> rust.typed()

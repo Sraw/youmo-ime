@@ -93,7 +93,6 @@ mod newline;
 #[cfg(target_env = "ohos")]
 mod ohos;
 pub mod packs;
-#[cfg(target_env = "ohos")]
 #[cfg(test)]
 mod pairs_tests;
 pub mod pet;
@@ -140,7 +139,8 @@ mod text_variables_door;
 pub mod theme_shown;
 #[cfg(target_env = "ohos")]
 mod themes;
-#[cfg(target_env = "ohos")]
+#[cfg(any(target_env = "ohos", test))]
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod toolbar;
 #[cfg(target_env = "ohos")]
 mod touch_door;

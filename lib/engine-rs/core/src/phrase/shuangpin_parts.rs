@@ -4,6 +4,7 @@
 use super::PartsLookup;
 use crate::pinyin::{
     CAPITAL_U, Kind, Pin, Segmenter, ShuangpinScheme, ShuangpinSegmenter, SyllableGraph, split_spelling, syllables,
+    taken_letter,
 };
 use crate::text::u16s;
 use crate::util::LinkedMap;
@@ -101,7 +102,8 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
         };
         let exact =
             |edge: usize| graph.kind(edge) == Kind::Syllable && (0..graph.matches(edge).len()).any(|i| reads(edge, i));
-        // only ways on to the end are walked: a last key that ends no syllable (half the time while typing) costs nothing
+        // only ways on to the end are walked: a last key that ends no syllable (half the time while typing) costs
+        // nothing
         let end = graph.end();
         let mut reaches = vec![false; end + 1];
         reaches[end] = true;
@@ -143,7 +145,8 @@ impl<'s, B: PartsLookup> ShuangpinParts<'s, B> {
         out
     }
 
-    // each syllable as long as it goes (xian, not xi an); a place that leads nowhere is tried once, or the cuts multiply
+    // each syllable as long as it goes (xian, not xi an); a place that leads nowhere is tried once, or the cuts
+    // multiply
     fn syllables_of(letters: &str) -> Option<Vec<String>> {
         fn from(letters: &str, at: usize, nowhere: &mut [bool]) -> Option<Vec<String>> {
             if at == letters.len() {
@@ -199,6 +202,10 @@ impl<B: PartsLookup> PartsLookup for ShuangpinParts<'_, B> {
     }
 
     fn read(&self, typed: &str) -> String {
+        // a key fixed as a letter is no part, and the keys after it alone would spell other characters
+        if typed.encode_utf16().any(|c| taken_letter(c).is_some()) {
+            return String::new();
+        }
         typed.chars().filter(|&c| c.is_ascii_lowercase() || c == ';' || TAKEN.contains(&c)).collect()
     }
 
@@ -273,6 +280,16 @@ mod tests {
             assert_eq!(p.spelling(typed), None, "{typed}");
         }
         assert_eq!(Base.spelling("niuniuniu"), None);
+    }
+
+    // @Uat("SP-106")
+    #[test]
+    fn keys_with_a_letter_taken_off_the_bar_spell_no_parts() {
+        let p = parts("LUAN17");
+        let typed = keys("LUAN17", &["ha", "ha"]);
+        assert!(!p.of(&p.read(&typed)).is_empty());
+        assert!(p.of(&p.read(&format!("ＧＤ{typed}"))).is_empty());
+        assert!(p.of(&p.read(&format!("{typed}Ｈ"))).is_empty());
     }
 
     // @Uat("SP-83")

@@ -61,11 +61,12 @@ struct BaseDictionariesPage {
       return;
     }
     try {
-      if (!await shelf.owed(false)) {
+      const updated = await shelf.updateOwed(false, () => {
+        this.working = UPDATING;
+      });
+      if (!updated) {
         return;
       }
-      this.working = UPDATING;
-      await shelf.update();
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'base update: %{public}s', (e as Error).message);
       await this.ask('词库', UPDATE_FAILED, '确定');

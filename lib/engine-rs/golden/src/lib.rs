@@ -11,11 +11,31 @@ pub fn recording() -> bool {
     std::env::var_os("PARITY_RECORD").is_some_and(|v| v == "1")
 }
 
+/// Runs `held`, which holds a golden file, for each of `files` to the end, then fails once where any differed: each
+/// one's first difference is told as it is found.
+#[track_caller]
+pub fn each<T: Copy + std::fmt::Display>(files: impl IntoIterator<Item = T>, held: impl Fn(T)) {
+    let fails = |&f: &T| std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| held(f))).is_err();
+    let differ: Vec<String> = files.into_iter().filter(fails).map(|f| f.to_string()).collect();
+    assert!(differ.is_empty(), "differ: {}", differ.join(", "));
+}
+
+/// Fails where there is a file at `path`, the one after the last its test holds: none would hold it.
+#[track_caller]
+pub fn no_more(path: impl AsRef<Path>) {
+    let path = path.as_ref();
+    assert!(!path.exists(), "{}: past the last one held, its test's range is to go on to it", path.display());
+}
+
 /// Holds `actual` to the golden file at `path`, line by line; the first line that differs is told, not the whole file.
 #[track_caller]
 pub fn hold(path: impl AsRef<Path>, actual: &str) {
     let path = path.as_ref();
-    let said = std::fs::read_to_string(path).unwrap_or_else(|e| panic!("{}: {e}", path.display()));
+    let said = match std::fs::read_to_string(path) {
+        // a new case's file
+        Err(e) if recording() && e.kind() == std::io::ErrorKind::NotFound => String::new(),
+        said => said.unwrap_or_else(|e| panic!("{}: {e}", path.display())),
+    };
     if recording() {
         // the file's own end, so that answers unchanged leave it as it is
         let body = actual.strip_suffix('\n').unwrap_or(actual);

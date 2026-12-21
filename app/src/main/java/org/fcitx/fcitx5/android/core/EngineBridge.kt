@@ -285,7 +285,7 @@ class EngineBridge {
     }
 
     /**
-     * Input methods whose engine could not be made, not called again till [clear]. Only data errors [Engines] throws
+     * Input methods whose engine could not be made, not called again till [clear]. Only data errors [RustEngines] throws
      * before the first answer latch, never with a [VirtualMachineError] among the causes; anything else is that call's alone.
      */
     internal class Unloadable(private val cleared: () -> Unit = {}, private val latched: (im: String, e: Throwable) -> Unit) {

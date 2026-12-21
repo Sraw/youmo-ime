@@ -11,7 +11,6 @@ import org.fcitx.fcitx5.android.scene.rules.KeyMarks.Slot
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks.Spots
 import org.fcitx.fcitx5.android.scene.rules.KeyMarks
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -19,7 +18,6 @@ import org.junit.Test
 class KeyMarksTest {
     // left and right: a character key's side swipes, drawn by the Rust scene alone
     private val upDown = At.entries - At.Left - At.Right
-
 
     private val bools = listOf(false, true)
 

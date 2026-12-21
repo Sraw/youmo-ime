@@ -180,8 +180,16 @@ impl LearnLog {
                 self.state.apply(&row);
             }
         }
-        self.kept.keep(&self.state);
+        self.keep_beside();
         self.state.take_changes();
+    }
+
+    // the file beside the record as the state has it, not while the record lacks any of it: it would say the old firsts
+    // were moved where none were
+    fn keep_beside(&mut self) {
+        if self.on_disk() && self.unwritten == 0 {
+            self.kept.keep(&self.state);
+        }
     }
 
     // the store on [file]: its tail's oldest minute, or None if it did not open (in memory this time)
@@ -525,24 +533,6 @@ impl LearnLog {
         });
     }
 
-    /// Removes words a table remembered, stamped now.
-    pub fn drop_table_words(&mut self, rows: &[LearnRecord]) {
-        if rows.is_empty() {
-            return;
-        }
-        let minute = self.stamp(false).minute;
-        self.changing();
-        for chunk in rows.chunks(ABSORBED_ROWS) {
-            self.put_quietly(LearnRecord::Absorbed {
-                minute,
-                added: Vec::new(),
-                removed: chunk.to_vec(),
-                remembered: false,
-            });
-        }
-        self.changed();
-    }
-
     /// 不再联想: turns [text] off as a prediction after [prev], or on again.
     pub fn no_predict(&mut self, prev: &[u16], text: &[u16], on: bool) {
         let minute = self.stamp(false).minute;
@@ -563,13 +553,27 @@ impl LearnLog {
         self.forget_as(text, true);
     }
 
+    /// [delete](Self::delete) of each of [texts], the listener told and the file beside the record written once.
+    pub fn delete_all(&mut self, texts: &[Text]) {
+        let stamp = self.stamp(false);
+        let older: HashSet<Text> = self.state.table_words.keys().map(|k| k.2.clone()).collect();
+        self.changing();
+        for text in texts {
+            let (minute, day) = (stamp.minute, stamp.day);
+            let older = older.contains(text);
+            self.put_quietly(LearnRecord::Forget { minute, day, text: text.clone(), older, buries: true });
+        }
+        self.changed();
+        self.keep_beside();
+    }
+
     fn forget_as(&mut self, text: &[u16], theirs: bool) {
         let stamp = self.stamp(false);
         // a word some table still keeps the old way goes from there too
         let older = self.state.table_words.keys().any(|k| k.2 == text);
         let buries = theirs || older;
         self.write(LearnRecord::Forget { minute: stamp.minute, day: stamp.day, text: text.to_vec(), older, buries });
-        self.kept.keep(&self.state);
+        self.keep_beside();
     }
 
     /// Forgets only the whole phrase [text]'s count.
@@ -653,6 +657,8 @@ impl LearnLog {
             }
         }
         self.changed();
+        // a word deleted before is no longer one
+        self.keep_beside();
     }
 
     /// 0.7.3's table firsts moved by [order], once per record.
@@ -662,7 +668,7 @@ impl LearnLog {
         }
         let (tables, kept) = order.clone();
         self.event(|minute, _| LearnRecord::FirstsMoved { minute, tables, kept });
-        self.kept.keep(&self.state);
+        self.keep_beside();
     }
 
     /// 0.7.3's table words with a reading [reading_of] gives made the user's, once each.
@@ -687,7 +693,7 @@ impl LearnLog {
     }
 
     /// Appends and applies the record [make] builds for the current minute and typing day, for events no method
-    /// here writes (a table's order reset, per-code blocks). Whether kept.
+    /// here writes (a block under a table's code, its 忘掉). Whether kept.
     pub fn event(&mut self, make: impl FnOnce(i32, i32) -> LearnRecord) -> bool {
         let stamp = self.stamp(false);
         let record = make(stamp.minute, stamp.day);
@@ -798,12 +804,12 @@ impl LearnLog {
         };
         let Ok(Some(bytes)) = bytes else {
             // still the record before, with what [clear_beside](Self::clear_beside) took
-            self.kept.keep(&self.state);
+            self.keep_beside();
             return bytes.map(|_| false);
         };
         self.rewritten();
         self.read(&bytes, true);
-        self.kept.keep(&self.state);
+        self.keep_beside();
         Ok(true)
     }
 
@@ -825,7 +831,7 @@ impl LearnLog {
         // written: what was read of it before is gone, whatever rereading does
         self.rewritten();
         self.read(&bytes, end_undo);
-        self.kept.keep(&self.state);
+        self.keep_beside();
         Ok(true)
     }
 
@@ -849,6 +855,7 @@ impl LearnLog {
         let bytes = store.read_whole()?;
         self.rewritten();
         self.read(&bytes, true);
+        self.keep_beside();
         Ok(true)
     }
 
@@ -1106,12 +1113,5 @@ mod tests {
         log.absorb(&rows);
         assert_eq!(log.state().mine.len(), 10_000);
         assert_eq!((changing.load(Ordering::SeqCst), told.load(Ordering::SeqCst)), (1, 1));
-        log.drop_table_words(&[LearnRecord::TableWordRow {
-            im: crate::text::u16s("wubi"),
-            code: crate::text::u16s("a"),
-            text: crate::text::u16s("工"),
-            since: 0,
-        }]);
-        assert_eq!(changing.load(Ordering::SeqCst), 2);
     }
 }

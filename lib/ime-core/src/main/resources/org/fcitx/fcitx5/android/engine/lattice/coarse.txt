@@ -9,7 +9,7 @@
 # One word a line; Chinese and English alike. `a b + c d` is each before the + with each after it (ac, ad, bc, bd): the
 # same thing in other characters, which no dictionary has and the engine puts together, so a candidate whose words spell
 # one is ranked lower too; only whole words count (日 in 生日 is none). `= word`: only where it is the whole candidate,
-# as its characters are an everyday run inside others (买只鸡吧, 草死了).
+# as its characters are an everyday run inside others (买只鸡吧, 小鸡八只, 草死了).
 
 # 中文：性俚语与色情用语
 小穴
@@ -93,11 +93,16 @@
 骚 臊 搔 + 逼 屄 比 货
 小 嫩 肥 粉 黑 干 舔 插 抠 扣 摸 + 逼 屄
 插 抠 舔 + 穴
-大鸡 小鸡 吃鸡 舔鸡 + 巴 八 芭
-鸡 + 八 芭
+舔鸡 + 巴 八 芭
+大鸡 小鸡 吃鸡 + 巴 芭
+鸡芭
 大鸡吧
 = 小鸡吧
 = 鸡吧
+= 大鸡八
+= 小鸡八
+= 吃鸡八
+= 鸡八
 = 日你
 = 日她
 = 日死

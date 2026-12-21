@@ -6,9 +6,9 @@
 
 use std::collections::HashSet;
 
-/// `place`: [list] with the [demoted] ones of its first [page] (from [frozen] on) moved to [page] (or [frozen], if
-/// later), keeping their order, the rest moved up; to the end where the list is shorter. [anchored] ones keep their
-/// places, the others go round them.
+/// `place`: [list] with the [demoted] ones of its first [page] (from [frozen] on), and those the rest moving up would
+/// bring onto it, moved to [page], keeping their order; to the end where the list is shorter. [anchored] ones keep
+/// their places, the others go round them.
 pub fn place<T: Clone>(
     list: &[T],
     frozen: usize,
@@ -20,7 +20,21 @@ pub fn place<T: Clone>(
     if frozen >= head {
         return list.to_vec();
     }
-    let moving: Vec<usize> = (frozen..head).filter(|&i| demoted(&list[i]) && !anchored(&list[i])).collect();
+    let mut moving = Vec::new();
+    let mut shown = frozen;
+    for (i, x) in list.iter().enumerate().skip(frozen) {
+        if shown == page {
+            break;
+        }
+        if anchored(x) {
+            // one past the page stays there
+            shown += usize::from(i < page);
+        } else if demoted(x) {
+            moving.push(i);
+        } else {
+            shown += 1;
+        }
+    }
     if moving.is_empty() {
         return list.to_vec();
     }
@@ -46,6 +60,7 @@ pub fn place<T: Clone>(
 #[cfg(test)]
 mod tests {
     use super::place;
+    use crate::table::session_tests::agree;
 
     #[test]
     fn the_first_pages_demoted_go_past_it_and_what_was_handed_out_stays() {
@@ -55,20 +70,22 @@ mod tests {
             ("several go past it in their order", "acdfghibej", "eb", 0, "", 10),
             ("one already past the first page stays", "abcdefghij", "i", 0, "", 10),
             ("one past it stays, one on it goes", "bcdefghaij", "ai", 0, "", 10),
+            ("one right past it does not move up onto it", "bcdefgiahj", "ah", 0, "", 10),
             ("what was handed out stays", "abcdefghij", "a", 7, "", 10),
             ("the rest of the page: past it, never before what is handed out", "abcefghdij", "ad", 3, "", 10),
             ("one after what was handed out goes past the page", "abcdeghfij", "f", 5, "", 10),
             ("one handed out past the page stays", "abcdefghij", "h", 9, "", 10),
             ("c at its order 3: the others go round it", "bdcefghaij", "a", 0, "c", 10),
             ("h at its order 8, where a would go: a after it", "bcdefgihaj", "a", 0, "h", 10),
+            ("i would move up past h at its order", "bcdefgjhai", "ai", 0, "h", 10),
             ("a phrase demoted stays where its order put it", "abcdefghij", "c", 0, "c", 10),
             ("a short list puts it last", "bcda", "a", 0, "", 4),
             ("a short list puts them last in their order", "bdac", "ac", 0, "", 4),
             ("nothing demoted", "abcdefghij", "", 0, "", 10),
         ];
-        for (why, placed, demoted, frozen, anchored, of) in rows {
+        agree(rows.map(|(why, placed, demoted, frozen, anchored, of)| {
             let out = place(&list[..of], frozen, 7, |&c| demoted.contains(c), |&c| anchored.contains(c));
-            assert_eq!(out.iter().collect::<String>(), placed, "{why}");
-        }
+            (why, out.into_iter().collect(), placed.to_string())
+        }));
     }
 }

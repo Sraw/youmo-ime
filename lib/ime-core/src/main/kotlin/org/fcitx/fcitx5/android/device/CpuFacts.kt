@@ -7,7 +7,7 @@ package org.fcitx.fcitx5.android.device
 /** One possible core as read: null where its file was missing or unreadable. */
 data class CoreFacts(val id: Int, val midr: Long?, val capacity: Long?, val maxFreq: Long?)
 
-/** The raw facts the app reads of the CPU; the device profile is decided from them alone (lib/engine-rs/core). */
+/** The raw facts the app reads of the CPU; the device profile is decided from them alone (lib/engine-rs/settings/src/device.rs). */
 data class CpuFacts(
     /** An arm64 process: else [hwcap] and [hwcap2] are another architecture's bits and no kernel but portable runs. */
     val arm64: Boolean,

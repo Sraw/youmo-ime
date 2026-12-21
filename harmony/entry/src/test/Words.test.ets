@@ -308,6 +308,15 @@ export default function wordsTest() {
       expect(opsOf('[null, {"id": "x"}, {"id": 4, "op": "add"}]').map((o: WordOp) => o.id).join()).assertEqual('4');
     });
 
+    it('aResetOfATableQueuedByAnOlderAppIsDoneWithNothingSaid', 0, () => {
+      const d = new Doors();
+      const ops = [opOf(1, '', '', 'reset_table')];
+      const results = valueOf(wordsAnswer(d, mail(ops, 0, 'a', ''), 1), WORD_RESULTS) as string;
+      expect(results).assertEqual('{"1":"done"}');
+      expect(d.calls.length).assertEqual(0);
+      expect(opsMissed(ops, 1, results).length).assertEqual(0);
+    });
+
     it('englishWordsGoThroughTheMailbox', 0, () => {
       const d = new Doors();
       const forget = opOf(3, '', '', 'forget_english');

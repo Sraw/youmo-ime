@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
 import org.fcitx.fcitx5.android.engine.learn.control.LearningOp
 import org.fcitx.fcitx5.android.engine.learn.control.LearningResult
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.runtime.EngineDoors
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.session.Action
@@ -256,7 +257,7 @@ class EngineReplay(
     fun commitOverEngine(text: String): PendingInputPolicy.Resolution {
         val language = InputMethodCatalog.listed(im)?.language.orEmpty()
         val address = field == Field.URL || field == Field.EMAIL
-        val resolution = PendingInputPolicy.resolve(language, hasPreedit = preedit.isNotEmpty(), address = address)
+        val resolution = RustKeyRules.resolve(language, hasPreedit = preedit.isNotEmpty(), address = address)
         when (resolution) {
             PendingInputPolicy.Resolution.SelectFirstCandidate -> core.commitFirst()
             // the service's sendKey(FcitxKey_Return): no virtual state, a key of its own

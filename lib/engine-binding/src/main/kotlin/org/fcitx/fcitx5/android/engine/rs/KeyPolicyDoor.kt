@@ -72,7 +72,7 @@ internal object KeyPolicyDoor {
 
     @JvmStatic external fun ask(op: Int, values: String): String?
 
-    /** A place or a size of notice_door.rs's [op] out of [values], three at least, its answer their first six; null where the library did not load. */
+    /** A place or a size of notice_door.rs's [op] out of [values], which are left with its answer, as many of it as they are and six at most; null where the library did not load. */
     fun figures(op: Int, vararg values: Double): DoubleArray? = if (TouchLibrary.loaded) values.also { figure(op, it) } else null
 
     @JvmStatic external fun figure(op: Int, values: DoubleArray)

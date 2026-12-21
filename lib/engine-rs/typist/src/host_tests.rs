@@ -4,6 +4,7 @@
 use crate::host::{CHAR_SELECT, OPENCC, strings};
 use crate::typist::{Key, Reply, Toggle, Typist};
 use std::path::{Path, PathBuf};
+use std::sync::Arc;
 use std::time::Duration;
 use youmo_engine::runtime::im;
 use youmo_engine::text::u16s;
@@ -178,6 +179,49 @@ fn unicode_input_finds_a_character_by_its_code_where_there_is_the_data() {
     let mut none = open(&pack("no-unicode", &[]));
     assert_eq!(none.unicode(true).unwrap().aux, "");
     assert_eq!(typed(&mut none, "ni").preedit, "ni");
+}
+
+// before the app's own text: a temp mode's first listed goes in; with none, nothing, and the word under it is left alone
+#[test]
+fn commit_first_in_a_temp_mode_takes_its_first_and_nothing_where_none_is_listed() {
+    let data = std::fs::read(repo("app/src/main/host-assets/pkgdata/unicode/charselectdata")).unwrap();
+    let mut t = open(&pack("first-temp", &[(CHAR_SELECT, &data)]));
+    let mine = b"#youmo-quickphrase-v2\nyx me@example.com\n".to_vec();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    t.quick_phrase(true).unwrap();
+    let shown = typed(&mut t, "yx").candidates[0].clone();
+    let r = t.commit_first(true).unwrap();
+    assert_eq!((r.commit, r.quick_phrase), (shown, false));
+    t.unicode(true).unwrap();
+    let r = t.commit_first(true).unwrap();
+    assert_eq!((r.commit.as_str(), r.aux.as_str()), ("", ""), "opened, nothing listed");
+    t.unicode(true).unwrap();
+    assert!(typed(&mut t, "zzzz").candidates.is_empty());
+    assert_eq!(t.commit_first(true).unwrap().commit, "");
+}
+
+#[test]
+fn a_tap_on_quick_inputs_code_row_moves_its_cursor() {
+    let mut t = open(&pack("quick-cursor", &[]));
+    t.quick_phrase(true).unwrap();
+    typed(&mut t, "gz");
+    let r = t.move_cursor(1).unwrap();
+    assert!(r.quick_phrase && r.preedit == "gz", "{r:?}");
+    let r = key(&mut t, 'a');
+    assert!(r.quick_phrase && r.preedit == "gaz", "{r:?}");
+}
+
+#[test]
+fn a_clipboard_search_begun_anew_takes_the_open_ones_readings() {
+    let mut t = open(&pack("clip-matcher", &[]));
+    let word = u16s(&typed(&mut t, "ni").candidates[0]);
+    let open = t.clip_matcher();
+    assert_eq!(open.find(&word, "ni"), Some(0..1), "{}", String::from_utf16_lossy(&word));
+    assert!(Arc::ptr_eq(&open, &t.clip_matcher()));
+    let held = Arc::downgrade(&open);
+    drop(open);
+    assert!(held.upgrade().is_none(), "none held once no search is open");
+    assert!(t.clip_matcher().find(&word, "ni").is_some());
 }
 
 #[test]

@@ -575,7 +575,7 @@ class FloatingUatTest {
         h.start()
         fun s(d: Int) = h.service.getString(d)
         fun has(d: Int) = KeyboardHarness.all(h.inputView).any { h.shown(it) && it.contentDescription?.toString() == s(d) }
-        val toolbar = listOf(R.string.undo, R.string.redo, R.string.text_editing, R.string.clipboard).map(::s)
+        val toolbar = listOf(R.string.undo, R.string.redo, R.string.text_editing, R.string.clipboard, R.string.toolbar_globe).map(::s)
         fun overflowInMore(at: String): List<String> {
             if (!has(R.string.hide_toolbar)) h.tap(h.described(s(R.string.expand_toolbar)))
             h.relayout()

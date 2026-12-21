@@ -2,12 +2,13 @@
 """幽默输入法's launcher icon: a monkey in sunglasses, grinning. The shapes are listed once, as
 path data, and written out twice: as the adaptive icon's vector drawables (background, foreground,
 monochrome) and, through cairosvg, as the PNGs that launchers before Android 8 take, and the README's
-logo (docs/images/logo.png). Run it after
+logo (docs/images/logo.png), and the iPhone's icon set (ios/App/Assets.xcassets). Run it after
 changing a shape; it writes into app/src/main/res. Needs cairosvg and Pillow.
 
 The canvas is the adaptive icon's 108 dp; launchers show at least the circle of radius 33 round its
 centre, and the legacy PNGs are its middle 72."""
 import io
+import json
 import os
 
 import cairosvg
@@ -77,8 +78,8 @@ def vector(shapes, gradient=None):
     return ''.join(out)
 
 
-def svg(shapes, gradient):
-    """the same, for cairosvg; a colour's alpha, Android's first byte, becomes opacity"""
+def svg(shapes, gradient=None):
+    """the same, for cairosvg; a colour's alpha, Android's first byte, becomes opacity. No [gradient]: nothing behind"""
     def paint(c):
         if len(c) == 9:
             return c[0] + c[3:], int(c[1:3], 16) / 255
@@ -96,16 +97,44 @@ def svg(shapes, gradient):
             attrs.append(f'stroke="{c}" stroke-width="{width}" stroke-linecap="round"'
                          + (f' stroke-opacity="{a:.3f}"' if a < 1 else ''))
         body.append(f'<path {" ".join(attrs)}/>')
-    return ('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">'
-            '<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
-            f'<stop offset="0" stop-color="{gradient[0]}"/><stop offset="1" stop-color="{gradient[1]}"/>'
-            '</linearGradient></defs><rect width="108" height="108" fill="url(#g)"/>'
+    ground = ('<defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1">'
+              f'<stop offset="0" stop-color="{gradient[0]}"/><stop offset="1" stop-color="{gradient[1]}"/>'
+              '</linearGradient></defs><rect width="108" height="108" fill="url(#g)"/>') if gradient else ''
+    return (f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 108 108">{ground}'
             f'<g transform="rotate({TILT} 54 56)">{"".join(body)}</g></svg>')
 
 
 def write(path, text):
     with open(os.path.join(RES, path), 'w') as f:
         f.write(text)
+
+
+def ios():
+    """The iPhone's icon: the middle 72, square and without alpha, as the App Store takes it (the system rounds it); dark
+    and tinted ones with nothing behind, where the system puts its own ground."""
+    size = 1024
+    margin = (round(size * 108 / 72) - size) // 2
+    icons = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'ios', 'App', 'Assets.xcassets')
+    out = os.path.join(icons, 'AppIcon.appiconset')
+    os.makedirs(out, exist_ok=True)
+    tinted = [(d, fill and '#FFFFFF', stroke and '#FFFFFF', width) for d, fill, stroke, width in MONOCHROME]
+    images = []
+    for look, shapes, colors in (('', FOREGROUND, BACKGROUNDS['']), ('dark', FOREGROUND, None), ('tinted', tinted, None)):
+        full = round(size * 108 / 72)
+        art = Image.open(io.BytesIO(cairosvg.svg2png(bytestring=svg(shapes, colors).encode(), output_width=full,
+                                                     output_height=full))).convert('RGBA')
+        art = art.crop((margin, margin, margin + size, margin + size))
+        name = f'icon{"-" + look if look else ""}.png'
+        art.convert('RGBA' if look else 'RGB').save(os.path.join(out, name), optimize=True)
+        image = {'filename': name, 'idiom': 'universal', 'platform': 'ios', 'size': '1024x1024'}
+        if look:
+            image['appearances'] = [{'appearance': 'luminosity', 'value': look}]
+        images.append(image)
+    info = {'author': 'make_icon.py', 'version': 1}
+    for path, body in ((icons, {'info': info}), (out, {'images': images, 'info': info})):
+        with open(os.path.join(path, 'Contents.json'), 'w') as f:
+            json.dump(body, f, indent=2)
+            f.write('\n')
 
 
 SIZES = {'mdpi': 48, 'hdpi': 72, 'xhdpi': 96, 'xxhdpi': 144, 'xxxhdpi': 192}
@@ -163,6 +192,7 @@ def main():
     icon = Image.new('RGBA', (size, size), (0, 0, 0, 0))
     icon.paste(art, (0, 0), mask.resize((size, size), Image.LANCZOS))
     icon.save(logo, optimize=True)
+    ios()
     print('written; preview at', preview, 'logo at', logo)
 
 

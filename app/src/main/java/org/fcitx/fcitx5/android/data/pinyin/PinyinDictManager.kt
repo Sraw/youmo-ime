@@ -116,7 +116,9 @@ object PinyinDictManager {
             } else {
                 // written as the base keeps them while analysed: no further pass to import (85 MB took 29 s in three)
                 val out = File.createTempFile("import", ".lines", appContext.cacheDir).also { lines = it }
-                val analysis = DictionaryFormat.analyse(text, out, MergedDictionary.base()?.words?.invoke(), guess) { progress(COPY_SHARE + (1 - COPY_SHARE) * it) }
+                val analysis = MergedDictionary.base()?.words?.invoke().use { base ->
+                    DictionaryFormat.analyse(text, out, base, guess) { progress(COPY_SHARE + (1 - COPY_SHARE) * it) }
+                }
                 Prepared(text, analysis, out)
             }
             done = true

@@ -84,7 +84,7 @@ fun Test.unitTestSettings() {
     // the strokes' names, the docs' settings tables, iOS's and HarmonyOS's symbols, the punctuation table the app ships
     // (assets are not on the unit tests' classpath)
     inputs.files(
-        rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"), rootProject.file("docs/kb/settings.tsv"),
+        rootProject.file("lexicon/stroke-order.tsv"), rootProject.file("docs/settings.md"), rootProject.file("docs/words.md"), rootProject.file("docs/faq.md"), rootProject.file("docs/kb/settings.tsv"), rootProject.file("docs/kb/toolbar.tsv"),
         rootProject.file("ios/Keyboard/Symbols.swift"), rootProject.file("harmony/entry/src/main/ets/ime/Symbols.ets"),
         file("src/main/host-assets/pkgdata/punctuation/punc.mb.zh_CN"),
     ).withPropertyName("repoFiles").withPathSensitivity(org.gradle.api.tasks.PathSensitivity.RELATIVE)
@@ -296,10 +296,10 @@ androidComponents {
             .configureEach { dependsOn(":textpack:syncTextPack") }
         // Play never takes a version code twice: a release rebuilt after its AAB was uploaded goes up by this (-Pyoumo.playVersionCodeBump=1)
         providers.gradleProperty("youmo.playVersionCodeBump").orNull?.toInt()?.let { bump ->
-            variant.outputs.forEach { it.versionCode.set(Versions.calculateVersionCode() + bump) }
+            variant.outputs.forEach { it.versionCode.set(Versions.playVersionCode(bump)) }
         }
     }
-    // release's code: its unit tests would be release's again
+    // src/play has no unit test and the rest is release's: verifyPlay compiles it
     beforeVariants(selector().withBuildType("play")) { variant ->
         variant.hostTests[com.android.build.api.variant.HostTestBuilder.UNIT_TEST_TYPE]?.enable = false
     }
@@ -438,12 +438,20 @@ abstract class CargoNdkTask : DefaultTask() {
     }
 }
 
-// Every ABI of the APK has the engine's library and JNA's, without which no Chinese is typed, and every library there
-// loads on 16 KB pages. The ELF headers are read, not zipalign's: legacy packaging compresses the .so, which `zipalign -P 16` skips.
+// Every ABI of the APK (or Play's AAB) has the engine's library and JNA's, without which no Chinese is typed, and every
+// library there loads on 16 KB pages. The ELF headers are read, not zipalign's: legacy packaging compresses the .so, which
+// `zipalign -P 16` skips.
 abstract class CheckEngineLibsTask : DefaultTask() {
+    @get:Optional
     @get:InputFiles
     @get:PathSensitive(PathSensitivity.NONE)
     abstract val apkDir: DirectoryProperty
+
+    /** An AAB, in place of [apkDir]'s APKs. */
+    @get:Optional
+    @get:InputFile
+    @get:PathSensitive(PathSensitivity.NONE)
+    abstract val bundle: RegularFileProperty
 
     @get:Internal
     abstract val loader: Property<com.android.build.api.variant.BuiltArtifactsLoader>
@@ -453,26 +461,27 @@ abstract class CheckEngineLibsTask : DefaultTask() {
 
     @TaskAction
     fun check() {
-        val apks = loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
-        if (apks.isEmpty()) throw GradleException("no APK in ${apkDir.get().asFile}")
-        val problems = apks.flatMap { apk -> problemsIn(apk).map { "${apk.name}: $it" } }
-        if (problems.isNotEmpty()) throw GradleException("the APK's libraries:\n" + problems.joinToString("\n"))
-        report.get().asFile.writeText(apks.joinToString("\n", postfix = "\n") { it.name })
+        val aab = bundle.orNull?.asFile
+        val archives = aab?.let(::listOf) ?: loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
+        if (archives.isEmpty()) throw GradleException("no APK in ${apkDir.get().asFile}")
+        val problems = archives.flatMap { file -> problemsIn(file, if (aab == null) "lib" else "base/lib").map { "${file.name}: $it" } }
+        if (problems.isNotEmpty()) throw GradleException("the app's libraries:\n" + problems.joinToString("\n"))
+        report.get().asFile.writeText(archives.joinToString("\n", postfix = "\n") { it.name })
     }
 
-    private fun problemsIn(apk: File): List<String> = ZipFile(apk).use { zip ->
-        val libs = zip.entries().asSequence().mapNotNull { Regex("lib/([^/]+)/([^/]+\\.so)").matchEntire(it.name)?.destructured }
+    private fun problemsIn(archive: File, root: String): List<String> = ZipFile(archive).use { zip ->
+        val libs = zip.entries().asSequence().mapNotNull { Regex("$root/([^/]+)/([^/]+\\.so)").matchEntire(it.name)?.destructured }
             .groupBy({ (abi, _) -> abi }, { (_, name) -> name }).toSortedMap()
-        if (libs.isEmpty()) return@use listOf("no lib/<abi>/ at all")
+        if (libs.isEmpty()) return@use listOf("no $root/<abi>/ at all")
         libs.flatMap { (abi, names) ->
             (LIBS + names).distinct().mapNotNull { name ->
-                val entry = zip.getEntry("lib/$abi/$name") ?: return@mapNotNull "lib/$abi/$name missing"
+                val entry = zip.getEntry("$root/$abi/$name") ?: return@mapNotNull "$root/$abi/$name missing"
                 val aligns = loadAligns(zip.getInputStream(entry).use { it.readBytes() })
                 when {
-                    aligns == null -> "lib/$abi/$name is no ELF"
-                    aligns.isEmpty() -> "lib/$abi/$name has no PT_LOAD"
+                    aligns == null -> "$root/$abi/$name is no ELF"
+                    aligns.isEmpty() -> "$root/$abi/$name has no PT_LOAD"
                     // 16 KB pages are 64-bit devices' alone; the NDK links 32-bit ABIs at 4 KB
-                    "64" in abi && aligns.any { it < PAGE } -> "lib/$abi/$name PT_LOAD p_align ${aligns.min()} < $PAGE"
+                    "64" in abi && aligns.any { it < PAGE } -> "$root/$abi/$name PT_LOAD p_align ${aligns.min()} < $PAGE"
                     else -> null
                 }
             }
@@ -536,6 +545,15 @@ run {
             mustRunAfter(tasks.matching { it.name == "generateBuildMetadata$name" })
         }
         tasks.matching { it.name == "assemble$name" }.configureEach { dependsOn(check) }
+        // the build Google Play gets is an AAB, which no assemble task makes
+        if (variant.buildType == "play") {
+            val bundleCheck = tasks.register<CheckEngineLibsTask>("check${name}BundleLibs") {
+                description = "The $name AAB's libraries: the engine's for each ABI, all 16 KB aligned."
+                bundle.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.BUNDLE))
+                report.set(layout.buildDirectory.file("intermediates/engine-libs/${name}Bundle.txt"))
+            }
+            tasks.matching { it.name == "bundle$name" }.configureEach { dependsOn(bundleCheck) }
+        }
     }
     dependencies {
         implementation(project(":lib:engine-binding"))

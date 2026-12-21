@@ -32,13 +32,12 @@ final class HarnessSelfTests: HarnessCase {
         XCTAssertEqual(ran, ["r", "r", "a"])
     }
 
-    /// Without 完全访问 the keyboard is the gate that asks for it.
-    func testNoFullAccessGate() throws {
-        try harness()
-        h.fullAccess = false
+    /// Without a pack the keyboard is the gate that asks for one.
+    func testNoPackGate() throws {
+        try harness(pack: false)
         h.show()
         XCTAssertTrue(app.staticTexts["gateTitle"].waitForExistence(timeout: 5), app.debugDescription)
-        XCTAssertEqual(app.staticTexts["gateTitle"].label, "需要「允许完全访问」才能打字")
+        XCTAssertEqual(app.staticTexts["gateTitle"].label, "需要导入文字包才能打字")
         XCTAssertFalse(app.buttons["key-n"].exists)
         app.buttons["gateSwitch"].tap()
         XCTAssertEqual(h.system.advanced, 1)

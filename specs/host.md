@@ -66,7 +66,7 @@ each fcitx module does. Other entry points:
 | Interface | Implemented by | Notes |
 |---|---|---|
 | `KeyEngine` | `KeyRouter` (`androidengine.cpp:550-687`) | filterAndAccept what it takes; `filterKey` at ReservedLast |
-| `EngineHost` | app `EngineBridge`; tests: `Engines` | `event` returns null for an engine that cannot load |
+| `EngineHost` | `runtime::Engines` (Android's behind `EngineBridge`); tests: fakes, the app's `TinyEngine` | `event` returns null for an engine that cannot load |
 | `HostOutput` | `HostCore` → `KotlinHost` events | commit/delete/handBack at once, panel coalesced |
 | `TempMode` | `QuickPhrase`, `UnicodeInput` | `trigger` makes itself active; ignore releases there |
 | `PostKeyHook`, `CommitFilter` | `FullWidth` (both), punctuation and chttrans hotkeys | only on contexts whose status area has the module (a Chinese input method) |
@@ -129,7 +129,8 @@ the panel again through `updatePanel`.
   wholesale; `parse` keeps fcitx's line rules, `fromEntries` the edit page's, `format` its save format.
   Per-context state (`lastIsEngOrDigit`, the pair stack) clears on reset; the key router
   calls `pushPunctuationV2`, `getPunctuation`, `getPunctuationCandidates` as `androidengine` calls
-  `IPunctuation` (fcitx's V1 `pushPunctuation` and `cancelLast` have no caller here and are not ported). `PunctuationConfig` is `punctuation.conf`; `save` is told of every change.
+  `IPunctuation` (fcitx's V1 `pushPunctuation` and `cancelLast` have no caller here and are not ported). `PunctuationConfig` is `punctuation.conf`; `save` is told of every change but a terminal's
+  own toggle, off at the start and never saved (`set_terminal`; [pitfalls.md](pitfalls.md#terminals)).
   Rebuilding the state from surrounding text is not ported (unreachable today).
 - **`FullWidth`**: off at start, not saved, no hotkey; a press with no modifier of U+0020–U+007E commits
   its full-width form and is accepted, not filtered; the commit filter converts above space only.
@@ -176,7 +177,6 @@ the candidates once at the end of the event, for the active context only.
 | `Panel` | `InputPanel` | per context (`InputContext.panel`); `reset` clears the overlay too; `empty` ignores it; `code`: the preedit shown is the session's code (`KeyRouter.show`), not a temp mode's nor punctuation's marks, sent as `InputPanel.code` (what 编码行 输入框里 may write into the field) |
 | `Profile` | `InputMethodManager` load/save | fcitx's INI rules, through `IniFile`; defaults written as `# Key=`; other groups kept |
 | `HostClock` | the event loop's timers | `VirtualHostClock` (testFixtures) is also the `LearnClock`, so a replay learns the same |
-| `EnginesHost` | — | `EngineHost` on `Engines` alone, for tests and the replay |
 
 Input method switches: `InputContexts.onSwitch` → old engine deactivated (a switch sends Enter,
 committing what was typed), the new activated (`ActivationListener`s, then Reset), the app told
@@ -385,8 +385,8 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
   `LearningApi`. Every call is `suspend` and runs on the host thread.
 - **The `EngineSide` seam.** `KotlinHost` owns its `EngineBridge` (`bridge`, made with it: one per
   host) and takes an `EngineSide`: the engine host, `data()` (fcitx's data directory and whether it is written, `HostConfigDir.settle(DATA)`), `config()` (the config's
-  directory and whether it is written, `HostConfigDir.settle`), `start()` and `close()`, and `aside(im, …)`: an event for an input method not shown (a remembered word's 撤销 after a switch), which `EngineSide.App` sends through `EngineBridge.aside`, writing nothing of `EngineState`. The app
-  passes none, and gets `EngineSide.App` over its bridge. The JVM tests pass `tinyEngineSide` (app
+  directory and whether it is written, `HostConfigDir.settle`), `start()`, `close(waits)` and `doors()` (Rust's engines, which the Rust host types into). The app
+  passes none, and gets `EngineSide.App` over its bridge. The JVM tests pass `TinyEngine` (app
   test sources), the engine on test data. What the keyboards watch of the engine (the syllables
   offered, English's word, the handwriting piece ended, the 双拼 scheme) is
   `EngineState`'s, one per process as the keyboards are.

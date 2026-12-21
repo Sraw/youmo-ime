@@ -96,7 +96,7 @@ extension TypingUITests {
     /// 声音与振动's strength greyed while vibration is off; 剪贴板与表情's skin tone; 通用输入's 在键上划 showing its
     /// sensitivity only for 笔画筛选; 候选词注音.
     func testSoundAndSharedPages() {
-        launch()
+        launch(methods: "engine-pinyin,keyboard-us,engine-stroke")
         open("settings-sound")
         choose("vibration_strength_level", "强")
         choose("haptic_on_keypress", "禁用")
@@ -133,13 +133,22 @@ extension TypingUITests {
         app.buttons["九键"].firstMatch.tap()
         XCTAssertTrue(app.staticTexts["连按选字母"].waitForExistence(timeout: 5), "九键's section")
         step("98-nine-keys")
+        // every input method's page ends at 通用输入's
+        open("method-shared")
+        XCTAssertTrue(row("StrokeMode").waitForExistence(timeout: 5))
+        back()
+        reveal(row("pinyin_keyboard"), up: true)
         open("setting-pinyin_keyboard")
         app.buttons["全键盘"].firstMatch.tap()
+        back()
+        open("method-engine-stroke")
+        XCTAssertTrue(app.descendants(matching: .any)["method-shared"].waitForExistence(timeout: 5), "笔画 has none of its own")
+        step("99-stroke")
         back()
         back()
     }
 
-    /// 大小与样式: the levels kept as picked and back to 跟随主题; 输入框里 asked first.
+    /// 大小与样式: the levels kept as picked and back to 跟随主题; 编码行's two.
     func testLookPage() {
         launch()
         open("themes")
@@ -149,13 +158,9 @@ extension TypingUITests {
         choose("keyboard_side_padding_level", "窄")
         choose("keyboard_bottom_padding_level", "多")
         choose("key_radius_choice", "大圆角")
-        open("setting-code_row_style")
-        app.buttons["输入框里（实验性）"].firstMatch.tap()
-        XCTAssertTrue(app.alerts.firstMatch.waitForExistence(timeout: 5), "asked first")
-        step("96-in-field")
-        app.alerts.buttons["取消"].tap()
-        if !row("code_row_style").exists { back() }
-        rowSays("code_row_style", "浮在键盘上方")
+        rowSays("code_row_style", "矮一点")
+        choose("code_row_style", "高一点")
+        choose("code_row_style", "矮一点")
         step("97-look")
         back()
         open("settings-look")

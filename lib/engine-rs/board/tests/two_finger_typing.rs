@@ -246,6 +246,7 @@ fn fast_two_thumb_typing_is_never_a_two_finger_swipe() {
                 "{name} thumbs, glide {glide}, strokes {strokes}: {keys} keys, {overlaps} with the other thumb still down, \
                  {read} read as a two-finger swipe"
             );
+            assert!(overlaps > keys / 5, "{name}: {overlaps} of {keys} keys overlap, too few to tell");
             assert_eq!(read, 0);
         }
     }

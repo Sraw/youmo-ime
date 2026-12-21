@@ -322,7 +322,7 @@ fn report(chars: &[Char], words: &[Word], micros: &[i64], skipped: usize) {
     );
 }
 
-/// 笔画 as the app makes it, learning nothing and offering no words to remember.
+/// 笔画 as the app makes it, learning nothing.
 fn session<'s>(
     data: Data,
     index: &'static WordIndex<'static, 'static>,
@@ -338,7 +338,7 @@ fn session<'s>(
         strokes: Some((by, buckets)),
         options: StrokeOptions::default(),
         prediction: true,
-        coarse: Default::default(),
+        coarse: engine::coarse(index),
         habits: Arc::new(Off),
         kind: Text::new(),
         block: None,

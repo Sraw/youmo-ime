@@ -9,7 +9,8 @@ use std::rc::{Rc, Weak};
 
 /// `SentencePicker`.
 pub trait SentencePicker {
-    /// Index in `readings` to put first, 0 to keep the order; `scores` are the decoder's log10, `context` the text before.
+    /// Index in `readings` to put first, 0 to keep the order; `scores` are the decoder's log10, `context` the text
+    /// before.
     fn pick(&mut self, context: &[u16], readings: &[Text], scores: &[f32]) -> usize;
 
     /// Reads `context` before the first key; the picks are the same either way.

@@ -15,8 +15,6 @@ import org.junit.Test
 
 class PopupOverridesTest {
 
-    private val preset = arrayOf("1", "Q")
-
     // whether a long press's item is refused: one code point and internal (any private use) alone
     @Test
     fun anInternalCodeAloneIsRejected() = assertRows(

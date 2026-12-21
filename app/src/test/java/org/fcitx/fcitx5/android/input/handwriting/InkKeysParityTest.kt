@@ -21,7 +21,8 @@ import kotlin.random.Random
 /**
  * The Rust board crate's golden file for ink being read and the keys typed beside it (lib/engine-rs/parity/touch/ink-keys*):
  * made-up strokes, keys, inputs and engine ends through [HandwritingRecognition] and [InkKeys], much of it while a read
- * is run; a line for each script line, what the recognizer, the engine and the keys were told. contract: read by lib/engine-rs/board/tests/ink_keys_parity.rs.
+ * is run; a line for each script line, what the recognizer, the engine and the keys were told. `-Pparity.record=true`
+ * writes both anew, their scripts (-in.txt) too. contract: read by lib/engine-rs/board/tests/ink_keys_parity.rs.
  * And with the engine typed into behind them ([Typed], ink-typed*): what the field and the bar hold after each line.
  * contract: read by lib/engine-rs/ffi-ohos/src/ink_tests.rs.
  */
@@ -39,6 +40,10 @@ class InkKeysParityTest {
     private fun check(name: String, made: List<String>, run: (List<String>) -> List<String>) {
         val input = File(parity, "touch/$name-in.txt")
         val output = File(parity, "touch/$name.tsv")
+        if (System.getProperty("parity.record") == "true") {
+            input.writeText(made.joinToString("") { "$it\n" })
+            output.writeText(run(made).joinToString("") { "$it\n" })
+        }
         assertEquals(input.readLines(), made)
         assertEquals(output.readLines(), run(input.readLines()))
     }

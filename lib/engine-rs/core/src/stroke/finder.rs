@@ -112,12 +112,13 @@ const COMPOSED_LOOKED: usize = 5_000;
 const WHOLE_PLACES: [usize; 2] = [1, 2];
 // the fewest strokes of each part for a new word of whole characters to go second (`of_wholes`).
 const WHOLE_WORD_STROKES: usize = 3;
+// the characters of just a part's strokes looked through for one neither held nor blocked
+const WHOLE_LOOKED: usize = 8;
 // PinyinSession's RECENT: the text before a session keeps
 const RECENT: usize = 128;
 
-/// What the 笔画 session (`StrokeSession`) lists for a pattern after the text before: its `update`, which is
-/// `charsFound` for one character's strokes and `wordsFound` for a 分词 pattern. The session itself (keys,
-/// picks, 联想, learning) is not ported; this is its ranking, the user's part through [`StrokeUser`].
+/// What the 笔画 session ([`StrokeSession`](super::StrokeSession)) lists for a pattern after the text before: one
+/// character's strokes or a 分词 pattern, the user's part through [`StrokeUser`].
 pub struct StrokeFinder<'f, 's, 'a, S: WordScorer = ModelScores<'f, 'a>> {
     pub index: &'f StrokeIndex<'s, 'a>,
     pub words: &'f StrokeWords<'s, 'a>,
@@ -285,11 +286,8 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
         }
         let mut word = Vec::new();
         for p in parts {
-            let c = self.index.whole(p, 1).into_iter().next()?;
-            if self.user.held(&c) || self.user.blocks_text(&c) {
-                return None;
-            }
-            word.extend(c);
+            let shown = |c: &Vec<u16>| !self.user.held(c) && !self.user.blocks_text(c);
+            word.extend(self.index.whole(p, WHOLE_LOOKED).into_iter().find(shown)?);
         }
         Some(word)
     }

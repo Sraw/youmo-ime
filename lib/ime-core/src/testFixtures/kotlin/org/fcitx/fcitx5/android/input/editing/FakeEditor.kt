@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.input.editing
 
 import org.fcitx.fcitx5.android.input.cursor.CursorRange
 
-/** An editor for testing [EditingSession]: AOSP's `BaseInputConnection` over an `Editable`, recording its calls; `InputEditorContractTest` in `:app` holds it to the real one. */
+/** An editor for testing `EditingSession`: AOSP's `BaseInputConnection` over an `Editable`, recording its calls; `InputEditorContractTest` in `:app` holds it to the real one. */
 class FakeEditor(
     initial: String = "",
     cursor: Int = initial.length,

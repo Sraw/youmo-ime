@@ -307,13 +307,8 @@ impl<'d> Lexicon<'d> {
 
     /// `addedTexts`: hand-added words' texts in list order.
     pub fn added_texts(&self) -> Vec<Text> {
-        let mut out: Vec<Text> = Vec::new();
-        for e in self.lists.added_words() {
-            if !out.contains(&e.text) {
-                out.push(e.text.clone());
-            }
-        }
-        out
+        let mut seen = HashSet::new();
+        self.lists.added_words().into_iter().map(|e| e.text).filter(|t| seen.insert(t.clone())).collect()
     }
 
     fn blocked_texts(&mut self) -> &HashSet<Text> {
@@ -401,14 +396,10 @@ impl<'d> Lexicon<'d> {
     /// `addWord`: false if [text] does not read as [pinyin].
     pub fn add_word(&mut self, text: &str, pinyin: &str) -> bool {
         let Some(entry) = word_lists::entry(text, pinyin) else { return false };
+        // one reading left blocked would keep the word out of the tables and 笔画
+        self.unblock(&self.blocked_of(&entry.text));
         self.add(&[entry]);
         true
-    }
-
-    /// `addNewWord`: as [Lexicon::add_word], Some(true) only where [text] as [pinyin] was not added already: what an
-    /// undo may take off. None where it does not read so, nothing added.
-    pub fn add_new_word(&mut self, text: &[u16], pinyin: &[u16]) -> Option<bool> {
-        word_lists::entry(&lossy(text), &lossy(pinyin)).map(|e| self.add(&[e]) > 0)
     }
 
     /// `add`: how many were new; unblocked first, as the user asks for them.
@@ -489,10 +480,11 @@ impl<'d> Lexicon<'d> {
         self.lists.blocked_words().into_iter().filter(|e| e.text == text).collect()
     }
 
-    /// `addedPlaces`: with their list positions, for [Lexicon::re_add].
-    pub fn added_places(&self, entries: &[Entry]) -> Vec<(usize, Entry)> {
-        let all = self.lists.added_words();
-        entries.iter().filter_map(|e| all.iter().position(|a| a == e).map(|i| (i, e.clone()))).collect()
+    /// `addedPlaces`: those of [entries] and of [texts] however read, with their list positions, for [Lexicon::re_add].
+    pub fn added_places(&self, entries: &[Entry], texts: &[Text]) -> Vec<(usize, Entry)> {
+        let (entries, texts): (HashSet<&Entry>, HashSet<&Text>) = (entries.iter().collect(), texts.iter().collect());
+        let all = self.lists.added_words().into_iter().enumerate();
+        all.filter(|(_, e)| entries.contains(e) || texts.contains(&e.text)).collect()
     }
 
     /// `reAdd`: back where they were, sessions kept.
@@ -821,9 +813,7 @@ fn forgotten(texts: &[Text], learner: &mut Learner) {
         return;
     }
     let habits = learner.habits();
-    for t in texts {
-        crate::learn::Habits::delete(&*habits, t);
-    }
+    crate::learn::Habits::delete_all(&*habits, texts);
 }
 
 // `tableWords`: the words tables remembered, as (im, code, text)

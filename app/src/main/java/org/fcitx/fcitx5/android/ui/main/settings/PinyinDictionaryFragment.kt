@@ -47,6 +47,7 @@ import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.core.engineMissing
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.daemon.engineOrNull
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries
 import org.fcitx.fcitx5.android.data.pinyin.ImportedDictionaries.Unread
@@ -411,7 +412,7 @@ class PinyinDictionaryFragment : PaddingPreferenceFragment(), ReadyLater {
         val cr = ctx.contentResolver
         val fileName = withContext(Dispatchers.IO) { cr.queryFileName(uri) } ?: return null
         val head = withContext(Dispatchers.IO) { cr.openInputStreamOrThrow(uri).use { it.readAtMost(PinyinDictManager.EXPORT_PEEK) } }
-        return incoming(fileName, head)
+        return withEngineLibrary { incoming(fileName, head) }
     }
 
     private fun showTargets(ctx: Context, uri: Uri, incoming: Incoming, prepared: PinyinDictManager.Prepared) {

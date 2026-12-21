@@ -3,7 +3,7 @@
 
 use super::dictionary::TableDictionary;
 use super::merged::Coded;
-use crate::learn::{LearnLog, LearnRecord};
+use crate::learn::LearnLog;
 use crate::text::Text;
 use std::cell::RefCell;
 use std::collections::BTreeMap;
@@ -88,29 +88,13 @@ impl<'d> SavedPhrases<'d> {
         saved.range(prefix.to_vec()..).next().is_some_and(|(c, _)| c.starts_with(prefix) && !past(c, prefix))
     }
 
-    /// `forget`: whether a row was dropped.
-    pub fn forget(&self, code: &[u16], text: &[u16]) -> bool {
-        let Some(log) = &self.log else { return false };
-        let mut l = lock(log);
-        let key = (self.im.clone(), code.to_vec(), text.to_vec());
-        let Some(&since) = l.state().table_words.get(&key) else { return false };
-        let row = LearnRecord::TableWordRow { im: self.im.clone(), code: code.to_vec(), text: text.to_vec(), since };
-        l.drop_table_words(&[row]);
-        true
-    }
-
+    /// [text] saved under [code] in this table, as 0.7.3 kept its words; false with no record.
     #[cfg(test)]
-    /// `remember`: [text] the user's word, in every input method, read [reading]; with none, saved under [code] in
-    /// this table alone. Whether it was made so now; None with no record.
-    pub fn remember(&self, code: &[u16], text: &[u16], reading: Option<&[u16]>) -> Option<bool> {
-        let mut l = lock(self.log.as_ref()?);
-        let Some(reading) = reading else {
-            l.remember_table_word(&self.im, code, text);
-            return Some(true);
-        };
-        let made = !l.state().mine.contains_key(text);
-        l.make_mine(text, reading);
-        Some(made)
+    pub fn remember(&self, code: &[u16], text: &[u16]) -> bool {
+        self.log.as_ref().is_some_and(|log| {
+            lock(log).remember_table_word(&self.im, code, text);
+            true
+        })
     }
 }
 

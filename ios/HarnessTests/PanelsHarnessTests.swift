@@ -114,4 +114,53 @@ final class PanelsHarnessTests: HarnessCase {
             XCTAssertEqual(ClipboardPanel.alive, clipboards, "open: \(open)")
         }
     }
+
+    /// A panel over the keys leaves VoiceOver none of them, its own 返回 and tabs in the bar all the same.
+    // @Uat("AX-41")
+    func testThePanelsKeysAreNotRead() throws {
+        try launch(["-testPanels", "YES", "-fillClips", "1"])
+        h.settings.set(true, forKey: KeyboardPanels.quickListKey)
+        let keys = try XCTUnwrap(h.controller.keys)
+        XCTAssertFalse(keys.accessibilityElementsHidden)
+        for (command, back) in [("clipboard", "clip-back"), ("cursor_move", "edit-back"), ("quick_input", "quick-list-back")] {
+            h.controller.panels.act(command)
+            XCTAssertTrue(app.buttons[back].waitForExistence(timeout: 5), app.debugDescription)
+            XCTAssertTrue(keys.accessibilityElementsHidden, command)
+            app.buttons[back].tap()
+            XCTAssertFalse(keys.accessibilityElementsHidden, command)
+        }
+    }
+
+    /// On keys as low as an iPhone SE's, ⋯'s 关闭 is in sight and a held candidate's lines are whole.
+    // @Uat("TB-380")
+    func testPanelsFitLowKeys() {
+        let look = PanelLook()
+        let room = CGRect(x: 0, y: 0, width: 375, height: 216)
+        func lay(_ v: UIView) -> UIView {
+            let box = UIView(frame: room)
+            v.frame = room
+            box.addSubview(v)
+            box.layoutIfNeeded()
+            return v
+        }
+        func all(_ v: UIView) -> [UIView] { [v] + v.subviews.flatMap(all) }
+        var closed = false
+        let cells = (0..<12).map { MorePanel.Cell(key: "\($0)", name: "第 \($0)", icon: "edit", act: {}) }
+        let more = lay(MorePanel(cells, look: look) { closed = true })
+        let close = all(more).first { $0.accessibilityIdentifier == "more-close" } as? UIButton
+        let f = close.map { $0.convert($0.bounds, to: more) } ?? .null
+        XCTAssertTrue(room.contains(f), "关闭 at \(f)")
+        XCTAssertGreaterThanOrEqual(f.height, 44)
+        close?.sendActions(for: .primaryActionTriggered)
+        XCTAssertTrue(closed)
+        let scroll = all(more).compactMap { $0 as? UIScrollView }.first
+        XCTAssertGreaterThan(scroll?.contentSize.height ?? 0, scroll?.bounds.height ?? 999, "its cells scroll")
+
+        let lines = (0..<5).map { HeldLine(id: $0, label: "第 \($0) 行", enabled: true, then: []) }
+        let menu = lay(CandidateMenu("你好", lines, card: nil, look: look, act: { _ in }, carded: { _ in nil }, closed: {}))
+        let last = all(menu).first { $0.accessibilityIdentifier == "menu-第 4 行" }
+        let g = last.map { $0.convert($0.bounds, to: menu) } ?? .null
+        XCTAssertTrue(room.contains(g), "the last line at \(g)")
+        XCTAssertGreaterThanOrEqual(g.height, 34)
+    }
 }

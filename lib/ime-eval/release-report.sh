@@ -62,7 +62,8 @@ fail() { echo "$1" | tee -a "$REPORT"; exit 2; }
 number() { [[ $1 =~ ^[0-9]+(\.[0-9]+)?([eE][-+]?[0-9]+)?$ ]] || fail "$2: no number in its output (\"$1\")"; }
 # the first word in the column named $1, in the row whose first cell is $2, of the table on stdin
 # whose header names it: by name, so that a column put before it moves it, not what is read.
-# Cells are two spaces apart at least, and hold no two in a row (MainTest checks it)
+# Cells are two spaces apart at least, and hold no two in a row (lib/engine-rs/eval/tests/learning/measures.rs holds
+# what youmo-eval prints to it, tools/test_release_report.py this function)
 cell() {
   awk -F'  +' -v name="$1" -v row="$2" '$1 == "group" { c = 0; for (i = 2; i <= NF; i++) if ($i == name) c = i; next }
     c && $1 == row { split($c, words, " "); print words[1]; exit }'
@@ -160,10 +161,10 @@ fi
 echo "learn: typed a third time $twice first; held-out $nothing learning nothing, $learned after the rest was learned$verdict" >> "$REPORT"
 
 # the readings 候选词注音 shows (specs/engine.md, Tones): DATA's tone tables must read the chat
-# set's words right at ReadingsRun.GATE; `readings --gate` exits 1 below it
+# set's words right at reads.rs's READINGS_GATE; `readings --gate` exits 1 below it
 "$EVAL" readings "$DATA" "$SETS/readings/chat.tsv" --misses "$OUT/readings-misses.tsv" --gate > "$OUT/readings.txt" 2> "$OUT/readings.err"
 status=$?
-# a JVM that throws exits 1 too: a gate miss is one that printed its numbers
+# a run that fails exits 1 too: a gate miss is one that printed its numbers
 line1=$(head -n 1 "$OUT/readings.txt")
 [[ $status -le 1 && $line1 == words:* ]] || fail "readings: the run failed (see readings.err)"
 verdict=""

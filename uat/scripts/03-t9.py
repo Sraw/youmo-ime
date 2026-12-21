@@ -430,6 +430,18 @@ def t9102(d):
         d.shot("kb", f"左列拖了 {items} 项后松手：上下两头都是整项，没有露半个")
         seen.append(f"拖 {items} 项后最上一项从 {nodes[0].b[1] - col.b[1]} px 起，{len(nodes)} 项")
         check(not cut, f"拖 {items} 项停下后有露半截的项 {cut}（整项 {size} px）")
+    whole = [n for n in nodes if n.b[3] - n.b[1] >= size - 3]
+
+    def typed(y):
+        had = d.field_text() or ""
+        d.tap(((col.b[0] + col.b[2]) // 2, y), 0.8)
+        return (d.field_text() or "")[len(had):]
+
+    # the padding above and below: the item in sight beside it, as that item itself types
+    for where, y, n in (("上", (col.b[1] + whole[0].b[1]) // 2, whole[0]), ("下", (whole[-1].b[3] + col.b[3]) // 2, whole[-1])):
+        want, got = typed(n.c[1]), typed(y)
+        check(want and got == want, f"点{where}边的空隙打出 {got!r}，挨着的那一项是 {want!r}")
+        seen.append(f"点{where}边的空隙打出 {got!r}")
     return "；".join(seen)
 
 
@@ -690,6 +702,7 @@ def t9_96(d):
     return "7 改成 prs 后说 Q 不在任何键上，全部恢复默认后没了"
 
 case("T9-116", platforms="ios", needs="iosunit:harness 的 NineColumnHarnessTests.testNineColumnInItsFace，SceneBytesTests.testASlotsFaceIsItsFillsNotItsShadowNorItsText")(lambda d: None)
+case("T9-117", platforms="ios", needs="iosunit:NineColumnHarnessTests 的 testTheOtherNinesColumns")(lambda d: None)
 case("T9-95", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testNineKeyLetters")(lambda d: None)
 
 case("T9-97", platforms="ios", needs="manual:iOS 按键字母填大写和重复后九键打字；归一由 typist 的 the_nine_keys_spell_by_the_users_letters 断言")(lambda d: None)

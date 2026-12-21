@@ -23,6 +23,8 @@ import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.until
 import org.fcitx.fcitx5.android.data.clipboard.ClipboardManager
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardDatabase
+import org.fcitx.fcitx5.android.data.clipboard.db.ClipboardEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
@@ -195,6 +197,29 @@ class ClipboardFavoritesUatTest {
         undo()
         h.waitFor("北京 back in place") { texts(favorites = true) == listOf("北京", "公园") }
         assertEquals(listOf("公园"), texts(favorites = false))
+    }
+
+    @Test
+    @Uat("TB-72")
+    fun oneThatCannotBeUnfavouritedSaysSoAndStays() {
+        h.start()
+        h.copied("公园")
+        h.clipboard("公园")
+        menu("公园", R.string.clipboard_favorite)
+        said(R.string.clipboard_favorited)
+        open(R.string.clipboard_favorites)
+        h.waitFor("公园 in 收藏") { h.entry("公园") != null }
+        // read but not written to, as with the storage full
+        val db = ClipboardManager::class.java.getDeclaredField("clbDb").apply { isAccessible = true }.get(ClipboardManager) as ClipboardDatabase
+        val store = db.openHelper.writableDatabase
+        store.execSQL("CREATE TRIGGER full BEFORE UPDATE ON ${ClipboardEntry.TABLE_NAME} BEGIN SELECT RAISE(ABORT, 'full'); END")
+        try {
+            menu("公园", R.string.clipboard_unfavorite)
+            said(R.string.clipboard_not_written)
+            assertEquals(listOf("公园"), texts(favorites = true))
+        } finally {
+            store.execSQL("DROP TRIGGER full")
+        }
     }
 
     @Test

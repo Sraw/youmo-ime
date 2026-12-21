@@ -11,6 +11,7 @@ import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.TinyEngine
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.EngineTestData
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Rule
@@ -40,9 +41,11 @@ class ShiftSeparatorTypedTest {
 
     private val pinyin = EngineTestData.bytes(EngineTestData.WORDS)
 
+    private lateinit var engine: TinyEngine
+
     private fun side(home: File) = TinyEngine(home, { path ->
         if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path)
-    })
+    }).also { engine = it }
 
     private val schemeWas = EngineState.shuangpinScheme
 
@@ -94,8 +97,11 @@ class ShiftSeparatorTypedTest {
         start()
         h.service.postFcitxJob {
             setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.SHUANGPIN))
+            setImOptions(InputMethodCatalog.SHUANGPIN, mapOf(EngineSettings.SHUANGPIN_PROFILE to EngineSettings.ZIRANMA))
             activateIme(InputMethodCatalog.SHUANGPIN)
         }
+        // a new home's is 小鹤
+        until("自然码 the engine's") { engine.settings.shuangpin == EngineSettings.ZIRANMA }
         until("双拼 active") { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.SHUANGPIN && h.keys().any { it.description == "Shift" } }
         h.tap(h.key("x"))
         until("x typed, 分词 in Shift's place") { fcitx.inputPanelCached.preedit.isNotEmpty() && h.keys().any { it.label == "分词" } }

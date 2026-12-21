@@ -66,6 +66,25 @@ fn an_empty_left_line_is_no_setting_and_flipping_leaves_left_and_right() {
     assert_eq!(slots.resolve_way("full/a", Way::Up), text("u"));
 }
 
+// @Uat("KB-393")
+#[test]
+fn a_later_versions_command_flips_with_its_way() {
+    let stored = "@1\tfirst-up\nfull/a.up\tteleport\nfull/a.down\ttext:d\nfn/space.up\tteleport";
+    let mut slots = SwipeSlots::parse(stored);
+    slots.flip(&["full/a", "fn/space"]);
+    let kept = slots.serialize();
+    assert!(kept.contains("full/a.down\tteleport") && kept.contains("fn/space.down\tteleport"), "{kept}");
+    assert_eq!(slots.resolve_way("full/a", Way::Up), text("d"));
+    assert!(!slots.is_set_way("full/a", Way::Down));
+    slots.flip(&["full/a", "fn/space"]);
+    assert_eq!(slots, SwipeSlots::parse(stored));
+    slots.flip_all(&[]);
+    let kept = slots.serialize();
+    assert!(kept.contains("full/a.down\tteleport") && kept.contains("fn/space.down\tteleport"), "{kept}");
+    slots.flip_all(&["fn/space"]);
+    assert_eq!(slots, SwipeSlots::parse(stored));
+}
+
 fn key() -> SwipedKey {
     SwipedKey {
         char: true,

@@ -116,7 +116,7 @@ class RustFloatingTest {
                 t += rust.down(up - 50, 5f, 5f, 0, true, PetTouchOwner.Where.entries[0])
                 rust.up(up, 5f, 5f, true)
             }
-            assertEquals(PetTouchGate.Act.WAIT, acts[0])
+            assertEquals("$apart ms", listOf(PetTouchGate.Act.WAIT, if (apart <= 300) PetTouchGate.Act.DOUBLE else PetTouchGate.Act.WAIT), acts)
         }
     }
 
@@ -300,7 +300,7 @@ class RustFloatingTest {
         } finally {
             TouchLibrary.answerInTests = null
         }
-        t += rust.x to rust.y
+        assertEquals(at, rust.x to rust.y)
     }
 
     @Test
@@ -312,7 +312,7 @@ class RustFloatingTest {
             val (bottom, mark) = random.nextInt(0, 200) to random.nextInt(0, 120)
             for (over in listOf(true, false)) {
                 val room = height - top - if (over) maxOf(bottom, mark) else bottom + mark
-                t += RustFloating.room(height.toFloat(), top.toFloat(), bottom.toFloat(), mark.toFloat(), over)
+                assertEquals(room.toFloat(), RustFloating.room(height.toFloat(), top.toFloat(), bottom.toFloat(), mark.toFloat(), over), 0f)
                 t += RustFloating.markMargin(bottom, mark, over)
             }
         }

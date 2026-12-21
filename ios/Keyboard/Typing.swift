@@ -148,6 +148,8 @@ final class Typing {
     private(set) var keeps = false
     /// A closed engine whose writes outlasted the wait, the store still held by this process until they end.
     private var lingering: Keyboard?
+    /// What the engine is open on without 允许完全访问.
+    private var copy: WordsCopy?
     /// The engine's hold on the learning store, from its open to the end of its writes; nil without a store.
     private var held: Held?
     /// The app took the store while the keyboard was up: reopened without waiting for it, from memory until it is
@@ -311,34 +313,40 @@ final class Typing {
 
     func tell(before: String, started: Bool) {
         do {
-            try engine?.field(before: before, started: started, learning: true)
+            try engine?.field(before: before, started: started, learning: !Shared.readOnly)
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
     }
 
     private func open() {
+        WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
             refused = .noPack
             return
         }
+        let file = Shared.stamp(pack)
         let t0 = Date()
         // just after the app asked for the store: memory alone, not taking it before the app does
         let cooling = storeCooling
+        let copy = Shared.readOnly ? WordsCopy() : nil
+        // no engine opened on it
+        defer { if self.copy !== copy { copy?.drop() } }
         do {
             // the wait is for the app: writes of ours that outlasted the close's 2 s would outlast it too
             let wait = lingering == nil && !retryStore ? Shared.keyboardLockWaitMs : 0
             let assets = Shared.resources.path(forResource: "engine", ofType: nil)
-            AddressBackups.register(learning: cooling ? nil : Shared.learningDir())
-            guard let opened = try opener.open(data: pack.path, assets: assets,
-                                               userDir: cooling ? nil : Shared.learningDir()?.path,
+            let store = Shared.readOnly ? copy?.dir : cooling ? nil : Shared.learningDir()
+            if !Shared.readOnly { AddressBackups.register(learning: store) }
+            guard let opened = try opener.open(data: pack.path, assets: assets, userDir: store?.path,
                                                offsetMs: Shared.offsetMs, lockWaitMs: wait)
             else { return }
             engine = opened
+            self.copy = copy
             marks = nil
             lastToggles = []
-            keeps = opened.keeps()
+            keeps = !Shared.readOnly && opened.keeps()
             // 简繁 and the other toggles as last kept, given with 快速输入's files each time
             if let host = ClipStore.host, let config = Shared.container?.appendingPathComponent("config").path {
                 do { try opened.giveConfs(host: host, config: config) } catch {
@@ -346,8 +354,8 @@ final class Typing {
                 }
             }
             if opened.holdsStore() {
-                // a busy store opens on memory alone: still to be had again
-                retryStore = false
+                // a busy store opens on memory alone: still to be had again; so is a copy made as the app writes
+                retryStore = cooling
                 held = Held(store: opened) { [weak self] in
                     self?.close()
                     self?.dropped?()
@@ -369,9 +377,11 @@ final class Typing {
             }
             Shared.log.notice("engine opened in \(Int(Date().timeIntervalSince(t0) * 1000)) ms, \(id.size) bytes")
         } catch {
+            Shared.log.error("open failed: \(String(describing: error), privacy: .public)")
+            // the app's own in its place
+            if Shared.passOver(pack, file) { return open() }
             problem = "文字包打不开，请在幽默输入法 App 里重新导入"
             refused = KeyboardGate.refused(packGate(path: pack.path))
-            Shared.log.error("open failed: \(String(describing: error), privacy: .public)")
         }
     }
 
@@ -395,7 +405,11 @@ final class Typing {
         typing = false
         let held = self.held
         self.held = nil
+        let copy = self.copy
+        self.copy = nil
         if (try? old.close(timeoutMs: 2000)) == true {
+            // first: suspended once let go, the process would leave the words' copy behind
+            copy?.drop()
             held?.end()
             return
         }
@@ -404,11 +418,27 @@ final class Typing {
         // still kept from suspension meanwhile (told it is to be suspended, the store is let go 2.5 s later)
         OffMain.run(.utility) {
             _ = old.letGo(timeoutMs: 20000)
+            copy?.drop()
             held?.end()
             DispatchQueue.main.async {
                 if self.lingering === old { self.lingering = nil }
             }
         }
+    }
+
+    /// 允许完全访问 was turned on or off: the engine open is on the other's store.
+    func accessChanged() {
+        close()
+        retryStore = false
+    }
+
+    private static let brokenKey = "broken_pack_said"
+
+    /// Whether to say that the imported pack did not open and the app's own is typed with: once for each such pack.
+    func takeBrokenPack(in own: UserDefaults = .standard) -> Bool {
+        guard let broken = Shared.brokenPack, own.string(forKey: Self.brokenKey) != broken else { return false }
+        own.set(broken, forKey: Self.brokenKey)
+        return true
     }
 
     /// The app opens the store (its word page): ours goes first, even mid-word, as the app is what is in use.
@@ -570,7 +600,7 @@ final class Typing {
 
     /// After a key in 快速输入: when its phrase was last used, written.
     func keepPhrases() {
-        guard let used = engine?.usedPhrases() else { return }
+        guard !Shared.readOnly, let used = engine?.usedPhrases() else { return }
         ClipStore.later.async {
             do { try ClipStore.change { try used.write() } } catch {
                 Shared.log.error("quick phrases: \(String(describing: error), privacy: .private)")

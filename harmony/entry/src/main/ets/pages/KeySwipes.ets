@@ -25,7 +25,7 @@ import {
   FatesOf, fateNote, layoutTabsOf, swipeWrites, titleOf, variablesSaid, waysSaid
 } from '../common/KeySwipes';
 import { clockOf } from '../ime/KeyRules';
-import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, SOFT, TEXT } from '../common/Look';
+import { BLUE, CARD_FILL, FAINT, GREY, INSETS, LINE, MAX_WIDTH, PICKED, PageBar, RED, scrollAt, scrollToShow, SOFT, TEXT } from '../common/Look';
 
 // the canvas' ring takes a CSS colour, not a resource: the system's emphasis blue
 const RING = '#0A59F7';
@@ -134,6 +134,8 @@ struct KeySwipesPage {
   private written: SwipeStored | undefined = undefined;
   private snackTimer: number = -1;
   private formScroller: Scroller = new Scroller();
+  // where the form was as a list opened over it, in the one Scroll they share
+  private formAt: number = 0;
   @Local s: Settings = new Settings();
   @Local tabs: SwipeTab[] = [];
   // each refresh's: a row's keys drawn anew, as its index alone would keep the old ones
@@ -195,18 +197,22 @@ struct KeySwipesPage {
 
   aboutToAppear(): void {
     this.store = SettingsStore.of(this.getUIContext().getHostContext() as common.UIAbilityContext, Writer.APP);
-    // as Android's aboveTheKeyboard: the forms shrink over the keyboard, their OK kept on the screen, not pushed up
-    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
   }
 
   aboutToDisappear(): void {
     clearTimeout(this.noteTimer);
     clearTimeout(this.snackTimer);
+  }
+
+  onPageHide(): void {
     this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.OFFSET);
   }
 
   // opened anew each time the page shows: another page may have changed what it edits (the undo step is dropped then)
   onPageShow(): void {
+    // as Android's aboveTheKeyboard: the forms shrink over the keyboard, their OK kept on the screen, not pushed up. Set
+    // here, not as the page is made: the page it opened over sets its own back as it hides, which is after that
+    this.getUIContext().setKeyboardAvoidMode(KeyboardAvoidMode.RESIZE);
     if (this.store === undefined || this.mode !== 'page') {
       return;
     }
@@ -961,8 +967,10 @@ struct KeySwipesPage {
   keyCard() {
     Column() {
       Text(titleOf(this.tab(), this.form)).fontSize(14).fontColor(BLUE)
-      this.small(this.tabNow().form === 'full' ? `点一个键，改它长按弹出的字符，和${this.waysNamed()}做什么。` :
+      // no small(): its text is by value, and another tab's says another
+      Text(this.tabNow().form === 'full' ? `点一个键，改它长按弹出的字符，和${this.waysNamed()}做什么。` :
         this.tabNow().form === FUNCTION_FORM ? '点一个键，改它上滑、下滑做什么。' : `点一个键，改它${this.waysNamed()}做什么，和长按弹出的字符。`)
+        .fontSize(13).fontColor(GREY).margin({ top: 4 })
       if (this.listsNewer) {
         this.small('长按字符是新版本的应用设置的：原样保留，这里不能改。', RED)
       }
@@ -1334,7 +1342,10 @@ struct KeySwipesPage {
       }
       this.radio(w, 'first', () => this.firstNow() === undefined ? '长按首选' : `长按首选 ${this.firstNow()}`, `swipes-${way}`)
       Row() {
-        this.radio(w, 'command', () => `命令：${commandName(w.command)}`, `swipes-${way}`)
+        // the radio's row is as wide as it is let: beside it 换 went over the card's edge
+        Column() {
+          this.radio(w, 'command', () => `命令：${commandName(w.command)}`, `swipes-${way}`)
+        }.layoutWeight(1)
         Text('换').fontSize(15).fontColor(BLUE).padding(8).onClick(() => this.mode = `command-${way}`)
           .id(`swipes-${way}-change`)
       }
@@ -1367,7 +1378,7 @@ struct KeySwipesPage {
         }
         .padding({ left: 32 })
         if (w.variables) {
-          this.variablesHelp(w.text, false, `swipes-${way}-variables-now`)
+          this.variablesHelp(() => w.text, false, `swipes-${way}-variables-now`)
         }
       }
       if (this.noteOf(way).length > 0) {
@@ -1378,14 +1389,14 @@ struct KeySwipesPage {
     .width('100%')
   }
 
-  // TextVariableHelp: what the text types now, and what is not filled in
+  // TextVariableHelp: what the text types now, and what is not filled in; a closure, as foldHead's
   @Builder
-  variablesHelp(text: string, item: boolean, id: string) {
+  variablesHelp(text: () => string, item: boolean, id: string) {
     Column({ space: 2 }) {
       Text('插入变量').fontSize(14).fontColor(BLUE).padding({ top: 6, bottom: 6 })
         .onClick(() => this.mode = `vars-${id}`)
         .id(`${id}-insert`)
-      ForEach(variablesSaid(swipeVariablesNow(text, clockOf(new Date()), item)), (line: string, i: number) => {
+      ForEach(variablesSaid(swipeVariablesNow(text(), clockOf(new Date()), item)), (line: string, i: number) => {
         Text(line).fontSize(13).fontColor(i === 0 ? GREY : RED).id(i === 0 ? id : `${id}-${i}`)
       }, (line: string, i: number) => `${i}:${line}`)
     }
@@ -1573,7 +1584,7 @@ struct KeySwipesPage {
       Text(this.fieldError).fontSize(13).fontColor(RED).margin({ top: 4 })
     }
     if (!scroll && this.addMark === 'v' && this.field.trim().length > 0) {
-      this.variablesHelp(this.field, true, 'swipes-add-variables-now')
+      this.variablesHelp(() => this.field, true, 'swipes-add-variables-now')
     }
     Row({ space: 16 }) {
       if (!scroll) {
@@ -1701,7 +1712,7 @@ struct KeySwipesPage {
             .accessibilityDescription('分组')
             .onAppear(() => {
               if (g.commands.some((c: string) => this.checked(c))) {
-                this.scrollToShow(`swipes-group-${g.group}`)
+                scrollToShow(this.getUIContext(), this.formScroller, `swipes-group-${g.group}`, 'swipes-scroll');
               }
             })
         }
@@ -1736,15 +1747,21 @@ struct KeySwipesPage {
       this.wayEdit(this.mode.substring('command-'.length)).command === command;
   }
 
-  // the form opens where the one checked is, as Android's list does; after layout, when the heading has a place
-  private scrollToShow(id: string): void {
-    setTimeout(() => {
-      const ui = this.getUIContext();
-      const at = ui.getComponentUtils().getRectangleById(id);
-      const top = ui.getComponentUtils().getRectangleById('swipes-scroll');
-      const y = this.formScroller.currentOffset().yOffset + ui.px2vp(at.windowOffset.y - top.windowOffset.y);
-      this.formScroller.scrollTo({ xOffset: 0, yOffset: Math.max(0, y) });
-    }, 0);
+  // a list opened over a form begins at its top, and the form is left where it was: they share one Scroll
+  @Monitor('mode')
+  private onMode(m: IMonitor): void {
+    const form = (mode: string): boolean => mode === 'key' || mode === 'scroll';
+    const was = m.value<string>()?.before ?? 'page';
+    if (was === 'page' || this.mode === 'page') {
+      return;
+    }
+    if (form(was)) {
+      this.formAt = this.formScroller.currentOffset()?.yOffset ?? 0;
+      scrollAt(this.formScroller, 0);
+    } else if (form(this.mode)) {
+      // once the form is laid out again
+      setTimeout(() => scrollAt(this.formScroller, this.formAt), 0);
+    }
   }
 
   // the command the way or gesture being picked for had as its dialog opened

@@ -10,7 +10,13 @@ import org.junit.Test
 
 class PackManifestTest {
 
-    private val packs = TestPacks()
+    // contract: the digest of one file, as the release listing computes it; build-logic's AssetPacksPluginTest holds the
+    // same hex, change both or neither
+    @Test
+    fun `the content digest is the release listing's`() {
+        val one = PackManifest(PackKind.VOICE, 1, 1, listOf(PackManifest.Entry("voice/a", 1, "0".repeat(64))))
+        assertEquals("22673f57195026c437f22687cb73a037475ed8f8f1a6d27980e4b389971da34e", one.contentSha256)
+    }
 
     @Test
     fun `each asset path is one pack's or the APK's`() {

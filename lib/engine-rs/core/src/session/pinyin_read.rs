@@ -428,8 +428,9 @@ impl<'d> PinyinSession<'d> {
             }
         };
         in_blocks(&mut ordered.list);
-        // before the phrases, which keep the places their orders say
-        let read = self.with_long(&ordered, &decoded, rest);
+        // by keys read before the phrases and emoji go in: theirs are places in the list as shown
+        let mut read = self.with_long(&ordered, &decoded, rest);
+        by_keys_read(&mut read);
         let pinned = ordered.pinned();
         // a phrase of order k a place down where a pin leads: the pin stays first
         let with_phrases = |list: &[Cand]| -> Vec<Cand> {
@@ -450,7 +451,8 @@ impl<'d> PinyinSession<'d> {
         let page = self.p.page_size;
         let read_placed = with_phrases(&read);
         let read_held = coarse.held(&read_placed, page, &kept);
-        // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the input is not their key
+        // the emoji go with the readings shown first, never a coarse one held back; built-ins of a word only where the
+        // input is not their key
         let now = || time.unwrap_or_else(|| self.now());
         let word_phrases = |word: &str| {
             if self.p.built_in_phrases && placed.is_empty() {
@@ -501,7 +503,7 @@ impl<'d> PinyinSession<'d> {
         let (mut common, shown_common) = self.common_first(&graph, &key, ordered_list, as_text);
         // a demotion, the user's word on this very candidate, moves it after
         in_blocks(&mut common);
-        let (mut placed_order, demoted) = self.place_demoted(common, &graph, &placed);
+        let (mut placed_order, demoted, low) = self.place_demoted(common, &held, &kept, &graph, &placed);
         // an import is never first for the first being put back or held: the dictionary's next is
         let dictionary_next = match placed_order.first() {
             Some(f) if ordered.tier(f) == Some(Tier::Imported) => placed_order.iter().position(|c| {
@@ -523,12 +525,6 @@ impl<'d> PinyinSession<'d> {
                 std::iter::once(as_text(t)).chain(placed_order.iter().filter(|c| c.text != *t).cloned()).collect()
             }
         };
-        by_keys_read(&mut shown_order, |c| demoted.contains(&ById(c.clone())));
-        // that put the coarse ones held, as long as the first, back ahead of the shorter readings
-        let user = self.model();
-        let coarse = CoarseCandidates { coarse: &self.p.coarse, data: self.p.data, index: self.p.index, user };
-        let risen = coarse.held(&shown_order, page, &kept);
-        shown_order = coarse.order(&shown_order, page, &risen);
         // a piece gone back to: what it is now first
         let offered = self.held.as_ref().map(|_| shown_order.clone());
         if let Some(h) = &self.held {
@@ -581,7 +577,7 @@ impl<'d> PinyinSession<'d> {
         preedit.extend_from_slice(&rest_shown);
         // a coarse candidate held, or a demoted one, past a first page the list does not fill yet: it reads on
         let unsettled = !held.is_empty() && listed.len() - held.len() < page
-            || !demoted.is_empty() && placed_order.len() - demoted.len() < page;
+            || !demoted.is_empty() && placed_order.len() < page + demoted.len() + low;
         if let Some(t) = spelt {
             aside.insert(t, String::new());
         }
@@ -966,7 +962,8 @@ fn joined(
         }
         let w = whole(start, end, &parts[k]);
         out.add_marked(&shown, base + start, base + end, w, marked[k]);
-        // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does not
+        // the 分词 just pressed shows at once, so the user sees it typed and then deleted; a taken syllable's own does
+        // not
         if k + 1 == parts.len() && end < ends[k] && !added(base + end) {
             out.add(&[SEPARATOR], base + end, base + ends[k], false);
         }
@@ -1048,11 +1045,11 @@ fn lead_of(input: &[u16], from: usize, cursor: usize, is_key: &dyn Fn(u16) -> bo
     }
 }
 
-/// After the first, the candidates reading more keys first: the first (the sentence, a pin) stays where it is, what
-/// was learned orders only those reading as many, and those put back by the user stay after the rest.
-fn by_keys_read(list: &mut [Cand], demoted: impl Fn(&Cand) -> bool) {
+/// After the first, the candidates reading more keys first: the first (the sentence, a pin) stays where it is, and what
+/// was learned orders only those reading as many.
+pub fn by_keys_read(list: &mut [Cand]) {
     if let Some((_, rest)) = list.split_first_mut() {
-        rest.sort_by_cached_key(|c| (demoted(c), std::cmp::Reverse(c.end)));
+        rest.sort_by_key(|c| std::cmp::Reverse(c.end));
     }
 }
 
@@ -1065,12 +1062,9 @@ mod tests {
     fn after_the_first_longer_readings_go_first_and_equal_ones_in_their_order() {
         let c = |t: &str, end: usize| cand(t.to_string(), end, 0.0, vec![NO_WORD], vec![end]);
         let mut list = vec![c("天", 4), c("天气不错", 8), c("提", 2), c("天气", 6), c("体", 2), c("天启", 6)];
-        by_keys_read(&mut list, |_| false);
+        by_keys_read(&mut list);
         let texts: Vec<&str> = list.iter().map(|c| c.text.as_str()).collect();
         assert_eq!(texts, ["天", "天气不错", "天气", "天启", "提", "体"]);
-        by_keys_read(&mut list, |c| c.text == "天气");
-        let texts: Vec<&str> = list.iter().map(|c| c.text.as_str()).collect();
-        assert_eq!(texts, ["天", "天气不错", "天启", "提", "体", "天气"]);
     }
 
     #[test]

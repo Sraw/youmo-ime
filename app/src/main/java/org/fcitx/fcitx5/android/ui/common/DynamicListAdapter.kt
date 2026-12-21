@@ -16,7 +16,6 @@ import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.ui.main.MainViewModel
 import org.fcitx.fcitx5.android.ui.main.MainViewModel.ButtonMode
-import java.util.Collections
 
 abstract class DynamicListAdapter<T>(
     initialEntries: List<T>,
@@ -39,6 +38,9 @@ abstract class DynamicListAdapter<T>(
     private val selected = mutableListOf<T>()
 
     private var listener: OnItemChangedListener<T>? = null
+
+    // the drag under way: where its row was, and where it is
+    private var dragged: Pair<Int, Int>? = null
 
     fun removeItemChangedListener() {
         listener = null
@@ -222,6 +224,7 @@ abstract class DynamicListAdapter<T>(
 
     /** Not the user's change, so the listener is not told (nothing to save or undo). */
     fun showAll(items: List<T>) {
+        dragged = null
         _entries.clear()
         _entries.addAll(items)
         // a list read anew: any row may have changed
@@ -252,11 +255,18 @@ abstract class DynamicListAdapter<T>(
         return item
     }
 
-    @CallSuper
-    open fun swapItem(fromIdx: Int, toIdx: Int) {
-        Collections.swap(_entries, fromIdx, toIdx)
+    /** A drag's step, the rows between closing up; the listener is told once, as the row is let go ([dropped]). */
+    fun moveItem(fromIdx: Int, toIdx: Int) {
+        if (fromIdx == toIdx) return
+        _entries.add(toIdx, _entries.removeAt(fromIdx))
         notifyItemMoved(fromIdx, toIdx)
-        listener?.onItemSwapped(fromIdx, toIdx, _entries[toIdx])
+        dragged = (dragged?.first ?: fromIdx) to toIdx
+    }
+
+    fun dropped() {
+        val (from, to) = dragged ?: return
+        dragged = null
+        if (from != to && to in _entries.indices) listener?.onItemSwapped(from, to, _entries[to])
     }
 
     @CallSuper

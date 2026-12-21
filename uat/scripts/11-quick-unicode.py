@@ -42,6 +42,8 @@ case("QU-12", needs="jvm:NineSceneGesturesTest.eachKeyIsWiredAsCommitted、KeyHa
 case("QU-20", needs="release:要一份 v0.5.0 正式版做的「备份全部」")(lambda d: None)
 
 
+case("QU-302", needs="manual:点、长按编码行移光标，看还在不在快速输入；规则由 Rust 的测试断言",
+     platforms="android,ios,harmony")(lambda d: None)
 case("QU-24", needs="manual:要切到别的输入法后在后台杀掉应用进程再让系统恢复编辑框")(lambda d: None)
 
 

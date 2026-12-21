@@ -12253,9 +12253,9 @@ N	1	0
 @opt hint=on
 @opt noSortInputLength=0
 #y
-C	0	买		c0480eba
-C	1	与		c0955f8a
-C	2	乜		c0a89022
+C	0	与		c0955f8a
+C	1	乜		c0a89022
+C	2	买		c0480eba
 C	3	乾		c0a894c6
 C	4	龒		c0e00000
 C	5	了	a	c0cab35c
@@ -12304,8 +12304,8 @@ N	1	0
 C	0	乲	ynpg	c0bd1c91
 N	1	0
 #v
-C	0	乙		c06cc0e9
-C	1	乂		c0830ead
+C	0	乂		c0830ead
+C	1	乙		c06cc0e9
 C	2	龗		c0e00000
 C	3	乢	b	c0a11d99
 C	4	之乘	n	bfb1b4ad
@@ -12356,8 +12356,8 @@ C	2	丄亄乳亵	voyy	c0d82d8d
 N	3	0
 #k
 C	0	丈		c04ef952
-C	1	事		c051d6b4
-C	2	丟		c09cfc35
+C	1	丟		c09cfc35
+C	2	事		c051d6b4
 C	3	龃		c0e00000
 C	4	乧乧	i	c0a44ecc
 C	5	乗乩乞两	j	c1ba8ae4
@@ -12444,9 +12444,9 @@ C	2	丸	jvte	c062ddec
 C	3	丬	yhte	bfe58c95
 N	4	0
 #y
-C	0	买		c0480eba
-C	1	与		c0955f8a
-C	2	乜		c0a89022
+C	0	与		c0955f8a
+C	1	乜		c0a89022
+C	2	买		c0480eba
 C	3	乾		c0a894c6
 C	4	龒		c0e00000
 C	5	了	a	c0cab35c
@@ -12551,8 +12551,8 @@ C	0	仆乣乖	jjjc	c13d3f3e
 N	1	0
 #k
 C	0	丈		c04ef952
-C	1	事		c051d6b4
-C	2	丟		c09cfc35
+C	1	丟		c09cfc35
+C	2	事		c051d6b4
 C	3	龃		c0e00000
 C	4	乧乧	i	c0a44ecc
 C	5	乗乩乞两	j	c1ba8ae4
@@ -12593,9 +12593,9 @@ N	1	0
 C	0	亜龈龗丵	kvvy	c1cdbc10
 N	1	0
 #y
-C	0	买		c0480eba
-C	1	与		c0955f8a
-C	2	乜		c0a89022
+C	0	与		c0955f8a
+C	1	乜		c0a89022
+C	2	买		c0480eba
 C	3	乾		c0a894c6
 C	4	龒		c0e00000
 C	5	了	a	c0cab35c
@@ -12634,11 +12634,11 @@ N	1	0
 C	0	亵	ykm	c04c28e7
 N	1	0
 #o
-C	0	並		c00cd916
-C	1	乌		c0350928
+C	0	东		c0af3bfb
+C	1	並		c00cd916
 C	2	个		c0861247
 C	3	丷		c09fb984
-C	4	东		c0af3bfb
+C	4	乌		c0350928
 C	5	仃于乑	a	c0df0491
 C	6	于	j	bf946ec2
 C	7	乡乲	o	c04f47a4
@@ -12680,8 +12680,8 @@ N	1	0
 C	0	予	okmq	c098a009
 N	1	0
 #v
-C	0	乙		c06cc0e9
-C	1	乂		c0830ead
+C	0	乂		c0830ead
+C	1	乙		c06cc0e9
 C	2	龗		c0e00000
 C	3	乢	b	c0a11d99
 C	4	之乘	n	bfb1b4ad
@@ -12775,9 +12775,9 @@ C	0	专	jxgt	c0334730
 C	1	乨	jxgt	bfdaf5d0
 N	2	0
 #y
-C	0	买		c0480eba
-C	1	与		c0955f8a
-C	2	乜		c0a89022
+C	0	与		c0955f8a
+C	1	乜		c0a89022
+C	2	买		c0480eba
 C	3	乾		c0a894c6
 C	4	龒		c0e00000
 C	5	了	a	c0cab35c
@@ -12893,9 +12893,9 @@ N	1	0
 !
 @limit 5
 #y
-C	0	买		c0480eba
-C	1	与		c0955f8a
-C	2	乜		c0a89022
+C	0	与		c0955f8a
+C	1	乜		c0a89022
+C	2	买		c0480eba
 C	3	乾		c0a894c6
 C	4	龒		c0e00000
 N	5	1
@@ -12919,8 +12919,8 @@ C	0	买	ycgd	c0480eba
 C	1	亹	ycgd	c02f0e4f
 N	2	0
 #v
-C	0	乙		c06cc0e9
-C	1	乂		c0830ead
+C	0	乂		c0830ead
+C	1	乙		c06cc0e9
 C	2	龗		c0e00000
 C	3	乢	b	c0a11d99
 C	4	之乘	n	bfb1b4ad
@@ -12992,8 +12992,8 @@ C	0	乼	jjnn	c00feae9
 C	1	乕丌亁乵	njnn	c0d66e28
 N	2	0
 #v
-C	0	乙		c06cc0e9
-C	1	乂		c0830ead
+C	0	乂		c0830ead
+C	1	乙		c06cc0e9
 C	2	龗		c0e00000
 C	3	乢	b	c0a11d99
 C	4	之乘	n	bfb1b4ad
@@ -13059,11 +13059,11 @@ N	1	0
 C	0	久仁	nqnm	c0aa61f6
 N	1	0
 #o
-C	0	並		c00cd916
-C	1	乌		c0350928
+C	0	东		c0af3bfb
+C	1	並		c00cd916
 C	2	个		c0861247
 C	3	丷		c09fb984
-C	4	东		c0af3bfb
+C	4	乌		c0350928
 N	5	1
 #ot
 C	0	龕	ca	c0e00000
@@ -13102,11 +13102,11 @@ N	1	0
 C	0	五	joqi	c02c5637
 N	1	0
 #o
-C	0	並		c00cd916
-C	1	乌		c0350928
+C	0	东		c0af3bfb
+C	1	並		c00cd916
 C	2	个		c0861247
 C	3	丷		c09fb984
-C	4	东		c0af3bfb
+C	4	乌		c0350928
 N	5	1
 #oi
 C	0	三乘乩	h	bfe759d8
@@ -13149,9 +13149,9 @@ N	1	0
 C	0	乕仉乛	njkg	c166f923
 N	1	0
 #y
-C	0	买		c0480eba
-C	1	与		c0955f8a
-C	2	乜		c0a89022
+C	0	与		c0955f8a
+C	1	乜		c0a89022
+C	2	买		c0480eba
 C	3	乾		c0a894c6
 C	4	龒		c0e00000
 N	5	1
@@ -13170,8 +13170,8 @@ C	3	仉	jq	c0a893be
 C	4	丈两丿七	jt	c08bd8aa
 N	5	1
 #v
-C	0	乙		c06cc0e9
-C	1	乂		c0830ead
+C	0	乂		c0830ead
+C	1	乙		c06cc0e9
 C	2	龗		c0e00000
 C	3	乢	b	c0a11d99
 C	4	之乘	n	bfb1b4ad

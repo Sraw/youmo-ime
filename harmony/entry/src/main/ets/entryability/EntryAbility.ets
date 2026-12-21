@@ -1,7 +1,8 @@
 import { AbilityConstant, UIAbility, Want } from '@kit.AbilityKit';
 import { process } from '@kit.ArkTS';
 import { hilog } from '@kit.PerformanceAnalysisKit';
-import { router as routing, window } from '@kit.ArkUI';
+import { router as routing, uiObserver, window } from '@kit.ArkUI';
+import { AskedPage } from '../common/AskedPage';
 import { shareClip } from '../common/ClipShare';
 import { HOME_PAGE, KEYBOARD_PAGES } from '../common/InputMethods';
 import { PanelAsk, takesPlace, TopPage } from '../common/QuickPhrases';
@@ -16,8 +17,7 @@ const TAG = 'youmo';
 export default class EntryAbility extends UIAbility {
   private stage: window.WindowStage | undefined = undefined;
   // the keyboard's 输入法 and its gate ask for a page
-  private page: string = '';
-  private params: PanelAsk = new PanelAsk(undefined, undefined);
+  private page: AskedPage = new AskedPage((page: string, ask: PanelAsk) => this.openPage(page, ask));
   // started to clear or set the data (UatReset), with no page: one would hold the settings as they were and write them back
   private resetting: boolean = false;
   private first: string = 'pages/Index';
@@ -42,7 +42,6 @@ export default class EntryAbility extends UIAbility {
 
   onNewWant(want: Want, _launch: AbilityConstant.LaunchParam): void {
     this.asked(want);
-    this.openPage();
     uatTurn(want, this.stage);
     uatLook(want, this.context);
   }
@@ -51,32 +50,27 @@ export default class EntryAbility extends UIAbility {
     // the keyboard's asks alone: another app could put the user's clips up to share or on their pages. The system
     // fills the caller in; the keyboard is this app's, so its uid
     if (want.parameters?.['ohos.aafwk.param.callerUid'] !== process.uid) {
-      this.page = '';
-      this.params = new PanelAsk(undefined, undefined);
+      this.page.want('', new PanelAsk(undefined, undefined));
       return;
     }
     const page = want.parameters?.['page'];
-    this.page = KEYBOARD_PAGES.find((p: string) => p === page) ?? '';
-    this.params = new PanelAsk(want.parameters?.['clip'], want.parameters?.['add'], want.parameters?.['scroll'],
-      want.parameters?.['folder']);
+    this.page.want(KEYBOARD_PAGES.find((p: string) => p === page) ?? '', new PanelAsk(want.parameters?.['clip'],
+      want.parameters?.['add'], want.parameters?.['scroll'], want.parameters?.['folder']));
     const share = want.parameters?.['share'];
     if (typeof share === 'number') {
       shareClip(this.context, share);
     }
   }
 
-  private openPage(): void {
+  private openPage(page: string, ask: PanelAsk): void {
     const stage = this.stage;
-    if (this.page.length === 0 || stage === undefined) {
+    if (stage === undefined) {
       return;
     }
-    const page = this.page;
-    this.page = '';
     try {
       const ui = stage.getMainWindowSync().getUIContext();
       const router = ui.getRouter();
       const top = router.getState().path + router.getState().name;
-      const ask = this.params;
       if (ask.clip !== undefined || ask.add || ask.scroll !== undefined) {
         const to: routing.RouterOptions = { url: page, params: ask };
         (takesPlace(top, TopPage.changed()) ? router.replaceUrl(to) : router.pushUrl(to)).catch((e: Error) => {
@@ -95,6 +89,7 @@ export default class EntryAbility extends UIAbility {
 
   onWindowStageDestroy(): void {
     this.stage = undefined;
+    this.page.gone();
   }
 
   onWindowStageCreate(windowStage: window.WindowStage): void {
@@ -108,8 +103,31 @@ export default class EntryAbility extends UIAbility {
       }
       this.stage = windowStage;
       this.underBars(windowStage);
-      this.openPage();
+      this.whenFirstShows(windowStage);
     });
+  }
+
+  // loadContent may answer before the first page is made
+  private whenFirstShows(stage: window.WindowStage): void {
+    try {
+      const ui = stage.getMainWindowSync().getUIContext();
+      if (ui.getRouter().getLength() !== '0') {
+        this.page.firstShows();
+        return;
+      }
+      const observer = ui.getUIObserver();
+      const shows = (page: uiObserver.RouterPageInfo): void => {
+        if (page.state === uiObserver.RouterPageState.ON_PAGE_SHOW) {
+          observer.off('routerPageUpdate', shows);
+          this.page.firstShows();
+        }
+      };
+      observer.on('routerPageUpdate', shows);
+    } catch (e) {
+      hilog.error(DOMAIN, TAG, 'first page: %{public}s', (e as Error).message);
+      // else every page asked for later would be held
+      this.page.firstShows();
+    }
   }
 
   // laid out under the status bar and the gesture bar, each page padding itself by their heights (Look.ets's PageBar):

@@ -5,6 +5,7 @@ final class CandidateMenu: UIView {
     /// What VoiceOver calls the long press that opens it.
     static let action = "词的操作"
 
+    private static let fits = UILayoutPriority(740)
     private let lines = UIStackView()
     private let scroll = UIScrollView()
     private let look: PanelLook
@@ -25,8 +26,18 @@ final class CandidateMenu: UIView {
         let outside = UIButton(type: .custom, primaryAction: UIAction { _ in closed() })
         outside.accessibilityLabel = "取消"
         outside.accessibilityIdentifier = "menu-outside"
+        // the keys the card's edge cuts are behind it, not drawn wrong
+        let dim = UIControl()
+        dim.addAction(UIAction { _ in closed() }, for: .touchUpInside)
+        dim.backgroundColor = UIColor.black.withAlphaComponent(0.25)
         let card = UIView()
         card.backgroundColor = look.color("background", .secondarySystemBackground)
+        card.layer.cornerRadius = 12
+        card.layer.borderWidth = 0.5
+        card.layer.borderColor = look.quiet.withAlphaComponent(0.4).cgColor
+        card.layer.shadowOpacity = 0.3
+        card.layer.shadowRadius = 8
+        card.layer.shadowOffset = CGSize(width: 0, height: 2)
         let title: UIView
         if let head {
             // weak: the card's own tap holds this
@@ -54,20 +65,28 @@ final class CandidateMenu: UIView {
         all.spacing = 4
         scroll.addSubview(all)
         card.addSubview(scroll)
-        for v in [outside, card] { addSubview(v) }
-        for v in [outside, card, scroll, all] { v.translatesAutoresizingMaskIntoConstraints = false }
+        for v in [dim, outside, card] { addSubview(v) }
+        for v in [dim, outside, card, scroll, all] { v.translatesAutoresizingMaskIntoConstraints = false }
+        // as high as its lines, which give way a little before one is half out of sight
+        let whole = scroll.heightAnchor.constraint(equalTo: all.heightAnchor)
+        whole.priority = Self.fits
         NSLayoutConstraint.activate([
+            dim.leadingAnchor.constraint(equalTo: leadingAnchor),
+            dim.trailingAnchor.constraint(equalTo: trailingAnchor),
+            dim.topAnchor.constraint(equalTo: topAnchor),
+            dim.bottomAnchor.constraint(equalTo: bottomAnchor),
             outside.leadingAnchor.constraint(equalTo: card.trailingAnchor),
             outside.trailingAnchor.constraint(equalTo: trailingAnchor),
             outside.topAnchor.constraint(equalTo: topAnchor),
             outside.bottomAnchor.constraint(equalTo: bottomAnchor),
-            card.leadingAnchor.constraint(equalTo: leadingAnchor),
-            card.topAnchor.constraint(equalTo: topAnchor),
-            card.bottomAnchor.constraint(equalTo: bottomAnchor),
-            scroll.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 20),
-            scroll.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -20),
-            scroll.topAnchor.constraint(equalTo: card.topAnchor, constant: 10),
-            scroll.bottomAnchor.constraint(equalTo: card.bottomAnchor),
+            card.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 6),
+            card.topAnchor.constraint(equalTo: topAnchor, constant: 2),
+            card.bottomAnchor.constraint(lessThanOrEqualTo: bottomAnchor, constant: -6),
+            scroll.leadingAnchor.constraint(equalTo: card.leadingAnchor, constant: 16),
+            scroll.trailingAnchor.constraint(equalTo: card.trailingAnchor, constant: -16),
+            scroll.topAnchor.constraint(equalTo: card.topAnchor, constant: 6),
+            scroll.bottomAnchor.constraint(equalTo: card.bottomAnchor, constant: -4),
+            whole,
             all.leadingAnchor.constraint(equalTo: scroll.contentLayoutGuide.leadingAnchor),
             all.trailingAnchor.constraint(equalTo: scroll.contentLayoutGuide.trailingAnchor),
             all.topAnchor.constraint(equalTo: scroll.contentLayoutGuide.topAnchor),
@@ -111,7 +130,10 @@ final class CandidateMenu: UIView {
             b.setTitleColor(look.text, for: .normal)
             b.contentHorizontalAlignment = .leading
             b.accessibilityIdentifier = "menu-\(item.label)"
-            b.heightAnchor.constraint(equalToConstant: 40).isActive = true
+            b.heightAnchor.constraint(greaterThanOrEqualToConstant: 34).isActive = true
+            let high = b.heightAnchor.constraint(equalToConstant: 40)
+            high.priority = Self.fits - 10
+            high.isActive = true
             lines.addArrangedSubview(b)
         }
         scroll.contentOffset = .zero

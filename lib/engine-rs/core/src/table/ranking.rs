@@ -249,8 +249,8 @@ impl<'d> Ranking<'d> {
         }
     }
 
-    /// `only`: the one candidate not put in as text, None where there are none or several; a word of the table's blocked
-    /// everywhere still counts, so that a block made in another input method starts no code committing itself.
+    /// `only`: the one candidate not put in as text, None where there are none or several; a word of the table's
+    /// blocked everywhere still counts, so that a block made in another input method starts no code committing itself.
     pub fn only(&mut self, env: &Env) -> Option<Item> {
         let mut found: Option<Item> = None;
         let mut i = 0;

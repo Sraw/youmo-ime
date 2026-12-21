@@ -131,4 +131,7 @@ cp ../app/src/main/res/raw/builtin_theme_*.theme entry/src/main/resources/rawfil
 ohpm install
 "$deveco/tools/hvigor/bin/hvigorw" assembleHap --mode module -p module=entry@default -p product=default \
   -p buildMode="${BUILD_MODE:-debug}" --no-daemon
+if [ "${BUILD_MODE:-debug}" = release ]; then
+  "$here/release-check.sh" entry/build/default/outputs/default/*.hap
+fi
 ls -l entry/build/default/outputs/default/*.hap

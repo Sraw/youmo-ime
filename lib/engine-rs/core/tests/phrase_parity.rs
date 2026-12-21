@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's phrase answers (拆字, custom phrases, common words, emoji, character info) over small
-//! made-up files (`parity/phrase/`), held to the Rust port's byte for byte.
+//! The phrase answers (拆字, custom phrases, common words, emoji, character info) over small made-up files, held to the
+//! golden files (`parity/phrase/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -45,31 +45,31 @@ fn check(dump_name: &str, at_least: usize) {
 }
 
 #[test]
-fn reads_characters_as_kotlin() {
+fn reads_characters_as_recorded() {
     check("charinfo.tsv", 300);
 }
 
 #[test]
-fn spells_by_parts_as_kotlin() {
+fn spells_by_parts_as_recorded() {
     check("parts.tsv", 3000);
 }
 
 #[test]
-fn spells_by_parts_on_grouped_keys_as_kotlin() {
+fn spells_by_parts_on_grouped_keys_as_recorded() {
     check("keyed.tsv", 3000);
 }
 
 #[test]
-fn offers_phrases_as_kotlin() {
+fn offers_phrases_as_recorded() {
     check("phrases.tsv", 300);
 }
 
 #[test]
-fn offers_common_words_as_kotlin() {
+fn offers_common_words_as_recorded() {
     check("common.tsv", 1000);
 }
 
 #[test]
-fn places_emoji_and_parts_as_kotlin() {
+fn places_emoji_and_parts_as_recorded() {
     check("emoji.tsv", 3000);
 }

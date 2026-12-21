@@ -31,7 +31,7 @@ import org.fcitx.fcitx5.android.engine.platform.Clock as EngineClock
 object UatEngines {
     /**
      * Learning's clock: the system's at [fresh], moved on only by a replay's user away ([away]) and by [days], so a
-     * case's script replays at the same times ([EngineScript]); back to now on [fresh].
+     * case replays at the same times; back to now on [fresh].
      */
     object Clock : EngineClock {
         @Volatile private var shift = 0L
@@ -61,7 +61,6 @@ object UatEngines {
             upStart = JvmClock.uptimeMillis()
         }
     }
-
 
     private val roots: List<File> by lazy {
         val given = checkNotNull(System.getProperty("uat.assets")) { "no uat.assets given: run by Gradle (:lib:ime-eval:uatTest)" }
@@ -183,7 +182,7 @@ object UatEngines {
         indexes = null
         val left = synchronized(errors) { errors.toList().also { errors.clear() } }
         check(left.isEmpty()) { "user files: ${left.joinToString { it.toString() }}" }
-        // a set install id, as the script's , so backups name the same install in a replay
+        // a set install id, so backups name the same install in a replay
         installFile.parentFile.mkdirs()
         installFile.writeText(INSTALL_ID.toString())
         engines = make().also { it.settings = BASELINE }

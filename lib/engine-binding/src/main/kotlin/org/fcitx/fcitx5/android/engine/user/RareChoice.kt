@@ -59,10 +59,10 @@ class RareChoice private constructor(private val of: RsRareChoice) {
                 Change.Reset -> RsRareChange.Reset
             }
         }
-        return RareChoice(levels.read { it.changed(of, told) })
+        return RareChoice(dictionaryCall { levels.read { it.changed(of, told) } })
     }
 
-    fun format(): String = rareChoiceFormat(of)
+    fun format(): String = dictionaryCall { rareChoiceFormat(of) }
 
     override fun equals(other: Any?) = other is RareChoice && of == other.of
 
@@ -73,6 +73,6 @@ class RareChoice private constructor(private val of: RsRareChoice) {
     companion object {
         val NONE by lazy { parse("") }
 
-        fun parse(text: String) = RareChoice(rareChoiceRead(text))
+        fun parse(text: String) = RareChoice(dictionaryCall { rareChoiceRead(text) })
     }
 }

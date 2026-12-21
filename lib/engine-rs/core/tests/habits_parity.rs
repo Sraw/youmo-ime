@@ -1,10 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The habits sessions read and learn by (`parity/habits`), held to the
-//! Rust ones: sessions of acts through a `LogHabits` over an in-memory log (rows from `commit_rows` and `keyed_rows`,
-//! `habit_ranker` asked) with every query after each act; `LastWord` over made-up texts; `Simplifier` over the app's
-//! OpenCC tables.
+//! The habits sessions read and learn by (`parity/habits`): sessions of acts through a `LogHabits` over an in-memory
+//! log (rows from `commit_rows` and `keyed_rows`, `habit_ranker` asked) with every query after each act; `LastWord`
+//! over made-up texts; `Simplifier` over the app's OpenCC tables.
 
 use std::collections::{HashMap, HashSet};
 use std::fmt::Write as _;
@@ -488,13 +487,14 @@ impl Runner {
 }
 
 #[test]
-fn habits_sessions_as_kotlin() {
-    for n in 0..SESSIONS {
+fn habits_sessions_as_recorded() {
+    youmo_golden::each(0..SESSIONS, |n| {
         youmo_golden::hold(
             parity(&format!("session-{n}.tsv")),
             &Runner::new().run(&lines(&format!("session-{n}.txt"))),
         );
-    }
+    });
+    youmo_golden::no_more(parity(&format!("session-{SESSIONS}.txt")));
 }
 
 fn crc_of(test: impl Fn(u32) -> bool, to: u32) -> String {
@@ -520,7 +520,7 @@ fn split(dict: &[Text], run: &[u16]) -> Vec<usize> {
 }
 
 #[test]
-fn last_words_as_kotlin() {
+fn last_words_as_recorded() {
     let simplifier = Simplifier::read(&asset("TSCharacters.txt"), &asset("STCharacters.txt"));
     let mut out = String::new();
     let spaces: Vec<String> = (0..=0xFFFFu32).filter(|&c| is_whitespace(c as u16)).map(|c| format!("{c:x}")).collect();
@@ -577,7 +577,7 @@ fn hex_points(t: &[u16]) -> String {
 }
 
 #[test]
-fn simplified_as_kotlin() {
+fn simplified_as_recorded() {
     let simplifier = Simplifier::read(&asset("TSCharacters.txt"), &asset("STCharacters.txt"));
     let mut out = String::new();
     writeln!(out, "gb2312\t{}", crc_of(|c| !(0xD800..0xE000).contains(&c) && in_gb2312(c), 0x10000)).unwrap();

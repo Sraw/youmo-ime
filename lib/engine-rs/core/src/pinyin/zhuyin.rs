@@ -281,7 +281,7 @@ mod tests {
     }
 
     #[test]
-    fn spells_as_kotlin() {
+    fn spells_syllables_tones_and_keys() {
         assert_eq!(Zhuyin::of_spelling("zhi"), Some(z("ㄓ").as_slice()));
         assert_eq!(Zhuyin::of_spelling("lve"), Some(z("ㄌㄩㄝ").as_slice()));
         assert_eq!(Zhuyin::of_spelling("quan"), Some(z("ㄑㄩㄢ").as_slice()));

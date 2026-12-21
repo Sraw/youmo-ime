@@ -53,6 +53,18 @@ final class FieldTests: XCTestCase {
         XCTAssertTrue(FieldTraits(f).typedAsIs)
     }
 
+    func testTheNumberBoardFirstWhereDigitsAreMostlyTyped() {
+        let f = UITextField()
+        XCTAssertFalse(FieldTraits(f).numbersFirst)
+        for k in [UIKeyboardType.numberPad, .decimalPad, .phonePad, .asciiCapableNumberPad, .numbersAndPunctuation] {
+            f.keyboardType = k
+            XCTAssertTrue(FieldTraits(f).numbersFirst, "\(k.rawValue)")
+        }
+        XCTAssertFalse(FieldTraits(f).number, "words may still be typed and learned there")
+        f.keyboardType = .emailAddress
+        XCTAssertFalse(FieldTraits(f).numbersFirst)
+    }
+
     func testOnlyAPasswordAUrlOrAnEmailIsCode() {
         let f = UITextField()
         f.autocorrectionType = .no

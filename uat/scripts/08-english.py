@@ -269,35 +269,27 @@ def en41(d):
     d.switch("句首自动大写", True)
     field = uat.script("02-keyboard").testbed_field
     seen = []
-    for rid, page in (("no_suggestions", "types"), ("terminal", "behavior")):
+    for rid, page in (("no_suggestions", "types"), ("pw_visible", "types"), ("uri", "types"), ("email", "types"), ("terminal", "behavior")):
         field(d, rid, page=page)
         d.page = None
         d.host = None
         d._keys = None
         d.switch_im("英文")
         d.type("teh")
-        c = d.cands(want="he")
-        d.space()
-        time.sleep(0.5)
-        t = d.testbed_state()[rid]["text"]
-        seen.append(f"{rid}: 候选 {c[:3]}，框里「{t}」")
-        want = "The" if rid == "no_suggestions" else "the"
-        check(want in c[:3], f"{rid} 候选 {c[:4]}")
-        check(t == want + " ", f"{rid} 框里「{t}」")
-    for rid in ("pw_visible", "uri", "email"):
-        field(d, rid)
-        d.page = None
-        d.host = None
-        d._keys = None
-        d.switch_im("英文")
-        d.type("teh")
-        c = d.cands(timeout=2)
+        code = rid != "no_suggestions"
+        c = d.cands(timeout=2) if code else d.cands(want="he")
+        if not code:
+            d.space()
         time.sleep(0.5)
         f = d.testbed_state()[rid]
         t = f.get("text", f.get("value"))
         seen.append(f"{rid}: 候选 {c[:3]}，框里「{t}」")
-        check(not c, f"{rid} 候选 {c[:4]}")
-        check(t == "teh" or f.get("length") == 3, f"{rid} 框里 {f}")
+        if code:
+            check(not c, f"{rid} 候选 {c[:4]}")
+            check(t == "teh" or f.get("length") == 3, f"{rid} 框里 {f}")
+        else:
+            check("The" in c[:3], f"{rid} 候选 {c[:4]}")
+            check(t == "The ", f"{rid} 框里「{t}」")
     return "；".join(seen)
 
 

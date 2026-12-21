@@ -22,7 +22,7 @@ def db(x):
 
 
 class Gain2:
-    """tq.py's Gain2, line for line (VoiceGain.kt is it in Kotlin from the first window with
+    """tq.py's Gain2, line for line (youmo-voice's VoiceGain is it from the first window with
     sound on: this counts SKIP from the first window even when it is all zeroes, so the two differ
     on an input that opens in digital silence)"""
     SKIP, SPAN, RANK = 3, 31, 3

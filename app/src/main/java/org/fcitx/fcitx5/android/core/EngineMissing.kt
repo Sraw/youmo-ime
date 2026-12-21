@@ -10,6 +10,8 @@ import androidx.core.os.UserManagerCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.pack.PackStore
 import org.fcitx.fcitx5.android.pack.PackKind
+import org.fcitx.fcitx5.android.utils.appContext
+import java.io.IOException
 
 /**
  * Why a page of the user's words cannot be done now, read from what the app already knows (on the main thread, not
@@ -22,6 +24,16 @@ fun engineMissing(ctx: Context): Int? = engineMissing(
     EngineBridge.engineDown || PackStore.unloaded,
     PackStore.ready(PackKind.TEXT),
 )
+
+/** [engineMissing]'s words where a page's file is read by the library that did not load. */
+class EngineNotLoaded(cause: LinkageError) : IOException(appContext.getString(R.string.engine_unavailable_here), cause)
+
+/** [block] reads a file by the engine library's rules; not loaded, the pages say so as for a file they cannot read. */
+internal inline fun <T> withEngineLibrary(block: () -> T): T = try {
+    block()
+} catch (e: LinkageError) {
+    throw EngineNotLoaded(e)
+}
 
 @StringRes
 internal fun engineMissing(unlocked: Boolean, engineDown: Boolean, textPack: Boolean): Int? = when {

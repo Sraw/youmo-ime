@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
 import android.widget.TextView
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.GridLayoutManager
 import androidx.recyclerview.widget.RecyclerView
 import kotlinx.coroutines.runBlocking
@@ -245,10 +246,11 @@ class WordHintUatTest {
             st.open(SettingsRoute.ToolbarButtons)
             val list = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first()
             @Suppress("UNCHECKED_CAST")
-            val adapter = list.adapter as DynamicListAdapter<ToolbarConfig.Item>
+            val adapter = (list.adapter as ConcatAdapter).adapters.single { it is DynamicListAdapter<*> } as DynamicListAdapter<ToolbarConfig.Item>
             val at = adapter.entries.indexOf(ToolbarConfig.Item.Button(ToolbarButton.WordHint, false))
             assertTrue(at in adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Toolbar)) until adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right)))
-            list.scrollToPosition(at)
+            // under the page's header
+            list.scrollToPosition(at + 1)
             st.idle()
             val row = KeyboardHarness.all(list).filterIsInstance<TextView>().first { it.text.startsWith(st.s(R.string.im_word_hint)) }
             assertEquals("单词提示\n英文：切换单词提示和逐个字母上屏", row.text.toString())

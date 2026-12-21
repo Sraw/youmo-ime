@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.InUse
 import org.fcitx.fcitx5.android.core.RustEngineFiles
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.CharLevels
 import org.fcitx.fcitx5.android.engine.data.DataFormatException
@@ -47,7 +48,7 @@ object RareCharsManager {
 
     private var read = lazy {
         try {
-            CharLevels.load(RustEngineFiles.open(InputMethodCatalog.CHAR_LEVELS_DATA))
+            withEngineLibrary { CharLevels.load(RustEngineFiles.open(InputMethodCatalog.CHAR_LEVELS_DATA)) }
         } catch (e: IOException) {
             Timber.w(e, "rare characters: no levels")
             null
@@ -68,7 +69,7 @@ object RareCharsManager {
      * @throws IOException if there is one that cannot be read
      */
     @Synchronized
-    fun load(from: File = file()): RareChoice = if (from.isFile) RareChoice.parse(from.readText()) else RareChoice.NONE
+    fun load(from: File = file()): RareChoice = withEngineLibrary { if (from.isFile) RareChoice.parse(from.readText()) else RareChoice.NONE }
 
     val NO_MARKS: (String) -> List<String> = { emptyList() }
 

@@ -387,6 +387,7 @@ fn the_punctuation_keys_marks_go_out_with_the_status_switched_in_its_event() {
     assert!(m.last_status().2.is_empty());
 }
 
+// @Uat("TM-05")
 #[test]
 fn a_terminal_types_half_width_marks_its_toggle_its_own_and_not_saved() {
     let mut m = Mods::new();

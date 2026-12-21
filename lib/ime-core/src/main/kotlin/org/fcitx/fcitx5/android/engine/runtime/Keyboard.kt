@@ -25,7 +25,7 @@ object EngineEvent {
     /** Argument: index among all candidates. */
     const val PICK = 6
 
-    /** Cursor moved or input method left: input ends ([InkOver.endInput]); with [RESET_DROP], what is shown is dropped (清除). */
+    /** Cursor moved or input method left: input ends; with [RESET_DROP], what is shown is dropped (清除). */
     const val RESET = 7
 
     /** [RESET]'s argument: drop what is shown, handwriting's too. */
@@ -49,13 +49,11 @@ object EngineEvent {
     /** Argument: the character the cursor goes before, in code points. */
     const val CURSOR = 14
 
-    /** A screen key the app types itself where English suggests nothing; argument the char ([Session.ERASED]'s for Backspace) or 0: the offer is put away. */
+    /** A screen key the app types itself where English suggests nothing; argument the char (`Session.ERASED`'s for Backspace) or 0: the offer is put away. */
     const val TYPED = 15
 
     /** A keypad character (KP_2): argument the code point; never a session key (on nine keys 2 is abc, KP_2 is 2). */
     const val KEYPAD = 16
-
-
 
     /** Argument: index among all candidates. */
     const val DEMOTE = 19
@@ -122,7 +120,7 @@ object Keyboard {
     const val FILTER_SINGLES_OFF = 0xF012D
     const val FILTER_CLEAR = 0xF012E
 
-    /** The candidate bar's 形: an aux code typed after the pinyin, or dropped (the Rust engine's; this one has none). */
+    /** The candidate bar's 形: an aux code typed after the pinyin, or dropped. */
     const val FILTER_AUX = 0xF012F
 
     /** The nine keys' characters for English ([Action.NineKey]; [nineKey]); a digit typed otherwise (hardware, number pad) stays a digit. */

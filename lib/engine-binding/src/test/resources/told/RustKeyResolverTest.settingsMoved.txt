@@ -58,4 +58,6 @@ null
 @1	first-up\nfull/z.down	voice\nfull/z.down.look	text\nfull/z.down.label	短\nnum/1.up	text:hi\nfn/space.up	voice\nfn/space.up.look	text\nfn/space.up.label	短\nfn/backspace.up	text:hi\nfn/backspace.up.label	短\nfn/other.up	voice\nfn/other.up.look	text\nfn/other.up.label	短
 Swipes(slots=@1	first-down\nfull/q.up	copy, up=true, down=true, upAt=TopLeft, downAt=Right)
 null
-410 more, de1e8c2f97dfac8521704102c0e9f8824b57756b8f0e639738ca44ad21def769
+61-260 f6dcba75c25abf1a
+261-460 b09f8060c0fc0d9c
+461-470 5b15c76f99d25380

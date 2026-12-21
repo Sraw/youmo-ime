@@ -315,3 +315,4 @@ def ax25(d):
 
 
 case("AX-40", platforms="ios", needs="manual:旁白要在 iOS 真机上手工听；键的读法由 panels_door 的单测和 testToolbar 查")(lambda d: None)
+case("AX-41", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testThePanelsKeysAreNotRead；旁白在真机上听")(lambda d: None)

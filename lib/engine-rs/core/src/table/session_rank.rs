@@ -5,6 +5,7 @@
 
 use super::lookup::{java_compare, own_first};
 use super::merged::{Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
+use super::options::SHORT;
 use super::ranking::{Ranking, Source};
 use super::saved::{ByCode, is_saved};
 use super::session::TableSession;
@@ -14,9 +15,6 @@ use crate::session::table_habit_order as habit_order;
 use crate::text::{Text, lossy, u16s};
 use std::collections::HashSet;
 use std::rc::Rc;
-
-/// Codes this long or shorter (一、二码, by keys typed) are placed by habits alone, in the table's order otherwise.
-const SHORT: i64 = 2;
 
 /// The head of a code's order and the parts it is read from, before habits and models place it.
 struct Head<'d> {
@@ -34,8 +32,7 @@ impl<'d> TableSession<'d> {
         let here = self.keyed(code);
         let blocked_here: HashSet<Text> = self.language.as_ref().map(|l| (l.blocked_under)(&here)).unwrap_or_default();
         let saved = self.saved.by_code();
-        // one- and two-key codes keep the table's order unless learned: no word model reorders them, nothing locks them
-        let no_sort = (code.len() as i64).min(SHORT);
+        let no_sort = code.len().min(SHORT) as i64;
         let Head { mut found, mut order, mut head, reach, alone } = self.head(code, &blocked_here, &saved, no_sort);
         let hidden = |t: &[u16]| self.hidden(&blocked_here, t);
         let (to_rank, ranks) = if alone {
@@ -53,18 +50,13 @@ impl<'d> TableSession<'d> {
         let table = &*self.table.clone();
         let text = |at: usize| found.text(at, table);
         let demoted = self.demoted_here(code);
-        let aside: Vec<usize> = placed[..ranks]
-            .iter()
-            .copied()
-            .filter(|&at| {
-                let t = text(at);
-                self.hidden(&blocked_here, &t)
-                    || self.shared.blocked(&t)
-                    || (pinned.as_ref() != Some(&t) && !demoted.is_empty() && demoted.contains(&self.simplify(&t)))
-            })
-            .collect();
+        let aside = |s: &Self, t: &Text| {
+            s.hidden(&blocked_here, t)
+                || s.shared.blocked(t)
+                || (pinned.as_ref() != Some(t) && !demoted.is_empty() && demoted.contains(&s.simplify(t)))
+        };
         let own_at = |at: usize| found.item(at).is_none() && !found.spelt(at);
-        let by_habit = self.by_habit(code, placed, ranks, own_at, &aside, text);
+        let by_habit = self.by_habit(code, placed, ranks, own_at, aside, text);
         let shown = habit_order::pinned_first(by_habit, pinned.as_deref(), &|at| found.text(at, table));
         // one pinned past what is shown put first, its later place skipped
         let front = pinned.filter(|p| !shown.iter().any(|&at| found.text(at, table) == *p)).and_then(|p| {
@@ -88,8 +80,10 @@ impl<'d> TableSession<'d> {
         let hidden = |t: &[u16]| self.hidden(blocked_here, t);
         let saved_here: Vec<Item> =
             self.saved.saved(code).into_iter().filter(|(_, t)| !hidden(t)).map(Item::outside).collect();
-        let alone = spelt.is_empty() && self.alone(&coded, &hidden);
         let shared = &*self.shared;
+        // one blocked everywhere keeps nothing from outside out; [Ranking::only] still lets nothing commit itself there
+        let lone = self.alone(&coded, &hidden).filter(|_| spelt.is_empty());
+        let alone = lone.is_some_and(|t| !shared.blocked(&t));
         let others: Vec<Item> = (if alone { shared.mine(code) } else { shared.words(code) })
             .into_iter()
             .filter(|(c, t)| !is_saved(saved, c, t))
@@ -144,8 +138,8 @@ impl<'d> TableSession<'d> {
             | at as i64
     }
 
-    // `alone`: [coded] is one text, not hidden, whose code commits itself (a row twice is one text)
-    fn alone(&self, coded: &[usize], hidden: &dyn Fn(&[u16]) -> bool) -> bool {
+    // `alone`: the one text [coded] is, not hidden, whose code commits itself (a row twice is one text)
+    fn alone(&self, coded: &[usize], hidden: &dyn Fn(&[u16]) -> bool) -> Option<Text> {
         let mut text: Option<Text> = None;
         for &e in coded {
             let t = self.table.text(e);
@@ -153,11 +147,11 @@ impl<'d> TableSession<'d> {
                 continue;
             }
             if text.is_some() || !self.commits_whole(&self.table.code(e)) {
-                return false;
+                return None;
             }
             text = Some(t);
         }
-        text.is_some()
+        text
     }
 
     // `pinyinPrefix`: libime's heuristic, from the second key with every preset
@@ -231,13 +225,14 @@ impl<'d> TableSession<'d> {
                 texts.push(w.text);
             }
         }
-        let mut pulled = Vec::new();
-        for t in texts.into_iter().filter(|t| !whole.contains(t) && !hidden(t)) {
-            let word = self.word(code, &t, saved);
-            if let Some(at) = merged.first(found, |f, at| f.text(at, table) == t && !f.spelt(at), word) {
-                pulled.push(at);
-            }
-        }
+        let wanted = texts.into_iter().filter(|t| !whole.contains(t) && !hidden(t));
+        let wanted: Vec<_> = wanted
+            .map(|t| {
+                let word = self.word(code, &t, saved);
+                (t, word)
+            })
+            .collect();
+        let pulled = merged.firsts(found, table, wanted);
         if pulled.is_empty() {
             return (order.to_vec(), reach);
         }
@@ -263,14 +258,14 @@ impl<'d> TableSession<'d> {
         original: Vec<usize>,
         reach: usize,
         own: impl Fn(usize) -> bool,
-        aside: &[usize],
+        aside: impl Fn(&Self, &Text) -> bool,
         text: impl Fn(usize) -> Text,
     ) -> Vec<usize> {
-        let ordered = if reach == 0 || self.wild() {
+        let h = self.habits();
+        let ordered = if reach == 0 || self.wild() || !h.learns() {
             None
         } else {
             let prev = self.word_before();
-            let h = self.habits();
             let mut mine: Vec<Text> = self.shared.mine(code).into_iter().map(|(_, t)| t).collect();
             // what the table has itself too, as a learned one is found
             let mut added: Vec<(usize, Text)> = original[..reach]
@@ -283,7 +278,7 @@ impl<'d> TableSession<'d> {
             mine.extend(added.into_iter().map(|(_, t)| t));
             // the user's of 0.7.3 that could not be converted
             mine.extend(self.saved.saved(code).into_iter().filter(|(c, _)| c == code).map(|(_, t)| t));
-            let aside = |at: usize| aside.contains(&at);
+            let aside = |at: usize| aside(self, &text(at));
             habit_order::order(&*h, &self.keyed(code), &prev, Some(&mine), &original, reach, &own, &aside, &text)
         };
         match ordered {
@@ -308,7 +303,7 @@ impl<'d> TableSession<'d> {
         found: &Found,
         blocked_here: &HashSet<Text>,
     ) -> Vec<usize> {
-        if code.len() as i64 <= SHORT
+        if code.len() <= SHORT
             || self.language.is_none()
             || self.options.matching_key.is_some_and(|w| code.contains(&w))
         {

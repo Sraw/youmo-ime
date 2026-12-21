@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's readings (candidates' pinyin and zhuyin, character and word cards, tones) over small made-up
-//! files (`parity/reading/`), held to the Rust port's byte for byte.
+//! Readings (candidates' pinyin and zhuyin, character and word cards, tones) over small made-up files, held to the
+//! golden files (`parity/reading/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -37,16 +37,16 @@ fn check(dump_name: &str, at_least: usize) {
 }
 
 #[test]
-fn reads_candidates_as_kotlin() {
+fn reads_candidates_as_recorded() {
     check("readings.tsv", 10000);
 }
 
 #[test]
-fn makes_cards_as_kotlin() {
+fn makes_cards_as_recorded() {
     check("cards.tsv", 5000);
 }
 
 #[test]
-fn knows_tones_and_examples_as_kotlin() {
+fn knows_tones_and_examples_as_recorded() {
     check("tones.tsv", 2000);
 }

@@ -303,6 +303,7 @@ class GridExpandedCandidateWindow :
             fcitx.launchOnReady(holder.pick())
         }
         holder.itemView.setOnLongClickListener {
+            candidateLayout.heldForMenu()
             inputView.showCandidateActionMenu(holder.idx, holder.candidate.text, holder.ui.root)
             true
         }

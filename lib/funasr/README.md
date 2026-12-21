@@ -77,7 +77,7 @@ llama.cpp/ggml, CPU only. The model is the pack's; this module is the runtime an
   the tracer's Bs (60 of 60 to the character).
 - **Banned phrases** (`fa_decode_whole`): the first token of each, alone and after a space, is never picked.
   In a sentence BPE may still spell a phrase with other tokens (its first character merged with the one before);
-  the app then takes it out (`VoiceBlocking.deleted`).
+  `youmo-voice` then takes it out (`blocking::deleted`, `lib/engine-rs/voice`).
 
 ## Tests
 

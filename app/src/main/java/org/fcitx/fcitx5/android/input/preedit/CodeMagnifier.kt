@@ -42,19 +42,25 @@ class CodeMagnifier(ctx: Context, private val theme: Theme) : TextView(ctx) {
         importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
+    // a new text lays the whole input view out: not at every move of the finger
+    private var around: Pair<String, String>? = null
+
     /** Shown with the finger at [x] (window pixels) over [row], in its parent no higher than [roomTop] (window pixels). */
     fun show(row: View, x: Int, before: String, after: String, roomTop: Int) {
         val parent = parent as View
         val at = IntArray(2).also(row::getLocationInWindow)
         val own = IntArray(2).also(parent::getLocationInWindow)
         val rowTop = at[1] - own[1]
-        text = SpannableStringBuilder(before).apply {
-            append(CURSOR)
-            setSpan(ForegroundColorSpan(theme.accentKeyBackgroundColor), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
-            append(after)
+        if (around != before to after) {
+            around = before to after
+            text = SpannableStringBuilder(before).apply {
+                append(CURSOR)
+                setSpan(ForegroundColorSpan(theme.accentKeyBackgroundColor), length - 1, length, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+                append(after)
+            }
+            measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
         }
         visibility = View.VISIBLE
-        measure(MeasureSpec.UNSPECIFIED, MeasureSpec.UNSPECIFIED)
         translationX = RustCodeRow.magnifierLeft(x - own[0], measuredWidth, parent.width).toFloat()
         translationY = RustCodeRow.magnifierTop(rowTop, rowTop + row.height, measuredHeight, dp(GAP_DP), roomTop - own[1]).toFloat()
     }

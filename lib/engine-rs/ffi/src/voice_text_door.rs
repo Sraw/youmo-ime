@@ -5,7 +5,7 @@
 //! (`VoicePolisher`), and 语音写法's file and checks (`VoiceWriting`, its page and `VoiceWritingManager`).
 
 use crate::text::{Utf16, texts, units};
-use crate::voice_door::RsWritingRule;
+use crate::voice_door::{RsWritingRule, Samples};
 use std::sync::Arc;
 use youmo_voice::polish::VoicePolishVocab;
 use youmo_voice::writing::{self, Problem, Rule, VoiceWriting};
@@ -28,9 +28,9 @@ impl RsPolishVocab {
 
 /// Each of [n] rows' best label of [logits]; none for logits not [n] rows of [width].
 #[uniffi::export]
-pub fn voice_polish_best(logits: Vec<f32>, n: u32, width: u32) -> Option<Vec<i32>> {
+pub fn voice_polish_best(logits: Samples, n: u32, width: u32) -> Option<Vec<i32>> {
     let (n, width) = (n as usize, width as usize);
-    (logits.len() == n * width).then(|| VoicePolishVocab::best(&logits, n, width))
+    (logits.0.len() == n * width).then(|| VoicePolishVocab::best(&logits.0, n, width))
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, uniffi::Enum)]

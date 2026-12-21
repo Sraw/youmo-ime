@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin engine's English over a small made-up `english.data` (`parity/english/`), held to the Rust engine's byte for byte.
+//! English's answers over a small made-up `english.data`, held to the golden files (`parity/english/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::english::{EnglishData, dump};
@@ -25,16 +25,16 @@ fn check(dump_name: &str) {
 }
 
 #[test]
-fn reads_typed_keys_as_kotlin() {
+fn reads_typed_keys_as_recorded() {
     check("typed.tsv");
 }
 
 #[test]
-fn reads_the_nine_keys_as_kotlin() {
+fn reads_the_nine_keys_as_recorded() {
     check("nine-keys.tsv");
 }
 
 #[test]
-fn reads_glides_as_kotlin() {
+fn reads_glides_as_recorded() {
     check("glide.tsv");
 }

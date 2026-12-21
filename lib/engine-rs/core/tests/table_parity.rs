@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin table session's candidates and slips over small made-up tables (`parity/table/` with the decoder's fixture as the word model), held to the Rust lookup's byte for byte.
+//! The table lookup's candidates and slips over small made-up tables, the decoder's fixture as the word model, held to
+//! the golden files (`parity/table/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -34,21 +35,21 @@ fn check(kind: &str) {
 }
 
 #[test]
-fn ranks_as_kotlin_in_wubi() {
+fn ranks_as_recorded_in_wubi() {
     check("wubi");
 }
 
 #[test]
-fn ranks_as_kotlin_in_cangjie() {
+fn ranks_as_recorded_in_cangjie() {
     check("cangjie");
 }
 
 #[test]
-fn ranks_as_kotlin_in_erbi() {
+fn ranks_as_recorded_in_erbi() {
     check("erbi");
 }
 
 #[test]
-fn ranks_as_kotlin_in_ziranma() {
+fn ranks_as_recorded_in_ziranma() {
     check("zrm");
 }

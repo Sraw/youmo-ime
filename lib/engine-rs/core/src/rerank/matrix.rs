@@ -4,8 +4,8 @@
 use super::kernel::{MatrixKernel, dot_f, dot_q8};
 
 /// `Matrix.kt`: a row-major weight matrix, int8 with a scale per row read in place (multiplied on int8-rounded
-/// vectors by its kernel), or floats (`Matrix.Floats`, whose column-major layout in Kotlin is for the JIT: each row sums in
-/// [`dot_f`]'s order either way).
+/// vectors by its kernel), or floats (`Matrix.Floats`, whose column-major layout in Kotlin is for the JIT: each row
+/// sums in [`dot_f`]'s order either way).
 pub enum Matrix<'a> {
     Quantized { rows: usize, columns: usize, q: &'a [u8], scales: Vec<f32>, kernel: &'static dyn MatrixKernel },
     Floats { rows: usize, columns: usize, w: Vec<f32> },

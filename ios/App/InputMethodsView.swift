@@ -98,6 +98,7 @@ private struct InputMethodSettings: View {
                        key: Self.slips, fallback: false)
                     .disabled(!slips)
             case InputMethod.stroke:
+                // none of its own
                 EmptyView()
             case InputMethod.english:
                 Switch(title: "单词提示", note: "显示以已打字母开头的单词，以及拼错时的改正；关闭后按键直接上屏",
@@ -108,6 +109,12 @@ private struct InputMethodSettings: View {
                        key: Shared.englishAutoCapsKey, fallback: true)
             default:
                 if let t = Self.tables[im] { table(t) }
+            }
+            Section {
+                NavigationLink { SettingsPage(title: "通用输入", sections: SettingTexts.shared) } label: {
+                    SettingLabel(title: "通用输入设置", summary: "各输入法共用的设置")
+                }
+                .accessibilityIdentifier("method-shared")
             }
         }
         .modifier(KeyboardChoice(im: im, state: $keyboards))

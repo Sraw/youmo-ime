@@ -76,16 +76,7 @@ ls -l "$out/libyoumo_voice.so"
 # its types reduced, and a model needing another fails only when the phone opens it.
 vad_url=https://raw.githubusercontent.com/snakers4/silero-vad/63d4a2a7bfce8cd9bb39ed8fa0afcb5236d73e01/src/silero_vad/data/silero_vad.onnx
 vad_sha256=f6f4407b41e05e277e7f5cfd9b9ae957b1dfe763c6076a934734c0b448e09b31
-if [ ! -f "$work/silero_vad.ort" ]; then
-  rm -rf "$work/silero"
-  mkdir -p "$work/silero"
-  curl -fsSL --retry 3 -o "$work/silero/silero_vad.onnx" "$vad_url"
-  echo "$vad_sha256  $work/silero/silero_vad.onnx" | shasum -a 256 -c -s
-  if [ ! -x "$work/venv/bin/python" ]; then
-    python="$(dirname "$sdk")/../../plugins/app-analyzer/lib/python/bin/python3"
-    [ -x "$python" ] || python=python3.12
-    "$python" -m venv "$work/venv"
-    cat >"$work/requirements.txt" <<'EOF'
+cat >"$work/requirements.txt" <<'EOF'
 onnxruntime==1.32.0 --hash=sha256:d52510bbbcc880c13b826f7d75cdf33ac5cf0bb864d960000fc29ce73f0cb83e
 numpy==2.5.4 --hash=sha256:9cb18a327b49c5c337f972b03682f6a49855525faaf3c0d3e9c96cd0fd8880a8
 protobuf==7.36.2 --hash=sha256:cbc70b17ee27e28894c7fee8bb04be1abead49e936bc70eb60052531eee2079e
@@ -95,9 +86,19 @@ onnx==1.23.2 --hash=sha256:1b8680ce1e6a9a4736374a9dce4de14ea8ee05e0dccf0784a78a6
 ml_dtypes==0.6.0 --hash=sha256:5359c588cc62de6f78d7430f06b65853d884955494d86d6ad90b6dd64a3f3a08
 typing_extensions==4.16.0 --hash=sha256:481caa481374e813c1b176ada14e97f1f67a4539ce9cfeb3f350d78d6370c2e8
 EOF
-    "$work/venv/bin/python" -m pip install -q --disable-pip-version-check --only-binary :all: --require-hashes \
-      -r "$work/requirements.txt" || { rm -rf "$work/venv"; exit 1; }
-  fi
+# of these tools, this model and these operators alone: another's is made anew, or a machine that built before would go on
+# shipping it unchecked
+key="$(cat "$work/requirements.txt" "$here/../ort/operators.config" | { cat; echo "$vad_sha256"; } | shasum -a 256 | cut -d' ' -f1)"
+if [ ! -f "$work/silero_vad.ort" ] || [ "$(cat "$work/silero.key" 2>/dev/null)" != "$key" ]; then
+  rm -rf "$work/silero" "$work/silero.key" "$work/venv"
+  mkdir -p "$work/silero"
+  curl -fsSL --retry 3 -o "$work/silero/silero_vad.onnx" "$vad_url"
+  echo "$vad_sha256  $work/silero/silero_vad.onnx" | shasum -a 256 -c -s
+  python="$(dirname "$sdk")/../../plugins/app-analyzer/lib/python/bin/python3"
+  [ -x "$python" ] || python=python3.12
+  "$python" -m venv "$work/venv"
+  "$work/venv/bin/python" -m pip install -q --disable-pip-version-check --only-binary :all: --require-hashes \
+    -r "$work/requirements.txt"
   # --enable_type_reduction changes only the config written beside the model
   "$work/venv/bin/python" -I -m onnxruntime.tools.convert_onnx_models_to_ort --optimization_style Fixed \
     --target_platform arm --enable_type_reduction "$work/silero" >"$work/silero/convert.log" 2>&1
@@ -132,5 +133,6 @@ if types:
     sys.exit(f"silero needs types ort/operators.config does not have: {types}")
 EOF
   mv "$work/silero/silero_vad.ort" "$work/silero_vad.ort"
+  echo "$key" >"$work/silero.key"
 fi
 ls -l "$work/silero_vad.ort"

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.pinyin
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.InUse
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.platform.jvm.replaceFile
 import org.fcitx.fcitx5.android.host.ConfigHome
@@ -34,7 +35,9 @@ object CommonWordsManager {
 
     /** Waits for a [saveOver] under way, so a recreated page reads the last save. */
     @Synchronized
-    fun load(from: File = file()): CommonWords = if (from.isFile) CommonWords.parse(from.readText()).words else CommonWords.EMPTY
+    fun load(from: File = file()): CommonWords =
+        // no file asks the library all the same: the page is left at once rather than crash at its first edit
+        withEngineLibrary { CommonWords.parse(if (from.isFile) from.readText() else "").words }
 
     /** Returns what the file then has: the next save's base. */
     @Synchronized

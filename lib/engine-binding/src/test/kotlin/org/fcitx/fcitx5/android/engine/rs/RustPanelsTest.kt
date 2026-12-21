@@ -58,7 +58,7 @@ class RustPanelsTest {
             // 粘贴后返回 on: back on the keys after a paste, whose own Return ends the line
             (false to true) to false,
             (false to false) to true,
-        )) t += RustClipboardPages.showsEnter(case.first, case.second)
+        )) assertEquals("$case", shown, RustClipboardPages.showsEnter(case.first, case.second))
         assertEquals(true, RustQuickList.opens(list = true, entered = true, typedEmpty = true))
         assertEquals(false, RustQuickList.opens(list = false, entered = true, typedEmpty = true))
         assertEquals(false, RustQuickList.opens(list = true, entered = true, typedEmpty = false))

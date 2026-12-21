@@ -1,9 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A written character as Kotlin's `InkRecognizer` reads it from made-up scores of its two models
-//! (`parity/handwriting/recognizer*`), with what each model was run on.
-//! Numbers are their bits.
+//! A written character as `InkRecognizer` reads it from made-up scores of its two models, with what each model was run
+//! on, held to the golden file (`parity/handwriting/recognizer*`); numbers are their bits.
 
 use youmo_engine::handwriting::InkReading;
 use youmo_engine::handwriting::recognizer::{InkNets, InkRecognizer, RecognizerError};
@@ -49,7 +48,7 @@ fn shown(r: &InkReading) -> String {
 }
 
 #[test]
-fn characters_as_kotlin() {
+fn characters_as_recorded() {
     let dir = concat!(env!("CARGO_MANIFEST_DIR"), "/../parity/handwriting");
     youmo_golden::hold_lines(format!("{dir}/recognizer-in.txt"), format!("{dir}/recognizer.tsv"), |line| {
         let f: Vec<&str> = line.split('\t').collect();

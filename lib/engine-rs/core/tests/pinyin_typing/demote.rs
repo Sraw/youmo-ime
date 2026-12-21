@@ -4,7 +4,7 @@
 //! 往后排, and what a glide ranks by: the word goes past the first page under the keys typed till it is picked there.
 
 use crate::boards::{keyed, plain, scheme};
-use crate::typist::{Learner, Typist, few_words, shown};
+use crate::typist::{Learner, Typist, agree, few_words, lexicon, shown};
 use std::collections::BTreeMap;
 use youmo_engine::glide::session::{GlideSession, glided_key};
 use youmo_engine::learn::habit_ranker::Tier;
@@ -84,6 +84,36 @@ fn undemoted_it_comes_back() {
     let moved = demote(&mut s, 0, true);
     assert_eq!(demote(&mut s, at(&moved, "你"), false), fresh);
     assert!(demoted(&l).is_empty());
+}
+
+// as if it had been on the page: not where its rank is, but first after the page
+// @Uat("PY-180")
+#[test]
+fn one_ranked_right_past_the_page_goes_first_after_it_too() {
+    let words: Vec<String> = ('甲'..).take(12).map(String::from).collect();
+    let many: Vec<_> = words.iter().enumerate().map(|(i, w)| (w.as_str(), -1.0 - i as f32 / 4.0, "ni")).collect();
+    let l = Learner::new(lexicon(&many, &[]));
+    let list = |l: &Learner| -> Vec<String> {
+        let mut s = session(l, |_| {});
+        s.keys("ni");
+        s.s.candidates(0, 12).iter().map(|c| lossy(&c.text)).collect()
+    };
+    let fresh = list(&l);
+    let rows = [
+        ("alone, the first past the page stays", vec![5], vec![0, 1, 2, 3, 4, 5, 6]),
+        ("one off the page goes first after it", vec![1], vec![0, 2, 3, 4, 5, 1, 6]),
+        ("the next does not move up onto the page", vec![1, 5], vec![0, 2, 3, 4, 6, 1, 5, 7]),
+        ("nor the one after it", vec![1, 5, 6], vec![0, 2, 3, 4, 7, 1, 5, 6, 8]),
+        ("one further past the page keeps its rank", vec![1, 8], vec![0, 2, 3, 4, 5, 1, 6, 7, 8]),
+    ];
+    agree(rows.map(|(why, of, expected)| {
+        let l = Learner::new(lexicon(&many, &[]));
+        for &i in &of {
+            l.log.lock().unwrap().demote(&ni(), &u16s(&fresh[i]), &u16s("ni"), true);
+        }
+        let expected: Vec<String> = expected.iter().map(|&i: &usize| fresh[i].clone()).collect();
+        (why, list(&l)[..expected.len()].to_vec(), expected)
+    }));
 }
 
 // a page of one: the second is past the first page already

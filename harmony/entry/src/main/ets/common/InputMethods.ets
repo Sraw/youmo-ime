@@ -23,16 +23,26 @@ export const THEMES_PAGE = 'pages/Themes';
 export const SETTINGS_PAGE = 'pages/Settings';
 export const KEY_SWIPES_PAGE = 'pages/KeySwipes';
 export const VOICE_PAGE = 'pages/VoiceSettings';
-
-// VOICE_PAGE asked for its diagnostics alone (关于 → 诊断)
-export interface DiagAsk {
-  diag: boolean;
-}
 export const VOICE_WRITING_PAGE = 'pages/VoiceWriting';
 export const TOOLBAR_PAGE = 'pages/ToolbarButtons';
 // those the keyboard opens the app on
 export const KEYBOARD_PAGES: string[] = [METHODS_PAGE, HOME_PAGE, PHRASES_PAGE, CLIPBOARD_PAGE, THEMES_PAGE, SETTINGS_PAGE,
   KEY_SWIPES_PAGE, VOICE_PAGE, VOICE_WRITING_PAGE, TOOLBAR_PAGE];
+
+// what a page is opened with: VOICE_PAGE for its diagnostics alone (关于 → 诊断)
+export interface DiagAsk {
+  diag: boolean;
+}
+
+// pages/WordList: one of Words.ets's WORD_KINDS
+export interface WordListParams {
+  kind: string;
+}
+
+// pages/LearnedItems: one of Words.ets's ITEM_LISTS
+export interface LearnedItemsParams {
+  list: string;
+}
 
 // Android's im_* names, in its order
 export const INPUT_METHODS: string[][] = [[PINYIN, '拼音'], [SHUANGPIN, '双拼'], [WUBI, '五笔'], [CANGJIE, '仓颉'], [ZIRANMA, '自然码'],

@@ -91,6 +91,7 @@ class StrokeInputUatTest {
     @Uat("TBL-66")
     fun aWordTypedSplitIsTheUsersAtItsFirstCommitAndPinyinTypesIt() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
         strokes("szhh'hhsh")
+        assertEquals(candidates.toString(), "日王", candidates[1])
         pick("日王")
         expectText("日王")
         ime(InputMethodCatalog.PINYIN)

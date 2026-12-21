@@ -149,6 +149,13 @@ class AppPrefsTest {
         assertEquals("never arranged", "", start(""))
         val prefs = AppPrefs(sp).apply { dropRetired() }
         assertTrue("looked at once", prefs.internal.toolbarHandwritingLooked.getValue())
+        withLibraryThrowing {
+            assertEquals("never arranged: the library not asked", "", start(""))
+            assertTrue(AppPrefs(sp).internal.toolbarHandwritingLooked.getValue())
+            assertEquals("has it, looked at", off, start(off, looked = true))
+            assertEquals("asked and failed: left as it is", zeroSix, start(zeroSix))
+            assertFalse("looked at again at the next start", AppPrefs(sp).internal.toolbarHandwritingLooked.getValue())
+        }
     }
 
     // a 0.5 backup imported: the next start reads the marker, then drops retired keys in FcitxApplication.onCreate's order

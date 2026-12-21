@@ -66,9 +66,6 @@ object LearningMenu {
 
     fun onCandidate(op: LearningOp.OnCandidate, paged: Boolean): LearningOp = if (paged) LearningOp.OnPage(op) else op
 
-    /** A block reaches everywhere, so it asks first. */
-    fun confirms(row: Row) = row == Row.BLOCK
-
     enum class Reason {
         PINNED,
 

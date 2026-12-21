@@ -215,7 +215,7 @@ pub fn refused(r: &Refused, name: &str) -> String {
             ThemeFault::Io(e) => io(e),
             ThemeFault::Newer(Some(v)) => format!("这个主题需要本输入法 {v} 或更新的版本：更新后才能用"),
             ThemeFault::Newer(None) => "这个主题是更新版本的幽默输入法做的，更新输入法后才能用".into(),
-            ThemeFault::NoXml => "主题里没有 theme.xml。旧格式的主题先在安卓的幽默输入法里导入、再导出，就能在这里用".into(),
+            ThemeFault::NoXml => "主题里没有 theme.xml。旧格式的主题要先在能读它的幽默输入法里导入、再导出，才能在这里用".into(),
             ThemeFault::Unread(p) => {
                 format!("主题的 theme.xml 读不了：\n{}", p.iter().take(LISTED).cloned().collect::<Vec<_>>().join("\n"))
             }

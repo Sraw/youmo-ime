@@ -16,6 +16,7 @@ import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseReservedFolders
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseValidFolder
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseValidKey
 import org.fcitx.fcitx5.android.engine.rs.ffi.quickPhraseValidNote
+import org.fcitx.fcitx5.android.engine.user.dictionaryCall
 
 /**
  * The user's quick phrase files (`mine.mb`, fcitx's `.mb` with notes and folders, and `mine.used`) and their checks:
@@ -26,18 +27,18 @@ object QuickPhraseFiles {
 
     /** Deduplicated, over-long ones dropped, grouped by folder; what is left out goes at the next write. */
     fun readMine(bytes: ByteArray): QuickPhraseMine =
-        quickPhraseReadMine(bytes).let { m -> QuickPhraseMine(m.entries.map(::entry), m.folders) }
+        dictionaryCall { quickPhraseReadMine(bytes) }.let { m -> QuickPhraseMine(m.entries.map(::entry), m.folders) }
 
     fun parseMine(bytes: ByteArray): List<QuickPhraseEntry> = readMine(bytes).entries
 
-    fun parseUsed(text: String): Map<QuickPhraseEntry, Long> = quickPhraseParseUsed(text).associate { entry(it.entry) to it.at }
+    fun parseUsed(text: String): Map<QuickPhraseEntry, Long> = dictionaryCall { quickPhraseParseUsed(text) }.associate { entry(it.entry) to it.at }
 
     /** [mine] as the list shows it: last used first, never used ones in the file's order. */
     fun ordered(mine: List<QuickPhraseEntry>, used: Map<QuickPhraseEntry, Long>): List<QuickPhraseEntry> =
-        quickPhraseOrdered(mine.map(::told), used.map { (e, at) -> RsQuickPhraseUsed(told(e), at) }).map(::entry)
+        dictionaryCall { quickPhraseOrdered(mine.map(::told), used.map { (e, at) -> RsQuickPhraseUsed(told(e), at) }) }.map(::entry)
 
     fun formatMine(entries: List<QuickPhraseEntry>, folders: List<String> = emptyList()): String =
-        quickPhraseFormatMine(entries.map(::told), folders)
+        dictionaryCall { quickPhraseFormatMine(entries.map(::told), folders) }
 
     /** A note or folder name as it is kept: one line, trimmed. */
     fun note(raw: String): String = quickPhraseNote(raw)

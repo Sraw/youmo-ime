@@ -81,7 +81,6 @@ export const NINE_LETTERS = 't9_letters';
 export const LETTER_CASES: string[][] = [['Lower', '总是小写'], ['Shift', '跟随 Shift'], ['Upper', '总是大写']];
 export const KEY_SWIPES = 'key_swipes';
 export const TWO_FINGER_GESTURES = 'two_finger_gestures';
-export const TWO_FINGER_DEFAULT = 'on;up=none;down=toolbar;left=filter_kind;right=filter_kind';
 // a longer key_swipes reads as none: a broken or made-up backup's (up to 4 MB) would be parsed at each Shift and each
 // word typed
 export const MOST_KEY_SWIPES = 256 * 1024;
@@ -343,7 +342,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   pause: number = MEDIUM_PAUSE;
   keySwipes: string = '';
   // 两指手势 as stored (youmo-board's two_finger)
-  twoFingerGestures: string = TWO_FINGER_DEFAULT;
+  twoFingerGestures: string = '';
   // past MOST_KEY_SWIPES: read as none, so never written over
   keySwipesUnread: boolean = false;
   // as stored, for the 按键字符和快捷键 page alone: undefined where key_lists is not
@@ -539,8 +538,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     const swipes = text(app, KEY_SWIPES);
     s.keySwipesUnread = swipes.length > MOST_KEY_SWIPES;
     s.keySwipes = s.keySwipesUnread ? '' : swipes;
-    const gestures = app(TWO_FINGER_GESTURES, TWO_FINGER_DEFAULT);
-    s.twoFingerGestures = typeof gestures === 'string' ? gestures : TWO_FINGER_DEFAULT;
+    const gestures = app(TWO_FINGER_GESTURES, '');
+    s.twoFingerGestures = typeof gestures === 'string' ? gestures : '';
     const lists = app(KEY_LISTS, false);
     s.keyLists = typeof lists === 'string' ? lists : undefined;
     s.petActions = text(app, PET_ACTIONS);

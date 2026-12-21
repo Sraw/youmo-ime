@@ -32,6 +32,41 @@ pub fn stopped(home: &Path, name: &str) -> Vec<String> {
     text.lines().filter(|l| !l.is_empty()).map(String::from).collect()
 }
 
+/// Where a drawing process keeps its marks: `home`, or its `own` directory where `home` takes none (iOS's keyboard
+/// without 允许完全访问). What was stopped there is the app's to tell once `home` takes it.
+pub fn marks(home: &Path, own: &Path, name: &str) -> PathBuf {
+    let probe = home.join(format!("{name}-drawing.new-{}", std::process::id()));
+    if fs::write(&probe, "").is_err() {
+        _ = fs::create_dir_all(own);
+        return own.into();
+    }
+    _ = fs::remove_file(&probe);
+    let mine = stopped(own, name);
+    if !mine.is_empty() {
+        let all = |mut all: Vec<String>| {
+            all.extend(mine.iter().filter(|k| !all.contains(k)).cloned().collect::<Vec<_>>());
+            all
+        };
+        if changed(home, name, all).is_ok() {
+            _ = write(&stopped_file(own, name), &[]);
+        }
+    }
+    home.into()
+}
+
+/// [stopped] in `home` and in `own`. What `own` has of themes not `chosen` now is dropped: no app can settle it, so
+/// another chosen in between tries it again.
+pub fn stopped_here(home: &Path, own: &Path, name: &str, chosen: impl Fn(&str) -> bool) -> Vec<String> {
+    let mine = stopped(own, name);
+    let (here, gone): (Vec<String>, Vec<String>) = mine.into_iter().partition(|k| chosen(name_of(k)));
+    if !gone.is_empty() {
+        _ = settle(own, name, &gone);
+    }
+    let mut all = stopped(home, name);
+    all.extend(here);
+    all
+}
+
 /// The user knows of `keys`: chosen again, they are tried again.
 pub fn settle(home: &Path, name: &str, keys: &[String]) -> io::Result<()> {
     changed(home, name, |all| all.into_iter().filter(|k| !keys.contains(k)).collect())
@@ -305,6 +340,40 @@ mod tests {
         dies(d.path(), &b);
         at(d.path());
         assert_eq!(stopped(d.path(), KEYBOARD), [b]);
+    }
+
+    #[test]
+    fn a_home_that_takes_no_marks_is_guarded_from_the_process_own_directory() {
+        use std::os::unix::fs::PermissionsExt;
+        let (home, o) = (tempfile::tempdir().unwrap(), tempfile::tempdir().unwrap());
+        let own = o.path().join("guard");
+        let writable =
+            |on| fs::set_permissions(home.path(), fs::Permissions::from_mode(if on { 0o755 } else { 0o555 }));
+        let start = || at(&marks(home.path(), &own, KEYBOARD));
+        let here = |chosen: &str| stopped_here(home.path(), &own, KEYBOARD, |n| n == chosen);
+        writable(false).unwrap();
+        if fs::write(home.path().join("probe"), "").is_ok() {
+            writable(true).unwrap();
+            assert!(std::env::var_os("CI").is_none(), "skipped on CI");
+            return;
+        }
+        let end_twice = || {
+            for _ in 0..2 {
+                start().begin("user:a@1", false);
+            }
+            start();
+        };
+        end_twice();
+        assert_eq!(here("user:a"), ["user:a@1"]);
+        assert!(here("user:b").is_empty() && here("user:a").is_empty(), "another chosen meanwhile: tried again");
+        end_twice();
+        // turned on: the app is told, and settles it
+        writable(true).unwrap();
+        start();
+        assert_eq!(stopped(home.path(), KEYBOARD), ["user:a@1"]);
+        assert!(stopped(&own, KEYBOARD).is_empty());
+        settle(home.path(), KEYBOARD, &["user:a@1".into()]).unwrap();
+        assert!(here("user:a").is_empty());
     }
 
     #[test]

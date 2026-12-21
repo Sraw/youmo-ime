@@ -12,6 +12,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import org.fcitx.fcitx5.android.core.RustEngineFiles
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.daemon.HostDaemon
 import org.fcitx.fcitx5.android.data.pack.AppData
 import org.fcitx.fcitx5.android.data.pack.PackStore
@@ -268,25 +269,31 @@ object MergedDictionary {
         if (!queued.compareAndSet(false, true)) return null
         return compiles.submit {
             queued.set(false)
-            try {
-                make(dir, forImport = false, AtomicBoolean())
-            } catch (e: IOException) {
-                Timber.w(e, "merged dictionaries")
-            } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
-                // a compile fault (its OOM comes as an IOException): logged, the engine goes on with what it has
-                if (e !is CancellationException) Timber.e(e, "merged dictionaries")
-            }
+            upgrade(dir)
+        }
+    }
+
+    private fun upgrade(dir: File) {
+        try {
+            make(dir, forImport = false, AtomicBoolean())
+        } catch (e: IOException) {
+            Timber.w(e, "merged dictionaries")
+        } catch (@Suppress("TooGenericExceptionCaught") e: RuntimeException) {
+            // logged, the engine goes on with what it has
+            if (e !is CancellationException) Timber.e(e, "merged dictionaries")
         }
     }
 
     fun retry(dir: File): Future<*>? {
-        synchronized(failed) { failed.clear() }
-        File(dir, FAILED).delete()
         // unconverted texts are retried; a damaged gzip stays named
         unreadNotes.replace(dir, unreadNotes.notedIn(dir).filterNot { SourceNames.isText(Signature.fileNameOf(it)) })
         unwrittenNotes.replace(dir, emptyList())
-        // one already queued runs after the clear: waited for through a step behind it
-        return refresh(dir) ?: compiles.submit {}
+        return compiles.submit {
+            // after a compile under way: its mark deleted meanwhile, the kill that ends it would come again at every start
+            synchronized(failed) { failed.clear() }
+            File(dir, FAILED).delete()
+            upgrade(dir)
+        }
     }
 
     /**
@@ -417,17 +424,19 @@ object MergedDictionary {
         var ok = false
         begin(dest.parentFile!!, stamp)
         try {
-            val result = DictionaryCompiler.compile(
-                sources.map { f ->
-                    val signature = Signature.lineOf(f)
-                    SourceNames.nameOf(f.name) to linesOf(f, inputs, { read += it }) { damaged += signature }
-                },
-                dest,
-                stamp = stamp,
-                base = base?.words?.invoke(),
-                fingerprint = base?.fingerprint.orEmpty(),
-                progress = { stage, share -> progress.tell(stepOf(stage), if (stage == DictionaryCompiler.Stage.READ) read.toFloat() / total else share) },
-            )
+            val result = base?.words?.invoke().use { words ->
+                DictionaryCompiler.compile(
+                    sources.map { f ->
+                        val signature = Signature.lineOf(f)
+                        SourceNames.nameOf(f.name) to linesOf(f, inputs, { read += it }) { damaged += signature }
+                    },
+                    dest,
+                    stamp = stamp,
+                    base = words,
+                    fingerprint = base?.fingerprint.orEmpty(),
+                    progress = { stage, share -> progress.tell(stepOf(stage), if (stage == DictionaryCompiler.Stage.READ) read.toFloat() / total else share) },
+                )
+            }
             Timber.i("merged dictionaries: %d words of %d files, %d of the base, %d lines unread", result.words, sources.size, result.inBase, result.unread)
             opened.set(Opened(stamp, DictionaryCompiler.open(dest)))
             unreadNotes.note(dest.parentFile!!, damaged)
@@ -538,7 +547,13 @@ object MergedDictionary {
             generateSequence(file.parentFile) { it.parentFile }.any { DictionaryCompiler.isWorkFile(it.name) }
     }
 
-    fun sourceWords(dir: File): Map<String, Int> = DictionaryCompiler.sourceWords(File(dir, FILE))
+    /** None where the library did not load or the file does not read: the texts are counted then. */
+    fun sourceWords(dir: File): Map<String, Int> = try {
+        withEngineLibrary { DictionaryCompiler.sourceWords(File(dir, FILE)) }
+    } catch (e: IOException) {
+        Timber.w(e, "%s: no header", FILE)
+        emptyMap()
+    }
 
     /** Tests share the one object. */
     @VisibleForTesting

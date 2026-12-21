@@ -89,7 +89,8 @@ need only be made to the streaming recognizer; the changes below that predate 0.
   bytes (`YoumoSherpaCreateVadFromBytes`: HarmonyOS reads silero from the HAP's rawfile) through the same template
   constructors the Android asset manager's path takes (`ModelBytes`, `csrc/file-utils.h`). `host-check.sh` holds the
   door to the JNI on recorded speech. `YoumoSherpaOnThreadStart` (`SetSessionThreadStart`, `csrc/session.h`) has each
-  helper thread of the sessions made next run a function as it starts, for HarmonyOS's 测速 to set its QoS; with none
+  helper thread of the sessions made next run a function as it starts, for HarmonyOS to set its QoS: the basic pack's
+  load for a talk and 测速 both set it (`ffi-ohos/src/voice_models.rs`); with none
   set, as always on Android and iOS, onnxruntime makes its threads itself.
 - **OpenFst's lookahead and n-gram extensions:** off (`cmake/openfst.cmake`); upstream 2.0 links them whole for vosk's
   graphs, 320 KB of the JNI library, and the app loads no graph file.

@@ -118,11 +118,12 @@ class CommonKeyActionListener :
 
     // what is typed goes in and its key begins the look-up in one job: a key pressed straight after comes after it
     private fun chaizi() {
-        val im = imName
-        val board = KeyShortcutRunner.keyboardOf(im)
         val password = service.inPasswordField
         val address = service.inAddressField
         service.postFcitxJob {
+            // read here: a switch pressed just before may still be under way
+            val im = inputMethodEntryCached.uniqueName
+            val board = KeyShortcutRunner.keyboardOf(im)
             val on = imOptions(InputMethodCatalog.PINYIN)?.get(EngineSettings.CHAIZI) != EngineOptions.FALSE
             val key = if (password) null else RustBarRules.chaiziKey(im, board, on)
             if (key != null) {

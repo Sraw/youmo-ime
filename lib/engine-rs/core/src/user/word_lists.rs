@@ -630,7 +630,8 @@ pub fn entry(text: &str, pinyin: &str) -> Option<Entry> {
 pub fn blocked_entry(text: &str, pinyin: &str) -> Option<Entry> {
     let word = trim(text);
     let chars = word.chars().count();
-    // only a text with no Han, ASCII letter or digit; a Latin candidate blocked in pinyin is its letters (hello H'E'L'L'O)
+    // only a text with no Han, ASCII letter or digit; a Latin candidate blocked in pinyin is its letters (hello
+    // H'E'L'L'O)
     if !word.is_empty()
         && !word.chars().any(|c| is_han(c as u32))
         && let Some(e) = word_text::entry(word, &pieces(pinyin).join("'"))

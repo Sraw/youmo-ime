@@ -424,6 +424,7 @@ mod tests {
     use super::*;
     use crate::pinyin::PinyinBuilder;
     use crate::pinyin::tests::ids;
+    use crate::text::agree;
 
     fn data() -> Vec<u8> {
         let mut b = PinyinBuilder::new(&["base".into(), "new".into()]).unwrap();
@@ -483,6 +484,106 @@ mod tests {
         assert!(said.contains("pack: 1 words, 1 left out for a character the model hardly has, 0 for want"), "{said}");
         let none = packed(&rows(&CANDIDATES), Take::Only(HashSet::new())).unwrap();
         assert!(none.1.contains("pack: 0 words"));
+    }
+
+    #[test]
+    fn a_phrase_or_a_piece_of_one_is_no_word() {
+        let phrase = |longer: &[(&str, i32)], text: &str, count: i32| {
+            let held: HashSet<Vec<u16>> = ["洛阳", "贵阳", "阳川"].map(u16s).into();
+            let mut p = Phrases {
+                known: |w: &[u16]| held.contains(w),
+                longest: HashMap::new(),
+                crossed_in: HashMap::new(),
+                crossed_out: HashMap::new(),
+            };
+            longer.iter().for_each(|(text, count)| p.saw(&u16s(text), *count));
+            p.is_phrase(text, count)
+        };
+        // a function character inside, first or last; a verb's 了 is typed with it, and 和 and 有 end words too
+        let rows = [
+            ("好的事", true, "的 inside"),
+            ("了好", true, "了 first"),
+            ("好吗", true, "吗 last"),
+            ("好好了", true, "了 after more than one character"),
+            ("好了", false, "了 after a verb of one"),
+            ("碳中和", false, "和 ends words"),
+            ("保有", false, "有 ends words"),
+            ("和好", true, "but 和 first starts none"),
+        ];
+        agree(rows.map(|(text, is, why)| (format!("{text}, {why}"), phrase(&[], text, 99), is)));
+        // most of its count inside one longer candidate, or run into by the dictionary's words together: half is not most
+        let inside = [("耗子好", 9), ("服务员", 8)];
+        let crossed = [("洛阳市", 6), ("贵阳市", 6), ("去阳川", 6), ("来去阳川", 6), ("去阳川口", 6)];
+        let before = [("去洛阳", 6), ("去贵阳", 5), ("去洛川", 6)];
+        let rows = [
+            (&inside[..], "子好", 17, true, "9 inside one longer run, its end"),
+            (&inside, "子好", 18, false, "9 are half"),
+            (&inside, "务员", 15, true, "8 inside one, its end too"),
+            (&crossed, "阳市", 23, true, "12 run into by 洛阳 and 贵阳"),
+            (&crossed, "阳市", 24, false, "12 are half"),
+            (&before, "去洛", 11, true, "6 running into 洛阳 alone, as 洛川 is no word"),
+            (&before, "去洛", 12, false, "6 are half"),
+        ];
+        agree(rows.map(|(longer, text, count, is, why)| {
+            (format!("{text} of {count}, {why}"), phrase(longer, text, count), is)
+        }));
+    }
+
+    #[test]
+    fn a_run_is_read_as_its_fewest_words_then_the_likelier_readings_then_the_commoner_words() {
+        let read = |scores: &[(&str, f32)], entries: &[(&str, &str, f32)], text: &str| {
+            let mut b = PinyinBuilder::new(&["base".into()]).unwrap();
+            for (word, prob) in [("<unk>", -9.0)].iter().chain(scores) {
+                b.model.unigram(word, *prob, 0.0).unwrap();
+            }
+            for (word, reading, weight) in entries {
+                b.entry(word, ids(reading), *weight, 0).unwrap();
+            }
+            let bytes = b.build(&[]).unwrap();
+            let data = PinyinData::open(&bytes, true).unwrap();
+            let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+            Readings::new(&data, &index).of(text)
+        };
+        // 长 alone is likelier chang, in 长大 zhang; 阿谁's two readings weigh the same, and 谁 alone is shui
+        let words = [
+            ("长", "chang", 0.0),
+            ("长", "zhang", -1.0),
+            ("大", "da", 0.0),
+            ("长大", "zhang da", 0.0),
+            ("阿", "a", 0.0),
+            ("谁", "shui", 0.0),
+            ("阿谁", "a shei", 0.0),
+            ("阿谁", "a shui", 0.0),
+        ];
+        let rows = [
+            ("长大谁", Some("zhang'da'shui"), "长大 as the word reads"),
+            ("阿谁", Some("a'shui"), "of readings weighing the same, its characters' own"),
+            ("长谁", Some("chang'shui"), "no word: each character's likeliest"),
+            ("长嗯", None, "嗯 has no reading"),
+        ];
+        agree(rows.map(|(text, reading, why)| {
+            (format!("{text}, {why}"), read(&[], &words, text), reading.map(String::from))
+        }));
+        // 成长 短 or 成 长短, two words either way: of readings as likely, the commoner word's; a rarer reading goes last
+        let cuts = |long_short: f32| {
+            [
+                ("成", "cheng", 0.0),
+                ("长", "chang", 0.0),
+                ("长", "zhang", -1.0),
+                ("短", "duan", 0.0),
+                ("成长", "cheng zhang", 0.0),
+                ("长短", "chang duan", long_short),
+            ]
+        };
+        let scores = |grow: f32, length: f32| [("成", -3.0), ("短", -3.0), ("成长", grow), ("长短", length)];
+        let rows = [
+            ("成长 the commoner", -2.0, -4.0, 0.0, "cheng'zhang'duan"),
+            ("长短 the commoner", -4.0, -2.0, 0.0, "cheng'chang'duan"),
+            ("长短 the commoner, its reading rare", -4.0, -2.0, -1.0, "cheng'zhang'duan"),
+        ];
+        agree(rows.map(|(why, grow, length, weight, reading)| {
+            (why, read(&scores(grow, length), &cuts(weight), "成长短"), Some(reading.to_string()))
+        }));
     }
 
     #[test]

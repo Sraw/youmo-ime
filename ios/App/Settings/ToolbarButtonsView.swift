@@ -6,6 +6,7 @@ import SwiftUI
 struct ToolbarButtonsView: View {
     @State private var rows: [ToolbarRow] = []
     @State private var expand = true
+    @Environment(\.scenePhase) private var phase
 
     private static var works: [String] { ToolbarWorks.names.map(\.key) }
     private static var stored: String { Shared.settings?.string(forKey: ToolbarWorks.key) ?? "" }
@@ -23,7 +24,7 @@ struct ToolbarButtonsView: View {
                 }))
                 .accessibilityIdentifier("toolbar-expand-button")
             } footer: {
-                Text("关掉后，在候选栏空白处横滑，或用快捷命令「展开/收起工具栏」打开工具栏。旁白开着时一直显示。")
+                Text("关掉后，在候选栏空白处横滑，在字母键上两指下滑（手势没改过时），或用快捷命令「展开/收起工具栏」打开工具栏。旁白开着时一直显示。")
             }
             Section {
                 ForEach(rows, id: \.key) { r in
@@ -33,15 +34,14 @@ struct ToolbarButtonsView: View {
                             .moveDisabled(true)
                     } else {
                         Toggle(name(r.key), isOn: Binding(get: { r.shown }, set: { on in
-                            save(rows.map { $0.key == r.key ? ToolbarRow(key: r.key, shown: on) : $0 })
+                            change { $0.map { $0.key == r.key ? ToolbarRow(key: r.key, shown: on) : $0 } }
                         }))
                         .accessibilityIdentifier("toolbar-shown-\(r.key)")
                     }
                 }
                 .onMove { from, to in
-                    var next = rows
-                    next.move(fromOffsets: from, toOffset: to)
-                    save(next)
+                    let seen = rows
+                    change { Self.moved(from, to, seen: seen, in: $0) }
                 }
             } header: {
                 Text("拖动排顺序、换位置，选显示哪些。在键盘上长按展开栏里的按钮，也能固定到左右两侧。")
@@ -59,6 +59,7 @@ struct ToolbarButtonsView: View {
         .navigationBarTitleDisplayMode(.inline)
         .toolbar { EditButton() }
         .onAppear(perform: read)
+        .changed(phase) { if $0 == .active { read() } }
     }
 
     // the bar folded and expanded at the screen's width: ⋯ where the toolbar has more than its slots
@@ -97,8 +98,22 @@ struct ToolbarButtonsView: View {
         expand = Shared.settings?.object(forKey: ToolbarWorks.expandKey) as? Bool ?? true
     }
 
-    private func save(_ next: [ToolbarRow]) {
-        Shared.settings?.set(toolbarArranged(stored: Self.stored, works: Self.works, rows: next), forKey: ToolbarWorks.key)
+    // [change] of the rows as they are now: the keyboard pins a button while the page is open, and the rows shown would
+    // write over that
+    private func change(_ change: ([ToolbarRow]) -> [ToolbarRow]) {
+        let stored = Self.stored
+        let next = change(toolbarRows(stored: stored, works: Self.works))
+        Shared.settings?.set(toolbarArranged(stored: stored, works: Self.works, rows: next), forKey: ToolbarWorks.key)
         read()
+    }
+
+    /// The rows [from] of those [seen] dropped before [to], done to [rows]: after the row they were dropped under.
+    static func moved(_ from: IndexSet, _ to: Int, seen: [ToolbarRow], in rows: [ToolbarRow]) -> [ToolbarRow] {
+        let keys = from.map { seen[$0].key }
+        let taken = keys.compactMap { key in rows.first { $0.key == key } }
+        var next = rows.filter { !keys.contains($0.key) }
+        let above = seen[..<to].last { !keys.contains($0.key) }?.key
+        next.insert(contentsOf: taken, at: next.firstIndex { $0.key == above }.map { $0 + 1 } ?? 0)
+        return next
     }
 }

@@ -4,7 +4,7 @@
 use super::dictionary::TableDictionary;
 pub use super::merged::Coded;
 use super::merged::{Found, GROUP_SHIFT, Item, LENGTH_SHIFT, MAX_LENGTH, MergedOrder, OUTSIDE_SHIFT};
-use super::options::TableOptions;
+use super::options::{SHORT, TableOptions};
 use std::collections::HashSet;
 
 /// What the ranking reads of the user (`TableSession`'s collaborators): the words the table remembered
@@ -132,8 +132,8 @@ impl<'s> Ranking<'s> {
     }
 }
 
-/// How a table looks a code up (`TableSession`'s ranking): codes up to `noSortInputLength` first in table order,
-/// then the others shorter first; at equal length the table's own before outside words; 重码 weighed by the
+/// How a table looks a code up (`TableSession`'s ranking): codes up to [SHORT] first in table order, then the others
+/// shorter first; at equal length the table's own before outside words; 重码 weighed by the
 /// models. Ranked as with habits that learn nothing: picks and pins are not here.
 pub struct TableLookup<'d, 'a> {
     pub table: &'d TableDictionary<'a>,
@@ -193,8 +193,8 @@ impl<'d, 'a> TableLookup<'d, 'a> {
                 || n >= o.no_match_auto_select_length as i64)
     }
 
-    // `alone`: whether [coded] is one text, not hidden, whose code commits itself
-    fn alone(&self, coded: &[usize], code: &[u16], hidden: &dyn Fn(&[u16]) -> bool) -> bool {
+    // `alone`: the one text [coded] is, not hidden, whose code commits itself
+    fn alone(&self, coded: &[usize], code: &[u16], hidden: &dyn Fn(&[u16]) -> bool) -> Option<Vec<u16>> {
         let mut text: Option<Vec<u16>> = None;
         for &e in coded {
             let t = self.table.text(e);
@@ -202,11 +202,11 @@ impl<'d, 'a> TableLookup<'d, 'a> {
                 continue;
             }
             if text.is_some() || !self.commits_whole(&self.table.code(e), code) {
-                return false;
+                return None;
             }
             text = Some(t);
         }
-        text.is_some()
+        text
     }
 
     fn key(&self, at: usize, length: usize, no_sort: i64, is_pinyin: bool, outside: bool) -> i64 {
@@ -232,10 +232,12 @@ impl<'d, 'a> TableLookup<'d, 'a> {
         entries.extend_from_slice(&spelt);
         let hidden = |t: &[u16]| user.hidden(code, t);
         let saved_here: Vec<Item> = user.saved(code).into_iter().filter(|c| !hidden(&c.1)).map(Item::outside).collect();
-        let alone = spelt.is_empty() && self.alone(&coded, code, &hidden);
+        // one blocked everywhere keeps nothing from outside out
+        let lone = self.alone(&coded, code, &hidden).filter(|_| spelt.is_empty());
+        let alone = lone.is_some_and(|t| !user.shared_blocked(&t));
         let shared = if alone { user.mine(code) } else { user.words(code) };
         let others: Vec<Item> = shared.into_iter().filter(|(c, t)| !user.is_saved(c, t)).map(Item::outside).collect();
-        let no_sort = (code.len() as i64).min(o.no_sort_input_length as i64);
+        let no_sort = (code.len() as i64).min(SHORT as i64);
         let mut found = Found::new(saved_here, entries, coded.len(), others);
         let mut keys: Vec<i64> = (0..found.size())
             .map(|at| match found.item(at) {

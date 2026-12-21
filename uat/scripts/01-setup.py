@@ -257,11 +257,16 @@ def set22(d):
 
 case("SET-23", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前")(lambda d: None)
 case("SET-23b", needs="manual:鸿蒙真机，有锁屏密码，开机第一次解锁前开着繁体")(lambda d: None)
-case("SET-24", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testNoFullAccess")(lambda d: None)
+case("SET-24", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testNoFullAccess 和 fresh；harness 的 FullAccessHarnessTests")(lambda d: None)
 case("SET-25", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 test1Import；harness 的 TypingHarnessTests.test2Nihao")(lambda d: None)
+case("SET-32", platforms="ios", needs="ios,iosunit:TypingUITests 的 testSetupSteps、testLicenses，fresh；harness 的 FullAccessHarnessTests.testTellsTheAppItCameUp；没开完全访问时打勾、系统设置那一页真机看")(lambda d: None)
+case("SET-36", platforms="ios", needs="ios,iosunit:TypingUITests 的 testSetupSteps、testLowFieldStaysInSight；FieldInSightTests")(lambda d: None)
 
 
 case("SET-29", needs="release:要 GitHub 正式包加旧文字包，再盖上 bundletool 出的 Google Play 版；发 Play 版时手动跑")(lambda d: None)
 
 
+case("SET-33", needs="release:要 root 模拟器上的 Google Play 版，改它记下的下载状态；发 Play 版时手动跑")(lambda d: None)
+case("SET-34", needs="release:要装着旧文字包、还没打开过的 Google Play 版；发 Play 版时手动跑")(lambda d: None)
+case("SET-35", needs="release:要 Play 封闭测试装的版本，真机、只用移动网络；发 Play 版时手动跑")(lambda d: None)
 case("SET-30", needs="release:要装着旧文字包的 Google Play 版，占满空间、导入中强行停止；发 Play 版时手动跑")(lambda d: None)

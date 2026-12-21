@@ -16,6 +16,7 @@ import android.os.PowerManager
 import android.os.SystemClock
 import android.os.TransactionTooLargeException
 import androidx.annotation.StringRes
+import androidx.core.os.UserManagerCompat
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineNotices
 import org.fcitx.fcitx5.android.input.PageOpening
@@ -81,7 +82,8 @@ object KeyboardPages : Application.ActivityLifecycleCallbacks {
         EngineNotices.failedIfShown(words, ms)
     }
 
-    private fun locked() = appContext.getSystemService(KeyguardManager::class.java).isKeyguardLocked
+    // the settings cannot open before the first unlock either, which may end a moment after the lock screen goes
+    private fun locked() = appContext.getSystemService(KeyguardManager::class.java).isKeyguardLocked || !UserManagerCompat.isUserUnlocked(appContext)
 
     override fun onActivityCreated(activity: Activity, savedInstanceState: Bundle?) = over()
     override fun onActivityStarted(activity: Activity) = over()

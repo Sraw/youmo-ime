@@ -2,7 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 //! A pinyin session driven by a script, each step's [Snapshot] and answers written as lines (ime-eval's
-//! `SessionDump` at the tag v0.7.3, whose doc gives the format): the Kotlin session's are held to these byte for byte.
+//! `SessionDump` at the tag v0.7.3, whose doc gives the format): the golden files are held to these byte for byte.
 
 use super::script::{action, esc, unesc};
 use super::{Clock, Keys, PinyinParts, PinyinSession, Session, Snapshot, UserSide};

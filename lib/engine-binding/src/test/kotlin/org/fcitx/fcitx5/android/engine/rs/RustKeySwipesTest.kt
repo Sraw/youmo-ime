@@ -97,7 +97,7 @@ class RustKeySwipesTest {
         override fun toString() = "$swipeEnabled $swipeThresholdX $swipeThresholdY $axisLock $cancelDistanceKeys ${swipesOff()}"
     }
 
-    /** Tells what it is told; what a swipe runs may send another touch ([meddle]). */
+    /** Tells what it is told; what a swipe runs may send another touch. */
     private inner class Board(private val random: Random) : KeySwipeTouch.Port {
         val told = mutableListOf<String>()
         lateinit var swipes: Driven
@@ -307,6 +307,24 @@ class RustKeySwipesTest {
         assertEquals("a function key has none", KeySwipe.Ways.None, swipes.ownWays(space))
         swipes.attach(gesture, a)
         assertEquals(24f, gesture.swipeThresholdX)
+    }
+
+    @Test
+    fun `a bubble's variables are those of the second it is told in`() {
+        val board = Board(Random(1))
+        board.slotsText = "@1\tfirst-up\nfull/a.up\tvtext:up \${second}\nfull/a.down\tvtext:\${second}"
+        var second = 5
+        val swipes = RustKeySwipes<First>(24f, 800f, 10f, 28f, { GregorianCalendar(2026, Calendar.DECEMBER, 16, 23, 16, second) }, board::slotsText, board)
+        val a = board.keys[0]
+        swipes.began(a.ref)
+        fun move(up: Boolean = false) =
+            swipes.bubble(a, KeyGesture.Event(GestureType.Move, false, 10f, if (up) -60f else 60f, 0, if (up) -1 else 1, 0, if (up) -1 else 1), "alt", "own", a.popup)
+        repeat(2) { move() }
+        second = 6
+        move()
+        // the other way within the same second
+        move(up = true)
+        assertEquals(listOf("05", "05", "06", "up 06").map { "preview ${a.ref} $it true false" }, board.told.filter { it.startsWith("preview") })
     }
 
     // a label holding the door's own separators would cut its action short: they are taken out, the action read whole

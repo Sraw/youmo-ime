@@ -163,8 +163,8 @@ mod tests {
     }
 
     /// New moons minutes from midnight, where tables part. 1914 to 1920: as the calendar issued then had it (Beijing's
-    /// own time). The rest by GB/T 33661-2017 at UTC+8: 2057's at 00:00:44 and 2097's at 00:01:49, each a day later than
-    /// the Hong Kong Observatory has it; 2089's at 23:59:25.
+    /// own time). The rest by GB/T 33661-2017 at UTC+8: 2057's at 00:00:44 and 2097's at 00:01:49, each a day later
+    /// than the Hong Kong Observatory has it; 2089's at 23:59:25.
     #[test]
     fn a_month_whose_new_moon_is_near_midnight_starts_on_the_day_chosen() {
         for ((year, month, day), number) in [

@@ -737,7 +737,6 @@ fn a_method_whose_data_does_not_open_leaves_the_typing_as_it_was() {
     assert_eq!(typed(&mut t, "h").preedit, "ni h");
 }
 
-// characters typed one at a time are offered as a word, kept once tapped
 #[test]
 fn a_tables_keyboard_shows_its_roots_by_the_version_typed_and_its_look_up() {
     let mut t = Typist::open(&full_pack("boards", true), None, ZONE, NOW).unwrap();
@@ -2127,7 +2126,6 @@ fn an_aux_code_on_luan17_is_typed_by_the_initials_on_its_keys() {
     assert_eq!((jv.candidates, jv.readings), (vec![lone[1].clone()], vec![vec!["jv".to_string()]]));
 }
 
-// an imported table types on 乱序17 only where its letters stand for initials; elsewhere any does
 // @Uat("HK-71")
 #[test]
 fn on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter() {
@@ -2146,6 +2144,7 @@ fn on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter() {
     assert_eq!((u.candidates, u.preedit.ends_with(" ·QSh")), (vec![lone[3].clone()], true), "u is Sh's");
 }
 
+// an imported table types on 乱序17 only where its letters stand for initials; elsewhere any does
 // @Uat("SP-96")
 #[test]
 fn on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code() {

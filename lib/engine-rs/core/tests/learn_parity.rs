@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! What the Kotlin `LearnState` makes of made-up `learn.log`s, record by record (`parity/learn`), held to the Rust state's: snapshot bytes, changes, undo rows and versions.
+//! What `LearnState` makes of made-up `learn.log`s, record by record (`parity/learn`): snapshot bytes, changes, undo
+//! rows and versions.
 
 use std::fmt::Write;
 use std::path::PathBuf;
@@ -126,11 +127,12 @@ fn replay(log: &[u8]) -> String {
 }
 
 #[test]
-fn learns_as_kotlin() {
-    for n in 0..8 {
+fn learns_as_recorded() {
+    youmo_golden::each(0..8, |n| {
         let log = std::fs::read(parity(&format!("log-{n}.fxlr"))).expect("parity/learn log");
         let actual = replay(&log);
         youmo_golden::hold(parity(&format!("log-{n}.tsv")), &actual);
         assert!(actual.lines().count() > 200, "log-{n}: too few records to say much");
-    }
+    });
+    youmo_golden::no_more(parity("log-8.fxlr"));
 }

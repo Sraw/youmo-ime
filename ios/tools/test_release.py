@@ -1,0 +1,259 @@
+#!/usr/bin/env python3
+"""Each check of release-check.py, version.sh and release.sh fails on a bad sample: python3 ios/tools/test_release.py. No
+Xcode build and no account; the samples of a binary are compiled on a Mac alone."""
+import contextlib
+import hashlib
+import importlib.util
+import io
+import json
+import os
+import pathlib
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+import zipfile
+
+TOOLS = pathlib.Path(__file__).resolve().parent
+REPO = TOOLS.parents[1]
+spec = importlib.util.spec_from_file_location("release_check", TOOLS / "release-check.py")
+rc = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(rc)
+
+
+def encoded(p):
+    return (p[1] | (p[0] & 1) << 255).to_bytes(32, "little")
+
+
+def sign(seed, message):
+    h = hashlib.sha512(seed).digest()
+    a = int.from_bytes(h[:32], "little") & (2**254 - 8) | 2**254
+    key = encoded(rc.times(a, rc.BASE))
+    r = int.from_bytes(hashlib.sha512(h[32:] + message).digest(), "little") % rc.L
+    start = encoded(rc.times(r, rc.BASE))
+    k = int.from_bytes(hashlib.sha512(start + key + message).digest(), "little") % rc.L
+    return start + ((r + k * a) % rc.L).to_bytes(32, "little")
+
+
+def test_seed():
+    import base64
+    pem = (REPO / "app/pack-keys/test-ed25519.pem").read_text()
+    return base64.b64decode("".join(l for l in pem.splitlines() if not l.startswith("-----")))[-32:]
+
+
+class Case(unittest.TestCase):
+    def setUp(self):
+        d = tempfile.TemporaryDirectory()
+        self.addCleanup(d.cleanup)
+        self.dir = pathlib.Path(d.name).resolve()
+
+    def misses(self, check, *args):
+        rc.misses.clear()
+        with contextlib.redirect_stdout(io.StringIO()):
+            check(*args)
+        return list(rc.misses)
+
+    def assertMiss(self, part, check, *args):
+        found = self.misses(check, *args)
+        self.assertTrue(any(part in m for m in found), f"{part!r} not in {found}")
+
+
+class PackTest(Case):
+    wanted = int(next(l for l in (REPO / "app/packs.properties").read_text().splitlines() if l.startswith("text.version=")).split("=")[1])
+
+    def pack(self, version=None, seed=None, signed=True, files=None, damage=False):
+        files = files or {"engine/pinyin.data": b"words"}
+        manifest = json.dumps({"pack": "text", "version": version or self.wanted, "format": 1, "files": [
+            {"path": n, "size": len(b), "sha256": hashlib.sha256(b).hexdigest()} for n, b in files.items()]}).encode()
+        path = self.dir / "text.youmopack"
+        with zipfile.ZipFile(path, "w") as z:
+            z.writestr("manifest.json", manifest)
+            if signed:
+                z.writestr("manifest.sig", sign(seed or test_seed(), manifest))
+            for n, b in files.items():
+                z.writestr(n, b[:-1] + b"?" if damage else b)
+        return path
+
+    def test_the_signature(self):
+        # RFC 8032, 7.1, test 2
+        seed = bytes.fromhex("4ccd089b28ff96da9db6c346ec114e0f5b8a319f35aba624da8cf6ed4fb8a6fb")
+        key = bytes.fromhex("3d4017c3e843895a92b70aa74d1b7ebc9c982ccf2ec4968cc0cd55f12af4660c")
+        signature = bytes.fromhex("92a009a9f0d4cab8720e820b5f642540a2b27b5416503f8fb3762223ebdb69da"
+                                  "085ac1e43e15996e458f3613d0f11d8c387b2eaeb4302aeeb00d291612bb0c00")
+        self.assertEqual(sign(seed, b"\x72"), signature)
+        self.assertTrue(rc.verifies(key, b"\x72", signature))
+        self.assertFalse(rc.verifies(key, b"\x73", signature))
+        self.assertFalse(rc.verifies(key, b"\x72", signature[:-1] + b"\x01"))
+
+    def test_a_pack_signed_with_the_test_key(self):
+        self.assertMiss("not signed with the release key", rc.check_pack, self.pack(), False)
+        self.assertEqual(self.misses(rc.check_pack, self.pack(), True), [])
+        self.assertMiss("not signed with the release key", rc.check_pack, self.pack(seed=b"x" * 32), True)
+
+    def test_an_unsigned_pack(self):
+        self.assertMiss("no manifest and signature first", rc.check_pack, self.pack(signed=False), True)
+
+    def test_a_pack_of_another_version_damaged_or_androids(self):
+        self.assertMiss(f"not packs.properties' v{self.wanted}", rc.check_pack, self.pack(version=self.wanted + 1), True)
+        self.assertMiss("is damaged", rc.check_pack, self.pack(damage=True), True)
+        more = {"engine/pinyin.data": b"words", "handwriting/chars.txt": b"x"}
+        self.assertMiss("not iOS's", rc.check_pack, self.pack(files=more), True)
+
+
+class AppTest(Case):
+    def manifest(self, **reasons):
+        return {"NSPrivacyTracking": False, "NSPrivacyAccessedAPITypes": [
+            {"NSPrivacyAccessedAPIType": "NSPrivacyAccessedAPICategory" + c, "NSPrivacyAccessedAPITypeReasons": r}
+            for c, r in reasons.items()]}
+
+    def test_privacy_manifests(self):
+        check = lambda manifest, symbols=(), data=b"": ("K", manifest, symbols, data)
+        good = self.manifest(FileTimestamp=["C617.1"], SystemBootTime=["35F9.1"])
+        self.assertEqual(self.misses(rc.check_privacy, *check(good, ["_stat"], b"\0systemUptime\0")), [])
+        self.assertMiss("FileTimestamp's reasons", rc.check_privacy, *check(self.manifest(FileTimestamp=[]), ["_stat"]))
+        self.assertMiss("UserDefaults's reasons", rc.check_privacy, *check(self.manifest(UserDefaults=["C617.1"])))
+        for symbol in ["_stat", "_NSURLContentModificationDateKey", "_NSFileSystemFreeSize", "_mach_absolute_time"]:
+            self.assertMiss(f"['{symbol}'] without", rc.check_privacy, *check(self.manifest(), [symbol]))
+        for method in [b"systemUptime", b"activeInputModes"]:
+            self.assertMiss(f"['{method.decode()}'] without", rc.check_privacy, *check(self.manifest(), [], b"\0" + method + b"\0"))
+        self.assertMiss("NSPrivacyTracking", rc.check_privacy, *check({}))
+
+    def test_entitlements(self):
+        groups = "com.apple.security.application-groups"
+        self.assertEqual(self.misses(rc.check_entitlements, "K", {groups: ["g"]}, "g"), [])
+        self.assertMiss("App Group", rc.check_entitlements, "K", {}, "g")
+        self.assertMiss("get-task-allow", rc.check_entitlements, "K", {groups: ["g"], "get-task-allow": True}, "g")
+
+    def test_no_app_is_a_miss(self):
+        self.assertMiss("no app at", rc.check_app, self.dir / "Youmo.app", "1.0.0", "1.0")
+        (self.dir / "Youmo.app").mkdir()
+        self.assertMiss("no Info.plist in Youmo.app", rc.check_app, self.dir / "Youmo.app", "1.0.0", "1.0")
+
+    def test_the_hooks_are_types_of_the_app(self):
+        source = "".join(p.read_text() for d in ["App", "Keyboard"] for p in (TOOLS.parent / d).glob("*.swift"))
+        for name in [h.decode() for names in rc.HOOKS.values() for h in names]:
+            self.assertRegex(source, rf"\n(final class|struct) {name}\b")
+
+    @unittest.skipUnless(sys.platform == "darwin", "compiles for iOS")
+    def test_binaries(self):
+        (self.dir / "a.swift").write_text("""import Foundation
+            #if DEBUG
+            final class DebugProxy { var n = 0; func more() { n += CommandLine.arguments.count; print(n) } }
+            #endif
+            @main struct Main { static func main() {
+                #if DEBUG
+                DebugProxy().more()
+                #endif
+                print("typed")
+            } }""")
+
+        def built(sdk, target, *more):
+            out = self.dir / f"{sdk}{len(more)}"
+            subprocess.run(["xcrun", "--sdk", sdk, "swiftc", "-O", "-wmo", "-parse-as-library", "-target", target, *more,
+                            str(self.dir / "a.swift"), "-o", str(out)], check=True)
+            return out
+        good = built("iphoneos", "arm64-apple-ios15.0")
+        self.assertEqual(self.misses(rc.check_binary, "K", good), [])
+        self.assertEqual(self.misses(rc.check_hooks, "YoumoKeyboard", good.read_bytes()), [])
+        debug = built("iphoneos", "arm64-apple-ios15.0", "-D", "DEBUG")
+        self.assertMiss("test code (DebugProxy)", rc.check_hooks, "YoumoKeyboard", debug.read_bytes())
+        simulator = built("iphonesimulator", "arm64-apple-ios15.0-simulator")
+        self.assertMiss("built for ['IOSSIMULATOR']", rc.check_binary, "K", simulator)
+        self.assertMiss("not arm64 alone", rc.check_binary, "K", built("iphonesimulator", "x86_64-apple-ios15.0-simulator"))
+
+
+class ScriptTest(Case):
+    """release.sh and version.sh in a repository of their own, xcrun a stub that writes down what it is asked."""
+
+    def setUp(self):
+        super().setUp()
+        self.repo = self.dir / "repo"
+        versions = "build-logic/convention/src/main/kotlin/Versions.kt"
+        for name in ["ios/tools/release.sh", "ios/tools/version.sh", versions]:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / name, self.repo / name)
+        (self.repo / versions).write_text('const val baseVersionName = "1.2.3"\n')
+        (self.repo / ".gitignore").write_text("ios/build/\n")
+        self.git("init", "-q")
+        self.commit()
+        stub = self.dir / "bin/xcrun"
+        stub.parent.mkdir()
+        stub.write_text(f'#!/bin/bash\necho "$@" >> "{self.dir}/asked"\n')
+        stub.chmod(0o755)
+        self.key = self.file("key.p8", "a key")
+        self.config = self.file("config", f"TEAM_ID=T\nAPI_KEY_ID=K\nAPI_ISSUER_ID=I\nAPI_KEY_PATH={self.key}\n")
+        self.ipa = self.repo / "ios/build/release/Youmo.ipa"
+        self.ipa.parent.mkdir(parents=True)
+
+    def file(self, name, text):
+        (self.dir / name).write_text(text)
+        (self.dir / name).chmod(0o600)
+        return self.dir / name
+
+    def git(self, *args):
+        return subprocess.run(["git", "-C", str(self.repo), "-c", "user.name=t", "-c", "user.email=t@t", *args], check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def commit(self):
+        self.git("add", "-A")
+        self.git("commit", "-q", "--allow-empty", "-m", "x")
+
+    def sh(self, script, **env):
+        env = {**os.environ, "PATH": f"{self.dir}/bin:{os.environ['PATH']}", "BUILD": "", "VERSION": "", "TEST_PACK": "", **env}
+        r = subprocess.run(["bash", "-c", script], cwd=self.repo, env=env, capture_output=True, text=True)
+        return r.returncode, r.stdout + r.stderr
+
+    def assertStops(self, part, script, **env):
+        code, said = self.sh(script, **env)
+        self.assertNotEqual(code, 0)
+        self.assertIn(part, said)
+        self.assertFalse((self.dir / "asked").exists(), "nothing asked of Apple")
+
+    def test_version(self):
+        version = '. ios/tools/version.sh; echo "$YOUMO_VERSION $YOUMO_BUILD"'
+        self.assertEqual(self.sh(version), (0, "1.2.3 10115.0\n"))
+        self.assertEqual(self.sh(version, BUILD="4"), (0, "1.2.3 10115.4\n"))
+        self.assertStops("BUILD is a number", version, BUILD="x")
+        self.git("tag", "v1.2.3")
+        self.assertEqual(self.sh(version)[0], 0)
+        self.commit()
+        self.git("tag", "v1.2.4")
+        self.assertStops("built at v1.2.4 with 1.2.3", version)
+
+    def test_sign_says_which_version(self):
+        self.assertStops("HEAD has no version tag: this would be 1.2.3 (10115.0)", f"ios/tools/release.sh sign {self.config}")
+        self.assertStops("HEAD has no version tag", f"ios/tools/release.sh sign {self.config}", VERSION="1.2.4")
+
+    def test_key_files_open_to_others(self):
+        upload = f"ios/tools/release.sh upload {self.config}"
+        for file, said in [(self.config, "the config is open to others"), (self.key, "the key API_KEY_PATH names is open to others")]:
+            for mode in [0o644, 0o640, 0o620]:
+                file.chmod(mode)
+                self.assertStops(said, upload)
+            file.chmod(0o600)
+        inside = self.repo / "ios/build/config"
+        shutil.copy(self.config, inside)
+        self.assertStops("the config is in the repo", f"ios/tools/release.sh upload {inside}")
+
+    def test_upload_takes_the_ipa_signed_here_alone(self):
+        upload = f"ios/tools/release.sh upload {self.config}"
+        self.assertStops("no .ipa that passed", upload)
+        self.ipa.write_text("signed")
+        # sign failed at Apple's validation: no note
+        self.assertStops("no .ipa that passed", upload)
+        note = self.ipa.with_suffix(".ipa.signed")
+        note.write_text(f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'signed').hexdigest()}\n")
+        self.ipa.write_text("another")
+        self.assertStops("not the .ipa signed at this commit", upload)
+        self.ipa.write_text("signed")
+        self.commit()
+        self.assertStops("not the .ipa signed at this commit", upload)
+        self.git("reset", "-q", "--soft", "HEAD~1")
+        self.assertStops("a test pack is never shipped", upload, TEST_PACK="1")
+        self.assertEqual(self.sh(upload)[0], 0)
+        self.assertIn("altool --upload-package", (self.dir / "asked").read_text())
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -32,7 +32,7 @@ pub fn readings(
     best
 }
 
-/// Every reading the dictionary has of [text].
+/// The readings the dictionary has of [text], but any with two syllables its characters do not have alone.
 pub fn readings_of(dictionary: &PinyinDictionary, vocabulary: &Vocabulary, text: &[u16]) -> Vec<Vec<i32>> {
     let mut out = Vec::new();
     let texts = BTreeSet::from([text.to_vec()]);

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.input.keyboard
 import android.content.Context
 import android.text.InputType
 import android.view.Gravity
+import android.view.MotionEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
 import android.widget.FrameLayout
@@ -47,6 +48,7 @@ import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
 import org.fcitx.fcitx5.android.input.fieldIdentity
+import org.fcitx.fcitx5.android.input.handwriting.InkKeys
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneEnvs
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
@@ -62,7 +64,6 @@ import org.fcitx.fcitx5.android.scene.keys.ScrollLists
 import org.fcitx.fcitx5.android.scene.look.ThemeLook
 import org.mechdancer.dependency.manager.must
 import splitties.views.dsl.core.add
-import splitties.views.dsl.core.frameLayout
 import splitties.views.dsl.core.lParams
 import splitties.views.dsl.core.matchParent
 import timber.log.Timber
@@ -123,7 +124,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             nextWindow !is PickerWindow
         }
 
-    private lateinit var keyboardView: FrameLayout
+    private lateinit var keyboardView: Frame
 
     private val makers: Map<String, (String?) -> BaseKeyboard> = keyboardMakers({ context }, { theme })
 
@@ -279,7 +280,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     // This will be called EXACTLY ONCE
     override fun onCreateView(): View {
-        keyboardView = context.frameLayout(R.id.keyboard_view)
+        keyboardView = Frame(context)
         attachLayout(TextKeyboard.Name)
         return keyboardView
     }
@@ -396,6 +397,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     /** Hidden, or a hardware keyboard took over: the number keyboard kept so far is let go, a locked one not. */
     fun keyboardHidden() {
+        restartedSame = null
         sticky.hidden()
         syncLock()
     }
@@ -435,24 +437,51 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
 
     private val fieldTrack = RustFieldTrack()
 
+    /** The start just told is the same field's restart with a finger or ink on the keys: attached again, they would drop it. */
+    var keepsTouch = false
+        private set
+
     private var fieldCapabilities = 0L
+
+    // the field of a restart with ink on the keys, as decided before the engine was told: the start here agrees with it.
+    // A start the window never sees (a hardware keyboard's) leaves it to the next inputStarting, which resets it first.
+    private var restartedSame: Boolean? = null
+
+    /**
+     * The service starting input, before it tells the engine ([restarting]: it focuses out and in). The same field's
+     * restart keeps the ink: the piece written goes on under a new number, the engine to take back what it read of it.
+     */
+    fun inputStarting(info: EditorInfo, restarting: Boolean): InkKeys.GoesOn? {
+        restartedSame = null
+        if (!restarting || !::keyboardView.isInitialized) return null
+        val ink = currentKeyboard?.ink?.takeIf { it.drawn } ?: return null
+        val same = fieldTrack.started(info.fieldIdentity(), info === service.stickyInfo, true)
+        restartedSame = same
+        return if (same) ink.goOn() else null
+    }
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         standingInFor = null
         keepStart()
+        val identical = info === service.stickyInfo
+        val early = restartedSame
+        restartedSame = null
+        val sameField = early ?: fieldTrack.started(info.fieldIdentity(), identical, service.restartingInput)
+        val sameRestarted = sameField && (early != null || service.restartingInput)
+        keepsTouch = sameRestarted && ::keyboardView.isInitialized && (keyboardView.fingerDown || currentKeyboard?.ink?.drawn == true)
         keyboards.values.forEach {
-            it.restartInk()
-            it.forgetStroke()
+            it.restartInk(sameRestarted)
+            // an app may restart input after every edit: what the thumbs have going is still this field's
+            if (!sameField) it.forgetStroke()
         }
         typingClock.reset()
         fieldCapabilities = capFlags.toLong()
         currentKeyboard?.inPasswordField = service.inPasswordField
         currentKeyboard?.catchUpMinute()
         val traits = info.toEditorTraits()
-        val identical = info === service.stickyInfo
         service.stickyInfo = info
         // those kept for later too: a number keyboard shown next must not open where another field's was left
-        if (!fieldTrack.started(info.fieldIdentity(), identical, service.restartingInput)) keyboards.values.forEach { it.columns.toStart() }
+        if (!sameField) keyboards.values.forEach { it.columns.toStart() }
         val was = sticky.mode
         val kept = sticky.fieldStarted(traits.isPlainText, traits.number, info.fieldIdentity(), identical, service.restartingInput)
         if (kept) Timber.d("number keyboard kept: %s", was) else if (sticky.mode != was) Timber.d("number keyboard let go: %s", was)
@@ -576,6 +605,26 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     // 2) currently keyboard window is attached and switchLayout was used
     private fun notifyBarLayoutChanged() {
         bar.onKeyboardLayoutSwitched(NumberPad.shownBy(currentKeyboardName) != null)
+    }
+}
+
+private class Frame(context: Context) : FrameLayout(context) {
+    init {
+        id = R.id.keyboard_view
+    }
+
+    var fingerDown = false
+        private set
+
+    override fun dispatchTouchEvent(ev: MotionEvent): Boolean {
+        if (ev.actionMasked == MotionEvent.ACTION_DOWN) fingerDown = true
+        val taken = super.dispatchTouchEvent(ev)
+        when (ev.actionMasked) {
+            // one no key takes is not told its lift
+            MotionEvent.ACTION_DOWN -> if (!taken) fingerDown = false
+            MotionEvent.ACTION_UP, MotionEvent.ACTION_CANCEL -> fingerDown = false
+        }
+        return taken
     }
 }
 

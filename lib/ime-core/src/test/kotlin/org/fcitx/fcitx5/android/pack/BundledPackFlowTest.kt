@@ -292,12 +292,13 @@ class BundledPackFlowTest {
     }
 
     @Test
-    fun `the memory kept is this version's only`() {
+    fun `the memory kept is this version's and this install's only`() {
         val kept = Memory(fetched = true, refusals = 2, declined = true, noRoom = true)
-        assertEquals(kept, Memory.of(6152, 6152, kept))
-        assertEquals(Memory(), Memory.of(6142, 6152, kept))
-        assertEquals(Memory(), Memory.of(0, 6152, Memory()))
-        assertEquals(Memory(fetched = true, refusals = 0), Memory.of(6152, 6152, Memory(fetched = true, refusals = -1)))
+        assertEquals(kept, Memory.of(6152, 6152, 70, 70, kept))
+        assertEquals(Memory(), Memory.of(6142, 6152, 70, 70, kept))
+        assertEquals("another install's", Memory(), Memory.of(6152, 6152, 60, 70, kept))
+        assertEquals(Memory(), Memory.of(0, 6152, 0, 70, Memory()))
+        assertEquals(Memory(fetched = true, refusals = 0), Memory.of(6152, 6152, 70, 70, Memory(fetched = true, refusals = -1)))
     }
 
     @Test

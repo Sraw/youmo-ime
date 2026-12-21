@@ -72,6 +72,10 @@ pub trait Habits: Send + Sync {
     fn delete(&self, text: &[u16]) {
         self.forget(text);
     }
+    /// [delete](Self::delete) of each of [texts], as one change.
+    fn delete_all(&self, texts: &[Text]) {
+        texts.iter().for_each(|t| self.delete(t));
+    }
     /// Forgets the whole phrase [text]: its count, no word of that text.
     fn forget_phrase(&self, text: &[u16]);
     /// A fault of learning's own, never the commit's: reported, and nothing more learned this run.
@@ -572,6 +576,10 @@ impl Habits for LogHabits {
 
     fn delete(&self, text: &[u16]) {
         self.guarded((), |log| log.delete(text))
+    }
+
+    fn delete_all(&self, texts: &[Text]) {
+        self.guarded((), |log| log.delete_all(texts))
     }
 
     fn forget_phrase(&self, text: &[u16]) {

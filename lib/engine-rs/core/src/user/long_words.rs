@@ -233,7 +233,8 @@ mod tests {
         assert!(words.order.windows(2).all(|w| whole(w[0]) <= whole(w[1])));
     }
 
-    // d d d …: every initial reads every d syllable, so the walk branches at each key and the bound is reached deep in it
+    // d d d …: every initial reads every d syllable, so the walk branches at each key and the bound is reached deep in
+    // it
     #[test]
     fn a_walk_stops_whole_at_its_bound() {
         let all = syllables();

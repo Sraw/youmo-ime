@@ -15,10 +15,15 @@ class EnglishTextTest {
         return out
     }
 
-    private fun rows(vararg rows: Pair<String, () -> Unit>) = rows.forEach { (name, check) ->
-        runCatching(check).onFailure { throw AssertionError(name, it) }
+    private fun rows(vararg rows: Pair<String, () -> Unit>) {
+        val failed = rows.mapNotNull { (name, check) -> runCatching(check).exceptionOrNull()?.let { name to it } }
+        // a row that throws says what and where: its class, and the first one's stack as the cause
+        if (failed.isNotEmpty()) {
+            throw AssertionError(failed.joinToString("\n") { (name, e) -> "$name: ${e::class.simpleName}: ${e.message}" }, failed[0].second)
+        }
     }
 
+    // contract: lib/engine-rs/core/src/english/text.rs, the engine's copy of this split, holds these rows too: change both
     @Test
     fun textIsReadAsRunsOfWords() = rows(
         "sentences are runs that start one" to {

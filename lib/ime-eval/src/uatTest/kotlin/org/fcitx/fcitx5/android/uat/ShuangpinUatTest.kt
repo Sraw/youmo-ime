@@ -281,7 +281,7 @@ class ShuangpinUatTest {
         }
     }
 
-    // 自然码 什么时候 by its initials once typed, a key tapped by its edge read as its neighbour too; never typed, no such reading
+    // 自然码 什么时候 by its initials once typed, m tapped in its middle or at its edge by n; never typed, no such reading
     @Test
     @Uat("SP-41")
     fun initialsInTheMiddleReadTheWordsTypedWhereverTapped() = with(EngineReplay(im = InputMethodCatalog.SHUANGPIN)) {
@@ -291,11 +291,13 @@ class ShuangpinUatTest {
             for (c in "ufmuh") key(EngineReplay.symOf(c.code), payload = Action.Key(c, touch = board.touch(c, 0f, 0f)!!.copy(dx = if (c == 'm') dx else 0f, dy = 0f)))
             return page
         }
-        for (dx in listOf(0f, -EDGE)) assertTrue("$dx, never typed: $page", "什么时候" !in tapped(dx))
+        for (dx in listOf(0f, -EDGE)) tapped(dx).let { assertTrue("$dx, never typed: $it", "什么时候" !in it) }
         focus("")
         type("ufmeuihb")
         pick("什么时候")
-        for (dx in listOf(0f, -EDGE)) assertTrue("$dx: $page", "什么时候" in tapped(dx))
+        // where it stands at the edge is the two readings' scores to say
+        tapped(0f).let { assertEquals("in the middle: $it", "什么时候", it.first()) }
+        tapped(-EDGE).let { assertTrue("at the edge: $it", "什么时候" in it) }
     }
 
     // the user's own words are typed ones for good: read by a key alone with no count

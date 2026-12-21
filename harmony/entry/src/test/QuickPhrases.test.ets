@@ -6,6 +6,7 @@ import { notWhole } from '../main/ets/common/ClipTake';
 import { linesOf } from '../main/ets/common/Lines';
 import { CLIPBOARD_PAGE, HOME_PAGE, PHRASES_PAGE } from '../main/ets/common/InputMethods';
 import { keypadItem, keypadKey } from '../main/ets/ime/KeyRules';
+import { QuickRow, rowsAt } from '../main/ets/ime/QuickRows';
 import { CLIPBOARD_LIMIT, CLIPBOARD_ON, CLIPBOARD_UNLIMITED, Getter, Settings, settingsAfter } from '../main/ets/common/Settings';
 import { preferences } from '@kit.ArkData';
 import type { ImportedPhrases, QuickPhrase, QuickPhraseList } from 'libyoumo_ohos.so';
@@ -134,6 +135,29 @@ export default function quickPhrasesTest() {
       expect(of(CLIPBOARD_LIMIT, 0).clipboardLimit).assertEqual(0);
       expect(of(CLIPBOARD_LIMIT, -3).clipboardLimit).assertEqual(10);
       expect(of(CLIPBOARD_LIMIT, 1e12).clipboardLimit).assertEqual(CLIPBOARD_UNLIMITED);
+    });
+
+    // the folder's places crossed with another's, a second batch read on: each run not known yet is one read
+    it('aFoldersRowsAreReadARunAtATime', 0, () => {
+      const reads: string[] = [];
+      const read = (from: number, many: number): string[] => {
+        reads.push(`${from}+${many}`);
+        const words: string[] = [];
+        // the list ends at its 12th
+        for (let n = from; n < Math.min(from + many, 12); n++) {
+          words.push(`t${n}`);
+        }
+        return words;
+      };
+      const said = (rows: QuickRow[]): string => rows.map((r: QuickRow) => `${r.index}:${r.text}`).join(' ');
+      const first = rowsAt([0, 1, 4, 6], [], read);
+      expect(said(first)).assertEqual('0:t0 1:t1 4:t4 6:t6');
+      expect(reads.join(' ')).assertEqual('0+2 4+1 6+1');
+      reads.splice(0, reads.length);
+      const more = rowsAt([0, 1, 4, 6, 7, 8, 11, 12], first, read);
+      expect(said(more)).assertEqual('0:t0 1:t1 4:t4 6:t6 7:t7 8:t8 11:t11 12:');
+      expect(reads.join(' ')).assertEqual('7+2 11+2');
+      expect(rowsAt([], first, read).length).assertEqual(0);
     });
   });
 }

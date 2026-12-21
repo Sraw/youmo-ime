@@ -33,6 +33,7 @@ pub mod table_run_words;
 pub use commit_journal::CommitJournal;
 pub use field_journal::FieldJournal;
 pub use pager::Pager;
+pub use pinyin_read::by_keys_read;
 pub use pinyin_session::{
     DEFAULT_PAGE_SIZE, Keys, NINE_KEYS_SEPARATOR, NoParts, PinyinParts, PinyinSession, SharedExtensions, UserSide,
 };
@@ -175,7 +176,8 @@ pub trait Session {
         None
     }
 
-    /// After a pick of the start, what filters the rest is dropped if it keeps no candidate of it; None where nothing is.
+    /// After a pick of the start, what filters the rest is dropped if it keeps no candidate of it; None where nothing
+    /// is.
     fn unfilter_rest(&mut self) -> Option<Snapshot> {
         None
     }

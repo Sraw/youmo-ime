@@ -109,4 +109,27 @@ class TableLearningUatTest {
         type("sbj")
         assertTrue(page.toString(), "李明" in page)
     }
+
+    @Test
+    @Uat("TBL-113")
+    fun aWordTypedApartGoesByTheWordBeforeItsFirstCharacter() = with(HostReplay(im = InputMethodCatalog.WUBI)) {
+        repeat(2) {
+            focus("")
+            type("trwu ")
+            expectText("我们")
+            type("yge fi ,")
+            expectText("我们请示，")
+        }
+        repeat(2) {
+            focus("")
+            type("ygfi")
+            pick("请求")
+        }
+        fun firstAfter(before: String): String {
+            focus(before)
+            type("ygfi")
+            return candidates.first()
+        }
+        assertEquals(listOf("请求", "请求", "请示"), listOf("", "他们", "我们").map(::firstAfter))
+    }
 }

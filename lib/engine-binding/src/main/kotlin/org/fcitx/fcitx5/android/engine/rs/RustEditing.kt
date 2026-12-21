@@ -761,7 +761,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             return if (action == Long.MIN_VALUE) EditorKeyPolicy.ReturnAction.SendEnter else EditorKeyPolicy.ReturnAction.PerformEditorAction(action.toInt())
         }
 
-        /** 回车直接发送 in [packageName]'s field of [traits]: null keeps [onReturn]'s, as where the library did not load. */
+        /** 回车键直接发送 in [packageName]'s field of [traits]: null keeps [onReturn]'s, as where the library did not load. */
         fun returnSends(traits: EditorTraits, packageName: String): EditorKeyPolicy.ReturnSend? {
             val send = try {
                 JniDoor.load()

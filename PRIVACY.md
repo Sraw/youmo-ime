@@ -35,17 +35,19 @@
 
 ### iOS
 
-键盘要你在系统设置里打开「允许完全访问」才能打字：词典所在的文字包、学到的词和设置都放在应用和键盘共用的 App Group 里，没有完全访问，键盘读不到它们。完全访问在 iOS 上也允许键盘联网，但幽默输入法不联网、不发送任何内容；它只用于：
+不联网，不收集任何数据。键盘装好就能打字，不用打开「允许完全访问」：没打开时，键盘只读应用和键盘共用的 App Group（设置、你加的和学到的词、主题等），不往里面写任何东西，也不学词、不读剪贴板。打字时，词库在键盘自己的临时目录里抄一份来读，键盘收起时删掉；键盘被系统突然结束、来不及删的，留到下次弹出键盘时先删（在那之前，App 里清空词库也清不到这一份；删除 App 会一起删掉）。
 
-- 读写 App Group：键盘把学到的词、剪贴板历史存进去，设置 App 在里面查看、修改和删除它们。
+「允许完全访问」由你在系统设置里决定开不开，随时能关；关掉不会删掉已经学到的词。完全访问在 iOS 上也允许键盘联网，但幽默输入法不联网、不发送任何内容；它只用于：
+
+- 写 App Group：键盘把学到的词、在键盘上改的设置、剪贴板历史存进去，设置 App 在里面查看、修改和删除它们。
 - 按键振动和按键音。
-- 剪贴板：「记录剪贴板历史」开着时，你打开键盘里的剪贴板面板时读一次，把刚复制的文字记进剪贴板历史；点面板里的「粘贴」时读一次。系统可能会先问你是否允许粘贴。密码框里不读。
+- 剪贴板：你在键盘上用复制、剪切、粘贴时读写一次；「记录剪贴板历史」开着时，你打开键盘里的剪贴板面板时读一次，把刚复制的文字记进剪贴板历史；点面板里的「粘贴」时读一次。系统可能会先问你是否允许粘贴。密码框里不读。
 
 另外：iPhone 的 iCloud 备份和电脑备份会按系统规则带上应用的数据（设置、学到和添加的词等），剪贴板历史不会。应用自己不使用云端备份。
 
 ### 三个版本都一样
 
-- 词典和模型在你自己导入的资源包（文字包）里：应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
+- 词典和模型在你自己导入的资源包（文字包）里，iPhone 版的文字包在安装包里、不用导入：导入时，应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
 - 拼音解码、句子模型以及其他输入方式的识别都在手机上运行。
 - 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在手机上这个应用自己的存储空间里。
 - 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在手机上处理。密码框等敏感输入框不读、不学；在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
@@ -65,7 +67,7 @@
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
   - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「麦克风」「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
-  - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后键盘不能打字）；或在应用里关掉「记录剪贴板历史」。
+  - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后照样能打字，只是不再学词、不能用剪贴板、没有振动和按键音）；或在应用里关掉「记录剪贴板历史」。
 - **删除全部数据**：卸载应用。
 
 ### 联系我们
@@ -106,17 +108,19 @@ Also:
 
 ### iOS
 
-The keyboard types only once you turn on “Allow Full Access” in the system settings: the text pack with the dictionaries, the learned words and the settings are in the App Group the app and the keyboard share, which the keyboard cannot read without full access. On iOS full access would also let a keyboard go online, but Youmo IME does not go online or send anything; it uses full access only for:
+It does not go online and collects no data. The keyboard types as soon as it is added, without “Allow Full Access”: without it the keyboard only reads the App Group the app and the keyboard share (settings, words you added and words learned, themes and so on), writes nothing there, learns no words and does not read the clipboard. While you type, it reads your words from a copy in its own temporary directory, deleted as the keyboard hides. If the system ends the keyboard before it can do so, the copy stays until the keyboard next opens, which deletes it first; until then clearing your words in the app does not reach that copy (deleting the app does).
 
-- Reading and writing the App Group: the keyboard keeps learned words and the clipboard history there, where the settings app lists, changes and deletes them.
+Whether to turn on “Allow Full Access” in the system settings is up to you, and you can turn it off at any time; the words already learned are not deleted. On iOS full access would also let a keyboard go online, but Youmo IME does not go online or send anything; it uses full access only for:
+
+- Writing to the App Group: the keyboard keeps learned words, settings you change on the keyboard and the clipboard history there, where the settings app lists, changes and deletes them.
 - Key vibration and key sounds.
-- The clipboard: with “Record clipboard history” on, the pasteboard is read once as you open the keyboard's clipboard panel, to keep what you just copied in the clipboard history, and once as you tap “Paste” there. The system may first ask you whether to allow pasting. It is not read in password fields.
+- The clipboard: it is read or written once as you copy, cut or paste with the keyboard; with “Record clipboard history” on, the pasteboard is read once as you open the keyboard's clipboard panel, to keep what you just copied in the clipboard history, and once as you tap “Paste” there. The system may first ask you whether to allow pasting. It is not read in password fields.
 
 Also: iCloud and computer backups of the iPhone take the app's data along by the system's rules (settings, words learned and added and so on), but not the clipboard history. The app itself uses no cloud backup.
 
 ### On all three
 
-- The dictionaries and models are in the resource packs (text pack) you import yourself: the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
+- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app and needs no import. When you import one, the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
 - Pinyin decoding, the sentence models and the recognition of the other input methods run on the phone.
 - What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on the phone.
 - To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on the phone only, and it is neither read nor learned from in password or other sensitive fields. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
@@ -136,7 +140,7 @@ All Youmo IME keeps on your phone is: the settings; the words, frequencies and w
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
   - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Microphone” or “Read pasteboard”; or turn off “Record clipboard history” in the app.
-  - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard cannot type then); or turn off “Record clipboard history” in the app.
+  - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard still types, but learns no more words, cannot use the clipboard and has no vibration or key sounds); or turn off “Record clipboard history” in the app.
 - **Delete all of your data**: uninstall the app.
 
 ### Contact

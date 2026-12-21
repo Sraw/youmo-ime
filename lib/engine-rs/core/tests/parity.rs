@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin decoder's candidates over a small made-up dictionary (`parity/`), held to the Rust decoder's byte for byte.
+//! The decoder's candidates over a small made-up dictionary, held to the golden files (`parity/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::{PinyinData, dump};
@@ -24,31 +24,31 @@ fn check(dump_name: &str, typos: bool) {
 }
 
 #[test]
-fn decodes_as_kotlin_with_typos() {
+fn decodes_as_recorded_with_typos() {
     check("typos.tsv", true);
 }
 
 #[test]
-fn decodes_as_kotlin_without_typos() {
+fn decodes_as_recorded_without_typos() {
     check("no-typos.tsv", false);
 }
 
 #[test]
-fn decodes_as_kotlin_on_every_feature() {
+fn decodes_as_recorded_on_every_feature() {
     check("features.tsv", true);
 }
 
 #[test]
-fn decodes_as_kotlin_in_every_shuangpin_scheme() {
+fn decodes_as_recorded_in_every_shuangpin_scheme() {
     check("shuangpin.tsv", true);
 }
 
 #[test]
-fn decodes_as_kotlin_on_grouped_keys() {
+fn decodes_as_recorded_on_grouped_keys() {
     check("keyed.tsv", true);
 }
 
 #[test]
-fn decodes_as_kotlin_in_shuangpin_on_grouped_keys() {
+fn decodes_as_recorded_in_shuangpin_on_grouped_keys() {
     check("grouped-shuangpin.tsv", true);
 }

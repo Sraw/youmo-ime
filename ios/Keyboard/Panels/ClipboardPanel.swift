@@ -24,7 +24,7 @@ final class ClipboardPanel: UIView {
     let header = UIStackView()
     private let host: Host
     private let colors: [String: UInt32]
-    private let clips = ClipStore.clips
+    private let clips = Shared.readOnly ? nil : ClipStore.clips
     private var settings = ClipSettings()
     private lazy var taking = ClipTake(SystemPasteboard(), taken, back: { [turn = host.turn] f in
         DispatchQueue.main.async { turn(f) }
@@ -93,7 +93,7 @@ final class ClipboardPanel: UIView {
         finding.qualityOfService = .userInitiated
         load()
         show()
-        taking.opened()
+        if !Shared.readOnly { taking.opened() }
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }
@@ -101,10 +101,11 @@ final class ClipboardPanel: UIView {
     /// Another field: the lock found on there would surprise.
     static func unlock() { locked = false }
 
-    func closes(background: Bool) -> Bool { taking.closes(background: background) }
+    func closes(background: Bool) -> Bool { Shared.readOnly || taking.closes(background: background) }
 
     /// The panel goes: what was pasted is moved first. Not as the keyboard is [leaving]: their order is not worth a lock then.
     func closed(leaving: Bool) {
+        guard !Shared.readOnly else { return }
         taking.drop()
         finding.cancelAllOperations()
         guard !pasted.isEmpty, !leaving, let clips else { return }
@@ -142,6 +143,7 @@ final class ClipboardPanel: UIView {
 
     private func load() {
         settings = ClipSettings()
+        guard !Shared.readOnly else { return }
         do {
             guard let clips else { throw CocoaError(.fileReadNoPermission) }
             cards = try clips.list(favorites: settings.favorites)
@@ -266,6 +268,8 @@ final class ClipboardPanel: UIView {
             all = [button("返回剪贴板", "clip-split-back") { [weak self] in self?.endSplit() }, room,
                    button("重选", "clip-split-reset") { [weak self] in self?.pick([]) },
                    button("上屏", "clip-split-commit", on: !picked.isEmpty) { [weak self] in self?.typePieces() }]
+        } else if Shared.readOnly {
+            all = [button("返回", "clip-back") { [weak self] in self?.host.close() }, room]
         } else {
             all = [button("返回", "clip-back") { [weak self] in self?.host.close() },
                    button("最近", "clip-recent", on: !settings.favorites) { [weak self] in self?.choose(favorites: false) },
@@ -312,7 +316,9 @@ final class ClipboardPanel: UIView {
         let was = list?.accessibilityIdentifier
         subviews.forEach { $0.removeFromSuperview() }
         (list, sheet, typedLabel, sweep) = (nil, nil, nil, nil)
-        if let split {
+        if Shared.readOnly {
+            note(FullAccess.clipboardTitle, FullAccess.clipboardHint, "clip-no-access")
+        } else if let split {
             showPieces(split.texts)
         } else if search != nil {
             showSearch()

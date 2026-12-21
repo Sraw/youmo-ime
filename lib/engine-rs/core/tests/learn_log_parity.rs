@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Sessions of user acts on the Kotlin `LearnLog` under a made-up clock (`parity/learn-log`), held to the Rust log's: the file's bytes after each act, the state, and folds of the last
-//! file.
+//! Sessions of user acts on a `LearnLog` under a made-up clock (`parity/learn-log`), held to the file's bytes after
+//! each act, the state, and folds of the last file.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -236,7 +236,9 @@ impl Runner {
                 "-".into()
             }
             ("drop_table_words", _) => {
-                log.drop_table_words(&records);
+                // written by older builds
+                let removed = records.clone();
+                log.event(|minute, _| R::Absorbed { minute, added: Vec::new(), removed, remembered: false });
                 "-".into()
             }
             ("en", R::EnCommit(c)) => {
@@ -281,8 +283,8 @@ impl Runner {
 }
 
 #[test]
-fn keeps_its_log_as_kotlin() {
-    for n in 0..4 {
+fn keeps_its_log_as_recorded() {
+    youmo_golden::each(0..4, |n| {
         let script = std::fs::read_to_string(parity(&format!("session-{n}.txt"))).expect("parity/learn-log script");
         let dir = std::env::temp_dir().join(format!("youmo-learn-log-parity-{}-{n}", std::process::id()));
         let _ = std::fs::remove_dir_all(&dir);
@@ -294,5 +296,6 @@ fn keeps_its_log_as_kotlin() {
         let actual = runner.finish();
         let _ = std::fs::remove_dir_all(&dir);
         youmo_golden::hold(parity(&format!("session-{n}.tsv")), &actual);
-    }
+    });
+    youmo_golden::no_more(parity("session-4.txt"));
 }

@@ -10,9 +10,7 @@ import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu.Reason
 import org.fcitx.fcitx5.android.engine.learn.control.LearningMenu.Row
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 /** [LearningMenu]: the delete named by the word, the op each row asks, the reason of each tier. */
@@ -43,10 +41,7 @@ class LearningMenuTest {
         assertEquals(LearningOp.NoPredict(0, "a"), LearningMenu.op(Row.NO_PREDICT, 0, "a", paged = false))
         assertEquals(LearningOp.Demote(0, "a"), LearningMenu.op(Row.DEMOTE, 0, "a", paged = false))
         assertEquals(LearningOp.Demote(0, "a", on = false), LearningMenu.op(Row.UNDEMOTE, 0, "a", paged = false))
-        assertFalse(LearningMenu.confirms(Row.DEMOTE))
         assertNull(LearningMenu.op(Row.WHY, 0, "a", paged = false))
-        assertTrue(LearningMenu.confirms(Row.BLOCK))
-        assertFalse(LearningMenu.confirms(Row.FORGET))
     }
 
     @Test

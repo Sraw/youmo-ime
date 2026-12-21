@@ -25,7 +25,4 @@ object Capability {
     /** The password field goes on (restarted, the screen turned): the input method chosen in it stays. */
     const val SAME_FIELD = 1L shl 43
     const val PASSWORD_OR_SENSITIVE = PASSWORD or SENSITIVE
-
-    /** Where English never suggests words, its 单词提示 on or off. */
-    const val NO_WORD_HINTS = PASSWORD or NO_SPELL_CHECK or URL or EMAIL or TERMINAL
 }

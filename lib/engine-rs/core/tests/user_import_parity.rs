@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! Other input methods' files as the Kotlin engine reads them (`parity/user-imports/imports.tsv` from `imports-in.txt` and `tries.bin`): zstd frames whole, cut and with bytes set,
-//! libime pinyin dictionaries (fixtures and generated tries), Sogou .scel files, and list lines' counts.
+//! Other input methods' files as they read (`parity/user-imports/imports.tsv` from `imports-in.txt` and `tries.bin`):
+//! zstd frames whole, cut and with bytes set, libime pinyin dictionaries (fixtures and generated tries), Sogou .scel
+//! files, and list lines' counts.
 
 use std::collections::HashMap;
 use std::fmt::Write as _;
@@ -127,7 +128,7 @@ fn run(cases: &str, tries: &[Vec<u8>]) -> String {
 }
 
 #[test]
-fn imports_read_as_kotlin_reads_them() {
+fn imports_are_read_as_recorded() {
     let cases = std::fs::read_to_string(parity("imports-in.txt")).unwrap();
     let tries = tries(&std::fs::read(parity("tries.bin")).unwrap());
     youmo_golden::hold(parity("imports.tsv"), &run(&cases, &tries));

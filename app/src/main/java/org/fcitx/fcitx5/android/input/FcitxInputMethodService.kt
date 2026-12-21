@@ -44,6 +44,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.channels.Channel
 import kotlinx.coroutines.channels.consumeEach
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.drop
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -79,6 +80,7 @@ import org.fcitx.fcitx5.android.data.punctuation.PunctuationStartKeys
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.engine.rs.RustAddressLearning
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceHold
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
@@ -110,6 +112,7 @@ import org.fcitx.fcitx5.android.input.editing.KeyEventRelay
 import org.fcitx.fcitx5.android.input.editing.NumberKind
 import org.fcitx.fcitx5.android.input.editing.WatchedEditor
 import org.fcitx.fcitx5.android.input.editing.toEditorTraits
+import org.fcitx.fcitx5.android.input.handwriting.InkKeys
 import org.fcitx.fcitx5.android.input.keyboard.AddressKeys
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyleState
@@ -200,9 +203,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     @Volatile
     private var passwordSwitch: InputMethodQuickSwitch? = null
 
+    // a password its app shows now, on what was chosen in it hidden: told to the host as the password it is
+    @Volatile
+    private var passwordShown = false
+
     // a password field's, its English or one chosen there, is that field's alone: the ways back stay other fields'
     private fun tellSwitches(im: String) {
-        if (!capabilityFlags.has(CapabilityFlag.Password)) {
+        if (!capabilityFlags.has(CapabilityFlag.Password) && !passwordShown) {
             hardwareKeyboard.inputMethodChanged(im)
             quickSwitch.changed(im)
             return
@@ -214,7 +221,12 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** [flags] with whether the password field goes on in them, and the field's own [passwordSwitch] made or let go. */
     private fun passwordStarts(flags: CapabilityFlags, goesOn: Boolean): CapabilityFlags {
-        if (goesOn && flags.choosesInPassword) return CapabilityFlags(flags.flags + CapabilityFlag.SameField)
+        // on its English, with nothing chosen, one shown is on what other fields are, as one never hidden
+        passwordShown = goesOn && !flags.choosesInPassword &&
+            (passwordShown || fcitx.runImmediately { inputMethodEntryCached }.uniqueName != InputMethodCatalog.ENGLISH)
+        if (goesOn && (flags.choosesInPassword || passwordShown)) {
+            return CapabilityFlags(flags.flags + CapabilityFlag.Password + CapabilityFlag.SameField)
+        }
         passwordSwitch = if (flags.choosesInPassword) InputMethodQuickSwitch.shared.forPassword() else null
         return flags
     }
@@ -372,6 +384,17 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     // a Backspace's deletion is in the field by its cursor report, not by a read right after its key event
     private var sumAfterBackspace = false
+
+    // a held ⌫ repeats every 50 ms: the field, read over binder, is read once after the last
+    private var sumHeld = false
+    private var backspacedAt = NEVER
+    private var sumLater: Job? = null
+
+    private fun forgetSum() {
+        sumAfterBackspace = false
+        backspacedAt = NEVER
+        sumLater?.cancel()
+    }
 
     // kept through onFinishInput: CommitCheck keeps this field's drops
     private var commitsField: EditorInfo? = null
@@ -537,6 +560,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         val started = currentInputStarted && info != null
         val field = info != null && started && !info.isTypeNull()
         val flags = capabilityFlags
+        // the new one knows of no choice
+        if (passwordShown) passwordStarts(flags, goesOn = false)
         postFcitxJob {
             activate(uid, pkgName)
             if (started) setCapFlags(flags)
@@ -738,6 +763,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             is HostEvent.Key -> event.let event@{
                 if (it.keyStates.virtual) {
+                    if (it.sym != FcitxKeyMapping.FcitxKey_BackSpace) forgetSum()
                     when (it.sym) {
                         FcitxKeyMapping.FcitxKey_BackSpace -> handleBackspaceKey()
                         FcitxKeyMapping.FcitxKey_Return -> handleReturnKey()
@@ -825,6 +851,10 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     private fun handleBackspaceKey() {
         val deleting = selection.latest
+        val now = SystemClock.uptimeMillis()
+        sumHeld = now - backspacedAt < SUM_HELD_MS
+        sumLater?.cancel()
+        backspacedAt = now
         sumAfterBackspace = deleting.isNotEmpty() || deleting.start > 0
         keepDeleted(deleting.isNotEmpty())
         contextMemory.backspace(deleting.start, deleting.end)
@@ -1058,6 +1088,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     fun commitText(text: String, cursor: Int = -1) {
         editingSession.kept.writeBeforeCommit(started = startedWith != null)
+        forgetSum()
         val landed = editingSession.commitText(text, cursor)
         contextMemory.committed(landed, if (landed.length == text.length) cursor else -1, SystemClock.elapsedRealtime())
         voiceAsking.put(landed)
@@ -1523,18 +1554,20 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     /** Whether [now] is the password field before, restarted or on a screen made anew: what was switched to in it stays. */
-    private fun passwordGoesOn(now: EditorInfo, restarting: Boolean, cursor: Int): Boolean {
-        val kept = passwordKept.started(resizedField(now), SystemClock.uptimeMillis()) == RustResizeKept.Start.KEEP
+    private fun passwordGoesOn(now: EditorInfo, restarting: Boolean, cursor: Int, codeKept: Boolean): Boolean {
+        // both always told; the code kept is never without its input method, though the two read the clock apart
+        val kept = passwordKept.started(resizedField(now), SystemClock.uptimeMillis()) == RustResizeKept.Start.KEEP || codeKept
         fun start(of: EditorInfo) = PasswordField.Start(of.fieldIdentity(), of.imeOptions, of.initialSelStart)
         return passwordSwitch != null &&
             (kept || restarting && PasswordField.goesOn(startedWith?.let(::start), start(now), cursor, identical = now === startedWith))
     }
 
     override fun onStartInput(attribute: EditorInfo, restarting: Boolean) {
-        val restartedAnew = !keptThroughResize(attribute) && restarting
+        val codeKept = keptThroughResize(attribute)
+        val restartedAnew = !codeKept && restarting
         // the screen turned (resetStateForNewConfiguration): input restarts with the first start's EditorInfo
         val again = restarting && attribute === startedWith
-        val passwordGoesOn = passwordGoesOn(attribute, restarting, selection.latest.start)
+        val passwordGoesOn = passwordGoesOn(attribute, restarting, selection.latest.start, codeKept)
         // sometimes when restarting input, onUpdateSelection happens before onStartInput, and
         // initialSel{Start,End} is outdated: the client app's job, a workaround would add bugs
         selection.startInput(again, attribute.initialSelStart, attribute.initialSelEnd)
@@ -1581,9 +1614,13 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         settle { wake() }
         val isNullType = attribute.isTypeNull()
         if (!isNullType) hardwareKeyboard.fieldStarted()
+        // the same field's ink stays on the keys: the focus out below would put in what was read of it, and the strokes,
+        // read again, would type it a second time
+        val inkGoesOn = inputView?.inputStarting(attribute, restartedAnew)
         // wait until InputContext created/activated
         postFcitxJob {
             if (restartedAnew) {
+                inkTakenBack(inkGoesOn)
                 // when input restarts in the same editor, focus out to clear previous state
                 focus(false)
                 // try focus out before changing CapabilityFlags,
@@ -1596,6 +1633,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             if (!isNullType) {
                 focus(true)
             }
+            inkGivenAgain(inkGoesOn)
         }
         contextDropped = false
         if (!isNullType) {
@@ -1613,6 +1651,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                 started = started,
             )
         }
+    }
+
+    private suspend fun HostApi.inkTakenBack(goes: InkKeys.GoesOn?) {
+        if (goes != null) offerInk(InkReading.NONE, goes.was)
+    }
+
+    private suspend fun HostApi.inkGivenAgain(goes: InkKeys.GoesOn?) {
+        val reading = goes?.reading ?: return
+        offerInk(reading, goes.now)
     }
 
     private fun forgetCursor() {
@@ -1657,6 +1704,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     // after the focus or the input method it asks about, told the host before. Said on the keyboard alone, not over a
     // hardware keyboard's window, where the engine keeps it
     private fun tellOrderChanged() {
+        if (orderTold) return
         postFcitxJob {
             if (!orderNoticeDue()) return@postFcitxJob
             // the engine may have been loading: by now the field may be a password's, or the keyboard gone
@@ -1706,7 +1754,14 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         inputView?.updateSelection(newSelStart, newSelEnd)
         if (sumAfterBackspace) {
             sumAfterBackspace = false
-            if (newSelStart == newSelEnd) offerCalculation()
+            if (sumHeld) {
+                sumLater = lifecycleScope.launch {
+                    delay(SUM_HELD_MS)
+                    if (selection.latest.isEmpty()) offerCalculation()
+                }
+            } else if (newSelStart == newSelEnd) {
+                offerCalculation()
+            }
         }
         settle { wake() }
     }
@@ -1948,6 +2003,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         cursorField = null
         editingSession.forgetPosted()
         contextReads.forget()
+        forgetSum()
         fieldPolicy.finish()
         settle { drop() }
         voiceAsk.reset()
@@ -2011,6 +2067,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         private const val LINE_REACH = 256
 
         private const val ORDER_CHANGED_MS = 8000L
+
+        private const val SUM_HELD_MS = 200L
+        private const val NEVER = -SUM_HELD_MS
 
         private const val IGNORED_CHANGES = ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN or ActivityInfo.CONFIG_UI_MODE
 

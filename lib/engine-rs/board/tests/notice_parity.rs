@@ -1,4 +1,4 @@
-//! The keyboard's notice, the words it offers, and where it, the code strip and the menus placed as it is go, as Kotlin's
+//! The keyboard's notice, and where it, the code strip and the menus placed as it is go, as Kotlin's
 //! ime-core has them (parity/panels/).
 
 #[path = "keys/choices.rs"]

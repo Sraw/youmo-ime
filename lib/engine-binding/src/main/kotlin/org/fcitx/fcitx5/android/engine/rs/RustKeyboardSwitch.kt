@@ -34,18 +34,17 @@ private fun Packed.Reader.target(): Target = when (number()) {
 private fun Packed.field(field: VoiceCommit.Field) =
     text(field.packageName).number(field.fieldId).number(field.inputType).text(field.fieldName).text(field.hintText)
 
-/** [LettersLayout]; switches nowhere where the library did not load. */
+/** Which keyboard shows as layouts switch, the letters' being the input method's: the board's `layout_switch`; switches nowhere where the library did not load. */
 class RustLettersLayout(keyboards: Set<String>, text: String, symbolPicker: String) {
     private val kept = KeyPolicyDoor.Kept(0) { texts(keyboards).text(text).text(symbolPicker) }
 
     var letters = text
         private set
 
-    /** [LettersLayout.switchTo]. */
     fun switchTo(requested: String, lastSymbol: String, current: String, remember: Boolean): Outcome =
         kept.call(0) { text(requested).text(lastSymbol).text(current).flag(remember) }?.run { Outcome(target(), text()) } ?: Outcome(Target.Unchanged, null)
 
-    /** [LettersLayout.inputMethodChanged]. */
+    /** The layout to show now; null leaves [current], the new letters waiting for the switch back where it is not the letters. */
     fun inputMethodChanged(layout: String, current: String): String? = kept.call(1) { text(layout).text(current) }?.run {
         letters = text()!!
         text()

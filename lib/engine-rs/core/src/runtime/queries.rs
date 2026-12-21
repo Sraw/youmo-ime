@@ -210,7 +210,8 @@ impl<'d> Engines<'d> {
         Some(RareGrid::copy(&levels, readings, single.into_iter().chain(strokes), |c| typed.contains(&c)))
     }
 
-    /// `removeWords`: each list written once; sessions remade. What the disk refuses stays ([only_kept](Self::only_kept)).
+    /// `removeWords`: each list written once; sessions remade. What the disk refuses stays
+    /// ([only_kept](Self::only_kept)).
     pub fn remove_words(&mut self, words: &[UserWord]) {
         self.only_kept(|e| {
             let mut learner = e.parts.learner.borrow_mut();

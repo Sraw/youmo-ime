@@ -138,7 +138,8 @@ class ClipboardWindow(private val backFrom: ClipboardPage? = null) :
 
             override fun onUnfavorite(id: Int) {
                 ifKept(id) {
-                    val unfavored = ClipboardManager.unfavorite(id) ?: return@ifKept
+                    val unfavored = ClipboardManager.unfavorite(id)
+                        ?: return@ifKept service.say(R.string.clipboard_not_written)
                     searchAgain()
                     val (_, undo) = unfavorites.deleted(listOf(unfavored))
                     val said = when (RustClipboardPages.unfavorited(unfavored.dropped, moved = unfavored.timestamp != null)) {

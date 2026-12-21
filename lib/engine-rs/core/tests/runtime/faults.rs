@@ -265,6 +265,8 @@ fn a_clear_that_rewrites_the_record_has_it_saving_again() {
     ] {
         let disk = Disk::new();
         World::new().on(disk.files()).run(|e| {
+            // the record opened, whatever is learned
+            assert!(saving(e));
             if written_first {
                 pick(e);
             }
@@ -291,4 +293,40 @@ fn a_list_of_the_users_that_does_not_read_is_not_said_to_be_whole() {
             assert_eq!(disk_says(e), (true, whole, whole), "{list:?}");
         });
     }
+}
+
+#[test]
+fn a_clear_of_everything_the_disk_keeps_the_mark_of_is_not_done_again_at_the_next_start() {
+    let disk = Disk::new();
+    let w = World::new().on(disk.files());
+    let held = |e: &mut Engines<'_>| {
+        let learned = e.afresh(PINYIN, "ni") == ["你", "拟"] && e.offered(PINYIN, 1, Offer::Forget);
+        e.reset(PINYIN);
+        (learned, e.words(UserWordKind::Added))
+    };
+    w.run(|e| {
+        *disk.refusing.deletes.lock().unwrap() = Some("learn.clearing");
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Cleared(_)));
+        assert!(disk.dir.join("learn.clearing").exists());
+        pick(e);
+        assert!(e.add_word("妮浩", "ni hao"));
+    });
+    assert_eq!(w.run(held), (true, vec!["妮浩".to_string()]));
+    // a mark left with something in it is a clear half done
+    std::fs::write(disk.dir.join("learn.clearing"), "all\n").unwrap();
+    assert_eq!(w.run(held), (false, vec![]));
+}
+
+#[test]
+fn a_clear_of_everything_fails_where_learning_waiting_to_be_restored_is_not_deleted() {
+    let disk = Disk::new();
+    World::new().on(disk.files()).run(|e| {
+        pick(e);
+        std::fs::create_dir_all(disk.dir.join("learn.restore/1")).unwrap();
+        *disk.refusing.deletes.lock().unwrap() = Some("learn.restore");
+        assert_eq!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Failed);
+        *disk.refusing.deletes.lock().unwrap() = None;
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Cleared(_)));
+        assert!(!disk.dir.join("learn.restore/1").exists());
+    });
 }

@@ -1,41 +1,44 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! A record as 0.7.3 left one, for the tests of what opens it: the typist's and the bindings'.
+//! A record 0.7.3 left, for the tests of what opens it: the typist's and the bindings'.
 
 use super::Code;
-use super::log::{FILE, replay, write_snapshot};
-use super::record::{First, LearnRecord, Words, kinds};
-use super::records::FORMAT;
-use super::state::{ANY_PREV, LearnState};
+use super::log::{FILE, replay};
+use super::record::kinds;
+use super::state::ANY_PREV;
 use crate::runtime::im;
-use crate::stroke::lookup::BLOCK_TABLE;
 use crate::text::{lossy, u16s};
-use std::collections::HashMap;
 use std::path::Path;
+
+// contract: 0.7.3's own bytes, its typist typing 云 twice by 86's or 98's `fcu` and 好 twice by 笔画's `z` over the text
+// pack: the commits, and folded to a snapshot. Never written anew by this build, which must read them as they are
+const TYPED: &[u8] = include_bytes!("record-073-wbx-typed.bin");
+const FOLDED: &[u8] = include_bytes!("record-073-wbx-folded.bin");
+const TYPED_98: &[u8] = include_bytes!("record-073-wbx98-typed.bin");
 
 fn fcu() -> Code {
     Code::new(kinds::table(&u16s(im::WUBI)), u16s("fcu"))
 }
 
-/// 五笔's `fcu` first 云 with no word before, as 0.7.3 learned every table's firsts, and 笔画's `uz` first 好, written as
-/// the record in [dir].
+fn written(dir: &Path, log: &[u8]) {
+    std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(FILE), log)).expect("written");
+}
+
+/// 五笔's `fcu` first 云 with no word before, as 0.7.3 learned every table's firsts, and 笔画's `z` first 好, as the
+/// record in [dir].
 pub fn record_of_073(dir: &Path) {
-    record_of_073_in(dir, crate::runtime::im::WUBI);
+    written(dir, TYPED);
+}
+
+/// [record_of_073] as 0.7.3 had folded it since.
+pub fn folded_record_of_073(dir: &Path) {
+    written(dir, FOLDED);
 }
 
 /// [record_of_073] with the 五笔 that learned it: [table], 86's or 98's.
 pub fn record_of_073_in(dir: &Path, table: &str) {
-    let mut s = LearnState::new();
-    let first = First { first: Some(Words::of(u16s("云"), Vec::new())), set: Vec::new(), last_day: 1, last_by: 1 };
-    let code = Code { kind: kinds::table(&u16s(table)), ..fcu() };
-    s.apply(&LearnRecord::FirstRow { code, prev: Vec::new(), value: first });
-    let strokes = Code::new(kinds::table(&u16s(BLOCK_TABLE)), u16s("uz"));
-    let first = First { first: Some(Words::of(u16s("好"), Vec::new())), set: Vec::new(), last_day: 1, last_by: 1 };
-    s.apply(&LearnRecord::FirstRow { code: strokes, prev: Vec::new(), value: first });
-    let mut log = FORMAT.header();
-    write_snapshot(&s, 0, &mut |b| log.extend(b), &HashMap::new(), &|_| true);
-    std::fs::create_dir_all(dir).and_then(|()| std::fs::write(dir.join(FILE), log)).expect("written");
+    written(dir, if table == im::WUBI98 { TYPED_98 } else { TYPED });
 }
 
 /// What the record in [dir] has first under `fcu`: with no word before, and after any word; and whether the old

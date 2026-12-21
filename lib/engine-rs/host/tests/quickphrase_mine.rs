@@ -186,6 +186,47 @@ fn refreshed_after_a_reload_the_list_is_the_new_books() {
     assert!(r.page().is_empty());
 }
 
+// the page a deletion leaves the list on, and the one lit
+// @Uat("QU-17")
+#[test]
+fn refreshed_after_a_deletion_the_list_stays_on_its_page_or_its_new_last() {
+    let mine = |n: usize| (0..n).map(|i| E::new("k", &format!("text {i}"))).collect::<Vec<_>>();
+    // why, how many of mine, what is typed, the one deleted on the second page, the page left shown, the one lit in it
+    type Row = (&'static str, usize, &'static str, usize, &'static [&'static str], i32);
+    let rows: [Row; 4] = [
+        ("one of several on it", 8, "", 6, &["text 5", "text 7", "+ Add"], -1),
+        ("its only one, ＋添加 left there", 6, "", 5, &["+ Add"], -1),
+        ("one of several found", 8, "k", 6, &["text 5", "text 7"], 0),
+        (
+            "the only one found on it: the page before, its last lit",
+            6,
+            "k",
+            5,
+            &["text 0", "text 1", "text 2", "text 3", "text 4"],
+            4,
+        ),
+    ];
+    let mut failed = Vec::new();
+    for (why, n, typed, deleted, page, lit) in rows {
+        let mut r = rig_of(&book_of(mine(n)));
+        open(&mut r);
+        if !typed.is_empty() {
+            r.type_text(typed);
+        }
+        r.press(temp_keys::NEXT_PAGE.sym);
+        let before = r.list().unwrap().current_page();
+        let mut left = mine(n);
+        left.remove(deleted);
+        r.reload(book_of(left));
+        r.refresh();
+        let now = (before, r.page(), r.list().unwrap().cursor_index());
+        if now != (1, v(page), lit) {
+            failed.push(format!("{why}: {now:?}"));
+        }
+    }
+    assert!(failed.is_empty(), "{failed:#?}");
+}
+
 #[test]
 fn add_leaves_and_asks_the_app() {
     let book = book_of(vec![gh(), addr()]);

@@ -4,7 +4,7 @@
 //! What comes among the words: emoji, words in Latin letters; and a code changed on the bar read as typed afresh.
 
 use crate::boards::{code, codes, first, keyed, letters, on, plain, shuangpin, with_words, word};
-use crate::typist::{Learner, Lexicon, Typist, lexicon, shown};
+use crate::typist::{Learner, Lexicon, Typist, agree, lexicon, shown};
 use youmo_engine::phrase::{CustomPhrases, PhraseBook};
 use youmo_engine::pinyin::{LatinSource, LatinWords, NineKeyLetters, PinyinSegmenter, T9Segmenter, UserLatinWords};
 use youmo_engine::session::{Action, Keys, PinyinParts, Session};
@@ -29,7 +29,7 @@ fn with_emoji(set: impl FnOnce(&mut PinyinParts<'static>)) -> Typist {
     })
 }
 
-fn phrases(text: &str) -> PhraseBook {
+pub fn phrases(text: &str) -> PhraseBook {
     PhraseBook::new(CustomPhrases::parse(text), CustomPhrases::empty(), Box::new(|_| Ok(())))
 }
 
@@ -48,6 +48,33 @@ fn the_first_readings_emoji_follow_the_second_and_are_put_in_as_text() {
 fn a_phrase_is_where_its_order_says_the_emoji_aside() {
     let page = shown(&with_emoji(|p| p.phrase_book = phrases("nihao,3=你好呀")).keys("nihao"));
     assert_eq!(page[2..5], ["你好呀", "👋", "🙋"]);
+}
+
+// 你好 the only whole reading, the rest parts of it
+#[test]
+fn a_phrase_and_the_emoji_keep_their_places_among_words_over_a_part_of_the_keys() {
+    let words =
+        [("你好", -3.0, "ni hao"), ("你", -2.0, "ni"), ("拟", -3.0, "ni"), ("泥", -3.5, "ni"), ("妮", -4.0, "ni")];
+    let rows = [
+        ("right after the only whole reading", 2, "呀", 1),
+        ("among the words over a part", 4, "呀", 3),
+        ("after the last of them", 5, "呀", 4),
+    ];
+    agree(rows.map(|(why, order, phrase, at)| {
+        let mut s = on(lexicon(&words, &[]), plain(PinyinSegmenter::new()), |p| {
+            p.page_size = 20;
+            p.phrase_book = phrases(&format!("nihao,{order}={phrase}"));
+        });
+        let page = shown(&s.keys("nihao"));
+        assert!(page.len() > 5, "{page:?}");
+        (format!("{why}, {page:?}"), page.iter().position(|c| c == phrase), Some(at))
+    }));
+    let mut s = on(lexicon(&words, &[]), plain(PinyinSegmenter::new()), |p| {
+        p.page_size = 20;
+        p.emoji = Box::new(emoji_of);
+    });
+    let page = shown(&s.keys("nihao"));
+    assert_eq!((page[0].as_str(), &page[2..4]), ("你好", &["👋".to_string(), "🙋".into()][..]), "{page:?}");
 }
 
 #[test]

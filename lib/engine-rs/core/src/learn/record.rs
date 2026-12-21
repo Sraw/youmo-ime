@@ -302,7 +302,8 @@ pub enum LearnRecord {
     Commit(Commit),
     Undo { undone_seq: i64, minute: i32, day: i32, local_day: i32, undone: Box<LearnRecord>, befores: Vec<Before> },
     Pin { minute: i32, day: i32, code: Code, text: Text, reading: Text, on: bool },
-    // 往后排: [text] read [reading] put past the first page under [code] ([on]), or back; a pick of it there undoes it too.
+    // 往后排: [text] read [reading] put past the first page under [code] ([on]), or back; a pick of it there undoes it
+    // too.
     Demote { minute: i32, day: i32, code: Code, text: Text, reading: Text, on: bool },
     // [older]: the tables' remembered copies too. [buries]: the user's word, never learned back with no pick of it.
     Forget { minute: i32, day: i32, text: Text, older: bool, buries: bool },

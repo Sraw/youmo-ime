@@ -1,6 +1,7 @@
 // 快速输入 as a list (Android's QuickPhraseListWindow): the phrases one to a row in place of the keys, as the clipboard
 // lists its entries; a tap commits one, 返回 gives the keys back for a keyword. Where they are in more than one folder, a
 // row of tabs over them shows one folder's at a time (全部 all of them), as the engine tells them.
+import { QuickRow, rowsAt } from './QuickRows';
 import { Shown, Typing } from './Typing';
 
 // fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
@@ -8,11 +9,6 @@ const BATCH = 100;
 
 function colorOf(colors: Record<string, number>, name: string): string {
   return `#${((colors[name] ?? 0xFF808080) >>> 0).toString(16).padStart(8, '0')}`;
-}
-
-interface QuickRow {
-  index: number;
-  text: string;
 }
 
 @ComponentV2
@@ -57,10 +53,15 @@ export struct QuickListPanel {
     } else if (this.folder === undefined) {
       this.rows = Typing.candidatesFrom(0, this.fetched).words.map((text: string, i: number): QuickRow => ({ index: i, text: text }));
     } else {
-      const known = new Map<number, string>(this.rows.map((r: QuickRow): [number, string] => [r.index, r.text]));
-      this.rows = this.places.slice(0, this.fetched)
-        .map((i: number): QuickRow => ({ index: i, text: known.get(i) ?? Typing.candidatesFrom(i, 1).words[0] ?? '' }));
+      this.rows = rowsAt(this.places.slice(0, this.fetched), this.rows,
+        (from: number, many: number) => Typing.candidatesFrom(from, many).words);
     }
+  }
+
+  // 全部 first, undefined
+  private tabs(): (string | undefined)[] {
+    const all: (string | undefined)[] = [undefined];
+    return all.concat(this.folders);
   }
 
   private scroller: Scroller = new Scroller();
@@ -115,10 +116,10 @@ export struct QuickListPanel {
       if (this.folders.length > 0) {
         Scroll() {
           Row({ space: 4 }) {
-            this.tab('全部', this.folder === undefined, 0, () => this.choose(undefined))
-            ForEach(this.folders, (f: string, i: number) => {
-              this.tab(f === '' ? '未分类' : f, this.folder === f, i + 1, () => this.choose(f))
-            }, (f: string) => `${f}:${this.folder === f}`)
+            // chosen is of the key: a builder given it as a value is not drawn again as it changes
+            ForEach(this.tabs(), (f: string | undefined, i: number) => {
+              this.tab(f === undefined ? '全部' : f === '' ? '未分类' : f, this.folder === f, i, () => this.choose(f))
+            }, (f: string | undefined) => `${f === undefined ? 'all' : `in:${f}`}:${this.folder === f}`)
           }
           .height('100%')
           .padding({ left: 4, right: 4 })

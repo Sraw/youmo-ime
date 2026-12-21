@@ -15,7 +15,7 @@ final class SymbolPanelTests: XCTestCase {
         store.removePersistentDomain(forName: suite)
     }
 
-    private func panel() -> SymbolPanel { SymbolPanel(store: store) { [unowned self] in habits } }
+    private func panel() -> SymbolPanel { SymbolPanel(store: self.store) { [unowned self] in habits } }
 
     func testRecentNewestFirstAndKept() {
         let p = panel()

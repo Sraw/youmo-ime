@@ -9,8 +9,9 @@ settings:
   base:
     SWIFT_VERSION: "5.0"
     TARGETED_DEVICE_FAMILY: "1,2"
-    MARKETING_VERSION: "0.7.3"
-    CURRENT_PROJECT_VERSION: "615"
+    # tools/version.sh's, from Versions.kt or the tag
+    MARKETING_VERSION: "${YOUMO_VERSION}"
+    CURRENT_PROJECT_VERSION: "${YOUMO_BUILD}"
     # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
@@ -135,6 +136,8 @@ targets:
         YoumoAppGroup: $(YOUMO_APP_GROUP)
         CFBundleDevelopmentRegion: zh-Hans
         UILaunchScreen: {}
+        # no encryption but Ed25519 checking a pack's signature: not asked again at each upload
+        ITSAppUsesNonExemptEncryption: false
         # portrait alone on an iPad too: without it App Store validation wants all four orientations (multitasking)
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
@@ -172,16 +175,23 @@ targets:
         com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo
+      ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
   YoumoKeyboard:
     type: app-extension
     platform: iOS
     templates: [KeyboardFiles]
+    sources:
+      # the text pack (build.sh's TEXT_PACK), here alone: the app reads it in the keyboard's bundle
+      - path: build/pack
+        type: folder
+        buildPhase: resources
     info:
       path: Keyboard/Info.plist
       properties:
         CFBundleDisplayName: 幽默输入法
         CFBundleShortVersionString: $(MARKETING_VERSION)
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
+        ITSAppUsesNonExemptEncryption: false
         YoumoAppGroup: $(YOUMO_APP_GROUP)
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
@@ -190,8 +200,8 @@ targets:
             PrimaryLanguage: zh-Hans
             IsASCIICapable: true
             PrefersRightToLeft: false
-            # 完全访问 to write what is learned into the App Group, where the app lists and deletes it; without it the
-            # keyboard types on and learns nothing (port-ios.md §3)
+            # 完全访问 to write what is learned into the App Group, where the app lists and deletes it, and for the
+            # clipboard; without it the keyboard types on and learns nothing (App Store rule 4.4.1)
             RequestsOpenAccess: true
     entitlements:
       path: Keyboard/YoumoKeyboard.entitlements
@@ -221,6 +231,8 @@ targets:
         group: UnitTests
       - path: Keyboard/FieldGestures.swift
         group: UnitTests
+      - path: Shared/FullAccess.swift
+        group: UnitTests
       - path: Keyboard/BackspaceRun.swift
         group: UnitTests
       - path: Keyboard/FieldTraits.swift
@@ -241,6 +253,8 @@ targets:
         group: UnitTests
       - path: Keyboard/ReadingLine.swift
         group: UnitTests
+      - path: Keyboard/CodeEdge.swift
+        group: UnitTests
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.unittests
       GENERATE_INFOPLIST_FILE: YES
@@ -248,7 +262,10 @@ targets:
   YoumoTests:
     type: bundle.unit-test
     platform: iOS
-    sources: [Tests]
+    sources:
+      - Tests
+      - path: TestSupport/TestPack.swift
+        group: Tests
     dependencies:
       - target: Youmo
     settings:
@@ -307,3 +324,11 @@ schemes:
         YoumoHarnessTests: [test]
     test:
       targets: [YoumoTests, YoumoKeyboardTests, YoumoHarnessTests, YoumoUITests]
+  # what the App Store's build is tried with: no test that needs the hooks (#if DEBUG), which it has none of
+  YoumoFresh:
+    build:
+      targets:
+        Youmo: all
+        YoumoUITests: [test]
+    test:
+      targets: [YoumoUITests]

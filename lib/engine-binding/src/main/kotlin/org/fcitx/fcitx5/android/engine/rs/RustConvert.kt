@@ -363,11 +363,11 @@ internal fun candidateCardOf(c: RsCandidateCard): CandidateCard = when (c) {
 
 // ---- tables
 
-/** The roots are the table's own ([EngineSettings.tableMethodOf]), which the binding only says it has. */
 internal fun tableRootsOf(keys: List<RsKeyRoots>) = TableRoots(
     keys.mapNotNull { k -> k.name?.let { k.key.char() to it } }.toMap(), keys.associate { it.key.char() to it.all },
 )
 
+/** [roots] are the table's own ([RustTables.roots]): the binding says only whether it has them. */
 internal fun tableKeyboardOf(k: RsTableKeyboard, roots: TableRoots?) = TableKeyboard(
     k.im, k.keys.mapTo(HashSet()) { it.char() }, k.lookingUp, KeyLabels.valueOf(k.labels), roots.takeIf { k.hasRoots }, k.lookUpKey,
 )

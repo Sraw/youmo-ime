@@ -14,6 +14,7 @@ import android.widget.FrameLayout
 import android.widget.RadioButton
 import android.widget.TextView
 import androidx.appcompat.app.AlertDialog
+import androidx.core.view.ViewCompat
 import androidx.core.view.isVisible
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
@@ -340,6 +341,11 @@ class PopupOverridesFragmentTest {
             prefs.set(slotsPref, stored)
             st.activity
             st.open(SettingsRoute.PopupOverrides)
+            // its only change is a command this version cannot read
+            assertEquals(
+                listOf(true, false),
+                listOf("q", "w").map { ViewCompat.getStateDescription(keyCalled(it)) == st.s(R.string.edited_x, it) }
+            )
             q().press(AlertDialog.BUTTON_POSITIVE)
             assertEquals(stored, slotsPref.getValue())
             q().run {

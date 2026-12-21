@@ -8,6 +8,7 @@ import android.content.Context
 import android.view.View
 import android.view.ViewGroup
 import android.widget.TextView
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.ItemTouchHelper
 import androidx.recyclerview.widget.LinearLayoutManager
 import androidx.recyclerview.widget.RecyclerView
@@ -58,6 +59,25 @@ class DynamicListTouchCallbackTest {
     @Test
     fun removableRowSwipesLeft() {
         assertEquals(ItemTouchHelper.LEFT, swipeDirsAt(1))
+    }
+
+    // the header's row is another adapter's 0: a row moved there would stand over the first heading
+    @Test
+    fun aRowIsDroppedOverTheListsOwnRowsAlone() {
+        val header = object : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+            override fun getItemCount() = 1
+
+            override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder =
+                object : RecyclerView.ViewHolder(TextView(parent.context)) {}
+
+            override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
+        }
+        recyclerView.adapter = ConcatAdapter(header, recyclerView.adapter!!)
+        val size = View.MeasureSpec.makeMeasureSpec(1000, View.MeasureSpec.EXACTLY)
+        recyclerView.measure(size, size)
+        recyclerView.layout(0, 0, 1000, 1000)
+        val (top, kept, free) = (0..2).map { recyclerView.findViewHolderForAdapterPosition(it)!! }
+        assertEquals(listOf(false, true), listOf(top, kept).map { callback.canDropOver(recyclerView, free, it) })
     }
 
     @Test

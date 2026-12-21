@@ -28,6 +28,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.PathSensitive
 import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
+import org.gradle.api.tasks.UntrackedTask
 import org.gradle.kotlin.dsl.getByType
 import org.gradle.kotlin.dsl.register
 import org.gradle.work.DisableCachingByDefault
@@ -52,11 +53,16 @@ class AssetPacksPlugin : Plugin<Project> {
         const val PROPERTY_KEY = "youmo.packKey"
         const val ENV_KEY = "YOUMO_PACK_KEY"
 
+        private const val HANDWRITING = "handwriting/"
+
+        /** `packTextIosPack`'s: in the iOS app, never released. */
+        const val TEXT_IOS = "text-ios"
+
         /** PackKind's lists, repeated, by listing id: a pack filling another's slot ([SLOTS]) owns that slot's paths. */
         val OWNED = mapOf(
             "text" to listOf(
                 "engine/pinyin.data", "engine/english.data", "engine/sentence-model", "engine/stroke.data",
-                "engine/table/", "handwriting/",
+                "engine/table/", HANDWRITING,
             ),
             "voice" to listOf("voice/"),
             "voice-fun" to listOf("voice/"),
@@ -297,9 +303,18 @@ class AssetPacksPlugin : Plugin<Project> {
             .map { resolveKeyPath(it, root.asFile, System.getProperty("user.home")) }
         val testKey = keysDir.file("test-ed25519.pem")
 
+        fun PackTask.signed() {
+            group = "build"
+            key.set(keyPath)
+            this.testKey.set(testKey)
+            releaseKeys.set(keysDir.file("release.pub"))
+            // the packs share build/packs (uat.py and emulator_test read it): each task deletes only its own files
+            outputDir.set(target.layout.buildDirectory.dir("packs"))
+        }
+
         val packs = OWNED.keys.associateWith { id ->
             target.tasks.register<PackTask>(taskName(id)) {
-                group = "build"
+                signed()
                 description = "The $id resource pack, signed"
                 packId.set(id)
                 slot.set(slot(id))
@@ -308,12 +323,18 @@ class AssetPacksPlugin : Plugin<Project> {
                 format.set(prop("$id.format"))
                 owned.set(OWNED.getValue(id))
                 sources.from(SOURCES.getValue(id).map { target.tasks.named(it) })
-                key.set(keyPath)
-                this.testKey.set(testKey)
-                releaseKeys.set(keysDir.file("release.pub"))
-                // both packs share build/packs (uat.py and emulator_test read it): each task deletes only its own files
-                outputDir.set(target.layout.buildDirectory.dir("packs"))
             }
+        }
+        // under the text pack's own version: an import of the full one is compared with it
+        target.tasks.register<PackTask>(taskName(TEXT_IOS)) {
+            signed()
+            description = "The text pack the iOS app carries: without handwriting, which iOS has none of"
+            packId.set(TEXT_IOS)
+            slot.set("text")
+            version.set(prop("text.version"))
+            format.set(prop("text.format"))
+            owned.set(OWNED.getValue("text") - HANDWRITING)
+            sources.from((SOURCES.getValue("text") - HandwritingDataPlugin.EXTRACT_TASK).map { target.tasks.named(it) })
         }
         target.tasks.register("packs") {
             group = "build"
@@ -494,7 +515,8 @@ class AssetPacksPlugin : Plugin<Project> {
         }
     }
 
-    @DisableCachingByDefault(because = "copies")
+    // never up to date: an old knowledge bundle uploaded with a right .sha256 says nothing
+    @UntrackedTask(because = "build_kb.py reads the changelog, every platform's sources and git's tags, not docs/ alone")
     abstract class ReleaseBundlesTask : DefaultTask() {
         @get:Inject
         abstract val exec: ExecOperations

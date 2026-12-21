@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.uat
 import java.io.File
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.glide.GlideLayout
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleData
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleFiles
 import org.fcitx.fcitx5.android.engine.rs.ffi.RsModuleInputs
@@ -341,7 +342,7 @@ class HostReplay(
     fun commitAndReset(): PendingInputPolicy.Resolution {
         val language = InputMethodCatalog.listed(im)?.language.orEmpty()
         val address = field == EngineReplay.Field.URL || field == EngineReplay.Field.EMAIL
-        val resolution = PendingInputPolicy.resolve(language, hasPreedit = clientPreedit.isNotEmpty() || preedit.isNotEmpty(), address = address)
+        val resolution = RustKeyRules.resolve(language, hasPreedit = clientPreedit.isNotEmpty() || preedit.isNotEmpty(), address = address)
         when (resolution) {
             PendingInputPolicy.Resolution.SelectFirstCandidate -> core.commitFirst()
             // the service's sendKey(FcitxKey_Return): no virtual state, a key of its own

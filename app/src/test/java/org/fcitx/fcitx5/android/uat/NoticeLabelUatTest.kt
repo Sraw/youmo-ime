@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.core.FormattedText
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -20,6 +21,8 @@ import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.floating.FloatingHandle
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboard
+import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.input.learning.UndoChip
@@ -219,6 +222,25 @@ class NoticeLabelUatTest {
         h.advance(300)
         assertEquals(low, h.noticeBox())
         assertEquals(View.VISIBLE, strip().visibility)
+    }
+
+    // the docked code row is tall where the syllable strip shows, thin elsewhere: the keyboard's top moves with it
+    @Test
+    @Uat("PY-354")
+    fun theNoticeStaysOnTheKeyboardAsTheCodeRowGrowsAndShrinks() {
+        harness = KeyboardHarness(im = KeyboardHarness.ENGLISH, keyboards = ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14)).also { it.start() }
+        drawn()
+        say(SHORT)
+        fun gapTo(im: InputMethodEntry): Pair<Int, Int> {
+            h.emit(HostEvent.InputMethodChanged(im))
+            h.advance(500)
+            return h.box(h.keyboard).top.let { it to it - h.noticeBox().bottom }
+        }
+        val (thin, gap) = gapTo(KeyboardHarness.ENGLISH)
+        val (tall, gapOverTall) = gapTo(KeyboardHarness.PINYIN)
+        assertTrue("the row grew: $thin to $tall", tall < thin)
+        assertEquals(gap, gapOverTall)
+        assertEquals(thin to gap, gapTo(KeyboardHarness.ENGLISH))
     }
 
     private companion object {

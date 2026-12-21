@@ -7,6 +7,7 @@ use crate::phrases::{Files, Phrases};
 use std::collections::HashMap;
 use std::io;
 use std::ops::Range;
+use std::sync::Arc;
 use youmo_board::clipboard_chunks::{self as chunks, Chunk, SwipePick};
 use youmo_board::clipboard_pages::{self as pages, ClipboardAction, ClipboardPage};
 use youmo_board::clipboard_search::{self as search, ClipboardSearch};
@@ -133,18 +134,19 @@ struct Among {
     id: i64,
     text: Vec<u16>,
     favorite: Option<i64>,
-    actions: Vec<ClipboardAction>,
+    // the page it is of, and whether it is its favourites' first
+    page: ClipboardPage,
+    first: bool,
 }
 
 pub struct ClipSearch {
-    matcher: ClipboardSearch,
+    matcher: Arc<ClipboardSearch>,
     among: Vec<Among>,
 }
 
 impl ClipSearch {
     pub fn of(engine: Option<&Typist>) -> Self {
-        let readings = engine.and_then(|e| e.char_syllables().ok()).unwrap_or_default();
-        Self { matcher: ClipboardSearch::of(&readings), among: Vec::new() }
+        Self { matcher: engine.map(Typist::clip_matcher).unwrap_or_default(), among: Vec::new() }
     }
 
     /// The clips as they are now, those of the page it is opened on first; 最近 only while the history is on.
@@ -153,10 +155,12 @@ impl ClipSearch {
         let found = pages::searched(page(favorites), listening, &recent, &kept, |_| false, |c| &c.text);
         let starred: HashMap<&str, i64> = kept.iter().map(|k| (k.text.as_str(), k.id)).collect();
         let first = kept.first().map(|k| k.id);
-        let among = |c: &Clip| {
-            let favorite = starred.get(c.text.as_str()).copied();
-            let actions = pages::actions(page(c.favorite), false, false, first == Some(c.id), favorite.is_some());
-            Among { id: c.id, text: c.text.encode_utf16().collect(), favorite, actions }
+        let among = |c: &Clip| Among {
+            id: c.id,
+            text: c.text.encode_utf16().collect(),
+            favorite: starred.get(c.text.as_str()).copied(),
+            page: page(c.favorite),
+            first: first == Some(c.id),
         };
         self.among = found.into_iter().map(among).collect();
         Ok(())
@@ -167,7 +171,8 @@ impl ClipSearch {
         let hit = |(i, at): (usize, Range<usize>)| {
             let a = &self.among[i];
             let (shown, at) = search::excerpt(&a.text, &at, before, chars);
-            Hit { id: a.id, shown, at, favorite: a.favorite, actions: a.actions.clone() }
+            let actions = pages::actions(a.page, false, false, a.first, a.favorite.is_some());
+            Hit { id: a.id, shown, at, favorite: a.favorite, actions }
         };
         hits.into_iter().map(hit).collect()
     }

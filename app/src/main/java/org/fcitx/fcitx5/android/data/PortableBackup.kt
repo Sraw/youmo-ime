@@ -88,7 +88,8 @@ internal object PortableBackup {
      * in it next. [copied]: the engine gave a copy of the learning, so what that is made of stays.
      */
     fun picked(dirs: UserDataManager.Dirs, copied: Boolean): List<Pair<String, File>> = buildList {
-        tree(dirs.sharedPrefs, RestorePlan.PREFS)
+        // how this install's downloads from Play went: another's would not ask for its pack
+        tree(dirs.sharedPrefs, RestorePlan.PREFS) { it.name == PLAY_PACK_PREFS }
         tree(dirs.dataBases, RestorePlan.DATABASES) { it.name.startsWith(CLIPBOARD_DATABASE) || it.name.startsWith(RestorePlan.FAVORITES) }
         // rebuilt after a restore, and as large as the dictionaries
         val compiled = MergedDictionary::isCompiled
@@ -122,6 +123,9 @@ internal object PortableBackup {
                 if (f.isDirectory) add("$path/" to f) else if (f.isFile && !skip(f)) add(path to f)
             }
     }
+
+    // the Play build's PlayTextPack.PREFS
+    private const val PLAY_PACK_PREFS = "play_text_pack.xml"
 
     // an item of its own every platform restores; a part is an import half-written
     private fun isAuxCode(path: String) = path == AUX_CODE || (path.startsWith("$AUX_CODE.") && path.endsWith(".part"))

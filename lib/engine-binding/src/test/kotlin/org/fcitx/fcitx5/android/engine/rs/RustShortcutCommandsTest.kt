@@ -113,7 +113,7 @@ class RustShortcutCommandsTest {
     private fun step(w: World, random: Random) {
         when (random.nextInt(16)) {
             0 -> settings(w, random)
-            1, 2 -> w.commands.run(KeyShortcut.Command(KeyCommand.entries.random(random)))
+            1, 2 -> w.commands.run(KeyShortcut.Command(COMMANDS.random(random)))
             3, 4 -> w.commands.run(KeyShortcut.Command(KeyCommand.Clear))
             5, 6 -> w.commands.run(KeyShortcut.Command(KeyCommand.Restore))
             7 -> w.commands.run(KeyShortcut.Text(listOf("hi", "\$year\$hour", "\uD83D\uDE00").random(random), variables = random.nextBoolean()))
@@ -139,6 +139,12 @@ class RustShortcutCommandsTest {
                 step(world, random)
                 t += world.state()
             }
+        }
+        // one new since the draws were recorded
+        for (command in KeyCommand.entries - COMMANDS.toSet()) {
+            val world = World("a中")
+            world.commands.run(KeyShortcut.Command(command))
+            t += "${command.key} ${world.state()}"
         }
     }
 
@@ -232,6 +238,20 @@ class RustShortcutCommandsTest {
         }
     }
 
+    // `down` crosses: backspace's swipe, its free end at the anchor, would take what follows the cursor
+    @Test
+    fun aBackspacesSwipeTakesNoLineDownFromItsAnchor() {
+        for (back in listOf(true, false)) {
+            val rust = RustSwipeSelection()
+            val read = ClearedText.Read(EditPlan.Field("ab\nc", "", "d\ne"), 4)
+            rust.begin(rust.reached(back), CursorRange(4, 4), read)
+            assertEquals("back $back", listOf(true, !back), listOf(rust.lineable(down = false), rust.lineable(down = true)))
+            rust.lineSent()
+            rust.lineLanded(CursorRange(1, 4)) { null }
+            assertEquals("above it, back $back", listOf(true, true), listOf(rust.lineable(down = false), rust.lineable(down = true)))
+        }
+    }
+
     @Test
     fun aSwipeAcrossBackspace() {
         val rust = RustBackspaceSwipe()
@@ -249,6 +269,13 @@ class RustShortcutCommandsTest {
     private companion object {
         const val SEEDS = 600
         const val STEPS = 60
+
+        // by name: one added to the enum would move every draw after it, and so every line told; it is run after them
+        val COMMANDS = (
+            "select_all copy cut paste undo redo clear restore field_start field_end select_to_start select_to_end edit_menu swipe_select clipboard " +
+                "quick_input emoji voice symbols number_pad chaizi trad_simp full_width punctuation candidate_reading handwriting floating choose_keyboard " +
+                "switch_input_method choose_input_method hide_keyboard stroke_h stroke_s stroke_p stroke_n stroke_z filter_kind tone_1 tone_2 tone_3 tone_4 toolbar"
+            ).split(' ').map { requireNotNull(KeyCommand.ofKey(it)) { it } }
         val CHARACTERS = listOf("a", "b", "中", "\n", "\uD83D\uDE00", "e\u0301", "\uD83D\uDC68\u200D\uD83D\uDC69", "a")
     }
 }

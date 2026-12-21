@@ -40,7 +40,7 @@ class VoicePolisher private constructor(
     // the export leaves [CLS] and [SEP]'s out already
     private fun rows(out: OrtModel.Output, n: Int, width: Int): List<Int> {
         check(out.shape.contentEquals(longArrayOf(1, n.toLong(), width.toLong()))) { "output of shape ${out.shape.toList()}, not [1, $n, $width]" }
-        return checkNotNull(voicePolishBest(out.values.asList(), n.toUInt(), width.toUInt()))
+        return checkNotNull(voicePolishBest(out.values, n.toUInt(), width.toUInt()))
     }
 
     override fun close() {
@@ -56,8 +56,15 @@ class VoicePolisher private constructor(
         fun open(data: DataSource = AppData): VoicePolisher {
             val json = JSONObject(data.open("$DIR/polish-tagger.json").bufferedReader().use { it.readText() })
             val tags = RsPolishTags(json.getJSONArray("ops").strings(), json.getJSONArray("after").strings(), json.getJSONArray("num").strings(), guard = true)
-            val model = OrtModel.open(data.map("$DIR/polish-tagger.ort"), THREADS)
-            return VoicePolisher(model, RsPolishVocab(json.getJSONArray("vocab").strings(), json.getLong("cls"), json.getLong("sep"), json.getLong("unk")), tags)
+            // before the model: a json that does not read leaves no native session open
+            val vocab = RsPolishVocab(json.getJSONArray("vocab").strings(), json.getLong("cls"), json.getLong("sep"), json.getLong("unk"))
+            var model: OrtModel? = null
+            try {
+                model = OrtModel.open(data.map("$DIR/polish-tagger.ort"), THREADS)
+                return VoicePolisher(model, vocab, tags)
+            } finally {
+                if (model == null) vocab.close()
+            }
         }
 
         private fun JSONArray.strings() = List(length()) { getString(it) }

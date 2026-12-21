@@ -3,9 +3,13 @@
 
 //! A coarse word waits past the first page, unless it is the user's.
 
+use crate::asides::phrases;
 use crate::boards::{on, plain};
-use crate::typist::{Learner, Lexicon, Typist, lexicon, shown};
-use youmo_engine::lattice::{CoarseWords, DEFAULT_WORDS};
+use crate::typist::{Learner, Lexicon, Typist, agree, lexicon, shown};
+use std::rc::Rc;
+use youmo_engine::data::{ModelScorer, NO_WORD};
+use youmo_engine::handwriting::{HandwritingDecoder, InkReading};
+use youmo_engine::lattice::{CoarseWords, DEFAULT_WORDS, UserWords, char_readings_of};
 use youmo_engine::learn::record::kinds;
 use youmo_engine::learn::{Code, Habits, Row, Words};
 use youmo_engine::pinyin::PinyinSegmenter;
@@ -66,6 +70,54 @@ fn with_few_whole_readings_the_shorter_ones_fill_the_page_before_it() {
     });
     assert_eq!(shown(&s.keys("xiaoxue")), ["小学", "小xue", "小"]);
     assert_eq!(shown(&s.act(Action::NextPage))[0], "小穴");
+}
+
+// @Uat("PY-37", "PY-180")
+#[test]
+fn a_word_demoted_off_the_page_brings_no_coarse_one_onto_it() {
+    let rows = [
+        ("the next clean one moves up, not the coarse one", "", "小学", ["小雪", "小", "小学", "小穴"]),
+        (
+            "nor one ranked right past the page; a phrase keeps its place",
+            "xiaoxue,1=呀",
+            "小学",
+            ["呀", "小雪", "小学", "小穴"],
+        ),
+        ("with nothing demoted", "", "", ["小学", "小雪", "小穴", "小"]),
+    ];
+    agree(rows.map(|(why, phrase, demoted, expected)| {
+        let l = Learner::new(words());
+        let mut s = l.letters(|p| {
+            holding(l.lexicon, p);
+            p.phrase_book = phrases(phrase);
+        });
+        let page = s.keys("xiaoxue");
+        if let Some(index) = shown(&page).iter().position(|c| c == demoted) {
+            s.act(Action::Demote { index: index as i32, on: true });
+        }
+        let got: Vec<String> = s.s.candidates(0, 4).iter().map(|c| lossy(&c.text)).collect();
+        (why, got, expected.map(String::from).to_vec())
+    }));
+}
+
+// the words read at first end in coarse ones: more are read before one would fill the place left
+#[test]
+fn a_word_demoted_off_a_page_of_all_the_clean_words_read_brings_one_not_read_yet() {
+    let clean: Vec<String> = (0..100).map(|i| char::from_u32(0x4e00 + i).unwrap().to_string().repeat(2)).collect();
+    let page = DEFAULT_WORDS - 2;
+    // the rest below the coarse ones' penalty too
+    let score = |i: usize| -1.0 - i as f32 / 100.0 - if i < page { 0.0 } else { 20.0 };
+    let mut all: Vec<_> = clean.iter().enumerate().map(|(i, w)| (w.as_str(), score(i), "xiao xue")).collect();
+    all.extend([("小穴", -2.0, "xiao xue"), ("骚穴", -2.1, "xiao xue")]);
+    let l = Learner::new(lexicon(&all, &[]));
+    let mut s = l.letters(|p| {
+        holding(l.lexicon, p);
+        p.page_size = page;
+    });
+    let shown_before = shown(&s.keys("xiaoxue"));
+    assert_eq!(shown_before, clean[..page]);
+    let after = shown(&s.act(Action::Demote { index: 0, on: true }));
+    assert_eq!(after, clean[1..=page]);
 }
 
 #[test]
@@ -222,10 +274,64 @@ fn one_coarse_only_alone_is_held_only_as_the_whole_candidate() {
     assert_eq!(learner(&l).all("zhijiba")[0], "只鸡吧");
 }
 
+// @Uat("HW-61")
+#[test]
+fn one_coarse_only_alone_written_by_hand_is_low_alone_and_not_inside_more() {
+    let words = [("鸡", -2.0, "ji"), ("机", -3.0, "ji"), ("吧", -2.0, "ba"), ("把", -3.0, "ba"), ("只", -2.0, "zhi")];
+    let l = Learner::new(lexicon(&words, &[]));
+    let data = l.lexicon.data;
+    let readings = char_readings_of(&data.dictionary, &data.vocabulary);
+    let coarse = CoarseWords::of(&[], |_| -1).with_alone(coarse_alone());
+    let ink = |texts: &[&str]| Rc::new(InkReading::new(texts.iter().map(|t| u16s(t)).collect(), vec![0.0, -0.1]));
+    let (chicken, ba) = (ink(&["鸡", "机"]), ink(&["吧", "把"]));
+    let scorer = ModelScorer(&data.model);
+    let read = |user: Option<&dyn UserWords>, written: &[&[Rc<InkReading>]]| -> Vec<Vec<String>> {
+        let mut d = HandwritingDecoder::new(
+            &data.dictionary,
+            &data.vocabulary,
+            l.lexicon.index,
+            &scorer,
+            &readings,
+            user,
+            &coarse,
+            Box::new(|_| false),
+        );
+        let best = |positions: &&[Rc<InkReading>]| d.decode(positions, NO_WORD, NO_WORD).best();
+        written.iter().map(best).map(|b| b.iter().map(|t| lossy(t)).collect()).collect()
+    };
+    let only = ink(&["只", "支"]);
+    let alone = [chicken.clone(), ba.clone()];
+    // the second goes on from the first's beams
+    let more = [chicken.clone(), ba.clone(), only.clone()];
+    let got = read(None, &[&alone, &more, &[only, chicken, ba]]);
+    assert_eq!(got[0], ["机吧", "鸡把", "机把", "鸡吧"]);
+    assert_eq!([&got[1][0], &got[2][0]], ["鸡吧只", "只鸡吧"]);
+    let mut s = learner(&l);
+    for _ in 0..2 {
+        s.picks("ba", "吧");
+    }
+    assert_eq!(read(Some(s.model()), &[&alone])[0][0], "机吧", "吧 typed in something else does not make it theirs");
+    let mut s = learner(&l);
+    for _ in 0..2 {
+        s.keys("jiba");
+        s.take("鸡");
+        s.take("吧");
+        s.act(Action::Reset);
+    }
+    assert_eq!(read(Some(s.model()), &[&alone])[0][0], "鸡吧", "theirs once typed");
+}
+
 #[test]
 fn the_list_holds_the_spellings_and_no_everyday_word() {
     let held: Vec<&str> = coarse_list().iter().chain(coarse_alone()).map(String::as_str).collect();
-    for w in [
+    let counted = ["大鸡八", "小鸡八", "吃鸡八", "鸡八"];
+    let anywhere: Vec<&str> = counted.into_iter().filter(|w| !coarse_alone().iter().any(|a| a == w)).collect();
+    assert!(anywhere.is_empty(), "coarse where it is the whole candidate: {anywhere:?}");
+    let sentences = ["大鸡八只", "一只大鸡八十元", "小鸡八只", "一只鸡八元", "吃鸡八块"];
+    let inside: Vec<(&str, &String)> =
+        sentences.iter().flat_map(|s| coarse_list().iter().filter(|w| s.contains(*w)).map(move |w| (*s, w))).collect();
+    assert!(inside.is_empty(), "a count or a price, with a coarse word in it: {inside:?}");
+    let listed = [
         "草逼",
         "艹逼",
         "操逼",
@@ -242,10 +348,10 @@ fn the_list_holds_the_spellings_and_no_everyday_word() {
         "裸聊",
         "抽插",
         "催情水",
-    ] {
-        assert!(held.contains(&w), "{w}");
-    }
-    for w in [
+    ];
+    let missing: Vec<&str> = listed.into_iter().filter(|w| !held.contains(w)).collect();
+    assert!(missing.is_empty(), "{missing:?}");
+    let everyday = [
         "卧槽",
         "我操",
         "我草",
@@ -284,8 +390,8 @@ fn the_list_holds_the_spellings_and_no_everyday_word() {
         "嫖娼",
         "百家乐",
         "彩票",
-    ] {
-        assert!(!held.contains(&w), "{w}");
-    }
+    ];
+    let wrong: Vec<&str> = everyday.into_iter().filter(|w| held.contains(w)).collect();
+    assert!(wrong.is_empty(), "{wrong:?}");
     assert!(!held.iter().any(|w| w.contains(['+', '=', ' ']) && !w.is_ascii()), "a line not spelt out");
 }

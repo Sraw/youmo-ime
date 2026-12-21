@@ -52,6 +52,17 @@ class BatchesTest(unittest.TestCase):
                          "内卷\tnei'juan\t900\t5.5\t2.10\t内眷/内卷\t大家都在内卷\n"
                          "婠婠\tguan'guan\t50\t7.25\t1.50\t关关\n", self.first_batch(CANDIDATES))
 
+    def test_a_word_added_rejected_or_removed_is_decided(self):
+        for name in ('add.tsv', 'reject.tsv', 'remove.tsv'):
+            with self.subTest(name):
+                path = self.write(name, '# word\tkind\n内卷\tjunk\n')
+                try:
+                    batch = self.first_batch(CANDIDATES)
+                finally:
+                    os.remove(path)
+                self.assertNotIn('内卷\t', batch)
+                self.assertIn('婠婠\t', batch)
+
     def test_candidates_of_another_layout_are_refused(self):
         with self.assertRaises(SystemExit) as raised:
             self.first_batch('# text\tcount\tpmi\n内卷\t900\t5.5\n')

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
 import org.junit.Test
@@ -54,7 +55,7 @@ class KeysUatTest {
     fun anEmailFieldsLettersBeforeAtAreCommittedAsTyped() = with(EngineReplay(field = EngineReplay.Field.EMAIL)) {
         // the address keys as commitOverEngine has them, the pending input resolved by its policy (applied by hand here)
         fun addressKey(key: String) {
-            if (PendingInputPolicy.resolve("zh_CN", hasPreedit = preedit.isNotEmpty(), address = true) == PendingInputPolicy.Resolution.CommitAsTyped) enter()
+            if (RustKeyRules.resolve("zh_CN", hasPreedit = preedit.isNotEmpty(), address = true) == PendingInputPolicy.Resolution.CommitAsTyped) enter()
             commit(key)
         }
         type("xiaoming")

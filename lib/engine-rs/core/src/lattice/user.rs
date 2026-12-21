@@ -81,6 +81,11 @@ pub trait UserWords {
         0.0
     }
 
+    /// Whether the user typed [text] as a word, whichever reading or id it has.
+    fn typed_text(&self, _text: &[u16]) -> bool {
+        false
+    }
+
     /// Typed or chosen: the only words read through a lone 双拼 key mid-input.
     fn typed(&self, word: i32) -> bool {
         self.count(word) > 0.0 || self.chosen(word)

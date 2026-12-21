@@ -626,10 +626,18 @@ impl Dictionaries {
     }
 
     /// Whether [Dictionaries::make] is owed. [unasked] (a start, a restore; not the 词库 page): not where it failed on
-    /// these files before, or ended its process twice (its memory, most likely), which it would do at every start.
+    /// these files before, or ended its process twice (its memory, most likely), which it would do at every start; what
+    /// that left goes then, so never asked while [Dictionaries::make] runs.
     pub fn owed(&self, base: Option<&Base>, unasked: bool) -> io::Result<bool> {
         let seen = self.seen(base)?;
-        Ok((seen.pending || seen.stale) && !(unasked && self.marked() == Some(self.work_stamp(base)?)))
+        if !(seen.pending || seen.stale) {
+            return Ok(false);
+        }
+        let given_up = unasked && self.marked() == Some(self.work_stamp(base)?);
+        if given_up {
+            self.sweep();
+        }
+        Ok(!given_up)
     }
 
     // the files [make] works on as they are now, unconverted texts too: the sources' stamp where there are none
@@ -660,6 +668,7 @@ impl Dictionaries {
     pub fn make(&self, base: Option<&Base>) -> Result<Option<Made>, String> {
         let at = |e: io::Error| format!("{}: {e}", self.dir.display());
         self.settle().map_err(at)?;
+        self.sweep();
         if !self.files(is_text).map_err(at)?.is_empty() {
             self.marking(base, || self.convert_texts().map_err(at))?;
         }
@@ -673,9 +682,17 @@ impl Dictionaries {
         }
         let stamp = self.stamp_of(&sources, base).map_err(at)?;
         if self.compiled().is_some_and(|b| DictionaryFile::open(&b, true).is_ok_and(|f| f.stamp == stamp)) {
+            // a kill may have come between the file and its mark's end
+            let _ = fs::remove_file(self.path(FAILED));
             return Ok(None);
         }
         self.marking(base, || self.compile(&sources, &stamp, base)).map(Some)
+    }
+
+    // a killed compile's files, as large as the words, which one not done again would leave
+    fn sweep(&self) {
+        let _ = fs::remove_dir_all(self.path(&format!(".{FILE}.build")));
+        let _ = fs::remove_file(self.path(&format!("{FILE}{TMP}")));
     }
 
     fn compile(&self, sources: &[String], stamp: &str, base: Option<&Base>) -> Result<Made, String> {

@@ -66,11 +66,6 @@ import java.util.concurrent.TimeUnit
 import org.fcitx.fcitx5.android.engine.learn.backup.AddressData as BackupAddresses
 
 /**
- * [EngineDoors] over the Rust engine's binding ([RustEngine]), answering as [Engines] does. Every door on the thread
- * that made it, as [Engines]; what the binding throws comes out as the app's latches take it: a data file's fault as
- * [DataFormatException], a missing one as [IOException].
- */
-/**
  * Loads the library and checks the binding's checksums (some 40 ms on a phone), and binds [JniDoor]'s natives: on a
  * thread of the caller's ahead of the first engine, which then starts without them.
  */
@@ -79,12 +74,17 @@ fun preloadRustEngine() {
     JniDoor.load()
 }
 
+/**
+ * [EngineDoors] over the Rust engine's binding ([RustEngine]). Every door on the thread that made it; what the binding
+ * throws comes out as the app's latches take it: a data file's fault as [DataFormatException], a missing one as
+ * [IOException].
+ */
 class RustEngines internal constructor(private val parts: Parts, open: (EngineListener, RsStart) -> RustEngineInterface) : EngineDoors {
 
     constructor(parts: Parts) : this(parts, { listener, start -> RustEngine.open(listener, start) })
 
     /**
-     * What the engine is made of, as [Engines]' arguments: the platform's calls, and where the user's files are.
+     * What the engine is made of: the platform's calls, and where the user's files are.
      * [open]: a data file by its pack path, an APK asset's path or an absolute path, as a descriptor the engine then
      * owns. [between]: runs a task on the engine's thread after the queued keys, where a commit's context is read.
      */
@@ -104,7 +104,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         val addresses: () -> BackupAddresses? = { null },
         val putAddresses: (BackupAddresses, Boolean) -> Unit = { _, _ -> },
         val unkept: () -> Unit = {},
-        /** NativeMatrixKernel's name (PORTABLE, MLAL, SDOT); null: the best this CPU runs. */
+        /** The kernel crate's name for one (PORTABLE, MLAL, SDOT); null: the best this CPU runs. */
         val kernel: String? = null,
         /** The profile's SDOT trial passed: SDOT even where the CPU does not report it. */
         val kernelTested: Boolean = false,
@@ -133,7 +133,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     // the merged dictionary's open threw last: its words unknown
     private var mergedFailed = false
 
-    // the additions the listener saves through: the last read, as Engines saves through the ones it read last
+    // the additions the listener saves through: the last read
     private var added: EngineAdditions? = null
 
     private val listener = Listener()
@@ -378,7 +378,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun offers(im: String, index: Int): Set<Offer> = offersOf(door { jniDoor?.offers(im, index) ?: rust.offers(im, index) })
 
-    // the caller's own object, kept as Engines keeps it: equal settings leave the one held (LastTableKeyboard's ===)
+    // the caller's own object: equal settings leave the one held (LastTableKeyboard's ===)
     private var kept = EngineSettings()
 
     override var settings: EngineSettings
@@ -448,7 +448,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
         // a setting, held by the binding till the engine is made
         if (op is BackupOp.SetAuto) return unopened({ BackupResult() }) { learningResultOf(rust.learning(time(), im, rsLearningOp(op), null, null)) }
         if (op is LearningOp.UseHabits) habits = op.on
-        // a callback that throws into the binding would panic it: kept, and thrown here as Engines would
+        // a callback that throws into the binding would panic it: kept, and thrown here
         var thrown: Exception? = null
         val shownBy = object : TextShown {
             override fun shown(text: Utf16): Utf16 = try {
@@ -538,9 +538,9 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
     override fun sameCodes(texts: Collection<String>, ims: Collection<String>): Map<String, List<Pair<String, String>>> =
         door { rust.sameCodes(texts.toList(), ims.toList()) }.associate { s -> s.text to s.codes.map { it.im to it.code } }
 
-    override fun addWord(text: String, pinyin: String): Boolean = door { rust.addWord(time(), text, pinyin) }
+    override fun addWord(text: String, pinyin: String): Boolean = door { rust.addWord(time(), text.wellFormed(), pinyin.wellFormed()) }
 
-    override fun blockWord(text: String, pinyin: String): Boolean = door { rust.blockWord(time(), text, pinyin) }
+    override fun blockWord(text: String, pinyin: String): Boolean = door { rust.blockWord(time(), text.wellFormed(), pinyin.wellFormed()) }
 
     override fun removeWords(words: Collection<UserWord>) = door { rust.removeWords(time(), words.map(::rsUserWord)) }
 
@@ -548,7 +548,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
     override fun pinyinsOf(texts: Collection<String>): Map<String, String?> = door { rust.pinyinsOf(texts.toList()) }.associate { it.text to it.value }
 
-    // one map an engine, as Engines keeps it: the clipboard's search keeps its matcher by the map's identity, which a
+    // one map an engine: the clipboard's search keeps its matcher by the map's identity, which a
     // new map each ask missed every time (all the readings across and the matcher made anew at each search opened)
     private val charReadings by lazy { charSyllablesOf(door { rust.charSyllables() }) }
 
@@ -711,7 +711,7 @@ class RustEngines internal constructor(private val parts: Parts, open: (EngineLi
 
         override fun offset(at: Long): Int = caught("offset", 0) { parts.clock.offset(at) }
 
-        // refused as Engines refuses: the additions' save throws where the file was not read
+        // refused, not thrown: the additions' save throws where the file was not read
         override fun savePhrases(text: String): Boolean = caught("savePhrases", false) {
             added?.savePhrases?.invoke(CustomPhrases.parse(text))
             added != null

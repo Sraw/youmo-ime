@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The engine dump's lines beyond typing (ime-eval's `EngineDumpMore` at the tag v0.7.3, whose doc gives the format): the user's words,
-//! imports, English's list, 生僻字屏蔽, the dictionary's readings, backups and restore stashes.
+//! The engine dump's lines beyond typing (ime-eval's `EngineDumpMore` at the tag v0.7.3, whose doc gives the format):
+//! the user's words, imports, English's list, 生僻字屏蔽, the dictionary's readings, backups and restore stashes.
 
 use super::engines::Engines;
 use super::lexicon::Additions;

@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.pinyin
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.HostConfigDir
 import org.fcitx.fcitx5.android.core.InUse
+import org.fcitx.fcitx5.android.core.withEngineLibrary
 import org.fcitx.fcitx5.android.data.pinyin.customphrase.PinyinCustomPhrase
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.platform.jvm.replaceFile
@@ -35,10 +36,9 @@ object CustomPhraseManager {
      * @throws IOException if there is one that cannot be read
      */
     @Synchronized
-    fun load(from: File = file()): List<PinyinCustomPhrase> {
-        if (!from.isFile) return emptyList()
-        return items(CustomPhrases.parse(from.readText()))
-    }
+    fun load(from: File = file()): List<PinyinCustomPhrase> =
+        // no file asks the library all the same: the page is left at once rather than crash at its first edit
+        withEngineLibrary { items(CustomPhrases.parse(if (from.isFile) from.readText() else "")) }
 
     fun items(phrases: CustomPhrases) = phrases.all.map { PinyinCustomPhrase(it.key, it.order, it.value) }
 

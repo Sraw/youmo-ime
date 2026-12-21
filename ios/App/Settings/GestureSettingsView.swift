@@ -34,7 +34,7 @@ struct GestureSettingsView: View {
                     .accessibilityIdentifier("twoFinger-\(way.0)")
                 }
             } footer: {
-                Text("读屏开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。")
+                Text("旁白开着时两指归系统，这些手势用不了。这些功能都另有入口：按键的快捷命令、工具栏、展开候选页的 调/笔 键。")
             }
             Section {
                 Button {

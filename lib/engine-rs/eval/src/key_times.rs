@@ -40,7 +40,6 @@ impl Method {
     }
 
     fn keyboard(&self, w: &World, level: ModelLevel) -> Keyboard {
-        // in the order that costs more
         let (listed, own) = match self {
             Method::Table(t, _) => (t.listed, t.own),
             Method::Pinyin => (im::PINYIN, im::PINYIN),
@@ -64,7 +63,7 @@ struct Times {
     picks: Vec<i64>,
     after_commit: Vec<i64>,
     after_word: Vec<i64>,
-    /// 笔画's first 分词 after a commit, which looks through all the user's words anew.
+    /// 笔画's first 分词 after a commit, which takes in what the commit changed of the user's words.
     split: Vec<i64>,
 }
 
@@ -211,7 +210,7 @@ fn typed(w: &World, method: &Method, k: Keyboard, samples: &[Sample], fresh: &[(
         }
         if i >= warm && i % every == 0 {
             let before = std::mem::take(&mut t.times);
-            // tried till one is taken: not every word has an offer
+            // tried till one is taken: not every word is the user's once typed
             let made = fresh.by_ref().take(20).any(|word| t.new_word(method, word));
             t.times = before;
             if made {

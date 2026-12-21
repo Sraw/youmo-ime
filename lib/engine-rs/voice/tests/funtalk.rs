@@ -409,3 +409,38 @@ fn a_whole_block_failing_is_not_asked_again_and_again() {
     }
     assert!((1..=2).contains(&wholes), "{wholes} whole calls");
 }
+
+// what was said while the models loaded is not all recognized while the part a soft cut opened in it shows nothing
+#[test]
+fn a_part_the_soft_cut_opened_is_behind_till_its_own_tick() {
+    let n = (i64::from(FunConfig::default().sample_rate) * WINDOW_MS / 1000) as usize;
+    let mut talk = FunTalk::new(FunConfig::default(), CalibrationState::NONE);
+    let mut quiet = VoiceQuiet::new();
+    let mut words = Words { blocked: Text::new(), hotwords: false };
+    let seconds = |s: f64| Sim::windows(s);
+    // said without a pause, quietest at 5.5 s: the models came at 6 s, the cut at 8 s goes back there
+    let window = |talk: &mut FunTalk, i: usize, now| {
+        talk.heard(&vec![0.1; n], if i == seconds(5.5) { 0.6 } else { 0.9 }, now);
+    };
+    let waited = seconds(6.0);
+    let to = (waited * n) as i64;
+    let mut now = waited as i64 * WINDOW_MS;
+    (0..waited).for_each(|i| window(&mut talk, i, now));
+    let (mut cut, mut told) = (false, Vec::new());
+    for i in waited..seconds(10.0) {
+        now += WINDOW_MS;
+        window(&mut talk, i, now);
+        let mut ctx = FunCtx { now, quiet: &mut quiet, words: &mut words };
+        let FunStep::Call(call) = talk.step(&mut ctx) else { continue };
+        if cut {
+            told.push(talk.behind(to));
+        }
+        cut |= call.kind == FunCallKind::Tick { is_final: true };
+        talk.result(Some(FunResult { text: t("你好"), ms: 10, hit_cap: false }), false, &mut ctx);
+        if cut {
+            told.push(talk.behind(to));
+        }
+    }
+    assert!(cut && told.len() >= 3, "{told:?}");
+    assert_eq!(told[..3], [true, true, false], "the cut part read, the new one asked of, then read");
+}

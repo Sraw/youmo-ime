@@ -1,4 +1,4 @@
-{"version":1,"facts":["amplitude_control","split_dock_offered","swipe_strokes","pinyin_nine_drawn","english_nine_drawn","user_letter_layouts"],"settings":[
+{"version":1,"facts":["amplitude_control","split_dock_offered","pinyin_nine_drawn","english_nine_drawn","user_letter_layouts"],"settings":[
 {"key":"haptic_on_keypress","store":"app","type":"choice","values":["FollowingSystem","Enabled","Disabled"],"default":"FollowingSystem","page":"virtual_keyboard","section":"section_sound_and_vibration","platforms":["android","ios","ohos"]},
 {"key":"button_vibration_press_milliseconds","store":"app","type":"int","min":0,"max":100,"step":1,"default":0,"enabledWhen":{"not":{"is":["haptic_on_keypress","Disabled"]}},"platforms":["android","ios","ohos"]},
 {"key":"button_vibration_long_press_milliseconds","store":"app","type":"int","min":0,"max":100,"step":1,"default":0,"enabledWhen":{"not":{"is":["haptic_on_keypress","Disabled"]}},"platforms":["android","ios","ohos"]},

@@ -61,7 +61,7 @@ Fun-ASR's calibration is kept in the keyboard's own files (`voice-calibration.tx
 | `ort/` | what onnxruntime is built from for handwriting and voice: the patch, and the operators of every model it runs (the handwriting models, the voice pack's and silero) |
 | `entry/src/main/ets/ime/Voice.ets`, `ffi-ohos/src/voice*.rs` | voice input: the microphone (`AudioCapturer`), the layer over the keys and the notices in ArkTS; the talk (youmo-voice's `VoiceRun`) on its own thread in Rust, tapped or held (`Holding`), every voice thread at QoS `USER_INTERACTIVE` while it works and back to the default after (`VoiceBusy`; at the default the keyboard's voice ran on the small cores, many times slower than the App's), its models through `libyoumo_voice.so`'s door (`voice/door.h`); the pack's state, import, replace and delete (`voice::pack`), 语音写法's page (`voice::writing_page`) |
 | `entry/src/main/ets/pages/VoiceSettings.ets`, `pages/VoiceWriting.ets`, `common/VoiceImports.ets` | 设置 → 语音输入, 语音写法, and the home page's voice pack import |
-| `entry/src/main/ets/common/VoiceLast.ets`, `common/VoiceSpeed.ets`, `common/VoiceSpeedCalls.ets` | the voice settings page's 上次识别 and 测速, numbers to screenshot from a phone with a slow voice: the keyboard leaves its last talk's in the data group (`voice-last.txt`), and measures there too while the App's page asks it by a common event (`voice-speed.txt`; `SpeedDesk` the keyboard's decisions, `SpeedWait` the page's; `ffi-ohos` `voice_room` keeps a talk's models and 测速's from being in one process at once); the recording is `voice/speed.wav` |
+| `entry/src/main/ets/common/VoiceLast.ets`, `common/VoiceSpeed.ets`, `common/VoiceSpeedCalls.ets` | 上次识别 and 测速 of 关于 → 诊断, numbers to screenshot from a phone with a slow voice: the keyboard leaves its last talk's in the data group (`voice-last.txt`), and measures there too while the App's page asks it by a common event (`voice-speed.txt`; `SpeedDesk` the keyboard's decisions, `SpeedWait` the page's; `ffi-ohos` `voice_room` keeps a talk's models and 测速's from being in one process at once); the recording is `voice/speed.wav` |
 | `entry/libs/arm64-v8a/libyoumo_voice.so`, `entry/src/main/resources/rawfile/voice/silero_vad.ort` | voice input's library (`lib/engine-rs/voice-ohos`: sherpa-onnx's C door, Fun-ASR's runtime on llama.cpp, onnxruntime) and silero v6.3 in ORT format, built by `tools/build-voice.sh` (its work in `.voice/`), not committed; `voice/licenses/` the licences page's entries for them |
 | `entry/libs/arm64-v8a/libyoumo_ink.so` | built by `tools/build-ink.sh` with `tools/build-ort.sh`'s onnxruntime (in `.ort/`, or `YOUMO_ORT_DIR`), not committed |
 | `tools/ohos-cc.sh` | cargo's linker for `aarch64-unknown-linux-ohos`: the SDK's clang and sysroot |
@@ -75,7 +75,8 @@ Once, and again when `ort/` or the script changes: `harmony/tools/build-ort.sh` 
 (some 10 minutes, 2 GB while it runs, 100 MB after). Several worktrees share one by `YOUMO_ORT_DIR`.
 
 ```sh
-harmony/tools/build-hap.sh   # the steps below; BUILD_MODE=release for a release build
+harmony/tools/build-hap.sh   # the steps below; BUILD_MODE=release for a release build, which ends with tools/release-check.sh (no uat.py page in it)
+harmony/tools/release-check.sh <file.app>   # the same check of the signed .app
 ```
 
 Step by step, what the script runs:
@@ -161,7 +162,7 @@ names this machine's key files and holds their passwords, so it never goes into 
 ## Install and try
 
 The app imports the text pack only with the data group `group.1516753898738609155` in the signing profile. Without it, a debug build
-takes one in the HAP: `TEXT_PACK=<youmo-text-v1.youmopack> harmony/tools/build-hap.sh`; likewise `VOICE_PACK=<a voice
+takes one in the HAP: `TEXT_PACK=<a text pack> harmony/tools/build-hap.sh`; likewise `VOICE_PACK=<a voice
 pack>`, which the keyboard unpacks at the first tap of 🎤 (and, with `UAT=1`, `VOICE_CLIP=<16 kHz mono WAV>`, which it
 hears in place of the microphone).
 

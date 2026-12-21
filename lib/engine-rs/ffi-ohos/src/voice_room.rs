@@ -124,6 +124,13 @@ impl Measuring {
         work: impl FnOnce() -> R,
     ) -> Option<R> {
         let done = AtomicBool::new(false);
+        // however [work] ends: the scope would wait the rest of [most] for a watch no one calls off
+        struct Over<'a>(&'a Room, &'a AtomicBool);
+        impl Drop for Over<'_> {
+            fn drop(&mut self) {
+                self.0.change(|_| self.1.store(true, Ordering::Relaxed));
+            }
+        }
         let end = Instant::now() + most;
         std::thread::scope(|s| {
             let watched = std::thread::Builder::new().name("voice-speed-end".into()).spawn_scoped(s, || {
@@ -138,9 +145,8 @@ impl Measuring {
                 crate::voice_log(&format!("speed: no watch over it: {e}"));
                 return None;
             }
-            let made = work();
-            self.room.change(|_| done.store(true, Ordering::Relaxed));
-            Some(made)
+            let _over = Over(self.room, &done);
+            Some(work())
         })
     }
 }
@@ -295,6 +301,17 @@ pub(crate) mod tests {
         assert!(m.enter());
         let from = Instant::now();
         assert_eq!(Some(7), m.bounded(LONG, Arc::new(|| panic!("aborted")), || 7));
+        assert!(from.elapsed() < LONG / 2);
+    }
+
+    #[test]
+    fn one_that_panics_is_not_waited_for() {
+        let room = room();
+        let mut m = room.measure();
+        assert!(m.enter());
+        let from = Instant::now();
+        let work = std::panic::AssertUnwindSafe(|| m.bounded(LONG, Arc::new(|| {}), || panic!("the recognizer's")));
+        assert!(std::panic::catch_unwind(work).is_err());
         assert!(from.elapsed() < LONG / 2);
     }
 }

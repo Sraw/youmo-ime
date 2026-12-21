@@ -347,7 +347,7 @@ impl Maker {
 
     fn session(&self, kb: &str, user: &EvalUser) -> Result<Option<PinyinSession<'static>>> {
         let Some((keys, spell, kind)) = self.keyboard(kb)? else { return Ok(None) };
-        let nine_keys = false;
+        let nine_keys = crate::pinyin::nine_keys(&keys);
         let mut parts = engine::pinyin_parts(self.data, self.index, keys);
         parts.spell = spell;
         parts.use_ = self.use_;

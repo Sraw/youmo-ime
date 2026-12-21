@@ -563,7 +563,7 @@ fn the_hardware_arrows_step_through_what_is_typed_and_do_nothing_where_there_is_
 }
 
 #[test]
-fn a_nine_keys_letter_is_a_letter_there_alone_and_a_word_remembered_takes_nothing_else() {
+fn a_nine_keys_letter_is_a_letter_there_alone() {
     let mut t = Typist::nine();
     t.event(event::CHAR, letter_key('b' as u16, true));
     assert_eq!(t.session.last(), said(&Action::Letter { letter: 'b' as u16, again: true, glided: false }));

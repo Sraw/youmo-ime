@@ -4,9 +4,10 @@
 //! The table input methods (`engine/table`: 五笔, 仓颉, 二笔, 自然码): a code table read as its header says
 //! ([`TableDictionary`], with its 组词规则, [`PhraseRules`]), a typed code's candidates ranked as the table session
 //! shows them ([`TableLookup`]), keys tapped off-centre read as their neighbours ([`TableSlips`]), and the model's
-//! weights for the 重码 ([`TextWords`](crate::lattice::TextWords)). What the user learned reaches the ranking through [`UserState`].
-//! The session itself is [`TableSession`]: keys, picks, 顶字, the pinyin lookup ([`PinyinLookUp`]), habits, 联想,
-//! remembered words ([`SavedPhrases`]) and the codes words are offered under ([`table_code`]).
+//! weights for the 重码 ([`TextWords`](crate::lattice::TextWords)). What the user learned reaches the ranking through
+//! [`UserState`]. The session itself is [`TableSession`]: keys, picks, 顶字, the pinyin lookup ([`PinyinLookUp`]),
+//! habits, 联想, what is learned of characters typed one at a time, and the words an older version remembered
+//! ([`SavedPhrases`]).
 
 pub mod coded_index;
 mod coded_words;
@@ -33,7 +34,7 @@ pub use language::{TableLanguage, TablePredictor, TableUser};
 pub use look_up::{Looked, PinyinLookUp};
 pub use lookup::{NoUser, Pick, Ranking, TableLookup, UserState, Weighing};
 pub use merged::{Coded, Item, entry_item};
-pub use options::TableOptions;
+pub use options::{SHORT, TableOptions};
 pub use roots::{KeyLabels, TableRoots};
 pub use rules::{PhraseRules, code_point_count, code_points};
 pub use saved::{ByCode, SavedPhrases};

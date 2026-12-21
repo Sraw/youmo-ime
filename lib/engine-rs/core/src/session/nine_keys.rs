@@ -160,7 +160,8 @@ impl NineKeys {
         for (&s, &len) in found.iter() {
             presses.insert(u16s(syllables().spelling(s)), len);
         }
-        // an initial taken as a key that alone reads a same-looking syllable (zhuyin ㄓ for zhi and zh): the initial only
+        // an initial taken as a key that alone reads a same-looking syllable (zhuyin ㄓ for zhi and zh): the initial
+        // only
         let keyed_shown: Vec<Text> =
             initials.iter().filter(|i| keyed.key_of(i).is_some()).map(|i| keyed.shown_offered(i)).collect();
         let mut offered: Vec<Text> = order
@@ -308,11 +309,24 @@ impl NineKeys {
         Some(last.at)
     }
 
-    /// `takes`: the syllables taken and kept, for their digits, under [layout]; a pin an edit took off [pressed] is not.
+    /// `takes`: the syllables taken and kept, for their digits, under [layout]; a pin an edit took off [pressed] is
+    /// not.
     pub fn takes(&self, layout: &[u16], pressed: &PressedKeys) -> Vec<Take> {
-        self.taken
-            .iter()
-            .filter(|t| !t.letter && (t.put != t.was || pressed.pinned(t.at).is_some()))
+        // the pin that stands at each place, or that a later take there (a syllable over its initial) was made on
+        let mut standing: HashMap<usize, Option<&Text>> = HashMap::new();
+        let mut kept: Vec<&Taken> = Vec::new();
+        for t in self.taken.iter().rev().filter(|t| !t.letter) {
+            if t.put == t.was {
+                let pin = standing.entry(t.at).or_insert_with(|| pressed.pinned(t.at).and_then(|r| r.pin.as_ref()));
+                if *pin != Some(&t.spelling) {
+                    continue;
+                }
+                *pin = t.runs.first().and_then(|r| r.pin.as_ref());
+            }
+            kept.push(t);
+        }
+        kept.into_iter()
+            .rev()
             .map(|t| Take {
                 layout: layout.to_vec(),
                 digits: t.runs.iter().flat_map(|r| r.keys.iter().copied()).collect(),

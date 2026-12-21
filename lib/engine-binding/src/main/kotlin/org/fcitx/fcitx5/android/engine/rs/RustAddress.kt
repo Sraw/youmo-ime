@@ -36,24 +36,23 @@ class RustAddressLists(val emailText: String = AddressLists.serialize(AddressLis
 class RustAddressBook private constructor(val countsText: String, val addressesText: String, val addresses: List<RememberedAddress>) {
     private fun changed(op: Int, values: Packed.() -> Unit): RustAddressBook = read(op) { text(countsText).text(addressesText).values() } ?: this
 
-    /** [AddressBook.left]. */
+    /** A field [left]: its suffix counted, the address kept where [remember]; what it started with is not learned. */
     fun left(left: Left, lists: RustAddressLists, remember: Boolean): RustAddressBook =
         changed(154) { number(left.field.ordinal).text(left.text).text(lists.emailText).text(lists.urlText).flag(remember).text(left.started) }
 
-    /** [AddressBook.forget]. */
     fun forget(address: String): RustAddressBook = changed(155) { text(address) }
 
-    /** [AddressBook.forgetAddresses]. */
+    /** The suffixes' counts stay. */
     fun forgetAddresses(): RustAddressBook = changed(156) {}
 
-    /** [AddressBook.merged]. */
+    /** This device's and a backup's ([other]). */
     fun merged(other: RustAddressBook): RustAddressBook = changed(157) { text(other.countsText).text(other.addressesText) }
 
     companion object {
         private fun read(op: Int, values: Packed.() -> Unit): RustAddressBook? =
             KeyPolicyDoor.ask(op, values)?.run { RustAddressBook(text()!!, text()!!, all { number().let { n -> RememberedAddress(text()!!, n) } }) }
 
-        /** [AddressBook.parse]. */
+        /** As stored; a bad line is dropped. */
         fun parse(counts: String, addresses: String): RustAddressBook = read(153) { text(counts).text(addresses) } ?: RustAddressBook(counts, addresses, emptyList())
     }
 }
@@ -69,7 +68,7 @@ class RustAddressSuggestions(val lists: RustAddressLists, val book: RustAddressB
             ?.all { AddressSuggestion(text()!!, text()!!, number(), number(), number()) }.orEmpty()
 }
 
-/** [AddressLearning]; main thread only. What a field held is kept here until another starts: the rule asks only its first text read and its last. Nothing is learned where the library did not load. */
+/** What an address field left is learned as; main thread only. What a field held is kept here until another starts: the rule asks only its first text read and its last. Nothing is learned where the library did not load. */
 class RustAddressLearning {
     private val kept = KeyPolicyDoor.Kept(61)
 

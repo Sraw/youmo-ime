@@ -12,8 +12,8 @@ use youmo_engine::data::{ModelScorer, NO_WORD};
 use youmo_engine::lattice::{Candidate, Decoder, DecoderParts};
 use youmo_engine::learn::record::kinds;
 use youmo_engine::pinyin::{
-    GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, Segmenter, ShuangpinSegmenter, SlipCost, SyllableGraph,
-    T9Segmenter, Touch, ZhuyinKeys,
+    GROUP_SYMBOLS, GroupedShuangpinSegmenter, NineKeyLetters, PinyinSegmenter, Segmenter, ShuangpinSegmenter, SlipCost,
+    SyllableGraph, T9Segmenter, Touch, ZhuyinKeys,
 };
 use youmo_engine::session::commit_recorder::CommitRecorder;
 use youmo_engine::session::habit_order::{Ctx, HabitOrder, Readings};
@@ -58,21 +58,6 @@ fn words() -> Lexicon {
     ];
     lexicon(&words, &[])
 }
-
-const SYMBOLS: &str = "ㄅㄆㄇㄈㄉㄊㄋㄌㄍㄎㄏㄐㄑㄒㄓㄔㄕㄖㄗㄘㄙㄚㄛㄜㄝㄞㄟㄠㄡㄢㄣㄤㄥㄦㄧㄨㄩ";
-const GROUPS: [&str; 11] = [
-    "ㄅㄉㄚ",
-    "ㄍㄐㄞ",
-    "ㄓㄗㄢㄦ",
-    "ㄆㄊㄛ",
-    "ㄎㄑㄟ",
-    "ㄔㄘㄣㄧ",
-    "ㄇㄋㄜ",
-    "ㄏㄒㄠㄡ",
-    "ㄕㄙㄤㄨ",
-    "ㄈㄌㄝ",
-    "ㄖㄥㄩ",
-];
 
 struct Order {
     l: Lexicon,
@@ -267,7 +252,7 @@ fn a_candidate_reads_along_the_code_as_each_of_its_words_walked_on_it() {
     .map(|(l, board)| (l, board, GroupedShuangpinSegmenter::new(scheme("XIAOHE"), l, &[], true).with_neighbours(true)));
     let (zhuyin_26, zhuyin_9) = (t9(ZhuyinKeys::dachen()), t9(ZhuyinKeys::nine()));
     let (qwerty, digits, symbols, groups) = (letters(), nine_board(|d| d), dachen(), zhuyin_nine());
-    let every: Vec<u16> = u16s(SYMBOLS);
+    let every: Vec<u16> = u16s(&GROUP_SYMBOLS.concat());
     for _ in 0..400 {
         // syllables, some cut to their initial, now and then a stray letter
         let mut pinyin = String::new();
@@ -297,7 +282,7 @@ fn a_candidate_reads_along_the_code_as_each_of_its_words_walked_on_it() {
         let spoken: Vec<u16> = (0..2 + r.below(6)).map(|_| every[r.below(every.len())]).collect();
         let typed: Vec<u16> = spoken.iter().map(|&y| ZhuyinKeys::symbol_code(y).unwrap()).collect();
         counts.check(&order, "注音", &zhuyin_26, &typed, &r.taps(&symbols, &typed));
-        let group = |y: &u16| GROUPS.iter().position(|g| g.encode_utf16().any(|s| s == *y)).expect("a group");
+        let group = |y: &u16| GROUP_SYMBOLS.iter().position(|g| g.encode_utf16().any(|s| s == *y)).expect("a group");
         let typed: Vec<u16> = spoken.iter().map(|y| ZhuyinKeys::group_code(group(y))).collect();
         counts.check(&order, "注音", &zhuyin_9, &typed, &r.taps(&groups, &typed));
     }

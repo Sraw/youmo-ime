@@ -25,6 +25,8 @@
 #   candidates.tsv.zst, examples.tsv.zst, probe.tsv.zst  every candidate's numbers, three sentences of
 #                   each packed one, and what the engine types for its reading now (with EVAL): the
 #                   rest of a curator's batches (lexicon/tools/batches.py)
+#   idle.tsv        with APART: the lines of APART and TOGETHER that do nothing on this model, to be taken out of
+#                   them once the app build pins it (there such a line fails the compile)
 #   report.txt      the evaluation (with EVAL), of the model alone (with WORDS, as the app has it) and with each pack
 #   weights.txt     with WEIGHTS="0.4 0.8" (and EVAL): the model alone mixed at each of those weights,
 #                   evaluated as report.txt's first line, to choose the next release's weight by
@@ -46,7 +48,8 @@
 # characters. On 100 files of CC-MAIN-2026-51, 61,743 pages stayed under the older and 60,307 under this; of 110 of
 # those gone, read, none was a page of news, law or health (spam sites copy news under a bookmaker's name).
 # FineWeb-2's shards pass through it too from December 2026: mixed as they came, they had brought nearly all of the porn
-# and gambling in October's model. 87% of their pages and 79% of their characters stay.
+# and gambling in October's model. 87% of their pages and 79% of their characters stayed. Since these counts a page is
+# judged with its obscene lines too, not by what is left without them, so fewer stay.
 set -o pipefail
 WORK=${1:?usage: engine-data.sh <work dir>}
 : "${TOOL:?TOOL: the ime-dict-tool launcher}" "${DICT:?DICT: youmo-dict}"
@@ -97,7 +100,7 @@ now() { date '+%F %T'; }
 # appends to weights.txt, and the manifest hashes new.words and probe.tsv.zst
 redo_data() {
   rm -f done/data done/words done/pack done/curated done/examples done/probe done/compress done/report done/weight-* done/manifest \
-    out/new.words out/report.txt out/weights.txt probe.tsv out/probe.tsv.zst
+    out/idle.tsv out/new.words out/report.txt out/weights.txt probe.tsv out/probe.tsv.zst
 }
 if [ "$(cat tool.stamp 2> /dev/null)" != "$tool_stamp" ]; then
   # a work directory older than tool.stamp has none: nothing tells which tool made its clean and mix
@@ -175,7 +178,7 @@ mix() { "$TOOL" mix -o lm.arpa --weight "$WEIGHT" --lm src/lm_sc.arpa ${WORDS:+"
 # the base layer, and the probe sees what a user would
 # shellcheck disable=SC2086
 data() {
-  "$DICT" pinyin -o pinyin.data --lm lm.arpa $DICTS "${CORRECT[@]}" ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data.log || return 1
+  "$DICT" pinyin -o pinyin.data --lm lm.arpa $DICTS "${CORRECT[@]}" ${APART:+--idle out/idle.tsv} ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data.log || return 1
   grep -v '^wrote\|^trie' data.log
   return 0
 }
@@ -221,9 +224,8 @@ evaluate() {
     | sed 's/:0\.[0-9]*//g' >> "${REPORT:-out/report.txt}"
 }
 # the rate in score's top1 column of its `all` row: by the column's name, so a column put before it
-# moves it, not what is read. A copy of release-report.sh's cell, which MainTest runs over score's
-# output, reading to the end rather than exit, as score writes into the pipe: nothing tests this
-# copy, so change the two together
+# moves it, not what is read. A copy of release-report.sh's cell, reading to the end rather than exit,
+# as score writes into the pipe; lib/ime-eval/tools/test_release_report.py runs both
 top1() {
   awk -F'  +' '$1 == "group" { c = 0; for (i = 2; i <= NF; i++) if ($i == "top1") c = i; next }
     c && $1 == "all" && !found { split($c, words, " "); print words[1]; found = 1 }'
@@ -238,8 +240,8 @@ report() {
 weight() {
   local w=$1
   mkdir -p evals && "$TOOL" mix -o lm-$w.arpa --weight "$w" --lm src/lm_sc.arpa ${WORDS:+"$WORDS"} src/clean/*.parquet cc/clean/*.parquet &&
-    "$DICT" pinyin -o pinyin-$w.data --lm lm-$w.arpa $DICTS "${CORRECT[@]}" ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data-$w.log &&
-    DATA=pinyin-$w.data TAG=weight-$w REPORT=out/weights.txt evaluate - && rm -f lm-$w.arpa pinyin-$w.data
+    "$DICT" pinyin -o pinyin-$w.data --lm lm-$w.arpa $DICTS "${CORRECT[@]}" ${APART:+--idle idle-$w.tsv} ${WORDS:+"$WORDS"} ${LATIN:+"$LATIN"} > data-$w.log &&
+    DATA=pinyin-$w.data TAG=weight-$w REPORT=out/weights.txt evaluate - && rm -f lm-$w.arpa pinyin-$w.data idle-$w.tsv
 }
 manifest() {
   {

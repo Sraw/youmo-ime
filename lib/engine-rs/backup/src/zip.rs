@@ -227,8 +227,8 @@ impl<W: Write> Write for Counting<W> {
 
 /// `manifest` and `entries` written to `out`: names in NFC, each item's digest (and a directory item's `files`)
 /// filled in; the manifest written. What it writes [read] takes; that each item is what its kind holds is the
-/// caller's (`inspect` skips one that is not). Refused before a byte is written where a reader would refuse it, except a
-/// zip grown past [FILE_BYTES], found at the end: the caller drops what it wrote.
+/// caller's (`inspect` skips one that is not). Refused before a byte is written where a reader would refuse it, except
+/// a zip grown past [FILE_BYTES], found at the end: the caller drops what it wrote.
 pub fn write<W: Write>(out: W, mut manifest: Manifest, mut entries: Vec<Entry>) -> Result<(W, Manifest), BackupError> {
     let invalid = |what: &str| BackupError::Invalid(what.to_owned());
     if entries.len() as u64 + 1 > ENTRIES {

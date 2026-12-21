@@ -7,9 +7,12 @@ package org.fcitx.fcitx5.android.uat
 import android.graphics.Rect
 import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
+import androidx.recyclerview.widget.ConcatAdapter
+import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.host.HostEvent
@@ -22,6 +25,9 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
+import org.fcitx.fcitx5.android.ui.common.drag
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -149,6 +155,32 @@ class ToolbarPinUatTest {
         assertEquals(right, barButtons())
     }
 
+    // a copy under a sum's result, its time begun anew as the toolbar is folded by a swipe too
+    @Test
+    fun aClipUnderASumsResultOutlivesTheToolbarSwipedShut() {
+        harness = KeyboardHarness(im = KeyboardHarness.ENGLISH)
+        h.start()
+        h.copied("公园")
+        fun offered() = KeyboardHarness.all(h.inputView).any { h.shown(it) && it is TextView && it.text == "公园" }
+        h.waitFor("公园 offered") { offered() }
+        h.field.setText("12*3")
+        h.field.setSelection(4)
+        h.idle()
+        h.emit(HostEvent.Commit("=", -1))
+        assertFalse("under the result", offered())
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.relayout()
+        h.after(28_000)
+        val bar = h.box(h.bar)
+        h.drag(h.described(s(R.string.redo)), bar.left + bar.width() * 0.9f, bar.exactCenterY())
+        assertTrue("folded", has(R.string.expand_toolbar))
+        h.after(5_000)
+        h.field.setSelection(0)
+        h.idle()
+        h.relayout()
+        assertTrue("offered again: ${h.texts()}", offered())
+    }
+
     @Test
     @Uat("TB-373")
     fun aScreenReaderAlwaysHasTheMenuKey() {
@@ -191,5 +223,102 @@ class ToolbarPinUatTest {
         assertTrue(has(R.string.hide_toolbar))
         command()
         assertTrue(has(R.string.expand_toolbar))
+    }
+
+    private fun DynamicListAdapter<ToolbarConfig.Item>.indexOf(button: ToolbarButton) =
+        entries.indexOfFirst { it is ToolbarConfig.Item.Button && it.button == button }
+
+    private fun page(st: SettingsHarness): DynamicListAdapter<ToolbarConfig.Item> {
+        st.open(SettingsRoute.ToolbarButtons)
+        val rows = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first().adapter as ConcatAdapter
+        @Suppress("UNCHECKED_CAST")
+        return rows.adapters.single { it is DynamicListAdapter<*> } as DynamicListAdapter<ToolbarConfig.Item>
+    }
+
+    // an unticked one is the expanded toolbar's, wherever it was let go: shown where it is stored
+    @Test
+    @Uat("TB-42")
+    fun anUntickedButtonAtASideGoesBack() {
+        fun shownAsStored(button: ToolbarButton, change: DynamicListAdapter<ToolbarConfig.Item>.(Int) -> Unit) {
+            prefs.set(toolbarButtons, "")
+            SettingsHarness().use { st ->
+                val adapter = page(st)
+                adapter.change(adapter.indexOf(button))
+                st.idle()
+                assertEquals(RustBarRules.toolbarConfig(toolbarButtons.getValue()).items, adapter.entries)
+                val at = adapter.indexOf(button)
+                assertFalse("unticked", (adapter.entries[at] as ToolbarConfig.Item.Button).shown)
+                fun heading(place: ToolbarConfig.Place) = adapter.entries.indexOf(ToolbarConfig.Item.Section(place))
+                assertTrue("$at", at > heading(ToolbarConfig.Place.Toolbar) && at < heading(ToolbarConfig.Place.Right))
+            }
+        }
+        assertRows(
+            "unticked, dropped at the left" to {
+                shownAsStored(ToolbarButton.Theme) { drag(it, entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Left)) + 1) }
+            },
+            "unticked, dropped at the right" to {
+                shownAsStored(ToolbarButton.Theme) { drag(it, entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))) }
+            },
+            "pinned at the right, then unticked" to {
+                shownAsStored(ToolbarButton.Emoji) { updateItem(it, (entries[it] as ToolbarConfig.Item.Button).copy(shown = false)) }
+            },
+        )
+    }
+
+    // another app's keyboard, the page open behind it or beside it in a split screen
+    @Test
+    @Uat("TB-42")
+    fun aPinMadeOnTheKeyboardWithThePageOpenIsKept() {
+        fun kept(act: DynamicListAdapter<ToolbarConfig.Item>.(SettingsHarness, pin: () -> Unit) -> Unit) {
+            prefs.set(toolbarButtons, "")
+            SettingsHarness().use { st ->
+                val adapter = page(st)
+                adapter.act(st) {
+                    toolbarButtons.setValue(RustBarRules.toolbarEdited(toolbarButtons.getValue(), ToolbarButton.Clipboard, ToolbarConfig.Choice.PinLeft, 1080, 110, true)!!)
+                }
+                st.idle()
+                assertEquals(listOf(ToolbarButton.Clipboard), RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
+                assertEquals(RustBarRules.toolbarConfig(toolbarButtons.getValue()).items, adapter.entries)
+            }
+        }
+        assertRows(
+            "the page come back to" to { kept { st, pin -> st.leaveAndReturn(pin) } },
+            "another button moved" to {
+                kept { _, pin ->
+                    pin()
+                    drag(indexOf(ToolbarButton.Undo), indexOf(ToolbarButton.Redo))
+                    assertEquals(indexOf(ToolbarButton.Redo) + 1, indexOf(ToolbarButton.Undo))
+                }
+            },
+            "another moved under where the pinned one was" to {
+                kept { _, pin ->
+                    pin()
+                    drag(indexOf(ToolbarButton.Undo), indexOf(ToolbarButton.Clipboard))
+                    assertEquals(indexOf(ToolbarButton.CursorMove) + 1, indexOf(ToolbarButton.Undo))
+                }
+            },
+            "another unticked" to {
+                kept { _, pin ->
+                    pin()
+                    val undo = indexOf(ToolbarButton.Undo)
+                    updateItem(undo, (entries[undo] as ToolbarConfig.Item.Button).copy(shown = false))
+                    assertFalse((entries[indexOf(ToolbarButton.Undo)] as ToolbarConfig.Item.Button).shown)
+                }
+            },
+        )
+    }
+
+    @Test
+    @Uat("TB-42")
+    @Config(qualifiers = "w851dp-h393dp-land-440dpi")
+    fun inLandscapeTheToolbarButtonsPageScrollsToItsButtons() {
+        SettingsHarness().use { st ->
+            st.open(SettingsRoute.ToolbarButtons)
+            val list = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first()
+            val buttons = (list.adapter as ConcatAdapter).adapters.single { it is DynamicListAdapter<*> }
+            list.scrollToPosition(buttons.itemCount)
+            st.idle()
+            assertTrue((0 until list.childCount).count { list.getChildViewHolder(list.getChildAt(it)).bindingAdapter === buttons } > 2)
+        }
     }
 }

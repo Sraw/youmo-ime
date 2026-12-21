@@ -6,7 +6,7 @@ extension TypingUITests {
     func testFirstShowLoop() {
         let fields: [[String]] = [
             [], ["-fieldKeyboard", "email"], ["-submitLabel", "search"], ["-codeField", "YES"], ["-fieldTests", "YES"],
-            ["-webField", "<input type=email autofocus>"], ["-nativeFields", "YES"],
+            ["-webField", "page <input type=email autofocus>"], ["-nativeFields", "YES"],
         ]
         launch()
         for round in 0..<3 {

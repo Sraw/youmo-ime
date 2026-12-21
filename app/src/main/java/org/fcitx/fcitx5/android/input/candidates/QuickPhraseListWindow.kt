@@ -32,6 +32,7 @@ import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.launch
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.HostApi
 import org.fcitx.fcitx5.android.daemon.launchOnReady
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.rs.RustQuickList
@@ -144,11 +145,22 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
             val start = params.key ?: 0
             val size = params.loadSize
             val words = fcitx.runOnReady {
-                rows?.drop(start)?.take(size)?.mapNotNull { i -> getCandidates(i, 1).firstOrNull()?.let { i to it } }
+                rows?.drop(start)?.take(size)?.let { wordsAt(it) }
                     ?: getCandidates(start, size).mapIndexed { i, w -> start + i to w }
             }
             val next = if (rows == null) CandidatesPagingSource.nextKey(start, words.size, size, total) else (start + size).takeIf { it < rows.size }
             return LoadResult.Page(words, null, next)
+        }
+
+        // a run of rows asked at once: each call waits on the host's thread
+        private suspend fun HostApi.wordsAt(rows: List<Int>): List<Pair<Int, CandidateWord>> = buildList {
+            var from = 0
+            while (from < rows.size) {
+                var to = from + 1
+                while (to < rows.size && rows[to] == rows[to - 1] + 1) to++
+                getCandidates(rows[from], to - from).forEachIndexed { i, word -> add(rows[from] + i to word) }
+                from = to
+            }
         }
 
         override fun getRefreshKey(state: PagingState<Int, Pair<Int, CandidateWord>>) = null
@@ -224,7 +236,8 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
             folder = wanted?.takeIf { it in now }
             rows = chosenRows
             showTabs(now)
-            adapter.refresh()
+            // not read before the first answer, which would read it again
+            if (submitJob == null) submitJob = imeScope.launch { pager.flow.collectLatest { adapter.submitData(it) } } else adapter.refresh()
             if (toTop) list.scrollToPosition(0)
         }
     }
@@ -271,15 +284,24 @@ class QuickPhraseListWindow : InputWindow.ExtendedInputWindow<QuickPhraseListWin
         // each time opened on 全部
         folder = null
         rows = null
-        submitJob = imeScope.launch { pager.flow.collectLatest { adapter.submitData(it) } }
         reload()
     }
 
     override fun onDetached() {
         submitJob?.cancel()
+        submitJob = null
+        forgetFolder()
+    }
+
+    // the view replaced while the list is up: its windows are never detached
+    override fun onFinishInput() {
+        if (windowManager.isAttached(this)) forgetFolder()
+    }
+
+    // the bar's ＋添加 adds to no folder. Not in imeScope, which ends with the view
+    private fun forgetFolder() {
         reloadJob?.cancel()
-        // the bar's ＋添加 adds to no folder
-        imeScope.launch { fcitx.runOnReady { quickListShown(null) } }
+        fcitx.launchOnReady { it.quickListShown(null) }
     }
 
     override fun onCandidateUpdate(data: HostEvent.Candidates) {

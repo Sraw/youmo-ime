@@ -152,7 +152,7 @@ class RustFloatingResize(
 
     private fun ofWidth(dp: Int) = kept.told(2, dp.toLong(), 0, dp.toLong() shl Int.SIZE_BITS)
 
-    /** [FloatingKeyboard.Resize.widthDp]. */
+    /** The width with the finger [dx], [dy] px from where it went down. */
     fun widthDp(dx: Float, dy: Float): Int {
         last = kept.told(0, floats(dx, dy), 0, last)
         return last.first
@@ -169,11 +169,11 @@ class RustFloatingResize(
     }
 }
 
-/** [GripPress]; main thread only. Never armed where the library did not load. */
+/** The long press on the floating keyboard's grip, the board's `floating_drag`; main thread only. Never armed where the library did not load. */
 class RustGripPress(slop: Float, gripWidth: Float) {
     private val kept = KeyPolicyDoor.Kept(53) { number(slop).number(gripWidth) }
 
-    /** [GripPress.armed]. */
+    /** The long press counts if its time comes now. */
     var armed = false
         private set
 
@@ -181,21 +181,21 @@ class RustGripPress(slop: Float, gripWidth: Float) {
         armed = kept.told(op, at, width, 0) == 1L
     }
 
-    /** [GripPress.down]. */
+    /** True if on the grip, to time the press. */
     fun down(x: Float, y: Float, stripWidth: Float): Boolean {
         told(0, floats(x, y), floats(stripWidth, 0f))
         return armed
     }
 
-    /** [GripPress.move]. */
+    /** Past the slop it is no longer a hold. */
     fun move(x: Float, y: Float) {
         if (armed) told(1, floats(x, y))
     }
 
-    /** [GripPress.end]. */
+    /** Lifted, or a second finger down. */
     fun end() = told(2)
 
-    /** [GripPress.fire]. */
+    /** True, once, if the hold counts. */
     fun fire(): Boolean {
         armed = false
         return kept.told(3, 0, 0, 0) == 1L

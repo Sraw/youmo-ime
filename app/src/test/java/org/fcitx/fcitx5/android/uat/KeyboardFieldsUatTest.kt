@@ -99,6 +99,22 @@ class KeyboardFieldsUatTest {
         harness = null
     }
 
+    // a password switched to Chinese stays one
+    @Test
+    @Uat("PR-110")
+    fun noGlideInAPasswordInChinese() {
+        prefs.set(AppPrefs.getInstance().keyboard.keyDrawing, KeyDrawing.Glide)
+        fun offered(variation: Int): Int {
+            harness?.close()
+            val h = KeyboardHarness(im = KeyboardHarness.PINYIN).also { harness = it }.start(InputType.TYPE_CLASS_TEXT or variation)
+            h.emit(HostEvent.InputMethodChanged(KeyboardHarness.PINYIN))
+            h.glideHello()
+            return h.api.calls.count { it == "offerGlide" }
+        }
+        assertEquals("an ordinary field's is read", 1, offered(InputType.TYPE_TEXT_VARIATION_NORMAL))
+        assertEquals(harness!!.api.calls.toString(), 0, offered(InputType.TYPE_TEXT_VARIATION_PASSWORD))
+    }
+
     @Test
     @Uat("EN-19")
     fun aNoSuggestionsFieldAndSuggestionsOffStillGlide() {

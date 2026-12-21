@@ -25,13 +25,6 @@ class CodePointsPropertyTest {
         }
     }
 
-    /** No lone surrogate. */
-    private fun Random.wellFormed(maxLength: Int): String = buildString {
-        repeat(nextInt(maxLength + 1)) {
-            if (nextBoolean()) append(high).append(low) else append('a' + nextInt(26))
-        }
-    }
-
     /** Null on an unpaired surrogate. */
     private fun oracleLast(text: String, count: Int): Int? {
         var i = text.length

@@ -68,8 +68,21 @@ class RustSceneTest {
         t += read.swiped
         // one kept for another scene's key does what that one does
         val other = key(it % 8)
-        if (read.of(other)) t += read.does
+        if (read.of(other)) assertDoesAs(other, read)
         assertTrue(read.of(key))
+        // and what the kept one does not tell apart changes nothing
+        val drawnElse = other.but(
+            id = key.id, kind = key.kind, role = key.role, actions = key.actions, label = key.label, popup = key.popup, menu = key.menu, sound = key.sound, shortcut = key.shortcut,
+            letters = key.letters,
+        )
+        assertTrue(read.of(drawnElse))
+        assertDoesAs(drawnElse, read)
+    }
+
+    private fun assertDoesAs(other: KeyNode, kept: RustSceneBehavior) {
+        val read = RustSceneBehavior.read(other)
+        assertEquals(read.does, kept.does)
+        assertEquals(read.swiped, kept.swiped)
     }
 
     @Test
@@ -82,7 +95,7 @@ class RustSceneTest {
             a.but(shortcut = b.shortcut), a.but(letters = b.letters),
         )
         val read = RustSceneBehavior.read(a)
-        for (w in with) if (read.of(w)) t += read.does
+        for (w in with) if (read.of(w)) assertDoesAs(w, read)
     }
 
     private fun KeyNode.but(

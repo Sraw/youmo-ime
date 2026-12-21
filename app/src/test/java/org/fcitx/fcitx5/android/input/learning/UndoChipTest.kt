@@ -19,7 +19,6 @@ import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
-import org.fcitx.fcitx5.android.input.NoticeState
 import org.fcitx.fcitx5.android.input.UndoChipPlacement
 import org.fcitx.fcitx5.android.input.clipboard.DeletedEntries
 import org.fcitx.fcitx5.android.input.motion.Motion
@@ -141,17 +140,14 @@ class UndoChipTest {
         val chip = chip()
         val picked = mutableListOf<String>()
         fun ask() {
-            val keep = UndoChip.Undo({ picked += "昌九" }, action = R.string.voice_ask_remember_action, said = "said 昌九")
-            chip.show("要记住『昌九』吗？编码 jjvt", keep, aboveKeys = true, ms = NoticeState.STAYS)
-            idle(60_000)
+            val keep = UndoChip.Undo({ picked += "昌九" }, action = R.string.voice_ask_remember_action)
+            chip.show("要记住『昌九』吗？编码 jjvt", keep, aboveKeys = true)
+            idle(settled)
         }
         val label = placeholder(R.string.voice_ask_remember_action)
         ask()
-        assertTrue("no time of its own", chip.showing)
         val window = windows().single()
         assertEquals(listOf("要记住『昌九』吗？编码 jjvt", label), window.texts())
-        val button = window.find(label)!!
-        assertEquals("said 昌九", button.contentDescription)
         val words = window.find("要记住『昌九』吗？编码 jjvt")!!
         tap(words, words.width / 3f, words.height / 2f)
         assertEquals("a tap on the words keeps nothing", emptyList<String>(), picked)

@@ -12,6 +12,8 @@ final class KeyboardPanels {
         /// The candidates shown are still for where the cursor is; else they are dropped.
         let stays: () -> Bool
         let learning: () -> Bool
+        /// A held candidate's menu has its acts (固定首位, 屏蔽): also where they hold for now alone.
+        let acts: () -> Bool
         let hide: () -> Void
         /// A setting changed: the field started anew with it.
         let restart: () -> Void
@@ -325,6 +327,8 @@ final class KeyboardPanels {
     private func update() {
         toolbar.look = look
         offers.look = look
+        // not the panel's accessibilityViewIsModal: its 返回 and tabs are in the bar
+        keys.accessibilityElementsHidden = clipboard != nil || editing != nil || quickList != nil
         listTold()
         if clipboard != nil || editing != nil || quickList != nil {
             bar.cover(nil)
@@ -349,7 +353,9 @@ final class KeyboardPanels {
         case "trad_simp", "full_width", "punctuation":
             turn.run { [weak self] in
                 guard let self else { return }
-                self.host.reply(Typing.shared.flip(key))
+                let flipped = Typing.shared.flip(key)
+                self.host.reply(flipped)
+                if flipped != nil { ReadOnlySettings.alsoChanged() }
                 self.toolbar.setNeedsLayout()
                 if self.more != nil { self.showMore() }
             }
@@ -467,6 +473,7 @@ final class KeyboardPanels {
     private static func system(_ key: String) -> Bool? { key == "key_sound" ? nil : false }
 
     private func flipFeedback(_ key: String) {
+        guard !Shared.readOnly else { return host.say(FullAccess.feedback, nil) }
         let stored = Self.feedbackMode(key)
         Shared.settings?.set(feedbackFlipped(mode: stored, system: Self.system(key)), forKey: Self.feedbackKey(key))
         // the keys read their feedback as a field starts
@@ -501,14 +508,15 @@ final class KeyboardPanels {
     }
 
     private func clearRecent(_ span: String) {
+        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
         guard let engine = Typing.shared.engineNow(opened: host.restart) else {
             host.say(Typing.shared.problem ?? "现在还做不了：先解锁手机", nil)
             return
         }
         do {
             guard try engine.clearRecent(span: span) else {
-                // a keyboard on memory alone has no record: no 完全访问, or the app has the store
-                host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：没开「允许完全访问」，或 App 正在用词库", nil)
+                // a keyboard on memory alone has no record: the app has the store
+                host.say(Typing.shared.keeps ? "现在还做不了：先解锁手机" : "现在还做不了：App 正在用词库", nil)
                 return
             }
             host.say("已清掉", nil)
@@ -661,7 +669,7 @@ final class KeyboardPanels {
         }
         under = keys.board
         // ExpandedCandidateLayout: ⌫ first where the keyboard's is in its first row
-        let top = keys.lettersAreCodes || under == "Number"
+        let top = keys.backspaceTop
         showExpanded()
         keys.board = (top ? Self.expandedBoard + "Top" : Self.expandedBoard) + (bars == 0 ? "Plain" : "")
     }
@@ -714,7 +722,7 @@ final class KeyboardPanels {
             // another's: the engine keeps the last one's alone
             self.closeMenu()
             guard self.host.stays() else { return }
-            let lines = Typing.shared.menu(index, text, paged: paged, learning: self.host.learning())
+            let lines = Typing.shared.menu(index, text, paged: paged, learning: self.host.acts())
             let card = Typing.shared.card { try $0.card(index: Int32(index), text: text, paged: paged) }
             guard !lines.isEmpty || card != nil else { return }
             // as a held key buzzes: by 按键时振动, Android's long click by the system's touch feedback
@@ -745,7 +753,7 @@ final class KeyboardPanels {
             }
         case let .copy(copied):
             closeMenu()
-            UIPasteboard.general.string = copied
+            copy(copied)
         }
         return nil
     }
@@ -761,8 +769,17 @@ final class KeyboardPanels {
         told(done)
     }
 
+    private func copy(_ text: String) {
+        if Shared.readOnly { host.say(FullAccess.copying, nil) } else { UIPasteboard.general.string = text }
+    }
+
     private func told(_ done: HeldDone) {
-        if let copy = done.copy { UIPasteboard.general.string = copy }
+        if let text = done.copy {
+            copy(text)
+            if Shared.readOnly { return }
+        }
+        // 固定首位 and the like: in the engine's memory alone
+        if done.undo != 0 { ReadOnlySettings.alsoChanged() }
         guard !done.said.isEmpty else { return }
         let engine = Typing.shared.opens
         host.say(done.said, done.undo == 0 ? nil : { [weak self] in

@@ -81,6 +81,8 @@ final class KeyboardHarness {
 
     // what a new keyboard process starts with
     private func resetProcess() {
+        Shared.resetForTests()
+        FullAccess.resetForTests()
         Typing.resetForTests()
         UserLayouts.resetForTests()
         KeyboardSettings.resetForTests()

@@ -3912,16 +3912,8 @@ def st311(d):
 
 @case("ST-312", mutates=True, platforms="harmony", needs="harmony:鸿蒙的大小与样式页")
 def st312(d):
-    def scrolled(id):
-        # the page is longer than the screen: a row further down is only in the layout once scrolled to
-        for _ in range(8):
-            if d._node(id):
-                return
-            d.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-            time.sleep(0.6)
-
     def choose(id, name):
-        scrolled(id)
+        d._scroll_to(id)
         d._tap_node(id)
         time.sleep(0.8)
         row = _layout_text(d.hdc.layout(), name)
@@ -3935,7 +3927,7 @@ def st312(d):
     first = [t for t in _layout_texts(d.hdc.layout()) if t]
     check(first.count("跟随主题") >= 3, f"新装时大小不都是跟随主题：{first}")
     check("候选栏最多显示几个词" in first and "自动" in first, f"候选栏最多显示几个词不在或不是自动：{first}")
-    scrolled("size-key_radius_choice")
+    d._scroll_to("size-key_radius_choice")
     style = [t for t in _layout_texts(d.hdc.layout()) if t]
     style = style[style.index("按键边框"):] if "按键边框" in style else style
     check(style.count("跟随主题") == 4, f"新装时按键样式不都是跟随主题：{style}")
@@ -3946,7 +3938,7 @@ def st312(d):
     d.app_page("size-style")
     time.sleep(1)
     kept = [t for t in _layout_texts(d.hdc.layout()) if t]
-    scrolled("size-key_radius_choice")
+    d._scroll_to("size-key_radius_choice")
     kept += [t for t in _layout_texts(d.hdc.layout()) if t]
     d.app_page("size-style")
     time.sleep(1)
@@ -4044,9 +4036,14 @@ def st315(d):
 
 @case("ST-316", base="B0-五笔", platforms="harmony", needs="harmony:鸿蒙的设置页")
 def st316(d):
+    d._back_home()
+    d._set_methods(["engine-pinyin", "keyboard-us", "engine-wubi", "engine-stroke"])
     _, texts = _harmony_setting(d, "engine/Wubi/Hint")
     check(not any(t in texts for t in ("调频", "恢复码表顺序")), f"五笔一节：{texts}")
-    return "五笔一节没有调频、恢复码表顺序"
+    d._scroll_to("settings-english-keyboard")
+    titles = [t for t in _layout_texts(d.hdc.layout()) if t]
+    check("笔画" not in titles, f"有笔画一节：{titles}")
+    return "五笔一节没有调频、恢复码表顺序；没有笔画一节"
 
 
 def _harmony_await_text(d, part, what, timeout=30):
@@ -4286,11 +4283,23 @@ def st322(d):
     opened = d.hdc.layout()
     folded = [i for i in ("swipes-add-field", "swipes-up-text") if _layout_nodes(opened, i).get(i)]
     _swipes_tap(d, "swipes-card-up")
+    # 换 beside the command's choice, within the card: no further right than the card's head
+    change = _swipes_reach(d, "swipes-up-change")
+    head = _layout_nodes(d.hdc.layout(), "swipes-card-up").get("swipes-card-up")
+    right = lambda n: int(re.findall(r"-?\d+", n["bounds"])[2])
+    inside = head is not None and right(change) <= right(head)
+    edges = f"换 {change['bounds']}，上滑卡片的标题 {head and head['bounds']}"
     _swipes_tap(d, "swipes-up-text")
     _swipes_fill(d, "swipes-up-text-field", "$year年$yaer")
     _swipes_tap(d, "swipes-up-variables")
     year = time.localtime().tm_year
     said = _harmony_await_text(d, "现在打出", "勾使用变量后没写现在打出")
+    # ticked first, then changed: the preview follows the text
+    # inputText puts its text at the end of what is there: 「yaer」 taken off first, the cursor being after it
+    d.hdc.sh("; ".join(["uitest uiInput keyEvent 2055"] * 4))
+    _swipes_fill(d, "swipes-up-text-field", "month")
+    time.sleep(0.8)
+    changed = [t for t in _layout_texts(d.hdc.layout()) if t]
     switched = [i for i in ("swipes-add-field", "swipes-up-text") if _layout_nodes(d.hdc.layout(), i).get(i)]
     d._tap_node("swipes-key-cancel")
     time.sleep(0.6)
@@ -4298,18 +4307,23 @@ def st322(d):
     _swipes_tap(d, "swipes-scroll-number")
     items = lambda layout: [_layout_nodes(layout, f"swipes-item-{i}").get(f"swipes-item-{i}") for i in range(3)]
     layout = d.hdc.layout()
-    before = [t for t in _layout_texts(layout) if t]
+    # the list's own, not the status bar's clock
+    listed = lambda layout: [t for k, n in sorted(_layout_nodes(layout, "swipes-item-").items()) for t in [n.get("text", "")]]
+    before = listed(layout)
     a, _, c = items(layout)
     (x1, y1), (x2, y2) = _middle(a["bounds"]), _middle(c["bounds"])
     d.hdc.sh(f"uitest uiInput drag {x1} {y1} {x2} {y2} 600")
     time.sleep(1)
-    after = [t for t in _layout_texts(d.hdc.layout()) if t]
+    after = listed(d.hdc.layout())
     d._tap_node("swipes-scroll-cancel")
     check(folded == ["swipes-add-field"], f"打开时展开的：{folded}")
     check(switched == ["swipes-up-text"], f"点上滑后展开的：{switched}")
+    check(inside, f"命令旁的换伸出卡片：{edges}")
     check(f"现在打出：{year}年" in said, f"变量预览：{said}")
     check("不认识 $yaer，会被去掉；要打出 $ 就写 $$" in said, f"变量问题：{said}")
-    check(before != after and sorted(before) == sorted(after), f"拖动前 {before}，拖动后 {after}")
+    now = next((t for t in changed if t.startswith("现在打出")), "")
+    check(re.fullmatch(rf"现在打出：{year}年\d+", now) and not any("不认识" in t for t in changed), f"$yaer 改成 $month 后：「{now}」，{[t for t in changed if '不认识' in t]}")
+    check(len(before) == 10 and after == before[1:3] + before[:1] + before[3:], f"拖动前 {before}，拖动后 {after}")
     return f"对话框先只展开长按菜单；变量写「现在打出：{year}年」；滑动列第一项拖到第三项"
 
 
@@ -4411,11 +4425,7 @@ def st334(d):
 @case("ST-333", base="B0", mutates=True, platforms="harmony", needs="harmony:鸿蒙的剪贴板面板")
 def st333(d):
     d.app_page("clipboard")
-    for _ in range(6):
-        if d._node("clipboard-clipboard_clear_urls"):
-            break
-        d.hdc.sh("uitest uiInput swipe 600 1800 600 1000 1500")
-        time.sleep(0.6)
+    d._scroll_to("clipboard-clipboard_clear_urls")
     on = d._node("clipboard-clipboard_clear_urls")
     texts = " ".join(t for t in _layout_texts(d.hdc.layout()) if t)
     d._tap_node("clipboard-clipboard_clear_urls")
@@ -4617,11 +4627,7 @@ def st327(d):
     node, texts = _harmony_setting(d, "key-sound-source")
     volume = d._node("settings-button-sound-volume")
     d.app_page("size-style")
-    for _ in range(10):
-        if d._node("size-pet_above"):
-            break
-        d.hdc.sh("uitest uiInput swipe 600 1800 600 1000 1500")
-        time.sleep(0.6)
+    d._scroll_to("size-pet_above")
     d._tap_node("size-pet_above")
     pet = d._node("size-pet_above")
     check("跟随主题" in texts, f"按键音音色：{texts}")
@@ -4659,6 +4665,7 @@ def st335(d):
 case("ST-290", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbarPage")(lambda d: None)
 case("ST-291", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSoundAndSharedPages")(lambda d: None)
 case("ST-292", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testLookPage")(lambda d: None)
+case("ST-399", platforms="ios", needs="ios:SettingsPagesUITests 的 testSoundAndSharedPages；外观页看截图")(lambda d: None)
 case("ST-293", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testAsciiFields")(lambda d: None)
 case("ST-294", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 unit（ThemesTests）")(lambda d: None)
 case("ST-295", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSwipeKeysPage")(lambda d: None)
@@ -4815,6 +4822,53 @@ def _title(d):
     return (d._node("page-title") or {}).get("text", "")
 
 
+case("ST-398", needs="manual:要选用带宠物的主题，点宠物两次看提示条")(lambda d: None)
+case("ST-400", platforms="harmony", needs="manual:鸿蒙：看命令列表开在哪、选完对话框停在哪")(lambda d: None)
+case("ST-393", platforms="harmony", needs="manual:鸿蒙：从几个子页返回，看那一行的说明")(lambda d: None)
+case("ST-394", platforms="harmony", needs="manual:鸿蒙：要恢复一份两指上滑设成撤销的安卓备份")(lambda d: None)
+case("ST-395", platforms="harmony", needs="manual:鸿蒙：编辑框在键盘上方，看截图")(lambda d: None)
+case("ST-396", platforms="harmony", needs="manual:鸿蒙：设置页开着时到别的 App 里固定按钮")(lambda d: None)
+case("ST-397", platforms="harmony", needs="manual:鸿蒙：系统设置里把输入法改成基础模式")(lambda d: None)
+@case("ST-401", base="B0-九键", mutates=True, visual=True, platforms="harmony", needs="harmony:从键盘冷启动 App 的页")
+def st399(d):
+    def column_menu():
+        x, _, right, _ = map(int, re.findall(r"-?\d+", d._node("keyboard")["bounds"]))
+        y = d._place("1", "按住")[1]
+        at = x + (right - x) // 15
+        d.hdc.sh(f"uinput -T -d {at} {y} -i 900 -u {at} {y}")
+        time.sleep(0.6)
+        d._tap_node("column-menu-edit")
+
+    ways = [("⋯ → 主题", lambda: d.bar("theme"), "主题"), ("⋯ → 设置", lambda: d.bar("settings"), "设置"),
+            ("编辑这一列…", column_menu, "按键字符和快捷键")]
+    for what, ask, title in ways:
+        # both the app and the keyboard, which starts again in the next field
+        d.hdc.sh(f"aa force-stop {HARMONY_BUNDLE}")
+        d.testbed("types", "text")
+        time.sleep(1.5)
+        ask()
+        time.sleep(2.5)
+        check(_title(d) == title, f"{what}：冷启动后在最上面的是「{_title(d) or '首页'}」，不是「{title}」")
+        if ask is column_menu:
+            d._tap_node("swipes-add-field")
+            time.sleep(1.2)
+            layout = d.hdc.layout()
+            keyboard = int(re.findall(r"-?\d+", d._node("keyboard", layout)["bounds"])[1])
+            for id in ("page-title", "swipes-scroll-cancel", "swipes-scroll-ok"):
+                node = d._node(id, layout)
+                top, bottom = map(int, re.findall(r"-?\d+", node["bounds"])[1::2]) if node else (0, 0)
+                check(node and 60 < top and bottom < keyboard, f"键盘弹出后 {id} 在 {top}–{bottom}，键盘从 {keyboard} 起")
+            d.shot("full", "冷启动的编辑框：标题、取消、确定都在屏幕里，内容缩在键盘上方")
+            # the keyboard, then the form, closed: the page itself is left
+            for _ in range(2):
+                d.hdc.sh("uitest uiInput keyEvent Back")
+                time.sleep(0.8)
+        d.hdc.sh("uitest uiInput keyEvent Back")
+        time.sleep(1)
+        check(d._node("open-settings"), f"{what}：按返回没回到首页（标题「{_title(d)}」）")
+    return "主题、设置、编辑这一列都在最上面，返回是首页；编辑框没被顶出屏幕"
+
+
 # the system's own input method, switched to and from by ST-392
 HARMONY_SYSTEM_IME = "com.huawei.hmos.inputmethod"
 
@@ -4941,6 +4995,7 @@ def st382(d):
 
 @case("ST-383", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的大字号")
 def st383(d):
+    d.choose_option("key-drawing", "笔画筛选")
     d._home()
     d.settings_page("typing")
     normal = d._node("page-title")
@@ -4958,6 +5013,12 @@ def st383(d):
         wide = d._node("settings-wide_side")
         screen = _screen_width(d)
         d.shot("full", "大字号：外观，「宽屏时窄键盘旁边」的选项在标题下面，标题不挤")
+        d.settings_page("typing")
+        d._scroll_to("settings-stroke-lift")
+        d.shot("full", "大字号：「笔画筛选灵敏度」的选项在标题下面")
+        for row, page in (("size-style", "大小与样式"), ("hardware", "实体键盘"), ("voice", "语音输入")):
+            d.app_page(row)
+            d.shot("full", f"大字号：{page}，长选项在标题下面")
         d._back_home()
         d.open_field("text")
         time.sleep(2)
@@ -5082,7 +5143,7 @@ def st389(d):
 
 
 @case("ST-392", base="B0", mutates=True, visual=True, platforms="harmony", needs="harmony:鸿蒙的首页")
-def st390(d):
+def st392(d):
     d._home()
     d._back_home()
     d.hdc.sh(f"ime -s {HARMONY_SYSTEM_IME}")

@@ -41,6 +41,7 @@ final class MethodPicker: UIView {
             list.addArrangedSubview(hint)
         }
         let scroll = UIScrollView()
+        scroll.plainInKeyboard()
         scroll.addSubview(list)
         let cancel = UIButton(type: .system, primaryAction: UIAction { _ in picked(nil) })
         style(cancel, "取消", "pick-cancel")

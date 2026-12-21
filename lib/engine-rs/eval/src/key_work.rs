@@ -10,7 +10,7 @@ use crate::learner::{EvalUser, likeliest};
 use crate::sets::{self, Sample};
 use crate::touch::TouchSim;
 use crate::typed::{in_zhuyin, press, shuangpin};
-use crate::{Result, ensure, read};
+use crate::{Result, ensure, fail, read};
 use std::cell::RefCell;
 use std::rc::Rc;
 use youmo_engine::data::{ModelScorer, NO_WORD};
@@ -94,6 +94,9 @@ impl Bench<'_> {
                 TouchSim::parse(&format!("{board}:s0.2:clean"))?.convert(&samples)
             }
         };
+        // an average over no key is under any ceiling
+        ensure!(lines.len() == LINES, "{} lines to type, not {LINES}", lines.len());
+        ensure!(lines.iter().all(|l| !l.is_empty()), "an empty line to type");
         ensure!(typed.len() == lines.len(), "a line that could not be tapped");
         let mut kept = decoder();
         let (mut sum, mut count) = (Work::default(), 0);
@@ -190,8 +193,9 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
     let length = KEYS / 2..=KEYS;
     let pinyin = |s: &&Sample| length.contains(&s.input.len()) && s.input.bytes().all(|c| c.is_ascii_lowercase());
     let pinyin: Vec<String> = chat.iter().filter(pinyin).take(LINES).map(|s| s.input.clone()).collect();
-    let on = |lines: &[String], letters: &NineKeyLetters| -> Vec<String> {
-        lines.iter().map(|l| press(l, false, letters).unwrap_or_default()).collect()
+    let on = |lines: &[String], letters: &NineKeyLetters| -> Result<Vec<String>> {
+        let press = |l: &String| press(l, false, letters).map_or_else(|| fail(format!("{l}: no keys for it")), Ok);
+        lines.iter().map(press).collect()
     };
 
     let mut user = EvalUser::new(data, index);
@@ -236,7 +240,7 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
         (sp9, "nine", [capped(10530.0, 619.0), capped(10210.0, 641.0)]),
     ] {
         for (initials, cap) in [false, true].into_iter().zip(caps) {
-            let taken = bench.type_(&on(&xiaohe(initials), letters), &grouped(letters, false), typed, Tapped::No)?;
+            let taken = bench.type_(&on(&xiaohe(initials), letters)?, &grouped(letters, false), typed, Tapped::No)?;
             let what = if initials { "initials" } else { "whole syllables" };
             bench.held(&format!("双拼 {name} keys, {what}, {HISTORY} words typed"), taken, cap);
         }
@@ -245,7 +249,7 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
     let both = [true, false].map(|on| Keys::Plain(Box::new(PinyinSegmenter::with(&[], true, on))));
     bench.slips("full pinyin", &pinyin, "qwerty", both, None)?;
     for (letters, board) in [(NineKeyLetters::standard(), "nine"), (g14, "k14"), (g18, "k18")] {
-        bench.slips(board, &on(&pinyin, letters), board, nine(letters), None)?;
+        bench.slips(board, &on(&pinyin, letters)?, board, nine(letters), None)?;
     }
     for initials in [false, true] {
         let what = if initials { " initials" } else { "" };
@@ -258,7 +262,7 @@ pub fn command(operands: &[String], _: &Options) -> Result<i32> {
         )?;
         for (letters, board) in [(g18, "k18"), (g14, "k14"), (sp9, "nine-sp")] {
             let keys = [true, false].map(|on| grouped(letters, on));
-            bench.slips(&format!("小鹤 {board}{what}"), &on(&xiaohe(initials), letters), board, keys, typed)?;
+            bench.slips(&format!("小鹤 {board}{what}"), &on(&xiaohe(initials), letters)?, board, keys, typed)?;
         }
     }
     // with nothing typed a 小鹤 key takes little, so the slips are held by how many arcs they add

@@ -1,14 +1,15 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The fields English treats as code, on every platform: a password (shown or not), a URL, an email. There it
-//! suggests no words, corrects nothing and puts no capital at a sentence start; every other field goes by the user's
-//! settings, whatever the app asks (no suggestions, no capitals, a terminal's raw keys, a number's class).
+//! The fields English treats as code, on every platform: a password (shown or not), a URL, an email, a
+//! terminal. There it suggests no words, corrects nothing and puts no capital at a sentence start; every other field
+//! goes by the user's settings, whatever the app asks (no suggestions, no capitals, a number's class).
 
 use crate::auto_caps::CapsMode;
 
-/// fcitx's bits, the host's `Capability::NO_WORD_HINTS`: password, email, URL, a terminal and NoSpellCheck, which Android sets for
-/// a shown password alone (Password would turn the input method off) and the typist for a field its platform calls code.
+/// fcitx's bits, the host's `Capability::NO_WORD_HINTS`: password, email, URL, a terminal and NoSpellCheck, which
+/// Android sets for a shown password alone (Password would turn the input method off) and the typist for a field its
+/// platform calls code.
 pub const CODE_FIELD: i64 = 1 << 3 | 1 << 7 | 1 << 12 | 1 << 17 | 1 << 42;
 
 pub fn is_code(capabilities: i64) -> bool {
@@ -25,8 +26,9 @@ pub fn caps_mode(code: bool, asked: Option<CapsMode>) -> Option<CapsMode> {
 mod tests {
     use super::*;
 
+    // @Uat("TM-12", "EN-42")
     #[test]
-    fn only_a_password_a_url_or_an_email_is_code() {
+    fn a_password_a_url_an_email_or_a_terminal_is_code() {
         for (bit, code) in [
             (1 << 3, true),
             (1 << 7, true),

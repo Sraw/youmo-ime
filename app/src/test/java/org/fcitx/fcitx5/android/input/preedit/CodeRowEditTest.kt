@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.preedit
 
 import android.app.Activity
+import android.graphics.Paint
 import android.os.Looper
 import android.os.SystemClock
 import android.view.InputDevice
@@ -27,10 +28,13 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
 import java.util.concurrent.TimeUnit
 
 /** A tap grows the code row till the cursor is at the end again; a finger held there moves it, a magnifier over it. */
 @RunWith(RobolectricTestRunner::class)
+// the legacy text layout of API 36 puts every place inside a word at its end
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class)
 class CodeRowEditTest {
 
@@ -107,5 +111,63 @@ class CodeRowEditTest {
         assertEquals(" hao" to "", magnified)
         row.touch(MotionEvent.ACTION_UP, end + 5f)
         assertTrue(lifted)
+    }
+
+    // the host's answers to the last moves may come after the lift: grown as with a slow one, till the next key
+    @Test
+    fun movedToTheEndAndLiftedBeforeTheAnswersTheRowStaysGrown() {
+        val row = row()
+        val grown = ArrayList<Boolean>()
+        row.onEnlarged = { grown += it }
+        row.show("ni hao", 6)
+        row.touch(MotionEvent.ACTION_DOWN, 1f)
+        looper.idleFor(1, TimeUnit.SECONDS)
+        row.show("ni hao", 0)
+        val text = (row.root.findViewById<ViewGroup>(R.id.code_row_text)).getChildAt(0) as TextView
+        val end = text.layout.getPrimaryHorizontal(text.text.length) + text.totalPaddingLeft + 5f
+        val taps = ArrayList<Int>()
+        row.onTap = { taps += it }
+        row.touch(MotionEvent.ACTION_MOVE, text.layout.getPrimaryHorizontal(4) + text.totalPaddingLeft)
+        row.touch(MotionEvent.ACTION_MOVE, end)
+        row.touch(MotionEvent.ACTION_UP, end)
+        assertEquals("$taps", 2, taps.size)
+        taps.forEach { row.show("ni hao", it) }
+        assertEquals("at the end", 6, taps.last())
+        assertEquals(listOf(true), grown)
+        row.show("ni haoa", 7)
+        assertEquals(listOf(true, false), grown)
+    }
+
+    // the host drops the moves asked on the code before: waited for still, they would keep the row grown keys later
+    @Test
+    fun aKeyBeforeTheMovesAreAnsweredEndsThem() {
+        val row = row()
+        val grown = ArrayList<Boolean>()
+        row.onEnlarged = { grown += it }
+        row.show("ni hao", 6)
+        row.touch(MotionEvent.ACTION_DOWN, 1f)
+        looper.idleFor(1, TimeUnit.SECONDS)
+        val text = (row.root.findViewById<ViewGroup>(R.id.code_row_text)).getChildAt(0) as TextView
+        val end = text.layout.getPrimaryHorizontal(text.text.length) + text.totalPaddingLeft + 5f
+        val taps = ArrayList<Int>()
+        row.onTap = { taps += it }
+        row.touch(MotionEvent.ACTION_MOVE, text.layout.getPrimaryHorizontal(4) + text.totalPaddingLeft)
+        row.touch(MotionEvent.ACTION_MOVE, end)
+        row.touch(MotionEvent.ACTION_UP, end)
+        assertEquals("$taps", 2, taps.size)
+        row.show("ni haoa", 7)
+        row.show("ni haoab", 8)
+        assertEquals(listOf(true, false), grown)
+    }
+
+    @Test
+    fun theCursorIsAsHighAsTheTextItStandsIn() {
+        val span = PreeditUi.CursorSpan(context, 0)
+        for (size in listOf(16f, 40f)) {
+            val paint = Paint().apply { textSize = size }
+            span.getSize(paint, "|", 0, 1, null)
+            val metrics = paint.fontMetricsInt
+            assertEquals("$size px", metrics.ascent to metrics.bottom, span.getDrawable().bounds.let { it.top to it.bottom })
+        }
     }
 }

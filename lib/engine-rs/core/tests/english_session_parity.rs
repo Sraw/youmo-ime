@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin English session driven by scripts over the made-up `english.data` (`parity/english-session/`), held to the Rust session's byte for byte.
+//! The English session driven by scripts over the made-up `english.data`, held to the golden files
+//! (`parity/english-session/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::english::{EnglishData, session_dump};
@@ -27,26 +28,26 @@ fn check(name: &str) {
 }
 
 #[test]
-fn takes_the_rules_one_at_a_time_as_kotlin() {
+fn takes_the_rules_one_at_a_time_as_recorded() {
     check("curated.tsv");
 }
 
 #[test]
-fn types_as_kotlin() {
+fn types_as_recorded() {
     check("typing.tsv");
 }
 
 #[test]
-fn types_on_the_nine_keys_as_kotlin() {
+fn types_on_the_nine_keys_as_recorded() {
     check("nine-keys.tsv");
 }
 
 #[test]
-fn glides_as_kotlin() {
+fn glides_as_recorded() {
     check("glide.tsv");
 }
 
 #[test]
-fn learns_the_users_words_as_kotlin() {
+fn learns_the_users_words_as_recorded() {
     check("learning.tsv");
 }

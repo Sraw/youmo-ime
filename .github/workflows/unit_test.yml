@@ -136,6 +136,12 @@ jobs:
         working-directory: app/licenses
         run: python3 -m unittest test_licenses
 
+      # what the iOS release's checks refuse (the samples of a binary are compiled on a Mac alone)
+      - name: Run iOS release tool tests
+        if: success() || failure()
+        working-directory: ios/tools
+        run: python3 -m unittest test_release
+
       # uat.py's record keeping (attempts, flakes, the JVM cases' run file), no device
       - name: Run UAT tool tests
         if: success() || failure()
@@ -311,15 +317,18 @@ jobs:
       matrix:
         include:
           # verifyApp (root build.gradle.kts): the tests, lint, and the instrumented tests' sources
-          # compiled (otherwise only the weekly emulator job compiles them)
+          # compiled (otherwise only the weekly emulator job compiles them). verifyPlay: Google Play's build compiled,
+          # which a push merged with no pull request is checked for here alone; no NDK, but it makes the text pack
           - sdk: 35
             name: App JVM tests
-            run: --continue -PskipExhaustive verifyApp :app:koverLogDebug
+            run: --continue -PskipExhaustive verifyApp verifyPlay :app:koverLogDebug
+            handwriting: "true"
             task: testDebugUnitTest
             artifact: app
           - sdk: 29
             name: App JVM tests at SDK 29
             run: -PskipExhaustive verifyApp29
+            handwriting: "false"
             task: testDebugUnitTestAt29
             artifact: "29"
     # above Test.timeout (40 min): a cancelled job skips the failure steps (heap dump, annotations)
@@ -339,6 +348,7 @@ jobs:
         with:
           cmake: "true"
           downloads: restore
+          handwriting: ${{ matrix.handwriting }}
           robolectric: robolectric-${{ matrix.sdk }}
           rust: host
 

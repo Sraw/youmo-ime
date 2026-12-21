@@ -272,7 +272,8 @@ impl LearningControl {
         // as [clear_recent]: nothing deleted for a rewrite sure to fail
         log.check_open()?;
         locked(&self.acts).last = None;
-        if log.takes_rewrites() {
+        // a damaged record too, which [LearnLog::replace] writes
+        if log.read_whole() {
             log.clear_beside(all)?;
         }
         // in memory there are no backups either

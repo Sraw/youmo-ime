@@ -2,13 +2,15 @@
 # The keyboard on a simulator, end to end: boots one (headless), installs the app built by build.sh, puts the text
 # pack in Files' 我的 iPhone (where a user would have it), enables the keyboard with 完全访问 (TCC), runs the unit tests
 # (YoumoTests, YoumoKeyboardTests; with all) and the UI tests (the first imports the pack through the app's document
-# picker); then, 完全访问 taken away, the test of the keyboard's gate without it. At each step the tests stop for a
+# picker); then, 完全访问 taken away, the test of the keyboard without it. At each step the tests stop for a
 # screenshot (simctl io) and the keyboard process's footprint; a step named `*-restart-keyboard` also kills the keyboard
 # process, `*-open-pack` opens the pack in Files with the app (as 用其他应用打开 does: the system's copy in the app's
 # Documents/Inbox, which the run fails on if it is left); `*-dark`, `*-light` first switch the system's appearance (it
 # starts light). Shuts the simulator down at the end.
-#   ios/tools/sim-test.sh <text.youmopack> [unit|smoke|full|test,…]
-#     unit: YoumoTests, YoumoKeyboardTests and YoumoHarnessTests (the keyboard in the test's own process, minutes);
+#   ios/tools/sim-test.sh <text.youmopack> [unit|smoke|full|fresh|test,…]
+#     fresh: a build as the App Store has it (CONFIGURATION=Release, build.sh's RELEASE_HOOKS=off and TEXT_PACK), installed
+#     anew each time: a sentence typed without 完全访问 (the App Group read-only, as a device has it then), which writes
+#     nothing there, and with it, which learns; unit: YoumoTests, YoumoKeyboardTests and YoumoHarnessTests (the keyboard in the test's own process, minutes);
 #     smoke: SMOKE's UI tests, the harness's fakes held to the real proxy and what only a real host shows; full (all, the
 #     default): every test; both on several simulators by sim-test-par.sh (SERIAL=1: on this one); test,…: TypingUITests' (its extensions' too) by
 #     name, a unit or harness class as a class or Class/testName (TypingHarnessTests/testFilterBar, ToolbarExtrasHarnessTests/testCursorArrows;
@@ -133,6 +135,11 @@ echo "pack in Files: $FILES"
 reboot_with() {
   xcrun simctl shutdown "$UDID"
   full_access "$1"
+  # said three times at most (FullAccess.says): the last runs' do not count
+  local own
+  for own in "$DATA"/Containers/Data/PluginKitPlugin/*/Library/Preferences/"$BUNDLE.keyboard.plist"; do
+    plutil -remove full_access_said "$own" >/dev/null 2>&1 || true
+  done
   # 从其他 App 粘贴 at 允许: the simulator cannot show the question (its pasted may not: no CFUserNotification
   # entitlement) and refuses the read instead
   sqlite3 "$DATA/Library/TCC/TCC.db" "insert or replace into access (service, client, client_type, auth_value, auth_reason, auth_version, flags)
@@ -173,7 +180,7 @@ run_tests() {
   TEST_RUNNER_SHOTS_DIR="$STEPS" TEST_RUNNER_THEMES_DIR="$GROUP/test-themes" TEST_RUNNER_PACK_PATH="$pack_path" \
     TEST_RUNNER_YOUMO_GROUP="$GROUP" TEST_RUNNER_YOUMO_TEST_PACK="$PACK" TEST_RUNNER_YOUMO_HARNESS_STRICT=1 TEST_RUNNER_YOUMO_THEMES="$GROUP/test-themes" \
     TEST_RUNNER_ENGINE_FILES="$(ls "$APP/PlugIns/YoumoKeyboard.appex/engine" | tr '\n' ' ')" xcodebuild test-without-building \
-    -project "$IOS/Youmo.xcodeproj" -scheme Youmo -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
+    -project "$IOS/Youmo.xcodeproj" -scheme "${SCHEME:-Youmo}" -configuration "$CONFIGURATION" -derivedDataPath "$IOS/build/dd" -destination "id=$UDID" \
     -test-timeouts-enabled YES -default-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" \
     -maximum-test-execution-time-allowance "${TEST_TIMEOUT_S:-900}" -resultBundlePath "$OUT_DIR/tests-$RUNS.xcresult" \
     "$@" >>"$LOG" 2>&1 &
@@ -225,7 +232,21 @@ status=0
 REPORTS=$HOME/Library/Logs/DiagnosticReports
 touch "$STEPS/start"
 T=YoumoUITests/TypingUITests
-if [ "$TEST" != testNoFullAccess ]; then
+if [ "$TEST" = fresh ]; then
+  SCHEME=YoumoFresh
+  rm -f "$FILES/text.youmopack"
+  store=$GROUP/engine/learn.log
+  # 开始使用 as on a new phone
+  rm -f "$APPDATA/Library/Preferences/$BUNDLE.plist"
+  reboot_with off
+  chmod -R a-w "$GROUP"
+  run_tests -only-testing:YoumoUITests/FreshInstallUITests/testWithoutFullAccess || status=$?
+  chmod -R u+w "$GROUP"
+  if [ -e "$store" ]; then echo "learned without 完全访问: $store" | tee -a "$STEPS/over-limit"; fi
+  reboot_with on
+  run_tests -only-testing:YoumoUITests/FreshInstallUITests/testWithFullAccess || status=$?
+  if [ ! -s "$store" ]; then echo "nothing learned with 完全访问" | tee -a "$STEPS/over-limit"; fi
+elif [ "$TEST" != testNoFullAccess ]; then
   reboot_with on
   if [[ "$TEST" = all || ",$TEST," = *,unit,* || -n "${UNIT:-}" ]]; then
     run_tests -only-testing:YoumoTests -only-testing:YoumoKeyboardTests -only-testing:YoumoHarnessTests || status=$?

@@ -9,6 +9,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.CandidateCard
 import org.fcitx.fcitx5.android.engine.reading.CharCard
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
+import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
 import org.fcitx.fcitx5.android.engine.stroke.StrokeShape
 import org.fcitx.fcitx5.android.input.keyboard.PendingInputPolicy
 import org.junit.Assert.assertEquals
@@ -86,7 +87,7 @@ class HandwritingEngineUatTest {
     fun punctuationPutsTheSentenceInFirst() = with(replay()) {
         write(*ren)
         // the pad's 。 commits over the engine, what is written first as its policy says; the policy applied by hand here
-        assertEquals(PendingInputPolicy.Resolution.SelectFirstCandidate, PendingInputPolicy.resolve("zh_CN", hasPreedit = preedit.isNotEmpty()))
+        assertEquals(PendingInputPolicy.Resolution.SelectFirstCandidate, RustKeyRules.resolve("zh_CN", hasPreedit = preedit.isNotEmpty(), address = false))
         pickAt(0)
         commit("。")
         expectText("人。")

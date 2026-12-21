@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.core
 
 import org.fcitx.fcitx5.android.host.KeyStates as Bits
 
-/** fcitx's modifier bits (`keysym.h`); the values are the host's [Bits]. */
+/** fcitx's modifier bits (`keysym.h`); the values are the host's `Bits`. */
 @Suppress("EnumEntryName")
 enum class KeyState(bits: Int) {
     NoState(0),

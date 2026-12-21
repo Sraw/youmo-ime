@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.input
 
 import android.text.InputType
 import android.widget.TextView
+import kotlinx.coroutines.CompletableDeferred
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -164,6 +165,26 @@ class ToolbarCommandsHostTest {
         assertEquals("un", host.preedit)
     }
 
+    // the switch still waits in the host's queue as the command is given: 五笔 has no 拆字
+    @Test
+    @Uat("KB-391")
+    fun chaiziRightAfterASwitchIsTheNewInputMethods() {
+        start(KeyCommand.Chaizi)
+        val gate = CompletableDeferred<Unit>()
+        h.service.postFcitxJob {
+            gate.await()
+            setEnabledIme(arrayOf(InputMethodCatalog.PINYIN, InputMethodCatalog.WUBI))
+            activateIme(InputMethodCatalog.WUBI)
+        }
+        swipeQAtOnce()
+        gate.complete(Unit)
+        host.synced()
+        h.idle()
+        assertTrue(said(), s(R.string.chaizi_not_here) in said())
+        assertEquals("", host.preedit)
+        assertEquals("", h.field.text.toString())
+    }
+
     // letters are the input method's in an address's field, as everywhere: u opens the look-up there too
     @Test
     @Uat("KB-391")
@@ -232,7 +253,8 @@ class ToolbarCommandsHostTest {
         open.registerOnChangeListener(listener)
         swipeQ()
         open.unregisterOnChangeListener(listener)
-        assertEquals(true, turned.firstOrNull())
+        // anywhere in it: given up already, the keys' listener turns it off within the change, told here before or after it by chance
+        assertTrue("turned on: $turned", true in turned)
         open.setValue(false)
         h.service.postFcitxJob {
             setEnabledIme(arrayOf(InputMethodCatalog.ENGLISH))

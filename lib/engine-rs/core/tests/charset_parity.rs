@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The JVM's charsets as word lists are read (`parity/user-imports/charsets.tsv`): UTF-8, GB18030, UTF-16LE and BE decoded leniently and strictly over every one- and two-byte
-//! sequence, three- and four-byte ones of telling bytes, GB18030's four-byte codes and random ones, and a strict
-//! reader's lines up to a NUL or a malformed sequence about its buffers' ends, held to the Rust decoders.
+//! The JVM's charsets as word lists are read (`parity/user-imports/charsets.tsv`): UTF-8, GB18030, UTF-16LE and BE
+//! decoded leniently and strictly over every one- and two-byte sequence, three- and four-byte ones of telling bytes,
+//! GB18030's four-byte codes and random ones, and a strict reader's lines up to a NUL or a malformed sequence about its
+//! buffers' ends, held to the Rust decoders.
 
 use std::fmt::Write;
 use std::path::PathBuf;

@@ -90,7 +90,8 @@ impl TableRun {
                 if verified {
                     self.deleted()
                 } else {
-                    self.end()
+                    // what it took is not known: a word read off the rest may hold a character deleted
+                    self.drop_run()
                 }
             }
             _ if !s.commit.is_empty() => {
@@ -138,6 +139,11 @@ impl TableRun {
         }
         self.count = 0;
     }
+
+    fn drop_run(&mut self) {
+        self.run.clear();
+        self.count = 0;
+    }
 }
 
 pub(super) fn word_like(part: &[Text]) -> bool {
@@ -162,6 +168,153 @@ mod tests {
     fn han_is_the_script_not_the_block() {
         assert!(is_han(&u16s("〇")) && is_han(&u16s("々")) && is_han(&u16s("⺀")));
         assert!(!is_han(&u16s("〆")) && !is_han(&u16s("中文")) && !is_han(&u16s("a")));
+    }
+
+    /// What a table does as someone types, told to the run as a session tells it; the runs ended.
+    #[derive(Default)]
+    struct Typing {
+        run: TableRun,
+        ended: Vec<String>,
+    }
+
+    impl Typing {
+        fn tell(&mut self, action: Action, commit: &str, handled: bool, composing: bool) {
+            self.tell_in(action, commit, handled, composing, true);
+        }
+
+        fn tell_in(&mut self, action: Action, commit: &str, handled: bool, composing: bool, verified: bool) {
+            let s = Snapshot::new(u16s(commit), Text::new(), Vec::new(), 0, false, false, handled, false);
+            self.run.followed(&action, &s, verified, composing, None);
+            let ended = self.run.ended.take();
+            self.ended.extend(ended.map(|e| e.iter().map(|c| String::from_utf16_lossy(&c.0)).collect::<String>()));
+        }
+
+        // each by a key of its code and a pick
+        fn pick(&mut self, chars: &str) {
+            for c in chars.chars() {
+                self.tell(Action::key(b'a' as u16), "", true, true);
+                self.tell(Action::Select(0), &c.to_string(), true, false);
+            }
+        }
+
+        fn glide(&mut self, commit: &str, composing: bool) {
+            let key = Action::Key { char: b'a' as u16, glided: true, at: f32::NAN, touch: None, caps_lock: false };
+            self.tell(key, commit, true, composing);
+        }
+
+        fn backspace(&mut self, verified: bool) {
+            self.tell_in(Action::Backspace, "", false, false, verified);
+        }
+    }
+
+    #[test]
+    fn what_ends_a_run_ends_it_before_the_next_character() {
+        let key = |c: char| Action::key(c as u16);
+        type Between = fn(&mut Typing, &dyn Fn(char) -> Action);
+        let rows: [(&str, Between, &[&str]); 19] = [
+            ("nothing between", |_, _| {}, &["山水人家"]),
+            ("a mark of the table's", |t, key| t.tell(key(','), "，", true, false), &["山水", "人家"]),
+            (
+                "a mark that commits the character before it",
+                |t, key| t.tell(key(','), "天，", true, false),
+                &["山水", "人家"],
+            ),
+            ("a mark the app takes", |t, key| t.tell(key(','), "", false, false), &["山水", "人家"]),
+            (
+                "one the app takes after a character it commits",
+                |t, key| {
+                    t.tell(key('a'), "", true, true);
+                    t.tell(key(','), "天", false, false);
+                },
+                &["山水天", "人家"],
+            ),
+            ("a capital letter", |t, key| t.tell(key('A'), "", false, false), &["山水", "人家"]),
+            ("a space the app types", |t, key| t.tell(key(' '), "", false, false), &["山水", "人家"]),
+            (
+                "Enter on a code",
+                |t, key| {
+                    t.tell(key('a'), "", true, true);
+                    t.tell(Action::CommitRaw, "a", true, false);
+                },
+                &["山水", "人家"],
+            ),
+            ("a word", |t, _| t.tell(Action::Select(0), "天下", true, false), &["山水", "人家"]),
+            (
+                "a commit in place of text",
+                |t, _| {
+                    let deletes = Snapshot {
+                        delete_before: 1,
+                        ..Snapshot::new(u16s("天"), Text::new(), Vec::new(), 0, false, false, true, false)
+                    };
+                    t.run.followed(&Action::Select(0), &deletes, true, false, None);
+                    t.tell(Action::Select(0), "", true, false);
+                },
+                &["山水", "人家"],
+            ),
+            (
+                "a glided code put in by a space",
+                |t, _| {
+                    t.glide("", true);
+                    t.tell(Action::Select(0), "天", true, false);
+                },
+                &["山水", "人家"],
+            ),
+            (
+                "a code glided in part",
+                |t, key| {
+                    t.glide("", true);
+                    t.tell(key('a'), "", true, true);
+                    t.tell(Action::Select(0), "天", true, false);
+                },
+                &["山水", "人家"],
+            ),
+            ("a glided code that fills", |t, _| t.glide("天", false), &["山水", "人家"]),
+            (
+                "a glided code topped by a tapped key, whose own goes on",
+                |t, key| {
+                    t.glide("", true);
+                    t.tell(key('a'), "天", true, true);
+                    t.tell(Action::Select(0), "下", true, false);
+                },
+                &["山水", "下人家"],
+            ),
+            (
+                "a tapped code topped by a glided key: it goes on, the glided one ends",
+                |t, key| {
+                    t.tell(key('a'), "", true, true);
+                    t.glide("天", true);
+                    t.tell(Action::Select(0), "下", true, false);
+                },
+                &["山水天", "人家"],
+            ),
+            (
+                "a Backspace in the code",
+                |t, key| {
+                    t.tell(key('a'), "", true, true);
+                    t.tell(Action::Backspace, "", true, false);
+                },
+                &["山水人家"],
+            ),
+            ("a Backspace in the text", |t, _| t.backspace(true), &["山人家"]),
+            ("one that may have deleted anything: nothing known of what is left", |t, _| t.backspace(false), &["人家"]),
+            (
+                "the cursor moved",
+                |t, _| t.tell(Action::Context(super::super::Context::of(Text::new())), "", true, false),
+                &["山水", "人家"],
+            ),
+        ];
+        let wrong: Vec<String> = rows
+            .into_iter()
+            .filter_map(|(why, between, expected)| {
+                let mut t = Typing::default();
+                t.pick("山水");
+                between(&mut t, &key);
+                t.pick("人家");
+                t.tell(Action::Reset, "", true, false);
+                (t.ended != expected).then(|| format!("{why}: {:?}, not {expected:?}", t.ended))
+            })
+            .collect();
+        assert!(wrong.is_empty(), "{}", wrong.join("\n"));
     }
 
     #[test]

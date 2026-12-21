@@ -3,6 +3,7 @@
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
 import { hilog } from '@kit.PerformanceAnalysisKit';
+import { LearnedItemsParams } from '../common/InputMethods';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   ITEM_LISTS, itemDetail, itemRemoval, ItemRow, ListsRead, listStatus, opsMissed, opsOf, PINS, queued, WORD_OPS, WORDS_ASKED
@@ -11,10 +12,6 @@ import { DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-
-interface LearnedItemsParams {
-  list: string;
-}
 
 @Entry
 @ComponentV2
@@ -39,6 +36,10 @@ struct LearnedItemsPage {
     if (this.store !== undefined) {
       this.s = this.store.read();
     }
+  }
+
+  private title(): string | undefined {
+    return ITEM_LISTS.find((k: string[]) => k[0] === this.list)?.[1];
   }
 
   private put(key: string, value: preferences.ValueType): void {
@@ -80,7 +81,7 @@ struct LearnedItemsPage {
 
   build() {
     Column() {
-      PageBar({ title: ITEM_LISTS.find((k: string[]) => k[0] === this.list)?.[1] ?? '' })
+      PageBar({ title: this.title() ?? '' })
       Column() {
         Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone))
           .fontSize(13)
@@ -109,7 +110,7 @@ struct LearnedItemsPage {
             .id('items-no-group')
         }
         if (this.read.of(this.s.words).at > 0 && this.read.of(this.s.words).items(this.list).length === 0) {
-          EmptyState({ icon: $r('sys.symbol.book'), title: `还没有${ITEM_LISTS.find((k: string[]) => k[0] === this.list)?.[1] ?? '词'}`, hint: '在候选上长按可以设置' }).id('items-empty')
+          EmptyState({ icon: $r('sys.symbol.book'), title: `还没有${this.title() ?? '词'}`, hint: '在候选上长按可以设置' }).id('items-empty')
         }
         List() {
           ForEach(this.read.of(this.s.words).items(this.list), (i: ItemRow, at: number) => {

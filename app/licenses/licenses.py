@@ -16,8 +16,8 @@ APPS = {
     "ios": ("youmo-engine-ios", "aarch64-apple-ios", []),
     "ohos": ("youmo-engine-ohos", "aarch64-unknown-linux-ohos", [REPO / "harmony/ink/licenses", REPO / "harmony/voice/licenses"]),
 }
-# the rules only Android's clipboard has
-ANDROID_ONLY = {"ClearURLs-Rules"}
+# the rules the clipboards of Android and iOS have
+NOT_ON = {"ohos": {"ClearURLs-Rules"}}
 
 
 def read(path):
@@ -41,7 +41,7 @@ def data(app):
 
 def libraries(app):
     found = []
-    for path in (p for d in [HERE / "libraries", *APPS[app][2]] for p in d.glob("*.json") if p.stem not in ANDROID_ONLY):
+    for path in (p for d in [HERE / "libraries", *APPS[app][2]] for p in d.glob("*.json") if p.stem not in NOT_ON.get(app, ())):
         lib = json.loads(read(path))
         own = path.with_suffix(".txt")
         # Common Crawl has terms of use, no licence: its description says so

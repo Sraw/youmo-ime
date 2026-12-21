@@ -129,7 +129,7 @@ class RustIdleBar {
         return true
     }
 
-    /** A swipe across the empty bar ([RustBarRules.swipedAcross]) or the 工具栏 command: the menu key's tap while the bar is empty or the toolbar open. */
+    /** A swipe across the empty bar ([RustBarRules.swipedAcross]): the menu key's tap while the bar is empty or the toolbar open, else nothing. */
     fun swiped(now: Long): Display? = display(kept.tell(14, now))
 
     private companion object {

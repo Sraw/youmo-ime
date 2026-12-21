@@ -336,8 +336,8 @@ object! {
 
 object! {
     /// A step the platform adds to a restore: `src`, under [Door::token_dirs]' directory of the place's volume, put at
-    /// `rel` under the root named (`engine`, `data`, `config`, `themes`, `layouts` or an extra root's prefix); with none,
-    /// what is there taken away.
+    /// `rel` under the root named (`engine`, `data`, `config`, `themes`, `layouts` or an extra root's prefix); with
+    /// none, what is there taken away.
     #[derive(Clone, Debug)]
     pub struct BackupStep {
         pub src: Option<String>,
@@ -471,8 +471,8 @@ fn caught<T>(f: impl FnOnce() -> Done<T>) -> Done<T> {
 }
 
 /// The backup's calls over one phone's directories, each waiting for another process's (in the keyboard's process two
-/// seconds at most, then `Busy`): off the main thread, but for Android's `recover` as it starts. Nothing is kept between calls but these: any thread, or another
-/// Door, may make the next.
+/// seconds at most, then `Busy`): off the main thread, but for Android's `recover` as it starts. Nothing is kept
+/// between calls but these: any thread, or another Door, may make the next.
 pub struct Door {
     roots: b::Roots,
     launch: Option<b::Token>,

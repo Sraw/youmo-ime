@@ -23,7 +23,9 @@ import androidx.core.view.doOnAttach
 import androidx.core.view.isVisible
 import androidx.core.view.updateLayoutParams
 import androidx.core.widget.addTextChangedListener
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.ItemTouchHelper
+import androidx.recyclerview.widget.RecyclerView
 import com.google.android.material.behavior.HideViewOnScrollBehavior
 import com.google.android.material.floatingactionbutton.FloatingActionButton
 import com.google.android.material.snackbar.Snackbar
@@ -297,6 +299,12 @@ abstract class BaseDynamicListUi<T>(
         clipToPadding = false
     }
 
+    /** [view] as the list's first row, so it scrolls away: fixed above, it left a landscape page no row at all. */
+    fun setHeader(view: View) {
+        view.layoutParams = RecyclerView.LayoutParams(view.matchParent, view.wrapContent)
+        recyclerView.adapter = ConcatAdapter(HeaderAdapter(view), this)
+    }
+
     fun addTouchCallback(
         touchCallback: DynamicListTouchCallback<T> = DynamicListTouchCallback(ctx, this)
     ) {
@@ -389,6 +397,18 @@ abstract class BaseDynamicListUi<T>(
         updateFAB()
     }
 
+}
+
+private class HeaderAdapter(private val view: View) : RecyclerView.Adapter<RecyclerView.ViewHolder>() {
+    override fun getItemCount() = 1
+
+    override fun onCreateViewHolder(parent: ViewGroup, viewType: Int): RecyclerView.ViewHolder {
+        // a second holder of the one view: the first may still have it
+        (view.parent as? ViewGroup)?.removeView(view)
+        return object : RecyclerView.ViewHolder(view) {}
+    }
+
+    override fun onBindViewHolder(holder: RecyclerView.ViewHolder, position: Int) = Unit
 }
 
 /** Non-null only when [removed] were the tail of a list now [size] long (a batch add's undo): one insertion back. */

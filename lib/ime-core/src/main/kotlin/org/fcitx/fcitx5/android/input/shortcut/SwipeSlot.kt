@@ -137,9 +137,6 @@ class SwipeSlots private constructor(
     /** A later version's command is kept on one of [key]'s ways. */
     fun holdsLater(key: String): Boolean = SwipeWay.entries.any { wayName(key, it) in later }
 
-    /** 首页单字 then reorders what one filters too. */
-    val strokes: Boolean get() = table.values.any { it is SwipeSlot.Command && it.command.stroke != null }
-
     val keys: Set<String> get() = table.keys.mapTo(LinkedHashSet()) { it.substringBeforeLast('.') }
 
     /** The preset is no setting of the user's, so not kept. */
@@ -179,12 +176,12 @@ class SwipeSlots private constructor(
         keys.fold(this) { s, k ->
             val up = s.resolve(k, true)
             val down = s.resolve(k, false)
-            s.with(k, true, down).with(k, false, up)
+            s.with(k, true, down).with(k, false, up).withLater(later.filterKeys { it.substringBeforeLast('.') == k }.mapKeys { turned(it.key) })
         }
 
     /** Character keys by flipping the orientation; [functionKeys] each swapped explicitly (their presets have their own ways). */
     fun flippedAll(functionKeys: Collection<String>): SwipeSlots {
-        val fns = (functionKeys + keys.filter(::isFunction)).toSet()
+        val fns = (functionKeys + (keys + later.keys.map { it.substringBeforeLast('.') }).filter(::isFunction)).toSet()
         val now = fns.associateWith { resolve(it, true) to resolve(it, false) }
         val swapped = LinkedHashMap<String, SwipeSlot>()
         table.forEach { (name, slot) ->
@@ -192,11 +189,13 @@ class SwipeSlots private constructor(
             if (isFunction(key)) return@forEach
             swapped[turned(name)] = slot
         }
-        val turned = later.filterKeys { !isFunction(it.substringBeforeLast('.')) }.mapKeys { turned(it.key) }
-        return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied, turned)) { s, (k, ways) ->
+        return now.entries.fold(SwipeSlots(orientation.flipped, swapped, copied)) { s, (k, ways) ->
             s.with(k, true, ways.second).with(k, false, ways.first)
-        }
+        }.withLater(later.mapKeys { turned(it.key) })
     }
+
+    // a way with one has no slot set: it reads as its preset
+    private fun withLater(added: Map<String, Later>) = SwipeSlots(orientation, table - added.keys, copied, later + added)
 
     // left and right have no preset to flip with the orientation
     private fun turned(name: String) = when (SwipeWay.ofName(name)) {

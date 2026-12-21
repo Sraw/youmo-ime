@@ -563,6 +563,12 @@ class JvmTest(unittest.TestCase):
         self.assertEqual(("通过", "cargo.a_bracket"), uat.jvm_record(found, uat.cargo_results(log))["KB-26"])
         self.assertEqual({}, uat.cargo_results(log + ".none"))
 
+    def test_a_uat_comment_without_its_ids_is_told(self):
+        self.write("rs/a.rs", "// @Uat KB-450\n#[test]\nfn a() {}\n")
+        with contextlib.redirect_stderr(io.StringIO()) as err:
+            self.assertEqual({}, uat.cargo_uat_tests([os.path.join(self.tmp.name, "rs")]))
+        self.assertIn("a.rs: 1 @Uat, 0 read", err.getvalue())
+
     def test_needs_names_each_test_by_its_own_uat(self):
         found = {"WD-19": [("org.x.LexiconUatTest", "aPhrase")], "WD-35": [("org.x.LexiconUatTest", "clear")]}
         cases = {"WD-35": "jvm:LexiconUatTest.clear、LexiconUatTest.aPhrase、LexiconUatTest.gone、LexiconUatTest",
@@ -570,6 +576,31 @@ class JvmTest(unittest.TestCase):
         self.assertEqual(["WD-35: needs= names LexiconUatTest.aPhrase, whose @Uat is WD-19's",
                           "WD-35: needs= names LexiconUatTest.gone, which has no @Uat"],
                          uat.needs_problems(cases, found))
+
+    def test_what_follows_a_needs_name_after_a_comma_is_the_other_platforms(self):
+        self.assertEqual(["HostCasesUatTest.aPick", "BarTest.b"],
+                         uat.named_tests("jvm,iosunit:HostCasesUatTest.aPick，iOS harness 的 TypingTests.testTap、BarTest.b"))
+
+    def test_every_module_with_a_uat_kotlin_test_is_read(self):
+        # a module left out drops its tests' results from the record without a word
+        read = [os.path.relpath(r, uat.REPO) for r in uat.JVM_ROOTS]
+        missed = []
+        for top in ("app", "lib"):
+            for dirpath, dirs, files in os.walk(os.path.join(uat.REPO, top)):
+                dirs[:] = [d for d in dirs if d not in ("build", "target")]
+                rel = os.path.relpath(dirpath, uat.REPO)
+                if not any(rel == r or rel.startswith(r + "/") for r in read):
+                    missed += [f"{rel}/{f}" for f in files
+                               if f.endswith(".kt") and '@Uat("' in open(os.path.join(dirpath, f), encoding="utf-8").read()]
+        self.assertEqual([], missed)
+
+    def test_a_rust_test_named_without_the_cases_uat_is_told(self):
+        lines = {"TM-05": "- **JVM**：Rust `half_width_marks`、`the_toggle`、`no_such_test`\n", "TM-06": "- **JVM**：Rust `half_width_marks`\n",
+                 "TM-07": "- **JVM**：Rust `field::tests::half_width_marks`、`field::tests::no_such_test`\n"}
+        found = {"TM-05": [("cargo", "the_toggle"), ("org.x.FlagsTest", "half_width_marks")]}
+        cases = {"TM-05": "jvm:FlagsTest.half_width_marks", "TM-06": "manual:x", "TM-07": "jvm:x"}
+        self.assertEqual({"TM-05": ["half_width_marks"], "TM-07": ["half_width_marks"]},
+                         uat.untagged_rust_tests(cases, lines, found, {"half_width_marks", "the_toggle"}))
 
     def test_a_multiplatform_jvm_tests_name_is_its_method(self):
         # keyboard-scene's jvmTest names a method "name[jvm]": read as is, its case would have no result
@@ -808,11 +839,13 @@ class JvmTest(unittest.TestCase):
         out = io.StringIO()
         with mock.patch.object(uat, "UAT", os.path.join(self.tmp.name, "uat")), mock.patch.object(uat, "REPO", self.tmp.name), \
                 mock.patch.object(uat, "load_scripts", lambda *a, **k: None), \
+                mock.patch.object(uat, "all_uat_tests", lambda: {}), \
                 mock.patch.dict(uat.CASES, {"XX-01": SimpleNamespace(id="XX-01", needs="jvm:KeysTest.address",
                                                                      platforms=("android",))}, clear=True), \
                 contextlib.redirect_stdout(out):
             uat.cmd_counts(SimpleNamespace())
         self.assertIn("problem: XX-01: its **JVM** line names gone, which is no test", out.getvalue())
+        self.assertIn("problem: XX-01: needs= names KeysTest.address, which has no @Uat", out.getvalue())
 
     def test_a_jvm_line_naming_no_test_is_a_problem(self):
         self.write("app/src/test/java/KeysTest.kt", "class KeysTest {\n    fun address() {}\n"
@@ -2207,7 +2240,7 @@ class HarmonyDriverTest(unittest.TestCase):
             def layout(self):
                 rows = [_node("open-settings", "[0,100][9,200]"), _node("settings-cat-methods", "[0,300][9,400]")]
                 if self.top < 2856:
-                    rows.append(_node("settings-reset-order-engine-wubi", f"[112,{self.top}][1208,{min(self.top + 235, 2856)}]"))
+                    rows.append(_node("settings-engine/Wubi/Hint", f"[112,{self.top}][1208,{min(self.top + 235, 2856)}]"))
                 return _node("", "[0,0][1320,2856]", children=rows)
 
         # the module as well as its cases: one left loaded is not loaded again by a test that needs its cases
@@ -2216,8 +2249,8 @@ class HarmonyDriverTest(unittest.TestCase):
             app = Page()
             d = uat.HarmonyDriver("x", hdc=app)
             with mock.patch.object(d, "_back_home"):
-                sys.modules["uat_14_settings"]._harmony_setting(d, "reset-order-engine-wubi")
-            d._tap_node("settings-reset-order-engine-wubi")
+                sys.modules["uat_14_settings"]._harmony_setting(d, "engine/Wubi/Hint")
+            d._tap_node("settings-engine/Wubi/Hint")
         self.assertLess(app.clicks()[-1][1], 2856 * 0.85)
 
     def test_the_text_pack_is_imported_where_the_app_has_none(self):
@@ -2384,11 +2417,11 @@ class HarmonyDriverTest(unittest.TestCase):
 
     def test_a_settings_row_is_found_on_its_page_of_settings(self):
         pages = {k: uat.harmony_setting_page(k) for k in ("follow-dark", "engine/Abbreviations", "engine/Fuzzy/NG_GN", "words-english",
-                                                           "english-words", "engine/Wubi/AutoSelect", "reset-order-wbx", "about",
+                                                           "english-words", "engine/Wubi/AutoSelect", "engine/Wubi/Hint", "about",
                                                            "emoji-tone", "swipe_guard_typing", "fuzzy-C_CH")}
         self.assertEqual({"follow-dark": "look", "engine/Abbreviations": "typing", "engine/Fuzzy/NG_GN": "typing",
                           "words-english": "words", "english-words": "methods", "engine/Wubi/AutoSelect": "methods",
-                          "reset-order-wbx": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys",
+                          "engine/Wubi/Hint": "methods", "about": None, "emoji-tone": "clip", "swipe_guard_typing": "keys",
                           "fuzzy-C_CH": "typing"}, pages)
         with self.assertRaises(uat.Blocked):
             uat.harmony_setting_page("no-such-row")

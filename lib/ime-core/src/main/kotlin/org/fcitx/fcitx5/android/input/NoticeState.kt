@@ -14,7 +14,7 @@ object NoticeState {
         /** As a key typed would. */
         Away,
 
-        /** A steady one, a failure not yet read: hidden, its time stopped, until [uncover]. */
+        /** A steady one, a failure not yet read: hidden, its time stopped, until it goes. */
         Hide,
 
         /** Going or hidden already: left alone. */
@@ -23,7 +23,4 @@ object NoticeState {
 
     // a line said, with nothing to reach for
     const val SAID_MS = 1000L
-
-    /** Words offered to remember: no time of their own; a key, another field or the keyboard going puts them away. */
-    const val STAYS = Long.MAX_VALUE
 }

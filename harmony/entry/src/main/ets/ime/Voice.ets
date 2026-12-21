@@ -15,6 +15,7 @@ import {
 import { HOME_PAGE } from '../common/InputMethods';
 import { micGranted } from '../common/Microphone';
 import { HeldShown, VoiceHeld } from '../common/VoiceHeld';
+import { VoiceLost } from './VoiceLost';
 import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLast';
 import { SpeedDesk } from '../common/VoiceSpeed';
 import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
@@ -74,19 +75,12 @@ class VoiceInput {
   private unreadTold: number = -1;
   private held: VoiceHeld = new VoiceHeld();
   // the talk's times for the last talk's numbers (VoiceLast): its start, 0 with none on; what ended it and when, 0 not
-  // yet; the last text typed after that, 0 for none; and whether any was typed at all
+  // yet; and the last text typed after that, 0 for none
   private beganAt: number = 0;
   private stoppedAt: number = 0;
   private endedBy: TalkEnd = '停下';
   private typedAt: number = 0;
-  private typed: boolean = false;
-  // what the field shows of the talk as a preview stays in it when it goes
-  private composed: boolean = false;
-  // recognized, but its field gone by then
-  private lost: boolean = false;
-  private leaving: boolean = false;
-  // the field went before the talk ended
-  private left: boolean = false;
+  private lost: VoiceLost = new VoiceLost();
   private desk: SpeedDesk = new SpeedDesk();
 
   /** The bar's microphone (or a swipe's): a talk begins, or the one on ends. While the space is held, nothing. */
@@ -244,26 +238,23 @@ class VoiceInput {
     }
     this.stopping('停下');
     let dropped = false;
-    this.leaving = true;
-    this.left = true;
+    this.lost.leave();
     for (const t of voice.leave(Typing.voiceEngine())) {
       if (t.kind === 'dropped') {
         dropped = true;
-        this.left = false;
+        this.lost.dropped();
       } else {
         this.apply(t);
       }
     }
     Typing.voiceLeave(!dropped);
-    if (this.lost) {
-      this.lost = false;
-      this.left = false;
+    if (this.lost.refusedLeaving()) {
       Typing.tellAtNext(voiceFieldLeft());
     }
     if (!voice.talking()) {
       this.ended('');
     }
-    this.leaving = false;
+    this.lost.leaving = false;
   }
 
   /** The voice settings page asks for 测速 numbered [run], again and again while it waits; '' for none. */
@@ -387,10 +378,7 @@ class VoiceInput {
     this.beganAt = Date.now();
     this.stoppedAt = 0;
     this.typedAt = 0;
-    this.typed = false;
-    this.composed = false;
-    this.lost = false;
-    this.left = false;
+    this.lost.began();
     const note = voice.note();
     if (!settings.voiceWritingOk && settings.voiceWritingGen !== this.unreadTold) {
       this.unreadTold = settings.voiceWritingGen;
@@ -568,12 +556,8 @@ class VoiceInput {
     Typing.voiceCommit('');
     Typing.voiceEnded();
     const fieldLeft = voiceFieldLeft();
-    // a field that takes no preview keeps nothing of what only the layer showed
-    const unkept = this.left && VOICE_SHOWN.heard.length > 0 && !this.typed && !this.composed;
-    const told = this.lost || unkept ? fieldLeft : said;
-    this.lost = false;
-    this.left = false;
-    if (told.length > 0 && !this.leaving && Typing.shown.showing) {
+    const told = this.lost.ended(VOICE_SHOWN.heard) ? fieldLeft : said;
+    if (told.length > 0 && !this.lost.leaving && Typing.shown.showing) {
       Typing.tell(told);
     } else if (told === fieldLeft) {
       Typing.tellAtNext(told);
@@ -589,7 +573,7 @@ class VoiceInput {
     this.stopping('停下');
     const spoke = this.stoppedAt - this.beganAt;
     // all of it in before the stop, as a tapped talk's settles while it is said: at once
-    const toText = this.typedAt > 0 ? this.typedAt - this.stoppedAt : this.typed ? 0 : -1;
+    const toText = this.typedAt > 0 ? this.typedAt - this.stoppedAt : this.lost.typed ? 0 : -1;
     hilog.info(DOMAIN, TAG, 'voice: spoke %{public}d ms, the stop to the text %{public}d ms', spoke, toText);
     const lines = [voiceLastLine(new Date(), spoke, toText, this.endedBy, voiceCpu()), this.voice?.talked(toText) ?? ''];
     this.beganAt = 0;
@@ -601,11 +585,7 @@ class VoiceInput {
 
   // [text] of the talk's to type, and whether the field took it
   private took(text: string, taken: boolean): void {
-    if (text.length > 0 && !taken) {
-      this.lost = !this.typed && !this.composed;
-    } else if (text.length > 0) {
-      this.lost = false;
-      this.typed = true;
+    if (this.lost.took(text, taken)) {
       this.typedAt = this.stoppedAt > 0 ? Date.now() : 0;
     }
   }
@@ -619,10 +599,7 @@ class VoiceInput {
       this.held.level(VOICE_SHOWN, t.level);
     } else if (t.kind === 'compose') {
       this.took(t.text, Typing.voiceCompose(t.text, t.composing));
-      // leaving, the preview is the old field's already
-      if (!this.leaving) {
-        this.composed = Typing.voiceShows();
-      }
+      this.lost.composes(Typing.voiceShows());
     } else if (t.kind === 'commit') {
       hilog.info(DOMAIN, TAG, 'voice committed %{public}d characters', t.text.length);
       this.took(t.text, Typing.voiceCommit(t.text));
@@ -654,9 +631,13 @@ function phoneNow(): string {
   let heat = -1;
   try {
     mode = power.getPowerMode();
-    heat = thermal.getLevel();
   } catch (e) {
     hilog.warn(DOMAIN, TAG, 'power: %{public}s', JSON.stringify(e));
+  }
+  try {
+    heat = thermal.getLevel();
+  } catch (e) {
+    hilog.warn(DOMAIN, TAG, 'heat: %{public}s', JSON.stringify(e));
   }
   return phoneLine(mode, heat);
 }

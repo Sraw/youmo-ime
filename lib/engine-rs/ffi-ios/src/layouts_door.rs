@@ -462,6 +462,7 @@ struct Shown {
 #[derive(uniffi::Object)]
 pub struct ChosenLayouts {
     home: PathBuf,
+    own: PathBuf,
     inner: Mutex<Shown>,
 }
 
@@ -506,18 +507,18 @@ impl ChosenLayouts {
 
 #[uniffi::export]
 impl ChosenLayouts {
-    /// As the keyboard's process starts.
+    /// As the keyboard's process starts; its [own] directory has the marks while it may not write in [home].
     #[uniffi::constructor]
-    pub fn new(home: String) -> Arc<Self> {
-        let home = PathBuf::from(home);
+    pub fn new(home: String, own: String) -> Arc<Self> {
+        let (home, own) = (PathBuf::from(home), PathBuf::from(own));
         let inner = Shown {
-            guard: Guard::new(&home, GUARD, guard::KEYBOARD_MOST),
+            guard: Guard::new(&guard::marks(&home, &own, GUARD), GUARD, guard::KEYBOARD_MOST),
             kept: HashMap::new(),
             chosen: Chosen::default(),
             panels: Vec::new(),
             scheme: "",
         };
-        Arc::new(ChosenLayouts { home, inner: Mutex::new(inner) })
+        Arc::new(ChosenLayouts { home, own, inner: Mutex::new(inner) })
     }
 
     /// A field starts: the settings and the files as they are now. With no layout chosen no file is touched.
@@ -535,7 +536,9 @@ impl ChosenLayouts {
             ids.sort();
             ids.dedup();
             s.kept.retain(|id, _| ids.contains(id));
-            let stopped = if ids.is_empty() { Vec::new() } else { guard::stopped(&self.home, GUARD) };
+            let chosen = |id: &str| ids.iter().any(|i| i == id);
+            let stopped =
+                if ids.is_empty() { Vec::new() } else { guard::stopped_here(&self.home, &self.own, GUARD, chosen) };
             for id in &ids {
                 s.read(&self.home, id, &stopped);
             }
@@ -687,7 +690,7 @@ mod tests {
         }
         assert!(page(&stored).save(b"<keyboard".to_vec()).is_err());
 
-        let k = ChosenLayouts::new(home());
+        let k = ChosenLayouts::new(home(), format!("{}/own", home()));
         let drawn = |board: &str, im: &str| k.drawn(board.into(), im.into()).map(|d| d.key);
         k.choose(stored.clone());
         let first = drawn("Text", im::PINYIN).unwrap();
@@ -698,11 +701,11 @@ mod tests {
 
         // ended twice as it was drawn
         for _ in 0..2 {
-            let dies = ChosenLayouts::new(home());
+            let dies = ChosenLayouts::new(home(), format!("{}/own", home()));
             dies.choose(stored.clone());
             assert!(dies.begin(first.clone()));
         }
-        let k = ChosenLayouts::new(home());
+        let k = ChosenLayouts::new(home(), format!("{}/own", home()));
         k.choose(stored.clone());
         assert!(k.drawn("Text".into(), im::PINYIN.into()).is_none());
         let ended = page(&stored).ended().unwrap();

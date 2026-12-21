@@ -247,6 +247,24 @@ fn what_is_written_stays_through_an_undo() {
     });
 }
 
+#[test]
+fn a_written_character_blocked_is_back_once_the_block_is_undone() {
+    run(&Files::default(), With::default(), |w| {
+        let both = strings(&w.write(0, &["拟", "你"]).candidates);
+        assert_eq!(both.len(), 2);
+        let token = done(w.press(PINYIN, CandidateAct::Block, "拟"));
+        assert_eq!(w.again(PINYIN), ["你"]);
+        w.undo(PINYIN, token);
+        assert_eq!(w.again(PINYIN), both);
+        // unblocked on the list of blocked words, then written anew
+        done(w.press(PINYIN, CandidateAct::Block, "拟"));
+        w.reset(PINYIN);
+        let blocked = w.engines.user_words(UserWordKind::Blocked);
+        w.engines.remove_words(&blocked);
+        assert_eq!(strings(&w.write(1, &["拟", "你"]).candidates), both);
+    });
+}
+
 // what offers 固定首位 is what shows, not whether anything was ever written
 #[test]
 fn pinyins_own_candidates_offer_pinning_after_writing_handwritings_do_not() {

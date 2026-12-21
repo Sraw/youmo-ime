@@ -122,4 +122,19 @@ mod tests {
             [-0.9498666368908959, -1.1069902863993377, 0.2809776380727795]
         );
     }
+
+    #[test]
+    fn draws_as_kotlin_does() {
+        let rows = [
+            (42, [3, 25, 0], 0.9737425933886793, 981060, 0.9704900678643866),
+            (20260927, [7, 22, 0], 0.38693109376971735, 470203, 0.056230434635311854),
+            (-7 << 33, [1, 0, 0], 0.9271757063122097, 428488, 0.7855276672545238),
+        ];
+        // a seed of 32 bits, one as a date is written, one of 64 bits and less than 0
+        let drawn = rows.map(|(seed, ..)| {
+            let mut r = XorWow::new(seed);
+            (seed, [r.int(10), r.int(64), r.int(1)], r.double(), r.int(1_000_003), r.double())
+        });
+        assert_eq!(drawn, rows);
+    }
 }

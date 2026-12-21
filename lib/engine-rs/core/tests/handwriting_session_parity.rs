@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The Kotlin HandwritingSession's steps, alone and under an InkOver (`parity/handwriting-session/` over the handwriting goldens' made-up data, the recognizer's readings
-//! made up), held to the Rust session's byte for byte.
+//! The handwriting session's steps, alone and under an `InkOver`, over the handwriting goldens' made-up data, the
+//! recognizer's readings made up, held to the golden files (`parity/handwriting-session/`) byte for byte.
 
 use std::path::PathBuf;
 use youmo_engine::PinyinData;
@@ -31,11 +31,11 @@ fn check(name: &str) {
 }
 
 #[test]
-fn writes_as_kotlin_alone() {
+fn writes_as_recorded_alone() {
     check("alone");
 }
 
 #[test]
-fn writes_as_kotlin_under_ink_over() {
+fn writes_as_recorded_under_ink_over() {
     check("over");
 }

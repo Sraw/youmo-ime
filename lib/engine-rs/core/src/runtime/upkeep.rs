@@ -110,8 +110,8 @@ impl<'d> Engines<'d> {
         self
     }
 
-    /// Learning a settings restore left taken in: at the start, and once the settings restored with it are told where it
-    /// waits for them.
+    /// Learning a settings restore left taken in: at the start, and once the settings restored with it are told where
+    /// it waits for them.
     pub(super) fn take_waiting(&mut self) {
         let (files, on_error) = {
             let l = self.parts.learner.borrow();

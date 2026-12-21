@@ -1,8 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
-//! The plain input method under the wrapping sessions' parity dumps (ime-eval's `StandInSession` at the tag v0.7.3), and the
-//! questions every such dump answers (`SessionQuestions`): the wrappers are held to the Kotlin ones alone.
+//! The plain input method under the wrapping sessions' parity dumps (ime-eval's `StandInSession` at the tag v0.7.3),
+//! and the questions every such dump answers (`SessionQuestions`): the wrappers are held to the Kotlin ones alone.
 
 use crate::data::PinyinData;
 use crate::learn::{LearnRecord, records};

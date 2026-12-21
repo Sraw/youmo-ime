@@ -56,7 +56,10 @@ class VoicePermissionUatTest : VoiceTapUat() {
     }
 
     @After
-    fun unlisten() = Timber.uproot(log)
+    fun unlisten() {
+        Timber.uproot(log)
+        EngineNotices.sayer = null
+    }
 
     private val app get() = RuntimeEnvironment.getApplication()
 

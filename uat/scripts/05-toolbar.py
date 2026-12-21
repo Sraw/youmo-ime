@@ -1264,11 +1264,7 @@ def _settings_value(d, key):
     """the app's 设置 page's value of settings-<key>, and back to the field"""
     d._back_home()
     d._open_settings(key)
-    for _ in range(12):
-        if d._node(f"settings-{key}"):
-            break
-        d.hdc.sh("uitest uiInput swipe 600 2000 600 1200 2000")
-        time.sleep(0.6)
+    d._scroll_to(f"settings-{key}")
     value = "".join(_texts(d.hdc.layout(), f"settings-{key}"))
     d.back_to_field()
     return value
@@ -1371,7 +1367,41 @@ def tb302(d):
     d._tap_node("bar-sum")
     time.sleep(0.6)
     check(d.field_text() == "5", f"点「5」后框里「{d.field_text()}」")
-    return f"栏上 {shown}，点后框里「{got}」；{bare}，点后「5」"
+    d.clear()
+    d.type("12")
+    d._tap_node("side-+")
+    d.type("34")
+    d._tap_node("side-+")
+    d.type("5", after=0.8)
+    # held: the sum is looked for as the finger lifts, whatever the hold left
+    for ms in (400, 350, 420, 300):
+        d.keep("backspace", ms)
+        time.sleep(0.8)
+        left = d.field_text()
+        if re.fullmatch(r"12\+\d+(\+\d+)?", left) and left != "12+34+5":
+            break
+        d.clear()
+        d.type("12")
+        d._tap_node("side-+")
+        d.type("34")
+        d._tap_node("side-+")
+        d.type("5", after=0.8)
+    else:
+        raise Blocked(f"按住 ⌫ 停不在算式上，框里「{left}」")
+    total, held = sum(map(int, left.split("+"))), sums()
+    check(held == [str(total), f"{left}={total}"], f"按住 ⌫ 后框里「{left}」，栏上 {held}")
+    d.clear()
+    d.type("2")
+    d._tap_node("side-+")
+    d.type("3")
+    d._tap_node("side-+")
+    d.press("backspace", after=0.8)
+    tapped = sums()
+    check(tapped == ["5", "2+3=5"], f"2+3+ 点一下 ⌫ 后栏上是 {tapped}")
+    d.press("backspace", after=0.8)
+    gone = sums()
+    check(d.field_text() == "2+" and not any(gone), f"再点一下 ⌫ 后框里「{d.field_text()}」，栏上还是 {gone}")
+    return f"栏上 {shown}，点后框里「{got}」；{bare}，点后「5」；按住 ⌫ 剩「{left}」{held}；2+3+ 退一格 {tapped}，再退一格没有结果"
 
 
 def _bar_button(d, key):
@@ -1517,6 +1547,7 @@ def tb314(d):
 
 
 case("TB-128", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testChooseKeyboard")(lambda d: None)
+case("TB-380", platforms="ios", needs="iosunit:PanelsHarnessTests 的 testPanelsFitLowKeys；样子看截图")(lambda d: None)
 case("TB-129", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testToggles")(lambda d: None)
 case("TB-346", platforms="ios", needs="manual:iOS 换中英文标点后看逗号键的键面、气泡和长按")(lambda d: None)
 case("TB-345", platforms="ios", needs="manual:iOS 复制只带 HTML、RTF 的文字后粘贴；XCUITest 待加")(lambda d: None)

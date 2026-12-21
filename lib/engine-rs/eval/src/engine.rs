@@ -6,6 +6,7 @@
 use crate::args::Options;
 use crate::typed::{self, SHUANGPIN, T9_SCHEMES, ZHUYIN_SCHEMES, grouped_scheme, shuangpin, t9_letters, zhuyin_keys};
 use crate::{Result, ensure, fail};
+use std::cell::RefCell;
 use std::path::Path;
 use std::sync::LazyLock;
 use youmo_engine::data::{CodeTable, PinyinData, WordIndex};
@@ -38,9 +39,19 @@ pub fn data(path: &str) -> Result<Data> {
     Ok(Box::leak(Box::new(data)))
 }
 
-/// A thread's own index of [data]'s words.
+/// A thread's own index of [data]'s words, the same at every call: `tune` makes a run for each setting it tries.
 pub fn index(data: Data) -> &'static WordIndex<'static, 'static> {
-    Box::leak(Box::new(WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize)))
+    type Made = Vec<(Data, &'static WordIndex<'static, 'static>)>;
+    thread_local!(static MADE: RefCell<Made> = const { RefCell::new(Vec::new()) });
+    MADE.with_borrow_mut(|made| {
+        if let Some(known) = made.iter().find(|m| std::ptr::eq(m.0, data)) {
+            return known.1;
+        }
+        let index = WordIndex::new(&data.vocabulary, data.model.vocabulary_size as usize);
+        let index: &'static _ = Box::leak(Box::new(index));
+        made.push((data, index));
+        index
+    })
 }
 
 pub fn table(path: &str) -> Result<CodeTable<'static>> {

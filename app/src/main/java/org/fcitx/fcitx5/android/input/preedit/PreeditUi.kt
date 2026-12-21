@@ -40,11 +40,15 @@ open class PreeditUi(
     private val setupTextView: (TextView.() -> Unit)? = null,
 ) : Ui {
 
-    class CursorSpan(ctx: Context, @ColorInt color: Int, metrics: Paint.FontMetricsInt) :
-        DynamicDrawableSpan() {
-        private val drawable = ShapeDrawable(RectShape()).apply {
-            paint.color = color
-            setBounds(0, metrics.ascent, ctx.dp(1), metrics.bottom)
+    /** As high as the text it stands in, whose size changes ([CodeRowUi] grown). */
+    class CursorSpan(ctx: Context, @ColorInt color: Int) : DynamicDrawableSpan() {
+        private val width = ctx.dp(1)
+        private val drawable = ShapeDrawable(RectShape()).apply { paint.color = color }
+
+        override fun getSize(paint: Paint, text: CharSequence?, start: Int, end: Int, fm: Paint.FontMetricsInt?): Int {
+            val metrics = paint.fontMetricsInt
+            drawable.setBounds(0, metrics.ascent, width, metrics.bottom)
+            return super.getSize(paint, text, start, end, fm)
         }
 
         override fun getDrawable() = drawable
@@ -57,9 +61,7 @@ open class PreeditUi(
     // the theme's hint colour (candidates' comments), as Gboard greys a corrected piece; none in the app's field, whose colours are its own
     private val corrected = bar.plain.commentColor.value
 
-    private val cursorSpan by lazy {
-        CursorSpan(ctx, look.cursor.value, upView.paint.fontMetricsInt)
-    }
+    private val cursorSpan = CursorSpan(ctx, look.cursor.value)
 
     private fun createTextView() = PreeditTextView(ctx, look.underline).apply {
         setTextColor(look.color.value)

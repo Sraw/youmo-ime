@@ -24,7 +24,7 @@ for (const e of document.querySelectorAll('input,textarea,[contenteditable]')) {
     log(e.id, 'web_input', Object.assign({ inputType: ev.inputType, composing: !!ev.isComposing }, said()));
   });
   for (const t of ['compositionstart', 'compositionend', 'focus', 'blur']) e.addEventListener(t, () => log(e.id, 'web_' + t, said()));
-  e.addEventListener('keydown', ev => log(e.id, 'web_key', { key: pw ? '?' : ev.key, code: ev.keyCode }));
+  e.addEventListener('keydown', ev => log(e.id, 'web_key', pw ? { key: '?' } : { key: ev.key, code: ev.keyCode }));
 }
 document.getElementById('w_form').addEventListener('submit', ev => {
   ev.preventDefault();

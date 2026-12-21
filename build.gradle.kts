@@ -49,8 +49,13 @@ tasks.register("verifyApp29") {
     description = "The app's JVM tests at SDK 29 (Android 10, minSdk)"
     dependsOn(":app:testDebugUnitTestAt29")
 }
+tasks.register("verifyPlay") {
+    group = "verification"
+    description = "Google Play's build compiled (src/play); it makes the text pack, whose size the code holds. CI: unit_test.yml, pull_request.yml"
+    dependsOn(":app:compilePlayKotlin")
+}
 tasks.register("verify") {
     group = "verification"
-    description = "verifyCore, verifyApp and verifyApp29"
-    dependsOn("verifyCore", "verifyApp", "verifyApp29")
+    description = "verifyCore, verifyApp, verifyApp29 and verifyPlay"
+    dependsOn("verifyCore", "verifyApp", "verifyApp29", "verifyPlay")
 }

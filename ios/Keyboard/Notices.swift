@@ -9,6 +9,9 @@ final class Notices {
     private var said = false
     // a notice said to stay until another is said
     private var holding = false
+    // a change that is not kept, to be told with what is said of it; once a showing
+    private var unkept: Unkept?
+    private enum Unkept { case toSay, told }
     // Android's notice with 撤销; VoiceOver's user has it read out and then its button to reach
     private static var undoFor: TimeInterval {
         if UIAccessibility.isVoiceOverRunning { return 30 }
@@ -39,6 +42,11 @@ final class Notices {
     func say(_ text: String?, undo: (title: String, id: String, act: () -> Void)? = nil, holds: Bool = false,
              lasts: TimeInterval? = nil) {
         clear()
+        var text = text
+        if unkept == .toSay {
+            unkept = .told
+            text = text.map { "\($0)（\(FullAccess.unkept)）" } ?? FullAccess.unkept
+        }
         guard let text else { return }
         holding = holds
         bar.notice = (text, undo.map { u in
@@ -50,6 +58,15 @@ final class Notices {
         said = true
         if undo == nil { UIAccessibility.post(notification: .announcement, argument: text) } else { bar.focusUndo() }
         if !holds { leaveAfter(max(lasts ?? 0, Self.undoFor)) { [weak self] in self?.clear() } }
+    }
+
+    /// A setting was changed without 允许完全访问: said with the change's own notice, or alone where it has none.
+    func changedUnkept() {
+        guard unkept == nil else { return }
+        unkept = .toSay
+        _ = KeyClock.after(0.3) { [weak self] in
+            if self?.unkept == .toSay { self?.say(nil) }
+        }
     }
 
     private func leaveAfter(_ s: TimeInterval, _ f: @escaping () -> Void) {

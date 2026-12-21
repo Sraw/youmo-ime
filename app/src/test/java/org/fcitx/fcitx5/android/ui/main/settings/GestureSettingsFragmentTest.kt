@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.DialogInterface
 import androidx.appcompat.app.AlertDialog
+import androidx.navigation.fragment.findNavController
+import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -16,6 +18,7 @@ import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.fcitx.fcitx5.android.uat.SettingsHarness
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -67,5 +70,34 @@ class GestureSettingsFragmentTest {
         st.idle()
         assertEquals("none", RustTwoFinger.shown(stored.getValue())!!.second[1])
         assertEquals(st.s(R.string.two_finger_none), st.pref(R.string.two_finger_down).summary.toString())
+    }
+
+    @Test
+    fun theSwitchKeepsTheCommandsAndIsCopiedForBeforeTheFirstUnlockAsThePageIsLeft() {
+        val stored = AppPrefs.getInstance().internal.twoFingerGestures
+        st.open(SettingsRoute.Gestures)
+        val commands = RustTwoFinger.shown(stored.getValue())!!.second
+        st.pref(R.string.two_finger_gestures).performClick()
+        st.idle()
+        assertEquals(false to commands, RustTwoFinger.shown(stored.getValue()))
+        assertFalse(st.pref(R.string.two_finger_down).isEnabled)
+        st.page.findNavController().popBackStack()
+        st.idle()
+        val copy = PreferenceManager.getDefaultSharedPreferences(st.activity.applicationContext.createDeviceProtectedStorageContext())
+        assertEquals(stored.getValue(), copy.getString(stored.key, ""))
+        st.open(SettingsRoute.Gestures)
+        st.pref(R.string.two_finger_gestures).performClick()
+        st.idle()
+        assertEquals(true to commands, RustTwoFinger.shown(stored.getValue()))
+        assertTrue(st.pref(R.string.two_finger_down).isEnabled)
+    }
+
+    @Test
+    fun theZonesHintIsShownAgain() {
+        val seen = AppPrefs.getInstance().internal.expandedZonesHintSeen
+        prefs.set(seen, "seen")
+        st.open(SettingsRoute.Gestures)
+        st.pref(R.string.expanded_zones_hint_again).performClick()
+        assertEquals("", seen.getValue())
     }
 }

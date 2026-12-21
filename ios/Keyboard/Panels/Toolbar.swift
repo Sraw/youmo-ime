@@ -322,16 +322,10 @@ final class MorePanel: UIView {
         close.setTitleColor(look.text, for: .normal)
         close.accessibilityIdentifier = "more-close"
         close.heightAnchor.constraint(equalToConstant: 44).isActive = true
-        let all = UIStackView(arrangedSubviews: [rows, told, close])
+        let all = UIStackView(arrangedSubviews: [rows, told])
         all.axis = .vertical
         all.spacing = 12
-        all.translatesAutoresizingMaskIntoConstraints = false
-        addSubview(all)
-        NSLayoutConstraint.activate([
-            all.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 8),
-            all.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -8),
-            all.topAnchor.constraint(equalTo: topAnchor, constant: 12),
-        ])
+        lay(all, over: close, insets: UIEdgeInsets(top: 12, left: 8, bottom: 0, right: 8), spacing: 4)
     }
 
     required init?(coder: NSCoder) { fatalError("made in code") }

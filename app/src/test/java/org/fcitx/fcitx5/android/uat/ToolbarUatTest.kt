@@ -10,6 +10,7 @@ import android.widget.CheckBox
 import android.widget.EditText
 import android.widget.TextView
 import androidx.navigation.fragment.NavHostFragment
+import androidx.recyclerview.widget.ConcatAdapter
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -28,6 +29,7 @@ import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
 import org.fcitx.fcitx5.android.input.keyboard.OneHanded
 import org.fcitx.fcitx5.android.ui.common.DynamicListAdapter
+import org.fcitx.fcitx5.android.ui.common.drag
 import org.fcitx.fcitx5.android.ui.main.ClipboardEditActivity
 import org.fcitx.fcitx5.android.ui.main.MainActivity
 import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
@@ -587,8 +589,9 @@ class ToolbarUatTest {
 
     private fun page(st: SettingsHarness): DynamicListAdapter<ToolbarConfig.Item> {
         st.open(SettingsRoute.ToolbarButtons)
+        val rows = KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first().adapter as ConcatAdapter
         @Suppress("UNCHECKED_CAST")
-        return KeyboardHarness.all(st.activity.window.decorView).filterIsInstance<RecyclerView>().first().adapter as DynamicListAdapter<ToolbarConfig.Item>
+        return rows.adapters.single { it is DynamicListAdapter<*> } as DynamicListAdapter<ToolbarConfig.Item>
     }
 
     // the whole list on the screen at once, none scrolled out of reach
@@ -611,8 +614,7 @@ class ToolbarUatTest {
             check(st.s(R.string.theme))
             check(st.s(R.string.quick_phrases))
             val divider = adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))
-            val theme = adapter.indexOf(ToolbarButton.Theme)
-            for (i in theme until divider) adapter.swapItem(i, i + 1)
+            adapter.drag(adapter.indexOf(ToolbarButton.Theme), divider)
             st.idle()
         }
         assertEquals(
@@ -639,15 +641,14 @@ class ToolbarUatTest {
             val adapter = page(st)
             assertTrue(adapter.entries.any { it is ToolbarConfig.Item.Button && it.button == ToolbarButton.Voice })
             val emoji = adapter.indexOf(ToolbarButton.Emoji)
-            adapter.swapItem(emoji, emoji + 1)
+            adapter.drag(emoji, emoji + 1)
             st.idle()
             val pinned = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).pinned
             assertEquals(listOf(ToolbarButton.Voice, ToolbarButton.Hide, ToolbarButton.Emoji), pinned)
             (st.page as ToolbarButtonsFragment).reset()
             st.idle()
             for (b in listOf(ToolbarButton.Emoji, ToolbarButton.Handwriting, ToolbarButton.Hide)) {
-                var at = adapter.indexOf(b)
-                while (at > adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))) adapter.swapItem(at, --at)
+                adapter.drag(adapter.indexOf(b), adapter.entries.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right)))
                 st.idle()
             }
             val moved = RustBarRules.toolbar(toolbarButtons.getValue(), everywhere)

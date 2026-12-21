@@ -443,9 +443,10 @@ impl TempMode for QuickPhrase {
         true
     }
 
-    /// `invokeAction`: a preedit tap moves the buffer's cursor; else (or without client preedit) the mode leaves.
+    /// `invokeAction`: a tap in what is typed, in the field or the code row, moves the buffer's cursor; any other action
+    /// leaves the mode.
     fn invoke_action(&mut self, ic: &mut InputContext, e: &InvokeActionEvent, out: &mut Vec<TempEvent>) -> bool {
-        if e.cursor < 0 || e.action != InvokeAction::LeftClick || !ic.has(Capability::PREEDIT) {
+        if e.cursor < 0 || e.action != InvokeAction::LeftClick {
             self.reset(ic, out);
             return true;
         }
