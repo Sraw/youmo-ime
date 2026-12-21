@@ -12,7 +12,7 @@ spells them (`sameCodes` is `same_codes`), and a class that is no type there is 
 | `LearningFacade` | `Learner` (`runtime/learner.rs`), its acts in `learning_ops.rs` |
 | `UserLexicon`, `UserAdditions` | `Lexicon`, `Additions` (`runtime/lexicon.rs`) |
 | `LexiconFacade`, `EnglishLexicon` | `runtime/queries.rs` |
-| `FieldContext`, `WarmUp` | `runtime/engines.rs` |
+| `FieldContext` | `runtime/engines.rs` |
 | `InBackground` | `runtime/background.rs` |
 | `VoiceEditsGlue`, `VoiceRerank` | `runtime/voice.rs`, `voice/rerank.rs` |
 | `KeyedSegmenter` | `Keyed` (`pinyin/keyed.rs`) |
@@ -69,7 +69,7 @@ its learning still its own), and handwriting and the tables keep the text before
 | `platform` | The ports by which the core reaches the platform, so that nothing in it opens a `java.io.File`, starts a thread or reads the system clock itself: `Blobs` (the data files' bytes by path), `UserFiles` (a directory of the user's: its files and directories, size, delete, rename) and `LogFile` (one file in it: read, map, append, create, truncate, rename; `exists` is a file there, `taken` anything at the path, a directory too), `Clock` (`LearnClock`'s wall time and UTC offset, and uptime for the tables' timings), and an `Executor` for every thread. The bindings hand in the platform's. ime-core keeps the same ports for its own files (`engine/platform`, `JvmFiles`, `replaceFile(File)`), its tests' in `MemoryFiles` |
 | `user.imports` | Words as text (`WordText`: a text's readings, a dictionary line) and libime's `.dict` read without libime (`LibimeFiles.pinyinDictionary`: its `DATrie`, zstd), for importing |
 | (`engine` itself) | `InputMethodCatalog` (the input methods by name, the tables, `LISTED`, the keys each reads, which glide; the data files' names) |
-| `runtime` | `Engines` (the keyboards over the sessions, made on first use; `invalidate()` has them all made anew; a setting, the sessions alone, the decoders' look-ahead kept while the user model's counts are as they were when it was made, `UserModel.countsVersion`), its parts: `SessionFactory` (each input method's session as the settings have it; one `ChineseLanguage` per user model and one list of coarse words per set of words added by hand, shared by the sessions made between two invalidates), `FieldContext` (the field's context and warm-ups: each a `WarmUp`, named steps in order handed to `warmUps` as one task, so the platform decides the thread), `LearningFacade` (the one holder of `learn.log`, opened at first use: backups, stashes, the user's acts, imports, U-93), `LexiconFacade` (the words as the settings show them), `UserWord`, `EngineAssets`, `EngineSettings` (+ `ModelLevel`), `TableRegistry`, `InBackground` (work handed to `warmUps`, waited on by who needs it), `UserLexicon` (the user model and the lists; its parts `UserAdditions`, the words added from the user's dictionaries, and `WordImport`, another input method's list read in), `EnglishLexicon` (the English page's words, read from `learn.log`), `Keyboard` (the addon's event numbers) |
+| `runtime` | `Engines` (the keyboards over the sessions, made on first use; `invalidate()` has them all made anew; a setting, the sessions alone, the decoders' look-ahead kept while the user model's counts are as they were when it was made, `UserModel.countsVersion`), its parts: `SessionFactory` (each input method's session as the settings have it; one `ChineseLanguage` per user model and one list of coarse words per set of words added by hand, shared by the sessions made between two invalidates), `FieldContext` (the field's context and warm-ups: made a piece at a time between keys, `Engines::warm_up`, so the platform decides when), `LearningFacade` (the one holder of `learn.log`, opened at first use: backups, stashes, the user's acts, imports, U-93), `LexiconFacade` (the words as the settings show them), `UserWord`, `EngineAssets`, `EngineSettings` (+ `ModelLevel`), `TableRegistry`, `InBackground` (work handed to `warmUps`, waited on by who needs it), `UserLexicon` (the user model and the lists; its parts `UserAdditions`, the words added from the user's dictionaries, and `WordImport`, another input method's list read in), `EnglishLexicon` (the English page's words, read from `learn.log`), `Keyboard` (the addon's event numbers) |
 
 ## What voice input gets from the engine
 
@@ -769,7 +769,7 @@ short pieces a line, not every piece of it.
   (`LatinWords.forEachAtKeys`, a trie over the words' keys per keyboard; a fixed letter, `'A'..'Z'`,
   only that letter), every letter of the key a match at 0, no penalty beyond the full keyboard's.
   The preedit and Enter (`PinyinSession.shown`) give such an edge its letter in lower case.
-  The tries are built in the field's warm-up (`WarmUp.LATIN_KEYS`: the nine keys' as a nine-key
+  The tries are built in the field's warm-up (the nine keys' as a nine-key
   field starts, 14, 18 and own groups' with full pinyin's, 双拼's 18, 14 and nine keys' with 双拼's,
   since which one is typed shows only at a key);
   a few ms each on a desktop core. A keyboard with letters on several keys holds every word by its
@@ -1262,7 +1262,7 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
   `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
   more, or a part's leading `*`, walk the order comparing each and stop at the first hits; the session looks through 3000 characters at most
   (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
-  warm-up thread when 笔画 comes up (`EngineAssets.warmUpStrokes`; their lazies synchronized); the ranks and buckets
+  warm-up thread when 笔画 comes up (`EngineAssets.warmUp`); the ranks and buckets
   are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
   `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
   (`wantStrokes`). At most `MAX_FOUND` (300).

@@ -28,7 +28,7 @@ user, and every setting, is in [`docs/`](../docs/README.md).
   best sentences, and what the user typed. All on the phone; the app has no network permission.
 - One APK; the dictionaries and models are two resource packs the user imports: the text pack, and
   the optional voice pack (offline voice input: X-ASR on sherpa-onnx, or the enhanced one, Fun-ASR-Nano) ([data-and-build.md](data-and-build.md#resource-packs)).
-  Android's is released for arm64-v8a. `ios/` and `harmony/` have their own README.
+  Android's is released for arm64-v8a. iOS (`ios/`) is in rust-engine.md and testing.md, HarmonyOS in `harmony/README.md`.
 - Data (language model, new words, English, sentence models) is built outside the app and pinned
   by SHA-256 to this repository's GitHub releases; the build fetches and compiles it.
 

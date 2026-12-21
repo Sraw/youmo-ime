@@ -888,7 +888,8 @@ is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind:
 keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ up right, ˋ down right, ˇ down
 then up; straight down or leftward none) where the input method has tones (`FilterKind::in_im`), sent as the bar's
 tone key; the trail is drawn in the keys' text colour then and the candidate bar shows a small 调 (`CandidateUi.toneMark`,
-iOS's `CandidateBar.toneMark`, HarmonyOS's `CANDIDATES.tones`). The list only scrolls, taps and long-presses. With no candidate left the
+iOS's `CandidateBar.toneMark`, HarmonyOS's `CANDIDATES.tones`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
+above); elsewhere the list scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
 

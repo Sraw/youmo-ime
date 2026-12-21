@@ -82,7 +82,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   `popupChoices()` (`focused`, `cell`, `size`) and a menu's icons `shownIcons()`. The tests that
   compared the scene with the key views keep the scene's side since S8a deleted the views
   (`*SceneGesturesTest`, `SceneTouchTest`, `SceneSpeechTest`).
-- New logic gets a test in the same change, in ime-core where the logic is.
+- New logic gets a test in the same change, beside the logic: a Rust crate's, ime-core's.
 - Prefer fakes over mockk. `FakeEditor` (ime-core `testFixtures`) stands in for an
   `InputConnection` and is held to the real `BaseInputConnection` by a contract test. Its app-side
   actions (`appSetsText`, `appReplace`, `appDropSpan`, `appSelect`: an app's own edits, a `TextWatcher`'s,
@@ -92,7 +92,7 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   after the app finished the text) are the fake's alone: a closed connection's dropped calls are the
   framework's wrapper, not `BaseInputConnection`'s, and were measured on devices (061-code-in-field M2, M3).
   The golden `lib/engine-rs/parity/editing/session.tsv` drives Rust's own (`youmo-board`'s `fake`) at random against the code in the field.
-  `FakeHostApi` (app test sources) cannot be held to the real engine (JNI), so keep it dumb:
+  `FakeHostApi` (app test sources) cannot be held to the real host (`KotlinHost` needs the engine's data), so keep it dumb:
   store config, record calls, simulate no input.
 - The engine's user files: `MemoryFiles` (ime-core testFixtures), a `UserFiles` in memory that
   behaves as a disk does (a write needs its directory, a rename replaces, an appender on a file

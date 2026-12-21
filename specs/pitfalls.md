@@ -107,7 +107,7 @@ text there alike, cursor and all, has it taken away with the code (the property 
 A read back alike does not prove the span is still there: an app that ends the composing text as the
 field changes (a search box's `clearComposingText()`, posted) and whose report has not come by the
 next key makes the next `setComposingText` an insert at the cursor, a copy of the code beside the letters
-it left. Before a write whose last report is not in, `FieldCode.mayWrite` asks the editor's region at once
+it left. Before a write whose last report is not in, the session (`session.rs`) asks the editor's region at once
 (`InputEditor.composingRegion`, Android 13's `takeSnapshot`; never called below 33, where it does not
 exist) and floats the code when it is gone. That covers a write the editor has not reported yet only:
 an `EditText` sends no `onUpdateSelection` at all when the app's `clearComposingText()` removes the span
@@ -122,7 +122,7 @@ second reads as the span gone: the code is taken away, proven ours, and floats t
 before the last write's report, though nothing was wrong. Nothing is lost, but such a field falls back to the
 strip on a fast typist; there is no way to tell it from an app that did end the span.
 An app's own change whose report comes while a write of ours is still unreported matches no write the
-session predicted, so it takes `FieldCode.reconcile`'s unpredicted path (the code released as text, the
+session predicted, so it takes `EditingSession`'s unpredicted path (the code released as text, the
 engine told `CursorUpdate.FocusOutIn`) rather than being judged as a late report of our write: a code
 being typed can be left in the field as text. Not verified on real Chrome.
 The reads are synchronous, and a WebView answers them only when its renderer is free. Measured on the
@@ -259,7 +259,7 @@ IME's cursor prediction moved on; the editor's own paste of it worked (it reads 
 itself). Several one-way calls sent at once hold their buffers together until the editor's binder
 thread has taken each (milliseconds; not until its main thread has handled it): 14 pieces of 32 K
 sent back to back lost 3 in the middle, `commitText` returning false for those.
-`EditingSession.commitText` sends a text of more than `CommitPieces.MAX` units in pieces a short
+`EditingSession.commitText` sends a text of more than `pieces.rs`'s `MAX` units in pieces a short
 pause apart, sends a refused one again after a pause, and stops (predicting nothing more) when the
 pauses are spent. Waiting on a read instead blocks the main thread as long as the editor lays the
 text out, up to 2 s a read.
@@ -316,7 +316,7 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
   commit a conversion and to sweep, so the wait deadlocks. Commit a source in a short locked block,
   leave it, then compile; gzip and deflate run outside the lock into a `.tmp`.
 - A dictionary's source files (`.txt`, `.txt.gz`, on or off) are made, renamed and deleted under the
-  sources lock, a restore's copy of them too (`UserDataManager.layOver`); `merged.ymd`, the
+  sources lock, a restore's copy of them too (`UserDataManager.import`); `merged.ymd`, the
   `.merged.*` records, the compile's work files and the `.tmp`s written before a commit are not (the
   bullet above: a wait on the compile there deadlocks). A conversion that lists an older build's text
   as a copy made it, not yet written to, finds its length and time unchanged at the commit, commits it
@@ -332,7 +332,7 @@ foreground app. What the keyboard says goes in its notice instead, `FcitxInputMe
 - The clipboard's `pinned` column holds 收藏 (the property is `favorite`). Renaming the column or bumping
   `clbdb`'s version makes 0.6.2 and before, restoring a newer backup, drop the whole clipboard: they
   fall back destructively on a downgrade.
-- Room's `PagingSource` (room-paging 2.8.4, `LimitOffsetPagingSource`) lets by a change that Room reports while its
+- Room's `PagingSource` (room-paging 2.8, `LimitOffsetPagingSource`) lets by a change that Room reports while its
   first load runs: a load that read before the commit stays valid, and the clipboard panel listed a deleted entry (or
   missed an undone one) till the next change. `ClipboardManager` invalidates every page it handed out after each of its
   writes: a new write there goes through `written` (`ClipboardPagesTest`). A purge alone does not, as it takes only

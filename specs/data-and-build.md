@@ -230,8 +230,9 @@ they stay: a pack carries no code.
   format down to `text.minFormat`, so users need not fetch the pack anew (text format 2, 0.7.3: one order a character and
   characters past the BMP in `stroke.data`, which apps up to 0.7.2 would index by half a character).
   Data an older pack lacks and the app can do without is found by the pack's file list, not its version
-  (text v2 added 五笔 98's two tables, minVersion stayed 1: `PackStore.hasWubi98`, `InputMethodCatalog.hasWubi98`).
-- **Signing.** Ed25519, pure Kotlin in ime-core (`Ed25519`, RFC 8032 vectors); the build signs with the
+  (text v2 added 五笔 98's two tables, minVersion stayed 1: `PackStore.hasWubi98`, `InputMethodCatalog.hasWubi98`; v3 brought the new words of `words-202612`, the format
+  unchanged, so an older pack is read as before, without them).
+- **Signing.** Ed25519, `youmo-pack`'s own (`lib/engine-rs/pack`, RFC 8032 vectors); the build signs with the
   JDK's. The APK trusts the keys in `BuildConfig.PACK_KEYS`: `app/pack-keys/release.pub`'s, and the
   committed test key (`test-ed25519.pem`, `test.pub`) too only in the build types listed in
   `AssetPacksPlugin.TEST_KEY_BUILDS` (debug, which the tests run, and benchmark, debug-signed and never
@@ -260,7 +261,7 @@ they stay: a pack carries no code.
   `current` pointer swapped atomically (rename; the pack's directory fsynced after each rename, so a power cut keeps them). A pack already there at that version (the same
   manifest) is not copied again if its files in use, read through then (the import's progress
   telling the read), still are it; else (one changed, gone, or not readable now) it is copied anew. An older version over a newer one is asked first (060-pending-decisions): `PackStore.import` reads the manifest's head and calls
-  `replaceNewer` before copying; yes imports it (a pack gone wrong taken back), the result saying
+  `replace` before copying; yes imports it (a pack gone wrong taken back), the result saying
   已用 vX 替换了更新的 vN; no (or Back) imports nothing, `ImportResult.KeptNewer`, saying 保留了更新的 vN，没有导入 vX; the question
   stays pending while the page is closed or turned. One this app cannot use (`Shelf.usable`: another format, or below
   `minVersion`) is not asked about: refused as `Refusal.Incompatible` at once, as the import would after a yes (UAT 0.6.1).
