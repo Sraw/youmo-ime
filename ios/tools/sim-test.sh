@@ -78,9 +78,10 @@ if hdiutil create -size 16m -fs HFS+ -volname youmo-full -ov "$FULL_DMG" >/dev/n
   dd if=/dev/zero of="$FULL_VOLUME/filler" bs=1k count=100000 2>/dev/null || true
 else
   echo "no full volume" >&2
+  FULL_VOLUME=  # an unmounted folder is on the Mac's own disk, which the tests would fill
 fi
 trap 'xcrun simctl ui "$UDID" content_size large 2>/dev/null || true; xcrun simctl shutdown "$UDID" 2>/dev/null || true
-  hdiutil detach -force "$FULL_VOLUME" >/dev/null 2>&1 || true; rm -f "$FULL_DMG"' EXIT
+  [ -z "$FULL_VOLUME" ] || hdiutil detach -force "$FULL_VOLUME" >/dev/null 2>&1 || true; rm -f "$FULL_DMG"' EXIT
 
 sim() { xcrun simctl spawn "$UDID" "$@"; }
 DATA=$HOME/Library/Developer/CoreSimulator/Devices/$UDID/data
