@@ -178,7 +178,7 @@ metadata:
 - 主题带了按键音：要在 设置 → 声音与振动 里把 **按键音** 启用（默认跟随系统，系统的触摸音关着就不响），**按键音音色** 保持默认的「跟随主题」。
 - iPhone 版不画主题的背景图，只用颜色和按键样子：带图的主题也把 `background` 等颜色配好。
 
-**旧版 App**：用了新写法的文件，`pack` 会写上最低版本 `min-app`，更旧的 App 会说要更新、不导入。主题只用老写法时 0.6.0 起都能用；用到贴纸、PNG 或 WebP 图标、按状态换图标（`content`）、深色版背景图、宠物要 0.6.3，站在键盘上面的宠物要 0.7.0，写在部位后面的状态（`picker categories:selected`）要 0.7.1。布局最低 0.6.1；从 26 键改的、缺了键的、有滑动列的要 0.6.3；注音、乱序17 的要 0.7.3。用户的 App 比 {{app}} 新时，这份说明仍然能用，新加的写法这里没有：到 https://sraw.github.io/youmo-ime/theme-maker/ 重新下载。
+**旧版 App**：用了新写法的文件，`pack` 会写上最低版本 `min-app`，更旧的 App 会说要更新、不导入。主题只用老写法时 0.6.0 起都能用；用到贴纸、PNG 或 WebP 图标、按状态换图标（`content`）、深色版背景图、宠物要 0.6.3，站在键盘上面的宠物要 0.7.0，写在部位后面的状态（`picker categories:selected`）要 0.7.1。布局最低 0.6.1；从 26 键改的、缺了键的、有滑动列的要 0.6.3；注音、乱序17 的要 0.7.3。用了 0.8.0 加的快捷操作的（`shortcut:symbols`、`shortcut:floating`、`shortcut:tone_1` 这些，见 `references/layout-format.md`）要 0.8.0。用户的 App 比 {{app}} 新时，这份说明仍然能用，新加的写法这里没有：到 https://sraw.github.io/youmo-ime/theme-maker/ 重新下载。
 
 ## 查什么看哪里
 

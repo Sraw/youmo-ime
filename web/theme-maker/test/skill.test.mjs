@@ -482,6 +482,10 @@ test('the lowest versions SKILL.md gives are those the engine writes', () => {
   assert.equal(packedLayout('qwerty'), '0.6.3');
   for (const b of ['zhuyin', 'zhuyin-nine', 'luan17']) assert.equal(packedLayout(b), '0.7.3');
   assert.match(line, /布局.*0\.6\.1.*26 键.*0\.6\.3.*注音.*乱序17.*0\.7\.3/);
+  const eighteen = readFileSync(join(dir, 'b-k18.layout'), 'utf8');
+  writeFileSync(join(dir, 'b-newer.layout'), eighteen.replace('<include src="grouped-bottom"/>', '<row><key id="sym" kind="function" label="符号" width="20" send="shortcut:symbols" shortcut="b-k18/sym"/></row><include src="grouped-bottom"/>'));
+  assert.equal(packedLayout('newer'), '0.8.0');
+  assert.match(line, /shortcut:symbols.*0\.8\.0/);
   const theme = (more) => { mkdirSync(join(dir, 'v'), { recursive: true }); writeFileSync(join(dir, 'v', 'theme.xml'), exampleXml().replace('</theme>', more + '</theme>')); const r = run('pack', 'v', 'v.theme'); assert.equal(r.code, 0, r.all); const m = /最低版本|min-app/.test(r.out) && /(0\.\d+\.\d+)[^\n]*打包时写进/.exec(r.out); return m ? m[1] : null; };
   assert.equal(theme(''), null);
   assert.equal(theme('<style select="*/backspace:pressed icon" content="icon(undo)"/>'), '0.6.3');
