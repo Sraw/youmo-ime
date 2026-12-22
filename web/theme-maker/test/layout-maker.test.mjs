@@ -478,13 +478,17 @@ test('a 字符键 types what was entered, Chinese or English', () => {
   const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的');
   const keyOf = (out, ime) => LM.check(E, out, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1');
   // sent as a key a half-width sign may come out as another, or a digit pick a candidate; a Chinese mark may not
-  for (const [text, send] of [['，', '，'], ['。', '。'], ['？', '？'], ['【', '【'], [',', 'commit:,'], ['.', 'commit:.'], ['?', 'commit:?'], ['[', 'commit:['], ['#', 'commit:#'], ['1', 'commit:1']]) {
+  for (const [text, send, face = text] of [['，', '，'], ['。', '。'], ['？', '？'], ['【', '【'], [',', 'commit:,'], ['.', 'commit:.'], ['?', 'commit:?'], ['[', 'commit:['], ['#', 'commit:#'], ['1', 'commit:1'],
+    // the app changes the case of a letter sent as a key
+    ['É', 'commit:É'], ['é', 'commit:é'], ['Я', 'commit:Я'], ['ß', 'commit:ß'], ['中', '中'], ['ㄅ', 'ㄅ'],
+    // a face of { or } is a binding's: the full-width one stands for it, what is typed is as entered
+    ['{', 'commit:{', '｛'], ['}', 'commit:}', '｝'], ['{shift}', 'commit:{shift}', '｛shift｝']]) {
     const key = LE.charKey(xml, text, source);
     assert.doesNotMatch(key, /punct/, text);
     const out = LE.insert(xml, { row: 0, index: 0 }, key);
     for (const ime of ['pinyin', 'english']) {
       const k = keyOf(out, ime);
-      assert.deepEqual([k.label, k.actions.send], [text, send], text + ' ' + ime);
+      assert.deepEqual([k.label, k.actions.send], [face, send], text + ' ' + ime);
     }
     assert.deepEqual(faults(out), []);
   }
