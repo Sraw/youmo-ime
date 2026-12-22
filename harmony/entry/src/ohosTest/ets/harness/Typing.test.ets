@@ -825,7 +825,7 @@ export default function typingHarnessTest() {
           await new Promise<void>((done: () => void) => {
             setTimeout(done, 100);
           });
-          for (const c of "sz'sh'sz") {
+          for (const c of "sz'sh'sz'nn'sz'pz") {
             Typing.key(c);
             h.settle();
           }
@@ -833,7 +833,7 @@ export default function typingHarnessTest() {
         Typing.codeCursorTo(1);
         h.settle();
         const inside = Typing.shown.code;
-        Typing.codeCursorTo(8);
+        Typing.codeCursorTo(17);
         h.settle();
         Typing.pick(Typing.shown.candidates.indexOf('晚上'), '晚上');
         h.settle();
@@ -846,11 +846,11 @@ export default function typingHarnessTest() {
         h.settle();
         const undone = Typing.shown.code;
         h.close();
-        expect(inside).assertEqual("丨|乛'丨一'丨乛");
-        expect(picked).assertEqual('晚上丨乛');
-        expect(back).assertEqual('晚上|丨乛');
+        expect(inside).assertEqual("丨|乛'丨一'丨乛'丶丶'丨乛'丿乛");
+        expect(picked).assertEqual("晚上丨乛'丶丶'丨乛'丿乛");
+        expect(back).assertEqual("晚上|丨乛'丶丶'丨乛'丿乛");
         expect(first).assertEqual('晚上');
-        expect(undone).assertEqual("丨乛'丨一|'丨乛");
+        expect(undone).assertEqual("丨乛'丨一|'丨乛'丶丶'丨乛'丿乛");
       }));
     // @Uat("LC-53")
     it('aPageTheSystemRefusesIsSaidAboveTheKeys', 0, async () =>

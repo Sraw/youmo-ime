@@ -528,7 +528,9 @@ def tbl121(d):
     stroke_keys(d, typed)
     cs = words(d.cands())
     d.shot("kb", "晚上回家吃饭 每个字两笔：第一个「晚上」，第一页还有单字")
-    check(cs[0] == "晚上" and any(len(c) == 1 for c in cs[:8]), f"候选 {cs[:8]}")
+    # a sentence goes before the characters, past the bar's end
+    page = words(d.all_cands())[:8]
+    check(cs[0] == "晚上" and any(len(c) == 1 for c in page), f"候选 {page}")
     d.pick("晚上")
     left = d.preedit()
     d.shot("kb", "点「晚上」：留在编码栏里，后面是其余四个字的笔画，候选是接下去的")
