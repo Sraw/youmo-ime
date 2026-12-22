@@ -93,9 +93,9 @@
 ### HW-19 [P1] 手写的候选长按：没有固定首位；屏蔽能撤销，忘掉当场重排
 <!-- learning: U-82 C18 F2738 F2697 -->
 - **前提**：B0-手写。
-- **操作**：写「人」，记下候选顺序，点候选里的「入」上屏；再写「人」，长按候选里的「入」，选 **屏蔽**、确认；不重写，马上点键盘上方提示里的 **撤销**；再长按「入」选 **忘掉学到的**；删光，再写「人」。
-- **预期**：菜单里有 **忘掉学到的**（学到过才有）和 **屏蔽**，没有 **固定首位**。屏蔽后候选里没有「入」，提示在键盘上方，不盖任何候选；点撤销后不用重写，候选里马上又有「入」；忘掉以后候选当场回到第一次写「人」时的顺序，再写「人」也一样。
-- **JVM**：`KeyboardHalvesUatTest.handwritingsMenuHasNoPinItsBlockUndoneAndForgettingReordersAtOnce`（uatTest，真数据：菜单有忘掉学到的和屏蔽、没有固定首位；屏蔽后没有「入」，撤销后不重写就回来；忘掉后当场回到第一次的顺序，重写也一样）、`HandwritingUatTest.handwritingsMenuHasNoPinAndItsNoticeIsOverTheCandidates`（菜单的字、提示条在候选栏上方、撤销送 Undo）；设备上不跑。
+- **操作**：写「人」，记下候选顺序，点候选里的「入」上屏；再写「人」，长按候选里的「入」，选 **屏蔽**、确认；不重写，马上点键盘上方提示里的 **撤销**；再长按「入」选 **忘掉学到的**；删光，再写「人」。写「忐」，长按屏蔽，再写「忐忑」。
+- **预期**：菜单里有 **忘掉学到的**（学到过才有）和 **屏蔽**，没有 **固定首位**。屏蔽后候选里没有「入」，提示在键盘上方，不盖任何候选；点撤销后不用重写，候选里马上又有「入」；忘掉以后候选当场回到第一次写「人」时的顺序，再写「人」也一样。少见的「忐」也一样，屏蔽后单独写和写在词里都不再出现。
+- **JVM**：`KeyboardHalvesUatTest.handwritingsMenuHasNoPinItsBlockUndoneAndForgettingReordersAtOnce`（uatTest，真数据：菜单有忘掉学到的和屏蔽、没有固定首位；屏蔽后没有「入」，撤销后不重写就回来；忘掉后当场回到第一次的顺序，重写也一样）、`HandwritingUatTest.handwritingsMenuHasNoPinAndItsNoticeIsOverTheCandidates`（菜单的字、提示条在候选栏上方、撤销送 Undo）、Rust `a_written_character_past_the_model_is_blocked_alone_and_in_a_word`（少见的字）；设备上不跑。
 
 ### HW-25 [P1] 在框里点一下没上屏的字：原样上屏
 - **前提**：B0-手写。
@@ -112,9 +112,9 @@
 ### HW-23 [P1] 删掉的不算用过
 <!-- learning: U-03 -->
 - **前提**：B0-手写。
-- **操作**：写「人」，记下候选顺序，点第三个上屏，马上点 ⌫ 删掉；再写「人」，看候选。
-- **预期**：顺序和第一次一样（删掉的那次不算用过）。
-- **JVM**：`HandwritingEngineUatTest.aCharacterDeletedRightAwayIsNotUsed`（:lib:ime-eval:uatTest，真数据）（点第三个又删掉，再写顺序不变）；设备上不跑。
+- **操作**：写「人」，记下候选顺序，点第三个上屏，马上点 ⌫ 删掉；再写「人」，看候选。关掉联想，写「好你」上屏，打逗号，点两次 ⌫（框里剩「好」），这样做两遍，看 **用户词库**。打拼音 hao 选「好」，打逗号，写「你」。
+- **预期**：顺序和第一次一样（删掉的那次不算用过）。「好你」学到了：退格先删的是逗号，句子还有一半在框里，不算删掉。逗号后面写的字，不按接在「好」后面排。
+- **JVM**：`HandwritingEngineUatTest.aCharacterDeletedRightAwayIsNotUsed`（:lib:ime-eval:uatTest，真数据）（点第三个又删掉，再写顺序不变）、Rust `a_mark_typed_after_a_written_sentence_is_the_first_its_backspaces_take`、`what_comes_after_a_deleted_character_or_a_mark_is_not_read_after_what_was_before`；设备上不跑。
 
 ### HW-27 [P1] 候选词注音打开时，手写的多音字标全部读音
 - **前提**：B0-手写，**候选词注音** 选拼音。

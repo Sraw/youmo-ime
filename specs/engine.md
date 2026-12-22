@@ -1340,7 +1340,8 @@ behind it; double space is a full stop. Inside an address in a plain text field 
 run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, read off the session's
 128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
 no space after, the session's own space before it taken back, none before a glide after it; its
-words are neither corrected nor learned. `EnglishUser` reads the words from `learn.log`, each word
+words are neither corrected nor learned; nor is the rest of a word gone on with after its space was deleted or the
+cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
 committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
@@ -1467,8 +1468,9 @@ after the wrapped session put text in is told the text before anew. An Ink while
 input typed (from before 手写 was on, a hardware key, a swipe's command) first puts that in as space would,
 its first candidate (a pinyin's a word at a time, more than its longest typed as it is), and is written
 then, in one snapshot. One while it offers 联想 starts writing and drops the offer. A Backspace the app does
-and a key passed on reach the handwriting too, so a sentence it put in and deleted at once is taken back
-(U-03). A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
+and a key passed on reach both, whichever took them, and the text before that `InkOver` keeps for them: a
+sentence put in and deleted at once is taken back (U-03), and nothing is read or filed after what is gone or
+before a mark. A reset (the field left, the keyboard hidden or made anew) puts the written sentence in as it
 shows (DECISIONS A2). The last action the handwriting's (`lastInk`), what is read again is its though it
 shows nothing (its 联想 turned off, then taken back). `Engines.ink`/`inkSent` take the input method (its
 shown session, a pair's keyed one), and `inkEnded` and the pieces ended over a drop of the sessions count

@@ -67,11 +67,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 逐字选字时，选好前几个字以后，后面的字画过的笔画、声调还算数，不用重画。
 - 换输入法的一瞬间，键盘上方的提示会往上跳一下，这时点 **撤销** 会点到后面的应用；现在不跳。
 - 手动加的词，在码表和笔画里长按也有 **删除** 了。
-- 长按屏蔽了一个英文词，再点 **撤销**，词其实还被屏蔽着；现在真的放回来。
+- 长按屏蔽了一个英文词，再点 **撤销**，词其实还被屏蔽着；现在真的放回来。句首长按屏蔽 Hello 这类词也管用了，以前它照样出现。
 - **退回恢复前** 会弄丢词：恢复以前就学到（或导入）的词，如果备份的 **手动添加的词** 里也有，退回时会被忘掉，以后逐字打也学不回来；备份带来的词退回以后，再从别的备份恢复也回不来。现在退回后和恢复前一样。
 - 长按 **删除** 固定过的你的词，词删了，固定还在，它照样排第一；现在固定一起取消，点 **撤销** 一起回来。
 - 屏蔽了只在导入的词库里的词，或者「我的iPhone」这样汉字夹英文的候选，重启后又出现；现在一直屏蔽着，在 **屏蔽的词** 里也能恢复。
 - 导入 **用户词库** 时，第三列是百分数（Rime 词库的 `5%`）或 `6.1e-05` 这样的数的词会漏掉；现在都导入。
+- 英文：删掉自动加的空格接着打（inform 后面打 ation），或者点到半个词后面接着打，后半截不再当成另一个词去改（以前会变成 informaction），也不学进词库；改正被退格撤回以后，删光另打一个词照常改正，不会被记成以后都不改。
+- 手写：少见的字（忐、囹 等）屏蔽后不再出现；和打字混着用时，删掉的字、标点前面的字不再影响后面的候选，上屏的句子后面打了标点再退格，也不会把学到的句子忘掉。
+- 语音输入后在同一处改两次词，以前手动加好的词不会再被删掉（安卓）。
 - 安卓：导入了特别大的词库，键盘会因为内存不够反复关掉；现在用的内存少多了，合并时连着两次把键盘关掉的词库先跳过，不影响打字。
 - 鸿蒙：**按键** 里的 **滑动方向** 打开是空白；宠物站在键盘上面、拖到别处以后点不到；双拼在网址、邮箱框里 `;` 不按方案来。现在都好了。
 - 安卓：在终端（如 Termux）里，英文九键用默认的 **预测** 打法什么都打不出来；现在和网址框一样，连按选字母。用 **连按** 打法（或连按 1 键选标点）时，以前每按一下多出一个（两下 5 打出 `jk`），现在换掉前一个。
@@ -134,11 +137,14 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Picking character by character, the strokes and tones drawn for the later characters still hold after the first ones are picked.
 - Changing the input method made the notice above the keyboard jump up for a moment, and a tap on **撤销** then reached the app behind; it stays put.
 - A word added by hand can be deleted by a long press in the tables and strokes too.
-- **撤销** after blocking an English word left it blocked; it comes back now.
+- **撤销** after blocking an English word left it blocked; it comes back now. Blocking a word such as Hello at the start of a sentence works too; it kept coming up before.
 - **退回恢复前** (undoing a restore) could lose words: one you had learned or imported before the restore was forgotten if the backup had it among its hand-added words, and typing it again did not bring it back; one only the backup had brought did not return from another backup either. Everything is as it was before the restore now.
 - Deleting a word of yours that was pinned left the pin, so it still came first. The pin goes with it now, and **撤销** brings both back.
 - A blocked word that only an imported list has, or a blocked mix of Chinese and Latin letters (我的iPhone), was offered again after a restart. It stays blocked now, and can be restored from the list of blocked words.
 - Importing into the user dictionary left out words whose third column is a percentage (Rime's `5%`) or a number like `6.1e-05`; they are imported now.
+- English: going on with a word after deleting its automatic space (inform, then ation), or after tapping behind half a word, no longer has the rest corrected as a word of its own (it gave informaction) nor learned; and after a correction is taken back with a backspace, another word typed in its place is corrected as usual, not marked never to be.
+- Handwriting: a less common character (忐, 囹 and others) stays away once blocked; written and typed by turns, what was deleted or stands before a mark no longer sways what comes next, and a mark typed after a written sentence and deleted again no longer makes it forget the sentence.
+- Correcting the same place twice after voice input no longer deletes a word you had added by hand (Android).
 - Android: a very large imported dictionary made the keyboard run out of memory and close again and again. Merging takes far less memory now, and a dictionary that closes the keyboard twice running is skipped, typing going on.
 - HarmonyOS: **滑动方向** under **按键** opened blank; a pet standing on the keyboard could not be tapped once dragged elsewhere; in URL and email fields shuangpin's `;` did not follow the scheme. All are right now.
 - Android: in a terminal (Termux and the like) nine-key English with its default setting, **predictive**, typed nothing; it types letters by multi-tap there now, as in a URL field. With **multi-tap** on (or 1 tapped again for its next mark), each tap added a character (5 twice typed `jk`); it replaces the one before now.
