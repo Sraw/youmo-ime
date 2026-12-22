@@ -616,6 +616,7 @@ async function main() {
     const added = await js(`(/<slot[^>]*kind="scroll"[^>]*>/.exec(document.getElementById('source').value) || [''])[0]`);
     check(/family="grouped"/.test(await source()) && /list="nine"/.test(added), '加一列 after the family is undone: the column of the board there is now: ' + added);
 
+    const newBoard = async (base, id) => { await js(`document.querySelector('#file-menu [data-act=new]').click()`); await make(base, id); await wait(500); };
     // a mistake: its line of the list goes to the field, one click narrows a row too wide
     await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
     const listOf = () => js(`[...document.querySelectorAll('#problems li')].map((li) => li.textContent)`);
@@ -647,6 +648,56 @@ async function main() {
     await js(`(() => { const el = document.activeElement; el.value = 'right-one'; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await wait(800);
     check(/ id="right-one"/.test(await source()) && (await listOf()).length === 0, 'written anew there: no problem left');
+
+    // from blank, keys and rows copied, taken apart, a key that shows only at times
+    const put = (label, value) => js(`(() => { const el = document.querySelector('[aria-label="${label}"]'); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`).then(() => wait(500));
+    await newBoard('blank', 'my-own');
+    for (const l of ['q', 'we']) {
+      await put('字母', l);
+      await js(`document.querySelector('[aria-label="字母"]').nextElementSibling.click()`);
+      await wait(400);
+    }
+    check(/id="q"[\s\S]*id="we"/.test(await source()) && !/<gap/.test(await source()), 'from blank: the keys added in turn, the gap gone');
+    await newBoard('qwerty', 'copies');
+    await type(`(t) => t.replace('<row split="halves">', '<row split="halves">\\n    <key id="mine" label="x" send="x" shortcut="copies/mine" width="0.5" when="landscape"/>')`);
+    await js(`document.querySelector('#tabs [data-tab=row]').click()`);
+    await wait(300);
+    check(/现在不出现的键/.test(await js(`document.getElementById('tab-row').textContent`)), '行: a key not shown now is listed');
+    await js(`document.querySelector('#tab-row .when button').click()`);
+    await wait(300);
+    check(/只在这时出现：手机横着时。按现在的预览选项它不出现/.test(await js(`document.getElementById('tab-key').textContent`)), '键: when it shows, and that it does not now: ' + (await js(`document.querySelector('#tab-key .when')?.textContent`)));
+    await put('长按列表', '， "Hi there"');
+    check(/<item text="，"\/><item text="Hi there"\/>/.test(await source()), '长按列表: an item with a space in it');
+    await put('角标', '九');
+    await js(`document.querySelector('[aria-label="按住连发"]').click()`);
+    await wait(500);
+    check(/id="mine"[^>]* alt="九"[^>]* repeat="true"/.test(await source()), '角标, 按住连发 written');
+    await press('复制');
+    check(/id="mine-2"[^>]*when="landscape"/.test(await source()), '复制: a key of its own after it');
+    await js(`document.querySelector('#tabs [data-tab=row]').click()`);
+    await wait(300);
+    await press('复制这一行');
+    check(/id="q-2"/.test(await source()) && /id="mine-3"/.test(await source()), '复制这一行: the row again, its keys their own');
+    await js(`(() => { const x = document.querySelector('[aria-label="分体时分成左右两半"]'); x.click(); })()`);
+    await put('右边留空', '0.5');
+    check(/<row end-indent="0.5">/.test(await source()), '行: 分体, 右边留空: ' + ((await source()).match(/<row[^>]*>/) || [''])[0]);
+    await newBoard('k18', 'apart');
+    await type(`(t) => t`);
+    await js(`(() => { const c = document.getElementById('preview'); c.focus(); c.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true })); })()`);
+    for (let i = 0; i < 8 && !(await js(`[...document.querySelectorAll('button')].some((x) => x.textContent === '拆成单个字母的键')`)); i++) {
+      await js(`document.getElementById('preview').dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+      await wait(100);
+    }
+    const groupsBefore = ((await source()).match(/ letters="..+?"/g) || []).length;
+    await press('拆成单个字母的键');
+    check(((await source()).match(/ letters="[a-z;]{2,}"/g) || []).length === groupsBefore - 1 && (await listOf()).every((t) => !/^错误/.test(t)), '拆成单个字母的键: one group fewer, no error');
+    await newBoard('luan17', 'luan');
+    check(await js(`document.getElementById('env-ime').value`) === 'luan17', '乱序17 made: previewed with it');
+    await newBoard('qwerty', 'plain');
+    check(await js(`document.getElementById('env-ime').value`) === 'pinyin', '26 键 made then: 拼音');
+    await choose('env-ime', 'cangjie');
+    check((await listOf()).length === 0, '仓颉: drawn, no problem');
+    await choose('env-ime', 'pinyin');
 
     // nothing made is lost: 新建, a file opened or dropped, a theme's keyboard, each undone back to what was there, the
     // kept draft what was made until something is made of the new one

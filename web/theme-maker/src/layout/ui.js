@@ -261,6 +261,7 @@
     $('env-form').value = env.form;
     $('env-ime').value = env.ime;
     $('env-shift').value = env.shift;
+    $('env-composing').value = env.composing ? 'on' : '';
     $('env-field').value = env.field;
     $('env-up').value = env.upAt;
     $('env-down').value = env.downAt;
@@ -273,7 +274,7 @@
     const dev = M.DEVICES.find((x) => x.id === $('env-device').value) || M.DEVICES[0];
     Object.assign(env, {
       device: dev.id, w: dev.w, h: dev.h, density: dev.density, turned: $('env-turned').value === 'turned', form: $('env-form').value,
-      ime: $('env-ime').value, shift: $('env-shift').value, field: $('env-field').value,
+      ime: $('env-ime').value, composing: !!$('env-composing').value, shift: $('env-shift').value, field: $('env-field').value,
       upAt: $('env-up').value, downAt: $('env-down').value, theme: $('env-theme').value,
     });
     keep();
@@ -710,7 +711,13 @@
     const xml = xmlNow();
     const at = insertAt(LE.parse(xml));
     if (!at) return toast('先加一行（「行」）');
-    edit(LE.insert(xml, at, LE.withFreeId(xml, text, source)), at);
+    // the gap a new row holds its place with goes once something is in it
+    const cells = LE.parse(xml).rows[at.row].cells;
+    const holder = cells.length === 1 && xml.slice(cells[0].start, cells[0].end) === '<gap/>' && text !== '<gap/>';
+    const out = LE.insert(xml, holder ? { row: at.row, index: 0 } : at, LE.withFreeId(xml, text, source));
+    // on an empty row the next goes after this one, not left of it
+    if (holder) { rowTarget = at.row; return edit(LE.remove(out, { row: at.row, index: 1 }), null); }
+    edit(out, at);
   }
 
   function palette(p) {
@@ -813,6 +820,11 @@
       button('→', () => go(LE.step(xmlNow(), at, 1, 0)), { 'aria-label': '右移' }),
       button('上一行', () => go(LE.step(xmlNow(), at, 0, -1))),
       button('下一行', () => go(LE.step(xmlNow(), at, 0, 1))),
+      c.name !== 'slot' && button('复制', () => {
+        const own = !!c.a.shortcut && !LE.sharedName(c.a, FORMAT.prefixes);
+        go(LE.duplicate(xmlNow(), at, source));
+        toast('复制了一个，在右边' + (c.name === 'key' && !own && /\//.test(c.a.shortcut || '') ? '。它的长按、上下滑不跟原来那个键，要用就自己填' : ''));
+      }),
       button('删除', () => edit(LE.remove(xmlNow(), at), null)));
     const a = c.a;
     const columns = columnsOf(xml);
@@ -825,6 +837,9 @@
       h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: fill, onchange: (e) => (e.target.checked ? set1({ width: 'fill' }) : edit(LE.unfill(xmlNow(), at, drawnUnits(at)))) }), '占满'), slider);
     const out = [h('h3', {}, (c.name === 'key' ? '键 ' : c.name === 'gap' ? '空位 ' : '位置 ') + (a.id || '')), moves, widths];
     const span = line('跨行', field(a.rows, (v) => set1({ rows: v === '1' ? null : v }), { type: 'number', min: 1, max: 4, step: 1, placeholder: '1', 'aria-label': '跨几行' }));
+    if (a.when) {
+      out.push(h('p', { className: 'when' }, '这个' + (c.name === 'key' ? '键' : c.name === 'gap' ? '空位' : '位置') + '只在这时出现：' + LM.whenWords(a.when) + '。' + (isShown(c) ? '' : '按现在的预览选项它不出现。')));
+    }
     if (c.name === 'slot') out.push(span);
     if (c.name === 'slot' && a.kind === 'scroll') out.push(...scrollOptions(at, a));
     if (c.name !== 'key') return out;
@@ -856,6 +871,14 @@
         edit(LE.setAttrs(LE.setLetters(xmlNow(), at, l || null, held), at, { lean: l ? now().lean : null }));
       }, { 'aria-label': '分组字母', autocapitalize: 'off' })));
       if (a.letters) out.push(line('落点', choice([['', '默认'], ['on', '偏向按到的字母'], ['off', '不偏']], a.lean || '', (v) => set1({ lean: v || null }), { 'aria-label': 'lean' })));
+      if ((LE.lettersOf(c) || '').length > 1) {
+        out.push(line('拆开', button('拆成单个字母的键', () => {
+          const r = LE.takeApart(xmlNow(), at, source);
+          if (r.error) return toast(r.error);
+          go(r);
+          toast(r.letters ? '拆开了：每个键都只有一个字母，又是普通的字母键盘，英文和双拼也能用' : '拆开了：每个字母一个键，宽度平分');
+        })));
+      }
     }
     out.push(h('h3', {}, '动作'));
     if (shared) out.push(h('p', { className: 'muted' }, shared));
@@ -872,14 +895,32 @@
       }, { disabled: off, 'aria-label': what });
       out.push(line(what, kind, arg));
     }
+    // its own only: for a key of the app's name these are the app's to say
+    if (!shared) {
+      out.push(line('角标', field(a.alt, (v) => set1({ alt: v.trim() || null }), { 'aria-label': '角标', maxlength: 16, placeholder: '键角上的小字' })),
+        line('按住连发', h('input', { type: 'checkbox', checked: a.repeat === 'true', 'aria-label': '按住连发', onchange: (e) => set1({ repeat: e.target.checked ? 'true' : null }) }), h('span', { className: 'muted' }, '按住不放就一直重复点按')));
+    }
     const pop = LE.popupOf(xml, at);
     const list = pop && pop.from === 'list';
     if (pop && !list) {
       out.push(h('p', { className: 'muted' }, '这个键的长按来自' + (pop.from === 'preset' && pop.preset ? '键 ' + pop.preset : POPUP_FROM[pop.from] || pop.from) + '；在下面写列表会换成自己的。'));
     }
-    out.push(line('长按列表', field(list ? pop.items.map((x) => x.text).join(' ') : '', (v) => edit(LE.setPopup(xmlNow(), at, v.split(/\s+/).filter(Boolean))),
-      { disabled: !!shared, placeholder: list || !pop ? '空格分开，如 ， 。 ？' : '写了就换掉上面说的', 'aria-label': '长按列表' })));
+    out.push(line('长按列表', field(list ? LE.listText(pop.items.map((x) => x.text)) : '', (v) => edit(LE.setPopup(xmlNow(), at, LE.listItems(v))),
+      { disabled: !!shared, placeholder: list || !pop ? '空格分开；自己带空格的加引号，如 ， 。 "Hi there"' : '写了就换掉上面说的', 'aria-label': '长按列表' })));
     return out;
+  }
+
+  const isShown = (c) => {
+    if (!shown || stale) return true;
+    const at = shown.keys.some((k) => k.id === c.a.id) && locateShown(c.a.id);
+    return c.name !== 'key' || !c.a.id || (!!at && at.row === c.row && at.index === c.index);
+  };
+
+  // a row's keys the preview does not show now, a way to choose them
+  function hiddenOf(r) {
+    const hidden = r.cells.filter((c) => !isShown(c));
+    if (!hidden.length) return null;
+    return h('p', { className: 'when' }, '现在不出现的键：', ...hidden.map((c) => button((LE.labelParts(c.a.label).arg || c.a.id), () => selectCell({ row: c.row, index: c.index }), { title: LM.whenWords(c.a.when || r.a.when || '') })));
   }
 
   function rowTab(p) {
@@ -899,8 +940,13 @@
           button('第 ' + (r.index + 1) + ' 行 · ' + r.cells.length + ' 个', () => { rowTarget = r.index; sel = []; fragmentKey = null; fill(); paintShown(); }),
           h('label', { className: 'inline' }, '行高', field(ra.height, (v) => edit(LE.setRow(xmlNow(), r.index, { height: v === '1' ? null : v })), { type: 'number', min: 0.1, max: 4, step: 0.1, placeholder: '1', 'aria-label': '行高' })),
           h('label', { className: 'inline' }, '缩进', field(ra.indent, (v) => edit(LE.setRow(xmlNow(), r.index, { indent: v === '0' ? null : v })), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: '0', 'aria-label': '缩进' })),
+          h('label', { className: 'inline' }, '右边留空', field(ra['end-indent'], (v) => edit(LE.setRow(xmlNow(), r.index, { 'end-indent': v === '0' ? null : v })), { type: 'number', min: 0, max: 100, step: 0.5, placeholder: '0', 'aria-label': '右边留空' })),
+          h('label', { className: 'inline' }, h('input', { type: 'checkbox', checked: ra.split === 'halves', 'aria-label': '分体时分成左右两半', onchange: (e) => edit(LE.setRow(xmlNow(), r.index, { split: e.target.checked ? 'halves' : null })) }), '分体时分成左右两半（要 9 或 10 个键）'),
           ...moves,
-          button('删除', () => edit(LE.removePart(xmlNow(), i), null)));
+          button('复制这一行', () => { edit(LE.duplicateRow(xmlNow(), r.index, source), null); toast('复制了一行，在它下面'); }),
+          button('删除', () => edit(LE.removePart(xmlNow(), i), null)),
+          ra.when ? h('p', { className: 'when' }, '这一行只在这时出现：' + LM.whenWords(ra.when)) : null,
+          hiddenOf(r));
       }
       const handle = item.querySelector('.handle');
       handle.draggable = true;
@@ -931,7 +977,7 @@
     const out = LE.addRow(xml, part, '<gap/>');
     rowTarget = p.parts.slice(0, part).filter((x) => x.row).length;
     edit(out, null);
-    toast('加了第 ' + (rowTarget + 1) + ' 行（先放了一个空位，加了键后可以删掉它）：去「键」加键');
+    toast('加了第 ' + (rowTarget + 1) + ' 行（先放了一个空位占着，加了键就没有了）：去「键」加键');
   }
 
   function boardTab() {
@@ -1177,6 +1223,9 @@
     }
     const undoable = begin(typeof base === 'string' ? LM.fromBuiltin(E, base, id, name) : LM.fromExample(E, base, id, name));
     $('new-panel').close();
+    // what it is typed with, where the last one's would not be
+    const im = base === 'luan17' ? 'luan17' : /^zhuyin/.test(base) ? 'zhuyin' : ['luan17', 'zhuyin'].includes(env.ime) ? 'pinyin' : env.ime;
+    if (im !== env.ime) { env.ime = im; fillEnv(); preview(); }
     if (undoable) toast('已新建「' + name.trim() + '」' + undoable);
   }
 
@@ -1276,11 +1325,11 @@
     });
     $('source').addEventListener('change', () => { clearTimeout(typing); set($('source').value, true); });
 
-    for (const b of FORMAT.bases) {
+    for (const b of [...FORMAT.bases, 'blank']) {
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.dataset.base = b;
-      btn.textContent = LM.BASE_LABEL[b] || b;
+      btn.textContent = b === 'blank' ? '空白' : LM.BASE_LABEL[b] || b;
       btn.addEventListener('click', () => chooseBase(b));
       $('bases').append(btn);
     }

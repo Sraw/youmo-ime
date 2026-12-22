@@ -320,6 +320,111 @@ test('what is wrong is said in Chinese, with where it is and one mistake once', 
   assert.equal(LM.whereWords('360dp shuangpin(MS) field=url'), '微软双拼、网址框');
 });
 
+const source = (id) => E.layoutSource(id);
+const faults = (xml) => LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error' && !['wide', 'halves'].includes(p.kind));
+
+test('a key copied is another key: its id and name free, right of it, whatever the board', () => {
+  for (const base of FORMAT.bases) {
+    const xml = LM.fromBuiltin(E, base, 'mine', '我的');
+    for (const r of LE.parse(xml).rows) {
+      for (const c of r.cells) {
+        const out = LE.duplicate(xml, { row: c.row, index: c.index }, source);
+        if (c.name === 'slot') { assert.equal(out.xml, xml); continue; }
+        const [was, now] = [0, 1].map((n) => LE.cellAt(LE.parse(out.xml), { row: c.row, index: c.index + n }));
+        assert.equal(was.a.id, c.a.id);
+        if (c.name === 'key') assert.notEqual(now.a.id, c.a.id);
+        assert.equal(now.a.send, c.a.send);
+        if (/\//.test(c.a.shortcut || '')) assert.equal(now.a.shortcut, 'mine/' + now.a.id);
+        // names, ids and families stay ones the app reads: only its width may be too much
+        const bad = faults(LE.setAttrs(LE.setAttrs(out.xml, { row: c.row, index: c.index }, { width: '0.1' }), out.at, { width: '0.1' })).filter((p) => p.kind !== 'reach');
+        assert.deepEqual(bad, [], base + ' ' + c.a.id);
+      }
+    }
+  }
+});
+
+test('a row copied: as wide, its keys their own, a slot a gap', () => {
+  const q = fresh('qwerty');
+  const out = LE.duplicateRow(q, 0, source);
+  const p = LE.parse(out);
+  assert.equal(p.rows.length, LE.parse(q).rows.length + 1);
+  assert.deepEqual([p.rows[1].a.split, p.rows[1].cells.length], ['halves', 10]);
+  assert.deepEqual(p.rows[1].cells.map((c) => c.a.send).join(''), 'qwertyuiop');
+  assert.equal(p.rows[1].cells[0].a.id, 'q-2');
+  assert.deepEqual(faults(out), []);
+  const n = fresh('number');
+  const withSlot = LE.parse(n).rows.find((r) => r.cells.some((c) => c.name === 'slot'));
+  const copy = LE.parse(LE.duplicateRow(n, withSlot.index, source)).rows[withSlot.index + 1];
+  assert.equal(copy.cells.length, withSlot.cells.length);
+  assert.ok(copy.cells.every((c) => c.name !== 'slot'));
+});
+
+test('a merged key taken apart: the letters as they were, the board a letters board again', () => {
+  const q = fresh('qwerty');
+  const merged = LE.merge(q, [{ row: 0, index: 1 }, { row: 0, index: 2 }], source);
+  const again = LE.merge(merged.xml, [{ row: 1, index: 0 }], source);
+  assert.ok(again.error);
+  const apart = LE.takeApart(merged.xml, merged.at, source);
+  assert.equal(apart.letters, true);
+  const cells = (xml) => LE.parse(xml).rows.map((r) => r.cells.map((c) => [c.a.id, c.a.label, c.a.send, c.a.letters, c.a.width, c.a.shortcut].join('|')));
+  assert.deepEqual(cells(apart.xml), cells(q));
+  assert.equal(LM.info(apart.xml).family, 'letters');
+  assert.deepEqual(faults(apart.xml), []);
+  // another group left: a group board still
+  const k = fresh('k18');
+  const at = LE.parse(k).rows.flatMap((r) => r.cells).find((c) => (c.a.letters || '').length === 2);
+  const one = LE.takeApart(k, { row: at.row, index: at.index }, source);
+  assert.equal(one.letters, false);
+  assert.equal(LM.info(one.xml).family, 'grouped');
+  assert.deepEqual(faults(one.xml), []);
+  assert.equal(LE.takeApart(q, { row: 0, index: 0 }, source).error, '只有两个以上字母的分组键能拆开');
+});
+
+test('a long-press list keeps an item with a space in it, and quotes', () => {
+  for (const items of [['，', '。'], ['Hi there', '好 的'], ['"'], ['"', 'a', '"'], ['say "hi"', '"a b"'], ['“', '\'']]) {
+    assert.deepEqual(LE.listItems(LE.listText(items)), items);
+  }
+  assert.equal(LE.listText(['，', '"', '。']), '， " 。');
+  assert.deepEqual(LE.listItems('， "Hi there"  。 "半'), ['，', 'Hi there', '。', '"半']);
+  const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" label="x" send="x"/>');
+  const with2 = LE.setPopup(q, { row: 0, index: 0 }, LE.listItems('"Hi there" 。'));
+  assert.deepEqual(LE.popupOf(with2, { row: 0, index: 0 }).items.map((x) => x.text), ['Hi there', '。']);
+});
+
+test('from blank: an empty letters board the app takes, the first key in the gap\'s place', () => {
+  const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的键盘');
+  assert.deepEqual([LM.info(xml).id, LM.info(xml).name, LM.info(xml).family, LM.info(xml).basedOn], ['mine', '我的键盘', 'letters', 'qwerty']);
+  assert.deepEqual(faults(LE.insert(xml, { row: 0, index: 0 }, LE.letterKey(xml, 'q', source))), []);
+  assert.deepEqual(LM.suggested('blank', FORMAT), { id: 'my-layout', name: '我的键盘' });
+});
+
+test('the preview types with every input method the page offers, a table\'s as the app sets its keyboard up', () => {
+  const q = fresh('qwerty');
+  const ids = (ime, xml = q, more = {}) => {
+    const r = LM.check(E, xml, { ...LM.ENV, ime, ...more }, material, fixed, FORMAT.version);
+    assert.ok(r.scene, ime);
+    return r.scene.json();
+  };
+  for (const i of LM.IMES) ids(i.id);
+  assert.deepEqual(['五笔', '五笔拼音', '仓颉', '二笔', '自然码（形码）', '双拼（乱序17）', '注音'].filter((l) => !LM.IMES.some((x) => x.label === l)), []);
+  const labels = (j) => JSON.stringify(j.keys);
+  assert.match(labels(ids('cangjie')), /日/);
+  assert.doesNotMatch(labels(ids('wubi')), /日/);
+  assert.notEqual(labels(ids('wubi')), labels(ids('erbi')));
+  assert.notEqual(labels(ids('pinyin', q, { composing: true })), labels(ids('pinyin')));
+  assert.equal(LM.restoreEnv({ ime: 'cangjie', composing: true }, []).ime, 'cangjie');
+  assert.equal(LM.restoreEnv({ composing: 1 }, []).composing, false);
+});
+
+test('a condition in words, every one the app\'s boards use', () => {
+  assert.equal(LM.whenWords('field=url|email'), '在网址框或邮箱框里时');
+  assert.equal(LM.whenWords('!ime=english'), '除了输入法是英文时');
+  assert.equal(LM.whenWords('ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon'), '输入法是双拼时，并且双拼方案要用 ; 键时，并且键盘不分体时；或者码表要用 ; 键时');
+  for (const base of FORMAT.bases) {
+    for (const m of source(base).matchAll(/ when="([^"]*)"/g)) assert.doesNotMatch(LM.whenWords(m[1]), /满足/, m[1]);
+  }
+});
+
 test('the id written anew takes the names of its own keys with it', () => {
   const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" shortcut="mine/z1" label="x" send="x"/>');
   const other = LM.setId(q, 'yours');
@@ -412,7 +517,7 @@ test("the environment as the engine's: the form, the input method and its scheme
 
 test("a draft's environment is taken only as the bar offers it: another device, theme or field the default's", () => {
   const tablet = M.DEVICES.find((d) => d.id === 'tablet');
-  const kept = { device: 'tablet', w: 1, h: 1, density: 9, turned: true, form: 'split', ime: 'english', shift: 'lock', field: 'url', upAt: 'top', downAt: 'none', theme: 'nord', dark: true };
+  const kept = { device: 'tablet', w: 1, h: 1, density: 9, turned: true, form: 'split', ime: 'english', shift: 'lock', field: 'url', upAt: 'top', downAt: 'none', theme: 'nord', dark: true, composing: true };
   assert.deepEqual(LM.restoreEnv(kept, [...E.themes()]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density });
   // 0.7.0's pad and a phone's field: no choice now
   assert.deepEqual(LM.restoreEnv({ ...kept, pad: 'phone', field: 'phone' }, [...E.themes()]), { ...kept, w: tablet.w, h: tablet.h, density: tablet.density, field: 'text' });
