@@ -2,14 +2,13 @@
 # youmo-replay's cases through the Swift binding on this Mac: ffi-ios built for the host with its `replay` feature,
 # UniFFI's Swift, and a command-line runner calling replayCheck. Fails unless every case answers as `cargo test`
 # does; prints the doors (youmo_replay::doors) iOS has not connected yet, and fails if they are not those named here. No simulator: the same Swift and Rust, compiled for macOS.
-# CARGO: cargo to use (default: the one on the PATH, then ~/.cargo/bin, then rustup's stable toolchain).
+# The Rust: tools/rust.sh, the pinned one alone (CARGO as there).
 set -euo pipefail
 ROOT=$(cd "$(dirname "$0")/../.." && pwd)
 RS=$ROOT/lib/engine-rs
 OUT=$RS/target/replay-swift
-# rustup's proxies may be missing (this Mac has the toolchain's own bin alone)
-export PATH=$PATH:$HOME/.cargo/bin:$(echo "$HOME"/.rustup/toolchains/stable-*/bin | tr ' ' :)
-CARGO=${CARGO:-cargo}
+repo=$ROOT
+. "$repo/tools/rust.sh"
 
 cd "$RS"
 "$CARGO" build --locked -q -p youmo-engine-ios -p youmo-uniffi-bindgen --features youmo-engine-ios/replay

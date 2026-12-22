@@ -1,0 +1,32 @@
+# sourced (sh, bash), with repo set to the repository's root: the Rust that lib/engine-rs/rust-toolchain.toml pins, first on
+# the PATH, and CARGO its cargo; says which it is. A toolchain's own cargo does not read that file, so what answers is asked.
+# CARGO: another place's cargo (rustup's proxy, say); it has to be the pinned version all the same.
+rust_pinned=$(sed -n 's/^channel = "\([0-9.]*\)"$/\1/p' "$repo/lib/engine-rs/rust-toolchain.toml")
+[ -n "$rust_pinned" ] || { echo "no channel in lib/engine-rs/rust-toolchain.toml" >&2; exit 1; }
+case ${CARGO:-} in
+  */*) PATH=$(dirname "$CARGO"):$PATH ;;
+  *)
+    for rust_bin in "${RUSTUP_HOME:-$HOME/.rustup}/toolchains/$rust_pinned"-*/bin; do
+      if [ -x "$rust_bin/cargo" ]; then PATH=$rust_bin:$PATH; fi
+    done ;;
+esac
+# after what is there: cargo-ndk's and rustup's places
+PATH=$PATH:$HOME/.cargo/bin:/opt/homebrew/opt/rustup/bin
+CARGO=${CARGO:-cargo}
+rust_found=$(cd "$repo/lib/engine-rs" && "${RUSTC:-rustc}" --version 2>/dev/null && "$CARGO" --version 2>/dev/null) || true
+if [ "$(echo "$rust_found" | awk '{ print $1, $2 }')" != "rustc $rust_pinned
+cargo $rust_pinned" ]; then
+  echo "Rust $rust_pinned is wanted (lib/engine-rs/rust-toolchain.toml), found: ${rust_found:-none}" >&2
+  echo "rustup toolchain install $rust_pinned" >&2
+  exit 1
+fi
+echo "Rust $rust_pinned: $(command -v "${RUSTC:-rustc}")" >&2
+export PATH CARGO
+
+# <target>...: their standard libraries are there
+rust_targets() {
+  for rust_target; do
+    [ -d "$(cd "$repo/lib/engine-rs" && "${RUSTC:-rustc}" --print sysroot)/lib/rustlib/$rust_target" ] ||
+      { echo "no Rust standard library for $rust_target: rustup target add --toolchain $rust_pinned $rust_target" >&2; exit 1; }
+  done
+}

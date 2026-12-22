@@ -246,6 +246,29 @@ class ScriptTest(Case):
         self.git("tag", "v1.2.4")
         self.assertStops("built at v1.2.4 with 1.2.3", version)
 
+    def test_the_pinned_rust_alone(self):
+        for name in ["tools/rust.sh", "lib/engine-rs/rust-toolchain.toml"]:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copy(REPO / "tools/rust.sh", self.repo / "tools/rust.sh")
+        (self.repo / "lib/engine-rs/rust-toolchain.toml").write_text('[toolchain]\nchannel = "1.50.2"\n')
+
+        def toolchain(folder, version):
+            for name in ["rustc", "cargo"]:
+                tool = self.dir / "rustup/toolchains" / folder / "bin" / name
+                tool.parent.mkdir(parents=True, exist_ok=True)
+                tool.write_text(f"#!/bin/sh\necho {name} {version}\n")
+                tool.chmod(0o755)
+        env = {"PATH": "/usr/bin:/bin", "HOME": str(self.dir), "RUSTUP_HOME": str(self.dir / "rustup"), "CARGO": "", "RUSTC": ""}
+        script = 'repo=$PWD; . tools/rust.sh; "$CARGO" --version'
+        toolchain("stable-mac", "1.49.0")
+        self.assertStops("rustup toolchain install 1.50.2", script, **env)
+        other = self.dir / "rustup/toolchains/stable-mac/bin/cargo"
+        self.assertStops("found: rustc 1.49.0", script, **{**env, "CARGO": str(other)})
+        toolchain("1.50.2-mac", "1.50.2")
+        code, said = self.sh(script, **env)
+        self.assertEqual((code, said.splitlines()[0]), (0, "cargo 1.50.2"))
+        self.assertIn("Rust 1.50.2: ", said)
+
     def test_sign_wants_the_sources_tag(self):
         tag = '. ios/tools/version.sh; echo "[$YOUMO_SOURCE_TAG]"'
         sign = f"ios/tools/release.sh sign {self.config}"

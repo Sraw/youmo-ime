@@ -13,14 +13,13 @@
 # without an Android build gives another's).
 # TEXT_PACK: the text pack put in the keyboard (`./gradlew :app:packTextIosPack`), what a user has from the App Store;
 # default none: the tests import one. RELEASE_HOOKS=off: built without the tests' hooks, as release.sh's.
-# The version: version.sh. CARGO: cargo to use (default: the one on the PATH, then ~/.cargo/bin, then rustup's stable toolchain).
+# The version: version.sh. The Rust: tools/rust.sh, the pinned one alone (CARGO as there).
 set -euo pipefail
 IOS=$(cd "$(dirname "$0")/.." && pwd)
 RS=$IOS/../lib/engine-rs
 OUT=$IOS/build
-# rustup's proxies may be missing (this Mac has the toolchain's own bin alone)
-export PATH=$PATH:$HOME/.cargo/bin:$(echo "$HOME"/.rustup/toolchains/stable-*/bin | tr ' ' :)
-CARGO=${CARGO:-cargo}
+repo=$(cd "$IOS/.." && pwd)
+. "$repo/tools/rust.sh"
 CONFIGURATION=${CONFIGURATION:-Debug}
 # the Xcode targets' minimum: the libraries are built for it, so the link does not warn about newer objects
 export IPHONEOS_DEPLOYMENT_TARGET=15.0
@@ -30,13 +29,10 @@ what=${1:-all}
 [ -z "${TEXT_PACK:-}" ] || TEXT_PACK=$(cd "$(dirname "$TEXT_PACK")" && pwd)/$(basename "$TEXT_PACK")
 
 rust() {
-  for t in aarch64-apple-ios aarch64-apple-ios-sim; do
-    rustup target list --installed 2>/dev/null | grep -qx "$t" || { echo "missing: rustup target add $t" >&2; exit 1; }
-  done
+  rust_targets aarch64-apple-ios aarch64-apple-ios-sim
   cd "$RS"
   # a panic's place names its source file: no path of this Mac in what is shipped
-  local home_cargo=${CARGO_HOME:-$HOME/.cargo} repo
-  repo=$(cd "$IOS/.." && pwd)
+  local home_cargo=${CARGO_HOME:-$HOME/.cargo}
   export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$home_cargo=/cargo --remap-path-prefix=$repo=/youmo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
   export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$home_cargo=/cargo -ffile-prefix-map=$repo=/youmo"
   # the static library alone: the crate's cdylib is only for the generator below. The simulator's also trusts the

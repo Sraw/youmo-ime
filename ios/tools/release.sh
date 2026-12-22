@@ -60,6 +60,9 @@ pack() {
 }
 
 build() {
+  # for Gradle too: the engine's own tools make the pack
+  local repo=$REPO
+  . "$repo/tools/rust.sh"
   (cd "$REPO" && ${GRADLE:-./gradlew} :app:packTextIosPack :app:compileEmojiData :app:compileChaiziData :app:compileAuxCode \
     :app:compileCharInfo :app:compileCharLevels)
   TEXT_PACK=$(pack)
