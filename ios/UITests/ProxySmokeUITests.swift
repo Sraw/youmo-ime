@@ -244,6 +244,41 @@ extension TypingUITests {
         XCTAssertEqual(LifecycleTable.shape(homeAndBack), LifecycleTable.homeAndBack)
     }
 
+    /// 控制中心 and an alert of the system's over the keyboard and gone: LifecycleTable.overAndBack, what is typed still there.
+    // @Uat("LC-42")
+    func testOverlayLife() throws {
+        try proxyOn()
+        launch(["-testPanels", "YES"])
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func drag(_ from: (Double, Double), _ to: (Double, Double)) {
+            board.coordinate(withNormalizedOffset: CGVector(dx: from.0, dy: from.1))
+                .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: to.0, dy: to.1)))
+        }
+        func told(_ name: String, _ over: () -> Void, _ back: () -> Void) {
+            let mark = proxyLife().total
+            over()
+            sleep(2)
+            step("overlay-\(name)")
+            back()
+            sleep(2)
+            let now = proxyLife()
+            let calls = now.calls.suffix(max(0, now.total - mark)).map { "0 " + ($0.split(separator: " ").last ?? "") }
+            XCTAssertEqual(calls, LifecycleTable.overAndBack, name)
+            XCTAssertEqual(preedit, "ni", name)
+            XCTAssertEqual(fieldText(), field.placeholderValue ?? "", "nothing put in: \(name)")
+        }
+        type("ni")
+        told("control-centre", { drag((0.9, 0.005), (0.9, 0.6)) }, { drag((0.5, 0.9), (0.5, 0.1)) })
+        let alert = board.alerts.buttons.firstMatch
+        reach(app.buttons["askNotifications"])
+        app.buttons["askNotifications"].tap()
+        // asked once an install
+        guard alert.waitForExistence(timeout: 5) else { return }
+        alert.tap()
+        XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        XCTAssertEqual(preedit, "ni", "after an alert")
+    }
+
     /// The real proxy does each of ProxyCases as FakeProxy does; then each gesture the harness gives as values, once
     /// by a real finger and a real timer: the space slid, ⌫ held on pinyin, two thumbs at once, a glide, a candidate held.
     func testProxySmoke() throws {

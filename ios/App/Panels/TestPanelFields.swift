@@ -1,5 +1,6 @@
 #if DEBUG
 import SwiftUI
+import UserNotifications
 
 /// The panels' tests (`-testPanels YES`): a password shown as it is typed, only once asked for (the system keeps our
 /// keyboard out of the fields beside it too), and copies no test runner can make. `-fillClips <n>`: that many of 最近, `0` none;
@@ -45,6 +46,9 @@ struct TestPanelFields: View {
         } else {
             Button("密码框") { asked = true }.accessibilityIdentifier("askPassword")
         }
+        // an alert of the system's over the keyboard, the field keeping it
+        Button("系统弹框") { UNUserNotificationCenter.current().requestAuthorization(options: .alert) { _, _ in } }
+            .accessibilityIdentifier("askNotifications")
         Button("复制保密的") {
             UIPasteboard.general.items = [["public.utf8-plain-text": "hush", "org.nspasteboard.ConcealedType": Data()]]
         }

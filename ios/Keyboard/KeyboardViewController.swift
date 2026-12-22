@@ -157,7 +157,6 @@ final class KeyboardViewController: UIInputViewController {
         self.rows = rows
         _ = panels
         sizing = KeyboardSizing(view: view, rows: rows, bar: bar, keys: keys)
-        // a host app suspended soon after: the learning store let go before (viewDidDisappear may not come first)
         for name in [Notification.Name.NSExtensionHostWillResignActive, .NSExtensionHostDidEnterBackground] {
             NotificationCenter.default.addObserver(self, selector: #selector(hostLeaves), name: name, object: nil)
         }
@@ -224,10 +223,15 @@ final class KeyboardViewController: UIInputViewController {
     }
 
     @objc private func hostLeaves(_ note: Notification) {
-        life(note.name == .NSExtensionHostDidEnterBackground ? "hostDidEnterBackground" : "hostWillResignActive")
-        panels.hostLeaves(background: note.name == .NSExtensionHostDidEnterBackground)
-        // a held Backspace would go on past the closed engine, deleting as a keyboard without one
+        let background = note.name == .NSExtensionHostDidEnterBackground
+        life(background ? "hostDidEnterBackground" : "hostWillResignActive")
+        panels.hostLeaves(background: background)
+        // a Backspace held as something comes over the keys is let go of over it, untold
         keys.leaves()
+        turn.drop([.backspace])
+        // 控制中心 or an alert over the app, which may be back at once: what is typed stays. Suspended without another word,
+        // the process lets go of the store by [Held]
+        guard background else { return }
         // a key would open the store again; a field's start still waiting is the one that comes back
         turn.drop([.key, .backspace])
         if Typing.shared.owned(by: self) {
@@ -244,9 +248,9 @@ final class KeyboardViewController: UIInputViewController {
     // back from 控制中心 or an alert with the keyboard still up: viewWillAppear need not come to start the field again
     @objc private func hostBack(_ note: Notification) {
         life("hostDidBecomeActive")
-        guard fieldLeft, view.window != nil else { return }
+        guard view.window != nil else { return }
         turn.run { [weak self] in
-            guard let self, self.fieldLeft else { return }
+            guard let self, !self.anotherField(), self.fieldLeft else { return }
             self.startField(again: true)
         }
     }
@@ -852,14 +856,14 @@ final class KeyboardViewController: UIInputViewController {
 
     /// Text in at the cursor, what is typed left on the bar.
     func putIn(_ text: String, paste: Bool) {
-
-    private func pick(_ index: Int, _ text: String) {
-        guard reground(key: nil, picked: text, wanted: true) == .go else { return }
-        if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }
         write(paste ? fieldPaste(text: text, seen: around) : fieldType(text: text, seen: around))
         // the engine is not to take it for its own last word
         if reground(key: text) == .go, !keys.composing { tell(started: false) }
     }
+
+    private func pick(_ index: Int, _ text: String) {
+        guard reground(key: nil, picked: text, wanted: true) == .go else { return }
+        if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }
     }
 
     /// No engine (no pack, or it failed): keys type themselves ([KeyPress.plain]), and nothing is being typed.
