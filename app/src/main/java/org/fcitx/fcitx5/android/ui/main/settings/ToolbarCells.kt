@@ -67,7 +67,8 @@ abstract class ToolbarCells(context: Context) : ViewGroup(context) {
             v.layout(to.left, to.top, to.right, to.bottom)
             val from = was.put(v, to)
             // a rotation or a new width is no move
-            if (from == null || from == to || changed || ms <= 0) continue
+            val still = changed || ms <= 0
+            if (from == null || from == to || still) continue
             v.translationX += from.left - to.left
             v.translationY += from.top - to.top
             v.animate().translationX(0f).translationY(0f).setDuration(ms).setInterpolator(Motion.Curve.Move.interpolator)
@@ -284,7 +285,8 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
         private val badge = TextView(context).apply {
             setText(R.string.toolbar_on_bar_landscape)
             textSize = BADGE_SP
-            maxLines = 1
+            isSingleLine = true
+            ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(6), dp(1), dp(6), dp(1))
             setTextColor(context.styledColor(MaterialR.attr.colorOnPrimary))
             background = GradientDrawable().apply {
@@ -308,6 +310,9 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
             chooses(this)
         }
 
+        private fun said(button: ToolbarButton) =
+            context.getString(R.string.toolbar_said_with, says(button), context.getString(R.string.toolbar_on_bar_landscape_said))
+
         fun dress(item: Item) {
             val held = item.kind != Kind.Button
             val accent = context.styledColor(android.R.attr.colorPrimary)
@@ -324,7 +329,7 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
             circle.imageTintList = ColorStateList.valueOf(context.styledColor(android.R.attr.textColorPrimary))
             name.visibility = if (held) INVISIBLE else VISIBLE
             badge.visibility = if (item.badge && !held) VISIBLE else GONE
-            contentDescription = if (item.badge) "${says(button)}，${badge.text}" else says(button)
+            contentDescription = if (item.badge) said(button) else says(button)
         }
     }
 

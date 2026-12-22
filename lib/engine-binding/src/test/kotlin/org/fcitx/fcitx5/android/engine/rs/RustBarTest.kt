@@ -292,6 +292,28 @@ class RustBarTest {
     }
 
     @Test
+    @Uat("TB-372")
+    fun onlyAButtonTheKeyboardShowsNowMakesWay() {
+        // eight slots: the arrow, ⌄ and ⋯ leave five, and 简繁 is not here
+        val (stored, narrow) = "undo,redo,trad_simp,clipboard,cursor_move,-globe,|,hide" to Room(800, 100, menu = true)
+        val here = listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.Clipboard, ToolbarButton.CursorMove, ToolbarButton.Hide)
+        fun put(button: ToolbarButton, here: List<ToolbarButton>) = RustBarRules.toolbarMoved(stored, button, Place.Left, narrow, here = here)!!.displaced
+        assertEquals("the page has them all", listOf(ToolbarButton.CursorMove), put(ToolbarButton.Theme, emptyList()))
+        assertEquals(emptyList<ToolbarButton>(), put(ToolbarButton.Theme, here))
+        assertEquals(null, RustBarRules.toolbarMenu(stored + ",theme", ToolbarButton.CursorMove, Room(700, 100, menu = true))!!.here)
+        assertEquals(Place.Toolbar, RustBarRules.toolbarMenu(stored, ToolbarButton.CursorMove, Room(700, 100, menu = true), here)!!.here)
+    }
+
+    @Test
+    @Uat("TB-390")
+    fun aButtonLetGoWhereItWasChangesNothing() {
+        for (stored in listOf("", "undo,-redo,clipboard,|,hide")) {
+            val still = RustBarRules.toolbarMoved(stored, ToolbarButton.Clipboard, Place.Toolbar, room, at = if (stored.isEmpty()) 3 else 1)!!
+            assertEquals(stored to emptyList<ToolbarButton>(), still.stored to still.displaced)
+        }
+    }
+
+    @Test
     @Uat("TB-373")
     fun aSwipeAcrossTheBarNotDownIt() {
         assertTrue(RustBarRules.swipedAcross(-90f, 20f, 60f))

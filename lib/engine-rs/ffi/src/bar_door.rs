@@ -100,19 +100,23 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             o.buttons(&p.layout.pinned).buttons(&p.slots.overflow).buttons(&p.layout.panel).buttons(&p.hidden)
         }
         53 => {
-            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
+            let (raw, button) = (i.text(), Button::ALL[i.number() as usize]);
             let (to, at) = (Place::ALL[i.number() as usize], usize::try_from(i.number()).ok());
-            o.moved(config.moved(button, to, at, i.room(), |_| true))
+            let (config, room, here) = (ToolbarConfig::parse(&raw), i.room(), i.here());
+            // room for it with every button on offer, those it sends away of the ones here
+            let fits = config.moved(button, to, at, room, |_| true).is_some();
+            o.moved(config.moved(button, to, at, room, here).filter(|_| fits), &raw)
         }
         54 => {
-            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
-            let right = i.flag();
-            o.moved(config.stepped(button, right, i.room(), |_| true))
+            let (raw, button, right) = (i.text(), Button::ALL[i.number() as usize], i.flag());
+            o.moved(ToolbarConfig::parse(&raw).stepped(button, right, i.room(), |_| true), &raw)
         }
         55 => {
             let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
-            let Some(m) = config.menu(button, i.room(), |_| true) else { return o.flag(false) };
-            let o = o.flag(true).number(m.here.map_or(-1, |p| p as i32)).flag(m.steps[0]).flag(m.steps[1]);
+            let room = i.room();
+            let Some(m) = config.menu(button, room, |_| true) else { return o.flag(false) };
+            let here = config.menu(button, room, i.here()).and_then(|m| m.here);
+            let o = o.flag(true).number(here.map_or(-1, |p| p as i32)).flag(m.steps[0]).flag(m.steps[1]);
             o.all(m.places, |o, (place, fits)| o.number(place as i32).flag(fits))
         }
         58 => {
@@ -201,6 +205,12 @@ impl In<'_> {
         }
     }
 
+    /// The buttons the keyboard shows somewhere now, told of; none, the settings page's: all.
+    fn here(&mut self) -> impl Fn(Button) -> bool {
+        let here = self.buttons();
+        move |b| here.is_empty() || here.contains(&b)
+    }
+
     // ToolbarButton's ordinals are Button::ALL's, held by RustBarTest
     fn buttons(&mut self) -> Vec<Button> {
         self.many(|i| Button::ALL[i.number() as usize])
@@ -208,8 +218,8 @@ impl In<'_> {
 }
 
 impl Out {
-    fn moved(self, moved: Option<Moved>) -> Self {
-        let stored = moved.as_ref().map(|m| m.config.serialize());
+    fn moved(self, moved: Option<Moved>, raw: &str) -> Self {
+        let stored = moved.as_ref().map(|m| m.stored(raw));
         self.maybe(stored.as_deref()).buttons(&moved.map_or(vec![], |m| m.displaced))
     }
 

@@ -290,6 +290,17 @@ pub struct Moved {
     pub displaced: Vec<Button>,
 }
 
+impl Moved {
+    /// `raw` itself where nothing moved, so a bar never arranged stays one.
+    pub fn stored(&self, raw: &str) -> String {
+        if ToolbarConfig::parse_for(raw, self.config.own) == self.config {
+            raw.to_owned()
+        } else {
+            self.config.serialize()
+        }
+    }
+}
+
 /// The settings page: the bar shut and open and ⋯'s panel as `slots` has them, and the hidden; each once, as the first
 /// change makes it.
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -463,6 +474,10 @@ impl ToolbarConfig {
         room: Room,
         has: impl Fn(Button) -> bool,
     ) -> Option<Moved> {
+        let still = Some(Moved { config: self.clone(), displaced: vec![] });
+        if matches!(to, Place::Panel | Place::Hidden) && self.place(button) == to {
+            return still;
+        }
         let mut c = Self { one_home: true, ..self.clone() };
         let was = c.take(button);
         let shown = Item { button, shown: true };
@@ -488,6 +503,10 @@ impl ToolbarConfig {
         }
         if c.sides(&has) > self.sides(&has) && !c.fits(room, &has) {
             return None;
+        }
+        let seen = self.seen_at(to, room, &has);
+        if seen.contains(&button) && seen == c.seen_at(to, room, &has) {
+            return still;
         }
         let after = c.on_bar(room, &has);
         let gone = |b: &Button| *b != button && !after.contains(b);

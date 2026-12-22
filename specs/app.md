@@ -59,7 +59,7 @@ as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's pict
 past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
 show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
 read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
-A long press on a button of the bar's or of the panel's (`KawaiiBarComponent.showButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
+A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
 `ToolbarConfig::menu`: the places it is not in (left, right, on the toolbar, the panel, hidden), greyed where the bar has no room, and 工具栏设置…; saved at once with an undo
 chip that says whom it sent to the panel (`toolbarMoved`: a full toolbar's last shown makes way). The same menu is the settings page's. The gear has none but the way to that page, so
 nobody locks himself out. Pinned 🌐 (the input method

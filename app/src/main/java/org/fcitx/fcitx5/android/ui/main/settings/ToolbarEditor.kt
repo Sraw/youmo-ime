@@ -344,7 +344,8 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
             x = e.getX(at)
             y = e.getY(at)
         }
-        if (held == null && action == MotionEvent.ACTION_MOVE && under != null && maxOf(kotlin.math.abs(x - downX), kotlin.math.abs(y - downY)) > slop) {
+        val moved = action == MotionEvent.ACTION_MOVE && maxOf(kotlin.math.abs(x - downX), kotlin.math.abs(y - downY)) > slop
+        if (held == null && under != null && moved) {
             removeCallbacks(lift)
             if (underOnBar) lift() else under = null
         }

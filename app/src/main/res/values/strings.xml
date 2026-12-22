@@ -582,7 +582,8 @@
     <string name="toolbar_zone_right">Right</string>
     <string name="toolbar_open_empty">Drag one in</string>
     <string name="toolbar_fixed">This one stays here</string>
-    <string name="toolbar_on_bar_landscape">On the bar in landscape</string>
+    <string name="toolbar_on_bar_landscape">Landscape bar</string>
+    <string name="toolbar_on_bar_landscape_said">On the bar in landscape</string>
     <string name="toolbar_place_left">on the left</string>
     <string name="toolbar_place_right">on the right</string>
     <string name="toolbar_place_open">shown once expanded</string>
@@ -590,6 +591,7 @@
     <string name="toolbar_place_hidden">hidden</string>
     <string name="toolbar_fixed_said">%1$s, stays here</string>
     <string name="toolbar_place_said">%1$s, %2$s, %3$d of %4$d</string>
+    <string name="toolbar_said_with">%1$s, %2$s</string>
     <string name="toolbar_choose_place">choose its place</string>
     <string name="toolbar_note_english">English only</string>
     <string name="toolbar_note_chinese">Only with input methods that have it</string>

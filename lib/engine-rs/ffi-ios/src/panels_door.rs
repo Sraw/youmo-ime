@@ -311,11 +311,8 @@ pub struct BarMoved {
     pub displaced: Vec<String>,
 }
 
-impl From<Moved> for BarMoved {
-    fn from(m: Moved) -> Self {
-        let displaced = m.displaced.iter().map(|b| b.key().into()).collect();
-        BarMoved { stored: m.config.serialize(), displaced }
-    }
+fn barred(m: Moved, stored: &str) -> BarMoved {
+    BarMoved { stored: m.stored(stored), displaced: m.displaced.iter().map(|b| b.key().into()).collect() }
 }
 
 /// [key] put in [place], there before the [at]th beside it, or with none where the menu puts it
@@ -336,7 +333,7 @@ pub fn bar_moved(
     let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
     let at = at.and_then(|at| usize::try_from(at).ok());
     let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
-    config(&stored).moved(button, to, at, room, has(&works)).map(BarMoved::from)
+    config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
 }
 
 /// [key] one to the left or the [right] on the settings page's bar; none at the end.
@@ -351,7 +348,7 @@ pub fn bar_stepped(
     menu: bool,
 ) -> Option<BarMoved> {
     let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
-    config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(BarMoved::from)
+    config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(|m| barred(m, &stored))
 }
 
 /// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one).

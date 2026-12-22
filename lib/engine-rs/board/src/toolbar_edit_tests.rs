@@ -260,7 +260,8 @@ fn one_a_platform_has_in_its_panel_is_there_only_on_it() {
     let theirs = ToolbarConfig::parse_for("undo,-quick_input,|,hide", OWN);
     assert_eq!(keys(&theirs.page(room(10), ALL).layout.panel), ["quick_input", "theme"]);
     assert_eq!(ToolbarConfig::parse(&theirs.serialize()).place(Button::QuickPhrase), Place::Hidden);
-    let chosen = theirs.moved(Button::QuickPhrase, Place::Panel, None, room(10), ALL).unwrap().config;
+    let away = theirs.moved(Button::QuickPhrase, Place::Hidden, None, room(10), ALL).unwrap().config;
+    let chosen = away.moved(Button::QuickPhrase, Place::Panel, None, room(10), ALL).unwrap().config;
     assert_eq!(ToolbarConfig::parse(&chosen.serialize()).place(Button::QuickPhrase), Place::Panel, "chosen: anywhere");
     // one this keyboard has not: on no line of its page, its place kept in the list
     let has = |b: Button| b != Button::Undo;
@@ -287,4 +288,21 @@ fn a_held_button_goes_to_the_slot_under_the_finger_or_to_the_nearer_side() {
     assert_eq!(at(left, Button::Undo, false, 1.4), (Place::Left, 0));
     assert_eq!(at(left, Button::Undo, false, 1.6), (Place::Left, 1));
     assert_eq!(at(left, Button::Undo, false, 4.0), (Place::Left, 2));
+}
+
+// @Uat("TB-390")
+#[test]
+fn let_go_on_its_own_slot_nothing_changes() {
+    for (raw, button, place, at) in [
+        ("", Button::Redo, Place::Toolbar, 1),
+        ("", Button::Emoji, Place::Right, 0),
+        ("undo,-redo,-theme,clipboard,|,hide,|,globe", Button::Clipboard, Place::Toolbar, 1),
+    ] {
+        let m = put(raw, button, place, Some(at), 10);
+        assert_eq!((m.config == ToolbarConfig::parse(raw), m.stored(raw).as_str()), (true, raw));
+        assert!(m.displaced.is_empty());
+        assert_ne!(put(raw, button, Place::Left, None, 10).stored(raw), raw);
+    }
+    let m = put("", Button::Theme, Place::Panel, None, 10);
+    assert_eq!(m.stored(""), "", "in the panel already: no first change");
 }

@@ -572,6 +572,7 @@
     <string name="toolbar_open_empty">拖一个进来</string>
     <string name="toolbar_fixed">固定在这里</string>
     <string name="toolbar_on_bar_landscape">横屏在栏上</string>
+    <string name="toolbar_on_bar_landscape_said">横屏在栏上</string>
     <string name="toolbar_place_left">左边</string>
     <string name="toolbar_place_right">右边</string>
     <string name="toolbar_place_open">展开后显示</string>
@@ -579,6 +580,7 @@
     <string name="toolbar_place_hidden">已隐藏</string>
     <string name="toolbar_fixed_said">%1$s，固定在这里</string>
     <string name="toolbar_place_said">%1$s，%2$s，第 %3$d 个，共 %4$d 个</string>
+    <string name="toolbar_said_with">%1$s，%2$s</string>
     <string name="toolbar_choose_place">选位置</string>
     <string name="toolbar_note_english">只在英文里出现</string>
     <string name="toolbar_note_chinese">只在有这个开关的输入法里出现</string>

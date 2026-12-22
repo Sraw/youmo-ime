@@ -331,6 +331,20 @@ class ToolbarPageUatTest {
 
     @Test
     @Uat("TB-393")
+    @Config(qualifiers = "en-rUS-w360dp-h740dp-port-440dpi")
+    fun theMarkForLandscapeFitsItsCellInEnglish() = page {
+        val res = st.activity.resources
+        val cell = editor.viewOf(ToolbarButton.Globe)!!.first
+        val mark = KeyboardHarness.all(cell).filterIsInstance<TextView>().single { it.isShown && it.text.toString() == res.getString(R.string.toolbar_on_bar_landscape) }
+        fun wide(words: String) = mark.paint.measureText(words) + mark.paddingLeft + mark.paddingRight
+        val long = res.getString(R.string.toolbar_on_bar_landscape_said)
+        assertTrue("the measure tells", wide(long) > cell.width)
+        assertTrue("${wide(mark.text.toString())} in ${mark.width} of ${cell.width}", wide(mark.text.toString()) <= mark.width && mark.width <= cell.width)
+        assertTrue(cell.contentDescription.toString(), cell.contentDescription.endsWith(long))
+    }
+
+    @Test
+    @Uat("TB-393")
     @Config(qualifiers = "zh-rCN-w851dp-h393dp-land-440dpi")
     fun inLandscapeTheHeadingsAreInTheBarAndThePanelHasRoom() = page {
         says("平时")
