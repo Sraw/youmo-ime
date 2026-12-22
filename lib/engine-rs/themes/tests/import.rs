@@ -516,7 +516,8 @@ fn a_themes_single_keys_sounds_come_in_and_too_many_are_refused() {
     let example = example("uat/fixtures/theme-sounds-icons");
     let of = |name: &str| example.iter().find(|(n, _)| n == name).unwrap().1.clone();
     let text = String::from_utf8(of("theme.xml")).unwrap();
-    let (before, rest) = text.split_once("<sounds>").unwrap();
+    // the last: its comment names one too
+    let (before, rest) = text.rsplit_once("<sounds>").unwrap();
     let after = rest.split_once("</sounds>").unwrap().1;
     let wav = example.iter().find(|(n, _)| n.ends_with(".wav")).unwrap().1.clone();
     let mut files: Vec<_> =
