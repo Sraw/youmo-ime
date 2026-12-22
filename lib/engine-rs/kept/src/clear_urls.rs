@@ -310,6 +310,10 @@ impl ClearUrls {
                 let is_query_value = start > 0 && current.as_bytes()[start - 1] == b'=';
                 // a target that does not decode cleanly stays wrapped: the redirect still reaches it
                 let Some(target) = decode_url(target, is_query_value) else { continue };
+                // a rule takes any `u=` for a wrapped link: `igsh=…U=`, `menu=1`
+                if !is_url(&target) {
+                    continue;
+                }
                 // its own trackers too, which a browser would clear on its next request
                 return self.transform_with(&target, redirects + 1);
             }

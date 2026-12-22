@@ -59,7 +59,9 @@ class ClearURLs(rawRules: String) {
                     match.groupValues.getOrNull(1)?.let {
                         val start = match.groups[1]?.range?.first ?: 0
                         // a target that does not decode cleanly stays wrapped: the redirect still reaches it
-                        val target = decodeURL(it, isQueryValue = current.getOrNull(start - 1) == '=') ?: return@forEach
+                        val target = decodeURL(it, isQueryValue = current.getOrNull(start - 1) == '=')
+                            // a rule takes any `u=` for a wrapped link: `igsh=…U=`, `menu=1`
+                            ?.takeIf { t -> urlPattern.matchesAt(t, 0) } ?: return@forEach
                         log(if (BuildConfig.DEBUG) "$url ~> $target" else "(redirect)")
                         // its own trackers too, which a browser would clear on its next request
                         return transformWith(target, map, redirects + 1)
