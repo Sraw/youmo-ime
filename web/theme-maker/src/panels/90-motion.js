@@ -156,7 +156,7 @@
         } } })));
         if (e && e.kind !== 'none') {
           el.append(row('图片', select(files.map((n) => [n, n]).concat(files.includes(e.file) ? [] : [[e.file, e.file + '（缺）']]), e.file, (file) => patch({ file }))));
-          if (e.kind === 'ripple-image') el.append(row('最大半径', number(e.radius, (r) => patch({ radius: r ?? 100 }), { min: EFFECT.radius[0], max: EFFECT.radius[1], step: 10, unit: '% 键宽' })));
+          if (e.kind === 'ripple-image') el.append(row('最大半径', number(e.radius, (r) => patch({ radius: r ?? 100 }), { min: EFFECT.radius[0], max: EFFECT.radius[1], step: 10, unit: '%' }), h('span', { className: 'muted', textContent: '100% 是从键的正中到角上' })));
           else {
             el.append(row('个数', number(e.count, (c) => patch({ count: c ?? 8 }), { min: 1, max: EFFECT.count, unit: '个' })));
             el.append(row('散开', number(e.spread, (s) => patch({ spread: s ?? 0 }), { min: 0, max: EFFECT.spreadDp, unit: 'dp' })));

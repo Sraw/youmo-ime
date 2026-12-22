@@ -89,6 +89,14 @@
     return null;
   }
 
+  // the app refuses a pack named as a built-in theme or pack (ThemeFilesManager.packClash): the names the page is given,
+  // looked up as ThemePackFiles.builtinClash does, by the name and, for two versions, each version's ref
+  function nameProblem(L, format, name, variants = []) {
+    if (name == null || !L.isPlainFileName(name) || name.startsWith('.') || /#(light|dark)$/.test(name)) return '主题名 "' + name + '" 不能做文件名';
+    if ([name, ...(variants.length > 1 ? variants.map((v) => name + '#' + v) : [])].some((n) => (format.builtinNames || []).includes(n))) return '主题名 "' + name + '" 是 App 内置主题的名字，App 不会收；换一个名字';
+    return null;
+  }
+
   /**
    * What the app refuses on import that the engine does not see (ThemePackFiles.check): the name, the files the
    * theme names and does not bring, images past their sides, entries past the zip's limits. `[{level: "error", line: 0, message}]`.
@@ -100,11 +108,8 @@
     // the engine's reading of it (the name as the app reads it, the blank keys by the app's own rule: BlankKeys)
     const read = E.readTheme(d.xml, null, null);
     if (!read.ok) return read.problems.map((p) => ({ level: 'error', line: p.line || 0, message: p.message }));
-    const name = read.theme.name;
-    if (name == null || !L.isPlainFileName(name) || name.startsWith('.') || /#(light|dark)$/.test(name)) bad('主题名 "' + name + '" 不能做文件名');
-    // the app refuses a pack named as a built-in theme or pack (ThemeFilesManager.packClash): the names the page is
-    // given, looked up as ThemePackFiles.builtinClash does, by the name and, for two versions, each version's ref
-    else if ([name, ...(read.theme.variants.length > 1 ? read.theme.variants.map((v) => name + '#' + v) : [])].some((n) => (format.builtinNames || []).includes(n))) bad('主题名 "' + name + '" 是 App 内置主题的名字，App 不会收；换一个名字');
+    const misnamed = nameProblem(L, format, read.theme.name, read.theme.variants);
+    if (misnamed) bad(misnamed);
     const xml = uncommented(d.xml);
     const named = new Set();
     for (const m of xml.matchAll(srcOf('picture|cut|font|icon|sound', 'src|file'))) named.add(fileOf(m) + '|' + m[1]);
@@ -483,6 +488,14 @@
     { id: 'small', label: '小屏 720p', w: 720, h: 1280, density: 2 },
     { id: 'tablet', label: '平板 10"', w: 1600, h: 2560, density: 2 },
   ];
+  /** What the page runs on, by its user agent: `computer`, `android`, `harmony`, `iphone`. HarmonyOS 4 runs Android's app. */
+  function deviceOf(agent, touches = 0) {
+    if (/Android/.test(agent)) return 'android';
+    if (/OpenHarmony|HarmonyOS|ArkWeb/.test(agent)) return 'harmony';
+    // an iPad calls itself a Mac
+    return /iPhone|iPad|iPod/.test(agent) || (/Macintosh/.test(agent) && touches > 1) ? 'iphone' : 'computer';
+  }
+
   const KEYBOARD_DP = { portrait: 267, landscape: 192, landscapeLarge: 224 };
   const LARGE_SHORT_SIDE_DP = 600;
 
@@ -1083,7 +1096,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

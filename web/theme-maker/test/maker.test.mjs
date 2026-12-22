@@ -804,3 +804,18 @@ test('a small broken theme.xml opens without holding the page; one past the app\
   await assert.rejects(M.open(E, L, FORMAT, enc(big)), (e) => e.code === 'limit' && M.openError(e) === 'theme.xml 超过 1 MB，App 收不了');
   await assert.rejects(M.open(E, L, FORMAT, L.writeZip([['theme.xml', enc(big)]])), (e) => e.code === 'limit' && M.openError(e) === 'theme.xml 超过 1 MB，App 收不了');
 });
+
+test('the device a page is read on, by its user agent: HarmonyOS 4 runs Android\'s app, an iPad calls itself a Mac', () => {
+  assert.equal(M.deviceOf('Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/140.0 Mobile'), 'android');
+  assert.equal(M.deviceOf('Mozilla/5.0 (Linux; Android 12; HarmonyOS; NOH-AN00) Mobile'), 'android');
+  assert.equal(M.deviceOf('Mozilla/5.0 (Phone; OpenHarmony 5.0) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile'), 'harmony');
+  assert.equal(M.deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'), 'iphone');
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15';
+  assert.equal(M.deviceOf(mac, 5), 'iphone');
+  assert.equal(M.deviceOf(mac, 0), 'computer');
+});
+
+test('a theme\'s name as given: what no file can be named and the app\'s own themes\' names are refused', () => {
+  for (const n of ['a/b', '.x', '..', 'x#dark', FORMAT.builtinNames[0]]) assert.notEqual(M.nameProblem(L, FORMAT, n), null, n);
+  assert.equal(M.nameProblem(L, FORMAT, '我的主题'), null);
+});

@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { newcomer } from './newcomer.mjs';
 import { skinFixtures } from '../tools/make-skin-fixtures.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -717,6 +718,7 @@ async function main() {
       const blank = await js(`(() => { const c = document.getElementById('preview'); const e = document.createElement('canvas'); e.width = c.width; e.height = c.height; return c.width === 0 || c.toDataURL() === e.toDataURL(); })()`);
       check(!blank, board + ': the preview drawn: ' + await js(`document.getElementById('problems').textContent`));
     }
+    await newcomer({ b, js, check, url });
   } finally {
     await b.close();
     server.close();
