@@ -140,22 +140,22 @@ export default function quickPhrasesTest() {
     // the folder's places crossed with another's, a second batch read on: each run not known yet is one read
     it('aFoldersRowsAreReadARunAtATime', 0, () => {
       const reads: string[] = [];
-      const read = (from: number, many: number): string[] => {
+      const read = (from: number, many: number): QuickRow[] => {
         reads.push(`${from}+${many}`);
-        const words: string[] = [];
+        const words: QuickRow[] = [];
         // the list ends at its 12th
         for (let n = from; n < Math.min(from + many, 12); n++) {
-          words.push(`t${n}`);
+          words.push({ index: n, text: `t${n}`, hint: `n${n}` });
         }
         return words;
       };
-      const said = (rows: QuickRow[]): string => rows.map((r: QuickRow) => `${r.index}:${r.text}`).join(' ');
+      const said = (rows: QuickRow[]): string => rows.map((r: QuickRow) => `${r.index}:${r.text}${r.hint}`).join(' ');
       const first = rowsAt([0, 1, 4, 6], [], read);
-      expect(said(first)).assertEqual('0:t0 1:t1 4:t4 6:t6');
+      expect(said(first)).assertEqual('0:t0n0 1:t1n1 4:t4n4 6:t6n6');
       expect(reads.join(' ')).assertEqual('0+2 4+1 6+1');
       reads.splice(0, reads.length);
       const more = rowsAt([0, 1, 4, 6, 7, 8, 11, 12], first, read);
-      expect(said(more)).assertEqual('0:t0 1:t1 4:t4 6:t6 7:t7 8:t8 11:t11 12:');
+      expect(said(more)).assertEqual('0:t0n0 1:t1n1 4:t4n4 6:t6n6 7:t7n7 8:t8n8 11:t11n11 12:');
       expect(reads.join(' ')).assertEqual('7+2 11+2');
       expect(rowsAt([], first, read).length).assertEqual(0);
     });

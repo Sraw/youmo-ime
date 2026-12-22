@@ -2084,7 +2084,7 @@ struct KeyboardPage {
           ClipboardPanel({ colors: this.colors })
         }
         if (this.shown.quickList && !this.shown.clipboard) {
-          QuickListPanel({ colors: this.colors })
+          QuickListPanel({ colors: this.colors, held: (index: number, text: string) => this.held(index, text, false) })
         }
         if (this.editing.open) {
           TextEditPanel({ colors: this.colors })

@@ -223,3 +223,9 @@
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testATapOnTheCodeRowMovesTheCursor（QuickInputHarnessTests）。
 - **鸿蒙**：手工照做，普通框就行。
 - **Rust**：`temp_mode_taps.rs` 的 `a_tap_in_quick_inputs_code_moves_its_cursor_in_any_field`、`host_tests.rs` 的 `a_tap_on_quick_inputs_code_row_moves_its_cursor`；设备上手工跑。
+
+### QU-310 [P1] 鸿蒙：展开候选、快速输入列表里候选旁的小字都在，列表长按有菜单
+- **前提**：B0，鸿蒙；**快速输入** 里有 20 条以上，其中两条关键词都是 `#wz`、注释「百度」「新浪」。
+- **操作**：1. 进快速输入打 `#wz`，点 ⌄ 展开。2. 换五笔 98，打 `g`，点 ⌄ 展开往下翻。3. 打开快速输入的 **列表**，进快速输入，翻到第 17 条以后；长按一条，点 **编辑**；再长按一条自己的，点 **删除**，再 **撤销**。
+- **预期**：1. 展开后两条旁边仍写着「百度」「新浪」。2. 每个候选后面有还要打的编码，长的一整格不叠到旁边。3. 每一条上面都有注释或关键词；长按出菜单（上屏、复制、编辑、删除），和长按候选一样，删掉的能撤销。
+- **自动**：小字按位置给见 Rust `quick_inputs_notes_are_told_past_the_bars_candidates`；画出来的在设备上看。

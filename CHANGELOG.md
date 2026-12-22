@@ -114,6 +114,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
 - 添加输入法的框里，名字和上一个输入法的说明挤在一起，分不清谁是谁的；现在一个一行，中间空开。新增主题、新增布局、插入变量、导入的词的列表也一样。安卓。
 - 鸿蒙：数字键盘能锁住了，和安卓一样：长按 **返回** 锁上（角上出现小锁），换框、收起再弹出都还是数字键盘，点 **返回** 或再长按解开。点 123 打开的数字键盘，换到下一个普通框也留着；从它打开的符号面板返回时回到数字键盘。
+- 鸿蒙：展开候选后，候选旁边的小字也在了（五笔等码表还要打什么、快速输入的注释），不再只有字。快速输入显示成列表时，长按一条有菜单（上屏、复制、编辑、删除），第 17 条起也有注释。
 - 鸿蒙：输入框收下了字却没写进去时（网页里的框转屏后最常见），字不再不声不响地丢掉：键盘上方写着「没写进去：…，点一下输入框」，点那一行再写一次。候选、手写、剪贴板、快速输入都一样，框只是慢的话不会写两份。
 - 鸿蒙：手写还没上屏就点到别的框或收起了键盘，写的字以前会丢；现在下一个框里提示「刚才没上屏的：…」，点 **放到这里** 才写，最多留 5 分钟。密码、数字、电话、日期和无痕的框里不提示，也不写。
 - 鸿蒙：备份、主题、布局、词库和短语导出到一半没写全（存储满了、网盘断了）时，现在说没有保存成，不再留下一个看着像好的、其实恢复不了的文件。
@@ -225,6 +226,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.
 - Android: in the box for adding an input method, a name stood closer to the description of the one above than to its own; each is a row of its own now, with space between. So are the lists for a new theme, a new layout, inserting a variable and imported words.
 - HarmonyOS: the number pad can be locked as on Android: hold **返回** (a small lock appears) and it stays through other boxes and hiding, till you tap **返回** or hold it again. Opened with 123, it also stays for the next ordinary box, and symbols opened from it go back to it.
+- HarmonyOS: the expanded candidates keep the small text beside each (the rest of a table's code, quick input's notes). With quick input shown as a list, holding an entry opens its menu (put in, copy, edit, delete), and entries past the 16th have their notes.
 - HarmonyOS: text a box accepted but never put in (a web page's box after the screen turned, most often) is no longer lost without a word: the line above the keys says 「没写进去：…，点一下输入框」, and a tap on it writes the text again. So for candidates, handwriting, the clipboard and quick input; a box that is only slow does not get it twice.
 - HarmonyOS: handwriting not yet put in was lost when you tapped another box or put the keyboard away. The next box offers it now (「刚才没上屏的：…」); it is written only when you tap **放到这里**, and kept for five minutes at most. Never offered in password, number, phone, date or private boxes.
 - HarmonyOS: a backup, theme, layout, word list or phrase list that could not be written whole (storage full, a cloud folder cut off) is said not to be saved, and no longer leaves a file that looks good and cannot be restored.

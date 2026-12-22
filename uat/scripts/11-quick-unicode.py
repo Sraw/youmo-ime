@@ -260,3 +260,6 @@ def qu33(d):
     check(not any("快速输入" in x for x in lab), f"退格后栏上 {lab}")
     check(d.key_node("q"), "退出快速输入后不在字母键盘")
     return "数字键盘上长按「符」进快速输入换到字母键盘，退出后留在字母键盘"
+
+
+case("QU-310", platforms="harmony", needs="manual:鸿蒙展开候选和快速输入列表里的小字、长按菜单")(lambda d: None)

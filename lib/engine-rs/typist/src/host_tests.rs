@@ -296,3 +296,17 @@ fn the_bars_toggles_are_offered_and_flipped_by_button() {
     offer(&mut s, &[]);
     assert!(!s.trad_simp && !s.full_width && !s.punctuation);
 }
+
+#[test]
+fn quick_inputs_notes_are_told_past_the_bars_candidates() {
+    let mut t = open(&pack("quick-notes", &[]));
+    let mine: String = (0..20).map(|i| format!("k{i} text{i}\n")).collect();
+    let mine = format!("#youmo-quickphrase-v2\n{mine}").into_bytes();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    let r = t.quick_phrase(true).unwrap();
+    assert!(r.hints.len() < 20, "{r:?}");
+    let page = t.candidates_read(0, 100).unwrap();
+    let noted =
+        page.words.iter().zip(&page.hints).take(20).filter(|(w, h)| w.strip_prefix("text") == h.strip_prefix('k'));
+    assert_eq!((page.words.len(), page.hints.len(), noted.count()), (21, 21, 20), "{page:?}");
+}

@@ -1770,13 +1770,13 @@ export class Typing {
   static candidatesFrom(from: number, count: number): CandidatePage {
     const engine = Typing.shownBy();
     if (engine === undefined) {
-      return { words: [], readings: [] };
+      return { words: [], readings: [], hints: [] };
     }
     try {
       return engine.candidatesRead(from, count);
     } catch (e) {
       hilog.error(DOMAIN, TAG, 'candidates: %{public}s', messageOf(e));
-      return { words: [], readings: [] };
+      return { words: [], readings: [], hints: [] };
     }
   }
 

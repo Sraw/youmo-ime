@@ -3,6 +3,8 @@
 export interface CandidatePage {
   words: string[];
   readings: string[][];
+  /** The small text after each word, as KeyReply's; none where no word has one. */
+  hints: string[];
 }
 
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
@@ -741,7 +743,7 @@ export class Engine {
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
   candidates(from: number, count: number): string[];
-  /** candidates with their readings, as KeyReply's. */
+  /** candidates with their readings and hints, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
   /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
   quickListFolders(): string[];

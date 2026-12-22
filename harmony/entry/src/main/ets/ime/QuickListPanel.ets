@@ -14,6 +14,7 @@ function colorOf(colors: Record<string, number>, name: string): string {
 @ComponentV2
 export struct QuickListPanel {
   @Param colors: Record<string, number> = {};
+  @Param held: (index: number, text: string) => void = () => {};
   @Local shown: Shown = Typing.shown;
   @Local fetched: number = BATCH;
   // read once as the candidates change, not at each redraw: each is a call into the engine
@@ -46,15 +47,20 @@ export struct QuickListPanel {
     this.fill();
   }
 
-  // each row's place in the whole list, which a tap and the notes go by, and its text
+  private rowsFrom(from: number, many: number): QuickRow[] {
+    const page = Typing.candidatesFrom(from, many);
+    return page.words.map((text: string, i: number): QuickRow => ({ index: from + i, text: text, hint: page.hints[i] ?? '' }));
+  }
+
+  // each row's place in the whole list, which a tap goes by, with its text and note
   private fill(): void {
     if (this.shown.candidates.length === 0) {
       this.rows = [];
     } else if (this.folder === undefined) {
-      this.rows = Typing.candidatesFrom(0, this.fetched).words.map((text: string, i: number): QuickRow => ({ index: i, text: text }));
+      this.rows = this.rowsFrom(0, this.fetched);
     } else {
       this.rows = rowsAt(this.places.slice(0, this.fetched), this.rows,
-        (from: number, many: number) => Typing.candidatesFrom(from, many).words);
+        (from: number, many: number) => this.rowsFrom(from, many));
     }
   }
 
@@ -134,8 +140,8 @@ export struct QuickListPanel {
         ForEach(this.rows, (row: QuickRow) => {
           ListItem() {
             Column() {
-              if (row.index < this.shown.hints.length && this.shown.hints[row.index] !== '') {
-                Text(this.shown.hints[row.index]).fontSize(12).fontColor(colorOf(this.colors, 'altKeyText'))
+              if (row.hint !== '') {
+                Text(row.hint).fontSize(12).fontColor(colorOf(this.colors, 'altKeyText'))
               }
               Text(row.text).fontSize(14).maxLines(4).textOverflow({ overflow: TextOverflow.Ellipsis })
                 .fontColor(colorOf(this.colors, 'keyText'))
@@ -146,9 +152,10 @@ export struct QuickListPanel {
             .borderRadius(6)
             .backgroundColor(colorOf(this.colors, 'clipboardEntry'))
             .onClick(() => Typing.pick(row.index, row.text))
+            .gesture(LongPressGesture().onAction(() => this.held(row.index, row.text)))
             .id(`quick-list-${row.index}`)
           }
-        }, (row: QuickRow) => `${row.index}:${row.text}`)
+        }, (row: QuickRow) => `${row.index}:${row.hint}:${row.text}`)
       }
       .layoutWeight(1)
       .padding({ left: 4, right: 4 })

@@ -123,6 +123,8 @@ pub struct KeyTap {
 pub struct CandidatePage {
     pub words: Vec<String>,
     pub readings: Vec<Vec<String>>,
+    /// The small text after each word, as [KeyReply]'s; none where no word has one.
+    pub hints: Vec<String>,
 }
 
 /// A line of a candidate's menu ([menu::MenuLine]).
@@ -493,11 +495,11 @@ impl Engine {
         self.typist.quick_list_rows(&folder).map_err(failed)
     }
 
-    /// [candidates] with their readings, as [KeyReply]'s.
+    /// [candidates] with their readings and hints, as [KeyReply]'s.
     #[napi(catch_unwind)]
     pub fn candidates_read(&self, from: i32, count: i32) -> Result<CandidatePage> {
-        let (words, readings) = self.typist.candidates_read(from, count).map_err(failed)?;
-        Ok(CandidatePage { words, readings })
+        let page = self.typist.candidates_read(from, count).map_err(failed)?;
+        Ok(CandidatePage { words: page.words, readings: page.readings, hints: page.hints })
     }
 
     #[napi(catch_unwind)]
