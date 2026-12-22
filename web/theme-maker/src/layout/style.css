@@ -34,6 +34,10 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 #problems li > button + .muted + button { margin-left: 8px; color: var(--ink); }
 #preview-stage.stale { opacity: .55; }
 #preview-stage.stale .column { pointer-events: none; }
+#saved-panel details { border: 1px solid var(--line); border-radius: 10px; padding: 0 12px; margin: 8px 0; }
+#saved-panel summary { padding: 10px 0; font-weight: 600; cursor: pointer; }
+#saved-panel ol { margin: 0 0 10px; padding-left: 1.4em; }
+#saved-panel li { margin: 6px 0; }
 #preview-stale { margin: 0; font-size: 12px; text-align: center; }
 /* the scroll columns over the preview: the canvas's own box, each column scrolling its items */
 #preview-stage { position: relative; display: inline-block; max-width: 100%; line-height: 0; }
