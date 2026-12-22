@@ -260,6 +260,13 @@ export class KeyFeedback {
   static sounds(fromTheme: boolean, percent: number): void {
     KeyFeedback.fromTheme = fromTheme;
     KeyFeedback.percent = percent;
+    KeyFeedback.readySounds();
+  }
+
+  /** The theme's sounds loading where presses play them, before the first press; cheap when they are. */
+  static readySounds(): void {
+    ThemeSounds.sync(KeyFeedback.fromTheme && feedbackOn(KeyFeedback.sound, KeyFeedback.systemSound),
+      KeyFeedback.usage(KeyFeedback.sound));
   }
 
   /** 振动强度: [buzz] as FxSettings.buzz, all 0 系统默认; a level's effects asked about now, not at a key. */
@@ -302,19 +309,19 @@ export class KeyFeedback {
   }
 
   /** A key pressed, before what it does: its buzz, and the theme's sound for a key of layout `sound=` [layoutSound] and
-   *  [kind], else the click. */
-  static press(layoutSound: string = '', kind: string = ''): void {
+   *  [kind], [own] the file it gives the key alone; else the click. */
+  static press(layoutSound: string = '', kind: string = '', own?: string): void {
     KeyFeedback.buzz(false);
     if (!feedbackOn(KeyFeedback.sound, KeyFeedback.systemSound)) {
       return;
     }
-    const given = ThemeSounds.given(KeyFeedback.fromTheme);
-    ThemeSounds.sync(given.length > 0, KeyFeedback.usage(KeyFeedback.sound));
-    const choice = keySound(layoutSound, kind, given, ThemeSounds.loaded(), KeyFeedback.percent);
-    if (choice.theme && ThemeSounds.play(choice.key, choice.volume)) {
+    KeyFeedback.readySounds();
+    const choice = keySound(ThemeSounds.has(own), layoutSound, kind, ThemeSounds.given(), ThemeSounds.loaded(),
+      KeyFeedback.percent);
+    if (choice.theme && ThemeSounds.play(choice.own ? own : ThemeSounds.file(choice.key), choice.volume)) {
       return;
     }
-    const volume = choice.theme ? keySound(layoutSound, kind, [], [], KeyFeedback.percent).volume : choice.volume;
+    const volume = choice.theme ? keySound(undefined, layoutSound, kind, [], [], KeyFeedback.percent).volume : choice.volume;
     KeyFeedback.clickFor(KeyFeedback.sound).then((c: Loaded<media.SoundPool> | undefined) => {
       if (c !== undefined) {
         // below 0 the stream's own, as Android's playSoundEffect

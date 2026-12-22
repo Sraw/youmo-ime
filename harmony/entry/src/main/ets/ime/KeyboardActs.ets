@@ -693,7 +693,7 @@ export class KeyboardActs {
         if (act.n === 1) {
           KeyFeedback.buzz(true);
         } else {
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
         }
         break;
       case 'reached':

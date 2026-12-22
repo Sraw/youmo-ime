@@ -1,5 +1,5 @@
-// The theme's key sounds (Android's ThemeSounds): a pool made at the first press that wants them, a new one when the theme
-// or the stream changes, a load for a pool since replaced dropped. Which sound a press plays is the engine's (keySound);
+// The theme's key sounds (Android's ThemeSounds): a pool made as the theme is drawn where they are wanted, each file
+// loaded once, a new pool when the theme or the stream changes, a load for a pool since replaced dropped. Which sound a press plays is the engine's (keySound);
 // one not loaded plays the keyboard's click.
 import { audio } from '@kit.AudioKit';
 import { media } from '@kit.MediaKit';
@@ -10,9 +10,12 @@ import { ThemeSound } from 'libyoumo_ohos.so';
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
 const MAX_STREAMS = 4;
+// ThemeSound.key of a file of single keys (sound_key.rs SINGLE)
+const SINGLE = 'keys';
 
 class Pool {
   readonly pool: media.SoundPool;
+  // by file
   readonly ids: Map<string, number> = new Map();
   // open while the pool may read them
   readonly fds: number[] = [];
@@ -27,6 +30,9 @@ export class ThemeSounds {
   private static theme: string = '';
   private static read: () => ThemeSound[] = () => [];
   private static sounds: ThemeSound[] | undefined = undefined;
+  // the wanted theme's files by class, and those of single keys
+  private static classes: Map<string, string> = new Map();
+  private static own: Set<string> = new Set();
   private static wanted: string = '';
   private static current: Pool | undefined = undefined;
   // counted per change: a pool built for an earlier ask is not the one wanted now
@@ -41,11 +47,7 @@ export class ThemeSounds {
     }
   }
 
-  /** The classes the theme gives a sound, loaded or not; none where not [wanted]. */
-  static given(wanted: boolean): string[] {
-    if (!wanted) {
-      return [];
-    }
+  private static readOnce(): ThemeSound[] {
     if (ThemeSounds.sounds === undefined) {
       try {
         ThemeSounds.sounds = ThemeSounds.read();
@@ -54,16 +56,30 @@ export class ThemeSounds {
         ThemeSounds.sounds = [];
       }
     }
-    return ThemeSounds.sounds.map((s: ThemeSound) => s.key);
+    return ThemeSounds.sounds;
+  }
+
+  /** The classes the theme gives a sound, loaded or not; none where not wanted. */
+  static given(): string[] {
+    return Array.from(ThemeSounds.classes.keys());
   }
 
   static loaded(): string[] {
-    return Array.from(ThemeSounds.current?.ids.keys() ?? []);
+    return ThemeSounds.given().filter((key: string) => ThemeSounds.current?.ids.has(ThemeSounds.classes.get(key) ?? ''));
   }
 
-  /** Cheap when unchanged, called per press: the pool for the theme's sounds on [usage]'s stream, or none. */
+  /** Whether [file], a key's own, is loaded; undefined where the theme gives none such, or it is not wanted. */
+  static has(file: string | undefined): boolean | undefined {
+    return file !== undefined && ThemeSounds.own.has(file) ? ThemeSounds.current?.ids.has(file) === true : undefined;
+  }
+
+  static file(key: string): string | undefined {
+    return ThemeSounds.classes.get(key);
+  }
+
+  /** Cheap when unchanged, called per press: a pool for the theme's sounds on [usage]'s stream, or none. */
   static sync(wanted: boolean, usage: audio.StreamUsage): void {
-    const sounds = wanted ? ThemeSounds.sounds ?? [] : [];
+    const sounds = wanted ? ThemeSounds.readOnce() : [];
     const key = sounds.length === 0 ? '' : `${ThemeSounds.theme}#${usage}`;
     if (key === ThemeSounds.wanted) {
       return;
@@ -71,15 +87,24 @@ export class ThemeSounds {
     ThemeSounds.wanted = key;
     const n = ++ThemeSounds.asked;
     ThemeSounds.drop();
+    ThemeSounds.classes = new Map();
+    ThemeSounds.own = new Set();
+    for (const s of sounds) {
+      if (s.key === SINGLE) {
+        ThemeSounds.own.add(s.path);
+      } else {
+        ThemeSounds.classes.set(s.key, s.path);
+      }
+    }
     if (key.length > 0) {
-      ThemeSounds.build(n, sounds.filter((s: ThemeSound) => s.ok), usage);
+      ThemeSounds.build(n, Array.from(new Set(sounds.filter((s: ThemeSound) => s.ok).map((s: ThemeSound) => s.path))), usage);
     }
   }
 
   /** False where not loaded (the caller plays the click). */
-  static play(key: string, volume: number): boolean {
+  static play(file: string | undefined, volume: number): boolean {
     const p = ThemeSounds.current;
-    const id = p?.ids.get(key);
+    const id = p?.ids.get(file ?? '');
     if (p === undefined || id === undefined) {
       return false;
     }
@@ -91,7 +116,9 @@ export class ThemeSounds {
   // once all are in: what uat reads to know they play
   private static told(p: Pool, all: number): void {
     if (p.ids.size === all) {
-      hilog.info(DOMAIN, TAG, 'theme sounds: %{public}s', Array.from(p.ids.keys()).sort().join(','));
+      const single = Array.from(ThemeSounds.own).filter((f: string) => p.ids.has(f)).length;
+      hilog.info(DOMAIN, TAG, 'theme sounds: %{public}s%{public}s', ThemeSounds.loaded().sort().join(','),
+        single > 0 ? ` keys=${single}` : '');
     }
   }
 
@@ -112,8 +139,8 @@ export class ThemeSounds {
     }
   }
 
-  private static async build(n: number, sounds: ThemeSound[], usage: audio.StreamUsage): Promise<void> {
-    if (sounds.length === 0) {
+  private static async build(n: number, files: string[], usage: audio.StreamUsage): Promise<void> {
+    if (files.length === 0) {
       return;
     }
     let made: media.SoundPool | undefined = undefined;
@@ -133,30 +160,30 @@ export class ThemeSounds {
     // one may finish before its load's promise is seen
     const done: Set<number> = new Set();
     made.on('loadComplete', (id: number) => {
-      const key = pending.get(id);
-      if (key === undefined) {
+      const file = pending.get(id);
+      if (file === undefined) {
         done.add(id);
       } else if (ThemeSounds.current === p) {
-        p.ids.set(key, id);
-        ThemeSounds.told(p, sounds.length);
+        p.ids.set(file, id);
+        ThemeSounds.told(p, files.length);
       }
     });
-    for (const s of sounds) {
+    for (const file of files) {
       // a pool dropped meanwhile closes the files it has, not one opened after
       if (ThemeSounds.current !== p) {
         return;
       }
       try {
-        const f = fileIo.openSync(s.path, fileIo.OpenMode.READ_ONLY);
+        const f = fileIo.openSync(file, fileIo.OpenMode.READ_ONLY);
         p.fds.push(f.fd);
         const id = await made.load(f.fd, 0, fileIo.statSync(f.fd).size);
-        pending.set(id, s.key);
+        pending.set(id, file);
         if (done.has(id) && ThemeSounds.current === p) {
-          p.ids.set(s.key, id);
-          ThemeSounds.told(p, sounds.length);
+          p.ids.set(file, id);
+          ThemeSounds.told(p, files.length);
         }
       } catch (e) {
-        hilog.warn(DOMAIN, TAG, 'theme sound %{public}s: %{public}s', s.key, (e as Error).message);
+        hilog.warn(DOMAIN, TAG, 'theme sound %{public}s: %{public}s', file.substring(file.lastIndexOf('/') + 1), (e as Error).message);
       }
     }
   }

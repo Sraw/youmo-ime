@@ -4,7 +4,7 @@ import { util } from '@kit.ArkTS';
 import { SceneLayout, SceneMeasurer, SceneSize, SceneTheme, sceneBuild } from 'libyoumo_ohos.so';
 
 // wire.rs FORMAT: changed on both sides with the bytes
-const FORMAT = 1;
+const FORMAT = 2;
 // as Android's RustScenes: a build still lacking sizes after this many rounds fails
 export const MAX_ROUNDS = 32;
 
@@ -286,6 +286,8 @@ export class KeyNode {
   fates: Map<boolean, string> = new Map();
   // its layout's `sound=`, and the theme's effect a press plays
   sound: string = '';
+  // the file the theme gives this key alone
+  ownSound: string | undefined = undefined;
   effect: KeyEffect | undefined = undefined;
   // the theme's press motion, where it has one
   press: PressMotion | undefined = undefined;
@@ -708,6 +710,7 @@ export class SceneBytes {
       k.menu.push(this.str());
     }
     k.sound = this.str();
+    k.ownSound = this.optStr();
     k.shortcut = this.optStr();
     if (this.u8() !== 0) { // letters
       const n = this.i32();
