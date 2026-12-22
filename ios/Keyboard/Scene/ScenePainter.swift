@@ -344,6 +344,16 @@ final class ScenePainter {
         return out
     }
 
+    /// The app's icon [name] alone, [side] points each way.
+    func image(_ name: String, side: CGFloat, color: UIColor) -> UIImage? {
+        guard let path = icon(name, Box(left: 0, top: 0, right: side, bottom: side), 0xFF00_0000, 0, .identity) else { return nil }
+        return UIGraphicsImageRenderer(size: CGSize(width: side, height: side)).image { c in
+            c.cgContext.addPath(path)
+            c.cgContext.setFillColor(color.cgColor)
+            c.cgContext.fillPath()
+        }.withRenderingMode(.alwaysOriginal)
+    }
+
     private func icon(_ name: String, _ box: Box, _ tint: Argb, _ rotation: Double, _ t: CGAffineTransform) -> CGPath? {
         guard tint >> 24 != 0, let icon = icons[name] else { return nil }
         let path: CGPath

@@ -28,7 +28,7 @@ import { SpokenAction, SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speec
 import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { DrawnTheme } from '../common/DrawnTheme';
 import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './KeyboardPicker';
-import { MorePanel, Toolbar, TOOLBAR, ToolbarState } from './Toolbar';
+import { MorePanel, togglePanel, Toolbar, TOOLBAR, ToolbarState } from './Toolbar';
 import { isPanel } from './EmojiData';
 import { Choices, EmojiPanel, EmojiTabs } from './EmojiPanel';
 import { QuickListPanel } from './QuickListPanel';
@@ -550,7 +550,7 @@ struct KeyboardPage {
 
   // what shows decides where the keys go (InputView.placement): the window, the letters last, a narrow keyboard
   private placeSplit(): void {
-    const over = this.barState.more && this.idle() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
+    const over = this.moreShown() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
     const window = this.acts.splitWindow(this.expanded, this.shown.clipboard, over);
     STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
   }
@@ -1302,7 +1302,7 @@ struct KeyboardPage {
   // the scene's columns are part of its keys, as Android's ScrollColumn is of the keyboard view: a panel over the keys
   // (⋯'s, the expanded candidates, the clipboard, text editing) hides them too
   private columnsBare(): boolean {
-    return !this.shown.clipboard && !this.expanded && !(this.barState.more && this.idle()) && !this.editing.open;
+    return !this.shown.clipboard && !this.expanded && !this.moreShown() && !this.editing.open;
   }
 
   // a column's menu hidden under a panel would come back stale when the panel closes
@@ -1315,7 +1315,7 @@ struct KeyboardPage {
 
   // no panel over them
   private lettersBare(): boolean {
-    return !this.shown.clipboard && !this.expanded && this.gridSlot === undefined && !(this.barState.more && this.idle());
+    return !this.shown.clipboard && !this.expanded && this.gridSlot === undefined && !this.moreShown();
   }
 
   private drawInk(): void {
@@ -1381,6 +1381,20 @@ struct KeyboardPage {
 
   private idle(): boolean {
     return CANDIDATES.face === 'idle' && !this.expanded && !this.shown.quick && !this.shown.clipboard;
+  }
+
+  // ⋯'s panel, over the keys: by its button in an idle bar, by its command whatever is on it
+  private moreShown(): boolean {
+    return this.barState.more && (this.barState.moreTitled && !this.shown.clipboard || this.idle());
+  }
+
+  @Monitor('barState.more', 'barState.moreTitled')
+  moreCommanded(): void {
+    if (!this.barState.more) {
+      this.barState.moreTitled = false;
+    } else if (this.barState.moreTitled) {
+      this.expanded = false;
+    }
   }
 
   @Monitor('shown.opens', 'shown.flips')
@@ -1720,6 +1734,8 @@ struct KeyboardPage {
       ClipboardBar({ colors: this.colors })
       if (this.editing.open) {
         TitleRow({ title: '文本编辑', colors: this.colors, back: () => EDITING.close() })
+      } else if (this.barState.moreTitled && this.moreShown()) {
+        TitleRow({ title: '', colors: this.colors, back: () => togglePanel() })
       } else if (this.idle()) {
         Toolbar({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
       } else if (this.categoriesSlot !== undefined && !this.shown.clipboard) {
@@ -2067,7 +2083,7 @@ struct KeyboardPage {
           EmojiPanel({ colors: this.colors, wide: this.gridSlot.right - this.gridSlot.left, high: this.gridSlot.bottom - this.gridSlot.top })
             .position({ x: this.gridSlot.left, y: this.gridSlot.top })
         }
-        if (this.barState.more && this.idle()) {
+        if (this.moreShown()) {
           MorePanel({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
         }
         if (this.columnsBare()) {
@@ -2115,7 +2131,7 @@ struct KeyboardPage {
     .height('100%')
     .accessibilityLevel(this.covered() ? 'no-hide-descendants' : 'auto')
     // nor over the clipboard, whose paste button the system refuses under any other component
-    if (this.spokenKeys.length > 0 && !this.covered() && !this.shown.clipboard && !(this.barState.more && this.idle()) &&
+    if (this.spokenKeys.length > 0 && !this.covered() && !this.shown.clipboard && !this.moreShown() &&
       this.heldSymbols.length === 0) {
       SpokenKeys({ keys: this.spokenKeys })
     }

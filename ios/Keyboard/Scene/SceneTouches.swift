@@ -237,7 +237,9 @@ final class SceneTouches {
             def: ([k.id] + k.actions.map { "\($0.key)=\($0.value)" }.sorted()).joined(separator: " "),
             // a path's box stands for the path: no layout here has one
             hit: Self.box(k.hit.bounds), cell: Self.box(k.bounds), kind: kind, shortcut: k.shortcut, first: first(of: k) != nil,
-            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !KeyPopups.menu(k.menu).items.isEmpty, picks: picks, doubleTap: k.actions["double-tap"] != nil,
+            long: send == "lang" || roots(of: k) != nil || picks || Self.longCommand(k) != nil || !KeyPopups.menu(k.menu).items.isEmpty
+                || locks(k),
+            picks: picks, doubleTap: k.actions["double-tap"] != nil,
             bubble: bubbleText(k) != nil, letters: letters, stroked: view.shownBoard == "Nine" && send == "1",
             disabled: k.states.contains(Self.disabled))
     }
@@ -334,6 +336,8 @@ final class SceneTouches {
     private func long(_ n: UInt32, _ k: KeyNode) {
         if k.actions["send"] == "lang" {
             view.langHeld()
+        } else if locks(k) {
+            view.toggleNumberLock()
         } else if let roots = roots(of: k) {
             // shown large till the key is let go, with nothing to pick and nothing typed
             bubble(n, k, roots)
@@ -348,6 +352,9 @@ final class SceneTouches {
                       menu: (0, false, []))
         }
     }
+
+    // a letter layout's panel-lock locks nothing
+    private func locks(_ k: KeyNode) -> Bool { view.board == "Number" && k.actions["long-press"] == "panel-lock" }
 
     // 123's and 符's, as every keyboard's on Android
     private static func longCommand(_ k: KeyNode) -> String? {

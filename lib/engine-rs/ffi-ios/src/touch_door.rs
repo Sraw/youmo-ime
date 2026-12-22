@@ -1,6 +1,7 @@
 //! The keys' fingers, their popups and a glide for Swift: youmo-board's [key_touches](youmo_board::key_touches) and
 //! [popup_open](youmo_board::popup_open), converted.
 
+use crate::panics::calm;
 use crate::{KeyReply, Keyboard, TypingError, failed};
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::a11y_words;
@@ -49,7 +50,7 @@ mod tests;
 
 /// What a swipe does here: a document proxy selects nothing and reaches no undo; handwriting and a floating
 /// keyboard are not here.
-pub const DONE: [KeyCommand; 33] = [
+pub const DONE: [KeyCommand; 34] = [
     KeyCommand::Copy,
     KeyCommand::Cut,
     KeyCommand::Paste,
@@ -58,6 +59,7 @@ pub const DONE: [KeyCommand; 33] = [
     KeyCommand::FieldStart,
     KeyCommand::FieldEnd,
     KeyCommand::EditMenu,
+    KeyCommand::Panel,
     KeyCommand::Clipboard,
     KeyCommand::QuickInput,
     KeyCommand::Emoji,
@@ -399,16 +401,16 @@ impl KeyTouches {
 
     /// The user's `key_swipes`.
     pub fn set_swipes(&self, text: String) {
-        lock(&self.0).touches.set_swipes(&text);
+        calm(|| (), || lock(&self.0).touches.set_swipes(&text));
     }
 
     pub fn keys(&self, keys: Vec<TouchKey>) -> Vec<u32> {
-        lock(&self.0).touches.keys(keys.into_iter().map(Into::into).collect())
+        calm(Vec::new, || lock(&self.0).touches.keys(keys.into_iter().map(Into::into).collect()))
     }
 
     /// The settings and the field from now on.
     pub fn set_live(&self, live: TouchLive) {
-        lock(&self.0).live = Live {
+        let live = || Live {
             now: 0,
             clock: live.clock,
             long_press_ms: live.long_press_ms,
@@ -433,29 +435,27 @@ impl KeyTouches {
             writes: false,
             written: false,
         };
+        calm(|| (), || lock(&self.0).live = live());
     }
 
     /// The engine's report: something in the code area or not.
     pub fn typed(&self, composing: bool) {
-        lock(&self.0).touches.typed(composing);
+        calm(|| (), || lock(&self.0).touches.typed(composing));
     }
 
     /// Another field: nothing typed.
     pub fn reset_typing(&self) {
-        lock(&self.0).touches.reset_typing();
+        calm(|| (), || lock(&self.0).touches.reset_typing());
     }
 
     /// [fingers]: every one down now, this too.
     pub fn down(&self, id: i32, x: f32, y: f32, fingers: Vec<i32>, time: i64, now: i64) -> i64 {
-        crate::panics::calm(|| -1, || lock(&self.0).told(now, |t, live| t.down(id, x, y, time, &fingers, live)))
+        calm(|| -1, || lock(&self.0).told(now, |t, live| t.down(id, x, y, time, &fingers, live)))
     }
 
     /// An event of one finger with no places between.
     pub fn moved(&self, id: i32, x: f32, y: f32, time: i64, now: i64) -> i64 {
-        crate::panics::calm(
-            || -1,
-            || lock(&self.0).told(now, |t, live| t.moved(&[Pointer { id, x, y }], &[], time, live)),
-        )
+        calm(|| -1, || lock(&self.0).told(now, |t, live| t.moved(&[Pointer { id, x, y }], &[], time, live)))
     }
 
     /// An event: [fingers] where it has them, [past] the places since the last event, the older first.
@@ -463,48 +463,52 @@ impl KeyTouches {
         let at = |points: Vec<TouchPoint>| -> Vec<Pointer> {
             points.into_iter().map(|p| Pointer { id: p.id, x: p.x, y: p.y }).collect()
         };
-        crate::panics::calm(|| -1, || lock(&self.0).told(now, |t, live| t.moved(&at(fingers), &at(past), time, live)))
+        calm(|| -1, || lock(&self.0).told(now, |t, live| t.moved(&at(fingers), &at(past), time, live)))
     }
 
     pub fn up(&self, id: i32, x: f32, y: f32, time: i64, now: i64) -> i64 {
-        crate::panics::calm(|| -1, || lock(&self.0).told(now, |t, live| t.up(id, x, y, time, live)))
+        calm(|| -1, || lock(&self.0).told(now, |t, live| t.up(id, x, y, time, live)))
     }
 
     /// The system took the finger: nothing typed by it.
     pub fn lost(&self, id: i32, now: i64) -> i64 {
-        lock(&self.0).told(now, |t, live| t.lost(id, live))
+        calm(|| -1, || lock(&self.0).told(now, |t, live| t.lost(id, live)))
     }
 
     /// Every finger let go, nothing typed.
     pub fn cancel(&self, now: i64) -> i64 {
-        lock(&self.0).told(now, Touches::cancel)
+        calm(|| -1, || lock(&self.0).told(now, Touches::cancel))
     }
 
     pub fn wake(&self, now: i64) -> i64 {
-        crate::panics::calm(|| -1, || lock(&self.0).told(now, Touches::wake))
+        calm(|| -1, || lock(&self.0).told(now, Touches::wake))
     }
 
     /// A screen reader's actions on [key] (a number [KeyTouches::keys] gave): each way whose swipe runs something now.
     pub fn actions(&self, key: u32) -> Vec<KeyAction> {
-        let inner = lock(&self.0);
-        let actions = inner.touches.actions(key, &inner.live);
         let action =
             |(way, slot)| KeyAction { way: Way::index(way) as u8, words: a11y_words::swipe_action(way, &slot) };
-        actions.into_iter().map(action).collect()
+        calm(Vec::new, || {
+            let inner = lock(&self.0);
+            inner.touches.actions(key, &inner.live).into_iter().map(action).collect()
+        })
     }
 
     /// One of [KeyTouches::actions] picked.
     pub fn run_action(&self, key: u32, way: u8, now: i64) -> i64 {
         let Some(way) = Way::of_index(way.into()) else { return -1 };
-        lock(&self.0).told(now, |t, live| t.run_action(key, way, live))
+        calm(|| -1, || lock(&self.0).told(now, |t, live| t.run_action(key, way, live)))
     }
 
     /// What the calls since the last of these left to do, in order.
     pub fn acts(&self) -> TouchActs {
-        let inner = &mut *lock(&self.0);
-        let acts = std::mem::take(&mut inner.acts);
-        let acts = acts.into_iter().filter_map(|(key, act)| Some(Touched { key, act: inner.act(act)? })).collect();
-        TouchActs { acts, wake_at: inner.wake_at() }
+        let none = || TouchActs { acts: Vec::new(), wake_at: -1 };
+        calm(none, || {
+            let inner = &mut *lock(&self.0);
+            let acts = std::mem::take(&mut inner.acts);
+            let acts = acts.into_iter().filter_map(|(key, act)| Some(Touched { key, act: inner.act(act)? })).collect();
+            TouchActs { acts, wake_at: inner.wake_at() }
+        })
     }
 }
 
@@ -527,7 +531,7 @@ pub fn edit_menu() -> EditMenu {
 /// The item a scroll column comes to rest on, its first in view: the nearest whole one ([rest_item]).
 #[uniffi::export]
 pub fn scroll_rest_item(scrolled: f32, item_size: f32, count: u32, show: u32) -> u32 {
-    rest_item(scrolled, item_size, count as usize, show as usize) as u32
+    calm(|| 0, || rest_item(scrolled, item_size, count as usize, show as usize) as u32)
 }
 
 /// 选输入法's cells, 更多… to come after them; [current] is not to be picked.
@@ -541,8 +545,11 @@ pub struct MethodMenu {
 /// Of the [enabled] input methods, at most [fit] cells with 更多…, the finger on [toward] (where 🌐 goes now).
 #[uniffi::export]
 pub fn method_menu(enabled: Vec<String>, current: String, fit: u32, toward: Option<String>) -> MethodMenu {
-    let menu = finger_menu::InputMethodMenu::of(&enabled, &current, fit as usize).toward(toward.as_deref());
-    MethodMenu { methods: menu.methods, start: menu.start as u32, current: menu.current.map(|c| c as i32) }
+    let none = || MethodMenu { methods: Vec::new(), start: 0, current: None };
+    calm(none, || {
+        let menu = finger_menu::InputMethodMenu::of(&enabled, &current, fit as usize).toward(toward.as_deref());
+        MethodMenu { methods: menu.methods, start: menu.start as u32, current: menu.current.map(|c| c as i32) }
+    })
 }
 
 /// A long press's keys before their width is known ([scene_popup_keys](crate::scene::scene_popup_keys) asks the columns).
@@ -575,7 +582,7 @@ impl PopupKeys {
     }
 
     pub fn columns(&self) -> i32 {
-        self.inner.columns() as i32
+        calm(|| 1, || self.inner.columns() as i32)
     }
 
     pub fn open(&self, key_width: f64) -> Arc<PopupOpen> {
@@ -610,31 +617,31 @@ impl PopupOpen {
     }
 
     pub fn left(&self) -> i32 {
-        lock(&self.0).left
+        calm(|| 0, || lock(&self.0).left)
     }
 
     pub fn top(&self) -> i32 {
-        lock(&self.0).top
+        calm(|| 0, || lock(&self.0).top)
     }
 
     /// Each row's items by column, -1 for none; the bottom one first.
     pub fn rows(&self) -> Vec<Vec<i32>> {
-        lock(&self.0).rows().to_vec()
+        calm(Vec::new, || lock(&self.0).rows().to_vec())
     }
 
     /// The finger; true where another item is in focus now.
     pub fn moved(&self, x: f32, y: f32) -> bool {
-        lock(&self.0).moved(x, y)
+        calm(|| false, || lock(&self.0).moved(x, y))
     }
 
     /// The item in focus, -1 for none.
     pub fn selected(&self) -> i32 {
-        lock(&self.0).selected.unwrap_or(-1)
+        calm(|| -1, || lock(&self.0).selected.unwrap_or(-1))
     }
 
     /// What a lift here picks, -1 for nothing.
     pub fn picked(&self) -> i32 {
-        lock(&self.0).picked().unwrap_or(-1)
+        calm(|| -1, || lock(&self.0).picked().unwrap_or(-1))
     }
 }
 
