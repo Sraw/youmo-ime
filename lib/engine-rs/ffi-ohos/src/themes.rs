@@ -1,13 +1,12 @@
-//! 主题 for ArkTS: youmo-themes with the system's images, fonts and cipher called back on the caller's thread (a
+//! 主题 for ArkTS: youmo-themes with the system's images and fonts called back on the caller's thread (a
 //! taskpool's: N-API calls a function on no other). Failures are thrown in the user's words.
 
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::{Function, Uint8Array};
+use napi_ohos::bindgen_prelude::{FnArgs, Function, Uint8Array};
 use napi_ohos::{Error, Result, Status};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
-use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
@@ -98,16 +97,10 @@ pub struct ThemeCodec<'a> {
     pub image_size: Function<'a, String, Option<ThemeImageSize>>,
     pub font_reads: Function<'a, String, bool>,
     /// The image's bytes, and the most pixels it may have.
-    pub pixels: Function<'a, (Uint8Array, f64), Option<ThemePixels>>,
-    /// Key, IV and what AES-256-CBC (PKCS#7) sealed.
-    pub aes_cbc: Function<'a, (Uint8Array, Uint8Array, Uint8Array), Option<Uint8Array>>,
+    pub pixels: Function<'a, FnArgs<(Uint8Array, f64)>, Option<ThemePixels>>,
 }
 
 struct Codec<'a>(ThemeCodec<'a>);
-
-fn hex(s: &str) -> Vec<u8> {
-    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap_or(0)).collect()
-}
 
 impl t::Codec for Codec<'_> {
     fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
@@ -120,7 +113,7 @@ impl t::Codec for Codec<'_> {
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
-        let p = self.0.pixels.call((bytes.to_vec().into(), most as f64)).ok()??;
+        let p = self.0.pixels.call((Uint8Array::from(bytes.to_vec()), most as f64).into()).ok()??;
         let argb = p.pixels.as_ref().as_chunks::<4>().0.iter().map(|&[b, g, r, a]| {
             let plain = |c: u8| match a {
                 0 => 0,
@@ -131,11 +124,6 @@ impl t::Codec for Codec<'_> {
             i32::from_be_bytes([a, plain(r), plain(g), plain(b)])
         });
         Some(Pixels { width: p.width, height: p.height, argb: argb.collect() })
-    }
-
-    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
-        let args = (hex(SOGOU_KEY).into(), hex(SOGOU_IV).into(), sealed.to_vec().into());
-        Some(self.0.aes_cbc.call(args).ok()??.to_vec())
     }
 }
 

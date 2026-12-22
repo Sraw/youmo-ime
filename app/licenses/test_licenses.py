@@ -37,7 +37,8 @@ class LicensesTest(unittest.TestCase):
             self.assertNamed(rows, *DATA[d])
         self.assertNamed(rows, "microsoft/onnxruntime:", "onnxruntime third-party notices:", "google/flatbuffers:",
                          "Make Me a Hanzi", "llvm/llvm-project:", "fcitx/libime:", "napi-ohos:", "ed25519-dalek:", "Rust 标准库")
-        self.assertNotIn("ClearURLs", "".join(rows))
+        self.assertIn("app/src/main/res/raw/clearurls_rules.json", script)
+        self.assertNamed(rows, "ClearURLs/Rules:")
         self.assertIn("LongYinan", next(c["text"] for n, c in rows.items() if n.startswith("napi-sys-ohos:")))
 
     def test_ios(self):
@@ -48,9 +49,8 @@ class LicensesTest(unittest.TestCase):
         self.assertFalse([n for n in rows if "onnxruntime" in n])
         # its pack has no handwriting (AssetPacksPlugin's packTextIosPack)
         self.assertFalse([n for n in rows if "手写识别模型" in n])
-        # the keyboard's resources: a file of another's work there is credited
-        self.assertIn("app/src/main/res/raw/clearurls_rules.json", licenses.read(licenses.REPO / "ios/project.yml"))
-        self.assertNamed(rows, "ClearURLs/Rules:")
+        self.assertNotIn("clearurls", licenses.read(licenses.REPO / "ios/project.yml"))
+        self.assertNotIn("ClearURLs", "".join(rows))
 
 
 if __name__ == "__main__":

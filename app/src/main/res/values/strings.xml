@@ -308,6 +308,7 @@
     <string name="export_user_data_too_big">Not backed up: more than 2 GB or 50,000 files</string>
     <string name="export_user_data_failed">Not backed up, try again</string>
     <string name="backup_lacks_too_big">%1$s: too large, a restore will skip it</string>
+    <string name="backup_lacks_setting">An iPhone or a HarmonyOS phone restored from this will not have this setting: %1$s (its value is too long or unknown)</string>
     <string name="backup_lacks_name">%1$s: a name that cannot be used, or another\'s but for its case; not in the backup</string>
     <string name="backup_lacks_favorites">Too many clipboard favorites: the oldest %1$s are not in the backup</string>
     <string name="backup_not_checked">Could not check that the backup was written whole. Pick it in Restore from backup: if you are then asked to confirm a backup made %1$s, it is good (cancel there)</string>
@@ -337,6 +338,7 @@
     <string name="backup_item_voice_writing">voice writings</string>
     <string name="backup_item_aux_code">imported aux code table</string>
     <string name="backup_item_quick_phrase">quick input</string>
+    <string name="backup_item_quick_phrase_state">quick input switches</string>
     <string name="backup_item_dictionary">dictionaries</string>
     <string name="backup_item_fcitx_config">punctuation and other configs</string>
     <string name="backup_item_theme">themes</string>
@@ -1204,6 +1206,7 @@
     <string name="a11y_scroll_list_edit">Edit this list</string>
     <string name="scroll_list_keep_one">Keep at least one item</string>
     <string name="scroll_list_newer">These were set by a newer version</string>
+    <string name="long_press_lists">Long-press characters</string>
     <string name="scroll_lists">Scroll lists</string>
     <string name="scroll_lists_hint">The column of symbols the nine keys and the number pad scroll, and the scroll columns of your own layouts, one list per kind of keyboard and field. Tap one to change what it holds.</string>
     <string name="scroll_list_nine">Nine keys</string>
@@ -1972,7 +1975,7 @@
     <string name="slot_card_off">%1$s (off)</string>
     <string name="slot_card_off_note">This way is off now: turn it on in the keyboard settings.</string>
     <string name="swipe_changed">Changed</string>
-    <string name="swipes_too_long">All keys\' swipes together are too long to come back from a backup, so this was not saved. Shorten some texts and try again.</string>
+    <string name="swipes_too_long">All keys\' swipes or long-press characters together are too long to come back from a backup, so this was not saved. Shorten some and try again.</string>
     <string name="swipe_preset_confirm">Every key on every keyboard goes back to this preset. You can undo it afterwards.</string>
     <string name="swipe_way_said">%1$s %2$s</string>
     <string name="a11y_swipe_action">%1$s: %2$s</string>

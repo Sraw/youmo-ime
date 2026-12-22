@@ -8,10 +8,12 @@ import org.fcitx.fcitx5.android.assertRows
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupFailure
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupHow
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupKind
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupLacks
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupPreview
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupRestore
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkip
 import org.fcitx.fcitx5.android.engine.rs.ffi.BackupSkipReason
+import org.fcitx.fcitx5.android.engine.rs.ffi.BackupWhy
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -48,6 +50,21 @@ class RestoreTextsTest {
             listOf(
                 BackupSkip(BackupKind.CUSTOM_PHRASE, BackupSkipReason.BAD_ITEM, 1, emptyList()),
                 BackupSkip(BackupKind.SETTINGS, BackupSkipReason.UNKNOWN_SETTING, 2, listOf("a_key", "b_key")),
+            ),
+        ),
+    )
+
+    // a theme setting's theme is told of itself
+    @Test
+    fun aSettingTheBackupCouldNotTakeIsTold() = assertEquals(
+        "恢复到 iPhone 或鸿蒙手机时没有这项设置：长按字符（取值太长或认不出）\n" +
+            "恢复到 iPhone 或鸿蒙手机时没有这项设置：滑动列（取值太长或认不出）",
+        RestoreTexts.lacks(
+            ctx,
+            listOf(
+                BackupLacks(BackupKind.SETTINGS, BackupWhy.BAD_VALUE, "key_lists"),
+                BackupLacks(BackupKind.SETTINGS, BackupWhy.BAD_VALUE, "scroll_lists"),
+                BackupLacks(BackupKind.SETTINGS, BackupWhy.THEME_MISSING, "dark_mode_theme"),
             ),
         ),
     )

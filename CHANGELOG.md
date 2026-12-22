@@ -67,6 +67,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 剪贴板搜索出来的条目能长按了：和列表里一样的菜单（收藏、切词、编辑、存为快速输入、分享、删除；已经收藏的是取消收藏），做完还在搜索里，结果跟着更新，也能撤销。以前长按什么都不出现。安卓、鸿蒙、iPhone 都一样（iPhone 的键盘里没有分享，编辑和存为快速输入只提示到 App 里做，搜索还开着）。
 - 有些应用每打一个字就重新开始一次输入，这时手指还按着的键会丢字，两个拇指打得快时也会；现在照常打出来。在键上手写，写到一半的字也不再丢掉已写的笔画，也不会先把认了一半的字打出来。安卓。
 - iPhone：双拼九键、英文九键左边那一列是空的，现在和拼音九键一样有标点，打双拼时列出音节；邮箱、网址框里栏上的后缀在边上会发虚；小屏手机上 **⋯** 面板的 **关闭** 在屏幕外面、点不到；剪贴板、文本编辑、快速输入打开时，旁白还会读到下面的字母键；**工具栏按钮** 页开着时在键盘上固定的按钮，回到这一页再改别的就被改回去；在 App 里打字时从系统键盘换到幽默输入法，输入框会被挡住。
+- iPhone：没开 **允许完全访问** 时、在用户名框里，滑行输入用不了，候选也不看前文，现在都行；候选栏放不下的几个候选，点 ⌄ 展开后也找不到，现在接着往下列；从网页复制的内容有时粘贴出来是乱码；很长的内容（几十万字，最多约 1 MB）也能整段粘贴，超过 10 万字的不记进剪贴板；导出备份时手机锁屏，不再导出失败。
 - 安卓 14 及更早：应用藏起了状态栏时，键盘弹出来屏幕顶上多一条浅色的边（0.7.3 才有）；现在没有了。
 - 安卓 12 及更早：横过来再转回竖屏，英文键盘还是分体的，悬浮键盘被切掉一截，打到一半的拼音没了；现在都对。
 - 安卓：**外观** 页的键盘预览，键下面留的空白和真键盘一样高了；手势条很细或隐藏了的手机上，以前预览里多空出一条。
@@ -90,6 +91,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 候选词注音和词卡：小女儿、试管婴儿、幸运儿、弄潮儿这些词的「儿」读 ér，不再当成儿化。
 - 候选词注音和声调筛选：多少年、流量计、供应商、理发师、正因为这些词的声调标对了，按对的声调筛选不再被去掉。要导入新的文字包。
 - 简拼：九键、14 键、18 键上 z、c、s 也当 zh、ch、sh 读，18 键打 `zg` 有「中国」、`zd` 有「知道」、`sj` 有「时间」，不用再加分词键；14 键的 AS 键除外。
+- 鸿蒙：导入别的输入法的皮肤时图片能读出来了，没加密的搜狗皮肤能导入；加密的导入不了，会说明原因（iPhone 也一样）。
+- 备份里带上了关掉的词库和快速输入的开关：关掉的词库以前只有安卓自己恢复得了，恢复到 iPhone、鸿蒙就没有了；快速输入里关掉的自带表、条目的使用顺序，从 iPhone、鸿蒙的备份恢复后都不见了。现在恢复后词库还是关着的，自带的表该关的关着，顺序也在。0.7.3 及以前的版本恢复新的备份时会跳过这些，并说一声。
+- 在很多键的长按里加了很多字符或短语、加起来超过 4 KB 时（比如 26 个字母每个十条），备份里没有它们，也不说；从 iPhone 自己的备份恢复，还会把所有键的长按变回自带的。现在带到 16 KB，滑动列也一样；再多就不让存，提示删短一些。备份里没带上的设置，备份完会点名说。安卓、鸿蒙、iPhone 都一样。
+- 复制的链接里有像跟踪参数、后面却不是网址的一段（比如 Instagram 分享链接的 `igsh=…U=`）时，**去除链接中的跟踪参数** 会把整条链接换成一两个字符，甚至清空；现在只有后面真是一个网址时才换。Google 的 AMP 链接换成原网页时补上 `https://`。安卓、鸿蒙都一样（iPhone 没有这一项）。
+- 鸿蒙、iPhone：键盘上长按自定义短语、常用词，菜单里不再有 **从自定义词组中删除**、**从常用词中删除**：点了会说删好了，其实没有删，下次打开又出来。要删到 App 的 **词库与短语** 里删；安卓不变。
+- 鸿蒙、iPhone：存储满了、没存下时照实说。键盘上屏蔽、固定一个词没存下，提示「没存下：腾出空间，再试一次」，词还在候选里，不再说做好了；学到的词存不下时在键盘上说一声；鸿蒙 App 里加、删、屏蔽的词没存下，那一条写着「没全存下」。iPhone 上学习记录有一部分读不出来时，键盘和 App 的词库页也会说，告诉你去 **学习备份** 里恢复。
 - 安卓：在终端（如 Termux）里，英文九键用默认的 **预测** 打法什么都打不出来；现在和网址框一样，连按选字母。用 **连按** 打法（或连按 1 键选标点）时，以前每按一下多出一个（两下 5 打出 `jk`），现在换掉前一个。
 - 安卓：手写还没上屏的字，直接点到别的输入框时会写进新点的那个框；现在不会自己写进去，键盘上方提示一声，点 **放到这里** 才写。密码框、无痕输入和终端不提示，直接丢掉。
 - 安卓剪贴板：手机时间往回调以后，新复制的排不到最前，历史满了还会马上被删；从剪贴板的编辑页复制密码，会在历史里多出一条不遮住的。都修好了，个别应用复制的没有类型的文字也能记下。
@@ -156,6 +163,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Some apps start the input anew after every letter: a key still held at that moment, or one of two fast thumbs, lost its letter; it is typed now. A character half written on the keys keeps its strokes too (Android).
 - iPhone: the left column of the nine-key Shuangpin and English keyboards was empty; it has punctuation as the nine-key Pinyin's, and the syllables while Shuangpin is typed. The suffixes on the bar in email and URL fields blurred at its ends. On small phones the **⋯** panel's **关闭** was off the screen. With the clipboard, text editing or quick input open, VoiceOver still read the letter keys beneath. A button pinned on the keyboard while the **工具栏按钮** page was open went back once something else was changed on the page. Changing from the system's keyboard to this one while typing in the app hid the field behind it.
 - The ⌫ in the right column of the expanded candidates is where the keyboard has it on HarmonyOS and iPhone too, as on Android: at the top, in the same corner, when that keyboard has ⌫ in its top row (nine keys, nine-key Zhuyin, strokes, the number pad). On HarmonyOS it was always third; on iPhone a layout of your own with ⌫ moved was not followed, and now goes by the row its ⌫ is in.
+- iPhone: without **Allow Full Access**, and in user name fields, glide typing did not work and candidates ignored the text before the cursor; both work now. Candidates the bar had no room for were missing behind ⌄ too; its list goes on from the last one in view. Text copied from a web page could paste as garbage. Very long text (up to about 1 MB) pastes whole, though the clipboard does not keep more than 100,000 characters. A backup being exported no longer fails when the phone locks.
 - HarmonyOS: after a sum, a backspace that left no sum (2+) kept the old result on the bar; it goes now.
 - HarmonyOS: in the dialogs of **按键字符和快捷键**, **换** beside a command stuck out of its card; it is inside now.
 - Android 14 and older: over an app that hides its status bar, the keyboard put a light strip at the top of the screen (new in 0.7.3); it is gone.
@@ -181,6 +189,12 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Readings beside candidates and on word cards: the 儿 of 小女儿, 试管婴儿, 幸运儿 and 弄潮儿 is read ér, not as the r of 儿化.
 - Readings beside candidates and the tone filter: 多少年, 流量计, 供应商, 理发师, 正因为 and words like them have their right tones, so filtering by the right tone no longer drops them. This comes with the new text pack.
 - Initials alone: on the 9, 14 and 18 keys z, c and s stand for zh, ch and sh too, so on the 18 keys `zg` gives 中国, `zd` 知道 and `sj` 时间 without a separator; not on the 14 keys' AS key.
+- HarmonyOS: the pictures of other keyboards' skins are read on import, so unencrypted Sogou skins can be imported; encrypted ones cannot, and the app says why (the same on iPhone).
+- Backups now carry dictionaries you turned off and quick input's switches. A dictionary turned off came back only from Android to Android, never on an iPhone or HarmonyOS; built-in quick input tables you had turned off, and the order your phrases were used in, were lost from a backup made on iPhone or HarmonyOS. After a restore the dictionary is there, still off, the tables that were off are off, and the order is kept. Versions up to 0.7.3 skip these in a new backup and say so.
+- Long-press lists on many keys that came to more than 4 KB together (ten phrases on each of the 26 letters, say) were left out of a backup without a word, and restoring an iPhone's own backup put every key's long press back to the built-in one. Up to 16 KB is carried now, for the scrolling columns too; past that the edit is not saved and the app says to shorten some. A setting a backup had to leave out is named once it is made. On Android, HarmonyOS and iPhone.
+- A copied link with a part that only looks like a wrapped address (the `igsh=…U=` of an Instagram share link, say) was replaced by a character or two, or by nothing, when tracking parameters are stripped. Now it is replaced only when what follows is an address. A Google AMP link becomes its page's address with `https://` in front. The same on Android and HarmonyOS (iPhone does not have the setting).
+- HarmonyOS and iPhone: the menu of a held custom phrase or common word no longer offers **从自定义词组中删除** (delete from custom phrases) or **从常用词中删除** (delete from common words): it said the word was deleted, but it was not and came back at the next opening. Delete them in the app, under **词库与短语**; nothing changes on Android.
+- HarmonyOS and iPhone: with the storage full, what was not saved is said not to be. Blocking or pinning a word on the keyboard says so instead of saying it is done, and the word stays in the list to try again; words learned that cannot be saved are told of on the keyboard, and in the HarmonyOS app a word added, deleted or blocked says it was not all saved. When part of what was learned cannot be read, the iPhone keyboard and the app's word pages now say so too, and point to **学习备份** (learning backups) to restore it.
 - Android: in a terminal (Termux and the like) nine-key English with its default setting, **predictive**, typed nothing; it types letters by multi-tap there now, as in a URL field. With **multi-tap** on (or 1 tapped again for its next mark), each tap added a character (5 twice typed `jk`); it replaces the one before now.
 - Android: handwriting not yet put in went into the next box when you tapped one; now nothing is written by itself: a line above the keyboard offers it, with **Insert here**. From or to a password, incognito or terminal box it is dropped.
 - Android's clipboard: with the phone's clock set back, a new copy was not listed first and a full history deleted it at once; copying a password from the clipboard's editor added a copy that was not hidden. Both are fixed, and text some apps copy with no type is kept too.

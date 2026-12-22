@@ -202,10 +202,10 @@
 
 ### QU-33 [P1] 从数字键盘、符号面板进快速输入：换到字母键盘打关键词
 - **前提**：同 QU-10（有 `gh`）；26 键用 B0，九键用 B0-九键，注音九键用 B0-注音九键；工具栏上勾上「快速输入」按钮。
-- **操作**：在「普通文本」框点 **123**，长按数字键盘的 **符**（或点工具栏的「快速输入」），看键盘，打 g h；点 **123**，点 **1**；退格删到头退出快速输入，看键盘；点 **返回**，再长按 **符** 进快速输入、退格退出。再点 **123**，长按 **符** 进快速输入，这次不点 123，打 g h 后退格删到头退出，看键盘。从符号面板点工具栏的「快速输入」再做一次。注音九键上只做第一步、点 **返回** 那一步和不点 123 那一步。另在快速输入页打开「列表」，从数字键盘进快速输入，点栏左边的 **←**。
-- **预期**：进快速输入后键盘换成当前输入法的字母键盘（26 键是全键盘，九键是九键，注音九键是全键盘），打 g h 找到 gh 的网址；快速输入里点 123 换回数字键盘，点 1 进关键词（栏上 gh1）；退出后键盘不动（还是数字键盘）。从字母键盘进的退出后留在字母键盘（注音九键回到注音九键）。从数字键盘进、没点 123 就退出的，留在进来时换上的字母键盘，不回数字键盘（注音九键回到注音九键）；从符号面板进的一样。列表打开时点 ← 回到字母键盘，不是数字键盘。
+- **操作**：在「普通文本」框点 **123**，长按数字键盘的 **符**（或点工具栏的「快速输入」），看键盘，打 g h；点 **123**，点 **9**；退格删到头退出快速输入，看键盘；点 **返回**，再长按 **符** 进快速输入、退格退出。再点 **123**，长按 **符** 进快速输入，这次不点 123，打 g h 后退格删到头退出，看键盘。从符号面板点工具栏的「快速输入」再做一次。注音九键上只做第一步、点 **返回** 那一步和不点 123 那一步。另在快速输入页打开「列表」，从数字键盘进快速输入，点栏左边的 **←**。
+- **预期**：进快速输入后键盘换成当前输入法的字母键盘（26 键是全键盘，九键是九键，注音九键是全键盘），打 g h 找到 gh 的网址；快速输入里点 123 换回数字键盘，点 9 进关键词（栏上 gh9；候选有那么多时数字是挑第几个，点 1 就上屏了第一条）；退出后键盘不动（还是数字键盘）。从字母键盘进的退出后留在字母键盘（注音九键回到注音九键）。从数字键盘进、没点 123 就退出的，留在进来时换上的字母键盘，不回数字键盘（注音九键回到注音九键）；从符号面板进的一样。列表打开时点 ← 回到字母键盘，不是数字键盘。
 - **JVM**：`QuickPhraseKeyboardUatTest.fromTheNumberKeyboardQuickInputShowsTheLetters`（26 键、九键、注音九键）、`fromTheNumberKeyboardTheListGoesBackToTheLetters`、`fromAPanelQuickInputShowsTheLetters`（符号面板、表情面板）；设备上冒烟。
-- **iOS**：本来就是这样（进快速输入时键盘回到字母）；手工照做。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testQuickInputFromTheNumberBoardShowsTheLetters（26 键、九键：长按数字键盘的符）、testQuickInputFromTheSymbolsAndItsListGoBackToTheLetters（QuickInputHarnessTests）；注音九键手工照做。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 BoardsHarness.quickInputOverThePadShowsTheLetters（数字键盘、符号面板、九键的数字键盘）。
 
 ### QU-34 [P1] 快速输入显示成列表：条目在几个目录里时按目录看
@@ -213,13 +213,13 @@
 - **操作**：长按「符」，看列表上方；点「工作」，看哪个是选中的样子，点回「全部」再看；点「工作」，再点「会议」那一行；再长按「符」，看选中的是哪个；点「工作」后点「＋添加」，看打开的编辑框，返回。长按「符」，点「工作」，不选条目，直接转成横屏再转回来；到快速输入页关掉「列表」，长按「符」，点栏上的「＋添加」，看编辑框，返回，再打开「列表」。把四条都挪进「工作」后再进一次。
 - **预期**：列表上方一排「全部」「未分类」「工作」「聊天」，选中的是「全部」，列出全部四条和「＋添加」；点「工作」后只有「工作」是选中的样子，「全部」不再是，点回「全部」反过来；「工作」里只有「会议」「客户」和「＋添加」（中间隔着的「哈哈」不在）；点「会议」上屏它的内容；再进来又是「全部」。在「工作」里点「＋添加」打开 App 的编辑框，目录已选「工作」（iPhone 上照旧提示去 App 里添加）；转过屏以后从栏上点的「＋添加」，编辑框没有选目录。都在一个目录里时没有这一排。打关键词、候选栏的顺序不变。
 - **JVM**：`QuickPhraseKeyboardUatTest.aListOfEntriesInFoldersShowsOneFolderAtATime`（图 `folders`）；Rust `quick_inputs_open_list_is_viewed_by_the_folders_its_entries_are_in`、`quick_inputs_list_in_one_folder_has_none_to_view_it_by`；转屏后不记着目录 `QuickPhraseFolderTest.theViewReplacedUnderAFoldersListForgetsTheFolder`；设备上冒烟。
-- **iOS**：手工照做（`quick-tab-<序号>`，0 是「全部」）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheListIsSeenByFolders、testAListInOneFolderHasNoTabs（QuickInputHarnessTests；`quick-tab-<序号>`，0 是「全部」）；转屏手工照做。
 - **鸿蒙**：手工照做（`quick-tab-<序号>`，0 是「全部」），选中的样子每点一次都看：以前点了别的目录「全部」还画成选中。
 
 ### QU-302 [P1] 快速输入里点编码行是移光标，不会退出
 - **前提**：B0，拼音全键盘，编码行在候选栏上方。
 - **操作**：长按「符」进快速输入，打 `gz`；点编码行上 g 和 z 中间，打 `a`。再长按编码行左右滑一下松手。安卓上在输入测试台 `behavior` 页的终端框（`terminal`）里再做一遍：以前的错只在终端框和 iPhone、鸿蒙上有，普通框里看不出来。
 - **预期**：点了以后还在快速输入，打 `a` 后编码行是 `gaz`，候选跟着变；长按滑动只移光标，字母都在，没有退出。
-- **iOS**：手工照做，普通框就行。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testATapOnTheCodeRowMovesTheCursor（QuickInputHarnessTests）。
 - **鸿蒙**：手工照做，普通框就行。
 - **Rust**：`temp_mode_taps.rs` 的 `a_tap_in_quick_inputs_code_moves_its_cursor_in_any_field`、`host_tests.rs` 的 `a_tap_on_quick_inputs_code_row_moves_its_cursor`；设备上手工跑。

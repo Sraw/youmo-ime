@@ -24,7 +24,10 @@ for line in report.split(separator: "\n") where !line.hasSuffix("\tok") {
     print(line)
 }
 // connected in ffi-ios/src/replay_door.rs, a door leaves this list
-exit(report.hasSuffix(" cases, 0 failed, not connected: bar") ? 0 : 1)
+// "0 cases" passes nothing: no golden files found
+// its last line: "replay <n> cases, …"
+let ran = report.split(separator: "\n").last.map { $0.split(separator: " ") }.flatMap { $0.count > 1 ? Int($0[1]) : nil } ?? 0
+exit(ran > 0 && report.hasSuffix(" cases, 0 failed, not connected: bar") ? 0 : 1)
 SWIFT
 swiftc -module-name ReplaySwift -I "$OUT" -Xcc -fmodule-map-file="$OUT/youmo_iosFFI.modulemap" \
   "$OUT/youmo_ios.swift" "$OUT/main.swift" -L target/debug -lyoumo_ios -Xlinker -rpath -Xlinker "$RS/target/debug" \

@@ -9,6 +9,8 @@ export const WORDS_ASKED = 'words_asked';
 // the keyboard's keys: the last op done, what each op of that batch came to, the request answered and the lists
 export const WORDS_DONE = 'words_done';
 export const WORD_RESULTS = 'words_results';
+// an op the disk refused: in the engine's memory alone, or not done
+const UNSAVED = 'unsaved';
 export const WORDS_ANSWERED = 'words_answered';
 export const WORDS = 'words';
 
@@ -182,6 +184,9 @@ export function resultSaid(result: string | undefined): string {
   if (result === 'not_english') {
     return '只能是字母，中间可以有撇号或连字符';
   }
+  if (result === UNSAVED) {
+    return '没全存下：腾出空间，再试一次';
+  }
   if (result.startsWith('failed:')) {
     return `没做成：${result.substring(7)}`;
   }
@@ -308,6 +313,8 @@ export function opsToDo(ops: WordOp[], done: number): WordOp[] {
 // the keyboard's engine as the mailbox uses it (libyoumo_ohos.so's Engine)
 export interface WordDoors {
   keeps(): boolean;
+  // the changes the disk did not take so far
+  refused(): number;
   // its outcome: 'put' (with the pinyin put), 'unknown' or 'invalid'
   putWord(text: string, pinyin: string, block: boolean): WordPut;
   removeWords(kind: string, rows: WordRow[]): number;
@@ -336,6 +343,17 @@ export interface WordMail {
 }
 
 function opDone(doors: WordDoors, op: WordOp): string {
+  const refused = doors.refused();
+  const result = opTried(doors, op);
+  return doors.refused() > refused && !result.startsWith('failed:') ? UNSAVED : result;
+}
+
+/** Whether any of [results] (WORD_RESULTS) was refused by the disk. */
+export function anyUnsaved(results: string): boolean {
+  return Object.values(JSON.parse(results) as Record<string, string>).includes(UNSAVED);
+}
+
+function opTried(doors: WordDoors, op: WordOp): string {
   try {
     if (op.op === 'remove') {
       return `removed:${doors.removeWords(op.kind, op.rows)}`;

@@ -1662,6 +1662,24 @@
 - **鸿蒙**：单测 `harmony/entry/src/test/PrivacyLink.test.ets` 的 `theHostedStatementElseGitHubs`（托管的隐私声明；调用出错、没有托管、只有用户协议、链接为空时退回 GitHub）；托管链接只能在真机上的上架包里看。
 
 
+### ST-405 [P1] iOS：关于页的 ICP 备案号
+- **前提**：B0，iOS。
+- **操作**：**关于**，滑到页面最下面。再用带备案号的包（`project.yml` 的 `YoumoICPNumber` 填了号；测试包用启动参数 `-icpNumber 京ICP备12345678号-1A`）打开 **关于**，滑到最下面，点那一行。
+- **预期**：没填备案号时，「反馈问题」下面什么都没有。填了时最下面居中一行小字「ICP备案号：京ICP备12345678号-1A」，点它离开 App，Safari 打开 https://beian.miit.gov.cn/ 。键盘里没有这一行，也没有任何能打开网页的地方。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAboutFilingNumber；有没有、写法由单测 AboutTests 断言。
+
+### ST-407 [P2] iOS：关于页的源代码指向这一版的标签
+- **前提**：App Store 的包（`ios/tools/release.sh sign` 出的，提交上有标签 `ios-v<版本>-<构建号>`，已推到 GitHub）。
+- **操作**：**关于**，看「源代码」一行，点它。
+- **预期**：写着「LGPL-2.1-or-later，这一版的标签 ios-v…」，版本和构建号同最上面的版本号；Safari 打开 GitHub 上那个标签的源代码。没有标签的测试包只写「LGPL-2.1-or-later」，打开仓库首页。
+- **iOS**：单测 AboutTests 的 testTheSourceIsTheTagsOfThisBuild；包里的标签对不对由 `ios/tools/release-check.py` 看，推没推由 `release.sh upload` 看；打开网页发版时手工看。
+
+### ST-406 [P1] 鸿蒙、iOS：加密的搜狗皮肤导入不了，说清楚
+- **前提**：B0，鸿蒙或 iOS；「下载」（iOS 是「文件」）里有一个加密的搜狗手机版皮肤（`.ssf`，文件开头 4 个字节是 `Skin`；没有现成的就用 `printf 'Skin\001\000\000\000' > a.ssf; head -c 32 /dev/urandom >> a.ssf` 做一个），和一个没加密的 `.ssf`（里面是 zip）。
+- **操作**：设置 → **外观** → **主题** → **新增主题 → 导入主题文件**，选加密的那个；再选没加密的那个。
+- **预期**：加密的：提示「这个搜狗皮肤是加密的，导入不了：请换一个皮肤」，主题列表不变，没有留下文件，不闪退。没加密的照常转换、导入。安卓不变：加密的照常导入（ST 里安卓的皮肤导入用例）。
+- **iOS**：单测 ThemesTests 的 testAnEncryptedSogouSkinIsRefused；Rust `youmo-themes` 的 `an_encrypted_sogou_skin`（不开 `sealed-skins` 时的拒收和这句话）。鸿蒙：没加密的读得出图片由 ffi-ohos 的 `tests/callbacks.rs` 守着，其余手工照做。
+
 ### ST-337 [P1] 鸿蒙：功能键的上滑、下滑能改，不闪退
 - **前提**：B0，鸿蒙。
 - **操作**：**设置 → 按键 → 按键字符和快捷键 → 功能键**，点 **空格**；展开 **下滑**，选 **命令：全选**，点 **确定**；再点空格，选 **空**，确定。
@@ -1835,11 +1853,11 @@
 - **预期**：每处弹出带标题和输入框的小表单；**确定** 存下并关掉，**取消** 什么都不存；后缀已有或不合格时 **确定** 是灰的。（iOS 16 起是带输入框的提示框，由 UI 测试 nineField、suffixField、quickFolderName 查。）
 - **iOS**：手工照做（要 iOS 15 的模拟器）。
 
-### ST-347 [P2] iOS：名字带「/」的主题导出
-- **前提**：B0，iOS；导入一个名字是 `a/b` 的主题（如 uat-zip 那个 .theme 的拷贝，把名字改成 `a/b`）。
+### ST-347 [P2] iOS：名字带「:」的主题导出
+- **前提**：B0，iOS；导入一个名字是 `a:b` 的主题（如 uat-zip 那个 .theme 的拷贝，把名字改成 `a:b`；名字带 `/`、`\` 的导入时就拒绝，提示「a/b 不能用作这里的主题名」）。
 - **操作**：长按这个主题，选 **导出**；再把导出的文件导入一次。
 - **预期**：弹出系统的分享面板，文件名是 `a_b.theme`；再导入这个文件照常能导入。
-- **iOS**：手工照做；文件名里的 `/`、`\`、`:` 换成 `_` 在 `ThemesView.swift`。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 ThemeExportTests（名字 `a:b` 导出成 `a_b.theme`，再导入照常；末尾的点去掉）；分享面板手工看。
 
 ### ST-348 [P1] 鸿蒙：邮箱后缀拖动排序后左滑删除，删掉的是滑的那一行
 - **前提**：B0，鸿蒙；邮箱后缀是默认的（第一个 @qq.com，第二个 @163.com）。
@@ -2048,6 +2066,19 @@
 - **操作**：下面每一步之前都把幽默输入法从最近任务里划掉（脚本里 `aa force-stop`），在别的 App 里点输入框：① **⋯** → **主题**；② **⋯** → **设置**；③ 左边一列长按 → **编辑这一列…**，再点添加的输入框，截图。每次打开后按返回。
 - **预期**：打开的就是那一页，不是盖在上面的首页；返回到首页。③ 里键盘弹出后，标题、「取消」「确定」都在屏幕里，内容缩在键盘上方。
 - **ArkTS**：`AskedPage.test.ets`（先后顺序、连要两次只开一页）。
+
+### ST-492 [P1] 关掉的词库、快速输入的开关和使用顺序跟着备份走，换平台也一样
+- **前提**：B0-设置，导入两个词库。
+- **操作**：关掉其中一个词库；**快速输入** 里加两条、用一次第二条、关掉「emoji」和「latex」两张自带的表；**备份全部**；在一台全新的手机上从它恢复，三个平台两两各来一次。再从一份 0.7.3 做的备份恢复到关了「emoji」的手机上。
+- **预期**：两个词库都在，关着的还是关着；快速输入里两条都在、用过的那条排前面，「emoji」「latex」关着、第三张开着。没有自己的条目、只关了自带表的，开关也带过去。0.7.3 的备份里没有这些开关，手机上的不动。
+- **JVM**：Rust `backup` 的 `what_is_turned_off_is_off_on_the_next_phone_too`、`the_switches_of_the_built_in_tables_go_without_a_phrase`、`a_backup_that_does_not_know_the_switches_leaves_the_phones`、`a_dictionary_turned_off_is_in_androids_backup_once`；设备上不跑。
+
+### ST-493 [P1] 很多键的长按都加满了，备份照样带上；再多就不让存
+- **前提**：B0-设置，**按键 → 按键字符和快捷键**。
+- **操作**：给 20 个以上的字母键的长按各加十条五个字的短语；**备份全部**，在一台全新的手机上恢复。再一直加，直到「确定」时提示。
+- **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 16 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项，用设置页上的名字（长按字符、滑动列）（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
+- **JVM**：`PopupOverridesFragmentTest.Dialog.aLongPressPastWhatABackupRestoresIsRefused`、`RestoreTextsTest.aSettingTheBackupCouldNotTakeIsTold`；Rust `settings` 的 `every_keys_swipes_and_lists_take_up_to_16384_bytes`、`board` 的 `long_presses_past_what_a_backup_restores_are_refused_and_said`、`ffi-ios` 的 `a_value_no_backup_may_have_is_handed_on_for_it_to_refuse`；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的单测 BackupTests `testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes`。
 
 ### ST-491 [P2] 添加输入法的框：一个输入法一行，名字挨着自己的说明
 - **前提**：B0-设置，只有拼音。

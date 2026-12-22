@@ -17,6 +17,10 @@ youmo-engine = { path = "../core" }
 youmo-scene = { path = "../scene" }
 youmo-zip = { path = "../zip" }
 
+[features]
+# encrypted Sogou skins opened (Codec::unseal): off on iOS and HarmonyOS, where they are refused as such
+sealed-skins = ["youmo-scene/sealed-skins"]
+
 [dev-dependencies]
 tempfile = "3"
 

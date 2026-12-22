@@ -357,7 +357,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's
@@ -2421,6 +2421,11 @@ The imported 辅助码 table (`files/engine/auxcode.txt`) is a `.youmobackup` it
 `engine/auxcode.txt`), so `picked` leaves it (and an import's `.part`) out of `android/engine/`, and Android's own restore takes it by the old rules as an engine file (`oldPath`): a backup with it replaces
 the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it), and the undo puts back
 what was there or takes the restored one away.
+Quick input's switches and order are an item of their own (`quickphrase-state`, `quickphrase/state.json`: `off`, the
+built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops the whole phrases item for a file of another
+name in it; it skips this one and says so. Only another platform's restore reads it: Android's own has the files under
+`android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
+(`<name>.disable`), which 0.7.3 skips and says so.
 
 ## Permissions and privacy
 

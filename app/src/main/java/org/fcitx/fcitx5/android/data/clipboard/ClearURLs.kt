@@ -46,6 +46,15 @@ class ClearURLs(rawRules: String) {
         return link + text.substring(end)
     }
 
+    // the address a redirection's rule found at [start] of [link], null where it is none: a rule takes any `u=` for a
+    // wrapped link (`igsh=…U=`, `menu=1`), and one that does not decode cleanly stays wrapped: the redirect still reaches it
+    private fun targetOf(found: String, link: String, start: Int): String? {
+        val target = decodeURL(found, isQueryValue = link.getOrNull(start - 1) == '=') ?: return null
+        if (urlPattern.matchesAt(target, 0)) return target
+        // an AMP link names its page without the scheme, which its `s` stands for
+        return if (link.startsWith(AMP, start - AMP.length)) "https://$target" else null
+    }
+
     private fun transformWith(url: String, map: Map<String, ClearURLsProvider>, redirects: Int = 0): String {
         // redirect targets are cleaned in turn, only so many deep
         if (redirects > MAX_REDIRECTS || !urlPattern.matchesAt(url, 0)) return url
@@ -58,8 +67,7 @@ class ClearURLs(rawRules: String) {
                 redirection.matchAt(current, 0)?.let { match ->
                     match.groupValues.getOrNull(1)?.let {
                         val start = match.groups[1]?.range?.first ?: 0
-                        // a target that does not decode cleanly stays wrapped: the redirect still reaches it
-                        val target = decodeURL(it, isQueryValue = current.getOrNull(start - 1) == '=') ?: return@forEach
+                        val target = targetOf(it, current, start) ?: return@forEach
                         log(if (BuildConfig.DEBUG) "$url ~> $target" else "(redirect)")
                         // its own trackers too, which a browser would clear on its next request
                         return transformWith(target, map, redirects + 1)
@@ -149,6 +157,7 @@ class ClearURLs(rawRules: String) {
 
         // bounds the recursion a crafted redirect chain could run
         const val MAX_REDIRECTS = 5
+        const val AMP = "/amp/s/"
 
         // an encoded target reads "http%3A", or awstrack's "http:%2F", where its "://" belongs
         val encodedSchemePattern = Regex("^https?:?%", RegexOption.IGNORE_CASE)

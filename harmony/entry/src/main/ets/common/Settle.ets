@@ -6,7 +6,7 @@ import {
   CLEAR_DONE, CLEARED_AT, clearGivenUp, clearLearnedFor, clearsAll, clearToDo, DataFiles, Settings, SettingsStore
 } from './Settings';
 import { exportFailed, exportFor, exportToDo, FileDoors, importResult, Imports, MailPut } from './WordFiles';
-import { WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
+import { anyUnsaved, WORD_RESULTS, WordDoors, WORDS_ANSWERED, WORDS_DONE, wordsAnswerPut } from './Words';
 import { BACKUP_ANSWER, BackupDoors, backupsAnswer } from './KeptBackups';
 
 const DOMAIN = 0x5970;
@@ -26,6 +26,8 @@ export interface SettleDoors extends WordDoors, FileDoors, BackupDoors {
 // the keyboard around it: [live] whether the engine is still the open one, [settings] as last read
 export interface SettleHost {
   live: () => boolean;
+  // nothing being typed, written or held, which another engine would lose
+  idle: () => boolean;
   settings: () => Settings;
   dropTyped: () => void;
   clearSymbols: () => void;
@@ -129,6 +131,8 @@ export class Settler {
   private rareChars: string = '';
   private habits: boolean | undefined = undefined;
   private autoBackup: boolean | undefined = undefined;
+  // it has what the disk refused, and another is to be opened
+  private inMemory: boolean = false;
 
   constructor(doors: SettleDoors, host: SettleHost, imports: Imports) {
     this.doors = doors;
@@ -181,6 +185,9 @@ export class Settler {
     }
     // the done marks not read: what was done would be done again
     if (mail !== undefined && s.imeOk && tried('requests done', () => this.restoreDone(s, mail))) {
+      if (this.inMemory && this.hasOnDiskAlone(mail)) {
+        return;
+      }
       tried('requests', () => this.requests(s, mail));
     }
   }
@@ -235,14 +242,12 @@ export class Settler {
         if (changed && this.host.live()) {
           // what was typed while the mark was written went with the engine's sessions; the lists as it left them
           this.host.dropTyped();
+          if (importResult(s)?.done.outcome === 'unsaved' && this.hasOnDiskAlone(mail)) {
+            return;
+          }
           const now = this.host.settings();
           now.wordsAnswered = '';
           store.put(WORDS_ANSWERED, '').catch(failed('words'));
-          if (importResult(s)?.done.outcome === 'unsaved') {
-            // this one has the words already, so importing them again would not write them
-            this.host.reopen();
-            return;
-          }
           // a field begun meanwhile may not have read the marks of what was done
           if (now.imeOk) {
             this.words(now, mail, put);
@@ -250,6 +255,19 @@ export class Settler {
         }
       }).catch(failed('word files'));
     }
+  }
+
+  // another engine: this one has the word already, so asking for it again would not write it. The op stays marked done,
+  // or a disk still full would open one after another. False mid-word, whose code it would lose: asked at the next field
+  private hasOnDiskAlone(mail: Mailbox): boolean {
+    this.inMemory = !this.host.idle();
+    if (this.inMemory) {
+      return false;
+    }
+    this.host.settings().wordsAnswered = '';
+    mail.store.put(WORDS_ANSWERED, '').catch(failed('words'));
+    this.host.reopen();
+    return true;
   }
 
   // 学习备份's requests, before the words so their lists are of what a restore left
@@ -279,8 +297,17 @@ export class Settler {
   }
 
   private words(s: Settings, mail: Mailbox, put: MailPut): void {
+    let unsaved = false;
+    const noting: MailPut = (key: string, value: string | number) => {
+      unsaved = unsaved || (key === WORD_RESULTS && anyUnsaved(String(value)));
+      return put(key, value);
+    };
     tried('words', () => {
-      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, put).catch(failed('words'));
+      wordsAnswerPut(this.doors, s, Date.now(), mail.store.dataReady, noting).catch(failed('words')).then(() => {
+        if (unsaved && this.host.live()) {
+          this.hasOnDiskAlone(mail);
+        }
+      });
     });
     mail.notes.save(s);
   }

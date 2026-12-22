@@ -80,6 +80,7 @@ pub fn item_cap(kind: ItemKind, name: &str) -> (u64, u64) {
         | ItemKind::CommonWords
         | ItemKind::RareChars
         | ItemKind::VoiceWriting
+        | ItemKind::QuickPhraseState
         | ItemKind::FcitxConfig => (TEXT_BYTES, TEXT_BYTES),
         // past what the engine reads a table restored would do nothing
         ItemKind::AuxCode => (AUX_BYTES, AUX_BYTES),

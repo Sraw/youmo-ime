@@ -72,6 +72,10 @@ const STRAY_READ_MS = 50;
 const NEXT_SAID_MS = 5 * 60 * 1000;
 // Android's learning_kept_aside, told once a process
 const KEPT_ASIDE = '学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在 学习备份 里恢复。';
+// Android's learning_unkept, told once a process
+const UNKEPT = '学到的词暂时无法保存：只记在内存里，键盘被系统停止或手机重启后就会丢失（以前存下的不受影响）。清出一些存储空间后会照常保存；还不行就重启手机。';
+// what is learned is written behind the key
+const UNKEPT_READ_MS = 300;
 // the engine takes a restore's learning in behind the first keys
 const RESTORE_READ_MS = 3000;
 // clears.rs's READ, and ClearedText's of a run of Backspaces
@@ -309,6 +313,7 @@ export class Typing {
   private static sumAt: number = -1;
   // the learning set aside was told: once a process, as Android's EngineNotices.failedOnce
   private static asideTold: boolean = false;
+  private static unkeptTold: boolean = false;
   private static methods: InputMethods = new InputMethods();
   // the one before the current as the keyboard's file has it: read once, then written as it changes
   private static previousMethod: string | undefined = undefined;
@@ -608,6 +613,7 @@ export class Typing {
   private static settlerOf(engine: Engine): Settler {
     const host: SettleHost = {
       live: () => Typing.engine === engine,
+      idle: () => Typing.idle(),
       settings: () => Typing.settings,
       dropTyped: () => Typing.clear(),
       reopen: () => {
@@ -704,6 +710,7 @@ export class Typing {
       Typing.nextSaid = '';
     }
     Typing.tellOrder();
+    Typing.tellUnkept();
   }
 
   // once after the upgrade from 0.7.3, whom a table's or 笔画's order changed for (the engine knows); what is said now
@@ -737,6 +744,20 @@ export class Typing {
     if (aside && !Typing.asideTold) {
       Typing.asideTold = true;
       Typing.say(KEPT_ASIDE, 0, RESTORE_UNREAD_MS);
+    }
+  }
+
+  // what is said now goes first, and it waits. Before the first unlock nothing is kept, and nothing is wrong
+  private static tellUnkept(): void {
+    const engine = Typing.client === undefined || Typing.unkeptTold ? undefined : Typing.engine;
+    if (engine === undefined || Typing.shown.said.length > 0 || !Typing.idle() || !Typing.keeps()) {
+      return;
+    }
+    Typing.edit(() => {
+      Typing.unkeptTold = engine.takeUnkept();
+    });
+    if (Typing.unkeptTold) {
+      Typing.say(UNKEPT, 0, RESTORE_UNREAD_MS);
     }
   }
 
@@ -1578,6 +1599,9 @@ export class Typing {
       }
     }
     Typing.show(reply);
+    if (reply.commit.length > 0 && !Typing.unkeptTold) {
+      Clock.later(() => Typing.tellUnkept(), UNKEPT_READ_MS);
+    }
     if (quick) {
       Typing.edit(() => Typing.engine?.keepPhrases(Typing.phrases!));
     }
@@ -3187,6 +3211,7 @@ export class Typing {
     Typing.quickListFolder = undefined;
     Typing.pageStarter = undefined;
     Typing.asideTold = false;
+    Typing.unkeptTold = false;
     Typing.methods = new InputMethods();
     Typing.previousMethod = undefined;
     Typing.capsMode = 0;
@@ -3293,6 +3318,10 @@ class EngineDoors implements SettleDoors {
 
   keeps(): boolean {
     return this.engine.keeps();
+  }
+
+  refused(): number {
+    return this.engine.refused();
   }
 
   putWord(text: string, pinyin: string, block: boolean): WordPut {

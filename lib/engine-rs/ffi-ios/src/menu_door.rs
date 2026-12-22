@@ -52,7 +52,7 @@ impl Keyboard {
 
     /// Another number each time the candidates are told anew: an open menu goes then, the expanded ones are read again.
     pub fn lists(&self) -> u64 {
-        self.typist().lists()
+        crate::panics::calm(|| 0, || self.typist().lists())
     }
 
     pub fn undo_act(&self, token: i64) -> Result<HeldDone, TypingError> {
@@ -68,6 +68,16 @@ impl Keyboard {
     /// ([Typist::take_order_notice]).
     pub fn take_order_notice(&self, learning: bool) -> Result<bool, TypingError> {
         self.typist().take_order_notice(learning).map_err(failed)
+    }
+
+    /// Whether learning was set aside unread since the last ask ([Typist::take_kept_aside]).
+    pub fn take_kept_aside(&self) -> bool {
+        crate::panics::calm(|| false, || self.typist().take_kept_aside())
+    }
+
+    /// Whether the disk refused something learned or a list since the last ask ([Typist::take_unkept]).
+    pub fn take_unkept(&self) -> bool {
+        crate::panics::calm(|| false, || self.typist().take_unkept())
     }
 
     /// 联想's ×.

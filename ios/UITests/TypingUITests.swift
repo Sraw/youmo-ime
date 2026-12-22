@@ -480,6 +480,7 @@ final class TypingUITests: XCTestCase {
         step("\(name)-start-restart-keyboard")
         for level in ["LOW", "MEDIUM", "HIGH"] {
             launch(level: level)
+            cameBack("\(name)-\(level)")
             // a theme unreadable would leave pixel drawn: less memory, not more
             if theme != nil { waitLook(look) }
             use("\(name)-\(level)", themes: level == "HIGH")
@@ -510,6 +511,7 @@ final class TypingUITests: XCTestCase {
             step("\(name)-dark")
             step("\(name)-light")
         }
+        cameBack("\(name) at its end")
         step("\(name)-restart-keyboard")
     }
 
@@ -813,17 +815,25 @@ final class TypingUITests: XCTestCase {
         XCTAssertEqual(fieldText(), "1Q。1“”")
     }
 
-    /// The system's dark and back while typing (sim-test.sh switches it at the steps): the keys drawn anew, what is
-    /// typed and its candidates kept. (The footprint of a switch: test5LevelsHeavy.)
+    /// The system's dark and back while typing (sim-test.sh switches it at the steps): the keys drawn anew, darker
+    /// and then as before, what is typed and its candidates kept. (The footprint of a switch: test5LevelsHeavy.)
     func testAppearance() {
         launch(["-testTheme", "picture"])
         type("nihao")
         XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
         let typed = preedit
+        let light = ScreenLooks.luminance(app.buttons["key-q"].screenshot())
         for to in ["24-appearance-dark", "25-appearance-light"] {
             step(to)
             XCTAssertEqual(preedit, typed, to)
             XCTAssertTrue(app.buttons["cand-0"].exists, to)
+            guard !(env["SHOTS_DIR"] ?? "").isEmpty else { continue }
+            let now = ScreenLooks.luminance(app.buttons["key-q"].screenshot())
+            if to.hasSuffix("dark") {
+                XCTAssertLessThan(now, light - 0.1, "\(to): the keys drawn in the theme's dark colours")
+            } else {
+                XCTAssertEqual(now, light, accuracy: 0.03, "\(to): the light colours again")
+            }
         }
     }
 
@@ -843,8 +853,14 @@ final class TypingUITests: XCTestCase {
         start(["-newUser", "YES"], setUp: false)
         XCTAssertTrue(app.buttons["setup-settings"].waitForExistence(timeout: 10), app.debugDescription)
         XCTAssertEqual(step1().label, "第 1 步，添加键盘")
+        let lit = ScreenLooks.luminance(XCUIScreen.main.screenshot())
         step("setup-0-new-dark")
+        let dark = ScreenLooks.luminance(XCUIScreen.main.screenshot())
         step("setup-0-new-light")
+        if !(env["SHOTS_DIR"] ?? "").isEmpty {
+            XCTAssertLessThan(dark, lit - 0.3, "the page drawn dark")
+            XCTAssertEqual(ScreenLooks.luminance(XCUIScreen.main.screenshot()), lit, accuracy: 0.03, "light again")
+        }
         // a small screen has it below, not made yet
         reveal(field)
         field.tap()
@@ -944,6 +960,27 @@ final class TypingUITests: XCTestCase {
         step("licenses-5-light")
     }
 
+    /// 关于's 「ICP备案号：…」: not there without a number; with one at the page's foot, opening MIIT's site in Safari.
+    func testAboutFilingNumber() {
+        start([])
+        open("about")
+        XCTAssertTrue(app.staticTexts["about-version"].waitForExistence(timeout: 5), app.debugDescription)
+        reveal(app.descendants(matching: .any)["about-feedback"].firstMatch)
+        XCTAssertFalse(app.descendants(matching: .any)["about-icp"].firstMatch.exists, app.debugDescription)
+        app.terminate()
+        start(["-icpNumber", "京ICP备12345678号-1A"])
+        open("about")
+        let icp = app.descendants(matching: .any)["about-icp"].firstMatch
+        reveal(icp)
+        XCTAssertTrue(icp.exists, app.debugDescription)
+        XCTAssertEqual(icp.label, "ICP备案号：京ICP备12345678号-1A")
+        step("about-icp")
+        icp.tap()
+        let safari = XCUIApplication(bundleIdentifier: "com.apple.mobilesafari")
+        XCTAssertTrue(safari.wait(for: .runningForeground, timeout: 10))
+        safari.terminate()
+    }
+
     /// A key held while the field changes under it, or the keyboard goes, is let go of unacted: Backspace stops
     /// deleting, the comma's list open types nothing into the next field.
     func testLetGo() {
@@ -1030,6 +1067,7 @@ final class TypingUITests: XCTestCase {
     private func showings(_ name: String, turned: Bool = false) {
         step("29-\(name)-start-restart-keyboard")
         launch(level: "HIGH", ["-showings", "15"] + (turned ? ["-allowLandscape", "YES"] : []))
+        cameBack("29-\(name)")
         type("nihao")
         app.buttons["key-space"].tap()
         step("29-\(name)-one")
@@ -1094,11 +1132,13 @@ final class TypingUITests: XCTestCase {
     /// The host app ended with the keyboard just up and a new one opened at once, five times: the keyboard comes back
     /// each time. A keyboard that crashed in between fails the run in sim-test.sh (its crash report), not here.
     func testRelaunch() {
-        for _ in 0..<5 {
+        for time in 0..<5 {
             launch()
+            cameBack("relaunch \(time)")
             app.terminate()
         }
         launch()
+        cameBack("relaunch 5")
     }
 
     /// The host app ended three times with the keyboard up, which tells the keyboard nothing: the word page still gets
@@ -1281,11 +1321,13 @@ final class TypingUITests: XCTestCase {
         step("level-methods-start-restart-keyboard")
         for im in others {
             launch(level: "HIGH", methods: im, key: "key-lang")
+            cameBack("level-\(im)")
             for _ in 0..<2 { typed(im) }
             step("level-\(im)-HIGH-restart-keyboard")
             app.terminate()
         }
         launch(level: "HIGH", nine: true)
+        cameBack("level-nine")
         for _ in 0..<2 { typed("nine") }
         step("level-nine-HIGH-restart-keyboard")
     }

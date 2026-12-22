@@ -11,11 +11,13 @@ final class KeyboardHarness {
     private(set) var controller: KeyboardViewController!
     let window: UIWindow
     let home: URL
-    let settings: UserDefaults
+    let settings: WatchedDefaults
     private let suite: String
     /// What the controller asked of the system.
     private(set) var system = SystemLog()
-    var fullAccess = true
+    var fullAccess = true {
+        didSet { settings.watching = !fullAccess }
+    }
     var needsSwitchKey = false
     private var shown = false
     // the controller put away, still told the host's news as on a device, until the next one is up
@@ -36,7 +38,7 @@ final class KeyboardHarness {
         home = FileManager.default.temporaryDirectory.appendingPathComponent("harness-\(UUID().uuidString)", isDirectory: true)
         try FileManager.default.createDirectory(at: home, withIntermediateDirectories: true)
         suite = "harness.\(UUID().uuidString)"
-        settings = try XCTUnwrap(UserDefaults(suiteName: suite))
+        settings = try XCTUnwrap(WatchedDefaults(suiteName: suite))
         proxy = FakeProxy(kind: field, text: text)
         if pack { try putPack() }
         Shared.testContainer = home
@@ -80,7 +82,7 @@ final class KeyboardHarness {
     }
 
     // what a new keyboard process starts with
-    private func resetProcess() {
+    func resetProcess() {
         Shared.resetForTests()
         FullAccess.resetForTests()
         Typing.resetForTests()
@@ -162,6 +164,36 @@ final class KeyboardHarness {
         return root
     }
 
+    /// The process killed with the keyboard up (SIGKILL, jetsam): nothing told, nothing closed, the container's files as
+    /// they were at that moment; a new process, not shown yet. In one process the engine has to be closed to let its
+    /// store go: what that close wrote is put back as it was.
+    func killed() throws {
+        let left = try containerFiles()
+        var root = hostEnded()
+        for _ in 0..<20 { autoreleasepool { settle() } }
+        root?.removeFromSuperview()
+        root = nil
+        resetProcess()
+        settle()
+        let now = try containerFiles()
+        for gone in Set(now.keys).subtracting(left.keys) { try FileManager.default.removeItem(at: home.appendingPathComponent(gone)) }
+        for (name, bytes) in left where now[name] != bytes {
+            let to = home.appendingPathComponent(name)
+            try FileManager.default.createDirectory(at: to.deletingLastPathComponent(), withIntermediateDirectories: true)
+            try bytes.write(to: to)
+        }
+    }
+
+    // each file in the container but the pack, by its path in it
+    private func containerFiles() throws -> [String: Data] {
+        var all: [String: Data] = [:]
+        for case let name as String in FileManager.default.enumerator(atPath: home.path)?.allObjects ?? [] where name != "text.youmopack" {
+            let at = home.appendingPathComponent(name)
+            if (try at.resourceValues(forKeys: [.isRegularFileKey])).isRegularFile == true { all[name] = try Data(contentsOf: at) }
+        }
+        return all
+    }
+
     /// The user taps another field of the app, the keyboard up: as LifecycleTable.otherField has it, the same controller
     /// told of the text alone, the field's traits [set] anew.
     func otherField(text: String = "", _ set: (FakeProxy) -> Void = { _ in }) {
@@ -204,6 +236,9 @@ final class KeyboardHarness {
     }
 
     func tearDown() {
+        if !settings.writtenWithout.isEmpty {
+            XCTFail("written to the App Group's settings without full access: \(settings.writtenWithout)")
+        }
         hide()
         controller = nil
         letGone()
@@ -291,9 +326,9 @@ final class KeyboardHarness {
         return found
     }
 
-    /// By identifier, else by the text of one without.
-    func find(_ id: String) -> NSObject? {
-        let all = elements()
+    /// By identifier, else by the text of one without; of those, one that is [kind].
+    func find(_ id: String, _ kind: ElementKind = .any) -> NSObject? {
+        let all = elements().filter { kind.has($0.object) }
         return all.first { $0.id == id }?.object ?? all.first { e in
             e.id.isEmpty && ((e.object as? UILabel)?.text == id || (e.object as? UIButton)?.currentTitle == id
                 || e.object.accessibilityLabel == id)
@@ -422,6 +457,51 @@ final class KeyboardHarness {
                 scene.touches.moved([finger], time: finger.time)
             }
             settle()
+        }
+    }
+}
+
+/// The settings' suite: a write there while the keyboard has no full access is noted, as iOS would not let it through
+/// (the keyboard's own go to ReadOnlySettings, in memory).
+final class WatchedDefaults: UserDefaults {
+    var watching = false
+    private(set) var writtenWithout: [String] = []
+
+    /// [write] as the app's, which may.
+    func asTheApp(_ write: () throws -> Void) rethrows {
+        let was = watching
+        watching = false
+        defer { watching = was }
+        try write()
+    }
+
+    private func note(_ key: String) { if watching { writtenWithout.append(key) } }
+
+    override func set(_ value: Any?, forKey key: String) { note(key); super.set(value, forKey: key) }
+    override func set(_ value: Bool, forKey key: String) { note(key); super.set(value, forKey: key) }
+    override func set(_ value: Int, forKey key: String) { note(key); super.set(value, forKey: key) }
+    override func set(_ value: Double, forKey key: String) { note(key); super.set(value, forKey: key) }
+    override func set(_ value: Float, forKey key: String) { note(key); super.set(value, forKey: key) }
+    override func set(_ url: URL?, forKey key: String) { note(key); super.set(url, forKey: key) }
+    override func removeObject(forKey key: String) { note(key); super.removeObject(forKey: key) }
+    override func setValue(_ value: Any?, forKey key: String) { note(key); super.setValue(value, forKey: key) }
+}
+
+/// XCUIElementQuery's kinds, as XCTest tells them by class and trait.
+enum ElementKind {
+    case any, button, staticText, cell, collectionView, scrollView, image
+
+    func has(_ o: NSObject) -> Bool {
+        let t = o.accessibilityTraits, cell = o is UICollectionViewCell || o is UITableViewCell
+        let button = !cell && (o is UIControl || !t.isDisjoint(with: [.button, .keyboardKey]))
+        switch self {
+        case .any: return true
+        case .button: return button
+        case .staticText: return !button && !cell && (o is UILabel || t.contains(.staticText))
+        case .cell: return cell
+        case .collectionView: return o is UICollectionView
+        case .scrollView: return o is UIScrollView && !(o is UICollectionView) && !(o is UITableView)
+        case .image: return o is UIImageView || t.contains(.image)
         }
     }
 }

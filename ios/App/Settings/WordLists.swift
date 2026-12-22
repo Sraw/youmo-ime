@@ -43,6 +43,7 @@ struct WordListView: View {
 
     var body: some View {
         List(selection: $picked) {
+            KeptAsideNote()
             if let note {
                 Text(note).font(.footnote).foregroundStyle(.secondary).accessibilityIdentifier("wordsNote")
             } else {
@@ -257,6 +258,7 @@ struct LearnedItemsView: View {
 
     var body: some View {
         List {
+            KeptAsideNote()
             if let note { Text(note).font(.footnote).foregroundStyle(.secondary) }
             ForEach(items, id: \.self) { i in
                 SettingLabel(title: i.text, summary: detail(i))

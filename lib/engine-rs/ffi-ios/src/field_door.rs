@@ -63,10 +63,15 @@ pub(crate) fn field_now() -> i64 {
     FIELD.with_borrow_mut(Editing::now)
 }
 
+// after a panic the field's state may be half changed: it starts anew, as at another field
+fn reset() {
+    FIELD.take();
+}
+
 /// Another field, or the same shown anew.
 #[uniffi::export]
 pub fn field_start(seen: Around) {
-    FIELD.with_borrow_mut(|f| f.start(&seen.context()));
+    crate::panics::calm(reset, || FIELD.with_borrow_mut(|f| f.start(&seen.context())));
 }
 
 /// Whether marks are paired in this field: 括号成对输入 on, and not a password's or a phone number's.
@@ -84,7 +89,13 @@ pub fn field_quote_open() -> bool {
 /// [Editing::quote_left_open].
 #[uniffi::export]
 pub fn field_quote_left_open() -> bool {
-    FIELD.with_borrow(Editing::quote_left_open)
+    crate::panics::calm(
+        || {
+            reset();
+            false
+        },
+        || FIELD.with_borrow(Editing::quote_left_open),
+    )
 }
 
 /// The keyboard goes: nothing of the field's text is kept.
@@ -117,7 +128,14 @@ pub fn field_ready(
     wanted: bool,
 ) -> FieldReady {
     let (seen, key, picked) = (seen.context(), key.as_deref(), picked.as_deref());
-    match FIELD.with_borrow_mut(|f| f.ask(&seen, &im, key, picked, composing, wanted)) {
+    let ready = crate::panics::calm(
+        || {
+            reset();
+            Ready::Reset
+        },
+        || FIELD.with_borrow_mut(|f| f.ask(&seen, &im, key, picked, composing, wanted)),
+    );
+    match ready {
         Ready::Go => FieldReady::Go,
         Ready::Reset => FieldReady::Reset,
         Ready::Not => FieldReady::Not,
@@ -128,7 +146,7 @@ pub fn field_ready(
 /// The engine was reset: a word being typed stays in the field as it is.
 #[uniffi::export]
 pub fn field_drop() {
-    FIELD.with_borrow_mut(Editing::drop_word);
+    crate::panics::calm(reset, || FIELD.with_borrow_mut(Editing::drop_word));
 }
 
 /// [Editing::blind].
@@ -144,7 +162,13 @@ pub fn field_told(seen: Around, news: FieldNews) -> FieldTold {
         FieldNews::Selection => News::Selection,
         FieldNews::Again => News::Again,
     };
-    match FIELD.with_borrow_mut(|f| f.told(&seen.context(), news)) {
+    match crate::panics::calm(
+        || {
+            reset();
+            Told::Moved
+        },
+        || FIELD.with_borrow_mut(|f| f.told(&seen.context(), news)),
+    ) {
         Told::Own => FieldTold::Own,
         Told::Later(ms) => FieldTold::Later { ms: ms as u32 },
         Told::Moved => FieldTold::Moved,
@@ -167,11 +191,18 @@ pub fn field_write(
 ) -> Option<Vec<FieldEdit>> {
     // the engine never deletes a negative count: one would wrap where it is read as a length
     let delete = delete.max(0);
-    FIELD
-        .with_borrow_mut(|f| {
-            f.reply_to(&commit, &typed, delete, &offered, &seen.context(), key.as_deref(), cursor_back)
-        })
-        .map(edits)
+    crate::panics::calm(
+        || {
+            reset();
+            None
+        },
+        || {
+            FIELD.with_borrow_mut(|f| {
+                f.reply_to(&commit, &typed, delete, &offered, &seen.context(), key.as_deref(), cursor_back)
+            })
+        },
+    )
+    .map(edits)
 }
 
 /// After the edits of a [field_write], the reply's `cursor_back`: how far back to move the cursor.
@@ -183,7 +214,13 @@ pub fn field_back(count: i32) -> i32 {
 /// [text] past the engine (a symbol, a digit).
 #[uniffi::export]
 pub fn field_type(text: String, seen: Around) -> Vec<FieldEdit> {
-    edits(FIELD.with_borrow_mut(|f| f.type_text(&text, &seen.context())))
+    crate::panics::calm(
+        || {
+            reset();
+            Vec::new()
+        },
+        || edits(FIELD.with_borrow_mut(|f| f.type_text(&text, &seen.context()))),
+    )
 }
 
 /// A paste past the engine: [field_type] with no bracket paired.

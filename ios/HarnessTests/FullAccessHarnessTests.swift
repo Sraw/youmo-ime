@@ -8,14 +8,19 @@ final class FullAccessHarnessTests: HarnessCase {
         let all = FileManager.default.enumerator(at: h.home, includingPropertiesForKeys: nil)?.compactMap { $0 as? URL } ?? []
         let dirs = [h.home] + all.filter(\.hasDirectoryPath)
         for d in dirs { try FileManager.default.setAttributes([.posixPermissions: writable ? 0o755 : 0o555], ofItemAtPath: d.path) }
+        // a file is written in place too. Not the pack, the run's own, linked; nor the words, which the keyboard copies
+        // to open for writing: the copy would take this mode along, as no sandbox gives it one ([contents] sees to them)
+        for f in all where !f.hasDirectoryPath && f.lastPathComponent != "text.youmopack" && !f.pathComponents.contains("engine") {
+            try FileManager.default.setAttributes([.posixPermissions: writable ? 0o644 : 0o444], ofItemAtPath: f.path)
+        }
     }
 
     private func files() -> Set<String> {
         Set((FileManager.default.enumerator(atPath: h.home.path)?.allObjects as? [String]) ?? [])
     }
 
-    private func without(_ more: [String] = []) throws {
-        try launch(more)
+    private func without(_ more: [String] = [], options: String = "") throws {
+        try launch(more, options: options)
         h.hide()
         try group(writable: false)
         h.fullAccess = false
@@ -48,6 +53,15 @@ final class FullAccessHarnessTests: HarnessCase {
         h.show()
         XCTAssertFalse(app.staticTexts["notice"].exists, "said three times")
         XCTAssertEqual(files(), before)
+    }
+
+    /// 滑行输入 needs no learning: a line over nihao types 你好, as on Android.
+    func testGlidesWithoutLearning() throws {
+        try without(options: "key_drawing=Glide")
+        h.touches([glideLine("nihao")])
+        XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好")
     }
 
     /// The app is told that it came up, for 开始使用's ticks (that a device's sandbox lets it out: by hand).
@@ -192,10 +206,20 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertNil(Shared.settings?.string(forKey: "haptic_on_keypress"))
     }
 
+    /// 清掉最近 says at once why it cannot, before asking anything.
+    func testClearingSaysWhyFirst() throws {
+        try without()
+        h.controller?.panels.act("clear_recent")
+        XCTAssertEqual(notice, FullAccess.clearing)
+        XCTAssertFalse(app.buttons["clear-Hour"].exists, "asked first")
+    }
+
     /// The clipboard's place says why it has none; no pasteboard is read.
     // @Uat("SET-24")
     func testClipboardSaysWhy() throws {
         UIPasteboard.general.string = "别处复制的"
+        let reads = try PasteboardReads()
+        defer { reads.stop() }
         try without()
         // the notice is over the toolbar
         h.advance(8.5)
@@ -208,7 +232,155 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertFalse(app.staticTexts["clip-no-access"].exists)
         type("nihao")
         XCTAssertTrue(candidate("你好").waitForExistence(timeout: 5))
+        XCTAssertEqual(reads.seen, [], "the pasteboard's content read")
     }
+
+    // each file in the group but the pack, with what is in it
+    private func contents() -> [String: Data] {
+        var all: [String: Data] = [:]
+        for case let name as String in FileManager.default.enumerator(atPath: h.home.path)?.allObjects ?? [] where name != "text.youmopack" {
+            if let d = FileManager.default.contents(atPath: h.home.appendingPathComponent(name).path) { all[name] = d }
+        }
+        return all
+    }
+
+    /// [act] on a keyboard launched by [up] with full access, then shown without it: nothing written to the group's files
+    /// nor its settings, by it or by hiding.
+    private func writesNothing(_ up: () throws -> Void, _ act: () throws -> Void) throws {
+        try up()
+        h.hide()
+        try group(writable: false)
+        h.fullAccess = false
+        h.show()
+        XCTAssertTrue(app.buttons["key-space"].waitForExistence(timeout: 5), app.debugDescription)
+        let before = contents()
+        try act()
+        h.hide()
+        h.show()
+        XCTAssertEqual(contents(), before, "the group's files")
+        XCTAssertEqual(h.settings.writtenWithout, [], "the group's settings")
+    }
+
+    private func idleBar() {
+        // the notice is over the toolbar
+        h.advance(8.5)
+        if app.buttons["drop-predictions"].waitForExistence(timeout: 3) { app.buttons["drop-predictions"].tap() }
+        if !app.buttons["bar-more"].waitForExistence(timeout: 3), app.buttons["bar-menu"].exists { app.buttons["bar-menu"].tap() }
+    }
+
+    /// A toolbar button pinned from its long press's menu holds for now and is written nowhere.
+    // @Uat("SET-24")
+    func testPinningOnTheToolbarWritesNothing() throws {
+        try writesNothing({ try launch() }) {
+            idleBar()
+            XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 5), app.debugDescription)
+            app.buttons["bar-clipboard"].press(forDuration: 1)
+            XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForExistence(timeout: 5), app.debugDescription)
+            app.buttons["toolbar-pin_left"].tap()
+            XCTAssertTrue((Shared.settings?.string(forKey: ToolbarWorks.key) ?? "").hasSuffix(",|,clipboard"), "held for now")
+            XCTAssertNil(h.settings.string(forKey: ToolbarWorks.key))
+        }
+    }
+
+    /// The pet moved (a screen reader's move, the same write as a drag's) holds for now and is written nowhere.
+    // @Uat("SET-24")
+    func testMovingThePetWritesNothing() throws {
+        try writesNothing({
+            try launch(["-testTheme", "fx-above"], options: "keyboard_motion=true,disable_animation=false,pet_actions=@1,pet_spots=@1")
+        }) {
+            let pet = try XCTUnwrap(h.find("pet"), app.debugDescription)
+            // not 回到主题定的位置, which is where it starts
+            let moves = (pet.accessibilityCustomActions ?? []).filter { $0.name.hasPrefix("宠物往") }
+            XCTAssertFalse(moves.isEmpty, "\(pet.accessibilityCustomActions?.map(\.name) ?? [])")
+            let moved = moves.filter { $0.actionHandler?($0) ?? false }
+            h.settle()
+            XCTAssertFalse(moved.isEmpty, "no move taken")
+            XCTAssertNotEqual(Shared.settings?.string(forKey: FxSettings.petSpotsKey), "@1", "held for now")
+            XCTAssertEqual(h.settings.string(forKey: FxSettings.petSpotsKey), "@1")
+        }
+    }
+
+    /// An emoji used is not kept in 最近, not even for now.
+    // @Uat("SET-24")
+    func testEmojiRecentsWriteNothing() throws {
+        guard Bundle(for: KeyboardHarness.self).path(forResource: "emoji", ofType: "data", inDirectory: "engine") != nil else {
+            throw KeyboardHarness.missing("built without engine/emoji.data (build.sh's ENGINE_FILES)")
+        }
+        try writesNothing({ try launch() }) {
+            idleBar()
+            app.buttons["bar-emoji"].tap()
+            let cell = app.cells["emoji-1-6"]
+            XCTAssertTrue(cell.waitForExistence(timeout: 5), app.debugDescription)
+            let used = cell.label
+            cell.tap()
+            XCTAssertEqual(fieldText(), used)
+            app.buttons["emoji-tab-recent"].tap()
+            let kept = app.cells.matching(NSPredicate(format: "identifier BEGINSWITH 'emoji-0-' AND label == %@", used)).firstMatch
+            XCTAssertFalse(kept.waitForExistence(timeout: 2))
+        }
+    }
+
+    /// A symbol used is not kept in 最近.
+    // @Uat("SET-24")
+    func testSymbolRecentsWriteNothing() throws {
+        try writesNothing({ try launch() }) {
+            app.buttons["key-symbols"].tap()
+            XCTAssertTrue(app.buttons["category-ascii"].waitForExistence(timeout: 5), app.debugDescription)
+            app.buttons["category-ascii"].tap()
+            app.buttons["symbol-@"].tap()
+            XCTAssertEqual(fieldText(), "@")
+        }
+    }
+
+    /// A suffix tapped in an email field is not counted.
+    // @Uat("SET-24")
+    func testAddressCountsWriteNothing() throws {
+        try writesNothing({ try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y") }) {
+            // the notice is over the bar; the suffixes are on the folded one
+            h.advance(8.5)
+            let menu = app.buttons["bar-menu"]
+            if menu.waitForExistence(timeout: 5), menu.label == "隐藏工具栏" { menu.tap() }
+            let gmail = app.buttons.matching(NSPredicate(format: "identifier BEGINSWITH 'address-' AND label == '@gmail.com'")).firstMatch
+            XCTAssertTrue(gmail.waitForExistence(timeout: 5), app.debugDescription)
+            gmail.tap()
+            XCTAssertEqual(fieldText(), "@gmail.com")
+        }
+    }
+
+    /// The tables' new order is not told where telling it could not be kept: no notice, nothing written.
+    // @Uat("SET-24")
+    func testOrderNoticeWritesNothing() throws {
+        try harness()
+        let dir = try XCTUnwrap(Shared.learningDir())
+        try FileManager.default.createDirectory(at: dir, withIntermediateDirectories: true)
+        try XCTUnwrap(Data(base64Encoded: Self.orderRecord)).write(to: dir.appendingPathComponent("learn.log"))
+        // never shown with full access: that would take the notice
+        try group(writable: false)
+        h.fullAccess = false
+        let before = contents()
+        try launch(methods: "engine-erbi", options: "Wubi/OrderPolicy=Freq", key: "key-lang")
+        h.advance(1)
+        XCTAssertNotEqual(notice, "候选现在会按前文和你的选择排。要某个字一直第一，长按它选固定首位。")
+        h.hide()
+        XCTAssertEqual(contents(), before, "the group's files")
+        XCTAssertEqual(h.settings.writtenWithout, [], "the group's settings")
+    }
+
+    private static let orderRecord = """
+        RlhMUgAAAAEAAAAjIAHJLVAByS1QAAAAAIAAAAAAAAAAAAAAEv////8ByS1QAADnWIlwAAAAEyEAAAAOdGI6ZW5naW5lLWVyYmk+\
+        rdoOAAAALCIAAAACZGcAAQAD5525AAAAAQAAAAAAAgABAAAAAAACAAAAAAAAAAAAAAADRfbtIQAAABMhAAEADnRiOmVuZ2luZS13\
+        dWJpRlSY3AAAAC0iAAEAA2ZjdQABAAPkupEAAAABAAAAAAACAAEAAAAAAAIAAAAAAAAAAAAAAAHdHRy/AAAAJiIAAQACaWcAAQAD\
+        5rGqAAAAAQAAAAAAAQAAAAAAAAAAAAAAAAAHq20AxwAAACYiAAEAAmloAAEAA+WwjwAAAAEAAAAAAAEAAAAAAAAAAAAAAAAACNrC\
+        JOoAAAA0IgABAARpaWplAAEACeaxquWwj+aYjgAAAAEAAAAAAAEAAQAAAAAAAQAAAAAAAAAAAAAAERq9QIoAAAAmIgABAAJqZQAB\
+        AAPmmI4AAAABAAAAAAACAAAAAAAAAAAAAAAAAAbYt9mVAAAAJiIAAQACc2IAAQAD5p2OAAAAAQAAAAAAAQAAAAAAAAAAAAAAAAAF\
+        pgPSEgAAACAjAAAAAmRnAAAAAQAD5525AAAAAAAAAAAAAAAAAAAABJDv9UAAAAAhIwABAANmY3UAAAABAAPkupEAAAAAAAAAAAAA\
+        AAAAAAAClh/WKQAAACojAAEABGlpamUAAAAAAAEAAQAJ5rGq5bCP5piOAAAAAAAAAAAAAAAAABErgB5vAAAAFSYAA+WwjwAD5piO\
+        AAAAAAABAAAAAH+tAC8AAAAVJgAD5p2OAAPmmI4AAAAAAAEAAAAAB17dNAAAABUmAAPmsaoAA+WwjwAAAAAAAQAAAAAdkq5tAAAA\
+        IysAC2VuZ2luZS13dWJpAARpaWplAAnmsarlsI/mmI4AAAAA4C7NDgAAABAwAAPkupEAAAABAAAAAAACwdtLOwAAABAwAAPlsI8A\
+        AAABAAAAAAABk/PEqAAAABAwAAPmmI4AAAABAAAAAAACaIOLGgAAABAwAAPmnY4AAAABAAAAAAABaSmtsAAAABAwAAPmsaoAAAAB\
+        AAAAAAABQlfHnAAAABYwAAnmsarlsI/mmI4AAAABAAAAAAABUQkZPAAAABAwAAPnnbkAAAABAAAAAAACLOd7EAAAAAlQAAAAAAAA\
+        UUaoRN1oAAAADUlldj4WXdZLIwAAAADfJKgKAAAADUlMvWZSMGLUlf/////DUdH4AAAAAS2X3bP4
+        """
 
     /// The app's settings are read; one changed on the keyboard holds while it runs, is said not to be kept, and the app's stays.
     // @Uat("SET-24")

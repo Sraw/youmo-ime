@@ -7,7 +7,7 @@ struct SwipeKeysView: View {
     private static var kept: SwipeUndo?
 
     /// A key's 确定 refused ([SwipeEditor.tooLong]), as Android and HarmonyOS say it.
-    static let tooLongSaid = "所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。"
+    static let tooLongSaid = "所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。"
 
     @State private var editor = SwipeEditor(now: Self.read(), undo: Self.kept)
     @State private var tabs: [SwipeTab] = []

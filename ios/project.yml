@@ -2,16 +2,18 @@
 name: Youmo
 options:
   bundleIdPrefix: io.github.sraw
+  # Chinese alone: the store shows the app's language from it (xcodegen's default is en)
+  developmentLanguage: zh-Hans
   deploymentTarget:
     iOS: "15.0"
   createIntermediateGroups: true
 settings:
   base:
     SWIFT_VERSION: "5.0"
-    TARGETED_DEVICE_FAMILY: "1,2"
     # tools/version.sh's, from Versions.kt or the tag
     MARKETING_VERSION: "${YOUMO_VERSION}"
     CURRENT_PROJECT_VERSION: "${YOUMO_BUILD}"
+    YOUMO_SOURCE_TAG: "${YOUMO_SOURCE_TAG}"
     # simulator builds are signed ad hoc with their entitlements; a device build needs a team (the $99 program)
     CODE_SIGN_STYLE: Automatic
     "CODE_SIGN_IDENTITY[sdk=iphonesimulator*]": "-"
@@ -36,9 +38,6 @@ targetTemplates:
         type: folder
         buildPhase: resources
       # the scene's layouts and app icons, from where Android and the theme maker take them
-      # ClearURLs' rules, Android's raw resource, for links copied into 最近
-      - path: ../app/src/main/res/raw/clearurls_rules.json
-        buildPhase: resources
       - path: ../lib/keyboard-scene/src/commonMain/layouts/qwerty.xml
         buildPhase: resources
         group: Scene
@@ -135,10 +134,20 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         YoumoAppGroup: $(YOUMO_APP_GROUP)
         CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans]
         UILaunchScreen: {}
-        # no encryption but Ed25519 checking a pack's signature: not asked again at each upload
+        # no encryption but Ed25519 and SHA-256 checking a pack (authentication, integrity), which export rules exempt; not
+        # asked at each upload. Encrypted Sogou skins are not opened here for this (youmo-themes' sealed-skins off)
         ITSAppUsesNonExemptEncryption: false
-        # portrait alone on an iPad too: without it App Store validation wants all four orientations (multitasking)
+        # 关于's 「ICP备案号：…」, shown once set (the MIIT number the App Store in China mainland wants), opening
+        # beian.miit.gov.cn; and the privacy policy's page if not the repository's PRIVACY.md (e.g. the Chinese one
+        # hosted where the developer's name and mail are filled in)
+        YoumoICPNumber: ""
+        YoumoPrivacyPolicyURL: ""
+        # the tag 关于's 源代码 leads to, empty for a build of no such tag
+        YoumoSourceTag: $(YOUMO_SOURCE_TAG)
+        # for an iPad build (TARGETED_DEVICE_FAMILY "1,2"), portrait alone there too: without it App Store validation
+        # wants all four orientations (multitasking). An iPhone-only build has it unused
         UIRequiresFullScreen: true
         UISupportedInterfaceOrientations: [UIInterfaceOrientationPortrait]
         LSSupportsOpeningDocumentsInPlace: false
@@ -148,7 +157,8 @@ targets:
             LSHandlerRank: Owner
             LSItemContentTypes: [io.github.sraw.youmo.pack]
           - CFBundleTypeName: 幽默输入法主题
-            LSHandlerRank: Owner
+            # .theme is Windows' too: offered for one, not claimed
+            LSHandlerRank: Alternate
             LSItemContentTypes: [io.github.sraw.youmo.theme]
           - CFBundleTypeName: 幽默输入法备份
             LSHandlerRank: Owner
@@ -176,6 +186,10 @@ targets:
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo
       ASSETCATALOG_COMPILER_APPICON_NAME: AppIcon
+      # iPhone alone: an iPad runs the app and its keyboard as an iPhone's, in compatibility mode. The iPad's code
+      # paths stay; "1,2" here and in the keyboard ships it again, with iPad screenshots. Per target: xcodegen's
+      # iOS preset sets "1,2" on each, over the project's
+      TARGETED_DEVICE_FAMILY: "1"
   YoumoKeyboard:
     type: app-extension
     platform: iOS
@@ -193,6 +207,8 @@ targets:
         CFBundleVersion: $(CURRENT_PROJECT_VERSION)
         ITSAppUsesNonExemptEncryption: false
         YoumoAppGroup: $(YOUMO_APP_GROUP)
+        CFBundleDevelopmentRegion: zh-Hans
+        CFBundleLocalizations: [zh-Hans]
         NSExtension:
           NSExtensionPointIdentifier: com.apple.keyboard-service
           NSExtensionPrincipalClass: $(PRODUCT_MODULE_NAME).KeyboardViewController
@@ -209,6 +225,7 @@ targets:
         com.apple.security.application-groups: ["$(YOUMO_APP_GROUP)"]
     settings:
       PRODUCT_BUNDLE_IDENTIFIER: io.github.sraw.youmo.keyboard
+      TARGETED_DEVICE_FAMILY: "1"
   # the keyboard's pure parts, compiled in without the engine: no host app (a keyboard cannot host tests)
   YoumoKeyboardTests:
     type: bundle.unit-test

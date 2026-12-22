@@ -301,6 +301,7 @@
     <string name="export_user_data_too_big">没有备份：内容超过 2 GB 或 5 万个文件</string>
     <string name="export_user_data_failed">没有备份成，再试一次</string>
     <string name="backup_lacks_too_big">%1$s：这一项太大，恢复时会跳过</string>
+    <string name="backup_lacks_setting">恢复到 iPhone 或鸿蒙手机时没有这项设置：%1$s（取值太长或认不出）</string>
     <string name="backup_lacks_name">%1$s：名字不能用，或和另一个只差大小写，没有带上</string>
     <string name="backup_lacks_favorites">剪贴板收藏太多：较早的 %1$s 条没有带上</string>
     <string name="backup_not_checked">没能核对备份有没有写完整：在「从备份恢复」里选它，确认框里写着是 %1$s 做的备份，就是好的，看完点取消</string>
@@ -330,6 +331,7 @@
     <string name="backup_item_voice_writing">语音写法</string>
     <string name="backup_item_aux_code">辅助码码表</string>
     <string name="backup_item_quick_phrase">快速输入</string>
+    <string name="backup_item_quick_phrase_state">快速输入的开关</string>
     <string name="backup_item_dictionary">词库</string>
     <string name="backup_item_fcitx_config">标点等配置</string>
     <string name="backup_item_theme">主题</string>
@@ -1175,6 +1177,7 @@
     <string name="a11y_scroll_list_edit">编辑这一列</string>
     <string name="scroll_list_keep_one">至少留一项</string>
     <string name="scroll_list_newer">这是新版本的设置</string>
+    <string name="long_press_lists">长按字符</string>
     <string name="scroll_lists">滑动列</string>
     <string name="scroll_lists_hint">九键和数字键盘左边那一列能滑的符号（自定义布局里放的滑动列也用这几类），按键盘和输入框分成几类，每类一行。点一行改它的内容。</string>
     <string name="scroll_list_nine">九键</string>
@@ -1935,7 +1938,7 @@
     <string name="slot_card_off">%1$s（已关闭）</string>
     <string name="slot_card_off_note">这个方向现在关着，在键盘设置里打开。</string>
     <string name="swipe_changed">已修改</string>
-    <string name="swipes_too_long">所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。</string>
+    <string name="swipes_too_long">所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。</string>
     <string name="swipe_preset_confirm">所有键盘的所有键都回到这个预设。之后可以撤销。</string>
     <string name="swipe_way_said">%1$s %2$s</string>
     <string name="a11y_swipe_action">%1$s：%2$s</string>

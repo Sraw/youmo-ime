@@ -1,4 +1,4 @@
-import UIKit
+import SwiftUI
 
 /// What the keyboard learned, listed and changed through the engine as Android's word pages do. Each listing or change
 /// opens an engine on the learning store and closes it, on one background thread, holding the store's lock only that long: the keyboard opens its own at its next
@@ -54,6 +54,7 @@ enum LearnedWords {
                         continue
                     }
                     defer {
+                        KeptAside.shared.ask(engine)
                         if (try? engine.close(timeoutMs: 5000)) != true { _ = engine.letGo(timeoutMs: 10000) }
                     }
                     // a clear saves a backup where it is on, as an engine opens
@@ -116,6 +117,29 @@ enum LearnedWords {
         case TypingError.Busy: return busy
         case TypingError.Failed(let message): return message
         default: return e.localizedDescription
+        }
+    }
+}
+
+/// Learning the engine could not read and set aside as the app opened it, told on the pages that show the learning: the
+/// keyboard's next engine finds the rest alone and has nothing to tell.
+final class KeptAside: ObservableObject {
+    static let shared = KeptAside()
+    @Published var found = false
+
+    func ask(_ engine: Keyboard) {
+        guard engine.takeKeptAside() else { return }
+        DispatchQueue.main.async { self.found = true }
+    }
+}
+
+struct KeptAsideNote: View {
+    @ObservedObject private var aside = KeptAside.shared
+
+    var body: some View {
+        if aside.found {
+            Text("学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在「学习备份」里恢复。")
+                .font(.footnote).accessibilityIdentifier("keptAside")
         }
     }
 }

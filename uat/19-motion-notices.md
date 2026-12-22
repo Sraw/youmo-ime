@@ -100,7 +100,7 @@
 - **预期**：自动时和以前一样（20 sp 下竖屏七八个）；4 个时栏上正好 4 个候选，每个约占候选栏（⌄ 左边那段）的四分之一宽，字号不变；⌄ 展开的表格从栏上没显示的那个接着排；联想词也最多 4 个；改回自动又和以前一样。实体键盘的 **每页候选数** 不受影响。
 - **JVM**：`BarUatTest.aCapShowsAtMostSoManyWiderCandidates`（12 个短候选：自动时多于 4 个，4 个时正好 4 个、每个不窄于栏宽四分之一减分隔线，比自动时宽；两张图）；排法另由 `CandidateFramesParityTest` 里设 4、6、8 个的几组和 Rust `bar_layout` 单测对着；设备上不跑。
 - **鸿蒙**：手工照做（截图看 4 个、每个四分之一宽）；排法是同一份 Rust（`Bar::row`），`ffi-ohos` 的 `replay_doors` 用安卓的那几组对着，`bar` 单测查设置读成几个，设置页的读法由 `SizeStyle.test` 查。
-- **iOS**：XCUITest `testBarCount`（设 4 个：打字时一屏正好 4 个、每个约四分之一宽，联想出 × 后不超过 4 个，转横屏后又是 4 个；三张图）；候选栏是一页候选左右滑，有提示的候选连提示算一份，一屏可能少于 4 个；几个由 `ffi-ios` 的 `bar_most` 读（sizes_door 单测对着设置表）。
+- **iOS**：XCUITest `testBarCount`（设 4 个：打字时一屏正好 4 个、每个约四分之一宽，联想出 × 后不超过 4 个，⌄ 的表从第 5 个接着排，转横屏后又是 4 个，改回自动多于 4 个；三张图）；候选栏是一页候选左右滑，有提示的候选连提示算一份，一屏可能少于 4 个；⌄ 的表从看不见的第一个接着排由 harness 测试 LooksHarnessTests 的 testTheExpandedListStartsAfterTheCandidatesInView 断言（4 个、自动）；几个由 `ffi-ios` 的 `bar_most` 读（sizes_door 单测对着设置表）。
 
 ### MN-24 [P1] 手写并入工具栏的提示只出一次，没看到的下次再出
 - **前提**：从 0.6.0 升级（列表里有手写，同 PR-55）。

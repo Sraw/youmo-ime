@@ -94,8 +94,9 @@ final class KeyboardPanels {
     }
 
     /// The controller goes, maybe told nothing before (its host app ended): every panel out of the root view.
-    func remove() {
-        close(leaving: true)
+    /// [leaving]: the host app going; another field or board keeps the keyboard, and what was pasted is moved first.
+    func remove(leaving: Bool = true) {
+        close(leaving: leaving)
         closeQuickList()
         closeBarMenu()
         closeMenu()
@@ -201,7 +202,7 @@ final class KeyboardPanels {
 
     func fieldStarted(password: Bool) {
         offers.drop()
-        remove()
+        remove(leaving: false)
         Self.fold.fieldStarted(password: password)
         toolbar.setNeedsLayout()
         update()
@@ -246,7 +247,7 @@ final class KeyboardPanels {
     func board(_ send: String) -> String? { EmojiPanel.board(send) }
 
     func boardChanged(_ board: String) {
-        remove()
+        remove(leaving: false)
         emoji.show(board)
         if emoji.board != nil { host.hush() }
         if !board.hasPrefix(Self.expandedBoard) { expanded.close() }
@@ -511,6 +512,8 @@ final class KeyboardPanels {
 
     private func askClear() {
         closeMore()
+        // nothing to ask what cannot be done
+        guard !Shared.readOnly else { return host.say(FullAccess.clearing, nil) }
         closeClearing()
         let p = ClearRecentPanel(look: look, cleared: { [weak self] span in
             self?.closeClearing()
@@ -684,7 +687,7 @@ final class KeyboardPanels {
 
     private func showExpanded() {
         // a later page's list starts at the first candidate, which the bar no longer shows
-        expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.shown.candidates.count)
+        expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.firstOutOfView)
         expanded.zones = zones()
         if expanded.zones != nil { expanded.placed = { [weak self] in self?.showZonesHint() } }
     }

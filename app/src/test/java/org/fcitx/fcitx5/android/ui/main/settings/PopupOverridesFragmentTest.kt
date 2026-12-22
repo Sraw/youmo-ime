@@ -9,6 +9,7 @@ import android.graphics.Color
 import android.view.MenuItem
 import android.view.MotionEvent
 import android.view.View
+import android.view.inputmethod.EditorInfo
 import android.widget.EditText
 import android.widget.FrameLayout
 import android.widget.RadioButton
@@ -104,10 +105,11 @@ class PopupOverridesFragmentTest {
         val full = ('a'..'z').fold(SwipeSlots.Default) { s, c ->
             SwipeWay.entries.fold(s) { t, way -> t.with("full/$c", way, long) }
         }
-        assertTrue(full.serialize().toByteArray().size > KEY_SWIPES_MAX)
-        assertTrue(swipesTooLong(SwipeSlots.Default, full))
-        assertFalse(swipesTooLong(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
-        assertFalse(swipesTooLong(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
+        assertTrue(full.serialize().toByteArray().size > KEY_TEXT_MAX)
+        fun refused(was: SwipeSlots, next: SwipeSlots) = tooLong(was.serialize(), next.serialize())
+        assertTrue(refused(SwipeSlots.Default, full))
+        assertFalse(refused(full, full.with("full/a", SwipeWay.Up, SwipeSlot.Empty)))
+        assertFalse(refused(SwipeSlots.Default, SwipeSlots.Default.with("full/a", SwipeWay.Right, long)))
     }
 
     @RunWith(RobolectricTestRunner::class)
@@ -860,12 +862,12 @@ class PopupOverridesFragmentTest {
             // a text is read back cut at 200: filled key by key to a few bytes short, q left for the batch
             var stored = SwipeSlots.Default
             for (c in ('a'..'z') - 'q') for (way in SwipeWay.entries) {
-                val room = KEY_SWIPES_MAX - 4 - stored.size()
+                val room = KEY_TEXT_MAX - 4 - stored.size()
                 val overhead = stored.with("full/$c", way, SwipeSlot.Text("x")).size() - stored.size() - 1
                 if (room - overhead < 1) break
                 stored = stored.with("full/$c", way, SwipeSlot.Text("x".repeat(minOf(200, room - overhead))))
             }
-            assertEquals(KEY_SWIPES_MAX - 4, stored.size())
+            assertEquals(KEY_TEXT_MAX - 4, stored.size())
             prefs.set(slotsPref, stored.serialize())
             open()
             clickText(R.string.swipe_multi_select)
@@ -877,6 +879,31 @@ class PopupOverridesFragmentTest {
             val said = ShadowDialog.getLatestDialog() as AlertDialog
             assertTrue(KeyboardHarness.all(said.window!!.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_too_long) })
             assertFalse("nothing to take back", menuItem(R.string.undo).isEnabled)
+        }
+
+        // the long presses have the same room, and a save past it leaves the dialog open on what was typed
+        @Test
+        @Uat("ST-493")
+        fun aLongPressPastWhatABackupRestoresIsRefused() {
+            val lists = AppPrefs.getInstance().internal.keyLists
+            val words = (0 until 16).joinToString("") { "\t" + "长".repeat(14) + "%02d".format(it) }
+            val full = KeyLists.HEADER + ('a'..'z').filter { it != 'q' }.flatMap { listOf("full/$it", "t9/$it") }.joinToString("") { "\n$it$words" }
+            // as many whole lines as a backup takes, q's own not among them
+            val stored = KeyLists.parse(full.lines().runningReduce { t, l -> "$t\n$l" }.last { it.toByteArray().size <= KEY_TEXT_MAX - 60 })!!.serialize()
+            prefs.set(lists, stored)
+            open()
+            val dialog = dialogOf("q")
+            val field = KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<EditText>().first()
+            repeat(12) {
+                field.setText("长".repeat(14) + "%02d".format(it))
+                field.onEditorAction(EditorInfo.IME_ACTION_DONE)
+                st.idle()
+            }
+            dialog.ok()
+            assertTrue("open on what was typed", dialog.isShowing)
+            assertEquals(stored, lists.getValue())
+            val said = ShadowDialog.getLatestDialog() as AlertDialog
+            assertTrue(KeyboardHarness.all(said.window!!.decorView).filterIsInstance<TextView>().any { it.text.toString() == st.s(R.string.swipes_too_long) })
         }
 
         // 只从没有下滑命令的键起笔: a right swipe's command keeps strokes off the key as a down one's does

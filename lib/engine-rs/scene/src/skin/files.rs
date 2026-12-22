@@ -31,7 +31,9 @@ pub trait SkinPlatform {
 }
 
 // AES-256-CBC, from the MIT-licensed unSSF project
+#[cfg(feature = "sealed-skins")]
 pub const SOGOU_KEY: &str = "5236461AD38503669045162879033623DDBE6F03FF04E3CAD57FFCA350E49ED9";
+#[cfg(feature = "sealed-skins")]
 pub const SOGOU_IV: &str = "E07AAD35E090AA038A51FD05DF8C5D0F";
 
 /// A skin's files in the order given (the order a reader's "first" is of), found by name.

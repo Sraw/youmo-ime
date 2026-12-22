@@ -1,5 +1,6 @@
 //! What a finger does past typing a key: where it touched one, and a held candidate's menu.
 
+use crate::common_words::common_words_text;
 use crate::menu::{MenuLine, TABLES, WORDS};
 use crate::touch::{KeyBox, Tap};
 use crate::typist::{ItemList, Key, Reply, Typist};
@@ -115,6 +116,59 @@ fn a_held_candidate_is_pinned_put_back_blocked_and_each_taken_back() {
     let why = line(&lines, "为什么排在这").then;
     assert_eq!((why[0].enabled, why[1].label.as_str()), (false, "复制给开发者"));
     assert!(t.menu_act(why[1].id).unwrap().copy.is_some_and(|c| c.contains(&first)));
+}
+
+// the app's page deletes them: the phrases reach this keyboard as text it only reads
+// @Uat("WD-43")
+#[test]
+fn no_line_offers_to_delete_a_phrase_or_a_common_word() {
+    let mut t = open("menu-additions", None);
+    let made = t.import_common_words(&[], "尼尼[ni'ni] 米\n".as_bytes()).unwrap();
+    t.set_additions("dz,1=北京\n", &common_words_text(&made.list, "").unwrap(), "").unwrap();
+    for (keys, word) in [("dz", "北京"), ("nini", "米")] {
+        assert_eq!(typed(&mut t, keys).candidates[0], word);
+        let lines = t.menu(0, word, true, true).unwrap();
+        assert!(!lines.iter().any(|l| l.label.contains("删除")), "{lines:?}");
+        t.reset().unwrap();
+    }
+}
+
+// words.blocked cannot be written while a directory stands where its next version goes
+// @Uat("WD-84")
+#[test]
+fn an_act_the_disk_refused_is_taken_back_and_can_be_tried_again() {
+    let dir = scratch("menu-refused").join("user");
+    let at = dir.join("words.blocked.new");
+    std::fs::create_dir_all(at.join("x")).unwrap();
+    let mut t = open("menu-refused-pack", Some(&dir));
+    let shown = typed(&mut t, "n").candidates;
+    let first = shown[0].clone();
+    let block = |t: &mut Typist| {
+        let id = line(&t.menu(0, &first, true, true).unwrap(), "屏蔽").then[2].id;
+        t.menu_act(id).unwrap()
+    };
+    assert!(!t.take_unkept());
+    let done = block(&mut t);
+    assert_eq!((done.said.as_str(), done.undo), ("没存下：腾出空间，再试一次", 0));
+    assert_eq!(done.reply.candidates, shown);
+    assert!(t.take_unkept() && !t.take_unkept(), "told once");
+    // what the record takes is done, whatever a list refused before
+    let lines = t.menu(1, &shown[1], true, true).unwrap();
+    let pin = t.menu_act(line(&lines, "固定首位").id).unwrap();
+    assert_eq!(pin.said, format!("已固定「{}」", shown[1]));
+    assert_eq!(t.undo_act(pin.undo).unwrap().said, "");
+
+    std::fs::remove_dir_all(&at).unwrap();
+    let done = block(&mut t);
+    assert_eq!(done.said, format!("已屏蔽「{first}」"));
+    assert!(!done.reply.candidates.contains(&first));
+    // back in the list, and blocked again at the next start
+    std::fs::create_dir_all(at.join("x")).unwrap();
+    let undone = t.undo_act(done.undo).unwrap();
+    assert_eq!(
+        (undone.said.as_str(), undone.reply.candidates),
+        ("撤销没存下：键盘重启后可能变回去，请腾出空间", shown)
+    );
 }
 
 #[test]

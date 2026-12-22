@@ -37,7 +37,7 @@ const BOARDS: string[] = ['qwerty', 'nine', 'k14', 'k18', 'zhuyin-nine', 'zhuyin
 const FRAGMENTS: string[] = ['grouped-bottom'];
 const SNACK_MS = 4000;
 // a key's 确定 refused (SwipePageDoor.tooLong), as Android and iOS say it
-const TOO_LONG = '所有键设的滑动加起来太长，备份后恢复不了，这次没有保存。删短一些文字再试。';
+const TOO_LONG = '所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。';
 const ROW_ITEMS = 6;
 const FUNCTION_FORM = 'fn';
 const KEY_HEIGHT = 52;

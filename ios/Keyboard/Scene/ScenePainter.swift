@@ -471,6 +471,8 @@ enum SvgPath {
             case UInt8(ascii: "z"):
                 p.closeSubpath()
                 cur = start
+                // a number after it has no command to take it: read on, it would loop
+                cmd = 0
             case UInt8(ascii: "m"):
                 guard let q = pt() else { return }
                 p.move(to: q)

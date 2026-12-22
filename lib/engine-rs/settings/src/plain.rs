@@ -97,8 +97,8 @@ pub(crate) fn all() -> Vec<SettingDef> {
         ),
         plain("app_language", Store::App, Kind::Text(TextRule::Free), text(""), EVERY),
         plain("key_swipes", Store::App, Kind::Text(TextRule::Long), text(""), EVERY),
-        plain("key_lists", Store::App, Kind::Text(TextRule::Free), text("@2"), EVERY),
-        plain("scroll_lists", Store::App, Kind::Text(TextRule::Free), text("@1"), EVERY),
+        plain("key_lists", Store::App, Kind::Text(TextRule::Long), text("@2"), EVERY),
+        plain("scroll_lists", Store::App, Kind::Text(TextRule::Long), text("@1"), EVERY),
         plain("pet_actions", Store::App, Kind::Text(TextRule::Free), text("@1"), EVERY),
         plain("pet_spots", Store::App, Kind::Text(TextRule::Free), text("@1"), EVERY),
         plain(
