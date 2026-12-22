@@ -82,6 +82,35 @@ export async function lost({ b, a, check, second, STORE, URLS }) {
     check(first === 'ask' && /「原来的」/.test(await question()), 'the new one\'s draft 丢弃: the one it stood over is asked about, not gone with it');
   });
 
+  await part('丢弃 with the storage full', async () => {
+    await make(LAYOUT, '原来的');
+    await a.js(`document.querySelector('#file-menu [data-act=new]').click(); document.querySelector('#bases [data-base=nine]').click()`);
+    await a.start();
+    await a.tab(THEME);
+    await a.from(LAYOUT);
+    await a.js(`IDBObjectStore.prototype.put = function () { throw new DOMException('full', 'QuotaExceededError'); }; document.querySelector('#restore-panel button[value=discard]').click()`);
+    await wait(500);
+    check(await a.open('restore-panel') && /存储满了，丢不掉/.test(await question()), '丢弃 with the storage full: why it is asked again: ' + await question());
+  });
+
+  await part('restored, its pictures still read', async () => {
+    await make(THEME, '有图的');
+    await give('image-input', 0, await buttonOf('background', '选图片…'));
+    await a.until(`/<cut/.test(document.getElementById('source').value)`, 'the picture');
+    await wait(800);
+    const { identifier } = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const real = window.createImageBitmap; window.createImageBitmap = async (...x) => { await new Promise((r) => setTimeout(r, 4000)); return real(...x); }; }` });
+    await a.js(`sessionStorage.clear()`); // as a window that did not make it
+    try {
+      await a.from(THEME);
+    } finally {
+      await b.send('Page.removeScriptToEvaluateOnNewDocument', { identifier });
+    }
+    await restore();
+    await a.tab(LAYOUT);
+    const on = await a.tab(THEME);
+    check(on === 'on' && await a.name() === '有图的', 'restored, the tab pressed while its pictures are read: on with it on coming back: ' + on);
+  });
+
   for (const which of [THEME, LAYOUT]) {
     await part(which + ': restored, another window\'s draft since', async () => {
       await make(which, '恢复的');

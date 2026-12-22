@@ -98,6 +98,7 @@
 
   // [other]: a document of its own (another file, a built-in, an example), not an edit of the one shown
   function set(d, { fresh = false, other = false } = {}) {
+    if (other) typed(); // the theme left, for 撤销
     notice = null;
     const from = history && history.current;
     themeOf.set(d, from && !fresh && !other ? themeOf.get(from) : {});
@@ -1421,6 +1422,7 @@
     // says so instead of failing silently
     apply: (fn) => {
       if (!history) return;
+      typed(); // not on the field's `change`: 问题 drawn anew under the mouse would lose the click
       let next;
       try {
         next = fn(history.current);
@@ -1844,7 +1846,7 @@
     showTab();
     $('from-image').addEventListener('click', fromImage);
     $('from-file').addEventListener('click', openFile);
-    $('skin-layouts').addEventListener('change', () => { if (history && skin && fromSkin.has(history.current)) set(M.skinLayouts(history.current, skin, $('skin-layouts').checked)); });
+    $('skin-layouts').addEventListener('change', () => { const on = $('skin-layouts').checked; if (history && skin && fromSkin.has(history.current)) api.apply((d) => M.skinLayouts(d, skin, on)); });
     $('skin-close').addEventListener('click', () => { skinClosed = true; $('skin-note').hidden = true; });
     $('busy').addEventListener('cancel', (e) => e.preventDefault());
     // a file dropped anywhere is opened as 打开文件… opens one
@@ -1875,6 +1877,7 @@
     });
     $('save').addEventListener('click', () => save());
     const step = async (can, act) => {
+      typed();
       const theme = history && themeNow();
       // another theme opened during the wait: the step was not for it
       if (crops.size && (!(await cropsDone()) || themeNow() !== theme)) return;
@@ -1986,9 +1989,9 @@
       themeOf.set(kept.doc, {});
       history = new M.History(kept.doc);
       [keptKey, keptDoc] = [kept.key, kept.doc]; // first: a crop cut below may write a newer one while the pictures load
+      T.takenUp(kept);
       cropAgain(kept.crops);
       await changed(true);
-      T.takenUp(kept);
     };
     const unrestored = () => {
       crops.clear();

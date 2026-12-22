@@ -1626,9 +1626,10 @@
       $('top').inert = $('main').inert = true;
     };
     // the draft gone, the one it stood over the draft again: null where there was none
+    let full = false;
     const drop = async () => {
       if (!kept.under) return M.dropDraft(store).then(() => null);
-      await M.keepDraft(store, M.doc(kept.under), kept.env);
+      full = !(await M.keepDraft(store, M.doc(kept.under), kept.env));
       return M.draft(store);
     };
     // back by a tab: on with it, nothing asked; one that does not open is asked about below, as from anywhere else
@@ -1649,7 +1650,8 @@
     // whatever `cancel` says (Chrome), and going on from there would write a new layout over the draft
     while (kept) {
       const i = LM.info(kept.doc.xml);
-      $('restore-text').textContent = '上次的草稿「' + ((i && i.name) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
+      $('restore-text').textContent = (full ? '存储满了，丢不掉。' : '') + '上次的草稿「' + ((i && i.name) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
+      full = false;
       ask.returnValue = '';
       ask.showModal();
       const answer = await new Promise((ok) => ask.addEventListener('close', () => ok(ask.returnValue), { once: true }));
