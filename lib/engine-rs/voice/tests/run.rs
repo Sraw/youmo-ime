@@ -12,14 +12,15 @@ use youmo_engine::voice::homophones::VoiceHomophones;
 use youmo_voice::choice::{Heard, Language};
 use youmo_voice::end::{Field, Mode};
 use youmo_voice::fun::config::FunConfig;
-use youmo_voice::fun::talk::{FunCallKind, FunResult};
-use youmo_voice::fun::timing::CalibrationState;
+use youmo_voice::fun::talk::{FunCallKind, FunNotice, FunResult};
+use youmo_voice::fun::timing::{CalibrationState, Tier};
 use youmo_voice::jtext::Text;
 use youmo_voice::live::VoiceLive;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
 use youmo_voice::quiet::Sensitivity;
 use youmo_voice::run::*;
 use youmo_voice::segments::SegmentResult;
+use youmo_voice::talk::VoiceTalk;
 use youmo_voice::writing::VoiceWriting;
 
 struct NoLanguage;
@@ -929,5 +930,168 @@ fn the_sensitivity_sets_the_enhanced_voices_cut() {
         x.push(VoiceEvent::UserStop { now });
         x.till_over();
         assert_eq!(typed, !x.committed().is_empty(), "{sensitivity:?}: {:?}", x.fun_calls);
+    }
+}
+
+// sent in the pause, before the block closes: neither the clause it then types nor the end it holds comes back
+#[test]
+fn a_message_sent_before_the_enhanced_block_closes_is_not_typed_again() {
+    for silent in [7, 9, 11] {
+        let mut x = executor(Field::Chat);
+        x.run = run_as(Field::Chat, true, true, true);
+        x.finish_with = t("今天天气很好，我们去公园吧。");
+        x.push(loaded(Engine::Fun));
+        x.talk(20);
+        x.speaking = false;
+        x.talk(silent);
+        assert!(x.log.iter().any(|o| matches!(o, VoiceOp::Show(s) if *s == x.finish_with)), "{silent}: {:?}", x.log);
+        x.push(VoiceEvent::Taken(Taken::Gone));
+        let sent = x.log.len();
+        x.talk(20);
+        let again = |o: &&VoiceOp| match o {
+            VoiceOp::Compose { typed, composing } => !typed.is_empty() || !composing.is_empty(),
+            _ => false,
+        };
+        assert_eq!(None, x.log[sent..].iter().find(again), "{silent}");
+        // what is said next is typed whole
+        x.finish_with = t("到了叫我。");
+        x.speaking = true;
+        x.talk(20);
+        let now = x.now;
+        x.push(VoiceEvent::UserStop { now });
+        x.speaking = false;
+        x.till_over();
+        assert_eq!(vec![t("到了叫我")], x.committed(), "{silent}");
+    }
+}
+
+struct NoTags;
+
+impl Tagger for NoTags {
+    fn labels(&mut self, _text: &[u32]) -> Option<youmo_voice::polish::Labels> {
+        None
+    }
+}
+
+#[test]
+fn what_went_reaches_past_the_block_that_closes_only_while_more_is_unclosed() {
+    let went = |live: &mut VoiceLive, shown: &str| {
+        live.heard(&t(shown), &mut NoTags).unwrap();
+        let mark = live.mark();
+        live.restart(1, Some(&mark));
+    };
+    let text = |h: Option<youmo_voice::live::Heard>| String::from_utf16_lossy(&h.unwrap().text);
+    let none = &mut NoTags;
+    let mut two = VoiceLive::new(None);
+    went(&mut two, "我到了。你在哪里");
+    assert_eq!("", text(two.closed_in_part(&t("我到了。"), false, none)));
+    assert_eq!("", text(two.heard(&t("你在哪里"), none)));
+    assert_eq!("我在门口", text(two.heard(&t("你在哪里我在门口"), none)));
+    // the last of it closed shorter than it showed: the next words are all new
+    let mut one = VoiceLive::new(None);
+    went(&mut one, "我到了吗");
+    assert_eq!("", text(one.closed(&t("我到了"), false, none)));
+    assert_eq!("吗", text(one.heard(&t("吗"), none)));
+}
+
+// input restarted with no cursor told leaves the text in the field: what the polish makes of it later is not typed over it
+#[test]
+fn text_left_in_the_field_is_not_typed_again_however_it_is_written_later() {
+    for (left, then, typed) in [
+        ("今天天气很好我们去", "今天天气很好，我们去公园", "公园"),
+        ("下午三点二十去开会", "下午3:20去开会带上材料", "带上材料"),
+        ("我我我觉得可以", "我觉得可以但是要快", "但是要快"),
+        ("hello", "hello world", " world"),
+        ("hel", "hello world", "lo world"),
+        ("今天天气很好", "今天天气很好，我们去公园", "，我们去公园"),
+        ("今天天气很好，", "今天天气很好，我们去公园", "我们去公园"),
+        ("OK,", "OK, thanks", " thanks"),
+    ] {
+        for (as_it_goes, spaces) in [(false, false), (true, false), (false, true), (true, true)] {
+            // in the field as it was left, whatever its marks are given out as
+            let typed = if spaces && left == "今天天气很好，" { " 我们去公园" } else { typed };
+            let typed = if spaces { typed.replace('，', " ") } else { typed.to_string() };
+            let mut x = executor(Field::Chat);
+            x.run = run_with(Field::Chat, false, true, as_it_goes, Sensitivity::Normal, spaces);
+            x.push(loaded(Engine::Base));
+            x.talk(20);
+            x.push(VoiceEvent::Partial(t(left)));
+            x.push(VoiceEvent::Taken(Taken::Left));
+            assert_eq!(None, x.run.leaving_text(), "{left}");
+            x.finish_with = t(then);
+            x.push(VoiceEvent::Partial(t(then)));
+            let shown = x.log.iter().rev().find_map(|o| if let VoiceOp::Show(s) = o { Some(s.clone()) } else { None });
+            let kept = if spaces { left.trim_end_matches(['，', ',']) } else { left };
+            assert!(shown.as_ref().is_some_and(|s| s.starts_with(&t(kept))), "the card keeps {left}: {shown:?}");
+            let now = x.now;
+            x.push(VoiceEvent::UserStop { now });
+            x.till_over();
+            assert_eq!(vec![t(&typed)], x.committed(), "{left} as it goes {as_it_goes} spaces {spaces}");
+        }
+    }
+}
+
+// the segment closes on what was left, its mark told only now, and the next one follows
+#[test]
+fn the_mark_that_ends_what_was_left_goes_in_with_what_follows() {
+    for (left, closed, next, typed) in
+        [("今天天气很好", "今天天气很好，", "我们去公园", "，我们去公园"), ("hello", "hello", "world", " world")]
+    {
+        let mut x = executor(Field::Chat);
+        x.run = run_as(Field::Chat, false, true, false);
+        x.push(loaded(Engine::Base));
+        x.talk(20);
+        x.push(VoiceEvent::Partial(t(left)));
+        x.push(VoiceEvent::Taken(Taken::Left));
+        let result = SegmentResult { text: t(closed), first_time: Some(0.1) };
+        let heard = Heard { nbest: vec![t(closed)], scores: vec![0.0], text: t(closed) };
+        x.push(VoiceEvent::Endpoint { result, heard });
+        x.finish_with = t(next);
+        x.push(VoiceEvent::Partial(t(next)));
+        let now = x.now;
+        x.push(VoiceEvent::UserStop { now });
+        x.till_over();
+        assert_eq!(vec![t(typed)], x.committed(), "{left}");
+    }
+}
+
+// the phone's heat is read as the models come in: told before them it holds for the talk
+#[test]
+fn a_hot_phone_told_before_the_models_ticks_nothing_live() {
+    for before in [true, false] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, true);
+        if before {
+            x.push(VoiceEvent::Heat(Tier::PartByPart));
+        }
+        x.push(loaded(Engine::Fun));
+        if !before {
+            x.push(VoiceEvent::Heat(Tier::PartByPart));
+        }
+        x.talk(40);
+        assert!(!x.fun_calls.contains(&FunCallKind::Tick { is_final: false }), "{before}: {:?}", x.fun_calls);
+        let hot = x.log.iter().filter(|o| matches!(o, VoiceOp::Hint(Hint::Notice(FunNotice::Hot)))).count();
+        assert_eq!(1, hot, "{before}");
+    }
+}
+
+// the polish failed after a number was typed in digits: found again in what the recognizer said
+#[test]
+fn what_follows_a_number_typed_in_digits_is_typed_once() {
+    for (typed, raw, rest) in [
+        ("共12.3万人。", "共十二万三千人再见", "再见"),
+        ("共1.2万人。", "共一万二人再见", "再见"),
+        ("有1.2亿，", "有一亿二千万然后", "然后"),
+        ("涨了1/3，", "涨了三分之一然后", "然后"),
+        ("比分3:2，", "比分三比二然后", "然后"),
+        ("共5万，", "共五万三个人", "三个人"),
+        ("共5万，三个人", "共五万三个人来", "来"),
+        ("到了8:05，", "到了八点五分走吧", "走吧"),
+        ("占50%。", "占百分之五十再见", "再见"),
+    ] {
+        let mut talk = VoiceTalk::new(true, VoiceWriting::none());
+        let heard = |s: &str, settled: usize, raw: bool| youmo_voice::live::Heard::new(t(s), settled, raw, 0, None);
+        assert_eq!(t(typed).len(), talk.heard(&heard(typed, t(typed).len(), false), true).typed.len(), "{typed}");
+        assert_eq!(Some(t(rest)), talk.rest(Some(&t(raw)), true), "{typed}");
     }
 }

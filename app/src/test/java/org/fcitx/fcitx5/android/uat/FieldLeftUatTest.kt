@@ -173,6 +173,31 @@ class FieldLeftUatTest {
         assertEquals("" to false, text to (offer in h.noticeTexts()))
     }
 
+    // boxes started with no keyboard up offer nothing and drop nothing, but one of a password does
+    @Test
+    @Uat("HW-09")
+    fun withNoKeyboardShownItWaitsFiveMinutesThroughOtherBoxesButAPassword() {
+        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        for ((minutes, type, offered) in listOf(
+            Triple(4L, InputType.TYPE_CLASS_TEXT, true), Triple(6L, InputType.TYPE_CLASS_TEXT, false), Triple(1L, password, false),
+        )) {
+            h.start(fieldId = FIRST)
+            written = "人"
+            h.finish()
+            h.service.onWindowHidden()
+            for ((id, its) in listOf(SECOND to type, 3 to InputType.TYPE_CLASS_TEXT)) {
+                h.service.onStartInput(EditorInfo().apply { inputType = its; fieldId = id; packageName = "app" }, false)
+                h.service.onWindowHidden()
+                h.idle()
+            }
+            h.advance(minutes * 60_000)
+            h.service.onWindowShown()
+            h.idle()
+            assertEquals("$minutes $type", offered, offer in h.noticeTexts())
+            h.advance(10_000)
+        }
+    }
+
     // after a turn the focus out waits (resizeKept): the engine ends what was written only as the app is let go
     @Test
     @Uat("HW-09")

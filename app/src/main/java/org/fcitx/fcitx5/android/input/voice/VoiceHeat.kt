@@ -43,7 +43,8 @@ class VoiceHeat(private val power: PowerManager, private val headroom: () -> Flo
         power.addThermalStatusListener(listener)
         main.post(poll)
         return AutoCloseable {
-            main.removeCallbacks(poll)
+            // closed off the main thread, a poll under way there would post itself again after a removal here
+            main.post { main.removeCallbacks(poll) }
             power.removeThermalStatusListener(listener)
         }
     }

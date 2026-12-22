@@ -59,6 +59,9 @@ pub struct VoiceLive {
     closed_kept: Vec<bool>,
     // what of the segment being said went with the last utterance: left out as it goes on
     gone: Text,
+    // what was cut between what went and what is heard after it, and whether that goes on in the same segment
+    seam: Text,
+    goes_on: bool,
     /// Tells a [Heard] from before a restart apart.
     pub utterance: i32,
 }
@@ -87,6 +90,8 @@ impl VoiceLive {
             ends: Vec::new(),
             closed_kept: Vec::new(),
             gone: Text::new(),
+            seam: Text::new(),
+            goes_on: false,
             utterance: 0,
         }
     }
@@ -106,6 +111,7 @@ impl VoiceLive {
             return;
         }
         self.utterance = to;
+        (self.seam, self.goes_on) = (Text::new(), false);
         let Some(up_to) = up_to else { return };
         // a later segment may have taken the mark that ended them (join)
         let base = trim_end_by(&up_to.said, is_mark);
@@ -113,7 +119,11 @@ impl VoiceLive {
         if self.closed_count > up_to.closed {
             // the segment being said then has closed since: what follows it, if it went into said at all
             if self.closed_kept[up_to.closed] {
-                rest = cut(&up_to.hearing, trim_start_by(&rest, is_mark_or_ws));
+                rest = if up_to.hearing.is_empty() {
+                    rest
+                } else {
+                    after(&up_to.hearing, trim_start_by(&rest, is_mark_or_ws))
+                };
             }
         } else {
             self.gone = up_to.hearing_raw.clone();
@@ -121,14 +131,40 @@ impl VoiceLive {
         }
         let was = self.said.len() as i32;
         self.said = trim_start_by(&rest, is_mark_or_ws).to_vec();
+        if !self.said.is_empty() {
+            self.cut_at(&rest, !up_to.hearing.is_empty());
+        }
         let shift = was - self.said.len() as i32;
         // what is left is said's end: the closed segments in it keep their ends
         self.ends = self.ends.iter().map(|e| e - shift).filter(|&e| e > 0).collect();
         self.held_after = false;
     }
 
-    fn fresh(&self, text: &[u16]) -> Text {
-        if self.gone.is_empty() { text.to_vec() } else { cut(&self.gone, text) }
+    fn fresh(&mut self, text: &[u16]) -> Text {
+        if self.gone.is_empty() {
+            return text.to_vec();
+        }
+        let rest = after(&self.gone, text);
+        // nothing like it: all of it another's words
+        self.cut_at(&rest, rest.len() < text.len());
+        trim_start_by(&rest, is_mark_or_ws).to_vec()
+    }
+
+    fn cut_at(&mut self, rest: &[u16], goes_on: bool) {
+        let text = trim_start_by(rest, is_mark_or_ws);
+        self.seam = rest[..rest.len() - text.len()].to_vec();
+        self.goes_on = goes_on && !text.is_empty();
+    }
+
+    /// [text], heard since the last restart, behind [left], what stayed in the field: with the mark or the space said
+    /// between them, the mark not beside one [left] ends in.
+    pub fn behind(&self, left: &[u16], text: &[u16]) -> Text {
+        if left.is_empty() || text.is_empty() {
+            return join(left, text);
+        }
+        let seam = if is_mark(left[left.len() - 1]) { trim_start_by(&self.seam, is_mark) } else { &self.seam[..] };
+        let before = [left, seam].concat();
+        if self.goes_on { [&before[..], text].concat() } else { join(&before, text) }
     }
 
     /// As typed with no polish: the seam, which only the polish reads, as Fun-ASR's 。 again.
@@ -148,10 +184,20 @@ impl VoiceLive {
 
     /// A segment of a sound only (「嗯。」) is left out. [held]: FunTalk holds what follows, so the end mark stays.
     pub fn closed(&mut self, raw: &[u16], held: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
+        self.close(raw, held, false, tagger)
+    }
+
+    /// [closed] where some of what shows is unclosed yet (the enhanced voice's held end, its next blocks).
+    pub fn closed_in_part(&mut self, raw: &[u16], held: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
+        self.close(raw, held, true, tagger)
+    }
+
+    fn close(&mut self, raw: &[u16], held: bool, more: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
         self.hearing.clear();
         self.hearing_raw.clear();
         let text = self.fresh(trim(raw));
-        self.gone.clear();
+        // all of it went with the last utterance, and what went reaches past it
+        self.gone = if more && text.is_empty() { cut(trim(raw), &self.gone) } else { Text::new() };
         self.closed_count += 1;
         let kept = text::clean(&text).is_some();
         self.closed_kept.push(kept);
@@ -256,6 +302,11 @@ pub fn join(before: &[u16], after: &[u16]) -> Text {
 
 /// [text] after the start closest to [prefix] by edit distance, then its marks; nothing like [prefix]: all kept.
 pub fn cut(prefix: &[u16], text: &[u16]) -> Text {
+    if prefix.is_empty() { text.to_vec() } else { trim_start_by(&after(prefix, text), is_mark_or_ws).to_vec() }
+}
+
+// [cut], its marks kept
+fn after(prefix: &[u16], text: &[u16]) -> Text {
     if prefix.is_empty() {
         return text.to_vec();
     }
@@ -289,5 +340,5 @@ pub fn cut(prefix: &[u16], text: &[u16]) -> Text {
     if row[end] * 2 > prefix.len() as i32 {
         return text.to_vec();
     }
-    trim_start_by(&text[end..], is_mark_or_ws).to_vec()
+    text[end..].to_vec()
 }

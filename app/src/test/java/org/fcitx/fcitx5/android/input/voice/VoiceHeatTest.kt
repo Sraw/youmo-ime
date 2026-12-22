@@ -70,6 +70,19 @@ class VoiceHeatTest {
         assertEquals(3, seen.size)
     }
 
+    // as the talk's thread closes it with a poll under way on the main one
+    @Test
+    fun closedDuringAPollItDoesNotPollOn() {
+        var polls = 0
+        lateinit var watch: AutoCloseable
+        watch = VoiceHeat(power) { Float.NaN }.watch {
+            polls++
+            watch.close()
+        }
+        shadowOf(Looper.getMainLooper()).idleFor(Duration.ofSeconds(30))
+        assertEquals(1, polls)
+    }
+
     @Test
     fun theHeadroomIsAskedOnlyByThePollAStatusChangeKeepsItsLast() {
         var asked = 0

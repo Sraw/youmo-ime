@@ -71,6 +71,8 @@ const STRAY_MS = 300;
 // the field's text read lags what was put by some 20 ms (measured)
 const STRAY_READ_MS = 50;
 const NEXT_SAID_MS = 5 * 60 * 1000;
+// on the notice's one line
+const UNWRITTEN_SHOWN = 24;
 // Android's learning_kept_aside, told once a process
 const KEPT_ASIDE = '学习记录有读不出来的内容：原文件已另存一份，读得出的部分照常使用，其余学到的词这次用不上了。想找回以前学到的词，可以在 学习备份 里恢复。';
 // Android's learning_unkept, told once a process
@@ -323,6 +325,8 @@ export class Typing {
   private static untold: boolean | undefined = undefined;
   private static saying: number = -1;
   private static nextSaid: string = '';
+  // of a talk whose field was left, offered with it
+  private static nextText: string = '';
   private static nextSaidAt: number = 0;
   private static leading: number = -1;
   // beginWaiting's last read: the cursor, and when
@@ -706,10 +710,10 @@ export class Typing {
     Typing.voiceRestarted(true);
     if (Clock.now() - Typing.nextSaidAt > NEXT_SAID_MS) {
       Typing.nextSaid = '';
+      Typing.nextText = '';
     }
-    if (Typing.nextSaid.length > 0 && Typing.shown.said.length === 0) {
-      Typing.tell(Typing.nextSaid);
-      Typing.nextSaid = '';
+    if (Typing.shown.said.length === 0) {
+      Typing.sayNext();
     }
     Typing.tellOrder();
     Typing.tellUnkept();
@@ -913,7 +917,33 @@ export class Typing {
   /** Said at the next field's start, if that is soon: this one is going. */
   static tellAtNext(said: string): void {
     Typing.nextSaid = said;
+    Typing.nextText = '';
     Typing.nextSaidAt = Clock.now();
+  }
+
+  /** [text] its field could not take, offered at the next one's start: put in by the user's tap alone. */
+  static offerAtNext(text: string): void {
+    const shown = text.length > UNWRITTEN_SHOWN ? `…${text.substring(text.length - UNWRITTEN_SHOWN)}` : text;
+    Typing.tellAtNext(`刚才没上屏的：${shown}`);
+    Typing.nextText = text;
+  }
+
+  static sayNext(): void {
+    const text = Typing.nextText;
+    if (text.length > 0 && !Typing.privateField()) {
+      Typing.tell(Typing.nextSaid, () => {
+        Typing.text(text, '', false);
+      }, '放到这里');
+    } else if (text.length === 0 && Typing.nextSaid.length > 0) {
+      Typing.tell(Typing.nextSaid);
+    }
+    Typing.nextSaid = '';
+    Typing.nextText = '';
+  }
+
+  /** A password's, a one-time code's: its text is offered to no other field, nor another's to it. */
+  static privateField(): boolean {
+    return Typing.passwordField || Typing.plainField;
   }
 
   private static keeps(): boolean {
@@ -1007,13 +1037,18 @@ export class Typing {
         Typing.offerSum(Typing.client, newBegin);
       }
     }
-    if (Typing.voiceTalk !== undefined && Typing.client !== undefined) {
-      Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
-    }
+    const written = !Typing.editing.settled();
     let moved = true;
     Typing.edit(() => {
       moved = Typing.editing.moved(newBegin, newEnd);
     });
+    if (Typing.voiceTalk !== undefined && Typing.client !== undefined) {
+      // the echo of what was typed before the talk, told once the preview shows, is no tap away
+      if (written && !moved && Typing.voicePreviewed) {
+        Typing.voiceWatch?.wrote(Typing.voicePreviewAt, Typing.voicePreviewText.length, newBegin);
+      }
+      Typing.voiceMoved(Typing.client, newBegin, newEnd, Typing.voiceTalk);
+    }
     // with nothing shown too: the engine may hold what it put in (English's space, an emoji's word) to take back
     // the space's slide told after a key typed since: that key stays
     const slid = !moved && Typing.editing.slid();
@@ -2024,6 +2059,10 @@ export class Typing {
 
   // the selection's news of the preview, decided by Rust's PreviewWatch: the field read for whether it is empty
   private static voiceMoved(client: Field, begin: number, end: number, talk: VoiceHooks): void {
+    // selected while nothing of the talk shows in the field: from here the layer alone does, and the end types over it
+    if (begin !== end && !Typing.voicePreviewed) {
+      talk.restarted(Typing.voiceOwns(), false, false);
+    }
     const again = Typing.voiceWatch?.bounced(begin, end, Clock.now()) ?? [];
     if (again.length === 2) {
       Typing.edit(() => client.selectByRangeSync({ start: again[0], end: again[1] }));
@@ -2054,6 +2093,8 @@ export class Typing {
       return false;
     }
     let wrote: Wrote = 'all';
+    // over a selection just made, the talk not told of it yet: the preview would take its place
+    const over = typed.length === 0 && !Typing.voicePreviewed && Typing.selecting();
     if (typed.length > 0) {
       const at = Typing.voicePreviewed ? Typing.voicePreviewAt : -1;
       // the preview's text would otherwise stay in the field beside what is typed in its place
@@ -2062,7 +2103,9 @@ export class Typing {
       Typing.voiceTyped(client, wrote === 'all' ? at : -1, typed.length);
       Typing.voiceWrote(client);
     }
-    Typing.voicePreview(client, composing);
+    if (!over) {
+      Typing.voicePreview(client, composing);
+    }
     return wrote !== 'none';
   }
 
@@ -3260,6 +3303,7 @@ export class Typing {
     Typing.voicePreviewText = '';
     Typing.voicePreviewPut = 0;
     Typing.nextSaid = '';
+    Typing.nextText = '';
     Typing.nextSaidAt = 0;
     Typing.voiceTalk = undefined;
     Typing.voiceWatch = undefined;

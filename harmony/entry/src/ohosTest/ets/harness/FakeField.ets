@@ -135,6 +135,8 @@ export class FakeField implements Field {
       this.replace('');
     }
     this.preview = text;
+    // the preview's own cursor comes back as a selection change
+    this.told.push([this.start + text.length, this.start + text.length]);
   }
 
   finishTextPreviewSync(): void {

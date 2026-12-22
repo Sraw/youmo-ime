@@ -9,6 +9,8 @@ export class VoiceLost {
   // a text of the talk's the field did not take
   private refused: boolean = false;
   private left: boolean = false;
+  /** What did not go in, once the end of it is told. */
+  text: string = '';
   // the turns of a leaving are being applied
   leaving: boolean = false;
 
@@ -17,6 +19,7 @@ export class VoiceLost {
     this.composed = false;
     this.refused = false;
     this.left = false;
+    this.text = '';
   }
 
   /** [text] of the talk's to type, and whether the field took it; true where it did. */
@@ -25,6 +28,9 @@ export class VoiceLost {
       return false;
     }
     this.refused = !taken && !this.typed && !this.composed;
+    if (this.refused) {
+      this.text = text;
+    }
     this.typed = this.typed || taken;
     return taken;
   }
@@ -61,6 +67,9 @@ export class VoiceLost {
   ended(heard: string): boolean {
     // a field that takes no preview keeps nothing of what only the layer showed
     const lost = this.refused || this.left && heard.length > 0 && !this.typed && !this.composed;
+    if (lost && !this.refused) {
+      this.text = heard;
+    }
     this.refused = false;
     this.left = false;
     return lost;
