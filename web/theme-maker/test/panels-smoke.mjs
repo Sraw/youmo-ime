@@ -72,7 +72,7 @@ async function main() {
     await wait(500);
     const typed = await js(`document.activeElement.tagName + ' ' + document.activeElement.value + ' ' + (document.activeElement.closest('label.row') || {}).textContent`);
     check(/ 0.1 /.test(typed), 'the next field keeps what is typed into it after an edit: ' + typed);
-    await click('颜色');
+    await click('颜色', '.muted');
     for (let i = 0; i < 20 && !/scale="120%"/.test(await style()); i++) await wait(100);
     const s = await style();
     check(/scale="120%"/.test(s) && /letter-spacing="0.1em"/.test(s), 'both edits written: ' + s);
@@ -86,8 +86,8 @@ async function main() {
     check(/scale="110%"/.test(t) && /hidden="true"/.test(t), 'a click right after an edit acts: ' + t);
 
     // the same on touch: there the old field's change comes after the new field's pointerup
-    const tap = async (label) => {
-      const { x, y } = await at(label);
+    const tap = async (label, tag) => {
+      const { x, y } = await at(label, tag);
       await b.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: [{ x, y }] });
       await wait(60);
       await b.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
@@ -104,7 +104,7 @@ async function main() {
     await wait(500);
     const touched = await js(`document.activeElement.value + ' ' + (document.activeElement.closest('label.row') || {}).textContent`);
     check(/^0.2 字距/.test(touched), 'touch: the next field keeps what is typed into it: ' + touched);
-    await tap('颜色');
+    await tap('颜色', '.muted');
     await wait(300);
     const u = await style();
     check(/scale="115%"/.test(u) && /letter-spacing="0.2em"/.test(u), 'touch: both edits written: ' + u);
@@ -124,7 +124,7 @@ async function main() {
     check(/scale="115%"/.test(await style()) && shown === '115', 'undo: the focused field shows the document\'s ' + shown);
     await b.send('Input.dispatchKeyEvent', { type: 'rawKeyDown', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
     await b.send('Input.dispatchKeyEvent', { type: 'keyUp', key: 'ArrowUp', code: 'ArrowUp', windowsVirtualKeyCode: 38 });
-    await tap('颜色');
+    await tap('颜色', '.muted');
     await wait(300);
     check(/scale="120%"/.test(await style()), 'undo: a step after it goes from the document\'s value: ' + await style());
     await b.send('Emulation.setTouchEmulationEnabled', { enabled: false });
@@ -216,7 +216,7 @@ async function main() {
     // an edit that adds controls draws the tab anew: the field tapped or clicked next keeps its focus and what is typed
     await js(`document.querySelector('#tabs [data-tab=popup]').click()`);
     await wait(300);
-    const pos = (label, nth) => js(`(() => { const row = [...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === ${JSON.stringify(label)}); const e = row.querySelectorAll('input')[${nth}]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
+    const pos = (label, nth) => js(`(() => { const row = [...document.querySelectorAll('#edit .tab:not([hidden]) label.row')].find((r) => r.querySelector('.what').textContent === ${JSON.stringify(label)}); const e = row.querySelectorAll('input:not([type=range])')[${nth}]; e.scrollIntoView({ block: 'center' }); const r = e.getBoundingClientRect(); return { x: r.left + r.width / 2, y: r.top + r.height / 2 }; })()`);
     const press = async (touch, label, nth = 0) => {
       const { x, y } = await pos(label, nth);
       if (touch) {
@@ -324,7 +324,7 @@ async function main() {
     })()`);
     await wait(500);
     const pickedOwn = await js(`document.getElementById('picked').textContent`);
-    check(/选中的键：hjk（17 键）/.test(pickedOwn), 'a key of it picked: ' + pickedOwn);
+    check(/选中的键：HJK（17 键）/.test(pickedOwn), 'a key of it picked: ' + pickedOwn);
     await js(`document.querySelector('#tabs [data-tab=keys]').click()`);
     await wait(300);
     await js(`(() => {
@@ -349,7 +349,7 @@ async function main() {
     await tapAt(0.3, 0.375);
     await wait(500);
     const back = await js(`[document.getElementById('picked').textContent, document.querySelector('#tab-keys .selector code').textContent, document.getElementById('add-pick').getAttribute('aria-pressed')]`);
-    check(back[0] === '选中的键：hjk（17 键）' && back[1] === 'k17/hjk' && back[2] === 'true', '加选: a tap on a picked key drops it: ' + JSON.stringify(back));
+    check(back[0] === '选中的键：HJK（17 键）' && back[1] === 'k17/hjk' && back[2] === 'true', '加选: a tap on a picked key drops it: ' + JSON.stringify(back));
     await js(`document.getElementById('add-pick').click()`);
     const chips = await js(`[...document.querySelectorAll('#boards button')].map((b) => b.textContent).join(' ')`);
     check(/注音 /.test(chips) && /乱序17/.test(chips), 'the keyboards over the preview, 注音 and 乱序17 among them: ' + chips);

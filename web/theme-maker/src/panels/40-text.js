@@ -161,8 +161,9 @@
     const val = (p) => F.valueOf(d.xml, sel, p);
     const now = (p) => F.valueOf(api.doc().xml, sel, p);
     const set = (p) => (v) => api.apply((x) => ops.set(x, sel, p, v));
-    el.append(row('颜色', color(val('color'), set('color'), F)));
-    el.append(row('图标颜色', color(val('icon-color'), set('icon-color'), F)));
+    const from = keys.follows(api, sel, chosen.part);
+    el.append(keys.colorRow(api, '颜色', val('color'), from.color, set('color')));
+    el.append(keys.colorRow(api, '图标颜色', val('icon-color'), from['icon-color'], set('icon-color')));
     const fonts = F.elements(d.xml, 'font').map((f) => Object.fromEntries(f.attrs).name).filter(Boolean);
     el.append(row('字体', select([['', '不设'], ['system', '系统']].concat(fonts.map((f) => [f, f])), val('font') || '', (v) => set('font')(v || null)),
       fonts.length < MAX_FONTS ? h('button', { type: 'button', textContent: '上传字体…', on: { click: async () => {

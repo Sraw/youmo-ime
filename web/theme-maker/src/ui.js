@@ -34,6 +34,11 @@
 
   const THEME_LABEL = { material: 'Material', pixel: 'Pixel', nord: 'Nord', 'deep-blue': 'Deep Blue', monokai: 'Monokai', 'amoled-black': 'AMOLED', monet: '系统取色' };
   const BOARD_LABEL = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', luan17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字', symbols: '符号' };
+  // the keys that draw a picture, or a word that says little out of its place
+  const KEY_NAME = {
+    shift: '⇧', backspace: '⌫', enter: '回车', space: '空格', lang: '切换键', symbols: '符号键', numbers: '数字键', comma: '逗号', period: '句号',
+    apostrophe: '分词键', reset: '重输', back: '返回键', lock: '锁', emoji: '表情键', 'page-up': '上一页', 'page-down': '下一页',
+  };
   const FORM_LABEL = { normal: '普通', compact: '紧凑', floating: '悬浮', left: '单手（左）', right: '单手（右）', split: '分体', flat: '平铺' };
   const NEW_NAME = '我的主题';
   const IMAGE = /\.(png|jpe?g|webp)$/i;
@@ -345,6 +350,28 @@
     return { scene: r.scene, looks: l.looks, pre, height: pre + r.scene.height };
   }
 
+  let resolved = { xml: null, dark: null, of: new Map() };
+  /** The engine reads the expression as a colour of the theme's own. */
+  function colorOf(expr) {
+    if (expr == null || !theme) return null;
+    const xml = history.current.xml;
+    if (resolved.xml !== xml || resolved.dark !== env.dark) resolved = { xml, dark: env.dark, of: new Map() };
+    if (!resolved.of.has(expr)) {
+      const at = /^@([\w-]+)$/.exec(expr.trim());
+      const hex = F.parseHex(expr);
+      let argb = at ? theme.info(env.dark).colors[at[1]] : hex ? expr.trim() : null;
+      if (!at && !hex) {
+        const probe = 'zzShown';
+        const vs = F.variants(xml);
+        const r = E.readTheme(F.setColor(xml, probe, expr, vs.length === 1 ? vs[0] : env.dark ? 'dark' : 'light'), null, null);
+        argb = r.ok ? r.theme.info(env.dark).colors[probe] : null;
+      }
+      const c = F.parseHex(argb);
+      resolved.of.set(expr, c && Object.assign(c, { css: css('#' + argb.slice(1).padStart(8, 'f')) }));
+    }
+    return resolved.of.get(expr);
+  }
+
   const css = (argb) => {
     if (!argb) return null;
     const v = argb.replace('#', '');
@@ -488,7 +515,7 @@
   }
   function showPicked() {
     const where = picked && (BOARD_LABEL[picked.board] || (own && own.id === picked.board ? own.name : picked.board));
-    $('picked').textContent = !picked ? '' : picked.keys.length > 1 ? '选中的键：' + picked.keys.join('、') + '（' + where + '，' + picked.keys.length + ' 个）' : '选中的键：' + picked.key + '（' + where + '）';
+    $('picked').textContent = !picked ? '' : picked.keys.length > 1 ? '选中的键：' + picked.keys.map(api.keyName).join('、') + '（' + where + '，' + picked.keys.length + ' 个）' : '选中的键：' + api.keyName(picked.key) + '（' + where + '）';
   }
   const appBoards = () => { const has = new Set(E.layouts()); return M.BOARDS.filter((b) => has.has(b)); };
   /** The keyboards over the preview: the app's, a .layout opened, 打开 .layout…; the one drawn checked. */
@@ -546,19 +573,23 @@
       E.paint(scene, ctx, Object.assign({}, state, { pressed: null }));
       drawPanel(ctx, looks.looks, scene.width, scene.height);
     } else E.paint(scene, ctx, state);
-    // several keys picked, or a group, on 按键 and 字和图标: each outlined, so a missed or doubled tap shows
+    // the keys 按键 and 字和图标 change, framed, so a missed or doubled tap shows
     const keysPanel = PANELS.find((p) => p.id === 'keys');
-    const ranged = (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
-    const lined = ranged || ((tab === 'keys' || tab === 'text') && picked && picked.keys.length > 1 && picked.board === boardName() ? picked.keys : null);
+    const lined = (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
     if (lined && lined.length) {
       ctx.save();
-      ctx.lineWidth = Math.max(2, env.density);
-      ctx.setLineDash([4 * env.density, 3 * env.density]);
-      ctx.strokeStyle = env.dark ? '#ffd54f' : '#e65100';
-      for (const k of scene.json().keys) {
-        if (!lined.includes(k.id)) continue;
-        const [l, t, r, b] = k.bounds;
-        ctx.strokeRect(l + 1, t + 1, r - l - 2, b - t - 2);
+      // white under the blue: seen on any key and any picture
+      for (const [color, width] of [['#ffffff', 3.5], ['#1f5fd0', 2]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width * env.density;
+        for (const k of scene.json().keys) {
+          if (!lined.includes(k.id)) continue;
+          const [l, t, r, b] = k.shape.rect || k.bounds;
+          const out = env.density;
+          ctx.beginPath();
+          ctx.roundRect(l - out, t - out, r - l + 2 * out, b - t + 2 * out, ((k.shape.radii || [0])[0] || 0) + out);
+          ctx.stroke();
+        }
       }
       ctx.restore();
     }
@@ -929,6 +960,13 @@
     },
     theme: () => theme,
     picked: () => picked,
+    keys: () => (scene ? scene.json().keys : []),
+    key: (id) => api.keys().find((k) => k.id === id) || null,
+    /** The key [id] in words: what it is where it draws no word, else its word. */
+    keyName: (id) => { const k = api.key(id); return (k && k.role && KEY_NAME[k.role]) || (k && k.label && k.label.trim()) || KEY_NAME[id] || id; },
+    /** The colour [expr] is in the version shown: `{rgb, opacity, css}`, null where it is none. */
+    colorOf: (expr) => colorOf(expr),
+    drawn: () => boardDrawn(),
     board: () => boardName(),
     /** The drawn board's keys by class (`{class: [key ids]}`), the layout's own `class=` names. */
     groups: () => (theme ? M.groups(E, history.current, boardDrawn(), theme, ownEnv(boardDrawn())) : {}),
@@ -1158,6 +1196,8 @@
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.board === OPEN_LAYOUT) { openLayout(); return; }
+      // a key of the board that is gone from sight would still be the one changed
+      if (env.board !== b.dataset.board) picked = null;
       env.board = b.dataset.board;
       fillEnvForm();
       keep();
@@ -1264,6 +1304,7 @@
     });
 
     const canvas = $('preview');
+    const keysPanel = PANELS.find((p) => p.id === 'keys');
     const keyAt = (e) => {
       if (!scene) return null;
       const r = canvas.getBoundingClientRect();
@@ -1277,9 +1318,14 @@
       // a number still being typed goes to the key it was typed for: its change comes with the blur, before the pick
       if (pressed && typedIn(document.activeElement)) document.activeElement.blur();
       if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey, { board: boardName(), layout: boardDrawn() });
+      if (pressed) {
+        if (keysPanel) keysPanel.onPick();
+        // the colours are the whole theme's: a key tapped there is one to change
+        if (tab === 'colors' && keysPanel) { tab = 'keys'; showTab(); }
+      }
       showPicked();
       preview();
-      if (picked !== before) refreshTab();
+      if (pressed || picked !== before) refreshTab();
     });
     const up = () => { if (pressed && history) { pressed = null; preview(); } };
     canvas.addEventListener('pointerup', up);

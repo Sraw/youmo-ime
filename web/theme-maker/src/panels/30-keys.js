@@ -66,6 +66,8 @@
       files[file] = bytes;
       return { xml: d.xml, files, layouts: d.layouts, file };
     },
+    /** [d] with [select]'s words and icon [v] (null: as the wider style has them). */
+    ink: (d, select, v) => panels.next(d, F.setProps(d.xml, select, { color: v, 'icon-color': v })),
     stickers: F.stickers,
     /**
      * [d] with [bytes] ([name]) [select]'s sticker, `sticker-<name>`: refused (throws) where the app would (a PNG or a
@@ -110,41 +112,114 @@
 
   // what the page chose, kept while the page is open
   const chosen = { range: 'all', group: '', scene: '', state: '', im: '' };
+  let more = false; // the rest of the choosers shown
   // the built-in zhuyin boards' classes; a layout's own are shown as written
   const GROUP_LABEL = { initial: '声母', medial: '介音', final: '韵母', tone: '声调' };
 
-  /** The range/scene/state choosers and the select= line: shared with 字和图标. */
+  // a kind of key as the buttons name it: every letter, every function key; a board has one Space and one Return
+  const KIND = { letter: '所有字母键', function: '所有功能键', space: '每块键盘的空格', enter: '每块键盘的回车' };
+
+  /** The key tapped is the one changed, whatever the range was. */
+  function onPick() { chosen.range = 'picked'; }
+
+  /**
+   * Which keys: the ones tapped, all of their kind, all of them, one tap each; the rest (a group, a board, an input
+   * method, a scene, a state) under 更多, said beside the buttons where one is chosen. Shared with 字和图标; answers the select=.
+   */
   function chooser(el, api, rerender, part = '') {
     const { h, row, select } = panels.ui;
     const picked = api.picked();
     const keys = picked ? picked.keys || [picked.key] : [];
+    const drawn = picked && api.key(picked.key);
     const groups = api.groups();
     const names = Object.keys(groups);
-    const ranges = F.RANGES.filter(([v]) => (v !== 'picked' || picked) && (v !== 'class' || names.length));
+    const role = (drawn && drawn.role) || '';
+    const ranges = F.RANGES.filter(([v]) => (v !== 'picked' || picked) && (v !== 'role' || role) && (v !== 'class' || names.length));
     if (!ranges.some(([v]) => v === chosen.range)) chosen.range = 'all';
     if (!names.includes(chosen.group)) chosen.group = names[0] || '';
-    const pickedText = (t) => (keys.length > 1 ? '选中的 ' + keys.length + ' 个键（' + keys.slice(0, 4).join('、') + (keys.length > 4 ? '…' : '') + '）' : t + '（' + picked.key + '）');
-    el.append(row('范围', select(ranges.map(([v, t]) => [v, v === 'picked' && picked ? pickedText(t) : t]), chosen.range, (v) => { chosen.range = v; rerender(); api.repaint(); })));
-    if (chosen.range === 'class') {
-      el.append(row('哪一组', select(names.map((n) => [n, (GROUP_LABEL[n] || n) + '（' + groups[n].length + ' 个键）']), chosen.group, (v) => { chosen.group = v; rerender(); api.repaint(); })));
+    const named = keys.map((k) => api.keyName(k));
+    const only = keys.length > 3 ? '只改这 ' + keys.length + ' 个键' : '只改 ' + named.join('、');
+    const every = '所有键盘的 ' + (role ? api.keyName(picked.key) : '');
+    const text = (v, t) => (v === 'picked' ? only : v === 'role' ? every : KIND[v] || (v === 'class' ? '一组键' : t));
+    const go = (v) => { chosen.range = v; rerender(); api.repaint(); };
+    const offered = picked ? ['picked', ...(role && !KIND[role] ? ['role'] : []), drawn ? drawn.kind : 'letter', 'all'] : ['letter', 'all'];
+    if (!offered.includes(chosen.range)) offered.push(chosen.range);
+    const button = (v) => {
+      const e = h('button', { type: 'button', textContent: text(v, label(F.RANGES, v)), on: { click: () => go(v) } });
+      e.setAttribute('aria-pressed', String(chosen.range === v));
+      return e;
+    };
+    const rest = h('button', { type: 'button', textContent: '更多…', on: { click: () => { more = !more; rerender(); } } });
+    rest.setAttribute('aria-expanded', String(more));
+    const buttons = h('div', { className: 'scope' }, offered.map(button), rest);
+    buttons.setAttribute('role', 'group');
+    buttons.setAttribute('aria-label', '改哪些键');
+    el.append(buttons);
+    if (!picked) el.append(h('p', { className: 'muted', textContent: '点一下键盘上的键，就只改那一个。' }));
+    // a condition kept from before would send every change where it does not show
+    const only1 = [[chosen.im, F.IMS, 'im'], [chosen.scene, F.SCENES, 'scene'], [chosen.state, F.STATES, 'state']].filter(([v]) => v);
+    if (only1.length) {
+      el.append(h('p', { className: 'when' }, '只在：' + only1.map(([v, list]) => label(list, v)).join('、') + ' ',
+        h('button', { type: 'button', textContent: '取消', on: { click: () => { for (const [, , n] of only1) chosen[n] = ''; rerender(); api.repaint(); } } })));
     }
-    el.append(
+    const rows = h('div', { className: 'more-scope', hidden: !more });
+    el.append(rows);
+    rows.append(row('范围', select(ranges.map(([v, t]) => [v, v === 'picked' ? (keys.length > 1 ? '选中的 ' + keys.length + ' 个键（' + named.slice(0, 4).join('、') + (keys.length > 4 ? '…' : '') + '）' : '只改 ' + named[0]) : v === 'role' ? every : t]), chosen.range, go)));
+    if (chosen.range === 'class') {
+      rows.append(row('哪一组', select(names.map((n) => [n, (GROUP_LABEL[n] || n) + '（' + groups[n].length + ' 个键）']), chosen.group, (v) => { chosen.group = v; rerender(); api.repaint(); })));
+    }
+    rows.append(
       // the preview follows: a style kept to English shows on the English keyboard
       row('输入法', select(F.IMS, chosen.im, (v) => { chosen.im = v; if (v) api.setEnvIme(v === 'table' ? 'wubi' : v); rerender(); api.repaint(); })),
       row('场景', select(F.SCENES, chosen.scene, (v) => { chosen.scene = v; rerender(); })),
       row('状态', select(F.STATES, chosen.state, (v) => { chosen.state = v; rerender(); })),
     );
     const board = chosen.range === 'class' ? api.board() : picked && picked.board;
-    const sel = F.selector(Object.assign({}, chosen, { board, key: picked && picked.key, keys, part }));
-    el.append(h('p', { className: 'selector' }, '这些改动写成 ', h('code', { textContent: sel || '—' })));
+    const sel = F.selector(Object.assign({}, chosen, { board, key: picked && picked.key, keys, role, part }));
+    rows.append(h('p', { className: 'selector muted' }, '源码里写成 ', h('code', { textContent: sel || '—' })));
     return sel;
   }
 
-  // the scene and state chosen, as the table's title says them
   const label = (list, v) => (list.find(([x]) => x === v) || [, v])[1];
+
+  /** A key the range takes, whose look stands for all of them: the one tapped, else the first drawn of it. */
+  function sample(api) {
+    const picked = api.picked();
+    if (chosen.range === 'picked' || chosen.range === 'role') return picked && { key: picked.key, board: picked.layout || picked.board };
+    const all = api.keys();
+    const ids = chosen.range === 'class' ? api.groups()[chosen.group] || [] : null;
+    const k = ids ? all.find((x) => ids.includes(x.id)) : KIND[chosen.range] ? all.find((x) => x.kind === chosen.range) : all.find((x) => x.kind === 'letter') || all[0];
+    return k ? { key: k.id, board: api.drawn() } : null;
+  }
+
+  /** Where the keys' [part] gets each property it does not set in [sel]: `{property: {value, select}}` (the engine's own answer). */
+  function follows(api, sel, part) {
+    const k = sample(api);
+    const theme = api.theme();
+    if (!k || !theme) return {};
+    const env = api.envJson(ops.envOf(api.env(), chosen.scene, chosen.im));
+    const rows = ops.sources(api.engine, F, api.doc(), theme, k.board, env, { key: k.key, part: part || null, states: chosen.state ? [chosen.state] : [] });
+    return Object.fromEntries(rows.filter((r) => r.value != null && !F.sameSelect(r.select, sel)).map((r) => [r.property, r]));
+  }
+
+  /**
+   * A colour's row: set here, its control and 跟着走 to take it out again; not set, the colour it has and what it
+   * follows, 单独改 to give these keys their own, starting from that colour.
+   */
+  function colorRow(api, title, value, from, set) {
+    const { h, row, color } = panels.ui;
+    if (value != null) return row(title, color(value, set, F), h('button', { type: 'button', textContent: '跟着走', title: '去掉单独设的颜色', on: { click: () => set(null) } }));
+    const now = from && api.colorOf(from.value);
+    const swatch = h('span', { className: 'swatch' });
+    if (now) swatch.style.setProperty('--c', now.css);
+    const at = from && /^@([\w-]+)$/.exec(from.value);
+    return row(title, now ? swatch : null, h('span', { className: 'muted', textContent: at ? '跟「' + (F.COLOR_LABEL[at[1]] || at[1]) + '」走' : now ? '跟更大范围的键一样' : '没有设' }),
+      h('button', { type: 'button', textContent: '单独改', on: { click: () => set(now ? F.hexOf(now.rgb, now.opacity) : '#808080') } }));
+  }
 
   function sourcesTable(el, api, part) {
     const { h } = panels.ui;
+    el = el.appendChild(panels.ui.fold('这个键的每个值写在哪'));
     const picked = api.picked();
     const theme = api.theme();
     if (!picked || !theme) {
@@ -154,7 +229,7 @@
     const env = api.envJson(ops.envOf(api.env(), chosen.scene, chosen.im));
     const rows = ops.sources(api.engine, F, api.doc(), theme, picked.layout || picked.board, env, { key: picked.key, part: part || null, states: chosen.state ? [chosen.state] : [] });
     const where = [chosen.im ? label(F.IMS, chosen.im) : '', chosen.scene ? label(F.SCENES, chosen.scene) : '', chosen.state ? label(F.STATES, chosen.state) : ''].filter(Boolean).join('、');
-    el.append(h('h3', { textContent: '「' + picked.key + '」' + (part ? ' ' + part : '') + (where ? '（' + where + '）' : '') + '实际生效的值' }));
+    el.append(h('h3', { textContent: '「' + api.keyName(picked.key) + '」' + (part ? ' ' + part : '') + (where ? '（' + where + '）' : '') + '实际生效的值' }));
     if (chosen.scene === 'field=password') el.append(h('p', { className: 'muted', textContent: '密码框按预览的输入框算' }));
     const t = h('table', { className: 'sources' });
     for (const r of rows) {
@@ -164,16 +239,17 @@
     el.append(t);
   }
 
-  function fillForm(api, sel, value) {
+  function fillForm(api, sel, value, from) {
     const { h, row, select, number, color, clear } = panels.ui;
     const f = F.parseFill(value) || { kind: 'none' };
     // the fill as the document has it now (a control drawn before the last change reads it anew)
     const now = () => F.parseFill(F.valueOf(api.doc().xml, sel, 'fill')) || f;
     const out = h('div', { className: 'group' });
     const set = (fill) => api.apply((x) => ops.fill(x, sel, fill));
-    const kinds = [['none', '不设'], ['solid', '纯色'], ['linear', '渐变'], ['picture', '透出背景图'], ['image', '九宫格图片']];
+    const wide = from && F.parseFill(from.value);
+    const kinds = [['none', '跟着走' + (wide && wide.kind !== 'other' ? '（' + { solid: '纯色', linear: '渐变', picture: '透出背景图', image: '图片' }[wide.kind] + '）' : '')], ['solid', '纯色'], ['linear', '渐变'], ['picture', '透出背景图'], ['image', '图片']];
     if (f.kind === 'other') kinds.push(['other', '图片（在源码里改）']);
-    out.append(row('填充', select(kinds, f.kind, (k) => {
+    out.append(row('键面', select(kinds, f.kind, (k) => {
       const c = now();
       if (k === 'none') set(null);
       else if (k === 'solid') set({ kind: 'solid', color: c.kind === 'solid' ? c.color : '@key' });
@@ -185,8 +261,10 @@
         else { api.toast('先上传一张键面图片（下面的按钮）'); api.rerender(); } // the choice not made: the select shows what is
       }
     })));
+    if (f.kind === 'solid' || (f.kind === 'none' && (!wide || wide.kind === 'solid'))) {
+      out.append(colorRow(api, '键面颜色', f.kind === 'solid' ? f.color : null, wide && { value: wide.color }, (c) => set(c ? { kind: 'solid', color: c } : null)));
+    }
     if (f.kind === 'none' || f.kind === 'solid' || f.kind === 'image') out.append(uploadImage(api, sel));
-    if (f.kind === 'solid') out.append(row('颜色', color(f.color, (c) => set(c ? { kind: 'solid', color: c } : null), F)));
     if (f.kind === 'linear') {
       const patch = (fn) => { const c = now(); if (c.kind === 'linear') set(fn(c)); };
       out.append(row('角度', number(f.angle, (a) => patch((c) => Object.assign({}, c, { angle: a ?? 90 })), { min: -360, max: 360, unit: '°' })));
@@ -258,10 +336,10 @@
    * A border's or a shadow's 有/无/不设: 不设 the wider style's shows (the property taken out), 无 none over it
    * (`none`), 有 its fields: [p] of [made].sel, [text] its text as drawn, [made].fresh what 有 writes first.
    */
-  function onOff(api, p, text, made) {
+  function onOff(api, p, text, made, from) {
     const { select } = panels.ui;
     const kind = text == null ? '' : text === 'none' ? 'none' : 'set';
-    return select([['', '不设（用更宽的样式）'], ['none', '无'], ['set', '有']], kind, (k) => {
+    return select([['', '跟着走' + (from ? '（' + (from.value === 'none' ? '无' : '有') + '）' : '')], ['none', '无'], ['set', '有']], kind, (k) => {
       if (k === '') api.apply((x) => ops.set(x, made.sel, p, null));
       else if (k === 'none') api.apply((x) => ops.set(x, made.sel, p, 'none'));
       else api.apply((x) => ops.set(x, made.sel, p, made.fresh));
@@ -277,41 +355,53 @@
     const val = (p) => F.valueOf(xml, sel, p);
     const now = (p) => F.valueOf(api.doc().xml, sel, p);
     const set = (p) => (v) => api.apply((x) => ops.set(x, sel, p, v));
-    el.append(fillForm(api, sel, val('fill')));
-    el.append(stickerForm(api, sel, val('sticker')));
-    panels.ui.propRows(el, api, F, sel, [{ prop: 'radius', label: '圆角', kind: 'radius' }], true);
+    const from = follows(api, sel, '');
+    el.append(fillForm(api, sel, val('fill'), from.fill));
+    // the words and the icon one colour here; 字和图标 has them apart
+    el.append(colorRow(api, '字的颜色', val('color') ?? val('icon-color'), from.color, (v) => api.apply((x) => ops.ink(x, sel, v))));
+    const r = F.parseRadius(val('radius'));
+    if (r && r.some((c) => c !== r[0])) panels.ui.propRows(el, api, F, sel, [{ prop: 'radius', label: '圆角', kind: 'radius' }], true);
+    else {
+      const wide = from.radius && F.parseRadius(from.radius.value);
+      const custom = val('radius') != null && !r ? h('code', { textContent: val('radius') }) : null;
+      el.append(row('圆角', panels.ui.slider(r ? r[0] : null, set('radius'), { min: 0, max: LIM.lengthDp, step: 0.5, unit: 'dp', shown: wide ? wide[0] : null }), custom));
+    }
 
     const borderText = val('border');
     const border = F.parseBorder(borderText);
     const putBorder = (patch) => { const b = F.parseBorder(now('border')) || { width: 1, color: '#33000000' }; set('border')(Object.assign({}, b, patch)); };
-    el.append(row('描边', onOff(api, 'border', borderText, { sel, fresh: { width: 1, color: '#33000000' } }),
+    el.append(row('描边', onOff(api, 'border', borderText, { sel, fresh: { width: 1, color: '#33000000' } }, from.border),
       border ? number(border.width, (w) => (w ? putBorder({ width: w }) : set('border')('none')), { min: 0, max: LIM.borderDp, step: 0.5, unit: 'dp' }) : null,
       border ? color(border.color, (c) => (c ? putBorder({ color: c }) : set('border')('none')), F) : null));
 
-    for (const [p, label] of [['shadow', '阴影'], ['inner-shadow', '内阴影']]) {
+    const rest = panels.ui.fold('更多样子：贴纸、内阴影、厚度、键缝、形状、按下时');
+    for (const [p, label, to] of [['shadow', '阴影', el], ['inner-shadow', '内阴影', rest]]) {
       const text = val(p);
       const s = F.parseShadow(text);
       const fresh = { dx: 0, dy: 1, blur: 2, color: '#33000000' };
       const put = (patch) => set(p)(Object.assign({}, fresh, F.parseShadow(now(p)), patch));
       const o = LIM.offsetDp;
-      el.append(row(label, onOff(api, p, text, { sel, fresh }),
+      to.append(row(label, onOff(api, p, text, { sel, fresh }, from[p]),
         s ? number(s.dy, (v) => put({ dy: v ?? 0 }), { min: -o, max: o, step: 0.5, unit: 'dp 偏移' }) : null,
         s ? number(s.blur, (v) => put({ blur: v ?? 0 }), { min: 0, max: o, step: 0.5, unit: 'dp 模糊' }) : null,
         s ? color(s.color, (c) => (c ? put({ color: c }) : set(p)('none')), F) : null));
     }
+    rest.prepend(rest.firstChild, stickerForm(api, sel, val('sticker')));
     const depth = val('depth');
-    el.append(row('厚度', number(depth ? parseFloat(depth) : null, set('depth'), { min: 0, max: LIM.depthDp, step: 0.5, unit: 'dp' }), h('span', { className: 'muted', textContent: '颜色 ' }), color(val('depth-color'), set('depth-color'), F)));
+    rest.append(row('厚度', number(depth ? parseFloat(depth) : null, set('depth'), { min: 0, max: LIM.depthDp, step: 0.5, unit: 'dp' }), h('span', { className: 'muted', textContent: '颜色 ' }), color(val('depth-color'), set('depth-color'), F)));
 
-    panels.ui.propRows(el, api, F, sel, [{ prop: 'inset', label: '内缩', kind: 'inset' }], true);
+    panels.ui.propRows(rest, api, F, sel, [{ prop: 'inset', label: '键缝', kind: 'inset' }], true);
     // scene-only key rules with their own inset (a built-in theme's @compact key, @landscape key, 060-key-spacing)
     // win in their scenes: named, so an inset changed here is not taken to be the whole of it
     const over = F.sceneInsets(xml, sel);
     if (over.length) {
-      el.append(h('p', { className: 'muted', textContent: '这个主题另有 ' + over.join('、') + ' 的内缩，在那些场景下用它们的，改这里的内缩不改它们；要一起改，在「源码」里改或删掉它们。' }));
+      const names = over.map((o) => o.split(' ').filter((t) => t[0] === '@').map((t) => label(F.SCENES, t.slice(1))).join('又'));
+      rest.append(h('p', { className: 'muted', textContent: '这个主题在 ' + names.join('、') + ' 另有自己的键缝，改这里不改它们；要改，在「更多…」里选那个场景。' }));
     }
-    el.append(row('形状', select([['', '不设'], ['rect', '方块'], ['circle', '圆'], ['bar', '条']], val('shape') || '', (v) => set('shape')(v || null))));
-    el.append(row('按下效果', select([['', '不设'], ['tint', '变色'], ['ripple', '涟漪'], ['face', '换面']], val('press') || '', (v) => set('press')(v || null))));
-    el.append(row('按下时盖的颜色', color(val('overlay'), set('overlay'), F), clear(set('overlay'))));
+    rest.append(row('形状', select([['', '不设'], ['rect', '方块'], ['circle', '圆'], ['bar', '条']], val('shape') || '', (v) => set('shape')(v || null))));
+    rest.append(row('按下效果', select([['', '不设'], ['tint', '变色'], ['ripple', '涟漪'], ['face', '换面']], val('press') || '', (v) => set('press')(v || null))));
+    rest.append(row('按下时盖的颜色', color(val('overlay'), set('overlay'), F), clear(set('overlay'))));
+    el.append(rest);
     // the handlers above hold [sel]: another key picked replaces these rows (ui.js sync)
     for (const e of el.children) e.dataset.key = sel;
     sourcesTable(el, api, '');
@@ -321,9 +411,10 @@
   function outlined(api, board) {
     const picked = api.picked();
     if (chosen.range === 'picked' && picked && picked.board === board) return picked.keys;
+    if (chosen.range === 'role' && picked && api.key(picked.key)) return api.keys().filter((k) => k.role === api.key(picked.key).role).map((k) => k.id);
     if (chosen.range === 'class') return api.groups()[chosen.group] || null;
     return null;
   }
 
-  panels.push({ id: 'keys', label: '按键', ops, render, chooser, sourcesTable, outlined });
+  panels.push({ id: 'keys', label: '按键', ops, render, chooser, onPick, follows, colorRow, sourcesTable, outlined });
 })(typeof window !== 'undefined' ? window : globalThis);
