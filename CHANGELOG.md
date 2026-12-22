@@ -66,7 +66,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 逐字选字时，选好前几个字以后，后面的字画过的笔画、声调还算数，不用重画。
 - 换输入法的一瞬间，键盘上方的提示会往上跳一下，这时点 **撤销** 会点到后面的应用；现在不跳。
 - 手动加的词，在码表和笔画里长按也有 **删除** 了。
-- 长按屏蔽了一个英文词，再点 **撤销**，词其实还被屏蔽着；现在真的放回来。
+- 长按屏蔽了一个英文词，再点 **撤销**，词其实还被屏蔽着；现在真的放回来。句首长按屏蔽 Hello 这类词也管用了，以前它照样出现。
 - 英文：删掉自动加的空格接着打（inform 后面打 ation），或者点到半个词后面接着打，后半截不再当成另一个词去改（以前会变成 informaction），也不学进词库；改正被退格撤回以后，删光另打一个词照常改正，不会被记成以后都不改。
 - 手写：少见的字（忐、囹 等）屏蔽后不再出现；和打字混着用时，删掉的字、标点前面的字不再影响后面的候选，上屏的句子后面打了标点再退格，也不会把学到的句子忘掉。
 - 语音输入后在同一处改两次词，以前手动加好的词不会再被删掉（安卓）。
@@ -129,7 +129,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Picking character by character, the strokes and tones drawn for the later characters still hold after the first ones are picked.
 - Changing the input method made the notice above the keyboard jump up for a moment, and a tap on **撤销** then reached the app behind; it stays put.
 - A word added by hand can be deleted by a long press in the tables and strokes too.
-- **撤销** after blocking an English word left it blocked; it comes back now.
+- **撤销** after blocking an English word left it blocked; it comes back now. Blocking a word such as Hello at the start of a sentence works too; it kept coming up before.
 - English: going on with a word after deleting its automatic space (inform, then ation), or after tapping behind half a word, no longer has the rest corrected as a word of its own (it gave informaction) nor learned; and after a correction is taken back with a backspace, another word typed in its place is corrected as usual, not marked never to be.
 - Handwriting: a less common character (忐, 囹 and others) stays away once blocked; written and typed by turns, what was deleted or stands before a mark no longer sways what comes next, and a mark typed after a written sentence and deleted again no longer makes it forget the sentence.
 - Correcting the same place twice after voice input no longer deletes a word you had added by hand (Android).

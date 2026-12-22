@@ -324,6 +324,8 @@ struct Glided {
     lead: Text,
     edge: Text,
     seqs: Vec<i64>,
+    shift: bool,
+    caps_lock: bool,
 }
 
 /// `EnglishSession.Corrected`.
@@ -641,6 +643,8 @@ impl<'d> EnglishSession<'d> {
             lead: space.clone(),
             edge: before,
             seqs,
+            shift: glide.shift,
+            caps_lock: glide.caps_lock,
         });
         self.set(words);
         self.pager.reset();
@@ -724,6 +728,7 @@ impl<'d> EnglishSession<'d> {
             lead: g.lead.clone(),
             edge: g.edge.clone(),
             seqs,
+            ..*g
         });
         self.snapshot(made, true, g.committed.len() as i32)
     }
@@ -795,8 +800,35 @@ impl<'d> EnglishSession<'d> {
             return None;
         }
         let known = |w: &[u16]| self.data.map_or(-1, |d| d.id(w)) >= 0 || self.user.count(w) > 0.0;
-        self.blocks.as_ref().expect("blocks").borrow_mut().block_shown(&word, known);
+        let small = lowercase(&word);
+        let written = [first_lower(&word), small.clone(), first_upper(&small)];
+        // the data has Hello and hello: shown for the capital typed, it is hello that is meant
+        let form = written.into_iter().find(|w| *w != word && known(w) && self.cased(w) == word);
+        let mut blocks = self.blocks.as_ref().expect("blocks").borrow_mut();
+        match form {
+            Some(w) => blocks.block(&[w]),
+            None => blocks.block_shown(&word, known),
+        };
+        drop(blocks);
         Some(word)
+    }
+
+    // [word] as the list has it now: in the case typed or glided, or after a sentence's start
+    fn cased(&self, word: &[u16]) -> Text {
+        if self.nine_keyed() {
+            let shifted: Vec<bool> = (0..self.input.len()).map(|i| self.input.upper(i)).collect();
+            return NineKeyWords::<SessionScorer>::in_case(&self.nine_word(word), self.input.keys(), &shifted);
+        }
+        if !self.input.is_empty() {
+            return self.in_case(word);
+        }
+        match self.glided.as_ref().filter(|g| g.committed == self.last) {
+            Some(g) if g.caps_lock => uppercase(word),
+            Some(g) if g.shift => first_upper(word),
+            Some(_) => word.to_vec(),
+            None if self.before().last().is_some_and(|w| w == START) => first_upper(word),
+            None => word.to_vec(),
+        }
     }
 
     fn block(&mut self, index: i32) -> Snapshot {
