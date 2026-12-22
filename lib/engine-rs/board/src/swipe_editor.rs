@@ -108,8 +108,8 @@ impl SwipePage {
         Self { now, undo, too_long: false }
     }
 
-    /// The last action was refused: `key_swipes` would have gone past what a backup restores ([LONG_TEXT_MAX]), so
-    /// nothing changed and the page says so.
+    /// The last action was refused: `key_swipes` or `key_lists` would have gone past what a backup restores
+    /// ([LONG_TEXT_MAX]), so nothing changed and the page says so.
     pub fn too_long(&self) -> bool {
         self.too_long
     }
@@ -373,7 +373,9 @@ impl SwipePage {
     fn change(&mut self, cards: bool, edit: impl FnOnce(&mut Self)) -> bool {
         let before = self.now.clone();
         edit(self);
-        self.too_long = self.now.swipes.len() > LONG_TEXT_MAX && self.now.swipes.len() > before.swipes.len();
+        let grown = |was: &str, now: &str| now.len() > LONG_TEXT_MAX && now.len() > was.len();
+        let lists = |s: &Stored| s.lists.clone().unwrap_or_default();
+        self.too_long = grown(&before.swipes, &self.now.swipes) || grown(&lists(&before), &lists(&self.now));
         if self.too_long {
             self.now = before;
             return false;

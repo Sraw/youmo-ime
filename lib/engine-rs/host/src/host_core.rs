@@ -321,6 +321,7 @@ pub struct HostCore<'e> {
     reading: Option<ReadingStyle>,
     /// The layout's own grouped keys (`EngineBridge.syncOwnKeys`), into the settings and the temp modes.
     own_keys: Option<Vec<String>>,
+    sentence_caps: bool,
     settings: Option<EngineSettings>,
     now: i64,
     seq: u64,
@@ -350,6 +351,7 @@ impl<'e> HostCore<'e> {
             scheme: None,
             reading: None,
             own_keys: None,
+            sentence_caps: true,
             settings: None,
             now: 0,
             seq: 0,
@@ -715,6 +717,7 @@ impl<'e> HostCore<'e> {
             RouterOptions { page_size: options.page_size_value(), english_suggest: options.suggests_english() };
         let mut settings = options.to_settings(self.auto_level);
         settings.own_keys = self.own_keys.clone();
+        settings.english_sentence_caps = self.sentence_caps;
         let scheme = settings.scheme_name();
         let scheme_changed = self.scheme.is_some_and(|s| s != scheme);
         self.scheme = Some(scheme);
@@ -749,6 +752,15 @@ impl<'e> HostCore<'e> {
                 let g: Vec<&str> = g.iter().map(String::as_str).collect();
                 own_of(&g)
             });
+        }
+    }
+
+    /// 句首自动大写, a setting of the keyboard's own, to the engine where it changed.
+    pub fn set_sentence_caps(&mut self, on: bool) {
+        self.sentence_caps = on;
+        if let Some(mut settings) = self.settings.clone().filter(|s| s.english_sentence_caps != on) {
+            settings.english_sentence_caps = on;
+            self.send_settings(settings);
         }
     }
 
@@ -833,11 +845,21 @@ impl<'e> HostCore<'e> {
         })
     }
 
-    /// `repositionCursor`: a tap at `position` in the code row.
+    /// `repositionCursor`: the cursor put at `position` in the code row.
     pub fn move_cursor(&mut self, position: i32) {
+        self.invoke_action(InvokeActionEvent::new(InvokeAction::LeftClick, position));
+    }
+
+    /// A tap at `position` in the code row: the cursor there, and the syllable it falls in listed.
+    pub fn tap_code(&mut self, position: i32) {
+        let mut e = InvokeActionEvent::new(InvokeAction::LeftClick, position);
+        e.lists = true;
+        self.invoke_action(e);
+    }
+
+    fn invoke_action(&mut self, mut e: InvokeActionEvent) {
         self.event(|h| {
             let Some(uid) = h.focused_active() else { return };
-            let mut e = InvokeActionEvent::new(InvokeAction::LeftClick, position);
             KeyStages::invoke_action(h, uid, &mut e);
             // nobody took it: `defaultInvokeActionBehavior` commits the app's composing text and resets
             if !e.filtered() {
@@ -1634,10 +1656,14 @@ impl KeyStages for HostCore<'_> {
                 aux_down: FormattedText::EMPTY,
                 quick_phrase: false,
                 code: false,
+                code_syllables: Vec::new(),
+                syllable_listed: -1,
             });
         } else {
             let shown = [p.preedit.clone(), p.aux_up.clone(), p.aux_down.clone()];
             let (quick_phrase, code) = (p.quick_phrase, p.code && !p.preedit.is_empty());
+            let code_syllables = p.code_syllables.clone();
+            let syllable_listed = p.syllable_listed.map_or(-1, |i| i as i32);
             let texts: Vec<Text> = shown.iter().map(FormattedText::text).collect();
             let ahead = self.ahead_begin(uid, &texts);
             let im = self.contexts.input_method_of(uid);
@@ -1645,7 +1671,15 @@ impl KeyStages for HostCore<'_> {
             if ahead {
                 self.s.modules.as_mut().expect("ahead").ahead_end();
             }
-            self.s.events.push(HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code });
+            self.s.events.push(HostEvent::InputPanel {
+                preedit,
+                aux_up,
+                aux_down,
+                quick_phrase,
+                code,
+                code_syllables,
+                syllable_listed,
+            });
         }
         self.send_candidates(uid);
     }

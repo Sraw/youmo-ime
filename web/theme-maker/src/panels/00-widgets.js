@@ -15,6 +15,22 @@
     return out;
   };
 
+  /** A colour's expression in words: what it follows, and how it differs from that. */
+  panels.expression = (F, v) => {
+    const t = String(v).trim();
+    const name = (n) => '「' + (F.COLOR_LABEL[n] || n) + '」';
+    if (t === 'follow') return '跟键盘底色走';
+    if (t === 'transparent') return '透明';
+    let m = /^@([\w-]+)$/.exec(t);
+    if (m) return '跟' + name(m[1]) + '走';
+    m = /^(darker|lighter|alpha)\(\s*@([\w-]+)\s*,\s*([\d.]+%)\s*\)$/.exec(t);
+    if (m) return m[1] === 'alpha' ? name(m[2]) + '，不透明度 ' + m[3] : '比' + name(m[2]) + (m[1] === 'darker' ? '深 ' : '浅 ') + m[3];
+    m = /^mix\(\s*@([\w-]+)\s*,\s*@([\w-]+)\s*,\s*([\d.]+%)\s*\)$/.exec(t);
+    if (m) return name(m[1]) + '和' + name(m[2]) + '混在一起';
+    if (/^system\(/.test(t)) return '跟手机的主题色走';
+    return '算出来的颜色';
+  };
+
   /** A form's value as the text theme.xml has for a property of [kind]; null where it is not set. */
   panels.text = (F, kind, v, o = {}) => {
     if (v == null || v === '') return null;
@@ -48,6 +64,12 @@
   /** YoumoLib.raster: a PNG's or WebP's type, `size` and whether it moves, as the app's RasterIcon reads its header. */
   panels.raster = (L, bytes) => L.raster(bytes);
 
+  /** The page's env (ui.js) as a scene chosen on a tab shows in it. */
+  panels.sceneEnv = (scene) => ({
+    compact: { form: 'compact' }, landscape: { landscape: true }, flat: { form: 'flat' }, floating: { form: 'floating' }, split: { form: 'split' },
+    'one-handed': { form: 'left' }, dark: { dark: true }, 'field=password': { field: 'password' },
+  })[scene] || {};
+
   /** A tab of widgets' styles: the page chooses a part and a scene, and edits the style of exactly that select=. */
   panels.widgetTab = (def) => {
     const F = root.YoumoForm;
@@ -66,7 +88,17 @@
       propRows(el, api, F, sel, part.props);
       if (def.after) def.after(el, api, part);
     }
-    panels.push({ id: def.id, label: def.label, ops, render });
+    /** The part and scene of [select] chosen, where this tab has its [prop]: its own id then, else null. */
+    const place = (select, prop) => {
+      const m = /^(?:@(\S+)\s+)?(.*)$/.exec(select.trim());
+      const part = def.parts.find((x) => F.sameSelect(x.select, m[2]) && (!prop || x.props.some((q) => q.prop === prop)));
+      if (!part || (m[1] && (part.fixed || !scenes.some(([v]) => v === m[1])))) return null;
+      Object.assign(chosen, { part: part.id, scene: m[1] || '' });
+      return def.id;
+    };
+    // what the preview shows while the tab is open: the part chosen, in its scene
+    const shows = () => Object.assign({}, panels.sceneEnv(chosen.scene), (def.parts.find((x) => x.id === chosen.part) || {}).shows);
+    panels.push({ id: def.id, label: def.label, ops, render, place, shows });
     return ops;
   };
 
@@ -83,7 +115,11 @@
     return e;
   };
 
-  const row = (label, ...controls) => h('label', { className: 'row' }, h('span', { className: 'what' }, label), ...controls);
+  // a label's click goes to its first control: a field is meant to have it, a button beside the words pressed is not
+  const row = (label, ...controls) => h('label', { className: 'row', on: { click: (e) => {
+    const c = e.currentTarget.control;
+    if (c && c.tagName === 'BUTTON' && !e.target.closest('button, input, select')) e.preventDefault();
+  } } }, h('span', { className: 'what' }, label), ...controls);
 
   const select = (options, value, change) => {
     const s = h('select', { on: { change: () => change(s.value) } }, options.map(([v, t]) => h('option', { value: v, textContent: t })));
@@ -111,19 +147,38 @@
   const color = (value, change, F) => {
     const hex = F.parseHex(value);
     const text = h('input', { type: 'text', className: 'expr', value: value ?? '', placeholder: '#rrggbb、@名字、darker(@key, 8%)…' });
-    const pick = h('input', { type: 'color', value: hex ? hex.rgb : '#000000' });
-    const alpha = h('input', { type: 'range', min: 0, max: 100, value: hex ? hex.opacity : 100, title: '不透明度' });
-    // an expression (`@key`, `darker(@key, 8%)`) is no colour the picker could show: touching it would write black
-    if (value != null && !hex) {
-      pick.disabled = true;
-      alpha.disabled = true;
-      pick.title = '这是表达式，在右边的文字框里改';
-    }
+    // an expression (`@key`, `darker(@key, 8%)`) shown as the colour it is; picking another writes that one in its place
+    const now = hex || (value != null && panels.colorOf ? panels.colorOf(value) : null);
+    const pick = h('input', { type: 'color', value: now ? now.rgb : '#000000', title: value == null ? '没有设：点一下选颜色' : '选颜色' });
+    const alpha = h('input', { type: 'range', min: 0, max: 100, value: now ? now.opacity : 100, title: '不透明度' });
+    // black here is no colour of the theme's, and the slider alone would write it
+    if (!now) { pick.className = 'unset'; alpha.disabled = true; }
+    const follows = value != null && !hex ? h('span', { className: 'muted follows', textContent: panels.expression(F, value) }) : null;
     const fromPicker = () => change(F.hexOf(pick.value, +alpha.value));
     pick.addEventListener('change', fromPicker);
     alpha.addEventListener('change', fromPicker);
     text.addEventListener('change', () => change(text.value.trim() === '' ? null : text.value.trim()));
-    return h('span', { className: 'color' }, pick, alpha, text);
+    return h('span', { className: 'color' }, pick, alpha, text, follows);
+  };
+
+  // which folded parts are open, kept while the page is
+  const unfolded = new Set();
+  /** [kids] under [title], folded until it is opened. */
+  const fold = (title, ...kids) => {
+    const d = h('details', { className: 'fold', open: unfolded.has(title) }, h('summary', { textContent: title }), ...kids);
+    d.addEventListener('toggle', () => { if (d.isConnected) unfolded[d.open ? 'add' : 'delete'](title); });
+    return d;
+  };
+
+  /** A slider beside [number]: [shown] where [value] is not set. */
+  const slider = (value, change, { min, max, step = 1, unit = '', shown = null } = {}) => {
+    const put = (v) => { change(v); };
+    const n = number(value, put, { min, max, step, unit });
+    const i = n.querySelector('input');
+    if (shown != null) i.placeholder = shown;
+    const s = h('input', { type: 'range', min, max, step, value: value ?? shown ?? min, on: { input: () => { i.value = s.value; }, change: () => put(+s.value) } });
+    s.setAttribute('aria-label', '拖动调整');
+    return h('span', { className: 'slider' }, s, n);
   };
 
   const clear = (change) => h('button', { type: 'button', className: 'clear', textContent: '×', title: '不设（用别的样式的）', on: { click: () => change(null) } });
@@ -142,7 +197,8 @@
       else if (p.kind === 'dp' || p.kind === 'percent' || p.kind === 'ms') {
         const unit = { dp: 'dp', percent: '%', ms: 'ms' }[p.kind];
         controls = [number(v == null ? null : parseFloat(v), put(p, p.kind, o), { min: p.min ?? 0, max: p.max, step: p.step ?? 1, unit }), v != null && !Number.isFinite(parseFloat(v)) ? h('code', { textContent: v }) : null];
-      } else if (p.kind === 'choice') controls = [select([['', '不设']].concat(p.options), v ?? '', (x) => put(p, 'choice')(x || null))];
+      } else if (p.kind === 'font') controls = panels.fontControls(api, v, put(p, 'choice'));
+      else if (p.kind === 'choice') controls = [select([['', '不设']].concat(p.options), v ?? '', (x) => put(p, 'choice')(x || null))];
       else if (p.kind === 'flag') controls = [select([['', '不设'], ['true', '是'], ['false', '否']], v ?? '', (x) => put(p, 'choice')(x || null))];
       else if (p.kind === 'radius') {
         const r = F.parseRadius(v);
@@ -201,5 +257,5 @@
     el.append(ul);
   };
 
-  panels.ui = { h, row, select, number, color, clear, propRows, warnings };
+  panels.ui = { h, row, select, number, slider, fold, color, clear, propRows, warnings };
 })(typeof window !== 'undefined' ? window : globalThis);

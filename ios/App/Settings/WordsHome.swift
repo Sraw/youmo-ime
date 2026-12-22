@@ -28,7 +28,7 @@ struct WordsHome: View {
                     .accessibilityIdentifier("learnedWords")
                 NavigationLink(WordListView.title(.blocked)) { WordListView(kind: .blocked) }
                     .accessibilityIdentifier("blockedWords")
-                ForEach([LearnedList.noPredict, .pins, .demoted], id: \.self) { l in
+                ForEach([LearnedList.noPredict, .pins, .demoted, .tableBlocks], id: \.self) { l in
                     NavigationLink(LearnedItemsView.title(l)) { LearnedItemsView(list: l) }
                 }
                 Button { clearing = true } label: {

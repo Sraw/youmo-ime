@@ -198,7 +198,9 @@ impl<'d, S: Session> InkOver<'d, S> {
         while self.typing() && picks < MAX_PICKS {
             self.unfilter();
             let before = self.inner.as_ref().map(|s| s.preedit.clone());
+            self.session.unseen(true);
             let next = self.inner_apply(&Action::Pick(0));
+            self.session.unseen(false);
             put = then(&put, next);
             picks += 1;
             if self.inner.as_ref().map(|s| s.preedit.clone()) == before {
@@ -254,14 +256,36 @@ impl<'d, S: Session> InkOver<'d, S> {
                 self.inked = Some(i);
             }
         }
-        // the handwriting hears an app backspace too, to take back a sentence it put in (FieldJournal)
-        if *action == Action::Backspace
-            && !s.handled
-            && let Some(i) = self.made_apply(action)
-        {
-            self.inked = Some(i);
+        if s.handled {
+            return s;
+        }
+        // the handwriting hears what the app does itself too, to take back a sentence it put in (FieldJournal)
+        match action {
+            Action::Backspace => {
+                self.erased();
+                if let Some(i) = self.made_apply(action) {
+                    self.inked = Some(i);
+                }
+            }
+            Action::Key { .. } => {
+                self.written = Text::new();
+                self.told_passed_on();
+            }
+            _ => {}
         }
         s
+    }
+
+    fn told_passed_on(&mut self) {
+        if let Some(h) = self.made.as_mut() {
+            lent(&mut self.lend, h, |h| h.passed_on());
+        }
+    }
+
+    // the app's Backspace: a character off the text before
+    fn erased(&mut self) {
+        let n = code_point_count(&self.written).saturating_sub(1);
+        self.written.truncate(offset_by_code_points(&self.written, 0, n));
     }
 
     /// 展开候选's bar's [act], the session's under it: none while the handwriting shows its own candidates.
@@ -286,6 +310,21 @@ impl<'d, S: Session> InkOver<'d, S> {
         if !s.commit.is_empty() {
             let c = self.context();
             self.inner = Some(self.session.apply(&c));
+        }
+        if s.handled {
+            return s;
+        }
+        match action {
+            Action::Backspace => {
+                self.erased();
+                let c = self.context();
+                self.inner = Some(self.session.apply(&c));
+            }
+            Action::Key { .. } => {
+                self.written = Text::new();
+                self.session.passed_on();
+            }
+            _ => {}
         }
         s
     }
@@ -324,13 +363,14 @@ fn then(first: &Snapshot, after: Snapshot) -> Snapshot {
 
 impl<S: Session> Session for InkOver<'_, S> {
     fn apply(&mut self, action: &Action) -> Snapshot {
-        match action {
+        let s = match action {
             Action::Context(_) | Action::Reset => self.both(action),
             Action::Ink { piece, .. } => self.ink(action, *piece),
             _ if !self.inking() => self.inner_apply(action),
             _ if self.types_letter(action) => self.letter(action),
             _ => self.ink_apply(action),
-        }
+        };
+        Snapshot { inking: self.inking(), ..s }
     }
 
     fn reads(&self, c: u16) -> bool {
@@ -384,6 +424,10 @@ impl<S: Session> Session for InkOver<'_, S> {
         self.shown(|s| s.looked_up(index))
     }
 
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        if self.inking() { Vec::new() } else { self.session.codes_over(text, hint) }
+    }
+
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {
         self.shown(|s| s.block_scope(index))
     }
@@ -405,12 +449,9 @@ impl<S: Session> Session for InkOver<'_, S> {
     }
 
     fn passed_on(&mut self) {
-        if !self.inking() {
-            self.session.passed_on();
-        }
-        if let Some(h) = self.made.as_mut() {
-            lent(&mut self.lend, h, |h| h.passed_on());
-        }
+        self.written = Text::new();
+        self.session.passed_on();
+        self.told_passed_on();
     }
 
     fn last_commit(&self) -> Option<Commit> {
@@ -419,6 +460,10 @@ impl<S: Session> Session for InkOver<'_, S> {
 
     fn picks_held(&self) -> usize {
         self.session.picks_held()
+    }
+
+    fn keys_held(&self) -> usize {
+        self.session.keys_held()
     }
 
     fn piece_held(&self) -> Option<usize> {

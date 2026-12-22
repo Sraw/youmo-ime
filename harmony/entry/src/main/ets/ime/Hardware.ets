@@ -125,6 +125,7 @@ export class Hardware {
         this.forgetting = true;
         took = true;
       } else if (route === HardRoute.APP) {
+        Typing.changedPast(up);
         return false;
       } else {
         if (!up && typesCharacter(facts)) {
@@ -138,6 +139,9 @@ export class Hardware {
       }
     }
     const taken = press.consumed || this.keys.engineTook(code, up, took);
+    if (!taken) {
+      Typing.changedPast(up);
+    }
     if (press.action !== 0) {
       this.switchIm(press.action);
     }
@@ -249,7 +253,7 @@ export class Hardware {
   /** Nothing typed: the keyboard button alone, which a finger drags. */
   alone(): boolean {
     const s = Typing.shown;
-    return s.preedit === '' && s.aux === '' && s.code === '' && s.candidates.length === 0 && s.said === '' &&
+    return s.preedit === '' && s.aux === '' && s.code === '' && s.candidates.length === 0 && s.said === '' && s.kept === '' &&
       this.shown.said === '';
   }
 

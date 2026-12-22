@@ -6,6 +6,7 @@ use youmo_backup::{Checks, ThemeFault};
 use youmo_scene::skin::look::SkinNote;
 use youmo_scene::skin::{Reason, format, limits};
 use youmo_scene::theme::blank_keys::Blank;
+use youmo_scene::theme::sound_file::{MAX_DECODED, MAX_FILES, Over};
 use youmo_scene::theme::sound_key::SoundKey;
 use youmo_scene::theme::{Theme, reader};
 
@@ -121,8 +122,9 @@ pub fn confirm(o: &Opened, shows: &Shows) -> String {
     if o.picture && !shows.picture {
         out.push(format!("带背景图：{keyboard}不显示背景图，只用主题的颜色和按键样子。"));
     }
-    if !o.sounds.is_empty() {
-        let keys = o.sounds.iter().map(sound).collect::<Vec<_>>().join("、");
+    if !o.sounds.is_empty() || o.key_sounds {
+        let single = o.key_sounds.then_some("单个按键");
+        let keys = o.sounds.iter().map(sound).chain(single).collect::<Vec<_>>().join("、");
         out.push(if shows.sounds {
             format!("带按键音：{keys}。")
         } else {
@@ -180,10 +182,11 @@ pub fn refused(r: &Refused, name: &str) -> String {
             Reason::Unknown => "这个文件不是能转换的皮肤：能转换的是百度（.bds、.bdi、.bda）、讯飞（.it）、搜狗手机版（.ssf）的皮肤和 FlorisBoard（.flex）、同文（.yaml）的主题".into(),
             Reason::TooBig => format!("皮肤文件超过 {} MB", mb(limits::MAX_ARCHIVE_BYTES as u64)),
             Reason::TooManyFiles => format!("主题里的文件超过 {} 个", limits::MAX_ENTRIES),
-            Reason::UnpackedTooBig => "皮肤里有文件解压后太大".into(),
+            Reason::UnpackedTooBig => "皮肤里的图片或文件解压后太大".into(),
             Reason::Encrypted => "皮肤里有加密或用读不了的方式压缩的文件".into(),
             Reason::UnsafeName => format!("皮肤里有文件的名字指向皮肤以外的位置：{}", e.detail),
-            Reason::SogouEncrypted => "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）".into(),
+            Reason::SogouEncrypted if cfg!(feature = "sealed-skins") => "这个搜狗皮肤读不出来（文件可能不完整或是新的格式）".into(),
+            Reason::SogouEncrypted => "这个搜狗皮肤是加密的，导入不了：请换一个皮肤".into(),
             Reason::SogouPc => "这是搜狗电脑版的皮肤：里面没有键盘可以转换".into(),
             Reason::NoKeyboard => "皮肤里没找到键盘".into(),
             Reason::Unsupported => format!(
@@ -234,6 +237,8 @@ pub fn refused(r: &Refused, name: &str) -> String {
             ThemeFault::Sound { file, why } => {
                 format!("主题的按键音不合格（要 Ogg Vorbis、8/16 位 PCM 的 WAV 或 MP3，不超过 1 秒）：{file} {why}")
             }
+            ThemeFault::Sounds(Over::Files) => format!("主题的按键音文件超过 {MAX_FILES} 个"),
+            ThemeFault::Sounds(Over::Decoded) => format!("主题的按键音太大：解码后加起来超过 {} MB", MAX_DECODED >> 20),
             ThemeFault::Pet { file, why } => format!("主题的宠物图片不合格（{file}）：{why}"),
         },
     }

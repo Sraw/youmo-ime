@@ -457,6 +457,18 @@ fn the_platforms_facts_lie_over_the_settings_and_the_ones_the_engine_took_come_b
     assert_eq!(s, rs_settings(&back, s.nine_keys.clone()));
 }
 
+// @Uat("EN-47")
+#[test]
+fn the_sentence_capitals_setting_reaches_the_engine() {
+    let engine = RustEngine::open(Arc::new(Files::default()), start(None));
+    let host = open(&engine, false);
+    assert_eq!(None, host.set_sentence_caps(time(2), false).unwrap().settings, "no settings yet to send with it");
+    let s = host.configure(time(3), "PageSize=7\n".into(), false).unwrap().settings.unwrap();
+    assert_eq!((7, false), (s.page_size, s.english_sentence_caps), "the options saved leave it");
+    assert!(host.set_sentence_caps(time(4), true).unwrap().settings.unwrap().english_sentence_caps);
+    assert_eq!(None, host.set_sentence_caps(time(5), true).unwrap().settings);
+}
+
 // 0.7.3's table firsts move by the 调频 stored: the defaults told while the options file is not read leave them be
 #[test]
 fn an_old_table_first_stays_till_the_users_options_are_told() {

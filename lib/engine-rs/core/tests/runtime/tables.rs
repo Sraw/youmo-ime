@@ -14,16 +14,16 @@ use youmo_engine::learn::control::learning_op::{
 };
 use youmo_engine::learn::record::{Code, kinds, words};
 use youmo_engine::learn::records::{FORMAT, SnapshotWriter};
-use youmo_engine::learn::testing::{firsts_in, folded_record_of_073, record_of_073};
+use youmo_engine::learn::testing::{firsts_in, folded_record_of_073, forgets_of_073, record_of_073};
 use youmo_engine::learn::{LearnLog, LearnRecord, Row, log};
 use youmo_engine::pinyin::{GROUP_SYMBOLS, Near, Touch, ZhuyinKeys};
 use youmo_engine::runtime::EngineHost;
 use youmo_engine::runtime::assets::files;
-use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, WUBI98, ZHUYIN_NINE};
-use youmo_engine::runtime::keyboard::{AGAIN, INK, LOOKUP, event};
+use youmo_engine::runtime::im::{CANGJIE, ENGLISH, STROKE, T9, WUBI98, ZHUYIN_NINE, ZIRANMA};
+use youmo_engine::runtime::keyboard::{AGAIN, GLIDE, INK, LOOKUP, event};
 use youmo_engine::runtime::settings::{EngineSettings, TableSettings};
 use youmo_engine::runtime::{Engines, UserWord, UserWordKind};
-use youmo_engine::session::{Action, Context, Offer, Snapshot};
+use youmo_engine::session::{Action, Context, GlideReading, Offer, Snapshot};
 use youmo_engine::table::{KeyLabels, TableRoots};
 use youmo_engine::text::{Text, u16s};
 
@@ -884,6 +884,7 @@ fn an_old_table_first_is_first_after_any_word_where_its_order_by_use_was_on_till
     }
 }
 
+// @Uat("TBL-103")
 // contract: what 0.7.3 wrote itself
 #[test]
 fn the_firsts_of_a_record_0_7_3_wrote_move_where_its_order_by_use_was_on() {
@@ -1152,6 +1153,45 @@ fn a_word_added_by_hand_and_deleted_at_a_long_press_is_kept_as_deleted() {
     disk.earlier(|l| assert!(l.state().buried.contains(&u16s("拟好"))));
 }
 
+// @Uat("TBL-08")
+// 我de, its pick taken back by a Backspace at the start of de: no key of it is deleted
+#[test]
+fn a_backspace_that_takes_a_lookups_pick_back_leaves_every_key_for_the_ones_after() {
+    let mut w = World::of(Pinyin::new().word("我", -2.0, "wo").word("的", -2.0, "de").word("我的", -9.0, "wo de"));
+    w.put_table("wbx.data", wubi(WUBI86));
+    w.put_table("cj.data", table("abcdefghijklmnopqrstuvwxyz", 5, &[], &[("onf", "你")]));
+    let picked = |e: &mut Engines<'_>, im: &str| {
+        // 仓颉's lookup is on till its key is pressed again
+        e.keys(im, if im == WUBI { "zwode" } else { "wode" });
+        let at = e.at(im, "我");
+        assert_eq!(text(&e.press(im, event::PICK, at).preedit), "我de");
+    };
+    // the keys left, one Backspace after another
+    let left = |e: &mut Engines<'_>, im: &str| text(&e.press(im, event::BACKSPACE, 0).preedit);
+    w.run(|e| {
+        e.press(CANGJIE, event::CHAR, LOOKUP);
+        for im in [WUBI, CANGJIE] {
+            picked(e, im);
+            e.press(im, event::CURSOR, 1);
+            assert_eq!(left(e, im), "wo de", "{im}");
+            e.press(im, event::CURSOR, 99);
+            assert_eq!([(); 3].map(|_| left(e, im)), ["wo d", "wo", "w"], "{im}");
+            e.press(im, event::RESET, 0);
+            // the last letter after a pick deleted takes the pick back with it: two keys are left
+            picked(e, im);
+            assert_eq!([(); 3].map(|_| left(e, im)), ["我d", "wo", "w"], "{im}");
+            e.press(im, event::RESET, 0);
+        }
+        picked(e, WUBI);
+        e.press(WUBI, event::CURSOR, 1);
+        e.press(WUBI, event::BACKSPACE, 0);
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "zwode");
+        // a second 分词 is none
+        e.keys(WUBI, "zwo''");
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "zwo'");
+    });
+}
+
 /// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
 fn cleared_by_073(disk: &Disk) {
     let mut out = FORMAT.header();
@@ -1215,6 +1255,52 @@ fn a_word_deleted_is_not_learned_back_though_0_7_3_cleared_its_tombstone() {
     }
 }
 
+// 山 and 水, and the two together
+fn mountains() -> World {
+    let words = Pinyin::new().word("山", -2.0, "shan").word("水", -2.0, "shui");
+    let mut w = World::of(words.word("山水", -3.0, "shan shui").word("水山", -3.0, "shui shan"));
+    w.put_table("wbx.data", wubi(&[("mmmm", "山"), ("iiii", "水")]));
+    w.settings = wubi_settings(TableSettings { auto_select: Some(false), ..TableSettings::default() });
+    w
+}
+
+// @Uat("TBL-103")
+// contract: what 0.7.3 wrote itself
+#[test]
+fn a_word_forgotten_in_0_7_3s_pinyin_stays_a_tables_and_a_dictionarys_is_no_deletion() {
+    let disk = Disk::new();
+    forgets_of_073(&disk.dir);
+    // the second start reads what the first wrote
+    for start in 1..=2 {
+        mountains().on(disk.files()).run(|e| {
+            assert_eq!([types(e, "mmii", "山水"), types(e, "iimm", "水山")], [true, true], "start {start}");
+            let mut learned = e.words(UserWordKind::Learned);
+            learned.sort();
+            assert_eq!(learned, ["山水", "水山"], "start {start}");
+        });
+    }
+    // 水水 was the user's: typed again, it is not learned back
+    disk.earlier(|l| assert_eq!(l.state().buried.iter().map(|t| text(t)).collect::<Vec<_>>(), ["水水"]));
+}
+
+#[test]
+fn a_word_deleted_that_0_7_3_put_back_over_it_then_had_a_table_remember_is_the_users() {
+    let disk = Disk::new();
+    disk.earlier(|l| {
+        l.make_mine(&u16s("山水"), &u16s("shan shui"));
+        l.forget(&u16s("山水"));
+    });
+    // 0.7.3's, which leaves the file beside the record as it is
+    let kept = disk.dir.join(format!("{}.kept", log::FILE));
+    let beside = std::fs::read(&kept).unwrap();
+    disk.earlier(|l| l.remember_table_word(&u16s(WUBI), &u16s("mmii"), &u16s("山水")));
+    std::fs::write(&kept, beside).unwrap();
+    mountains().on(disk.files()).run(|e| {
+        assert!(types(e, "mmii", "山水"));
+        assert_eq!(e.words(UserWordKind::Learned), ["山水"]);
+    });
+}
+
 #[test]
 fn what_0_7_3_cleared_away_is_in_the_record_again_through_a_clear_of_the_recent_and_without_the_file_beside_it() {
     let disk = Disk::new();
@@ -1275,4 +1361,115 @@ fn a_stretch_is_learned_once_it_holds_together_and_was_seen_twice_between_differ
     assert!(!stretch_learned(true, &["山水甜王"]), "seen once");
     assert!(!stretch_learned(true, &["山水甜王", "山水甜王"]), "between the same characters");
     assert!(!stretch_learned(false, &["山水甜王", "甜王山水"]), "not held together");
+}
+
+fn glide_of(readings: &[(&str, &str)]) -> Action {
+    let readings = readings.iter().map(|&(keys, word)| GlideReading {
+        keys: u16s(keys),
+        word: u16s(word),
+        score: 0.0,
+        pinyin: Text::new(),
+    });
+    Action::Glide { glide: None, readings: Some(readings.collect()) }
+}
+
+// @Uat("PY-362")
+#[test]
+fn another_reading_of_a_glide_replaces_it_wherever_the_cursor_is() {
+    world(false).wubi_shown().run(|e| {
+        for (im, best, other) in [
+            (PINYIN, ("nihao", "你好"), ("hao", "好")),
+            (T9, ("nihao", "你好"), ("hao", "好")),
+            (WUBI, ("wqiy", "你"), ("vbg", "好")),
+        ] {
+            for cursor in [None, Some(2), Some(0)] {
+                e.reset(im);
+                let s = e.sent(im, GLIDE, &glide_of(&[best, other]));
+                assert_eq!(listed(&s)[1], "好", "{im}: {:?}", listed(&s));
+                if let Some(at) = cursor {
+                    e.press(im, event::CURSOR, at);
+                }
+                let s = e.press(im, event::PICK, 1);
+                assert_eq!(
+                    (text(&s.commit).as_str(), text(&s.preedit).as_str()),
+                    ("好", ""),
+                    "{im}, cursor {cursor:?}"
+                );
+            }
+        }
+    });
+}
+
+// @Uat("TBL-119")
+#[test]
+fn another_reading_whose_code_commits_itself_is_followed_by_what_the_code_typed_is() {
+    let disk = Disk::new();
+    let data = pinyin().word("日期", -3.0, "ri qi").after("日期", "好", -0.3).after("日期", "日期", -0.4);
+    let mut w = World::of(data).on(disk.files());
+    w.settings = EngineSettings { prediction: true, ..EngineSettings::default() };
+    let after = |act: &dyn Fn(&mut Engines<'_>) -> Snapshot| {
+        w.run(|e| {
+            e.reset(WUBI);
+            let s = act(e);
+            assert_eq!(text(&s.commit), "日期");
+            (listed(&s), e.listed(WUBI))
+        })
+    };
+    let typed = after(&|e| e.keys(WUBI, "jjad"));
+    let records = disk.records().len();
+    let picked = after(&|e| {
+        e.sent(WUBI, GLIDE, &glide_of(&[("wqi", "你"), ("jjad", "日期")]));
+        e.press(WUBI, event::PICK, 1)
+    });
+    assert!(typed.1.contains(&"日期".to_string()), "{typed:?}");
+    assert_eq!(picked, typed);
+    assert_eq!(disk.records().len(), records * 2, "learned once");
+}
+
+// @Uat("TBL-119")
+#[test]
+fn a_space_after_another_reading_tapped_is_the_users_own() {
+    let data = pinyin().word("日期", -3.0, "ri qi").after("日期", "好", -0.3);
+    let mut w = World::of(data);
+    let space = |e: &mut Engines<'_>| {
+        let s = e.press(WUBI, event::CHAR, ' ' as i32);
+        (s.handled, text(&s.commit))
+    };
+    for takes in [false, true] {
+        w.settings = EngineSettings { prediction: true, space_picks_prediction: takes, ..EngineSettings::default() };
+        w.run(|e| {
+            e.reset(WUBI);
+            assert_eq!(text(&e.keys(WUBI, "jjad").commit), "日期");
+            assert_eq!(space(e), (true, String::new()), "typed full, the space of habit is taken");
+            e.reset(WUBI);
+            e.sent(WUBI, GLIDE, &glide_of(&[("wqi", "你"), ("jjad", "日期")]));
+            let s = e.press(WUBI, event::PICK, 1);
+            assert_eq!(
+                (text(&s.commit).as_str(), s.space_picks >= 0),
+                ("日期", takes),
+                "the bar marks what a space takes"
+            );
+            assert!(!space(e).0, "typed, the prediction too new to be taken");
+        });
+    }
+}
+
+// @Uat("TBL-120")
+#[test]
+fn a_glide_with_the_pinyin_key_on_is_read_as_pinyin() {
+    let mut w = World::new();
+    w.put_table(
+        "zrm.data",
+        table("abcdefghijklmnopqrstuvwxyz", 4, &[], &[("hc", "毫"), ("hco", "号"), ("nihk", "你")]),
+    );
+    w.run(|e| {
+        e.reset(ZIRANMA);
+        assert_ne!(text(&e.glided(ZIRANMA, "hao").preedit), "hao");
+        e.reset(ZIRANMA);
+        e.press(ZIRANMA, event::CHAR, LOOKUP);
+        let s = e.glided(ZIRANMA, "hao");
+        assert!(text(&s.preedit).ends_with("hao") && listed(&s)[0] == "好", "{:?} {:?}", text(&s.preedit), listed(&s));
+        assert_eq!(e.pick(ZIRANMA, "好"), "好");
+        e.press(ZIRANMA, event::CHAR, LOOKUP);
+    });
 }

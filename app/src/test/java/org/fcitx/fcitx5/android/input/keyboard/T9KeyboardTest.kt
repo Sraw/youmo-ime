@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.NineKeyLetters
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.host.Capability
 import org.fcitx.fcitx5.android.host.ChinesePunctuation
 import org.fcitx.fcitx5.android.input.SceneShownKey
 import org.fcitx.fcitx5.android.input.ShownKey
@@ -504,6 +505,7 @@ class T9KeyboardTest {
         assertEquals(null, glide.invoke(keyboard))
         sent.clear()
         keyboard.inPasswordField = true
+        keyboard.fieldCapabilities = Capability.PASSWORD
         keyboard.key('4').click()
         assertEquals(listOf(KeyAction.CommitAction("g")), sent)
         // Shift ends the run: 4 again soon is a capital G of its own

@@ -41,7 +41,8 @@ object KeyboardArea {
         SceneThemes.of(theme, ThemeManager.shownLook(theme))?.keyboardSizes ?: ThemeSizes()
     }
 
-    fun sizes(): RustKeyboardSizes {
+    /** [bottomTried]: 自己调's sliders before they are kept, dp upright and turned. */
+    fun sizes(bottomTried: Pair<Int, Int>? = null): RustKeyboardSizes {
         // first: the theme manager's preferences moved the sizes to following (ThemePrefs.migrateSizeFollow)
         val theme = themeSizes()
         val keyboard = AppPrefs.getInstance().keyboard
@@ -50,9 +51,11 @@ object KeyboardArea {
         val sizes = KeyboardSizes(
             setting(keyboard.keyboardHeightFollowTheme, keyboard.keyboardHeightPercent, keyboard.keyboardHeightPercentLandscape),
             setting(keyboard.keyboardSidePaddingFollowTheme, keyboard.keyboardSidePadding, keyboard.keyboardSidePaddingLandscape),
-            setting(keyboard.keyboardBottomPaddingFollowTheme, keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape),
-            keyboard.bottomFlush,
+            bottomTried?.let { (portrait, landscape) -> KeyboardSizes.Setting(false, portrait, landscape) }
+                ?: setting(keyboard.keyboardBottomPaddingFollowTheme, keyboard.keyboardBottomPadding, keyboard.keyboardBottomPaddingLandscape),
+            bottomTried != null || keyboard.bottomFlush,
             theme,
+            if (bottomTried != null) -1 to -1 else keyboard.keyboardBottomOver.getValue() to keyboard.keyboardBottomOverLandscape.getValue(),
         )
         return RustKeyboardSizes(sizes)
     }
@@ -113,6 +116,7 @@ object KeyboardArea {
     @VisibleForTesting
     internal fun forgetDisplay() {
         displayKept = null
+        navSeen.clear()
     }
 
     // from API 30 the window manager's where taller (a notch upright), so a prediction errs to the app's side
@@ -164,6 +168,52 @@ object KeyboardArea {
     @VisibleForTesting
     internal fun navBelow(guess: (Boolean) -> Int, nowLandscape: Boolean, bottom: Int): (Boolean) -> Int =
         { landscape -> if (landscape == nowLandscape) maxOf(guess(landscape), bottom) else guess(landscape) }
+
+    /** What says the bar under the keyboard may be another now: the navigation mode, its frame, and the bar apps are told of. */
+    private data class NavKind(val mode: Int, val frame: Int, val apps: Int)
+
+    // by the display turned or not; the inset the system last gave the keyboard's own window
+    private val navSeen = HashMap<Boolean, Pair<NavKind, Int>>()
+
+    // the application's context: the window manager may tell an input method's of another bar than an activity's
+    private fun navKind(ctx: Context): NavKind {
+        val app = ctx.applicationContext
+        val apps = if (Build.VERSION.SDK_INT < Build.VERSION_CODES.R) 0 else
+            app.windowManager.maximumWindowMetrics.windowInsets.getInsetsIgnoringVisibility(WindowInsets.Type.navigationBars()).bottom
+        return NavKind(Settings.Secure.getInt(app.contentResolver, NAVIGATION_MODE, 0), app.navbarFrameHeight(), apps)
+    }
+
+    private fun turned(ctx: Context) = realSizeOf(ctx.applicationContext).let { it.x > it.y }
+
+    /** The keyboard's window was told of a bar [px] tall under it. */
+    fun navReported(ctx: Context, px: Int) {
+        navSeen[turned(ctx)] = navKind(ctx) to px
+    }
+
+    /**
+     * For a settings page: the bar under the keyboard as the system last [navReported] it. Not told since the navigation
+     * changed: guessed from the page's own [insets], which may be of a thinner strip than the keyboard's.
+     */
+    fun navUnder(ctx: Context, insets: WindowInsetsCompat?): Int {
+        navSeen[turned(ctx)]?.takeIf { it.first == navKind(ctx) }?.let { return it.second }
+        if (insets == null) return displayScreen(ctx).imeNavPx
+        val told = navBarBottom(ctx, insets)
+        return if (told > 0) maxOf(told, ctx.navbarFrameHeight()) else 0
+    }
+
+    /** The bar last [navReported] with the display [turned] or not, the other way than it is held now: what apps are told of may differ. */
+    private fun navLast(ctx: Context, turned: Boolean): Int? =
+        navSeen[turned]?.takeIf { it.first.mode == navKind(ctx).mode }?.second
+
+    /** The navigation bar's height at the bottom by [insets]. */
+    fun navBarBottom(ctx: Context, insets: WindowInsetsCompat): Int {
+        fun bottom(type: Int) = insets.getInsets(type).bottom
+        // in case navigation bar insets goes wrong (eg. on LineageOS 21+ with gesture navigation), or the gesture line hidden
+        // still takes its room: use mandatory system gesture insets
+        val told = maxOf(bottom(WindowInsetsCompat.Type.navigationBars()), bottom(WindowInsetsCompat.Type.mandatorySystemGestures()))
+        val gestures = bottom(WindowInsetsCompat.Type.systemGestures())
+        return if (told <= 0 && gestures > 0) maxOf(gestures, ctx.navbarFrameHeight()) else told
+    }
 
     fun landscape(ctx: Context): Boolean = ctx.resources.configuration.let {
         ScreenShape.landscape(it.orientation == Configuration.ORIENTATION_LANDSCAPE, it.screenWidthDp)
@@ -354,22 +404,38 @@ object KeyboardArea {
      * Before the input view is measured, and on a settings page: errs to the app's side. InputView takes its own
      * height as it is measured.
      */
-    fun predictedRoom(s: Screen): Int = RustKeyboardSizes.room(
-        s.realHeightPx,
-        s.statusBarPx,
-        s.imeNavPx,
-        flush = bottomFlush(),
-    )
+    fun predictedRoom(s: Screen, sizes: RustKeyboardSizes = sizes()): Int =
+        RustKeyboardSizes.room(s.realHeightPx, s.statusBarPx, bottomSpace(s, sizes).first, flush = false)
 
     fun sidePadding(ctx: Context): Int = sidePadding(screen(ctx))
 
     fun sidePadding(s: Screen): Int = s.dp(sizes().sidePaddingDp(s.landscape))
 
-    fun bottomPadding(ctx: Context): Int = bottomPadding(screen(ctx))
+    /** Px kept under the keys: in the place of [s]'s navigation bar, and over that. */
+    fun bottomSpace(s: Screen, sizes: RustKeyboardSizes = sizes()): Pair<Int, Int> = sizes.bottomPx(s.landscape, s.imeNavPx, s.density)
 
-    fun bottomPadding(s: Screen): Int = s.dp(sizes().bottomPaddingDp(s.landscape))
+    /**
+     * The keys' distance from the screen's edge now, dp, by the portrait and the landscape number: where 自己调's sliders start.
+     * [insets] a settings page's.
+     */
+    fun fromEdge(ctx: Context, insets: WindowInsetsCompat?): Pair<Int, Int> {
+        val (both, turned) = held(ctx)
+        val sizes = sizes()
+        fun dp(landscape: Boolean): Int {
+            // as held where that way up has this number, else the other; no way up has the portrait one on a wide screen
+            val at = listOf(turned, !turned).firstOrNull { (if (it) both.second else both.first).landscape == landscape } ?: landscape
+            val s = if (at) both.second else both.first
+            val bar = if (at == turned) navUnder(ctx, insets) else navLast(ctx, at) ?: s.imeNavPx
+            return sizes.fromEdgeDp(landscape, (bar / s.density).toDouble())
+        }
+        return dp(false) to dp(true)
+    }
 
-    fun bottomFlush(): Boolean = sizes().flush
+    /** 自己调's landscape number is the keyboard's upright too ([landscape]). */
+    fun wideUpright(ctx: Context): Boolean = screens(ctx).first.landscape
+
+    /** For a slider of 自己调 left alone, portrait and landscape: what is kept over the bar, -1 where the number is from the edge. */
+    fun keptOver(): Pair<Int, Int> = sizes().let { it.keptOverDp(false) to it.keptOverDp(true) }
 
     /** 横屏时铺到刘海下面: turned, the keys reach under a cutout; off, InputView pads its side. */
     fun underCutout(): Boolean = ThemeManager.prefs.landscapeUnderCutout.getValue()
@@ -381,9 +447,14 @@ object KeyboardArea {
         return cutout.left to cutout.right
     }
 
-    /** [room]: [predictedRoom] until the view has its own. The app keeps its 120 dp where the rows can give it. */
-    fun keysHeight(ctx: Context, codeRowDp: Int, handle: Int = 0, room: Int? = null, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Int =
-        screen(ctx).let { keysHeight(it, codeRowDp, handle, KawaiiBarComponent.heightDp(ctx), room ?: predictedRoom(it), rows) }
+    /**
+     * [room]: [predictedRoom] until the view has its own, with the [bar] told of under it. The app keeps its 120 dp where the
+     * rows can give it.
+     */
+    fun keysHeight(ctx: Context, codeRowDp: Int, handle: Int = 0, room: Int? = null, bar: Int = 0, rows: Double = KeyboardHeightCap.DEFAULT_ROWS): Int {
+        val s = screen(ctx).let { if (room == null) it else it.copy(imeNavPx = bar) }
+        return keysHeight(s, codeRowDp, handle, KawaiiBarComponent.heightDp(ctx), room ?: predictedRoom(s), rows)
+    }
 
     fun keysHeight(
         s: Screen,
@@ -396,7 +467,7 @@ object KeyboardArea {
         requestedHeight(s),
         room,
         s.dp((barDp + codeRowDp).toDouble()),
-        bottomPadding(s),
+        bottomSpace(s).second,
         handleHeight = handle,
         rows = rows,
         density = s.density,

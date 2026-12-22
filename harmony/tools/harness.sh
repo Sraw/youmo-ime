@@ -48,6 +48,8 @@ fi
 echo "$installed" | grep -q 'failed to install' && { echo "$installed" >&2; exit 1; }
 # the emulator's screen reader starts by itself at times, and changes what the keyboard does
 $hdc shell aa force-stop com.huawei.hmos.screenreader >/dev/null 2>&1 || true
+# the default 256 KB drops the first cases' HARNESS lines of a whole run
+$hdc shell hilog -G 8M >/dev/null
 $hdc shell hilog -r >/dev/null
 report="$($hdc shell aa test -b $bundle -m entry_test -s unittest OpenHarmonyTestRunner -s class "$classes" \
   -s youmoStrict 1 -s timeout 300000)"

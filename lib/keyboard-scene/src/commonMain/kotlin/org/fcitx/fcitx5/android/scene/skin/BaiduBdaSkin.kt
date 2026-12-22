@@ -159,7 +159,7 @@ class BaiduBdaSkin(private val f: SkinFiles) : SkinSource {
 
         // an image atom's picture, a still one only (an animated one said, not decoded)
         private fun atom(a: ProtoWire.Message?): SkinFill.Image? {
-            val p = f.pixels(file(a)) ?: return null
+            val p = f.face(file(a)) ?: return null
             return SkinFill.Image(p, a?.message(INNER_RECT)?.let { inner(it, p.width, p.height) })
         }
 

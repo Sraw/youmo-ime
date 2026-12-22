@@ -40,6 +40,10 @@ impl Session for Pinyin {
         true
     }
 
+    fn keys_held(&self) -> usize {
+        self.typed.len()
+    }
+
     fn set_learning(&mut self, _on: bool) {}
 
     fn candidates(&mut self, _from: i32, _count: i32) -> Vec<Choice> {
@@ -101,9 +105,11 @@ fn whether_a_key_ends_the_input_is_pinyins_save_the_one_that_starts_a_lookup() {
 fn in_shuangpins_lookup_a_space_picks_and_its_other_keys_go_back_to_pinyin() {
     let mut l = Looking::new('U');
     assert_eq!(lossy(&l.keys("Uh").preedit), "U一");
+    assert_eq!(l.lookup.keys_held(), 1, "without the key that started it");
     assert!(!l.lookup.reads(b' ' as u16) && l.lookup.ends_input(b' ' as u16));
     assert_eq!(lossy(&l.lookup.apply(&Action::Select(0)).commit), "一");
     assert_eq!(lossy(&l.keys("Uh;").preedit), "Uh;");
+    assert_eq!(l.lookup.keys_held(), 3, "pinyin's");
 }
 
 #[test]

@@ -83,6 +83,10 @@ pub struct KeyReply {
     pub preedit: String,
     /// Where the cursor is in [preedit], in UTF-16 units.
     pub preedit_cursor: i32,
+    /// The syllables of [preedit] a tap lists, each its first and last place one after another, and which is listed, -1
+    /// for none.
+    pub code_syllables: Vec<i32>,
+    pub syllable_listed: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub total: i32,
@@ -106,6 +110,8 @@ pub struct KeyReply {
     /// The candidate bar's 形: shown, and lit.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// [preedit] is written over the keys, not typed.
+    pub inking: bool,
 }
 
 /// Where a finger pressed a typing key, in vp: [chars] what each of those keys types, [boxes] four numbers apiece
@@ -123,6 +129,8 @@ pub struct KeyTap {
 pub struct CandidatePage {
     pub words: Vec<String>,
     pub readings: Vec<Vec<String>>,
+    /// The small text after each word, as [KeyReply]'s; none where no word has one.
+    pub hints: Vec<String>,
 }
 
 /// A line of a candidate's menu ([menu::MenuLine]).
@@ -179,6 +187,8 @@ impl From<Reply> for KeyReply {
             delete_before: r.delete_before,
             preedit: r.preedit,
             preedit_cursor: r.preedit_cursor,
+            code_syllables: r.code_syllables,
+            syllable_listed: r.syllable_listed,
             candidates: r.candidates,
             predicting: r.predicting,
             total: r.total,
@@ -198,6 +208,7 @@ impl From<Reply> for KeyReply {
             singles_only: r.singles_only,
             aux_code_offered: r.aux_code_offered,
             aux_code_on: r.aux_code_on,
+            inking: r.inking,
         }
     }
 }
@@ -365,6 +376,12 @@ impl Engine {
         self.typist.move_cursor(at).map(Into::into).map_err(failed)
     }
 
+    /// A tap within the code row's text: the cursor there too, and the syllable it falls in listed.
+    #[napi(catch_unwind)]
+    pub fn tap_code(&mut self, at: i32) -> Result<KeyReply> {
+        self.typist.tap_code(at).map(Into::into).map_err(failed)
+    }
+
     /// 联想's words put away, what the engine knows of the text kept.
     #[napi(catch_unwind)]
     pub fn drop_predictions(&mut self) -> Result<KeyReply> {
@@ -493,11 +510,11 @@ impl Engine {
         self.typist.quick_list_rows(&folder).map_err(failed)
     }
 
-    /// [candidates] with their readings, as [KeyReply]'s.
+    /// [candidates] with their readings and hints, as [KeyReply]'s.
     #[napi(catch_unwind)]
     pub fn candidates_read(&self, from: i32, count: i32) -> Result<CandidatePage> {
-        let (words, readings) = self.typist.candidates_read(from, count).map_err(failed)?;
-        Ok(CandidatePage { words, readings })
+        let page = self.typist.candidates_read(from, count).map_err(failed)?;
+        Ok(CandidatePage { words: page.words, readings: page.readings, hints: page.hints })
     }
 
     #[napi(catch_unwind)]
@@ -667,6 +684,12 @@ impl Engine {
     #[napi(catch_unwind)]
     pub fn set_own_keys(&self, groups: Option<Vec<String>>) -> Result<()> {
         self.typist.set_own_keys(groups).map_err(failed)
+    }
+
+    /// 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word.
+    #[napi(catch_unwind)]
+    pub fn set_sentence_caps(&self, on: bool) -> Result<()> {
+        self.typist.set_sentence_caps(on).map_err(failed)
     }
 
     /// True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
@@ -955,6 +978,21 @@ impl InputMethods {
 #[napi]
 pub struct Editing {
     inner: editing::Editing,
+}
+
+fn away(away: editing::Away) -> String {
+    match away {
+        editing::Away::No => "no",
+        editing::Away::Aside => "aside",
+        editing::Away::Yes => "yes",
+    }
+    .into()
+}
+
+/// A text [Editing::turned_away] put aside, as a field starts: `same` the one it was thrown at, `now` its text.
+#[napi(catch_unwind)]
+pub fn aside_now(text: String, now: Option<Utf16String>, same: bool) -> String {
+    away(editing::aside_now(&text, lossy(now).as_deref(), same))
 }
 
 #[napi]
@@ -1292,6 +1330,87 @@ impl Editing {
     #[napi(catch_unwind)]
     pub fn settled(&self) -> bool {
         self.inner.settled()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn check_field(&mut self, on: bool, same: bool) {
+        self.inner.check_field(on, same);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn forget_unwritten(&mut self) {
+        self.inner.forget_unwritten();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn check_asks(&self) -> bool {
+        self.inner.check_asks()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn check_read(&mut self, before: Option<Utf16String>) {
+        self.inner.check_read(lossy(before).as_deref());
+    }
+
+    #[napi(catch_unwind)]
+    pub fn threw(&mut self) {
+        self.inner.threw();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn changed_past(&mut self) {
+        self.inner.changed_past();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn turned_away(
+        &mut self,
+        text: String,
+        before: Option<Utf16String>,
+        cursor: Option<i32>,
+        gone: bool,
+    ) -> String {
+        away(self.inner.turned_away(&text, editing::Read { before: lossy(before).as_deref(), cursor }, gone))
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wait_left(&mut self) -> i32 {
+        self.inner.wait_left()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn judge(&mut self, before: Option<Utf16String>, cursor: Option<i32>) {
+        self.inner.judge(editing::Read { before: lossy(before).as_deref(), cursor });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn may_land(&mut self, begin: i32, end: i32) -> bool {
+        self.inner.may_land(begin, end)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn landed(&mut self, at: i32, before: Option<Utf16String>) {
+        self.inner.landed(at, lossy(before).as_deref());
+    }
+
+    #[napi(catch_unwind)]
+    pub fn kept(&self) -> Option<String> {
+        self.inner.kept()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn kept_due(&self) -> bool {
+        self.inner.kept_due()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn write_kept(&mut self, before: Option<Utf16String>) -> Vec<FieldEdit> {
+        self.inner.write_kept(lossy(before).as_deref())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wrote_past(&mut self, text: String, over: i32) {
+        self.inner.wrote_past(&text, over);
     }
 
     #[napi(catch_unwind)]

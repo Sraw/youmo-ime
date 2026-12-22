@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <!--
   示例「晚霞」（060-render-p3 M4）：键盘是从上到下的渐变（两个自己加的颜色 skyTop、skyBottom，浅色、深色各一套），
-  键是半透明的白，回车键另有一道斜的渐变。
+  键是半透明的白，回车键另有一道斜的渐变（到 enterEnd，两头都看得清字）。
 -->
 <theme xmlns="https://youmo-ime/theme/4" name="晚霞" variants="light dark" version="4.0">
   <colors>
@@ -15,7 +15,7 @@
     <color name="candidateComment" value="#7a858a"/>
     <color name="altKey" value="#33ffffff"/>
     <color name="altKeyText" value="#6b2a3f"/>
-    <color name="accentKey" value="#e83e70"/>
+    <color name="accentKey" value="#c2255c"/>
     <color name="accentKeyText" value="#ffffff"/>
     <color name="keyPressHighlight" value="#1f000000"/>
     <color name="keyShadow" value="#00000000"/>
@@ -31,12 +31,13 @@
     <color name="toolbarIcon" value="@altKeyText"/>
     <color name="skyTop" value="#ffd3a5"/>
     <color name="skyBottom" value="#fd6585"/>
+    <color name="enterEnd" value="#a61e4d"/>
   </colors>
   <colors variant="dark">
     <color name="background" value="#263238"/>
     <color name="bar" value="#00000000"/>
     <color name="keyboard" value="#263238"/>
-    <color name="key" value="#33ffffff"/>
+    <color name="key" value="#598f74b0"/>
     <color name="keyText" value="#fff2f5"/>
     <color name="candidateText" value="#d9dbdc"/>
     <color name="candidateLabel" value="#d9dbdc"/>
@@ -48,13 +49,14 @@
     <color name="keyShadow" value="#00000000"/>
     <color name="popupBackground" value="#3c474c"/>
     <color name="popupText" value="#ffffff"/>
-    <color name="spaceBar" value="#33ffffff"/>
+    <color name="spaceBar" value="#598f74b0"/>
     <color name="divider" value="#1fffffff"/>
     <color name="clipboardEntry" value="#404a50"/>
     <color name="genericActiveBackground" value="#4db6ac"/>
     <color name="genericActiveForeground" value="#ffffff"/>
     <color name="skyTop" value="#2b1b4a"/>
     <color name="skyBottom" value="#7a2f5c"/>
+    <color name="enterEnd" value="#ffb59a"/>
     <color name="accentKeyText" value="#3a0d1d"/>
   </colors>
   <style select="keyboard" fill="linear(180deg, @skyTop 0%, @skyBottom 100%)"/>
@@ -66,7 +68,7 @@
   <style select="@landscape key" inset="4dp 3dp"/>
   <style select="key:pressed" overlay="@keyPressHighlight"/>
   <style select="key.function" fill="@altKey" color="@altKeyText" icon-color="@altKeyText"/>
-  <style select="key.enter" fill="linear(135deg, @accentKey 0%, @skyBottom 100%)" color="@accentKeyText" icon-color="@accentKeyText"/>
+  <style select="key.enter" fill="linear(135deg, @accentKey 0%, @enterEnd 100%)" color="@accentKeyText" icon-color="@accentKeyText"/>
   <style select="key.space" fill="@key"/>
   <style select="key.alt-text" color="@altKeyText" icon-color="@altKeyText"/>
   <style select="key mark, key shortcut" color="@keyHint" icon-color="@keyHint"/>

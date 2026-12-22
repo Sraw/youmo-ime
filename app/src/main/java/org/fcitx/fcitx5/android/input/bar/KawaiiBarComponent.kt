@@ -13,7 +13,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.PopupMenu
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InlineSuggestion
 import android.view.inputmethod.InlineSuggestionsResponse
@@ -85,8 +84,6 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
-import org.fcitx.fcitx5.android.input.learning.UndoChip
-import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
@@ -129,6 +126,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val toolbarExpandButton = prefs.internal.toolbarExpandButton
 
+    private val toolbarEvenSpacing = prefs.internal.toolbarEvenSpacing
+
     private val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
     // 简繁 is one of them, where the input method has it
@@ -138,7 +137,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val onToolbarButtonsUpdateListener = ManagedPreference.OnChangeListener<String> { _, _ -> arrangeButtons() }
 
     @Keep
-    private val onToolbarExpandUpdateListener = ManagedPreference.OnChangeListener<Boolean> { _, _ -> arrangeButtons() }
+    private val onToolbarSwitchUpdateListener = ManagedPreference.OnChangeListener<Boolean> { _, _ ->
+        arrangeButtons()
+        evalIdleUiState()
+    }
 
     // set elsewhere too (the ⋯ panel, the one-handed full-width button): the buttons lit as it is
     @Keep
@@ -153,7 +155,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         showCandidateHandwriting()
     }
 
-    @Keep private val onFilterKindUpdateListener = ManagedPreference.OnChangeListener<Any> { _, _ -> showToneMark() }
+    @Keep private val onFilterKindUpdateListener = ManagedPreference.OnChangeListener<Any> { _, _ -> showTonesSaid() }
 
     private val clipboardSuggestion = prefs.clipboard.clipboardSuggestion
     private val clipboardMaskSensitive by prefs.clipboard.clipboardMaskSensitive
@@ -216,6 +218,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         }
     }
 
+    @VisibleForTesting
+    internal fun sayWork(text: String?, percent: Int) = idleUi.showWork(text, percent)
+
     private fun timeClipboard() {
         clipboardTimeoutJob?.cancel()
         if (idle.wakeAt == KeyGesture.NEVER) return
@@ -267,10 +272,22 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             menuButton.setOnClickListener {
                 // 清掉最近's spans, anchored to a button going away
                 panelActions.dismiss()
-                // ⋯ itself, over a clipboard suggestion too
-                if (idleUi.moreOnly) return@setOnClickListener windowManager.attachWindow(StatusAreaWindow())
+                // ⋯ itself, but the arrow back over a clipboard suggestion
+                if (idleUi.moreOnly && !idleUi.covered) return@setOnClickListener windowManager.attachWindow(StatusAreaWindow())
                 idle.menuTapped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
                 timeClipboard()
+            }
+            // none on the arrow: held it would buzz and show nothing
+            onMenuKeyMore = { more ->
+                menuButton.setOnLongClickListener(
+                    if (more) View.OnLongClickListener { buttonMenu.show(ToolbarButton.More, it, panelActions).let { true } } else null
+                )
+            }
+            onMoreOnlyChanged = { evalIdleUiState() }
+            onAddressRoom = { addressStrip.hasRoom = it }
+            addressStrip.onOffered = {
+                idle.addresses(it)
+                evalIdleUiState()
             }
             onSwipedAcross = {
                 panelActions.dismiss()
@@ -457,7 +474,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             EngineState.filter.collect {
                 candidateUi.auxCodeButton.visibility = if (it.auxOffered) View.VISIBLE else View.GONE
                 candidateUi.auxCodeButton.setOn(it.auxOn)
-                showToneMark()
+                showTonesSaid()
             }
         }
         ClipboardManager.lastEntry?.let {
@@ -469,7 +486,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ClipboardManager.addOnUpdateListener(onClipboardUpdateListener)
         clipboardSuggestion.registerOnChangeListener(onClipboardSuggestionUpdateListener)
         toolbarButtons.registerOnChangeListener(onToolbarButtonsUpdateListener)
-        toolbarExpandButton.registerOnChangeListener(onToolbarExpandUpdateListener)
+        toolbarExpandButton.registerOnChangeListener(onToolbarSwitchUpdateListener)
+        toolbarEvenSpacing.registerOnChangeListener(onToolbarSwitchUpdateListener)
         // 普通 and 单手 slid, not remade
         ThemeManager.prefs.keyboardStylePortrait.registerOnChangeListener(onToggleUpdateListener)
         ThemeManager.prefs.keyboardStyleLandscape.registerOnChangeListener(onToggleUpdateListener)
@@ -491,14 +509,15 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         panelActions.dismiss()
-        idle.fieldStarted(capFlags.has(CapabilityFlag.Password))
+        val again = service.restartedInPlace
+        idle.fieldStarted(capFlags.has(CapabilityFlag.Password), again)
         capabilities = capFlags.toLong()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
             idleUi.inlineSuggestionsBar.clear()
         }
         arrangeButtons()
-        addressStrip.start(info, capFlags)
+        addressStrip.start(info, capFlags, again)
         evalIdleUiState()
     }
 
@@ -526,6 +545,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ToolbarButton.ClearRecent -> { v -> panelActions.clearRecent(v) }
         ToolbarButton.Theme -> { _ -> panelActions.themes() }
         ToolbarButton.InputMethodSettings -> { _ -> panelActions.inputMethodSettings() }
+        ToolbarButton.KeySettings -> { _ -> panelActions.keys() }
         ToolbarButton.Keyboard -> { v -> panelActions.chooseKeyboard(v) }
         // as a long press on 符: what is typed goes in first
         ToolbarButton.QuickPhrase -> { _ ->
@@ -553,11 +573,11 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     // where it is now: on the toolbar the menu of where it goes; pinned, 🌐's list and an arrow's repeat as before
     private fun setLongPress(button: ToolbarButton, made: ToolButton) {
-        val press = RustBarRules.toolbarPress(toolbarButtons.getValue(), button)
-        if (button == ToolbarButton.CursorLeft || button == ToolbarButton.CursorRight) made.repeatEnabled = !press.menu
+        val menu = RustBarRules.longPressIsMenu(toolbarButtons.getValue(), button)
+        if (button == ToolbarButton.CursorLeft || button == ToolbarButton.CursorRight) made.repeatEnabled = !menu
         made.setOnLongClickListener(
             when {
-                press.menu -> View.OnLongClickListener { v -> showButtonMenu(button, press, v).let { true } }
+                menu -> View.OnLongClickListener { v -> buttonMenu.show(button, v, panelActions).let { true } }
                 button == ToolbarButton.Globe -> View.OnLongClickListener {
                     commonKeyActionListener.listener.onKeyAction(KeyAction.ShowInputMethodPickerAction, KeyActionListener.Source.Keyboard)
                     true
@@ -567,53 +587,27 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         )
     }
 
-    private fun showButtonMenu(button: ToolbarButton, press: ToolbarConfig.Press, anchor: View) {
-        val popup = PopupMenu(context, anchor)
-        for (choice in press.choices) {
-            popup.menu.add(choiceLabel(choice)).setOnMenuItemClickListener {
-                choose(button, choice)
-                true
-            }
-        }
-        panelActions.show(popup)
-    }
+    private fun room() = ToolbarConfig.Room(
+        idleUi.root.width, context.dp(buttonWidthDp(context)), menuShown(context), idleUi.reserved, digits = idle.offersNumberRow,
+    )
 
-    private fun choiceLabel(choice: ToolbarConfig.Choice) = when (choice) {
-        ToolbarConfig.Choice.PinLeft -> R.string.toolbar_pin_left
-        ToolbarConfig.Choice.PinRight -> R.string.toolbar_pin_right
-        ToolbarConfig.Choice.Unpin -> R.string.toolbar_unpin
-        ToolbarConfig.Choice.Remove -> R.string.toolbar_remove
-        ToolbarConfig.Choice.Settings -> R.string.toolbar_settings
-    }
+    private fun here() = RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)).run { left + toolbar + pinned + panel }
 
-    // saved and laid out at once, said with its undo, which leaves a bar changed since alone; a pin the bar has no room
-    // for refused
-    private fun choose(button: ToolbarButton, choice: ToolbarConfig.Choice) {
-        if (choice == ToolbarConfig.Choice.Settings) return AppUtil.launchMainToToolbar(context)
-        val before = toolbarButtons.getValue()
-        val after = RustBarRules.toolbarEdited(before, button, choice, idleUi.root.width, context.dp(buttonWidthDp(context)), menuShown())
-            ?: return service.say(R.string.toolbar_too_narrow)
-        toolbarButtons.setValue(after)
-        val said = when (choice) {
-            ToolbarConfig.Choice.PinLeft -> R.string.toolbar_pinned_left
-            ToolbarConfig.Choice.PinRight -> R.string.toolbar_pinned_right
-            ToolbarConfig.Choice.Unpin -> R.string.toolbar_unpinned
-            else -> R.string.toolbar_removed
-        }
-        service.say(context.getString(said), UndoChip.Undo({ if (toolbarButtons.getValue() == after) toolbarButtons.setValue(before) }))
-    }
-
-    // a screen reader has no swipe to open the toolbar by: the menu key stays for it
-    private fun menuShown() = toolbarExpandButton.getValue() ||
-        context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+    /** Where a held button goes: the bar's, and ⋯'s panel's. */
+    val buttonMenu by lazy { ToolbarButtonMenu(context, service, toolbarButtons, ::room, ::here) }
 
     private fun askNumberRow(asked: Boolean) {
         idle.askNumberRow(asked)
         evalIdleUiState(fromUser = true)
     }
 
-    /** ⋯'s panel offers them (StatusAreaWindow). */
-    val overflow: List<ToolbarButton> get() = idleUi.overflow
+    private val overflow: List<ToolbarButton> get() = idleUi.overflow
+
+    /** ⋯'s panel, in order: the toolbar's with no slot first. [entries]: the engine's toggles there are now. */
+    fun panel(entries: List<StatusEntry>): List<ToolbarButton> {
+        val own = RustBarRules.toolbar(toolbarButtons.getValue(), situation(entries)).panel
+        return overflow - own.toSet() + own
+    }
 
     /** 手写 not where it does not write; greyed in ⋯'s panel as on the bar. */
     fun available(button: ToolbarButton) = button != ToolbarButton.Handwriting || handwritingOffered()
@@ -630,7 +624,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     fun press(button: ToolbarButton, anchor: View) = tap(button)(anchor)
 
     // the engine's toggle the button flips, where its status area has it
-    private fun statusEntry(button: ToolbarButton) = statusEntries.firstOrNull { it.name == PanelActions.action(button) }
+    private fun statusEntry(button: ToolbarButton, entries: List<StatusEntry> = statusEntries) =
+        entries.firstOrNull { it.name == PanelActions.action(button) }
 
     /** A key's shortcut (KeyShortcutRunner). */
     fun press(button: ToolbarButton) = tap(button)(view)
@@ -641,24 +636,25 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     /** A key's shortcut (KeyShortcutRunner). */
     fun chooseKeyboard() = panelActions.chooseKeyboard(view)
 
+    private fun situation(entries: List<StatusEntry>) = ToolbarConfig.Situation(
+        // nothing said out loud goes into a password
+        voice = !service.inPasswordField,
+        tradSimp = statusEntry(ToolbarButton.TradSimp, entries) != null,
+        oneHanded = panelActions.oneHandedOffered,
+        keyboards = panelActions.keyboardsOffered,
+        handwriting = handwritingOffered(),
+        wordHint = RustBarRules.wordHintOffered(im(), capabilities),
+        fullWidth = statusEntry(ToolbarButton.FullWidth, entries) != null,
+        punctuation = statusEntry(ToolbarButton.Punctuation, entries) != null,
+        numberRow = idle.offersNumberRow,
+        menuHidden = !menuShown(context),
+    )
+
     /** Not again as the 双拼 scheme changes: that changes which keyboards are offered, never whether any are. */
     private fun arrangeButtons() {
-        val situation = ToolbarConfig.Situation(
-            // nothing said out loud goes into a password
-            voice = !service.inPasswordField,
-            tradSimp = statusEntry(ToolbarButton.TradSimp) != null,
-            oneHanded = panelActions.oneHandedOffered,
-            keyboards = panelActions.keyboardsOffered,
-            handwriting = handwritingOffered(),
-            wordHint = RustBarRules.wordHintOffered(im(), capabilities),
-            fullWidth = statusEntry(ToolbarButton.FullWidth) != null,
-            punctuation = statusEntry(ToolbarButton.Punctuation) != null,
-            numberRow = idle.offersNumberRow,
-            menuHidden = !menuShown(),
-        )
-        val moreOnly = idleUi.moreOnly
-        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation))
-        if (idleUi.moreOnly != moreOnly) evalIdleUiState()
+        val even = toolbarEvenSpacing.getValue() && !menuShown(context)
+        idle.evenly(even)
+        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)), even)
         idleUi.madeButtons.forEach { (button, made) -> setLongPress(button, made) }
         showToggles()
         showCandidateHandwriting()
@@ -671,7 +667,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private fun im() = imName ?: fcitx.runImmediately { inputMethodEntryCached }.uniqueName
 
-    private fun showToneMark() = candidateUi.toneMark.setVisibility(if (toneMarkShown(prefs, im())) View.VISIBLE else View.GONE)
+    private fun showTonesSaid() = candidateUi.tonesSaid.setVisibility(if (tonesDrawn(prefs, im())) View.VISIBLE else View.GONE)
 
     // turned off, the character being written ends and what it read stays typed
     private fun flipHandwriting() = handwritingOpen.setValue(!handwritingOpen.getValue())
@@ -713,7 +709,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     override fun onImeUpdate(ime: InputMethodEntry) {
         imName = ime.uniqueName
         arrangeButtons()
-        showToneMark()
+        showTonesSaid()
     }
 
     override fun onStatusAreaUpdate(entries: List<StatusEntry>) {
@@ -721,8 +717,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         arrangeButtons()
     }
 
-    fun offerCalculation(worked: Calculation.Worked, at: Int) {
-        idle.offer(worked, at)
+    /** null: the field has no sum any more. */
+    fun offerCalculation(worked: Calculation.Worked?, at: Int, reported: Boolean) {
+        if (worked == null) return dropCalculation()
+        idle.offer(worked, at, reported)
         idleUi.calculationUi.show(worked)
         evalIdleUiState()
     }
@@ -847,6 +845,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
         fun buttonWidthDp(context: Context = appContext): Int = maxOf(heightDp(context), MIN_TOUCH_DP)
 
+        /** A screen reader has no swipe to open the toolbar by: the menu key stays for it. */
+        fun menuShown(context: Context): Boolean = AppPrefs.getInstance().internal.toolbarExpandButton.getValue() ||
+            context.getSystemService(AccessibilityManager::class.java)?.isTouchExplorationEnabled == true
+
         /**
          * The keyboard's own row, as 搜狗's, so it covers nothing of the app; there whether or not a code is
          * typed, so the keyboard keeps its height. Tall where [im] shows the syllable strip, thin elsewhere.
@@ -883,7 +885,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
 }
 
-// strokes, as ever, show nothing: only tones, which a drawn line would otherwise be taken for a stroke
-private fun toneMarkShown(prefs: AppPrefs, im: String) =
+// strokes, as ever, are not said: only tones, which a drawn line would otherwise be taken for a stroke
+private fun tonesDrawn(prefs: AppPrefs, im: String) =
     EngineState.filter.value.typing && prefs.keyboard.keyDrawing.getValue() == KeyDrawing.StrokeFilter &&
         prefs.internal.expandedFilterKind.getValue() == AppPrefs.FILTER_TONE && InputMethodCatalog.filtersByStrokes(im)

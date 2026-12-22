@@ -1,11 +1,27 @@
 //! The 大小与样式 page's levels: which level the stored numbers are, as the keyboard reads them (board's `nearest`,
 //! Android's `LevelPick`), so the page and the keyboard never disagree.
-use youmo_board::keyboard_sizes::{LEVELS, nearest};
+use youmo_board::keyboard_sizes::{BOTTOM_STEPS, BottomChoice, LEVELS, Setting, bottom_choice, nearest};
 
 /// 键盘高度's levels, 紧凑 to 很高, each its portrait % and landscape level.
 #[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
 pub fn height_levels() -> Vec<Vec<i32>> {
     LEVELS.iter().map(|l| l.to_vec()).collect()
+}
+
+/// 底部边距's 无, 少, 多, each upright then turned.
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn bottom_steps() -> Vec<Vec<i32>> {
+    BOTTOM_STEPS.iter().map(|l| l.to_vec()).collect()
+}
+
+/// What 底部边距 not following the theme is: -1 贴底, -2 自己调, else which of [bottom_steps].
+#[cfg_attr(target_env = "ohos", napi_derive_ohos::napi(catch_unwind))]
+pub fn bottom_level(portrait: i32, landscape: i32, flush: bool) -> i32 {
+    match bottom_choice(&Setting { follow: false, portrait, landscape }, flush, [None; 2]) {
+        BottomChoice::Theme | BottomChoice::Flush => -1,
+        BottomChoice::Own => -2,
+        BottomChoice::Step(i) => i as i32,
+    }
 }
 
 /// The one of [levels] nearest [held] (a tie goes to the earlier); -1 where they are not all as long as [held] (two to
@@ -31,6 +47,14 @@ fn pick<const N: usize>(held: &[i32], levels: &[Vec<i32>]) -> Option<usize> {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    // @Uat("ST-402")
+    #[test]
+    fn a_distance_from_the_edge_is_no_step() {
+        assert_eq!((bottom_level(0, 0, true), bottom_level(56, 48, true)), (-1, -2));
+        let steps = bottom_steps();
+        assert_eq!(steps.iter().map(|s| bottom_level(s[0], s[1], false)).collect::<Vec<_>>(), [0, 1, 2]);
+    }
 
     #[test]
     fn a_stored_height_reads_as_its_nearest_level_and_what_does_not_fit_as_none() {

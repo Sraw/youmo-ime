@@ -35,6 +35,11 @@ pub struct EditorTraits {
     pub is_short_message: bool,
     /// A text field not asking for an address's, a mail's or a password's letters.
     pub is_plain_text: bool,
+    /// `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, read only to tell QQ's chat box from its other boxes.
+    pub no_suggestions: bool,
+    /// `EditorInfo.contentMimeTypes` names some (pictures), read only to tell WeChat's and Telegram's chat boxes from
+    /// their other boxes.
+    pub takes_content: bool,
 }
 
 /// Not whether a number is signed or decimal, nor a PIN: what a field declares is often not what it takes.
@@ -104,8 +109,8 @@ pub fn newline_commits(traits: &EditorTraits) -> bool {
 /// How Return sends under 回车键直接发送 where [on_return] would type a new line.
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
 pub enum ReturnSend {
-    /// The field's own send, declared but kept off Return (`actionSend|flagNoEnterAction`, Android's SMS apps): sure
-    /// to send, so the key shows Send.
+    /// The field's own send, declared but kept off Return (`actionSend|flagNoEnterAction`, Android's SMS apps), or
+    /// a known chat box's, which takes it undeclared ([marked_as_chat]): sure to send, so the key shows Send.
     Action(i32),
     /// Return as a hardware keyboard's: an app that sends on that key sends, any other types a new line, so the key
     /// keeps its Return.
@@ -114,14 +119,23 @@ pub enum ReturnSend {
 
 /// Android's `IME_ACTION_SEND`.
 pub const ACTION_SEND: i32 = 4;
+/// Android's `IME_ACTION_DONE`.
+const ACTION_DONE: i32 = 6;
 
-/// Apps whose chat box declares nothing (Return a new line), told the hardware keyboard's Return. Not Telegram: its
-/// boxes take no such key without its own 回车发送, which declares Send.
-const SEND_BY_KEY: &[&str] = &["com.tencent.mm", "com.tencent.mobileqq", "com.tencent.tim", "com.tencent.minihd.qq"];
+/// Whether a box of [package] marks itself as the chat, for the apps whose chat box takes Send's action undeclared while
+/// a hardware Return only types a line there; `None` for any other app. As QQ 9.3.75, WeChat 8.0.80 and Telegram 13.4.6
+/// declare their boxes: in the others (a Moments post, a bio) Send might publish, or do nothing and lose the new line.
+fn marked_as_chat(traits: &EditorTraits, package: &str) -> Option<bool> {
+    match package {
+        "com.tencent.mobileqq" => Some(traits.no_suggestions),
+        "com.tencent.mm" | "org.telegram.messenger" => Some(traits.takes_content),
+        _ => None,
+    }
+}
 
 /// 回车键直接发送: how Return sends in a box of several lines of plain text whose Return types a new line, of the app
-/// [package]; `None` keeps [on_return]'s. A send the field declares, else a hardware Return in a known chat app's box or
-/// a short message's; never a terminal's. The keyboard's 换行 ([newline_commits]) still breaks the line there.
+/// [package]; `None` keeps [on_return]'s. A send the field declares or a known chat box takes, else a hardware Return in
+/// a short message's box; never a terminal's. The keyboard's 换行 ([newline_commits]) still breaks the line there.
 pub fn return_sends(traits: &EditorTraits, package: &str) -> Option<ReturnSend> {
     // plain text is no number, password, mail or address; a terminal's is checked as well, never to send there
     let lines = traits.is_multi_line && traits.is_plain_text;
@@ -129,11 +143,12 @@ pub fn return_sends(traits: &EditorTraits, package: &str) -> Option<ReturnSend> 
         return None;
     }
     if traits.sends {
-        Some(ReturnSend::Action(traits.custom_action_id.unwrap_or(ACTION_SEND)))
-    } else if SEND_BY_KEY.contains(&package) || traits.is_short_message {
-        Some(ReturnSend::Key)
-    } else {
-        None
+        return Some(ReturnSend::Action(traits.custom_action_id.unwrap_or(ACTION_SEND)));
+    }
+    match marked_as_chat(traits, package) {
+        Some(marked) => (marked && traits.no_enter_action && traits.ime_action == Some(ACTION_DONE))
+            .then_some(ReturnSend::Action(ACTION_SEND)),
+        None => traits.is_short_message.then_some(ReturnSend::Key),
     }
 }
 
@@ -234,15 +249,15 @@ mod tests {
         assert_eq!(return_sends(&sms, "com.google.android.apps.messaging"), Some(ReturnSend::Action(4)));
         let labelled = EditorTraits { sends: true, custom_action_id: Some(4), no_enter_action: true, ..lines.clone() };
         assert_eq!(return_sends(&labelled, "any"), Some(ReturnSend::Action(4)));
-        assert_eq!(return_sends(&lines, "com.tencent.mm"), Some(ReturnSend::Key));
-        assert_eq!(return_sends(&lines, "com.tencent.mobileqq"), Some(ReturnSend::Key));
         assert_eq!(
             return_sends(&EditorTraits { is_short_message: true, ..lines.clone() }, "any"),
             Some(ReturnSend::Key)
         );
-        // a note's lines in an app not known, Telegram's too: Return stays a new line
+        // a note's lines in an app not known: Return stays a new line
         assert_eq!(return_sends(&lines, "com.example.notes"), None);
-        assert_eq!(return_sends(&lines, "org.telegram.messenger"), None);
+        // never tried on a phone
+        assert_eq!(return_sends(&lines, "com.tencent.tim"), None);
+        assert_eq!(return_sends(&lines, "com.tencent.minihd.qq"), None);
         // Return already sends (QQ with its own 回车发送), searches, or is no box of text lines
         let qq = EditorTraits { sends: true, ime_action: Some(4), is_plain_text: true, ..Default::default() };
         let rows = [
@@ -254,7 +269,93 @@ mod tests {
             ("search", EditorTraits { is_search: true, no_enter_action: true, ime_action: Some(3), ..lines.clone() }),
         ];
         for (name, traits) in rows {
-            assert_eq!(return_sends(&traits, "com.tencent.mm"), None, "{name}");
+            let short = EditorTraits { is_short_message: true, ..traits };
+            assert_eq!(return_sends(&short, "any"), None, "{name}");
         }
+    }
+
+    // the boxes' traits as QQ 9.3.75 declared them on a phone (inputType, imeOptions)
+    // @Uat("KB-470")
+    #[test]
+    fn return_sends_by_action_in_qqs_chat_box_alone() {
+        let qq = "com.tencent.mobileqq";
+        // 0xa0001, 0x44000006
+        let chat = EditorTraits {
+            is_multi_line: true,
+            shows_lines: true,
+            is_plain_text: true,
+            no_suggestions: true,
+            no_enter_action: true,
+            ime_action: Some(6),
+            ..Default::default()
+        };
+        assert_eq!(return_sends(&chat, qq), Some(ReturnSend::Action(4)));
+        // 0x20001, 0x48000006
+        assert_eq!(return_sends(&EditorTraits { no_suggestions: false, ..chat.clone() }, qq), None, "a Qzone post");
+        // 0x2c0a1, 0x12000001
+        let note = EditorTraits { no_suggestions: false, no_enter_action: false, ime_action: None, ..chat.clone() };
+        assert_eq!(return_sends(&note, qq), None, "a favourites note");
+        assert_eq!(return_sends(&EditorTraits { ime_action: None, ..chat.clone() }, qq), None, "not as measured");
+        // 0x80001, 0x4000004: QQ's own 回车发送 on, sent by the field's own Return, once
+        let own = EditorTraits {
+            is_plain_text: true,
+            no_suggestions: true,
+            sends: true,
+            ime_action: Some(4),
+            ..Default::default()
+        };
+        assert_eq!(return_sends(&own, qq), None);
+        assert_eq!(on_return(&own), ReturnAction::PerformEditorAction(4));
+        assert_eq!(return_sends(&chat, "com.example.notes"), None, "another app's box");
+        // long press still breaks the line
+        assert!(newline_commits(&chat));
+    }
+
+    // the boxes' traits as WeChat 8.0.80 and Telegram 13.4.6 declared them on a phone (inputType, imeOptions, the number
+    // of contentMimeTypes)
+    // @Uat("KB-470")
+    #[test]
+    fn return_sends_by_action_in_wechats_and_telegrams_boxes_that_take_content() {
+        let (wechat, telegram) = ("com.tencent.mm", "org.telegram.messenger");
+        let chat = EditorTraits {
+            is_multi_line: true,
+            shows_lines: true,
+            is_plain_text: true,
+            no_enter_action: true,
+            ime_action: Some(6),
+            takes_content: true,
+            ..Default::default()
+        };
+        let no_content = EditorTraits { takes_content: false, ..chat.clone() };
+        let note = EditorTraits { no_enter_action: false, ime_action: None, ..no_content.clone() };
+        let send = Some(ReturnSend::Action(4));
+        let rows = [
+            ("WeChat's chat: 0x224001, 0x40000006, 3", wechat, &chat, send),
+            ("a Moments post: 0x224001, 0x40000006, 0", wechat, &no_content, None),
+            ("a Moments comment: 0x224001, 0x40000006, 0", wechat, &no_content, None),
+            ("a favourites note: 0x2c001, 0x2000001", wechat, &note, None),
+            ("Telegram's chat: 0x224001, 0x50000006, 5", telegram, &chat, send),
+            ("a caption while picking a picture: 0x224001, 0x50000006, 0", telegram, &no_content, None),
+            ("a box after the picture was opened: 0x224001, 0x54000006, 5", telegram, &chat, send),
+            ("a bio: 0x2ac001, 0x44000006, 0", telegram, &no_content, None),
+            ("a new channel's description: 0x22c001, 0x44000006, 0", telegram, &no_content, None),
+            ("the same box in an app not known", "com.example.notes", &chat, None),
+            ("another Telegram, never tried", "org.telegram.messenger.web", &chat, None),
+        ];
+        for (name, package, traits, sends) in rows {
+            assert_eq!(return_sends(traits, package), sends, "{name}");
+            assert_eq!(on_return(traits), ReturnAction::SendEnter, "{name}");
+            // long press breaks the line in all of them
+            assert!(newline_commits(traits), "{name}");
+        }
+        for package in [wechat, telegram] {
+            let no_done = EditorTraits { ime_action: None, ..chat.clone() };
+            assert_eq!(return_sends(&no_done, package), None, "{package}: not as measured");
+            // a hardware Return only types a line there
+            let short = EditorTraits { is_short_message: true, ..no_content.clone() };
+            assert_eq!(return_sends(&short, package), None, "{package}: a short message's box");
+        }
+        // content is no mark of QQ's chat box
+        assert_eq!(return_sends(&chat, "com.tencent.mobileqq"), None);
     }
 }

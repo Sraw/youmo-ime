@@ -519,8 +519,8 @@ class KeyboardUatTest {
                     assertEquals("", h.field.text.toString())
                     h.close()
                 },
-                "a known chat declaring nothing: Return as a keyboard's, the key still Return" to {
-                    val h = harness().start(lines, packageName = "com.tencent.mm")
+                "a short message's box declaring nothing: Return as a keyboard's, the key still Return" to {
+                    val h = harness().start(lines or InputType.TYPE_TEXT_VARIATION_SHORT_MESSAGE)
                     val keys = mutableListOf<KeyEvent>()
                     h.field.setOnKeyListener { _, code, event ->
                         val keyboard = code == KeyEvent.KEYCODE_ENTER && event.flags and KeyEvent.FLAG_SOFT_KEYBOARD == 0

@@ -5,12 +5,10 @@ import { deviceInfo } from '@kit.BasicServicesKit';
 import { display, window } from '@kit.ArkUI';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { BarText, codeStripDp, KeyboardRoom, SceneBarLook, SizeSettings, keyboardRoom } from 'libyoumo_ohos.so';
-import { SizeStyle } from '../common/SizeStyle';
+import { SizeStyle, SYSTEM_ROW } from '../common/SizeStyle';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-// where the system does not say, as tall as measured
-const SYSTEM_ROW = 45;
 
 @ObservedV2
 export class PanelRoom {
@@ -61,8 +59,14 @@ export class PanelRoom {
   held: boolean = false;
   // the floating keyboard sized again, as the bar's or the keys' heights may have changed
   refloat: () => void = () => {};
+  // the system's row under the docked keyboard, vp, as the system says it, upright or turned
+  rowTold: (turned: boolean, vp: number) => void = () => {};
+
+  // no system to ask, or it did not answer: SYSTEM_ROW
+  private guessed: boolean = false;
 
   private async systemRow(panel: inputMethodEngine.Panel, screen: display.Display): Promise<inputMethodEngine.SystemPanelInsets> {
+    this.guessed = false;
     if (deviceInfo.sdkApiVersion >= 21) {
       try {
         return await panel.getSystemPanelCurrentInsets(screen.id);
@@ -70,6 +74,7 @@ export class PanelRoom {
         hilog.warn(DOMAIN, TAG, 'system row: %{public}s', JSON.stringify(e));
       }
     }
+    this.guessed = true;
     return { left: 0, right: 0, bottom: Math.round(SYSTEM_ROW * screen.densityPixels) };
   }
 
@@ -112,6 +117,9 @@ export class PanelRoom {
     }
     // a floating panel is told none
     this.system = below;
+    if (!this.guessed) {
+      this.rowTold(screen.width > screen.height, Math.round(below / this.density));
+    }
     const fitted = JSON.stringify([screen.width, screen.height, below, upright, turned, this.handle]);
     if (fitted === this.fitted) {
       return;
@@ -209,7 +217,7 @@ export class PanelRoom {
     this.codeRow = s.codeRow;
     const sizes: SizeSettings = {
       heightFollow: s.heightFollow, height: s.height, sideFollow: s.sideFollow, side: s.side,
-      bottomFollow: s.bottomFollow, bottom: s.bottom.slice(0, 2), bottomFlush: s.bottom[2] === 1, text: this.text,
+      bottomFollow: s.bottomFollow, bottom: s.bottom.slice(0, 2), bottomFlush: s.bottom[2] === 1, bottomOver: s.bottomOver, text: this.text,
       codeDp: this.codeDp()
     };
     if (JSON.stringify(sizes) !== JSON.stringify(this.sizes)) {

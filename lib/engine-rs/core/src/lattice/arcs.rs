@@ -131,6 +131,26 @@ impl Lattice {
         }
     }
 
+    /// Leaves out the arcs from [first] on that [keep] refuses.
+    pub fn retain(&mut self, first: usize, keep: impl Fn(&Self, usize) -> bool) {
+        let mut n = first;
+        for a in first..self.size() {
+            if keep(self, a) {
+                self.to[n] = self.to[a];
+                self.word[n] = self.word[a];
+                self.scored[n] = self.scored[a];
+                self.cost[n] = self.cost[a];
+                self.flags[n] = self.flags[a];
+                n += 1;
+            }
+        }
+        self.to.truncate(n);
+        self.word.truncate(n);
+        self.scored.truncate(n);
+        self.cost.truncate(n);
+        self.flags.truncate(n);
+    }
+
     #[inline]
     pub fn add(&mut self, to: usize, word: i32, cost: f32, scored: i32, short: bool, start_only: bool) {
         self.to.push(to as u32);

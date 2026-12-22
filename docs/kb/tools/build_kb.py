@@ -139,6 +139,7 @@ def user_title(t):
 SCHEMA_KEYS = {"learning_use_habits": "learning.use_habits", "learning_auto_backup": "learning.auto_backup",
                "learning_voice_ask": "learning.voice_ask_remember", "address_remember_row": "address_remember",
                "InputMethodList/quick_switch": "quick_switch_input_methods", "toolbar/expand": "toolbar_expand_button",
+               "toolbar/even": "toolbar_even_spacing",
                "voicewriting/units": "voice_unit_symbols",
                **{f"two_finger_{row}_row": "two_finger_gestures" for row in ("on", "up", "down", "left", "right")}}
 STRINGS = os.path.join(ROOT, "app", "src", "main", "res", "values-zh-rCN", "strings.xml")
@@ -153,7 +154,7 @@ def schema_row(schema, key, im):
 
 
 def two_finger_defaults(stored):
-    """手势's five rows {key: default in the app's words} from the one setting they share: `on;up=none;down=toolbar;…`."""
+    """手势's five rows {key: default in the app's words} from the one setting they share: `on;up=none;down=panel;…`."""
     strings = dict(re.findall(r'<string name="(\w+)">([^<]*)</string>', open(STRINGS, encoding="utf-8").read()))
     on, *ways = stored.split(";")
     out = {"two_finger_on_row": "开" if on == "on" else "关"}

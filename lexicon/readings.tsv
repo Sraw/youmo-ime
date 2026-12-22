@@ -97,8 +97,6 @@
 叶落归根	ye'luo'gui'gen	2026-10-05	was ye'luo'hui'gen
 叶韵	xie'yun	2026-10-05	was ye'yun
 吉布提	ji'bu'ti	2026-10-05	was bu'ji'ti
-吐蕃	tu'fan	2026-10-05	added beside tu'fan
-吐蕃	tu'bo	2026-10-05	added beside tu'fan
 吸着	xi'zhe	2026-10-05	added beside xi'zhe
 吸着	xi'zhuo	2026-10-05	added beside xi'zhe
 呱呱	gua'gua	2026-10-05	added beside gua'gua
@@ -220,7 +218,6 @@
 氯气	lv'qi	2026-10-05	was lu'qi
 没药	mo'yao	2026-10-05	was mei'yao
 泊车	bo'che	2026-10-05	was po'che
-涩谷	se'gu	2026-10-05	was she'gu
 添砖加瓦	tian'zhuan'jia'wa	2026-10-05	was tian'zhuan'jie'wa
 滤液	lv'ye	2026-10-05	was lu'ye
 滤纸	lv'zhi	2026-10-05	was lu'zhi
@@ -362,3 +359,892 @@
 鼻塞	bi'se	2026-10-05	added beside bi'sai
 鼻衄	bi'nv	2026-10-05	was bi'nu
 龟缩	gui'suo	2026-10-05	was jun'suo
+中大夫	zhong'da'fu	2026-12-21	was zhong'dai'fu
+下大夫	xia'da'fu	2026-12-21	was xia'dai'fu
+大王爷	da'wang'ye	2026-12-21	was dai'wang'ye
+沙加缅度	sha'jia'mian'du	2026-12-21	was sha'jia'mian'duo
+邪术	xie'shu	2026-12-21	was xie'zhu
+伯牙	bo'ya	2026-12-21	was bai'ya
+伯夷	bo'yi	2026-12-21	was bai'yi
+二伯	er'bo	2026-12-21	was er'bai
+藏地	zang'di	2026-12-21	was cang'di
+汉藏	han'zang	2026-12-21	was han'cang
+后藏	hou'zang	2026-12-21	was hou'cang
+前藏	qian'zang	2026-12-21	was qian'cang
+驻藏	zhu'zang	2026-12-21	was zhu'cang
+卫藏	wei'zang	2026-12-21	was wei'cang
+蒙藏院	meng'zang'yuan	2026-12-21	was meng'cang'yuan
+康藏路	kang'zang'lu	2026-12-21	was kang'cang'lu
+藏羚	zang'ling	2026-12-21	was cang'ling
+藏狐	zang'hu	2026-12-21	was cang'hu
+藏花素	zang'hua'su	2026-12-21	was cang'hua'su
+藏经	zang'jing	2026-12-21	was cang'jing
+经藏	jing'zang	2026-12-21	was jing'cang
+论藏	lun'zang	2026-12-21	was lun'cang
+华藏	hua'zang	2026-12-21	was hua'cang
+华藏寺	hua'zang'si	2026-12-21	was hua'cang'si
+三藏法师	san'zang'fa'shi	2026-12-21	was san'cang'fa'shi
+龙藏寺	long'zang'si	2026-12-21	was long'cang'si
+吉藏	ji'zang	2026-12-21	was ji'cang
+五藏	wu'zang	2026-12-21	was wu'cang,wu'zang
+旺藏乡	wang'zang'xiang	2026-12-21	was wang'cang'xiang
+巴藏乡	ba'zang'xiang	2026-12-21	was ba'cang'xiang
+龙藏乡	long'zang'xiang	2026-12-21	was long'cang'xiang
+中藏	zhong'zang	2026-12-21	was zhong'cang
+入朝	ru'chao	2026-12-21	was ru'zhao
+国朝	guo'chao	2026-12-21	was guo'zhao
+外朝	wai'chao	2026-12-21	was wai'zhao
+辍朝	chuo'chao	2026-12-21	was chuo'zhao
+西山朝	xi'shan'chao	2026-12-21	was xi'shan'zhao
+日朝	ri'chao	2026-12-21	was ri'zhao
+朝阳市	chao'yang'shi	2026-12-21	was zhao'yang'shi
+阿卜杜勒	a'bu'du'le	2026-12-21	was a'bu'du'lei
+俄勒冈	e'le'gang	2026-12-21	was e'lei'gang
+奥勒冈州	ao'le'gang'zhou	2026-12-21	was ao'lei'gang'zhou
+第勒尼安海	di'le'ni'an'hai	2026-12-21	was di'lei'ni'an'hai
+埃佛勒斯峰	ai'fo'le'si'feng	2026-12-21	was ai'fo'lei'si'feng
+还以颜色	huan'yi'yan'se	2026-12-21	was hai'yi'yan'se
+寄还	ji'huan	2026-12-21	was ji'hai
+召还	zhao'huan	2026-12-21	was zhao'hai
+补还	bu'huan	2026-12-21	was bu'hai
+收还	shou'huan	2026-12-21	was shou'hai
+还付	huan'fu	2026-12-21	was hai'fu
+还政于民	huan'zheng'yu'min	2026-12-21	was hai'zheng'yu'min
+掷还	zhi'huan	2026-12-21	was zhi'hai
+缴还	jiao'huan	2026-12-21	was jiao'hai
+还券	huan'quan	2026-12-21	was hai'quan
+还于	huan'yu	2026-12-21	was hai'yu
+还完	huan'wan	2026-12-21	was hai'wan
+许还幻	xu'huan'huan	2026-12-21	was xu'hai'huan
+还有	hai'you	2026-12-21	was hai'you,huan'you
+露脊鲸	lu'ji'jing	2026-12-21	was lou'ji'jing
+差会	chai'hui	2026-12-21	was cha'hui
+差任	chai'ren	2026-12-21	was cha'ren
+交差点	jiao'cha'dian	2026-12-21	was jiao'chai'dian
+卡尔扎伊	ka'er'zha'yi	2026-12-21	was ka'er'za'yi
+扎格罗斯	zha'ge'luo'si	2026-12-21	was za'ge'luo'si
+莫扎里拉	mo'zha'li'la	2026-12-21	was mo'za'li'la
+塔扎	ta'zha	2026-12-21	was ta'za
+蛇年	she'nian	2026-12-21	was yi'nian
+浮薄	fu'bo	2026-12-21	was fu'bao
+无著	wu'zhuo	2026-12-21	was wu'zhu
+辟命	bi'ming	2026-12-21	was pi'ming
+辟恶	bi'e	2026-12-21	was pi'e
+辟兵	bi'bing	2026-12-21	was pi'bing
+稽颡	qi'sang	2026-12-21	was ji'sang
+掺有	chan'you	2026-12-21	was can'you
+拗体	ao'ti	2026-12-21	was niu'ti
+转辗	zhuan'zhan	2026-12-21	was zhuan'nian
+还不起	huan'bu'qi	2026-12-21	was hai'bu'qi,huan'bu'qi
+玻色子	bo'se'zi	2026-12-21	was bo'shai'zi
+单大伟	shan'da'wei	2026-12-21	was dan'da'wei
+单霞丽	shan'xia'li	2026-12-21	was dan'xia'li
+单士兵	shan'shi'bing	2026-12-21	was dan'shi'bing
+所得率	suo'de'lv	2026-12-21	was suo'de'shuai
+率同	shuai'tong	2026-12-21	was lv'tong
+绿荫	lv'yin	2026-12-21	was lu'yin
+绿藻	lv'zao	2026-12-21	was lu'zao
+绿肥	lv'fei	2026-12-21	was lu'fei
+省的	sheng'de	2026-12-21	was xing'de
+台省	tai'sheng	2026-12-21	was tai'xing
+省身	xing'shen	2026-12-21	was sheng'shen
+省母	xing'mu	2026-12-21	was sheng'mu
+帽圈	mao'quan	2026-12-21	was mao'juan
+栏圈	lan'juan	2026-12-21	was lan'quan
+鹿圈村	lu'juan'cun	2026-12-21	was lu'quan'cun
+鹿圈乡	lu'juan'xiang	2026-12-21	was lu'quan'xiang
+梅花落	mei'hua'luo	2026-12-21	was mei'hua'lao
+上落	shang'luo	2026-12-21	was shang'la
+盛满	cheng'man	2026-12-21	was sheng'man
+盛好	cheng'hao	2026-12-21	was sheng'hao
+盛有	cheng'you	2026-12-21	was sheng'you
+盛到	cheng'dao	2026-12-21	was sheng'dao
+盛起	cheng'qi	2026-12-21	was sheng'qi
+盛载	cheng'zai	2026-12-21	was sheng'zai
+罗盛教	luo'sheng'jiao	2026-12-21	was luo'cheng'jiao
+柏林赫塔	bo'lin'he'ta	2026-12-21	was bai'lin'he'ta
+曾外祖母	zeng'wai'zu'mu	2026-12-21	was ceng'wai'zu'mu
+外曾	wai'zeng	2026-12-21	was wai'ceng
+曾母	zeng'mu	2026-12-21	was ceng'mu
+曾文溪	zeng'wen'xi	2026-12-21	was ceng'wen'xi
+曾文	zeng'wen	2026-12-21	was ceng'wen
+曾博	zeng'bo	2026-12-21	was ceng'bo
+曾艳芬	zeng'yan'fen	2026-12-21	was ceng'yan'fen
+曾点	zeng'dian	2026-12-21	was ceng'dian
+曾皙	zeng'xi	2026-12-21	was ceng'xi
+曾纪泽	zeng'ji'ze	2026-12-21	was ceng'ji'ze
+曾俊华	zeng'jun'hua	2026-12-21	was ceng'jun'hua
+曾朴	zeng'pu	2026-12-21	was ceng'pu
+陈师曾	chen'shi'zeng	2026-12-21	was chen'shi'ceng
+曾文正公	zeng'wen'zheng'gong	2026-12-21	was ceng'wen'zheng'gong
+曾文正	zeng'wen'zheng	2026-12-21	was ceng'wen'zheng
+唐师曾	tang'shi'zeng	2026-12-21	was tang'shi'ceng
+魏学曾	wei'xue'zeng	2026-12-21	was wei'xue'ceng
+马师曾	ma'shi'zeng	2026-12-21	was ma'shi'ceng
+李石曾	li'shi'zeng	2026-12-21	was li'shi'ceng
+夏曾佑	xia'zeng'you	2026-12-21	was xia'ceng'you
+卢见曾	lu'jian'zeng	2026-12-21	was lu'jian'ceng
+曾志朗	zeng'zhi'lang	2026-12-21	was ceng'zhi'lang
+曾钰成	zeng'yu'cheng	2026-12-21	was ceng'yu'cheng
+张学曾	zhang'xue'zeng	2026-12-21	was zhang'xue'ceng
+嵇曾筠	ji'zeng'yun	2026-12-21	was ji'ceng'yun
+蒋希曾	jiang'xi'zeng	2026-12-21	was jiang'xi'ceng
+陈希曾	chen'xi'zeng	2026-12-21	was chen'xi'ceng
+郑若曾	zheng'ruo'zeng	2026-12-21	was zheng'ruo'ceng
+王又曾	wang'you'zeng	2026-12-21	was wang'you'ceng
+寻死	xun'si	2026-12-21	was xin'si
+坐贾	zuo'gu	2026-12-21	was zuo'jia
+贾谊	jia'yi	2026-12-21	was gu'yi
+句吴	gou'wu	2026-12-21	was ju'wu
+龟山	gui'shan	2026-12-21	was jun'shan
+容臭	rong'xiu	2026-12-21	was rong'chou
+北埔乡	bei'pu'xiang	2026-12-21	was bei'bu'xiang
+外埔乡	wai'pu'xiang	2026-12-21	was wai'bu'xiang
+邪马	ye'ma	2026-12-21	was xie'ma
+拓尔思	tuo'er'si	2026-12-21	was ta'er'si
+英飞拓	ying'fei'tuo	2026-12-21	was ying'fei'ta
+力拓案	li'tuo'an	2026-12-21	was li'ta'an
+繁钦	po'qin	2026-12-21	was fan'qin
+母子俩	mu'zi'lia	2026-12-21	was mu'zi'liang
+蔚山路	wei'shan'lu	2026-12-21	was yu'shan'lu
+哦哦	o'o	2026-12-21	was e'e,o'o
+玉不琢不成器	yu'bu'zhuo'bu'cheng'qi	2026-12-21	was yu'bu'zuo'bu'cheng'qi
+何琢言	he'zhuo'yan	2026-12-21	was he'zuo'yan
+王尔琢	wang'er'zhuo	2026-12-21	was wang'er'zuo
+溱水	zhen'shui	2026-12-21	was qin'shui
+绰尔河	chuo'er'he	2026-12-21	was chao'er'he
+裨海	pi'hai	2026-12-21	was bi'hai
+婼羌	ruo'qiang	2026-12-21	was chuo'qiang
+娇娜	jiao'na	2026-12-21	was jiao'nuo
+重游	chong'you	2026-12-21	was zhong'you
+重门	chong'men	2026-12-21	was zhong'men
+重起	chong'qi	2026-12-21	was zhong'qi
+重入锁	chong'ru'suo	2026-12-21	was zhong'ru'suo
+重言式	chong'yan'shi	2026-12-21	was zhong'yan'shi
+七重门	qi'chong'men	2026-12-21	was qi'zhong'men
+重正化	chong'zheng'hua	2026-12-21	was zhong'zheng'hua
+重熙	chong'xi	2026-12-21	was zhong'xi
+李重茂	li'chong'mao	2026-12-21	was li'zhong'mao
+石重贵	shi'chong'gui	2026-12-21	was shi'zhong'gui
+朱重八	zhu'chong'ba	2026-12-21	was zhu'zhong'ba
+重兴寺	chong'xing'si	2026-12-21	was zhong'xing'si
+重渡沟	chong'du'gou	2026-12-21	was zhong'du'gou
+重氮化	chong'dan'hua	2026-12-21	was zhong'dan'hua
+重黎	chong'li	2026-12-21	was zhong'li
+重涂	chong'tu	2026-12-21	was zhong'tu
+重三	chong'san	2026-12-21	was zhong'san
+重安	chong'an	2026-12-21	was chong'an,zhong'an
+安重根	an'zhong'gen	2026-12-21	was an'chong'gen
+够得着	gou'de'zhao	2026-12-21	was gou'de'zhe
+一着不慎	yi'zhao'bu'shen	2026-12-21	was yi'zhe'bu'shen
+一着不慎满盘皆输	yi'zhao'bu'shen'man'pan'jie'shu	2026-12-21	was yi'zhe'bu'shen'man'pan'jie'shu
+上不着天	shang'bu'zhao'tian	2026-12-21	was shang'bu'zhe'tian
+着紧	zhao'jin	2026-12-21	was zhe'jin
+着生	zhuo'sheng	2026-12-21	was zhe'sheng
+着舰	zhuo'jian	2026-12-21	was zhe'jian
+都有	dou'you	2026-12-21	was dou'you,du'you
+都是	dou'shi	2026-12-21	was dou'shi,du'shi
+都要	dou'yao	2026-12-21	was dou'yao,du'yao
+神都	shen'du	2026-12-21	was shen'dou
+星都	xing'du	2026-12-21	was xing'dou
+燕都	yan'du	2026-12-21	was yan'dou
+茶都	cha'du	2026-12-21	was cha'dou
+清都	qing'du	2026-12-21	was qing'dou
+北都	bei'du	2026-12-21	was bei'dou
+美都	mei'du	2026-12-21	was mei'dou
+许都	xu'du	2026-12-21	was xu'dou
+郢都	ying'du	2026-12-21	was ying'dou
+兴都	xing'du	2026-12-21	was xing'dou
+九都	jiu'du	2026-12-21	was jiu'dou
+通都	tong'du	2026-12-21	was tong'dou
+鸿都	hong'du	2026-12-21	was hong'dou
+英都	ying'du	2026-12-21	was ying'dou
+德都	de'du	2026-12-21	was de'dou
+益都	yi'du	2026-12-21	was yi'dou
+宋都	song'du	2026-12-21	was song'dou
+下都	xia'du	2026-12-21	was xia'dou
+雩都	yu'du	2026-12-21	was yu'dou
+宜都县	yi'du'xian	2026-12-21	was yi'dou'xian
+都正街	du'zheng'jie	2026-12-21	was dou'zheng'jie
+九都路	jiu'du'lu	2026-12-21	was jiu'dou'lu
+贵都路	gui'du'lu	2026-12-21	was gui'dou'lu
+上都	shang'du	2026-12-21	was shang'dou,shang'du
+申都乡	shen'du'xiang	2026-12-21	was shen'dou'xiang
+九都乡	jiu'du'xiang	2026-12-21	was jiu'dou'xiang
+二都村	er'du'cun	2026-12-21	was er'dou'cun
+界都乡	jie'du'xiang	2026-12-21	was jie'dou'xiang
+四都村	si'du'cun	2026-12-21	was si'dou'cun
+都党乡	du'dang'xiang	2026-12-21	was dou'dang'xiang
+奔都乡	ben'du'xiang	2026-12-21	was ben'dou'xiang
+三都水族自治县	san'du'shui'zu'zi'zhi'xian	2026-12-21	was san'dou'shui'zu'zi'zhi'xian
+子都	zi'du	2026-12-21	was zi'dou
+都头	du'tou	2026-12-21	was dou'tou
+都监	du'jian	2026-12-21	was dou'jian
+都府	du'fu	2026-12-21	was dou'fu
+都统制	du'tong'zhi	2026-12-21	was dou'tong'zhi
+都主教	du'zhu'jiao	2026-12-21	was dou'zhu'jiao
+都心	du'xin	2026-12-21	was dou'xin
+都暻秀	du'jing'xiu	2026-12-21	was dou'jing'xiu
+都锦生	du'jin'sheng	2026-12-21	was dou'jin'sheng
+都气丸	du'qi'wan	2026-12-21	was dou'qi'wan
+阴都	yin'du	2026-12-21	was yin'dou
+史都华	shi'du'hua	2026-12-21	was shi'dou'hua
+米利都	mi'li'du	2026-12-21	was mi'li'dou
+撒都该人	sa'du'gai'ren	2026-12-21	was sa'dou'gai'ren
+萨都剌	sa'du'la	2026-12-21	was sa'dou'la
+阿尔都塞	a'er'du'sai	2026-12-21	was a'er'dou'sai
+满都拉	man'du'la	2026-12-21	was man'dou'la
+福都	fu'du	2026-12-21	was fu'dou
+三十都	san'shi'du	2026-12-21	was san'shi'dou
+解县	xie'xian	2026-12-21	was jie'xian
+解小东	xie'xiao'dong	2026-12-21	was jie'xiao'dong
+解庄	xie'zhuang	2026-12-21	was jie'zhuang
+种放	chong'fang	2026-12-21	was zhong'fang
+种拂	chong'fu	2026-12-21	was zhong'fu
+马尾港	ma'wei'gang	2026-12-21	was ma'yi'gang
+给足	gei'zu	2026-12-21	was ji'zu
+折煞	zhe'sha	2026-12-21	was she'sha
+折损率	zhe'sun'lv	2026-12-21	was she'sun'lv
+折实	zhe'shi	2026-12-21	was she'shi
+拗折	ao'zhe	2026-12-21	was ao'she
+井宿	jing'xiu	2026-12-21	was jing'su
+心宿	xin'xiu	2026-12-21	was xin'su
+毕宿	bi'xiu	2026-12-21	was bi'su
+柳宿	liu'xiu	2026-12-21	was liu'su
+箕宿	ji'xiu	2026-12-21	was ji'su
+壁宿	bi'xiu	2026-12-21	was bi'su
+昴宿星团	mao'xiu'xing'tuan	2026-12-21	was mao'su'xing'tuan
+毕宿星团	bi'xiu'xing'tuan	2026-12-21	was bi'su'xing'tuan
+狗仔	gou'zai	2026-12-21	was gou'zi
+华仔	hua'zai	2026-12-21	was hua'zai,hua'zi
+般阳	pan'yang	2026-12-21	was ban'yang
+似有似无	si'you'si'wu	2026-12-21	was shi'you'shi'wu
+仇深似海	chou'shen'si'hai	2026-12-21	was chou'shen'shi'hai
+杉篙	sha'gao	2026-12-21	was sha'gao,shan'gao
+宿泊	su'bo	2026-12-21	was su'po
+杜泊羊	du'bo'yang	2026-12-21	was du'po'yang
+厦禾路	xia'he'lu	2026-12-21	was sha'he'lu
+厦禾	xia'he	2026-12-21	was sha'he
+厦新	xia'xin	2026-12-21	was sha'xin
+厦港	xia'gang	2026-12-21	was sha'gang
+石厦	shi'xia	2026-12-21	was shi'sha
+厦村	xia'cun	2026-12-21	was sha'cun
+佛刹	fo'cha	2026-12-21	was fo'sha
+刹帝利	cha'di'li	2026-12-21	was sha'di'li
+涡口	guo'kou	2026-12-21	was wo'kou
+木栅线	mu'zha'xian	2026-12-21	was mu'shan'xian
+木栅区	mu'zha'qu	2026-12-21	was mu'shan'qu
+虹莘路	hong'xin'lu	2026-12-21	was hong'shen'lu
+莘西路	xin'xi'lu	2026-12-21	was shen'xi'lu
+莘东路	xin'dong'lu	2026-12-21	was shen'dong'lu
+莘凌路	xin'ling'lu	2026-12-21	was shen'ling'lu
+尤侗	you'tong	2026-12-21	was you'dong
+邢侗	xing'tong	2026-12-21	was xing'dong
+刘侗	liu'tong	2026-12-21	was liu'dong
+袁守侗	yuan'shou'tong	2026-12-21	was yuan'shou'dong
+孛罗	bo'luo	2026-12-21	was bei'luo
+重制版	chong'zhi'ban	2026-12-21	was zhong'zhi'ban
+迟重瑞	chi'chong'rui	2026-12-21	was chi'zhong'rui
+明着	ming'zhe	2026-12-21	was ming'zhuo
+由着	you'zhe	2026-12-21	was you'zhuo
+真地	zhen'de	2026-12-21	was zhen'di
+同样地	tong'yang'de	2026-12-21	was tong'yang'di
+相反地	xiang'fan'de	2026-12-21	was xiang'fan'di
+地说	de'shuo	2026-12-21	was de'shuo,di'shuo
+天不怕地不怕	tian'bu'pa'di'bu'pa	2026-12-21	was tian'bu'pa'de'bu'pa
+择地	ze'di	2026-12-21	was ze'de
+朝圣地	chao'sheng'di	2026-12-21	was chao'sheng'de
+上知天文下知地理	shang'zhi'tian'wen'xia'zhi'di'li	2026-12-21	was shang'zhi'tian'wen'xia'zhi'de'li
+履行地	lv'xing'di	2026-12-21	was lv'xing'de
+裸地	luo'di	2026-12-21	was luo'de
+无立足之地	wu'li'zu'zhi'di	2026-12-21	was wu'li'zu'zhi'de
+填海造地	tian'hai'zao'di	2026-12-21	was tian'hai'zao'de
+黄泥地	huang'ni'di	2026-12-21	was huang'ni'de
+放牧地	fang'mu'di	2026-12-21	was fang'mu'de
+保留地	bao'liu'di	2026-12-21	was bao'liu'de
+黄金地	huang'jin'di	2026-12-21	was huang'jin'de
+广发卡	guang'fa'ka	2026-12-21	was guang'fa'qia
+钻卡	zuan'ka	2026-12-21	was zuan'qia
+网路卡	wang'lu'ka	2026-12-21	was wang'lu'qia
+卡托	ka'tuo	2026-12-21	was qia'tuo
+六盘水市	liu'pan'shui'shi	2026-12-21	was lu'pan'shui'shi
+六枝特区	liu'zhi'te'qu	2026-12-21	was lu'zhi'te'qu
+六合拳	liu'he'quan	2026-12-21	was lu'he'quan
+摩的	mo'di	2026-12-21	was mo'de
+的黎波里	di'li'bo'li	2026-12-21	was de'li'bo'li
+斯堪的纳维亚	si'kan'di'na'wei'ya	2026-12-21	was si'kan'de'na'wei'ya
+加的斯	jia'di'si	2026-12-21	was jia'de'si
+加的夫	jia'di'fu	2026-12-21	was jia'de'fu
+系于	xi'yu	2026-12-21	was ji'yu
+遮没	zhe'mo	2026-12-21	was zhe'mei
+灭没	mie'mo	2026-12-21	was mie'mei
+潜没	qian'mo	2026-12-21	was qian'mei
+漂没	piao'mo	2026-12-21	was piao'mei
+查没	cha'mo	2026-12-21	was cha'mei
+校书郎	jiao'shu'lang	2026-12-21	was xiao'shu'lang
+校理	jiao'li	2026-12-21	was xiao'li
+校记	jiao'ji	2026-12-21	was xiao'ji
+校场街	jiao'chang'jie	2026-12-21	was xiao'chang'jie
+校本化	xiao'ben'hua	2026-12-21	was jiao'ben'hua
+稔熟	ren'shu	2026-12-21	was ren'shou,ren'shu
+驯熟	xun'shu	2026-12-21	was xun'shou,xun'shu
+熟年	shu'nian	2026-12-21	was shou'nian,shu'nian
+乳熟	ru'shu	2026-12-21	was ru'shou,ru'shu
+熟土	shu'tu	2026-12-21	was shou'tu,shu'tu
+秋熟	qiu'shu	2026-12-21	was qiu'shou,qiu'shu
+夏熟	xia'shu	2026-12-21	was xia'shou,xia'shu
+严家弄	yan'jia'long	2026-12-21	was yan'jia'nong
+哑巴弄	ya'ba'long	2026-12-21	was ya'ba'nong
+贾家弄	jia'jia'long	2026-12-21	was jia'jia'nong
+张家弄	zhang'jia'long	2026-12-21	was zhang'jia'nong
+壳幔	qiao'man	2026-12-21	was ke'man
+龟壳	gui'ke	2026-12-21	was gui'qiao
+清劲	qing'jing	2026-12-21	was qing'jin
+坚劲	jian'jing	2026-12-21	was jian'jin
+拼劲	pin'jin	2026-12-21	was pin'jing
+卜儿	bu'er	2026-12-21	was bo'er
+抱朴	bao'pu	2026-12-21	was bao'piao
+朴子溪	pu'zi'xi	2026-12-21	was piao'zi'xi
+斜轧	xie'zha	2026-12-21	was xie'ga
+嚼嚼	jiao'jiao	2026-12-21	was jiao'jiao,jue'jue
+嚼牙	jiao'ya	2026-12-21	was jue'ya
+咬嚼	yao'jiao	2026-12-21	was yao'jue
+斗姥阁	dou'mu'ge	2026-12-21	was dou'lao'ge
+阿佛洛狄忒	a'fo'luo'di'te	2026-12-21	was a'fo'luo'di'tei
+忒修斯	te'xiu'si	2026-12-21	was tei'xiu'si
+阿耳忒弥斯	a'er'te'mi'si	2026-12-21	was a'er'tei'mi'si
+阿弗洛狄忒	a'fu'luo'di'te	2026-12-21	was a'fu'luo'di'tei
+周焯华	zhou'zhuo'hua	2026-12-21	was zhou'chao'hua
+何焯	he'zhuo	2026-12-21	was he'chao
+郑文焯	zheng'wen'zhuo	2026-12-21	was zheng'wen'chao
+幢幡	chuang'fan	2026-12-21	was zhuang'fan
+石幢	shi'chuang	2026-12-21	was shi'zhuang
+郇山隐修会	xun'shan'yin'xiu'hui	2026-12-21	was huan'shan'yin'xiu'hui
+更好地	geng'hao'de	2026-12-21	was geng'hao'de,geng'hao'di
+六盘水	liu'pan'shui	2026-12-21	was lu'pan'shui
+寻的	xun'di	2026-12-21	was xun'de
+朴子	pu'zi	2026-12-21	was po'zi
+孖女	ma'nv	2026-12-21	was zi'nv
+叔梁纥	shu'liang'he	2026-12-21	was shu'liang'ge
+山长	shan'zhang	2026-12-21	was shan'chang
+千夫长	qian'fu'zhang	2026-12-21	was qian'fu'chang
+所所长	suo'suo'zhang	2026-12-21	was suo'suo'chang
+兵长	bing'zhang	2026-12-21	was bing'chang
+总会长	zong'hui'zhang	2026-12-21	was zong'hui'chang
+舍长	she'zhang	2026-12-21	was she'chang
+副长	fu'zhang	2026-12-21	was fu'chang
+长官司	zhang'guan'si	2026-12-21	was chang'guan'si
+盟长	meng'zhang	2026-12-21	was meng'chang
+斋长	zhai'zhang	2026-12-21	was zhai'chang
+财务长	cai'wu'zhang	2026-12-21	was cai'wu'chang
+甲长	jia'zhang	2026-12-21	was jia'chang
+邻长	lin'zhang	2026-12-21	was lin'chang
+徒长枝	tu'zhang'zhi	2026-12-21	was tu'chang'zhi
+侍从长	shi'cong'zhang	2026-12-21	was shi'cong'chang
+驾长	jia'zhang	2026-12-21	was jia'chang
+民政长	min'zheng'zhang	2026-12-21	was min'zheng'chang
+增长带	zeng'zhang'dai	2026-12-21	was zeng'chang'dai
+舰长礁	jian'zhang'jiao	2026-12-21	was jian'chang'jiao
+长鼻子	chang'bi'zi	2026-12-21	was zhang'bi'zi
+长野县	chang'ye'xian	2026-12-21	was zhang'ye'xian
+善长	shan'chang	2026-12-21	was shan'zhang
+长津湖	chang'jin'hu	2026-12-21	was zhang'jin'hu
+长此下去	chang'ci'xia'qu	2026-12-21	was zhang'ci'xia'qu
+长照	chang'zhao	2026-12-21	was zhang'zhao
+长豆	chang'dou	2026-12-21	was zhang'dou
+同长	tong'chang	2026-12-21	was tong'zhang
+天长节	tian'chang'jie	2026-12-21	was tian'zhang'jie
+国行	guo'hang	2026-12-21	was guo'xing
+行内	hang'nei	2026-12-21	was xing'nei
+行员	hang'yuan	2026-12-21	was xing'yuan
+表行	biao'hang	2026-12-21	was biao'xing
+行首	hang'shou	2026-12-21	was xing'shou
+双行	shuang'hang	2026-12-21	was shuang'xing
+整行	zheng'hang	2026-12-21	was zheng'xing
+二行	er'hang	2026-12-21	was er'xing
+行次	hang'ci	2026-12-21	was xing'ci
+钟表行	zhong'biao'hang	2026-12-21	was zhong'biao'xing
+行宽	hang'kuan	2026-12-21	was xing'kuan
+行阵	hang'zhen	2026-12-21	was xing'zhen
+添加行	tian'jia'hang	2026-12-21	was tian'jia'xing
+水果行	shui'guo'hang	2026-12-21	was shui'guo'xing
+朱行	zhu'hang	2026-12-21	was zhu'xing
+末行	mo'hang	2026-12-21	was mo'xing
+提行	ti'hang	2026-12-21	was ti'xing
+油行	you'hang	2026-12-21	was you'xing
+承兑行	cheng'dui'hang	2026-12-21	was cheng'dui'xing
+殷行路	yin'hang'lu	2026-12-21	was yin'xing'lu
+曹行镇	cao'hang'zhen	2026-12-21	was cao'xing'zhen
+刘行镇	liu'hang'zhen	2026-12-21	was liu'xing'zhen
+车行网	che'hang'wang	2026-12-21	was che'xing'wang
+血行	xue'xing	2026-12-21	was xue'hang
+尾行	wei'xing	2026-12-21	was wei'hang
+空行母	kong'xing'mu	2026-12-21	was kong'hang'mu
+行水	xing'shui	2026-12-21	was hang'shui
+申时行	shen'shi'xing	2026-12-21	was shen'shi'hang
+以字行	yi'zi'xing	2026-12-21	was yi'zi'hang
+李时行	li'shi'xing	2026-12-21	was li'shi'hang
+阿衡	e'heng	2026-12-21	was a'heng
+祝阿	zhu'e	2026-12-21	was zhu'a
+阳阿	yang'e	2026-12-21	was yang'a
+阿难	a'nan	2026-12-21	was e'nan
+电子乐	dian'zi'yue	2026-12-21	was dian'zi'le
+乐进	yue'jin	2026-12-21	was le'jin
+乐人	yue'ren	2026-12-21	was le'ren
+舞乐	wu'yue	2026-12-21	was wu'le
+唐乐	tang'yue	2026-12-21	was tang'le
+能乐	neng'yue	2026-12-21	was neng'le
+女乐	nv'yue	2026-12-21	was nv'le
+韶乐	shao'yue	2026-12-21	was shao'le
+燕乐	yan'yue	2026-12-21	was yan'le
+乐调	yue'diao	2026-12-21	was le'diao
+胡乐	hu'yue	2026-12-21	was hu'le
+乐记	yue'ji	2026-12-21	was le'ji
+国乐团	guo'yue'tuan	2026-12-21	was guo'le'tuan
+国乐社	guo'yue'she	2026-12-21	was guo'le'she
+丝竹乐	si'zhu'yue	2026-12-21	was si'zhu'le
+乐妓	yue'ji	2026-12-21	was le'ji
+乐毅论	yue'yi'lun	2026-12-21	was le'yi'lun
+诗乐	shi'yue	2026-12-21	was shi'le
+潮乐	chao'yue	2026-12-21	was chao'le
+鼓吹乐	gu'chui'yue	2026-12-21	was gu'chui'le
+乐史	yue'shi	2026-12-21	was le'shi
+乐经	yue'jing	2026-12-21	was le'jing
+乐论	yue'lun	2026-12-21	was le'lun
+乐籍	yue'ji	2026-12-21	was le'ji
+乐评家	yue'ping'jia	2026-12-21	was le'ping'jia
+散乐	san'yue	2026-12-21	was san'le
+摇摆乐	yao'bai'yue	2026-12-21	was yao'bai'le
+破阵乐	po'zhen'yue	2026-12-21	was po'zhen'le
+乐式	yue'shi	2026-12-21	was le'shi
+高昌乐	gao'chang'yue	2026-12-21	was gao'chang'le
+室乐	shi'yue	2026-12-21	was shi'le
+饮酒作乐	yin'jiu'zuo'le	2026-12-21	was yin'jiu'zuo'yue
+西乐葆	xi'le'bao	2026-12-21	was xi'yue'bao
+游乐器	you'le'qi	2026-12-21	was you'yue'qi
+爱乐达	ai'le'da	2026-12-21	was ai'yue'da
+乐沙	le'sha	2026-12-21	was yue'sha
+饶乐府	rao'le'fu	2026-12-21	was rao'yue'fu
+礼乐乡	li'le'xiang	2026-12-21	was li'yue'xiang
+楚乔传	chu'qiao'zhuan	2026-12-21	was chu'qiao'chuan
+芈月传	mi'yue'zhuan	2026-12-21	was mi'yue'chuan
+凡人修仙传	fan'ren'xiu'xian'zhuan	2026-12-21	was fan'ren'xiu'xian'chuan
+易传	yi'zhuan	2026-12-21	was yi'chuan
+全传	quan'zhuan	2026-12-21	was quan'chuan
+本传	ben'zhuan	2026-12-21	was ben'chuan
+作传	zuo'zhuan	2026-12-21	was zuo'chuan
+书传	shu'zhuan	2026-12-21	was shu'chuan
+驿传	yi'zhuan	2026-12-21	was yi'chuan
+记传	ji'zhuan	2026-12-21	was ji'chuan
+孔明传	kong'ming'zhuan	2026-12-21	was kong'ming'chuan
+合传	he'zhuan	2026-12-21	was he'chuan
+传舍	zhuan'she	2026-12-21	was chuan'she
+莺莺传	ying'ying'zhuan	2026-12-21	was ying'ying'chuan
+调往	diao'wang	2026-12-21	was tiao'wang
+水调	shui'diao	2026-12-21	was shui'tiao
+调岗	diao'gang	2026-12-21	was tiao'gang
+前调	qian'diao	2026-12-21	was qian'tiao
+中调	zhong'diao	2026-12-21	was zhong'tiao
+怪腔怪调	guai'qiang'guai'diao	2026-12-21	was guai'qiang'guai'tiao
+慢调	man'diao	2026-12-21	was man'tiao
+汉调	han'diao	2026-12-21	was han'tiao
+短调	duan'diao	2026-12-21	was duan'tiao
+正调	zheng'diao	2026-12-21	was zheng'tiao
+西调	xi'diao	2026-12-21	was xi'tiao
+阳调	yang'diao	2026-12-21	was yang'tiao
+阴调	yin'diao	2026-12-21	was yin'tiao
+调补	tiao'bu	2026-12-21	was diao'bu
+调质	tiao'zhi	2026-12-21	was diao'zhi
+调中	tiao'zhong	2026-12-21	was diao'zhong
+调服	tiao'fu	2026-12-21	was diao'fu
+气调	qi'tiao	2026-12-21	was qi'diao
+调律	tiao'lv	2026-12-21	was diao'lv
+协调者	xie'tiao'zhe	2026-12-21	was xie'diao'zhe
+调通	tiao'tong	2026-12-21	was diao'tong
+调定点	tiao'ding'dian	2026-12-21	was diao'ding'dian
+排调	pai'tiao	2026-12-21	was pai'diao
+调宽	tiao'kuan	2026-12-21	was diao'kuan
+速调管	su'tiao'guan	2026-12-21	was su'diao'guan
+茶调	cha'tiao	2026-12-21	was cha'diao
+钙调素	gai'tiao'su	2026-12-21	was gai'diao'su
+反调试	fan'tiao'shi	2026-12-21	was fan'diao'shi
+塞下	sai'xia	2026-12-21	was se'xia
+胡塞	hu'sai	2026-12-21	was hu'se
+塞尚	sai'shang	2026-12-21	was se'shang
+赫塞	he'sai	2026-12-21	was he'se
+莱塞	lai'sai	2026-12-21	was lai'se
+黑塞哥维那	hei'sai'ge'wei'na	2026-12-21	was hei'se'ge'wei'na
+奥塞梯	ao'sai'ti	2026-12-21	was ao'se'ti
+塞拉耶佛	sai'la'ye'fo	2026-12-21	was se'la'ye'fo
+杜塞道夫	du'sai'dao'fu	2026-12-21	was du'se'dao'fu
+亚塞拜然	ya'sai'bai'ran	2026-12-21	was ya'se'bai'ran
+塞席尔	sai'xi'er	2026-12-21	was se'xi'er
+雪佛兰	xue'fo'lan	2026-12-21	was xue'fu'lan
+佛罗多	fo'luo'duo	2026-12-21	was fu'luo'duo
+杰佛逊	jie'fo'xun	2026-12-21	was jie'fu'xun
+佛地魔	fo'di'mo	2026-12-21	was fu'di'mo
+参汤	shen'tang	2026-12-21	was can'tang
+参苓	shen'ling	2026-12-21	was can'ling
+土参	tu'shen	2026-12-21	was tu'can
+参薯	shen'shu	2026-12-21	was can'shu
+鸠摩罗什	jiu'mo'luo'shi	2026-12-21	was jiu'mo'luo'shen
+沃尔什	wo'er'shi	2026-12-21	was wo'er'shen
+波什	bo'shi	2026-12-21	was bo'shen
+普什图人	pu'shi'tu'ren	2026-12-21	was pu'shen'tu'ren
+加尔鲁什	jia'er'lu'shi	2026-12-21	was jia'er'lu'shen
+新罕布什尔	xin'han'bu'shi'er	2026-12-21	was xin'han'bu'shen'er
+克什克腾	ke'shi'ke'teng	2026-12-21	was ke'shen'ke'teng
+普里什蒂纳	pu'li'shi'di'na	2026-12-21	was pu'li'shen'di'na
+拉什卡尔加	la'shi'ka'er'jia	2026-12-21	was la'shen'ka'er'jia
+拉什莫尔山	la'shi'mo'er'shan	2026-12-21	was la'shen'mo'er'shan
+札什伦布寺	zha'shi'lun'bu'si	2026-12-21	was zha'shen'lun'bu'si
+梅什科	mei'shi'ke	2026-12-21	was mei'shen'ke
+阿什肯纳兹	a'shi'ken'na'zi	2026-12-21	was a'shen'ken'na'zi
+布什尔省	bu'shi'er'sheng	2026-12-21	was bu'shen'er'sheng
+考波什堡	kao'bo'shi'bao	2026-12-21	was kao'bo'shen'bao
+补觉	bu'jiao	2026-12-21	was bu'jue
+碎觉	sui'jiao	2026-12-21	was sui'jue
+联觉	lian'jue	2026-12-21	was lian'jiao
+丹棱县	dan'leng'xian	2026-12-21	was dan'ling'xian
+绥棱县	sui'leng'xian	2026-12-21	was sui'ling'xian
+生卒	sheng'zu	2026-12-21	was sheng'cu
+覃塘区	qin'tang'qu	2026-12-21	was tan'tang'qu
+覃思	tan'si	2026-12-21	was qin'si
+覃彪喜	qin'biao'xi	2026-12-21	was tan'biao'xi
+覃异之	qin'yi'zhi	2026-12-21	was tan'yi'zhi
+俾倪	pi'ni	2026-12-21	was bi'ni
+夭阏	yao'e	2026-12-21	was yao'yan
+浰源镇	li'yuan'zhen	2026-12-21	was lian'yuan'zhen
+隐藏行	yin'cang'hang	2026-12-21	was yin'cang'xing
+港乐	gang'yue	2026-12-21	was gang'le
+美乐	mei'le	2026-12-21	was mei'yue
+象传	xiang'zhuan	2026-12-21	was xiang'chuan
+侧棱	ce'leng	2026-12-21	was zhai'leng
+应玚	ying'yang	2026-12-21	was ying'chang
+酦酵	fa'jiao	2026-12-21	was po'jiao
+迎新会	ying'xin'hui	2026-12-21	was ying'xin'kuai
+打铁先得自身硬	da'tie'xian'dei'zi'shen'ying	2026-12-21	was da'tie'xian'de'zi'shen'ying
+得很	de'hen	2026-12-21	was de'hen,dei'hen
+那得	na'dei	2026-12-21	was na'de
+了知	liao'zhi	2026-12-21	was le'zhi
+大事化小小事化了	da'shi'hua'xiao'xiao'shi'hua'liao	2026-12-21	was da'shi'hua'xiao'xiao'shi'hua'le
+小事化了	xiao'shi'hua'liao	2026-12-21	was xiao'shi'hua'le
+了哥王	liao'ge'wang	2026-12-21	was le'ge'wang
+多了	duo'le	2026-12-21	was duo'le,duo'liao
+破甲弹	po'jia'dan	2026-12-21	was po'jia'tan
+跳弹	tiao'dan	2026-12-21	was tiao'tan
+弹牙	tan'ya	2026-12-21	was dan'ya
+弹走	tan'zou	2026-12-21	was dan'zou
+弹掉	tan'diao	2026-12-21	was dan'diao
+弹入	tan'ru	2026-12-21	was dan'ru
+自弹	zi'tan	2026-12-21	was zi'dan
+花剌子模	hua'la'zi'mo	2026-12-21	was hua'la'zi'mu
+子模型	zi'mo'xing	2026-12-21	was zi'mu'xing
+摩擦角	mo'ca'jiao	2026-12-21	was ma'ca'jiao
+尿样	niao'yang	2026-12-21	was sui'yang
+马尿泡	ma'niao'pao	2026-12-21	was ma'sui'pao
+恶法	e'fa	2026-12-21	was wu'fa
+杜莎夫人	du'sha'fu'ren	2026-12-21	was du'suo'fu'ren
+赚钱	zhuan'qian	2026-12-21	was zhuan'qian,zuan'qian
+炒茄丝	chao'qie'si	2026-12-21	was chao'jia'si
+颠茄草	dian'qie'cao	2026-12-21	was dian'jia'cao
+伽师	jia'shi	2026-12-21	was ga'shi
+颈椎骨	jing'zhui'gu	2026-12-21	was jing'chui'gu
+去呢	qu'ne	2026-12-21	was qu'ni
+龈腭	yin'e	2026-12-21	was ken'e
+弹到	tan'dao	2026-12-21	was dan'dao
+蛤蛤蛤	ha'ha'ha	2026-12-21	was ge'ge'ge
+折行	zhe'hang	2026-12-21	was she'xing
+黄省曾	huang'xing'zeng	2026-12-21	was huang'sheng'ceng
+柏柏尔人	bo'bo'er'ren	2026-12-21	was bai'bai'er'ren
+柏柏人	bo'bo'ren	2026-12-21	was bai'bai'ren
+着着	zhao'zhao	2026-12-21	was zhe'zhe
+前不着村后不着店	qian'bu'zhao'cun'hou'bu'zhao'dian	2026-12-21	was qian'bu'zhe'cun'hou'bu'zhe'dian
+曾都区	zeng'du'qu	2026-12-21	was ceng'dou'qu
+成都	cheng'du	2026-12-21	was cheng'dou,cheng'du
+佛罗里达	fo'luo'li'da	2026-12-21	was fu'luo'li'da
+熟石灰	shu'shi'hui	2026-12-21	was shou'shi'hui,shu'shi'hui
+熟石膏	shu'shi'gao	2026-12-21	was shou'shi'gao,shu'shi'gao
+说项	shuo'xiang	2026-12-21	was shui'xiang
+着水	zhuo'shui	2026-12-21	was zhao'shui
+阿的平	a'di'ping	2026-12-21	was a'de'ping
+脱壳	tuo'ke	2026-12-21	was tuo'qiao
+脱壳	tuo'qiao	2026-12-21	was tuo'qiao
+重犯	zhong'fan	2026-12-21	was zhong'fan
+重犯	chong'fan	2026-12-21	was zhong'fan
+拂过	fu'guo	2026-12-21	was bi'guo
+皇女	huang'nv	2026-12-21	was huang'nu
+庶女	shu'nv	2026-12-21	was shu'nu
+玄女	xuan'nv	2026-12-21	was xuan'nu
+王女	wang'nv	2026-12-21	was wang'nu
+商女	shang'nv	2026-12-21	was shang'nu
+女德	nv'de	2026-12-21	was nu'de
+女御	nv'yu	2026-12-21	was nu'yu
+斜率	xie'lv	2026-12-21	was xie'lu
+分率	fen'lv	2026-12-21	was fen'lu
+一骑绝尘	yi'qi'jue'chen	2026-12-21	was yi'ji'jue'chen
+一骑绝尘	yi'ji'jue'chen	2026-12-21	was yi'ji'jue'chen
+我哟	wo'yo	2026-12-21	was wo'yo,wo'you
+哟哟	yo'yo	2026-12-21	was you'you,yo'yo
+哎哟喂	ai'yo'wei	2026-12-21	was ai'you'wei,ai'yo'wei
+哟嗬	yo'he	2026-12-21	was yo'he,you'he
+喔哟	o'yo	2026-12-21	was wo'yo,wo'you
+活泛	huo'fan	2026-12-21	was huo'fa
+碗粿	wan'guo	2026-12-21	was wan'hua
+鄜州	fu'zhou	2026-12-21	was lu'zhou
+王禹偁	wang'yu'cheng	2026-12-21	was wang'yu'chen
+絮聒	xu'guo	2026-12-21	was xu'gua
+毌丘俭	guan'qiu'jian	2026-12-21	was wan'qiu'jian
+濊貊	hui'mo	2026-12-21	was hun'mo
+司马乂	si'ma'yi	2026-12-21	was si'ma'ai
+李世乭	li'shi'shi	2026-12-21	was li'shi'ri
+经验帖	jing'yan'tie	2026-12-21	added: the right form of a removed word
+投票帖	tou'piao'tie	2026-12-21	added: the right form of a removed word
+签账	qian'zhang	2026-12-21	added: the right form of a removed word
+计账	ji'zhang	2026-12-21	added: the right form of a removed word
+公账	gong'zhang	2026-12-21	added: the right form of a removed word
+途经地	tu'jing'di	2026-12-21	added: the right form of a removed word
+螺蛳鸡	luo'si'ji	2026-12-21	added: the right form of a removed word
+蜂蜇伤	feng'zhe'shang	2026-12-21	added: the right form of a removed word
+记账法	ji'zhang'fa	2026-12-21	added: the right form of a removed word
+签账卡	qian'zhang'ka	2026-12-21	added: the right form of a removed word
+百鬼弈	bai'gui'yi	2026-12-21	added: the right form of a removed word
+芝麻秆	zhi'ma'gan	2026-12-21	added: the right form of a removed word
+姬路市	ji'lu'shi	2026-12-21	added: the right form of a removed word
+疍家	dan'jia	2026-12-21	added: the right form of a removed word
+秋筱宫	qiu'xiao'gong	2026-12-21	added: the right form of a removed word
+珐琅彩	fa'lang'cai	2026-12-21	added: the right form of a removed word
+脚色	jue'se	2026-12-21	added beside jiao'se
+脚色	jiao'se	2026-12-21	added beside jiao'se
+伏藏	fu'zang	2026-12-21	added beside fu'cang
+伏藏	fu'cang	2026-12-21	added beside fu'cang
+朝菌	zhao'jun	2026-12-21	added beside chao'jun
+朝菌	chao'jun	2026-12-21	added beside chao'jun
+差人	chai'ren	2026-12-21	added beside cha'ren
+差人	cha'ren	2026-12-21	added beside cha'ren
+夫差	fu'chai	2026-12-21	added beside fu'cha
+夫差	fu'cha	2026-12-21	added beside fu'cha
+纸扎	zhi'za	2026-12-21	added beside zhi'zha
+纸扎	zhi'zha	2026-12-21	added beside zhi'zha
+扎铁	za'tie	2026-12-21	added beside zha'tie
+扎铁	zha'tie	2026-12-21	added beside zha'tie
+太薄	tai'bao	2026-12-21	added beside tai'bo
+太薄	tai'bo	2026-12-21	added beside tai'bo
+薄皮	bao'pi	2026-12-21	added beside bo'pi
+薄皮	bo'pi	2026-12-21	added beside bo'pi
+薄纸	bao'zhi	2026-12-21	added beside bo'zhi
+薄纸	bo'zhi	2026-12-21	added beside bo'zhi
+麻涌	ma'chong	2026-12-21	added beside ma'yong
+麻涌	ma'yong	2026-12-21	added beside ma'yong
+龙涌	long'chong	2026-12-21	added beside long'yong
+龙涌	long'yong	2026-12-21	added beside long'yong
+磨削	mo'xiao	2026-12-21	added beside mo'xue
+磨削	mo'xue	2026-12-21	added beside mo'xue
+削尖	xiao'jian	2026-12-21	added beside xue'jian
+削尖	xue'jian	2026-12-21	added beside xue'jian
+削断	xiao'duan	2026-12-21	added beside xue'duan
+削断	xue'duan	2026-12-21	added beside xue'duan
+私钥	si'yue	2026-12-21	added beside si'yao
+私钥	si'yao	2026-12-21	added beside si'yao
+公钥	gong'yue	2026-12-21	added beside gong'yao
+公钥	gong'yao	2026-12-21	added beside gong'yao
+蹄膀	ti'pang	2026-12-21	added beside ti'bang
+蹄膀	ti'bang	2026-12-21	added beside ti'bang
+鸿鹄	hong'hu	2026-12-21	added beside hong'gu
+鸿鹄	hong'gu	2026-12-21	added beside hong'gu
+亲率	qin'shuai	2026-12-21	added beside qin'lv
+亲率	qin'lv	2026-12-21	added beside qin'lv
+哈柏	ha'bo	2026-12-21	added beside ha'bai
+哈柏	ha'bai	2026-12-21	added beside ha'bai
+粘腻	nian'ni	2026-12-21	added beside zhan'ni
+粘腻	zhan'ni	2026-12-21	added beside zhan'ni
+大埔乡	da'pu'xiang	2026-12-21	added beside da'bu'xiang
+大埔乡	da'bu'xiang	2026-12-21	added beside da'bu'xiang
+鱼拓	yu'ta	2026-12-21	added beside yu'tuo
+鱼拓	yu'tuo	2026-12-21	added beside yu'tuo
+繁塔	po'ta	2026-12-21	added beside fan'ta
+繁塔	fan'ta	2026-12-21	added beside fan'ta
+鹿脯	lu'fu	2026-12-21	added beside lu'pu
+鹿脯	lu'pu	2026-12-21	added beside lu'pu
+罗裳	luo'chang	2026-12-21	added beside luo'shang
+罗裳	luo'shang	2026-12-21	added beside luo'shang
+藉由	jie'you	2026-12-21	added beside ji'you
+藉由	ji'you	2026-12-21	added beside ji'you
+戛纳	ga'na	2026-12-21	added beside jia'na
+戛纳	jia'na	2026-12-21	added beside jia'na
+米芾	mi'fu	2026-12-21	added beside mi'fei
+米芾	mi'fei	2026-12-21	added beside mi'fei
+重耳	chong'er	2026-12-21	added beside zhong'er
+重耳	zhong'er	2026-12-21	added beside zhong'er
+张说	zhang'yue	2026-12-21	added beside zhang'shuo
+张说	zhang'shuo	2026-12-21	added beside zhang'shuo
+种师道	chong'shi'dao	2026-12-21	added beside zhong'shi'dao
+种师道	zhong'shi'dao	2026-12-21	added beside zhong'shi'dao
+给料	ji'liao	2026-12-21	added beside gei'liao
+给料	gei'liao	2026-12-21	added beside gei'liao
+膀胱俞	pang'guang'shu	2026-12-21	added beside pang'guang'yu
+膀胱俞	pang'guang'yu	2026-12-21	added beside pang'guang'yu
+三焦俞	san'jiao'shu	2026-12-21	added beside san'jiao'yu
+三焦俞	san'jiao'yu	2026-12-21	added beside san'jiao'yu
+肩中俞	jian'zhong'shu	2026-12-21	added beside jian'zhong'yu
+肩中俞	jian'zhong'yu	2026-12-21	added beside jian'zhong'yu
+剥开	bao'kai	2026-12-21	added beside bo'kai
+剥开	bo'kai	2026-12-21	added beside bo'kai
+剥去	bao'qu	2026-12-21	added beside bo'qu
+剥去	bo'qu	2026-12-21	added beside bo'qu
+剥下	bao'xia	2026-12-21	added beside bo'xia
+剥下	bo'xia	2026-12-21	added beside bo'xia
+剥好	bao'hao	2026-12-21	added beside bo'hao
+剥好	bo'hao	2026-12-21	added beside bo'hao
+枸酱	ju'jiang	2026-12-21	added beside gou'jiang
+枸酱	gou'jiang	2026-12-21	added beside gou'jiang
+大都是	da'du'shi	2026-12-21	added beside da'dou'shi
+大都是	da'dou'shi	2026-12-21	added beside da'dou'shi
+卡紧	qia'jin	2026-12-21	added beside ka'jin
+卡紧	ka'jin	2026-12-21	added beside ka'jin
+系牢	ji'lao	2026-12-21	added beside xi'lao
+系牢	xi'lao	2026-12-21	added beside xi'lao
+舌系带	she'xi'dai	2026-12-21	added beside she'ji'dai
+舌系带	she'ji'dai	2026-12-21	added beside she'ji'dai
+降魔	xiang'mo	2026-12-21	added beside jiang'mo
+降魔	jiang'mo	2026-12-21	added beside jiang'mo
+闭壳肌	bi'qiao'ji	2026-12-21	added beside bi'ke'ji
+闭壳肌	bi'ke'ji	2026-12-21	added beside bi'ke'ji
+核衣壳	he'yi'qiao	2026-12-21	added beside he'yi'ke
+核衣壳	he'yi'ke	2026-12-21	added beside he'yi'ke
+劲舞	jing'wu	2026-12-21	added beside jin'wu
+劲舞	jin'wu	2026-12-21	added beside jin'wu
+劲装	jing'zhuang	2026-12-21	added beside jin'zhuang
+劲装	jin'zhuang	2026-12-21	added beside jin'zhuang
+轧戏	ga'xi	2026-12-21	added beside ya'xi
+轧戏	ya'xi	2026-12-21	added beside ya'xi
+匙状甲	chi'zhuang'jia	2026-12-21	added beside shi'zhuang'jia
+匙状甲	shi'zhuang'jia	2026-12-21	added beside shi'zhuang'jia
+嚼劲	jiao'jin	2026-12-21	added beside jue'jin
+嚼劲	jue'jin	2026-12-21	added beside jue'jin
+嚼烂	jiao'lan	2026-12-21	added beside jue'lan
+嚼烂	jue'lan	2026-12-21	added beside jue'lan
+溺器	niao'qi	2026-12-21	added beside ni'qi
+溺器	ni'qi	2026-12-21	added beside ni'qi
+长史	zhang'shi	2026-12-21	added beside chang'shi
+长史	chang'shi	2026-12-21	added beside chang'shi
+山阿	shan'e	2026-12-21	added beside shan'a
+山阿	shan'a	2026-12-21	added beside shan'a
+神乐	shen'yue	2026-12-21	added beside shen'le
+神乐	shen'le	2026-12-21	added beside shen'le
+乐陵市	lao'ling'shi	2026-12-21	added beside le'ling'shi
+乐陵市	le'ling'shi	2026-12-21	added beside le'ling'shi
+才调	cai'diao	2026-12-21	added beside cai'tiao
+才调	cai'tiao	2026-12-21	added beside cai'tiao
+吴堡县	wu'bu'xian	2026-12-21	added beside wu'bao'xian
+吴堡县	wu'bao'xian	2026-12-21	added beside wu'bao'xian
+革镇堡	ge'zhen'pu	2026-12-21	added beside ge'zhen'bao
+革镇堡	ge'zhen'bao	2026-12-21	added beside ge'zhen'bao
+禅位	shan'wei	2026-12-21	added beside chan'wei
+禅位	chan'wei	2026-12-21	added beside chan'wei
+东咀	dong'zui	2026-12-21	added beside dong'ju
+东咀	dong'ju	2026-12-21	added beside dong'ju
+回鹘	hui'hu	2026-12-21	added beside hui'gu
+回鹘	hui'gu	2026-12-21	added beside hui'gu
+千秋乐	qian'qiu'yue	2026-12-21	added beside qian'qiu'le
+千秋乐	qian'qiu'le	2026-12-21	added beside qian'qiu'le
+挖角	wa'jue	2026-12-21	added beside wa'jiao
+挖角	wa'jiao	2026-12-21	added beside wa'jiao
+须得	xu'dei	2026-12-21	added beside xu'de
+须得	xu'de	2026-12-21	added beside xu'de
+和匀	huo'yun	2026-12-21	added beside he'yun
+和匀	he'yun	2026-12-21	added beside he'yun
+碰和	peng'hu	2026-12-21	added beside peng'he
+碰和	peng'he	2026-12-21	added beside peng'he
+模压	mu'ya	2026-12-21	added beside mo'ya
+模压	mo'ya	2026-12-21	added beside mo'ya
+模切	mu'qie	2026-12-21	added beside mo'qie
+模切	mo'qie	2026-12-21	added beside mo'qie
+倒模	dao'mu	2026-12-21	added beside dao'mo
+倒模	dao'mo	2026-12-21	added beside dao'mo
+钢模	gang'mu	2026-12-21	added beside gang'mo
+钢模	gang'mo	2026-12-21	added beside gang'mo
+靠模	kao'mu	2026-12-21	added beside kao'mo
+靠模	kao'mo	2026-12-21	added beside kao'mo
+齿模	chi'mu	2026-12-21	added beside chi'mo
+齿模	chi'mo	2026-12-21	added beside chi'mo
+模塑	mu'su	2026-12-21	added beside mo'su
+模塑	mo'su	2026-12-21	added beside mo'su
+恨恶	hen'wu	2026-12-21	added beside hen'e
+恨恶	hen'e	2026-12-21	added beside hen'e
+喜恶	xi'wu	2026-12-21	added beside xi'e
+喜恶	xi'e	2026-12-21	added beside xi'e
+深恶	shen'wu	2026-12-21	added beside shen'e
+深恶	shen'e	2026-12-21	added beside shen'e
+恶寒	wu'han	2026-12-21	added beside e'han
+恶寒	e'han	2026-12-21	added beside e'han
+周召	zhou'shao	2026-12-21	added beside zhou'zhao
+周召	zhou'zhao	2026-12-21	added beside zhou'zhao
+茄克	jia'ke	2026-12-21	added beside qie'ke
+茄克	qie'ke	2026-12-21	added beside qie'ke
+飒沓	sa'ta	2026-12-21	added beside sa'da
+飒沓	sa'da	2026-12-21	added beside sa'da
+型模	xing'mu	2026-12-21	added beside xing'mo
+型模	xing'mo	2026-12-21	added beside xing'mo
+樊於期	fan'wu'ji	2026-12-21	added beside fan'yu'qi
+樊於期	fan'yu'qi	2026-12-21	added beside fan'yu'qi
+角徵羽	jue'zhi'yu	2026-12-21	added beside jiao'zheng'yu
+角徵羽	jiao'zheng'yu	2026-12-21	added beside jiao'zheng'yu
+调校	tiao'jiao	2026-12-21	added beside diao'xiao
+调校	diao'xiao	2026-12-21	added beside diao'xiao
+缪斯	miu'si	2026-12-21	added beside mou'si
+缪斯	mou'si	2026-12-21	added beside mou'si
+发颤	fa'chan	2026-12-21	added beside fa'zhan
+发颤	fa'zhan	2026-12-21	added beside fa'zhan
+尉迟	yu'chi	2026-12-21	added beside wei'chi
+尉迟	wei'chi	2026-12-21	added beside wei'chi
+里弄	li'long	2026-12-21	added beside li'nong
+里弄	li'nong	2026-12-21	added beside li'nong
+睥睨	pi'ni	2026-12-21	added beside bi'ni
+睥睨	bi'ni	2026-12-21	added beside bi'ni
+啫喱	zhe'li	2026-12-21	added beside ze'li
+啫喱	ze'li	2026-12-21	added beside ze'li
+剥掉	bao'diao	2026-12-21	added beside bo'diao
+剥掉	bo'diao	2026-12-21	added beside bo'diao
+剥光	bao'guang	2026-12-21	added beside bo'guang
+剥光	bo'guang	2026-12-21	added beside bo'guang
+减薄	jian'bao	2026-12-21	added beside jian'bo
+减薄	jian'bo	2026-12-21	added beside jian'bo
+换角	huan'jue	2026-12-21	added beside huan'jiao
+换角	huan'jiao	2026-12-21	added beside huan'jiao
+要角	yao'jue	2026-12-21	added beside yao'jiao
+要角	yao'jiao	2026-12-21	added beside yao'jiao
+反角	fan'jue	2026-12-21	added beside fan'jiao
+反角	fan'jiao	2026-12-21	added beside fan'jiao
+嚼碎	jiao'sui	2026-12-21	added beside jue'sui
+嚼碎	jue'sui	2026-12-21	added beside jue'sui
+给料机	ji'liao'ji	2026-12-21	added beside gei'liao'ji
+给料机	gei'liao'ji	2026-12-21	added beside gei'liao'ji
+掩没	yan'mo	2026-12-21	added beside yan'mei
+掩没	yan'mei	2026-12-21	added beside yan'mei
+印模	yin'mu	2026-12-21	added beside yin'mo
+印模	yin'mo	2026-12-21	added beside yin'mo
+底模	di'mu	2026-12-21	added beside di'mo
+底模	di'mo	2026-12-21	added beside di'mo
+硬模	ying'mu	2026-12-21	added beside ying'mo
+硬模	ying'mo	2026-12-21	added beside ying'mo
+大匙	da'chi	2026-12-21	added beside da'shi
+大匙	da'shi	2026-12-21	added beside da'shi
+小匙	xiao'chi	2026-12-21	added beside xiao'shi
+小匙	xiao'shi	2026-12-21	added beside xiao'shi
+脱模	tuo'mu	2026-12-21	added beside tuo'mo
+脱模	tuo'mo	2026-12-21	added beside tuo'mo
+削下	xiao'xia	2026-12-21	added beside xue'xia
+削下	xue'xia	2026-12-21	added beside xue'xia
+重睑	chong'jian	2026-12-21	added beside zhong'jian
+重睑	zhong'jian	2026-12-21	added beside zhong'jian
+重睑术	chong'jian'shu	2026-12-21	added beside zhong'jian'shu
+重睑术	zhong'jian'shu	2026-12-21	added beside zhong'jian'shu
+花蛤	hua'ge	2026-12-21	added beside hua'ha
+花蛤	hua'ha	2026-12-21	added beside hua'ha
+肉脯	rou'fu	2026-12-21	added beside rou'pu
+肉脯	rou'pu	2026-12-21	added beside rou'pu
+扛鼎	gang'ding	2026-12-21	added beside kang'ding
+扛鼎	kang'ding	2026-12-21	added beside kang'ding
+河涌	he'chong	2026-12-21	added beside he'yong
+河涌	he'yong	2026-12-21	added beside he'yong

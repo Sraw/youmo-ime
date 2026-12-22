@@ -10,6 +10,8 @@ import android.view.View
 import android.view.ViewGroup
 import android.widget.FrameLayout
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.input.keyboard.KeyboardArea
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNull
@@ -134,5 +136,17 @@ class DockedRoomTest {
         laidOut(dp(300.0))
         frame()
         assertEquals(0, relayouts)
+    }
+
+    // Android 14 and older: floating, the window is told of none
+    @Test
+    @Uat("ST-39")
+    fun floatingItSaysNothingOfTheBar() {
+        KeyboardArea.forgetDisplay()
+        room.barTold(dp(48.0))
+        docked = false
+        room.barTold(0)
+        assertEquals(dp(48.0), KeyboardArea.navUnder(activity, null))
+        KeyboardArea.forgetDisplay()
     }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { preferences } from '@kit.ArkData';
-import type { BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
+import type { BackupLacks, BackupLocal, BackupPreview, CarriedSetting } from 'libyoumo_ohos.so';
 import { localOf, methodsChange, PrefsChange, settingsChange } from '../main/ets/common/BackupSettings';
 import { CLIPBOARD_UNREAD, confirmText, failedText, KEYBOARD_BUSY, lacksText, notExportedText, skippedText } from '../main/ets/common/BackupTexts';
 
@@ -84,6 +84,12 @@ export default function backupTest() {
       expect(skippedText(p.skip)).assertEqual('剪贴板收藏：这个平台没有\n主题：读不出来或不完整，没有恢复 (a, b…)');
       expect(lacksText([], false, true).length > 0 && lacksText([], true, true).length === 0).assertTrue();
       expect(lacksText([], true, false)).assertContain('剪贴板收藏没有带上');
+      // a setting left out is told; one whose theme is, by the theme alone
+      const lacks = JSON.parse('[{"kind":"Settings","why":"BadValue","what":"key_lists"},' +
+        '{"kind":"Settings","why":"ThemeMissing","what":"dark_mode_theme"}]') as BackupLacks[];
+      expect(lacksText(lacks, true, true)).assertEqual('设置 (长按字符)：取值太长或认不出，没有带上');
+      const scroll = JSON.parse('[{"kind":"Settings","why":"BadValue","what":"scroll_lists"}]') as BackupLacks[];
+      expect(lacksText(scroll, true, true)).assertEqual('设置 (滑动列)：取值太长或认不出，没有带上');
     });
 
     it('says why by the failure\'s name and item', 0, () => {
@@ -92,6 +98,7 @@ export default function backupTest() {
       // its way out told, not the generic one: else only clearing the clipboard ends it
       expect(failedText(CLIPBOARD_UNREAD).startsWith('上次恢复的剪贴板收藏还没放进剪贴板')).assertTrue();
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
+      expect(notExportedText('Unsaved:没写全')).assertEqual('没有备份成：没写全');
       expect(notExportedText('anything')).assertEqual('没有备份成，再试一次');
     });
   });

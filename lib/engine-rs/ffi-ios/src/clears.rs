@@ -107,10 +107,21 @@ thread_local! {
     static CLEARS: RefCell<Clears> = RefCell::default();
 }
 
+/// [f] of what is kept, or [none], nothing kept any more, where it panicked.
+fn calm<T>(none: T, f: impl FnOnce(&mut Clears) -> T) -> T {
+    crate::panics::calm(
+        || {
+            CLEARS.take();
+            none
+        },
+        || CLEARS.with_borrow_mut(f),
+    )
+}
+
 /// Another field, or none: nothing of the last is kept.
 #[uniffi::export]
 pub fn clears_start() {
-    CLEARS.with_borrow_mut(|c| {
+    calm((), |c| {
         c.field += 1;
         c.kept.forget();
     });
@@ -119,42 +130,42 @@ pub fn clears_start() {
 /// Before each Backspace of the user's in the field.
 #[uniffi::export]
 pub fn clears_deleting(seen: Around) {
-    CLEARS.with_borrow_mut(|c| c.deleting(seen.context()));
+    calm((), |c| c.deleting(seen.context()));
 }
 
 /// The field changed by other than a Backspace.
 #[uniffi::export]
 pub fn clears_edited() {
-    CLEARS.with_borrow_mut(|c| c.kept.edited());
+    calm((), |c| c.kept.edited());
 }
 
 #[uniffi::export]
 pub fn clears_moved() {
-    CLEARS.with_borrow_mut(|c| c.kept.moved());
+    calm((), |c| c.kept.moved());
 }
 
 /// 清除 with nothing typed: how many Backspaces it is.
 #[uniffi::export]
 pub fn clears_clear(seen: Around, password: bool) -> ClearsCleared {
-    CLEARS.with_borrow_mut(|c| c.clear(seen.context(), password))
+    calm(ClearsCleared { presses: 0, kept: false }, |c| c.clear(seen.context(), password))
 }
 
 /// ⌫'s swipe is to delete [count] characters before the cursor, or the selection; whether they are kept for 恢复.
 #[uniffi::export]
 pub fn clears_swiped(seen: Around, count: u32, password: bool) -> bool {
-    CLEARS.with_borrow_mut(|c| c.swiped(seen.context(), count as usize, password))
+    calm(false, |c| c.swiped(seen.context(), count as usize, password))
 }
 
 /// 清除 dropped what was typed, the field now [seen] ([Keyboard::clear_typed]'s `again`): whether 恢复 can type it.
 #[uniffi::export]
 pub fn clears_typed(seen: Around, again: bool) -> bool {
-    CLEARS.with_borrow_mut(|c| c.typed(seen.context(), again))
+    calm(false, |c| c.typed(seen.context(), again))
 }
 
 /// 恢复, none where the field changed since or nothing is kept.
 #[uniffi::export]
 pub fn clears_restore(seen: Around, typing: bool) -> ClearsBack {
-    CLEARS.with_borrow_mut(|c| c.restore(&seen.context(), typing))
+    calm(ClearsBack::default(), |c| c.restore(&seen.context(), typing))
 }
 
 #[uniffi::export]

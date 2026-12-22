@@ -7,9 +7,10 @@ private final class Board: Pasteboard {
     var reads = 0
     /// While the system asks.
     var meanwhile: () -> Void = {}
-    func text() -> ClipTake.Copy {
+    func text(most: Int) -> ClipTake.Copy {
         reads += 1
         meanwhile()
+        if case .text(let t) = content, t.utf8.count > most { return .long }
         return content
     }
 }
@@ -198,18 +199,39 @@ final class ClipTakeTests: XCTestCase {
             take.tapped()
             answer()
         }
-        XCTAssertEqual(said.count, 4)
-        XCTAssertEqual(typed + kept, [])
+        // over 100,000 characters: said at the opening, typed by 粘贴 and not kept; over 1 MB neither
+        XCTAssertEqual(said.count, 3)
+        XCTAssertEqual(typed, [String(repeating: "x", count: ClipTake.most + 1)])
+        XCTAssertEqual(kept, [])
+        typed = []
         board.changeCount += 1
         board.content = .text("a")
         board.meanwhile = { XCTAssertEqual(self.trying, self.board.changeCount) }
         trying = board.changeCount
         take.opened()
         XCTAssertEqual(board.reads, 4)
+        board.content = .text("a")
         take.tapped()
         answer()
         XCTAssertEqual(typed, ["a"])
         XCTAssertNil(trying)
+    }
+
+    /// 粘贴 types a copy of a few hundred thousand characters whole, as Android's, without keeping it; one past 1 MB is refused.
+    func testALongPasteIsTypedNotKept() {
+        let long = String(repeating: "长", count: 300_000)
+        board.content = .text(long)
+        take.tapped()
+        answer()
+        XCTAssertEqual(typed, [long])
+        XCTAssertEqual(kept, [])
+        XCTAssertEqual(seen, board.changeCount, "not said again at the next opening")
+        board.changeCount += 1
+        board.content = .text(String(repeating: "x", count: ClipTake.pasteBytes + 1))
+        take.tapped()
+        answer()
+        XCTAssertEqual(typed.count, 1)
+        XCTAssertEqual(said, ["内容太长，键盘不读，请用系统的粘贴"])
     }
 
     func testAPasteWaitingForAFieldThatIsGoneIsDropped() {
@@ -256,6 +278,28 @@ final class ClipTakeTests: XCTestCase {
                      (why: "big-endian with its byte order mark", bytes: Data([0xFE, 0xFF]) + html.data(using: .utf16BigEndian)!),
                      (why: "no mark: UTF-8", bytes: html.data(using: .utf8)!)]
         for page in pages { XCTAssertEqual(ClipTake.htmlText(page.bytes), "你", page.why) }
+    }
+
+    /// Where our reading of HTML is not surely right, the system's text of it is taken.
+    func testHtmlIsReadHereOnlyInACharsetItIsIn() {
+        let gbk = String.Encoding(rawValue: CFStringConvertEncodingToNSStringEncoding(CFStringEncoding(CFStringEncodings.GB_18030_2000.rawValue)))
+        let typed = "<meta http-equiv=\"Content-Type\" content=\"text/html; charset="
+        let rows: [(why: String, html: String, in: String.Encoding, reads: Bool)] = [
+            ("UTF-8 that names no charset", "<p>汉字</p>", .utf8, true),
+            ("UTF-8 as it says", "<meta charset=\"utf-8\"><p>汉字</p>", .utf8, true),
+            ("UTF-8 as it says, the old way, in capitals", typed.uppercased() + "UTF-8\"><P>汉字</P>", .utf8, true),
+            ("UTF-8 unquoted, as Word writes it", "<meta http-equiv=Content-Type content=\"text/html; charset=utf-8\"><p>汉字", .utf8, true),
+            ("GBK as it says", "<meta charset=\"gbk\"><p>汉字</p>", gbk, false),
+            ("GB2312 as it says, the old way", typed + "gb2312\"><p>汉字</p>", gbk, false),
+            ("GBK whose bytes are UTF-8 as well", "<meta charset='gbk'><p>联通</p>", gbk, false),
+            ("GBK that names no charset", "<p>汉字</p>", gbk, false),
+            ("bytes that are not the UTF-8 it says", "<meta charset=utf-8><p>汉字</p>", gbk, false),
+            ("UTF-16 by its mark", "<p>汉字</p>", .utf16, true),
+            ("UTF-16 without one", "<p>abc</p>", .utf16LittleEndian, false),
+            ("a charset spoken of in the text", "<p>charset=gbk 汉字</p>", .utf8, true),
+            ("a page's script in another charset", "<script charset=\"gbk\"></script><p>汉字</p>", .utf8, true),
+        ]
+        for row in rows { XCTAssertEqual(ClipTake.readsHtml(row.html.data(using: row.in)!), row.reads, row.why) }
     }
 
     func testCardsArePlacedOnlyAsFarAsShown() {

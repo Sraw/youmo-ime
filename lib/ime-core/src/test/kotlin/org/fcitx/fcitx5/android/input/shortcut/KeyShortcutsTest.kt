@@ -35,7 +35,7 @@ class KeyShortcutsTest {
     fun theStrokesAreTheEnginesFive() {
         val strokes = KeyCommand.entries.filter { it.stroke != null }
         assertEquals(StrokeKeys.STROKES, strokes.map { it.stroke }.joinToString(""))
-        val filters = listOf(KeyCommand.FilterKind, KeyCommand.Tone1, KeyCommand.Tone2, KeyCommand.Tone3, KeyCommand.Tone4)
+        val filters = listOf(KeyCommand.FilterKind, KeyCommand.Singles, KeyCommand.Tone1, KeyCommand.Tone2, KeyCommand.Tone3, KeyCommand.Tone4)
         assertEquals(strokes + filters, KeyCommand.entries.filter { it.group == KeyCommand.Group.Stroke })
         assertEquals(listOf(1, 2, 3, 4), filters.mapNotNull { it.tone })
         assertEquals(listOf("stroke_h", "stroke_s", "stroke_p", "stroke_n", "stroke_z"), strokes.map { it.key })

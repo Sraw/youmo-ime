@@ -225,6 +225,21 @@ every commit typed on a hardware keyboard lost its wait and read before it. A re
 change the field is caught by its cursor report or by input started anew; a rewrite of the same
 length at the same cursor is not, as for any edit of the app's own.
 
+HarmonyOS makes the same check with the same `CommitCheck` (`ffi-ohos/src/unwritten.rs`, `Typing.awaitWrite`). Its own:
+IME Kit's `insertTextSync` may throw and the text go in all the same, so a throw is judged as a write the field told
+nothing of (`Editing::threw`): kept only where the field reads as before all that waits, and in doubt not, as text typed
+twice is worse than a notice missing. A field that cannot be read is given nothing again, else each tap queues another
+copy; after three such reads the text is let go of, unsaid. Handwriting's and a talk's text, which another field could take,
+is put aside where this one cannot be read: a busy app may take it later. It is offered once the field is told to have
+ended, another starts, or the same one starts again without it; still shown a second on, it is let go of, unsaid. Back
+is such a case: it cuts IME Kit's connection before a talk's last text comes, no `inputStop` told, and every call then
+throws `input method client error`, with the talk's preview left in the box as text, so only the rest is offered
+(`voice::rest_of`). The read before a write is `getForwardSync`, made
+only where the text is not known. And a field's end is often not told, so what is kept goes with `attach` to a field of another kind or application.
+
+On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types
+over what was copied. `Typing.copyOut` puts the cursor at its end where it still stands.
+
 ### `EditorInfo` decides a lot
 
 Password, URL, email, search, no-suggestions and no-personalized-learning flags change what the
@@ -372,6 +387,16 @@ is sent and keeps no cursor of the keyboard's, so: a pair's closing half would s
 Ctrl+Z stops the program running, so 撤销 and 重做 send nothing and say so. `CapabilityFlags.fromEditorInfo` marks it
 `Terminal` and `Sensitive`: nothing is learned there, and the host's punctuation module keeps
 a terminal's toggle apart, off at the start and never saved (`Punctuation::set_terminal`); the start keys a fresh host draws stay by the saved toggle. `TERMINAL` is one of
-`NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). A paste of lines is kept out
-(`pasteText`): a terminal runs each line it is sent, and only its own paste brackets them. Anything of no class counts
-(remote desktops, emulators, old games): there the toolbar's undo only says it can't.
+`NO_WORD_HINTS` (English types as is, no capitals, no correction, as in a URL field). Multi-tap takes its last letter
+back by the ⌫ key, the one deletion Termux passes on (`postedField`). The app queues a key once more after its
+connection has it (`ViewRootImpl.dispatchKeyFromIme`), so the next letter waits for a read to be answered, else the ⌫
+would delete it (on a phone 20 of 50, 48 of 50 under `yes`; the read takes 4 ms, 9 under `yes`). A read before the ⌫
+finds an app that hangs: one 500 ms late is sent no ⌫, letters are added for 10 s without asking again. Nothing before
+the cursor can be read: that the last letter is still there is known only from having sent nothing since
+(`LastPosted`, forgotten by `commits.moved()`, so by each key the service sends or passes on). A key of the terminal's
+own row (Termux's ←) within the time of a multi-tap (600 ms by default) is not seen, and the ⌫ then deletes the letter
+before it; so it does after its CTRL, which made the first letter a control code that is not in the line. Accepted, as
+the only other way is to add letters, none replaced; `docs/faq.md` says to long-press there. An app that hangs between the
+two reads, for more than the two seconds the second one waits, may still delete the new letter. A paste of lines is kept out (`pasteText`): a terminal runs
+each line it is sent, and only its own paste brackets them. Anything of no class counts (remote desktops, emulators,
+old games): there the toolbar's undo only says it can't.

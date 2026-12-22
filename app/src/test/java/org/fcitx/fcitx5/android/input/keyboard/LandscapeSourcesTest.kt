@@ -25,6 +25,8 @@ class LandscapeSourcesTest {
                 // the window under a cutout beside the keys: the display as it is turned, not the keyboard's shape
                 "input/FcitxInputMethodService.kt",
                 "input/keyboard/KeyboardArea.kt",
+                // the toolbar page's own two columns on a low screen, not the keyboard's shape
+                "ui/main/settings/ToolbarEditor.kt",
                 // the theme page's own two columns, not the keyboard's shape
                 "ui/main/settings/theme/ThemeFragment.kt",
                 // the device report says the orientation as it is

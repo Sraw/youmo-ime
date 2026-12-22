@@ -28,6 +28,9 @@ interface KeyHandle : KeyGesture.Key {
 
     var gestureListener: ((KeyHandle, Event) -> Boolean)?
 
+    /** Its touch taken away: no more of it comes to [gestureListener], not even a lift. */
+    var cancelListener: (() -> Unit)?
+
     fun onClick(listener: (KeyHandle) -> Unit)
 
     fun onLongClick(listener: (KeyHandle) -> Boolean)

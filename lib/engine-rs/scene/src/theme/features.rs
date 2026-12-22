@@ -1,7 +1,7 @@
 //! Kotlin `ThemeFeatures`: what 0.6.3, 0.7.0 and 0.7.1 added to a theme, so it says `min-app`, and the reader's checks of it.
 use super::model::{Meta, Picture, Style, Theme};
 use super::raster_icon;
-use super::reader;
+use super::reader::{self, distinct};
 use super::selector::Selector;
 use super::values::{self, Value};
 use crate::kt::{OMap, oget};
@@ -89,16 +89,6 @@ pub fn stickers(styles: &[Style], p: &mut Problems) {
     if files.len() > raster_icon::MAX_STICKERS {
         p.add(files[raster_icon::MAX_STICKERS].1, format!("over {} sticker files", raster_icon::MAX_STICKERS));
     }
-}
-
-fn distinct<T: PartialEq>(v: impl IntoIterator<Item = T>) -> Vec<T> {
-    let mut out = Vec::new();
-    for x in v {
-        if !out.contains(&x) {
-            out.push(x);
-        }
-    }
-    out
 }
 
 // a key's whole face has a sticker, an icon part a content; elsewhere neither is drawn

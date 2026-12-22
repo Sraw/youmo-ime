@@ -292,6 +292,7 @@ fn key(r: &LearnRecord) -> Option<Key> {
         | Pin { .. }
         | Demote { .. }
         | Forget { .. }
+        | ForgetUnsaid { .. }
         | PhraseForget { .. }
         | NoPredict { .. }
         | TableOrderReset { .. }
@@ -449,6 +450,7 @@ fn shifted(r: LearnRecord, by: i32) -> LearnRecord {
         | Pin { .. }
         | Demote { .. }
         | Forget { .. }
+        | ForgetUnsaid { .. }
         | PhraseForget { .. }
         | NoPredict { .. }
         | TableOrderReset { .. }

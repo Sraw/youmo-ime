@@ -2,10 +2,12 @@
 //! phone's touched; what it would restore, clear and skip told back.
 
 use crate::checks::{self, Checked, Checks, Fault, PACK_LAYOUTS, PACKS, THEME_FILES};
-use crate::data::{self, InputMethods, Left, version_for};
+use crate::data::{self, InputMethods, Left, QuickPhraseState, version_for};
 use crate::disk::{self, lock, refusal};
 use crate::export::theme_id;
-use crate::items::{Dst, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, never_restored, on_phone, replaced};
+use crate::items::{
+    Dst, How, ItemKind, KNOWN_V, QUICK_PHRASES, RootId, classify, entry_fits, never_restored, on_phone, replaced,
+};
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
 use crate::manifest::Manifest;
@@ -22,6 +24,7 @@ use std::path::{Path, PathBuf};
 use std::time::Duration;
 use youmo_engine::learn::backup::learn_backup::FORMAT as FXLB;
 use youmo_engine::store::RecordFormat;
+use youmo_host::quickphrase_book::{BUILT_IN, USED, disable};
 use youmo_scene::theme::reader;
 use youmo_settings::schema::{schema, theme_version};
 
@@ -452,6 +455,10 @@ struct Staging<'a> {
     versions: BTreeMap<usize, (bool, bool)>,
     /// item → entry → bytes
     listed: BTreeMap<usize, BTreeMap<String, u64>>,
+    /// the files made here in the staged quick phrases' directory
+    made: BTreeMap<String, u64>,
+    /// the built-in tables' switches put on or taken from the phone's own directory
+    switches: Vec<Step>,
 }
 
 impl Staging<'_> {
@@ -503,7 +510,7 @@ impl Staging<'_> {
         let Fate::Staged(_, dst) = &self.fates[item] else { unreachable!("a skipped item is not staged") };
         let under = name.strip_prefix(self.paths[item].as_str()).unwrap_or("");
         let at = match dst {
-            Dst::Platform | Dst::Stash => None,
+            Dst::Platform | Dst::Stash | Dst::QuickPhrases => None,
             Dst::Root { root, rel } => Some((self.roots.root(*root), format!("{rel}{under}"))),
             Dst::Android => self.roots.android(name).map(|(r, under)| (r, under.to_owned())),
         };
@@ -529,6 +536,7 @@ impl Staging<'_> {
         match dst {
             Dst::Platform | Dst::Android => 0,
             Dst::Stash => self.roots.engine.volume as usize,
+            Dst::QuickPhrases => self.roots.host_data.volume as usize,
             Dst::Root { root, .. } => self.roots.root(*root).volume as usize,
         }
     }
@@ -673,6 +681,64 @@ impl Staging<'_> {
         Ok(())
     }
 
+    /// The backup's switches and times of use put into its quick phrases' directory, which takes the place of the
+    /// phone's whole; the phone's own switches where the backup has none. Without phrases the switches alone.
+    fn check_quick_phrases(&mut self, m: &Manifest) -> Result<(), Refusal> {
+        // Android's own has the files under `android/`
+        if self.rules == Rules::AndroidSame {
+            return Ok(());
+        }
+        let at = |fates: &[Fate], kind| fates.iter().position(|f| matches!(f, Fate::Staged(k, _) if *k == kind));
+        let mut state = None;
+        if let Some(item) = at(&self.fates, ItemKind::QuickPhraseState) {
+            let left = m.items.iter().zip(&self.fates).find_map(|(i, f)| match f {
+                Fate::Skipped(reason) if i.kind == ItemKind::QuickPhrase.name() => Some(*reason),
+                _ => None,
+            });
+            let file = self.staged(self.volume(&Dst::QuickPhrases), &self.paths[item]);
+            let read = match left {
+                Some(reason) => Err(reason),
+                None => QuickPhraseState::read(&fs::read(file).map_err(refusal)?),
+            };
+            match read {
+                Ok(s) => state = Some(s),
+                Err(reason) => self.skip(item, reason)?,
+            }
+        }
+        let phrases = at(&self.fates, ItemKind::QuickPhrase).is_some();
+        let whole = phrases || self.clears.iter().any(|(k, _)| *k == ItemKind::QuickPhrase);
+        let phone = self.roots.host_data.path.join(QUICK_PHRASES);
+        let mut files = Vec::new();
+        for table in BUILT_IN {
+            let name = disable(table);
+            let off = match &state {
+                Some(s) => s.is_off(table),
+                None => whole && disk::there(&phone.join(&name)).map_err(refusal)?,
+            };
+            if off {
+                files.push((name, String::new()));
+            } else if state.is_some() && !whole {
+                self.switches
+                    .push(Step { src: None, dst: Place::of(RootId::HostData, &format!("{QUICK_PHRASES}{name}")) });
+            }
+        }
+        if phrases {
+            files.extend(state.and_then(|s| s.used).map(|used| (USED.to_owned(), used)));
+        }
+        for (name, text) in files {
+            let path = format!("{QUICK_PHRASES}{name}");
+            let to = self.staged(self.roots.host_data.volume as usize, &path);
+            disk::mkdirs(to.parent().unwrap_or(&to)).map_err(refusal)?;
+            fs::write(&to, &text).map_err(refusal)?;
+            if !whole {
+                let src = Some(format!("{STAGING}/{path}"));
+                self.switches.push(Step { src, dst: Place::of(RootId::HostData, &path) });
+            }
+            self.made.insert(path, text.len() as u64);
+        }
+        Ok(())
+    }
+
     /// The value of the theme setting `key` as this phone writes it: the theme's directory, `user:` before it but on
     /// Android.
     fn theme(&self, m: &Manifest, key: &str, value: &str) -> Option<String> {
@@ -694,6 +760,12 @@ impl Staging<'_> {
         for (item, entries) in &self.listed {
             let e: Map<String, Value> = entries.iter().map(|(n, l)| (n.clone(), Value::from(*l))).collect();
             items.insert(self.paths[*item].clone(), Value::Object(e));
+        }
+        if !self.made.is_empty() {
+            let e = items.entry(QUICK_PHRASES).or_insert_with(|| json!({}));
+            e.as_object_mut()
+                .expect("an item's entries")
+                .extend(self.made.iter().map(|(n, l)| (n.clone(), (*l).into())));
         }
         let mut o = Map::new();
         o.insert("items".into(), Value::Object(items));
@@ -720,9 +792,13 @@ impl Staging<'_> {
         }
         for c in &self.clears {
             if let Some(Dst::Root { root, rel }) = cleared(c) {
-                out.push((root, Step { src: None, dst: Place::of(root, &rel) }));
+                // but for the switches of the built-in tables
+                let src = c.0 == ItemKind::QuickPhrase && !self.made.is_empty();
+                let src = src.then(|| format!("{STAGING}/{}", c.1.trim_end_matches('/')));
+                out.push((root, Step { src, dst: Place::of(root, &rel) }));
             }
         }
+        out.extend(self.switches.iter().map(|s| (RootId::HostData, s.clone())));
         out.sort_by_key(|(r, _)| RootId::ALL.iter().position(|x| x == r));
         out.into_iter().map(|(_, s)| s).collect()
     }
@@ -839,6 +915,8 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         parts: BTreeMap::new(),
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
+        made: BTreeMap::new(),
+        switches: Vec::new(),
     };
     let held = lock(roots, None).map_err(refusal)?;
     slot::open(roots, owner, launch, &held)?;
@@ -855,6 +933,7 @@ pub fn inspect(file: &Path, caps: &Caps, roots: &Roots, owner: &Token, launch: &
         .and_then(|m| {
             s.check_items()?;
             s.check_data(&m)?;
+            s.check_quick_phrases(&m)?;
             s.still_owned()?;
             s.write_inspected(&m)?;
             s.still_owned()?;

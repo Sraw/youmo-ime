@@ -13,8 +13,10 @@ import androidx.preference.EditTextPreference
 import androidx.preference.ListPreference
 import androidx.preference.Preference
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.engine.rs.RustKeyboardSizes
 import org.fcitx.fcitx5.android.input.keyboard.LevelPick
 import org.fcitx.fcitx5.android.ui.main.modified.MySwitchPreference
+import org.fcitx.fcitx5.android.ui.main.settings.BottomPaddingPreference
 import org.fcitx.fcitx5.android.ui.main.settings.DialogSeekBarPreference
 import org.fcitx.fcitx5.android.ui.main.settings.EditTextIntPreference
 import org.fcitx.fcitx5.android.ui.main.settings.TwinSeekBarPreference
@@ -29,7 +31,7 @@ abstract class ManagedPreferenceUi<T : Preference>(
     fun isEnabled() = enableUiOn?.invoke() ?: true
 
     /** Stored nowhere itself: shown as the level nearest the [keys]' values, so an older value stays till the user picks. */
-    class Levels(
+    open class Levels(
         @StringRes
         val title: Int,
         key: String,
@@ -46,13 +48,13 @@ abstract class ManagedPreferenceUi<T : Preference>(
 
         fun following(): Boolean = follow?.let { (name, default) -> store.getBoolean(name, default) } ?: false
 
-        fun current(): Int = if (following()) {
+        open fun current(): Int = if (following()) {
             0
         } else {
             first + LevelPick.nearest(keys.map { (name, default) -> store.getInt(name, default) }, levels.map { it.values.toList() })
         }
 
-        fun pick(index: Int, again: Boolean = false): Boolean {
+        open fun pick(index: Int, again: Boolean = false): Boolean {
             // the one shown as the page opens is not written over what is there
             if (!again && index == current()) return true
             if (follow != null && index == 0) {
@@ -70,7 +72,7 @@ abstract class ManagedPreferenceUi<T : Preference>(
             return true
         }
 
-        override fun createUi(context: Context) = object : ListPreference(context) {
+        override fun createUi(context: Context): ListPreference = object : ListPreference(context) {
             override fun getPersistedString(defaultReturnValue: String?) = current().toString()
 
             // never written back as it opens: the search index builds these off the main thread while the keyboard may change them
@@ -101,11 +103,35 @@ abstract class ManagedPreferenceUi<T : Preference>(
             entryValues = labels.indices.map { it.toString() }.toTypedArray()
             entries = labels.map { context.getString(it) }.toTypedArray()
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-            // stored nowhere: without a default the list would not read the level at all
-            setDefaultValue("0")
+            // stored nowhere: without a default the list would not read the level at all. Its 默认 button picks it
+            val standard = LevelPick.nearest(keys.map { it.second }, levels.map { it.values.toList() })
+            setDefaultValue((if (follow?.second == true) 0 else first + standard).toString())
             setTitle(this@Levels.title)
             setDialogTitle(this@Levels.title)
         }
+    }
+
+    /**
+     * 键盘底部边距: 跟随主题, 贴底, 自己调, and the 无, 少 or 多 an older version stored, till another is picked. 自己调 is 贴底's
+     * flag with numbers, dp from the screen's edge: older versions put the keyboard in the same place.
+     */
+    class BottomPadding(@StringRes title: Int, key: String, private val store: SharedPreferences, keys: List<Pair<String, Int>>, follow: Pair<String, Boolean>) :
+        Levels(title, key, store, keys, listOf(Level(R.string.level_flush, 0, 0, 1, -1, -1)), follow = follow) {
+
+        fun held(): List<Int> = keys.map { (name, default) -> store.getInt(name, default) }
+
+        override fun current(): Int = held().let { RustKeyboardSizes.bottomChoice(following(), it[0], it[1], it[2] == 1, it[3] to it[4]) }
+
+        // 自己调 is written by [own]; an old step is only what is there already
+        override fun pick(index: Int, again: Boolean): Boolean = index == current() && !again || index < RustKeyboardSizes.OWN && super.pick(index, again)
+
+        /** [over]: for a slider not moved, what its way up keeps over the navigation bar; -1 for one that was. */
+        fun own(portrait: Int, landscape: Int, over: Pair<Int, Int> = -1 to -1) = store.edit {
+            follow?.let { putBoolean(it.first, false) }
+            keys.zip(listOf(portrait, landscape, 1, over.first, over.second)).forEach { (k, v) -> putInt(k.first, v) }
+        }
+
+        override fun createUi(context: Context): BottomPaddingPreference = BottomPaddingPreference(context, this)
     }
 
     /** Stored nowhere: [pick] writes its keys in one edit. Picking the shown one stores it (a width-derived default becomes set). */
@@ -116,6 +142,8 @@ abstract class ManagedPreferenceUi<T : Preference>(
         private val labels: List<Int>,
         private val current: (Context) -> Int,
         private val pick: (Context, Int) -> Unit,
+        /** Its 默认 button: none picked. */
+        private val unset: () -> Unit,
         private val watched: List<ManagedPreference<String>> = emptyList(),
         enableUiOn: (() -> Boolean)? = null,
     ) : ManagedPreferenceUi<ListPreference>(key, enableUiOn) {
@@ -146,6 +174,11 @@ abstract class ManagedPreferenceUi<T : Preference>(
             // setValue sees no change in the shown one: picked all the same
             override fun callChangeListener(newValue: Any?): Boolean {
                 if (!super.callChangeListener(newValue)) return false
+                if (newValue == UNSET) {
+                    unset()
+                    value = current(context).toString()
+                    return false
+                }
                 if (newValue == value) persist(newValue as? String, again = true)
                 return true
             }
@@ -170,9 +203,13 @@ abstract class ManagedPreferenceUi<T : Preference>(
             entries = labels.map { context.getString(it) }.toTypedArray()
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
             // stored nowhere: without a default the list would not read the one shown at all
-            setDefaultValue("0")
+            setDefaultValue(UNSET)
             setTitle(this@Choice.title)
             setDialogTitle(this@Choice.title)
+        }
+
+        private companion object {
+            const val UNSET = ""
         }
     }
 

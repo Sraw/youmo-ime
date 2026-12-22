@@ -92,9 +92,14 @@ impl AddressLearning {
         Some(Left { field: self.field?, text, started: self.started.clone().unwrap_or_default() })
     }
 
+    /// [Self::left], nothing forgotten since the field started.
+    pub fn held(&self, cleared: i32) -> Option<Left> {
+        self.left().filter(|_| cleared == self.cleared)
+    }
+
     /// The keyboard going away: the field as left, then none.
     pub fn end(&mut self, cleared: i32) -> Option<Left> {
-        let left = self.left().filter(|_| cleared == self.cleared);
+        let left = self.held(cleared);
         *self = Self { unread: self.unread, cleared: self.cleared, ..Self::default() };
         left
     }

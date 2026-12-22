@@ -167,6 +167,66 @@ fn a_pin_is_listed_put_back_after_another_and_taken_off_the_list() {
     });
 }
 
+// @Uat("PY-372")
+#[test]
+fn a_word_of_the_users_deleted_takes_its_pins_and_comes_back_with_them() {
+    let delete: fn(&mut World) -> i64 = |w| {
+        w.keys(PINYIN, "nihao");
+        done(w.press(PINYIN, CandidateAct::Delete, "拟好"))
+    };
+    let page: fn(&mut World) -> i64 = |w| {
+        let words = w.engines.user_words(UserWordKind::Learned);
+        done(w.learning(PINYIN, &LearningOp::RemoveWords(words)))
+    };
+    for act in [delete, page] {
+        let dir = Dir::new();
+        run(&Files::default(), With::dir(&dir), |w| {
+            w.typed_ni_hao();
+            w.keys(PINYIN, "nihao");
+            done(w.press(PINYIN, CandidateAct::Pin, "拟好"));
+            w.afresh(PINYIN);
+            let was = record(&dir).snapshot(0);
+            let token = act(w);
+            assert!(record(&dir).pins.is_empty() && w.listed(Listed::Pins).is_empty());
+            assert_eq!(w.offered(PINYIN, "nihao")[0], "你好");
+            w.undo(PINYIN, token);
+            assert_eq!(record(&dir).snapshot(0), was);
+            assert_eq!(w.offered(PINYIN, "nihao")[0], "拟好");
+            act(w);
+        });
+        run(&Files::default(), With::dir(&dir), |w| assert_eq!(w.offered(PINYIN, "nihao")[0], "你好"));
+    }
+}
+
+// @Uat("PY-372")
+#[test]
+fn a_word_deleted_does_not_come_back_as_a_backups_pin() {
+    run(&Files::default(), With::dir(&Dir::new()), |w| {
+        w.typed_ni_hao();
+        w.keys(PINYIN, "nihao");
+        done(w.press(PINYIN, CandidateAct::Pin, "拟好"));
+        let bytes = w.backup(BackupOp::Copy).bytes.unwrap();
+        done(w.press(PINYIN, CandidateAct::Delete, "拟好"));
+        assert!(w.backup(BackupOp::Restore(bytes)).ok);
+        assert!(w.words(UserWordKind::Learned).is_empty());
+        assert_eq!(w.offered(PINYIN, "nihao")[0], "你好");
+    });
+}
+
+// @Uat("PY-372")
+#[test]
+fn a_dictionary_word_forgotten_stays_pinned() {
+    let dir = Dir::new();
+    run(&Files::default(), With::dir(&dir), |w| {
+        learn_ni(w);
+        w.keys(PINYIN, "ni");
+        done(w.press(PINYIN, CandidateAct::Pin, "拟"));
+        done(w.press(PINYIN, CandidateAct::Delete, "拟"));
+        assert_eq!(record(&dir).pins.len(), 1);
+        assert_eq!(w.offered(PINYIN, "ni")[0], "拟");
+    });
+}
+
 // a scheme this build no longer has: its keys are read as 自然码's, the pin kept under its own name
 #[test]
 fn a_pin_under_a_dropped_scheme_is_listed_and_taken_off() {

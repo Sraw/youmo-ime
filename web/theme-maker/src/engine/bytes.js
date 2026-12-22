@@ -104,7 +104,7 @@ class SceneReader {
         from: this.text(), preset: this.maybeText(), items: this.list(() => ({ text: this.text(), send: this.maybeText() })), options: this.map(),
       })),
       menu: this.list(() => ({ label: this.text(), icon: this.maybeText(), action: this.text() })),
-      sound: this.text(), shortcut: this.maybeText(), letters: this.opt(() => this.list(() => this.text())),
+      sound: this.text(), ownSound: this.maybeText(), shortcut: this.maybeText(), letters: this.opt(() => this.list(() => this.text())),
     });
     // what the page neither shows nor paints: lean, face, margin, the motion, the marks' fates, head and content
     this.bool();

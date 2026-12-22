@@ -184,12 +184,15 @@ fn rs_settings(s: &EngineSettings) -> RsSettings {
         own_keys: s.own_keys.clone(),
         english_suggest: s.english_suggest,
         english_auto_space: s.english_auto_space,
+        english_sentence_caps: s.english_sentence_caps,
         candidate_reading: s.candidate_reading.key().to_uppercase(),
         stroke_singles: s.stroke_singles,
         stroke_mode: s.stroke_mode.key().into(),
         wubi98: s.wubi98,
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
+        aux_mode: s.aux_mode.key().into(),
+        tone_mode: s.tone_mode.key().into(),
     }
 }
 

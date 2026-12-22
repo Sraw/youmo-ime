@@ -10,6 +10,11 @@ publish.workspace = true
 # none: the platform's text measuring comes in through `engine::TextMeasurer`
 [dependencies]
 
+[features]
+# Sogou's key for its encrypted skin container: none of the platforms that import skins through Rust (iOS, HarmonyOS)
+# ship it, so their binaries hold no key and no decryption (Android's own Kotlin import keeps it)
+sealed-skins = []
+
 [dev-dependencies]
 youmo-golden = { path = "../golden" }
 

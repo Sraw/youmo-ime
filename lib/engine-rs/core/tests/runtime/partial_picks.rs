@@ -316,6 +316,39 @@ fn a_tables_pinyin_lookup_keeps_them_as_pinyin_does() {
     });
 }
 
+// 逐字: the word the second letter is for is listed past the first page, on the full keys and the nine
+// @Uat("PY-385")
+#[test]
+fn a_letter_each_goes_on_for_a_word_past_the_first_page() {
+    let mut data = Pinyin::new().word("西安", -9.0, "xi an").word("西", -6.0, "xi").word("安", -6.0, "an");
+    let lone = ["先", "线", "县", "现", "险", "限", "鲜", "仙", "闲", "显"];
+    for (k, c) in lone.into_iter().enumerate() {
+        data = data.word(c, -2.0 - k as f32 / 10.0, "xian");
+    }
+    let mut w = World::of(data);
+    w.put(files::AUX_CODE_DATA, "先=ab\n县=ax\n西=ac\n安=bq\n".into());
+    w.settings.aux_code = AuxScheme::Ziranma;
+    w.settings.aux_mode = StrokeMode::PerChar;
+    w.settings.page_size = 3;
+    let keys = |on: &str| -> Vec<i32> { on.encode_utf16().map(i32::from).collect() };
+    let nine = |on: &str| -> Vec<i32> { on.encode_utf16().map(pinyin_nine_key).collect() };
+    for (typed, a, b) in [(keys("xian"), keys("a"), keys("b")), (nine("9426"), nine("2"), nine("2"))] {
+        w.run(|e| {
+            let press = |e: &mut Engines<'_>, k: &[i32]| {
+                k.iter().map(|&c| e.press(PINYIN, event::CHAR, c)).last().expect("a key")
+            };
+            let s = press(e, &typed);
+            assert!(!listed(&s).contains(&"西安".to_string()) && e.at(PINYIN, "西安") >= 3, "{:?}", listed(&s));
+            act(e, FilterAct::Aux);
+            press(e, &a);
+            let both = press(e, &b);
+            assert_eq!(listed(&both)[0], "西安", "{both:?}");
+            let past = press(e, &b);
+            assert_eq!(code(&past), code(&both), "none has a third character");
+        });
+    }
+}
+
 // the code of a table is the first character's: it ends with the pick, the strokes after stay
 #[test]
 fn an_aux_code_ends_with_the_pick_and_the_rest_strokes_stay() {
@@ -410,5 +443,22 @@ fn a_pick_gone_back_to_and_made_again_does_not_return_what_the_old_one_used() {
         assert_eq!(code(&pick(e, PINYIN, &other)), format!("{other}shi"));
         let s = (0..3).map(|_| back(e)).last().unwrap();
         assert_eq!(code(&s), "duan zhang", "段长's 丿丿 went with it");
+    });
+}
+
+#[test]
+fn the_strokes_drawn_for_a_syllable_listed_are_all_its_character() {
+    let w = world();
+    w.run(|e| {
+        e.reset(PINYIN);
+        assert_eq!(code(&e.keys(PINYIN, FULL)), "duan zhang shi");
+        let listed = e.press(PINYIN, event::TAP, 5);
+        assert_eq!(listed.syllable_listed, 1);
+        assert!(strike(e, PINYIN, "pz").candidates.is_empty());
+        act(e, FilterAct::Clear);
+        let kept = strike(e, PINYIN, "ph");
+        assert_eq!(kept.candidates.iter().map(|c| text(c)).collect::<Vec<_>>(), ["长"]);
+        let picked = pick(e, PINYIN, "长");
+        assert_eq!((code(&picked), picked.syllable_listed), ("duan 长 shi".into(), -1));
     });
 }

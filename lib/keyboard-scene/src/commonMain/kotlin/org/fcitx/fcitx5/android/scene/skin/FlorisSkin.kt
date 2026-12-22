@@ -24,27 +24,52 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
 
     init {
         val ext = SkinJson.parse(f.text(EXTENSION)) as? Map<*, *> ?: throw SkinError(SkinError.Reason.BROKEN, EXTENSION)
-        val themes = (ext["themes"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().mapNotNull { t ->
-            val sheet = (t["id"] as? String)?.let { SkinJson.parse(f.text("stylesheets/$it.json")) as? Map<*, *> }
-            sheet?.let { t to it }
+        // a sheet is a megabyte that reads as twenty: no more of them held than the versions choose from
+        var day: Pair<Map<*, *>, Map<*, *>>? = null
+        var dark: Pair<Map<*, *>, Map<*, *>>? = null
+        var saidDay: Pair<Map<*, *>, Map<*, *>>? = null
+        var saidNight: Pair<Map<*, *>, Map<*, *>>? = null
+        val listed = (ext["themes"] as? List<*>).orEmpty().filterIsInstance<Map<*, *>>().filter { it["id"] is String }.distinctBy { it["id"] }
+        val sheets = listed.asSequence().take(MAX_THEMES)
+            .mapNotNull { t -> (SkinJson.parse(f.text("stylesheets/${t["id"]}.json")) as? Map<*, *>)?.let { t to it } }
+        var read = 0
+        for (theme in sheets) {
+            val (t, sheet) = theme
+            read++
+            when {
+                t["isNight"] == true -> {
+                    saidNight = saidNight ?: theme
+                    dark = dark ?: theme
+                }
+                deep(sheet) -> {
+                    if (t["isNight"] == false) saidDay = saidDay ?: theme
+                    dark = dark ?: theme
+                }
+                else -> day = day ?: theme
+            }
+            // the notes ask only whether there are more
+            if (day != null && dark != null && read > 2) break
         }
-        if (themes.isEmpty()) throw SkinError(SkinError.Reason.NO_KEYBOARD, EXTENSION)
-        fun night(t: Pair<Map<*, *>, Map<*, *>>): Boolean {
-            if (t.first["isNight"] == true) return true
-            val sheet = Sheet(t.second)
-            val bg = sheet.color("window", "background") ?: sheet.color("keyboard", "background")
-            return bg != null && SkinTheme.lum(bg) < DARK
+        // a day theme as deep as a night one, beside one that says it is the night's
+        if (day == null && saidDay != null && saidNight != null) {
+            day = saidDay
+            dark = saidNight
         }
-        val day = themes.firstOrNull { !night(it) }
-        val dark = themes.firstOrNull { night(it) }
+        val main = (day ?: dark)?.first ?: throw SkinError(SkinError.Reason.NO_KEYBOARD, EXTENSION)
         day?.let { roots[Variant.LIGHT] = it.second }
         dark?.let { roots[Variant.DARK] = it.second }
-        more = themes.size > roots.size
+        more = read > roots.size || listed.size > MAX_THEMES
         val meta = ext["meta"] as? Map<*, *> ?: emptyMap<String, Any?>()
-        val main = (day ?: dark)!!.first
         name = (main["label"] as? String)?.takeIf { it.isNotBlank() } ?: (meta["title"] as? String).orEmpty()
         val authors = (main["authors"] as? List<*>) ?: (meta["maintainers"] as? List<*>)
         author = authors.orEmpty().filterIsInstance<String>().joinToString(", ")
+    }
+
+    // whether a sheet's window is dark
+    private fun deep(sheet: Map<*, *>): Boolean {
+        val s = Sheet(sheet)
+        val bg = s.color("window", "background") ?: s.color("keyboard", "background")
+        return bg != null && SkinTheme.lum(bg) < DARK
     }
 
     override val variants: Set<Variant> get() = roots.keys
@@ -74,7 +99,7 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
 
         private fun picture(rule: String): SkinFill.Image? {
             val path = FLEX_URI.find(s.value(rule, "background-image").orEmpty())?.groupValues?.get(1) ?: return null
-            val px = f.pixels(path)
+            val px = f.face(path)
             if (px == null) look.notes += SkinNote.IMAGES
             return px?.let { SkinFill.Image(it, null) }
         }
@@ -148,19 +173,18 @@ class FlorisSkin(private val f: SkinFiles) : SkinSource {
         private fun font() {
             val family = s.value("key", "font-family") ?: s.value("window", "font-family") ?: return
             val name = BACKTICKS.matchEntire(family.trim())?.groupValues?.get(1) ?: return
-            val src = (s.rules["@font `$name`"] as? List<*>)?.firstOrNull() as? Map<*, *>
-            val path = FLEX_URI.find(src?.get("src") as? String ?: return)?.groupValues?.get(1) ?: return
-            val bytes = f.bytes(path) ?: return
-            if (bytes.size > SkinLimits.MAX_FONT_BYTES) {
-                look.notes += SkinNote.TEXT_SIZE
-                return
-            }
-            look.font = path.substringAfterLast('/').lowercase() to bytes
+            val rule = (s.rules["@font `$name`"] as? List<*>)?.firstOrNull() as? Map<*, *>
+            val path = (rule?.get("src") as? String)?.let(FLEX_URI::find)?.groupValues?.get(1)
+            val bytes = path?.let(f::bytes)?.takeIf { it.size <= SkinLimits.MAX_FONT_BYTES }
+            if (bytes == null) look.notes += SkinNote.FONT else look.font = path.substringAfterLast('/').lowercase() to bytes
         }
     }
 
     companion object {
         private const val EXTENSION = "extension.json"
+
+        // the list's themes looked at; a real extension lists under twenty
+        private const val MAX_THEMES = 64
         private val VAR = Regex("var\\((--[\\w-]+)\\)")
         private val FLEX_URI = Regex("uri\\(`flex:/([^`]+)`\\)")
         private val CORNER = Regex("rounded-corner\\(\\s*([\\d.]+)dp")

@@ -27,6 +27,7 @@ import org.fcitx.fcitx5.android.input.scene.SceneMarks
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
+import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.uat.PrefsRule
 import org.junit.Assert.assertEquals
@@ -119,6 +120,18 @@ class ToolbarCommandsHostTest {
         assertEquals("", host.preedit)
         assertTrue(h.field.text.isNotEmpty())
         assertTrue(windows.isAttached(windows.getEssentialWindow(PickerWindow.Key.Symbol)))
+    }
+
+    // as ⋯ itself: what is typed is neither committed nor lost
+    @Test
+    @Uat("KB-474")
+    fun thePanelOpensOverWhatIsTyped() {
+        start(KeyCommand.Panel)
+        ni()
+        swipeQ()
+        assertTrue(windows.currentWindow is StatusAreaWindow)
+        assertEquals("ni", host.preedit)
+        assertEquals("", h.field.text.toString())
     }
 
     // as 符's: the symbols are what was last opened, not the number pad before them

@@ -1116,6 +1116,8 @@ fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
         parts: BTreeMap::new(),
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
+        made: BTreeMap::new(),
+        switches: Vec::new(),
     };
     // the external one on volume 1 written more than the one on volume 0
     for (name, bytes) in [("android/shared_prefs/p.xml", &b"x"[..]), ("android/external/profile", &[0; 5000][..])] {
@@ -1187,4 +1189,52 @@ fn the_aux_code_table_is_replaced_where_the_backup_has_one_and_never_cleared() {
     let without = written("ios", &owns, vec![it("settings", "settings.json")], &[("settings.json", SETTINGS_JSON)]);
     let p = previewed(&without, &ph);
     assert!(p.restore.iter().all(|r| r.kind != ItemKind::AuxCode), "{:?}", p.restore);
+}
+
+fn quick(ph: &Phone) -> Vec<String> {
+    crate::disk::names(&ext(ph.dir.path()).join("data/data/quickphrase.d")).unwrap()
+}
+
+/// The backup restored on a phone with one built-in table off.
+fn on_one_off(owns: &[&str], items: Vec<Item>, entries: &[(&str, &[u8])]) -> (Vec<String>, Preview) {
+    let mut ph = phone();
+    ph.caps = ios(ph.caps);
+    fs::write(ext(ph.dir.path()).join("data/data/quickphrase.d/latex.mb.disable"), "").unwrap();
+    let zip = written("android", owns, items, entries);
+    let p = inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    prepare(&ph.roots, &token(), &LocalState::default(), vec![]).unwrap();
+    commit(&ph.roots, &token()).unwrap();
+    (quick(&ph), p)
+}
+
+// @Uat("ST-492")
+#[test]
+fn a_backup_that_does_not_know_the_switches_leaves_the_phones() {
+    let (item, entry) = (it("quickphrase", "data/quickphrase.d/"), ("data/quickphrase.d/mine.mb", &b"a b"[..]));
+    let state = "quickphrase/state.json";
+    let with = |json: &str| {
+        let items = vec![item.clone(), it("quickphrase-state", state)];
+        on_one_off(&[], items, &[entry, (state, json.as_bytes())])
+    };
+    assert_eq!(on_one_off(&[], vec![item.clone()], &[entry]).0, ["latex.mb.disable", "mine.mb"]);
+    let (left, p) = on_one_off(&["quickphrase"], vec![], &[]);
+    assert_eq!(left, ["latex.mb.disable"], "emptied there, its switches not known");
+    assert!(p.restore.iter().any(|r| r.how == How::Clear), "{:?}", p.restore);
+    // one it knows wins, and only a table of the app's is turned off
+    let known = r#"{"v":1,"off":["emoji.mb","../x","mine.mb"],"used":"u"}"#;
+    assert_eq!(with(known).0, ["emoji.mb.disable", "mine.mb", "mine.used"]);
+    assert_eq!(with(r#"{"v":1,"off":[]}"#).0, ["mine.mb"]);
+    for (bad, reason) in [
+        ("[", SkipReason::BadItem),
+        (r#"{"v":1,"off":["emoji.mb"],"used":5}"#, SkipReason::BadItem),
+        (r#"{"v":2,"off":[]}"#, SkipReason::NewerItem),
+    ] {
+        let (left, p) = with(bad);
+        assert_eq!(left, ["latex.mb.disable", "mine.mb"]);
+        assert_eq!(p.skip.iter().map(|s| s.reason).collect::<Vec<_>>(), [reason]);
+    }
+    // with phrases it cannot restore the phone's stay as they are, the switches too
+    let items = vec![item, it("quickphrase-state", state)];
+    let entries = [("data/quickphrase.d/a.txt", &b"x"[..]), (state, br#"{"v":1,"off":["emoji.mb"]}"#)];
+    assert_eq!(on_one_off(&[], items, &entries).0, ["latex.mb.disable", "old.mb"]);
 }

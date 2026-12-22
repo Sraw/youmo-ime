@@ -312,6 +312,9 @@ impl Session for SharedPinyin<'_> {
     fn last_commit(&self) -> Option<crate::learn::Commit> {
         self.0.borrow().last_commit()
     }
+    fn keys_held(&self) -> usize {
+        self.0.borrow().keys_held()
+    }
     fn hand_back(&mut self) -> HandedBack {
         self.0.borrow_mut().hand_back()
     }

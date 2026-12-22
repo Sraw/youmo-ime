@@ -376,6 +376,14 @@ class EngineBridgeTest {
         bridge.followed(HostAnswered(im, failed, typing, predicting = false, syllables, id, syllablesSaid = emptyList()))
 
     @Test
+    fun whatIsWrittenIsToldApartFromWhatIsTyped() {
+        bridge.followed(HostAnswered(InputMethodCatalog.STROKE, false, typing = true, predicting = false, emptyList(), 0, emptyList(), inking = true))
+        assertEquals(EngineState.SyllableState(InputMethodCatalog.STROKE, true, inking = true), EngineState.syllables.value)
+        answered(InputMethodCatalog.STROKE, typing = true)
+        assertEquals(EngineState.SyllableState(InputMethodCatalog.STROKE, true), EngineState.syllables.value)
+    }
+
+    @Test
     fun aFailedAnswersSyllablesGo() {
         EngineState.syllablesState.value = EngineState.SyllableState(InputMethodCatalog.PINYIN, true, listOf("ni"), 1)
         answered(InputMethodCatalog.PINYIN, failed = true)

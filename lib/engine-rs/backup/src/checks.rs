@@ -81,6 +81,7 @@ pub enum ThemeFault {
         file: String,
         why: String,
     },
+    Sounds(sound_file::Over),
     Pet {
         file: String,
         why: String,
@@ -261,9 +262,18 @@ impl<'a> Checks<'a> {
             let why = raster_icon::sticker_problem(&read(f, raster_icon::MAX_STICKER_BYTES as u64)?);
             why.map_or(Ok(()), |why| Err(ThemeFault::Icon { file: f.clone(), why }))?;
         }
+        let mut sounds = Vec::new();
         for f in &named.sounds {
-            let why = sound_file::check(f, &read(f, sound_file::MAX_BYTES as u64)?).first().map(|p| p.to_string());
-            why.map_or(Ok(()), |why| Err(ThemeFault::Sound { file: f.clone(), why }))?;
+            match sound_file::read(f, &read(f, sound_file::MAX_BYTES as u64)?) {
+                Parsed::Ok { value, .. } => sounds.push(value),
+                Parsed::Failed(p) => {
+                    let why = p.first().map(|p| p.to_string()).unwrap_or_default();
+                    return Err(ThemeFault::Sound { file: f.clone(), why });
+                }
+            }
+        }
+        if let Some(over) = sound_file::over(&sounds) {
+            return Err(ThemeFault::Sounds(over));
         }
         for (_, s) in theme.pet.iter().flat_map(|p| &p.states) {
             let sheet = read(&s.sheet, pet::MAX_SHEET_BYTES as u64)?;

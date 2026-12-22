@@ -17,6 +17,10 @@ const TYPED: &[u8] = include_bytes!("record-073-wbx-typed.bin");
 const FOLDED: &[u8] = include_bytes!("record-073-wbx-folded.bin");
 const TYPED_98: &[u8] = include_bytes!("record-073-wbx98-typed.bin");
 
+// contract: 0.7.3's own bytes, its log told in turn: 山水 remembered by 五笔 then forgotten in pinyin, 水山 forgotten then
+// remembered, the dictionary's 山山 forgotten, the user's own 水水 deleted
+const FORGETS: &[u8] = include_bytes!("record-073-forgets.bin");
+
 fn fcu() -> Code {
     Code::new(kinds::table(&u16s(im::WUBI)), u16s("fcu"))
 }
@@ -34,6 +38,12 @@ pub fn record_of_073(dir: &Path) {
 /// [record_of_073] as 0.7.3 had folded it since.
 pub fn folded_record_of_073(dir: &Path) {
     written(dir, FOLDED);
+}
+
+/// 五笔's 山水 (`mmii`) and 水山 (`iimm`), each forgotten in pinyin too, 山山 forgotten and the user's 水水 deleted, as
+/// 0.7.3 recorded it.
+pub fn forgets_of_073(dir: &Path) {
+    written(dir, FORGETS);
 }
 
 /// [record_of_073] with the 五笔 that learned it: [table], 86's or 98's.

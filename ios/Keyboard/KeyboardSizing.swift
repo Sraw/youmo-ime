@@ -74,6 +74,7 @@ final class KeyboardSizing {
         barHeight.constant = bar
         height.constant = Self.barTop + bar + CGFloat(r.keys + r.bottom)
         self.bar?.codeHeight = code
+        self.bar?.lineHeight = CGFloat(r.line)
         keys?.roomAbove = bar + Self.barTop
     }
 

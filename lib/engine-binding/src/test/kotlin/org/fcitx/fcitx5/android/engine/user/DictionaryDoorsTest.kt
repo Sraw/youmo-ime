@@ -10,6 +10,7 @@ import org.fcitx.fcitx5.android.engine.phrase.CommonWords
 import org.fcitx.fcitx5.android.engine.phrase.CustomPhrases
 import org.fcitx.fcitx5.android.engine.rs.TestFiles
 import org.fcitx.fcitx5.android.engine.rs.ffi.DictionaryException
+import org.fcitx.fcitx5.android.engine.rs.ffi.dictionaryKeptLimits
 import org.fcitx.fcitx5.android.engine.rs.ffi.InternalException
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -78,6 +79,13 @@ class DictionaryDoorsTest {
         compile("a" to sequenceOf("你好 ni'hao 0"))
         dest.writeBytes(dest.readBytes().also { it[it.size - 1] = (it[it.size - 1] + 1).toByte() })
         assertThrows(IOException::class.java) { DictionaryCompiler.open(dest) }
+    }
+
+    @Test
+    fun aKeptDictionaryIsReadToTheEnginesLimits() {
+        val limits = dictionaryKeptLimits()
+        assertEquals(DictionaryCompiler.MAX_KEPT_TEXT, limits.text.toLong())
+        assertEquals(DictionaryCompiler.MAX_KEPT_LINE, limits.line.toInt())
     }
 
     @Test
@@ -156,6 +164,7 @@ class DictionaryDoorsTest {
         told(CancellationException::class.java, DictionaryException.Cancelled())
         told(IOException::class.java, DictionaryException.Io("disk"))
         told(DataFormatException::class.java, DictionaryException.Damaged("bytes"))
+        told(TooManyWords::class.java, DictionaryException.TooLarge("words"))
         val own = IllegalStateException("the call back's own")
         assertEquals(own, told(IllegalStateException::class.java, DictionaryException.Cancelled(), own))
     }

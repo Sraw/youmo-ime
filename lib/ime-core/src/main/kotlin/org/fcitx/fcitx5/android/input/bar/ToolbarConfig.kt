@@ -11,7 +11,7 @@ enum class ToolbarButton(val key: String) {
     CursorMove("cursor_move"),
     Clipboard("clipboard"),
 
-    /** Fixed, the toolbar's last, never in [ToolbarConfig.items]. */
+    /** Fixed, the toolbar's last, never set by the user. */
     More("more"),
     Emoji("emoji"),
 
@@ -43,7 +43,7 @@ enum class ToolbarButton(val key: String) {
     /** English's alone, and not where it never suggests. */
     WordHint("word_hint"),
 
-    /** A password field's own, the toolbar's first; never in [ToolbarConfig.items]. */
+    /** A password field's own, the toolbar's first; never set by the user. */
     NumberRow("number_row"),
 
     /** One character, held to repeat, as the editing panel's arrows. */
@@ -55,32 +55,26 @@ enum class ToolbarButton(val key: String) {
     Vibration("vibration"),
 
     /** 🌐: a tap the next input method, a long press the system's list of them, as the key's. */
-    Globe("globe");
+    Globe("globe"),
+
+    /** 按键: its settings page. */
+    KeySettings("key_settings");
 
     companion object {
         fun ofKey(key: String) = entries.firstOrNull { it.key == key }
 
-        val settable: Set<ToolbarButton> = entries.filterTo(LinkedHashSet()) { it != More && it != NumberRow }
+        val settable: Set<ToolbarButton> = entries.filterTo(LinkedHashSet()) { it != NumberRow }
     }
 }
 
-/**
- * The settings page's lines, as the board crate's `toolbar.rs` reads and writes the stored list (RustBarRules): each
- * [Place]'s heading, the buttons under it its own.
- */
-data class ToolbarConfig(val items: List<Item>) {
+/** The stored list as the board crate's `toolbar.rs` reads and writes it (RustBarRules). */
+object ToolbarConfig {
 
-    /** Where a button is: on the toolbar, shown once it is opened, or pinned at either side, always shown. Ordinals are the crate's. */
-    enum class Place { Toolbar, Left, Right }
-
-    /** What a long press on a button offers (the crate's `Choice`, by ordinal). */
-    enum class Choice { PinLeft, PinRight, Unpin, Remove, Settings }
-
-    sealed interface Item {
-        data class Button(val button: ToolbarButton, val shown: Boolean) : Item
-
-        data class Section(val place: Place) : Item
-    }
+    /**
+     * Where a button is: on the toolbar, shown once it is opened; pinned at either side, always shown; in ⋯'s panel;
+     * hidden, seen on the settings page alone. Ordinals are the crate's.
+     */
+    enum class Place { Toolbar, Left, Right, Panel, Hidden }
 
     data class Situation(
         val voice: Boolean,
@@ -97,21 +91,62 @@ data class ToolbarConfig(val items: List<Item>) {
         val menuHidden: Boolean = false,
     )
 
-    /** [unavailable] drawn greyed in their place, a tap saying why; [menu]: the menu key has the first slot, [left] after it. */
+    /** [unavailable] drawn greyed in their place, a tap saying why; [menu]: the menu key, where a slot shows something to open ([Slots.menu]). */
     data class Layout(
         val toolbar: List<ToolbarButton>,
         val pinned: List<ToolbarButton>,
         val unavailable: Set<ToolbarButton> = emptySet(),
         val left: List<ToolbarButton> = emptyList(),
         val menu: Boolean = true,
-    ) {
-        /** Nothing of the toolbar's to show: the menu key is ⋯ itself. With no menu key the toolbar opens to ⋯ alone. */
-        val moreOnly: Boolean get() = menu && toolbar.all { it == ToolbarButton.More }
-    }
+        /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
+        val panel: List<ToolbarButton> = emptyList(),
+        /** The user has put a button on a side in 0.8.0 or later: before, two slots stay between the sides. */
+        val arranged: Boolean = true,
+    )
 
-    /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. */
-    data class Slots(val count: Int, val cellPx: Int, val toolbar: List<ToolbarButton>, val overflow: List<ToolbarButton>)
+    /**
+     * [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. [menu]: the menu key has the first slot.
+     * [moreOnly]: nothing of the toolbar's to show but ⋯, the menu key ⋯ itself; not even that, no menu key and nothing to
+     * open. With the menu key taken off the toolbar opens to ⋯ alone. [addresses]: room at rest for the address suggestions.
+     * [digits]: a password's 数字行 beside the left's even at rest, as there is no toolbar to open for it.
+     */
+    data class Slots(
+        val count: Int,
+        val cellPx: Int,
+        val toolbar: List<ToolbarButton>,
+        val overflow: List<ToolbarButton>,
+        val menu: Boolean = true,
+        val moreOnly: Boolean = false,
+        val addresses: Boolean = true,
+        val digits: Boolean = false,
+    )
 
-    /** A long press on a button where it is: the menu of [choices], or ([menu] false) the button's own. */
-    data class Press(val place: Place, val menu: Boolean, val choices: List<Choice>)
+    /** A button of the evenly spaced bar: its slot begins at [at], and a touch from [from] until [to] is its. */
+    data class Spot(val at: Int, val from: Int, val to: Int)
+
+    /** The bar a button has to fit on: the menu key there or not, [reserved] slots a pet's; [digits]: a password's 数字行 has one of the toolbar's. */
+    data class Room(val rowPx: Int, val preferredPx: Int, val menu: Boolean, val reserved: Int = 0, val digits: Boolean = false)
+
+    /**
+     * Where a button may go, one menu for a long press on the keyboard and a tap on the settings page: [places] in order,
+     * each with whether the bar has room for it there. [here] null: the toolbar's, with no slot. [toLeft] and [toRight]:
+     * whether it can go one on among those beside it. [twoFree]: no room on the toolbar for want of two free slots, of which
+     * one may be in view.
+     */
+    data class Menu(val here: Place?, val toLeft: Boolean, val toRight: Boolean, val places: List<Pair<Place, Boolean>>, val twoFree: Boolean = false)
+
+    /** [displaced] lost their slot on the bar by it, now first in ⋯'s panel. */
+    data class Moved(val stored: String, val displaced: List<ToolbarButton>)
+
+    /** The settings page: the bar's slots, then every button where it is. */
+    data class Page(
+        val count: Int,
+        val cellPx: Int,
+        val left: List<ToolbarButton> = emptyList(),
+        val toolbar: List<ToolbarButton> = emptyList(),
+        val pinned: List<ToolbarButton> = emptyList(),
+        val overflow: List<ToolbarButton> = emptyList(),
+        val panel: List<ToolbarButton> = emptyList(),
+        val hidden: List<ToolbarButton> = emptyList(),
+    )
 }

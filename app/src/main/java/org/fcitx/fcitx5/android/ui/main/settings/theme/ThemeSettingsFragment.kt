@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.os.Bundle
+import androidx.core.view.ViewCompat
 import androidx.preference.PreferenceScreen
 import androidx.preference.SwitchPreferenceCompat
 import org.fcitx.fcitx5.android.R
@@ -13,6 +14,8 @@ import org.fcitx.fcitx5.android.data.prefs.ManagedPreference
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceCategory
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceFragment
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.data.theme.ThemePrefs
+import org.fcitx.fcitx5.android.ui.main.settings.BottomPaddingPreference
 
 class ThemeSettingsFragment : ManagedPreferenceFragment(ThemeManager.prefs) {
 
@@ -38,6 +41,10 @@ class ThemeSettingsFragment : ManagedPreferenceFragment(ThemeManager.prefs) {
     override fun onCreatePreferences(savedInstanceState: Bundle?, rootKey: String?) {
         super.onCreatePreferences(savedInstanceState, rootKey)
         switchPreference = findPreference(followSystemDayNightTheme.key)!!
+        findPreference<BottomPaddingPreference>(ThemePrefs.BOTTOM_PADDING_LIST)?.apply {
+            insets = { view?.let(ViewCompat::getRootWindowInsets) }
+            onTry = { (parentFragment as? ThemeFragment)?.previewBottom(it) }
+        }
     }
 
     override fun onResume() {

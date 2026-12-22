@@ -54,6 +54,8 @@ class StrokeKeyboard(
         // what the layout's `when="ime=…"` calls it
         private const val SCENE_IME = "stroke"
 
+        private val WRITTEN = (1..9).mapTo(HashSet()) { "stroke/$it" }
+
         // in StrokeKeys.CHARS' order
         private val NAMES = listOf("h", "s", "p", "n", "z", "any", "split", "clear")
 
@@ -90,7 +92,7 @@ class StrokeKeyboard(
         super.onAttachedToWindow()
         scope = CoroutineScope(Dispatchers.Main.immediate + Job()).also { s ->
             s.launch {
-                EngineState.syllables.map { it.im == InputMethodCatalog.STROKE && it.composing }.collectLatest(::showTyping)
+                EngineState.syllables.map { it.im == InputMethodCatalog.STROKE && it.composing && !it.inking }.collectLatest(::showTyping)
             }
         }
     }
@@ -121,8 +123,12 @@ class StrokeKeyboard(
     // a long press's or swipe's letter or digit as it is: sent as a key, h s p n z would be strokes
     override fun onAction(action: KeyAction, source: KeyActionListener.Source) = super.onAction(GroupedKeyboard.resolve(action, source), source)
 
-    // 手写 alone: no places, so GlideInput's down finds no key
-    override val glide = glideInput(letters = { emptyList() }, enabled = { false }) { _, _ -> }
+    // 手写 alone, on the 3×3 the nine keys are written on; no places while it is off, or the guard of swipes while typing
+    // and the two-finger swipes, which go by them, would take these keys for letters
+    override val glide = glideInput(
+        letters = { if (writes) canvas?.shownKeys.orEmpty().filter { it.shortcut in WRITTEN }.map { ' ' to scenePlace(it.id, it.copy == 1) } else emptyList() },
+        enabled = { false },
+    ) { _, _ -> }
 
     override fun onInputMethodUpdate(ime: InputMethodEntry) {
         super.onInputMethodUpdate(ime)

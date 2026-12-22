@@ -132,6 +132,7 @@ impl Follow {
             selected,
             offers: false,
             said: true,
+            wrote: Vec::new(),
         });
         self
     }

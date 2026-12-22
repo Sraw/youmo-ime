@@ -193,6 +193,8 @@ class RustEngineConversionsTest {
             tables = mapOf("wubi" to TableSettings(autoSelect = true, keyLabels = KeyLabels.ROOTS)), ownKeys = listOf("ab"),
             candidateReading = ReadingStyle.ZHUYIN, strokeSingles = 3, strokeMode = EngineSettings.STROKE_PER_CHAR, wubi98 = true,
             auxCode = EngineSettings.AUX_ZIRANMA,
+            auxMode = EngineSettings.STROKE_PER_CHAR,
+            toneMode = EngineSettings.STROKE_ANY,
         )
         val rs = rsSettings(s)
         assertEquals(listOf("Z_ZH"), rs.fuzzy)
@@ -202,6 +204,8 @@ class RustEngineConversionsTest {
         assertEquals(listOf(EngineSettings.XIAOHE, 5, 3, true, listOf("ab")), listOf(rs.shuangpin, rs.pageSize, rs.strokeSingles, rs.wubi98, rs.ownKeys))
         assertEquals(EngineSettings.STROKE_PER_CHAR, rs.strokeMode)
         assertEquals(EngineSettings.AUX_ZIRANMA, rs.auxCode)
+        assertEquals(EngineSettings.STROKE_PER_CHAR, rs.auxMode)
+        assertEquals(EngineSettings.STROKE_ANY, rs.toneMode)
     }
 
     @Test

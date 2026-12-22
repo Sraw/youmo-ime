@@ -92,16 +92,22 @@ pub struct EngineSettings {
     pub english_suggest: bool,
     /// 自动加空格: a word picked from the bar, or a corrected one before punctuation, takes a space after it.
     pub english_auto_space: bool,
+    /// 句首自动大写, the keyboard's: Shift is its own, the words offered at a sentence's start go by this.
+    pub english_sentence_caps: bool,
     /// 候选词注音.
     pub candidate_reading: ReadingStyle,
     /// 首页单字.
     pub stroke_singles: i32,
-    /// 笔画筛选方式: 首字 or 逐字. Kotlin's has none: it filters by the first character alone.
+    /// The way of 笔画筛选's strokes. Kotlin's has none: it filters by the first character alone.
     pub stroke_mode: StrokeMode,
+    /// The tones'.
+    pub tone_mode: StrokeMode,
     /// 五笔 and 五笔拼音 type with 98's tables.
     pub wubi98: bool,
     /// 辅助码's table. Kotlin's has none.
     pub aux_code: AuxScheme,
+    /// The way of its letters.
+    pub aux_mode: StrokeMode,
     /// Typed with till the platform read the user's: no word of what 0.7.3's 调频 was. In no equality, changing nothing
     /// typed.
     pub stand_in: bool,
@@ -130,11 +136,14 @@ impl Default for EngineSettings {
             own_keys: None,
             english_suggest: true,
             english_auto_space: true,
+            english_sentence_caps: true,
             candidate_reading: ReadingStyle::Off,
             stroke_singles: STROKE_SINGLES,
             stroke_mode: StrokeMode::Head,
+            tone_mode: StrokeMode::PerChar,
             wubi98: false,
             aux_code: AuxScheme::Off,
+            aux_mode: StrokeMode::Head,
             stand_in: false,
         }
     }
@@ -169,11 +178,14 @@ impl PartialEq for EngineSettings {
             && self.own_keys == o.own_keys
             && self.english_suggest == o.english_suggest
             && self.english_auto_space == o.english_auto_space
+            && self.english_sentence_caps == o.english_sentence_caps
             && self.candidate_reading == o.candidate_reading
             && self.stroke_singles == o.stroke_singles
             && self.stroke_mode == o.stroke_mode
+            && self.tone_mode == o.tone_mode
             && self.wubi98 == o.wubi98
             && self.aux_code == o.aux_code
+            && self.aux_mode == o.aux_mode
     }
 }
 

@@ -35,6 +35,27 @@ class ClearURLsTest {
         assertEquals("https://example.com/p", clearUrls.transform("https://example.com/p?utm_source=x#utm_campaign=y"))
     }
 
+    // instagram's redirection rule takes the end of `igsh=…U=` and of `menu=1` for a link wrapped in this one
+    @Test
+    fun whatARedirectionNamesIsTakenOnlyWhereItIsALink() {
+        assertEquals(
+            "https://www.instagram.com/reel/C8abc/",
+            clearUrls.transform("https://www.instagram.com/reel/C8abc/?igsh=MWFiY2RlZmdoNXU=")
+        )
+        for (url in listOf("https://www.instagram.com/direct/new/?text=a&menu=1", "https://mysku.ru/search/?page=2&user=3")) {
+            assertEquals(url, clearUrls.transform(url))
+        }
+    }
+
+    @Test
+    fun aPageAnAmpLinkNamesWithoutItsSchemeIsALink() {
+        assertEquals(
+            "https://www.example.com/news/1?id=2",
+            clearUrls.transform("https://www.google.com/amp/s/www.example.com/news/1?id=2&utm_source=x")
+        )
+        assertEquals("https://example.com/a", clearUrls.transform("https://www.google.com/amp/s/https://example.com/a"))
+    }
+
     @Test
     fun anEscapedKeyIsMatchedAsItReads() {
         assertEquals("https://example.com/p?id=1", clearUrls.transform("https://example.com/p?utm%5Fsource=x&id=1"))

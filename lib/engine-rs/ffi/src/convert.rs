@@ -254,6 +254,7 @@ pub enum RsAction {
     Glide { glide: Option<RsGlidePath>, readings: Option<Vec<RsGlideReading>> },
     Stroke { stroke: u16 },
     Cursor { at: i32 },
+    Tap { at: i32 },
     Step { by: i32 },
     LookUp,
     Reset,
@@ -297,6 +298,7 @@ impl From<RsAction> for Action {
             },
             RsAction::Stroke { stroke } => Action::Stroke(stroke),
             RsAction::Cursor { at } => Action::Cursor(at),
+            RsAction::Tap { at } => Action::Tap(at),
             RsAction::Step { by } => Action::Step(by),
             RsAction::LookUp => Action::LookUp,
             RsAction::Reset => Action::Reset,
@@ -310,6 +312,7 @@ impl From<RsAction> for Action {
                 selected: c.selected,
                 offers: c.offers,
                 said: c.said,
+                wrote: Vec::new(),
             }),
         }
     }
@@ -355,6 +358,7 @@ impl From<Action> for RsAction {
             },
             Action::Stroke(stroke) => RsAction::Stroke { stroke },
             Action::Cursor(at) => RsAction::Cursor { at },
+            Action::Tap(at) => RsAction::Tap { at },
             Action::Step(by) => RsAction::Step { by },
             Action::LookUp => RsAction::LookUp,
             Action::Reset => RsAction::Reset,
@@ -439,6 +443,9 @@ pub struct RsSettings {
     /// 自动加空格.
     #[uniffi(default = true)]
     pub english_auto_space: bool,
+    /// 句首自动大写.
+    #[uniffi(default = true)]
+    pub english_sentence_caps: bool,
     pub candidate_reading: String,
     pub stroke_singles: i32,
     /// `Head` or `PerChar`.
@@ -449,6 +456,8 @@ pub struct RsSettings {
     pub symbols: bool,
     /// 辅助码: `Off`, `Ziranma` or `Imported`.
     pub aux_code: String,
+    pub aux_mode: String,
+    pub tone_mode: String,
 }
 
 impl From<&RsSettings> for EngineSettings {
@@ -488,16 +497,19 @@ impl From<&RsSettings> for EngineSettings {
             own_keys: s.own_keys.clone(),
             english_suggest: s.english_suggest,
             english_auto_space: s.english_auto_space,
+            english_sentence_caps: s.english_sentence_caps,
             candidate_reading: match s.candidate_reading.as_str() {
                 "PINYIN" => ReadingStyle::Pinyin,
                 "ZHUYIN" => ReadingStyle::Zhuyin,
                 _ => ReadingStyle::Off,
             },
             stroke_singles: s.stroke_singles,
-            stroke_mode: StrokeMode::of(&s.stroke_mode),
+            stroke_mode: StrokeMode::of(&s.stroke_mode, StrokeMode::Head),
             wubi98: s.wubi98,
             symbols: s.symbols,
             aux_code: AuxScheme::of(&s.aux_code),
+            aux_mode: StrokeMode::of(&s.aux_mode, StrokeMode::Head),
+            tone_mode: StrokeMode::of(&s.tone_mode, StrokeMode::PerChar),
             stand_in: false,
         }
     }
@@ -538,6 +550,7 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         own_keys: s.own_keys.clone(),
         english_suggest: s.english_suggest,
         english_auto_space: s.english_auto_space,
+        english_sentence_caps: s.english_sentence_caps,
         candidate_reading: match s.candidate_reading {
             ReadingStyle::Pinyin => "PINYIN",
             ReadingStyle::Zhuyin => "ZHUYIN",
@@ -549,6 +562,8 @@ pub(crate) fn rs_settings(s: &EngineSettings, nine_keys: RsNineKeys) -> RsSettin
         wubi98: s.wubi98,
         symbols: s.symbols,
         aux_code: s.aux_code.key().into(),
+        aux_mode: s.aux_mode.key().into(),
+        tone_mode: s.tone_mode.key().into(),
     }
 }
 

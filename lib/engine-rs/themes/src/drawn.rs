@@ -2,8 +2,9 @@
 //! they were (`.drawn/`, beside the theme's own files, which an export and a backup take instead). A theme without
 //! them is not drawn: nothing the keyboard decodes is a stranger's file, or larger than the app found it may be.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs;
+use std::hash::Hash;
 use std::io;
 use std::path::Path;
 use youmo_backup::THEME_XML;
@@ -78,35 +79,42 @@ pub fn to_draw(dir: &Path) -> io::Result<Option<ToDraw>> {
 fn by_version(theme: &Theme) -> (BTreeSet<String>, BTreeSet<String>) {
     const DARK: &str = "dark";
     let all = || {
-        theme
-            .styles
-            .iter()
-            .flat_map(|s| s.values.iter().flat_map(move |(p, v)| s.selectors.iter().map(move |x| (x, p, v))))
+        theme.styles.iter().flat_map(|s| {
+            s.values.iter().flat_map(move |(p, v)| {
+                let file = if let Value::OfFill(Fill::Image { file, .. }) = v { Some(file) } else { None };
+                s.selectors.iter().map(move |x| {
+                    let mut day = x.clone();
+                    let night = day.scenes.remove(DARK);
+                    ((day, p), night, file)
+                })
+            })
+        })
     };
-    let (mut light, mut dark) = (BTreeSet::new(), BTreeSet::new());
-    for (x, p, v) in all() {
-        let Value::OfFill(Fill::Image { file, .. }) = v else { continue };
-        if x.scenes.contains(DARK) {
-            dark.insert(file.clone());
-            continue;
-        }
-        light.insert(file.clone());
-        let replaced = all().any(|(y, q, _)| {
-            q == p && y.scenes.contains(DARK) && {
-                let mut y = y.clone();
-                y.scenes.remove(DARK);
-                y == *x
-            }
-        });
-        if !replaced {
-            dark.insert(file.clone());
-        }
-    }
+    let (light, dark) = sorted(all);
     if theme.variants.0 {
         (light, if theme.variants.1 { dark } else { BTreeSet::new() })
     } else {
         (BTreeSet::new(), dark)
     }
+}
+
+// the images of the light version and of the dark one: of [all] that sets something, what it sets as the light version
+// reads it, whether the dark one alone has it, its image
+fn sorted<'a, K: Eq + Hash, I: Iterator<Item = (K, bool, Option<&'a String>)>>(
+    all: impl Fn() -> I,
+) -> (BTreeSet<String>, BTreeSet<String>) {
+    let replaced: HashSet<K> = all().filter(|(_, night, _)| *night).map(|(k, ..)| k).collect();
+    let (mut light, mut dark) = (BTreeSet::new(), BTreeSet::new());
+    for (k, night, file) in all() {
+        let Some(file) = file else { continue };
+        if !night {
+            light.insert(file.clone());
+        }
+        if night || !replaced.contains(&k) {
+            dark.insert(file.clone());
+        }
+    }
+    (light, dark)
 }
 
 /// Whether the app may make the copies of a theme it did not import (a restored one's, or another rule's): no, once it
@@ -169,4 +177,40 @@ pub fn drawn(dir: &Path) -> Option<Drawn> {
         Some(Copy { width: p.next()?.parse().ok()?, height: p.next()?.parse().ok()?, file: p.next()?.to_string() })
     };
     Some(Drawn { light, dark, copies: lines.map(copy).collect::<Option<_>>()? })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::sorted;
+    use std::cell::Cell;
+    use std::hash::{Hash, Hasher};
+
+    struct Counted<'a>(u32, &'a Cell<u32>);
+
+    impl PartialEq for Counted<'_> {
+        fn eq(&self, o: &Self) -> bool {
+            self.1.set(self.1.get() + 1);
+            self.0 == o.0
+        }
+    }
+    impl Eq for Counted<'_> {}
+    impl Hash for Counted<'_> {
+        fn hash<H: Hasher>(&self, h: &mut H) {
+            self.0.hash(h);
+        }
+    }
+
+    #[test]
+    fn thousands_of_day_and_night_pictures_are_each_compared_a_few_times() {
+        let compared = Cell::new(0);
+        let (day, night, both) = ("day".to_string(), "night".to_string(), "both".to_string());
+        let all = || {
+            let days = (0..10_000).map(|i| (Counted(i, &compared), false, Some(&day)));
+            let nights = (0..10_000).map(|i| (Counted(i, &compared), true, Some(&night)));
+            days.chain(nights).chain([(Counted(10_000, &compared), false, Some(&both))])
+        };
+        let (light, dark) = sorted(all);
+        assert_eq!((light, dark), ([both.clone(), day.clone()].into(), [both.clone(), night.clone()].into()));
+        assert!(compared.get() < 50_000, "{}", compared.get());
+    }
 }

@@ -30,14 +30,14 @@ object PasswordField {
     private fun isPassword(field: VoiceCommit.Field) = (field.inputType and KIND).let { it == PASSWORD || it == SHOWN_PASSWORD }
 
     // an id of a layout's: Compose's view has none, Flutter's one made at run time (below the resources'). A WebView may
-    // have one too, its passwords say they are the web's
-    private fun alone(field: VoiceCommit.Field) = field.fieldId >= FIRST_RESOURCE_ID && field.inputType and VARIATION != WEB_PASSWORD
+    // have one too, its fields say they are the web's
+    internal fun alone(field: VoiceCommit.Field) = field.fieldId >= FIRST_RESOURCE_ID && field.inputType and VARIATION !in WEB
 
     private const val FIRST_RESOURCE_ID = 0x01000000
 
-    // InputType's TYPE_MASK_VARIATION and TYPE_TEXT_VARIATION_WEB_PASSWORD
+    // InputType's TYPE_MASK_VARIATION and TYPE_TEXT_VARIATION_WEB_EDIT_TEXT, _WEB_EMAIL_ADDRESS and _WEB_PASSWORD
     private const val VARIATION = 0xff0
-    private const val WEB_PASSWORD = 0xe0
+    private val WEB = setOf(0xa0, 0xd0, 0xe0)
 
     // TYPE_MASK_CLASS with the variation; TYPE_CLASS_TEXT's TYPE_TEXT_VARIATION_PASSWORD and _VISIBLE_PASSWORD
     private const val KIND = 0xfff

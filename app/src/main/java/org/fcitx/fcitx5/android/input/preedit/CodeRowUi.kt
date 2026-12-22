@@ -5,6 +5,8 @@
 package org.fcitx.fcitx5.android.input.preedit
 
 import android.content.Context
+import android.graphics.Rect
+import android.os.Bundle
 import android.text.SpannedString
 import android.util.TypedValue
 import android.view.GestureDetector
@@ -14,7 +16,11 @@ import android.widget.HorizontalScrollView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.core.text.buildSpannedString
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.isVisible
+import androidx.customview.widget.ExploreByTouchHelper
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.InputFeedbacks
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -36,6 +42,9 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
 
     /** In code points (HostApi.moveCursor). */
     var onTap: ((Int) -> Unit)? = null
+
+    /** A tap within the code, as [onTap]'s: its syllable is listed too (HostApi.tapCode). */
+    var onTapSyllable: ((Int) -> Unit)? = null
 
     /** The row grown for editing, or back ([RustCodeRow.enlarged]). */
     var onEnlarged: ((Boolean) -> Unit)? = null
@@ -74,16 +83,30 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
 
     val syllables = SyllableStrip(ctx, theme)
 
+    // the way back to the whole code's end: a long code fills the row, or is scrolled, and leaves no room past it
+    private val pastEnd = View(ctx).apply {
+        id = R.id.code_row_end
+        visibility = View.GONE
+        contentDescription = ctx.getString(R.string.a11y_code_end)
+        setOnClickListener { tapped(codePoints(), listed = false) }
+    }
+
     override val root: View = LinearLayout(ctx).apply {
         orientation = LinearLayout.HORIZONTAL
         // wrapped, the code shrinks, not the syllables
         add(row, LinearLayout.LayoutParams(if (wrap) wrapContent else 0, matchParent, 1f))
+        add(pastEnd, LinearLayout.LayoutParams(ctx.dp(PAST_END), matchParent))
         add(syllables, LinearLayout.LayoutParams(wrapContent, matchParent))
     }
 
     private var auxShown = 0
     private var preeditShown = ""
     private var revealing = false
+
+    // the syllables a tap lists and the one listed, as the panel says
+    private var places = emptyList<IntRange>()
+    private var listedNow = -1
+    private val spoken by lazy { Spoken() }
 
     init {
         val taps = GestureDetector(ctx, object : GestureDetector.SimpleOnGestureListener() {
@@ -98,9 +121,12 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
                     return true
                 }
                 if (preeditShown.isEmpty()) return false
-                asked++
-                grow(true)
-                onTap?.invoke(RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown))
+                val end = shownAt(preeditShown.lastIndex..preeditShown.lastIndex, auxShown).last + 1
+                val past = e.x - upView.totalPaddingLeft > layout.getPrimaryHorizontal(minOf(end, upView.text.length))
+                val at = RustCodeRow.tapAt(offset, cursorShown, auxShown, preeditShown)
+                // with no place past the end, the last letter's right half is the end
+                if (past || syllables.isVisible && at == codePoints()) tapped(codePoints(), listed = false)
+                else tapped(at, listed = true)
                 return true
             }
 
@@ -131,6 +157,53 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         // touches are the detector's; this is a screen reader's double tap
         upView.setOnClickListener { if (notice > 0) onNotice?.invoke() }
         upView.isClickable = false
+        ViewCompat.setAccessibilityDelegate(upView, spoken)
+        upView.setOnHoverListener { _, e -> spoken.dispatchHoverEvent(e) }
+    }
+
+    private fun codePoints() = preeditShown.codePointCount(0, preeditShown.length)
+
+    private fun tapped(at: Int, listed: Boolean) {
+        asked++
+        grow(true)
+        (if (listed) onTapSyllable else onTap)?.invoke(at)
+    }
+
+    // each syllable on its own to a screen reader, which cannot tell where in the row a double tap falls
+    private inner class Spoken : ExploreByTouchHelper(upView) {
+        override fun getVirtualViewAt(x: Float, y: Float): Int {
+            val offset = upView.layout?.getOffsetForHorizontal(0, x - upView.totalPaddingLeft) ?: return HOST_ID
+            return places.indexOfFirst { val at = shownAt(it, auxShown); offset in at.first..at.last + 1 }.takeIf { it >= 0 } ?: HOST_ID
+        }
+
+        override fun getVisibleVirtualViews(ids: MutableList<Int>) {
+            ids.addAll(places.indices)
+        }
+
+        override fun onPopulateNodeForVirtualView(id: Int, node: AccessibilityNodeInfoCompat) {
+            val place = places.getOrNull(id)
+            val layout = upView.layout
+            if (place == null || layout == null || place.last >= preeditShown.length) {
+                node.contentDescription = ""
+                @Suppress("DEPRECATION")
+                node.setBoundsInParent(Rect(0, 0, 1, 1))
+                return
+            }
+            node.contentDescription = ctx.getString(R.string.a11y_code_syllable, preeditShown.substring(place), id + 1, places.size)
+            node.isSelected = id == listedNow
+            node.addAction(AccessibilityNodeInfoCompat.ACTION_CLICK)
+            val at = shownAt(place, auxShown)
+            val left = upView.totalPaddingLeft + layout.getPrimaryHorizontal(at.first).toInt()
+            val right = upView.totalPaddingLeft + layout.getPrimaryHorizontal(at.last + 1).toInt()
+            @Suppress("DEPRECATION")
+            node.setBoundsInParent(Rect(left, 0, maxOf(right, left + 1), maxOf(upView.height, 1)))
+        }
+
+        override fun onPerformActionForVirtualView(id: Int, action: Int, arguments: Bundle?): Boolean {
+            val place = places.getOrNull(id)?.takeIf { action == AccessibilityNodeInfoCompat.ACTION_CLICK } ?: return false
+            tapped(preeditShown.codePointCount(0, place.last + 1), listed = true)
+            return true
+        }
     }
 
     // the cursor to the character edge under the finger, each step felt; the magnifier follows
@@ -162,7 +235,13 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         enlarged = on
         if (on) normalSize = upView.textSize
         upView.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (on) normalSize * RustCodeRow.ENLARGED_TEXT else normalSize)
+        spaceEnd()
         onEnlarged?.invoke(on)
+    }
+
+    /** None before syllables beside the code: it would push them away as the row grows. */
+    fun spaceEnd() {
+        pastEnd.isVisible = enlarged && !syllables.isVisible
     }
 
     private var normalSize = 0f
@@ -183,6 +262,11 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         // the steps asked on the code before are dropped, never answered
         asked = if (code == preeditShown) maxOf(0, asked - 1) else 0
         preeditShown = code
+        if (places != inputPanel.codeSyllables || listedNow != inputPanel.syllableListed) {
+            places = inputPanel.codeSyllables
+            listedNow = inputPanel.syllableListed
+            spoken.invalidateRoot()
+        }
         // at every key: not asked of a row never touched
         grow((enlarged || touched) && RustCodeRow.enlarged(enlarged, touched, preeditShown.isEmpty(), cursorShown))
         if (preeditShown.isEmpty() && holding) {
@@ -211,6 +295,7 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
 
     companion object {
         private const val REVEAL_MARGIN = 32
+        private const val PAST_END = 48
 
         private const val GAP = "  "
     }

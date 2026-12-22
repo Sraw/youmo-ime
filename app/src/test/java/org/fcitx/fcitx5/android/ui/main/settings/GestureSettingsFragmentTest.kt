@@ -5,7 +5,9 @@
 package org.fcitx.fcitx5.android.ui.main.settings
 
 import android.content.DialogInterface
-import androidx.appcompat.app.AlertDialog
+import android.graphics.Rect
+import android.view.View
+import android.widget.RadioButton
 import androidx.navigation.fragment.findNavController
 import androidx.preference.PreferenceManager
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -25,9 +27,8 @@ import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
-import org.robolectric.shadows.ShadowDialog
 
-/** 手势: a way's command picked from the key swipes' grouped list, 无 a button of its own. */
+/** 手势: a way's command picked from the key swipes' picker, 无 over its tabs. */
 @RunWith(RobolectricTestRunner::class)
 @Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
 class GestureSettingsFragmentTest {
@@ -42,39 +43,82 @@ class GestureSettingsFragmentTest {
 
     private fun label(c: KeyCommand) = st.s(KeyShortcutLooks.of(c).label)
 
-    private fun picker(): AlertDialog {
-        st.pref(R.string.two_finger_down).performClick()
+    private val stored get() = AppPrefs.getInstance().internal.twoFingerGestures
+
+    private fun picker(way: Int = R.string.two_finger_down): CommandPicks {
+        st.pref(way).performClick()
         st.idle()
-        return ShadowDialog.getLatestDialog() as AlertDialog
+        return CommandPicks()
     }
 
     @Test
-    fun aWaysCommandIsPickedUnderTheKeySwipesGroupsOrSetToNone() {
+    fun aWaysCommandIsPickedFromItsGroupsTabOrSetToNone() {
         st.open(SettingsRoute.Gestures)
-        var dialog = picker()
-        val list = dialog.listView
-        val items = (0 until list.adapter.count).map { list.adapter.getItem(it).toString() }
-        assertEquals(items.toString(), st.s(R.string.shortcut_group_edit), items[0])
-        val stroke = items.indexOf(st.s(R.string.shortcut_group_stroke))
-        assertTrue(items.toString(), stroke > 0 && items.indexOf(label(KeyCommand.Tone1)) > stroke)
-        assertTrue(items.toString(), items.indexOf(label(KeyCommand.Toolbar)) in items.indexOf(st.s(R.string.shortcut_group_keyboard)) until stroke)
-        // the default's checked
-        assertEquals(items.indexOf(label(KeyCommand.Toolbar)), list.checkedItemPosition)
-        list.performItemClick(null, items.indexOf(label(KeyCommand.Tone1)), 0)
-        st.idle()
-        val stored = AppPrefs.getInstance().internal.twoFingerGestures
+        var picks = picker()
+        // the default's group is open, it marked
+        assertEquals(st.s(R.string.shortcut_group_panel), picks.openTab())
+        assertEquals(listOf(label(KeyCommand.Panel)), picks.marked())
+        assertFalse(picks.none()!!.isChecked)
+        picks.pick(KeyCommand.Tone1)
+        assertFalse(picks.dialog.isShowing)
         assertEquals("tone_1", RustTwoFinger.shown(stored.getValue())!!.second[1])
         assertEquals(label(KeyCommand.Tone1), st.pref(R.string.two_finger_down).summary.toString())
-        dialog = picker()
-        dialog.getButton(DialogInterface.BUTTON_NEUTRAL).performClick()
+        picks = picker()
+        assertEquals(st.s(R.string.shortcut_group_stroke), picks.openTab())
+        assertEquals("low in its tab, and in sight", listOf(label(KeyCommand.Tone1)), picks.marked())
+        // from another tab too
+        picks.open(st.s(R.string.shortcut_group_edit))
+        picks.none()!!.performClick()
         st.idle()
+        assertFalse(picks.dialog.isShowing)
         assertEquals("none", RustTwoFinger.shown(stored.getValue())!!.second[1])
         assertEquals(st.s(R.string.two_finger_none), st.pref(R.string.two_finger_down).summary.toString())
+        picks = picker()
+        assertTrue(picks.none()!!.isChecked)
+        assertEquals("nothing to go to: the first", 0, picks.tabs.selectedTabPosition)
+        assertEquals(emptyList<String>(), picks.marked())
+    }
+
+    @Test
+    fun everyTabHasItsOwnGroupAtOneHeightAndTheChosenOnesIsTold() {
+        st.open(SettingsRoute.Gestures)
+        val picks = picker()
+        val pages = picks.dialog.findViewById<View>(R.id.command_pages)!!
+        val height = pages.height
+        RustTwoFinger.offered().forEachIndexed { i, (group, commands) ->
+            picks.open(st.s(KeyShortcutLooks.groupName(group)))
+            assertEquals(commands.map(::label), picks.names())
+            assertEquals(height, pages.height)
+            assertTrue(picks.rows().all { it.height >= 48 * st.activity.resources.displayMetrics.density })
+            assertEquals(group.key, group == KeyCommand.Group.Panel, picks.tabs.getTabAt(i)!!.badge != null)
+        }
+        // one stop a row, a radio button said chosen or not; the tab says it has the chosen one
+        picks.open(st.s(R.string.shortcut_group_panel))
+        val row = picks.rows().first { it.isChecked }.createAccessibilityNodeInfo()
+        assertEquals(RadioButton::class.java.name to true, row.className to (row.isCheckable && row.isChecked))
+        val tab = picks.tabs.getTabAt(picks.tabs.selectedTabPosition)!!.view.createAccessibilityNodeInfo()
+        assertTrue(tab.isSelected)
+        assertEquals("its name and that", st.s(R.string.shortcut_group_has_chosen, st.s(R.string.shortcut_group_panel)), tab.contentDescription.toString())
+        assertTrue(st.s(R.string.shortcut_group_panel) in tab.contentDescription)
+    }
+
+    @Test
+    @Config(qualifiers = "zh-rCN-w640dp-h360dp-land-xhdpi", fontScale = 2f)
+    fun turnedAtTheLargestFontTheChosenRowAndNoneAreInSight() {
+        prefs.set(stored, RustTwoFinger.with(stored.getValue(), 1, "tone_4"))
+        st.open(SettingsRoute.Gestures)
+        val picks = picker()
+        assertEquals(listOf(label(KeyCommand.Tone4)), picks.marked())
+        // 无 by 取消, no row of the list's room taken
+        val none = picks.dialog.getButton(DialogInterface.BUTTON_NEUTRAL)
+        assertTrue(none.getGlobalVisibleRect(Rect()))
+        none.performClick()
+        st.idle()
+        assertEquals("none", RustTwoFinger.shown(stored.getValue())!!.second[1])
     }
 
     @Test
     fun theSwitchKeepsTheCommandsAndIsCopiedForBeforeTheFirstUnlockAsThePageIsLeft() {
-        val stored = AppPrefs.getInstance().internal.twoFingerGestures
         st.open(SettingsRoute.Gestures)
         val commands = RustTwoFinger.shown(stored.getValue())!!.second
         st.pref(R.string.two_finger_gestures).performClick()

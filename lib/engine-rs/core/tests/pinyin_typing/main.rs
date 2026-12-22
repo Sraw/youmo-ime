@@ -32,6 +32,7 @@ mod demote;
 mod habit;
 mod kept;
 mod keys_shown;
+mod marked;
 mod reads_along;
 mod touches;
 #[allow(dead_code)]

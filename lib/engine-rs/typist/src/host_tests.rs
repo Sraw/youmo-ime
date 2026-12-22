@@ -200,6 +200,19 @@ fn commit_first_in_a_temp_mode_takes_its_first_and_nothing_where_none_is_listed(
     assert_eq!(t.commit_first(true).unwrap().commit, "");
 }
 
+// its word is in the field already, but quick input's keyword is not
+#[test]
+fn commit_first_in_quick_input_opened_from_english_takes_its_first() {
+    let mut t = open(&pack("english-quick", &[]));
+    let mine = b"#youmo-quickphrase-v2\nyx me@example.com\n".to_vec();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    t.set_method(im::ENGLISH, true).unwrap();
+    t.quick_phrase(true).unwrap();
+    let shown = typed(&mut t, "yx").candidates[0].clone();
+    let r = t.commit_first(true).unwrap();
+    assert_eq!((r.commit, r.quick_phrase), (shown, false));
+}
+
 #[test]
 fn a_tap_on_quick_inputs_code_row_moves_its_cursor() {
     let mut t = open(&pack("quick-cursor", &[]));
@@ -295,4 +308,36 @@ fn the_bars_toggles_are_offered_and_flipped_by_button() {
     assert!(t.flip(Button::FullWidth).unwrap().is_none());
     offer(&mut s, &[]);
     assert!(!s.trad_simp && !s.full_width && !s.punctuation);
+}
+
+#[test]
+fn quick_inputs_notes_are_told_past_the_bars_candidates() {
+    let mut t = open(&pack("quick-notes", &[]));
+    let mine: String = (0..20).map(|i| format!("k{i} text{i}\n")).collect();
+    let mine = format!("#youmo-quickphrase-v2\n{mine}").into_bytes();
+    t.set_files(&[("data/quickphrase.d/mine.mb".into(), mine)]).unwrap();
+    let r = t.quick_phrase(true).unwrap();
+    assert!(r.hints.len() < 20, "{r:?}");
+    let page = t.candidates_read(0, 100).unwrap();
+    let noted =
+        page.words.iter().zip(&page.hints).take(20).filter(|(w, h)| w.strip_prefix("text") == h.strip_prefix('k'));
+    assert_eq!((page.words.len(), page.hints.len(), noted.count()), (21, 21, 20), "{page:?}");
+}
+
+#[test]
+fn quick_inputs_entry_is_told_for_its_menu_and_gone_from_the_open_list_once_deleted() {
+    let mut t = open(&pack("quick-menu", &[]));
+    let mine = |lines: &str| {
+        ("data/quickphrase.d/mine.mb".to_string(), format!("#youmo-quickphrase-v2\n{lines}").into_bytes())
+    };
+    t.set_files(&[mine("ab hello\ncd world\n")]).unwrap();
+    assert_eq!(t.quick_phrase_at(0).unwrap(), None);
+    t.quick_phrase(true).unwrap();
+    let at = |t: &Typist, i| t.quick_phrase_at(i).unwrap().map(|f| (f.key, f.content, f.mine));
+    assert_eq!(at(&t, 1), Some(("cd".into(), "world".into(), true)));
+    // ＋添加
+    assert_eq!(at(&t, 2), None);
+    t.set_files(&[mine("cd world\n")]).unwrap();
+    let shown = t.shown_now();
+    assert!(shown.quick_phrase && shown.candidates[0] == "world" && shown.commit.is_empty(), "{shown:?}");
 }

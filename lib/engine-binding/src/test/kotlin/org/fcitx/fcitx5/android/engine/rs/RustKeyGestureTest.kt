@@ -59,7 +59,7 @@ class RustKeyGestureTest {
             tell("wakeAt $atMs")
         }
         override fun buzz(longPress: Boolean) = tell("buzz $longPress")
-        override fun sound(key: SoundKey, system: SoundKey) = tell("sound $key $system")
+        override fun sound(key: SoundKey, system: SoundKey, own: String?) = tell("sound $key $system")
         override fun showPressed(pressed: Boolean) = tell("pressed $pressed")
         override fun click(): Boolean {
             acted("click")
@@ -160,6 +160,25 @@ class RustKeyGestureTest {
         gesture = RustKeyGesture(key, platform, SLOP)
         assertTrue(gesture.onTouch(KeyGesture.ACTION_DOWN, 5f, 5f, 0, 0))
         assertEquals(listOf("pressed true", "Down", "pressed false"), told)
+    }
+
+    @Test
+    fun `a press tells the platform the key's own sound with its class`() {
+        val told = mutableListOf<String?>()
+        val platform = Key(1)
+        val sounds = object : KeyGesture.Platform by platform {
+            override fun sound(key: SoundKey, system: SoundKey, own: String?) {
+                told += listOf("$key", own)
+            }
+        }
+        val gesture = RustKeyGesture(platform, sounds, SLOP)
+        platform.gesture = Driven(gesture::onTouch, gesture::tap, gesture::cancelGestures, gesture::wake, { emptyList() }, gesture)
+        for (own in listOf("a.wav", null)) {
+            gesture.ownSound = own
+            gesture.onTouch(KeyGesture.ACTION_DOWN, 5f, 5f, 0, 0)
+            gesture.onTouch(KeyGesture.ACTION_UP, 5f, 5f, 0, 10)
+        }
+        assertEquals(listOf("LETTER", "a.wav", "LETTER", null), told)
     }
 
     @Test

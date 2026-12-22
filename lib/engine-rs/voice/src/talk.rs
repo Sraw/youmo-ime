@@ -6,10 +6,11 @@
 //! text it keeps, which the raw text is matched against.
 
 use crate::jtext::{
-    Text, among, ascii_digit, equals_ignore_case, is_ideographic, letter_or_digit, starts_with, starts_with_at, take,
-    trim_end, trim_end_by, u16s,
+    Text, among, ascii_digit, equals_ignore_case, is_ideographic, is_ws, letter_or_digit, starts_with, starts_with_at,
+    take, trim_end, trim_end_by, u16s,
 };
 use crate::live::Heard;
+use crate::numbers::{self, Kind};
 use crate::spaces;
 use crate::text;
 use crate::writing::VoiceWriting;
@@ -18,6 +19,9 @@ use crate::writing::VoiceWriting;
 const SAID_DIGITS: &str = "零〇一二两三四五六七八九十百千幺";
 // what the polish writes inside a number in digits
 const IN_NUMBERS: &str = ".:%/";
+// what is said inside a number beside its digits
+const SAID_IN_NUMBERS: &str = "万亿点分之比";
+const KINDS: [Kind; 6] = [Kind::Value, Kind::Digits, Kind::Time, Kind::Percent, Kind::Model, Kind::Ratio];
 const PERCENT: &str = "百分之";
 const UNITS: &str = "万亿";
 // a pause's mark left at the end goes for the stop; a colon, a question's or an exclamation's was meant
@@ -96,7 +100,7 @@ impl VoiceTalk {
         let part = heard.whole[self.typed.len()..heard.settled].to_vec();
         let before = std::mem::replace(&mut self.typed, heard.whole[..heard.settled].to_vec());
         // a sound alone between two marks (「嗯，」) types nothing, as it would alone
-        let typed = text::clean(&part).map(|t| self.out(&t, &before)).unwrap_or_default();
+        let typed = cleaned(&part, &before).map(|t| self.out(&t, &before)).unwrap_or_default();
         if !typed.is_empty() {
             self.typed_any = true;
         }
@@ -114,7 +118,7 @@ impl VoiceTalk {
         let mut before = Text::new();
         let mut from = 0;
         for cut in self.kept_at.iter().copied().chain(std::iter::once(whole.len())) {
-            let piece = text::clean(&whole[from..cut]).unwrap_or_default();
+            let piece = cleaned(&whole[from..cut], &before).unwrap_or_default();
             out.extend(self.out(&piece, &before));
             before.extend_from_slice(&piece);
             from = cut;
@@ -124,6 +128,11 @@ impl VoiceTalk {
 
     fn newly_settled(&self, heard: &Heard) -> bool {
         heard.settled > self.typed.len() && starts_with(&heard.whole, &self.typed)
+    }
+
+    /// The whole heard text as last told.
+    pub fn last(&self) -> &[u16] {
+        &self.last
     }
 
     /// Left in the field as text (input restarted, the cursor unknown): all heard counts as typed.
@@ -156,7 +165,7 @@ impl VoiceTalk {
         let from = found.unwrap_or_else(|| self.same_prefix(whole));
         // what is in the field before it: a number there counts for 「数字后」, a said is not matched across it
         let before = if found.is_some() { &self.typed[..] } else { take(&self.typed, from) };
-        text::clean(&whole[from..]).map(|t| self.out(&t, before))
+        cleaned(&whole[from..], before).map(|t| self.out(&t, before))
     }
 
     // the settled part changed after all (it should not): what differs is typed, not dropped
@@ -181,6 +190,11 @@ impl VoiceTalk {
             } else if i == raw.len() {
                 return None;
             } else if ascii_digit(typed[j]) && (among(raw[i], SAID_DIGITS) || starts_with_at(raw, &percent, i)) {
+                if let Some((said, wrote)) = number_written(&raw[i..], &typed[j..]) {
+                    i += said;
+                    j += wrote;
+                    continue;
+                }
                 let from = j;
                 while j < typed.len() && (ascii_digit(typed[j]) || among(typed[j], IN_NUMBERS)) {
                     j += 1;
@@ -223,6 +237,27 @@ impl VoiceTalk {
         out.extend(u16s(if english { "." } else { "。" }));
         Some(out)
     }
+}
+
+// two English words left and heard after it keep their space, which the clean-up of a text's start drops
+fn cleaned(text: &[u16], before: &[u16]) -> Option<Text> {
+    let out = text::clean(text)?;
+    let ascii = |c: Option<&u16>| c.is_some_and(|&c| c < 0x80 && !is_ws(c));
+    let apart = text.first().is_some_and(|&c| is_ws(c)) && ascii(before.last()) && ascii(out.first());
+    Some(if apart { [&[0x20][..], &out].concat() } else { out })
+}
+
+// how much of [raw] was said for the number [typed] starts with, and its length there: the longest run some kind writes so
+fn number_written(raw: &[u16], typed: &[u16]) -> Option<(usize, usize)> {
+    let digits = typed.iter().take_while(|&&c| ascii_digit(c) || among(c, IN_NUMBERS)).count();
+    // a sentence's mark after it, not the number's
+    let digits = trim_end_by(&typed[..digits], |c| among(c, ".:")).len();
+    let wrote = digits + typed[digits..].iter().take_while(|&&c| among(c, UNITS)).count();
+    let most = raw.iter().take_while(|&&c| among(c, SAID_DIGITS) || among(c, SAID_IN_NUMBERS)).count();
+    (1..=most)
+        .rev()
+        .find(|&said| KINDS.iter().any(|&kind| numbers::written(&raw[..said], kind) == typed[..wrote]))
+        .map(|said| (said, wrote))
 }
 
 fn said_digit_at(raw: &[u16], at: usize) -> bool {

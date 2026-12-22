@@ -266,15 +266,14 @@ pub struct CalculationOffer {
 }
 
 impl CalculationOffer {
-    pub fn new(worked: Worked, at: i32) -> Self {
-        Self { worked, at, reached: false }
+    pub fn new(worked: Worked, at: i32, reported: bool) -> Self {
+        Self { worked, at, reached: reported }
     }
 
     pub fn keeps(&mut self, start: i32, end: i32) -> bool {
         let here = start == self.at && end == start;
         self.reached |= here;
-        // or a late report of a key typed before the sum's last: Android's, which offers before the field reports;
-        // HarmonyOS offers once it has, so its offer starts reached
+        // or a late report of a key typed before the sum's last, offered before the field reported
         here || !self.reached && end == start && start < self.at
     }
 

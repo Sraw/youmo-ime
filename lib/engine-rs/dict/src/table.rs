@@ -134,6 +134,16 @@ impl Table {
         Ok(out.bytes())
     }
 
+    /// Leaves out the table's own entries and phrases of [removed] (`lexicon/remove.tsv`), whatever their code or marker;
+    /// how many entries went. A character never goes.
+    pub fn leave_out(&mut self, removed: &HashSet<String>) -> usize {
+        let before = self.entries.len();
+        let stays = |text: &String| !removed.contains(text) || text.chars().count() == 1;
+        self.entries.retain(|e| stays(&e.1));
+        self.phrases.retain(stays);
+        before - self.entries.len()
+    }
+
     /// Codes the codeless phrases by the 组词规则, as libime does; how many the rules cannot code, left out.
     pub fn code_phrases(&mut self) -> Result<usize> {
         if self.phrases.is_empty() {
@@ -415,6 +425,23 @@ mod tests {
             ("键码=a\n[数据]\na\n", "t:3: expected \"code text\", got \"a\""),
         ] {
             assert_eq!(Table::read(text, "t").err().unwrap().0, wrong);
+        }
+    }
+
+    #[test]
+    fn a_wrong_word_of_the_tables_own_is_left_out_under_every_code() {
+        let mut t = Table::read(
+            "键码=abcd\n码长=4\n拼音=@\n[组词规则]\ne2=p11+p12+p21+p22\n[数据]\naa 甲\nbb 乙\ncc 丙\naabb 甲乙\naabb 甲丙\nab 甲乙\n@jiayi 甲乙\n[词组]\n乙甲\n乙丙\n",
+            "t",
+        )
+        .unwrap();
+        assert_eq!(t.leave_out(&["甲乙", "乙甲", "丙", "丁丁"].map(String::from).into()), 3);
+        t.code_phrases().unwrap();
+        assert_eq!(found(&t, "aabb"), ["甲丙"], "the others of its code stay");
+        assert_eq!(found(&t, "cc"), ["丙"], "a character");
+        assert_eq!(found(&t, "bbcc"), ["乙丙"]);
+        for code in ["ab", "@jiayi", "bbaa"] {
+            assert!(found(&t, code).is_empty(), "{code}");
         }
     }
 

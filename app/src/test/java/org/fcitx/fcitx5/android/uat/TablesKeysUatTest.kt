@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.res.Configuration
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
@@ -26,12 +27,14 @@ import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
+import org.junit.Assert.assertNotSame
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -166,6 +169,27 @@ class TablesKeysUatTest {
         h.tap(h.keyWithId(R.id.button_confirm)!!)
         assertTrue(h.api.calls.toString(), h.sentSyms().last().startsWith("sendKey(sym=${0xff0d},"))
         h.typed("")
+        assertNotNull(h.keyWithId(R.id.button_return))
+    }
+
+    // the keyboard made anew under a code kept: told the field again, it is still typing
+    @Test
+    @Uat("TBL-48")
+    fun confirmStaysThroughAFoldWithTheCode() {
+        val h = harness(InputMethodCatalog.WUBI, "五笔", wubi())
+        val code = HostEvent.InputPanel(FormattedText(arrayOf("ggg"), intArrayOf(0), 3), FormattedText.Empty, FormattedText.Empty)
+        h.api.inputPanelCached = code
+        h.emit(code)
+        assertNotNull(h.keyWithId(R.id.button_confirm))
+        val was = h.inputView
+        RuntimeEnvironment.setQualifiers("w337dp-h841dp-port-420dpi")
+        h.service.onConfigurationChanged(Configuration(h.service.resources.configuration))
+        h.idle()
+        h.relayout()
+        assertNotSame("made anew", was, h.inputView)
+        assertNotNull(h.keyWithId(R.id.button_confirm))
+        h.api.inputPanelCached = HostEvent.InputPanel.EMPTY
+        h.emit(HostEvent.InputPanel.EMPTY)
         assertNotNull(h.keyWithId(R.id.button_return))
     }
 

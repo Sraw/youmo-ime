@@ -1,7 +1,6 @@
-// What an imported theme is read with, the system's image, font and cipher calls behind youmo-themes' Codec. A file of its
+// What an imported theme is read with, the system's image and font calls behind youmo-themes' Codec. A file of its
 // own: a task's function may call only what it imports.
 import { drawing } from '@kit.ArkGraphics2D';
-import { cryptoFramework } from '@kit.CryptoArchitectureKit';
 import { image } from '@kit.ImageKit';
 import { openTheme, themeFileNames, ThemeCodec, ThemeImageSize, ThemeLayouts, ThemeOpened, ThemePixels } from 'libyoumo_ohos.so';
 
@@ -54,25 +53,12 @@ function fontReads(path: string): boolean {
   }
 }
 
-function aesCbc(key: Uint8Array, iv: Uint8Array, sealed: Uint8Array): Uint8Array | null {
-  try {
-    const cipher = cryptoFramework.createCipher('AES256|CBC|PKCS7');
-    const params: cryptoFramework.IvParamsSpec = { algName: 'IvParamsSpec', iv: { data: iv } };
-    cipher.initSync(cryptoFramework.CryptoMode.DECRYPT_MODE,
-      cryptoFramework.createSymKeyGenerator('AES256').convertKeySync({ data: key }), params);
-    return cipher.doFinalSync({ data: sealed }).data;
-  } catch (e) {
-    return null;
-  }
-}
-
 function codec(): ThemeCodec {
   return {
     imageSize: imageReads,
     fontReads: fontReads,
     pixels: (bytes: Uint8Array, max: number) =>
-      withSource(() => image.createImageSource(bytes.slice().buffer), (s: image.ImageSource) => pixelsOf(s, max)),
-    aesCbc: aesCbc
+      withSource(() => image.createImageSource(bytes.slice().buffer), (s: image.ImageSource) => pixelsOf(s, max))
   };
 }
 

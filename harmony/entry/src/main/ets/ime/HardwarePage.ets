@@ -4,6 +4,7 @@
 import { css } from './scene/ScenePainter';
 import { HARDWARE, HardShown } from './Hardware';
 import { windowColors } from './HardwareLook';
+import { keptHead } from './OverApp';
 import { Shown, Typing } from './Typing';
 
 @Entry
@@ -13,7 +14,7 @@ struct HardwarePage {
   @Local hard: HardShown = HARDWARE.shown;
   @Local colors: Record<string, number> = windowColors();
 
-  @Monitor('shown.candidates', 'shown.preedit', 'shown.aux', 'shown.code', 'shown.said', 'shown.vertical', 'hard.said')
+  @Monitor('shown.candidates', 'shown.preedit', 'shown.aux', 'shown.code', 'shown.said', 'shown.kept', 'shown.vertical', 'hard.said')
   changed(): void {
     HARDWARE.relayout();
   }
@@ -39,7 +40,7 @@ struct HardwarePage {
     if (this.hard.said !== '') {
       return this.hard.said;
     }
-    return this.shown.said !== '' ? this.shown.said : this.shown.aux + (this.shown.code || this.shown.preedit);
+    return this.shown.said !== '' ? this.shown.said : keptHead(this.shown) + this.shown.aux + (this.shown.code || this.shown.preedit);
   }
 
   @Builder
@@ -80,6 +81,11 @@ struct HardwarePage {
               .maxLines(1)
               .textOverflow({ overflow: TextOverflow.Ellipsis })
               .layoutWeight(1)
+              .onClick(() => {
+                if (this.hard.said === '' && this.shown.said === '' && this.shown.kept !== '') {
+                  Typing.writeKept();
+                }
+              })
             if (this.hard.said === '' && this.shown.said !== '' && this.shown.undoable) {
               Text(this.shown.act).id('hw-undo').fontSize(15).fontColor(this.color('accentKey', 0xFF1A73E8))
                 .onClick(() => Typing.undoAct())

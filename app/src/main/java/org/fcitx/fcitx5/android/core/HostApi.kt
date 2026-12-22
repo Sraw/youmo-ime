@@ -101,6 +101,9 @@ interface TypingApi {
     suspend fun retype(typing: Retyping, keyboard: Any?): Boolean
     suspend fun moveCursor(position: Int)
 
+    /** A tap on the code at [position]: the cursor there, and the syllable it falls in listed alone. */
+    suspend fun tapCode(position: Int)
+
     suspend fun triggerQuickPhrase()
 
     /** Null for ＋添加, or none shown. */

@@ -93,6 +93,10 @@ impl Typist {
         self.act(Action::Cursor(at))
     }
 
+    pub fn mark(&mut self, at: i32) -> Snapshot {
+        self.act(Action::Tap(at))
+    }
+
     pub fn backspace(&mut self) -> Snapshot {
         self.act(Action::Backspace)
     }

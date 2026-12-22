@@ -1,42 +1,58 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { BAR_HEADINGS, BAR_NAMES, BarRow, moved, movedBy } from '../main/ets/common/BarButtons';
-
-function rows(keys: string): BarRow[] {
-  return keys.split(' ').map((k: string) => new BarRow(k, true));
-}
-
-function said(rows: BarRow[]): string {
-  return rows.map((r: BarRow) => r.key).join(' ');
-}
+import type { BarPlace } from 'libyoumo_ohos.so';
+import { BAR_NAMES, BAR_PLACES, barChoice, barDropRefused, barMovedSaid, barRefusedRow, barSteppedSaid, barWantsTwo, barWithPins, barWordsFit } from '../main/ets/common/BarButtons';
 
 export default function barButtonsTest() {
   describe('BarButtons', () => {
-    it('a_button_moves_over_a_heading_into_the_next_place', 0, () => {
-      const page = rows('|left |toolbar clipboard globe |right emoji hide');
-      expect(said(moved(page, 2, 1))).assertEqual('|left clipboard |toolbar globe |right emoji hide');
-      expect(said(moved(page, 5, 4))).assertEqual('|left |toolbar clipboard globe emoji |right hide');
-      expect(said(moved(page, 6, 7))).assertEqual(said(page));
+    // @Uat("TB-372")
+    it('the_menu_on_the_keyboard_names_each_place_and_what_is_full', 0, () => {
+      expect(Array.from(BAR_PLACES.keys()).map((p: string) => barChoice(p, true)).join(' '))
+        .assertEqual('放到左边 放到右边 展开后显示 从工具栏移除 隐藏');
+      expect(barChoice('left', false)).assertEqual('放到左边（满了）');
+      expect(barChoice('toolbar', false, true)).assertEqual('展开后显示（要空出两格）');
     });
 
-    // the keyboard may have pinned one since the page was drawn: moved from where it is now
-    it('a_button_moves_by_its_name_from_where_it_is', 0, () => {
-      const page = rows('|left emoji |toolbar clipboard |right hide');
-      expect(said(movedBy(page, 'clipboard', -1))).assertEqual('|left emoji clipboard |toolbar |right hide');
-      expect(said(movedBy(page, 'clipboard', 1))).assertEqual('|left emoji |toolbar |right clipboard hide');
-      for (const still of [movedBy(page, 'emoji', -1), movedBy(page, 'hide', 1), movedBy(page, 'globe', 1)]) {
-        expect(said(still)).assertEqual(said(page));
-      }
+    // @Uat("TB-390")
+    it('a_refused_drop_turns_its_row_red_and_says_how_many_slots_it_wants', 0, () => {
+      const places = ['left', 'right', 'toolbar', 'panel', 'hidden'];
+      const one: BarPlace[] = places.map((place: string): BarPlace => ({ place: place, fits: place !== 'toolbar', twoFree: place === 'toolbar' }));
+      expect(places.map((p: string) => barWantsTwo(one, p)).join(' ')).assertEqual('false false true false false');
+      expect(barDropRefused(barWantsTwo(one, 'toolbar'))).assertEqual('展开后放不下，要空出两格');
+      expect(barDropRefused(barWantsTwo(one, 'left'))).assertEqual('两边满了，先拿一个下来');
+      expect(['left', 'right', 'toolbar'].map((p: string) => barRefusedRow(p, true)).join(' ')).assertEqual('false false true');
+      expect(['left', 'right', 'toolbar'].map((p: string) => barRefusedRow(p, false)).join(' ')).assertEqual('true true false');
     });
 
-    it('a_heading_never_moves', 0, () => {
-      const page = rows('|left |toolbar clipboard |right hide');
-      expect(said(moved(page, 1, 0))).assertEqual(said(page));
-      expect(said(moved(page, 3, 4))).assertEqual(said(page));
+    // @Uat("TB-372")
+    it('a_pin_away_for_now_keeps_its_slot', 0, () => {
+      expect(barWithPins(['undo', 'emoji', 'more'], ['quick_input', 'emoji']).join(' ')).assertEqual('undo emoji more quick_input');
     });
 
-    it('the_globe_and_the_three_places_have_names', 0, () => {
+    // @Uat("TB-392")
+    it('what_a_move_did_is_said_with_whom_it_sent_to_the_panel', 0, () => {
+      expect(barMovedSaid('clipboard', 'left', [])).assertEqual('剪贴板在左边了');
+      expect(barMovedSaid('theme', 'toolbar', ['clipboard'])).assertEqual('主题放进展开栏了，剪贴板挪到了面板');
+      expect(barMovedSaid('theme', 'toolbar', ['clipboard', 'globe'])).assertEqual('主题放进展开栏了，剪贴板、切换输入法挪到了面板');
+      expect(barMovedSaid('theme', 'hidden', [])).assertEqual('主题藏起来了，在「工具栏按钮」设置里找回');
+      expect(barMovedSaid('theme', 'hidden', [], true)).assertEqual('主题藏起来了');
+      expect(barSteppedSaid('globe', false, [])).assertEqual('切换输入法往左挪了');
+    });
+
+    // @Uat("TB-394")
+    it('more_is_a_button_like_the_others', 0, () => {
+      expect(barMovedSaid('more', 'left', [])).assertEqual('「更多」按钮在左边了');
+    });
+
+    // @Uat("TB-390")
+    it('words_on_the_bar_are_whole_or_not_there', 0, () => {
+      const slot = 36;
+      const hint = 5 * 13;
+      expect([1, 2, 3, 9].map((free: number) => barWordsFit(hint, free * slot)).join(' ')).assertEqual('false false true true');
+      expect([1, 2, 3, 9].map((free: number) => barWordsFit(2 * hint, free * slot)).join(' ')).assertEqual('false false false true');
+    });
+
+    it('the_globe_has_a_name', 0, () => {
       expect(BAR_NAMES.get('globe')).assertEqual('切换输入法');
-      expect(Array.from(BAR_HEADINGS.keys()).join(' ')).assertEqual('|left |toolbar |right');
     });
   });
 }

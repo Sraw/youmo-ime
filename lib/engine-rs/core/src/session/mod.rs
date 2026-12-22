@@ -14,6 +14,7 @@ pub mod enforced;
 pub mod field_journal;
 pub mod habit_order;
 pub mod long_placing;
+mod marked;
 pub mod nine_keys;
 pub mod offer_rules;
 pub mod pager;
@@ -145,6 +146,11 @@ pub trait Session {
         None
     }
 
+    /// [text]'s [hint] over its characters, one each, where it is of aux codes: letters, never pinyin (`la`, `ou`).
+    fn codes_over(&self, _text: &[u16], _hint: &[u16]) -> Vec<Text> {
+        Vec::new()
+    }
+
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
         None
     }
@@ -171,6 +177,12 @@ pub trait Session {
         0
     }
 
+    /// How many keys are typed and not put in yet, those of its picks too but not the one that starts a
+    /// lookup: a Backspace may delete none, or two.
+    fn keys_held(&self) -> usize {
+        0
+    }
+
     /// The pick gone back to, counted from 0, while a pick would take its place.
     fn piece_held(&self) -> Option<usize> {
         None
@@ -180,6 +192,14 @@ pub trait Session {
     /// is.
     fn unfilter_rest(&mut self) -> Option<Snapshot> {
         None
+    }
+
+    /// Whether the picks from now on are of lists not shown, the rest put in for the user.
+    fn unseen(&mut self, _on: bool) {}
+
+    /// [s] committed a word that was tapped, though its keys were typed for it: a space next is the user's own.
+    fn tapped(&mut self, s: Snapshot) -> Snapshot {
+        s
     }
 
     /// `handBack`: what is typed ended with nothing learned of what was not picked.
@@ -351,6 +371,9 @@ pub enum Action {
     },
     Stroke(u16),
     Cursor(i32),
+    /// A tap on the preedit at a place: the cursor there, and the syllable it falls in listed ([Cursor](Self::Cursor)
+    /// where syllables are not changed one at a time).
+    Tap(i32),
     Step(i32),
     LookUp,
     Reset,
@@ -369,6 +392,8 @@ pub struct Context {
     pub selected: bool,
     pub offers: bool,
     pub said: bool,
+    /// The end of [before] a session dropped had just written, whose space the next mark may take back.
+    pub wrote: Text,
 }
 
 impl Context {
@@ -385,6 +410,7 @@ impl Context {
             selected: false,
             offers: true,
             said: false,
+            wrote: Text::new(),
         }
     }
 }
@@ -440,11 +466,16 @@ pub struct Snapshot {
     /// Places of [preedit] read other than as typed (a key read as the one beside it, a misspelling), each
     /// `(first, last)`, drawn dimmer.
     pub preedit_marks: Vec<(i32, i32)>,
+    /// The syllables of [preedit] a tap lists, each `(first, last)`, and which of them is listed now, -1 for none.
+    pub preedit_syllables: Vec<(i32, i32)>,
+    pub syllable_listed: i32,
     /// 展开候选's bar: lone characters only listed now, for the platforms to draw the bar as the engine has it.
     pub singles_only: bool,
     /// 辅助码: whether 形 would start an aux code now, and whether one is being typed.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// What shows is written over the keys, not typed.
+    pub inking: bool,
 }
 
 impl Snapshot {
@@ -484,10 +515,13 @@ impl Snapshot {
             picked: false,
             space_picks: -1,
             space_marks: false,
+            preedit_syllables: Vec::new(),
+            syllable_listed: -1,
             space_picks_in: 0,
             singles_only: false,
             aux_code_offered: false,
             aux_code_on: false,
+            inking: false,
             preedit_marks: Vec::new(),
         }
     }

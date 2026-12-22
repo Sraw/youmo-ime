@@ -27,6 +27,9 @@ sealed class HostEvent {
         val quickPhrase: Boolean = false,
         /** [preedit] is the session's code: what 编码行 输入框里 may write into the field. */
         val code: Boolean = false,
+        /** The syllables of [preedit] a tap lists, and which of them is listed now, -1 for none. */
+        val codeSyllables: List<IntRange> = emptyList(),
+        val syllableListed: Int = -1,
     ) : HostEvent() {
         companion object {
             val EMPTY = InputPanel(FormattedText.Empty, FormattedText.Empty, FormattedText.Empty)

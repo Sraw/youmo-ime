@@ -66,6 +66,7 @@ impl In<'_> {
             popup,
             menu,
             sound,
+            own_sound: None,
             shortcut,
             letters,
             lean: false,

@@ -712,3 +712,48 @@ fn a_word_typed_by_its_codes_and_by_pinyin_in_turn_is_the_users_under_its_code()
         (codes, typist.habits.mine_order(&u16s("乵交")) >= 0, codes != "wa")
     }));
 }
+
+// 陈 and 礴 have codes ending ai, which 五笔拼音's zai matches with its z a wildcard
+fn zai(options: impl Fn() -> TableOptions, mut check: impl FnMut(&mut Typing)) {
+    let typist = Typist::new();
+    let meta = format!("header.键码=abcdefghijklmnopqrstuvwxy\nheader.码长=4\nheader.拼音=@\n{RULES}");
+    let entries = ["bai 陈", "dai 礴", "da 左", "@zai 再", "@zai 在", "@zaijian 再见", "@zhong 中", "@zhong 重"];
+    let table = made(&meta, &entries);
+    check(&mut typist.session(&table, options()));
+}
+
+// @Uat("TBL-118")
+#[test]
+fn a_z_in_what_pinyin_spells_is_a_letter_not_the_wildcard() {
+    zai(TableOptions::wubi_pinyin, |t| {
+        let mut listed = |keys: &str| {
+            let shown = texts(&t.keys(keys).candidates);
+            t.act(Action::Reset);
+            shown
+        };
+        assert_eq!(listed("zai"), ["再", "在", "陈", "礴", "再见"]);
+        assert_eq!(listed("dz"), ["左"], "no pinyin starts so: the wildcard");
+        for _ in 0..2 {
+            pick(t, "zai", "在");
+            pick(t, "zhong", "重");
+        }
+        let first = |t: &mut Typing, keys: &str| {
+            let shown = texts(&t.keys(keys).candidates)[0].clone();
+            let offers = t.session.offers(0);
+            t.act(Action::Reset);
+            (shown, [Offer::Forget, Offer::Pin, Offer::Demote, Offer::Block].map(|o| offers.has(o)))
+        };
+        assert_eq!(first(t, "zai"), ("在".into(), [true; 4]));
+        assert_eq!(first(t, "zhong"), ("重".into(), [true; 4]));
+        assert_eq!(first(t, "dz"), ("左".into(), [false; 4]));
+    });
+}
+
+// @Uat("TBL-118")
+#[test]
+fn a_wildcards_guess_at_what_pinyin_spells_keeps_its_whole_code_as_the_hint() {
+    zai(TableOptions::wubi_pinyin, |t| {
+        let s = t.keys("zai");
+        assert_eq!(lossy(&s.hints[2]), "bai", "{:?}", texts(&s.candidates));
+    });
+}

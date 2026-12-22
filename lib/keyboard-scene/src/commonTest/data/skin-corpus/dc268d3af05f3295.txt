@@ -5,6 +5,7 @@ in	backgrounds/ink/key.9.png	785ec2d41ac9ec24
 in	fonts/k.ttf	a396bc5b0201b7df
 ===
 name	Ink
+note	FONT
 note	LAYOUT
 note	TEXT_SIZE
 note	INCLUDES	1

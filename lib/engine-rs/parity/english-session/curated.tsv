@@ -871,9 +871,9 @@ Q	there
 c	thier	their	her	ter	the
 >bs
 =		thie	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	thie	thier	their	uue	te
+c	their	thie	thier	uue	te
 >key	\u0020
-=	thie 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	their 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >reset
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	s
@@ -1031,9 +1031,9 @@ Q	Polish
 c	polihs	polish	Polish
 >bs
 =		polih	0	0	0	1	0	4	0	1		0	0	-1	0	0	-1	0	0
-c	polih	polihs	polish	Polish
+c	polish	polih	polihs	Polish
 >key	\u0020
-=	polih 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
+=	polish 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >reset
 =			0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	W
@@ -1416,7 +1416,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	,
 =	teh, 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	\u0020
@@ -1431,7 +1431,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	.
 =	teh. 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
 c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
@@ -1448,7 +1448,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	!
 =	teh! 		0	0	1	1	1	10	0	1		0	0	-1	0	0	-1	0	0
 c	Hhuldefmtntd	Qeblsnhfd	Blmhpopsae	Gop	Olfegs
@@ -1503,7 +1503,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	.
 =	teh		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	c
@@ -1549,7 +1549,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	.
 =	teh		0	0	0	0	0	0	0	0		0	0	-1	0	0	-1	0	0
 >key	e
@@ -1621,7 +1621,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	\u0020
 =	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 ?cand	0	10
@@ -1667,12 +1667,12 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 ?cand	0	10
 Q	teh		
 Q	they're		
-Q	te		
 Q	their		
+Q	te		
 Q	tshjau		
 Q	the		
 Q	they		
@@ -1689,7 +1689,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	\u0020
 =	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	teh 	-	-
@@ -1708,7 +1708,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	\u0020
 =	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	teh 	-	-
@@ -1727,7 +1727,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	\u0020
 =	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	teh 	-	-
@@ -1746,7 +1746,7 @@ c	t	they're	tyrsyane	tseesngtld'h	te
 c	te	Tevanczen	teiooabth	re	e
 >key	h
 =		teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	teh	they're	te	their	tshjau
+c	teh	they're	their	te	tshjau
 >key	\u0020
 =	teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	teh 	-	-
@@ -1850,7 +1850,7 @@ c	T	They're	Tyrsyane	Tseesngtld'h	Te
 c	Te	Tevanczen	Teiooabth	Re	E
 >key	h
 =		Teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Teh	They're	Te	Their	Tshjau
+c	Teh	They're	Their	Te	Tshjau
 >key	\u0020
 =	Teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context		-	-
@@ -1863,7 +1863,7 @@ c	T	They're	Tyrsyane	Tseesngtld'h	Te
 c	Te	Tevanczen	Teiooabth	Re	E
 >key	h
 =		Teh	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	Teh	They're	Te	Their	Tshjau
+c	Teh	They're	Their	Te	Tshjau
 >key	\u0020
 =	Teh 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	The cat 	-	-
@@ -1876,7 +1876,7 @@ c	T	They're	Tyrsyane	Tseesngtld'h	Te
 c	TE	TEVANCZEN	TEIOOABTH	RE	E
 >key	H
 =		TEH	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	TEH	THEY'RE	TE	THEIR	TSHJAU
+c	TEH	THEY'RE	THEIR	TE	TSHJAU
 >key	\u0020
 =	TEH 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context		-	-
@@ -1889,7 +1889,7 @@ c	T	They're	Tyrsyane	Tseesngtld'h	Te
 c	TE	TEVANCZEN	TEIOOABTH	RE	E
 >key	H
 =		TEH	0	0	1	1	0	10	0	1		0	0	-1	0	0	-1	0	0
-c	TEH	THEY'RE	TE	THEIR	TSHJAU
+c	TEH	THEY'RE	THEIR	TE	TSHJAU
 >key	\u0020
 =	TEH 		0	0	0	1	0	0	0	0		0	0	-1	0	0	-1	0	0
 >context	The cat 	-	-

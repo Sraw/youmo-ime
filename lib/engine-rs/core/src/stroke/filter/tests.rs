@@ -2,6 +2,7 @@
 // SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
 
 use super::*;
+use crate::pinyin::NineKeyLetters;
 use std::collections::HashMap;
 
 // orders by stroke letters
@@ -167,7 +168,7 @@ fn per_char_mode_lifts_lone_characters_at_one_stroke_only() {
 #[test]
 fn a_tone_keeps_the_reading_typed_now_of_a_character_of_several() {
     let (o, t) = (orders(), tones());
-    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t));
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::PerChar);
     let mut chang = List(vec![read("长", &[CHANG])]);
     let mut zhang = List(vec![read("长", &[ZHANG])]);
     let mut both = |f: &mut StrokeFilter| {
@@ -185,7 +186,7 @@ fn a_tone_keeps_the_reading_typed_now_of_a_character_of_several() {
 #[test]
 fn a_lone_character_keeps_every_tone_of_its_syllable_a_word_its_own() {
     let (o, t) = (orders(), tones());
-    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t));
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::PerChar);
     let mut l = List(vec![
         read("好", &[HAO]),
         ("银行", Some(vec![word("银行", YINHANG, &[YIN, HANG])])),
@@ -209,7 +210,7 @@ fn a_lone_character_keeps_every_tone_of_its_syllable_a_word_its_own() {
 #[test]
 fn a_neutral_reading_keeps_any_tone_and_one_without_a_reading_none() {
     let (o, t) = (orders(), tones());
-    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t));
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::PerChar);
     let mut l = List(vec![read("了", &[LE]), ("😀", None), ("OK", None), read("好", &[HAO])]);
     for tone in TONES {
         f.end();
@@ -223,7 +224,7 @@ fn a_neutral_reading_keeps_any_tone_and_one_without_a_reading_none() {
 #[test]
 fn an_emoji_follows_its_word_by_strokes_but_never_by_tone() {
     let (o, t) = (orders(), tones());
-    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t));
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::PerChar);
     let mut l = List(vec![read("好", &[HAO]), ("👍", None), read("了", &[LE])]);
     f.stroke(b'z' as u16);
     assert_eq!(shown(&mut f, &mut l), ["好", "👍", "了"]);
@@ -235,7 +236,7 @@ fn an_emoji_follows_its_word_by_strokes_but_never_by_tone() {
 #[test]
 fn lone_characters_only_and_with_strokes_and_tones_together() {
     let (o, t) = (orders(), tones());
-    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 2).with_tones(Some(&t));
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 2).with_tones(Some(&t), StrokeMode::PerChar);
     let mut l = List(vec![
         read("中国", &[ZHONG, GUO]),
         ("👍", None),
@@ -300,7 +301,7 @@ fn a_tone_without_a_table_or_outside_the_four_does_nothing() {
     let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0);
     f.tone(2);
     assert!(!f.filtering());
-    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t));
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::PerChar);
     f.tone(5);
     f.tone(0);
     assert!(!f.filtering());
@@ -308,18 +309,18 @@ fn a_tone_without_a_table_or_outside_the_four_does_nothing() {
 
 #[test]
 fn a_mode_reads_back_its_key() {
-    for m in [StrokeMode::Head, StrokeMode::PerChar] {
-        assert_eq!(StrokeMode::of(m.key()), m);
+    for m in StrokeMode::ALL {
+        assert_eq!(StrokeMode::of(m.key(), StrokeMode::Head), m);
     }
-    assert_eq!(StrokeMode::of("x"), StrokeMode::Head);
+    assert_eq!(StrokeMode::of("x", StrokeMode::Head), StrokeMode::Head);
 }
 
 fn aux_table(text: &str) -> Option<Rc<AuxTable>> {
     Some(Rc::new(AuxTable::parse(text.as_bytes()).unwrap().table))
 }
 
-fn aux_letters(f: &mut StrokeFilter, typed: &str) {
-    typed.split(',').for_each(|k| assert!(f.aux_letter(k.encode_utf16().collect())));
+fn aux_letters(f: &mut StrokeFilter, l: &mut List, typed: &str) {
+    typed.split(',').for_each(|k| assert!(f.aux_letter(k.encode_utf16().collect(), l)));
 }
 
 const ZHEN: &str = "镇=jv\n针=jq\n真=hl\n震=yc\n侦=rz\n珍=wr\n";
@@ -334,18 +335,19 @@ fn an_aux_code_keeps_the_first_characters_whose_code_starts_so_lone_characters_a
     let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 2);
     f.set_aux_table(aux_table(ZHEN));
     let mut l = zhen();
-    assert!(!f.aux_letter(vec![b'j' as u16]), "no letter before 形");
+    assert!(!f.aux_letter(vec![b'j' as u16], &mut l), "no letter before 形");
     f.toggle_aux();
     assert!(f.aux_on() && !f.filtering() && f.chose());
     assert_eq!(f.shown(), "·");
-    aux_letters(&mut f, "j");
+    aux_letters(&mut f, &mut l, "j");
     assert!(f.filtering());
     assert_eq!(shown(&mut f, &mut l), ["镇", "针", "镇定", "😊"]);
     assert_eq!(f.shown(), "·j");
-    aux_letters(&mut f, "v");
+    aux_letters(&mut f, &mut l, "v");
     assert_eq!(shown(&mut f, &mut l), ["镇", "镇定", "😊"]);
-    assert!(!f.aux_letter(vec![b'a' as u16]), "past the longest code");
+    assert!(!f.aux_letter(vec![b'a' as u16], &mut l), "past the longest code");
     assert_eq!(f.aux_hint(&strokes("镇定")), "jv");
+    assert_eq!(f.aux_over(&strokes("镇定")), ["jv", ""], "over its own character");
     assert_eq!(f.aux_hint(&strokes("zhen")), "");
 }
 
@@ -356,7 +358,7 @@ fn a_grouped_keys_place_is_any_of_its_letters_and_backspace_takes_a_letter_then_
     f.set_aux_table(aux_table(ZHEN));
     let mut l = zhen();
     f.toggle_aux();
-    aux_letters(&mut f, "jk,qw");
+    aux_letters(&mut f, &mut l, "jk,qw");
     assert_eq!(shown(&mut f, &mut l), ["针"]);
     assert_eq!(f.shown(), "·jq");
     f.erase();
@@ -375,7 +377,7 @@ fn an_aux_code_goes_with_strokes_and_the_bars_clear_keeps_it() {
     let mut l = List(vec![("真", None), ("镇", None), ("针", None)]);
     f.stroke(b'p' as u16);
     f.toggle_aux();
-    aux_letters(&mut f, "j");
+    aux_letters(&mut f, &mut l, "j");
     assert_eq!(shown(&mut f, &mut l), ["镇", "针"]);
     assert_eq!(f.shown(), "丿 ·j");
     f.stroke(b'z' as u16);
@@ -397,8 +399,160 @@ fn without_a_table_there_is_no_aux_code_and_a_table_gone_ends_it() {
     f.toggle_aux();
     assert!(!f.aux_on());
     f.set_aux_table(aux_table(ZHEN));
+    let mut l = zhen();
     f.toggle_aux();
-    aux_letters(&mut f, "j");
+    aux_letters(&mut f, &mut l, "j");
     f.set_aux_table(None);
     assert!(!f.aux_on() && !f.filtering());
+}
+
+// 逐字: the nth letter the nth character's first, shorter ones after; a pick uses its own up
+#[test]
+fn an_aux_code_a_character_each_filters_and_goes_with_the_picks() {
+    let o = orders();
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 2);
+    f.set_aux_keys(AuxKeys::Letters, StrokeMode::PerChar);
+    f.set_aux_table(aux_table("镇=jv\n针=jq\n定=bv\n真=hl\n的=bd\n的=rd\n"));
+    let mut l = List(["真的", "镇定", "镇", "针的", "针对", "真"].iter().map(|&t| (t, None)).collect());
+    f.toggle_aux();
+    assert_eq!(["镇定", "真的", "针对", "的", "对"].map(|t| f.aux_hint(&strokes(t))), ["j b", "h b", "j -", "b r", ""]);
+    aux_letters(&mut f, &mut l, "j");
+    assert_eq!(shown(&mut f, &mut l), ["镇定", "镇", "针的", "针对"]);
+    aux_letters(&mut f, &mut l, "r");
+    assert_eq!(shown(&mut f, &mut l), ["针的", "镇"], "one too short to tell comes after");
+    assert_eq!((f.shown().as_str(), f.aux_hint(&strokes("针的")).as_str()), ("·jr", "j r"), "the code typed by");
+    assert!(!f.aux_letter(vec![b'a' as u16], &mut l), "as many as there are characters");
+    f.picked(1, 1);
+    assert_eq!((f.shown().as_str(), f.aux_on()), ("·r", true));
+    f.picked(1, 2);
+    assert!(!f.aux_on(), "all used up");
+    f.picks_stand(1);
+    assert_eq!(f.shown(), "·r");
+    f.clear_chosen();
+    f.picks_stand(0);
+    assert_eq!(f.shown(), "·jr", "the bar's × is not the code's");
+    f.picked(1, 1);
+    f.toggle_aux();
+    f.picks_stand(0);
+    assert!(!f.aux_on(), "形 ends what was used too");
+}
+
+#[test]
+fn a_nine_keys_code_is_shown_as_the_first_kept_has_it() {
+    let o = orders();
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 0);
+    f.set_aux_keys(AuxKeys::Nine(NineKeyLetters::standard().clone()), StrokeMode::Head);
+    f.set_aux_table(aux_table("镇=jv\n镇=kt\n真=la\n"));
+    let mut l = zhen();
+    f.toggle_aux();
+    assert_eq!(f.aux_hint(&strokes("镇")), "jv", "the same two keys once");
+    aux_letters(&mut f, &mut l, "jkl,tuv");
+    assert_eq!(shown(&mut f, &mut l), ["镇", "镇定", "😊"]);
+    assert_eq!(f.shown(), "·jv");
+    f.erase();
+    aux_letters(&mut f, &mut l, "wxyz");
+    assert!(shown(&mut f, &mut l).is_empty());
+    assert_eq!(f.shown(), "·jw", "none kept: a key's first letter");
+}
+
+// 任意字: strokes and aux letters all one character's, wherever it stands; tones characters' in a row from any
+#[test]
+fn any_mode_filters_by_one_character_wherever_it_stands() {
+    let o = orders();
+    let mut f = StrokeFilter::new(Some(&o), LOOK_AHEAD, 1).with_mode(StrokeMode::Any);
+    let mut l = List(["国人", "中国人", "好", "人", "中", "行中"].iter().map(|&t| (t, None)).collect());
+    strokes("sz").into_iter().for_each(|c| f.stroke(c));
+    assert_eq!(shown(&mut f, &mut l), ["国人", "中", "中国人", "行中"], "the list's own order, lone ones lifted");
+    // p is 人's or 行's alone, never one stroke a character
+    f.erase();
+    f.erase();
+    strokes("pp").into_iter().for_each(|c| f.stroke(c));
+    assert_eq!(shown(&mut f, &mut l), ["行中"]);
+    f.picked(1, 1);
+    assert!(!f.filtering());
+    f.picks_stand(0);
+    assert!(!f.filtering(), "a pick drops them for good");
+}
+
+#[test]
+fn any_modes_tones_fit_characters_in_a_row_from_any() {
+    let t = tones();
+    let mut f = StrokeFilter::new(None, LOOK_AHEAD, 2).with_tones(Some(&t), StrokeMode::Any);
+    let mut l = List(vec![
+        read("中国好", &[ZHONG, GUO, HAO]),
+        read("国人", &[GUO, REN]),
+        read("好中国", &[HAO, ZHONG, GUO]),
+        read("好", &[HAO]),
+        read("中", &[ZHONG]),
+    ]);
+    f.tone(2);
+    assert_eq!(shown(&mut f, &mut l), ["中国好", "国人", "好中国"]);
+    f.tone(3);
+    assert_eq!(shown(&mut f, &mut l), ["中国好"], "2 then 3 side by side, none of one character");
+    f.erase();
+    f.erase();
+    f.tone(4);
+    assert_eq!(shown(&mut f, &mut l), ["好", "中"], "a lone character by all its syllable's tones");
+}
+
+// 任意字: a neutral character goes with a tone met beside it, but keeps no word by itself
+#[test]
+fn any_modes_tones_meet_one_reading_of_a_word() {
+    let t = tones();
+    let mut f = StrokeFilter::new(None, LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::Any);
+    let mut l = List(vec![read("好了", &[HAO, LE]), read("国人", &[GUO, REN]), read("了", &[LE])]);
+    f.tone(2);
+    assert_eq!(shown(&mut f, &mut l), ["国人", "了"], "a lone neutral one by any, as before");
+    f.erase();
+    f.tone(3);
+    assert_eq!(shown(&mut f, &mut l), ["好了", "了"]);
+    f.tone(1);
+    assert_eq!(shown(&mut f, &mut l), ["好了"], "the neutral one after the tone met");
+}
+
+#[test]
+fn head_modes_tone_is_the_first_characters_and_the_last_chosen() {
+    let t = tones();
+    let mut f = StrokeFilter::new(None, LOOK_AHEAD, 0).with_tones(Some(&t), StrokeMode::Head);
+    let mut l = List(vec![read("中国", &[ZHONG, GUO]), read("国人", &[GUO, REN]), read("好", &[HAO])]);
+    f.tone(1);
+    assert_eq!(shown(&mut f, &mut l), ["中国"]);
+    f.tone(2);
+    assert_eq!((shown(&mut f, &mut l), f.shown().as_str()), (vec!["国人".to_string()], "ˊ"));
+    f.picked(1, 1);
+    f.picks_stand(0);
+    assert!(!f.chose(), "gone for good with a pick");
+    f.tone(1);
+    f.tone(2);
+    f.erase();
+    assert!(!f.chose(), "the one before does not return");
+}
+
+#[test]
+fn any_modes_aux_code_is_one_characters_and_its_hint_names_it() {
+    let mut f = StrokeFilter::new(None, LOOK_AHEAD, 0);
+    f.set_aux_keys(AuxKeys::Nine(NineKeyLetters::standard().clone()), StrokeMode::Any);
+    f.set_aux_table(aux_table("镇=jv\n针=jq\n定=bv\n真=hl\n的=bd\n的=rd\n"));
+    let mut l = List(["真的", "镇定", "镇", "针的", "针对"].iter().map(|&t| (t, None)).collect());
+    f.toggle_aux();
+    assert_eq!(["镇定", "针对", "的", "对"].map(|t| f.aux_hint(&strokes(t))), ["jv bv", "jq -", "bd rd", ""]);
+    aux_letters(&mut f, &mut l, "abc,tuv");
+    assert_eq!(shown(&mut f, &mut l), ["镇定"]);
+    assert_eq!((f.aux_over(&strokes("镇定")), f.shown().as_str()), (vec!["".into(), "bv".into()], "·bv"));
+    assert!(!f.aux_letter(vec![b'a' as u16], &mut l), "past the longest code");
+    f.picked(1, 1);
+    f.picks_stand(0);
+    assert!(!f.aux_on());
+}
+
+// each filter fits on its own, not all of them one character
+#[test]
+fn filters_of_unlike_modes_each_fit_by_their_own() {
+    let (o, t) = (orders(), tones());
+    let mut f =
+        StrokeFilter::new(Some(&o), LOOK_AHEAD, 0).with_mode(StrokeMode::Any).with_tones(Some(&t), StrokeMode::PerChar);
+    let mut l = List(vec![read("中国", &[ZHONG, GUO]), read("中人", &[ZHONG, REN]), read("人中", &[REN, ZHONG])]);
+    f.tone(1);
+    f.stroke(b'p' as u16);
+    assert_eq!(shown(&mut f, &mut l), ["中人"]);
 }

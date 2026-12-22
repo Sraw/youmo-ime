@@ -448,3 +448,32 @@ fn a_save_past_what_a_backup_restores_is_refused_and_said() {
     assert!(!p.save_key(&keys[saved], ways(), None) && p.too_long(), "refused again");
     assert!(p.undo() && !p.too_long(), "an undo is an action too");
 }
+
+// key_lists' room is its own: 26 letters' long presses alone fill it, no swipe set
+// @Uat("ST-493")
+#[test]
+fn long_presses_past_what_a_backup_restores_are_refused_and_said() {
+    let mut p = page(fresh());
+    let start = KeyEdit { items: Vec::new(), first: None, user: None };
+    let save = |p: &mut SwipePage, key: &str, items: usize| {
+        let mut e = editor(&start);
+        for i in 0..items {
+            assert!(e.add(&format!("{key}{i:02}{}", "长".repeat(9)), None, &HashSet::new()));
+        }
+        p.save_key(key, Vec::new(), Some(LongPress { id: KeyId::of(key), start: &start, editor: &e, default: None }))
+    };
+    let keys: Vec<String> = ('a'..='z').flat_map(|c| [format!("full/{c}"), format!("t9/{c}")]).collect();
+    let refused = keys.iter().position(|k| {
+        let before = p.stored().clone();
+        let saved = save(&mut p, k, crate::key_lists::MAX_ITEMS);
+        assert_eq!(saved, !p.too_long(), "{k}");
+        if !saved {
+            assert_eq!(&before, p.stored());
+        }
+        !saved
+    });
+    let refused = refused.expect("the lists reached what a backup restores");
+    let size = p.stored().lists.as_ref().unwrap().len();
+    assert!((4097..=LONG_TEXT_MAX).contains(&size), "{size}");
+    assert!(refused > 0 && save(&mut p, &keys[0], 1) && !p.too_long(), "a shorter one is saved");
+}

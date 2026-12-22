@@ -28,7 +28,7 @@ enum Shared {
         return FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)
     }
 
-    /// Where the keyboard's own files are (the engine's, ClearURLs' rules): the extension's bundle.
+    /// Where the keyboard's own files are (the engine's, the layouts): the extension's bundle.
     static var resources: Bundle {
         #if DEBUG
         if let testResources { return testResources }

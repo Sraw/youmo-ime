@@ -162,7 +162,11 @@ def column_node(d, s=None):
 def column(d, s=None):
     """the column's items in view, in order: [(text or what TalkBack reads, node)]"""
     v = column_node(d, s)
-    return [((m.text or m.desc), m) for m in v.walk() if m.clickable and (m.text or m.desc) and m.b[2] > m.b[0] and m.b[3] > m.b[1]]
+    along = 0 if v.cls == "HorizontalScrollView" else 1
+    items = [((m.text or m.desc), m) for m in v.walk() if m.clickable and (m.text or m.desc) and m.b[2] > m.b[0] and m.b[3] > m.b[1]]
+    # one out of sight is still listed, by the strip of it in the column's padding, which takes no touch of its own
+    whole = max((m.b[along + 2] - m.b[along] for _, m in items), default=0)
+    return [(t, m) for t, m in items if 2 * (m.b[along + 2] - m.b[along]) > whole]
 
 
 def column_texts(d, s=None):
@@ -813,3 +817,8 @@ def pan45(d):
 
 
 case("PAN-60", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testEmojiPanel、testEmojiHeld、test5LevelsEmoji，harness 的 TypingHarnessTests.testEmojiNotKept，RecentStoreTests、EmojiInkTests")(lambda d: None)
+
+
+case("PAN-71", platforms="harmony", needs="manual:鸿蒙真机上手工照做：模拟器不振")(lambda d: None)
+case("PAN-70", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 BoardsHarness 的 theNumberPadStaysAcrossFieldsAndItsLockThroughHiding")(lambda d: None)

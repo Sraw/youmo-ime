@@ -7,7 +7,7 @@
 ### PR-01 [P0] 不联网
 - **前提**：设备上装了要测的版本。
 - **操作**：在系统 **设置 → 应用 → 幽默输入法 → 权限**（或"应用详情"）里看权限；在电脑上跑 `adb shell dumpsys package io.github.sraw.youmo | grep -A20 "requested permissions"`。
-- **预期**：没有"网络"或 `android.permission.INTERNET`；只有振动和录音（录音只在第一次用语音输入时才问）。
+- **预期**：没有"网络"或 `android.permission.INTERNET`；只有振动和录音（录音只在第一次用语音输入时才问）。Google Play 装的版本另有五个：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`、`WAKE_LOCK`、`ACCESS_NETWORK_STATE`、`RECEIVE_BOOT_COMPLETED`，和隐私政策「Google Play 版」写的一样。
 - **JVM**：`BackupUatTest.noNetwork`（合并后的清单只要振动和录音、没有 INTERNET）；设备上不跑。
 
 ### PR-02 [P1] 存储、通讯录等权限一个都不要
@@ -68,8 +68,8 @@
 ### PR-05 [P1] 密码框里工具栏展开着，数字行是工具栏上的一个按钮
 - **前提**：B0。
 - **操作**：点「密码」框，看键盘上方（截图）；点工具栏上的 **数字行**（截图）；点那一排里的 1、2、3；在数字行上往右划一段；点最左边的菜单键；再点一次菜单键；再点一次菜单键（收起→展开→再收起）；在 ⌄ 上往左划一段；点「普通文本」框，看工具栏，再展开工具栏看；工具栏展开着再点「密码」框，点菜单键收起，回「普通文本」框看。
-- **预期**：键盘上方是展开的工具栏，菜单键后面第一个是 **数字行**（1 2 3 4 的图标，读屏念「数字行」），后面是自己选的工具栏按钮和 **⋯**，右边的按钮照常（密码框里没有麦克风、手写灰着）；栏窄、工具栏放不下时 **数字行** 也总在栏上（排第一）。点 **数字行** 后键盘上方换成 1–0 一排数字键；点 1、2、3 后框里多了 3 个圆点（内容是 123）；往右划后回到展开的工具栏。点菜单键工具栏收起，接着打字、退格都不自己展开（再点才展开；收起键盘再点进这个框，又回到展开）；在 ⌄ 上往左右划也出数字行（和以前一样）。「普通文本」框里工具栏是收着的（前提里它收着，在密码框里收起→展开→再收起不会让下个框展开），展开后工具栏上没有 **数字行**；在「普通文本」里自己展开过的工具栏，到密码框里收起后回来仍是展开的（收的只是密码框那一次）。密码框里换成数字键盘（自带数字的键盘）时没有 **数字行**，工具栏照普通框的样子（收着，展开过就展开）。
-- **JVM**：`ToolbarSituationsUatTest.aPasswordsBarIsTheToolbarItsDigitsRowAButton`（密码框切到英文后栏上是展开的工具栏、第一个是数字行；点了是 1–0 一排，点 1 2 3 发 1 2 3 的键；划走回工具栏；⌄ 侧划出数字行；菜单键收起后不自己展开；普通框没有数字行）、`ToolbarSituationsUatTest.foldingAPasswordsToolbarLeavesTheUsersOwnOpen`（普通框里展开的工具栏，密码框里收起后回来仍展开；没展开过的，密码框里收起→展开→再收起后下个框仍收着）；设备上手工跑（还没写成脚本）。
+- **预期**：键盘上方是展开的工具栏，菜单键后面第一个是 **数字行**（1 2 3 4 的图标，读屏念「数字行」），后面是自己选的工具栏按钮和 **⋯**，右边的按钮照常（密码框里没有麦克风、手写灰着）；两边的按钮放满、没有工具栏可展开时，**数字行** 在栏上空着的那一格（语音的），点了也出数字键；一格不空时它是 **⋯** 面板的第一个。点 **数字行** 后键盘上方换成 1–0 一排数字键；点 1、2、3 后框里多了 3 个圆点（内容是 123）；往右划后回到展开的工具栏。点菜单键工具栏收起，接着打字、退格都不自己展开（再点才展开；收起键盘再点进这个框，又回到展开）；在 ⌄ 上往左右划也出数字行（和以前一样）。「普通文本」框里工具栏是收着的（前提里它收着，在密码框里收起→展开→再收起不会让下个框展开），展开后工具栏上没有 **数字行**；在「普通文本」里自己展开过的工具栏，到密码框里收起后回来仍是展开的（收的只是密码框那一次）。密码框里换成数字键盘（自带数字的键盘）时没有 **数字行**，工具栏照普通框的样子（收着，展开过就展开）。
+- **JVM**：`ToolbarSituationsUatTest.aPasswordsBarIsTheToolbarItsDigitsRowAButton`（密码框切到英文后栏上是展开的工具栏、第一个是数字行；点了是 1–0 一排，点 1 2 3 发 1 2 3 的键；划走回工具栏；⌄ 侧划出数字行；菜单键收起后不自己展开；普通框没有数字行）、`ToolbarSituationsUatTest.aFullBarHasAPasswordsDigitsInAFreeSlotOrInThePanel`、`ToolbarSituationsUatTest.foldingAPasswordsToolbarLeavesTheUsersOwnOpen`（普通框里展开的工具栏，密码框里收起后回来仍展开；没展开过的，密码框里收起→展开→再收起后下个框仍收着）；设备上手工跑（还没写成脚本）。
 
 ### PR-07 [P1] 不要个性化学习的输入框里不学习
 <!-- learning: U-87 U-90 -->
@@ -77,6 +77,7 @@
 - **操作**：在这个框里点 w a n g x i a o m i n g，依次点「汪」「小明」，清空，再这样做一次；第三次点 w a n g x i a o m i n g；然后打开 **词库与短语 → 用户词库**。
 - **预期**：第三次第一个仍是「王小明」（不学，排序照旧）；用户词库里没有「汪小明」。
 - **JVM**：`PrivacyUatTest.aFieldThatAsksNotToLearnLearnsNothing`（:lib:ime-eval:uatTest，真数据）（不要个性化学习的框里选两次后仍是王小明，用户词库没有汪小明）；设备上不跑。
+- **iOS**：`FullAccessHarnessTests.testASensitiveFieldIsNotReadWithFullAccess`、`testASensitiveFieldIsNotReadWithoutFullAccess`（用户名、密码、验证码、卡号框，和不说自己是不是密码框的框：光标前的字一律不读，开没开完全访问都一样；别的框照读，没开完全访问时也读）。
 
 ### PR-08 [P1] 敏感的剪贴板内容显示为圆点
 - **前提**：B0，**剪贴板与表情 → 隐藏敏感信息** 开着（默认）；设备是 Android 13 或更新。把一段标为敏感（`ClipDescription.EXTRA_IS_SENSITIVE`）的文字「mima1234」放上剪贴板，就像密码管理器复制密码：模拟器上用调试包的测试宿主 `TypingHostActivity` 带 `--es sensitiveClip mima1234`（见 README"测试宿主"），真机上也可以用 Bitwarden、Google 密码管理工具复制一个密码。
@@ -135,8 +136,8 @@
 ### PR-76 [P1] 恢复的备份里学习记录读不出来：另放一边、提示一次，键盘照常
 - **前提**：B0-设置；一份「备份全部」的 zip，里面的学习记录读不出来（更新的版本做的、空的或改坏的）。手工做不出合适的坏文件：设备上用 debug 包 `run-as` 在恢复留下学习记录的地方（`files/engine/learn.restore/<时间>/learning.fxlb`）放 3 个乱码字节代替这份备份的恢复（脚本 pr76，正式包上阻塞）。
 - **操作**：先照 PY-34 在手机上学「汪小明」；从这份备份恢复；应用重启后打字，打 w a n g x i a o m i n g；再重启一次。
-- **预期**：应用重启后键盘第一次弹出时，键盘上方提示一次（约 2 秒）「恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。」，日志里记一次「a restored backup's learning does not read: set aside」；那份另放到 `files/engine/learn.restore.unreadable/`，不再每次启动都试，再重启不再提示；手机上原来学到的、加的词照常（「汪小明」仍排第一），键盘照常打字，Rust 引擎不因此 panic；它后面另一份读得出的照样并进来。
-- **JVM**：Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
+- **预期**：应用重启后键盘第一次弹出时，键盘上方提示一次（约 2 秒）「恢复的备份里学到的读不出来（更新的版本做的，或文件坏了），没有并进来。手机上原来学到的照常使用。」，日志里记一次「a restored backup's learning does not read: set aside」；那份另放到 `files/engine/learn.restore.unreadable/`，不再每次启动都试，再重启不再提示；手机上原来学到的、加的词照常（「汪小明」仍排第一），键盘照常打字，Rust 引擎不因此 panic；它后面另一份读得出的照样并进来。**清空学到的** 勾上全部清空后，另放的那份也没了（只在 JVM 上断言）。
+- **JVM**：Rust `a_clear_of_everything_takes_a_restored_backup_that_did_not_read_too`（全部清空连它一起删，没删成就说没清掉）、Rust 的 restore_stash.rs `a_log_of_another_format_is_unreadable_not_a_panic`、ffi `a_stash_that_does_not_read_is_set_aside_and_told_apart`（报成 `RESTORE_UNREADABLE`）、`RustEnginesTest`（换回 `RestoreStash.Unreadable`）+ `EngineBridgeTest.whatTheEngineCouldNotReadOrWriteIsSaidInItsOwnWords`（这句提示，一个进程一次）；设备上的冒烟只看胶水：提示一次、另放一边、照常打字、再重启不提示（日志和「后面另一份照样并进来」只在 JVM 上查）。
 
 ### PR-42 [P1] 设置读不出或没搬好时提示，不覆盖、不备份
 - **前提**：B0-设置，已有自定义短语 `dz` →「北京市海淀区」（同 WD-18）；设置文件读不出来，或这次启动没能把设置、数据目录放到位（手工触发不了，只在 JVM 上做）。
@@ -188,8 +189,8 @@
 <!-- learning: U-88 -->
 - **前提**：B0，按 PY-54 在「他」后面连着选两次「点了」；在表情面板里点「😀」；然后打 s h i，长按第五个候选（记作 C）选 **固定首位**。
 - **操作**：点 **⋯ → 清掉最近**，选 **最近 1 小时**，读确认框，确认；回到框里，接着打「他」，点 d l；点 ⌫，点 s h i；打开表情面板。再从 B0 起一遍（刚重置，学习记录里只有接下来打的字）：按 PY-54 在「他」后面连着选两次「点了」，不固定、不屏蔽，同样清掉最近 1 小时；接着打「他」，点 d l；强行停止输入法，再打「他」，点 d l。
-- **预期**：确认框写明清掉以后不能"退回恢复前"；确认后键盘上方提示「已清掉」；「他 dl」第一个是没学过时的那个，「点了」也不在第二（这段时间的选择都忘了）；shi 第一个仍是 C（主动做的固定不撤）；表情面板的"最近使用"里没有「😀」。第二遍（记录里只有这段时间的字）同样清掉：「他 dl」第一个是没学过时的那个，提示「已清掉」；强行停止后再打仍是它（文件里也没了，不是只从内存里拿掉）。
-- **JVM**：`PrivacyUatTest.clearingTheLastHourForgetsItsPicksNotThePins`（:lib:ime-eval:uatTest，真数据）（清掉最近 1 小时后他 dl 第一和没学过时一样、点了不在第二，shi 第一仍 C。表情最近使用的清除由 RecentlyUsedTest，确认框文字是界面）；设备上不跑。
+- **预期**：确认框写明清掉以后不能"退回恢复前"；确认后键盘上方提示「已清掉」；「他 dl」第一个是没学过时的那个，「点了」也不在第二（这段时间的选择都忘了）；shi 第一个仍是 C（主动做的固定不撤）；表情面板的"最近使用"里没有「😀」。第二遍（记录里只有这段时间的字）同样清掉：「他 dl」第一个是没学过时的那个，提示「已清掉」；强行停止后再打仍是它（文件里也没了，不是只从内存里拿掉）。手机的时间调快过几天、又调回来的，调回来以后打的照样清得掉（只在 JVM 上断言）。
+- **JVM**：Rust `the_recent_is_cleared_after_a_clock_days_ahead_was_put_right`（时间调快过又调回来）、`PrivacyUatTest.clearingTheLastHourForgetsItsPicksNotThePins`（:lib:ime-eval:uatTest，真数据）（清掉最近 1 小时后他 dl 第一和没学过时一样、点了不在第二，shi 第一仍 C。表情最近使用的清除由 RecentlyUsedTest，确认框文字是界面）；设备上不跑。
 
 ### PR-72 [P1] 清掉最近：这段时间里码表学到的词一起删掉，之前的留下
 <!-- learning: U-88 U-28 -->
@@ -539,3 +540,9 @@
 - **操作**：在 **学习备份** 里另存一份；打 n i h a o，展开候选，长按「妮浩」点 **删除**、确认，「拟好」同样删；从这份备份恢复；再打 n i h a o，展开看候选。另做一遍：重新导入、另存一份，在 **导入的词** 里点 **撤掉这批**，再从备份恢复。再从 B0 做一遍：同样导入「妮浩」、手动加「拟好」，各选用两次；记下 **用户词库 → 自动学到的词** 里「妮浩」写的「打过 N 次」，看 **手动添加的词** 里「拟好」写着「最近用于 <今天>」（这一页不写次数）；另存一份；在候选里把两个都删除；重新导入那份 `.txt`，重新手动加「拟好」，再看 **手动添加的词**；从备份恢复，再看这两页。
 - **预期**：删掉的「妮浩」不回来；「拟好」回来了。撤掉这批不是删词：恢复后这一批和「妮浩」都回来。最后一遍：重新加的「拟好」没有「最近用于」；恢复后两个词都在，「妮浩」又在 **自动学到的词** 里（不只在导入的词里），「打过 N 次」和另存之前一样，「拟好」又写着「最近用于 <今天>」。
 - **JVM**：Rust `what_was_learned_of_a_word_deleted_here_is_not_back_with_a_backup_unless_the_user_has_it_again`（重新有了的是「deleted, then added by hand here」「deleted, then imported here」「one deleted, imported again and that batch taken back」三行；用过两次的词比次数，手动加的词比最近一次用的日子：重新加的没有，恢复后回来）；设备上手工跑。
+
+### PR-118 [P1] 退回恢复前：恢复以前就有的词还在，备份带来的词走了以后还能再恢复回来
+- **前提**：B0。**手动添加的词** 里加「拟好」（ni hao），**学习备份** 里另存一份，记作甲；清空（勾 **全部清空**）。打 n i h a o，先点「拟」再点「好」，做两遍，「拟好」成为你的词。
+- **操作**：从甲恢复；看 **手动添加的词**；点 **退回恢复前**，确认；看 **手动添加的词** 和 **自动学到的词**；打 n i h a o。再从 B0 导入一份只有 `拟好 ni'hao` 的 `.txt` 到用户词库，代替打两遍，做同样的恢复和退回。
+- **预期**：恢复后 **手动添加的词** 里有「拟好」。退回后它不在 **手动添加的词** 里，但还是自动学到的词（第二遍：还在 **导入的词** 里），「打过 N 次」和恢复前一样，n i h a o 的候选也和恢复前一样，固定、屏蔽都没变。
+- **JVM**：Rust `a_word_the_user_had_before_a_restore_added_it_is_theirs_after_going_back`、`a_word_only_a_restore_brought_goes_with_it_and_comes_back_from_the_next`、`going_back_puts_the_lists_back_without_unblocking_or_unpinning`；设备上手工跑。

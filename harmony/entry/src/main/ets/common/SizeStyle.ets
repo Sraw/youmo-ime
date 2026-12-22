@@ -13,6 +13,8 @@ export const BOTTOM_FOLLOW = 'keyboard_bottom_padding_follow_theme';
 export const BOTTOM = 'keyboard_bottom_padding';
 export const BOTTOM_LANDSCAPE = 'keyboard_bottom_padding_landscape';
 export const BOTTOM_FLUSH = 'keyboard_bottom_flush';
+export const BOTTOM_OVER = 'keyboard_bottom_over';
+export const BOTTOM_OVER_LANDSCAPE = 'keyboard_bottom_over_landscape';
 export const CODE_ROW = 'code_row_style';
 export const CANDIDATE_TEXT_SIZE = 'candidate_text_size';
 export const CANDIDATE_FIRST_BLOCK = 'candidate_first_block';
@@ -83,8 +85,67 @@ export function heightLevels(heights: number[][]): SizeLevels {
 }
 
 export const SIDE_LEVELS = new SizeLevels(SIDE_FOLLOW, [SIDE, SIDE_LANDSCAPE], ['无', '窄', '宽'], [[0, 0], [8, 48], [24, 120]]);
-export const BOTTOM_LEVELS = new SizeLevels(BOTTOM_FOLLOW, [BOTTOM, BOTTOM_LANDSCAPE, BOTTOM_FLUSH], ['贴底', '无', '少', '多'],
-  [[0, 0, 1], [0, 0, 0], [8, 4, 0], [20, 12, 0]]);
+const BOTTOM_STEP_NAMES = ['无', '少', '多'];
+
+/** The system's own row under the keys (🌐, 收起), vp, where it has not said. */
+export const SYSTEM_ROW = 45;
+export const MAX_FROM_EDGE = 100;
+
+/** What the board makes of the sliders (bottomEdge), each upright then turned. */
+export interface Edge {
+  from: number[];
+  kept: number[];
+  over: number[];
+}
+
+/** 键盘底部边距: 跟随主题, 自己调 (vp from the screen's edge), and the 无, 少 or 多 an older version stored, till another
+ *  is picked. No 贴底: the system draws its own row there, over the keys; one stored is 自己调 at its lowest. */
+export class BottomPadding {
+  readonly names: string[] = [FOLLOW_THEME_LABEL, '自己调'];
+  readonly at: number;
+  // where the sliders are, upright and turned, and how low each goes: to the system's row, to the edge till it is told
+  readonly from: number[];
+  readonly lowest: number[];
+  private readonly edge: Edge;
+
+  // [level]: the board's bottomLevel of what is stored; [steps] its bottomSteps; [rows] as the keyboard was told, -1 not yet
+  constructor(follow: boolean, level: number, steps: number[][], edge: Edge, rows: number[]) {
+    const step = !follow && level >= 0 && level < steps.length;
+    if (step) {
+      this.names.push(`以前选的：${BOTTOM_STEP_NAMES[level]}`);
+    }
+    this.at = follow ? 0 : step ? 2 : 1;
+    this.edge = edge;
+    this.from = edge.from;
+    this.lowest = rows.map((r: number) => Math.min(MAX_FROM_EDGE, Math.max(0, Math.round(r))));
+  }
+
+  // the numbers and the flag cleared with 跟随主题: a theme that gives none would leave them in force
+  puts(at: number): [string, preferences.ValueType][] {
+    if (at === 0) {
+      return [[BOTTOM_FOLLOW, true], [BOTTOM, 0], [BOTTOM_LANDSCAPE, 0], [BOTTOM_FLUSH, 0], [BOTTOM_OVER, -1], [BOTTOM_OVER_LANDSCAPE, -1]];
+    }
+    return at === 1 ? BottomPadding.own(this.edge.kept, this.edge.over) : [];
+  }
+
+  /** The slider at [i] (0 upright, 1 turned) moved to [vp]: the other way up stays where it is. */
+  moved(i: number, vp: number): [string, preferences.ValueType][] {
+    if (vp === this.from[i]) {
+      return [];
+    }
+    const kept = this.edge.kept.slice();
+    const over = this.edge.over.slice();
+    kept[i] = vp;
+    over[i] = -1;
+    return BottomPadding.own(kept, over);
+  }
+
+  /** Counted from the screen's edge, which Android 0.7.3 reads as the same place. */
+  private static own(kept: number[], over: number[]): [string, preferences.ValueType][] {
+    return [[BOTTOM_FOLLOW, false], [BOTTOM, kept[0]], [BOTTOM_LANDSCAPE, kept[1]], [BOTTOM_FLUSH, 1], [BOTTOM_OVER, over[0]],
+      [BOTTOM_OVER_LANDSCAPE, over[1]]];
+  }
+}
 
 type Get = (key: string, fallback: preferences.ValueType) => preferences.ValueType;
 
@@ -97,6 +158,8 @@ export class SizeStyle {
   bottomFollow: boolean = true;
   // portrait, landscape, flush (1) or not (0)
   bottom: number[] = [0, 0, 0];
+  // what a way up whose slider was not moved keeps over the system's row, -1 none
+  bottomOver: number[] = [-1, -1];
   codeRow: string = 'Floating';
   candidateTextSp: number = CANDIDATE_SP;
   candidateFirstBlock: boolean = false;
@@ -122,6 +185,7 @@ export class SizeStyle {
     s.side = [int(SIDE, 0), int(SIDE_LANDSCAPE, 0)];
     s.bottomFollow = get(BOTTOM_FOLLOW, true) !== false;
     s.bottom = [int(BOTTOM, 0), int(BOTTOM_LANDSCAPE, 0), int(BOTTOM_FLUSH, 0)];
+    s.bottomOver = [int(BOTTOM_OVER, -1), int(BOTTOM_OVER_LANDSCAPE, -1)];
     // InField read as it is stored, for the keyboard that can do it; the page shows it as the default
     s.codeRow = choice(CODE_ROW, CODE_ROWS, 'Floating');
     s.candidateTextSp = Math.min(MAX_CANDIDATE_SP, Math.max(MIN_CANDIDATE_SP, int(CANDIDATE_TEXT_SIZE, CANDIDATE_SP)));

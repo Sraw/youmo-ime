@@ -10,7 +10,9 @@ import {
   RareRowItem, RareSaves, RareStore
 } from '../common/RareChars';
 import { SettingsStore, Writer } from '../common/Settings';
-import { BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, TEXT } from '../common/Look';
+import {
+  BLUE, Chevron, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine, TEXT
+} from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -500,18 +502,14 @@ struct RareCharsPage {
 
   @Builder
   top() {
-    Row() {
-      Text('屏蔽生僻字').fontSize(16).layoutWeight(1)
-      Toggle({ type: ToggleType.Switch, isOn: this.state?.on === true })
-        .enabled(this.editable(false))
-        .onChange((on: boolean) => {
-          if (this.state !== undefined && this.state.on !== on) {
-            this.change(false, (page: RareChars) => page.setOn(on));
-          }
-        })
-        .id('rare-switch')
-    }
-    .width('100%')
+    SwitchLine({
+      title: '屏蔽生僻字', on: this.state?.on === true, offered: this.editable(false), name: 'rare-switch',
+      put: (on: boolean) => {
+        if (this.state !== undefined) {
+          this.change(false, (page: RareChars) => page.setOn(on));
+        }
+      }
+    })
     Text(rareNote(this.state?.on === true, this.state?.held ?? 0)).fontSize(13).fontColor(GREY).margin({ bottom: 8 }).id('rare-note')
     TextInput({ text: this.query, placeholder: '搜拼音或粘贴一个字' })
       .onChange((q: string) => {

@@ -705,10 +705,10 @@ test("the bar's sample and the app's views' looks for the maker's preview (M3): 
 
 test('readSound reads each of the three formats, and says why a file is not one', () => {
   const bytes = (n) => new Uint8Array(readFileSync(join(testdata, n)));
-  assert.deepEqual(JSON.parse(JSON.stringify(E.readSound('space.ogg', bytes('space.ogg')).info)), { format: 'ogg', channels: 2, rate: 48000, ms: 120 });
-  assert.deepEqual(JSON.parse(JSON.stringify(E.readSound('function.wav', bytes('function.wav')).info)), { format: 'wav', channels: 1, rate: 8000, ms: 100 });
+  assert.deepEqual(JSON.parse(JSON.stringify(E.readSound('space.ogg', bytes('space.ogg')).info)), { format: 'ogg', channels: 2, rate: 48000, ms: 120, decoded: 23040 });
+  assert.deepEqual(JSON.parse(JSON.stringify(E.readSound('function.wav', bytes('function.wav')).info)), { format: 'wav', channels: 1, rate: 8000, ms: 100, decoded: 1600 });
   assert.equal(E.readSound('short.mp3', bytes('short.mp3')).info.rate, 22050);
-  const wav = { format: 'wav', channels: 1, rate: 8000, ms: 100 };
+  const wav = { format: 'wav', channels: 1, rate: 8000, ms: 100, decoded: 1600 };
   assert.deepEqual(JSON.parse(JSON.stringify(E.readSound('function.wav', bytes('function.wav').buffer).info)), wav);
   const inner = bytes('function.wav'), outer = new Uint8Array(inner.length + 7);
   outer.set(inner, 3);

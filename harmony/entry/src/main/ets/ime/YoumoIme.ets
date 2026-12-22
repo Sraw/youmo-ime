@@ -136,11 +136,13 @@ export default class YoumoIme extends InputMethodExtensionAbility {
         VOICE.hidden();
         Typing.shown.showing = false;
         Typing.shown.hides++;
+        Typing.hidden();
         clipWatchHidden();
       });
       panel.on('show', () => {
         Typing.shown.showing = true;
         Typing.shown.shows++;
+        Typing.shownAgain();
         clipWatchShown(this.context);
         // the settings were read again for the field: a restore's style, or the other shape's
         if (HARDWARE.fixed()) {

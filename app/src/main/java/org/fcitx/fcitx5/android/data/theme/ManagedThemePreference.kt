@@ -21,7 +21,8 @@ class ManagedThemePreference(
     }
 
     override fun getValue(): Theme =
-        sharedPreferences.getString(key, null)?.let { name ->
+        // a restored file may hold another type
+        runCatching { sharedPreferences.getString(key, null) }.getOrNull()?.let { name ->
             ThemeManager.getTheme(name)
         } ?: defaultValue
 

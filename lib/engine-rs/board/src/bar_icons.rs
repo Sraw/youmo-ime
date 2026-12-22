@@ -56,6 +56,7 @@ pub enum Fallback {
     VolumeOff,
     Vibration,
     VibrationOff,
+    Translate,
 }
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq)]
@@ -100,7 +101,7 @@ pub const CLIPBOARD_SEARCH: Icon = icon("clipboard-search", Fallback::Search);
 pub const LOCK: Icon = icon("lock", Fallback::Lock);
 pub const LOCK_OPEN: Icon = icon("lock-open", Fallback::LockOpen);
 pub const THEME: Icon = icon("theme", Fallback::Palette);
-pub const INPUT_METHOD_SETTINGS: Icon = icon("input-method-settings", Fallback::Language);
+pub const INPUT_METHOD_SETTINGS: Icon = icon("input-method-settings", Fallback::Translate);
 pub const CHOOSE_KEYBOARD: Icon = icon("choose-keyboard", Fallback::Dialpad);
 pub const QUICK_INPUT: Icon = icon("quick-input", Fallback::QuickPhrase);
 /// 单词提示, on.
@@ -132,7 +133,7 @@ pub const ONE_HANDED_EXIT: Icon = icon("one-handed-exit", Fallback::OpenInFull);
 pub const TOUCH_KEYBOARD: Icon = icon("touch-keyboard", Fallback::Keyboard);
 pub const CANDIDATES_PREV: Icon = icon("candidates-prev", Fallback::ArrowPrev);
 pub const CANDIDATES_NEXT: Icon = icon("candidates-next", Fallback::ArrowNext);
-/// The status panel's 虚拟键盘, the settings' 按键 page: no button of the bar's.
+/// 按键, its settings page.
 pub const KEYBOARD_SETTINGS: Icon = icon("keyboard-settings", Fallback::Keyboard);
 pub const APP_SETTINGS: Icon = icon("app-settings", Fallback::Settings);
 pub const BACKSPACE: Icon = icon("backspace", Fallback::Backspace);
@@ -169,6 +170,7 @@ pub fn of(button: Button) -> Icon {
         Button::KeySound => KEY_SOUND,
         Button::Vibration => VIBRATION,
         Button::Globe => LANGUAGE,
+        Button::KeySettings => KEYBOARD_SETTINGS,
     }
 }
 

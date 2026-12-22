@@ -126,6 +126,8 @@ mod size_levels;
 mod slow_field_tests;
 pub mod speech;
 #[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
+mod sticky_door;
+#[cfg_attr(not(target_env = "ohos"), allow(dead_code))]
 mod style_door;
 #[cfg(target_env = "ohos")]
 mod sum_door;

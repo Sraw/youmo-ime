@@ -1,7 +1,7 @@
 {
     "uniqueId": "fcitx/libime",
     "artifactVersion": "1.1.15",
-    "description": "library to support generic input method implementation. Its dictionary, code tables and language model are the base of the app's pinyin and table data, read by the app's own Kotlin engine.",
+    "description": "library to support generic input method implementation. Its dictionary, code tables and language model are the base of the app's pinyin and table data, changed by the app: words left out, added and read otherwise (lexicon/ in its source), read by the app's own Kotlin engine.",
     "name": "fcitx/libime",
     "website": "https://github.com/fcitx/libime",
     "licenses": [

@@ -59,6 +59,7 @@ fn node(k: DrawnKey) -> KeyNode {
         popup: None,
         menu: vec![],
         sound: String::new(),
+        own_sound: None,
         shortcut: None,
         letters: None,
         lean: false,

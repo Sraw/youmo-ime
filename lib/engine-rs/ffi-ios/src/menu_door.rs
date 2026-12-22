@@ -36,6 +36,13 @@ impl From<MenuDone> for HeldDone {
     }
 }
 
+/// A candidate of the whole list, its [readings] one a character as [KeyReply]'s; none without.
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct CandidateRead {
+    pub text: String,
+    pub readings: Vec<String>,
+}
+
 #[uniffi::export]
 impl Keyboard {
     /// The menu of the candidate [index] shown as [text]: of the page shown if [paged], else of the whole list. Empty
@@ -52,7 +59,7 @@ impl Keyboard {
 
     /// Another number each time the candidates are told anew: an open menu goes then, the expanded ones are read again.
     pub fn lists(&self) -> u64 {
-        self.typist().lists()
+        crate::panics::calm(|| 0, || self.typist().lists())
     }
 
     pub fn undo_act(&self, token: i64) -> Result<HeldDone, TypingError> {
@@ -64,10 +71,25 @@ impl Keyboard {
         self.typist().move_cursor(at).map(Into::into).map_err(failed)
     }
 
+    /// A tap on the code row's text: the cursor there, and the syllable it falls in listed.
+    pub fn tap_code(&self, at: i32) -> Result<KeyReply, TypingError> {
+        self.typist().tap_code(at).map(Into::into).map_err(failed)
+    }
+
     /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade
     /// ([Typist::take_order_notice]).
     pub fn take_order_notice(&self, learning: bool) -> Result<bool, TypingError> {
         self.typist().take_order_notice(learning).map_err(failed)
+    }
+
+    /// Whether learning was set aside unread since the last ask ([Typist::take_kept_aside]).
+    pub fn take_kept_aside(&self) -> bool {
+        crate::panics::calm(|| false, || self.typist().take_kept_aside())
+    }
+
+    /// Whether the disk refused something learned or a list since the last ask ([Typist::take_unkept]).
+    pub fn take_unkept(&self) -> bool {
+        crate::panics::calm(|| false, || self.typist().take_unkept())
     }
 
     /// 联想's ×.
@@ -76,8 +98,11 @@ impl Keyboard {
     }
 
     /// [count] of the whole list from the [from]th, fewer at its end.
-    pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<String>, TypingError> {
-        self.typist().candidates(from, count).map_err(failed)
+    pub fn candidates_from(&self, from: i32, count: i32) -> Result<Vec<CandidateRead>, TypingError> {
+        let page = self.typist().candidates_read(from, count).map_err(failed)?;
+        let mut readings = page.readings.into_iter();
+        let read = |text| CandidateRead { text, readings: readings.next().unwrap_or_default() };
+        Ok(page.words.into_iter().map(read).collect())
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.

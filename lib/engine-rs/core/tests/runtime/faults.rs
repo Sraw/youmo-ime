@@ -330,3 +330,32 @@ fn a_clear_of_everything_fails_where_learning_waiting_to_be_restored_is_not_dele
         assert!(!disk.dir.join("learn.restore/1").exists());
     });
 }
+
+// @Uat("PR-76")
+#[test]
+fn a_clear_of_everything_takes_a_restored_backup_that_did_not_read_too() {
+    let disk = Disk::new();
+    let (stash, aside) = (disk.dir.join("learn.restore/1"), disk.dir.join("learn.restore.unreadable"));
+    std::fs::create_dir_all(&stash).unwrap();
+    std::fs::write(stash.join("learning.fxlb"), "of a later build").unwrap();
+    std::fs::write(stash.join("words.added"), "妮浩 ni'hao\n").unwrap();
+    World::new().on(disk.files()).run(|e| {
+        pick(e);
+        assert!(aside.join("words.added").exists());
+        // what is learned alone, and a span of it, leave what a restore brought
+        for op in [LearningOp::ClearRecent(Span::TenMinutes), LearningOp::ClearLearned(false)] {
+            assert!(matches!(e.apply(None, &op), LearningResult::Cleared(_)));
+            assert!(aside.exists(), "{op:?}");
+        }
+        std::fs::create_dir_all(disk.dir.join("learn.restore/2")).unwrap();
+        *disk.refusing.deletes.lock().unwrap() = Some("learn.restore/2");
+        assert_eq!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Failed);
+        assert!(!aside.exists(), "though another did not go");
+        std::fs::create_dir_all(&aside).unwrap();
+        *disk.refusing.deletes.lock().unwrap() = Some("learn.restore.unreadable");
+        assert_eq!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Failed);
+        *disk.refusing.deletes.lock().unwrap() = None;
+        assert!(matches!(e.apply(None, &LearningOp::ClearLearned(true)), LearningResult::Cleared(_)));
+        assert!(!aside.exists());
+    });
+}

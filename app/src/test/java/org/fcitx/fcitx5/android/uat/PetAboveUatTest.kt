@@ -29,14 +29,12 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.RasterPacks
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
-import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.KeyboardHarness.Touch
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
-import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.input.pet.PetActionStore
 import org.fcitx.fcitx5.android.input.pet.PetPlacement
@@ -325,9 +323,7 @@ class PetAboveUatTest {
     @Test
     @Uat("MN-39")
     fun withNothingPinnedAtTheRightTheIdleBarsMiddleStillMakesWayForTheSunkPet() {
-        val all = RustBarRules.toolbarConfig("").items
-        val cut = all.indexOf(ToolbarConfig.Item.Section(ToolbarConfig.Place.Right))
-        prefs.set(internal.toolbarButtons, RustBarRules.toolbarStored(ToolbarConfig(all.mapIndexed { i, it -> if (i > cut && it is ToolbarConfig.Item.Button) it.copy(shown = false) else it }), ""))
+        prefs.set(internal.toolbarButtons, "undo,redo,cursor_move,clipboard,globe,-emoji,-handwriting,-voice,-hide,|")
         start(theme(""" offset-x="16dp" offset-y="24dp""""))
         assertEquals("nothing pinned", null, h.inputView.kawaiiBar.shownButton(ToolbarButton.Hide))
         val box = petBox()

@@ -3,7 +3,18 @@
   'use strict';
 
   // blanked to the same length, so a search never matches inside a comment
-  const uncommented = (xml) => xml.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  // (each search goes on from the last, and none looks past the end twice: a file of `<!--` alone took minutes)
+  function uncommented(xml) {
+    let out = '';
+    let from = 0;
+    for (let at = xml.indexOf('<!--'); at >= 0; at = xml.indexOf('<!--', from)) {
+      const close = xml.indexOf('-->', at + 4);
+      if (close < 0) break;
+      out += xml.slice(from, at) + xml.slice(at, close + 3).replace(/[^\n]/g, ' ');
+      from = close + 3;
+    }
+    return out + xml.slice(from);
+  }
   // one pass, so &amp;#65; stays the text &#65;
   const NAMED = { quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
   const unescape = (v) => v.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|(quot|apos|lt|gt|amp));/g, (all, dec, hex, name) => {
@@ -12,7 +23,7 @@
     return n <= 0x10ffff ? String.fromCodePoint(n) : all;
   });
   const escape = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const ATTR = /([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+  const ATTR = /(?<![\w:-])([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
 
   /** [tag]'s attributes in order: `[[name, value]]`, values unescaped. */
   function attrsOf(tag) {
@@ -23,19 +34,25 @@
 
   function elements(xml, name) {
     const plain = uncommented(xml);
-    // a '>' inside a quoted value does not end the tag
-    const re = new RegExp('<' + name + '\\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*?(\\/>|>)', 'g');
+    // a '>' inside a quoted value does not end the tag; a '<' outside one does, unclosed (each unclosed tag read to the
+    // file's end would be the square of a broken file's length)
+    const re = new RegExp('<' + name + '\\b(?:[^<>"\']|"[^"]*"|\'[^\']*\')*?(\\/>|>)', 'g');
+    const shut = new RegExp('</' + name + '\\s*>', 'g');
     const out = [];
     // lines counted on from the last element, not from the start each time (quadratic on a big theme)
     let line = 1;
     let counted = 0;
+    let close = null; // the first closing tag past the last element's opening one, false where none is left
     for (const m of plain.matchAll(re)) {
       for (let i = counted; i < m.index; i++) if (xml.charCodeAt(i) === 10) line++;
       counted = m.index;
       let end = m.index + m[0].length;
       if (m[1] === '>') {
-        const close = plain.indexOf('</' + name + '>', end);
-        end = close < 0 ? end : close + name.length + 3;
+        if (close !== false && (!close || close.index < end)) {
+          shut.lastIndex = end;
+          close = shut.exec(plain) || false;
+        }
+        if (close) end = close.index + close[0].length;
       }
       out.push({ start: m.index, end, line, tag: xml.slice(m.index, m.index + m[0].length), attrs: attrsOf(xml.slice(m.index, m.index + m[0].length)) });
     }
@@ -149,6 +166,16 @@
     ['其它', ['divider', 'clipboardEntry']],
   ];
 
+  /** The app's colours in words; one of the theme's own has none. */
+  const COLOR_LABEL = {
+    background: '键盘背景', keyboard: '平铺的键盘', spaceBar: '平铺的空格条',
+    key: '字母键底色', altKey: '功能键底色', accentKey: '回车键底色', keyPressHighlight: '按下时盖的颜色', keyShadow: '按键阴影', keyBorder: '按键描边',
+    keyText: '字母键的字', altKeyText: '功能键的字', accentKeyText: '回车键的字', keyHint: '角标和小图标',
+    bar: '候选栏底色', candidateText: '候选字', candidateLabel: '候选的序号', candidateComment: '候选的注释', toolbarIcon: '工具栏图标',
+    popupBackground: '气泡和弹出的底色', popupText: '气泡和弹出的字', genericActiveBackground: '选中一项的底色', genericActiveForeground: '选中一项的字',
+    divider: '分隔线', clipboardEntry: '剪贴板条目底色',
+  };
+
   // a dark-only theme's bare <colors> are its dark colours
   const bareVariant = (xml) => { const vs = variants(xml); return vs.length === 1 ? vs[0] : 'light'; };
 
@@ -215,6 +242,19 @@
     return xml;
   }
 
+  const WORD_COLORS = ['keyText', 'altKeyText', 'accentKeyText', 'keyHint', 'candidateText', 'candidateLabel', 'candidateComment', 'toolbarIcon'];
+  /** [xml] drawing what it draws but its words and icons: to see what lies under them. */
+  function wordless(xml) {
+    for (const v of variants(xml)) for (const n of WORD_COLORS) xml = setColor(xml, n, '#00000000', v);
+    for (const s of styles(xml).reverse()) {
+      const tag = xml.slice(s.start, s.start + s.tag.length);
+      let bare = tag;
+      for (const [n] of s.attrs) if (n === 'color' || n === 'icon-color') bare = withAttr(bare, n, '#00000000');
+      xml = xml.slice(0, s.start) + bare + xml.slice(s.start + tag.length);
+    }
+    return xml;
+  }
+
   function hexOf(rgb, opacity = 100) {
     const a = Math.round(Math.max(0, Math.min(100, opacity)) * 255 / 100);
     return a === 255 ? rgb.toLowerCase() : '#' + a.toString(16).padStart(2, '0') + rgb.slice(1).toLowerCase();
@@ -265,7 +305,8 @@
         const cut = elements(body, 'cut').find((e) => e.attrs.some((a) => a[0] === 'orientation' && a[1] === o));
         if (cut && !c) body = splice(body, cut.start, cut.end, '');
         else if (cut) {
-          const t = withAttr(withAttr(cut.tag, 'file', c.file), 'rect', c.rect ? c.rect.map(Math.round).join(' ') : null);
+          let t = withAttr(withAttr(cut.tag, 'file', c.file), 'rect', c.rect ? c.rect.map(Math.round).join(' ') : null);
+          if (c.fresh) t = withAttr(t, 'rotation', null); // cut from the picture as it lies now
           body = body.slice(0, cut.start) + t + body.slice(cut.start + cut.tag.length);
         } else if (c) {
           const close = body.lastIndexOf('</picture>');
@@ -326,11 +367,63 @@
       if (!box) xml = insert(xml, 'sounds', '<sounds>\n    ' + tag + '\n  </sounds>');
       else if (/\/>$/.test(box.tag)) xml = xml.slice(0, box.start) + box.tag.replace(/\s*\/>$/, '>') + '\n    ' + tag + '\n  </sounds>' + xml.slice(box.end);
       else {
-        const close = box.end - '</sounds>'.length;
+        const close = xml.lastIndexOf('</', box.end - 1);
         xml = xml.slice(0, close).replace(/\s*$/, '') + '\n    ' + tag + '\n  ' + xml.slice(close);
       }
     }
     return { xml, gone: was && was !== src && !isNamed(xml, was) ? [was] : [] };
+  }
+
+  // the <sound key="keys">, whose <key>s give single keys their own
+  const KEYS = 'keys';
+  const attr = (e, name) => (e.attrs.find((a) => a[0] === name) || [])[1];
+
+  /** The sounds of single keys, a selector each, in the file's order: `[{select, src}]`. */
+  function keySounds(xml) {
+    const box = soundOf(xml, KEYS);
+    if (!box) return [];
+    return elements(xml.slice(box.start, box.end), 'key').flatMap((e) => selectors(attr(e, 'select')).map((select) => ({ select, src: attr(e, 'src') })));
+  }
+
+  /**
+   * [xml] with each of [selects] (one key each, as [selector] writes it) playing [src], or with none of its own where
+   * null; what the file says of other keys is kept. The keys of one file are one <key>'s: the app takes 256 of them.
+   * `{xml, gone}` as removeSound's.
+   */
+  function setKeySound(xml, selects, src) {
+    const before = [...new Set([...keySounds(xml).map((k) => k.src), sounds(xml)[KEYS]])].filter(Boolean);
+    let box = soundOf(xml, KEYS);
+    if (box) {
+      let inner = xml.slice(box.start, box.end);
+      for (const e of elements(inner, 'key').reverse()) {
+        const all = selectors(attr(e, 'select'));
+        const left = all.filter((s) => !selects.includes(s));
+        if (left.length === all.length) continue;
+        inner = left.length ? inner.slice(0, e.start) + withAttr(e.tag, 'select', left.join(', ')) + inner.slice(e.start + e.tag.length) : splice(inner, e.start, e.end, '');
+      }
+      xml = xml.slice(0, box.start) + inner + xml.slice(box.end);
+    }
+    if (src != null) {
+      if (!box) xml = setSound(xml, KEYS, src).xml;
+      box = soundOf(xml, KEYS);
+      const inner = xml.slice(box.start, box.end);
+      // one with an attribute of a later app's is left as it is
+      const shared = elements(inner, 'key').find((e) => attr(e, 'src') === src && attr(e, 'select') && e.attrs.length === 2);
+      if (shared) {
+        const at = box.start + shared.start;
+        xml = xml.slice(0, at) + withAttr(shared.tag, 'select', attr(shared, 'select') + ', ' + selects.join(', ')) + xml.slice(at + shared.tag.length);
+      } else {
+        const line = '      <key select="' + escape(selects.join(', ')) + '" src="' + escape(src) + '"/>\n';
+        const open = box.tag.replace(/\s*\/>$/, '>');
+        const rest = open === box.tag ? inner.slice(box.tag.length, inner.lastIndexOf('</')).replace(/\s*$/, '') : '';
+        xml = xml.slice(0, box.start) + open + rest + '\n' + line + '    </sound>' + xml.slice(box.end);
+      }
+    }
+    // its own src= is for the versions that know no <key>: one of the files there, none left takes it out
+    const now = keySounds(xml);
+    if (now.length) xml = setSound(xml, KEYS, now[0].src).xml;
+    else if (box) xml = removeSound(xml, KEYS).xml;
+    return { xml, gone: before.filter((f) => !isNamed(xml, f)) };
   }
 
   /**
@@ -488,9 +581,14 @@
 
 
   const keyName = (id) => id.replace(/[\\,*:.[\]@\s/]/g, (c) => '\\' + c);
+  // a key's name in a select=, as [keyName] writes it, and that read back
+  const KEY_NAME = String.raw`(?:\\.|[^\\,*:.[\]@\s/])+`;
+  const keyOf = (name) => name.replace(/\\(.)/g, '$1');
+  /** The selectors of a select=, each trimmed: a comma in a key's name is its own. */
+  const selectors = (select) => (String(select || '').match(/(?:\\[\s\S]|[^\\,])+/g) || []).map((s) => s.trim().replace(/\s+/g, ' '));
 
   const RANGES = [
-    ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的键'], ['class', '一组键'], ['board', '这块键盘的全部'],
+    ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的键'], ['role', '所有键盘的这个键'], ['class', '一组键'], ['board', '这块键盘的全部'],
   ];
   const SCENES = [['', '任何时候'], ['compact', '紧凑时'], ['landscape', '横屏时'], ['flat', '平铺时'], ['floating', '悬浮时'], ['split', '分体时'], ['one-handed', '单手时'], ['dark', '深色时'], ['field=password', '密码框里']];
   const STATES = [['', '普通'], ['pressed', '按下'], ['locked', '锁定'], ['shifted', 'Shift']];
@@ -499,15 +597,16 @@
   const IMS = [['', '任何输入法'], ['pinyin', '拼音'], ['shuangpin', '双拼'], ['english', '英文'], ['stroke', '笔画'], ['table', '码表（全部）'],
     ['wubi', '五笔'], ['wubipinyin', '五笔拼音'], ['cangjie', '仓颉'], ['ziranma', '自然码'], ['erbi', '二笔']];
 
-  /** [keys]: several picked keys, one selector each in a list; [group]: a class of [board]'s keys (range 'class'). */
-  function selector({ range, board, key, keys, group, scene = '', state = '', part = '', im = '' }) {
+  /** [keys]: several picked keys, one selector each in a list; [group]: a class of [board]'s keys (range 'class'); [role]: every board's key of it (range 'role'). */
+  function selector({ range, board, key, keys, group, role, scene = '', state = '', part = '', im = '' }) {
     let ws;
     if (range === 'all') ws = ['key'];
     else if (range === 'picked') {
       const all = keys && keys.length ? keys : key ? [key] : [];
       if (!board || !all.length) return null;
       ws = all.map((k) => board + '/' + keyName(k));
-    } else if (range === 'class') { if (!board || !group) return null; ws = [board + '/*.' + group]; }
+    } else if (range === 'role') { if (!role) return null; ws = ['*/' + role]; }
+    else if (range === 'class') { if (!board || !group) return null; ws = [board + '/*.' + group]; }
     else if (range === 'board') { if (!board) return null; ws = [board + '/*']; }
     else ws = ['key.' + range];
     const scenes = (im ? '@im=' + im + ' ' : '') + (scene ? '@' + scene + ' ' : '');
@@ -516,10 +615,10 @@
 
   root.YoumoForm = {
     uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
-    COLOR_GROUPS, colors, setColor, variants, withDark, hexOf, parseHex,
-    picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
+    COLOR_GROUPS, COLOR_LABEL, colors, setColor, variants, withDark, hexOf, parseHex,
+    wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound, keySounds, setKeySound,
     fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
-    keyName, RANGES, SCENES, STATES, IMS, selector,
+    keyName, KEY_NAME, keyOf, selectors, RANGES, SCENES, STATES, IMS, selector,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

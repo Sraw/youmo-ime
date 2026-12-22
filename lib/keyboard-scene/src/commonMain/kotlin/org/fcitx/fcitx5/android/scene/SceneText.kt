@@ -78,6 +78,7 @@ object SceneText {
         if (texts.isNotEmpty()) appendLine("  text ${texts.joinToString(" ")}")
         val how = listOfNotNull(
             k.sound.takeIf { it != "standard" }?.let { "sound=$it" },
+            k.ownSound?.let { "own-sound=${q(it)}" },
             k.shortcut?.let { "shortcut=${q(it)}" },
             k.letters?.let { "letters=${q(it.toString())}" },
             "lean=off".takeIf { (k.letters?.group?.length ?: 0) >= 2 && !k.lean },

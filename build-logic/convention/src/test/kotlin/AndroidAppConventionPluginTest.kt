@@ -26,11 +26,12 @@ class AndroidAppConventionPluginTest {
     }
 
     /** [manifest] checked as a build checks it: the manifest passed on. */
-    private fun checked(manifest: File): File {
+    private fun checked(manifest: File, required: Set<String> = emptySet()): File {
         val project = ProjectBuilder.builder().withProjectDir(folder.newFolder()).build()
         val task = project.tasks.register("checkPermissions", AndroidAppConventionPlugin.PermissionCheckTask::class.java).get()
         task.mergedManifest.set(manifest)
         task.allowed.set(AndroidAppConventionPlugin.PermissionCheckTask.ALLOWED)
+        task.required.set(required)
         val out = folder.root.resolve("checked/AndroidManifest.xml")
         task.checkedManifest.set(out)
         task.execute()
@@ -52,5 +53,13 @@ class AndroidAppConventionPluginTest {
         val message = error.message.orEmpty()
         assertTrue(message, "android.permission.INTERNET" in message && "android.permission.POST_NOTIFICATIONS" in message)
         assertFalse(message, "VIBRATE" in message)
+    }
+
+    @Test
+    fun aPermissionThePolicyNamesAndTheBuildNoLongerAsksForFailsIt() {
+        val error = assertThrows(IllegalStateException::class.java) {
+            checked(manifest("uses-permission" to "VIBRATE"), AndroidAppConventionPlugin.PermissionCheckTask.ALLOWED)
+        }
+        assertTrue(error.message, "android.permission.RECORD_AUDIO" in error.message.orEmpty())
     }
 }

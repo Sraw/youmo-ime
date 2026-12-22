@@ -116,6 +116,7 @@ pub fn action(f: &[&str]) -> Action {
         "glide" => Action::Glide { glide: glide(f), readings: glide_readings(f.get(5).copied()) },
         "stroke" => Action::Stroke(char_at(f, 1)),
         "cursor" => Action::Cursor(int(f, 1)),
+        "tap" => Action::Tap(int(f, 1)),
         "step" => Action::Step(match f[1] {
             "min" => i32::MIN,
             "max" => i32::MAX,
@@ -140,6 +141,7 @@ fn context(f: &[&str]) -> Context {
         selected: flags.contains('x'),
         offers: !flags.contains('n'),
         said: flags.contains('y'),
+        wrote: Vec::new(),
     }
 }
 

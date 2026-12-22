@@ -31,6 +31,7 @@ import org.fcitx.fcitx5.android.scene.look.PressEffect
 import org.fcitx.fcitx5.android.scene.look.Text
 import org.fcitx.fcitx5.android.scene.look.ThemeLookReader
 import org.fcitx.fcitx5.android.scene.pet.PetLimits
+import org.fcitx.fcitx5.android.scene.theme.SoundFile
 import org.junit.After
 import org.junit.Assert.assertArrayEquals
 import org.junit.Assert.assertEquals
@@ -206,6 +207,8 @@ class ThemeMakerFormatTest {
         put("animatedFrameMs", ThemeAssetLimits.MIN_ANIMATED_FRAME_MS)
         put("effectImageSide", ThemeAssetLimits.MAX_EFFECT_IMAGE_SIDE)
         put("effectImageBytes", ThemeAssetLimits.MAX_EFFECT_IMAGE_BYTES)
+        put("soundFiles", SoundFile.MAX_FILES)
+        put("soundsDecoded", SoundFile.MAX_DECODED)
         put("themeXmlBytes", ThemeAssetLimits.MAX_THEME_XML_BYTES)
         put("pet", JsonObject(PetLimits.FORMAT.mapValues { JsonPrimitive(it.value) }))
     }

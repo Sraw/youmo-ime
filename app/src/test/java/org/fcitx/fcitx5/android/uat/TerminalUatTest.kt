@@ -4,7 +4,10 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.os.SystemClock
 import android.text.InputType
+import android.view.InputDevice
+import android.view.KeyCharacterMap
 import android.view.KeyEvent
 import android.view.View
 import android.view.inputmethod.EditorInfo
@@ -13,7 +16,10 @@ import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.assertRows
+import org.fcitx.fcitx5.android.core.FcitxKeyMapping
+import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
 import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
@@ -188,5 +194,46 @@ class TerminalUatTest {
         }
         h.start()
         assertTrue(!h.service.inSensitiveField)
+    }
+
+    // a terminal tells of no cursor: any key sent it may have moved what is before it, so nothing is taken back past one
+    @Test
+    @Uat("TM-13")
+    fun aLetterIsNotTakenBackPastAKeySent() {
+        fun engine(sym: Int) = h.emit(HostEvent.Key(sym, KeyStates.Virtual.states.toInt(), 0, false, 0))
+        fun after(sent: String, left: String, send: () -> Unit) = sent to {
+            termux()
+            h.field.setText("ab")
+            h.field.setSelection(2)
+            h.selectionLags = true
+            h.service.commitOverEngine("j")
+            h.idle()
+            send()
+            h.idle()
+            h.service.commitOverEngine("k", replacing = "j")
+            h.idle()
+            assertEquals(left, shown())
+            h.selectionLags = false
+        }
+        assertRows(
+            after("nothing", "abk|") {},
+            after("the toolbar's ←", "abk|j") { h.service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT) },
+            after("a layout's Esc", "abjk|") { engine(FcitxKeyMapping.FcitxKey_Escape) },
+            after("space's slide left", "abk|j") { engine(FcitxKeyMapping.FcitxKey_Left) },
+            after("a new line", "abj\nk|") { h.service.newLineOverEngine() },
+            after("⌫", "abk|") { engine(FcitxKeyMapping.FcitxKey_BackSpace) },
+            after("a hardware ←", "abk|j") { hardwareKey(KeyEvent.KEYCODE_DPAD_LEFT, handedBack = FcitxKeyMapping.FcitxKey_Left) },
+            after("a hardware key the engine has no name for", "abjk|") { hardwareKey(KeyEvent.KEYCODE_MEDIA_PLAY) },
+        )
+    }
+
+    private fun hardwareKey(code: Int, handedBack: Int? = null) {
+        h.api.keyTimestamps.clear()
+        val now = SystemClock.uptimeMillis()
+        val key = KeyEvent(now, now, KeyEvent.ACTION_DOWN, code, 0, 0, KeyCharacterMap.VIRTUAL_KEYBOARD, 0, 0, InputDevice.SOURCE_KEYBOARD)
+        // not taken: the system gives it to the app itself
+        if (!h.service.onKeyDown(code, key)) h.field.dispatchKeyEvent(key)
+        h.idle()
+        if (handedBack != null) h.emit(HostEvent.Key(handedBack, 0, 0, false, h.api.keyTimestamps.single()))
     }
 }

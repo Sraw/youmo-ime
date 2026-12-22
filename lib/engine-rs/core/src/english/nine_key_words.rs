@@ -80,7 +80,8 @@ impl<'d, 'a, S: EnglishScorer> NineKeyWords<'d, 'a, S> {
     }
 
     /// `inCase`: [word] in [input]'s case: all Shift, all capitals; else a capital where a key had Shift; never
-    /// one taken away (London). [shifted]: each key's Shift, clear past its end.
+    /// one taken away (London), nor the first alone given to a word with one inside (iPhone). [shifted]: each key's
+    /// Shift, clear past its end.
     pub fn in_case(word: &[u16], input: &[u16], shifted: &[bool]) -> Vec<u16> {
         let capitals: Vec<bool> = (0..input.len())
             .filter(|&i| input[i] != APOSTROPHE)
@@ -88,6 +89,10 @@ impl<'d, 'a, S: EnglishScorer> NineKeyWords<'d, 'a, S> {
             .collect();
         if capitals.len() > 1 && capitals.iter().all(|&c| c) {
             return uppercase(word);
+        }
+        let first_alone = capitals.first() == Some(&true) && !capitals[1..].contains(&true);
+        if first_alone && word.iter().skip(1).any(|&c| is_upper(c)) {
+            return word.to_vec();
         }
         let mut k = 0;
         let mut out = Vec::with_capacity(word.len());

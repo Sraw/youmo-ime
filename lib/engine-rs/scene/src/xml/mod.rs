@@ -43,6 +43,8 @@ pub struct XmlOffsets {
 
 pub const MAX_CHARS: usize = 1_000_000;
 pub const MAX_DEPTH: usize = 32;
+/// An element's: a style may set some sixty.
+pub const MAX_ATTRIBUTES: usize = 256;
 
 /// Kotlin `Xml.allows`: XML 1.0 §2.2.
 pub fn allows(c: char) -> bool {
@@ -308,6 +310,9 @@ impl Reader<'_> {
                 v.push((name.clone(), start..self.i));
             }
             self.advance_to(self.i + 1);
+            if out.len() == MAX_ATTRIBUTES {
+                return self.fail(format!("over {MAX_ATTRIBUTES} attributes"));
+            }
             if out.iter().any(|(k, _)| *k == name) {
                 return self.fail(format!("{name} given twice"));
             }

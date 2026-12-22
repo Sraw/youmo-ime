@@ -5,6 +5,7 @@ import { PANEL_ROOM } from './PanelRoom';
 import { piecesWidth, ReadingRoom, ReadPiece, ReadWord } from './Readings';
 import { IconData, IconPath, css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 // 候选字号's default, in vp: the bar does not grow with the system's font
 export const CANDIDATE_TEXT = 20;
@@ -16,7 +17,7 @@ export const DIVIDER_INSET = 8;
 // px either side of a candidate's text: a Text a fraction short of room drops its last character
 const SLACK = 8;
 
-const TONE_MARK_FP = 10;
+const TONES_SAID_VP = 16;
 
 /** A text's width in px at a size in px, in the theme's font named. */
 export type Measure = (text: string, px: number, weight: number, font?: string) => number;
@@ -63,7 +64,7 @@ export class CandidateState {
   @Trace row: BarRow | undefined = undefined;
   @Trace slots: Slot[] = [];
   @Trace face: string = 'idle';
-  // 筛选方式 is tones where strokes are drawn on the keys: a small 调 in the bar's corner while something is typed
+  // 筛选方式 is tones where strokes are drawn on the keys: said by a screen reader while something is typed
   @Trace tones: boolean = false;
   @Trace expand: string = 'hidden';
   private readonly faces: BarFaces = new BarFaces();
@@ -262,6 +263,7 @@ export struct CandidateCell {
         this.down = e.type === TouchType.Down;
       }
       if (e.type === TouchType.Down) {
+        KeyFeedback.press();
         this.touched = this.word;
       }
     })
@@ -315,6 +317,17 @@ export struct CandidateBar {
   build() {
     if (this.s.look !== undefined && this.s.row !== undefined) {
       Stack() {
+        // under the words, seen by none: a screen reader says it
+        if (this.s.tones && this.shown.preedit.length > 0 && !this.shown.predicting) {
+          Column()
+            .width(TONES_SAID_VP)
+            .height('100%')
+            .position({ x: 0, y: 0 })
+            .accessibilityLevel('yes')
+            .accessibilityText('在键上划声调筛选')
+            .hitTestBehavior(HitTestMode.Transparent)
+            .id('tones-said')
+        }
         ForEach(this.s.slots, (slot: Slot) => {
           if (slot.word !== undefined) {
             CandidateCell({
@@ -332,15 +345,6 @@ export struct CandidateBar {
             }
           }
         }, (slot: Slot) => `${slot.index}`)
-        if (this.s.tones && this.shown.preedit.length > 0 && !this.shown.predicting) {
-          Text('调')
-            .fontSize(TONE_MARK_FP)
-            .fontColor(this.alt[1])
-            .position({ x: 2, y: 0 })
-            .accessibilityText('在键上划声调筛选')
-            .hitTestBehavior(HitTestMode.Transparent)
-            .id('tone-mark')
-        }
         if (this.shown.predicting && this.shown.candidates.length > 0) {
           Stack() {
             BarIcon({ icon: this.icons.get('predictions-close'), color: css(this.s.look?.icon ?? 0) })
@@ -350,6 +354,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('清除联想')
+          .onTouch(pressFeel)
           .onClick(() => Typing.dropPredictions())
           .id('drop-predictions')
         }
@@ -370,6 +375,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.row.words}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.shown.auxCodeOn ? '辅助码，已开' : '辅助码')
+          .onTouch(pressFeel)
           .onClick(() => Typing.inTurn('engine', () => Typing.key('filter:aux', '')))
           .id('aux-code')
         }
@@ -382,6 +388,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.wide - 2 * this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText('手写，已开')
+          .onTouch(pressFeel)
           .onClick(() => Typing.flipHandwriting())
           .id('handwriting-on')
         }
@@ -397,6 +404,7 @@ export struct CandidateBar {
           .position({ x: `${this.s.wide - this.s.row.button}px`, y: 0 })
           .accessibilityGroup(true)
           .accessibilityText(this.s.expand === 'closes' ? '隐藏候选词列表' : '展开候选词列表')
+          .onTouch(pressFeel)
           .onClick(() => this.toggle())
           .gesture(GestureGroup(GestureMode.Exclusive,
             PanGesture({ direction: PanDirection.Down, distance: this.swipe() }).onActionEnd((e: GestureEvent) => {
@@ -404,7 +412,10 @@ export struct CandidateBar {
                 Typing.hideKeyboard();
               }
             }),
-            LongPressGesture().onAction(() => Typing.hideKeyboard())))
+            LongPressGesture().onAction(() => {
+              KeyFeedback.buzz(true);
+              Typing.hideKeyboard();
+            })))
           .id('expand')
         }
       }

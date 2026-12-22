@@ -1272,6 +1272,7 @@ dependencies = [
  "tempfile",
  "unicode-normalization",
  "youmo-engine",
+ "youmo-host",
  "youmo-scene",
  "youmo-settings",
  "youmo-zip",

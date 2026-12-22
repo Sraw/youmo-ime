@@ -105,6 +105,8 @@ pub enum KeyCommand {
     EditMenu,
     /// Only by a swipe, selecting as the finger moves sideways; run any other way, nothing.
     SwipeSelect,
+    /// ⋯'s tap, whatever the bar shows; the panel open, back to the keys.
+    Panel,
     Clipboard,
     QuickInput,
     Emoji,
@@ -137,6 +139,8 @@ pub enum KeyCommand {
     StrokeZhe,
     /// 筛选方式 the other way, strokes or tones ([crate::filter_kind]): said above the keys.
     FilterKind,
+    /// 展开候选's 全/单, the bar folded or not: lone characters only, or all again.
+    Singles,
     /// A tone for 声调筛选, as one drawn on the keys with tones chosen; nothing where the input method has none.
     Tone1,
     Tone2,
@@ -147,7 +151,7 @@ pub enum KeyCommand {
 }
 
 impl KeyCommand {
-    pub const ALL: [(KeyCommand, &str, Group); 42] = [
+    pub const ALL: [(KeyCommand, &str, Group); 44] = [
         (KeyCommand::SelectAll, "select_all", Group::Cursor),
         (KeyCommand::Copy, "copy", Group::Edit),
         (KeyCommand::Cut, "cut", Group::Edit),
@@ -162,6 +166,7 @@ impl KeyCommand {
         (KeyCommand::SelectToEnd, "select_to_end", Group::Cursor),
         (KeyCommand::EditMenu, "edit_menu", Group::Edit),
         (KeyCommand::SwipeSelect, "swipe_select", Group::Cursor),
+        (KeyCommand::Panel, "panel", Group::Panel),
         (KeyCommand::Clipboard, "clipboard", Group::Panel),
         (KeyCommand::QuickInput, "quick_input", Group::Panel),
         (KeyCommand::Emoji, "emoji", Group::Panel),
@@ -185,6 +190,7 @@ impl KeyCommand {
         (KeyCommand::StrokeDian, "stroke_n", Group::Stroke),
         (KeyCommand::StrokeZhe, "stroke_z", Group::Stroke),
         (KeyCommand::FilterKind, "filter_kind", Group::Stroke),
+        (KeyCommand::Singles, "singles", Group::Stroke),
         (KeyCommand::Tone1, "tone_1", Group::Stroke),
         (KeyCommand::Tone2, "tone_2", Group::Stroke),
         (KeyCommand::Tone3, "tone_3", Group::Stroke),
@@ -398,7 +404,7 @@ mod tests {
         let all = grouped(KeyCommand::ALL.map(|c| c.0));
         let edit = vec!["copy", "cut", "paste", "undo", "redo", "clear", "restore", "edit_menu"];
         let cursor = vec!["select_all", "field_start", "field_end", "select_to_start", "select_to_end", "swipe_select"];
-        let panel = vec!["clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
+        let panel = vec!["panel", "clipboard", "quick_input", "emoji", "voice", "symbols", "number_pad", "chaizi"];
         let keyboard = vec![
             "floating",
             "choose_keyboard",
@@ -415,6 +421,7 @@ mod tests {
             "stroke_n",
             "stroke_z",
             "filter_kind",
+            "singles",
             "tone_1",
             "tone_2",
             "tone_3",

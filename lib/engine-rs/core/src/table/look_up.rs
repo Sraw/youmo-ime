@@ -108,11 +108,15 @@ impl<'d> PinyinLookUp<'d> {
                 Looked::Left(action.clone())
             }
             Action::Pin(_) | Action::Unpin(_) | Action::Demote { .. } => Looked::Shown(self.shown_or_idle()),
-            Action::Cursor(_) | Action::Step(_) => {
+            Action::Cursor(_) | Action::Tap(_) | Action::Step(_) => {
                 if self.keys.is_empty() {
                     Looked::Shown(self.idle(&[]))
                 } else {
-                    let s = self.pinyin.apply(action);
+                    // a table's pinyin is not changed a syllable at a time
+                    let s = match action {
+                        Action::Tap(at) => self.pinyin.apply(&Action::Cursor(*at)),
+                        _ => self.pinyin.apply(action),
+                    };
                     self.looked_of(s, code_of)
                 }
             }
@@ -134,7 +138,10 @@ impl<'d> PinyinLookUp<'d> {
         if !s.handled {
             return Looked::Shown(self.shown_or_idle());
         }
-        if let Action::Key { char, .. } = action {
+        // not one it took and put nothing in for, as a 分词 beside another
+        if let Action::Key { char, .. } = action
+            && self.pinyin.keys_held() > self.keys.len()
+        {
             self.keys.push(*char);
         }
         self.looked_of(s, code_of)
@@ -158,8 +165,9 @@ impl<'d> PinyinLookUp<'d> {
         } else if cursor == Some(0) {
             Looked::Shown(self.shown_or_idle())
         } else {
-            self.keys.pop();
             let s = self.pinyin.apply(&Action::Backspace);
+            // none deleted where it only took a pick back
+            self.keys.truncate(self.pinyin.keys_held());
             self.looked_of(s, code_of)
         }
     }
@@ -256,6 +264,10 @@ impl<'d> PinyinLookUp<'d> {
 
     pub fn picks_held(&self) -> usize {
         self.pinyin.picks_held()
+    }
+
+    pub fn keys_held(&self) -> usize {
+        self.pinyin.keys_held()
     }
 
     pub fn piece_held(&self) -> Option<usize> {

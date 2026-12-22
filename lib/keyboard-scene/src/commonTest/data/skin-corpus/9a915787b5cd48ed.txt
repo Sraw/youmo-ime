@@ -3,6 +3,7 @@ file	file
 in	t.trime.yaml	d8780643ee3ef3fb
 ===
 name	Ink
+note	FONT
 note	LAYOUT
 note	TEXT_SIZE
 note	INCLUDES	1

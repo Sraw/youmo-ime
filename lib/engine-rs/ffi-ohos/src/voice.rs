@@ -279,12 +279,20 @@ impl PreviewWatch {
         }
     }
 
+    /// The selection told is the echo of something the keyboard wrote; whether that was the talk's.
+    pub fn echo(&mut self, begin: i32, end: i32) -> bool {
+        let at = self.expected.iter().position(|&e| e == (begin, end));
+        if let Some(i) = at {
+            self.expected.drain(..=i);
+        }
+        at.is_some()
+    }
+
     /// The selection now [begin]..[end], the field [empty] around it: what that did to the preview.
     pub fn moved(&mut self, begin: i32, end: i32, empty: bool) -> Option<Taken> {
         // the count is for the preview shown right after the text; any selection since may be the user's or the app's
         self.next_at = None;
-        if let Some(i) = self.expected.iter().position(|&e| e == (begin, end)) {
-            self.expected.drain(..=i);
+        if self.echo(begin, end) {
             return None;
         }
         let Some(at) = self.at else {
@@ -485,6 +493,105 @@ fn notice(n: FunNotice) -> &'static str {
 }
 
 pub const FIELD_LEFT: &str = "离开了输入框，上次说的没有上屏";
+/// Some of it is in the field.
+pub const PARTLY_LEFT: &str = "离开了输入框，上次说的没有全部上屏";
+
+/// What of [text] is not in a field that has the preview [shown] in its place and took nothing after. Heard otherwise by
+/// then, it goes on after the preview's last characters where they are again, else after as much as was shown. Marks
+/// alone are nothing.
+pub fn rest_of(text: &str, shown: &str) -> String {
+    let (text, shown): (Vec<char>, Vec<char>) = (text.chars().collect(), shown.chars().collect());
+    let mut same = text.iter().zip(&shown).take_while(|(a, b)| a == b).count();
+    // a word or number heard otherwise from its middle on is another whole one
+    while (1..shown.len()).contains(&same) && goes_on(&text, same) {
+        same -= 1;
+    }
+    let mut at = same;
+    if let Some(&end) = shown.get(same..).and_then(<[char]>::last) {
+        at = after_tail(&text, &shown, same, after_as_much(&text, same, &shown[same..]));
+        while text.get(at).is_some_and(|c| matches!(c, '%' | '％') || !end.is_alphanumeric() && !c.is_alphanumeric()) {
+            at += 1;
+        }
+    }
+    let rest = &text[at..];
+    if rest.iter().any(|c| c.is_alphanumeric()) { rest.iter().collect() } else { String::new() }
+}
+
+fn is_letter(c: char) -> bool {
+    c.is_alphabetic() && c < '\u{2e80}'
+}
+
+fn is_figure(c: char) -> bool {
+    "零〇一二两三四五六七八九十百千万亿点分之".contains(c)
+}
+
+/// Whether [at] is within a word of letters or a number in figures.
+fn goes_on(text: &[char], at: usize) -> bool {
+    let (Some(&a), Some(&b)) = (at.checked_sub(1).and_then(|i| text.get(i)), text.get(at)) else { return false };
+    let digit = |i: usize| text.get(i).is_some_and(char::is_ascii_digit);
+    is_letter(a) && is_letter(b)
+        || a.is_ascii_digit() && (digit(at) || matches!(b, '.' | ',' | ':') && digit(at + 1))
+        || matches!(a, '.' | ',' | ':') && at > 1 && digit(at - 2) && digit(at)
+}
+
+/// The end of the word or number that starts at [at]: one in characters too where the other text has [digits].
+fn token_end(text: &[char], at: usize, digits: bool) -> usize {
+    let mut end = at + 1;
+    while goes_on(text, end) {
+        end += 1;
+    }
+    let figures = |from: usize| text[from..].iter().take_while(|c| is_figure(**c)).count();
+    if text[at].is_ascii_digit() {
+        // 3万: not 3点钟's 点
+        end + text[end..].iter().take_while(|c| "百千万亿".contains(**c)).count()
+    } else if digits && is_figure(text[at]) {
+        at + figures(at)
+    } else {
+        end
+    }
+}
+
+/// Where [text] from [from] on has said as much as [shown]: a number is as much as a number however written, a word of
+/// letters at most its letters, and shown one a third of them, too little passed over rather than too much.
+fn after_as_much(text: &[char], from: usize, shown: &[char]) -> usize {
+    let has_digits = |t: &[char]| t.iter().any(char::is_ascii_digit);
+    let (in_text, in_shown) = (has_digits(&text[from..]), has_digits(shown));
+    let (mut much, mut i) = (0, 0);
+    while i < shown.len() {
+        let end = token_end(shown, i, in_text);
+        much += if is_letter(shown[i]) { (end - i).div_ceil(3) } else { usize::from(shown[i].is_alphanumeric()) };
+        i = end;
+    }
+    let mut at = from;
+    while much > 0 && at < text.len() {
+        let end = token_end(text, at, in_shown);
+        much -= if is_letter(text[at]) { much.min(end - at) } else { usize::from(text[at].is_alphanumeric()) };
+        at = end;
+    }
+    at
+}
+
+/// After [shown]'s last three characters, or two, where [text] has them past [from], the nearest to [near]; else [near].
+fn after_tail(text: &[char], shown: &[char], from: usize, near: usize) -> usize {
+    let said = |t: &[char]| -> Vec<(usize, char)> {
+        let said = t.iter().enumerate().filter(|(_, c)| c.is_alphanumeric());
+        said.map(|(i, c)| (i, c.to_lowercase().next().unwrap_or(*c))).collect()
+    };
+    let (text_said, shown_said) = (said(text), said(shown));
+    let reach = (shown.len() - from).max(4);
+    for many in [3, 2] {
+        let Some(tail) = shown_said.len().checked_sub(many).map(|i| &shown_said[i..]) else { continue };
+        let ends = text_said.windows(many).filter(|w| w.iter().map(|x| x.1).eq(tail.iter().map(|x| x.1)));
+        let ends = ends.map(|w| w[many - 1].0 + 1).filter(|e| *e > from && e.abs_diff(near) <= reach);
+        if let Some(mut end) = ends.min_by_key(|e| e.abs_diff(near)) {
+            while goes_on(text, end) {
+                end += 1;
+            }
+            return end;
+        }
+    }
+    near
+}
 
 /// What the notice bar says as a talk ends; none: nothing.
 pub fn said(message: Message) -> &'static str {
@@ -664,6 +771,8 @@ pub enum Turn {
         composing: String,
     },
     Commit(String),
+    /// What it would have typed, the field another's or a password from here on.
+    Untyped(String),
     /// The wave, from 0 to 1.
     Level(f32),
     /// The microphone closes.
@@ -1120,6 +1229,12 @@ impl Talk {
 
     // each op in order; a model's answer queued as the next event, after the ops already given
     fn push(&mut self, event: VoiceEvent) {
+        if let VoiceEvent::FieldInfo { same_field, password, .. } = event
+            && (!same_field || password)
+            && let Some(text) = self.run.leaving_text()
+        {
+            self.send(Turn::Untyped(String::from_utf16_lossy(&text)));
+        }
         let mut events = VecDeque::from([event]);
         while let Some(e) = events.pop_front() {
             for op in self.run.push(e) {
@@ -2371,6 +2486,33 @@ mod tests {
     }
 
     #[test]
+    fn the_rest_of_a_text_is_what_its_preview_lacks() {
+        for (text, shown, rest) in [
+            ("今天天气不错，下午一起去公园吧。", "今天天气不错，下午一", "起去公园吧。"),
+            ("今天天气。", "", "今天天气。"),
+            ("今天天气。", "今天天气", ""),
+            ("今天，天气", "今天。", "天气"),
+            ("今天天气，很好", "今天天汽", "，很好"),
+            ("今天天气，很好", "今天天汽，", "很好"),
+            ("hello world", "hello wor", "ld"),
+            ("今天", "今天天气", ""),
+            ("今天天气不错，下午一起去公园吧。", "今天天气不错下午一", "起去公园吧。"),
+            ("涨了50%左右吧。", "涨了百分之五十", "左右吧。"),
+            ("涨了百分之五十左右吧。", "涨了50%", "左右吧。"),
+            ("一共12.3万人参加。", "一共十二点三万", "人参加。"),
+            ("一共12.5万人参加。", "一共12.3万", "人参加。"),
+            ("用iPhone打字", "用爱疯", "打字"),
+            ("用iPhone打字", "用iphone", "打字"),
+            ("用爱疯打字", "用iPhone", "打字"),
+            ("hello world again", "hello wars", " again"),
+            ("天气一起去公园", "天汽一起", "去公园"),
+            ("我们下午3点钟去公园", "我们下午三", "点钟去公园"),
+        ] {
+            assert_eq!(rest_of(text, shown), rest, "{text} {shown}");
+        }
+    }
+
+    #[test]
     fn a_base_talk_shows_what_it_hears_and_types_it_on_the_mic_tapped() {
         let loader = Arc::new(FakeLoader::default());
         let mut v = voice(loader.clone());
@@ -2386,6 +2528,36 @@ mod tests {
         assert!(turns.contains(&Turn::StopMic));
         assert!(!v.talking());
         assert_eq!(vec![("你 好".to_string(), "坏 词".to_string())], *loader.lists.lock().unwrap());
+    }
+
+    // over a selection only the layer has it: what the next field is offered
+    #[test]
+    fn told_of_another_field_it_hands_back_what_it_had_not_typed() {
+        for (same, password) in [(false, false), (true, true)] {
+            let mut v = voice(Arc::new(FakeLoader::default()));
+            v.begin(start(Engine::Base)).unwrap();
+            v.field(true, false, false);
+            talk(&mut v, 20, true);
+            till_shown(&mut v, &[Turn::Show("你好世界".into()), Turn::Status("正在听…")]);
+            v.field(same, password, false);
+            assert!(!v.leave());
+            let turns = till_end(&mut v, &mut none);
+            assert!(turns.contains(&Turn::Untyped("你好世界".into())), "{turns:?}");
+            assert!(committed(&turns).is_empty(), "{turns:?}");
+        }
+    }
+
+    // the echo of what was typed before the preview leaves the preview's own to come
+    #[test]
+    fn an_echo_of_something_else_leaves_the_previews_expected() {
+        let mut w = PreviewWatch::default();
+        w.begin("a");
+        w.wrote(2, 2, 4);
+        w.wrote(2, 4, 6);
+        assert!(!w.echo(2, 2));
+        assert_eq!(None, w.moved(4, 4, false));
+        assert_eq!(None, w.moved(6, 6, false));
+        assert_eq!(Some(Taken::Away), w.moved(2, 2, false), "a tap where the echo was");
     }
 
     #[test]

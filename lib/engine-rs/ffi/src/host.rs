@@ -208,6 +208,8 @@ pub struct RsAnswered {
     /// The candidate bar's 形: shown, and lit (an aux code being typed).
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// [typing] is of what is written over the keys.
+    pub inking: bool,
 }
 
 impl RsAnswered {
@@ -225,6 +227,7 @@ impl RsAnswered {
             singles_only: s.is_some_and(|s| s.singles_only),
             aux_code_offered: s.is_some_and(|s| s.aux_code_offered),
             aux_code_on: s.is_some_and(|s| s.aux_code_on),
+            inking: s.is_some_and(|s| s.inking),
         }
     }
 }
@@ -384,6 +387,8 @@ pub enum RsHostEvent {
         aux_down: RsFormattedText,
         quick_phrase: bool,
         code: bool,
+        code_syllables: Vec<crate::Range>,
+        syllable_listed: i32,
     },
     Candidates {
         total: i32,
@@ -561,12 +566,22 @@ impl From<HostEvent> for RsHostEvent {
         match e {
             HostEvent::Commit(text, cursor) => RsHostEvent::Commit { text: Utf16(text), cursor },
             HostEvent::ClientPreedit(text) => RsHostEvent::ClientPreedit { text: ft(text) },
-            HostEvent::InputPanel { preedit, aux_up, aux_down, quick_phrase, code } => RsHostEvent::InputPanel {
+            HostEvent::InputPanel {
+                preedit,
+                aux_up,
+                aux_down,
+                quick_phrase,
+                code,
+                code_syllables,
+                syllable_listed,
+            } => RsHostEvent::InputPanel {
                 preedit: ft(preedit),
                 aux_up: ft(aux_up),
                 aux_down: ft(aux_down),
                 quick_phrase,
                 code,
+                code_syllables: code_syllables.into_iter().map(|(first, last)| crate::Range { first, last }).collect(),
+                syllable_listed,
             },
             HostEvent::Candidates { total, candidates, predicting, lead, lead_in } => {
                 RsHostEvent::Candidates { total, candidates: entries(candidates), predicting, lead, lead_in }
@@ -843,6 +858,10 @@ impl RustHost {
         self.act(time, |c| c.set_own_keys(own))
     }
 
+    pub fn set_sentence_caps(&self, time: Time, on: bool) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.set_sentence_caps(on))
+    }
+
     /// Laid over every settings sent from now on; changed, the last ones are sent again with them.
     pub fn set_platform_facts(&self, time: Time, facts: RsPlatformFacts) -> Result<RsHostOut, EngineError> {
         let overlay = self.state()?.overlay.clone();
@@ -883,6 +902,11 @@ impl RustHost {
 
     pub fn move_cursor(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {
         self.act(time, |c| c.move_cursor(position))
+    }
+
+    /// The tap that lists the syllable it falls in.
+    pub fn tap_code(&self, time: Time, position: i32) -> Result<RsHostOut, EngineError> {
+        self.act(time, |c| c.tap_code(position))
     }
 
     pub fn trigger_candidate_action(

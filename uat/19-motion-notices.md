@@ -100,7 +100,7 @@
 - **预期**：自动时和以前一样（20 sp 下竖屏七八个）；4 个时栏上正好 4 个候选，每个约占候选栏（⌄ 左边那段）的四分之一宽，字号不变；⌄ 展开的表格从栏上没显示的那个接着排；联想词也最多 4 个；改回自动又和以前一样。实体键盘的 **每页候选数** 不受影响。
 - **JVM**：`BarUatTest.aCapShowsAtMostSoManyWiderCandidates`（12 个短候选：自动时多于 4 个，4 个时正好 4 个、每个不窄于栏宽四分之一减分隔线，比自动时宽；两张图）；排法另由 `CandidateFramesParityTest` 里设 4、6、8 个的几组和 Rust `bar_layout` 单测对着；设备上不跑。
 - **鸿蒙**：手工照做（截图看 4 个、每个四分之一宽）；排法是同一份 Rust（`Bar::row`），`ffi-ohos` 的 `replay_doors` 用安卓的那几组对着，`bar` 单测查设置读成几个，设置页的读法由 `SizeStyle.test` 查。
-- **iOS**：XCUITest `testBarCount`（设 4 个：打字时一屏正好 4 个、每个约四分之一宽，联想出 × 后不超过 4 个，转横屏后又是 4 个；三张图）；候选栏是一页候选左右滑，有提示的候选连提示算一份，一屏可能少于 4 个；几个由 `ffi-ios` 的 `bar_most` 读（sizes_door 单测对着设置表）。
+- **iOS**：XCUITest `testBarCount`（设 4 个：打字时一屏正好 4 个、每个约四分之一宽，联想出 × 后不超过 4 个，⌄ 的表从第 5 个接着排，转横屏后又是 4 个，改回自动多于 4 个；三张图）；候选栏是一页候选左右滑，有提示的候选连提示算一份，一屏可能少于 4 个；⌄ 的表从看不见的第一个接着排由 harness 测试 LooksHarnessTests 的 testTheExpandedListStartsAfterTheCandidatesInView 断言（4 个、自动）；几个由 `ffi-ios` 的 `bar_most` 读（sizes_door 单测对着设置表）。
 
 ### MN-24 [P1] 手写并入工具栏的提示只出一次，没看到的下次再出
 - **前提**：从 0.6.0 升级（列表里有手写，同 PR-55）。
@@ -326,7 +326,7 @@
 - **前提**：iOS 模拟器，B0；测试主题 `fx-above`（`<pet place="above">`）。
 - **操作**：看宠物在哪；长按宠物，拖到候选栏左头松手；再长按宠物等它变大，不拖，原地松手；再点它一下；重开键盘；在 App 里把 **长按延迟** 改成「长」（0.45 秒），回到一个新的框，按住宠物不动，原地松手；关掉 **宠物可以换边站**（`pet_above=false`）再看。
 - **预期**：iOS 键盘画不到 App 上，键盘上面没有地方，宠物按共用规则（上面放不下）站在候选栏主题那一头、⌄ 里面，候选词给它让出位置，⌄ 不动；长按时宠物变大抬起、下面有影子，拖到左头松手后站到左头；原地松手后宠物缩回原大小、影子消失、站回原处，之后点它照常执行设置的动作；重开键盘还在左头（`pet_spots`）。长按延迟改成「长」后，按满约 0.45 秒宠物才变大抬起（不是改之前的 0.3 秒），原地松手后缩回、站在原位（换了长按延迟宠物重新做出来，照新的时长算）。开关关掉时宠物在候选栏右头、不能拖。光标走到宠物身后变淡的那条在 iOS 上没有（宠物不在 App 上，§8）。
-- **iOS**：testThemePetAbove（步骤 62-pet-above-dragged）；摆法、拖放、记位置由 `pet_door::tests::standing_above_it_goes_to_a_bar_end_and_is_dragged_to_the_other`、`not_let_above_it_stays_at_the_bar_end_undragged` 断言。
+- **iOS**：testThemePetAbove（步骤 62-pet-above-dragged）；摆法、拖放、记位置由 `pet_door::tests::standing_above_it_goes_to_a_bar_end_and_is_dragged_to_the_other`、`not_let_above_it_stays_at_the_bar_end_undragged` 断言；拖到一半被系统打断或收起键盘，之后打字宠物照常换动作，由 `a_drag_cut_short_leaves_it_playing_what_is_typed` 断言。
 
 ### MN-73 [P1] iOS：按下的缩放和下沉，松手淡出
 - **前提**：iOS 模拟器，B0；测试主题 `fx-corner`：`qwerty/w:pressed` 填品红、`press-scale="85%"`、`press-sink="4dp"`，`qwerty/w` 的 `transition="600ms linear"`。

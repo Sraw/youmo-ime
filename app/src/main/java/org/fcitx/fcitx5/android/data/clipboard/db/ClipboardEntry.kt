@@ -32,7 +32,7 @@ data class ClipboardEntry(
     companion object {
         const val TABLE_NAME = "clipboard"
 
-        private val IS_SENSITIVE = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+        internal val IS_SENSITIVE = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             ClipDescription.EXTRA_IS_SENSITIVE
         } else {
             "android.content.extra.IS_SENSITIVE"
@@ -51,7 +51,7 @@ data class ClipboardEntry(
             return ClipboardEntry(
                 text = if (transformer != null) transformer(str) else str,
                 timestamp = clipData.timestamp(),
-                type = desc.getMimeType(0),
+                type = (if (desc.mimeTypeCount > 0) desc.getMimeType(0) else null) ?: ClipDescription.MIMETYPE_TEXT_PLAIN,
                 sensitive = sensitive
             )
         }

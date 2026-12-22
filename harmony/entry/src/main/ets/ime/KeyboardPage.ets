@@ -28,7 +28,7 @@ import { SpokenAction, SpokenKey, SpokenKeys, TouchGuide, spoken } from './Speec
 import { Clock, KeyFingers, TouchDoors } from './Touches';
 import { DrawnTheme } from '../common/DrawnTheme';
 import { KEYBOARD_PICKER, KeyboardPickerState, KeyboardPickerView } from './KeyboardPicker';
-import { MorePanel, Toolbar, TOOLBAR, ToolbarState } from './Toolbar';
+import { MorePanel, togglePanel, Toolbar, TOOLBAR, ToolbarState } from './Toolbar';
 import { isPanel } from './EmojiData';
 import { Choices, EmojiPanel, EmojiTabs } from './EmojiPanel';
 import { QuickListPanel } from './QuickListPanel';
@@ -229,8 +229,11 @@ struct KeyboardPage {
     this.zonesMaskTimer = Clock.later(() => this.zonesMaskGone(false), times.fadeInMs + times.stayMs);
   }
 
-  // the system's animations off (动画时长缩放 0): the mask comes and goes at once
+  // 禁用动画, or the system's animations off (动画时长缩放 0): the mask comes and goes at once
   private animates(): boolean {
+    if (Typing.settingsNow().fx.noAnimation) {
+      return false;
+    }
     const context = Typing.contextOf();
     try {
       return context === undefined || settings.getValueSync(context, settings.display.ANIMATOR_DURATION_SCALE, '1') !== '0';
@@ -354,7 +357,7 @@ struct KeyboardPage {
         this.filterPressed = act.n === 1 ? key : undefined;
         break;
       case 'feel':
-        KeyFeedback.press(key.sound, key.kind);
+        KeyFeedback.press(key.sound, key.kind, key.ownSound);
         break;
       case 'click': {
         // by the key's action, as Android and iOS go: a theme's bar may name its keys otherwise
@@ -368,10 +371,11 @@ struct KeyboardPage {
           this.buildFilters();
           break;
         }
-        // 单 drawn as the engine answers: a tap it does not take changes nothing
-        const filter = send === 'action:filter-singles' ? `singles:${this.shown.singlesOnly ? 'off' : 'on'}` :
-          send === 'action:filter-clear' ? 'clear' :
-            filterOf(send);
+        if (send === 'action:filter-singles') {
+          this.acts.inTurn('engine', () => this.acts.flipSingles());
+          break;
+        }
+        const filter = send === 'action:filter-clear' ? 'clear' : filterOf(send);
         if (filter !== '') {
           this.acts.inTurn('engine', () => Typing.key(`filter:${filter}`, ''));
         }
@@ -394,14 +398,7 @@ struct KeyboardPage {
     if (!this.expanded || theme === undefined || layout === undefined || this.sidePxWidth <= 0 || this.sidePxHeight <= 0) {
       return;
     }
-    const env = new Env(this.sidePxWidth, this.sidePxHeight, this.getUIContext().vp2px(1), this.shown.dark, 'none',
-      '', false, undefined);
-    if (!this.gridPages[0]) {
-      env.states['page-up'] = ['disabled'];
-    }
-    if (!this.gridPages[1]) {
-      env.states['page-down'] = ['disabled'];
-    }
+    const env = this.acts.sideEnv(this.sidePxWidth, this.sidePxHeight, this.getUIContext().vp2px(1), this.gridPages);
     try {
       const built = buildScene(theme, layout, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
       built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'side refused: %{public}d %{public}s', p.line, p.message));
@@ -436,7 +433,7 @@ struct KeyboardPage {
         this.acts.pressedOn(this.acts.sideDown, act);
         break;
       case 'feel':
-        KeyFeedback.press(key.sound, key.kind);
+        KeyFeedback.press(key.sound, key.kind, key.ownSound);
         break;
       case 'click':
         if (key.id === 'page-up' || key.id === 'page-down') {
@@ -557,7 +554,7 @@ struct KeyboardPage {
 
   // what shows decides where the keys go (InputView.placement): the window, the letters last, a narrow keyboard
   private placeSplit(): void {
-    const over = this.barState.more && this.idle() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
+    const over = this.moreShown() || this.editing.open || this.shown.quickList && !this.shown.clipboard;
     const window = this.acts.splitWindow(this.expanded, this.shown.clipboard, over);
     STYLE.placeSplit(window, this.acts.lettersShown(), this.acts.narrowShown(window));
   }
@@ -646,7 +643,7 @@ struct KeyboardPage {
         if (act.n === 1) {
           KeyFeedback.buzz(true);
         } else {
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
         }
         break;
       case 'click': {
@@ -771,7 +768,7 @@ struct KeyboardPage {
     const click = (key: KeyNode): void => {
       const b = key.bounds;
       const act: TouchAct = { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' };
-      KeyFeedback.press(key.sound, key.kind);
+      KeyFeedback.press(key.sound, key.kind, key.ownSound);
       if (side) {
         this.sideAct(key, act);
       } else {
@@ -792,7 +789,7 @@ struct KeyboardPage {
       const filtered = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
         false, left, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
           const b = key.bounds;
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
           this.filterAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
         }, () => [], 'filter:'));
       const wide = this.wideScene;
@@ -800,7 +797,7 @@ struct KeyboardPage {
       this.spokenKeys = side || wide === undefined || area === undefined ? filtered : filtered.concat(spoken(this.spokenKeys,
         wide.keys, false, this.getUIContext().vp2px(area.areaX), this.barPxHeight, (key: KeyNode): void => {
           const b = key.bounds;
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
           this.wideAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
         }, () => [], 'wide:'));
     } catch (e) {
@@ -970,6 +967,7 @@ struct KeyboardPage {
       before?.release();
       this.themeKey = drawn.key;
       ThemeSounds.use(drawn.key, () => theme.sounds());
+      this.readySoundsDrawn();
       KEY_EFFECTS.stop();
     }
     this.themeAssets?.show(theme.picture());
@@ -1005,6 +1003,15 @@ struct KeyboardPage {
     if (drawn.key === this.themeKey && Typing.shown.showing && Typing.themes.begin(drawn, this.landscape())) {
       const ui = this.getUIContext();
       ui.postDelayedFrameCallback(new AfterFrame(() => this.themeDrawn(drawn.key, true)), THEME_FRAME_MS);
+    }
+  }
+
+  // after the theme's first frame, not before or in it; a hidden keyboard has none, and is not waited for
+  private readySoundsDrawn(): void {
+    if (Typing.shown.showing) {
+      this.getUIContext().postDelayedFrameCallback(new AfterFrame(() => KeyFeedback.readySounds()), THEME_FRAME_MS);
+    } else {
+      setTimeout(() => KeyFeedback.readySounds(), 0);
     }
   }
 
@@ -1307,7 +1314,7 @@ struct KeyboardPage {
   // the scene's columns are part of its keys, as Android's ScrollColumn is of the keyboard view: a panel over the keys
   // (⋯'s, the expanded candidates, the clipboard, text editing) hides them too
   private columnsBare(): boolean {
-    return !this.shown.clipboard && !this.expanded && !(this.barState.more && this.idle()) && !this.editing.open;
+    return !this.shown.clipboard && !this.expanded && !this.moreShown() && !this.editing.open;
   }
 
   // a column's menu hidden under a panel would come back stale when the panel closes
@@ -1320,7 +1327,7 @@ struct KeyboardPage {
 
   // no panel over them
   private lettersBare(): boolean {
-    return !this.shown.clipboard && !this.expanded && this.gridSlot === undefined && !(this.barState.more && this.idle());
+    return !this.shown.clipboard && !this.expanded && this.gridSlot === undefined && !this.moreShown();
   }
 
   private drawInk(): void {
@@ -1388,6 +1395,20 @@ struct KeyboardPage {
     return CANDIDATES.face === 'idle' && !this.expanded && !this.shown.quick && !this.shown.clipboard;
   }
 
+  // ⋯'s panel, over the keys: by its button in an idle bar, by its command whatever is on it
+  private moreShown(): boolean {
+    return this.barState.more && (this.barState.moreTitled && !this.shown.clipboard || this.idle());
+  }
+
+  @Monitor('barState.more', 'barState.moreTitled')
+  moreCommanded(): void {
+    if (!this.barState.more) {
+      this.barState.moreTitled = false;
+    } else if (this.barState.moreTitled) {
+      this.expanded = false;
+    }
+  }
+
   @Monitor('shown.opens', 'shown.flips')
   engineOpened(): void {
     this.acts.engineOpened();
@@ -1446,6 +1467,7 @@ struct KeyboardPage {
 
   @Monitor('shown.shows')
   showsAgain(): void {
+    this.acts.shownAgain();
     this.awaitThemeFrame();
     // BaseKeyboard.catchUpMinute
     if (this.acts.builtMinute !== 0 && this.acts.builtMinute !== minuteNow()) {
@@ -1453,7 +1475,7 @@ struct KeyboardPage {
     }
   }
 
-  @Monitor('shown.preedit')
+  @Monitor('shown.preedit', 'shown.inking')
   preeditChanged(): void {
     this.acts.preeditChanged();
   }
@@ -1469,6 +1491,7 @@ struct KeyboardPage {
   }
 
   private nineSidePicked(i: number, cell: ScrollCell): void {
+    KeyFeedback.press();
     // as tapped: its turn may come after another list's
     if (this.shown.preedit.length > 0 && this.shown.syllables.length > 0) {
       const k = syllableKey(i, this.shown.syllablesId);
@@ -1725,10 +1748,12 @@ struct KeyboardPage {
       ClipboardBar({ colors: this.colors })
       if (this.editing.open) {
         TitleRow({ title: '文本编辑', colors: this.colors, back: () => EDITING.close() })
+      } else if (this.barState.moreTitled && this.moreShown()) {
+        TitleRow({ title: '', colors: this.colors, back: () => togglePanel() })
       } else if (this.idle()) {
         Toolbar({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
       } else if (this.categoriesSlot !== undefined && !this.shown.clipboard) {
-        TitleRow({ title: '符号', colors: this.colors, back: () => this.closeSymbols() })
+        TitleRow({ title: '符号', colors: this.colors, back: () => this.acts.closeSymbols() })
       } else if (CANDIDATES.face === 'candidate' && !this.shown.clipboard) {
         CandidateBar({
           accent: this.color('accentKey'), accentText: this.color('accentKeyText'), alt: [this.color('altKey'), this.color('altKeyText')],
@@ -1760,11 +1785,6 @@ struct KeyboardPage {
     const built = buildScene(theme, this.symbolKey, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
     built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'symbol key refused: %{public}s', p.message));
     return built.scene;
-  }
-
-  private closeSymbols(): void {
-    this.acts.board = 'Text';
-    this.acts.rebuild();
   }
 
   // PickerWindow.onAttached: the panel opens where SymbolPanel says
@@ -1855,12 +1875,13 @@ struct KeyboardPage {
     const now = scroller.currentOffset().yOffset;
     const to = scrollRestItem(now, h, count, show) * h;
     if (Math.abs(to - now) > 0.5) {
-      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: COLUMN_REST_MS } });
+      scroller.scrollTo({ xOffset: 0, yOffset: to, animation: { duration: Typing.settingsNow().fx.lasts(COLUMN_REST_MS) } });
     }
   }
 
   // a scroll column's item tapped: typed as it is
   private columnPicked(cell: ScrollCell): void {
+    KeyFeedback.press();
     if (cell.how === 'keypad') {
       Typing.keypad(cell.text);
     } else {
@@ -1939,7 +1960,7 @@ struct KeyboardPage {
     Typing.text(symbol);
     if (!this.acts.locked) {
       this.acts.fingers?.cancel();
-      this.closeSymbols();
+      this.acts.closeSymbols();
     }
   }
 
@@ -2057,7 +2078,12 @@ struct KeyboardPage {
             cell: (w: number, h: number) => this.symbolCell(w, h), themes: `${this.shown.theme}:${this.shown.dark}`,
             scroller: this.symbols, show: (i: number) => this.showCategory(i), pick: (s: string) => this.pickSymbol(s),
             // the recently used are as they were picked
-            held: (s: string) => this.heldSymbols = this.category === RECENT ? [] : symbolPopup(s)
+            held: (s: string) => {
+              this.heldSymbols = this.category === RECENT ? [] : symbolPopup(s);
+              if (this.heldSymbols.length > 0) {
+                KeyFeedback.buzz(true);
+              }
+            }
           })
           if (this.heldSymbols.length > 0) {
             Choices({ colors: this.colors, items: this.heldSymbols, done: (text?: string) => {
@@ -2072,7 +2098,7 @@ struct KeyboardPage {
           EmojiPanel({ colors: this.colors, wide: this.gridSlot.right - this.gridSlot.left, high: this.gridSlot.bottom - this.gridSlot.top })
             .position({ x: this.gridSlot.left, y: this.gridSlot.top })
         }
-        if (this.barState.more && this.idle()) {
+        if (this.moreShown()) {
           MorePanel({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
         }
         if (this.columnsBare()) {
@@ -2095,7 +2121,7 @@ struct KeyboardPage {
           ClipboardPanel({ colors: this.colors })
         }
         if (this.shown.quickList && !this.shown.clipboard) {
-          QuickListPanel({ colors: this.colors })
+          QuickListPanel({ colors: this.colors, held: (index: number, text: string) => this.held(index, text, false) })
         }
         if (this.editing.open) {
           TextEditPanel({ colors: this.colors })
@@ -2120,7 +2146,7 @@ struct KeyboardPage {
     .height('100%')
     .accessibilityLevel(this.covered() ? 'no-hide-descendants' : 'auto')
     // nor over the clipboard, whose paste button the system refuses under any other component
-    if (this.spokenKeys.length > 0 && !this.covered() && !this.shown.clipboard && !(this.barState.more && this.idle()) &&
+    if (this.spokenKeys.length > 0 && !this.covered() && !this.shown.clipboard && !this.moreShown() &&
       this.heldSymbols.length === 0) {
       SpokenKeys({ keys: this.spokenKeys })
     }

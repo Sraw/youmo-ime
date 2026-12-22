@@ -257,7 +257,7 @@ pub fn read(bytes: &[u8]) -> io::Result<Backup> {
             HEAD..=LAST if kind != ORIGIN => {}
             _ => {
                 if let Some(r) = reader.decode(kind, fields) {
-                    state.apply(&r);
+                    state.replay(&r);
                 }
             }
         }
@@ -320,7 +320,7 @@ pub fn replay(bytes: &[u8]) -> (LearnState, HashMap<i32, Text>) {
         if kind != EMPTIED
             && let Some(r) = reader.decode(kind, fields)
         {
-            state.apply(&r);
+            state.replay(&r);
         }
         Ok(())
     });

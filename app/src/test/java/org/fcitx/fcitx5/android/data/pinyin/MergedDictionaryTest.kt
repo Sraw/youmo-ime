@@ -21,6 +21,7 @@ import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertSame
+import org.junit.Assert.assertThrows
 import org.junit.Assert.assertTrue
 import org.junit.Assume.assumeTrue
 import org.junit.Before
@@ -29,6 +30,7 @@ import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import java.io.File
 import java.io.IOException
+import java.io.InputStream
 import java.io.RandomAccessFile
 import java.nio.ByteBuffer
 import java.nio.ByteOrder
@@ -474,6 +476,46 @@ class MergedDictionaryTest {
         refreshed()
         assertEquals(setOf("cut"), MergedDictionary.unreadable(dictionaries))
         assertEquals(1, MergedDictionary.sourceWords(dictionaries)["bad"])
+    }
+
+    // a megabyte of gzip may be a gigabyte of one line: held whole, it ended the app at every look at the page
+    @Test
+    fun aRestoredFileOfOneHugeLineLeavesTheOthersCompiledAndIsListedToDelete() {
+        source("good", "你好 ni'hao 0.0\n")
+        source("huge", "a".repeat(DictionaryCompiler.MAX_KEPT_LINE + 1) + "\n搭子 da'zi 0.0\n")
+        source("whole", "a".repeat(1 shl 20))
+        val counts = dictionaries.listFiles()!!.filter { SourceNames.isSource(it.name) }.associate { SourceNames.nameOf(it.name) to countWordLines(it) }
+        assertEquals(mapOf("good" to 1, "huge" to 1, "whole" to 0), counts)
+        refreshed()
+        assertEquals(2, MergedDictionary.current(dictionaries).file!!.words)
+        assertTrue(ImportedDictionaries.delete(dictionaries, "whole"))
+    }
+
+    // the text is counted as it inflates: no more of an endless one is read than the piece past the limit
+    @Test
+    fun aKeptTextIsReadToItsLimitAndThenCalledDamaged() {
+        val most = 1L shl 20
+        var given = 0L
+        val endless = object : InputStream() {
+            override fun read() = error("a byte at a time")
+            override fun read(b: ByteArray, off: Int, len: Int): Int {
+                for (i in 0 until len) b[off + i] = if (i % 16 == 15) '\n'.code.toByte() else 'a'.code.toByte()
+                given += len
+                return len
+            }
+        }
+        var lines = 0L
+        val e = assertThrows(IOException::class.java) { SourceNames.lines(endless, most).forEach { _ -> lines++ } }
+        assertTrue("$e", SourceNames.isDamage(e))
+        assertTrue("$given", given <= 2 * most)
+        assertEquals(most / 16, lines)
+    }
+
+    @Test
+    fun aKeptTextsLinesAreSplitAsReadLineSplitsThem() {
+        for (text in listOf("", "a", "a\n", "\n\na\r\n\r\nb\rc\r\r\nd", "你好 ni'hao\n\uFEFFx")) {
+            assertEquals(text.reader().readLines(), SourceNames.lines(text.byteInputStream()).toList())
+        }
     }
 
     // disk full: named as not converted for want of space, never unreadable (whose page says delete it); retried on the page

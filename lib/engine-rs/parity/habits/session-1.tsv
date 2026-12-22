@@ -6879,7 +6879,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=2
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong
 row	9	tb:wbx	gg	~	地方/~	B	0	要
 355	keyed	149
 state	true	20	0
@@ -7067,7 +7067,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=2
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong
 row	1	hw	人家式	~	在家/~	B	0	在家
 row	1	hw	中字工	~	工/~	B	0	~
 row	1	hw	中字工	~	式/~	B	0	式
@@ -7261,7 +7261,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=2
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong
 375	clock	2026,1,16,2,16,49,40
 state	true	21	0
 c33	u=0,1,0,0,0,0 k=0,0,0,0,0,0 f=0,20,0,0,0,0 n=0,1,0,0,0,0 s=0/0,1/0,0/0,0/0,0/0,0/0 sp=1,1,1,0,0,0 first=-,-,-,-,- pin=- used=任钟/ren\u0020zhong blocked=
@@ -7455,7 +7455,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=2
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong
 385	keyed	-
 state	true	23	0
 c49	u=0,0,0,0,0,0 k=0,0,0,0,0,0 f=0,0,0,0,0,0 n=0,0,0,0,0,0 s=0/0,0/0,0/0,0/0,0/0,0/0 sp=0,0,0,0,0,0 first=-,-,-,-,- pin=- used= blocked=地
@@ -7543,7 +7543,7 @@ row	4	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002
 389	commit	166
 state	true	23	0
 c23	u=0,1,0,0,0 k=0,0,0,0,0 f=0,86,0,0,0 n=0,1,0,0,0 s=1/2,4/1,1/0,0/0,0/0 sp=1,1,1,1,1 first=-,-,-,-,- pin=子小好/zi\u0020xiao\u0020hao used=子小好/zi\u0020xiao\u0020hao blocked=
-c34	u=1,0,0,0,0 k=0,0,0,0,0 f=101,0,0,0,0 n=1,0,0,0,0 s=1/0,1/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=人中/ren\u0020zhong used=任钟/ren\u0020zhong blocked=
+c34	u=1,0,0,0,0 k=0,0,0,0,0 f=101,0,0,0,0 n=1,0,0,0,0 s=1/0,1/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=任钟/ren\u0020zhong blocked=
 mineOrder	-1,-1,-1,-1,97,-1,-1,-1,-1,-1,-1
 knows	1,1,1,1,1,1,1,1,1,1,1
 isWord	0,0,0,0,1,0,0,0,0,0,0
@@ -7650,7 +7650,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=2
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong
 row	9	tb:wbx	ab	~	在/~	B	0	地方
 395	keyed	168
 state	true	23	0
@@ -7845,7 +7845,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=2
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
 row	15	t9:abc\u002cdef\u002cghi\u002cjkl\u002cmno\u002cpqrs\u002ctuv\u002cwxyz	326	~	打你/da\u0020ni	A	0	打泥
 405	commit	172
 state	true	23	0
@@ -7869,7 +7869,7 @@ ranked	2/气明笑:DICTIONARY:0:1 4/种中好:ALONE:2:0 0/地:DICTIONARY:0:0 3/�
 rest	4/种中好:USED:2:0 0/地:DICTIONARY:0:0 2/气明笑:DICTIONARY:0:0 3/钟种好:DICTIONARY:0:0 1/地:IMPORTED:0:0
 406	rank	-
 state	true	23	0
-c34	u=1,0,0,0,0 k=0,0,0,0,0 f=101,0,0,0,0 n=1,0,0,0,0 s=1/0,2/0,0/0,2/0,0/0 sp=1,1,0,1,0 first=-,-,-,-,- pin=人中/ren\u0020zhong used=任钟/ren\u0020zhong blocked=
+c34	u=1,0,0,0,0 k=0,0,0,0,0 f=101,0,0,0,0 n=1,0,0,0,0 s=1/0,2/0,0/0,2/0,0/0 sp=1,1,0,1,0 first=-,-,-,-,- pin=- used=任钟/ren\u0020zhong blocked=
 c45	u=1,1,0,0,0 k=0,0,0,0,0 f=147,141,0,0,0 n=1,1,0,0,0 s=0/0,0/0,0/0,0/0,0/0 sp=1,1,0,0,0 first=-,-,-,-,- pin=- used=字/zi,子/zi blocked=
 mineOrder	-1,-1,-1,-1,-1,97,-1,-1,-1,-1,-1
 knows	1,1,1,1,1,1,1,1,1,1,1
@@ -8044,7 +8044,7 @@ bar	9	zhong=5 zi=1
 bar	744	
 bar	94664	zhong=3
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
 row	3	zy:nine	shini	你好	市/shi 泥/ni	A	0	~
 415	commit	178
 state	true	23	0
@@ -8236,7 +8236,7 @@ bar	9	zhong=5 zi=2
 bar	744	
 bar	94664	zhong=3
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
 row	3	sp:ziranma	qimgxo	中国	气/qi 明/ming 笑/xiao	H	0	气明笑
 row	4	sp:ziranma	xo	明	笑/xiao	H	0	笑
 425	commit	182
@@ -8434,7 +8434,7 @@ bar	9	zhong=5 zi=2
 bar	744	
 bar	94664	zhong=4
 bar	7	shi=4
-kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /-/人中/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
+kept	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm	/-/任钟/ren\u0020zhong /种/任种/ren\u0020zhong /是/任种任种人中/ren\u0020zhong\u0020ren\u0020zhong\u0020ren\u0020zhong
 row	11	qk:qw\u002cer\u002cty\u002cui\u002cop\u002cas\u002cdf\u002cgh\u002cjk\u002cl\u002czx\u002ccv\u002cbn\u002cm		~	人/ren 中/zhong	A	3	任种
 435	commit	189
 state	true	24	0

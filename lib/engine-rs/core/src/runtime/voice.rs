@@ -614,7 +614,7 @@ impl<'d> Engines<'d> {
     }
 
     /// `voiceRemember`: 「记住」 tapped: [ask]'s word added (and always put in), then one this window's prompt added
-    /// there taken off; false if it does not read so.
+    /// there taken off, one the user had added before no longer always put in; false if it does not read so.
     pub fn voice_remember(&mut self, ask: &Ask) -> bool {
         if !ask.added && !self.add_word(&lossy(&ask.word), &lossy(&ask.pinyin)) {
             return false;
@@ -628,7 +628,11 @@ impl<'d> Engines<'d> {
                 return false;
             }
             if let Some(r) = &ask.replaces {
-                lexicon.un_add(r);
+                if self.voice.edits.added_here(r) {
+                    lexicon.un_add(r);
+                } else {
+                    lexicon.set_voice_always(&lossy(r), false);
+                }
             }
         }
         self.voice.edits.remembered(ask);
@@ -638,6 +642,7 @@ impl<'d> Engines<'d> {
     /// `voiceForget`: 撤销 of [Engines::voice_remember]: off the added words, nothing forgotten; one added before the
     /// ask stays, no longer always put in.
     pub fn voice_forget(&mut self, ask: &Ask) {
+        self.voice.edits.forgot(&ask.word);
         let mut lexicon = self.parts.lexicon.borrow_mut();
         if ask.always {
             lexicon.set_voice_always(&lossy(&ask.word), false);
@@ -646,8 +651,6 @@ impl<'d> Engines<'d> {
             return;
         }
         lexicon.un_add(&ask.word);
-        drop(lexicon);
-        self.voice.edits.forgot(&ask.word);
     }
 }
 

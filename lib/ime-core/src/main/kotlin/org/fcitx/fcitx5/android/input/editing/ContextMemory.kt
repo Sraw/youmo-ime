@@ -32,6 +32,9 @@ class ContextMemory(
     /** Else no need to ask if it is empty. */
     fun remembers(now: Long): Boolean = written[app ?: return false]?.let { now - it.at <= fresh } == true
 
+    /** Whether something written in the field, however long ago, is there still as far as is known. */
+    fun holds(): Boolean = app?.let { written[it] }?.text.isNullOrEmpty().not()
+
     /** [before] itself, or when empty what was written last, still fresh; [after] asked only then (a round trip). Null: kept for next time. */
     fun context(before: String, now: Long, after: () -> CharSequence?): String {
         val app = app ?: return before

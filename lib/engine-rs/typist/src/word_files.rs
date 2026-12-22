@@ -104,7 +104,7 @@ pub fn prepare(input: &mut dyn Read, name: &str, out: &Path) -> Result<Prepared,
             lines.push(&w.line());
             Ok(())
         })
-        .map_err(|_| Refusal::Format(Reason::Unreadable))?;
+        .map_err(|e| Refusal::Format(scel::refusal(&e)))?;
         lines.text()?
     } else if name.ends_with(".dict") {
         let bytes = read_whole(input, head, MAX_LIBIME)?;
@@ -277,6 +277,12 @@ impl Typist {
             RsLearningResult::Saving { saving, whole, refused, .. } => Ok((saving, saving && whole, refused)),
             _ => Ok((false, false, 0)),
         }
+    }
+
+    /// The changes the disk did not take so far, the lists' too: more after one than before it, and that one is in memory
+    /// alone or not done.
+    pub fn refused(&self) -> i32 {
+        self.saving().map_or(0, |s| s.2)
     }
 
     /// Whether all this engine learned reached the disk: the last append may have fitted where those before it did not.

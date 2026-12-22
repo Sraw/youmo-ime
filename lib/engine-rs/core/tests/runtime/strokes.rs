@@ -4,16 +4,17 @@
 //! 笔画 through the engines, and full pinyin's 笔画查字.
 
 use crate::small::*;
+use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
-use youmo_engine::runtime::keyboard::{STROKE_KEYS, STROKE_ZERO, event};
+use youmo_engine::runtime::keyboard::{INK, STROKE_KEYS, STROKE_ZERO, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::{Engines, UserWordKind};
-use youmo_engine::session::Context;
+use youmo_engine::session::{Action, Context, Snapshot};
 use youmo_engine::text::u16s;
 
 fn blocked(e: &mut Engines<'_>) -> Vec<ListedItem> {
@@ -91,6 +92,45 @@ fn the_screens_zero_ends_the_input_each_parts_first_going_in_before_it() {
         assert!(text(&e.codes(STROKE, &stroked("snpzsn")).preedit).contains('\''));
         let ended = e.press(STROKE, event::CHAR, STROKE_ZERO);
         assert_eq!((text(&ended.commit).as_str(), ended.preedit.len(), ended.handled), ("好你0", 0, true));
+    });
+}
+
+fn screen(name: &str) -> i32 {
+    STROKE_KEYS.0 + ["h", "s", "p", "n", "z", "any", "split", "clear"].iter().position(|n| *n == name).unwrap() as i32
+}
+
+fn write(e: &mut Engines<'_>, texts: &[&str]) -> Snapshot {
+    let reading = InkReading::new(texts.iter().map(|t| u16s(t)).collect(), vec![0.0; texts.len()]);
+    let piece = e.ink_ended() + 1;
+    e.sent(STROKE, INK, &Action::Ink { piece, reading: Some(reading) })
+}
+
+// as pinyin half typed is: the first candidate in, then the character by itself
+// @Uat("HW-66")
+#[test]
+fn strokes_half_typed_go_in_as_writing_begins_and_the_written_goes_in_before_a_stroke_typed() {
+    World::new().run(|e| {
+        e.reset(STROKE);
+        e.codes(STROKE, &["z", "p", "h"].map(screen));
+        let written = write(e, &["你"]);
+        assert_eq!((text(&written.commit).as_str(), text(&written.preedit).as_str()), ("好", "你"));
+        assert_eq!(e.listed(STROKE), ["你"], "none of the strokes' candidates");
+        assert!(written.inking);
+        let stroke = e.press(STROKE, event::CHAR, screen("p"));
+        assert_eq!((text(&stroke.commit).as_str(), text(&stroke.preedit).as_str()), ("你", "丿"));
+        assert!(!stroke.inking);
+    });
+}
+
+// @Uat("HW-63")
+#[test]
+fn retype_drops_what_is_written_as_the_nine_keys_does() {
+    World::new().run(|e| {
+        e.reset(STROKE);
+        assert_eq!(text(&write(e, &["好"]).preedit), "好");
+        let clear = e.press(STROKE, event::CHAR, screen("clear"));
+        assert_eq!((text(&clear.commit).as_str(), clear.preedit.len(), clear.handled), ("", 0, true));
+        assert!(e.listed(STROKE).is_empty());
     });
 }
 
@@ -313,4 +353,73 @@ fn a_word_recalled_from_a_run_a_prediction_ended_is_taken_back_with_its_last_cha
             assert_eq!(shown[5] == "木卯", recalled, "erased {erased}: {shown:?}");
         });
     }
+}
+
+// 你 and 好 as [World::new] has them, and 拟, which no word has after 好
+fn nihao_ni(disk: &Disk) -> World {
+    let mut w = World::new().on(disk.files());
+    w.put(files::STROKE_DATA, strokes(&[("你", "psnpzsn"), ("好", "zphzsh"), ("拟", "hshnpn")]));
+    w
+}
+
+fn learned(e: &mut Engines<'_>) -> Vec<String> {
+    e.words(UserWordKind::Learned)
+}
+
+// @Uat("TBL-116")
+#[test]
+fn strokes_put_in_by_enter_and_deleted_leave_the_word_before_them_learned() {
+    for (erased, kept) in [(0, true), (2, true), (3, true), (4, false)] {
+        nihao_ni(&Disk::new()).run(|e| {
+            e.reset(STROKE);
+            e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+            e.keys(STROKE, "zphzsh'hshnpn");
+            assert_eq!(e.pick(STROKE, "好拟"), "好拟");
+            e.keys(STROKE, "hs");
+            assert_eq!(text(&e.press(STROKE, event::ENTER, 0).commit), "一丨");
+            for _ in 0..erased {
+                e.press(STROKE, event::BACKSPACE, 0);
+            }
+            // deletions are settled by the next action
+            e.keys(STROKE, "h");
+            assert_eq!(learned(e) == ["好拟"], kept, "erased {erased}");
+        });
+    }
+}
+
+// @Uat("TBL-117")
+#[test]
+fn parts_put_in_from_a_list_never_shown_are_no_word_of_the_users() {
+    // the second part led by 通配, so that no word is composed
+    let keys = "zphzsh'*shnpn";
+    let typed = |e: &mut Engines<'_>| {
+        e.reset(STROKE);
+        e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+        for c in keys.chars() {
+            e.press(STROKE, event::HARD_CHAR, c as i32);
+        }
+        assert_eq!(e.listed(STROKE), ["好"]);
+    };
+    nihao_ni(&Disk::new()).run(|e| {
+        typed(e);
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟");
+        assert!(learned(e).is_empty(), "{:?}", learned(e));
+        // 拟 was shown once 好 was picked by hand
+        typed(e);
+        assert_eq!(e.pick(STROKE, "好"), "好");
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "拟");
+        assert_eq!(learned(e), ["好拟"]);
+    });
+}
+
+// @Uat("TBL-117")
+#[test]
+fn five_parts_put_in_at_once_are_no_word_of_the_users() {
+    nihao_ni(&Disk::new()).run(|e| {
+        e.reset(STROKE);
+        e.keys(STROKE, "zphz'hshn'zphz'hshn'zphz");
+        assert_eq!(e.listed(STROKE), ["好"]);
+        assert_eq!(text(&e.press(STROKE, event::COMMIT_FIRST, 0).commit), "好拟好拟好");
+        assert!(learned(e).is_empty(), "{:?}", learned(e));
+    });
 }

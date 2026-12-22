@@ -33,6 +33,9 @@ final class Typing {
         var code = ""
         /// Where the cursor is drawn in [code] (UTF-16); -1 at the end.
         var cursor = -1
+        /// The syllables of the preedit a tap lists (UTF-16), and which of them is listed, -1 for none.
+        var codeSyllables: [ClosedRange<Int>] = []
+        var syllableListed = -1
         var candidates: [String] = []
         var predicting = false
         var hasPreviousPage = false
@@ -79,6 +82,10 @@ final class Typing {
             } else {
                 code = preedit
             }
+            codeSyllables = stride(from: 0, to: r.codeSyllables.count - 1, by: 2).map {
+                Int(r.codeSyllables[$0])...Int(r.codeSyllables[$0 + 1])
+            }
+            syllableListed = Int(r.syllableListed)
             candidates = r.candidates
             predicting = r.predicting
             hasPreviousPage = r.hasPreviousPage
@@ -146,6 +153,8 @@ final class Typing {
     /// The engine keeps what it learns: false when the learning store did not open (the app had it past the wait,
     /// or it may not be had): memory alone this showing; the next showing tries again.
     private(set) var keeps = false
+    /// Learning a closed engine set aside unread, not told yet: the next one opens on a sound record.
+    private var keptAside = false
     /// A closed engine whose writes outlasted the wait, the store still held by this process until they end.
     private var lingering: Keyboard?
     /// What the engine is open on without 允许完全访问.
@@ -211,7 +220,7 @@ final class Typing {
         engine.setWordHints(on: wordHints)
     }
 
-    /// A setting changed while the keyboard is shown, nothing typed. Not open: told as it opens.
+    /// A setting changed while the keyboard is shown. Not open: told as it opens.
     func settingsChanged() {
         if engine != nil { prepare() }
     }
@@ -229,6 +238,9 @@ final class Typing {
         self.password = password
         self.wordHints = wordHints
     }
+
+    /// Another keyboard picked: whether pinyin is typed by the nine keys now.
+    func keyboardPicked() { nine = UserLayouts.shared.nine }
 
     /// The engine on the input method typed with: what was typed there goes in, as Return commits it. Nil: nothing to show.
     /// [goesOn]: past those whose data does not open.
@@ -311,15 +323,25 @@ final class Typing {
         }
     }
 
-    func tell(before: String, started: Bool) {
+    #if DEBUG
+    /// The text last told, for the harness: the engine shows nobody what it was told.
+    var lastTold: String?
+    #endif
+
+    func tell(before: String, started: Bool, learning: Bool) {
+        #if DEBUG
+        lastTold = before
+        #endif
         do {
-            try engine?.field(before: before, started: started, learning: !Shared.readOnly)
+            try engine?.field(before: before, started: started, learning: learning)
         } catch {
             Shared.log.error("field: \(String(describing: error), privacy: .private)")
         }
     }
 
     private func open() {
+        // a panic in a door without `throws` is answered as nothing done there, and logged by [logPanics]
+        hookPanics()
         WordsCopy.sweep()
         guard let id = packId(), let pack = Shared.pack else {
             problem = Typing.noPack
@@ -400,6 +422,7 @@ final class Typing {
     /// The engine closed after its writes, the learning store let go; reopened at the next key if still shown.
     func close() {
         guard let old = engine else { return }
+        keptAside = old.takeKeptAside() || keptAside
         engine = nil
         fieldDrop()
         typing = false
@@ -540,7 +563,7 @@ final class Typing {
     }
 
     /// The whole list's from the [from]th.
-    func candidates(from: Int, count: Int) -> [String] {
+    func candidates(from: Int, count: Int) -> [CandidateRead] {
         (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
     }
 
@@ -555,19 +578,34 @@ final class Typing {
     /// Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade.
     func takeOrderNotice(learning: Bool) -> Bool { (try? engine?.takeOrderNotice(learning: learning)) ?? false }
 
+    /// What went wrong with what was learned, not told yet; nil: nothing. A read-only store's engine keeps nothing, which
+    /// is told otherwise.
+    func takeStoreNotice() -> String? {
+        guard keeps, let engine else { return nil }
+        if engine.takeKeptAside() || keptAside {
+            keptAside = false
+            return "学到的词有一部分读不出来了，可在 App 的「学习备份」里恢复"
+        }
+        return engine.takeUnkept() ? "学到的词现在存不下，键盘收起后会丢：请腾出手机空间" : nil
+    }
+
     /// 联想's words put away, what the engine knows of the text before the cursor kept.
     func dropPredictions() -> Shown? { call { try $0.dropPredictions() } }
 
     /// A tap or a hold on the code row: the cursor before code point [at].
     func moveCursor(_ at: UInt32) -> Shown? { call { try $0.moveCursor(at: Int32(at)) } }
 
+    /// A tap within the code: as moveCursor, the syllable there listed alone.
+    func tapCode(_ at: UInt32) -> Shown? { call { try $0.tapCode(at: Int32(at)) } }
+
     func pickAt(_ index: Int, _ text: String, learning: Bool) -> Shown? {
         call { try $0.pickAt(index: Int32(index), text: text, learning: learning) }
     }
 
-    /// The list's first candidate committed whatever page is shown, the rest of what is typed dropped.
-    func commitFirst(learning: Bool) -> Shown? {
-        call { try $0.commitFirst(learning: learning) }
+    /// The list's first candidate committed whatever page is shown, the rest of what is typed dropped; [asLetters]: as
+    /// Return commits it.
+    func commitFirst(learning: Bool, asLetters: Bool) -> Shown? {
+        call { asLetters ? try $0.key(key: "enter", learning: learning) : try $0.commitFirst(learning: learning) }
     }
 
     /// Unicode input opened; nil without an engine.
@@ -642,6 +680,13 @@ final class Typing {
         engine == nil ? nil : reset()
     }
 
+    /// Rust's panics since the last time, to the log: what they say may hold typed text.
+    func logPanics() {
+        for line in takePanics() {
+            Shared.log.error("rust panic \(panicCount(), privacy: .public): \(line, privacy: .private)")
+        }
+    }
+
     func footprintLine() -> String {
         let f = Shared.footprint()
         let mb = { (b: UInt64) in Double(b) / 1_048_576 }
@@ -685,6 +730,7 @@ final class Typing {
             // as Android's host: the engine's state dropped, the key typed as if there were none; its error may quote
             // what was typed
             Shared.log.error("key failed: \(String(describing: error), privacy: .private)")
+            logPanics()
             _ = try? engine.reset()
             fieldDrop()
             return nil

@@ -184,9 +184,16 @@ pub fn voice_speed_stop() {
 }
 
 /// What a talk whose field went ends with: the keyboard says it too where only it knows, and keeps it for the next field.
+/// `partly`: some of it is in.
 #[napi(catch_unwind)]
-pub fn voice_field_left() -> String {
-    crate::voice::FIELD_LEFT.into()
+pub fn voice_field_left(partly: bool) -> String {
+    if partly { crate::voice::PARTLY_LEFT } else { crate::voice::FIELD_LEFT }.into()
+}
+
+/// What of a talk's text is not in a field left with the preview shown.
+#[napi(catch_unwind)]
+pub fn voice_rest_of(text: String, shown: String) -> String {
+    crate::voice::rest_of(&text, &shown)
 }
 
 /// Changes whenever another pack, or none, is put in place: a keyboard holding models compares it at each field.
@@ -498,6 +505,7 @@ impl From<Turn> for VoiceTurn {
             Turn::Show(s) => ("show", s, String::new(), 0.0),
             Turn::Compose { typed, composing } => ("compose", typed, composing, 0.0),
             Turn::Commit(s) => ("commit", s, String::new(), 0.0),
+            Turn::Untyped(s) => ("untyped", s, String::new(), 0.0),
             Turn::Level(l) => ("level", String::new(), String::new(), f64::from(l)),
             Turn::StopMic => ("stopMic", String::new(), String::new(), 0.0),
             Turn::End(s) => ("end", s.to_string(), String::new(), 0.0),
@@ -558,6 +566,12 @@ impl VoicePreviewWatch {
             voice::Bounce::Kept => vec![0],
             voice::Bounce::None => Vec::new(),
         }
+    }
+
+    /// In place of [moved] where the selection told is only the echo of what the keyboard wrote.
+    #[napi(catch_unwind)]
+    pub fn echo(&mut self, begin: i32, end: i32) {
+        self.inner.echo(begin, end);
     }
 
     /// away, gone, or empty for nothing.

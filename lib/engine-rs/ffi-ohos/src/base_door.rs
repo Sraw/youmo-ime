@@ -13,7 +13,7 @@ use youmo_engine::runtime::assets::files::PINYIN_DATA;
 use youmo_engine::user::dictionary_format::Source;
 use youmo_engine_ffi::map_region;
 use youmo_pack::DataSource;
-use youmo_typist::base_dictionaries::{self, Base, Dictionaries, Refusal};
+use youmo_typist::base_dictionaries::{self, Base, Dictionaries, Missing, Refusal};
 use youmo_typist::opener::Opener as Policy;
 
 /// What [prepare_base] found: `words`, or `refused` with the reason: a `DictionaryFormat.Reason`'s name, `OWN` (the
@@ -37,6 +37,8 @@ pub struct BaseDictionary {
     pub name: String,
     pub on: bool,
     pub words: i32,
+    /// `unreadable`: its file is damaged; `unconverted`: an older build's text, not gzipped yet; else empty.
+    pub missing: String,
 }
 
 /// A compile's counts; [made] false where nothing needed compiling.
@@ -169,7 +171,18 @@ pub fn prepare_base(
 pub fn base_dictionaries(dir: String) -> AsyncTask<BaseWork<Vec<BaseDictionary>>> {
     task(move || {
         let list = Dictionaries::new(Path::new(&dir)).list().map_err(|e| e.to_string())?;
-        Ok(list.into_iter().map(|d| BaseDictionary { name: d.name, on: d.on, words: d.words }).collect())
+        let missing = |m| match m {
+            Missing::None => "",
+            Missing::Unreadable => "unreadable",
+            Missing::Unconverted => "unconverted",
+        };
+        let row = |d: base_dictionaries::BaseDictionary| BaseDictionary {
+            name: d.name,
+            on: d.on,
+            words: d.words,
+            missing: missing(d.missing).into(),
+        };
+        Ok(list.into_iter().map(row).collect())
     })
 }
 

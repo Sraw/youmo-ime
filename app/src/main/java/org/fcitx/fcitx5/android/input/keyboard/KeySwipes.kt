@@ -165,6 +165,7 @@ internal class KeySwipes(
         key.gestureListener = { v, event ->
             touch.touched(target, event, held, longPopup) || old?.invoke(v, event) ?: false
         }
+        key.cancelListener = { touch.letGo(target, held) }
     }
 
     fun showMarks() = keyboard.marksChanged()

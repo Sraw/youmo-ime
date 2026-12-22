@@ -367,13 +367,15 @@ pub enum InvokeAction {
 pub struct InvokeActionEvent {
     pub action: InvokeAction,
     pub cursor: i32,
+    /// Lists the syllable there too.
+    pub lists: bool,
     filtered: bool,
     accepted: bool,
 }
 
 impl InvokeActionEvent {
     pub fn new(action: InvokeAction, cursor: i32) -> Self {
-        Self { action, cursor, filtered: false, accepted: false }
+        Self { action, cursor, lists: false, filtered: false, accepted: false }
     }
 
     pub fn filtered(&self) -> bool {

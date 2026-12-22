@@ -5,8 +5,8 @@
 //!
 //! A tree read is never changed (an alias's value is shared): what is edited is copied. Trime's own files and files not
 //! in the pack are skipped. A skin is hostile: references at most [MAX_CHAIN] deep and [MAX_REFERENCES] distinct, at most
-//! [MAX_NODES] nodes built; past one, or a node including itself, a BROKEN error. One instance shares those limits and
-//! what it has composed over every file it is asked for.
+//! [MAX_NODES] nodes built, [MAX_LEVELS] deep; past one, or a node including itself, a BROKEN error. One instance
+//! shares those limits and what it has composed over every file it is asked for.
 
 use super::look::{Reason, SkinError};
 use super::yaml::{self, Node, Y};
@@ -19,6 +19,10 @@ pub const MAX_CHAIN: i32 = 16;
 /// Distinct nodes referred to; a theme refers to one many times (a key style on every key).
 pub const MAX_REFERENCES: i32 = 256;
 pub const MAX_NODES: i64 = 200_000;
+/// Levels of what is put together: references nested as deep as they may be, each as deep as YAML reads, which an
+/// Android thread's stack holds. [MAX_CHAIN] alone does not bound it: one composed before may stand at the bottom of
+/// the next, and that at the bottom of another.
+pub const MAX_LEVELS: usize = MAX_CHAIN as usize * yaml::MAX_DEPTH;
 
 pub const DIRECTIVES: [&str; 4] = ["__include", "__patch", "__append", "__merge"];
 const BUILT_IN: [&str; 2] = ["trime", "default"];
@@ -40,6 +44,8 @@ pub struct Composed {
 struct Done {
     value: Y,
     cost: i64,
+    // under it
+    levels: usize,
     skipped: Vec<String>,
 }
 
@@ -78,6 +84,9 @@ pub struct RimeCompose<'f> {
     nodes: i64,
     chain: i32,
     references: i32,
+    // where the node being composed goes in the whole, and the deepest a part of it does
+    level: usize,
+    deepest: usize,
 }
 
 impl<'f> RimeCompose<'f> {
@@ -91,6 +100,8 @@ impl<'f> RimeCompose<'f> {
             nodes: 0,
             chain: 0,
             references: 0,
+            level: 0,
+            deepest: 0,
         }
     }
 
@@ -116,6 +127,7 @@ impl<'f> RimeCompose<'f> {
 
     fn reuse(&mut self, d: &Done) -> R<Y> {
         self.tick(d.cost)?;
+        self.reach(self.level + d.levels)?;
         add_all(&mut self.skipped, &d.skipped);
         Ok(d.value.clone())
     }
@@ -125,10 +137,10 @@ impl<'f> RimeCompose<'f> {
         self.busy.insert(key.clone());
         let from = self.nodes;
         let seen = std::mem::take(&mut self.skipped);
-        let v = self.node(&raw, None, false, &key.0, key.1.is_empty())?;
+        let (v, levels) = self.levels(|c| c.node(&raw, None, false, &key.0, key.1.is_empty()))?;
         let inner = std::mem::replace(&mut self.skipped, seen);
         add_all(&mut self.skipped, &inner);
-        self.done.insert(key.clone(), Done { value: v.clone(), cost: self.nodes - from, skipped: inner });
+        self.done.insert(key.clone(), Done { value: v.clone(), cost: self.nodes - from, levels, skipped: inner });
         self.busy.remove(&key);
         Ok(v)
     }
@@ -149,13 +161,35 @@ impl<'f> RimeCompose<'f> {
         Ok(())
     }
 
+    fn reach(&mut self, level: usize) -> R<()> {
+        self.deepest = self.deepest.max(level);
+        if level > MAX_LEVELS { broken(format!("past {MAX_LEVELS} levels")) } else { Ok(()) }
+    }
+
+    // what [make] composes here, and the levels under it
+    fn levels(&mut self, make: impl FnOnce(&mut Self) -> R<Y>) -> R<(Y, usize)> {
+        let above = std::mem::replace(&mut self.deepest, self.level);
+        let v = make(self);
+        let levels = self.deepest - self.level;
+        self.deepest = self.deepest.max(above);
+        Ok((v?, levels))
+    }
+
+    // what [make] composes [n] levels under this node
+    fn under(&mut self, n: usize, make: impl FnOnce(&mut Self) -> R<Y>) -> R<Y> {
+        self.level += n;
+        let v = self.reach(self.level).and_then(|()| make(self));
+        self.level -= n;
+        v
+    }
+
     // [raw] composed in [file]; over [inherited], the value its parent's include gave it, where [merging]
     fn node(&mut self, raw: &Y, inherited: Option<Y>, merging: bool, file: &str, root: bool) -> R<Y> {
         self.tick(1)?;
         if let Some(l) = yaml::list(raw) {
             let mut out = Vec::with_capacity(l.len());
             for x in l {
-                out.push(self.node(x, None, false, file, false)?);
+                out.push(self.under(1, |c| c.node(x, None, false, file, false))?);
             }
             return Ok(list(out));
         }
@@ -173,8 +207,8 @@ impl<'f> RimeCompose<'f> {
             self.tick(own.len() as i64)?;
             let mut m = OBuild::new();
             for (k, v) in &own {
-                let c = self.node(v, None, false, file, false)?;
-                m.put(k.clone(), c);
+                let v = self.under(1, |c| c.node(v, None, false, file, false))?;
+                m.put(k.clone(), v);
             }
             map(m.done())
         };
@@ -212,7 +246,7 @@ impl<'f> RimeCompose<'f> {
             let mut m = OBuild::from(t.clone());
             for (k, v) in own {
                 let existing = m.get(bare(k)).cloned().flatten();
-                let l = self.leaf(k, v, existing, file)?;
+                let l = self.under(1, |c| c.leaf(k, v, existing, file))?;
                 m.put(bare(k).to_string(), l);
             }
             return Ok(map(m.done()));
@@ -223,10 +257,11 @@ impl<'f> RimeCompose<'f> {
             for (k, v) in own {
                 let Some(at) = index(bare(k), l.len(), Some(&mut l)) else { continue };
                 if at == l.len() {
-                    let x = self.leaf(k, v, None, file)?;
+                    let x = self.under(1, |c| c.leaf(k, v, None, file))?;
                     l.push(x);
                 } else {
-                    let x = self.leaf(k, v, l[at].clone(), file)?;
+                    let old = l[at].clone();
+                    let x = self.under(1, |c| c.leaf(k, v, old, file))?;
                     l[at] = x;
                 }
             }
@@ -288,16 +323,19 @@ impl<'f> RimeCompose<'f> {
 
     // one `__patch`: a reference to a map of edits, or the map itself
     fn patch(&mut self, target: Y, p: &Y, file: &str) -> R<Y> {
+        // a key's path: its value goes as far under this node
+        let parts = |k: &str| bare(k).trim_start_matches('/').split('/').count().min(yaml::MAX_DEPTH);
         let edits: OMap<String, Y> = if let Some(s) = yaml::string(p) {
-            let r = self.reference(&Some(Rc::new(Node::Str(s.to_string()))), file)?;
-            match yaml::map(&r) {
-                Some(m) => m.clone(),
-                None => return Ok(target),
+            let (r, levels) = self.levels(|c| c.reference(&Some(Rc::new(Node::Str(s.to_string()))), file))?;
+            let Some(m) = yaml::map(&r) else { return Ok(target) };
+            for (k, _) in m {
+                self.reach(self.level + parts(k) + levels.saturating_sub(1))?;
             }
+            m.clone()
         } else if let Some(m) = yaml::map(p) {
             let mut out = Vec::with_capacity(m.len());
             for (k, v) in m {
-                out.push((k.clone(), self.node(v, None, false, file, false)?));
+                out.push((k.clone(), self.under(parts(k), |c| c.node(v, None, false, file, false))?));
             }
             out
         } else {
@@ -428,11 +466,13 @@ impl<'f> RimeCompose<'f> {
             };
             if d.is_some() || whole.is_some() {
                 let v = path[i..].iter().fold(whole, |v, seg| select(&v, seg));
+                let levels = self.done.get(&upper).map_or(0, |d| d.levels.saturating_sub(path.len() - i));
+                self.reach(self.level + levels)?;
                 // shared, not built: one node, but a reference of its own
                 self.refer()?;
                 self.tick(1)?;
                 let skipped = self.done.get(&upper).map(|d| d.skipped.clone()).unwrap_or_default();
-                self.done.insert(key, Done { value: v.clone(), cost: 1, skipped });
+                self.done.insert(key, Done { value: v.clone(), cost: 1, levels, skipped });
                 return Ok(v);
             }
             node = select(&node, &path[i]);

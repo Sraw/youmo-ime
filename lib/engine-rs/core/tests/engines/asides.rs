@@ -401,6 +401,34 @@ fn enter_after_a_grouped_keyboards_u_puts_in_what_the_keys_read_and_a_word_of_u_
     }
 }
 
+// @Uat("PY-44")
+#[test]
+fn a_word_before_a_lone_u_put_in_stays_learned_as_the_u_is_deleted_and_none_follows_it() {
+    for b in &BOARDS {
+        for c in [' ', '1'] {
+            let dir = Dir::new();
+            run(&with_parts(PARTS), With::dir(&dir), |w| {
+                w.press_keys(b.im, &(b.codes)("ni"));
+                let at = w.at(b.im, "拟");
+                assert_eq!(w.pick(b.im, at), "拟");
+                let at = CHAIZI_KEYBOARDS.iter().position(|(s, _)| *s == b.session).unwrap();
+                w.event(b.im, event::CHAR, CHAIZI_U.0 + at as i32);
+                assert_eq!(lossy(&w.event(b.im, event::CHAR, c as i32).commit), "U");
+                // the key put in after it, then the U
+                (0..2).for_each(|_| drop(w.event(b.im, event::BACKSPACE, 0)));
+                w.press_keys(b.im, &(b.codes)("hao"));
+                let at = w.at(b.im, "好");
+                w.pick(b.im, at);
+            });
+            let state = record(&dir);
+            let used = state.stats().iter().any(|(k, s)| lossy(&k.text) == "拟" && s.uses.sum_from(i32::MIN) == 1);
+            assert!(used, "{} {c:?}", b.session);
+            let pairs: Vec<_> = state.pairs.keys().map(|p| (lossy(&p.prev), lossy(&p.next))).collect();
+            assert!(pairs.is_empty(), "{} {c:?}: {pairs:?}", b.session);
+        }
+    }
+}
+
 // only the key list's U enters 拆字: the marker typed as itself (a user's own list item) is the app's
 #[test]
 fn the_marker_typed_as_itself_is_the_apps_and_ends_the_typing() {

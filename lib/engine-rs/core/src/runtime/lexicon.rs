@@ -706,17 +706,24 @@ impl<'d> Lexicon<'d> {
         }
     }
 
-    /// `addListed`: adds and blocks (text, pinyin) at once, as a restore merges them; English's have no pinyin.
-    pub fn add_listed(&mut self, added: &[(String, String)], blocked: &[(String, String)], learner: &mut Learner) {
+    /// Adds and blocks (text, pinyin) at once, as a restore or 退回恢复前 merges them; English's have no pinyin. The
+    /// lists alone: the record is written whole beside them, and unpinning or unblocking here would change it again.
+    pub fn add_listed(&mut self, added: &[(String, String)], blocked: &[(String, String)]) {
         let add: Vec<Entry> = added.iter().filter_map(|(t, p)| word_lists::entry(t, p)).collect();
         let block: Vec<Entry> = blocked.iter().filter_map(|(t, p)| word_lists::blocked_entry(t, p)).collect();
         let english: Vec<Text> = blocked.iter().filter(|(_, p)| p.is_empty()).map(|(t, _)| u16s(t)).collect();
         self.english_blocks().borrow_mut().block(&english);
-        if !add.is_empty() {
-            self.add(&add);
-        }
-        if !block.is_empty() {
-            self.block_all(&block, learner);
+        self.lists.add_all(&add);
+        self.list_blocked(&block);
+        self.drop_user();
+    }
+
+    /// Takes the [added] words a restore brought off their list, forgetting nothing: 退回恢复前 has put the record back
+    /// whole, with what the user had learned of them before.
+    pub fn unlist(&mut self, added: &[UserWord]) {
+        let entries: Vec<Entry> = added.iter().filter_map(entry_of).collect();
+        if !self.lists.remove_all(&entries).is_empty() {
+            self.drop_user();
         }
     }
 
@@ -735,7 +742,7 @@ impl<'d> Lexicon<'d> {
         }
         let mut latin = Vec::new();
         for e in entries {
-            if was.contains(&e) || !side.model.knows(&e) {
+            if was.contains(&e) || !side.model.knows(&e) || side.model.pinned_alone(&e) {
                 if !was.contains(&e) {
                     side.model.list_latin(&e);
                 }

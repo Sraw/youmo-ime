@@ -49,7 +49,7 @@ class KeyWakeTimer(
 
     override fun buzz(longPress: Boolean) = InputFeedbacks.hapticFeedback(feedback(), longPress)
 
-    override fun sound(key: SoundKey, system: SoundKey) = InputFeedbacks.soundEffect(key, system)
+    override fun sound(key: SoundKey, system: SoundKey, own: String?) = InputFeedbacks.soundEffect(key, system, own)
 
     companion object {
         val longPressDelay by AppPrefs.getInstance().keyboard.longPressDelay

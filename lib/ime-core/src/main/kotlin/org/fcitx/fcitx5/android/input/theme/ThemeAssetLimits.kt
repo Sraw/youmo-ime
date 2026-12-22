@@ -64,7 +64,7 @@ object ThemeAssetLimits {
     enum class Breach {
         Entries, FileSize, TotalSize, PictureSide, KeyImageSide, KeyImageSize, Overrides,
         ThemeXml, Layouts, LayoutSize, PreviewSize, PreviewSide, IconSize,
-        EffectImageSide, EffectImageSize, EffectImageType, SoundSize,
+        EffectImageSide, EffectImageSize, EffectImageType, SoundSize, SoundFiles, SoundsDecoded,
         RasterIconSide, RasterIconSize, StickerSide, StickerSize, RasterType,
     }
 
@@ -151,6 +151,12 @@ object ThemeAssetLimits {
 
     /** Before it is read (a 32 MB ".ogg" never read in); the rest is [SoundFile.check]'s. */
     fun soundSize(bytes: Long): Breach? = if (bytes > SoundFile.MAX_BYTES) Breach.SoundSize else null
+
+    fun sounds(files: List<SoundFile.Info>): Breach? = when (SoundFile.over(files)) {
+        SoundFile.Over.FILES -> Breach.SoundFiles
+        SoundFile.Over.DECODED -> Breach.SoundsDecoded
+        null -> null
+    }
 
     fun look(look: ThemeLook): Breach? = if (look.keys.overrides.size > MAX_OVERRIDES) Breach.Overrides else null
 }

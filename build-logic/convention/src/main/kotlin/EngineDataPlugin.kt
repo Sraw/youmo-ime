@@ -326,6 +326,7 @@ class EngineDataPlugin : Plugin<Project> {
             // each character's one stroke order, this project's (stroke-kinds.tsv made by lexicon/tools/stroke_kinds.py)
             strokeOrders.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("stroke-order.tsv"))
             strokeKinds.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("stroke-kinds.tsv"))
+            remove.set(target.rootProject.layout.projectDirectory.dir("lexicon").file("remove.tsv"))
             pinyin.set(compile.flatMap { it.outputDir.file("engine/pinyin.data") })
             outputDir.set(target.layout.buildDirectory.dir("generated/engine-tables"))
         }
@@ -685,6 +686,10 @@ class EngineDataPlugin : Plugin<Project> {
         abstract val words: RegularFileProperty
 
         @get:InputFile
+        @get:PathSensitive(PathSensitivity.NAME_ONLY)
+        abstract val remove: RegularFileProperty
+
+        @get:InputFile
         @get:PathSensitive(PathSensitivity.NONE)
         abstract val pinyin: RegularFileProperty
 
@@ -705,7 +710,7 @@ class EngineDataPlugin : Plugin<Project> {
                 runTool(
                     listOf(
                         "table", "-o", out.resolve(table.nameWithoutExtension + ".data").path,
-                        "--words", words.get().asFile.path, "--pinyin", pinyin.get().asFile.path, table.path,
+                        "--remove", remove.get().asFile.path, "--words", words.get().asFile.path, "--pinyin", pinyin.get().asFile.path, table.path,
                     ),
                 )
             }

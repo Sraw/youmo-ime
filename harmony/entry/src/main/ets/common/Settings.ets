@@ -1,13 +1,14 @@
 // The settings the app's page writes and the keyboard reads, under Android's names and defaults. The keyboard's
 // sandbox sees only an app data group, and each process caches preferences, so the keyboard rereads at each field.
 import { common } from '@kit.AbilityKit';
+import { util } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
 import { appPuts, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, withPicks } from './KeyboardPicks';
-import { noFile, unlocked } from './Files';
+import { noFile, unlocked, writeWhole } from './Files';
 import { HardSettings } from './HardwareSettings';
 import { StyleSettings } from './StyleSettings';
 import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
@@ -57,6 +58,7 @@ export const HAPTIC = 'haptic_on_keypress';
 export const TOOLBAR_BUTTONS = 'toolbar_buttons';
 // off: the menu key taken off the bar, the toolbar opened by a swipe across it or a command
 export const TOOLBAR_EXPAND = 'toolbar_expand_button';
+export const TOOLBAR_EVEN = 'toolbar_even_spacing';
 export const EMOJI_TONE = 'default_emoji_skin_tone';
 // EmojiModifier.SkinTone, by its place there
 export const EMOJI_TONES: string[][] = [['Default', '无'], ['Type_1_2', '🏻 浅肤色'], ['Type_3', '🏼 中等浅肤色'], ['Type_4', '🏽 中等肤色'],
@@ -115,6 +117,8 @@ const HANDWRITING_RESTORED = 'handwriting_restored';
 // 手势's 「再显示一次」 last started it anew in the app's file
 export const ZONES_HINT = 'expanded_zones_hint_seen';
 export const ZONES_HINT_AGAIN = 'expanded_zones_hint_again';
+// the system's row under the keyboard upright and turned, vp, as the keyboard was last told: 大小与样式's sliders start over it
+export const SYSTEM_ROWS: string[] = ['system_row', 'system_row_landscape'];
 export const HANDWRITING_PAUSE = 'handwriting_pause';
 // HandwritingPause, by its names: what the setting says and the pause in ms
 export const PAUSES: string[][] = [['Fastest', '很短（0.3 秒）', '300'], ['Fast', '短（0.5 秒）', '500'], ['Medium', '中（0.7 秒）', '700'],
@@ -184,7 +188,7 @@ export const WORDS_GEN = 'words_gen';
 export const VOICE_WRITING_GEN = 'voice_writing_gen';
 // the keys in the keyboard's file
 const IME_KEYS: string[] = [CLEAR_DONE, CLEARED_AT, CLEAR_NOT, WORDS_DONE, WORD_RESULTS, WORDS_ANSWERED, WORDS, WORDS_GEN,
-  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT];
+  IMPORT_TRIED, IMPORT_DONE, EXPORT_DONE, HANDWRITING_OPEN, BACKUP_ANSWER, LAST_OTHER_METHOD, READING_LAST, ZONES_HINT].concat(SYSTEM_ROWS);
 
 // a large text (preferences are for small values): a file of its own in the data directory, written by one process,
 // and its generation in that process's preferences; [key] the preferences key it was before (read while the
@@ -305,6 +309,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   haptic: string = FOLLOWING_SYSTEM;
   toolbar: string = '';
   toolbarExpand: boolean = true;
+  // counts only with no menu key on the bar
+  toolbarEven: boolean = false;
   // of EMOJI_TONES
   emojiTone: number = 0;
   sound: string = FOLLOWING_SYSTEM;
@@ -390,6 +396,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   // ZONES_HINT's hint since ZONES_HINT_AGAIN
   zonesHint: string = '';
   zonesHintAgain: number = 0;
+  // SYSTEM_ROWS, -1 where the keyboard was not told yet
+  systemRows: number[] = [-1, -1];
   englishAutoCaps: boolean = true;
   // off until read, as the habits
   clipboardOn: boolean = false;
@@ -503,6 +511,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     // a long press on a button arranges it too
     s.toolbar = text(chosen(app, ime), TOOLBAR_BUTTONS);
     s.toolbarExpand = app(TOOLBAR_EXPAND, true) !== false;
+    s.toolbarEven = app(TOOLBAR_EVEN, false) === true;
     s.emojiTone = Math.max(0, EMOJI_TONES.findIndex((t: string[]) => t[0] === text(app, EMOJI_TONE)));
     s.sound = mode(SOUND);
     s.drawing = KEY_DRAWINGS.find((d: [string, string]) => d[0] === text(app, KEY_DRAWING))?.[0] ?? DRAWS_NOTHING;
@@ -579,6 +588,10 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     s.quickSwitch = app(QUICK_SWITCH, true) !== false;
     s.lastOtherMethod = text(ime, LAST_OTHER_METHOD);
     s.zonesHintAgain = time(app, ZONES_HINT_AGAIN);
+    s.systemRows = SYSTEM_ROWS.map((key: string) => {
+      const row = ime(key, -1);
+      return typeof row === 'number' ? row : -1;
+    });
     const hint = text(ime, ZONES_HINT);
     const since = `${s.zonesHintAgain}|`;
     s.zonesHint = hint.startsWith(since) ? hint.substring(since.length) : '';
@@ -1030,7 +1043,8 @@ export class SystemData implements DataFiles {
     this.makeParent(path);
     const f = fs.openSync(temp, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
     try {
-      fs.writeSync(f.fd, text);
+      // short, it would take the place of the whole one
+      writeWhole((part: ArrayBuffer) => fs.writeSync(f.fd, part), new util.TextEncoder().encodeInto(text));
       fs.fsyncSync(f.fd);
     } finally {
       fs.closeSync(f);

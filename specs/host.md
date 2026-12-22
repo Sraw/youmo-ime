@@ -390,7 +390,7 @@ the gettext translations are gone, the host's own texts are app resources (`AppH
   core events go out, the platform's (`ProfileChanged`, `ConfChanged`, quick input's use and ＋添加)
   are written or done here; the host's next timer is put on the dispatcher (`nextDue`, then `tick`). The app lays its
   own facts over the settings (`setPlatformFacts`: the nine keys' letters, 98's tables there; again at
-  `reloadEngine`), tells the own groups through `setOwnKeys`, quick input's settings before a key where they changed,
+  `reloadEngine`), tells the own groups through `setOwnKeys`, 句首自动大写 through `setSentenceCaps`, quick input's settings before a key where they changed,
   the clipboard as it changes. After `reloadConfig` it asks the punctuation keys again, publishes 简繁's list from
   `chttrans.conf` and configures. It closes the host before the engine. A library that does not load (no
   `RustEngines`), or a host that does not open, leaves `HostSeam.Empty`: every key handed back as it came, no input

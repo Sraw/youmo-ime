@@ -40,7 +40,9 @@ raster icons by `SkinIcons`, letters drawn as pictures as stickers, a dark pictu
 `min-app="0.6.3"` only where one of those is written (`ThemeFeatures`), else 0.6.0. `SkinConverter.open` (the app's and
 the web's alike) takes off macOS's extras, opens Sogou's sealed container (`SogouContainer`) and a ZIP holding one
 skin; `SkinConverter.unsupported` names, by file name and structure, the formats said to be not supported yet
-(手心, Gboard, 仓, an APK, Sogou's DIY).
+(手心, Gboard, 仓, an APK, Sogou's DIY). iOS and HarmonyOS import through Rust's `youmo-themes` without its `sealed-skins`
+feature: no Sogou key and no decryption in their binaries (export compliance), so a sealed container is refused as
+`SogouEncrypted` in its own words; Android and the web open it.
 It touches no disk and decodes no format: the platform hands it the files unpacked in memory and decodes images through
 `SkinPlatform` (the app's `AndroidSkinCodec`; JVM tests a fake). Hostile input throughout: every number and length is
 held to the bytes there, images to `SkinLimits.MAX_IMAGE_PIXELS` before decoding, names never become paths. Trime's
@@ -186,6 +188,7 @@ never reaches the app's text, so nothing has to be taken out of it afterwards. T
 keep the cursor in sight, and a tap on it puts the cursor there (`HostApi.moveCursor`, the
 engine's `EngineEvent.CURSOR` with the place in the preedit), for a key missed in the middle of a
 long code to be typed or deleted there; arrows and the swipe on space move it too (`Action.Step`).
+Within the code the tap also lists the syllable it falls in alone (`HostApi.tapCode`, `EngineEvent.TAP`; [engine.md](engine.md)).
 编码行 输入框里 (实验性) is the user's choice to have the code in the field anyway, as the app's
 composing text, under the rule that nothing the keyboard cannot prove it wrote is deleted (`EditingSession.Kind.CODE`,
 `FieldCode`, `CodeInField`; [app.md](app.md) and [pitfalls.md](pitfalls.md#composing-text-in-the-app-outlives-the-keyboard)).

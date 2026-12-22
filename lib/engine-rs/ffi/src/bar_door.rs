@@ -20,7 +20,7 @@ use youmo_board::im_keyboards::Layout;
 use youmo_board::key_gesture::{Event, GestureType};
 use youmo_board::letter_board::chaizi_key;
 use youmo_board::stroke_lift::StrokeLift;
-use youmo_board::toolbar::{self, Button, Choice, Item, Place, Room, Row, Situation, ToolbarConfig};
+use youmo_board::toolbar::{self, Button, Moved, Place, Room, Situation, ToolbarConfig};
 use youmo_engine::reading::ReadingStyle;
 
 use crate::board_door::units;
@@ -69,7 +69,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 menu_hidden: i.flag(),
             });
             let o = o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable);
-            o.buttons(&layout.left).flag(layout.menu)
+            o.buttons(&layout.left).flag(layout.menu).buttons(&layout.panel).flag(layout.arranged)
         }
         46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
         50 => o.text(toolbar::reading_flipped(&i.text(), &i.text())),
@@ -88,30 +88,50 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         47 => {
             let (toolbar, pinned, left) = (i.buttons(), i.buttons(), i.buttons());
             let (row, preferred, reserved) = (i.number() as i32, i.number() as i32, i.number() as i32);
-            let layout = toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag() };
+            let layout = toolbar::Layout {
+                toolbar,
+                pinned,
+                left,
+                unavailable: vec![],
+                menu: i.flag(),
+                arranged: i.flag(),
+                panel: vec![],
+                first: 0,
+            };
             let slots = layout.slots(row, preferred, reserved);
-            o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
+            let o = o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow);
+            o.flag(slots.menu).flag(slots.more_only).flag(slots.addresses).flag(slots.digits)
         }
         52 => {
-            let rows = ToolbarConfig::parse(&i.text()).rows(|_| true);
-            o.number(rows.len() as i32).all(rows, |o, r| o.number(row_code(&r)))
+            let config = ToolbarConfig::parse(&i.text());
+            let p = config.page(i.room(), |_| true);
+            let o = o.number(p.slots.count).number(p.slots.cell_px).buttons(&p.layout.left).buttons(&p.slots.toolbar);
+            o.buttons(&p.layout.pinned).buttons(&p.slots.overflow).buttons(&p.layout.panel).buttons(&p.hidden)
         }
         53 => {
-            let rows = i.many(|i| row_of(i.number() as i32));
-            o.text(&ToolbarConfig::default().arranged(&rows, |_| true).serialize())
+            let (raw, button) = (i.text(), Button::ALL[i.number() as usize]);
+            let (to, at) = (Place::ALL[i.number() as usize], usize::try_from(i.number()).ok());
+            let (config, room, here) = (ToolbarConfig::parse(&raw), i.room(), i.here());
+            // room for it with every button on offer, those it sends away of the ones here
+            let fits = config.moved(button, to, at, room, |_| true).is_some();
+            o.moved(config.moved(button, to, at, room, here).filter(|_| fits), &raw)
         }
         54 => {
-            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
-            let choice = Choice::ALL[i.number() as usize];
-            let room = Room { row_px: i.number() as i32, preferred_px: i.number() as i32, menu: i.flag() };
-            o.maybe(config.edited(button, choice, room, |_| true).map(|c| c.serialize()).as_deref())
+            let (raw, button, right) = (i.text(), Button::ALL[i.number() as usize], i.flag());
+            o.moved(ToolbarConfig::parse(&raw).stepped(button, right, i.room(), |_| true), &raw)
         }
         55 => {
             let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
-            let place = config.place(button);
-            let o = o.number(place as i32).flag(toolbar::long_press_is_menu(button, place));
-            let choices = toolbar::choices(place);
-            o.number(choices.len() as i32).all(choices, |o, c| o.number(*c as i32))
+            let room = i.room();
+            let Some(m) = config.menu(button, room, |_| true) else { return o.flag(false) };
+            let here = config.menu(button, room, i.here()).and_then(|m| m.here);
+            let o = o.flag(true).number(here.map_or(-1, |p| p as i32)).flag(m.steps[0]).flag(m.steps[1]);
+            let o = o.number(m.places.len() as i32);
+            o.all(m.places, |o, (place, fits)| o.number(place as i32).flag(fits)).flag(m.two_free)
+        }
+        58 => {
+            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
+            o.flag(toolbar::long_press_is_menu(button, config.place(button)))
         }
         56 => {
             let (which, stored) = (i.number(), i.text());
@@ -122,15 +142,6 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             }
         }
         57 => o.flag(idle_bar::swiped_across(i.float(), i.float(), i.float())),
-        58 => {
-            let config = ToolbarConfig::parse(&i.text());
-            o.flag(
-                config
-                    .fits(Room { row_px: i.number() as i32, preferred_px: i.number() as i32, menu: i.flag() }, |_| {
-                        true
-                    }),
-            )
-        }
         59 => o.flag(ToolbarConfig::parse(&i.text()).shows(Button::ALL[i.number() as usize])),
         _ => unreachable!("RustBarRules' op {op}"),
     }
@@ -147,6 +158,20 @@ pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
             let kind = if i.flag() { FilterKind::Tones } else { FilterKind::Strokes };
             o.maybe(zones::drawn(kind, &i.many(|i| i.float())).as_deref())
         }
+        // RustBarRules' last two, past where its own numbers end
+        538 => {
+            let (row, cell, left, right) = (i.float(), i.float(), i.number() as usize, i.number() as usize);
+            // as many as Kotlin asked for
+            o.all(toolbar::spread(row, cell, left, right, [i.float(), i.float()]), |o, s| {
+                o.number(s.at.round() as i32).number(s.from.round() as i32).number(s.to.round() as i32)
+            })
+        }
+        539 => {
+            let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
+            let (open, even, x) = (i.flag(), i.flag(), i.float());
+            let (place, at) = config.held_over(button, open, even, x, i.room(), |_| true);
+            o.number(place as i32).number(at as i32)
+        }
         534 => o.flag(ZonesHint::parse(&i.text()).due()),
         535 => {
             let (stored, gone) = (i.text(), i.number());
@@ -161,24 +186,6 @@ pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
             .number(zones::STAY_MS as i32)
             .number(zones::FADE_OUT_MS as i32),
         _ => unreachable!("RustExpandedZones' op {op}"),
-    }
-}
-
-// RustBarRules' rows: a heading -1 - its Place, a button its ordinal twice, plus one where shown
-fn row_code(row: &Row) -> i32 {
-    match *row {
-        Row::Section(place) => -1 - place as i32,
-        Row::Button(i) => {
-            2 * Button::ALL.iter().position(|b| *b == i.button).unwrap_or_default() as i32 + i32::from(i.shown)
-        }
-    }
-}
-
-fn row_of(code: i32) -> Row {
-    if code < 0 {
-        Row::Section([Place::Toolbar, Place::Left, Place::Right][(-1 - code) as usize])
-    } else {
-        Row::Button(Item { button: Button::ALL[(code / 2) as usize], shown: code % 2 == 1 })
     }
 }
 
@@ -206,6 +213,23 @@ impl In<'_> {
         self.text().parse().expect("a float")
     }
 
+    fn room(&mut self) -> Room {
+        Room {
+            row_px: self.number() as i32,
+            preferred_px: self.number() as i32,
+            menu: self.flag(),
+            reserved: self.number() as i32,
+            digits: self.flag(),
+        }
+    }
+
+    /// The buttons the keyboard shows somewhere now, told of; none, the settings page's: all.
+    fn here(&mut self) -> impl Fn(Button) -> bool {
+        let here = self.buttons();
+        // ⋯ is never one of a moment
+        move |b| here.is_empty() || here.contains(&b) || b == Button::More
+    }
+
     // ToolbarButton's ordinals are Button::ALL's, held by RustBarTest
     fn buttons(&mut self) -> Vec<Button> {
         self.many(|i| Button::ALL[i.number() as usize])
@@ -213,6 +237,11 @@ impl In<'_> {
 }
 
 impl Out {
+    fn moved(self, moved: Option<Moved>, raw: &str) -> Self {
+        let stored = moved.as_ref().map(|m| m.stored(raw));
+        self.maybe(stored.as_deref()).buttons(&moved.map_or(vec![], |m| m.displaced))
+    }
+
     fn buttons(self, buttons: &[Button]) -> Self {
         let place = |b: &Button| Button::ALL.iter().position(|a| a == b).unwrap_or_default() as i32;
         self.number(buttons.len() as i32).all(buttons, |o, b| o.number(place(b)))
@@ -268,16 +297,18 @@ fn told(s: &mut IdleBar, op: jint, a: i64, b: i64) -> i64 {
         1 => return shown(s.menu_tapped(a)),
         2 => s.copied(on, b),
         3 => s.drop_clip(),
-        4 => s.field_started(on),
+        4 => s.field_started(on, b != 0),
         5 => s.layout_switched(on),
         6 => s.keyboards_remade(),
         7 => s.ask_number_row(on),
         8 => s.inline_suggestions(on),
         // its words stay with Kotlin
-        9 => s.offer(Worked { result: String::new(), sum: vec![] }, a as i32),
+        9 => s.offer(Worked { result: String::new(), sum: vec![] }, a as i32, b != 0),
         10 => return s.drop_calculation().into(),
         11 => return s.cursor_moved(a as i32, b as i32).into(),
         12 => return s.offers_number_row().into(),
+        15 => s.evenly(on),
+        16 => s.addresses(on),
         14 => return shown(s.swiped(a)),
         _ => return s.wake_at(),
     }

@@ -1,5 +1,4 @@
 import Accelerate
-import CommonCrypto
 import Foundation
 import ImageIO
 
@@ -24,28 +23,6 @@ final class SkinCodec: ThemeCodec {
         var b = vImage_Buffer(data: data, height: vImagePixelCount(g.height), width: vImagePixelCount(g.width), rowBytes: 4 * g.width)
         vImageUnpremultiplyData_RGBA8888(&b, &b, vImage_Flags(kvImageNoFlags))
         return ThemePixels(width: UInt32(g.width), height: UInt32(g.height), rgba: Data(bytes: data, count: 4 * g.width * g.height))
-    }
-
-    func unseal(sealed: Data, key: Data, iv: Data) -> Data? {
-        guard key.count == kCCKeySizeAES256, iv.count == kCCBlockSizeAES128, !sealed.isEmpty,
-              sealed.count % kCCBlockSizeAES128 == 0 else { return nil }
-        var out = Data(count: sealed.count)
-        var n = 0
-        let room = out.count
-        let status = out.withUnsafeMutableBytes { o in
-            sealed.withUnsafeBytes { s in
-                key.withUnsafeBytes { k in
-                    iv.withUnsafeBytes { i in
-                        CCCrypt(CCOperation(kCCDecrypt), CCAlgorithm(kCCAlgorithmAES), CCOptions(0),
-                                k.baseAddress, k.count, i.baseAddress, s.baseAddress, s.count, o.baseAddress, room, &n)
-                    }
-                }
-            }
-        }
-        // the padding checked here: CommonCrypto takes a wrong one, which is how a file that is no skin is told
-        guard status == kCCSuccess, n == room, let pad = out.last, 1...kCCBlockSizeAES128 ~= Int(pad),
-              out.suffix(Int(pad)).allSatisfy({ $0 == pad }) else { return nil }
-        return out.prefix(n - Int(pad))
     }
 
     private static func canvas(_ w: Int, _ h: Int) -> CGContext? {

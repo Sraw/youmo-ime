@@ -26,6 +26,17 @@ export default function fxSettingsTest() {
       expect(read(new Map<string, preferences.ValueType>([['button_sound_volume', 40], ['keyboard_motion', false]])).soundPercent)
         .assertEqual(40);
     });
+    it('禁用动画 and 键盘动效 are told apart; no animation takes time with 禁用动画', 0, () => {
+      const said = (values: [string, preferences.ValueType][]): string => {
+        const s = read(new Map<string, preferences.ValueType>(values));
+        return `${s.noAnimation} ${s.keyMotion} ${s.motion} ${s.lasts(150)}`;
+      };
+      expect(said([])).assertEqual('false true true 150');
+      expect(said([['disable_animation', true]])).assertEqual('true true false 0');
+      expect(said([['keyboard_motion', false]])).assertEqual('false false false 150');
+      expect(said([['disable_animation', 1], ['keyboard_motion', 'x']])).assertEqual('false true true 150');
+    });
+
     it('振动强度 reads its four values, one out of range as 0; Android\'s levels', 0, () => {
       expect(read(new Map<string, preferences.ValueType>()).buzz.join(',')).assertEqual('0,0,0,0');
       const s = read(new Map<string, preferences.ValueType>([['button_vibration_press_milliseconds', 20],

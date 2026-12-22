@@ -25,6 +25,9 @@ object BaiduNames {
     class Key(val action: String, val state: Int?, val variant: String?)
 
     private val KEY = Regex("KEY_(.+?)(?:_S(\\d{1,6}))?(?:_([A-Za-z0-9]{1,16}))?")
+
+    // real names are under twenty
+    private const val MAX_KEY = 128
     private val FUNCTION = Regex("F\\d{1,4}")
 
     private val KINDS = mapOf(
@@ -42,7 +45,7 @@ object BaiduNames {
     private val NINE = listOf("'", "abc", "def", "ghi", "jkl", "mno", "pqrs", "tuv", "wxyz")
 
     fun key(name: String): Key? {
-        val m = KEY.matchEntire(name) ?: return null
+        val m = name.takeIf { it.length <= MAX_KEY }?.let(KEY::matchEntire) ?: return null
         val a = m.groupValues[1]
         val action = if (a.length == 1 && a[0] in 'A'..'Z') a.lowercase() else a
         return Key(action, m.groupValues[2].takeIf { it.isNotEmpty() }?.toIntOrNull(), m.groupValues[3].takeIf { it.isNotEmpty() })

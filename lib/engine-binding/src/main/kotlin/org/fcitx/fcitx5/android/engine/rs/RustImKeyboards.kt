@@ -111,8 +111,9 @@ object RustImKeyboards {
 
     fun layoutOf(im: String, chosen: Chosen, scheme: ShuangpinScheme, password: Boolean = false): Layout = shown(im, chosen, scheme, password).layout
 
-    fun spellsWords(predictive: Boolean, suggests: Boolean, password: Boolean, address: Boolean): Boolean =
-        KeyPolicyDoor.ask(SPELLS_WORDS) { flag(predictive).flag(suggests).flag(password).flag(address) }?.flag() == true
+    /** [capabilities]: the field's, as the host is told. */
+    fun spellsWords(predictive: Boolean, suggests: Boolean, capabilities: Long): Boolean =
+        KeyPolicyDoor.ask(SPELLS_WORDS) { flag(predictive).flag(suggests).number(capabilities) }?.flag() == true
 
     // policy_door.rs's
     private const val CHOICES = 0

@@ -3,6 +3,8 @@
 export interface CandidatePage {
   words: string[];
   readings: string[][];
+  /** The small text after each word, as KeyReply's; none where no word has one. */
+  hints: string[];
 }
 
 /** What one key or pick does: delete deleteBefore code points before the cursor, insert commit, then show preedit
@@ -14,6 +16,10 @@ export interface KeyReply {
   preedit: string;
   /** Where the cursor is in preedit. */
   preeditCursor: number;
+  /** The syllables of preedit a tap lists, each one's first and last place (UTF-16) after the other. */
+  codeSyllables: number[];
+  /** Which of them is listed, -1 for none. */
+  syllableListed: number;
   candidates: string[];
   predicting: boolean;
   /** How many candidates there are, the first 16 at most in candidates; -1 not counted, more than these. */
@@ -45,6 +51,8 @@ export interface KeyReply {
   /** The candidate bar's 形: shown, and lit (an aux code being typed). */
   auxCodeOffered: boolean;
   auxCodeOn: boolean;
+  /** preedit is written over the keys, not typed. */
+  inking: boolean;
 }
 
 /** The keyboard shown for im (Pinyin14, EnglishNine, Text…); pinyin, shuangpin and english as the settings store them. */
@@ -566,6 +574,33 @@ export class Editing {
   leave(): void;
   /** False while the field has not told a write made here: its text read is then from before it. */
   settled(): boolean;
+  /** A field started, on: checked (not a password's); same: what is kept stays. */
+  checkField(on: boolean, same: boolean): void;
+  /** Nothing kept of what the field did not take. */
+  forgetUnwritten(): void;
+  /** The text before the cursor is to be read before the next text is written, for checkRead. */
+  checkAsks(): boolean;
+  checkRead(before: string | null): void;
+  /** IME Kit threw at a write, which the field may have made all the same: it waits as one not told does. */
+  threw(): void;
+  /** Return, a command or the app may have changed the field: what waits is not judged. */
+  changedPast(): void;
+  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: 'yes', 'no', or
+   *  'aside' where it cannot be read, till asideNow says; gone: told to have ended. */
+  turnedAway(text: string, before: string | null, cursor: number | null, gone: boolean): string;
+  /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
+  waitLeft(): number;
+  judge(before: string | null, cursor: number | null): void;
+  /** The field may have made late what is kept: landed is to be told the text before the cursor, before moved. */
+  mayLand(begin: number, end: number): boolean;
+  landed(at: number, before: string | null): void;
+  /** What the field did not take, as the code row shows it. */
+  kept(): string | null;
+  /** It was asked for while another write was waited for: writeKept now. */
+  keptDue(): boolean;
+  writeKept(before: string | null): FieldEdit[];
+  /** text was written by edits not made here, in the place of [over] units before the cursor. */
+  wrotePast(text: string, over: number): void;
   /** The field's enter key type; null for none: a new line. */
   enter(action: number | null): FieldEdit[];
   /** The field tells its selection: true where the user or the app moved it, not an edit made here. */
@@ -694,6 +729,8 @@ export class Engine {
   pick(index: number, text: string, learning: boolean): KeyReply;
   /** A tap on the code row, before its code point at. */
   moveCursor(at: number): KeyReply;
+  /** A tap within the code: as moveCursor, the syllable there listed alone. */
+  tapCode(at: number): KeyReply;
   /** 联想's words put away, what the engine knows of the text kept. */
   dropPredictions(): KeyReply;
   /** Whether to say now, this once, that the input method in use orders by the user's picks since the upgrade. */
@@ -717,7 +754,7 @@ export class Engine {
   setNine(nine: boolean): KeyReply;
   /** count candidates of the whole list from the from-th, fewer at its end: the expanded candidates. */
   candidates(from: number, count: number): string[];
-  /** candidates with their readings, as KeyReply's. */
+  /** candidates with their readings and hints, as KeyReply's. */
   candidatesRead(from: number, count: number): CandidatePage;
   /** 快速输入's open list's folders to view it by ('' 未分类): none where its entries are all in one, or a key is typed. */
   quickListFolders(): string[];
@@ -795,6 +832,8 @@ export class Engine {
   setNineLetters(text: string): void;
   /** The letters' groups of pinyin's layout where they are its own, null for none. Not mid-word. */
   setOwnKeys(groups: string[] | null): void;
+  /** 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word. */
+  setSentenceCaps(on: boolean): void;
   /** True once the learning directory this engine opened without (not writable yet: el2 before the first unlock)
    *  can be written: close it and open another, which reads the learning there. */
   userDirReady(): boolean;
@@ -802,8 +841,16 @@ export class Engine {
   takeLogs(): string[];
   /** 快速输入 opened with the files as they are now; those it was last given where they do not read. */
   quickPhrase(phrases: QuickPhrases, learning: boolean): KeyReply;
+  /** The menu of 快速输入's entry at index of its whole list; null for ＋添加. */
+  phraseMenu(index: number): PhraseMenu | null;
+  /** One deleted or put back from its open list: the list as it is now. */
+  phrasesChanged(phrases: QuickPhrases): KeyReply;
   /** Whether learning was set aside unread since the last ask (Android's RecordStore.KeptAside). */
   takeKeptAside(): boolean;
+  /** Whether the disk refused something learned or a list since the last ask. */
+  takeUnkept(): boolean;
+  /** The changes the disk did not take so far: more after one than before it, and that one was not saved. */
+  refused(): number;
   /** Unicode input opened: characters by code or name. */
   unicode(learning: boolean): KeyReply;
   /** After a pick in 快速输入: when its phrase was last used, written. */
@@ -1068,27 +1115,30 @@ export class SceneTheme {
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
   written(scenes: string[]): SceneWritten | null;
-  /** The theme's key sounds by class (fx_door.rs), each with whether its file may be loaded. */
-  sounds(): ThemeSound[];
+  /** The theme's key sounds by class, then each file of single keys once (fx_door.rs), each with whether its file may be loaded:
+   *  read and checked off this thread. */
+  sounds(): Promise<ThemeSound[]>;
 }
 
-/** One of a theme's `<sound key=…>`: letter, function, space, enter or backspace. */
+/** One of a theme's sounds: letter, function, space, enter or backspace, or keys, a file of single keys. */
 export interface ThemeSound {
   key: string;
   path: string;
   ok: boolean;
 }
 
-/** What a press plays: the theme's sound of class key, else the keyboard's click; volume 0–1, below 0 the stream's own. */
+/** What a press plays: the key's own sound, else the theme's of class key, else the keyboard's click; volume 0–1, below 0 the stream's own. */
 export interface SoundChoice {
+  own: boolean;
   theme: boolean;
   key: string;
   volume: number;
 }
 
-/** A press of a key of layout sound= layoutSound and kind: given the theme's classes (none unless 按键音音色 follows the
- *  theme), loaded those loaded, percent 按键声音量 (0 the default). */
-export function keySound(layoutSound: string, kind: string, given: string[], loaded: string[], percent: number): SoundChoice;
+/** What a press of a key of layout sound= layoutSound and kind plays: own whether its own sound is loaded (none where
+ *  it has none), given the theme's classes (none unless 按键音音色 follows the theme), loaded those loaded, percent
+ *  按键声音量 (0 the default). */
+export function keySound(own: boolean | undefined, layoutSound: string, kind: string, given: string[], loaded: string[], percent: number): SoundChoice;
 
 /** Each particle's flight from the press, x then y in px, as Android draws it for the same seed. */
 export function particleEnds(count: number, spread: number, seed: number): number[];
@@ -1228,7 +1278,10 @@ export interface SizeSettings {
   side: number[];
   bottomFollow: boolean;
   bottom: number[];
+  /** 贴底, or 自己调: bottom is counted from the screen's edge. */
   bottomFlush: boolean;
+  /** A way up 自己调's slider was not moved for: what it keeps over the system's row, upright and turned; -1 none. */
+  bottomOver?: number[];
   text?: BarText;
   /** 编码行 嵌在键盘里: its dp over the bar; none where it floats. */
   codeDp?: number;
@@ -1538,6 +1591,7 @@ export enum BackupKind {
   VoiceWriting = 'VoiceWriting',
   AuxCode = 'AuxCode',
   QuickPhrase = 'QuickPhrase',
+  QuickPhraseState = 'QuickPhraseState',
   Dictionary = 'Dictionary',
   FcitxConfig = 'FcitxConfig',
   Theme = 'Theme',
@@ -1972,6 +2026,12 @@ export interface QuickPhrase {
   folder: string;
 }
 
+/** acts: its lines, 'commit', 'copy', 'edit' and 'delete'. */
+export interface PhraseMenu {
+  phrase: QuickPhrase;
+  acts: string[];
+}
+
 /** entries the last used first; off: the built-in tables turned off. */
 export interface QuickPhraseList {
   entries: QuickPhrase[];
@@ -2190,7 +2250,6 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
-  aesCbc: (key: Uint8Array, iv: Uint8Array, sealed: Uint8Array) => Uint8Array | null;
 }
 
 export interface ThemeVersions {
@@ -2294,14 +2353,7 @@ export interface BarButton {
   icon: string;
 }
 
-// a line of 工具栏: a button by its key, or a section's heading ('|left', '|toolbar', '|right'), the buttons under it
-// that section's
-export interface BarPageRow {
-  key: string;
-  shown: boolean;
-}
-
-// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself;
+// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; panel: all of it; moreOnly: the menu key is ⋯ itself;
 // menu: the menu key has the first slot, left after it; pinned: at the right
 export interface BarSlots {
   cell: number;
@@ -2309,21 +2361,62 @@ export interface BarSlots {
   pinned: BarButton[];
   left: BarButton[];
   overflow: BarButton[];
+  panel: BarButton[];
   moreOnly: boolean;
+  // room at rest for the address suggestions
+  addresses: boolean;
   menu: boolean;
 }
 
-// a long press where the setting has it: place 'toolbar', 'left' or 'right'; menu: the menu of choices ('pin_left',
-// 'pin_right', 'unpin', 'remove', 'settings'), else the button's own
-export interface BarPress {
+// 工具栏按钮: the bar shut (left, pinned) and open (toolbar, ⋯ its last), what has no slot on it (overflow), all of ⋯'s
+// panel and the hidden
+export interface BarPage {
+  cell: number;
+  left: BarButton[];
+  toolbar: BarButton[];
+  pinned: BarButton[];
+  overflow: BarButton[];
+  panel: BarButton[];
+  hidden: BarButton[];
+}
+
+// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'; twoFree: no room for want of two free slots, of which one may
+// be in view
+export interface BarPlace {
   place: string;
-  menu: boolean;
-  choices: string[];
+  fits: boolean;
+  twoFree: boolean;
+}
+
+// where a button goes, the same on the bar, in ⋯'s panel and on the settings page. here: where it is, none for a toolbar
+// button with no slot; toLeft, toRight: whether it can step past the one beside it
+export interface BarMenu {
+  here?: string;
+  places: BarPlace[];
+  toLeft: boolean;
+  toRight: boolean;
+}
+
+// the setting with a button moved, and the keys of those that lost their slot on the bar to it
+export interface BarMoved {
+  stored: string;
+  displaced: string[];
+}
+
+export interface BarHeld {
+  place: string;
+  at: number;
 }
 
 // whether the toolbar is open, as the user left it
 export class BarFold {
   open(moreOnly: boolean): boolean;
+  /** 按钮均匀排开 now: told before open. */
+  evenly(even: boolean): void;
+  /** Other address suggestions than before, or none. */
+  addresses(offered: boolean): void;
+  /** Whether they cover the bar, after open: evenly spaced, it has no middle for them. */
+  addressesShown(): boolean;
   /** now: uptime ms, which a clip's hint is timed by */
   menuTapped(now?: number): void;
   /** A swipe across the empty bar or the open toolbar: the menu key's tap there; whether it changed anything. */
@@ -2374,20 +2467,36 @@ export interface SumTaken {
   replacing: string;
 }
 
-/** The buttons of stored this keyboard works with, in order, under the three headings. */
-export const toolbarRows: (stored: string, works: string[]) => BarPageRow[];
-/** stored with this keyboard's buttons as rows has them, the others where they were. */
-export const toolbarArranged: (stored: string, works: string[], rows: BarPageRow[]) => string;
 /** menuHidden: the menu key taken off and no screen reader on (barMenuShown). */
 export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number,
   menuHidden?: boolean) => BarSlots;
 /** The menu key on the bar: as set, and always for the screen reader. */
 export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
-export const barPress: (stored: string, key: string) => BarPress;
-/** The setting after choice on key; null where a pin leaves less than two slots between the bar's sides. */
-export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
-  menu: boolean) => string | null;
-export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
+/** Whether a long press on the bar's button is the menu of where it goes, or, pinned, the button's own. */
+export const barPressMenu: (stored: string, key: string) => boolean;
+export const barPage: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => BarPage;
+/** null for what is no button of the bar's. reserved: the slots a pet takes. */
+export const barMenu: (stored: string, works: string[], key: string, row: number, preferred: number, menu: boolean,
+  reserved: number) => BarMenu | null;
+/** key put in place, before the at-th there, with none where the menu puts it; null where the bar has no room. */
+export const barMoved: (stored: string, works: string[], key: string, place: string, at: number | undefined | null, row: number,
+  preferred: number, menu: boolean, reserved: number) => BarMoved | null;
+/** key one to the left or the right on the settings page's bar; null at the end. */
+export const barStepped: (stored: string, works: string[], key: string, right: boolean, row: number, preferred: number,
+  menu: boolean) => BarMoved | null;
+/** Where a button held over the settings page's bar would go, x (0 to 1) of the way along it; open: the lower one; even: the
+ *  upper one's buttons evenly spaced. */
+export const barHeld: (stored: string, works: string[], key: string, open: boolean, even: boolean, x: number, row: number,
+  preferred: number, menu: boolean) => BarHeld | null;
+/** 按钮均匀排开's button: its slot begins at, and a touch from from until to is its. */
+export interface BarSpot {
+  at: number;
+  from: number;
+  to: number;
+}
+/** The closed bar's left and right buttons over all of it, row wide, each cell; petStart and petEnd: how far in from the
+ *  ends a pet in the bar reaches. */
+export const barSpread: (row: number, cell: number, left: number, right: number, petStart: number, petEnd: number) => BarSpot[];
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
@@ -2459,6 +2568,23 @@ export interface BarToggle {
 /** 键盘高度's levels, 紧凑 to 很高, each its portrait % and landscape level. */
 export function heightLevels(): number[][];
 
+/** 自己调's sliders, each upright then turned, vp: where they start; and what is stored for one not moved, its number and
+ *  what it keeps over the system's row (-1: none). */
+export interface BottomEdge {
+  from: number[];
+  kept: number[];
+  over: number[];
+}
+
+/** rows: the system's row upright and turned, vp. */
+export function bottomEdge(sizes: SizeSettings, look: SceneBarLook | undefined, rows: number[]): BottomEdge;
+
+/** 底部边距's 无, 少, 多, each upright then turned. */
+export function bottomSteps(): number[][];
+
+/** What 底部边距 not following the theme is: -1 贴底, -2 自己调, else which of bottomSteps. */
+export function bottomLevel(portrait: number, landscape: number, flush: boolean): number;
+
 /** The one of levels nearest held (a tie goes to the earlier), as the keyboard reads stored sizes; -1 where they are not all
  *  as long as held (two to four numbers: 振动强度's four). */
 export function nearestLevel(held: number[], levels: number[][]): number;
@@ -2504,6 +2630,8 @@ export interface BaseDictionary {
   name: string;
   on: boolean;
   words: number;
+  /** 'unreadable': its file is damaged; 'unconverted': an older build's text, not gzipped yet; else ''. */
+  missing: string;
 }
 
 /** made false: nothing needed compiling. */
@@ -3106,6 +3234,23 @@ export const splitPlace: (dock: string, side: string, window: string, lettersLas
 /** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style. */
 export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number) => boolean;
 
+/** The number keyboard kept across fields and its lock (board's StickyNumbers). */
+export class NumbersKept {
+  constructor();
+  /**
+   * At each field's start, in app: plain text, or a field with a number pad of its own; same: all it tells of itself is
+   * the last one's. Whether the number keyboard shows, though the field has no pad.
+   */
+  started(app: string | null | undefined, plain: boolean, pad: boolean, same: boolean): boolean;
+  /** The user's switch shown. */
+  switched(numbers: boolean): void;
+  hidden(): void;
+  /** Shown again in the field it was hidden in, numbers on it. */
+  shownAgain(numbers: boolean): void;
+  toggleLock(): void;
+  locked(): boolean;
+}
+
 /** A fold, an unfold or a turn: the code kept through an app's stop and start of its same field (board's resized::Kept). */
 export class ResizeKept {
   constructor();
@@ -3255,8 +3400,15 @@ export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, ask
 /** Every voiceSpeed called so far ends soon. */
 export function voiceSpeedStop(): void;
 
-/** What a talk whose field went ends with, kept for the next field. */
-export function voiceFieldLeft(): string;
+/** What a talk whose field went ends with, kept for the next field; partly: some of it is in. */
+export function voiceFieldLeft(partly: boolean): string;
+
+/** A text turnedAway put aside, as a field starts: 'yes', 'no', or 'aside' still; same: the one it was thrown at, now: its
+ *  text before the cursor. */
+export function asideNow(text: string, now: string | null, same: boolean): string;
+
+/** What of a talk's text is not in a field left with the preview shown, which stays there as text. */
+export function voiceRestOf(text: string, shown: string): string;
 
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
@@ -3303,6 +3455,8 @@ export class VoicePreviewWatch {
   putBack(now: number): number[];
   /** Before moved: [begin, end] to select again (ArkUI moved the cursor back after a put), [0] no news, empty for moved. */
   bounced(begin: number, end: number, now: number): number[];
+  /** In place of moved where the selection told is only the echo of what the keyboard wrote. */
+  echo(begin: number, end: number): void;
   /** away, gone, or empty for nothing. */
   moved(begin: number, end: number, empty: boolean): string;
   /** [the talk's field, its preview still in it]; started: the field started again, not its attributes changed. */

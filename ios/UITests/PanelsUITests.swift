@@ -214,7 +214,29 @@ extension TypingUITests {
         }
     }
 
-    /// A copy of 20 MB is told from its size, and the keyboard's process lives; its log says the memory.
+    /// A copy of 297,000 characters (891 KB, under ClipTake.pasteBytes) is not kept, being over 100,000, but typed whole;
+    /// the keyboard's process lives, its memory under the gate at the step after.
+    // @Uat("TB-54")
+    func testClipboardLong() {
+        launch(level: "HIGH", ["-testPanels", "YES", "-fillClips", "0"])
+        type("ni")
+        app.buttons["key-space"].tap()
+        let typed = fieldText()
+        let first = opened("preedit")
+        step("62-copy-long")
+        panel("clipboard")
+        XCTAssertTrue(app.staticTexts["刚复制的内容太长，没记下"].waitForExistence(timeout: 20), app.debugDescription)
+        app.buttons["clip-paste"].tap()
+        let whole = XCTNSPredicateExpectation(predicate: NSPredicate { [self] _, _ in fieldText().utf16.count == typed.utf16.count + 297_000 },
+                                              object: nil)
+        XCTAssertEqual(XCTWaiter.wait(for: [whole], timeout: 120), .completed, "\(fieldText().utf16.count) characters")
+        XCTAssertTrue(fieldText().hasSuffix("长文的尾"), String(fieldText().suffix(8)))
+        step("level-long-paste-HIGH")
+        XCTAssertEqual(opened("preedit").first, first.first, "the keyboard's process ended")
+    }
+
+    /// A copy of 20 MB, over ClipTake.pasteBytes, is told from its size, and the keyboard's process lives; its log says the
+    /// memory.
     func testClipboardHuge() {
         launch(level: "LOW", ["-testPanels", "YES", "-fillClips", "0"])
         type("ni")

@@ -431,11 +431,13 @@ fn switched(s: &mut FloatingSwitch, laid: &mut Option<switch::Grab>, op: jint, a
     answer | i64::from(s.docking()) << 4 | i64::from(idle) << 5
 }
 
-/// Which sound a key makes and how loud, the sets a bit for each of [SoundKey::ALL]: the theme's (bit 40) or the system's,
+/// Which sound a key makes and how loud, [own] 0 where the theme gives the key none of its own, 1 one not loaded, 2 one
+/// loaded, the sets a bit for each of [SoundKey::ALL]: the key's own (bit 41), the theme's (bit 40) or the system's,
 /// which (from bit 32 on), then the volume's bits.
 extern "system" fn sound(
     _: *mut JNIEnv,
     _: jclass,
+    own: jint,
     key: jint,
     given: jint,
     loaded: jint,
@@ -448,7 +450,9 @@ extern "system" fn sound(
         [of_bits(given, g), of_bits(loaded, l)]
     };
     let one = |k: jint| SoundKey::ALL.get(k as usize).copied().unwrap_or(SoundKey::Letter);
-    let (theme, key, volume) = match key_sound::choose(one(key), given, loaded, percent, one(system)) {
+    let own = (own != 0).then_some(own == 2);
+    let (theme, key, volume) = match key_sound::choose(own, one(key), given, loaded, percent, one(system)) {
+        Choice::Own { volume } => (2, one(key), volume),
         Choice::Theme { key, volume } => (1, key, volume),
         Choice::System { key, volume } => (0, key, volume),
     };
@@ -501,7 +505,7 @@ unsafe extern "system" fn drawn(
 /// As [crate::touch_door::register].
 pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
     let sounds = [
-        method(b"sound\0", b"(IIIII)J\0", sound as *mut c_void),
+        method(b"sound\0", b"(IIIIII)J\0", sound as *mut c_void),
         method(b"system\0", b"(I)F\0", system_volume as *mut c_void),
     ];
     let hit = [method(b"drawn\0", b"([IIFF)Z\0", drawn as *mut c_void)];

@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.scene
 
 import org.fcitx.fcitx5.android.scene.Fixtures.ok
 import org.fcitx.fcitx5.android.scene.layout.LayoutReader
+import org.fcitx.fcitx5.android.scene.theme.ThemeReader
 import org.fcitx.fcitx5.android.scene.xml.Xml
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -140,5 +141,19 @@ class XmlTest {
         assertEquals("<b z=\">\"/>", text.substring(b.from, b.to))
         assertEquals(text.indexOf("/> </a>"), b.close)
         assertEquals(null, Xml.parse(text).ok().offsets)
+    }
+
+    @Test
+    fun anElementOfMoreAttributesThanAnyHasIsRefused() {
+        fun of(n: Int) = Xml.parse("<a" + (0 until n).joinToString("") { " xmlns:a$it=\"u\"" } + "/>")
+        assertIs<Parsed.Ok<*>>(of(Xml.MAX_ATTRIBUTES))
+        assertTrue("over ${Xml.MAX_ATTRIBUTES} attributes" in assertIs<Parsed.Failed>(of(50_000)).problems[0].message)
+    }
+
+    @Test
+    fun aThemeOfMoreSelectorsThanAnyHasIsRefused() {
+        fun of(n: Int) = ThemeReader.theme(Fixtures.withStyle("""<style select="${(0 until n).joinToString(",") { "q/k$it" }}" weight="400"/>"""))
+        assertIs<Parsed.Ok<*>>(of(ThemeReader.MAX_SELECTORS - 1000))
+        assertEquals("over ${ThemeReader.MAX_SELECTORS} selectors", assertIs<Parsed.Failed>(of(ThemeReader.MAX_SELECTORS + 1)).problems[0].message)
     }
 }

@@ -167,7 +167,7 @@ impl Bar {
         let habit = |digits: &[u16]| -> HashMap<Text, i32> {
             taken.get(lossy(digits).as_str()).map(|(s, n)| (u16s(s), *n)).into_iter().collect()
         };
-        self.keys.offer(&self.input, 0, &graph, &self.pressed, &*self.segmenter, &habit, words.data);
+        self.keys.offer(&self.input, 0, &graph, &self.pressed, &*self.segmenter, &habit, words.data, &[]);
         strings(&self.keys.offered)
     }
 
@@ -272,7 +272,7 @@ fn on_the_fourteen_keys_a_syllable_is_taken_for_its_keys_and_given_back() {
     let (id, cursor) = (bar.keys.id, bar.input.len());
     let at = bar.keys.take(&mut bar.input, 0, id, cursor, &mut bar.pressed, &*bar.segmenter);
     assert_eq!((lossy(&bar.input).as_str(), at), ("nin'", Some(4)));
-    assert_eq!(bar.keys.give_back(&mut bar.input, &mut bar.pressed), Some(0));
+    assert_eq!(bar.keys.give_back(&mut bar.input, &mut bar.pressed), Some((0, 4, 3)));
     assert_eq!(bar.input, typed);
 }
 

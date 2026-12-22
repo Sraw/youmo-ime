@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.engine.rs
 
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.learn.Code
 import org.fcitx.fcitx5.android.engine.learn.Tier
 import org.fcitx.fcitx5.android.engine.learn.control.BlockScope
@@ -185,10 +186,29 @@ class RustNoticeTest {
             val (width, large, rows) = Triple(random.nextInt(500, 3200), one(), listOf(4.0, 5.0, 4.3).random(random))
             t += listOf(
                 rust.heightPx(screen, landscape, density, large), rust.percentHeightPx(screen, width, landscape), rust.sidePaddingDp(landscape),
-                rust.bottomPaddingDp(landscape), rust.flush, rust.compact, RustKeyboardSizes.keysHeight(width, screen, 130, 20, 9, rows, density),
+                rust.bottomPaddingDp(landscape), rust.flush(false), rust.compact, RustKeyboardSizes.keysHeight(width, screen, 130, 20, 9, rows, density),
                 RustKeyboardSizes.room(screen, 60, 48, large),
             )
         }
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun theKeyboardsDistanceFromTheScreensEdge() {
+        val follow = KeyboardSizes.Setting(true, 30, 49)
+        fun sizes(portrait: Int, landscape: Int, flush: Boolean) =
+            RustKeyboardSizes(KeyboardSizes(follow, follow, KeyboardSizes.Setting(false, portrait, landscape), flush, ThemeSizes()))
+        assertEquals(120 to 20, sizes(56, 10, true).bottomPx(false, 120, 2.5f))
+        assertEquals(25 to 0, sizes(56, 10, true).bottomPx(true, 120, 2.5f))
+        assertEquals(120 to 50, sizes(20, 12, false).bottomPx(false, 120, 2.5f))
+        assertEquals(68, sizes(20, 12, false).fromEdgeDp(false, 48.0))
+        val turnedLeft = RustKeyboardSizes(KeyboardSizes(follow, follow, KeyboardSizes.Setting(false, 70, 60), true, ThemeSizes(), bottomOver = -1 to 12))
+        assertEquals(60 to 30, turnedLeft.bottomPx(true, 60, 2.5f))
+        assertEquals(listOf(-1, 12), listOf(false, true).map(turnedLeft::keptOverDp))
+        assertEquals(listOf(true, false), listOf(false, true).map(turnedLeft::flush))
+        assertEquals(2, RustKeyboardSizes.bottomChoice(false, 0, 0, true, -1 to 0))
+        fun choice(portrait: Int, flush: Boolean, follow: Boolean = false) = RustKeyboardSizes.bottomChoice(follow, portrait, portrait / 2, flush)
+        assertEquals(listOf(0, 1, 2, 3, 4, 5), listOf(choice(9, true, follow = true), choice(0, true), choice(9, true), choice(0, false), choice(8, false), choice(20, false)))
     }
 
     private companion object {

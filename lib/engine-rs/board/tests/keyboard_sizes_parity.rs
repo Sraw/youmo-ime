@@ -94,6 +94,7 @@ fn sizes_as_kotlin() {
             side_padding: setting(f[1]),
             bottom_padding: setting(f[2]),
             bottom_flush: f[3] == "1",
+            bottom_over: [None; 2],
             theme: ThemeSizes { height: twin(f[4]), side_padding: twin(f[5]), bottom_padding: twin(f[6]) },
         };
         let (screen, width, density) = (int(f[7]), int(f[8]), f[9].parse().unwrap());
@@ -106,7 +107,7 @@ fn sizes_as_kotlin() {
                 bits(s.bottom_padding_dp(turned))
             ]);
         }
-        out.extend(said![s.flush(), s.compact()]);
+        out.extend(said![s.flush(false), s.compact()]);
         out
     });
 }

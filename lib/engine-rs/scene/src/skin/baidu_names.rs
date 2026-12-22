@@ -2,7 +2,7 @@
 //! (`KEY_<action>[_S<state>][_<variant>]`): a letter, a punctuation mark, or a function code `F<n>`.
 
 use super::look::SkinAction;
-use crate::kt::round_int;
+use crate::kt::{len16, round_int};
 
 /// The kinds of key styled on their own, in the order read, each with its theme selector.
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -73,9 +73,12 @@ fn find<T: Copy>(table: &[(&str, T)], k: &str) -> Option<T> {
     table.iter().find(|(n, _)| *n == k).map(|(_, v)| *v)
 }
 
-/// Regex("KEY_(.+?)(?:_S(\\d{1,6}))?(?:_([A-Za-z0-9]{1,16}))?") matched whole: the action as short as the rest lets it.
+// real names are under twenty; the splits tried below cost the square of it
+const MAX_KEY: usize = 128;
+
+/// Regex("KEY_(.+?)(?:_S(\\d{1,6}))?(?:_([A-Za-z0-9]{1,16}))?") matched whole: the action as short as the rest lets it; none for one past [MAX_KEY].
 pub fn key(name: &str) -> Option<Key> {
-    let rest = name.strip_prefix("KEY_").filter(|r| !r.is_empty())?;
+    let rest = name.strip_prefix("KEY_").filter(|r| !r.is_empty() && len16(name) <= MAX_KEY)?;
     // the lazy group takes the fewest characters (at least one) after which the optional tail matches the rest
     for (i, _) in rest.char_indices().skip(1).chain(std::iter::once((rest.len(), ' '))) {
         // `.` takes no line terminator

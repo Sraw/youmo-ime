@@ -4,7 +4,9 @@
 //! Other input methods' word lists as the user dictionary imports them: text lines, and Sogou .scel read to such
 //! lines (`ImportFiles`).
 
+use super::dictionary_format::Reason;
 use super::source_text::{java_double, trim};
+use super::word_lists::is_number;
 use crate::phrase::regex_space;
 use crate::text::{Text, java_encoded};
 use std::io;
@@ -13,18 +15,8 @@ use std::io;
 /// word).
 pub fn frequency(line: &str) -> Option<f64> {
     let fields: Vec<&str> = trim(line).split(regex_space).filter(|f| !f.is_empty()).collect();
-    let last = fields.iter().skip(1).rev().find(|f| is_number(f))?;
+    let last = fields.iter().skip(1).rev().find(|f| is_number(f, true))?;
     java_double(last)
-}
-
-// as WordLists.line reads numbers (`-?\d+(\.\d+)?`): 3D and NaN are words
-fn is_number(s: &str) -> bool {
-    let digits = |s: &str| !s.is_empty() && s.bytes().all(|b| b.is_ascii_digit());
-    let s = s.strip_prefix('-').unwrap_or(s);
-    match s.split_once('.') {
-        Some((a, b)) => digits(a) && digits(b),
-        None => digits(s),
-    }
 }
 
 /// `ImportFiles.Word`.
@@ -64,6 +56,12 @@ pub mod scel {
     /// `MAX_WORDS`: Sogou's biggest have some hundred thousand; past this it is no cell dictionary.
     pub const MAX_WORDS: i32 = 1_000_000;
 
+    /// UTF-8 of all its words' lines: a full dictionary of [MAX_WORDS] makes some 30 MB.
+    pub const MAX_LINES_BYTES: usize = 128 << 20;
+
+    /// Of a word's reading, copied to each of an entry's words: twice what the compiled base takes of a word.
+    const MAX_READING: usize = 64;
+
     const MAX_SYLLABLES: i64 = 4096;
 
     /// `isScel`.
@@ -72,7 +70,7 @@ pub mod scel {
     }
 
     /// `read`: the words of a whole .scel file, in its order, to [each]; an error if it is no cell dictionary, cut
-    /// short, over [MAX_WORDS] words or 4096 syllables, or as [each] fails.
+    /// short, over 4096 syllables, or as [each] fails; `FileTooLarge` past [MAX_WORDS] or [MAX_LINES_BYTES].
     pub fn read(bytes: &[u8], each: &mut dyn FnMut(Word) -> io::Result<()>) -> io::Result<()> {
         if !is_scel(bytes) {
             return Err(io::Error::other("not a .scel file"));
@@ -83,6 +81,11 @@ pub mod scel {
             Err(Fail::Io(e)) => Err(e),
             Err(Fail::Underflow) => Err(io::Error::other("a .scel file cut short")),
         }
+    }
+
+    /// What a file [read] failed on is refused as.
+    pub fn refusal(e: &io::Error) -> Reason {
+        if e.kind() == io::ErrorKind::FileTooLarge { Reason::TooLarge } else { Reason::Unreadable }
     }
 
     /// `writeTextDictionary`: [bytes] as `scel2org5 -o` writes it: `词\tpin'yin\t0` per word, into [out].
@@ -163,11 +166,13 @@ pub mod scel {
         let entries = buffer.u32()?;
         buffer.seek(PINYIN_OFFSET)?;
         let syllables = syllables(buffer)?;
-        let mut taken = 0;
+        let (mut taken, mut made) = (0, 0);
         let mut each = |word: Word| -> Result<(), Fail> {
             taken += 1;
-            if taken > MAX_WORDS {
-                return Err(Fail::Io(io::Error::other(format!("more than {MAX_WORDS} words: no cell dictionary"))));
+            made += 3 * (word.text.len() + word.pinyin.len()) + LINE_REST;
+            if taken > MAX_WORDS || made > MAX_LINES_BYTES {
+                let why = format!("more than {MAX_WORDS} words or {MAX_LINES_BYTES} bytes of them: no cell dictionary");
+                return Err(Fail::Io(io::Error::new(io::ErrorKind::FileTooLarge, why)));
             }
             sink(word).map_err(Fail::Io)
         };
@@ -233,7 +238,7 @@ pub mod scel {
     fn pinyin(indices: &[i32], syllables: &[Text]) -> Option<Text> {
         // no syllable is longer (zhuang): a made file's long ones would join into gigabytes, and read as none anyway
         let read = |i: i32| i >= 0 && syllables.get(i as usize).is_some_and(|s| s.len() <= LONGEST_SYLLABLE);
-        if indices.is_empty() || !indices.iter().all(|&i| read(i)) {
+        if indices.is_empty() || indices.len() > MAX_READING || !indices.iter().all(|&i| read(i)) {
             return None;
         }
         let mut out = Vec::new();
@@ -247,6 +252,9 @@ pub mod scel {
     }
 
     const LONGEST_SYLLABLE: usize = 6;
+
+    // a line's spaces, count and end
+    const LINE_REST: usize = 8;
 
     // Sogou's syllables by index, for a file whose table is empty: scel2org5's guess
     const DEFAULT_SYLLABLES: &str = concat!(
@@ -348,6 +356,33 @@ pub mod scel {
 
         fn lines(all: &[&str]) -> Result<Vec<String>, String> {
             Ok(all.iter().map(|l| l.to_string()).collect())
+        }
+
+        // each of an entry's words has the whole reading: 460 KB would make 15 GB
+        #[test]
+        fn a_reading_too_long_for_a_word_is_none() {
+            let reading = |n: usize| -> Vec<usize> { vec![0; n] };
+            let two: &[(&str, Option<usize>)] = &[("鲸", None), ("京", Some(3))];
+            let (longest, past, most) = (reading(MAX_READING), reading(MAX_READING + 1), reading(32_767));
+            let bytes = made(0x44, &["zhuang"], &[(&most, two), (&past, two), (&longest, two)], &[(&past, "精")]);
+            let pinyin = vec!["zhuang"; MAX_READING].join("'");
+            assert_eq!(words(&bytes), lines(&[&format!("鲸 {pinyin}"), &format!("京 {pinyin} 3")]));
+        }
+
+        // @Uat("WD-14z3")
+        #[test]
+        fn words_past_the_most_text_a_dictionary_makes_are_refused_as_too_large() {
+            let reading = vec![0; MAX_READING];
+            let many = vec![("京", None); 60_000];
+            let groups = vec![(&reading[..], &many[..]); 6];
+            let mut bytes = 0;
+            let e = read(&made(0x44, &["zhuang"], &groups, &[]), &mut |w| {
+                bytes += w.line().len() + 1;
+                Ok(())
+            });
+            assert_eq!(refusal(&e.unwrap_err()), Reason::TooLarge);
+            assert!(bytes <= MAX_LINES_BYTES && bytes > MAX_LINES_BYTES / 4, "{bytes}");
+            assert_eq!(refusal(&read(&[0; 9], &mut |_| Ok(())).unwrap_err()), Reason::Unreadable);
         }
 
         #[test]

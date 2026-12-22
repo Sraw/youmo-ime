@@ -206,7 +206,12 @@ class PanelActions(
                 scope.launch {
                     // a restart first while learning is not saving
                     val notNow = engineMissing(context) ?: R.string.learning_not_now
-                    val said = fcitx.runOnReady { clearAndTell(LearningOp.ClearRecent(span), notNow) }
+                    val address = service.inAddressField
+                    val said = fcitx.runOnReady {
+                        // the sessions are made anew: what is half typed goes in first, and is cleared with the rest
+                        with(service) { commitAndReset(address) }
+                        clearAndTell(LearningOp.ClearRecent(span), notNow)
+                    }
                     service.say(said)
                     if (clearedAny(said)) Restores.dropUndo(context)
                 }
@@ -226,11 +231,5 @@ class PanelActions(
             ToolbarButton.Punctuation -> "punctuation"
             else -> null
         }
-
-        /** One with no slot on the bar is there already */
-        val OWN = setOf(
-            ToolbarButton.TradSimp, ToolbarButton.FullWidth, ToolbarButton.Punctuation, ToolbarButton.Floating, ToolbarButton.OneHanded, ToolbarButton.Habits, ToolbarButton.ClearRecent,
-            ToolbarButton.Theme, ToolbarButton.InputMethodSettings, ToolbarButton.Keyboard,
-        )
     }
 }

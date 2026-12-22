@@ -13,6 +13,7 @@ import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustImKeyboards
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
+import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.junit.Assume.assumeNotNull
 import org.junit.Test
@@ -48,7 +49,7 @@ class KeyPathCallsTest {
             told("$round Keyboard.letterKey", nsPerCall(1_000_000) { Keyboard.letterKey('k', false) })
             told("$round NineKeyLetters.letters", nsPerCall(1_000_000) { nine.letters('5').length })
             told("$round KeyBoxes.touch", nsPerCall(1_000_000) { if (boxes.touch('k', 10.4f, 0.6f) == null) 0 else 1 })
-            told("$round RustBarRules.toolbarConfig", nsPerCall(20_000) { RustBarRules.toolbarConfig(bar).items.size })
+            told("$round RustBarRules.toolbarShows", nsPerCall(20_000) { if (RustBarRules.toolbarShows(bar, ToolbarButton.Undo)) 1 else 0 })
             told("$round ImKeyboards.choices", nsPerCall(100_000) { ImKeyboards.choices(InputMethodCatalog.PINYIN, ShuangpinScheme.ZIRANMA).size })
             told("$round RustImKeyboards.choices", nsPerCall(20_000) { RustImKeyboards.choices(InputMethodCatalog.PINYIN, ShuangpinScheme.ZIRANMA).size })
             told("$round RustImKeyboards.ownKeyboard (door floor)", nsPerCall(20_000) { if (RustImKeyboards.ownKeyboard(ShuangpinScheme.ZIRANMA)) 1 else 0 })

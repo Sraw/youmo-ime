@@ -14,7 +14,7 @@ import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 /** [mark]: its short name, drawn on a key where its slot is shown as text. */
 class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableRes val icon: Int, @StringRes val mark: Int) {
     companion object {
-        /** A group's heading in the commands' pickers. */
+        /** A group's tab in the commands' picker: short, six in a phone's width. */
         @StringRes
         fun groupName(group: KeyCommand.Group): Int = when (group) {
             KeyCommand.Group.Edit -> R.string.shortcut_group_edit
@@ -42,6 +42,7 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.SelectToEnd -> KeyShortcutLooks(R.string.shortcut_select_to_end, R.drawable.ic_select_to_end, R.string.shortcut_mark_select_to_end)
             KeyCommand.EditMenu -> KeyShortcutLooks(R.string.shortcut_edit_menu, R.drawable.ic_cursor_move, R.string.shortcut_mark_edit_menu)
             KeyCommand.SwipeSelect -> KeyShortcutLooks(R.string.shortcut_swipe_select, R.drawable.ic_swipe_select, R.string.shortcut_mark_swipe_select)
+            KeyCommand.Panel -> KeyShortcutLooks(R.string.shortcut_panel, R.drawable.ic_baseline_more_horiz_24, R.string.shortcut_mark_panel)
             KeyCommand.Clipboard -> KeyShortcutLooks(R.string.shortcut_clipboard, R.drawable.ic_clipboard, R.string.shortcut_mark_clipboard)
             KeyCommand.QuickInput -> KeyShortcutLooks(R.string.quick_phrases, R.drawable.ic_quick_phrase, R.string.shortcut_mark_quick_input)
             KeyCommand.Emoji -> KeyShortcutLooks(R.string.shortcut_emoji, R.drawable.ic_baseline_tag_faces_24, R.string.shortcut_mark_emoji)
@@ -66,6 +67,7 @@ class KeyShortcutLooks private constructor(@StringRes val label: Int, @DrawableR
             KeyCommand.StrokeDian -> KeyShortcutLooks(R.string.shortcut_stroke_n, R.drawable.ic_stroke_n, R.string.shortcut_mark_stroke_n)
             KeyCommand.StrokeZhe -> KeyShortcutLooks(R.string.shortcut_stroke_z, R.drawable.ic_stroke_z, R.string.shortcut_mark_stroke_z)
             KeyCommand.FilterKind -> KeyShortcutLooks(R.string.shortcut_filter_kind, R.drawable.ic_filter_kind, R.string.shortcut_mark_filter_kind)
+            KeyCommand.Singles -> KeyShortcutLooks(R.string.shortcut_singles, R.drawable.ic_singles, R.string.shortcut_mark_singles)
             KeyCommand.Tone1 -> KeyShortcutLooks(R.string.shortcut_tone_1, R.drawable.ic_tone_1, R.string.shortcut_mark_tone_1)
             KeyCommand.Tone2 -> KeyShortcutLooks(R.string.shortcut_tone_2, R.drawable.ic_tone_2, R.string.shortcut_mark_tone_2)
             KeyCommand.Tone3 -> KeyShortcutLooks(R.string.shortcut_tone_3, R.drawable.ic_tone_3, R.string.shortcut_mark_tone_3)

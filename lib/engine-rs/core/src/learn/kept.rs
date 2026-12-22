@@ -31,7 +31,7 @@ impl KeptStore {
     }
 
     /// The rows [s], just read, has lost, to be written into the record again, as a rewrite reads it anew; none for a
-    /// word the user's again or imported again.
+    /// word the user's again, imported again or remembered by a table.
     pub fn lost(&mut self, s: &LearnState) -> Vec<LearnRecord> {
         let Some(bytes) = self.file.as_ref().and_then(|f| f.read().ok()) else { return Vec::new() };
         let text = String::from_utf8_lossy(&bytes);
@@ -44,7 +44,9 @@ impl KeptStore {
             moved |= l == FIRSTS_MOVED;
             buried.extend(l.strip_prefix(BURIED).map(u16s));
         }
-        let again = |t: &Text| s.mine.contains_key(t) || !s.imports.places_of(t).is_empty();
+        // 0.7.3 may have had a table remember it since
+        let tables: HashSet<&Text> = s.table_words.keys().map(|k| &k.2).collect();
+        let again = |t: &Text| s.mine.contains_key(t) || !s.imports.places_of(t).is_empty() || tables.contains(t);
         let mut gone: Vec<&Text> = buried.iter().filter(|t| !s.buried.contains(*t) && !again(t)).collect();
         gone.sort();
         let mut rows: Vec<_> = gone.into_iter().map(|t| LearnRecord::BuriedRow { text: t.clone() }).collect();

@@ -7,7 +7,10 @@ package org.fcitx.fcitx5.android.input.status
 import android.annotation.SuppressLint
 import android.view.View
 import android.view.ViewGroup
+import androidx.core.view.ViewCompat
+import androidx.core.view.accessibility.AccessibilityNodeInfoCompat.AccessibilityActionCompat
 import androidx.recyclerview.widget.RecyclerView
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 
 abstract class StatusAreaAdapter : RecyclerView.Adapter<StatusAreaAdapter.Holder>() {
@@ -30,6 +33,12 @@ abstract class StatusAreaAdapter : RecyclerView.Adapter<StatusAreaAdapter.Holder
         holder.ui.root.setOnClickListener {
             onItemClick(it, entry)
         }
+        holder.ui.root.setOnLongClickListener {
+            onItemLongClick(it, entry)
+            true
+        }
+        val menu = holder.ui.ctx.getString(if (entry.button == null) R.string.toolbar_settings else R.string.toolbar_move)
+        ViewCompat.replaceAccessibilityAction(holder.ui.root, AccessibilityActionCompat.ACTION_LONG_CLICK, menu, null)
     }
 
     abstract val theme: Theme
@@ -37,4 +46,6 @@ abstract class StatusAreaAdapter : RecyclerView.Adapter<StatusAreaAdapter.Holder
     override fun getItemCount() = entries.size
 
     abstract fun onItemClick(view: View, entry: StatusAreaEntry)
+
+    abstract fun onItemLongClick(view: View, entry: StatusAreaEntry)
 }

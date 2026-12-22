@@ -22,7 +22,7 @@ fn name(r: &LearnRecord) -> &'static str {
         Undo { .. } => "Undo",
         Pin { .. } => "Pin",
         Demote { .. } => "Demote",
-        Forget { .. } => "Forget",
+        Forget { .. } | ForgetUnsaid { .. } => "Forget",
         PhraseForget { .. } => "PhraseForget",
         NoPredict { .. } => "NoPredict",
         TableOrderReset { .. } => "TableOrderReset",
@@ -74,7 +74,7 @@ fn replay(log: &[u8]) -> String {
     let mut i = 0;
     FORMAT.read(log, &mut |_| {}, None, &mut |kind, fields| {
         let Some(r) = reader.decode(kind, fields) else { return Ok(()) };
-        let befores = state.apply(&r);
+        let befores = state.replay(&r);
         let mut snapshot = Vec::new();
         {
             let mut sink = |b: Vec<u8>| snapshot.extend_from_slice(&b);

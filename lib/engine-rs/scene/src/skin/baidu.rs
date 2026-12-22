@@ -267,7 +267,7 @@ impl Reader<'_, '_> {
                     right: 0.max(x.wrapping_add(w).wrapping_sub(i[0]).wrapping_sub(i[2])),
                     bottom: 0.max(y.wrapping_add(h).wrapping_sub(i[1]).wrapping_sub(i[3])),
                 });
-                Some(Rc::new(ImageFill { pixels: Rc::new(atlas.pixels(x, y, w, h)), insets }))
+                f.hold(w, h).then(|| Rc::new(ImageFill { pixels: Rc::new(atlas.pixels(x, y, w, h)), insets }))
             }
             _ => None,
         };
@@ -306,10 +306,15 @@ impl Reader<'_, '_> {
         (text::color(self.sv(id, "NM_COLOR")), text::color(self.sv(id, "HL_COLOR")))
     }
 
-    // a fore style list's first, where it is a picture: at rest and pressed
+    // a fore style list's first at rest, where it is a picture
+    fn resting(&self, fore: Option<&str>) -> Option<Rc<ImageFill>> {
+        self.tile(self.sv(styles(fore).first().copied(), "NM_IMG"))
+    }
+
+    // [resting] and pressed
     fn picture(&self, fore: Option<&str>) -> Option<SkinIcon> {
         let id = styles(fore).first().copied();
-        let nm = self.tile(self.sv(id, "NM_IMG"))?;
+        let nm = self.resting(fore)?;
         Some(SkinIcon {
             normal: (*nm.pixels).clone(),
             pressed: self.tile(self.sv(id, "HL_IMG")).map(|t| (*t.pixels).clone()),
@@ -518,8 +523,7 @@ impl Reader<'_, '_> {
         if !self.primary {
             return;
         }
-        let mine: Vec<(char, Option<Pixels>)> =
-            pictures.iter().map(|(c, id)| (*c, self.picture(*id).map(|p| p.normal))).collect();
+        let mine: Vec<(char, Option<Rc<ImageFill>>)> = pictures.iter().map(|(c, id)| (*c, self.resting(*id))).collect();
         // stickers are one for all versions: another's letters in pictures of their own (light on dark) would be lost under them
         if self.s.roots.iter().any(|(_, o)| *o != self.r && !self.s.reader(o, false).draws_letters(&mine)) {
             self.letter_images.set(true);
@@ -543,7 +547,7 @@ impl Reader<'_, '_> {
     }
 
     // whether this version's letters are [pictures], pixel for pixel
-    fn draws_letters(&self, pictures: &[(char, Option<Pixels>)]) -> bool {
+    fn draws_letters(&self, pictures: &[(char, Option<Rc<ImageFill>>)]) -> bool {
         let ini = self.f().ini(self.board_file());
         let mut mine: Vec<(char, Option<&str>)> = Vec::new();
         for (_, k) in ini.iter().filter(|(s, _)| s.starts_with("KEY")) {
@@ -555,9 +559,10 @@ impl Reader<'_, '_> {
         }
         mine.len() == pictures.len()
             && mine.iter().all(|(c, fore)| {
-                let a = self.picture(*fore).map(|p| p.normal);
+                let a = self.resting(*fore);
                 let b = pictures.iter().find(|(p, _)| p == c).and_then(|(_, b)| b.as_ref());
-                matches!((a, b), (Some(a), Some(b)) if a.width == b.width && a.height == b.height && a.argb == b.argb)
+                let same = |a: &Pixels, b: &Pixels| a.width == b.width && a.height == b.height && a.argb == b.argb;
+                matches!((a, b), (Some(a), Some(b)) if same(&a.pixels, &b.pixels))
             })
     }
 

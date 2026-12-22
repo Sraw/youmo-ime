@@ -57,7 +57,12 @@ def from_recents(d, after=2.0):
     d.sh("input keyevent KEYCODE_APP_SWITCH")
     time.sleep(1.5)
     w, h = (int(x) for x in d.sh("wm size").strip().splitlines()[-1].split()[-1].split("x"))
-    d.tap((w // 2, h // 2), after)
+    # a loaded machine is slow to bring the cards up, and a tap before them is lost
+    for _ in range(4):
+        d.tap((w // 2, h // 2), after)
+        if f" {PKG}/" in d.sh("dumpsys activity activities | grep -m1 topResumedActivity"):
+            return
+    raise Blocked("最近任务里点中间那张卡，没有回到应用")
 
 
 def radio(s, text):
@@ -236,7 +241,9 @@ def gd06(d):
     tick(d, "双拼")
     d.step("杀进程，从最近任务回来")
     d.sh("input keyevent KEYCODE_HOME")
-    time.sleep(1.0)
+    # its state is saved as it stops: the system drops a page whose process died before, as it kills none itself
+    d.wait(lambda _: "state=STOPPED" in d.sh("dumpsys activity activities | grep -A40 'Hist .*SetupActivity' | grep -m1 -o ' state=[A-Z]*'"),
+           timeout=15, step=0.5, what="引导页停下")
     # am kill leaves it: the current keyboard's service holds the process
     pid = d.sh(f"pidof {PKG}").strip()
     check(pid, "应用没在跑")
@@ -338,10 +345,9 @@ def gd13(d):
     d.goto("版本介绍")
     # the 0.7.0 pages a user of any keyboard can see, the two 拆字 stand-ins included
     want = ["长句联想", "增强语音包和语音写法", "双拼也能拆字", "九键、14 键、18 键也能拆字"]
-    if newest() == "0.7.0":
-        s = on(d, newest())
-        check(s.find(text="、".join(want)), f"版本介绍里 0.7.0 一行没写这四页：{s.texts()[:10]}")
-    d.tap_text(newest(), after=1.5)
+    s = on(d, "0.7.0")
+    check(s.find(text="、".join(want)), f"版本介绍里 0.7.0 一行没写这四页：{s.texts()[:10]}")
+    d.tap_text("0.7.0", after=1.5)
     s = on(d, "长句联想")
     check(not s.find(text="以后不再显示"), "关于里打开的介绍有「以后不再显示」")
     d.step("一页页翻完")
@@ -352,10 +358,10 @@ def gd13(d):
             break
         button(d, "下一步")
         s = d.screen()
-    check(newest() != "0.7.0" or titles == want, f"关于里 0.7.0 的页是 {titles}")
+    check(titles == want, f"关于里 0.7.0 的页是 {titles}")
     button(d, "完成", after=1.5)
     s = d.screen()
-    check(s.find(text=newest()), f"点完成后不是版本介绍：{s.texts()[:8]}")
+    check(s.find(text="0.7.0"), f"点完成后不是版本介绍：{s.texts()[:8]}")
     return f"关于里的页 {titles}"
 
 

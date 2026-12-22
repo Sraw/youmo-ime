@@ -471,13 +471,24 @@ class RustEditingTest {
     @Test
     fun return_sends_where_a_chats_return_is_a_new_line() {
         val lines = EditorTraits(isMultiLine = true, isPlainText = true)
-        assertEquals(EditorKeyPolicy.ReturnSend.Key, RustEditing.returnSends(lines, "com.tencent.mm"))
+        assertEquals(EditorKeyPolicy.ReturnSend.Key, RustEditing.returnSends(lines.copy(isShortMessage = true), "any"))
         assertEquals(
             EditorKeyPolicy.ReturnSend.Action(4),
             RustEditing.returnSends(lines.copy(sends = true, imeAction = 4, noEnterAction = true), "any"),
         )
+        // QQ's chat box, told from its other boxes by no-suggestions
+        val qq = lines.copy(showsLines = true, imeAction = 6, noEnterAction = true, noSuggestions = true)
+        assertEquals(EditorKeyPolicy.ReturnSend.Action(4), RustEditing.returnSends(qq, "com.tencent.mobileqq"))
+        assertEquals(null, RustEditing.returnSends(qq.copy(noSuggestions = false), "com.tencent.mobileqq"))
+        // WeChat's and Telegram's, told by the content they take
+        val chat = lines.copy(showsLines = true, imeAction = 6, noEnterAction = true, takesContent = true)
+        for (app in listOf("com.tencent.mm", "org.telegram.messenger")) {
+            assertEquals(app, EditorKeyPolicy.ReturnSend.Action(4), RustEditing.returnSends(chat, app))
+            assertEquals(app, null, RustEditing.returnSends(chat.copy(takesContent = false), app))
+        }
+        assertEquals("not read as no-suggestions", null, RustEditing.returnSends(chat, "com.tencent.mobileqq"))
         assertEquals(null, RustEditing.returnSends(lines, "com.example.notes"))
-        assertEquals("Return sends already", null, RustEditing.returnSends(lines.copy(imeAction = 4), "com.tencent.mm"))
+        assertEquals("Return sends already", null, RustEditing.returnSends(chat.copy(imeAction = 4, noEnterAction = false), "com.tencent.mm"))
         // an app's own action id may be any int, -1 too: not read as the hardware Return
         assertEquals(
             EditorKeyPolicy.ReturnSend.Action(-1),

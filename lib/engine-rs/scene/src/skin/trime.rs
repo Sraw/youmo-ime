@@ -465,7 +465,7 @@ impl Look<'_, '_> {
         let folder = &self.t.folder;
         let (a, b) = (format!("backgrounds/{folder}/{v}"), format!("backgrounds/{v}"));
         let at = self.t.f.first(&[&a, &b, &v]).map(str::to_string);
-        let Some(px) = self.t.f.pixels(at.as_deref()) else {
+        let Some(px) = self.t.f.face(at.as_deref()) else {
             self.look.notes.add(SkinNote::Images);
             return None;
         };
@@ -495,13 +495,12 @@ impl Look<'_, '_> {
         if let Some(r) = get_str(style, "round_corner").and_then(to_double) {
             self.look.radius = Some(r.clamp(0.0, MAX_RADIUS));
         }
-        if let Some(font) = get_str(style, "key_font") {
-            let want = format!("fonts/{font}");
-            if let Some(at) = self.t.f.first(&[&want]) {
-                // past the limit: not taken, said by TEXT_SIZE below as every Trime theme's sizes are
-                if let Some(b) = self.t.f.bytes(at).filter(|b| b.len() <= limits::MAX_FONT_BYTES) {
-                    self.look.font = Some((at.rsplit('/').next().unwrap_or(at).to_lowercase(), b.to_vec()));
+        if let Some(font) = get_str(style, "key_font").filter(|f| !trim(f).is_empty()) {
+            match self.t.f.bytes(&format!("fonts/{font}")).filter(|b| b.len() <= limits::MAX_FONT_BYTES) {
+                Some(b) => {
+                    self.look.font = Some((font.rsplit('/').next().unwrap_or(font).to_lowercase(), b.to_vec()));
                 }
+                None => self.look.notes.add(SkinNote::Font),
             }
         }
         if let Some(b) = &self.t.board {

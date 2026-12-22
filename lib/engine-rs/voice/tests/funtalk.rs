@@ -147,7 +147,7 @@ impl Sim {
         for out in self.talk.take_out() {
             match out {
                 FunOut::Live(x) => self.lives.push(s(&x)),
-                FunOut::Closed(x, _) => self.closed.push(s(&x)),
+                FunOut::Closed { text, .. } => self.closed.push(s(&text)),
                 FunOut::Notice(n) => self.notices.push(
                     match n {
                         FunNotice::Hot => "HOT",

@@ -58,7 +58,7 @@ export class BaseShelf {
 
   list(): Promise<Listed[]> {
     return inTurn(() => baseDictionaries(this.where())).then((l: BaseDictionary[]) => l.map((d: BaseDictionary): Listed => {
-      return { name: d.name, on: d.on, words: d.words };
+      return { name: d.name, on: d.on, words: d.words, missing: d.missing };
     }));
   }
 

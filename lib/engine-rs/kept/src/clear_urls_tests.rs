@@ -35,6 +35,28 @@ fn a_url_left_with_no_parameters_ends_without_question_mark_or_hash() {
     assert_eq!("https://example.com/p", t("https://example.com/p?utm_source=x#utm_campaign=y"));
 }
 
+// instagram's redirection rule takes the end of `igsh=…U=` and of `menu=1` for a link wrapped in this one
+// @Uat("TB-13")
+#[test]
+fn what_a_redirection_names_is_taken_only_where_it_is_a_link() {
+    assert_eq!(
+        "https://www.instagram.com/reel/C8abc/",
+        t("https://www.instagram.com/reel/C8abc/?igsh=MWFiY2RlZmdoNXU=")
+    );
+    for url in ["https://www.instagram.com/direct/new/?text=a&menu=1", "https://mysku.ru/search/?page=2&user=3"] {
+        assert_eq!(url, t(url));
+    }
+}
+
+#[test]
+fn a_page_an_amp_link_names_without_its_scheme_is_a_link() {
+    assert_eq!(
+        "https://www.example.com/news/1?id=2",
+        t("https://www.google.com/amp/s/www.example.com/news/1?id=2&utm_source=x")
+    );
+    assert_eq!("https://example.com/a", t("https://www.google.com/amp/s/https://example.com/a"));
+}
+
 #[test]
 fn an_escaped_key_is_matched_as_it_reads() {
     assert_eq!("https://example.com/p?id=1", t("https://example.com/p?utm%5Fsource=x&id=1"));

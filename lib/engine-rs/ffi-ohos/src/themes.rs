@@ -1,13 +1,12 @@
-//! 主题 for ArkTS: youmo-themes with the system's images, fonts and cipher called back on the caller's thread (a
+//! 主题 for ArkTS: youmo-themes with the system's images and fonts called back on the caller's thread (a
 //! taskpool's: N-API calls a function on no other). Failures are thrown in the user's words.
 
 use napi_derive_ohos::napi;
-use napi_ohos::bindgen_prelude::{Function, Uint8Array};
-use napi_ohos::{Error, Result, Status};
+use napi_ohos::bindgen_prelude::{FnArgs, FromNapiValue, Function, JsValuesTupleIntoVec, Uint8Array};
+use napi_ohos::{Env, Error, Result, Status};
 use std::collections::BTreeMap;
 use std::path::Path;
 use std::sync::{Mutex, PoisonError};
-use youmo_scene::skin::files::{SOGOU_IV, SOGOU_KEY};
 use youmo_scene::skin::pixels::Pixels;
 use youmo_themes as t;
 use youmo_themes::guard::{self, Guard};
@@ -98,45 +97,52 @@ pub struct ThemeCodec<'a> {
     pub image_size: Function<'a, String, Option<ThemeImageSize>>,
     pub font_reads: Function<'a, String, bool>,
     /// The image's bytes, and the most pixels it may have.
-    pub pixels: Function<'a, (Uint8Array, f64), Option<ThemePixels>>,
-    /// Key, IV and what AES-256-CBC (PKCS#7) sealed.
-    pub aes_cbc: Function<'a, (Uint8Array, Uint8Array, Uint8Array), Option<Uint8Array>>,
+    pub pixels: Function<'a, FnArgs<(Uint8Array, f64)>, Option<ThemePixels>>,
 }
 
-struct Codec<'a>(ThemeCodec<'a>);
+struct Codec<'a> {
+    env: Env,
+    of: ThemeCodec<'a>,
+}
 
-fn hex(s: &str) -> Vec<u8> {
-    (0..s.len() / 2).map(|i| u8::from_str_radix(&s[2 * i..2 * i + 2], 16).unwrap_or(0)).collect()
+impl Codec<'_> {
+    /// [f] asked, and [read] what it answered while its handles last: they are let go of as this returns, however it
+    /// does, not when the whole import ends, which would hold every picture's bytes and pixels till then.
+    fn asked<A: JsValuesTupleIntoVec, R: FromNapiValue, T>(
+        &self,
+        f: &Function<'_, A, R>,
+        args: A,
+        read: impl FnOnce(R) -> Option<T>,
+    ) -> Option<T> {
+        self.env.run_in_scope(|| Ok(f.call(args).ok().and_then(read))).ok()?
+    }
 }
 
 impl t::Codec for Codec<'_> {
     fn image_size(&self, file: &Path) -> Option<(u32, u32)> {
-        let s = self.0.image_size.call(file.to_string_lossy().into_owned()).ok()??;
-        Some((s.width, s.height))
+        self.asked(&self.of.image_size, file.to_string_lossy().into_owned(), |s| s.map(|s| (s.width, s.height)))
     }
 
     fn font_reads(&self, file: &Path) -> bool {
-        self.0.font_reads.call(file.to_string_lossy().into_owned()).unwrap_or(false)
+        self.asked(&self.of.font_reads, file.to_string_lossy().into_owned(), Some).unwrap_or(false)
     }
 
     fn image(&self, bytes: &[u8], most: u64) -> Option<Pixels> {
-        let p = self.0.pixels.call((bytes.to_vec().into(), most as f64)).ok()??;
-        let argb = p.pixels.as_ref().as_chunks::<4>().0.iter().map(|&[b, g, r, a]| {
-            let plain = |c: u8| match a {
-                0 => 0,
-                255 => c,
-                a if p.premultiplied => ((u32::from(c) * 255 + u32::from(a) / 2) / u32::from(a)).min(255) as u8,
-                _ => c,
-            };
-            i32::from_be_bytes([a, plain(r), plain(g), plain(b)])
-        });
-        Some(Pixels { width: p.width, height: p.height, argb: argb.collect() })
+        self.asked(&self.of.pixels, (Uint8Array::from(bytes.to_vec()), most as f64).into(), |p| p.map(copied))
     }
+}
 
-    fn unseal(&self, sealed: &[u8]) -> Option<Vec<u8>> {
-        let args = (hex(SOGOU_KEY).into(), hex(SOGOU_IV).into(), sealed.to_vec().into());
-        Some(self.0.aes_cbc.call(args).ok()??.to_vec())
-    }
+fn copied(p: ThemePixels) -> Pixels {
+    let argb = p.pixels.as_ref().as_chunks::<4>().0.iter().map(|&[b, g, r, a]| {
+        let plain = |c: u8| match a {
+            0 => 0,
+            255 => c,
+            a if p.premultiplied => ((u32::from(c) * 255 + u32::from(a) / 2) / u32::from(a)).min(255) as u8,
+            _ => c,
+        };
+        i32::from_be_bytes([a, plain(r), plain(g), plain(b)])
+    });
+    Pixels { width: p.width, height: p.height, argb: argb.collect() }
 }
 
 fn layouts(l: ThemeLayouts) -> t::Layouts {
@@ -147,6 +153,7 @@ fn layouts(l: ThemeLayouts) -> t::Layouts {
 /// of the app's own packs, which has a built-in's name. `userLayouts`: the boards may become the user's layouts.
 #[napi(catch_unwind)]
 pub fn open_theme(
+    env: Env,
     path: String,
     name: String,
     themes: String,
@@ -156,7 +163,7 @@ pub fn open_theme(
 ) -> Result<ThemeOpened> {
     let l = layouts(user_layouts);
     let how = t::Import { layouts: Some(&l), built_in };
-    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec(codec))
+    let o = t::open_here(Path::new(&path), &name, Path::new(&themes), how, &Codec { env, of: codec })
         .map_err(|r| thrown(t::said::refused(&r, &name)))?;
     Ok(ThemeOpened {
         said: t::said::confirm(&o, &SHOWS),

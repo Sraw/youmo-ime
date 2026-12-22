@@ -18,14 +18,14 @@ const OBJECTION: f32 = 0.5;
 /// What the bar's habit says: how often each syllable was taken for some digits.
 pub type Bar<'a> = &'a dyn Fn(&[u16]) -> HashMap<Text, i32>;
 
-// a syllable taken at [at] for keys [was], [put] in their place, a separator [added] after; [then] the input after
+// a syllable taken at [at] for keys [was], [put] in their place, a [separator] added after, where it stands; [then] the input after
 #[derive(Clone, Debug)]
 struct Taken {
     at: usize,
     was: Text,
     spelling: Text,
     put: Text,
-    added: bool,
+    separator: Option<usize>,
     then: Text,
     runs: Vec<Run>,
     // a key's letter rather than a syllable
@@ -114,9 +114,12 @@ impl NineKeys {
         keyed: &dyn Keyed,
         bar: Bar,
         data: &PinyinData,
+        chosen: &[(usize, usize)],
     ) {
         // a letter taken off the bar is a fixed letter as 连按's is, but done with
-        let free = |i: usize| !pressed.column(i) && pressed.pinned(i).is_none();
+        let free = |i: usize| {
+            !pressed.column(i) && pressed.pinned(i).is_none() && !chosen.iter().any(|&(a, b)| (a..b).contains(&i))
+        };
         let Some(key) = (from..input.len()).find(|&i| keyed.is_key(input[i]) && free(i)) else {
             return self.show(Vec::new(), -1, Vec::new());
         };
@@ -187,6 +190,105 @@ impl NineKeys {
         self.show(offered, at as i64, presses);
     }
 
+    /// What the [length] places at [at] may be instead, all of them, per [graph] of their [keys]: the best reading's
+    /// first, then the most [taken], then commoner; of one key its initials too.
+    pub fn offer_for(
+        &mut self,
+        at: usize,
+        length: usize,
+        keys: &[u16],
+        graph: &SyllableGraph,
+        taken: &HashMap<Text, i32>,
+        keyed: &dyn Keyed,
+        data: &PinyinData,
+    ) {
+        let first = self.best.get(&at).copied().unwrap_or(-1);
+        let weights = self.weights(data);
+        let count = |s: i32| taken.get(&u16s(syllables().spelling(s))).copied().unwrap_or(0);
+        let mut order: Vec<i32> =
+            syllables_at(graph, 0, 0).iter().filter(|&(_, &n)| n == keys.len()).map(|(&s, _)| s).collect();
+        order.sort_by(|&a, &b| {
+            (b == first)
+                .cmp(&(a == first))
+                .then(count(b).cmp(&count(a)))
+                .then(java_compare(weights[b as usize], weights[a as usize]))
+        });
+        let mut offered: Vec<Text> = order.iter().map(|&s| u16s(syllables().spelling(s))).collect();
+        if let [key] = keys {
+            // 双拼's initial would take the next key as its final
+            let alone = |i: &Text| keyed.keys_offered(i).is_none() && !keyed.pins();
+            for i in keyed.initials_of(*key).iter().map(|i| u16s(i)).filter(alone) {
+                if keyed.key_of(&i).is_some() {
+                    let shown = keyed.shown_offered(&i);
+                    offered.retain(|s| keyed.shown_offered(s) != shown);
+                }
+                offered.push(i);
+            }
+        }
+        offered.truncate(Action::SYLLABLE_MAX);
+        let presses = vec![length; offered.len()];
+        self.show(offered, at as i64, presses);
+    }
+
+    /// Where the [index]th reading offered stands, and over how many places.
+    pub fn offered_span(&self, index: i32) -> Option<(usize, usize)> {
+        let length = *self.offered_presses.get(usize::try_from(index).ok()?)?;
+        Some((usize::try_from(self.offered_at).ok()?, length))
+    }
+
+    /// The [index]th reading offered in place of the one at [at]..[end], taken before or not; where it ends.
+    pub fn take_again(
+        &mut self,
+        input: &mut Text,
+        index: i32,
+        at: usize,
+        end: usize,
+        pressed: &mut PressedKeys,
+        keyed: &dyn Keyed,
+    ) -> usize {
+        let length = input.len();
+        let keys = pressed.keys(at, end, &BTreeMap::new());
+        if input[at..end] != keys {
+            let was = |t: &Taken| !t.letter && t.at == at && input[at..end] == t.put;
+            if let Some(i) = self.taken.iter().rposition(was) {
+                let t = self.taken.remove(i);
+                let to = end + usize::from(t.separator == Some(end));
+                input.splice(at..to, t.was);
+                pressed.put_back(at, to, t.runs);
+            } else {
+                input.splice(at..end, keys.iter().copied());
+                pressed.replace(at, end, keys.len(), keys.clone(), 0);
+            }
+        }
+        self.shift(end, input.len() as i64 - length as i64);
+        self.offered_presses = vec![keys.len(); self.offered.len()];
+        let before = self.taken.len();
+        let cursor = input.len();
+        self.take(input, index, Action::ANY, cursor, pressed, keyed);
+        at + if self.taken.len() > before { self.taken[before].put.len() } else { keys.len() }
+    }
+
+    /// The syllables taken from [from] on now stand [by] further.
+    pub fn shift(&mut self, from: usize, by: i64) {
+        let places = self.taken.iter_mut().flat_map(|t| std::iter::once(&mut t.at).chain(&mut t.separator));
+        for p in places.filter(|p| **p >= from) {
+            *p = (*p as i64 + by) as usize;
+        }
+    }
+
+    /// [added] keys put in for the [removed] at [at]: the syllables taken after them, and their separators, move along.
+    pub fn edited(&mut self, at: usize, removed: usize, added: usize) {
+        for t in self.taken.iter_mut().filter(|t| t.separator.is_some_and(|s| (at..at + removed).contains(&s))) {
+            t.separator = None;
+        }
+        self.shift(at + removed, added as i64 - removed as i64);
+    }
+
+    /// Put back in place of [now]: what it offers from here on is told apart from all [now] offered.
+    pub fn told_after(&mut self, now: &NineKeys) {
+        self.id = (now.id + 1) % Action::SYLLABLE_IDS;
+    }
+
     // whether [spelling]'s keys from [at] were tapped at or past the other letter's centre
     fn objected(&self, input: &[u16], at: usize, spelling: &str, presses: usize, taps: &[f32]) -> bool {
         let spelling = u16s(spelling);
@@ -227,14 +329,23 @@ impl NineKeys {
             input[at] = keyed.letter_taken(spelling[0]);
             pressed.set_column(at, vec![spelling[0] + 32]);
             let then = input.clone();
-            self.taken.push(Taken { at, was, put: vec![input[at]], spelling, added: false, then, runs, letter: true });
+            self.taken.push(Taken {
+                at,
+                was,
+                put: vec![input[at]],
+                spelling,
+                separator: None,
+                then,
+                runs,
+                letter: true,
+            });
             return Some(cursor);
         }
         if keyed.pins() {
             let end = at + was.len();
             pressed.pin(at, end, spelling.clone());
             let then = input.clone();
-            self.taken.push(Taken { at, put: was.clone(), was, spelling, added: false, then, runs, letter: false });
+            self.taken.push(Taken { at, put: was.clone(), was, spelling, separator: None, then, runs, letter: false });
             return Some(if cursor < at { cursor } else { cursor.max(end) });
         }
         // an initial taken as a key goes on into the next, no separator (no syllable is spelt as an initial)
@@ -251,7 +362,17 @@ impl NineKeys {
         }
         let keys: Text = runs.iter().flat_map(|r| r.keys.iter().copied()).collect();
         pressed.replace(at, at + was.len(), put.len(), keys, usize::from(added));
-        self.taken.push(Taken { at, was: was.clone(), spelling, put, added, then: input.clone(), runs, letter: false });
+        self.shift(at + was.len(), input.len() as i64 - length_before as i64);
+        self.taken.push(Taken {
+            at,
+            was: was.clone(),
+            spelling,
+            put,
+            separator: added.then_some(end),
+            then: input.clone(),
+            runs,
+            letter: false,
+        });
         Some(if cursor < at { cursor } else { cursor.max(at + was.len()) + input.len() - length_before })
     }
 
@@ -288,11 +409,12 @@ impl NineKeys {
         Some(cursor + 1)
     }
 
-    /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts.
-    pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<usize> {
+    /// `giveBack`: the last taken syllable back as its keys if nothing was typed since: where it starts, how many
+    /// places it had, and how many its keys have.
+    pub fn give_back(&mut self, input: &mut Text, pressed: &mut PressedKeys) -> Option<(usize, usize, usize)> {
         // an edit within its keys took it back already
-        let edited = |t: &Taken| t.then == *input && t.put == t.was && pressed.pinned(t.at).is_none();
-        while self.taken.last().is_some_and(edited) {
+        let gone = |t: &Taken| t.then == *input && t.put == t.was && pressed.pinned(t.at).is_none();
+        while self.taken.last().is_some_and(gone) {
             self.taken.pop();
         }
         let last = self.taken.last()?;
@@ -300,13 +422,20 @@ impl NineKeys {
         if last.then != *input {
             return None;
         }
+        // a syllable changed before it moved it, and the input is as then again by other keys
+        let end = last.at + last.put.len();
+        if input.get(last.at..end) != Some(&last.put[..]) || last.separator.is_some_and(|s| s != end) {
+            return None;
+        }
         let last = self.taken.pop()?;
         input.splice(last.at..last.at + last.put.len(), last.was.iter().copied());
-        if last.added {
+        if last.separator.is_some() {
             input.remove(last.at + last.was.len());
         }
-        pressed.put_back(last.at, last.at + last.put.len() + usize::from(last.added), last.runs);
-        Some(last.at)
+        let had = last.put.len() + usize::from(last.separator.is_some());
+        pressed.put_back(last.at, last.at + had, last.runs);
+        self.shift(last.at + had, last.was.len() as i64 - had as i64);
+        Some((last.at, had, last.was.len()))
     }
 
     /// `takes`: the syllables taken and kept, for their digits, under [layout]; a pin an edit took off [pressed] is
@@ -335,21 +464,18 @@ impl NineKeys {
             .collect()
     }
 
-    /// `addedAt`: whether the separator at [at] is one a syllable taken put after itself, not one typed.
-    pub fn added_at(&self, at: usize) -> bool {
-        self.taken.iter().any(|t| t.added && t.at + t.put.len() == at)
+    /// `addedAt`: whether the separator at [at] is one a syllable taken put after itself, not one typed; none of its
+    /// own once the syllable is edited.
+    pub fn added_at(&self, input: &[u16], at: usize) -> bool {
+        self.taken.iter().any(|t| t.separator == Some(at) && input[..at].ends_with(&t.put))
     }
 
     /// `keepAdded`: the separator at [at] a syllable taken put after itself, kept as though typed (shown, and left
     /// when the syllable is given back); whether there was one.
-    pub fn keep_added(&mut self, at: usize) -> bool {
-        match self.taken.iter_mut().find(|t| t.added && t.at + t.put.len() == at) {
-            Some(t) => {
-                t.added = false;
-                true
-            }
-            None => false,
-        }
+    pub fn keep_added(&mut self, input: &[u16], at: usize) -> bool {
+        let is = self.added_at(input, at);
+        self.taken.iter_mut().filter(|t| is && t.separator == Some(at)).for_each(|t| t.separator = None);
+        is
     }
 
     /// `anyTaken`.

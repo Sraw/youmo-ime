@@ -14,7 +14,9 @@ import android.text.SpannableStringBuilder
 import android.text.Layout
 import android.text.Spanned
 import android.text.SpannedString
+import android.text.style.BackgroundColorSpan
 import android.text.style.DynamicDrawableSpan
+import android.text.style.ForegroundColorSpan
 import android.text.style.UnderlineSpan
 import android.view.View
 import android.widget.TextView
@@ -131,8 +133,22 @@ open class PreeditUi(
             setSpan(cursorSpan, upCursor, upCursor + 1, Spanned.SPAN_INCLUSIVE_EXCLUSIVE)
             append(upLine, upCursor, upLine.length)
         }
-        updateTextView(upView, underlined(upStringWithCursor), hasUp)
+        val listed = inputPanel.codeSyllables.getOrNull(inputPanel.syllableListed)?.let { shownAt(it, inputPanel.auxUp.length) }
+        updateTextView(upView, underlined(listed?.let { marked(upStringWithCursor, it) } ?: upStringWithCursor), hasUp)
         updateTextView(downView, underlined(downString), hasDown)
+    }
+
+    /** Where the code's places [at] are in the text drawn, past the aux text before it and the cursor. */
+    protected fun shownAt(at: IntRange, aux: Int): IntRange {
+        fun drawn(place: Int) = aux + place + if (cursorShown in 0..aux + place) 1 else 0
+        return drawn(at.first)..drawn(at.last)
+    }
+
+    private fun marked(text: CharSequence, at: IntRange): CharSequence = SpannableStringBuilder(text).apply {
+        val end = minOf(at.last + 1, length)
+        if (at.first >= end) return text
+        setSpan(BackgroundColorSpan(theme.genericActiveBackgroundColor), at.first, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
+        setSpan(ForegroundColorSpan(theme.genericActiveForegroundColor), at.first, end, Spanned.SPAN_EXCLUSIVE_EXCLUSIVE)
     }
 
     // the underline fcitx asks for (UnderlineSpan) as the theme has it: drawn by the view ([ThemedUnderline]), or none

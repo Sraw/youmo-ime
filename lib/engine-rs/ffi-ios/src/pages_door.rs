@@ -1,10 +1,9 @@
 //! What the app's settings pages take from the shared rules beyond the table: the rows that write a level into several
-//! settings (Android's `ManagedPreferenceUi.Levels`), and the toolbar's order (ToolbarButtonsFragment).
+//! settings (Android's `ManagedPreferenceUi.Levels`).
 
 use crate::settings_door::SettingValue;
 use std::collections::HashMap;
 use youmo_board::keyboard_sizes::{self, nearest};
-use youmo_board::toolbar::{Button, Item, Place, Row, ToolbarConfig};
 use youmo_settings::schema::{Value, schema};
 
 struct Levels {
@@ -131,43 +130,6 @@ pub fn level_picked(row: String, index: u32) -> Vec<LevelWrite> {
     out
 }
 
-/// A line of 工具栏: a button by its key, or a section's heading (`|left`, `|toolbar`, `|right`), the buttons under it
-/// that section's.
-#[derive(Clone, Debug, PartialEq, uniffi::Record)]
-pub struct ToolbarRow {
-    pub key: String,
-    pub shown: bool,
-}
-
-fn heading(place: Place) -> String {
-    format!("|{}", place.key())
-}
-
-fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
-    |b| works.iter().any(|w| w == b.key())
-}
-
-/// The buttons of [stored] that this keyboard [works] with, in order, under the three headings.
-#[uniffi::export]
-pub fn toolbar_rows(stored: String, works: Vec<String>) -> Vec<ToolbarRow> {
-    let row = |r: Row| match r {
-        Row::Section(p) => ToolbarRow { key: heading(p), shown: true },
-        Row::Button(i) => ToolbarRow { key: i.button.key().into(), shown: i.shown },
-    };
-    ToolbarConfig::parse(&stored).rows(has(&works)).into_iter().map(row).collect()
-}
-
-/// [stored] with this keyboard's buttons as [rows] has them (`ToolbarConfig::arranged`).
-#[uniffi::export]
-pub fn toolbar_arranged(stored: String, works: Vec<String>, rows: Vec<ToolbarRow>) -> String {
-    let row = |r: &ToolbarRow| match Place::ALL.into_iter().find(|p| heading(*p) == r.key) {
-        Some(p) => Some(Row::Section(p)),
-        None => Button::of_key(&r.key).map(|button| Row::Button(Item { button, shown: r.shown })),
-    };
-    let rows: Vec<Row> = rows.iter().filter_map(row).collect();
-    ToolbarConfig::parse(&stored).arranged(&rows, has(&works)).serialize()
-}
-
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -226,41 +188,5 @@ mod tests {
         assert_eq!(bottom.last(), Some(&LevelWrite { key: "keyboard_bottom_flush".into(), value: Some(int(0)) }));
         assert!(level_picked("vibration_strength_level".into(), 9).is_empty());
         assert_eq!(level_picked("vibration_strength_level".into(), 3).len(), 4);
-    }
-
-    #[test]
-    fn the_toolbar_page_moves_this_keyboards_buttons_and_keeps_the_others() {
-        let works: Vec<String> = ["clipboard", "quick_input", "globe", "emoji", "hide"].map(String::from).to_vec();
-        let rows = toolbar_rows(String::new(), works.clone());
-        let keys: Vec<&str> = rows.iter().map(|r| r.key.as_str()).collect();
-        assert_eq!(keys, ["|left", "|toolbar", "clipboard", "globe", "quick_input", "|right", "emoji", "hide"]);
-        assert!(!rows[4].shown, "快速输入 comes hidden");
-        let mut moved = rows.clone();
-        moved.swap(2, 4);
-        moved[2].shown = true;
-        let stored = toolbar_arranged(String::new(), works.clone(), moved.clone());
-        assert_eq!(toolbar_rows(stored.clone(), works.clone()), moved);
-        let all = ToolbarConfig::parse(&stored);
-        let keys: Vec<&str> = all.toolbar.iter().map(|i| i.button.key()).take(6).collect();
-        assert_eq!(
-            keys,
-            ["undo", "redo", "cursor_move", "quick_input", "globe", "clipboard"],
-            "the others where they were"
-        );
-        assert_eq!(
-            all.pinned.iter().map(|i| i.button.key()).collect::<Vec<_>>(),
-            ["emoji", "handwriting", "voice", "hide"]
-        );
-        // 🌐 dragged under the left's heading, 剪贴板 past the right's
-        let row = |key: &str| ToolbarRow { key: key.into(), shown: true };
-        let across = toolbar_arranged(
-            stored,
-            works.clone(),
-            vec![row("|left"), row("globe"), row("|toolbar"), row("|right"), row("clipboard")],
-        );
-        let c = ToolbarConfig::parse(&across);
-        assert_eq!(c.place(Button::Globe), Place::Left, "{across}");
-        assert_eq!(c.place(Button::Clipboard), Place::Right, "{across}");
-        assert!(c.pinned.iter().any(|i| i.button == Button::Handwriting), "kept, though not here");
     }
 }

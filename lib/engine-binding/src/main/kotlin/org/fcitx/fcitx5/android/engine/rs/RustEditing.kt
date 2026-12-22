@@ -414,6 +414,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
                 port.clockMs = value
             }
 
+        /** The field was changed past the session (a key sent, a menu's action): [putIn] takes nothing back past it either. */
         fun moved() {
             op(OP_COMMITS_MOVED)
         }
@@ -585,16 +586,20 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         /** Before the cursor is not read. */
         val sensitive: Boolean
 
+        /** Takes keys and text, holds none of it. */
+        val terminal: Boolean get() = false
+
         /** [inCodePoints] false: UTF-16 units. */
         fun delete(count: Int, inCodePoints: Boolean)
 
         fun commit(text: String)
     }
 
-    /** [text] in place of [replacing] before the cursor, if there; what it put in is known to the next till [forgetPosted]. */
+    /** [text] in place of [replacing] before the cursor, if there; what it put in is known to the next till [forgetPosted] or [Commits.moved]. */
     fun putIn(replacing: String, text: String, field: PostedField) {
         val sensitive = field.sensitive
-        val back = entry({ 0 }) { takeBack(handle, port, replacing, sensitive) }
+        val terminal = field.terminal
+        val back = entry({ 0 }) { takeBack(handle, port, replacing, sensitive, terminal) }
         if (back != 0) field.delete(back / 2, inCodePoints = back % 2 == 1)
         field.commit(text)
         textOp(TEXT_POSTED, text)
@@ -791,7 +796,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             val flags = listOf(
                 t.isRawKeyInput, t.isUri, t.isEmail, t.isPassword, t.isNumber, t.isSearch, t.isSensitive,
                 t.acceptsDeleteSurrounding, t.noEnterAction, t.sends, t.isMultiLine, t.showsLines, t.isShortMessage,
-                t.isPlainText,
+                t.isPlainText, t.noSuggestions, t.takesContent,
             ).foldIndexed(0) { i, f, on -> if (on) f or (1 shl i) else f }
             val number = when (t.number) {
                 NumberKind.NUMBER -> 0
@@ -816,7 +821,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
 
         @JvmStatic private external fun cursorUpdate(handle: Long, port: Port, start: Int, end: Int, composingStart: Int, composingEnd: Int): IntArray
 
-        @JvmStatic private external fun takeBack(handle: Long, port: Port, replacing: String, sensitive: Boolean): Int
+        @JvmStatic private external fun takeBack(handle: Long, port: Port, replacing: String, sensitive: Boolean, terminal: Boolean): Int
 
         @JvmStatic private external fun woken(handle: Long, port: Port): IntArray?
 

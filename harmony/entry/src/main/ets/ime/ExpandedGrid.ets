@@ -29,6 +29,7 @@ export class GridState {
   // px, in the candidates' size
   private widths: number[] = [];
   private pieces: ReadPiece[][] = [];
+  private hints: string[] = [];
   private done: boolean = false;
   private grid: CandidateGrid | undefined = undefined;
   private wide: number = 0;
@@ -47,7 +48,7 @@ export class GridState {
   page(down: boolean): void {
     const to = this.grid?.paged(down, this.scrolled(), this.high);
     if (to !== undefined) {
-      this.list.scrollTo({ xOffset: 0, yOffset: to / PANEL_ROOM.density, animation: { duration: PAGE_MS } });
+      this.list.scrollTo({ xOffset: 0, yOffset: to / PANEL_ROOM.density, animation: { duration: Typing.settingsNow().fx.lasts(PAGE_MS) } });
     }
   }
 
@@ -58,6 +59,7 @@ export class GridState {
     this.items = [];
     this.widths = [];
     this.pieces = [];
+    this.hints = [];
     this.rows = [];
     this.done = false;
     this.more(measure);
@@ -78,7 +80,10 @@ export class GridState {
     const read = more.map((t: string, i: number): ReadPiece[] => (page.readings[i] ?? []).every((r: string) => r.length === 0) ? [] :
       CANDIDATES.readings.pieces(t, page.readings[i], width));
     this.pieces = this.pieces.concat(read);
-    this.widths = this.widths.concat(more.map((t: string, i: number) => read[i].length > 0 ? piecesWidth(read[i], t.length) : width(t, px)));
+    const hints = more.map((_: string, i: number): string => page.hints[i] ?? '');
+    this.hints = this.hints.concat(hints);
+    this.widths = this.widths.concat(more.map((t: string, i: number) =>
+      (read[i].length > 0 ? piecesWidth(read[i], t.length) : width(t, px)) + (hints[i].length === 0 ? 0 : width(` ${hints[i]}`, px))));
     this.grid = new CandidateGrid(this.wide, this.landscape, PANEL_ROOM.density, look, this.widths.map((w: number) => w / px), CANDIDATES.text);
     // the last row alone is laid out otherwise with more after it
     const rows = this.rows.slice(0, -1);
@@ -91,7 +96,7 @@ export class GridState {
       }
       fresh[p.row - rows.length].push({
         word: {
-          index: this.from + i, text: this.items[i], drawn: this.items[i], hint: '', label: '',
+          index: this.from + i, text: this.items[i], drawn: this.items[i], hint: this.hints[i], label: '',
           cell: {
             left: p.left, width: p.width, textLeft: 0, textWidth: p.width, cut: -1, scale: this.widths[i] > 0 ? Math.min(1, p.width / this.widths[i]) : 1
           },

@@ -193,19 +193,26 @@ enum Slot {
     Later(String),
 }
 
-/// 下滑展开/收起工具栏 (pulled down as it opens), 左右滑切换笔画/声调筛选, 上滑 none (收起键盘 is one to choose).
-pub const DEFAULT: &str = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind";
+/// 下滑打开 ⋯ 面板 (pulled down as it opens), 左右滑切换笔画/声调筛选, 上滑 none (收起键盘 is one to choose).
+pub const DEFAULT: &str = "on;up=none;down=panel;left=filter_kind;right=filter_kind";
+/// 0.8.0's test packages' default, which they wrote back when a way was changed and set back: read as never changed.
+const TEST_DEFAULT: &str = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind";
+/// Written after [TEST_DEFAULT]'s very ways, chosen since, so that they are not read as never changed.
+const CHOSEN: &str = ";chosen";
 const NONE: &str = "none";
 
 impl Default for Gestures {
     fn default() -> Self {
-        let ways = [None, Some(KeyCommand::Toolbar), Some(KeyCommand::FilterKind), Some(KeyCommand::FilterKind)];
+        let ways = [None, Some(KeyCommand::Panel), Some(KeyCommand::FilterKind), Some(KeyCommand::FilterKind)];
         Self { on: true, ways: ways.map(Slot::Command) }
     }
 }
 
 impl Gestures {
     pub fn parse(text: &str) -> Self {
+        if text == TEST_DEFAULT {
+            return Self::default();
+        }
         let mut parts = text.split(';');
         let first = parts.next().unwrap_or_default();
         let mut gestures = Self { on: first != "off", ..Self::default() };
@@ -231,7 +238,12 @@ impl Gestures {
             };
             format!(";{}={value}", w.key())
         });
-        std::iter::once(if self.on { "on" } else { "off" }).map(str::to_string).chain(ways).collect()
+        let mut text: String =
+            std::iter::once(if self.on { "on" } else { "off" }).map(str::to_string).chain(ways).collect();
+        if text == TEST_DEFAULT {
+            text.push_str(CHOSEN);
+        }
+        text
     }
 
     /// What a swipe `way` runs now: none while off.

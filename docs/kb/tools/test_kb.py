@@ -40,7 +40,7 @@ class KnowledgeBundle(unittest.TestCase):
         self.assertEqual(["开", "开"], [default("pref:learning_use_habits"), default("pref:learning_auto_backup")])
 
     def test_the_two_finger_rows_have_the_defaults_of_the_setting_they_share(self):
-        self.assertEqual(["开", "无", "展开/收起工具栏", "切换笔画/声调筛选", "切换笔画/声调筛选"],
+        self.assertEqual(["开", "无", "打开 ⋯ 面板", "切换笔画/声调筛选", "切换笔画/声调筛选"],
                          [self.entities[f"pref:two_finger_{row}_row"]["default"] for row in ("on", "up", "down", "left", "right")])
 
     def test_every_option_of_an_input_method_and_every_renamed_key_is_the_schemas(self):

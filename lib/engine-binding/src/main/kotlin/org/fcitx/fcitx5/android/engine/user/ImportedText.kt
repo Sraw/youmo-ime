@@ -39,7 +39,11 @@ object ImportedText {
     /** A 搜狗 `.scel`'s words, a line each as the user dictionary takes them. */
     fun scelLines(bytes: ByteArray): List<String> = io { org.fcitx.fcitx5.android.engine.rs.ffi.scelLines(bytes) }
 
-    /** A 搜狗 `.scel` as a text dictionary's lines in [out]. */
+    /**
+     * A 搜狗 `.scel` as a text dictionary's lines in [out].
+     *
+     * @throws TooManyWords for more than a cell dictionary holds
+     */
     fun scelAsDictionary(file: File, out: File) = io { dictionaryText(file.path, sogou = true, out.path) }
 
     /**

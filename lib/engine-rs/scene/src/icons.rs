@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 42] = [
+pub const COMMANDS: [&str; 44] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -16,6 +16,7 @@ pub const COMMANDS: [&str; 42] = [
     "select-to-start",
     "select-to-end",
     "cursor-move",
+    "more",
     "clipboard",
     "quick-input",
     "emoji",
@@ -41,6 +42,7 @@ pub const COMMANDS: [&str; 42] = [
     "stroke-n",
     "stroke-z",
     "filter-kind",
+    "singles",
     "tone-1",
     "tone-2",
     "tone-3",
@@ -61,11 +63,10 @@ pub const KEYS: [&str; 13] = [
     "arrow-upward",
     "arrow-downward",
 ];
-pub const TOOLBAR: [&str; 28] = [
+pub const TOOLBAR: [&str; 27] = [
     "toolbar-expand",
     "toolbar-collapse",
     "trad-simp-off",
-    "more",
     "one-handed",
     "habits-off",
     "clear-recent",
@@ -110,7 +111,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 93] = [
+pub const INK: [(&str, Ink); 94] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -148,7 +149,7 @@ pub const INK: [(&str, Ink); 93] = [
     ("habits-off", Ink(3.0, 3.0, 21.0, 21.0)),
     ("handwriting", Ink(2.84, 3.0, 21.0, 20.98)),
     ("hide-keyboard", Ink(2.0, 3.0, 22.0, 23.0)),
-    ("input-method-settings", Ink(2.0, 2.0, 22.0, 22.0)),
+    ("input-method-settings", Ink(1.0, 2.0, 23.0, 22.0)),
     ("key-sound", Ink(3.0, 3.23, 21.0, 20.77)),
     ("key-sound-off", Ink(3.0, 3.0, 21.0, 21.0)),
     ("keyboard-settings", Ink(2.0, 5.0, 22.0, 19.0)),
@@ -179,6 +180,7 @@ pub const INK: [(&str, Ink); 93] = [
     ("shift-locked", Ink(1.42, 0.0, 22.46, 24.0)),
     ("shift-once", Ink(1.42, 2.0, 22.46, 22.0)),
     ("short-text", Ink(4.0, 9.0, 20.0, 15.0)),
+    ("singles", Ink(5.0, 5.0, 19.0, 19.0)),
     ("space", Ink(4.0, 9.0, 20.0, 15.0)),
     ("stroke-h", Ink(4.0, 10.75, 20.0, 13.25)),
     ("stroke-n", Ink(8.39, 5.99, 16.93, 16.42)),

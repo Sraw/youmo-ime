@@ -585,7 +585,7 @@
 - **JVM**：Rust `unpaired_keys_read_a_mid_key_slip_only_with_the_switch_on_and_initials_alone_off`、`unpaired_groups_read_a_mid_key_slip_too`；App `InputMethodSettingsScreenTest.unpairedSlipsTurnOnOnlyWithInitialsAloneOff`、`InputMethodConfigFragmentTest.theShuangpinPageReadsInitialsAloneAgainOnComingBack`（Robolectric：从通用输入回来后变成能开）；设备上不跑脚本，合入后在模拟器上照做一遍（点在键正中）。
 
 ### SP-93 [P0] 双拼（小鹤，默认）打 nihc 出「你好」，三个平台都跑
-- **前提**：B0-双拼（默认的小鹤）。
+- **前提**：B0-小鹤双拼：同 B0-双拼，**方案** 选「小鹤」（新装的默认）。
 - **操作**：打 n i h c，按空格。
 - **预期**：首选「你好」，空格后框里是「你好」（安卓、iOS、鸿蒙一样：同一个 Rust 引擎和同一份双拼方案）。
 

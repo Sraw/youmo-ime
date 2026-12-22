@@ -1,15 +1,15 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { SceneSize } from 'libyoumo_ohos.so';
-import { Box, FillOp, GradientOp, KeyNode, Lacking, MAX_ROUNDS, NineSliceOp, Op, PictureOp, PopupAnswer, SceneBytes,
+import { Box, FillOp, GradientOp, KeyNode, Lacking, MAX_ROUNDS, NineSliceOp, Op, PictureOp, PopupAnswer, Scene, SceneBytes,
   ShadowOp, Shape, SlotNode, StrokeOp, TextOp, untilSized } from '../main/ets/ime/scene/SceneBytes';
 
 // contract: youmo-scene's wire::popup for a preview of "q" over a 100 px key in the pixel theme (env 1080 by 720 at
 // 2.625), as ffi-ohos answers it: first the texts it lacks, then, told their sizes (FixedMeasurer), the scene. Copied
 // bytes: a change to the wire format is to be copied here too
 // iOS's SceneBytesTests.swift reads these two constants by name
-const LACKING_Q = '01020100000001000000710600000073797374656d900100000000000000304e400000000000000000';
+const LACKING_Q = '02020100000001000000710600000073797374656d900100000000000000304e400000000000000000';
 const PREVIEW_Q =
-  '01000000000000000059400000000000007340000000000100000007000000707265766965770000000007000000707265766965770000' +
+  '02000000000000000059400000000000007340000000000100000007000000707265766965770000000007000000707265766965770000' +
   '00000000000000000000000000000000000000000000594000000000000073400000000000002540000000000000254000000000000025' +
   '40000000000000254000000000000000000000000000000000000000000000594000000000000073400000000000000000000000000000' +
   '00000000000000000059400000000000007340000000000000000000000000000000000000000000000000000000000000000000000000' +
@@ -23,9 +23,9 @@ const PREVIEW_Q =
   '000000594000000000000073400000000000002540000000000000254000000000000025400000000000002540eeeeeeff000801000000' +
   '713333333333e33f4000000000006955400600000073797374656d900100000000000000304e40212121ff000000000000f03f00000000' +
   '000000000000000000000000000001050000006c6162656c01000000710000000001010000007100000000000000080000007374616e64' +
-  '61726400000000010000000000000000000000000000000000000000000000000000005940000000000000734000000000000000000000' +
-  '00000000000000000000000059400000000000007340000000000000000000000000000000000000000000000000000059400000000000' +
-  '007340010100000000';
+  '61726400000000000100000000000000000000000000000000000000000000000000000059400000000000007340000000000000000000' +
+  '00000000000000000000000000594000000000000073400000000000000000000000000000000000000000000000000000594000000000' +
+  '00007340010100000000';
 
 function bytesOf(hex: string): ArrayBuffer {
   const out = new Uint8Array(hex.length / 2);
@@ -68,6 +68,21 @@ function at(b: Box): string {
   return `${b.left},${b.top},${b.right},${b.bottom}`;
 }
 
+// a key's name, role, top and bottom
+type Placed = [string, string | undefined, number, number];
+
+function sceneOf(keys: Placed[]): Scene {
+  const s = new Scene();
+  s.keys = keys.map((k: Placed) => {
+    const n = new KeyNode();
+    n.id = k[0];
+    n.role = k[1];
+    n.bounds = new Box(0, k[2], 100, k[3]);
+    return n;
+  });
+  return s;
+}
+
 function thrown(f: () => void): string {
   try {
     f();
@@ -102,11 +117,24 @@ export default function sceneBytesTest() {
       expect(texts.includes('q')).assertTrue();
     });
 
+    // youmo-scene's Scene::backspace_on_top
+    it('backspace_is_on_top_only_in_the_top_row', 0, () => {
+      expect(sceneOf([['1', undefined, 4, 104], ['backspace', 'backspace', 4, 104], ['0', undefined, 304, 404]]).backspaceOnTop).assertTrue();
+      // a row a little lower than its neighbours is the top row still
+      expect(sceneOf([['1', undefined, 0, 100], ['backspace', 'backspace', 49, 149]]).backspaceOnTop).assertTrue();
+      expect(sceneOf([['1', undefined, 0, 100], ['backspace', 'backspace', 50, 150]]).backspaceOnTop).assertFalse();
+      expect(sceneOf([['q', undefined, 0, 100], ['backspace', 'backspace', 200, 300]]).backspaceOnTop).assertFalse();
+      // by its role, not its name
+      expect(sceneOf([['x', 'backspace', 0, 100], ['backspace', undefined, 200, 300]]).backspaceOnTop).assertTrue();
+      expect(sceneOf([['q', undefined, 0, 100]]).backspaceOnTop).assertFalse();
+      expect(sceneOf([]).backspaceOnTop).assertFalse();
+    });
+
     it('another_format_is_refused', 0, () => {
       const b = bytesOf(PREVIEW_Q);
-      new Uint8Array(b)[0] = 2;
-      expect(thrown(() => SceneBytes.readPopup(b, [], utf8))).assertEqual("the popup's bytes are format 2, not 1");
-      expect(thrown(() => SceneBytes.read(b, [], utf8))).assertEqual("the scene's bytes are format 2, not 1");
+      new Uint8Array(b)[0] = 1;
+      expect(thrown(() => SceneBytes.readPopup(b, [], utf8))).assertEqual("the popup's bytes are format 1, not 2");
+      expect(thrown(() => SceneBytes.read(b, [], utf8))).assertEqual("the scene's bytes are format 1, not 2");
     });
 
     it('bytes_left_over_are_refused', 0, () => {
@@ -117,12 +145,12 @@ export default function sceneBytesTest() {
 
     it('problems_and_numbers_are_answers_too', 0, () => {
       // tag 1: one problem, line 3, "x"
-      const refused = SceneBytes.readPopup(bytesOf('0101' + '01000000' + '03000000' + '01000000' + '78'), [], utf8);
+      const refused = SceneBytes.readPopup(bytesOf('0201' + '01000000' + '03000000' + '01000000' + '78'), [], utf8);
       expect(refused?.problems.length).assertEqual(1);
       expect(refused?.problems[0].line).assertEqual(3);
       expect(refused?.problems[0].message).assertEqual('x');
       // tag 0, kind 2: the numbers 1.5 and 2
-      const numbers = SceneBytes.readPopup(bytesOf('010002' + '02000000' + '000000000000f83f' + '0000000000000040'), [], utf8);
+      const numbers = SceneBytes.readPopup(bytesOf('020002' + '02000000' + '000000000000f83f' + '0000000000000040'), [], utf8);
       expect(numbers?.numbers.join(',')).assertEqual('1.5,2');
     });
 

@@ -237,6 +237,14 @@ impl<'a> TableDictionary<'a> {
         range.filter(|&i| self.table.code_length(i) == pinyin.len() + 1).collect()
     }
 
+    /// Whether [match_pinyin](Self::match_pinyin) finds any.
+    pub fn spells_pinyin(&self, pinyin: &[u16], prefix: bool) -> bool {
+        let Some(m) = self.pinyin_marker else { return false };
+        let mut p = vec![m];
+        p.extend_from_slice(pinyin);
+        self.table.prefix_range(&p).any(|i| prefix || self.table.code_length(i) == p.len())
+    }
+
     pub fn is_pinyin(&self, index: usize) -> bool {
         // an empty code's first key would be the next entry's
         self.pinyin_marker.is_some_and(|m| self.table.code_length(index) > 0 && self.table.code_key(index, 0) == m)

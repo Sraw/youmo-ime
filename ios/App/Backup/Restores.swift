@@ -46,7 +46,7 @@ final class Restores {
     private static let noRoom = 1 << 20
     private static let restores: [BackupKind] = [
         .settings, .inputMethods, .learning, .englishBlocked, .customPhrase, .commonWords, .rareChars, .voiceWriting, .auxCode,
-        .quickPhrase, .dictionary, .fcitxConfig, .theme, .layout, .favorites,
+        .quickPhrase, .quickPhraseState, .dictionary, .fcitxConfig, .theme, .layout, .favorites,
     ]
     // in a restore's directory, and where the clipboard takes them in (youmo-kept's clips::TO_MERGE)
     private static let favoritesFile = "staging/clipboard/favorites.json", favoritesToMerge = "favorites-to-merge.json"
@@ -59,6 +59,11 @@ final class Restores {
     }
 
     static func random() -> String { UUID().uuidString.lowercased() }
+
+    /// The version code in CFBundleVersion's "<code>.<upload>", the number Android's backups carry.
+    static func build(_ bundleVersion: String?) -> Int64 {
+        bundleVersion?.split(separator: ".").first.flatMap { Int64($0) } ?? 0
+    }
 
     private var engine: URL { dir.appendingPathComponent("engine", isDirectory: true) }
     private var clips: Clips { Clips(dir: dir.appendingPathComponent("clipboard").path) }
@@ -109,7 +114,10 @@ final class Restores {
             if !PackImport.opens(pack) { return nil }
             throw RestoreFailure.wordsUnread
         }
-        defer { if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) } }
+        defer {
+            KeptAside.shared.ask(opened)
+            if (try? opened.close(timeoutMs: 5000)) != true { _ = opened.letGo(timeoutMs: 10000) }
+        }
         try opened.tellStored(in: settings)
         return try use(opened)
     }
@@ -152,7 +160,7 @@ final class Restores {
         }
         let local = local()
         let favorites = self.favorites()
-        let build = (Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String).flatMap(Int64.init) ?? 0
+        let build = Self.build(Bundle.main.object(forInfoDictionaryKey: "CFBundleVersion") as? String)
         let own = BackupOwn(build: build, package: nil, created: Int64(now.timeIntervalSince1970 * 1000), settingsJson: local.settingsJson,
                             inputMethodsJson: local.inputMethodsJson, favorites: favorites ?? [], customThemes: [], android: [])
         return Exported(summary: try backups.export(caps: caps(), own: own, learning: learning, out: out.path), learning: learning != nil,

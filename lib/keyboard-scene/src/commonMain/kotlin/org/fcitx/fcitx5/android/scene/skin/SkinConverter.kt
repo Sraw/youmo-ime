@@ -50,7 +50,9 @@ object SkinConverter {
         val reader = READERS.firstOrNull { it.first(files.names) }?.second
             // a computer skin said so only where no reader takes it (a skin of another format may hold a skin.ini)
             ?: throw SkinError(if (SogouSkin.isComputerSkin(files.names)) SkinError.Reason.SOGOU_PC else SkinError.Reason.UNKNOWN)
-        return guarded { SkinTheme(reader(files), files::decode, fileName, platform.layoutSources()).write() }
+        val converted = runCatching { guarded { SkinTheme(reader(files), files::decode, fileName, platform.layoutSources()).write() } }
+        // whatever came of a look without the pictures it asked for
+        return (if (files.tooBig) Result.failure(SkinError(SkinError.Reason.UNPACKED_TOO_BIG)) else converted).getOrThrow()
     }
 
     // a Sogou own-made skin's settings, one for each screen width

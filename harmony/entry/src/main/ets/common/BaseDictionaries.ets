@@ -18,6 +18,8 @@ export interface Listed {
   name: string;
   on: boolean;
   words: number;
+  // as BaseDictionary's; none given is none
+  missing?: string;
 }
 
 // Android's pinyinDicDir, under the host data so backups carry it
@@ -96,9 +98,12 @@ export function baseDetected(p: PickedForBase): string {
   return parts.join(' · ');
 }
 
-// dict_summary
+// dict_summary, with dict_damaged, dict_unreadable and dict_unconverted
 export function rowSummary(d: Listed): string {
-  return `${d.on ? '已开启' : '已关闭'} · ${d.words} 个词`;
+  const words = `${d.words} 个词`;
+  const told = d.missing === 'unreadable' ? d.words > 0 ? `文件损坏，并入了 ${words}，可能不全：删掉后重新导入` : '读不了，没有并入：删掉后重新导入' :
+    d.missing === 'unconverted' ? '没转换成（手机空间不够？）：腾出空间后重新打开这一页' : words;
+  return `${d.on ? '已开启' : '已关闭'} · ${told}`;
 }
 
 // Android's import_into_base and import_into_user: the two answers to 并入哪个词库？

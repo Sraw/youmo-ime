@@ -37,7 +37,7 @@ fn key_policies_as_kotlin() {
             "address" => {
                 vec![constant(AddressKeys::of(&EditorTraits { is_uri: b(1), is_email: b(2), ..Default::default() }))]
             }
-            "spells" => said![im_keyboards::spells_words(b(1), b(2), b(3), b(4))],
+            "spells" => said![im_keyboards::spells_words(b(1), b(2), b(3) || b(4))],
             "name" => said![
                 keyboard_names::base(f[1]),
                 or_null(keyboard_names::custom(f[1])),

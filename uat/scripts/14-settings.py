@@ -5,11 +5,12 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
 
-from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
+from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def debuggable(d, what):
@@ -741,6 +742,8 @@ def st209(d):
     return f"背景 浅 {light}、深 {dark}、切回 {back}"
 
 
+case("ST-402", needs="manual:两条滑块拖着看预览，再换导航方式、横过来看；数由 BottomPaddingPreferenceTest、KeyboardAreaTest、ImeRoomViewTest 查")(lambda d: None)
+case("ST-403", needs="manual:要先装 0.7.3 选「多」再覆盖安装；数由 ImeRoomViewTest、BottomPaddingPreferenceTest 查")(lambda d: None)
 case("ST-141", needs="manual:横屏的主题预览和键盘比高度（常见手机和折叠屏、三键和手势导航）；预览用的可用高度由 KeyboardAreaTest.theRoomPredictedLeavesTheStatusBarAndTheInputMethodsBarOut 查")(lambda d: None)
 
 
@@ -763,15 +766,15 @@ def st39(d):
     d.open_page("text")
     k1 = keys_box(d)
     appearance_tab(d, "大小与样式")
-    choose(d, "键盘底部边距", "无")
+    choose(d, "键盘底部边距", "跟随主题")
     g2 = preview_gap()
     d.open_page("text")
     k2 = keys_box(d)
     check(k1[3] > k0[3] + 10, f"贴底没下移：键区底 {k0[3]} → {k1[3]}")
-    check(abs(k2[3] - k0[3]) <= 2, f"选回无没回原位：键区底 {k0[3]} → {k2[3]}")
+    check(abs(k2[3] - k0[3]) <= 2, f"选回跟随主题没回原位：键区底 {k0[3]} → {k2[3]}")
     check(g0 is not None and g1 is not None and g1 < g0 - 10, f"贴底时预览下方的空白没少：{g0} → {g1}")
-    check(g2 is not None and abs(g2 - g0) <= 2, f"选回无预览下方的空白没回来：{g0} → {g2}")
-    return f"键区底 无 {k0[3]} → 贴底 {k1[3]} → 无 {k2[3]}；预览下空白 {g0} → {g1} → {g2}"
+    check(g2 is not None and abs(g2 - g0) <= 2, f"选回跟随主题预览下方的空白没回来：{g0} → {g2}")
+    return f"键区底 跟随主题 {k0[3]} → 贴底 {k1[3]} → 跟随主题 {k2[3]}；预览下空白 {g0} → {g1} → {g2}"
 
 
 
@@ -940,6 +943,7 @@ def region_has(rects, x, y):
 case("ST-56", needs="manual:主题制作网页 0.6.0 起提供；在电脑浏览器上手工跑（改名成内置主题的名字再保存）")(lambda d: None)
 
 case("ST-76", needs="manual:主题制作网页；在电脑浏览器上手工跑（要手改包里的 theme.xml 和特效图片）")(lambda d: None)
+case("ST-410", needs="manual:网页的 AI 技能包；在电脑上用一个 AI 工具手工跑，再把做好的文件导入手机")(lambda d: None)
 case("ST-25", needs="manual:Android 10–12 的中文手机或 youmo29 上应用选 English 后看语音输入页语音包那一行（其余在 JVM 上断言）")(lambda d: None)
 case("ST-252", needs="manual:主题制作网页；要安卓手机的 Chrome 看系统文件选择里 .theme 能不能选，规则由 node --test 查")(lambda d: None)
 case("ST-262", needs="manual:主题制作网页；预览上方的键盘一排在浏览器上看，能画哪些板由 node --test 查")(lambda d: None)
@@ -1979,6 +1983,20 @@ case("ST-115", needs="jvm:PackLayoutRefusedTest.aLayoutTheEngineRefusesDrawsTheA
 case("ST-116", needs="manual:主题制作网页；在电脑浏览器上手工跑（只有深色版的主题从背景图取色、勾「这个主题有浅色版」）")(lambda d: None)
 
 
+def command_tab(d, command):
+    """the commands' picker turned to the tab [command] is on, scrolled to it: opened on the chosen one's, else the first"""
+    for tab in (None, "编辑", "光标", "面板", "键盘", "开关", "笔画声调"):
+        if tab and not d.screen().find(text=tab, where="all"):
+            continue
+        if tab:
+            d.tap_text(tab, where="all", scroll=False, after=0.6)
+        for _ in range(2):
+            if d.screen().find(text=command, where="all"):
+                return
+            dialog_scroll(d)
+    raise Blocked(f"命令的标签页里没有「{command}」")
+
+
 @case("ST-120", base="B0-设置", mutates=True, visual=True)
 def st120(d):
     pinyin_keyboard(d, "九键")
@@ -1991,11 +2009,7 @@ def st120(d):
     if len(change) != 1:
         raise Blocked(f"上滑卡片里的「换」不是一个：{s.texts()[-16:]}")
     d.tap(change[0].c, 0.8)
-    # the five strokes at the list's end
-    for _ in range(4):
-        if any(n.text == "笔画：折" for n in d.screen().app()):
-            break
-        dialog_scroll(d)
+    command_tab(d, "笔画：折")
     s = d.wait(lambda s: s if any(n.text == "笔画：折" for n in s.app()) else None, 5, what="命令列表里的笔画")
     strokes = [t for t in ("笔画：横", "笔画：竖", "笔画：撇", "笔画：点", "笔画：折") if any(n.text == t for n in s.app())]
     d.shot("app", "命令列表：五种笔画")
@@ -2396,7 +2410,7 @@ def st169(d):
     return "外观的主题页，Pixel 看得见"
 
 
-KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False),
+KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False), ("手势", False),
              ("键面", True), ("按键时弹出显示字符", False), ("中文键盘字母大小写", False),
              ("长按和滑动", True), ("长按延迟", False), ("滑动方向", False), ("滑动图标位置", False), ("打字时不触发编辑类滑动", False),
              ("空格和语言键", True), ("长按空格", False), ("滑动空格移动光标", False), ("显示语言切换键", False)]
@@ -2405,11 +2419,11 @@ KEYS_PAGE = [("按键字符和快捷键", False), ("工具栏按钮", False),
 @case("ST-248", base="B0-设置", visual=True)
 def st248(d):
     home(d, "按键")
-    d.shot("app", "按键页：两条链接在最上面，下面键面一组")
+    d.shot("app", "按键页：三条链接在最上面，下面键面一组")
     rows = [(t, cat) for t, _, cat in d.pref_rows()]
     d.shot("app", "按键页翻到底：长按和滑动、空格和语言键")
     check(rows == KEYS_PAGE, f"按键页从上往下是 {rows}")
-    return "两条链接、三组，各行的顺序对，没有语音的行"
+    return "三条链接、三组，各行的顺序对，没有语音的行"
 
 
 def lit_rows(d, titles):
@@ -4663,6 +4677,9 @@ def st335(d):
 
 
 case("ST-290", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testToolbarPage")(lambda d: None)
+case("ST-406", platforms="ios,harmony", needs="iosunit,manual:iOS 单测 ThemesTests.testAnEncryptedSogouSkinIsRefused；Rust youmo-themes 的 an_encrypted_sogou_skin；鸿蒙手工照做")(lambda d: None)
+case("ST-407", platforms="ios", needs="iosunit:单测 AboutTests 的 testTheSourceIsTheTagsOfThisBuild")(lambda d: None)
+case("ST-405", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testAboutFilingNumber；单测 AboutTests")(lambda d: None)
 case("ST-291", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSoundAndSharedPages")(lambda d: None)
 case("ST-292", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testLookPage")(lambda d: None)
 case("ST-399", platforms="ios", needs="ios:SettingsPagesUITests 的 testSoundAndSharedPages；外观页看截图")(lambda d: None)
@@ -4891,6 +4908,12 @@ def st380(d):
     titles = _layout_texts(d.hdc.layout())
     ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "open-settings")}
     d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    d.fill("try-lines", "a long text that would run out of the card " * 3)
+    layout = d.hdc.layout()
+    box = lambda i: tuple(map(int, re.findall(r"-?\d+", d._node(i, layout)["bounds"])))
+    told, field = box("try-told"), box("try-lines")
+    d.clear()
+    d._home()
     # a phone's screen ends above the packs
     d._scroll_to("pack-state")
     ids["pack-state"] = d._node("pack-state")
@@ -4903,6 +4926,7 @@ def st380(d):
     check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
     check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
     check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
+    check(told[2] <= field[2] and told[3] <= field[1], f"「App 收到」{told} 超出卡片，输入框 {field}")
     return f"三步都在、打了勾；{pack}"
 
 
@@ -5228,3 +5252,102 @@ def st388(d):
     d.shot("full", "再点一下：结束，没有残留的「识别中」")
     check(d._node("keyboard") is not None, "语音后键盘不见了")
     return "三个状态都截了图"
+
+
+case("ST-480", needs="manual:主题制作网页；起名字、保存后的说明在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-481", needs="manual:主题制作网页；点键改键在浏览器上看，规则由 panels-smoke.mjs 查")(lambda d: None)
+case("ST-482", needs="manual:主题制作网页；预览和手机上的背景图、导入时的提醒对着看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-483", needs="manual:主题制作网页；照片主题看不看得清在浏览器和手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-484", needs="manual:主题制作网页；问题列表在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-485", needs="manual:主题制作网页；配色页在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-486", needs="manual:主题制作网页；预览在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-487", needs="manual:主题制作网页；手机、电脑浏览器各看一遍，规则由 panels-smoke.mjs 查")(lambda d: None)
+case("ST-488", needs="manual:主题制作网页；网页上做、手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+
+
+def key_sound_themes(d, *names):
+    """the packs of uat/tools/key_sounds_theme.py in 下载"""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "key_sounds_theme.py")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, tool, tmp], check=True)
+        for n in names:
+            push_download(d, os.path.join(tmp, f"{n}.theme"), n)
+
+
+@case("ST-530", base="B0-设置", mutates=True)
+def st530(d):
+    key_sound_themes(d, "uat-key-sounds")
+    import_theme(d, "uat-key-sounds")
+    appearance_tab(d, "主题")
+    item = custom_item(d)
+    check(item, "导入后主题列表里没有它")
+    d.tap(item.c, 1.5)
+    app_prefs(d, {"sound_on_keypress": "Enabled", "key_sound_source": "FollowTheme"})
+    d.sh("logcat -c")
+    d.open_page("text")
+    d.type("asda")
+    k = d.keys()
+    d.tap(k["space"], 0.3)
+    d.tap(k["bksp"], 0.5)
+    log = d.sh("logcat -d | grep 'theme sound'")
+    loaded = re.findall(r"theme sound \S+ wav status=(-?\d+) (\S+)", log)
+    check(len(loaded) == 30 and len({n for _, n in loaded}) == 30 and all(s == "0" for s, _ in loaded), f"载进来的文件：{loaded}")
+    played = re.findall(r"theme sound played (\S+)", log)
+    check(played == ["a.wav", "s.wav", "d.wav", "a.wav", "space.wav", "backspace.wav"], f"放的文件：{played}")
+    delete_custom(d)
+    return f"30 个文件各载一次；依次放了 {'、'.join(played)}"
+
+
+@case("ST-531", base="B0-设置", mutates=True)
+def st531(d):
+    key_sound_themes(d, "uat-key-sounds-files", "uat-key-sounds-long", "uat-key-sounds-max")
+    for name, why in (("uat-key-sounds-files", "超过 64 个"), ("uat-key-sounds-long", "超过 8 MB")):
+        import_theme(d, name)
+        said = d.screen().texts("all")
+        check(any(why in t for t in said), f"{name}：{said}")
+        d.tap_text("确定", where="all", scroll=False)
+        check(not custom_item(d), f"{name} 被拒绝了却留在主题列表里")
+    import_theme(d, "uat-key-sounds-max")
+    item = custom_item(d)
+    check(item, "64 个文件的主题没导进来")
+    d.tap(item.c, 1.5)
+    app_prefs(d, {"sound_on_keypress": "Enabled", "key_sound_source": "FollowTheme"})
+    d.sh("logcat -c")
+    d.open_page("text")
+    d.type("ab")
+    log = d.sh("logcat -d | grep 'theme sound'")
+    loaded = re.findall(r"theme sound \S+ wav status=(-?\d+) \S+", log)
+    check(loaded == ["0"] * 64, f"载进来的文件：{loaded}")
+    played = re.findall(r"theme sound played (\S+)", log)
+    check(played == ["k0.wav", "k1.wav"], f"放的文件：{played}")
+    delete_custom(d)
+    return "两个超限的被拒并说了原因；64 个文件的能导入，都载进来了"
+
+
+case("ST-532", needs="manual:主题制作网页；网页上配、手机上听，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+
+
+@case("ST-533", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、按键音的日志")
+def st533(d):
+    s19 = sys.modules["uat_19_motion_notices"]
+    d.settings(sound_on_keypress="Enabled")
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "key_sounds_theme.py")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, tool, tmp], check=True)
+        said = s19._hm_use(d, os.path.join(tmp, "uat-key-sounds.theme"), "uat-key-sounds")
+    check("带按键音：字母键、空格、回车、退格、单个按键。" in said, f"确认框「{said}」")
+    d.open_field("text")
+    time.sleep(2)
+    # before any key
+    loaded = d.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: theme sounds'")
+    check("backspace,enter,letter,space keys=26" in loaded, f"载进来的主题声音：{loaded}")
+    d.type("as", 2)
+    d.clear()
+    s19._hm_drop(d, "uat-key-sounds")
+    return "键盘一弹出就载进四类和 26 个单键的声音"
+
+
+case("ST-534", platforms="ios", needs="manual:iOS 导入 uat-key-sounds.theme 听按键音，看键盘日志 youmo theme sounds … keys=26")(lambda d: None)
+case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)
+case("ST-501", platforms="harmony", needs="manual:鸿蒙真机上手工照做：点行、读屏")(lambda d: None)
+case("ST-502", platforms="harmony", needs="manual:鸿蒙真机上看动效")(lambda d: None)

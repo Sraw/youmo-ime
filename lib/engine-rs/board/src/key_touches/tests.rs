@@ -464,6 +464,10 @@ fn a_line_drawn_is_a_tone_where_the_filter_is_by_tones() {
     assert_eq!(draw((0.3, 75.0), (1.5, 75.0)), "tone 1");
     assert_eq!(draw((0.3, 130.0), (1.5, 20.0)), "tone 2");
     assert_eq!(draw((0.3, 20.0), (1.5, 130.0)), "tone 4");
+    // each from its other end, begun where a down is: 75 down the keys
+    assert_eq!(draw((1.5, 75.0), (0.3, 75.0)), "tone 1");
+    assert_eq!(draw((1.5, 75.0), (0.3, 185.0)), "tone 2");
+    assert_eq!(draw((1.5, 75.0), (0.3, -35.0)), "tone 4");
     // straight down is no tone: nothing typed, the key let go
     assert_eq!(draw((1.5, 20.0), (1.5, 200.0)), "");
 }

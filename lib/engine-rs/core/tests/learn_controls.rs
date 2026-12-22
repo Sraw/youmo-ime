@@ -983,3 +983,30 @@ fn a_clear_of_everything_the_record_does_not_take_keeps_the_words_deleted_beside
     s.forget("直到");
     assert!(holding(&s.dir, "指导").contains(&".kept".to_string()));
 }
+
+// @Uat("PR-21")
+#[test]
+fn the_recent_is_cleared_after_a_clock_days_ahead_was_put_right() {
+    for restored in [false, true] {
+        let s = Scene::new();
+        s.until();
+        s.clock.minutes(3 * 24 * 60);
+        // the first commit of a day folds what is before it, at a cut days ahead
+        s.until();
+        if restored {
+            s.log().event(|minute, _| LearnRecord::Restored { minute });
+        }
+        // the next start's clock is right
+        let mut s = s.reopened(Refusing::default());
+        let now = (s.clock.now() / MINUTE) as i32;
+        let ahead = if restored { s.log().state().restored_minute } else { s.log().state().cut };
+        assert!(ahead > now, "restored {restored}: {ahead}");
+        s.guide();
+        assert_eq!(s.uses(), (1, 1), "restored {restored}");
+        let mut told = Vec::new();
+        let cleared = s.control.clear_recent(Span::TenMinutes, &mut |m| told.push(m)).unwrap();
+        assert_eq!((cleared, told), (Some(now - 10), vec![now - 10]), "restored {restored}");
+        assert_eq!(s.uses(), (0, 0), "restored {restored}");
+        assert!(uses(s.log().state(), "直到") > 0, "restored {restored}: what was folded stays");
+    }
+}

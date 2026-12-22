@@ -320,6 +320,19 @@ final class ThemesTests: XCTestCase {
         XCTAssertThrowsError(try themes.open(path: skin.path, name: "uat-skin.txt", codec: SkinCodec()))
     }
 
+    /// An encrypted Sogou skin is refused as such: this build holds neither Sogou's key nor its cipher.
+    // @Uat("ST-406")
+    func testAnEncryptedSogouSkinIsRefused() throws {
+        let skin = dir.appendingPathComponent("a.ssf")
+        try (Data("Skin".utf8) + Data([1, 0, 0, 0]) + Data(repeating: 7, count: 32)).write(to: skin)
+        let themes = Themes(home: dir.path)
+        XCTAssertThrowsError(try themes.open(path: skin.path, name: "a.ssf", codec: SkinCodec())) {
+            guard case TypingError.Failed(let message) = $0 else { return XCTFail("\($0)") }
+            XCTAssertEqual(message, "这个搜狗皮肤是加密的，导入不了：请换一个皮肤")
+        }
+        XCTAssertEqual(try themes.list().count, 0)
+    }
+
     func testTheSkinCodec() throws {
         let codec = SkinCodec()
         // two pixels, the first half seen through
@@ -329,12 +342,6 @@ final class ThemesTests: XCTestCase {
         XCTAssertEqual([UInt8](back.rgba), [255, 0, 0, 128, 0, 255, 0, 255])
         XCTAssertNil(codec.image(bytes: png, most: 1))
         XCTAssertNil(codec.image(bytes: Data("no image".utf8), most: 100))
-        // openssl enc -aes-256-cbc of "youmo", key 00…1f, iv 00…0f
-        let sealed = Data(base64Encoded: "erRbRz5lBf85Mzaig3xwMw==")!
-        let key = Data(0..<32), iv = Data(0..<16)
-        XCTAssertEqual(codec.unseal(sealed: sealed, key: key, iv: iv), Data("youmo".utf8))
-        XCTAssertNil(codec.unseal(sealed: sealed.prefix(15), key: key, iv: iv))
-        XCTAssertNil(codec.unseal(sealed: sealed, key: key, iv: Data(1..<17)), "a wrong padding")
     }
 
     /// A path's points, one list a part (a move or line 1, a quadratic 2, a cubic 3).

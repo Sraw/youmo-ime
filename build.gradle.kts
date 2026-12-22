@@ -51,8 +51,8 @@ tasks.register("verifyApp29") {
 }
 tasks.register("verifyPlay") {
     group = "verification"
-    description = "Google Play's build compiled (src/play); it makes the text pack, whose size the code holds. CI: unit_test.yml, pull_request.yml"
-    dependsOn(":app:compilePlayKotlin")
+    description = "Google Play's build compiled (src/play) and its permissions checked; it makes the text pack, whose size the code holds. CI: unit_test.yml, pull_request.yml"
+    dependsOn(":app:compilePlayKotlin", ":app:checkPermissionsPlay")
 }
 tasks.register("verify") {
     group = "verification"

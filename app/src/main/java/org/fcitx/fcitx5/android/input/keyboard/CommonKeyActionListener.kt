@@ -11,7 +11,9 @@ import androidx.core.content.ContextCompat
 import androidx.lifecycle.lifecycleScope
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeoutOrNull
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FcitxKeyMapping
@@ -26,6 +28,7 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.pinyin.ShuangpinScheme
 import org.fcitx.fcitx5.android.engine.rs.RustBackspaceSwipe
+import org.fcitx.fcitx5.android.engine.rs.RustBar
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustDoubleSpace
 import org.fcitx.fcitx5.android.engine.rs.RustKeyRules
@@ -70,6 +73,7 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction.UnicodeAction
 import org.fcitx.fcitx5.android.input.picker.PickerWindow
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.input.status.StatusAreaWindow
 import org.fcitx.fcitx5.android.input.voice.VoiceFeature
 import org.fcitx.fcitx5.android.input.wm.InputWindowManager
 import org.fcitx.fcitx5.android.pack.PackKind
@@ -77,6 +81,9 @@ import org.mechdancer.dependency.Dependent
 import org.mechdancer.dependency.manager.ManagedHandler
 import org.mechdancer.dependency.manager.managedHandler
 import org.mechdancer.dependency.manager.must
+
+// past it a key has no answer: nothing it changed
+private const val SINGLES_ANSWER_MS = 1000L
 
 class CommonKeyActionListener :
     TypedComponent<CommonKeyActionListener>(), Dependent, ManagedHandler by managedHandler(), InputBroadcastReceiver {
@@ -101,10 +108,17 @@ class CommonKeyActionListener :
             numberPad = { showKeyboard(NumberKeyboard.Name) },
             candidateReading = bar::toggleCandidateReading,
             toolbar = bar::toggleToolbar,
+            panel = ::togglePanel,
         ) { !preeditState.isEmpty }
     }
 
     private val keyboardWindow get() = windowManager.getEssentialWindow(KeyboardWindow) as KeyboardWindow
+
+    // ⋯'s tap, whether ⋯ is there or not; run over the panel, back to the keys
+    private fun togglePanel() {
+        if (windowManager.currentWindow is StatusAreaWindow) windowManager.attachWindow(KeyboardWindow)
+        else windowManager.attachWindow(StatusAreaWindow())
+    }
 
     // as a panel's 123 and its letters key do
     private fun showKeyboard(name: String) {
@@ -370,6 +384,18 @@ class CommonKeyActionListener :
     }
 
     var pet: ((KeyAction) -> Unit)? = null
+    // 全/单 folded or not; the list itself shows it, so only a screen reader is told
+    private fun flipSingles(source: KeyActionListener.Source) {
+        val filter = EngineState.filter.value
+        if (!filter.typing || RustBar.filterBar(imName) == RustBar.FILTER_NONE) return
+        listener.onKeyAction(SymAction(KeySym(UNICODE + SymAction.singlesKey())), source)
+        // the engine may take none of it (快速输入 open, 手写 shown), and answers later
+        service.lifecycleScope.launch {
+            val now = withTimeoutOrNull(SINGLES_ANSWER_MS) { EngineState.filter.first { it.singles != filter.singles } } ?: return@launch
+            service.announce(service.getString(if (now.singles) R.string.filter_singles_on else R.string.filter_singles_off))
+        }
+    }
+
     val listener: KeyActionListener by lazy {
         KeyActionListener { action, source ->
             BoardLog.sink?.action(action, source)
@@ -424,6 +450,9 @@ class CommonKeyActionListener :
                     KeyCommand.SwitchInputMethod, KeyCommand.ChooseInputMethod -> shortcutRunner.run(action.shortcut)
                     // what is typed stays: 筛选方式 then filters it, the toolbar shows once it is done
                     KeyCommand.FilterKind, KeyCommand.Toolbar -> shortcutRunner.run(action.shortcut)
+                    // as ⋯: what is typed stays. A turn later: two fingers are still on the keys it takes away
+                    KeyCommand.Panel -> ContextCompat.getMainExecutor(context).execute { shortcutRunner.run(action.shortcut) }
+                    KeyCommand.Singles -> flipSingles(source)
                     // the engine's stroke or tone key whatever 在键上划 is; it does nothing with nothing typed
                     else -> when (val key = command?.stroke?.let { SymAction.stroke(it) } ?: command?.tone?.let { SymAction.tone(it) }) {
                         null -> afterPendingInput {

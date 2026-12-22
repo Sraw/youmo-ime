@@ -110,6 +110,8 @@ impl FieldPolicy {
         let mut after = Some(after);
         let mut asked: Option<Option<Vec<u16>>> = None;
         let mut after_once = || asked.get_or_insert_with(|| after.take().and_then(|a| a())).clone();
+        // before it is read: what is no longer fresh is no context, but a field emptied of it was sent all the same
+        let held = !self.sensitive && self.memory.holds();
         let context = self.context(
             now,
             || {
@@ -122,7 +124,7 @@ impl FieldPolicy {
         let following = if self.sensitive { None } else { after_once() };
         let read = read.flatten();
         Some(ToldContext {
-            cleared: !context.is_empty() && read.as_ref().is_some_and(Vec::is_empty),
+            cleared: held && [&read, &following].iter().all(|side| side.as_ref().is_some_and(Vec::is_empty)),
             before: context,
             host: true,
             started,
@@ -135,5 +137,43 @@ impl FieldPolicy {
     /// This app's own dialogs are sensitive: typing a word to add it would otherwise learn its pieces.
     pub fn own_app(field_package: Option<&str>, own_package: &str) -> bool {
         field_package == Some(own_package)
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    fn u(s: &str) -> Vec<u16> {
+        s.encode_utf16().collect()
+    }
+
+    // (why, how long after it was written, what is done meanwhile, what is read before and after the cursor, what is
+    // told: before it, and whether the field was cleared)
+    // @Uat("PY-75")
+    #[test]
+    fn a_field_emptied_of_what_was_written_is_cleared_however_long_after() {
+        type Meanwhile = fn(&mut ContextMemory);
+        type Row<'a> = (&'a str, i64, Meanwhile, (Option<&'a str>, Option<&'a str>), (&'a str, bool));
+        let (soon, late) = (1, ContextMemory::FRESH_MILLIS + 1);
+        let rows: [Row<'_>; 9] = [
+            ("sent at once", soon, |_| {}, (Some(""), Some("")), ("打了", true)),
+            ("sent long after: no context any more", late, |_| {}, (Some(""), Some("")), ("", true)),
+            ("a selection deleted", late, |m| m.backspace(0, 2), (Some(""), Some("")), ("", false)),
+            ("each deleted", late, |m| (0..2).for_each(|_| m.deleted()), (Some(""), Some("")), ("", false)),
+            ("one deleted", late, ContextMemory::deleted, (Some(""), Some("")), ("", true)),
+            ("text after the cursor", late, |_| {}, (Some(""), Some("好")), ("", false)),
+            ("what is after not said", late, |_| {}, (Some(""), None), ("", false)),
+            ("not said", late, |_| {}, (None, Some("")), ("", false)),
+            ("there still", late, |_| {}, (Some("打了"), Some("")), ("打了", false)),
+        ];
+        for (why, now, meanwhile, (before, after), (context, cleared)) in rows {
+            let mut p = FieldPolicy::default();
+            p.focus_another("chat", false, false);
+            p.memory.committed(&u("打了"), -1, 0);
+            meanwhile(&mut p.memory);
+            let told = p.told(now, || before.map(u), || after.map(u), false, false).unwrap();
+            assert_eq!((told.before, told.cleared), (u(context), cleared), "{why}");
+        }
     }
 }

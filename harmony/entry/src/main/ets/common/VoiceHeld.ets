@@ -6,7 +6,8 @@
 export const RECOGNIZING = '识别中…';
 // ffi-ohos CardStatus's lines of a talk still listening: one dequeued after the lift is stale (the run says only
 // 识别中… or a notice once it stops)
-const LISTENING: string[] = ['准备中…', '加载中…', '正在听…', '麦克风没有声音'];
+const HEARING = '正在听…';
+const LISTENING: string[] = ['准备中…', '加载中…', HEARING, '麦克风没有声音'];
 
 /** What of the layer a talk's turns change (VoiceShown's). */
 export interface HeldShown {
@@ -20,11 +21,16 @@ export class VoiceHeld {
   private down: boolean = false;
   // lifted, the talk still on: the wave no longer moves
   private lifted: boolean = false;
+  // the microphone and the models are in; felt already, once a talk
+  private hearing: boolean = false;
+  private cued: boolean = false;
 
   /** A talk begins: [held] the space, else tapped. */
   began(held: boolean): void {
     this.down = held;
     this.lifted = false;
+    this.hearing = false;
+    this.cued = false;
   }
 
   /** The finger let go, the talk on to recognize what was said. */
@@ -36,11 +42,28 @@ export class VoiceHeld {
     shown.level = 0;
   }
 
-  /** The talk's status [line]: kept from the layer while the finger is down; once lifted, a listening one is stale. */
-  status(shown: HeldShown, line: string): void {
+  /** The talk's status [line]: kept from the layer while the finger is down; once lifted, a listening one is stale.
+   *  True: speak now, to be felt. */
+  status(shown: HeldShown, line: string): boolean {
     if (!this.down && !(this.lifted && LISTENING.includes(line))) {
       shown.status = line;
     }
+    this.hearing = this.hearing || line === HEARING;
+    return this.cue(shown);
+  }
+
+  /** The held finger in the cancel zone or back out of it; true as [status]'s, held back while in it. */
+  zone(shown: HeldShown, cancelling: boolean): boolean {
+    shown.cancelling = cancelling;
+    return this.cue(shown);
+  }
+
+  private cue(shown: HeldShown): boolean {
+    if (this.cued || !this.hearing || this.lifted || shown.cancelling) {
+      return false;
+    }
+    this.cued = true;
+    return true;
   }
 
   /** The talk's wave [level]: still once lifted. */

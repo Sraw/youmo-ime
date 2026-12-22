@@ -84,6 +84,8 @@ impl SkinPlatform for Platform<'_> {
         if self.late() { String::new() } else { Charset::Gb18030.string(bytes) }
     }
 
+    // without it the trait's none: the container refused as SogouEncrypted
+    #[cfg(feature = "sealed-skins")]
     fn sogou_plain(&self, container: &[u8], max_bytes: i32) -> R<Option<Vec<u8>>> {
         // "Skin" and a version, before the cipher text
         let Some(sealed) = container.get(8..).filter(|s| !s.is_empty() && !self.late()) else { return Ok(None) };

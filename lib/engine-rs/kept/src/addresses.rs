@@ -131,6 +131,8 @@ pub struct Strip {
     // the book without its addresses, offered while they are not remembered
     bare: AddressBook,
     learning: AddressLearning,
+    // the book before [Strip::pause] and after
+    paused: Option<(AddressBook, AddressBook)>,
 }
 
 impl Strip {
@@ -143,6 +145,7 @@ impl Strip {
             book: AddressBook::default(),
             bare: AddressBook::default(),
             learning: AddressLearning::default(),
+            paused: None,
         }
     }
 
@@ -158,6 +161,7 @@ impl Strip {
         lists: AddressLists,
         remember: bool,
     ) -> io::Result<()> {
+        self.resume().ok();
         self.field = field;
         let stored = read(&self.kept);
         let learned = self.learns;
@@ -204,8 +208,44 @@ impl Strip {
         suggest(field, before, after, &self.lists, book, READ)
     }
 
+    /// The app may go without another word, or be back at once: the field learned as it is, till [Self::resume].
+    pub fn pause(&mut self, remember: bool) -> io::Result<()> {
+        self.resume()?;
+        if !self.learns || self.learning.left().is_none() {
+            return Ok(());
+        }
+        let mut paused = None;
+        update(&self.kept, |s| {
+            let Some(left) = self.learning.held(s.forgotten) else { return };
+            let before = s.book.clone();
+            s.book.left(left.field, &left.text, &self.lists, remember, &left.started);
+            // as the file will have it, its counts in another order
+            paused = Some((before, Stored::parse(&s.text()).book));
+        })?;
+        self.paused = paused;
+        Ok(())
+    }
+
+    /// The same field goes on: what [Self::pause] learned taken back, unless the book is another since.
+    pub fn resume(&mut self) -> io::Result<()> {
+        let Some((before, after)) = self.paused.take() else { return Ok(()) };
+        update(&self.kept, |s| {
+            if s.book == after {
+                s.book = before;
+            }
+        })
+        .map(|_| ())
+    }
+
+    /// The field turned secret: nothing of it is learned, the suggestions stay.
+    pub fn unlearn(&mut self) -> io::Result<()> {
+        self.learns = false;
+        self.resume()
+    }
+
     /// The keyboard going away: the field as left learned.
     pub fn end(&mut self, remember: bool) -> io::Result<()> {
+        self.resume().ok();
         self.field = None;
         // unread, nothing is learned: the forgettings may not be the field's
         let forgotten = read(&self.kept).map(|s| s.forgotten).unwrap_or(-1);
@@ -226,6 +266,49 @@ mod tests {
 
     fn text(t: &str) -> Read {
         Read::Text(t.into())
+    }
+
+    fn kept(s: &Strip) -> Vec<(String, i32)> {
+        remembered(&s.kept).unwrap().into_iter().map(|a| (a.address, a.count)).collect()
+    }
+
+    // iOS: Control Center or an alert, or the app swiped away under it
+    #[test]
+    fn paused_a_field_is_learned_till_it_goes_on() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut s = strip(&dir);
+        let start = |s: &mut Strip, name: &str| {
+            s.start(name, Some(AddressField::Email), text(""), true, AddressLists::default(), true).unwrap();
+        };
+        let one = |a: &str| vec![(a.to_string(), 1)];
+        start(&mut s, "a");
+        s.seen(text("zhang@gmail.co"));
+        s.pause(true).unwrap();
+        s.pause(true).unwrap();
+        assert_eq!(kept(&s), one("zhang@gmail.co"));
+        s.resume().unwrap();
+        assert!(kept(&s).is_empty());
+        s.seen(text("zhang@gmail.com"));
+        s.pause(true).unwrap();
+        s.end(true).unwrap();
+        assert_eq!(kept(&s), one("zhang@gmail.com"), "once");
+
+        // forgotten in the app meanwhile: not put back
+        start(&mut s, "b");
+        s.seen(text("li@qq.com"));
+        s.pause(true).unwrap();
+        forget(&s.kept, None).unwrap();
+        s.resume().unwrap();
+        s.end(true).unwrap();
+        assert!(kept(&s).is_empty());
+
+        start(&mut s, "c");
+        s.seen(text("wang@qq.com"));
+        s.pause(true).unwrap();
+        s.unlearn().unwrap();
+        s.pause(true).unwrap();
+        s.end(true).unwrap();
+        assert!(kept(&s).is_empty(), "turned secret");
     }
 
     fn shown(s: &Strip, before: &str) -> Vec<String> {

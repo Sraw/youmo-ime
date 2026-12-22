@@ -70,6 +70,8 @@ data class HostAnswered(
     /** The candidate bar's 形: shown, and lit (an aux code being typed). */
     val auxCodeOffered: Boolean = false,
     val auxCodeOn: Boolean = false,
+    /** [typing] is of what is written over the keys. */
+    val inking: Boolean = false,
     /** Why it [failed], as the engine's door throws it: a pack missing or damaged is told as such. */
     val failure: Exception? = null,
 )
@@ -124,6 +126,9 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
     fun configure(options: String, standIn: Boolean = false) = enter { configure(it, options, standIn) }
 
     fun setOwnKeys(own: List<String>?) = enter { setOwnKeys(it, own) }
+
+    /** 句首自动大写: whether a word offered at a sentence's start has a capital. */
+    fun setSentenceCaps(on: Boolean) = enter { setSentenceCaps(it, on) }
 
     /** What only the app knows, laid over every settings the host sends: the nine keys' letters, 98's tables there. */
     fun setPlatformFacts(nineKeys: NineKeyLetters, hasWubi98: Boolean) =
@@ -217,7 +222,7 @@ class RustHostDoor internal constructor(private val host: RustHost, private val 
 }
 
 internal fun answeredOf(a: RsAnswered, thrown: (EngineException) -> Exception) =
-    HostAnswered(a.im, a.failure != null, a.typing, a.predicting, a.syllables, a.syllablesId, a.syllablesSaid, a.singlesOnly, a.auxCodeOffered, a.auxCodeOn, a.failure?.let(thrown))
+    HostAnswered(a.im, a.failure != null, a.typing, a.predicting, a.syllables, a.syllablesId, a.syllablesSaid, a.singlesOnly, a.auxCodeOffered, a.auxCodeOn, a.inking, a.failure?.let(thrown))
 
 internal fun toldOf(e: RsHostEvent): HostTold = when (e) {
     is RsHostEvent.QuickPhraseUsed -> e.entry.let { HostTold.QuickPhraseUsed(QuickPhraseEntry(it.key, it.content, it.note, it.folder), e.at) }
@@ -230,7 +235,10 @@ internal fun toldOf(e: RsHostEvent): HostTold = when (e) {
 private fun eventOf(e: RsHostEvent): HostEvent = when (e) {
     is RsHostEvent.Commit -> HostEvent.Commit(e.text, e.cursor)
     is RsHostEvent.ClientPreedit -> HostEvent.ClientPreedit(formattedOf(e.text))
-    is RsHostEvent.InputPanel -> HostEvent.InputPanel(formattedOf(e.preedit), formattedOf(e.auxUp), formattedOf(e.auxDown), e.quickPhrase, e.code)
+    is RsHostEvent.InputPanel -> HostEvent.InputPanel(
+        formattedOf(e.preedit), formattedOf(e.auxUp), formattedOf(e.auxDown), e.quickPhrase, e.code,
+        e.codeSyllables.map { it.first..it.last }, e.syllableListed,
+    )
     is RsHostEvent.Candidates -> HostEvent.Candidates(e.total, e.candidates.map(::candidateOf), e.predicting, e.lead, e.leadIn)
     is RsHostEvent.Paged -> HostEvent.Paged(e.candidates.map(::candidateOf), e.cursorIndex, e.hasPrev, e.hasNext, layoutHintOf(e.layoutHint))
     is RsHostEvent.Key -> HostEvent.Key(e.sym, e.states, e.unicode, e.up, e.timestamp)

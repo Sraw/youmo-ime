@@ -32,7 +32,17 @@ final class AddressRow: UIScrollView {
 
     required init?(coder: NSCoder) { fatalError("made in code") }
 
-    func show(_ offers: [AddressOffer]) {
+    /// Others than before, or none.
+    var offered: (Bool) -> Void = { _ in }
+
+    /// [anew]: a field starts, so the bar is told of the same ones too.
+    func offer(_ now: [AddressOffer], anew: Bool = false) {
+        guard anew || now != offers else { return }
+        show(now)
+        offered(!now.isEmpty)
+    }
+
+    private func show(_ offers: [AddressOffer]) {
         self.offers = offers
         row.arrangedSubviews.forEach { $0.removeFromSuperview() }
         for (i, o) in offers.enumerated() {

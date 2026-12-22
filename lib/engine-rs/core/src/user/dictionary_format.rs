@@ -10,7 +10,7 @@ use super::dictionary_compiler::MAX_WORDS;
 use super::imports::word_text;
 use super::source_text::{escape_value, java_double, java_double_string, split_values, trim};
 use super::word_list_files::Open;
-use super::word_lists::{self, bom_charset, is_number, is_pinyin_token, split_spaces};
+use super::word_lists::{self, bom_charset, is_number, is_percent, is_pinyin_token, split_spaces};
 use crate::text::charset::{Charset, StrictLines, StrictReader};
 use crate::text::{code_points, is_ideographic, java_encoded, u16s};
 use crate::util::{JavaRandom, LinkedMap};
@@ -28,6 +28,10 @@ const PROGRESS_BYTES: u64 = 1 << 20;
 const SEED: i64 = 20261022;
 /// `MAX_LINE`: UTF-16 units of a line.
 pub const MAX_LINE: usize = 4096;
+/// UTF-8 of a kept dictionary's line at most, whichever platform reads it: a longer one no import wrote is skipped.
+pub const MAX_KEPT_LINE: usize = 3 * MAX_LINE;
+/// A kept dictionary's text at most, inflated: no file an import takes makes this much, a restored gzip bomb does.
+pub const MAX_KEPT_TEXT: usize = 1 << 30;
 const INITIALS: &str = "bpmfdtnlgkhjqxzcsryw";
 
 #[derive(Clone, Copy, Debug, PartialEq, Eq, Hash)]
@@ -752,11 +756,6 @@ struct Tokens<'l> {
     pinyin: Vec<&'l str>,
     pinyin_first: bool,
     value: Option<f64>,
-}
-
-// Rime's share of a polyphone's readings (`的	di	10%`): no weight
-fn is_percent(s: &str) -> bool {
-    s.strip_suffix('%').is_some_and(|n| !n.starts_with('-') && is_number(n, false))
 }
 
 fn tokens(line: &str) -> Option<Tokens<'_>> {

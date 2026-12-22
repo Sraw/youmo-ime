@@ -48,6 +48,7 @@ struct StateLooks {
 struct Styled {
     states: States,
     sets: Vec<StateLooks>,
+    own_sound: Option<String>,
 }
 
 impl Styled {
@@ -527,7 +528,12 @@ impl<'a> SceneBuilder<'a> {
             let parts = PARTS.iter().map(|p| c.of(&Target { part: Some(p.xml().into()), ..whole.clone() })).collect();
             sets.push(StateLooks { states: s, key: key_v, parts });
         }
-        Styled { states, sets }
+        let own_sound = if self.theme.key_sounds.is_empty() {
+            None
+        } else {
+            self.theme.key_sound(&self.key_target(board, key, Set::new(), None)).map(str::to_string)
+        };
+        Styled { states, sets, own_sound }
     }
 
     fn padless_env(&self, layout: &Layout) -> Env {
@@ -1049,6 +1055,7 @@ impl<'a> SceneBuilder<'a> {
             popup: key.key.popup.clone(),
             menu: key.key.menu.clone(),
             sound: a.sound.clone().unwrap_or_else(|| "standard".into()),
+            own_sound: styled.own_sound.clone(),
             shortcut: a.shortcut.clone(),
             letters: key.key.letters.clone(),
             lean: key.key.leans(),

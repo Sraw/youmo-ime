@@ -15,6 +15,7 @@ struct KeptBackupsView: View {
 
     var body: some View {
         Form {
+            KeptAsideNote()
             Section {
                 Button { asking = .revert(kept?.revertTime) } label: { SettingLabel(title: "退回恢复前", summary: "整份换回上次恢复前的样子") }
                     .disabled(kept?.canRevert != true)

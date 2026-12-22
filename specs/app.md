@@ -31,48 +31,60 @@ The bar above is `KawaiiBarComponent`: idle (toolbar, number row, the result of 
 autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by the board crate's `IdleBar` through engine-binding's `RustIdleBar`
 (a password field's bar is its toolbar, open unless the menu key folded it during this input (open again at the next input start), `idle_bar.rs`'s `toolbar_shut`; the number row is
 shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, the board crate's `offers_number_row`, `idle_bar.rs`:
-a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
+a password field on a keyboard without digits; never stored nor on the buttons page; first on the open toolbar; with none to open beside the left's in a free slot, `Slots.digits`, else first in ⋯'s panel), or ⌄ swiped
 sideways, and goes as the row is swiped right, `NumberRow.checkGesture`); the sum is read off the field when what the service commits
-ends with a digit, `)`, `%` or `=` (`Calculation.mayEnd` in ime-core) or at the cursor report after a Backspace, worked out by the board crate's `calculation` (with no `=` typed,
+ends with a digit, `)`, `%` or `=` (`Calculation.mayEnd` in ime-core) or, after a Backspace, once the field has told of the last one (`selection.current == selection.latest`; a held one 200 ms after it), worked out by the board crate's `calculation` (with no `=` typed,
 nothing that may be a date, a phone number, a range, a size or an id; the text after the cursor read only for a sum found, none where it goes on with it), shown as 「6」 (`CalculationUi.resultView`, replacing the sum) beside 「3+3=6」
-(`writtenView`, appended), and dropped as the cursor leaves the sum's end) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
+(`writtenView`, appended), and dropped as the cursor leaves the sum's end or that read after a Backspace finds no sum) or candidates (the board crate's bar states through engine-binding's `RustBarState` and
 `RustExpandButton`; with 联想's words, `HostEvent.Candidates.predicting` as the engine's snapshot says, a ×, `CandidateUi.dropPredictionsButton`, left of the ⌄ (and of 手写 while on), so neither moves as it comes: tapped,
 `FcitxInputMethodService.dropPredictions` → `HostCore.dropPredictions`, `EngineEvent.DROP_PREDICTIONS` while the list
 shown is still 联想's: `Action.DropPredictions`, the list alone put away, the session's context, own space and correction's undo
 kept; Escape's reset lost them, and the context told again after it had English offer a correction's typed word; 0.6.1). Its buttons besides the menu key are the user's
-(`internal.toolbarButtons`, one string: `toolbar,|,right[,|,left]`, the third section only when something is pinned at the
-left, so a version before 0.8.0 reads it with every button kept, the left's at its right): the board crate's `toolbar::ToolbarConfig`
-parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; an
-unticked one at a side read as the toolbar's unticked; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
-offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end),
+(`internal.toolbarButtons`, one string: `toolbar,|,right[,|,left]`, the third section only when something is at the
+left, `-name` for one off the bar; after the list `+name` for one put in ⋯'s panel, the newest last, and `!name` for one hidden; off the bar with
+neither mark it is in the panel where the platform's own panel has it, else hidden; `+` alone once the user has moved a button, `++` after it while none has been put on a side:
+from then on each has one place, till then the panel repeats its own that are on the bar. So what 0.7.3 wrote looks as it did, and 0.7.3 skips the marks and keeps every
+button; a name this version does not know is kept in its section): the board crate's `toolbar::ToolbarConfig`
+parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ⋯ `more` is a button like the others but for its own panel, and a list without it has it last on the toolbar; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
+offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar,
 which at the left (after the menu key, or in its slot where 显示展开按钮, `internal.toolbarExpandButton`, is off and no screen reader
 is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
 `IdleUi.arrange` places them. The bar is split into slots of one width, `Layout::slots` (the board crate's `toolbar.rs`), again as its width
-changes: as many as fit at about a bar button's own width, never fewer than the menu key, the right's and two between; the
+changes: as many as fit at about a bar button's own width, narrower for at least seven and for every button at the sides, ⋯ and a pet's room; the sides may take every slot but ⋯'s once the user put a button on one in 0.8.0 (`Layout.arranged`, the list's `+` without `++`), before that two stay between them as ever and a pet takes the toolbar's (`Layout::slots`); the
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
-between, ⋯ last, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`) are entries first in the ⋯ panel
-(`StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`, the panel's own entries not again; 手写 lit and greyed there
-as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
-past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
-show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
-read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
-A long press on a button (`KawaiiBarComponent.setLongPress`, `RustBarRules.toolbarPress`) opens a `PopupMenu` of the crate's
-`toolbar::choices` for where it is (pin left or right, unpin, remove, 工具栏设置…), save at once with an undo chip; a pin is refused
-(「栏太窄，放不下」, `toolbarEdited` null) where the sides would leave fewer than two slots between. Pinned 🌐 (the input method
+between, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`; never ⋯: past the last slot it takes that one), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
+(`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
+as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. With 按钮均匀排开 (`internal.toolbarEvenSpacing`, off)
+and no menu key by the switch, the bar at rest (`Display.Empty`) has its buttons, the left's then the right's, evenly over its whole width (`toolbar::spread`: spots in px, a touch
+between two the nearer's, a pet's reach left out; one alone on its side); `IdleUi.Body` slides such a touch onto its button and takes a swipe across begun anywhere but on 收起 (its own swipe) and on ← / → (they move the cursor). There being no middle, the address suggestions are then
+`Display.Addresses`, which covers the bar as a clip does, till the arrow or till others are offered; the dictionaries' progress has the middle, so the buttons go to the sides for it. A landscape bar's slots
+past the toolbar's last stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
+show but ⋯ (`Slots.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
+read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion); with ⋯ elsewhere or hidden too there is no menu key (`Slots.menu`, counted with its slot taken, so the freed one does not bring it back) nor
+a swipe, and the 工具栏 command opens the panel.
+What covers the bar (`Display::covers`, `IdleUi.covered`: a clipboard suggestion, a sum's result, a password manager's logins) takes both sides' room
+too, all but the first slot, always the arrow then: it opens the toolbar, or with nothing to open goes back to the bar at rest (read 「返回工具栏」; `IdleBar::menu_tapped`), and the right's last; the buttons are in their slots
+after it. The address suggestions, there for the whole field, cover nothing: shown where the empty middle has two slots (`Slots.addresses`).
+A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
+`ToolbarConfig::menu`: the places it is not in (left, right, on the toolbar, the panel, hidden), greyed where the bar has no room, and 工具栏设置…; saved at once with an undo
+chip that says whom it sent to the panel (`toolbarMoved`: a full toolbar's last shown makes way). The same menu is the settings page's. The gear has none but the way to that page, so
+nobody locks himself out. Pinned 🌐 (the input method
 picker) and the cursor arrows (their repeat) keep their own long press; on the toolbar every button has the menu
 (`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
-menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) lists three headed sections (`Item.Section`,
-not draggable: `DynamicListAdapter.removable`), written back by `toolbar::ToolbarConfig::arranged`, and previews the bar at
-the screen's width. A dragged row is told to the page once, as it is let go (`DynamicListAdapter.dropped`), not at each row crossed.
+menu key's tap (`IdleBar::swiped`). The `panel` command (`CommonKeyActionListener.togglePanel`, two fingers down by default) opens
+⋯'s panel whatever the bar shows and whether ⋯ is there, what is typed left as it is. The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
+in the theme's colours, over the panel's buttons and the hidden (`ToolbarEditor`; `ToolbarRow`, `ToolbarGrid`): the crate's `page` says what is where, `held_over` where a held button would go, `moved` and
+`stepped` what is stored, `ToolbarPlaceMenu` does by taps all a drag does. The editor follows the finger in its own `dispatchTouchEvent`, for the view a drag began on is laid anew under it;
+a bar's button lifts as it is moved, one in the panel by a long press, for a move there scrolls. Undos go with the page, and when the stored list changed beside it.
 A bar arranged before 手写 was on the list (0.6.0's, `RustBarRules.handwritingNeverOffered`) gets it after 表情 at the start (`AppPrefs.offerHandwriting`, in `dropRetired`). It asks the library only for a bar that was arranged and does not answer by itself, so a default install does not load it on the main thread. The ⋯ panel's own actions live in `PanelActions`, called by
 `StatusAreaWindow` and the bar's buttons alike. A new panel entry that should be a button too is a
 `ToolbarButton`, its `ToolbarButtonLooks`, its icon in `BarIcons.of` (a name a theme may replace; `Icons.TOOLBAR` if new), its action in `PanelActions`, and a branch in
-`KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same).
-简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, unticked by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells); being the panel's own (`PanelActions.OWN`) they are never added to it as overflow.
-单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where youmo-host's `input_context::NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL or email; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS`, TYPE_NULL or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page shows its summary under its name (`DynamicListUi`'s `describe`).
+`KawaiiBarComponent.tap` (the bar's button and its row in ⋯'s panel press the same), and its place in the crate's `toolbar::PANEL` (each platform's own list) if the panel has it from the start.
+简繁, 全角 and 中英文标点 (`TradSimp`, `FullWidth`, `Punctuation`, in the panel by default) activate the engine's status action of their name and are drawn by its state (`lit`, `BarIcons.of(button, on)`, the same pictures as the panel's engine cells).
+单词提示 (`ToolbarButton.WordHint`, not on the bar by default) is English's `EngineSettings.ENGLISH_SUGGEST` flipped from the bar: ime-core's `WordHint` says where it is offered (`Situation.wordHint`: English, not where youmo-host's `input_context::NO_WORD_HINTS` keeps English from suggesting anyway, the mask `KeyRouter` reads: the board's `english_field`, a password, URL, email or terminal; `CapabilityFlags.fromEditorInfo` sets NoSpellCheck for a shown password alone, Terminal for a field of no class, and reads no `TYPE_TEXT_FLAG_NO_SUGGESTIONS` or number class, which go by the settings) and what a tap writes; the tap commits a half-typed word as typed (`commitAndReset`, the engines' sessions being made anew) and sets the English page through `HostApi.setImOptions`, the settings page's own switch. Its state, icon (`word-hint`/`word-hint-off`) and lit are `EngineState.englishSuggests`, a flow the bar collects (set from the settings page with the keyboard up too); the toolbar buttons page's menu says it is English's alone (`ToolbarPlaceMenu.note`).
 The toolbar's 手写 (061-handwriting-toolbar) is such a button, pinned by default (the crate's default: 表情, 手写,
 语音, 收起; `RustBarRules.withHandwritingPinned` for a bar arranged before, `AppPrefs.pinHandwriting`), offered where
 `HandwritingMode.offered` (not English, not a password). Its state is `Internal.handwritingOpen`, kept across
@@ -173,6 +185,13 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
    its touch area under 48 dp (the user, 2026-11-17).
 6. **In the keyboard only this notice**: no `Toast` (Android 13 drops an input method's, see
    [pitfalls](pitfalls.md)), no `Snackbar`. A toast only when no keyboard is shown to say it on.
+
+What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
+field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
+field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
+A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
+start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
@@ -326,10 +345,10 @@ input method types on: u on full pinyin's, 双拼's U, or a grouped keyboard's c
 `toolbar::reading_flipped`, the style turned off kept in `candidate_reading_last`. What a platform has not (`touch_door::DONE`, `scene::DONE`: HarmonyOS's IME Kit undoes nothing)
 is not offered there (`offered_here`) and does nothing, the line kept (the iOS and HarmonyOS pickers still list the one stored). `SwipeSlots` keeps a line whose value is of a command's shape but
 unknown (from 0.8.0; 0.7.3 drops it as it saves) till that way of the key is set (a dialog's OK writes the ways changed alone) or the key reset, and a key renamed takes it along; the pet's and the scroll lists' stores always have.
-Every platform's command pickers (a way's, a scroll list's 加命令…) list the commands under the board crate's `shortcut::Group`s
-(编辑, 光标与选择, 面板, 输入法与键盘, 开关, 笔画; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
+Every platform's command pickers (a way's, a scroll list's 加命令…) show a tab a group, the board crate's `shortcut::Group`s
+(编辑, 光标, 面板, 键盘, 开关, 笔画声调; Android's `CommandPicker` for all its users; `shortcut::grouped`, each group's in `KeyCommand::ALL`'s order), from its doors:
 keys_door's op 33 (`RustCommandGroups`, ime-core's `KeyCommand.group` its mirror), iOS's `swipe_command_groups`/`scroll_command_groups`,
-HarmonyOS's `SwipePageDoor.commandGroups`. The pet's picker keeps its own order (`pet_stores::offered`).
+HarmonyOS's `SwipePageDoor.commandGroups`. The pet's shows those of them it runs (`pet_stores::offered`), 不做什么 over the tabs.
 
 A key's `KeyDef` is made from its layout's node by `SceneKeyDef` (the scene draws it): its name, its
 shortcut, its long press and behaviours (`Press`, `LongPress`, `Repeat`,
@@ -347,7 +366,7 @@ action long presses (符 quick phrase, 123 Unicode, opening with nothing listed,
 `SlotDefaults` the default slots. A layout's own `swipe-up`/`alt` is its default first (`NodeFacts.layoutFirst`): since 0.6.1 a theme pack's never reaches it (KeyData puts the app's key's of the name in its place), only a custom layout's on a name of its own; a group key's corner is the built-in table's at `NodeFacts.place`, the place of the app's key of its name (KeyData), none for a name of its own;
 the grouped keys read only the built-in symbols, never the full keyboard's user lists. The user's layer is ime-core
 `input/keys/`: `KeyLists` parses and writes `key_lists` (`@2` then `keyid\toff` or `keyid\tset\t<*|!|:item>\t…`, at most
-16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
+16 items of 16 code points (every built-in default fits, the longest 13; the popup ≤ 4 rows; the editor adds no 17th and says so), 16 KB in all, as `key_swipes` (the schema's `LONG_TEXT_MAX`, what a backup carries: 0.7.3 takes 4 KB of it; the editor refuses to grow past it, `tooLong` and the shared page's `too_long`), `KeyShortcuts.escape`d, bad lines skipped, a line equal to the editor's default dropped; a list with any item marked is
 written `@3` (061-text-variables §4.1), every item its marks' letters, `|` and the item (`v|$year年`, `|,`): `v`
 (`ItemMark.Variables`, 使用变量: a text of `TextVariables`, at most 64 code points, filled in as the key resolves and
 again as it is picked, `KeyResolver.output`), `r` (`ItemMark.AsIs`, 不转中文标点: committed as it is where the engine's
@@ -871,12 +890,16 @@ within 250ms, the first still (0.3 key widths) and holding no key, not drawing n
 keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the port told the way (`Port::two_finger`;
 Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
 key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
-`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `tone_1`–`tone_4`
+`KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `panel` (down's default) ⋯'s,
+what is typed left (`CommonKeyActionListener.togglePanel`), `singles` 展开候选's 全/单 key by the same call (`flipSingles`; nothing
+with nothing typed or no such key in the input method; said to a screen reader alone), `tone_1`–`tone_4`
 the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
 down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
 `board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
 reads as one. The settings pages (`GestureSettingsFragment`, iOS `GestureSettingsView`, HarmonyOS `pages/Gestures`)
 offer `two_finger::offered` (all but 划动选择, of what the platform does) and write through `two_finger::with`.
+0.8.0's test packages had down = `toolbar`: a stored text of exactly that default reads as the default now, so
+`with` writes those ways, chosen since, with `;chosen` after them.
 展开候选's page has a bar of filters under its list and column (`ExpandedCandidateLayout.FilterBar`, the scene's
 `expanded-bottom` board, as high as `RustBar.filterBarHeight` of a list row; what it filters by `RustBar.filterBar` of
 the input method: tones and strokes for pinyin's, strokes alone for a table's, 全/单 and × alone for 笔画's, whose typed
@@ -885,10 +908,12 @@ Its keys (全/单, 调/笔, ˉˊˇˋ or 一丨丿丶乛, ×) go to the engine as
 U+F012E, through `CommonKeyActionListener`): the filter is the Rust engine's session's alone (specs/rust-engine.md). The bar is drawn as the engine answers (`EngineState.filter`: typing and not 联想, 单
 from `Snapshot.singles_only`), so a key the engine does not take changes nothing on it and 联想 shows no key; 调 or 笔
 is the internal pref `expanded_filter_kind`, the one 筛选方式 (`filter_kind::FilterKind`, `Stroke` by default): a line drawn on the
-keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ up right, ˋ down right, ˇ down
-then up; straight down or leftward none) where the input method has tones (`FilterKind::in_im`), sent as the bar's
-tone key; the trail is drawn in the keys' text colour then and the candidate bar shows a small 调 (`CandidateUi.toneMark`,
-iOS's `CandidateBar.toneMark`, HarmonyOS's `CANDIDATES.tones`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
+keys while 笔画筛选 draws is read by it, `tone_shape::classify` for tones (ˉ level, ˊ lower left to upper
+right, ˋ upper left to lower right, ˇ down then up, each from either end; none straight up or down, nor for a leftward ˊ
+or ˋ dipping over a tenth: a ˇ with one arm short) where the input method has tones (`FilterKind::in_im`), sent as the bar's
+tone key; the trail is drawn in the keys' text colour then and the candidate bar shows nothing of it: a screen
+reader alone hears it there, from an empty view under the first word (`CandidateUi.tonesSaid`, iOS's
+`CandidateBar.tonesSaid`, HarmonyOS's `tones-said`). On the page itself a line filters only on its left 70%, while it is split (`expanded_zones`,
 above); elsewhere the list scrolls, taps and long-presses. With no candidate left the
 page stays, saying 「没有符合的候选」, while the preedit is not empty and the input method has a bar, so the bar's × or
 the column's ⌫ takes the filter back. iOS and HarmonyOS read the same from the engine's reply (`singlesOnly`).
@@ -901,7 +926,8 @@ nothing said. `RustKeySwipes` asks it per key (`GUARDED`, `ASK_GUARDED`); with �
 Writing on the keys (the toolbar's 手写; designs 060-kbd-handwriting, 061-handwriting-toolbar) is `BaseKeyboard`'s,
 with the glide's touch (`GlideInput`): while `HandwritingMode.writes` (the toggle on, an input method that writes, not a
 password field, no temporary mode, TalkBack's touch exploration off, the recognizer loadable), every down on the letter
-area (the letter keys by their hit areas, the gaps between them, Shift, a split's gap) is a stroke, from the first
+area (the letter keys by their hit areas, the gaps between them, Shift, a split's gap; 笔画's 3×3, `stroke/1`–`9`, which are letters
+only while written on, so the guard above and the two-finger gestures leave them as they were) is a stroke, from the first
 pixel: no tap, no long press, no swipe, no glide, a second finger nothing; the other keys stay keys. The letters show
 faded (`HandwritingMode.faded`, 35%, no grid, no pad). `KeyInk` (`input/keyboard`, one per keyboard made with its glide)
 holds the pad (`InkPad`, ime-core, which also says when the pause is next tried: `wakeAt`/`tick`, a `MainWake` running it) and the ink drawn over the keys after them in `dispatchDraw` (`HandwritingMode.inkColor`,
@@ -1029,8 +1055,10 @@ long press and repeat fire is the gesture's own (a time to wake at, `RustKeyGest
 (`KeyWakeTimer`, the `Platform`, the window's lifecycle scope found once) waking it. It is read
 from the corner of the key's cell as a view's was from its own (a finger in a row's blank end is left of
 it, as it was left of A's view). `BaseKeyboard.wire` gives a `KeyHandle` its sound (`SceneBehavior.sound`, the class a theme's `<sounds>` plays,
-and `systemSound`, the system click it always had: `InputFeedbacks.soundEffect` → `KeySoundChoice`; the
-theme's samples in `ThemeSounds`, a SoundPool on its own HandlerThread, made anew per theme and stamp), the space's and
+and `systemSound`, the system click it always had: `InputFeedbacks.soundEffect` → `RustKeySound`, board's `key_sound.rs`; a
+key's own file, `<sound key="keys">`'s, is found as its scene is built, `KeyNode.ownSound`, set on its gesture at each touch, and comes before
+its class; the theme's samples in `ThemeSounds`, a SoundPool on its own HandlerThread, made anew per theme and stamp, each
+file loaded once whoever plays it), the space's and
 backspace's swipes, its press, long press, repeat (⌫'s carrying its hold, `BackspaceHold`: one begun with something
 typed stops once that is deleted: what is typed as ⌫ goes down told by `KeyAction.BackspaceDownAction` in its turn on the host's thread (another finger's
 commit in the long press's wait does not count), each repeat decided in its turn there, both by `HostApi.composingCached`, the ⌫ swipe's test of something
@@ -1334,7 +1362,9 @@ The small boards and cells (S6). Three more families: `emoji-search` (表情搜�
 `emoji-search:off` labelled `{back}`, ⌫ `sym:BackSpace` repeating), `expanded-side` (展开候选's column: `page-up`
 and `page-down`, `action:page-up|page-down`, then ⌫ and Return with its Emoji menu; ⌫ first, above the
 pages, under the flag `backspace-top`, which `GridExpandedCandidateWindow` sets from the keyboard it opens over,
-`KeyboardWindow.backspaceOnTop()` → `Scene.backspaceOnTop`: that keyboard's ⌫ in its top row, as 九键's, 注音九键's,
+`KeyboardWindow.backspaceOnTop()` → `Scene.backspaceOnTop` (each platform's reader of the scene's bytes has it, youmo-scene's
+`Scene::backspace_on_top`: HarmonyOS's `KeyboardActs.sideEnv` asks the keyboard under the page each time the column is built,
+iPhone's `KeyboardPanels.toggleExpanded` as ⌄ is tapped): that keyboard's ⌫ in its top row, as 九键's, 注音九键's,
 笔画's and the number pad's; only this family is checked with the flag on, elsewhere it is warned of; min-app 0.7.0 either way) and `number-row` (the
 password field's bar row, ten digits `sym:0`…`sym:9`, `face="none" margin="false"`); each the keyboard's
 `drawKeysWithScene(<id>)` over its `BaseKeyboard`. A keyboard's `sceneTable` is a `SceneKeyDef.Table`: its
@@ -1893,8 +1923,22 @@ Rules for settings, all decided:
   The level shown is the nearest to what the preferences hold, each key's distance over its levels'
   span (`LevelPick` in ime-core); the level itself is not stored, so adding one can show an old odd
   value as a neighbouring level, its numbers unchanged. 键盘高度's levels are `KeyboardHeightLevels`'
-  (ime-core), as the keyboard reads 紧凑 by the same numbers. The one exception is 按键音音量: a
+  (ime-core), as the keyboard reads 紧凑 by the same numbers. Two exceptions. 按键音音量: a
   0–100 slider (0 = 系统默认), its sound played as the finger lifts, the levels it replaced gone.
+  键盘底部边距 (`ManagedPreferenceUi.BottomPadding`, `BottomPaddingPreference`): 跟随主题, 贴底 and 自己调, whose dialog
+  has a slider each way up, dp from the screen's edge. It is stored as 贴底's flag with the numbers
+  (`keyboard_bottom_flush` 1, `keyboard_bottom_padding*` N), which Android 0.7.3 already placed N dp from the edge, so a
+  backup to it keeps the place (HarmonyOS and iOS before 0.8.0 do not). A slider not moved leaves its way up where it
+  was: `keyboard_bottom_over*` M (default -1, none) keeps it M dp over the bar, whatever that turns out to be, and its N,
+  worked out over the bar last known there, is only for versions without the key. On a screen 600 dp wide the landscape
+  number is the upright keyboard's too, which the dialog says. With the flag 0 the numbers are over the navigation bar:
+  无, 少 and 多 of older versions, listed as 以前选的 till another is picked. The sums are the board crate's `keyboard_sizes`
+  (`bottom_px`: what is in the bar's place, what is over it; `kept_over_dp`: what an unmoved slider keeps;
+  `from_edge_dp`: where the sliders start; `bottom_choice`). The live preview and 确定 are Android's; HarmonyOS stores a
+  slider as it is let go, over the system's row its keyboard was last told of each way up (`system_row*`, the keyboard's
+  file). `InputView` works them out again as the bar's inset changes; the page's preview has the inset the keyboard's
+  window was last told (`KeyboardArea.navUnder`), as an activity is told of a thinner strip. HarmonyOS and iOS cannot
+  draw in the system's row: `over_row_dp` takes it off.
 - **跟随主题 of the keyboard's size** (060-render-p3 T5). 键盘高度, 两侧边距 and 底部边距 have 跟随主题 first
   (`levels(..., follow =)`: a `PBool` of `AppPrefs.Keyboard`, `keyboard_*_follow_theme`, default true,
   declared in `hidden {}`): picked, it is set and the ints are removed (their defaults); a level
@@ -2378,7 +2422,7 @@ them, as a backup's bytes carry them) is moved into a directory of its own under
 next starts (beside any stash not merged yet); one that does not read is set aside in `RestoreStash.UNREADABLE`
 and told as `RestoreStash.Unreadable` (Rust's `ErrorKind.RESTORE_UNREADABLE`), which `EngineBridge.userDataFailed` says once above the keyboard. An emoji blocked in its word's reading (👍🏻 hao) is a
 line of `words.blocked` like any, its syllables not one per code point (`WordLists.blockedEntry`). Every `learn.log.unreadable[.N]` (`RecordStore.isAside`: a later build's log, or a garbled one, kept
-aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out, and 全部清空 and clearing a time span both delete it. `learn.log.kept` (`learn/kept.rs`) has the words deleted and the tables' firsts-moved mark again, as 0.7.3's 清空学到的 takes their rows out of the record: written into the record again as it is opened (a word the user's again or imported again is not), so that a rewrite keeps them, and written itself with each deletion, import and rewrite, gone with 全部清空 here (0.7.3's leaves it). So is `learn.log.staged` (`learn/staged.rs`): the stretches a table's runs typed a character at a time wait in before they are learned, a line a sighting, written anew from what is staged past `MOST_LINES`; in no export, and every clear (a time span, 清空学到的, 全部清空) deletes it. A clear deletes what it takes of the two, with the `.new` a write killed halfway leaves, before it rewrites the record (`LearnLog::clear_beside`), so that a kill leaves no word to come back; one not deleted fails the clear, nothing cleared. 全部清空 takes the stashes not merged yet too. The word lists (added, blocked, English's) are files of their own, cleared after the record: `learn.clearing` stands from before the first deletion to the end, done or failed, and an engine that starts with it there does the whole clear again (`Engines::finish_clear`), so a kill between leaves no hand-added word. It, `learn.order-notice`, `learn.log.kept` and `learn.log.staged` are this phone's alone: in no backup, and put in place by none (`LearningFiles.isThisPhones`). An export with the learning as a backup leaves out the files it is made of and the old
+aside) is the phone's own: importing a backup does not overwrite it, an export with the learning leaves it out, and 全部清空 and clearing a time span both delete it. `learn.log.kept` (`learn/kept.rs`) has the words deleted and the tables' firsts-moved mark again, as 0.7.3's 清空学到的 takes their rows out of the record: written into the record again as it is opened (a word the user's again, imported again or remembered by a table is not), so that a rewrite keeps them, and written itself with each deletion, import and rewrite, gone with 全部清空 here (0.7.3's leaves it). So is `learn.log.staged` (`learn/staged.rs`): the stretches a table's runs typed a character at a time wait in before they are learned, a line a sighting, written anew from what is staged past `MOST_LINES`; in no export, and every clear (a time span, 清空学到的, 全部清空) deletes it. A clear deletes what it takes of the two, with the `.new` a write killed halfway leaves, before it rewrites the record (`LearnLog::clear_beside`), so that a kill leaves no word to come back; one not deleted fails the clear, nothing cleared. 全部清空 takes the stashes not merged yet and the one set aside unread (`RestoreStash.UNREADABLE`) too (`restore_stash::drop_pending`); one not deleted fails it. Every clear deletes the `.new` a write killed halfway left among the backups (`Backups::invalidate`), and one of all that is learned this install's automatic ones that do not read; one not deleted is told. A clear of the word lists deletes theirs (`words.added.new` and the like). The word lists (added, blocked, English's) are files of their own, cleared after the record: `learn.clearing` stands from before the first deletion to the end, done or failed, and an engine that starts with it there does the whole clear again (`Engines::finish_clear`), so a kill between leaves no hand-added word. It, `learn.order-notice`, `learn.log.kept` and `learn.log.staged` are this phone's alone: in no backup, and put in place by none (`LearningFiles.isThisPhones`). An export with the learning as a backup leaves out the files it is made of and the old
 logs (`*.user`, `*.user.told`) and `learn.table-logs-read`, the phone's own as the record is; with
 that mark (the old logs read into the record) an export without the learning leaves the old logs out
 too, and the mark goes with the record into the stash. A zip of this app from before 0.3.1 (its metadata's `versionCode`),
@@ -2394,12 +2438,19 @@ The imported 辅助码 table (`files/engine/auxcode.txt`) is a `.youmobackup` it
 `engine/auxcode.txt`), so `picked` leaves it (and an import's `.part`) out of `android/engine/`, and Android's own restore takes it by the old rules as an engine file (`oldPath`): a backup with it replaces
 the phone's, one without it leaves the phone's (unlike the files above, no writer's `owns` clears it), and the undo puts back
 what was there or takes the restored one away.
+Quick input's switches and order are an item of their own (`quickphrase-state`, `quickphrase/state.json`: `off`, the
+built-in tables turned off, and `used`, `mine.used` as it is), as 0.7.3 drops the whole phrases item for a file of another
+name in it; it skips this one and says so. Only another platform's restore reads it: Android's own has the files under
+`android/`. A backup without it leaves the phone's switches. A dictionary turned off is a dictionary item by its own name
+(`<name>.disable`), which 0.7.3 skips and says so.
 
 ## Permissions and privacy
 
-The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); nothing else. The build fails
-if the merged manifest asks for anything more (`PermissionCheckTask` in `build-logic`), so a
-dependency cannot add one unnoticed: if a feature needs a new permission, that is a product
+The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); Google Play's build also for the five
+that Play's asset delivery and its WorkManager merge in (`PLAY_ALLOWED`), none of them the network. The build fails
+if the merged manifest asks for anything more, or for less (`PermissionCheckTask` in `build-logic`), so a
+dependency cannot add or drop one unnoticed, and `PrivacyPolicyTest` there holds both halves of `PRIVACY.md` to the same lists
+(and to HarmonyOS's `module.json5`): if a feature needs a new permission, that is a product
 decision for the owner, then the allowlist and `PRIVACY.md` change together. No network
 permission, ever: no cloud features, no analytics, no crash upload. No notifications.
 

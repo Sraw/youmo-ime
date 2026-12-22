@@ -5,11 +5,10 @@
 package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.content.Context
-import android.text.SpannableStringBuilder
-import android.text.style.RelativeSizeSpan
 import androidx.appcompat.app.AlertDialog
-import androidx.core.text.inSpans
 import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.ui.common.TwoLineItem
+import org.fcitx.fcitx5.android.ui.common.showTwoLineItems
 import org.fcitx.fcitx5.android.utils.Const
 import org.fcitx.fcitx5.android.utils.openUrl
 
@@ -17,17 +16,13 @@ import org.fcitx.fcitx5.android.utils.openUrl
 object ThemeAddMenu {
 
     fun show(ctx: Context, import: () -> Unit): AlertDialog {
-        val web = SpannableStringBuilder(ctx.getString(R.string.theme_add_web)).append('\n')
-            .inSpans(RelativeSizeSpan(SMALL)) { append(ctx.getString(R.string.theme_add_web_hint)) }
-        val items = arrayOf<CharSequence>(ctx.getString(R.string.theme_add_import), web)
+        val items = listOf(
+            TwoLineItem(ctx.getString(R.string.theme_add_import)),
+            TwoLineItem(ctx.getString(R.string.theme_add_web), ctx.getString(R.string.theme_add_web_hint)),
+        )
         return AlertDialog.Builder(ctx)
             .setTitle(R.string.new_theme)
-            .setItems(items) { _, which ->
-                if (which == 0) import() else ctx.openUrl(Const.themeMakerUrl)
-            }
             .setNegativeButton(android.R.string.cancel, null)
-            .show()
+            .showTwoLineItems(items) { if (it == 0) import() else ctx.openUrl(Const.themeMakerUrl) }
     }
-
-    private const val SMALL = 0.8f
 }

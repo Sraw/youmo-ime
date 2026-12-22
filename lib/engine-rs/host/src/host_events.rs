@@ -42,6 +42,9 @@ pub enum HostEvent {
         quick_phrase: bool,
         /// `preedit` is the session's code: what 编码行 输入框里 may write into the field.
         code: bool,
+        /// The syllables of `preedit` a tap lists, each its first and last place, and which is listed, -1 for none.
+        code_syllables: Vec<(i32, i32)>,
+        syllable_listed: i32,
     },
     /// `updateCandidatesBulk`'s first 16; `predicting`: 联想's with nothing typed; `lead`: drawn as the first, -1 none.
     Candidates {
@@ -97,5 +100,7 @@ impl HostEvent {
         aux_down: FormattedText::EMPTY,
         quick_phrase: false,
         code: false,
+        code_syllables: Vec::new(),
+        syllable_listed: -1,
     };
 }

@@ -196,6 +196,7 @@ def kb85(d):
     st.dialog_way(d, "上滑", "命令")
     if not d.screen().find(text="滑选", where="all"):
         d.tap_text("换", scroll=False, after=0.8)
+        st.command_tab(d, "滑选")
     d.tap_text("滑选", where="all", scroll=False, after=0.6)
     st.dialog_ok(d)
     d.step("多行框折成几行")
@@ -698,10 +699,7 @@ def q_up_command(d, command, note, way="上滑", key="q"):
     if len(change) != 1:
         raise Blocked(f"{way}卡片里的「换」不是一个：{s.texts()[-16:]}")
     d.tap(change[0].c, 0.8)
-    for _ in range(4):
-        if any(n.text == command for n in d.screen().app()):
-            break
-        st.dialog_scroll(d)
+    st.command_tab(d, command)
     s = d.wait(lambda s: s if any(n.text == command for n in s.app()) else None, 5, what=f"命令列表里的{command}")
     listed = [n.text for n in s.app() if n.text]
     d.shot("app", note)
@@ -836,7 +834,6 @@ def down_menu(d, *moves):
 def kb115(d):
     from uat import add_im
     add_im(d, "双拼")
-    # the edit menu first: the commands' list opens at the one set, 编辑菜单 above 选输入法
     q_up_command(d, "编辑菜单", "命令列表：编辑菜单", way="下滑")
     d.open_page("text")
     d.clear()
@@ -1075,10 +1072,7 @@ def kb117(d):
     check(s.find(text="九键") or s.find(contains="九键"), f"编辑框不是九键的：{s.texts()[:12]}")
     # a command for step 9: its menu and notice name it
     d.tap_text("加命令…", where="all", scroll=False, after=0.8)
-    for _ in range(4):
-        if d.screen().find(text="复制", where="all"):
-            break
-        st.dialog_scroll(d)
+    st.command_tab(d, "复制")
     d.tap_text("复制", where="all", scroll=False, after=0.8)
     st.dialog_ok(d)
     d.open_page("text")
@@ -1130,10 +1124,7 @@ def kb118(d):
     command = "选中至文首"
     st.scroll_list_edit(d, "数字键盘")
     d.tap_text("加命令…", where="all", scroll=False, after=0.8)
-    for _ in range(4):
-        if d.screen().find(text=command, where="all"):
-            break
-        st.dialog_scroll(d)
+    st.command_tab(d, command)
     d.tap_text(command, where="all", scroll=False, after=0.8)
     d.shot("app", "数字键盘那一类最后多了选中至文首的图标")
     st.dialog_ok(d)
@@ -1187,6 +1178,16 @@ def side_order(d):
     if any(i not in keys for i in SIDE):
         raise Blocked(f"展开候选右边一列缺 {[i for i in SIDE if i not in keys]}")
     return sorted(SIDE, key=lambda i: keys[i][0][1])
+
+
+case("KB-132",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 overTheNineKeysTheColumnHasBackspaceOnTopAndItDeletes，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace，鸿蒙 harness 的 BoardsHarness 的 sideFollowsTheKeyboardsBackspace")(lambda d: None)
+case("KB-133",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 overTheOtherKeyboardsTheColumnIsAsBefore，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsTheKeyboardsBackspace，鸿蒙 harness 的 BoardsHarness 的 sideFollowsTheKeyboardsBackspace")(lambda d: None)
+case("KB-134",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 floatingAndOneHandedAlike、turnedAlike、splitAlike，iOS harness 的 NineColumnHarnessTests.testTheSideOneHanded，鸿蒙 harness 的 BoardsHarness 的 sideAlikeInEveryStyle")(lambda d: None)
+case("KB-135",
+     needs="jvm,iosunit,harmonyunit:ExpandedBackspaceUatTest 的 anOwnLayoutIsFollowedWhereItsBackspaceIs，iOS harness 的 NineColumnHarnessTests.testTheSideFollowsAnOwnLayout，鸿蒙 harness 的 BoardsHarness 的 sideFollowsAnOwnLayout")(lambda d: None)
 
 
 def nine_expanded(d):
@@ -1661,7 +1662,8 @@ def kb302(d):
     x0, y0, x1, y1 = _canvas(d)
     d.settings(keyboard_height_follow_theme=False, keyboard_height_percent=38, keyboard_height_percent_landscape=60,
                keyboard_side_padding_follow_theme=False, keyboard_side_padding=24, keyboard_side_padding_landscape=120,
-               keyboard_bottom_padding_follow_theme=False, keyboard_bottom_padding=20, keyboard_bottom_padding_landscape=12)
+               keyboard_bottom_padding_follow_theme=False, keyboard_bottom_padding=65, keyboard_bottom_padding_landscape=57,
+               keyboard_bottom_flush=1)
     d.type("a")
     d.press("bksp")
     a0, b0, a1, b1 = _canvas(d)
@@ -1840,6 +1842,38 @@ case("KB-177", platforms="ios", needs="iosunit:BoardsHarnessTests 的 testSwipeC
 case("KB-340", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testSizes")(lambda d: None)
 case("KB-341", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testCandidateLooks")(lambda d: None)
 case("KB-342", platforms="ios", needs="ios:ios/tools/sim-test.sh 的 testOneHanded")(lambda d: None)
+@case("KB-485", mutates="learn", platforms="harmony", needs="harmony:画出来的面板和返回那一行")
+def kb485(d):
+    d.settings(key_swipes="@1\tfirst-up\nfull/q.up\tpanel")
+    d.type("ni")
+    d.slide("q", 0, -1.5)
+    d._await("more-panel", "⋯ 的面板")
+    d.shot("ime", "打着 ni 打开面板")
+    check(d._node("title-back"), "栏上没有返回那一行")
+    check(not d._node("cand-0"), "面板开着，候选还在栏上")
+    # the cell says its label, and so does the text in it
+    label = lambda: "".join(script("05-toolbar")._texts(d.hdc.layout(), "more-trad_simp")[-1:])
+    check(label() == "简体", f"面板里简繁那一格是「{label()}」")
+    d._tap_node("more-trad_simp")
+    time.sleep(0.8)
+    flipped = label()
+    d._tap_node("more-trad_simp")
+    time.sleep(0.8)
+    check(flipped == "繁体" and label() == "简体", f"点简繁后是「{flipped}」，再点是「{label()}」")
+    d._tap_node("more-habits")
+    time.sleep(0.8)
+    d._tap_node("more-habits")
+    time.sleep(0.8)
+    d._tap_node("title-back")
+    time.sleep(0.8)
+    check(not d._node("more-panel") and d._node("cand-0"), "返回后面板还在，或候选不见了")
+    check(d.preedit() == "ni" and d.field_text() == "", f"返回后编码行「{d.preedit()}」，框里「{d.field_text()}」")
+    d.type("hao")
+    d.space()
+    d.expect_field("你好")
+    return "你好"
+
+
 case("KB-343", platforms="ios", needs="manual:iOS 真机看振动长短；读设置见 ios/UnitTests/BuzzLengthTests")(lambda d: None)
 case("KB-345", platforms="ios", needs="manual:iOS 的 18 键、双拼九键还没有 XCUITest")(lambda d: None)
 
@@ -1874,6 +1908,8 @@ def kb344(d):
     return "⋯ 的面板和展开的候选上没有左边那一列，收起后回来"
 case("KB-347", platforms="ios", needs="manual:iOS Safari 地址栏当网址框；.webSearch 算网址由 FieldTests testAFieldIsAsItSays 断言")(lambda d: None)
 case("KB-472", platforms="ios", needs="ios,iosunit:ExtrasHarnessTests 的 testNumbersAndPunctuation；TypingUITests 的 testWebNumberField（网页）")(lambda d: None)
+case("KB-481", platforms="ios", needs="ios,iosunit:PendingInputHarnessTests")(lambda d: None)
+case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
 
 
 def sideways(d, prefs):

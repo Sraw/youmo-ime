@@ -14,6 +14,7 @@ import org.fcitx.fcitx5.android.data.pinyin.dict.TextDictionary
 import org.fcitx.fcitx5.android.engine.user.DictionaryCompiler
 import org.fcitx.fcitx5.android.engine.user.DictionaryFormat
 import org.fcitx.fcitx5.android.engine.user.ImportedText
+import org.fcitx.fcitx5.android.engine.user.TooManyWords
 import org.fcitx.fcitx5.android.host.ConfigHome
 import org.fcitx.fcitx5.android.ui.main.settings.readAtMost
 import org.fcitx.fcitx5.android.utils.appContext
@@ -356,6 +357,7 @@ object PinyinDictManager {
             ImportedText.scelAsDictionary(src, dest)
         } catch (e: IOException) {
             dest.delete()
+            if (e is TooManyWords) refuse(DictionaryFormat.Reason.TOO_LARGE)
             throw e
         }
     }
@@ -379,5 +381,14 @@ object PinyinDictManager {
     private const val COPY_SHARE = 0.1f
 }
 
-/** One rule for the page's count and the import's cap. */
-internal fun countWordLines(file: File): Int = SourceNames.open(file).bufferedReader().useLines { lines -> lines.count { it.isNotBlank() && !it.startsWith("#") } }
+/** One rule for the page's count and the import's cap; a damaged one is counted as far as it reads. */
+internal fun countWordLines(file: File): Int = SourceNames.open(file).use { input ->
+    var words = 0
+    try {
+        for (line in SourceNames.lines(input)) if (line.isNotBlank() && !line.startsWith("#")) words++
+    } catch (e: IOException) {
+        if (!SourceNames.isDamage(e)) throw e
+        Timber.w(e, "%s: damaged, counted to there", file.name)
+    }
+    words
+}

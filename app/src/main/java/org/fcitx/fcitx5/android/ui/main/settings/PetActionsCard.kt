@@ -18,6 +18,7 @@ import com.google.android.material.snackbar.Snackbar
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
+import org.fcitx.fcitx5.android.engine.rs.RustCommandGroups
 import org.fcitx.fcitx5.android.engine.rs.RustPetActions
 import org.fcitx.fcitx5.android.engine.rs.RustPetSpots
 import org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks
@@ -120,18 +121,15 @@ internal class PetActionsCard(
         val ctx = v.context
         val now = load()
         if (now.newer) return Snackbar.make(v, R.string.pet_actions_newer, Snackbar.LENGTH_LONG).show()
-        val commands = listOf<KeyCommand?>(null) + RustPetActions.OFFERED
-        val names = commands.map { c -> c?.let { ctx.getString(KeyShortcutLooks.of(it).label) } ?: ctx.getString(R.string.pet_gesture_none) }
-        show(
-            AlertDialog.Builder(ctx)
-                .setTitle(nameOf(g))
-                .setSingleChoiceItems(names.toTypedArray(), commands.indexOf(now[g])) { d, i ->
-                    save(load().with(g, commands[i]))
-                    d.dismiss()
-                    changed()
-                }
-                .setNegativeButton(android.R.string.cancel, null),
-        )
+        fun set(command: KeyCommand?) {
+            save(load().with(g, command))
+            changed()
+        }
+        val groups = RustCommandGroups.of(scroll = false).map { (group, commands) -> group to commands.filter { it in RustPetActions.OFFERED } }
+        CommandPicker(
+            groups.filter { it.second.isNotEmpty() }, now[g], choice = true,
+            CommandPicker.None(R.string.pet_gesture_none, now[g] == null) { set(null) }, ::set,
+        ).show(AlertDialog.Builder(ctx).setTitle(nameOf(g)), show)
     }
 
     private fun icon(ctx: Context, command: KeyCommand) = ImageView(ctx).apply {

@@ -64,6 +64,11 @@
         <item>變大</item>
         <item>變小</item>
     </string-array>
+    <string-array name="kw_bottom_padding">
+        <item>太低</item>
+        <item>搆不到</item>
+        <item>抬高鍵盤</item>
+    </string-array>
     <string-array name="kw_dark_mode">
         <item>夜間模式</item>
         <item>暗黑模式</item>
@@ -146,6 +151,10 @@
         <item>頂欄</item>
         <item>單詞提示</item>
         <item>單字母</item>
+        <item>隱藏按鈕</item>
+        <item>找回按鈕</item>
+        <item>更多面板</item>
+        <item>拖動按鈕</item>
     </string-array>
     <string-array name="kw_candidate_size">
         <item>字太小</item>

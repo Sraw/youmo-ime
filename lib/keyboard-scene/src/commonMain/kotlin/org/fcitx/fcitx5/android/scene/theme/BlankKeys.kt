@@ -40,6 +40,9 @@ object BlankKeys {
     // a theme past it is refused (TOO_MANY), never let through half asked
     private const val MAX_SCENE_SETS = 512
 
+    // scene sets a board is asked in × state sets × the selectors each is asked of: refused past it too
+    private const val MAX_WORK = 1_000_000L
+
     private const val DECIDING = 3
 
     /**
@@ -53,24 +56,27 @@ object BlankKeys {
         val sceneSets = unions(deciding.map { it.scenes }.toSet(), ::possible) ?: return listOf(TOO_MANY)
         val stateSets = unions(deciding.map { sel -> sel.states.mapNotNullTo(HashSet()) { KeyState.of(it) } - KeyState.Pressed }.toSet())
             ?: return listOf(TOO_MANY)
+        // each board with the scenes it is asked in: a board's own @keyboard= is always on, so a set of none and the set
+        // of its own are asked once
+        val seen = HashSet<Pair<String, Set<String>>>()
+        val asked = sceneSets.flatMap { scenes ->
+            val named = scenes.firstOrNull { it.startsWith(KEYBOARD) }?.removePrefix(KEYBOARD)
+            val rest = scenes.filterTo(HashSet()) { !it.startsWith(KEYBOARD) }
+            boards.filter { b -> (named == null || named == b.layout.id || named == b.base) && seen.add(b.id to rest) }
+                .map { Triple(it, scenes, rest) }
+        }
+        val selectors = theme.styles.sumOf { s -> s.selectors.count { it.widget == "key" } }
+        if (asked.size.toLong() * stateSets.size * selectors > MAX_WORK * boards.size) return listOf(TOO_MANY)
         // the versions share their styles (only colours differ): one is asked
         val cascades = Cascades(theme)
         val out = ArrayList<Blank>()
-        // a board's own @keyboard= is always on, so a set of none and the set of its own are asked once
-        val asked = HashSet<Pair<String, Set<String>>>()
         // by [Board.id]: emoticon.xml's <keyboard id> is emoji's
         val expanded = HashMap<String, HashMap<List<Any>, List<ExpandedKey>>>()
-        for (scenes in sceneSets) {
-            val named = scenes.firstOrNull { it.startsWith(KEYBOARD) }?.removePrefix(KEYBOARD)
-            val rest = scenes.filterTo(HashSet()) { !it.startsWith(KEYBOARD) }
-            for (b in boards) {
-                val other = named != null && named != b.layout.id && named != b.base
-                if (other || !asked.add(b.id to rest)) continue
-                val builder = SceneBuilder(theme, env(rest, b.layout.id, b.base), FixedMeasurer, cascades = cascades)
-                for ((key, states) in builder.blanks(b.layout, b.fragments, REQUIRED_ROLES, stateSets, expanded.getOrPut(b.id) { HashMap() })) {
-                    out += Blank(b.id, key.key.id, scenes, states)
-                    if (out.size >= limit) return out
-                }
+        for ((b, scenes, rest) in asked) {
+            val builder = SceneBuilder(theme, env(rest, b.layout.id, b.base), FixedMeasurer, cascades = cascades)
+            for ((key, states) in builder.blanks(b.layout, b.fragments, REQUIRED_ROLES, stateSets, expanded.getOrPut(b.id) { HashMap() })) {
+                out += Blank(b.id, key.key.id, scenes, states)
+                if (out.size >= limit) return out
             }
         }
         return out

@@ -63,6 +63,7 @@ class OpeningWritesNothingTest {
             listOf(R.string.keyboard_style_split, R.string.keyboard_style_split, R.string.keyboard_style_split),
             current = { if (reads++ == 0) 0 else 1 },
             pick = { _, i -> picked += i },
+            unset = {},
         )
         val pref = choice.createUi(context)
         open(pref)

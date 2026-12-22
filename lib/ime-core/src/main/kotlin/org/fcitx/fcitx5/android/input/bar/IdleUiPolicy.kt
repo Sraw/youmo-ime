@@ -7,5 +7,5 @@ package org.fcitx.fcitx5.android.input.bar
 /** What the bar shows with no input in progress. */
 object IdleUiPolicy {
 
-    enum class Display { Empty, Toolbar, Clipboard, NumberRow, InlineSuggestion, Calculation }
+    enum class Display { Empty, Toolbar, Clipboard, NumberRow, InlineSuggestion, Calculation, Addresses }
 }

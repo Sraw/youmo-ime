@@ -199,9 +199,9 @@ object HostDaemon {
     private val restartsDone = MutableStateFlow(0)
 
     /**
-     * Counts [restartFcitx]'s restarts: the new host knows no app or field, so a shown keyboard's service binds and
-     * focuses again on each (an engine remade after it broke opening, a language change), else its keys reach no
-     * field till another app.
+     * Counts [restartFcitx]'s restarts and [startFcitx]'s starts: the new host knows no app or field, so a shown
+     * keyboard's service binds and focuses again on each (an engine remade after it broke opening, a language change,
+     * an import that failed), else its keys reach no field till another app.
      */
     val restarts: StateFlow<Int> = restartsDone.asStateFlow()
 
@@ -246,7 +246,8 @@ object HostDaemon {
 
     /** Only when stopped and a user-data import failed. */
     fun startFcitx() {
-        start()
+        if (testConnection == null) start()
+        restartsDone.update { it + 1 }
     }
 
     /** Without starting it as [connect] would. */

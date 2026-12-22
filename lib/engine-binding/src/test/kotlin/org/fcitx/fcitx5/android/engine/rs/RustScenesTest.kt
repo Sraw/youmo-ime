@@ -116,7 +116,7 @@ class RustScenesTest {
         s.keys.map {
             listOf(
                 it.id, it.copy, it.kind, it.role, it.shape, it.bounds, it.hit, it.anchor, it.up, it.states, it.faces, it.a11y, it.actions,
-                it.label, it.alt, it.altRaw, it.popup, it.menu, it.sound, it.shortcut, it.letters, it.lean, it.face, it.margin, it.motion,
+                it.label, it.alt, it.altRaw, it.popup, it.menu, it.sound, it.ownSound, it.shortcut, it.letters, it.lean, it.face, it.margin, it.motion,
                 it.fates, it.head, it.content,
             )
         },
@@ -249,20 +249,20 @@ class RustScenesTest {
     @Test
     fun popupAnswersOfAnotherKindOrLengthThrowAsRead() {
         fun numbers(vararg x: Double) = ByteBuffer.allocate(7 + 8 * x.size).order(ByteOrder.LITTLE_ENDIAN)
-            .put(1).put(0).put(2).putInt(x.size).apply { x.forEach { putDouble(it) } }.array()
+            .put(2).put(0).put(2).putInt(x.size).apply { x.forEach { putDouble(it) } }.array()
         val keys = { b: ByteArray -> SceneBytes.popupNumbers(b, { _, _, _, _, _ -> }, 3) { it[0] + it[1] + it[2] } }
         assertEquals(Parsed.Ok(6.0), keys(numbers(1.0, 2.0, 3.0)))
         assertTrue(runCatching { keys(numbers(1.0, 2.0)) }.isFailure)
         // a motion's None where numbers were asked, numbers where a scene was
-        assertTrue(runCatching { keys(byteArrayOf(1, 0, 1, 0)) }.isFailure)
+        assertTrue(runCatching { keys(byteArrayOf(2, 0, 1, 0)) }.isFailure)
         assertTrue(runCatching { SceneBytes.popupScene(numbers(1.0)) { _, _, _, _, _ -> } }.isFailure)
-        assertEquals(Parsed.Ok(null), SceneBytes.popupMotion(byteArrayOf(1, 0, 1, 0)) { _, _, _, _, _ -> })
+        assertEquals(Parsed.Ok(null), SceneBytes.popupMotion(byteArrayOf(2, 0, 1, 0)) { _, _, _, _, _ -> })
     }
 
     @Test
     fun bytesMisreadThrowSoTheyAreCaught() {
-        assertTrue(runCatching { SceneBytes.read(byteArrayOf(1, 0, 1)) { _, _, _, _, _ -> } }.isFailure)
-        assertTrue(runCatching { SceneBytes.read(byteArrayOf(1, 7)) { _, _, _, _, _ -> } }.isFailure)
+        assertTrue(runCatching { SceneBytes.read(byteArrayOf(2, 0, 1)) { _, _, _, _, _ -> } }.isFailure)
+        assertTrue(runCatching { SceneBytes.read(byteArrayOf(2, 7)) { _, _, _, _, _ -> } }.isFailure)
     }
 
     @Test
@@ -276,7 +276,7 @@ class RustScenesTest {
     @Test
     fun wholeNamesEveryField() {
         fun params(c: Class<*>) = c.constructors.filter { k -> k.parameterTypes.none { it.simpleName == "DefaultConstructorMarker" } }.maxOf { it.parameterCount }
-        assertEquals(listOf(9, 28, 8), listOf(Scene::class.java, KeyNode::class.java, SlotNode::class.java).map(::params))
+        assertEquals(listOf(9, 29, 8), listOf(Scene::class.java, KeyNode::class.java, SlotNode::class.java).map(::params))
     }
 
     // the app's two paths the built-in themes do not take: a pack's files named by their directory, and the system's colours
@@ -291,6 +291,7 @@ class RustScenesTest {
                     "<style select=\"key\" fill=\"image(k.png, 4 4 4 4)\" font-han=\"kai\"/>",
                     "<style select=\"qwerty/q\" sticker=\"st-q.png\"/>",
                     "<style select=\"key:pressed\" effect=\"particles(star.png, 12, 24dp, 600ms)\"/>",
+                    "<sounds><sound key=\"keys\" src=\"q.wav\"><key select=\"qwerty/q\" src=\"q.wav\"/></sound></sounds>",
                 ).joinToString("\n", postfix = "\n</theme>"),
             )
         val read = ThemeReader.theme(text).let { it as? Parsed.Ok ?: error("$it") }.value.let { it.variant(it.variants.first()) }
@@ -309,6 +310,7 @@ class RustScenesTest {
             val r = (RustScenes.build(drawn, l.first, l.second, env, FixedMeasurer, pack = read to dir.path) as Parsed.Ok).value
             assertEquals("pack $env", SceneText.of(k), SceneText.of(r))
             assertEquals("pack $env", whole(k), whole(r))
+            assertEquals("q.wav", r.keys.first { it.id == "q" }.ownSound?.let { File(it).name })
             assertTrue("the pack's files drawn", SceneText.of(r).contains(File(dir, "st-q.png").path))
             for ((plain, t) in coloured[0].zip(coloured[1])) {
                 val kc = (kotlin(t, l, env) as Parsed.Ok).value
@@ -321,9 +323,9 @@ class RustScenesTest {
 
     @Test
     fun bytesOfAnotherFormatOrLeftOverAreRefused() {
-        val refused = byteArrayOf(1, 1, 0, 0, 0, 0)
+        val refused = byteArrayOf(2, 1, 0, 0, 0, 0)
         assertTrue(SceneBytes.read(refused) { _, _, _, _, _ -> } is Parsed.Failed)
-        assertTrue(runCatching { SceneBytes.read(byteArrayOf(2, 1, 0, 0, 0, 0)) { _, _, _, _, _ -> } }.isFailure)
+        assertTrue(runCatching { SceneBytes.read(byteArrayOf(1, 1, 0, 0, 0, 0)) { _, _, _, _, _ -> } }.isFailure)
         assertTrue(runCatching { SceneBytes.read(refused + 0) { _, _, _, _, _ -> } }.isFailure)
     }
 

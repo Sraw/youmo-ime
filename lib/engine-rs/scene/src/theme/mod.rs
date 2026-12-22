@@ -18,5 +18,6 @@ pub mod selector;
 pub mod sound_file;
 pub mod sound_key;
 pub mod svg_subset;
+mod vorbis;
 
 pub use model::Theme;

@@ -380,7 +380,7 @@ const YoumoEngine = {
     return ask('looks', (w) => { t.write(w); w.text(e); }).json;
   }),
 
-  /** [bytes] as the theme sound [name]: `{ok, info: {format, channels, rate, ms}}` or `{ok: false, problems}`. */
+  /** [bytes] as the theme sound [name]: `{ok, info: {format, channels, rate, ms, decoded}}` or `{ok: false, problems}`. */
   readSound: (name, bytes) => checked(() => {
     const [b, n] = [bytesOf(bytes, 'bytes'), text(name, 'name')];
     // past the 100 KB it takes it looks at the size alone, and the module's memory never shrinks

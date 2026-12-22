@@ -130,6 +130,9 @@ fn interaction(o: &mut String, k: &KeyNode) {
     if k.sound != "standard" {
         how.push(format!("sound={}", k.sound));
     }
+    if let Some(f) = &k.own_sound {
+        how.push(format!("own-sound={}", q(f)));
+    }
     if let Some(s) = &k.shortcut {
         how.push(format!("shortcut={}", q(s)));
     }

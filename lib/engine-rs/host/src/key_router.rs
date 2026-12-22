@@ -154,8 +154,16 @@ const NINE_KEYS_END: i32 = NINE_LETTERS_FIRST + 2 * LETTERS;
 const NO_KEYS_FIRST: i32 = 0xF0100;
 const NO_KEYS_END: i32 = 0xF0120;
 // what these type does not hang on the candidates shown
-const RETYPED: [i32; 7] =
-    [event::CHAR, event::HARD_CHAR, event::KEYPAD, event::BACKSPACE, event::CURSOR, event::PAGE_UP, event::PAGE_DOWN];
+const RETYPED: [i32; 8] = [
+    event::CHAR,
+    event::HARD_CHAR,
+    event::KEYPAD,
+    event::BACKSPACE,
+    event::CURSOR,
+    event::TAP,
+    event::PAGE_UP,
+    event::PAGE_DOWN,
+];
 
 /// `offerActions`: a long press's offers, in the menu's order.
 pub const OFFER_ACTIONS: [(Offer, i32); 8] = [
@@ -715,7 +723,8 @@ impl KeyRouter {
         if e.action != InvokeAction::LeftClick || e.cursor < 0 {
             return;
         }
-        let taken = self.send(ic, im_name, event::CURSOR, e.cursor, None, sv);
+        let ev = if e.lists { event::TAP } else { event::CURSOR };
+        let taken = self.send(ic, im_name, ev, e.cursor, None, sv);
         // read after send, which sets it
         if taken || !ic.has(Capability::PREEDIT) {
             e.filter();
@@ -737,7 +746,7 @@ impl KeyRouter {
         let s = self.engine.call(sv.engine(), im_name, ev, arg, learning, payload.as_ref()).unwrap_or_else(unhandled);
         let handled = s.handled;
         self.keep(Typed { event: ev, arg, payload }, &s);
-        if ev != event::CURSOR || handled {
+        if !matches!(ev, event::CURSOR | event::TAP) || handled {
             self.show(ic, im_name, s, sv);
         }
         handled
@@ -806,6 +815,10 @@ impl KeyRouter {
         }
         // the code on the panel, not in the field: the app may write it there
         ic.panel.code = !ic.panel.preedit.is_empty();
+        if ic.panel.code {
+            ic.panel.code_syllables.clone_from(&s.preedit_syllables);
+            ic.panel.syllable_listed = usize::try_from(s.syllable_listed).ok();
+        }
         if s.looking_up {
             ic.panel.aux_up = temp_keys::text(u16s(LOOKING_UP), 0, -1);
         }

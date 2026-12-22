@@ -49,6 +49,7 @@ pub mod event {
     /// What is typed goes in for the user, before text typed past the engine. Argument: the first candidate's index
     /// among all.
     pub const COMMIT_FIRST: i32 = 21;
+    pub const TAP: i32 = 22;
 }
 
 const DIGITS: i32 = 10;
@@ -363,7 +364,7 @@ impl Keyboard {
             event::CHAR => self.char(s, arg, payload),
             event::KEYPAD => self.keypad(s, arg),
             event::BACKSPACE => s.apply(&Action::Backspace),
-            event::ENTER | event::PAGE_UP | event::PAGE_DOWN | event::CURSOR | event::OTHER => {
+            event::ENTER | event::PAGE_UP | event::PAGE_DOWN | event::CURSOR | event::TAP | event::OTHER => {
                 self.while_composing(s, event, arg)
             }
             event::ESCAPE => {
@@ -444,6 +445,10 @@ impl Keyboard {
 
     // grouped keyboards' codes are their sessions' keys; an unread digit or 拆字's U ends the input and goes in after
     fn keyed(&mut self, s: &mut dyn EngineSession, c: i32, k: u16, payload: Option<&Action>) -> Snapshot {
+        // 笔画's 重输 is its session's key, which would first put in what is written over the keys
+        if k == StrokeKeys::CLEAR && s.inking() {
+            return s.apply(&Action::Reset);
+        }
         let out = if c == STROKE_ZERO { Self::ended(s, k) } else { self.char(s, k as i32, payload) };
         if out.handled {
             return out;
@@ -564,11 +569,12 @@ impl Keyboard {
                 event::PAGE_UP => Action::PreviousPage,
                 event::PAGE_DOWN => Action::NextPage,
                 event::CURSOR => Action::Cursor(utf16_offset(&self.shown.preedit, arg) as i32),
+                event::TAP => Action::Tap(utf16_offset(&self.shown.preedit, arg) as i32),
                 _ => panic!("event {event} is not one taken while composing"),
             };
             return s.apply(&action);
         }
-        if event == event::CURSOR {
+        if event == event::CURSOR || event == event::TAP {
             let out = self.again(false);
             s.passed_on();
             return out;

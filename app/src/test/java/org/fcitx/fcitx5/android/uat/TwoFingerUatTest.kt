@@ -90,9 +90,9 @@ class TwoFingerUatTest {
         swipe(2.5f, 0f)
         assertEquals(AppPrefs.FILTER_STROKE, kind.getValue())
         assertEquals(emptyList<String>(), keysSent())
-        // the toolbar pulled down over what is typed, nothing committed
+        // the ⋯ panel pulled down over what is typed, nothing committed
         swipe(0f, 0.9f)
-        assertTrue(toolbarOpen())
+        assertTrue(panelOpen())
         assertEquals(emptyList<String>(), committed() + keysSent())
     }
 
@@ -100,17 +100,25 @@ class TwoFingerUatTest {
 
     @Test
     @Uat("KB-452")
-    fun twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo() {
+    fun twoFingersDownOpenThePanelTillSetToNoneAndUpHidesWhenSetSo() {
         start(composing = false)
         swipe(0f, 0.9f)
-        assertTrue("the toolbar open", toolbarOpen())
+        assertTrue("the panel open", panelOpen())
+        assertFalse("not the toolbar", toolbarOpen())
         assertEquals(emptyList<String>(), keysSent())
-        swipe(0f, 0.9f)
-        assertFalse("and shut again", toolbarOpen())
+        h.tap(h.described(h.service.getString(R.string.back_to_keyboard)))
+        h.idle()
+        h.relayout()
+        assertFalse(panelOpen())
         // up: nothing by default
         swipe(0f, -0.9f)
         assertEquals(0, HideRecordingShadow.hides.size)
         prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), 1, "none"))
+        swipe(0f, 0.9f)
+        assertFalse(panelOpen())
+        prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), 1, "toolbar"))
+        swipe(0f, 0.9f)
+        assertTrue("the toolbar, chosen", toolbarOpen())
         swipe(0f, 0.9f)
         assertFalse(toolbarOpen())
         prefs.set(gestures, RustTwoFinger.with(gestures.getValue(), 0, "hide_keyboard"))
@@ -121,6 +129,11 @@ class TwoFingerUatTest {
         HideRecordingShadow.hides.clear()
         swipe(0f, -0.9f)
         assertEquals(0, HideRecordingShadow.hides.size)
+    }
+
+    private fun panelOpen(): Boolean {
+        val gear = h.service.getString(R.string.open_input_method_settings)
+        return KeyboardHarness.all(h.inputView).any { it.contentDescription?.toString() == gear && h.shown(it) }
     }
 
     private fun toolbarOpen(): Boolean {

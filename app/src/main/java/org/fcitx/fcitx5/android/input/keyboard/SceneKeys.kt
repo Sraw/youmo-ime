@@ -41,7 +41,7 @@ internal class SceneKeys(
     /** [replaced] told of a key a node no longer does as (its gestures cancelled). Keys of nodes gone are kept. */
     fun byNodes(view: KeyboardCanvasView, table: SceneKeyDef.Table, replaced: (SceneKey) -> Unit) {
         none()
-        touch = SceneTouch(view, keyFor = { node -> nodeKey(view, node, table, replaced) }, shown = { true })
+        touch = SceneTouch(view, keyFor = { node -> nodeKey(view, node, table, replaced).also { it.keyGesture.ownSound = node.ownSound } }, shown = { true })
     }
 
     private fun nodeKey(view: KeyboardCanvasView, node: KeyNode, table: SceneKeyDef.Table, replaced: (SceneKey) -> Unit): SceneKey {

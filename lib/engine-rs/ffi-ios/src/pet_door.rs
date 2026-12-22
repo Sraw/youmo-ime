@@ -465,26 +465,32 @@ impl KeyboardPet {
     }
 
     /// Hidden, or 键盘动效 off: still on idle's first frame.
-    pub fn hidden(&self) {
+    pub fn hidden(&self, now_ms: i64) {
         let mut s = self.state();
         s.owner.gate.cancel();
         if let Some(m) = s.machine.as_mut() {
+            m.drop(now_ms);
             m.hidden();
         }
     }
 
     /// The frame to show at [now_ms]; none before [start].
     pub fn frame(&self, now_ms: i64) -> Option<PetDrawn> {
-        let mut s = self.state();
-        let (size, stands) = (s.setup.size, pet_frames::stands(&s.setup.pet));
-        let m = s.machine.as_mut()?;
-        let f = m.frame(now_ms);
-        let next = m.next_frame_at_ms(now_ms);
-        let name = machine::state_of(f)?;
-        let sheet = s.sheets.iter().find(|sh| sh.name == name)?;
-        let source = pet_frames::source(machine::frame_of(f), sheet.columns, sheet.frame_w, sheet.frame_h);
-        let (at, smooth) = pet_frames::fit(sheet.frame_w, sheet.frame_h, size, stands);
-        Some(PetDrawn { state: named(name), source: source.into(), at: at.into(), smooth, next_at_ms: next })
+        crate::panics::calm(
+            || None,
+            || {
+                let mut s = self.state();
+                let (size, stands) = (s.setup.size, pet_frames::stands(&s.setup.pet));
+                let m = s.machine.as_mut()?;
+                let f = m.frame(now_ms);
+                let next = m.next_frame_at_ms(now_ms);
+                let name = machine::state_of(f)?;
+                let sheet = s.sheets.iter().find(|sh| sh.name == name)?;
+                let source = pet_frames::source(machine::frame_of(f), sheet.columns, sheet.frame_w, sheet.frame_h);
+                let (at, smooth) = pet_frames::fit(sheet.frame_w, sheet.frame_h, size, stands);
+                Some(PetDrawn { state: named(name), source: source.into(), at: at.into(), smooth, next_at_ms: next })
+            },
+        )
     }
 
     /// A key typed by [name]: true where the pet plays another state now.
@@ -513,13 +519,18 @@ impl KeyboardPet {
 
     /// A finger down on it ([wants] said so): true where it counts, to be asked [held] at the long press's time.
     pub fn down(&self, x: f32, y: f32, now_ms: i64, keys_down: bool) -> bool {
-        let mut s = self.state();
-        s.owner.arriving(if keys_down { Edge::PointerDown } else { Edge::Down }, if keys_down { 2 } else { 1 });
-        let place = s.place_now();
-        s.from = (x, y);
-        s.lifted_at = (s.placed.0, s.placed.1);
-        s.snapped = false;
-        s.owner.down(now_ms, (x, y), 0, true, place) == Down::Count
+        crate::panics::calm(
+            || false,
+            || {
+                let mut s = self.state();
+                s.owner.arriving(if keys_down { Edge::PointerDown } else { Edge::Down }, if keys_down { 2 } else { 1 });
+                let place = s.place_now();
+                s.from = (x, y);
+                s.lifted_at = (s.placed.0, s.placed.1);
+                s.snapped = false;
+                s.owner.down(now_ms, (x, y), 0, true, place) == Down::Count
+            },
+        )
     }
 
     /// The long press's time: true where it is lifted to be dragged.
@@ -535,36 +546,46 @@ impl KeyboardPet {
 
     /// The finger at [x], [y]: where a lifted one goes.
     pub fn moved(&self, x: f32, y: f32) -> Option<PetMoved> {
-        let mut s = self.state();
-        s.owner.gate.moved((x, y));
-        if !s.owner.gate.lifted() {
-            return None;
-        }
-        let room = s.room?;
-        let (left, top) = s.setup.drag(&room, s.lifted_at, s.from, (x, y));
-        let at = s.setup.at_snap(&room, left, top);
-        let snapped = at && !s.snapped;
-        s.snapped = at;
-        s.placed = (left, top, 1.0);
-        Some(PetMoved { left, top, snapped })
+        crate::panics::calm(
+            || None,
+            || {
+                let mut s = self.state();
+                s.owner.gate.moved((x, y));
+                if !s.owner.gate.lifted() {
+                    return None;
+                }
+                let room = s.room?;
+                let (left, top) = s.setup.drag(&room, s.lifted_at, s.from, (x, y));
+                let at = s.setup.at_snap(&room, left, top);
+                let snapped = at && !s.snapped;
+                s.snapped = at;
+                s.placed = (left, top, 1.0);
+                Some(PetMoved { left, top, snapped })
+            },
+        )
     }
 
     pub fn up(&self, x: f32, y: f32, now_ms: i64) -> PetUp {
-        let mut s = self.state();
-        let double = s.actions.get(youmo_board::pet_stores::Gesture::Double).is_some();
-        let act = s.owner.gate.up(now_ms, (x, y), double);
-        s.owner.handed_on(Edge::Up, 0, now_ms);
-        if act != Act::Drop {
-            return s.performed(act, now_ms);
-        }
-        if let Some(m) = s.machine.as_mut() {
-            m.drop(now_ms);
-        }
-        let Some(room) = s.room else { return PetUp::default() };
-        let spot = s.setup.dropped(&room, s.placed.0, s.placed.1);
-        let at = SpotsWhere { landscape: s.landscape, floating: false };
-        s.spots.set(at, Some(spot));
-        PetUp { spots: Some(s.spots.serialize()), ..PetUp::default() }
+        crate::panics::calm(
+            || PetUp { wait: false, played: false, command: None, spots: None },
+            || {
+                let mut s = self.state();
+                let double = s.actions.get(youmo_board::pet_stores::Gesture::Double).is_some();
+                let act = s.owner.gate.up(now_ms, (x, y), double);
+                s.owner.handed_on(Edge::Up, 0, now_ms);
+                if act != Act::Drop {
+                    return s.performed(act, now_ms);
+                }
+                if let Some(m) = s.machine.as_mut() {
+                    m.drop(now_ms);
+                }
+                let Some(room) = s.room else { return PetUp::default() };
+                let spot = s.setup.dropped(&room, s.placed.0, s.placed.1);
+                let at = SpotsWhere { landscape: s.landscape, floating: false };
+                s.spots.set(at, Some(spot));
+                PetUp { spots: Some(s.spots.serialize()), ..PetUp::default() }
+            },
+        )
     }
 
     /// The double tap's time after [PetUp::wait]: the tap, where no second came.
@@ -574,10 +595,14 @@ impl KeyboardPet {
         s.performed(act, now_ms)
     }
 
-    pub fn cancel(&self) {
+    /// The touch taken away: put down where it is, one [hidden] in the middle of its drag too.
+    pub fn cancel(&self, now_ms: i64) {
         let mut s = self.state();
         s.owner.gate.cancel();
         s.owner.arriving(Edge::Cancel, 0);
+        if let Some(m) = s.machine.as_mut() {
+            m.drop(now_ms);
+        }
     }
 
     /// Its own command runs: the keys it types are not typing that brushed it.
@@ -855,6 +880,31 @@ mod tests {
         assert!(placed.room_start);
         // no fixed button at the bar's left end: at its edge, the gap's half in
         assert_eq!(placed.left, 6);
+    }
+
+    // @Uat("MN-66")
+    #[test]
+    fn a_drag_cut_short_leaves_it_playing_what_is_typed() {
+        let p = pet("above", true, "", "");
+        started(&p);
+        let placed = p.place(KEYS, BAR, BAR, 132, false);
+        let lift = |now| {
+            assert!(p.down(placed.left as f32 + 10.0, placed.top as f32 + 10.0, now, false));
+            assert!(p.held(now + 400));
+            assert_eq!(p.frame(now + 400).unwrap().state, "drag");
+        };
+        let types = |now| {
+            p.key("a".into(), now);
+            assert_eq!(p.frame(now).unwrap().state, "typing");
+        };
+        lift(1000);
+        p.cancel(1500);
+        types(1600);
+        lift(10_000);
+        p.hidden(10_500);
+        p.cancel(10_500);
+        p.shown(11_000);
+        types(11_100);
     }
 
     #[test]

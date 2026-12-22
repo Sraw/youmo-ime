@@ -7,6 +7,7 @@ package org.fcitx.fcitx5.android.data.theme
 import android.content.Context
 import androidx.core.content.edit
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi
 import org.fcitx.fcitx5.android.scene.look.LegacyLook
 import org.junit.Assert.assertEquals
@@ -41,12 +42,12 @@ class ThemePrefsTest {
         val lists = listOf("keyboard_height_level", "keyboard_side_padding_level", "keyboard_bottom_padding_level")
         // untouched: 跟随主题, first
         assertEquals(listOf(0, 0, 0), lists.map { prefs.level(it) })
-        // not following: standard height, no padding; 贴底 is before 无
+        // not following: standard height, no padding; 底部边距's 无 is an older version's
         sp.edit {
             listOf("keyboard_height_follow_theme", "keyboard_side_padding_follow_theme", "keyboard_bottom_padding_follow_theme")
                 .forEach { putBoolean(it, false) }
         }
-        assertEquals(listOf(3, 1, 2), lists.map { prefs.level(it) })
+        assertEquals(listOf(3, 1, 3), lists.map { prefs.level(it) })
     }
 
     // 跟随主题 resets the numbers to defaults; picking a level stops following
@@ -86,21 +87,41 @@ class ThemePrefsTest {
         assertEquals(26 to 42, held())
     }
 
-    // 贴底 differs from 无 only in the flush key
+    // the numbers and 贴底's flag are what 0.7.3 reads as the same place
     @Test
-    fun theBottomPaddingLevelsTellFlushFromNone() {
-        val list = ThemePrefs(sp).managedPreferencesUi.filterIsInstance<ManagedPreferenceUi.Levels>()
-            .single { it.key == "keyboard_bottom_padding_level" }
+    @Uat("ST-402")
+    fun theBottomPaddingIsFlushOrTheUsersOwnDistance() {
+        val list = ThemePrefs(sp).managedPreferencesUi.filterIsInstance<ManagedPreferenceUi.BottomPadding>().single()
         val held = { listOf("keyboard_bottom_padding", "keyboard_bottom_padding_landscape", "keyboard_bottom_flush").map { sp.getInt(it, -1) } }
         list.pick(1)
         assertEquals(listOf(0, 0, 1), held())
         assertEquals(1, list.current())
-        list.pick(2)
-        assertEquals(listOf(0, 0, 0), held())
+        list.own(56, 30)
+        assertEquals(listOf(56, 30, 1), held())
+        assertFalse(sp.getBoolean("keyboard_bottom_padding_follow_theme", true))
         assertEquals(2, list.current())
-        list.pick(4)
-        assertEquals(listOf(20, 12, 0), held())
-        assertEquals(4, list.current())
+        list.own(0, 0)
+        assertEquals(1, list.current())
+        assertTrue(list.pick(0))
+        assertEquals(listOf(-1, -1, -1), held())
+        assertEquals(0, list.current())
+    }
+
+    @Test
+    @Uat("ST-402")
+    fun whatASliderNotMovedKeepsIsGoneWithAnotherChoice() {
+        val list = ThemePrefs(sp).managedPreferencesUi.filterIsInstance<ManagedPreferenceUi.BottomPadding>().single()
+        val over = { listOf("keyboard_bottom_over", "keyboard_bottom_over_landscape").map { sp.getInt(it, -2) } }
+        val keep = { sp.edit { putInt("keyboard_bottom_over", -1); putInt("keyboard_bottom_over_landscape", 0) } }
+        list.own(0, 0)
+        keep()
+        assertEquals("no 贴底: turned it is over the bar", 2, list.current())
+        list.pick(1)
+        assertEquals(listOf(-1, -1), over())
+        list.own(70, 48)
+        keep()
+        list.pick(0)
+        assertEquals(listOf(-2, -2), over())
     }
 
     // the four in this order, then the following note; older keys are the migrations' to set

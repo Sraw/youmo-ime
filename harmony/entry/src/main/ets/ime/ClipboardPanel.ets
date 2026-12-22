@@ -15,6 +15,7 @@ import { pasteboardGranted } from '../common/PasteboardGrant';
 import { CLIP_LINES, FAVORITED, FAVORITES_EMPTY, MAX_CONTENT, UNFAVORITED } from '../common/QuickPhrases';
 import { linesOf } from '../common/Lines';
 import { Shown, Typing } from './Typing';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -461,6 +462,7 @@ export struct ClipboardBar {
       .height('100%')
       .padding({ left: 7, right: 7 })
       .accessibilitySelected(on())
+      .onTouch(pressFeel)
       .onClick(act)
       .id(id)
   }
@@ -604,8 +606,10 @@ export struct ClipboardPanel {
             .padding(10)
             .borderRadius(8)
             .backgroundColor(this.color('clipboardEntry'))
+            .onTouch(pressFeel)
             .onClick(() => this.s.paste(c.item.id))
             .gesture(LongPressGesture().onAction(() => {
+              KeyFeedback.buzz(true);
               this.s.menu = { id: c.item.id, actions: clipActions(this.s.favorites, this.s.list[0]?.id === c.item.id) };
             }))
             .id(`clip-${c.index}`)
@@ -700,6 +704,11 @@ export struct ClipboardPanel {
       .borderRadius(6)
       .backgroundColor(this.color('key'))
       .accessibilityText(label === '⌫' ? '退格' : label)
+      .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          KeyFeedback.press(label === '⌫' ? 'delete' : '');
+        }
+      })
       .onClick(act)
       .id(id)
   }
@@ -731,8 +740,10 @@ export struct ClipboardPanel {
                 .padding({ left: 10, right: 10 })
                 .borderRadius(8)
                 .backgroundColor(this.color('clipboardEntry'))
+                .onTouch(pressFeel)
                 .onClick(() => this.s.paste(h.id))
                 .gesture(LongPressGesture().onAction(() => {
+                  KeyFeedback.buzz(true);
                   this.s.menu = { id: h.id, favorite: h.favorite, actions: h.actions };
                 }))
                 .id(`clip-hit-${i}`)
@@ -791,6 +802,7 @@ export struct ClipboardPanel {
     .accessibilityGroup(true)
     .accessibilityText(this.s.pieces[i])
     .accessibilitySelected(this.s.picked.includes(i))
+    .onTouch(pressFeel)
     .onClick(() => this.s.pick(i))
     .id(`clip-piece-${i}`)
   }

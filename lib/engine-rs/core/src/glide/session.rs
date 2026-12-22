@@ -57,6 +57,8 @@ pub fn glided_key(c: u16) -> Action {
 // unchanged() answers with: a copy of every key's snapshot cost more than the rest of the wrapper
 struct Last {
     typing: bool,
+    // the cursor moved back into the input
+    moved: bool,
     candidates: bool,
     first: i32,
     whole: Option<Snapshot>,
@@ -183,6 +185,7 @@ impl<'d, S: Session> GlideSession<'d, S> {
         }
         self.last = Some(Last {
             typing: typing(&s),
+            moved: s.cursor >= 0,
             candidates: !s.candidates.is_empty(),
             first: s.first,
             whole: (!self.others.is_empty()).then(|| s.clone()),
@@ -239,8 +242,16 @@ impl<'d, S: Session> GlideSession<'d, S> {
         self.others.clear();
         // the input taken back, not Reset: that drops what was committed before too, which the word follows
         self.taken_back();
+        let mut commit = Text::new();
+        let mut last = None;
         for &c in &reading.keys {
-            self.session.apply(&(self.typed)(c));
+            let s = self.session.apply(&(self.typed)(c));
+            commit.extend_from_slice(&s.commit);
+            last = Some(s);
+        }
+        // a table's lone full code commits itself, learned, its 联想 offered
+        if let Some(s) = last.filter(|_| commit == reading.word) {
+            return self.session.tapped(Snapshot { commit, handled: true, ..s });
         }
         let found = self.session.candidates(0, SEARCHED).iter().position(|c| c.text == reading.word);
         if let Some(at) = found {
@@ -260,6 +271,10 @@ impl<'d, S: Session> GlideSession<'d, S> {
     fn taken_back(&mut self) -> Option<Snapshot> {
         let mut shown = None;
         let mut more = self.composing();
+        // or Backspace would leave what is after the cursor
+        if more && self.last.as_ref().is_some_and(|l| l.moved) {
+            self.session.apply(&Action::Step(i32::MAX));
+        }
         let mut left = MAX_BACKSPACES;
         while more && left > 0 {
             left -= 1;
@@ -435,6 +450,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
         self.session.rereads()
     }
 
+    fn unseen(&mut self, on: bool) {
+        self.session.unseen(on);
+    }
+
     fn passed_on(&mut self) {
         self.session.passed_on();
     }
@@ -445,6 +464,10 @@ impl<S: Session> Session for GlideSession<'_, S> {
 
     fn picks_held(&self) -> usize {
         self.session.picks_held()
+    }
+
+    fn keys_held(&self) -> usize {
+        self.session.keys_held()
     }
 
     fn piece_held(&self) -> Option<usize> {

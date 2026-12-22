@@ -14,6 +14,10 @@ on:
       - main
     paths:
       - "web/**"
+      # the format's reference in the skill for AI agents (tools/pack-skill.mjs)
+      - "docs/theme-*.md"
+      - "docs/layout-*.md"
+      - "app/licenses/texts/**"
       - "lib/keyboard-scene/**"
       - "lib/engine-rs/scene/**"
       - "lib/engine-rs/ffi-web/**"
@@ -66,18 +70,22 @@ jobs:
           node-version: "24"
 
       - name: Run theme maker tests
-        run: node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/painter.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs
+        run: node --test web/theme-maker/test/format.test.mjs web/theme-maker/test/engine.test.mjs web/theme-maker/test/painter.test.mjs web/theme-maker/test/maker.test.mjs web/theme-maker/test/skin-import.test.mjs web/theme-maker/test/pet.test.mjs web/theme-maker/test/form.test.mjs web/theme-maker/test/names-and-files.test.mjs web/theme-maker/test/layout-maker.test.mjs web/theme-maker/test/skill.test.mjs
 
       # the site: web/ as it is, the page's tests, sources, tools, fonts, examples and generated blocks (all in
       # index.html), dev pages and build left out (index.html is all it needs), its index.html the page with its
       # engine; the layout maker beside it at layout/ (061-custom-layout §12), with its engine and examples
-      # (examples/layouts/, in its index.html too)
+      # (examples/layouts/, in its index.html too); the skill for AI agents is packed from skill/, at the address the
+      # pages and docs/theme-maker.md give
       - name: Pack the site
         run: |
           mkdir _site
-          tar -C web --exclude='./*/test' --exclude='./*/src' --exclude='./*/tools' --exclude='./*/fonts' --exclude='./*/examples' --exclude='./*/dev' --exclude='./*/build' --exclude='./*/generated' -cf - . | tar -C _site -xf -
+          tar -C web --exclude='./*/test' --exclude='./*/src' --exclude='./*/tools' --exclude='./*/fonts' --exclude='./*/examples' --exclude='./*/skill' --exclude='./*/dev' --exclude='./*/build' --exclude='./*/generated' -cf - . | tar -C _site -xf -
           node web/theme-maker/tools/assemble.mjs --engine _site/theme-maker/index.html
           grep -q "globalThis\['youmo-engine'\] = engine;" _site/theme-maker/index.html
+          node web/theme-maker/tools/pack-skill.mjs _site/theme-maker/youmo-theme-layout.zip
+          test -s _site/theme-maker/youmo-theme-layout.zip
+          test ! -e _site/theme-maker/skill
           test ! -e _site/theme-maker/build
           test ! -e _site/theme-maker/test
           test ! -e _site/theme-maker/src

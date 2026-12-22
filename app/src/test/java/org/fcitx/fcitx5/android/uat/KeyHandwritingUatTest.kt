@@ -4,6 +4,8 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.content.ClipData
+import android.content.ClipboardManager
 import android.graphics.Rect
 import android.os.Looper
 import android.os.SystemClock
@@ -33,6 +35,7 @@ import org.fcitx.fcitx5.android.input.keyboard.GroupedKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardStyle
+import org.fcitx.fcitx5.android.input.keyboard.StrokeKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.T9Keyboard
 import org.fcitx.fcitx5.android.input.keyboard.TextKeyboard
 import org.fcitx.fcitx5.android.input.keyboard.ZhuyinKeyboard
@@ -58,6 +61,8 @@ import org.fcitx.fcitx5.android.until as waitUntil
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class KeyHandwritingUatTest {
+
+    private val stroke = InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔", "zh_CN")
 
     @get:Rule
     val prefs = PrefsRule()
@@ -251,8 +256,60 @@ class KeyHandwritingUatTest {
                 assertTrue(KeyboardHarness.find<ZhuyinKeyboard>(h.keyboard)?.keyInkForTest != null)
                 h.key("ㄅㄉㄚ")
             },
+            Board("the stroke keys") {
+                harness(stroke)
+                assertTrue(KeyboardHarness.find<StrokeKeyboard>(h.keyboard) != null)
+                h.keyNamed("z")
+            },
         ),
     ) { until("read") { inks().isNotEmpty() } }
+
+    // ， and 。 too, as the nine keys' 8 and 9; ⌫ and 重输 stay keys
+    @Uat("HW-63")
+    @Test
+    fun onTheStrokeKeysATapIsADotAndBackspaceAndRetypeAreAsOnTheNineKeys() {
+        harness(stroke)
+        val pad = checkNotNull(KeyboardHarness.find<StrokeKeyboard>(h.keyboard)).keyInkForTest!!.pad
+        h.api.calls.clear()
+        val nine = listOf("h", "s", "p", "n", "z", "any", "split", "comma", "period")
+        nine.forEachIndexed { i, id ->
+            touchTap(h.keyNamed(id))
+            until("a dot on $id") { inks().size > i }
+        }
+        assertEquals(nine.size, pad.finished.size)
+        touchTap(h.keyNamed("backspace"))
+        until("a stroke back") { pad.finished.size == nine.size - 1 }
+        assertEquals(emptyList<String>(), keysSent())
+        assertEquals("", h.field.text.toString())
+        touchTap(h.keyNamed("reset"))
+        until("重输 is a key") { keysSent().isNotEmpty() }
+        assertEquals(0, pad.finished.size)
+    }
+
+    // written on they are letters; else not: a swipe that edits is held back on letters while typing, never on these
+    @Uat("HW-64")
+    @Test
+    fun turnedOffTheStrokeKeysTypeAndSwipeAsBefore() {
+        prefs.set(AppPrefs.getInstance().keyboard.swipeGuardTyping, true)
+        harness(stroke)
+        val board = checkNotNull(KeyboardHarness.find<StrokeKeyboard>(h.keyboard))
+        draw(h.keyNamed("n"))
+        until("written") { inks().isNotEmpty() }
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, false)
+        h.idle()
+        h.api.calls.clear()
+        touchTap(h.keyNamed("n"))
+        until("丶 typed") { keysSent().isNotEmpty() }
+        assertEquals(emptyList<String>(), inks())
+        board.imTyping = true
+        h.service.getSystemService(ClipboardManager::class.java).setPrimaryClip(ClipData.newPlainText(null, "贴"))
+        h.keyNamed("comma").let { h.swipe(it, 0f, it.height * 1.3f) }
+        until("pasted") { "贴" in h.field.text }
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+        h.idle()
+        draw(h.keyNamed("n"))
+        until("written on again") { inks().isNotEmpty() }
+    }
 
     @Uat("HW-37")
     @Test

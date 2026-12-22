@@ -2,6 +2,7 @@
 //! those the keyboard draws. The files are from anyone.
 
 use crate::boards_door::LetterKeys;
+use crate::panics::calm;
 use crate::scene::{SceneLayout, SceneTheme};
 use crate::settings_door::SettingValue;
 use crate::{TypingError, failed};
@@ -17,9 +18,12 @@ use youmo_board::layout_page::{self as page, Ask, Change, Entry, Here, Opened, P
 use youmo_board::number_pad::NumberPad;
 use youmo_board::panel_layouts::{self, Panel};
 use youmo_board::scroll_list_store::ScrollListStore;
+use youmo_board::shortcut::KeyCommand;
 use youmo_engine::runtime::im;
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_scene::keys::scroll_defaults::{self, ScrollItem};
+use youmo_scene::keys::scroll_lists::{self, Typed};
+use youmo_scene::keys::slot_defaults::icon;
 use youmo_scene::layout::{pack_layouts, user};
 use youmo_scene::wire::{self, LayoutText};
 use youmo_themes::APP_VERSION;
@@ -124,7 +128,8 @@ fn write(home: &Path, id: &str, text: &str) -> io::Result<()> {
     static SAVING: Mutex<()> = Mutex::new(());
     let _one = SAVING.lock().unwrap_or_else(PoisonError::into_inner);
     fs::create_dir_all(dir(home))?;
-    let new = dir(home).join(".saving");
+    // the app and the keyboard both save: each its own file, or one's text could be renamed under the other's id
+    let new = dir(home).join(format!(".saving-{}", std::process::id()));
     let mut f = fs::File::create(&new)?;
     f.write_all(text.as_bytes())?;
     f.sync_all()?;
@@ -423,18 +428,60 @@ pub fn user_scene_layout(text: String) -> Arc<SceneLayout> {
     Arc::new(SceneLayout(LayoutText::user(text)))
 }
 
+/// What a tap on a scroll column's item does.
+#[derive(uniffi::Enum, Clone, Copy, Debug, PartialEq, Eq)]
+pub enum ColumnTap {
+    /// A mark's key, through the engine.
+    Key,
+    /// Text put in as it is.
+    Text,
+    /// A command, by its key.
+    Command,
+}
+
+#[derive(uniffi::Record, Clone, Debug, PartialEq, Eq)]
+pub struct ColumnItem {
+    /// As drawn; a command's is its [icon].
+    pub label: String,
+    pub icon: Option<String>,
+    pub tap: ColumnTap,
+    /// The key, the text or the command.
+    pub sent: String,
+    /// A command not run in a password, which the editor will not give.
+    pub reads_field: bool,
+}
+
 /// A scroll column's items as the user's `scroll_lists` ([lists]) has them, else the built-in ones; an address's or an
-/// email's field's own.
+/// email's field's own. [marks]: the punctuation keys as the input method types them, but where an item is kept as it is.
 #[uniffi::export]
-pub fn scroll_items(list: Option<String>, field: String, lists: String) -> Vec<String> {
+pub fn scroll_items(
+    list: Option<String>,
+    field: String,
+    lists: String,
+    english: bool,
+    marks: HashMap<String, String>,
+) -> Vec<ColumnItem> {
     let of = if [scroll_defaults::URL, scroll_defaults::EMAIL].contains(&field.as_str()) { Some(field) } else { list };
     let list = of.unwrap_or_else(|| scroll_defaults::NINE.into());
     let list = if scroll_defaults::MERGED.contains(&list.as_str()) { scroll_defaults::NUMBER } else { &list };
-    let text = |i: ScrollItem| match i {
-        ScrollItem::Text { text, .. } => Some(text),
-        ScrollItem::Command(_) => None,
+    let (ime, marks) = (english.then_some("english"), marks.into_iter().collect());
+    let shown = |i: ScrollItem| {
+        let label = scroll_lists::label(list, &i, ime, &marks).unwrap_or_default();
+        let (tap, sent) = match (scroll_lists::typed(list, &i, ime, &marks), i) {
+            (Typed::Command(key), _) => (ColumnTap::Command, key),
+            (Typed::English(text), _) | (Typed::Commit { punctuation: true, .. }, ScrollItem::Text { text, .. }) => {
+                (ColumnTap::Key, text)
+            }
+            (Typed::Commit { text, .. }, _) | (Typed::Keypad(_), ScrollItem::Text { text, .. }) => {
+                (ColumnTap::Text, text)
+            }
+            (Typed::Keypad(key), ScrollItem::Command(_)) => (ColumnTap::Command, key),
+        };
+        let icon = (tap == ColumnTap::Command).then(|| icon(&sent));
+        let reads_field = icon.is_some() && KeyCommand::of_key(&sent).is_some_and(KeyCommand::reads_field);
+        ColumnItem { label, icon, tap, sent, reads_field }
     };
-    ScrollListStore::parse(&lists).get(list).into_iter().filter_map(text).collect()
+    calm(Vec::new, || ScrollListStore::parse(&lists).get(list).into_iter().map(shown).collect())
 }
 
 /// A layout drawn in place of the app's [board]; [key] another once its file is.
@@ -560,38 +607,51 @@ impl ChosenLayouts {
     /// The keys of [letters](Self::letters)' keyboard, by the groups of the user's layout drawn for it; nil for one
     /// whose keys type themselves. [multi_tap]: `t9_multi_tap`.
     pub fn letter_keys(&self, im: String, password: bool, multi_tap: String) -> Option<Arc<LetterKeys>> {
-        self.held(|s| {
-            let shown = im_keyboards::shown(&im, &s.chosen, s.scheme, password);
-            let text = shown.custom.and_then(|c| s.kept.get(&c.id)).map(|k| k.entry.text.as_str());
-            LetterKeys::of(shown.layout, s.scheme, &multi_tap, text)
-        })
+        crate::panics::calm(
+            || None,
+            || {
+                self.held(|s| {
+                    let shown = im_keyboards::shown(&im, &s.chosen, s.scheme, password);
+                    let text = shown.custom.and_then(|c| s.kept.get(&c.id)).map(|k| k.entry.text.as_str());
+                    LetterKeys::of(shown.layout, s.scheme, &multi_tap, text)
+                })
+            },
+        )
     }
 
     /// The user's layout for [board] (`Text`, `Nine`, a letter keyboard by `Layout`'s name, `Number`, `Symbol`) typed on
     /// by [im]; nil: the app's.
     pub fn drawn(&self, board: String, im: String) -> Option<DrawnLayout> {
-        self.held(|s| {
-            let panel = match board.as_str() {
-                "Number" => Some(Panel::Number),
-                "Symbol" => Some(Panel::Symbols),
-                _ => None,
-            };
-            if let Some(p) = panel {
-                let id = &s.panels.iter().find(|(q, _)| *q == p)?.1;
-                let c = panel_layouts::drawn(p, s.kept.get(id)?.entry.choice.as_ref())?;
-                return s.drawn(id).filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
-            }
-            let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
-            let family = match board.as_str() {
-                "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
-                "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
-                "ZhuyinFull" => "zhuyin",
-                "ZhuyinNine" => "zhuyin-nine",
-                "Luan17" => "luan17",
-                _ => "letters",
-            };
-            s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
-        })
+        crate::panics::calm(
+            || None,
+            || {
+                self.held(|s| {
+                    let panel = match board.as_str() {
+                        "Number" => Some(Panel::Number),
+                        "Symbol" => Some(Panel::Symbols),
+                        _ => None,
+                    };
+                    if let Some(p) = panel {
+                        let id = &s.panels.iter().find(|(q, _)| *q == p)?.1;
+                        let c = panel_layouts::drawn(p, s.kept.get(id)?.entry.choice.as_ref())?;
+                        return s
+                            .drawn(id)
+                            .filter(|_| p != Panel::Number || panel_layouts::draws(Some(c), NumberPad::Full));
+                    }
+                    let c = im_keyboards::shown(&im, &s.chosen, s.scheme, false).custom?;
+                    let family = match board.as_str() {
+                        "Nine" | "ShuangpinNine" | "EnglishNine" => "nine",
+                        "Pinyin14" | "Pinyin18" | "Shuangpin14" | "Shuangpin18" => "grouped",
+                        "ZhuyinFull" => "zhuyin",
+                        "ZhuyinNine" => "zhuyin-nine",
+                        "Luan17" => "luan17",
+                        "Text" => "letters",
+                        _ => return None,
+                    };
+                    s.drawn(&c.id).filter(|_| c.family == family && HERE.types(im_keyboards::slot(&im), c, s.scheme))
+                })
+            },
+        )
     }
 
     /// Before the layout [key] is drawn; whether its first frame is to be waited for, then [drew].
@@ -645,8 +705,11 @@ pub(crate) fn keep_theme_layouts(
     }
     if !ids.is_empty() {
         let json = serde_json::to_vec(&was.made).map_err(io::Error::other)?;
-        let new = home.join(".theme-layouts.saving");
-        fs::write(&new, json)?;
+        let new = home.join(format!(".theme-layouts.saving-{}", std::process::id()));
+        // empty after a power loss, it would make the user's layouts the theme's own at the next import
+        let mut f = fs::File::create(&new)?;
+        f.write_all(&json)?;
+        f.sync_all()?;
         fs::rename(new, home.join(THEME_MADE))?;
     }
     Ok(ids)
@@ -696,6 +759,11 @@ mod tests {
         let first = drawn("Text", im::PINYIN).unwrap();
         assert!(first.starts_with("azerty@") && drawn("Number", im::ENGLISH).is_some() && !k.nine());
         assert!(drawn("Text", im::ENGLISH).is_none() && drawn("Symbol", im::PINYIN).is_none());
+        // over the letters, not in their place: a page drawn as them could not be used
+        for page in ["Expanded", "ExpandedTop", "ExpandedPlain", "ExpandedTopPlain", "Emoji", "Emoticon", "EmojiSearch"]
+        {
+            assert!(drawn(page, im::PINYIN).is_none(), "{page}");
+        }
         k.choose(stored.clone());
         assert_eq!(drawn("Text", im::PINYIN), Some(first.clone()));
 
@@ -735,12 +803,36 @@ mod tests {
 
     #[test]
     fn a_columns_items_are_the_lists_or_the_fields() {
-        assert_eq!(scroll_items(Some("phone".into()), "text".into(), String::new())[0], "+");
-        assert_eq!(scroll_items(None, "text".into(), String::new())[0], ",");
-        assert_eq!(scroll_items(Some("number".into()), "email".into(), String::new())[0], "@");
+        let items = |list: Option<&str>, field: &str, lists: &str| -> Vec<String> {
+            let of = scroll_items(list.map(Into::into), field.into(), lists.into(), false, HashMap::new());
+            of.into_iter().map(|i| i.sent).collect()
+        };
+        assert_eq!(items(Some("phone"), "text", "")[0], "+");
+        assert_eq!(items(None, "text", "")[0], ",");
+        assert_eq!(items(Some("number"), "email", "")[0], "@");
         let lists = "@1\nnumber\tt|%\tr|+\tc|copy\nnine\tt|。";
-        assert_eq!(scroll_items(Some("phone".into()), "text".into(), lists.into()), ["%", "+"]);
-        assert_eq!(scroll_items(None, "text".into(), lists.into()), ["。"]);
-        assert_eq!(scroll_items(None, "email".into(), lists.into())[0], "@");
+        assert_eq!(items(Some("phone"), "text", lists), ["%", "+", "copy"]);
+        assert_eq!(items(None, "text", lists), ["。"]);
+        assert_eq!(items(None, "email", lists)[0], "@");
+    }
+
+    #[test]
+    fn a_columns_item_is_a_key_its_text_or_a_command() {
+        let marks: HashMap<String, String> =
+            [(".", "。"), (",", "，")].map(|(k, v)| (k.to_string(), v.to_string())).into();
+        let items = |english: bool| -> Vec<(String, ColumnTap, String)> {
+            let lists = "@1\nnine\tt|.\tr|,\tt|https://\tc|paste";
+            let of = scroll_items(None, "text".into(), lists.into(), english, marks.clone());
+            assert_eq!(of[3].icon.as_deref(), Some("content-paste"));
+            assert!(!of[3].reads_field);
+            of.into_iter().map(|i| (i.label, i.tap, i.sent)).collect()
+        };
+        let is = |label: &str, tap, sent: &str| (label.to_string(), tap, sent.to_string());
+        let (key, text, command) = (ColumnTap::Key, ColumnTap::Text, ColumnTap::Command);
+        let rest = [is("https://", text, "https://"), is("", command, "paste")];
+        assert_eq!(items(false)[..2], [is("。", key, "."), is(",", text, ",")]);
+        assert_eq!(items(true)[..2], [is(".", key, "."), is(",", key, ",")]);
+        assert_eq!(items(false)[2..], rest);
+        assert_eq!(items(true)[2..], rest);
     }
 }

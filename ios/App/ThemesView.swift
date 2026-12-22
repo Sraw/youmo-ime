@@ -323,7 +323,7 @@ struct ThemesView: View {
                         Divider()
                         Link("在网页上做主题", destination: Self.maker).accessibilityIdentifier("themeMaker")
                     }
-                    Text("主题文件（.theme）在网页上做；也能导入百度、讯飞、搜狗手机版、FlorisBoard、同文的皮肤。iPhone 键盘不显示背景图。")
+                    Text("主题文件（.theme）在网页上做；也能导入百度、讯飞、搜狗手机版（没加密的）、FlorisBoard、同文的皮肤。iPhone 键盘不显示背景图。")
                         .font(.footnote)
                         .foregroundStyle(.secondary)
                         .padding(.horizontal, Self.inset)

@@ -70,6 +70,8 @@ final class HarnessSelfTests: HarnessCase {
             XCTAssertEqual(other.filter { $0 == "0 \(call)" }.count, told[i].upperBound, call)
         }
         typesNihao()
+        XCTAssertEqual(raw { h.covered(); h.uncovered() }, LifecycleTable.overAndBack)
+        typesNihao()
         XCTAssertEqual(LifecycleTable.shape(raw { h.hide(); h.show() }), LifecycleTable.hideAndShow)
         typesNihao()
         XCTAssertEqual(LifecycleTable.shape(raw { h.hostLeaves(); h.hostBack() }), LifecycleTable.homeAndBack)

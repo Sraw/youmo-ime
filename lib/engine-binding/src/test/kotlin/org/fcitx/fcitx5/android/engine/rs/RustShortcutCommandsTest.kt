@@ -274,7 +274,7 @@ class RustShortcutCommandsTest {
         val COMMANDS = (
             "select_all copy cut paste undo redo clear restore field_start field_end select_to_start select_to_end edit_menu swipe_select clipboard " +
                 "quick_input emoji voice symbols number_pad chaizi trad_simp full_width punctuation candidate_reading handwriting floating choose_keyboard " +
-                "switch_input_method choose_input_method hide_keyboard stroke_h stroke_s stroke_p stroke_n stroke_z filter_kind tone_1 tone_2 tone_3 tone_4 toolbar"
+                "switch_input_method choose_input_method hide_keyboard stroke_h stroke_s stroke_p stroke_n stroke_z filter_kind singles tone_1 tone_2 tone_3 tone_4 toolbar"
             ).split(' ').map { requireNotNull(KeyCommand.ofKey(it)) { it } }
         val CHARACTERS = listOf("a", "b", "中", "\n", "\uD83D\uDE00", "e\u0301", "\uD83D\uDC68\u200D\uD83D\uDC69", "a")
     }

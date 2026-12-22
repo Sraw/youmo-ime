@@ -115,6 +115,7 @@ struct KeyboardSettings: Equatable {
     var habits = true
     var autoBackup = true
     var nineLetters = ""
+    var sentenceCaps = true
     var texts: [WordText: String] = [:]
     /// 并入基础词库: the base's dictionaries as the app compiled them.
     var merged = KeyboardSettings.noneMerged
@@ -170,7 +171,7 @@ struct KeyboardSettings: Equatable {
     static func read(level: String) -> KeyboardSettings {
         KeyboardSettings(level: level, options: engineOptions(stored: SettingValues.stored(engine: true)),
                          habits: Shared.useHabits, autoBackup: Shared.autoBackup, nineLetters: Shared.nineLetters,
-                         texts: readTexts(), merged: readMerged())
+                         sentenceCaps: Shared.englishAutoCaps, texts: readTexts(), merged: readMerged())
     }
 
     /// As an engine opens: its level is still to be told.
@@ -190,6 +191,7 @@ struct KeyboardSettings: Equatable {
         if habits != was?.habits { attempt("habits") { try engine.setUseHabits(on: habits) } }
         if autoBackup != was?.autoBackup { attempt("backups") { try engine.setAutoBackup(on: autoBackup) } }
         if nineLetters != was?.nineLetters { attempt("nine letters") { try engine.setNineLetters(text: nineLetters) } }
+        if sentenceCaps != was?.sentenceCaps { attempt("sentence caps") { try engine.setSentenceCaps(on: sentenceCaps) } }
         if level != was?.level || options != was?.options {
             attempt("options") { try engine.setOptions(level: level, options: options) }
         }

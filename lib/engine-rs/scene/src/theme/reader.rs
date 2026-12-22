@@ -1,9 +1,9 @@
 //! Kotlin `ThemeReader`: a theme file read and checked, theme-4.xsd's rules plus what an import checks beyond them.
 use super::colors::{Argb, ColorExpr};
 use super::features;
-use super::model::{Meta, Picture, Style, SystemColors, Theme};
+use super::model::{KeySound, Meta, Picture, Style, SystemColors, Theme};
 use super::selector::{self, Selector, Set};
-use super::sound_key::SoundKey;
+use super::sound_key::{SINGLE, SoundKey};
 use super::values::{self, Fill, Shown, Value};
 use crate::icons;
 use crate::kt::{OMap, len16, oget, oput, trim};
@@ -11,12 +11,15 @@ use crate::parsed::{Parsed, Problems};
 use crate::pat;
 use crate::xml::{self, Attributes, XmlElement};
 use std::collections::{HashMap, HashSet};
+use std::hash::Hash;
 use std::rc::Rc;
 
 pub const NAMESPACE: &str = "https://youmo-ime/theme/4";
 pub const MAX_STYLES: usize = 1000;
 /// A pack's, Kotlin's `LookTheme.MAX_STYLES`: an App theme's single keys each with a face of their own, written as 4.0.
 pub const PACK_MAX_STYLES: usize = 4100;
+/// A theme's selectors over all of its styles, Kotlin's `ThemeReader.MAX_SELECTORS`: each is asked of every key drawn.
+pub const MAX_SELECTORS: usize = 20_000;
 const MAX_FONTS: usize = 4;
 const MAX_ICONS: usize = 200;
 const MAX_COLORS: usize = 200;
@@ -24,6 +27,8 @@ pub const MAX_NAME: usize = 64;
 const MAX_META: usize = 64;
 const MAX_BLUR: f64 = 25.0;
 pub const MAX_SOUNDS: usize = 16;
+pub const MAX_KEY_SOUNDS: usize = 256;
+pub const MAX_SOUND_SELECTORS: usize = 1000;
 
 pub const REQUIRED_COLORS: [&str; 24] = [
     "background",
@@ -102,14 +107,9 @@ fn ignored(what: &str) -> String {
     format!("{what} is not supported by this version, ignored")
 }
 
-fn distinct<T: PartialEq>(v: impl IntoIterator<Item = T>) -> Vec<T> {
-    let mut out = Vec::new();
-    for x in v {
-        if !out.contains(&x) {
-            out.push(x);
-        }
-    }
-    out
+pub(super) fn distinct<T: Clone + Eq + Hash>(v: impl IntoIterator<Item = T>) -> Vec<T> {
+    let mut seen = HashSet::new();
+    v.into_iter().filter(|x| seen.insert(x.clone())).collect()
 }
 
 /// Kotlin `ThemeReader.theme(root, …)`: a theme comes from anywhere, so whatever goes wrong reading it is a problem.
@@ -188,13 +188,16 @@ fn read(root: &XmlElement, system: &SystemColors, app_version: Option<&str>, max
             styles.push(s);
         }
     }
+    if styles.iter().map(|s| s.selectors.len()).sum::<usize>() > MAX_SELECTORS {
+        p.add(root.line, format!("over {MAX_SELECTORS} selectors"));
+    }
     undrawn_icons(&icon_els, &icons_, &styles, &mut p);
     features::stickers(&styles, &mut p);
     let sounds_els: Vec<&XmlElement> = root.all("sounds").collect();
     if sounds_els.len() > 1 {
         p.add(sounds_els[1].line, "<sounds> given twice");
     }
-    let sound_files = sounds_els.first().map(|e| sounds(e, &mut p)).unwrap_or_default();
+    let (sound_files, key_sounds) = sounds_els.first().map(|e| sounds(e, &mut p)).unwrap_or_default();
     if let Some(pic) = [&picture_, &dark_picture].into_iter().flatten().find(|x| x.animated) {
         see_through_warnings(&styles, pic.brightness, &mut p);
     }
@@ -219,6 +222,7 @@ fn read(root: &XmlElement, system: &SystemColors, app_version: Option<&str>, max
         meta: meta.clone(),
         system_colors: system.clone(),
         sound_files,
+        key_sounds: Rc::new(key_sounds),
         dark_picture,
         tinted_icons: tinted,
         pet,
@@ -564,23 +568,69 @@ fn namespace(name: &str) -> bool {
     name == "xmlns" || name.starts_with("xmlns:") || name.starts_with("xsi:")
 }
 
-fn sounds(el: &XmlElement, p: &mut Problems) -> Vec<(String, String)> {
+fn sounds(el: &XmlElement, p: &mut Problems) -> (Vec<(String, String)>, Vec<KeySound>) {
     for (k, _) in el.attributes.iter().filter(|(k, _)| !namespace(k)) {
         p.warn(el.line, ignored(&format!("<sounds {k}=>")));
     }
     let mut out: Vec<(String, String)> = Vec::new();
+    let mut keys = Vec::new();
     let children: Vec<&XmlElement> = el.children.iter().collect();
     for s in at_most(&children, MAX_SOUNDS, p, "sounds") {
         let Some((key, src)) = sound(s, p) else { continue };
         if out.iter().any(|(k, _)| *k == key) {
             p.add(s.line, format!("the sound {key} is given twice"));
         }
-        if SoundKey::of(&key).is_none() {
-            p.warn(s.line, ignored(&format!("<sound key=\"{key}\">")));
+        if key == SINGLE {
+            keys = key_sounds(s, p);
+        } else {
+            if SoundKey::of(&key).is_none() {
+                p.warn(s.line, ignored(&format!("<sound key=\"{key}\">")));
+            }
+            for c in &s.children {
+                p.warn(c.line, ignored(&format!("<{}> in <sound>", c.name)));
+            }
         }
         out.push((key, src));
     }
+    (out, keys)
+}
+
+fn key_sounds(el: &XmlElement, p: &mut Problems) -> Vec<KeySound> {
+    for c in el.children.iter().filter(|c| c.name != "key") {
+        p.warn(c.line, ignored(&format!("<{}> in <sound>", c.name)));
+    }
+    let keys: Vec<&XmlElement> = el.all("key").collect();
+    let out: Vec<KeySound> =
+        at_most(&keys, MAX_KEY_SOUNDS, p, "single keys' sounds").into_iter().filter_map(|k| key_sound(k, p)).collect();
+    if out.iter().map(|k| k.selectors.len()).sum::<usize>() > MAX_SOUND_SELECTORS {
+        p.add(el.line, format!("over {MAX_SOUND_SELECTORS} selectors in <sounds>"));
+    }
     out
+}
+
+fn key_sound(el: &XmlElement, p: &mut Problems) -> Option<KeySound> {
+    for (k, _) in el.attributes.iter().filter(|(k, _)| k != "select" && k != "src" && !namespace(k)) {
+        p.warn(el.line, ignored(&format!("<key {k}=>")));
+    }
+    let mut a = Attributes::new(el, p);
+    let select = a.required("select");
+    let file = a.matching("src", pat::theme_file, "a file name").or_else(|| a.required("src"));
+    let select = select?;
+    let selectors = Selector::parse_list(&select);
+    match &selectors {
+        None => p.add(el.line, format!("select=\"{select}\" is no selector")),
+        Some(l)
+            if l.iter()
+                .any(|s| s.widget != "key" || !s.scenes.is_empty() || !s.states.is_empty() || s.part.is_some()) =>
+        {
+            p.add(
+                el.line,
+                format!("select=\"{select}\": a key's sound is chosen by the key alone, no scene, state or part"),
+            )
+        }
+        _ => {}
+    }
+    Some(KeySound { selectors: selectors?, file: file? })
 }
 
 fn sound(s: &XmlElement, p: &mut Problems) -> Option<(String, String)> {
@@ -1245,4 +1295,35 @@ fn reserved_props(el: &XmlElement, a: &mut Attributes<'_>, colors: &HashSet<&str
         a.problems.warn(el.line, ignored(&format!("{prop}=")));
     }
     given.len() as i32
+}
+
+#[cfg(test)]
+mod tests {
+    use super::distinct;
+    use std::cell::Cell;
+    use std::hash::{Hash, Hasher};
+
+    #[derive(Clone)]
+    struct Counted<'a>(u32, &'a Cell<u32>);
+
+    impl PartialEq for Counted<'_> {
+        fn eq(&self, o: &Self) -> bool {
+            self.1.set(self.1.get() + 1);
+            self.0 == o.0
+        }
+    }
+    impl Eq for Counted<'_> {}
+    impl Hash for Counted<'_> {
+        fn hash<H: Hasher>(&self, h: &mut H) {
+            self.0.hash(h);
+        }
+    }
+
+    #[test]
+    fn telling_thousands_apart_compares_each_a_few_times_and_keeps_their_order() {
+        let compared = Cell::new(0);
+        let all = distinct((0..20_000).chain(0..20_000).map(|i| Counted(i, &compared)));
+        assert!(all.iter().map(|x| x.0).eq(0..20_000));
+        assert!(compared.get() < 100_000, "{}", compared.get());
+    }
 }

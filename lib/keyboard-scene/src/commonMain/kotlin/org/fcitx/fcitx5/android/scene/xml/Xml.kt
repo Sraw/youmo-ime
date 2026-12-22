@@ -27,11 +27,15 @@ class XmlOffsets(val from: Int, val close: Int, val to: Int, val values: Map<Str
 
 /**
  * The XML a layout or a theme is written in, and no more. No DTD, so no entities of a file's own and no XXE; CDATA is
- * refused too. A theme comes from anywhere, so a file is [MAX_CHARS] at most and [MAX_DEPTH] deep.
+ * refused too. A theme comes from anywhere, so a file is [MAX_CHARS] at most, [MAX_DEPTH] deep, an
+ * element's attributes [MAX_ATTRIBUTES].
  */
 object Xml {
     const val MAX_CHARS = 1_000_000
     const val MAX_DEPTH = 32
+
+    /** An element's: a style may set some sixty. */
+    const val MAX_ATTRIBUTES = 256
 
     /** XML 1.0 §2.2: one written as it is dropped (a file 0.6.0 wrote with one still reads), a reference to one refused. */
     fun allows(c: Char): Boolean = !(c < ' ' && c != '\t' && c != '\n' && c != '\r' || c == '\uFFFE' || c == '\uFFFF')
@@ -194,6 +198,7 @@ private class Reader(private val s: String, private val offsets: Boolean) {
             if (i >= s.length) fail("the value of $name not closed")
             values?.put(name, start until i)
             advance(1)
+            if (out.size == Xml.MAX_ATTRIBUTES) fail("over ${Xml.MAX_ATTRIBUTES} attributes")
             if (name in out) fail("$name given twice")
             out[name] = value
         }

@@ -188,9 +188,12 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     latinWords = s.latinWords, abbreviations = s.abbreviations,
     tables = s.tables.mapValues { (_, t) -> RsTableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.key, t.topOnNext) },
     nineKeys = rsNineKeys(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
+    englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
     symbols = s.symbols,
     auxCode = s.auxCode,
+    auxMode = s.auxMode,
+    toneMode = s.toneMode,
 )
 
 internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
@@ -216,8 +219,9 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
         TableSettings(t.autoSelect, t.hint, t.orderByUse, t.keyLabels?.let { k -> KeyLabels.entries.first { it.key == k } }, t.topOnNext)
     },
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
+    englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
-    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode,
+    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode,
 )
 
 // ---- learning

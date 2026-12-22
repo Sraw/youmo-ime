@@ -261,16 +261,22 @@ class InputMethodSettingsScreenTest {
     }
 
     @Test
+    @Uat("ST-515")
     fun theAuxCodeImportShowsForAnImportedTable() {
         val page = create(InputMethodSettings.SHARED, mutableMapOf(EngineSettings.AUX_CODE to EngineSettings.AUX_OFF, EngineSettings.STROKE_SINGLES to "2"))
         val aux = page.findPreference<ListPreference>(EngineSettings.AUX_CODE)!!
         val import = page.findPreference<Preference>(AUX_CODE_IMPORT)!!
         val singles = page.findPreference<ListPreference>(EngineSettings.STROKE_SINGLES)!!
         assertEquals(listOf(EngineSettings.AUX_OFF, EngineSettings.AUX_ZIRANMA, EngineSettings.AUX_IMPORTED), aux.entryValues.map { it.toString() })
-        assertFalse(import.isVisible)
+        val mode = page.findPreference<ListPreference>(EngineSettings.AUX_MODE)!!
+        assertEquals(listOf(EngineSettings.STROKE_HEAD, EngineSettings.STROKE_PER_CHAR, EngineSettings.STROKE_ANY), mode.entryValues.map { it.toString() })
+        val tones = page.findPreference<ListPreference>(EngineSettings.TONE_MODE)!!
+        assertEquals(mode.entries.map { it.toString() }, tones.entries.map { it.toString() })
+        assertEquals("逐字 where nothing is stored", placeholder(R.string.filter_way_per_char), tones.entries[tones.findIndexOfValue(tones.value)].toString())
+        assertFalse(import.isVisible || mode.isVisible)
         assertTrue(singles.isVisible)
         assertTrue(aux.callChangeListener(EngineSettings.AUX_ZIRANMA))
-        assertFalse(import.isVisible)
+        assertTrue(!import.isVisible && mode.isVisible)
         assertTrue(singles.isVisible)
         assertTrue(aux.callChangeListener(EngineSettings.AUX_IMPORTED))
         assertTrue(import.isVisible && singles.isVisible)

@@ -12,7 +12,7 @@ extension SettingTexts {
         [
             SettingSection(title: "", items: [
                 SettingItem(id: "toolbar_buttons", title: "工具栏按钮",
-                            summary: "键盘上方的按钮：在左侧固定、展开后显示、右侧固定三处排顺序，选显示哪些；展开按钮也可以不显示",
+                            summary: "直接在栏上拖按钮，或点一下选放哪：一直在栏上、展开后显示、「⋯」面板里，或藏起来",
                             look: .link { AnyView(ToolbarButtonsView()) }),
                 SettingItem(id: "two_finger_gestures", title: "手势", summary: "两指在字母键上一起滑：每个方向做什么",
                             look: .link { AnyView(GestureSettingsView()) }),

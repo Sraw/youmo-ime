@@ -11,6 +11,7 @@ import { choiceUnder, EMOJI_CATEGORIES, EmojiCategory, EMOTICONS, PanelRow, rows
 import { css } from './scene/ScenePainter';
 import { EMOJI_TYPE, EMOTICON_TYPE, prefsOf, SymbolStore } from './Symbols';
 import { Typing } from './Typing';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 const ASSET = 'engine/emoji.data';
 const HEADER = 24;
@@ -199,6 +200,9 @@ export class EmojiState {
     this.focus = 0;
     this.spots = [];
     this.held = emojiTones(plain, this.tone).filter((e: string) => this.shown(e));
+    if (this.held.length > 0) {
+      KeyFeedback.buzz(true);
+    }
   }
 
   chosen(text?: string): void {
@@ -327,6 +331,7 @@ export struct EmojiTabs {
           .backgroundColor(css((i === this.s.tab ? this.look?.shownSide : undefined) ?? 0))
           .accessibilityText(t.name)
           .accessibilitySelected(i === this.s.tab)
+          .onTouch(pressFeel)
           .onClick(() => this.s.show(i))
           .id(`emoji-tab-${t.id}`)
         }, (t: EmojiCategory) => t.id)
@@ -352,6 +357,7 @@ export struct EmojiPanel {
     const x = e.touches[0]?.windowX ?? e.changedTouches[0]?.windowX ?? 0;
     const y = e.touches[0]?.windowY ?? e.changedTouches[0]?.windowY ?? 0;
     if (e.type === TouchType.Down) {
+      KeyFeedback.press();
       this.downX = x;
       this.slid = false;
     } else if (e.type === TouchType.Move && this.s.held.length > 0) {
@@ -359,7 +365,11 @@ export struct EmojiPanel {
       this.slid = this.slid || Math.abs(dx) > SLOP;
       // the choices are centred and wrap, not laid from the finger: the one under it, once they are laid out
       const under = choiceUnder(this.s.spots, this.s.held.length, x, y);
-      this.s.focus = under >= 0 ? under : Math.max(0, Math.min(this.s.held.length - 1, Math.floor(dx / RESULT_WIDTH)));
+      const focus = under >= 0 ? under : Math.max(0, Math.min(this.s.held.length - 1, Math.floor(dx / RESULT_WIDTH)));
+      if (focus !== this.s.focus) {
+        KeyFeedback.tick();
+      }
+      this.s.focus = focus;
     } else if (e.type === TouchType.Up && this.slid && this.s.held.length > 0) {
       this.s.pick(this.s.held[this.s.focus]);
     }
@@ -400,7 +410,9 @@ export struct EmojiPanel {
           List() {
             ForEach(this.s.found, (e: string, i: number) => {
               ListItem() {
-                Text(e).fontSize(EMOJI_SIZE).textAlign(TextAlign.Center).width(RESULT_WIDTH).height('100%').onClick(() => this.s.pick(e))
+                Text(e).fontSize(EMOJI_SIZE).textAlign(TextAlign.Center).width(RESULT_WIDTH).height('100%')
+                  .onTouch(pressFeel)
+                  .onClick(() => this.s.pick(e))
                   .id(`emoji-found-${i}`)
               }
             }, (e: string, i: number) => `${i}:${e}`)

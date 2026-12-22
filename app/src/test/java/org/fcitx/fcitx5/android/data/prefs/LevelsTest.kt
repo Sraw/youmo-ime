@@ -8,6 +8,7 @@ import android.content.Context
 import androidx.core.content.edit
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.prefs.ManagedPreferenceUi.Levels.Level
+import org.fcitx.fcitx5.android.ui.main.modified.restore
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotEquals
@@ -76,5 +77,29 @@ class LevelsTest {
         assertNotEquals(0, vibration.current())
         assertTrue(vibration.pick(0))
         assertEquals(0 to 0, store.getInt("press", -1) to store.getInt("long_press", -1))
+    }
+
+    @Test
+    fun itsDefaultButtonPicksTheDefaultLevelNotTheFirst() {
+        assertTrue(levels.pick(2))
+        levels.createUi(context).restore()
+        assertEquals(30 to 49, store.getInt("height", 0) to store.getInt("height_landscape", 0))
+        assertTrue(levels.pick(0))
+        levels.createUi(context).restore()
+        assertEquals("from the first", 30 to 49, store.getInt("height", 0) to store.getInt("height_landscape", 0))
+    }
+
+    @Test
+    fun itsDefaultButtonFollowsTheThemeWhereThatIsTheDefault() {
+        fun followed(default: Boolean) = ManagedPreferenceUi.Levels(
+            R.string.keyboard_height, "height_level", store, listOf("height" to 30),
+            listOf(Level(R.string.level_low, 26), Level(R.string.level_standard, 30)), follow = "follow" to default,
+        )
+        assertTrue(followed(true).pick(1))
+        followed(true).createUi(context).restore()
+        assertEquals(true to false, store.getBoolean("follow", false) to store.contains("height"))
+        assertTrue(followed(false).pick(1))
+        followed(false).createUi(context).restore()
+        assertEquals(false to 30, store.getBoolean("follow", true) to store.getInt("height", 0))
     }
 }

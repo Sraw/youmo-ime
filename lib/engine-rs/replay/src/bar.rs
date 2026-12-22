@@ -92,6 +92,7 @@ fn idle_policy(lines: &[&str]) -> Vec<String> {
             toolbar_toggled: b[5],
             calculation: b[6],
             toolbar_shut: b[7],
+            addresses: false,
         };
         said![format!("{:?}", idle_bar::decide(&inputs))]
     })
@@ -111,12 +112,12 @@ fn idle_bar(lines: &[&str]) -> Vec<String> {
             "menu" => answer = shown(idle.menu_tapped(op[1].parse().unwrap())),
             "copied" => idle.copied(op[2] == "1", op[1].parse().unwrap()),
             "clip" => idle.drop_clip(),
-            "field" => idle.field_started(on),
+            "field" => idle.field_started(on, false),
             "layout" => idle.layout_switched(on),
             "remade" => idle.keyboards_remade(),
             "row" => idle.ask_number_row(on),
             "inline" => idle.inline_suggestions(on),
-            "offer" => idle.offer(three(), n(1)),
+            "offer" => idle.offer(three(), n(1), false),
             "dropped" => answer = idle.drop_calculation().to_string(),
             _ => answer = idle.cursor_moved(n(1), n(2)).to_string(),
         }
@@ -196,7 +197,9 @@ fn toolbar(lines: &[&str]) -> Vec<String> {
             told(&layout.pinned),
             told(&layout.left),
             told(&layout.unavailable),
-            layout.more_only(),
+            slots.more_only,
+            slots.menu,
+            slots.addresses,
             slots.count,
             slots.cell_px,
             told(&slots.toolbar),
@@ -248,7 +251,7 @@ fn calculation_offer(lines: &[&str]) -> Vec<String> {
         };
         let read =
             calculation::read(f[0].starts_with('1'), f[0].ends_with('1'), f[1].parse().unwrap(), before, || None);
-        let mut offer = CalculationOffer::new(read.clone().unwrap_or_else(three), 5);
+        let mut offer = CalculationOffer::new(read.clone().unwrap_or_else(three), 5, false);
         let keeps = f[3].split(',').map(|at| {
             let (start, end) = at.split_once(' ').unwrap();
             offer.keeps(start.parse().unwrap(), end.parse().unwrap()).to_string()

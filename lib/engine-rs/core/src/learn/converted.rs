@@ -4,10 +4,37 @@
 //! 0.7.3's table words made the user's words: one word for a text however many tables saved it, so every table and
 //! pinyin show the one copy.
 
+use super::record::Before;
 use super::state::{LearnState, TableWordKey};
 use super::{LearnRecord, Mine};
 use crate::text::Text;
 use std::collections::{BTreeMap, BTreeSet};
+
+impl LearnState {
+    /// 0.7.3's forget, applied now, as one that says whether it buries, None for any other record: it buries what is
+    /// the user's own, not a dictionary's word, nor one a table keeps, which it left there on purpose.
+    pub(super) fn said(&self, record: &LearnRecord) -> Option<LearnRecord> {
+        let LearnRecord::ForgetUnsaid { minute, day, text, older } = record else { return None };
+        let theirs = self.mine.contains_key(text) || !self.imports.places_of(text).is_empty();
+        let in_a_table = self.table_words.keys().any(|k| &k.2 == text);
+        let (minute, day, text, older) = (*minute, *day, text.clone(), *older);
+        Some(LearnRecord::Forget { minute, day, text, older, buries: if in_a_table { older } else { theirs } })
+    }
+
+    /// [apply](Self::apply) of a record as a log has it, 0.7.3's too: a word a table is told to remember is wanted
+    /// again.
+    pub fn replay(&mut self, record: &LearnRecord) -> Vec<Before> {
+        let befores = self.apply(record);
+        if let LearnRecord::Absorbed { added, remembered: true, .. } = record {
+            for r in added {
+                if let LearnRecord::TableWordRow { text, .. } = r {
+                    self.buried.remove(text);
+                }
+            }
+        }
+        befores
+    }
+}
 
 /// Words a record takes at most.
 pub const WORDS: usize = 100;
@@ -90,6 +117,43 @@ mod tests {
 
     fn reading(t: &[u16]) -> Option<Text> {
         (t != u16s("𠀀𠀁").as_slice()).then(|| u16s("du'qu"))
+    }
+
+    // (why, 0.7.3's forget: the tables' copies too, whose the word is, whether it is never learned back)
+    #[test]
+    fn a_forget_that_does_not_say_buries_only_the_users_own() {
+        let text = || u16s("读取");
+        let mine = |s: &mut LearnState| {
+            let (reading, how) = (u16s("du'qu"), Mine::FORMED);
+            let value =
+                Mine { reading, how, since: 1, since_seq: 0, last_used_day: 1, last_used_local_day: 1, last_by: 0 };
+            s.apply(&LearnRecord::MineRow { text: text(), value });
+        };
+        let imported = |s: &mut LearnState| {
+            s.apply(&LearnRecord::ImportBatch { id: 1, file: u16s("a"), local_day: 1, count: 1 });
+            s.apply(&LearnRecord::Imported { batch: 1, order: 0, text: text(), reading: u16s("du qu") });
+        };
+        let of_a_table = |s: &mut LearnState| saved(s, "wubi86", "abcd", "读取", 30);
+        let both = |s: &mut LearnState| {
+            mine(s);
+            of_a_table(s)
+        };
+        type Rows<'a> = [(&'a str, bool, &'a dyn Fn(&mut LearnState), bool); 6];
+        let rows: Rows<'_> = [
+            ("a dictionary's", false, &|_| {}, false),
+            ("the user's", false, &mine, true),
+            ("imported", false, &imported, true),
+            ("a table's, left there", false, &of_a_table, false),
+            ("a table's and the user's", false, &both, false),
+            ("a table's, gone from there", true, &of_a_table, true),
+        ];
+        for (why, older, whose, buried) in rows {
+            let mut s = LearnState::new();
+            whose(&mut s);
+            s.apply(&LearnRecord::ForgetUnsaid { minute: 1, day: 1, text: text(), older });
+            assert_eq!(s.buried.contains(&text()), buried, "{why}");
+            assert!(!s.mine.contains_key(&text()) && s.kept.is_empty(), "{why}");
+        }
     }
 
     #[test]

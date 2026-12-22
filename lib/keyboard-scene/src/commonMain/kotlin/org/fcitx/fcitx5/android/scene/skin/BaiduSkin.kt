@@ -85,7 +85,7 @@ class BaiduSkin(private val f: SkinFiles) : SkinSource {
                 val insets = inner?.let {
                     Pixels.Box(maxOf(0, it[0] - x), maxOf(0, it[1] - y), maxOf(0, x + w - it[0] - it[2]), maxOf(0, y + h - it[1] - it[3]))
                 }
-                SkinFill.Image(atlas.pixels(x, y, w, h), insets)
+                if (f.hold(w, h)) SkinFill.Image(atlas.pixels(x, y, w, h), insets) else null
             }
             tiles[key] = out
             return out

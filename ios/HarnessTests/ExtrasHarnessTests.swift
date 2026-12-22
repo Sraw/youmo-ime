@@ -29,6 +29,7 @@ final class ExtrasHarnessTests: HarnessCase {
     /// An empty email field offers the suffixes, @gmail.com tapped goes in with the cursor before its @, a name typed
     /// there comes before it (KB-44, KB-45); and a glide there types no word, as Android's (I22).
     // @From("testAddresses")
+    // @Uat("KB-44", "KB-45")
     func testAddresses() throws {
         try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", options: "key_drawing=Glide", key: "key-y")
         let menu = app.buttons["bar-menu"]
@@ -37,6 +38,8 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertTrue(first.waitForExistence(timeout: 5), app.debugDescription)
         // the defaults' order: each test's book is new
         XCTAssertEqual(first.label, "@qq.com")
+        let suffixes = (0..<7).map { app.buttons["address-\($0)"] }.map { $0.exists ? $0.label : "" }
+        XCTAssertEqual(suffixes, ["@qq.com", "@163.com", "@gmail.com", "@outlook.com", "@126.com", "@foxmail.com", "@icloud.com"])
         if #available(iOS 26, *) {
             let row = try XCTUnwrap(sequence(first: h.find("address-0") as? UIView, next: { $0?.superview }).lazy.compactMap { $0 as? UIScrollView }.first)
             XCTAssertTrue(row.leftEdgeEffect.isHidden && row.rightEdgeEffect.isHidden, "a suffix blurred at the bar's end")
@@ -63,6 +66,10 @@ final class ExtrasHarnessTests: HarnessCase {
         sleep(1)
         // no glide in an email field: the line is h's swipe up, its first (/), at the cursor, as on Android
         XCTAssertEqual(typed(), "zhang/@gmail.com", "no glide in an email field")
+        // KB-44: a plain field offers none
+        h.otherField { $0.keyboardType = .default }
+        sleep(1)
+        XCTAssertFalse(app.buttons["address-0"].exists, "a suffix in a plain field\n\(app.debugDescription)")
     }
 
     /// `12*3` and `=` from the symbols: 「36」 and 「12*3=36」 on the idle bar, the second's tap typing the result after the `=`;
@@ -89,6 +96,13 @@ final class ExtrasHarnessTests: HarnessCase {
         holds(field, "value == '12*3='", "the result deleted")
         seen("calculation", "offered again after Backspace: \(fieldText())")
         XCTAssertEqual(any("calculation").label, "36，替换算式")
+        // over both sides' buttons, but ⌄ and the arrow back
+        XCTAssertFalse(app.buttons["bar-emoji"].exists)
+        XCTAssertTrue(app.buttons["bar-hide"].exists)
+        XCTAssertEqual(app.buttons["bar-menu"].label, "展开工具栏")
+        app.buttons["bar-menu"].tap()
+        XCTAssertFalse(any("calculation").exists, "put away")
+        XCTAssertTrue(app.buttons["bar-emoji"].waitForExistence(timeout: 5), "the bar as it was")
     }
 
     /// 123 held opens Unicode input: a name typed lists its characters, one picked goes in.
@@ -155,5 +169,42 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertTrue(fieldText().hasPrefix("5") && fieldText().count > 1, fieldText())
         h.otherField { $0.keyboardType = .default }
         XCTAssertEqual(h.controller.keys.board, "Text")
+    }
+
+    /// A memory warning puts the pet's sheets on the low budget (3 MB of 6) for the rest of the process, as HarmonyOS's:
+    /// decoded anew at once, and so by the next keyboard too.
+    func testMemoryWarningLowersThePetsBudget() throws {
+        defer { PetView.lowMemory = false }
+        try launch(["-testTheme", "fx-above"], options: "keyboard_motion=true,disable_animation=false")
+        h.relaunched(text: "")
+        // idle and typing of 16 frames 64 dp large, 2.3 MB each at 3 px a dp
+        let theme = h.home.appendingPathComponent("test-themes/fx-above")
+        let xml = theme.appendingPathComponent("theme.xml")
+        var text = try String(contentsOf: xml, encoding: .utf8)
+        XCTAssertTrue(text.contains("size=\"40dp\""))
+        text = text.replacingOccurrences(of: "size=\"40dp\"", with: "size=\"64dp\"")
+        let size = CGSize(width: 8 * 192, height: 2 * 192)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        for (state, frames) in [("idle", 4), ("typing", 2)] {
+            let was = "sheet=\"pet-\(state).png\" frames=\"\(frames)\""
+            XCTAssertTrue(text.contains(was), text)
+            text = text.replacingOccurrences(of: was, with: "sheet=\"pet-\(state).png\" columns=\"8\" frames=\"16\"")
+            try UIGraphicsImageRenderer(size: size, format: format).pngData {
+                UIColor.purple.setFill()
+                $0.fill(CGRect(origin: .zero, size: size))
+            }.write(to: theme.appendingPathComponent("pet-\(state).png"))
+        }
+        try text.write(to: xml, atomically: true, encoding: .utf8)
+        func bytes() -> Int { h.controller.pet?.sheets.values.reduce(0) { $0 + $1.width * $1.height * 4 } ?? 0 }
+        let low = 3 << 20
+        h.show()
+        XCTAssertTrue(h.until { bytes() > low }, "\(bytes()) bytes")
+        h.controller.didReceiveMemoryWarning()
+        XCTAssertTrue(h.until { bytes() > 0 && bytes() <= low }, "\(bytes()) bytes after the warning")
+        h.hide()
+        h.show()
+        XCTAssertTrue(h.until { bytes() > 0 }, "no pet")
+        XCTAssertLessThanOrEqual(bytes(), low)
     }
 }

@@ -13,23 +13,31 @@ final class KeyFeedback {
         case letter = 1104, delete = 1155, function = 1156
     }
 
-    var settings = KeySettings()
-    var fx = FxSettings()
+    var settings = KeySettings() { didSet { readySounds() } }
+    var fx = FxSettings() { didSet { readySounds() } }
     let themeSounds = ThemeSounds()
     private lazy var tap = UIImpactFeedbackGenerator(style: .light)
     private lazy var held = UIImpactFeedbackGenerator(style: .medium)
 
-    /// [layoutSound] the key's layout `sound=`, [kind] its kind: which of the theme's sounds it plays.
-    func press(_ sound: Sound, layoutSound: String = "", kind: String = "") {
+    /// The theme's sounds loading where its presses play them. Cheap when they are.
+    func readySounds() {
+        if settings.sound == .enabled, fx.soundFromTheme { themeSounds.load() }
+    }
+
+    /// [layoutSound] the key's layout `sound=`, [kind] its kind: which of the theme's sounds it plays, [own] the file it
+    /// gives the key alone.
+    func press(_ sound: Sound, layoutSound: String = "", kind: String = "", own: String? = nil) {
         buzz(longPress: false)
         switch settings.sound {
         // by the system's own 按键音 switch, which cannot be read: the theme's sounds only where 启用
         case .followingSystem: UIDevice.current.playInputClick()
         case .enabled:
-            let given = themeSounds.given(fx.soundFromTheme)
-            let choice = keySound(layoutSound: layoutSound, kind: kind, given: given,
-                                  loaded: given.isEmpty ? [] : themeSounds.loaded(), percent: Int32(fx.soundPercent))
-            if choice.theme, themeSounds.play(choice.key, volume: choice.volume) { return }
+            if fx.soundFromTheme {
+                readySounds()
+                let choice = keySound(own: own.flatMap(themeSounds.has), layoutSound: layoutSound, kind: kind,
+                                      given: themeSounds.given, loaded: themeSounds.loaded, percent: Int32(fx.soundPercent))
+                if choice.theme, themeSounds.play(choice.own ? own : themeSounds.file(choice.key), volume: choice.volume) { return }
+            }
             AudioServicesPlaySystemSound(sound.rawValue)
         case .disabled: break
         }

@@ -88,7 +88,7 @@ fn type_of(record: &LearnRecord) -> i8 {
         Undo { .. } => UNDO,
         Pin { .. } => PIN,
         Demote { .. } => DEMOTE,
-        Forget { .. } => FORGET,
+        Forget { .. } | ForgetUnsaid { .. } => FORGET,
         PhraseForget { .. } => PHRASE_FORGET,
         NoPredict { .. } => NO_PREDICT,
         TableOrderReset { .. } => TABLE_ORDER_RESET,
@@ -189,9 +189,13 @@ fn fields(o: &mut DataOut, r: &LearnRecord, kind: &mut dyn FnMut(&Text) -> i32) 
             o.int(*day);
             o.utf(text);
             o.boolean(!older);
-            if !buries {
-                o.boolean(false);
-            }
+            o.boolean(*buries);
+        }
+        ForgetUnsaid { minute, day, text, older } => {
+            o.int(*minute);
+            o.int(*day);
+            o.utf(text);
+            o.boolean(!older);
         }
         PhraseForget { minute, text } | EnForget { minute, word: text } | EnCorrect { minute, word: text } => {
             o.int(*minute);
@@ -575,8 +579,11 @@ impl Reader {
             FORGET => {
                 let (minute, day, text) = (i.int()?, i.int()?, i.utf()?);
                 let older = i.available() == 0 || !i.boolean()?;
-                let buries = i.available() == 0 || i.boolean()?;
-                Forget { minute, day, text, older, buries }
+                if i.available() == 0 {
+                    ForgetUnsaid { minute, day, text, older }
+                } else {
+                    Forget { minute, day, text, older, buries: i.boolean()? }
+                }
             }
             NO_PREDICT => NoPredict { minute: i.int()?, prev: i.utf()?, text: i.utf()?, on: i.boolean()? },
             TABLE_ORDER_RESET => TableOrderReset { minute: i.int()?, im: i.utf()? },
@@ -1116,10 +1123,22 @@ mod tests {
             o.int(1);
             o.utf(&u16s("你好"));
         });
-        // one that drops the tables' remembered words too and buries, as that build's did, written anew too
-        let older = LearnRecord::Forget { minute: 5, day: 1, text: u16s("你好"), older: true, buries: true };
+        // one that drops the tables' remembered words too, as that build's did, written anew too
+        let older = LearnRecord::ForgetUnsaid { minute: 5, day: 1, text: u16s("你好"), older: true };
         assert_eq!(decode(&forget, &mut Reader::new()), Some(older.clone()));
         assert_eq!(decode(&encode(&older), &mut Reader::new()), Some(older));
+        // 0.7.3's says that alone, not whether it buries, and is written anew byte for byte
+        let forget = written(FORGET, |o| {
+            o.int(5);
+            o.int(1);
+            o.utf(&u16s("你好"));
+            o.boolean(true);
+        });
+        let of_073 = LearnRecord::ForgetUnsaid { minute: 5, day: 1, text: u16s("你好"), older: false };
+        assert_eq!(decode(&forget, &mut Reader::new()), Some(of_073.clone()));
+        assert_eq!(encode(&of_073), forget);
+        let said = LearnRecord::Forget { minute: 5, day: 1, text: u16s("你好"), older: false, buries: true };
+        assert_eq!(decode(&encode(&said), &mut Reader::new()), Some(said));
         let head = written(HEAD, |o| {
             (1..=4).for_each(|n| o.int(n));
             o.long(5);

@@ -4,8 +4,15 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.view.View
+import android.view.ViewGroup
+import androidx.core.view.children
+import androidx.core.view.drawToBitmap
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.core.CandidateWord
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.FormattedText
 import org.fcitx.fcitx5.android.core.UNICODE
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
@@ -17,6 +24,7 @@ import org.fcitx.fcitx5.android.input.ShownKey
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
 import org.junit.After
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -40,6 +48,7 @@ class ToneFilterUatTest {
     @After
     fun close() {
         open?.close()
+        EngineState.reset()
     }
 
     private fun start() {
@@ -72,6 +81,13 @@ class ToneFilterUatTest {
         h.advance(200)
         val tones = listOf(1, 2, 4).map { sym(Keyboard.FILTER_TONES.first + it - 1) }
         assertEquals(tones, sent(tones))
+        // each from its other end
+        h.api.calls.clear()
+        draw(h.key("p"), across = -3f, down = 0f)
+        draw(h.key("i"), across = -1.5f, down = 1.8f)
+        draw(h.key("m"), across = -1.5f, down = -1.8f)
+        h.advance(200)
+        assertEquals(tones, sent(tones))
         prefs.set(kind, AppPrefs.FILTER_STROKE)
         h.api.calls.clear()
         draw(h.key("t"), across = 0f, down = 2f)
@@ -79,4 +95,35 @@ class ToneFilterUatTest {
         val shu = sym(Keyboard.strokeKey('s'))
         assertEquals(listOf(shu), sent(listOf(shu)))
     }
+
+    // the trail's colour shows the mode; a screen reader hears it from the bar, whose words stand where strokes have them
+    @Test
+    @Uat("KB-450")
+    fun theBarSaysTonesToAScreenReaderAndShowsNothingOfThem() {
+        prefs.set(kind, AppPrefs.FILTER_STROKE)
+        start()
+        val words = listOf("中", "种", "重").map { CandidateWord("", it, "") }
+        h.api.candidates = words.toTypedArray()
+        h.emit(HostEvent.Candidates(words.size, h.api.candidates.toList()))
+        EngineState.filterState.value = EngineState.FilterState(typing = true)
+        h.advance(300)
+        val said = h.service.getString(R.string.filter_tones_said)
+        fun reader() = views(h.bar).filter { it.isShown && it.contentDescription == said }
+        val strokes = h.texts(h.bar) to picture()
+        assertEquals(0, reader().size)
+        prefs.set(kind, AppPrefs.FILTER_TONE)
+        h.advance(300)
+        assertEquals(1, reader().size)
+        assertTrue(reader().single().run { width > 0 && isImportantForAccessibility })
+        assertEquals(strokes.first, h.texts(h.bar))
+        assertTrue("the bar drawn as with strokes", strokes.second.sameAs(picture()))
+        // nothing typed: nothing said
+        EngineState.filterState.value = EngineState.FilterState()
+        h.advance(300)
+        assertEquals(0, reader().size)
+    }
+
+    private fun picture() = h.bar.drawToBitmap()
+
+    private fun views(v: View): List<View> = listOf(v) + ((v as? ViewGroup)?.children?.flatMap { views(it) }?.toList() ?: emptyList())
 }

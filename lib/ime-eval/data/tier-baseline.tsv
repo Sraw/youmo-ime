@@ -1,20 +1,20 @@
 # tier-guard.sh --rebaseline: rows of each set at each tier, the keys the high gate escalated, on this data
-sha256	pinyin.data	155641fe73eaf32984af5cae4cda815a3a87cc3f7501b3edd92cb18e64209f07
+sha256	pinyin.data	161eec26c57c37a14bf492fb526dc0f27060ea7c7615013a6ea37fe2836812bf
 sha256	sentence-model.safetensors	342ae775e1ee64b6c42af782f55f736c5bf58b904f3b880ee77a576e2268e7fb
 sha256	sentence-model-large.safetensors	6f7fcb724738e2fbe4c26db70fd53aa5b5729cb4af7ce7f1e7bfea73003e669a
 set	tier	rows	top1	top5	escalated	keys
 pinyin	low	2090	1448	1801	-	-
-pinyin	medium	2090	1499	1801	-	-
-pinyin	high	2090	1522	1801	16775	41952
-t9	low	1941	1001	1369	-	-
-t9	medium	1941	1056	1369	-	-
-t9	high	1941	1056	1369	1129	38834
-xiaohe	low	1946	1369	1692	-	-
-xiaohe	medium	1946	1427	1692	-	-
-xiaohe	high	1946	1448	1692	9918	27158
-main	low	548	485	530	-	-
+pinyin	medium	2090	1498	1801	-	-
+pinyin	high	2090	1522	1801	16765	41952
+t9	low	1941	1003	1369	-	-
+t9	medium	1941	1055	1369	-	-
+t9	high	1941	1055	1369	1141	38834
+xiaohe	low	1946	1370	1692	-	-
+xiaohe	medium	1946	1426	1692	-	-
+xiaohe	high	1946	1448	1692	9919	27158
+main	low	548	486	530	-	-
 main	medium	548	497	530	-	-
 main	high	548	502	530	3435	9921
-long	low	364	273	331	-	-
+long	low	364	274	331	-	-
 long	medium	364	285	331	-	-
-long	high	364	291	331	3210	8530
+long	high	364	290	331	3213	8530

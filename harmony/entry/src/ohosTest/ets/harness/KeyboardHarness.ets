@@ -428,6 +428,7 @@ export class KeyboardHarness {
   hide(): void {
     Typing.shown.showing = false;
     Typing.shown.hides++;
+    Typing.hidden();
     this.settle();
   }
 

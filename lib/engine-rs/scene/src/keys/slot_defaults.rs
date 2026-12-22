@@ -56,6 +56,7 @@ pub fn icon(command: &str) -> String {
         "clear" => "delete-sweep".into(),
         "edit_menu" => "cursor-move".into(),
         "switch_input_method" => "language".into(),
+        "panel" => "more".into(),
         _ => command.replace('_', "-"),
     }
 }

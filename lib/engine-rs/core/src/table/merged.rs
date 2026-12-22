@@ -57,13 +57,15 @@ pub(crate) struct Found {
     pub saved: Vec<Item>,
     pub entries: Vec<usize>,
     pub coded: usize,
+    /// The coded ones are a wildcard's guesses at what is pinyin too (五笔拼音's zai): after the spelt, none the table's own.
+    pub guessed: bool,
     pub others: Vec<Item>,
     pub tail: Vec<Item>,
 }
 
 impl Found {
     pub fn new(saved: Vec<Item>, entries: Vec<usize>, coded: usize, others: Vec<Item>) -> Self {
-        Found { saved, entries, coded, others, tail: Vec::new() }
+        Found { saved, entries, coded, guessed: false, others, tail: Vec::new() }
     }
 
     fn shared_from(&self) -> usize {
@@ -93,6 +95,15 @@ impl Found {
 
     pub fn spelt(&self, at: usize) -> bool {
         (self.saved.len() + self.coded..self.shared_from()).contains(&at)
+    }
+
+    pub fn guess(&self, at: usize) -> bool {
+        self.guessed && (self.saved.len()..self.saved.len() + self.coded).contains(&at)
+    }
+
+    /// The table's own under the code itself.
+    pub fn own(&self, at: usize) -> bool {
+        self.item(at).is_none() && !self.spelt(at) && !self.guess(at)
     }
 
     pub fn entry(&self, at: usize) -> usize {

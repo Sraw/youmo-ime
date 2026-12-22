@@ -169,7 +169,7 @@ class ClipboardPagesTest {
         val trimmed = firstLoadAcross(favorites = false) { limit.setValue(1) }
         // the case Room's own invalidation takes, the first load over before the change: a purge, which does not call
         // listsChanged, takes a marked row from the table
-        val marked = id("公园")
+        val marked = id("散步去")
         runBlocking { ClipboardManager.delete(marked) }
         val loadedBefore = source(favorites = false).also {
             runBlocking { it.load(PagingSource.LoadParams.Refresh(null, 50, false)) }
@@ -184,8 +184,8 @@ class ClipboardPagesTest {
                 assertEquals(
                     listOf(
                         listOf("散步", "公园"), listOf("散步"), listOf("散步", "公园"), listOf("散步", "公园"),
-                        listOf("公园", "散步"), listOf("公园", "散步去"), listOf("公园", "北京", "散步去"),
-                        listOf("公园", "散步去", "北京"),
+                        listOf("公园", "散步"), listOf("公园", "散步去"), listOf("北京", "公园", "散步去"),
+                        listOf("散步去", "北京", "公园"),
                     ),
                     reads.map { it.texts },
                 )

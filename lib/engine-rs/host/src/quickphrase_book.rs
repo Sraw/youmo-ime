@@ -118,6 +118,14 @@ impl Found {
 pub const DIR: &str = "data/quickphrase.d";
 pub const MINE: &str = "mine.mb";
 pub const USED: &str = "mine.used";
+/// The app's own tables, each of which can be turned off.
+pub const BUILT_IN: [&str; 3] = ["emoji.mb", "emoji-eac.mb", "latex.mb"];
+
+/// The file that turns a table off.
+pub fn disable(name: &str) -> String {
+    format!("{name}.disable")
+}
+
 /// Quick input takes at most 30 characters.
 pub const MAX_KEY: usize = 30;
 /// In code points: an old key's 30 moved into it fit.

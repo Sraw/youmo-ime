@@ -15,6 +15,13 @@ struct PetActionsCard: View {
     @State private var picks = 0
 
     private static let spotsKey = "pet_spots"
+    /// The key swipes' groups, of them what a pet runs.
+    static func groups(stored: String?) -> [CommandGroup] {
+        let pets = petCommands(stored: stored)
+        return swipeCommandGroups(stored: stored).map { CommandGroup(group: $0.group, commands: $0.commands.filter(pets.contains)) }
+            .filter { !$0.commands.isEmpty }
+    }
+
     static let names = ["tap": "轻点", "double": "双击", "swipe": "划一下"]
 
     var body: some View {
@@ -26,11 +33,11 @@ struct PetActionsCard: View {
             if newer { Text("这些手势是新版本设的，这一版改不了").font(.footnote).foregroundStyle(.secondary) }
             ForEach(editor.petRows(), id: \.gesture) { r in
                 let name = Self.names[r.gesture] ?? r.gesture
-                Picker(name, selection: Binding(get: { r.command }, set: { pick(r.gesture, $0) })) {
-                    Text("不做什么").tag(String?.none)
-                    ForEach(petCommands(stored: r.command), id: \.self) { Text(CommandNames.all[$0] ?? $0).tag(String?.some($0)) }
+                CommandLink(title: name, value: r.command.map { CommandNames.all[$0] ?? $0 } ?? "不做什么") {
+                    CommandPicker(title: name, groups: Self.groups(stored: r.command), chosen: r.command ?? "", others: [("", "不做什么")]) {
+                        pick(r.gesture, $0.isEmpty ? nil : $0)
+                    }
                 }
-                .pickerStyle(.menu)
                 .disabled(!hasPet || newer)
                 .accessibilityIdentifier("petGesture-\(r.gesture)")
             }

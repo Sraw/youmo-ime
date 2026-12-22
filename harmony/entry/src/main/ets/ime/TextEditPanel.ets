@@ -3,6 +3,7 @@
 import { inputMethodEngine } from '@kit.IMEKit';
 import { css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
+import { KeyFeedback } from './KeyFeedback';
 
 // a held arrow or ⌫ goes on as a held key does
 export const REPEAT_AFTER_MS = 400;
@@ -69,7 +70,7 @@ function act(key: string): void {
       return;
     }
     s.selecting = false;
-    Typing.command(key);
+    key === 'copy' ? Typing.copyOut() : Typing.command(key);
     if (!Typing.inPassword()) {
       Typing.tell(key === 'cut' ? '已剪切' : '已复制');
     }
@@ -129,6 +130,9 @@ export struct TextEditPanel {
       .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')
       .id(`edit-${key}`)
       .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          KeyFeedback.press(key === 'backspace' ? 'delete' : '');
+        }
         if (!REPEATS.includes(key)) {
           return;
         }

@@ -151,6 +151,9 @@ class RustKeyGesture(
     /** Where no theme's sound plays. */
     var systemSound: SoundKey = SoundKey.LETTER
 
+    /** The file the theme gives this key alone. */
+    var ownSound: String? = null
+
     var touchPointer = KeyGesture.INVALID_POINTER
         private set
 
@@ -259,7 +262,7 @@ class RustKeyGesture(
     private fun feel(what: Int) = when (what) {
         FEEL_BUZZ -> platform.buzz(longPress = false)
         FEEL_LONG_BUZZ -> platform.buzz(longPress = true)
-        FEEL_SOUND -> platform.sound(soundEffect, systemSound)
+        FEEL_SOUND -> platform.sound(soundEffect, systemSound, ownSound)
         FEEL_RELEASED -> key.showPressed(false)
         else -> key.showPressed(true)
     }

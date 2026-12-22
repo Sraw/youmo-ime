@@ -7,6 +7,11 @@ package org.fcitx.fcitx5.android.data.theme
 import android.graphics.Bitmap
 import android.graphics.Canvas
 import android.graphics.RenderNode
+import androidx.core.content.edit
+import java.io.ByteArrayOutputStream
+import java.io.File
+import java.util.zip.ZipEntry
+import java.util.zip.ZipOutputStream
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.directBoot
@@ -28,10 +33,6 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 import org.robolectric.util.ReflectionHelpers
-import java.io.ByteArrayOutputStream
-import java.io.File
-import java.util.zip.ZipEntry
-import java.util.zip.ZipOutputStream
 
 /** Marked as the canvas draws its first frame, cleared once drawn; one left by a dead process resets its settings next start. */
 @RunWith(RobolectricTestRunner::class)
@@ -68,9 +69,9 @@ class PackDrawGuardTest {
         ThemeManager.refreshThemes()
     }
 
-    // a two-version pack `mine` (Nord's file), imported and listed
-    private fun placed(): List<Theme.Pack> {
-        val xml = BuiltinThemeFiles.text(appContext.resources, R.raw.scene_theme_nord).replace("name=\"nord\"", "name=\"mine\"")
+    // a two-version pack `mine` (Nord's file), or a dark one alone, imported and listed
+    private fun placed(from: Int = R.raw.scene_theme_nord): List<Theme.Pack> {
+        val xml = BuiltinThemeFiles.text(appContext.resources, from).replace(Regex("name=\"(nord|monokai)\""), "name=\"mine\"")
         val zip = ByteArrayOutputStream().also { bytes ->
             ZipOutputStream(bytes).use {
                 it.putNextEntry(ZipEntry(ThemePackFiles.THEME_XML))
@@ -181,4 +182,18 @@ class PackDrawGuardTest {
             assertFalse(PackDrawGuard.confirmed(PackDrawGuard.key(dark)))
         }
     }
+
+    // a one-version pack is listed as `mine`; a slot left by the two-version one before it says `mine#dark`
+    @Test
+    fun aSlotNamingTheCrashedPacksOneVersionIsResetToo() {
+        val only = placed(R.raw.scene_theme_monokai).single()
+        for (ref in listOf("mine", "mine#dark")) {
+            appPrefs.edit(commit = true) { putString("normal_mode_theme", ref) }
+            assertEquals(ref, only, ThemeManager.prefs.normalModeTheme.getValue())
+            ThemeManager.packCrashed("mine")
+            assertEquals(ref, ThemeManager.prefs.normalModeTheme.defaultValue, ThemeManager.prefs.normalModeTheme.getValue())
+        }
+    }
+
+    private val appPrefs get() = ThemeManager.prefs.normalModeTheme.sharedPreferences
 }

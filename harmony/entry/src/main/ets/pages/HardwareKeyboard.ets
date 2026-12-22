@@ -8,7 +8,7 @@ import {
 } from '../common/HardwareSettings';
 import { optionIn, PAGE_SIZE, storedAs } from '../common/InputMethods';
 import { Settings, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, RED } from '../common/Look';
+import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, RED, SwitchLine } from '../common/Look';
 
 const SIZES: string[] = ['3', '4', '5', '6', '7', '8', '9', '10'];
 
@@ -65,23 +65,10 @@ struct HardwareKeyboard {
           this.choice({
             title: '显示候选窗口', summary: '', key: HARD_WINDOW, choices: WINDOW_MODES, value: this.s.hard.window, id: 'hard-window'
           })
-          Row() {
-            Column({ space: 2 }) {
-              Text('实体键盘快捷键').fontSize(16)
-              Text('单按 Shift 或 Ctrl+空格切换中英，Ctrl+Shift 轮流切换输入法').fontSize(13).fontColor(GREY)
-            }
-            .alignItems(HorizontalAlign.Start)
-            .layoutWeight(1)
-            Toggle({ type: ToggleType.Switch, isOn: this.s.hard.shortcuts })
-              .onChange((on: boolean) => {
-                if (on !== this.s.hard.shortcuts) {
-                  this.put(HARD_SHORTCUTS, on);
-                }
-              })
-              .id('hard-shortcuts')
-          }
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
+          SwitchLine({
+            title: '实体键盘快捷键', summary: '单按 Shift 或 Ctrl+空格切换中英，Ctrl+Shift 轮流切换输入法', on: this.s.hard.shortcuts, name: 'hard-shortcuts',
+            put: (on: boolean) => this.put(HARD_SHORTCUTS, on)
+          })
           this.choice({
             title: '候选词列表方向', summary: '', key: HARD_ORIENTATION, choices: ORIENTATIONS, value: this.s.hard.orientation, id: 'hard-orientation'
           })

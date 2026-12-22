@@ -431,7 +431,7 @@ impl<'s, 'f, 'w, 'a> Reader<'s, 'f, 'w, 'a> {
 
     // an image atom's picture, a still one only (an animated one said, not decoded)
     fn atom(&self, a: Option<&M>) -> R<Option<SkinFill>> {
-        let Some(p) = self.f().pixels(self.file(a)?.as_deref()) else { return Ok(None) };
+        let Some(p) = self.f().face(self.file(a)?.as_deref()) else { return Ok(None) };
         let insets = match msg(a, INNER_RECT)? {
             Some(r) => inner(&r, p.width, p.height)?,
             None => None,

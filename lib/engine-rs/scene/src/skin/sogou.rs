@@ -15,6 +15,7 @@ use super::{patch, sound};
 use crate::kt::{OMap, first_max_by, round_int, trim};
 use crate::scene_text::cmp16;
 use crate::theme::sound_key::SoundKey;
+use std::collections::HashSet;
 use std::rc::Rc;
 
 type R<T> = Result<T, SkinError>;
@@ -36,6 +37,8 @@ const BAND: usize = 4;
 const BAND_MODES: usize = 6;
 const CLEAR: SkinFill = SkinFill::Color(0);
 const NOON: i32 = 12;
+// a period's spans read: more than a day has hours says nothing new
+const HOURS: usize = 24;
 const BAR_RATIO: f64 = 0.115;
 const GREY: i32 = 0xFFD1D4DBu32 as i32;
 const MIN_WIDTH: i32 = 240;
@@ -189,22 +192,22 @@ impl<'f> SogouSkin<'f> {
         if folders.is_empty() {
             roots.push((Variant::Light, prefix.clone()));
         } else {
+            let mut unlisted: HashSet<&str> = folders.iter().copied().collect();
             let listed: Vec<String> = split_trim(text::get(&time, &res, "STATUS_LIST"), &[','])
                 .into_iter()
-                .filter(|s| folders.contains(&s.as_str()))
+                .filter(|s| unlisted.remove(s.as_str()))
                 .collect();
             let order: Vec<String> =
                 if listed.is_empty() { folders.iter().map(|s| s.to_string()).collect() } else { listed };
             periods = order.len();
             let hours = |key: &str, period: &str| -> Vec<i32> {
-                text::get(&time, period, key).unwrap_or_default().split(',').filter_map(|s| to_int(trim(s))).collect()
+                let all = text::get(&time, period, key).unwrap_or_default().split(',');
+                all.filter_map(|s| to_int(trim(s))).take(HOURS).collect()
             };
+            let spans: Vec<_> = order.iter().map(|p| (p, hours("START", p), hours("END", p))).collect();
             let holds = |period: &str, hour: i32| {
-                let ends = hours("END", period);
-                hours("START", period)
-                    .iter()
-                    .enumerate()
-                    .any(|(i, &start)| start <= hour && hour <= *ends.get(i).unwrap_or(&-1))
+                let (_, starts, ends) = spans.iter().find(|(p, ..)| *p == period).expect("a period listed");
+                starts.iter().enumerate().any(|(i, &start)| start <= hour && hour <= *ends.get(i).unwrap_or(&-1))
             };
             let day = order.iter().find(|p| holds(p, NOON)).unwrap_or(&order[0]).clone();
             roots.push((Variant::Light, format!("{res}/{day}/")));
@@ -300,7 +303,7 @@ impl Reader<'_, '_> {
         if !image_name(parts[0]) || transparent(parts[0]) {
             return None;
         }
-        let px = self.f().pixels(self.file(Some(parts[0])).as_deref())?;
+        let px = self.f().face(self.file(Some(parts[0])).as_deref())?;
         let nums = &parts[1..];
         let band = match nums.len() {
             BAND => text::ints(Some(&nums.join(",")), BAND),

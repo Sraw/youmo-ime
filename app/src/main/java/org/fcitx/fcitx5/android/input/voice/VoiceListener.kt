@@ -53,6 +53,9 @@ class VoiceListener(
         fun interrupted()
     }
 
+    /** What to do as the field goes, and what of the talk it would have typed but may not. */
+    class Leave(val ops: List<RsVoiceOp>, val untyped: String? = null)
+
     // the run's pushes and what they answer for the main thread, taken together so [leave] sees all answered before it
     private val pushLock = ReentrantLock()
     private val uiLock = Any()
@@ -86,23 +89,27 @@ class VoiceListener(
      * The field is being left, its connection about to go: the run told now, on this thread, and what it answers
      * (with what was answered before it and not yet shown) handed back to do at once. When a push under way holds the
      * run too long (asking the engine), what was answered so far is handed back with a Commit of what leaving would
-     * have typed after it; the run is told later, and what it answers then comes after the talk ended.
+     * have typed after it; the run is told later, and what it answers then comes after the talk ended. [field]: the one
+     * now, told first: another one already, or a password, gets none of it, and what would have been typed is [Leave.untyped].
      */
-    fun leave(): List<RsVoiceOp> {
+    fun leave(field: RsVoiceEvent.FieldInfo): Leave {
+        val refused = !field.sameField || field.password
         if (!pushLock.tryLock(LEAVE_WAIT_MS, TimeUnit.MILLISECONDS)) {
             Timber.w("voice leave: the run busy, told later")
             val (before, kept) = synchronized(uiLock) { (ui.toList() to leaving).also { ui.clear() } }
+            push(field)
             push(RsVoiceEvent.Leaving)
-            return before + listOfNotNull(kept?.let { RsVoiceOp.Commit(it) })
+            return if (refused) Leave(before, kept) else Leave(before + listOfNotNull(kept?.let { RsVoiceOp.Commit(it) }))
         }
         try {
             val before = synchronized(uiLock) { ui.toList().also { ui.clear() } }
-            if (closed) return before
-            val ops = pushed(RsVoiceEvent.Leaving)
+            if (closed) return Leave(before)
+            val untyped = if (refused) leavingNow() else null
+            val ops = pushed(field) + pushed(RsVoiceEvent.Leaving)
             // handed back to be done now: showUi, posted by pushed(), must not do them again
             synchronized(uiLock) { ui.clear() }
             serial { for (op in ops) runOp(op, ArrayDeque()) }
-            return before + ops.filter(::forMain)
+            return Leave(before + ops.filter(::forMain), untyped)
         } finally {
             pushLock.unlock()
         }

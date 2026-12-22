@@ -24,6 +24,7 @@ object SearchKeywords {
         listOf("pref:haptic_on_keypress") to R.array.kw_haptic,
         listOf("pref:sound_on_keypress") to R.array.kw_key_sound,
         listOf("pref:keyboard_height_level") to R.array.kw_keyboard_height,
+        listOf("pref:keyboard_bottom_padding_level") to R.array.kw_bottom_padding,
         listOf("pref:follow_system_dark_mode") to R.array.kw_dark_mode,
         listOf("page:Theme") to R.array.kw_theme,
         listOf("page:Clipboard") to R.array.kw_clipboard,

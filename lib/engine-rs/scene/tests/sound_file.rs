@@ -73,20 +73,62 @@ fn page(kind: u8, granule: i64, seq: u32, body: &[u8]) -> Vec<u8> {
     page_of(kind, granule, 1, seq, body)
 }
 
-// an identification page, then a page of each granule (the first the comment and setup's, -1)
-fn vorbis_of(rate: u32, channels: u8, granules: &[i64], data: &[u8], version: u32) -> Vec<u8> {
+// the fields of a header, low bits first
+fn bits(fields: &[(u64, u32)]) -> Vec<u8> {
+    let mut out = Vec::new();
+    let mut n = 0;
+    for &(v, width) in fields {
+        for i in 0..width {
+            if n % 8 == 0 {
+                out.push(0u8);
+            }
+            *out.last_mut().unwrap() |= ((v >> i) as u8 & 1) << (n % 8);
+            n += 1;
+        }
+    }
+    out
+}
+
+// a setup header of one of each part, and of one mode
+fn setup(long: bool) -> Vec<u8> {
+    let codebook = [(0, 8), (0x56_4342, 24), (1, 16), (1, 24), (0, 1), (0, 1), (0, 5), (0, 4)];
+    let time_and_floor = [(0, 6), (0, 16), (0, 6), (1, 16), (0, 5), (0, 2), (0, 4)];
+    let residue_and_mapping =
+        [(0, 6), (0, 16), (0, 24), (0, 24), (0, 24), (0, 6), (0, 8), (0, 3), (0, 1), (0, 6), (0, 16), (0, 4), (0, 24)];
+    let mode = [(0, 6), (long as u64, 1), (0, 16), (0, 16), (0, 8), (1, 1)];
+    [b"\x05vorbis".to_vec(), bits(&[&codebook[..], &time_and_floor, &residue_and_mapping, &mode].concat())].concat()
+}
+
+// the three headers' pages; blocks of 64 and 8192 samples
+fn headers(rate: u32, channels: u8, version: u32, setup: &[u8]) -> Vec<u8> {
     let mut id = vec![1u8];
     id.extend(b"vorbis");
     id.extend(le(version as u64, 4));
     id.push(channels);
     id.extend(le(rate as u64, 4));
-    id.extend([0; 13]);
-    id.push(1);
-    let mut file = page(BOS, 0, 0, &id);
+    id.extend([0; 12]);
+    id.extend([0xd6, 1]);
+    [page(BOS, 0, 0, &id), page(0, 0, 1, b"\x03vorbis"), page(0, 0, 2, setup)].concat()
+}
+
+// the headers, then a page of each granule
+fn vorbis_of(rate: u32, channels: u8, granules: &[i64], data: &[u8], version: u32) -> Vec<u8> {
+    let mut file = headers(rate, channels, version, &setup(false));
     for (i, g) in granules.iter().enumerate() {
-        file.extend(page(0, *g, i as u32 + 1, data));
+        file.extend(page(0, *g, i as u32 + 3, data));
     }
     file
+}
+
+// a page of [n] one-byte packets of the first mode, said to end at [granule]
+fn blocks(n: usize, granule: i64, seq: u32) -> Vec<u8> {
+    let mut p = page(0, granule, seq, &[]);
+    p[26] = n as u8;
+    p.splice(27.., [vec![1; n], vec![0; n]].concat());
+    p[22..26].fill(0);
+    let crc = le(ogg_crc(&p) as u64, 4);
+    p[22..26].copy_from_slice(&crc);
+    p
 }
 
 fn vorbis(rate: u32, channels: u8, granules: &[i64]) -> Vec<u8> {
@@ -241,6 +283,43 @@ fn ogg_granules() {
     // the last granule given, not the largest: 8001 samples at 8 kHz is over a second
     refused("a.ogg", &vorbis(8000, 1, &[-1, 8001]), "over 1000 ms");
     assert_eq!(1000, ok("a.ogg", &vorbis(8000, 1, &[-1, 8000])).ms);
+}
+
+// contract: a decoder makes (before + this) / 4 samples of each block after the first, whatever the pages say
+#[test]
+fn an_ogg_is_as_long_as_its_blocks_whatever_its_granule_says() {
+    let long = headers(44100, 2, 0, &setup(true));
+    let lying = [long.clone(), blocks(200, 100, 3)].concat();
+    refused("a.ogg", &lying, "over 1000 ms long (18391 ms)");
+    // what follows the setup's last bit is ignored by a decoder: a list of short modes there says nothing
+    let trailed = headers(44100, 2, 0, &[setup(true), setup(false)].concat());
+    refused("a.ogg", &[trailed, blocks(200, 100, 3)].concat(), "over 1000 ms long (18391 ms)");
+    assert_eq!(145, ok("a.ogg", &[headers(44100, 2, 0, &setup(false)), blocks(200, 6368, 3)].concat()).ms);
+    // the last block cut by the granule, as an encoder ends a file: 11 blocks of 4096, the file a second
+    assert_eq!(1000, ok("a.ogg", &[long.clone(), blocks(12, 44100, 3)].concat()).ms);
+    refused("a.ogg", &[long, blocks(13, 44100, 3)].concat(), "over 1000 ms long (1022 ms)");
+}
+
+#[test]
+fn an_ogg_a_decoder_would_read_otherwise_is_refused() {
+    let head = headers(8000, 1, 0, &setup(false));
+    refused("a.ogg", &[head.clone(), page(0, 100, 4, &[0; 8])].concat(), "a page is missing before it");
+    refused("a.ogg", &[head.clone(), page(1, 100, 3, &[0; 8])].concat(), "a page is missing before it");
+    let short = setup(false);
+    refused("a.ogg", &[headers(8000, 1, 0, &short[..40]), page(0, 100, 3, &[0; 8])].concat(), "damaged Vorbis headers");
+    refused(
+        "a.ogg",
+        &[headers(8000, 1, 0, b"\x03vorbis"), page(0, 100, 3, &[0; 8])].concat(),
+        "damaged Vorbis headers",
+    );
+    // block sizes a decoder does not take
+    let mut id = head[28..58].to_vec();
+    id[28] = 0x68;
+    refused(
+        "a.ogg",
+        &[page(BOS, 0, 0, &id), head[58..].to_vec(), page(0, 100, 3, &[0; 8])].concat(),
+        "damaged Vorbis headers",
+    );
 }
 
 #[test]

@@ -136,7 +136,7 @@ fn set(s: &mut Session, directive: &str, out: &mut String) {
         "apply" => {
             for _ in 0..args[1].parse::<usize>().unwrap() {
                 if s.next < s.records.len() {
-                    s.state.apply(&s.records[s.next]);
+                    s.state.replay(&s.records[s.next]);
                     s.next += 1;
                 }
             }

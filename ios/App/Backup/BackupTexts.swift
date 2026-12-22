@@ -19,6 +19,7 @@ enum BackupTexts {
         case .voiceWriting: return "语音写法"
         case .auxCode: return "辅助码码表"
         case .quickPhrase: return "快速输入"
+        case .quickPhraseState: return "快速输入的开关"
         case .dictionary: return "词库"
         case .fcitxConfig: return "标点等配置"
         case .theme: return "主题"
@@ -78,12 +79,21 @@ enum BackupTexts {
 
     /// What a restore of the backup just made will lack, a line each; empty for nothing.
     static func lacks(_ e: Restores.Exported) -> String {
-        let lines = e.summary.lacks.filter { $0.kind != .settings }.map { l -> String in
+        lacks(e.summary.lacks, learning: e.learning, favorites: e.favorites)
+    }
+
+    /// The settings a backup may find too long, as their page names them.
+    private static let lists = ["key_swipes": "按键字符和快捷键", "key_lists": "长按字符", "scroll_lists": "滑动列"]
+
+    static func lacks(_ lacks: [BackupLacks], learning: Bool, favorites: Bool) -> String {
+        // the theme a setting names is told of as the theme
+        let lines = lacks.filter { $0.kind != .settings || $0.why == .badValue }.map { l -> String in
+            if l.kind == .settings { return "设置 (\(lists[l.what] ?? l.what))：取值太长或认不出，没有带上" }
             let what = "\(name(l.kind)) (\(l.what.split(separator: "/").last ?? ""))"
             return l.why == .tooBig ? "\(what)：这一项太大，恢复时会跳过" : "\(what)：名字不能用，或和另一个只差大小写，没有带上"
         }
-        return ((e.learning ? [] : ["学到的词没有带上：还没有文字包，或它现在打不开"])
-            + (e.favorites ? [] : ["剪贴板收藏没有带上：现在读不了，重启手机后再备份一次"]) + lines).joined(separator: "\n")
+        return ((learning ? [] : ["学到的词没有带上：还没有文字包，或它现在打不开"])
+            + (favorites ? [] : ["剪贴板收藏没有带上：现在读不了，重启手机后再备份一次"]) + lines).joined(separator: "\n")
     }
 
     private static func own(_ e: RestoreFailure) -> String {

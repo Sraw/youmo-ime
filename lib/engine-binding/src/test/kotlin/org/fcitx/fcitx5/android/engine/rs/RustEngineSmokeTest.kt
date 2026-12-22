@@ -176,8 +176,9 @@ class RustEngineSmokeTest {
             emoji = s.emoji, chaizi = s.chaizi, builtInPhrases = s.builtInPhrases, pageSize = s.pageSize, modelLevel = s.modelLevel.name,
             latinWords = s.latinWords, abbreviations = s.abbreviations, tables = emptyMap(), nineKeys = RsNineKeys.Named("standard"),
             ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
+            englishSentenceCaps = s.englishSentenceCaps,
             candidateReading = s.candidateReading.name,
-            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, wubi98 = s.wubi98,
+            strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode, wubi98 = s.wubi98,
         )
     }
 }

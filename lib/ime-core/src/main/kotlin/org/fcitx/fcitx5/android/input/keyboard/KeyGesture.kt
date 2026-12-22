@@ -24,7 +24,7 @@ object KeyGesture {
 
         fun buzz(longPress: Boolean)
 
-        fun sound(key: SoundKey, system: SoundKey)
+        fun sound(key: SoundKey, system: SoundKey, own: String?)
     }
 
     interface Key {

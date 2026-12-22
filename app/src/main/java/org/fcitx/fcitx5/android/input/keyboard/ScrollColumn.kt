@@ -253,7 +253,11 @@ internal class ScrollColumn(
 
     /** How far a touch in the padding is to move to be on an item in sight: one scrolled past lies there, not drawn. */
     fun intoSight(x: Float, y: Float): Pair<Float, Float> {
-        fun into(at: Float, from: Int, to: Int) = if (to > from) at.coerceIn(from.toFloat(), to - 1f) - at else 0f
+        // the pixels no whole item takes show the next one's edge, at the list's end the one before's
+        fun into(at: Float, from: Int, to: Int): Float {
+            val over = (to - from) % show
+            return if (to - from > 2 * over) at.coerceIn((from + over).toFloat(), to - over - 1f) - at else 0f
+        }
         return if (vertical) {
             0f to into(y, view.paddingTop, view.height - view.paddingBottom)
         } else {

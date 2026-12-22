@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
+import android.view.MotionEvent
 import android.view.View
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -17,6 +18,9 @@ import org.fcitx.fcitx5.android.data.prefs.AppPrefs
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.input.KeyboardHarness
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
+import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlot
+import org.fcitx.fcitx5.android.input.shortcut.SwipeSlots
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -74,6 +78,29 @@ class KeyboardFieldsUatTest {
         h.glideHello(lift = false)
         assertFalse("offerGlide" in h.api.calls)
         h.capture("KeyboardFieldsUatTest/glide_trail")
+    }
+
+    // a menu or 滑选 a swipe opened keeps glides off till its finger lifts; the finger taken away lifts nothing
+    @Test
+    @Uat("KB-33")
+    fun aGlideIsReadAfterASwipesTouchIsTakenAway() {
+        prefs.set(AppPrefs.getInstance().keyboard.keyDrawing, KeyDrawing.Glide)
+        for (command in listOf(KeyCommand.EditMenu, KeyCommand.SwipeSelect)) {
+            harness?.close()
+            prefs.set(AppPrefs.getInstance().internal.keySwipes, SwipeSlots.Default.with("full/q", up = true, SwipeSlot.Command(command)).serialize())
+            val h = english()
+            h.field.setText("hello")
+            h.field.setSelection(5)
+            h.idle()
+            val q = h.key("q")
+            val finger = h.finger(q, h.at(q))
+            for (i in 1..6) finger.move(h.at(q, dy = -10f * i, ms = 16))
+            finger.move(h.at(q, dx = -21f, dy = -60f, ms = 16))
+            finger.send(MotionEvent.ACTION_CANCEL, h.at(q, dx = -21f, dy = -60f))
+            h.idle()
+            h.glideHello()
+            assertEquals("$command: ${h.api.calls}", 1, h.api.calls.count { it == "offerGlide" })
+        }
     }
 
     @Test

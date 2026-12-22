@@ -262,7 +262,7 @@ fn made<'d>(
     let made: Box<dyn EngineSession + 'd> = if im::filters_by_strokes(im) {
         let filter = stroke_filter(made, s, parts, true);
         Box::new(match aux_source(im, s, parts) {
-            Some(source) => filter.with_aux(source, aux_keys(im, s)),
+            Some(source) => filter.with_aux(source, aux_keys(im, s), s.aux_mode),
             None => filter,
         })
     } else if im::filters_candidates(im) {
@@ -307,6 +307,7 @@ fn table<'d>(
     let Some(t) = parts.tables.table(im, shelf, &mut parts.learner.borrow_mut(), &reading_of)? else { return Ok(None) };
     let habits = parts.learner.borrow().use_habits;
     let mut options = table_options(method, s);
+    let look_up_key = options.look_up_key;
     options.page_size = s.page_size as usize;
     options.space_picks_prediction = s.space_picks_prediction;
     // 五笔拼音 mixes pinyin in, no lookup; made on first lookup: most tables never do
@@ -336,7 +337,13 @@ fn table<'d>(
     };
     let session = TableSession::new(t.dictionary.clone(), p);
     let kind = kinds::table(&u16s(im));
-    let read = table_read(im, s, parts, home, shelf, t.dictionary.clone(), kind.clone());
+    let mut read_code = table_read(im, s, parts, home.clone(), shelf, t.dictionary.clone(), kind.clone());
+    // with 拼 on what is glided is looked up as pinyin, as what is typed is
+    let mut read_pinyin = pinyin_read(parts, home, GlideSpelling::full());
+    let mode = parts.tables.look_up_mode(im);
+    let looks_up = move || look_up_key && mode.get();
+    let looked_up = looks_up.clone();
+    let read: Read<'d> = Box::new(move |g, n| if looks_up() { read_pinyin(g, n) } else { read_code(g, n) });
     let (lexicon, learner, assets) = (parts.lexicon.clone(), parts.learner.clone(), parts.assets.clone());
     // a word everywhere, a character under its code, as the table blocks its own
     let block_other: BlockOther<'d> = Box::new(move |r: &GlideReading, act| {
@@ -346,6 +353,10 @@ fn table<'d>(
                 lexicon.borrow_mut().block_text(&e, &mut learner.borrow_mut());
             }
             return Some(BlockScope::Everywhere);
+        }
+        // its keys are pinyin, no code of the table's
+        if looked_up() {
+            return None;
         }
         if act {
             let code = Code::new(kind.clone(), r.keys.clone());
@@ -622,6 +633,10 @@ impl Session for MadeOnUse<'_> {
         self.made.borrow().as_ref().map_or(0, |m| m.picks_held())
     }
 
+    fn keys_held(&self) -> usize {
+        self.made.borrow().as_ref().map_or(0, |m| m.keys_held())
+    }
+
     fn piece_held(&self) -> Option<usize> {
         self.made.borrow().as_ref().and_then(|m| m.piece_held())
     }
@@ -702,7 +717,12 @@ fn aux_source<'d>(im: &str, s: &EngineSettings, parts: &Parts<'d>) -> Option<Aux
 }
 
 fn aux_keys(im: &str, s: &EngineSettings) -> AuxKeys {
-    if im == im::SHUANGPIN && s.shuangpin == LUAN17 { AuxKeys::Luan17 } else { AuxKeys::Letters }
+    match im {
+        im::SHUANGPIN if s.shuangpin == LUAN17 => AuxKeys::Luan17,
+        im::T9 => AuxKeys::Nine(s.nine_keys.clone()),
+        im::SHUANGPIN_NINE => AuxKeys::Nine(NineKeyLetters::nine_sp().clone()),
+        _ => AuxKeys::Letters,
+    }
 }
 
 // `StrokeFilter(it, assets::strokes, pageSize, singles)`; tones by the pinyin typed
@@ -716,7 +736,8 @@ fn stroke_filter<'d>(
     let singles = s.stroke_singles.max(0) as usize;
     let tones: Option<&'d dyn ReadingTable> = reads_pinyin.then_some(&assets.pinyin.tones);
     let strokes: Option<&'d dyn StrokeStarts> = assets.strokes().map(|st| st as &dyn StrokeStarts);
-    let filter = StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones);
+    let filter =
+        StrokeFilter::new(strokes, FILTER_LOOK_AHEAD, singles).with_mode(s.stroke_mode).with_tones(tones, s.tone_mode);
     StrokeFilterSession::new(made, Some(filter), s.page_size as usize)
 }
 
@@ -791,6 +812,7 @@ fn english<'d>(s: &EngineSettings, parts: &Parts<'d>) -> EnglishSession<'d> {
     p.coarse_words = coarse_list().to_vec();
     p.nine_keys = s.nine_keys.clone();
     p.auto_space = s.english_auto_space;
+    p.sentence_caps = s.english_sentence_caps;
     let clock = parts.clock.clone();
     let now = Box::new(move || {
         let [y, mo, d, h, mi, sec] = clock.now.get();
@@ -1337,8 +1359,16 @@ impl<'d, S: Session + Borrower<'d>> Session for Lent<'d, S> {
         self.session.picks_held()
     }
 
+    fn keys_held(&self) -> usize {
+        self.session.keys_held()
+    }
+
     fn piece_held(&self) -> Option<usize> {
         self.session.piece_held()
+    }
+
+    fn unseen(&mut self, on: bool) {
+        self.session.unseen(on);
     }
 
     fn hand_back(&mut self) -> HandedBack {

@@ -133,7 +133,8 @@ pub struct VoiceEdits {
     // till the app's read confirms it
     pending: Option<Ask>,
     asked: HashSet<Text>,
-    remembered: Vec<(HashSet<i32>, Text)>,
+    // where, the word, and whether its prompt added it: one added before stays when another takes its place
+    remembered: Vec<(HashSet<i32>, Text, bool)>,
     pub hinted: bool,
 }
 
@@ -371,13 +372,18 @@ impl VoiceEdits {
         if ask.hint {
             return;
         }
-        self.remembered.retain(|(_, w)| Some(w) != ask.replaces.as_ref() && *w != ask.word);
-        self.remembered.push((ask.cells.clone(), ask.word.clone()));
+        self.remembered.retain(|(_, w, _)| Some(w) != ask.replaces.as_ref() && *w != ask.word);
+        self.remembered.push((ask.cells.clone(), ask.word.clone(), !ask.added));
+    }
+
+    /// Whether a prompt of this window added [word], not the user before.
+    pub fn added_here(&self, word: &[u16]) -> bool {
+        self.remembered.iter().any(|(_, w, added)| *added && w == word)
     }
 
     /// `forgot`.
     pub fn forgot(&mut self, word: &[u16]) {
-        self.remembered.retain(|(_, w)| w != word);
+        self.remembered.retain(|(_, w, _)| w != word);
     }
 
     fn goes_on(&self, read: Option<&[u16]>, said: &[u16]) -> bool {
@@ -573,8 +579,8 @@ impl VoiceEdits {
         let replaces = self
             .remembered
             .iter()
-            .find(|(over, word)| word.as_slice() != w && over.iter().any(|i| ids.contains(i)))
-            .map(|(_, word)| word.clone());
+            .find(|(over, word, _)| word.as_slice() != w && over.iter().any(|i| ids.contains(i)))
+            .map(|(_, word, _)| word.clone());
         let added = mine.added.contains(w);
         let ask = |always: bool| Ask {
             word: w.to_vec(),

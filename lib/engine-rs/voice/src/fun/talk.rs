@@ -42,7 +42,12 @@ pub enum FunNotice {
 pub enum FunOut {
     Live(Text),
     /// A block's text; held: the next may take its end, so the mark ending it stays.
-    Closed(Text, bool),
+    Closed {
+        text: Text,
+        held: bool,
+        /// Some of what showed with it is unclosed yet: its held end, the next blocks.
+        more: bool,
+    },
     Notice(FunNotice),
     Timing(FunTiming),
 }
@@ -1255,6 +1260,7 @@ impl FunTalk {
         }
         let live_text = Self::joined(kept.into_iter());
         self.tell();
+        let from = self.out.len();
         if let Some(h) = &out_of_time {
             self.typed.closed(&h.tail, false, &mut self.out);
         }
@@ -1274,6 +1280,12 @@ impl FunTalk {
             Some(h) => live::join(&h.tail, &live_text),
             None => live_text,
         };
+        let mut follows = !all.is_empty();
+        for o in self.out[from..].iter_mut().rev() {
+            if let FunOut::Closed { more, .. } = o {
+                *more = std::mem::replace(&mut follows, true);
+            }
+        }
         self.typed.live(&all, ctx.words, &mut self.out);
     }
 }

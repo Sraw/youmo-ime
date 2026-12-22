@@ -236,7 +236,7 @@ struct BaseDictionariesPage {
             .padding({ top: 8, bottom: 8 })
             .onClick(() => this.act(d))
             .id(`base-dict-${d.name}`)
-          }, (d: Listed) => `${d.name} ${d.on} ${d.words}`)
+          }, (d: Listed) => `${d.name} ${d.on} ${d.words} ${d.missing ?? ''}`)
           if (this.read && this.list.length === 0) {
             Text('还没有并入过词库。').fontSize(13).fontColor(GREY).margin({ top: 4 }).id('base-none')
           }

@@ -89,9 +89,10 @@
 ### TB-13 [P1] 复制的链接去掉跟踪参数
 - **前提**：B0，点「链接」框（预先填好 `https://example.com/a?id=1&utm_source=x`），用文本编辑面板的 **全选**、**复制** 复制它。
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
-- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。
-- **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；设备上不跑。
-- **iOS**：复制后打开剪贴板面板，收进最近的是去掉 utm_source 的（`ffi-ios` 的 `clear_urls_door` 单测；没有 XCTest，手动照做）。
+- **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上面板里也是原样（iPhone 版不带 ClearURLs 规则）。
+  链接里像跟踪参数、后面却不是一个网址的（比如 `https://www.instagram.com/p/AB1/?igsh=MTc4NQU=` 里的 `U=`）不能把整条链接换成那几个字符：面板里还是一条能打开的链接。Google 的 AMP 链接（`https://www.google.com/amp/s/www.example.com/a`）换成原网页，带 `https://`。
+- **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；`ClearURLsTest.whatARedirectionNamesIsTakenOnlyWhereItIsALink`、Rust 同名用例（鸿蒙）断言不是网址的不换；`aPageAnAmpLinkNamesWithoutItsSchemeIsALink`、Rust 同名用例断言 AMP 链接；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptAsItIs（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 和粘贴板都是原样，带 utm_source；iOS 的文本编辑面板没有全选）；包里没有规则由 `ios/tools/release-check.py` 看；安卓、鸿蒙备份里的这项设置在 iPhone 上跳过由 `youmo-backup` 的 `what_this_phone_has_no_setting_for_is_left` 断言。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
 - **前提**：B0-设置，**剪贴板与表情 → 记录剪贴板历史** 关掉。
@@ -171,9 +172,9 @@
 
 ### TB-25 [P1] 打算式，栏上并排出两个结果，点「3+3=6」接在后面
 - **前提**：B0，点地球键切到英文。
-- **操作**：点 **123**，依次点 3 + 3，看栏上；按空格，再删掉空格；点栏上的「3+3=6」。清空，依次点 1 2 * 3 . 5 =；点栏上的「12*3.5=42」。清空，打 3+3456，按住 ⌫ 到框里剩 3+3 时抬手，看栏上；清空再来一遍，抬手后马上点另一个空框。鸿蒙再做一遍：打 3+3456，打开 ⋯ 里的「文本编辑」，按住那里的 ⌫ 到框里剩 3+3 时抬手。
-- **预期**：打完第二个 3 栏上并排显示「6」和「3+3=6」；空格照常打出空格、结果不上屏，空格后栏上的结果没了，删掉空格后又出来；点「3+3=6」后框里是「3+3=6」，栏上的结果没了。打完 = 后栏上是「42」和「12*3.5=42」，点后者框里是「12*3.5=42」。按住 ⌫ 删到 3+3，抬手后不用再按键，栏上就出「6」和「3+3=6」；马上点了另一个框的那一遍，新框上面没有结果。鸿蒙这一遍，按住时栏上不闪结果，抬手后栏上出「6」和「3+3=6」。
-- **JVM**：`BackspaceSumHostTest.aHeldBackspaceOffersTheSumItStopsAt`、`BackspaceSumHostTest.aFieldLeftMeanwhileOffersNothingInTheNext`（按住 ⌫）；`ToolbarUatTest.aSumsResultOnTheBar`（没打 = 和打了 = 都出两个结果；空格、回车照常上屏、结果不上屏；退格删回到算式后又出；点「3+3=6」「12*3.5=42」接在后面）；设备上不跑。
+- **操作**：点 **123**，依次点 3 + 3，看栏上；按空格，再删掉空格；点栏上的「3+3=6」。清空，依次点 1 2 * 3 . 5 =；点栏上的「12*3.5=42」。清空，打 3+3456，按住 ⌫ 到框里剩 3+3 时抬手，看栏上，再一下一下点 ⌫ 删光，每下都看栏上；清空再来一遍，抬手后马上点另一个空框。鸿蒙再做一遍：打 3+3456，打开 ⋯ 里的「文本编辑」，按住那里的 ⌫ 到框里剩 3+3 时抬手。
+- **预期**：打完第二个 3 栏上并排显示「6」和「3+3=6」；空格照常打出空格、结果不上屏，空格后栏上的结果没了，删掉空格后又出来；点「3+3=6」后框里是「3+3=6」，栏上的结果没了。打完 = 后栏上是「42」和「12*3.5=42」，点后者框里是「12*3.5=42」。按住 ⌫ 删到 3+3，抬手后不用再按键，栏上就出「6」和「3+3=6」，再删到 3+、3、空框，栏上都没有结果；马上点了另一个框的那一遍，新框上面没有结果。鸿蒙这一遍，按住时栏上不闪结果，抬手后栏上出「6」和「3+3=6」。
+- **JVM**：`BackspaceSumHostTest.aHeldBackspaceOffersTheSumItStopsAt`、`BackspaceSumHostTest.aFieldLeftMeanwhileOffersNothingInTheNext`（按住 ⌫）、`BackspaceSumHostTest.aSumDeletedPastGoes`、`BackspaceSumHostTest.aSumDeletedPastBeforeItsReportGoes`（删过了算式就收起）、`BackspaceSumHostTest.aSumIsOfferedOnceTheLastDeletionIsReported`、`BackspaceSumHostTest.aSumsEndPassedOnTheWayIsNotTheLast`（连删几下、打了又删，光标报告到了最后一下才出）；`ToolbarUatTest.aSumsResultOnTheBar`（没打 = 和打了 = 都出两个结果；空格、回车照常上屏、结果不上屏；退格删回到算式后又出；点「3+3=6」「12*3.5=42」接在后面）；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testCalculation（框里预先有 12*3，符号面板点 =，栏上「36」「12*3=36」，点后者框里是 12*3=36；退格两次回到 12*3= 又出「36」）；`ffi-ios` 的 `offers_door` 单测。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 `FieldHarness.aHeldBackspaceLooksForTheSumOnce`、`aSumWaitsForTheLastFinger`（⌫ 按着时另一指点别的键，等最后一指抬起才出：手工按不准，只在这里断言）；「文本编辑」里的 ⌫ 手工跑。
 
@@ -262,7 +263,7 @@
 - **JVM**：`FloatingHandleTest.onlyADragPastTheSlopMovesItAndOnTopTheBarsEdgeIsLeftAlone`（点一下、防抖距离以内不拖；过了以后从按下处跟着走；在上面时贴工具栏的一窄条按下不拖，两头按钮的下沿照样放回底部、调大小，其余照拖，横着也拖；在下面时下沿照拖；停靠在上面时贴工具栏的一窄条按住不放出键盘，拖动条其余地方照常）；设备上不跑。
 
 ### TB-92 [P1] 工具栏放上全角、中英文标点，图跟着开关变
-- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里有 **全角**、**中英文标点** 两行、默认不勾；勾上两个，并取消勾选 **撤销**、**重做**（窄屏上栏放不下时多出的按钮排进 **⋯** 面板）。
+- **前提**：B0；**设置 → 按键 → 工具栏按钮** 的面板里有 **全角**、**中英文标点**；把两个拖到「展开后」，并把 **撤销**、**重做** 拖到面板里（窄屏上栏放不下时多出的按钮排进 **⋯** 面板）。
 - **操作**：在「普通文本」框用拼音展开工具栏（截图）；点 **全角**（半角时的那个图），打 1 2 3；再点一次 **全角** 回到半角；点 **中英文标点**，打 `,`；再打开 **⋯** 面板看全角、中文标点两格（截图）；切到英文再展开工具栏。
 - **预期**：拼音里两个按钮在展开的工具栏里，半角时是半角的图、读屏念「半角」，中文标点时是中文标点的图、念「中文标点」；点了全角后按钮换成全角的图、亮起、念「全角」，打出全角的１２３，再点回到半角的图；点了中英文标点后换成英文标点的图、念「英文标点」，打出的是半角逗号 `,`。⋯ 面板里两格和栏上的按钮一样的图、一样的状态，面板里不多出两格。英文里没有这两个按钮（英文没有这两个开关），栏上别的按钮照常。
 - **JVM**：`ToolbarSituationsUatTest.fullWidthAndPunctuationOnTheBarFollowTheEngine`（没有开关时不在栏上；读法、亮不亮、点了发引擎的开关、开关变了按钮跟着变）、`BarIconsTest.aButtonsStatesAreTheEnginesIconsOfThem`（栏上和面板里同一张图）；设备上手工跑（还没写成脚本）。
@@ -287,17 +288,17 @@
 - **预期**：每次都是新输入法的名字（英文、拼音轮流），没有一次还是上一个的名字。
 - **备注**：以前切回拼音后要一秒多才读到「拼音」，这期间读的还是「英文」；中文标点时没有这个问题。
 
-### TB-42 [P1] 工具栏按钮：设置里排顺序、选显示哪些，键盘上照着变
+### TB-42 [P1] 工具栏按钮：在栏上改，键盘上照着变
 - **前提**：B0-设置。
-- **操作**：打开 **设置 → 按键 → 工具栏按钮**（截图）；去掉 **撤销** 的勾，勾上 **主题**，把 **主题** 拖到「右侧固定（一直显示）」下面；回测试页点「句子」框（截图）；点菜单键展开工具栏（截图）。再把一个按钮快速拖过好几行；把没勾的按钮拖到「左侧固定」下面松手；转成横屏往下滑。转回竖屏，恢复默认，这一页开着切到别的应用，点它的输入框，展开工具栏，长按 **剪贴板** 选 **固定到左侧**，切回这一页；再把 **撤销** 往下拖一行，去掉 **重做** 的勾，再看这一页和键盘。
-- **预期**：页面最上面是栏的预览（收起、展开两行），下面是 **显示展开按钮** 开关和三段：「左侧固定（一直显示）」（新装时空的）、「展开后显示」、「右侧固定（一直显示）」，段名拖不动；列表里有全部按钮，没有菜单键和 …（固定）；**快速输入** 在列表里，默认不勾（不进默认工具栏，见 docs/keyboard.md 工具栏一节的「快速输入」）；没改过时就是原来的工具栏（撤销、重做、光标移动、剪贴板、切换输入法、⋯；右边表情、手写、语音、收起），竖屏手机放不下的排进 ⋯。改完后不展开就看到右边有主题、表情、收起；展开后是重做、光标移动、剪贴板、⋯，没有撤销；预览跟着变。菜单键一直在最左边，… 一直在工具栏最后。右上角菜单 **恢复默认** 后回到原来的样子。快速拖动时跨过的行只挪一格、段名不换位；没勾的松手后回到「展开后显示」里、不勾；横屏时预览和开关跟着滚走，按钮列得出、拖得动。在键盘上固定的 **剪贴板** 切回来就在「左侧固定」下面；拖动、去勾别的按钮以后它还在那里，键盘上也还固定在左边。（分屏时这一页一直在前台，要到下一次改动才显示新固定的，固定的一样不丢。）
-- **JVM**：`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（页面勾选、拖动后存下的配置，键盘上展开前后的按钮和顺序）、`theToolbarButtonsPageResetsAndKeepsTheVoice`（恢复默认；改页面不动语音按钮的位置）、`ToolbarPinUatTest.anUntickedButtonAtASideGoesBack`（没勾的按钮拖到两侧固定、或固定的去掉勾，都回到「展开后显示」）、`ToolbarPinUatTest.aPinMadeOnTheKeyboardWithThePageOpenIsKept`（页面开着时在键盘上固定了按钮：回到页面能看到，再移动、去勾别的按钮也不丢）、`ToolbarPinUatTest.inLandscapeTheToolbarButtonsPageScrollsToItsButtons`（横屏往下滑）；设备上不跑。
+- **操作**：打开 **设置 → 按键 → 工具栏按钮**（截图）；把 **撤销** 从「展开后」拖到下面的面板里，按住面板里的 **主题** 拖到「平时」那行空处的右半边；回测试页点「句子」框（截图）；点菜单键展开工具栏（截图），点 **⋯**。回来点 **恢复默认**。
+- **预期**：页面上面是「平时」「展开后」两行栏，和键盘上的栏同样的底色、图标、宽度，两行里两边的按钮位置一样，「展开后」那行里两边的画淡；下面是「⋯ 面板」四列图标加名字，再下面是收着的「已隐藏（6）」，最下面是 **显示展开按钮**。没改过时就是原来的工具栏（撤销、重做、文本编辑、剪贴板、⋯；右边表情、手写、语音、收起），竖屏放不下的（切换输入法）在面板最前面，标着「横屏在栏上」。改完后不展开就看到右边有主题；展开后没有撤销，**撤销** 在 **⋯** 面板里，主题不在面板里了。恢复默认后回到原来的样子。
+- **JVM**：`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（拖动后存下的配置，键盘上展开前后的按钮和面板的顺序）；设备上不跑。
 
 ### TB-43 [P1] ⋯ 面板里的项放到工具栏上，和面板里点一样
-- **前提**：B0，按 TB-42 在工具栏按钮里勾上 **不用我的输入习惯**、**单手模式**、**简繁切换**。
+- **前提**：B0，按 TB-42 在工具栏按钮里把这几个放到「展开后」： **不用我的输入习惯**、**单手模式**、**简繁切换**。
 - **操作**：在拼音下展开工具栏，点 **简体**（简繁）、**单手模式**、**不用我的输入习惯**（截图）；再把 **主题**、**输入法设置**、**清掉最近**、**悬浮键盘**、**键盘** 放上来各点一下（**键盘** 在拼音下点，再换到五笔看）；悬浮时把十来个按钮都放到右边。
-- **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**键盘** 弹出和 ⋯ → 键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**键盘** 在工具栏这一半、不勾。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
-- **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `RustBarTest.theStoredListReadAndWrittenByTheCrate`；设备上不跑。
+- **预期**：简繁只在输入法有简繁切换时出现，点了和 ⋯ 里点一样切到繁体；单手模式打开；输入习惯关掉（按钮亮起，和面板里一样）。悬浮时没有单手模式按钮（分体时有）。主题、输入法设置打开对应设置页，清掉最近弹出时间段，悬浮键盘切成悬浮且按钮亮起。**键盘** 弹出和 ⋯ → 键盘 一样的列表（拼音的四种键盘，用着的打勾），选一个就换；五笔没有键盘可选，按钮不出现。没改过工具栏按钮的、0.5 以前存的工具栏，**键盘** 在面板里。右边的按钮一个不少，太多时一起变窄，不盖住菜单键，… 照样在。
+- **JVM**：`ToolbarSituationsUatTest.thePanelsTogglesOnTheBar`（简繁出现条件和动作、亮起；单手、输入习惯的开关、亮起、读屏名）、`ToolbarUatTest.thePanelsOthersOnTheBar`、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`、`KeyboardPickerUatTest.theKeyboardButtonOnTheBarIsThePanelsPicker`（工具栏上的键盘按钮弹出同一个选择器，选了就换；五笔下没有这个按钮）；旧配置不勾见 `RustBarTest.everyButtonIsOnThePageOnceWhereTheListHasIt`；设备上不跑。
 
 ### TB-44 [P1] 剪贴板条目切词，点一块选中，上屏只上这一块
 - **前提**：B0，在「长文本」里复制「发到 li@x.com 看看」。
@@ -373,13 +374,14 @@
 - **操作**：点候选栏上复制的建议；等框里排好字。再把测试台重新打开（框又是空的）、点「多行」，打开剪贴板面板，点最上面这一条。
 - **预期**：两次框里都是整段 29.7 万字，开头结尾都对（以前超过约 25 万字时一个字也粘不上）。粘贴时框所在的应用要排一两秒版，
   这期间应用和键盘都不动，排完恢复。
+- **iOS**：`PanelsUITests.testClipboardLong`（只做「粘贴」那一次：iPhone 栏上不提示复制的内容；891 KB 的 29.7 万字整段上屏，先提示「刚复制的内容太长，没记下」，不进「最近」；键盘没被系统关掉，内存过门槛）、`testClipboardHuge`（20 MB，超过 1 MB 的上限：提示「内容太长，键盘不读，请用系统的粘贴」，不上屏）。
 
 ### TB-351 [P1] 剪贴板里的括号照原样粘上：一对的光标在后面，单个的不补另一半
 - **前提**：B0（**按键 → 括号成对** 开着，默认）。用测试宿主（见 README「测试宿主」）把 `（）` 放上剪贴板（`--es clip '（）'`），再打开输入测试台「types」页，点空的「多行」框。
 - **操作**：打开剪贴板面板，点 `（）` 这一条，看框和光标；再用测试宿主把 `（` 放上剪贴板，重新打开测试台、点「多行」，点候选栏上复制的提示 `（`，看框和光标。
 - **预期**：第一次框里是 `（）`，光标在两个后面（不是中间）；第二次框里只有 `（`，没补上 `）`，光标在它后面。粘贴照原样上屏，和括号成对无关（docs/keyboard.md「括号成对」）。
 - **JVM**：`TypedPairsUatTest.aPasteGoesInAsItIs`（剪贴板面板贴 `（）`、`（`：`（）|`、`（）（|`）；设备上留作冒烟（两条路都走一遍）。
-- **iOS**：youmo-engine-ios 的 `editing::pairs::a_paste_goes_in_as_it_is`（`field_paste`：一对、单个左括号、右括号前的右括号都照原样）；剪贴板面板、「粘贴」命令、「恢复」经 `typeText(paste: true)`，手工照做。
+- **iOS**：youmo-engine-ios 的 `editing::pairs::a_paste_goes_in_as_it_is`（`field_paste`：一对、单个左括号、右括号前的右括号都照原样）；剪贴板面板的「粘贴」：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheClipboardPastesBracketsAsTheyAre（ManualCasesHarnessTests：`（）`、`（` 照原样，光标在后面）；「恢复」和候选栏的复制提示手工照做。
 - **鸿蒙**：手工照做：剪贴板面板（`ClipboardPanel.ets`）和候选栏的复制提示（`ClipWatch.ets`）经 `Typing.text(…, paired = false)`，不配对。
 
 ### TB-55 [P1] 新装时常驻区是表情、手写、语音、收起
@@ -397,7 +399,7 @@
 ### TB-57 [P2] 格子放不下时一起变窄，右边一个不少
 - **前提**：B0-设置，**外观** 里候选字号调到 28sp（360dp 宽按平常的按钮宽只放得下 7 格）。
 - **操作**：回测试页看工具栏；点 › 展开；再收起。把候选字号调回来，开悬浮键盘，按住拖动条左端的按钮调到最小（260 dp），再看一次。
-- **预期**：右边的表情、手写、语音、收起都在，格子跟着变窄（图标不变小，除非窄得放不下），一个也不挪进展开的工具栏；中间至少留两格（收起时放剪贴板提示、算式，展开时一个工具栏按钮和 ⋯）；展开、收起时它们不挪、不变宽；手写照样能点开、关。
+- **预期**：右边的表情、手写、语音、收起都在，格子跟着变窄（图标不变小，除非窄得放不下），一个也不挪进展开的工具栏；没改过按钮时中间还有两格（一个工具栏按钮和 ⋯）；展开、收起时它们不挪、不变宽；手写照样能点开、关。
 - **JVM**：`FloatingUatTest.theBarsEndsAreAllThereAndStayFloatingAndResizedToTheLeast`（260 dp 时右边四个都在）、`ToolbarUatTest.floatingTheBarFitsAndHasNoOneHanded`（右边放九个也都在）；设备上不跑。
 
 ### TB-58 [P1] 悬浮键盘拖左下角的按钮调大小：键和字一起等比变，栏只变宽
@@ -458,13 +460,13 @@
 - **前提**：B0，开悬浮键盘，按住拖动条左端的按钮调到最小（260 dp）。
 - **操作**：点 › 展开工具栏；点 ⋯；点面板最前面的 **文本编辑**；回来再点 ⋯ → **剪贴板**。
 - **预期**：展开的工具栏不左右滑：中间的格子按顺序放得下几个放几个（最小时只有撤销），⋯ 跟在后面；放不下的（重做、文本编辑、剪贴板、切换输入法）按原来的顺序排在 ⋯ 面板最前面，图标、名字和工具栏上一样；点了和在工具栏上点一样（文本编辑、剪贴板面板打开）。悬浮键盘调大后格子多了，它们回到工具栏上、面板里不再出现。
-- **JVM**：`FloatingUatTest.theToolbarsOverflowIsInMoresPanelFloatingAndResizedToTheLeast`（300 dp、260 dp 时放不下的按顺序在面板最前面，从面板打开文本编辑）、`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（停靠时勾上快速输入、放不下，在面板最前面）、`ToolbarMoreUatTest.theSmallestBarsMiddleHoldsAClipAndASum`（最小时中间的剪贴板提示、算式不盖住按钮）；设备上不跑。
+- **JVM**：`FloatingUatTest.theToolbarsOverflowIsInMoresPanelFloatingAndResizedToTheLeast`（300 dp、260 dp 时放不下的按顺序在面板最前面，从面板打开文本编辑）、`ToolbarUatTest.theToolbarButtonsPageSetsTheBar`（停靠时放上快速输入，挤出去的在面板最前面）、`ToolbarMoreUatTest.theSmallestBarHoldsAClipAndASum`（最小时剪贴板提示、算式只留两头的按钮）；设备上不跑。
 
 ### TB-69 [P1] 工具栏那段一个都显示不了时，菜单键就是 ⋯
-- **前提**：B0-设置，**工具栏按钮** 页把「展开后显示」下面的都去掉勾（切换输入法也去掉）。
-- **操作**：回测试页看工具栏；点最左边的按钮；开读屏摸它；复制一段字让剪贴板提示出来，再点它；开悬浮键盘再看一次。再把 **手写** 拖到「展开后显示」下面勾上，切到英文看。
-- **预期**：最左是 ⋯（不是 ›），点了直接打开状态面板，没有展开的工具栏；读屏念「更多」；剪贴板提示亮着时点它也是开面板；悬浮时一样；右边的按钮照旧。手写在工具栏那段时，英文里它灰着也算显示得了：菜单键还是 ›，展开有灰的手写和 ⋯。
-- **JVM**：`ToolbarMoreUatTest.aToolbarWithNothingToShowHasMoreForTheMenuKey`（菜单键是 ⋯、读「更多」、点了开面板、剪贴板提示时也是、不展开）；设备上不跑。
+- **前提**：B0-设置，**工具栏按钮** 页把「展开后」的都拖到面板里（切换输入法也不在栏上）。
+- **操作**：回测试页看工具栏；点最左边的按钮；开读屏摸它；复制一段字让剪贴板提示出来，再点它；开悬浮键盘再看一次。再把 **手写** 拖到「展开后」那行，切到英文看。
+- **预期**：最左是 ⋯（不是 ›），点了直接打开状态面板，没有展开的工具栏；读屏念「更多」；剪贴板提示亮着时那里是返回箭头，读屏念「返回工具栏」，点了提示收掉、又是 ⋯；悬浮时一样；右边的按钮照旧。手写在工具栏那段时，英文里它灰着也算显示得了：菜单键还是 ›，展开有灰的手写和 ⋯。
+- **JVM**：`ToolbarMoreUatTest.aToolbarWithNothingToShowHasMoreForTheMenuKey`（菜单键是 ⋯、读「更多」、点了开面板、不展开；剪贴板提示时是返回箭头）；设备上不跑。
 
 ### TB-70 [P0] 收藏一条，从收藏页粘贴
 <!-- dev/design/063-clipboard-favorites -->
@@ -530,12 +532,12 @@
 
 ### TB-355 [P1] 工具栏的 ← →：点一下光标移一个字，按住一直移，默认不在栏上
 <!-- dev/design/073-pending-decisions.md TB1 -->
-- **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 里勾上 **向左移动光标**、**向右移动光标**，拖到「左侧固定」下面。
+- **前提**：B0，从「长文本」框复制「公园」；**按键 → 工具栏按钮** 的「已隐藏」里点 **向左移动光标**、**向右移动光标**，都选 **放到左边**。
 - **操作**：在「普通文本」框从剪贴板贴「公园」，看栏（截图）；点 ← 一下，再贴一次「公园」；按住 → 不放约 1.5 秒，再贴一次「公园」。
-- **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们不勾、排在「展开后显示」最后；固定后栏左边菜单键之后有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。放在展开的工具栏里时点一下也移一个字，按住是按钮的菜单（TB-372）；排进 ⋯ 面板时点一下也移一个字。
+- **预期**：新装时（没改过工具栏按钮）栏上没有这两个按钮，按钮页里它们在「已隐藏」里，**⋯** 面板里也没有；放好后栏左边菜单键之后有这两个按钮（箭头加光标竖线，和菜单键的 ‹ 分得清；读「向左移动光标」「向右移动光标」）；点 ← 一下光标往左移一个字，框里是「公公园园」；按住 → 一直往右移到末尾，框里是「公公园园公园」。放在展开的工具栏里时点一下也移一个字，按住是按钮的菜单（TB-372）；排进 ⋯ 面板时点一下也移一个字。
 - **JVM**：`ToolbarCursorUatTest.theArrowsMoveTheCursorACharacterAndGoOnHeld` 和 `toolbar` 的 `the_cursor_arrows_are_not_on_the_bar_till_ticked`（Rust）；设备上冒烟。
-- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置勾上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
-- **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里勾上）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 ToolbarExtrasHarnessTests.testCursorArrows（照「工具栏按钮」页写的设置放上，点 ← 后 ⌫ 删前一个字，按住 → 到末尾；页本身是 testToolbarPage）。
+- **鸿蒙**：手工照做（`bar-cursor_left`、`bar-cursor_right`；在 App 的「工具栏按钮」里放到左边）。
 
 ### TB-78 [P1] 锁到收起键盘为止
 - **前提**：B0，从「长文本」框复制「公园」。
@@ -605,7 +607,7 @@
 - **前提**：B0-英文；**设置 → 按键 → 工具栏按钮** 里勾上 **单词提示**（它下面写着「英文：切换单词提示和逐个字母上屏」）。
 - **操作**：在「普通文本」框展开工具栏，看 **单词提示** 按钮（截图）；点它，看提示条；打 h e l l o；再点一下，清空后再打 h e l l o（截图）；打开 **输入法 → 英文** 看 **单词提示** 开关。
 - **预期**：开着时按钮亮起，读屏念「单词提示：开」；点了提示「单词提示：关（逐个字母上屏）」，按钮不亮、念「单词提示：关」，打的字母一个一个直接上屏，没有候选；再点提示「单词提示：开」，打 hello 又有单词候选。设置页的 **单词提示** 开关和按钮是同一个（关了按钮那边也关），重启后还是这样。
-- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintUatTest.setOnTheSettingsPageTheButtonFollowsWithTheKeyboardUp`（键盘开着时设置页改了，按钮跟着变）、`WordHintUatTest.inThePanelItsStateIsItsPicture`（⋯ 面板里亮不亮、换图）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`RustBarTest.theWordHintComesInHiddenOnTheToolbarOfABarArrangedBefore`；设备上照跑。
+- **JVM**：`WordHintUatTest.aTapTypesLetterByLetterAnotherWordsAgain`（亮不亮、读法、提示条、逐个上屏、存进英文的设置）、`WordHintUatTest.setOnTheSettingsPageTheButtonFollowsWithTheKeyboardUp`（键盘开着时设置页改了，按钮跟着变）、`WordHintUatTest.inThePanelItsStateIsItsPicture`（⋯ 面板里亮不亮、换图）、`WordHintTest.aTapFlipsTheEnglishPagesSwitch`、`RustBarTest.theWordHintComesInHiddenOnABarArrangedBefore`；设备上照跑。
 
 ### TB-88 [P1] 打到一半切换单词提示，已打的照原样上屏
 - **前提**：B0-英文；工具栏放上 **单词提示**（栏窄放不下时在 **⋯** 面板里）。
@@ -622,8 +624,8 @@
 ### TB-90 [P1] 密码管理器的建议很多时，栏上左右滑，内容跟着手指走，下面没有滚动条
 - **前提**：B0，Android 11 或更新；装上假的密码管理器 autofill-dummy（`~/workspace/android-test-tools/autofill-dummy`，见它的 README）并设成自动填充服务，给它 15 个账号和一个钉住的锁：`adb shell am broadcast -n dev.sraw.autofilldummy/.ConfigReceiver --ei count 15 --ez pinned true`。
 - **操作**：测试台打开登录页（`--es page login`），点「用户名」框；栏上出现账号建议后，在建议上按住往左划一段（截图）；松手后贴着栏的下沿（建议下面的空隙）按住往左划；再往右划回去；点第二个账号。
-- **预期**：建议出来时右边的表情、手写、语音让开，建议从左边的 › 一直排到最右边的 ⌄ 前面，⌄ 和没建议时在同一个位置（截图对比）；建议一个挨一个排在栏上，锁钉在 ⌄ 左边不动；往左划时建议跟着手指往左走、露出后面的账号，往右划跟着往右走，在建议上、建议之间、贴着下沿划都一样，没有反过来走的时候；栏下沿没有一条会动的细条（滚动条），划的时候、划完都没有。点第二个账号，用户名框填上 dsapp-test2、密码框填上密码，建议消失，表情、手写、语音回到原处。
-- **JVM**：`InlineSuggestionsUiTest.theChipsStripHasNoScrollbar`（建议条里没有画滚动条的 View）、`BarUatTest.loginsTakeTheRightsButtonsRoomAndTheEndOneStays`（有建议时右边只剩 ⌄、位置不变，建议条往右伸过原来按钮的地方；建议没了按钮回原处）；真的建议是密码管理器那边画的，要在模拟器或真机上手工跑。
+- **预期**：建议出来时右边的表情、手写、语音让开，建议从左边的 › 一直排到最右边的 ⌄ 前面，⌄ 和没建议时在同一个位置（截图对比）；建议一个挨一个排在栏上，锁钉在 ⌄ 左边不动；往左划时建议跟着手指往左走、露出后面的账号，往右划跟着往右走，在建议上、建议之间、贴着下沿划都一样，没有反过来走的时候；栏下沿没有一条会动的细条（滚动条），划的时候、划完都没有。点第二个账号，用户名框填上 dsapp-test2、密码框填上密码，建议消失，表情、手写、语音回到原处。放在左边的按钮也一样让开、回来。再点「用户名」框，点最左的箭头：建议收起、工具栏展开；点 **123** 再点返回、点箭头收起工具栏，再打两三个字母（密码管理器会再给一次），建议都不回来；离开这个框再点进来，建议又有了。
+- **JVM**：`InlineSuggestionsUiTest.theChipsStripHasNoScrollbar`（建议条里没有画滚动条的 View）、`BarUatTest.loginsTakeTheRightsButtonsRoomAndTheEndOneStays`（有建议时右边只剩 ⌄、位置不变，建议条往右伸过原来按钮的地方；建议没了按钮回原处；点箭头后这个框里再给一次建议、框原地重开都不回来，换了框才有，同一个网页里的下一个框也算换了）；真的建议是密码管理器那边画的，要在模拟器或真机上手工跑。
 
 
 ### TB-93 [P0] 鸿蒙：剪贴板面板里点「粘贴」上屏并记下，能收藏、搜索、切词、删除
@@ -762,10 +764,10 @@
 - **操作**：**设置 → 剪贴板与表情 → 剪贴板** 关掉 **记录剪贴板历史**；在别的输入法里复制 `not read`，切回幽默输入法、点普通文本框，看候选栏，开剪贴板；再回设置打开 **记录剪贴板历史**，回到文本框开剪贴板；再关掉，在别的输入法里复制 `not read 2`，用恢复备份（备份里「记录剪贴板历史」是开的）打开，回到文本框开剪贴板。
 - **预期**：关着时候选栏没有剪贴板提示，键盘一次也没读剪贴板（日志里没有读到的记录），面板说要在设置里开启；再打开后「最近」也没有 `not read`（关着时复制的，照安卓不补记）；恢复打开后「最近」也没有 `not read 2`（ArkTS 单测 ClipRead `turnedOnElsewhereACopyMadeWhileTheKeyboardWasDownIsNotTakenIn`）。
 
-### TB-343 [P1] 鸿蒙：工具栏按钮页能滑到「右侧固定」下面，栏右边的按钮也能设
+### TB-343 [P1] 鸿蒙：工具栏按钮页放好的位置，键盘上照着变
 - **前提**：B0，鸿蒙。
-- **操作**：**设置 → 按键 → 工具栏按钮**，往上滑到底；打开 **键盘** 的开关，一下一下点它的 ↓，到它过了「右侧固定」；回到试打字框，看键盘上方的栏；再回这一页点 **恢复默认**。
-- **预期**：页面能滑动，「右侧固定（一直显示）」、表情、手写、收起键盘和 **恢复默认** 都滑得到（同安卓 ToolbarButtonsFragment 的列表）；键盘打开、挪到「右侧固定」下面后（没打开的只在「展开后显示」里，挪不过去），栏右边表情、手写之外多一个键盘按钮；开关点了就保存，离开再回来照旧；打开这一页时最上面是栏的预览（收起、展开两行），自始至终没出现过红字「栏太窄，放不下」；恢复默认后文本编辑、剪贴板开着，右边是表情、手写和收起键盘。
+- **操作**：**设置 → 按键 → 工具栏按钮**，点面板里的 **键盘** 选 **放到右边**；回到试打字框，看键盘上方的栏；再回这一页，点 **表情** 选 **隐藏**，点开「已隐藏」；点 **恢复默认**。
+- **预期**：栏右边表情、手写之外多一个键盘按钮，离开再回来照旧；表情藏起来后在「已隐藏」里；恢复默认后表情、手写、收起键盘回到右边，键盘回到面板里。拖动、撤销和安卓一样（TB-390 到 TB-393）。
 
 ### TB-344 [P1] 鸿蒙：关着「记录剪贴板历史」时复制、其间键盘没弹出，打开后也不补记
 - **前提**：同 TB-340，已允许读取剪贴板；装着另一个输入法（模拟器上是系统自带的）。
@@ -784,7 +786,7 @@
 - **操作**：在 Mac 上只往粘贴板写 HTML（不带纯文字）：`osascript -l JavaScript -e 'ObjC.import("AppKit"); const p = $.NSPasteboard.generalPasteboard; p.clearContents; p.setStringForType("<b>粗体</b>字", "public.html")'`；模拟器开着 Simulator 的 **Edit → Automatically Sync Pasteboard**，点一下模拟器窗口让它同步过去（真机：用「通用剪贴板」从这台 Mac 带过去）；回到幽默输入法的普通文本框，打开剪贴板面板，点 **粘贴**。不要用 Safari、备忘录复制粗体字来做：它们同时放了纯文字，走的是纯文字那一支，测不到这里。
 - **操作（两项）**：再往粘贴板写两项，第一项只有一张图的 HTML、第二项是带字的 HTML：`osascript -l JavaScript -e 'ObjC.import("AppKit"); const p = $.NSPasteboard.generalPasteboard; p.clearContents; const a = $.NSPasteboardItem.alloc.init; a.setStringForType("<img src=\"a.png\">", "public.html"); const b = $.NSPasteboardItem.alloc.init; b.setStringForType("<b>第二项</b>", "public.html"); p.writeObjects($([a, b]))'`，同上同步过去，打开剪贴板面板点 **粘贴**。同步过去的只剩一项时（看 `UIPasteboard.general.numberOfItems`，或真机上用「通用剪贴板」），这一步记为设备上不可达。
 - **预期**：框里是「粗体字」（没有标签），「最近」第一条也是「粗体字」；不提示「没读到：系统没允许，或里面没有文字」。超过约 30 万字节的 HTML 照旧说太长。两项时框里是「第二项」：第一项读不出字就读下一项，不说没读到。
-- **iOS**：手工照做（XCUITest 待加）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testHtmlOnlyCopiesPasteTheirText（ManualCasesHarnessTests：粘贴板只放没写编码的 UTF-8 HTML，一项、两项；系统自己按 GBK 转出的纯文字不用）、testACopyWithItsOwnPlainTextPastesIt（自己带纯文字的用纯文字）；Mac 经模拟器同步过来的那条路手工照做。
 
 ### TB-128 [P1] iOS：⋯ 里的「键盘」
 - **前提**：B0，iOS。
@@ -802,7 +804,7 @@
 - **前提**：B0，iOS；「普通文本」框，拼音。
 - **操作**：看逗号键的键面，按住它看气泡和长按弹出的字符，点一下；点 ⋯，点 **中文标点** 换成英文标点，回到键盘再看一遍、点一下；再换回中文标点看一遍。
 - **预期**：中文标点时键面、气泡、长按都是 `，`，打出 `，`；换成英文标点后马上都变成 `,`，打出 `,`，显示的和打出的一样；换回后又都是 `，`。
-- **iOS**：手工（键面跟着引擎的标点表，开关一换就重读）。
+- **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testTheCommaKeyFollowsThePunctuationToggle（ManualCasesHarnessTests：键面和打出的跟着开关变；气泡和长按仍手工看）。
 
 ### TB-380 [P1] iOS：小屏上 ⋯ 面板的「关闭」、长按候选的菜单都看得全
 - **前提**：B0，iOS，iPhone SE（375×667）大小的模拟器；浅色、深色各看一遍。
@@ -863,24 +865,92 @@
 - **操作**：分别打开这两个网页，点框。
 - **预期**：ArkWeb 把 `type=email` 报成邮箱框、`type=url` 报成网址框（同安卓 WebView）：邮箱框的键盘有 @ 和后缀键，网址框有 / 和后缀键；普通网页框两样都没有。
 
-### TB-372 [P1] 长按工具栏的按钮固定到左侧，收起后还在；能撤销，栏放不下时不改
+### TB-372 [P1] 长按工具栏的按钮放到左边，收起后还在；能撤销，栏放不下时变灰
 - **前提**：B0，没改过工具栏按钮。
-- **操作**：展开工具栏，长按 **剪贴板**（截图）；点 **固定到左侧**（截图）；点菜单键收起（截图）；再长按左边的 **剪贴板**（截图）；按返回关掉菜单，点提示条上的 **撤销**。再把 **主题**、**输入法设置**、**按键音** 固定到左侧，再长按 **文本编辑** 点 **固定到左侧**，看栏和 **工具栏按钮** 页；取消固定 **主题**，再固定 **文本编辑**。
-- **预期**：长按弹出 **固定到左侧**、**固定到右侧**、**从工具栏移除**、**工具栏设置…**；点后马上存下，提示「已固定到左侧」带 **撤销**；收起后剪贴板在菜单键右边，右边的表情、手写、语音、收起不挪；长按固定着的是 **固定到右侧**、**取消固定**、**从工具栏移除**、**工具栏设置…**；撤销后回到展开栏里原来的位置。两侧加上菜单键塞满到中间不够两格时提示「栏太窄，放不下」，栏和 **工具栏按钮** 页都不变，**文本编辑** 还在展开栏里；取消固定一个后再固定它就成。展开栏里的 **向左 / 向右移动光标**、**切换输入法** 长按也是这个菜单；固定到两侧后长按还是一直移光标、弹输入法列表。iPhone、鸿蒙一样（菜单盖在键盘上，iPhone 的 **工具栏设置…** 提示去 App 里设置）。
-- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsRefused`、`RustBarTest.aLongPressPinsAButtonWhereTheBarHasRoom`；规则见 Rust 的 `toolbar::tests`；iPhone 见 `ffi-ios` 的 `a_long_press_tells_its_place_and_pins_what_fits` 和 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；设备上冒烟一遍。
-- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.aPinWithNoRoomIsRefused（放不下时说一句、不改，有地方后固定得上）；设备上手工冒烟一遍。
+- **操作**：展开工具栏，长按 **剪贴板**（截图）；点 **放到左边**（截图）；点菜单键收起（截图）；再长按左边的 **剪贴板**（截图）；按返回关掉菜单，点提示条上的 **撤销**。再把 **撤销**、**重做**、**文本编辑** 都放到左边，再长按 **剪贴板** 看菜单。
+- **预期**：长按弹出 **放到左边**、**放到右边**、**从工具栏移除**、**隐藏**、**工具栏设置…**；点后马上存下，提示「剪贴板在左边了」带 **撤销**；收起后剪贴板在菜单键右边，右边的表情、手写、语音、收起不挪；长按左边的是 **放到右边**、**展开后显示**、**从工具栏移除**、**隐藏**、**工具栏设置…**；撤销后回到展开栏里原来的位置。两边放满（十格的栏放九个，留一格给 ⋯）时，**放到左边**、**放到右边** 是灰的，写着「（满了）」，**展开后显示** 是灰的，写着「（要空出两格）」，都点不了；拿下一个，放到两边的能点，**展开后显示** 还是灰的；拿下两个就都能点。展开栏里的 **向左 / 向右移动光标**、**切换输入法** 长按也是这个菜单；放到两边后长按还是一直移光标、弹输入法列表。iPhone、鸿蒙一样（菜单盖在键盘上，iPhone 的 **工具栏设置…** 提示去 App 里设置）。
+- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsGreyAndSaysSo`、`aPinAwayInAPasswordFieldKeepsItsSlot`；规则见 Rust 的 `toolbar::tests` 和 `toolbar_edit_tests`；iPhone 见 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；设备上冒烟一遍。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.aPinWithNoRoomIsRefused（放不下时说一句、不改，有地方后放得上）、`entry/src/test/BarButtons.test.ets`（菜单的词）；设备上手工冒烟一遍。
 - **自动**：鸿蒙的键盘写进自己的设置文件，设置页再写时以设置页为准：`entry/src/test/Settings.test.ets` 的 `a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one`。
+
+### TB-381 [P1] 长按 ⋯ 面板里的按钮：和栏上一样的菜单，面板不关
+- **前提**：B0，没改过工具栏按钮。
+- **操作**：展开工具栏点 **⋯**，长按 **主题**（截图），点 **展开后显示**；点提示条上的 **撤销**；再长按 **主题** 点 **隐藏**，再 **撤销**；长按右上角的齿轮。
+- **预期**：菜单是 **放到左边**、**放到右边**、**展开后显示**、**隐藏**、**工具栏设置…**；放进展开栏时提示「主题放进展开栏了，剪贴板挪到了面板」，面板还开着，主题不在面板里了，剪贴板排在最前面；撤销后面板和原来一样。隐藏后面板里没有主题，提示说在「工具栏按钮」设置里找回。齿轮长按打开 **工具栏按钮** 页，它自己不能挪、不能藏。面板最前面放不下的按钮（切换输入法）菜单里是 **从工具栏移除**。读屏在每个按钮上报长按能改按钮位置。
+- **JVM**：`ToolbarPinUatTest.aLongPressInThePanelIsTheSameMenu`、`theGearsLongPressOpensTheButtonsPage`、`aScreenReaderNamesThePanelsLongPress`；设备上冒烟一遍。
+- **iOS**：harness 的 `ToolbarExtrasHarnessTests.testPanelLongPress`（iPhone 的面板里没有齿轮）。
+- **鸿蒙**：手工照做。
+
+### TB-390 [P1] 工具栏按钮页：拖到哪放到哪，拖空了回原处
+- **前提**：B0-设置，**恢复默认** 过；打开 **设置 → 按键 → 工具栏按钮**。
+- **操作**：按住面板里的 **主题** 拖到「展开后」那行（截图，别松手）；松手（截图）。把 **撤销** 从「展开后」拖到「平时」空处的左半边；把 **表情** 拖到面板，再拖到「已隐藏」那行。在面板里按住一个按钮马上往上划。按住 **撤销** 拖到标题栏上面松手；拖着的时候转屏。把两边放满（十格的栏一共九个），再拖一个到「平时」。把「展开后」拿空，关掉 **显示展开按钮**，两边先放到只剩一格，再放到只剩两格，再拿空，各看一眼「展开后」那行；系统字体最大时再看。
+- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。两边放八个（十格）再拖一个到「展开后」：只有「展开后」那行变红，说「展开后放不下，要空出两格」，「平时」那行不红、还能放；这时「展开后」旁边写着「现在没有能展开的」。「展开后」空着时，放得下就一行写着「拖一个进来」；放不下就画一个带加号的虚线格，读屏还是读「拖一个进来」；没有半截的字；拖着时的「放左边」「放右边」在大字体下也一样，放不下就只有框。
+- **JVM**：`ToolbarPageUatTest.aButtonHeldInThePanelIsDraggedOntoTheOpenBar`、`aButtonOnTheBarGoesToEitherSideToThePanelAndAway`、`onTheBarAMoveLiftsAtOnceInThePanelItScrolls`、`aDragThatEndsNowherePutsItBack`、`aFullBarRefusesAnotherAtItsSides`、`anOpenBarWithOneSlotFreeAsksForTwo`、`theHintOnTheOpenBarIsWholeOrAnEmptySlot`、`wordsTallerThanTheBarAreNotDrawnCut`；哪一格由 Rust 的 `toolbar_edit_tests` 管；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testAHeldButtonGoesWhereItIsLetGo`、`testADragThatEndsNowherePutsItBack`、`testTheHintOnTheOpenBarIsWholeOrNotDrawn`；手指拖动手工看。
+- **鸿蒙**：`BarButtons` 的 `words_on_the_bar_are_whole_or_not_there`；其余手工照做。
+
+### TB-391 [P1] 工具栏按钮页：点一下出菜单，不拖也能做完所有事
+- **前提**：同 TB-390。
+- **操作**：点「展开后」的 **剪贴板**（截图）；点 **往左挪** 两次；点 **放到左边**；点 **主题** 选 **展开后显示**，再点它选 **放回面板**；点箭头；点 **单词提示**（在「已隐藏」里）。
+- **预期**：菜单在按钮下面，上面是图标和名字，然后 **往左挪**、**往右挪**（到头的变灰），下面五行 **放到左边**、**放到右边**（右边写「一直显示」）、**展开后显示**、**放回面板**、**隐藏**，现在的位置打勾。挪的时候菜单不关，栏上看得到它在动，**往左挪**、**往右挪** 跟着变灰变亮。放进面板、从「已隐藏」里拿走的，下面两块马上跟着变。放到「展开后显示」时排在看得见的最后一格，不会放到看不见的地方。不在栏上的没有往左往右。点箭头说「固定在这里」。单词提示的菜单里写着「只在英文里出现」。
+- **JVM**：`ToolbarPageUatTest.theTapMenuDoesAllADragDoes`、`theArrowStaysAndSaysSo`、`WordHintUatTest`；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testTheMenuDoesAllADragDoes`。
+- **鸿蒙**：手工照做。
+
+### TB-392 [P1] 能一步步撤销，恢复默认也能；升级后栏和面板跟原来一样
+- **前提**：0.7.3 里改过工具栏按钮（比如去掉撤销，把主题、悬浮键盘放到栏上），升级到这一版。
+- **操作**：看栏和 **⋯** 面板；打开工具栏按钮页，藏起 **重做**，把 **剪贴板** 放到右边，关掉 **显示展开按钮**，点 **恢复默认**，再点三次 **撤销**。这一页开着时切到别的应用，在键盘上长按移一个按钮，切回来。
+- **预期**：升级后栏和面板跟升级前一样，面板里不多出按钮（快速输入、← →、按键音、振动、单词提示和去掉过的 **撤销** 在「已隐藏」里），也不少：放在栏上的 **主题**、**悬浮键盘** 在面板里也还有，顺序和以前一样；两边放了很多的（比如八个）箭头还是箭头，中间照旧有两格；第一次挪按钮后每个只在一个地方，撤销后又和原来一样；恢复默认不问，马上生效，**显示展开按钮** 也打开；撤销一步步退回去，退完按钮不见。转屏不丢。键盘上改过后切回来，页面显示新的样子，之前的撤销收起，不会盖掉键盘上改的。装回 0.7.3 时按钮一个不少。
+- **JVM**：`ToolbarPinUatTest.afterTheUpdateThePanelIsAsItWas`、`theFirstMoveGivesEachButtonOnePlace`、`takenOffTheToolbarItIsInThePanel`、`ToolbarPageUatTest.eachChangeIsUndoneInTurnAndTheDefaultToo`、`aChangeOnTheKeyboardIsShownAndNeverUndoneHere`；存法见 Rust 的 `toolbar::tests`、`toolbar_edit_tests`；设备上不跑。
+- **iOS**：`ToolbarEditTests.testEachChangeIsUndoneInTurnAndTheDefaultToo`、`testAChangeOnTheKeyboardIsKept`。
+
+### TB-393 [P1] 藏起来的按钮在这一页找回；读屏、最大字体、横屏也能改
+- **前提**：同 TB-390。
+- **操作**：点开「已隐藏」，点 **振动** 选 **放回面板**；开读屏摸栏上的 **剪贴板**、面板里的 **主题**，双击，选一个位置。系统字体调到最大看这一页（截图）；转成横屏看（截图），拖一个面板里的按钮到栏上。
+- **预期**：找回的排在面板最后，已隐藏的数字少一。读屏念「剪贴板，展开后显示，第 4 个，共 5 个」，双击出菜单，改完念结果，光标还在这个按钮上。最大字体时面板变成两三列，名字折两行，栏上图标不变大，菜单每行都看得全。横屏时两行小标题收进栏的空处，面板自己滚，开关跟着面板滚走。
+- **JVM**：`ToolbarPageUatTest.theHiddenAreFoundAndBroughtBack`、`aScreenReaderIsToldWhereEachIs`、`theLargestFontHasFewerToALineAndAllIsInReach`、`inLandscapeTheHeadingsAreInTheBarAndThePanelHasRoom`；设备上冒烟一遍。
+- **iOS**、**鸿蒙**：手工照做。
+
+### TB-394 [P1] ⋯ 和别的按钮一样能挪、能藏，只有它自己的面板不能放
+- **前提**：同 TB-390。
+- **操作**：在 **工具栏按钮** 页点 ⋯ 看菜单；选 **往左挪** 再 **撤销**；把 ⋯ 拖到 **⋯ 面板** 那块松手；拖到 **平时** 那行的左半边，回输入框看栏、点 ⋯；回来点 ⋯ 选 **隐藏**，看展开栏，再到 **已隐藏** 里选 **展开后显示**。横屏打开这一页，把 **主题** 拖到展开栏最右边（⋯ 后面），转回竖屏看栏，再换单手、悬浮、密码框看。把展开栏里除 ⋯ 外的按钮都藏起来，看箭头；再把 ⋯ 放到左边，看箭头、在栏上横滑。最后 **恢复默认**。在键盘上展开工具栏长按 ⋯，选 **隐藏**，点 **撤销**。
+- **预期**：菜单有往左挪、往右挪（灰）、放到左边、放到右边、展开后显示（打勾）、隐藏，没有放回面板；拖到面板那块松手回原处，什么都没改；放到左边后不用展开就在，点了打开面板；藏起来后它那一格给下一个按钮（默认是切换输入法），说「「更多」按钮藏起来了」，没有别的提醒；横屏里排到 ⋯ 后面的，竖屏、单手、悬浮、密码框里 ⋯ 都在，占展开栏最后一格，主题在面板里；展开栏只剩 ⋯ 时箭头就是 ⋯，点了直接开面板；⋯ 也挪走后没有箭头，左边的按钮从第一格排起，横滑没反应；恢复默认后 ⋯ 回到展开栏最后。键盘上的菜单没有 **从工具栏移除**，撤销后 ⋯ 回来。从 0.7.3 或之前的测试包升级，⋯ 还在展开栏最后。
+- **JVM**：`ToolbarPageUatTest.moreGoesWhereAnyButtonDoesButItsOwnPanel`、`moreMakesWayForNone`、`withNothingToOpenThereIsNoArrow`、`ToolbarPinUatTest.aLongPressMovesMoreAsAnyOther`、`ToolbarMoreUatTest.moreAtTheLeftWithNothingToOpenHasNoArrowBesideIt`；存法和旧版的读法见 Rust 的 `toolbar_edit_tests`；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testMoreGoesWhereAnyButtonDoesButItsOwnPanel`；箭头和键盘上的长按手工看。
+- **鸿蒙**：`BarButtons` 的 `more_is_a_button_like_the_others`；其余手工照做。
+
+### TB-395 [P1] 栏能放满；剪贴板提示、算式盖住整条栏，走了按钮回原处
+- **前提**：B0；**工具栏按钮** 页把两边放满（十格的栏九个）。
+- **操作**：看这一页说了什么；回「句子」框看栏，点最左的 ⋯。复制「散步」，看栏（截图），点最左的箭头；再复制「买菜」，点提示粘贴。打 3+3（截图），点箭头；再打一个 4+4，把光标挪开。把 ⋯ 藏起来，再复制一次、点箭头。点 **恢复默认**，打 3+3，点最左的箭头，再点 **123** 和返回，再收起工具栏。开悬浮、单手，换一个站在栏里的宠物主题，横屏，各看一次。开读屏摸最左那一格。邮箱框里点一下看有没有地址建议。
+- **预期**：放最后几个时说「……在左边了，……挪到了面板」，带 **撤销**；真没有格子才说满了。栏满时最左是 ⋯，展开栏的按钮都在它的面板最前面。提示和算式盖在整条栏上，两边的按钮只剩最右一个，最左是返回箭头，读屏念「返回工具栏」；点箭头、粘贴、挪开光标后，每个按钮都在原来的位置；第二次复制照样提示。恢复默认后点箭头是展开工具栏，算式结果收起，换键盘、收起工具栏都不再回来。⋯ 藏起来后没有菜单键，最左空着的那格（或再放一个按钮）不会忽然变成箭头，提示时照样有返回箭头。悬浮、单手、有宠物、横屏时两边的按钮一个不少、也不重复，格子放不下时变窄。中间不到两格时没有地址建议。
+- **JVM**：`ToolbarMoreUatTest.aFullBarMakesWayForAClipAndASumAndIsAsItWas`、`theArrowOverASumOpensTheToolbarAndTheSumIsGone`、`AddressUatTest.aBarWithTooLittleOfItsMiddleLeftOffersNone`；各种宽度见 Rust 的 `on_a_bar_of_any_width_no_pinned_button_goes_and_none_is_there_twice`，箭头见 `the_arrow_over_an_offer_goes_back_and_the_next_is_offered_again`；设备上照跑一遍。
+- **iOS**：`ExtrasHarnessTests` 的 `testCalculation`（没有剪贴板提示）；其余手工。
+- **鸿蒙**：TypingHarness.theArrowOverASumOpensTheToolbar；其余手工照做。
+
+### TB-396 [P1] 按钮均匀排开
+- **前提**：B0；**设置 → 按键 → 工具栏按钮**，左边放一个 **剪贴板**，右边留 **表情**、**收起**。
+- **操作**：看 **按钮均匀排开** 那一行，点它一下。关掉 **显示展开按钮**，再打开 **按钮均匀排开**，看「平时」那行（截图）；把 **表情** 拖到最左，再拖回中间。点「句子」框看栏（截图）；点 **剪贴板** 和 **表情** 之间靠 **表情** 的地方，回到键盘；从两个按钮之间往右横滑，再横滑一次收起；从 **表情** 上开始横滑；在 **收起** 上往下滑；右边再放一个 **向左移动光标**，按住它往旁边移一点（光标一直往左走，工具栏不展开），再拿掉。右边放到四个、一共七个再看（截图），放满十个再看，在 **工具栏按钮** 页再拖一个到「平时」那行（整行变红，松手飞回），只留一个再看。复制「散步」，点最左的箭头；邮箱框里看地址建议，点箭头，横滑收起，再打一个字母。悬浮、单手、分体、横屏，换站在栏里的宠物主题，各看一次。开读屏看一次。点 **恢复默认** 再点 **撤销**。重新打开 **显示展开按钮**。
+- **预期**：**显示展开按钮** 开着时 **按钮均匀排开** 是灰的，写着「关掉「显示展开按钮」后才能用」，点了不动；关掉后能开，「平时」那行马上变成从左到右隔开一样宽，拖的时候格子在按顺序让开。键盘上第一个贴着栏的左边、**收起** 贴着右边（在候选的 ⌄ 正下方），间隔一样；点两个按钮之间算近的那个；横滑展开工具栏，展开后的一排和没开这个开关时一样，收起后又隔开；**收起** 上往下滑还是收起键盘。放满时和原来一样，只有一个时在它原来那一边。复制后提示盖住整条栏，只剩箭头和 **收起**；地址建议也这样盖住，点箭头后不再出来，再打字母、建议变了又出来。宠物底下没有按钮。读屏开着时有菜单键，按钮回到两边。**恢复默认** 把它关掉，**撤销** 又打开；重新打开 **显示展开按钮** 后它变灰、还记着。
+- **JVM**：`ToolbarEvenUatTest`、`ToolbarPageUatTest.theEvenSpacingShowsAtOnceIsDraggedAndWaitsForTheArrowsSwitch`、`eachChangeIsUndoneInTurnAndTheDefaultToo`；位置见 Rust 的 `spread_out_the_first_and_last_keep_the_ends_and_the_gaps_are_equal`、`spread_out_none_lies_under_a_pet`；设备上照跑一遍。
+- **iOS**：`ToolbarExtrasHarnessTests.testEvenSpacing`，单元测试 `testEvenlySpacedOneIsDraggedAmongAllInOrder`、`testTheEvenlySpacedRowThatRefusesIsTold`；其余手工。
+- **鸿蒙**：harness 的 `TypingHarness/evenlySpacedAndCoveredByAddresses`（位置、打字时来的地址建议盖住整条栏）；其余手工照做。
+
+### TB-400 [P1] 鸿蒙：文本编辑里点复制后接着打字，复制的字还在
+- **前提**：B0，鸿蒙；普通框和浏览器网页里的框各一次。
+- **操作**：打「今天开会」，工具栏 **文本编辑** 里用 **选择** 选中「今天」，点 **复制**，接着打一个逗号。
+- **预期**：框里是「今天，开会」，「今天」没有被换掉；剪贴板里有「今天」。点 **全选** 再复制也一样，光标在末尾。
+- **自动**：`harness/Typing.test.ets` 的 `whatIsCopiedIsNotTypedOver`（`harmony/tools/harness.sh`）；系统自己的框复制后收不收起选中要在设备上看。
 
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。
-- **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。再在工具栏按钮里把「展开后显示」的按钮全部取消勾选，回来在空白处横滑。把按钮勾回来，复制「散步」，马上点「句子」框打 3+3（栏上是算式结果），回到字母键盘两指下滑打开工具栏；复制后过了 25 秒，在空白处横滑收起，马上删掉最后的 3，看剪贴板提示留多久。
-- **预期**：最左边没有菜单键，那一格空着（有左侧固定的按钮时给它们）；横滑后工具栏展开（截图里有撤销、重做…），从按钮上开始横滑也算，不会点到重做，工具栏收起；竖着滑什么都不变。开着 TalkBack 时菜单键照样在。地址建议出来时在建议上横滑是滚动建议，不开工具栏。展开后没有按钮可显示时，横滑什么都不变。删掉 3 后出「散步」的提示（刚才被算式结果盖着，还没看到过），从横滑那一下起留 30 秒，和点菜单键收起一样，不会过几秒就没。
+- **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。再在工具栏按钮里把「展开后」的按钮全部放回面板，回来在空白处横滑。点 **恢复默认** 再关掉 **显示展开按钮**，复制「散步」，马上点「句子」框打 3+3（栏上是算式结果），回到字母键盘，用设成 **展开/收起工具栏** 的键上滑（TB-375）打开工具栏；复制后过了 25 秒，在空白处横滑收起，马上删掉最后的 3，看剪贴板提示留多久。
+- **预期**：最左边没有菜单键，那一格空着（有放在左边的按钮时给它们）；横滑后工具栏展开（截图里有撤销、重做…），从按钮上开始横滑也算，不会点到重做，工具栏收起；竖着滑什么都不变。开着 TalkBack 时菜单键照样在。地址建议出来时在建议上横滑是滚动建议，不开工具栏。展开后没有按钮可显示时，横滑什么都不变。删掉 3 后出「散步」的提示（刚才被算式结果盖着，还没看到过），从横滑那一下起留 30 秒，和点菜单键收起一样，不会过几秒就没。
 - **JVM**：`ToolbarPinUatTest.withTheExpandButtonOffASwipeAcrossTheBarOpensTheToolbar`、`aScreenReaderAlwaysHasTheMenuKey`、`RustBarTest.aSwipeAcrossTheBarNotDownIt`；设备上冒烟一遍。
 
 ### TB-374 [P1] 工具栏的「切换输入法」🌐：点一下换到下一个输入法
-- **前提**：B0（拼音、英文两个输入法）；**工具栏按钮** 里把 **切换输入法** 拖到 **展开后显示** 最前面。
-- **操作**：展开工具栏，点 🌐（截图）；把它固定到右侧，长按它。只留拼音一个输入法，再点一次工具栏的 🌐。
-- **预期**：点一下和键盘上的地球键一样换到英文，空格键上显示英文；固定在右侧时长按弹出输入法列表（和长按地球键一样）。从 0.7.3 升级的、改过工具栏按钮的，🌐 也加在展开栏里勾着的最后一个后面（只加一次，拿掉后不再加回来）。iPhone 点一下换到下一个输入法；鸿蒙一样。只有一个输入法时点它和点地球键一样，弹出「没有输入法可供切换」和 **添加**，不是没反应（鸿蒙）。
+- **前提**：B0（拼音、英文两个输入法）；**工具栏按钮** 里把 **切换输入法** 拖到「展开后」最前面。
+- **操作**：展开工具栏，点 🌐（截图）；把它放到右边，长按它。只留拼音一个输入法，再点一次工具栏的 🌐。
+- **预期**：点一下和键盘上的地球键一样换到英文，空格键上显示英文；固定在右侧时长按弹出输入法列表（和长按地球键一样）。从 0.7.3 升级的、改过工具栏按钮的，🌐 也加在展开栏的最后一个后面（只加一次，拿掉后不再加回来）。iPhone 点一下换到下一个输入法；鸿蒙一样。只有一个输入法时点它和点地球键一样，弹出「没有输入法可供切换」和 **添加**，不是没反应（鸿蒙）。
 - **JVM**：`ToolbarPinUatTest.theGlobeOnTheBarSwitchesTheInputMethod`；升级见 TB-377；设备上冒烟一遍。
 
 ### TB-375 [P1] 快捷命令「展开/收起工具栏」
@@ -896,13 +966,13 @@
 - **鸿蒙**：脚本滚卡片、比对上沿的颜色、点上沿；切词人看。
 
 ### TB-377 [P1] 0.7.3、dev/0.8.0 存的工具栏升级后照旧；新版存的给旧版本读，按钮一个不少
-- **前提**：0.7.3 里改过工具栏按钮（比如去掉撤销、主题放右边），升级到这一版；再在新版里把剪贴板固定到左侧，装回 0.7.3（或恢复到旧版本的备份）。
+- **前提**：0.7.3 里改过工具栏按钮（比如去掉撤销、主题放右边），升级到这一版；再在新版里把剪贴板放到左边，装回 0.7.3（或恢复到旧版本的备份）。
 - **操作**：升级后看栏；装回旧版后看栏。
-- **预期**：升级后展开栏、右边的按钮和顺序跟升级前一样，只多了 🌐（加在展开栏里勾着的最后一个后面，手机竖屏一般在 ⋯ 里）；旧版本读新版存的设置时，左侧固定的剪贴板显示在右边，别的按钮一个不少。
+- **预期**：升级后展开栏、右边的按钮和顺序跟升级前一样，只多了 🌐（加在展开栏的最后一个后面，手机竖屏一般在 ⋯ 里）；旧版本读新版存的设置时，放在左边的剪贴板显示在右边，别的按钮一个不少。
 - **JVM**：Rust 的 `toolbar::tests` 里 `stored_bars_of_0_7_3_and_dev_0_8_0_keep_every_place_and_tick`、`a_stored_bar_of_0_7_3_reads_as_it_was_with_the_globe_after_the_toolbars_last_shown`、`an_older_version_reading_the_new_list_keeps_every_button_the_lefts_at_the_right`；`AppPrefsTest.aBarArrangedBeforeHandwritingGetsIt`（0.6.0 的手写迁移照旧）；设备上不跑。
 
 ### TB-370 [P1] 工具栏的按键音、振动开关
-- **前提**：B0；**设置 → 按键 → 工具栏按钮** 里勾上 **按键音**、**振动**；**按键音**、**按键时振动** 都是「跟随系统」；系统设置里触摸提示音、触摸振动开着。
+- **前提**：B0；**设置 → 按键 → 工具栏按钮** 的「已隐藏」里点 **按键音**、**振动**，选 **展开后显示**；**按键音**、**按键时振动** 都是「跟随系统」；系统设置里触摸提示音、触摸振动开着。
 - **操作**：展开工具栏，看两个图标，点 **按键音**；打几个字；再点一下；点 **振动**；回设置页看这两项。把两项改回「跟随系统」，系统里关掉触摸提示音，回到键盘看 **按键音** 的图标，点一下。
 - **预期**：图标先是开着的；第一次点后提示「按键音：关」，图标变成打叉的喇叭，打字没声音；再点提示「按键音：开」，图标变回喇叭，设置页是「启用」；点振动提示「振动：关」，图标是打斜线的手机，设置页「按键时振动」是「禁用」。系统触摸提示音关着时图标是打叉的喇叭（键本来就不响），点一下提示「按键音：开」、设置页是「启用」，打字有声音。⋯ 面板里放不下的这两个按钮同样亮/不亮。鸿蒙版一样（看系统的按键音、触感反馈开关）；iPhone 读不到系统的开关：「跟随系统」的振动图标是关着的，点一下是「振动：开」；按键音图标是开着的，点一下是「按键音：关」（鸿蒙、iPhone 手工照做）。
 - **JVM**：`FeedbackButtonsUatTest.theBarsSoundAndVibrationFlipTheSettingsAndSaySo`、`FeedbackButtonsUatTest.withTheSystemsOffFollowingItIsDrawnOffAndTheFirstTapTurnsItOn`；设备上冒烟一遍。

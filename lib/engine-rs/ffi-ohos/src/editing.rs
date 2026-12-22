@@ -13,6 +13,7 @@
 //! - where this leaves a key nothing else to do, it is typed as it is; a word that changes waits for the field first
 //!   (`owed.rs`), and what ⌫ takes of such a word is no deletion 恢复 puts back.
 use youmo_board::cleared_text::ClearedText;
+use youmo_board::commit_check::CommitCheck;
 use youmo_board::editor::Editor;
 use youmo_board::field::{EditorTraits, ReturnAction, on_return};
 use youmo_board::session::{CursorUpdate, EditingSession};
@@ -21,7 +22,10 @@ use youmo_board::session::{CursorUpdate, EditingSession};
 mod owed;
 #[path = "pairs.rs"]
 mod pairs;
+#[path = "unwritten.rs"]
+mod unwritten;
 pub use pairs::Asks;
+pub use unwritten::{Away, aside_now};
 
 /// A field may tell several moves as one, so a place passed twice can stay predicted; moves are told at once, so after
 /// this only where the cursor stays is still the edits', not a user's move back to a place passed.
@@ -69,6 +73,8 @@ pub(crate) struct Writes {
     pub(crate) count: i32,
     /// While a pair is typed: the text before the cursor and after it, None where not known.
     around: Option<(Vec<u16>, Option<Vec<u16>>)>,
+    /// The text before the cursor as read for [CommitCheck], whose reads are told by their length.
+    pub(crate) read: Option<Vec<u16>>,
 }
 
 impl Editor for Writes {
@@ -91,6 +97,9 @@ impl Editor for Writes {
     }
 
     fn text_before_cursor(&mut self, n: i32) -> Option<Vec<u16>> {
+        if n == CommitCheck::READ {
+            return self.read.as_ref().map(|t| t[t.len().saturating_sub(n as usize)..].to_vec());
+        }
         let (before, _) = self.around.as_ref()?;
         Some(before[before.len().saturating_sub(n as usize)..].to_vec())
     }
@@ -171,6 +180,7 @@ pub struct Editing {
     stepped: Option<i32>,
     inside: bool,
     pub(crate) code: crate::field_code::FieldCode,
+    unwritten: unwritten::Unwritten,
 }
 
 impl Default for Editing {
@@ -204,6 +214,7 @@ impl Default for Editing {
             stepped: None,
             inside: false,
             code: <_>::default(),
+            unwritten: <_>::default(),
         }
     }
 }
@@ -222,13 +233,18 @@ impl Editing {
         self.session.selection.latest().end
     }
 
-    /// Another field, or a write that threw, the cursor not known: the first it tells is no edit's, at 0 too.
+    /// Another field, the cursor not known: the first it tells is no edit's, at 0 too.
     pub fn start(&mut self) {
         self.stop_swipes();
         self.session.selection.reset_to(-1, -1);
+        self.unheard = false;
+        self.lost_place();
+        self.unwritten.started();
+    }
+
+    fn lost_place(&mut self) {
         self.session.reset_composing_state();
         self.placed = false;
-        self.unheard = false;
         self.own.clear();
         self.word.clear();
         self.slide = None;
@@ -369,7 +385,8 @@ impl Editing {
             if !self.session.selection.latest().is_empty() {
                 self.going();
             }
-            self.session.commit_text(&text.encode_utf16().collect::<Vec<_>>(), -1);
+            let units: Vec<u16> = text.encode_utf16().collect();
+            self.session.commit_text(&units, -1);
             self.own.push_str(text);
             if let Some((cut, _)) = self.own.char_indices().rev().nth(KEPT_CHARS) {
                 self.own.drain(..cut);
@@ -418,6 +435,7 @@ impl Editing {
     /// The keyboard itself moves the cursor, [way] left or up negative.
     pub fn sliding(&mut self, way: i32) {
         self.stop_swipes();
+        self.changed_past();
         let now = (self.session.clock)();
         let from = match self.slide {
             Some((at, from, was)) if now - at <= TOLD_WITHIN_MS && (was < 0) == (way < 0) => from,
@@ -436,8 +454,15 @@ impl Editing {
     /// Return: the field's [action], a new line where it has none (as Android's Enter gives a multi-line field).
     pub fn enter(&mut self, action: Option<i32>) -> Vec<FieldEdit> {
         match on_return(&EditorTraits { ime_action: action, ..Default::default() }) {
-            ReturnAction::SendEnter => self.write("\n"),
+            // a chat may send on it: neither what is gone from the box nor the line itself is to be missed
+            ReturnAction::SendEnter => {
+                self.changed_past();
+                let made = self.write("\n");
+                self.changed_past();
+                made
+            }
             ReturnAction::PerformEditorAction(id) => {
+                self.changed_past();
                 self.stop_swipes();
                 self.own.clear();
                 vec![edit("action", String::new(), id)]
@@ -459,6 +484,7 @@ impl Editing {
         let selection = &self.session.selection;
         self.back_there = selection.current.range_equals(begin, end) && selection.latest().range_equals(begin, end);
         self.unheard = false;
+        self.unwritten.told();
         self.session.editor.made.clear();
         // a place it told already too: a field may tell one twice
         let waited = selection.predicts(begin, end) || selection.current.range_equals(begin, end);
@@ -486,6 +512,7 @@ impl Editing {
             self.own.clear();
             self.word.clear();
             self.cleared.moved();
+            self.unwritten.moved();
         }
         moved
     }
@@ -565,6 +592,7 @@ impl Editing {
     pub(crate) fn delete(&mut self, code_points: i32, before: &str) {
         let (count, units) = deletion(before, code_points);
         self.session.editor.count = count;
+        self.check_shorter(if self.session.selection.latest().is_empty() { units as usize } else { 0 });
         self.going();
         // ArkWeb deletes a character at a time and tells each place: the places on the way are predicted too, else the
         // first is a user's move and the word typed is dropped (a field telling only the last skips them)

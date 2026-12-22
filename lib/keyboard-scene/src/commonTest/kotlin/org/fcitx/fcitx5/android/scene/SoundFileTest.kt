@@ -46,6 +46,31 @@ class SoundFileTest {
         assertEquals(1000, ok("a.ogg", vorbis(8000, 1, listOf(-1L, 8000L))).ms)
     }
 
+    // contract: a decoder makes (before + this) / 4 samples of each block after the first, whatever the pages say
+    @Test
+    fun anOggIsAsLongAsItsBlocksWhateverItsGranuleSays() {
+        val long = headers(44100, 2, setup = setup(true))
+        refused("a.ogg", long + blocks(200, 100), "over 1000 ms long (18391 ms)")
+        // what follows the setup's last bit is ignored by a decoder: a list of short modes there says nothing
+        refused("a.ogg", headers(44100, 2, setup = setup(true) + setup(false)) + blocks(200, 100), "over 1000 ms long (18391 ms)")
+        assertEquals(145, ok("a.ogg", headers(44100, 2) + blocks(200, 6368)).ms)
+        // the last block cut by the granule, as an encoder ends a file: 11 blocks of 4096, the file a second
+        assertEquals(1000, ok("a.ogg", long + blocks(12, 44100)).ms)
+        refused("a.ogg", long + blocks(13, 44100), "over 1000 ms long (1022 ms)")
+    }
+
+    @Test
+    fun anOggADecoderWouldReadOtherwiseIsRefused() {
+        val head = headers(8000, 1)
+        val end = page(0, 100L, seq = 3, body = ByteArray(8))
+        refused("a.ogg", head + page(0, 100L, seq = 4, body = ByteArray(8)), "a page is missing before it")
+        refused("a.ogg", head + page(1, 100L, seq = 3, body = ByteArray(8)), "a page is missing before it")
+        refused("a.ogg", headers(8000, 1, setup = setup(false).copyOf(40)) + end, "damaged Vorbis headers")
+        refused("a.ogg", headers(8000, 1, setup = "\u0003vorbis".encodeToByteArray()) + end, "damaged Vorbis headers")
+        // block sizes a decoder does not take
+        refused("a.ogg", headers(8000, 1, blocks = 0x68) + end, "damaged Vorbis headers")
+    }
+
     @Test
     fun oggRanges() {
         refused("a.ogg", vorbis(0, 1, listOf(-1L, 100L)), "0 Hz")
@@ -235,13 +260,44 @@ class SoundFileTest {
         return p
     }
 
-    // an identification page, then a page of each granule (the first the comment and setup's, -1)
+    // the fields of a header, low bits first
+    private fun bits(vararg fields: Pair<Int, Int>): ByteArray {
+        val all = fields.flatMap { (v, width) -> (0 until width).map { (v shr it) and 1 } }
+        return ByteArray((all.size + 7) / 8) { at -> all.drop(at * 8).take(8).foldIndexed(0) { i, b, bit -> b or (bit shl i) }.toByte() }
+    }
+
+    // a setup header of one of each part, and of one mode
+    private fun setup(long: Boolean) = "\u0005vorbis".encodeToByteArray() + bits(
+        // a codebook
+        0 to 8, 0x564342 to 24, 1 to 16, 1 to 24, 0 to 1, 0 to 1, 0 to 5, 0 to 4,
+        // a time, a floor
+        0 to 6, 0 to 16, 0 to 6, 1 to 16, 0 to 5, 0 to 2, 0 to 4,
+        // a residue, a mapping
+        0 to 6, 0 to 16, 0 to 24, 0 to 24, 0 to 24, 0 to 6, 0 to 8, 0 to 3, 0 to 1, 0 to 6, 0 to 16, 0 to 4, 0 to 24,
+        // the mode, the header's last bit
+        0 to 6, (if (long) 1 else 0) to 1, 0 to 16, 0 to 16, 0 to 8, 1 to 1
+    )
+
+    // the three headers' pages
+    private fun headers(rate: Int, channels: Int, version: Int = 0, setup: ByteArray = setup(false), blocks: Int = 0xd6): ByteArray {
+        val id = byteArrayOf(1) + "vorbis".encodeToByteArray() + le(version.toLong(), 4) + byteArrayOf(channels.toByte()) + le(rate.toLong(), 4) + ByteArray(12) +
+            byteArrayOf(blocks.toByte(), 1)
+        return page(BOS, 0, seq = 0, body = id) + page(0, 0, seq = 1, body = "\u0003vorbis".encodeToByteArray()) + page(0, 0, seq = 2, body = setup)
+    }
+
+    // the headers, then a page of each granule
     private fun vorbis(rate: Int, channels: Int, granules: List<Long>, data: ByteArray = ByteArray(8), version: Int = 0): ByteArray {
-        val id = byteArrayOf(1) + "vorbis".encodeToByteArray() + le(version.toLong(), 4) + byteArrayOf(channels.toByte()) + le(rate.toLong(), 4) + ByteArray(13) +
-            byteArrayOf(1)
-        var file = page(BOS, 0, seq = 0, body = id)
-        granules.forEachIndexed { i, g -> file += page(0, g, seq = i + 1, body = data) }
+        var file = headers(rate, channels, version)
+        granules.forEachIndexed { i, g -> file += page(0, g, seq = i + 3, body = data) }
         return file
+    }
+
+    // a page of [n] one-byte packets of the first mode, said to end at [granule]
+    private fun blocks(n: Int, granule: Long): ByteArray {
+        val p = page(0, granule, seq = 3, body = ByteArray(0)).copyOf(26) + byteArrayOf(n.toByte()) + ByteArray(n) { 1 } + ByteArray(n)
+        p.fill(0, 22, 26)
+        le(oggCrc(p).toLong(), 4).copyInto(p, 22)
+        return p
     }
 
     private fun chunk(id: String, body: ByteArray) = id.encodeToByteArray() + le(body.size.toLong(), 4) + body + ByteArray(body.size % 2)

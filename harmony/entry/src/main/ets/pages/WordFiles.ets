@@ -2,16 +2,16 @@
 // the keyboard, which holds the learning, imports and exports at its next field (WordFiles.ets).
 import { common } from '@kit.AbilityKit';
 import { preferences } from '@kit.ArkData';
-import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo, fileUri, picker } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { prepareImport } from 'libyoumo_ohos.so';
 import { baseRefusedSaid, importTargets, INTO_BASE, INTO_USER, keptName, Listed, PickedForBase } from '../common/BaseDictionaries';
 import { BaseShelf } from '../common/BaseShelf';
+import { saveCopy } from '../common/Files';
 import { clearToDo, Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   batchDetail, batchNamed, exportAgain, exportAnswer, exportFile, exportLet, exportName, ExportQuestion, exportQuestion, ExportResult, exportStatus,
-  exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId, noSync,
+  exportToDo, IMPORT_ASKED, ImportAsk, importAsked, importConfirm, importFile, importResult, importStatus, importToDo, LET_GO, MAKE, nextId,
   listDescribed, PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
 import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
@@ -286,20 +286,7 @@ struct WordFilesPage {
     if (uris.length === 0) {
       return;
     }
-    const to = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-    try {
-      await fileIo.copyFile(from, to.fd);
-      try {
-        fileIo.fsyncSync(to.fd);
-      } catch (e) {
-        if (!noSync(Number((e as BusinessError).code))) {
-          throw e as Error;
-        }
-        hilog.warn(DOMAIN, TAG, 'words export: %{public}s', (e as Error).message);
-      }
-    } finally {
-      fileIo.closeSync(to);
-    }
+    await saveCopy(from, uris[0]);
     this.putAll(exportLet(this.s, made.id));
     this.toast('已导出');
   }

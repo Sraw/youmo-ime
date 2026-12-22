@@ -201,9 +201,10 @@ class ScreenTest(unittest.TestCase):
                 self.assertIs(shown[taps], last)
 
     def test_the_pickers_roots_drawer_is_found_by_its_name_or_blocks(self):
-        # the ☰ tapped where it is, 下载 as it is; neither on screen blocks, no blind tap
-        def screen(desc, text=""):
-            node = f'<node package="com.android.documentsui" content-desc="{desc}" bounds="[10,300][110,400]"/>' if desc else ""
+        # the ☰ tapped where it is, again where the picker sliding in has brought it, 下载 as it is; neither on
+        # screen blocks, no blind tap
+        def screen(desc, text="", x=10):
+            node = f'<node package="com.android.documentsui" content-desc="{desc}" bounds="[{x},300][{x + 100},400]"/>' if desc else ""
             if text:
                 node += f'<node package="com.google.android.documentsui" text="{text}" bounds="[0,500][400,600]"/>'
             return uat.Screen(f'<hierarchy><window type="1">{node}</window></hierarchy>')
@@ -211,8 +212,10 @@ class ScreenTest(unittest.TestCase):
         tapped, texts = [], []
         d.tap = lambda xy, after=None: tapped.append(xy)
         d.tap_text = lambda t, **kw: texts.append(t)
-        uat.to_downloads(d, screen("显示根目录"))
-        self.assertEqual([(60, 350)], tapped)
+        after = iter([screen("显示根目录"), screen("显示根目录", "下载")])
+        d.screen = lambda: next(after)
+        uat.to_downloads(d, screen("显示根目录", x=500))
+        self.assertEqual([(550, 350), (60, 350)], tapped)
         self.assertEqual(["下载"], texts)
         tapped.clear()
         texts.clear()

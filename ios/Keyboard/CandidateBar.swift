@@ -16,9 +16,10 @@ final class CandidateBar: UIView {
     var auxCode: (() -> Void)?
     private let auxKey = UIButton(type: .system)
     private let auxChip = UILabel()
-    /// 筛选方式 is tones while lines are drawn on the keys: 调 before the words, as a drawn line is no stroke then.
+    /// 筛选方式 is tones while lines are drawn on the keys: a drawn line is no stroke then.
     var tonesDrawn: () -> Bool = { false }
-    private let toneMark = UILabel()
+    // under the words, seen by none: VoiceOver says it
+    private let tonesSaid = UIView()
     /// ⌄ held: the keyboard hidden.
     var expandHeld: (() -> Void)?
     var expanded = false {
@@ -124,6 +125,8 @@ final class CandidateBar: UIView {
     }
     /// A tap or a hold on the code: the code point the cursor goes before.
     var codeTapped: ((UInt32) -> Void)?
+    /// A tap within the code, its syllable listed too.
+    var syllableTapped: ((UInt32) -> Void)?
     /// The code row grown for editing, or back.
     var codeGrown: ((Bool) -> Void)?
     /// A step of the cursor under a finger held on the code.
@@ -141,6 +144,8 @@ final class CandidateBar: UIView {
     var style = SizeStyle() {
         didSet { if style != oldValue { show(shown) } }
     }
+    /// The candidates' line, without the code row.
+    var lineHeight: CGFloat = 40
     /// The code row's height over the candidates.
     var codeHeight: CGFloat = 15 {
         didSet { preeditHeight.constant = codeHeight }
@@ -274,13 +279,15 @@ final class CandidateBar: UIView {
             width.isActive = true
             v.isHidden = true
         }
-        toneMark.text = "调"
-        toneMark.font = .systemFont(ofSize: 11)
-        toneMark.accessibilityIdentifier = "tone-mark"
-        toneMark.accessibilityLabel = "在键上划声调筛选"
-        toneMark.isHidden = true
+        tonesSaid.isAccessibilityElement = true
+        tonesSaid.accessibilityTraits = .staticText
+        tonesSaid.accessibilityIdentifier = "tones-said"
+        tonesSaid.accessibilityLabel = "在键上划声调筛选"
+        tonesSaid.isHidden = true
+        tonesSaid.translatesAutoresizingMaskIntoConstraints = false
+        line.insertSubview(tonesSaid, at: 0)
         // 形 where × stands: 联想 has nothing typed to give a code to
-        [petLead, toneMark, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
+        [petLead, previousPage, scroll, nextPage, dropKey, auxKey, petTrail].forEach(line.addArrangedSubview)
         line.spacing = 4
         // the code gives way, not the syllables
         preedit.setContentHuggingPriority(.defaultLow - 1, for: .horizontal)
@@ -297,6 +304,10 @@ final class CandidateBar: UIView {
         addSubview(all)
         addSubview(notices)
         NSLayoutConstraint.activate([
+            tonesSaid.leadingAnchor.constraint(equalTo: line.leadingAnchor),
+            tonesSaid.topAnchor.constraint(equalTo: line.topAnchor),
+            tonesSaid.bottomAnchor.constraint(equalTo: line.bottomAnchor),
+            tonesSaid.widthAnchor.constraint(equalToConstant: 16),
             notices.leadingAnchor.constraint(equalTo: preedit.leadingAnchor, constant: 6),
             notices.trailingAnchor.constraint(lessThanOrEqualTo: codeLine.trailingAnchor),
             notices.centerYAnchor.constraint(equalTo: preedit.centerYAnchor),
@@ -385,13 +396,76 @@ final class CandidateBar: UIView {
         }
     }
 
+    private func codeWidth(_ text: String) -> CGFloat {
+        text.size(withAttributes: [.font: preedit.font ?? .systemFont(ofSize: 13)]).width
+    }
+
+    // past the row's width the start is cut off: how much of it
+    private var cutOff: CGFloat { max(0, codeWidth(preedit.text ?? "") - (preedit.bounds.width - preedit.pastEnd)) }
+
     // the nearest character edge of what the row shows to [x]
     private func edge(at x: CGFloat) -> Int {
-        let text = preedit.text ?? ""
-        let font = preedit.font ?? .systemFont(ofSize: 13)
-        let width = { (t: String) in t.size(withAttributes: [.font: font]).width }
-        // past the row's width the start is cut off: x counts from where the whole would begin
-        return codeEdge(text, at: x + max(0, width(text) - preedit.bounds.width), width: width)
+        codeEdge(preedit.text ?? "", at: x + cutOff, width: codeWidth)
+    }
+
+    private func toEnd() { codeTapped?(UInt32(shown.preedit.unicodeScalars.count)) }
+
+    // the row's text, the syllable listed marked
+    private func marked(_ s: Typing.Shown) -> NSAttributedString {
+        let text = NSMutableAttributedString(string: s.aux + s.code)
+        guard s.codeSyllables.indices.contains(s.syllableListed) else { return text }
+        let at = drawn(s.codeSyllables[s.syllableListed], in: s)
+        guard at.upperBound <= text.length else { return text }
+        text.addAttributes([.foregroundColor: color("genericActiveForeground") ?? .white,
+                            .backgroundColor: color("genericActiveBackground") ?? .tintColor], range: NSRange(at))
+        return text
+    }
+
+    // a syllable's places in the row, past the aux text and the cursor drawn
+    private func drawn(_ place: ClosedRange<Int>, in s: Typing.Shown) -> Range<Int> {
+        let at = { (p: Int) in s.aux.utf16.count + p + (0...p ~= s.cursor ? 1 : 0) }
+        return at(place.lowerBound)..<at(place.upperBound) + 1
+    }
+
+    /// Each syllable on its own to a screen reader, then the way back to the whole.
+    func syllablesRead(_ s: Typing.Shown) -> [Any]? {
+        guard !isEmpty, !s.codeSyllables.isEmpty else { return nil }
+        let row = s.aux + s.code
+        let before = { (n: Int) in self.codeWidth(String(row.utf16.prefix(n)) ?? "") - self.cutOff }
+        // the end: the place past the code, or with syllables beside it the last letter's right half ([tapCode])
+        let ends = preedit.pastEnd > 0 ? preedit.bounds.width - preedit.pastEnd
+            : (before(row.utf16.count - 1) + before(row.utf16.count)) / 2
+        let toWhole = grown && (preedit.pastEnd > 0 || syllablesBeside)
+        var all: [Any] = s.codeSyllables.enumerated().map { i, place in
+            let said = String(s.preedit.utf16.prefix(place.upperBound + 1).dropFirst(place.lowerBound)) ?? ""
+            let points = String(s.preedit.utf16.prefix(place.upperBound + 1))?.unicodeScalars.count ?? 0
+            let one = CodeElement(accessibilityContainer: preedit)
+            one.accessibilityLabel = "\(said)，第 \(i + 1) 个音节，共 \(s.codeSyllables.count) 个"
+            one.accessibilityTraits = i == s.syllableListed ? [.button, .selected] : .button
+            let at = drawn(place, in: s)
+            let left = max(0, before(at.lowerBound))
+            let right = toWhole ? min(ends, before(at.upperBound)) : before(at.upperBound)
+            one.accessibilityFrameInContainerSpace = CGRect(x: left, y: 0, width: max(1, right - left),
+                                                            height: preedit.bounds.height)
+            one.act = { [weak self] in
+                self?.touched = true
+                self?.syllableTapped?(UInt32(points))
+            }
+            return one
+        }
+        if toWhole {
+            let end = CodeElement(accessibilityContainer: preedit)
+            end.accessibilityLabel = "整句"
+            end.accessibilityTraits = .button
+            end.accessibilityFrameInContainerSpace = CGRect(x: ends, y: 0, width: preedit.bounds.width - ends,
+                                                            height: preedit.bounds.height)
+            end.act = { [weak self] in
+                self?.touched = true
+                self?.toEnd()
+            }
+            all.append(end)
+        }
+        return all
     }
 
     private func codeAt(_ x: CGFloat) -> UInt32? {
@@ -408,9 +482,12 @@ final class CandidateBar: UIView {
     /// A tap at [x] in the code row's points.
     func tapCode(atX x: CGFloat) {
         guard let at = codeAt(x) else { return }
+        // with no room past the end, the last letter's right half is the end
+        let past = x + cutOff > codeWidth(preedit.text ?? "")
+            || syllablesBeside && Int(at) == shown.preedit.unicodeScalars.count
         touched = true
         grow(true)
-        codeTapped?(at)
+        if past { toEnd() } else { syllableTapped?(at) }
     }
 
     /// A finger held on the code row at [x], as a long press's [state] tells it.
@@ -474,8 +551,17 @@ final class CandidateBar: UIView {
         grown = on
         let size = codeRowEnlargedSize()
         preedit.font = .systemFont(ofSize: on ? 13 * CGFloat(size[1]) : 13)
+        spaceEnd()
         codeGrown?(on)
     }
+
+    // room past the end to tap the whole input back: a long code would leave none. None before syllables beside it, which
+    // it would push away
+    private func spaceEnd() {
+        preedit.pastEnd = grown && !syllablesBeside ? 48 : 0
+    }
+
+    private var syllablesBeside: Bool { !syllablesInWords && !syllables.isHidden }
 
     func candidate(_ i: Int) -> String? {
         shown.candidates.indices.contains(i) ? shown.candidates[i] : nil
@@ -484,12 +570,14 @@ final class CandidateBar: UIView {
     func show(_ s: Typing.Shown) {
         shown = s
         isEmpty = s.preedit.isEmpty && s.candidates.isEmpty
-        preedit.text = isEmpty ? status : s.aux + s.code
+        if isEmpty { preedit.text = status } else { preedit.attributedText = marked(s) }
         syllables.show(holdsSyllables && !s.preedit.isEmpty ? s.syllables : [], id: s.syllablesId, said: s.syllablesSaid)
+        spaceEnd()
         grow(codeRowEnlarged(was: grown, touched: touched || holding, empty: s.preedit.isEmpty, cursor: Int32(s.cursor)))
         touched = false
         if s.preedit.isEmpty, holding { lift() }
         magnify()
+        preedit.read = { [weak self] in self.flatMap { $0.syllablesRead($0.shown) } }
         list.arrangedSubviews.forEach { $0.removeFromSuperview() }
         // 候选栏最多显示几个词: each candidate, with its hint, at least the bar's width over it less the gap after it,
         // as Auto Layout keeps it while the page keys and × come and go or the screen turns
@@ -536,6 +624,16 @@ final class CandidateBar: UIView {
         changed?()
     }
 
+    /// The first candidate of its page that ends past the words' edge, which ⌄'s list goes on from; the page's count where
+    /// all are in view.
+    var firstOutOfView: Int {
+        layoutIfNeeded()
+        let edge = scroll.contentOffset.x + scroll.bounds.width + 0.5
+        let faces = list.arrangedSubviews.compactMap { $0 as? CandidateFace }
+        // one wider than the bar is the bar's
+        return max(1, faces.firstIndex { $0.frame.maxX > edge } ?? faces.count)
+    }
+
     private func placeSyllables() {
         syllablesMost.isActive = false
         if syllablesInWords, let next = line.arrangedSubviews.firstIndex(of: nextPage) {
@@ -546,6 +644,7 @@ final class CandidateBar: UIView {
         let share = syllablesInWords ? SyllableStrip.mostShareOfWords : SyllableStrip.mostShare
         syllablesMost = syllables.widthAnchor.constraint(lessThanOrEqualTo: codeLine.widthAnchor, multiplier: share)
         syllablesMost.isActive = true
+        spaceEnd()
     }
 
     private func showPageKeys() {
@@ -553,7 +652,7 @@ final class CandidateBar: UIView {
         nextPage.isHidden = !shown.hasNextPage || expanded
         dropKey.isHidden = !shown.predicting || shown.candidates.isEmpty || expanded
         auxKey.isHidden = !shown.auxCodeOffered || expanded
-        showToneMark()
+        showTonesSaid()
         auxChip.backgroundColor = shown.auxCodeOn ? color("accentKey") ?? .systemBlue : color("altKey") ?? .systemGray4
         auxChip.textColor = shown.auxCodeOn ? color("accentKeyText") ?? .white : color("altKeyText") ?? .label
         auxKey.accessibilityLabel = shown.auxCodeOn ? "辅助码，已开" : "辅助码"
@@ -563,9 +662,8 @@ final class CandidateBar: UIView {
     }
 
     /// Again as 筛选方式 changes, nothing else on the bar changed.
-    func showToneMark() {
-        toneMark.isHidden = shown.preedit.isEmpty || shown.predicting || expanded || !tonesDrawn()
-        toneMark.textColor = color("altKeyText") ?? .secondaryLabel
+    func showTonesSaid() {
+        tonesSaid.isHidden = shown.preedit.isEmpty || shown.predicting || expanded || !tonesDrawn()
     }
 
     private func showExpandKey() {
@@ -600,5 +698,38 @@ private final class RowButton: UIButton {
 /// The code row: a screen reader's double tap is not a tap at its middle (that would move the cursor, go back to a
 /// pick and grow the row); the space bar and the arrows move its cursor.
 private final class CodeLabel: UILabel {
+    /// Kept free after the text, for a tap past the end.
+    var pastEnd: CGFloat = 0 { didSet { setNeedsDisplay() } }
+    /// Its syllables for a screen reader, nil for the row as one.
+    var read: () -> [Any]? = { nil }
+
     override func accessibilityActivate() -> Bool { true }
+
+    override var accessibilityElements: [Any]? {
+        get { UIAccessibility.isVoiceOverRunning ? read() : nil }
+        set {}
+    }
+
+    override var isAccessibilityElement: Bool {
+        get { accessibilityElements == nil && super.isAccessibilityElement }
+        set { super.isAccessibilityElement = newValue }
+    }
+
+    override func drawText(in rect: CGRect) {
+        super.drawText(in: rect.inset(by: UIEdgeInsets(top: 0, left: 0, bottom: 0, right: pastEnd)))
+    }
+
+    override var intrinsicContentSize: CGSize {
+        let own = super.intrinsicContentSize
+        return CGSize(width: own.width + pastEnd, height: own.height)
+    }
+}
+
+private final class CodeElement: UIAccessibilityElement {
+    var act: () -> Void = {}
+
+    override func accessibilityActivate() -> Bool {
+        act()
+        return true
+    }
 }

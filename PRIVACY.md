@@ -4,21 +4,34 @@
 
 ## 隐私政策
 
-本政策适用于幽默输入法的 Android、鸿蒙（HarmonyOS）和 iOS 三个版本。
+本政策适用于幽默输入法的 Android 版（GitHub 上发布的和 Google Play 上的）、鸿蒙（HarmonyOS）版、iOS 版，以及测试中的 Windows 版。
 
-幽默输入法不收集任何数据，也不上传给我们或任何第三方。三个版本都不联网、不发通知，不含广告、统计、崩溃上报或第三方 SDK。
+你打的字、说的话、学到的词和剪贴板内容，幽默输入法都不收集，也不上传给我们或任何第三方。各个版本自己都不联网，不含广告、统计或崩溃上报；除了 Google Play 版，也不发通知、不含第三方 SDK。Google Play 版的文字包由 Google Play 下载，为此带着 Google 的一个下载库，见 [Google Play 版](#google-play-版)。
 
 ### Android
 
-不申请网络权限，无法联网。申请两个权限：
+不申请网络权限，无法联网。申请两个权限（Google Play 版另有五个，见下面）：
 
-- **振动**：用于按键振动。
-- **录音**：只在你第一次用语音输入时才问；只在语音输入进行时录音（按住空格到松开；或点麦克风到再点一下结束、收起键盘、60 秒没听到说话），语音在手机上识别，录音不保存、不发送。
+- **振动**（android.permission.VIBRATE）：用于按键振动。
+- **录音**（android.permission.RECORD_AUDIO）：只在你第一次用语音输入时才问；只在语音输入进行时录音（按住空格到松开；或点麦克风到再点一下结束、收起键盘、60 秒没听到说话），语音在手机上识别，录音不保存、不发送。
 
 另外：
 
 - 改语音打错的词时问要不要记住：语音打进来的字只在内存里跟着，看你怎么改，离开输入框就丢掉，不存盘；点「记住」才把那个词存进用户词库。密码框等敏感输入框里不跟。问过几次、记住过几次这两个数只存在手机上，跟着「备份全部」走。
 - Android 12 及以上系统自带的换机迁移（新旧手机直连）会把设置、学到和添加的词、自定义短语、导入的词库和主题一起搬到新手机，剪贴板记录不会。应用不使用云端备份。
+
+#### Google Play 版
+
+从 Google Play 装的版本和上面写的一样，只多了下载文字包这件事：
+
+- **谁来下载**：装好或更新应用后，Google Play 会在后台下载文字包（约 250 MB）；手机上没有能用的文字包，或者有的比这一版带的旧时，应用也会请 Google Play 下载。下载的是 Google Play，应用自己仍然没有网络权限。下载好的文字包，应用检查签名后复制到自己的目录，再让 Google Play 删掉它那一份。
+- **Google 的下载库**：应用通过 Google 的 Play Asset Delivery 库和 Google Play 打交道。这个库会把设备信息和应用的版本号发给 Google Play，用来选对要下载的文件、在应用更新后保留已经下载的；按 [Google 的说明](https://developer.android.com/guide/playcore/asset-delivery)，传输时加密，不转给第三方，保存一段固定的时间后删除。里面没有你打的字、学到的词、录音或剪贴板内容，我们也收不到。
+- **多出的五个权限**：都是这个库和它用的 WorkManager（Android 的后台任务库）带来的，安装时就有，不会弹框问你，也都不能用来联网：
+  - **前台服务**（android.permission.FOREGROUND_SERVICE）和 **数据同步类的前台服务**（android.permission.FOREGROUND_SERVICE_DATA_SYNC）：Google Play 下载好文字包后，解压时不被系统中断。
+  - **防止手机休眠**（android.permission.WAKE_LOCK）：后台任务做到一半时，手机先不睡。
+  - **查看网络状态**（android.permission.ACCESS_NETWORK_STATE）：WorkManager 用来看有没有连上网，只能看。
+  - **开机后运行**（android.permission.RECEIVE_BOOT_COMPLETED）：WorkManager 留着，手机重启后接着做没做完的任务。
+- **通知**：下载和解压时，这个库可能显示一条下载通知，做完就消失；应用不申请通知权限，所以 Android 13 及以上的通知栏里看不到它。
 
 ### 鸿蒙（HarmonyOS）
 
@@ -45,30 +58,38 @@
 
 另外：iPhone 的 iCloud 备份和电脑备份会按系统规则带上应用的数据（设置、学到和添加的词等），剪贴板历史不会。应用自己不使用云端备份。
 
-### 三个版本都一样
+### Windows（测试版）
 
-- 词典和模型在你自己导入的资源包（文字包）里，iPhone 版的文字包在安装包里、不用导入：导入时，应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
-- 拼音解码、句子模型以及其他输入方式的识别都在手机上运行。
-- 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在手机上这个应用自己的存储空间里。
-- 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在手机上处理。密码框等敏感输入框不读、不学；在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
+程序不联网。安装时要管理员权限，平常打字和设置不用。没有语音输入，也不读剪贴板。
+
+- 设置、学到的词、文字包都在 `%LOCALAPPDATA%\Youmo` 里，同一台电脑上每个用户各有一份。
+- 测试版（版本号带 `test`）会在电脑上记日志：时间、长短、错误代码和出错的位置，没有打过的字、候选和词；安装日志里有电脑上各个用户的编号（SID）。日志不会自动发给任何人。你点「导出诊断信息」时，日志和这台电脑上输入法的设置情况（Windows 版本、处理器、装了哪些输入法等）存成桌面上的一个 zip，发不发由你。
+- 设置窗口用系统里微软的 Edge WebView2 显示，它的后台联网已经关掉。电脑上没有它时，设置会在你点「确定」后用浏览器打开微软的下载页。
+
+### 各个版本都一样
+
+- 词典和模型在你自己导入的资源包（文字包）里；iPhone 版的文字包在安装包里，Google Play 版的由 Google Play 下载，都不用自己导入。导入时，应用只读你在文件选择器里选的那个文件，检查签名后复制到自己的目录，不删也不改原文件。
+- 拼音解码、句子模型以及其他输入方式的识别都在你的设备上运行。
+- 你输入的内容、学到的词和词频、剪贴板记录、设置，都只存在你的设备上这个应用自己的存储空间里。
+- 为了按前文给出更准的候选，引擎会读输入框里光标前的文字，和你打的字一样只在你的设备上处理。密码框等敏感输入框不读、不学；在密码框里换成中文打的字也一样，不学、不记、不写进日志，离开那个框就忘。
 - 只有你主动导出时（备份，用户词库、自定义短语、主题的导出；Android 还有日志和堆内存转储），这些数据才会写成文件，存到你选的位置。
-- 卸载应用会删除它的全部数据。
+- 卸载应用会删除它的全部数据；Windows 版卸载时默认留下，勾选「同时删除……」才删。
 
 本政策如有变动，会在这个文件里更新。
 
 ## 用户权利
 
-幽默输入法存在你手机上的只有这些：设置；学到的词、词频和前后搭配；你加的词、导入的词库、自定义短语和常用词；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份。全部数据只在你的手机上，所以你可以直接在应用里查看和删除，不用找我们：
+幽默输入法存在你的手机或电脑上的只有这些：设置；学到的词、词频和前后搭配；你加的词、导入的词库、自定义短语和常用词；剪贴板历史（最近和收藏）；导入的资源包、主题和布局；自动备份；Windows 测试版还有日志。全部数据只在你的设备上，所以你可以直接在应用里查看和删除，不用找我们：
 
 - **查看和删除剪贴板历史**：键盘里的剪贴板面板，或设置里的「剪贴板」页，可以删单条，也可以全部清空。关掉「记录剪贴板历史」后不再记新的。
 - **查看和删除学到的词**：设置里的词库和「学到的词」页能看到和删掉单个词；「清空学到的」一次清掉学到的顺序和次数，选「全部清空（回到刚装好）」连你加的词一起删。
 - **自定义短语、常用词、主题、资源包**：在它们各自的页里删除。
-- **带走你的数据**：用「备份与恢复 → 备份全部」（三个平台一样）或词库、短语、主题的导出，存成文件。
+- **带走你的数据**：用「备份与恢复 → 备份全部」（各个平台一样）或词库、短语、主题的导出，存成文件。
 - **撤回授权**：
   - Android：系统设置 → 应用 → 幽默输入法 → 权限，关掉「麦克风」。
   - 鸿蒙：系统设置 → 应用和元服务 → 幽默输入法 → 权限，关掉「麦克风」「读取剪贴板」；或在应用里关掉「记录剪贴板历史」。
   - iOS：系统设置 → 通用 → 键盘 → 键盘 → 幽默输入法，关掉「允许完全访问」（关掉后照样能打字，只是不再学词、不能用剪贴板、没有振动和按键音）；或在应用里关掉「记录剪贴板历史」。
-- **删除全部数据**：卸载应用。
+- **删除全部数据**：卸载应用；Windows 版卸载时勾选「同时删除……」。
 
 ### 联系我们
 
@@ -76,22 +97,35 @@
 
 ## Privacy Policy
 
-This policy covers the Android, HarmonyOS and iOS versions of Youmo IME.
+This policy covers the Android version of Youmo IME (from GitHub and from Google Play), the HarmonyOS and iOS versions, and the Windows version now in testing.
 
-Youmo IME collects no data, and uploads none to us or to anyone else. None of the three versions goes online or posts notifications, and none has ads, analytics, crash reporting or third-party SDKs.
+Youmo IME collects nothing you type, say, teach it or copy, and uploads none of it to us or to anyone else. No version goes online itself, and none has ads, analytics or crash reporting; but for the Google Play version, none posts notifications or has third-party SDKs. The Google Play version's text pack is downloaded by Google Play, for which it carries a download library of Google's: see [From Google Play](#from-google-play).
 
 ### Android
 
-It asks for no network permission and cannot go online. It asks for two permissions:
+It asks for no network permission and cannot go online. It asks for two permissions (the Google Play version for five more, below):
 
-- **Vibrate**: for key feedback.
-- **Microphone**: asked for only when you first use voice input; used only while voice input runs (from holding the space to letting go, or from tapping the microphone till you tap again, hide the keyboard or 60 s pass with nothing said); speech is recognized on the phone,
+- **Vibrate** (android.permission.VIBRATE): for key feedback.
+- **Microphone** (android.permission.RECORD_AUDIO): asked for only when you first use voice input; used only while voice input runs (from holding the space to letting go, or from tapping the microphone till you tap again, hide the keyboard or 60 s pass with nothing said); speech is recognized on the phone,
   and the recording is neither kept nor sent.
 
 Also:
 
 - When you correct a word voice got wrong, the app asks whether voice should remember it: what voice typed is followed in memory only, to see how you change it, dropped once you leave the field and never saved; only tapping “Remember” saves that word to your user dictionary. Password and other sensitive fields are not followed. How often it asked and how often you tapped “Remember”, two counts, stay on the phone and go with “Back up everything”.
 - The phone-to-phone transfer of Android 12 and later moves the settings, the words learned and added, custom phrases, imported dictionaries and themes to the new phone, but not the clipboard history. The app uses no cloud backup.
+
+#### From Google Play
+
+The version from Google Play is as above, and differs only in how the text pack comes:
+
+- **Who downloads it**: after the app is installed or updated, Google Play downloads the text pack (about 250 MB) in the background; when the phone has no usable text pack, or an older one than this version brings, the app asks Google Play for it too. It is Google Play that downloads; the app itself still has no network permission. The app checks the signature of what was downloaded, copies it into its own directory and has Google Play delete its copy.
+- **Google's download library**: the app talks to Google Play through Google's Play Asset Delivery library. The library sends device information and the app's version to Google Play, to pick the right files and to keep those already downloaded when the app is updated; by [Google's account of it](https://developer.android.com/guide/playcore/asset-delivery), it is encrypted on the way, not passed to third parties and deleted after a fixed time. Nothing you type, no learned words, recordings or clipboard contents are in it, and none of it reaches us.
+- **Five more permissions**: all come with this library and the WorkManager it uses (Android's library for background work). They are given at install without asking you, and none of them lets the app go online:
+  - **Foreground service** (android.permission.FOREGROUND_SERVICE) and **foreground service for data sync** (android.permission.FOREGROUND_SERVICE_DATA_SYNC): so that the system does not interrupt the unpacking of the text pack Google Play downloaded.
+  - **Keep the phone awake** (android.permission.WAKE_LOCK): while background work is under way.
+  - **See the network's state** (android.permission.ACCESS_NETWORK_STATE): lets WorkManager see whether there is a connection, and no more than see it.
+  - **Run after a restart** (android.permission.RECEIVE_BOOT_COMPLETED): WorkManager has it to go on with unfinished work after the phone restarts.
+- **Notifications**: while downloading and unpacking, the library may show a download notification, gone when done. The app does not ask for the notification permission, so Android 13 and later do not show it among the notifications.
 
 ### HarmonyOS
 
@@ -118,30 +152,38 @@ Whether to turn on “Allow Full Access” in the system settings is up to you, 
 
 Also: iCloud and computer backups of the iPhone take the app's data along by the system's rules (settings, words learned and added and so on), but not the clipboard history. The app itself uses no cloud backup.
 
-### On all three
+### Windows (in testing)
 
-- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app and needs no import. When you import one, the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
-- Pinyin decoding, the sentence models and the recognition of the other input methods run on the phone.
-- What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on the phone.
-- To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on the phone only, and it is neither read nor learned from in password or other sensitive fields. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
+The program does not go online. Installing it needs an administrator; typing and the settings do not. It has no voice input and does not read the clipboard.
+
+- The settings, learned words and text pack are in `%LOCALAPPDATA%\Youmo`, apart for each user of the computer.
+- Test versions (with `test` in the version) keep a log on the computer: times, lengths, error codes and where an error happened, never what was typed, candidates or words; the installer's log has the ids (SIDs) of the computer's users. The logs are sent to no one by themselves. When you tap 「导出诊断信息」 (export diagnostics), they and how input methods are set up on this computer (the Windows version, the processor, the input methods installed and so on) are saved to a zip on your desktop; sending it is up to you.
+- The settings window is shown by the system's Microsoft Edge WebView2, with its background networking off. If the computer lacks it, the settings open Microsoft's download page in your browser once you click OK.
+
+### On every version
+
+- The dictionaries and models are in the resource packs (text pack) you import yourself; on the iPhone the text pack comes inside the app, and from Google Play it is downloaded by Google Play, neither needing an import. When you import one, the app reads only the file you pick in the file picker, checks its signature and copies it into its own directory, never deleting or changing yours.
+- Pinyin decoding, the sentence models and the recognition of the other input methods run on your device.
+- What you type, the words and frequencies it learns, the clipboard history and the settings stay in the app's own storage on your device.
+- To suggest better candidates from what comes before, the engine reads the text before the cursor in the input field. Like what you type, it is handled on your device only, and it is neither read nor learned from in password or other sensitive fields. Chinese typed in a password field is treated the same: not learned, not recorded, not written to logs, and forgotten once you leave the field.
 - Your data is written to a file only when you export it yourself (a backup, your word list, custom phrases or a theme; on Android also the log or a heap dump), to a place you choose.
-- Uninstalling the app deletes all of its data.
+- Uninstalling the app deletes all of its data; on Windows it is kept unless you tick 「同时删除……」 (also delete) as you uninstall.
 
 Changes to this policy will be made in this file.
 
 ## Your rights
 
-All Youmo IME keeps on your phone is: the settings; the words, frequencies and word pairs it learns; the words you add, the dictionaries you import, custom phrases and common words; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups. It is all on your phone, so you can see and delete it in the app yourself, without asking us:
+All Youmo IME keeps on your phone or computer is: the settings; the words, frequencies and word pairs it learns; the words you add, the dictionaries you import, custom phrases and common words; the clipboard history (recent and favourites); imported resource packs, themes and layouts; automatic backups; and the logs of a Windows test version. It is all on your device, so you can see and delete it in the app yourself, without asking us:
 
 - **See and delete the clipboard history**: in the keyboard's clipboard panel or the “Clipboard” settings page, one item at a time or all at once. With “Record clipboard history” off nothing new is kept.
 - **See and delete learned words**: the dictionary and “Learned words” pages in the settings list them and delete single words; “Clear learned” clears the learned order and counts at once, and “Clear all (as newly installed)” also deletes the words you added.
 - **Custom phrases, common words, themes, resource packs**: delete them on their own pages.
-- **Take your data along**: “Backup and restore → Back up everything” (the same on all three platforms) or the export of your word list, phrases or themes saves it to a file.
+- **Take your data along**: “Backup and restore → Back up everything” (the same on every platform) or the export of your word list, phrases or themes saves it to a file.
 - **Withdraw a permission**:
   - Android: system Settings → Apps → Youmo IME → Permissions, turn off “Microphone”.
   - HarmonyOS: system Settings → Apps & services → Youmo IME → Permissions, turn off “Microphone” or “Read pasteboard”; or turn off “Record clipboard history” in the app.
   - iOS: system Settings → General → Keyboard → Keyboards → Youmo IME, turn off “Allow Full Access” (the keyboard still types, but learns no more words, cannot use the clipboard and has no vibration or key sounds); or turn off “Record clipboard history” in the app.
-- **Delete all of your data**: uninstall the app.
+- **Delete all of your data**: uninstall the app; on Windows, tick 「同时删除……」 as you do.
 
 ### Contact
 

@@ -17,6 +17,9 @@ object ThemeReader {
     const val NAMESPACE = "https://youmo-ime/theme/4"
     /** A theme file's styles at most; one the app writes itself may allow more (`maxStyles`). */
     const val MAX_STYLES = 1000
+
+    /** A theme's selectors over all of its styles: each is asked of every key drawn. */
+    const val MAX_SELECTORS = 20_000
     private const val MAX_FONTS = 4
     private const val MAX_ICONS = 200
     private const val MAX_COLORS = 200
@@ -26,7 +29,6 @@ object ThemeReader {
     // ASCII white space spelt out: `\s` is more on JS than on the JVM, and a file must read the same on both
     internal val FILE = Regex("(?!\\.+$)[^/\\\\:*?\"<>| \\x00-\\x1F\\u00A0][^/\\\\:*?\"<>|\\x00-\\x1F]{0,127}")
     private val ICON = Regex("[a-z0-9]+(-[a-z0-9]+)*")
-    private val SOUND_KEY = Regex("[a-z][a-z0-9-]{0,31}")
 
     val REQUIRED_COLORS = listOf(
         "background", "bar", "keyboard", "key", "keyText", "candidateText", "candidateLabel", "candidateComment", "altKey",
@@ -80,18 +82,17 @@ object ThemeReader {
         if (styleEls.size > maxStyles) p.add(styleEls[maxStyles].line, "over $maxStyles styles")
         // the file is refused already, and a million styles would each be a problem
         val styles = styleEls.take(maxStyles).mapIndexedNotNull { i, el -> style(el, i, p, colors.keys, fonts.keys, icons.keys) }
+        if (styles.sumOf { it.selectors.size } > MAX_SELECTORS) p.add(root.line, "over $MAX_SELECTORS selectors")
         undrawnIcons(root.all("icon"), icons.keys, styles, p)
         ThemeFeatures.stickers(styles, p)
-        val soundsEls = root.all("sounds")
-        if (soundsEls.size > 1) p.add(soundsEls[1].line, "<sounds> given twice")
-        val soundFiles = soundsEls.firstOrNull()?.let { sounds(it, p) }.orEmpty()
+        val (soundFiles, keySounds) = SoundsReader.read(root.all("sounds"), p)
         listOfNotNull(picture, darkPicture).firstOrNull { it.animated }?.let { seeThroughWarnings(styles, it.brightness, p) }
         val pet = PetReader.read(root.all("pet"), p)
         return p.result {
             val drawn = if (dark) darkColors ?: colors else colors
             Theme(
                 name.orEmpty(), dark, version.orEmpty(), drawn, styles, fonts, icons, picture, variants, colors, darkColors, meta, system, soundFiles,
-                darkPicture, tinted, pet,
+                darkPicture, tinted, pet, keySounds,
             ).also { ThemeFeatures.minApp(it, meta, root, p) }
         }
     }
@@ -127,7 +128,7 @@ object ThemeReader {
         }
     }
 
-    private fun ignored(what: String) = "$what is not supported by this version, ignored"
+    internal fun ignored(what: String) = "$what is not supported by this version, ignored"
 
     private const val MAX_META = 64
     private const val THREE = 3
@@ -259,7 +260,7 @@ object ThemeReader {
 
     private const val MAX_BLUR = 25.0
 
-    private fun atMost(els: List<XmlElement>, max: Int, p: Problems, what: String): List<XmlElement> {
+    internal fun atMost(els: List<XmlElement>, max: Int, p: Problems, what: String): List<XmlElement> {
         if (els.size > max) p.add(els[max].line, "over $max $what")
         return els.take(max)
     }
@@ -285,30 +286,7 @@ object ThemeReader {
         return if (name != null && src != null) name to src else null
     }
 
-    private fun sounds(el: XmlElement, p: Problems): List<Pair<String, String>> {
-        el.attributes.keys.filter { !namespace(it) }
-            .forEach { p.warn(el.line, ignored("<sounds $it=>")) }
-        val out = ArrayList<Pair<String, String>>()
-        for (s in atMost(el.children, SoundFile.MAX_SOUNDS, p, "sounds")) {
-            val (key, src) = sound(s, p) ?: continue
-            if (out.any { it.first == key }) p.add(s.line, "the sound $key is given twice")
-            if (SoundKey.of(key) == null) p.warn(s.line, ignored("<sound key=\"$key\">"))
-            out += key to src
-        }
-        return out
-    }
-
-    private fun sound(s: XmlElement, p: Problems): Pair<String, String>? {
-        if (s.name != "sound") return null.also { p.add(s.line, "<${s.name}> is not allowed in <sounds>") }
-        val a = Attributes(s, p)
-        val key = a.matching("key", SOUND_KEY, "a sound's class") ?: a.required("key")
-        val src = a.matching("src", FILE, "a file name") ?: a.required("src")
-        s.attributes.keys.filter { it != "key" && it != "src" && !namespace(it) }
-            .forEach { p.warn(s.line, ignored("<sound $it=>")) }
-        return if (key != null && src != null) key to src else null
-    }
-
-    private fun namespace(name: String): Boolean = name == "xmlns" || name.startsWith("xmlns:") || name.startsWith("xsi:")
+    internal fun namespace(name: String): Boolean = name == "xmlns" || name.startsWith("xmlns:") || name.startsWith("xsi:")
 
     // drawn nowhere, though a theme's own layout may use it
     private fun undrawnIcons(els: List<XmlElement>, icons: Set<String>, styles: List<Style>, p: Problems) {

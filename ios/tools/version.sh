@@ -10,5 +10,8 @@ YOUMO_BUILD=$((12 + 10#${BASH_REMATCH[1]} * 10000 + (10#${BASH_REMATCH[2]} - 1) 
 YOUMO_TAG=$(git -C "$_root" tag --points-at HEAD 2>/dev/null | grep -xE 'v[0-9]+\.[0-9]+\.[0-9]+' || true)
 [ -z "$YOUMO_TAG" ] || [ "$YOUMO_TAG" = "v$YOUMO_VERSION" ] ||
   { echo "built at $YOUMO_TAG with $YOUMO_VERSION in Versions.kt: raise baseVersionName" >&2; exit 1; }
+# the tag of the source an upload is built from, one an upload; empty where HEAD has not got it. 关于's 源代码 leads to it
+YOUMO_SOURCE_WANTED=ios-v$YOUMO_VERSION-$YOUMO_BUILD
+YOUMO_SOURCE_TAG=$(git -C "$_root" tag --points-at HEAD 2>/dev/null | grep -xF "$YOUMO_SOURCE_WANTED" || true)
 [[ ${BUILD:-0} =~ ^[0-9]+$ ]] || { echo "BUILD is a number, not $BUILD" >&2; exit 1; }
-export YOUMO_VERSION YOUMO_BUILD
+export YOUMO_VERSION YOUMO_BUILD YOUMO_SOURCE_TAG

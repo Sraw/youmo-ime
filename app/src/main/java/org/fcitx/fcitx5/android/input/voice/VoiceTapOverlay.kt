@@ -61,6 +61,7 @@ class VoiceTapOverlay(
 
         override fun heard(text: String) {
             heard.text = text
+            heard.visibility = if (session.inField) View.INVISIBLE else View.VISIBLE
             quietFromNow()
         }
 

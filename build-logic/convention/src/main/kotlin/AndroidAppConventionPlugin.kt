@@ -35,7 +35,7 @@ import javax.xml.parsers.DocumentBuilderFactory
  *
  * - Provide default configuration for `android {...}`
  * - Add desugar JDK libs
- * - Fail the build if the merged manifest asks for a permission not on the list ([PermissionCheckTask])
+ * - Fail the build if the app's merged manifest asks for other permissions than its list ([PermissionCheckTask])
  */
 @Suppress("unused")
 class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
@@ -111,6 +111,8 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
             onVariants { v ->
                 val permissionCheck = target.tasks.register<PermissionCheckTask>("checkPermissions${v.name.capitalized()}") {
                     allowed.set(if (v.buildType == "play") PermissionCheckTask.ALLOWED + PermissionCheckTask.PLAY_ALLOWED else PermissionCheckTask.ALLOWED)
+                    // the test bed asks for none and has no policy
+                    if (target.path == ":app") required.set(allowed)
                 }
                 v.artifacts.use(permissionCheck)
                     .wiredWithFiles(PermissionCheckTask::mergedManifest, PermissionCheckTask::checkedManifest)
@@ -146,7 +148,7 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
         target.dependencies.add("coreLibraryDesugaring", target.libs.android.desugarJDKLibs)
     }
 
-    /** Fails the build if the merged manifest asks for a permission not in [allowed]: a dependency could merge one in unseen. */
+    /** Fails the build if the merged manifest asks for a permission not in [allowed], or lacks one of [required]: a dependency could add or drop one unseen. */
     abstract class PermissionCheckTask : DefaultTask() {
         @get:InputFile
         @get:PathSensitive(PathSensitivity.NONE)
@@ -155,6 +157,10 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
         /** What the build may ask for: [ALLOWED]. */
         @get:Input
         abstract val allowed: SetProperty<String>
+
+        /** What it must ask for, PRIVACY.md saying it does. */
+        @get:Input
+        abstract val required: SetProperty<String>
 
         @get:OutputFile
         abstract val checkedManifest: RegularFileProperty
@@ -165,13 +171,18 @@ class AndroidAppConventionPlugin : AndroidBaseConventionPlugin() {
             val root = DocumentBuilderFactory.newInstance().apply { isNamespaceAware = true }
                 .newDocumentBuilder().parse(manifest).documentElement
             val permitted = allowed.get()
-            val found = PERMISSION_TAGS.flatMap { tag ->
+            val asked = PERMISSION_TAGS.flatMap { tag ->
                 val nodes = root.getElementsByTagName(tag)
                 (0 until nodes.length).map { (nodes.item(it) as Element).getAttributeNS(ANDROID_NS, "name") }
-            }.filter { it !in permitted }
+            }
+            val found = asked.filter { it !in permitted }
             check(found.isEmpty()) {
                 "The merged manifest asks for ${found.joinToString()}, which this build does not ask for (PRIVACY.md): " +
                     "build/outputs/logs/manifest-merger-*-report.txt names the dependency that adds it"
+            }
+            val missing = required.get() - asked.toSet()
+            check(missing.isEmpty()) {
+                "The merged manifest no longer asks for ${missing.joinToString()}: take it off this list and out of PRIVACY.md"
             }
             manifest.copyTo(checkedManifest.get().asFile, overwrite = true)
         }

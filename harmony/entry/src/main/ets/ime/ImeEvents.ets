@@ -21,6 +21,7 @@ export class ImeEvents {
 
   static inputStart(client: Field, keyboard?: inputMethodEngine.KeyboardController): void {
     ImeEvents.told('inputStart');
+    Typing.stopping = false;
     // before the keys are made again for the field; again after only where the data group was found by then (the
     // first field)
     const found = Typing.voiceRoot() !== undefined;
@@ -34,6 +35,7 @@ export class ImeEvents {
 
   static inputStop(): void {
     ImeEvents.told('inputStop');
+    Typing.fieldGone();
     VOICE.inputEnded();
     Typing.detach();
     HARDWARE.fieldStopped();

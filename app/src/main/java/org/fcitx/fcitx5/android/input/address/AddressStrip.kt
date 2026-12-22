@@ -54,9 +54,10 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
     private var field: AddressField? = null
     private var learns = false
 
-    fun start(info: EditorInfo, capFlags: CapabilityFlags) {
-        // a restart's too: nothing of the one before offered in it
-        show(emptyList())
+    /** [again]: the field restarted in place, where what is offered as before is no news to the bar. */
+    fun start(info: EditorInfo, capFlags: CapabilityFlags, again: Boolean) {
+        // nothing of the one before offered in it
+        if (!again) show(emptyList())
         val traits = info.toEditorTraits()
         field = when {
             traits.isEmail -> AddressField.EMAIL
@@ -90,7 +91,7 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
     fun refresh(start: Int, end: Int) = refresh(start, end, null)
 
     private fun refresh(start: Int, end: Int, read: Around?) {
-        val f = field ?: return
+        val f = field ?: return show(emptyList())
         // the code in the field is not an address: nothing read, offered nor seen while it is there
         if (service.codeInFieldNow) return show(emptyList())
         val around = read ?: Around.read(service.currentInputConnection, start == end && start >= 0)
@@ -119,11 +120,31 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
         }
     }
 
+    /** Others offered than before, or none. */
+    var onOffered: ((Boolean) -> Unit)? = null
+
+    private var shown = emptyList<AddressSuggestion>()
+
     private fun show(suggestions: List<AddressSuggestion>) {
+        if (suggestions != shown) {
+            shown = suggestions
+            onOffered?.invoke(suggestions.isNotEmpty())
+        }
         row.removeAllViews()
         for (s in suggestions) row.addView(chip(s), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
-        view.visibility = if (suggestions.isEmpty()) View.GONE else View.VISIBLE
+        showRow()
         view.scrollTo(0, 0)
+    }
+
+    /** False on a bar whose buttons leave too little of it. */
+    var hasRoom = true
+        set(value) {
+            field = value
+            showRow()
+        }
+
+    private fun showRow() {
+        view.visibility = if (hasRoom && row.childCount > 0) View.VISIBLE else View.GONE
     }
 
     private fun chip(s: AddressSuggestion) = TextView(ctx).apply {

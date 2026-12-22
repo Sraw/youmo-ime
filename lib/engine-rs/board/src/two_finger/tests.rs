@@ -103,13 +103,13 @@ fn stored_each_way_a_command_or_none() {
     assert_eq!(Gestures::parse(DEFAULT), g);
     assert_eq!(
         Way::ALL.map(|w| g.command(w)),
-        [None, Some(KeyCommand::Toolbar), Some(KeyCommand::FilterKind), Some(KeyCommand::FilterKind)]
+        [None, Some(KeyCommand::Panel), Some(KeyCommand::FilterKind), Some(KeyCommand::FilterKind)]
     );
     let set = Gestures::parse("on;up=hide_keyboard;left=copy");
     assert_eq!(set.command(Way::Up), Some(KeyCommand::HideKeyboard));
     assert_eq!(set.command(Way::Left), Some(KeyCommand::Copy));
-    assert_eq!(set.command(Way::Down), Some(KeyCommand::Toolbar), "a way not stored is the default's");
-    assert_eq!(set.serialize(), "on;up=hide_keyboard;down=toolbar;left=copy;right=filter_kind");
+    assert_eq!(set.command(Way::Down), Some(KeyCommand::Panel), "a way not stored is the default's");
+    assert_eq!(set.serialize(), "on;up=hide_keyboard;down=panel;left=copy;right=filter_kind");
 
     let off = Gestures::parse("off;up=toolbar");
     assert!(!off.on);
@@ -125,6 +125,31 @@ fn a_later_versions_command_does_nothing_and_is_kept() {
     assert_eq!(g.serialize(), "on;up=summon_cat;down=hide_keyboard;left=filter_kind;right=filter_kind");
     // and kept through a change elsewhere
     assert_eq!(with(&g.serialize(), "down", "none"), "on;up=summon_cat;down=none;left=filter_kind;right=filter_kind");
-    assert_eq!(with(DEFAULT, "", "off"), "off;up=none;down=toolbar;left=filter_kind;right=filter_kind");
+    assert_eq!(with(DEFAULT, "", "off"), "off;up=none;down=panel;left=filter_kind;right=filter_kind");
     assert_eq!(Gestures::parse("").serialize(), DEFAULT, "nothing stored: the default");
+}
+
+#[test]
+fn the_test_packages_default_is_the_new_one_and_a_choice_since_is_kept() {
+    let old = "on;up=none;down=toolbar;left=filter_kind;right=filter_kind";
+    assert_eq!(Gestures::parse(old), Gestures::default());
+    assert_eq!(with(old, "up", "hide_keyboard"), "on;up=hide_keyboard;down=panel;left=filter_kind;right=filter_kind");
+
+    // the toolbar chosen: the old default's very ways, and still the toolbar when read back, then changed again
+    let chosen = with(DEFAULT, "down", "toolbar");
+    assert_eq!(chosen, format!("{old};chosen"));
+    assert_eq!(Gestures::parse(&chosen).command(Way::Down), Some(KeyCommand::Toolbar));
+    assert_eq!(with(&chosen, "", "on"), chosen);
+    assert_eq!(with(&chosen, "", "off"), "off;up=none;down=toolbar;left=filter_kind;right=filter_kind");
+    assert_eq!(with(&with(&chosen, "", "off"), "", "on"), chosen, "off and on again");
+    assert_eq!(with(&chosen, "down", "panel"), DEFAULT);
+
+    // any other choice in a test package keeps its toolbar
+    for stored in [
+        "on;up=hide_keyboard;down=toolbar;left=filter_kind;right=filter_kind",
+        "off;up=none;down=toolbar;left=filter_kind;right=filter_kind",
+    ] {
+        assert_eq!(Gestures::parse(stored).shown(Way::Down), "toolbar", "{stored}");
+        assert_eq!(Gestures::parse(stored).serialize(), stored);
+    }
 }

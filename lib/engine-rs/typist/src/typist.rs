@@ -33,9 +33,10 @@ use youmo_engine::stroke::FilterAct;
 use youmo_engine::stroke::{StrokeKeys, Strokes, lookup::BLOCK_TABLE};
 use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
-    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsGlideKey, RsGlidePath,
-    RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys, RsPlatformFacts,
-    RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
+    AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
+    RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
+    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
+    Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -85,6 +86,8 @@ pub struct PackListener {
     pub(crate) unsaved: AtomicUsize,
     // learning set aside unread since the last take ([ErrorKind::KeptAside])
     pub(crate) kept_aside: AtomicUsize,
+    // something learned or a list refused by the disk since the last take
+    unkept: AtomicBool,
     // whose address book rides in the backups ([address_backups]); none on memory alone
     user_dir: Option<PathBuf>,
 }
@@ -113,6 +116,7 @@ impl EngineListener for PackListener {
     fn on_error(&self, kind: ErrorKind, message: String) {
         if kind == ErrorKind::Unsaved {
             self.unsaved.fetch_add(1, Ordering::Relaxed);
+            self.unkept.store(true, Ordering::Relaxed);
         }
         if kind == ErrorKind::KeptAside {
             self.kept_aside.fetch_add(1, Ordering::Relaxed);
@@ -121,6 +125,7 @@ impl EngineListener for PackListener {
     }
 
     fn unkept(&self) {
+        self.unkept.store(true, Ordering::Relaxed);
         self.keep(Level::Warn, "learning not kept", "");
     }
 
@@ -291,6 +296,30 @@ pub struct Toggle {
     pub on: bool,
 }
 
+/// Some of the candidates, a column each; `readings` and `hints` empty where none has one.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct WordPage {
+    pub words: Vec<String>,
+    pub readings: Vec<Vec<String>>,
+    pub hints: Vec<String>,
+}
+
+impl WordPage {
+    pub(crate) fn of(candidates: &[RsCandidateEntry]) -> Self {
+        let read = candidates.iter().any(|c| !c.readings.is_empty());
+        let noted = candidates.iter().any(|c| !c.comment.0.is_empty());
+        WordPage {
+            words: candidates.iter().map(|c| c.text.lossy()).collect(),
+            readings: candidates
+                .iter()
+                .filter(|_| read)
+                .map(|c| c.readings.iter().map(|r| r.lossy()).collect())
+                .collect(),
+            hints: candidates.iter().filter(|_| noted).map(|c| c.comment.lossy()).collect(),
+        }
+    }
+}
+
 /// What one key or pick does: first delete [delete_before] code points before the cursor (Android deletes them with
 /// deleteSurroundingTextInCodePoints; a host counting otherwise converts), then insert [commit]; then
 /// show [preedit] in the field (or the bar) and [candidates] in the bar. [handed_back]: the engine left the key, so
@@ -303,6 +332,10 @@ pub struct Reply {
     pub preedit: String,
     /// Where the cursor is in [preedit], in UTF-16 units.
     pub preedit_cursor: i32,
+    /// The syllables of [preedit] a tap lists, each its first and last place one after another, and which is listed, -1
+    /// for none.
+    pub code_syllables: Vec<i32>,
+    pub syllable_listed: i32,
     pub candidates: Vec<String>,
     pub predicting: bool,
     pub has_previous_page: bool,
@@ -343,6 +376,8 @@ pub struct Reply {
     /// The candidate bar's 形: shown, and lit (an aux code being typed).
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// [preedit] is written over the keys, not typed.
+    pub inking: bool,
 }
 
 /// The nine keys' [digit] as the engine reads it while typing pinyin by them (a plain digit picks a candidate).
@@ -584,6 +619,7 @@ impl Typist {
             logs: Mutex::new(VecDeque::new()),
             unsaved: AtomicUsize::new(0),
             kept_aside: AtomicUsize::new(0),
+            unkept: AtomicBool::new(false),
             user_dir: user_dir.map(Path::to_path_buf),
         });
         if let Some(d) = &waiting {
@@ -729,6 +765,11 @@ impl Typist {
         self.told([self.host.set_own_keys(self.time(), own)]).map(|_| ())
     }
 
+    /// 句首自动大写: whether a word offered at a sentence's start has a capital. Not mid-word.
+    pub fn set_sentence_caps(&self, on: bool) -> Result<(), String> {
+        self.told([self.host.set_sentence_caps(self.time(), on)]).map(|_| ())
+    }
+
     fn has(&self, file: &str) -> bool {
         self.listener.source.find(file).is_ok()
     }
@@ -795,7 +836,7 @@ impl Typist {
         self.did([self.host.commit_code(t), self.host.reset(t, false)])
     }
 
-    pub(crate) fn shown_now(&self) -> Reply {
+    pub fn shown_now(&self) -> Reply {
         self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
     }
 
@@ -1003,7 +1044,7 @@ impl Typist {
 
     /// [count] candidates of the whole list from the [from]th, fewer at its end: the expanded candidates' grid.
     pub fn candidates(&self, from: i32, count: i32) -> Result<Vec<String>, String> {
-        Ok(self.candidates_read(from, count)?.0)
+        Ok(self.candidates_read(from, count)?.words)
     }
 
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
@@ -1011,23 +1052,22 @@ impl Typist {
         self.host.quick_list_folders().map_err(|e| describe(&e))
     }
 
+    /// 快速输入's entry at [index] of the whole list; none for ＋添加 or where it is not open.
+    pub fn quick_phrase_at(&self, index: i32) -> Result<Option<RsQuickPhraseFound>, String> {
+        self.host.quick_phrase_at(index).map_err(|e| describe(&e))
+    }
+
     /// The candidates of the whole list of [folder]'s entries, ＋添加 last.
     pub fn quick_list_rows(&self, folder: &str) -> Result<Vec<i32>, String> {
         self.host.quick_list_rows(folder.to_string()).map_err(|e| describe(&e))
     }
 
-    /// [candidates] with their readings, as [Reply::readings].
-    pub fn candidates_read(&self, from: i32, count: i32) -> Result<(Vec<String>, Vec<Vec<String>>), String> {
+    /// [candidates] with their readings and notes, as [Reply::readings] and [Reply::hints].
+    pub fn candidates_read(&self, from: i32, count: i32) -> Result<WordPage, String> {
         let list = self.host.candidates(self.time(), from, count);
         // a failure here is not the next key's
         self.failures.store(self.failed(), Ordering::Relaxed);
-        let list = list.map_err(|e| describe(&e))?;
-        let readings = if list.iter().all(|c| c.readings.is_empty()) {
-            Vec::new()
-        } else {
-            list.iter().map(|c| c.readings.iter().map(|r| r.lossy()).collect()).collect()
-        };
-        Ok((list.into_iter().map(|c| c.text.lossy()).collect(), readings))
+        Ok(WordPage::of(&list.map_err(|e| describe(&e))?))
     }
 
     /// The [index]th candidate of the whole list, as [candidates] counts, where it still is [text].
@@ -1052,11 +1092,12 @@ impl Typist {
     /// page is shown, then what it leaves (HostCore::commit_first); English's word goes in as typed (PendingInputPolicy).
     /// While something is typed alone: else it picks a prediction.
     pub fn commit_first(&mut self, learning: bool) -> Result<Reply, String> {
-        if self.english() {
-            self.capabilities(learning)?;
+        self.capabilities(learning)?;
+        // quick input's or Unicode input's code is not English's word
+        let shown = self.shown_now();
+        if self.english() && !shown.quick_phrase && shown.aux.is_empty() {
             return self.commit_typed();
         }
-        self.capabilities(learning)?;
         let (t, host) = (self.time(), self.host.clone());
         let bulk = host.set_candidate_paging_mode(t, BULK);
         let picked = self.did([bulk, host.commit_first(t), host.set_candidate_paging_mode(t, self.paging)])?;
@@ -1087,6 +1128,13 @@ impl Typist {
     pub fn move_cursor(&mut self, at: i32) -> Result<Reply, String> {
         let moved = self.host.move_cursor(self.time(), at);
         self.told([moved])
+    }
+
+    /// A tap within the code row's text: the cursor there too, and the syllable it falls in listed. Past its end
+    /// [move_cursor](Self::move_cursor) to the end lists the whole again.
+    pub fn tap_code(&mut self, at: i32) -> Result<Reply, String> {
+        let tapped = self.host.tap_code(self.time(), at);
+        self.told([tapped])
     }
 
     /// 联想's × : its words put away, the context kept.
@@ -1141,6 +1189,12 @@ impl Typist {
     /// told, once.
     pub fn take_kept_aside(&self) -> bool {
         self.listener.kept_aside.swap(0, Ordering::Relaxed) > 0
+    }
+
+    /// Whether something learned or a list of the user's was refused by the disk since the last ask (Android's
+    /// `learningUnkept`): the user is to be told, once.
+    pub fn take_unkept(&self) -> bool {
+        self.listener.unkept.swap(false, Ordering::Relaxed)
     }
 
     /// Unicode input open: characters by code or name; nothing happens without its data ([host::CHAR_SELECT]).

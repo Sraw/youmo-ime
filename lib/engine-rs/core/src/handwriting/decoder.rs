@@ -433,7 +433,7 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
         let ids: Vec<i32> = p.texts.iter().map(|t| self.index.find(t)).collect();
         // a user-blocked character is left out as a word is, except where every reading is blocked: then the ink's best
         let shown: Vec<usize> = (0..p.texts.len()).filter(|&i| !(self.held)(&p.texts[i])).collect();
-        let mut open: Vec<usize> = shown.iter().copied().filter(|&i| !self.blocked(ids[i])).collect();
+        let mut open: Vec<usize> = shown.iter().copied().filter(|&i| !self.blocked(&p.texts[i], ids[i])).collect();
         if open.is_empty() {
             open = shown.iter().copied().take(1).collect();
         }
@@ -455,7 +455,10 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
                 let texts = &positions[start + k].texts;
                 let held_at: Vec<bool> = texts.iter().map(|t| (self.held)(t)).collect();
                 let blocked_at: Vec<bool> = (0..texts.len())
-                    .map(|i| held_at[i] || self.blocked(if k == 0 { ids[i] } else { self.index.find(&texts[i]) }))
+                    .map(|i| {
+                        let id = if k == 0 { ids[i] } else { self.index.find(&texts[i]) };
+                        held_at[i] || self.blocked(&texts[i], id)
+                    })
                     .collect();
                 if blocked_at.iter().all(|&b| b) {
                     let best = held_at.iter().position(|&h| !h).map_or(-1, |b| b as i64);
@@ -482,8 +485,9 @@ impl<'d, 'a> HandwritingDecoder<'d, 'a> {
         Rc::new(search.arcs)
     }
 
-    fn blocked(&self, word: i32) -> bool {
-        word != NO_WORD && self.user.is_some_and(|u| u.blocked_anyhow(word))
+    // the index has the model's words alone: a rarer character of the dictionary is blocked by its text
+    fn blocked(&self, text: &[u16], word: i32) -> bool {
+        self.user.is_some_and(|u| if word == NO_WORD { u.blocks_text(text) } else { u.blocked_anyhow(word) })
     }
 
     // as the user typed it while they still have it, else the dictionary's likeliest (行 xing, as Predictor.reading)

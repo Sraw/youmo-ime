@@ -9,6 +9,7 @@ use crate::rules::split_keyboard::Dock;
 use crate::scene::{KeyState, States};
 use crate::theme::Theme;
 use crate::theme::cascade::Cascades;
+use crate::theme::reader::distinct;
 use crate::theme::selector::Set;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
@@ -17,6 +18,8 @@ pub const REQUIRED_ROLES: [&str; 4] = ["shift", "backspace", "space", "enter"];
 pub const RULE: i32 = 5;
 const FORMS: [&str; 7] = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
 const MAX_SCENE_SETS: usize = 512;
+// scene sets a board is asked in × state sets × the selectors each is asked of: refused past it too
+const MAX_WORK: usize = 1_000_000;
 const DECIDING: usize = 3;
 const KEYBOARD: &str = "keyboard=";
 
@@ -112,16 +115,6 @@ fn env(scenes: &Set, board: &str, base: Option<&str>) -> Env {
     e
 }
 
-fn dedupe<T: PartialEq>(v: Vec<T>) -> Vec<T> {
-    let mut out = Vec::new();
-    for x in v {
-        if !out.contains(&x) {
-            out.push(x);
-        }
-    }
-    out
-}
-
 /// Kotlin `BlankKeys.find`: up to [limit] blank keys over [boards], trying every scene and state set the theme's
 /// fill, hidden and sticker styles could combine into.
 pub fn find(theme: &Rc<Theme>, boards: &[Board], limit: usize) -> Vec<Blank> {
@@ -132,35 +125,43 @@ pub fn find(theme: &Rc<Theme>, boards: &[Board], limit: usize) -> Vec<Blank> {
         .flat_map(|s| s.selectors.iter())
         .filter(|s| s.widget == "key")
         .collect();
-    let scene_sets = dedupe(deciding.iter().map(|s| s.scenes.clone()).collect());
+    let scene_sets = distinct(deciding.iter().map(|s| s.scenes.clone()));
     let Some(scene_sets) = unions(&scene_sets, &possible) else { return vec![Blank::too_many()] };
-    let state_sets: Vec<States> = dedupe(
+    let state_sets: Vec<States> = distinct(
         deciding
             .iter()
-            .map(|s| s.states.iter().filter_map(|x| KeyState::of(x)).filter(|x| *x != KeyState::Pressed).collect())
-            .collect(),
+            .map(|s| s.states.iter().filter_map(|x| KeyState::of(x)).filter(|x| *x != KeyState::Pressed).collect()),
     );
     let Some(state_sets) = unions(&state_sets, &|_| true) else { return vec![Blank::too_many()] };
-    let cascades = Cascades::new(theme.clone());
-    let mut out = Vec::new();
-    let mut asked: HashSet<(String, Set)> = HashSet::new();
-    let mut expanded: HashMap<String, HashMap<String, Vec<crate::engine::expand::ExpandedKey>>> = HashMap::new();
+    // each board with the scenes it is asked in: a board's own @keyboard= is always on, so a set of none and the set of
+    // its own are asked once
+    let mut seen: HashSet<(&str, Set)> = HashSet::new();
+    let mut asked = Vec::new();
     for scenes in &scene_sets {
         let named = scenes.iter().find_map(|s| s.strip_prefix(KEYBOARD));
         let rest: Set = scenes.iter().filter(|s| !s.starts_with(KEYBOARD)).cloned().collect();
         for b in boards {
             let other = named.is_some_and(|n| n != b.layout.id && Some(n) != b.base.as_deref());
-            if other || !asked.insert((b.id.clone(), rest.clone())) {
-                continue;
+            if !other && seen.insert((&b.id, rest.clone())) {
+                asked.push((b, scenes, rest.clone()));
             }
-            let e = env(&rest, &b.layout.id, b.base.as_deref());
-            let builder = SceneBuilder::new(theme.clone(), &e, &FixedMeasurer, &Material, Some(&cascades));
-            let cache = expanded.entry(b.id.clone()).or_default();
-            for (key, states) in builder.blanks(&b.layout, &b.fragments, &REQUIRED_ROLES, &state_sets, cache) {
-                out.push(Blank { board: b.id.clone(), key, scenes: scenes.clone(), states });
-                if out.len() >= limit {
-                    return out;
-                }
+        }
+    }
+    let selectors = theme.styles.iter().flat_map(|s| &s.selectors).filter(|s| s.widget == "key").count();
+    if asked.len() * state_sets.len() * selectors > MAX_WORK * boards.len() {
+        return vec![Blank::too_many()];
+    }
+    let cascades = Cascades::new(theme.clone());
+    let mut out = Vec::new();
+    let mut expanded: HashMap<String, HashMap<String, Vec<crate::engine::expand::ExpandedKey>>> = HashMap::new();
+    for (b, scenes, rest) in asked {
+        let e = env(&rest, &b.layout.id, b.base.as_deref());
+        let builder = SceneBuilder::new(theme.clone(), &e, &FixedMeasurer, &Material, Some(&cascades));
+        let cache = expanded.entry(b.id.clone()).or_default();
+        for (key, states) in builder.blanks(&b.layout, &b.fragments, &REQUIRED_ROLES, &state_sets, cache) {
+            out.push(Blank { board: b.id.clone(), key, scenes: scenes.clone(), states });
+            if out.len() >= limit {
+                return out;
             }
         }
     }

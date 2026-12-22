@@ -140,7 +140,7 @@ class VoiceListenerTest {
             // in the tail: no sound's push (and its level) between the app taking it and the leave
             listener.push(RsVoiceEvent.Endpoint(segment, RsHeard(listOf(segment.text, "明天下午三点开灰"), listOf(0f, 0f), segment.text)))
             assertTrue("the run asks the engine", asking.await(WAIT_S, TimeUnit.SECONDS))
-            val ops = listener.leave()
+            val ops = listener.leave(FIELD).ops
             assertEquals("nothing typed again", emptyList<RsVoiceOp>(), ops.filterIsInstance<RsVoiceOp.Commit>())
         } finally {
             answer.countDown()
@@ -187,7 +187,7 @@ class VoiceListenerTest {
         heard(models, listener, RsVoiceEvent.Partial("明天下午"))
         shadowOf(Looper.getMainLooper()).idle()
         val before = shown.toList()
-        val ops = listener.leave()
+        val ops = listener.leave(FIELD).ops
         assertTrue("the talk ends: $ops", ops.any { it is RsVoiceOp.Stop })
         shadowOf(Looper.getMainLooper()).idle()
         assertEquals("done by the caller only", before, shown)
@@ -217,3 +217,6 @@ class VoiceListenerTest {
         )
     }
 }
+
+// the talk's own, still
+private val FIELD = RsVoiceEvent.FieldInfo(sameField = true, password = false, ownsComposing = true)

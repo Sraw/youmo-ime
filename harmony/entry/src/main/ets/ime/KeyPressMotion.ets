@@ -1,7 +1,7 @@
 // A theme's press motion, as Android's KeyboardCanvasView.pressMoves moves its pressed face: shown whole at once, only
 // its scale (about the key's centre) and sink grow in over the press's time; let go, the pressed face fades out over the
 // normal one and goes back over the key's `transition`. A press within that time of the last one, or one that cuts a
-// change short, moves at once. Off (KeyEffects.on) with 键盘动效 off, 关闭动画 or power saving: no scale nor sink.
+// change short, moves at once. Off (KeyEffects.on) with 键盘动效 off, 禁用动画 or power saving: no scale nor sink.
 import { displaySync } from '@kit.ArkGraphics2D';
 import { Box, KeyNode, KeyTime, PressMotion } from './scene/SceneBytes';
 

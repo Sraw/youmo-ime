@@ -37,6 +37,7 @@ internal interface HostSeam {
     fun clearTyped(keyboard: (im: String) -> Any?): Retyping?
     fun retype(typing: Retyping, keyboard: Any?): Boolean
     fun moveCursor(position: Int)
+    fun tapCode(position: Int)
     fun enabled(): List<String>
     fun setInputMethods(list: List<String>)
     fun toggle()
@@ -132,6 +133,9 @@ internal interface HostSeam {
         override fun moveCursor(position: Int) {
             entry { door.enterPinned { moveCursor(it, position) } }
         }
+        override fun tapCode(position: Int) {
+            entry { door.enterPinned { tapCode(it, position) } }
+        }
         override fun enabled(): List<String> =
             guard(emptyList()) { Profile.load(door.profile(), KotlinHost.available, defaultGroup).currentGroup().inputMethods }
         override fun setInputMethods(list: List<String>) {
@@ -224,6 +228,7 @@ internal interface HostSeam {
         override fun clearTyped(keyboard: (im: String) -> Any?): Retyping? = null
         override fun retype(typing: Retyping, keyboard: Any?) = false
         override fun moveCursor(position: Int) = Unit
+        override fun tapCode(position: Int) = Unit
         override fun enabled() = emptyList<String>()
         override fun setInputMethods(list: List<String>) = Unit
         override fun toggle() = Unit

@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
+import android.view.KeyEvent
 import android.widget.TextView
 import kotlinx.coroutines.runBlocking
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -63,7 +64,7 @@ class NineKeysTapUatTest {
         h = it
         it.api.availableIme = arrayOf(KeyboardHarness.PINYIN, KeyboardHarness.ENGLISH)
         it.api.enabledIme = it.api.availableIme
-    }.start(inputType)
+    }.start(if (inputType == InputType.TYPE_NULL) InputType.TYPE_CLASS_TEXT else inputType, terminal = inputType == InputType.TYPE_NULL)
 
     private fun KeyboardHarness.chinese() = apply { chinesePunctuation() }
 
@@ -214,26 +215,67 @@ class NineKeysTapUatTest {
         assertTrue(h.sentKeys().toString(), h.sentKeys().isEmpty())
     }
 
-    private class FieldFlags(val why: String, val type: Int, val presses: String, val text: String, val sent: String)
+    private class FieldFlags(val why: String, val type: Int, val presses: String, val text: String, val sent: String, val deletes: Int = 0)
 
     // a field's flags never ask for multi-tap: NO_SUGGESTIONS, a search box's, a completing field's all spell words
     @Test
-    @Uat("T9-44", "EN-36")
+    @Uat("T9-44", "EN-36", "TM-13")
     fun aFieldsFlagsDecideMultiTapOrSpelling() = assertRows(
         listOf(
             FieldFlags("aFieldAskingNoSuggestionsSpellsEnglishWords", InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_FLAG_NO_SUGGESTIONS, "4663", "", "4663"),
             // SearchView's AUTO_COMPLETE + NO_SUGGESTIONS, AutoCompleteTextView's AUTO_COMPLETE: ordinary fields
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: a SearchView's", 0x90001, "4663", "", "4663"),
             FieldFlags("aSearchOrCompletingFieldSpellsEnglishWords: an AutoCompleteTextView's", 0x30001, "4663", "", "4663"),
+            // the engine leaves a terminal's keys as they are: a nine-key code would type nothing
+            FieldFlags("aTerminalTakesLetters", InputType.TYPE_NULL, "46", "gm", ""),
+            FieldFlags("aTerminalsLetterPressedAgainIsTheNext", InputType.TYPE_NULL, "557777", "ks", "", deletes = 4),
         ),
         { it.why },
     ) { row ->
         h?.close()
         val k = harness(row.type)
         k.english()
+        k.keysPosted = true
         k.presses(row.presses, if (row.sent.isEmpty()) FASTER else FAST)
         assertEquals(row.text, k.text)
         assertEquals(row.sent.map { (UNICODE + Keyboard.nineKey(it, upper = false)).toString() }, k.sentKeys())
+        assertEquals(List(row.deletes) { KeyEvent.KEYCODE_DEL }, k.keysDown())
+    }
+
+    private fun KeyboardHarness.keysDown() = sentKeys.filter { it.action == KeyEvent.ACTION_DOWN }.map { it.keyCode }
+
+    @Test
+    @Uat("TM-13")
+    fun aTerminalsCursorMovedMeanwhileLosesNoLetter() {
+        val h = harness(InputType.TYPE_NULL)
+        h.english()
+        h.field.setText("ab")
+        h.field.setSelection(2)
+        // a terminal tells of no cursor
+        h.selectionLags = true
+        h.tap(h.nineKey("5"))
+        h.advance(FASTER)
+        h.service.sendCombinationKeyEvents(KeyEvent.KEYCODE_DPAD_LEFT)
+        h.advance(FASTER)
+        h.presses("5", FASTER)
+        assertEquals("abkj", h.text)
+    }
+
+    // each tap would wait as long again: the letters are added for a while instead
+    @Test
+    @Uat("TM-13")
+    fun aTerminalThatDoesNotAnswerIsAskedOnce() {
+        val h = harness(InputType.TYPE_NULL)
+        h.english()
+        h.answersAfterMs = 2_000
+        h.presses("55", FASTER)
+        h.presses("555", FASTER)
+        assertEquals("jkjkl", h.text)
+        assertEquals("a ⌫ it would take later is not sent", emptyList<Int>(), h.keysDown())
+        h.answersAfterMs = 0
+        h.advance(10_000)
+        h.presses("55", FASTER)
+        assertEquals("jkjklk", h.text)
     }
 
     @Test

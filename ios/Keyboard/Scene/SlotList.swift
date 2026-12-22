@@ -14,6 +14,8 @@ final class SlotList: UIScrollView {
         var span = 1
         /// What VoiceOver says where it is not the text.
         var said: String?
+        /// Drawn in the text's place.
+        var icon: UIImage?
     }
 
     var picked: (Int) -> Void = { _ in }
@@ -55,11 +57,12 @@ final class SlotList: UIScrollView {
         bounds.inset(by: reach).contains(point)
     }
 
-    // a touch in the gap is the item in sight beside it, not one scrolled out of sight there
+    // a touch in the gap is the item in sight beside it, not one scrolled out of sight there: a point in from either end,
+    // since a scroll view rests on a whole pixel, a little short of its item
     override func hitTest(_ point: CGPoint, with event: UIEvent?) -> UIView? {
         guard self.point(inside: point, with: event) else { return nil }
         let b = bounds
-        return super.hitTest(CGPoint(x: min(max(point.x, b.minX), b.maxX - 1), y: min(max(point.y, b.minY), b.maxY - 1)),
+        return super.hitTest(CGPoint(x: min(max(point.x, b.minX), b.maxX - 1), y: min(max(point.y, b.minY + 1), b.maxY - 1)),
                              with: event)
     }
 
@@ -157,6 +160,7 @@ final class SlotList: UIScrollView {
         let row = (rowStarts.firstIndex { $0 > i } ?? rowStarts.count) - 1
         b.frame = CGRect(x: CGFloat(laneOf[i]) * w, y: CGFloat(row) * rowHeight, width: w * CGFloat(item.span), height: rowHeight)
         b.setTitle(item.text, for: .normal)
+        b.setImage(item.icon, for: .normal)
         b.setTitleColor(item.color, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: item.size, weight: item.bold ? .bold : .regular)
         b.titleLabel?.lineBreakMode = .byClipping
