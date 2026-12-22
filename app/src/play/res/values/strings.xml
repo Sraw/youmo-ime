@@ -3,6 +3,7 @@
 <resources>
     <string name="data_outdated_summary">New words come with new versions: tap to update on Google Play</string>
     <string name="voice_card_missing_detail">It is optional: the Resource packs page links to the voice packs page</string>
+    <string name="guide_welcome_body">Works offline, never online.\nIts dictionaries and models are in the resource packs; Google Play downloads the text pack and it is set up by itself.\nNext: enable it, select it, the text pack, choose your Chinese input methods.</string>
     <string name="guide_pack_body">%1$s\nGoogle Play downloads it right after the install and it is set up by itself; this page imports another. Pick the voice pack too if you have one.</string>
     <string name="play_pack_downloading">Downloading the text pack…</string>
     <string name="play_pack_downloading_percent">Downloading the text pack… %1$d%%</string>

@@ -7,7 +7,7 @@
 ### PR-01 [P0] 不联网
 - **前提**：设备上装了要测的版本。
 - **操作**：在系统 **设置 → 应用 → 幽默输入法 → 权限**（或"应用详情"）里看权限；在电脑上跑 `adb shell dumpsys package io.github.sraw.youmo | grep -A20 "requested permissions"`。
-- **预期**：没有"网络"或 `android.permission.INTERNET`；只有振动和录音（录音只在第一次用语音输入时才问）。
+- **预期**：没有"网络"或 `android.permission.INTERNET`；只有振动和录音（录音只在第一次用语音输入时才问）。Google Play 装的版本另有五个：`FOREGROUND_SERVICE`、`FOREGROUND_SERVICE_DATA_SYNC`、`WAKE_LOCK`、`ACCESS_NETWORK_STATE`、`RECEIVE_BOOT_COMPLETED`，和隐私政策「Google Play 版」写的一样。
 - **JVM**：`BackupUatTest.noNetwork`（合并后的清单只要振动和录音、没有 INTERNET）；设备上不跑。
 
 ### PR-02 [P1] 存储、通讯录等权限一个都不要
