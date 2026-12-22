@@ -154,6 +154,22 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：自己做的布局是从乱序17 或注音键盘改来的，打开 **快速输入** 时还是那块键盘，打不了关键词的字母；现在和自带的一样，换成 26 键，退出后换回来。
 - 在点 123 打开的数字键盘上用 **切输入法**、**选输入法**、**切键盘**（键上的滑动，或工具栏的 🌐），换过去的字母键盘被数字盖着看不见；现在回到字母键盘。数字框自带的数字键盘、长按 **返回** 锁住的数字键盘照旧不动。安卓、鸿蒙、iPhone 都一样。
 
+### Windows（测试版）
+
+- **引擎跟上手机的 0.8.0**：上面说的统一学习、候选排序、新词、改对的读音和选过的词回去重选，电脑上也有。设置里码表的 **调频** 去掉了（一直按你的选择排），**拼音** 页多了 **辅助码方式**：首字、逐字、任意字。
+- **终端里打的不学**：导入文字包以前就开着的终端，导入以后也认得出是终端，在里面打的字、密码不会被学进词库；认不出是什么程序的，打的也不学。以前在这样的终端里打过的，在 **用户词库** 的 **自动学到的词** 里删掉，再点一次 **清空学到的**。
+- 候选窗上点箭头、滚滚轮，快速输入和符号的列表也能翻页了，不会再什么都不动，或把列表关掉。
+- 按 `Shift` 或点任务栏的「中」切换中英文，候选词旁边的说明卡片跟着收起，不再留在屏幕上。
+- 正在用的主题重新导入一次，候选窗马上换成新的样子。
+- 手机的备份里有 Windows 用不了的文件名（带 `?`、`:` 这些）时，只跳过这一个、写出它的名字，其余照常恢复；快速输入里有一个这样的文件，别的文件不会一起丢。更新的版本做的备份也能恢复，认不出的会说。
+- 恢复卡住时点「放弃」，真的退回恢复前，不会反倒做完；已经做完或退回了的，照实说没有可放弃的。
+- 磁盘满了或文件被占着、记不下正在用哪个文字包时，照样能打中文，不用重新导入。
+- **快捷键** 页点了「改」又换到别的页，不再等着按键。
+- 关掉了用户账户控制（UAC）的电脑：多行的短语保留换行，哪个程序都能叫起输入法。
+- 短语里有特殊的换行符（U+2028、U+2029）时，候选窗不再整个出不来。
+- 正式版装在测试版上面，开始菜单里不再留着打不开的「导出诊断信息」。
+- 恢复旧测试版的备份、撤销恢复以后，英文的「单词提示」不会再自己打开。
+
 ### Main changes
 
 - **Tables and strokes learn as pinyin does, into one list of your words**: a word typed a character at a time in Wubi, Erbi, Ziranma and the other tables is learned by itself; the 「要记住…吗？」 prompt is gone and there is nothing to tap. Once keeps the word and puts it second, three times puts it first (common words sooner). Words the dictionary lacks are kept only once seen in two different places, so half sentences do not become words. A new word typed in strokes with **分词** is learned as in pinyin, the second time it is put in (one of five characters or more, picked piece by piece, the first time). Wherever a word was learned, pinyin, tables and strokes all type it. Long-press **删除** removes it from every input method, and typing it by characters does not bring it back. Nothing is learned in password fields, incognito fields or terminals.
@@ -298,6 +314,22 @@ Each release lists its **main changes** (new features, large improvements), its 
 - All of the first character's aux codes stand over that character; a word of two whose first has two (「今天」's `ra rv`) had one over each, as if the second were the next character's.
 - Android: with a layout of your own made from 乱序17 or a zhuyin keyboard, **快速输入** stayed on it, short of the letters its keywords take; it now gives way to the 26 keys as the built-in ones do, and comes back after.
 - **切输入法**, **选输入法** and **切键盘** (a key's swipe, or 🌐 on the toolbar) used on a number keyboard opened with 123 left the letters they switched to hidden under the numbers; the letters now show. A number box's own number keyboard, and one locked by holding **返回**, stay. On Android, HarmonyOS and iPhone.
+
+### Windows (test version)
+
+- **The engine is the phones' 0.8.0**: the shared learning, the order of candidates, the new words, the corrected readings and going back to a word already picked, as told above, are on the computer too. The tables' **Order by use** is gone from the settings (they always go by your picks), and the **Pinyin** page has the **Auxiliary code mode**: the first character, one per character, or any.
+- **Nothing typed in a terminal is learned**: a terminal that was open before the text pack was imported is still known as one after it, so what is typed there, passwords too, does not go into the user dictionary; nor does what is typed in a program that cannot be told. What such a terminal left behind before is deleted under User dictionary, Words learned as you type; then use Clear what was learned once.
+- The candidate window's arrows and the wheel turn the pages of quick input and of the marks too; they no longer do nothing or close the list.
+- Switching between Chinese and English with `Shift` or the taskbar's button takes a candidate's card away with the list.
+- Importing the theme in use again changes the candidate window at once.
+- A phone's backup with a file name Windows cannot have (with `?` or `:`) is restored without that one file, which is named; one such file of quick input no longer takes the others with it. A newer version's backup is restored too, and what is not known is said.
+- Giving up a stuck restore really goes back to before it and no longer finishes it instead; where it is already finished or taken back, the page says there is nothing to give up.
+- Chinese is typed as before when a full disk or a held file keeps the text pack's record from being written; the pack need not be imported again.
+- The Shortcuts page no longer waits for a key after you leave it.
+- With User Account Control off, phrases of several lines keep their lines, and any program can start the input method.
+- A phrase with a special line separator (U+2028, U+2029) no longer keeps the candidate window from showing.
+- A release installed over a test version leaves no dead "Export diagnostics" in the Start menu.
+- After an old test version's backup is restored, or a restore undone, English's word suggestions no longer turn on by themselves.
 
 ---
 

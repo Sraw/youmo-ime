@@ -69,6 +69,8 @@ pub struct ToolbarLook {
 #[derive(Clone, Debug, PartialEq)]
 pub struct BarLook {
     pub base: Option<Base>,
+    /// What its words stand on, opaque: the base's colour, or the keyboard's where that shows through.
+    pub behind: Argb,
     pub plain: CandidateLook,
     pub first: CandidateLook,
     pub selected: CandidateLook,
@@ -156,7 +158,8 @@ fn luminance(c: Argb) -> f64 {
     0.2126 * lin(c.red()) + 0.7152 * lin(c.green()) + 0.0722 * lin(c.blue())
 }
 
-fn contrast(a: Argb, b: Argb) -> f64 {
+/// WCAG's: 1 for the same colour, 21 for black on white.
+pub fn contrast(a: Argb, b: Argb) -> f64 {
     let (la, lb) = (luminance(a), luminance(b));
     (crate::shape::kmax(la, lb) + FLARE) / (crate::shape::kmin(la, lb) + FLARE)
 }
@@ -316,6 +319,7 @@ impl BarLook {
         let keyboard_panel = c.of(&Target::widget("panel"));
         BarLook {
             base,
+            behind,
             first: if block && !first_filled {
                 blocked(&first, variable(theme, "accentKey"), behind, plain.color, &radius, &inset)
             } else {

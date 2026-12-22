@@ -1,7 +1,7 @@
 //! fcitx's `conf/androidengine.conf` options as `EngineOptions` declares them, by path (`Fuzzy/L_N`); a table's group by
 //! its name (`Wubi/Hint`). EngineOptionsSchemaTest holds them so. Which input method's page shows which stays the host's.
 
-use crate::schema::{EVERY, Kind, SettingDef, Store, Value};
+use crate::schema::{Kind, SettingDef, Store, TOUCH, Value};
 
 fn option(key: &'static str, kind: Kind, default: Value) -> SettingDef {
     SettingDef {
@@ -17,7 +17,7 @@ fn option(key: &'static str, kind: Kind, default: Value) -> SettingDef {
         via: "",
         renamed_from: &[],
         local: false,
-        platforms: EVERY,
+        platforms: TOUCH,
     }
 }
 

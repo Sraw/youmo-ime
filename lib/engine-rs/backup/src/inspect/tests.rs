@@ -775,6 +775,96 @@ fn no_step_goes_over_what_is_skipped() {
 }
 
 #[test]
+fn what_windows_cannot_name_is_skipped_alone() {
+    let mut ph = phone();
+    ph.caps.platform = Platform::Windows;
+    ph.caps.restores.retain(|k| !matches!(k, ItemKind::Android | ItemKind::Favorites));
+    let (odd, fine) = ("data/pinyin/dictionaries/地名?.txt.gz", "data/pinyin/dictionaries/人名.txt.gz");
+    let items = vec![
+        it("dictionary", odd),
+        it("dictionary", fine),
+        Item { id: Some("mine".into()), name: Some("我的".into()), ..it("theme", "themes/mine/") },
+        it("android", "android/"),
+        Item { v: 2, ..it("rarechars", "data/pinyin/CON") },
+        it("quickphrase", "data/quickphrase.d/"),
+    ];
+    let entries: [(&str, &[u8]); 7] = [
+        (odd, b"x"),
+        (fine, b"y"),
+        ("themes/mine/theme.xml", theme_xml()),
+        ("themes/mine/a:b.png", b"x"),
+        ("android/databases/a|b", b"x"),
+        ("data/pinyin/CON", b"x"),
+        ("data/quickphrase.d/mine.mb", b"a b"),
+    ];
+    let zip = written("android", &["quickphrase"], items, &entries);
+    let p = previewed(&zip, &ph);
+    let skipped = |k, reason, examples: &[&str]| skip(Some(k), reason, 1, examples);
+    let bad = SkipReason::BadItem;
+    assert_eq!(
+        p.skip,
+        [
+            skipped(ItemKind::Dictionary, bad, &["地名?.txt.gz"]),
+            skipped(ItemKind::Theme, bad, &["我的"]),
+            skipped(ItemKind::Android, SkipReason::NotOnThisPlatform, &[]),
+            skipped(ItemKind::RareChars, SkipReason::NewerItem, &[]),
+        ]
+    );
+    // what fits no item refuses it all, as on a phone
+    let astray = written("android", &[], vec![it("customphrase", "data/pinyin/C:x")], &[("data/pinyin/C:x", b"x")]);
+    assert_eq!(refused_untouched(&astray, &ph), Refusal::Corrupt { item: Some("data/pinyin/C:x".into()) });
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    prepare(&ph.roots, &token(), &LocalState::default(), Vec::new()).unwrap();
+    crate::journal::commit(&ph.roots, &token()).unwrap();
+    let there = data(&ph).into_keys().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>();
+    assert!(there.iter().any(|p| p.ends_with("人名.txt.gz")) && there.iter().any(|p| p.ends_with("mine.mb")));
+    assert!(!there.iter().any(|p| p.contains('?') || p.contains("a:b") || p.ends_with("CON")), "{there:?}");
+}
+
+#[test]
+fn a_quick_input_table_windows_cannot_name_is_left_out_by_itself() {
+    let on = |platform| {
+        let mut ph = phone();
+        ph.caps.platform = platform;
+        ph.caps.restores.retain(|k| !matches!(k, ItemKind::Android | ItemKind::Favorites));
+        ph
+    };
+    let ph = on(Platform::Windows);
+    let dir = "data/quickphrase.d/";
+    let of = |entries: &[(&str, &[u8])]| written("android", &["quickphrase"], vec![it("quickphrase", dir)], entries);
+    let there = |ph: &Phone| {
+        let files = data(ph).into_keys().map(|p| p.to_string_lossy().replace('\\', "/"));
+        files.filter_map(|p| Some(p.split_once("/quickphrase.d/")?.1.to_owned())).collect::<Vec<_>>()
+    };
+    let restored = |ph: &Phone, zip: &[u8]| {
+        let p = inspect(saved(zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+        prepare(&ph.roots, &token(), &LocalState::default(), Vec::new()).unwrap();
+        crate::journal::commit(&ph.roots, &token()).unwrap();
+        p
+    };
+    let named = |n, examples: &[&str]| [skip(Some(ItemKind::QuickPhrase), SkipReason::BadItem, n, examples)];
+    // none of them can be here: what is stays
+    let none = of(&[(dir, b""), ("data/quickphrase.d/a|b.mb", b"a b"), ("data/quickphrase.d/CON.mb", b"a b")]);
+    let p = restored(&ph, &none);
+    assert_eq!((p.skip, p.restore.len()), (named(2, &["CON.mb", "a|b.mb"]).to_vec(), 0));
+    assert_eq!(there(&ph), ["old.mb"]);
+    let some = of(&[
+        ("data/quickphrase.d/人名.mb", b"a b"),
+        ("data/quickphrase.d/地名?.mb", b"a b"),
+        ("data/quickphrase.d/emoji.mb", b"a b"),
+    ]);
+    let ph = on(Platform::Windows);
+    let p = restored(&ph, &some);
+    assert_eq!(p.skip, named(1, &["地名?.mb"]));
+    assert_eq!(p.restore, [Restore { kind: ItemKind::QuickPhrase, count: 2, how: ItemKind::QuickPhrase.how() }]);
+    assert_eq!(there(&ph), ["emoji.mb", "人名.mb"]);
+    // a phone takes them all
+    if !cfg!(windows) {
+        assert_eq!(previewed(&some, &on(Platform::Ohos)).skip, []);
+    }
+}
+
+#[test]
 fn androids_own_backup_without_a_layer_it_reads_is_restored_by_kind() {
     let layer = |v| Item { v, ..it("android", "android/") };
     for (v, rules) in [(1, Rules::AndroidSame), (2, Rules::Portable)] {
@@ -935,7 +1025,7 @@ fn a_symlink_in_a_data_root_is_not_followed() {
     fs::create_dir_all(&away).unwrap();
     let pinyin = ph.dir.path().join("ext/data/pinyin");
     fs::remove_dir_all(&pinyin).unwrap();
-    std::os::unix::fs::symlink(&away, &pinyin).unwrap();
+    youmo_os_file::testing::link_dir(&away, &pinyin).unwrap();
     let zip = written(
         "android",
         &[],
@@ -943,19 +1033,23 @@ fn a_symlink_in_a_data_root_is_not_followed() {
         &[("data/pinyin/customphrase", b"x")],
     );
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
-    std::os::unix::fs::symlink(&away, files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
+    youmo_os_file::testing::link_dir(&away, &files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
     // what a cleaning through it would take for a staging no one owns
     fs::create_dir_all(away.join("photos/2026")).unwrap();
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath, "the restores' own directory");
-    fs::remove_file(files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
+    youmo_os_file::testing::unlink(&files(ph.dir.path()).join(RESTORE_DIR)).unwrap();
     let theme = ph.dir.path().join("ext/theme/v4/mine");
     fs::remove_dir_all(&theme).unwrap();
-    std::os::unix::fs::symlink(&away, &theme).unwrap();
+    youmo_os_file::testing::link_dir(&away, &theme).unwrap();
     let zip = written("android", &[], vec![it("theme", "themes/mine/")], &[("themes/mine/theme.xml", theme_xml())]);
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
     let prefs = ph.dir.path().join("shared_prefs/p.xml");
     fs::remove_file(&prefs).unwrap();
-    std::os::unix::fs::symlink(away.join("p.xml"), &prefs).unwrap();
+    if let Err(e) = youmo_os_file::testing::link_file(&away.join("p.xml"), &prefs) {
+        assert!(youmo_os_file::testing::no_privilege(&e), "{e}");
+        eprintln!("skipped the file link: Windows makes a symlink only with the privilege (Developer Mode)");
+        return;
+    }
     let zip = written("android", &[], vec![it("android", "android/")], &[("android/shared_prefs/p.xml", b"x")]);
     assert_eq!(refused_untouched(&zip, &ph), Refusal::BadPath);
 }
@@ -1065,7 +1159,7 @@ fn the_phones_own_failures_are_not_the_backups() {
         (std::io::ErrorKind::NotFound, Refusal::Io),
     ] {
         crate::disk::hook::HOOK.set(Some(Box::new(move |op, p, _| {
-            let staging = op == crate::disk::hook::Op::Make && p.to_string_lossy().contains("data/quickphrase.d");
+            let staging = op == crate::disk::hook::Op::Make && p.ancestors().any(|a| a.ends_with("data/quickphrase.d"));
             if staging { Err(kind.into()) } else { Ok(()) }
         })));
         // the staging gone too
@@ -1101,6 +1195,7 @@ fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
     slot::open(&ph.roots, &token(), &launch(), &held).unwrap();
     drop(held);
     let mut s = Staging {
+        stand_in: None,
         caps: &ph.caps,
         roots: &ph.roots,
         token: &token(),
@@ -1114,6 +1209,7 @@ fn an_android_item_skipped_gives_back_and_unstages_each_volumes_share() {
         places: Names::default(),
         android: (0, 0),
         open: None,
+        odd: BTreeMap::new(),
         parts: BTreeMap::new(),
         versions: BTreeMap::new(),
         listed: BTreeMap::new(),
@@ -1140,7 +1236,7 @@ fn a_card_whose_undo_does_not_read_does_not_stop_a_restore() {
     let ph = phone();
     // a name under it does not stat: a link to itself
     let undo = ext(ph.dir.path()).join(crate::snapshot::UNDO_DIR);
-    std::os::unix::fs::symlink(&undo, &undo).unwrap();
+    youmo_os_file::testing::link_dir(&undo, &undo).unwrap();
     let zip = written("android", &[], vec![it("settings", "settings.json")], &[("settings.json", b"{}")]);
     inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
     discard(&ph.roots, &token());

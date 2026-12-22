@@ -395,3 +395,530 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **操作**：打 z s（zhen）按 `` ` ``，看候选上方；按 j、z；退回，按 k；再打 s h（sheng）按 `` ` ``，按 o、u。
 - **预期**：「镇」上方写 `JKZh`；按 j、z（JK、Zh 的第一个字母）后「镇」第一，编码行 `zhen ·JKZh`。按 k 只留码头是 k 的字（实体 k 不当 JK 键用）。sheng 按 o（码里的 o 本身）、u（Sh）后「胜」在前面，编码行末尾 `·QSh`。
 - **JVM**：`cargo test` 的 `on_luan17_a_hardware_key_its_keyboard_has_not_is_that_letter`（还有 `luan17s_keys_type_the_letters_of_the_initials_they_are_labelled_with`）；设备上不跑。
+
+## Windows
+
+用开发版在测试虚拟机里跑（specs/rust-engine.md 的 `win/`）：`win/tools/stage-dev.sh` 编出引擎、两种位数的文字服务和试用的小程序 `youmo-field`，`install-dev.ps1` 装上。键用 `youmo-winprobe` 的 `/vk` 发，和真键盘一样带按下、松开；看截图。
+
+### HK-W01 [P0] Windows：记事本和 Edge 里打拼音，编码带下划线，候选在下面，空格上屏
+- **前提**：记事本、Edge 网页的文本框。
+- **操作**：各按 n i h a o，看一眼，按空格；再按 s h i，按 3；按 = 再按 -；按 Esc。
+- **预期**：编码「ni hao」在框里、有一条下划线，候选窗贴在它下面；空格上屏「你好」，3 上屏 shi 的第 3 个；= - 翻页；Esc 什么也不留。上屏的字没有下划线。
+- **Rust**：youmo-tip 的 `service::tests::a_code_is_underlined_while_it_is_typed`（在 Windows 上 `cargo test`）。
+
+### HK-W02 [P0] Windows：密码框里打的是字母，没有候选，也不给引擎
+- **前提**：Edge 网页的密码框；`youmo-field edit` 的第二个框（系统自己的密码框）。
+- **操作**：按 n i 空格；按 Ctrl+空格，看图标，到普通框打 n i；换回「中」，打 n i h a o 空格，联想还显示着时点进密码框（点联想窗盖不到的地方），按 a。
+- **预期**：框里多三个点（就是「ni 」），没有候选窗，没有下划线；回到普通框时图标写的是什么就打什么；打 a 以后联想已经收起，框里多一个点。
+- **Rust**：youmo-tip 的 `service::tests::a_passwords_keys_are_the_programs_and_the_engine_hears_none`、
+  `service::tests::nothing_stays_on_show_over_a_field_whose_keys_are_its_own`（在 Windows 上 `cargo test`）。
+
+### HK-W03 [P0] Windows：Edge 的 InPrivate 窗口里能打字，但不学
+- **前提**：开发版（引擎带日志）；Edge 一个普通窗口、一个 InPrivate 窗口。
+- **操作**：在 InPrivate 的文本框、多行框和地址栏各打一次；回普通窗口再打。
+- **预期**：InPrivate 里照常出中文；日志里这些框都是 `private: true`，普通窗口的是 `false`，回到普通窗口后又是 `false`。
+- **Rust**：youmo-tip 的 `service::tests::the_engine_is_told_what_a_field_is_and_when_it_turns_into_another`（在 Windows 上 `cargo test`）。
+
+### HK-W04 [P0] Windows：Ctrl+空格和点托盘的「中」都切中英，两边一致
+- **前提**：记事本，中文状态。
+- **操作**：按 Ctrl+空格，打 n i 空格；再按 Ctrl+空格，打 n i 空格；点一下托盘的「中」，再点一下。再各点两下、打 n i 空格：光标在商店应用（微软商店的搜索框）里、在开始菜单的搜索框里、在以管理员身份运行的记事本里。
+- **预期**：第一次后托盘是「英」，打出「ni 」；第二次后是「中」，打出「你」；每点一下图标换一次。一次只换一下，不会换过去又换回来。三处点也一样，商店和开始菜单的搜索都不收起来。
+- **Rust**：youmo-tip 的 `service::tests::a_click_on_the_mode_and_the_systems_switch_turn_it_once_each`（在 Windows 上 `cargo test`）、youmo-desk 的 `tests::a_sandboxed_program_types_only_while_the_user_is_in_it`。
+
+### HK-W05 [P1] Windows：输入法列表里是自己的名字和图标
+- **前提**：装好并重新登录过。
+- **操作**：点托盘的输入法图标（或按 Win+空格）。
+- **预期**：列表里是「幽默输入法」和戴墨镜的猴子，托盘上也是这个图标，不是「简体」两个字。
+
+### HK-W06 [P1] Windows：打到一半点别处，留下的是字母，没有空格
+- **前提**：记事本；Edge 网页。
+- **操作**：按 n i h a o s h i j i e，不上屏，用鼠标点框里别处（Edge：点另一个框）。
+- **预期**：记事本里留下「nihaoshijie」，候选窗收起。Edge 里留下「ni hao shi jie」，带空格：Chromium 先把字写进网页才告诉输入法，改不了（微软拼音同样留下「ni'hao」）。
+- **Rust**：youmo-tip 的 `service::tests::what_the_program_puts_in_keeps_its_own_spaces`（在 Windows 上 `cargo test`）。
+
+### HK-W07 [P1] Windows：全屏游戏自己画候选，我们的候选窗不出现
+- **前提**：`youmo-field game`。
+- **操作**：按 n i h a o，按 =，按 2，按空格；再打 n i 按 Esc。
+- **预期**：屏幕左上角是游戏画的编码和五个候选，没有我们的窗口；= 后换成下一页；数字选中；Esc 后候选没了。
+- **Rust**：youmo-tip 的 `service::tests::a_program_that_shows_the_candidates_itself_gets_them_and_there_is_no_window`（在 Windows 上 `cargo test`）。
+
+### HK-W08 [P1] Windows：32 位程序里照常打中文
+- **前提**：`youmo-field-x86 edit` 和 `youmo-field-x86 game`。
+- **操作**：同 HK-W01、HK-W02、HK-W07。
+- **预期**：和 64 位程序一样。
+
+### HK-W09 [P1] Windows：键盘布局不是美式时按布局打
+- **前提**：测试机里把「简体中文」的键盘布局文件换成法语（`Keyboard Layouts\00000804` 的 Layout File = KBDFR.DLL，重启；做完换回 KBDUS.DLL）。
+- **操作**：打 n i，按 Shift+1；没在打字时按 1、2，按 ^ 再按 e，按 AltGr+0。
+- **预期**：Shift+1（法语键盘的「1」）选第 1 个候选；后面依次是「&é」「ê」「@」。
+- **Rust**：youmo-tip 的 `keys::tests::a_typing_key_is_what_its_layout_has_on_it`。
+
+### HK-W10 [P0] Windows：引擎被结束或卡住时一个键也不丢
+- **前提**：记事本，开发版。
+- **操作**：打 n i h 时结束 `youmo-engine.exe`，接着打 a o 空格；等 3 秒再打 nihao 空格。再来一次，这次让引擎挂起不动，接着连打两遍 nihao 空格，然后恢复。
+- **预期**：断开时打的都以字母留在框里，一个不少，也不卡顿；引擎自己回来后又能打中文。
+- **Rust**：youmo-tip 的 `service::tests::an_engine_gone_leaves_the_letters_and_the_next_one_starts_anew`（在 Windows 上 `cargo test`）。
+
+### HK-W11 [P1] Windows：终端、控制台、搜索框、VS Code
+- **前提**：Windows Terminal；`conhost.exe cmd.exe` 开的旧控制台；开始菜单的搜索框（沙盒程序）；VS Code。
+- **操作**：各打 nihao 空格。
+- **预期**：都出「你好」，候选窗挨着编码；搜索框在屏幕最下面，候选窗在它上面。Windows Terminal 打第一个字母时不会整个关掉；终端里逗号句号是半角「,.」，打过的词不学，英文不出候选。
+- **Rust**：youmo-tip 的 `service::tests::nothing_posted_on_the_programs_thread_is_a_number_it_may_have_for_itself`（在 Windows 上 `cargo test`）、youmo-desk 的 `tests::a_terminals_marks_are_half_width_and_another_programs_are_not`。
+
+### HK-W105 [P0] Windows：英文默认字母直接上屏，和微软拼音的英文一样
+- **前提**：B0-Windows，设置没动过；记事本和 Edge 网页里的输入框。再从旧的测试版（0.8.0-test.3）升级两次，那边没碰过「单词提示」：一次没恢复过备份，一次在 test.3 上恢复过手机的备份（手机上没动过「单词提示」），并在 test.3 上「备份全部」存一份。
+- **操作**：单按 Shift 切到英文，逐条打、每条换一个新行：`hello` 回车；`hello` 空格 `world`；`hello.world`；`teh` 空格；`user1` 空格 `;`；`hel` `Tab`；`hel` `↓` 回车；`hel` `Esc`；`hel` `Ctrl+A`；最后按 `Ctrl+Shift+'`，再切回英文。看设置 → 输入法 → 英文的 **›**。再从手机的备份恢复一次（手机上没动过「单词提示」），打 `hello`；把这里的备份恢复到手机，看手机的「单词提示」。升级来的那台：打 `hello`，恢复 test.3 存的那份备份再打 `hello`，点「撤销」再打；然后打开「单词提示」，注销再登录，切到英文打 `hel`。
+- **预期**：一直没有下划线和列表，字母、数字、标点原样进框（`user1` 不丢 1），回车是换行，空格是一个空格，`Tab`、`↓`、`Esc`、`Ctrl+A` 都归程序。英文页上「单词提示」是关的，「自动纠错」变灰。恢复手机的备份以后仍然没有列表；手机上仍是开的。升级来的那台三次都没有列表；自己打开「单词提示」以后，重新登录仍是开的，打 `hel` 出列表。英文里按 `Ctrl+Shift+'` 照样换输入法。升级前自己开关过「单词提示」的，照自己选的来（在 test.1 到 test.3 上恢复过备份的，手机的、电脑的都算，回到关一次；在 test.4 上恢复过 test.3 的 Windows 备份的仍是开，自己关一次；撤销在 test.3 上做的恢复，回到恢复以前的样子）。
+- **Rust**：youmo-desk 的 `tests::english_is_the_programs_key_by_key_until_its_words_are_turned_on`、`settings::tests::next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on`、`manage::tests::englishs_words_a_restore_turned_on_before_they_were_off_here_are_off_once`、`manage::tests::taking_back_englishs_words_leaves_all_else_and_the_users_off`、`manage::tests::englishs_words_not_taken_back_at_the_start_are_with_the_next_setting`、`manage::tests::a_restore_over_what_test_3_left_and_its_undo_leave_englishs_words_off`、`manage::tests::englishs_words_not_taken_back_at_the_start_go_into_no_backup_and_no_undo`、`manage::tests::a_restore_another_build_began_turns_englishs_words_on_only_where_this_one_would`、`manage::tests::a_backup_of_a_computer_says_its_englishs_words_are_the_users`；youmo-backup 的 `data::tests::next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup`、`data::tests::englishs_words_on_in_an_older_backup_of_a_computer_are_no_choice`。
+
+### HK-W12 [P2] Windows：只在管理员窗口里打字时引擎没了，一分钟内自己回来
+- **前提**：用管理员身份开的记事本，开发版。
+- **操作**：结束 `youmo-engine.exe`，别碰其他程序，等一分钟，打 nihao 空格。
+- **预期**：等之前打的是字母；一分钟内引擎回来，出「你好」。
+
+## Windows 的引擎
+
+照上一节的办法跑；每条从「B0-Windows」开始：用户是新的或者删掉了
+`%LOCALAPPDATA%\Youmo` 里文字包以外的东西，文字包导入好，记事本开着、光标在空文档里，当前输入法是幽默输入法，图标是「中」。
+「设置文件」是 `%LOCALAPPDATA%\Youmo\settings.json`，能写什么见同目录的 `settings-keys.txt`。
+
+### HK-W31 [P0] Windows：选过的字往前挪，结束引擎也不丢
+- **前提**：B0-Windows。
+- **操作**：按 n i，按 3；再按 n i 看候选，按 Esc；在任务管理器里结束 `youmo-engine.exe`；按 n i（引擎自己回来之前这几个字母直接进框，删掉再按）。
+- **预期**：「尼」从第 3 个挪到第 2 个；结束引擎之后再打 ni，它还在第 2 个。普通程序里两三秒内就又能打中文。
+
+### HK-W32 [P1] Windows：Shift+Delete 忘掉高亮的候选，不剪框里的字
+- **前提**：B0-Windows。
+- **操作**：按 n i 空格；选中框里的「你」（Shift+←）；按 n i，按 Shift+Delete；再按一次 Shift+Delete；按 Esc；按 Shift+Delete。
+- **预期**：头两次候选窗还在，编码还是 ni，窗里说「已忘掉「你」学到的」（学过时才说），框里的字没有被剪掉；Esc 以后再按，是记事本自己的剪切。
+
+### HK-W33 [P0] Windows：改设置文件，切回来就生效，写错的那行不算
+- **前提**：B0-Windows。
+- **操作**：设置文件写成 `{"input_methods": ["engine-pinyin", "keyboard-us"], "PageSize": 5}` 存盘，切回记事本按 n i，数候选，Esc；改成 `{"PageSize": 99, "Prediction": false}`，
+  切回来按 n i 空格；再改成少一个 `}` 的，切回来按 n i。
+- **预期**：第一次一页 5 个；第二次一页 7 个（99 不算，回到默认），上屏后没有联想；第三次照第二次的设置继续，能打字。
+
+### HK-W34 [P1] Windows：双拼、五笔 86 和 98
+- **前提**：B0-Windows。
+- **操作**：设置文件依次写 `{"input_methods": ["engine-shuangpin", "keyboard-us"], "ShuangpinProfile": "Ziranma"}` 打 n i h k 空格；
+  `{"input_methods": ["engine-wubi", "keyboard-us"]}` 打 g g l l；加上 `"WubiVersion": "98"` 打 g g l l 空格；按一下 Shift，打 a b，再按一下 Shift，打 g g。
+- **预期**：「你好」；86 打到第四个 l 直接上屏「一」；98 的 ggll 第一个是「一」；Shift 后 ab 是字母，再按 Shift 回到五笔（第一个候选「五」）。
+
+### HK-W35 [P1] Windows：` 进出辅码
+- **前提**：B0-Windows，设置文件里 `"AuxCode": "Ziranma"`。
+- **操作**：按 z h e n，按 `` ` ``，按 j v，空格。
+- **预期**：编码变成 `zhen ·jv`，「镇」第一，上屏「镇」。
+
+### HK-W36 [P1] Windows：简繁和中英文标点，引擎重开也记得
+- **前提**：B0-Windows。
+- **操作**：按 Ctrl+Shift+F，按 g u o j i a 空格；按 Ctrl+.，按逗号；在任务管理器里结束 `youmo-engine.exe`，等几秒，按 g u o j i a 空格、逗号；最后各按一次换回来。
+- **预期**：上屏「國家」，逗号是「,」；引擎重开以后还是「國家」和「,」。
+
+### HK-W37 [P1] Windows：Shift+空格 换全角、半角
+- **前提**：B0-Windows。
+- **操作**：没在打字时按 Shift+空格，按 1；再按 Shift+空格，按 1；按 n i，按 Shift+空格；没在打字时按住 Shift+空格两秒再放开。
+- **预期**：光标下面先说「全角」，打出「１」；再说「半角」，打出「1」；打下一个字时提示就没了；打着 ni 时按，和平常的空格一样上屏，不换全角；按住只换一次，框里没有多出空格。
+
+### HK-W38 [P1] Windows：Ctrl+Shift+\ 打开快速输入，Unicode 的两组键
+- **前提**：B0-Windows。
+- **操作**：按住 Ctrl+Shift+\ 两秒放开，按 s，看候选，Esc；按 Ctrl+Shift+U，按 4 f 6 0 空格；在别的程序里（Windows 11 的记事本会把 Alt 当成菜单键，焦点跑掉）按 Ctrl+Alt+Shift+U，按 d e g r e e，按空格。
+- **预期**：按住时「快速输入」一直开着，s 下是颜文字，Esc 什么也不上屏；框里是「你」；「Unicode：」里第一个是「°」，空格上屏它。
+
+### HK-W39 [P1] Windows：放进文字包，好的换上，坏的不换
+- **前提**：B0-Windows。
+- **操作**：把文字包截短一半，存成 `packs\text.youmopack`，切回记事本打几个字，等几秒再打；再放进完整的文字包，打几个字，停三秒，再打 n i h a o 空格；
+  结束引擎，把 `current` 写的那个包中间改坏几 KB，再放进完整的文字包，打 n i h a o 空格。
+- **预期**：放进坏的以后照常打字，`packs\current` 没变；放进好的以后 `packs\text.youmopack` 没了，`current` 写着新包的名字，打字照常，上屏「你好」；在用的包坏了时，引擎用放进来的那个，
+  一分钟内又能打字。
+
+### HK-W40 [P1] Windows：联想，显示着时 - 是符号
+- **前提**：B0-Windows。
+- **操作**：按 n i h a o 空格，看候选窗；按 -；再按 n i h a o 空格，按 1。
+- **预期**：上屏后光标下面的候选窗里是联想的词，前面没有序号；按 - 框里是「你好-」，联想收起；按 1 打出「1」。
+
+## Windows 的候选窗
+
+照「Windows 的引擎」一节，从 B0-Windows 开始。改缩放要注销或重启才算数的，重启后再打。
+
+### HK-W41 [P0] Windows：候选窗跟主题的颜色，跟系统换深浅
+- **前提**：B0-Windows，设置文件里没写主题。
+- **操作**：按 n i h a o，看候选窗，Esc；把 Windows 的应用颜色改成深色，按 a、Esc，再按 n i h a o；改回浅色；设置文件里写 `"follow_system_dark_mode": false, "normal_mode_theme": "dopamine#light"`，
+  等两秒，按 a、Esc，再按 n i h a o；再依次写 `neon-cyber`、`paper`。再在设置里导入一个自己的 `.theme`、点它，打字看候选窗；改掉它的颜色（名字不变），再导入一次，别的什么都不点，接着打字。
+- **预期**：圆角、有阴影，第一个候选有底色；底色和手机上同一个主题的候选栏一样（浅色、深色、紫、近黑、米色），每个字都看得清；不用重开程序。再导入一次以后，下一个键候选窗就是新的颜色。
+- **Rust**：youmo-engine-win 的 `server::tests::a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once`（在 Windows 上 `cargo test`）；youmo-desk 的 `tests::` 里候选窗颜色的几条；youmo-board 的 `candidate_window::tests`。
+
+### HK-W42 [P1] Windows：竖排、字号、注音，长候选换行
+- **前提**：B0-Windows。
+- **操作**：设置文件里依次写 `"candidates_window_orientation": "Vertical"`、`"candidates_window_font_size": 20`、`"CandidateReading": "Pinyin"`，每次按 n i h a o 看；都去掉，
+  按 n i h a o z h o n g g u o w o a i n i h a o z h o n g g u o w o a i n i。
+- **预期**：竖排一个一行，翻页的箭头在最下面；字大了窗也跟着大；读音在字的上面，和字对齐；长句的候选排成几行，没有被截掉的。
+- **Rust**：youmo-board 的 `candidate_window::tests`。
+
+### HK-W43 [P0] Windows：100%、150%、200% 缩放，老程序也清楚大小
+- **前提**：B0-Windows。
+- **操作**：显示缩放各设成 100%、150%、200%，每次在记事本和 `youmo-field.exe edit`（不认缩放的老程序）里按 n i h a o；记事本开着时把缩放从 100% 换成 125%，再打。
+- **预期**：候选窗的字和程序的字一样大，贴在编码下面，左边对齐；记事本里字是清楚的，老程序里由系统放大，大小和位置都对；换了缩放不用重开程序。
+
+### HK-W44 [P0] Windows：靠屏幕边时翻到上面、往左让，不挡正在打的那一行
+- **前提**：B0-Windows。
+- **操作**：记事本挪到屏幕右下角，按 n i h a o，再右键点第一个候选；按 Win+S，在搜索框里按 n i h a o。
+- **预期**：候选窗在编码上面，整个在屏幕里；打字时不上下跳；卡片也在上面；搜索框的候选在搜索结果前面。
+- **Rust**：youmo-board 的 `candidate_window::tests`。
+
+### HK-W45 [P0] Windows：右键点候选出它的卡片，Esc 或再右键收起
+- **前提**：B0-Windows。
+- **操作**：按 n i h a o，右键点「你好」；Esc；再右键点它，点「屏蔽」，看完说明点「取消」；再右键点它，点「为什么排在这」；再右键点一下；空格。再按 n i h a o，右键点「你好」，单按 Shift；再来一次，换成点任务栏的「中」。
+- **预期**：卡片在候选的位置，有「你好」、读音和能做的几件事；Esc 只收卡片，编码和候选还在；「屏蔽」的说明和「为什么」的说明在同一个位置，每一句都能读到底，长的换行，没有被省略号截掉的；
+  最后上屏「你好」。没有「复制」这一行。单按 Shift、点「中」时打的字上屏、换到英文，卡片跟着收起。
+- **Rust**：youmo-tip 的 `service::tests::the_mouse_picks_turns_pages_and_has_a_words_card`（在 Windows 上 `cargo test`）；youmo-desk 的卡片几条，如 `tests::a_card_goes_with_the_list_as_the_mode_is_switched`。
+
+### HK-W46 [P1] Windows：点箭头和滚轮翻页，点候选上屏
+- **前提**：B0-Windows。
+- **操作**：按 n i h a o，点右箭头，再点左箭头；鼠标停在窗上往下滚一格，往上滚一格；点第 2 个候选；再按 n i h a o，双击第 1 个候选；再按 n i h a o，在第 1 个候选上按下鼠标，拖到第 2 个上松开。按 `Ctrl+Shift+\` 打开快速输入，打 a，点右箭头、左箭头，滚轮下、上各一格。把每页候选设成 5，中文下按 `[`，点右箭头，再点那一页的第 1 个。
+- **预期**：翻到下一页、翻回来；第一页的左箭头是灰的，点了没反应；滚轮一格一页；点的那个上屏，焦点没离开记事本；双击只上屏「你好」，
+  后面的联想词一个也没跟着上屏；拖到别处松开什么也不选。快速输入里箭头和滚轮照样翻页；`[` 的那一列也翻得动，点的那个符号上屏，没有丢掉也没有多出「【」。
+- **Rust**：同 HK-W45；youmo-desk 的 `tests::a_page_is_turned_in_every_list_and_picked_from`；youmo-tip 的 `service::tests::the_second_click_of_two_is_not_for_what_came_up_under_it`（在 Windows 上 `cargo test`）。
+
+### HK-W47 [P0] Windows：右键点托盘的「中」，选输入法、全角、繁體、中文标点
+- **前提**：B0-Windows，设置文件的 `input_methods` 里有拼音和双拼。
+- **操作**：右键点「中」，选双拼，按 n i h k；再右键点，选拼音；右键点，选繁體，按 n i h a o m a，Esc；再选一次繁體；在开始菜单的搜索框里也打开一次；
+  记事本在前面时打开菜单，点旁边另一个程序的窗口；再打开，按 Esc；缩放 150% 时在 `youmo-field.exe edit` 里打开一次。
+- **预期**：菜单每次都在任务栏上面，在用的输入法前有圆点，开着的几项有勾；双拼里是「你怀」；繁體里候选是繁體；选完或按 Esc 后光标还在原来的框里；点了别的窗口，
+  那个窗口就留在前面。没有「设置」这一项。
+- **Rust**：youmo-desk 的菜单几条；youmo-tip 的 `menu::tests::`（在 Windows 上 `cargo test`）。
+
+### HK-W48 [P0] Windows：讲述人读候选和选中的那个
+- **前提**：B0-Windows，讲述人开着（Win+Ctrl+回车）。
+- **操作**：按 n i，等它读完；按两次向下键，等它读完，按讲述人键+Ctrl+X，把剪贴板贴出来看它刚说了什么。
+- **预期**：候选窗出来时读第一个候选，向下键后读新选中的那个；贴出来的是那个字或词。关掉讲述人照常打字。
+- **Rust**：youmo-tip 的 `service::tests::a_screen_reader_finds_the_candidates_and_the_chosen_one`（在 Windows 上 `cargo test`）。
+
+### HK-W49 [P1] Windows：屏幕键盘打开时，候选窗不在它下面
+- **前提**：B0-Windows；任务栏里打开「触摸键盘」的图标。
+- **操作**：记事本里按十来次回车，光标到屏幕中间偏下，点触摸键盘图标；点 n、i。
+- **预期**：候选窗在编码上面，没有被键盘挡住；点键能打出中文。
+- **Rust**：youmo-tip 的 `service::tests::the_keyboard_on_the_screen_is_asked_to_be_the_chinese_one`（在 Windows 上 `cargo test`）；youmo-board 的 `candidate_window::tests`。
+
+### HK-W50 [P1] Windows：程序不说光标在哪，候选窗也在框旁边
+- **前提**：B0-Windows。
+- **操作**：在命令提示符、`youmo-field.exe edit` 里按 n i h a o。
+- **预期**：候选窗在打字的地方旁边，不在屏幕左上角，也不是没有。
+- **Rust**：youmo-tip 的 `service::tests::a_field_that_does_not_say_where_its_text_is_has_the_window_beside_it`（在 Windows 上 `cargo test`）。
+
+### HK-W51 [P0] Windows：后台的程序读不到前台在打什么
+- **前提**：B0-Windows。
+- **操作**：跑 `youmo-attack.exe user spy 9`，这 9 秒里在记事本按 n i h a o，右键点候选，Esc，空格；再用 `youmo-attack.exe container spy 9`
+  来一遍；两种各再跑一次，这次在一个 WPF 窗口里两个框之间来回点，各按几个字母：一个是普通的，
+  一个写了 `InputScope="Password"`（系统自己的密码框和 Edge 的不告诉引擎，试不出来）。
+- **预期**：四次都说「0 told something」，greeted 不是 0；前台打的字都对，写了密码的框里是字母。
+- **Rust**：youmo-desk 的 `tests::a_program_behind_is_told_nothing_of_the_one_in_front`、
+  `tests::a_secret_field_in_front_is_not_told_of_behind`、`tests::a_program_gets_the_same_answers_whatever_another_typed_before`。
+
+## Windows 的设置窗口
+
+从 B0-Windows 开始，设置窗口从「中」的菜单 **设置…** 打开。设置窗口的字和安卓的一样由 `node --test win/settings/test/strings.test.mjs` 查；
+它问引擎的每一句由 youmo-desk 的 `manage::tests` 查，下面的条目看真窗口、真文件。
+
+### HK-W52 [P0] Windows：第一次打开，缺什么说什么，一个按钮一件
+- **前提**：`%LOCALAPPDATA%\Youmo` 删掉，输入法在系统的语言设置里移除；`youmo-engine.exe` 开着。
+- **操作**：开 `youmo-settings.exe`；点 **启用输入法**；点 **导入文字包**，先选一个文本文件，再选改了一个字节的文字包，再选好的；不重开记事本，在里面按 n i h a o 空格。
+- **预期**：首页两行都标着没做好；启用后说「已启用。按 Win+空格 切换到幽默输入法」，那一行变绿；两个坏文件都说为什么不行、什么都没改，文字包仍是「未导入」；好的说「文字包 v… 已导入，可以打字了」；记事本里出「你好」。没导入时在记事本里按键是字母，第一个字母旁边会说缺文字包、到哪里导入。
+- **Rust**：youmo-desk 的 `manage::tests::with_no_pack_the_settings_are_there_and_a_pack_read_is_opened_once_the_user_says_so`、
+  `blank::tests::why_is_said_once_to_the_program_in_front_as_a_word_begins_and_the_settings_open`。
+
+### HK-W53 [P0] Windows：改了设置，下一个键就是新的
+- **前提**：B0-Windows；记事本和设置窗口都开着。
+- **操作**：候选窗页改成竖排、20 号字、每页 4 个、浅色主题换「国风·天青」，到记事本按 n i h a o；输入法页开五笔，排到第一；Ctrl+Shift 换到五笔打 w q；关掉「表情候选」再打 ni hao。
+- **预期**：不重开任何程序，候选窗竖着、字大、4 个一页、红底；五笔出「你」；没有挥手的表情。设置窗口关掉再开，改的都在。
+- **Rust**：youmo-desk 的 `manage::tests::a_setting_is_set_at_once_and_what_is_not_known_here_stays`。
+
+### HK-W54 [P1] Windows：学到的词能看、能搜、能删、能清
+- **前提**：B0-Windows；用全拼逐字打出「幽默鸭」两遍。
+- **操作**：用户词库页打开 **自动学到的词**，搜 youmo；删掉「幽默鸭」；**手动添加的词** 里添加「龘龘」配拼音 xx yy，再留空拼音；打开 **清空学到的** 看清单，取消；**清掉最近** 选 10 分钟。
+- **预期**：搜得到，删前问一句，删后打 youmoya 不再排在前面；拼音不对说「拼音和词对不上」、框不关，留空自动填；清单写明清掉什么、留下什么；清掉后这十分钟选过的次序没了，手动加的词还在。
+- **Rust**：youmo-desk 的 `manage::tests::words_are_listed_found_removed_and_cleared`。
+
+### HK-W55 [P0] Windows：设置窗口里打的不学
+- **前提**：B0-Windows。
+- **操作**：首页的试打框里打「你好」五遍；看用户词库各列表的数。
+- **预期**：照常出候选、上屏；各列表的数不变，导出的词库里没有这几次。
+- **Rust**：youmo-tip 的 `service/tests.rs` 里框自己说不要学（`IS_PRIVATE`）的几条；设置窗口的网页是无痕的，它的框都这样说。
+
+### HK-W56 [P0] 安卓和 Windows 之间备份恢复，词、短语、设置都一样
+- **前提**：安卓上有学到的词、固定的词、自定义短语、改过的设置（手机上才有的也改一个，比如长按时间）；**备份全部** 存成 A。
+- **操作**：安卓上开着 九键、笔画 和全拼，九键排第一。Windows 上从 A 恢复（先看清单），开五笔、排到全拼前面，**备份全部** 存成 B；安卓清空数据后从 B 恢复，再 **备份全部** 存成 C；`youmo-backup dump` 三个文件比一比。Windows 上再点 **撤销**。
+- **预期**：恢复前列出会换掉、合并、清空、跳过什么；A、B、C 的词、次数、短语、设置一样，只有安卓自己的文件 B 里没有，Windows 上不用的设置在 C 里还在；安卓的输入法仍是九键第一、笔画在原位，五笔和全拼按 Windows 上排的先后；撤销后 Windows 上和恢复前一样。安卓只开九键和英文时，清单写着电脑上用全拼代替九键，恢复后是全拼和英文，不改动再备份回手机仍只有九键和英文。
+- **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`（输入法的几条紧跟着它）、youmo-backup 的 `tests/dump.rs`。
+
+### HK-W57 [P0] Windows：坏备份、带怪路径的备份都不动任何东西
+- **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。另要一份好的手机备份，里面有一个导入的词库叫 `地名?.txt`，快速输入有 `人名.mb`、`地名?.mb` 两个文件。
+- **操作**：一个个从备份恢复。
+- **预期**：都说为什么不能用、没有恢复；设置、词、短语不变，数据目录外没有新文件。最后那份照常恢复，只跳过 `地名?.txt` 和 `地名?.mb`，「有几项用不上」里写着它们，`人名.mb` 里的都在。
+- **Rust**：youmo-backup 的 `tests/hostile.rs`、`inspect::tests::what_windows_cannot_name_is_skipped_alone`、`inspect::tests::a_quick_input_table_windows_cannot_name_is_left_out_by_itself`、youmo-desk 的 `manage::tests::a_backup_that_is_not_whole_or_not_one_changes_nothing`。
+
+### HK-W58 [P0] Windows：恢复到一半结束引擎，不丢东西
+- **前提**：B0-Windows，有学到的词、短语。
+- **操作**：点 **恢复** 的同时在任务管理器里结束 `youmo-engine.exe`，试几次不同的时候；再打开设置窗口。另把 `%LOCALAPPDATA%\Youmo` 里建一个叫 `settings.json.new` 的文件夹，再恢复一次；结束引擎、等它回来，来三次，直到备份页有「放弃」；删掉那个文件夹，点「放弃」。再来一次，到有「放弃」时先点出确认框，删掉文件夹、结束引擎、等它回来，再点确认。
+- **预期**：要么全是恢复后的，要么全是恢复前的，没有一半一半；没做完的，备份页写着、能接着做或者放弃；词和短语一条不少。点「放弃」以后真的是恢复前的样子，不会反倒恢复成了。最后那次引擎回来时已经恢复完了：说「没有可放弃的了」，页上不再有「放弃」，内容是恢复后的。
+- **Rust**：youmo-desk 的 `manage::tests::a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be`、`manage::tests::giving_up_a_restore_that_went_through_meanwhile_says_so_and_changes_nothing`、`manage::tests::killed_at_any_moment_of_a_restore_it_is_all_there_or_all_as_before`。
+
+### HK-W59 [P0] Windows：别的程序连不上管理口
+- **前提**：B0-Windows；管道名从 `HKCU\Software\Youmo\Manage` 读到。
+- **操作**：`youmo-attack.exe user manage`、`low manage <管道名>`、`container manage <管道名>`；另一个普通用户跑 `user manage <管道名>`；把 `youmo-settings.exe` 拷到别的目录运行；结束引擎、停掉它的计划任务。
+- **预期**：没有一个得到回答：沙盒、低权限、别的用户打不开管道，同一用户的别的程序连上就断；沙盒和低权限读不到管道名，也加不了管道的另一端；拷走的设置程序说连不上。
+- **Rust**：youmo-engine-win 的 `manage::tests::only_the_settings_program_is_answered`、`manage::tests::nobody_adds_an_end`（在 Windows 上）。
+
+### HK-W60 [P1] Windows：设置窗口只有一个，菜单能打开到前面
+- **前提**：B0-Windows；没导入文字包时也来一遍。
+- **操作**：右键「中」点 **设置…**；窗口盖在别的程序后面时再点一次；快速输入（Ctrl+Shift+\）里什么都不打，鼠标点 **＋添加**。
+- **预期**：窗口开到最前；第二次还是那一个窗口；＋添加 前面没有数字（这时按数字是打数字），点了打开它的快速输入页。
+
+### HK-W61 [P1] Windows：设置窗口深浅色、100% 到 200% 都看得清，不联网
+- **前提**：B0-Windows。
+- **操作**：系统换深色、浅色，缩放 100%、150%、200%，每一页翻一遍，窗口拉到最小；开着时用资源监视器看 `youmo-settings.exe` 和它的 `msedgewebview2.exe`。
+- **预期**：颜色马上跟着换；没有截断、重叠、要横着滚的；对比度够；没有任何连到外面的网络连接。
+
+### HK-W62 [P0] Windows：以管理员身份打开设置或引擎，只说一句就结束
+- **前提**：B0-Windows；用户账户控制（UAC）开着。
+- **操作**：设一个用户环境变量 `WEBVIEW2_BROWSER_EXECUTABLE_FOLDER` 指向一个空文件夹；右键 `youmo-settings.exe` 以管理员身份运行；`youmo-engine.exe` 也来一遍；平常双击 `youmo-settings.exe`；删掉这个变量。再关掉 UAC、重启，双击设置；添一条两行的自定义短语，在记事本里打出来。
+- **预期**：管理员的两个都弹框说用平常的方式打开，点掉就结束，没有 `msedgewebview2.exe` 起来，正在跑的引擎不受影响；平常打开的照常（那个变量不管用）；UAC 关着时设置照常能开、能打字，短语还是两行。
+
+### HK-W63 [P0] Windows：受限制的程序读不到学到的词，旧数据文件夹也是
+- **前提**：B0-Windows，数据文件夹是没有这一条的旧版本建的，里面有学到的词。
+- **操作**：换上新版本，开引擎和设置窗口；跑 `youmo-attack.exe low read %LOCALAPPDATA%\Youmo` 和 `container read` 同一个文件夹；打字、备份、恢复各一次，再读一遍。
+- **预期**：两次都是 refused，没有一个 READ（`WebView2` 那个文件夹除外，里面没有用户的东西）；打字、学词、备份、恢复、设置窗口都照常。
+- **Rust**：youmo-win-common 的 `label::tests`（在 Windows 上）。
+
+### HK-W64 [P0] Windows：浏览器、商店应用、搜索框里照常打中文，受限制的程序在后台打不了
+- **前提**：B0-Windows。
+- **操作**：在 Edge 的网页框和地址栏、商店版记事本、一个商店应用、开始菜单的搜索框里各打 n i h a o 空格；其间打开触摸键盘、表情面板（Win+.）再回来接着打。最后开 `winver`（它没有框，留在前台），跑 `youmo-attack.exe container grab 5`，
+  再跑 `user grab 5` 比一比。
+- **预期**：每个框都出「你好」，面板开过以后也是；container 那次一个键也没收下（0 of …），user 那次收下一半左右。
+- **Rust**：youmo-desk 的 `tests::a_sandboxed_program_types_only_while_the_user_is_in_it`。
+
+## Windows 的安装、升级和卸载
+
+### HK-W65 [P0] Windows：照着屏幕上写的一分钟内装好、打出字
+- **前提**：干净的 Windows 11（没装过），安装包和文字包在「下载」里；安装包由 `win/tools/package.sh` 做出。
+- **操作**：双击安装包，只照屏幕上写的做：安装、导入文字包、Win+空格，在记事本打 n i h a o 空格。
+- **预期**：一分钟以内出「你好」；设置窗口自己开在最前，首页「输入法」那一行已经是绿的；开始菜单里有 **幽默输入法设置**，系统的应用列表里有 **幽默输入法** 和版本号。
+
+### HK-W66 [P0] Windows：标准用户装，输管理员的密码
+- **前提**：干净的 Windows；登录着标准用户，另有一个管理员账户。
+- **操作**：标准用户双击安装包，输管理员的密码；导入文字包，打字；注销再登录，再打字；卸载。
+- **预期**：输入法、计划任务 `\Youmo\Engine-…`、数据都是标准用户的，引擎以标准用户运行；管理员账户的输入法列表和 `%LOCALAPPDATA%` 里什么都没多；登录后引擎自己起来；卸载后标准用户的列表里也没有了。
+- **Rust**：youmo-win-common 的 `task::tests`（在 Windows 上）。
+
+### HK-W67 [P0] Windows：开着程序升级、装旧版、原样再装一遍
+- **前提**：B0-Windows（用安装包装的旧一个版本），学过几个词；记事本和 Edge 开着、都打过字；没装过开发版，或装过但之后注销过（开发版的引擎开着时新文本服务不认它，这个会话到注销都打不了中文）。
+- **操作**：装新版；不关那两个程序接着打字；新开一个记事本打字；重启，登录后一个字都没打就再升级一次。再装回旧版，再把同一个安装包装两遍。最后在测试版上装正式版。
+- **预期**：两个程序不崩，几秒内接着能打中文（不用等 30 秒）；旧引擎自己结束，只剩新文件夹里的那个；学到的词和设置都在；任务栏上一直是输入法的图标，不变成「简体」两个字；重启后 `Program Files\Youmo` 里只剩一个版本的文件夹。测试版换成正式版以后，开始菜单里没有「幽默输入法 导出诊断信息」，只剩「幽默输入法设置」。
+- **Rust**：youmo-win-common 的 `installed::tests`（在 Windows 上）。
+
+### HK-W68 [P0] Windows：装到一半断掉，再装一遍
+- **前提**：B0-Windows（用安装包装的）。
+- **操作**：装另一个版本，文件还在写时从任务管理器结束安装程序；打字；再装一遍。同时开两个安装包各点安装。
+- **预期**：断掉以后原来的版本照常能用；再装就好，半截的文件夹没有了；第二个安装程序说另一个还开着，什么都不改。
+
+### HK-W69 [P0] Windows：卸载，词留下；再装回来接着用；勾选了就删干净
+- **前提**：B0-Windows（用安装包装的），学过几个词；记事本和 Edge 开着。
+- **操作**：从系统的应用列表卸载，不勾选；看两个程序；重启；重装、打字。再卸载一次，勾选 **同时删除……**，重启。
+- **预期**：两个程序不崩，接着能打字母；输入法从 Win+空格 的列表里消失；重启后 `Program Files\Youmo`、开始菜单的项、`\Youmo` 的计划任务、注册表里 `{DECA756F-3FFD-487C-A899-AE4C713EC80E}` 和 `Software\Youmo`、语言列表里的那一条都没有了。没勾选时重装后文字包和学到的词都在；勾选时 `%LOCALAPPDATA%\Youmo` 也没有了。
+
+### HK-W70 [P0] Windows：安装程序不从用户能写的地方加载任何东西
+- **前提**：B0-Windows。
+- **操作**：在「下载」里安装包旁边放上 version.dll、uxtheme.dll、dwmapi.dll、cryptbase.dll、comctl32.dll 等同名的记号 DLL（一加载就写一个文件），装一遍；看 `icacls "C:\Program Files\Youmo"` 和里面的文件夹。
+- **预期**：一个记号都没写；普通用户对那些文件夹只有读和运行的权限；装的时候临时文件夹里没有解出 DLL 或 EXE。
+
+### HK-W71 [P1] Windows：没有 WebView2 时打开设置
+- **前提**：没有 WebView2 运行时的 Windows。
+- **操作**：装好，等设置窗口；点「确定」，再来一次点「取消」。
+- **预期**：说明缺什么、为什么要；点「确定」用浏览器打开微软的下载页；输入法已经在列表里，引擎已经开着。
+
+### HK-W72 [P0] Windows：别的用户在 `\Youmo` 里放了任务，卸载照样做完，引擎照样起来
+- **前提**：B0-Windows（用安装包装的）；另有一个标准用户 B。
+- **操作**：没装时（`\Youmo` 还不存在，由 B 建出来）和装过之后各做一次：以 B 的身份 `schtasks /create /tn \Youmo\x /tr notepad /sc once /st 23:59` 和 `/tn \Youmo\a\b`（文件夹里再套一个文件夹），再以 B 的身份建 `\Youmo\Engine-<另一个用户的 SID>`（principal 写 B）；装一遍；登录那个用户打字；卸载。
+- **预期**：装好后 `\Youmo` 的所有者是 Administrators（B 先建的那个连同里面的任务和文件夹被删掉重建；删不掉时安装程序说文件夹被另一个用户占着、要删哪个文件夹，什么都不改）；`Engine-<那个用户>` 的运行身份是那个用户本人，B 改不了也删不了它；那个用户登录后引擎自己起来、能打中文；卸载做完，`\Youmo` 文件夹和里面 B 放的任务都没有了，应用列表里也没有了。
+- **Rust**：youmo-win-common 的 `task::tests::every_task_in_the_folder_goes_with_it_whoever_made_it`、`only_a_users_sid_is_one_a_task_is_made_for`、`a_folder_a_user_made_first_is_made_anew`（在 Windows 上）。
+
+### HK-W73 [P0] Windows：注册表少了东西、任务计划程序停着，卸载照样做完
+- **前提**：B0-Windows（用安装包装的）。
+- **操作**：删掉 `HKLM\SOFTWARE\WOW6432Node\Microsoft\CTF\TIP`（先导出备份），卸载。重装，再 `sc stop Schedule`（停不了就在服务里禁用后重启）后卸载。
+- **预期**：两次都做完：应用列表、开始菜单、`Program Files\Youmo`（重启后）、`HKLM\SOFTWARE\Youmo` 都没有了；任务计划程序恢复后 `\Youmo` 也删得掉。
+
+### HK-W74 [P0] Windows：任务计划程序不能用时安装，说明原因、什么都不改
+- **前提**：干净的 Windows，或装着旧版本；任务计划程序服务停着。
+- **操作**：装新版本。
+- **预期**：安装程序说「任务计划程序没有在运行」和怎么办；`Program Files\Youmo` 里没有新文件夹，应用列表、登记的输入法、`HKLM\SOFTWARE\Youmo` 和原来一样（装着旧版本时旧版本照常能打字）。
+
+### HK-W75 [P0] Windows：装回旧版本可以，低于下限的说明要装哪个
+- **前提**：B0-Windows（用安装包装的 0.8.0-test.2 或更新）。
+- **操作**：装 test.1，再装回新版本；把 `HKLM\SOFTWARE\Youmo` 的 `Floor` 改成比安装包新的版本（如 `0.8.0.999`，`FloorName` 写 `0.8.0-test.999`），装同一个安装包。
+- **预期**：第一次装回旧版、再升级都照常，词和设置在；第二次一开始就说「请装 0.8.0-test.999 或更新的版本」，什么都不改。
+- **Rust**：youmo-setup 的 `version::tests::a_release_comes_after_its_tests_and_before_the_next`。
+
+### HK-W76 [P0] Windows：卸载后不重启马上重装，再重启
+- **前提**：B0-Windows（用安装包装的）；记事本开着、打过字。
+- **操作**：卸载（不勾选）；不重启，马上装同一个安装包；打字；重启，再打字。
+- **预期**：重装后马上能打字；重启后输入法还在，任务栏的图标还是输入法的图标（不变成「简体」两个字），`Program Files\Youmo` 里新装的文件夹和 `icon.ico` 都在。
+
+### HK-W77 [P0] Windows：32 位程序在装好后能打字
+- **前提**：x64 的 Windows，用安装包装好。
+- **操作**：开一个 32 位程序（如 `C:\Windows\SysWOW64\notepad.exe` 不行时用 `SysWOW64\write.exe` 或任何 32 位的程序），Win+空格 切到幽默输入法，打 n i h a o 空格。
+- **预期**：出「你好」；任务管理器里这个程序加载的是 `youmo_tip_x86.dll`。
+
+### HK-W78 [P0] Windows：引擎不以系统或服务的账户运行
+- **前提**：B0-Windows。
+- **操作**：管理员建一个以 SYSTEM 运行 `youmo-engine.exe` 的任务并运行（`schtasks /create /ru SYSTEM ...`）；看结果，删掉这个任务。
+- **预期**：引擎马上退出（任务的上次结果是 1），没有弹框，普通用户的引擎不受影响。
+
+### HK-W79 [P1] Windows：两个用户同时登录时升级
+- **前提**：B0-Windows（用安装包装的旧一个版本），两个用户都启用过输入法、都学过词，都登录着（快速切换用户）。
+- **操作**：在一个用户里装新版本；切到另一个用户打字。
+- **预期**：两个用户各自的旧引擎自己结束，各自用新版本接着打字，词都在；没有谁的进程被另一个用户结束。
+
+### HK-W80 [P1] Windows：Windows 10 21H2 上装好、打字
+- **前提**：干净的 Windows 10 21H2（x64）。
+- **操作**：照 HK-W65 装好、导入文字包、打字；没有 WebView2 时按 HK-W71。
+- **预期**：和 Windows 11 一样；arm64 的安装包在 Windows 10 上说要 Windows 11，什么都不改。
+
+### HK-W81 [P1] Windows：测试版导出诊断信息
+- **前提**：测试版（版本号带 `test`），打过一些字。
+- **操作**：点设置首页的 **导出诊断信息**；再从开始菜单的 **幽默输入法 导出诊断信息** 来一次；解开 zip。
+- **预期**：桌面上各多一个 `幽默输入法诊断信息-<时间>.zip`，资源管理器选中它；里面有 `info.txt`（版本、Windows 版本、处理器、登记的输入法、计划任务）、`logs/` 和 `setup-logs/`；搜不到打过的任何一个字或拼音。正式版没有这个按钮和开始菜单项。
+
+### HK-W82 [P1] Windows：学习记录读不全时首页说一句
+- **前提**：B0-Windows，学过词。
+- **操作**：结束引擎，在 `%LOCALAPPDATA%\Youmo\engine\learn.log` 末尾改坏几个字节，打开设置。
+- **预期**：首页「学到的词」一行说有读不出来的内容、原文件另存了一份，读得出的词照常出；再打开设置还说，直到引擎重新打开。
+- **Rust**：youmo-desk 的 `manage::tests::learning_that_does_not_read_in_full_is_said_for_as_long_as_the_engine_runs`。
+
+### HK-W83 [P1] Windows：设置里叫「快捷键」，Ctrl+Shift+' 换幽默的下一个输入法
+- **前提**：B0-Windows，输入法页开着拼音、五笔、英文。
+- **操作**：打开设置看左边导航和那一页的标题；在记事本里打 `ni` 后按 `Ctrl+Shift+'` 三次。
+- **预期**：导航和标题都是「快捷键」，开关一行是「单按 Shift 切换中英」，「可以改的快捷键」里有 `Ctrl+Shift+'` 换下一个输入法，没有 `Ctrl+Shift`。第一次按 `ni` 先上屏，换到五笔并在光标旁短暂显示「五笔」；接着是「英文」，再回到「拼音」。系统的 `Win+空格`、`Ctrl+Shift` 不受影响。
+- **Rust**：youmo-desk 的 `tests::ctrl_shift_quote_goes_to_the_users_next_input_method_and_says_which`；**JS**：`strings.test.mjs` 的 `a computer has only its own keyboard`。
+
+### HK-W84 [P1] Windows：联想下一个词默认关
+- **前提**：全新安装，设置没动过。
+- **操作**：在记事本里打 `nihao` 选「你好」。设置 → 输入法看「联想下一个词」。再打开它，重复。
+- **预期**：开关是关的，选完不出联想；打开后选完出联想。关着时备份全部，再从这个备份恢复，仍是关；从手机上没改过这一项的备份恢复，仍是关。
+- **Rust**：youmo-desk 的 `settings::tests::next_words_and_englishs_words_are_off_on_a_desk_until_the_user_turns_them_on`；youmo-backup 的 `data::tests::next_words_and_englishs_words_stay_off_on_a_computer_through_a_backup`。
+
+### HK-W85 [P1] Windows：每个输入法有自己的设置页
+- **前提**：B0-Windows。
+- **操作**：设置 → 输入法，点拼音右边的 **›**；用 `Tab` 走到 **‹** 按回车；再进双拼的页，按 `Alt+←`；进五笔的页按 `Esc`。打开讲述人走一遍。
+- **预期**：列表页只有输入法列表和中文通用的设置。拼音页有纠错、模糊音、辅助码；双拼页有双拼方案和拼音的那些；五笔页有 86/98 和码表选项。三种方式都回到列表。讲述人念出「拼音的设置」「输入法」等名字。
+
+### HK-W86 [P1] Windows：手机上选了乱序17
+- **前提**：手机上双拼方案选乱序17，导出备份。
+- **操作**：在 Windows 上恢复它，打开设置看双拼页；用双拼打 `xxxp`（小鹤的「谢谢」）；再备份一份恢复到手机。
+- **预期**：方案列表里没有乱序17，显示「小鹤」；按小鹤打出「谢谢」，没有报错；回到手机还是乱序17。
+- **Rust**：youmo-desk 的 `settings::tests::a_phones_luan17_is_typed_as_xiaohe_and_not_offered_here`、`manage::tests::a_phones_luan17_shows_as_what_is_typed_with_and_stays_in_the_file`。
+
+### HK-W87 [P1] Windows：重启登录后不开设置也能打字
+- **前提**：B0-Windows；另做一次：把自己的计划任务改成没有登录触发（模拟没打开过设置的用户）。
+- **操作**：重启，登录，不开设置，直接打开记事本打 `nihao`。看计划任务的上次结果。
+- **预期**：两种情况都出「你好」。有登录触发的，引擎在登录时就起；没有的，在记事本里第一次打字时起。上次结果是 `0x800710e0` 也正常（每分钟的检查遇到引擎在跑）。
+
+### HK-W88 [P2] Windows：还没导入文字包时第一次打字
+- **前提**：全新安装，没有文字包。
+- **操作**：在记事本里打 `nihao `，再在设置里导入文字包，回记事本打 `nihao `。
+- **预期**：第一次字母原样上屏，不卡、不报错；导入后不用重启，第二次出「你好」。
+
+### HK-W89 [P1] Windows：任务栏上的「中」「英」深色是白字、浅色是黑字
+- **前提**：B0-Windows，记事本里用幽默输入法。
+- **操作**：设置 → 个性化 → 颜色，「选择模式」切深色，回记事本看任务栏右下角；切浅色再看；按一下 Shift 再看；开高对比度（左 Alt+左 Shift+PrtScn）再看；最后切到微软拼音对比。再在 Chrome（外观选深色）的输入框里：光标不动、一个字都没打，让系统自己换深浅（到点自动换深浅的工具，或在别处发 `ImmersiveColorSet`），看任务栏。
+- **预期**：深色任务栏上「中」「英」是白字，浅色上是黑字，跟微软拼音的「拼」一样，切换后不用打字就变，焦点没动过也当场变；高对比度下和任务栏别的文字同色。程序自己是深是浅不影响它，Chrome 的无痕窗口也一样。升级前就开着的程序用的还是旧的输入法，要整个退出重开才是新的颜色。
+- **Rust**：youmo-tip 的 `service::tests::the_taskbar_turned_light_or_dark_is_heard_before_the_first_letter_and_with_the_focus_where_it_was`、`mode::tests::the_glyph_is_white_on_a_dark_taskbar_black_on_a_light_one_and_high_contrasts_own_text`（在 Windows 上跑）。
+
+### HK-W90 [P0] Windows：英文打字母出单词，打的排第一，空格回车标点原样上屏
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），别的设置没动过；记事本和 Edge 网页里的输入框。
+- **操作**：单按 Shift 切到英文，打 `teh`；看列表；按空格。再打 `teh`，分别按 `,`、`.`、回车、`)`。打 `hello` 空格后再按一次空格，再打 `,`。
+- **预期**：光标旁出列表，第一个是 `teh`，后面有改正和补全，编号 1、2、3…。空格后上屏 `teh `，列表收起，不出下一个词；标点和回车都是 `teh` 加那个键本身。两下空格是两个空格不变句号；`hello  ,` 的逗号留在空格后面，空格不挪。
+- **Rust**：youmo-desk 的 `tests::english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is`；youmo-engine 的 `english_desk` 测试。
+
+### HK-W91 [P0] Windows：英文数字键选词、Tab 选第一个不同的词、Esc 原样上屏
+- **前提**：同 HK-W90。
+- **操作**：打 `teh` 按 `2`；打 `becuase` 按 `Tab`；打 `mp` 按 `Esc` 再打 `3`；打 `teh` 后按 `Esc`。
+- **预期**：`2` 上屏第二个词，后面不加空格；`Tab` 上屏 `because`；`Esc` 后 `mp` 原样上屏、列表收起，接着的 `3` 就是数字 3，得到 `mp3`；`Esc` 不传给程序（对话框不会被关掉）。
+- **Rust**：youmo-desk 的 `tests::english_offers_words_with_what_was_typed_first_and_puts_it_in_as_it_is`；youmo-engine 的 `english_desk::tab_picks_the_best_word_other_than_what_was_typed_else_puts_it_in`。
+
+### HK-W92 [P1] Windows：英文学打过的词；自动纠错默认关，打开后才改
+- **前提**：同 HK-W90。
+- **操作**：英文里打 `qzxv` 空格；再打 `qzx`。设置 → 输入法 → 英文的 **›**，看两个开关，打开「自动纠错」；回记事本打 `becuase` 空格。关掉「单词提示」，打 `becuase` 空格；再打开「单词提示」看「自动纠错」。
+- **预期**：第二次 `qzxv` 在列表里。英文页有「单词提示」（开）和「自动纠错」（关）。开了自动纠错，列表第一个是 `because`，空格上屏 `because `。关了单词提示，字母直接上屏、没有列表、`becuase ` 不改，「自动纠错」变灰并说要先打开「单词提示」；再打开单词提示，「自动纠错」又是开的。
+- **Rust**：youmo-desk 的 `tests::english_learns_what_goes_in_and_corrects_only_when_asked`、`tests::english_is_the_programs_key_by_key_until_its_words_are_turned_on`。
+
+### HK-W93 [P0] Windows：密码框和终端里英文不出列表
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文。
+- **操作**：在 Edge 打开一个有密码框的网页，在密码框里打 `abc`；打开 Windows Terminal（PowerShell）和「命令提示符」，各打 `dir`、`git status`。
+- **预期**：密码框和两个终端里都没有列表，字母直接上屏，回车照常执行命令。
+- **Rust**：youmo-desk 的 `tests::english_offers_nothing_in_a_terminal_or_a_password_box`。
+
+### HK-W94 [P1] Windows：手机上英文照旧
+- **前提**：安卓真机或模拟器，屏幕键盘和接实体键盘各一次。
+- **操作**：英文里打 `teh` 空格；`te` 选一个词；两下空格。
+- **预期**：和以前一样：自动改正、选词后加空格并联想下一个词、两下空格变句号。电脑上的改动不影响手机。
+- **Rust**：youmo-engine 的 `english_auto_space` 测试和英文 golden 文件不变。
+
+### HK-W95 [P0] Windows：英文打着词按 Ctrl、Alt 组合键，字母先上屏
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文。
+- **操作**：在记事本里打 `teh` 后按 `Ctrl+A`；再打 `teh` 按 `Ctrl+S`（取消保存框）；在 Edge 的网页输入框里打 `teh` 按 `Ctrl+Enter`；打 `teh` 按 `↓`。
+- **预期**：每次 `teh` 都先原样上屏、列表收起，组合键或方向键再照常起作用（全选、保存框、网页收到 Ctrl+Enter、光标下移），没有残留的半截字母。
+- **Rust**：youmo-desk 的 `tests::a_shortcut_puts_in_the_english_typed_first_and_is_the_programs`、`tests::an_arrow_puts_in_the_english_typed_and_moves_no_highlight`。
+
+### HK-W96 [P0] Windows：网址框和邮箱框里英文不出列表
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文。
+- **操作**：在 Edge 地址栏打 `web3.com`；在一个邮箱输入框（`type=email`）里打 `user1@x.com`。
+- **预期**：都不出列表，字母和数字原样上屏，地址栏里是 `web3.com`，邮箱框里是 `user1@x.com`。
+- **Rust**：youmo-desk 的 `tests::english_offers_nothing_in_a_web_address_and_its_digits_go_in`；youmo-wire 的 `message::tests::a_frame_cut_short_or_with_more_after_it_is_no_message`（旧版文字服务的 Focus 照收）。
+
+### HK-W97 [P1] Windows：英文列表里没有的数字照常打出
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），切到英文，记事本。
+- **操作**：打一个列表只有两三个词的生造词（如 `qzxv`），按 `9`。
+- **预期**：`qzxv9` 上屏，列表收起。
+- **Rust**：youmo-engine 的 `english_desk::a_digit_past_the_list_puts_in_what_was_typed_and_is_the_apps`。
+
+### HK-W98 [P1] Windows：终端里打的字不学
+- **前提**：B0-Windows，Windows Terminal。
+- **操作**：在终端里用拼音打一个生造词组（逐字选出）并上屏，再在记事本里打同样的拼音。再删掉数据文件夹里的 `packs`、结束引擎，像还没导入过文字包那样：先开着终端，切到幽默打几个字母，在设置里导入文字包，回到**同一个**终端窗口再打一个生造词组和一个逗号。
+- **预期**：记事本里这个词组没有因为终端里打过而排到前面；用户词库「学到的」里没有它。导入以后也一样，逗号是半角「,」。
+- **Rust**：youmo-desk 的 `tests::nothing_is_learned_in_a_terminal`、`tests::nothing_is_learned_in_a_program_whose_file_is_not_known`、`tests::a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it`、youmo-engine-win 的 `server::tests::a_terminal_open_before_the_first_pack_comes_is_one_after_it`。
+
+
+### HK-W99 [P1] Windows：只在「有变化」时读候选的游戏，第一个键就拿到候选
+- **前提**：`youmo-field book`。
+- **操作**：按 n，看标题；再按 i h a o。
+- **预期**：按完 n 标题里就有 n 的候选（不用等第二个键），之后每个键都跟着变；我们的候选窗不出现。
+- **Rust**：youmo-tip 的 `service::tests::a_program_that_reads_the_candidates_only_when_told_of_a_change_gets_the_first_key_s`（在 Windows 上跑）。
+
+### HK-W100 [P0] Windows：旧式（IMM32）程序收到「候选打开、关上」，和微软拼音一样
+- **前提**：`youmo-field imelog C:\youmo\a.txt ours uiless clear`，再用 `ms` 代替 `ours` 跑一遍对比。
+- **操作**：按 n i h a o，按空格，关掉窗口，看两个日志。
+- **预期**：两份日志里 `WM_IME_NOTIFY OPENCANDIDATE` 都在第一个 `WM_IME_STARTCOMPOSITION` 前面，上屏后都有 `CLOSECANDIDATE`；`CHANGECANDIDATE` 时 `ImmGetCandidateListW` 读到的是当前候选；最后 `result="你好"`。`youmo-field edit` 里只有我们自己的候选窗，没有系统再画一个。
+- **Rust**：youmo-tip 的 `service::tests::an_older_program_is_told_the_candidates_open_and_close`（在 Windows 上跑）。
+
+### HK-W101 [P1] Windows：Dota 2 / CS2 的聊天框里打中文
+- **前提**：用户自己的电脑（测试虚拟机跑不了这些游戏）；游戏设成「无边框窗口」；先用微软拼音在聊天框里打一次看样子。
+- **操作**：换成幽默输入法，在聊天框里打 n i h a o，按 2，再打 s h i j i e 按空格。
+- **预期**：编码在聊天框里、候选是游戏画在聊天框旁边的一列，和微软拼音一样；屏幕左上角没有白底小框；数字和空格上屏。不对时截图，并说明是候选没有、还是左上角的框还在。
+- **设备**：手动。
+
+### HK-W102 [P0] Windows：Edge、Chrome 的地址栏里英文的数字照打
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），英文（单按 Shift 切到「英」）。
+- **操作**：在 Edge 里按 `Ctrl+L`，按 t e h 1 2；再在 Chrome 的地址栏里做一遍。
+- **预期**：地址栏里是 `teh12`，数字一个不少；我们的候选条不出现，不盖住浏览器自己的下拉建议。网页里的普通输入框照常出英文候选。
+- **Rust**：youmo-tip 的 `service::tests::a_search_box_is_told_as_an_address_field`（在 Windows 上跑）。
+
+### HK-W103 [P1] Windows：看不到的候选不让数字去选
+- **前提**：B0-Windows，「单词提示」已打开（设置 → 输入法 → 英文的 **›**，电脑上默认关），英文；一个候选窗放不出来的地方（框在屏幕外、滚出了视野，或第一个键的位置程序还没给）。
+- **操作**：打 t e h，按 1。
+- **预期**：上屏 `teh1`，不是看不见的第一个候选。候选窗看得见时按 1、2 照常选。
+- **Rust**：youmo-desk 的 `tests::a_digit_picks_from_english_words_only_where_they_are_on_show`。
+
+### HK-W104 [P1] Windows：快捷键能改，按的是键的位置
+- **前提**：B0-Windows，输入法页开着拼音、五笔。
+- **操作**：设置 → 快捷键，「换到下一个输入法」点「改」，按 `Ctrl+Alt+N`；再给「打开快速输入」点「改」按 `Ctrl+.`，再按 `Ctrl+空格`、再按 `N`、最后按 Esc。在 `youmo-field edit` 里打 `hao` 再按 `Ctrl+Alt+N`，再按 `Ctrl+Shift+'`（Windows 11 的记事本自己拿走 Ctrl+Alt 的组合键，到不了输入法）。把「中英文标点」设成「不用」，再给「换到下一个输入法」按 `Ctrl+.`，在记事本里按 `Ctrl+.`；把「中英文标点」点「恢复默认」。点「全部恢复默认」。再给「换到下一个输入法」点「改」，不按键，用鼠标点到「用户词库」→「手动添加的词」，在搜索框里打字、按 `Ctrl+V`。在键盘布局换成德文的情况下按 `Ctrl+Shift+Ä`。导出一个备份看里面的设置。
+- **预期**：`hao` 先上屏，`Ctrl+Alt+N` 换到五笔；`Ctrl+Shift+'` 不再换，给了程序。`Ctrl+.` 说「中英文标点」已经用了它，`Ctrl+空格` 说是 Windows 自己的，`N` 说要带 Ctrl 或 Alt，三次都没改；Esc 不改。`Ctrl+.` 换输入法；「中英文标点」恢复默认时说「换到下一个输入法」已经用了这个键，没改。恢复默认后 `Ctrl+Shift+'` 又能换。离开这一页就不再等按键：搜索框里照常打字、粘贴，快捷键没变。德文键盘上 `Ctrl+Shift+Ä`（美式键盘 `'` 的位置）换输入法。备份里有 `desk_shortcuts`，手机恢复时跳过它。
+- **Rust**：youmo-desk 的 `bindings::tests::a_shortcut_is_its_key_on_any_layout`、`bindings::tests::a_key_the_host_let_go_is_the_act_the_user_set_on_it`、`tests::the_shortcuts_are_where_the_user_set_them`；**JS**：`shortcuts.test.mjs`、`pages.test.mjs`。

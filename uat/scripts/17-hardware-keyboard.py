@@ -832,3 +832,9 @@ def hk70(d):
     check("·" in plain and any(t.startswith("` ") for t in plain), f"没打字时按 ` 浮窗 {plain[:4]}")
     check(p0.endswith("·") and c[:1] == ["镇"] and p1 == "zhen", f"编码行「{p0}」→「{p1}」，jv 候选 {c[:4]}")
     return f"` {plain[:3]}；`jv {c[:3]}"
+
+# the Windows text service and the engine: in the test VM, by hand
+for _n in (*range(1, 13), *range(31, 101), *range(102, 106)):
+    case(f"HK-W{_n:02}", needs="manual:Windows 虚拟机")(lambda d: None)
+# the test VM runs no Source 2 game
+case("HK-W101", needs="manual:用户的 Windows 电脑")(lambda d: None)

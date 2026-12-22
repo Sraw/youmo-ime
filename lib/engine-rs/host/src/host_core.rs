@@ -322,6 +322,8 @@ pub struct HostCore<'e> {
     /// The layout's own grouped keys (`EngineBridge.syncOwnKeys`), into the settings and the temp modes.
     own_keys: Option<Vec<String>>,
     sentence_caps: bool,
+    // a computer's English, Some(whether it corrects): [`set_desk_english`](Self::set_desk_english)
+    desk_english: Option<bool>,
     settings: Option<EngineSettings>,
     now: i64,
     seq: u64,
@@ -352,6 +354,7 @@ impl<'e> HostCore<'e> {
             reading: None,
             own_keys: None,
             sentence_caps: true,
+            desk_english: None,
             settings: None,
             now: 0,
             seq: 0,
@@ -580,6 +583,28 @@ impl<'e> HostCore<'e> {
         e.accepted()
     }
 
+    /// Whether [`send_key`](Self::send_key) has anything to do with this hardware key: it takes it, or puts in or away
+    /// what is shown before the app gets it. Changes nothing. With quick input or Unicode input open it is yes to every
+    /// press, theirs to decide. `session`: whether the input method's session would take the event and its argument
+    /// ([`Engines::would_take`](youmo_engine::runtime::engines::Engines::would_take)).
+    pub fn would_take(&self, key: Key, release: bool, session: impl FnOnce(&str, i32, i32) -> bool) -> bool {
+        let Some(ic) = self.focused_active().and_then(|u| self.contexts.get(u)) else { return false };
+        let modules = self.s.modules.as_ref();
+        if release {
+            return false;
+        }
+        if modules.is_some_and(|m| m.quick_phrase.is_active(ic) || m.unicode.is_active(ic)) {
+            return true;
+        }
+        let im = self.contexts.input_method_of(ic.uid);
+        let key = key.normalize();
+        let shows = !ic.panel.is_empty(self.list_size(ic));
+        let english = self.router.suggests_english(ic, false);
+        KeyRouter::would_take(ic, &im, key, shows, english, session, |c| {
+            modules.is_some_and(|m| m.punctuation.pushes(ic.uid, c as u32))
+        }) || modules.is_some_and(|m| m.would_take(ic.uid, current_im(&im), key))
+    }
+
     /// `selectCandidate`: `index` picked if it still shows `text` (empty: not checked).
     pub fn select(&mut self, index: i32, text: &str) -> bool {
         self.event(|h| {
@@ -713,11 +738,16 @@ impl<'e> HostCore<'e> {
 
     /// `AndroidEngine::reloadConfig`/`setConfigForInputMethod`.
     pub fn configure(&mut self, options: &EngineOptions) {
-        self.router.options =
-            RouterOptions { page_size: options.page_size_value(), english_suggest: options.suggests_english() };
+        self.router.options = RouterOptions {
+            page_size: options.page_size_value(),
+            english_suggest: options.suggests_english(),
+            hardware_english: self.desk_english.is_some(),
+        };
         let mut settings = options.to_settings(self.auto_level);
         settings.own_keys = self.own_keys.clone();
         settings.english_sentence_caps = self.sentence_caps;
+        settings.english_desk = self.desk_english.is_some();
+        settings.english_desk_autocorrect = self.desk_english == Some(true);
         let scheme = settings.scheme_name();
         let scheme_changed = self.scheme.is_some_and(|s| s != scheme);
         self.scheme = Some(scheme);
@@ -760,6 +790,20 @@ impl<'e> HostCore<'e> {
         self.sentence_caps = on;
         if let Some(mut settings) = self.settings.clone().filter(|s| s.english_sentence_caps != on) {
             settings.english_sentence_caps = on;
+            self.send_settings(settings);
+        }
+    }
+
+    /// A computer's English ([`EngineSettings::english_desk`]), `Some(autocorrect)`; None: a phone's.
+    pub fn set_desk_english(&mut self, desk: Option<bool>) {
+        if desk == self.desk_english {
+            return;
+        }
+        self.desk_english = desk;
+        self.router.options.hardware_english = desk.is_some();
+        if let Some(mut settings) = self.settings.clone() {
+            settings.english_desk = desk.is_some();
+            settings.english_desk_autocorrect = desk == Some(true);
             self.send_settings(settings);
         }
     }

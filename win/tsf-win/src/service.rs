@@ -1,0 +1,1177 @@
+//! The text service on one of a program's threads: its keys to the engine, the engine's answers into the field.
+//!
+//! TSF calls back in while one of its own calls is out, so nothing here is held borrowed over one.
+
+use crate::attribute;
+use crate::edit::{Edited, edit};
+use crate::engine::{self, Dialer};
+use crate::guard;
+use crate::keys::{self, Held};
+use crate::list::List;
+use crate::menu;
+use crate::mode::{self, Ear, Mode};
+use crate::module::{Alive, Here};
+use crate::open::Open;
+use crate::page::on_show;
+use crate::reply::fit;
+use crate::scope::{self, Read};
+use crate::text::Text;
+use crate::touch::{self, Pane};
+use crate::window::{Did, Window};
+use std::cell::{Cell, RefCell};
+use std::ops::Deref;
+use std::rc::Rc;
+use std::time::Instant;
+use windows::Win32::Foundation::{E_FAIL, E_INVALIDARG, HWND, LPARAM, POINT, RECT, WPARAM};
+use windows::Win32::Graphics::Gdi::ClientToScreen;
+use windows::Win32::System::Threading::GetCurrentThreadId;
+use windows::Win32::UI::HiDpi::{AreDpiAwarenessContextsEqual, GetWindowDpiAwarenessContext};
+use windows::Win32::UI::Input::KeyboardAndMouse::{
+    GetFocus, GetKeyState, GetKeyboardLayout, ToUnicodeEx, VK_CAPITAL, VK_CONTROL, VK_LWIN, VK_MENU, VK_PACKET,
+    VK_RMENU, VK_RWIN, VK_SHIFT,
+};
+use windows::Win32::UI::TextServices::{
+    GUID_COMPARTMENT_EMPTYCONTEXT, GUID_COMPARTMENT_KEYBOARD_DISABLED, IEnumTfDisplayAttributeInfo, ITfCompartmentMgr,
+    ITfComposition, ITfCompositionSink, ITfCompositionSink_Impl, ITfContext, ITfContextView, ITfDisplayAttributeInfo,
+    ITfDisplayAttributeProvider, ITfDisplayAttributeProvider_Impl, ITfDocumentMgr, ITfKeyEventSink,
+    ITfKeyEventSink_Impl, ITfKeystrokeMgr, ITfLangBarItemButton, ITfLangBarItemMgr, ITfSource,
+    ITfTextInputProcessor_Impl, ITfTextInputProcessorEx, ITfTextInputProcessorEx_Impl, ITfTextLayoutSink,
+    ITfTextLayoutSink_Impl, ITfThreadFocusSink, ITfThreadFocusSink_Impl, ITfThreadMgr, ITfThreadMgrEventSink,
+    ITfThreadMgrEventSink_Impl, TF_E_NOLAYOUT, TF_ES_ASYNCDONTCARE, TF_ES_READ, TF_ES_READWRITE, TF_ES_SYNC,
+    TF_SD_READONLY, TS_E_READONLY, TfLayoutCode,
+};
+use windows::Win32::UI::WindowsAndMessaging::{
+    GA_ROOT, GUITHREADINFO, GetAncestor, GetClientRect, GetGUIThreadInfo, IsChild,
+};
+use windows::core::{BOOL, ComObject, GUID, IUnknownImpl, Interface, Ref, Result, implement};
+use youmo_win_common::now_ms;
+use youmo_win_common::who;
+use youmo_wire::link::{Link, Welcome};
+use youmo_wire::message::{self, Answer, Key, Reply, Request, Shown};
+
+// a key message, and whether of its release
+type Pressed = (WPARAM, LPARAM, bool);
+
+const SAME_KEY_MS: i64 = 100;
+
+// of a field that does not say what it is yet
+const UNTOLD: message::Field = message::Field { secret: false, private: true, address: false };
+
+#[cfg(test)]
+pub mod tests;
+
+#[implement(
+    ITfTextInputProcessorEx,
+    ITfThreadMgrEventSink,
+    ITfThreadFocusSink,
+    ITfKeyEventSink,
+    ITfCompositionSink,
+    ITfTextLayoutSink,
+    ITfDisplayAttributeProvider,
+    Agile = false
+)]
+pub struct TextService {
+    here: Here<State>,
+    _alive: Alive,
+}
+
+pub struct State {
+    on: RefCell<Option<On>>,
+    link: RefCell<Option<Link<Dialer>>>,
+    // the engine logs times, for measuring
+    notes: Cell<bool>,
+    field: RefCell<Option<Field>>,
+    // goes up with each field entered, and is its name to the engine
+    entered: Cell<u32>,
+    // the program has more rights than the engine
+    raised: Cell<bool>,
+    // in a word whose letters so far went to the program, as no engine heard them: the rest of it goes there too
+    unheard: Cell<bool>,
+    // the last key, and when
+    asked: Cell<Option<(Pressed, i64)>>,
+    shown: RefCell<Shown>,
+    window: RefCell<Option<Rc<Window>>>,
+    // the candidates as told to the program, while there are any
+    list: RefCell<Option<List>>,
+    // where the window was put last, for a field not laid out yet
+    at: Cell<RECT>,
+    pane: Pane,
+}
+
+impl Deref for TextService {
+    type Target = State;
+
+    fn deref(&self) -> &State {
+        &self.here
+    }
+}
+
+// between Activate and Deactivate
+#[derive(Clone)]
+struct On {
+    manager: ITfThreadMgr,
+    client: u32,
+    sinks: Vec<u32>,
+    mode: ComObject<Mode>,
+    _ear: Option<Rc<Ear>>,
+    open: Option<Open>,
+    // let go in Deactivate, as it holds this
+    service: ComObject<TextService>,
+}
+
+impl Field {
+    fn secret(&self) -> bool {
+        self.kind.get().is_some_and(|k| k.secret)
+    }
+
+    // whether its keys are the engine's: one not read yet may be a password's
+    fn ours(&self) -> bool {
+        self.kind.get().is_some_and(|k| !k.secret)
+    }
+
+    fn told(&self) -> Request {
+        Request::Focus { context: Some(self.number), field: self.kind.get().unwrap_or(UNTOLD) }
+    }
+}
+
+#[derive(Clone)]
+struct Field {
+    text: Rc<Text>,
+    number: u32,
+    // None: not known yet
+    kind: Rc<Cell<Option<message::Field>>>,
+    // the program is to let it be read later
+    reading: Rc<Cell<bool>>,
+    // hears where its text went on the screen
+    layout: Option<u32>,
+    // it has said where its text is
+    placed: Rc<Cell<bool>>,
+}
+
+impl TextService {
+    pub fn new() -> TextService {
+        let state = State {
+            on: RefCell::default(),
+            link: RefCell::default(),
+            notes: Cell::new(false),
+            field: RefCell::default(),
+            entered: Cell::new(0),
+            raised: Cell::new(true),
+            unheard: Cell::new(false),
+            asked: Cell::new(None),
+            shown: RefCell::default(),
+            window: RefCell::default(),
+            list: RefCell::default(),
+            at: Cell::default(),
+            pane: Pane::default(),
+        };
+        TextService { here: Here::new(state), _alive: Alive::new() }
+    }
+}
+
+impl State {
+    fn client(&self) -> u32 {
+        self.on.borrow().as_ref().map_or(0, |on| on.client)
+    }
+
+    fn field(&self) -> Option<Field> {
+        self.field.borrow().clone()
+    }
+
+    // the mode by the clock, and the system's word for it
+    fn mode(&self, chinese: bool) {
+        let on = self.on.borrow().as_ref().map(|on| (on.mode.clone(), on.open.clone()));
+        if let Some((mode, open)) = on {
+            mode.set(chinese);
+            if let Some(open) = open {
+                open.set(chinese);
+            }
+        }
+    }
+
+    fn note(&self, text: impl FnOnce() -> String) {
+        if self.notes.get() {
+            self.tell(Request::Note(text()));
+        }
+    }
+
+    fn tell(&self, request: Request) {
+        let went = {
+            let mut link = self.link.borrow_mut();
+            let Some(link) = link.as_mut().filter(|l| l.is_up()) else { return };
+            link.tell(request);
+            !link.is_up()
+        };
+        if went {
+            self.finish();
+        }
+    }
+
+    fn composing(&self) -> bool {
+        self.field().is_some_and(|f| f.text.composing())
+    }
+
+    fn window(&self) -> Option<Rc<Window>> {
+        self.window.borrow().clone()
+    }
+
+    // The key, and whether the candidates are ours to show and not on show: the program draws them where the list is
+    // its own, and ours may be off screen, scrolled out of sight or not placed yet.
+    fn as_seen(&self, key: Key) -> Key {
+        let ours = self.list.borrow().as_ref().is_none_or(|l| l.ours());
+        Key { unseen: ours && !self.window().is_some_and(|w| w.visible()), ..key }
+    }
+
+    // Asks the engine; None: it did not answer, and the key is the program's.
+    fn ask(&self, request: Request) -> Option<Reply> {
+        let (up, welcome) = {
+            let mut link = self.link.borrow_mut();
+            let link = link.as_mut()?;
+            let welcome = link.settle();
+            (link.is_up(), welcome)
+        };
+        // another engine, or none, knows nothing of what is typed here
+        if (!up || welcome.is_some()) && self.composing() {
+            self.finish();
+        }
+        if let Some(Welcome { chinese, notes, .. }) = welcome {
+            self.notes.set(notes);
+            self.mode(chinese);
+            self.note(|| format!("hello from {}", program()));
+            // it may have greeted long ago, and the mode changed since in another program
+            if let (Some(field), false) = (self.field(), matches!(request, Request::Focus { .. })) {
+                self.focused(&field);
+            }
+        }
+        self.call(request)
+    }
+
+    fn call(&self, request: Request) -> Option<Reply> {
+        let what = match request {
+            Request::WouldTake { .. } => "would_take",
+            Request::Key { .. } => "key",
+            _ => "other",
+        };
+        let start = Instant::now();
+        let reply = {
+            let mut link = self.link.borrow_mut();
+            let link = link.as_mut().filter(|l| l.is_up())?;
+            link.call(request)
+        };
+        let took = start.elapsed().as_micros();
+        match &reply {
+            // it was there until now
+            None => self.finish(),
+            Some(r) => self.note(|| format!("{what} {took} us, engine {}", r.engine_us)),
+        }
+        reply
+    }
+
+    fn focused(&self, field: &Field) {
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.call(field.told()) {
+            self.mode(shown.chinese);
+        }
+    }
+
+    // When a key was pressed or let go. Not its message's time, which in programs that read keys another way is an
+    // earlier message's; asked about and then given, it is one key.
+    fn time_of(&self, key: Pressed) -> i64 {
+        let now = now_ms() as i64;
+        let time = self.asked.get().filter(|(k, at)| *k == key && now - at < SAME_KEY_MS).map_or(now, |(_, at)| at);
+        self.asked.set(Some((key, time)));
+        time
+    }
+
+    fn finish(&self) {
+        if let Some(field) = self.field() {
+            self.unheard.set(self.unheard.get() || field.text.composing());
+            self.leave(&field.text);
+        }
+    }
+
+    // Ends the composition as the letters typed.
+    fn leave(&self, text: &Rc<Text>) {
+        self.shown.take();
+        self.hide();
+        if text.composing() {
+            text.leave();
+            // at once where the program allows it, so that it is over before the key goes in
+            self.put(text);
+        }
+    }
+
+    fn hide(&self) {
+        self.hide_window();
+        let list = self.list.take();
+        if let Some(list) = list {
+            list.end();
+        }
+    }
+
+    fn hide_window(&self) {
+        if let Some(w) = self.window() {
+            w.hide();
+        }
+    }
+
+    pub fn window_visible(&self) -> bool {
+        self.window().is_some_and(|w| w.visible())
+    }
+
+    // Tells the program of the candidates; whether our window is to show them.
+    fn list(&self, text: &Text, shown: &Shown) -> bool {
+        let before = self.list.borrow().clone();
+        if let Some(list) = before {
+            list.update(shown.clone());
+            return list.ours();
+        }
+        let Some(on) = self.on.borrow().clone() else { return true };
+        let begun = List::begin(&on.manager, on.service, (&text.context, on.client), shown.clone());
+        let Ok(list) = begun else { return true };
+        let ours = list.ours();
+        self.list.replace(Some(list));
+        ours
+    }
+
+    // Puts what is due into the field; false: it never goes in.
+    fn put(&self, text: &Rc<Text>) -> bool {
+        let Some(sink) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return false };
+        let late = Rc::new(Cell::new(false));
+        let change = || {
+            let (sink, text, late) = (sink.clone(), text.clone(), late.clone());
+            move |cookie| {
+                // SAFETY: in the edit session.
+                let put = unsafe { text.write(cookie, &sink.to_interface()) };
+                if put.is_err() && late.get() && text.refuses() {
+                    // the keys were taken long since: their letters go in as they are
+                    text.leave();
+                    // SAFETY: as above.
+                    let _ = unsafe { text.write(cookie, &sink.to_interface()) };
+                    if let Some(field) = sink.field().filter(|f| Rc::ptr_eq(&f.text, &text)) {
+                        sink.abandon(&field);
+                    }
+                }
+                put?;
+                sink.show(&text, cookie);
+                Ok(())
+            }
+        };
+        let ask = |how| edit(&text.context, self.client(), TF_ES_READWRITE | how, change());
+        let edited = match ask(TF_ES_SYNC) {
+            Edited::Refused(why) if why != TS_E_READONLY => ask(TF_ES_ASYNCDONTCARE),
+            edited => edited,
+        };
+        match edited {
+            Edited::Now(Ok(())) => true,
+            Edited::Later => {
+                late.set(true);
+                true
+            }
+            Edited::Now(Err(_)) => {
+                self.hide();
+                !text.refuses()
+            }
+            Edited::Refused(_) => false,
+        }
+    }
+}
+
+// Whether the field takes text from a keyboard at all. Not asked whether the keyboard is open: closed is 英, whose keys
+// the engine has to hear too.
+fn takes_keys(context: &ITfContext) -> bool {
+    // SAFETY: a plain read.
+    let read_only = unsafe { context.GetStatus() }.is_ok_and(|s| s.dwDynamicFlags & TF_SD_READONLY != 0);
+    // SAFETY: plain reads of the field's compartments.
+    let set = |id: &GUID| unsafe {
+        let value = || context.cast::<ITfCompartmentMgr>()?.GetCompartment(id)?.GetValue();
+        value().is_ok_and(|v| i32::try_from(&v).unwrap_or(0) != 0)
+    };
+    !read_only && !set(&GUID_COMPARTMENT_KEYBOARD_DISABLED) && !set(&GUID_COMPARTMENT_EMPTYCONTEXT)
+}
+
+// the window `window` is in, where that has the same idea of pixels
+fn top(window: HWND) -> HWND {
+    // SAFETY: plain questions.
+    unsafe {
+        let root = GetAncestor(window, GA_ROOT);
+        let context = |w| GetWindowDpiAwarenessContext(w);
+        let same = !root.is_invalid() && AreDpiAwarenessContextsEqual(context(root), context(window)).as_bool();
+        if same { root } else { window }
+    }
+}
+
+// Where typing goes on as the program's window has it, for a field that does not say: its caret, or else the field
+// itself where that is one line, or else the corner of what may be the whole program.
+fn guessed(window: Option<HWND>) -> Option<RECT> {
+    const LINE_MOST: i32 = 64;
+    let placed = |of: HWND, at: RECT| {
+        let mut corners = [POINT { x: at.left, y: at.top }, POINT { x: at.right, y: at.bottom }];
+        for corner in &mut corners {
+            // SAFETY: an out parameter; a window that is gone is refused.
+            unsafe { ClientToScreen(of, corner) }.ok().ok()?;
+        }
+        Some(RECT { left: corners[0].x, top: corners[0].y, right: corners[1].x, bottom: corners[1].y })
+    };
+    // SAFETY: the thread's own windows; the structure carries its size, the others are out parameters.
+    unsafe {
+        let mut thread = GUITHREADINFO { cbSize: size_of::<GUITHREADINFO>() as u32, ..Default::default() };
+        let caret =
+            GetGUIThreadInfo(GetCurrentThreadId(), &mut thread).ok().map(|()| (thread.hwndCaret, thread.rcCaret));
+        let caret =
+            caret.filter(|(of, at)| at.bottom > at.top && window.is_none_or(|w| *of == w || IsChild(w, *of).as_bool()));
+        caret.and_then(|(of, at)| placed(of, at)).or_else(|| {
+            let (window, mut client) = (window?, RECT::default());
+            GetClientRect(window, &mut client).ok()?;
+            if client.bottom - client.top > LINE_MOST {
+                client = RECT { right: client.left + 1, bottom: client.top + 1, ..client };
+            }
+            placed(window, client)
+        })
+    }
+}
+
+fn program() -> String {
+    let exe = std::env::current_exe().ok();
+    exe.and_then(|e| Some(e.file_name()?.to_string_lossy().into_owned())).unwrap_or_default()
+}
+
+fn key_of(w: WPARAM, l: LPARAM, up: bool, time_ms: i64) -> Option<Key> {
+    // SAFETY: the thread's own keyboard state, as of the message it is handling.
+    let held = |key: u16| unsafe { GetKeyState(key.into()) } < 0;
+    let (key, (shift, ctrl, alt)) = (w.0 as u16, (held(VK_SHIFT.0), held(VK_CONTROL.0), held(VK_MENU.0)));
+    let mut state = Held { shift, ctrl, alt, windows: held(VK_LWIN.0) || held(VK_RWIN.0) };
+    let (mut typed, mut alt_gr) = (None, false);
+    if keys::is_typing(key) {
+        let scan = (l.0 >> 16 & 0xff) as u32;
+        // the right Alt of some layouts, which is Ctrl and Alt together, is for more characters
+        let third = (ctrl && held(VK_RMENU.0)).then(|| on_layout(key, scan, shift, true)).flatten();
+        alt_gr = third.is_some();
+        if alt_gr {
+            (state.ctrl, state.alt) = (false, false);
+        }
+        typed = third.or_else(|| on_layout(key, scan, shift, false));
+    }
+    let (sym, states) = keys::read(key, l.0 & 1 << 24 != 0, up, state, typed)?;
+    Some(Key { sym, states, up, repeat: !up && l.0 & 1 << 30 != 0, time_ms, vk: key, unseen: false, alt_gr })
+}
+
+// The character the keyboard's layout has on `key`.
+fn on_layout(key: u16, scan: u32, shift: bool, third: bool) -> Option<char> {
+    const CHANGES_NOTHING: u32 = 1 << 2;
+    let (mut state, mut typed) = ([0; 256], [0; 8]);
+    for held in [(shift, VK_SHIFT), (third, VK_CONTROL), (third, VK_MENU)].into_iter().filter(|h| h.0) {
+        state[usize::from(held.1.0)] = 0x80;
+    }
+    // SAFETY: the thread's own keyboard; buffers with their lengths. The lock is the lowest bit.
+    let length = unsafe {
+        state[usize::from(VK_CAPITAL.0)] = (GetKeyState(VK_CAPITAL.0.into()) & 1) as u8;
+        ToUnicodeEx(key.into(), scan, &state, &mut typed, CHANGES_NOTHING, Some(GetKeyboardLayout(0)))
+    };
+    // fewer than none: an accent
+    let typed = String::from_utf16(typed.get(..usize::try_from(length).ok()?)?).ok()?;
+    let mut typed = typed.chars().filter(|c| !c.is_control());
+    typed.next().filter(|_| typed.next().is_none())
+}
+
+impl TextService_Impl {
+    // The field of `context`, entered if it was another, and whether it was.
+    fn enter(&self, context: Option<&ITfContext>) -> (Option<Field>, bool) {
+        let before = self.field();
+        if before.as_ref().map(|f| &f.text.context) == context {
+            return (before, false);
+        }
+        if let Some(f) = before {
+            self.leave(&f.text);
+            if let (Some(cookie), Ok(source)) = (f.layout, f.text.context.cast::<ITfSource>()) {
+                // SAFETY: the cookie this source gave.
+                let _ = unsafe { source.UnadviseSink(cookie) };
+            }
+        }
+        self.unheard.set(false);
+        let number = self.entered.get().wrapping_add(1);
+        self.entered.set(number);
+        let field = context.map(|context| {
+            let sink: ITfTextLayoutSink = self.to_interface();
+            // SAFETY: the sink is let go when the field is left.
+            let layout =
+                context.cast::<ITfSource>().and_then(|s| unsafe { s.AdviseSink(&ITfTextLayoutSink::IID, &sink) }).ok();
+            Field {
+                text: Rc::new(Text::new(context.clone())),
+                number,
+                kind: Rc::default(),
+                reading: Rc::default(),
+                layout,
+                placed: Rc::default(),
+            }
+        });
+        self.field.replace(field.clone());
+        (field, true)
+    }
+
+    // `again`: the engine is told of the field, and tells the mode, even where it was this one before.
+    fn focus(&self, context: Option<&ITfContext>, again: bool) {
+        let (field, entered) = self.enter(context);
+        if !entered && !again {
+            return;
+        }
+        if let Some(field) = &field {
+            self.read_kind(field);
+        }
+        self.told_of(
+            field.map_or(Request::Focus { context: None, field: message::Field::default() }, |field| field.told()),
+        );
+    }
+
+    // `focus`: of the field typed in now
+    fn told_of(&self, focus: Request) {
+        self.note(|| format!("{} {focus:?}", program()));
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(focus) {
+            self.mode(shown.chinese);
+        }
+    }
+
+    // Reads what the field is, now or as soon as the program lets it be; whether that is another kind than before.
+    fn read_kind(&self, field: &Field) -> bool {
+        let before = field.kind.get();
+        match scope::read(&field.text.context, self.client()) {
+            Read::Is(kind) => field.kind.set(Some(kind)),
+            // what it was still holds; with nothing known it is typed in, and teaches nothing
+            Read::Failed => field.kind.set(before.or(Some(UNTOLD))),
+            Read::Refused => {
+                if !field.reading.replace(true) {
+                    let (service, of) = (self.to_object(), field.clone());
+                    let read = scope::read_later(&field.text.context, self.client(), move |kind| {
+                        of.reading.set(false);
+                        let before = of.kind.get();
+                        of.kind.set(kind.or(before).or(Some(UNTOLD)));
+                        let here = service.field().is_some_and(|f| Rc::ptr_eq(&f.kind, &of.kind));
+                        if here && of.kind.get() != before {
+                            service.turned_into(&of);
+                        }
+                    });
+                    if !read {
+                        field.reading.set(false);
+                    }
+                }
+                return false;
+            }
+        }
+        field.kind.get() != before
+    }
+
+    // The field is of another kind from now on: what is typed in it stays as its letters, and nothing is on show over it.
+    fn turned_into(&self, field: &Field) {
+        self.finish();
+        if field.secret() {
+            self.unheard.set(false);
+        }
+        self.told_of(field.told());
+    }
+
+    // The field a key is for, the engine told of it first. None: one whose keys are the program's, and then nothing of
+    // ours stays over it.
+    fn typed_in(&self, context: &ITfContext, key: &Key) -> Option<Field> {
+        let takes = takes_keys(context);
+        if takes {
+            self.focus(Some(context), false);
+            // before each key that may start a code: a browser has one context for many fields, private windows' among them
+            if let Some(field) = self.field().filter(|f| !key.up && !f.text.composing())
+                && self.read_kind(&field)
+            {
+                self.turned_into(&field);
+            }
+        }
+        let field = self.field().filter(|_| takes);
+        if field.as_ref().is_some_and(|f| f.kind.get().is_none()) {
+            self.not_heard(key);
+        }
+        let ours = field.filter(Field::ours);
+        if ours.is_none() {
+            self.give_up();
+        }
+        ours
+    }
+
+    // An answer put into the field, and the window under it. False: the field lets nothing in, and the engine has
+    // forgotten what was typed there.
+    fn apply(&self, shown: Shown) -> bool {
+        let shown = fit(shown, self.raised.get());
+        self.mode(shown.chinese);
+        let Some(field) = self.field() else { return true };
+        field.text.add(&shown);
+        let shows = on_show(&shown);
+        self.shown.replace(shown);
+        if !shows {
+            // now, whenever the program lets the rest in
+            self.hide();
+        }
+        if field.text.settled() {
+            // one that cannot be placed at all would stay with what it had
+            if shows && !self.place(&field.text) {
+                self.hide();
+            }
+            return true;
+        }
+        self.put(&field.text) || {
+            field.text.drop_due();
+            self.abandon(&field);
+            false
+        }
+    }
+
+    // what is typed goes to nobody
+    fn abandon(&self, field: &Field) {
+        self.shown.take();
+        self.hide();
+        self.ask(Request::Reset { context: field.number });
+    }
+
+    // The window moved to where the composition is now; false: the program never lets it be read.
+    fn place(&self, text: &Rc<Text>) -> bool {
+        let Some(service) = self.on.borrow().as_ref().map(|on| on.service.clone()) else { return false };
+        let (context, text) = (text.context.clone(), text.clone());
+        let how = TF_ES_READ | TF_ES_ASYNCDONTCARE;
+        let edited = edit(&context, self.client(), how, move |cookie| {
+            service.show(&text, cookie);
+            Ok(())
+        });
+        !matches!(edited, Edited::Refused(_))
+    }
+
+    pub fn place_again(&self) {
+        if let Some(field) = self.field() {
+            self.place(&field.text);
+        }
+    }
+
+    // in an edit session
+    fn show(&self, text: &Rc<Text>, cookie: u32) {
+        if self.field().is_none_or(|f| !Rc::ptr_eq(&f.text, text)) {
+            return;
+        }
+        // the composition stays typed where the window cannot be
+        if let Err(e) = self.show_window(text, cookie) {
+            self.hide();
+            self.note(|| format!("no window in {}: {:08x}", program(), e.code().0));
+        }
+    }
+
+    fn show_window(&self, text: &Text, cookie: u32) -> Result<()> {
+        let shown = self.shown.borrow().clone();
+        if !on_show(&shown) {
+            self.hide();
+            return Ok(());
+        }
+        let range = match text.composition() {
+            // SAFETY: in the caller's edit session.
+            Some(composition) => Some(unsafe { composition.GetRange()? }),
+            // the words that may follow, or a notice: where typing goes on
+            // SAFETY: as above.
+            None => unsafe { scope::selected(&text.context, cookie)? },
+        };
+        let Some(range) = range else {
+            self.hide();
+            return Ok(());
+        };
+        if !self.list(text, &shown) {
+            self.hide_window();
+            return Ok(());
+        }
+        let mut at = RECT::default();
+        // SAFETY: in the caller's edit session; out parameters.
+        let (laid_out, owner) = unsafe {
+            let view = text.context.GetActiveView()?;
+            let mut clipped = BOOL::default();
+            let laid_out = view.GetTextExt(cookie, &range, &mut at, &mut clipped);
+            let owner = view.GetWnd().ok().filter(|w| !w.is_invalid());
+            (laid_out, owner.or_else(|| Some(GetFocus()).filter(|w| !w.is_invalid())))
+        };
+        // one window for all of a program's window's fields
+        let top = owner.map(top);
+        match laid_out {
+            // OnLayoutChange comes once it is; until then it stays where the last key had it
+            Err(e) if e.code() == TF_E_NOLAYOUT => match self.window() {
+                Some(w) if w.of(top) && w.visible() => at = self.at.get(),
+                _ => {
+                    self.hide_window();
+                    return Ok(());
+                }
+            },
+            Ok(()) if at != RECT::default() => {
+                if let Some(field) = self.field() {
+                    field.placed.set(true);
+                }
+            }
+            // scrolled out of sight
+            Ok(()) if self.field().is_some_and(|f| f.placed.get()) => {
+                self.hide_window();
+                return Ok(());
+            }
+            none => at = guessed(owner).ok_or_else(|| none.err().unwrap_or(E_FAIL.into()))?,
+        }
+        let window = match self.window().filter(|w| w.of(top)) {
+            Some(window) => window,
+            None => {
+                let window = Rc::new(self.make_window(top)?);
+                let before = self.window.replace(Some(window.clone()));
+                drop(before);
+                window
+            }
+        };
+        self.at.set(at);
+        if !window.visible() {
+            self.pane.ask(window.hwnd());
+        }
+        let painted = window.painted();
+        window.show(&shown, &at, self.pane.place())?;
+        if let Some((measured, painted)) = painted {
+            self.note(|| format!("window {painted} us, layout {measured}"));
+        }
+        if let Some(f) = window.first_use() {
+            let program = program();
+            self.note(|| {
+                format!(
+                    "{program} first window: factories {} us, text {} us, paint {} us",
+                    f.factories, f.measured, f.painted
+                )
+            });
+        }
+        Ok(())
+    }
+
+    fn make_window(&self, owner: Option<HWND>) -> Result<Window> {
+        // the window goes in Deactivate, so this holds nothing for good
+        let service = self.to_object();
+        Window::new(owner, move |did| service.did(did))
+    }
+
+    fn did(&self, did: Did) {
+        let Some(context) = self.field().map(|f| f.number) else { return };
+        if matches!(did, Did::Picked { .. }) {
+            engine::may_open();
+        }
+        let request = match did {
+            Did::Picked { page, index } => Request::Pick { context, page, index },
+            Did::Held { page, index } => Request::Hold { context, page, index },
+            Did::Chose { page, row } => Request::Choose { context, page, row },
+            Did::Turned { next } => {
+                let shown = self.shown.borrow();
+                if shown.card.is_some() || !(if next { shown.has_next } else { shown.has_previous }) {
+                    return;
+                }
+                Request::Turn { context, page: shown.page, next }
+            }
+            Did::Shut { page } => Request::Choose { context, page, row: u32::MAX },
+            Did::Moved => return self.place_again(),
+        };
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(request) {
+            self.apply(shown);
+        }
+    }
+
+    pub fn pick(&self, index: u32) {
+        let (page, Some(field)) = (self.shown.borrow().page, self.field()) else { return };
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) =
+            self.ask(Request::Pick { context: field.number, page, index })
+        {
+            self.apply(shown);
+        }
+    }
+
+    fn pressed(&self, what: mode::Pressed) {
+        match what {
+            mode::Pressed::Turned => self.toggle(),
+            mode::Pressed::Menu(at, area) => self.menu(at, area),
+        }
+    }
+
+    // the menu of the mode by the clock
+    fn menu(&self, at: POINT, area: Option<RECT>) {
+        let Some(Reply { answer: Answer::Menu(lines), .. }) = self.ask(Request::Menu) else { return };
+        // SAFETY: a plain question.
+        let owner = Some(unsafe { GetFocus() }).filter(|w| !w.is_invalid());
+        let _ = menu::choose(owner, at, area, &lines, |chosen| {
+            let Some(id) = lines.get(chosen).map(|l| l.id.clone()) else { return };
+            let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
+            engine::may_open();
+            if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::MenuPick { context, id }) {
+                self.apply(shown);
+            }
+        });
+    }
+
+    // the mode by the clock was clicked
+    fn toggle(&self) {
+        let chinese = self.on.borrow().as_ref().is_some_and(|on| on.mode.chinese());
+        self.turn(!chinese);
+    }
+
+    // the system's switch was turned, here or by a program
+    fn turned(&self) {
+        let Some((open, shown)) = self.on.borrow().as_ref().and_then(|on| Some((on.open.clone()?, on.mode.chinese())))
+        else {
+            return;
+        };
+        if let Some(chinese) = open.is().filter(|c| *c != shown) {
+            self.turn(chinese);
+        }
+    }
+
+    fn turn(&self, chinese: bool) {
+        let context = self.field().filter(|f| !f.secret()).map(|f| f.number);
+        if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Mode { context, chinese }) {
+            self.apply(shown);
+        }
+    }
+
+    // A key the program gets may change its text, where the next letter would overwrite the composition and all in it.
+    pub fn give_up(&self) {
+        let offers = !self.shown.borrow().candidates.is_empty();
+        if let Some(field) = self.field().filter(|f| f.text.composing() || offers) {
+            self.leave(&field.text);
+            self.ask(Request::Reset { context: field.number });
+        } else {
+            // a notice
+            self.shown.take();
+            self.hide();
+        }
+    }
+
+    // the key that turns a page, where one of the keyboard on the screen's for it was pressed over candidates
+    fn page_key(&self, w: WPARAM) -> WPARAM {
+        let offers = !self.shown.borrow().candidates.is_empty();
+        let key = touch::page_key(w.0 as u16).filter(|_| offers);
+        key.map_or(w, |k| WPARAM(k.into()))
+    }
+
+    // TSF's question: no more than a question, as a program may ask it and never give the key.
+    fn would_take(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
+        let would = || {
+            let field = context.ok()?;
+            let w = self.page_key(w);
+            if w.0 == usize::from(VK_PACKET.0) && !up {
+                self.give_up();
+            }
+            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+                return Ok(false);
+            };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
+            let would = match self.ask(Request::WouldTake { context, key }) {
+                Some(Reply { answer: Answer::Would(would), .. }) => !self.goes_on(&key, up) && would,
+                _ => {
+                    self.not_heard(&key);
+                    return Ok(false);
+                }
+            };
+            if !would {
+                self.tell(Request::Seen { context, key });
+                if !up && keys::acts(key.sym) {
+                    self.give_up();
+                }
+            }
+            Ok(would)
+        };
+        // a failure is a key not taken, which the program then has
+        Ok(guard(would).unwrap_or(false).into())
+    }
+
+    fn key(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM, up: bool) -> Result<BOOL> {
+        let key = || {
+            let field = context.ok()?;
+            let w = self.page_key(w);
+            let Some(key) = key_of(w, l, up, self.time_of((w, l, up))).map(|k| self.as_seen(k)) else {
+                return Ok(false);
+            };
+            let Some(Field { number: context, .. }) = self.typed_in(field, &key) else { return Ok(false) };
+            if self.goes_on(&key, up) {
+                return Ok(false);
+            }
+            let was_up = self.link.borrow().as_ref().is_some_and(Link::is_up);
+            if let Some(Reply { answer: Answer::Shown(shown), .. }) = self.ask(Request::Key { context, key }) {
+                let taken = shown.taken;
+                let taken = self.apply(shown) && taken;
+                if !taken && !up && keys::acts(key.sym) {
+                    self.give_up();
+                }
+                return Ok(taken);
+            }
+            self.not_heard(&key);
+            // The engine went between the question, which said yes, and this. Not every program types a key it was told
+            // is taken, so its character goes in here.
+            let typed = keys::types(key.sym, key.states).filter(|_| was_up && !up);
+            Ok(typed.is_some_and(|c| self.type_in(c)))
+        };
+        Ok(guard(key).unwrap_or(false).into())
+    }
+
+    // The key is the program's, and the engine was not told: a letter begins a word that goes on there, and any other ends it.
+    fn not_heard(&self, key: &Key) {
+        if !key.up && keys::acts(key.sym) {
+            self.unheard.set(keys::is_letter(key));
+        }
+    }
+
+    // Whether the key is of a word begun with no engine, which any other key ends.
+    fn goes_on(&self, key: &Key, up: bool) -> bool {
+        if !up && !keys::is_letter(key) && keys::acts(key.sym) {
+            self.unheard.set(false);
+        }
+        self.unheard.get() && keys::is_letter(key)
+    }
+
+    fn type_in(&self, c: char) -> bool {
+        self.field().is_some_and(|field| {
+            field.text.add_typed(c);
+            self.put(&field.text) || {
+                field.text.drop_due();
+                false
+            }
+        })
+    }
+
+    fn turn_on(&self, manager: &ITfThreadMgr, client: u32) -> Result<()> {
+        self.raised.set(who::raised());
+        let mode = ComObject::new(Mode::new());
+        let ear = Ear::new(mode.clone())
+            .inspect_err(|e| youmo_win_common::diag::note(|| format!("the taskbar is not heard: {:08x}", e.code().0)));
+        let on = On {
+            manager: manager.clone(),
+            client,
+            sinks: Vec::new(),
+            mode: mode.clone(),
+            _ear: ear.ok().map(Rc::new),
+            open: None,
+            service: self.to_object(),
+        };
+        self.on.replace(Some(on));
+        // both let go in `turn_off`, as they hold this
+        let (clicked, turned) = (self.to_object(), self.to_object());
+        mode.on_click(Some(Rc::new(move |what| clicked.pressed(what))));
+        let open = Open::new(manager, client, move || turned.turned()).ok();
+        if let Some(on) = self.on.borrow_mut().as_mut() {
+            on.open = open;
+        }
+        let advised = |cookie: u32| {
+            if let Some(on) = self.on.borrow_mut().as_mut() {
+                on.sinks.push(cookie);
+            }
+        };
+        // SAFETY: the sinks are let go in `turn_off`.
+        unsafe {
+            let source: ITfSource = manager.cast()?;
+            let (events, focus): (ITfThreadMgrEventSink, ITfThreadFocusSink) =
+                (self.to_interface(), self.to_interface());
+            advised(source.AdviseSink(&ITfThreadMgrEventSink::IID, &events)?);
+            advised(source.AdviseSink(&ITfThreadFocusSink::IID, &focus)?);
+            let button: ITfLangBarItemButton = mode.to_interface();
+            if let Ok(bar) = manager.cast::<ITfLangBarItemMgr>() {
+                let _ = bar.AddItem(&button);
+            }
+        }
+        let _ = touch::advise(manager, client);
+        self.link.replace(Some(Link::new(Dialer::new())));
+        self.focus(self.focused_context().as_ref(), false);
+        Ok(())
+    }
+
+    // Apart from the rest: TSF gives keys to no client but a text service it activated itself.
+    fn take_keys(&self, manager: &ITfThreadMgr, client: u32) -> Result<()> {
+        let keys: ITfKeyEventSink = self.to_interface();
+        // SAFETY: let go in `turn_off`.
+        unsafe { manager.cast::<ITfKeystrokeMgr>()?.AdviseKeyEventSink(client, &keys, true) }
+    }
+
+    // the field TSF has in focus on this thread
+    fn focused_context(&self) -> Option<ITfContext> {
+        let manager = self.on.borrow().as_ref()?.manager.clone();
+        // SAFETY: no document in focus is no field.
+        unsafe { manager.GetFocus().and_then(|d| d.GetTop()) }.ok()
+    }
+
+    fn turn_off(&self) {
+        self.focus(None, false);
+        self.link.take();
+        // outside the borrow: its end sends messages
+        let window = self.window.take();
+        drop(window);
+        let Some(on) = self.on.take() else { return };
+        on.mode.on_click(None);
+        if let Some(open) = &on.open {
+            open.close();
+        }
+        touch::unadvise(&on.manager, on.client);
+        // SAFETY: what `turn_on` made.
+        unsafe {
+            if let Ok(bar) = on.manager.cast::<ITfLangBarItemMgr>() {
+                let button: ITfLangBarItemButton = on.mode.to_interface();
+                let _ = bar.RemoveItem(&button);
+            }
+            if let Ok(keys) = on.manager.cast::<ITfKeystrokeMgr>() {
+                let _ = keys.UnadviseKeyEventSink(on.client);
+            }
+            if let Ok(source) = on.manager.cast::<ITfSource>() {
+                for sink in on.sinks {
+                    let _ = source.UnadviseSink(sink);
+                }
+            }
+        }
+    }
+}
+
+impl ITfTextInputProcessor_Impl for TextService_Impl {
+    fn Activate(&self, manager: Ref<ITfThreadMgr>, client: u32) -> Result<()> {
+        self.ActivateEx(manager, client, 0)
+    }
+
+    fn Deactivate(&self) -> Result<()> {
+        guard(|| {
+            let began = Instant::now();
+            self.turn_off();
+            youmo_win_common::diag::note(|| format!("deactivated in {} us", began.elapsed().as_micros()));
+            Ok(())
+        })
+    }
+}
+
+impl ITfTextInputProcessorEx_Impl for TextService_Impl {
+    fn ActivateEx(&self, manager: Ref<ITfThreadMgr>, client: u32, _: u32) -> Result<()> {
+        guard(|| {
+            let manager = manager.ok().map_err(|_| E_INVALIDARG)?;
+            let began = Instant::now();
+            let on = self.turn_on(manager, client).and_then(|()| self.take_keys(manager, client));
+            youmo_win_common::diag::note(|| format!("activated in {} us: {on:?}", began.elapsed().as_micros()));
+            on.inspect_err(|_| self.turn_off())
+        })
+    }
+}
+
+impl ITfKeyEventSink_Impl for TextService_Impl {
+    fn OnSetFocus(&self, _: BOOL) -> Result<()> {
+        Ok(())
+    }
+
+    fn OnTestKeyDown(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.would_take(context, w, l, false)
+    }
+
+    fn OnTestKeyUp(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.would_take(context, w, l, true)
+    }
+
+    fn OnKeyDown(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.key(context, w, l, false)
+    }
+
+    fn OnKeyUp(&self, context: Ref<ITfContext>, w: WPARAM, l: LPARAM) -> Result<BOOL> {
+        self.key(context, w, l, true)
+    }
+
+    fn OnPreservedKey(&self, _: Ref<ITfContext>, _: *const GUID) -> Result<BOOL> {
+        Ok(false.into())
+    }
+}
+
+impl ITfThreadMgrEventSink_Impl for TextService_Impl {
+    fn OnInitDocumentMgr(&self, _: Ref<ITfDocumentMgr>) -> Result<()> {
+        Ok(())
+    }
+
+    fn OnUninitDocumentMgr(&self, document: Ref<ITfDocumentMgr>) -> Result<()> {
+        guard(|| {
+            // SAFETY: a plain question.
+            let of = |f: &Field| unsafe { f.text.context.GetDocumentMgr() }.ok();
+            if self.field().is_some_and(|f| of(&f).as_ref() == document.as_ref()) {
+                self.focus(None, false);
+            }
+            Ok(())
+        })
+    }
+
+    fn OnSetFocus(&self, document: Ref<ITfDocumentMgr>, _: Ref<ITfDocumentMgr>) -> Result<()> {
+        guard(|| {
+            // SAFETY: a document's top context, or none.
+            let context = document.as_ref().and_then(|d| unsafe { d.GetTop() }.ok());
+            self.focus(context.as_ref(), false);
+            // where Windows told nobody, as a program that set the taskbar's mode in the registry alone
+            let mode = self.on.borrow().as_ref().map(|on| on.mode.clone());
+            mode.inspect(|m| {
+                m.recoloured();
+            });
+            Ok(())
+        })
+    }
+
+    // a program may put a field of its own over another in the one document
+    fn OnPushContext(&self, _: Ref<ITfContext>) -> Result<()> {
+        guard(|| {
+            self.focus(self.focused_context().as_ref(), false);
+            Ok(())
+        })
+    }
+
+    fn OnPopContext(&self, gone: Ref<ITfContext>) -> Result<()> {
+        guard(|| {
+            // it may be the top one still
+            let top = self.focused_context().filter(|top| Some(top) != gone.as_ref());
+            self.focus(top.as_ref(), false);
+            Ok(())
+        })
+    }
+}
+
+impl ITfThreadFocusSink_Impl for TextService_Impl {
+    // the mode may have changed in another program, and the engine gone and come back
+    fn OnSetThreadFocus(&self) -> Result<()> {
+        guard(|| {
+            if let Some(context) = self.focused_context() {
+                self.focus(Some(&context), true);
+            }
+            Ok(())
+        })
+    }
+
+    // the engine has one field at a time, and another program's is next
+    fn OnKillThreadFocus(&self) -> Result<()> {
+        guard(|| {
+            self.focus(None, false);
+            Ok(())
+        })
+    }
+}
+
+impl ITfDisplayAttributeProvider_Impl for TextService_Impl {
+    fn EnumDisplayAttributeInfo(&self) -> Result<IEnumTfDisplayAttributeInfo> {
+        guard(|| Ok(attribute::all()))
+    }
+
+    fn GetDisplayAttributeInfo(&self, id: *const GUID) -> Result<ITfDisplayAttributeInfo> {
+        // SAFETY: null is refused.
+        guard(|| attribute::info(unsafe { id.as_ref() }.ok_or(E_INVALIDARG)?))
+    }
+}
+
+impl ITfCompositionSink_Impl for TextService_Impl {
+    // the program's doing: the letters stay
+    fn OnCompositionTerminated(&self, cookie: u32, composition: Ref<ITfComposition>) -> Result<()> {
+        guard(|| {
+            // another's is a field left, whose end was put off
+            if let Some(field) = self.field().filter(|f| f.text.ended(composition.as_ref(), cookie)) {
+                self.abandon(&field);
+            }
+            Ok(())
+        })
+    }
+}
+
+impl ITfTextLayoutSink_Impl for TextService_Impl {
+    fn OnLayoutChange(&self, context: Ref<ITfContext>, _: TfLayoutCode, _: Ref<ITfContextView>) -> Result<()> {
+        guard(|| {
+            if let Some(field) = self.field().filter(|f| Some(&f.text.context) == context.as_ref())
+                && on_show(&self.shown.borrow())
+            {
+                self.place(&field.text);
+            }
+            Ok(())
+        })
+    }
+}

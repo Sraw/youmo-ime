@@ -4,7 +4,7 @@
 //! `NativeMatrixKernelTest` for the Rust kernel: every loop the CPU has gives the scalar kernel's bits.
 
 use youmo_engine::rerank::kernel::{MatrixKernel, Scalar};
-use youmo_engine_kernel::{Kind, Neon, has_dotprod};
+use youmo_engine_kernel::{Kind, Simd, has_dotprod};
 
 /// SplitMix64: the same numbers on every run and machine.
 struct Random(u64);
@@ -33,24 +33,34 @@ impl Random {
     }
 }
 
-fn kernels() -> Vec<&'static Neon> {
-    let mut all = vec![Neon::of(Kind::Portable)];
-    if cfg!(target_arch = "aarch64") {
-        all.push(Neon::of(Kind::Mlal));
-        if has_dotprod() {
-            all.push(Neon::of(Kind::Sdot));
-        }
-    }
-    all
+fn kernels() -> Vec<&'static Simd> {
+    Kind::ALL.into_iter().filter(|k| k.runs()).map(Simd::of).collect()
 }
 
-// a machine without SDOT (or not arm64) passes every test here on fewer loops: said, and refused where it must not
+// a CPU without some of this architecture's loops passes every test here on fewer: said past the test's capture, and
+// refused where it must not
 #[test]
 fn the_kernels_tested_are_those_this_cpu_has() {
+    use std::io::Write;
+    let mut report = String::new();
+    let of_this_architecture: &[Kind] = if cfg!(target_arch = "aarch64") {
+        &[Kind::Mlal, Kind::Sdot]
+    } else if cfg!(target_arch = "x86_64") {
+        &[Kind::Sse41, Kind::Avx2, Kind::AvxVnni, Kind::Avx512Vnni]
+    } else {
+        &[]
+    };
     let kinds: Vec<Kind> = kernels().iter().map(|k| k.kind()).collect();
-    eprintln!("kernels tested: {kinds:?}");
-    if std::env::var("YOUMO_EXPECT_SDOT").as_deref() == Ok("1") {
-        assert!(kinds.contains(&Kind::Sdot), "YOUMO_EXPECT_SDOT=1 but only {kinds:?}");
+    for kind in of_this_architecture {
+        let said = if kinds.contains(kind) { "tested" } else { "SKIPPED, this CPU does not have it" };
+        report += &format!("kernel {}: {said}\n", kind.name());
+    }
+    std::io::stderr().write_all(report.as_bytes()).unwrap();
+    assert!(kinds.contains(&Kind::Portable));
+    // the loop a CI runner's CPU is known to have: runs() alone would be its own judge
+    if let Ok(name) = std::env::var("YOUMO_EXPECT") {
+        let expected = Kind::named(&name).unwrap_or_else(|| panic!("YOUMO_EXPECT={name}: no such kernel"));
+        assert!(kinds.contains(&expected), "YOUMO_EXPECT={name} but only {kinds:?}");
     }
 }
 
@@ -135,8 +145,8 @@ fn weights(random: &mut Random, kind: usize, rows: usize, columns: usize) -> Vec
         .collect()
 }
 
-// 16s for SDOT, the rest for its fallbacks and the loops' tails; then the sentence models' own
-const SHAPES: [(usize, usize); 12] = [
+// 16s for SDOT, the rest for its fallbacks and the loops' tails; rows for every tile; then the sentence models' own
+const SHAPES: [(usize, usize); 15] = [
     (5, 16),
     (64, 448),
     (3, 1792),
@@ -146,6 +156,9 @@ const SHAPES: [(usize, usize); 12] = [
     (1, 1),
     (0, 8),
     (3, 0),
+    (23, 31),
+    (11, 32),
+    (29, 47),
     (576, 192),
     (192, 768),
     (2, 7),
@@ -175,7 +188,8 @@ fn int8_products_are_the_scalar_bits_on_every_kernel() {
 
 #[test]
 fn minus_128_activations_are_summed_exactly_on_every_kernel() {
-    // quantize never gives -128; a -128 × -128 pair would overflow MLAL's int16, so those go to the portable loop
+    // quantize never gives -128; a -128 × -128 pair would overflow the int16 of MLAL, SSE4.1 and AVX2, so those go to
+    // the portable loop
     let mut random = Random(2);
     for kernel in kernels() {
         for m in 1..=7 {
@@ -199,7 +213,7 @@ fn minus_128_activations_are_summed_exactly_on_every_kernel() {
 
 // the loop dots_q8 ran for [columns] and [m] vectors on random values, a -128 activation first if [minus_128]; each
 // call its own numbers
-fn ran(kernel: &Neon, seed: u64, columns: usize, m: usize, minus_128: bool) -> Kind {
+fn ran(kernel: &Simd, seed: u64, columns: usize, m: usize, minus_128: bool) -> Kind {
     let mut random = Random(seed);
     let q: Vec<u8> = (0..3 * columns).map(|_| random.byte()).collect();
     let xq: Vec<i8> = (0..m * columns)
@@ -211,7 +225,7 @@ fn ran(kernel: &Neon, seed: u64, columns: usize, m: usize, minus_128: bool) -> K
 // the sums are the same on every loop: a dispatch gone wrong (all portable) shows here, not in the bits
 #[test]
 fn each_kernel_runs_where_the_table_says() {
-    use Kind::{Mlal, Portable, Sdot};
+    use Kind::{Avx2, Avx512Vnni, AvxVnni, Mlal, Portable, Sdot, Sse41};
     // (the kernel chosen, columns, vectors, a -128 among them, the loop that runs, why)
     let table = [
         (Sdot, 448, 1, false, Sdot, "16s: SDOT, one vector too"),
@@ -224,6 +238,14 @@ fn each_kernel_runs_where_the_table_says() {
         (Mlal, 448, 2, false, Mlal, "several: MLAL, 16s or not"),
         (Mlal, 33, 7, false, Mlal, "several, not 16s"),
         (Mlal, 448, 3, true, Portable, "-128"),
+        (Sse41, 33, 1, false, Sse41, "SSE4.1 for any shape"),
+        (Sse41, 448, 3, true, Portable, "a -128 would overflow its int16"),
+        (Avx2, 33, 1, false, Avx2, "AVX2 for any shape"),
+        (Avx2, 448, 3, true, Portable, "a -128 would overflow its int16"),
+        (AvxVnni, 33, 1, false, AvxVnni, "VNNI for any shape"),
+        (AvxVnni, 448, 3, true, AvxVnni, "its int32 sums take -128"),
+        (Avx512Vnni, 33, 1, false, Avx512Vnni, "VNNI for any shape"),
+        (Avx512Vnni, 448, 3, true, Avx512Vnni, "its int32 sums take -128"),
         (Portable, 448, 1, false, Portable, "the portable loop whatever the shape"),
         (Portable, 448, 3, false, Portable, "several vectors"),
         (Portable, 33, 2, false, Portable, "not 16s"),
@@ -234,7 +256,7 @@ fn each_kernel_runs_where_the_table_says() {
         .enumerate()
         .filter(|(_, row)| have.contains(&row.0))
         .filter_map(|(seed, &(kind, columns, m, minus_128, expected, why))| {
-            let got = ran(Neon::of(kind), seed as u64, columns, m, minus_128);
+            let got = ran(Simd::of(kind), seed as u64, columns, m, minus_128);
             (got != expected).then(|| format!("{kind:?} {columns} × {m}: {got:?}, not {expected:?} ({why})"))
         })
         .collect();
@@ -276,15 +298,56 @@ fn float_products_are_the_scalar_bits() {
 }
 
 #[test]
-fn sdot_only_where_the_cpu_has_it() {
-    assert_eq!(Neon::best().kind(), Neon::of(Kind::Sdot).kind());
-    let expected = match (cfg!(target_arch = "aarch64"), has_dotprod()) {
-        (false, _) => [Kind::Portable; 3],
-        (true, true) => [Kind::Sdot, Kind::Mlal, Kind::Portable],
-        (true, false) => [Kind::Mlal, Kind::Mlal, Kind::Portable],
+fn a_kernel_this_cpu_lacks_is_the_next_best_it_has() {
+    use Kind::{Avx2, Avx512Vnni, AvxVnni, Mlal, Portable, Sdot, Sse41};
+    let orders: [&[Kind]; 2] = [&[Sdot, Mlal, Portable], &[AvxVnni, Avx512Vnni, Avx2, Sse41, Portable]];
+    for order in orders {
+        for (i, &kind) in order.iter().enumerate() {
+            let expected = order[i..].iter().copied().find(|k| k.runs()).unwrap();
+            assert_eq!(expected, Simd::of(kind).kind(), "{kind:?}");
+        }
+    }
+    let best = match (cfg!(target_arch = "aarch64"), has_dotprod()) {
+        (true, true) => Sdot,
+        (true, false) => Mlal,
+        (false, _) => Simd::of(AvxVnni).kind(),
     };
-    let got = [Kind::Sdot, Kind::Mlal, Kind::Portable].map(|k| Neon::of(k).kind());
-    assert_eq!(expected, got);
+    assert_eq!(best, Simd::best().kind());
+    for kind in Kind::ALL {
+        assert_eq!(Some(kind), Kind::named(kind.name()));
+    }
+}
+
+// GELU and the log-sums are the core's own loops compiled for the CPU's features: no bit may come of that
+#[test]
+fn the_float_formulas_are_the_scalar_bits() {
+    let mut random = Random(5);
+    let special = [0.0, -0.0, f32::NAN, f32::INFINITY, f32::NEG_INFINITY, f32::MAX, f32::MIN, f32::from_bits(1), -87.3];
+    for kernel in kernels() {
+        for vocab in [1, 7, 8, 63, 64, 65, 8192] {
+            for kind in 0..5 {
+                let x: Vec<f32> = (0..3 * vocab)
+                    .map(|i| match (kind, i % 13) {
+                        (0, _) => random.gaussian(),
+                        (1, _) => random.gaussian() * 40.0,
+                        (2, _) => -0.0,
+                        (3, 5) => special[i / 13 % special.len()],
+                        (3, _) => random.gaussian() * 8.0,
+                        _ => f32::from_bits(random.next() as u32),
+                    })
+                    .collect();
+                let what = format!("{:?} {vocab} kind {kind}", kernel.kind());
+                let (mut expected, mut actual) = (x.clone(), x.clone());
+                Scalar.gelu_all(&mut expected);
+                kernel.gelu_all(&mut actual);
+                assert_bits(&format!("gelu {what}"), &expected, &actual);
+                let (mut expected, mut actual) = ([0f32; 3], [0f32; 3]);
+                Scalar.log_sums(&x, 3, vocab, &mut expected);
+                kernel.log_sums(&x, 3, vocab, &mut actual);
+                assert_bits(&format!("log sums {what}"), &expected, &actual);
+            }
+        }
+    }
 }
 
 // contract: the parity fixture's models, which Kotlin's engine scores with the scalar kernel's bits
@@ -312,7 +375,7 @@ fn the_parity_models_score_the_same_on_every_kernel() {
 #[test]
 fn sizes_past_usize_are_refused_not_read() {
     const WRAPS: usize = usize::MAX / 2 + 1;
-    type Call = fn(&Neon);
+    type Call = fn(&Simd);
     let rows: [(&str, Call); 2] = [
         ("the int8 products", |k| {
             k.dots_q8(&[0; 16], 2, &[0; 16], 1, WRAPS, &mut [0; 16]);
@@ -322,7 +385,7 @@ fn sizes_past_usize_are_refused_not_read() {
     let failed: Vec<String> = rows
         .iter()
         .filter_map(|(why, call)| {
-            let caught = std::panic::catch_unwind(|| call(Neon::of(Kind::Portable))).err();
+            let caught = std::panic::catch_unwind(|| call(Simd::of(Kind::Portable))).err();
             let message = caught.and_then(|p| {
                 p.downcast_ref::<String>().cloned().or_else(|| p.downcast_ref::<&str>().map(|s| s.to_string()))
             });

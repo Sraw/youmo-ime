@@ -349,9 +349,13 @@ impl TempMode for QuickPhrase {
         state_ref(ic).is_some_and(|s| s.active)
     }
 
+    fn triggered_by(&self, key: Key) -> bool {
+        TRIGGER_KEYS.iter().any(|&t| temp_keys::check(key, t))
+    }
+
     /// `triggerTempMode`.
     fn trigger(&mut self, ic: &mut InputContext, e: &KeyEvent, out: &mut Vec<TempEvent>) -> bool {
-        if e.release || !TRIGGER_KEYS.iter().any(|&t| temp_keys::check(e.key(), t)) {
+        if e.release || !self.triggered_by(e.key()) {
             return false;
         }
         self.start(ic, out);

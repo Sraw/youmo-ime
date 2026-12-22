@@ -7,6 +7,7 @@ use youmo_engine::text::Text;
 #[derive(Clone, Debug, Default, PartialEq, Eq, Hash)]
 pub struct Utf16(pub Text);
 
+#[cfg(feature = "binding")]
 uniffi::custom_type!(Utf16, Vec<u8>, {
     lower: |t| t.0.iter().flat_map(|u| u.to_le_bytes()).collect(),
     try_lift: |b| {

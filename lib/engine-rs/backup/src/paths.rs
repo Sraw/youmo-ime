@@ -6,6 +6,7 @@ use crate::Refusal;
 use crate::limits::{ENTRIES, NAMES_BYTES};
 use std::collections::HashMap;
 use std::collections::hash_map::Entry;
+use std::path::Path;
 use unicode_normalization::{UnicodeNormalization, is_nfc};
 
 pub const SEGMENT_BYTES: usize = 255;
@@ -14,6 +15,12 @@ pub const PATH_BYTES: usize = 512;
 /// a backup's deepest is six
 pub const SEGMENTS: usize = 16;
 pub const ID_BYTES: usize = 64;
+
+/// A file's place as `Names` reads it, `/` between names: Windows writes `\` where a joined name wrote `/`.
+pub(crate) fn place(p: &Path) -> String {
+    let s = p.to_string_lossy();
+    if cfg!(windows) { s.replace('\\', "/") } else { s.into_owned() }
+}
 
 /// A segment as a file system that folds case compares it (ext4's and f2fs's way): characters nobody sees dropped,
 /// case folded in full (`ß` is `ss`), in one form.
@@ -51,8 +58,25 @@ pub fn valid_name(name: &str) -> bool {
         && body.split('/').all(fits)
 }
 
-pub fn check_name(name: &str) -> Result<(), Refusal> {
-    if valid_name(name) { Ok(()) } else { Err(Refusal::BadPath) }
+/// Whether Windows keeps [name] as it is, put under a directory: no `:` (`C:x` is relative to a drive's own
+/// directory and replaces the path it is joined to, `a:b` is a file's stream), none of `<>"|?*`, no segment ending in
+/// `.` or ` ` (dropped, so two names land on one file), no device's name (`CON`, `com1.txt`). The phones take them
+/// all, and a backup made there may carry one: only Windows holds a name to this ([fits_here]).
+pub fn windows_keeps(name: &str) -> bool {
+    let segment = |s: &str| {
+        let stem = s.split('.').next().unwrap_or(s).trim_end_matches(' ').to_ascii_uppercase();
+        let device = matches!(stem.as_str(), "CON" | "PRN" | "AUX" | "NUL" | "CONIN$" | "CONOUT$")
+            || ["COM", "LPT"].iter().filter_map(|d| stem.strip_prefix(d)).any(|n| {
+                matches!(n, "0" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "9" | "\u{b9}" | "\u{b2}" | "\u{b3}")
+            });
+        !device && !s.ends_with(['.', ' ']) && !s.contains([':', '<', '>', '"', '|', '?', '*'])
+    };
+    name.strip_suffix('/').unwrap_or(name).split('/').all(segment)
+}
+
+/// Whether [name] may be a path on this system: [windows_keeps] on Windows, anything [valid_name] takes elsewhere.
+pub fn fits_here(name: &str) -> bool {
+    !cfg!(windows) || windows_keeps(name)
 }
 
 /// The name as a writer puts it: iOS may hand a file's name over in NFD.
@@ -120,10 +144,9 @@ impl Names {
     }
 
     /// One more entry's name held to every rule and to what all names may take: each directory counts as an entry,
-    /// listed or not.
+    /// listed or not. It may be one this system cannot keep ([fits_here]), and is then not to be put anywhere.
     pub(crate) fn take(&mut self, name: &str) -> Result<(), Refusal> {
-        check_name(name)?;
-        if !self.add(name) {
+        if !valid_name(name) || !self.add(name) {
             return Err(Refusal::BadPath);
         }
         if self.nodes.len() as u64 > ENTRIES {
@@ -217,7 +240,38 @@ mod tests {
         ] {
             assert!(!valid_name(bad), "{bad:?}");
         }
-        assert_eq!(check_name(nfd), Err(Refusal::BadPath));
+        assert!(!valid_name(nfd));
+        // what Windows keeps: none of these is any other platform's fault
+        for kept in
+            ["themes/mine/theme.xml", "a/b..c", "a/.hidden", "a/console.xml", "a/com10", "a/lpt", "a/nul_x", "x/"]
+        {
+            assert!(windows_keeps(kept), "{kept}");
+        }
+        for bad in [
+            "C:x",
+            "a/C:x",
+            "a/b:stream",
+            "a/b.",
+            "a/b ",
+            "a./b",
+            "CON",
+            "a/con",
+            "a/Nul.txt",
+            "a/aux .x",
+            "a/COM1",
+            "a/lpt\u{b9}",
+            "a/conout$",
+            "a/b?",
+            "a/<b>",
+            "a/b|c",
+            "a/\"b\"",
+            "a/b*",
+            "con/",
+        ] {
+            assert!(valid_name(bad) && !windows_keeps(bad), "{bad:?}");
+            assert_eq!(fits_here(bad), !cfg!(windows), "{bad:?}");
+            assert_eq!(Names::default().take(bad), Ok(()), "{bad:?}: a phone's backup may hold it");
+        }
         assert!(valid_name(&to_nfc(nfd)));
         assert!(valid_name(&"x".repeat(SEGMENT_BYTES)) && valid_name(&vec!["a"; SEGMENTS].join("/")));
     }

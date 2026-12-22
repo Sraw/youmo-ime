@@ -226,6 +226,9 @@ def compared(sent, back, lost=lambda line: False, gained=lambda line: False):
 
 def not_on(platform):
     """whether a dump's line is a setting a backup restored on [platform] does not keep (the settings schema's)"""
+    if platform == "windows":
+        # it keeps a phone's for the phone, but not the size of its window where that was never changed
+        return lambda line: line == "setting\tcandidates_window_font_size=20"
     with open(SCHEMA, encoding="utf-8") as f:
         kept = {d["key"] for d in json.load(f)["settings"]
                 if platform in d["platforms"] and not d.get("local") and d["store"] != "row"}
@@ -276,7 +279,7 @@ def round_trip(g):
         return g.blocked("new build's backup", err)
     sent = youmo_backup("dump", first)
     rounds = []
-    for order in (("ios", "ohos"), ("ohos", "ios")):
+    for order in (("ios", "ohos"), ("ohos", "ios"), ("windows",)):
         at, held = first, sent
         for platform in order:
             name = f"{'-'.join(order)}-{platform}"

@@ -471,10 +471,29 @@ per line.
   converter (`opencc-s2tw.data` read in place) and the status area. They know no input context type nor key pipeline: a context is a key the caller keeps (never reused), keys come in as sym and
   states, and their callbacks come out in order as `ModuleEvent`s. `tests/chinese_converter_golden.rs` holds s2tw to
   ime-eval's 82,800 OpenCC cases; `tests/chinese_addons.rs` has the module cases.
-- `kernel` (`youmo-engine-kernel`): youmo-matrix's C++ kernel as that `MatrixKernel`, the one crate besides the
-  bindings with `unsafe`: SDOT where the CPU has dotprod (detected at run time) and the columns are 16s, NEON's
-  widening multiplies (MLAL) for several vectors, else the scalar loop; the scalar bits on each, held by its tests,
-  and `cargo bench -p youmo-engine-kernel` times them on the models' shapes.
+- `kernel` (`youmo-engine-kernel`): that `MatrixKernel` in SIMD, the one crate besides the bindings with `unsafe`, a
+  `Kind` a loop, `Simd::best` the best the CPU reports (the binding takes it where no kernel is named: on every platform but
+  Android, and there for an SDOT whose trial has not passed, `DeviceProfile.rustKernel`). Each gives the scalar bits, held
+  by its tests, which say on stderr which loops this CPU skipped and fail without the one `YOUMO_EXPECT` names (CI: `AVX2`
+  on x64, `SDOT` on arm64);
+  `cargo bench -p youmo-engine-kernel` times them on the models' shapes. On arm64, youmo-matrix's C++ kernel: SDOT where
+  the CPU has dotprod and the columns are 16s, NEON's widening multiplies (MLAL) for several vectors, else the scalar loop.
+  On x86-64 (`x64.rs`), whatever the shape:
+
+  | `Kind` | Asks for | Whose | A row's 16 or 32 columns |
+  |---|---|---|---|
+  | `AvxVnni` | `avxvnni`, `avx2` | Intel since Alder Lake, AMD since Zen 5 | VPDPBUSD on w + 128 and x, 128 × Σx taken off once a vector |
+  | `Avx512Vnni` | `avx512vnni`, `avx512vl`, `avx2` | Intel's Core of Ice Lake, Tiger Lake and Rocket Lake, servers since Cascade Lake; AMD since Zen 4 | the same loop in the other encoding, 256 bits too |
+  | `Avx2` | `avx2` | Intel's Core and Xeon since Haswell, its Pentium and Celeron since Tiger Lake (Comet Lake's still have SSE4.2 at most), its small cores since Gracemont; AMD since Excavator and Zen | PMADDUBSW on \|w\| and x with w's sign, then PMADDWD by ones |
+  | `Sse41` | `sse4.1` | nearly all the rest | the same at 128 bits |
+
+  The 10th generation of Intel's Core is split: Ice Lake's has VNNI, Comet Lake's AVX2 alone. `is_x86_feature_detected!`
+  answers for AVX's registers and AVX-512's only where the system saves them too (OSXSAVE, then XCR0 by XGETBV: bits 1–2,
+  and 5–7 for AVX-512). A -128 among the activations, which quantize never gives, sends SSE4.1's and AVX2's to the scalar
+  loop. The x86-64 kernels also run the core's own quantize, GELU and log-sums, compiled for AVX2 or SSE4.1: the same
+  source, so the same bits (they are compiled without FMA), `floor` an instruction and several numbers at a time. AVX-512's
+  encoding and the CPUs without one loop or another are tested by Intel's SDE (`sde -icl`, `-spr`, `-hsw`, `-nhm`,
+  `-mrm -- <the tests' exe>`), and by CI on a runner that has it.
 - `ffi` (`youmo-engine-ffi`, a cdylib): the engine bound for Android and the JVM tests by UniFFI, one exported
   `RustEngine` whose methods are `EngineDoors`' (texts cross as UTF-16, lone surrogates kept). It owns the mapped
   files and the engine over them as layered self-cells (`owner`), maps what the app's `EngineListener` opens (a
@@ -582,6 +601,163 @@ per line.
   engine on memory alone (`keeps` false). What the disk refuses is told, as Android's `learningUnkept`: `take_unkept` once a
   refusal, `refused` counted around one act (a menu's act says it was not saved, an app's word op ends `unsaved`), and
   `take_kept_aside` a record set aside unread, which the keyboard or the iPhone app's word pages say. Messages go to the platform's `Sink` as they come and are kept for `take_logs`.
+- `wire` (`youmo-wire`): no dependencies, as it is loaded into every program that takes text. What a desktop text service
+  and the engine's process say to each other, over a named pipe or a Unix socket: `message` (the messages and their
+  bytes), `link` (a call's deadline, the breaker that leaves every key to the program from the first call that fails
+  until a connection made in the background is up, and the numbers that keep a key given up from being typed later).
+  An engine answers a text service of its own protocol version and of any before it back to test.2's; one newer is refused at
+  `hello`, and that program's keys go to it untouched, with nothing said, until it is restarted (only a program left open
+  while an older build is put back over a newer one meets it).
+- `desk` (`youmo-desk`): the engine side of `wire` over one `Typist`: which program's field is typed in, the shortcuts
+  (`board`'s), and keys refused for coming late or twice. A text service asks `would_take` first, which changes nothing
+  (`Typist::would_take`), then gives the key (`Key`) or, where the answer was no, tells of it (`Seen`), so the shortcuts and
+  the host still note what went by. The answer is yes too for a key the program keeps but that first commits or puts away
+  what is shown, and then `desk` puts the key's character in itself and calls it taken, as not every program types a key it
+  was told is taken. Its tests walk `parity/keys/hardware-keys-in.txt` and random typing against `hardware_key` alone, in
+  every input method, with the toggles, the keypad, quick input and settings changed in the middle. A program that is not
+  in front cannot take the field from the one that is, and whoever does not hold it is told the mode and nothing else,
+  when it greets too (not that the field in front is secret), and a code stops at 256 characters. A field is told of with its kind (`wire`'s `Field`): in a secret one every key is
+  the program's, in a private one, in one never told of, and in a program the user is not in, nothing is learned. `Mode`
+  sets 中 or 英 from outside the keys, but not while a secret field is typed in. The keys a desktop has of its own are
+  `Shortcuts::Shift`'s, each with its repeats and release: Shift+Delete with a candidate highlighted is always taken, as
+  it cuts in a program, and forgets what was learned of it; Ctrl+Shift+\ opens quick input, whose keys on Android are
+  the system's here; Shift+Space with nothing typed turns full width. Each of these, and the host's own Ctrl+.,
+  Ctrl+Shift+F and the two Unicode keys, is matched by the key's virtual-key code (`wire`'s `Key::vk`; the US layout's for
+  a text service that tells none), not the character, and is the user's to set (`bindings.rs`, the Windows-only setting
+  `desk_shortcuts`): the key set for one of the host's is told to it as the key the host knows it by (a French keyboard's
+  Ctrl+. is another character), another act set on a key the host let go is that act, and a key the host would take by
+  its character but is set for none goes to the program, an English word typed going in first. A character typed with
+  AltGr is told without Ctrl and Alt and with `Key::alt_gr`, so a shortcut set with AltGr is Ctrl+Alt still. The words that may follow have no numbers, as a digit types itself; English's digit picks only where the text
+  service shows the list (`Key::unseen`), else the word goes in as typed and the digit after it. A candidate held (`Hold`) has the phone's card of it (`card.rs`, from `typist`'s menu) in the
+  candidates' place until a row ends it, Esc or any other key; a program copies by itself, so the rows that copy are
+  left out. What is on show has a number (`Shown.page`), counted for each program by itself, which a click gives back:
+  one on what is there no more does nothing. `Menu` is the mode's menu by the clock: the input methods, full width, 繁體, Chinese marks; a line of it counts
+  only from the program the user is in. `look.rs` gives the candidate window's colours from the theme the settings name,
+  by the same cascade as the phone's bar (`scene`'s `BarLook`): the paper is the ground the bar stands on there, the
+  highlighted candidate is filled as in Android's window for a hardware keyboard, and colours that cannot be read on it
+  are put in place of. `home` is the folder it all lies in (`%LOCALAPPDATA%\Youmo` on Windows): the learning (`engine/`,
+  `engine.lock`), the host's files (`host-config/`, `host-data/`), `packs/`, `themes/` (a user's theme each, its
+  `theme.xml`), `settings.json`. `packs`: a pack put in as `packs/text.youmopack` is read through and checked, written
+  as `text-<digest>.youmopack`, and named in `current` only once an engine opened on it, so a kill or a bad pack leaves
+  the one in use; where that one does not open at the start, the one put in is tried, an older one too. `settings`: one
+  flat JSON object by the settings schema's keys (`Store::Engine`, `learning.use_habits`, `hardware_switch_shortcuts`,
+  the candidate window's direction and font size, the themes) with `input_methods` beside them; a wrong line is left out
+  and said, the others hold; `settings-keys.txt` beside it lists every key, what it takes and its default. A key not in it is
+  a phone's default but for `DESK_DEFAULTS` (联想 and English's 单词提示, off at a desk), which `youmo-backup` carries neither way untouched. `home`'s
+  tests kill a process that types at a dozen moments and hold the learning to what it was.
+- `win/` (its own workspace, for the Win32 and COM calls forbidden here): `tsf-win` is the text service, a DLL Windows
+  loads into every program that takes text, with the candidate window; `engine-win` the engine's process, one `Desk`
+  behind a named pipe, started by a scheduled task and never by a program it types for. The pipe's name is made up at
+  each start and told in the user's registry with the engine's process (`common`'s `place`), where a sandboxed program can
+  read it and nothing of low integrity can write it; every end the pipe can have is made at once and used again, so nobody
+  else can add one (`listen.rs`). The text service talks to a pipe only if the process at its other end is the one told of,
+  its owner is the user and its label no lower than an ordinary program's, and where it may look, if that process's exe is
+  the engine of a build beside its own. What goes into a field goes through one `Text` a field: an edit session puts in all
+  that is due by then, as the program may put it off (`text.rs`). `win/tools/stage-dev.sh` builds it all, with the engine's
+  `log` feature; `install-dev.ps1` registers them, in the test VM alone, and the engine's task looks every minute whether
+  it still runs, as a sandboxed or elevated program may not start it (the task's own restart on failure does nothing for a
+  killed process).
+- What the text service asks Windows and its programs for (`win/tsf-win`): what a field is by its input scopes, read anew
+  before each key that may start a code, as a browser has one context for many fields (`scope.rs`: a password's keys never
+  leave the program; Chromium marks a private window's fields `IS_PRIVATE`). Where a program refuses to be read at once it is
+  read when it lets it be, and till the first time the keys are its own, as it may be a password's; what cannot be read is
+  what it was, and teaches nothing where that is not known. A field that turns into another kind keeps the letters typed, and
+  no window stays over one whose keys are the program's. The system's open and close switch, which
+  Ctrl+Space turns, is 中 and 英, the icon by the clock the same, and each is set from the engine's answer (`open.rs`,
+  `mode.rs`). Typing keys are read by the keyboard's layout (`ToUnicodeEx`), the others by their virtual key (`keys.rs`).
+  The candidates are told to the program first, and the window is there only where it does not show them itself, as a game
+  does (`list.rs`); it is under the code, or with none typed (the words that may follow, a notice) under the cursor. What a program ends stays as letters without the engine's spaces (`spaces.rs`), but not in Chromium,
+  which has put them into the page before it says so.
+- The candidate window. `board`'s `candidate_window` lays it out from a page, a look and a text measurer, and puts it on
+  the screen: under the code with the edges in line, over it where there is no room below or a keyboard is there, kept
+  on its side while it is up, never over the line typed. It answers with `scene`'s drawing steps in px and the places
+  that can be clicked; Android's and HarmonyOS's windows for a hardware keyboard still lay themselves out. `tsf-win`
+  only draws: `page.rs` turns an answer into a page, `window.rs` has the window in its owner's idea of pixels, so a
+  program that knows no scaling gets it scaled with itself, `paint.rs` measures with DirectWrite and draws with Direct2D
+  in software into a bitmap that is the window's (`UpdateLayeredWindow`, so the corners and shadow are the same on
+  Windows 10). The layout is done in the edit session, the drawing after it by a message, and neither where nothing
+  changed, as with a key let go. A button acts where it was pressed and let go on the same thing of the same page, and
+  the second click of two only on an arrow. A field that never said where its text is has the window at the thread's
+  caret or beside the field; one that did and then says nothing is scrolled away, and the window goes.
+- For screen readers (`narrator.rs`) the window is a UIA list by Windows' own ids for input methods
+  (`IME_Candidate_Window`, `IME_Prediction_Window`), telling as it opens, as the highlighted one changes and as it
+  closes; `uiautomationcore.dll` is loaded only once something asks or the program has it. For the keyboard on the
+  screen (`touch.rs`): where it is, asked on a thread of its own as the window comes up (the shell takes ms to say), its
+  keys that turn pages, and the Chinese layout offered as Windows documents it. That last does not work: Windows 11 24H2
+  never asks for it, on an object of its own or on the text service's, and shows its classic layout to any input method
+  but its own.
+- **Managing.** A settings program asks `desk`'s `Manager` (`manage.rs`) one JSON object a request, `do` naming what: the
+  state, the settings (`settings`, `settings.set`), words, phrases, quick input, themes, a pack, a word list, a backup. What
+  a file holds is answered first with a `token`, and done only when asked again with it. Reading and writing files that take
+  long run on a thread of their own (`Answered::Later`), the engine typing on. Whoever holds the `Desk` hands it the
+  settings after each opening. With no pack there is no `Desk`: `Blank` answers the programs then: no key is taken but the
+  first letters typed in each in front, which it puts in itself to say why beside them for four seconds, and hands the fields open to the `Desk` that comes. `settings.json` that does not read is never
+  written over; a button puts it aside. The phone's input methods a computer has not are kept
+  beside them (`input_methods_away`: the phone's whole list and what was taken of it) and woven back into a backup at their
+  places (`youmo_backup::sent_home`); `hints_off` in it says 单词提示 was not turned on by that restore, as 0.8.0-test.3's did: without it, one on is taken out once, as the engine starts, before
+  a setting is written, in what a backup or an undo is given, and after an undo or the rest of a restore an older build began whose settings turn it on (`take_back_hints`). A computer's backup says `build` 2
+  (`youmo_backup::WINDOWS_BUILD`): test.3 and test.4 wrote 1, and test.3 its defaults with it, so 单词提示 on in such a one is read as not set. Keys a newer version or a phone has are kept as they are (Schema `platforms`:
+  `windows` for what does something there), and go back in a backup.
+- `win/`'s **management door** (`engine-win/src/manage.rs`): a pipe beside the typing one, made up and told in the registry
+  the same way, under a key no app container may read. Its list lets in the user alone and its label nothing below medium to
+  write or to read; whoever connects must also be in the same session, no sandbox, and exactly `youmo-settings.exe` in the
+  engine's own folder. Any other end is closed unanswered. The data folder has a label (`common`'s `label.rs`) that lets nothing below medium read it, put on at each
+  start of the engine over what is there too, links not followed (what they lead to stays as it is, and the log says so); WebView2's own folder is let be, as its sandboxed
+  processes read it. A file is named only by the program's own side: the page can ask for none.
+- `win/settings` (`youmo-settings.exe`): Tauri over the system's WebView2, a thin window; it opens no engine and writes no
+  user data. The page is `ui/`, plain modules with no build step, served from the exe, with no Tauri permission
+  (`capabilities/window.json` is empty) and a CSP of its own files; it calls five commands of `main.rs`: `ask` (passed to the
+  door, anything that names a file refused), `file` (Windows' own dialog, then the engine asked with what was picked),
+  `system`, `enable`, `languages`. Navigation elsewhere is refused and WebView2's background networking is off. Raised by an
+  administrator (a token with an ordinary one beside it: `common`'s `who::raised`), it and the engine say to be opened the
+  ordinary way and end before anything is read, as WebView2's variables and folder are any program's of the user to set;
+  with UAC off there is no other way and they run. Texts: `ui/android.js` is made from Android's `strings.xml` by
+  `node win/settings/test/strings.mjs` (run it after a change of either; `strings.test.mjs` holds them together),
+  `ui/own.js` has what Android does not say or says of a phone. One program at a time: a second start shows the first, at
+  the page it names (`home`, `quick`). 「设置…」 in the menu of 「中」 has the engine start it.
+- **Installed.** Each build has a folder of its own under `Program Files\Youmo\`, named by its version and a stamp never used
+  before, as programs keep the DLL they loaded and Windows may still be to delete an older folder at its next start; both
+  kinds of DLL lie in it, as the text service takes only an engine beside its own build. `win/setup/installer/youmo.nsi`
+  (`win/tools/package.sh` builds it, from a commit) writes the files and has no plug-in, which would be a DLL unpacked where
+  the user can write and loaded with an administrator's rights. `win/setup` (`youmo-setup.exe`, an administrator's) does the
+  machine's part from that folder: the registration (`common`'s `tip.rs`, which `DllRegisterServer` shares), the system's
+  list of programs, every user's task pointed to the new engine (`task.rs`), and last `HKLM\SOFTWARE\Youmo`'s `Folder`.
+  The engine and the settings window watch that line (`installed.rs`) and end by themselves once it names another build or
+  is gone, the engine after writing down what it learned; the next key or the task starts the new one. Nothing ends a
+  process of another user. The user's part is the settings program's (`user.rs`), never the administrator's, who may be
+  somebody else: at each ordinary start the engine's task, at the first the input method in the user's list. `youmo-setup`
+  runs it as the desktop's user through a task (`task::run_once`). Uninstalling goes the other way round: the tasks, the
+  line, then `youmo-settings leave [forget]` as that user, other users' registry where it is loaded, the registration, the
+  folders. Another user's words are never deleted. The version of the installer is `win/Cargo.toml`'s own line, not the
+  engine's.
+- Kinds of DLL: x64, 32-bit (`i686`, with a registration of its own) and ARM64. Windows on ARM has one registration for
+  ARM64 and x64 programs, so there `win/tools/arm64x.py` makes the registered file, an ARM64X one with no code that passes
+  on to `youmo_tip_arm64.dll` or `youmo_tip_x64.dll` beside it. The icon is in each DLL, put there by its
+  `build.rs`; an installed build registers `Program Files\Youmo\icon.ico` instead, one path for all builds, as the task
+  bar goes on with the path it read when the user signed in.
+- `engine-win`'s `server.rs` has one thread for the engine. It looks at `settings.json` and for a pack put in after a key or
+  a focus with nothing typed, at most once a second, and opens the engine anew only after two seconds without a key: for a
+  pack, or for the learning where the one open does not keep it (it then learns in memory): as soon as another process
+  lets go of the lock, and every 10 minutes where the lock is free and yet nothing can be written. The
+  files Android's APK has beside the pack (emoji, 拆字, OpenCC, 自然码's aux codes, Unicode's names) and the built-in themes'
+  packs lie beside `youmo-engine.exe`. Programs' light or dark is read from the registry before what comes with nothing
+  typed. The feature `test-key` takes packs signed with the repository's test key: dev builds alone, and
+  `win/tools/stage-release.sh` refuses a program with that key in it (`release_keys.py`). Windows' rules for
+  files that are open: a file is renamed over one that is mapped, but no directory is moved while anything in it is
+  open, so there `ffi`'s `MappedFiles` reads the user's tables into memory, and renames go through `os-file`'s, which
+  waits out a scanner. **性能档位.** The other platforms choose 自动 by the CPU's name or facts (`settings`'
+  `device::Profile`: MIDR, i8mm, dotprod) or fix it (iOS: `HIGH`); for x86-64 `Profile` knows only `MEDIUM`, unread, so
+  Windows must not ask it. Windows starts at `HIGH` and times the models as it has opened (`desk`'s `pace`,
+  `Typist::time_models`): on the engine's own thread after the warming, on a fixed text with the context read, five
+  readings of six characters on the 4M model and two on the 25M, which is what a key the gate sends on costs. A first
+  pass brings the models in and is not counted. The limit is **25 ms**: a space after which words that may follow are
+  worked out costs up to six passes, and a program waits 150 ms for an answer. The first pass within it ends the timing
+  and `HIGH` stays; a pass past 150 ms ends it too, at `MEDIUM`; between them it is timed again, five passes at most (a
+  process just started may sit on a small core), and `MEDIUM` if none is within the limit. Keys that wait are answered
+  between two passes, and the level changes with no code typed, as the engine drops one then (`Desk::settle`). The
+  `MEDIUM` is for this run of the process, said in the log, timed anew at the next start, and only where the level is
+  自动, never over the user's own. A core of an i5-1235U's small ones takes 15 ms by VNNI, 21 by AVX2 or SSE4.1 and 95 by
+  the scalar loop, so only a CPU without SSE4.1, or one far slower than these, drops.
 - `ffi-ios` (`youmo-engine-ios`, `libyoumo_ios.a`): `Typist` and `Opener` exported to Swift by UniFFI (`Keyboard`,
   `Opener`), conversions only. `ios/tools/build.sh` builds the XCFramework, the Swift and the Xcode project (xcodegen,
   `ios/project.yml`); the store's build: specs/data-and-build.md, Resource packs. Its `replay` feature (never in the app's libraries) carries youmo-replay: `ios/tools/replay.sh` runs

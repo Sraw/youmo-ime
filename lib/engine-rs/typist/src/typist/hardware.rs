@@ -1,7 +1,7 @@
 //! A hardware keyboard's keys (Android's `forwardKeyEvent`): each goes to the host as itself, not a screen key, so
 //! digits pick from the page shown, `-` `=` turn it, Return puts the letters in; what the host gives back is the app's.
 
-use super::{Reply, Typist};
+use super::{Reply, Typist, describe, in_host};
 use crate::host::{BULK, PAGED};
 use youmo_engine_ffi::RsHostEvent;
 
@@ -19,6 +19,17 @@ impl Typist {
             out.events.retain(|e| !matches!(e, RsHostEvent::Key { sym: s, up: u, .. } if *s == sym && *u == up));
         }
         Ok((self.did([sent])?, taken))
+    }
+
+    /// Whether [Typist::hardware_key] would do anything with this key: take it, or commit or put away what is shown
+    /// before the app gets it. Nothing changes, however often it is asked; a key it says no to still goes to
+    /// [Typist::hardware_key], which only notes it passed.
+    pub fn would_take(&self, sym: i32, states: i32, up: bool) -> Result<bool, String> {
+        // settings drop the sessions, and one not made yet would take no letter; one whose data fails takes none
+        if !up {
+            let _ = self.engine.make(self.time(), in_host(&self.im).to_string());
+        }
+        self.host.would_take(&self.engine, sym, states, up).map_err(|e| describe(&e))
     }
 
     /// Candidates a page at a time while a hardware keyboard types (its window's digits pick from the page), else

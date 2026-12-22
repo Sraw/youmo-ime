@@ -1,0 +1,45 @@
+[package]
+name = "youmo-engine-win"
+description = "The engine's process on Windows: one a user and session, typing for every program over the typing pipe"
+version = "0.1.0"
+edition = "2024"
+publish = false
+
+[[bin]]
+name = "youmo-engine"
+path = "src/main.rs"
+
+[features]
+# `--log`, which also has the text services tell how long each key took
+log = []
+# takes a text pack signed with the repository's test key: never a release
+test-key = ["youmo-pack/test-key"]
+
+[dependencies]
+youmo-desk = { path = "../../lib/engine-rs/desk" }
+youmo-pack = { path = "../../lib/engine-rs/pack" }
+youmo-scene = { path = "../../lib/engine-rs/scene" }
+youmo-win-common = { path = "../common" }
+youmo-wire = { path = "../../lib/engine-rs/wire" }
+youmo-zip = { path = "../../lib/engine-rs/zip" }
+serde_json = "1"
+
+[dev-dependencies]
+ed25519-dalek = { version = "3", default-features = false }
+sha2 = { version = "0.11", default-features = false }
+# a test pack is signed with the repository's test key; no build but a test's has it
+youmo-pack = { path = "../../lib/engine-rs/pack", features = ["test-key"] }
+
+[target.'cfg(windows)'.dependencies]
+windows = { version = "0.101", features = [
+    "Wdk_System_Threading",
+    "Win32_Security",
+    "Win32_Storage_FileSystem",
+    "Win32_System_IO",
+    "Win32_System_Pipes",
+    "Win32_System_Registry",
+    "Win32_System_SystemServices",
+    "Win32_System_Threading",
+    "Win32_System_Time",
+    "Win32_UI_WindowsAndMessaging",
+] }

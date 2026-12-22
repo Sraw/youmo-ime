@@ -26,6 +26,8 @@ pub struct MenuLine {
     pub id: i32,
     pub label: String,
     pub enabled: bool,
+    /// It gives a text for the clipboard ([MenuDone::copy]).
+    pub copies: bool,
     pub then: Vec<MenuLine>,
 }
 
@@ -106,7 +108,7 @@ pub(crate) const WORDS: [(&str, &str); 47] = [
 ];
 
 /// The input methods that remember words, as Android names them.
-pub(crate) const TABLES: [(&str, &str); 8] = [
+pub const TABLES: [(&str, &str); 8] = [
     (im::WUBI, "五笔"),
     (im::WUBI98, "五笔98"),
     (im::WUBI_PINYIN, "五笔拼音"),
@@ -288,8 +290,15 @@ impl Typist {
 
     fn numbered(&mut self, line: Line) -> MenuLine {
         let (id, label, enabled) = (self.menu.first + self.menu.acts.len() as i32, say(&line.label), line.enabled);
+        let copies = matches!(line.act, Some(Act::Report(..)));
         self.menu.acts.push(line.act);
-        MenuLine { id, label, enabled, then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect() }
+        MenuLine {
+            id,
+            label,
+            enabled,
+            copies,
+            then: line.then.into_iter().flatten().map(|l| self.numbered(l)).collect(),
+        }
     }
 
     /// A tap on the line [id] of the menu last asked for; said not done once the list was told anew, as Android's menu has

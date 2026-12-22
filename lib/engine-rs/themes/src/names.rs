@@ -22,7 +22,8 @@ pub fn is_yaml(name: &str) -> bool {
     matches!(extension(name).as_str(), "yaml" | "yml")
 }
 
-/// A ZIP entry's name, `/`-separated; none for one that leads out of where it is unpacked.
+/// A ZIP entry's name, `/`-separated; none for one that leads out of where it is unpacked, or on Windows one it would
+/// not keep as it is (a stream, a device, a dot at the end: [youmo_backup::windows_keeps]).
 pub fn inside(name: &str) -> Option<String> {
     let name = name.replace('\\', "/");
     let drive = name.as_bytes().first().is_some_and(u8::is_ascii_alphabetic) && name.as_bytes().get(1) == Some(&b':');
@@ -30,5 +31,21 @@ pub fn inside(name: &str) -> Option<String> {
         return None;
     }
     let parts: Vec<&str> = name.split('/').filter(|p| !p.is_empty() && *p != ".").collect();
-    Some(parts.join("/") + if name.ends_with('/') { "/" } else { "" })
+    Some(parts.join("/") + if name.ends_with('/') { "/" } else { "" }).filter(|n| youmo_backup::fits_here(n))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::inside;
+
+    #[test]
+    fn an_entry_stays_inside_and_where_windows_keeps_it() {
+        assert_eq!(inside("a\\./b/").as_deref(), Some("a/b/"));
+        for out in ["/etc/x", "C:x", "c:/x", "a/../../x", "a\u{1}b"] {
+            assert_eq!(inside(out), None, "{out:?}");
+        }
+        for odd in ["a/b:stream", "con", "a/NUL.png", "a/b.", "a/b ", "a/b?.png"] {
+            assert_eq!(inside(odd).is_none(), cfg!(windows), "{odd:?}");
+        }
+    }
 }

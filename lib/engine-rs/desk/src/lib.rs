@@ -1,0 +1,990 @@
+//! One engine typing for the fields of many programs: a desktop has one engine process, and a text service in every
+//! program asks it. Only one field is typed in at a time, so there is one [Typist]; a field that takes over starts
+//! clean. What each request means is in [youmo_wire::message].
+
+pub mod bindings;
+pub mod blank;
+mod card;
+pub mod home;
+pub mod look;
+pub mod manage;
+pub mod pace;
+pub mod packs;
+pub mod settings;
+
+use bindings::{Act, Bindings, Through};
+use blank::{Blank, Known};
+use card::Held;
+use settings::Settings;
+use std::collections::HashMap;
+use std::time::{Duration, Instant};
+use youmo_board::hardware_keys::{HardwareKeys, Switching, TakenKey};
+use youmo_board::hardware_shortcuts::{self as shortcuts, Action, Press};
+use youmo_engine::runtime::im;
+use youmo_host::full_width::FullWidth;
+use youmo_host::key::{KeyStates, KeySyms};
+use youmo_typist::menu::TABLES;
+use youmo_typist::typist::{Level, Reply, Typist, to_sink};
+use youmo_wire::message::{Answer, Candidate, Card, Envelope, Field as Kind, Key, Look, MenuLine, Request, Shown};
+use youmo_wire::{PROTO, speaks};
+
+const SHIFTS: [i32; 2] = [0xffe1, 0xffe2];
+const CTRLS: [i32; 2] = [0xffe3, 0xffe4];
+
+// a field not told of: typed in, and nothing learned of it
+const UNTOLD: Kind = Kind { secret: false, private: true, address: false };
+
+// input methods of a touch screen: the nine keys, and strokes, which filter pinyin's words here
+const TOUCH: [&str; 2] = [im::T9, im::STROKE];
+
+/// The keys that switch input methods here; the rest of Android's are the system's on this desktop.
+#[derive(Clone, Copy, PartialEq, Eq)]
+pub enum Shortcuts {
+    /// Shift tapped, Ctrl+Space, Ctrl+Shift.
+    All,
+    /// Shift tapped alone; and a desktop's own: Ctrl+Shift+; for quick input, Shift+Space for full width, and
+    /// Shift+Delete for the highlighted candidate.
+    Shift,
+}
+
+// as long as a code gets: each letter past it costs every program more time
+const CODE_MOST: usize = 256;
+
+/// A program's field: its text service's number and the field's own there.
+type Field = (u64, u32);
+
+struct Client {
+    id: u64,
+    // the highest number heard
+    last: u64,
+    // the field it last told of, and its kind
+    told: Option<(u32, Kind)>,
+    // its own, as another's would tell how much was typed there
+    page: Page,
+    program: Program,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Program {
+    /// a terminal's window: a shell's words are no dictionary's, so English offers none there
+    Terminal,
+    Other,
+    /// not told, or its file could not be read: it may be a terminal, so nothing typed there is learned, as in a
+    /// private field
+    Unknown,
+}
+
+/// What its number in the answers stands for.
+struct Page {
+    number: u32,
+    words: Vec<String>,
+    card: Option<Card>,
+}
+
+pub struct Desk {
+    typist: Typist,
+    version: String,
+    notes: bool,
+    which: Shortcuts,
+    keys: HardwareKeys,
+    switching: Switching,
+    // the key of a shortcut of its own, held
+    shortcut: TakenKey,
+    settings: Settings,
+    // what Auto stands for in the settings' ModelLevel
+    level: String,
+    // not told to the engine yet
+    level_waits: bool,
+    methods: Vec<String>,
+    // by connection; a client has one, its last
+    clients: HashMap<u32, Client>,
+    focus: Option<Field>,
+    // the program that spoke last is the one the user is in
+    front: bool,
+    // a program may ask about one key several times, and each time it is told of again
+    seen: Option<Key>,
+    tip: String,
+    look: Look,
+    // on show in the candidates' place
+    card: Option<Held>,
+    // a page of the settings asked for
+    opens_settings: Option<&'static str>,
+    // the learning was not read in full as it opened, and the file set aside
+    kept_aside: bool,
+}
+
+impl Desk {
+    /// `version` and `notes` go into the greeting.
+    pub fn new(mut typist: Typist, version: &str, notes: bool, which: Shortcuts) -> Result<Desk, String> {
+        fit(&mut typist)?;
+        let keys = HardwareKeys::default();
+        let mut desk = Desk {
+            switching: keys.switching(),
+            typist,
+            version: version.to_owned(),
+            notes,
+            which,
+            keys,
+            shortcut: TakenKey::default(),
+            settings: Settings::default(),
+            level: HIGH.to_owned(),
+            level_waits: false,
+            methods: Vec::new(),
+            clients: HashMap::new(),
+            focus: None,
+            front: false,
+            seen: None,
+            tip: String::new(),
+            look: Look::default(),
+            card: None,
+            kept_aside: false,
+            opens_settings: None,
+        };
+        desk.set(Settings::default())?;
+        Ok(desk)
+    }
+
+    /// Types by `settings` from now on. What is typed is lost, there being no reply to put it in with, so best where
+    /// [Desk::rests]. Gives back what could not be had. Another list of input methods starts with its first.
+    pub fn set(&mut self, settings: Settings) -> Result<Vec<String>, String> {
+        self.typist.set_desk_english(Some(settings.autocorrect))?;
+        options_told(&self.typist, &self.level, &settings)?;
+        self.level_waits = false;
+        self.typist.set_use_habits(settings.use_habits)?;
+        self.typist.set_auto_backup(settings.auto_backup)?;
+        let there = self.all_methods();
+        let (mut methods, not): (Vec<_>, Vec<_>) = settings.methods.iter().cloned().partition(|m| there.contains(m));
+        let mut wrong: Vec<_> = not.iter().map(|m| format!("{}: no {m} here", settings::METHODS)).collect();
+        if settings.options.iter().any(|(k, v)| k == "WubiVersion" && v == "98") && !self.typist.has_wubi98() {
+            wrong.push("WubiVersion: the pack has no 98".into());
+        }
+        if methods.is_empty() {
+            methods = Settings::default().methods;
+        }
+        if methods != self.methods {
+            self.typist.set_method(&methods[0], false)?;
+            self.methods = methods;
+        }
+        let now = self.typist.method();
+        self.switching.input_method_changed(now, now, &self.methods);
+        self.settings = settings;
+        Ok(wrong)
+    }
+
+    pub fn settings(&self) -> &Settings {
+        &self.settings
+    }
+
+    /// The candidate window's from now on.
+    pub fn set_look(&mut self, look: Look) {
+        self.look = look;
+    }
+
+    /// Those a desktop may enable.
+    pub fn all_methods(&self) -> Vec<String> {
+        let mut all = self.typist.methods();
+        all.retain(|m| !TOUCH.contains(&m.as_str()));
+        all
+    }
+
+    /// What `ModelLevel`'s `Auto` is on this machine: `HIGH`, `MEDIUM` or `LOW`. The engine drops what is typed as its
+    /// options change, and cannot pick what is on show, so it is told once the desk rests: here, or by the first
+    /// [Desk::settle] after.
+    pub fn set_level(&mut self, level: &str) -> Result<(), String> {
+        (self.level, self.level_waits) = (level.to_owned(), true);
+        self.settle()
+    }
+
+    /// Does what waits for nothing to be typed.
+    pub fn settle(&mut self) -> Result<(), String> {
+        if self.level_waits && self.rests() {
+            options_told(&self.typist, &self.level, &self.settings)?;
+            self.level_waits = false;
+        }
+        Ok(())
+    }
+
+    /// Another engine from `open` in place of this one, closed before, with the same settings and input method. Where
+    /// none opens every key is the program's until one does.
+    pub fn reopen(&mut self, open: impl FnOnce() -> Result<Typist, String>) -> Result<(), String> {
+        let (focus, method) = (self.focus, self.typist.method().to_owned());
+        self.leave();
+        let _ = self.typist.close(1_000);
+        self.typist = open()?;
+        fit(&mut self.typist)?;
+        self.methods.clear();
+        self.set(self.settings.clone())?;
+        if self.methods.contains(&method) {
+            self.typist.set_method(&method, false)?;
+            self.switching.input_method_changed(&method, &method, &self.methods);
+        }
+        focus.into_iter().for_each(|f| self.take_focus(f));
+        Ok(())
+    }
+
+    /// Each letter typed to nobody, and Unicode input opened, for what the engine makes on first use, for as long as `most`.
+    pub fn warm(&mut self, most: Duration) -> Result<(), String> {
+        let start = Instant::now();
+        // the characters' names are read as Ctrl+Shift+U is first pressed, which takes longer than a program waits
+        let keys = [('U', KeyStates::CTRL | KeyStates::SHIFT)].into_iter().chain(('a'..='z').map(|c| (c, 0)));
+        for (key, states) in keys {
+            self.typist.hardware_key(key as i32, states, false, false)?;
+            self.typist.reset()?;
+            if start.elapsed() > most {
+                break;
+            }
+        }
+        Ok(())
+    }
+
+    /// Nothing typed and nothing on show.
+    pub fn rests(&self) -> bool {
+        let now = self.typist.shown_now();
+        now.preedit.is_empty() && now.candidates.is_empty() && now.aux.is_empty()
+    }
+
+    pub fn typist(&self) -> &Typist {
+        &self.typist
+    }
+
+    /// Whether the learning was not read in full as this engine opened, its file set aside: the same each time asked.
+    pub fn kept_aside(&mut self) -> bool {
+        self.kept_aside |= self.typist.take_kept_aside();
+        self.kept_aside
+    }
+
+    /// The answer to `e`, where it has one. None too for what comes too late or twice, or before a greeting: nobody
+    /// waits for that, and the key in it was the program's. `in_front`: whether a connection's program is the one the
+    /// user is in, which another cannot take the field from. `sandboxed`: in a sandbox or of low integrity, so that it
+    /// cannot read what was learned by itself, and types only while the user is in it.
+    pub fn hear(
+        &mut self,
+        connection: u32,
+        sandboxed: bool,
+        e: &Envelope,
+        now_ms: u64,
+        in_front: impl Fn(u32) -> bool,
+    ) -> Option<Answer> {
+        if let Request::Hello { proto, client, .. } = e.request {
+            if !speaks(proto) {
+                return Some(Answer::Refused { proto: PROTO });
+            }
+            self.greeted(connection, client, e.seq);
+            let (version, chinese) = (self.version.clone(), self.mode());
+            return Some(Answer::Welcome { proto: PROTO, version, chinese, notes: self.notes });
+        }
+        let client = self.clients.get_mut(&connection)?;
+        if e.seq <= client.last || now_ms > e.expires_ms {
+            return None;
+        }
+        client.last = e.seq;
+        let id = client.id;
+        let was = self.kind();
+        if let Request::Focus { context: Some(context), field } = e.request {
+            self.clients.get_mut(&connection)?.told = Some((context, field));
+        }
+        // a line of the menu is kept for good, so it is only the user's
+        if matches!(e.request, Request::MenuPick { .. }) && !in_front(connection) {
+            return Some(if self.holds(id) { Answer::Shown(self.told(self.now())) } else { self.elsewhere() });
+        }
+        let ends = matches!(
+            e.request,
+            Request::Focus { context: None, .. } | Request::Reset { .. } | Request::Menu | Request::Note(_)
+        );
+        // its button in the task bar was clicked, the bar then in front; what is typed stays the program's it is in
+        let turns = matches!(e.request, Request::Mode { context: Some(c), .. } if self.focus == Some((id, c)));
+        if sandboxed && !ends && !turns && !in_front(connection) {
+            return match e.request {
+                Request::WouldTake { .. } => Some(Answer::Would(false)),
+                Request::Seen { .. } => None,
+                _ => Some(self.elsewhere()),
+            };
+        }
+        if let Request::WouldTake { context, .. }
+        | Request::Key { context, .. }
+        | Request::Seen { context, .. }
+        | Request::Focus { context: Some(context), .. }
+        | Request::Mode { context: Some(context), .. }
+        | Request::MenuPick { context: Some(context), .. } = e.request
+        {
+            let field = (id, context);
+            if self.focus.is_none_or(|f| f.0 != id) && !self.yields(connection, &in_front) {
+                return match e.request {
+                    Request::WouldTake { .. } => Some(Answer::Would(false)),
+                    Request::Seen { .. } => None,
+                    _ => Some(self.elsewhere()),
+                };
+            }
+            // told again before each key that may teach: a question changes nothing
+            if self.focus != Some(field) || !matches!(e.request, Request::WouldTake { .. }) {
+                self.front = in_front(connection);
+            }
+            self.take_focus(field);
+        } else if let Request::Mode { context: None, .. } | Request::MenuPick { context: None, .. } = e.request {
+            if !self.yields(connection, &in_front) {
+                return Some(self.elsewhere());
+            }
+            if !self.holds(id) {
+                // what is typed in another program is not this one's to have
+                self.leave();
+            }
+            self.front = in_front(connection);
+        } else if self.holds(id) {
+            self.front = in_front(connection);
+        }
+        let here = |context: u32, desk: &Desk| desk.focus == Some((id, context)) && !desk.kind().secret;
+        let shown = match &e.request {
+            Request::WouldTake { key, .. } => return Some(Answer::Would(self.would_take(key))),
+            Request::Key { key, .. } => self.key(key),
+            Request::Seen { key, .. } => {
+                self.note(key);
+                return None;
+            }
+            Request::Pick { .. } if self.kind().secret => Ok(Shown::default()),
+            Request::Pick { context, page, index } if self.focus == Some((id, *context)) => {
+                match self.on_page(*page, *index).filter(|_| self.card.is_none()) {
+                    Some((index, text)) => self.typist.pick(index, &text, self.learns()).map(|r| {
+                        self.adds(&r);
+                        shown(r, true)
+                    }),
+                    None => Ok(self.now()),
+                }
+            }
+            Request::Turn { context, page, next }
+                if here(*context, self) && self.card.is_none() && self.page().is_some_and(|p| p.number == *page) =>
+            {
+                self.typist.turn_page(*next).map(|r| shown(r, true))
+            }
+            Request::Turn { context, .. } if here(*context, self) => Ok(self.now()),
+            Request::Hold { context, page, index } if here(*context, self) => self.hold(*page, *index),
+            Request::Choose { context, page, row }
+                if here(*context, self) && self.page().is_some_and(|p| p.number == *page) =>
+            {
+                self.choose(*row)
+            }
+            Request::Choose { context, .. } if here(*context, self) => Ok(self.now()),
+            Request::Menu => return Some(Answer::Menu(self.menu())),
+            Request::MenuPick { id, .. } => self.menu_pick(id),
+            Request::Focus { context: Some(context), .. } => {
+                if self.kind() != was {
+                    // the same field turned into another kind
+                    self.leave();
+                    self.take_focus((id, *context));
+                }
+                Ok(self.now())
+            }
+            Request::Focus { context: None, .. } if self.focus.is_some_and(|f| f.0 == id) => {
+                self.leave();
+                Ok(Shown::default())
+            }
+            // nothing there shows which it is, so nothing changes either
+            Request::Mode { .. } if self.kind().secret => Ok(self.now()),
+            Request::Mode { chinese, .. } if *chinese != self.chinese() => {
+                self.switch(Action::Toggle).map(|r| r.map_or_else(|| self.now(), |r| shown(r, false)))
+            }
+            Request::Mode { .. } => Ok(self.now()),
+            Request::Reset { context } if self.focus == Some((id, *context)) => {
+                self.card = None;
+                self.typist.reset().map(|r| shown(r, false))
+            }
+            Request::Pick { .. }
+            | Request::Turn { .. }
+            | Request::Hold { .. }
+            | Request::Choose { .. }
+            | Request::Focus { .. }
+            | Request::Reset { .. } => Ok(Shown::default()),
+            Request::Hello { .. } | Request::Note(_) => return None,
+        };
+        let shown = shown.unwrap_or_else(|failure| {
+            // an engine that failed takes nothing, and the next key starts clean
+            to_sink(Level::Error, "desk", &failure);
+            let _ = self.typist.reset();
+            self.card = None;
+            Shown::default()
+        });
+        if !self.holds(id) {
+            return Some(self.elsewhere());
+        }
+        // a notice stays while the keys it came by are held and let go
+        let stays = matches!(&e.request, Request::Key { key, .. } if key.up || key.repeat);
+        self.tip = if shown.tip.is_empty() && stays { std::mem::take(&mut self.tip) } else { shown.tip.clone() };
+        Some(Answer::Shown(self.told(shown)))
+    }
+
+    fn holds(&self, id: u64) -> bool {
+        self.focus.is_some_and(|f| f.0 == id)
+    }
+
+    // everyone's, so what a program is told that holds no field: [Desk::chinese] tells of the one held
+    fn mode(&self) -> bool {
+        self.typist.method() != im::ENGLISH
+    }
+
+    // to whoever does not hold the field: nothing of what is typed or where
+    fn elsewhere(&self) -> Answer {
+        Answer::Shown(Shown { chinese: self.mode(), ..Shown::default() })
+    }
+
+    // of the program that holds the field
+    fn page(&mut self) -> Option<&mut Page> {
+        let id = self.focus?.0;
+        self.clients.values_mut().find(|c| c.id == id).map(|c| &mut c.page)
+    }
+
+    // `shown` with what else is on show, for who holds the field
+    fn told(&mut self, shown: Shown) -> Shown {
+        let mut shown = Shown { chinese: self.chinese(), tip: self.tip.clone(), ..shown };
+        shown.vertical = self.settings.vertical.unwrap_or(shown.vertical);
+        shown.card = self.card.as_ref().map(|c| Box::new(c.card.clone()));
+        let shows = !(shown.candidates.is_empty() && shown.aux.is_empty() && shown.tip.is_empty());
+        shown.look = (shows || shown.card.is_some()).then(|| Box::new(self.look.clone()));
+        let Some(page) = self.page() else { return shown };
+        let same = page.words.iter().eq(shown.candidates.iter().map(|c| &c.text));
+        if !same || page.card.as_ref() != shown.card.as_deref() {
+            let words = shown.candidates.iter().map(|c| c.text.clone()).collect();
+            *page = Page { number: page.number.wrapping_add(1), words, card: shown.card.as_deref().cloned() };
+        }
+        let some = !shown.candidates.is_empty() || shown.card.is_some();
+        shown.page = if some { page.number } else { 0 };
+        shown
+    }
+
+    // what is at `index` of the page `page`, none where that is on show no more
+    fn on_page(&mut self, page: u32, index: u32) -> Option<(i32, String)> {
+        let text = self.page().filter(|p| p.number == page)?.words.get(index as usize)?;
+        Some((i32::try_from(index).ok()?, text.clone()))
+    }
+
+    /// The connection ended.
+    pub fn gone(&mut self, connection: u32) {
+        if let Some(c) = self.clients.remove(&connection)
+            && self.focus.is_some_and(|f| f.0 == c.id)
+        {
+            self.leave();
+        }
+    }
+
+    /// Not in a secret field: nothing is composed there.
+    pub fn chinese(&self) -> bool {
+        self.mode() && !(self.focus.is_some() && self.kind().secret)
+    }
+
+    // the kind of the field typed in now
+    fn kind(&self) -> Kind {
+        let Some((id, context)) = self.focus else { return UNTOLD };
+        let told = self.clients.values().find(|c| c.id == id).and_then(|c| c.told);
+        told.filter(|t| t.0 == context).map_or(UNTOLD, |t| t.1)
+    }
+
+    // not what a program types that the user is not in, as any may where no field is held
+    fn learns(&self) -> bool {
+        self.front && !self.kind().secret && !self.kind().private && self.program() == Program::Other
+    }
+
+    // of the field typed in now
+    fn program(&self) -> Program {
+        let held = self.focus.and_then(|f| self.clients.values().find(|c| c.id == f.0));
+        held.map_or(Program::Unknown, |c| c.program)
+    }
+
+    fn in_terminal(&self) -> bool {
+        self.program() == Program::Terminal
+    }
+
+    // words offered and learning, as the field and its program are
+    fn told_field(&mut self) {
+        self.typist.set_terminal(self.in_terminal());
+        self.typist.set_word_hints(!self.in_terminal() && !self.kind().address);
+        let _ = self.typist.tell_field_kind(self.learns());
+    }
+
+    /// Whether the connection has greeted.
+    pub fn knows(&self, connection: u32) -> bool {
+        self.clients.contains_key(&connection)
+    }
+
+    /// The time zone's offset now, for the words of dates.
+    pub fn set_offset(&self, offset_ms: i32) {
+        self.typist.set_offset(offset_ms);
+    }
+
+    /// Lets the engine go.
+    pub fn close(mut self) {
+        let _ = self.typist.close(1_000);
+    }
+
+    // a client greeting anew has given up the keys it had out, and what they typed
+    fn greeted(&mut self, connection: u32, id: u64, seq: u64) {
+        self.clients.retain(|_, c| c.id != id);
+        // past any number it had before: it heard no more pages than it asked
+        let page = Page { number: seq as u32, words: Vec::new(), card: None };
+        self.clients.insert(connection, Client { id, last: seq, told: None, page, program: Program::Unknown });
+        if self.focus.is_some_and(|f| f.0 == id) {
+            self.leave();
+        }
+    }
+
+    // Whether the field typed in now goes to `to`, another program: not while its own is in front and `to` is behind.
+    fn yields(&self, to: u32, in_front: impl Fn(u32) -> bool) -> bool {
+        let held = self.focus.and_then(|f| self.clients.iter().find(|(_, c)| c.id == f.0));
+        held.is_none_or(|(&holder, _)| in_front(to) || !in_front(holder))
+    }
+
+    fn take_focus(&mut self, field: Field) {
+        if self.focus != Some(field) {
+            self.leave();
+            self.focus = Some(field);
+            self.told_field();
+            let _ = self.typist.field("", true, self.learns());
+        }
+    }
+
+    /// Every connection `blank` answered until now is this desk's: greeted, its program known, in the field it is in. A key
+    /// asks anew who is in front.
+    pub fn take_over(&mut self, blank: &mut Blank) {
+        for Known { connection, hello, program, focus } in blank.known() {
+            self.hear(connection, false, &hello, 0, |_| false);
+            if let Some(file) = program {
+                self.told_program(connection, &file);
+            }
+            if let Some(focus) = focus {
+                self.hear(connection, false, &focus, 0, |_| false);
+            }
+        }
+    }
+
+    /// The file of the program the connection is from, as the platform found it on its greeting. Until it is told,
+    /// nothing typed there is learned.
+    pub fn told_program(&mut self, connection: u32, file: &str) {
+        if let Some(c) = self.clients.get_mut(&connection) {
+            c.program = if is_terminal(file) { Program::Terminal } else { Program::Other };
+            let id = c.id;
+            if self.focus.is_some_and(|f| f.0 == id) {
+                self.told_field();
+            }
+        }
+    }
+
+    fn leave(&mut self) {
+        self.focus = None;
+        self.seen = None;
+        self.card = None;
+        self.tip.clear();
+        // a Shift held from one field to the next is no tap
+        self.keys.down(NO_PRESS, true);
+        self.shortcut = TakenKey::default();
+        let _ = self.typist.reset();
+        let _ = self.typist.field("", true, false);
+    }
+
+    fn would_take(&self, key: &Key) -> bool {
+        let Some(key) = &self.through(key) else { return self.ends_english(key) };
+        if self.kind().secret {
+            return false;
+        }
+        if held(&mut self.shortcut.clone(), &self.settings.shortcuts, key, || self.own(key).is_some())
+            || self.closes(key)
+        {
+            return true;
+        }
+        let decision = self.decide(&mut self.keys.clone(), key);
+        decision.consumed
+            || decision.action.is_some()
+            || self.typist.would_take(key.sym, key.states, key.up).unwrap_or(false)
+    }
+
+    // past the program already: only the taps and the engine's own note of what went by
+    fn note(&mut self, key: &Key) {
+        let Some(key) = &self.through(key) else { return };
+        if self.kind().secret {
+            return;
+        }
+        if !key.up && !is_held(key.sym) {
+            self.card = None;
+        }
+        // pressed anew, so a shortcut's is no longer held, its release lost
+        held(&mut self.shortcut, &self.settings.shortcuts, key, || false);
+        if self.seen != Some(*key) {
+            let did = self.press(key);
+            self.seen = Some(*key);
+            if did.is_ok_and(|s| s.taken || !s.commit.is_empty()) {
+                // the answer was wrong: the program has the key, so nothing of it may stay here to be typed again
+                to_sink(Level::Error, "desk", "a key it was told is its own was taken");
+                let _ = self.typist.reset();
+            }
+        }
+    }
+
+    // the key as the host knows the act the user set on it; None: the program's
+    fn through(&self, key: &Key) -> Option<Key> {
+        match self.settings.shortcuts.through(key) {
+            Through::Itself => Some(*key),
+            Through::As(as_host) => Some(as_host),
+            Through::Program => None,
+        }
+    }
+
+    fn key(&mut self, key: &Key) -> Result<Shown, String> {
+        let Some(key) = &self.through(key) else {
+            if !self.ends_english(key) {
+                return Ok(self.now());
+            }
+            return Ok(shown(self.typist.commit_first(self.learns())?, false));
+        };
+        // a program that was told no and gives the key all the same
+        if self.seen.take_if(|s| s == key).is_some() {
+            return Ok(self.now());
+        }
+        self.seen = None;
+        if self.kind().secret {
+            return Ok(Shown::default());
+        }
+        if self.closes(key) {
+            self.card = None;
+            return Ok(taken(self.now()));
+        }
+        if !key.up && !is_held(key.sym) {
+            self.card = None;
+        }
+        let own = self.own(key);
+        if held(&mut self.shortcut, &self.settings.shortcuts, key, || own.is_some()) {
+            self.keys.down(NO_PRESS, self.settings.switching);
+            return if let Some(own) = own { self.act(own) } else { Ok(taken(self.now())) };
+        }
+        if self.full(key) {
+            return Ok(taken(self.now()));
+        }
+        if self.picks_unseen(key) {
+            // a digit picks only from a list the user sees: the word goes in as typed, and the digit after it
+            let r = self.typist.commit_first(self.learns())?;
+            return Ok(typed_after(shown(r, false), key));
+        }
+        let would = self.would_take(key);
+        let out = self.press(key)?;
+        Ok(if would { typed_after(out, key) } else { out })
+    }
+
+    // Whether the key would make a code as long as it gets longer. A mark ends one in pinyin, and may be part of a table's.
+    fn full(&self, key: &Key) -> bool {
+        let now = self.typist.shown_now();
+        let codes = |c: char| {
+            c.is_ascii_alphabetic()
+                || c == '\''
+                || im::is_table(self.typist.method()) && !" 0123456789-=".contains(c)
+                || !now.aux.is_empty()
+        };
+        let text = key.states & COMMANDS == 0 && typed(key.sym).is_some_and(codes);
+        !key.up && text && now.preedit.chars().count() >= CODE_MOST
+    }
+
+    // Shift+Delete with a candidate highlighted, learned or not: let through, it would cut the program's text
+    fn forgets(&self) -> bool {
+        let now = self.typist.shown_now();
+        now.page_cursor >= 0 && !now.candidates.is_empty()
+    }
+
+    // a key the shortcuts give the program while an English word is typed: the word goes in first, as before a Ctrl+key
+    fn ends_english(&self, key: &Key) -> bool {
+        !key.up && !self.mode() && !self.kind().secret && !self.typist.shown_now().preedit.is_empty()
+    }
+
+    // English's digit where the text service cannot show the list it would pick from
+    fn picks_unseen(&self, key: &Key) -> bool {
+        key.unseen
+            && !key.up
+            && key.states & (COMMANDS | KeyStates::SHIFT) == 0
+            && typed(key.sym).is_some_and(|c| c.is_ascii_digit())
+            && !self.mode()
+            && !self.typist.shown_now().preedit.is_empty()
+    }
+
+    fn forget(&mut self) -> Result<Shown, String> {
+        let done = self.typist.forget_highlighted(self.learns())?;
+        Ok(done.map_or_else(|| taken(self.now()), |d| Shown { tip: d.said, ..shown(d.reply, true) }))
+    }
+
+    // the shortcut of a desktop's own that the key presses: Android's keys for quick input are the system's here, and full
+    // width's is none
+    fn own(&self, key: &Key) -> Option<Own> {
+        if key.up || key.repeat || self.which != Shortcuts::Shift {
+            return None;
+        }
+        match self.settings.shortcuts.act(key)? {
+            Act::Forget if self.forgets() => Some(Own::Forget),
+            Act::Quick => Some(Own::Quick),
+            Act::Next => Some(Own::Next),
+            Act::Wide if self.mode() && self.rests() => Some(Own::Wide),
+            _ => None,
+        }
+    }
+
+    fn act(&mut self, what: Own) -> Result<Shown, String> {
+        match what {
+            Own::Forget => self.forget(),
+            Own::Quick => self.typist.quick_phrase(self.learns()).map(|r| shown(r, true)),
+            Own::Next => {
+                let switched = self.switch(Action::Next)?;
+                let tip = name(self.typist.method());
+                Ok(Shown { tip, ..switched.map_or_else(|| self.now(), |r| shown(r, true)) })
+            }
+            Own::Wide => {
+                let all = self.typist.toggles()?;
+                let Some(wide) = all.iter().find(|t| t.name == FullWidth::ACTION) else { return Ok(taken(self.now())) };
+                let tip = if wide.on { "半角" } else { "全角" };
+                Ok(Shown { tip: tip.into(), ..shown(self.typist.toggle(wide.id)?, true) })
+            }
+        }
+    }
+
+    fn press(&mut self, key: &Key) -> Result<Shown, String> {
+        let mut keys = self.keys.clone();
+        let decision = self.decide(&mut keys, key);
+        self.keys = keys;
+        let switched = decision.action.map_or(Ok(None), |a| self.switch(a))?;
+        if decision.consumed {
+            return Ok(Shown { taken: true, ..switched.map_or_else(|| self.now(), |r| shown(r, true)) });
+        }
+        let (reply, taken) = self.typist.hardware_key(key.sym, key.states, key.up, self.learns())?;
+        self.adds(&reply);
+        let mut out = shown(reply, taken);
+        if let Some(before) = switched {
+            out.commit.insert_str(0, &before.commit);
+        }
+        Ok(out)
+    }
+
+    // quick input's ＋添加: one is written on the settings' page
+    fn adds(&mut self, r: &Reply) {
+        if r.add_phrase {
+            self.opens_settings = Some("quick");
+        }
+    }
+
+    fn now(&self) -> Shown {
+        shown(self.typist.shown_now(), false)
+    }
+
+    fn decide(&self, keys: &mut HardwareKeys, key: &Key) -> shortcuts::Decision {
+        let held = |state: i32| key.states & state != 0;
+        let which = match key.sym {
+            s if SHIFTS.contains(&s) => shortcuts::Key::Shift,
+            s if self.which == Shortcuts::All && CTRLS.contains(&s) => shortcuts::Key::Ctrl,
+            KeySyms::SPACE if self.which == Shortcuts::All => shortcuts::Key::Space,
+            _ => shortcuts::Key::Other,
+        };
+        if key.up {
+            return keys.up(which, key.time_ms, self.settings.switching);
+        }
+        let (ctrl, shift) = (held(KeyStates::CTRL), held(KeyStates::SHIFT));
+        let others = held(KeyStates::ALT | KeyStates::SUPER | KeyStates::SUPER2 | KeyStates::META);
+        let press = Press { key: which, ctrl, shift, others, repeat: key.repeat, time_ms: key.time_ms };
+        keys.down(press, self.settings.switching)
+    }
+
+    // Esc shuts the card, and what is typed stays
+    fn closes(&self, key: &Key) -> bool {
+        self.card.is_some() && !key.up && key.sym == KeySyms::ESCAPE && key.states & COMMANDS == 0
+    }
+
+    // the Chinese input method typed with, or gone back to from English
+    fn chinese_method(&self) -> &str {
+        let now = self.typist.method();
+        if now != im::ENGLISH {
+            return now;
+        }
+        self.switching.switch(Action::Toggle, now, &self.methods).unwrap_or(im::PINYIN)
+    }
+
+    fn menu(&self) -> Vec<MenuLine> {
+        let now = self.chinese_method();
+        let method = |m: &String| MenuLine { id: m.clone(), label: name(m), checked: m == now, one_of: true };
+        let mut out: Vec<_> = self.methods.iter().filter(|m| *m != im::ENGLISH).map(method).collect();
+        // English has none
+        let toggles = self.typist.toggles().unwrap_or_default();
+        let toggles = TOGGLES.iter().filter_map(|(id, label)| {
+            let on = toggles.iter().find(|t| t.name == *id)?.on;
+            Some(MenuLine { id: (*id).into(), label: (*label).into(), checked: on, one_of: false })
+        });
+        let toggles: Vec<_> = toggles.collect();
+        if !toggles.is_empty() {
+            out.push(MenuLine::default());
+            out.extend(toggles);
+        }
+        out.extend([MenuLine::default(), settings_line()]);
+        out
+    }
+
+    /// The page of the settings asked for since the last look: `home`, or `quick` for one of quick input's own.
+    pub fn opens_settings(&mut self) -> Option<&'static str> {
+        self.opens_settings.take()
+    }
+
+    fn menu_pick(&mut self, id: &str) -> Result<Shown, String> {
+        self.card = None;
+        if id == SETTINGS {
+            self.opens_settings = Some("home");
+        }
+        if self.methods.iter().any(|m| m == id) {
+            let reply = if id == self.typist.method() { None } else { self.switch_to(id.to_owned())? };
+            return Ok(reply.map_or_else(|| self.now(), |r| shown(r, false)));
+        }
+        let toggles = self.typist.toggles()?;
+        match toggles.iter().find(|t| t.name == id && TOGGLES.iter().any(|o| o.0 == id)) {
+            Some(t) => self.typist.toggle(t.id).map(|r| shown(r, false)),
+            None => Ok(self.now()),
+        }
+    }
+
+    // what was typed goes in, as Android's switch puts it
+    fn switch(&mut self, action: Action) -> Result<Option<Reply>, String> {
+        match self.switching.switch(action, self.typist.method(), &self.methods).map(str::to_owned) {
+            Some(to) => self.switch_to(to),
+            None => Ok(None),
+        }
+    }
+
+    fn switch_to(&mut self, to: String) -> Result<Option<Reply>, String> {
+        self.card = None;
+        let reply = self.typist.set_method(&to, self.learns())?;
+        self.switching.input_method_changed(&to, &to, &self.methods);
+        self.typist.field("", false, self.learns())?;
+        Ok(reply)
+    }
+}
+
+fn options_told(typist: &Typist, level: &str, s: &Settings) -> Result<(), String> {
+    if s.stand_in { typist.set_options_for_now(level, &s.options) } else { typist.set_options(level, &s.options) }
+}
+
+const HIGH: &str = "HIGH";
+
+// the mode's menu's, after the input methods
+const TOGGLES: [(&str, &str); 3] = [(FullWidth::ACTION, "全角"), ("chttrans", "繁體"), ("punctuation", "中文标点")];
+
+/// The menu's line that opens the settings program.
+pub const SETTINGS: &str = "settings";
+
+fn settings_line() -> MenuLine {
+    MenuLine { id: SETTINGS.into(), label: "设置…".into(), ..MenuLine::default() }
+}
+
+/// An input method's, as the menu and the settings have it.
+pub(crate) fn name(method: &str) -> String {
+    let known = [(im::PINYIN, "拼音"), (im::SHUANGPIN, "双拼"), (im::ENGLISH, "英文")];
+    let all = known.iter().chain(&TABLES);
+    all.clone().find(|n| n.0 == method).map_or(method, |n| n.1).to_owned()
+}
+
+// Shift, Ctrl, Caps Lock and the like: pressed with others
+fn is_held(sym: i32) -> bool {
+    (0xffe1..=0xffee).contains(&sym)
+}
+
+#[derive(Clone, Copy)]
+enum Own {
+    Forget,
+    Quick,
+    /// The user's next input method here, not the system's: Ctrl+Shift alone is Windows' own.
+    Next,
+    Wide,
+}
+
+// whether one of them goes no further: a press where `take` says so, its repeats and its release with it
+fn held(shortcut: &mut TakenKey, set: &Bindings, key: &Key, take: impl FnOnce() -> bool) -> bool {
+    set.holds(key).is_some_and(|id| if key.up { shortcut.up(id) } else { shortcut.down(id, key.repeat, take) })
+}
+
+// as a hardware keyboard has it, with no keys of the screen's to say anything on
+fn fit(typist: &mut Typist) -> Result<(), String> {
+    typist.hardware_paging(true)?;
+    Ok(())
+}
+
+// Terminals by their program's file name: a console program's window is its console host's.
+const TERMINALS: [&str; 14] = [
+    "windowsterminal.exe",
+    "openconsole.exe",
+    "conhost.exe",
+    "mintty.exe",
+    "alacritty.exe",
+    "wezterm-gui.exe",
+    "tabby.exe",
+    "putty.exe",
+    "kitty.exe",
+    "mobaxterm.exe",
+    "conemu.exe",
+    "conemu64.exe",
+    "hyper.exe",
+    "warp.exe",
+];
+
+fn is_terminal(file: &str) -> bool {
+    let name = file.rsplit(['\\', '/']).next().unwrap_or(file).to_ascii_lowercase();
+    TERMINALS.contains(&name.as_str())
+}
+
+fn taken(now: Shown) -> Shown {
+    Shown { taken: true, ..now }
+}
+
+// what makes a key a command and not a character
+const COMMANDS: i32 = KeyStates::CTRL | KeyStates::ALT | KeyStates::SUPER | KeyStates::SUPER2;
+
+const NO_PRESS: Press =
+    Press { key: shortcuts::Key::Other, ctrl: false, shift: false, others: false, repeat: false, time_ms: 0 };
+
+fn shown(r: Reply, taken: bool) -> Shown {
+    let hint = |i: usize| r.hints.get(i).cloned().unwrap_or_default();
+    // no numbers where a digit types itself: the words that may follow, and quick input's own with nothing typed
+    let follow = r.preedit.is_empty() && (r.aux.is_empty() || r.quick_phrase);
+    let label = |i: usize| if follow { String::new() } else { ((i + 1) % 10).to_string() };
+    let candidates = r.candidates.iter().enumerate();
+    Shown {
+        taken,
+        candidates: candidates
+            .map(|(i, t)| Candidate {
+                label: label(i),
+                text: t.clone(),
+                comment: hint(i),
+                readings: r.readings.get(i).cloned().unwrap_or_default(),
+            })
+            .collect(),
+        commit: r.commit,
+        cursor_back: r.cursor_back.max(0) as u32,
+        preedit: r.preedit,
+        preedit_cursor: r.preedit_cursor.max(0) as u32,
+        aux: r.aux,
+        highlighted: u32::try_from(r.page_cursor).ok().filter(|_| !r.candidates.is_empty()),
+        has_previous: r.has_previous_page,
+        has_next: r.has_next_page,
+        chinese: false,
+        tip: r.tip,
+        vertical: r.vertical,
+        // in [Desk::told]
+        page: 0,
+        card: None,
+        look: None,
+    }
+}
+
+// A key the program was told is taken, but that the engine leaves it. Not every program types it then, nor after what
+// the engine put in because of it, so its character goes in here.
+fn typed_after(mut out: Shown, key: &Key) -> Shown {
+    if !out.taken
+        && !key.up
+        && key.states & COMMANDS == 0
+        && let Some(c) = typed(key.sym)
+    {
+        out.commit.push(c);
+        out.taken = true;
+    }
+    out
+}
+
+// the character a key types, the keypad's too
+fn typed(sym: i32) -> Option<char> {
+    u8::try_from(KeySyms::to_unicode(sym)).ok().filter(|c| (b' '..=b'~').contains(c)).map(char::from)
+}
+
+#[cfg(test)]
+mod tests;

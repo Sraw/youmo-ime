@@ -1,0 +1,26 @@
+{
+    "productName": "youmo-settings",
+    "identifier": "com.youmo.ime.settings",
+    "build": {
+        "frontendDist": "ui",
+        "windows": {
+            "staticVCRuntime": false
+        }
+    },
+    "app": {
+        "windows": [],
+        "security": {
+            "csp": "default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src ipc: http://ipc.localhost",
+            "capabilities": [
+                "window"
+            ],
+            "freezePrototype": true
+        }
+    },
+    "bundle": {
+        "active": false,
+        "icon": [
+            "../tsf-win/icon.ico"
+        ]
+    }
+}

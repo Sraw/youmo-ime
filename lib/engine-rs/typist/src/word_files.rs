@@ -203,7 +203,7 @@ fn write(to: &Path, bytes: &[u8]) -> io::Result<()> {
         let mut f = File::create(temp)?;
         f.write_all(bytes)?;
         f.sync_all()?;
-        std::fs::rename(temp, to)?;
+        youmo_os_file::rename(temp, to)?;
         // the name too, where a directory syncs: a clear after an export must not outlast it
         let _ = to.parent().map_or(Ok(()), |d| File::open(d)?.sync_all());
         Ok(())

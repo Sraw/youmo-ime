@@ -1,0 +1,121 @@
+//! Reaching the engine's process: its pipe, the process started if there is none.
+
+use crate::module;
+use std::hash::{BuildHasher, RandomState};
+use std::sync::{Arc, Mutex, PoisonError};
+use std::time::Duration;
+use windows::Win32::Foundation::{ERROR_FILE_NOT_FOUND, ERROR_PIPE_BUSY};
+use windows::Win32::UI::WindowsAndMessaging::AllowSetForegroundWindow;
+use windows::core::Result;
+use youmo_win_common::engine::{refused, whose};
+use youmo_win_common::now_ms;
+use youmo_win_common::pipe::{self, End};
+use youmo_win_common::place::{Door, Place};
+use youmo_win_common::task::start;
+use youmo_win_common::who::{self, Token};
+use youmo_wire::link::{Ports, Welcome, hello};
+
+// from the task's start to the engine's pipe, the process loaded cold
+const START_MS: u64 = 5_000;
+// a start just after the engine's end does nothing, the scheduler still taking it for running
+const RESTART_MS: u64 = 500;
+
+type Outcome = Option<(End, Welcome)>;
+
+/// A text service's way to the engine: each connection is made on a thread of its own, so no key waits for it.
+pub struct Dialer {
+    client: u64,
+    dialled: Arc<Mutex<Option<Outcome>>>,
+}
+
+impl Dialer {
+    pub fn new() -> Dialer {
+        Dialer { client: RandomState::new().hash_one(()), dialled: Arc::default() }
+    }
+}
+
+impl Ports for Dialer {
+    type Pipe = End;
+
+    fn now_ms(&self) -> u64 {
+        now_ms()
+    }
+
+    fn dial(&mut self, seq: u64) {
+        self.dialled = Arc::default();
+        let (client, dialled) = (self.client, self.dialled.clone());
+        let started = module::spawn(move || {
+            // told even where it panics, or no later key would dial again
+            struct Told(Arc<Mutex<Option<Outcome>>>, Outcome);
+            impl Drop for Told {
+                fn drop(&mut self) {
+                    *self.0.lock().unwrap_or_else(PoisonError::into_inner) = Some(self.1.take());
+                }
+            }
+            let mut told = Told(dialled, None);
+            let began = std::time::Instant::now();
+            let connected = connect();
+            if let Err(e) = &connected {
+                youmo_win_common::diag::note(|| format!("no engine: {e} after {} ms", began.elapsed().as_millis()));
+            }
+            told.1 = connected.ok().and_then(|mut end| {
+                let welcome = hello(&mut end, client, seq, env!("CARGO_PKG_VERSION"));
+                youmo_win_common::diag::note(|| {
+                    format!("engine greeted: {} in {} ms", welcome.is_some(), began.elapsed().as_millis())
+                });
+                Some((end, welcome?))
+            });
+        });
+        if started.is_err() {
+            *self.dialled.lock().unwrap_or_else(PoisonError::into_inner) = Some(None);
+        }
+    }
+
+    fn dialled(&mut self) -> Option<Outcome> {
+        self.dialled.lock().unwrap_or_else(PoisonError::into_inner).take()
+    }
+}
+
+/// Lets the engine bring the settings to the front, as only the program the user is in can.
+pub fn may_open() {
+    if let Some(place) = Place::read(Door::Typing) {
+        // SAFETY: a process's number.
+        let _ = unsafe { AllowSetForegroundWindow(place.process) };
+    }
+}
+
+// The engine's pipe, started if there is none.
+fn connect() -> Result<End> {
+    #[cfg(test)]
+    if let Some(name) = crate::service::tests::engine() {
+        return pipe::open(&name);
+    }
+    let token = Token::own()?;
+    let user = token.user()?;
+    let sandboxed = token.sandboxed()?;
+    // with UAC off every program is of high integrity, and none raised
+    let may_start = !sandboxed && token.integrity()? >= who::MEDIUM && !token.raised()? && !who::service();
+    let until = now_ms() + START_MS;
+    let mut start_at = 0;
+    loop {
+        // read anew each time: another engine has another name
+        let place = Place::read(Door::Typing);
+        let opened = place.as_ref().map_or(Err(ERROR_FILE_NOT_FOUND.into()), |p| pipe::open(&p.pipe));
+        match (opened, place) {
+            (Ok(end), Some(place)) => {
+                let ours = if sandboxed { None } else { Some(module::path()?) };
+                return whose(&end, &place, &user, ours.as_deref()).map(|()| end);
+            }
+            (Err(e), _) if e.code() == ERROR_PIPE_BUSY.to_hresult() && now_ms() < until => {}
+            (Err(e), _) if e.code() == ERROR_FILE_NOT_FOUND.to_hresult() && may_start && now_ms() < until => {
+                if now_ms() >= start_at {
+                    start(&user)?;
+                    start_at = now_ms() + RESTART_MS;
+                }
+            }
+            (Err(e), _) => return Err(e),
+            (Ok(_), None) => return Err(refused()),
+        }
+        std::thread::sleep(Duration::from_millis(30));
+    }
+}
