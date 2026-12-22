@@ -4,7 +4,7 @@
 //! Words and sentences along a 分词 pattern's parts: for every run of parts the words that fit it, joined by the word
 //! model in a beam. What a key costs is bounded: [LOOKED] words looked at a run, [BEAM] sequences a part.
 
-use super::words::MIN_LENGTH;
+use super::words::{BUCKETED, MIN_LENGTH};
 use super::{StrokeFinder, StrokeKeys, Strokes, java_compare};
 use crate::data::{NO_WORD, Trigrams};
 use crate::lattice::{CoarseWords, WordScorer};
@@ -14,7 +14,7 @@ use std::rc::Rc;
 
 // word sequences kept a part
 const BEAM: usize = 48;
-// a run's likeliest dictionary words, and those looked at for them
+// a run's likeliest dictionary words, and those looked at for them; the few of more than [BUCKETED] all are
 const WORDS: usize = 64;
 const LOOKED: usize = 3_000;
 // a part's likeliest characters, and of those written in just its strokes
@@ -127,15 +127,21 @@ impl Spans {
         &self.positions[self.parts.len()]
     }
 
-    /// Up to [limit] sentences of two words or more reading all the parts that [take] accepts, best first, each with
-    /// its score.
-    pub(super) fn sentences(&self, limit: usize, take: impl Fn(&[u16]) -> bool) -> Vec<(Vec<u16>, f32)> {
+    /// How much likelier all the parts are the best sentence than the best one word.
+    pub(super) fn joined_over_word(&self) -> f32 {
+        let end = self.end();
+        let word = end.sequences.iter().find(|s| s.from == 0).map_or(f32::NEG_INFINITY, |s| s.score);
+        end.joined.first().map_or(f32::NEG_INFINITY, |s| s.score - word)
+    }
+
+    /// Up to [limit] sentences of two words or more reading all the parts that [take] accepts, best first.
+    pub(super) fn sentences(&self, limit: usize, take: impl Fn(&[u16]) -> bool) -> Vec<Vec<u16>> {
         let mut seen = HashSet::new();
-        let mut found = Vec::new();
+        let mut found: Vec<Vec<u16>> = Vec::new();
         for s in &self.end().joined {
             let text: Vec<u16> = self.words(self.parts.len(), s).iter().flat_map(|f| &f.text).copied().collect();
             if take(&text) && seen.insert(text.clone()) {
-                found.push((text, s.score));
+                found.push(text);
             }
             if found.len() == limit {
                 break;
@@ -231,16 +237,16 @@ impl<S: WordScorer> StrokeFinder<'_, '_, '_, S> {
             return fits;
         }
         let strokes = self.words.strokes();
-        let mut own = self.user.own_ids(parts.len(), &mut |text| {
+        let own = self.user.own_ids(parts.len(), OWN, &mut |text| {
             let fits = |(i, c): (usize, u32)| match u16::try_from(c) {
                 Ok(c) => sets[i].has(c),
                 Err(_) => strokes.matches(c as i32, &parts[i], StrokeKeys::WILDCARD, false),
             };
             code_points(text).take(parts.len()).enumerate().all(fits) && code_point_count(text) == parts.len()
         });
-        own.truncate(OWN);
         own.into_iter().for_each(|(text, id)| add(id, text, 0.0));
-        for id in self.words.find_ids(parts, sets, LOOKED).take(WORDS) {
+        let looked = if parts.len() > BUCKETED { usize::MAX } else { LOOKED };
+        for id in self.words.find_ids(parts, sets, looked).take(WORDS) {
             // one the word model lacks is no `<unk>` there but as likely as its characters
             let known = (id as i32) < model.vocabulary_size;
             let extra = if known { 0.0 } else { self.words.score(id) - model.score1(NO_WORD) };

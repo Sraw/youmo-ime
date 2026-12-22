@@ -185,17 +185,45 @@ class StrokeInputUatTest {
 
     @Test
     @Uat("TBL-122")
-    fun aSentenceOfThreeStrokesACharacterGoesFirst() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
-        // whole, 分词 just pressed after it, a stroke not known
+    fun aSentenceOfThreeStrokesACharacterGoesFirst() {
+        // whole, 分词 just pressed after it, a stroke not known; each with nothing learned
         for (keys in listOf("szh'shh'szs'nnz'szh'pzz", "szh'shh'szs'nnz'szh'pzz'", "szh's*h'szs'nnz'szh'pzz")) {
-            focus("")
-            strokes(keys)
-            expectFirst("晚上回家吃饭")
-            assertTrue("$keys: $candidates", "晚上" in candidates.take(3))
-            space()
-            expectText("晚上回家吃饭")
-            expectPreedit("")
+            with(HostReplay(im = InputMethodCatalog.STROKE)) {
+                strokes(keys)
+                expectFirst("晚上回家吃饭")
+                assertEquals("$keys: $candidates", "晚上", candidates[1])
+                space()
+                expectText("晚上回家吃饭")
+                expectPreedit("")
+            }
         }
+    }
+
+    @Test
+    @Uat("TBL-123")
+    fun aSentencePutInWholeIsNoWordOfTheUsersOnePickedInPiecesIs() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        val two = "sz'sh'sz'nn'sz'pz"
+        strokes("szh'shh'szs'nnz'szh'pzz")
+        space()
+        expectText("晚上回家吃饭")
+        // it would lead here as the user's word
+        strokes(two)
+        expectFirst("晚上")
+        listOf("晚上", "回家", "吃饭").forEach { pick(it) }
+        strokes(two)
+        expectFirst("晚上回家吃饭")
+    }
+
+    @Test
+    @Uat("TBL-124")
+    fun aKeyAfterTheFirstCharactersWordsPutsInTheWholeSentence() = with(HostReplay(im = InputMethodCatalog.STROKE)) {
+        // two strokes of each: 晚上 is first, a sentence of all six further down
+        strokes("sz'sh'sz'nn'sz'pz")
+        assertEquals(candidates.toString(), "晚上", candidates.first())
+        val whole = candidates.first { it.length == 6 }
+        type(",")
+        expectText("$whole，")
+        expectPreedit("")
     }
 
     @Test
