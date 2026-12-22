@@ -1,5 +1,6 @@
 // The bar's buttons this keyboard has, as Android names them (ToolbarButtonLooks); a button that comes to work is put here
 // and in Toolbar.ets's act. Where they go is the board crate's (barPage, barMenu, barMoved).
+import type { BarPlace } from 'libyoumo_ohos.so';
 
 // a button's width on the bar (KawaiiBarComponent.MIN_TOUCH_DP)
 export const BAR_BUTTON = 40;
@@ -13,6 +14,11 @@ export const BAR_NAMES: Map<string, string> = new Map([
 ]);
 export const BAR_WORKS: string[] = Array.from(BAR_NAMES.keys());
 
+// has: those here now, and the pins away for now (快速输入 in a password field), which want their slots back
+export function barWithPins(has: string[], pins: string[]): string[] {
+  return has.concat(pins.filter((k: string) => !has.includes(k)));
+}
+
 // where a button goes, in the same words on the keyboard and on 工具栏按钮
 export const BAR_PLACES: Map<string, string> = new Map([
   ['left', '放到左边'], ['right', '放到右边'], ['toolbar', '展开后显示'], ['panel', '放回面板'], ['hidden', '隐藏']
@@ -24,10 +30,29 @@ export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
 }
 
+// why a place does not fit; twoFree: the opened bar needs two free slots, of which one may be in view
+export function barNoRoom(twoFree: boolean): string {
+  return twoFree ? '要空出两格' : '满了';
+}
+
+// whether a refused place asks for two
+export function barWantsTwo(places: BarPlace[], place: string): boolean {
+  return places.some((p: BarPlace) => p.place === place && p.twoFree);
+}
+
+// the row that turns red for a refused place: the opened bar's or the shut one's
+export function barRefusedRow(place: string, open: boolean): boolean {
+  return open === (place === 'toolbar');
+}
+
+export function barDropRefused(twoFree: boolean): string {
+  return twoFree ? '展开后放不下，要空出两格' : '两边满了，先拿一个下来';
+}
+
 // on the keyboard's menu; one with no room says so, as its line is grey
-export function barChoice(place: string, fits: boolean): string {
+export function barChoice(place: string, fits: boolean, twoFree: boolean = false): string {
   const said = place === 'panel' ? '从工具栏移除' : BAR_PLACES.get(place) ?? place;
-  return fits ? said : `${said}（满了）`;
+  return fits ? said : `${said}（${barNoRoom(twoFree)}）`;
 }
 
 export function barNames(keys: string[]): string {

@@ -318,9 +318,9 @@ final class FullAccessHarnessTests: HarnessCase {
             idleBar()
             XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 5), app.debugDescription)
             app.buttons["bar-clipboard"].press(forDuration: 1)
-            XCTAssertTrue(app.buttons["toolbar-pin_left"].waitForExistence(timeout: 5), app.debugDescription)
-            app.buttons["toolbar-pin_left"].tap()
-            XCTAssertTrue((Shared.settings?.string(forKey: ToolbarWorks.key) ?? "").hasSuffix(",|,clipboard"), "held for now")
+            XCTAssertTrue(app.buttons["toolbar-left"].waitForExistence(timeout: 5), app.debugDescription)
+            app.buttons["toolbar-left"].tap()
+            XCTAssertTrue((Shared.settings?.string(forKey: ToolbarWorks.key) ?? "").contains(",|,clipboard,+"), "held for now")
             XCTAssertNil(h.settings.string(forKey: ToolbarWorks.key))
         }
     }

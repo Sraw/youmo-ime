@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.uat
 
 import android.app.AlertDialog
 import android.graphics.Rect
+import android.text.InputType
 import android.view.View
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
@@ -31,6 +32,7 @@ import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -124,12 +126,36 @@ class ToolbarPinUatTest {
     @Test
     @Uat("TB-372")
     fun aPinTheBarHasNoRoomForIsGreyAndSaysSo() {
-        prefs.set(toolbarButtons, "undo,redo,cursor_move,clipboard,globe,|,emoji,handwriting,voice,hide,|,theme,input_method_settings,key_sound")
+        // two slots free take two more
+        val eight = "undo,redo,|,emoji,handwriting,voice,hide,|,+,theme,input_method_settings,key_sound,globe"
+        for (place in listOf(ToolbarConfig.Place.Left, ToolbarConfig.Place.Right)) {
+            assertNotNull(RustBarRules.toolbarMoved(eight, ToolbarButton.Clipboard, place, ToolbarConfig.Room(100, 10, menu = true)))
+        }
+        prefs.set(toolbarButtons, "$eight,clipboard")
         h.start()
-        expand()
-        assertEquals(listOf("放到左边（满了）", "放到右边（满了）"), hold(R.string.undo).take(2))
+        h.tap(h.described(s(R.string.toolbar_more)))
+        h.waitFor("⋯'s panel") { h.relayout(); panel().isNotEmpty() }
+        assertEquals("all but ⋯'s slot is taken: none left to open", listOf(R.string.undo, R.string.redo).map(::s), panel().take(2))
+        assertEquals(listOf("放到左边（满了）", "放到右边（满了）", "展开后显示（要空出两格）"), holdCell(R.string.undo).take(3))
         val menu = ShadowPopupMenu.getLatestPopupMenu().menu
-        assertEquals(listOf(false, false, true, true, true), (0 until menu.size()).map { menu.getItem(it).isEnabled })
+        assertEquals(listOf(false, false, false, true, true, true), (0 until menu.size()).map { menu.getItem(it).isEnabled })
+    }
+
+    // 语音 has left the bar for the while, and wants its slot back in the next field
+    @Test
+    @Uat("TB-372")
+    fun aPinAwayInAPasswordFieldKeepsItsSlot() {
+        prefs.set(toolbarButtons, "undo,redo,|,emoji,handwriting,voice,hide,|,theme,input_method_settings,key_sound,globe,clipboard,+")
+        h.start(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        h.relayout()
+        assertFalse(s(R.string.voice_input) in barButtons())
+        assertEquals(listOf("放到左边（满了）", "放到右边（满了）", "展开后显示（要空出两格）"), holdInMore().take(3))
+    }
+
+    private fun holdInMore(): List<String> {
+        h.tap(h.described(s(R.string.toolbar_more)))
+        h.waitFor("⋯'s panel") { h.relayout(); panel().isNotEmpty() }
+        return holdCell(R.string.undo)
     }
 
     private fun cell(label: Int): View {

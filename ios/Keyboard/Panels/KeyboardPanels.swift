@@ -85,6 +85,10 @@ final class KeyboardPanels {
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
+        toolbar.backed = { [weak self] in
+            self?.offers.drop()
+            self?.update()
+        }
         offers.picked = { text, replacing in
             turn.run {
                 if replacing.isEmpty { host.type(text) } else {
@@ -363,7 +367,8 @@ final class KeyboardPanels {
         } else {
             let idle = barIdle
             if !idle, moreOver == nil || moreOver != bar.shown.list { closeMore() }
-            bar.cover(idle ? (offers.isEmpty ? toolbar : offers) : nil)
+            toolbar.over = offers.isEmpty ? nil : offers
+            bar.cover(idle ? toolbar : nil)
         }
     }
 

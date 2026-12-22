@@ -33,7 +33,7 @@ final class ToolbarMenuPanel: UIView {
             return b
         }
         for p in places {
-            let b = line(ToolbarWorks.choice(p.place, fits: p.fits), "toolbar-\(p.place)") { chosen(p.place) }
+            let b = line(ToolbarWorks.choice(p.place, fits: p.fits, twoFree: p.twoFree), "toolbar-\(p.place)") { chosen(p.place) }
             b.isEnabled = p.fits
             b.alpha = p.fits ? 1 : 0.4
             all.addArrangedSubview(b)

@@ -139,6 +139,7 @@ def user_title(t):
 SCHEMA_KEYS = {"learning_use_habits": "learning.use_habits", "learning_auto_backup": "learning.auto_backup",
                "learning_voice_ask": "learning.voice_ask_remember", "address_remember_row": "address_remember",
                "InputMethodList/quick_switch": "quick_switch_input_methods", "toolbar/expand": "toolbar_expand_button",
+               "toolbar/even": "toolbar_even_spacing",
                "voicewriting/units": "voice_unit_symbols",
                **{f"two_finger_{row}_row": "two_finger_gestures" for row in ("on", "up", "down", "left", "right")}}
 STRINGS = os.path.join(ROOT, "app", "src", "main", "res", "values-zh-rCN", "strings.xml")

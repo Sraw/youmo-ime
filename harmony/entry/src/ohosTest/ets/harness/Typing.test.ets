@@ -6,10 +6,14 @@ import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { Ink } from '../../../main/ets/ime/Ink';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
-import { choose, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { choose, toggleToolbar, Toolbar, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import type { AddressOffer } from 'libyoumo_ohos.so';
+import { ADDRESSES } from '../../../main/ets/ime/AddressOffers';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { Want } from '@kit.AbilityKit';
+import { ComponentContent, FrameNode, UIContext, window } from '@kit.ArkUI';
+import { abilityDelegatorRegistry } from '@kit.TestKit';
 
 // 连按两下空格打出 「。」
 const FULL_STOP: Map<string, preferences.ValueType> = new Map<string, preferences.ValueType>([['double_space', 'FullStop']]);
@@ -21,6 +25,35 @@ function twoSpaces(h: KeyboardHarness, apartMs: number): void {
   h.clock.advance(apartMs);
   h.tap('space');
   h.settle();
+}
+
+@Builder
+function barAlone(_of: Object) {
+  Row() {
+    Toolbar()
+  }
+  .width('100%')
+  .height(44)
+}
+
+// the bar itself, drawn over the test's own page: this module's, so with the case's keyboard
+async function drawBar(h: KeyboardHarness): Promise<UIContext> {
+  const delegator = abilityDelegatorRegistry.getAbilityDelegator();
+  const top = await delegator.getCurrentTopAbility();
+  const ui = (await window.getLastWindow(top.context)).getUIContext();
+  const content = new ComponentContent<Object>(ui, wrapBuilder<[Object]>(barAlone), new Object());
+  ui.getOverlayManager().addComponentContent(content);
+  afterCase(() => {
+    ui.getOverlayManager().removeComponentContent(content);
+    content.dispose();
+  });
+  await h.until(() => widthOf(ui, 'bar-hide') > 0, 5000);
+  return ui;
+}
+
+function widthOf(ui: UIContext, id: string): number {
+  const node: FrameNode | null = ui.getFrameNodeById(id);
+  return node === null ? 0 : node.getMeasuredSize().width;
 }
 
 export default function typingHarnessTest() {
@@ -883,19 +916,79 @@ export default function typingHarnessTest() {
       TOOLBAR.works = ['undo', 'redo', 'clipboard', 'globe', 'emoji', 'voice', 'hide'];
       TOOLBAR.menu = true;
       TOOLBAR.room = 100;
+      const start = Typing.toolbar();
+      // seven slots at the least: the right's four (手写, of no use here, keeps its place), the menu key's and two more
+      for (const key of ['globe', 'undo']) {
+        const before = Typing.toolbar();
+        choose(key, 'left');
+        await h.until(() => Typing.toolbar() !== before, 5000);
+      }
       const was = Typing.toolbar();
-      choose('globe', 'left');
+      choose('clipboard', 'left');
       const said = Typing.shown.said;
       await new Promise<void>((done: () => void) => {
         setTimeout(done, 100);
       });
       const refused = Typing.toolbar();
       TOOLBAR.room = 393;
-      choose('globe', 'left');
+      choose('clipboard', 'left');
       await h.until(() => Typing.toolbar() !== was, 5000);
       h.close();
+      expect(was !== start).assertTrue();
       expect(said).assertEqual('栏太窄，放不下');
       expect(refused).assertEqual(was);
+    }));
+    // three buttons over the whole bar, the gaps theirs; the addresses offered as the user types cover it
+    // @Uat("TB-396")
+    it('evenlySpacedAndCoveredByAddresses', 0, async () => harnessCase('TypingHarness/evenlySpacedAndCoveredByAddresses', async () => {
+      const field = new FakeField(inputMethodEngine.PATTERN_EMAIL);
+      const h = await KeyboardHarness.typing(field, new Map<string, preferences.ValueType>([
+        ['toolbar_buttons', 'undo,|,emoji,hide,|,clipboard,+'], ['toolbar_expand_button', false], ['toolbar_even_spacing', true],
+        ['pinyin_keyboard', 'QwertyKeys']]));
+      ADDRESSES.offer([]);
+      const ui = await drawBar(h);
+      const wide = ['clipboard', 'emoji', 'hide'].map((k: string) => widthOf(ui, `bar-${k}`));
+      const lefts = ['clipboard', 'emoji', 'hide'].map((k: string) => ui.getFrameNodeById(`bar-${k}`)?.getPositionToWindow().x ?? -1);
+      const offer: AddressOffer = { shown: '@qq.com', text: '@qq.com', deleteBefore: 0, deleteAfter: 0, cursor: 7 };
+      ADDRESSES.offer([offer]);
+      await h.until(() => widthOf(ui, 'address-0') > 0, 5000);
+      const covered = ui.getFrameNodeById('bar-emoji') === null;
+      ADDRESSES.offer([]);
+      await h.until(() => widthOf(ui, 'bar-emoji') > 0, 5000);
+      h.close();
+      expect(covered).assertTrue();
+      expect(lefts[0]).assertEqual(0);
+      expect(Math.abs(wide[0] - wide[2]) <= 1 && wide[1] > wide[0]).assertTrue();
+      expect(wide[0] + wide[1] + wide[2] > ui.vp2px(300)).assertTrue();
+    }));
+    // the arrow over a sum, with a toolbar to open: opened, and the sum does not cover it again as the bar is drawn anew
+    // @Uat("TB-395")
+    it('theArrowOverASumOpensTheToolbar', 0, async () => harnessCase('TypingHarness/theArrowOverASumOpensTheToolbar', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const fold = TOOLBAR.fold;
+      const more = TOOLBAR.moreOnly;
+      afterCase(() => {
+        fold.dropSum();
+        TOOLBAR.moreOnly = more;
+      });
+      TOOLBAR.moreOnly = false;
+      if (fold.open(false)) {
+        toggleToolbar();
+      }
+      fold.offerSum('3+3', '', 3);
+      fold.open(false);
+      const sum = fold.sumShown();
+      // the menu key's tap, there or taken off
+      toggleToolbar();
+      const open = fold.open(false);
+      const after = fold.sumShown();
+      toggleToolbar();
+      const folded = !fold.open(false) && fold.sumShown() === null;
+      h.close();
+      expect(sum).assertEqual('6');
+      expect(open).assertTrue();
+      expect(after).assertNull();
+      expect(folded).assertTrue();
     }));
     // from ⋯'s panel onto a full toolbar: in its last button's slot, that one named, the panel open still
     // @Uat("TB-381")

@@ -4,12 +4,14 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.os.Bundle
 import android.os.SystemClock
 import android.view.MotionEvent
 import android.view.View
 import android.view.accessibility.AccessibilityNodeInfo
 import android.widget.ScrollView
 import android.widget.TextView
+import androidx.core.os.bundleOf
 import com.google.android.material.materialswitch.MaterialSwitch
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -51,6 +53,8 @@ class ToolbarPageUatTest {
     private val stored get() = AppPrefs.getInstance().internal.toolbarButtons
 
     private val expand get() = AppPrefs.getInstance().internal.toolbarExpandButton
+
+    private val even get() = AppPrefs.getInstance().internal.toolbarEvenSpacing
 
     private val room = ToolbarConfig.Room(1080, 110, menu = true)
 
@@ -114,6 +118,12 @@ class ToolbarPageUatTest {
 
         fun click(words: String) {
             views().first { it.isShown && it is TextView && it.text.toString() == words }.performClick()
+            st.idle()
+        }
+
+        // a switch's whole line takes the tap
+        fun row(switch: View) {
+            (switch.parent as View).performClick()
             st.idle()
         }
 
@@ -203,7 +213,7 @@ class ToolbarPageUatTest {
     @Test
     @Uat("TB-390")
     fun aFullBarRefusesAnotherAtItsSides() {
-        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard"
+        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard,clipboard,globe,+"
         page(full) {
             hold(ToolbarButton.Undo)
             val (x, y) = slot(0, 4)
@@ -211,8 +221,48 @@ class ToolbarPageUatTest {
             says("两边满了，先拿一个下来")
             touch(MotionEvent.ACTION_UP, x, y)
             assertEquals(full, stored.getValue())
-            assertEquals(listOf("放到左边，满了", "放到右边，满了"), menu(ToolbarButton.Undo).map(::said).filter { "满了" in it })
-            assertTrue(lines().filter { "满了" in said(it) }.none { it.isEnabled })
+            assertEquals(listOf("放到左边，满了", "放到右边，满了", "展开后显示，要空出两格"), menu(ToolbarButton.Undo).map(::said).takeLast(5).take(3))
+            assertTrue(lines().takeLast(5).take(3).none { it.isEnabled })
+        }
+    }
+
+    // 12 with ⋯ on ten slots: evenly spaced the shut row has no free part to say it in, so it is red itself
+    @Test
+    @Uat("TB-396")
+    fun theEvenlySpacedRowIsRedWhereItRefuses() {
+        prefs.set(expand, false)
+        prefs.set(even, true)
+        page("undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard,clipboard,globe,+") {
+            assertEquals(null, rows[0].foreground)
+            hold(ToolbarButton.Undo)
+            val (x, y) = slot(0, 4)
+            touch(MotionEvent.ACTION_MOVE, x, y)
+            says("两边满了，先拿一个下来")
+            assertTrue(rows[0].foreground != null && rows[1].foreground == null)
+            touch(MotionEvent.ACTION_UP, x, y)
+            assertEquals(null, rows[0].foreground)
+        }
+    }
+
+    // ten slots, eight pinned, ⋯ in the arrow's: the one free is not said to be none, and only the row that refuses is red
+    @Test
+    @Uat("TB-390")
+    fun anOpenBarWithOneSlotFreeAsksForTwo() {
+        val eight = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,clipboard,globe,+"
+        page(eight) {
+            hold(ToolbarButton.Undo)
+            val (x, y) = slot(1, 5)
+            touch(MotionEvent.ACTION_MOVE, x, y)
+            says("展开后  现在没有能展开的")
+            says("展开后放不下，要空出两格")
+            assertEquals(listOf(emptyList(), listOf("要空出两格")), rows.map { row ->
+                KeyboardHarness.all(row).filter { it is TextView && it.isShown }.map { (it as TextView).text.toString() }.filter { "放" !in it }.toList()
+            })
+            touch(MotionEvent.ACTION_UP, x, y)
+            assertEquals(eight, stored.getValue())
+            assertEquals(
+                listOf("放到左边，一直显示", "放到右边，一直显示", "展开后显示，要空出两格"), menu(ToolbarButton.Undo).map(::said).takeLast(5).take(3),
+            )
         }
     }
 
@@ -321,6 +371,7 @@ class ToolbarPageUatTest {
     @Uat("TB-392")
     fun eachChangeIsUndoneInTurnAndTheDefaultToo() = page("undo,redo,|,hide") {
         expand.setValue(false)
+        prefs.set(even, true)
         choose(ToolbarButton.Undo, "隐藏")
         val hidden = stored.getValue()
         choose(ToolbarButton.Redo, "放到右边")
@@ -329,15 +380,52 @@ class ToolbarPageUatTest {
         st.idle()
         says("已恢复默认")
         assertEquals("", stored.getValue())
-        assertTrue("the expand button with it", expand.getValue())
+        assertEquals("the switches with it", true to false, expand.getValue() to even.getValue())
         click("撤销")
-        assertEquals(pinned to false, stored.getValue() to expand.getValue())
+        assertEquals(Triple(pinned, false, true), Triple(stored.getValue(), expand.getValue(), even.getValue()))
         st.recreate()
         click("撤销")
         assertEquals("turned between", hidden, stored.getValue())
         click("撤销")
         assertEquals("undo,redo,|,hide", stored.getValue())
         assertFalse("nothing more to undo", "撤销" in texts())
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun theEvenSpacingShowsAtOnceIsDraggedAndWaitsForTheArrowsSwitch() = page("undo,|,emoji,voice,hide") {
+        prefs.set(expand, true)
+        prefs.set(even, false)
+        fun lefts() = listOf(ToolbarButton.Emoji, ToolbarButton.Voice, ToolbarButton.Hide).map { editor.viewOf(it)!!.first.left }
+        val wide = rows[0].width
+        val sides = lefts()
+        assertFalse(editor.even.isEnabled)
+        says("关掉「显示展开按钮」后才能用")
+        assertFalse("nor its line", (editor.even.parent as View).isEnabled)
+        row(editor.expand)
+        assertTrue(editor.even.isEnabled)
+        assertEquals(sides, lefts())
+        row(editor.even)
+        assertTrue(even.getValue())
+        val cell = wide / 10
+        assertEquals(listOf(0, (wide - cell) / 2, wide - cell), lefts())
+        // of four now, the second place
+        drag(ToolbarButton.Undo, centre(rows[0]).let { (_, y) -> cell / 2 + (wide - cell) / 3f to y })
+        val right = listOf(ToolbarButton.Emoji, ToolbarButton.Undo, ToolbarButton.Voice, ToolbarButton.Hide)
+        assertEquals(right, now().pinned)
+        assertEquals((0..3).map { it * (wide - cell) / 3 }, right.map { editor.viewOf(it)!!.first.left })
+        row(editor.expand)
+        assertTrue("kept", even.getValue())
+        assertFalse(editor.even.isEnabled)
+    }
+
+    @Test
+    @Uat("TB-392")
+    fun theUndosAVersionWithoutTheSwitchesSavedComeBack() = page {
+        val saved = bundleOf("stored" to stored.getValue(), "undos" to arrayOf("undo,|,hide"))
+        val shown = st.activity.supportFragmentManager.primaryNavigationFragment ?: st.activity.supportFragmentManager.fragments.first()
+        val fragment = (listOf(shown) + shown.childFragmentManager.fragments).filterIsInstance<ToolbarButtonsFragment>().single()
+        ToolbarButtonsFragment::class.java.getDeclaredMethod("restore", Bundle::class.java).apply { isAccessible = true }.invoke(fragment, saved)
     }
 
     @Test
@@ -387,7 +475,7 @@ class ToolbarPageUatTest {
                 val across = grids[0].let { g -> (0 until g.childCount).map(g::getChildAt).count { it.top == 0 } }
                 assertEquals(2, across)
                 val switch = KeyboardHarness.all(scroll).filterIsInstance<MaterialSwitch>().toList()
-                assertEquals("the switch scrolls with the panel", 1, switch.size)
+                assertEquals("the switches scroll with the panel", 2, switch.size)
                 choose(ToolbarButton.Theme, "放到左边")
                 assertEquals(listOf(ToolbarButton.Theme), now().left)
             }

@@ -539,6 +539,7 @@
     <string name="toolbar_more_button">「更多」按钮</string>
     <string name="toolbar_always">一直显示</string>
     <string name="toolbar_full">满了</string>
+    <string name="toolbar_two_free">要空出两格</string>
     <string name="toolbar_with_note">%1$s（%2$s）</string>
     <string name="toolbar_names_between">、</string>
     <string name="toolbar_move">改按钮位置</string>
@@ -558,13 +559,18 @@
     <string name="toolbar_said_undone">已撤销</string>
     <string name="toolbar_expand_button">显示展开按钮</string>
     <string name="toolbar_expand_button_summary">关掉后，在栏上横滑来展开</string>
+    <string name="toolbar_even_spacing">按钮均匀排开</string>
+    <string name="toolbar_even_spacing_summary">平时栏上的按钮排满一行，间隔一样宽</string>
+    <string name="toolbar_even_spacing_needs">关掉「显示展开按钮」后才能用</string>
     <string name="toolbar_section_shut">平时</string>
     <string name="toolbar_section_shut_note">一直在栏上</string>
     <string name="toolbar_section_open">展开后</string>
     <string name="toolbar_section_open_note">点最左边的箭头才出来</string>
+    <string name="toolbar_section_open_none">现在没有能展开的</string>
     <string name="toolbar_section_open_swipe">在栏上横滑才出来</string>
     <string name="toolbar_section_panel">面板</string>
     <string name="toolbar_section_panel_note">不在栏上的都在这里</string>
+    <string name="toolbar_back">返回工具栏</string>
     <string name="toolbar_hidden">已隐藏</string>
     <string name="toolbar_section_hidden">已隐藏（%1$d）</string>
     <string name="toolbar_section_hidden_note">键盘上都不出现</string>
@@ -575,6 +581,7 @@
     <string name="toolbar_drop_hidden">松手就藏起来，只在这一页看得到</string>
     <string name="toolbar_drop_nowhere">松手放回原处</string>
     <string name="toolbar_drop_full">两边满了，先拿一个下来</string>
+    <string name="toolbar_drop_two_free">展开后放不下，要空出两格</string>
     <string name="toolbar_zone_left">放左边</string>
     <string name="toolbar_zone_right">放右边</string>
     <string name="toolbar_open_empty">拖一个进来</string>

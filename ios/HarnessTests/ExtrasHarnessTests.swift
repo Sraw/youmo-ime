@@ -96,6 +96,13 @@ final class ExtrasHarnessTests: HarnessCase {
         holds(field, "value == '12*3='", "the result deleted")
         seen("calculation", "offered again after Backspace: \(fieldText())")
         XCTAssertEqual(any("calculation").label, "36，替换算式")
+        // over both sides' buttons, but ⌄ and the arrow back
+        XCTAssertFalse(app.buttons["bar-emoji"].exists)
+        XCTAssertTrue(app.buttons["bar-hide"].exists)
+        XCTAssertEqual(app.buttons["bar-menu"].label, "展开工具栏")
+        app.buttons["bar-menu"].tap()
+        XCTAssertFalse(any("calculation").exists, "put away")
+        XCTAssertTrue(app.buttons["bar-emoji"].waitForExistence(timeout: 5), "the bar as it was")
     }
 
     /// 123 held opens Unicode input: a name typed lists its characters, one picked goes in.

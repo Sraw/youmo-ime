@@ -2357,6 +2357,8 @@ export interface BarSlots {
   overflow: BarButton[];
   panel: BarButton[];
   moreOnly: boolean;
+  // room at rest for the address suggestions
+  addresses: boolean;
   menu: boolean;
 }
 
@@ -2372,10 +2374,12 @@ export interface BarPage {
   hidden: BarButton[];
 }
 
-// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'
+// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'; twoFree: no room for want of two free slots, of which one may
+// be in view
 export interface BarPlace {
   place: string;
   fits: boolean;
+  twoFree: boolean;
 }
 
 // where a button goes, the same on the bar, in ⋯'s panel and on the settings page. here: where it is, none for a toolbar
@@ -2401,6 +2405,12 @@ export interface BarHeld {
 // whether the toolbar is open, as the user left it
 export class BarFold {
   open(moreOnly: boolean): boolean;
+  /** 按钮均匀排开 now: told before open. */
+  evenly(even: boolean): void;
+  /** Other address suggestions than before, or none. */
+  addresses(offered: boolean): void;
+  /** Whether they cover the bar, after open: evenly spaced, it has no middle for them. */
+  addressesShown(): boolean;
   /** now: uptime ms, which a clip's hint is timed by */
   menuTapped(now?: number): void;
   /** A swipe across the empty bar or the open toolbar: the menu key's tap there; whether it changed anything. */
@@ -2468,9 +2478,19 @@ export const barMoved: (stored: string, works: string[], key: string, place: str
 /** key one to the left or the right on the settings page's bar; null at the end. */
 export const barStepped: (stored: string, works: string[], key: string, right: boolean, row: number, preferred: number,
   menu: boolean) => BarMoved | null;
-/** Where a button held over the settings page's bar would go, x (0 to 1) of the way along it; open: the lower one. */
-export const barHeld: (stored: string, works: string[], key: string, open: boolean, x: number, row: number, preferred: number,
-  menu: boolean) => BarHeld | null;
+/** Where a button held over the settings page's bar would go, x (0 to 1) of the way along it; open: the lower one; even: the
+ *  upper one's buttons evenly spaced. */
+export const barHeld: (stored: string, works: string[], key: string, open: boolean, even: boolean, x: number, row: number,
+  preferred: number, menu: boolean) => BarHeld | null;
+/** 按钮均匀排开's button: its slot begins at, and a touch from from until to is its. */
+export interface BarSpot {
+  at: number;
+  from: number;
+  to: number;
+}
+/** The closed bar's left and right buttons over all of it, row wide, each cell; petStart and petEnd: how far in from the
+ *  ends a pet in the bar reaches. */
+export const barSpread: (row: number, cell: number, left: number, right: number, petStart: number, petEnd: number) => BarSpot[];
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */

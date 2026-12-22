@@ -15,12 +15,20 @@ enum ToolbarWorks {
 
     static func name(_ key: String) -> String { names.first { $0.key == key }?.name ?? key }
 
+    /// [has], those here now, and the pins away for now (单词提示 in Chinese), which want their slots back.
+    static func withPins(_ has: [String], _ all: BarSlots) -> [String] {
+        has + (all.left + all.pinned).map(\.key).filter { !has.contains($0) }
+    }
+
     static func joined(_ keys: [String]) -> String { keys.map(name).joined(separator: "、") }
 
+    /// Why a place does not fit; [twoFree]: the opened bar needs two free slots, of which one may be in view.
+    static func noRoom(_ twoFree: Bool) -> String { twoFree ? "要空出两格" : "满了" }
+
     /// On the keyboard's menu; one with no room says so, as its line is grey.
-    static func choice(_ place: String, fits: Bool) -> String {
+    static func choice(_ place: String, fits: Bool, twoFree: Bool = false) -> String {
         let said = place == "panel" ? "从工具栏移除" : places[place] ?? place
-        return fits ? said : said + "（满了）"
+        return fits ? said : said + "（\(noRoom(twoFree))）"
     }
 
     /// [key] now in [place], and whom it sent to the panel; [onPage]: a hidden one is found again right there.
@@ -47,4 +55,6 @@ enum ToolbarWorks {
     static let key = "toolbar_buttons"
     /// Off: the menu key taken off the bar, the toolbar opened by a swipe across it or a command.
     static let expandKey = "toolbar_expand_button"
+    /// Counts only with no menu key on the bar.
+    static let evenKey = "toolbar_even_spacing"
 }

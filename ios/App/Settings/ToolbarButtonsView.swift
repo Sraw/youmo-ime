@@ -23,7 +23,7 @@ struct ToolbarButtonsView: View {
                 if !compact { heading("平时", "一直在栏上") }
                 bar(page, open: false).placed("shut", Self.space)
                 if compact { Color.clear.frame(height: 4) } else {
-                    heading("展开后", edit.menuKey ? "点最左边的箭头才出来" : "在栏上横滑才出来").placed("open-heading", Self.space)
+                    heading("展开后", opensBy(page)).placed("open-heading", Self.space)
                 }
                 bar(page, open: true).placed("open", Self.space)
                 line.placed("line", Self.space)
@@ -86,7 +86,7 @@ struct ToolbarButtonsView: View {
 
     // turned: no headings over the bars, the switch scrolls with the panel
     private var compact: Bool { size.height > 0 && size.height < 420 && size.width > size.height }
-    private var short: Bool { size.height > 0 && size.height / large < 560 }
+    private var short: Bool { size.height > 0 && size.height / large < 620 }
 
     // MARK: the bars
 
@@ -108,7 +108,29 @@ struct ToolbarButtonsView: View {
         buttons.filter { mine || $0.key != edit.held }.map { Slot(key: $0.key, mine: mine) }
     }
 
+    @ViewBuilder
     private func bar(_ page: BarPage, open: Bool) -> some View {
+        if !open, edit.evenly, !(page.left + page.pinned).isEmpty { evenBar(page) } else { sidedBar(page, open: open) }
+    }
+
+    // the closed bar's buttons evenly over it, in one order; one alone on its own side
+    private func evenBar(_ page: BarPage) -> some View {
+        let all = slots(page.left, mine: true) + slots(page.pinned, mine: true)
+        return HStack(spacing: 0) {
+            if all.count == 1, page.left.isEmpty { Spacer(minLength: 0) }
+            ForEach(all) { s in
+                if s.key != all[0].key { Spacer(minLength: 0) }
+                slot(s, CGFloat(page.cell))
+            }
+            if all.count == 1, !page.left.isEmpty { Spacer(minLength: 0) }
+        }
+        .frame(height: 46)
+        .background(look.ground)
+        // no free part to say it in
+        .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(edit.refusedAtRest ? Color.red : .clear, style: StrokeStyle(lineWidth: 2, dash: [4, 3])))
+    }
+
+    private func sidedBar(_ page: BarPage, open: Bool) -> some View {
         let bare = !page.toolbar.contains { $0.key != Self.more }
         // ⋯ alone there is in the arrow's place; nothing there, nothing to open
         let alone = edit.menuKey && page.toolbar.map(\.key) == [Self.more]
@@ -120,15 +142,16 @@ struct ToolbarButtonsView: View {
         return HStack(spacing: 0) {
             ForEach(start) { slot($0, cell) }
             Group {
-                if !open, edit.held != nil {
-                    if edit.tone == .refused { zone("满了", .red, free) } else {
-                        zone("放左边", .accentColor, free / 2)
-                        zone("放右边", .accentColor, free / 2)
-                    }
+                if let no = edit.noRoom, open == (edit.drop?.place == "toolbar") {
+                    zone(no, .red, free)
+                } else if !open, edit.held != nil {
+                    zone("放左边", .accentColor, free / 2)
+                    zone("放右边", .accentColor, free / 2)
                 } else if open && bare {
                     if ToolbarEdit.whole(ToolbarEdit.empty, free) {
                         Text(ToolbarEdit.empty).foregroundColor(look.ink).accessibilityIdentifier("toolbar-empty")
-                    } else if cell > 0, free >= cell / 2 {
+                    // the arrow needs a slot of its own
+                    } else if cell > 0, free >= cell * (edit.menuKey ? 1.5 : 0.5) {
                         Image(systemName: "plus").foregroundColor(look.ink).frame(width: min(cell, free), height: 42)
                             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(look.ink, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                             .frame(maxWidth: .infinity, alignment: .leading)
@@ -176,6 +199,11 @@ struct ToolbarButtonsView: View {
     }
 
     // MARK: under them
+
+    private func opensBy(_ page: BarPage) -> String {
+        if page.toolbar.isEmpty || edit.menuKey && page.toolbar.map(\.key) == [Self.more] { return "现在没有能展开的" }
+        return edit.menuKey ? "点最左边的箭头才出来" : "在栏上横滑才出来"
+    }
 
     private func heading(_ title: String, _ note: String) -> some View {
         (Text(title).bold() + Text("  " + note).font(.footnote).foregroundColor(.secondary))
@@ -270,13 +298,33 @@ struct ToolbarButtonsView: View {
     }
 
     private var expandRow: some View {
+        VStack(spacing: 0) {
+            arrowSwitch
+            evenSwitch
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var evenSwitch: some View {
+        Toggle(isOn: Binding(get: { edit.even }, set: { edit.spaceEvenly($0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("按钮均匀排开").font(.subheadline).foregroundColor(edit.expand ? .secondary : .primary)
+                Text(edit.expand ? "关掉「显示展开按钮」后才能用" : "平时栏上的按钮排满一行，间隔一样宽").font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .disabled(edit.expand)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .accessibilityIdentifier("toolbar-even-spacing")
+    }
+
+    private var arrowSwitch: some View {
         Toggle(isOn: Binding(get: { edit.expand }, set: { edit.showExpand($0) })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("显示展开按钮").font(.subheadline)
                 Text("关掉后，在栏上横滑来展开").font(.footnote).foregroundColor(.secondary)
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 6)
         .accessibilityIdentifier("toolbar-expand-button")
     }
 
@@ -344,7 +392,7 @@ struct ToolbarButtonsView: View {
                 Image(systemName: "checkmark").frame(width: 24).opacity(here ? 1 : 0).accessibilityHidden(true)
                 Text(ToolbarWorks.places[p.place] ?? p.place).font(.subheadline)
                 Spacer(minLength: 0)
-                Text(!p.fits ? "满了" : p.place == "left" || p.place == "right" ? "一直显示" : "").font(.caption).foregroundColor(.secondary)
+                Text(!p.fits ? ToolbarWorks.noRoom(p.twoFree) : p.place == "left" || p.place == "right" ? "一直显示" : "").font(.caption).foregroundColor(.secondary)
             }
             .foregroundColor(here ? .accentColor : .primary)
             .padding(.horizontal, 16).frame(minHeight: 46).contentShape(Rectangle())
@@ -435,7 +483,7 @@ private extension View {
 
 /// The finger over the whole page, by UIKit's recognizers on the page's own view: a SwiftUI drag ends with the view it
 /// began on, and the held button's is laid anew as it moves.
-private struct ButtonDrag: UIViewRepresentable {
+struct ButtonDrag: UIViewRepresentable {
     let began: (CGPoint, Bool) -> Bool
     let moved: (CGPoint) -> Void
     let ended: (Bool) -> Void
@@ -474,6 +522,15 @@ private struct ButtonDrag: UIViewRepresentable {
         func leave() {
             rest()
             for g in [hold, pan] { on?.removeGestureRecognizer(g) }
+        }
+
+        // one let begin that UIKit then prevents tells no end: a new touch does
+        func gestureRecognizer(_ g: UIGestureRecognizer, shouldReceive touch: UITouch) -> Bool {
+            if holding, hold.state == .possible, pan.state == .possible {
+                rest()
+                drag?.ended(false)
+            }
+            return true
         }
 
         override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
