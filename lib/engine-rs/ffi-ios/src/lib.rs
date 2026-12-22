@@ -42,6 +42,7 @@ mod restore_door;
 mod scene;
 mod settings_door;
 mod sizes_door;
+mod sticky_door;
 mod style_door;
 mod swipe_door;
 mod themes;

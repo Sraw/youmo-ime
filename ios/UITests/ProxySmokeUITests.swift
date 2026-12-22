@@ -171,11 +171,16 @@ extension TypingUITests {
                 return "\((Int(parts[0]) ?? 0) - base) \(parts.count > 1 ? parts[1] : "")"
             }
         }
-        // reach() scrolls one way only; after a long run of tests the list was once left past field2
+        // reach() scrolls one way only, and a drag of its may coast past field2: back by drags that do not coast (a
+        // swipe did, over it again)
         func toField2() {
             let f2 = app.textFields["field2"]
             self.reach(f2)
-            for _ in 0..<4 where !(f2.exists && f2.isHittable) { app.swipeDown() }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.25))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+            for _ in 0..<16 where !(f2.exists && f2.isHittable) {
+                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
             f2.tap()
         }
         for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
@@ -237,6 +242,43 @@ extension TypingUITests {
         XCTAssertEqual(LifecycleTable.shape(otherField), LifecycleTable.otherField)
         XCTAssertEqual(LifecycleTable.shape(hideAndShow), LifecycleTable.hideAndShow)
         XCTAssertEqual(LifecycleTable.shape(homeAndBack), LifecycleTable.homeAndBack)
+    }
+
+    /// 控制中心 and an alert of the system's over the keyboard and gone: LifecycleTable.overAndBack, what is typed still there.
+    // @Uat("LC-42")
+    func testOverlayLife() throws {
+        try proxyOn()
+        launch(["-testPanels", "YES"])
+        let board = XCUIApplication(bundleIdentifier: "com.apple.springboard")
+        func drag(_ from: (Double, Double), _ to: (Double, Double)) {
+            board.coordinate(withNormalizedOffset: CGVector(dx: from.0, dy: from.1))
+                .press(forDuration: 0.05, thenDragTo: board.coordinate(withNormalizedOffset: CGVector(dx: to.0, dy: to.1)))
+        }
+        func told(_ name: String, _ over: () -> Void, _ back: () -> Void) {
+            let mark = proxyLife().total
+            over()
+            sleep(2)
+            step("overlay-\(name)")
+            back()
+            sleep(2)
+            let now = proxyLife()
+            let calls = now.calls.suffix(max(0, now.total - mark)).map { "0 " + ($0.split(separator: " ").last ?? "") }
+            XCTAssertEqual(calls, LifecycleTable.overAndBack, name)
+            XCTAssertEqual(preedit, "ni", name)
+            XCTAssertEqual(fieldText(), field.placeholderValue ?? "", "nothing put in: \(name)")
+        }
+        type("ni")
+        told("control-centre", { drag((0.9, 0.005), (0.9, 0.6)) }, { drag((0.5, 0.9), (0.5, 0.1)) })
+        // 取消, the first of its two
+        let alert = board.alerts.buttons.firstMatch
+        reach(app.buttons["askSystem"])
+        told("alert", {
+            app.buttons["askSystem"].tap()
+            XCTAssertTrue(alert.waitForExistence(timeout: 5), "no alert came")
+        }, {
+            alert.tap()
+            XCTAssertTrue(alert.waitForNonExistence(timeout: 5))
+        })
     }
 
     /// The real proxy does each of ProxyCases as FakeProxy does; then each gesture the harness gives as values, once

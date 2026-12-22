@@ -200,4 +200,3 @@
 - **操作**：装上，打开 App；在 **设置 → 通用 → 键盘** 加上幽默输入法，到备忘录里换到它打 n i h a o 空格。
 - **预期**：App 在 iPad 上是 iPhone 大小的窗口（兼容模式），能用；键盘能加、能打出「你好」。App Store 的「iPhone 与 iPad App」里它只列在 iPhone 下。
 - **设备**：手工照做（发版前一次）；包里 `UIDeviceFamily` 只有 1 由 `ios/tools/release-check.py` 看。
-

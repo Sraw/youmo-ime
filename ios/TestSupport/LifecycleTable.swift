@@ -12,6 +12,9 @@ enum LifecycleTable {
     static let homeAndBack = ["0 hostWillResignActive", "0 viewWillDisappear", "0 viewDidDisappear", "1 viewDidLoad",
                               "1 viewWillAppear", "1 viewDidAppear", "1 hostDidBecomeActive"]
 
+    /// 控制中心 or an alert of the system's over the app, and gone: the same controller, its views never told.
+    static let overAndBack = ["0 hostWillResignActive", "0 hostDidBecomeActive"]
+
     /// [calls] without the text's news (FieldNewsTable's, whose counts differ from one run to the next) and each call
     /// once: iOS told the hidden controller viewWillDisappear twice, once after viewDidDisappear. Without
     /// hostDidEnterBackground too: it reached the leaving controller in some runs only, so the harness sends the runs without it.

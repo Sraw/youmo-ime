@@ -1,6 +1,7 @@
 //! Panics in the doors Swift calls without `throws`: UniFFI turns one into a trap there, which ends the keyboard and
-//! leaves the user on the system's. Caught where a key or a touch goes through, counted, kept for Swift's log, and
-//! answered "nothing happened", so the key is dropped as on Android.
+//! leaves the user on the system's. Caught in the doors of the field, the fingers, the letter keyboards, 清除 and two quick
+//! spaces, which a key or a touch goes through (`tests` calls each by name), counted, kept for Swift's log, and answered
+//! "nothing happened", so the key is dropped as on Android.
 
 use std::panic::{AssertUnwindSafe, catch_unwind};
 use std::sync::atomic::{AtomicU64, Ordering};
@@ -46,20 +47,13 @@ pub fn take_panics() -> Vec<String> {
 /// [f], or [none] where it panicked.
 pub(crate) fn calm<T>(none: impl FnOnce() -> T, f: impl FnOnce() -> T) -> T {
     hook_panics();
+    #[cfg(test)]
+    let f = || {
+        tests::breaks();
+        f()
+    };
     catch_unwind(AssertUnwindSafe(f)).unwrap_or_else(|_| none())
 }
 
 #[cfg(test)]
-mod tests {
-    use super::*;
-
-    #[test]
-    fn a_panic_is_answered_nothing_counted_and_kept() {
-        let before = panic_count();
-        let got = calm(|| -1, || -> i64 { panic!("a test's") });
-        assert_eq!(got, -1);
-        assert!(panic_count() > before);
-        assert!(take_panics().iter().any(|l| l.contains("a test's")));
-        assert_eq!(calm(|| -1, || 5), 5);
-    }
-}
+mod tests;

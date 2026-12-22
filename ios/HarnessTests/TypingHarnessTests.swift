@@ -708,7 +708,7 @@ final class TypingHarnessTests: HarnessCase {
         h.touches([path(a, 0), path(b, 0.03)])
     }
 
-    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens the toolbar; up does
+    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens ⋯'s panel; up does
     /// nothing till set to 收起键盘; nothing typed by any.
     func testTwoFingerSwipes() throws {
         try launch(options: "key_drawing=StrokeFilter")
@@ -727,7 +727,9 @@ final class TypingHarnessTests: HarnessCase {
         let height = app.buttons["key-s"].frame.height
         app.buttons["key-space"].tap()
         twoFingers(0, 0.9 * height)
-        XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 3), "the toolbar pulled down")
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3), "⋯'s panel pulled down")
+        app.buttons["more-close"].tap()
+        XCTAssertFalse(app.buttons["more-close"].exists)
         let dismissed = h.system.dismissed
         twoFingers(0, -0.9 * height)
         XCTAssertEqual(h.system.dismissed, dismissed, "up: nothing by default")
@@ -735,6 +737,25 @@ final class TypingHarnessTests: HarnessCase {
         twoFingers(0, -0.9 * height)
         XCTAssertEqual(h.system.dismissed, dismissed + 1)
         XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
+    /// 打开 ⋯ 面板 over pinyin typed: nothing committed, the panel there till closed, what is typed typed on.
+    // @Uat("KB-474")
+    func testPanelCommand() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let height = app.buttons["key-s"].frame.height
+        twoFingers(0, 0.9 * height)
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3), "two fingers down")
+        app.buttons["more-close"].tap()
+        drag("q", 0, -60)
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3), "the swipe's command")
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
+        app.buttons["more-close"].tap()
+        XCTAssertFalse(app.buttons["more-close"].exists)
+        type("hao")
+        XCTAssertEqual(preedit.filter(\.isLetter), "nihao")
     }
 
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's

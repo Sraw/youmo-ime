@@ -3,7 +3,7 @@ enum CommandNames {
     static let all = [
         "select_all": "全选", "copy": "复制", "cut": "剪切", "paste": "粘贴", "undo": "撤销", "redo": "重做", "clear": "清除",
         "restore": "恢复刚删除的", "field_start": "光标到开头", "field_end": "光标到结尾", "select_to_start": "选中至文首",
-        "select_to_end": "选中至文尾", "edit_menu": "编辑菜单", "swipe_select": "滑选", "clipboard": "剪贴板", "quick_input": "快速输入",
+        "select_to_end": "选中至文尾", "edit_menu": "编辑菜单", "swipe_select": "滑选", "panel": "打开 ⋯ 面板", "clipboard": "剪贴板", "quick_input": "快速输入",
         "emoji": "表情", "voice": "语音输入", "symbols": "符号面板", "number_pad": "数字键盘", "chaizi": "拆字",
         "trad_simp": "切简繁", "full_width": "全角", "punctuation": "中英文标点", "candidate_reading": "候选词注音",
         "handwriting": "手写", "floating": "悬浮键盘", "choose_keyboard": "切键盘", "switch_input_method": "切输入法",

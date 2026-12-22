@@ -1876,6 +1876,8 @@ def kb344(d):
     return "⋯ 的面板和展开的候选上没有左边那一列，收起后回来"
 case("KB-347", platforms="ios", needs="manual:iOS Safari 地址栏当网址框；.webSearch 算网址由 FieldTests testAFieldIsAsItSays 断言")(lambda d: None)
 case("KB-472", platforms="ios", needs="ios,iosunit:ExtrasHarnessTests 的 testNumbersAndPunctuation；TypingUITests 的 testWebNumberField（网页）")(lambda d: None)
+case("KB-481", platforms="ios", needs="ios,iosunit:PendingInputHarnessTests")(lambda d: None)
+case("KB-482", platforms="ios", needs="ios,iosunit:ColumnListsHarnessTests")(lambda d: None)
 
 
 def sideways(d, prefs):

@@ -28,6 +28,7 @@ extension KeyboardViewController: GestureField {
         case .command("number_pad"): show("Number")
         case .command("chaizi"): chaizi()
         case .command("toolbar"): panels.toggleToolbar()
+        case .command("panel"): panels.togglePanel()
         case .command("hide_keyboard"): hideKeyboard()
         case .command("field_start"): fieldEdge(start: true)
         case .command("field_end"): fieldEdge(start: false)
@@ -163,7 +164,7 @@ extension KeyboardViewController: GestureField {
     }
 
     func commitTyped() {
-        if !english, reground(key: nil, wanted: true) != .reset { apply(Typing.shared.commitFirst(learning: learning), key: nil) }
+        if !english { commitPending() }
         drop()
     }
 
@@ -207,7 +208,7 @@ extension KeyboardViewController: GestureField {
 
     func putBack(_ text: String) {
         deleting = true
-        typeText(text, paste: true)
+        putIn(text, paste: true)
         deleting = false
     }
 
