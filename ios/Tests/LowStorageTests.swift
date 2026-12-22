@@ -19,6 +19,10 @@ final class LowStorageTests: XCTestCase {
             let fd = open(filler.path, O_WRONLY | O_APPEND | O_CREAT, 0o644)
             guard fd >= 0 else { return XCTFail("filler: \(String(cString: strerror(errno)))") }
             defer { close(fd) }
+            var disk = statfs()
+            guard fstatfs(fd, &disk) == 0, UInt64(disk.f_bsize) * disk.f_blocks < 64 << 20 else {
+                return XCTFail("not the tiny volume: \(root.path)")
+            }
             // ever smaller, to the last byte of the last block
             for size in [1 << 16, 4096, 512, 1] {
                 let chunk = [UInt8](repeating: 0, count: size)
@@ -37,6 +41,9 @@ final class LowStorageTests: XCTestCase {
             if env["YOUMO_HARNESS_STRICT"] == "1" { throw CocoaError(.fileNoSuchFile) }
             throw XCTSkip("no YOUMO_FULL_VOLUME (sim-test.sh makes one)")
         }
+        // never the Mac's own disk: a path with no volume mounted on it is
+        let size = try FileManager.default.attributesOfFileSystem(forPath: path)[.systemSize] as? Int64
+        guard let size, size < 64 << 20 else { throw CocoaError(.fileWriteVolumeReadOnly) }
         volume = FullVolume(root: URL(fileURLWithPath: path, isDirectory: true))
         // what a test left half done would make room for the next
         volume.fill()
