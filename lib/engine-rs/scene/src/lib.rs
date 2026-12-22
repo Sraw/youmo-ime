@@ -27,4 +27,4 @@ pub mod xml;
 
 /// The Android version whose themes and layouts this build reads: what their `min-app` is held to where the platform's
 /// own version is not Android's to compare (iOS, HarmonyOS).
-pub const APP_VERSION: &str = "0.7.3";
+pub const APP_VERSION: &str = "0.8.0";
