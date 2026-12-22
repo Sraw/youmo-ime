@@ -61,6 +61,8 @@ export class VoiceLost {
   ended(heard: string): boolean {
     // a field that takes no preview keeps nothing of what only the layer showed
     const lost = this.refused || this.left && heard.length > 0 && !this.typed && !this.composed;
+    // the field left keeps the preview as its text
+    this.typed = this.typed || this.left && this.composed;
     this.refused = false;
     this.left = false;
     return lost;
