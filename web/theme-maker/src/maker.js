@@ -554,6 +554,8 @@
     else if (e.form === 'split') out.split = true;
     else if (e.form === 'flat') out.flat = true;
     if ((e.ime || 'pinyin') !== 'english') out.texts = { punctuation: ZH_PUNCTUATION };
+    // what the field typed in makes of Return: send, search…
+    if (e.returns) out.texts = Object.assign({}, out.texts, { returnIcon: e.returns });
     // as the app's keyboard: a table is @im=table and @im=<its name>
     if (TABLES.includes(e.ime)) out.typed = ['im=table', 'im=' + e.ime].concat(FIELDS.includes(e.field) && e.field !== 'text' ? ['field=' + e.field] : []);
     return out;

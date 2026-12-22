@@ -347,4 +347,43 @@ export async function newcomer({ b, js, check, url }) {
   await js(`document.querySelector('#boards [data-board=nine]').click()`); await wait(300);
   check(!await seen('#boards') && /^九键/.test(await js(`document.getElementById('board-now').textContent`)), 'one chosen: the row away again');
   await b.send('Emulation.clearDeviceMetricsOverride');
+
+  // ---- one key's look given to others, and taken off again ----
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`); await wait(500);
+  await js(`document.querySelector('#boards [data-board=qwerty]').click()`); await wait(300);
+  await tab('keys');
+  const focusKey = async (ids) => { for (const id of ids) await key(id, { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[id]); };
+  await js(`document.getElementById('preview').focus()`);
+  await focusKey(['ArrowRight']);
+  const ranged = () => js(`document.querySelector('#tab-keys .scope [aria-pressed=true]').textContent`);
+  check(await ranged() === '只改 q', 'the preview by the keyboard: the first key: ' + await ranged());
+  await focusKey(['ArrowRight', 'ArrowDown']);
+  check(/^只改 [as]$/.test(await ranged()), 'and on to the one right, then below: ' + await ranged());
+  await focusKey(['ArrowUp', 'ArrowLeft', 'ArrowLeft']);
+  const inKeys = (text) => js(`(() => { const b = [...document.querySelectorAll('#tab-keys button')].find((x) => x.textContent === '${text}'); if (!b || b.disabled) return false; b.click(); return true; })()`);
+  check(await ranged() === '只改 q' && !await inKeys('恢复原样'), 'nothing set on q alone: nothing to put back');
+  await js(`(() => { const r = [...document.querySelectorAll('#tab-keys label.row')].find((x) => x.querySelector('.what').textContent === '键面颜色'); r.querySelector('button').click(); })()`); await wait(300);
+  await js(`(() => { const r = [...document.querySelectorAll('#tab-keys label.row')].find((x) => x.querySelector('.what').textContent === '键面颜色'); const i = r.querySelector('input[type=color]'); i.value = '#12ab34'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`); await wait(300);
+  check(await inKeys('复制样子到…'), '复制样子到… offered'); await wait(200);
+  const keyMiddle = async (id) => js(`(() => { const c = document.getElementById('preview'); const r = c.getBoundingClientRect(); const x = { w: 0.15, e: 0.25 }['${id}']; return [r.left + r.width * x, r.top + r.height * 0.24]; })()`);
+  await press(...await keyMiddle('w'));
+  await press(...await keyMiddle('e'));
+  check(/选了 2 个：w、e/.test(await js(`document.getElementById('tab-keys').textContent`)), 'the keys tapped take it');
+  await inKeys('完成'); await wait(300);
+  const green = async () => (await source()).match(/<style select="qwerty\/\w" fill="#12ab34"/g)?.map((x) => x[22]).join('');
+  check(await green() === 'qwe', '完成: they look the same: ' + await green());
+  await press(...await keyMiddle('w'));
+  check(await ranged() === '只改 w' && await inKeys('恢复原样'), '恢复原样 on one of them'); await wait(300);
+  check(await green() === 'qe', 'that one as its kind again, the others kept');
+
+  // ---- what Return shows, and the icons seen ----
+  const ret = await js(`(() => { const c = document.getElementById('preview'); const r = c.getBoundingClientRect(); return [r.right - 20, r.bottom - 20]; })()`);
+  await press(...ret);
+  await tab('text');
+  await js(`(() => { const r = [...document.querySelectorAll('#tab-text label.row')].find((x) => x.querySelector('.what').textContent === '「发送」时'); const s = r.querySelector('select'); s.value = 'text'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`); await wait(300);
+  check(/select="qwerty\/[\w-]+ icon"[^>]*return-icon-send="text\(发送\)"/.test(await source()), 'Return shows 发送 where it sends');
+  check(await js(`document.querySelectorAll('#problems li.error').length`) === 0, 'and the engine reads it');
+  check(/要发送的框里/.test(await showing()), 'and the preview has Return where it sends: ' + await showing());
+  const pictured = await js(`(() => { const r = [...document.querySelectorAll('#tab-text [data-icon]')]; return [r.length, r.filter((x) => x.querySelector('.icon-thumb')).length, r.find((x) => x.dataset.icon === 'undo').querySelector('.what').textContent]; })()`);
+  check(pictured[0] > 80 && pictured[0] === pictured[1] && pictured[2] === '撤销', 'each icon in the list a picture and a word: ' + pictured);
 }

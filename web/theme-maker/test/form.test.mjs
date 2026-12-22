@@ -952,3 +952,32 @@ test('what the page writes itself on saving is no problem to be told', () => {
   const said = globalThis.YoumoPanels.said.tidy([{ level: 'warning', message: 'the theme uses what 0.6.3 added: say min-app="0.6.3"', line: 1 }], '<theme name="a">');
   assert.deepEqual(said, []);
 });
+
+test('a key put back as its kind, its look given to others', () => {
+  const xml = BASE.replace('<color name="key" value="#ffffff"/>', '<color name="key" value="#ffffff"/>\n    <color name="x" value="#112233"/>') + `
+  <style select="key" fill="@key"/>
+  <style select="qwerty/q, qwerty/w" radius="9dp"/>
+  <style select="@dark qwerty/q:pressed" fill="#000000"/>
+  <style select="qwerty/q label" color="@x"/>
+  <style select="qwerty/e" fill="image(key-e.png, 1 1 1 1, 1x)"/>
+</theme>`;
+  const own = P.keys.ops;
+  const d = { xml, files: { 'key-e.png': new Uint8Array(1) }, layouts: {} };
+  const styles = (o) => F.styles(o.xml).slice(3).map((s) => s.select + ' ' + s.attrs.map((a) => a.join('=')).join(' '));
+  assert.equal(own.hasOwn(d, 'qwerty', 'q'), true);
+  assert.equal(own.hasOwn(d, 'qwerty', 'r'), false);
+  const plain = own.plain(d, 'qwerty', ['q']);
+  assert.deepEqual(styles(plain), ['key fill=@key', 'qwerty/w radius=9dp', 'qwerty/e fill=image(key-e.png, 1 1 1 1, 1x)']);
+  // the old look of a key that takes another's goes, and the image only it named
+  const copied = own.copyLook(d, 'qwerty', 'q', ['e', 'w'], (k) => (k === 'e' ? { radius: '1dp', border: '1dp #000000' } : {}));
+  assert.deepEqual(styles(copied).slice(0, 10), ['key fill=@key', 'qwerty/q radius=9dp', 'qwerty/e radius=9dp border=1dp #000000', 'qwerty/w radius=9dp', ...['q', 'e', 'w'].map((k) => '@dark qwerty/' + k + ':pressed fill=#000000'), ...['q', 'e', 'w'].map((k) => 'qwerty/' + k + ' label color=@x')]);
+  assert.deepEqual(Object.keys(copied.files), []);
+  // every range the page has of these keys is left alone
+  const ranges = { xml: xml.replace('<style select="key" fill="@key"/>', '<style select="qwerty/*, */q, key.letter" fill="@key"/>'), files: {}, layouts: {} };
+  assert.ok(styles(own.plain(ranges, 'qwerty', ['q'])).includes('qwerty/*, */q, key.letter fill=@key'));
+});
+
+test('every icon the app draws has a word in Chinese', () => {
+  const groups = JSON.parse(readFileSync(join(here, '..', 'generated', 'youmo-bar-icons.json'), 'utf8')).groups;
+  for (const n of new Set(Object.values(groups).flat())) assert.notEqual(globalThis.YoumoPanels.iconLabel(n), n, n);
+});

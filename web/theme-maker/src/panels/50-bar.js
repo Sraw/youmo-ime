@@ -16,6 +16,7 @@
       { prop: 'inset', label: '底色内缩', kind: 'inset' },
       { prop: 'padding', label: '字两边留白', kind: 'inset', note: '只看左右' },
       { prop: 'gap', label: '间距', kind: 'dp', max: 24, step: 0.5 },
+      { prop: 'font', label: '字体', kind: 'font' },
       { prop: 'weight', label: '字重', kind: 'choice', options: [['300', '细'], ['400', '常规'], ['700', '粗']] },
       { prop: 'label-style', label: '序号', kind: 'choice', options: [['none', '没有'], ['number', '数字'], ['dot', '圆点']] },
     ] },
