@@ -57,11 +57,13 @@ class RestoreTextsTest {
     // a theme setting's theme is told of itself
     @Test
     fun aSettingTheBackupCouldNotTakeIsTold() = assertEquals(
-        "恢复到 iPhone 或鸿蒙手机时没有这项设置：key_lists（取值太长或认不出）",
+        "恢复到 iPhone 或鸿蒙手机时没有这项设置：长按字符（取值太长或认不出）\n" +
+            "恢复到 iPhone 或鸿蒙手机时没有这项设置：滑动列（取值太长或认不出）",
         RestoreTexts.lacks(
             ctx,
             listOf(
                 BackupLacks(BackupKind.SETTINGS, BackupWhy.BAD_VALUE, "key_lists"),
+                BackupLacks(BackupKind.SETTINGS, BackupWhy.BAD_VALUE, "scroll_lists"),
                 BackupLacks(BackupKind.SETTINGS, BackupWhy.THEME_MISSING, "dark_mode_theme"),
             ),
         ),

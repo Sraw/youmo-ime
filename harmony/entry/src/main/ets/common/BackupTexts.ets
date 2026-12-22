@@ -80,13 +80,16 @@ export function skippedText(skips: BackupSkip[]): string {
   }).join('\n');
 }
 
+// the settings a backup may find too long, as their page names them
+const LISTS: Record<string, string> = { 'key_swipes': '按键字符和快捷键', 'key_lists': '长按字符', 'scroll_lists': '滑动列' };
+
 // what a restore of the backup just made will lack, a line each; its settings are those this platform has
 export function lacksText(lacks: BackupLacks[], learning: boolean, favorites: boolean): string {
   // the theme a setting names is told of as the theme
   const told = lacks.filter((l: BackupLacks) => String(l.kind) !== 'Settings' || String(l.why) === 'BadValue');
   const lines = told.map((l: BackupLacks) => {
     if (String(l.kind) === 'Settings') {
-      return `设置 (${l.what})：取值太长或认不出，没有带上`;
+      return `设置 (${LISTS[l.what] ?? l.what})：取值太长或认不出，没有带上`;
     }
     const what = `${nameOfKind(l.kind)} (${l.what.replace(/\/+$/, '').split('/').pop()})`;
     return String(l.why) === 'TooBig' ? `${what}：这一项太大，恢复时会跳过` : `${what}：名字不能用，或和另一个只差大小写，没有带上`;

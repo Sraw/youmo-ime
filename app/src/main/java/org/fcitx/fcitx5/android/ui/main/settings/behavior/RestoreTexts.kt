@@ -66,11 +66,19 @@ internal object RestoreTexts {
     fun lacks(ctx: Context, lacks: List<BackupLacks>): String = lacks.filter { it.kind != BackupKind.SETTINGS || it.why == BackupWhy.BAD_VALUE }.joinToString("\n") {
         val what = "${ctx.getString(name(it.kind))} (${it.what.trimEnd('/').substringAfterLast('/')})"
         when {
-            it.kind == BackupKind.SETTINGS -> ctx.getString(R.string.backup_lacks_setting, it.what)
+            it.kind == BackupKind.SETTINGS -> ctx.getString(R.string.backup_lacks_setting, setting(ctx, it.what))
             it.kind == BackupKind.FAVORITES -> ctx.getString(R.string.backup_lacks_favorites, it.what)
             it.why == BackupWhy.TOO_BIG -> ctx.getString(R.string.backup_lacks_too_big, what)
             else -> ctx.getString(R.string.backup_lacks_name, what)
         }
+    }
+
+    // those a backup may find too long, as their page names them
+    private fun setting(ctx: Context, key: String): String = when (key) {
+        "key_swipes" -> ctx.getString(R.string.long_press_characters)
+        "key_lists" -> ctx.getString(R.string.long_press_lists)
+        "scroll_lists" -> ctx.getString(R.string.scroll_lists)
+        else -> key
     }
 
     fun notExported(ctx: Context, e: Throwable): String = when (e) {

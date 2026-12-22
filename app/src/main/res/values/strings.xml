@@ -1155,6 +1155,7 @@
     <string name="a11y_scroll_list_edit">Edit this list</string>
     <string name="scroll_list_keep_one">Keep at least one item</string>
     <string name="scroll_list_newer">These were set by a newer version</string>
+    <string name="long_press_lists">Long-press characters</string>
     <string name="scroll_lists">Scroll lists</string>
     <string name="scroll_lists_hint">The column of symbols the nine keys and the number pad scroll, and the scroll columns of your own layouts, one list per kind of keyboard and field. Tap one to change what it holds.</string>
     <string name="scroll_list_nine">Nine keys</string>

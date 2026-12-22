@@ -1126,6 +1126,7 @@
     <string name="a11y_scroll_list_edit">編輯這一列</string>
     <string name="scroll_list_keep_one">至少留一項</string>
     <string name="scroll_list_newer">這是新版本的設定</string>
+    <string name="long_press_lists">長按字元</string>
     <string name="scroll_lists">滑動列</string>
     <string name="scroll_lists_hint">九鍵和數字鍵盤左邊那一列能滑的符號（自訂佈局裡放的滑動列也用這幾類），按鍵盤和輸入框分成幾類，每類一行。點一行改它的內容。</string>
     <string name="scroll_list_nine">九鍵</string>

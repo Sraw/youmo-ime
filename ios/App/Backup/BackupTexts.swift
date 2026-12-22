@@ -82,10 +82,13 @@ enum BackupTexts {
         lacks(e.summary.lacks, learning: e.learning, favorites: e.favorites)
     }
 
+    /// The settings a backup may find too long, as their page names them.
+    private static let lists = ["key_swipes": "按键字符和快捷键", "key_lists": "长按字符", "scroll_lists": "滑动列"]
+
     static func lacks(_ lacks: [BackupLacks], learning: Bool, favorites: Bool) -> String {
         // the theme a setting names is told of as the theme
         let lines = lacks.filter { $0.kind != .settings || $0.why == .badValue }.map { l -> String in
-            if l.kind == .settings { return "设置 (\(l.what))：取值太长或认不出，没有带上" }
+            if l.kind == .settings { return "设置 (\(lists[l.what] ?? l.what))：取值太长或认不出，没有带上" }
             let what = "\(name(l.kind)) (\(l.what.split(separator: "/").last ?? ""))"
             return l.why == .tooBig ? "\(what)：这一项太大，恢复时会跳过" : "\(what)：名字不能用，或和另一个只差大小写，没有带上"
         }

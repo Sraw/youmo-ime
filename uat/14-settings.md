@@ -2063,5 +2063,6 @@
 ### ST-403 [P1] 很多键的长按都加满了，备份照样带上；再多就不让存
 - **前提**：B0-设置，**按键 → 按键字符和快捷键**。
 - **操作**：给 20 个以上的字母键的长按各加十条五个字的短语；**备份全部**，在一台全新的手机上恢复。再一直加，直到「确定」时提示。
-- **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 16 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
+- **预期**：恢复后每个键的长按都是加过的，不是自带的。加起来超过 16 KB 时提示「所有键设的滑动或长按字符加起来太长，备份后恢复不了，这次没有保存。删短一些再试。」，对话框还开着，删几条后能存。备份带不走的设置，备份完写出是哪一项，用设置页上的名字（长按字符、滑动列）（iPhone、鸿蒙写「设置 (…)：取值太长或认不出，没有带上」；安卓自己恢复得了，写的是恢复到 iPhone 或鸿蒙手机时没有）。
 - **JVM**：`PopupOverridesFragmentTest.Dialog.aLongPressPastWhatABackupRestoresIsRefused`、`RestoreTextsTest.aSettingTheBackupCouldNotTakeIsTold`；Rust `settings` 的 `every_keys_swipes_and_lists_take_up_to_16384_bytes`、`board` 的 `long_presses_past_what_a_backup_restores_are_refused_and_said`、`ffi-ios` 的 `a_value_no_backup_may_have_is_handed_on_for_it_to_refuse`；设备上不跑。
+- **iOS**：`ios/tools/sim-test.sh unit` 的单测 BackupTests `testASettingTheBackupCouldNotTakeIsNamedAsItsPageDoes`。

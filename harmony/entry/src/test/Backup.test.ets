@@ -87,7 +87,9 @@ export default function backupTest() {
       // a setting left out is told; one whose theme is, by the theme alone
       const lacks = JSON.parse('[{"kind":"Settings","why":"BadValue","what":"key_lists"},' +
         '{"kind":"Settings","why":"ThemeMissing","what":"dark_mode_theme"}]') as BackupLacks[];
-      expect(lacksText(lacks, true, true)).assertEqual('设置 (key_lists)：取值太长或认不出，没有带上');
+      expect(lacksText(lacks, true, true)).assertEqual('设置 (长按字符)：取值太长或认不出，没有带上');
+      const scroll = JSON.parse('[{"kind":"Settings","why":"BadValue","what":"scroll_lists"}]') as BackupLacks[];
+      expect(lacksText(scroll, true, true)).assertEqual('设置 (滑动列)：取值太长或认不出，没有带上');
     });
 
     it('says why by the failure\'s name and item', 0, () => {
