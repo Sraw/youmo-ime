@@ -33,6 +33,8 @@ pub const REVERTING: &str = "revert";
 /// The same once the record went back, the mark deleted (a deletion takes no space): the lists are left to put back.
 pub const REVERT_LISTS: &str = "revert-lists";
 const AUTO_PREFIX: &str = "auto-";
+// what a file of this directory is written as before it takes its name
+const NEW: &str = ".new";
 
 /// A backup kept (`BackupInfo`).
 #[derive(Clone, Debug, PartialEq, Eq)]
@@ -442,7 +444,7 @@ impl Backups {
     }
 
     /// Before a clear's rewrite: finishes pending automatic backups, then deletes this install's made at or after
-    /// [from_minute] and the pre-restore copy, so none brings back what is cleared.
+    /// [from_minute], the pre-restore copy and what a write killed halfway left, so none brings back what is cleared.
     pub fn invalidate(&self, from_minute: i32) {
         let pending: Vec<Arc<Task>> = std::mem::take(&mut *locked(&self.writing));
         for t in pending {
@@ -456,6 +458,14 @@ impl Backups {
         }
         if let Err(e) = self.drop_before_restore() {
             (self.shared.on_error)(e);
+        }
+        // of any time: one cut short has no head to say when
+        if let Some(d) = &self.shared.dir {
+            for name in d.files().iter().filter(|n| n.ends_with(NEW)) {
+                if let Err(e) = gone(&*d.file(name)) {
+                    (self.shared.on_error)(e);
+                }
+            }
         }
         *locked(&self.shared.last_auto) = None;
     }
@@ -476,7 +486,7 @@ pub fn parse_stashes(bytes: &[u8]) -> Vec<i64> {
 
 fn write(file: &dyn LogFile, bytes: &[u8]) -> io::Result<()> {
     file.mkdirs();
-    replace_file(file, &*file.beside(".new"), |t| platform::write(t, bytes))
+    replace_file(file, &*file.beside(NEW), |t| platform::write(t, bytes))
 }
 
 /// The install's id from [file], made the first time; random without a file (`installId`). 0 if unreadable and
@@ -761,6 +771,23 @@ mod tests {
             assert_eq!(days(&backups), left, "{from}");
             assert!(!backups.has_before_restore() && backups.before_restore().unwrap().is_none());
             assert!(backups.due(9), "{from}: one is due at once");
+        }
+    }
+
+    // cut short by a kill, one has no head to say when it was made
+    #[test]
+    fn a_clear_takes_what_a_write_killed_halfway_left() {
+        for from in [i32::MIN, i32::MAX] {
+            let dir = Kept::new("half");
+            let backups = dir.install(1);
+            dir.put("copied.fxlb", &bytes_of(3, 2, 30 * MINUTE, BackupHead::AUTO));
+            for half in ["auto-1.fxlb.new", "before-restore.fxlb.new", "before-restore.revert.new"] {
+                dir.put(half, b"FX");
+            }
+            backups.invalidate(from);
+            let left: Vec<_> = std::fs::read_dir(dir.0.join(DIR)).unwrap().map(|f| f.unwrap().file_name()).collect();
+            assert_eq!(left, ["copied.fxlb"], "{from}");
+            assert!(locked(&dir.1).is_empty());
         }
     }
 

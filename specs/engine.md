@@ -1630,7 +1630,7 @@ place. Rules that keep old files and old users working:
   there is one (a pin, a prediction turned off), else by `LearnLog.rewrite` without them; never
   once the log was rewritten since (`LearnLog.rewrites`). The clears are rewrites too
   (`LogRewrites`): U-88 drops the tail's commits from its cut on (never before the snapshot's cut
-  or the last restore), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
+  or the last restore, unless that is still to come: the clock was ahead then), U-86 writes a new snapshot of what stays, HEAD kept so typing days and
   seqs go on; both delete the record's copies kept aside and U-86 and U-88 今天 the older builds' files (renamed `.cleared` first, so a clear killed midway finishes at the next open: `resumeDrop`). `RecordStore.rewrite` finishes a fold being written first and never writes a header
   alone. A word's last-used calendar day is `LearnState.dates` (`DATE` row 80: typing day to
   local day). Every field learns alike, a search, URL, e-mail or number field too (what is learned of
