@@ -10,7 +10,7 @@ import {
 } from '../common/QuickPhrases';
 import { readWhole, saveBytes } from '../common/Files';
 import { QUICK_PHRASE_LIST, SettingsStore, Writer } from '../common/Settings';
-import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
+import { BLUE, DANGER_FILL, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -501,39 +501,27 @@ struct QuickPhrasesPage {
           }
           ForEach(this.readable ? TABLES : [], (t: string[]) => {
             ListItem() {
-              Row() {
-                Text(t[1]).fontSize(16).layoutWeight(1)
-                Toggle({ type: ToggleType.Switch, isOn: !this.list.off.includes(t[0]) })
-                  .onChange((on: boolean) => {
-                    if (on === this.list.off.includes(t[0])) {
-                      this.change((files: QuickPhrases) => files.setBuiltIn(t[0], on));
-                    }
-                  })
-                  .id(`quick-table-${t[0]}`)
-              }
-              .width('100%')
-              .padding({ top: 8, bottom: 8 })
+              SwitchLine({
+                title: t[1], on: !this.list.off.includes(t[0]), name: `quick-table-${t[0]}`,
+                put: (on: boolean) => this.change((files: QuickPhrases) => files.setBuiltIn(t[0], on))
+              })
             }
           }, (t: string[]) => `${t[0]}:${this.list.off.includes(t[0])}`)
           ListItem() {
             Text('显示').fontSize(14).fontColor(BLUE).padding({ top: 16, bottom: 4 })
           }
           ListItem() {
-            Row() {
-              Text('列表：在键盘的位置一条条列出').fontSize(16).layoutWeight(1)
-              Toggle({ type: ToggleType.Switch, isOn: this.listShown })
-                .onChange((on: boolean) => {
-                  this.listShown = on;
-                  // a put refused (settings unread) leaves the switch as stored
-                  this.store?.put(QUICK_PHRASE_LIST, on).catch((e: Error) => {
-                    this.listShown = !on;
-                    this.failed(e);
-                  });
-                })
-                .id('quick-list-shown')
-            }
-            .width('100%')
-            .padding({ top: 8, bottom: 8 })
+            SwitchLine({
+              title: '列表：在键盘的位置一条条列出', on: this.listShown, name: 'quick-list-shown',
+              put: (on: boolean) => {
+                this.listShown = on;
+                // a put refused (settings unread) leaves the switch as stored
+                this.store?.put(QUICK_PHRASE_LIST, on).catch((e: Error) => {
+                  this.listShown = !on;
+                  this.failed(e);
+                });
+              }
+            })
           }
         }
         .divider({ strokeWidth: 0.5, color: LINE })

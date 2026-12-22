@@ -13,7 +13,7 @@ import {
   KEY_BORDERS, KEY_H_SPACING, KEY_H_SPACINGS, KEY_RADII, KEY_RADIUS, KEY_V_SPACING, KEY_V_SPACINGS, MAX_FROM_EDGE,
   MIN_CANDIDATE_SP, SIDE_LEVELS, SizeLevels, SYSTEM_ROW
 } from '../common/SizeStyle';
-import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
+import { BLUE, GREY, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, SwitchLine } from '../common/Look';
 
 interface RowText {
   title: string;
@@ -238,23 +238,14 @@ struct SizeStylePage {
           this.choiceRow({
             title: '候选栏最多显示几个词', key: CANDIDATE_BAR_COUNT, choices: CANDIDATE_BAR_COUNTS, value: this.s.size.candidateBarCount
           })
-          Row() {
-            this.row({ title: '首选加底色', summary: '打字时，按空格会上屏的那个候选垫一块浅底色' })
-            Toggle({ type: ToggleType.Switch, isOn: this.s.size.candidateFirstBlock })
-              .onChange((on: boolean) => this.put([[CANDIDATE_FIRST_BLOCK, on]]))
-              .id(`size-${CANDIDATE_FIRST_BLOCK}`)
-          }
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
-
-          Row() {
-            this.row({ title: '宠物可以站到键盘上面', summary: '主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边' })
-            Toggle({ type: ToggleType.Switch, isOn: this.s.fx.petAbove })
-              .onChange((on: boolean) => this.put([[PET_ABOVE, on]]))
-              .id(`size-${PET_ABOVE}`)
-          }
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
+          SwitchLine({
+            title: '首选加底色', summary: '打字时，按空格会上屏的那个候选垫一块浅底色', on: this.s.size.candidateFirstBlock, name: `size-${CANDIDATE_FIRST_BLOCK}`,
+            put: (on: boolean) => this.put([[CANDIDATE_FIRST_BLOCK, on]])
+          })
+          SwitchLine({
+            title: '宠物可以站到键盘上面', summary: '主题的宠物站在键盘上沿、探到 App 上；关掉就待在候选栏右边', on: this.s.fx.petAbove, name: `size-${PET_ABOVE}`,
+            put: (on: boolean) => this.put([[PET_ABOVE, on]])
+          })
 
           this.section('按键样式')
           Text('跟随主题：用主题里的样式；选别的会盖过主题里的。').fontSize(13).fontColor(GREY)

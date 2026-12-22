@@ -297,6 +297,7 @@ struct CustomPhrasesPage {
                   .layoutWeight(1)
                 // Android's per-row check box: on or off by the order's sign
                 Toggle({ type: ToggleType.Checkbox, isOn: p.order > 0 })
+                  .accessibilityText(phraseEntry(p))
                   .onChange((on: boolean) => {
                     if (on !== p.order > 0) {
                       this.save(phrasesEdited(this.list, i, phraseSwitched(p, on)));

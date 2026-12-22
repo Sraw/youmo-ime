@@ -11,7 +11,9 @@ import { SettingsStore, VOICE_UNIT_SYMBOLS, VOICE_WRITING, Writer } from '../com
 import {
   writingDeleteAllSaid, writingEntry, writingExportName, writingUnreadSaid
 } from '../common/VoiceWriting';
-import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
+import {
+  BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED, SwitchLine
+} from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -278,17 +280,10 @@ struct VoiceWritingPage {
           }
         }
         .width('100%')
-        Row({ space: 12 }) {
-          Column({ space: 2 }) {
-            Text('单位写成符号').fontSize(16)
-            Text('数字后面的单位：50毫克 → 50mg、3公里 → 3km、20摄氏度 → 20℃').fontSize(13).fontColor(GREY)
-          }
-          .alignItems(HorizontalAlign.Start)
-          .layoutWeight(1)
-          Toggle({ type: ToggleType.Switch, isOn: this.units }).onChange((on: boolean) => this.setUnits(on)).id('writing-units')
-        }
-        .width('100%')
-        .padding({ top: 10, bottom: 10 })
+        SwitchLine({
+          title: '单位写成符号', summary: '数字后面的单位：50毫克 → 50mg、3公里 → 3km、20摄氏度 → 20℃', on: this.units, name: 'writing-units',
+          put: (on: boolean) => this.setUnits(on)
+        })
         Text('你定的写法：说到「说法」就写成「写法」，比如 微信 → WeChat；和上面的单位冲突时用你的。只管语音，打字不变。')
           .fontSize(13)
           .fontColor(GREY)
