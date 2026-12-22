@@ -36,7 +36,7 @@
 
   // what a key's look is, and what takes away the parts its kind has and the copied key has not
   const FACE = ['fill', 'color', 'icon-color', 'radius', 'border', 'shadow', 'inner-shadow', 'depth', 'depth-color', 'shape'];
-  const NONE = { border: 'none', shadow: 'none', 'inner-shadow': 'none', depth: '0dp' };
+  const NONE = { border: 'none', shadow: 'none', 'inner-shadow': 'none', depth: '0dp', shape: 'rect' };
 
   const ops = {
     /** Whether [d] sets anything on key [key] of [board] alone. */
@@ -103,8 +103,17 @@
         return { property: s.property, value: a ? a[1] : null, select: style ? style.select : null, line: s.line };
       });
     },
-    /** The face each key of [board] has in [d], whichever style gives it: `(key) => {property: value}` of FACE. */
+    /**
+     * The face each key of [board] has in [d], whichever style gives it: `(key) => {property: value}` of FACE. Without
+     * what is kept to a scene or an input method: written on a key as it is, that would be the key's in every one.
+     */
     looks(E, d, board, env) {
+      let { xml } = d;
+      for (const s of F.styles(xml).reverse()) {
+        const always = items(s).filter((i) => i[0] !== '@');
+        if (always.length < items(s).length) xml = reselect(xml, s, always);
+      }
+      d = { xml };
       const { theme } = E.readTheme(d.xml, null, null);
       return (key) => (!theme ? {} : Object.fromEntries(ops.sources(E, F, d, theme, board, env, { key, part: null, states: [] }).filter((r) => r.value != null && FACE.includes(r.property)).map((r) => [r.property, r.value])));
     },
@@ -254,8 +263,7 @@
       h('div', { className: 'scope' },
         h('button', { type: 'button', className: 'primary', textContent: '完成', disabled: !to.length, on: { click: () => {
           // not [to]: the button may be one drawn before the last key was tapped
-          // plain: another scene's look would be set for every one
-          const env = api.envJson(Object.assign({}, api.env(), { landscape: false, form: 'normal' }));
+          const env = api.envJson(api.env());
           api.apply((x) => ops.copyLook(x, board, from, copying.to, (y) => ops.looks(api.engine, y, api.drawn(), env)));
           end();
         } } }),
