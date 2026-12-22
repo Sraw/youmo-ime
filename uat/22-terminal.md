@@ -84,6 +84,6 @@ stty raw -echo; timeout --foreground 300 cat > ~/cap; stty sane
 
 ### TM-13 [P1] 终端里九键英文直接打出字母
 - **前提**：Termux；**英文** 的键盘选九键，**九键英文打法** 是预测（默认），**单词提示** 开着。
-- **操作**：切到英文，快速点两下 5，停一下，再快速点四下 7。
-- **预期**：收到 `ks`：一个个字母连按打出（和网址、邮箱框一样），没有码行，也不是什么都打不出来。
-- **JVM**：`NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（aTerminalTakesLetters、aTerminalsLetterPressedAgainIsTheNext 两行）、Rust `a_terminals_letter_is_taken_back_where_nothing_came_after_it`；设备上手工照做。
+- **操作**：切到英文，快速点两下 5，停一下，再快速点四下 7；后台不停输出（`yes &`）时再来一遍；打 ab，点 5，半秒内点工具栏的 ←、再点 5；长按 5 选 k。
+- **预期**：收到 `j`、退格、`k`，`p`、退格、`q`、退格、`r`、退格、`s`，剩下 `ks`，输出多忙都一样：一个个字母连按打出（和网址、邮箱框一样），没有码行，也不是什么都打不出来。第三步没有退格，`ab` 都在：`abkj`，光标在 j 前。长按只收到一个 `k`。
+- **JVM**：`NineKeysTapUatTest.aFieldsFlagsDecideMultiTapOrSpelling`（aTerminalTakesLetters、aTerminalsLetterPressedAgainIsTheNext 两行，按键像真机一样排在后面才到）、`NineKeysTapUatTest.aTerminalsCursorMovedMeanwhileLosesNoLetter`、`NineKeysTapUatTest.aTerminalThatDoesNotAnswerIsAskedOnce`、`TerminalUatTest.aLetterIsNotTakenBackPastAKeySent`、Rust `a_terminals_letter_is_taken_back_where_nothing_came_after_it`；设备上手工照做。

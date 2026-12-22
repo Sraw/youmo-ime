@@ -414,6 +414,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
                 port.clockMs = value
             }
 
+        /** The field was changed past the session (a key sent, a menu's action): [putIn] takes nothing back past it either. */
         fun moved() {
             op(OP_COMMITS_MOVED)
         }
@@ -594,7 +595,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
         fun commit(text: String)
     }
 
-    /** [text] in place of [replacing] before the cursor, if there; what it put in is known to the next till [forgetPosted]. */
+    /** [text] in place of [replacing] before the cursor, if there; what it put in is known to the next till [forgetPosted] or [Commits.moved]. */
     fun putIn(replacing: String, text: String, field: PostedField) {
         val sensitive = field.sensitive
         val terminal = field.terminal

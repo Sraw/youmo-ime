@@ -1141,6 +1141,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
                     return@launch
                 }
                 val replaced = replacing()
+                if (postedField.terminal && SystemClock.uptimeMillis() < terminalSlowTill) editingSession.forgetPosted()
                 if (!voice) {
                     val field = if (typed && replaced.isEmpty() && RustKeyRules.typesAsKey(text)) typedField else postedField
                     return@launch editingSession.putIn(replaced, text, field)
@@ -1182,12 +1183,33 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
         override fun delete(count: Int, inCodePoints: Boolean) {
             // what a terminal was sent is taken back by its key alone
-            if (terminal) return repeat(count) { sendBackspaceKey() }
+            if (terminal) {
+                // one that hangs would get the ⌫ after later letters, and lose one of those
+                if (!answers()) return
+                repeat(count) { sendBackspaceKey() }
+                // the app queues a key it is sent once more (ViewRootImpl.dispatchKeyFromIme), so text sent next would pass the
+                // ⌫ and be what it deletes. By the time a read is answered the keys are in that queue, what is sent then behind them
+                answers()
+                return
+            }
             if (inCodePoints) handleDeleteSurrounding(count, 0) else editingSession.deleteSurrounding(count, 0, inCodePoints = false)
         }
 
         override fun commit(text: String) = commitText(text)
     }
+
+    /** Whether the app takes what it is sent at once; the read holds the keyboard till it does, two seconds at most. */
+    private fun answers(): Boolean {
+        val asked = SystemClock.uptimeMillis()
+        currentInputConnection?.getTextBeforeCursor(1, 0)
+        val now = SystemClock.uptimeMillis()
+        if (now - asked < SLOW_ANSWER_MS) return true
+        terminalSlowTill = now + SLOW_KEPT_MS
+        return false
+    }
+
+    // not asked again at each tap: till then letters are added in a terminal, none taken back
+    private var terminalSlowTill = 0L
 
     private val typedField = object : RustEditing.PostedField by postedField {
         override fun commit(text: String) = commitTyped(text)
@@ -1488,6 +1510,8 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             }
             return true
         }
+        // the app has it from the system
+        editingSession.forgetPosted()
         Timber.d("Skipped KeyEvent: $event")
         return false
     }
@@ -2076,6 +2100,9 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         private const val ORDER_CHANGED_MS = 8000L
 
         private const val SUM_HELD_MS = 200L
+
+        private const val SLOW_ANSWER_MS = 500L
+        private const val SLOW_KEPT_MS = 10_000L
         private const val NEVER = -SUM_HELD_MS
 
         private const val IGNORED_CHANGES = ActivityInfo.CONFIG_KEYBOARD or ActivityInfo.CONFIG_KEYBOARD_HIDDEN or ActivityInfo.CONFIG_UI_MODE

@@ -517,6 +517,8 @@ fn op(b: &mut Board, op: jint, a: jlong, x: jlong, y: jlong) -> jlong {
         // the commits
         40 => {
             s.commits.moved();
+            // a terminal tells of no cursor: what was put in last may not be before it any more
+            b.posted.forget();
             0
         }
         41 => {

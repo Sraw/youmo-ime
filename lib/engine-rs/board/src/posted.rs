@@ -53,7 +53,8 @@ impl PostedCommit {
     /// None: not there, refused, or the cursor moved. Read to know, deleted in code points as the host counts. A
     /// `sensitive` field is not read: it is there if `last` put it and the editor since reported just what `cursor`
     /// predicted, nothing `composing`. Not reported yet, `replacing` stays: 1 pressed again before the first ，
-    /// reported types ，。. A `terminal` shows nothing before the cursor and tells of none: it is there if `last` put it.
+    /// reported types ，。. A `terminal` shows nothing before the cursor and tells of none: it is there if `last` put it: the
+    /// platform forgets that ([LastPosted::forget]) with each key it sends or passes on.
     pub fn take_back(
         &self,
         sensitive: bool,
