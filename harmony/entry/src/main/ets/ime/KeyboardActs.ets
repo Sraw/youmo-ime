@@ -518,6 +518,11 @@ export class KeyboardActs {
   }
 
   /** 筛选方式 is tones where strokes are drawn: a line on the keys is a tone, its trail in the keys' text colour. */
+  /** 展开候选's 全/单, drawn as the engine answers: a tap it does not take changes nothing. */
+  flipSingles(): void {
+    Typing.key(`filter:singles:${Typing.shown.singlesOnly ? 'off' : 'on'}`, '');
+  }
+
   tonesDrawn(): boolean {
     const context = Typing.contextOf();
     return this.strokeLift !== undefined && context !== undefined && tonesChosen(context);
@@ -834,6 +839,11 @@ export class KeyboardActs {
         Typing.tell(tonesChosen(context) ? '声调筛选' : '笔画筛选');
       }
       CANDIDATES.tones = this.tonesDrawn();
+    } else if (name === 'singles') {
+      if (Typing.composing() && Typing.filterBar() !== 0) {
+        TouchGuide.announce(Typing.shown.singlesOnly ? '列全部' : '只列单字');
+        this.flipSingles();
+      }
     } else if (name.startsWith('tone_')) {
       // the engine filters where the input method has tones, else keeps what is shown
       if (Typing.composing()) {

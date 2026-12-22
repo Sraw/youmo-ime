@@ -28,6 +28,28 @@ function settings(...pairs: [string, preferences.ValueType][]): Map<string, pref
   return new Map<string, preferences.ValueType>(pairs);
 }
 
+    // 展开候选's 全/单: the folded bar lists lone characters, one switch with the page's key; English keeps its word
+    // @Uat("KB-486")
+    it('singlesIsTheExpandedBarsKey', 0, async () => harnessCase('KeySwipesHarness/singlesIsTheExpandedBarsKey', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const lone = (): boolean => Typing.shown.candidates.every((c: string) => Array.from(c).length === 1);
+      h.acts.command('singles');
+      h.settle();
+      expect(Typing.shown.singlesOnly).assertFalse();
+      h.type('changcheng');
+      expect(lone()).assertFalse();
+      h.acts.command('singles');
+      h.settle();
+      expect(Typing.shown.singlesOnly && lone()).assertTrue();
+      h.acts.flipSingles();
+      h.settle();
+      expect(Typing.shown.singlesOnly || lone()).assertFalse();
+      expect(h.preedit().replace(/[^a-z]/g, '')).assertEqual('changcheng');
+      expect(field.text).assertEqual('');
+      h.close();
+    }));
+
 export default function keySwipesHarnessTest() {
   describe('KeySwipesHarness', () => {
     // @Uat("KB-148")
