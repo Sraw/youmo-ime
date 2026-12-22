@@ -44,7 +44,7 @@ struct AddressesView: View {
                     Shared.settings?.set($0, forKey: Self.rememberKey)
                 })) {
                     SettingLabel(title: "记住打过的邮箱地址",
-                                 summary: "在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记")
+                                 summary: "在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。iPhone 不告诉键盘哪个框是无痕的，那里打的也会记")
                 }
                 .accessibilityIdentifier("addressRemember")
             }
