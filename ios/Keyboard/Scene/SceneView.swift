@@ -406,6 +406,7 @@ final class SceneView: UIView {
             show(scene)
             touches.show(scene)
             touches.feedback.themeSounds.use(t)
+            touches.feedback.readySounds()
             placeSlots(scene)
             barLook?(slotColors, barGround(scene, t))
             updateAccessibility()

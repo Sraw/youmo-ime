@@ -87,9 +87,9 @@ final class SceneBytesTests: XCTestCase {
 
     func testAnotherFormatIsRefused() {
         var b = bytes(Self.previewQ)
-        b[0] = 2
-        XCTAssertEqual(thrown { _ = try SceneBytes.readPopup(b) }, "the scene's bytes are format 2, not 1")
-        XCTAssertEqual(thrown { _ = try SceneBytes.read(b) }, "the scene's bytes are format 2, not 1")
+        b[0] = 3
+        XCTAssertEqual(thrown { _ = try SceneBytes.readPopup(b) }, "the scene's bytes are format 3, not 2")
+        XCTAssertEqual(thrown { _ = try SceneBytes.read(b) }, "the scene's bytes are format 3, not 2")
     }
 
     func testBytesLeftOverAreRefused() {
