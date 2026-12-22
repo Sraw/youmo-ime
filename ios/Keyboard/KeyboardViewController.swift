@@ -26,7 +26,7 @@ final class KeyboardViewController: UIInputViewController {
         clipboard: { [weak self] in ClipboardPanel(colors: self?.keys.colors ?? [:], host: Self.clipboardHost(self)) }))
     private var rows: UIView?
     private var mayLearn = true
-    // the field was secret as it started or since
+    // the field was secret as it started or since, or another of its document before it
     private var seenSecret = false
     /// Nothing is learned without 允许完全访问, nor in a field that asks for none.
     var learning: Bool {
@@ -448,7 +448,8 @@ final class KeyboardViewController: UIInputViewController {
         guard !writing, Typing.shared.owned(by: self) else { return }
         seeSecret()
         panels.fieldMoved(in: proxy)
-        addresses.seen(around)
+        // a password not told of yet is not the address before it
+        if !seenSecret { addresses.seen(around) }
         switch fieldTold(seen: around, news: news) {
         case .own:
             quoteFell(fieldQuoteLeftOpen())
@@ -469,8 +470,6 @@ final class KeyboardViewController: UIInputViewController {
             // a field of a web page may be another with the same document: nothing is put back after a move not ours
             clearsEdited()
             gestures.stop(moved: true)
-            // a page's next field may differ from its password in that alone
-            if seenSecret, traits.secret == false { return startField() }
             drop()
         }
     }
@@ -682,7 +681,7 @@ final class KeyboardViewController: UIInputViewController {
             }
         }
         panels.wrote(edits, in: proxy)
-        addresses.seen(around)
+        if !seenSecret { addresses.seen(around) }
     }
 
     private var shownField: Field {
@@ -719,9 +718,11 @@ final class KeyboardViewController: UIInputViewController {
         unkeptSaid = false
         let t = traits
         if t.secret == nil { Shared.log.notice("the field does not say whether it is secret: nothing learned") }
-        mayLearn = t.learned
-        seenSecret = t.secret == true
-        field = shownField
+        let now = shownField
+        // a password shown by its eye is one still: iOS does not tell it from the page's next field
+        seenSecret = t.password || seenSecret && field != nil && now.document == field?.document
+        mayLearn = t.learned && !seenSecret
+        field = now
         let kind = "\(t.keyboard.rawValue)\t\(t.content?.rawValue ?? "")"
         keys.returnKey = t.returnKey
         UserLayouts.shared.choose()

@@ -166,28 +166,47 @@ final class OverlayHarnessTests: HarnessCase {
         }
     }
 
-    /// A web page's fields may differ in being secret alone; a password shown is one still.
+    /// A password shown by its eye is not told from the page's next field: neither is learned from.
     // @Uat("LC-42")
-    func testTheFieldAfterAPasswordIsLearnedFrom() throws {
+    func testAShownPasswordIsNotLearnedFrom() throws {
         try launch()
         h.proxy.isSecureTextEntry = true
         XCTAssertFalse(h.controller.learning)
         h.proxy.isSecureTextEntry = false
-        h.controller.textWillChange(nil)
-        h.controller.textDidChange(nil)
-        h.settle()
-        XCTAssertFalse(h.controller.learning, "shown by its eye")
         // sooner, a change may be the field's text come late
         h.advance(2)
-        h.proxy.appSets("别的")
+        h.proxy.appSets("mima")
         h.settle()
-        XCTAssertTrue(h.controller.learning, "turned secret")
+        XCTAssertFalse(h.controller.learning, "the cursor moved")
+        NotificationCenter.default.post(name: Shared.packChangedNote, object: nil)
+        h.settle()
+        XCTAssertFalse(h.controller.learning, "started again")
+        h.proxy.keyboardType = .emailAddress
+        h.proxy.tell(.otherField)
+        h.settle()
+        XCTAssertFalse(h.controller.learning, "another kind in the document")
+        h.otherField()
+        XCTAssertTrue(h.controller.learning, "another document")
         h.otherField { $0.isSecureTextEntry = true }
         h.proxy.isSecureTextEntry = false
-        h.advance(2)
-        h.proxy.appSets("另一个")
+        h.hide()
+        h.show()
+        XCTAssertTrue(h.controller.learning, "the keyboard shown anew")
+    }
+
+    /// Text of a password not told of yet, asked at a timer of the address before it.
+    // @Uat("LC-42")
+    func testAPasswordIsNoAddress() throws {
+        try launch(["-fieldKeyboard", "email"], methods: "keyboard-us,engine-pinyin", key: "key-y")
+        h.controller.typeText("li@qq.com")
         h.settle()
-        XCTAssertTrue(h.controller.learning, "secret from its start")
+        h.advance(2)
+        h.proxy.another(text: "mi@ma.com")
+        h.proxy.isSecureTextEntry = true
+        h.controller.selectionDidChange(nil)
+        h.settle()
+        h.hide()
+        XCTAssertEqual(try kept(), ["li@qq.com 1"])
     }
 
     private func kept() throws -> [String] {
