@@ -97,3 +97,21 @@ fn too_many_scenes_together_are_refused_not_half_asked() {
     let refs: Vec<&str> = styles.iter().map(String::as_str).collect();
     assert_eq!(vec![Blank::too_many()], blank_keys::find(&theme(&refs), &boards(), 100));
 }
+
+// each list within its own limit, together a quarter of an hour
+#[test]
+fn many_selectors_in_many_scenes_and_states_are_refused_before_they_are_asked() {
+    let of = |classes: usize| {
+        let mut all = Vec::new();
+        for im in ["pinyin", "english", "stroke"] {
+            for form in ["flat", "dark", "split", "floating"] {
+                all.push(format!("@im={im} @{form} key"));
+            }
+        }
+        all.extend(["on", "selected", "locked", "shifted", "disabled"].map(|s| format!("key:{s}")));
+        all.extend((0..classes).map(|i| format!("key.c{i}")));
+        format!(r##"<style select="{}" fill="#ffffff"/>"##, all.join(","))
+    };
+    assert_eq!(Vec::<Blank>::new(), blank_keys::find(&theme(&[&of(0)]), &boards(), 100));
+    assert_eq!(vec![Blank::too_many()], blank_keys::find(&theme(&[&of(5000)]), &boards(), 100));
+}

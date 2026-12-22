@@ -231,7 +231,7 @@
 - **前提**：B0-设置；"下载"里放三个主题文件，都从 `web/theme-maker/test/testdata/` 来：`from-app-2.1.theme` 原样；`newer.theme` 是 `from-app.theme` 解开后把 `from-app.json` 里的 `"version":"3.0"` 改成 `"version":"9.0"`、改名 `newer.json` 再打包；`missing.theme` 是 `from-app.theme` 删掉 `from-app-portrait.png` 后再打包。
 - **操作**：**主题 → 新增主题** 依次导入 `newer.theme`、`missing.theme`、`from-app-2.1.theme`，每次看提示和主题列表。
 - **预期**：`newer.theme` 提示「这个主题是更新版本的幽默输入法做的（主题格式 9.0），更新输入法后才能用」，`missing.theme` 提示「主题缺少它用到的文件：from-app-portrait.png」，两次主题列表都不多出主题；`from-app-2.1.theme` 导入成功，列表里多一个「old」，选用后键盘照常画出它的图。
-- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；设备上不跑。
+- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；选择器太多、一个元素的属性太多、场景和状态乘起来太多的 `theme.xml` 由 keyboard-scene `XmlTest.aThemeOfMoreSelectorsThanAnyHasIsRefused`、`XmlTest.anElementOfMoreAttributesThanAnyHasIsRefused`、`BlankKeysTest.manySelectorsInManyScenesAndStatesAreRefusedBeforeTheyAreAsked` 查，都是马上拒绝；设备上不跑。
 
 ### ST-55 [P2] 已装的主题缺了图片或字体：不列出，提示一次
 - **前提**：B0-设置；"下载"里放 `web/theme-maker/test/testdata/from-app.theme`，**主题 → 新增主题** 导入它（列表里多一个主题）。

@@ -40,6 +40,9 @@ object BlankKeys {
     // a theme past it is refused (TOO_MANY), never let through half asked
     private const val MAX_SCENE_SETS = 512
 
+    // scene sets × state sets × the selectors each is asked of, on every board: refused past it too
+    private const val MAX_WORK = 500_000L
+
     private const val DECIDING = 3
 
     /**
@@ -53,6 +56,8 @@ object BlankKeys {
         val sceneSets = unions(deciding.map { it.scenes }.toSet(), ::possible) ?: return listOf(TOO_MANY)
         val stateSets = unions(deciding.map { sel -> sel.states.mapNotNullTo(HashSet()) { KeyState.of(it) } - KeyState.Pressed }.toSet())
             ?: return listOf(TOO_MANY)
+        val asks = theme.styles.sumOf { s -> s.selectors.count { it.widget == "key" } }
+        if (sceneSets.size.toLong() * stateSets.size * asks > MAX_WORK) return listOf(TOO_MANY)
         // the versions share their styles (only colours differ): one is asked
         val cascades = Cascades(theme)
         val out = ArrayList<Blank>()

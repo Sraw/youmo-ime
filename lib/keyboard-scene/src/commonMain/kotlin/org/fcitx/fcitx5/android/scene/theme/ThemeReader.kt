@@ -17,6 +17,9 @@ object ThemeReader {
     const val NAMESPACE = "https://youmo-ime/theme/4"
     /** A theme file's styles at most; one the app writes itself may allow more (`maxStyles`). */
     const val MAX_STYLES = 1000
+
+    /** A theme's selectors over all of its styles: each is asked of every key drawn. */
+    const val MAX_SELECTORS = 20_000
     private const val MAX_FONTS = 4
     private const val MAX_ICONS = 200
     private const val MAX_COLORS = 200
@@ -80,6 +83,7 @@ object ThemeReader {
         if (styleEls.size > maxStyles) p.add(styleEls[maxStyles].line, "over $maxStyles styles")
         // the file is refused already, and a million styles would each be a problem
         val styles = styleEls.take(maxStyles).mapIndexedNotNull { i, el -> style(el, i, p, colors.keys, fonts.keys, icons.keys) }
+        if (styles.sumOf { it.selectors.size } > MAX_SELECTORS) p.add(root.line, "over $MAX_SELECTORS selectors")
         undrawnIcons(root.all("icon"), icons.keys, styles, p)
         ThemeFeatures.stickers(styles, p)
         val soundsEls = root.all("sounds")

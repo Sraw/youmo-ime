@@ -72,4 +72,16 @@ class BlankKeysTest {
             (1..20).map { """<style select="@keyboard=b$it */enter" hidden="true"/>""" }
         assertEquals(listOf(BlankKeys.TOO_MANY), found(theme(*styles.toTypedArray())))
     }
+
+    // each list within its own limit, together a quarter of an hour
+    @Test
+    fun manySelectorsInManyScenesAndStatesAreRefusedBeforeTheyAreAsked() {
+        fun of(classes: Int): Theme {
+            val scenes = listOf("pinyin", "english", "stroke").flatMap { im -> listOf("flat", "dark", "split", "floating").map { "@im=$im @$it key" } }
+            val states = listOf("on", "selected", "locked", "shifted", "disabled").map { "key:$it" }
+            return theme("""<style select="${(scenes + states + (0 until classes).map { "key.c$it" }).joinToString(",")}" fill="#ffffff"/>""")
+        }
+        assertEquals(emptyList<BlankKeys.Blank>(), found(of(0)))
+        assertEquals(listOf(BlankKeys.TOO_MANY), found(of(5000)))
+    }
 }

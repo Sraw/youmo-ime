@@ -460,3 +460,20 @@ fn this_build_reads_the_themes_of_the_apps_own_version() {
     let boards: BTreeSet<&str> = ["qwerty", "nine", "symbols", "number"].into();
     assert!(boards.iter().all(|b| youmo_scene::built_in::layout(b).is_some()), "what ThemePrep draws");
 }
+
+// each looked up among the dark ones, not compared with every one: two hundred million comparisons otherwise
+#[test]
+fn a_theme_of_thousands_of_day_and_night_pictures_is_sorted_at_once() {
+    let p = Phone::new();
+    let all = |scene: &str| (0..9_000).map(|i| format!("{scene}key.c{i}")).collect::<Vec<_>>().join(",");
+    let styles = format!(
+        "<style select=\"{}\" fill=\"image(day.png, 1 1 1 1)\"/><style select=\"{}\" fill=\"image(night.png, 1 1 1 1)\"/></theme>",
+        all(""),
+        all("@dark ")
+    );
+    let image = png(&Pixels::new(4, 4));
+    let xml = pixel("a", "").replace("</theme>", &styles);
+    let files: &[(&str, &[u8])] = &[("theme.xml", xml.as_bytes()), ("day.png", &image), ("night.png", &image)];
+    let d = to_draw(&p.open(&p.file("a.theme", files)).unwrap().dir).unwrap().unwrap();
+    assert_eq!((d.light_images, d.dark_images), (vec!["day.png".to_string()], vec!["night.png".to_string()]));
+}

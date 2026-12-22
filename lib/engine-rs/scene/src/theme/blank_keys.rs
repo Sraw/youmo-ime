@@ -9,6 +9,7 @@ use crate::rules::split_keyboard::Dock;
 use crate::scene::{KeyState, States};
 use crate::theme::Theme;
 use crate::theme::cascade::Cascades;
+use crate::theme::reader::distinct;
 use crate::theme::selector::Set;
 use std::collections::{BTreeSet, HashMap, HashSet};
 use std::rc::Rc;
@@ -17,6 +18,8 @@ pub const REQUIRED_ROLES: [&str; 4] = ["shift", "backspace", "space", "enter"];
 pub const RULE: i32 = 5;
 const FORMS: [&str; 7] = ["compact", "landscape", "floating", "split", "one-handed", "dark", "flat"];
 const MAX_SCENE_SETS: usize = 512;
+// scene sets × state sets × the selectors each is asked of, on every board: refused past it too
+const MAX_WORK: usize = 500_000;
 const DECIDING: usize = 3;
 const KEYBOARD: &str = "keyboard=";
 
@@ -112,16 +115,6 @@ fn env(scenes: &Set, board: &str, base: Option<&str>) -> Env {
     e
 }
 
-fn dedupe<T: PartialEq>(v: Vec<T>) -> Vec<T> {
-    let mut out = Vec::new();
-    for x in v {
-        if !out.contains(&x) {
-            out.push(x);
-        }
-    }
-    out
-}
-
 /// Kotlin `BlankKeys.find`: up to [limit] blank keys over [boards], trying every scene and state set the theme's
 /// fill, hidden and sticker styles could combine into.
 pub fn find(theme: &Rc<Theme>, boards: &[Board], limit: usize) -> Vec<Blank> {
@@ -132,15 +125,18 @@ pub fn find(theme: &Rc<Theme>, boards: &[Board], limit: usize) -> Vec<Blank> {
         .flat_map(|s| s.selectors.iter())
         .filter(|s| s.widget == "key")
         .collect();
-    let scene_sets = dedupe(deciding.iter().map(|s| s.scenes.clone()).collect());
+    let scene_sets = distinct(deciding.iter().map(|s| s.scenes.clone()));
     let Some(scene_sets) = unions(&scene_sets, &possible) else { return vec![Blank::too_many()] };
-    let state_sets: Vec<States> = dedupe(
+    let state_sets: Vec<States> = distinct(
         deciding
             .iter()
-            .map(|s| s.states.iter().filter_map(|x| KeyState::of(x)).filter(|x| *x != KeyState::Pressed).collect())
-            .collect(),
+            .map(|s| s.states.iter().filter_map(|x| KeyState::of(x)).filter(|x| *x != KeyState::Pressed).collect()),
     );
     let Some(state_sets) = unions(&state_sets, &|_| true) else { return vec![Blank::too_many()] };
+    let asks = theme.styles.iter().flat_map(|s| &s.selectors).filter(|s| s.widget == "key").count();
+    if scene_sets.len() * state_sets.len() * asks > MAX_WORK {
+        return vec![Blank::too_many()];
+    }
     let cascades = Cascades::new(theme.clone());
     let mut out = Vec::new();
     let mut asked: HashSet<(String, Set)> = HashSet::new();
