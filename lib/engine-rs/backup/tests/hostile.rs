@@ -96,9 +96,9 @@ fn memory_stays_small_whatever_the_file_says() {
     let (_, least) = measured(&zip(&manifest(""), &[]));
     let held = |zip: &[u8], want: &str, most: u64| {
         let (r, mb) = measured(zip);
-        println!("{} KB: {} MB, {r}", zip.len() / 1024, mb - least);
+        println!("{} KB: {} MB, {r}", zip.len() / 1024, mb.saturating_sub(least));
         assert!(r.contains(want), "{r}");
-        assert!(mb - least <= most, "{mb} MB, {least} for nothing");
+        assert!(mb.saturating_sub(least) <= most, "{mb} MB, {least} for nothing");
     };
     // a skipped item's names are held to the rules all the same; before they were counted, 600 MB
     let names: Vec<String> = (0..2000).map(|n| format!("android/external/{n}{}", "/a".repeat(500))).collect();
