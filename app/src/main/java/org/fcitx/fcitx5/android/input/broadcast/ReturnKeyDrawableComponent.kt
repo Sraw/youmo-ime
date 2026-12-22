@@ -86,13 +86,19 @@ class ReturnKeyDrawableComponent :
 
     fun updateDrawableOnEditorInfo(info: EditorInfo) {
         actionAppearance = appearanceFromEditorInfo(info, AppPrefs.getInstance().keyboard.enterSends.getValue())
-        if (appearance == actionAppearance) return
-        appearance = actionAppearance
-        broadcaster.onReturnKeyDrawableUpdate(appearance)
+        update()
     }
 
     fun updateDrawableOnPreedit(preeditEmpty: Boolean) {
-        val new = if (preeditEmpty) actionAppearance else ReturnKeyAppearance.Composing
+        typing = !preeditEmpty
+        update()
+    }
+
+    // a field may start under a code kept (a fold, a style changed)
+    private var typing = false
+
+    private fun update() {
+        val new = if (typing) ReturnKeyAppearance.Composing else actionAppearance
         if (appearance == new) return
         appearance = new
         broadcaster.onReturnKeyDrawableUpdate(appearance)
