@@ -9,7 +9,7 @@ export const BAR_NAMES: Map<string, string> = new Map([
   ['trad_simp', '简繁切换'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['keyboard', '键盘'], ['word_hint', '单词提示'],
   ['cursor_move', '文本编辑'], ['habits', '不用我的输入习惯'], ['clear_recent', '清掉最近'],
   ['floating', '悬浮键盘'], ['one_handed', '单手模式'], ['cursor_left', '向左移动光标'], ['cursor_right', '向右移动光标'], ['key_sound', '按键音'],
-  ['vibration', '振动'], ['voice', '语音输入'], ['globe', '切换输入法']
+  ['vibration', '振动'], ['voice', '语音输入'], ['globe', '切换输入法'], ['more', '「更多」按钮']
 ]);
 export const BAR_WORKS: string[] = Array.from(BAR_NAMES.keys());
 
@@ -17,6 +17,8 @@ export const BAR_WORKS: string[] = Array.from(BAR_NAMES.keys());
 export const BAR_PLACES: Map<string, string> = new Map([
   ['left', '放到左边'], ['right', '放到右边'], ['toolbar', '展开后显示'], ['panel', '放回面板'], ['hidden', '隐藏']
 ]);
+
+const BAR_WORDS_PAD = 4;
 
 export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
@@ -47,6 +49,11 @@ export function barMovedSaid(key: string, place: string, displaced: string[], on
 
 export function barSteppedSaid(key: string, right: boolean, displaced: string[]): string {
   return displacing(`${barName(key)}往${right ? '右' : '左'}挪了`, displaced);
+}
+
+// words in room left free on a bar: whole on one line, or not drawn at all
+export function barWordsFit(words: number, room: number): boolean {
+  return words + 2 * BAR_WORDS_PAD <= room;
 }
 
 // of a button not always there, why the keyboard may not show it

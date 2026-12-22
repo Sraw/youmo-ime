@@ -883,17 +883,17 @@
 
 ### TB-390 [P1] 工具栏按钮页：拖到哪放到哪，拖空了回原处
 - **前提**：B0-设置，**恢复默认** 过；打开 **设置 → 按键 → 工具栏按钮**。
-- **操作**：按住面板里的 **主题** 拖到「展开后」那行（截图，别松手）；松手（截图）。把 **撤销** 从「展开后」拖到「平时」空处的左半边；把 **表情** 拖到面板，再拖到「已隐藏」那行。在面板里按住一个按钮马上往上划。按住 **撤销** 拖到标题栏上面松手；拖着的时候转屏。把两边放满（一共七个），再拖一个到「平时」。
-- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。
-- **JVM**：`ToolbarPageUatTest.aButtonHeldInThePanelIsDraggedOntoTheOpenBar`、`aButtonOnTheBarGoesToEitherSideToThePanelAndAway`、`onTheBarAMoveLiftsAtOnceInThePanelItScrolls`、`aDragThatEndsNowherePutsItBack`、`aFullBarRefusesAnotherAtItsSides`；哪一格由 Rust 的 `toolbar_edit_tests` 管；设备上冒烟一遍。
-- **iOS**：`ToolbarEditTests.testAHeldButtonGoesWhereItIsLetGo`、`testADragThatEndsNowherePutsItBack`；手指拖动手工看。
-- **鸿蒙**：手工照做。
+- **操作**：按住面板里的 **主题** 拖到「展开后」那行（截图，别松手）；松手（截图）。把 **撤销** 从「展开后」拖到「平时」空处的左半边；把 **表情** 拖到面板，再拖到「已隐藏」那行。在面板里按住一个按钮马上往上划。按住 **撤销** 拖到标题栏上面松手；拖着的时候转屏。把两边放满（一共七个），再拖一个到「平时」。把「展开后」拿空，关掉 **显示展开按钮**，两边先放到只剩一格，再放到只剩两格，再拿空，各看一眼「展开后」那行；系统字体最大时再看。
+- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。「展开后」空着时，放得下就一行写着「拖一个进来」；放不下就画一个带加号的虚线格，读屏还是读「拖一个进来」；没有半截的字；拖着时的「放左边」「放右边」在大字体下也一样，放不下就只有框。
+- **JVM**：`ToolbarPageUatTest.aButtonHeldInThePanelIsDraggedOntoTheOpenBar`、`aButtonOnTheBarGoesToEitherSideToThePanelAndAway`、`onTheBarAMoveLiftsAtOnceInThePanelItScrolls`、`aDragThatEndsNowherePutsItBack`、`aFullBarRefusesAnotherAtItsSides`、`theHintOnTheOpenBarIsWholeOrAnEmptySlot`、`wordsTallerThanTheBarAreNotDrawnCut`；哪一格由 Rust 的 `toolbar_edit_tests` 管；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testAHeldButtonGoesWhereItIsLetGo`、`testADragThatEndsNowherePutsItBack`、`testTheHintOnTheOpenBarIsWholeOrNotDrawn`；手指拖动手工看。
+- **鸿蒙**：`BarButtons` 的 `words_on_the_bar_are_whole_or_not_there`；其余手工照做。
 
 ### TB-391 [P1] 工具栏按钮页：点一下出菜单，不拖也能做完所有事
 - **前提**：同 TB-390。
-- **操作**：点「展开后」的 **剪贴板**（截图）；点 **往左挪** 两次；点 **放到左边**；点 **主题** 选 **展开后显示**，再点它选 **放回面板**；点箭头和 ⋯；点 **单词提示**（在「已隐藏」里）。
-- **预期**：菜单在按钮下面，上面是图标和名字，然后 **往左挪**、**往右挪**（到头的变灰），下面五行 **放到左边**、**放到右边**（右边写「一直显示」）、**展开后显示**、**放回面板**、**隐藏**，现在的位置打勾。挪的时候菜单不关，栏上看得到它在动。放到「展开后显示」时排在看得见的最后一格，不会放到看不见的地方。不在栏上的没有往左往右。点箭头、⋯ 说「固定在这里」。单词提示的菜单里写着「只在英文里出现」。
-- **JVM**：`ToolbarPageUatTest.theTapMenuDoesAllADragDoes`、`theArrowAndTheDotsStay`、`WordHintUatTest`；设备上冒烟一遍。
+- **操作**：点「展开后」的 **剪贴板**（截图）；点 **往左挪** 两次；点 **放到左边**；点 **主题** 选 **展开后显示**，再点它选 **放回面板**；点箭头；点 **单词提示**（在「已隐藏」里）。
+- **预期**：菜单在按钮下面，上面是图标和名字，然后 **往左挪**、**往右挪**（到头的变灰），下面五行 **放到左边**、**放到右边**（右边写「一直显示」）、**展开后显示**、**放回面板**、**隐藏**，现在的位置打勾。挪的时候菜单不关，栏上看得到它在动。放到「展开后显示」时排在看得见的最后一格，不会放到看不见的地方。不在栏上的没有往左往右。点箭头说「固定在这里」。单词提示的菜单里写着「只在英文里出现」。
+- **JVM**：`ToolbarPageUatTest.theTapMenuDoesAllADragDoes`、`theArrowStaysAndSaysSo`、`WordHintUatTest`；设备上冒烟一遍。
 - **iOS**：`ToolbarEditTests.testTheMenuDoesAllADragDoes`。
 - **鸿蒙**：手工照做。
 
@@ -907,9 +907,17 @@
 ### TB-393 [P1] 藏起来的按钮在这一页找回；读屏、最大字体、横屏也能改
 - **前提**：同 TB-390。
 - **操作**：点开「已隐藏」，点 **振动** 选 **放回面板**；开读屏摸栏上的 **剪贴板**、面板里的 **主题**，双击，选一个位置。系统字体调到最大看这一页（截图）；转成横屏看（截图），拖一个面板里的按钮到栏上。
-- **预期**：找回的排在面板最后，已隐藏的数字少一。读屏念「剪贴板，展开后显示，第 4 个，共 4 个」，双击出菜单，改完念结果，光标还在这个按钮上。最大字体时面板变成两三列，名字折两行，栏上图标不变大，菜单每行都看得全。横屏时两行小标题收进栏的空处，面板自己滚，开关跟着面板滚走。
+- **预期**：找回的排在面板最后，已隐藏的数字少一。读屏念「剪贴板，展开后显示，第 4 个，共 5 个」，双击出菜单，改完念结果，光标还在这个按钮上。最大字体时面板变成两三列，名字折两行，栏上图标不变大，菜单每行都看得全。横屏时两行小标题收进栏的空处，面板自己滚，开关跟着面板滚走。
 - **JVM**：`ToolbarPageUatTest.theHiddenAreFoundAndBroughtBack`、`aScreenReaderIsToldWhereEachIs`、`theLargestFontHasFewerToALineAndAllIsInReach`、`inLandscapeTheHeadingsAreInTheBarAndThePanelHasRoom`；设备上冒烟一遍。
 - **iOS**、**鸿蒙**：手工照做。
+
+### TB-394 [P1] ⋯ 和别的按钮一样能挪、能藏，只有它自己的面板不能放
+- **前提**：同 TB-390。
+- **操作**：在 **工具栏按钮** 页点 ⋯ 看菜单；选 **往左挪** 再 **撤销**；把 ⋯ 拖到 **⋯ 面板** 那块松手；拖到 **平时** 那行的左半边，回输入框看栏、点 ⋯；回来点 ⋯ 选 **隐藏**，看展开栏，再到 **已隐藏** 里选 **展开后显示**。横屏打开这一页，把 **主题** 拖到展开栏最右边（⋯ 后面），转回竖屏看栏，再换单手、悬浮、密码框看。把展开栏里除 ⋯ 外的按钮都藏起来，看箭头；再把 ⋯ 放到左边，看箭头、在栏上横滑。最后 **恢复默认**。在键盘上展开工具栏长按 ⋯，选 **隐藏**，点 **撤销**。
+- **预期**：菜单有往左挪、往右挪（灰）、放到左边、放到右边、展开后显示（打勾）、隐藏，没有放回面板；拖到面板那块松手回原处，什么都没改；放到左边后不用展开就在，点了打开面板；藏起来后它那一格给下一个按钮（默认是切换输入法），说「「更多」按钮藏起来了」，没有别的提醒；横屏里排到 ⋯ 后面的，竖屏、单手、悬浮、密码框里 ⋯ 都在，占展开栏最后一格，主题在面板里；展开栏只剩 ⋯ 时箭头就是 ⋯，点了直接开面板；⋯ 也挪走后没有箭头，左边的按钮从第一格排起，横滑没反应；恢复默认后 ⋯ 回到展开栏最后。键盘上的菜单没有 **从工具栏移除**，撤销后 ⋯ 回来。从 0.7.3 或之前的测试包升级，⋯ 还在展开栏最后。
+- **JVM**：`ToolbarPageUatTest.moreGoesWhereAnyButtonDoesButItsOwnPanel`、`moreMakesWayForNone`、`withNothingToOpenThereIsNoArrow`、`ToolbarPinUatTest.aLongPressMovesMoreAsAnyOther`、`ToolbarMoreUatTest.moreAtTheLeftWithNothingToOpenHasNoArrowBesideIt`；存法和旧版的读法见 Rust 的 `toolbar_edit_tests`；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testMoreGoesWhereAnyButtonDoesButItsOwnPanel`；箭头和键盘上的长按手工看。
+- **鸿蒙**：`BarButtons` 的 `more_is_a_button_like_the_others`；其余手工照做。
 
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。

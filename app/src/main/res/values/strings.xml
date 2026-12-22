@@ -544,6 +544,7 @@
     <string name="toolbar_to_panel">Back to the panel</string>
     <string name="toolbar_remove">Remove from the toolbar</string>
     <string name="toolbar_hide">Hide</string>
+    <string name="toolbar_more_button">The More button</string>
     <string name="toolbar_always">always shown</string>
     <string name="toolbar_full">full</string>
     <string name="toolbar_with_note">%1$s (%2$s)</string>
@@ -572,6 +573,7 @@
     <string name="toolbar_section_open_swipe">after a swipe across the bar</string>
     <string name="toolbar_section_panel">Panel</string>
     <string name="toolbar_section_panel_note">what is not on the bar</string>
+    <string name="toolbar_hidden">Hidden</string>
     <string name="toolbar_section_hidden">Hidden (%1$d)</string>
     <string name="toolbar_section_hidden_note">nowhere on the keyboard</string>
     <string name="toolbar_drag_hint">Drag a button where you want it, or tap it to choose</string>
@@ -585,7 +587,8 @@
     <string name="toolbar_zone_right">Right</string>
     <string name="toolbar_open_empty">Drag one in</string>
     <string name="toolbar_fixed">This one stays here</string>
-    <string name="toolbar_on_bar_landscape">On the bar in landscape</string>
+    <string name="toolbar_on_bar_landscape">Landscape bar</string>
+    <string name="toolbar_on_bar_landscape_said">On the bar in landscape</string>
     <string name="toolbar_place_left">on the left</string>
     <string name="toolbar_place_right">on the right</string>
     <string name="toolbar_place_open">shown once expanded</string>
@@ -593,6 +596,7 @@
     <string name="toolbar_place_hidden">hidden</string>
     <string name="toolbar_fixed_said">%1$s, stays here</string>
     <string name="toolbar_place_said">%1$s, %2$s, %3$d of %4$d</string>
+    <string name="toolbar_said_with">%1$s, %2$s</string>
     <string name="toolbar_choose_place">choose its place</string>
     <string name="toolbar_note_english">English only</string>
     <string name="toolbar_note_chinese">Only with input methods that have it</string>

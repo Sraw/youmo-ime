@@ -45,21 +45,22 @@ left, `-name` for one off the bar; after the list `+name` for one put in ⋯'s p
 neither mark it is in the panel where the platform's own panel has it, else hidden; `+` alone once the user has moved a button:
 from then on each has one place, till then the panel repeats its own that are on the bar. So what 0.7.3 wrote looks as it did, and 0.7.3 skips the marks and keeps every
 button; a name this version does not know is kept in its section): the board crate's `toolbar::ToolbarConfig`
-parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
-offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end),
+parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ⋯ `more` is a button like the others but for its own panel, and a list without it has it last on the toolbar; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
+offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar,
 which at the left (after the menu key, or in its slot where 显示展开按钮, `internal.toolbarExpandButton`, is off and no screen reader
 is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
 `IdleUi.arrange` places them. The bar is split into slots of one width, `Layout::slots` (the board crate's `toolbar.rs`), again as its width
 changes: as many as fit at about a bar button's own width, never fewer than the menu key, the right's and two between; the
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
-between, ⋯ last, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
+between, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`; never ⋯: past the last slot it takes that one), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
 (`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
 as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
-past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
-show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
-read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion).
-A long press on a button of the bar's or of the panel's (`KawaiiBarComponent.showButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
+past the toolbar's last stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
+show but ⋯ (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
+read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion); with ⋯ elsewhere or hidden too there is no menu key (`Layout.menu`) nor
+a swipe, and the 工具栏 command opens the panel.
+A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
 `ToolbarConfig::menu`: the places it is not in (left, right, on the toolbar, the panel, hidden), greyed where the bar has no room, and 工具栏设置…; saved at once with an undo
 chip that says whom it sent to the panel (`toolbarMoved`: a full toolbar's last shown makes way). The same menu is the settings page's. The gear has none but the way to that page, so
 nobody locks himself out. Pinned 🌐 (the input method

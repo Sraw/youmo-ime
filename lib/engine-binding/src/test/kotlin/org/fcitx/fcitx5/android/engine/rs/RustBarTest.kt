@@ -238,8 +238,8 @@ class RustBarTest {
         val stored = (ToolbarButton.entries.map { marks.random(random) + it.key } + "|" + "|" + "gone").shuffled(random).take(random.nextInt(1, 40)).joinToString(",")
         val p = RustBarRules.toolbarPage(stored, Room(random.nextInt(300, 1500), 110, one()))
         val all = p.left + p.toolbar + p.pinned + p.overflow + p.panel + p.hidden
-        assertEquals(stored, (ToolbarButton.settable + ToolbarButton.More).sorted(), all.sorted())
-        for (b in p.left + p.toolbar.dropLast(1) + p.pinned) assertTrue("$b in $stored", RustBarRules.toolbarShows(stored, b))
+        assertEquals(stored, ToolbarButton.settable.sorted(), all.sorted())
+        for (b in p.left + p.toolbar + p.pinned) assertTrue("$b in $stored", RustBarRules.toolbarShows(stored, b))
     }
 
     @Test
@@ -270,9 +270,26 @@ class RustBarTest {
         val narrow = Room(480, 120, menu = true)
         assertNull("no room on a narrow bar", RustBarRules.toolbarMoved("", clipboard, Place.Left, narrow))
         assertEquals(false, RustBarRules.toolbarMenu("", clipboard, narrow)!!.places.first().second)
-        assertNull(RustBarRules.toolbarMenu("", ToolbarButton.More, room))
+        assertNull(RustBarRules.toolbarMenu("", ToolbarButton.NumberRow, room))
         assertTrue("on the toolbar every button has the menu", RustBarRules.longPressIsMenu("globe,|,hide", ToolbarButton.Globe))
         assertFalse("🌐 pinned keeps its list of input methods", RustBarRules.longPressIsMenu("undo,|,globe", ToolbarButton.Globe))
+    }
+
+    @Test
+    @Uat("TB-394")
+    fun moreGoesToEitherSideOrAwayAndNotInItsOwnPanel() {
+        val more = ToolbarButton.More
+        assertEquals(listOf(Place.Left, Place.Right, Place.Toolbar, Place.Hidden).map { it to true }, RustBarRules.toolbarMenu("", more, room)!!.places)
+        for (to in listOf(Place.Left, Place.Right, Place.Hidden)) {
+            val stored = RustBarRules.toolbarMoved("", more, to, room, here = listOf(ToolbarButton.Undo))!!.stored
+            val page = RustBarRules.toolbarPage(stored, room)
+            assertEquals(to, listOf(Place.Left to page.left, Place.Right to page.pinned, Place.Hidden to page.hidden).single { more in it.second }.first)
+        }
+        val nothing = RustBarRules.toolbar("-undo,-redo,-cursor_move,-clipboard,-globe,|,hide,|,more", everywhere)
+        assertTrue(nothing.moreOnly && !nothing.menu)
+        assertEquals(emptyList<ToolbarButton>(), RustBarRules.slots(nothing, 1000, 100).toolbar)
+        val full = RustBarRules.toolbar("undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide", everywhere)
+        assertEquals("with no slot of its own it takes the last", more, RustBarRules.slots(full, 1000, 100).toolbar.last())
     }
 
     @Test
@@ -289,6 +306,28 @@ class RustBarTest {
         assertTrue(ToolbarButton.Theme in RustBarRules.toolbarPage(away, room).hidden)
         assertFalse(ToolbarButton.Theme in RustBarRules.toolbar(away, everywhere).panel)
         assertTrue(ToolbarButton.Theme in RustBarRules.toolbar("", everywhere).panel)
+    }
+
+    @Test
+    @Uat("TB-372")
+    fun onlyAButtonTheKeyboardShowsNowMakesWay() {
+        // eight slots: the arrow, ⌄ and ⋯ leave five, and 简繁 is not here
+        val (stored, narrow) = "undo,redo,trad_simp,clipboard,cursor_move,-globe,|,hide" to Room(800, 100, menu = true)
+        val here = listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.Clipboard, ToolbarButton.CursorMove, ToolbarButton.Hide)
+        fun put(button: ToolbarButton, here: List<ToolbarButton>) = RustBarRules.toolbarMoved(stored, button, Place.Left, narrow, here = here)!!.displaced
+        assertEquals("the page has them all", listOf(ToolbarButton.CursorMove), put(ToolbarButton.Theme, emptyList()))
+        assertEquals(emptyList<ToolbarButton>(), put(ToolbarButton.Theme, here))
+        assertEquals(null, RustBarRules.toolbarMenu(stored + ",theme", ToolbarButton.CursorMove, Room(700, 100, menu = true))!!.here)
+        assertEquals(Place.Toolbar, RustBarRules.toolbarMenu(stored, ToolbarButton.CursorMove, Room(700, 100, menu = true), here)!!.here)
+    }
+
+    @Test
+    @Uat("TB-390")
+    fun aButtonLetGoWhereItWasChangesNothing() {
+        for (stored in listOf("", "undo,-redo,clipboard,|,hide")) {
+            val still = RustBarRules.toolbarMoved(stored, ToolbarButton.Clipboard, Place.Toolbar, room, at = if (stored.isEmpty()) 3 else 1)!!
+            assertEquals(stored to emptyList<ToolbarButton>(), still.stored to still.displaced)
+        }
     }
 
     @Test

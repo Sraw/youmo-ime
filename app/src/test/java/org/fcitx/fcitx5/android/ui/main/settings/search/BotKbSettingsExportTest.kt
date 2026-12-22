@@ -6,7 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.search
 
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
-import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
+import org.fcitx.fcitx5.android.input.bar.ToolbarPlaces
 import org.junit.Assert.assertEquals
 import org.junit.Test
 import org.junit.runner.RunWith
@@ -38,7 +38,7 @@ class BotKbSettingsExportTest {
     fun theToolbarButtonsAreTheEnumAsLabelled() {
         val app = RuntimeEnvironment.getApplication()
         val file = File(System.getProperty("botKb.dir") ?: "../docs/kb", "toolbar.tsv")
-        check(file, ToolbarButton.settable.joinToString("") { "${it.key}\t${app.getString(ToolbarButtonLooks.of(it).label)}\n" })
+        check(file, ToolbarButton.settable.joinToString("") { "${it.key}\t${ToolbarPlaces.name(app, it)}\n" })
     }
 
     private fun check(file: File, made: String) {

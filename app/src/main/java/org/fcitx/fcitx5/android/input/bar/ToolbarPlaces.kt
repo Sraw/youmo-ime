@@ -11,7 +11,8 @@ import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Place
 /** Where a button goes, in the same words on the keyboard and on its settings page. */
 object ToolbarPlaces {
 
-    fun name(context: Context, button: ToolbarButton): String = context.getString(ToolbarButtonLooks.of(button).label)
+    fun name(context: Context, button: ToolbarButton): String =
+        context.getString(if (button == ToolbarButton.More) R.string.toolbar_more_button else ToolbarButtonLooks.of(button).label)
 
     /** On the keyboard's menu: one with no room says so, as its line is grey. */
     fun choice(context: Context, place: Place, fits: Boolean): String {

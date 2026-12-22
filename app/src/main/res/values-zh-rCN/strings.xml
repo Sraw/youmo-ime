@@ -533,6 +533,7 @@
     <string name="toolbar_to_panel">放回面板</string>
     <string name="toolbar_remove">从工具栏移除</string>
     <string name="toolbar_hide">隐藏</string>
+    <string name="toolbar_more_button">「更多」按钮</string>
     <string name="toolbar_always">一直显示</string>
     <string name="toolbar_full">满了</string>
     <string name="toolbar_with_note">%1$s（%2$s）</string>
@@ -561,6 +562,7 @@
     <string name="toolbar_section_open_swipe">在栏上横滑才出来</string>
     <string name="toolbar_section_panel">面板</string>
     <string name="toolbar_section_panel_note">不在栏上的都在这里</string>
+    <string name="toolbar_hidden">已隐藏</string>
     <string name="toolbar_section_hidden">已隐藏（%1$d）</string>
     <string name="toolbar_section_hidden_note">键盘上都不出现</string>
     <string name="toolbar_drag_hint">按住拖到想放的地方，或点一下选位置</string>
@@ -575,6 +577,7 @@
     <string name="toolbar_open_empty">拖一个进来</string>
     <string name="toolbar_fixed">固定在这里</string>
     <string name="toolbar_on_bar_landscape">横屏在栏上</string>
+    <string name="toolbar_on_bar_landscape_said">横屏在栏上</string>
     <string name="toolbar_place_left">左边</string>
     <string name="toolbar_place_right">右边</string>
     <string name="toolbar_place_open">展开后显示</string>
@@ -582,6 +585,7 @@
     <string name="toolbar_place_hidden">已隐藏</string>
     <string name="toolbar_fixed_said">%1$s，固定在这里</string>
     <string name="toolbar_place_said">%1$s，%2$s，第 %3$d 个，共 %4$d 个</string>
+    <string name="toolbar_said_with">%1$s，%2$s</string>
     <string name="toolbar_choose_place">选位置</string>
     <string name="toolbar_note_english">只在英文里出现</string>
     <string name="toolbar_note_chinese">只在有这个开关的输入法里出现</string>

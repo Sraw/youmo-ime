@@ -63,6 +63,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
         editor = ToolbarEditor(requireContext(), this)
+        editor.hiddenTitle.tag = HIDDEN
         ViewCompat.setOnApplyWindowInsetsListener(editor) { v, insets ->
             v.setPadding(0, 0, 0, insets.getInsets(WindowInsetsCompat.Type.navigationBars()).bottom)
             insets
@@ -171,7 +172,8 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         val room = room()
         val at = when (over) {
             null -> null
-            Over.Panel -> Place.Panel to null
+            // ⋯ does not go in its own panel
+            Over.Panel -> (Place.Panel to null).takeIf { button != ToolbarButton.More }
             Over.Hidden -> Place.Hidden to null
             is Over.Bar -> RustBarRules.toolbarHeld(stored, button, over.open, over.x, room)
         }
@@ -237,7 +239,13 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
     }
 
     override fun reveal(id: String, found: (View) -> Unit) {
-        if (id == EXPAND) found(editor.expand)
+        when (id) {
+            EXPAND -> found(editor.expand)
+            HIDDEN -> {
+                fold(true)
+                found(editor.hiddenTitle)
+            }
+        }
     }
 
     // the theme or the keyboard's width may have changed meanwhile
@@ -277,6 +285,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     companion object : SearchablePage {
         private const val EXPAND = "view:toolbar/expand"
+        private const val HIDDEN = "view:toolbar/hidden"
         private const val STORED = "stored"
         private const val OPEN = "hiddenOpen"
         private const val UNDOS = "undos"
@@ -285,6 +294,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         override fun searchEntries(context: Context) = listOf(
             PageEntry(context.getString(R.string.toolbar_reset), "view:toolbar/reset", where = R.string.search_where_corner),
             PageEntry(context.getString(R.string.toolbar_expand_button), EXPAND),
+            PageEntry(context.getString(R.string.toolbar_hidden), HIDDEN, summary = context.getString(R.string.toolbar_section_hidden_note)),
         )
     }
 }
