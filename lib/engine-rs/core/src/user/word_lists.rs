@@ -249,7 +249,7 @@ impl WordLists {
         }
     }
 
-    /// `clear` (「全部清空」): both lists emptied, unknown lines too, or a later build's block would come back; a list
+    /// `clear` (「全部清空」): the lists emptied, unknown lines too, or a later build's block would come back; a list
     /// whose file did not read is deleted unread, or its words return at the next start.
     pub fn clear(&mut self) {
         self.added_changes += 1;
@@ -257,24 +257,18 @@ impl WordLists {
             let empty = if name == ADDED { self.added.is_empty() } else { self.blocked.is_empty() };
             if self.unread.contains(name) {
                 self.list(name).clear();
-                let file = self.dir.as_ref().map(|d| d.file(name));
-                match file {
-                    Some(f) if f.taken() && !f.delete() => {
-                        (self.on_error)(unsaved(format!("{} did not read: not cleared", f.path())))
-                    }
-                    _ => {
-                        self.unread.remove(name);
-                        self.unwritten.remove(name);
-                    }
-                }
+                self.delete_unread(name);
             } else if !empty || self.unknown.contains_key(name) {
                 self.list(name).clear();
                 self.unknown.remove(name);
                 self.write(name);
             }
         }
-        if !self.always.is_empty() {
-            self.always.clear();
+        let empty = self.always.is_empty();
+        self.always.clear();
+        if self.unread.contains(ALWAYS) {
+            self.delete_unread(ALWAYS);
+        } else if !empty {
             self.write_texts(ALWAYS);
         }
         // what a write killed halfway left has the words too
@@ -284,6 +278,19 @@ impl WordLists {
                 && !half.delete()
             {
                 (self.on_error)(unsaved(format!("{} not cleared", half.path())));
+            }
+        }
+    }
+
+    // a file that did not read goes unread; one that stays is said, and is still not written over
+    fn delete_unread(&mut self, name: &'static str) {
+        match self.dir.as_ref().map(|d| d.file(name)) {
+            Some(f) if f.taken() && !f.delete() => {
+                (self.on_error)(unsaved(format!("{} did not read: not cleared", f.path())))
+            }
+            _ => {
+                self.unread.remove(name);
+                self.unwritten.remove(name);
             }
         }
     }
@@ -839,6 +846,28 @@ mod tests {
         assert!(lists.add(&entry("拟", "ni")));
         assert_eq!(told.all(), [false, true, true]);
         assert!(disk.at(ADDED).join("x").exists());
+    }
+
+    // @Uat("WD-25")
+    #[test]
+    fn a_clear_deletes_the_voice_list_that_did_not_read_or_says_it_could_not() {
+        let disk = Disk::new("clear-voice");
+        disk.unreadable(ALWAYS);
+        let (mut lists, told) = disk.lists();
+        assert_eq!(told.all(), [false]);
+        lists.clear();
+        assert!(!disk.at(ALWAYS).is_symlink());
+        // and is written again
+        assert!(lists.add(&entry("拟", "ni")) && lists.set_voice_always("拟", true));
+        assert_eq!(disk.text(ALWAYS), "拟\n");
+        assert_eq!(told.all(), [false]);
+
+        let disk = Disk::new("clear-voice-not");
+        fs::create_dir_all(disk.at(ALWAYS).join("x")).unwrap();
+        let (mut lists, told) = disk.lists();
+        lists.clear();
+        assert_eq!(told.all(), [false, true]);
+        assert!(disk.at(ALWAYS).join("x").exists());
     }
 
     // @Uat("VO-59")

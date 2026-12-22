@@ -2,7 +2,7 @@
 //! they were (`.drawn/`, beside the theme's own files, which an export and a backup take instead). A theme without
 //! them is not drawn: nothing the keyboard decodes is a stranger's file, or larger than the app found it may be.
 
-use std::collections::BTreeSet;
+use std::collections::{BTreeSet, HashSet};
 use std::fs;
 use std::io;
 use std::path::Path;
@@ -83,6 +83,15 @@ fn by_version(theme: &Theme) -> (BTreeSet<String>, BTreeSet<String>) {
             .iter()
             .flat_map(|s| s.values.iter().flat_map(move |(p, v)| s.selectors.iter().map(move |x| (x, p, v))))
     };
+    // what `@dark …` sets, as it would read without it
+    let replaced: HashSet<_> = all()
+        .filter(|(x, ..)| x.scenes.contains(DARK))
+        .map(|(x, p, _)| {
+            let mut x = x.clone();
+            x.scenes.remove(DARK);
+            (x, p)
+        })
+        .collect();
     let (mut light, mut dark) = (BTreeSet::new(), BTreeSet::new());
     for (x, p, v) in all() {
         let Value::OfFill(Fill::Image { file, .. }) = v else { continue };
@@ -91,14 +100,7 @@ fn by_version(theme: &Theme) -> (BTreeSet<String>, BTreeSet<String>) {
             continue;
         }
         light.insert(file.clone());
-        let replaced = all().any(|(y, q, _)| {
-            q == p && y.scenes.contains(DARK) && {
-                let mut y = y.clone();
-                y.scenes.remove(DARK);
-                y == *x
-            }
-        });
-        if !replaced {
+        if !replaced.contains(&(x.clone(), p)) {
             dark.insert(file.clone());
         }
     }

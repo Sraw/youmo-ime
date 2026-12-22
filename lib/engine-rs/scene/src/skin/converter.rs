@@ -59,11 +59,13 @@ pub fn convert_opened(entries: &Entries, platform: &dyn SkinPlatform, file_name:
     let Some(reader) = read_by(&names) else {
         return Err(SkinError::new(if is_computer_skin(&names) { Reason::SogouPc } else { Reason::Unknown }));
     };
-    guarded(|| {
+    let converted = guarded(|| {
         let source = reader(&files)?;
         let decode = |b: &[u8]| files.decode(Some(b));
         SkinTheme::new(source.as_ref(), &decode, file_name, platform.layout_sources()).write()
-    })
+    });
+    // whatever came of a look without the pictures it asked for
+    if files.too_big() { Err(SkinError::new(Reason::UnpackedTooBig)) } else { converted }
 }
 
 /// Whether [names], which no reader takes, are a Sogou computer skin's (`skin.ini`): said so, not just unknown.

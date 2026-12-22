@@ -391,6 +391,8 @@ pub mod limits {
     pub const RATIO_FROM: i64 = 1024 * 1024;
     pub const MAX_IMAGE_PIXELS: i64 = 12 * 1024 * 1024;
     pub const MAX_KEPT_PIXELS: i64 = MAX_IMAGE_PIXELS;
+    /// All of the pictures a skin's keys are drawn with, over its versions; the most of a real skin is a sixth of one picture's.
+    pub const MAX_HELD_PIXELS: i64 = 4 * MAX_IMAGE_PIXELS;
     pub const MAX_TEXT_BYTES: usize = 1024 * 1024;
     /// A CJK font is often 10–30 MB; half a pack's 32 MB a file leaves room for the pictures.
     pub const MAX_FONT_BYTES: usize = 16 * 1024 * 1024;

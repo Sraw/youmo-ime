@@ -19,6 +19,13 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
     // reader draws into pixels of its own), counted in the same [keptPixels] as [images]: one bound for both
     private val whole = HashMap<String, Pixels?>()
 
+    // the pictures handed to a look by [face], by name: they live as long as it, so they are not let go with the others
+    private val held = HashMap<String, Pixels>()
+    private var heldPixels = 0L
+
+    /** Whether the skin's looks asked for more pixels than they may hold. */
+    val tooBig: Boolean get() = heldPixels > SkinLimits.MAX_HELD_PIXELS
+
     /** Whether an image failed to decode or was past the limits (said to the user once). */
     var imageFailed = false
         private set
@@ -60,12 +67,30 @@ class SkinFiles(private val entries: Map<String, ByteArray>, private val platfor
      */
     fun pixels(name: String?): Pixels? {
         if (name == null || name !in entries) return null
+        held[name]?.let { return it }
         if (name in whole) return whole[name]
         val image = if (name in images) images[name] else platform.image(entries.getValue(name)).also { if (it == null) imageFailed = true }
         val px = image?.let { it.pixels(0, 0, it.width, it.height) }
         keep(image?.let { it.width.toLong() * it.height } ?: 0L)
         whole[name] = px
         return px
+    }
+
+    /** [pixels] of [name] for a look to hold (a key's face, a picture under them), counted by [hold]; null past the most. */
+    fun face(name: String?): Pixels? {
+        if (name in held) return held[name]
+        val px = pixels(name)?.takeIf { hold(it.width, it.height) } ?: return null
+        held[name!!] = px
+        return px
+    }
+
+    /**
+     * Whether a look may hold [width]×[height] more pixels: past [SkinLimits.MAX_HELD_PIXELS] none is given and the skin is
+     * refused ([tooBig]) once it is read.
+     */
+    fun hold(width: Int, height: Int): Boolean {
+        heldPixels += width.toLong() * height
+        return !tooBig
     }
 
     // [size] more pixels kept: past [SkinLimits.MAX_KEPT_PIXELS] all those kept (decoded and whole) are let go first

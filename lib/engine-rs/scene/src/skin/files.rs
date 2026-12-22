@@ -106,6 +106,9 @@ pub struct SkinFiles<'a> {
     // all of an image's pixels, by name: one copy however many times it is asked for, counted in the same
     // [kept_pixels] as [images]: one bound for both
     whole: RefCell<HashMap<String, Option<Rc<Pixels>>>>,
+    // the pictures handed to a look by [face], by name: they live as long as it, so they are not let go with the others
+    held: RefCell<HashMap<String, Rc<Pixels>>>,
+    held_pixels: Cell<i64>,
     image_failed: Cell<bool>,
 }
 
@@ -117,6 +120,8 @@ impl<'a> SkinFiles<'a> {
             images: RefCell::default(),
             kept_pixels: Cell::new(0),
             whole: RefCell::default(),
+            held: RefCell::default(),
+            held_pixels: Cell::new(0),
             image_failed: Cell::new(false),
         }
     }
@@ -182,6 +187,9 @@ impl<'a> SkinFiles<'a> {
     pub fn pixels(&self, name: Option<&str>) -> Option<Rc<Pixels>> {
         let name = name?;
         let bytes = self.entries.get(name)?;
+        if let Some(p) = self.held.borrow().get(name) {
+            return Some(p.clone());
+        }
         if let Some(p) = self.whole.borrow().get(name) {
             return p.clone();
         }
@@ -200,6 +208,29 @@ impl<'a> SkinFiles<'a> {
         self.keep(image.as_ref().map_or(0, |i| i.width() as i64 * i.height() as i64));
         self.whole.borrow_mut().insert(name.to_string(), px.clone());
         px
+    }
+
+    /// [pixels] of [name] for a look to hold (a key's face, a picture under them), counted by [hold]; none past the most.
+    pub fn face(&self, name: Option<&str>) -> Option<Rc<Pixels>> {
+        let name = name?;
+        if self.held.borrow().contains_key(name) {
+            return self.pixels(Some(name));
+        }
+        let px = self.pixels(Some(name)).filter(|p| self.hold(p.width, p.height))?;
+        self.held.borrow_mut().insert(name.to_string(), px.clone());
+        Some(px)
+    }
+
+    /// Whether a look may hold [width]×[height] more pixels: past [limits::MAX_HELD_PIXELS] none is given and the skin is
+    /// refused ([too_big]) once it is read.
+    pub fn hold(&self, width: i32, height: i32) -> bool {
+        self.held_pixels.set(self.held_pixels.get() + i64::from(width) * i64::from(height));
+        !self.too_big()
+    }
+
+    /// Whether the skin's looks asked for more pixels than they may hold.
+    pub fn too_big(&self) -> bool {
+        self.held_pixels.get() > super::limits::MAX_HELD_PIXELS
     }
 
     // [size] more pixels kept: past [limits::MAX_KEPT_PIXELS] all those kept (decoded and whole) are let go first

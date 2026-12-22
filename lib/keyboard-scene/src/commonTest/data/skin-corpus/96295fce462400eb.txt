@@ -4,6 +4,7 @@ in	ink.trime.yaml	0894d64d4df68798
 ===
 name	Ink · Ink day
 note	IMAGES
+note	FONT
 note	LAYOUT
 note	TEXT_SIZE
 note	INCLUDES	1

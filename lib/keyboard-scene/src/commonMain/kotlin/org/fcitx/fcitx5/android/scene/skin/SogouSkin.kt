@@ -40,13 +40,15 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         if (folders.isEmpty()) {
             roots[Variant.LIGHT] = "$res/"
         } else {
-            val listed = time[res]?.get("STATUS_LIST").orEmpty().split(',').map { it.trim() }.filter { it in folders }
+            val listed = time[res]?.get("STATUS_LIST").orEmpty().split(',').map { it.trim() }.filter { it in folders }.distinct()
             val order = listed.ifEmpty { folders }
             periods = order.size
-            fun hours(key: String, period: String) = time[period]?.get(key).orEmpty().split(',').mapNotNull { it.trim().toIntOrNull() }
+            fun hours(key: String, period: String) =
+                time[period]?.get(key).orEmpty().splitToSequence(',').mapNotNull { it.trim().toIntOrNull() }.take(HOURS).toList()
+            val spans = order.associateWith { hours("START", it) to hours("END", it) }
             fun holds(period: String, hour: Int): Boolean {
-                val ends = hours("END", period)
-                return hours("START", period).withIndex().any { (i, start) -> start <= hour && hour <= (ends.getOrNull(i) ?: -1) }
+                val (starts, ends) = spans.getValue(period)
+                return starts.withIndex().any { (i, start) -> start <= hour && hour <= (ends.getOrNull(i) ?: -1) }
             }
             val day = order.firstOrNull { holds(it, NOON) } ?: order[0]
             roots[Variant.LIGHT] = "$res/$day/"
@@ -80,7 +82,7 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         private fun image(value: String?): SkinFill.Image? {
             val parts = value?.split(',')?.map { it.trim() } ?: return null
             if (!IMAGE.matches(parts[0]) || transparent(parts[0])) return null
-            val px = f.pixels(file(parts[0])) ?: return null
+            val px = f.face(file(parts[0])) ?: return null
             val nums = parts.drop(1)
             val band = when (nums.size) {
                 BAND -> SkinText.ints(nums.joinToString(","), BAND)
@@ -346,6 +348,9 @@ class SogouSkin(private val f: SkinFiles) : SkinSource {
         private const val BAND_MODES = 6
         private val CLEAR = SkinFill.Color(0)
         private const val NOON = 12
+
+        // a period's spans read: more than a day has hours says nothing new
+        private const val HOURS = 24
         private const val BAR_RATIO = 0.115
         private const val GREY = 0xFFD1D4DB.toInt()
         private const val MIN_WIDTH = 240

@@ -106,7 +106,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓：一个框里打了前引号「“」没打后引号，换到别的框，第一个引号变成了后引号；现在从前引号开始。
 - 安卓：打着五笔等码表时折叠手机、换键盘样式，回车键上的 **确定** 变回了换行；手指在滑选、编辑菜单上时被系统打断，之后滑行输入打不出字；整框删除、剪切、清除后，联想和选字还按删掉的字来；导入备份失败后键盘要换个应用才能打字。都修好了。
 - 安卓设置：长短、快慢这类几档可选的设置，点 **默认** 选成了第一档；键盘样式点 **默认** 存成了 **普通**，横屏不再自动分体；导出主题时转了屏，导出的是空文件；出过错的主题改过深浅色后没换回默认主题。都修好了。
-- **全部清空** 会把恢复时没读出来、另放一边的那份备份，还有读不出来的自动备份也删掉；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
+- 导入故意做坏的词库、皮肤和主题，不再卡住很久、占满内存或闪退：太大、太复杂的马上拒绝并说明原因；从备份恢复的词库里有长得没有尽头的一行，跳过它，别的词照常能用。平常的文件离这些上限很远。
+- 导入 FlorisBoard、同文的皮肤，字体文件太大或包里没有时，说明里写的是字体没带过来，不再说成调整了字号。FlorisBoard 扩展里两个主题都是深色背景时，写明不是夜间的那个当浅色版，不再丢掉。
+- iPhone：导入带键位的皮肤，不再叫你勾一个没有的 **一起导入**，改为写明键位没有带过来。
+- iPhone：拖着宠物时被来电打断或收起了键盘，宠物不再停在那一帧、打字也不动。
+- 读不出来的自动备份，**清空学到的** 和 **全部清空** 现在都删掉；**全部清空** 还会删掉恢复时没读出来、另放一边的那份备份，和读不出来的「语音以后总是写」的词，删不掉会说一声；存到一半被系统关掉的自动备份，清空学到的、清掉最近时也一起删。手机时间调快过几天又调回来的，**清掉最近** 现在清得掉调回来以后打的字。
 - 写好放了半小时以上才发出的消息，发出后接着打字，不会再把发出去的词当成打错的、忘掉；九键、14 键、18 键、乱序17 上 U 直接上屏后删掉它，也不会忘掉前面选的字。
 - 添加输入法的框里，名字和上一个输入法的说明挤在一起，分不清谁是谁的；现在一个一行，中间空开。新增主题、新增布局、插入变量、导入的词的列表也一样。安卓。
 
@@ -207,7 +211,11 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android: an opening quote left open in one box made the first quote of the next box a closing one; each box now starts with an opening quote.
 - Android: folding the phone or changing the keyboard's style while typing a table code turned **确定** back into Return; a swipe selection or edit menu interrupted by the system stopped glide typing; after deleting, cutting or clearing a whole box, predictions still followed the deleted text; and after a failed import the keyboard typed nothing until you changed apps. All fixed.
 - Android settings: **Default** picked the first level of settings with a few levels, and stored the normal keyboard style, so a phone on its side no longer split the keys; turning the screen while exporting a theme left an empty file; and a theme that failed to draw was not always replaced by the default one. All fixed.
-- **全部清空** also deletes a restored backup that could not be read and was set aside, and automatic backups that do not read, and every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
+- A dictionary, skin or theme made to be harmful no longer hangs the import, fills the memory or crashes: one too large or too tangled is refused at once, with the reason, and an endless line in a dictionary brought back by a backup is skipped while its other words work. Ordinary files are nowhere near these limits.
+- Importing a FlorisBoard or Trime skin whose font file is too large or not in the package says that the font was left out, not that text sizes were adjusted. Where both themes of a FlorisBoard extension have a dark background, the one that says it is not the night's becomes the light version instead of being dropped.
+- iPhone: importing a skin that has key positions no longer tells you to tick a **一起导入** that is not there; it says the positions were left out.
+- iPhone: a pet being dragged when a call came in or the keyboard closed no longer stays frozen while you type.
+- **清空学到的** and **全部清空** both delete automatic backups that cannot be read now; **全部清空** also deletes a restored backup that could not be read and was set aside, and a list of words voice always writes that cannot be read, and says so if it cannot. Every clear deletes an automatic backup cut short halfway. After the phone's clock ran days ahead and was put right, **清掉最近** clears what was typed since.
 - The words of a message sent more than half an hour after it was written are not unlearned at the next key, nor is the word before a lone U put in and deleted on the nine-, 14- and 18-key and 乱序17 layouts.
 - Android: in the box for adding an input method, a name stood closer to the description of the one above than to its own; each is a row of its own now, with space between. So are the lists for a new theme, a new layout, inserting a variable and imported words.
 

@@ -7,7 +7,7 @@ in	stylesheets/extra.json	a0bf5360303e0fda
 in	fonts/moss.ttf	a396bc5b0201b7df
 ===
 name	Moss Day
-note	TEXT_SIZE
+note	FONT
 note	LAYOUT
 note	PANELS
 note	MORE_THEMES

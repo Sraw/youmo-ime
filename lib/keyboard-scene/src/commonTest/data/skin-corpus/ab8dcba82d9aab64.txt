@@ -4,6 +4,7 @@ in	t.trime.yaml	ef48654cf3fe4544
 ===
 name	Ink
 note	IMAGES
+note	FONT
 note	LAYOUT
 note	TEXT_SIZE
 note	INCLUDES	1

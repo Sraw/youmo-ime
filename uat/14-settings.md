@@ -153,6 +153,7 @@
 - **操作**：**主题 → 新增主题** 选 `uat-skin.bds`，看确认框，点 **导入**；在主题列表里点它，回测试页看键盘，按住空格和一个字母看键；**大小与样式** 的 **键盘高度** 选 **紧凑** 再看，再改回 **标准**。**新增主题** 选脚本用同样的文件另打的 `uat-skin-mac.zip`（像 macOS 访达压缩一个文件夹那样：文件都在一个顶层文件夹里，带 `__MACOSX/` 和 `._` 开头的项），看到确认框后按返回。再 **新增主题** 选 `uat-bad.ssf`。
 - **预期**：选 `.bds` 弹出「导入主题 UAT 皮肤？」确认框，作者是 `uat`，下面列出「从别的输入法的皮肤转换而来。以下没有转过来：」和「按键的位置和大小」；导入后主题列表最前面是它，选用后键盘上是橙色的键、蓝色的底（候选栏也是面板的蓝色），橙色键面上没有细线（键面图是九宫格拼起来的，拼缝处不透出底下的蓝色；按住的键也一样，脚本从 g 和按住的退格的键中心向上下左右走到键缝，查 1–2 px 宽、从键面色偏向底色的细线；z 按住时有气泡盖着键面，不量）；按住的空格和字母键变暗（皮肤没有按下的样子时也有按下的颜色，设备上看截图；脚本截按住 z 的图（截图约一秒，z 的长按气泡可能也弹出），空格手动看：按住空格久了会进语音）；紧凑时上下键缝比标准时窄（缩到约四成，至少留 1 dp），左右键缝不变。选 `uat-skin-mac.zip` 同样弹出「导入主题 UAT 皮肤？」确认框。访达打包的单个 FlorisBoard `.flex`（`__MACOSX/._x.flex` 不算第二个）只由 JVM 查：ime-core `SkinZipTest.aFinderZipOfOneFlexIsUnpackedLikeAnyOther`。选 `uat-bad.ssf` 弹出「这个搜狗皮肤读不出来（文件可能不完整或是新的格式）」，主题列表不变（加密的搜狗皮肤能导入，见 ST-203）。
 - 另：环境变量 `UAT_SKINS=<目录>` 指向一批真皮肤（`.bds`、`.bdi`、`.ssf`、同文的 `.yaml`、FlorisBoard 的 `.flex`、装着它们的 `.zip`，不进仓库）时，每个都导入一次：收下的选用后截 26 键、九键、符号面板三张图，再删掉；拒绝的截下提示。图要人看，脚本只查导入成没成。
+- **JVM**：故意做坏的皮肤由 keyboard-scene `SkinHostileTest` 查：`picturesPastWhatALookMayHoldAreRefusedAsTooBig`（按键和背景的图片加起来太大，拒绝、说解压后太大）、`aliasesBuiltOnEachOtherGoNoDeeperThanWhatIsWrittenOut` 和 `referencesPutTogetherPastWhatYamlReadsAreRefused`（同文主题一层套一层，不闪退）、`theVersionsOfAThemeOfTwoDarkOnesAreAsItSaysThemselves`（两个都是深色背景的 FlorisBoard 主题，写着不是夜间的当浅色版）、`aFontNamedAndNotThereIsSaid`（写了字体名、包里没有字体文件的记进说明）；同样的坏文件给 Rust 转换器的是 `hostile_skins.rs`；设备上不跑。
 - **iOS**：`youmo-themes` 的 `tests/import.rs`（同一份 Rust 转换，同文的转成主题，坏的、不支持的说清原因）、`ThemesTests.testTheSkinCodec`。
 
 ### ST-35 [P1] App 里不做主题：新增主题导入或去网页制作，长按看信息、导出或删除
@@ -231,7 +232,7 @@
 - **前提**：B0-设置；"下载"里放三个主题文件，都从 `web/theme-maker/test/testdata/` 来：`from-app-2.1.theme` 原样；`newer.theme` 是 `from-app.theme` 解开后把 `from-app.json` 里的 `"version":"3.0"` 改成 `"version":"9.0"`、改名 `newer.json` 再打包；`missing.theme` 是 `from-app.theme` 删掉 `from-app-portrait.png` 后再打包。
 - **操作**：**主题 → 新增主题** 依次导入 `newer.theme`、`missing.theme`、`from-app-2.1.theme`，每次看提示和主题列表。
 - **预期**：`newer.theme` 提示「这个主题是更新版本的幽默输入法做的（主题格式 9.0），更新输入法后才能用」，`missing.theme` 提示「主题缺少它用到的文件：from-app-portrait.png」，两次主题列表都不多出主题；`from-app-2.1.theme` 导入成功，列表里多一个「old」，选用后键盘照常画出它的图。
-- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；设备上不跑。
+- **JVM**：`ThemeFilesManagerTest.aThemeOfALaterFormatIsSkippedAndLeftAsItIs`（更新格式的导入被拒，提示用户看得懂的那句）、`aThemeWithAFileMissingIsRefusedAndNotListed`（缺文件的被拒、不列出）、`whatThisAppAndOneBefore30ExportedIsImported`（这一版和 3.0 以前导出的主题文件都导入）；选择器太多、一个元素的属性太多、场景和状态乘起来太多的 `theme.xml` 由 keyboard-scene `XmlTest.aThemeOfMoreSelectorsThanAnyHasIsRefused`、`XmlTest.anElementOfMoreAttributesThanAnyHasIsRefused`、`BlankKeysTest.manySelectorsInManyScenesAndStatesAreRefusedBeforeTheyAreAsked` 查，都是马上拒绝；设备上不跑。
 
 ### ST-55 [P2] 已装的主题缺了图片或字体：不列出，提示一次
 - **前提**：B0-设置；"下载"里放 `web/theme-maker/test/testdata/from-app.theme`，**主题 → 新增主题** 导入它（列表里多一个主题）。
@@ -1258,6 +1259,7 @@
   - 导入后布局列表里没有这两块，键盘还是 App 自带的键位；
   - 长按这个主题 → **信息**，最低版本没有因为键位变成 0.6.3。
 - **JVM**：`SkinImportUatTest.skinLayoutsAreOfferedUncheckedAndLeftOut`（确认框列出两块、主题目录里没有 `layouts/`、`min-app="0.6.0"`）、`ThemeImportLayoutsTest.aSkinsKeyboardsAreOfferedUntickedAndLeftOut`（勾选框的初值）；设备上不跑。
+- **iOS**：确认框里没有 **一起导入**，键位不带过来，「以下没有转过来」里写「按键的位置和大小」：`youmo-engine-ios` 的 `themes::layout_tests::a_skins_keys_are_said_to_be_left_out`。
 
 ### ST-206 [P1] 皮肤的键位：勾上以后
 <!-- dev/design/063-skin-import §4 -->

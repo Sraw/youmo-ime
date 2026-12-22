@@ -104,7 +104,7 @@ pub fn prepare(input: &mut dyn Read, name: &str, out: &Path) -> Result<Prepared,
             lines.push(&w.line());
             Ok(())
         })
-        .map_err(|_| Refusal::Format(Reason::Unreadable))?;
+        .map_err(|e| Refusal::Format(scel::refusal(&e)))?;
         lines.text()?
     } else if name.ends_with(".dict") {
         let bytes = read_whole(input, head, MAX_LIBIME)?;

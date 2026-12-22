@@ -1,7 +1,7 @@
 //! `SkinYaml.kt`: the part of YAML that Trime's themes are written in, read as plain data: block mappings and sequences
 //! by indentation, flow `{…}` and `[…]` (over lines too), quoted and plain scalars, `|` and `>` blocks, comments,
 //! anchors and aliases, `<<` merges. Every scalar is a string; `~` and `null` none. Lenient: a line it cannot place is
-//! skipped, never an error; held to [MAX_DEPTH]. An alias is the anchored value itself (an `Rc`), never a copy; a `<<`
+//! skipped, never an error; held to [MAX_DEPTH], aliases' values too. An alias is the anchored value itself (an `Rc`), never a copy; a `<<`
 //! merge does copy its keys, so a document's merges are held to [MAX_MERGED] keys in all.
 
 use crate::kt::{OBuild, OMap, is_whitespace, oget, trim};
@@ -93,10 +93,47 @@ impl Merges {
     }
 }
 
+// the values anchored, each with its levels, so an alias is held to MAX_DEPTH as what is written out in its place would be:
+// `k: &a [*a]` over and over is one level deeper a line, and dropping or walking a deep enough tree overflows the stack
+#[derive(Default)]
+struct Anchors {
+    values: HashMap<String, (Y, usize)>,
+    // the deepest level of the value being read, since the last [begin]
+    deepest: usize,
+}
+
+impl Anchors {
+    fn reach(&mut self, depth: usize) {
+        self.deepest = self.deepest.max(depth);
+    }
+
+    // the value [name] stands for, at [depth]; none where it would go past MAX_DEPTH there
+    fn alias(&mut self, name: &str, depth: usize) -> Y {
+        let (v, levels) = self.values.get(name)?;
+        if depth + levels > MAX_DEPTH {
+            return None;
+        }
+        self.deepest = self.deepest.max(depth + levels);
+        v.clone()
+    }
+
+    // a value at [depth] to be read, whose levels [end] takes; what was deepest above it
+    fn begin(&mut self, depth: usize) -> usize {
+        std::mem::replace(&mut self.deepest, depth)
+    }
+
+    fn end(&mut self, names: Vec<String>, v: &Y, depth: usize, above: usize) {
+        for name in names {
+            self.values.insert(name, (v.clone(), self.deepest - depth));
+        }
+        self.reach(above);
+    }
+}
+
 struct Parser {
     lines: Vec<Line>,
     i: usize,
-    anchors: HashMap<String, Y>,
+    anchors: Anchors,
     merges: Merges,
 }
 
@@ -113,7 +150,7 @@ impl Parser {
                 lines.push(Line { indent, text: content, raw: no_tabs });
             }
         }
-        Parser { lines, i: 0, anchors: HashMap::new(), merges: Merges { left: MAX_MERGED } }
+        Parser { lines, i: 0, anchors: Anchors::default(), merges: Merges { left: MAX_MERGED } }
     }
 
     fn document(&mut self) -> Y {
@@ -129,6 +166,7 @@ impl Parser {
             self.skip(indent);
             return None;
         }
+        self.anchors.reach(depth);
         if seq(&text) {
             self.sequence(indent, depth)
         } else if key(&text).is_some() {
@@ -228,11 +266,12 @@ impl Parser {
             }
             p = end;
         }
+        let above = self.anchors.begin(depth);
         let t = trim(&text[p..]);
         let v = if t.is_empty() && p > 0 {
             self.child(ind, depth)
         } else if let Some(name) = t.strip_prefix('*') {
-            self.anchors.get(trim(name)).cloned().flatten()
+            self.anchors.alias(trim(name), depth)
         } else if block(t) {
             node(Node::Str(self.block(ind, t.starts_with('>'))))
         } else if t.starts_with('{') || t.starts_with('[') {
@@ -242,9 +281,7 @@ impl Parser {
         } else {
             scalar(t)
         };
-        for name in names {
-            self.anchors.insert(name, v.clone());
-        }
+        self.anchors.end(names, &v, depth, above);
         v
     }
 
@@ -327,7 +364,7 @@ fn balanced(s: &str) -> bool {
 struct Flow<'s, 'p> {
     s: &'s str,
     p: usize,
-    anchors: &'p mut HashMap<String, Y>,
+    anchors: &'p mut Anchors,
     merges: &'p mut Merges,
 }
 
@@ -355,6 +392,7 @@ impl Flow<'_, '_> {
             self.p = self.s.len();
             return None;
         }
+        self.anchors.reach(depth);
         match self.c() {
             '{' => self.map(depth),
             '[' => self.list(depth),
@@ -362,7 +400,7 @@ impl Flow<'_, '_> {
             '*' => {
                 self.p += 1;
                 let name = self.plain(false);
-                self.anchors.get(&name).cloned().flatten()
+                self.anchors.alias(&name, depth)
             }
             '&' => {
                 // a run of anchors taken in a loop, as a block value's are
@@ -376,10 +414,9 @@ impl Flow<'_, '_> {
                     names.push(self.s[from..self.p].to_string());
                     self.ws();
                 }
+                let above = self.anchors.begin(depth);
                 let v = self.value(depth);
-                for n in names {
-                    self.anchors.insert(n, v.clone());
-                }
+                self.anchors.end(names, &v, depth, above);
                 v
             }
             _ => typed(&self.plain(false)),
@@ -504,7 +541,7 @@ impl Flow<'_, '_> {
 // `"…"`, `'…'` or a plain scalar
 fn scalar(t: &str) -> Y {
     if crate::kt::len16(t) >= 2 && (t.starts_with('"') || t.starts_with('\'')) {
-        let mut anchors = HashMap::new();
+        let mut anchors = Anchors::default();
         let mut merges = Merges { left: MAX_MERGED };
         Flow { s: t, p: 0, anchors: &mut anchors, merges: &mut merges }.value(0)
     } else {
