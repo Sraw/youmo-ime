@@ -394,7 +394,7 @@
     <string name="clipboard_move_used_first_summary">Entries pasted from Recent (also from the bar\'s suggestion and Split into words) go to the top. Off: ordered by when they were copied.</string>
     <string name="auto_pairs">Type brackets and quotes in pairs</string>
     <string name="enter_sends">Return sends in chats</string>
-    <string name="enter_sends_summary">Only in a box of several lines where Return starts a new line. A box with its own Send (text messages) and the chat boxes of QQ, WeChat and Telegram: Return sends and shows Send. Short-message boxes: Return goes as a hardware keyboard\'s, sent where the app sends on it, still a new line where it does not (the key keeps its Return). Hold Return for a new line; letters being typed are entered by the first Return</string>
+    <string name="enter_sends_summary">Return sends your message in a chat. Works in QQ, Telegram and WeChat; other apps may not be fully supported. Hold Return for a new line</string>
     <string name="calculation_replaces">%1$s, in place of the sum</string>
     <string name="calculation_appends">%1$s, after the sum</string>
     <string name="double_space">Double-tap space types</string>
