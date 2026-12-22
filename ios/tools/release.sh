@@ -7,6 +7,7 @@
 #   ios/tools/release.sh upload <config>    that .ipa sent to App Store Connect: the one signed and validated at this very commit
 # sign wants HEAD tagged ios-v<x.y.z>-<build>: the app names the source it was made from by it, as the LGPL asks. upload
 # wants that tag on GitHub (origin) as well.
+# Both archives are kept with their dSYMs, the engine's Rust in them by file and line (tools/keep-release.sh).
 # <config>: a file with the lines TEAM_ID=, API_KEY_ID=, API_ISSUER_ID= and API_KEY_PATH= (the .p8's absolute path), both
 # outside the repo and read by their owner alone (mode 600). It is read here and never printed.
 # The pack is the one this build makes (`:app:packTextIosPack`), signed with the release key as `:app:packs` is.
@@ -88,13 +89,18 @@ check() {
   python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "${1:-$ARCHIVE/Products/Applications/Youmo.app}" \
     "$YOUMO_VERSION" "$YOUMO_BUILD"
 }
+# <package>
+keep() {
+  KEEP_TOOLS=$(xcodebuild -version | tr '\n' ' ') "$REPO/tools/keep-release.sh" ios "$YOUMO_VERSION" "$YOUMO_BUILD" "$1" "$ARCHIVE/dSYMs"
+}
 signed() { echo "$(git -C "$REPO" rev-parse HEAD) $(shasum -a 256 < "$IPA" | cut -d' ' -f1)"; }
 
 case $what in
   archive)
     build
     archive CODE_SIGNING_ALLOWED=NO
-    check ;;
+    check
+    keep "$ARCHIVE/Products/Applications/Youmo.app" ;;
   check) check "${2:-}" ;;
   sign)
     config "${2:-}"
@@ -115,6 +121,7 @@ case $what in
     check "$IPA"
     xcrun altool --validate-app "$IPA" --platform ios --api-key "$(conf API_KEY_ID)" \
       --api-issuer "$(conf API_ISSUER_ID)" --p8-file-path "$(conf API_KEY_PATH)"
+    keep "$IPA"
     signed > "$SIGNED" ;;
   upload)
     config "${2:-}"

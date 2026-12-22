@@ -143,3 +143,19 @@ fun NamedDomainObjectContainer<out ApkSigningConfig>.fromProjectEnv(project: Pro
         keyPassword = project.signKeyPwd
     }
 }
+
+/**
+ * This machine's directories by the names a build gives them, since a panic's place and an assert name their source file:
+ * tools/rust.sh's `no_paths`, for Gradle. The last that fits is taken, by rustc and by clang.
+ */
+val Project.builtPathNames: List<String>
+    get() {
+        val home = System.getProperty("user.home")
+        fun place(variable: String, folder: String) = providers.environmentVariable(variable).getOrElse("$home/$folder")
+        return listOf(
+            "$home=/build",
+            "${place("CARGO_HOME", ".cargo")}=/cargo",
+            "${place("RUSTUP_HOME", ".rustup")}=/rustup",
+            "${rootProject.projectDir.path}=/youmo",
+        )
+    }

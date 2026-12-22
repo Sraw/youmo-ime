@@ -20,9 +20,11 @@ unsafe_code = "forbid"
 too_many_arguments = "allow"
 
 # every profile but web stays panic = "unwind": the scene's readers and builders catch a panic as a problem (parsed::safely)
+# line tables for the symbols a release keeps (tools/keep-release.sh); every package's libraries are stripped of them
 [profile.release]
 lto = true
 codegen-units = 1
+debug = "line-tables-only"
 
 # the binding's .so for debug builds: built in a minute, not a full LTO's several. Not stripped: the APK's packaging
 # strips it, the copy in build/rust keeps the symbols simpleperf reads, and UniFFI reads its metadata from the host's
@@ -30,6 +32,7 @@ codegen-units = 1
 inherits = "release"
 lto = "thin"
 codegen-units = 16
+debug = false
 
 # the benchmark build's, timed as a release would ship it
 [profile.android-bench]

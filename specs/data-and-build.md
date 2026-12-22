@@ -365,6 +365,14 @@ trap in [pitfalls.md](pitfalls.md#kotlin-ic-and-interface-delegation) before bui
 
 ## Versions and releases
 
+- What reads a crash report is made with the package and never again, as another build's addresses are others:
+  `tools/keep-release.sh` puts both, with the commit and SHA-256s, in `releases/<platform>-<version>-<build>/` (git-ignored;
+  `YOUMO_RELEASES` elsewhere) at the end of `assembleRelease`, `releaseBundles`, `bundlePlay` and both `release.sh`, and
+  fails naming what is missing. The Rust release profile carries line tables for it (`debug = "line-tables-only"`); every
+  package's libraries are stripped of them.
+- No package names a directory of the machine it was built on: rustc and clang are told other names (`no_paths` of
+  `tools/rust.sh`, `builtPathNames` in build-logic) and each release's check looks for the home directory in every file.
+
 - The version name comes only from `v*` tags, lightweight or annotated (`git describe --tags`; a
   release is tagged with `git tag -a`): `0.1.0` at `v0.1.0`, `0.1.0-5-gabc1234` five commits later,
   `Versions.baseVersionName` marked `-untagged` (`0.1.0-untagged`) with no tag, as a source archive

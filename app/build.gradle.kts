@@ -415,6 +415,10 @@ abstract class CargoNdkTask : DefaultTask() {
     @get:Internal
     abstract val workspace: DirectoryProperty
 
+    /** [builtPathNames]: this machine's alone, so no input: what is built is the same without them. */
+    @get:Internal
+    abstract val pathNames: ListProperty<String>
+
     @get:OutputDirectory
     abstract val outputDir: DirectoryProperty
 
@@ -432,6 +436,7 @@ abstract class CargoNdkTask : DefaultTask() {
                     if (seams.get()) listOf("--features", "debug-seams") else emptyList(),
             )
             environment("ANDROID_NDK_HOME", ndk.get())
+            environment("RUSTFLAGS", (listOfNotNull(System.getenv("RUSTFLAGS")) + pathNames.get().map { "--remap-path-prefix=$it" }).joinToString(" "))
             // a toolchain's cargo given by path finds its rustc beside it; cargo-ndk is found in cargo's own bin
             File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
         }
@@ -456,6 +461,11 @@ abstract class CheckEngineLibsTask : DefaultTask() {
     @get:Internal
     abstract val loader: Property<com.android.build.api.variant.BuiltArtifactsLoader>
 
+    /** A released build's: this machine's home, which nothing in the package may name ([builtPathNames]); unset, not looked for. */
+    @get:Optional
+    @get:Input
+    abstract val home: Property<String>
+
     @get:OutputFile
     abstract val report: RegularFileProperty
 
@@ -464,9 +474,19 @@ abstract class CheckEngineLibsTask : DefaultTask() {
         val aab = bundle.orNull?.asFile
         val archives = aab?.let(::listOf) ?: loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
         if (archives.isEmpty()) throw GradleException("no APK in ${apkDir.get().asFile}")
-        val problems = archives.flatMap { file -> problemsIn(file, if (aab == null) "lib" else "base/lib").map { "${file.name}: $it" } }
+        val problems = archives.flatMap { file -> problemsIn(file, if (aab == null) "lib" else "base/lib").map { "${file.name}: $it" } } +
+            home.orNull?.let { home -> archives.flatMap { file -> naming(file, home).map { "${file.name}: $it" } } }.orEmpty()
         if (problems.isNotEmpty()) throw GradleException("the app's libraries:\n" + problems.joinToString("\n"))
         report.get().asFile.writeText(archives.joinToString("\n", postfix = "\n") { it.name })
+    }
+
+    private fun naming(archive: File, home: String): List<String> = ZipFile(archive).use { zip ->
+        // a byte a character, so a path is found in any file
+        zip.entries().asSequence().filterNot { it.isDirectory }.mapNotNull { entry ->
+            val text = zip.getInputStream(entry).use { it.readBytes() }.toString(Charsets.ISO_8859_1)
+            val at = text.indexOf("$home/").takeIf { it >= 0 } ?: return@mapNotNull null
+            "${entry.name} names ${text.substring(at, minOf(text.length, at + 120)).takeWhile { it in ' '..'~' }}"
+        }.toList()
     }
 
     private fun problemsIn(archive: File, root: String): List<String> = ZipFile(archive).use { zip ->
@@ -509,6 +529,60 @@ abstract class CheckEngineLibsTask : DefaultTask() {
     }
 }
 
+// A released build with what reads its crash reports, R8's mapping and the libraries before they are stripped, kept by
+// tools/keep-release.sh, which fails where one is missing
+abstract class KeepReleaseTask : DefaultTask() {
+    @get:Inject
+    abstract val exec: ExecOperations
+
+    @get:Optional
+    @get:InputFiles
+    abstract val apkDir: DirectoryProperty
+
+    /** An AAB, in place of [apkDir]'s APKs. */
+    @get:Optional
+    @get:InputFile
+    abstract val bundle: RegularFileProperty
+
+    @get:Internal
+    abstract val loader: Property<com.android.build.api.variant.BuiltArtifactsLoader>
+
+    @get:InputFiles
+    abstract val mapping: RegularFileProperty
+
+    @get:InputFiles
+    abstract val libraries: DirectoryProperty
+
+    @get:Input
+    abstract val platform: Property<String>
+
+    @get:Input
+    abstract val versionName: Property<String>
+
+    @get:Input
+    abstract val versionCode: Property<Int>
+
+    @get:Input
+    abstract val tools: Property<String>
+
+    @get:Internal
+    abstract val script: RegularFileProperty
+
+    @TaskAction
+    fun keep() {
+        val packages = bundle.orNull?.asFile?.let(::listOf) ?: loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
+        // several ABIs' APKs together, in their directory
+        val kept = packages.singleOrNull() ?: apkDir.get().asFile
+        exec.exec {
+            commandLine(
+                script.get().asFile.path, platform.get(), versionName.get(), versionCode.get(), kept.path,
+                mapping.get().asFile.path, libraries.get().asFile.path,
+            )
+            environment("KEEP_TOOLS", tools.get())
+        }
+    }
+}
+
 // The Rust engine is every build's (`-Pcargo=<path>` where cargo is not on the PATH): its .so for each build type's ABIs,
 // release's from cargo's release profile without the test seams
 run {
@@ -530,13 +604,16 @@ run {
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("app")) { include("pack-keys/*.pub", "packs.properties") })
             sources.from(fileTree(rootProject.layout.projectDirectory.dir("lib/keyboard-scene/src/commonMain")) { include("layouts/*.xml", "themes/*.xml") })
             workspace.set(engineRs)
+            pathNames.set(builtPathNames)
             outputDir.set(layout.buildDirectory.dir("rust/$buildType/jniLibs"))
         }
     }
     androidComponents.onVariants { variant ->
         cargoNdk[variant.buildType]?.let { variant.sources.jniLibs?.addGeneratedSourceDirectory(it, CargoNdkTask::outputDir) }
         val name = variant.name.replaceFirstChar { it.uppercase() }
+        val released = variant.buildType == "release" || variant.buildType == "play"
         val check = tasks.register<CheckEngineLibsTask>("check${name}EngineLibs") {
+            if (released) home.set(System.getProperty("user.home"))
             description = "The $name APK's libraries: the engine's for each ABI, all 16 KB aligned."
             apkDir.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
             loader.set(variant.artifacts.getBuiltArtifactsLoader())
@@ -545,14 +622,39 @@ run {
             mustRunAfter(tasks.matching { it.name == "generateBuildMetadata$name" })
         }
         tasks.matching { it.name == "assemble$name" }.configureEach { dependsOn(check) }
+        fun keep(task: String, what: String, configure: KeepReleaseTask.() -> Unit) = tasks.register<KeepReleaseTask>(task) {
+            description = "The $name $what with its symbols, kept in releases/ (tools/keep-release.sh)."
+            mapping.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.OBFUSCATION_MAPPING_FILE))
+            libraries.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.MERGED_NATIVE_LIBS))
+            versionName.set(variant.outputs.first().versionName)
+            versionCode.set(variant.outputs.first().versionCode)
+            tools.set("NDK ${android.ndkVersion}, build tools ${android.buildToolsVersion}, Gradle ${gradle.gradleVersion}")
+            script.set(rootProject.layout.projectDirectory.file("tools/keep-release.sh"))
+            configure()
+        }
+        if (variant.buildType == "release") {
+            val keep = keep("keep$name", "APK") {
+                platform.set("android")
+                apkDir.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
+                loader.set(variant.artifacts.getBuiltArtifactsLoader())
+                dependsOn(check)
+            }
+            tasks.matching { it.name == "assemble$name" || it.name == "releaseBundles" }.configureEach { dependsOn(keep) }
+        }
         // the build Google Play gets is an AAB, which no assemble task makes
         if (variant.buildType == "play") {
             val bundleCheck = tasks.register<CheckEngineLibsTask>("check${name}BundleLibs") {
                 description = "The $name AAB's libraries: the engine's for each ABI, all 16 KB aligned."
                 bundle.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.BUNDLE))
+                home.set(System.getProperty("user.home"))
                 report.set(layout.buildDirectory.file("intermediates/engine-libs/${name}Bundle.txt"))
             }
-            tasks.matching { it.name == "bundle$name" }.configureEach { dependsOn(bundleCheck) }
+            val keep = keep("keep${name}Bundle", "AAB") {
+                platform.set("play")
+                bundle.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.BUNDLE))
+                dependsOn(bundleCheck)
+            }
+            tasks.matching { it.name == "bundle$name" }.configureEach { dependsOn(keep) }
         }
     }
     dependencies {
