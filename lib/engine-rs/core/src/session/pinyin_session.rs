@@ -2068,6 +2068,10 @@ impl Session for PinyinSession<'_> {
         self.pieces.len() + self.held.as_ref().map_or(0, |h| h.pieces.len())
     }
 
+    fn keys_held(&self) -> usize {
+        self.input.len() + self.held.as_ref().map_or(0, |h| h.input.len())
+    }
+
     fn piece_held(&self) -> Option<usize> {
         self.held.as_ref().map(|_| self.pieces.len())
     }

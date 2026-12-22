@@ -52,9 +52,9 @@
 
 ### TBL-08 [P1] 五笔 z 键拼音反查
 - **前提**：B0-五笔。
-- **操作**：点 z，再点 n i。
-- **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。
-- **JVM**：`TablesUatTest.wubiZLooksUpByPinyin`（:lib:ime-eval:uatTest，真数据）（zni 第一页有「你」，旁边是 wqiy）；设备上不跑。
+- **操作**：点 z，再点 n i。清空，点 z w o d e，选「我」（编码行「我de」），把光标移到「我」后面点 ⌫，再把光标移回最后，点一下 ⌫。
+- **预期**：候选是读 ni 的字（「你」「泥」…），旁边显示各自的五笔编码（「你」是 wqiy）。第一下 ⌫ 只撤销「我」这次选择，编码行又是 wo de；移回最后的那一下只删掉 e，剩 wo d。
+- **JVM**：Rust `a_backspace_that_takes_a_lookups_pick_back_leaves_every_key_for_the_ones_after`（撤销选择的 ⌫ 不多删字母，回车上屏的字母也一个不少）、`TablesUatTest.wubiZLooksUpByPinyin`（:lib:ime-eval:uatTest，真数据）（zni 第一页有「你」，旁边是 wqiy）；设备上不跑。
 
 ### TBL-09 [P1] 五笔 z 是万能键
 - **前提**：B0-五笔。

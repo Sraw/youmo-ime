@@ -1153,6 +1153,45 @@ fn a_word_added_by_hand_and_deleted_at_a_long_press_is_kept_as_deleted() {
     disk.earlier(|l| assert!(l.state().buried.contains(&u16s("拟好"))));
 }
 
+// @Uat("TBL-08")
+// 我de, its pick taken back by a Backspace at the start of de: no key of it is deleted
+#[test]
+fn a_backspace_that_takes_a_lookups_pick_back_leaves_every_key_for_the_ones_after() {
+    let mut w = World::of(Pinyin::new().word("我", -2.0, "wo").word("的", -2.0, "de").word("我的", -9.0, "wo de"));
+    w.put_table("wbx.data", wubi(WUBI86));
+    w.put_table("cj.data", table("abcdefghijklmnopqrstuvwxyz", 5, &[], &[("onf", "你")]));
+    let picked = |e: &mut Engines<'_>, im: &str| {
+        // 仓颉's lookup is on till its key is pressed again
+        e.keys(im, if im == WUBI { "zwode" } else { "wode" });
+        let at = e.at(im, "我");
+        assert_eq!(text(&e.press(im, event::PICK, at).preedit), "我de");
+    };
+    // the keys left, one Backspace after another
+    let left = |e: &mut Engines<'_>, im: &str| text(&e.press(im, event::BACKSPACE, 0).preedit);
+    w.run(|e| {
+        e.press(CANGJIE, event::CHAR, LOOKUP);
+        for im in [WUBI, CANGJIE] {
+            picked(e, im);
+            e.press(im, event::CURSOR, 1);
+            assert_eq!(left(e, im), "wo de", "{im}");
+            e.press(im, event::CURSOR, 99);
+            assert_eq!([(); 3].map(|_| left(e, im)), ["wo d", "wo", "w"], "{im}");
+            e.press(im, event::RESET, 0);
+            // the last letter after a pick deleted takes the pick back with it: two keys are left
+            picked(e, im);
+            assert_eq!([(); 3].map(|_| left(e, im)), ["我d", "wo", "w"], "{im}");
+            e.press(im, event::RESET, 0);
+        }
+        picked(e, WUBI);
+        e.press(WUBI, event::CURSOR, 1);
+        e.press(WUBI, event::BACKSPACE, 0);
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "zwode");
+        // a second 分词 is none
+        e.keys(WUBI, "zwo''");
+        assert_eq!(text(&e.press(WUBI, event::ENTER, 0).commit), "zwo'");
+    });
+}
+
 /// As 0.7.3's 清空学到的 rewrites the record: rows it does not know, the tombstones and the firsts-moved mark, gone.
 fn cleared_by_073(disk: &Disk) {
     let mut out = FORMAT.header();

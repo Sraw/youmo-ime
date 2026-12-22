@@ -134,7 +134,10 @@ impl<'d> PinyinLookUp<'d> {
         if !s.handled {
             return Looked::Shown(self.shown_or_idle());
         }
-        if let Action::Key { char, .. } = action {
+        // not one it took and put nothing in for, as a 分词 beside another
+        if let Action::Key { char, .. } = action
+            && self.pinyin.keys_held() > self.keys.len()
+        {
             self.keys.push(*char);
         }
         self.looked_of(s, code_of)
@@ -158,8 +161,9 @@ impl<'d> PinyinLookUp<'d> {
         } else if cursor == Some(0) {
             Looked::Shown(self.shown_or_idle())
         } else {
-            self.keys.pop();
             let s = self.pinyin.apply(&Action::Backspace);
+            // none deleted where it only took a pick back
+            self.keys.truncate(self.pinyin.keys_held());
             self.looked_of(s, code_of)
         }
     }

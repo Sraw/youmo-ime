@@ -203,6 +203,11 @@ impl Session for Pinyin {
         Offers::NONE
     }
 
+    // a piece is 你's two
+    fn keys_held(&self) -> usize {
+        self.typed.len() + 2 * self.pieces.len()
+    }
+
     fn hand_back(&mut self) -> HandedBack {
         let keys = self.typed.clone();
         HandedBack { picked: self.clear(), record: None, keys }
