@@ -27,7 +27,7 @@ PACKS=$REPO/app/build/packs
 . "$IOS/tools/version.sh"
 what=${1:-archive}
 IPA=$OUT/Youmo.ipa
-# the commit and the SHA-256 of the .ipa that passed sign's checks
+# the commit, the SHA-256 and the tag of the .ipa that passed sign's checks
 SIGNED=$OUT/Youmo.ipa.signed
 
 # [file]: what names it
@@ -48,6 +48,7 @@ config() {
   [ -f "$(conf API_KEY_PATH)" ] || { echo "API_KEY_PATH names no file" >&2; exit 1; }
   private "$(conf API_KEY_PATH)" "the key API_KEY_PATH names"
   [ -z "${TEST_PACK:-}" ] || { echo "a test pack is never shipped" >&2; exit 1; }
+  COMMIT=$(git -C "$REPO" rev-parse HEAD)
   [ -z "$(git -C "$REPO" status --porcelain)" ] || { echo "uncommitted changes: a release is of a commit" >&2; exit 1; }
 }
 
@@ -87,7 +88,7 @@ archive() {
 }
 
 check() {
-  python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "${1:-$ARCHIVE/Products/Applications/Youmo.app}" \
+  RELEASE_TEAM=${TEAM:-} python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "${1:-$ARCHIVE/Products/Applications/Youmo.app}" \
     "$YOUMO_VERSION" "$YOUMO_BUILD"
 }
 # <bundle in the app> <its entitlements in ios/>: an ad hoc signature with them, from which the export takes what to sign for
@@ -101,17 +102,30 @@ entitle() {
 # an SSH session's login keychain is locked, and Xcode would make another certificate where it sees none: the account's
 # distribution certificate in a keychain of this run, first in the search list till the end
 keychain() {
-  local dir=$(cd "$(dirname "$CONFIG")" && pwd) name
+  local dir name listed password
+  dir=$(cd "$(dirname "$CONFIG")" && pwd)
   for name in distribution.cer distribution.key; do
     [ -f "$dir/$name" ] || { echo "no $name beside the config" >&2; exit 1; }
   done
   private "$dir/distribution.key" "distribution.key"
+  # the user's search list, put back at the end: unread, it would be put back empty, without the login keychain
+  listed=$(security list-keychains -d user) && [ -n "$listed" ] ||
+    { echo "the keychain search list cannot be read: nothing signed" >&2; exit 1; }
+  KEYCHAINS=()
+  while IFS= read -r name; do
+    name=${name#*\"} name=${name%\"*}
+    case $name in
+      # one that a run killed outright left
+      */youmo-ios.keychain-db) security delete-keychain "$name" 2>/dev/null || true; rm -f "$name"
+        rmdir "$(dirname "$name")" 2>/dev/null || true ;;
+      *) KEYCHAINS+=("$name") ;;
+    esac
+  done <<< "$listed"
+  password=$(openssl rand -hex 16)
+  [ -n "$password" ] || { echo "no password for the keychain" >&2; exit 1; }
   KEYCHAIN_DIR=$(mktemp -d)
   KEYCHAIN=$KEYCHAIN_DIR/youmo-ios.keychain-db
-  local password=$(openssl rand -hex 16)
-  KEYCHAINS=()
-  while IFS= read -r name; do KEYCHAINS+=("$name"); done < <(security list-keychains -d user | sed 's/^ *"//; s/"$//')
-  trap 'security list-keychains -d user -s ${KEYCHAINS[@]+"${KEYCHAINS[@]}"}; security delete-keychain "$KEYCHAIN" 2>/dev/null; rm -rf "$KEYCHAIN_DIR"' EXIT
+  trap keychain_gone EXIT
   security create-keychain -p "$password" "$KEYCHAIN"
   security set-keychain-settings -lut 7200 "$KEYCHAIN"
   security unlock-keychain -p "$password" "$KEYCHAIN"
@@ -122,6 +136,14 @@ keychain() {
   security find-identity -v -p codesigning "$KEYCHAIN" | grep -q Distribution ||
     { echo "distribution.cer and its key are no valid signing identity" >&2; exit 1; }
 }
+# at the end, whatever failed: the key first, then the search list
+keychain_gone() {
+  set +e
+  security delete-keychain "$KEYCHAIN" 2>/dev/null
+  rm -rf "$KEYCHAIN_DIR"
+  security list-keychains -d user -s ${KEYCHAINS[@]+"${KEYCHAINS[@]}"} ||
+    echo "the keychain search list was not put back; it was: ${KEYCHAINS[*]-}" >&2
+}
 # [@]: the account, or nothing: the profiles kept on this Mac then
 export_ipa() {
   plutil -create xml1 "$OUT/export.plist"
@@ -129,17 +151,25 @@ export_ipa() {
   plutil -insert teamID -string "$(conf TEAM_ID)" "$OUT/export.plist"
   plutil -insert signingStyle -string automatic "$OUT/export.plist"
   plutil -insert manageAppVersionAndBuildNumber -bool NO "$OUT/export.plist"
+  local xcodebuild
+  xcodebuild=$(command -v xcodebuild)
   # the system's rsync runs the PATH's first one as its other end, and Homebrew's does not know its options (Copy failed)
-  PATH=/usr/bin:$PATH xcodebuild -exportArchive -archivePath "$ARCHIVE" -exportPath "$OUT" \
+  PATH=/usr/bin:$PATH "$xcodebuild" -exportArchive -archivePath "$ARCHIVE" -exportPath "$OUT" \
     -exportOptionsPlist "$OUT/export.plist" "$@"
   rm "$OUT/export.plist"
 }
-# the .ipa sign made at this commit
+# the .ipa sign made at this commit, for the tag this build number asks for
 made_here() {
   [ -f "$IPA" ] && [ -f "$SIGNED" ] || { echo "no .ipa that passed release.sh sign" >&2; exit 1; }
-  [ "$(signed)" = "$(cat "$SIGNED")" ] || { echo "not the .ipa signed at this commit: release.sh sign again" >&2; exit 1; }
+  [ "$(signed)" = "$(cat "$SIGNED")" ] ||
+    { echo "not the .ipa signed at this commit as $YOUMO_SOURCE_WANTED: release.sh sign again" >&2; exit 1; }
 }
-signed() { echo "$(git -C "$REPO" rev-parse HEAD) $(shasum -a 256 < "$IPA" | cut -d' ' -f1)"; }
+signed() { echo "$COMMIT $(shasum -a 256 < "$IPA" | cut -d' ' -f1) $YOUMO_SOURCE_WANTED"; }
+# the source is still what sign began with, after a build that takes minutes
+unmoved() {
+  [ "$(git -C "$REPO" rev-parse HEAD)" = "$COMMIT" ] && [ -z "$(git -C "$REPO" status --porcelain)" ] ||
+    { echo "the source changed during the build: of which commit the .ipa is cannot be told; release.sh sign again" >&2; exit 1; }
+}
 
 case $what in
   archive)
@@ -157,9 +187,12 @@ case $what in
     entitle PlugIns/YoumoKeyboard.appex Keyboard/YoumoKeyboard.entitlements
     entitle . App/Youmo.entitlements
     check
+    unmoved
     keychain
     export_ipa
+    TEAM=$(conf TEAM_ID)
     check "$IPA"
+    unmoved
     signed > "$SIGNED" ;;
   profiles)
     config "${2:-}"
@@ -179,7 +212,7 @@ case $what in
     made_here
     # an annotated tag's own line is not the commit's: the peeled one is
     git -C "$REPO" ls-remote origin "refs/tags/$YOUMO_SOURCE_WANTED" "refs/tags/$YOUMO_SOURCE_WANTED^{}" |
-      grep -q "^$(git -C "$REPO" rev-parse HEAD)" ||
+      grep -q "^$COMMIT" ||
       { echo "$YOUMO_SOURCE_WANTED is not on origin at this commit: push it first, the app's source link leads there" >&2; exit 1; }
     xcrun altool --upload-package "$IPA" --platform ios --api-key "$(conf API_KEY_ID)" \
       --api-issuer "$(conf API_ISSUER_ID)" --p8-file-path "$(conf API_KEY_PATH)" ;;

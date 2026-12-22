@@ -1,10 +1,13 @@
 #!/usr/bin/env python3
 """What must hold of the app the App Store gets: release-check.py [--test-pack] <Youmo.app or .ipa> <version> <build>.
-Every miss is listed, then exit 1; the sizes are printed either way. An .ipa is signed: its entitlements too. --test-pack:
-a text pack signed with the test key passes, to try the build. Its tests: test_release.py."""
+Every miss is listed, then exit 1; the sizes are printed either way. An .ipa is signed: its certificate, profiles and
+entitlements too, for the team RELEASE_TEAM names if set. --test-pack: a text pack signed with the test key passes, to try
+the build. Its tests: test_release.py."""
 import base64
+import datetime
 import hashlib
 import json
+import os
 import pathlib
 import plistlib
 import re
@@ -145,6 +148,34 @@ def check_entitlements(name, entitled, group):
     need(not entitled.get("get-task-allow"), f"{name}: signed for debugging (get-task-allow)")
 
 
+def check_signature(name, said, team):
+    """[said]: codesign's account of it; [team] is never named, the log may go elsewhere."""
+    need(re.search(r"^Authority=Apple Distribution: ", said, re.M), f"{name}: not signed with an Apple Distribution certificate")
+    given = re.search(r"^TeamIdentifier=(\w+)$", said, re.M)
+    need(given and (not team or given[1] == team), f"{name}: signed for no team or another than the config's")
+
+
+def check_profile(name, profile, team, now):
+    """Apple refuses each of these, but only once it is sent."""
+    need(profile.get("ExpirationDate", now) > now, f"{name}: its provisioning profile has expired")
+    need("ProvisionedDevices" not in profile and not profile.get("ProvisionsAllDevices"), f"{name}: its provisioning profile is not the App Store's")
+    given = profile.get("TeamIdentifier", [])
+    need(given and (not team or given == [team]), f"{name}: its provisioning profile is of no team or another than the config's")
+
+
+def check_signed(path, team):
+    name = path.name
+    ok = subprocess.run(["codesign", "--verify", "--strict", "--deep", path], capture_output=True)
+    need(ok.returncode == 0, f"{name}: its signature does not verify")
+    check_signature(name, subprocess.run(["codesign", "-dvv", path], capture_output=True, text=True).stderr, team)
+    embedded = path / "embedded.mobileprovision"
+    if not embedded.is_file():
+        return need(False, f"{name}: no provisioning profile")
+    # plistlib's dates are UTC without saying so
+    profile = plistlib.loads(subprocess.run(["security", "cms", "-D", "-i", embedded], check=True, capture_output=True).stdout)
+    check_profile(name, profile, team, datetime.datetime.now(datetime.timezone.utc).replace(tzinfo=None))
+
+
 def check_hooks(executable, data):
     for hook in HOOKS.get(executable, []):
         need(hook not in data, f"{executable}: test code ({hook.decode()})")
@@ -181,6 +212,7 @@ def bundle(path, version, build, signed):
     check_privacy(name, manifest, symbols, data)
     if signed:
         given = subprocess.run(["codesign", "-d", "--entitlements", "-", "--xml", path], check=True, capture_output=True).stdout
+        check_signed(path, os.environ.get("RELEASE_TEAM"))
         check_entitlements(name, plistlib.loads(given) if given else {}, info.get("YoumoAppGroup"))
     print(f"{name}: executable {exe.stat().st_size / 1e6:.1f} MB")
 
