@@ -256,8 +256,76 @@ test('保存: errors keep it from being saved; else min-app written as the check
   const twice = { checkLayout: () => (++calls === 1 ? { errors: [], warnings: [], minApp: '0.6.1' } : { errors: [{ line: 3, key: 'read', args: ['bad'] }], warnings: [] }) };
   const r = LM.saveCheck(twice, xml, FORMAT.version, null);
   assert.equal(calls, 2);
-  assert.deepEqual(r.errors, [{ level: 'error', line: 3, message: '写进 min-app 以后：读不进来：bad' }]);
+  assert.deepEqual(r.errors, [{ level: 'error', line: 3, message: '写进 min-app 以后：App 读不懂这里：bad', key: 'read' }]);
   assert.equal(r.xml, xml);
+});
+
+test('what is wrong is said in Chinese, with where it is and one mistake once', () => {
+  const q = fresh('qwerty');
+  const seen = (xml) => LE.located(xml, LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems);
+  const errors = (xml) => seen(xml).filter((p) => p.level === 'error');
+  const key = (a) => q.replace('<key id="q" ', '<key id="q" ' + a + ' ');
+  const first = (a) => q.replace('<key id="q"', a + '<key id="q"');
+  const last = (a) => q.replace('</keyboard>', a + '</keyboard>');
+  const broken = {
+    'width="abc" ': [key('width="abc"'), /^「宽度」写成了「abc」：要写 0–100 的数，或 fill（占满）$/, 'width'],
+    'an attribute unknown': [key('colour="1"'), /^没有 colour= 这种写法/],
+    'given twice': [key('width="1" width="2"'), /width= 写了两次/],
+    'no quotes': [key('a=b'), /要放在英文双引号/],
+    'a tag unknown': [first('<nope/>'), /不能放 <nope>/],
+    'text in a row': [first('hi'), /多了文字「hi」/],
+    'an id with a space': [first('<key id="a b" label="x" send="x"/>'), /「a b」：要 1–32 个字符/],
+    'no id': [first('<key label="x" send="x"/>'), /^少了 id= /],
+    'an icon unread': [first('<key id="z1" icon="globe"/>'), /「读屏念」/, 'a11y'],
+    'an id twice': [first('<key id="w" label="x" send="x"/>'), /两个键的 id 都是「w」/],
+    'an action unknown': [first('<key id="z1" label="a" send="hello:x"/>'), /没有这个动作/, 'send'],
+    'a condition unknown': [first('<key id="z1" label="x" send="x" when="foo"/>'), /「foo」不认识/],
+    'letters twice': [first('<key id="z1" label="x" letters="aab"/>'), /「aab」里有重复/, 'letters'],
+    'rows past the end': [first('<key id="z1" label="x" send="x" rows="9"/>'), /从这里往下只有 4 行/, 'rows'],
+    'the end lost': [q.replace('</keyboard>', ''), /<keyboard> 没有结束/],
+    'a row not closed': [q.replace('</row>', ''), /<row> 没有结束/],
+    'no rows': [q.replace(/<row[\s\S]*<\/row>/, ''), /加一行/],
+    'an empty row': [last('<row/>'), /这一行是空的/],
+    'a height': [last('<row height="9"><gap/></row>'), /^「行高」写成了「9」：要写大于 0、不超过 4 的数$/, 'height'],
+    'nothing shown': [last('<row><gap when="landscape"/></row>'), /一个键都不显示/],
+    'a family unknown': [LM.setKeyboard(q, 'family', 'foo'), /^「种类」写成了「foo」：只能是 letters、/, 'family'],
+    'no id of its own': [LM.setKeyboard(q, 'id', null), /少了 id=/, 'id'],
+    'nothing at all': ['', /没有内容/],
+    'another root': ['<a/>', /这不是键盘布局/],
+    'an ampersand': [first('<key id="z1" label="x&y" send="x"/>'), /&amp;/],
+  };
+  for (const [what, [xml, says, attr]] of Object.entries(broken)) {
+    const list = errors(xml);
+    const told = list.filter((p) => says.test(p.message));
+    assert.equal(told.length, 1, what + ': ' + JSON.stringify(list));
+    if (attr) assert.equal(told[0].attr, attr, what);
+    // no sentence of the engine's left: no two English words running, but names the form and the format have
+    for (const p of list) assert.doesNotMatch(p.message.replace(/「[^」]*」|<[^>]*>/g, ''), /[a-z]{2,} [a-z]{2,}/i, what + ': ' + p.message);
+    assert.doesNotMatch(JSON.stringify(list), /App 读不懂/, what);
+  }
+  // too wide: said once, at its widest key, by the row's own number; narrowed so that it fits, a filling key left room
+  const wide = key('width="4"');
+  const [w, ...more] = errors(wide);
+  assert.deepEqual(more, []);
+  assert.deepEqual([w.where, w.row, w.at, w.attr], ['第 1 行', 0, { row: 0, index: 0 }, 'width']);
+  assert.match(w.message, /宽 13，这一行只有 10/);
+  assert.deepEqual(errors(LE.fitRow(wide, 0, w.over)), []);
+  const bottom = LE.parse(q).rows.length - 1;
+  const crowded = LE.setAttrs(q, { row: bottom, index: 0 }, { width: '12' });
+  const c = errors(crowded).find((p) => p.kind === 'wide');
+  assert.deepEqual(errors(LE.fitRow(crowded, c.row, c.over)), []);
+  // where it fails only on some screens, those are named in words
+  assert.equal(LM.whereWords('360dp'), '');
+  assert.equal(LM.whereWords('800dp turned split'), '800 宽的屏幕、横着、分体');
+  assert.equal(LM.whereWords('360dp shuangpin(MS) field=url'), '微软双拼、网址框');
+});
+
+test('the id written anew takes the names of its own keys with it', () => {
+  const q = LE.insert(LM.fromBuiltin(E, 'qwerty', 'mine', '我的'), { row: 0, index: 0 }, '<key id="z1" shortcut="mine/z1" label="x" send="x"/>');
+  const other = LM.setId(q, 'yours');
+  assert.equal(LM.info(other).id, 'yours');
+  assert.match(other, /shortcut="yours\/z1"/);
+  assert.match(other, /shortcut="full\/q"/);
 });
 
 test('the problems: the checker\'s with their lines, the preview environment\'s apart; a text the engine cannot read draws nothing', () => {
@@ -286,7 +354,7 @@ test('the problems: the checker\'s with their lines, the preview environment\'s 
   // what the reader says and the checker does not (an attribute that does nothing): a warning with its line
   const retired = xml.replace('<key id="q" ', '<key id="q" role="reading" ');
   const rr = LM.check(E, retired, LM.ENV, material, fixed, FORMAT.version);
-  const w = rr.problems.find((p) => /^读取：/.test(p.message));
+  const w = rr.problems.find((p) => /旧版手写键盘的写法/.test(p.message));
   assert.ok(w && w.level === 'warning' && w.line === lineOfKey(retired, 'q'), JSON.stringify(rr.problems));
   // past the app's size: that one error, nothing read or drawn
   const big = xml.replace('</keyboard>', '<!--' + 'x'.repeat(FORMAT.limits.bytes) + '--></keyboard>');
@@ -423,7 +491,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // some 10 KB above its size (the engine's test says why), so it grows only on purpose
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 2_843_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 2_935_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 
@@ -739,8 +807,11 @@ test('a key the scene shows found where it is written: once, twice (each its whe
   assert.match(tag(phone), /when="pad=phone"/);
   assert.deepEqual(LE.locate(fresh('qwerty'), 'q', () => assert.fail('not asked for a key written once')), { row: 0, index: 0 });
   const q = fresh('qwerty');
-  assert.deepEqual(LE.atLine(q, lineOfKey(q, 'e')), { row: 0, index: 2 });
-  assert.equal(LE.atLine(q, 1), null);
+  const at = (xml, problem) => LE.located(xml, [{ level: 'error', message: '', ...problem }])[0];
+  assert.deepEqual(at(q, { line: lineOfKey(q, 'e') }).at, { row: 0, index: 2 });
+  assert.equal(at(q, { line: lineOfKey(q, 'e') }).where, '键「e」');
+  assert.equal(at(q, { line: 0 }).at, undefined);
+  assert.equal(at(q, { line: 2, attr: 'id' }).el, 'keyboard');
 });
 
 // §12.4 从示例开始 (W3): examples/layouts/, each a layout the app takes as it is, put in the page by assemble.mjs

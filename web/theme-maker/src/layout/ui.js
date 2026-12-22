@@ -62,6 +62,7 @@
     sel = [];
     fragmentKey = null;
     rowTarget = -1;
+    shown = null;
     changed(true);
     return was ? '。原来的「' + was + '」没有丢：点 ↶ 撤销就回来' : '';
   }
@@ -119,10 +120,14 @@
     const r = LM.check(E, xml, env, themeOf(env.theme), measurer.m, FORMAT.version);
     showProblems(r.problems);
     fillShape(r.info && r.info.family);
+    stale = !r.scene;
+    $('preview-stage').classList.toggle('stale', stale && !!shown);
+    $('preview-stale').hidden = !stale;
     if (!r.scene) {
-      shown = null;
-      canvas.width = canvas.width; // cleared: a layout the engine cannot read draws nothing
-      columns();
+      // the last drawing kept, to go on from: a mistake is no blank page
+      if (shown) shown.at = new Map();
+      else canvas.width = canvas.width;
+      paintShown();
       return;
     }
     canvas.width = r.scene.width;
@@ -164,25 +169,72 @@
     });
   }
 
+  // the field a problem's attribute is on, by the name the form gives it
+  const KEY_FIELD = {
+    width: '宽度', rows: '跨几行', label: '显示的字', icon: '图标', a11y: '读屏念什么', kind: '种类', letters: '分组字母', lean: 'lean', send: '点按的参数', 'long-press': '长按的参数',
+    'swipe-up': '上滑的参数', 'swipe-down': '下滑的参数', 'double-tap': '双击的参数', popup: '长按列表', list: '滑动列类别', direction: '滑动方向', show: '显示几项',
+  };
+  const ROW_FIELD = { height: '行高', indent: '缩进' };
+  const BOARD_FIELD = { id: 'id', name: '名字', family: 'family', 'based-on': '底稿', columns: '列数', 'on-split': '分体方式' };
+  const META_FIELD = { author: '作者', version: '版本', license: '许可', description: '说明' };
+
+  const sayProblem = (p) => {
+    const where = p.where && !p.message.includes(p.where) ? p.where + '：' : '';
+    return where + p.message;
+  };
+
   function showProblems(list) {
     const ul = $('problems');
+    const placed = LE.located(history.current.xml, list);
     ul.textContent = '';
-    for (const p of list) {
-      const li = document.createElement('li');
-      li.className = p.level;
-      const text = (p.level === 'error' ? '错误' : '警告') + (p.line ? '（第 ' + p.line + ' 行）' : '') + '：' + p.message;
-      // any other problem goes to its line: a button, reached by Tab and read as one
-      if (p.line) {
-        li.append(h('button', { type: 'button', onclick: () => {
-          const at = LE.atLine(history.current.xml, p.line);
-          if (!at) return goToLine(p.line);
-          selectCell(at);
-        } }, text));
-      } else li.textContent = text;
+    for (const p of placed) {
+      const li = h('li', { className: p.level }, h('button', { type: 'button', onclick: () => goTo(p) }, (p.level === 'error' ? '错误 · ' : '提醒 · ') + sayProblem(p)));
+      if (p.line) li.append(h('span', { className: 'muted' }, '（源码第 ' + p.line + ' 行）'));
+      if (p.kind === 'wide' && p.over && p.row != null) {
+        li.append(button('把这一行压窄到放得下', () => {
+          const xml = LE.fitRow(xmlNow(), p.row, p.over);
+          edit(xml);
+        }));
+      }
       ul.append(li);
     }
+    problems = placed;
     const errors = list.filter((p) => p.level === 'error').length;
-    $('count').textContent = list.length ? errors + ' 个错误，' + (list.length - errors) + ' 个警告' : '没有';
+    $('count').textContent = list.length ? errors + ' 个错误，' + (list.length - errors) + ' 个提醒' : '没有';
+  }
+
+  // to the key or the field a problem is of; what no field here writes, to its line of the source
+  function goTo(p) {
+    const field = (tabId, label, within) => {
+      const el = [...$('tab-' + tabId).querySelectorAll('[aria-label="' + label + '"]')][within || 0];
+      if (!el || el.disabled) return false;
+      el.focus();
+      el.scrollIntoView({ block: 'center' });
+      return true;
+    };
+    if (p.add) {
+      sel = [];
+      fragmentKey = null;
+      showTab('key');
+      paintShown();
+      return field('key', p.add === 'letters' ? '字母' : /digits/.test(p.add) ? '字符键打出的文字' : '加功能键');
+    }
+    if (p.at && LE.cellAt(parsed(), p.at) && (KEY_FIELD[p.attr] || (!p.attr && ['unnamed', 'held', 'held-popups', 'command', 'gap-look', 'commit-long'].includes(p.key)))) {
+      selectCell(p.at);
+      if (p.attr) field('key', KEY_FIELD[p.attr]);
+      else $('preview').focus();
+      return true;
+    }
+    if (p.row != null && ROW_FIELD[p.attr]) {
+      rowTarget = p.row;
+      showTab('row');
+      return field('row', ROW_FIELD[p.attr], p.row);
+    }
+    if (p.el === 'keyboard' && BOARD_FIELD[p.attr]) { showTab('board'); return field('board', BOARD_FIELD[p.attr]); }
+    if (p.el === 'meta' && META_FIELD[p.attr]) { showTab('meta'); return field('meta', META_FIELD[p.attr]); }
+    if (p.line) goToLine(p.line);
+    else showTab('board');
+    return true;
   }
 
   function goToLine(line) {
@@ -234,6 +286,8 @@
   let fragmentKey = null; // {id, include}
   let rowTarget = -1; // the row 行 chose: where 加键 puts a key with none selected
   let tab = 'key';
+  let problems = []; // those listed, each where it is
+  let stale = false; // the preview is the last one that could be drawn, not the text's
   let shown = null; // the preview's scene: {scene, keys, at: scene id -> cell (found once per preview)}
   let press = null; // a press on the preview: {mode: pending|move|width, …}
   let draggedPart = -1; // the row list's part dragged by its ☰
@@ -357,6 +411,11 @@
     const accent = getComputedStyle(document.body).getPropertyValue('--accent').trim() || '#3b6fd8';
     ctx.save();
     ctx.lineWidth = 6;
+    ctx.strokeStyle = accent;
+    // what an error is of, in red: a key, or a row too wide whole
+    const bad = new Set(problems.filter((x) => x.level === 'error').flatMap((x) => (x.row != null ? (p.rows[x.row] || { cells: [] }).cells : [LE.cellAt(p, x.at)])).filter(Boolean).map((c) => c.a.id));
+    ctx.strokeStyle = getComputedStyle(document.body).getPropertyValue('--err').trim() || '#b3261e';
+    for (const k of shown.keys) if (bad.has(k.id)) ctx.strokeRect(k.bounds[0] + 3, k.bounds[1] + 3, k.bounds[2] - k.bounds[0] - 6, k.bounds[3] - k.bounds[1] - 6);
     ctx.strokeStyle = accent;
     for (const k of shown.keys) if (ids.has(k.id)) ctx.strokeRect(k.bounds[0] + 3, k.bounds[1] + 3, k.bounds[2] - k.bounds[0] - 6, k.bounds[3] - k.bounds[1] - 6);
     if (press && press.mode === 'move' && press.target) {
@@ -663,6 +722,9 @@
     const where = insertAt(p);
     const fns = line('功能键', ...LE.functionKeys(texts).map((f) => button(f.label, () => add(f.text), { title: f.id })));
     fns.dataset.key = base || '';
+    const first = fns.querySelector('button');
+    if (first) fns.setAttribute('aria-label', '加功能键');
+    if (first) fns.tabIndex = -1;
     return [
       h('h3', {}, '加键'),
       h('p', { className: 'muted' }, sel.length === 1 ? '加在选中的键左边' : where ? '加在第 ' + (where.row + 1) + ' 行末尾' : '还没有行'),
@@ -878,7 +940,8 @@
     const setK = (name, v) => edit(LM.setKeyboard(xmlNow(), name, v === '' ? null : v));
     const out = [
       line('名字', field(a.name, (v) => { const why = LM.nameProblem(v, FORMAT); if (why) return toast(why); setK('name', v.trim()); }, { maxlength: FORMAT.limits.name, 'aria-label': '名字' })),
-      line('id', h('code', {}, a.id || '')),
+      line('id', field(a.id, (v) => { const why = LM.idProblem(v.trim(), FORMAT); if (why) return toast(why); edit(LM.setId(xmlNow(), v.trim())); }, { maxlength: FORMAT.limits.id, 'aria-label': 'id', autocapitalize: 'off' }),
+        h('span', { className: 'muted' }, '布局的身份：同一个 id 再导入是更新，想两份都留着就换一个')),
       line('种类', choice(FORMAT.families.map((f) => [f, LM.FAMILY_LABEL[f] || f]), a.family, (v) => setK('family', v), { 'aria-label': 'family' })),
       line('底稿', choice(FORMAT.bases.map((b) => [b, LM.BASE_LABEL[b] || b]), a['based-on'], (v) => setK('based-on', v), { 'aria-label': '底稿' })),
       line('列数', field(a.columns, (v) => setK('columns', v), { type: 'number', min: 1, max: 100, step: 1, placeholder: '10', 'aria-label': '列数' })),
@@ -1060,8 +1123,8 @@
       return;
     }
     if (r.warnings.length) {
-      $('export-text').textContent = r.warnings.length + ' 个警告。App 能导入，但这些地方可能和你想的不一样：';
-      $('export-list').replaceChildren(...r.warnings.slice(0, 50).map((p) => Object.assign(document.createElement('li'), { textContent: (p.line ? '第 ' + p.line + ' 行：' : '') + p.message })));
+      $('export-text').textContent = r.warnings.length + ' 个提醒。App 能导入，但这些地方可能和你想的不一样：';
+      $('export-list').replaceChildren(...LE.located(history.current.xml, r.warnings).slice(0, 50).map((p) => Object.assign(document.createElement('li'), { textContent: sayProblem(p) })));
       $('export-panel').returnValue = '';
       $('export-panel').showModal();
       const answer = await new Promise((ok) => $('export-panel').addEventListener('close', () => ok($('export-panel').returnValue), { once: true }));

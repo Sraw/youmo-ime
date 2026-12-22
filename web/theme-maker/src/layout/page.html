@@ -38,6 +38,7 @@
       <canvas id="preview" tabindex="0" aria-label="键盘预览：点键或用方向键选键，Delete 删除选中的键，Esc 不选"></canvas>
       <div id="preview-columns"></div>
     </div>
+    <p id="preview-stale" class="bad" role="status" hidden>这里停在上一次能画出来的样子：先改好「问题」里标着错误的，红框就是出错的地方</p>
     <span id="selected" class="sr" aria-live="polite"></span>
     <form id="env-bar" aria-label="预览环境">
       <label>设备 <select id="env-device"></select></label>
@@ -66,7 +67,7 @@
     <div id="tab-scroll" class="tab" hidden></div>
     <div id="tab-meta" class="tab" hidden></div>
     <div id="tab-source" class="tab" hidden>
-      <p class="muted">布局文件全文：改完即时重读，问题在下面列出，点一条跳到那一行。打开的文件换行一律存成 LF（Windows 的 CRLF 也改成 LF）。</p>
+      <p class="muted">布局文件全文：改完即时重读，问题在下面列出，点一条就到那个键、那一项或那一行。打开的文件换行一律存成 LF（Windows 的 CRLF 也改成 LF）。</p>
       <textarea id="source" spellcheck="false" autocapitalize="off" autocomplete="off"></textarea>
     </div>
   </section>
@@ -121,7 +122,7 @@
       <li>「文件 › 新建」：从内置键盘（26 键、14 键、18 键、九键、数字键盘、符号面板）或示例（17 键、AZERTY、大按键数字键盘）开始，或者打开一个 .layout 文件；打开 .theme 主题时，预览换成这个主题，还可以从它带的键盘开始。</li>
       <li>上面是预览，点一个键就选中它，拖它换位置、拖右边缘改宽；Shift 或 Ctrl 点多选。预览下面换输入法、输入框、设备和横竖屏，顶栏换预览用的主题。</li>
       <li>下面的标签页逐项改：「键」加键、改字和图标、按下和长按做什么，选两个以上字母键能合并成分组键；「行」换行序、加行；「整块」改名字、底稿、列数、分体，数字键盘还有它管哪几种输入框；「信息」写作者、版本、许可、说明；「源码」是布局全文。</li>
-      <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条跳到那一行。</li>
+      <li>「问题」里有错误时不能保存（App 会拒收），提醒可以不管。点一条就到那个键或那一项。</li>
       <li>「文件 › 保存 .layout」，再在手机上：幽默输入法 → 外观 → 布局 → ＋ → 导入布局文件，导入后选它用在哪个输入法上（数字键盘、符号面板选「数字键盘用这个」）。</li>
     </ol>
     <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
