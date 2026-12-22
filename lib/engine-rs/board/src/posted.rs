@@ -105,7 +105,7 @@ pub trait PostedField {
 }
 
 /// [PostedCommit::take_back]'s `last`: [LastPosted::put_in] takes back, commits, records, in that order; forgotten
-/// with its field.
+/// with its field and by each key sent since.
 #[derive(Default)]
 pub struct LastPosted {
     last: Option<PostedCommit>,

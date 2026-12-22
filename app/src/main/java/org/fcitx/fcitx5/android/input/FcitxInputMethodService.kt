@@ -1208,7 +1208,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         return false
     }
 
-    // not asked again at each tap: till then letters are added in a terminal, none taken back
+    // not asked again at each tap: till then letters are added in this field's terminal, none taken back
     private var terminalSlowTill = 0L
 
     private val typedField = object : RustEditing.PostedField by postedField {
@@ -2016,6 +2016,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     }
 
     override fun onFinishInput() {
+        terminalSlowTill = 0L
         Timber.d("onFinishInput")
         // a talk with the keyboard already hidden: what was heard typed now, while the connection is that field's
         inputView?.hold?.inputEnded(BaseInputView.Hold.InputEnd.LEFT)
