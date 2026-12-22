@@ -504,6 +504,13 @@ async function main() {
     await b.send('Page.navigate', { url });
     check(await offered(`document.getElementById('restore-panel').open`), 'the draft offered before a skin is dropped');
     const kept = await js(draftOf);
+    // Esc on a page not touched yet closes the dialog, whatever the page does with `cancel`: it is asked again
+    for (let i = 0; i < 3; i++) {
+      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await wait(300);
+    }
+    const escaped = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open]`);
+    check(escaped[0] && !escaped[1] && await js(draftOf) === kept, 'Esc on the draft\'s question: asked still, 新建 not shown, the draft as it was: ' + escaped);
     const asked = await drop('sea.bds', skins['sea.bds']);
     await wait(1500);
     const after = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open]`);

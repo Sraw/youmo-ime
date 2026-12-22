@@ -163,6 +163,12 @@ async function main() {
     const before = await source();
     await b.send('Page.navigate', { url });
     await until(`!!document.getElementById('restore-panel')?.open`, 'no draft offered on the next visit', 15000);
+    for (let i = 0; i < 3; i++) {
+      for (const type of ['rawKeyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: 'Escape', code: 'Escape', windowsVirtualKeyCode: 27 });
+      await wait(300);
+    }
+    const escaped = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open]`);
+    check(escaped[0] && !escaped[1], 'Esc on the draft\'s question: asked still, 新建 not shown: ' + escaped);
     await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
     await wait(500);
     check((await source()) === before, 'the draft restored as it was');
