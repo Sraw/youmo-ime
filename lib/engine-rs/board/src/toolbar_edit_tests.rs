@@ -1,0 +1,251 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+// SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+
+//! Where buttons are put and what is stored of it.
+
+use super::*;
+
+const ALL: fn(Button) -> bool = |_| true;
+
+/// 0.7.3's list with 快速输入 pinned, 主题 on the toolbar, 语音 taken off.
+const ARRANGED_073: &str = "undo,-redo,cursor_move,clipboard,theme,-voice,-trad_simp,-full_width,-punctuation,-floating,\
+-one_handed,-habits,-clear_recent,-input_method_settings,-keyboard,-word_hint,-cursor_left,-cursor_right,\
+-key_sound,-vibration,|,quick_input,emoji,handwriting,hide";
+
+fn room(slots: i32) -> Room {
+    Room { row_px: slots * 100, preferred_px: 100, menu: true, reserved: 0 }
+}
+
+fn keys(buttons: &[Button]) -> Vec<&'static str> {
+    buttons.iter().map(|b| b.key()).collect()
+}
+
+fn put(raw: &str, button: Button, to: Place, at: Option<usize>, slots: i32) -> Moved {
+    ToolbarConfig::parse(raw).moved(button, to, at, room(slots), ALL).unwrap()
+}
+
+fn open(config: &ToolbarConfig, slots: i32) -> Vec<&'static str> {
+    keys(&config.page(room(slots), ALL).slots.toolbar)
+}
+
+// @Uat("TB-390")
+#[test]
+fn a_bar_never_arranged_has_the_panel_it_always_had_and_the_rest_hidden() {
+    let page = ToolbarConfig::parse("").page(room(10), ALL);
+    assert_eq!(keys(&page.slots.toolbar), ["undo", "redo", "cursor_move", "clipboard", "more"]);
+    assert_eq!(keys(&page.slots.overflow), ["globe"]);
+    let panel = "theme input_method_settings key_settings keyboard one_handed floating habits clear_recent trad_simp \
+                 punctuation full_width";
+    assert_eq!(keys(&page.layout.panel), panel.split_whitespace().collect::<Vec<_>>());
+    let hidden = ["quick_input", "word_hint", "cursor_left", "cursor_right", "key_sound", "vibration"];
+    assert_eq!(keys(&page.hidden), hidden);
+}
+
+// @Uat("TB-390")
+#[test]
+fn a_list_of_0_7_3_keeps_its_bar_and_what_it_took_off_is_hidden_unless_the_panel_had_it() {
+    let c = ToolbarConfig::parse(ARRANGED_073);
+    let page = c.page(room(12), ALL);
+    assert_eq!(keys(&page.slots.toolbar), ["undo", "cursor_move", "clipboard", "theme", "globe", "more"]);
+    assert_eq!(keys(&page.layout.pinned), ["quick_input", "emoji", "handwriting", "hide"]);
+    for b in [Button::Redo, Button::Voice, Button::WordHint, Button::CursorLeft, Button::KeySound] {
+        assert_eq!(c.place(b), Place::Hidden, "{b:?}");
+    }
+    for b in [Button::Floating, Button::Habits, Button::TradSimp, Button::KeySettings] {
+        assert_eq!(c.place(b), Place::Panel, "{b:?}");
+    }
+    assert!(!page.layout.panel.contains(&Button::Theme), "on the bar, not in the panel as well");
+    assert!(!c.serialize().contains(['+', '!']), "nothing said that the user did not choose");
+}
+
+// what 0.7.3 reads: names after `-` or bare, any other token skipped
+fn read_073(raw: &str) -> Vec<(String, bool)> {
+    let known = |b: &&Button| ![Button::Globe, Button::KeySettings].contains(b);
+    let mut missing: Vec<&str> = Button::settable().collect::<Vec<_>>().iter().filter(known).map(|b| b.key()).collect();
+    let mut out = vec![];
+    for token in raw.split(',') {
+        let name = token.strip_prefix('-').unwrap_or(token);
+        if let Some(i) = missing.iter().position(|b| *b == name) {
+            out.push((missing.remove(i).to_owned(), !token.starts_with('-')));
+        }
+    }
+    assert!(missing.is_empty(), "{missing:?} not in {raw}");
+    out
+}
+
+// @Uat("TB-391")
+#[test]
+fn a_hidden_one_and_one_put_in_the_panel_are_off_the_bar_for_an_older_version_and_stay_for_this() {
+    let mut c = ToolbarConfig::parse(ARRANGED_073);
+    for (button, to) in [
+        (Button::Floating, Place::Hidden),
+        (Button::CursorLeft, Place::Panel),
+        (Button::Clipboard, Place::Panel),
+        (Button::Theme, Place::Hidden),
+    ] {
+        c = c.moved(button, to, None, room(10), ALL).unwrap().config;
+        assert_eq!(c.place(button), to);
+    }
+    let stored = c.serialize();
+    assert!(stored.ends_with(",hide,+cursor_left,+clipboard,!floating,!theme"), "{stored}");
+    assert_eq!(ToolbarConfig::parse(&stored), c);
+    let old = read_073(&stored);
+    let was = read_073(ARRANGED_073);
+    for (name, shown) in &old {
+        let off = ["floating", "cursor_left", "clipboard", "theme"].contains(&name.as_str());
+        assert_eq!(*shown, !off && was.contains(&(name.clone(), true)), "{name}");
+    }
+    let panel = keys(&c.page(room(10), ALL).layout.panel);
+    assert_eq!(panel[panel.len() - 2..], ["cursor_left", "clipboard"], "the newest last");
+    assert!(!panel.contains(&"floating") && !panel.contains(&"theme"));
+
+    // 0.7.3 writes back what it read: the two are off the bar still, each where 0.7.3 itself had it
+    let names: Vec<String> = old.iter().map(|(n, on)| if *on { n.clone() } else { format!("-{n}") }).collect();
+    let back = ToolbarConfig::parse(&names.join(","));
+    assert_eq!((back.place(Button::Theme), back.place(Button::Clipboard)), (Place::Panel, Place::Hidden));
+}
+
+// @Uat("TB-391")
+#[test]
+fn a_newer_versions_names_are_written_back() {
+    let raw = "undo,later,|,hide,-other,|,globe,+third,!other,+undo,!more,!theme,+theme";
+    let c = ToolbarConfig::parse(raw);
+    let stored = c.serialize();
+    let parts: Vec<&str> = stored.split(",|,").collect();
+    assert!(parts[0].starts_with("undo,") && parts[0].ends_with(",later"), "{stored}");
+    assert_eq!(parts[1], "hide,-other");
+    assert_eq!(parts[2], "globe,+third,!other,+theme", "a shown one's mark and ⋯'s dropped, one mark a button");
+    let moved = c.moved(Button::Undo, Place::Left, None, room(10), ALL).unwrap().config.serialize();
+    for name in ["later", "-other", "+third", "!other"] {
+        assert!(moved.split(',').any(|t| t == name), "{name}: {moved}");
+    }
+}
+
+// @Uat("TB-392")
+#[test]
+fn one_dropped_on_the_toolbar_takes_that_slot_and_the_last_goes_to_the_panels_front() {
+    // ten slots: the arrow, four at the right and ⋯ leave four
+    let m = put("", Button::Floating, Place::Toolbar, Some(2), 10);
+    assert_eq!(open(&m.config, 10), ["undo", "redo", "floating", "cursor_move", "more"]);
+    assert_eq!(m.displaced, [Button::Clipboard]);
+    let page = m.config.page(room(10), ALL);
+    assert_eq!(keys(&page.slots.overflow), ["clipboard", "globe"]);
+    assert!(put("", Button::Floating, Place::Toolbar, Some(2), 14).displaced.is_empty(), "a wider bar has them all");
+}
+
+// @Uat("TB-392")
+#[test]
+fn chosen_from_the_menu_a_full_toolbar_shows_it_in_its_last_slot() {
+    let m = put("", Button::Theme, Place::Toolbar, None, 10);
+    assert_eq!(open(&m.config, 10), ["undo", "redo", "cursor_move", "theme", "more"]);
+    assert_eq!(m.displaced, [Button::Clipboard]);
+    // the one with no slot, there already as the list has it
+    let globe = put("", Button::Globe, Place::Toolbar, None, 10);
+    assert_eq!(open(&globe.config, 10), ["undo", "redo", "cursor_move", "globe", "more"]);
+    // room to spare: after the last
+    let wide = put("", Button::Theme, Place::Toolbar, None, 14);
+    assert_eq!(open(&wide.config, 14), ["undo", "redo", "cursor_move", "clipboard", "globe", "theme", "more"]);
+    // a pet's slots are none of the toolbar's
+    let pet = Room { reserved: 1, ..room(10) };
+    let m = ToolbarConfig::parse("").moved(Button::Theme, Place::Toolbar, None, pet, ALL).unwrap();
+    let toolbar: Vec<_> = m.config.toolbar.iter().filter(|i| i.shown).map(|i| i.button.key()).collect();
+    assert_eq!(toolbar[..4], ["undo", "redo", "theme", "cursor_move"]);
+}
+
+// @Uat("TB-392")
+#[test]
+fn a_pin_takes_a_slot_of_the_toolbars_and_says_whose() {
+    let m = put("", Button::Globe, Place::Left, None, 10);
+    assert_eq!(keys(&m.config.page(room(10), ALL).layout.left), ["globe"]);
+    assert_eq!(m.displaced, [Button::Clipboard]);
+    let m = put("undo,redo,|,emoji,hide,|,globe", Button::Undo, Place::Right, Some(1), 10);
+    assert_eq!(keys(&m.config.page(room(10), ALL).layout.pinned), ["emoji", "undo", "hide"]);
+    assert!(m.displaced.is_empty());
+}
+
+// @Uat("TB-392")
+#[test]
+fn the_two_sides_leave_two_slots_and_one_more_is_refused() {
+    // 9 slots: the arrow, 4 at the right, 2 between: two more fit, a third does not
+    let c = put("", Button::Undo, Place::Left, None, 9).config;
+    let c = c.moved(Button::Redo, Place::Right, None, room(9), ALL).unwrap().config;
+    assert!(c.fits(room(9), ALL));
+    assert_eq!(c.moved(Button::Globe, Place::Left, Some(0), room(9), ALL), None);
+    let without = |b: Button| b != Button::Handwriting;
+    assert!(c.moved(Button::Globe, Place::Left, None, room(9), without).is_some(), "one it lacks takes no room");
+    let no_menu = Room { menu: false, ..room(9) };
+    assert!(c.moved(Button::Globe, Place::Left, None, no_menu, ALL).is_some(), "the arrow's slot");
+    assert!(c.moved(Button::Undo, Place::Right, None, room(9), ALL).is_some(), "across: no more pinned");
+    let menu = c.menu(Button::Globe, room(9), ALL).unwrap();
+    assert_eq!(menu.places.map(|(_, fits)| fits), [false, false, true, true, true]);
+    assert!(c.menu(Button::Undo, room(9), ALL).unwrap().places.iter().all(|(_, fits)| *fits));
+}
+
+// @Uat("TB-393")
+#[test]
+fn the_menu_ticks_where_it_is_and_steps_to_the_ends() {
+    let c = ToolbarConfig::parse("");
+    let menu = |b| c.menu(b, room(10), ALL).unwrap();
+    assert_eq!((menu(Button::Clipboard).here, menu(Button::Clipboard).steps), (Some(Place::Toolbar), [true, false]));
+    assert_eq!((menu(Button::Undo).here, menu(Button::Undo).steps), (Some(Place::Toolbar), [false, true]));
+    assert_eq!((menu(Button::Theme).here, menu(Button::Theme).steps), (Some(Place::Panel), [false, false]));
+    assert_eq!(menu(Button::Vibration).here, Some(Place::Hidden));
+    assert_eq!((menu(Button::Globe).here, menu(Button::Globe).steps), (None, [false, false]), "no slot here");
+    assert_eq!(menu(Button::Emoji).here, Some(Place::Right));
+    for none in [Button::More, Button::NumberRow] {
+        assert_eq!(c.menu(none, room(10), ALL), None);
+    }
+    let left = c.stepped(Button::Clipboard, false, room(10), ALL).unwrap();
+    assert_eq!(open(&left.config, 10), ["undo", "redo", "clipboard", "cursor_move", "more"]);
+    assert!(left.displaced.is_empty());
+    let right = c.stepped(Button::Emoji, true, room(10), ALL).unwrap().config;
+    assert_eq!(keys(&right.page(room(10), ALL).layout.pinned), ["handwriting", "emoji", "voice", "hide"]);
+}
+
+// @Uat("TB-393")
+#[test]
+fn hidden_and_back_again() {
+    let away = put("", Button::Theme, Place::Hidden, None, 10).config;
+    let page = away.page(room(10), ALL);
+    assert!(page.hidden.contains(&Button::Theme) && !page.layout.panel.contains(&Button::Theme));
+    let back = away.moved(Button::Theme, Place::Panel, None, room(10), ALL).unwrap().config;
+    assert_eq!(back.page(room(10), ALL).layout.panel[0], Button::Theme, "the panel's own in its old place");
+    let shown = away.moved(Button::Theme, Place::Right, None, room(10), ALL).unwrap().config;
+    assert!(!shown.serialize().contains("!theme"));
+}
+
+// @Uat("TB-393")
+#[test]
+fn one_a_platform_has_in_its_panel_is_there_only_on_it() {
+    const OWN: &[Button] = &[Button::QuickPhrase, Button::Theme];
+    let theirs = ToolbarConfig::parse_for("undo,-quick_input,|,hide", OWN);
+    assert_eq!(keys(&theirs.page(room(10), ALL).layout.panel), ["quick_input", "theme"]);
+    assert_eq!(ToolbarConfig::parse(&theirs.serialize()).place(Button::QuickPhrase), Place::Hidden);
+    let chosen = theirs.moved(Button::QuickPhrase, Place::Panel, None, room(10), ALL).unwrap().config;
+    assert_eq!(ToolbarConfig::parse(&chosen.serialize()).place(Button::QuickPhrase), Place::Panel, "chosen: anywhere");
+    // one this keyboard has not: on no line of its page, its place kept in the list
+    let has = |b: Button| b != Button::Undo;
+    assert!(!open(&ToolbarConfig::parse("undo,redo,|,hide").only(has), 10).contains(&"undo"));
+    let m = ToolbarConfig::parse("undo,redo,|,hide").moved(Button::Theme, Place::Toolbar, Some(0), room(10), has);
+    assert!(m.unwrap().config.serialize().starts_with("undo,theme,redo,"));
+}
+
+// @Uat("TB-390")
+#[test]
+fn a_held_button_goes_to_the_slot_under_the_finger_or_to_the_nearer_side() {
+    let at = |raw: &str, button, open, slot: f32| {
+        ToolbarConfig::parse(raw).held_over(button, open, slot / 10.0, room(10), ALL)
+    };
+    for (slot, to) in [(0.2, 0), (1.5, 0), (3.5, 2), (5.5, 4), (9.9, 4)] {
+        assert_eq!(at("", Button::Theme, true, slot), (Place::Toolbar, to), "{slot}");
+    }
+    assert_eq!(at("", Button::Undo, true, 1.5), (Place::Toolbar, 0), "its own slot");
+    let pins = [(1.2, Place::Left, 0), (3.4, Place::Left, 0), (3.6, Place::Right, 0), (6.4, Place::Right, 0)];
+    for (slot, place, to) in pins.into_iter().chain([(6.6, Place::Right, 1), (9.9, Place::Right, 4)]) {
+        assert_eq!(at("", Button::Theme, false, slot), (place, to), "{slot}");
+    }
+    let left = "undo,|,hide,|,globe,theme";
+    assert_eq!(at(left, Button::Undo, false, 1.4), (Place::Left, 0));
+    assert_eq!(at(left, Button::Undo, false, 1.6), (Place::Left, 1));
+    assert_eq!(at(left, Button::Undo, false, 4.0), (Place::Left, 2));
+}

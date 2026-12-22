@@ -89,37 +89,32 @@ fn the_bar_shows_what_works_in_androids_order() {
     assert_eq!((s.menu, keys(&s.left), keys(&s.toolbar)), (false, works(&["globe"]), works(&["undo", "more"])));
 }
 
+// @Uat("TB-392")
 #[test]
-fn a_long_press_tells_its_place_and_pins_what_fits() {
-    let works = ["undo", "redo", "clipboard", "globe", "emoji", "voice", "hide"].map(String::from).to_vec();
-    let press = bar_press(String::new(), "clipboard".into());
-    assert_eq!((press.place.as_str(), press.menu), ("toolbar", true));
-    assert_eq!(press.choices, ["pin_left", "pin_right", "remove", "settings"]);
-    let pinned =
-        bar_edited(String::new(), works.clone(), "globe".into(), "pin_left".into(), 393, 44, true, None).unwrap();
-    let press = bar_press(pinned.clone(), "globe".into());
-    assert_eq!((press.place.as_str(), press.menu), ("left", false), "its own long press: the list of input methods");
-    assert!(bar_fits(pinned.clone(), works.clone(), 393, 44, true));
+fn a_button_goes_where_the_menu_says_and_is_refused_where_nothing_fits() {
+    let names = ["undo", "redo", "clipboard", "globe", "emoji", "voice", "hide", "word_hint", "quick_input"];
+    let works = names.map(String::from).to_vec();
+    let moved = |stored: &str, key: &str, place: &str| {
+        bar_moved(stored.into(), works.clone(), key.into(), place.into(), None, 393, 44, true, 0).map(|m| m.stored)
+    };
+    let keys = |b: &[BarButton]| b.iter().map(|b| b.key.clone()).collect::<Vec<_>>().join(" ");
+    assert!(bar_press_menu(String::new(), "globe".into()));
+    let pinned = moved("", "globe", "left").unwrap();
+    assert!(!bar_press_menu(pinned.clone(), "globe".into()), "its own long press: the list of input methods");
     // 9 slots of 44 in 393: the menu key, 🌐, 表情 语音 ⌄ (手写 is not here), two between: two more fit, not three
-    let two = bar_edited(pinned, works.clone(), "undo".into(), "pin_left".into(), 393, 44, true, None).unwrap();
-    let three = bar_edited(two.clone(), works.clone(), "redo".into(), "pin_right".into(), 393, 44, true, None).unwrap();
-    assert_eq!(bar_edited(three, works.clone(), "clipboard".into(), "pin_left".into(), 393, 44, true, None), None);
+    let two = moved(&pinned, "undo", "left").unwrap();
+    let three = moved(&two, "redo", "right").unwrap();
+    assert_eq!(moved(&three, "clipboard", "left"), None);
+    let menu = bar_menu(three.clone(), works.clone(), "clipboard".into(), 393, 44, true, 0).unwrap();
+    assert_eq!(menu.here.as_deref(), Some("toolbar"));
+    let fits: Vec<&str> = menu.places.iter().filter(|p| p.fits).map(|p| p.place.as_str()).collect();
+    assert_eq!(fits, ["toolbar", "panel", "hidden"]);
+    let page = bar_page(three, works.clone(), 393, 44, true);
+    assert_eq!((keys(&page.left), keys(&page.pinned)), ("globe undo".into(), "redo emoji voice hide".into()));
+    assert_eq!((keys(&page.panel), keys(&page.hidden)), ("quick_input word_hint".into(), String::new()));
+    let stepped = bar_stepped(String::new(), works.clone(), "undo".into(), true, 393, 44, true).unwrap();
+    assert!(stepped.stored.starts_with("redo,undo,") && stepped.displaced.is_empty());
     assert!(bar_swiped_across(-40.0, 5.0, 30.0) && !bar_swiped_across(10.0, 0.0, 30.0));
-}
-
-// @Uat("TB-381")
-#[test]
-fn the_panels_long_press_offers_the_toolbar_where_it_has_a_slot() {
-    let stored = "undo,|,hide";
-    let choices = |key: &str| bar_panel_choices(stored.into(), key.into());
-    assert_eq!(choices("undo"), ["pin_left", "pin_right", "remove", "settings"]);
-    assert_eq!(choices("habits"), ["pin_left", "pin_right", "show", "settings"]);
-    let works = ["undo", "habits", "hide"].map(String::from).to_vec();
-    let instead = |row| bar_slots(stored.into(), works.clone(), row, 44, false).instead;
-    let show =
-        |row| bar_edited(stored.into(), works.clone(), "habits".into(), "show".into(), row, 44, true, instead(row));
-    assert!(show(393).unwrap().starts_with("undo,"));
-    assert!(show(176).unwrap().starts_with("habits,undo,"), "in the slot of the last, which goes to the panel");
 }
 
 #[test]

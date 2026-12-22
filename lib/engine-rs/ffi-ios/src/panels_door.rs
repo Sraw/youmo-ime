@@ -5,7 +5,7 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
-use youmo_board::toolbar::{self, Button, Choice, Room, Situation, ToolbarConfig};
+use youmo_board::toolbar::{self, Button, Moved, Place, Room, Situation, ToolbarConfig};
 use youmo_board::{a11y_tree, bar_icons, emoji_tones};
 use youmo_engine::phrase::EmojiData;
 use youmo_scene::layout::model::Face;
@@ -156,9 +156,8 @@ impl From<Button> for BarButton {
     }
 }
 
-/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel. [more_only]: the menu key is ⋯ itself.
-/// [menu]: the menu key has the first slot, [left] after it. [instead]: whose slot one more on the toolbar takes, None while
-/// one is free.
+/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel, [panel] after them. [more_only]: the menu key is ⋯ itself.
+/// [menu]: the menu key has the first slot, [left] after it.
 #[derive(uniffi::Record)]
 pub struct BarSlots {
     pub cell: i32,
@@ -166,45 +165,51 @@ pub struct BarSlots {
     pub pinned: Vec<BarButton>,
     pub left: Vec<BarButton>,
     pub overflow: Vec<BarButton>,
+    pub panel: Vec<BarButton>,
     pub more_only: bool,
     pub menu: bool,
-    pub instead: Option<String>,
 }
 
-fn worked(stored: &str, works: &[String]) -> ToolbarConfig {
-    let mut c = ToolbarConfig::parse(stored);
-    let lists = c.toolbar.iter_mut().chain(&mut c.pinned).chain(&mut c.left);
-    lists.for_each(|i| i.shown &= works.iter().any(|w| w == i.button.key()));
-    c
+/// ⋯'s panel here has these unless put elsewhere, in this order: 快速输入 has no key nor swipe to it.
+const PANEL: &[Button] = &[
+    Button::QuickPhrase,
+    Button::Keyboard,
+    Button::OneHanded,
+    Button::Habits,
+    Button::ClearRecent,
+    Button::WordHint,
+    Button::TradSimp,
+    Button::FullWidth,
+    Button::Punctuation,
+];
+
+fn config(stored: &str) -> ToolbarConfig {
+    ToolbarConfig::parse_for(stored, PANEL)
+}
+
+fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
+    |b| works.iter().any(|w| w == b.key())
+}
+
+fn told(b: &[Button]) -> Vec<BarButton> {
+    b.iter().map(|b| BarButton::from(*b)).collect()
 }
 
 /// The setting [stored] held to the buttons this keyboard [works] with; the others keep their places in the setting.
 /// [menu_hidden]: the menu key taken off and no screen reader on (`toolbar::menu_key_shown`).
 #[uniffi::export]
 pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, menu_hidden: bool) -> BarSlots {
-    let layout = worked(&stored, &works).layout(&Situation {
-        voice: true,
-        trad_simp: true,
-        one_handed: true,
-        keyboards: true,
-        handwriting: true,
-        word_hint: true,
-        full_width: true,
-        punctuation: true,
-        number_row: false,
-        menu_hidden,
-    });
+    let layout = config(&stored).only(has(&works)).layout(&Situation::everything(!menu_hidden));
     let s = layout.slots(row, preferred, 0);
-    let told = |b: &[Button]| b.iter().map(|b| BarButton::from(*b)).collect();
     BarSlots {
         cell: s.cell_px,
         toolbar: told(&s.toolbar),
         pinned: told(&layout.pinned),
         left: told(&layout.left),
         overflow: told(&s.overflow),
+        panel: told(&layout.panel),
         more_only: layout.more_only(),
         menu: layout.menu,
-        instead: s.instead.map(|b| b.key().into()),
     }
 }
 
@@ -214,59 +219,149 @@ pub fn bar_menu_shown(setting: bool, screen_reader: bool) -> bool {
     toolbar::menu_key_shown(setting, screen_reader)
 }
 
-/// What a long press on [key] does where [stored] has it: [place] `toolbar`, `left` or `right`; [menu] whether it opens
-/// the menu of [choices] (`pin_left`, `pin_right`, `unpin`, `remove`, `settings`) or does the button's own.
-#[derive(uniffi::Record)]
-pub struct BarPress {
+/// Whether a long press on the bar's button is the menu of where it goes ([bar_menu]), or, pinned, the button's own.
+#[uniffi::export]
+pub fn bar_press_menu(stored: String, key: String) -> bool {
+    let c = config(&stored);
+    Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
+}
+
+/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`, ⋯ its last), what has no slot on it (`overflow`, first
+/// in ⋯'s panel), the panel's others and the hidden, of the buttons this keyboard [works] with.
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct BarPage {
+    pub cell: i32,
+    pub left: Vec<BarButton>,
+    pub toolbar: Vec<BarButton>,
+    pub pinned: Vec<BarButton>,
+    pub overflow: Vec<BarButton>,
+    pub panel: Vec<BarButton>,
+    pub hidden: Vec<BarButton>,
+}
+
+#[uniffi::export]
+pub fn bar_page(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> BarPage {
+    let p = config(&stored).page(Room { row_px: row, preferred_px: preferred, menu, reserved: 0 }, has(&works));
+    BarPage {
+        cell: p.slots.cell_px,
+        left: told(&p.layout.left),
+        toolbar: told(&p.slots.toolbar),
+        pinned: told(&p.layout.pinned),
+        overflow: told(&p.slots.overflow),
+        panel: told(&p.layout.panel),
+        hidden: told(&p.hidden),
+    }
+}
+
+/// One of the menu's places (`left`, `right`, `toolbar`, `panel`, `hidden`), and whether the bar has room for it there.
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct BarPlace {
     pub place: String,
-    pub menu: bool,
-    pub choices: Vec<String>,
+    pub fits: bool,
 }
 
-#[uniffi::export]
-pub fn bar_press(stored: String, key: String) -> BarPress {
-    let Some(button) = Button::of_key(&key) else {
-        return BarPress { place: "toolbar".into(), menu: false, choices: vec![] };
-    };
-    let place = ToolbarConfig::parse(&stored).place(button);
-    let choices = toolbar::choices(place).iter().map(|c| c.key().into()).collect();
-    BarPress { place: place.key().into(), menu: toolbar::long_press_is_menu(button, place), choices }
+/// The one menu of where a button goes, on the bar, in ⋯'s panel and on the settings page. `here`: where it is, none for
+/// a toolbar button with no slot; `to_left` and `to_right`: whether it can step past the one beside it.
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct BarMenu {
+    pub here: Option<String>,
+    pub places: Vec<BarPlace>,
+    pub to_left: bool,
+    pub to_right: bool,
 }
 
-/// What a long press on a button of ⋯'s panel offers ([bar_press]'s choices, and `show`, onto the toolbar); of one no bar
-/// can have, `settings` alone.
+/// None for ⋯ and what is no button of the bar's.
 #[uniffi::export]
-pub fn bar_panel_choices(stored: String, key: String) -> Vec<String> {
-    let choices = ToolbarConfig::parse(&stored).panel_choices(Button::of_key(&key));
-    choices.iter().map(|c| c.key().into()).collect()
-}
-
-/// [stored] after [choice] on [key]; None where a pin leaves the bar, [row] wide in slots of about [preferred], less than
-/// two slots between its sides, counting the buttons this keyboard [works] with.
-#[uniffi::export]
-#[allow(clippy::too_many_arguments)]
-pub fn bar_edited(
+pub fn bar_menu(
     stored: String,
     works: Vec<String>,
     key: String,
-    choice: String,
     row: i32,
     preferred: i32,
     menu: bool,
-    instead: Option<String>,
-) -> Option<String> {
-    let (button, choice) = (Button::of_key(&key)?, Choice::of_key(&choice)?);
-    let instead = instead.and_then(|b| Button::of_key(&b));
-    let room = Room { row_px: row, preferred_px: preferred, menu, instead };
-    let has = |b: Button| works.iter().any(|w| w == b.key());
-    ToolbarConfig::parse(&stored).edited(button, choice, room, has).map(|c| c.serialize())
+    reserved: i32,
+) -> Option<BarMenu> {
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
+    let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
+    Some(BarMenu {
+        here: m.here.map(|p| p.key().into()),
+        places: m.places.iter().map(|(p, fits)| BarPlace { place: p.key().into(), fits: *fits }).collect(),
+        to_left: m.steps[0],
+        to_right: m.steps[1],
+    })
 }
 
-/// Whether the bar holds what [stored] pins with two slots between, as [bar_edited] counts.
+/// The setting with a button moved, and the keys of those that lost their slot on the bar to it.
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct BarMoved {
+    pub stored: String,
+    pub displaced: Vec<String>,
+}
+
+impl From<Moved> for BarMoved {
+    fn from(m: Moved) -> Self {
+        let displaced = m.displaced.iter().map(|b| b.key().into()).collect();
+        BarMoved { stored: m.config.serialize(), displaced }
+    }
+}
+
+/// [key] put in [place], there before the [at]th beside it, or with none where the menu puts it
+/// (`ToolbarConfig::moved`); none where the bar has no room.
 #[uniffi::export]
-pub fn bar_fits(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> bool {
-    let has = |b: Button| works.iter().any(|w| w == b.key());
-    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu, instead: None }, has)
+#[allow(clippy::too_many_arguments)]
+pub fn bar_moved(
+    stored: String,
+    works: Vec<String>,
+    key: String,
+    place: String,
+    at: Option<i32>,
+    row: i32,
+    preferred: i32,
+    menu: bool,
+    reserved: i32,
+) -> Option<BarMoved> {
+    let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
+    let at = at.and_then(|at| usize::try_from(at).ok());
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
+    config(&stored).moved(button, to, at, room, has(&works)).map(BarMoved::from)
+}
+
+/// [key] one to the left or the [right] on the settings page's bar; none at the end.
+#[uniffi::export]
+pub fn bar_stepped(
+    stored: String,
+    works: Vec<String>,
+    key: String,
+    right: bool,
+    row: i32,
+    preferred: i32,
+    menu: bool,
+) -> Option<BarMoved> {
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
+    config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(BarMoved::from)
+}
+
+/// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one).
+#[derive(uniffi::Record, Debug, PartialEq, Eq)]
+pub struct BarHeld {
+    pub place: String,
+    pub at: u32,
+}
+
+#[uniffi::export]
+pub fn bar_held(
+    stored: String,
+    works: Vec<String>,
+    key: String,
+    open: bool,
+    x: f64,
+    row: i32,
+    preferred: i32,
+    menu: bool,
+) -> Option<BarHeld> {
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
+    let (place, at) = config(&stored).held_over(Button::of_key(&key)?, open, x as f32, room, has(&works));
+    Some(BarHeld { place: place.key().into(), at: at as u32 })
 }
 
 /// A finger moved [x] and [y] pt on the bar's empty middle: a swipe across, which opens or folds the toolbar.
