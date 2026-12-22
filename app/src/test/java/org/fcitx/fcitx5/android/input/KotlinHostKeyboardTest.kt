@@ -71,14 +71,7 @@ class KotlinHostKeyboardTest {
     fun pinyinTypedOnTheKeysAndACandidateTappedCommitsIt() {
         start()
         "nihao".forEach { h.tap(h.key(it.toString())) }
-        // the keys' jobs run in turn on the host: all five typed before the tap
-        host.until("the five letters typed", { "preedit [${fcitx.inputPanelCached.preedit}]" }) { fcitx.inputPanelCached.preedit.toString() == "ni hao" }
-        host.until("the candidates on the bar", { "preedit [${fcitx.inputPanelCached.preedit}] im ${fcitx.inputMethodEntryCached.uniqueName} bar ${h.texts().take(8)}" }) {
-            shownText("你好") != null
-        }
-        var tapped = shownText("你好")!!
-        while (!tapped.isClickable) tapped = tapped.parent as View
-        h.tap(tapped)
+        h.pick("你好")
         host.until("the commit in the field") { h.field.text.toString() == "你好" }
         assertEquals("你好", h.field.text.toString())
         host.until("the bar cleared", { "bar ${h.texts().take(12)} preedit [${host.preedit}]" }) { shownText("你") == null }

@@ -19,6 +19,7 @@ import org.fcitx.fcitx5.android.data.theme.TestThemes
 import org.fcitx.fcitx5.android.data.theme.ThemeManager
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.pick
 import org.fcitx.fcitx5.android.input.inLandscape
 import org.fcitx.fcitx5.android.until as waitUntil
 import org.fcitx.fcitx5.android.utils.appContext
@@ -199,7 +200,7 @@ class StuckBarUatTest {
             assertEquals(state(), "ni", fcitx.inputPanelCached.preedit.toString())
             assertEquals(state(), "", h.field.text.toString())
         }
-        h.tap(h.entry("你") ?: error("no 你 to pick: ${state()}"))
+        h.pick("你")
         until("你 picked", ::state) { h.field.text.toString() == "你" }
     }
 }

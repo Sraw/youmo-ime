@@ -42,12 +42,7 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
     fun until(what: String, state: () -> Any? = { "field [${h.field.text}] preedit [$preedit]" }, done: () -> Boolean) =
         waitUntil(what, state, step = { h.idle() }, done = done)
 
-    fun synced() {
-        var done = false
-        h.service.postFcitxJob { done = true }
-        until("the host's queue done") { done }
-        h.idle()
-    }
+    fun synced() = h.hostSynced()
 
     /** Run after the test, and before another host. */
     fun down() {
@@ -62,4 +57,22 @@ class HostKeyboardRule(private val dir: String, private val after: () -> Unit = 
         down()
         after.invoke()
     }
+}
+
+/** With a real host: what was asked of it before is done, and told to the keyboard. */
+fun KeyboardHarness.hostSynced() {
+    var done = false
+    service.postFcitxJob { done = true }
+    waitUntil("the host's queue done", step = { idle() }) { done }
+    idle()
+}
+
+/**
+ * With a real host, a candidate tapped. Only of the list the keys before made: the one still drawn while the host is at a
+ * key may have [text] too, at another place, and the host refuses that tap.
+ */
+fun KeyboardHarness.pick(text: String) {
+    hostSynced()
+    relayout()
+    tap(entry(text) ?: error("no $text to pick in ${texts(inputView)}"))
 }
