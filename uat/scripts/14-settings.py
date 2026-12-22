@@ -4894,6 +4894,11 @@ def st380(d):
     titles = _layout_texts(d.hdc.layout())
     ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "open-settings")}
     d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    d.fill("try-lines", "a long text that would run out of the card " * 3)
+    layout = d.hdc.layout()
+    box = lambda i: tuple(map(int, re.findall(r"-?\d+", d._node(i, layout)["bounds"])))
+    told, field = box("try-told"), box("try-lines")
+    d.clear()
     # a phone's screen ends above the packs
     d._scroll_to("pack-state")
     ids["pack-state"] = d._node("pack-state")
@@ -4906,6 +4911,7 @@ def st380(d):
     check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
     check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
     check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
+    check(told[2] <= field[2] and told[3] <= field[1], f"「App 收到」{told} 超出卡片，输入框 {field}")
     return f"三步都在、打了勾；{pack}"
 
 
