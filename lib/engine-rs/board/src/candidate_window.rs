@@ -271,9 +271,10 @@ fn zhuyin(reading: &str) -> bool {
 // longer is never shown whole, and each measuring of it is felt
 const LONGEST: usize = 400;
 
-// a line break or the like in a phrase is drawn as a space
+// a line break or the like in a phrase is drawn as a space, Unicode's own two with the rest: DirectWrite breaks at them
 fn plain(text: &str) -> String {
-    let mut chars = text.chars().map(|c| if c.is_control() { ' ' } else { c });
+    let breaks = |c: char| c.is_control() || matches!(c, '\u{2028}' | '\u{2029}');
+    let mut chars = text.chars().map(|c| if breaks(c) { ' ' } else { c });
     let mut out: String = chars.by_ref().take(LONGEST).collect();
     out.extend(chars.next().map(|_| CUT));
     out
@@ -703,6 +704,7 @@ mod tests {
         let w = laid(&page(&[&phrase]));
         let text = texts(&w)[1].0;
         assert!(text.ends_with(CUT) && !text.contains('\n') && text.chars().count() > 40, "{text}");
+        assert_eq!(texts(&laid(&page(&["一\u{2028}二\u{2029}三"])))[1].0, "一 二 三");
         assert!(w.width <= WIDEST * 14.0);
         // a comment goes first
         let mut p = page(&["一二三"]);

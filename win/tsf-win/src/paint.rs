@@ -244,7 +244,7 @@ impl Canvas {
                         t.DrawRoundedRectangle(&ring, self.color(faint), 1.0, None);
                     }
                 }
-                Op::Text(text) => self.text(pen, text)?,
+                Op::Text(text) => self.text(pen, text),
                 // none of the layout's
                 _ => {}
             }
@@ -253,13 +253,13 @@ impl Canvas {
     }
 
     // SAFETY: between BeginDraw and EndDraw.
-    unsafe fn text(&self, pen: &Pen, t: &TextOp) -> Result<()> {
-        let line = pen.line(&t.text, t.weight, t.size)?;
+    unsafe fn text(&self, pen: &Pen, t: &TextOp) {
+        // one text that cannot be laid out is left out, not the whole window with it
+        let Ok(line) = pen.line(&t.text, t.weight, t.size) else { return };
         let at = Vector2 { x: t.x as f32, y: (t.baseline as f32 - line.baseline).round() };
         let options = D2D1_DRAW_TEXT_OPTIONS_ENABLE_COLOR_FONT;
         // SAFETY: as above.
         unsafe { self.target.DrawTextLayout(at, &line.layout, self.color(t.color), options) };
-        Ok(())
     }
 }
 
@@ -276,4 +276,19 @@ impl Drop for Canvas {
 fn rounded(r: &Rect, radius: f64) -> D2D1_ROUNDED_RECT {
     let [left, top, right, bottom] = [r.left, r.top, r.right, r.bottom].map(|v| v as f32);
     D2D1_ROUNDED_RECT { rect: D2D_RECT_F { left, top, right, bottom }, radiusX: radius as f32, radiusY: radius as f32 }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn only_a_text_of_one_line_is_laid_out() {
+        let pen = Pen::new().unwrap();
+        assert!(pen.line("一 二", 400, 14.0).is_ok());
+        for broken in ["一\u{2028}二", "一\u{2029}二", "一\n二"] {
+            assert!(pen.line(broken, 400, 14.0).is_err(), "{broken:?}");
+            assert_eq!(pen.measure(broken, "", 400, 14.0).advance, 0.0);
+        }
+    }
 }
