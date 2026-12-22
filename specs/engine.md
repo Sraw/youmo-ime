@@ -1362,12 +1362,12 @@ committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s):
 typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
 words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
-(`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, before a key where it changed) for the words it
-predicts at a sentence's start: off, only a name keeps its capital (`is_name`: the data has it with its capital alone,
-likelier so by over `NAME_MARGIN`, or with one inside; or has it not, the user's own). On the nine keys with no Shift a
-word the data has in both cases comes in lower case first, in the likelier one's place, unless the words before make the
-capital likelier by over `CAPITAL_MARGIN` (from the US; tell us): `lower_first`. A field asking for capitalised words
-has Shift pressed for the user, which the engine is not told: Street after Main is learned so.
+(`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, where it changed) for the words it predicts at a
+sentence's start: off, only a name keeps its capital (`is_name`: the data has it with its capital alone, likelier so by
+over `NAME_MARGIN`, or with one inside), and is learned with it from there too. On the nine keys with no Shift a word the
+data has in both cases comes in lower case first, in the likelier one's place, unless the words before make the capital
+likelier by over `CAPITAL_MARGIN` (from the US; tell us): `lower_first`. A field asking for capitalised words has Shift
+pressed for the user, which the engine is not told: Street after Main is learned so.
 The user's custom phrases (A1, the built-in ones not) come under a word typed that is their key, in
 any case (on the nine keys as the keys' letters, `PhraseKeys`), at their order but never first
 (`EnglishPhrases`, `CustomPhrases.place(from = 1)`): space commits the word typed or its correction

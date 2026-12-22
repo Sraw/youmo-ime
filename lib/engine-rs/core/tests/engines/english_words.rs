@@ -399,6 +399,55 @@ fn a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written() 
 
 // @Uat("EN-46")
 #[test]
+fn a_lower_case_past_those_listed_leads_its_capital_all_the_same() {
+    let mut m = crate::ngram::Ngrams::default();
+    for (word, p) in [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("US", -2.0), ("us", -2.3)] {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    for word in ["tp", "tq", "tr", "ts", "up", "uq", "ur", "vp", "vq", "vr", "vs"] {
+        m.unigram(word, -2.1, 0.0).unwrap();
+    }
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
+    run(&f, With::default(), |w| {
+        w.reset(ENGLISH);
+        w.context(ENGLISH, "the ");
+        nine_keys(w, "us");
+        let all = w.all(ENGLISH);
+        assert_eq!((&all[..2], all.len()), (&["us".to_string(), "US".to_string()][..], 10));
+    });
+}
+
+// @Uat("EN-47")
+#[test]
+fn a_name_picked_at_a_sentences_start_is_learned_with_its_capital_a_word_without() {
+    let mut m = crate::ngram::Ngrams::default();
+    let words = [("<unk>", -7.0), (START, -9.0), ("ok", -2.0), ("Hello", -3.0), ("hello", -3.0)];
+    for (word, p) in words.into_iter().chain([("Twitter", -3.0), ("twitter", -3.7)]) {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    for word in ["Twitter", "Hello"] {
+        m.ngram(&[START, word], -0.5, 0.0).unwrap();
+    }
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
+    for on in [false, true] {
+        run(&f, With::settings(EngineSettings { english_sentence_caps: on, ..shown() }), |w| {
+            for shown in ["Twitter", if on { "Hello" } else { "hello" }] {
+                w.afresh(ENGLISH);
+                w.keys(ENGLISH, "ok  ");
+                let at = w.at(ENGLISH, shown);
+                w.pick(ENGLISH, at);
+            }
+            let learned: Vec<String> = w.engines.english_words().iter().map(|w| lossy(&w.text)).collect();
+            let has = |t: &str| learned.iter().any(|l| l == t);
+            assert!(has("Twitter") && !has("twitter") && has("hello") && !has("Hello"), "{on}: {learned:?}");
+        });
+    }
+}
+
+// @Uat("EN-46")
+#[test]
 fn the_words_before_choose_the_capital_on_the_nine_keys_and_a_pair_keeps_the_likelier_ones_place() {
     let mut m = crate::ngram::Ngrams::default();
     for (word, p) in [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("tell", -3.0), ("of", -2.0), ("fed", -4.0)] {
