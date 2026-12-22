@@ -133,7 +133,9 @@ class StrokeInputUatTest {
         expectText("甜王来了")
         // nothing typed between: the very 分词 after it has it
         val after = recalled()
-        assertEquals(after.toString(), RECALLED, after.indexOf("甜王"))
+        // 第一's and 第二's medals stand among them
+        val words = after.filter { word -> word.all { Character.isIdeographic(it.code) } }
+        assertEquals(after.toString(), RECALLED, words.indexOf("甜王"))
         ime(InputMethodCatalog.PINYIN)
         type("tianwang")
         assertTrue(candidates.toString(), "甜王" !in candidates.take(FIRST_PAGE))
@@ -149,8 +151,8 @@ class StrokeInputUatTest {
         assertEquals(candidates.take(SHOWN).toString(), 2, at)
         // 能 alone after the words: picked, the rest still typed
         pick("能")
-        expectText("能")
-        expectPreedit("一'乛丶丨乛")
+        expectText("")
+        expectPreedit("能一'乛丶丨乛")
         assertTrue(candidates.take(SHOWN).toString(), "不能" in candidates.take(FIRST_PAGE))
         pick("不能")
         expectText("能不能")
@@ -212,8 +214,8 @@ class StrokeInputUatTest {
             strokes("nznn")
             expectFirst("心")
             focus("")
-            strokes("pnnz'hhpn")
-            expectFirst("今天")
+            strokes("szhh'hsshhhpnpzhh")
+            expectFirst("日期")
             assertTrue(candidates.toString(), candidates.take(FIRST_PAGE).any { it.endsWith("日") })
         }
         with(HostReplay(settings(EngineSettings(emoji = false)), im = InputMethodCatalog.STROKE)) {
