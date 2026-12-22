@@ -367,14 +367,14 @@ export default function typingHarnessTest() {
       TOOLBAR.menu = true;
       TOOLBAR.room = 100;
       const was = Typing.toolbar();
-      choose('globe', 'pin_left');
+      choose('globe', 'left');
       const said = Typing.shown.said;
       await new Promise<void>((done: () => void) => {
         setTimeout(done, 100);
       });
       const refused = Typing.toolbar();
       TOOLBAR.room = 393;
-      choose('globe', 'pin_left');
+      choose('globe', 'left');
       await h.until(() => Typing.toolbar() !== was, 5000);
       h.close();
       expect(said).assertEqual('栏太窄，放不下');
@@ -405,12 +405,12 @@ export default function typingHarnessTest() {
       TOOLBAR.more = true;
       TOOLBAR.pressingInPanel = true;
       TOOLBAR.pressing = 'theme';
-      choose('theme', 'show');
+      choose('theme', 'toolbar');
       await h.until(() => Typing.toolbar() !== was, 5000);
       const said = Typing.shown.said;
       const open = TOOLBAR.more;
       h.close();
-      expect(said).assertEqual('已放到展开栏，「剪贴板」挪到面板里了');
+      expect(said).assertEqual('主题放进展开栏了，剪贴板挪到了面板');
       expect(open).assertTrue();
     }));
     it('theNearestEdgeOfALineIsFoundInFewMeasures', 0, async () => harnessCase('TypingHarness/theNearestEdgeOfALineIsFoundInFewMeasures', () => {

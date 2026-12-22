@@ -1,5 +1,5 @@
 // The bar's buttons this keyboard has, as Android names them (ToolbarButtonLooks); a button that comes to work is put here
-// and in Toolbar.ets's act. Where they go is the board crate's (toolbarRows, toolbarArranged, barEdited).
+// and in Toolbar.ets's act. Where they go is the board crate's (barPage, barMenu, barMoved).
 
 // a button's width on the bar (KawaiiBarComponent.MIN_TOUCH_DP)
 export const BAR_BUTTON = 40;
@@ -13,53 +13,45 @@ export const BAR_NAMES: Map<string, string> = new Map([
 ]);
 export const BAR_WORKS: string[] = Array.from(BAR_NAMES.keys());
 
-// 工具栏按钮's three headings, by the keys toolbarRows gives them
-export const BAR_HEADINGS: Map<string, string> = new Map([
-  ['|left', '左侧固定（一直显示）'], ['|toolbar', '展开后显示'], ['|right', '右侧固定（一直显示）']
+// where a button goes, in the same words on the keyboard and on 工具栏按钮
+export const BAR_PLACES: Map<string, string> = new Map([
+  ['left', '放到左边'], ['right', '放到右边'], ['toolbar', '展开后显示'], ['panel', '放回面板'], ['hidden', '隐藏']
 ]);
 
-// a long press's choices (the board crate's Choice keys), and what is said once one is made
-export const BAR_CHOICES: Map<string, string> = new Map([
-  ['pin_left', '固定到左侧'], ['pin_right', '固定到右侧'], ['unpin', '取消固定'], ['remove', '从工具栏移除'], ['settings', '工具栏设置…'],
-  ['show', '放到展开栏']
+export function barName(key: string): string {
+  return BAR_NAMES.get(key) ?? key;
+}
+
+// on the keyboard's menu; one with no room says so, as its line is grey
+export function barChoice(place: string, fits: boolean): string {
+  const said = place === 'panel' ? '从工具栏移除' : BAR_PLACES.get(place) ?? place;
+  return fits ? said : `${said}（满了）`;
+}
+
+export function barNames(keys: string[]): string {
+  return keys.map(barName).join('、');
+}
+
+function displacing(said: string, displaced: string[]): string {
+  return displaced.length === 0 ? said : `${said}，${barNames(displaced)}挪到了面板`;
+}
+
+// key now in place, and whom it sent to the panel; onPage: a hidden one is found again right there
+export function barMovedSaid(key: string, place: string, displaced: string[], onPage: boolean = false): string {
+  const said: Map<string, string> = new Map([
+    ['left', '在左边了'], ['right', '在右边了'], ['toolbar', '放进展开栏了'], ['panel', '在「⋯」面板里了'],
+    ['hidden', onPage ? '藏起来了' : '藏起来了，在「工具栏按钮」设置里找回']
+  ]);
+  return displacing(`${barName(key)}${said.get(place) ?? ''}`, displaced);
+}
+
+export function barSteppedSaid(key: string, right: boolean, displaced: string[]): string {
+  return displacing(`${barName(key)}往${right ? '右' : '左'}挪了`, displaced);
+}
+
+// of a button not always there, why the keyboard may not show it
+export const BAR_NOTES: Map<string, string> = new Map([
+  ['word_hint', '只在英文里出现'], ['trad_simp', '只在有这个开关的输入法里出现'], ['full_width', '只在有这个开关的输入法里出现'],
+  ['punctuation', '只在有这个开关的输入法里出现'], ['keyboard', '有几种键盘可选时才出现'], ['one_handed', '键盘悬浮时不出现'],
+  ['handwriting', '英文和密码框里是灰的'], ['quick_input', '密码框里不出现']
 ]);
-export const BAR_DONE: Map<string, string> = new Map([
-  ['pin_left', '已固定到左侧'], ['pin_right', '已固定到右侧'], ['unpin', '已取消固定'], ['remove', '已从工具栏移除'],
-  ['show', '已放到展开栏']
-]);
-
-// what a choice says once made; put on a full toolbar, the button whose slot it took named. None for 工具栏设置…
-export function barDone(choice: string, instead?: string | null): string | undefined {
-  const said = BAR_DONE.get(choice);
-  return choice === 'show' && instead ? `${said}，「${BAR_NAMES.get(instead) ?? instead}」挪到面板里了` : said;
-}
-
-// a line of 工具栏按钮: a button, or a heading (BAR_HEADINGS' keys)
-export class BarRow {
-  readonly key: string;
-  readonly shown: boolean;
-
-  constructor(key: string, shown: boolean) {
-    this.key = key;
-    this.shown = shown;
-  }
-}
-
-export function heading(key: string): boolean {
-  return BAR_HEADINGS.has(key);
-}
-
-// a button one line up or down, over a heading into the next section; the headings stay in their order
-export function moved(rows: BarRow[], from: number, to: number): BarRow[] {
-  const out = rows.slice();
-  if (to >= 0 && to < out.length && !heading(out[from].key)) {
-    out.splice(to, 0, out.splice(from, 1)[0]);
-  }
-  return out;
-}
-
-// [key]'s button one line up (-1) or down (1) from where it is in [rows]; the same rows where it goes no further
-export function movedBy(rows: BarRow[], key: string, by: number): BarRow[] {
-  const at = rows.findIndex((r: BarRow) => r.key === key);
-  return at < 1 || at + by < 1 || at + by >= rows.length ? rows : moved(rows, at, at + by);
-}

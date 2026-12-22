@@ -2,10 +2,10 @@
 // the toolbar's buttons while it is open, those pinned at the right; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
 import { inputMethodEngine } from '@kit.IMEKit';
 import {
-  AddressOffer, barEdited, barIcon, BarButton, BarFold, barMenuShown, barPanelChoices, barPress, BarSlots, barSwipedAcross, BarToggle, menuIcon,
-  SceneBarLook, toolbarSlots
+  AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, barSwipedAcross, BarToggle,
+  menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_CHOICES, BAR_NAMES, BAR_WORKS, barDone } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barMovedSaid, barName } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
@@ -57,7 +57,7 @@ export class ToolbarState {
   pressingInPanel: boolean = false;
   readonly fold: BarFold = BAR_FOLD;
   moreOnly: boolean = false;
-  // what a pin is measured against, as the bar was last laid out; reserved: the slots a pet takes
+  // what a place is measured against, as the bar was last laid out; reserved: the slots a pet takes
   room: number = 0;
   reserved: number = 0;
   menu: boolean = true;
@@ -67,11 +67,6 @@ export class ToolbarState {
 }
 
 export const TOOLBAR: ToolbarState = new ToolbarState();
-
-// the bar as the setting has it now, in the room it was last laid out in
-function slotsNow(): BarSlots {
-  return toolbarSlots(Typing.toolbar(), TOOLBAR.works, TOOLBAR.room, BAR_BUTTON, TOOLBAR.reserved, !TOOLBAR.menu);
-}
 
 /** The menu key's tap, there or taken off: the 工具栏 command's. */
 export function toggleToolbar(): void {
@@ -84,27 +79,37 @@ export function toggleToolbar(): void {
   TOOLBAR.turns++;
 }
 
-// a long press's choice, saved at once and said with its undo; a pin the bar has no room for refused. The settings
-// page is the app's
-export function choose(key: string, choice: string): void {
+// the bar as the setting has it now, in the room it was last laid out in
+function slotsNow(): BarSlots {
+  return toolbarSlots(Typing.toolbar(), TOOLBAR.works, TOOLBAR.room, BAR_BUTTON, TOOLBAR.reserved, !TOOLBAR.menu);
+}
+
+export function openToolbarPage(): void {
+  TOOLBAR.pressing = '';
+  TOOLBAR.more = false;
+  Typing.openApp(TOOLBAR_PAGE);
+}
+
+// where a held button can go from here
+export function placesOf(key: string): BarPlace[] {
+  const menu = barMenu(Typing.toolbar(), TOOLBAR.works, key, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
+  return menu === null ? [] : menu.places.filter((p: BarPlace) => p.place !== menu.here);
+}
+
+// a long press's choice, saved at once and said with its undo
+export function choose(key: string, place: string): void {
   TOOLBAR.pressing = '';
   TOOLBAR.more = TOOLBAR.pressingInPanel;
-  const instead = choice === 'show' ? slotsNow().instead : undefined;
-  const said = barDone(choice, instead);
-  if (said === undefined) {
-    TOOLBAR.more = false;
-    Typing.openApp(TOOLBAR_PAGE);
-    return;
-  }
   const before = Typing.toolbar();
-  const after = barEdited(before, TOOLBAR.works, key, choice, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, instead);
-  if (after === null) {
+  const moved = barMoved(before, TOOLBAR.works, key, place, undefined, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
+  if (moved === null) {
     Typing.tell('栏太窄，放不下');
     return;
   }
+  const after = moved.stored;
   const done = () => TOOLBAR.turns++;
   // the undo leaves a bar changed since (the app's page) as it is, and says nothing: Android's and iOS's don't
-  Typing.putToolbar(after, said, () => {
+  Typing.putToolbar(after, barMovedSaid(key, place, moved.displaced), () => {
     if (Typing.toolbar() === after) {
       Typing.putToolbar(before, undefined, undefined, done);
     }
@@ -132,8 +137,6 @@ function faint(key: string, shown: Shown): number {
 
 // the engine's toggles, in the bar's order (youmo-typist's bar_toggles::BUTTONS)
 const TOGGLES: string[] = ['trad_simp', 'full_width', 'punctuation'];
-// ⋯ has these in its own places, never as the bar's overflow (PanelActions.OWN)
-const OWN: string[] = TOGGLES.concat(['keyboard', 'habits', 'clear_recent', 'floating', 'one_handed']);
 // 按键音 and 振动: the settings page's switches, drawn on or off
 const FEEDBACK: string[] = ['key_sound', 'vibration'];
 // 清掉最近's spans, as Android's LearningOp.Span
@@ -285,7 +288,7 @@ export struct Toolbar {
       return;
     }
     // on the toolbar a held arrow has the menu: asked once a touch, not at each move
-    if (e.type === TouchType.Down && !barPress(Typing.toolbar(), key).menu) {
+    if (e.type === TouchType.Down && !barPressMenu(Typing.toolbar(), key)) {
       this.stopArrow();
       this.arrowTouched = true;
       this.heldArrow = key;
@@ -336,7 +339,7 @@ export struct Toolbar {
 
   // a button's own long press, or the menu of where it goes
   private pressed(key: string): void {
-    if (barPress(Typing.toolbar(), key).menu) {
+    if (barPressMenu(Typing.toolbar(), key)) {
       // on ⋯'s place over the keys
       this.state.pressingInPanel = false;
       this.state.pressing = key;
@@ -575,31 +578,25 @@ export struct MorePanel {
   @Local state: ToolbarState = TOOLBAR;
 
   private cells(_turns: number): BarButton[] {
-    // Android's has 快速输入 on keys and swipes too; here this is its only place till its button is put on the bar
-    const quick: BarButton[] = Typing.shown.plain ? [] : [{ key: 'quick_input', icon: 'quick-input' }];
-    const rest: BarButton[] = quick.concat([{ key: 'theme', icon: 'theme' }, { key: 'input_method_settings', icon: 'input-method-settings' }]);
-    const over = slotsNow().overflow.filter((b: BarButton) => !rest.some((r: BarButton) => r.key === b.key) && !OWN.includes(b.key));
-    const keyboard: BarButton[] = keyboardsOffered(this.shown.im, this.shown.plain) ? [{ key: 'keyboard', icon: 'choose-keyboard' }] : [];
-    // the engine's toggles last, as Android's
-    const toggles: BarButton[] = this.shown.toggles.map((t: BarToggle): BarButton => {
-      const b: BarButton = { key: t.key, icon: barIcon(t.key, t.on) };
-      return b;
-    });
-    const learning: BarButton[] = [{ key: 'habits', icon: 'habits-off' }, { key: 'clear_recent', icon: 'clear-recent' }];
+    const s = slotsNow();
     // floating, one-handed is of no use (PanelActions.oneHandedOffered)
-    const oneHanded: BarButton = { key: 'one_handed', icon: 'one-handed' };
-    const floating: BarButton = { key: 'floating', icon: 'floating' };
-    const styles: BarButton[] = STYLE.floating ? [floating] : [oneHanded, floating];
-    return over.concat(rest, keyboard, styles, learning, [{ key: 'settings', icon: 'app-settings' }], toggles);
+    const here = s.overflow.concat(s.panel).filter((b: BarButton) => !(b.key === 'one_handed' && STYLE.floating))
+      .map((b: BarButton): BarButton => ({ key: b.key, icon: iconOf(b, this.shown) }));
+    // the app's settings before the engine's toggles, as Android's; no button of the bar's, so always here
+    const toggles = here.findIndex((b: BarButton) => TOGGLES.includes(b.key));
+    here.splice(toggles < 0 ? here.length : toggles, 0, { key: 'settings', icon: 'app-settings' });
+    return here;
   }
 
   @Builder
-  line(text: string, id: string, tap: () => void, strong: boolean = false) {
+  line(text: string, id: string, tap: () => void, strong: boolean = false, on: boolean = true) {
     Text(text)
       .fontSize(16)
       .fontWeight(strong ? FontWeight.Medium : FontWeight.Normal)
       .fontColor(colorOf(this.colors, strong ? 'accentKey' : 'keyText'))
       .padding({ left: 16, right: 16, top: 12, bottom: 12 })
+      .opacity(on ? 1 : UNAVAILABLE)
+      .enabled(on)
       .onClick(tap)
       .id(id)
   }
@@ -622,18 +619,15 @@ export struct MorePanel {
     })
   }
 
-  private choices(key: string): string[] {
-    return this.state.pressingInPanel ? barPanelChoices(Typing.toolbar(), key) : barPress(Typing.toolbar(), key).choices;
-  }
-
-  // Android's popup on a held button: where it goes. Scrolled: five lines are taller than a short keyboard
+  // Android's popup on a held button: where it goes. Scrolled: its lines are taller than a short keyboard
   @Builder
   pressMenu(key: string) {
     Scroll() {
       Column() {
-        Text(BAR_NAMES.get(key) ?? '设置').fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
-        ForEach(this.choices(key), (c: string) => this.line(BAR_CHOICES.get(c) ?? c, `toolbar-${c}`, () => choose(key, c)),
-          (c: string) => c)
+        Text(barName(key)).fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
+        ForEach(placesOf(key), (p: BarPlace) => this.line(barChoice(p.place, p.fits), `toolbar-${p.place}`, () => choose(key, p.place), false, p.fits),
+          (p: BarPlace) => `${p.place}:${p.fits}`)
+        this.line('工具栏设置…', 'toolbar-settings', () => openToolbarPage())
         this.line('取消', 'toolbar-menu-cancel', () => {
           this.state.pressing = '';
           this.state.more = this.state.pressingInPanel;
@@ -700,11 +694,15 @@ export struct MorePanel {
         .height(72)
         .accessibilityGroup(true)
         .opacity(faint(b.key, this.shown))
-        .accessibilityDescription(BAR_NAMES.has(b.key) ? '长按改按钮位置' : '长按打开工具栏设置')
+        .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
         .onClick(() => act(b.key, this.openPanel))
         .gesture(LongPressGesture().onAction(() => {
-          this.state.pressingInPanel = true;
-          this.state.pressing = b.key;
+          if (b.key === 'settings') {
+            openToolbarPage();
+          } else {
+            this.state.pressingInPanel = true;
+            this.state.pressing = b.key;
+          }
         }))
         .id(`more-${b.key}`)
       }, (b: BarButton) => `${b.key}:${b.icon}:${said(b.key, this.shown)}`)

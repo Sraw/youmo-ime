@@ -2294,33 +2294,55 @@ export interface BarButton {
   icon: string;
 }
 
-// a line of 工具栏: a button by its key, or a section's heading ('|left', '|toolbar', '|right'), the buttons under it
-// that section's
-export interface BarPageRow {
-  key: string;
-  shown: boolean;
-}
-
-// cell: each one's width, as row; overflow: with no room, in ⋯'s panel; moreOnly: the menu key is ⋯ itself;
-// menu: the menu key has the first slot, left after it; pinned: at the right; instead: whose slot one more on the
-// toolbar takes, none while one is free
+// cell: each one's width, as row; overflow: with no room, in ⋯'s panel, panel after them; moreOnly: the menu key is ⋯ itself;
+// menu: the menu key has the first slot, left after it; pinned: at the right
 export interface BarSlots {
   cell: number;
   toolbar: BarButton[];
   pinned: BarButton[];
   left: BarButton[];
   overflow: BarButton[];
+  panel: BarButton[];
   moreOnly: boolean;
   menu: boolean;
-  instead?: string | null;
 }
 
-// a long press where the setting has it: place 'toolbar', 'left' or 'right'; menu: the menu of choices ('pin_left',
-// 'pin_right', 'unpin', 'remove', 'settings'), else the button's own
-export interface BarPress {
+// 工具栏按钮: the bar shut (left, pinned) and open (toolbar, ⋯ its last), what has no slot on it (overflow, first in ⋯'s
+// panel), the panel's others and the hidden
+export interface BarPage {
+  cell: number;
+  left: BarButton[];
+  toolbar: BarButton[];
+  pinned: BarButton[];
+  overflow: BarButton[];
+  panel: BarButton[];
+  hidden: BarButton[];
+}
+
+// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'
+export interface BarPlace {
   place: string;
-  menu: boolean;
-  choices: string[];
+  fits: boolean;
+}
+
+// where a button goes, the same on the bar, in ⋯'s panel and on the settings page. here: where it is, none for a toolbar
+// button with no slot; toLeft, toRight: whether it can step past the one beside it
+export interface BarMenu {
+  here?: string;
+  places: BarPlace[];
+  toLeft: boolean;
+  toRight: boolean;
+}
+
+// the setting with a button moved, and the keys of those that lost their slot on the bar to it
+export interface BarMoved {
+  stored: string;
+  displaced: string[];
+}
+
+export interface BarHeld {
+  place: string;
+  at: number;
 }
 
 // whether the toolbar is open, as the user left it
@@ -2376,23 +2398,26 @@ export interface SumTaken {
   replacing: string;
 }
 
-/** The buttons of stored this keyboard works with, in order, under the three headings. */
-export const toolbarRows: (stored: string, works: string[]) => BarPageRow[];
-/** stored with this keyboard's buttons as rows has them, the others where they were. */
-export const toolbarArranged: (stored: string, works: string[], rows: BarPageRow[]) => string;
 /** menuHidden: the menu key taken off and no screen reader on (barMenuShown). */
 export const toolbarSlots: (stored: string, works: string[], row: number, preferred: number, reserved?: number,
   menuHidden?: boolean) => BarSlots;
 /** The menu key on the bar: as set, and always for the screen reader. */
 export const barMenuShown: (setting: boolean, screenReader: boolean) => boolean;
-export const barPress: (stored: string, key: string) => BarPress;
-/** What a long press offers on key in ⋯'s panel: BarPress's choices, and 'show' (onto the toolbar). */
-export const barPanelChoices: (stored: string, key: string) => string[];
-/** The setting after choice on key; null where a pin leaves less than two slots between the bar's sides. 'show' takes the
- *  slot of instead (BarSlots). */
-export const barEdited: (stored: string, works: string[], key: string, choice: string, row: number, preferred: number,
-  menu: boolean, instead?: string | null) => string | null;
-export const barFits: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => boolean;
+/** Whether a long press on the bar's button is the menu of where it goes, or, pinned, the button's own. */
+export const barPressMenu: (stored: string, key: string) => boolean;
+export const barPage: (stored: string, works: string[], row: number, preferred: number, menu: boolean) => BarPage;
+/** null for what is no button of the bar's. reserved: the slots a pet takes. */
+export const barMenu: (stored: string, works: string[], key: string, row: number, preferred: number, menu: boolean,
+  reserved: number) => BarMenu | null;
+/** key put in place, before the at-th there, with none where the menu puts it; null where the bar has no room. */
+export const barMoved: (stored: string, works: string[], key: string, place: string, at: number | undefined | null, row: number,
+  preferred: number, menu: boolean, reserved: number) => BarMoved | null;
+/** key one to the left or the right on the settings page's bar; null at the end. */
+export const barStepped: (stored: string, works: string[], key: string, right: boolean, row: number, preferred: number,
+  menu: boolean) => BarMoved | null;
+/** Where a button held over the settings page's bar would go, x (0 to 1) of the way along it; open: the lower one. */
+export const barHeld: (stored: string, works: string[], key: string, open: boolean, x: number, row: number, preferred: number,
+  menu: boolean) => BarHeld | null;
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */
