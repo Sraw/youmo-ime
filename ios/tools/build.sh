@@ -3,7 +3,8 @@
 # project from project.yml (xcodegen), and the app with its keyboard for the simulator. Run from anywhere.
 #   ios/tools/build.sh           everything
 #   ios/tools/build.sh rust      the XCFramework and Swift bindings alone
-#   ios/tools/build.sh app       the project and the simulator build alone (the XCFramework already built)
+#   ios/tools/build.sh app       the project and the simulator build alone, on the XCFramework already built: refused where
+#                                the engine's sources are not the ones it was built from (OLD_ENGINE=1: taken, and said)
 #   ios/tools/build.sh project   the project alone, with the files put in the apps (release.sh archives from it)
 # CONFIGURATION: Debug (default) or Release, which is optimized and keeps the tests' hooks (#if DEBUG).
 # ENGINE_FILES: the engine's files put in the keyboard that are not in the text pack (default "emoji chaizi charinfo auxcode"; empty
@@ -28,13 +29,33 @@ what=${1:-all}
 # absolute: read from another directory
 [ -z "${TEXT_PACK:-}" ] || TEXT_PACK=$(cd "$(dirname "$TEXT_PACK")" && pwd)/$(basename "$TEXT_PACK")
 
+# one hash of what the engine is built from, as it is now, uncommitted and new files with it
+engine_sources() {
+  (cd "$repo" && git ls-files -z -co --exclude-standard -- lib/engine-rs lib/ime-core/src/main/resources app/pack-keys \
+    app/packs.properties app/src/main/host-assets lib/keyboard-scene/src/commonMain \
+    ':(exclude,glob)lib/engine-rs/*/tests/**' ':(exclude)lib/engine-rs/parity' | sort -zu | xargs -0 shasum -a 256 2>/dev/null || true) |
+    shasum -a 256 | cut -d' ' -f1
+}
+# app takes the library as it is, so it has to be this source's
+fresh_engine() {
+  [ -d "$OUT/YoumoEngine.xcframework" ] || { echo "no engine library: ios/tools/build.sh rust" >&2; exit 1; }
+  [ "$(cat "$OUT/engine-sources" 2>/dev/null)" = "$(engine_sources)" ] && return
+  if [ -n "${OLD_ENGINE:-}" ]; then
+    echo "OLD_ENGINE: built with an engine library of other sources than these" >&2
+  else
+    echo "the engine library is of other sources than these: ios/tools/build.sh rust (OLD_ENGINE=1 to take it as it is)" >&2
+    exit 1
+  fi
+}
+
 rust() {
   rust_targets aarch64-apple-ios aarch64-apple-ios-sim
   cd "$RS"
-  # a panic's place names its source file: no path of this Mac in what is shipped
-  local home_cargo=${CARGO_HOME:-$HOME/.cargo}
-  export RUSTFLAGS="${RUSTFLAGS:-} --remap-path-prefix=$home_cargo=/cargo --remap-path-prefix=$repo=/youmo --remap-path-prefix=${RUSTUP_HOME:-$HOME/.rustup}=/rustup"
-  export CFLAGS="${CFLAGS:-} -ffile-prefix-map=$home_cargo=/cargo -ffile-prefix-map=$repo=/youmo"
+  no_paths
+  # taken before the build: an edit during it makes the library an old one
+  local sources
+  sources=$(engine_sources)
+  rm -f "$OUT/engine-sources"
   # the static library alone: the crate's cdylib is only for the generator below. The simulator's also trusts the
   # committed test key (debug packs); a device library never does
   "$CARGO" rustc --locked --release -p youmo-engine-ios --target aarch64-apple-ios --crate-type staticlib
@@ -53,6 +74,7 @@ rust() {
     -library target/aarch64-apple-ios/release/libyoumo_ios.a -headers "$OUT/headers" \
     -library target/aarch64-apple-ios-sim/release/libyoumo_ios.a -headers "$OUT/headers" \
     -output "$OUT/YoumoEngine.xcframework"
+  echo "$sources" > "$OUT/engine-sources"
   ls -l target/aarch64-apple-ios/release/libyoumo_ios.a target/aarch64-apple-ios-sim/release/libyoumo_ios.a
 }
 
@@ -101,6 +123,7 @@ PY
 }
 
 app() {
+  fresh_engine
   project
   local hooks=DEBUG scheme=Youmo
   if [ "${RELEASE_HOOKS:-on}" = off ]; then hooks= scheme=YoumoFresh; fi

@@ -269,6 +269,27 @@ class ScriptTest(Case):
         self.assertEqual((code, said.splitlines()[0]), (0, "cargo 1.50.2"))
         self.assertIn("Rust 1.50.2: ", said)
 
+    def test_app_refuses_an_engine_of_other_sources(self):
+        script = (REPO / "ios/tools/build.sh").read_text()
+        functions = script[script.index("engine_sources() {"):script.index("\nrust() {")]
+        source = self.repo / "lib/engine-rs/core/src/lib.rs"
+        source.parent.mkdir(parents=True)
+        source.write_text("one")
+        fresh = f"repo=$PWD OUT=$PWD/ios/build\n{functions}\nfresh_engine && echo taken"
+        self.assertStops("no engine library", fresh)
+        (self.repo / "ios/build/YoumoEngine.xcframework").mkdir()
+        self.assertStops("of other sources", fresh)
+        self.assertEqual(self.sh(f"repo=$PWD\n{functions}\nengine_sources > ios/build/engine-sources")[0], 0)
+        self.assertEqual(self.sh(fresh), (0, "taken\n"))
+        self.commit()
+        self.assertEqual(self.sh(fresh), (0, "taken\n"), "committed as it was")
+        source.write_text("two")
+        self.assertStops("of other sources", fresh)
+        self.assertIn("OLD_ENGINE: ", self.sh(fresh, OLD_ENGINE="1")[1])
+        source.write_text("one")
+        (source.parent / "new.rs").write_text("")
+        self.assertStops("of other sources", fresh)
+
     def test_sign_wants_the_sources_tag(self):
         tag = '. ios/tools/version.sh; echo "[$YOUMO_SOURCE_TAG]"'
         sign = f"ios/tools/release.sh sign {self.config}"
