@@ -61,5 +61,5 @@ data class CharCard(
     }
 }
 
-/** A candidate's reading of a character, for its word-card row or card's first row; [tone] null where unknown (䏝 chun). */
+/** A candidate's reading of a character, for its word-card row or card's first row; [tone] null where unknown (囖 lo). */
 data class CardReading(val syllable: Int, val tone: Int?)

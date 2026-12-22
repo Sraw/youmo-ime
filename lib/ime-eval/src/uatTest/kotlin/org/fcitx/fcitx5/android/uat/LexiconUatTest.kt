@@ -71,6 +71,20 @@ class LexiconUatTest {
         ) { it.second() }
     }
 
+    // lexicon/char-readings.tsv, and misreadings.tsv's characters
+    @Test
+    @Uat("PY-363")
+    fun aCharactersReadingsAreTodays() = with(EngineReplay()) {
+        assertFalse("被" in typed("pi"))
+        typed("ga").let { assertTrue("$it", it.indexOf("嘎") in 0..<it.indexOf("夹")) }
+        typed("en").let { assertTrue("$it", it.indexOf("嗯") in 0..<it.indexOf("唔")) }
+        assertEquals(listOf("ńg", ""), listOf(readingOf("唔"), readingOf("嗯")))
+        typed("le")
+        assertEquals("lei", readingOf("嘞"))
+        typed("wu")
+        assertEquals("", readingOf("唔"))
+    }
+
     // lexicon/apart.tsv's rules are broad, and together.tsv keeps the pairs of them with a plain use: at each level no
     // fewer come first than the same engine has with no such cuts (468 and 470, of the 573 then here), but for the sentences
     // of a pair read and left cut (`cut`)
