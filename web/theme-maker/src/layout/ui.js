@@ -773,9 +773,8 @@
         const v = text.value;
         if (!v) return;
         add(LE.charKey(xmlNow(), v, source));
-        const mark = LE.markOf(v);
-        if (mark) toast('「' + v + '」跟着输入法走：打中文时是「' + LM.PUNCTUATION[mark] + '」，打英文时是「' + mark + '」。只想要一种，在「键」里改');
       })),
+      h('p', { className: 'muted' }, '输入什么就打什么；要跟着中英文变的逗号、句号，用「功能键」里的'),
       fns,
       line('空位', button('加空位', () => add('<gap/>'))),
     ];
@@ -927,11 +926,16 @@
     }
     const mark = LE.markKey(a);
     if (mark && !shared) {
-      out.push(h('p', { className: 'when' }, mark.follows ? '跟着输入法走：打中文时是「' + mark.zh + '」，打英文时是「' + mark.mark + '」。' : '不管打中文还是英文，字都写成「' + (LE.labelParts(a.label).arg || '') + '」。',
-        button(mark.follows ? '只打「' + mark.zh + '」' : '改成跟着输入法走', () => {
-          const m = LE.markKey(now());
-          if (m) set1(m.follows ? { label: m.zh, send: 'commit:' + m.zh } : LE.FOLLOWS(m.mark));
-        })));
+      const only = (text) => button('只打「' + text + '」', () => set1({ label: text, send: LE.sendOf(text) }));
+      const says = {
+        follows: '跟着中英文变：打中文时是「' + mark.zh + '」，打英文时是「' + mark.mark + '」。',
+        fixed: '打中文、打英文都是「' + a.send.replace(/^commit:/, '') + '」。',
+        face: '键上的字不变，打中文时打出来的是「' + mark.zh + '」，打英文时是「' + mark.mark + '」。',
+      };
+      // a key of its own for each way: a button kept by the redraw would do what the one before did
+      out.push(h('p', { className: 'when', 'data-key': mark.how + mark.mark }, says[mark.how],
+        ...(mark.how === 'fixed' ? [] : [only(mark.zh), only(mark.mark)]),
+        mark.how === 'follows' ? null : button('跟着中英文变', () => set1(LE.FOLLOWS(mark.mark)))));
     }
     out.push(h('h3', {}, '动作'));
     if (shared) out.push(h('p', { className: 'muted' }, shared));

@@ -679,15 +679,29 @@ async function main() {
     }
     const inTurn = () => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells.map((c) => c.a.id).join(' ')`);
     check(await inTurn() === 'q we r t' && !/<gap/.test(await source()), 'from blank: the keys added in turn stand in turn, the gap gone: ' + await inTurn());
-    // a mark typed as a 字符键: with the input method, said so; one click keeps the one form
-    await put('字符键打出的文字', '，');
-    await js(`document.querySelector('[aria-label="字符键打出的文字"]').nextElementSibling.click()`);
-    await wait(400);
-    check(/label="\{punct:,\}" send=","/.test(await source()) && /跟着输入法走/.test(await js(`document.getElementById('toast').textContent`)) && /打英文时是「,」/.test(await js(`document.getElementById('tab-key').textContent`)), 'a 字符键 ，: Chinese and English by the input method, said so');
-    await press('只打「，」');
-    check(/label="，" send="commit:，"/.test(await source()), 'and kept to ， by a click');
-    await press('改成跟着输入法走');
-    check(/label="\{punct:,\}" send=","/.test(await source()), 'and back to the input method: ' + (await source()).match(/<key id="c1"[^>]*>/));
+    // a mark typed as a 字符键: as entered; changing with Chinese and English by a click, and back
+    const addChar = async (v) => {
+      await put('字符键打出的文字', v);
+      await js(`document.querySelector('[aria-label="字符键打出的文字"]').nextElementSibling.click()`);
+      await wait(400);
+    };
+    const c1 = async () => (await source()).match(/<key id="c1"[^>]*>/)[0];
+    check(/输入什么就打什么；要跟着中英文变的逗号、句号，用「功能键」里的/.test(await js(`document.getElementById('tab-key').textContent`)), 'the 字符键 field says what it types');
+    await addChar('？');
+    check(/label="？" send="？"/.test(await c1()), 'a 字符键 ？ as entered: ' + await c1());
+    await press('跟着中英文变');
+    check(/label="\{punct:\?\}" send="\?"/.test(await c1()) && /打英文时是「\?」/.test(await js(`document.getElementById('tab-key').textContent`)), 'changing with Chinese and English by a click: ' + await c1());
+    await press('只打「?」');
+    check(/label="\?" send="commit:\?"/.test(await c1()), 'only ? by a click: ' + await c1());
+    await press('跟着中英文变');
+    await press('只打「？」');
+    check(/label="？" send="？"/.test(await c1()), 'or only ？: ' + await c1());
+    // a file's own ways stay as written
+    const ways = '<key id="w1" label="{punct:,}" send="," shortcut="my-own/w1"/><key id="w2" label="，" send="commit:，" shortcut="my-own/w2"/><key id="w3" label="," send="," shortcut="my-own/w3"/>';
+    await type(`(t) => t.replace(/<key id="c1"[^>]*>/, ${JSON.stringify(ways)})`);
+    await js(`document.querySelector('#tabs [data-tab=key]').click()`);
+    await wait(300);
+    check((await source()).includes(ways), 'marks written in a file stay as they are');
     await newBoard('qwerty', 'copies');
     await type(`(t) => t.replace('<row split="halves">', '<row split="halves">\\n    <key id="mine" label="x" send="x" shortcut="copies/mine" width="0.5" when="landscape"/>')`);
     await js(`document.querySelector('#tabs [data-tab=row]').click()`);
