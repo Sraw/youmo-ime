@@ -4,6 +4,7 @@
  */
 package org.fcitx.fcitx5.android.uat
 
+import android.app.AlertDialog
 import android.graphics.Rect
 import android.view.View
 import android.view.accessibility.AccessibilityManager
@@ -39,6 +40,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
+import org.robolectric.shadows.ShadowDialog
 import org.robolectric.shadows.ShadowPopupMenu
 
 /** Where a toolbar button goes from its long press, the bar without its menu key, 🌐 on the bar, the 工具栏 command. */
@@ -411,5 +413,22 @@ class ToolbarPinUatTest {
             assertTrue(h.shown(board))
             assertEquals(emptyList<String>(), h.api.calls.filter { it.startsWith("commitFirst") || it.startsWith("select(") || it.startsWith("sendKey") })
         }
+    }
+
+    // the clear makes the sessions anew: what is typed goes in before it, and nothing is left on the bar
+    @Test
+    @Uat("KB-474")
+    fun clearingRecentPutsWhatIsTypedInFirst() {
+        prefs.set(toolbarButtons, "clear_recent")
+        h.start()
+        expand()
+        val clear = h.described(s(R.string.learning_clear_recent))
+        h.api.inputPanelCached = HostEvent.InputPanel(FormattedText(arrayOf("ni"), intArrayOf(0), 2), FormattedText.Empty, FormattedText.Empty)
+        h.tap(clear)
+        ShadowPopupMenu.getLatestPopupMenu().menu.run { performIdentifierAction(getItem(0).itemId, 0) }
+        h.api.calls.clear()
+        (ShadowDialog.getLatestDialog() as AlertDialog).getButton(AlertDialog.BUTTON_POSITIVE).performClick()
+        h.after(500)
+        assertEquals(listOf("commitFirst", "reset", "learning"), h.api.calls.map { it.substringBefore('(') }.filter { it in setOf("commitFirst", "reset", "learning") })
     }
 }

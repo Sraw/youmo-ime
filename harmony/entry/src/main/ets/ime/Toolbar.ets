@@ -86,6 +86,9 @@ export function toggleToolbar(): void {
 export function togglePanel(): void {
   const open = !TOOLBAR.more;
   if (open) {
+    // what would lie over it: a talk ends as at any press beside it
+    VOICE.outside();
+    Typing.shown.quickList = false;
     TOOLBAR.clearing = '';
     TOOLBAR.pressing = '';
     Typing.shown.clipboard = false;
