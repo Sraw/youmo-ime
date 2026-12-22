@@ -90,7 +90,7 @@ test('each finding is said in Chinese with what it names; one the table lacks as
   assert.equal(LM.words({ key: 'held-popups', args: ['number-row'] }), '这里写的 popups= 不起作用，跟数字行一样');
   assert.equal(LM.words({ key: 'later', args: ['a'] }), 'later：a');
   assert.equal(LM.words({ key: 'pad-letters', args: ['k1'] }), '键「k1」打出的是字母：数字输入框多半不收字母');
-  assert.equal(LM.words({ key: 'base', args: ['nine'] }), 'App 没有这块底稿：九键');
+  assert.equal(LM.words({ key: 'base', args: ['nine'] }), '从哪块键盘改来：App 没有九键');
 });
 
 // as the app's LayoutTextsTest: the same words for what a board lacks
@@ -166,7 +166,10 @@ test('the 新建 dialog refuses an id or a name the app would', () => {
   assert.ok(LM.nameProblem('  ', FORMAT));
   assert.ok(LM.nameProblem('x'.repeat(25), FORMAT));
   assert.deepEqual(LM.suggested('nine', FORMAT), { id: 'my-nine', name: '我的九键' });
-  for (const b of FORMAT.bases) assert.equal(LM.idProblem(LM.suggested(b, FORMAT).id, FORMAT), null, b);
+  // a space between 我的 and a name that starts with a digit or a letter
+  assert.deepEqual(LM.suggested('qwerty', FORMAT, 'x7k2'), { id: 'my-qwerty-x7k2', name: '我的 26 键' });
+  assert.deepEqual(LM.suggested('blank', FORMAT, 'x7k2'), { id: 'my-layout-x7k2', name: '我的键盘' });
+  for (const b of FORMAT.bases) assert.equal(LM.idProblem(LM.suggested(b, FORMAT, 'ab12').id, FORMAT), null, b);
 });
 
 test('the <keyboard> and <meta> are changed in place, a <meta> made first and taken out when left with nothing', () => {
@@ -709,7 +712,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // (form.js, maker.js, style.css) count here too, for what only the theme maker uses of them
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 3_053_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 3_070_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 
@@ -825,6 +828,8 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   assert.equal(LE.labelProblem('other', '{punct:,}{punct:.}'), null);
   assert.match(LE.labelProblem('text', 'a{b'), /不能有 \{ 或 \}/);
   assert.match(LE.labelProblem('case', 'x}'), /不能有/);
+  assert.match(LE.labelProblem('case', 'QW'), /一个字母/);
+  assert.equal(LE.labelText('case', 'Q'), '{case:q}');
   assert.equal(LE.labelProblem('other', '{ime-name}'), null);
   assert.equal(LE.labelProblem('text', '你好'), null);
   for (const raw of [null, 'q', 'commit:你好', 'sym:BackSpace', 'layout:Number', 'shortcut:stroke_h', 'keypad:3', 'lang']) {
@@ -834,9 +839,9 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   assert.deepEqual(LE.actionParts('lang'), { type: 'other', arg: 'lang' });
   assert.equal(LE.actionText('commit', ''), null, 'a kind without its parameter: nothing written');
   const P = FORMAT.prefixes;
-  assert.equal(LE.sharedName({ shortcut: 'g18/we' }, P), '这个键的长按、滑动跟内置的18 键 WE，在 App 的按键字符和快捷键里改');
-  assert.match(LE.sharedName({ shortcut: 'backspace' }, P), /内置的功能键 backspace/);
-  assert.match(LE.sharedName({}, P), /没有自己的名字/);
+  assert.equal(LE.sharedName({ shortcut: 'g18/we' }, P), '长按、上下滑和双击跟 App 自带的「18 键 WE」一样，在 App 的「按键 → 按键字符和快捷键」里设');
+  assert.match(LE.sharedName({ shortcut: 'backspace' }, P), /自带的「功能键 backspace」/);
+  assert.match(LE.sharedName({}, P), /同 id 的键一样/);
   assert.equal(LE.sharedName({ shortcut: 'my-k17/hjk' }, P), null);
 });
 
@@ -884,7 +889,50 @@ test('letter keys merged into a group key: the board grouped, every letter a gro
   assert.deepEqual(LE.merge(xml, [{ row: 0, index: 0 }, { row: 2, index: 0 }]), { error: '只有字母键能合并' });
   const six = [0, 1, 2, 3, 4, 5].map((index) => ({ row: 0, index }));
   assert.deepEqual(LE.merge(xml, six), { error: '分组字母是 1–5 个 a–z 或 ;' });
-  assert.match(LE.MERGED, /^变成分组键盘：只有拼音能用/);
+  assert.match(LE.MERGED, /^只有拼音能用；双拼要分组和 14 键或 18 键的一样/);
+});
+
+test("merging keys leaves no warning of keys it did not touch: the ones a grouped board would find unnamed are named", () => {
+  const unnamed = (x) => [...E.checkLayout(x, FORMAT.version, null).warnings].filter((w) => w.key === 'unnamed').map((w) => w.args[0]);
+  const xml = fresh('qwerty');
+  assert.deepEqual(unnamed(xml), []);
+  const ad = [{ row: 1, index: 0 }, { row: 1, index: 2 }];
+  // as the checker sees a grouped board (held to 18 键's names), the keys qwerty has no name for
+  assert.deepEqual(unnamed(LE.merge(xml, ad).xml), ['semicolon', 'star', 'lookup', 'lookup-on']);
+  const r = LE.merge(xml, ad, null, unnamed);
+  assert.deepEqual([...E.checkLayout(r.xml, FORMAT.version, null).warnings].map((w) => w.key), ['split-scaled']);
+  assert.match(r.xml, /<key id="lookup"[^>]* shortcut="my-qwerty\/lookup"\/>/);
+  assert.deepEqual(errorsOf(r.xml), []);
+  // one unnamed before the merge stays as it was: the merge names only what it made so
+  const before = xml.replace(' shortcut="full/q"', '');
+  assert.deepEqual(unnamed(before), ['q']);
+  assert.doesNotMatch(LE.merge(before, ad, null, unnamed).xml, /shortcut="my-qwerty\/q"/);
+  // taken apart again: a letters board, still nothing warned of
+  const back = LE.takeApart(r.xml, r.at);
+  assert.equal(back.letters, true);
+  assert.deepEqual([...E.checkLayout(back.xml, FORMAT.version, null).warnings], []);
+  // the group key's face read as a group's
+  assert.deepEqual(LE.labelParts('{group:ad}'), { type: 'group', arg: 'ad' });
+  assert.equal(LE.labelText('group', 'ad'), '{group:ad}');
+});
+
+test('a key put into a full row: the row narrowed by fitRow fits, and a split row of other than 9 or 10 keys is only a warning, not asked about at saving', () => {
+  const xml = fresh('qwerty');
+  const added = LE.insert(xml, { row: 0, index: 0 }, LE.charKey(xml, '?'));
+  const wide = LE.located(added, LM.check(E, added, LM.ENV, material, fixed, FORMAT.version).problems).find((p) => p.kind === 'wide');
+  assert.ok(wide && wide.row === 0 && wide.level === 'error', JSON.stringify(wide));
+  const fit = LE.fitRow(added, 0, wide.over);
+  const after = LM.check(E, fit, LM.ENV, material, fixed, FORMAT.version).problems;
+  assert.deepEqual(after.filter((p) => p.level === 'error'), []);
+  // 11 keys in a row split in halves: shrunk whole when split, said as a warning of kind halves
+  const halves = LE.located(fit, after).filter((p) => p.kind === 'halves');
+  assert.equal(halves.length, 1);
+  assert.equal(halves[0].level, 'warning');
+  const saved = LM.saveCheck(E, fit, FORMAT.version, material);
+  assert.deepEqual(saved.errors, []);
+  assert.ok(saved.warnings.some((p) => p.kind === 'halves'));
+  // what the page asks about at saving (ui.js's save): the typed ? only, never the halves
+  assert.deepEqual(saved.warnings.filter((p) => p.kind !== 'halves').map((p) => p.key), ['commits']);
 });
 
 test('a group of three letters or more is written out in capitals, the reader taking it', () => {
@@ -1123,7 +1171,7 @@ test('the id and name offered are cut to the format\'s limits', () => {
 test('a layout from an example: its id and name, the example\'s notes and <meta> gone, its own keys named by the new id', () => {
   for (const x of EXAMPLES) {
     const s = LM.suggested(x, FORMAT);
-    assert.deepEqual(s, { id: 'my-' + x.id, name: '我的' + x.label });
+    assert.deepEqual(s, { id: 'my-' + x.id, name: '我的' + (/^[A-Za-z0-9]/.test(x.label) ? ' ' : '') + x.label });
     assert.equal(LM.idProblem(s.id, FORMAT), null);
     assert.equal(LM.nameProblem(s.name, FORMAT), null);
     const xml = LM.fromExample(E, x, s.id, s.name);

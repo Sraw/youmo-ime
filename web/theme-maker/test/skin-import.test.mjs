@@ -181,7 +181,9 @@ test('a file picked that is neither a theme nor a skin is refused in words the t
   const photo = png({ w: 1, h: 1, argb: [0xff336699] });
   const layout = new Uint8Array(readFileSync(join(here, '..', 'examples', 'layouts', 'k17.layout')));
   const words = async (name, bytes) => M.openError(await M.open(E, L, FORMAT, bytes, name, nodeIo).catch((e) => e));
-  assert.equal(await words('照片.png', photo), '这不是主题文件（.theme 或 theme.xml）');
+  assert.equal(await words('照片.png', photo), '这是一张图片：想用它做背景，点「新建」›「选照片…」');
+  // the layout maker opens a theme with no file's name: no 新建 › 选照片 there
+  assert.equal(M.openError(await M.open(E, L, FORMAT, photo).catch((e) => e)), '这是一张图片，不是主题文件');
   assert.equal(await words('x.bin', Uint8Array.of(0, 1, 2, 250)), '这不是主题文件（.theme 或 theme.xml）');
   assert.equal(await words('notes.xml', enc('<?xml version="1.0"?><notes/>')), '这不是主题文件（.theme 或 theme.xml）');
   assert.equal(await words('k17.layout', layout), '这是布局文件，不是主题：点预览上方的「打开 .layout…」打开');
@@ -264,7 +266,7 @@ test('a ZIP that is not a theme, or a broken .theme, is refused as before where 
   const cut = theme.subarray(0, theme.length - 30);
   const before = await M.open(E, L, FORMAT, cut).catch((e) => e);
   assert.ok(!before.reason && M.openError(before), 'the theme reader\'s own error');
-  assert.equal(M.openError(before), '这不是主题文件（.theme 或 theme.xml）', 'the words ST-212 says');
+  assert.equal(M.openError(before), '文件不完整，可能没下载完：重新下载再打开', 'the words ST-212 says');
   // the theme maker, a .theme: the theme's words, not a skin's
   assert.equal(M.openError(await openSkin('nord.theme', cut).catch((e) => e)), M.openError(before));
   // a broken .zip read as neither: the theme's words too

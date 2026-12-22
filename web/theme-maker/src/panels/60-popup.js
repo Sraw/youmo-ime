@@ -1,5 +1,5 @@
 // 弹出: the key's bubble (`preview`, T4b's shape, tail, size and offset), the long
-// press's keys (`popup`, the one in focus `:selected`) and the menu (`menu`). The preview shows each (环境 → 显示).
+// press's keys (`popup`, the one in focus `:selected`) and the menu (`menu`). The preview shows each (换手机看 → 显示).
 (function (root) {
   'use strict';
   const panels = root.YoumoPanels;

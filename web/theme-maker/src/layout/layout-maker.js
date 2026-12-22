@@ -64,7 +64,7 @@
   // the attributes as the form names them; one with no field here is said as written
   const ATTR = {
     width: '宽度', rows: '跨行', label: '显示的字', icon: '图标', a11y: '读屏念', kind: '种类', letters: '分组字母', lean: '落点', send: '点按', 'long-press': '长按',
-    'swipe-up': '上滑', 'swipe-down': '下滑', 'double-tap': '双击', height: '行高', indent: '缩进', columns: '列数', name: '名字', family: '种类', 'based-on': '底稿', 'on-split': '分体时',
+    'swipe-up': '上滑', 'swipe-down': '下滑', 'double-tap': '双击', height: '行高', indent: '缩进', columns: '列数', name: '名字', family: '种类', 'based-on': '从哪块键盘改来', 'on-split': '分体时',
     shortcut: '按键名', when: '出现条件', list: '类别', direction: '方向', show: '显示几项', author: '作者', version: '版本', license: '许可', description: '说明', 'min-app': '最低 App',
   };
   const attrName = (a) => (Object.hasOwn(ATTR, a) ? q(ATTR[a]) : ' ' + a + '= ');
@@ -212,7 +212,7 @@
     'label-long': ([key, max]) => '键' + q(key) + '显示的字太长：最多 ' + max + ' 个字符',
     include: ([src]) => 'App 没有叫' + q(src) + '的片段（include 只能引用 App 自带的）',
     'layout-target': ([action]) => q(action) + '切换到的面板 App 没有',
-    base: ([board]) => 'App 没有这块底稿：' + (APP_BOARD_LABEL[board] || board),
+    base: ([board]) => '从哪块键盘改来：App 没有' + (APP_BOARD_LABEL[board] || board),
     scene: ([where, msg]) => inPlace(where) + said(msg).message,
     blank: ([key, where]) => '键' + q(key) + inPlace(where) + '什么都不显示：给它填「显示的字」，或选一个图标',
     'name-no-slash': ([name]) => '按键名' + q(name) + '不是 App 的：新键的名字写成「布局 id/键 id」',
@@ -220,7 +220,7 @@
     lacks: (args) => lacks(args),
     groups: ([why]) => '字母分组不对：' + said(why).message,
     'hidden-chars': ([field]) => field + '里有看不见的字符（控制字符、方向字符、零宽字符或换行）',
-    command: ([key, action]) => '键' + q(key) + '的 ' + action + ' 是命令：字母键和空格只能用底稿同一个键上有的命令',
+    command: ([key, action]) => '键' + q(key) + '的 ' + action + ' 是命令：字母键和空格只能用原来那块键盘同一个键上有的命令',
     'no-way': (boards) => '没有键能切到' + boards.map((b) => BOARD_LABEL[b] || b).join('、'),
     narrow: ([key]) => '键' + q(key) + '很窄，可能不好按',
     commits: ([n]) => n + ' 个键点按打出写死的文字（导入时 App 会列给用户看）',
@@ -409,14 +409,18 @@
 
   /**
    * The id and name a layout from [base] (or an example, `{id, label}`) is offered first, each within [format]'s limits
-   * (an example's long id cut, no hyphen left at its end).
+   * (an example's long id cut, no hyphen left at its end). [tag]: put at the id's end, so that two made from one base
+   * are two in the app, not one updated.
    */
-  function suggested(base, format) {
-    if (base === 'blank') return { id: 'my-layout', name: '我的键盘' };
+  function suggested(base, format, tag = '') {
+    const end = tag ? '-' + tag : '';
+    const cut = (id) => (id.slice(0, format.limits.id - end.length).replace(/-+$/, '') + end);
+    if (base === 'blank') return { id: cut('my-layout'), name: '我的键盘' };
     const from = typeof base === 'string' ? { id: base, label: BASE_LABEL[base] } : base;
     return {
-      id: ('my-' + from.id).slice(0, format.limits.id).replace(/-+$/, ''),
-      name: ('我的' + from.label).slice(0, format.limits.name),
+      id: cut('my-' + from.id),
+      // 「我的 26 键」, 「我的九键」
+      name: ('我的' + (/^[\x21-\x7e]/.test(from.label) ? ' ' : '') + from.label).slice(0, format.limits.name),
     };
   }
 

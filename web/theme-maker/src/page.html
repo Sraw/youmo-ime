@@ -79,6 +79,21 @@
 .shot canvas { background: var(--line); }
 .shot[hidden] { display: none !important; }
 #new-panel .cards:has(> [hidden]) { display: none; }
+#new-panel .lead { margin: 0; font-size: 13px; }
+/* a colour: its swatch, 不透明度 over its slider, the code only while 显示颜色代码 is on */
+.color .alpha { display: inline-flex; flex-direction: column; font-size: 11px; color: var(--muted); line-height: 1.2; }
+.color .expr { display: none; }
+body.codes .color .expr { display: inline-block; }
+.check { display: flex; align-items: center; gap: 8px; padding: 4px 0; font-size: 13px; }
+.check input { flex: none; }
+.codes-row { margin-top: 10px; color: var(--muted); }
+.row .under { flex-basis: 100%; }
+/* a theme that cannot be drawn: the last one drawn, faded, and why */
+#preview.stale { opacity: .35; }
+.stale-note { margin: 4px 0; font-size: 12px; color: var(--err); text-align: center; }
+.stale-note[hidden] { display: none; }
+#env-custom { display: flex; flex-direction: column; gap: 8px; }
+#env-custom[hidden] { display: none; }
 @media (max-width: 899px) {
   #main { grid-template-rows: auto minmax(0, 1fr) auto auto; }
   #edit { grid-row: 2; }
@@ -110,6 +125,18 @@
   .fold > summary { min-height: 40px; padding: 10px 0; }
   #problems button { min-height: 40px; }
 }
+/* a phone on its side: the preview beside the editing, the tabs under the editing */
+@media (max-width: 899px) and (orientation: landscape) and (max-height: 560px) {
+  #main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); grid-template-rows: minmax(0, 1fr) auto auto; }
+  #preview-area, #preview-area.folded { grid-row: 1 / 4; grid-column: 1; height: auto; border-bottom: 0; border-right: 1px solid var(--line); }
+  #preview { max-height: calc(100vh - 130px - var(--ai-tip)); }
+  #preview-area.choosing #preview { max-height: calc(100vh - 180px - var(--ai-tip)); }
+  #edit { grid-row: 1; grid-column: 2; }
+  #problems-area { grid-row: 2; grid-column: 2; }
+  #tabs { grid-row: 3; grid-column: 2; }
+  #fold { display: none !important; }
+  #preview-area.folded :is(#preview, #board-now, #add-pick, #picked) { display: revert; }
+}
 @media (min-width: 900px) {
   #main { grid-template-columns: minmax(0, 1fr) minmax(420px, 1fr); grid-template-rows: auto minmax(0, 1fr) auto; }
   #preview-area { grid-row: 1 / 3; }
@@ -131,7 +158,7 @@
     <button data-act="new" role="menuitem">新建…</button>
     <button data-act="open" role="menuitem">打开文件…</button>
     <button data-act="save" role="menuitem">保存 .theme</button>
-    <button data-act="env" role="menuitem" class="narrow">预览环境…</button>
+    <button data-act="env" role="menuitem" class="narrow">换手机看…</button>
     <button data-act="help" role="menuitem" class="narrow">帮助</button>
     <button data-ai="open" role="menuitem" class="narrow" aria-haspopup="dialog">让 AI 替你做主题…</button>
     <a role="menuitem" class="link narrow" href="layout/">做键盘布局</a>
@@ -141,7 +168,7 @@
   <button id="name" class="name" title="改名字"></button>
   <span class="grow"></span>
   <button id="dark" aria-pressed="false">浅色</button>
-  <button id="env" title="预览用的设备、横竖屏、输入法">环境</button>
+  <button id="env" title="预览用的手机、横竖屏、输入法">换手机看</button>
   <button id="help-button">帮助</button>
   <a class="link" href="layout/">键盘布局</a>
   <button id="save" class="primary" title="Ctrl+S">保存</button>
@@ -163,9 +190,10 @@
   <section id="preview-area">
     <div id="boards" class="boards" role="radiogroup" aria-label="键盘"></div>
     <canvas id="preview" tabindex="0" role="application" aria-label="键盘预览：方向键选要改的键" aria-describedby="picked"></canvas>
+    <p id="preview-stale" class="stale-note" role="status" hidden></p>
     <div class="pick-row">
       <button id="board-now" aria-expanded="false" aria-controls="boards" title="换一块键盘看"></button>
-      <span id="picked" class="muted"></span>
+      <span id="picked" class="muted" aria-live="polite"></span>
       <span id="showing" class="muted"></span>
       <button id="add-pick" aria-pressed="false" title="开着时点键是加选或取消（电脑上也可以按住 Shift 点）">加选</button>
       <button id="fold" aria-expanded="true">收起预览</button>
@@ -192,11 +220,13 @@
 </main>
 <dialog id="env-panel">
   <form method="dialog" id="env-form">
-    <h2>预览环境</h2>
-    <label>设备 <select id="env-device"></select></label>
-    <label>宽 px <input id="env-w" type="number" min="200" max="4000"></label>
-    <label>高 px <input id="env-h" type="number" min="200" max="4000"></label>
-    <label>密度 <input id="env-density" type="number" min="0.75" max="5" step="0.025"></label>
+    <h2>换手机看</h2>
+    <label>手机 <select id="env-device"></select></label>
+    <div id="env-custom" hidden>
+      <label>宽 px <input id="env-w" type="number" min="200" max="4000"></label>
+      <label>高 px <input id="env-h" type="number" min="200" max="4000"></label>
+      <label>密度 <input id="env-density" type="number" min="0.75" max="5" step="0.025"></label>
+    </div>
     <label><input id="env-landscape" type="checkbox"> 横屏</label>
     <label>形态 <select id="env-form-kind"></select></label>
     <label>Shift <select id="env-shift"><option value="none">关</option><option value="once">一次</option><option value="lock">锁定</option></select></label>
@@ -211,13 +241,12 @@
 <dialog id="new-panel">
   <form method="dialog">
     <h2 tabindex="-1" autofocus>新建主题</h2>
+    <p class="lead">给幽默输入法做键盘主题：做好存成 .theme 文件，在 App 里导入。还没装 App？<a href="https://github.com/Sraw/youmo-ime/releases/latest" target="_blank" rel="noopener">下载幽默输入法</a></p>
     <aside class="ai-tip" aria-label="让 AI 替你做">
       <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
       <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
       <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
     </aside>
-    <label class="row new-name">名字 <input id="new-name" type="text" maxlength="64" placeholder="我的主题" autocomplete="off"></label>
-    <p class="muted">做第二个时换个名字：手机上有同名的主题，导入会把它换掉。</p>
     <h3>用一张照片</h3>
     <div class="cards"><button type="button" id="photo" aria-pressed="false" hidden></button></div>
     <button type="button" id="from-image">选照片…</button>
@@ -227,6 +256,8 @@
       <div id="image-base" class="cards" role="radiogroup" aria-label="照片主题的按键样子"></div>
       <div class="cards" role="radiogroup" aria-label="浅色还是深色"><label><input type="radio" name="image-tone" value="light" checked> 浅色</label><label><input type="radio" name="image-tone" value="dark"> 深色</label></div>
     </details>
+    <label class="row new-name">名字 <input id="new-name" type="text" maxlength="64" placeholder="我的主题" autocomplete="off"></label>
+    <p class="muted">手机上有同名的主题时，导入会把它换掉：做第二个时换个名字。</p>
     <h3>从做好的示例改</h3>
     <div id="examples" class="cards"></div>
     <h3>从内置主题改</h3>
@@ -248,11 +279,12 @@
     <h2>已保存 <span id="saved-name"></span></h2>
     <p id="saved-notes" class="muted" hidden></p>
     <ul id="saved-ways" class="ways">
-      <li data-on="computer"><b>在电脑上</b>先把这个文件传到手机：用微信、QQ 发给自己，隔空投送，或数据线拷过去。</li>
-      <li data-on="android"><b>安卓</b>打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」，再点它的卡片用上。</li>
-      <li data-on="harmony"><b>鸿蒙</b>打开幽默输入法 → 设置 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」。</li>
-      <li data-on="iphone"><b>iPhone</b>先把文件存到「文件」App，再打开幽默输入法 → 外观 → 导入主题文件，选它。</li>
+      <li data-on="computer"><b>在电脑上</b>文件在电脑的「下载」文件夹里。先传到手机：用微信、QQ 发给自己，隔空投送，或数据线拷过去。</li>
+      <li data-on="android"><b>安卓</b>文件一般在「下载」里。打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」，再点它的卡片用上。</li>
+      <li data-on="harmony"><b>鸿蒙</b>文件一般在「下载」里。打开幽默输入法 → 设置 → 外观 → 主题 → 新增主题 → 导入主题文件，选这个文件，点「导入」。</li>
+      <li data-on="iphone"><b>iPhone</b>浏览器问要不要下载时点下载，文件存在「文件」App 的「下载」里。再打开幽默输入法 → 外观 → 导入主题文件，选它。</li>
     </ul>
+    <p class="muted">App 说导入不了？在这里打开这个文件，看「问题」里写的原因。</p>
     <button value="close">知道了</button>
   </form>
 </dialog>
@@ -273,9 +305,9 @@
     <h2>怎么做一个主题</h2>
     <ol>
       <li>「文件 › 新建」：选一张照片、一个示例或内置主题，点「新建」；或者打开一个 .theme 文件（4.0、3.0、2.1 都行）；别的输入法的皮肤（百度、讯飞、搜狗手机版、FlorisBoard、同文）也能打开，转成主题再改。文件也可以直接拖进页面。</li>
-      <li>上面是预览，预览上方那一排换键盘，最后一个「打开 .layout…」看主题画在自己的布局文件上的样子；点一个键就改它，按住 Shift 点或先点「加选」可以选几个；「环境」换设备、横竖屏。手机上点「26 键」换键盘，点「收起预览」把预览收成一条。</li>
+      <li>上面是预览，预览上方那一排换键盘，最后一个「打开 .layout…」看主题画在自己的布局文件上的样子；点一个键就改它，按住 Shift 点或先点「加选」可以选几个；「换手机看」换手机、横竖屏。手机上点「26 键」换键盘，点「收起预览」把预览收成一条。</li>
       <li>「颜色」「背景」「按键」三页改得最多；字和图标、候选栏、弹出、面板和窗口、尺寸、动效、按键音、宠物、名字和作者在「更多」里；「更多 › 源码」是 theme.xml 全文。</li>
-      <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条就到改它的地方。</li>
+      <li>「问题」里有错误时不能保存（App 会拒收），警告可以不管。点一条就到改它的地方。App 说导入不了？在这里打开这个文件，看「问题」里写的原因。</li>
       <li>点「保存」（电脑上也可以按 Ctrl+S），再在手机上：打开幽默输入法 → 外观 → 主题 → 新增主题 → 导入主题文件（iPhone 上是 外观 → 导入主题文件）。</li>
     </ol>
     <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>

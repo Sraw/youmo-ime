@@ -80,8 +80,8 @@ async function main() {
     await enter('my-k18');
     await until(`!document.getElementById('new-panel').open`, '新建 did not close on Enter');
     const made = await source();
-    check(/id="my-k18"/.test(made) && /name="我的18 键"/.test(made) && /based-on="k18"/.test(made), 'a new layout from 18 键 under its id, name and based-on');
-    check((await js(`document.getElementById('name').textContent`)) === '我的18 键', 'its name in the top bar');
+    check(/id="my-k18"/.test(made) && /name="我的 18 键"/.test(made) && /based-on="k18"/.test(made), 'a new layout from 18 键 under its id, name and based-on');
+    check((await js(`document.getElementById('name').textContent`)) === '我的 18 键', 'its name in the top bar');
     check(/^0 个错误/.test(await count()) || (await count()) === '没有', 'no errors: ' + (await count()));
     const upright = await canvas();
     check(upright[0] === 1080 && upright[1] > 600, 'drawn the phone\'s width: ' + upright);
@@ -319,13 +319,13 @@ async function main() {
     await js(`document.getElementById('undo').click()`);
 
     await click('e');
-    const shared = await js(`[document.getElementById('tab-key').textContent, document.querySelector('#tab-key select[aria-label=长按]').disabled, document.querySelector('#tab-key select[aria-label=点按]').disabled]`);
-    check(/跟内置的26 键 E，在 App 的按键字符和快捷键里改/.test(shared[0]) && shared[1] && !shared[2], 'E (full/e): its long press read-only, said why; its tap not');
+    const shared = await js(`[document.getElementById('tab-key').textContent, !!document.querySelector('#tab-key select[aria-label=长按], #tab-key input[aria-label=长按列表]'), document.querySelector('#tab-key select[aria-label=点按]').disabled]`);
+    check(/跟 App 自带的「26 键 E」一样，在 App 的「按键 → 按键字符和快捷键」里设/.test(shared[0]) && !shared[1] && !shared[2], 'E (full/e): its long press and swipes one sentence, no rows that cannot be changed; its tap not');
 
     await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=字符键打出的文字]'); i.value = '你好'; })()`);
     await js(`[...document.querySelectorAll('#tab-key button')].filter((x) => x.textContent === '加')[1].click()`);
     await wait(300);
-    check(/<key id="c1" label="你好" send="commit:你好" shortcut="my-qwerty\/c1"\/>/.test(await source()) && (await rowIds(0)).startsWith('q w c1 e'), '字符键 加 left of E, its own name: ' + await rowIds(0));
+    check(/<key id="c1" label="你好" send="commit:你好" shortcut="my-qwerty\/c1"[^>]*\/>/.test(await source()) && (await rowIds(0)).startsWith('q w c1 e'), '字符键 加 left of E, its own name: ' + await rowIds(0));
     await js(`(() => { const s = document.querySelector('#tab-key select[aria-label=长按]'); s.value = 'commit'; s.dispatchEvent(new Event('change')); })()`);
     await wait(200);
     await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=长按的参数]'); i.value = '您好'; i.dispatchEvent(new Event('change')); })()`);
@@ -338,6 +338,30 @@ async function main() {
     await wait(300);
     check(!/id="c1"/.test(await source()), '删除 takes it out');
 
+    // a key added to a full row: the row narrowed by itself, a step of its own, said so; saved with only the split
+    // row's warning, which stays in 问题 and is not asked about
+    await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}`);
+    await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+    await wait(500);
+    await click('q');
+    await js(`document.querySelector('#tab-key [aria-label=加功能键] button[title=comma]').click()`);
+    await wait(600);
+    const fitted = await source();
+    check((await js(`document.getElementById('toast').textContent`)) === '这一行已压窄，可以撤销' && /^0 个错误/.test(await count()) && (await rowIds(0)).split(' ').length === 11,
+      '加 into a full row: narrowed, said so, no error: ' + (await count()) + ' ' + await rowIds(0));
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    check(/^1 个错误/.test(await count()) && (await rowIds(0)).split(' ').length === 11, '↶ once: the narrowing undone, the key still there: ' + (await count()));
+    await js(`document.getElementById('redo').click()`);
+    await wait(500);
+    check((await source()) === fitted, '↷: narrowed again');
+    check(/分体时这一行有 11 个键/.test(await js(`document.getElementById('problems').textContent`)), 'the split row said in 问题');
+    await js(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }`);
+    await js(`document.getElementById('save').click()`);
+    await wait(600);
+    check(!(await js(`document.getElementById('export-panel').open`)) && (await js(`window.__saved`)).length === 1, 'saved without asking about the split row: ' + JSON.stringify(await js(`window.__saved`)));
+    await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
+
     await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}`);
     await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
     await wait(500);
@@ -346,9 +370,37 @@ async function main() {
     await press('合并成一个分组键');
     await wait(500);
     const merged = await source();
-    check(/family="grouped"/.test(merged) && /<key id="qw" label="\{group:qw\}" letters="qw" shortcut="my-qwerty\/qw" width="2"\/>/.test(merged) && /变成分组键盘/.test(await js(`document.getElementById('toast').textContent`)),
-      '合并 Q W: one group key, the board grouped, the note shown');
-    check(/^0 个错误/.test(await count()) || (await count()) === '没有', 'merged: no errors: ' + (await count()));
+    check(/family="grouped"/.test(merged) && /<key id="qw" label="\{group:qw\}" letters="qw" shortcut="my-qwerty\/qw" width="2"\/>/.test(merged),
+      '合并 Q W: one group key, the board grouped');
+    // the keys it did not touch named as they need: none warned of (the first row not split in halves: no other warning)
+    check(/^0 个错误，0 个提醒/.test(await count()) || (await count()) === '没有', 'merged: no errors, no warnings: ' + (await count()) + ' ' + await js(`document.getElementById('problems').textContent`));
+    const note = await js(`[document.getElementById('grouped-note').hidden, document.getElementById('grouped-note').textContent, document.getElementById('tab-key').textContent]`);
+    check(!note[0] && /^分组键盘：只有拼音能用；双拼要分组和 14 键或 18 键的一样/.test(note[1]), 'merged: what it is typed with said on the page while it is grouped: ' + note[1]);
+    check(/键 QW（分组）/.test(note[2]), 'the group key named as 「QW（分组）」: ' + note[2].slice(0, 40));
+    // the page's own name of a group is never written as the key's words
+    const kindTo = async (v) => {
+      await js(`(() => { const k = document.querySelector('#tab-key select[aria-label=显示的字是]'); k.value = ${JSON.stringify(v)}; k.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await wait(500);
+      const kind = await js(`document.querySelector('#tab-key select[aria-label=显示的字是]').value`);
+      return [kind, /<key id="qw"[^>]*? label="([^"]*)"/.exec(await source())?.[1], await js(`document.querySelector('#tab-key input[aria-label=显示的字]').value`)];
+    };
+    const kinds = {};
+    for (const v of ['text', 'case', 'punct', 'other']) {
+      kinds[v] = [...await kindTo(v), /^0 个错误|^没有/.test(await count())];
+      await kindTo('group');
+    }
+    check(String(kinds.text) === 'text,QW,QW,true' && kinds.case[0] === 'group' && Object.values(kinds).every((k) => !/分组/.test(k[1]) && k[3]) && (await source()) === merged, 'a group key\'s 显示的字 made another kind: its letters written, and back: ' + JSON.stringify(kinds));
+
+    await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}.replace(/<key id="q"([^>]*?) shortcut="[^"]*"/, '<key id="q"$1 shortcut="full/q" long-press="commit:Q"')`);
+    await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+    await wait(500);
+    await click('q');
+    const also = await js(`document.getElementById('tab-key').textContent`);
+    check(/源码里给它另写了：长按（long-press）。/.test(also), 'a key of the app\'s name with its own long press in the source: said: ' + also.slice(-120));
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    check((await source()) === merged, 'undone: the merged board again');
+    await click('qw');
 
     const keyPress = async (k, code, vk, modifiers = 0) => {
       for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, modifiers });
@@ -412,7 +464,7 @@ async function main() {
     await js(`(() => { const s = document.querySelector('#tab-key select[aria-label=显示的字是]'); s.value = 'none'; s.dispatchEvent(new Event('change', { bubbles: true })); })()`);
     await wait(300);
     check(await js(`document.querySelector('#tab-key input[aria-label=显示的字]').disabled`), '不显示字: the label field off');
-    await type(`(t) => t.replace('</keyboard>', '  <row>\\n    <key id="z9" label="z" send="z"><popup from="preset" preset="q" in-row="2"/></key>\\n  </row>\\n</keyboard>')`);
+    await type(`(t) => t.replace('</keyboard>', '  <row>\\n    <key id="z9" label="z" send="z" shortcut="my-qwerty/z9"><popup from="preset" preset="q" in-row="2"/></key>\\n  </row>\\n</keyboard>')`);
     await click('z9');
     check(/这个键的长按来自键 q/.test(await keyTab()), 'a preset long press: where it comes from said');
     await js(`(() => { const i = document.querySelector('#tab-key input[aria-label=长按列表]'); i.value = '甲'; i.dispatchEvent(new Event('change', { bubbles: true })); })()`);
@@ -425,6 +477,14 @@ async function main() {
     await click('backspace');
     const icon = await js(`(() => { const c = document.querySelector('#tab-key canvas.icon'); return [document.querySelector('#tab-key select[aria-label=图标]').value, Array.from(c.getContext('2d').getImageData(0, 0, c.width, c.height).data).some((v, i) => i % 4 === 3 && v > 0)]; })()`);
     check(icon[0] === 'backspace' && icon[1], '⌫: its icon chosen and drawn beside the list: ' + icon);
+    // the list in the theme maker's words, and a picture of each to choose by
+    const iconNamed = await js(`[document.querySelector('#tab-key select[aria-label=图标] option[value=backspace]').textContent, document.querySelectorAll('#tab-key .icon-grid button svg').length, document.querySelector('#tab-key .icon-grid button.on').getAttribute('aria-label')]`);
+    check(iconNamed[0] === '退格（backspace）' && iconNamed[1] > 50 && iconNamed[2] === '退格', '图标: named in words, pictures to choose by: ' + iconNamed);
+    await js(`document.querySelector('#tab-key .icon-grid').open = true; document.querySelector('#tab-key .icon-grid button[aria-label=表情]').click()`);
+    await wait(300);
+    check(/<key id="backspace"[^>]* icon="emoji"/.test(await source()) && (await js(`document.querySelector('#tab-key .icon-grid').open`)), 'a picture clicked: its icon, the pictures still open');
+    await js(`document.getElementById('undo').click()`);
+    await wait(300);
     await js(`document.querySelector('#tabs [data-tab=row]').click()`);
     await press('加一行');
     await wait(300);
@@ -473,6 +533,8 @@ async function main() {
     await js(`(() => { const s = document.querySelector('#tab-board select[aria-label=分体方式]'); s.value = 'none'; s.dispatchEvent(new Event('change')); })()`);
     await wait(300);
     check(/<keyboard[^>]* on-split="none"/.test(await source()), '整块: on-split="none"');
+    const board = await js(`[document.getElementById('tab-board').textContent, !!document.querySelector('#tab-board details:not([open]) input[aria-label=id]'), !!document.querySelector('#tab-board select[aria-label=从哪块键盘改来]')]`);
+    check(!/底稿/.test(board[0]) && board[1] && board[2], '整块: 从哪块键盘改来; the id given, under 更多: ' + board);
 
     await b.send('Emulation.setDeviceMetricsOverride', { width: 360, height: 760, deviceScaleFactor: 2, mobile: true });
     await wait(500);
@@ -502,23 +564,46 @@ async function main() {
       await wait(300);
     };
     await tap(await at('r1c3'));
-    check(/键 r1c3/.test(await keyTab()), 'a tap selects: r1c3');
+    // a group key named by its letters: 「DFG（分组）」
+    const r1c3 = await js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows.flatMap((r) => r.cells).find((c) => c.a.id === 'r1c3').a.letters.replace(/ /g, '').toUpperCase() + '（分组）'`);
+    check((await keyTab()).includes('键 ' + r1c3), 'a tap selects: r1c3, named ' + r1c3);
     await js(`document.querySelector('#tabs [data-tab=row]').click()`);
     await finger(await at('r1c5'), { ...(await at('r1c5')), y: (await at('r1c5')).y + 120 }, 0);
     check((await js(`document.getElementById('tab-row').hidden`)) === false, 'a swipe over the preview: the 行 tab still shown');
+    // 加选: each tap adds a key, as Shift does with a mouse
+    await js(`document.querySelector('#tabs [data-tab=key]').click(); document.getElementById('add-pick').click()`);
+    await tap(await at('r1c5'));
+    await tap(await at('r1c6'));
+    check(/选了 3 个/.test(await keyTab()) && (await js(`document.getElementById('add-pick').getAttribute('aria-pressed')`)) === 'true', '加选 on: taps add keys: ' + (await keyTab()).slice(0, 20));
+    await js(`document.getElementById('add-pick').click()`);
+    await tap(await at('r1c5'));
+    check(!/选了/.test(await keyTab()), '加选 off: a tap selects one again');
+    // 保存 among the tabs, as the theme maker's
+    await js(`window.__saved = []; HTMLAnchorElement.prototype.click = function () { window.__saved.push(this.download); }`);
+    await js(`document.querySelector('#tabs [data-tab=save]').click()`);
+    await wait(200);
+    const saveTab = await js(`[getComputedStyle(document.querySelector('#tabs [data-tab=save]')).display, document.getElementById('tab-save').hidden, document.getElementById('tab-save').textContent]`);
+    check(saveTab[0] !== 'none' && !saveTab[1] && /保存 \.layout/.test(saveTab[2]), 'a phone: 保存 among the tabs: ' + saveTab);
+    await js(`[...document.querySelectorAll('#tab-save button')].find((x) => x.textContent === '保存 .layout').click()`);
+    await wait(600);
+    check((await js(`window.__saved`)).length === 1, '保存 .layout on the tab saves: ' + JSON.stringify(await js(`window.__saved`)));
+    await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await wait(300);
     const dialogWide = await js(`[document.documentElement.scrollWidth, document.getElementById('new-panel').getBoundingClientRect().right, document.querySelectorAll('#layout-examples button').length]`);
     check(dialogWide[0] <= 360 && dialogWide[1] <= 360 && dialogWide[2] === 3, '新建 at 360 px: three examples, nothing wider than the screen: ' + dialogWide);
     await b.send('Emulation.clearDeviceMetricsOverride');
     await wait(300);
+    check(await js(`document.getElementById('tab-save').hidden && !!document.querySelector('#tabs [aria-selected=true]').offsetHeight`), 'widened on 保存: another tab shown, chosen');
+    check((await js(`getComputedStyle(document.querySelector('#tabs [data-tab=save]')).display`)) === 'none', 'a computer: 保存 in the top bar, not among the tabs');
+    check((await js(`document.getElementById('new-more').open`)) === false, '新建: the id given, under 更多');
     await js(`document.querySelector('#layout-examples [data-example=azerty]').click()`);
     const offered = await js(`[document.getElementById('new-id').value, document.getElementById('new-name').value, document.getElementById('new-note').textContent, document.querySelector('#layout-examples [data-example=azerty]').getAttribute('aria-pressed'), document.querySelector('#bases [data-base=qwerty]').getAttribute('aria-pressed')]`);
-    check(offered[0] === 'my-azerty' && offered[1] === '我的AZERTY' && /法语/.test(offered[2]) && offered[3] === 'true' && offered[4] === 'false', '从示例开始: AZERTY chosen, its id, name and note offered: ' + offered);
+    check(/^my-azerty-[a-z2-9]{4}$/.test(offered[0]) && offered[1] === '我的 AZERTY' && /法语/.test(offered[2]) && offered[3] === 'true' && offered[4] === 'false', '从示例开始: AZERTY chosen, its id, name and note offered: ' + offered);
     await js(`document.getElementById('new-make').click()`);
     await until(`!document.getElementById('new-panel').open`, '新建 from an example did not close');
     const fromExample = await source();
-    check(/id="my-azerty"/.test(fromExample) && /based-on="qwerty"/.test(fromExample) && !/<meta|<!--/.test(fromExample) && /<row split="halves">\s*<key id="a"/.test(fromExample), 'a layout from AZERTY: its id, the example\'s rows, no <meta>');
+    check(fromExample.includes('id="' + offered[0] + '"') && /based-on="qwerty"/.test(fromExample) && !/<meta|<!--/.test(fromExample) && /<row split="halves">\s*<key id="a"/.test(fromExample), 'a layout from AZERTY: its id, the example\'s rows, no <meta>');
     check(/^0 个错误/.test(await count()) || (await count()) === '没有', 'AZERTY: no errors: ' + (await count()));
     await js(`document.querySelector('#file-menu [data-act=new]').click()`);
     await js(`document.querySelector('#layout-examples [data-example=big-number]').click()`);
@@ -828,7 +913,7 @@ async function main() {
     };
     await js(`document.querySelectorAll('dialog[open]').forEach((d) => d.close())`);
     await newOne('qwerty', 'my-qwerty');
-    await type(`(t) => t.replace('name="我的26 键"', 'name="做了一半"')`);
+    await type(`(t) => t.replace('name="我的 26 键"', 'name="做了一半"')`);
     await settled();
     const half = await source();
     check(/做了一半/.test(half) && (await draftText()) === half, 'a layout half made is the draft');
@@ -845,7 +930,7 @@ async function main() {
     await js(`document.getElementById('redo').click()`);
     await settled();
     check(/id="other"/.test(await source()) && (await draftText()) === half, 'redone, nothing made of it: the draft still the one half made');
-    await type(`(t) => t.replace('name="我的18 键"', 'name="又做"')`);
+    await type(`(t) => t.replace('name="我的 18 键"', 'name="又做"')`);
     await settled();
     check(/又做/.test(await draftText()), 'something made of the new one: it is the draft');
     await undo();

@@ -230,13 +230,17 @@
   }
 
   // a file refused (youmo-lib's ThemeError codes) in words that say what to do: the theme maker's and the layout page's
+  // readZip's words for a ZIP cut short or damaged: a download that stopped part way
+  const BROKEN_ZIP = /^not a zip$|central directory|local header|runs past|not the size|more than its zip|^CRC/;
   function openError(e) {
     if (e && e.reason) return skinError(e);
     switch (e && e.code) {
       case 'limit': return e.detail === 'themeXmlBytes' ? 'theme.xml 超过 1 MB，App 收不了' : '文件太大或文件太多，超过了 App 的限制';
       case 'newer': return '它是更新版本的幽默输入法做的（' + e.detail + '），先刷新这个网页再试';
       case 'older': return '它是很旧的版本（' + e.detail + '），先导入 App 再从 App 导出';
-      case 'not-theme': return '这不是主题文件（.theme 或 theme.xml）';
+      // the theme maker names the file it opens; the layout maker, where 新建 makes a layout, names none
+      case 'picture': return e.detail ? '这是一张图片：想用它做背景，点「新建」›「选照片…」' : '这是一张图片，不是主题文件';
+      case 'not-theme': return BROKEN_ZIP.test(e.detail) ? '文件不完整，可能没下载完：重新下载再打开' : '这不是主题文件（.theme 或 theme.xml）';
       case 'missing': return '主题里写到的文件 ' + e.detail + ' 包里没有';
       case 'bad': return '主题文件有错：' + e.detail;
       default: return (e && e.message) || String(e);
@@ -245,6 +249,9 @@
 
   const decode = (bytes) => new TextDecoder().decode(bytes);
   const isZip = (bytes) => bytes.length >= 4 && bytes[0] === 0x50 && bytes[1] === 0x4b;
+  // by its first bytes alone: a photo is said to be one however it is cut (PNG, JPEG, GIF, WebP, HEIC)
+  const isPicture = (b) => (b[0] === 0x89 && b[1] === 0x50 && b[2] === 0x4e && b[3] === 0x47) || (b[0] === 0xff && b[1] === 0xd8 && b[2] === 0xff)
+    || decode(b.subarray(0, 4)) === 'GIF8' || (decode(b.subarray(0, 4)) === 'RIFF' && decode(b.subarray(8, 12)) === 'WEBP') || /^ftyp(heic|heix|mif1|avif)/.test(decode(b.subarray(4, 12)));
 
   /**
    * [bytes] (a file named [fileName]) as a document: `{doc, notes}`, its min-app= filled in (a `min-app` note); a skin
@@ -262,6 +269,7 @@
 
   async function openAsIs(E, L, format, bytes, fileName, io) {
     if (fileName && isSkinFile(fileName) && extension(fileName) !== 'zip') return openSkin(E, L, bytes, fileName, io);
+    if (isPicture(bytes)) throw new L.ThemeError('picture', fileName);
     if (!isZip(bytes)) {
       if (bytes.length > format.limits.themeXmlBytes) throw new L.ThemeError('limit', 'themeXmlBytes');
       const text = decode(bytes).replace(/^﻿/, '');
@@ -392,10 +400,11 @@
     }
     return act(false);
   }
-  function keepDraft(store, d, env) {
-    return locked(store, (serial) => keepDraftNow(store, d, env, serial));
+  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. */
+  function keepDraft(store, d, env, crops = []) {
+    return locked(store, (serial) => keepDraftNow(store, d, env, crops, serial));
   }
-  async function keepDraftNow(store, d, env, serial) {
+  async function keepDraftNow(store, d, env, crops, serial) {
     try {
       const before = await store.get(DRAFT);
       const prev = before && before.v === 4 ? before.files : null;
@@ -407,7 +416,7 @@
         keptFiles.set(store, kept);
         await store.put(filesKey(id), { id, files: d.files });
       }
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, at: Date.now() });
+      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now() });
       wrote.add(store);
       const gone = kept.own.filter((x) => x !== kept.id);
       if (first && serial) {
@@ -442,7 +451,7 @@
         } else if (!kept || kept.id !== v.files) return null;
         else files = kept.files;
       }
-      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, at: v.at };
+      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at };
     } catch (e) {
       return null;
     }
@@ -1157,9 +1166,49 @@
     return doc(ex.xml, files, ex.layouts || {});
   }
 
+  // the app's icons in words, both pages' lists of them
+  const ICON_LABEL = {
+    enter: '换行', go: '前往', search: '搜索', send: '发送', next: '下一项', done: '完成', previous: '上一项',
+    backspace: '退格', language: '切换输入法', space: '空格', shift: 'Shift', 'shift-once': 'Shift 按过', 'shift-locked': '大写锁定', 'number-pad': '数字键盘',
+    lock: '锁', 'lock-open': '锁打开', emoji: '表情', voice: '语音', 'arrow-upward': '向上', 'arrow-downward': '向下', 'short-text': '重输',
+    'select-all': '全选', 'content-copy': '复制', 'content-cut': '剪切', 'content-paste': '粘贴', undo: '撤销', redo: '重做', 'delete-sweep': '清空', restore: '恢复删掉的',
+    'field-start': '到开头', 'field-end': '到结尾', 'select-to-start': '选到开头', 'select-to-end': '选到结尾', 'cursor-move': '移动光标', clipboard: '剪贴板', 'quick-input': '快捷输入',
+    'trad-simp': '繁体', 'trad-simp-off': '简体', 'choose-keyboard': '选键盘', 'choose-input-method': '选输入法', 'hide-keyboard': '收起键盘', 'swipe-select': '滑动选字',
+    'stroke-h': '笔画横', 'stroke-s': '笔画竖', 'stroke-p': '笔画撇', 'stroke-n': '笔画捺', 'stroke-z': '笔画折',
+    'toolbar-expand': '展开工具栏', 'toolbar-collapse': '收起工具栏', more: '更多', 'full-width': '全角', 'full-width-off': '半角', punctuation: '中文标点', 'punctuation-off': '英文标点',
+    floating: '悬浮键盘', 'floating-dock': '放回底部', 'floating-resize': '悬浮改大小', 'one-handed': '单手键盘', 'one-handed-exit': '退出单手', 'habits-off': '暂停学习', 'clear-recent': '忘掉刚打的',
+    theme: '主题', 'input-method-settings': '输入法设置', 'keyboard-settings': '键盘设置', 'app-settings': 'App 设置', handwriting: '手写', 'word-hint': '单词提示', 'word-hint-off': '单词提示关',
+    'number-row': '数字行', 'cursor-left': '光标左移', 'cursor-right': '光标右移', 'key-sound': '按键音', 'key-sound-off': '按键音关', vibration: '振动', 'vibration-off': '振动关',
+    'candidates-expand': '展开候选', 'candidates-collapse': '收起候选', 'candidates-prev': '上一页候选', 'candidates-next': '下一页候选', 'predictions-close': '关掉联想',
+    'touch-keyboard': '屏幕键盘', prediction: '联想', 'prediction-off': '联想关', 'clipboard-search': '搜剪贴板',
+    symbols: '符号', chaizi: '拆字', 'candidate-reading': '候选词注音', toolbar: '工具栏', 'filter-kind': '笔画/声调筛选', singles: '只列单字', 'tone-1': '一声', 'tone-2': '二声', 'tone-3': '三声', 'tone-4': '四声',
+  };
+  /** [name] in words, the name itself for one of the theme's own. */
+  const iconLabel = (name) => (Object.hasOwn(ICON_LABEL, name) ? ICON_LABEL[name] : name);
+
+  /** An icon as the page draws them ([icon]: `{vw, vh, vx?, vy?, paths}` or `{image}`), [size] px, in the words' colour. */
+  function iconPicture(icon, size = 24) {
+    if (!icon) return null;
+    if (icon.image) {
+      const c = Object.assign(document.createElement('canvas'), { width: 2 * size, height: 2 * size });
+      const k = Math.min(2 * size / icon.width, 2 * size / icon.height);
+      c.getContext('2d').drawImage(icon.image, size - icon.width * k / 2, size - icon.height * k / 2, icon.width * k, icon.height * k);
+      // a picture's src is what ui.js's sync can tell apart; a canvas drawn anew it would leave as it was
+      return Object.assign(document.createElement('img'), { src: c.toDataURL(), alt: '', width: size, height: size, className: 'icon-thumb' });
+    }
+    const el = (name, attrs) => { const e = document.createElementNS('http://www.w3.org/2000/svg', name); for (const [k, v] of Object.entries(attrs)) if (v != null) e.setAttribute(k, v); return e; };
+    const svg = el('svg', { viewBox: [icon.vx || 0, icon.vy || 0, icon.vw, icon.vh].join(' '), width: size, height: size, class: 'icon-thumb', 'aria-hidden': 'true' });
+    for (const p of icon.paths) {
+      const own = p.fill == null ? 'currentColor' : '#' + (p.fill & 0xffffff).toString(16).padStart(6, '0');
+      svg.append(el('path', p.stroke != null ? { d: p.d, transform: p.transform, opacity: p.alpha, fill: 'none', stroke: 'currentColor', 'stroke-width': p.stroke }
+        : { d: p.d, transform: p.transform, opacity: p.alpha, fill: own, 'fill-rule': p.rule }));
+    }
+    return svg;
+  }
+
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
