@@ -366,7 +366,7 @@ fn what_enter_left_behind_in_a_sensitive_field_is_not_before_the_next_word() {
 #[test]
 fn a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written() {
     let mut m = crate::ngram::Ngrams::default();
-    for (word, p) in [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("Hello", -2.6), ("hello", -3.0), ("Google", -3.0)]
+    for (word, p) in [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("Hello", -2.7), ("hello", -3.0), ("Google", -3.0)]
     {
         m.unigram(word, p, 0.0).unwrap();
     }
@@ -397,26 +397,67 @@ fn a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written() 
     });
 }
 
+// @Uat("EN-46")
+#[test]
+fn the_words_before_choose_the_capital_on_the_nine_keys_and_a_pair_keeps_the_likelier_ones_place() {
+    let mut m = crate::ngram::Ngrams::default();
+    for (word, p) in [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("tell", -3.0), ("of", -2.0), ("fed", -4.0)] {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    for (word, p) in [("up", -2.8), ("us", -3.0), ("US", -3.2), ("Twitter", -3.0), ("twitter", -3.7)] {
+        m.unigram(word, p, 0.0).unwrap();
+    }
+    for (of, p) in [(["the", "US"], -1.0), (["the", "us"], -3.0), (["tell", "us"], -0.5), (["of", "US"], -2.45)] {
+        m.ngram(&of, p, 0.0).unwrap();
+    }
+    m.ngram(&["of", "us"], -2.6, 0.0).unwrap();
+    let mut f = Files::default();
+    f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
+    run(&f, With::default(), |w| {
+        for (before, first) in [
+            ("fed the ", ["US", "up", "us"]),
+            ("tell ", ["us", "up", "US"]),
+            // the capital likelier, not clearly: before up all the same, in lower case
+            ("fed of ", ["us", "US", "up"]),
+            ("fed ", ["up", "us", "US"]),
+        ] {
+            w.reset(ENGLISH);
+            w.context(ENGLISH, before);
+            nine_keys(w, "up");
+            assert_eq!(w.all(ENGLISH)[..3], first, "{before}");
+        }
+        w.reset(ENGLISH);
+        w.context(ENGLISH, "fed ");
+        nine_keys(w, "twitter");
+        assert_eq!(w.all(ENGLISH), ["Twitter", "twitter"], "a name for all its lower case");
+    });
+}
+
 // @Uat("EN-47")
 #[test]
 fn a_word_predicted_at_a_sentences_start_has_a_capital_by_the_setting_a_name_its_own() {
     let mut m = crate::ngram::Ngrams::default();
     let words = [("<unk>", -7.0), (START, -9.0), ("the", -1.3), ("Hello", -3.0), ("hello", -3.0), ("London", -3.0)];
-    for (word, p) in words.into_iter().chain([("I", -3.0), ("i", -4.0), ("iPhone", -3.0)]) {
+    for (word, p) in
+        words.into_iter().chain([("I", -3.0), ("i", -4.0), ("iPhone", -3.0), ("Twitter", -3.0), ("twitter", -3.7)])
+    {
         m.unigram(word, p, 0.0).unwrap();
     }
-    for (word, p) in [("the", -0.5), ("Hello", -0.6), ("London", -0.7), ("I", -0.8), ("iPhone", -0.9)] {
+    for (word, p) in
+        [("the", -0.5), ("Hello", -0.6), ("London", -0.7), ("I", -0.8), ("iPhone", -0.9), ("Twitter", -1.0)]
+    {
         m.ngram(&[START, word], p, 0.0).unwrap();
     }
     let mut f = Files::default();
     f.put(files::ENGLISH_DATA, crate::english::build(&m).unwrap());
-    for (on, offered) in
-        [(true, ["The", "Hello", "London", "I", "iPhone"]), (false, ["the", "hello", "London", "I", "iPhone"])]
-    {
+    for (on, offered) in [
+        (true, ["The", "Hello", "London", "I", "iPhone", "Twitter"]),
+        (false, ["the", "hello", "London", "I", "iPhone", "Twitter"]),
+    ] {
         run(&f, With::settings(EngineSettings { english_sentence_caps: on, ..shown() }), |w| {
             w.afresh(ENGLISH);
             w.keys(ENGLISH, "the  ");
-            assert_eq!(w.all(ENGLISH)[..5], offered);
+            assert_eq!(w.all(ENGLISH)[..6], offered);
             done(w.press(ENGLISH, CandidateAct::Block, offered[1]));
             assert_eq!(w.words(UserWordKind::Blocked), ["hello"]);
         });

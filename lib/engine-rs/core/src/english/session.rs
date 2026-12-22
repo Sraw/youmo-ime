@@ -45,8 +45,8 @@ const EDGE_CHARS: usize = 128;
 
 // how much likelier than in lower case (log10) a word with a capital is a name: Twitter, Winfrey
 const NAME_MARGIN: f32 = 0.6;
-// what a name with no Shift gives way to an ordinary word by, on the nine keys
-const NAME_COST: f32 = 0.5;
+// how much likelier (log10) the words before make a capital than its lower case for it to stay first: from the US
+const CAPITAL_MARGIN: f32 = 0.35;
 
 const SPACE: u16 = b' ' as u16;
 const APOSTROPHE: u16 = b'\'' as u16;
@@ -1370,33 +1370,43 @@ impl<'d> EnglishSession<'d> {
         self.set(list);
     }
 
-    // no Shift: a word written both ways comes in lower case, before its capital; a name (London), which the data has
-    // so alone or nearly, keeps its own and gives way to a word nearly as likely. One the user writes with a capital is theirs
-    fn lower_first(&self, data: &EnglishData, context: i64, found: &mut Vec<NineFound>) {
-        let scoring = self.scoring();
+    // whether the data has [word] with its capital alone or mostly (London, Twitter), or one inside (WordPress),
+    // or has it not: the user's own
+    fn is_name(&self, data: &EnglishData, word: &[u16]) -> bool {
         let none = data.model.context(NO_WORD, NO_WORD);
         let alone = |id: i32| data.model.score_after_context(none, id);
+        let (id, small) = (data.id(word), data.id(&lowercase(word)));
+        id == NO_WORD
+            || small == NO_WORD
+            || word.iter().skip(1).any(|&c| is_upper(c)) && word != uppercase(word)
+            || alone(id) - alone(small) > NAME_MARGIN
+    }
+
+    // no Shift: a word written both ways (us, US) comes in lower case first, in the likelier one's place, unless the
+    // words before clearly ask for the capital (from the US); a name (London) stays where it is
+    fn lower_first(&self, data: &EnglishData, context: i64, found: &mut Vec<NineFound>) {
+        let scoring = self.scoring();
         for i in 0..found.len() {
             let NineFound { text: word, score, completes } = found[i].clone();
             let small = lowercase(&word);
-            if small == word || capital_i(&small) == word || self.user.count(&word) > self.user.count(&small) {
+            if small == word || capital_i(&small) == word || self.is_name(data, &word) {
                 continue;
             }
             let id = data.id(&small);
-            // WordPress; not US, which us is before
-            let inside = word[1..].iter().any(|&c| is_upper(c)) && word != uppercase(&word);
-            let name = |id: i32| inside || alone(data.id(&word)) - alone(id) > NAME_MARGIN;
-            if id == NO_WORD || !self.offered(id) || name(id) {
-                found[i].score -= NAME_COST;
+            // past those asked for, the lower case has its own likelihood, the keys costing it what they cost its capital
+            let at = found.iter().position(|f| f.text == small);
+            let likelier = match at {
+                Some(j) => score - found[j].score,
+                None => scoring.scored(context, data.id(&word)) - scoring.scored(context, id),
+            };
+            if likelier < 0.0 || likelier > CAPITAL_MARGIN || !self.offered(id) {
                 continue;
             }
-            let at = found.iter().position(|f| f.text == small).unwrap_or_else(|| {
-                // past those asked for: its own likelihood, the keys costing it what they cost its capital
-                let likelier = scoring.scored(context, data.id(&word)) - scoring.scored(context, id);
-                found.push(NineFound { text: small, score: score - likelier, completes });
-                found.len() - 1
-            });
-            found[i].score = score.min(found[at].score - 0.001);
+            found[i].score = score - likelier.max(0.001);
+            match at {
+                Some(j) => found[j].score = score,
+                None => found.push(NineFound { text: small, score, completes }),
+            }
         }
     }
 
@@ -1463,6 +1473,8 @@ impl<'d> EnglishSession<'d> {
             word.to_vec()
         } else if self.sentence_caps {
             first_upper(word)
+        } else if self.data.is_some_and(|d| d.id(word) != NO_WORD && self.is_name(d, word)) {
+            word.to_vec()
         } else {
             capital_i(&self.in_sentence(word, true))
         }
