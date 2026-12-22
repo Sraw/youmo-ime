@@ -610,6 +610,34 @@
     return { id: r.layout.id, name: r.layout.name, layout: r.layout, oldFaces: read.keys };
   }
 
+  // under it the app warns (engine: pack_check.rs MIN_CONTRAST)
+  const MIN_CONTRAST = 3;
+  const argbOf = (hex) => { const v = parseInt(hex.slice(1), 16); return [v >>> 24, v >>> 16 & 255, v >>> 8 & 255, v & 255]; };
+  const over = ([a, ...fg], bg) => [255, ...fg.map((c, i) => bg[i + 1] + (c - bg[i + 1]) * a / 255)];
+  const luminance = ([, ...rgb]) => {
+    const [r, g, b] = rgb.map((c) => { const v = c / 255; return v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4; });
+    return 0.2126 * r + 0.7152 * g + 0.0722 * b;
+  };
+  /** WCAG's contrast of `[a, r, g, b]` on another, taken as opaque. */
+  function contrast(text, ground) {
+    const [a, b] = [luminance(over(text, ground)), luminance(ground)];
+    return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+  }
+
+  /** What the app says of letters hard to read when it imports [theme]: by the colours alone, then as an iPhone has them, without the picture. */
+  function faint(theme) {
+    const { variants } = theme.info(false);
+    const low = (of) => variants.filter((v) => {
+      const c = theme.info(v === 'dark').colors;
+      return c.keyText && c.key && of(argbOf(c.keyText), argbOf(c.key), c) < MIN_CONTRAST;
+    }).map((v) => (v === 'dark' ? '深色' : '浅色'));
+    const said = (list, text) => (list.length ? [text + '（' + list.join('和') + '版）'] : []);
+    const alone = low(contrast);
+    const bare = theme.info(false).picture || theme.info(true).picture ? low((text, key, c) => contrast(text, over(key, argbOf(c.background || '#ffffffff')))) : [];
+    return said(alone, '按键上的字可能不易看清')
+      .concat(said(bare.filter((v) => !alone.includes(v)), 'iPhone 不显示背景图，那时按键上的字可能看不清'));
+  }
+
   let scrollDefaults = null;
 
   /**
@@ -631,6 +659,7 @@
     const add = (level, list) => { for (const p of list || []) problems.push({ level, line: p.line || 0, message: p.message }); };
     add('error', r.problems);
     add('warning', r.warnings);
+    if (r.ok) add('warning', faint(r.theme).map((message) => ({ message })));
     if (!r.ok) return { problems, theme: null, scene: null };
     // a layout of the user's (打开 .layout… over the preview, 061-custom-layout §10) drawn as it is: the pack's own boards only replace the app's
     const layout = typeof board === 'string' ? layoutOf(E, d, board, (list) => add('warning', list)) : board;
@@ -1096,7 +1125,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

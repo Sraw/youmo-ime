@@ -42,7 +42,15 @@
   // the files of [variant]'s picture: picture.png, picture-portrait.png; the dark one's picture-dark.png, picture-dark-portrait.png
   const fileOf = (variant, what, type) => 'picture' + (variant ? '-' + variant : '') + (what ? '-' + what : '') + '.' + type;
 
+  let plain = null;
+  /** The candidate bar's height in pixels in [j] (EnvJson): no theme changes it. */
+  function barHeight(E, j) {
+    plain ||= E.readTheme(E.themeSource('material'), null, null).theme;
+    return E.buildBar(plain, j, E.fixedMeasurer()).scene.height;
+  }
+
   const ops = {
+    barHeight,
     /**
      * [d] with [p] its picture: `{type, src: bytes, cuts: {portrait: {bytes, type, rect}, landscape: …}, animated?}`
      * (the picture and its cuts made as the page encodes pictures; an animated one kept as picked), the keyboard showing it; null: none, the keyboard its
@@ -132,10 +140,10 @@
     },
     showsThrough,
 
-    /** The keyboard's width over its height in [env] (the page's: its device and orientation; [E] the engine): the crop's shape. */
+    /** The width over the height of the bar and the keys in [env] (the page's: its device and orientation; [E] the engine): the app lays the picture under both. */
     ratio(E, env) {
       const j = root.YoumoMaker.envJson(E, Object.assign({}, env, { form: 'normal' }));
-      return j.width / j.height;
+      return j.width / (j.height + barHeight(E, j));
     },
   };
 
