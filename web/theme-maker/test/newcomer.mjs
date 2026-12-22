@@ -28,14 +28,14 @@ export async function newcomer({ b, js, check, url }) {
 
   // ---- the name, asked for when the theme is made ----
   await js(`document.getElementById('new-name').value = '我的/主题'`);
-  await js(`document.querySelector('#builtins button').click()`);
+  await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
   await wait(200);
   check(await js(`document.getElementById('new-panel').open && /名字/.test(document.getElementById('toast').textContent)`), '新建: a name no file can have is said, 新建 stays');
   await js(`document.getElementById('new-name').value = ' 海边 '`);
-  await js(`document.querySelector('#builtins button').click()`);
+  await js(`document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
   await until(`!document.getElementById('new-panel').open`);
   check(await name() === '海边', '新建: the theme has the name asked for: ' + await name());
-  await js(`document.getElementById('new-panel').showModal(); document.getElementById('new-name').value = ''; document.querySelector('#builtins button').click()`);
+  await js(`document.getElementById('new-panel').showModal(); document.getElementById('new-name').value = ''; document.querySelector('#builtins button').click(); document.getElementById('new-make').click();`);
   await wait(300);
   check(await name() === '我的主题', '新建: no name given: 我的主题, not a variable\'s: ' + await name());
 
@@ -68,7 +68,9 @@ export async function newcomer({ b, js, check, url }) {
     document.getElementById('new-panel').showModal();
     const inp = document.getElementById('image-input');
     inp.click = function () { const dt = new DataTransfer(); dt.items.add(new File([blob], 'p.png', { type: 'image/png' })); this.files = dt.files; this.onchange(); };
-    document.getElementById('from-image').click();
+    const card = document.getElementById('photo'); card.hidden = true; document.getElementById('from-image').click();
+      while (card.hidden) await new Promise((r) => setTimeout(r, 50));
+      document.getElementById('new-make').click();
   })()`);
   await until(`/<picture/.test(document.getElementById('source').value) && !document.getElementById('new-panel').open`);
   await wait(400);
@@ -81,7 +83,7 @@ export async function newcomer({ b, js, check, url }) {
   check(!(await through()) && /^#[0-9a-f]{6}$/.test(solid), '背景: unticked, the keys are solid: ' + solid);
 
   // ---- the key tapped is the key changed ----
-  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`);
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click(); document.getElementById('new-make').click();`);
   await wait(400);
   const tapKey = async (id) => {
     const at = await js(`(() => {
@@ -116,7 +118,7 @@ export async function newcomer({ b, js, check, url }) {
   await inRow('键面颜色', `(r) => { const i = r.querySelector('input[type=color]'); i.value = '#ff0000'; i.dispatchEvent(new Event('change', { bubbles: true })); }`);
   await wait(300);
   check(await pixel('q') === '255,0,0' && await pixel('w') === w && /<style select="qwerty\/q" fill="#ff0000"\/>/.test(await source()), 'the colour changed is q\'s alone: ' + [await pixel('q'), await pixel('w')]);
-  const framed = await js(`(() => { const [l, t, r, b] = window.__keyAt('q'); const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(Math.round(l), Math.round(t), Math.round(r - l), Math.round(b - t)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0x1f && d[i + 1] === 0x5f && d[i + 2] === 0xd0) n++; return n; })()`);
+  const framed = await js(`(() => { const [l, t, r, b] = window.__keyAt('q'); const c = document.getElementById('preview'); const d = c.getContext('2d').getImageData(Math.round(l), Math.round(t), Math.round(r - l), Math.round(b - t)).data; let n = 0; for (let i = 0; i < d.length; i += 4) if (d[i] === 0x3b && d[i + 1] === 0x6f && d[i + 2] === 0xd8) n++; return n; })()`);
   check(framed > 500, 'q framed on the preview: ' + framed);
   await tapKey('w');
   check((await scope())[0] === '*只改 w' && await inRow('键面颜色', `(r) => /跟「/.test(r.textContent)`), 'another key tapped: that one, following again: ' + (await scope())[0]);
@@ -152,7 +154,9 @@ export async function newcomer({ b, js, check, url }) {
       document.getElementById('new-panel').showModal(); document.getElementById('new-name').value = '照片';
       const i = document.getElementById('image-input');
       i.click = () => { const t = new DataTransfer(); t.items.add(new File([blob], 'photo.png', { type: 'image/png' })); i.files = t.files; i.onchange(); };
-      document.getElementById('from-image').click();
+      const card = document.getElementById('photo'); card.hidden = true; document.getElementById('from-image').click();
+      while (card.hidden) await new Promise((r) => setTimeout(r, 50));
+      document.getElementById('new-make').click();
     })()`);
     await until(`/<picture /.test(document.getElementById('source').value) && document.getElementById('name').textContent === '照片'`);
     await wait(600);
@@ -165,8 +169,22 @@ export async function newcomer({ b, js, check, url }) {
   const cutRatio = await js(`(() => { const [w, h] = [...document.querySelectorAll('.crop-canvas')].slice(0, 1).map((c) => { const e = document.getElementById('source').value.match(/orientation="portrait"[^>]*rect="([^"]+)"/)[1].split(/[ ,]+/).map(Number); return [e[2] - e[0], e[3] - e[1]]; })[0]; const c = document.getElementById('preview'); return [w / h, c.width / c.height]; })()`);
   check(Math.abs(cutRatio[0] - cutRatio[1]) < 0.01, 'the cut has the shape of the bar and the keys together: ' + cutRatio);
 
+  // ---- photos of the middle tones: Return reads too, at once and put right later ----
+  const letters = async () => { await until(`!!document.querySelector('.legible.good, .legible.bad')`); await wait(300); await until(`!!document.querySelector('.legible.good, .legible.bad')`); return js(`document.querySelector('.legible').className + ' ' + document.querySelector('.legible p').textContent`); };
+  for (const colour of ['#388e3c', '#e53935', '#688c3c']) {
+    await picked(`(g) => { g.fillStyle = '${colour}'; g.fillRect(0, 0, 1080, 2400); }`);
+    const at0 = await letters();
+    check(/good/.test(at0), 'a photo of ' + colour + ': every key reads: ' + at0);
+    await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace(/(name="accentKey" value=)"[^"]*"/, '$1"${colour}"').replace(/(name="accentKeyText" value=)"[^"]*"/, '$1"#ffffff"'); s.dispatchEvent(new Event('input')); })()`);
+    await wait(700);
+    const before = await letters();
+    await js(`document.querySelector('.legible button').click()`); await wait(300);
+    const after = await letters();
+    check(/bad/.test(before) && /good/.test(after), 'one press puts it right: ' + before + ' → ' + after);
+  }
+
   // ---- letters hard to read are said as the app says them on import ----
-  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`);
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click(); document.getElementById('new-make').click();`);
   await wait(300);
   const listed = () => js(`document.getElementById('problems').textContent`);
   check(!/看清/.test(await listed()), 'Material: nothing said of its letters');
@@ -212,7 +230,7 @@ export async function newcomer({ b, js, check, url }) {
   check(sides[0][2] > sides[0][0] + 60 && sides[1][0] > sides[1][2] + 60, 'turned by 90° clockwise: what was above is on the right: ' + JSON.stringify(sides));
 
   // ---- a mistake is said once, in Chinese, and a click goes to its control ----
-  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`);
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click(); document.getElementById('new-make').click();`);
   await wait(300);
   const good = await source();
   const write = async (from, to) => { await js(`(() => { const s = document.getElementById('source'); s.value = ${JSON.stringify(good)}.replace(${JSON.stringify(from)}, ${JSON.stringify(to)}); s.dispatchEvent(new Event('input', { bubbles: true })); })()`); await wait(900); };
@@ -312,13 +330,23 @@ export async function newcomer({ b, js, check, url }) {
   await js(`document.dispatchEvent(new KeyboardEvent('keydown', { key: 's', ctrlKey: true, bubbles: true, cancelable: true }))`); await wait(500);
   check(await js(`document.getElementById('saved-panel').open && document.getElementById('saved-name').textContent`) === '小猫.theme', 'Ctrl+S saves');
   await js(`document.getElementById('saved-panel').close()`);
+  await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace(/ name="小猫"/, ' name="大猫"'); s.dispatchEvent(new Event('input')); document.getElementById('save').click(); })()`);
+  await until(`document.getElementById('saved-panel').open`);
+  check(await js(`document.getElementById('saved-name').textContent`) === '大猫.theme', '源码 typed and saved at once: what is typed is saved');
+  await js(`document.getElementById('saved-panel').close(); document.getElementById('undo').click()`);
 
   // ---- what each start looks like ----
   await js(`document.getElementById('new-panel').showModal()`);
   const drawnCards = () => js(`[...document.querySelectorAll('#new-panel .shot canvas')].map((c) => { const d = c.getContext('2d').getImageData(0, 0, c.width, c.height).data; const s = new Set(); for (let i = 0; i < d.length; i += 404) s.add([d[i], d[i + 1], d[i + 2], d[i + 3]].join()); return s.size; })`);
   let colours = [];
   for (let i = 0; i < 40 && !(colours.length && colours.every((n) => n > 3)); i++) { await wait(100); colours = await drawnCards(); }
-  check(colours.length === 10 && colours.every((n) => n > 3), '新建: a keyboard drawn on every card: ' + colours);
+  check(colours.length === 11 && colours.every((n) => n > 3), '新建: a keyboard drawn on every card, the photo picked before with them: ' + colours);
+  const pressedCards = () => js(`[...document.querySelectorAll('#new-panel .shot[aria-pressed="true"]')].map((b) => b.textContent).join()`);
+  await js(`[...document.querySelectorAll('#builtins button')][1].click()`);
+  const second = await js(`[...document.querySelectorAll('#builtins button')][1].textContent`);
+  check(await pressedCards() === second && await js(`document.getElementById('new-panel').open`), '新建: a card pressed is chosen, nothing made yet: ' + await pressedCards());
+  await js(`document.querySelector('#examples button').click()`);
+  check(/^晚霞/.test(await pressedCards()) && await js(`document.getElementById('new-name').placeholder`) === '晚霞', 'another chosen instead, its name offered');
   await js(`document.getElementById('new-panel').close()`);
 
   // ---- on a phone ----
@@ -349,7 +377,7 @@ export async function newcomer({ b, js, check, url }) {
   await b.send('Emulation.clearDeviceMetricsOverride');
 
   // ---- one key's look given to others, and taken off again ----
-  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`); await wait(500);
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click(); document.getElementById('new-make').click();`); await wait(500);
   await js(`document.querySelector('#boards [data-board=qwerty]').click()`); await wait(300);
   await tab('keys');
   const focusKey = async (ids) => { for (const id of ids) await key(id, { ArrowLeft: 37, ArrowUp: 38, ArrowRight: 39, ArrowDown: 40 }[id]); };

@@ -84,7 +84,7 @@
   const RULES = [
     [/^(\S+\.\w+): ([\x20-\x7e–×]+)$/, (m) => '按键音「' + m[1] + '」' + ofSound(m[2])],
     [/^<pet> left out: (.+)$/, (m, at) => ({ tab: 'pet', text: '宠物不会画出来：' + chinese({ message: m[1] }, at).message })],
-    [/^the (state|sound|font|icon) (\S+) is given twice$/, (m) => ({ state: '宠物的动作', sound: '按键音', font: '字体', icon: '图标' }[m[1]] + '「' + m[2] + '」写了两遍，删掉一个')],
+    [/^the (state|sound|font|icon) (\S+) is given twice$/, (m) => ({ state: '宠物的动作', sound: '按键音', font: '字体', icon: '图标' }[m[1]] + '「' + (m[1] === 'state' ? word(panels.find((p) => p.id === 'pet').ops.STATES, m[2]) : m[2]) + '」写了两遍，删掉一个')],
     [/^over (\d+) frames in all$/, (m) => '所有动作的帧加起来超过 ' + m[1] + ' 帧'],
     [/^<pet> needs a <state name="idle">$/, () => ({ tab: 'pet', text: '宠物少了「平时」的图' })],
     [/^the state (drag) plays only/, () => '宠物「拖动」的图只在它站在键盘上面时用得上'],

@@ -252,7 +252,7 @@
     box.append(h('p', { textContent: m.ratio >= 4.5 ? '看得清：最难认的是' + where(m) + '，对比度 ' + ratio + '（4.5 以上就好认）。竖屏、横屏' + (m.of > 1 ? '、浅色版、深色版' : '') + '都算过。'
       : (m.ratio >= 3 ? '有点看不清' : '看不清') + '：' + where(m) + '，对比度只有 ' + ratio + '（4.5 以上才好认）。' }));
     if (m.ratio < 4.5) {
-      box.append(h('button', { type: 'button', className: 'lead', textContent: '一键调清楚', on: { click: () => {
+      box.append(h('button', { type: 'button', className: 'primary', textContent: '一键调清楚', on: { click: () => {
         const grounds = api.grounds();
         if (!grounds) { api.toast('背景图还没读进来'); return; }
         const theme = api.theme();
