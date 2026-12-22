@@ -512,6 +512,37 @@ unsafe extern "system" fn actions(
 /// and one with variables; null for neither.
 ///
 /// # Safety
+/// As [bubble].
+unsafe extern "system" fn let_go(
+    env: *mut JNIEnv,
+    this: jobject,
+    handle: jlong,
+    target: jobject,
+    key: jint,
+    held: jint,
+) -> jint {
+    let Some(ids) = IDS.get() else { return 0 };
+    // SAFETY: as above
+    let swipes = unsafe { swipes(handle) };
+    let (def, shown_again) = (RefCell::default(), Cell::default());
+    let caller = Caller {
+        env,
+        this,
+        ids,
+        swipes,
+        target,
+        key: key as u32,
+        held: held as u32,
+        flags: 0,
+        told: false,
+        def,
+        shown_again,
+    };
+    // SAFETY: the calling thread's env
+    unsafe { guarded(env, 0, || swipes.touch.with(|t| t.let_go(&mut &caller, &mut &caller)).map_or(REFUSED, |()| 0)) }
+}
+
+/// # Safety
 /// As [swipes].
 unsafe extern "system" fn slot(env: *mut JNIEnv, _: jobject, handle: jlong, key: jint, way: jint) -> jstring {
     let shortcut = |t: &mut KeySwipeTouch| code(&t.slot(KeyRef(key as u32), Way::of_index(way)?)?.shortcut());
@@ -609,6 +640,7 @@ pub(crate) unsafe fn register(env: *mut JNIEnv) -> bool {
         method(b"began\0", b"(JI)I\0", began as *mut c_void),
         method(b"bubble\0", b"(JLjava/lang/Object;IIII)I\0", bubble as *mut c_void),
         method(b"touched\0", b"(JLjava/lang/Object;IIIFFIIII)I\0", touched as *mut c_void),
+        method(b"letGo\0", b"(JLjava/lang/Object;II)I\0", let_go as *mut c_void),
         method(b"slot\0", b"(JII)Ljava/lang/String;\0", slot as *mut c_void),
         method(b"holds\0", b"(J)Z\0", holds as *mut c_void),
         method(b"ownWays\0", b"(JLjava/lang/String;I)I\0", ways_of as *mut c_void),
