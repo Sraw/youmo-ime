@@ -171,11 +171,16 @@ extension TypingUITests {
                 return "\((Int(parts[0]) ?? 0) - base) \(parts.count > 1 ? parts[1] : "")"
             }
         }
-        // reach() scrolls one way only; after a long run of tests the list was once left past field2
+        // reach() scrolls one way only, and a drag of its may coast past field2: back by drags that do not coast (a
+        // swipe did, over it again)
         func toField2() {
             let f2 = app.textFields["field2"]
             self.reach(f2)
-            for _ in 0..<4 where !(f2.exists && f2.isHittable) { app.swipeDown() }
+            let from = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.25))
+            let to = app.coordinate(withNormalizedOffset: CGVector(dx: 0.02, dy: 0.5))
+            for _ in 0..<16 where !(f2.exists && f2.isHittable) {
+                from.press(forDuration: 0.05, thenDragTo: to, withVelocity: .slow, thenHoldForDuration: 0.3)
+            }
             f2.tap()
         }
         for _ in 0..<4 where !(field.exists && field.isHittable) { app.swipeDown() }
