@@ -191,14 +191,14 @@ impl Themes {
     /// The theme or skin at [path], named [name] by who gave it.
     pub fn open(&self, path: String, name: String, codec: Arc<dyn ThemeCodec>) -> Result<ThemeOpened, TypingError> {
         let l = crate::layouts_door::theme_layouts(&self.home);
-        let how = t::Import { layouts: Some(&l), built_in: false };
+        // a skin's boards are the user's to take or leave, and there is nothing here to say so with: left, and said to be
+        let how = t::Import { layouts: t::names::is_theme(&name).then_some(&l), built_in: false };
         let o = t::open(Path::new(&path), &name, &self.themes, how, &Codec(codec))
             .map_err(|r| failed(t::said::refused(&r, &name)))?;
         Ok(ThemeOpened {
             // 布局 is a settings row of its own on iOS, not under 外观
             said: t::said::confirm(&o, &SHOWS).replace("外观 → 布局", "设置 → 布局"),
-            // a skin's go with it only as its own theme.xml has them
-            layouts: !o.made.is_empty() && o.notes.is_none(),
+            layouts: !o.made.is_empty(),
             id: o.id,
             name: o.name,
             dir: o.dir.to_string_lossy().into_owned(),
@@ -509,6 +509,37 @@ mod layout_tests {
         fn unseal(&self, _: Vec<u8>, _: Vec<u8>, _: Vec<u8>) -> Option<Vec<u8>> {
             None
         }
+    }
+
+    // @Uat("ST-205")
+    #[test]
+    fn a_skins_keys_are_said_to_be_left_out() {
+        let home = tempfile::tempdir().unwrap();
+        let file = home.path().join("my.trime.yaml");
+        let row = |r: &str| r.chars().map(|c| format!("      - {{click: {c}}}\n")).collect::<String>();
+        let key = |k: &str, w: u32| format!("      - {{click: {k}, width: {w}}}\n");
+        let rows = [
+            row("qwertyuiop"),
+            "      - {width: 5}\n".into(),
+            row("asdfghjkl"),
+            "      - {width: 5}\n".into(),
+            key("Shift_L", 15),
+            row("zxcvbnm"),
+            key("BackSpace", 15),
+            key("space", 70),
+            key("Return", 30),
+        ];
+        let yaml = format!(
+            "config_version: \"1\"\nname: 我的同文\nstyle:\n  color_scheme: day\npreset_color_schemes:\n  day:\n    \
+             back_color: 0xEEEEEE\n    key_back_color: 0xFFFFFF\n    key_text_color: 0x202020\npreset_keyboards:\n  \
+             default:\n    width: 10\n    keys:\n{}",
+            rows.concat()
+        );
+        fs::write(&file, yaml).unwrap();
+        let themes = Themes::new(home.path().to_string_lossy().into_owned());
+        let o = themes.open(file.to_string_lossy().into_owned(), "my.trime.yaml".into(), Arc::new(Plain)).unwrap();
+        assert!(!o.layouts && !o.said.contains("一起导入"), "{}", o.said);
+        assert!(o.said.contains("以下没有转过来") && o.said.contains("按键的位置和大小"), "{}", o.said);
     }
 
     #[test]

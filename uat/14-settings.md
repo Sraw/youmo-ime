@@ -1258,6 +1258,7 @@
   - 导入后布局列表里没有这两块，键盘还是 App 自带的键位；
   - 长按这个主题 → **信息**，最低版本没有因为键位变成 0.6.3。
 - **JVM**：`SkinImportUatTest.skinLayoutsAreOfferedUncheckedAndLeftOut`（确认框列出两块、主题目录里没有 `layouts/`、`min-app="0.6.0"`）、`ThemeImportLayoutsTest.aSkinsKeyboardsAreOfferedUntickedAndLeftOut`（勾选框的初值）；设备上不跑。
+- **iOS**：确认框里没有 **一起导入**，键位不带过来，「以下没有转过来」里写「按键的位置和大小」：`youmo-engine-ios` 的 `themes::layout_tests::a_skins_keys_are_said_to_be_left_out`。
 
 ### ST-206 [P1] 皮肤的键位：勾上以后
 <!-- dev/design/063-skin-import §4 -->
