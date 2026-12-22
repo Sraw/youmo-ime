@@ -13,7 +13,6 @@ import android.view.View
 import android.view.ViewGroup
 import android.view.accessibility.AccessibilityManager
 import android.view.accessibility.AccessibilityNodeInfo
-import android.widget.PopupMenu
 import android.view.inputmethod.EditorInfo
 import android.view.inputmethod.InlineSuggestion
 import android.view.inputmethod.InlineSuggestionsResponse
@@ -85,8 +84,6 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.keyboard.KeyDrawing
-import org.fcitx.fcitx5.android.input.learning.UndoChip
-import org.fcitx.fcitx5.android.utils.AppUtil
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.fcitx.fcitx5.android.input.keyboard.KeyboardWindow
 import org.fcitx.fcitx5.android.input.keyboard.canvas.SceneTrace
@@ -128,6 +125,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val toolbarButtons = prefs.internal.toolbarButtons
 
     private val toolbarExpandButton = prefs.internal.toolbarExpandButton
+
+    /** Where a held button goes: the bar's, and ⋯'s panel's (StatusAreaWindow). */
+    val buttonMenu by lazy { ToolbarButtonMenu(context, service, toolbarButtons, idleUi, ::menuShown) }
 
     private val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
@@ -557,7 +557,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         if (button == ToolbarButton.CursorLeft || button == ToolbarButton.CursorRight) made.repeatEnabled = !press.menu
         made.setOnLongClickListener(
             when {
-                press.menu -> View.OnLongClickListener { v -> showButtonMenu(button, press, v).let { true } }
+                press.menu -> View.OnLongClickListener { v -> buttonMenu.show(button, press.choices, v, panelActions).let { true } }
                 button == ToolbarButton.Globe -> View.OnLongClickListener {
                     commonKeyActionListener.listener.onKeyAction(KeyAction.ShowInputMethodPickerAction, KeyActionListener.Source.Keyboard)
                     true
@@ -565,42 +565,6 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 else -> null
             }
         )
-    }
-
-    private fun showButtonMenu(button: ToolbarButton, press: ToolbarConfig.Press, anchor: View) {
-        val popup = PopupMenu(context, anchor)
-        for (choice in press.choices) {
-            popup.menu.add(choiceLabel(choice)).setOnMenuItemClickListener {
-                choose(button, choice)
-                true
-            }
-        }
-        panelActions.show(popup)
-    }
-
-    private fun choiceLabel(choice: ToolbarConfig.Choice) = when (choice) {
-        ToolbarConfig.Choice.PinLeft -> R.string.toolbar_pin_left
-        ToolbarConfig.Choice.PinRight -> R.string.toolbar_pin_right
-        ToolbarConfig.Choice.Unpin -> R.string.toolbar_unpin
-        ToolbarConfig.Choice.Remove -> R.string.toolbar_remove
-        ToolbarConfig.Choice.Settings -> R.string.toolbar_settings
-    }
-
-    // saved and laid out at once, said with its undo, which leaves a bar changed since alone; a pin the bar has no room
-    // for refused
-    private fun choose(button: ToolbarButton, choice: ToolbarConfig.Choice) {
-        if (choice == ToolbarConfig.Choice.Settings) return AppUtil.launchMainToToolbar(context)
-        val before = toolbarButtons.getValue()
-        val after = RustBarRules.toolbarEdited(before, button, choice, idleUi.root.width, context.dp(buttonWidthDp(context)), menuShown())
-            ?: return service.say(R.string.toolbar_too_narrow)
-        toolbarButtons.setValue(after)
-        val said = when (choice) {
-            ToolbarConfig.Choice.PinLeft -> R.string.toolbar_pinned_left
-            ToolbarConfig.Choice.PinRight -> R.string.toolbar_pinned_right
-            ToolbarConfig.Choice.Unpin -> R.string.toolbar_unpinned
-            else -> R.string.toolbar_removed
-        }
-        service.say(context.getString(said), UndoChip.Undo({ if (toolbarButtons.getValue() == after) toolbarButtons.setValue(before) }))
     }
 
     // a screen reader has no swipe to open the toolbar by: the menu key stays for it

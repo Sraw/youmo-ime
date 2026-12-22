@@ -245,7 +245,8 @@ fn answer(op: jint, i: &mut In) -> Out {
         100..120 => floating_door::answer(op, i),
         120..140 => scene_door::answer(op, i),
         520..530 => crate::board_touch_door::gestures_answer(op, i),
-        530..540 => bar_door::zones_answer(op, i),
+        530..539 => bar_door::zones_answer(op, i),
+        539 => bar_door::panel_answer(i),
         _ => panel_door::answer(op, i),
     }
 }

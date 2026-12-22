@@ -61,7 +61,9 @@ A long press on a button (`KawaiiBarComponent.setLongPress`, `RustBarRules.toolb
 `toolbar::choices` for where it is (pin left or right, unpin, remove, 工具栏设置…), save at once with an undo chip; a pin is refused
 (「栏太窄，放不下」, `toolbarEdited` null) where the sides would leave fewer than two slots between. Pinned 🌐 (the input method
 picker) and the cursor arrows (their repeat) keep their own long press; on the toolbar every button has the menu
-(`toolbar::long_press_is_menu`). With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
+(`toolbar::long_press_is_menu`). A long press in the ⋯ panel is the same menu (`ToolbarButtonMenu.showPanels`, `ToolbarConfig::panel_choices`,
+every entry by its `StatusAreaEntry.button`; one no bar can have, 按键, offers 工具栏设置… alone), the panel shown anew after it and
+its undo; 放到展开栏 on a full toolbar takes the last slot, `Slots.instead`'s, whose button goes to the panel and is named. With the menu key taken off, the toolbar opens by a swipe across the empty bar or the open
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
 menu key's tap (`IdleBar::swiped`). The settings page (`ToolbarButtonsFragment`) lists three headed sections (`Item.Section`,

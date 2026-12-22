@@ -545,6 +545,10 @@
     <string name="toolbar_pinned_right">Pinned to the right</string>
     <string name="toolbar_unpinned">Back on the toolbar</string>
     <string name="toolbar_removed">Removed from the toolbar</string>
+    <string name="toolbar_show">Put on the toolbar</string>
+    <string name="toolbar_shown">Now on the toolbar</string>
+    <string name="toolbar_shown_instead">Now on the toolbar; %1$s went to the panel</string>
+    <string name="toolbar_move">Move this button</string>
     <string name="toolbar_expand_button">Show the expand button</string>
     <string name="toolbar_expand_button_summary">Off: open the toolbar by swiping across the empty bar, by swiping two fingers down on the letters (unless that gesture was changed), or with the quick command \"Open or fold the toolbar\". With a screen reader on it always shows</string>
     <string name="toolbar_section_left">Pinned left (always shown)</string>

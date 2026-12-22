@@ -30,7 +30,8 @@ pub struct BarPageRow {
 }
 
 /// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel. `more_only`: the menu key is ⋯ itself.
-/// `menu`: the menu key has the first slot, `left` after it.
+/// `menu`: the menu key has the first slot, `left` after it. `instead`: whose slot one more on the toolbar takes, none while
+/// one is free.
 #[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarSlots {
     pub cell: f64,
@@ -40,6 +41,7 @@ pub struct BarSlots {
     pub overflow: Vec<BarButton>,
     pub more_only: bool,
     pub menu: bool,
+    pub instead: Option<String>,
 }
 
 fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
@@ -108,6 +110,7 @@ pub fn toolbar_slots(
         overflow: told(&s.overflow),
         more_only: layout.more_only(),
         menu: layout.menu,
+        instead: s.instead.map(|b| b.key().into()),
     }
 }
 
@@ -136,9 +139,18 @@ pub fn bar_press(stored: String, key: String) -> BarPress {
     BarPress { place: place.key().into(), menu: toolbar::long_press_is_menu(button, place), choices }
 }
 
+/// What a long press on a button of ⋯'s panel offers ([bar_press]'s choices, and `show`, onto the toolbar); of one no bar
+/// can have, `settings` alone.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn bar_panel_choices(stored: String, key: String) -> Vec<String> {
+    let choices = ToolbarConfig::parse(&stored).panel_choices(Button::of_key(&key));
+    choices.iter().map(|c| c.key().into()).collect()
+}
+
 /// The setting after `choice` on `key`; null where a pin leaves the bar, `row` wide in slots of about
 /// `preferred`, less than two slots between its sides, counting the buttons this keyboard `works` with.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+#[allow(clippy::too_many_arguments)]
 pub fn bar_edited(
     stored: String,
     works: Vec<String>,
@@ -147,16 +159,18 @@ pub fn bar_edited(
     row: i32,
     preferred: i32,
     menu: bool,
+    instead: Option<String>,
 ) -> Option<String> {
     let (button, choice) = (Button::of_key(&key)?, Choice::of_key(&choice)?);
-    let room = Room { row_px: row, preferred_px: preferred, menu };
+    let instead = instead.and_then(|b| Button::of_key(&b));
+    let room = Room { row_px: row, preferred_px: preferred, menu, instead };
     ToolbarConfig::parse(&stored).edited(button, choice, room, has(&works)).map(|c| c.serialize())
 }
 
 /// Whether the bar holds what `stored` pins with two slots between, as `bar_edited` counts.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_fits(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> bool {
-    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu }, has(&works))
+    ToolbarConfig::parse(&stored).fits(Room { row_px: row, preferred_px: preferred, menu, instead: None }, has(&works))
 }
 
 /// A finger moved `x` and `y` vp on the bar's empty middle: a swipe across, which opens or folds the toolbar.
@@ -243,7 +257,7 @@ mod tests {
         assert_eq!((press.place.as_str(), press.menu), ("toolbar", true));
         assert_eq!(press.choices, ["pin_left", "pin_right", "remove", "settings"]);
         let edited = |stored: &str, key: &str, choice: &str| {
-            bar_edited(stored.into(), works.clone(), key.into(), choice.into(), 393, 44, true)
+            bar_edited(stored.into(), works.clone(), key.into(), choice.into(), 393, 44, true, None)
         };
         let pinned = edited("", "globe", "pin_left").unwrap();
         let press = bar_press(pinned.clone(), "globe".into());
@@ -258,5 +272,21 @@ mod tests {
         assert_eq!(edited(&three, "clipboard", "pin_left"), None, "less than two slots left between the sides");
         let s = toolbar_slots(three, works.clone(), 393, 44, None, None);
         assert_eq!((of(&s.left), of(&s.pinned)), (vec!["globe", "undo"], vec!["redo", "emoji", "voice", "hide"]));
+    }
+
+    // @Uat("TB-381")
+    #[test]
+    fn the_panels_long_press_offers_the_toolbar_where_it_has_a_slot() {
+        let stored = "undo,|,hide";
+        assert_eq!(bar_panel_choices(stored.into(), "undo".into()), ["pin_left", "pin_right", "remove", "settings"]);
+        assert_eq!(bar_panel_choices(stored.into(), "theme".into()), ["pin_left", "pin_right", "show", "settings"]);
+        assert_eq!(bar_panel_choices(stored.into(), "settings".into()), ["settings"], "no button of the bar's");
+        let works = keys(&["undo", "theme", "hide"]);
+        let instead = |row| toolbar_slots(stored.into(), works.clone(), row, 44, None, None).instead;
+        let show =
+            |row| bar_edited(stored.into(), works.clone(), "theme".into(), "show".into(), row, 44, true, instead(row));
+        assert!(show(393).unwrap().starts_with("undo,"));
+        assert_eq!(instead(176).as_deref(), Some("undo"));
+        assert!(show(176).unwrap().starts_with("theme,undo,"), "in its slot, which goes to the panel");
     }
 }

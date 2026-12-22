@@ -90,7 +90,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let (row, preferred, reserved) = (i.number() as i32, i.number() as i32, i.number() as i32);
             let layout = toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag() };
             let slots = layout.slots(row, preferred, reserved);
-            o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
+            let o = o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow);
+            o.buttons(slots.instead.as_slice())
         }
         52 => {
             let rows = ToolbarConfig::parse(&i.text()).rows(|_| true);
@@ -103,7 +104,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         54 => {
             let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
             let choice = Choice::ALL[i.number() as usize];
-            let room = Room { row_px: i.number() as i32, preferred_px: i.number() as i32, menu: i.flag() };
+            let (row_px, preferred_px) = (i.number() as i32, i.number() as i32);
+            let room = Room { row_px, preferred_px, menu: i.flag(), instead: i.buttons().pop() };
             o.maybe(config.edited(button, choice, room, |_| true).map(|c| c.serialize()).as_deref())
         }
         55 => {
@@ -124,16 +126,19 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         57 => o.flag(idle_bar::swiped_across(i.float(), i.float(), i.float())),
         58 => {
             let config = ToolbarConfig::parse(&i.text());
-            o.flag(
-                config
-                    .fits(Room { row_px: i.number() as i32, preferred_px: i.number() as i32, menu: i.flag() }, |_| {
-                        true
-                    }),
-            )
+            let (row_px, preferred_px) = (i.number() as i32, i.number() as i32);
+            o.flag(config.fits(Room { row_px, preferred_px, menu: i.flag(), instead: None }, |_| true))
         }
         59 => o.flag(ToolbarConfig::parse(&i.text()).shows(Button::ALL[i.number() as usize])),
         _ => unreachable!("RustBarRules' op {op}"),
     }
+}
+
+/// ⋯'s panel's long press: a button's place in [Button::ALL], or -1 for one no bar can have.
+pub(crate) fn panel_answer(i: &mut In) -> Out {
+    let config = ToolbarConfig::parse(&i.text());
+    let choices = config.panel_choices(usize::try_from(i.number()).ok().map(|b| Button::ALL[b]));
+    Out::default().number(choices.len() as i32).all(choices, |o, c| o.number(*c as i32))
 }
 
 /// RustExpandedZones' ops: 展开候选's two parts.
