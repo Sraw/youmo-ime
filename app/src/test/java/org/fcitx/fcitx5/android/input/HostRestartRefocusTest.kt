@@ -38,6 +38,24 @@ class HostRestartRefocusTest {
         }
     }
 
+    // an import that failed: stopped before it, started again under the same keyboard
+    @Test
+    fun aHostStoppedAndStartedAgainIsToldTheAppAndItsFieldAgain() {
+        KeyboardHarness().use { h ->
+            h.start()
+            (h.service.onCreateInputMethodInterface() as InputMethod).bindInput(InputBinding(null, null, UID, 0))
+            h.idle()
+            h.api.calls.clear()
+            assertTrue(HostDaemon.stopFcitx())
+            HostDaemon.startFcitx()
+            h.idle()
+            val calls = h.api.calls.toList()
+            val activate = calls.indexOfFirst { it.startsWith("activate($UID,") }
+            val flags = calls.indexOfFirst { it.startsWith("setCapFlags") }
+            assertTrue(calls.toString(), activate >= 0 && flags > activate && calls.indexOf("focus(true)") > flags)
+        }
+    }
+
     private companion object {
         const val UID = 10_234
     }

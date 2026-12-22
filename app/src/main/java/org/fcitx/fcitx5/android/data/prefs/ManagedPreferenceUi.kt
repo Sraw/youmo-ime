@@ -101,8 +101,9 @@ abstract class ManagedPreferenceUi<T : Preference>(
             entryValues = labels.indices.map { it.toString() }.toTypedArray()
             entries = labels.map { context.getString(it) }.toTypedArray()
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
-            // stored nowhere: without a default the list would not read the level at all
-            setDefaultValue("0")
+            // stored nowhere: without a default the list would not read the level at all. Its 默认 button picks it
+            val standard = LevelPick.nearest(keys.map { it.second }, levels.map { it.values.toList() })
+            setDefaultValue((if (follow?.second == true) 0 else first + standard).toString())
             setTitle(this@Levels.title)
             setDialogTitle(this@Levels.title)
         }
@@ -116,6 +117,8 @@ abstract class ManagedPreferenceUi<T : Preference>(
         private val labels: List<Int>,
         private val current: (Context) -> Int,
         private val pick: (Context, Int) -> Unit,
+        /** Its 默认 button: none picked. */
+        private val unset: () -> Unit,
         private val watched: List<ManagedPreference<String>> = emptyList(),
         enableUiOn: (() -> Boolean)? = null,
     ) : ManagedPreferenceUi<ListPreference>(key, enableUiOn) {
@@ -146,6 +149,11 @@ abstract class ManagedPreferenceUi<T : Preference>(
             // setValue sees no change in the shown one: picked all the same
             override fun callChangeListener(newValue: Any?): Boolean {
                 if (!super.callChangeListener(newValue)) return false
+                if (newValue == UNSET) {
+                    unset()
+                    value = current(context).toString()
+                    return false
+                }
                 if (newValue == value) persist(newValue as? String, again = true)
                 return true
             }
@@ -170,9 +178,13 @@ abstract class ManagedPreferenceUi<T : Preference>(
             entries = labels.map { context.getString(it) }.toTypedArray()
             summaryProvider = ListPreference.SimpleSummaryProvider.getInstance()
             // stored nowhere: without a default the list would not read the one shown at all
-            setDefaultValue("0")
+            setDefaultValue(UNSET)
             setTitle(this@Choice.title)
             setDialogTitle(this@Choice.title)
+        }
+
+        private companion object {
+            const val UNSET = ""
         }
     }
 

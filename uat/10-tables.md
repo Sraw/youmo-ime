@@ -212,9 +212,9 @@
 
 ### TBL-48 [P1] 码表打字时回车键写「确定」
 - **前提**：B0-五笔。
-- **操作**：看回车键；点 g g g，看回车键（截图）；点回车。切到拼音，点 n i，看回车键。
-- **预期**：没打字时是 ↵；打了 ggg 回车键写「确定」，点它框里是"ggg"（照旧按原码上屏）。拼音里打字时还是 ↵。
-- **JVM**：`TablesKeysUatTest.returnSaysConfirmWhileATableHasACode`（五笔打字时「确定」、点它发回车，拼音不变，Roborazzi 金图）；设备上不跑。
+- **操作**：看回车键；点 g g g，看回车键（截图）；折叠或展开手机，再看回车键；点回车。切到拼音，点 n i，看回车键。
+- **预期**：没打字时是 ↵；打了 ggg 回车键写「确定」，折叠后还是「确定」，点它框里是"ggg"（照旧按原码上屏）。拼音里打字时还是 ↵。
+- **JVM**：`TablesKeysUatTest.returnSaysConfirmWhileATableHasACode`（五笔打字时「确定」、点它发回车，拼音不变，Roborazzi 金图）、`confirmStaysThroughAFoldWithTheCode`（折叠后还是「确定」）；设备上不跑。
 
 ### TBL-49 [P2] 五笔按键显示键名或全部字根，长按看大图
 - **前提**：B0-五笔；再添加 **仓颉**。

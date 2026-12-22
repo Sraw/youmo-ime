@@ -277,6 +277,10 @@ abstract class BaseInputView(
     fun say(message: String, undo: UndoChip.Undo? = null, steady: Boolean = false, ms: Long? = null) =
         notice(message, undo, aboveKeys = true, steady, ms)
 
+    fun unsay() {
+        undoChip?.dismiss()
+    }
+
     /** A tip [say]s nothing over it. */
     val holdsUndo: Boolean get() = undoChip?.holdsUndo == true
 

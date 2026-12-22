@@ -220,6 +220,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">主題 %1$s 上次顯示時出錯，已換回預設主題</string>
     <string name="theme_not_saved">主題沒能儲存：手機儲存空間可能滿了</string>
+    <string name="theme_export_gone">這個主題已經不在了，沒有匯出</string>
     <string name="follow_system_day_night_theme">跟隨系統深色模式</string>
     <string name="follow_system_day_night_theme_summary">覆蓋目前的主題</string>
     <string name="light_mode_theme">淺色模式主題</string>
@@ -1324,6 +1325,8 @@
     <string name="code_row_in_field">輸入框裡（實驗性）</string>
     <string name="code_row_in_field_note">拼音帶著底線直接出現在輸入框裡，選了字才換成字。這時應用能看到你正在打的拼音：搜尋框會按拼音搜，按了應用的傳送鍵送出去的就是拼音。轉螢幕、點另一個輸入框、切到別的應用時，拼音可能留在原來的框裡變成普通文字（比如「ni hao」「你hao」），要自己刪掉，輸入法不會替你刪。密碼、數字、終端一類的框，和會改寫你打的字的應用，拼音仍顯示在鍵盤上方。</string>
     <string name="commit_kept">沒寫進去：%1$s，點一下輸入框</string>
+    <string name="left_unwritten">剛才沒上屏的：%1$s</string>
+    <string name="left_unwritten_insert">放到這裡</string>
     <string name="floating_handle">懸浮鍵盤拖動條</string>
     <string name="floating_handle_bottom">下面</string>
     <string name="floating_handle_top">上面</string>

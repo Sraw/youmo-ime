@@ -223,7 +223,7 @@
 - **前提**：B0-英文，在 **通用输入** 的 **在键上划** 里选 **滑行输入**。
 - **操作**：点 o k；手指按在 h 上，不抬手依次划过 e、l、o，在 o 上抬起；接着划 w-o-r-l-d；点候选栏里另一个词（例如第二个）；再划一次 h-e-l-l-o，点 ⌫；再划一次 h-e-l-l-o，打一个逗号 `,`。
 - **预期**：划的时候键盘上画出手指走过的线；第一次抬手后框里是「ok hello 」（ok 像按了空格那样先上屏），候选栏是它可能的其他词；划 world 后是「ok hello world 」（中间只有一个空格）；点候选后刚上屏的 world 换成那个词；再划出 hello 后点一下 ⌫，整个 hello 连同空格删掉，前面那个词还在；最后划 hello 再打逗号，结尾是「hello, 」（空格移到逗号后面）。
-- **JVM**：`HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChangedOrErasedWholeAMarkTakesTheSpace`（上屏、换词、退格、标点）+ `KeyboardFieldsUatTest.aGlideDrawsTheFingersTrail`（轨迹截图）+ `TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId`（字母键按键发的字母认，不看 id：主题包布局的 id 不是字母照样滑行、每个字母读在发它的键上；两个键发同一个字母只认布局里靠前的那个；按下时的气泡也是键发的那个字母，不是它的 id。拼音下测，认键各输入法共用）；设备上不跑。
+- **JVM**：`HostCasesUatTest.aGlideGoesInWithItsSpaceItsWordChangedOrErasedWholeAMarkTakesTheSpace`（上屏、换词、退格、标点）+ `KeyboardFieldsUatTest.aGlideDrawsTheFingersTrail`（轨迹截图）+ `TextSceneWiringTest.aGlideReadsEachLetterWhereTheKeySendingItIsWhateverItsId`（字母键按键发的字母认，不看 id：主题包布局的 id 不是字母照样滑行、每个字母读在发它的键上；两个键发同一个字母只认布局里靠前的那个；按下时的气泡也是键发的那个字母，不是它的 id。拼音下测，认键各输入法共用）+ `KeyboardFieldsUatTest.aGlideIsReadAfterASwipesTouchIsTakenAway`（手指在滑选键上时被系统打断，之后照样滑行）；设备上不跑。
 
 ### KB-35 [P1] 快速点击、上下短划和长按不算滑行
 - **前提**：滑行开，切到英文。
