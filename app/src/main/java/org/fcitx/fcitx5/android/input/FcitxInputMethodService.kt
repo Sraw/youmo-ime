@@ -1783,12 +1783,15 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         if (update != RustEditing.CursorUpdate.None) unpredictedSelection?.invoke(CursorRange(newSelStart, newSelEnd))
         if (quoteReset && update == RustEditing.CursorUpdate.None) tellContextLater()
         inputView?.updateSelection(newSelStart, newSelEnd)
-        if (sumAfterBackspace) {
-            sumAfterBackspace = false
+        if (sumAfterBackspace && selection.latest.rangeEquals(selection.current)) {
+            // the place may be one passed on the way, told again: read again then. An app telling once of all that came
+            // meanwhile never settles
+            if (selection.settled) sumAfterBackspace = false
             if (sumHeld) {
+                sumLater?.cancel()
                 sumLater = lifecycleScope.launch {
                     delay(SUM_HELD_MS)
-                    if (selection.latest.isEmpty()) offerCalculation(reported = true)
+                    if (selection.latest.rangeEquals(selection.current) && selection.latest.isEmpty()) offerCalculation(reported = true)
                 }
             } else if (newSelStart == newSelEnd) {
                 offerCalculation(reported = true)

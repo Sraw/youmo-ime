@@ -84,6 +84,46 @@ class BackspaceSumHostTest {
         assertFalse(h.offers("6"))
     }
 
+    // three deletions told one by one: the first two are of places the sum's end is past
+    @Uat("TB-25")
+    @Test
+    fun aSumIsOfferedOnceTheLastDeletionIsReported() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
+        h.start()
+        h.held("3+3456", 0)
+        h.selectionLags = true
+        repeat(3) {
+            h.advance(1_000)
+            h.backspace()
+        }
+        assertEquals("3+3", h.field.text.toString())
+        for (at in listOf(5, 4)) {
+            h.service.onUpdateSelection(at + 1, at + 1, at, at, -1, -1)
+            h.idle()
+            assertFalse("told $at", h.offers("6"))
+        }
+        h.service.onUpdateSelection(4, 4, 3, 3, -1, -1)
+        h.idle()
+        assertTrue(h.texts().toString(), h.offers("6"))
+    }
+
+    // 3 is passed as it is typed and again as the 4 goes: only the second is the sum's end
+    @Uat("TB-25")
+    @Test
+    fun aSumsEndPassedOnTheWayIsNotTheLast() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
+        h.start()
+        h.selectionLags = true
+        "3+34".forEach { h.emit(HostEvent.Commit("$it", -1)) }
+        h.backspace()
+        assertEquals("3+3", h.field.text.toString())
+        var was = 0
+        for (at in listOf(1, 2, 3, 4, 3)) {
+            h.service.onUpdateSelection(was, was, at, at, -1, -1)
+            h.idle()
+            was = at
+        }
+        assertTrue(h.texts().toString(), h.offers("6"))
+    }
+
     @Uat("TB-25")
     @Test
     fun aFieldLeftMeanwhileOffersNothingInTheNext() = KeyboardHarness(im = KeyboardHarness.ENGLISH).use { h ->
