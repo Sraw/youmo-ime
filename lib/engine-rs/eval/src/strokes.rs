@@ -354,6 +354,9 @@ pub fn session<'s>(
         clock: Clock::shared(),
         added_texts: Box::new(Vec::new),
         added_changes: Box::new(|| 0),
+        emoji: Box::new(|_| Vec::new()),
+        symbols: Box::new(|_| Vec::new()),
+        phrases: Box::new(|_| Vec::new()),
     };
     StrokeSession::new(parts, None)
 }

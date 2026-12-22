@@ -12,6 +12,7 @@ use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor
 use crate::learn::habit_ranker::Tier;
 use crate::learn::keyed_rows::{self, Pick};
 use crate::learn::{Code, Commit, Habits, Row, Word};
+use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
 use crate::session::predictions::{ModelWords, Parts, Predictions};
 use crate::session::table_habit_order::{self, Ranks};
@@ -21,7 +22,8 @@ use crate::session::{
     Action, BlockScope, Choice, Clock, FieldJournal, HandedBack, Offer, Offers, Pager, Session, Snapshot, UserSide,
     Why, offer_rules,
 };
-use crate::text::{Text, code_point_count, u16s};
+use crate::table::OfWord;
+use crate::text::{Text, code_point_count, lossy, u16s};
 use crate::user::scorer::DEFAULT_WEIGHT;
 use crate::user::{Entry, UserModel, UserScorer, habit_counts};
 use std::cell::{OnceCell, RefCell};
@@ -88,6 +90,10 @@ pub struct StrokeParts<'d> {
     pub added_texts: Box<dyn Fn() -> Vec<Text> + 'd>,
     /// `addedChanges`: moves as [added_texts](Self::added_texts) change.
     pub added_changes: Box<dyn Fn() -> i32 + 'd>,
+    /// What stands beside the words, as a table's (`TableLanguage`).
+    pub emoji: OfWord<'d>,
+    pub symbols: OfWord<'d>,
+    pub phrases: OfWord<'d>,
 }
 
 // the user's words of each length, sorted at the model's or the added words' changes
@@ -167,6 +173,8 @@ struct Piece {
     pick: Option<Pick>,
     /// Picked from a list shown.
     seen: bool,
+    /// An emoji, a symbol or a date: put in as text, no word.
+    aside: bool,
 }
 
 struct Held {
@@ -193,6 +201,8 @@ pub struct StrokeSession<'d> {
     // where in it the next key goes
     cursor: usize,
     found: Vec<Found>,
+    // those of them that are emoji, symbols or dates
+    asides: Vec<Text>,
     ranks: Ranks,
     pager: Pager,
     learning: bool,
@@ -227,6 +237,7 @@ impl<'d> StrokeSession<'d> {
             pattern: Text::new(),
             cursor: 0,
             found: Vec::new(),
+            asides: Vec::new(),
             ranks: Ranks::new(),
             pager,
             learning: true,
@@ -488,18 +499,23 @@ impl<'d> StrokeSession<'d> {
         (picked, commit)
     }
 
-    // the pieces' text as it goes in, each a word after the one before it, and whether all were picked from lists shown
+    // the pieces' text as it goes in, each a word after the one before it, and whether all are words picked from lists shown
     fn pieces_wrote(&mut self) -> (Text, Vec<Row>, bool) {
         let (mut picked, mut rows, mut seen) = (Text::new(), Vec::new(), true);
         for p in std::mem::take(&mut self.pieces) {
+            let learning = self.learning;
+            seen &= p.seen && !p.aside;
+            if p.aside {
+                self.predictions.wrote(&p.text, None, learning);
+                picked.extend(p.text);
+                continue;
+            }
             let prev = self.predicting(|pr, p| pr.word_before(p));
             let whole = [Word::new((self.p.simplify)(&p.text), Text::new())];
             rows.extend(keyed_rows::of(&self.p.kind, p.pick.as_slice(), &whole, &prev, Row::DICTIONARY));
             let entry = self.entry_of(&p.text);
-            let learning = self.learning;
             self.predictions.wrote(&p.text, entry, learning);
             picked.extend(p.text);
-            seen &= p.seen;
         }
         (picked, rows, seen)
     }
@@ -628,6 +644,7 @@ impl<'d> StrokeSession<'d> {
         self.pager.reset();
         self.ranks = Ranks::new();
         self.found = if self.composing() { self.find() } else { Vec::new() };
+        self.place_asides();
         if let Some(h) = &self.held {
             let picked = &h.after[0].text;
             match self.found.iter().position(|f| f.text == *picked) {
@@ -684,6 +701,33 @@ impl<'d> StrokeSession<'d> {
         self.row(&[], &[], &self.pattern)
     }
 
+    // after the characters of just these strokes, which the finder puts where a table's asides go
+    fn place_asides(&mut self) {
+        let complete = match &self.p.strokes {
+            Some((index, _)) if !self.found.is_empty() => index.whole(&self.pattern, EmojiCandidates::NAMES),
+            _ => Vec::new(),
+        };
+        let found: Vec<(String, &Found)> = self.found.iter().map(|f| (lossy(&f.text), f)).collect();
+        let listed: Vec<(String, Option<&Found>)> = found.into_iter().map(|(t, f)| (t, Some(f))).collect();
+        let (placed, added) = EmojiCandidates::placed(
+            &listed,
+            &listed,
+            &*self.p.emoji,
+            |c| c.0.as_str(),
+            |c| c.1.is_some_and(|f| f.partial.is_none()),
+            &*self.p.phrases,
+            &*self.p.symbols,
+            |c| c.1.is_some_and(|f| complete.contains(&f.text)),
+            |e| (e.to_string(), None),
+        );
+        let placed = placed.into_iter().map(|(t, f)| match f {
+            Some(f) => f.clone(),
+            None => Found { text: u16s(&t), partial: None },
+        });
+        self.found = placed.collect();
+        self.asides = added.iter().map(|t| u16s(t)).collect();
+    }
+
     fn row(&self, pieces: &[Piece], after: &[Piece], strokes: &[u16]) -> Text {
         let picked = pieces.iter().chain(after).flat_map(|p| p.text.iter().copied());
         let shapes = strokes.iter().map(|&c| match c {
@@ -707,6 +751,7 @@ impl<'d> StrokeSession<'d> {
             return self.snapshot(Text::new(), true);
         };
         let first = self.found[0].text.clone();
+        let aside = self.asides.contains(&item.text);
         let how = if i == 0 { Row::HOW_FIRST } else { Row::HOW_PICKED };
         let typed = std::mem::take(&mut self.pattern);
         let mut cuts = (0..typed.len()).filter(|&at| typed[at] == StrokeKeys::SEPARATOR);
@@ -714,7 +759,7 @@ impl<'d> StrokeSession<'d> {
         let left = cut.filter(|&at| item.partial.is_some() && at < typed.len() - 1);
         // a first part's character is not learned under its strokes: its place here, after the words, is not its place
         // there
-        let pick = (item.partial.is_none() && !typed.contains(&StrokeKeys::WILDCARD)).then(|| Pick {
+        let pick = (!aside && item.partial.is_none() && !typed.contains(&StrokeKeys::WILDCARD)).then(|| Pick {
             keys: typed.clone(),
             text: item.text.clone(),
             how,
@@ -726,17 +771,18 @@ impl<'d> StrokeSession<'d> {
         if held.is_some() || left.is_some() {
             let keys = left.map_or(&typed[..], |at| &typed[..at]).to_vec();
             let left = left.map(|at| typed[at + 1..].to_vec());
-            return self.keep_piece(Piece { text: item.text, keys, pick, seen }, left, held);
+            return self.keep_piece(Piece { text: item.text, keys, pick, seen, aside }, left, held);
         }
         let before = self.predicting(|pr, p| pr.word_before(p));
         let (picked, mut rows, all_seen) = self.pieces_wrote();
-        let word = (seen && all_seen && (cut.is_some() || !picked.is_empty()))
+        let word = (seen && all_seen && !aside && (cut.is_some() || !picked.is_empty()))
             .then(|| SplitWord { text: [&picked[..], &item.text].concat(), prev: before });
         // several characters composed and never shown are no word either, not even one to recall
-        let unseen = !seen
-            && code_point_count(&item.text) > 1
-            && self.p.words.id(&item.text) == NO_WORD
-            && !self.own.borrow().has(&item.text);
+        let unseen = aside
+            || !seen
+                && code_point_count(&item.text) > 1
+                && self.p.words.id(&item.text) == NO_WORD
+                && !self.own.borrow().has(&item.text);
         if !unseen {
             rows.extend(self.rows_of(&item.text, pick, word));
         }
@@ -1049,6 +1095,7 @@ impl<'d> StrokeSession<'d> {
         self.held = None;
         *self.spans.get_mut() = Spans::default();
         self.found.clear();
+        self.asides.clear();
         self.ranks = Ranks::new();
         self.pager.reset();
     }
@@ -1175,6 +1222,9 @@ impl Session for StrokeSession<'_> {
             return self.predicting(|pr, p| pr.offers(p, index, blocks, &|_| true));
         }
         let Some(item) = usize::try_from(index).ok().and_then(|i| self.found.get(i)) else { return Offers::NONE };
+        if self.asides.contains(&item.text) {
+            return Offers::NONE;
+        }
         let h = self.habits();
         let keeps = h.learns() && !self.wild() && item.partial.is_none();
         // a word is known by its look, whatever strokes it was typed by; a character under these alone
@@ -1203,7 +1253,7 @@ impl Session for StrokeSession<'_> {
         }
         let item = usize::try_from(index).ok().and_then(|i| self.found.get(i))?;
         let length = code_point_count(&item.text);
-        if self.wild() || item.partial.is_some() && length == 1 {
+        if self.wild() || item.partial.is_some() && length == 1 || self.asides.contains(&item.text) {
             return None;
         }
         let demoted = self.demoted(&item.text);

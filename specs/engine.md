@@ -1273,6 +1273,9 @@ character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (
 - The cursor (`StrokeSession.cursor`, a place in the pattern; a shape is a key) moves by a tap on the code row, a slide on
   space and the arrows, as a table's: keys go in there, ⌫ takes the one before it, the candidates stay those of all the
   strokes. A 分词 never stands first or beside another: typed so it does nothing, left so by ⌫ one of them goes.
+- Emoji, symbols and the built-in phrases' dates (`place_asides`) by the tables' settings and closures (`factory::asides`),
+  placed by `EmojiCandidates::placed`: the names are the first five that take all the strokes, and the characters written in
+  just those strokes count as lifted, so that they stay before them. One put in is text: no row, and no word with it in it.
 - A pick of the first parts (`Piece`: its text and its strokes) stays in the code row and goes into the field with the last one, in one
   commit: a whole row a piece, each after the word before it, then the word they make. A tap on it, or a step left past
   the strokes, goes back to it (`Held`) as pinyin's: its strokes alone are the pattern, the one picked first in the list;

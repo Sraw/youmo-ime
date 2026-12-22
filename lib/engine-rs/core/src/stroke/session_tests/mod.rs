@@ -66,6 +66,9 @@ impl Drawing {
             clock: typist.clock.clone(),
             added_texts: Box::new(Vec::new),
             added_changes: Box::new(|| 0),
+            emoji: Box::new(|_| Vec::new()),
+            symbols: Box::new(|_| Vec::new()),
+            phrases: Box::new(|_| Vec::new()),
         };
         change(&mut parts);
         Drawing { session: StrokeSession::new(parts, typist.user.borrow_mut().take()), clock: typist.clock.clone() }
@@ -909,4 +912,55 @@ fn what_is_picked_goes_in_with_the_rest_and_is_learned_with_it() {
     let back = d.session.hand_back();
     assert_eq!((lossy(&back.picked), lossy(&back.keys), back.record.is_some()), ("乵亵".into(), "丨".into(), true));
     assert_eq!(d.session.picks_held(), 0);
+}
+
+fn drawing_with_asides(typist: &Typist) -> Drawing {
+    let of = |word: &'static str, asides: &'static [&'static str]| -> crate::table::OfWord<'static> {
+        Box::new(move |w| if w == word { asides.iter().map(|a| a.to_string()).collect() } else { Vec::new() })
+    };
+    Drawing::with(typist, |p| {
+        p.emoji = of("乵", &["😀"]);
+        p.symbols = of("人", &["※"]);
+        p.phrases = of("乵", &["9月1日"]);
+    })
+}
+
+// @Uat("TBL-125")
+#[test]
+fn emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete() {
+    let typist = Typist::new();
+    let mut d = drawing_with_asides(&typist);
+    // 乵 is what pn is, whole
+    assert_eq!(d.listed("pn"), ["乵", "9月1日", "😀"]);
+    d.act(Action::Reset);
+    // the dates are the first candidate's alone, the emoji and symbols of the first few
+    let listed = d.listed("p");
+    let at = |t: &str| listed.iter().position(|c| c == t);
+    assert_eq!((listed[0].as_str(), at("😀") > at("人"), at("😀") > at("乵")), ("乵", true, true), "{listed:?}");
+    assert!(at("9月1日") < at("※") && at("※") < at("😀"), "{listed:?}");
+    // none of a first part's character, which is not all that is typed
+    d.act(Action::Reset);
+    let split = d.listed("pn's");
+    assert!(split.contains(&"乵".into()) && !split.contains(&"😀".into()), "{split:?}");
+}
+
+#[test]
+fn an_aside_goes_in_as_text_no_word_and_nothing_of_a_word() {
+    let typist = Typist::new();
+    let mut d = drawing_with_asides(&typist);
+    d.keys("pn");
+    let at = d.all().iter().position(|c| c == "😀").unwrap() as i32;
+    assert_eq!(
+        (d.session.offers(at), d.session.why(at), d.session.block_scope(at)),
+        (crate::session::Offers::NONE, None, None)
+    );
+    assert_eq!(lossy(&d.act(Action::Pick(at)).commit), "😀");
+    assert_eq!((uses(&typist, "pn", "😀"), d.listed("pn")[0].as_str()), (0, "乵"));
+    // picked in a piece's place: the rest makes no word with it
+    d.act(Action::Reset);
+    d.pick("pn's", "乵");
+    d.act(Action::Cursor(1));
+    assert_eq!(lossy(&d.pick("", "😀").preedit), "😀丨");
+    assert_eq!(lossy(&d.pick("", "交").commit), "😀交");
+    assert!(!mine(&typist, "😀交"));
 }

@@ -406,6 +406,9 @@ impl<'d> Runner<'d> {
             clock: self.clock.clone(),
             added_texts: Box::new(move || texts.borrow().1.clone()),
             added_changes: Box::new(move || changes.borrow().0),
+            emoji: Box::new(|_| Vec::new()),
+            symbols: Box::new(|_| Vec::new()),
+            phrases: Box::new(|_| Vec::new()),
         };
         StrokeSession::new(parts, if user { self.user.take() } else { None })
     }

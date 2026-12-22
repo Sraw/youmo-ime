@@ -6,9 +6,11 @@ package org.fcitx.fcitx5.android.uat
 
 import org.fcitx.fcitx5.android.Uat
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
+import org.fcitx.fcitx5.android.engine.runtime.EngineSettings
 import org.fcitx.fcitx5.android.engine.runtime.Keyboard
 import org.fcitx.fcitx5.android.engine.stroke.StrokeKeys
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.fcitx.fcitx5.android.host.KeyStates as HostKeyStates
@@ -195,6 +197,28 @@ class StrokeInputUatTest {
             space()
             expectText("晚上回家吃饭")
             expectPreedit("")
+        }
+    }
+
+    @Test
+    @Uat("TBL-125")
+    fun emojiAndDatesFollowTheCompleteCharacters() {
+        with(HostReplay(im = InputMethodCatalog.STROKE)) {
+            strokes("nznn")
+            expectFirst("心")
+            assertTrue(candidates.toString(), "❤️" in candidates.take(FIRST_PAGE))
+            pick("❤️")
+            expectText("❤️")
+            strokes("nznn")
+            expectFirst("心")
+            focus("")
+            strokes("pnnz'hhpn")
+            expectFirst("今天")
+            assertTrue(candidates.toString(), candidates.take(FIRST_PAGE).any { it.endsWith("日") })
+        }
+        with(HostReplay(settings(EngineSettings(emoji = false)), im = InputMethodCatalog.STROKE)) {
+            strokes("nznn")
+            assertFalse(candidates.toString(), "❤️" in candidates)
         }
     }
 
