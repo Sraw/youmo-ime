@@ -467,9 +467,9 @@
 
 ### KB-113 [P1] 关掉地球键，用滑动切输入法
 - **前提**：B0，输入法里启用拼音和英文；**按键 → 显示语言切换键** 关掉；**按键字符和快捷键** 里把 q 的上滑设成 **切输入法**。
-- **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。鸿蒙上再把 **输入法** 里只留拼音，q 上滑。
-- **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。只有一个输入法时（鸿蒙）弹出输入法列表，说没有输入法可供切换，带 **添加**，不是没反应。
-- **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
+- **操作**：看底排；q 上滑；再 q 上滑；打着拼音 `ni` 时 q 上滑。鸿蒙上再把 **输入法** 里只留拼音，q 上滑。再把空格的上滑也设成 **切输入法**：点 123，在数字键盘上空格上滑；再点 123、长按 **返回** 锁住，空格上滑，长按 **返回** 解开；再到数字框里空格上滑。
+- **预期**：底排没有地球键，q 右上角画着地球图标（和地球键一样）；命令列表里「切键盘」后面是「切输入法」「选输入法」。第一次上滑换到英文，空格上写着英文；再上滑回到拼音，没打出 q。打着拼音时上滑和点地球键一样。只有一个输入法时（鸿蒙）弹出输入法列表，说没有输入法可供切换，带 **添加**，不是没反应。点 123 打开的数字键盘上切输入法，换到的字母键盘露出来；锁住的、数字框自带的数字键盘不动（选输入法、切键盘也是这样）。
+- **JVM**：`InputMethodCommandsHostTest.aSwipeOfSwitchInputMethodIsTheGlobesTap`、`aSwipeOfSwitchInputMethodWhilePinyinIsTypedIsTheGlobesTapToo`、`aSwipeOfSwitchInputMethodOnTheNumberKeyboardShowsTheLetters`、`aPickOfChooseInputMethodOnTheNumberKeyboardShowsTheLetters`、`aSwipeOfChooseKeyboardOnTheNumberKeyboardShowsTheLetters`、`aNumberFieldKeepsItsNumbersThroughTheSwitches`（鸿蒙 `KeySwipesHarness/switchesOverTheNumberPadShowTheLetters`，iOS `StickyPadHarnessTests.testTheSwitchesShowTheLettersOverNumbersOpenedByHand`）；存、读、旧版本读到新命令见 ime-core `SwipeSlotsTest.theInputMethodCommandsRoundTripAndALaterVersionsCommandIsSkipped`。设备截图见报告。
 
 ### KB-114 [P1] 选输入法：滑出一排输入法选
 - **前提**：B0，输入法里再添加双拼（列表是拼音、英文、双拼），现在是拼音；q 的上滑设成 **选输入法**。

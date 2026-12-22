@@ -93,8 +93,12 @@ final class SceneView: UIView {
     /// 数字键盘 kept from field to field, and its lock: past this showing.
     static var numberPad = StickyPad()
 
+    /// The field's own board is the number board (NumberPad.of).
+    private(set) var ownPad = false
+
     /// A field starts: the number board where it has one ([own]) or it was kept over a [plain] field.
     func fieldStarted(plain: Bool, own: Bool, document: String?, kind: String) {
+        ownPad = own
         let kept = Self.numberPad.fieldStarted(plain: plain, ownPad: own, document: document, kind: kind)
         beneath = own || kept ? "Number" : "Text"
         board = beneath

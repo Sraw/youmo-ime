@@ -86,7 +86,7 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
          * Quick input types letters, which the zhuyin and stroke keyboards send none of (a symbol's own code) and
          * 乱序17's but 17 of; null where [keyboard] types them itself.
          */
-        fun quickInputStandIn(keyboard: String): String? = when (keyboard) {
+        fun quickInputStandIn(keyboard: String): String? = when (KeyboardNames.base(keyboard)) {
             ZhuyinKeyboard.NameNine, ZhuyinKeyboard.NameFull, StrokeKeyboard.Name, TextKeyboard.NameLuan17 -> TextKeyboard.Name
             else -> null
         }
@@ -430,6 +430,14 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
             sticky.shown(NumberPad.shownBy(currentKeyboardName) != null, byUser = remember)
             syncLock()
         }
+    }
+
+    /**
+     * 切键盘, 切输入法 or 选输入法 (a key's, 🌐 on the toolbar) run over a number keyboard opened by hand: the letters they are
+     * for show, which could not be seen under the numbers. A number field keeps its own, a locked one its lock.
+     */
+    fun lettersForSwitch() {
+        if (padSwitch.field == null && !sticky.locked && NumberPad.shownBy(currentKeyboardName) != null) switchLayout(TextKeyboard.Name)
     }
 
     private var address = AddressKeys.NONE

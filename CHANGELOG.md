@@ -150,6 +150,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 鸿蒙：**文本编辑** 里点 **复制** 以后，有的框还选中着那段字，接着打字会把它换掉；现在光标放到这段字的后面。
 - 打辅助码时，候选栏第一页（7 个）以后的候选和展开的候选，上方也写出辅助码了；以前只有第一页的有。
 - 打辅助码时，第一个字的几个码都写在第一个字上方；以前两个字的词碰上两个码（「今天」的 `ra rv`），会一个字上写一个，看着像第二个字的码。
+- 安卓：自己做的布局是从乱序17 或注音键盘改来的，打开 **快速输入** 时还是那块键盘，打不了关键词的字母；现在和自带的一样，换成 26 键，退出后换回来。
+- 在点 123 打开的数字键盘上用 **切输入法**、**选输入法**、**切键盘**（键上的滑动，或工具栏的 🌐），换过去的字母键盘被数字盖着看不见；现在回到字母键盘。数字框自带的数字键盘、长按 **返回** 锁住的数字键盘照旧不动。安卓、鸿蒙、iPhone 都一样。
 
 ### Main changes
 
@@ -292,6 +294,8 @@ Each release lists its **main changes** (new features, large improvements), its 
 - HarmonyOS: after **复制** in the text editing panel, some boxes keep the text selected and the next key replaced it; the cursor now goes to its end.
 - While an aux code is typed, the candidates past the first page (seven), on the bar and in the expanded list, show their codes too; only the first page's did.
 - All of the first character's aux codes stand over that character; a word of two whose first has two (「今天」's `ra rv`) had one over each, as if the second were the next character's.
+- Android: with a layout of your own made from 乱序17 or a zhuyin keyboard, **快速输入** stayed on it, short of the letters its keywords take; it now gives way to the 26 keys as the built-in ones do, and comes back after.
+- **切输入法**, **选输入法** and **切键盘** (a key's swipe, or 🌐 on the toolbar) used on a number keyboard opened with 123 left the letters they switched to hidden under the numbers; the letters now show. A number box's own number keyboard, and one locked by holding **返回**, stay. On Android, HarmonyOS and iPhone.
 
 ---
 

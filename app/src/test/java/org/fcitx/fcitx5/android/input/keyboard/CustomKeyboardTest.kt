@@ -540,6 +540,43 @@ class CustomKeyboardTest {
         }
     }
 
+    private fun quick(h: KeyboardHarness, on: Boolean) {
+        val aux = if (on) FormattedText(arrayOf("快速输入: "), intArrayOf(0), -1) else FormattedText.Empty
+        h.emit(HostEvent.InputPanel(FormattedText.Empty, aux, FormattedText.Empty, quickPhrase = on))
+    }
+
+    /** 快速输入 types letters: over [im]'s own board, the app's or the user's [file] made from it, the full keyboard stands in. */
+    private fun quickInputStandsIn(file: String, im: String, own: ImKeyboard?, mark: String) {
+        val text = fixture("layouts/$file-1.0.layout").readText()
+        for (custom in listOf(false, true)) {
+            File(dir, "$file.xml").writeText(text)
+            CustomKeyboards.forget(file)
+            if (custom) prefs.setImKeyboard(im, ImKeyboard.CUSTOM, file) else own?.let { prefs.setImKeyboard(im, it) }
+            val h = KeyboardHarness(im = KeyboardHarness.PINYIN.copy(uniqueName = im))
+            try {
+                h.start()
+                assertTrue("custom $custom: ${h.texts()}", mark in h.texts())
+                quick(h, true)
+                assertTrue("custom $custom, in quick input: ${h.texts()}", "q" in h.texts() && mark !in h.texts())
+                quick(h, false)
+                assertTrue("custom $custom, after: ${h.texts()}", mark in h.texts())
+            } finally {
+                h.close()
+            }
+        }
+    }
+
+    @Test
+    fun quickInputOverALuan17LayoutOfTheUsersShowsTheFullKeyboard() {
+        EngineState.shuangpinScheme = ShuangpinScheme.LUAN17
+        quickInputStandsIn("uat-luan17", InputMethodCatalog.SHUANGPIN, null, "Sh")
+    }
+
+    @Test
+    fun quickInputOverAZhuyinLayoutOfTheUsersShowsTheFullKeyboard() {
+        quickInputStandsIn("uat-zhuyin", InputMethodCatalog.PINYIN, ImKeyboard.ZHUYIN_FULL, "ㄅ")
+    }
+
     private companion object {
         const val CAP = 120
     }

@@ -357,6 +357,17 @@ export class KeyboardActs {
   }
 
   /**
+   * KeyboardWindow.lettersForSwitch: 切键盘, 切输入法 or 选输入法 (a key's, 🌐 on the toolbar) run over the number pad opened
+   * by hand show the letters they are for, which could not be seen under the numbers. A number field keeps its own, a
+   * locked pad its lock.
+   */
+  private lettersForSwitch(): void {
+    if (this.board === 'Number' && !this.shown.numberField && !Typing.numbers.locked()) {
+      this.showLayout('Text');
+    }
+  }
+
+  /**
    * KeyboardWindow.lettersForQuickInput: 快速输入's keywords are letters, so opened over the number pad, the symbols or a
    * panel it shows the letters, as their back key would; only on the way in, so 123 within it still types digits.
    */
@@ -825,7 +836,9 @@ export class KeyboardActs {
     }
     if (name === 'switch_input_method') {
       this.nextMethod();
+      this.lettersForSwitch();
     } else if (name === 'choose_input_method') {
+      this.lettersForSwitch();
       this.view.pick(Typing.enabledMethods());
     } else if (name === 'clipboard') {
       Typing.openClipboard();
@@ -862,6 +875,7 @@ export class KeyboardActs {
       this.typedIn();
       STYLE.toggle(FLOATING);
     } else if (name === 'choose_keyboard') {
+      this.lettersForSwitch();
       KEYBOARD_PICKER.open();
     } else if (name === 'filter_kind') {
       const context = Typing.contextOf();
@@ -1117,6 +1131,7 @@ export class KeyboardActs {
     }
     if (commit.startsWith('method:')) {
       Typing.chooseMethod(commit.substring('method:'.length));
+      this.lettersForSwitch();
       return;
     }
     const typed = typedOf(text, commit, this.shownBoard() === 'Stroke');

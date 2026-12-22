@@ -179,6 +179,32 @@ final class StickyPadHarnessTests: HarnessCase {
         XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5), "the one picked")
     }
 
+    /// KeyboardWindow.lettersForSwitch: 切输入法, 选输入法 and 切键盘 over the numbers opened by hand show the letters they are
+    /// for, which could not be seen under them; a number field keeps its own (the lock its: the two tests above).
+    // @Uat("KB-113")
+    func testTheSwitchesShowTheLettersOverNumbersOpenedByHand() throws {
+        try launch()
+        let runs: [(String, () -> Void)] = [
+            ("切输入法", { self.h.controller.gesture(.command("switch_input_method")) }),
+            ("选输入法", { self.h.controller.gesture(.command("choose_input_method")) }),
+            ("a pick of 选输入法's menu", { self.h.controller.gesture(.method("engine-pinyin")) }),
+            ("切键盘", { self.h.controller.gesture(.command("choose_keyboard")) }),
+        ]
+        for (name, run) in runs {
+            app.buttons["key-numbers"].tap()
+            XCTAssertEqual(h.controller.keys.board, "Number", name)
+            run()
+            h.settle()
+            XCTAssertEqual(h.controller.keys.board, "Text", name)
+        }
+        h.otherField { $0.keyboardType = .numberPad }
+        for (name, run) in runs {
+            run()
+            h.settle()
+            XCTAssertEqual(h.controller.keys.board, "Number", "a number field: \(name)")
+        }
+    }
+
     /// A number layout's own lock key, tapped: 0.6.2's had one.
     // @Uat("PAN-42")
     func testALayoutsLockKey() throws {
