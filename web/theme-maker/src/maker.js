@@ -388,10 +388,11 @@
     }
     return act(false);
   }
-  function keepDraft(store, d, env) {
-    return locked(store, (serial) => keepDraftNow(store, d, env, serial));
+  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. */
+  function keepDraft(store, d, env, crops = []) {
+    return locked(store, (serial) => keepDraftNow(store, d, env, crops, serial));
   }
-  async function keepDraftNow(store, d, env, serial) {
+  async function keepDraftNow(store, d, env, crops, serial) {
     try {
       const before = await store.get(DRAFT);
       const prev = before && before.v === 4 ? before.files : null;
@@ -403,7 +404,7 @@
         keptFiles.set(store, kept);
         await store.put(filesKey(id), { id, files: d.files });
       }
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, at: Date.now() });
+      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now() });
       wrote.add(store);
       const gone = kept.own.filter((x) => x !== kept.id);
       if (first && serial) {
@@ -438,7 +439,7 @@
         } else if (!kept || kept.id !== v.files) return null;
         else files = kept.files;
       }
-      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, at: v.at };
+      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at };
     } catch (e) {
       return null;
     }

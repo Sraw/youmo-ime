@@ -377,6 +377,30 @@ async function main() {
     const note = await js(`[document.getElementById('grouped-note').hidden, document.getElementById('grouped-note').textContent, document.getElementById('tab-key').textContent]`);
     check(!note[0] && /^分组键盘：只有拼音能用；双拼要分组和 14 键或 18 键的一样/.test(note[1]), 'merged: what it is typed with said on the page while it is grouped: ' + note[1]);
     check(/键 QW（分组）/.test(note[2]), 'the group key named as 「QW（分组）」: ' + note[2].slice(0, 40));
+    // the page's own name of a group is never written as the key's words
+    const kindTo = async (v) => {
+      await js(`(() => { const k = document.querySelector('#tab-key select[aria-label=显示的字是]'); k.value = ${JSON.stringify(v)}; k.dispatchEvent(new Event('change', { bubbles: true })); })()`);
+      await wait(500);
+      const kind = await js(`document.querySelector('#tab-key select[aria-label=显示的字是]').value`);
+      return [kind, /<key id="qw"[^>]*? label="([^"]*)"/.exec(await source())?.[1], await js(`document.querySelector('#tab-key input[aria-label=显示的字]').value`)];
+    };
+    const kinds = {};
+    for (const v of ['text', 'case', 'punct', 'other']) {
+      kinds[v] = [...await kindTo(v), /^0 个错误|^没有/.test(await count())];
+      await kindTo('group');
+    }
+    check(String(kinds.text) === 'text,QW,QW,true' && kinds.case[0] === 'group' && Object.values(kinds).every((k) => !/分组/.test(k[1]) && k[3]) && (await source()) === merged, 'a group key\'s 显示的字 made another kind: its letters written, and back: ' + JSON.stringify(kinds));
+
+    await js(`document.getElementById('source').value = ${JSON.stringify(fresh)}.replace(/<key id="q"([^>]*?) shortcut="[^"]*"/, '<key id="q"$1 shortcut="full/q" long-press="commit:Q"')`);
+    await js(`document.getElementById('source').dispatchEvent(new Event('change'))`);
+    await wait(500);
+    await click('q');
+    const also = await js(`document.getElementById('tab-key').textContent`);
+    check(/源码里给它另写了：长按（long-press）。/.test(also), 'a key of the app\'s name with its own long press in the source: said: ' + also.slice(-120));
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    check((await source()) === merged, 'undone: the merged board again');
+    await click('qw');
 
     const keyPress = async (k, code, vk, modifiers = 0) => {
       for (const type of ['keyDown', 'keyUp']) await b.send('Input.dispatchKeyEvent', { type, key: k, code, windowsVirtualKeyCode: vk, modifiers });
@@ -570,6 +594,7 @@ async function main() {
     check(dialogWide[0] <= 360 && dialogWide[1] <= 360 && dialogWide[2] === 3, '新建 at 360 px: three examples, nothing wider than the screen: ' + dialogWide);
     await b.send('Emulation.clearDeviceMetricsOverride');
     await wait(300);
+    check(await js(`document.getElementById('tab-save').hidden && !!document.querySelector('#tabs [aria-selected=true]').offsetHeight`), 'widened on 保存: another tab shown, chosen');
     check((await js(`getComputedStyle(document.querySelector('#tabs [data-tab=save]')).display`)) === 'none', 'a computer: 保存 in the top bar, not among the tabs');
     check((await js(`document.getElementById('new-more').open`)) === false, '新建: the id given, under 更多');
     await js(`document.querySelector('#layout-examples [data-example=azerty]').click()`);

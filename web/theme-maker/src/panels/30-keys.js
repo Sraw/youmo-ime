@@ -467,12 +467,13 @@
   function uploadImage(api, sel) {
     const { h } = panels.ui;
     return h('button', { type: 'button', textContent: '上传键面图片…', on: { click: async () => {
+      const apply = api.applyLater();
       const f = await api.pickFile('image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp');
       if (!f) return;
       const lim = api.limits();
       const bytes = await api.fitImage(new Uint8Array(f.bytes), lim.keyImageSide, lim.keyImageBytes, true);
       // the image and the fill it is, one step (undone together: no file left that nothing names)
-      api.apply((x) => {
+      apply((x) => {
         const made = ops.addKeyImage(x, api.lib, lim, f.name, bytes);
         const c = F.parseFill(F.valueOf(made.xml, sel, 'fill')) || { kind: 'none' };
         return ops.fill(made, sel, c.kind === 'image' ? Object.assign({}, c, { file: made.file }) : { kind: 'image', file: made.file, insets: [0, 0, 0, 0], scale: 3, fallback: c.kind === 'solid' ? c.color : null });
@@ -491,11 +492,12 @@
     const hide = h('input', { type: 'checkbox', checked: F.valueOf(api.doc().xml, label, 'hidden') === 'true', on: { change: () => api.apply((x) => panels.next(x, F.setProp(x.xml, label, 'hidden', hide.checked ? 'true' : null))) } });
     const out = h('div', { className: 'group' });
     out.append(row('贴纸', select(choices, value || '', (v) => set(v || null)), h('button', { type: 'button', textContent: '上传贴纸…', on: { click: async () => {
+      const apply = api.applyLater();
       const f = await api.pickFile('image/png,image/webp,.png,.webp');
       if (!f) return;
       const lim = api.limits();
       const bytes = await api.fitImage(new Uint8Array(f.bytes), lim.stickerSide, lim.stickerBytes);
-      api.apply((x) => ops.addSticker(x, api.lib, lim, sel, f.name, bytes));
+      apply((x) => ops.addSticker(x, api.lib, lim, sel, f.name, bytes));
     } } })));
     if (value && value !== 'none') out.append(row('藏起主字（贴纸画的就是字时）', hide));
     const lim = api.limits();

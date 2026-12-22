@@ -91,10 +91,15 @@
   }
 
 
+  // which theme a document is a state of: an edit's is its own, another one opened has a new one
+  const themeOf = new WeakMap();
+  const themeNow = () => themeOf.get(history.current);
+
   // [other]: a document of its own (another file, a built-in, an example), not an edit of the one shown
   function set(d, { fresh = false, other = false } = {}) {
     notice = null;
     const from = history && history.current;
+    themeOf.set(d, from && !fresh && !other ? themeOf.get(from) : {});
     if (fresh || !history) history = new M.History(d);
     else if (!history.push(d)) return;
     else edited = true;
@@ -113,10 +118,62 @@
     clearTimeout(keeping);
     keeping = null;
     if (!store || !edited || !history) return;
-    M.keepDraft(store, history.current, env).then((ok) => {
+    // cut when the draft is restored: a closing page has no time to
+    M.keepDraft(store, history.current, env, [...crops.values()].filter(cropFits).map(({ src, orientation, variant, rect }) => ({ src, orientation, variant, rect }))).then((ok) => {
       if (!ok && !keepFailed) toast('草稿存不下了（浏览器的存储满了）：关掉页面前记得保存');
       keepFailed = !ok;
     });
+  }
+
+  // the crops let go and not in the theme yet (a big picture takes a while): what is saved or undone waits for them
+  const crops = new Map();
+  let cropping = null;
+  const backgroundOps = () => PANELS.find((p) => p.id === 'background').ops;
+  // the picture it was made on is still the one there
+  function cropFits(c) {
+    const p = themeNow() === c.theme && F.picture(history.current.xml, c.variant);
+    return !!p && p.src === c.src && history.current.files[c.src] === c.bytes;
+  }
+  /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
+  function crop(c, ms, done) {
+    const key = c.orientation + '|' + (c.variant || '');
+    if (crops.has(key)) clearTimeout(crops.get(key).timer);
+    crops.delete(key);
+    const p = F.picture(history.current.xml, c.variant);
+    const was = p && p.cuts[c.orientation] && p.cuts[c.orientation].rect;
+    if (was && c.rect.every((v, i) => Math.abs(v - was[i]) < 0.5)) { keep(); return; }
+    const it = Object.assign({ theme: themeNow(), done, timer: 0 }, c);
+    if (!cropFits(it)) return;
+    crops.set(key, it);
+    edited = true;
+    keepNow();
+    if (ms) it.timer = setTimeout(() => { it.timer = 0; cropping ||= cropAll(); }, ms);
+    else cropping ||= cropAll();
+  }
+  async function cropAll() {
+    await null;
+    for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
+      const [key, c] = next;
+      let made = null;
+      try {
+        if (cropFits(c)) made = await cutOf(c.bytes, c.rect);
+      } catch (e) {
+        toast('裁切失败：' + (e.message || e));
+      }
+      if (crops.get(key) !== c) continue; // let go again meanwhile
+      crops.delete(key);
+      c.done();
+      keep();
+      if (made && cropFits(c)) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
+    }
+    cropping = null;
+  }
+  async function cropsDone() {
+    for (const c of crops.values()) {
+      clearTimeout(c.timer);
+      c.timer = 0;
+    }
+    if (crops.size) await (cropping ||= cropAll());
   }
 
   function changed(external = false) {
@@ -634,7 +691,7 @@
     }
   }
 
-  let drawn = false; // the preview has shown a theme once
+  let drawnOf = null; // the theme the preview shows
   function drawPreview() {
     const d = history.current;
     const canvas = $('preview');
@@ -649,12 +706,16 @@
     theme = r.theme;
     if (theme) lastTheme = theme;
     showProblems(PANELS.said.tidy(r.problems, d.xml));
-    // a theme that cannot be drawn leaves the last one drawn: said, or it reads as this one
+    // a theme that cannot be drawn keeps its own last drawing, said to be that; never another theme's
+    const drawn = drawnOf === themeNow();
     canvas.classList.toggle('stale', !scene && drawn);
     $('preview-stale').hidden = !!scene;
     $('preview-stale').textContent = drawn ? '预览停在上一次能画出来的样子：先改好「问题」里标着错误的' : '这个主题现在画不出来：先改好「问题」里标着错误的';
-    if (!scene) return;
-    drawn = true;
+    if (!scene) {
+      if (!drawn) canvas.width = canvas.height = 0;
+      return;
+    }
+    drawnOf = themeNow();
     let bar = null;
     let popup = null;
     const above = barAbove();
@@ -1296,6 +1357,11 @@
       }
       set(asDoc(next));
     },
+    /** An `apply` for what is awaited first: another theme opened meanwhile is left as it is, and that is said. */
+    applyLater: () => {
+      const theme = themeNow();
+      return (fn) => (themeNow() === theme ? api.apply(fn) : toast('主题换了，这张图没有加进来'));
+    },
     rerender: () => showTab(),
     repaint: () => preview(),
     problems: () => problems,
@@ -1362,7 +1428,7 @@
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     fitImage,
-    cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
+    crop,
     // [check] (name, size): why the file is refused, said before it is read, since any file can be picked
     async pickFile(accept = '', check = null) {
       const input = $('any-input');
@@ -1451,6 +1517,7 @@
   async function save() {
     if (!history) return;
     typed();
+    await cropsDone();
     const { errors: wrong, warnings: warned, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
     if (minApp) {
       set(minApp.doc);
@@ -1716,8 +1783,8 @@
       else if (act === 'help') $('help-panel').showModal();
     });
     $('save').addEventListener('click', () => save());
-    $('undo').addEventListener('click', () => { if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
-    $('redo').addEventListener('click', () => { if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
+    $('undo').addEventListener('click', async () => { if (crops.size) await cropsDone(); if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
+    $('redo').addEventListener('click', async () => { if (crops.size) await cropsDone(); if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
     // typed back to what it was: no change event, so the field is let go on leaving it
@@ -1835,7 +1902,12 @@
           });
         }
         fillEnvForm();
-        history = new M.History(kept.doc);
+        let doc = kept.doc;
+        for (const c of kept.crops) {
+          if (F.picture(doc.xml, c.variant)?.src === c.src && doc.files[c.src]) doc = asDoc(backgroundOps().setCut(doc, c.orientation, await cutOf(doc.files[c.src], c.rect), c.variant));
+        }
+        themeOf.set(doc, {});
+        history = new M.History(doc);
         await changed(true);
         return;
       } catch (e) {

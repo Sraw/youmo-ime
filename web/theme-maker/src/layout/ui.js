@@ -827,7 +827,7 @@
 
   const KINDS = [['', '默认'], ['letter', '字母键'], ['function', '功能键'], ['space', '空格'], ['enter', '回车']];
   const LABELS = [['none', '不显示字'], ['text', '文字'], ['case', '随 Shift 大小写'], ['punct', '按标点转换'], ['other', '绑定（照写）']];
-  const POPUP_FROM = { preset: '底稿里同 id 的键', nine: '九键的数字（from="nine"）', group: '键上的分组字母（from="group"）', none: '没有：长按不弹（from="none"）' };
+  const POPUP_FROM = { preset: '原来那块键盘上同 id 的键', nine: '九键的数字（from="nine"）', group: '键上的分组字母（from="group"）', none: '没有：长按不弹（from="none"）' };
 
   function keyTab(p) {
     const out = [];
@@ -927,8 +927,9 @@
     const label = LE.labelParts(a.label);
     const writeLabel = (type, arg) => {
       const why = LE.labelProblem(type, arg);
-      if (why) return toast(why);
-      set1({ label: LE.labelText(type, arg) });
+      if (why) toast(why);
+      else set1({ label: LE.labelText(type, arg) });
+      return !why;
     };
     // a group key's face is its letters: said as 「AD（分组）」, changed in 分组字母
     const grouped = label.type === 'group';
@@ -936,12 +937,16 @@
     const labelKind = choice(a.letters || grouped ? [...LABELS, ['group', '分组字母']] : LABELS, label.type, (v) => {
       labelInput.disabled = v === 'none' || v === 'group';
       if (v === 'group') return set1({ label: LE.groupLabel(now().letters || '') });
-      writeLabel(v, labelInput.value);
+      // a group's field says 「RT（分组）」: its letters are what is written
+      const was = LE.labelParts(now().label);
+      if (writeLabel(v, was.type === 'group' ? was.arg.replace(/ /g, '').toUpperCase() : labelInput.value)) return;
+      labelKind.value = was.type;
+      labelInput.disabled = was.type === 'none' || was.type === 'group';
     }, { 'aria-label': '显示的字是' });
     const icons = [['', '无'], ...Object.keys(ICONS).sort().map((n) => [n, M.iconLabel(n) === n ? n : M.iconLabel(n) + '（' + n + '）'])];
     const iconName = a.icon && !/[{}]/.test(a.icon) ? a.icon : '';
     out.push(
-      line('名字', h('code', {}, a.shortcut || '（没有，跟底稿同 id 的键）')),
+      line('名字', h('code', {}, a.shortcut || '（没有，跟原来那块键盘上同 id 的键）')),
       line('显示的字', labelKind, labelInput),
       line('图标', a.icon && !iconName ? h('code', {}, a.icon) : choice(icons, iconName, (v) => set1({ icon: v || null }), { 'aria-label': '图标' }), iconPreview(iconName)),
       a.icon && !iconName ? null : iconGrid(iconName, (v) => set1({ icon: v })),
@@ -1006,6 +1011,9 @@
     }
     if (shared) {
       out.push(h('p', { className: 'muted' }, shared));
+      const also = [...LE.ACTIONS.slice(1), ['alt', '角标'], ['repeat', '按住连发']].filter(([n]) => a[n]).map(([n, what]) => what + '（' + n + '）');
+      if (LE.popupOf(xml, at)) also.push('长按列表（popup）');
+      if (also.length) out.push(h('p', { className: 'muted' }, '源码里给它另写了：' + also.join('、') + '。要改就到「源码」里改。'));
       return out;
     }
     out.push(line('角标', field(a.alt, (v) => set1({ alt: v.trim() || null }), { 'aria-label': '角标', maxlength: 16, placeholder: '键角上的小字' })),
@@ -1408,7 +1416,10 @@
       $('env-more').textContent = open ? '收起选项' : '更多预览选项';
     };
     $('env-more').addEventListener('click', () => more($('env-rest').hidden));
-    more(matchMedia('(min-width: 900px)').matches);
+    const wide = matchMedia('(min-width: 900px)');
+    more(wide.matches);
+    // a wide window has no 保存 tab
+    wide.addEventListener('change', () => { if (wide.matches && tab === 'save') showTab('key'); });
     $('preview-fold').addEventListener('click', () => {
       const folded = $('preview-area').classList.toggle('folded');
       $('preview-fold').setAttribute('aria-expanded', String(!folded));

@@ -145,11 +145,12 @@
           else if (k === 'ripple-image') put({ kind: k, file, radius: 100, ms: 300 });
           else put({ kind: k, file, count: 8, spread: 24, ms: 400 });
         }), h('button', { type: 'button', textContent: '上传特效图片…', on: { click: async () => {
+          const apply = api.applyLater();
           const f = await api.pickFile('image/png,image/webp,.png,.webp');
           if (!f) return;
           const bytes = await api.fitImage(new Uint8Array(f.bytes), EFFECT_IMAGE.side, EFFECT_IMAGE.bytes);
           // the image and the effect using it, one step
-          api.apply((x) => {
+          apply((x) => {
             const made = ops.addEffectImage(x, api.lib, f.name, bytes);
             const c = parseEffect(F.valueOf(made.xml, sel, m.prop));
             return c && c.kind !== 'none' ? ops.set(made, sel, m.prop, Object.assign({}, c, { file: made.file })) : made;

@@ -248,13 +248,14 @@
       const one = api.picked() && ops.pickedKeys(sel, api.picked().board);
       el.append(row('画的图标', select(choices, content || '', (v) => set('content')(v || null)),
         ...(one ? [h('button', { type: 'button', textContent: '选一张图…', on: { click: async () => {
+          const apply = api.applyLater();
           const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');
           if (!f) return;
           const bytes = await fit(f.bytes);
           const wrong = iconProblems(api.engine, api.lib, bytes, api.limits());
           if (wrong.length) { api.toast(f.name + ' 用不了：' + wrong[0]); return; }
           const picked = api.picked();
-          api.apply((x) => ops.keyIcon(x, api.lib, appNames, sel, 'key-' + (picked ? picked.key : 'icon'), bytes));
+          apply((x) => ops.keyIcon(x, api.lib, appNames, sel, 'key-' + (picked ? picked.key : 'icon'), bytes));
         } } })] : [])));
       if (one) el.append(h('p', { className: 'muted', textContent: '「选一张图…」给这条样式选中的键（比如只在拼音下的切换键）单独换一张图，存成主题自己的图标，不换别处同名的图标。' }));
       el.append(h('p', { className: 'muted', textContent: '这个键在选的状态下画哪个图标（比如按下时换一张）；只对画图标的键有效，字母键没有图标。回车键先看下面「发送」「搜索」时画的，没设才用这里的。要 0.6.3 以上的输入法。' }));
@@ -303,12 +304,13 @@
     } } })));
 
     async function pickIcon(name, tint) {
+      const apply = api.applyLater();
       const f = await api.pickFile('image/svg+xml,.svg,image/png,.png,image/webp,.webp');
       if (!f) return;
       const bytes = await fit(f.bytes);
       const wrong = iconProblems(api.engine, api.lib, bytes, api.limits());
       if (wrong.length) api.toast(f.name + ' 用不了：' + wrong[0]);
-      else api.apply((x) => ops.setIcon(x, api.lib, name, bytes, tint));
+      else apply((x) => ops.setIcon(x, api.lib, name, bytes, tint));
     }
 
     function iconRow(name, notes) {

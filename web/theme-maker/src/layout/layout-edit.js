@@ -616,11 +616,13 @@
   }
   /** Why [arg] cannot be a label of [type], null where it can: braces are a binding's, written as one (照写). */
   function labelProblem(type, arg) {
+    if (type === 'case' && /^[^{}]+$/.test(arg) && !/^[a-z]$/i.test(arg)) return '「随 Shift 大小写」只能是一个字母';
     return type !== 'other' && type !== 'none' && /[{}]/.test(arg) ? '显示的字里不能有 { 或 }：绑定请选「绑定（照写）」' : null;
   }
   function labelText(type, arg) {
     if (type === 'none' || !arg) return null;
-    return type === 'case' || type === 'punct' || type === 'group' ? '{' + type + ':' + arg + '}' : arg;
+    if (type === 'case') return '{case:' + arg.toLowerCase() + '}';
+    return type === 'punct' || type === 'group' ? '{' + type + ':' + arg + '}' : arg;
   }
 
   /** The kinds of action the panel offers (§12.3 动作), each with what its parameter is. */

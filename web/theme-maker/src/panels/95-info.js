@@ -64,16 +64,18 @@
     el.append(row('最低 App 版本', text(m['min-app'], (v) => api.apply((x) => ops.meta(x, 'min-app', v)), '如 0.6.0')));
     el.append(row('预览图', h('span', { className: 'muted', textContent: m.preview ? m.preview : '没有（App 用自己画的）' }),
       h('button', { type: 'button', textContent: '从预览截一张', on: { click: async () => {
+        const apply = api.applyLater();
         try {
           const bytes = await api.previewImage(PREVIEW_TAKE, PREVIEW.bytes);
-          api.apply((x) => ops.preview(x, api.lib, bytes));
+          apply((x) => ops.preview(x, api.lib, bytes));
         } catch (e) {
           api.toast('截不了：' + (e.message || e));
         }
       } } }),
       h('button', { type: 'button', textContent: '上传…', on: { click: async () => {
+        const apply = api.applyLater();
         const f = await api.pickFile('image/png,image/webp,.png,.webp');
-        if (f) { const bytes = await api.fitImage(new Uint8Array(f.bytes), PREVIEW.side, PREVIEW.bytes); api.apply((x) => ops.preview(x, api.lib, bytes)); }
+        if (f) { const bytes = await api.fitImage(new Uint8Array(f.bytes), PREVIEW.side, PREVIEW.bytes); apply((x) => ops.preview(x, api.lib, bytes)); }
       } } }),
       m.preview ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.preview(x, api.lib, null)) } }) : null));
   }
