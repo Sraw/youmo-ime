@@ -563,7 +563,7 @@ test('the cascade check names the style the engine says each value comes from', 
 
 test('从背景图取色: see-through keys of the picture\'s lightness, text that reads on it, its most vivid colour the accent; the engine reads them', () => {
   const dark = P.colors.ops.fromPicture([[20, 30, 40], [30, 40, 50], [255, 51, 102]]);
-  assert.equal(dark.accentKey, '#ff3366');
+  assert.equal(dark.accentKey, '#ff4b78', 'lightened till a word on it reads');
   assert.equal(dark.key, '#4d000000');
   assert.equal(dark.keyText, '#f1f3f4');
   const light = P.colors.ops.fromPicture([[240, 240, 230], [250, 250, 250], [200, 220, 120]]);
@@ -573,7 +573,7 @@ test('从背景图取色: see-through keys of the picture\'s lightness, text tha
   assert.deepEqual(P.colors.ops.fromPicture([]), {});
   const made = P.colors.ops.many({ xml: nord, files: {}, layouts: {} }, dark, false);
   const r = read(made.xml);
-  assert.equal(r.theme.info(false).colors.accentKey, '#ffff3366');
+  assert.equal(r.theme.info(false).colors.accentKey, '#ffff4b78');
   assert.equal(F.colors(made.xml, 'dark').accentKey, '#88c0d0', 'the light version shown: the dark one kept');
 });
 
@@ -880,6 +880,30 @@ test('a photo\'s keys read wherever they lie: the veil as thick as the worst of 
   assert.equal(F.parseHex(F.colors(thin, 'dark').key).rgb, '#000000');
 });
 
+test('the accent a photo gives, and the one a theme has when it is put right, is one its Return key reads on', () => {
+  const ops = P.colors.ops;
+  const rgb = (hex) => [1, 3, 5].map((i) => parseInt(hex.slice(-6).slice(i - 1, i + 1), 16));
+  const reads = (c) => ops.contrast(rgb(c.accentKeyText), rgb(c.accentKey));
+  const photo = { xml: F.setPicture(nord, { src: 'p.png', brightness: 100, blur: 0, cuts: { portrait: { file: 'c.png' } } }).xml, files: {}, layouts: {} };
+  for (const px of [[56, 142, 60], [229, 57, 53], [104, 140, 60]]) {
+    for (const dark of [false, true]) {
+      const c = ops.fromPicture([px], dark);
+      assert.ok(reads(c) >= 4.8, px + ': ' + c.accentKey + ' ' + reads(c));
+      const [r, g, b] = rgb(c.accentKey);
+      assert.equal([r, g, b].indexOf(Math.max(r, g, b)), px.indexOf(Math.max(...px)), 'the photo\'s colour still');
+    }
+    // one made before: the accent as the photo had it, white on it
+    let xml = ops.fromPictureAll(photo, [px]).xml;
+    xml = F.setColor(F.setColor(xml, 'accentKey', '#' + px.map((v) => v.toString(16).padStart(2, '0')).join('')), 'accentKeyText', '#ffffff');
+    const right = ops.readable({ xml, files: {}, layouts: {} }, { light: [px], dark: [px] }).xml;
+    assert.ok(reads(F.colors(right, 'light')) >= 4.8, px + ' put right');
+  }
+  // the words' colour alone where that is enough; an accent worked out from another colour is put right too
+  const set = (accent, text) => ops.readable({ xml: F.setColor(F.setColor(photo.xml, 'accentKey', accent), 'accentKeyText', text), files: {}, layouts: {} }, { light: [[90, 90, 90]], dark: [] }, () => ({ accentKey: accent[0] === '@' ? '#388e3c' : accent, accentKeyText: text })).xml;
+  assert.deepEqual([F.colors(set('#ffee00', '#ffffff'), 'light').accentKey, F.colors(set('#ffee00', '#ffffff'), 'light').accentKeyText], ['#ffee00', '#202124']);
+  assert.ok(reads(F.colors(set('@mine', '#ffffff'), 'light')) >= 4.8);
+});
+
 test('a theme without its words: every text and icon see-through, the rest of the source as it was', () => {
   const x = F.setProp(F.setProp(nord, 'key.letter', 'color', '#ff0000'), 'qwerty/q', 'icon-color', '@key');
   const bare = F.wordless(x);
@@ -912,6 +936,20 @@ test('the problems in Chinese: a mistake once, whatever it leaves broken after i
   one(x.replace('value="#ffffff"', 'value="red"'), /「回车键的字」/, { color: 'accentKeyText' });
   one(x.replace('value="@altKeyText"', 'value="@nope"'), /没有这个颜色/, { color: 'keyHint' });
   one(x.replace(/<color name="keyText"[^>]*>/, ''), /缺少颜色：「字母键的字」/, { color: 'keyText' });
+  one(x.replace(/<color name="(keyText|divider)"[^>]*>/g, ''), /^缺少颜色：「字母键的字」（keyText）、「[^」]+」（divider）。/, { color: 'keyText' });
+  // several on a line, a tag over two lines: the one with the mistake, or none named
+  one(x.replace(/>\s*<color /g, '><color ').replace(/name="key" value="[^"]*"/, 'name="key" value="red"'), /「字母键底色」（key）写的是「red」/, { color: 'key' });
+  one(add('<style select="popup" radius="2dp"/><style select="key.enter" radius="40dp"/>'), /^回车的圆角写的是「40dp」/, { select: 'key.enter' });
+  one(add('<style\n  select="key.enter"\n  radius="40dp"/>'), /^回车的圆角写的是「40dp」/, { select: 'key.enter' });
+  one(add('<style select="popup" radius="40dp"/><style select="key.enter" radius="40dp"/>'), /^一条样式的圆角写的是「40dp」/, { select: undefined });
+  one(add('<style select="zhuyin/\\," radius="40dp"/>'), /^注音的 ,的圆角/);
+  one(add('<sounds><sound key="space"/></sounds>'), /按键音少了文件/);
+  one(add('<style select="frame" radius="4dp 5dp 6dp 7dp"/>'), /悬浮外框的圆角.*四个角/);
+  one(add('<pet><state name="idle" sheet="a.jpg"/></pet>'), /宠物/);
+  const words = (message) => globalThis.YoumoPanels.said.tidy([{ level: 'error', line: 0, message }], x)[0].message;
+  for (const m of ['a.mp3: over 256 KB', 'a.wav: no data chunk', 'a.ogg: Ogg Opus is not taken: Ogg Vorbis, WAV or MP3', 'a.mp3: over 2000 ms long (3100 ms)', 'a.png: not .ogg, .wav or .mp3',
+    'a.mp3: its extension and its content differ (it is wav)', 'a.wav: 6 channels: 1 or 2 taken', 'a.wav: 96000 Hz: 8000–48000 Hz taken', '<pet> left out: the state idle is given twice', '<pet> left out: over 256 frames in all',
+    "tint= is a PNG's or WebP's: an SVG is drawn in icon-color"]) assert.doesNotMatch(words(m).replace(/\b(a\.\w+|OGG|Vorbis|Opus|WAV|MP3|PNG|WebP|SVG|KB|Hz|tint)\b/gi, ''), /[A-Za-z]{3,}/, m + ' → ' + words(m));
   one(add('<style select="key" raduis="4dp"/>'), /「raduis」.*拼错/);
   one(add('<style select="kye" radius="4dp"/>'), /「kye」/);
   one(add('<style select="key"/>'), /什么也没设/);
@@ -969,12 +1007,51 @@ test('a key put back as its kind, its look given to others', () => {
   const plain = own.plain(d, 'qwerty', ['q']);
   assert.deepEqual(styles(plain), ['key fill=@key', 'qwerty/w radius=9dp', 'qwerty/e fill=image(key-e.png, 1 1 1 1, 1x)']);
   // the old look of a key that takes another's goes, and the image only it named
-  const copied = own.copyLook(d, 'qwerty', 'q', ['e', 'w'], (k) => (k === 'e' ? { radius: '1dp', border: '1dp #000000' } : {}));
+  // what each has in the end: e's kind has no border
+  const set = (x, k, p) => F.styles(x.xml).filter((s) => F.selectors(s.select).includes('qwerty/' + k)).flatMap((s) => s.attrs).filter(([n]) => n === p).map(([, v]) => v).pop();
+  const look = (x) => (k) => ({ radius: set(x, k, 'radius') || '4dp', border: set(x, k, 'border') || (k === 'e' ? null : '1dp #000000') });
+  const copied = own.copyLook(d, 'qwerty', 'q', ['e', 'w'], look);
   assert.deepEqual(styles(copied).slice(0, 10), ['key fill=@key', 'qwerty/q radius=9dp', 'qwerty/e radius=9dp border=1dp #000000', 'qwerty/w radius=9dp', ...['q', 'e', 'w'].map((k) => '@dark qwerty/' + k + ':pressed fill=#000000'), ...['q', 'e', 'w'].map((k) => 'qwerty/' + k + ' label color=@x')]);
   assert.deepEqual(Object.keys(copied.files), []);
   // every range the page has of these keys is left alone
   const ranges = { xml: xml.replace('<style select="key" fill="@key"/>', '<style select="qwerty/*, */q, key.letter" fill="@key"/>'), files: {}, layouts: {} };
   assert.ok(styles(own.plain(ranges, 'qwerty', ['q'])).includes('qwerty/*, */q, key.letter fill=@key'));
+});
+
+test('a look copied: from any kind to any kind, as often as wished, whatever the style it comes from; keys named by a sign', () => {
+  const own = P.keys.ops;
+  const doc = (xml) => ({ xml, files: {}, layouts: {} });
+  const look = (board) => (x) => own.looks(E, x, board, ENV);
+  const plain = doc(E.themeSource('material'));
+  const once = own.copyLook(plain, 'qwerty', 'q', ['backspace', 'enter'], look('qwerty'));
+  read(once.xml);
+  const face = (d, k, board = 'qwerty') => own.looks(E, d, board, ENV)(k);
+  assert.deepEqual(face(once, 'backspace'), face(plain, 'q'));
+  assert.deepEqual(face(once, 'enter'), face(plain, 'q'));
+  assert.equal(own.copyLook(once, 'qwerty', 'q', ['backspace', 'enter'], look('qwerty')).xml, once.xml, 'copied twice');
+  // a wider style's look goes with it, over one of the same kind; a plain key's clears it
+  const red = doc(F.setProp(plain.xml, '*/backspace', 'fill', '#ff0000'));
+  assert.equal(face(own.copyLook(red, 'qwerty', 'backspace', ['shift'], look('qwerty')), 'shift').fill, '#ff0000');
+  assert.equal(face(own.copyLook(red, 'qwerty', 'shift', ['backspace'], look('qwerty')), 'backspace').fill, '@altKey');
+  const framed = doc(F.setProp(plain.xml, 'key.function', 'depth', '2dp'));
+  assert.deepEqual([undefined, '0dp'], [face(framed, 'q').depth, face(own.copyLook(framed, 'qwerty', 'q', ['shift'], look('qwerty')), 'shift').depth]);
+
+  const signs = [',', '.', '/', ';', '-'];
+  const green = doc(F.setProp(plain.xml, 'zhuyin/q', 'fill', '#00ff00'));
+  const all = own.copyLook(green, 'zhuyin', 'q', signs, look('zhuyin'));
+  const r = read(all.xml);
+  assert.deepEqual(r.warnings, []);
+  for (const k of signs) {
+    assert.equal(face(all, k, 'zhuyin').fill, '#00ff00', k);
+    assert.ok(own.hasOwn(all, 'zhuyin', k), k);
+    assert.ok(!own.hasOwn(own.plain(all, 'zhuyin', [k]), 'zhuyin', k), k);
+  }
+  assert.equal(own.plain(all, 'zhuyin', signs).xml, green.xml);
+  // several in one select=
+  const list = F.selector({ range: 'picked', board: 'zhuyin', keys: [',', 'q', '.'] });
+  const some = doc(F.setProp(plain.xml, list, 'fill', '#00ff00'));
+  assert.deepEqual([',', 'q', '.', '/'].map((k) => own.hasOwn(some, 'zhuyin', k)), [true, true, true, false]);
+  assert.deepEqual(P.keys.parse(list).keys, [',', 'q', '.']);
 });
 
 test('every icon the app draws has a word in Chinese', () => {

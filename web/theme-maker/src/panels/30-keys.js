@@ -21,17 +21,22 @@
   };
 
   // the rest of a select= item naming the one key [board]/[key] (`:pressed label`), with its scenes before it; else null
+  const ONE_KEY = new RegExp(String.raw`^((?:@\S+\s+)*)([\w-]+)\/(${F.KEY_NAME})((?::[\w-]+)*(?:\s+[\w-]+)?)$`);
   const oneKey = (item, board, key) => {
-    const m = /^((?:@\S+\s+)*)([\w-]+)\/([\w-]+)((?::[\w-]+)*(?:\s+[\w-]+)?)$/.exec(item);
-    return m && m[2] === board && m[3] === key ? [m[1], m[4]] : null;
+    const m = ONE_KEY.exec(item);
+    return m && m[2] === board && F.keyOf(m[3]) === key ? [m[1], m[4]] : null;
   };
-  const items = (s) => (s.select || '').split(',').map((x) => x.trim().replace(/\s+/g, ' '));
+  const items = (s) => F.selectors(s.select);
   /** [xml] with style [s] for [list] of its items only; gone where none is left. */
   const forItems = (s, list) => s.tag.replace(/(\sselect\s*=\s*)("[^"]*"|'[^']*')/, (all, a) => a + '"' + F.escape(list.join(', ')) + '"');
   function reselect(xml, s, list) {
     if (list.length) return xml.slice(0, s.start) + forItems(s, list) + xml.slice(s.start + s.tag.length);
     return xml.slice(0, s.start).replace(/[ \t]*$/, '').replace(/\n$/, '') + xml.slice(s.end);
   }
+
+  // what a key's look is, and what takes away the parts its kind has and the copied key has not
+  const FACE = ['fill', 'color', 'icon-color', 'radius', 'border', 'shadow', 'inner-shadow', 'depth', 'depth-color', 'shape'];
+  const NONE = { border: 'none', shadow: 'none', 'inner-shadow': 'none', depth: '0dp' };
 
   const ops = {
     /** Whether [d] sets anything on key [key] of [board] alone. */
@@ -47,21 +52,29 @@
       return { xml, files: panels.without(d.files, gone), layouts: d.layouts };
     },
     /**
-     * [d] with [to] of [board] looking as key [from]: what is set on that one alone, in every scene and state, and
-     * [face] (`{property: value}`, what it has from its kind and another kind has not) set on theirs.
+     * [d] with [to] of [board] looking as key [from]: what is set on that one alone, in every scene and state, then
+     * what [look] (`(doc) => (key) => {property: value}`, `looks` below) finds still different set on each.
      */
-    copyLook(d, board, from, to, face = () => ({})) {
+    copyLook(d, board, from, to, look) {
       const keys = to.filter((k) => k !== from);
       const out = ops.plain(d, board, keys);
       let xml = out.xml;
       for (const s of F.styles(xml).reverse()) {
         // a style of its own for each: a form shows and changes only what its own select= has
         const at = items(s).map((i) => oneKey(i, board, from)).filter(Boolean);
-        const more = at.length ? keys.map((k) => '\n  ' + forItems(s, at.map((m) => m[0] + board + '/' + k + m[1])) + xml.slice(s.start + s.tag.length, s.end)) : [];
+        const more = at.length ? keys.map((k) => '\n  ' + forItems(s, at.map((m) => m[0] + board + '/' + F.keyName(k) + m[1])) + xml.slice(s.start + s.tag.length, s.end)) : [];
         xml = xml.slice(0, s.end) + more.join('') + xml.slice(s.end);
       }
-      const own = new Set(F.styles(d.xml).filter((s) => items(s).some((i) => (oneKey(i, board, from) || ['x']).join('') === '')).flatMap((s) => s.attrs.map((a) => a[0])));
-      for (const k of keys) for (const [p, v] of Object.entries(face(k))) if (!own.has(p)) xml = F.setProp(xml, board + '/' + k, p, v);
+      // read as it is now, not as it was: what a key had of its own is gone from it
+      const now = look({ xml, files: d.files, layouts: d.layouts });
+      const want = look(d)(from);
+      for (const k of keys) {
+        const has = now(k);
+        for (const p of FACE) {
+          const v = want[p] ?? (has[p] != null ? NONE[p] : null);
+          if (v != null && v !== has[p]) xml = F.setProp(xml, board + '/' + F.keyName(k), p, v);
+        }
+      }
       // a file only the keys' old look named is gone, one the copied look names stays
       return { xml, files: Object.fromEntries(Object.entries(d.files).filter(([f]) => f in out.files || F.isNamed(xml, f))), layouts: d.layouts };
     },
@@ -89,6 +102,11 @@
         const a = style && style.attrs.find((x) => x[0] === s.property);
         return { property: s.property, value: a ? a[1] : null, select: style ? style.select : null, line: s.line };
       });
+    },
+    /** The face each key of [board] has in [d], whichever style gives it: `(key) => {property: value}` of FACE. */
+    looks(E, d, board, env) {
+      const { theme } = E.readTheme(d.xml, null, null);
+      return (key) => (!theme ? {} : Object.fromEntries(ops.sources(E, F, d, theme, board, env, { key, part: null, states: [] }).filter((r) => r.value != null && FACE.includes(r.property)).map((r) => [r.property, r.value])));
     },
     /** The theme's key images (files named `key-…`, what addKeyImage makes, and any an image() fill names; not an effect's). */
     keyImages: (d) => {
@@ -165,11 +183,11 @@
   // a kind of key as the buttons name it: every letter, every function key; a board has one Space and one Return
   const KIND = { letter: '所有字母键', function: '所有功能键', space: '每块键盘的空格', enter: '每块键盘的回车' };
 
+  const SELECTOR = new RegExp(String.raw`^((?:@\S+\s+)*)(?:([\w-]+|\*)\/)?(\*|${F.KEY_NAME})(?:\.([\w-]+))?(?::([\w-]+))?(?:\s+([\w-]+))?$`);
   /** Which keys, scene, state and part a select= of the form's own names (F.selector's inverse); null for one it cannot make. */
   function parse(select) {
-    const items = String(select).split(',').map((s) => s.trim());
-    const found = items.map((s) => {
-      const m = /^((?:@\S+\s+)*)(?:([\w-]+|\*)\/)?(\*|[\w-]+)(?:\.([\w-]+))?(?::([\w-]+))?(?:\s+([\w-]+))?$/.exec(s);
+    const found = F.selectors(select).map((s) => {
+      const m = SELECTOR.exec(s);
       if (!m) return null;
       const at = m[1].trim() ? m[1].trim().split(/\s+/).map((x) => x.slice(1)) : [];
       const im = at.filter((x) => x.startsWith('im=')).map((x) => x.slice(3));
@@ -179,7 +197,7 @@
       if (!m[2]) return m[3] !== 'key' ? null : Object.assign(out, { range: m[4] || 'all' });
       if (m[2] === '*') return m[3] === '*' || m[4] ? null : Object.assign(out, { range: 'role', role: m[3] });
       if (m[3] === '*') return Object.assign(out, m[4] ? { range: 'class', board: m[2], group: m[4] } : { range: 'board', board: m[2] });
-      return m[4] ? null : Object.assign(out, { range: 'picked', board: m[2], key: m[3] });
+      return m[4] ? null : Object.assign(out, { range: 'picked', board: m[2], key: F.keyOf(m[3]) });
     });
     const [one] = found;
     if (!one || found.some((f) => !f)) return null;
@@ -223,18 +241,6 @@
     return true;
   }
 
-  /** The face's properties [from] has of its kind and [k] has not, as the engine gives them. */
-  function faceOf(api, from, k) {
-    const theme = api.theme();
-    if (!theme || (api.key(from) || {}).kind === (api.key(k) || {}).kind) return {};
-    const env = api.envJson(api.env());
-    const of = (key) => Object.fromEntries(ops.sources(api.engine, F, api.doc(), theme, api.drawn(), env, { key, part: null, states: [] }).filter((r) => r.value != null).map((r) => [r.property, r.value]));
-    const [a, b] = [of(from), of(k)];
-    const out = {};
-    for (const p of ['fill', 'color', 'icon-color', 'radius', 'border', 'shadow', 'inner-shadow', 'depth', 'depth-color', 'shape']) if (a[p] != null && a[p] !== b[p]) out[p] = a[p];
-    return out;
-  }
-
   function copyForm(el, api, rerender) {
     const { h } = panels.ui;
     const { board, from, to } = copying;
@@ -247,7 +253,9 @@
       h('div', { className: 'scope' },
         h('button', { type: 'button', className: 'lead', textContent: '完成', disabled: !to.length, on: { click: () => {
           // not [to]: the button may be one drawn before the last key was tapped
-          api.apply((x) => ops.copyLook(x, board, from, copying.to, (k) => faceOf(api, from, k)));
+          // plain: another scene's look would be set for every one
+          const env = api.envJson(Object.assign({}, api.env(), { landscape: false, form: 'normal' }));
+          api.apply((x) => ops.copyLook(x, board, from, copying.to, (y) => ops.looks(api.engine, y, api.drawn(), env)));
           end();
         } } }),
         h('button', { type: 'button', textContent: '所有字母键', on: { click: () => { copying.to = letters; rerender(); api.repaint(); } } }),

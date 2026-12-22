@@ -525,6 +525,11 @@
 
 
   const keyName = (id) => id.replace(/[\\,*:.[\]@\s/]/g, (c) => '\\' + c);
+  // a key's name in a select=, as [keyName] writes it, and that read back
+  const KEY_NAME = String.raw`(?:\\.|[^\\,*:.[\]@\s/])+`;
+  const keyOf = (name) => name.replace(/\\(.)/g, '$1');
+  /** The selectors of a select=, each trimmed: a comma in a key's name is its own. */
+  const selectors = (select) => (String(select || '').match(/(?:\\[\s\S]|[^\\,])+/g) || []).map((s) => s.trim().replace(/\s+/g, ' '));
 
   const RANGES = [
     ['all', '全部键'], ['letter', '字母'], ['function', '功能'], ['space', '空格'], ['enter', '回车'], ['picked', '选中的键'], ['role', '所有键盘的这个键'], ['class', '一组键'], ['board', '这块键盘的全部'],
@@ -558,6 +563,6 @@
     wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
     fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
-    keyName, RANGES, SCENES, STATES, IMS, selector,
+    keyName, KEY_NAME, keyOf, selectors, RANGES, SCENES, STATES, IMS, selector,
   };
 })(typeof window !== 'undefined' ? window : globalThis);
