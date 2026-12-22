@@ -465,10 +465,11 @@ impl KeyboardPet {
     }
 
     /// Hidden, or 键盘动效 off: still on idle's first frame.
-    pub fn hidden(&self) {
+    pub fn hidden(&self, now_ms: i64) {
         let mut s = self.state();
         s.owner.gate.cancel();
         if let Some(m) = s.machine.as_mut() {
+            m.drop(now_ms);
             m.hidden();
         }
     }
@@ -574,10 +575,14 @@ impl KeyboardPet {
         s.performed(act, now_ms)
     }
 
-    pub fn cancel(&self) {
+    /// The touch taken away: put down where it is, one [hidden] in the middle of its drag too.
+    pub fn cancel(&self, now_ms: i64) {
         let mut s = self.state();
         s.owner.gate.cancel();
         s.owner.arriving(Edge::Cancel, 0);
+        if let Some(m) = s.machine.as_mut() {
+            m.drop(now_ms);
+        }
     }
 
     /// Its own command runs: the keys it types are not typing that brushed it.
@@ -855,6 +860,31 @@ mod tests {
         assert!(placed.room_start);
         // no fixed button at the bar's left end: at its edge, the gap's half in
         assert_eq!(placed.left, 6);
+    }
+
+    // @Uat("MN-66")
+    #[test]
+    fn a_drag_cut_short_leaves_it_playing_what_is_typed() {
+        let p = pet("above", true, "", "");
+        started(&p);
+        let placed = p.place(KEYS, BAR, BAR, 132, false);
+        let lift = |now| {
+            assert!(p.down(placed.left as f32 + 10.0, placed.top as f32 + 10.0, now, false));
+            assert!(p.held(now + 400));
+            assert_eq!(p.frame(now + 400).unwrap().state, "drag");
+        };
+        let types = |now| {
+            p.key("a".into(), now);
+            assert_eq!(p.frame(now).unwrap().state, "typing");
+        };
+        lift(1000);
+        p.cancel(1500);
+        types(1600);
+        lift(10_000);
+        p.hidden(10_500);
+        p.cancel(10_500);
+        p.shown(11_000);
+        types(11_100);
     }
 
     #[test]

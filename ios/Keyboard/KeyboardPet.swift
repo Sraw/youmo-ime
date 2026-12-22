@@ -173,7 +173,7 @@ final class PetView: UIView {
             if !shownNow { pet.shown(nowMs: Self.nowMs) }
             shownNow = true
         } else {
-            pet.hidden()
+            pet.hidden(nowMs: Self.nowMs)
             shownNow = false
         }
         draw()
@@ -188,8 +188,8 @@ final class PetView: UIView {
             timer?.invalidate()
             heldTimer?.invalidate()
             tapTimer?.invalidate()
-            pet?.hidden()
-            pet?.cancel()
+            pet?.hidden(nowMs: Self.nowMs)
+            pet?.cancel(nowMs: Self.nowMs)
             shownNow = false
             if lifted { land() }
         }
@@ -321,7 +321,7 @@ final class PetView: UIView {
 
     override func touchesCancelled(_ touches: Set<UITouch>, with event: UIEvent?) {
         heldTimer?.invalidate()
-        pet?.cancel()
+        pet?.cancel(nowMs: Self.nowMs)
         if lifted { land() }
     }
 
