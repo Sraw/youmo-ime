@@ -7,7 +7,7 @@ final class ThemeDrawing {
     static let size = CGSize(width: 390, height: 230)
     /// The keyboard of an iPhone turned.
     private static let turned = CGSize(width: 844, height: 180)
-    private static let density = 3.0
+    static let density = 3.0
     /// The keyboard's boards.
     static let boards = ["qwerty", "nine", "symbols", "number"]
     private static let layouts: [String: SceneLayout] = Dictionary(uniqueKeysWithValues: boards.compactMap { b in
@@ -16,6 +16,10 @@ final class ThemeDrawing {
     // the keyboard's own copy of the app's icons
     static let icons: [String: SceneIcon] = keyboardBundle?.url(forResource: "youmo-engine-icons", withExtension: "json")
         .flatMap { try? Data(contentsOf: $0) }.flatMap { try? JSONDecoder().decode([String: SceneIcon].self, from: $0) } ?? [:]
+
+    /// A key's list's board (its slot's form), as the keyboard draws it.
+    private static let forms = ["full": "qwerty", "t9": "nine", "g14": "k14", "g18": "k18", "zy9": "zhuyin-nine",
+                                "zyfull": "zhuyin", "num": "number"]
 
     static let keyboardBundle = Bundle.main.builtInPlugInsURL
         .flatMap { Bundle(url: $0.appendingPathComponent("YoumoKeyboard.appex")) }
@@ -34,9 +38,9 @@ final class ThemeDrawing {
         painter.background = theme.colors()["background"] ?? 0
     }
 
-    private func env(shift: String) throws -> String {
+    private func env(shift: String, width: CGFloat = size.width) throws -> String {
         let env: [String: Any] = [
-            "width": Self.size.width * Self.density, "height": Self.size.height * Self.density, "density": Self.density,
+            "width": width * Self.density, "height": Self.size.height * Self.density, "density": Self.density,
             "dark": source.dark, "shift": shift, "input": ["langKey": true, "ime": "pinyin"],
             "texts": ["imeName": "拼音", "back": "返回", "returnLabel": "换行", "returnIcon": "enter", "comma": "，", "period": "。"],
         ]
@@ -77,6 +81,42 @@ final class ThemeDrawing {
             }
         } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
     }
+
+    /// The board [slotKey]'s key is on (`t9/5`), upright and [width] points wide.
+    func keyboard(of slotKey: String, width: CGFloat) throws -> (scene: Scene, env: String) {
+        guard let board = slotKey.split(separator: "/").first.flatMap({ Self.forms[String($0)] }), let text = builtInLayoutText(id: board)
+        else { throw SceneFailure.problems(["no board for \(slotKey)"]) }
+        let env = try env(shift: "none", width: width)
+        let layout = SceneLayout(layout: text, fragments: builtInLayoutText(id: "grouped-bottom").map { ["grouped-bottom": $0] } ?? [:])
+        let scene = try SceneRounds.scene {
+            try SceneBytes.read(sceneBuild(theme: theme, layout: layout, env: env, measurer: measurer))
+        } tell: { measurer.tell(sizes: $0.map(painter.measured)) }
+        return (scene, env)
+    }
+
+    /// A long press's keys' width, height and text size, as the keyboard sizes them.
+    func popupKeys(_ labels: [String], columns: Int32, room: Double, minWidth: Double, height: Double, env: String) throws -> [Double] {
+        while true {
+            switch try SceneBytes.readPopup(scenePopupKeys(theme: theme, env: env, measurer: measurer, labels: labels, columns: columns,
+                                                           room: room, minWidth: minWidth, height: height)) {
+            case let .numbers(n) where n.count >= 3: return n
+            case let .lacking(l): measurer.tell(sizes: l.map(painter.measured))
+            case let .problems(p): throw SceneFailure.problems(p.map(\.message))
+            default: throw SceneFailure.problems([])
+            }
+        }
+    }
+
+    func popup(_ labels: [String], rows: [[Int32]], sizes: [Double], selected: Int32, env: String) throws -> Scene {
+        try popup {
+            scenePopup(theme: theme, env: env, measurer: measurer, labels: labels, rows: rows, width: sizes[0], height: sizes[1],
+                       size: sizes[2], selected: selected)
+        }
+    }
+
+    func add(_ ops: [Op], to layer: CALayer) { painter.add(ops, to: layer, scale: Self.density) }
+
+    func color(_ name: String) -> CGColor? { theme.colors()[name].map(ScenePainter.color) }
 
     /// A pressed key's bubble.
     func drawBubble(_ text: String, env: String? = nil, to layer: CALayer) throws {
