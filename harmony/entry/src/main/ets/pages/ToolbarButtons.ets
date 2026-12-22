@@ -9,7 +9,7 @@ import { fileIo } from '@kit.CoreFileKit';
 import {
   barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid, barWordsFit } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barSteppedSaid, barWordsFit, barWouldSaid } from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
@@ -69,7 +69,7 @@ class Drop {
   }
 }
 
-// a slot of a bar: a button, the arrow or ⋯ ('fixed'), where the held one would go ('gap')
+// a slot of a bar: a button, the arrow ('fixed'), where the held one would go ('gap')
 class Slot {
   readonly kind: string;
   readonly key: string;
@@ -437,11 +437,11 @@ struct ToolbarButtons {
     let to: BarHeld | null = null;
     if (over.on === 'shut' || over.on === 'open') {
       to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', over.x, row, BAR_BUTTON, this.menuKey);
-    } else if (over.on === 'panel' && !keysOf(this.before.panel).includes(key) ||
+    } else if (over.on === 'panel' && key !== MORE && !keysOf(this.before.panel).includes(key) ||
       over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
       to = { place: over.on, at: -1 };
     }
-    // let go in the panel it came out of, it was not moved
+    // let go in the panel it came out of, or ⋯ in its own, it was not moved
     if (to === null) {
       this.drop = new Drop('', null);
       this.said = '松手放回原处';
@@ -450,7 +450,7 @@ struct ToolbarButtons {
       this.drop = new Drop(to.place, moved);
       this.said = moved === null ? '两边满了，先拿一个下来' : to.place === 'panel' ? '松手放回面板' :
         to.place === 'hidden' ? '松手就藏起来，只在这一页看得到' :
-          moved.displaced.length === 0 ? '放在这里' : `放在这里，${barNames(moved.displaced)}会挪到面板`;
+          barWouldSaid(moved.displaced);
     }
     this.wrong = to !== null && this.drop.moved === null;
     this.strong = !this.wrong;
@@ -527,14 +527,16 @@ struct ToolbarButtons {
   }
 
   private slots(buttons: BarButton[], mine: boolean): Slot[] {
-    return buttons.map((b: BarButton) => b.key === MORE ? new Slot('fixed', MORE) : b.key === this.held && mine ? new Slot('gap', b.key) :
+    return buttons.map((b: BarButton) => b.key === this.held && mine ? new Slot('gap', b.key) :
       new Slot('button', b.key, mine)).filter((s: Slot) => !(s.kind === 'button' && s.key === this.held));
   }
 
   private start(open: boolean): Slot[] {
-    const bare = keysOf(this.page.toolbar).filter((k: string) => k !== MORE).length === 0;
-    const arrow = this.menuKey ? [new Slot('fixed', bare ? MORE : 'menu')] : [];
-    const middle = open && !(bare && this.menuKey) ? this.slots(this.page.toolbar, true) : [];
+    const toolbar = this.page.toolbar;
+    // ⋯ alone there is in the arrow's place; nothing there, nothing to open
+    const alone = this.menuKey && toolbar.length === 1 && toolbar[0].key === MORE;
+    const arrow = alone ? this.slots(toolbar, !open) : this.menuKey && toolbar.length > 0 ? [new Slot('fixed', 'menu')] : [];
+    const middle = open && !alone ? this.slots(toolbar, true) : [];
     return arrow.concat(this.slots(this.page.left, !open), middle);
   }
 
@@ -559,7 +561,7 @@ struct ToolbarButtons {
   private placeSaid(key: string): string {
     const p = this.page;
     const places: Map<string, BarButton[]> = new Map([
-      ['左边', p.left], ['右边', p.pinned], ['展开后显示', p.toolbar.filter((b: BarButton) => b.key !== MORE)],
+      ['左边', p.left], ['右边', p.pinned], ['展开后显示', p.toolbar],
       ['在面板里', p.panel], ['已隐藏', p.hidden]
     ]);
     let said = barName(key);
@@ -591,14 +593,14 @@ struct ToolbarButtons {
         .border({ width: 2, color: BLUE, style: BorderStyle.Dashed, radius: 10 }).backgroundColor(SOFT)
     } else {
       Stack() {
-        BarIcon({ icon: this.icons.get(s.key === MORE ? MORE : s.key === 'menu' ? menuIcon(false) : '') ?? this.icon(s.key), color: this.barInk })
+        BarIcon({ icon: this.icons.get(s.key === 'menu' ? menuIcon(false) : '') ?? this.icon(s.key), color: this.barInk })
       }
       .width(this.page.cell)
       .height('100%')
       .opacity(s.kind === 'fixed' || !s.mine ? 0.45 : 1)
       .accessibilityGroup(true)
       .accessibilityLevel(s.mine ? 'yes' : 'no')
-      .accessibilityText(s.kind === 'fixed' ? `${s.key === MORE ? '更多' : '展开工具栏'}，固定在这里` : this.placeSaid(s.key))
+      .accessibilityText(s.kind === 'fixed' ? '展开工具栏，固定在这里' : this.placeSaid(s.key))
       .accessibilityDescription(s.kind === 'fixed' ? '' : '选位置')
       .onTouch((e: TouchEvent) => {
         if (e.type === TouchType.Down && e.touches.length === 1 && s.kind === 'button') {
@@ -674,7 +676,7 @@ struct ToolbarButtons {
           })
           .opacity(c.kind === 'from' || c.kind === 'to' ? 0.4 : 1)
           Text(barName(c.key)).fontSize(12).fontColor(TEXT).textAlign(TextAlign.Center).maxLines(2).textOverflow({ overflow: TextOverflow.Ellipsis })
-          if (panel && this.held.length === 0 && this.turned.includes(c.key) && keysOf(this.page.overflow).includes(c.key)) {
+          if (this.held.length === 0 && this.turned.includes(c.key) && (c.key === MORE || panel && keysOf(this.page.overflow).includes(c.key))) {
             Text('横屏在栏上').fontSize(10).fontColor(BLUE)
           }
         }

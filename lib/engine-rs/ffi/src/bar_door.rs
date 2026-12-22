@@ -69,7 +69,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
                 menu_hidden: i.flag(),
             });
             let o = o.buttons(&layout.toolbar).buttons(&layout.pinned).buttons(&layout.unavailable);
-            o.buttons(&layout.left).flag(layout.menu).buttons(&layout.panel)
+            o.buttons(&layout.left).flag(layout.menu).buttons(&layout.panel).flag(layout.more_last)
         }
         46 => o.flag(toolbar::word_hint_offered(&i.text(), i.number())),
         50 => o.text(toolbar::reading_flipped(&i.text(), &i.text())),
@@ -88,8 +88,17 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
         47 => {
             let (toolbar, pinned, left) = (i.buttons(), i.buttons(), i.buttons());
             let (row, preferred, reserved) = (i.number() as i32, i.number() as i32, i.number() as i32);
-            let layout =
-                toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag(), panel: vec![], first: 0 };
+            let (menu, more_last) = (i.flag(), i.flag());
+            let layout = toolbar::Layout {
+                toolbar,
+                pinned,
+                left,
+                unavailable: vec![],
+                menu,
+                more_last,
+                panel: vec![],
+                first: 0,
+            };
             let slots = layout.slots(row, preferred, reserved);
             o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
         }
@@ -117,6 +126,7 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let Some(m) = config.menu(button, room, |_| true) else { return o.flag(false) };
             let here = config.menu(button, room, i.here()).and_then(|m| m.here);
             let o = o.flag(true).number(here.map_or(-1, |p| p as i32)).flag(m.steps[0]).flag(m.steps[1]);
+            let o = o.number(m.places.len() as i32);
             o.all(m.places, |o, (place, fits)| o.number(place as i32).flag(fits))
         }
         58 => {
@@ -208,7 +218,8 @@ impl In<'_> {
     /// The buttons the keyboard shows somewhere now, told of; none, the settings page's: all.
     fn here(&mut self) -> impl Fn(Button) -> bool {
         let here = self.buttons();
-        move |b| here.is_empty() || here.contains(&b)
+        // ⋯ is never one of a moment
+        move |b| here.is_empty() || here.contains(&b) || b == Button::More
     }
 
     // ToolbarButton's ordinals are Button::ALL's, held by RustBarTest

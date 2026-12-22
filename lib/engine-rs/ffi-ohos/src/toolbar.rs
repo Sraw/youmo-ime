@@ -21,7 +21,7 @@ impl From<Button> for BarButton {
     }
 }
 
-/// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel; `panel`: all of it. `more_only`: the menu key is ⋯ itself.
+/// `cell` the width of each, as `row`; `overflow`: with no room, in ⋯'s panel; `panel`: all of it. `more_only`: nothing to open, the menu key ⋯ itself or none.
 /// `menu`: the menu key has the first slot, `left` after it.
 #[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarSlots {
@@ -36,7 +36,7 @@ pub struct BarSlots {
 }
 
 fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
-    |b| works.iter().any(|w| w == b.key())
+    |b| b == Button::More || works.iter().any(|w| w == b.key())
 }
 
 /// ⋯'s panel here has these unless put elsewhere, in this order: 快速输入 has no key nor swipe to it.
@@ -103,7 +103,7 @@ pub fn bar_press_menu(stored: String, key: String) -> bool {
     Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
 }
 
-/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`, ⋯ its last), what has no slot on it
+/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`), what has no slot on it
 /// (`overflow`), all of ⋯'s panel and the hidden, of the buttons this keyboard `works` with.
 #[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarPage {
@@ -147,7 +147,7 @@ pub struct BarMenu {
     pub to_right: bool,
 }
 
-/// None for ⋯ and what is no button of the bar's.
+/// None for what is no button of the bar's.
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_menu(
     stored: String,
@@ -356,6 +356,8 @@ mod tests {
         assert_eq!(of(&page(&put(&away, "theme", "panel")).panel), ["theme"]);
         let stepped = bar_stepped(away, works.clone(), "undo".into(), true, 393, 44, true).unwrap();
         assert_eq!(of(&page(&stepped.stored).toolbar), ["clipboard", "undo", "globe", "more"]);
-        assert!(bar_stepped(stepped.stored, works.clone(), "globe".into(), true, 393, 44, true).is_none());
+        let past = bar_stepped(stepped.stored, works.clone(), "globe".into(), true, 393, 44, true).unwrap();
+        assert_eq!(of(&page(&past.stored).toolbar), ["clipboard", "undo", "more", "globe"], "past ⋯ too");
+        assert!(bar_stepped(past.stored, works.clone(), "globe".into(), true, 393, 44, true).is_none(), "the last");
     }
 }

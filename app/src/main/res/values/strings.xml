@@ -541,6 +541,9 @@
     <string name="toolbar_to_panel">Back to the panel</string>
     <string name="toolbar_remove">Remove from the toolbar</string>
     <string name="toolbar_hide">Hide</string>
+    <string name="toolbar_more_button">The More button</string>
+    <string name="toolbar_said_more_out">%1$s; the More button has no room and is hidden</string>
+    <string name="toolbar_drop_more_out">%1$s, and the More button has no room and hides</string>
     <string name="toolbar_always">always shown</string>
     <string name="toolbar_full">full</string>
     <string name="toolbar_with_note">%1$s (%2$s)</string>

@@ -889,9 +889,9 @@
 
 ### TB-391 [P1] 工具栏按钮页：点一下出菜单，不拖也能做完所有事
 - **前提**：同 TB-390。
-- **操作**：点「展开后」的 **剪贴板**（截图）；点 **往左挪** 两次；点 **放到左边**；点 **主题** 选 **展开后显示**，再点它选 **放回面板**；点箭头和 ⋯；点 **单词提示**（在「已隐藏」里）。
-- **预期**：菜单在按钮下面，上面是图标和名字，然后 **往左挪**、**往右挪**（到头的变灰），下面五行 **放到左边**、**放到右边**（右边写「一直显示」）、**展开后显示**、**放回面板**、**隐藏**，现在的位置打勾。挪的时候菜单不关，栏上看得到它在动。放到「展开后显示」时排在看得见的最后一格，不会放到看不见的地方。不在栏上的没有往左往右。点箭头、⋯ 说「固定在这里」。单词提示的菜单里写着「只在英文里出现」。
-- **JVM**：`ToolbarPageUatTest.theTapMenuDoesAllADragDoes`、`theArrowAndTheDotsStay`、`WordHintUatTest`；设备上冒烟一遍。
+- **操作**：点「展开后」的 **剪贴板**（截图）；点 **往左挪** 两次；点 **放到左边**；点 **主题** 选 **展开后显示**，再点它选 **放回面板**；点箭头；点 **单词提示**（在「已隐藏」里）。
+- **预期**：菜单在按钮下面，上面是图标和名字，然后 **往左挪**、**往右挪**（到头的变灰），下面五行 **放到左边**、**放到右边**（右边写「一直显示」）、**展开后显示**、**放回面板**、**隐藏**，现在的位置打勾。挪的时候菜单不关，栏上看得到它在动。放到「展开后显示」时排在看得见的最后一格，不会放到看不见的地方。不在栏上的没有往左往右。点箭头说「固定在这里」。单词提示的菜单里写着「只在英文里出现」。
+- **JVM**：`ToolbarPageUatTest.theTapMenuDoesAllADragDoes`、`theArrowStaysAndSaysSo`、`WordHintUatTest`；设备上冒烟一遍。
 - **iOS**：`ToolbarEditTests.testTheMenuDoesAllADragDoes`。
 - **鸿蒙**：手工照做。
 
@@ -908,6 +908,14 @@
 - **预期**：找回的排在面板最后，已隐藏的数字少一。读屏念「剪贴板，展开后显示，第 4 个，共 4 个」，双击出菜单，改完念结果，光标还在这个按钮上。最大字体时面板变成两三列，名字折两行，栏上图标不变大，菜单每行都看得全。横屏时两行小标题收进栏的空处，面板自己滚，开关跟着面板滚走。
 - **JVM**：`ToolbarPageUatTest.theHiddenAreFoundAndBroughtBack`、`aScreenReaderIsToldWhereEachIs`、`theLargestFontHasFewerToALineAndAllIsInReach`、`inLandscapeTheHeadingsAreInTheBarAndThePanelHasRoom`；设备上冒烟一遍。
 - **iOS**、**鸿蒙**：手工照做。
+
+### TB-394 [P1] ⋯ 和别的按钮一样能挪、能藏，只有它自己的面板不能放
+- **前提**：同 TB-390。
+- **操作**：在 **工具栏按钮** 页点 ⋯ 看菜单；选 **往左挪** 再 **撤销**；把 ⋯ 拖到 **⋯ 面板** 那块松手；拖到 **平时** 那行的左半边，回输入框看栏、点 ⋯；回来点 ⋯ 选 **隐藏**，看展开栏，再到 **已隐藏** 里选 **展开后显示**。把展开栏里除 ⋯ 外的按钮都藏起来，看箭头；再把 ⋯ 放到左边，看箭头、在栏上横滑。最后 **恢复默认**。在键盘上展开工具栏长按 ⋯，选 **隐藏**，点 **撤销**。
+- **预期**：菜单有往左挪、往右挪（灰）、放到左边、放到右边、展开后显示（打勾）、隐藏，没有放回面板；拖到面板那块松手回原处，什么都没改；放到左边后不用展开就在，点了打开面板；藏起来后它那一格给下一个按钮（默认是切换输入法），说「「更多」按钮藏起来了」，没有别的提醒；展开栏只剩 ⋯ 时箭头就是 ⋯，点了直接开面板；⋯ 也挪走后没有箭头，左边的按钮从第一格排起，横滑没反应；恢复默认后 ⋯ 回到展开栏最后。键盘上的菜单没有 **从工具栏移除**，撤销后 ⋯ 回来。从 0.7.3 或之前的测试包升级，⋯ 还在展开栏最后。
+- **JVM**：`ToolbarPageUatTest.moreGoesWhereAnyButtonDoesButItsOwnPanel`、`moreWithNoSlotIsToldOf`、`withNothingToOpenThereIsNoArrow`、`ToolbarPinUatTest.aLongPressMovesMoreAsAnyOther`、`ToolbarMoreUatTest.moreAtTheLeftWithNothingToOpenHasNoArrowBesideIt`；存法和旧版的读法见 Rust 的 `toolbar_edit_tests`；设备上冒烟一遍。
+- **iOS**：`ToolbarEditTests.testMoreGoesWhereAnyButtonDoesButItsOwnPanel`；箭头和键盘上的长按手工看。
+- **鸿蒙**：`BarButtons` 的 `more_has_no_panel_to_go_to`；其余手工照做。
 
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。

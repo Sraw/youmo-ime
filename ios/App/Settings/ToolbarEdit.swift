@@ -171,8 +171,8 @@ final class ToolbarEdit: ObservableObject {
         case let .bar(open, x):
             to = barHeld(stored: stored, works: works, key: key, open: open, x: x, row: row, preferred: Self.button, menu: menuKey)
                 .map { ($0.place, Int32($0.at)) }
-        // let go in the panel it came out of, it was not moved
-        case .panel: to = all(page.panel) ? nil : ("panel", nil)
+        // let go in the panel it came out of, or ⋯ in its own, it was not moved
+        case .panel: to = key == "more" || all(page.panel) ? nil : ("panel", nil)
         case .hidden: to = all(page.hidden) ? nil : ("hidden", nil)
         case .nowhere: to = nil
         }
@@ -190,7 +190,7 @@ final class ToolbarEdit: ObservableObject {
             switch to.place {
             case "panel": line = "松手放回面板"
             case "hidden": line = "松手就藏起来，只在这一页看得到"
-            default: line = moved.displaced.isEmpty ? "放在这里" : "放在这里，\(ToolbarWorks.joined(moved.displaced))会挪到面板"
+            default: line = ToolbarWorks.would(moved.displaced)
             }
         } else {
             line = Self.full
@@ -219,7 +219,7 @@ final class ToolbarEdit: ObservableObject {
     func said(_ key: String) -> String {
         let p = page
         let places: [(String, [BarButton])] = [
-            ("左边", p.left), ("右边", p.pinned), ("展开后显示", p.toolbar.filter { $0.key != "more" }),
+            ("左边", p.left), ("右边", p.pinned), ("展开后显示", p.toolbar),
             ("在面板里", p.panel), ("已隐藏", p.hidden),
         ]
         for (place, all) in places {

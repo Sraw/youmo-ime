@@ -104,8 +104,7 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         /** [mine]: moved from here, else drawn faint to say its slot is taken. */
         data class Button(val button: ToolbarButton, val mine: Boolean) : Slot
 
-        /** The arrow, or ⋯. */
-        data class Fixed(val more: Boolean) : Slot
+        data object Arrow : Slot
 
         /** Where the held one would go. */
         data object Gap : Slot
@@ -147,7 +146,6 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     private val labels = HashMap<String, LabelView>()
     private val gap = View(context)
     private var arrow: ToolButton? = null
-    private var more: ToolButton? = null
 
     private var count = 1
 
@@ -174,7 +172,7 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         show(slots.map { (at, slot) ->
             when (slot) {
                 is Slot.Button -> Cell(slot.button, button(slot, says), Rect(at, 0, at + 1, 1))
-                is Slot.Fixed -> Cell(slot, if (slot.more) more() else arrow(open), Rect(at, 0, at + 1, 1))
+                Slot.Arrow -> Cell(slot, arrow(open), Rect(at, 0, at + 1, 1))
                 Slot.Gap -> Cell(slot, gap.also { it.background = outline(context, accent, veil(accent), dp(RADIUS_DP).toFloat(), dashed = true) }, Rect(at, 0, at + 1, 1))
             }
         } + labels.map { Cell(it.key, label(it), Rect(it.from, 0, it.to, 1)) })
@@ -195,8 +193,6 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
         it.iconRotation = if (open) QUARTER else -QUARTER
         arrow = it
     }
-
-    private fun more() = more ?: fixed(BarIcons.MORE, R.string.toolbar_more).also { more = it }
 
     private fun fixed(icon: BarIcons.Icon, name: Int) = sized(ToolButton(context, icon, theme, look.toolbar)).apply {
         iconAlpha = FIXED

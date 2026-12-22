@@ -156,7 +156,7 @@ impl From<Button> for BarButton {
     }
 }
 
-/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel; [panel]: all of it. [more_only]: the menu key is ⋯ itself.
+/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel; [panel]: all of it. [more_only]: nothing to open, the menu key ⋯ itself or none.
 /// [menu]: the menu key has the first slot, [left] after it.
 #[derive(uniffi::Record)]
 pub struct BarSlots {
@@ -201,7 +201,7 @@ fn config(stored: &str) -> ToolbarConfig {
 }
 
 fn has(works: &[String]) -> impl Fn(Button) -> bool + '_ {
-    |b| works.iter().any(|w| w == b.key())
+    |b| b == Button::More || works.iter().any(|w| w == b.key())
 }
 
 fn told(b: &[Button]) -> Vec<BarButton> {
@@ -239,7 +239,7 @@ pub fn bar_press_menu(stored: String, key: String) -> bool {
     Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
 }
 
-/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`, ⋯ its last), what has no slot on it
+/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`), what has no slot on it
 /// (`overflow`), all of ⋯'s panel and the hidden, of the buttons this keyboard [works] with.
 #[derive(uniffi::Record, Debug, PartialEq, Eq)]
 pub struct BarPage {
@@ -283,7 +283,7 @@ pub struct BarMenu {
     pub to_right: bool,
 }
 
-/// None for ⋯ and what is no button of the bar's.
+/// None for what is no button of the bar's.
 #[uniffi::export]
 pub fn bar_menu(
     stored: String,

@@ -11,7 +11,8 @@ import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Place
 /** Where a button goes, in the same words on the keyboard and on its settings page. */
 object ToolbarPlaces {
 
-    fun name(context: Context, button: ToolbarButton): String = context.getString(ToolbarButtonLooks.of(button).label)
+    fun name(context: Context, button: ToolbarButton): String =
+        context.getString(if (button == ToolbarButton.More) R.string.toolbar_more_button else ToolbarButtonLooks.of(button).label)
 
     /** On the keyboard's menu: one with no room says so, as its line is grey. */
     fun choice(context: Context, place: Place, fits: Boolean): String {
@@ -45,7 +46,18 @@ object ToolbarPlaces {
 
     private fun displaced(context: Context, said: Int, button: ToolbarButton, displaced: List<ToolbarButton>): String {
         val moved = context.getString(said, name(context, button))
-        return if (displaced.isEmpty()) moved else context.getString(R.string.toolbar_said_displaced, moved, names(context, displaced))
+        return displaced(context, displaced, moved, R.string.toolbar_said_displaced, R.string.toolbar_said_more_out)
+    }
+
+    /** What letting go here does to them, said while [displaced] is held over. */
+    fun wouldDisplace(context: Context, displaced: List<ToolbarButton>): String =
+        displaced(context, displaced, context.getString(R.string.toolbar_drop_here), R.string.toolbar_drop_displaces, R.string.toolbar_drop_more_out)
+
+    // ⋯ has no panel to go to
+    private fun displaced(context: Context, displaced: List<ToolbarButton>, said: String, toPanel: Int, moreOut: Int): String {
+        val others = displaced - ToolbarButton.More
+        val moved = if (others.isEmpty()) said else context.getString(toPanel, said, names(context, others))
+        return if (ToolbarButton.More in displaced) context.getString(moreOut, moved) else moved
     }
 
     fun names(context: Context, buttons: List<ToolbarButton>): String =

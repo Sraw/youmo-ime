@@ -83,6 +83,30 @@ final class ToolbarEditTests: XCTestCase {
         XCTAssertEqual(keys(e.before.toolbar).prefix(2), [first[1], first[0]])
     }
 
+    // @Uat("TB-394")
+    func testMoreGoesWhereAnyButtonDoesButItsOwnPanel() throws {
+        let e = page()
+        XCTAssertEqual(try XCTUnwrap(e.menu("more")).places.map(\.place), ["left", "right", "toolbar", "hidden"])
+        e.lift("more")
+        e.hold(over: .panel)
+        XCTAssertEqual(e.line, "松手放回原处")
+        e.dropped()
+        XCTAssertEqual(stored, "")
+        e.lift("more")
+        e.hold(over: .bar(open: false, x: 0.2))
+        e.dropped()
+        XCTAssertEqual(e.line, "「更多」按钮在左边了")
+        XCTAssertEqual(keys(e.before.left), ["more"])
+        e.choose("more", "hidden")
+        XCTAssertEqual(e.line, "「更多」按钮藏起来了")
+        XCTAssertTrue(keys(e.before.hidden).contains("more"))
+        e.undo()
+        XCTAssertEqual(keys(e.before.left), ["more"])
+        e.reset()
+        XCTAssertEqual(keys(e.before.toolbar).last, "more")
+        XCTAssertEqual(ToolbarWorks.would(["clipboard", "more"]), "放在这里，剪贴板会挪到面板，「更多」按钮放不下，会藏起来")
+    }
+
     // @Uat("TB-392")
     func testEachChangeIsUndoneInTurnAndTheDefaultToo() {
         let e = page()

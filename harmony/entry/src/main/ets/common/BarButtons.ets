@@ -9,7 +9,7 @@ export const BAR_NAMES: Map<string, string> = new Map([
   ['trad_simp', '简繁切换'], ['full_width', '全角'], ['punctuation', '中英文标点'], ['keyboard', '键盘'], ['word_hint', '单词提示'],
   ['cursor_move', '文本编辑'], ['habits', '不用我的输入习惯'], ['clear_recent', '清掉最近'],
   ['floating', '悬浮键盘'], ['one_handed', '单手模式'], ['cursor_left', '向左移动光标'], ['cursor_right', '向右移动光标'], ['key_sound', '按键音'],
-  ['vibration', '振动'], ['voice', '语音输入'], ['globe', '切换输入法']
+  ['vibration', '振动'], ['voice', '语音输入'], ['globe', '切换输入法'], ['more', '「更多」按钮']
 ]);
 export const BAR_WORKS: string[] = Array.from(BAR_NAMES.keys());
 
@@ -34,8 +34,16 @@ export function barNames(keys: string[]): string {
   return keys.map(barName).join('、');
 }
 
-function displacing(said: string, displaced: string[]): string {
-  return displaced.length === 0 ? said : `${said}，${barNames(displaced)}挪到了面板`;
+// ⋯ has no panel to go to; would: as it is held there, not yet done
+function displacing(said: string, displaced: string[], would: boolean = false): string {
+  const others = displaced.filter((k: string) => k !== 'more');
+  const moved = others.length === 0 ? said : `${said}，${barNames(others)}${would ? '会挪到面板' : '挪到了面板'}`;
+  return others.length === displaced.length ? moved : `${moved}，${barName('more')}放不下，${would ? '会藏起来' : '藏起来了'}`;
+}
+
+// what letting go here does to them
+export function barWouldSaid(displaced: string[]): string {
+  return displacing('放在这里', displaced, true);
 }
 
 // key now in place, and whom it sent to the panel; onPage: a hidden one is found again right there

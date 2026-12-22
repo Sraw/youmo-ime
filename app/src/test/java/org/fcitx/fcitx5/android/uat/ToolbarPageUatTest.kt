@@ -223,7 +223,7 @@ class ToolbarPageUatTest {
             listOf("往左挪", "往右挪", "放到左边，一直显示", "放到右边，一直显示", "展开后显示", "放回面板", "隐藏"),
             menu(ToolbarButton.Clipboard).map(::said),
         )
-        assertEquals("at the end", listOf(true, false), lines().take(2).map { it.isEnabled })
+        assertEquals("⋯ after it", listOf(true, true), lines().take(2).map { it.isEnabled })
         val ticked = lines().drop(2).filter { AccessibilityNodeInfo.obtain().apply(it::onInitializeAccessibilityNodeInfo).isChecked }
         assertEquals(listOf("展开后显示"), ticked.map(::said))
         lines()[0].performClick()
@@ -244,10 +244,77 @@ class ToolbarPageUatTest {
 
     @Test
     @Uat("TB-391")
-    fun theArrowAndTheDotsStay() = page {
-        rows[1].let { row -> (0 until row.childCount).map(row::getChildAt) }.first { "更多" in it.contentDescription?.toString().orEmpty() }.performClick()
+    fun theArrowStaysAndSaysSo() = page {
+        fixed(1).single().performClick()
         st.idle()
         says("固定在这里")
+    }
+
+    // the arrow, where the row has it
+    private fun Page.fixed(row: Int) = rows[row].let { r -> (0 until r.childCount).map(r::getChildAt) }
+        .filter { "固定在这里" in it.contentDescription?.toString().orEmpty() }
+
+    @Test
+    @Uat("TB-394")
+    fun moreGoesWhereAnyButtonDoesButItsOwnPanel() = page {
+        val more = ToolbarButton.More
+        assertEquals(
+            listOf("往左挪", "往右挪", "放到左边，一直显示", "放到右边，一直显示", "展开后显示", "隐藏"), menu(more).map(::said),
+        )
+        assertEquals("the last", listOf(true, false), lines().take(2).map { it.isEnabled })
+        lines()[0].performClick()
+        st.idle()
+        says("「更多」按钮往左挪了")
+        assertEquals(listOf(ToolbarButton.Undo, ToolbarButton.Redo, ToolbarButton.CursorMove, more, ToolbarButton.Clipboard), now().toolbar)
+        ShadowDialog.getLatestDialog().dismiss()
+        click("撤销")
+        assertEquals("", stored.getValue())
+
+        drag(more, of(ToolbarButton.Floating))
+        assertEquals("not in its own panel: back where it was", "", stored.getValue())
+        drag(more, slot(0, 2))
+        assertEquals(listOf(more), now().left)
+        says("「更多」按钮在左边了")
+        assertEquals("its slot is another's", ToolbarButton.Globe, now().toolbar.last())
+        choose(more, "放到右边")
+        assertEquals(more, now().pinned.first())
+        choose(more, "隐藏")
+        says("「更多」按钮藏起来了")
+        assertTrue(more in now().hidden)
+        click("撤销")
+        assertEquals(more, now().pinned.first())
+        choose(more, "隐藏")
+        (st.page as ToolbarButtonsFragment).reset()
+        st.idle()
+        assertEquals(more, now().toolbar.last())
+    }
+
+    @Test
+    @Uat("TB-394")
+    fun moreWithNoSlotIsToldOf() = page("undo,redo,cursor_move,clipboard,more,-globe,|,emoji,handwriting,voice,hide") {
+        hold(ToolbarButton.Theme)
+        val (x, y) = slot(1, 1)
+        touch(MotionEvent.ACTION_MOVE, x, y)
+        says("放在这里，「更多」按钮放不下，会藏起来")
+        touch(MotionEvent.ACTION_UP, x, y)
+        says("主题放进展开栏了，「更多」按钮放不下，藏起来了")
+        assertTrue(ToolbarButton.More in now().hidden)
+    }
+
+    @Test
+    @Uat("TB-394")
+    fun withNothingToOpenThereIsNoArrow() = page("-undo,-redo,-cursor_move,-clipboard,-globe,|,emoji,hide,|,more") {
+        assertTrue(fixed(0).isEmpty() && fixed(1).isEmpty())
+        assertEquals("the left's have the arrow's slot", 0, editor.viewOf(ToolbarButton.More)!!.first.left)
+        drag(ToolbarButton.Undo, slot(1, 4))
+        assertEquals(listOf(ToolbarButton.Undo), now().toolbar)
+        assertEquals(1, fixed(0).size)
+        assertTrue(editor.viewOf(ToolbarButton.More)!!.first.left > 0)
+        drag(ToolbarButton.More, slot(1, 5))
+        choose(ToolbarButton.Undo, "隐藏")
+        assertEquals(listOf(ToolbarButton.More), now().toolbar)
+        assertTrue("alone, it is the arrow", fixed(0).isEmpty() && fixed(1).isEmpty())
+        assertEquals(0, editor.viewOf(ToolbarButton.More)!!.first.left)
     }
 
     @Test

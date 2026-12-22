@@ -338,6 +338,32 @@ class ToolbarPinUatTest {
     }
 
     @Test
+    @Uat("TB-394")
+    fun aLongPressMovesMoreAsAnyOther() {
+        prefs.set(toolbarButtons, "")
+        h.start()
+        expand()
+        val all = listOf(R.string.toolbar_pin_left, R.string.toolbar_pin_right, R.string.toolbar_hide, R.string.toolbar_settings).map(::s)
+        assertEquals("not its own panel", all, hold(R.string.status_area))
+        h.menuPick(s(R.string.toolbar_hide))
+        said("「更多」按钮藏起来了，在「工具栏按钮」设置里找回")
+        h.relayout()
+        assertFalse(has(R.string.status_area))
+        assertTrue("its slot is another's", has(R.string.toolbar_globe))
+        undo()
+        assertEquals("", toolbarButtons.getValue())
+        assertTrue(has(R.string.status_area))
+        hold(R.string.status_area)
+        h.menuPick(s(R.string.toolbar_pin_left))
+        said("「更多」按钮在左边了")
+        h.relayout()
+        assertEquals(listOf(ToolbarButton.More), RustBarRules.toolbar(toolbarButtons.getValue(), everywhere).left)
+        prefs.set(toolbarButtons, "-undo,-redo,-cursor_move,-clipboard,-globe,|,emoji,hide")
+        h.relayout()
+        assertEquals("where it is the menu key itself too", all, hold(R.string.toolbar_more))
+    }
+
+    @Test
     @Uat("TB-375")
     fun theToolbarCommandOpensAndFoldsIt() {
         prefs.set(toolbarButtons, "")

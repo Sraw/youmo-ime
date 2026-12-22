@@ -269,6 +269,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
                 idle.menuTapped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
                 timeClipboard()
             }
+            menuButton.setOnLongClickListener {
+                if (idleUi.moreOnly) buttonMenu.show(ToolbarButton.More, it, panelActions)
+                idleUi.moreOnly
+            }
             onSwipedAcross = {
                 panelActions.dismiss()
                 idle.swiped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }

@@ -241,19 +241,19 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
 
     private fun showBar(now: Shown) {
         val p = now.page
-        val menu = if (now.menu) 1 else 0
-        val buttons = p.toolbar.filter { it != ToolbarButton.More }
+        // nothing on the toolbar, nothing to open; ⋯ alone there is in the arrow's place
+        val menu = if (now.menu && p.toolbar.isNotEmpty()) 1 else 0
+        val moreOnly = menu == 1 && p.toolbar == listOf(ToolbarButton.More)
+        val buttons = if (moreOnly) emptyList() else p.toolbar
         val end = p.count - p.pinned.size
-        val moreOnly = now.menu && buttons.isEmpty()
         fun slot(b: ToolbarButton, mine: Boolean) = if (b == now.held) ToolbarRow.Slot.Gap.takeIf { mine } else ToolbarRow.Slot.Button(b, mine)
         fun sides(mine: Boolean) = p.left.mapIndexed { i, b -> menu + i to slot(b, mine) } + p.pinned.mapIndexed { i, b -> end + i to slot(b, mine) }
         fun row(slots: List<Pair<Int, ToolbarRow.Slot?>>) = slots.mapNotNull { (at, s) -> s?.let { at to it } }.toMap()
-        val arrow = if (now.menu) listOf(0 to ToolbarRow.Slot.Fixed(more = moreOnly)) else emptyList()
+        fun arrow(mine: Boolean) = if (menu == 0) emptyList() else listOf(0 to if (moreOnly) slot(ToolbarButton.More, mine) else ToolbarRow.Slot.Arrow)
         val free = menu + p.left.size
-        shut.show(p.count, row(arrow + sides(mine = true)), shutLabels(now, free, end), open = false, ::placeSaid)
-        val more = if (moreOnly) emptyList() else listOf(free + buttons.size to ToolbarRow.Slot.Fixed(more = true))
-        val openSlots = arrow + buttons.mapIndexed { i, b -> free + i to slot(b, true) } + more + sides(mine = false)
-        open.show(p.count, row(openSlots), openLabels(now, free + buttons.size + more.size, end, buttons.isEmpty()), open = true, ::placeSaid)
+        shut.show(p.count, row(arrow(mine = true) + sides(mine = true)), shutLabels(now, free, end), open = false, ::placeSaid)
+        val openSlots = arrow(mine = false) + buttons.mapIndexed { i, b -> free + i to slot(b, true) } + sides(mine = false)
+        open.show(p.count, row(openSlots), openLabels(now, free + buttons.size, end, buttons.none { it != ToolbarButton.More }), open = true, ::placeSaid)
     }
 
     private fun shutLabels(now: Shown, from: Int, to: Int): List<ToolbarRow.Label> {
@@ -283,7 +283,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
             val held = now.held
             val all = buttons.map {
                 val kind = if (it != held) ToolbarGrid.Kind.Button else if (now.goes == place) ToolbarGrid.Kind.To else ToolbarGrid.Kind.From
-                ToolbarGrid.Item(it, kind, made = it in now.displaced, badge = place == Place.Panel && it in p.overflow && it in now.landscape)
+                ToolbarGrid.Item(it, kind, made = it in now.displaced, badge = (place == Place.Panel && it in p.overflow || it == ToolbarButton.More) && it in now.landscape)
             }
             if (held == null || held in buttons || held !in was) return all
             // it left a hole here, after those that came in before it
@@ -307,9 +307,8 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
     // 「剪贴板，展开后显示，第 4 个，共 4 个」
     private fun placeSaid(button: ToolbarButton): CharSequence {
         val p = shown.page
-        val open = p.toolbar.filter { it != ToolbarButton.More }
         val (place, all) = listOf(
-            R.string.toolbar_place_left to p.left, R.string.toolbar_place_right to p.pinned, R.string.toolbar_place_open to open,
+            R.string.toolbar_place_left to p.left, R.string.toolbar_place_right to p.pinned, R.string.toolbar_place_open to p.toolbar,
             R.string.toolbar_place_panel to p.overflow + p.panel, R.string.toolbar_place_hidden to p.hidden,
         ).firstOrNull { button in it.second } ?: return ToolbarPlaces.name(context, button)
         return context.getString(R.string.toolbar_place_said, ToolbarPlaces.name(context, button), context.getString(place), all.indexOf(button) + 1, all.size)

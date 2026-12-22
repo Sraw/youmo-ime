@@ -1,5 +1,5 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { BAR_NAMES, BAR_PLACES, barChoice, barMovedSaid, barSteppedSaid, barWordsFit } from '../main/ets/common/BarButtons';
+import { BAR_NAMES, BAR_PLACES, barChoice, barMovedSaid, barSteppedSaid, barWordsFit, barWouldSaid } from '../main/ets/common/BarButtons';
 
 export default function barButtonsTest() {
   describe('BarButtons', () => {
@@ -18,6 +18,15 @@ export default function barButtonsTest() {
       expect(barMovedSaid('theme', 'hidden', [])).assertEqual('主题藏起来了，在「工具栏按钮」设置里找回');
       expect(barMovedSaid('theme', 'hidden', [], true)).assertEqual('主题藏起来了');
       expect(barSteppedSaid('globe', false, [])).assertEqual('切换输入法往左挪了');
+    });
+
+    // @Uat("TB-394")
+    it('more_has_no_panel_to_go_to', 0, () => {
+      expect(barWouldSaid([])).assertEqual('放在这里');
+      expect(barWouldSaid(['clipboard'])).assertEqual('放在这里，剪贴板会挪到面板');
+      expect(barWouldSaid(['more'])).assertEqual('放在这里，「更多」按钮放不下，会藏起来');
+      expect(barMovedSaid('theme', 'toolbar', ['clipboard', 'more'])).assertEqual('主题放进展开栏了，剪贴板挪到了面板，「更多」按钮放不下，藏起来了');
+      expect(barMovedSaid('more', 'left', [])).assertEqual('「更多」按钮在左边了');
     });
 
     // @Uat("TB-390")

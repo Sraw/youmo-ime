@@ -171,7 +171,8 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         val room = room()
         val at = when (over) {
             null -> null
-            Over.Panel -> Place.Panel to null
+            // ⋯ does not go in its own panel
+            Over.Panel -> (Place.Panel to null).takeIf { button != ToolbarButton.More }
             Over.Hidden -> Place.Hidden to null
             is Over.Bar -> RustBarRules.toolbarHeld(stored, button, over.open, over.x, room)
         }
@@ -193,8 +194,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
             moved == null -> getString(R.string.toolbar_drop_full)
             place == Place.Panel -> getString(R.string.toolbar_drop_panel)
             place == Place.Hidden -> getString(R.string.toolbar_drop_hidden)
-            moved.displaced.isEmpty() -> getString(R.string.toolbar_drop_here)
-            else -> getString(R.string.toolbar_drop_displaces, ToolbarPlaces.names(requireContext(), moved.displaced))
+            else -> ToolbarPlaces.wouldDisplace(requireContext(), moved.displaced)
         }
         editor.say(text, strong = !refused, error = refused)
     }
