@@ -21,6 +21,8 @@ export interface TurnDoors {
   done: (turn: string, step: string) => Promise<BackupPending>;
   failed: (turn: string) => Promise<void>;
   recover: () => Promise<BackupPending>;
+  // the base's dictionaries compiled where they are others now: a backup has them without merged.ymd. Not waited for
+  compile: () => void;
   warn: (what: string, e: Error) => void;
 }
 
@@ -84,6 +86,7 @@ export class RestoreTurn {
     }
     const p = this.left(busy);
     await this.tried('over', () => this.doors.over());
+    this.doors.compile();
     return p;
   }
 

@@ -281,6 +281,7 @@ export class PetHost {
       this.left = at[0];
       this.top = at[1];
       this.scale = 1;
+      this.region();
       this.told();
       return;
     }
@@ -294,6 +295,8 @@ export class PetHost {
     this.reachStart = stand.roomStart ? reach : 0;
     this.reachEnd = stand.roomStart ? 0 : reach;
     this.fade();
+    // its touches are taken where it stands now, also where the fade did not change
+    this.region();
     this.said = this.saidNow();
     this.told();
   }
@@ -459,7 +462,7 @@ export class PetHost {
       const took = pet.down(now, x, y, bx * d / this.scale, by * d / this.scale, true);
       if (took === 'count') {
         clearTimeout(this.holdTimer);
-        this.holdTimer = setTimeout(() => this.held(), SYSTEM_LONG_PRESS_MS);
+        this.holdTimer = setTimeout(() => this.held(now + SYSTEM_LONG_PRESS_MS), SYSTEM_LONG_PRESS_MS);
       }
     } else if (type === TouchType.Move) {
       const to = pet.moved(x, y);
@@ -492,9 +495,10 @@ export class PetHost {
     return this.pet?.doubleSet(this.actions()) ?? false;
   }
 
-  private held(): void {
+  // [due]: a timer can run 1 ms before the wall clock says so, which asked once would miss the long press
+  private held(due: number): void {
     const pet = this.pet;
-    if (pet !== undefined && pet.held(nowMs())) {
+    if (pet !== undefined && pet.held(Math.max(nowMs(), due))) {
       clearTimeout(this.waitTimer);
       this.buzz();
       this.lifted = true;
@@ -511,7 +515,8 @@ export class PetHost {
       this.perform(act);
     } else if (act === 'wait') {
       clearTimeout(this.waitTimer);
-      this.waitTimer = setTimeout(() => this.act(this.pet?.timeout(nowMs()) ?? 'none'), DOUBLE_TAP_MS);
+      const due = nowMs() + DOUBLE_TAP_MS;
+      this.waitTimer = setTimeout(() => this.act(this.pet?.timeout(Math.max(nowMs(), due)) ?? 'none'), DOUBLE_TAP_MS);
     }
   }
 

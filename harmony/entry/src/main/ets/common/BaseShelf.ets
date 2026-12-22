@@ -29,10 +29,10 @@ function inTurn<T>(work: () => Promise<T>): Promise<T> {
 }
 
 export class BaseShelf {
-  private readonly context: common.UIAbilityContext;
+  private readonly context: common.Context;
   private readonly store: SettingsStore;
 
-  constructor(context: common.UIAbilityContext) {
+  constructor(context: common.Context) {
     this.context = context;
     this.store = SettingsStore.of(context, Writer.APP);
   }

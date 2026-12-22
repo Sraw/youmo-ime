@@ -1,3 +1,4 @@
+import { dateText } from './Dates';
 // The word library across the two sandboxes: the learning is the keyboard's alone, so the app's word pages queue what
 // the user asks (WORD_OPS) and ask for the lists (WORDS_ASKED); the keyboard does both at the next field it opens on
 // and writes back what it did and the lists as they are then.
@@ -207,7 +208,7 @@ export function opsMissed(ops: WordOp[], done: number, results: string): string[
 // when the keyboard made the lists, and how many of the requests it has not done yet
 export function listStatus(lists: WordLists, ops: WordOp[], done: number): string {
   const pending = opsToDo(ops, done).length;
-  const at = lists.at === 0 ? '键盘还没列过：打开一次键盘再回来' : `键盘 ${new Date(lists.at).toLocaleString()} 列的`;
+  const at = lists.at === 0 ? '还没用键盘打过字：打几个字再回来' : `${dateText(lists.at)} 更新`;
   return pending === 0 ? at : `${at}；${pending} 项改动下次打开键盘时生效`;
 }
 

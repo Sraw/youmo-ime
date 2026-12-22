@@ -15,10 +15,10 @@ import {
   listDescribed, PickedFile, refusedSaid, SAVE, sweepFiles, working
 } from '../common/WordFiles';
 import { ImportBatch, ListsRead, listStatus, opsMissed, opsOf, queued, WORD_OPS, WORDS_ASKED } from '../common/Words';
+import { BLUE, GREY, HINT_FILL, HINT_TEXT, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
 // how often what the keyboard wrote is read while it is waited for
 const WAITING_MS = 1000;
 
@@ -316,10 +316,10 @@ struct WordFilesPage {
 
   @Builder
   batches() {
-    Text('导入的词').fontSize(14).fontColor('#0969DA').fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
+    Text('导入的词').fontSize(14).fontColor(BLUE).fontWeight(FontWeight.Medium).margin({ top: 20, bottom: 4 })
     Text(listStatus(this.read.of(this.s.words), opsOf(this.s.wordOps), this.s.wordsDone)).fontSize(13).fontColor(GREY)
     ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (m: string) => {
-      Text(m).fontSize(13).fontColor('#CF222E')
+      Text(m).fontSize(13).fontColor(RED)
     }, (m: string) => m)
     if (this.read.of(this.s.words).at > 0 && this.read.of(this.s.words).imports.length === 0) {
       Text('还没有导入过词表。').fontSize(15).margin({ top: 8 }).id('word-files-none')
@@ -332,7 +332,7 @@ struct WordFilesPage {
         }
         .alignItems(HorizontalAlign.Start)
         .layoutWeight(1)
-        Text('撤掉这批').fontSize(14).fontColor('#CF222E')
+        Text('撤掉这批').fontSize(14).fontColor(RED)
       }
       .width('100%')
       .padding({ top: 8, bottom: 8 })
@@ -342,57 +342,65 @@ struct WordFilesPage {
   }
 
   build() {
-    Scroll() {
-      Column() {
-        Text('导入和导出词库').fontSize(28).fontWeight(FontWeight.Bold)
-        if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，键盘收不到文件：要在 AppGallery Connect 给应用加数据组 group.1516753898738609155，再用新的 profile 签名。')
-            .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
-            .padding(8)
-            .borderRadius(6)
-            .margin({ top: 8 })
-            .id('word-files-no-group')
-        }
+    Column() {
+      PageBar({ title: '导入和导出词库' })
+      Scroll() {
         Column() {
-          Column({ space: 2 }) {
-            Text('导入词库').fontSize(16)
-            Text(this.reading ? '正在读取词库' : importStatus(this.s)).fontSize(13).fontColor(GREY)
+          if (this.store !== undefined && !this.store.shared) {
+            Text('读不到和键盘共用的数据目录，键盘收不到文件：请从应用市场重新安装。')
+              .fontSize(13)
+              .fontColor(HINT_TEXT)
+              .backgroundColor(HINT_FILL)
+              .padding(8)
+              .borderRadius(6)
+              .margin({ top: 8 })
+              .id('word-files-no-group')
+          }
+          Column() {
+            Column({ space: 2 }) {
+              Text('导入词库').fontSize(16)
+              Text(this.reading ? '正在读取词库' : importStatus(this.s)).fontSize(13).fontColor(GREY)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .width('100%')
+            .padding({ top: 12, bottom: 8 })
+            .onClick(() => this.importPicked())
+            .id('word-files-import')
+            Column({ space: 2 }) {
+              Text('导出').fontSize(16)
+              Text(exportStatus(this.s)).fontSize(13).fontColor(GREY)
+            }
+            .alignItems(HorizontalAlign.Start)
+            .width('100%')
+            .padding({ top: 8, bottom: 8 })
+            .onClick(() => this.exportTapped())
+            .id('word-files-export')
+            if (this.waiting()) {
+              TextInput({ text: this.field, placeholder: '点这里打开键盘' })
+                .onChange((v: string) => this.field = v)
+                .id('word-files-field')
+            }
+            this.batches()
           }
           .alignItems(HorizontalAlign.Start)
           .width('100%')
-          .padding({ top: 12, bottom: 8 })
-          .onClick(() => this.importPicked())
-          .id('word-files-import')
-          Column({ space: 2 }) {
-            Text('导出').fontSize(16)
-            Text(exportStatus(this.s)).fontSize(13).fontColor(GREY)
-          }
-          .alignItems(HorizontalAlign.Start)
-          .width('100%')
-          .padding({ top: 8, bottom: 8 })
-          .onClick(() => this.exportTapped())
-          .id('word-files-export')
-          if (this.waiting()) {
-            TextInput({ text: this.field, placeholder: '点这里打开键盘' })
-              .onChange((v: string) => this.field = v)
-              .id('word-files-field')
-          }
-          this.batches()
+          .enabled(this.store?.shared ?? true)
+          .opacity(this.store?.shared ?? true ? 1 : 0.4)
         }
         .alignItems(HorizontalAlign.Start)
+        .padding(24)
         .width('100%')
-        .enabled(this.store?.shared ?? true)
-        .opacity(this.store?.shared ?? true ? 1 : 0.4)
       }
-      .alignItems(HorizontalAlign.Start)
-      .padding(24)
       .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .align(Alignment.Top)
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
-    .align(Alignment.Top)
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
     // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }

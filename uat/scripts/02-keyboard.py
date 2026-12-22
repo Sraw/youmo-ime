@@ -1990,7 +1990,7 @@ def kb376(d):
     return f"{was[:3]} → 横 {heng[:3]}；i 右滑竖 {shu[:3]}"
 
 
-case("KB-377", platforms="harmony", needs="manual:鸿蒙报多行（MULTILINE）、回车是完成的框，ArkUI 的 TextArea、TextInput 都报 -1，做不出来；规则由 youmo-engine-ohos newline 的测试断言")(lambda d: None)
+case("KB-377", platforms="harmony", needs="manual:鸿蒙报多行（MULTILINE）、回车是完成的框，ArkUI 的 TextArea、TextInput 都报 -1，要临时改测试台的自绘框（见用例）；规则由 youmo-engine-ohos newline 的测试断言")(lambda d: None)
 
 
 @case("KB-378", mutates=True)
@@ -2021,3 +2021,89 @@ def kb379(d):
 
 
 case("KB-380", needs="manual:新开的键盘打 han 后在没碰过的 v 上下划，录屏逐帧看气泡不闪「粘贴」；规则由 RustKeySwipesTest 的气泡测试断言")(lambda d: None)
+case("KB-381", platforms="harmony", needs="harmonyunit:FieldHarness 的 addressFieldsTypeChinese")(lambda d: None)
+case("KB-386", platforms="harmony", needs="harmonyunit:FieldHarness 的 arkUiEmailStartsInEnglish")(lambda d: None)
+case("KB-387", platforms="harmony", needs="harmonyunit:FieldHarness 的 addressFieldsTypeMarksAndDigitsAsTheyAre、addressesKeepTheLettersUnderCommands")(lambda d: None)
+
+
+# the HarmonyOS testbed's fields (uat/TESTBED-harmony.md): what each input method types there, and the keys that commit
+KB382_FIELDS = [("types", "text"), ("types", "url"), ("types", "user_name"), ("limits", "han_only"), ("limits", "max10"),
+                ("behavior", "upper"), ("behavior", "address"), ("behavior", "settext_echo"), ("chat", "chat_clear"),
+                ("enter", "ime_search")]
+KB382_METHODS = [("B0", "nihao", "你好"), ("B0-双拼", "nihc", "你好"), ("B0-五笔", "wqvb", "您好"), ("B0-笔画", "pspzspn", "你")]
+
+
+@case("KB-382", mutates=True, platforms="harmony")
+def kb382(d):
+    wrong = []
+    for base, keys, want in KB382_METHODS:
+        d.reach(base, None)
+        for page, field in KB382_FIELDS:
+            d.testbed(page, field)
+            d.type(keys)
+            in_field = d.field_text()
+            d.type(" ")
+            time.sleep(0.6)
+            got = d.field_text()
+            if in_field != "" or got != want:
+                wrong.append(f"{base} {field}: 码行时框里「{in_field}」，空格后「{got}」")
+    check(not wrong, "；".join(wrong))
+
+
+@case("KB-383", base="B0-英文", platforms="harmony")
+def kb383(d):
+    d.testbed("behavior", "address")
+    seen = []
+    for k in "www.b":
+        d.type(k)
+        time.sleep(1)
+        sel = [e for e in d.testbed_log("address") if e.get("event") == "selection"]
+        seen.append((d.field_text(), (sel[-1]["selStart"], sel[-1]["selEnd"]) if sel else None))
+    check(all(t == "www.baidu.com" and s == (i + 1, 13) for i, (t, s) in enumerate(seen)),
+          f"每个字后的框和选区：{seen}")
+    d.type("i")
+    d.expect_field("www.bilibili.com", timeout=2)
+    d.press("backspace")
+    d.expect_field("www.bi", timeout=2)
+
+
+@case("KB-384", platforms="harmony")
+def kb384(d):
+    for f in ("w_text", "w_url", "w_email", "w_search", "w_textarea", "w_editable", "w_rewrite"):
+        d.testbed("web", f)
+        d.type("nihao ")
+        d.expect_field("你好", msg=f"{f} 里是「{{got}}」，不是「你好」")
+    d.press("lang")
+    d.type("abc")
+    d.expect_field("你好ABC")
+    d.press("lang")
+    d.testbed("web", "w_form_input")
+    d.type("nihao ")
+    d.press("enter")
+    d.type("women")
+    d.press("enter")
+    d.expect_field("women")
+    d.press("enter")
+    sent = [e.get("value") for e in d.testbed_log("w_form_input") if e.get("event") == "web_submit"]
+    check(sent == ["你好", "women"], f"表单提交的是 {sent}")
+    d.testbed("web", "w_search")
+    d.type("nihao ")
+    d.press("enter")
+    time.sleep(1)
+    check(any(e.get("key") == "Enter" for e in d.testbed_log("w_search") if e.get("event") == "web_key"), "搜索框回车网页没收到 Enter")
+    d.testbed("web", "w_number")
+    check("1" in d._key_places() and "q" not in d._key_places(), "w_number 没出数字键盘")
+
+
+@case("KB-385", platforms="harmony")
+def kb385(d):
+    d.testbed("custom", "terminal")
+    attached = [e.get("text") for e in d.testbed_log("terminal") if e.get("event") == "app"]
+    check(attached == ["attach"], f"自绘框 attach：{attached}")
+    d.type("nihao ")
+    d.expect_field("你好")
+    d.press("backspace")
+    d.expect_field("你")
+    d.press("enter")
+    time.sleep(0.8)
+    check(any(e.get("event") == "action" for e in d.testbed_log("terminal")), "回车没到 sendFunctionKey")

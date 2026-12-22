@@ -14,6 +14,10 @@ export const KEPT_DIR = '.youmo-kept';
 // the crate's Stage::ALL: past its steps too, one is not over
 const COMMITTED: string[] = ['COMMITTED.json', 'DONE.json', 'ROLLBACK.json', 'ROLLED_BACK.json'];
 
+// the crate's Token, a restore's directory here. What a restore over leaves goes under another name (disk.rs's
+// `.youmo-gone-`) with its DONE.json in it, and a thread deletes it after the call that ended the restore is back
+const TOKEN = /^[a-z0-9_-]{1,64}$/;
+
 export function rootsOf(group: string): BackupRoots {
   const root = (name: string): BackupRoot => {
     return { path: `${group}/${name}`, volume: 0 };
@@ -36,7 +40,8 @@ export function listed(dir: string): string[] {
 // a restore or an undo committed and not over
 export function committed(group: string): boolean {
   const dir = `${group}/${RESTORE_DIR}`;
-  return listed(dir).some((token: string) => listed(`${dir}/${token}`).some((n: string) => COMMITTED.includes(n)));
+  return listed(dir).filter((name: string) => TOKEN.test(name))
+    .some((token: string) => listed(`${dir}/${token}`).some((n: string) => COMMITTED.includes(n)));
 }
 
 // anything of a restore's there, to be gone on with or swept

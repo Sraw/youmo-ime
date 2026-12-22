@@ -653,7 +653,7 @@ def pr96(d):
     return f"恢复后 {restored}，退回后 {undone}"
 
 
-case("PR-95", platforms="ios", needs="ios:BackupTests 的 testRestoredThenUndone")(lambda d: None)
+case("PR-95", platforms="ios,harmony", needs="manual:鸿蒙上恢复后不开基础词库页就打它的一个词，再撤销；iOS 由 BackupTests 的 testRestoredThenUndone 查")(lambda d: None)
 case("PR-97", needs="manual:要 root 换上一个超过 16 MB 的自定义短语文件；备份完点名跳过项的提示没有脚本读")(lambda d: None)
 case("PR-98", needs="manual:要一份 iOS 或鸿蒙做的、带同名「素雅」主题的备份；跳过由 youmo-backup 的 a_themes_directory_is_its_names_whatever_the_files_id 查")(lambda d: None)
 case("PR-99", platforms="ios", needs="manual:iOS 连着恢复两次再备份，看剪贴板收藏；门在 XCTest 外")(lambda d: None)
@@ -662,3 +662,4 @@ case("PR-101", needs="manual:中断的恢复留下旧文件后导出成 zip；�
 case("PR-102", platforms="harmony", needs="manual:鸿蒙用 hdc aa start 带参数打开 App，只到首页")(lambda d: None)
 case("PR-103", platforms="ios,harmony", needs="manual:鸿蒙、iOS 恢复前把 clipboard/clips.json 写坏，看拒绝的提示，全部清空后再恢复")(lambda d: None)
 case("PR-104", needs="manual:恢复 fixtures/upgrade/v0.7.2-portable 的备份后看五笔的两项、打 ftjb w；规则由 PortableRestoreTest 断言")(lambda d: None)
+case("PR-105", platforms="harmony", needs="harmonyunit:RestoresHarness 的 aRestoreLetGoOfIsOver、aRestoreAtAnyOfItsStagesIsNot")(lambda d: None)

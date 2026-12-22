@@ -743,6 +743,8 @@ export class Engine {
   /** As reset, but what is written on the keys goes in: the user moved the cursor or put the keyboard away. */
   endInput(): KeyReply;
   setOffset(offsetMs: number): void;
+  /** Off in a password's, a URL's or an email's field: English's keys type themselves there, the rest as anywhere. */
+  setWordHints(on: boolean): void;
   /** level 'LOW', 'MEDIUM' or 'HIGH' (which sentence models run where ModelLevel is Auto) and options by the settings
    *  schema's keys ('Fuzzy/Z_ZH', 'ShuangpinProfile', 'Wubi/Hint', …), a flag 'True' or 'False'; every other setting
    *  Android's default, and one whose key or value the schema does not have (logged). */
@@ -1257,7 +1259,18 @@ export const keyboardRoom: (wide: number, high: number, below: number, density: 
 export const codeStripDp: (shown: string) => number;
 /** The env's keyStyle (JSON) for the key_*_choice settings as stored; null when all follow the theme. */
 export function keyStyle(border: string, across: string, upDown: string, radius: string): string | null;
-export const noticeTop: (density: number, above: number, candidates: boolean, code: boolean) => number;
+/** Where a notice ends over the keyboard from above down, px, how many lines its words may take and its least height;
+ *  code: typed on the floating strip. */
+export interface NoticeRoom {
+  bottom: number;
+  lines: number;
+  least: number;
+}
+// line: px of a line of the notice's words as drawn
+export const noticeRoom: (density: number, above: number, code: boolean, line: number) => NoticeRoom;
+/** The floating strip's top where it holds a label width px wide alone, past the notice (left, top, right, bottom); null:
+ *  not shown, no room there. */
+export const labelTop: (density: number, above: number, width: number, notice: number[]) => number | null;
 
 /** The bar's ground, as Android's SceneBar.background: a colour (0xAARRGGBB), or, picture set, the picture's part
  * under the bar (blur in dp, brightness in percent, a colour over it) and the colour without one. */
@@ -2170,7 +2183,6 @@ export interface ThemeCodec {
   imageSize: (path: string) => ThemeImageSize | null;
   fontReads: (path: string) => boolean;
   pixels: (bytes: Uint8Array, max: number) => ThemePixels | null;
-  aesCbc: (key: Uint8Array, iv: Uint8Array, sealed: Uint8Array) => Uint8Array | null;
 }
 
 export interface ThemeVersions {
@@ -2371,6 +2383,10 @@ export function carriedSettings(): CarriedSetting[];
 /** 连按两下空格: whether a space tapped sinceLastMs after the last one (negative: none, or another key between) is a
  *  pair's second; rawKeys: a field whose keys type themselves (a plain field). */
 export function doubleSpaceTwice(sinceLastMs: number, english: boolean, rawKeys: boolean, address: boolean): boolean;
+
+/** Whether key types itself in a URL's or a mail's field (a digit would pick, _ be ——); the input method's own keys
+ *  are the caller's to keep. */
+export function typesAsIs(key: string): boolean;
 
 /** Once the first space's commit landed (before: the UTF-16 unit before the cursor, negative for none): 'space',
  *  'replace' (the first's space taken back, the text in its place) or 'type' (the text instead of a space). */
@@ -3100,6 +3116,44 @@ export function voicePackState(root: string): VoicePackState;
 /** Changes whenever another voice pack, or none, is put in place. */
 export function voiceStamp(root: string): string;
 
+/** Where the last talk's models were loaded to run: allowed the cores ("0-15"), mhz their top clocks fastest first
+ *  ("3100×1 2700×2", empty where unreadable), qos the voice threads' level (-1 unknown). */
+export interface VoiceCpu {
+  threads: number;
+  allowed: string;
+  mhz: string;
+  qos: number;
+}
+
+/** null before a talk loaded its models in this process. */
+export function voiceCpu(): VoiceCpu | null;
+
+/** 测速 on threads threads, the helpers of the first one's QoS if asked (asks: how many of the recognizer's threads did,
+ *  asksQos: the lowest level they then had, -1 where it did not take): load and decode (its middle one) in ms, parts the
+ *  enhanced pack's encoder, prompt and words (zeros the basic one's), own and others what the decoding thread and the
+ *  rest had of the cores (below 0 unread), memory GB/s (threads 1 alone), cpu its features. Of plain work: mhz the
+ *  slowest thread's, round a small piece each till the slowest is done and wake from telling the sleeping helpers till
+ *  all are at it, in µs. */
+export interface VoiceSpeed {
+  threads: number;
+  asked: boolean;
+  load: number;
+  decode: number;
+  parts: number[];
+  own: number;
+  others: number;
+  mhz: number;
+  round: number;
+  wake: number;
+  memory: number;
+  asks: number;
+  asksQos: number;
+  cpu: string;
+}
+
+/** clip (16 kHz mono WAV) through the pack under root, then plain work, off this thread; rejects without a pack. */
+export function voiceSpeed(root: string, clip: ArrayBuffer, threads: number, asked: boolean): Promise<VoiceSpeed>;
+
 /** What to ask before the pack in fd from offset replaces the one there; empty: nothing. fd the caller's to close. */
 export function voiceReplacing(fd: number, offset: number, root: string): string;
 
@@ -3278,6 +3332,9 @@ export class Voice {
   holding(): boolean;
   /** The held finger dy px from where it went down: 1 now in the cancel zone, 0 back in the talk's, -1 unchanged. */
   holdMoved(dy: number): number;
+  /** The last talk's numbers, a line each, for the voice settings page; toText: ms from the lift to the text in the
+   *  field, below 0 for none. Empty before a talk ended. */
+  talked(toText: number): string;
   /** Another pack, or none, in place: the models kept let go now. */
   letGo(): void;
   noMicrophone(): void;

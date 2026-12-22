@@ -5,9 +5,11 @@
 #include "sherpa-onnx/csrc/session.h"
 
 #include <algorithm>
+#include <atomic>
 #include <fstream>
 #include <sstream>
 #include <string>
+#include <thread>  // NOLINT
 #include <unordered_map>
 #include <utility>
 #include <vector>
@@ -136,6 +138,25 @@ static void SplitProviderAndConfig(
   }
 }
 
+// youmo: session.h's SetSessionThreadStart
+static std::atomic<void (*)()> session_thread_start{nullptr};
+
+void SetSessionThreadStart(void (*start)()) { session_thread_start = start; }
+
+static OrtCustomThreadHandle MakeSessionThread(void *start, OrtThreadWorkerFn work, void *param) {
+  auto run = reinterpret_cast<void (*)()>(start);
+  return reinterpret_cast<OrtCustomThreadHandle>(new std::thread([=] {
+    run();
+    work(param);
+  }));
+}
+
+static void JoinSessionThread(OrtCustomThreadHandle handle) {
+  auto t = reinterpret_cast<std::thread *>(const_cast<OrtCustomHandleType *>(handle));
+  t->join();
+  delete t;
+}
+
 Ort::SessionOptions GetSessionOptionsImpl(
     int32_t num_threads, const std::string &provider_str,
     const ProviderConfig *provider_config /*= nullptr*/) {
@@ -150,6 +171,13 @@ Ort::SessionOptions GetSessionOptionsImpl(
   sess_opts.SetIntraOpNumThreads(num_threads);
 
   sess_opts.SetInterOpNumThreads(num_threads);
+
+  // youmo
+  if (auto start = session_thread_start.load()) {
+    sess_opts.SetCustomCreateThreadFn(MakeSessionThread);
+    sess_opts.SetCustomThreadCreationOptions(reinterpret_cast<void *>(start));
+    sess_opts.SetCustomJoinThreadFn(JoinSessionThread);
+  }
 
   std::vector<std::string> available_providers = Ort::GetAvailableProviders();
   std::ostringstream os;

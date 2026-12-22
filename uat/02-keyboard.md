@@ -963,7 +963,7 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 SwipesHarness.spaceSlideMovesInThePreedit。
 
 ### KB-160 [P1] 鸿蒙：备份带来的自定义滑动：滑选、手指选输入法、文字
-- **前提**：B0，鸿蒙；`key_swipes` 把 g 下滑设成滑选、s 下滑设成选输入法、d 上滑设成「好的」、h 上滑设成剪贴板；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
+- **前提**：B0，鸿蒙；`key_swipes` 把 g 下滑设成滑选、s 下滑设成选输入法、d 上滑设成「好的」、h 上滑设成剪贴板；设置 → **按键** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
 - **操作**：打「你好我们」，g 下滑约一个键高再往左滑，松手，点 ⌫（开始往左拉以后别再往下带：往左拉起来之后每往下约 28dp，选区的活动端就挪一行，只有一行字时它跳到末尾，选区就没了；往下滑出滑选的那一段不算）；d 上滑；s 下滑后直接松手，打 ok；h 上滑。
 - **预期**：滑的时候选区跟着手指变长，⌫ 删掉选中的四个字；d 打出「好的」；s 下滑出一排输入法，松手换到英文，打出 ok；h 打开剪贴板。
 
@@ -980,7 +980,7 @@
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.hiddenWhileBackspaceHeldStopsDeleting。
 
 ### KB-163 [P1] 鸿蒙：滑选往上选一行
-- **前提**：B0，鸿蒙；`key_swipes` 把 g 上滑设成滑选；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
+- **前提**：B0，鸿蒙；`key_swipes` 把 g 上滑设成滑选；设置 → **按键** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
 - **操作**：打「你好」，回车，打「我们」；g 往上滑三个键宽、同时往左一个键宽，松手，点 ⌫。
 - **预期**：选区从光标往上伸到第一行，⌫ 删掉选中的，换行也删掉。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.swipeSelectUpALine。
@@ -1026,7 +1026,7 @@
 - **预期**：确认页写着能用在拼音的键盘；键盘是导入的 17 键，前五个候选里有「你好」，点了上屏。
 
 ### KB-301 [P1] 鸿蒙：滑动命令光标到开头/结尾、选中至文首/文尾
-- **前提**：B0，鸿蒙；`key_swipes` 把 d 上滑设成「好」、f 下滑设成光标到开头、g 下滑设成光标到结尾、j 下滑设成选中至文尾、k 下滑设成选中至文首；设置页 **外观** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
+- **前提**：B0，鸿蒙；`key_swipes` 把 d 上滑设成「好」、f 下滑设成光标到开头、g 下滑设成光标到结尾、j 下滑设成选中至文尾、k 下滑设成选中至文首；设置 → **按键** 里关掉 **打字时不触发编辑类滑动**（开着时打着拼音划的那几下什么也不做，见 KB-350）。
 - **操作**：打「你好我们」；f 下滑、d 上滑；g 下滑、d 上滑；f 下滑、d 上滑、j 下滑、点 ⌫；打「你好」，k 下滑、点 ⌫。
 - **预期**：「好」先加在最前，再加在最后，再加在最前（「好好你好我们好」）；选中至文尾后 ⌫ 只剩「好」；末尾打「你好」后选中至文首，⌫ 删光。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 KeySwipesHarness.swipeCommandsToTheEnds。
@@ -1174,10 +1174,10 @@
 - **JVM**：`SwipeSlotsUatTest.underStrokeFilterAKeysOwnRightSwipeWinsAndOtherKeysStillDrawAcross`、`PopupOverridesFragmentTest$Dialog.aRightCommandUnderPlainKeysSaysTheKeyStartsNoStroke`；Rust `has_stroke_command`、`own_ways`；设备上跑一遍：设备脚本只做打 shi、o 横划、i 右划这几步，「只从没有下滑命令的键起笔」的卡片说明只在 JVM 上断言。
 
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
-- **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。现在还没有这样的框：ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），UAT 包的测试页做不出来；找到报 MULTILINE 的应用框再照做，找不到记阻塞。
+- **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），只有自己用 `inputMethod.getController().attach` 叫键盘的框能报 MULTILINE：把 `harmony-testbed` 里 custom 页的 `terminal` 临时改成 `TextInputType.MULTILINE`、`EnterKeyType.DONE` 编一份（不提交）照做。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。
 - **预期**：框里多一个换行，键盘不收起、不执行「完成」；打着 ni 时先上屏「你」再换行。
-- **鸿蒙**：youmo-engine-ohos `newline` 的测试（`by(1, false, false) == "text"`）；设备上没有能照做的框之前，只靠这个测试。
+- **鸿蒙**：youmo-engine-ohos `newline` 的测试（`by(1, false, false) == "text"`）；设备上手工照做（2026-12-19 在 Pura 90 上通过，见 `runs/hm-0.7.3-release.md`）。
 
 ### KB-378 [P0] 打字时点过字母后，还没碰过的键照样能滑
 - **前提**：B0，拼音全键盘；**打字时不触发编辑类滑动** 开着（默认）；**按键 → 按键字符和快捷键 → 全键盘**：j 的下滑设文字「好的」。键盘重新打开（切走输入法再切回，或重开应用）。
@@ -1199,3 +1199,42 @@
 - **JVM**：`RustKeySwipesTest` 的 `a move whose down never came asks the guard, the bubble showing no command it blocks`（键在别的触摸里做出来、按下没传到时，第一次气泡自己去问，气泡和抬手答得一样）。
 - **设备**：手工（闪只有两帧，要录屏看）。
 - **iOS、鸿蒙**：不涉及（同 KB-378：键的滑动在 `KeyTouches` 里一次做好，按下总会传到）。
+
+### KB-381 [P1] 鸿蒙：浏览器地址栏、网址框、邮箱框里拼音和双拼照样打中文
+- **前提**：B0，鸿蒙；输入法里加上双拼。
+- **操作**：在网址框（回车是「前往」）里打 nihao 空格；到邮箱框打 women 空格；回网址框，点 中/英 切到英文打 helo 空格，再点 中/英 切到双拼打 w o m f 空格（women，自然码和小鹤一样）。
+- **预期**：网址框里是「你好helo 我们」，邮箱框里是「我们」：拼音、双拼在网址、邮箱框里和普通框一样出候选、上屏汉字（同安卓）；英文在这两种框里按键直接上屏，不提示单词、不改。（0.7.3 鸿蒙版把网址、邮箱框当纯输入框，拼音、双拼都只打出字母，点 中/英 也换不过来；网页里 `type=url` 的搜索框和有的浏览器地址栏就是网址框。）
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeChinese；系统浏览器搜索栏在模拟器上截图看过。真的 ArkUI 邮箱框（`InputType.Email`）自己滤掉汉字，键盘在那里先用英文，见 KB-386。
+
+### KB-382 [P1] 鸿蒙：应用自己改写文字的框里打拼音、双拼、五笔、笔画
+- **前提**：B0，鸿蒙；输入法里加上双拼、五笔、笔画；输入测试台。
+- **操作**：用拼音（nihao）、双拼（n i h c，自然码）、五笔（w q v b）、笔画（丿丨丿乛丨丿丶）各打一遍再点空格，框依次是「输入类型」页的 text、url、user_name，「长度和过滤」页的 han_only（只许汉字）、max10，「应用行为」页的 upper（应用转大写）、address（地址栏补全）、settext_echo（每次设回同样文字），「聊天」页的 chat_clear，「回车动作」页的 ime_search。
+- **预期**：每个框都出候选、码行不进框，空格后框里是首选（拼音、双拼「你好」，五笔「您好」，笔画「你」）；han_only 不吃掉码行里的字母，upper 的改写不冲掉码行。
+- **鸿蒙**：email 框（`InputType.Email`）例外：ArkUI 只收字母、数字和 `@ . _ - +` 一类，汉字框自己丢掉（键盘以为上屏了，接着出联想），所以键盘在这种框里先用英文（KB-386）；网页里的 email 框收汉字。
+
+### KB-383 [P1] 鸿蒙：地址栏补全选中补上的部分，接着打的字替换选区
+- **前提**：B0-英文，鸿蒙；输入测试台「应用行为」页的 address 框（打的字是 www.baidu.com、www.bilibili.com 的开头就补全，补上的部分选中）。
+- **操作**：依次点 w w w . b（网址键盘上的 `.`），再点 i，再点 ⌫。
+- **预期**：每个字后框里是补全的网址，选中补上的部分；点 i 后是「www.bilibili.com」（键替换了选区）；⌫ 删掉选区，框里是「www.bi」。
+
+### KB-384 [P1] 鸿蒙：网页里各种框打中文、回车
+- **前提**：B0，鸿蒙；输入测试台「网页」页（Web 组件）。
+- **操作**：在 w_text、w_url、w_email、w_search、w_textarea、w_editable（contenteditable）、w_rewrite（JS 转大写）里打 nihao 空格；在 w_rewrite 切英文打 abc；在 w_form_input 打 nihao 空格、回车，打 women、回车，再回车；在 w_search 打 nihao 空格、回车；点 w_number。
+- **预期**：每个框里「你好」（拼音在码行，网页只收上屏的字）；w_rewrite 是「你好ABC」；表单先提交「你好」并清空，women 那次回车只上屏 `women`，再回车提交「women」；w_search 回车网页收到 Enter；w_number 出数字键盘。
+
+### KB-385 [P1] 鸿蒙：应用自己画的框（像终端）用 InputMethodController 叫键盘
+- **前提**：B0，鸿蒙；输入测试台「自绘框」页。
+- **操作**：点 terminal；打 nihao 空格；点 ⌫；点回车。
+- **预期**：键盘出来；应用收到 `insertText`「你好」、`deleteLeft` 后是「你」、回车是 `sendFunctionKey`。
+
+### KB-386 [P1] 鸿蒙：App 自己的邮箱框先用英文，中/英 能切回中文；网页的邮箱框不变
+- **前提**：B0，鸿蒙；输入法里有英文；输入测试台。
+- **操作**：在「输入类型」页的 email 框（ArkUI `InputType.Email`）打 ab；点 中/英，打 nihao 空格；到「网页」页的 w_email 打 nihao 空格；再回 email 框，然后点 text 框。再在 text 框打 wang（不选字），直接点 email 框。
+- **预期**：email 框一进去就是英文键盘，ab 直接上屏；点 中/英 后是拼音，出候选（这种框自己丢掉汉字，框里只剩 ab）；网页的 w_email 不变，还是拼音、收到「你好」；再进 email 框又是英文，离开到 text 框回到拼音。（ArkUI 的邮箱框只收字母、数字和 `@ . _ - +`，以前拼音照常出候选，选了框里却没字；网页的框不告诉键盘它属于哪个 ability，靠这个分开。）打了一半的 wang 丢掉：text 框和 email 框里都没有它，email 框是英文键盘。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.arkUiEmailStartsInEnglish、halfTypedThenAnEmailFieldIsDropped；测试台的 email 框在模拟器上截图看过。
+
+### KB-387 [P1] 鸿蒙：网址、邮箱框里拼音打到一半，数字和符号键原样上屏
+- **前提**：B0，鸿蒙；输入测试台。
+- **操作**：在「网页」页的 w_email 打 zhang，长按选 `_`，打 san，上滑 e 打 3；到网址框打 a，长按选 `?`，打 q，在符号面板的数字键盘点 `=`，打 ni，长按 q 打 1；再到普通文字框打 nihao，长按选 `_`。再到邮箱框：双拼（小鹤）打 nihc，点 `;`；方案改成微软，打 x，点 `;`。
+- **预期**：邮箱框里是「zhang_san3」，网址框里是「a?q=ni1」：除字母和空格以外的键，先把打到一半的拼音按字母原样上屏，自己也原样（半角）上屏，数字不选候选，`_` 不变成「——」，`?` `=` 不变全角（同安卓的 PendingInputPolicy.typesAsIs）。普通框不变，是「你好——」。双拼的 `;`：小鹤里它不是编码，框里是「nihc;」；微软里它打 ing，x 后面接着组字，候选照出、框里还没字。（以前只有 `/ @ . *` 这样做。）在网址、邮箱框里打着 baidu 时用快速输入、剪贴板、全选、移光标、滑选、长按回车这些命令，先上屏的也是字母 `baidu`，不是「百度」（621 及以前上屏的是「百度」）；普通框照旧是「百度」。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 FieldHarness.addressFieldsTypeMarksAndDigitsAsTheyAre、addressesKeepTheLettersUnderCommands（九种命令逐个做）、addressFieldsSemicolonByScheme、addressFieldsMsSemicolonTypes。

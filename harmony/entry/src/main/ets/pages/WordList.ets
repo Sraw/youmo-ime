@@ -9,12 +9,10 @@ import { Settings, SettingsStore, Writer } from '../common/Settings';
 import {
   ADDED, BLOCKED, LEARNED, ListsRead, listStatus, opsMissed, opsOf, queued, removalAsked, removalOf, WORD_KINDS, WORD_OPS, wordDetail, WordOp, WordRow, WORDS_ASKED, wordsFound
 } from '../common/Words';
+import { BLUE, DANGER_FILL, EmptyState, GREY, HINT_FILL, HINT_TEXT, INSETS, LINE, MAX_WIDTH, PageBar, RED } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
-const GREY = '#57606A';
-const BLUE = '#0969DA';
-const RED = '#CF222E';
 
 interface WordListParams {
   kind: string;
@@ -89,6 +87,11 @@ struct WordListPage {
 
   private title(): string {
     return WORD_KINDS.find((k: string[]) => k[0] === this.kind)?.[1] ?? '';
+  }
+
+  private emptyHint(): string {
+    return this.kind === BLOCKED ? '在候选上长按可以屏蔽一个词' : this.kind === ADDED ? '添加一个：打它的拼音时就会给出' :
+      '同一个词打两次就记住了';
   }
 
   private removal(): string {
@@ -193,7 +196,7 @@ struct WordListPage {
       }
       Row({ space: 12 }) {
         Blank()
-        Button('取消').backgroundColor(GREY).onClick(() => this.adding = false).id('word-cancel')
+        Button('取消').buttonStyle(ButtonStyleMode.NORMAL).onClick(() => this.adding = false).id('word-cancel')
         Button('确定').onClick(() => this.add()).id('word-ok')
       }
       .width('100%')
@@ -207,7 +210,6 @@ struct WordListPage {
   page() {
     Stack({ alignContent: Alignment.BottomEnd }) {
       Column() {
-        Text(this.title()).fontSize(28).fontWeight(FontWeight.Bold)
         Text(this.status()).fontSize(13).fontColor(GREY).margin({ top: 4, bottom: 8 }).id('words-status')
         // what the keyboard could not do of those asked, till the next request
         ForEach(opsMissed(opsOf(this.s.wordOps), this.s.wordsDone, this.s.wordResults), (line: string) => {
@@ -216,17 +218,17 @@ struct WordListPage {
         if (!this.s.appOk || !this.s.imeOk) {
           Text(this.s.appOk ? '没能读出键盘列的词，稍后重新打开这一页。' : '没能读出排着的改动，这里先不能添加或删除，免得盖掉原来的。稍后重新打开这一页。')
             .fontSize(13)
-            .fontColor('#CF222E')
-            .backgroundColor('#FFEBE9')
+            .fontColor(RED)
+            .backgroundColor(DANGER_FILL)
             .padding(8)
             .borderRadius(6)
             .id('words-unreadable')
         }
         if (this.store !== undefined && !this.store.shared) {
-          Text('这个安装包没有应用数据组，看不到键盘里的词，这里的改动键盘也收不到。')
+          Text('读不到和键盘共用的数据目录，看不到键盘里的词，这里的改动键盘也收不到。')
             .fontSize(13)
-            .fontColor('#9A6700')
-            .backgroundColor('#FFF8C5')
+            .fontColor(HINT_TEXT)
+            .backgroundColor(HINT_FILL)
             .padding(8)
             .borderRadius(6)
             .id('words-no-group')
@@ -236,7 +238,7 @@ struct WordListPage {
           .margin({ top: 8 })
           .id('words-search')
         if (this.read.of(this.s.words).at > 0 && this.read.of(this.s.words).of(this.kind).length === 0) {
-          Text('还没有词').fontSize(15).fontColor(GREY).margin({ top: 24 }).id('words-empty')
+          EmptyState({ icon: $r('sys.symbol.book'), title: `还没有${this.title()}`, hint: this.emptyHint() }).id('words-empty')
         }
         List() {
           ForEach(wordsFound(this.read.of(this.s.words).of(this.kind), this.query), (w: WordRow, i: number) => {
@@ -256,7 +258,7 @@ struct WordListPage {
             .id(`word-${i}`)
           }, (w: WordRow) => `${w.text}|${w.pinyin}|${w.table}`)
         }
-        .divider({ strokeWidth: 0.5, color: '#D0D7DE' })
+        .divider({ strokeWidth: 0.5, color: LINE })
         .layoutWeight(1)
         .id('words-list')
       }
@@ -281,21 +283,30 @@ struct WordListPage {
   }
 
   build() {
-    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
-    Stack({ alignContent: Alignment.TopStart }) {
-      if (this.adding) {
-        Scroll() {
-          this.form()
+    Column() {
+      PageBar({ title: this.title(), onBack: () => this.onBackPress() })
+      // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
+      Stack({ alignContent: Alignment.TopStart }) {
+        if (this.adding) {
+          Scroll() {
+            this.form()
+          }
+          .width('100%')
+          .height('100%')
+          .align(Alignment.Top)
+        } else {
+          this.page()
         }
-        .width('100%')
-        .height('100%')
-        .align(Alignment.Top)
-      } else {
-        this.page()
       }
+      .width('100%')
+      .layoutWeight(1)
+      .constraintSize({ maxWidth: MAX_WIDTH })
+      .backgroundColor($r('sys.color.background_primary'))
     }
     .width('100%')
     .height('100%')
+    .padding({ left: INSETS.left, right: INSETS.right, bottom: INSETS.bottom })
+    // opaque: a page under it that the system has not hidden yet (a transition cut short) must not show through
     .backgroundColor($r('sys.color.background_primary'))
   }
 }

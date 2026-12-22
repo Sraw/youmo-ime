@@ -3,6 +3,30 @@
     {
       "name": "start_window_background",
       "value": "#FFFFFF"
+    },
+    {
+      "name": "danger",
+      "value": "#CF222E"
+    },
+    {
+      "name": "danger_fill",
+      "value": "#FFEBE9"
+    },
+    {
+      "name": "hint_fill",
+      "value": "#FFF8C5"
+    },
+    {
+      "name": "hint_text",
+      "value": "#8A5A00"
+    },
+    {
+      "name": "picked_fill",
+      "value": "#DDF4FF"
+    },
+    {
+      "name": "ok",
+      "value": "#1A7F37"
     }
   ]
 }

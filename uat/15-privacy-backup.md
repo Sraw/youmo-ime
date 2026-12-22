@@ -472,14 +472,21 @@
 - **操作**：在邮箱框打 zhang、点栏上的 @qq.com，换个框；**备份全部**；设置 → 通用输入 → **网址和邮箱**，**全部清空** → 删除；邮箱框里同样记住 li@qq.com；**从备份恢复** 刚才的文件；点一下输入框，看网址和邮箱页；回备份页 **退回恢复前**，点一下输入框，再看。
 - **预期**：恢复后记住的地址有 zhang@qq.com 和 li@qq.com 两个（合并，不是替换）；退回后只剩 li@qq.com（同安卓 PR-46，簿子随学习备份走：typist 按学习目录登记、App 在打开引擎前 backUpAddresses）。
 
-### PR-95 [P1] iOS：基础词库随备份走，恢复后键盘照样用
-- **前提**：B0，iOS；基础词库里并入了一个词库（WD-71）。
-- **操作**：设置 → **备份与恢复** 做一份备份；删掉这个词库；恢复这份备份；再撤销这次恢复。
-- **预期**：备份里有这个词库（`data/pinyin/dictionaries/`）；恢复后它回到 App Group 的 `host/pinyin/dictionaries`（键盘读的地方，和鸿蒙一样放在主机数据下），基础词库页列出它、已开启，应用随即重新整理 merged.ymd，键盘打得出它的词；撤销后它又没了。
+### PR-95 [P1] iOS、鸿蒙：基础词库随备份走，恢复后键盘照样用
+- **前提**：B0，iOS 或鸿蒙；基础词库里并入了一个词库（WD-71）。
+- **操作**：设置 → **备份与恢复** 做一份备份；删掉这个词库；恢复这份备份，不开基础词库页，打它的一个词；再撤销这次恢复。
+- **预期**：备份里有这个词库（`data/pinyin/dictionaries/`）；恢复后它回到 `host/pinyin/dictionaries`（iOS 在 App Group 里，鸿蒙在数据组里，都是键盘读的地方），基础词库页列出它、已开启，应用随即重新整理 merged.ymd，键盘打得出它的词；撤销后它又没了。（鸿蒙 621 及以前，打开一次基础词库页以后才打得出。）
 - **iOS**：单测 BackupTests 的 testRestoredThenUndone（来回一趟，查词库回到 `Shared.dictionariesPath`、开着；撤销后没了）。
+- **鸿蒙**：`RestoreTurn.test.ets` 的 compiles_the_dictionaries_a_backup_brought_once_they_are_in_place（恢复、撤销一放好文件就重新整理）；设备上手工。
 
 ### PR-104 [P1] 安卓上恢复 iOS、鸿蒙 0.7.2 的备份：码表的自动上屏关着，顶字也还关着
 - **前提**：B0-设置（安卓），加五笔；备份用 `uat/fixtures/upgrade/v0.7.2-portable/ios-wubi.youmobackup`（照 iOS、鸿蒙 0.7.2 写的：设置里有 Wubi/AutoSelect=false，没有 0.7.3 才有的 TopOnNext；`make.py` 重做），`adb push` 到 `/sdcard/Download/`。
 - **操作**：**备份与恢复** → **从备份恢复** 选这份备份，恢复；到 **输入法 → 五笔** 看 **打满码只有一个字时直接上屏** 和 **再按接不上的键时顶第一个上屏**；回测试页在「普通文本」框切到五笔，点 f t j b，再点 w。
 - **预期**：两项都关着；打完 ftjb「都」留在候选里不上屏，点 w 也不把它顶上屏（和 0.7.2 一样，见 TBL-91 两项都关时）。
 - **JVM**：`PortableRestoreTest.aTablesAutoSelectFromBeforeTopOnNextTopsAsItDid`；设备上照跑（手工，驱动还没有看五笔这两项的步骤）。
+
+### PR-105 [P1] 鸿蒙：恢复、撤销做完了，不说「上次恢复还没做完」
+- **前提**：B0，鸿蒙；一份带基础词库和学到的词的备份。
+- **操作**：设置 → **备份与恢复** → **从备份恢复**，连着做二十次，中间撤销五次，每次看这一页和提示；再恢复一次，点了「恢复」马上结束 App，重新打开。
+- **预期**：每次都是「已恢复」「已撤销」，这一页照常能备份、恢复、撤销，词库和学到的词跟着换。中途结束的，重新打开后是恢复前或恢复后的完整一份。（622 及以前偶尔说「上次恢复还没做完」：恢复其实做完了，什么都没丢，只是把正在后台删的临时文件当成了还没做完；离开这一页再进来就好。）
+- **鸿蒙**：`harmony/tools/harness.sh` 的 RestoresHarness.aRestoreLetGoOfIsOver（删到一半的不算）、aRestoreAtAnyOfItsStagesIsNot（真没做完的每一步都算）。
