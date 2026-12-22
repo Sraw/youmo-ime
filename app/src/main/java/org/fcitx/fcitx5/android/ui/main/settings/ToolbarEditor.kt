@@ -398,7 +398,6 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         tile.setImageResource(ToolbarButtonLooks.drawable(BarIcons.of(button).fallback))
         tile.visibility = VISIBLE
         follow()
-        postOnAnimation(scroller)
     }
 
     private fun follow() {
@@ -407,6 +406,10 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         // over the finger, which would hide it
         tile.translationY = (y - dp(TILE_OVER_DP) - tile.height.orTile() / 2f).coerceAtLeast(0f)
         page.held(button, over())
+        if (!scrolling && scrollStep() != 0) {
+            scrolling = true
+            postOnAnimation(scroller)
+        }
     }
 
     private fun Int.orTile() = if (this > 0) this else dp(TILE_DP)
@@ -429,21 +432,27 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
 
     private fun along() = if (shut.width > 0) (x - bounds(shut).left) / shut.width else 0f
 
-    private val scroller = object : Runnable {
-        override fun run() {
-            if (held == null) return
-            val list = bounds(scroll)
-            val edge = dp(EDGE_DP)
-            val by = when {
-                y > list.bottom - edge && y < list.bottom -> dp(SCROLL_DP)
-                y > list.top && y < list.top + edge -> -dp(SCROLL_DP)
-                else -> 0
-            }
-            if (by != 0 && scroll.canScrollVertically(by)) {
-                scroll.scrollBy(0, by)
-                follow()
-            }
-            postOnAnimation(this)
+    // of the panel under a button held at its edge; 0, away from it or at the list's end
+    private fun scrollStep(): Int {
+        val list = bounds(scroll)
+        val edge = dp(EDGE_DP)
+        val by = when {
+            y > list.bottom - edge && y < list.bottom -> dp(SCROLL_DP)
+            y > list.top && y < list.top + edge -> -dp(SCROLL_DP)
+            else -> 0
+        }
+        return if (scroll.canScrollVertically(by)) by else 0
+    }
+
+    private var scrolling = false
+
+    // posted again by follow alone, while there is more to scroll
+    private val scroller = Runnable {
+        scrolling = false
+        val by = scrollStep()
+        if (held != null && by != 0) {
+            scroll.scrollBy(0, by)
+            follow()
         }
     }
 
@@ -452,6 +461,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         held = null
         under = null
         removeCallbacks(scroller)
+        scrolling = false
         if (page.dropped(button, over)) {
             tile.visibility = GONE
             return

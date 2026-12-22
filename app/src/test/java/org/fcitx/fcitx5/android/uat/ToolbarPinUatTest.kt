@@ -43,7 +43,7 @@ import org.robolectric.shadows.ShadowPopupMenu
 /** Where a toolbar button goes from its long press, the bar without its menu key, 🌐 on the bar, the 工具栏 command. */
 @RunWith(RobolectricTestRunner::class)
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
-@Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
+@Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
 class ToolbarPinUatTest {
     private var harness: KeyboardHarness? = null
     private val h: KeyboardHarness get() = harness ?: KeyboardHarness().also { harness = it }
@@ -213,8 +213,8 @@ class ToolbarPinUatTest {
     @Uat("TB-392")
     fun afterTheUpdateThePanelIsAsItWas() {
         val own = listOf(
-            R.string.theme, R.string.input_method_options, R.string.virtual_keyboard, R.string.one_handed, R.string.floating_keyboard,
-            R.string.learning_habits_off, R.string.learning_clear_recent,
+            R.string.theme, R.string.input_method_options, R.string.virtual_keyboard, R.string.status_keyboard, R.string.one_handed,
+            R.string.floating_keyboard, R.string.learning_habits_off, R.string.learning_clear_recent,
         ).map(::s)
         val lists = mapOf(
             "" to listOf(s(R.string.toolbar_globe)) + own,

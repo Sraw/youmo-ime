@@ -254,7 +254,7 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         val names = resources.configuration.fontScale.coerceAtLeast(1f)
-        val fit = (width / dp(1).toFloat() / (CELL_DP * names)).toInt()
+        val fit = (width / resources.displayMetrics.density / (CELL_DP * names)).toInt()
         // as the keyboard's panel, four, while the screen is a phone's upright
         columns = fit.coerceIn(2, if (width >= dp(WIDE_DP)) MOST else PANEL_COLUMNS)
         val cell = MeasureSpec.makeMeasureSpec(width / columns, MeasureSpec.EXACTLY)
