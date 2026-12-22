@@ -7,7 +7,7 @@ import { resourceManager } from '@kit.LocalizationKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { common, Want } from '@kit.AbilityKit';
 import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, Editing, Engine, FieldEdit, Handwriting, HardwareReply, handwritingOffered, InputMethods, KeyReply, KeyTap, LearnedItem,
-  learningFree, LentFile, MenuDone, MenuLine, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
+  learningFree, LentFile, MenuDone, MenuLine, Opener, packState, PhraseMenu, QuickPhrases, RemovedPhrase, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, voiceRestOf, filterBar, doubleSpaceTwice, doubleSpaceSecond,
   doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
@@ -55,6 +55,14 @@ const FIELD_READ = 64;
 const OWED_MS = 100;
 // NoticeState.UNDO_MS
 const UNDO_MS = 3000;
+
+const PHRASE_ACTS: Map<string, string> = new Map([['commit', '上屏'], ['copy', '复制'], ['edit', '编辑'], ['delete', '删除']]);
+
+interface HeldPhrase {
+  index: number;
+  text: string;
+  menu: PhraseMenu;
+}
 // Android's UNWRITTEN_MS
 const OFFERED_MS = 8000;
 // board's CommitCheck::READ units, asked for as before() counts
@@ -361,6 +369,7 @@ export class Typing {
   // what 撤销 does instead, after the clipboard's panel said something
   private static undoes: (() => void) | undefined = undefined;
   private static phrases: QuickPhrases | undefined = undefined;
+  private static heldPhrase: HeldPhrase | undefined = undefined;
   private static down: boolean = false;
   /** A held candidate's menu is shown: its lines are this engine's. */
   static menuOpen: boolean = false;
@@ -857,6 +866,9 @@ export class Typing {
     if (engine === undefined) {
       return [];
     }
+    if (Typing.shown.quick) {
+      return paged ? [] : Typing.phraseMenu(engine, index, text);
+    }
     try {
       return engine.menu(index, text, paged, Typing.learns());
     } catch (e) {
@@ -880,7 +892,66 @@ export class Typing {
     Typing.edit(() => pasteboard.getSystemPasteboard().setDataSync(pasteboard.createData(pasteboard.MIMETYPE_TEXT_PLAIN, text)));
   }
 
+  // Android's quickPhraseLines, their ids below the engine's
+  private static phraseMenu(engine: Engine, index: number, text: string): MenuLine[] {
+    let menu: PhraseMenu | null = null;
+    Typing.edit(() => {
+      menu = engine.phraseMenu(index);
+    });
+    const held = menu as PhraseMenu | null;
+    if (held === null) {
+      return [];
+    }
+    Typing.heldPhrase = { index: index, text: text, menu: held };
+    return held.acts.map((act: string, i: number): MenuLine =>
+      ({ id: -1 - i, label: PHRASE_ACTS.get(act) ?? act, enabled: true, then: [] }));
+  }
+
+  private static phraseAct(held: HeldPhrase, act: string): void {
+    const phrase = held.menu.phrase;
+    if (act === 'commit') {
+      Typing.pick(held.index, held.text);
+    } else if (act === 'copy') {
+      Typing.copy(phrase.content);
+    } else if (act === 'edit') {
+      Typing.openApp(PHRASES_PAGE, { 'key': phrase.key, 'phrase': phrase.content });
+    } else {
+      let removed: RemovedPhrase | null = null;
+      if (Typing.changePhrases((files: QuickPhrases) => {
+        removed = files.remove(phrase);
+      })) {
+        const gone = removed as RemovedPhrase | null;
+        Typing.tell('已删除', gone === null ? undefined : () => {
+          Typing.changePhrases((files: QuickPhrases) => {
+            files.restore(gone);
+          });
+        });
+      }
+    }
+  }
+
+  private static changePhrases(change: (files: QuickPhrases) => void): boolean {
+    const engine = Typing.engine;
+    const phrases = Typing.phrases;
+    if (engine === undefined || phrases === undefined) {
+      return false;
+    }
+    if (!Typing.edit(() => change(phrases))) {
+      Typing.tell('没能保存');
+      return false;
+    }
+    Typing.run('', () => engine.phrasesChanged(phrases));
+    return true;
+  }
+
   static menuAct(id: number): void {
+    const held = Typing.heldPhrase;
+    if (id < 0) {
+      if (held !== undefined) {
+        Typing.phraseAct(held, held.menu.acts[-1 - id]);
+      }
+      return;
+    }
     Typing.acted((e: Engine) => e.menuAct(id));
   }
 

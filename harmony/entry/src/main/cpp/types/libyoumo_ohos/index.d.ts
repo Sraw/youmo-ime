@@ -833,6 +833,10 @@ export class Engine {
   takeLogs(): string[];
   /** 快速输入 opened with the files as they are now; those it was last given where they do not read. */
   quickPhrase(phrases: QuickPhrases, learning: boolean): KeyReply;
+  /** The menu of 快速输入's entry at index of its whole list; null for ＋添加. */
+  phraseMenu(index: number): PhraseMenu | null;
+  /** One deleted or put back from its open list: the list as it is now. */
+  phrasesChanged(phrases: QuickPhrases): KeyReply;
   /** Whether learning was set aside unread since the last ask (Android's RecordStore.KeptAside). */
   takeKeptAside(): boolean;
   /** Whether the disk refused something learned or a list since the last ask. */
@@ -2009,6 +2013,12 @@ export interface QuickPhrase {
   content: string;
   note: string;
   folder: string;
+}
+
+/** acts: its lines, 'commit', 'copy', 'edit' and 'delete'. */
+export interface PhraseMenu {
+  phrase: QuickPhrase;
+  acts: string[];
 }
 
 /** entries the last used first; off: the built-in tables turned off. */

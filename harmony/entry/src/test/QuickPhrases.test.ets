@@ -64,6 +64,8 @@ export default function quickPhrasesTest() {
       // the folder the keyboard's list showed: a name alone
       expect(new PanelAsk(undefined, true, undefined, '工作').folder).assertEqual('工作');
       expect(new PanelAsk(undefined, true, undefined, 3).folder).assertUndefined();
+      const edited = new PanelAsk(undefined, undefined, undefined, undefined, '你好', 'nh');
+      expect(`${edited.key} ${edited.phrase}`).assertEqual('nh 你好');
     });
 
     it('aPageAskedForTakesThePlaceOfOneWithNothingToLose', 0, () => {

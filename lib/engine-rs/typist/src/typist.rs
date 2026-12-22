@@ -35,7 +35,8 @@ use youmo_engine::text::{lossy, u16s};
 use youmo_engine_ffi::{
     AddressData, EngineError, EngineListener, ErrorKind, Opened, RsAction, RsAdditions, RsCandidateEntry, RsGlideKey,
     RsGlidePath, RsHostEvent, RsHostOut, RsLearningOp, RsLearningResult, RsListed, RsListedItem, RsNineKeys,
-    RsPlatformFacts, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost, Time, Utf16,
+    RsPlatformFacts, RsQuickPhraseFound, RsRetyping, RsSpan, RsStart, RsUserWord, RsUserWordKind, RustEngine, RustHost,
+    Time, Utf16,
 };
 use youmo_host::engine_options::{AUTO_SELECT, EngineOptions, FUZZY, MODEL_LEVEL, ModelChoice, TOP_ON_NEXT, TRUE};
 use youmo_host::host_core::HostSetup;
@@ -829,7 +830,7 @@ impl Typist {
         self.did([self.host.commit_code(t), self.host.reset(t, false)])
     }
 
-    pub(crate) fn shown_now(&self) -> Reply {
+    pub fn shown_now(&self) -> Reply {
         self.shown.lock().unwrap_or_else(|p| p.into_inner()).still_shown()
     }
 
@@ -1043,6 +1044,11 @@ impl Typist {
     /// The folders 快速输入's open list can be viewed by ("" 未分类); none where its entries are all in one.
     pub fn quick_list_folders(&self) -> Result<Vec<String>, String> {
         self.host.quick_list_folders().map_err(|e| describe(&e))
+    }
+
+    /// 快速输入's entry at [index] of the whole list; none for ＋添加 or where it is not open.
+    pub fn quick_phrase_at(&self, index: i32) -> Result<Option<RsQuickPhraseFound>, String> {
+        self.host.quick_phrase_at(index).map_err(|e| describe(&e))
     }
 
     /// The candidates of the whole list of [folder]'s entries, ＋添加 last.

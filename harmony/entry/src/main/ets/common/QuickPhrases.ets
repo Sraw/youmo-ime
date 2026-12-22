@@ -19,12 +19,18 @@ export class PanelAsk {
   readonly scroll: string | undefined;
   // the folder the keyboard's list showed as its ＋添加 was tapped
   readonly folder: string | undefined;
+  // the phrase to edit, from its menu on the keyboard
+  readonly phrase: string | undefined;
+  readonly key: string;
 
-  constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object, folder?: Object) {
+  constructor(clip: Object | undefined, add: Object | undefined, scroll?: Object, folder?: Object,
+    phrase?: Object, key?: Object) {
     this.clip = typeof clip === 'number' ? clip : undefined;
     this.add = add === true;
     this.scroll = typeof scroll === 'string' ? scroll : undefined;
     this.folder = typeof folder === 'string' ? folder : undefined;
+    this.phrase = typeof phrase === 'string' ? phrase : undefined;
+    this.key = typeof key === 'string' ? key : '';
   }
 }
 

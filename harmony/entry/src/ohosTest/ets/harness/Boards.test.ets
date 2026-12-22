@@ -15,7 +15,7 @@ import { CUSTOM, LAYOUTS_GEN, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../ma
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
-import { SceneLayout, syllableKey } from 'libyoumo_ohos.so';
+import { MenuLine, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -357,6 +357,36 @@ export default function boardsHarnessTest() {
         expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
           'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
       }));
+    // @Uat("QU-310")
+    it('quickInputsMenuDeletesAnEntryAndUndoesIt', 0, async () => harnessCase('BoardsHarness/quickInputsMenuDeletesAnEntryAndUndoesIt',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const files = new QuickPhrases(`${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/host`);
+        for (let i = 0; i < 20; i++) {
+          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '' }, i + 1);
+        }
+        Typing.quickPhrase();
+        h.settle();
+        const words = (): string[] => Typing.candidatesFrom(0, 100).words;
+        // past what the bar is told of
+        const at = 17;
+        const held = words()[at];
+        const menu = Typing.menu(at, held, false);
+        const adds = Typing.menu(words().length - 1, words()[words().length - 1], false).length;
+        Typing.menuAct(menu[3].id);
+        h.settle();
+        const gone = `${words().includes(held)} ${files.list().entries.length} ${Typing.shown.said} ${Typing.shown.quick}`;
+        Typing.undoAct();
+        h.settle();
+        const back = `${words().includes(held)} ${files.list().entries.length} ${Typing.shown.quick}`;
+        h.close();
+        expect(held.startsWith('text')).assertTrue();
+        expect(menu.map((l: MenuLine) => l.label).join(' ')).assertEqual('上屏 复制 编辑 删除');
+        expect(adds).assertEqual(0);
+        expect(gone).assertEqual('false 19 已删除 true');
+        expect(back).assertEqual('true 20 true');
+      }));
+
     // @Uat("PAN-70")
     it('theNumberPadStaysAcrossFieldsAndItsLockThroughHiding', 0, async () => harnessCase('BoardsHarness/theNumberPadStaysAcrossFieldsAndItsLockThroughHiding',
       async () => {

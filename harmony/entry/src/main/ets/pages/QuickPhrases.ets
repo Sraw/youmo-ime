@@ -68,6 +68,13 @@ struct QuickPhrasesPage {
       } else {
         this.edit(undefined, clip.text);
       }
+    } else if (ask?.phrase !== undefined) {
+      const old = this.list.entries.find((e: QuickPhrase) => e.key === ask.key && e.content === ask.phrase);
+      if (old === undefined) {
+        this.toast('这一条已经删除');
+      } else {
+        this.edit(old);
+      }
     } else if (ask?.add === true) {
       this.edit(undefined, '', ask.folder !== undefined && this.list.folders.includes(ask.folder) ? ask.folder : undefined);
     }
