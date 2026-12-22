@@ -110,6 +110,11 @@ impl ShuangpinScheme {
             || self.alone.iter().any(|(_, codes)| codes.iter().any(|code| code.contains(c)))
     }
 
+    /// Whether every key the scheme types is on [letters]' keys.
+    pub fn fits(&self, letters: &NineKeyLetters) -> bool {
+        (b'a'..=b'z').chain([b';']).map(u16::from).all(|c| !self.types(c) || letters.is_code(letters.key(c)))
+    }
+
     /// In the order a user would reach for them.
     pub(crate) fn codes(&self, init: &str, fin: &str) -> Vec<String> {
         let final_keys = self.final_keys(fin);

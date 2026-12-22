@@ -7,7 +7,7 @@
 
 use super::assets::EngineAssets;
 use super::factory::{self, Parts, Seams};
-use super::keyboard::{CUSTOM_BLOCK, Keyboard, PLACES, event};
+use super::keyboard::{CUSTOM_BLOCK, Keyboard, PLACES, SHUANGPIN_OWN, event};
 use super::keyboard_pair::{Boards, KeyboardPair};
 use super::learner::{Learner, OnError};
 use super::lexicon::{Additions, Lexicon};
@@ -227,13 +227,16 @@ impl<'d> Engines<'d> {
         self.desk.sessions.clear();
     }
 
-    // the session typing on a layout's own groups alone, remade at its next code on the groups told now
+    // the sessions typing on a layout's own groups alone, remade at its next code on the groups told now
     fn drop_own_keys(&mut self) {
         // its handwriting pieces end with it, as in [remake_sessions]
         self.ink_ended_before = self.latest_piece();
         self.pinyin.drop_keyed(im::PINYIN_KEYS_OWN);
-        self.desk.keyboards.remove(im::PINYIN_KEYS_OWN);
-        self.desk.sessions.remove(im::PINYIN_KEYS_OWN);
+        self.shuangpin.drop_keyed(im::SHUANGPIN_KEYS_OWN);
+        for keyed in [im::PINYIN_KEYS_OWN, im::SHUANGPIN_KEYS_OWN] {
+            self.desk.keyboards.remove(keyed);
+            self.desk.sessions.remove(keyed);
+        }
     }
 
     fn pair(&self, im: &str) -> Option<&KeyboardPair> {
@@ -725,7 +728,7 @@ impl EngineHost for Engines<'_> {
 
 /// `OwnKeysTurn.isCode`: a layout's own keyboard's code, or a tap of one with its place.
 pub fn is_own_keys_code(c: i32) -> bool {
-    CUSTOM_BLOCK.has(c) || PLACES.has(c)
+    CUSTOM_BLOCK.has(c) || PLACES.has(c) || SHUANGPIN_OWN.has(c)
 }
 
 fn texts(strings: Vec<String>) -> Vec<Text> {

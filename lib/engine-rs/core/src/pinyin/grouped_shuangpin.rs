@@ -75,11 +75,8 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let mut picked_ids: HashMap<String, BTreeMap<i32, i32>> = HashMap::new();
         let ways = !fuzzy.is_empty();
         let initial_rules: Vec<Fuzzy> = fuzzy.iter().copied().filter(|f| f.on_initial()).collect();
-        // a scheme's keys as group codes; None if a key is on no group
-        let grouped = |code: &str| -> Option<Vec<u16>> {
-            let keys: Vec<u16> = code.encode_utf16().map(|c| letters.key(c)).collect();
-            keys.iter().all(|&k| letters.is_code(k)).then_some(keys)
-        };
+        // a scheme's keys as group codes, each way a letter on several keys is typed; none if one is on no group
+        let grouped = |code: &str| letters.typings(&utf16(code));
         // each syllable's codes in letters, fuzzy ones too, in the order found: what keys_shown picks from
         let mut codes_of: HashMap<i32, Vec<String>> = HashMap::new();
         let keep = |table: &mut HashMap<Vec<u16>, BTreeMap<i32, i32>>,
@@ -89,16 +86,17 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
                     id: i32,
                     flags: i32,
                     init: &str| {
-            let Some(keys) = grouped(code) else { return };
-            keep_best(table.entry(keys.clone()).or_default(), id, flags);
-            let known = codes_of.entry(id).or_default();
-            if !known.iter().any(|c| c == code) {
-                known.push(code.to_string());
-            }
-            if !init.is_empty() {
-                let mut k = utf16(init);
-                k.push(keys[1]);
-                keep_best(final_ids.entry(k).or_default(), id, flags);
+            for keys in grouped(code) {
+                let known = codes_of.entry(id).or_default();
+                if !known.iter().any(|c| c == code) {
+                    known.push(code.to_string());
+                }
+                if !init.is_empty() {
+                    let mut k = utf16(init);
+                    k.push(keys[1]);
+                    keep_best(final_ids.entry(k).or_default(), id, flags);
+                }
+                keep_best(table.entry(keys).or_default(), id, flags);
             }
         };
         for id in 0..syl.count() as i32 {
@@ -135,17 +133,19 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let taken: HashSet<Vec<u16>> =
             table.iter().filter(|(_, m)| m.values().any(|&f| f == 0)).map(|(k, _)| k.clone()).collect();
         for (code, id, flags, i) in &aliased {
-            if grouped(code).is_some_and(|k| !taken.contains(&k)) {
+            let ways = grouped(code);
+            if !ways.is_empty() && ways.iter().all(|k| !taken.contains(k)) {
                 keep(&mut table, &mut final_ids, &mut codes_of, code, *id, *flags, i);
             }
         }
         for (code, id, flags) in &spelt {
-            let Some(keys) = grouped(code) else { continue };
-            if scheme.lead_vowel || !taken.contains(&keys) {
-                keep_best(table.entry(keys).or_default(), *id, *flags);
-                let known = codes_of.entry(*id).or_default();
-                if !known.iter().any(|c| c == code) {
-                    known.push(code.clone());
+            for keys in grouped(code) {
+                if scheme.lead_vowel || !taken.contains(&keys) {
+                    keep_best(table.entry(keys).or_default(), *id, *flags);
+                    let known = codes_of.entry(*id).or_default();
+                    if !known.iter().any(|c| c == code) {
+                        known.push(code.clone());
+                    }
                 }
             }
         }
@@ -176,9 +176,10 @@ impl<'l> GroupedShuangpinSegmenter<'l> {
         let mut vowels = HashMap::new();
         for vowel in ["a", "e", "o"] {
             for key in scheme.final_keys(vowel).chars() {
-                let k = letters.key(key as u16);
-                if !scheme.types_initial(key) && letters.is_code(k) {
-                    vowels.insert(k, add(single(syl.id(vowel))));
+                if !scheme.types_initial(key) {
+                    for k in letters.keys_of(key as u16) {
+                        vowels.insert(k, add(single(syl.id(vowel))));
+                    }
                 }
             }
         }

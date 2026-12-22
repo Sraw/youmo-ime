@@ -190,7 +190,7 @@ pub fn is_code(c: i32) -> bool {
     nine_key_codes.contains(&c)
         || CUSTOM_BLOCK.has(c)
         || keyboard::is_tap(c)
-        || (keyboard::PINYIN_NINE.0..keyboard::CHAIZI_U.1).contains(&c)
+        || (keyboard::PINYIN_NINE.0..keyboard::SHUANGPIN_OWN.1).contains(&c)
 }
 
 /// `InputMethodCatalog.readsCode`: a code belongs to one keyboard, so one another input method gets is dropped.
@@ -208,7 +208,7 @@ pub fn reads_code(im_name: &str, c: i32) -> bool {
     {
         return im_name == im::PINYIN;
     }
-    if SHUANGPIN_14.has(c) {
+    if SHUANGPIN_14.has(c) || SHUANGPIN_OWN.has(c) {
         return im_name == im::SHUANGPIN;
     }
     if STROKE_KEYS.has(c) || c == STROKE_ZERO {
