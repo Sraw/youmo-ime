@@ -182,7 +182,7 @@ final class SceneView: UIView {
     private static let symbolLanes = 4, symbolRows = 3.0, symbolSize = 24.0, symbolLong = 0.6, sideSize = 15.0
     // from so many characters (`https://`) a symbol takes two cells, as Android's
     private static let symbolWide = 8
-    private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0
+    private static let sideRow = 44.0, sideFade = 153.0 / 255, scrollSize = 16.0, columnIcon = 24.0
     /// 键盘高度 紧凑's smaller text and no corner marks; 大小与样式's key style over the theme's (JSON).
     var compact = false {
         didSet { if compact != oldValue { rebuild(force: true) } }
@@ -771,18 +771,14 @@ final class SceneView: UIView {
             }
         }
         for slot in scene.slots where slot.kind == "scroll" {
-            let items = scrollItems(list: slot.list, field: method.field, lists: touches.settings.scrollLists)
+            let items = columnItems(slot.list)
             guard let at = frame(slot), !items.isEmpty else { continue }
-            // on the letters a mark goes through the engine, as the nine keys' column's
-            let raw = ["Number", "Symbol"].contains(board)
             let inside = face(slot)
             let column = SlotList(frame: inside, lanes: 1, rowHeight: inside.height / CGFloat(max(1, slot.show)), slot: at)
             column.resting = Int(max(1, slot.show))
             column.pressed = color("keyPressHighlight")
-            column.show(items.map { SlotList.Item(text: raw ? $0 : punctuation[$0] ?? $0, id: "scroll-\($0)", size: Self.scrollSize, color: color("altKeyText")) })
-            column.picked = { [weak self] j in
-                if raw || items[j].count > 1 { self?.typed(items[j]) } else { self?.tapped(items[j], nil) }
-            }
+            column.show(items.map { shown($0, id: "scroll-\($0.sent)", color: color("altKeyText")) })
+            column.picked = { [weak self] j in self?.columnPicked(items[j]) }
             slotViews.append(column)
         }
         if let slot = scene.slots.first(where: { $0.kind == "nine-side" }), let at = frame(slot) {
@@ -801,30 +797,50 @@ final class SceneView: UIView {
         for v in slotViews where v.superview !== self { addSubview(v) }
     }
 
-    // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
-    private var nineSideItems: [String] {
-        composing && !syllables.items.isEmpty
-            ? syllables.items
-            : scrollItems(list: shownBoard == "EnglishNine" ? "nine-english" : nil, field: method.field, lists: touches.settings.scrollLists)
+    // 滑动列's of the user, else the app's
+    private func columnItems(_ list: String?) -> [ColumnItem] {
+        scrollItems(list: list, field: method.field, lists: touches.settings.scrollLists,
+                    english: method.im == InputMethod.english, marks: punctuation)
     }
+
+    private func shown(_ item: ColumnItem, id: String, color: UIColor) -> SlotList.Item {
+        SlotList.Item(text: item.label, id: id, size: Self.scrollSize, color: color,
+                      said: item.icon == nil ? nil : CommandNames.all[item.sent] ?? item.sent,
+                      icon: item.icon.flatMap { painter.image($0, side: Self.columnIcon, color: color) })
+    }
+
+    private func columnPicked(_ item: ColumnItem) {
+        switch item.tap {
+        case .key: tapped(item.sent, nil)
+        case .text: typed(item.sent)
+        case .command: if !(item.readsField && touches.password) { gesture(.command(item.sent)) }
+        }
+    }
+
+    // Android's ScrollColumn on the nine side: the syllables offered while typing, the marks else
+    private var offersSyllables: Bool { composing && !syllables.items.isEmpty }
+
+    private var nineSideItems: [ColumnItem] { columnItems(shownBoard == "EnglishNine" ? "nine-english" : nil) }
 
     private func showNineSide() {
         guard let list = nineSide else { return }
-        let typing = composing && !syllables.items.isEmpty
-        let marks = typing ? [:] : punctuation
-        list.show(nineSideItems.enumerated().map { i, t in
-            let said = typing && syllables.said.indices.contains(i) ? syllables.said[i] : nil
-            return SlotList.Item(text: marks[t] ?? t, id: "nine-side-\(i)", size: Self.scrollSize, color: color("keyText"), said: said)
-        })
+        let color = color("keyText")
+        if offersSyllables {
+            list.show(syllables.items.enumerated().map { i, t in
+                SlotList.Item(text: t, id: "nine-side-\(i)", size: Self.scrollSize, color: color,
+                              said: syllables.said.indices.contains(i) ? syllables.said[i] : nil)
+            })
+        } else {
+            list.show(nineSideItems.enumerated().map { i, item in shown(item, id: "nine-side-\(i)", color: color) })
+        }
     }
 
     private func nineSidePicked(_ j: Int) {
-        let items = nineSideItems
-        guard items.indices.contains(j) else { return }
-        if composing && !syllables.items.isEmpty {
-            syllablePicked(j, syllables.id)
+        if offersSyllables {
+            if syllables.items.indices.contains(j) { syllablePicked(j, syllables.id) }
         } else {
-            tapped(items[j], nil)
+            let items = nineSideItems
+            if items.indices.contains(j) { columnPicked(items[j]) }
         }
     }
 
