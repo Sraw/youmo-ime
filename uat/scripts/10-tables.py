@@ -556,20 +556,22 @@ def tap_code(d, share):
 @case("TBL-124", base="B0-笔画", mutates="learn", visual=True)
 def tbl124(d):
     words_ready(d)
-    stroke_keys(d, split_keys(["丨乛", "丨一", "丨乛", "丶丶"]))
+    stroke_keys(d, split_keys(["丨乛", "丨一", "丨乛", "丶丶", "丨乛", "丿乛"]))
     d.pick("晚上")
-    check(d.preedit() == "晚上丨乛'丶丶", f"编码栏 {d.preedit()}")
+    check(d.preedit() == "晚上丨乛'丶丶'丨乛'丿乛", f"编码栏 {d.preedit()}")
     tap_code(d, 0)
     cs = words(d.cands())
     d.shot("kb", "点选好的「晚上」：行放大，光标在它后面，候选第一个是「晚上」")
-    check(cs[0] == "晚上" and any(len(c) == 2 for c in cs[1:8]), f"候选 {cs[:8]}")
-    other = next(c for c in cs[1:8] if len(c) == 2)
+    # its emoji may stand among the words
+    check(cs[0] == "晚上" and any(len(c) == 2 and c.isalpha() for c in cs[1:8]), f"候选 {cs[:8]}")
+    other = next(c for c in cs[1:8] if len(c) == 2 and c.isalpha())
     d.pick(other)
-    check(d.preedit() == f"{other}丨乛'丶丶", f"换成一样长的后 {d.preedit()}")
+    check(d.preedit() == f"{other}丨乛'丶丶'丨乛'丿乛", f"换成一样长的后 {d.preedit()}")
     tap_code(d, 0)
     d.bksp()
     d.shot("kb", "退格：选择变回笔画，一笔都没少，光标在它们后面")
-    check(d.preedit() == "丨乛'丨一'丨乛'丶丶", f"退格后 {d.preedit()}")
+    # the row draws its cursor as a bar while large
+    check(d.preedit().replace("|", "") == "丨乛'丨一'丨乛'丶丶'丨乛'丿乛", f"退格后 {d.preedit()}")
     d.expect_field("")
 
 
