@@ -379,7 +379,9 @@ would delete it (on a phone 20 of 50, 48 of 50 under `yes`; the read takes 4 ms,
 finds an app that hangs: one 500 ms late is sent no ⌫, letters are added for 10 s without asking again. Nothing before
 the cursor can be read: that the last letter is still there is known only from having sent nothing since
 (`LastPosted`, forgotten by `commits.moved()`, so by each key the service sends or passes on). A key of the terminal's
-own row (Termux's ←) within the 600 ms of a multi-tap is not seen, and the ⌫ then deletes the letter before it:
-accepted, as the only other way is to add letters, none replaced. A paste of lines is kept out (`pasteText`): a terminal runs
+own row (Termux's ←) within the time of a multi-tap (600 ms by default) is not seen, and the ⌫ then deletes the letter
+before it; so it does after its CTRL, which made the first letter a control code that is not in the line. Accepted, as
+the only other way is to add letters, none replaced; `docs/faq.md` says to long-press there. An app that hangs between the
+two reads, for more than the two seconds the second one waits, may still delete the new letter. A paste of lines is kept out (`pasteText`): a terminal runs
 each line it is sent, and only its own paste brackets them. Anything of no class counts (remote desktops, emulators,
 old games): there the toolbar's undo only says it can't.
