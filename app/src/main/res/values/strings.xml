@@ -227,6 +227,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">Theme %1$s failed to show last time: the default theme is used instead</string>
     <string name="theme_not_saved">The theme could not be saved: the phone\'s storage may be full</string>
+    <string name="theme_export_gone">That theme is no longer there: nothing was exported</string>
     <string name="follow_system_day_night_theme">Follow system light/dark theme</string>
     <string name="follow_system_day_night_theme_summary">Override manual theme selection</string>
     <string name="light_mode_theme">Light mode theme</string>

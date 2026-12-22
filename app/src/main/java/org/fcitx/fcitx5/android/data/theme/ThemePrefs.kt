@@ -178,12 +178,14 @@ class ThemePrefs(sharedPreferences: SharedPreferences) :
             R.string.keyboard_style_portrait, "keyboard_style_portrait_list", KeyboardStyles.LABELS,
             current = { KeyboardStyles.shown(it, landscape = false).ordinal },
             pick = { ctx, i -> KeyboardStyles.set(ctx, landscape = false, KeyboardStyle.entries[i]) },
+            unset = { KeyboardStyles.unset(landscape = false) },
             watched = listOf(keyboardStylePortrait, keyboardStyleUnderPortrait),
         ).registerUi()
         ManagedPreferenceUi.Choice(
             R.string.keyboard_style_landscape, "keyboard_style_landscape_list", KeyboardStyles.LABELS,
             current = { KeyboardStyles.shown(it, landscape = true).ordinal },
             pick = { ctx, i -> KeyboardStyles.set(ctx, landscape = true, KeyboardStyle.entries[i]) },
+            unset = { KeyboardStyles.unset(landscape = true) },
             watched = listOf(keyboardStyleLandscape, keyboardStyleUnderLandscape),
         ).registerUi()
     }

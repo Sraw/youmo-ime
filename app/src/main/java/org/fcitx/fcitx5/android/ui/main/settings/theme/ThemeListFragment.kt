@@ -6,6 +6,7 @@ package org.fcitx.fcitx5.android.ui.main.settings.theme
 
 import android.content.Context
 import android.os.Bundle
+import android.provider.DocumentsContract
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
@@ -51,7 +52,8 @@ class ThemeListFragment : Fragment() {
 
     private var followSystemDayNightTheme by ThemeManager.prefs.followSystemDayNightTheme
 
-    private var beingExported: Theme? = null
+    // its name and whether a pack, which may share a name with an older theme: kept with the page, which may be recreated meanwhile
+    private var beingExported: Pair<String, Boolean>? = null
 
     @Keep
     private val onThemeChangeListener = ThemeManager.OnThemeChangeListener {
@@ -62,6 +64,7 @@ class ThemeListFragment : Fragment() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        beingExported = savedInstanceState?.getString(BEING_EXPORTED)?.let { it to savedInstanceState.getBoolean(BEING_EXPORTED_PACK) }
 
         importLauncher =
             registerForActivityResult(ActivityResultContracts.GetContent()) { uri ->
@@ -112,10 +115,17 @@ class ThemeListFragment : Fragment() {
             }
         exportLauncher =
             registerForActivityResult(ActivityResultContracts.CreateDocument("application/octet-stream")) { uri ->
+                val (name, pack) = beingExported ?: return@registerForActivityResult
+                beingExported = null
                 if (uri == null) return@registerForActivityResult
                 val ctx = requireContext()
-                val exported = beingExported ?: return@registerForActivityResult
-                beingExported = null
+                val exported = ThemeManager.getAllThemes().firstOrNull { it.name == name && (it is Theme.Pack) == pack }
+                if (exported == null) {
+                    // the saver made it empty
+                    runCatching { DocumentsContract.deleteDocument(ctx.contentResolver, uri) }
+                    ctx.toast(R.string.theme_export_gone)
+                    return@registerForActivityResult
+                }
                 lifecycleScope.withLoadingDialog(requireContext()) {
                     try {
                         withContext(Dispatchers.IO) {
@@ -127,6 +137,14 @@ class ThemeListFragment : Fragment() {
                     }
                 }
             }
+    }
+
+    override fun onSaveInstanceState(outState: Bundle) {
+        super.onSaveInstanceState(outState)
+        beingExported?.let { (name, pack) ->
+            outState.putString(BEING_EXPORTED, name)
+            outState.putBoolean(BEING_EXPORTED_PACK, pack)
+        }
     }
 
     override fun onCreateView(
@@ -201,7 +219,7 @@ class ThemeListFragment : Fragment() {
     }
 
     private fun exportTheme(theme: Theme) {
-        beingExported = theme
+        beingExported = theme.name to (theme is Theme.Pack)
         exportLauncher.launch(ThemeFileName.of(ThemePackDialogs.title(theme)))
     }
 
@@ -299,6 +317,9 @@ class ThemeListFragment : Fragment() {
     }
 
     companion object {
+        private const val BEING_EXPORTED = "being_exported"
+        private const val BEING_EXPORTED_PACK = "being_exported_pack"
+
         /**
          * One toast (a newer one replaces a shown one): [migrated] (older format remade) and [renamedFrom] (clashed with
          * a built-in since 0.6.0, now [name]). Null, nothing to say.

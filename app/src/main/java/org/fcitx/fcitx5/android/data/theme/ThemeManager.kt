@@ -158,7 +158,8 @@ object ThemeManager {
     /** Its slots go back to defaults and the user is told; the pack is kept. */
     @VisibleForTesting
     internal fun packCrashed(file: String) {
-        val refs = packs.filter { it.file == file }.map { it.name }.filter { r -> customThemes.none { it.name == r } }
+        // each name a slot may hold for it, not its versions listed: `x#dark` is also a one-version x
+        val refs = listOf(file, "$file#light", "$file#dark").filter { r -> customThemes.none { it.name == r } }
         Timber.w("Theme pack $file did not draw its first frame: the settings naming it reset")
         if (prefs.dropThemeRefs(refs.toSet())) appContext.toast(appContext.getString(R.string.theme_pack_draw_failed, file), Toast.LENGTH_LONG)
     }

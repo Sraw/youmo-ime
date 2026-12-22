@@ -48,6 +48,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 安卓剪贴板：手机时间往回调以后，新复制的排不到最前，历史满了还会马上被删；从剪贴板的编辑页复制密码，会在历史里多出一条不遮住的。都修好了，个别应用复制的没有类型的文字也能记下。
 - 安卓：一个框里打了前引号「“」没打后引号，换到别的框，第一个引号变成了后引号；现在从前引号开始。
 - 安卓：打着五笔等码表时折叠手机、换键盘样式，回车键上的 **确定** 变回了换行；手指在滑选、编辑菜单上时被系统打断，之后滑行输入打不出字；整框删除、剪切、清除后，联想和选字还按删掉的字来；导入备份失败后键盘要换个应用才能打字。都修好了。
+- 安卓设置：长短、快慢这类几档可选的设置，点 **默认** 选成了第一档；键盘样式点 **默认** 存成了 **普通**，横屏不再自动分体；导出主题时转了屏，导出的是空文件；出过错的主题改过深浅色后没换回默认主题。都修好了。
 
 ### Main changes
 
@@ -86,6 +87,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Android's clipboard: with the phone's clock set back, a new copy was not listed first and a full history deleted it at once; copying a password from the clipboard's editor added a copy that was not hidden. Both are fixed, and text some apps copy with no type is kept too.
 - Android: an opening quote left open in one box made the first quote of the next box a closing one; each box now starts with an opening quote.
 - Android: folding the phone or changing the keyboard's style while typing a table code turned **确定** back into Return; a swipe selection or edit menu interrupted by the system stopped glide typing; after deleting, cutting or clearing a whole box, predictions still followed the deleted text; and after a failed import the keyboard typed nothing until you changed apps. All fixed.
+- Android settings: **Default** picked the first level of settings with a few levels, and stored the normal keyboard style, so a phone on its side no longer split the keys; turning the screen while exporting a theme left an empty file; and a theme that failed to draw was not always replaced by the default one. All fixed.
 
 ---
 

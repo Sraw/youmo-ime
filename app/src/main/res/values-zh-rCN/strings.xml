@@ -220,6 +220,7 @@
     </plurals>
     <string name="theme_pack_draw_failed">主题 %1$s 上次显示时出错，已换回默认主题</string>
     <string name="theme_not_saved">主题没能保存：手机存储空间可能满了</string>
+    <string name="theme_export_gone">这个主题已经不在了，没有导出</string>
     <string name="follow_system_day_night_theme">跟随系统深色模式</string>
     <string name="follow_system_day_night_theme_summary">覆盖手动主题选择</string>
     <string name="light_mode_theme">浅色模式主题</string>

@@ -51,6 +51,14 @@ object KeyboardStyles {
     fun set(ctx: Context, landscape: Boolean, to: KeyboardStyle) =
         write(landscape, of(landscape, screenOf(ctx, landscape).widthDp).set(to))
 
+    /** The width's default again, whatever width that is then. */
+    fun unset(landscape: Boolean) = styleKey(landscape).let { style ->
+        style.sharedPreferences.edit {
+            remove(style.key)
+            remove(underKey(landscape).key)
+        }
+    }
+
     fun floatingOn(built: KeyboardArea.Screen) = write(built.landscape, of(built).floatingOn())
 
     fun floatingOff(built: KeyboardArea.Screen) = write(built.landscape, of(built).floatingOff())
