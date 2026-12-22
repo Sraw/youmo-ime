@@ -205,6 +205,57 @@ fn a_settings_file_that_does_not_read_is_never_written_over() {
     e.close();
 }
 
+#[test]
+fn a_restore_or_an_undo_given_up_is_not_finished_first_though_it_now_could_be() {
+    let root = scratch("manage-given-up");
+    let theirs = phones(&root, learning("manage-given-up-words"));
+    let mut e = Engine::open(&root);
+    e.ok(json!({"do": "words.put", "text": "默认", "pinyin": "mo ren"}));
+    let mine = (vec!["默认".to_owned()], json!(7));
+    let both = (vec!["幽默".to_owned(), "默认".into()], json!(9));
+    let mut there = mine.clone();
+    for (restores, other) in [(true, &both), (false, &mine)] {
+        // settings.json cannot be written while its new one is a folder
+        let block = root.join("settings.json.new");
+        let stuck = |e: &mut Engine| {
+            fs::create_dir(&block).unwrap();
+            let ask = if restores {
+                let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+                json!({"do": "backup.restore", "token": read["token"]})
+            } else {
+                json!({"do": "backup.undo"})
+            };
+            let said = e.ok(ask);
+            assert!(!said["restore"]["pending"].is_null(), "{said}");
+        };
+        stuck(&mut e);
+        assert_eq!(e.error(json!({"do": "backup.abandon"})), "backup.busy", "not after one failure");
+        while e.ok(json!({"do": "state"}))["restore"]["pending"]["can_abandon"] != json!(true) {
+            e.close();
+            e = Engine::open(&root);
+        }
+        fs::remove_dir(&block).unwrap();
+        let said = e.ok(json!({"do": "backup.abandon"}));
+        assert!(said["restore"]["pending"].is_null(), "{said}");
+        let now = |e: &mut Engine| {
+            let mut words = e.texts("added");
+            words.sort();
+            (words, e.is("PageSize"))
+        };
+        assert_eq!(now(&mut e), there, "as before it");
+        // and done after all, for the undo to come
+        if restores {
+            let read = e.ok(json!({"do": "backup.file", "path": theirs}));
+            e.ok(json!({"do": "backup.restore", "token": read["token"]}));
+        } else {
+            e.ok(json!({"do": "backup.undo"}));
+        }
+        assert_eq!(&now(&mut e), other);
+        there = other.clone();
+    }
+    e.close();
+}
+
 #[cfg(unix)]
 #[test]
 fn a_disk_that_takes_nothing_leaves_the_settings_as_they_were() {

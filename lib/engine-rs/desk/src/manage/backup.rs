@@ -323,7 +323,8 @@ impl Manager {
     }
 
     pub(super) fn abandon(&mut self, at: &mut Here) -> Done {
-        self.turned(at, |_, home| {
+        // not gone on with first: it may go through by now, and there would be nothing left to give up
+        self.turned_after(at, |_, home| {
             let roots = roots(home)?;
             let _held = held(home)?;
             let p = youmo_backup::abandon(&roots).map_err(refused)?;
@@ -383,6 +384,18 @@ impl Manager {
         at: &mut Here,
         work: impl FnOnce(&mut Manager, &mut Home) -> Result<Pending, Fail>,
     ) -> Done {
+        self.turned_after(at, |m, home| {
+            m.go_on(home);
+            work(m, home)
+        })
+    }
+
+    // As [Manager::turned], a restore begun gone on with only where `work` does.
+    fn turned_after(
+        &mut self,
+        at: &mut Here,
+        work: impl FnOnce(&mut Manager, &mut Home) -> Result<Pending, Fail>,
+    ) -> Done {
         if self.busy() {
             return Err(fail("busy"));
         }
@@ -395,11 +408,10 @@ impl Manager {
             done = p;
         };
         if at.desk.is_some() {
-            if self.again(at, None, work).is_err() {
+            if self.again_after(at, None, work).is_err() {
                 *at.desk = None;
             }
         } else {
-            self.go_on(at.home);
             work(self, at.home);
         }
         done?;

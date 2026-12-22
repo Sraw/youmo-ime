@@ -194,6 +194,19 @@ impl Manager {
         pack: Option<&Path>,
         between: impl FnOnce(&mut Manager, &mut Home),
     ) -> Result<(), String> {
+        self.again_after(at, pack, |m, home| {
+            m.go_on(home);
+            between(m, home);
+        })
+    }
+
+    // As [Manager::again], a restore begun gone on with only where `between` does.
+    fn again_after(
+        &mut self,
+        at: &mut Here,
+        pack: Option<&Path>,
+        between: impl FnOnce(&mut Manager, &mut Home),
+    ) -> Result<(), String> {
         let Here { home, desk, offset_ms } = at;
         let offset_ms = *offset_ms;
         home.waits = match &self.staged().what {
@@ -201,7 +214,6 @@ impl Manager {
             _ => None,
         };
         let open = |m: &mut Manager, home: &mut Home| {
-            m.go_on(home);
             between(m, home);
             match pack {
                 Some(pack) => home.open(pack, offset_ms, LEARNING_WAIT),
