@@ -19,17 +19,14 @@ struct GestureSettingsView: View {
                 .accessibilityIdentifier("twoFinger-on")
                 ForEach(Array(Self.ways.enumerated()), id: \.offset) { i, way in
                     let now = shown.ways[i]
-                    Picker(way.1, selection: Binding(get: { now }, set: { save(way: way.0, $0) })) {
-                        Text("无").tag("none")
-                        // the key swipes' groups (SwipeKeysView)
-                        ForEach(twoFingerOffered(), id: \.group) { g in
-                            Section(header: Text(CommandNames.groups[g.group] ?? g.group)) {
-                                ForEach(g.commands, id: \.self) { Text(CommandNames.all[$0] ?? $0).tag($0) }
-                            }
+                    CommandLink(title: way.1, value: Self.said(now)) {
+                        // the key swipes' picker (SwipeKeysView)
+                        let groups = twoFingerOffered()
+                        let kept = now == "none" || CommandPicker.tab(of: now, in: groups) != nil ? [] : [now]
+                        CommandPicker(title: way.1, groups: groups, chosen: now, others: (["none"] + kept).map { ($0, Self.said($0)) }) {
+                            save(way: way.0, $0)
                         }
-                        if now != "none", CommandNames.all[now] == nil { Text("新版本的命令").tag(now) }
                     }
-                    .pickerStyle(.menu)
                     .disabled(!shown.on)
                     .accessibilityIdentifier("twoFinger-\(way.0)")
                 }
@@ -50,6 +47,10 @@ struct GestureSettingsView: View {
         .navigationTitle("手势")
         .navigationBarTitleDisplayMode(.inline)
         .onAppear { shown = twoFingerShown(stored: Self.stored) }
+    }
+
+    private static func said(_ key: String) -> String {
+        key == "none" ? "无" : CommandNames.all[key] ?? "新版本的命令"
     }
 
     private func save(way: String, _ key: String) {
