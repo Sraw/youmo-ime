@@ -32,11 +32,17 @@ object! {
     }
 }
 
-/// The theme's sounds this version knows, the last file of each class, then each file of single keys (class `keys`) once; none for a theme that does not read.
-pub fn theme_sounds(theme: &ThemeText) -> Vec<ThemeSound> {
+/// The theme's sounds this version knows, by class and file: the last file of each class, then each file of single keys
+/// (class `keys`) once; none for a theme that does not read.
+pub fn theme_sounds(theme: &ThemeText) -> Vec<(String, String)> {
     let Some(t) = theme_of(theme) else { return Vec::new() };
-    let classes = t.sounds().into_iter().map(|(k, path)| (k.word(), path));
     let own: BTreeSet<&String> = t.key_sounds.iter().map(|k| &k.file).collect();
+    let own = own.into_iter().map(|f| (SINGLE.to_string(), f.clone()));
+    t.sounds().into_iter().map(|(k, path)| (k.word().to_string(), path)).chain(own).collect()
+}
+
+/// [theme_sounds] with each file read and checked: not on the thread that draws.
+pub fn checked_sounds(sounds: Vec<(String, String)>) -> Vec<ThemeSound> {
     let (mut read, mut taken) = (HashMap::new(), Vec::new());
     let mut ok = |path: &str| {
         *read.entry(path.to_string()).or_insert_with(|| {
@@ -49,17 +55,14 @@ pub fn theme_sounds(theme: &ThemeText) -> Vec<ThemeSound> {
             fits
         })
     };
-    classes
-        .chain(own.into_iter().map(|f| (SINGLE, f.clone())))
-        .map(|(key, path)| ThemeSound { key: key.into(), ok: ok(&path), path })
-        .collect()
+    sounds.into_iter().map(|(key, path)| ThemeSound { key, ok: ok(&path), path }).collect()
 }
 
 // read only within the limit: a file grown since the import, or replaced as it is read, is not read whole
 fn sound_info(path: &str) -> Option<sound_file::Info> {
     let p = Path::new(path);
     let name = p.file_name().and_then(|n| n.to_str()).unwrap_or_default();
-    // a pipe's open waits for a writer, on ArkTS's thread
+    // a pipe's open waits for a writer, and holds a worker thread for as long
     if !std::fs::metadata(p).is_ok_and(|m| m.is_file()) {
         return None;
     }
@@ -71,8 +74,9 @@ fn sound_info(path: &str) -> Option<sound_file::Info> {
     }
 }
 
-/// [own] whether the key's own sound is loaded, none where the theme gives it none. For a key of layout `sound=` [layout_sound] and kind [kind]: [given] the theme's classes (none unless 按键音音色 is
-/// 跟随主题), [loaded] those loaded, [percent] 按键声音量 (0 the default).
+/// What a key of layout `sound=` [layout_sound] and kind [kind] plays: [own] whether its own sound is loaded, none where
+/// the theme gives it none; [given] the theme's classes, none unless 按键音音色 is 跟随主题; [loaded] those loaded;
+/// [percent] 按键声音量, 0 the default.
 pub fn key_sound(
     own: Option<bool>,
     layout_sound: &str,
@@ -178,7 +182,7 @@ mod tests {
         );
         let theme = youmo_scene::built_in::theme("pixel").unwrap().replace("</theme>", &sounds);
         let files = Some(dir.path().to_string_lossy().into_owned());
-        let s = theme_sounds(&ThemeText::new(theme, false, Default::default(), files));
+        let s = checked_sounds(theme_sounds(&ThemeText::new(theme, false, Default::default(), files)));
         assert_eq!((s.len(), s[0].key.as_str(), s[1].key.as_str()), (66, "letter", "keys"));
         assert!(s[..65].iter().all(|s| s.ok) && !s[65].ok);
     }

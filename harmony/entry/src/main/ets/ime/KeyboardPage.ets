@@ -963,8 +963,7 @@ struct KeyboardPage {
       before?.release();
       this.themeKey = drawn.key;
       ThemeSounds.use(drawn.key, () => theme.sounds());
-      // after this frame, not in it
-      setTimeout(() => KeyFeedback.readySounds(), 0);
+      this.readySoundsDrawn();
       KEY_EFFECTS.stop();
     }
     this.themeAssets?.show(theme.picture());
@@ -1000,6 +999,15 @@ struct KeyboardPage {
     if (drawn.key === this.themeKey && Typing.shown.showing && Typing.themes.begin(drawn, this.landscape())) {
       const ui = this.getUIContext();
       ui.postDelayedFrameCallback(new AfterFrame(() => this.themeDrawn(drawn.key, true)), THEME_FRAME_MS);
+    }
+  }
+
+  // after the theme's first frame, not before or in it; a hidden keyboard has none, and is not waited for
+  private readySoundsDrawn(): void {
+    if (Typing.shown.showing) {
+      this.getUIContext().postDelayedFrameCallback(new AfterFrame(() => KeyFeedback.readySounds()), THEME_FRAME_MS);
+    } else {
+      setTimeout(() => KeyFeedback.readySounds(), 0);
     }
   }
 

@@ -1074,8 +1074,9 @@ export class SceneTheme {
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
   written(scenes: string[]): SceneWritten | null;
-  /** The theme's key sounds by class, then each file of single keys once (fx_door.rs), each with whether its file may be loaded. */
-  sounds(): ThemeSound[];
+  /** The theme's key sounds by class, then each file of single keys once (fx_door.rs), each with whether its file may be loaded:
+   *  read and checked off this thread. */
+  sounds(): Promise<ThemeSound[]>;
 }
 
 /** One of a theme's sounds: letter, function, space, enter or backspace, or keys, a file of single keys. */
@@ -1093,8 +1094,9 @@ export interface SoundChoice {
   volume: number;
 }
 
-/** A press of a key of layout sound= layoutSound and kind: own whether its own sound is loaded (none where it has none), given the theme's classes (none unless 按键音音色 follows the
- *  theme), loaded those loaded, percent 按键声音量 (0 the default). */
+/** What a press of a key of layout sound= layoutSound and kind plays: own whether its own sound is loaded (none where
+ *  it has none), given the theme's classes (none unless 按键音音色 follows the theme), loaded those loaded, percent
+ *  按键声音量 (0 the default). */
 export function keySound(own: boolean | undefined, layoutSound: string, kind: string, given: string[], loaded: string[], percent: number): SoundChoice;
 
 /** Each particle's flight from the press, x then y in px, as Android draws it for the same seed. */

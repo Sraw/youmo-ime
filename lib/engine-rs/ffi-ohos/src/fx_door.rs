@@ -2,17 +2,37 @@
 use crate::fx::{self, SoundChoice, ThemeSound};
 use crate::ohos::SceneTheme;
 use napi_derive_ohos::napi;
+use napi_ohos::bindgen_prelude::AsyncTask;
+use napi_ohos::{Env, Error, Result, Task};
+use std::panic::catch_unwind;
 
-#[napi]
-impl SceneTheme {
-    /// The theme's key sounds by class, each with whether its file may be loaded.
-    #[napi(catch_unwind)]
-    pub fn sounds(&self) -> Vec<ThemeSound> {
-        fx::theme_sounds(&self.0)
+pub struct CheckingSounds(Vec<(String, String)>);
+
+impl Task for CheckingSounds {
+    type Output = Vec<ThemeSound>;
+    type JsValue = Vec<ThemeSound>;
+
+    fn compute(&mut self) -> Result<Self::Output> {
+        let sounds = std::mem::take(&mut self.0);
+        catch_unwind(|| fx::checked_sounds(sounds)).map_err(|_| Error::from_reason("the sounds' check panicked"))
+    }
+
+    fn resolve(&mut self, _env: Env, sounds: Self::Output) -> Result<Self::JsValue> {
+        Ok(sounds)
     }
 }
 
-/// [own] whether the key's own sound is loaded, none where the theme gives it none. What a press of a key of layout `sound=` [layoutSound] and kind [kind] plays, and how loud.
+#[napi]
+impl SceneTheme {
+    /// The theme's key sounds by class, each with whether its file may be loaded, its files read off the calling thread.
+    #[napi(catch_unwind)]
+    pub fn sounds(&self) -> AsyncTask<CheckingSounds> {
+        AsyncTask::new(CheckingSounds(fx::theme_sounds(&self.0)))
+    }
+}
+
+/// What a press of a key of layout `sound=` [layoutSound] and kind [kind] plays, and how loud; [own] whether its own
+/// sound is loaded, none where the theme gives it none.
 #[napi(catch_unwind)]
 pub fn key_sound(
     own: Option<bool>,

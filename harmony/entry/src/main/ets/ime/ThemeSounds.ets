@@ -1,6 +1,6 @@
-// The theme's key sounds (Android's ThemeSounds): a pool made as the theme is drawn where they are wanted, each file
-// loaded once, a new pool when the theme or the stream changes, a load for a pool since replaced dropped. Which sound a press plays is the engine's (keySound);
-// one not loaded plays the keyboard's click.
+// The theme's key sounds (Android's ThemeSounds): a pool made after the theme is drawn where they are wanted, each file
+// loaded once and read off the UI thread, a new pool when the theme or the stream changes, a load for one since replaced
+// dropped. Which sound a press plays is the engine's (keySound); one not loaded plays the keyboard's click.
 import { audio } from '@kit.AudioKit';
 import { media } from '@kit.MediaKit';
 import { fileIo } from '@kit.CoreFileKit';
@@ -28,8 +28,8 @@ class Pool {
 export class ThemeSounds {
   // the theme's identity and its sounds, read only once they are wanted
   private static theme: string = '';
-  private static read: () => ThemeSound[] = () => [];
-  private static sounds: ThemeSound[] | undefined = undefined;
+  private static read: () => Promise<ThemeSound[]> = async () => [];
+  private static sounds: Promise<ThemeSound[]> | undefined = undefined;
   // the wanted theme's files by class, and those of single keys
   private static classes: Map<string, string> = new Map();
   private static own: Set<string> = new Set();
@@ -39,7 +39,7 @@ export class ThemeSounds {
   private static asked: number = 0;
 
   /** The theme drawn now: its key and how to read its sounds. */
-  static use(theme: string, read: () => ThemeSound[]): void {
+  static use(theme: string, read: () => Promise<ThemeSound[]>): void {
     if (theme !== ThemeSounds.theme) {
       ThemeSounds.theme = theme;
       ThemeSounds.read = read;
@@ -47,19 +47,17 @@ export class ThemeSounds {
     }
   }
 
-  private static readOnce(): ThemeSound[] {
-    if (ThemeSounds.sounds === undefined) {
-      try {
-        ThemeSounds.sounds = ThemeSounds.read();
-      } catch (e) {
-        hilog.warn(DOMAIN, TAG, 'theme sounds: %{public}s', (e as Error).message);
-        ThemeSounds.sounds = [];
-      }
+  private static async readOnce(): Promise<ThemeSound[]> {
+    try {
+      ThemeSounds.sounds ??= ThemeSounds.read();
+      return await ThemeSounds.sounds;
+    } catch (e) {
+      hilog.warn(DOMAIN, TAG, 'theme sounds: %{public}s', (e as Error).message);
+      return [];
     }
-    return ThemeSounds.sounds;
   }
 
-  /** The classes the theme gives a sound, loaded or not; none where not wanted. */
+  /** The classes the theme gives a sound, loaded or not; none where not wanted, or not yet read. */
   static given(): string[] {
     return Array.from(ThemeSounds.classes.keys());
   }
@@ -79,8 +77,7 @@ export class ThemeSounds {
 
   /** Cheap when unchanged, called per press: a pool for the theme's sounds on [usage]'s stream, or none. */
   static sync(wanted: boolean, usage: audio.StreamUsage): void {
-    const sounds = wanted ? ThemeSounds.readOnce() : [];
-    const key = sounds.length === 0 ? '' : `${ThemeSounds.theme}#${usage}`;
+    const key = wanted && ThemeSounds.theme.length > 0 ? `${ThemeSounds.theme}#${usage}` : '';
     if (key === ThemeSounds.wanted) {
       return;
     }
@@ -89,15 +86,8 @@ export class ThemeSounds {
     ThemeSounds.drop();
     ThemeSounds.classes = new Map();
     ThemeSounds.own = new Set();
-    for (const s of sounds) {
-      if (s.key === SINGLE) {
-        ThemeSounds.own.add(s.path);
-      } else {
-        ThemeSounds.classes.set(s.key, s.path);
-      }
-    }
     if (key.length > 0) {
-      ThemeSounds.build(n, Array.from(new Set(sounds.filter((s: ThemeSound) => s.ok).map((s: ThemeSound) => s.path))), usage);
+      ThemeSounds.build(n, usage);
     }
   }
 
@@ -139,7 +129,19 @@ export class ThemeSounds {
     }
   }
 
-  private static async build(n: number, files: string[], usage: audio.StreamUsage): Promise<void> {
+  private static async build(n: number, usage: audio.StreamUsage): Promise<void> {
+    const sounds = await ThemeSounds.readOnce();
+    if (n !== ThemeSounds.asked) {
+      return;
+    }
+    for (const s of sounds) {
+      if (s.key === SINGLE) {
+        ThemeSounds.own.add(s.path);
+      } else {
+        ThemeSounds.classes.set(s.key, s.path);
+      }
+    }
+    const files = Array.from(new Set(sounds.filter((s: ThemeSound) => s.ok).map((s: ThemeSound) => s.path)));
     if (files.length === 0) {
       return;
     }
@@ -174,7 +176,11 @@ export class ThemeSounds {
         return;
       }
       try {
-        const f = fileIo.openSync(file, fileIo.OpenMode.READ_ONLY);
+        const f = await fileIo.open(file, fileIo.OpenMode.READ_ONLY);
+        if (ThemeSounds.current !== p) {
+          ThemeSounds.close(f.fd);
+          return;
+        }
         p.fds.push(f.fd);
         const id = await made.load(f.fd, 0, fileIo.statSync(f.fd).size);
         pending.set(id, file);
