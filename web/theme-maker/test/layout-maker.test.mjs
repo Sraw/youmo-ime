@@ -418,10 +418,86 @@ test('the preview types with every input method the page offers, a table\'s as t
 
 test('a condition in words, every one the app\'s boards use', () => {
   assert.equal(LM.whenWords('field=url|email'), '在网址框或邮箱框里时');
-  assert.equal(LM.whenWords('!ime=english'), '除了输入法是英文时');
-  assert.equal(LM.whenWords('ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon'), '输入法是双拼时，并且双拼方案要用 ; 键时，并且键盘不分体时；或者码表要用 ; 键时');
+  assert.equal(LM.whenWords('!ime=english', 'nine'), '除了输入法是英文时');
+  // the app tells no board but the nine keys of 英文
+  assert.match(LM.whenWords('ime=english', 'letters'), /哪个时候都不出现/);
+  assert.match(LM.whenWords('!ime=english', 'letters'), /任何时候/);
+  assert.match(LM.whenWords('scheme=MS', 'letters'), /哪个时候都不出现/);
+  for (const odd of ['__proto__=a', 'constructor', 'ime=constructor', 'field=toString']) assert.equal(typeof LM.whenWords(odd), 'string');
+  assert.equal(LM.whenWords('ime=shuangpin scheme-types=semicolon !split, table-extra=semicolon'), '输入法是用 ; 键的双拼（如微软）时，并且双拼方案要用 ; 键时，并且键盘不分体时；或者码表要用 ; 键时');
   for (const base of FORMAT.bases) {
     for (const m of source(base).matchAll(/ when="([^"]*)"/g)) assert.doesNotMatch(LM.whenWords(m[1]), /满足/, m[1]);
+  }
+});
+
+test('the preview tells a board of the input method as the app does', () => {
+  const input = (ime, family, more = {}) => LM.envJson(E, { ...LM.ENV, ime, ...more }, family, null).input;
+  assert.deepEqual(['pinyin', 'shuangpin', 'shuangpin-ms', 'luan17', 'zhuyin', 'english', 'wubi'].map((i) => input(i, 'letters').ime), ['pinyin', 'pinyin', 'shuangpin', 'pinyin', 'pinyin', 'pinyin', 'table']);
+  assert.deepEqual(['pinyin', 'shuangpin-ms', 'english'].map((i) => input(i, 'nine').ime), ['pinyin', 'pinyin', 'english']);
+  assert.equal(input('english', 'letters', { composing: true }).composing, undefined);
+  assert.equal(input('english', 'nine', { composing: true }).composing, undefined);
+  assert.equal(input('pinyin', 'letters', { composing: true }).composing, true);
+  // ⇧ stays while an English word is typed
+  const ids = LM.check(E, fresh('qwerty'), { ...LM.ENV, ime: 'english', composing: true }, material, fixed, FORMAT.version).scene.json().keys.map((k) => k.id);
+  assert.ok(ids.includes('shift') && !ids.includes('apostrophe'));
+});
+
+test('a line with more than one key or row on it names none', () => {
+  const q = fresh('qwerty');
+  const one = q.replace(/(<key id="e"[^]*?<\/key>)\s*/, '<key id="e" label="e" send="e"/>').replace('<key id="r"', '<key id="r" width="0dp"');
+  const at = (xml) => LE.located(xml, LM.check(E, xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error'));
+  const [p] = at(one);
+  assert.ok(p.line && !p.at && !p.where, JSON.stringify(p));
+  const rows = LE.parse(q).rows;
+  const [first, second] = rows.map((r) => q.slice(r.start, r.end).replace(/\n\s*/g, ''));
+  const flat = q.slice(0, rows[0].start) + first + second.replace('<key id="a"', '<key id="a" width="6"') + q.slice(rows[1].end);
+  const wide = at(flat).find((x) => x.kind === 'wide');
+  assert.ok(wide && wide.row === undefined && !wide.at, JSON.stringify(wide));
+  // one row to the line: the row itself is certain, its keys are not
+  const alone = q.slice(0, rows[0].start) + first.replace('<key id="q"', '<key id="q" width="6"') + q.slice(rows[0].end);
+  assert.equal(at(alone).find((x) => x.kind === 'wide').row, 0);
+});
+
+test('a row copied takes its own <defaults>; a group taken apart keeps to its room and its when=', () => {
+  const q = fresh('qwerty');
+  const own = q.replace('<row split="halves">', '<row split="halves">\n    <defaults width="0.8" text-size="30"/>');
+  const copy = LE.duplicateRow(own, 0, source);
+  const rows = LE.parse(copy).rows;
+  assert.equal((copy.slice(rows[1].start, rows[1].end).match(/<defaults width="0.8" text-size="30"\/>/g) || []).length, 1);
+  assert.equal(LE.widthOf(copy, LE.parse(copy), rows[1].cells[0]), '0.8');
+  assert.deepEqual(faults(copy), []);
+  const three = LE.merge(q, [{ row: 0, index: 0 }, { row: 0, index: 1 }, { row: 0, index: 2 }], source);
+  const two = LE.setAttrs(LE.setAttrs(three.xml, three.at, { width: '2', when: '!split' }), { row: 0, index: 1 }, { width: '2' });
+  const apart = LE.takeApart(two, three.at, source);
+  const cells = LE.parse(apart.xml).rows[0].cells.slice(0, 3);
+  assert.deepEqual(cells.map((c) => [c.a.width, c.a.when]), [['0.66', '!split'], ['0.66', '!split'], ['0.66', '!split']]);
+  assert.deepEqual(LM.check(E, apart.xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error'), []);
+});
+
+test('a mark typed as a 字符键 goes with the input method, by either form of it', () => {
+  const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的');
+  for (const [text, mark, zh] of [['，', ',', '，'], [',', ',', '，'], ['。', '.', '。'], ['？', '?', '？'], ['！', '!', '！'], ['【', '[', '【']]) {
+    const key = LE.charKey(xml, text, source);
+    assert.match(key, / label="\{punct:.\}"/, text);
+    const out = LE.insert(xml, { row: 0, index: 0 }, key);
+    assert.deepEqual(LE.markKey(LE.parse(out).rows[0].cells[0].a), { mark, zh, follows: true });
+    const face = (ime) => LM.check(E, out, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1');
+    assert.ok(JSON.stringify(face('pinyin')).includes('"' + zh + '"'), text);
+    assert.ok(JSON.stringify(face('english')).includes('"' + mark + '"'), text);
+    assert.deepEqual(faults(out), []);
+  }
+  // others as they are: text, a sign with one form, and those that do more while pinyin is typed
+  for (const text of ['您好', '#', "'", ';', '、', '“']) assert.equal(LE.markOf(text), null, text);
+  assert.deepEqual(LE.markKey({ label: '，', send: 'commit:，' }), { mark: ',', zh: '，', follows: false });
+  assert.deepEqual(LE.markKey({ label: ',', send: ',' }), { mark: ',', zh: '，', follows: false });
+});
+
+test('the keys to add have names of their own, none of them an id', () => {
+  for (const base of FORMAT.bases) {
+    const labels = LE.functionKeys([source(base), ...LE.parse(source(base)).includes.map((x) => source(x.a.src))]).map((f) => f.label);
+    // 注音九键 has two ，: its own slot and the bottom row's
+    assert.equal(new Set(labels).size, labels.length - (base === 'zhuyin-nine' ? 1 : 0), base + ' ' + labels);
+    for (const l of labels) assert.doesNotMatch(l, /^[a-z][a-z0-9-]+$/, base + ' ' + l);
   }
 });
 
@@ -511,7 +587,7 @@ test("the environment as the engine's: the form, the input method and its scheme
   assert.equal(j.split, true);
   assert.equal(j.dark, true);
   assert.equal(j.shift, 'lock');
-  assert.deepEqual(j.input, { ime: 'shuangpin', scheme: 'MS', schemeTypes: ['semicolon'], field: 'url' });
+  assert.deepEqual(j.input, { ime: 'shuangpin', schemeTypes: ['semicolon'], field: 'url' });
   assert.deepEqual(j.marks, { upAt: 'top', downAt: 'none' });
   assert.equal(LM.envJson(E, { ...LM.ENV, ime: 'english' }, 'letters', null).texts, undefined, 'English: as written');
   for (const [form, key, value] of [['compact', 'compact', true], ['floating', 'floating', 1], ['left', 'oneHanded', 'left'], ['right', 'oneHanded', 'right']]) {

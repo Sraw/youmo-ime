@@ -671,12 +671,23 @@ async function main() {
     // from blank, keys and rows copied, taken apart, a key that shows only at times
     const put = (label, value) => js(`(() => { const el = document.querySelector('[aria-label="${label}"]'); el.value = ${JSON.stringify(value)}; el.dispatchEvent(new Event('input', { bubbles: true })); el.dispatchEvent(new Event('change', { bubbles: true })); })()`).then(() => wait(500));
     await newBoard('blank', 'my-own');
-    for (const l of ['q', 'we']) {
+    await js(`document.querySelector('#tabs [data-tab=key]').click()`);
+    for (const l of ['q', 'we', 'r', 't']) {
       await put('字母', l);
       await js(`document.querySelector('[aria-label="字母"]').nextElementSibling.click()`);
       await wait(400);
     }
-    check(/id="q"[\s\S]*id="we"/.test(await source()) && !/<gap/.test(await source()), 'from blank: the keys added in turn, the gap gone');
+    const inTurn = () => js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells.map((c) => c.a.id).join(' ')`);
+    check(await inTurn() === 'q we r t' && !/<gap/.test(await source()), 'from blank: the keys added in turn stand in turn, the gap gone: ' + await inTurn());
+    // a mark typed as a 字符键: with the input method, said so; one click keeps the one form
+    await put('字符键打出的文字', '，');
+    await js(`document.querySelector('[aria-label="字符键打出的文字"]').nextElementSibling.click()`);
+    await wait(400);
+    check(/label="\{punct:,\}" send=","/.test(await source()) && /跟着输入法走/.test(await js(`document.getElementById('toast').textContent`)) && /打英文时是「,」/.test(await js(`document.getElementById('tab-key').textContent`)), 'a 字符键 ，: Chinese and English by the input method, said so');
+    await press('只打「，」');
+    check(/label="，" send="commit:，"/.test(await source()), 'and kept to ， by a click');
+    await press('改成跟着输入法走');
+    check(/label="\{punct:,\}" send=","/.test(await source()), 'and back to the input method: ' + (await source()).match(/<key id="c1"[^>]*>/));
     await newBoard('qwerty', 'copies');
     await type(`(t) => t.replace('<row split="halves">', '<row split="halves">\\n    <key id="mine" label="x" send="x" shortcut="copies/mine" width="0.5" when="landscape"/>')`);
     await js(`document.querySelector('#tabs [data-tab=row]').click()`);
@@ -712,8 +723,19 @@ async function main() {
     check(((await source()).match(/ letters="[a-z;]{2,}"/g) || []).length === groupsBefore - 1 && (await listOf()).every((t) => !/^错误/.test(t)), '拆成单个字母的键: one group fewer, no error');
     await newBoard('luan17', 'luan');
     check(await js(`document.getElementById('env-ime').value`) === 'luan17', '乱序17 made: previewed with it');
+    await js(`document.getElementById('undo').click()`);
+    await wait(500);
+    check(await js(`document.getElementById('env-ime').value`) === 'pinyin', 'undone: the input method before it back');
+    await js(`document.getElementById('redo').click()`);
+    await wait(500);
+    check(await js(`document.getElementById('env-ime').value`) === 'luan17', 'redone: 乱序17 again');
     await newBoard('qwerty', 'plain');
     check(await js(`document.getElementById('env-ime').value`) === 'pinyin', '26 键 made then: 拼音');
+    await choose('env-ime', 'english');
+    check(await js(`document.getElementById('env-composing').disabled`), '英文: 正在打字 has nothing to show');
+    await js(`document.querySelector('#tabs [data-tab=key]').click(); document.querySelector('#tabs [data-tab=key]').focus(); document.activeElement.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowRight', bubbles: true }))`);
+    check(await js(`document.activeElement.dataset.tab === 'row' && !document.getElementById('tab-row').hidden`), 'the tabs by arrow keys');
+    await js(`document.querySelector('#tabs [data-tab=key]').click()`);
     await choose('env-ime', 'cangjie');
     check((await listOf()).length === 0, '仓颉: drawn, no problem');
     await choose('env-ime', 'pinyin');
@@ -745,6 +767,18 @@ async function main() {
       const wide = await js(`[document.documentElement.scrollWidth, document.getElementById('edit').scrollWidth - document.getElementById('edit').clientWidth]`);
       check(wide[0] <= 390 && wide[1] <= 0, 'a phone, ' + t + ': nothing past the screen: ' + wide);
     }
+    // turned, and with every choice open: room to edit still, the page scrolling to it
+    for (const [w, h] of [[740, 360], [360, 740]]) {
+      await b.send('Emulation.setDeviceMetricsOverride', { width: w, height: h, deviceScaleFactor: 2, mobile: true });
+      await js(`if (document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
+      await wait(300);
+      const room = await js(`document.getElementById('edit').getBoundingClientRect().height`);
+      check(room >= 240, w + '×' + h + ', every choice open: the editing ' + room + ' high');
+    }
+    await js(`document.getElementById('env-more').click()`);
+    check(await js(`(() => { const a = document.getElementById('preview-area').getBoundingClientRect(), e = document.getElementById('preview-fold').getBoundingClientRect(); return e.bottom <= a.bottom; })()`), 'the choices whole, never cut by the editing');
+    await b.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 2, mobile: true });
+    await wait(300);
     const heights = () => js(`['env-bar', 'edit'].map((id) => Math.round(document.getElementById(id).getBoundingClientRect().height))`);
     const open = await heights();
     check(open[0] <= 100, 'a phone: the choices under the preview, two rows at most: ' + open);
@@ -752,7 +786,8 @@ async function main() {
     const folded = await heights();
     check(folded[1] > open[1] + 200 && !(await js(`document.getElementById('preview').offsetParent`)), 'the preview folded away: the editing ' + open[1] + ' → ' + folded[1]);
     await js(`document.getElementById('preview-fold').click()`);
-    check((await heights())[1] === open[1], 'and back');
+    const back = await heights();
+    check(back[1] === open[1], 'and back: ' + back);
     await b.send('Emulation.clearDeviceMetricsOverride');
     await js(`document.querySelector('#tabs [data-tab=key]').click(); if (document.getElementById('env-rest').hidden) document.getElementById('env-more').click()`);
     await wait(400);
@@ -826,6 +861,17 @@ async function main() {
     await undo();
     check((await source()) === half, 'undone: the one half made');
     await choose('env-theme', 'material');
+
+    // a file that cannot be drawn: said so, no red frame promised, no blank canvas
+    await drop('broken.layout', JSON.stringify(half.replace('</row>', '')));
+    const none = await js(`[document.getElementById('preview').getBoundingClientRect().height, document.getElementById('preview-stale').textContent]`);
+    check(none[0] === 0 && /现在画不出来/.test(none[1]) && !/红框/.test(none[1]), 'a file that cannot be drawn: said so: ' + none);
+    await undo();
+    check((await js(`document.getElementById('preview').getBoundingClientRect().height`)) > 0, 'undone: drawn again');
+    // two rows on one line: no button that would narrow the wrong one
+    await drop('flat.layout', JSON.stringify(half.replace(/\n\s*/g, '').replace('<key id="a"', '<key id="a" width="6"')));
+    check(/太宽了/.test(await js(`document.getElementById('problems').textContent`)) && !(await js(`[...document.querySelectorAll('#problems button')].some((x) => /压窄/.test(x.textContent))`)), 'rows on one line, one too wide: no button to narrow it');
+    await undo();
 
     // asked about the draft: a file dropped is neither opened nor let to the browser
     await question();

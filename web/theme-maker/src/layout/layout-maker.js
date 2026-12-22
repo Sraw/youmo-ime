@@ -347,7 +347,9 @@
     return xml.slice(0, m.start) + tag + xml.slice(m.start + m.tag.length);
   }
 
-  const IME_WORD = { pinyin: '拼音', shuangpin: '双拼', english: '英文', table: '五笔、仓颉这类码表', stroke: '笔画', handwriting: '手写' };
+  // ime= as the app sets it: the nine keys tell pinyin from 英文, the others a table and 双拼 with a ; key from the rest
+  const IME_WORD = { pinyin: '拼音、英文或不用 ; 键的双拼', shuangpin: '用 ; 键的双拼（如微软）', table: '五笔、仓颉这类码表' };
+  const IME_WORD_NINE = { pinyin: '拼音', english: '英文' };
   const FIELD_WORD = { text: '普通输入框', url: '网址框', email: '邮箱框', number: '数字框', phone: '电话框', date: '日期框', password: '密码框' };
   // a condition's flag: [where it holds, where it does not]
   const FLAG_WORD = {
@@ -357,18 +359,24 @@
     'looking-up': ['正在用拼音反查时', '没在反查时'], 'table-lookup': ['码表能用拼音反查时', '码表不能反查时'], shifted: ['按了 ⇧ 时', '没按 ⇧ 时'], 'caps-lock': ['大写锁定时', '没有大写锁定时'],
   };
   const VALUE_WORD = {
-    ime: (v) => '输入法是' + v.map((x) => IME_WORD[x] || x).join('或'), field: (v) => '在' + v.map((x) => FIELD_WORD[x] || x).join('或') + '里',
-    scheme: (v) => '双拼方案是 ' + v.join(' 或 '), 'scheme-types': (v) => '双拼方案要用 ' + v.map((x) => (x === 'semicolon' ? ';' : x)).join('、') + ' 键',
+    field: (v) => '在' + v.map((x) => (Object.hasOwn(FIELD_WORD, x) ? FIELD_WORD[x] : x)).join('或') + '里',
+    'scheme-types': (v) => '双拼方案要用 ' + v.map((x) => (x === 'semicolon' ? ';' : x)).join('、') + ' 键',
     table: (v) => '码表是 ' + v.join(' 或 '), 'table-extra': (v) => '码表要用 ' + v.map((x) => ({ star: '*', semicolon: ';' })[x] || x).join('、') + ' 键',
     action: (v) => '回车键是 ' + v.join(' 或 '), 'split-side': (v) => '在分体的' + v.map((x) => ({ left: '左', right: '右' })[x] || x).join('、') + '半边', pad: (v) => '数字键盘是 ' + v.join(' 或 '),
   };
-  /** A when= in words: when the key is there. */
-  function whenWords(when) {
+  /** A when= in words: when the key of a [family] board is there. */
+  function whenWords(when, family = null) {
+    const imes = NINE.includes(family) ? IME_WORD_NINE : IME_WORD;
     const term = (t) => {
       const no = t.startsWith('!');
       const [name, value] = (no ? t.slice(1) : t).split('=');
-      if (value != null && VALUE_WORD[name]) return (no ? '除了' : '') + VALUE_WORD[name](value.split('|')) + '时';
-      return FLAG_WORD[name] ? FLAG_WORD[name][no ? 1 : 0] : (no ? '不满足 ' : '满足 ') + t.replace(/^!/, '') + ' 时';
+      if (name === 'ime' && value) {
+        const known = value.split('|').filter((x) => Object.hasOwn(imes, x));
+        if (known.length) return (no ? '除了' : '') + '输入法是' + known.map((x) => imes[x]).join('或') + '时';
+      }
+      if ((name === 'ime' && value) || name === 'scheme') return no ? '任何时候（App 现在不分 ' + t.slice(1) + '）' : '哪个时候都不出现（App 现在不分 ' + t + '）';
+      if (value != null && Object.hasOwn(VALUE_WORD, name)) return (no ? '除了' : '') + VALUE_WORD[name](value.split('|')) + '时';
+      return Object.hasOwn(FLAG_WORD, name) ? FLAG_WORD[name][no ? 1 : 0] : (no ? '不满足 ' : '满足 ') + t.replace(/^!/, '') + ' 时';
     };
     return when.split(',').map((g) => g.trim().split(/\s+/).filter(Boolean).map(term).join('，并且')).filter(Boolean).join('；或者');
   }
@@ -486,6 +494,7 @@
   // ---- the preview's environment (§12.2 环境栏) ----
 
   /** The input methods offered: each as the engine's Input (`{case:}`, `scheme=`, `scheme-types=`), LayoutCheck's set. */
+  const NINE = ['nine', 'zhuyin-nine'];
   const IMES = [
     { id: 'pinyin', label: '拼音', input: { ime: 'pinyin' } },
     { id: 'shuangpin', label: '双拼（自然码）', input: { ime: 'shuangpin', scheme: 'Ziranma' } },
@@ -563,7 +572,11 @@
     const chosen = IMES.find((x) => x.id === e.ime) || IMES[0];
     const ime = chosen.input;
     const input = Object.assign({}, ime);
-    if (e.composing) input.composing = true;
+    // what the app tells a board of the input method: only the nine keys know 英文, others 双拼 by its ; alone
+    if (NINE.includes(family)) input.ime = ime.ime === 'english' ? 'english' : 'pinyin';
+    else if (ime.ime === 'english' || (ime.ime === 'shuangpin' && !ime.schemeTypes)) input.ime = 'pinyin';
+    delete input.scheme;
+    if (e.composing && ime.ime !== 'english') input.composing = true;
     if (family === 'number') Object.assign(input, { field: 'number', pad: 'full' });
     else if (e.field && e.field !== 'text') input.field = e.field;
     out.input = input;
@@ -668,6 +681,7 @@
   }
 
   root.YoumoLayoutMaker = {
+    PUNCTUATION: M.ZH_PUNCTUATION,
     BASE_LABEL, FAMILY_LABEL, PAD_LABEL, SLOT_LABEL, SCROLL_LABEL, DIRECTIONS, IMES, SHIFTS, FIELDS, FORMS, AT, ENV, WORDS,
     words, said, whereWords, whenWords, findings, info, setId, withAttr, setKeyboard, setMeta, idProblem, nameProblem, suggested, fromBuiltin, fromExample, openText, fileName, saveCheck,
     restoreEnv, shape, envJson, check, themeBoards, refusal,
