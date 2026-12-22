@@ -1464,7 +1464,7 @@ struct KeyboardPage {
     }
   }
 
-  @Monitor('shown.preedit')
+  @Monitor('shown.preedit', 'shown.inking')
   preeditChanged(): void {
     this.acts.preeditChanged();
   }

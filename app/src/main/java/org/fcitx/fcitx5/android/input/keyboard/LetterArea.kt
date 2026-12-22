@@ -23,6 +23,8 @@ internal class LetterArea(
     fun fade(now: Boolean, canvas: KeyboardCanvasView?) {
         if (now == shown) return
         shown = now
+        // 笔画's keys are letters only while written on
+        keysOf = null
         canvas?.refade()
     }
 

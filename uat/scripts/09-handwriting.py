@@ -334,6 +334,7 @@ case("HW-60", platforms="harmony", needs="manual:真机上看手写一个线程�
 case("HW-62", needs="jvm:KeyHandwritingRestartUatTest.theFieldRestartedTheCharacterHalfWrittenStaysAndInAnotherFieldItGoes、"
      "KeyHandwritingRestartUatTest.theFieldRestartedThePieceWrittenIsTakenBackBeforeTheFocusOutAndGivenAgainAfter、"
      "HostCasesUatTest.theFieldRestartedTheCharacterHalfWrittenGoesInOnce")(lambda d: None)
+case("HW-65", platforms="harmony", needs="harmonyunit:鸿蒙 harness 的 KeySwipesHarness 的 strokeKeysAreWrittenOnAndTypeAgain")(lambda d: None)
 
 
 case("HW-70", platforms="harmony",

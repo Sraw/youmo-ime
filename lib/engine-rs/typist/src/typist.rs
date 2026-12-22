@@ -372,6 +372,8 @@ pub struct Reply {
     /// The candidate bar's 形: shown, and lit (an aux code being typed).
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// [preedit] is written over the keys, not typed.
+    pub inking: bool,
 }
 
 /// The nine keys' [digit] as the engine reads it while typing pinyin by them (a plain digit picks a candidate).

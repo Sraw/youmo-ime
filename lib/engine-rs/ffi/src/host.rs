@@ -208,6 +208,8 @@ pub struct RsAnswered {
     /// The candidate bar's 形: shown, and lit (an aux code being typed).
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// [typing] is of what is written over the keys.
+    pub inking: bool,
 }
 
 impl RsAnswered {
@@ -225,6 +227,7 @@ impl RsAnswered {
             singles_only: s.is_some_and(|s| s.singles_only),
             aux_code_offered: s.is_some_and(|s| s.aux_code_offered),
             aux_code_on: s.is_some_and(|s| s.aux_code_on),
+            inking: s.is_some_and(|s| s.inking),
         }
     }
 }

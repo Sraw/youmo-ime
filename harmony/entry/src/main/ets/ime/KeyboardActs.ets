@@ -18,7 +18,8 @@ import { Box, Built, KeyNode, Lacking, PopupAnswer, Scene, askPopup, buildScene 
 import { ENGLISH, isTable, nameOf, PINYIN, SHUANGPIN } from '../common/InputMethods';
 import {
   clockOf, extraKey, keypadBy, Marks, listShown, returnFace, semicolonKey,
-  separating, shownBoard, strokeBy, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends, writtenOn
+  separating, shownBoard, strokeBy, strokeLetters, strokesTyped, swipedBy, tapOn, typedBy, typedOf, TypingKey, letterSends,
+  writtenOn
 } from './KeyRules';
 import { TouchGuide } from './Speech';
 import { Clock, KeyFingers, TouchDoors } from './Touches';
@@ -323,6 +324,8 @@ export class KeyboardActs {
         this.letterKeys.ended();
       }
       this.rebuild();
+    } else if (this.shown.inking !== this.builtInking && this.shownBoard() === 'Stroke') {
+      this.rebuild();
     }
   }
 
@@ -459,7 +462,7 @@ export class KeyboardActs {
     envOf.input.composing = separating(this.shown.im, this.shown.preedit, this.shown.writing);
     if (this.shownBoard() === 'Stroke') {
       envOf.input.ime = 'stroke';
-      envOf.input.composing = typing;
+      envOf.input.composing = strokesTyped(this.shown.preedit, this.shown.inking);
     }
     if (isTable(this.shown.im) && !this.shown.plain) {
       envOf.input.ime = 'table';
@@ -518,6 +521,7 @@ export class KeyboardActs {
     this.fingers?.keys(built.scene.keys, built.scene.keys.map((k: KeyNode) => this.touchKeyOf(k)));
     // only once built: a scene that failed leaves the old one, and the next preedit change must try again
     this.builtComposing = typing;
+    this.builtInking = this.shown.inking;
     if (!isPanel(this.board)) {
       EMOJI_PANEL.close();
     }
@@ -608,6 +612,9 @@ export class KeyboardActs {
     }
     if (board === 'EnglishNine') {
       return '';
+    }
+    if (board === 'Stroke') {
+      return strokeLetters(key.shortcut, this.shown.writing);
     }
     if (board.startsWith('Zhuyin')) {
       return key.kind === 'letter' ? key.letters.length > 0 ? key.letters : send : '';
@@ -1369,6 +1376,7 @@ export class KeyboardActs {
   }
 
   builtComposing: boolean = false;
+  builtInking: boolean = false;
 
   // TextKeyboard.switchCapsState
   caps(lock: boolean): void {

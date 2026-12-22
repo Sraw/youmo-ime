@@ -459,6 +459,8 @@ pub struct Snapshot {
     /// 辅助码: whether 形 would start an aux code now, and whether one is being typed.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// What shows is written over the keys, not typed.
+    pub inking: bool,
 }
 
 impl Snapshot {
@@ -502,6 +504,7 @@ impl Snapshot {
             singles_only: false,
             aux_code_offered: false,
             aux_code_on: false,
+            inking: false,
             preedit_marks: Vec::new(),
         }
     }
