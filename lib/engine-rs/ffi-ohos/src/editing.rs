@@ -512,8 +512,6 @@ impl Editing {
             self.word.clear();
             self.cleared.moved();
             self.unwritten.moved();
-        } else {
-            self.still_kept();
         }
         moved
     }

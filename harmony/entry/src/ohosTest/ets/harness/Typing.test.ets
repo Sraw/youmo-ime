@@ -349,31 +349,6 @@ export default function typingHarnessTest() {
         expect(kept).assertEqual('');
       }));
     // @Uat("LC-60")
-    it('whatAnUnreadableFieldWasGivenIsSaidOnceItAnswers', 0, async () => harnessCase('TypingHarness/whatAnUnreadableFieldWasGivenIsSaidOnceItAnswers',
-      async () => {
-        const field = new FakeField();
-        const h = await KeyboardHarness.typing(field);
-        field.insertTextSync('甲');
-        h.settle();
-        field.inserts = 'throws';
-        field.readable = false;
-        Typing.text('你');
-        h.clock.advance(4000);
-        const reads = field.reads.length;
-        h.clock.advance(60000);
-        const slept = field.reads.length === reads && Typing.shown.kept === '';
-        field.inserts = 'made';
-        field.readable = true;
-        Typing.text('好');
-        h.settle();
-        const kept = Typing.shown.kept;
-        const text = field.text;
-        h.close();
-        expect(slept).assertTrue();
-        expect(kept).assertEqual('没写进去：你，点一下输入框');
-        expect(text).assertEqual('甲好');
-      }));
-    // @Uat("LC-60")
     it('twoPiecesTakenLateGoOneAtATime', 0, async () => harnessCase('TypingHarness/twoPiecesTakenLateGoOneAtATime',
       async () => {
         const field = new FakeField();

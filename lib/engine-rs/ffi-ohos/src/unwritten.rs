@@ -8,10 +8,8 @@ use youmo_board::commit_check::CommitCheck;
 /// On the notice's one line.
 const SHOWN: usize = 24;
 
-/// Reads of a field that gives nothing, after a throw, before it is let sleep till the next write.
+/// Reads of a field that gives nothing, after a throw, before what was thrown at is let go.
 const READS: i32 = 3;
-/// Then what was thrown at is held no longer than this.
-const HELD_MS: i64 = 5 * 60 * 1000;
 
 #[derive(Default)]
 pub(crate) struct Unwritten {
@@ -19,13 +17,12 @@ pub(crate) struct Unwritten {
     heard: bool,
     threw: Option<Threw>,
     late: Option<Late>,
-    /// Kept as the write going on began: that one landing does not let go of it.
-    fresh: Option<Vec<u16>>,
+    /// How much of the text judged by a deletion before the write left, where more stood before that.
+    left: Option<usize>,
 }
 
 /// A write that waits was thrown at: a field that then cannot be read is held up, rather than one not to judge.
 struct Threw {
-    since: i64,
     reads: i32,
     next: i64,
 }
@@ -50,7 +47,7 @@ impl Unwritten {
         self.heard = false;
         self.threw = None;
         self.late = None;
-        self.fresh = None;
+        self.left = None;
     }
 
     pub(super) fn told(&mut self) {
@@ -78,17 +75,6 @@ impl Editing {
     pub fn forget_unwritten(&mut self) {
         self.session.commits.forget();
         self.unwritten.late = None;
-        self.unwritten.fresh = None;
-    }
-
-    /// The field told its cursor after an edit of ours.
-    pub(super) fn still_kept(&mut self) {
-        if let Some(kept) = self.unwritten.fresh.take()
-            && self.session.commits.kept().is_empty()
-        {
-            self.session.commits.keep(&kept);
-            self.unwritten.late = None;
-        }
     }
 
     /// Return, a command or the app may have changed the field: what waits is not judged.
@@ -96,20 +82,14 @@ impl Editing {
         self.session.commits.moved();
     }
 
-    // what waits is read for next as something is typed
-    fn sleeps(&self) -> bool {
-        self.session.commits.is_waiting() && self.unwritten.threw.as_ref().is_some_and(|t| t.reads >= READS)
-    }
-
     /// Whether the text before the cursor is to be read before the next write ([check_read](Self::check_read)).
     pub fn check_asks(&self) -> bool {
-        self.session.commits.asks(self.session.selection.latest().start) || self.sleeps()
+        self.session.commits.asks(self.session.selection.latest().start)
     }
 
     pub fn check_read(&mut self, before: Option<&str>) {
-        if before.is_some() && self.sleeps() {
-            self.judge(Read { before, cursor: None });
-            self.unwritten.fresh = Some(self.session.commits.kept().to_vec()).filter(|k| !k.is_empty());
+        if !self.session.commits.is_waiting() {
+            self.unwritten.left = None;
         }
         self.session.editor.read = before.map(units);
     }
@@ -120,10 +100,21 @@ impl Editing {
         let at = s.selection.latest();
         let known = s.commits.before(&mut s.editor, &[0], at.start, true);
         let read = s.editor.read.take().or(known);
+        let more = read.as_ref().is_some_and(|t| t.len() >= CommitCheck::READ as usize);
         s.editor.read = read.map(|mut t| {
             t.truncate(t.len() - gone.min(t.len()));
             t
         });
+        if !s.commits.is_waiting() {
+            let left = s.editor.read.as_ref().map(Vec::len);
+            self.unwritten.left = left.filter(|&n| more && n < CommitCheck::READ as usize);
+        }
+    }
+
+    // [now] as far back as what waits is judged by; None where that is too little to tell by
+    fn as_far<'a>(&self, now: &'a [u16]) -> Option<&'a [u16]> {
+        let Some(left) = self.unwritten.left else { return Some(now) };
+        (left >= self.session.commits.waiting_len()).then(|| &now[now.len().saturating_sub(left)..])
     }
 
     /// IME Kit threw at a write, which the field may have made all the same: it waits as one the field told nothing of.
@@ -133,7 +124,7 @@ impl Editing {
         self.lost_place();
         if self.session.commits.is_waiting() {
             let now = (self.session.clock)();
-            self.unwritten.threw = Some(Threw { since: now, reads: 0, next: now });
+            self.unwritten.threw = Some(Threw { reads: 0, next: now });
         }
     }
 
@@ -141,8 +132,11 @@ impl Editing {
     /// after: not where it has it, or something else than before. One that gives nothing is gone, most often.
     pub fn turned_away(&mut self, text: &str, read: Read) -> bool {
         let text = units(text);
-        let commits = &mut self.session.commits;
-        let lacks = |now: Vec<u16>| commits.unchanged(&now).unwrap_or(!now.ends_with(last(&text)));
+        let commits = &self.session.commits;
+        let lacks = |now: Vec<u16>| match self.as_far(&now) {
+            Some(now) => commits.unchanged(now).unwrap_or(!now.ends_with(last(&text))),
+            None => false,
+        };
         let offered = read.before.map(units).is_none_or(lacks)
             && (read.before.is_none() || read.cursor != Some(self.session.selection.latest().start));
         if offered {
@@ -151,14 +145,11 @@ impl Editing {
         offered
     }
 
-    /// Till the field is to be read for what waits, -1 where nothing does or it sleeps.
+    /// Till the field is to be read for what waits, -1 where nothing does.
     pub fn wait_left(&mut self) -> i32 {
         let now = (self.session.clock)();
         if !self.session.commits.is_waiting() {
             self.unwritten.threw = None;
-            return -1;
-        }
-        if self.sleeps() {
             return -1;
         }
         let commits = &self.session.commits;
@@ -172,16 +163,13 @@ impl Editing {
         if !self.session.commits.is_waiting() || self.session.commits.wait_left(now) > 0 {
             return;
         }
-        if let Some(t) = &mut self.unwritten.threw {
-            if now - t.since > HELD_MS {
+        if let Some(t) = self.unwritten.threw.as_mut().filter(|_| read.before.is_none()) {
+            t.reads += 1;
+            t.next = now + CommitCheck::WAIT_MS;
+            if t.reads >= READS {
                 self.session.commits.moved();
-                return;
             }
-            if read.before.is_none() {
-                t.reads += 1;
-                t.next = now + CommitCheck::WAIT_MS;
-                return;
-            }
+            return;
         }
         self.unwritten.threw = None;
         let before = read.before.map(units);
@@ -192,6 +180,10 @@ impl Editing {
             self.session.commits.moved();
             return;
         }
+        let Some(before) = before.map_or(Some(None), |t| self.as_far(&t).map(|t| Some(t.to_vec()))) else {
+            self.session.commits.moved();
+            return;
+        };
         self.session.editor.read = before;
         let more = !self.session.commits.kept().is_empty();
         let len = self.session.commits.waiting_len() as i32;
@@ -588,44 +580,19 @@ mod tests {
 
     #[test]
     fn nothing_is_kept_or_put_in_while_the_field_cannot_be_read() {
-        let unread = || {
-            let mut b = Box_::new("ab");
-            b.throws("你");
-            for _ in 0..READS {
-                assert_eq!(b.e.wait_left(), 800);
-                b.t.set(b.t.get() + 800);
-                b.e.judge(Read::default());
-                assert_eq!(b.e.kept(), None);
-            }
-            // no timer goes on
-            assert!(b.e.wait_left() == -1 && b.e.check_asks());
-            b
-        };
-        // read again at the next write: said, that one by itself; not where it has it, nor long after
-        for (has, ms, kept) in [("", 60_000, Some("你")), ("你", 60_000, None), ("", 301_000, None)] {
-            let mut b = unread();
-            b.t.set(b.t.get() + ms);
-            b.text += has;
-            b.e.place(b.at());
-            b.deaf("好");
-            assert_eq!(b.e.kept().as_deref(), kept, "{has} {ms}");
-            // that one landing leaves it, the next one does not
-            b.text.push('好');
-            assert!(!b.tells());
-            assert_eq!(b.e.kept().as_deref(), kept);
-            b.deaf("吗");
-            b.text.push('吗');
-            assert!(!b.tells());
+        // let go after some reads, said nowhere, whatever is typed next
+        let mut b = Box_::new("ab");
+        b.throws("你");
+        for _ in 0..READS {
+            assert_eq!(b.e.wait_left(), 800);
+            b.t.set(b.t.get() + 800);
+            b.e.judge(Read::default());
             assert_eq!(b.e.kept(), None);
         }
-        // what drops the rest drops it, and nothing kept before lasts longer for it
-        let mut b = unread();
-        b.e.changed_past();
-        assert!(!b.e.sleeps());
-        b.t.set(b.t.get() + 1000);
-        b.e.place(2);
-        b.deaf("好");
-        assert_eq!(b.e.kept(), None);
+        assert_eq!(b.e.wait_left(), -1);
+        b.throws("好");
+        b.judge();
+        assert_eq!((b.e.kept().as_deref(), b.made().as_str()), (Some("好"), "好"));
         // read at last
         let mut b = Box_::new("ab");
         b.throws("你");
@@ -725,6 +692,42 @@ mod tests {
         b.text = "a ".into();
         b.judge();
         assert_eq!(b.e.kept().as_deref(), Some("the "));
+    }
+
+    #[test]
+    fn a_word_replaced_far_into_a_text_is_judged_by_the_text_left_before_it() {
+        let long = "一二三四五六七八九十".repeat(4);
+        for (left, kept) in [("", Some("the ")), ("teh", None), ("the ", None), ("the", None)] {
+            let word = || {
+                let mut b = Box_::new(&long);
+                b.e.check_read(Some(&long[long.len() - 48 * 2..]));
+                b.e.reply("", 0, "teh", "", Read::default());
+                b.text += "teh";
+                assert!(!b.tells());
+                // where the text is known it is not read
+                assert!(!b.e.check_asks());
+                b.e.check_read(None);
+                let read = b.text.clone();
+                b.e.reply("the ", 0, "", " ", Read { before: Some(&read), cursor: Some(43) });
+                b.e.threw();
+                b.text = format!("{long}{left}");
+                b
+            };
+            let mut b = word();
+            b.judge();
+            assert_eq!(b.e.kept().as_deref(), kept, "{left}");
+            let (mut b, now) = (word(), format!("{long}{left}"));
+            let cursor = Some(now.encode_utf16().count() as i32);
+            assert_eq!(b.e.turned_away("the ", Read { before: Some(&now), cursor }), kept.is_some(), "{left}");
+        }
+        // too little left to tell the new one by
+        let mut b = Box_::new(&long);
+        b.e.check_read(Some(&long));
+        b.e.wrote_past("a@b.com", 36);
+        b.e.threw();
+        b.text = long[..4 * 3].into();
+        b.judge();
+        assert_eq!(b.e.kept(), None);
     }
 
     #[test]
