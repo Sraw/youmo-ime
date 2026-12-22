@@ -3,7 +3,18 @@
   'use strict';
 
   // blanked to the same length, so a search never matches inside a comment
-  const uncommented = (xml) => xml.replace(/<!--[\s\S]*?-->/g, (c) => c.replace(/[^\n]/g, ' '));
+  // (each search goes on from the last, and none looks past the end twice: a file of `<!--` alone took minutes)
+  function uncommented(xml) {
+    let out = '';
+    let from = 0;
+    for (let at = xml.indexOf('<!--'); at >= 0; at = xml.indexOf('<!--', from)) {
+      const close = xml.indexOf('-->', at + 4);
+      if (close < 0) break;
+      out += xml.slice(from, at) + xml.slice(at, close + 3).replace(/[^\n]/g, ' ');
+      from = close + 3;
+    }
+    return out + xml.slice(from);
+  }
   // one pass, so &amp;#65; stays the text &#65;
   const NAMED = { quot: '"', apos: "'", lt: '<', gt: '>', amp: '&' };
   const unescape = (v) => v.replace(/&(?:#(\d+)|#x([0-9a-fA-F]+)|(quot|apos|lt|gt|amp));/g, (all, dec, hex, name) => {
@@ -12,7 +23,7 @@
     return n <= 0x10ffff ? String.fromCodePoint(n) : all;
   });
   const escape = (v) => String(v).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-  const ATTR = /([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
+  const ATTR = /(?<![\w:-])([\w:-]+)\s*=\s*("([^"]*)"|'([^']*)')/g;
 
   /** [tag]'s attributes in order: `[[name, value]]`, values unescaped. */
   function attrsOf(tag) {
@@ -23,18 +34,20 @@
 
   function elements(xml, name) {
     const plain = uncommented(xml);
-    // a '>' inside a quoted value does not end the tag
-    const re = new RegExp('<' + name + '\\b(?:[^>"\']|"[^"]*"|\'[^\']*\')*?(\\/>|>)', 'g');
+    // a '>' inside a quoted value does not end the tag; a '<' outside one does, unclosed (each unclosed tag read to the
+    // file's end would be the square of a broken file's length)
+    const re = new RegExp('<' + name + '\\b(?:[^<>"\']|"[^"]*"|\'[^\']*\')*?(\\/>|>)', 'g');
     const out = [];
     // lines counted on from the last element, not from the start each time (quadratic on a big theme)
     let line = 1;
     let counted = 0;
+    let close = 0;
     for (const m of plain.matchAll(re)) {
       for (let i = counted; i < m.index; i++) if (xml.charCodeAt(i) === 10) line++;
       counted = m.index;
       let end = m.index + m[0].length;
       if (m[1] === '>') {
-        const close = plain.indexOf('</' + name + '>', end);
+        if (close >= 0 && close < end) close = plain.indexOf('</' + name + '>', end);
         end = close < 0 ? end : close + name.length + 3;
       }
       out.push({ start: m.index, end, line, tag: xml.slice(m.index, m.index + m[0].length), attrs: attrsOf(xml.slice(m.index, m.index + m[0].length)) });
