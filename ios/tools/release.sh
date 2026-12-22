@@ -95,7 +95,6 @@ check() {
   RELEASE_TEAM=${TEAM:-} python3 "$IOS/tools/release-check.py" ${TEST_PACK:+--test-pack} "${1:-$ARCHIVE/Products/Applications/Youmo.app}" \
     "$YOUMO_VERSION" "$YOUMO_BUILD"
 }
-# <package>
 # <package> [-unsigned]
 keep() {
   KEEP_TOOLS=$(xcodebuild -version | tr '\n' ' ') "$REPO/tools/keep-release.sh" ios "$YOUMO_VERSION" "$YOUMO_BUILD${2:-}" "$1" "$ARCHIVE/dSYMs"
