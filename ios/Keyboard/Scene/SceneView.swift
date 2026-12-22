@@ -149,7 +149,7 @@ final class SceneView: UIView {
     /// The theme's ripples and particles, over the keys.
     let effects = KeyEffects()
 
-    // the number board's keypad keys type themselves (KP_ keys never pick a candidate)
+    // the number board's keypad keys type themselves
     private static let keypad = ["KP_Decimal": ".", "KP_Equal": "="]
     // ScrollDefaults' nine side list, the idle nine keys' marks (typed through the engine), four a column
     private static let nineShow = 4
@@ -648,8 +648,13 @@ final class SceneView: UIView {
             return
         }
         if send.hasPrefix("sym:KP_") {
-            let k = String(send.dropFirst("sym:".count))
-            typed(Self.keypad[k] ?? String(k.dropFirst("KP_".count)))
+            let k = String(send.dropFirst("sym:".count)), text = Self.keypad[k] ?? String(k.dropFirst("KP_".count))
+            // with a word half typed a digit picks, as Android's
+            if composing, !Typing.shared.english, text.count == 1, ("0"..."9").contains(text) {
+                tapped("keypad:" + text, nil)
+            } else {
+                typed(text)
+            }
             return
         }
         guard let name = Self.name(k) else {

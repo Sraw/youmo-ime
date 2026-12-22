@@ -512,9 +512,7 @@ final class KeyboardViewController: UIInputViewController {
     private func finish() {
         hidePicker()
         keys.letGo()
-        if keys.composing, !Typing.shared.english, !bar.shown.quick, reground(key: nil, wanted: true) != .reset {
-            apply(Typing.shared.commitFirst(learning: learning), key: nil)
-        }
+        if !bar.shown.quick { commitPending() }
         drop()
     }
 
@@ -815,11 +813,7 @@ final class KeyboardViewController: UIInputViewController {
             press(KeyPress(name: sent.key, plain: sent.plain), touch)
             return
         }
-        // PendingInputPolicy: what is typed goes in as its first candidate first
-        if keys.composing, !Typing.shared.english, reground(key: nil, wanted: true) != .reset,
-           let reply = Typing.shared.commitFirst(learning: learning) {
-            apply(reply, key: nil)
-        }
+        commitPending()
         guard !sent.replacing.isEmpty else {
             typeText(sent.text)
             return
@@ -828,46 +822,44 @@ final class KeyboardViewController: UIInputViewController {
         if reground(key: sent.text) == .go, !keys.composing { tell(started: false) }
     }
 
-    /// A long press's text; on the nine keys and 笔画's a letter goes in after the first candidate (Android's
-    /// commitAndReset), as more would be typed there by it.
+    /// What is typed goes in before text put in after it (board's `pending_input`): its first candidate, in an address's
+    /// field its letters (baidu@, not 百度@); dropped where the cursor left it. English's word is in the field already.
+    func commitPending() {
+        guard keys.composing, bar.shown.quick || !Typing.shared.english, reground(key: nil, wanted: true) != .reset else { return }
+        guard let reply = Typing.shared.commitFirst(learning: learning, asLetters: traits.kind != "text") else { return plain(nil) }
+        apply(reply, key: nil)
+    }
+
+    /// A key's text, a long press's or a side column's.
     private func typeLetter(_ text: String) {
         // the keyword's, or a digit's pick, as Android's number board there
         if bar.shown.quick, text.utf8.count == 1, let c = text.first, c.isASCII {
             press(KeyPress(name: c.isNumber ? "keypad:\(text)" : text))
             return
         }
-        if keys.composing, keys.lettersAreCodes, text.count == 1, let c = text.first, c.isASCII, c.isLetter || c.isNumber {
-            if reground(key: nil, wanted: true) == .reset {
-                // what was being typed is gone with the move: the letter alone
-            } else if let reply = Typing.shared.commitFirst(learning: learning) {
-                apply(reply, key: nil)
-            } else {
-                plain(nil)
-            }
-        }
         typeText(text)
     }
 
-    /// Long-press Return's 换行: what is typed goes in first, as before a symbol. iOS has one Return: a field that sends on
-    /// it sends here too.
-    func newline() {
-        if keys.composing, reground(key: nil, wanted: true) != .reset {
-            if let reply = Typing.shared.commitFirst(learning: learning) { apply(reply, key: nil) } else { plain(nil) }
-        }
-        typeText("\n")
+    /// Long-press Return's 换行. iOS has one Return: a field that sends on it sends here too.
+    func newline() { typeText("\n") }
+
+    /// Text put in past the engine (a symbol, an emoji, a clip): after what is typed, as Android's commitOverEngine.
+    /// [paste]: no bracket paired (照原样上屏).
+    func typeText(_ text: String, paste: Bool = false) {
+        commitPending()
+        putIn(text, paste: paste)
     }
 
-    /// Text as it is, past the engine (a symbol, the keypad): what is being typed stays, but English's word, now
-    /// followed by it, is done. [paste]: a paste or a restore, no bracket paired (照原样上屏).
-    func typeText(_ text: String, paste: Bool = false) {
-        write(paste ? fieldPaste(text: text, seen: around) : fieldType(text: text, seen: around))
-        // the engine is not to take it for its own last word
-        if reground(key: text) == .go, !keys.composing { tell(started: false) }
-    }
+    /// Text in at the cursor, what is typed left on the bar.
+    func putIn(_ text: String, paste: Bool) {
 
     private func pick(_ index: Int, _ text: String) {
         guard reground(key: nil, picked: text, wanted: true) == .go else { return }
         if let reply = Typing.shared.pick(index, text, learning: learning) { apply(reply, key: nil) }
+        write(paste ? fieldPaste(text: text, seen: around) : fieldType(text: text, seen: around))
+        // the engine is not to take it for its own last word
+        if reground(key: text) == .go, !keys.composing { tell(started: false) }
+    }
     }
 
     /// No engine (no pack, or it failed): keys type themselves ([KeyPress.plain]), and nothing is being typed.

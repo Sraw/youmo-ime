@@ -163,7 +163,7 @@ extension KeyboardViewController: GestureField {
     }
 
     func commitTyped() {
-        if !english, reground(key: nil, wanted: true) != .reset { apply(Typing.shared.commitFirst(learning: learning), key: nil) }
+        if !english { commitPending() }
         drop()
     }
 
@@ -207,7 +207,7 @@ extension KeyboardViewController: GestureField {
 
     func putBack(_ text: String) {
         deleting = true
-        typeText(text, paste: true)
+        putIn(text, paste: true)
         deleting = false
     }
 
