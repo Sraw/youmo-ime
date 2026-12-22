@@ -189,6 +189,47 @@ export default function typingHarnessTest() {
         expect(before).assertEqual('');
         expect(after).assertEqual('你好');
       }));
+    // @Uat("VO-96")
+    it('anOfferGoesAsItsFieldTurnsIntoAPasswordAndAfterFiveMinutes', 0, async () => harnessCase('TypingHarness/anOfferGoesAsItsFieldTurnsIntoAPasswordAndAfterFiveMinutes',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        Typing.offerAtNext('你好');
+        const next = new FakeField();
+        h.switchField(next);
+        const said = Typing.shown.said;
+        const password = new FakeField(inputMethodEngine.PATTERN_PASSWORD);
+        Typing.attributesChanged(password.getEditorAttributeSync());
+        const hidden = Typing.shown.said;
+        Typing.undoAct();
+        const text = next.text;
+        Typing.offerAtNext('你好');
+        h.clock.advance(5 * 60 * 1000 + 100);
+        h.switchField(new FakeField());
+        const late = Typing.shown.said;
+        h.close();
+        expect(said).assertEqual('刚才没上屏的：你好');
+        expect(hidden).assertEqual('');
+        expect(text).assertEqual('');
+        expect(late).assertEqual('');
+      }));
+    // @Uat("VO-82")
+    it('aTalkShowsInTheFieldAgainOnceNothingIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsInTheFieldAgainOnceNothingIsSelected',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        const told: boolean[] = [];
+        field.insertTextSync('明天下午三点开会');
+        h.clock.advance(100);
+        Typing.voiceBegan({ field: '', restarted: (_same: boolean, owns: boolean) => {
+          told.push(owns);
+        }, taken: () => {} });
+        field.selectByRangeSync({ start: 2, end: 6 });
+        h.clock.advance(100);
+        field.selectByRangeSync({ start: 8, end: 8 });
+        h.clock.advance(100);
+        h.close();
+        expect(told.join()).assertEqual('false,true');
+      }));
     // an app remaking its screen for a fold finishes and starts the same field again: the pinyin stays (Android's)
     // @Uat("LS-73")
     it('foldKeepsTheCodeForTheSameField', 0, async () => harnessCase('TypingHarness/foldKeepsTheCodeForTheSameField',
