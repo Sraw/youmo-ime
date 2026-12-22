@@ -79,10 +79,6 @@ pub fn fits_here(name: &str) -> bool {
     !cfg!(windows) || windows_keeps(name)
 }
 
-pub fn check_name(name: &str) -> Result<(), Refusal> {
-    if valid_name(name) && fits_here(name) { Ok(()) } else { Err(Refusal::BadPath) }
-}
-
 /// The name as a writer puts it: iOS may hand a file's name over in NFD.
 pub fn to_nfc(name: &str) -> String {
     name.nfc().collect()
@@ -148,10 +144,9 @@ impl Names {
     }
 
     /// One more entry's name held to every rule and to what all names may take: each directory counts as an entry,
-    /// listed or not.
+    /// listed or not. It may be one this system cannot keep ([fits_here]), and is then not to be put anywhere.
     pub(crate) fn take(&mut self, name: &str) -> Result<(), Refusal> {
-        check_name(name)?;
-        if !self.add(name) {
+        if !valid_name(name) || !self.add(name) {
             return Err(Refusal::BadPath);
         }
         if self.nodes.len() as u64 > ENTRIES {
@@ -245,7 +240,7 @@ mod tests {
         ] {
             assert!(!valid_name(bad), "{bad:?}");
         }
-        assert_eq!(check_name(nfd), Err(Refusal::BadPath));
+        assert!(!valid_name(nfd));
         // what Windows keeps: none of these is any other platform's fault
         for kept in
             ["themes/mine/theme.xml", "a/b..c", "a/.hidden", "a/console.xml", "a/com10", "a/lpt", "a/nul_x", "x/"]
@@ -274,7 +269,8 @@ mod tests {
             "con/",
         ] {
             assert!(valid_name(bad) && !windows_keeps(bad), "{bad:?}");
-            assert_eq!(check_name(bad).is_ok(), !cfg!(windows), "{bad:?}");
+            assert_eq!(fits_here(bad), !cfg!(windows), "{bad:?}");
+            assert_eq!(Names::default().take(bad), Ok(()), "{bad:?}: a phone's backup may hold it");
         }
         assert!(valid_name(&to_nfc(nfd)));
         assert!(valid_name(&"x".repeat(SEGMENT_BYTES)) && valid_name(&vec!["a"; SEGMENTS].join("/")));

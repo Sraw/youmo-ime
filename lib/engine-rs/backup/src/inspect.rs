@@ -9,7 +9,7 @@ use crate::items::{Dst, How, ItemKind, KNOWN_V, RootId, classify, entry_fits, ne
 use crate::journal::{INPUT_METHODS, KEYBOARD_WAIT, SETTINGS, Step};
 use crate::limits::{BLOCK, LEARNING, fits, item_cap};
 use crate::manifest::Manifest;
-use crate::paths::{Names, ignorable, place, valid_id};
+use crate::paths::{Names, fits_here, ignorable, place, valid_id, windows_keeps};
 use crate::slot::{self, Place, token_dir, way};
 use crate::zip::{Sink, read};
 use crate::{BackupError, Refusal};
@@ -270,6 +270,11 @@ fn newer_item(item: &crate::Item, caps: &Caps) -> bool {
     item.v > KNOWN_V || item.min_app.as_deref().is_some_and(|m| reader::newer(m, &caps.app_version))
 }
 
+/// Whether a file of this name can be put here. A phone's backup may hold one it cannot, sound as it is.
+fn keeps(name: &str, caps: &Caps) -> bool {
+    fits_here(name) && (caps.platform != Platform::Windows || windows_keeps(name))
+}
+
 /// Each item's fate: staged, or skipped and why.
 fn fates(m: &Manifest, caps: &Caps) -> Result<Vec<Fate>, Refusal> {
     let same = rules(m, caps) == Rules::AndroidSame;
@@ -290,6 +295,7 @@ fn fates(m: &Manifest, caps: &Caps) -> Result<Vec<Fate>, Refusal> {
                 Some((k, _)) if !caps.restores.contains(&k) => Fate::Skipped(SkipReason::NotOnThisPlatform),
                 // another platform's: no rules of the old restore's would be run on it
                 Some((ItemKind::Android, _)) if !same => Fate::Skipped(SkipReason::NotOnThisPlatform),
+                Some(_) if !keeps(&i.path, caps) => Fate::Skipped(SkipReason::BadItem),
                 Some((k @ (ItemKind::Theme | ItemKind::Layout), d)) => {
                     let n = counts.entry((k, same && i.from_custom.is_some())).or_default();
                     *n += 1;
@@ -324,7 +330,7 @@ fn kept(m: &Manifest, fates: &[Fate], caps: &Caps) -> Vec<Place> {
             paths.extend(replaced().into_iter().filter(|(k, p)| k.name() == i.kind && !there(p)).map(|(_, p)| p));
         }
     }
-    paths.iter().filter_map(|p| on_phone(p)).collect()
+    paths.iter().filter(|p| keeps(p, caps)).filter_map(|p| on_phone(p)).collect()
 }
 
 /// Where a cleared item is on the phone.
@@ -402,7 +408,10 @@ fn preview(
             Fate::Skipped(reason) => {
                 let kind = ItemKind::of(&i.kind);
                 let named = matches!(kind, Some(ItemKind::Theme | ItemKind::Layout));
-                let name = if named { i.name.as_deref().or(i.id.as_deref()) } else { None };
+                let odd = (*reason == SkipReason::BadItem && !keeps(&i.path, caps))
+                    .then(|| i.path.rsplit('/').next())
+                    .flatten();
+                let name = if named { i.name.as_deref().or(i.id.as_deref()) } else { odd };
                 skipped(kind, *reason, 1, name.map(shown));
             }
         }
@@ -773,7 +782,8 @@ impl Sink for Staging<'_> {
         };
         let files = &mut self.taken.entry(item).or_default().files;
         *files += 1;
-        if !entry_fits(kind, name, dir) || (kind == ItemKind::Theme && *files > THEME_FILES) {
+        if !keeps(name, self.caps) || !entry_fits(kind, name, dir) || (kind == ItemKind::Theme && *files > THEME_FILES)
+        {
             return self.skip(item, SkipReason::BadItem);
         }
         if kind == ItemKind::Android {

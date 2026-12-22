@@ -205,7 +205,7 @@ export const OWN = {
   skip_value: [{ other: '%d 项设置：取值这一版不认' }, { one: '%d setting: a value this version does not know', other: '%d settings: values this version does not know' }],
   skip_theme: [{ other: '%d 项主题设置：那个主题没恢复成，留这台电脑上的' }, { one: '%d theme setting: its theme was not restored, this computer’s stays', other: '%d theme settings: their themes were not restored, this computer’s stay' }],
   skip_newer: ['%s：要更新的版本才能恢复', '%s: needs a newer version'],
-  skip_bad: ['%s：读不出来或不完整，没有恢复', '%s: unreadable or not whole, not restored'],
+  skip_bad: ['%s：读不出来、不完整，或文件名 Windows 用不了，没有恢复', '%s: unreadable, not whole, or a file name Windows cannot have; not restored'],
   skip_too_many: ['%s：这台电脑上已有 100 个，没有恢复', '%s: there are 100 already, not restored'],
   skip_learning: ['学到的词：词库现在写不进去，没有恢复', 'Learned words: they cannot be written now, not restored'],
 

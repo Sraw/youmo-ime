@@ -774,6 +774,53 @@ fn no_step_goes_over_what_is_skipped() {
 }
 
 #[test]
+fn what_windows_cannot_name_is_skipped_alone() {
+    let mut ph = phone();
+    ph.caps.platform = Platform::Windows;
+    ph.caps.restores.retain(|k| !matches!(k, ItemKind::Android | ItemKind::Favorites));
+    let (odd, fine) = ("data/pinyin/dictionaries/地名?.txt.gz", "data/pinyin/dictionaries/人名.txt.gz");
+    let items = vec![
+        it("dictionary", odd),
+        it("dictionary", fine),
+        Item { id: Some("mine".into()), name: Some("我的".into()), ..it("theme", "themes/mine/") },
+        it("android", "android/"),
+        Item { v: 2, ..it("rarechars", "data/pinyin/CON") },
+        it("quickphrase", "data/quickphrase.d/"),
+    ];
+    let entries: [(&str, &[u8]); 7] = [
+        (odd, b"x"),
+        (fine, b"y"),
+        ("themes/mine/theme.xml", theme_xml()),
+        ("themes/mine/a:b.png", b"x"),
+        ("android/databases/a|b", b"x"),
+        ("data/pinyin/CON", b"x"),
+        ("data/quickphrase.d/mine.mb", b"a b"),
+    ];
+    let zip = written("android", &["quickphrase"], items, &entries);
+    let p = previewed(&zip, &ph);
+    let skipped = |k, reason, examples: &[&str]| skip(Some(k), reason, 1, examples);
+    let bad = SkipReason::BadItem;
+    assert_eq!(
+        p.skip,
+        [
+            skipped(ItemKind::Dictionary, bad, &["地名?.txt.gz"]),
+            skipped(ItemKind::Theme, bad, &["我的"]),
+            skipped(ItemKind::Android, SkipReason::NotOnThisPlatform, &[]),
+            skipped(ItemKind::RareChars, SkipReason::NewerItem, &[]),
+        ]
+    );
+    // what fits no item refuses it all, as on a phone
+    let astray = written("android", &[], vec![it("customphrase", "data/pinyin/C:x")], &[("data/pinyin/C:x", b"x")]);
+    assert_eq!(refused_untouched(&astray, &ph), Refusal::Corrupt { item: Some("data/pinyin/C:x".into()) });
+    inspect(saved(&zip).path(), &ph.caps, &ph.roots, &token(), &launch()).unwrap();
+    prepare(&ph.roots, &token(), &LocalState::default(), Vec::new()).unwrap();
+    crate::journal::commit(&ph.roots, &token()).unwrap();
+    let there = data(&ph).into_keys().map(|p| p.to_string_lossy().into_owned()).collect::<Vec<_>>();
+    assert!(there.iter().any(|p| p.ends_with("人名.txt.gz")) && there.iter().any(|p| p.ends_with("mine.mb")));
+    assert!(!there.iter().any(|p| p.contains('?') || p.contains("a:b") || p.ends_with("CON")), "{there:?}");
+}
+
+#[test]
 fn androids_own_backup_without_a_layer_it_reads_is_restored_by_kind() {
     let layer = |v| Item { v, ..it("android", "android/") };
     for (v, rules) in [(1, Rules::AndroidSame), (2, Rules::Portable)] {

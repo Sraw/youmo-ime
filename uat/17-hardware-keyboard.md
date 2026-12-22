@@ -650,10 +650,10 @@ Android 10（API 29，youmo29）没有 `uinput` 命令，脚本在那里改用�
 - **Rust**：youmo-desk 的 `manage::tests::a_phones_backup_comes_in_whole_is_undone_whole_and_goes_back_the_same`（输入法的几条紧跟着它）、youmo-backup 的 `tests/dump.rs`。
 
 ### HK-W57 [P0] Windows：坏备份、带怪路径的备份都不动任何东西
-- **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。
+- **前提**：B0-Windows，有学到的词；几份从好备份改出来的：改一个字节、截断、条目名换成 `data/pinyin/C:x`、`data/pinyin/CON`、`data/../../x`、`…/customphrase:evil`、反斜杠的 `data\..\..\x`，一个条目改成符号链接，多一个清单里没有的 `C:x`。另要一份好的手机备份，里面有一个导入的词库叫 `地名?.txt`。
 - **操作**：一个个从备份恢复。
-- **预期**：都说为什么不能用、没有恢复；设置、词、短语不变，数据目录外没有新文件。
-- **Rust**：youmo-backup 的 `tests/hostile.rs`、youmo-desk 的 `manage::tests::a_backup_that_is_not_whole_or_not_one_changes_nothing`。
+- **预期**：都说为什么不能用、没有恢复；设置、词、短语不变，数据目录外没有新文件。最后那份照常恢复，只跳过 `地名?.txt`，「有几项用不上」里写着它。
+- **Rust**：youmo-backup 的 `tests/hostile.rs`、`inspect::tests::what_windows_cannot_name_is_skipped_alone`、youmo-desk 的 `manage::tests::a_backup_that_is_not_whole_or_not_one_changes_nothing`。
 
 ### HK-W58 [P0] Windows：恢复到一半结束引擎，不丢东西
 - **前提**：B0-Windows，有学到的词、短语。
