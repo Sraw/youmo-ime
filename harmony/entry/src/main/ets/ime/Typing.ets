@@ -1625,8 +1625,8 @@ export class Typing {
     const quick = Typing.shown.quick;
     const client = Typing.client;
     if (client !== undefined) {
-      // what is typed in 快速输入 is not the field's
-      const word = Typing.english() && !reply.quickPhrase ? reply.preedit : '';
+      // what is typed in 快速输入 or Unicode input is not the field's
+      const word = Typing.english() && !reply.quickPhrase && reply.aux.length === 0 ? reply.preedit : '';
       // a session reset under the key has no word: the field's stays
       if (reply.handedBack && reply.deleteBefore === 0 && reply.commit.length + word.length === 0) {
         Typing.edit(() => Typing.editing.leave());
@@ -2889,9 +2889,9 @@ export class Typing {
     }
   }
 
-  /** English's, but what 快速输入 looks up. */
+  /** English's, but what 快速输入 or Unicode input looks up. */
   static wordInField(): boolean {
-    return Typing.english() && !Typing.shown.quick;
+    return Typing.english() && !Typing.shown.quick && Typing.shown.aux.length === 0;
   }
 
   /** 重输: what is typed dropped. */
