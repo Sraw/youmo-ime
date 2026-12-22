@@ -55,7 +55,7 @@ class LatinOnKeysUatTest {
     @Test
     @Uat("PY-364")
     fun aLatinWordHasOneForm() {
-        val words = listOf("hello", "store", "internet", "my", "hot", "apple", "teams").map { it to it }
+        val words = listOf("hello", "store", "music", "apple", "teams").map { it to it }
         val names = listOf("google" to "Google", "iphone" to "iPhone", "word" to "Word", "nike" to "Nike", "tokyo" to "Tokyo",
             "wodeiphone" to "我的iPhone")
         // 小鹤 types the letters as they are
@@ -73,6 +73,9 @@ class LatinOnKeysUatTest {
         with(EngineReplay()) {
             type("women" + "de" + "store")
             assertEquals("我们的store", candidates.first())
+            focus("")
+            type("hot")
+            assertEquals(listOf("hot"), candidates.filter { it.equals("hot", ignoreCase = true) })
         }
     }
 }

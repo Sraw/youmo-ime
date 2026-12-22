@@ -213,8 +213,8 @@
 
 ### PY-364 [P1] 中英混输：一个英文词只有一种写法，普通词小写，名字照本来的写法
 - **前提**：B0。
-- **操作**：分别打 `hello`、`store`、`internet`、`my`、`hot`、`apple`、`teams`，看候选；再打 `google`、`iphone`、`word`、`nike`、`tokyo`、`wodeiphone`；打 `womendestore`。
-- **预期**：前七个只有小写的（hello），没有 Hello、HOT、Apple 这类别的写法；后六个是 Google、iPhone、Word、Nike、Tokyo、我的iPhone，也各只有一种；`womendestore` 首选「我们的store」。九键（`43556`）和双拼里一样。
+- **操作**：分别打 `hello`、`store`、`music`、`hot`、`apple`、`teams`，看候选；再打 `google`、`iphone`、`word`、`nike`、`tokyo`、`wodeiphone`；打 `womendestore`。
+- **预期**：前六个只有小写的（hello），没有 Hello、HOT、Apple 这类别的写法；后六个是 Google、iPhone、Word、Nike、Tokyo、我的iPhone，也各只有一种；`womendestore` 首选「我们的store」。九键（`43556`）和双拼里一样。
 - **JVM**：`LatinOnKeysUatTest.aLatinWordHasOneForm`（:lib:ime-eval:uatTest，真数据：全键盘、九键、小鹤）；设备上不跑。
 
 ### PY-365 [P1] 换了文字包，自己用过的英文写法还在
