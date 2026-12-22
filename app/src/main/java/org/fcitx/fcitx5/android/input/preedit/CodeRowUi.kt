@@ -19,6 +19,7 @@ import androidx.core.text.buildSpannedString
 import androidx.core.view.ViewCompat
 import androidx.core.view.accessibility.AccessibilityNodeInfoCompat
 import androidx.core.view.doOnPreDraw
+import androidx.core.view.isVisible
 import androidx.customview.widget.ExploreByTouchHelper
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.InputFeedbacks
@@ -232,8 +233,14 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         enlarged = on
         if (on) normalSize = upView.textSize
         upView.setTextSize(TypedValue.COMPLEX_UNIT_PX, if (on) normalSize * RustCodeRow.ENLARGED_TEXT else normalSize)
-        pastEnd.visibility = if (on) View.VISIBLE else View.GONE
+        spaceEnd()
         onEnlarged?.invoke(on)
+    }
+
+    /** With syllables beside the code its place is kept from the first: they stay where they are as the row grows. */
+    fun spaceEnd() {
+        val beside = syllables.isVisible && preeditShown.isNotEmpty()
+        pastEnd.visibility = if (enlarged) View.VISIBLE else if (beside) View.INVISIBLE else View.GONE
     }
 
     private var normalSize = 0f
@@ -254,6 +261,7 @@ class CodeRowUi(ctx: Context, theme: Theme, wrap: Boolean = false, setupTextView
         // the steps asked on the code before are dropped, never answered
         asked = if (code == preeditShown) maxOf(0, asked - 1) else 0
         preeditShown = code
+        spaceEnd()
         if (places != inputPanel.codeSyllables || listedNow != inputPanel.syllableListed) {
             places = inputPanel.codeSyllables
             listedNow = inputPanel.syllableListed

@@ -52,7 +52,10 @@ class PreeditComponent(private val floats: Boolean = false) : TypedComponent<Pre
             // a syllable taken goes as 九键's column's does, through the keys' listener
             onNotice = { service.writeKept() }
             syllables.onPick = { commonKeyActionListener.listener.onKeyAction(it, KeyActionListener.Source.Keyboard) }
-            syllables.onShownChanged = { onShown?.invoke() }
+            syllables.onShownChanged = {
+                spaceEnd()
+                onShown?.invoke()
+            }
         }
     }
 

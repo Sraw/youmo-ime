@@ -207,6 +207,22 @@ class FloatingCodeStripUatTest {
     }
 
     @Test
+    @Uat("PY-420")
+    fun theSyllablesBesideTheCodeStayWhereTheyAreAsATapGrowsTheRow() {
+        open(ImKeyboards.Chosen(pinyin = ImKeyboard.KEYS14))
+        typing("ni hao", syllables = arrayOf("ni", "mi"))
+        niHao(-1, 6)
+        val end = h.inputView.findViewById<View>(R.id.code_row_end)
+        assertEquals(View.INVISIBLE, end.visibility)
+        val kept = end.width
+        h.touch(codeText(), KeyboardHarness.Touch(4 * dp, codeText().height / 2f))
+        niHao(0, 1)
+        assertEquals(View.VISIBLE, end.visibility)
+        assertEquals(kept, end.width)
+        assertTrue("$kept", kept >= 48 * dp - 1)
+    }
+
+    @Test
     @Uat("PY-423")
     fun aScreenReaderReachesEachSyllable() {
         open()

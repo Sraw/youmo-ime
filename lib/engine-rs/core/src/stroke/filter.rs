@@ -164,8 +164,9 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
         self.listed = on;
     }
 
-    fn per_character(&self) -> bool {
-        self.mode == StrokeMode::PerChar && !self.listed
+    // one syllable's characters listed: each of them is a first
+    fn way(&self, mode: StrokeMode) -> StrokeMode {
+        if self.listed { StrokeMode::Head } else { mode }
     }
 
     pub fn with_mode(mut self, mode: StrokeMode) -> Self {
@@ -462,7 +463,7 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
 
     // how many characters the strokes and tones reach into a candidate
     fn per_char(&self) -> usize {
-        let strokes = if self.per_character() { self.drawn.len() } else { 0 };
+        let strokes = if self.way(self.mode) == StrokeMode::PerChar { self.drawn.len() } else { 0 };
         strokes.max(self.tones.len())
     }
 
@@ -576,10 +577,9 @@ impl<'s, 'a> StrokeFilter<'s, 'a> {
     }
 
     fn strokes_fit(&self, chars: &[i32]) -> bool {
-        if self.per_character() {
-            chars.iter().zip(&self.drawn).all(|(&c, &d)| self.starts_with(c, &[d]))
-        } else {
-            self.starts_with(chars[0], &self.drawn)
+        match self.way(self.mode) {
+            StrokeMode::Head => self.starts_with(chars[0], &self.drawn),
+            StrokeMode::PerChar => chars.iter().zip(&self.drawn).all(|(&c, &d)| self.starts_with(c, &[d])),
         }
     }
 
