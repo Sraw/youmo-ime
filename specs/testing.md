@@ -510,7 +510,7 @@ them from their sources (`web/theme-maker/.gitignore` keeps them out): the sourc
 generated blocks read from `generated/<id>.json` (each carries only the ones its `page.html` has a slot
 for: the maker `youmo-format`, `youmo-engine-icons`, `youmo-bar-icons` and `youmo-examples` (from `examples/`), the layout maker `youmo-layout-examples`, `youmo-format`,
 `youmo-engine-icons` and the engine), and the
-Content-Security-Policy's `script-src` set to each script's SHA-256 (seven on the maker, eight on the layout maker;
+Content-Security-Policy's `script-src` set to each script's SHA-256 (eight on the maker, nine on the layout maker;
 nothing else runs, a script not hashed is refused). The pages' tests (`maker.test.mjs`, `layout-maker.test.mjs` for the layout page) assemble them in memory and fails
 when a generated block is missing or the CSP's hashes are not its scripts'. Commit `src/` and
 `generated/`; CI, the tests and `dev/serve.mjs` assemble the pages.
@@ -534,6 +534,21 @@ site is `index.html` with the engine put in: the Pages workflow leaves `src/`, `
 The banner that recommends the skill (`.ai-tip`, once under the top bar and once in 新建, which covers the page on a first visit) and its
 steps (`#ai-panel`) are both pages': `src/ai.js` measures its height for the preview;
 `src/ai-steps.html` is how the skill is installed, put in both by `assemble.mjs`. `test/ai-tip.mjs`, run by both smoke tests, drives it.
+
+The two tabs at the top (`#pages`: 做主题, 做键盘) are both pages' too: links between two pages, `src/tabs.js` in the head. Two rules hold them: whatever is on the page
+when a tab is pressed is in the draft or asked about, and what opens on coming back is the newest of this window's or asked about.
+- Pressed, a tab waits for what is being worked on (files read, pictures made: `T.during`; not the picking of a file, which an older browser never says was cancelled), 15 s
+  at most, and leaves only with what the page shows in the draft: written again where it is not there any more, asked about (`#leave-panel`) where it cannot be (the store
+  refusing, a layout past its size, the limit) or where another window's draft has taken its place.
+- Each draft has an id. The window's `sessionStorage` note (`youmo-tabs`) lists the ids it wrote or took up on each page: a draft of another id is another window's, also in a
+  duplicated tab, whose copy of the note ends at the copying. The note also keeps the preview's environment and the editing's tab with the draft they were left with.
+- A new keyboard nothing was changed in goes in the draft over the one before, kept with it (`under`): 撤销 gives that one back, 丢弃 asks about it.
+- That a tab was pressed is in the note too (`to`, `when`), read once as the next page's head runs and taken away, good for a minute: a reload, a bookmark, another window or
+  a tab opened with the middle button is none, and asks. With no `sessionStorage` every page asks.
+- A page 后退 gives back older than this window's draft is loaded anew. 新建 and the draft's question take `#pages` in while open, so the tabs work over them.
+
+`node web/theme-maker/test/tabs-smoke.mjs` (CI's unit test job, with the other two; `SHOTS=<folder>` for its pictures) drives all of it (`tabs-lost.mjs`: what must not be lost), and holds
+the top parts to one place on both pages at five sizes. Headless Chromium loads a page again on 后退, so a page given back as it was is told by the event alone.
 
 The skill for AI agents (`web/theme-maker/skill/`, `youmo-theme-layout.zip` beside the page): `node web/theme-maker/tools/pack-skill.mjs <out.zip | folder>`
 puts in the format's reference (`docs/`), the examples, the engine built and the maker's own scripts, none of them kept twice.
@@ -564,7 +579,7 @@ has `'wasm-unsafe-eval'` for it (Chrome 97, Firefox 102, Safari 16; unpacking it
 113, Safari 16.4). The engine is not
 in git: the page assembled without `--engine` has `NO_ENGINE` (a comment) in its `youmo-engine` script. `node web/theme-maker/tools/assemble.mjs --engine [out]` writes
 the page with the build's engine in that script and the CSP's hash of it (`out`: `build/index.html`,
-not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/page.html`. The
+not in git); the Pages workflow publishes that, and `dev/serve.mjs` serves it at `/theme-maker/` (the layout maker at `/theme-maker/layout/`, so the pages' links to each other work). The
 four subset fonts (`fonts/`, `tools/subset-fonts.py`: Roboto and Noto Sans CJK SC from Robolectric's
 runtime, cut to what a keyboard shows, 160 KB) are in git, in a `youmo-fonts` style as data URLs: they
 depend on no engine code, as `youmo-engine-icons` depends on the app's drawables only. The page's test

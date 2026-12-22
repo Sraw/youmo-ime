@@ -104,6 +104,29 @@ export async function late({ b, js, check, url }) {
   const restored = cutsOf(await source());
   check(Math.abs(width(restored.landscape) - half) < 2 && await js(`document.querySelectorAll('#problems li.error').length`) === 0, 'a crop let go, the page closed before it is ready: 恢复 has it: ' + JSON.stringify(restored));
 
+  // ---- a restored crop dragged back to where it was while it is under way: gone from the draft too ----
+  await slow(0);
+  await wait(800);
+  const store = `window.YoumoMaker.idbStore(indexedDB)`;
+  const src = await js(`window.YoumoForm.picture(document.getElementById('source').value).src`);
+  await js(`(async () => { const M = window.YoumoMaker, d = await M.draft(${store}); await M.keepDraft(${store}, d.doc, d.env, [{ src: ${JSON.stringify(src)}, orientation: 'landscape', rect: [10, 10, 410, 160] }]); })()`);
+  const slowly = await b.send('Page.addScriptToEvaluateOnNewDocument', { source: `{ const real = window.__toBlob = HTMLCanvasElement.prototype.toBlob; HTMLCanvasElement.prototype.toBlob = function (...a) { setTimeout(() => real.apply(this, a), 5000); }; }` });
+  await b.send('Page.navigate', { url: 'about:blank' });
+  await b.send('Page.navigate', { url });
+  await until(`!!document.getElementById('restore-panel')?.open`, 600);
+  await b.send('Page.removeScriptToEvaluateOnNewDocument', slowly);
+  await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+  await until(`!document.getElementById('main').inert`, 300);
+  await tab('background');
+  await until(`document.querySelectorAll('#tab-background .crop input[type=range]').length === 2`);
+  const cuts = await source();
+  await js(`(() => { const z = document.querySelectorAll('#tab-background .crop input[type=range]')[1]; z.dispatchEvent(new Event('change')); })()`);
+  await wait(1200);
+  const uncut = await js(`window.YoumoMaker.draft(${store}).then((d) => d.crops.length)`);
+  await wait(5000);
+  check(uncut === 0 && await source() === cuts, 'a restored crop dragged back while it is under way: not in the draft any more: ' + uncut);
+  await js(`HTMLCanvasElement.prototype.toBlob = window.__toBlob`);
+
   // ---- two presses of 保存 while a crop is ready: one file ----
   const toast = () => js(`document.getElementById('toast').textContent`);
   const press = (id) => js(`document.getElementById('${id}').click()`);
@@ -210,4 +233,46 @@ export async function late({ b, js, check, url }) {
   await until(`!document.getElementById('preview-stale').hidden`);
   const undrawn = await js(`[document.getElementById('preview').getBoundingClientRect().height, document.getElementById('preview-stale').textContent]`);
   check(undrawn[0] === 0 && /现在画不出来/.test(undrawn[1]), 'another theme that cannot be drawn: no keyboard of the last one: ' + undrawn);
+
+  // ---- another theme made while a crop is under way: its ↶ and 保存 do not wait for that one ----
+  {
+    const files = () => js(`window.__files`);
+    await fresh();
+    await make('Material');
+    await photo();
+    await js(`(() => { window.__files = 0; const u = URL.createObjectURL; URL.createObjectURL = (x) => { window.__files++; return u(x); }; })()`);
+    const named = (n) => js(`(() => { const t = document.getElementById('source'); t.value = t.value.replace(/ name="[^"]*"/, ' name="${n}"'); t.dispatchEvent(new Event('input')); t.dispatchEvent(new Event('change')); })()`);
+    await slow(8000);
+    await zoom(0, 2);
+    await wait(200);
+    await make('夜湖');
+    const made = await source();
+    await named('改了名');
+    await until(`!document.getElementById('undo').disabled && window.YoumoMaker.themeName(document.getElementById('source').value) === '改了名'`);
+    await wait(600); // the text is read a moment after the last letter
+    const from = Date.now();
+    await js(`document.getElementById('undo').click()`);
+    await until(`document.getElementById('source').value === ${JSON.stringify(made)}`, 80);
+    const undone = Date.now() - from;
+    await js(`document.getElementById('save').click()`);
+    await until(`window.__files > 0 || document.getElementById('export-panel').open`, 80);
+    const took = Date.now() - from;
+    if (await js(`document.getElementById('export-panel').open`)) await js(`document.querySelector('#export-panel button[value=save]').click()`);
+    await until(`window.__files > 0`, 80);
+    check(await source() === made && await files() === 1 && took < 4000, 'another theme made while a crop is under way: ↶ and 保存 at once: ' + [undone, took, await source() === made, await files()]);
+    await js(`document.getElementById('saved-panel').close()`);
+
+    // ---- 保存 waiting for a crop, another theme made: not that one saved instead ----
+    await slow(0);
+    await wait(8000);
+    await photo();
+    await slow(1500);
+    await js(`window.__files = 0`);
+    await zoom(0, 2);
+    await js(`document.getElementById('save').click()`);
+    await wait(200);
+    await make('Material');
+    await wait(2500);
+    check(await files() === 0 && !(await js(`document.getElementById('export-panel').open`)) && /保存没有做/.test(await js(`document.getElementById('toast').textContent`)), '保存 waiting, another theme made: nothing saved, and said: ' + await js(`document.getElementById('toast').textContent`));
+  }
 }

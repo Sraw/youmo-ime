@@ -1,5 +1,5 @@
 <!doctype html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-maker="layout">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -10,6 +10,9 @@
 <script id="youmo-ai">
 {{ai}}
 </script>
+<script id="youmo-tabs">
+{{tabs}}
+</script>
 <style>
 {{base-css}}
 {{css}}
@@ -19,6 +22,10 @@
 </style>
 </head>
 <body>
+<nav id="pages" aria-label="做主题还是做键盘">
+  <a data-page="theme" href="../">做主题</a>
+  <a data-page="layout" href="./" aria-current="page">做键盘</a>
+</nav>
 <header id="top" inert>
   <button id="file" aria-haspopup="menu">文件</button>
   <div id="file-menu" class="menu" role="menu" hidden>
@@ -28,7 +35,6 @@
     <button data-act="phone" role="menuitem">怎么装进手机…</button>
     <button data-act="help" role="menuitem">帮助</button>
     <button data-ai="open" role="menuitem" aria-haspopup="dialog">让 AI 替你排键盘…</button>
-    <button data-act="themes" role="menuitem">去做主题…</button>
   </div>
   <button id="undo" title="撤销" aria-label="撤销">↶</button>
   <button id="redo" title="重做" aria-label="重做">↷</button>
@@ -36,11 +42,10 @@
   <span class="grow"></span>
   <button id="dark" aria-pressed="false">浅色</button>
   <button id="help-button">帮助</button>
-  <a class="link" href="../">主题制作</a>
   <button id="save" class="primary">保存</button>
 </header>
 <aside class="ai-tip" aria-label="让 AI 替你做">
-  <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张键盘的图，它做好布局文件，在这里打开或导入 App 就能用。</p>
+  <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张图，它做好布局文件，在这里打开或导入 App 就能用。</p>
   <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
   <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
 </aside>
@@ -102,7 +107,7 @@
   <form method="dialog">
     <h2 tabindex="-1" autofocus>新建键盘布局</h2>
     <aside class="ai-tip" aria-label="让 AI 替你做">
-      <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张键盘的图，它做好布局文件，在这里打开或导入 App 就能用。</p>
+      <p><b>让 AI 替你排键盘</b>：说出键想怎么放，或给它一张图，它做好布局文件，在这里打开或导入 App 就能用。</p>
       <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
       <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
     </aside>
@@ -158,7 +163,7 @@
       <li>「问题」里有错误时不能保存（App 会拒收），提醒可以不管。点一条就到那个键或那一项。</li>
       <li>右上角「保存」。装进手机的步骤保存后会列出来，也在「文件 › 怎么装进手机…」里。</li>
     </ol>
-    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
+    <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复；点最上面的「做主题」去配颜色，再点「做键盘」回来，直接接着做。什么都不会上传。</p>
     <p>布局文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-format.md" target="_blank" rel="noopener">布局格式参考（docs/layout-format.md）</a>；
       这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/layout-maker.md" target="_blank" rel="noopener">docs/layout-maker.md</a>。</p>
     <p><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你排键盘…</button></p>

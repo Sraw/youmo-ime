@@ -31,19 +31,21 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
   assert.equal(blockOf(page, 'youmo-engine'), NO_ENGINE);
   assert.equal(blockOf(page, 'youmo-lib'), readFileSync(join(src, 'lib.js'), 'utf8').replace(/\n+$/, ''));
   assert.equal(JSON.parse(blockOf(page, 'youmo-format')).limits.fileBytes > 0, true);
-  for (const [id, file] of [['youmo-ai', 'ai.js'], ['youmo-form', 'form.js'], ['youmo-maker', 'maker.js'], ['youmo-layout-maker', join('layout', 'layout-maker.js')], ['youmo-layout-edit', join('layout', 'layout-edit.js')], ['youmo-ui', join('layout', 'ui.js')]]) {
+  for (const [id, file] of [['youmo-ai', 'ai.js'], ['youmo-tabs', 'tabs.js'], ['youmo-form', 'form.js'], ['youmo-maker', 'maker.js'], ['youmo-layout-maker', join('layout', 'layout-maker.js')], ['youmo-layout-edit', join('layout', 'layout-edit.js')], ['youmo-ui', join('layout', 'ui.js')]]) {
     assert.equal(blockOf(page, id), readFileSync(join(src, file), 'utf8').replace(/\n+$/, ''), id);
   }
   assert.ok(page.includes(readFileSync(join(src, 'style.css'), 'utf8').replace(/\n+$/, '') + '\n' + readFileSync(join(LAYOUT_SRC, 'style.css'), 'utf8').replace(/\n+$/, '')));
   const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page)[1];
   const run = [...page.matchAll(/<script(?![^>]*type="application\/json")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.equal(run.length, 8);
+  assert.equal(run.length, 9);
   assert.match(csp, /default-src 'none'/);
   assert.ok(!/unsafe-inline'[^;]*;/.test(/script-src [^;]*;/.exec(csp)[0]));
   assert.deepEqual(/script-src ([^;]*);/.exec(csp)[1].split(' '), ["'wasm-unsafe-eval'"].concat(run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'")));
-  assert.match(page, /<a class="link" href="\.\.\/">主题制作<\/a>/);
-  // up with its help and examples (§14, W3): the theme maker's top bar links it, and Pages puts it up
-  assert.match(assemble(), /<a class="link" href="layout\/">键盘布局<\/a>/);
+  // the two tabs, the same on both but for the addresses and which is lit: links, not role=tab (two pages)
+  const tabs = (p) => /<nav id="pages"[\s\S]*?<\/nav>/.exec(p)[0];
+  assert.match(tabs(page), /href="\.\.\/">做主题<\/a>[\s\S]*href="\.\/" aria-current="page">做键盘<\/a>/);
+  assert.match(tabs(assemble()), /href="\.\/" aria-current="page">做主题<\/a>[\s\S]*href="layout\/">做键盘<\/a>/);
+  for (const p of [page, assemble()]) assert.ok(!/role="tab"/.test(tabs(p)));
   assert.match(page, /<button id="help-button">帮助<\/button>/);
   const help = /<dialog id="help-panel">[\s\S]*?<\/dialog>/.exec(page)[0];
   assert.ok(help.includes('docs/layout-format.md') && help.includes('docs/layout-maker.md'), 'the help links the docs');
@@ -712,7 +714,7 @@ test("a theme pack's boards are offered made layouts of the user's, as the app's
 // (form.js, maker.js, style.css) count here too, for what only the theme maker uses of them
 test('the layout maker built is no bigger than its budget', () => {
   const page = assemble(LAYOUT_SRC, ENGINE);
-  assert.ok(Buffer.byteLength(page) <= 3_070_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
+  assert.ok(Buffer.byteLength(page) <= 3_085_000, 'the page is ' + Buffer.byteLength(page) + ' bytes');
   assert.ok(statSync(ENGINE).size < Buffer.byteLength(page));
 });
 

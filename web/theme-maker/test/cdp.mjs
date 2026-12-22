@@ -24,8 +24,8 @@ export function chromium() {
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
 
 /**
- * [shell] (a headless Chromium) started on a page of its own, driven over the DevTools protocol: `{send(method, params),
- * close()}` (close: a promise, done once Chrome has exited and its profile is gone); its profile a temporary folder
+ * [shell] (a headless Chromium) started on a page of its own, driven over the DevTools protocol: `{send(method, params, session),
+ * close()}`; [session]: another tab's, attached to with Target.attachToTarget; `frames`: a screencast's, base64 (close: a promise, done once Chrome has exited and its profile is gone); its profile a temporary folder
  * named after [name], the caller. One that never comes up throws with `notRun` set (the smoke tests' "not run", exit 2).
  */
 export async function browser(shell, name) {
@@ -67,14 +67,16 @@ async function launch(shell, name) {
   }
   let id = 0;
   const waiting = new Map();
+  const frames = []; // Page.startScreencast's
   ws.addEventListener('message', (e) => {
     const m = JSON.parse(e.data);
     if (m.id && waiting.has(m.id)) { waiting.get(m.id)(m); waiting.delete(m.id); }
+    if (m.method === 'Page.screencastFrame') { frames.push(m.params.data); send('Page.screencastFrameAck', { sessionId: m.params.sessionId }); }
   });
-  const send = (method, params = {}) => new Promise((resolve, reject) => {
+  const send = (method, params = {}, sessionId = undefined) => new Promise((resolve, reject) => {
     const n = ++id;
     waiting.set(n, (m) => (m.error ? reject(new Error(method + ': ' + m.error.message)) : resolve(m.result)));
-    ws.send(JSON.stringify({ id: n, method, params }));
+    ws.send(JSON.stringify({ id: n, method, params, sessionId }));
   });
   // the profile taken away once Chrome is gone: while it exits it still writes there (ENOTEMPTY now and then)
   const exited = new Promise((r) => proc.once('exit', r));
@@ -84,5 +86,5 @@ async function launch(shell, name) {
     await Promise.race([exited, wait(5000)]);
     rmSync(dir, { recursive: true, force: true, maxRetries: 5, retryDelay: 200 });
   };
-  return { send, close };
+  return { send, close, frames };
 }

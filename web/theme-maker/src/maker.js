@@ -400,11 +400,11 @@
     }
     return act(false);
   }
-  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. */
-  function keepDraft(store, d, env, crops = []) {
-    return locked(store, (serial) => keepDraftNow(store, d, env, crops, serial));
+  /** [crops]: the crops let go and not in [d] yet, `{src, orientation, variant, rect}` each. [id]: what this one is told by from any other; [under]: a layout's text it stands over, not to be lost with it. */
+  function keepDraft(store, d, env, crops = [], { id, under } = {}) {
+    return locked(store, (serial) => keepDraftNow(store, d, env, crops, { id, under }, serial));
   }
-  async function keepDraftNow(store, d, env, crops, serial) {
+  async function keepDraftNow(store, d, env, crops, more, serial) {
     try {
       const before = await store.get(DRAFT);
       const prev = before && before.v === 4 ? before.files : null;
@@ -416,7 +416,7 @@
         keptFiles.set(store, kept);
         await store.put(filesKey(id), { id, files: d.files });
       }
-      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now() });
+      await store.put(DRAFT, { v: 4, doc: { xml: d.xml, layouts: d.layouts }, files: kept.id, env, crops, at: Date.now(), ...more });
       wrote.add(store);
       const gone = kept.own.filter((x) => x !== kept.id);
       if (first && serial) {
@@ -451,10 +451,17 @@
         } else if (!kept || kept.id !== v.files) return null;
         else files = kept.files;
       }
-      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at };
+      return { doc: doc(v.doc.xml, files || {}, v.doc.layouts || {}), env: v.env || null, crops: v.crops || [], at: v.at, key: keyOf(v), under: v.under || null };
     } catch (e) {
       return null;
     }
+  }
+  // one written before drafts had an id: by its time
+  const keyOf = (v) => v.id || 'at ' + v.at;
+  /** Which draft is kept, without its files: `{key, xml, under}`, null for none. */
+  async function draftHead(store) {
+    const v = await locked(store, () => store.get(DRAFT));
+    return v && v.doc ? { key: keyOf(v), xml: v.doc.xml, under: v.under || null } : null;
   }
   function dropDraft(store) {
     return locked(store, () => dropDraftNow(store));
@@ -1208,7 +1215,7 @@
 
   root.YoumoMaker = {
     THEME_XML, UNDO_LIMIT, DEVICES, KEYBOARD_DP, FORMS, BOARDS, ENV, FIELDS, IMES, ZH_PUNCTUATION,
-    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
+    doc, themeName, withName, fromBuiltin, PICTURE_SAVE, DECODE_BUDGET, pictureFile, rasterProblem, nameProblem, soundsProblem, saveProblems, decodableImages, openError, open, save, same, History, keepDraft, draft, draftHead, dropDraft, idbStore, shape, deviceOf, envJson, restoreEnv, contrast, wordContrast, faint, check, layoutText, oldGroupFaces, openLayout, layoutOf, groups, ignoredNotice, exportCheck, animatedWebp, animatedStill, keepsAnimated, iconsOf, exampleDoc, ICON_LABEL, iconLabel, iconPicture,
     withMinApp, minAppNotice, SKIN_EXTENSIONS, SKIN_PIXELS, SKIN_NOTES, SKIN_NOTES_HEAD, SKIN_FORMATS, isSkinFile, skinError, skinNoteLines, lacks, openSkin, skinLayouts, skinLayoutsText,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

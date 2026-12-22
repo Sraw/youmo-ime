@@ -22,13 +22,23 @@ button[aria-pressed="true"], button[aria-selected="true"] { background: var(--ac
 .muted { color: var(--muted); font-size: 12px; }
 .grow { flex: 1; }
 .link { color: var(--accent); font-size: 12px; white-space: nowrap; }
-#top { display: flex; gap: 4px; align-items: center; padding: 6px 8px; background: var(--panel); border-bottom: 1px solid var(--line); position: relative; }
+/* the two makers' tabs, at one place on both pages: fixed, so a dialog takes them over its backdrop with nothing moving */
+:root { --bar: 47px; --pages: 0px; --start: 188px; }
+@media (pointer: coarse), (max-width: 899px) { :root { --bar: 53px; } }
+@media (max-width: 539px) { :root { --pages: 41px; --start: 8px; } }
+body { padding-top: var(--pages); }
+#pages { position: fixed; z-index: 4; top: 0; left: 0; width: 176px; height: var(--bar); display: flex; font-size: 15px; background: var(--panel); border: solid var(--line); border-width: 0 1px 1px 0; }
+#pages a { flex: 1; display: flex; align-items: center; justify-content: center; padding-top: 3px; border-bottom: 3px solid transparent; color: var(--muted); text-decoration: none; -webkit-tap-highlight-color: transparent; }
+#pages a[aria-busy] { background: var(--soft); color: var(--ink); }
+@media (hover: hover) { #pages a:hover { background: var(--soft); color: var(--ink); } }
+#pages a[aria-current] { background: none; color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+#pages a:focus-visible { outline: 2px solid var(--accent); outline-offset: -3px; }
+@media (max-width: 539px) { #pages { width: 100%; height: var(--pages); border-right: 0; } }
+/* the tabs seen over them, never under */
+#new-panel, #restore-panel { inset-block-start: max(var(--bar), var(--pages)); max-height: calc(100% - max(var(--bar), var(--pages)) - 24px); }
+#top { display: flex; gap: 4px; align-items: center; height: var(--bar); flex: none; padding: 6px 8px 6px var(--start); background: var(--panel); border-bottom: 1px solid var(--line); position: relative; }
 #top .name { font-weight: 600; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; max-width: 30vw; }
-/* a phone's width: the top bar's buttons and links on two lines rather than past the screen or a link one character a line */
-@media (max-width: 480px) {
-  #top { flex-wrap: wrap; }
-}
-.menu { position: absolute; top: 100%; left: 8px; z-index: 5; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
+.menu { position: absolute; top: 100%; left: var(--start); z-index: 5; display: flex; flex-direction: column; background: var(--panel); border: 1px solid var(--line); border-radius: 6px; padding: 4px; }
 .menu[hidden] { display: none; }
 .menu button { border: 0; text-align: left; }
 /* the phone first (060-render-p3 §5.1): the preview the top 40 %, fixed; the editing under it, scrolling */
