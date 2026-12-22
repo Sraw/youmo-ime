@@ -687,6 +687,9 @@ async function main() {
     };
     const c1 = async () => (await source()).match(/<key id="c1"[^>]*>/)[0];
     check(/输入什么就打什么；要跟着中英文变的逗号、句号，用「功能键」里的/.test(await js(`document.getElementById('tab-key').textContent`)), 'the 字符键 field says what it types');
+    await addChar('{');
+    check(/label="｛" send="commit:\{"/.test(await c1()) && /键上只能画成全角的/.test(await js(`document.getElementById('toast').textContent`)), 'a 字符键 {: its face the full-width one, said: ' + await c1());
+    await js(`document.getElementById('undo').click()`); await wait(400);
     await addChar('？');
     check(/label="？" send="？"/.test(await c1()), 'a 字符键 ？ as entered: ' + await c1());
     await press('跟着中英文变');

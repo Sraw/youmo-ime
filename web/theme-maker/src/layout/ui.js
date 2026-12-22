@@ -773,6 +773,7 @@
         const v = text.value;
         if (!v) return;
         add(LE.charKey(xmlNow(), v, source));
+        if (LE.faceOf(v) !== v) toast('键上只能画成全角的 ｛ ｝，打出来还是「' + v + '」');
       })),
       h('p', { className: 'muted' }, '输入什么就打什么；要跟着中英文变的逗号、句号，用「功能键」里的'),
       fns,

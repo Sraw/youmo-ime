@@ -390,16 +390,19 @@
 
   /**
    * The send= that types [text] as it is. A half-width character sent as a key may be turned into its Chinese mark or
-   * full width, or pick a candidate; a Chinese one is left, and as a key it keeps what is typed before it whole.
+   * full width, or pick a candidate, and a letter of any script sent as one goes by Shift; a Chinese one is left, and
+   * as a key it keeps what is typed before it whole.
    */
-  const sendOf = (text) => ([...text].length === 1 && !/[\s!-~]/.test(text) ? text : 'commit:' + text);
+  const sendOf = (text) => ([...text].length === 1 && !/[\s!-~]/.test(text) && text === text.toLowerCase() && text === text.toUpperCase() ? text : 'commit:' + text);
+  // a { in label= opens a binding and nothing escapes it: its full-width look stands for it
+  const faceOf = (text) => text.replaceAll('{', '｛').replaceAll('}', '｝');
 
   /** A new character key typing [text] as entered, whatever is typed with; its own name (§12.3). */
 
   function charKey(xml, text, source = null) {
     const i = LM.info(xml) || {};
     const id = freeId(xml, 'c1', null, source);
-    return el('key', { id, label: text, send: sendOf(text), shortcut: i.id + '/' + id });
+    return el('key', { id, label: faceOf(text), send: sendOf(text), shortcut: i.id + '/' + id });
   }
 
   // a function key's face in the palette, where its label is a binding or an icon
@@ -751,7 +754,7 @@
   root.YoumoLayoutEdit = {
     PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
-    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, FOLLOWS, lettersOf, merge, coverage,
+    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, faceOf, FOLLOWS, lettersOf, merge, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };
