@@ -852,16 +852,25 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         else if (!left.from.sensitive) left.text.append(event.text)
     }
 
-    /** One field, from its start to another's: its restarts are the same one. */
-    private class FieldRun(val sensitive: Boolean)
+    /**
+     * One field, from its start to another's: its restarts are the same one. [nowhere]: a window with no text box, or a
+     * terminal that says no more than one does, so nothing is offered there.
+     */
+    private class FieldRun(val sensitive: Boolean, val nowhere: Boolean = false) {
+        var next: FieldRun? = null
+
+        /** What another field did not take is gone by it. */
+        val drops get() = sensitive && !nowhere
+    }
 
     /** A focus out under way, asked for in [from]; [text]: what it put in after its field was left. */
     private class Leaving(val from: FieldRun) {
         val text = StringBuilder()
     }
 
-    /** What its field did not take before it was left; [offered] once. */
-    private class Unwritten(val text: String) {
+    /** What its field did not take before it was left; from [said] on, what a talk left at [start]. */
+    private class Unwritten(val text: String, val start: FieldRun?, val said: Int) {
+        /** Its notice is up. */
         var offered = false
 
         /** No field since: the next one offers it. */
@@ -889,15 +898,21 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
             // its events are handled on the main thread by then
             withContext(NonCancellable + Dispatchers.Main) {
                 leaving = null
-                if (left.text.isNotEmpty() && !fieldRun.sensitive) keepUnwritten(left.text.toString())
+                if (left.text.isNotEmpty() && !fieldRun.drops) keepUnwritten(left.text.toString(), from) else offerUnwritten()
             }
         }
     }
 
-    private fun keepUnwritten(text: String) {
-        // after what waits or is offered already
-        val before = unwritten?.takeIf { !it.over }?.text.orEmpty()
-        val left = Unwritten(before + text).also { it.fieldless = startedWith == null }
+    /** [from]: the field it was written in by hand; null: said. */
+    private fun keepUnwritten(text: String, from: FieldRun? = null) {
+        // after what waits or is offered already, but what was written goes ahead of what a talk left at the next start
+        val waits = unwritten?.takeIf { !it.over }
+        val before = waits?.text.orEmpty()
+        val start = if (from == null) fieldRun else from.next
+        val said = waits?.takeIf { it.start === start }?.said ?: before.length
+        val left = if (from == null) Unwritten(before + text, start, said)
+        else Unwritten(before.take(said) + text + before.drop(said), start, said + text.length)
+        left.fieldless = startedWith == null || fieldRun.nowhere
         unwritten = left
         lifecycleScope.launch(Dispatchers.Main) {
             // once the new field's keyboard is up
@@ -909,7 +924,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
 
     /** A talk's text its field, not a [sensitive] one, could not take before another replaced it. */
     fun leftUnwritten(text: String, sensitive: Boolean) {
-        if (sensitive || fieldRun.sensitive || text.isBlank()) return
+        if (sensitive || fieldRun.drops || text.isBlank()) return
         keepUnwritten(text)
     }
 
@@ -917,35 +932,53 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
     private fun offerUnwritten() {
         val left = unwritten ?: return
         // the timer stands still while the phone sleeps
-        if (left.over) unwritten = null
+        if (left.over) {
+            unwritten = null
+            return
+        }
         // again, its own notice would lapse as the second takes its place, and a password no longer take it down
-        if (windowHidden || left.fieldless || left.offered || unwritten == null) return
-        left.offered = true
+        if (windowHidden || left.fieldless || left.offered) return
         val insert = UndoChip.Undo(
             undo = {
-                unwritten = null
+                if (unwritten === left) unwritten = null
                 commitOverEngine(left.text)
             },
-            lapsed = { if (unwritten === left) unwritten = null },
+            lapsed = {
+                // put away by the old field's own commit, it is offered again as the focus out ends
+                if (leaving != null) left.offered = false
+                else if (unwritten === left && left.offered) unwritten = null
+            },
             action = R.string.left_unwritten_insert,
         )
         val shown = if (left.text.length > UNWRITTEN_SHOWN) "…" + left.text.takeLast(UNWRITTEN_SHOWN).dropWhile { it.isLowSurrogate() } else left.text
-        say(getString(R.string.left_unwritten, shown), insert, toast = false, ms = UNWRITTEN_MS)
+        left.offered = say(getString(R.string.left_unwritten, shown), insert, toast = false, ms = UNWRITTEN_MS)
     }
 
-    private fun fieldRuns(sensitive: Boolean, sameField: Boolean) {
-        if (sameField && fieldRun.sensitive == sensitive) return
-        fieldRun = FieldRun(sensitive)
+    /** The keyboard goes, its notice with it: offered again as it comes back. */
+    fun offerHides() {
+        unwritten?.offered = false
+    }
+
+    private fun fieldRuns(sensitive: Boolean, nowhere: Boolean, sameField: Boolean) {
+        if (!sameField || fieldRun.sensitive != sensitive || fieldRun.nowhere != nowhere) {
+            fieldRun = FieldRun(sensitive, nowhere).also { fieldRun.next = it }
+        }
         val left = unwritten ?: return
-        if (!sensitive) {
+        if (!sensitive && !nowhere) {
             if (left.fieldless) {
                 left.fieldless = false
                 lifecycleScope.launch(Dispatchers.Main) { offerUnwritten() }
             }
             return
         }
-        // never into a password, nor kept past one
-        unwritten = null
+        if (nowhere) {
+            left.fieldless = true
+            if (!left.offered) return
+            left.offered = false
+        } else {
+            // never into a password, nor kept past one
+            unwritten = null
+        }
         inputView?.unsay()
         candidatesView?.unsay()
     }
@@ -1755,7 +1788,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
         selection.startInput(again, attribute.initialSelStart, attribute.initialSelEnd)
         val flags = CapabilityFlags.forField(attribute, packageName)
         val sensitive = flags.hasAny(CapabilityFlag.PasswordOrSensitive)
-        fieldRuns(sensitive, sameField)
+        fieldRuns(sensitive, nowhere = attribute.isTypeNull(), sameField)
         // a restart has no onFinishInputView and the focus out below drops the engine's input: the editor's
         // preedit becomes text. Voice's tail is taken away (its talk composes it anew); the code in the field
         // is taken away when proven ours, else it floats from now on

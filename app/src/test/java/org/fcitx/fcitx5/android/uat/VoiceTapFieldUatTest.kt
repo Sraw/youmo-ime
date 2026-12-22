@@ -193,6 +193,25 @@ class VoiceTapFieldUatTest : VoiceTapUat() {
         assertTrue(h.noticeTexts().toString(), offer in h.noticeTexts())
     }
 
+    // the page tapped where it has no box, then the next box
+    @Test
+    @Uat("VO-30")
+    fun leftForAPageWithNoBoxTheNextBoxIsOfferedIt() {
+        allowMicrophone()
+        h.start(fieldId = 1) { it.setText("甲乙"); it.setSelection(0, 2) }
+        tapMic()
+        voice.heard("你好")
+        h.advance(100)
+        h.closeConnection()
+        h.service.onFinishInput()
+        h.service.onStartInput(EditorInfo().apply { packageName = h.info.packageName }, false)
+        h.advance(500)
+        assertFalse(offer in h.noticeTexts())
+        h.start(fieldId = 2)
+        h.advance(500)
+        assertEquals("" to true, text() to (offer in h.noticeTexts()))
+    }
+
     @Test
     @Uat("VO-29")
     fun textSelectedWhileTalkingIsNotComposedOver() {

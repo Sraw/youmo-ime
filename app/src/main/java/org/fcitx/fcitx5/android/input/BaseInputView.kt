@@ -594,6 +594,7 @@ abstract class BaseInputView(
         super.onWindowVisibilityChanged(visibility)
         if (visibility != VISIBLE) {
             candidateActionMenu?.dismiss()
+            if (holdsUndo) service.offerHides()
             undoChip?.dismiss()
         }
     }
