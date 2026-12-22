@@ -1346,6 +1346,144 @@ typing days; never corrected (`EN_WORD` flag) and added words kept till deleted 
 page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
 words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
 (`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, before a key where it changed) for the words it
+predicts at a sentence's start: off, only a name keeps its capital (`is_name`: the data has it with its capital alone,
+likelier so by over `NAME_MARGIN`, or with one inside; or has it not, the user's own). On the nine keys with no Shift a
+word the data has in both cases comes in lower case first, in the likelier one's place, unless the words before make the
+capital likelier by over `CAPITAL_MARGIN` (from the US; tell us): `lower_first`. A field asking for capitalised words
+has Shift pressed for the user, which the engine is not told: Street after Main is learned so.
+The user's custom phrases (A1; `TableSession.phrases`, the built-in ones not) come under a code that
+is their key, at their order but never first (`Ranking.placeCustom`, at least index 1): a table's code
+and a phrase's key are both letters, and space must still commit the code's own first, so a code
+typed blind keeps it. None where the code's lone entry commits itself (D8), nor do they stop one that does
+(`Ranking.only` passes over text); a key longer than the table's code length never shows (the code
+ends first). A wildcard's letter in a key is the letter. A key counts for `leadsAnywhere`. A phrase is text: not learned, never committing
+itself, its long press `DELETE_PHRASE` (`Action.Unpin` → `PhraseBook.remove`) learning or not.
+0.7.3's 恢复码表顺序 is gone (清空学到的 clears the tables' orders, pins and blocks stay); its event `TableOrderReset` is
+still read. 联想 follows a commit until the next key. A long press on a
+联想 offers Predictions' forget and block (block only where the table could block the text as a candidate, `SharedWords.blockable`: never a single character, since `UserLexicon` blocks a text in every reading and a character blocked would go from pinyin and strokes too), as handwriting's does: forgetting one forgets that entry's
+reading and the tables' copy of it, blocking leaves it out of 联想 from then on.
+`youmo-eval table <t.data> <set> --preset <p> --pinyin <pinyin.data> [--tier <t> --models <dir>]` measures
+the 重码 typed first after the text before, codes too short to be sorted left out.
+On pinyin.tsv (2026-10-16), the table's order → the word model (low): 五笔 76.4% → 93.3%, 二笔
+63.0% → 91.9%, 自然码 75.1% → 93.1%, 五笔拼音 79.9% → 95.0%. On the same set (2026-12-04) 五笔 98 (`wubi98`, wbx98.data) 74.5% → 94.2%, 五笔拼音 98 (`wubipinyin98`) 79.8% → 95.4%;
+`table-slips` (s0.2) recovers 3.6% of 98's slips (19.4% of the empty codes) and breaks none, 86's 3.4% (16.8%).
+
+五笔 98 is not an input method of its own: `WubiVersion` (86/98, top-level in `androidengine.conf`, one for
+五笔 and 五笔拼音) makes `EngineSettings.tableOf` resolve `engine-wubi` / `engine-wubipinyin` to the tables
+`engine-wubi98` / `engine-wubipinyin98` (`InputMethodCatalog.VERSIONS`). Sessions are made under the resolved
+id, so all a table learns under a code (its `tb:` kind, remembered words, blocks, the order reset, the merged
+order file) is each version's; the listed id, settings group and keyboard stay 86's. The app sets 98 only
+where the text pack lists both tables (`EngineBridge.configure`); a missing 98 table is no error to the
+rare-character grid (`TableRegistry.beyondBasic`).
+
+## 笔画 (the stroke input method)
+
+`InputMethodCatalog.STROKE` (`engine-stroke`), its own session (`SessionFactory.stroke`, `StrokeSession`) over
+`EngineAssets.strokeIndex()`/`strokeWords()`; not a table (a stroke string is no one character's code, and the
+table's 自动上屏/空码/顶字 rules make no sense for prefixes). Its keyboard sends `Keyboard.STROKE_KEYS` (0xF04C0 up,
+eight: h s p n z, 通配, 分词, 重输), apart from 笔画筛选's `Keyboard.STROKES`; `Keyboard.keyedChar` turns them into
+`StrokeKeys.CHARS` (U+F860–F867) and only this session reads them (`readsCode`). A hardware `h s p n z` types the
+strokes, `*` and `'` while typing.
+
+The strokes (`engine/stroke.data`, a `CodeTable` of `h s p n z` codes) are one order a character, the mainland's
+way, no other: `lexicon/stroke-order.tsv`'s shapes, then `lexicon/stroke-kinds.tsv`'s kinds for every other
+character rime-stroke had in the BMP and the rest of the 通用规范汉字表 (27,863; `youmo-dict strokes`). 笔画,
+笔画查字 and 笔画筛选 read only it, the card too where the tsv has no shapes, so all three platforms agree.
+
+- **Pattern.** The keys make a pattern of `Strokes.KEYS` letters, `*` (any stroke) and `'` (between characters; a
+  second in a row is dropped, at most 12 parts, `StrokeWords.MAX_LENGTH`). 通配 and 分词 with nothing typed type `*` and `、`, so no pattern starts
+  with `*` (a later part may); 重输 clears, idle does nothing. A key no stroke commits each part's first candidate
+  in turn, drops strokes that find nothing, then is the app's. Shown as stroke shapes with `＊` and `'`; Enter commits that, Esc clears.
+- **Characters.** `StrokeIndex.chars`: every character whose order the pattern starts, each once by code point (one
+  past the BMP is two units of the table's text). With no `*`, the
+  table's prefix range; up to `SORTED_MAX` (4096) entries are scored and sorted, more (a first or second stroke) walk
+  `Strokes.order` (the whole table likeliest first) lazily. Up to `EXPANDED_MAX` (3) `*` expand into 5^w ranges;
+  more, or a part's leading `*`, walk the order comparing each and stop at the first hits; the session looks through 3000 characters at most
+  (`StrokeSession.MAX_LOOKED`), however many 生僻字屏蔽 holds back. The order, ranks and word buckets are made on the
+  warm-up thread when 笔画 comes up (`EngineAssets.warmUp`); the ranks and buckets
+  are let go, with 笔画's session, as another input method comes up (`EngineAssets.dropStrokes`,
+  `FieldContext.context`; the table's own `order` stays with it), and a warm-up still queued then makes nothing
+  (`wantStrokes`). At most `MAX_FOUND` (300).
+- **Order.** The first `RERANKED` (64) by the text before (`TextWords.logProb`, as a table's 重码), then the two
+  likeliest characters whose strokes the pattern is whole of at places 2 and 3 (`WHOLE_PLACES`; one already in the
+  first three stays where it is and keeps its place, the others moving down), then the uses (`TableHabitOrder`, always: 0.7.3's `[Stroke] OrderPolicy` orders nothing now; it stays in the schema and in backups for `order_notice_due` alone, above) and a pin, both under
+  `Code(Kinds.table("strokes"), pattern)`, the kind 笔画查字's blocks use; a pattern with `*` is never learned under.
+- **Words.** With a `'`, `StrokeWords.find`: the sentence model's words of 2–12 characters each of whose parts its
+  character's orders start (an empty last part: not typed yet), likeliest by the `Score` given, asked once a word as
+  the buckets are made (kept in a `FloatArray` by id, 1.6 MB): `StrokeWords.of` (the app's `EngineAssets` and youmo-eval's `stroke-input` alike, `splitScore`) scores a word the likelier of whole
+  and as split (`TextWords.logProb` with no text before), as the model mostly splits some (是不是 whole scores
+  −6.5); whole stays in the max as the 16 743 words past the model's score `<unk>` whole, often above their split. A
+  2-character shortcut of the split gave the same scores but no time (about 330 ms on a Mac either way), so none. Bucketed by the characters' first strokes (775
+  buckets; a character past the BMP in none, a word being held to its parts a UTF-16 unit each), each bucket likeliest first and merged; a first part fewer
+  than `FEW_ENTRIES` (512) table entries start (a whole character typed) instead walks the words of each of its
+  characters (`byFirst`: by length, first character, likeliest first). 40 000 words looked at most (`MAX_LOOKED`),
+  5 000 where a part is empty or starts with `*` and the first part is not few (`MAX_LOOKED_ANY`); a word is held
+  to the parts by `Vocabulary.length`/`char`, its text made only for a match. Made on the warm-up thread (`build`: 0.5 s
+  on a Mac, 1 s on an emulator), else on a thread of their own at the first 分词 (`ready`: the warm-up behind,
+  failed or never run; at a lower priority, an Error caught; after two failed makings none till 笔画 comes up anew; a making under way stops when 笔画 is left (`StrokeWords.drop` from `EngineAssets.dropStrokes`, looked at every 4 096 words) and none starts after); a
+  lookup never waits for them, listing the characters alone till they are made; sorted as score and id packed in a `LongArray`, kept as the ids and the scores by id, the
+  `Score` let go after (the accessors `fun interface`s, as function types box each call: about 13 MB allocated for
+  the 390 000 words). Words of 5–12 characters (6 588) are in no bucket (5^n mostly empty): one `long` list likeliest
+  first, walked whole up to `MAX_LOOKED` (`BUCKETED` 4 the longest bucketed). First, up to `TYPED_FIRST` (4) of what
+  was put in whole lately (`Habits.typedWhole`: `wordUses` with no reading in the last 30 typing days, by 笔画 or a
+  table, most used then last used, the 5 000 first of all lengths, gathered once a day and each commit's put in place, `habits::Whole`)
+  that the parts match, however many strokes each character had then; the rest after the dictionary's first 64. A word of a run
+  alone, never picked (`Habits.typed_apart`), waits: the dictionary's first five, one such, its next four, three such
+  (`APART_AMONG`), the rest after the 64; picked by 分词 it is the user's and of the first. The user's words come from a
+  cache by length, in no order, a length gathered at its first use and then changed by the texts the model tells
+  (`UserModel::own_texts_changed_since`, as a table's coded words); those the parts match (each first character looked up once, `FirstMatches`)
+  are sorted by their counts at each key: owned words most typed first, then the hand-added ones (`added_texts`, read anew as
+  `added_changes` moves, none while habits are off); two at most
+  ahead of the dictionary's (`OWN_FIRST`), the
+  rest after its first 64; a word blocked in pinyin (`blocksText`) is neither. Then, where the dictionary found
+  fewer than `MAX_FOUND`, the parts are 4 at most, and no part is empty or starts with `*`, words made of two (`composed`: at each split the
+  first side's 8 likeliest, a character by `StrokeIndex.chars` or a word by `find`, each with the other side's 64, a
+  side's walk 5 000 at most, `COMPOSED_LOOKED`), none the lists above have, by `TextWords.logProb` after the text
+  before (the session's `Scratch`), 10 at most (`COMPOSED_MAX`): what the dictionary has not whole (能不能, of 能 and
+  不能). A word the dictionary lacks made of each part's likeliest character of just its strokes (`of_wholes`: 日'王; parts of 3
+  strokes or more, none with `*`), not already among the typed or the user's words, goes second (`WHOLE_PLACES[0]`), as such a character is among
+  characters; the habits may still move it. Then those used (`Habits.used`) or pinned under the code that the parts match, wherever the model now puts
+  them. The uses order all these; `why` then says 按每个字的笔顺认出来 (`Reason::Strokes`: `Tier::Alone` under the strokes' kind) of a word in `typedWhole` or `typed_apart`, 你的词 of an own one, where no use under these strokes does. The typed, own and hand-added words are held to the parts by code point (人𬌗 is two). Then the first part's characters (`charsFound`), a pick
+  committing that one and leaving the rest typed (none left, `p'`: a pick as any, 联想 after); not by the uses after words,
+  whose ranks (`offers` FORGET, `why`) they would replace; alone, and by it, where no word is found.
+- **After.** 联想 as a table's (`Predictions`). A word typed with 分词, picked whole or part by part, 2–12 Chinese characters
+  the dictionary lacks, is the user's at its first commit (`Row::SPLIT`), so pinyin and the tables type it too; undone with
+  that commit; never one deleted (buried) or blocked. A forget buries the user's words alone (theirs by the record, imported or hand-added;
+  `Forget`'s last byte): a dictionary's or a recalled word has its uses gone, and is learned again. An import of a buried word lifts that, so taking its batch back is no deletion. A block from a table,
+  笔画, handwriting or a prediction, none of them read by keys typed, takes every reading of the text (`UserModel::however_read`). 忘掉 and 屏蔽 of a word (two characters or more) are the shared list's, whatever strokes it was typed by; a character's, or a word with no reading's, are the pattern's alone. Characters typed one at a time (`TableRun`, as a table's) make no word of the user's: as the run ends, and at the 分词 that starts the next
+  word, up to two of its words (`table_run_words::recalled`: the model's split's stretches of single characters, 2–12 once grammar's are off the
+  ends, 甜王 of 甜王来了; and its own words with a character past the BMP, which the strokes' dictionary lacks) are written as event `RunTyped` 19,
+  snapshot row `RunRow` 51, which older builds keep unread; it and `WordUseRow` end with the commit the text was last put in by, for the
+  order of one day's. 分词 recalls them at once (`typed_apart`); nothing else reads them. Gone with the run's last commit undone, with 忘掉, 清空学到的, and after 30 typing days unused. Picks are `KeyedRows` of kind `tb:strokes`.
+- **Speed.** `youmo-eval stroke-input <pinyin.data> <stroke.data> <set> [--split]
+  [--limit <n>]`: each sample typed a character at a time in its order with the text before as context,
+  every key timed; how many strokes until each character is first (or on the first page), and with `--words`
+  each dictionary word by 分词 with 1–3 strokes a character; probes time the keys the index helps least (a first
+  stroke, a leading `*`, a word, 分词 right after a whole character). A key's
+  allocation was held under 2 MB on a table of the size with 10 000 user words.
+
+## English
+
+`EnglishSession`: word-at-a-time, as Gboard. The candidates are the word typed and what it may be
+(`EnglishDecoder`: spelt, started, or spelt with a slip); a key typed as one beside it costs by where
+the tap fell (`Action.Key.touch`, kept a place each beside the input; 061-neighbour-english): pinyin's
+`SlipCost` (σ 10 dp, never below 0), at most `far` (a tap in a key's middle costs about as much: 2.2–2.8 on
+a phone's keys 32–36 dp wide), the fixed `near` where a key has no place (a hardware key, TalkBack); a word that is none is corrected and
+space commits the correction; backspace right after takes it back and that word is never corrected
+again; so is a word picked over its correction, and one whose correction a tap back takes back
+(`Corrections`: the cursor put right after a correction of the field's last few, the word typed is
+the one candidate). Space after a word adds a space and predicts; punctuation moves that space
+behind it; double space is a full stop. Inside an address in a plain text field (`inAddress`: the
+run of ASCII back to the last space has `@` or `://`, or is `www`/`www.`…, read off the session's
+128-char edge, which a Context fills with only `HOST_CHARS`, 64), `.` is the address's as `@` is:
+no space after, the session's own space before it taken back, none before a glide after it; its
+words are neither corrected nor learned; nor is the rest of a word gone on with after its space was deleted or the
+cursor put behind a part of it (`tail`: the edge ends in a letter, or an apostrophe after one). `EnglishUser` reads the words from `learn.log`, each word
+committed an `EN_COMMIT` (prev, word, typed, how; its flags byte as `COMMIT`'s): counts over the last 30
+typing days; never corrected (`EN_WORD` flag) and added words kept till deleted on the English
+page, which gives a word back to correction. Typed twice is not enough (D11). `Misspellings` corrects common misspellings the web taught the model as
+words. Auto-capitalisation is the keyboard's (`AutoCaps`), not the engine's, which is told the setting
+(`EngineSettings.english_sentence_caps`, `HostCore::set_sentence_caps`, before a key where it changed) for the words it
 predicts at a sentence's start: off, only a name keeps its capital. On the nine keys with no Shift a word the data has
 in both cases comes in lower case, before its capital, and a name (in the data with its capital alone, or `NAME_MARGIN`
 likelier so, or with one inside) at `NAME_COST` (`lower_first`).

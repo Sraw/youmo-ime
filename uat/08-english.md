@@ -28,14 +28,14 @@
 
 ### EN-46 [P1] 九键在句子中间打词先出小写，名字照本来的写法
 - **前提**：B0-英文，英文的 **键盘** 选「九键」，**句首自动大写** 关着。
-- **操作**：打 I 空格、saw 空格，按 6 2 9，看候选；删光这三下，按 7 2 9 7；删光，按 4 6 6 4 5 3；删光，点一下 Shift 再按 6 2 9。
-- **预期**：依次最先是「may」（May 在它后面）、「says」（不是 Rays）、「Google」；按了 Shift 是「May」。
-- **JVM**：Rust `a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written`；设备上不跑。
+- **操作**：打 I 空格、saw 空格，按 6 2 9，看候选；删光这三下，按 4 6 6 4 5 3；删光，点一下 Shift 再按 6 2 9。清空，打 tell 空格，按 8 7；清空，打 from 空格 the 空格，按 8 7。
+- **预期**：依次最先是「may」（May 在它后面）、「Google」；按了 Shift 是「May」；tell 后面是「us」，from the 后面是「US」。
+- **JVM**：Rust `a_word_on_the_nine_keys_is_in_lower_case_first_and_a_name_as_it_is_written`、`the_words_before_choose_the_capital_on_the_nine_keys_and_a_pair_keeps_the_likelier_ones_place`；设备上不跑。
 
 ### EN-47 [P1] 关掉句首自动大写，句首联想的词是小写，名字除外
 - **前提**：B0-英文，**句首自动大写** 关着（基线）。
 - **操作**：打 ok，连按两下空格（「ok. 」），看联想；到英文设置打开 **句首自动大写**，回来再打一遍。
-- **预期**：关着时联想的普通词是小写（the 这类），I 和 London 这类名字还是大写；打开后都是大写开头（The）。
+- **预期**：关着时联想是小写的 the、this、it，只有 I 还是大写；打开后都是大写开头（The、This）。
 - **JVM**：Rust `a_word_predicted_at_a_sentences_start_has_a_capital_by_the_setting_a_name_its_own`、`the_sentence_capitals_setting_reaches_the_engine`；设备上不跑。
 
 ### EN-04 [P0] 改错了马上退格恢复原样，以后不再改；在英文词库里能恢复
