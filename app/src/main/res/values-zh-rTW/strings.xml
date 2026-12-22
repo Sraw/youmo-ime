@@ -1293,7 +1293,7 @@
         <item quantity="other">%1$d 個詞沒有拼音（只能併入使用者詞庫）</item>
     </plurals>
     <string name="import_into_title">併入哪個詞庫？</string>
-    <string name="import_into_base">適合大而雜的詞庫，例如專業詞庫：詞能打出來，依常用程度排，不會擠掉常用詞。</string>
+    <string name="import_into_base">適合大而雜的詞庫，例如專業詞庫：詞能打出來，依常用程度排，不會擠掉常用詞。筆畫打不出這些詞。</string>
     <string name="import_into_user">別的輸入法的詞表作為匯入的詞：排在你的詞後面、詞庫內建的同音詞前面，不進整句，選過兩次就成了你的詞。整批可以在「匯入的詞」裡撤掉。使用者詞庫匯出的檔案也從這裡原樣匯回。</string>
     <string name="words_page_hint">不想看到某個詞，可以在「使用者詞庫」裡封鎖，或在鍵盤上長按它</string>
     <string name="dict_change_failed">修改失敗</string>
@@ -1475,7 +1475,7 @@
     <string name="home_clipboard_summary">剪貼簿歷史、表情膚色</string>
     <string name="home_hardware_summary">候選窗、快捷鍵、每頁候選數</string>
     <string name="home_backup_summary">設定、詞、主題和剪貼簿存成一個檔案</string>
-    <string name="word_packs_hint">使用者詞庫的詞排得靠前，選得越多越靠前；還沒選過的，一般從第二個排起。拼音和碼表都用這些詞，英文詞庫在英文的設定裡。</string>
+    <string name="word_packs_hint">使用者詞庫的詞排得靠前，選得越多越靠前；還沒選過的，一般從第二個排起。拼音、碼表、筆畫都用這些詞，英文詞庫在英文的設定裡。</string>
     <string name="layer_base_recommended">基礎詞庫（推薦）</string>
     <string name="imported_lists">匯入的詞</string>
     <string name="imported_lists_summary">從別的輸入法匯入的詞表，可以整批撤掉</string>

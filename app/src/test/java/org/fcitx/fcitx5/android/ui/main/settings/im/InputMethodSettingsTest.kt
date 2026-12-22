@@ -150,7 +150,9 @@ class InputMethodSettingsTest {
             else -> error("$row")
         }
         // one list whose choices reach different input methods: said in the docs, not under it
-        assertEquals(emptyList<String>(), notFor(AppPrefs.KEY_DRAWING))
+        // 笔画's keys are strokes: nothing is drawn over them, though 展开候选's bar filters there as elsewhere
+        listOf(AppPrefs.KEY_DRAWING, AppPrefs.STROKE_PLAIN_KEYS).forEach { assertEquals(it, listOf(InputMethodCatalog.STROKE), notFor(it)) }
+        assertEquals(emptyList<String>(), notFor(EngineSettings.STROKE_SINGLES))
         assertEquals(emptyList<String>(), notFor(AppPrefs.AUTO_PAIRS))
         // the section says English for all of it: under a row, only an exception
         assertEquals(emptyList<String>(), notFor(EngineSettings.PREDICTION))

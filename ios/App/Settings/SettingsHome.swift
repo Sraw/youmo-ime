@@ -80,13 +80,13 @@ struct SettingSection: Identifiable {
 enum SettingTexts {
     static var shared: [SettingSection] {
         let all = [
-            SettingItem(id: "key_drawing", title: "在键上划",
+            SettingItem(id: "key_drawing", title: "在键上划", summary: "不适用：笔画。",
                         look: .plain(names: [("Glide", "滑行输入"), ("StrokeFilter", "笔画筛选"), ("Off", "关")])),
             SettingItem(id: "stroke_lift", title: "笔画筛选灵敏度",
                         summary: "手指划多远才算笔画、不算点按这个键，按按下的那个键的高度算。高：短笔画也能认出；低：点按时手指滑一点也还是点按。滑行输入不用这一项",
                         look: .plain(names: [("High", "高（0.32 个键高）"), ("Medium", "中（0.48 个键高）"), ("Low", "低（0.8 个键高）")])),
             SettingItem(id: "stroke_plain_keys", title: "只从没有下滑命令的键起笔",
-                        summary: "开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔"),
+                        summary: "开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔。不适用：笔画。"),
             SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画或打辅助码后，紧跟在第一个候选后面放几个单字",
                         look: .levels([(0, "关")] + (1...5).map { (Int64($0), "\($0)") })),
             SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔",

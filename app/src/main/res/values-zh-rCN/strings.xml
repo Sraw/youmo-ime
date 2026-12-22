@@ -1293,7 +1293,7 @@
         <item quantity="other">%1$d 个词没有拼音（只能并入用户词库）</item>
     </plurals>
     <string name="import_into_title">并入哪个词库？</string>
-    <string name="import_into_base">适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。</string>
+    <string name="import_into_base">适合大而杂的词库，比如专业词库：词能打出来，按常用程度排，不会挤掉常用词。笔画打不出这些词。</string>
     <string name="import_into_user">别的输入法的词表作为导入的词：排在你的词后面、词库自带的同音词前面，不进整句，选过两次就成了你的词。整批可以在「导入的词」里撤掉。用户词库导出的文件也从这里原样导回。</string>
     <string name="words_page_hint">不想看到某个词，可以在「用户词库」里屏蔽，或在键盘上长按它</string>
     <string name="dict_change_failed">修改失败</string>
@@ -1475,7 +1475,7 @@
     <string name="home_clipboard_summary">剪贴板历史、表情肤色</string>
     <string name="home_hardware_summary">候选窗、快捷键、每页候选数</string>
     <string name="home_backup_summary">设置、词、主题和剪贴板存成一个文件</string>
-    <string name="word_packs_hint">用户词库的词排得靠前，选得越多越靠前；还没选过的，一般从第二个排起。拼音和码表都用这些词，英文词库在英文的设置里。</string>
+    <string name="word_packs_hint">用户词库的词排得靠前，选得越多越靠前；还没选过的，一般从第二个排起。拼音、码表、笔画都用这些词，英文词库在英文的设置里。</string>
     <string name="layer_base_recommended">基础词库（推荐）</string>
     <string name="imported_lists">导入的词</string>
     <string name="imported_lists_summary">从别的输入法导入的词表，可以整批撤掉</string>

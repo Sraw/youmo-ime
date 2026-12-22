@@ -29,6 +29,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **笔画用分词能打一整句了**：每个字打头几笔，中间按 **分词**，「晚上回家吃饭」这样最多十二个字的句子也拼得出；每个字打三笔左右，整句排第一的多了。只打两笔时，先列前几个字的词（「晚上」「晚上回家」），和拼音一样，选了它剩下的笔画留着接着选。以前五个字以上词典里没有的，只有第一个字的候选。
 - 笔画设置里的 **调频** 去掉了，一直按你的选择排，和拼音、码表一样；以前关着的，升级后会用上已经学到的顺序，不想要的长按选 **忘掉**。用分词打时，打过一样多次的词最近打的在前；带「𬌗」这类手机上要两个编码单元的字的词（你打过的、手动加的）也能用分词打出；**为什么排在这** 写明「你打过的词，按每个字的笔顺认出来」。
 - 笔画打错了能在中间改：点编码行（或在空格上滑）把光标移过去，接着点的笔画、**通配**、**分词** 插在那里，退格删光标前的一笔，和五笔这些码表一样。安卓、鸿蒙、iPhone 都有。
+- 设置里对笔画没有用的项写明了「不适用：笔画」（**在键上划**、**只从没有下滑命令的键起笔**），并入基础词库时也说明笔画打不出那些词。
 - 导入的词库里的词，笔画用 **分词** 也打得出了，排在词典的词后面；上屏两次就成了你的词。并入基础词库的大词库不在内。
 - 笔画的候选里也有表情、符号和日期了，跟拼音、码表用同样的开关：打全 丶乛丶丶「心」后面有 ❤️，「今天」后面有日期。
 - 整句和候选里，近几年的新词比以前容易出来一点；常用词几乎不受影响。要导入新的文字包。
@@ -137,6 +138,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - **Whole sentences in strokes with 分词**: the first few strokes of each character with **分词** between them now make sentences of up to twelve characters (晚上回家吃饭); with about three strokes each the sentence is often first. With only two each, the words of the first characters are listed first (晚上, 晚上回家), as in pinyin, and picking one leaves the other strokes to go on with. Before, five characters or more that the dictionary lacks listed the first character alone.
 - The strokes' **调频** switch is gone: their candidates always follow your picks, as pinyin's and the tables' do (if it was off, what was learned meanwhile shows after the upgrade; hold a candidate and choose **忘掉** to drop it). With 分词, words typed equally often are listed last typed first; your words with a character such as 𬌗, two code units long, can be typed too; and **为什么排在这** says when a word was recognised by its characters' strokes.
 - Strokes can be put right in the middle: tap the code row (or slide on space) to move the cursor there; strokes, 通配 and 分词 go in at the cursor and backspace takes the stroke before it, as in the tables. On Android, HarmonyOS and iPhone.
+- Settings that do nothing for strokes say so (**在键上划**, **只从没有下滑命令的键起笔**), as does merging a list into the base dictionary, whose words strokes cannot type.
 - Words of the lists you imported can be typed in strokes with **分词**, after the dictionary's; put in twice they are yours. Dictionaries merged into the base one are not among them.
 - Strokes list emoji, symbols and dates too, by the same settings as pinyin and the tables: ❤️ after 心, the date after 今天.
 - Recent words come up a little more readily, in sentences and among candidates; common ones hardly move. This comes with the new text pack.

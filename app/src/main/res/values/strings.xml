@@ -1326,7 +1326,7 @@
         <item quantity="other">%1$d words without pinyin (user dictionary only)</item>
     </plurals>
     <string name="import_into_title">Merge it into which dictionary?</string>
-    <string name="import_into_base">For big, mixed dictionaries, such as a specialist one: its words can be typed, ranked by how common they are, without pushing everyday ones aside.</string>
+    <string name="import_into_base">For big, mixed dictionaries, such as a specialist one: its words can be typed, ranked by how common they are, without pushing everyday ones aside. Strokes cannot type them.</string>
     <string name="import_into_user">Another input method\'s list is imported: its words come after yours and before the dictionary\'s of the same pinyin, never inside sentences, and one becomes yours once you pick it twice. A list can be undone whole under Imported lists. A file the user dictionary exported comes back in here as it was.</string>
     <string name="words_page_hint">To stop a word showing, block it in User dictionary, or long-press it on the keyboard</string>
     <string name="dict_change_failed">Could not change it</string>
@@ -1508,7 +1508,7 @@
     <string name="home_clipboard_summary">Clipboard history, emoji skin tone</string>
     <string name="home_hardware_summary">Candidate window, shortcuts, candidates per page</string>
     <string name="home_backup_summary">Settings, words, themes and clipboard history in one file</string>
-    <string name="word_packs_hint">The user dictionary\'s words rank high, higher the more you pick them; one not yet picked usually starts from second place. Pinyin and the tables use these words; the English words are in English\'s settings.</string>
+    <string name="word_packs_hint">The user dictionary\'s words rank high, higher the more you pick them; one not yet picked usually starts from second place. Pinyin, the tables and strokes use these words; the English words are in English\'s settings.</string>
     <string name="layer_base_recommended">Base dictionary (recommended)</string>
     <string name="imported_lists">Imported lists</string>
     <string name="imported_lists_summary">Lists imported from other input methods, each undone whole</string>

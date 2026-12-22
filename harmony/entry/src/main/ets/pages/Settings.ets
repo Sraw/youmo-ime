@@ -960,7 +960,7 @@ struct SettingsPage {
     this.section('所有输入法')
     Column() {
       pickRow({
-        title: '在键上划', summary: '', choices: KEY_DRAWINGS, value: this.s.drawing, said: '', id: 'settings-key-drawing', offered: true,
+        title: '在键上划', summary: '不适用：笔画。', choices: KEY_DRAWINGS, value: this.s.drawing, said: '', id: 'settings-key-drawing', offered: true,
         wide: this.long(KEY_DRAWINGS), pick: (i: number) => this.put(KEY_DRAWING, KEY_DRAWINGS[i][0])
       })
       if (this.s.drawing === DRAWS_STROKES) {
@@ -971,7 +971,7 @@ struct SettingsPage {
           pick: (i: number) => this.put(STROKE_LIFT, STROKE_LIFTS[i][0])
         })
         this.switchRow({
-          title: '只从没有下滑命令的键起笔', summary: '开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔', key: STROKE_PLAIN_KEYS,
+          title: '只从没有下滑命令的键起笔', summary: '开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔。不适用：笔画。', key: STROKE_PLAIN_KEYS,
           on: this.s.strokePlainKeys, yes: true, no: false
         })
       }
