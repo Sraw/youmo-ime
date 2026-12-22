@@ -72,6 +72,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 笔画：打了几画按回车上屏、再退格删掉，前面刚学会的词不再跟着忘掉；用 **分词** 打到一半就放进符号或表情时，后面没见过的字不再和前面的连成你的词。
 - 五笔拼音：带 `z` 的拼音（`zai`、`zhong`、`xianzai`）按拼音算，不再当成万能键：「在」排在五笔猜出来的字前面，选过的会往前排，长按也有 **固定首位**、**往后排**、**屏蔽**。
 - 滑行输入：移动过光标以后再点另外的读法，不再把原来的拼音留半截在后面；码表里点一个打满就自动上屏的，后面照样给联想和表情；**拼** 开着时划的按拼音查，不再当成码表的编码。
+- 候选词注音和词卡：小女儿、试管婴儿、幸运儿、弄潮儿这些词的「儿」读 ér，不再当成儿化。
 
 ### Main changes
 
@@ -135,6 +136,7 @@ Each release lists its **main changes** (new features, large improvements), its 
 - Strokes: a few strokes put in with Enter and then deleted no longer take back the word learned just before them; with a **分词** pattern half picked, a symbol or an emoji put in no longer makes a word of yours out of characters you never saw.
 - Wubi Pinyin: a `z` in pinyin (`zai`, `zhong`, `xianzai`) is a letter, no longer the wildcard. 在 comes before the characters guessed from Wubi codes, picks move up, and a long press has **固定首位**, **往后排** and **屏蔽**.
 - Glide typing: tapping another reading after moving the cursor no longer leaves part of the old pinyin behind; in the tables, one whose code commits itself is followed by its predictions and emoji; and with **拼** on a glide is looked up as pinyin, not as a table code.
+- Readings beside candidates and on word cards: the 儿 of 小女儿, 试管婴儿, 幸运儿 and 弄潮儿 is read ér, not as the r of 儿化.
 
 ---
 

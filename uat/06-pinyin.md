@@ -1196,3 +1196,9 @@
 - **操作**：划 n-i-h-a-o；点编码行 i 和 h 之间；点第一个候选后面的「鸟」（或别的读法）。再划一次，把光标移到最前面，再点。九键、五笔（划 w-q-i-y）各来一遍。
 - **预期**：每次框里只有点的那个词，编码行收起，不留 `hao`。
 - **JVM**：Rust `another_reading_of_a_glide_replaces_it_wherever_the_cursor_is`。
+
+### PY-363 [P2] 候选词注音：小女儿、幸运儿的「儿」读 ér，孙女儿、哪儿照旧是儿化
+- **前提**：B0-拼音，**候选词注音** 选拼音。空框。
+- **操作**：依次打 xiaonver、xingyuner、shiguanyinger、sunnver、naer，看候选上的注音；长按「小女儿」看词卡。
+- **预期**：小女儿 xiǎo nǚ ér、幸运儿 xìng yùn ér、试管婴儿 shì guǎn yīng ér；孙女儿 sūn nǚ r、哪儿 nǎ r。词卡和候选上的一样。
+- **JVM**：Rust `a_word_a_child_word_ends_is_read_er_apart_and_the_rest_keep_their_r`。

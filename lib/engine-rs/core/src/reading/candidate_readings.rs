@@ -57,20 +57,11 @@ const ERHUA_PINYIN: &str = "r";
 const ERHUA_ZHUYIN: &str = "ㄦ";
 // readings of a word tried at most: 7 characters of 3 readings each (Predictor's)
 const MAX_READINGS: usize = 2187;
-// words whose final 儿 means child or son, read ér
-const CHILD: [&str; 19] = [
-    "女儿",
-    "婴儿",
-    "幼儿",
-    "孤儿",
-    "男儿",
-    "胎儿",
-    "宠儿",
-    "患儿",
-    "健儿",
+// words whose final 儿 means child or son, read ér: every word one of these ends (小女儿)
+const CHILD_ENDS: [&str; 11] = ["女儿", "婴儿", "幼儿", "孤儿", "男儿", "胎儿", "宠儿", "患儿", "健儿", "弃儿", "育儿"];
+// and these whole (打小儿 and 多少儿 are 儿化)
+const CHILD: [&str; 28] = [
     "少儿",
-    "弃儿",
-    "育儿",
     "新生儿",
     "早产儿",
     "混血儿",
@@ -78,6 +69,26 @@ const CHILD: [&str; 19] = [
     "娇儿",
     "妻儿",
     "生儿",
+    "孩儿",
+    "小儿",
+    "黄口小儿",
+    "孙儿",
+    "侄儿",
+    "吾儿",
+    "爱儿",
+    "病儿",
+    "痴儿",
+    "产儿",
+    "初生儿",
+    "亲生儿",
+    "双生儿",
+    "孪生儿",
+    "幸运儿",
+    "弄潮儿",
+    "畸形儿",
+    "流浪儿",
+    "巨大儿",
+    "外孙儿",
 ];
 
 fn is_high(u: u16) -> bool {
@@ -394,6 +405,8 @@ impl<'d> CandidateReadings<'d> {
             && w.text.ends_with('儿')
             && w.syllables.last().is_some_and(|&s| s == syllables().id("er") || s == syllables().id("r"))
             && !CHILD.contains(&w.text.as_str())
+            // 孙女儿 is 孙女 with 儿化
+            && (w.text == "孙女儿" || !CHILD_ENDS.iter().any(|e| w.text.ends_with(e)))
     }
 
     // the one place a reading is written: in zhuyin none for an unknown tone, which would read as tone 1
