@@ -692,6 +692,20 @@ async function main() {
     await wait(1000);
     const again = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, /^草稿打不开/.test(window.__asked || ''), document.getElementById('main').inert]`);
     check(String(again) === 'true,false,true,true' && await js(draftOf) === whole, 'a draft that does not open, not dropped: asked again, 新建 not shown, the draft as it was: ' + again);
+    // OK on dropping one that does not open, a newer one kept by another tab while that was asked: the newer asked about.
+    // Its confirm cannot wait for a write, so the draft is swapped as the page reads it again
+    await js(`(() => {
+      const M = window.YoumoMaker, real = M.draft, no = window.confirm;
+      window.confirm = () => {
+        window.confirm = no;
+        M.draft = async (s) => { M.draft = real; const d = await real(s); await M.keepDraft(s, M.doc(M.withName(d.doc.xml, '别的页'), d.doc.files, d.doc.layouts), M.ENV); return real(s); };
+        return true;
+      };
+    })()`);
+    await js(`document.querySelector('#restore-panel button[value=restore]').click()`);
+    await wait(1200);
+    const swapped = await js(`[document.getElementById('restore-panel').open, document.getElementById('new-panel').open, document.getElementById('restore-text').textContent]`);
+    check(swapped[0] && !swapped[1] && /「别的页」/.test(swapped[2]) && await js(draftOf) !== '', 'a draft that does not open dropped, a newer one kept meanwhile: that one asked about, not dropped: ' + swapped);
     // another tab keeps a newer one meanwhile: 丢弃 asks about that one, 恢复 takes the newest
     await js(`window.YoumoMaker.restoreEnv = window.__real; window.__asked = ''`);
     await keepNamed('新一点');
