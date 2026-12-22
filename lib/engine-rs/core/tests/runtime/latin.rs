@@ -187,6 +187,30 @@ fn a_glide_in_a_field_cleared_since_it_was_written_has_no_space_before() {
     });
 }
 
+/// The capital a sentence's start gives goes on a word written in lower case alone: iPhone is no IPhone.
+// @Uat("EN-44")
+#[test]
+fn a_name_with_a_capital_inside_keeps_its_own_at_a_sentences_start() {
+    let mut w = World::new();
+    w.put(youmo_engine::runtime::assets::files::ENGLISH_DATA, english(&["hello", "iPhone"]));
+    w.run(|e| {
+        for (typed, digits, meant) in [("Hello", "43556", "Hello"), ("Iphone", "474663", "iPhone")] {
+            field(e, "");
+            e.keys(ENGLISH, typed);
+            assert_eq!(text(&e.press(ENGLISH, event::CHAR, ' ' as i32).commit), format!("{meant} "));
+            field(e, "");
+            for (i, d) in digits.bytes().enumerate() {
+                let upper = if i == 0 { 10 } else { 0 };
+                e.press(ENGLISH, event::CHAR, NINE_DIGITS.0 + i32::from(d - b'0') + upper);
+            }
+            assert_eq!(text(&e.press(ENGLISH, event::CHAR, ' ' as i32).commit), format!("{meant} "), "{digits}");
+        }
+        field(e, "");
+        e.keys(ENGLISH, "IPHO");
+        assert!(e.listed(ENGLISH).contains(&"IPHONE".to_string()), "all capitals typed");
+    });
+}
+
 #[test]
 fn the_nine_keys_digits_spell_english_and_a_keypads_picks_while_they_do() {
     hello().run(|e| {

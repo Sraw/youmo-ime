@@ -82,9 +82,12 @@ fn take_last(t: &[u16], n: usize) -> Text {
     t[t.len().saturating_sub(n)..].to_vec()
 }
 
+// a word with a capital inside keeps its own: iPhone is no IPhone
 fn first_upper(w: &[u16]) -> Text {
     let mut w = w.to_vec();
-    if let Some(c) = w.first_mut() {
+    if !w.iter().skip(1).any(|&c| is_upper(c))
+        && let Some(c) = w.first_mut()
+    {
         *c = upper(*c);
     }
     w
@@ -1337,7 +1340,7 @@ impl<'d> EnglishSession<'d> {
             .map(|(w, _)| w)
             // an empty word only a restored or damaged log holds: Kotlin's first() throws there
             .filter(|w| w.first().is_some_and(|&c| is_letter(u32::from(c))))
-            .map(|w| if start && !w.iter().skip(1).any(|&c| is_upper(c)) { first_upper(&w) } else { w })
+            .map(|w| if start { first_upper(&w) } else { w })
             .collect();
         let mut list = distinct(list);
         list.truncate(SUGGESTED + 1);
