@@ -8,30 +8,26 @@ use youmo_board::commit_check::CommitCheck;
 /// On the notice's one line.
 const SHOWN: usize = 24;
 
-/// Reads of a field that gives nothing before what was thrown at is let go of.
+/// Reads of a field that gives nothing, after a throw, before it is let sleep till the next write.
 const READS: i32 = 3;
+/// Then what was thrown at is held no longer than this.
+const HELD_MS: i64 = 5 * 60 * 1000;
 
 #[derive(Default)]
 pub(crate) struct Unwritten {
     /// The field told its cursor since it started: one that tells nothing and reads empty says nothing of a write.
     heard: bool,
-    broken: Option<Broken>,
+    threw: Option<Threw>,
     late: Option<Late>,
-    /// The text before the cursor as the last of it was kept.
-    kept_on: Vec<u16>,
+    /// Kept as the write going on began: that one landing does not let go of it.
+    fresh: Option<Vec<u16>>,
 }
 
-/// What IME Kit threw at, the app making it all the same or not, and what was typed after.
-struct Broken {
-    /// The text before the cursor, where it was, before any of it.
-    before: Vec<u16>,
-    at: i32,
-    /// All of it as typed, what was thrown at, and the rest.
-    text: Vec<u16>,
-    threw: Vec<u16>,
-    went: Vec<u16>,
+/// A write that waits was thrown at: a field that then cannot be read is held up, rather than one not to judge.
+struct Threw {
     since: i64,
     reads: i32,
+    next: i64,
 }
 
 /// What is kept of the field's own place, which it may still make: from where, how much.
@@ -52,44 +48,17 @@ fn last(text: &[u16]) -> &[u16] {
 impl Unwritten {
     pub(super) fn started(&mut self) {
         self.heard = false;
+        self.threw = None;
         self.late = None;
+        self.fresh = None;
     }
 
-    /// The field told its cursor: elsewhere than what was thrown at may leave it, that is the user's or the app's move.
-    pub(super) fn told(&mut self, begin: i32, end: i32) {
+    pub(super) fn told(&mut self) {
         self.heard = true;
-        self.broken.take_if(|b| begin != end || begin < b.at || begin > b.at + b.text.len() as i32);
     }
 
     pub(super) fn moved(&mut self) {
         self.late = None;
-    }
-
-    pub(super) fn drop_broken(&mut self) {
-        self.broken = None;
-    }
-}
-
-impl Broken {
-    // [now] is the field with [more] after what it had
-    fn is(&self, now: &[u16], more: &[u16]) -> bool {
-        let all = [&self.before, more].concat();
-        let whole = self.at as usize <= self.before.len();
-        now == all
-            || now.len() >= CommitCheck::READ as usize && all.ends_with(last(now))
-            || !whole && !self.before.is_empty() && now.ends_with(&all)
-    }
-
-    /// How much of it [now] has, and what it lacks; None where it has something else, as after an edit of the app's.
-    fn lacks(&self, now: &[u16]) -> Option<(usize, &[u16])> {
-        let landed = (0..=self.text.len())
-            .rev()
-            .filter(|&n| self.text.get(n).is_none_or(|u| !(0xDC00..0xE000).contains(u)))
-            .find(|&n| self.is(now, &self.text[..n]));
-        match landed {
-            Some(n) => Some((n, &self.text[n..])),
-            None => self.is(now, &self.went).then_some((self.went.len(), &self.threw[..])),
-        }
     }
 }
 
@@ -108,28 +77,45 @@ impl Editing {
 
     pub fn forget_unwritten(&mut self) {
         self.session.commits.forget();
-        self.unwritten.broken = None;
         self.unwritten.late = None;
+        self.unwritten.fresh = None;
+    }
+
+    /// The field told its cursor after an edit of ours.
+    pub(super) fn still_kept(&mut self) {
+        if let Some(kept) = self.unwritten.fresh.take()
+            && self.session.commits.kept().is_empty()
+        {
+            self.session.commits.keep(&kept);
+            self.unwritten.late = None;
+        }
     }
 
     /// Return, a command or the app may have changed the field: what waits is not judged.
     pub fn changed_past(&mut self) {
         self.session.commits.moved();
-        self.unwritten.broken = None;
+    }
+
+    // what waits is read for next as something is typed
+    fn sleeps(&self) -> bool {
+        self.session.commits.is_waiting() && self.unwritten.threw.as_ref().is_some_and(|t| t.reads >= READS)
     }
 
     /// Whether the text before the cursor is to be read before the next write ([check_read](Self::check_read)).
     pub fn check_asks(&self) -> bool {
-        self.session.commits.asks(self.session.selection.latest().start)
+        self.session.commits.asks(self.session.selection.latest().start) || self.sleeps()
     }
 
     pub fn check_read(&mut self, before: Option<&str>) {
+        if before.is_some() && self.sleeps() {
+            self.judge(Read { before, cursor: None });
+            self.unwritten.fresh = Some(self.session.commits.kept().to_vec()).filter(|k| !k.is_empty());
+        }
         self.session.editor.read = before.map(units);
     }
 
     /// [gone] units before the cursor about to be deleted: what takes their place is judged by the text left.
     pub(super) fn check_shorter(&mut self, gone: usize) {
-        self.unwritten.broken = None;
         let s = &mut self.session;
         let at = s.selection.latest();
         let known = s.commits.before(&mut s.editor, &[0], at.start, true);
@@ -140,89 +126,65 @@ impl Editing {
         });
     }
 
-    /// Typed behind what was thrown at: it waits with it.
-    pub(super) fn typed_on(&mut self, text: &[u16]) {
-        if let Some(b) = &mut self.unwritten.broken {
-            self.session.commits.take_waiting();
-            b.text.extend(text);
-            b.went.extend(text);
-            b.since = (self.session.clock)();
-            b.reads = 0;
+    /// IME Kit threw at a write, which the field may have made all the same: it waits as one the field told nothing of.
+    /// Where that left the cursor is read again.
+    pub fn threw(&mut self) {
+        self.stop_swipes();
+        self.lost_place();
+        if self.session.commits.is_waiting() {
+            let now = (self.session.clock)();
+            self.unwritten.threw = Some(Threw { since: now, reads: 0, next: now });
         }
     }
 
-    /// IME Kit threw at a write, [rest] of its text not said to be in.
-    pub fn broke_off(&mut self, rest: &str) {
-        let rest = units(rest);
-        let since = (self.session.clock)();
-        let waited = self.session.commits.take_waiting();
-        if rest.is_empty() {
-            return;
-        }
-        if let Some(b) = &mut self.unwritten.broken {
-            if let Some(went) = b.went.strip_suffix(&rest[..]) {
-                b.went = went.to_vec();
-                b.threw.extend(rest);
-            }
-            return;
-        }
-        // a field that does not say what it has is none to judge
-        let Some((before, text)) = waited else { return };
-        let Some(went) = text.strip_suffix(&rest[..]).map(<[_]>::to_vec) else { return };
-        let at = self.session.selection.latest().start - text.len() as i32;
-        self.unwritten.broken = Some(Broken { before, at, text, threw: rest, went, since, reads: 0 });
-    }
-
-    /// [text], the last thrown at, is another's to offer (a talk's).
-    pub fn drop_broken(&mut self, text: &str) {
+    /// Whether [text], the last thrown at, is to be offered elsewhere (handwriting's, a talk's), [read] the field right
+    /// after: not where it has it, or something else than before. One that gives nothing is gone, most often.
+    pub fn turned_away(&mut self, text: &str, read: Read) -> bool {
         let text = units(text);
-        if let Some(b) = &mut self.unwritten.broken
-            && b.text.ends_with(&text)
-            && b.threw.ends_with(&text)
-        {
-            b.text.truncate(b.text.len() - text.len());
-            b.threw.truncate(b.threw.len() - text.len());
+        let commits = &mut self.session.commits;
+        let lacks = |now: Vec<u16>| commits.unchanged(&now).unwrap_or(!now.ends_with(last(&text)));
+        let offered = read.before.map(units).is_none_or(lacks)
+            && (read.before.is_none() || read.cursor != Some(self.session.selection.latest().start));
+        if offered {
+            self.session.commits.drop_last(text.len());
         }
-        self.unwritten.broken.take_if(|b| b.text.is_empty());
+        offered
     }
 
-    /// Till the field is to be read for what waits, -1 where nothing does.
+    /// Till the field is to be read for what waits, -1 where nothing does or it sleeps.
     pub fn wait_left(&mut self) -> i32 {
         let now = (self.session.clock)();
-        let broken = self.unwritten.broken.as_ref().map(|b| (b.since + CommitCheck::WAIT_MS - now).max(0));
+        if !self.session.commits.is_waiting() {
+            self.unwritten.threw = None;
+            return -1;
+        }
+        if self.sleeps() {
+            return -1;
+        }
         let commits = &self.session.commits;
-        let waits = commits.is_waiting().then(|| commits.wait_left(now));
-        broken.into_iter().chain(waits).min().map_or(-1, |ms| ms as i32)
-    }
-
-    // [len] more units kept, after others or not ([more]): not in the field, whose cursor is at [at] after [before]
-    fn kept_more(&mut self, more: bool, len: i32, at: i32, before: &[u16]) {
-        let since = (self.session.clock)();
-        let was = self.unwritten.late.as_ref().filter(|l| more && l.at == at).map_or(0, |l| l.len);
-        self.unwritten.late = Some(Late { at, len: was + len, since });
-        self.unwritten.kept_on = last(before).to_vec();
+        let next = self.unwritten.threw.as_ref().map_or(0, |t| t.next - now);
+        commits.wait_left(now).max(next) as i32
     }
 
     /// The wait is up: [read] is the field now.
     pub fn judge(&mut self, read: Read) {
         let now = (self.session.clock)();
-        let before = read.before.map(units);
-        let had = !self.session.commits.kept().is_empty();
-        if let Some(mut b) = self.unwritten.broken.take_if(|b| now - b.since >= CommitCheck::WAIT_MS) {
-            if let Some(t) = &before {
-                if let Some((landed, lacks)) = b.lacks(t).filter(|l| !l.1.is_empty()) {
-                    self.session.commits.keep(lacks);
-                    self.kept_more(had, lacks.len() as i32, b.at + landed as i32, t);
-                }
-            } else if b.reads + 1 < READS {
-                b.reads += 1;
-                b.since = now;
-                self.unwritten.broken = Some(b);
-            }
-        }
         if !self.session.commits.is_waiting() || self.session.commits.wait_left(now) > 0 {
             return;
         }
+        if let Some(t) = &mut self.unwritten.threw {
+            if now - t.since > HELD_MS {
+                self.session.commits.moved();
+                return;
+            }
+            if read.before.is_none() {
+                t.reads += 1;
+                t.next = now + CommitCheck::WAIT_MS;
+                return;
+            }
+        }
+        self.unwritten.threw = None;
+        let before = read.before.map(units);
         let latest = self.session.selection.latest().start;
         let silent = before.as_ref().is_some_and(|t| t.is_empty()) && !self.unwritten.heard;
         let moved = latest != self.session.selection.current.start;
@@ -230,10 +192,13 @@ impl Editing {
             self.session.commits.moved();
             return;
         }
-        self.session.editor.read = before.clone();
+        self.session.editor.read = before;
+        let more = !self.session.commits.kept().is_empty();
+        let len = self.session.commits.waiting_len() as i32;
         if self.session.commits.judge(&mut self.session.editor) {
             let c = self.session.selection.current;
-            self.kept_more(had, latest - c.start, c.start, &before.unwrap_or_default());
+            let was = self.unwritten.late.as_ref().filter(|l| more && l.at == c.start).map_or(0, |l| l.len);
+            self.unwritten.late = Some(Late { at: c.start, len: was + len, since: now });
             self.session.selection.reset_to(c.start, c.end);
             self.own.clear();
             self.forget_pairs();
@@ -280,7 +245,6 @@ impl Editing {
         if !rest.is_empty() {
             commits.keep(&rest);
             commits.to_write = asked;
-            self.unwritten.kept_on = before.map(|t| last(&units(t)).to_vec()).unwrap_or_default();
         }
     }
 
@@ -300,7 +264,7 @@ impl Editing {
     /// Asked for while a write was waited for, whose wait is over: [write_kept](Self::write_kept) again.
     pub fn kept_due(&self) -> bool {
         let commits = &self.session.commits;
-        commits.to_write && !commits.is_waiting() && self.unwritten.broken.is_none() && !commits.kept().is_empty()
+        commits.to_write && !commits.is_waiting() && !commits.kept().is_empty()
     }
 
     /// The user's tap on what is kept, [before] the field's text now. After what is waited for, in the order typed.
@@ -313,14 +277,14 @@ impl Editing {
             self.session.commits.to_write = false;
             return Vec::new();
         };
-        if self.session.commits.is_waiting() || self.unwritten.broken.is_some() {
+        if self.session.commits.is_waiting() {
             self.session.commits.to_write = true;
             return Vec::new();
         }
         let kept = self.session.commits.take();
         self.unwritten.late = None;
-        // made late, by a field that tells nothing of it; not 哈 kept after 哈哈
-        if last(&now) != self.unwritten.kept_on && now.ends_with(last(&kept)) {
+        // made late, by a field that tells nothing of it
+        if now.ends_with(last(&kept)) {
             return Vec::new();
         }
         self.begin();
@@ -383,8 +347,7 @@ mod tests {
         fn throws(&mut self, text: &str) {
             self.e.place(self.at());
             self.deaf(text);
-            self.e.broke_off(text);
-            self.e.start();
+            self.e.threw();
         }
 
         fn tells(&mut self) -> bool {
@@ -493,70 +456,105 @@ mod tests {
 
     #[test]
     fn a_write_that_threw_waits_for_the_field_too() {
-        let broke = |text: &str| {
-            let mut b = Box_::new("ab");
-            b.throws(text);
+        // the field's text and what it has after 你好 threw; what is kept
+        for (text, has, kept) in
+            [("ab", "", Some("你好")), ("ab", "你好", None), ("ab", "你", None), ("ab你好", "", None)]
+        {
+            let mut b = Box_::new(text);
+            b.throws("你好");
             assert_eq!((b.e.kept(), b.e.wait_left()), (None, 800));
-            b
-        };
-        let mut b = broke("你好");
-        b.judge();
-        assert_eq!(b.e.kept().as_deref(), Some("你好"));
-        let mut b = broke("你好");
-        b.text += "你好";
-        b.judge();
-        assert_eq!((b.e.kept(), b.e.wait_left()), (None, -1));
-        // a part made, the rest not
-        let mut b = Box_::new("ab");
-        b.deaf("你好");
-        b.e.broke_off("好");
-        b.e.start();
-        b.text.push('你');
-        b.judge();
-        assert_eq!(b.e.kept().as_deref(), Some("好"));
-        // the same text there before it
-        let mut b = Box_::new("哈哈");
-        b.throws("哈");
-        b.judge();
-        assert_eq!(b.e.kept().as_deref(), Some("哈"));
-        assert_eq!((b.made().as_str(), b.e.kept()), ("哈", None));
-        // in a long text, of which a window is read
-        for lands in [false, true] {
-            let mut b = Box_::new(&"长文".repeat(40));
-            b.throws("你");
-            b.deaf("好");
-            b.text += if lands { "你好" } else { "好" };
+            b.text += has;
             b.judge();
-            assert_eq!(b.e.kept().as_deref(), (!lands).then_some("你"));
+            assert_eq!((b.e.kept().as_deref(), b.e.wait_left()), (kept, -1), "{has}");
         }
+        // kept, the next one landing lets go of it
+        let mut b = Box_::new("ab");
+        b.throws("你");
+        b.judge();
+        b.e.place(b.at());
+        b.deaf("好");
+        b.text.push('好');
+        assert!(!b.tells());
+        assert_eq!(b.e.kept(), None);
     }
 
     #[test]
     fn what_is_typed_behind_a_throw_waits_with_it() {
-        // the field's text after 你 threw and 好, 300 ms later, did or did not; what is kept
-        for (has, threw, kept) in [
-            ("你好", false, None),
-            ("好", false, Some("你")),
-            ("", false, Some("你好")),
-            ("你", false, Some("好")),
-            ("你好", true, None),
-            ("你", true, Some("好")),
-            ("", true, Some("你好")),
-            ("x", true, None),
+        // kept only where the field has none of it: which of it is there, and whose, is not known else
+        for (has, kept) in [("你好", None), ("好", None), ("", Some("你好")), ("你", None), ("x", None)] {
+            for threw in [false, true] {
+                let mut b = Box_::new(&"长文".repeat(40));
+                b.throws("你");
+                b.t.set(300);
+                b.e.place(b.at());
+                if threw {
+                    b.throws("好");
+                } else {
+                    b.deaf("好");
+                }
+                b.text += has;
+                b.judge();
+                assert_eq!((b.e.kept().as_deref(), b.e.wait_left()), (kept, -1), "{has} {threw}");
+            }
+        }
+    }
+
+    #[test]
+    fn a_box_the_app_itself_sent_and_cleared_keeps_nothing_of_a_throw_that_went_in() {
+        for told in [&[1, 3, 0][..], &[3, 0], &[0]] {
+            let mut b = Box_::new("");
+            b.throws("你");
+            b.text.push('你');
+            b.e.place(1);
+            b.deaf("好吗");
+            for &at in told {
+                b.e.moved(at, at);
+            }
+            b.text.clear();
+            b.judge();
+            assert_eq!((b.e.kept(), b.made().as_str()), (None, ""), "{told:?}");
+        }
+    }
+
+    #[test]
+    fn a_field_that_reads_empty_but_takes_text_keeps_nothing_of_a_throw() {
+        // one that never told its cursor, and one that has it where the text leaves it
+        for heard in [false, true] {
+            let mut b = Box_::new("");
+            b.e.start();
+            if heard {
+                b.e.moved(0, 0);
+            }
+            b.throws("你");
+            b.e.place(1);
+            b.deaf("好");
+            b.t.set(800);
+            b.e.judge(Read { before: Some(""), cursor: Some(2) });
+            assert_eq!((b.e.kept(), b.e.wait_left()), (None, -1), "{heard}");
+        }
+    }
+
+    #[test]
+    fn handwriting_or_a_talk_thrown_at_is_offered_elsewhere_only_where_the_field_lacks_it() {
+        for (before, cursor, offered) in [
+            (Some("ab"), Some(2), true),
+            (None, None, true),
+            (Some("ab你"), Some(3), false),
+            (Some("x"), Some(1), false),
+            (Some("ab"), Some(3), false),
         ] {
             let mut b = Box_::new("ab");
             b.throws("你");
-            b.t.set(300);
-            if threw {
-                b.throws("好");
-            } else {
-                b.deaf("好");
-            }
-            assert_eq!(b.e.wait_left(), 800);
-            b.text += has;
-            b.judge();
-            assert_eq!((b.e.kept().as_deref(), b.e.wait_left()), (kept, -1), "{has} {threw}");
+            assert_eq!(b.e.turned_away("你", Read { before, cursor }), offered, "{before:?}");
+            assert_eq!(b.e.wait_left() < 0, offered);
         }
+        // what waited before it goes on waiting
+        let mut b = Box_::new("ab");
+        b.deaf("你");
+        b.throws("好");
+        assert!(b.e.turned_away("好", Read { before: Some("ab"), cursor: Some(2) }));
+        b.judge();
+        assert_eq!(b.e.kept().as_deref(), Some("你"));
     }
 
     #[test]
@@ -586,27 +584,48 @@ mod tests {
                 assert_eq!((b.e.kept(), b.e.wait_left()), (None, -1), "{how} {threw}");
             }
         }
-        // told where it was, or where what was thrown at leaves it: not a move
-        for at in [2, 3] {
-            let mut b = Box_::new("ab");
-            b.throws("你");
-            b.e.moved(at, at);
-            b.judge();
-            assert_eq!(b.e.kept().as_deref(), Some("你"));
-        }
     }
 
     #[test]
     fn nothing_is_kept_or_put_in_while_the_field_cannot_be_read() {
-        let mut b = Box_::new("ab");
-        b.throws("你");
-        for _ in 0..READS {
-            assert_eq!(b.e.wait_left(), 800);
-            b.t.set(b.t.get() + 800);
-            b.e.judge(Read::default());
+        let unread = || {
+            let mut b = Box_::new("ab");
+            b.throws("你");
+            for _ in 0..READS {
+                assert_eq!(b.e.wait_left(), 800);
+                b.t.set(b.t.get() + 800);
+                b.e.judge(Read::default());
+                assert_eq!(b.e.kept(), None);
+            }
+            // no timer goes on
+            assert!(b.e.wait_left() == -1 && b.e.check_asks());
+            b
+        };
+        // read again at the next write: said, that one by itself; not where it has it, nor long after
+        for (has, ms, kept) in [("", 60_000, Some("你")), ("你", 60_000, None), ("", 301_000, None)] {
+            let mut b = unread();
+            b.t.set(b.t.get() + ms);
+            b.text += has;
+            b.e.place(b.at());
+            b.deaf("好");
+            assert_eq!(b.e.kept().as_deref(), kept, "{has} {ms}");
+            // that one landing leaves it, the next one does not
+            b.text.push('好');
+            assert!(!b.tells());
+            assert_eq!(b.e.kept().as_deref(), kept);
+            b.deaf("吗");
+            b.text.push('吗');
+            assert!(!b.tells());
             assert_eq!(b.e.kept(), None);
         }
-        assert_eq!(b.e.wait_left(), -1);
+        // what drops the rest drops it, and nothing kept before lasts longer for it
+        let mut b = unread();
+        b.e.changed_past();
+        assert!(!b.e.sleeps());
+        b.t.set(b.t.get() + 1000);
+        b.e.place(2);
+        b.deaf("好");
+        assert_eq!(b.e.kept(), None);
         // read at last
         let mut b = Box_::new("ab");
         b.throws("你");
@@ -623,27 +642,7 @@ mod tests {
         // one that never said what it has
         let mut b = Box_::new("ab");
         b.e.write("你");
-        b.e.broke_off("你");
-        assert_eq!(b.e.wait_left(), -1);
-    }
-
-    #[test]
-    fn offered_elsewhere_the_last_text_goes_alone() {
-        let mut b = Box_::new("ab");
-        b.throws("你");
-        b.throws("好");
-        b.e.drop_broken("好");
-        b.judge();
-        assert_eq!(b.e.kept().as_deref(), Some("你"));
-        let mut b = Box_::new("ab");
-        b.deaf("你");
-        b.throws("好");
-        b.e.drop_broken("好");
-        b.judge();
-        assert_eq!(b.e.kept().as_deref(), Some("你"));
-        let mut b = Box_::new("ab");
-        b.throws("你");
-        b.e.drop_broken("你");
+        b.e.threw();
         assert_eq!(b.e.wait_left(), -1);
     }
 
@@ -699,7 +698,7 @@ mod tests {
         b.e.check_field(false, false);
         assert!(!b.e.check_asks());
         b.deaf("你");
-        b.e.broke_off("你");
+        b.e.threw();
         assert_eq!(b.e.wait_left(), -1);
     }
 
@@ -722,8 +721,7 @@ mod tests {
         assert!(!b.tells());
         b.e.check_read(None);
         b.e.reply("the ", 0, "", " ", Read { before: Some("a teh"), cursor: Some(5) });
-        b.e.broke_off("the ");
-        b.e.start();
+        b.e.threw();
         b.text = "a ".into();
         b.judge();
         assert_eq!(b.e.kept().as_deref(), Some("the "));
@@ -744,13 +742,12 @@ mod tests {
     // @Uat("LC-60")
     #[test]
     fn an_address_put_in_past_the_session_is_not_kept_beside_its_typed_head() {
-        for (threw, left, kept) in [(false, "a@", None), (true, "a@", Some("b.com")), (true, "", Some("a@b.com"))] {
+        for (threw, left, kept) in [(false, "a@", None), (true, "a@", None), (true, "", Some("a@b.com"))] {
             let mut b = Box_::new("a@");
             b.e.check_read(Some("a@"));
             b.e.wrote_past("a@b.com", 2);
             if threw {
-                b.e.broke_off("a@b.com");
-                b.e.start();
+                b.e.threw();
             }
             b.text = left.into();
             b.judge();

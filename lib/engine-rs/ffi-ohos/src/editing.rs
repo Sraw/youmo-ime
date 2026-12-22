@@ -232,13 +232,18 @@ impl Editing {
         self.session.selection.latest().end
     }
 
-    /// Another field, or a write that threw, the cursor not known: the first it tells is no edit's, at 0 too.
+    /// Another field, the cursor not known: the first it tells is no edit's, at 0 too.
     pub fn start(&mut self) {
         self.stop_swipes();
         self.session.selection.reset_to(-1, -1);
+        self.unheard = false;
+        self.lost_place();
+        self.unwritten.started();
+    }
+
+    fn lost_place(&mut self) {
         self.session.reset_composing_state();
         self.placed = false;
-        self.unheard = false;
         self.own.clear();
         self.word.clear();
         self.slide = None;
@@ -246,7 +251,6 @@ impl Editing {
         self.owed = None;
         self.forget_pairs();
         self.forget_code();
-        self.unwritten.started();
     }
 
     /// False before the first edit, for which the cursor is read whatever was told: that may be the last field's, late.
@@ -382,7 +386,6 @@ impl Editing {
             }
             let units: Vec<u16> = text.encode_utf16().collect();
             self.session.commit_text(&units, -1);
-            self.typed_on(&units);
             self.own.push_str(text);
             if let Some((cut, _)) = self.own.char_indices().rev().nth(KEPT_CHARS) {
                 self.own.drain(..cut);
@@ -480,7 +483,7 @@ impl Editing {
         let selection = &self.session.selection;
         self.back_there = selection.current.range_equals(begin, end) && selection.latest().range_equals(begin, end);
         self.unheard = false;
-        self.unwritten.told(begin, end);
+        self.unwritten.told();
         self.session.editor.made.clear();
         // a place it told already too: a field may tell one twice
         let waited = selection.predicts(begin, end) || selection.current.range_equals(begin, end);
@@ -509,6 +512,8 @@ impl Editing {
             self.word.clear();
             self.cleared.moved();
             self.unwritten.moved();
+        } else {
+            self.still_kept();
         }
         moved
     }
@@ -610,9 +615,6 @@ impl Editing {
         self.back_there = false;
         let mut made = std::mem::take(&mut self.session.editor.made);
         self.code_ends(&mut made);
-        if made.iter().any(|e| ["move", "select"].contains(&e.kind.as_str())) {
-            self.unwritten.drop_broken();
-        }
         made
     }
 }

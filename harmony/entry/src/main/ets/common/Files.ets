@@ -102,6 +102,12 @@ export async function filled(out: OutFile, size: number, fill: () => Promise<voi
       await fill();
       out.sync();
     } catch (e) {
+      try {
+        // half of it would look good and not be restored
+        out.empty();
+      } catch (_) {
+        // said to have failed all the same
+      }
       const why = NO_SPACE.includes(Number((e as BusinessError).code)) ? SHORT : (e as Error).message;
       throw new Error(why + (old > 0 ? OLD_GONE : ''));
     }

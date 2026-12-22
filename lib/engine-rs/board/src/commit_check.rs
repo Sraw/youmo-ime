@@ -113,7 +113,7 @@ impl CommitCheck {
         self.waiting.is_some()
     }
 
-    pub(crate) fn waiting_len(&self) -> usize {
+    pub fn waiting_len(&self) -> usize {
         self.waiting.as_ref().map_or(0, |w| w.text.len())
     }
 
@@ -221,10 +221,21 @@ impl CommitCheck {
         self.set_kept(all[from..].to_vec());
     }
 
-    /// The text before what waits and what waits, to be judged by the caller instead.
-    pub fn take_waiting(&mut self) -> Option<(Vec<u16>, Vec<u16>)> {
+    /// The last [units] of what waits are asked for no longer.
+    pub fn drop_last(&mut self, units: usize) {
         self.known = None;
-        self.waiting.take().map(|w| (w.before, w.text))
+        if let Some(w) = &mut self.waiting {
+            w.text.truncate(w.text.len().saturating_sub(units));
+        }
+        self.waiting.take_if(|w| w.text.is_empty());
+    }
+
+    /// Whether [now], the field's text, says that nothing of what waits went in; None where nothing waits.
+    pub fn unchanged(&self, now: &[u16]) -> Option<bool> {
+        self.waiting.as_ref().map(|w| {
+            take_last(now, Self::READ as usize) == w.before
+                && !w.before.ends_with(take_last(&w.text, Self::READ as usize))
+        })
     }
 
     /// Whether [CommitCheck::before] would read the editor for a plain commit at `at`.

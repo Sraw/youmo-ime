@@ -243,9 +243,13 @@ export default function typingHarnessTest() {
             first.inserts = 'throws';
             h.hide();
           }),
+          await left(new FakeField(), (h: KeyboardHarness, first: FakeField) => {
+            first.inserts = 'throws-in';
+            h.hide();
+          }),
           await left(new FakeField(), (h: KeyboardHarness) =>
             h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER)))];
-        expect(rows.join()).assertEqual('刚才没上屏的：一|甲|,|甲一|,刚才没上屏的：一|甲|,|甲|');
+        expect(rows.join()).assertEqual('刚才没上屏的：一|甲|,|甲一|,刚才没上屏的：一|甲|,|甲一|,|甲|');
       }));
     // @Uat("HW-70")
     it('whatWasLeftIsOfferedInItsOrderTillPutInOnce', 0, async () => harnessCase('TypingHarness/whatWasLeftIsOfferedInItsOrderTillPutInOnce',
@@ -322,7 +326,52 @@ export default function typingHarnessTest() {
             h.close();
           }
         }
-        expect(rows.join()).assertEqual('甲你好,甲你,甲你,甲好没写进去：你，点一下输入框,甲,甲');
+        expect(rows.join()).assertEqual('甲你好,甲你,甲你,甲好,甲,甲');
+      }));
+    // @Uat("LC-60")
+    it('aBoxSentByItsOwnButtonOffersNothing', 0, async () => harnessCase('TypingHarness/aBoxSentByItsOwnButtonOffersNothing',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        h.settle();
+        field.inserts = 'throws-in';
+        Typing.text('你');
+        field.inserts = 'made';
+        Typing.text('好吗');
+        h.settle();
+        const typed = field.text;
+        field.clear();
+        h.settle();
+        h.clock.advance(3000);
+        const kept = Typing.shown.kept;
+        h.close();
+        expect(typed).assertEqual('你好吗');
+        expect(kept).assertEqual('');
+      }));
+    // @Uat("LC-60")
+    it('whatAnUnreadableFieldWasGivenIsSaidOnceItAnswers', 0, async () => harnessCase('TypingHarness/whatAnUnreadableFieldWasGivenIsSaidOnceItAnswers',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        field.insertTextSync('甲');
+        h.settle();
+        field.inserts = 'throws';
+        field.readable = false;
+        Typing.text('你');
+        h.clock.advance(4000);
+        const reads = field.reads.length;
+        h.clock.advance(60000);
+        const slept = field.reads.length === reads && Typing.shown.kept === '';
+        field.inserts = 'made';
+        field.readable = true;
+        Typing.text('好');
+        h.settle();
+        const kept = Typing.shown.kept;
+        const text = field.text;
+        h.close();
+        expect(slept).assertTrue();
+        expect(kept).assertEqual('没写进去：你，点一下输入框');
+        expect(text).assertEqual('甲好');
       }));
     // @Uat("LC-60")
     it('twoPiecesTakenLateGoOneAtATime', 0, async () => harnessCase('TypingHarness/twoPiecesTakenLateGoOneAtATime',

@@ -1022,5 +1022,6 @@ case("LC-54", needs="jvm:FieldRestartTouchUatTest.aKeyHeldIsTypedAfterItsFieldsR
 
 case("LC-60", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatAFieldDoesNotTakeIsKeptAndPutInOnce、"
-     "aThrowThatWentInIsNotOfferedAfterMoreIsTyped、twoPiecesTakenLateGoOneAtATime、aFieldThatCannotBeReadIsGivenNoCopies、"
+     "aThrowThatWentInIsNotOfferedAfterMoreIsTyped、aBoxSentByItsOwnButtonOffersNothing、"
+     "whatAnUnreadableFieldWasGivenIsSaidOnceItAnswers、twoPiecesTakenLateGoOneAtATime、aFieldThatCannotBeReadIsGivenNoCopies、"
      "aFieldHeldUpThatTakesItLateHasItOnce、whatIsKeptGoesWithItsFieldAndIsNoneInAPassword")(lambda d: None)

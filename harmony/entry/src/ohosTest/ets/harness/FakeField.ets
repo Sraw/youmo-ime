@@ -61,6 +61,12 @@ export class FakeField implements Field {
     }
   }
 
+  /** The app's own button sent it. */
+  clear(): void {
+    this.text = '';
+    this.moved(0, 0);
+  }
+
   /** The app answers again: what was put in meanwhile is made, [pieces] of it. */
   catchUp(pieces: number = this.held.length): void {
     this.inserts = 'made';

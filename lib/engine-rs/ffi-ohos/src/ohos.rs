@@ -1323,8 +1323,8 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn broke_off(&mut self, rest: String) {
-        self.inner.broke_off(&rest);
+    pub fn threw(&mut self) {
+        self.inner.threw();
     }
 
     #[napi(catch_unwind)]
@@ -1333,8 +1333,8 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
-    pub fn drop_broken(&mut self, text: String) {
-        self.inner.drop_broken(&text);
+    pub fn turned_away(&mut self, text: String, before: Option<Utf16String>, cursor: Option<i32>) -> bool {
+        self.inner.turned_away(&text, editing::Read { before: lossy(before).as_deref(), cursor })
     }
 
     #[napi(catch_unwind)]

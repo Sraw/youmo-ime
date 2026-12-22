@@ -86,8 +86,7 @@ export default function filesTest() {
         late.bytes = old.slice();
         rows.push(`${await saved(late)} ${late.bytes.length} ${late.closed}`);
       }
-      expect(rows.join()).assertEqual([`${SHORT} ${300 * 1024} 1`, `${SHORT} ${bytes.length} 1`,
-        `${SHORT}${OLD_GONE} ${300 * 1024} 1`, `${SHORT}${OLD_GONE} ${bytes.length} 1`].join());
+      expect(rows.join()).assertEqual([`${SHORT} 0 1`, `${SHORT} 0 1`, `${SHORT}${OLD_GONE} 0 1`, `${SHORT}${OLD_GONE} 0 1`].join());
     });
 
     it('with no room for it the old file is not touched; the old one makes room', 0, async () => {

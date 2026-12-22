@@ -125,6 +125,7 @@ export class Hardware {
         this.forgetting = true;
         took = true;
       } else if (route === HardRoute.APP) {
+        Typing.changedPast(up);
         return false;
       } else {
         if (!up && typesCharacter(facts)) {
@@ -138,6 +139,9 @@ export class Hardware {
       }
     }
     const taken = press.consumed || this.keys.engineTook(code, up, took);
+    if (!taken) {
+      Typing.changedPast(up);
+    }
     if (press.action !== 0) {
       this.switchIm(press.action);
     }

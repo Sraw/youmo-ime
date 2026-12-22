@@ -1331,15 +1331,31 @@ export class Typing {
         });
       }
       if (Typing.wrote === 'none' && text.length > 0) {
-        if (goesIn) {
-          Typing.edit(() => Typing.editing.dropBroken(text));
-        }
-        if (!Typing.privateField()) {
+        if ((!goesIn || Typing.turnedAway(text)) && !Typing.privateField()) {
           Typing.offerAtNext(text, false);
         }
       }
     }
     Typing.clear();
+  }
+
+  /** A key goes to the app itself, whose Return may send: what waits is not judged. */
+  static changedPast(up: boolean): void {
+    if (!up) {
+      Typing.edit(() => Typing.editing.changedPast());
+    }
+  }
+
+  // [text] was thrown at: whether the field lacks it all the same, and it is to be offered at the next one
+  private static turnedAway(text: string): boolean {
+    let away = true;
+    Typing.edit(() => {
+      const client = Typing.client;
+      if (client !== undefined) {
+        away = Typing.editing.turnedAway(text, Typing.before(client, CHECK_READ), Typing.cursor(client));
+      }
+    });
+    return away;
   }
 
   // of the field as attributes() has it: a password's is never read
@@ -2335,10 +2351,7 @@ export class Typing {
   // what the field takes nothing of, the talk itself offers
   private static saidText(text: string): Wrote {
     const wrote = Typing.text(text, '', false);
-    if (wrote === 'none') {
-      Typing.edit(() => Typing.editing.dropBroken(text));
-    }
-    return wrote;
+    return wrote === 'none' && !Typing.turnedAway(text) ? 'all' : wrote;
   }
 
   // a talk's text typed in the place of the preview that was at [at] (-1: none, or the field did not take it all)
@@ -3423,12 +3436,9 @@ export class Typing {
     let some = false;
     let last = '';
     let deleted = false;
-    let edits: FieldEdit[] = [];
-    let done = 0;
     const written = Typing.edit(() => {
       Typing.editing.checkRead(types && Typing.editing.checkAsks() ? Typing.before(client, CHECK_READ) : null);
-      edits = made();
-      for (const e of edits) {
+      for (const e of made()) {
         if (e.kind === 'insert') {
           client.insertTextSync(e.text);
           some = true;
@@ -3450,17 +3460,10 @@ export class Typing {
             hilog.warn(DOMAIN, TAG, 'enter: %{public}s', messageOf(e));
           });
         }
-        done++;
       }
     });
     if (!written) {
-      // where a deletion before it was refused, the field still has the text this was to replace
-      const rest = edits[done]?.kind === 'insert' ? edits.slice(done).map((e: FieldEdit) => e.text).join('') : '';
-      Typing.edit(() => {
-        Typing.editing.brokeOff(rest);
-        // where that left the cursor is read again
-        Typing.editing.start();
-      });
+      Typing.edit(() => Typing.editing.threw());
     }
     Typing.awaitWrite();
     // read once the field tells its cursor: read now, it may answer from before the write

@@ -575,12 +575,12 @@ export class Editing {
   /** The text before the cursor is to be read before the next text is written, for checkRead. */
   checkAsks(): boolean;
   checkRead(before: string | null): void;
-  /** IME Kit threw at a write, rest of its text not said to be in. */
-  brokeOff(rest: string): void;
+  /** IME Kit threw at a write, which the field may have made all the same: it waits as one not told does. */
+  threw(): void;
   /** Return, a command or the app may have changed the field: what waits is not judged. */
   changedPast(): void;
-  /** text, the last thrown at, is offered elsewhere. */
-  dropBroken(text: string): void;
+  /** Whether text, the last thrown at, is to be offered elsewhere, the field as read right after: not where it has it. */
+  turnedAway(text: string, before: string | null, cursor: number | null): boolean;
   /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
   waitLeft(): number;
   judge(before: string | null, cursor: number | null): void;
