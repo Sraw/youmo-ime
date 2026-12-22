@@ -368,32 +368,38 @@
     return new Set(letters).size === letters.length ? null : '分组里有重复的字母';
   }
 
-  /** A new character key typing [text] (one character: as typed; more: commit:), its own name (§12.3). */
-  // the marks with one Chinese form and one other; quotes, ; and ' do more than type themselves while pinyin is typed
-  const MARKS = [...',.?!:~()[]<>'].map((a) => [a, LM.PUNCTUATION[a]]);
+  // the marks with one Chinese form and one other; quotes, ; and ' do more than type themselves while pinyin is typed,
+  // and 二笔 types with [
+  const MARKS = [...',.?!:~()<>'].map((a) => [a, LM.PUNCTUATION[a]]);
   /** The key that types the mark [text] is a form of (`，` and `,`: `,`), null for any other text. */
   const markOf = (text) => (MARKS.find((pair) => pair.includes(text)) || [null])[0];
   // the face and the tap that go with the input method, as the app's own comma has them
   const FOLLOWS = (mark) => ({ label: '{punct:' + mark + '}', send: mark });
 
   /**
-   * How the key [a] types a mark: `{mark, zh, follows}` (`follows`: Chinese or not with the input method; else the one
-   * written, whatever is typed with), null where it types none.
+   * How the key [a] types a mark: `{mark, zh, how}`, null where it types none. `follows`: Chinese or not with what is
+   * typed; `fixed`: the one written; `face`: that one shown, what comes out turned all the same.
    */
   function markKey(a) {
     const text = (a.send || '').replace(/^commit:/, '');
     const mark = markOf(text);
     if (!mark) return null;
-    return { mark, zh: LM.PUNCTUATION[mark], follows: a.send === mark && a.label === FOLLOWS(mark).label };
+    const how = a.send !== mark ? 'fixed' : a.label === FOLLOWS(mark).label ? 'follows' : 'face';
+    return { mark, zh: LM.PUNCTUATION[mark], how };
   }
+
+  /**
+   * The send= that types [text] as it is. A half-width character sent as a key may be turned into its Chinese mark or
+   * full width, or pick a candidate; a Chinese one is left, and as a key it keeps what is typed before it whole.
+   */
+  const sendOf = (text) => ([...text].length === 1 && !/[\s!-~]/.test(text) ? text : 'commit:' + text);
+
+  /** A new character key typing [text] as entered, whatever is typed with; its own name (§12.3). */
 
   function charKey(xml, text, source = null) {
     const i = LM.info(xml) || {};
     const id = freeId(xml, 'c1', null, source);
-    const mark = markOf(text);
-    if (mark) return el('key', { id, ...FOLLOWS(mark), shortcut: i.id + '/' + id });
-    const one = [...text].length === 1 && !/\s/.test(text);
-    return el('key', { id, label: text, send: one ? text : 'commit:' + text, shortcut: i.id + '/' + id });
+    return el('key', { id, label: text, send: sendOf(text), shortcut: i.id + '/' + id });
   }
 
   // a function key's face in the palette, where its label is a binding or an icon
@@ -745,7 +751,7 @@
   root.YoumoLayoutEdit = {
     PROBE, MERGED, ACTION_TYPES, ACTION_ARGS, ACTIONS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, located, fitRow,
-    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markOf, markKey, FOLLOWS, lettersOf, merge, coverage,
+    freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, markKey, sendOf, FOLLOWS, lettersOf, merge, coverage,
     labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, listText, listItems, duplicate, duplicateRow, takeApart, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };

@@ -474,22 +474,37 @@ test('a row copied takes its own <defaults>; a group taken apart keeps to its ro
   assert.deepEqual(LM.check(E, apart.xml, LM.ENV, material, fixed, FORMAT.version).problems.filter((p) => p.level === 'error'), []);
 });
 
-test('a mark typed as a 字符键 goes with the input method, by either form of it', () => {
+test('a 字符键 types what was entered, Chinese or English', () => {
   const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的');
-  for (const [text, mark, zh] of [['，', ',', '，'], [',', ',', '，'], ['。', '.', '。'], ['？', '?', '？'], ['！', '!', '！'], ['【', '[', '【']]) {
+  const keyOf = (out, ime) => LM.check(E, out, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1');
+  // sent as a key a half-width sign may come out as another, or a digit pick a candidate; a Chinese mark may not
+  for (const [text, send] of [['，', '，'], ['。', '。'], ['？', '？'], ['【', '【'], [',', 'commit:,'], ['.', 'commit:.'], ['?', 'commit:?'], ['[', 'commit:['], ['#', 'commit:#'], ['1', 'commit:1']]) {
     const key = LE.charKey(xml, text, source);
-    assert.match(key, / label="\{punct:.\}"/, text);
+    assert.doesNotMatch(key, /punct/, text);
     const out = LE.insert(xml, { row: 0, index: 0 }, key);
-    assert.deepEqual(LE.markKey(LE.parse(out).rows[0].cells[0].a), { mark, zh, follows: true });
-    const face = (ime) => LM.check(E, out, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1');
-    assert.ok(JSON.stringify(face('pinyin')).includes('"' + zh + '"'), text);
-    assert.ok(JSON.stringify(face('english')).includes('"' + mark + '"'), text);
+    for (const ime of ['pinyin', 'english']) {
+      const k = keyOf(out, ime);
+      assert.deepEqual([k.label, k.actions.send], [text, send], text + ' ' + ime);
+    }
     assert.deepEqual(faults(out), []);
   }
-  // others as they are: text, a sign with one form, and those that do more while pinyin is typed
-  for (const text of ['您好', '#', "'", ';', '、', '“']) assert.equal(LE.markOf(text), null, text);
-  assert.deepEqual(LE.markKey({ label: '，', send: 'commit:，' }), { mark: ',', zh: '，', follows: false });
-  assert.deepEqual(LE.markKey({ label: ',', send: ',' }), { mark: ',', zh: '，', follows: false });
+});
+
+test('a mark changing with Chinese and English is asked for; what a file has is told as it is', () => {
+  const xml = LM.fromBuiltin(E, 'blank', 'mine', '我的');
+  const turned = LE.insert(xml, { row: 0, index: 0 }, '<key id="c1" label="{punct:?}" send="?" shortcut="mine/c1"/>');
+  assert.deepEqual(LE.parse(turned).rows[0].cells[0].a.label, LE.FOLLOWS('?').label);
+  const face = (ime) => LM.check(E, turned, { ...LM.ENV, ime }, material, fixed, FORMAT.version).scene.json().keys.find((k) => k.id === 'c1').label;
+  assert.deepEqual([face('pinyin'), face('english')], ['？', '?']);
+  const how = (label, send) => { const m = LE.markKey({ label, send }); return m && [m.mark, m.zh, m.how]; };
+  assert.deepEqual(how('{punct:?}', '?'), ['?', '？', 'follows']);
+  assert.deepEqual(how('？', '？'), ['?', '？', 'fixed']);
+  assert.deepEqual(how('?', 'commit:?'), ['?', '？', 'fixed']);
+  assert.deepEqual(how('，', 'commit:，'), [',', '，', 'fixed']);
+  // its face still, what it types turned
+  assert.deepEqual(how(',', ','), [',', '，', 'face']);
+  // 二笔 types with [; quotes, ; and ' do more while pinyin is typed
+  for (const text of ['[', ']', '【', '】', '#', "'", ';', '、', '“', '您好']) assert.equal(LE.markKey({ label: text, send: text }), null, text);
 });
 
 test('the keys to add have names of their own, none of them an id', () => {
@@ -751,7 +766,7 @@ test('keys added and taken out: letters, characters of their own name, the base\
   assert.equal(LE.lettersProblem('abcdef'), '分组字母是 1–5 个 a–z 或 ;');
   assert.equal(LE.lettersProblem('aa'), '分组里有重复的字母');
   assert.equal(LE.charKey(xml, '你好'), '<key id="c1" label="你好" send="commit:你好" shortcut="my-qwerty/c1"/>');
-  assert.equal(LE.charKey(xml, '@'), '<key id="c1" label="@" send="@" shortcut="my-qwerty/c1"/>');
+  assert.equal(LE.charKey(xml, '@'), '<key id="c1" label="@" send="commit:@" shortcut="my-qwerty/c1"/>');
   assert.equal(LE.charKey(xml, 'a"<'), '<key id="c1" label="a&quot;&lt;" send="commit:a&quot;&lt;" shortcut="my-qwerty/c1"/>');
   let out = LE.insert(xml, { row: 0, index: 2 }, LE.charKey(xml, '你好'));
   assert.equal(engineIds(out)[0], 'q w c1 e r t y u i o p');
