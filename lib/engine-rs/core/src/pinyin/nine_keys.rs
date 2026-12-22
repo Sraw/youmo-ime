@@ -332,10 +332,14 @@ impl NineKeyLetters {
         self.codes.contains(&c)
     }
 
-    /// Whether every letter is on a key, and `;` where asked: what a 双拼 scheme types.
-    pub fn types_all(&self, semicolon: bool) -> bool {
-        let on = |c: u8| self.keys.iter().any(|k| k.contains(&u16::from(c)));
-        (b'a'..=b'z').all(on) && (!semicolon || on(b';'))
+    /// Whether a 双拼 scheme is typed on these: every letter on a key, `;` too where it types it, and no fewer keys of
+    /// letters than the nine-key pad's eight (a syllable of two presses is hardly told on fewer).
+    pub fn types_shuangpin(&self, semicolon: bool) -> bool {
+        let lower = u16::from(b'a')..=u16::from(b'z');
+        let on = |c: u16| self.keys.iter().any(|k| k.contains(&c));
+        lower.clone().all(on)
+            && (!semicolon || on(u16::from(b';')))
+            && self.keys.iter().filter(|k| k.iter().any(|c| lower.contains(c))).count() >= 8
     }
 
     pub fn keys_of(&self, c: u16) -> Vec<u16> {

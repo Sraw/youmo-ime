@@ -59,7 +59,7 @@ pub enum Refused {
     NoKeyboard,
     /// They make another than the one wanted.
     Another,
-    /// They lack a key 双拼's scheme types.
+    /// They lack a key 双拼's scheme types, or are too few for it.
     LacksKey,
 }
 
@@ -86,7 +86,7 @@ impl Typist {
     fn types_on(self, letters: &NineKeyLetters) -> bool {
         match self {
             Typist::Pinyin => true,
-            Typist::Shuangpin { semicolon } => letters.types_all(semicolon),
+            Typist::Shuangpin { semicolon } => letters.types_shuangpin(semicolon),
         }
     }
 }

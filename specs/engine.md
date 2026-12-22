@@ -1038,7 +1038,9 @@ setting either: it reads the codes.
   双拼 types them by `SHUANGPIN_KEYS_OWN` (`engine-shuangpin#keysOwn`), on codes of its own, `Keyboard.SHUANGPIN_OWN`
   (U+F04E0 on, by the key's index), read as `CUSTOM_BLOCK`'s (`keyedChar`): a key sent just before a switch is never the
   other input method's. No tap carries a place, as on 双拼's 18 and 14 keys. A scheme fits where every key it types, a–z and
-  微软's `;`, is on the layout (`NineKeyLetters.types_all`), so an initial spelt by another letter and a zero initial need nothing
+  微软's `;`, is on the layout and no fewer than 8 keys have letters, the nine-key pad's (`NineKeyLetters.types_shuangpin`): the
+  first choice of the chat set in 小鹤 is right 63.6 % on a 17-key layout, 59.0 % on the example `k17`, 63.4 / 51.1 / 32.1 % on
+  18 / 14 / nine keys, 29.0 % on 8 and 17.6 % on 6. An initial spelt by another letter and a zero initial need nothing
   more; 乱序17 has its own keyboard. `GroupedShuangpinSegmenter` reads a letter on two keys by each of them. Learned under
   `spk:<scheme>:<tag>`, codes from `CUSTOM_BLOCK` as pinyin's `qk:` rows: a version before 0.8.1 keeps the rows, lists them
   as 双拼 18 键's with the codes unread, and types on none. Both sessions are dropped where `ownKeys` changes; the glide

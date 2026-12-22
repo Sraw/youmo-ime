@@ -109,7 +109,7 @@ pub fn not_offered(scheme: &str, keys: &str) -> Option<String> {
     if own_keyboard(in_app) {
         Some(format!("{scheme} is typed on its own keyboard alone, as the app offers no other"))
     } else if !shuangpin(scheme)?.fits(shuangpin_keys(keys)?) {
-        Some(format!("{scheme} types a key {keys} has not, as the app offers none"))
+        Some(format!("{scheme} is not typed on {keys}: a key it types is missing, or they are too few"))
     } else {
         None
     }
