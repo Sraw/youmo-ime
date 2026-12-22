@@ -659,8 +659,8 @@ final class KeyboardViewController: UIInputViewController {
     /// Before the engine is asked for [key] or the candidate [picked]: whether it may be, what it knows of the text before
     /// the cursor dropped first where that is not there or not surely ([.reset]). [wanted]: the key is for the bar.
     func reground(key: String?, picked: String? = nil, wanted: Bool = false) -> FieldReady {
-        // in 快速输入 no key deletes or changes the field's text, as in pinyin
-        let quick = bar.shown.quick
+        // in 快速输入 and Unicode input no key deletes or changes the field's text, as in pinyin
+        let quick = inTempMode
         let ready = fieldReady(seen: around, im: quick ? InputMethod.pinyin : Typing.shared.engineIm, key: key, picked: picked,
                                composing: keys.composing || quick, wanted: wanted)
         if ready == .reset { drop() }
@@ -804,7 +804,7 @@ final class KeyboardViewController: UIInputViewController {
 
     // ahead of 清掉最近, whose sessions made anew would leave the bar what they no longer hold
     private func typedInUnlearned() {
-        if keys.composing, !Typing.shared.english || bar.shown.quick, reground(key: nil, wanted: true) != .reset {
+        if keys.composing, !Typing.shared.english || inTempMode, reground(key: nil, wanted: true) != .reset {
             apply(Typing.shared.commitFirst(learning: false, asLetters: traits.kind != "text"), key: nil)
         }
         drop()
@@ -826,7 +826,8 @@ final class KeyboardViewController: UIInputViewController {
             drop()
         }
         if changes { tell(started: false) }
-        keys.board = "Text"
+        // the numbers stay, locked or not, as Android's
+        keys.board = keys.beneath
         sizing?.read()
         showMethod()
         keys.layoutsChanged()
@@ -1033,7 +1034,8 @@ final class KeyboardViewController: UIInputViewController {
         guard let r else { return true }
         // English's word is typed into the field: sent or left half typed, it is there. Not as marked text: a web page that
         // clears its field then (a chat's send) takes nothing typed after it, and the keyboard is not told.
-        let english = Typing.shared.english && !r.quick
+        // Unicode input's code is not one
+        let english = Typing.shared.english && !r.quick && r.aux.isEmpty
         let wasQuick = bar.shown.quick
         if r.deleteBefore > 0 || !r.commit.isEmpty || english {
             guard let edits = fieldWrite(commit: r.commit, typed: english ? r.preedit : "", delete: Int32(r.deleteBefore),

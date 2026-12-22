@@ -164,6 +164,21 @@ final class StickyPadHarnessTests: HarnessCase {
         XCTAssertTrue(numbers, "still locked")
     }
 
+    // @Uat("PAN-42")
+    func testTheLockStaysAsAKeyboardIsPicked() throws {
+        try launch()
+        lock()
+        h.controller.gesture(.command("choose_keyboard"))
+        XCTAssertTrue(app.buttons["keyboard-Keys18"].waitForExistence(timeout: 3))
+        app.buttons["keyboard-Keys18"].tap()
+        h.settle()
+        XCTAssertTrue(numbers)
+        h.otherField()
+        XCTAssertTrue(numbers, "still locked")
+        app.buttons["key-back"].tap()
+        XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5), "the one picked")
+    }
+
     /// A number layout's own lock key, tapped: 0.6.2's had one.
     // @Uat("PAN-42")
     func testALayoutsLockKey() throws {

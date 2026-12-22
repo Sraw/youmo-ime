@@ -834,6 +834,26 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 
+    /// And Unicode's code: its first character.
+    // @Uat("KB-474")
+    func testClearOverUnicodeFromEnglish() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        app.buttons["key-lang"].tap()
+        h.controller.gesture(.command("unicode"))
+        type("smile")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+        let first = app.buttons["cand-0"].label
+        XCTAssertEqual(fieldText(), h.proxy.placeholder, "the code is not typed into the field")
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        XCTAssertNotEqual(fieldText(), h.proxy.placeholder)
+        XCTAssertTrue(first.contains(fieldText()), "\(fieldText()) of \(first)")
+        XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
     /// 选键盘's swipe: pinyin stays typed on the 18 keys; the nine keys', another engine's, put it in as Return does.
     // @Uat("KB-474")
     func testChooseKeyboardSwipeOverTypedText() throws {
