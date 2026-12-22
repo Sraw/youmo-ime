@@ -8,6 +8,7 @@ import { hilog } from '@kit.PerformanceAnalysisKit';
 import { builtInLayout, LayoutCell, readLayout, SceneLayout, SceneTheme, ThemeLayouts, ThemeOpened, ThemePacks } from 'libyoumo_ohos.so';
 import { unpackBuiltIns } from '../common/BuiltInThemes';
 import { BUILT_IN_DIR, THEMES_DIR, USER } from '../common/DrawnTheme';
+import { saveCopy } from '../common/Files';
 import { layoutFile, LayoutEntry, layoutsIn, LAYOUTS_GEN } from '../common/Layouts';
 import { DARK_THEME, LIGHT_THEME, NORMAL_THEME, Settings, SettingsStore, ThemeChoice, Writer } from '../common/Settings';
 import { cardsOf, ThemeCard, themeExportName } from '../common/ThemeCards';
@@ -413,12 +414,7 @@ struct ThemesPage {
       if (uris.length === 0) {
         return;
       }
-      const out = fileIo.openSync(uris[0], fileIo.OpenMode.WRITE_ONLY | fileIo.OpenMode.TRUNC);
-      try {
-        await fileIo.copyFile(made, out.fd);
-      } finally {
-        fileIo.closeSync(out);
-      }
+      await saveCopy(made, uris[0]);
       this.toast('已导出');
     } finally {
       // a half-made one too; none made is no failure of the export's

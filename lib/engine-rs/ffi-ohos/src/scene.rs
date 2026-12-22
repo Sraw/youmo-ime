@@ -191,7 +191,7 @@ pub fn key_lists(layout: &LayoutText, caps: bool, semicolon: bool) -> Vec<KeyLis
 }
 
 /// What a swipe does here: IME Kit undoes nothing (its ExtendAction is select all, cut, copy and paste).
-pub const DONE: [KeyCommand; 40] = [
+pub const DONE: [KeyCommand; 42] = [
     KeyCommand::SelectAll,
     KeyCommand::Copy,
     KeyCommand::Cut,
@@ -206,6 +206,7 @@ pub const DONE: [KeyCommand; 40] = [
     KeyCommand::SwipeSelect,
     KeyCommand::SwitchInputMethod,
     KeyCommand::ChooseInputMethod,
+    KeyCommand::Panel,
     KeyCommand::Clipboard,
     KeyCommand::QuickInput,
     KeyCommand::Emoji,
@@ -227,6 +228,7 @@ pub const DONE: [KeyCommand; 40] = [
     KeyCommand::StrokeDian,
     KeyCommand::StrokeZhe,
     KeyCommand::FilterKind,
+    KeyCommand::Singles,
     KeyCommand::Tone1,
     KeyCommand::Tone2,
     KeyCommand::Tone3,

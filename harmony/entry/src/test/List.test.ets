@@ -1,3 +1,4 @@
+import filesTest from './Files.test';
 import backupTest from './Backup.test';
 import packsTest from './Packs.test';
 import noticePlaceTest from './NoticePlace.test';
@@ -84,6 +85,7 @@ export default function testsuite() {
   noticePlaceTest();
   packSessionTest();
   touchesTest();
+  filesTest();
   backupTest();
   hardwareSettingsTest();
   hardwareTest();

@@ -52,9 +52,17 @@ final class LooksHarnessTests: HarnessCase {
                       app.debugDescription)
         let page = try XCTUnwrap(view("expanded")?.superview)
         XCTAssertEqual(page.traitCollection.preferredContentSizeCategory, .accessibilityExtraExtraExtraLarge)
-        let shown = labels(under: page)
-        XCTAssertFalse(shown.isEmpty, "no labels on the page")
-        for l in shown { XCTAssertTrue(fits(l), "cut at AX5: \(l.text ?? "") in \(l.bounds) at \(l.font.pointSize) pt") }
+        for l in labels(under: page) { XCTAssertTrue(fits(l), "cut at AX5: \(l.text ?? "") in \(l.bounds) at \(l.font.pointSize) pt") }
+        let faces = faces(under: page)
+        XCTAssertFalse(faces.isEmpty, "no candidates on the page")
+        // short words: none drawn smaller to fit its cell
+        for f in faces {
+            XCTAssertLessThanOrEqual(f.intrinsicContentSize.width, (f.superview?.bounds.width ?? 0) + 0.5, f.accessibilityLabel ?? "")
+        }
+    }
+
+    private func faces(under v: UIView) -> [CandidateFace] {
+        (v as? CandidateFace).map { [$0] } ?? v.subviews.flatMap { faces(under: $0) }
     }
 
     /// 首选加底色: the bar's block set and drawn under the first candidate alone.

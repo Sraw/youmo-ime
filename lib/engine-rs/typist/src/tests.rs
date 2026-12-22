@@ -5,8 +5,8 @@ use crate::common_words::{common_word, common_words_of, common_words_text};
 use crate::opener::Opener;
 use crate::rare_chars::{Group, RarePage, Row, Search};
 use crate::typist::{
-    IN_CLOSE, ItemList, ItemRow, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPut,
-    is_phrase_key, nine_key, phrases_of, phrases_text, stroke_key, syllable, word_reads,
+    IN_CLOSE, ItemList, ItemRow, Key, LearnedWord, OpenError, PhraseLine, Reply, StoreLock, Typist, WordKind, WordPage,
+    WordPut, is_phrase_key, nine_key, phrases_of, phrases_text, stroke_key, syllable, word_reads,
 };
 use crate::word_files::{
     BatchRow, ImportDone, MAX_LEARNED, MAX_LINES, MAX_TEXT, MAX_WORDS, Prepared, Refusal, charset_shown, prepare,
@@ -33,6 +33,7 @@ use youmo_engine_ffi::{
 use youmo_pack::testing::{scratch, stored_zip};
 
 mod addresses;
+mod flipped_habits;
 mod old_order;
 mod saving;
 
@@ -1937,8 +1938,12 @@ fn candidate_readings_come_one_per_character_while_asked_for() {
     assert_eq!(r.readings.len(), r.candidates.len(), "{r:?}");
     let one = r.candidates.iter().position(|c| c.chars().count() == 1).expect("a character offered");
     assert!(r.readings[one].len() == 1 && r.readings[one][0].starts_with('h'), "{r:?}");
-    let (words, readings) = t.candidates_read(0, 4).unwrap();
-    assert_eq!((&words[..], &readings[..]), (&r.candidates[..4], &r.readings[..4]), "the expanded page's the same");
+    let page = t.candidates_read(0, 4).unwrap();
+    assert_eq!(
+        (&page.words[..], &page.readings[..]),
+        (&r.candidates[..4], &r.readings[..4]),
+        "the expanded page's the same"
+    );
 }
 
 // 展开候选's bar on a table: a key past the code commits the first lone character shown, and the code it starts
@@ -2166,7 +2171,7 @@ fn on_luan17_an_imported_table_not_coded_by_initials_offers_no_aux_code() {
     assert!(offered(&mut t, "Xiaohe", "hc", &by_shape) && offered(&mut t, "Xiaohe", "hc", &by_initials));
 }
 
-// `` ` `` as 形 while typing, as itself (ending the input) otherwise; 形 again drops the code; the nine keys have none
+// `` ` `` as 形 while typing, as itself (ending the input) otherwise; 形 again drops the code; 注音's nine keys have none
 #[test]
 fn a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none() {
     let (p, lone) = aux_pack("aux-grave");
@@ -2183,9 +2188,187 @@ fn a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none() {
     let plain = t.key(Key::Char('`'), true).unwrap();
     assert!(!plain.aux_code_on && plain.candidates.first().map(String::as_str) == Some("`"), "{plain:?}");
     t.reset().unwrap();
+    use youmo_engine::runtime::keyboard::ZHUYIN_NINE;
+    let zhuyin = t.key(Key::Char(char::from_u32(ZHUYIN_NINE.0 as u32).unwrap()), true).unwrap();
+    assert!(!zhuyin.preedit.is_empty() && !zhuyin.aux_code_offered, "注音's nine keys: {zhuyin:?}");
+}
+
+fn nine(t: &mut Typist, digits: &str) -> Reply {
+    let mut r = Reply::default();
+    for d in digits.chars() {
+        r = t.key(Key::Char(nine_key(d.to_digit(10).unwrap()).unwrap()), true).unwrap();
+    }
+    r
+}
+
+fn reading_above(r: &Reply, c: &str) -> Vec<String> {
+    r.readings[r.candidates.iter().position(|x| x == c).unwrap()].clone()
+}
+
+// 九键: any letter of the key pressed, the letters above and on the code row as the keys print them
+// @Uat("PY-384")
+#[test]
+fn an_aux_code_on_the_nine_keys_takes_any_letter_of_a_key() {
+    let (p, lone) = aux_pack_of("aux-nine", ["zz", "jv", "ja", "ku"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
     t.set_nine(true).unwrap();
-    t.key(Key::Char(nine_key(4).unwrap()), true).unwrap();
-    assert!(!t.key(Key::Char(nine_key(2).unwrap()), true).unwrap().aux_code_offered, "the nine keys");
+    let typing = nine(&mut t, "426");
+    assert!(typing.aux_code_offered && lone.iter().all(|c| typing.candidates.contains(c)), "{typing:?}");
+    let on = filter(&mut t, FilterAct::Aux);
+    assert!(on.aux_code_on && on.preedit == format!("{} ·", typing.preedit), "{on:?}");
+    assert_eq!(reading_above(&on, &lone[1]), ["jv"]);
+    let five = nine(&mut t, "5");
+    assert_eq!(five.candidates, lone[1..].to_vec(), "{five:?}");
+    assert_eq!(five.syllables, typing.syllables, "the left column stays");
+    let both = nine(&mut t, "8");
+    assert_eq!(both.candidates, [lone[1].clone(), lone[3].clone()], "{both:?}");
+    assert_eq!(both.preedit, format!("{} ·jv", typing.preedit), "the first one's letters");
+    t.key(Key::Backspace, true).unwrap();
+    assert_eq!(nine(&mut t, "2").candidates, [lone[2].clone()]);
+    assert_eq!(nine(&mut t, "9").candidates, [lone[2].clone()], "past the longest code");
+    assert_eq!(t.key(Key::Space, true).unwrap().commit, lone[2]);
+    // 分词 ends the code, as on the 14 and 18 keys, and separates
+    nine(&mut t, "426");
+    filter(&mut t, FilterAct::Aux);
+    nine(&mut t, "5");
+    let apart = nine(&mut t, "1");
+    assert!(!apart.aux_code_on && apart.preedit.ends_with('\''), "{apart:?}");
+}
+
+// 连按选字母: while the code is typed a letter reached by pressing again is that key pressed, not the letter alone
+#[test]
+fn an_aux_code_on_the_nine_keys_takes_a_letter_pressed_again_as_its_key() {
+    let (p, lone) = aux_pack_of("aux-nine-again", ["zz", "jv", "jk", "ku"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    t.set_nine(true).unwrap();
+    nine(&mut t, "426");
+    filter(&mut t, FilterAct::Aux);
+    nine(&mut t, "5");
+    use youmo_engine::runtime::keyboard::letter_key;
+    let again = char::from_u32(letter_key(b'k'.into(), true) as u32).unwrap();
+    let r = t.key(Key::Char(again), true).unwrap();
+    assert_eq!((r.candidates.clone(), r.aux_code_on), (vec![lone[2].clone()], true), "{r:?}");
+}
+
+// 按键字母: a code goes by the user's own keys, shown as far as they type it
+#[test]
+fn an_aux_code_on_the_nine_keys_goes_by_the_users_own_letters() {
+    let (p, lone) = aux_pack_of("aux-nine-own", ["zz", "jv", "qa", "ku"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    t.set_nine_letters("abcj,def,ghi,kl,mno,prs,tu,wxyz").unwrap();
+    t.set_nine(true).unwrap();
+    nine(&mut t, "426");
+    let on = filter(&mut t, FilterAct::Aux);
+    assert_eq!(reading_above(&on, &lone[1]), ["j"], "v is on no key");
+    assert!(reading_above(&on, &lone[2]).is_empty(), "nor is q");
+    assert_eq!(nine(&mut t, "2").candidates, [lone[1].clone()], "j on 2");
+    t.key(Key::Backspace, true).unwrap();
+    assert_eq!(nine(&mut t, "5").candidates, [lone[3].clone()]);
+}
+
+// @Uat("PY-384")
+#[test]
+fn an_aux_code_on_shuangpins_nine_keys_takes_any_letter_of_a_key() {
+    let (p, lone) = aux_pack_of("aux-sp-nine", ["zz", "jv", "ja", "ku"]);
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_method(im::SHUANGPIN, true).unwrap();
+    t.set_options("HIGH", &options(&[("ShuangpinProfile", "Ziranma"), ("AuxCode", "Ziranma")])).unwrap();
+    use youmo_engine::pinyin::NineKeyLetters;
+    let key = |t: &mut Typist, l: char| {
+        let code = NineKeyLetters::nine_sp().key(l as u16);
+        t.key(Key::Char(char::from_u32(code.into()).unwrap()), true).unwrap()
+    };
+    key(&mut t, 'h');
+    let typing = key(&mut t, 'k');
+    assert!(typing.aux_code_offered && typing.candidates.contains(&lone[1]), "{typing:?}");
+    filter(&mut t, FilterAct::Aux);
+    key(&mut t, 'j');
+    let both = key(&mut t, 'v');
+    assert_eq!(both.candidates, [lone[1].clone(), lone[3].clone()], "{both:?}");
+    // the key of 微软's ing types no letter of a code
+    assert!(!key(&mut t, ';').aux_code_on);
+}
+
+// 逐字: a letter a character, as many as there are characters; a pick uses its own up, backspace gives them back
+// @Uat("PY-385")
+#[test]
+fn an_aux_code_a_character_each_goes_on_past_a_pick() {
+    let mut t = Typist::open(&pack("aux-each-of"), None, ZONE, NOW).unwrap();
+    // a word of two unlike characters for the same syllable twice
+    let whole = typed(&mut t, "haohao").candidates;
+    let word = whole.iter().find(|w| w.chars().count() == 2 && w.chars().next() != w.chars().last()).unwrap().clone();
+    let (x, y) = (word.chars().next().unwrap().to_string(), word.chars().last().unwrap().to_string());
+    let coded = |name: &str, a: &str, b: &str| {
+        let p = scratch(name).join("aux.youmopack");
+        let (data, table) = (std::fs::read(fixture()).unwrap(), format!("{x}={a}\n{y}={b}\n"));
+        let files: [(&str, &[u8]); 3] =
+            [("manifest.json", b"{}"), ("engine/pinyin.data", &data), ("engine/auxcode.data", table.as_bytes())];
+        std::fs::write(&p, stored_zip(&files)).unwrap();
+        Typist::open(&p, None, ZONE, NOW).unwrap()
+    };
+    let mut t = coded("aux-each", "ab", "bc");
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma"), ("AuxCodeMode", "PerChar")])).unwrap();
+    let typing = typed(&mut t, "haohao");
+    let on = filter(&mut t, FilterAct::Aux);
+    let at = on.candidates.iter().position(|c| *c == word).unwrap();
+    assert_eq!(on.readings[at], ["a", "b"], "each character's first letter over it: {on:?}");
+    let a = t.key(Key::Char('a'), true).unwrap();
+    assert!(!a.candidates.is_empty() && a.candidates.iter().all(|c| c.starts_with(&x)), "{a:?}");
+    let ab = t.key(Key::Char('b'), true).unwrap();
+    assert_eq!((&ab.candidates[0], &ab.preedit), (&word, &format!("{} ·ab", typing.preedit)), "{ab:?}");
+    let past = t.key(Key::Char('c'), true).unwrap();
+    assert_eq!(past.preedit, ab.preedit, "no letter past the characters typed");
+    let at = past.candidates.iter().position(|c| *c == x).unwrap();
+    let rest = t.key(Key::Char(char::from_digit(at as u32 + 1, 10).unwrap()), true).unwrap();
+    assert!(rest.aux_code_on && rest.preedit.ends_with(" ·b") && rest.candidates[0] == y, "{rest:?}");
+    // the rest's letter, the code, its keys, then the pick, whose letter returns
+    t.key(Key::Backspace, true).unwrap();
+    assert!(!t.key(Key::Backspace, true).unwrap().aux_code_on);
+    let back = (0..3).map(|_| t.key(Key::Backspace, true).unwrap()).last().unwrap();
+    assert!(back.aux_code_on && back.preedit == "hao ·a", "{back:?}");
+    // 首字: the second letter is the same character's
+    t.reset().unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    typed(&mut t, "haohao");
+    filter(&mut t, FilterAct::Aux);
+    t.key(Key::Char('b'), true).unwrap();
+    let bc = t.key(Key::Char('c'), true).unwrap();
+    assert!(!bc.candidates.is_empty() && bc.candidates.iter().all(|c| c.starts_with(&y)), "{bc:?}");
+    // 任意字: both letters the same character's, wherever it stands
+    t.reset().unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma"), ("AuxCodeMode", "Any")])).unwrap();
+    typed(&mut t, "haohao");
+    filter(&mut t, FilterAct::Aux);
+    t.key(Key::Char('b'), true).unwrap();
+    let bc = t.key(Key::Char('c'), true).unwrap();
+    let at = bc.candidates.iter().position(|c| *c == word).unwrap();
+    assert_eq!(bc.readings[at], ["", "bc"], "{bc:?}");
+    assert!(bc.candidates.iter().all(|c| c.contains(&y)), "{bc:?}");
+    // 首字: every code of the first character over it, nothing over the next
+    let mut t = coded("aux-each-head", &format!("ab\n{x}=cd"), "bc");
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma")])).unwrap();
+    typed(&mut t, "haohao");
+    let on = filter(&mut t, FilterAct::Aux);
+    let at = on.candidates.iter().position(|c| *c == word).unwrap();
+    assert_eq!(
+        (&on.readings[at][..], on.hints.is_empty()),
+        (&["ab cd".to_string(), String::new()][..], true),
+        "{on:?}"
+    );
+    // codes spelt as syllables are drawn as they are, not toned or in 注音
+    let mut t = coded("aux-each-syllables", "ou", "la");
+    for style in ["Off", "Pinyin", "Zhuyin"] {
+        t.reset().unwrap();
+        let ways = [("AuxCode", "Ziranma"), ("AuxCodeMode", "Any"), ("CandidateReading", style)];
+        t.set_options("HIGH", &options(&ways)).unwrap();
+        typed(&mut t, "haohao");
+        let on = filter(&mut t, FilterAct::Aux);
+        let at = on.candidates.iter().position(|c| *c == word).unwrap();
+        assert_eq!(on.readings[at], ["ou", "la"], "{style}: {on:?}");
+    }
 }
 
 // a code that keeps nothing holds space and punctuation rather than commit what it turned away; the expanded list shows the codes; the
@@ -2198,7 +2381,7 @@ fn an_aux_code_keeping_nothing_holds_space_the_whole_list_shows_codes_and_the_me
     let typing = typed(&mut t, "hao");
     filter(&mut t, FilterAct::Aux);
     let a = t.key(Key::Char('a'), true).unwrap();
-    let (list, readings) = t.candidates_read(0, 10).unwrap();
+    let WordPage { words: list, readings, .. } = t.candidates_read(0, 10).unwrap();
     assert_eq!((list, readings), (a.candidates.clone(), vec![vec!["ab".to_string()], vec!["ac".to_string()]]));
     t.key(Key::Backspace, true).unwrap();
     let none = t.key(Key::Char('q'), true).unwrap();
@@ -2213,6 +2396,25 @@ fn an_aux_code_keeping_nothing_holds_space_the_whole_list_shows_codes_and_the_me
     t.host.trigger_candidate_action(t.time(), 0, actions[0].id, typing.candidates[0].clone()).unwrap();
     let kept = t.key(Key::Char('a'), true).unwrap();
     assert!(kept.aux_code_on && kept.preedit == a.preedit, "{kept:?}");
+}
+
+// the bar and the expanded list read past the first page: their candidates show the codes too, before a letter and after
+#[test]
+fn candidates_past_the_first_page_show_their_aux_codes() {
+    let (p, lone) = aux_pack("aux-past-page");
+    let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
+    t.set_options("HIGH", &options(&[("AuxCode", "Ziranma"), ("PageSize", "3"), ("StrokeSingles", "0")])).unwrap();
+    typed(&mut t, "hao");
+    let on = filter(&mut t, FilterAct::Aux);
+    let WordPage { words: list, readings, .. } = t.candidates_read(0, 40).unwrap();
+    let at = list.iter().position(|c| *c == lone[3]).unwrap();
+    assert!(at >= on.candidates.len(), "{on:?}");
+    assert_eq!(readings[at], ["bc"], "{list:?}");
+    // a letter typed: the candidates kept
+    let a = t.key(Key::Char('b'), true).unwrap();
+    assert_eq!((&a.candidates[0], &a.readings[0][..]), (&lone[3], &["bc".to_string()][..]), "{a:?}");
+    let page = t.candidates_read(0, 40).unwrap();
+    assert_eq!((page.words, page.readings), (a.candidates, a.readings));
 }
 
 // 候选词注音 on: a typed aux code's codes are drawn above in its place, as they are, not read as pinyin

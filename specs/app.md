@@ -69,7 +69,7 @@ picker) and the cursor arrows (their repeat) keep their own long press; on the t
 toolbar (`IdleUi.onSwipedAcross`, intercepted from a button it began on, `idle_bar::swiped_across`; not over the address
 row, which scrolls), the `toolbar` key command (`KawaiiBarComponent.toggleToolbar`) — both the
 menu key's tap (`IdleBar::swiped`). The `panel` command (`CommonKeyActionListener.togglePanel`, two fingers down by default) opens
-⋯'s panel whatever the bar shows and whether ⋯ is there, what is typed left as it is, and shuts it. The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
+⋯'s panel whatever the bar shows and whether ⋯ is there, what is typed left as it is. The settings page (`ToolbarButtonsFragment`) is the bar itself, shut and open at the screen's width
 in the theme's colours, over the panel's buttons and the hidden (`ToolbarEditor`; `ToolbarRow`, `ToolbarGrid`): the crate's `page` says what is where, `held_over` where a held button would go, `moved` and
 `stepped` what is stored, `ToolbarPlaceMenu` does by taps all a drag does. The editor follows the finger in its own `dispatchTouchEvent`, for the view a drag began on is laid anew under it;
 a bar's button lifts as it is moved, one in the panel by a long press, for a move there scrolls. Undos go with the page, and when the stored list changed beside it.
@@ -184,7 +184,8 @@ What a focus out commits (handwriting not yet put in) after another field has st
 field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
 field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
 A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
-goes and drops the rest.
+goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
+start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
@@ -884,7 +885,8 @@ keys are cancelled (`Out::CancelKeys`), the rest of the touch taken, and the por
 Android `GlideInputTouch.Port.twoFinger`, act 14 of `board_touch_door.rs`; iOS and HarmonyOS `Act::TwoFinger`, its command's
 key). The command runs as a swipe's would (`KeyAction.ShortcutAction`; iOS `KeyGesture.command`; HarmonyOS
 `KeyboardActs.command`): `filter_kind` flips 筛选方式 and says which, `toolbar` is the menu key's tap, `panel` (down's default) ⋯'s,
-what is typed left (`CommonKeyActionListener.togglePanel`), and run over the panel shuts it, `tone_1`–`tone_4`
+what is typed left (`CommonKeyActionListener.togglePanel`), `singles` 展开候选's 全/单 key by the same call (`flipSingles`; nothing
+with nothing typed or no such key in the input method; said to a screen reader alone), `tone_1`–`tone_4`
 the bar's tone keys. While the second finger may still make one, the first's tap that `GlideTouch` makes at a second
 down waits for the next lift (`BoardTouch.tap_waiting`), so two thumbs typing type in turn and a gesture types nothing;
 `board/tests/two_finger_typing.rs` and replay's `no_two_finger_swipe_is_read_in_the_board_scripts` hold that no typing
@@ -918,7 +920,8 @@ nothing said. `RustKeySwipes` asks it per key (`GUARDED`, `ASK_GUARDED`); with �
 Writing on the keys (the toolbar's 手写; designs 060-kbd-handwriting, 061-handwriting-toolbar) is `BaseKeyboard`'s,
 with the glide's touch (`GlideInput`): while `HandwritingMode.writes` (the toggle on, an input method that writes, not a
 password field, no temporary mode, TalkBack's touch exploration off, the recognizer loadable), every down on the letter
-area (the letter keys by their hit areas, the gaps between them, Shift, a split's gap) is a stroke, from the first
+area (the letter keys by their hit areas, the gaps between them, Shift, a split's gap; 笔画's 3×3, `stroke/1`–`9`, which are letters
+only while written on, so the guard above and the two-finger gestures leave them as they were) is a stroke, from the first
 pixel: no tap, no long press, no swipe, no glide, a second finger nothing; the other keys stay keys. The letters show
 faded (`HandwritingMode.faded`, 35%, no grid, no pad). `KeyInk` (`input/keyboard`, one per keyboard made with its glide)
 holds the pad (`InkPad`, ime-core, which also says when the pause is next tried: `wakeAt`/`tick`, a `MainWake` running it) and the ink drawn over the keys after them in `dispatchDraw` (`HandwritingMode.inkColor`,

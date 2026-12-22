@@ -28,12 +28,17 @@ extension KeyboardViewController: GestureField {
         case .command("number_pad"): show("Number")
         case .command("chaizi"): chaizi()
         case .command("toolbar"): panels.toggleToolbar()
+        case .command("panel"): panels.togglePanel()
         case .command("hide_keyboard"): hideKeyboard()
         case .command("field_start"): fieldEdge(start: true)
         case .command("field_end"): fieldEdge(start: false)
         case let .command(name) where name.hasPrefix("stroke_"): stroke(String(name.dropFirst("stroke_".count)))
         case let .command(name) where name.hasPrefix("tone_"):
             if typing, Typing.shared.tones { press(KeyPress(name: "filter:tone:\(name.dropFirst("tone_".count))")) }
+        case .command("singles"):
+            if typing, filterBar(im: Typing.shared.engineIm) != 0 {
+                UIAccessibility.post(notification: .announcement, argument: panels.flipSingles() ? "只列单字" : "列全部")
+            }
         case .command("filter_kind"):
             panels.flipFilterKind()
             notices.say(panels.tonesShown ? "声调筛选" : "笔画筛选")
@@ -163,7 +168,7 @@ extension KeyboardViewController: GestureField {
     }
 
     func commitTyped() {
-        if !english, reground(key: nil, wanted: true) != .reset { apply(Typing.shared.commitFirst(learning: learning), key: nil) }
+        if !english { commitPending() }
         drop()
     }
 
@@ -207,7 +212,7 @@ extension KeyboardViewController: GestureField {
 
     func putBack(_ text: String) {
         deleting = true
-        typeText(text, paste: true)
+        putIn(text, paste: true)
         deleting = false
     }
 

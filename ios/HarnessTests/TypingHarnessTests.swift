@@ -471,20 +471,48 @@ final class TypingHarnessTests: HarnessCase {
         type("zs")
         XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
         app.buttons["aux-code"].tap()
-        // drawn over the candidate, not an element of its own
-        func above() -> [String]? {
-            func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
-            guard let s = bar(h.controller.view).map(\.shown), let i = s.candidates.firstIndex(of: "镇"), i < s.readings.count
-            else { return nil }
-            return s.readings[i]
-        }
-        let keys = Expect(predicate: NSPredicate { _, _ in above() == ["JKZh"] }, object: nil)
-        XCTAssertEqual(waiter([keys], timeout: 5), .completed, "above 镇: \(String(describing: above()))")
+        waitAbove("镇", ["JKZh"])
         type("j")
         waitFor(app.staticTexts["preedit"], "label == 'zhen ·JK'")
         type("z")
         waitFirst("镇")
         XCTAssertEqual(preedit, "zhen ·JKZh")
+    }
+
+    /// What is drawn over a candidate, not an element of its own.
+    private func waitAbove(_ word: String, _ wanted: [String]) {
+        func above() -> [String]? {
+            func bar(_ v: UIView) -> CandidateBar? { (v as? CandidateBar) ?? v.subviews.lazy.compactMap(bar).first }
+            guard let s = bar(h.controller.view).map(\.shown), let i = s.candidates.firstIndex(of: word), i < s.readings.count
+            else { return nil }
+            return s.readings[i]
+        }
+        let there = Expect(predicate: NSPredicate { _, _ in above() == wanted }, object: nil)
+        XCTAssertEqual(waiter([there], timeout: 5), .completed, "above \(word): \(String(describing: above()))")
+    }
+
+    /// The nine keys' aux code: letters above a candidate, any of a key's counting.
+    // @Uat("PY-384")
+    func testAuxCodeOnTheNineKeys() throws {
+        try launch(options: "pinyin_keyboard=NineKeys,AuxCode=Ziranma", key: "key-6")
+        type("9436")
+        XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["aux-code"].tap()
+        waitAbove("镇", ["jv"])
+        type("58")
+        waitFor(app.staticTexts["preedit"], "label == 'zhen ·jv'")
+    }
+
+    /// 逐字: a letter for each character.
+    // @Uat("PY-385")
+    func testAuxCodeALetterACharacter() throws {
+        try launch(options: "AuxCode=Ziranma,AuxCodeMode=PerChar", key: "key-n")
+        type("zhending")
+        XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["aux-code"].tap()
+        type("jb")
+        waitFirst("镇定")
+        XCTAssertEqual(preedit, "zhen ding ·jb")
     }
 
     /// 乱序17's syllables beside the code, each wide enough for a finger and the row as tall: one tapped is taken, ⌫
@@ -710,7 +738,7 @@ final class TypingHarnessTests: HarnessCase {
         h.touches([path(a, 0), path(b, 0.03)])
     }
 
-    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens the toolbar; up does
+    /// 两指手势 (KB-451, KB-452): left flips 筛选方式 to tones, a line drawn then is ˊ; down opens ⋯'s panel; up does
     /// nothing till set to 收起键盘; nothing typed by any.
     func testTwoFingerSwipes() throws {
         try launch(options: "key_drawing=StrokeFilter")
@@ -729,7 +757,9 @@ final class TypingHarnessTests: HarnessCase {
         let height = app.buttons["key-s"].frame.height
         app.buttons["key-space"].tap()
         twoFingers(0, 0.9 * height)
-        XCTAssertTrue(app.buttons["bar-clipboard"].waitForExistence(timeout: 3), "the toolbar pulled down")
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3), "⋯'s panel pulled down")
+        app.buttons["more-close"].tap()
+        XCTAssertFalse(app.buttons["more-close"].exists)
         let dismissed = h.system.dismissed
         twoFingers(0, -0.9 * height)
         XCTAssertEqual(h.system.dismissed, dismissed, "up: nothing by default")
@@ -737,6 +767,200 @@ final class TypingHarnessTests: HarnessCase {
         twoFingers(0, -0.9 * height)
         XCTAssertEqual(h.system.dismissed, dismissed + 1)
         XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
+    /// 打开 ⋯ 面板 over pinyin typed: nothing committed, the panel there till closed, what is typed typed on.
+    // @Uat("KB-474")
+    func testPanelCommand() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        let height = app.buttons["key-s"].frame.height
+        twoFingers(0, 0.9 * height)
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3), "two fingers down")
+        app.buttons["more-close"].tap()
+        drag("q", 0, -60)
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3), "the swipe's command")
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
+        app.buttons["more-close"].tap()
+        XCTAssertFalse(app.buttons["more-close"].exists)
+        type("hao")
+        XCTAssertEqual(preedit.filter(\.isLetter), "nihao")
+    }
+
+    /// ⋯'s buttons over pinyin typed: 简繁 and its like and 用我的输入习惯 leave it typed and the panel open; another keyboard
+    /// picked there leaves it typed.
+    // @Uat("KB-474")
+    func testPanelButtonsOverTypedText() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        var written = ""
+        // each and back, a word typed on after either: what is drawn may have nothing behind it
+        for key in ["trad_simp", "full_width", "punctuation", "habits"].flatMap({ [$0, $0] }) {
+            type("ni")
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            press(key)
+            XCTAssertEqual(preedit.filter(\.isLetter), "ni", key)
+            XCTAssertTrue(app.buttons["more-close"].exists, key)
+            app.buttons["more-close"].tap()
+            type("ha")
+            app.buttons["key-backspace"].tap()
+            type("ao")
+            waitFor(app.buttons["cand-0"], "label == '你好'", key)
+            app.buttons["key-space"].tap()
+            written += "你好"
+            XCTAssertEqual(fieldText(), written, key)
+        }
+        // the last letter's Backspace, and none of the field's text
+        type("n")
+        press("habits")
+        app.buttons["more-close"].tap()
+        app.buttons["key-backspace"].tap()
+        XCTAssertEqual(preedit.filter(\.isLetter), "")
+        XCTAssertEqual(fieldText(), written)
+        type("ni")
+        openPanel()
+        app.buttons["more-keyboard"].tap()
+        XCTAssertTrue(app.buttons["keyboard-Keys18"].waitForExistence(timeout: 3))
+        app.buttons["keyboard-Keys18"].tap()
+        XCTAssertTrue(app.buttons["key-r1c1"].waitForExistence(timeout: 5))
+        XCTAssertEqual(preedit.filter(\.isLetter), "ni")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), written + "你")
+    }
+
+    private func openPanel() {
+        drag("q", 0, -60)
+        XCTAssertTrue(app.buttons["more-close"].waitForExistence(timeout: 3))
+    }
+
+    private func press(_ key: String) {
+        openPanel()
+        let was = app.buttons["more-\(key)"].label
+        app.buttons["more-\(key)"].tap()
+        waitFor(app.buttons["more-\(key)"], "label != '\(was)'", key)
+        // what is said takes the preedit's place
+        if app.staticTexts["notice"].exists { h.advance(8.5) }
+    }
+
+    /// 清掉最近 over pinyin: put in, the bar emptied, and typing goes on; English's 单词提示 leaves the panel and the word.
+    // @Uat("KB-474")
+    func testClearAndWordHintOverTypedText() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        type("ni")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        h.advance(8.5)
+        XCTAssertEqual(fieldText(), "你")
+        XCTAssertEqual(preedit, "")
+        XCTAssertFalse(app.buttons["cand-0"].exists)
+        type("hao")
+        waitFor(app.buttons["cand-0"], "label == '好'", "typed on")
+        app.buttons["key-space"].tap()
+        XCTAssertEqual(fieldText(), "你好")
+        app.buttons["key-lang"].tap()
+        type("hel")
+        press("word_hint")
+        XCTAssertTrue(app.buttons["more-close"].exists)
+        app.buttons["more-close"].tap()
+        type("lo")
+        XCTAssertEqual(fieldText(), "你好hello")
+    }
+
+    /// 快速输入's keyword from English too: its first entry goes in before 清掉最近 clears.
+    // @Uat("KB-474")
+    func testClearOverQuickInputFromEnglish() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
+        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+                                   now: ClipStore.now))
+        app.buttons["key-lang"].tap()
+        h.controller.gesture(.command("quick_input"))
+        type("gh")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        XCTAssertEqual(fieldText(), "https://github.com/")
+        XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
+    /// And Unicode's code: its first character.
+    // @Uat("KB-474")
+    func testClearOverUnicodeFromEnglish() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        app.buttons["key-lang"].tap()
+        h.controller.gesture(.command("unicode"))
+        type("smile")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
+        let first = app.buttons["cand-0"].label
+        XCTAssertEqual(fieldText(), h.proxy.placeholder, "the code is not typed into the field")
+        openPanel()
+        app.buttons["more-clear_recent"].tap()
+        app.buttons["clear-Hour"].tap()
+        XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
+        app.buttons["clear-confirm"].tap()
+        XCTAssertNotEqual(fieldText(), h.proxy.placeholder)
+        XCTAssertTrue(first.contains(fieldText()), "\(fieldText()) of \(first)")
+        XCTAssertFalse(app.buttons["cand-0"].exists)
+    }
+
+    /// 选键盘's swipe: pinyin stays typed on the 18 keys; the nine keys', another engine's, put it in as Return does.
+    // @Uat("KB-474")
+    func testChooseKeyboardSwipeOverTypedText() throws {
+        for (keyboard, there, typed, inField) in [("Keys18", "key-r1c1", "ni", "在这里打字"), ("NineKeys", "key-4", "", "ni")] {
+            try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
+            type("ni")
+            XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+            drag("w", 0, -60)
+            XCTAssertTrue(app.buttons["keyboard-\(keyboard)"].waitForExistence(timeout: 3))
+            app.buttons["keyboard-\(keyboard)"].tap()
+            XCTAssertTrue(app.buttons[there].waitForExistence(timeout: 5), keyboard)
+            XCTAssertEqual(preedit.filter(\.isLetter), typed, keyboard)
+            XCTAssertEqual(fieldText(), inField, keyboard)
+        }
+    }
+
+    /// 九键 chosen with 快速输入's keyword half typed: put in as Return does.
+    // @Uat("KB-474")
+    func testNineKeysChosenOverQuickInput() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/w.up\tchoose_keyboard")
+        h.controller.panels.act("quick_input")
+        h.advance(0.3)
+        type("zq")
+        drag("w", 0, -60)
+        XCTAssertTrue(app.buttons["keyboard-NineKeys"].waitForExistence(timeout: 3))
+        app.buttons["keyboard-NineKeys"].tap()
+        XCTAssertTrue(app.buttons["key-4"].waitForExistence(timeout: 5))
+        XCTAssertEqual(fieldText(), "zq")
+    }
+
+    /// The command 全/单 is 展开候选's key: the folded bar lists lone characters, the page's key shows it, either turns it off.
+    // @Uat("KB-486")
+    func testSinglesCommand() throws {
+        try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tsingles")
+        drag("q", 0, -60)
+        XCTAssertEqual(fieldText(), "在这里打字", "nothing typed")
+        type("changcheng")
+        let first = app.buttons["cand-0"]
+        XCTAssertTrue(first.waitForExistence(timeout: 5))
+        let word = first.label
+        drag("q", 0, -60)
+        waitFor(first, "label != '\(word)'", "lone characters")
+        XCTAssertEqual(first.label.count, 1, first.label)
+        XCTAssertFalse(app.buttons["key-singles"].exists, "not opened")
+        app.buttons["expand"].tap()
+        waitFor(app.buttons["key-singles"], "label == '只列单字：开'", "the page's key")
+        app.buttons["key-singles"].tap()
+        waitFor(app.buttons["key-singles"], "label == '只列单字：关'", "off by the key")
+        XCTAssertEqual(preedit.filter(\.isLetter), "changcheng")
+        app.buttons["expand"].tap()
+        waitFor(first, "label == '\(word)'", "all again")
     }
 
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's

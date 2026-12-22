@@ -13,22 +13,13 @@ final class CandidateFace: UIButton {
         var block: FirstBlock?
     }
 
-    private let text: String
-    private let readings: [String]
-    private let look: Look
+    private let words: CandidateWords
+    private var look: Look { words.look }
     private let blockLayer = CAShapeLayer()
-
-    // bar_layout's READING_SCALE, READING_LINE and HINT_FLOOR_SP; ReadingSpan's columns
-    private static let readingScale: CGFloat = 0.5, readingLine: CGFloat = 0.6, hintFloor: CGFloat = 7
-    private static let columnGap: CGFloat = 0.25, columnRoom: CGFloat = 1.5, toneRaise: CGFloat = 0.75
-    private static let tones: Set<Character> = ["ˊ", "ˇ", "ˋ"], neutral: Character = "˙"
-    private static let separator: Character = "/", more: Character = "…"
 
     /// [readings]: one a character, or none.
     init(_ text: String, readings: [String], look: Look) {
-        self.text = text
-        self.readings = readings.count == text.count ? readings : []
-        self.look = look
+        words = CandidateWords(text, readings: readings, look: look)
         super.init(frame: .zero)
         backgroundColor = .clear
         contentMode = .redraw
@@ -45,6 +36,41 @@ final class CandidateFace: UIButton {
         didSet { alpha = isHighlighted ? 0.4 : 1 }
     }
 
+    override var intrinsicContentSize: CGSize { CGSize(width: words.width, height: UIView.noIntrinsicMetric) }
+
+    override func layoutSubviews() {
+        super.layoutSubviews()
+        guard let b = look.block, b.inset.count == 4, b.radius.count == 4 else { return }
+        let r = CGRect(x: CGFloat(b.inset[3]), y: CGFloat(b.inset[0]), width: bounds.width - CGFloat(b.inset[1] + b.inset[3]),
+                       height: bounds.height - CGFloat(b.inset[0] + b.inset[2]))
+        let corner = b.half ? r.height / 2 : CGFloat(b.radius[0])
+        CATransaction.begin()
+        CATransaction.setDisableActions(true)
+        blockLayer.path = UIBezierPath(roundedRect: r, cornerRadius: corner).cgPath
+        CATransaction.commit()
+    }
+
+    override func draw(_ rect: CGRect) { words.draw(in: bounds) }
+}
+
+/// A [CandidateFace]'s characters and readings, measured without a view.
+struct CandidateWords {
+    let look: CandidateFace.Look
+    private let text: String
+    private let readings: [String]
+
+    // bar_layout's READING_SCALE, READING_LINE and HINT_FLOOR_SP; ReadingSpan's columns
+    private static let readingScale: CGFloat = 0.5, readingLine: CGFloat = 0.6, hintFloor: CGFloat = 7
+    private static let columnGap: CGFloat = 0.25, columnRoom: CGFloat = 1.5, toneRaise: CGFloat = 0.75
+    private static let tones: Set<Character> = ["ˊ", "ˇ", "ˋ"], neutral: Character = "˙"
+    private static let separator: Character = "/", more: Character = "…"
+
+    init(_ text: String, readings: [String], look: CandidateFace.Look) {
+        self.text = text
+        self.readings = readings.count == text.count ? readings : []
+        self.look = look
+    }
+
     private var font: UIFont { .systemFont(ofSize: look.size) }
     private var small: UIFont { .systemFont(ofSize: look.size * Self.readingScale) }
     private var zhuyin: Bool { look.reading == "Zhuyin" && !readings.isEmpty }
@@ -57,9 +83,8 @@ final class CandidateFace: UIButton {
         text.enumerated().map { (String($0.element), readings.isEmpty ? "" : readings[$0.offset]) }
     }
 
-    override var intrinsicContentSize: CGSize {
-        let words = over ? pinyinLine(look.size * Self.readingScale).width : cells.reduce(0) { $0 + width($1.char, $1.reading) }
-        return CGSize(width: words + 2 * padding, height: UIView.noIntrinsicMetric)
+    var width: CGFloat {
+        (over ? pinyinLine(look.size * Self.readingScale).width : cells.reduce(0) { $0 + width($1.char, $1.reading) }) + 2 * padding
     }
 
     /// The word laid out under its pinyin at [size] (ReadingLine): its width, each character's left and each reading's.
@@ -92,19 +117,7 @@ final class CandidateFace: UIButton {
         return ((more ? reading.dropLast() : Substring(reading)).split(separator: Self.separator), more)
     }
 
-    override func layoutSubviews() {
-        super.layoutSubviews()
-        guard let b = look.block, b.inset.count == 4, b.radius.count == 4 else { return }
-        let r = CGRect(x: CGFloat(b.inset[3]), y: CGFloat(b.inset[0]), width: bounds.width - CGFloat(b.inset[1] + b.inset[3]),
-                       height: bounds.height - CGFloat(b.inset[0] + b.inset[2]))
-        let corner = b.half ? r.height / 2 : CGFloat(b.radius[0])
-        CATransaction.begin()
-        CATransaction.setDisableActions(true)
-        blockLayer.path = UIBezierPath(roundedRect: r, cornerRadius: corner).cgPath
-        CATransaction.commit()
-    }
-
-    override func draw(_ rect: CGRect) {
+    func draw(in bounds: CGRect) {
         let f = font
         // pinyin's line over the characters is the bar's own; a hint's is in its height
         let line = look.reading == "Pinyin" ? (look.size * Self.readingLine).rounded() : 0

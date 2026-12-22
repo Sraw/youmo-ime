@@ -51,7 +51,7 @@ data class EngineSettings(
     val candidateReading: ReadingStyle = ReadingStyle.OFF,
     /** 首页单字: how many single characters a stroke moves right after the first candidate, 0 none. */
     val strokeSingles: Int = DEFAULT_STROKE_SINGLES,
-    /** 笔画筛选方式, [STROKE_HEAD] or [STROKE_PER_CHAR]. */
+    /** 笔画筛选方式, [STROKE_HEAD], [STROKE_PER_CHAR] or [STROKE_ANY]. */
     val strokeMode: String = STROKE_HEAD,
     /** 五笔 and 五笔拼音 type with 98's tables: the config's [WUBI_VERSION], and the text pack having them (the app's to tell). */
     val wubi98: Boolean = false,
@@ -59,6 +59,10 @@ data class EngineSettings(
     val symbols: Boolean = false,
     /** 辅助码's table, [AUX_OFF], [AUX_ZIRANMA] or [AUX_IMPORTED]. */
     val auxCode: String = AUX_OFF,
+    /** Its letters' way, as [strokeMode]. */
+    val auxMode: String = STROKE_HEAD,
+    /** The tones' way. */
+    val toneMode: String = STROKE_PER_CHAR,
 ) {
     val scheme: ShuangpinScheme get() = SCHEMES[shuangpin] ?: ShuangpinScheme.ZIRANMA
 
@@ -82,10 +86,13 @@ data class EngineSettings(
         const val STROKE_MODE = "StrokeMode"
         const val STROKE_HEAD = "Head"
         const val STROKE_PER_CHAR = "PerChar"
+        const val STROKE_ANY = "Any"
         const val AUX_CODE = "AuxCode"
         const val AUX_OFF = "Off"
         const val AUX_ZIRANMA = "Ziranma"
         const val AUX_IMPORTED = "Imported"
+        const val AUX_MODE = "AuxCodeMode"
+        const val TONE_MODE = "ToneMode"
 
         /** 五笔's version, `86` or `98`, one for 五笔 and 五笔拼音. */
         const val WUBI_VERSION = "WubiVersion"

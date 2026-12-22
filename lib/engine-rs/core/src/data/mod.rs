@@ -85,7 +85,7 @@ pub fn crc32(bytes: &[u8]) -> u32 {
 }
 
 /// [crc32] of what gave [crc], then [bytes]: a stream's, a piece at a time.
-pub(crate) fn crc32_on(crc: u32, bytes: &[u8]) -> u32 {
+pub fn crc32_on(crc: u32, bytes: &[u8]) -> u32 {
     // slicing by 8: the JVM's CRC32 runs on the CPU's crc32 instructions, a byte at a time is ~5x slower
     const fn tables() -> [[u32; 256]; 8] {
         let mut t = [[0u32; 256]; 8];

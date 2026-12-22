@@ -113,7 +113,7 @@ impl CommitCheck {
         self.waiting.is_some()
     }
 
-    pub(crate) fn waiting_len(&self) -> usize {
+    pub fn waiting_len(&self) -> usize {
         self.waiting.as_ref().map_or(0, |w| w.text.len())
     }
 
@@ -207,13 +207,45 @@ impl CommitCheck {
             }
             return false;
         }
-        let all = [self.kept.as_slice(), &asked.text].concat();
+        self.keep(&asked.text);
+        true
+    }
+
+    /// `text`, known not to have gone in, after what is kept.
+    pub fn keep(&mut self, text: &[u16]) {
+        let all = [self.kept.as_slice(), text].concat();
         let mut from = all.len().saturating_sub(Self::KEPT_MAX);
         if from > 0 && is_low_surrogate(all[from]) {
             from += 1;
         }
         self.set_kept(all[from..].to_vec());
-        true
+    }
+
+    /// The last [units] of what waits are asked for no longer.
+    pub fn drop_last(&mut self, units: usize) {
+        self.known = None;
+        if let Some(w) = &mut self.waiting {
+            w.text.truncate(w.text.len().saturating_sub(units));
+        }
+        self.waiting.take_if(|w| w.text.is_empty());
+    }
+
+    /// Whether what waits ends in the text before it: gone in, it reads as before from there on.
+    pub fn ends_as_before(&self) -> bool {
+        self.waiting.as_ref().is_some_and(|w| w.text.ends_with(&w.before))
+    }
+
+    /// Whether [now], the field's text, says that nothing of what waits went in; None where nothing waits.
+    pub fn unchanged(&self, now: &[u16]) -> Option<bool> {
+        self.waiting.as_ref().map(|w| {
+            take_last(now, Self::READ as usize) == w.before
+                && !w.before.ends_with(take_last(&w.text, Self::READ as usize))
+        })
+    }
+
+    /// Whether [CommitCheck::before] would read the editor for a plain commit at `at`.
+    pub fn asks(&self, at: i32) -> bool {
+        self.on && self.waiting.is_none() && self.known.as_ref().is_none_or(|k| k.at != at)
     }
 
     /// No longer kept, unless that commit does not go in either.

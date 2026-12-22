@@ -103,9 +103,9 @@ class InputMethodSettingsTest {
     @Uat("ST-353")
     fun theSharedOptionsAreOnTheSharedPageAlone() {
         val shared = listOf(
-            AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.ENTER_SENDS, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
+            AppPrefs.KEY_DRAWING, AppPrefs.STROKE_LIFT, AppPrefs.STROKE_PLAIN_KEYS, EngineSettings.STROKE_SINGLES, EngineSettings.STROKE_MODE, EngineSettings.TONE_MODE, AppPrefs.AUTO_PAIRS, AppPrefs.ENTER_SENDS, InputMethodSettings.ADDRESSES, AppPrefs.HANDWRITING_PAUSE,
             EngineSettings.PREDICTION, EngineSettings.SPACE_PICKS_PREDICTION, AppPrefs.DOUBLE_SPACE, EngineSettings.EMOJI, EngineSettings.SYMBOLS, EngineSettings.BUILT_IN_PHRASES, EngineSettings.MODEL_LEVEL, EngineSettings.CANDIDATE_READING,
-            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, AUX_CODE_IMPORT,
+            "${EngineSettings.FUZZY}/${EngineSettings.TYPOS}", EngineSettings.LATIN_WORDS, EngineSettings.CHAIZI, EngineSettings.ABBREVIATIONS, EngineSettings.AUX_CODE, EngineSettings.AUX_MODE, AUX_CODE_IMPORT,
             EngineSettings.FUZZY,
         )
         assertEquals(shared, sharedKeys())
@@ -161,11 +161,10 @@ class InputMethodSettingsTest {
         assertEquals(emptyList<String>(), notFor(EngineSettings.BUILT_IN_PHRASES))
         assertEquals(emptyList<String>(), notFor(EngineSettings.MODEL_LEVEL))
         assertEquals(emptyList<String>(), notFor("${EngineSettings.FUZZY}/${EngineSettings.TYPOS}"))
-        // the nine keys and 九键双拼 have no letter a key to type a code by, 注音 none at all
-        assertEquals(
-            listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE, InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
-            notFor(EngineSettings.AUX_CODE),
-        )
+        // 注音's keys have no letters to type a code by
+        val zhuyin = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN)
+        assertEquals(zhuyin, notFor(EngineSettings.AUX_CODE))
+        assertEquals(zhuyin, notFor(EngineSettings.AUX_MODE))
         // u and v are both on 8: only that pair is no use to the nine keys
         val fuzzy = rows.filterIsInstance<Flags>().single()
         assertEquals(mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE)), fuzzy.notFor)

@@ -5,9 +5,13 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.core.InputMethodEntry
 import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.assertRows
+import org.fcitx.fcitx5.android.engine.handwriting.InkReading
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.handwriting.HandwritingRecognition
 import org.fcitx.fcitx5.android.input.keyboard.canvas.KeyboardCanvasView
 import org.fcitx.fcitx5.android.scene.KeyNode
 import org.fcitx.fcitx5.android.uat.PrefsRule
@@ -32,8 +36,19 @@ class LetterAreaTest {
 
     private var open: KeyboardHarness? = null
 
+    // 笔画's area is there only while it is written on, which takes a recognizer
+    private val shared = HandwritingRecognition.shared
+    private val reader = shared.reader.also {
+        shared.reader = object : HandwritingRecognition.Reader {
+            override val loadable = true
+            override fun load() = Unit
+            override fun read(strokes: List<FloatArray>) = InkReading(listOf("人"), doubleArrayOf(-1.0))
+        }
+    }
+
     @After
     fun close() {
+        shared.reader = reader
         open?.close()
     }
 
@@ -43,9 +58,9 @@ class LetterAreaTest {
         fun pressed(x: Double, y: Double) = canvas.keyAt(x.toFloat(), y.toFloat())
     }
 
-    private inline fun <reified K : BaseKeyboard> board(keyboards: ImKeyboards.Chosen? = null): Board {
+    private inline fun <reified K : BaseKeyboard> board(keyboards: ImKeyboards.Chosen? = null, im: InputMethodEntry = KeyboardHarness.PINYIN): Board {
         prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
-        val h = KeyboardHarness(keyboards = keyboards).also { open = it }.start()
+        val h = KeyboardHarness(im = im, keyboards = keyboards).also { open = it }.start()
         val k = KeyboardHarness.find<K>(h.keyboard) ?: error("no ${K::class.simpleName}")
         val canvas = KeyboardHarness.all(k).filterIsInstance<KeyboardCanvasView>().first { it.scene != null }
         return Board(k, canvas, k.letterAreaForTest ?: error("not written on"))
@@ -116,5 +131,16 @@ class LetterAreaTest {
         ) { p ->
             assertEquals("pressed ${b.pressed(p.x, p.y)?.id}", p.inArea, b.at(p.x, p.y))
         }
+    }
+
+    @Test
+    fun theStrokeKeysWhereTheNineKeysAreWrittenOnAndOnlyWhileTheyAre() {
+        val b = board<StrokeKeyboard>(im = InputMethodEntry(InputMethodCatalog.STROKE, "笔画", "", "笔", "zh_CN"))
+        val keys = setOf("h", "s", "p", "n", "z", "any", "split", "comma", "period")
+        everywhere(b) { it.id in keys }
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, false)
+        everywhere(b) { false }
+        prefs.set(AppPrefs.getInstance().internal.handwritingOpen, true)
+        everywhere(b) { it.id in keys }
     }
 }

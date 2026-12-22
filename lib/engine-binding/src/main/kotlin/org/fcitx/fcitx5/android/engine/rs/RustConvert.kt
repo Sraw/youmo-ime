@@ -192,6 +192,8 @@ internal fun rsSettings(s: EngineSettings) = RsSettings(
     candidateReading = s.candidateReading.name, strokeSingles = s.strokeSingles, strokeMode = s.strokeMode, wubi98 = s.wubi98,
     symbols = s.symbols,
     auxCode = s.auxCode,
+    auxMode = s.auxMode,
+    toneMode = s.toneMode,
 )
 
 internal fun nineKeysOf(k: RsNineKeys): NineKeyLetters = when (k) {
@@ -219,7 +221,7 @@ internal fun settingsOf(s: RsSettings) = EngineSettings(
     nineKeys = nineKeysOf(s.nineKeys), ownKeys = s.ownKeys, englishSuggest = s.englishSuggest, englishAutoSpace = s.englishAutoSpace,
     englishSentenceCaps = s.englishSentenceCaps,
     candidateReading = ReadingStyle.valueOf(s.candidateReading), strokeSingles = s.strokeSingles, strokeMode = s.strokeMode,
-    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode,
+    wubi98 = s.wubi98, symbols = s.symbols, auxCode = s.auxCode, auxMode = s.auxMode, toneMode = s.toneMode,
 )
 
 // ---- learning

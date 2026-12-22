@@ -1,20 +1,22 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
+import { Want } from '@kit.AbilityKit';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { UIUtils } from '@kit.ArkUI';
 import { FakeField } from './FakeField';
 import { KeyboardHarness } from './KeyboardHarness';
 import { PAGE_DENSITY, PAGE_HEIGHT, PAGE_WIDTH } from './PageKeys';
-import { harnessCase, present } from './Strict';
+import { afterCase, harnessCase, present } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { codeSyllables } from '../../../main/ets/ime/OverApp';
-import { ENABLED_METHODS, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
+import { AUX_CODE, AUX_MODE, ENABLED_METHODS, PHRASES_PAGE, SHUANGPIN, SHUANGPIN_SCHEME, STROKE, storedAs } from '../../../main/ets/common/InputMethods';
 import { CUSTOM, LAYOUTS_GEN, PINYIN_KEYBOARD, PINYIN_LAYOUT } from '../../../main/ets/common/Layouts';
 import { textOf } from '../../../main/ets/ime/KeyboardActs';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { buildScene, KeyNode, Lacking } from '../../../main/ets/ime/scene/SceneBytes';
-import { SceneLayout, syllableKey } from 'libyoumo_ohos.so';
+import { MenuLine, QuickPhrases, SceneLayout, syllableKey } from 'libyoumo_ohos.so';
 
 function settings(...pairs: [string, preferences.ValueType][]): Map<string, preferences.ValueType> {
   return new Map<string, preferences.ValueType>(pairs);
@@ -130,6 +132,31 @@ export default function boardsHarnessTest() {
         }
         expect(said.join('; ')).assertEqual('Keys14 你好; Keys18 你好; ZhuyinNine 你好');
       }));
+    // @Uat("PY-384")
+    it('anAuxCodeOnTheNineKeysIsInLetters', 0, async () => harnessCase('BoardsHarness/anAuxCodeOnTheNineKeysIsInLetters', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([PINYIN_KEYBOARD, 'NineKeys'], [storedAs(AUX_CODE), 'Ziranma']));
+      taps(h, ['9', '4', '3', '6']);
+      const offered = Typing.shown.auxCodeOffered;
+      Typing.key('filter:aux', '');
+      h.settle();
+      const above = Typing.shown.readings[Typing.shown.candidates.indexOf('镇')];
+      taps(h, ['5', '8']);
+      const kept = Typing.shown.candidates.slice(0, 3).includes('镇');
+      const code = h.preedit();
+      h.close();
+      expect(`${offered}:${JSON.stringify(above)}:${kept}:${code}`).assertEqual('true:["jv"]:true:zhen ·jv');
+    }));
+    // @Uat("PY-385")
+    it('anAuxCodeALetterACharacter', 0, async () => harnessCase('BoardsHarness/anAuxCodeALetterACharacter', async () => {
+      const h = await KeyboardHarness.typing(new FakeField(), settings([storedAs(AUX_CODE), 'Ziranma'], [storedAs(AUX_MODE), 'PerChar']));
+      h.type('zhending');
+      Typing.key('filter:aux', '');
+      h.settle();
+      taps(h, ['j', 'b']);
+      const said = `${Typing.shown.candidates[0]}:${h.preedit()}`;
+      h.close();
+      expect(said).assertEqual('镇定:zhen ding ·jb');
+    }));
     // @Uat("SP-108")
     it('luan17sSyllablesBesideTheCode', 0, async () => harnessCase('BoardsHarness/luan17sSyllablesBesideTheCode', async () => {
       const field = new FakeField();
@@ -355,6 +382,100 @@ export default function boardsHarnessTest() {
         }
         expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
           'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
+      }));
+    // @Uat("QU-310")
+    it('quickInputsMenuDeletesAnEntryAndUndoesIt', 0, async () => harnessCase('BoardsHarness/quickInputsMenuDeletesAnEntryAndUndoesIt',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const files = new QuickPhrases(`${abilityDelegatorRegistry.getAbilityDelegator().getAppContext().filesDir}/harness/host`);
+        for (let i = 0; i < 20; i++) {
+          files.put(null, { key: `k${i}`, content: `text${i}`, note: '', folder: '' }, i + 1);
+        }
+        Typing.quickPhrase();
+        h.settle();
+        const words = (): string[] => Typing.candidatesFrom(0, 100).words;
+        // past what the bar is told of
+        const at = 17;
+        const held = words()[at];
+        const menu = Typing.menu(at, held, false);
+        const adds = Typing.menu(words().length - 1, words()[words().length - 1], false).length;
+        const wants: string[] = [];
+        afterCase(() => {
+          Typing.pageStarter = undefined;
+        });
+        Typing.pageStarter = async (want: Want) => {
+          wants.push(`${want.parameters?.['page']} ${want.parameters?.['key']} ${want.parameters?.['phrase']}`);
+        };
+        Typing.menuAct(menu[2].id);
+        Typing.menuAct(menu[3].id);
+        h.settle();
+        const gone = `${words().includes(held)} ${files.list().entries.length} ${Typing.shown.said} ${Typing.shown.quick}`;
+        Typing.undoAct();
+        h.settle();
+        const back = `${words().includes(held)} ${files.list().entries.length} ${Typing.shown.quick}`;
+        h.close();
+        expect(held.startsWith('text')).assertTrue();
+        expect(menu.map((l: MenuLine) => l.label).join(' ')).assertEqual('上屏 复制 编辑 删除');
+        expect(adds).assertEqual(0);
+        expect(wants.join()).assertEqual(`${PHRASES_PAGE} ${held.replace('text', 'k')} ${held}`);
+        expect(gone).assertEqual('false 19 已删除 true');
+        expect(back).assertEqual('true 20 true');
+      }));
+
+    // @Uat("PAN-70")
+    it('theNumberPadStaysAcrossFieldsAndItsLockThroughHiding', 0, async () => harnessCase('BoardsHarness/theNumberPadStaysAcrossFieldsAndItsLockThroughHiding',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const seen: string[] = [];
+        const goes = (pattern: number = inputMethodEngine.PATTERN_TEXT, app: string = ''): void => {
+          h.switchField(new FakeField(pattern, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, `${seen.length}`, app));
+          seen.push(h.acts.board + (Typing.numbers.locked() ? '+' : ''));
+        };
+        const hides = (): void => {
+          h.hide();
+          h.acts.shownAgain();
+        };
+        taps(h, ['numbers']);
+        goes();
+        goes(inputMethodEngine.PATTERN_NUMBER);
+        goes();
+        goes(inputMethodEngine.PATTERN_EMAIL);
+        goes();
+        const kept = seen.splice(0).join(' ');
+        // held, 返回 locks and types nothing nor goes back
+        taps(h, ['numbers']);
+        h.hold('back', 700);
+        const locks = h.acts.board + (Typing.numbers.locked() ? '+' : '');
+        hides();
+        goes();
+        goes(inputMethodEngine.PATTERN_EMAIL);
+        goes();
+        // the symbols' own back gives the pad back, still locked
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        seen.push(h.acts.board + (Typing.numbers.locked() ? '+' : ''));
+        goes(inputMethodEngine.PATTERN_TEXT, 'another.app');
+        const locked = seen.splice(0).join(' ');
+        taps(h, ['numbers']);
+        h.hold('back', 700);
+        h.hold('back', 700);
+        const unlocked = h.acts.board + (Typing.numbers.locked() ? '+' : '');
+        taps(h, ['back']);
+        goes();
+        // quick input shows the letters over the symbols too, and lets the pad under them go
+        taps(h, ['numbers']);
+        h.hold('back', 700);
+        h.acts.showLayout('Symbol');
+        Typing.quickPhrase();
+        h.settle();
+        const quick = h.acts.board + (Typing.numbers.locked() ? '+' : '');
+        h.close();
+        expect(quick).assertEqual('Text');
+        expect(kept).assertEqual('Number Number Number Text Text');
+        expect(locks).assertEqual('Number+');
+        expect(locked).assertEqual('Number+ Text+ Number+ Number+ Text');
+        expect(unlocked).assertEqual('Number');
+        expect(seen.join()).assertEqual('Text');
       }));
   });
 }

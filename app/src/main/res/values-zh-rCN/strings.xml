@@ -1113,12 +1113,19 @@
     <string name="stroke_singles">首页至少几个单字</string>
     <string name="stroke_singles_summary">画笔画或打辅助码后，紧跟在第一个候选后面放几个单字</string>
     <string name="stroke_mode">笔画筛选方式</string>
-    <string name="stroke_mode_summary">画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔</string>
+    <string name="stroke_mode_summary">画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔</string>
+    <string name="tone_mode">声调筛选方式</string>
+    <string name="tone_mode_summary">选的声调给哪个字。例：任意字选「ˊ」，有一个字是二声就留下</string>
+    <string name="filter_way_head">首字</string>
+    <string name="filter_way_per_char">逐字</string>
+    <string name="filter_way_any">任意字</string>
     <string name="aux_code">辅助码</string>
-    <string name="aux_code_summary">打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）</string>
+    <string name="aux_code_summary">打完拼音点候选栏的「形」（实体键盘按 `）再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）</string>
     <string name="aux_code_off">关</string>
     <string name="aux_code_ziranma">自然码</string>
     <string name="aux_code_imported">导入的码表</string>
+    <string name="aux_mode">辅助码方式</string>
+    <string name="aux_mode_summary">打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」</string>
     <string name="aux_code_import">导入辅助码码表</string>
     <string name="aux_code_import_none">还没有导入：选一个每行一个「字=码」的文本文件，替换上次导入的</string>
     <string name="aux_code_import_count">已导入 %1$d 个字；再导入一个文件就替换</string>
@@ -1131,10 +1138,10 @@
     <string name="aux_code_import_failed">没有导入：存不下</string>
     <string name="aux_code_button">辅助码</string>
     <string name="filter_tones_said">在键上划声调筛选</string>
+    <string name="filter_singles_on">只列单字</string>
+    <string name="filter_singles_off">列全部</string>
     <string name="filter_kind_tones">声调筛选</string>
     <string name="filter_kind_strokes">笔画筛选</string>
-    <string name="stroke_mode_head">首字笔顺</string>
-    <string name="stroke_mode_per_char">逐字（每字一笔）</string>
     <string name="status_punctuation_chinese">中文标点</string>
     <string name="status_punctuation_english">英文标点</string>
     <string name="status_full_width">全角</string>
@@ -1633,6 +1640,7 @@
     <string name="shortcut_stroke_n">笔画：点</string>
     <string name="shortcut_stroke_z">笔画：折</string>
     <string name="shortcut_filter_kind">切换笔画/声调筛选</string>
+    <string name="shortcut_singles">全/单（只列单字）</string>
     <string name="shortcut_tone_1">一声</string>
     <string name="shortcut_tone_2">二声</string>
     <string name="shortcut_tone_3">三声</string>
@@ -1676,6 +1684,7 @@
     <string name="shortcut_mark_stroke_n">点</string>
     <string name="shortcut_mark_stroke_z">折</string>
     <string name="shortcut_mark_filter_kind">调笔</string>
+    <string name="shortcut_mark_singles">单</string>
     <string name="shortcut_mark_tone_1">ˉ</string>
     <string name="shortcut_mark_tone_2">ˊ</string>
     <string name="shortcut_mark_tone_3">ˇ</string>

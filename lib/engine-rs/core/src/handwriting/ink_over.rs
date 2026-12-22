@@ -363,13 +363,14 @@ fn then(first: &Snapshot, after: Snapshot) -> Snapshot {
 
 impl<S: Session> Session for InkOver<'_, S> {
     fn apply(&mut self, action: &Action) -> Snapshot {
-        match action {
+        let s = match action {
             Action::Context(_) | Action::Reset => self.both(action),
             Action::Ink { piece, .. } => self.ink(action, *piece),
             _ if !self.inking() => self.inner_apply(action),
             _ if self.types_letter(action) => self.letter(action),
             _ => self.ink_apply(action),
-        }
+        };
+        Snapshot { inking: self.inking(), ..s }
     }
 
     fn reads(&self, c: u16) -> bool {
@@ -421,6 +422,10 @@ impl<S: Session> Session for InkOver<'_, S> {
 
     fn looked_up(&mut self, index: i32) -> Option<Text> {
         self.shown(|s| s.looked_up(index))
+    }
+
+    fn codes_over(&self, text: &[u16], hint: &[u16]) -> Vec<Text> {
+        if self.inking() { Vec::new() } else { self.session.codes_over(text, hint) }
     }
 
     fn block_scope(&mut self, index: i32) -> Option<BlockScope> {

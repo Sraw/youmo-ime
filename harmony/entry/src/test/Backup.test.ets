@@ -98,6 +98,7 @@ export default function backupTest() {
       // its way out told, not the generic one: else only clearing the clipboard ends it
       expect(failedText(CLIPBOARD_UNREAD).startsWith('上次恢复的剪贴板收藏还没放进剪贴板')).assertTrue();
       expect(failedText('Io')).assertEqual('没读成，再试一次。什么都没有恢复');
+      expect(notExportedText('Unsaved:没写全')).assertEqual('没有备份成：没写全');
       expect(notExportedText('anything')).assertEqual('没有备份成，再试一次');
     });
   });

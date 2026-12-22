@@ -58,10 +58,9 @@ final class HardeningHarnessTests: HarnessCase {
         XCTAssertFalse(fieldText().contains("你好"), fieldText())
     }
 
-    /// Killed at once on HIGH, the large model still loading where the build has one: the next process types.
-    func testAKillWhileTheLargeModelLoads() throws {
+    /// Killed at once on HIGH, whether or not its large model had loaded: the next process types.
+    func testAKillOnHighLeavesTheNextProcessTyping() throws {
         try launch(level: "HIGH")
-        print("killed with \(largeModels()) large model(s) loaded")
         try h.killed()
         h.show()
         XCTAssertTrue(app.buttons["key-n"].waitForExistence(timeout: 5), app.debugDescription)

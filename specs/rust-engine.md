@@ -404,7 +404,7 @@ per line.
   words, `TextWords`), `table` (`TableDictionary`, `TableLookup`, `TableSlips`; `TableSession` with its pinyin
   lookup `PinyinLookUp`, words of the user's `SavedPhrases` and the run typed a character at a time `TableRun`), `stroke` (`Strokes`, `StrokeIndex`,
   `StrokeWords`, `StrokeFinder`, `StrokeFilter`; the sessions `StrokeSession`, `StrokeLookup` over another
-  session and `StrokeFilterSession`, `StrokeFilter` as a session, with the 展开候选 bar's filters: tones, lone characters of the first syllable, 逐字 strokes (`StrokeMode`), and a table's
+  session and `StrokeFilterSession`, `StrokeFilter` as a session, with the 展开候选 bar's filters: tones, lone characters of the first syllable, each filter's 首字, 逐字 or 任意字 (`StrokeMode`), and a table's
   and 笔画's candidates wrapped in it with no stroke keys of their own (`FilterAct`, typist's `filter:` keys); `session_dump`), `phrase` (`Chaizi`, `ShuangpinParts`, `KeyedParts`,
   `CustomPhrases`, `PhraseBook`, `TextVariables` with the clock passed in (its lunar days, `Lunar`, from `lunar_years.rs`,
   the months of 1900 to 2100 that `tools/lunar_years.py` works out by GB/T 33661-2017 from JPL's DE440 and `--check`s against

@@ -243,8 +243,8 @@
 ### LC-42 [P1] iOS：拉下控制中心再回来，括号成对和网址后缀照旧
 - **前提**：B0，iOS；**通用输入** 里「括号和引号成对输入，光标停在中间」开着（默认）。
 - **操作**：在「普通文本」框点一下，键盘弹出；从屏幕右上角拉下控制中心，再收起（键盘一直在）；打 `(`。在网址框点一下，同样拉下控制中心再收起，看候选栏。回「普通文本」框打开表情面板，拉下控制中心再收起；回字母键盘打 `(`。
-- **预期**：回来后不用换框：打 `(` 出来 `()`，光标在中间；网址框的栏上照样给 `https://`、`www.`。拉下时打了一半的拼音清掉（引擎关了，学到的已存）。表情面板开着时拉下再回来：面板还在，回字母键盘后括号照样成对。
-- **iOS**：XCUITest testControlCentreAndBack（普通文本框：打了一半的拼音清掉，不用再点框就有键盘，长按 k 出「（）」、光标在中间）；网址框和表情面板手工（宿主重新激活时键盘重开这个框；模拟器上从右上角往下拉）。
+- **预期**：回来后不用换框：打 `(` 出来 `()`，光标在中间；网址框的栏上照样给 `https://`、`www.`。拉下时打了一半的拼音还在，能接着打，点空格只上屏一次；回来的是另一个框时清掉，不打进那个框；密码框里打了一半的，一拉下就清掉。表情面板开着时拉下再回来：面板还在，回字母键盘后括号照样成对。
+- **iOS**：XCUITest testControlCentreAndBack（普通文本框：打了一半的拼音还在，点空格上屏，不用再点框就有键盘，长按 k 出「（）」、光标在中间）、`OverlayHarnessTests`（打的还在且只上屏一次、别的框不收、按着的 ⌫ 停、密码框里打了一半的清掉、正在清除的停下并说「没能全部清除」、打好的邮箱地址只记一次、打到一半的回来后不记、中途变成密码框的不记、密码点小眼睛显示出来后照样不学（到换文档或键盘重开为止）、App 正在改框里的字时来也不去问框、进后台时词库放开）、testOverlayLife（控制中心和系统弹框各自的调用次序，打的还在）；网址框和表情面板手工（宿主重新激活时键盘重开这个框；模拟器上从右上角往下拉）。
 
 ### LC-43 [P1] 鸿蒙：键盘进程刚起来就点框，不闪退
 - **前提**：B0，鸿蒙，数据组包（`UAT=1 PASTEBOARD=1`，用带数据组的签名）。
@@ -315,3 +315,9 @@
   3. 回到 `restart_target` 框打二十来个字母，按住 ⌫，删着的时候另一只手点 `restartInput`，再等一下松手。
 - **预期**：1：q 打出一次，不丢也不重。2：两个框里都没有多出 q。3：点了按钮以后还接着删，松手才停。
 - **JVM**：`FieldRestartTouchUatTest.aKeyHeldIsTypedAfterItsFieldsRestartAndNotInAnotherField`（1、2）、`FieldRestartTouchUatTest.aBackspaceHeldGoesOnDeletingAfterItsFieldsRestartAndStopsOnItsLift`（3）；笔画筛选、九键上等着的点按见 KB-101、T9-101。
+
+### LC-60 [P1] 鸿蒙：输入框收了字却没写进去，字留在键盘上，点一下写进去
+- **前提**：B0，鸿蒙；一个收下写入却不照办的框（系统浏览器里转屏时的网页框最容易碰到，造不出记为阻塞）。
+- **操作**：打两个词上屏，看键盘上方；点一下框，再点键盘上方那一行。另在普通框、微信、备忘录、浏览器里连着快打几句，发送几次。
+- **预期**：框里没有字时，编码行写着「没写进去：……，点一下输入框」（两个词按顺序都在）；框恢复后点它，写在光标处，只写一次，这一行消失；还没恢复时点它，字照旧留着。框只是慢：字晚到了，这一行自己消失，不会多一份。候选、手写、剪贴板、快速输入、符号、表情上屏的都一样。换到别的框、收起键盘后不再留；密码框里不检查（鸿蒙认不出无痕的框，那里照样检查）。照常收字的框、发送后清空的框里不出现这一行；快打的字全进去了、转眼又发送（键盘的发送键、应用自己的发送按钮、实体键盘的回车都试）、挪光标或删字的也不出现，之后点什么都不会多出一份。应用卡住读不出时点那一行，不写也不排队，等它能读了再点才写一次。
+- **自动**：`harness/Typing.test.ets` 的 `whatAFieldDoesNotTakeIsKeptAndPutInOnce`、`aThrowThatWentInIsNotOfferedAfterMoreIsTyped`、`aBoxSentByItsOwnButtonOffersNothing`、`twoPiecesTakenLateGoOneAtATime`、`aFieldThatCannotBeReadIsGivenNoCopies`、`aFieldHeldUpThatTakesItLateHasItOnce`、`whatIsKeptGoesWithItsFieldAndIsNoneInAPassword`（`harmony/tools/harness.sh`）；规则见 Rust `unwritten::tests`。

@@ -4,16 +4,17 @@
 //! 笔画 through the engines, and full pinyin's 笔画查字.
 
 use crate::small::*;
+use youmo_engine::handwriting::InkReading;
 use youmo_engine::learn::control::learning_op::{
     BlockScope, CandidateAct, LearningOp, LearningResult, Listed, ListedItem, MenuItem, WordKind,
 };
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
-use youmo_engine::runtime::keyboard::{STROKE_KEYS, STROKE_ZERO, event};
+use youmo_engine::runtime::keyboard::{INK, STROKE_KEYS, STROKE_ZERO, event};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::{Engines, UserWordKind};
-use youmo_engine::session::Context;
+use youmo_engine::session::{Action, Context, Snapshot};
 use youmo_engine::text::u16s;
 
 fn blocked(e: &mut Engines<'_>) -> Vec<ListedItem> {
@@ -91,6 +92,45 @@ fn the_screens_zero_ends_the_input_each_parts_first_going_in_before_it() {
         assert!(text(&e.codes(STROKE, &stroked("snpzsn")).preedit).contains('\''));
         let ended = e.press(STROKE, event::CHAR, STROKE_ZERO);
         assert_eq!((text(&ended.commit).as_str(), ended.preedit.len(), ended.handled), ("好你0", 0, true));
+    });
+}
+
+fn screen(name: &str) -> i32 {
+    STROKE_KEYS.0 + ["h", "s", "p", "n", "z", "any", "split", "clear"].iter().position(|n| *n == name).unwrap() as i32
+}
+
+fn write(e: &mut Engines<'_>, texts: &[&str]) -> Snapshot {
+    let reading = InkReading::new(texts.iter().map(|t| u16s(t)).collect(), vec![0.0; texts.len()]);
+    let piece = e.ink_ended() + 1;
+    e.sent(STROKE, INK, &Action::Ink { piece, reading: Some(reading) })
+}
+
+// as pinyin half typed is: the first candidate in, then the character by itself
+// @Uat("HW-66")
+#[test]
+fn strokes_half_typed_go_in_as_writing_begins_and_the_written_goes_in_before_a_stroke_typed() {
+    World::new().run(|e| {
+        e.reset(STROKE);
+        e.codes(STROKE, &["z", "p", "h"].map(screen));
+        let written = write(e, &["你"]);
+        assert_eq!((text(&written.commit).as_str(), text(&written.preedit).as_str()), ("好", "你"));
+        assert_eq!(e.listed(STROKE), ["你"], "none of the strokes' candidates");
+        assert!(written.inking);
+        let stroke = e.press(STROKE, event::CHAR, screen("p"));
+        assert_eq!((text(&stroke.commit).as_str(), text(&stroke.preedit).as_str()), ("你", "丿"));
+        assert!(!stroke.inking);
+    });
+}
+
+// @Uat("HW-63")
+#[test]
+fn retype_drops_what_is_written_as_the_nine_keys_does() {
+    World::new().run(|e| {
+        e.reset(STROKE);
+        assert_eq!(text(&write(e, &["好"]).preedit), "好");
+        let clear = e.press(STROKE, event::CHAR, screen("clear"));
+        assert_eq!((text(&clear.commit).as_str(), clear.preedit.len(), clear.handled), ("", 0, true));
+        assert!(e.listed(STROKE).is_empty());
     });
 }
 

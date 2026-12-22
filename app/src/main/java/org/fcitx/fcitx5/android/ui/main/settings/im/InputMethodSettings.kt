@@ -80,7 +80,29 @@ private val auxCode = InputMethodSettings.Choice(
     EngineSettings.AUX_CODE, R.string.aux_code, AUX_CODES.keys.toList(), R.string.aux_code_summary,
     label = { ctx, v -> ctx.getString(AUX_CODES[v] ?: R.string.aux_code_off) },
     nearest = { v -> if (v in AUX_CODES) v else EngineSettings.AUX_OFF },
-    notFor = listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE, InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
+    notFor = listOf(InputMethodCatalog.ZHUYIN_NINE, InputMethodCatalog.ZHUYIN),
+)
+
+// each filter's own: 首字, 逐字 or 任意字
+private val FILTER_WAYS = mapOf(
+    EngineSettings.STROKE_HEAD to R.string.filter_way_head,
+    EngineSettings.STROKE_PER_CHAR to R.string.filter_way_per_char,
+    EngineSettings.STROKE_ANY to R.string.filter_way_any,
+)
+
+private fun filterWay(
+    key: String, @StringRes title: Int, @StringRes summary: Int, default: String,
+    notFor: List<String> = emptyList(), shown: (Map<String, String>) -> Boolean = { true }, via: String? = null,
+) = InputMethodSettings.Choice(
+    key, title, FILTER_WAYS.keys.toList(), summary,
+    label = { ctx, v -> ctx.getString(FILTER_WAYS.getValue(if (v in FILTER_WAYS) v else default)) },
+    nearest = { v -> if (v in FILTER_WAYS) v else default },
+    notFor = notFor, shown = shown, via = via,
+)
+
+private val auxMode = filterWay(
+    EngineSettings.AUX_MODE, R.string.aux_mode, R.string.aux_mode_summary, EngineSettings.STROKE_HEAD, auxCode.notFor,
+    shown = { it[EngineSettings.AUX_CODE].let { on -> on != null && on != EngineSettings.AUX_OFF } }, via = EngineSettings.AUX_CODE,
 )
 
 private val auxCodeImport = FileImport(
@@ -224,11 +246,6 @@ object InputMethodSettings {
 
     private val STROKE_SINGLES = EngineSettings.STROKE_SINGLES_RANGE.map { it.toString() }
 
-    private val STROKE_MODES = mapOf(
-        EngineSettings.STROKE_HEAD to R.string.stroke_mode_head,
-        EngineSettings.STROKE_PER_CHAR to R.string.stroke_mode_per_char,
-    )
-
     private val READING_STYLES = mapOf(
         ReadingStyle.OFF to R.string.im_candidate_reading_off,
         ReadingStyle.PINYIN to R.string.im_candidate_reading_pinyin,
@@ -284,11 +301,8 @@ object InputMethodSettings {
                     label = { ctx, v -> if (v == "0") ctx.getString(R.string.swipe_off) else v },
                     nearest = numbers(EngineSettings.STROKE_SINGLES_RANGE),
                 ),
-                Choice(
-                    EngineSettings.STROKE_MODE, R.string.stroke_mode, STROKE_MODES.keys.toList(), R.string.stroke_mode_summary,
-                    label = { ctx, v -> ctx.getString(STROKE_MODES[v] ?: R.string.stroke_mode_head) },
-                    nearest = { v -> if (v in STROKE_MODES) v else EngineSettings.STROKE_HEAD },
-                ),
+                filterWay(EngineSettings.STROKE_MODE, R.string.stroke_mode, R.string.stroke_mode_summary, EngineSettings.STROKE_HEAD),
+                filterWay(EngineSettings.TONE_MODE, R.string.tone_mode, R.string.tone_mode_summary, EngineSettings.STROKE_PER_CHAR),
                 AppToggle(AppPrefs.AUTO_PAIRS, R.string.auto_pairs, 0) { AppPrefs.getInstance().keyboard.autoPairs },
                 AppToggle(AppPrefs.ENTER_SENDS, R.string.enter_sends, R.string.enter_sends_summary) { AppPrefs.getInstance().keyboard.enterSends },
                 Page(ADDRESSES, R.string.address_suggestions, R.string.address_suggestions_summary, SettingsRoute.Addresses),
@@ -333,6 +347,7 @@ object InputMethodSettings {
                 Toggle(EngineSettings.CHAIZI, text(R.string.im_chaizi), R.string.im_chaizi_summary, notFor = zhuyin),
                 Toggle(EngineSettings.ABBREVIATIONS, text(R.string.im_abbreviations), R.string.im_abbreviations_summary),
                 auxCode,
+                auxMode,
                 auxCodeImport,
                 // u and v share pinyin's nine-key 8; zhuyin keeps ㄨ and ㄩ apart
                 Flags(EngineSettings.FUZZY, R.string.im_fuzzy, R.string.im_fuzzy_none, FUZZY, notFor = mapOf(Fuzzy.V_U.name to listOf(InputMethodCatalog.T9, InputMethodCatalog.SHUANGPIN_NINE))),

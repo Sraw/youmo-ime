@@ -11,6 +11,13 @@ export class FakeField implements Field {
   start: number = 0;
   end: number = 0;
   preview: string = '';
+  // what an insertion does: goes in, is taken and never made, throws, throws but goes in, or is made as catchUp is called
+  inserts: 'made' | 'deaf' | 'throws' | 'throws-in' | 'late' = 'made';
+  // false: held up, its text cannot be read
+  readable: boolean = true;
+  // when an extend action asked for is answered
+  extended: Promise<void> = Promise.resolve();
+  private readonly held: string[] = [];
   readonly calls: string[] = [];
   // the lengths read before the cursor, each read being a call to the app on a device
   readonly reads: number[] = [];
@@ -20,8 +27,9 @@ export class FakeField implements Field {
 
   // ability: the page's ability, as an ArkUI field tells it (a web page's tells none)
   constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
-    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '') {
-    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false, abilityName: ability };
+    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '', app: string = '') {
+    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false, abilityName: ability,
+      bundleName: app };
   }
 
   private moved(start: number, end: number): void {
@@ -43,7 +51,34 @@ export class FakeField implements Field {
 
   insertTextSync(text: string): void {
     this.calls.push(`insert ${text}`);
-    this.replace(text);
+    if (this.inserts === 'made' || this.inserts === 'throws-in') {
+      this.replace(text);
+    } else if (this.inserts === 'late') {
+      this.held.push(text);
+    }
+    if (this.inserts === 'throws' || this.inserts === 'throws-in') {
+      throw new Error('input method client error');
+    }
+  }
+
+  /** The app lets the keyboard go while it still writes: the preview stays as text, and every call throws. */
+  letGo(): void {
+    this.text += this.preview;
+    this.preview = '';
+    this.inserts = 'throws';
+    this.readable = false;
+  }
+
+  /** The app's own button sent it. */
+  clear(): void {
+    this.text = '';
+    this.moved(0, 0);
+  }
+
+  /** The app answers again: what was put in meanwhile is made, [pieces] of it. */
+  catchUp(pieces: number = this.held.length): void {
+    this.inserts = 'made';
+    this.held.splice(0, pieces).forEach((t: string) => this.replace(t));
   }
 
   // IME Kit's forward is toward the text's start: the text before the cursor (measured: ⌫ calls deleteForwardSync)
@@ -65,6 +100,9 @@ export class FakeField implements Field {
 
   getForwardSync(length: number): string {
     this.reads.push(length);
+    if (!this.readable) {
+      throw new Error('input method client error');
+    }
     return this.text.substring(Math.max(0, this.start - length), this.start);
   }
 
@@ -149,7 +187,7 @@ export class FakeField implements Field {
     if (action === inputMethodEngine.ExtendAction.SELECT_ALL) {
       this.moved(0, this.text.length);
     }
-    return Promise.resolve();
+    return this.extended;
   }
 
   sendKeyFunction(action: number): Promise<boolean> {

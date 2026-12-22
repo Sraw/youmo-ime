@@ -161,7 +161,7 @@
 - **前提**：B0-手写，**输入法 → 拼音** 的 **键盘** 分别选九键、14 键；添加「五笔」「注音」。
 - **操作**：在拼音九键、14 键、五笔、注音（大千和注音九键）的键上各写「人」。
 - **预期**：和全键盘一样写出「人」。
-- **JVM**：`KeyHandwritingUatTest.theOtherKeyboardsAreWrittenOnToo`（九键、五笔、14 键、注音大千、注音九键各一行；HW-44 用同一条，另查英文里手写变灰）；设备上不跑。
+- **JVM**：`KeyHandwritingUatTest.theOtherKeyboardsAreWrittenOnToo`（九键、五笔、14 键、注音大千、注音九键、笔画各一行；HW-44 用同一条，另查英文里手写变灰）；设备上不跑。
 
 ### HW-37 [P1] 网址、邮箱框照写；密码框、英文、快速输入、触摸浏览时不写
 - **前提**：B0-手写。
@@ -298,8 +298,38 @@
 - **预期**：第一次编码处不是「鸡吧」；第二次是「只鸡吧」；只打过「吧」的那次仍不是「鸡吧」；自己打过「鸡吧」以后（手动加的一样），单独写也是「鸡吧」。
 - **JVM**：Rust `one_coarse_only_alone_written_by_hand_is_low_alone_and_not_inside_more`；拼音和联想见 PY-37；设备上不跑。
 
+### HW-70 [P1] 鸿蒙：点到别的框、收起键盘时没上屏的手写，提示一声再放
+- **前提**：B0-手写，鸿蒙。
+- **操作**：1. 写「人」，停笔，直接点同一页的另一个普通框；点 **放到这里**。2. 再写「人」，点别的框，不点提示，接着打字。3. 再写「人」，收起键盘，5 分钟内点一个框；另做一遍，等过 5 分钟再点。4. 写「人」后点密码、数字、电话、日期框，再点普通框。5. 写「人」，换到第二个框写「天」（不点提示），再换到第三个框，点 **放到这里**。
+- **预期**：1. 「人」没有自己进新框；提示「刚才没上屏的：人」，点了才写，只写一次。2. 提示收起，「人」不再出现。3. 字要么已经上屏在原来的框里（不再提示），要么在下一个框里提示；过了 5 分钟不提示。4. 这些框里不提示、不写；之后的普通框也不再提示（无痕的框鸿蒙不告诉输入法，照普通框提示）。5. 「人天」按写的先后一起放进去。
+- **自动**：`harness/Typing.test.ets` 的 `whatIsWrittenIsOfferedInTheNextBoxNotPutIn`（真的写一笔再换框、收起）、`whatWasLeftIsOfferedInItsOrderTillPutInOnce`、`anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField`（`harmony/tools/harness.sh`）；第一条真的认一个「一」，harness 装的 App 里要先导入带手写模型的完整文字包，没有就停在等识别的地方报错；在键上手写再换框也在设备上试一遍。
+
 ### HW-62 [P1] 写到一半 App 重启同一个输入框，已写的笔画还在
 - **前提**：B0-手写，**通用输入 → 停笔多久算写完一个字** 选「很长（1.5 秒）」；输入测试台 `behavior` 页的 `restart_target` 框（它下面的 `restartInput` 按钮点一下就重启它的输入）。
 - **操作**：在字母键上写「大」：写完第一笔抬起手，马上点 `restartInput`；写第二笔，手指还按着时另一只手点 `restartInput`，把这一笔写完，再写第三笔；看候选，点「大」。再写一笔，马上点另一个框。
 - **预期**：两次重启后键上的笔迹都还在，手指下的一笔不断，框里都还没有字（写到一半认出的「一」不会先上屏）；候选按整个字的笔画认，有「大」，不是只按后几笔。点「大」后框里只有「大」，没有多出的字。换到另一个框时笔迹没了，那一笔不带过去。
 - **JVM**：`KeyHandwritingRestartUatTest.theFieldRestartedTheCharacterHalfWrittenStaysAndInAnotherFieldItGoes`、`KeyHandwritingRestartUatTest.theFieldRestartedThePieceWrittenIsTakenBackBeforeTheFocusOutAndGivenAgainAfter`（这两条守键盘和服务给引擎的先后：先收回、再失焦得焦、再按新号给，认字还在排队时重启也一样）、`HostCasesUatTest.theFieldRestartedTheCharacterHalfWrittenGoesInOnce`（只守引擎那一半：照这个先后给，框里只有「大」）、`InkKeysTest.itsFieldRestartedTheStrokesGoOnAsAPieceTheEngineTakes`、`InkKeysTest.restartedTwiceAReadAndAKeyFromBeforeTheFirstAreOfThePieceGoingOn`、`InkKeysTest.aPadMadeBetweenTwoRestartsKeepsItsNumber`；设备上不跑。
+
+### HW-63 [P0] 笔画键盘上手写：九个键都能写，点一下是一个点，⌫、重输 和九键一样
+- **前提**：B0，添加「笔画」并换到笔画，**通用输入 → 手写** 里停笔时间选最长。
+- **操作**：点工具栏的 **手写**；从 一 丨 丿 丶 乛 * 、 ， 。 这九个键上起笔写「大」，停笔，点空格。写「六」（第一笔点一下 丶 键附近就行），停笔，点空格。写「大」的前两笔，点 ⌫；点 **重输**。写「大」，停笔后点 **重输**。点亮着的 **手写**，点 丶。
+- **预期**：打开后这九个键的字变淡，标点列、⌫、重输、0 和底排不变淡、照常是键；写字时不打出笔画、不弹气泡；框里先是「大」，再是「大六」。⌫ 只撤掉第二笔；**重输** 清掉写了一半的笔画，也清掉写好还没上屏的「大」，框里不多字。写好没上屏时 * 和 、 两个键的字不变（打笔画时才是「通配」「分词」）。关掉后点 丶 打出笔画 丶。
+- **JVM**：`KeyHandwritingUatTest.onTheStrokeKeysATapIsADotAndBackspaceAndRetypeAreAsOnTheNineKeys`（九个键上点一下都是一个点，⌫ 撤一笔，重输清掉）、`KeyHandwritingUatTest.theOtherKeyboardsAreWrittenOnToo`（笔画一行）、`LetterAreaTest.theStrokeKeysWhereTheNineKeysAreWrittenOnAndOnlyWhileTheyAre`（写字区就是这九个键，关了就没有）、Rust `retype_drops_what_is_written_as_the_nine_keys_does`（重输不上屏写好的字）、`StrokeKeyboardTest`（写好没上屏时两个键的字不变）；设备上不跑。
+
+### HW-64 [P1] 关着手写时笔画键盘和以前一样
+- **前提**：B0，换到笔画，手写关；**按键 → 长按和滑动** 的 **打字时不触发编辑类滑动** 开着（默认）；剪贴板里有「贴」。
+- **操作**：点 丶，再在 ， 上往下滑。打开手写再关掉，重做一遍。
+- **预期**：两遍都打出笔画 丶，滑动照样先上屏再粘贴（这块键盘不受 **打字时不触发编辑类滑动** 管）；没有笔迹。
+- **JVM**：`KeyHandwritingUatTest.turnedOffTheStrokeKeysTypeAndSwipeAsBefore`；设备上不跑。
+
+### HW-65 [P1] 鸿蒙：笔画键盘上手写
+- **前提**：B0，鸿蒙，添加「笔画」并换到笔画，打开手写。
+- **操作**：点一下 丶 键，点 ⌫；在 ， 和 。 上各点一下，点 **重输**；写「大」，停笔，点空格；点亮着的 **手写**，点 丶。
+- **预期**：点的都是笔迹里的点，不打出笔画和标点；⌫ 撤掉那一点；**重输** 全清掉，框里没有字；空格后框里是「大」；关掉后点 丶 打出笔画 丶。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 `KeySwipesHarness.strokeKeysAreWrittenOnAndTypeAgain`（写「大」和笔迹的样子手工看）。
+
+### HW-66 [P1] 笔画打到一半写字：先上屏第一个候选；写好没上屏时点笔画键，先上屏写好的
+- **前提**：B0，换到笔画。
+- **操作**：打几笔（记住第一个候选），在还没上屏时打开手写，写「你」，停笔。设备上打着字时工具栏换成了候选栏、快捷命令 **手写** 又会先上屏首选，没有能走的入口；这一半只在 JVM 上跑。再点候选栏右边亮着的 **手写** 关掉，点 丿。
+- **预期**：第一笔落下时先上屏第一个候选，编码处是「你」，候选只有手写的，没有笔画的。点 丿 时「你」上屏，编码处只剩 丿。
+- **JVM**：Rust `strokes_half_typed_go_in_as_writing_begins_and_the_written_goes_in_before_a_stroke_typed`；设备上不跑。

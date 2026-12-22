@@ -1,13 +1,14 @@
 // The settings the app's page writes and the keyboard reads, under Android's names and defaults. The keyboard's
 // sandbox sees only an app data group, and each process caches preferences, so the keyboard rereads at each field.
 import { common } from '@kit.AbilityKit';
+import { util } from '@kit.ArkTS';
 import { preferences } from '@kit.ArkData';
 import { BusinessError } from '@kit.BasicServicesKit';
 import { fileIo as fs } from '@kit.CoreFileKit';
 import { hilog } from '@kit.PerformanceAnalysisKit';
 import { COMMON_WORDS } from './CommonWords';
 import { appPuts, chosen, KEYBOARD_KEYS, pickPuts, pickRemoves, withPicks } from './KeyboardPicks';
-import { noFile, unlocked } from './Files';
+import { noFile, unlocked, writeWhole } from './Files';
 import { HardSettings } from './HardwareSettings';
 import { StyleSettings } from './StyleSettings';
 import { ENABLED_METHODS, methodsOf, optionIn, optionsOf, SHUANGPIN_SCHEME } from './InputMethods';
@@ -1038,7 +1039,8 @@ export class SystemData implements DataFiles {
     this.makeParent(path);
     const f = fs.openSync(temp, fs.OpenMode.CREATE | fs.OpenMode.TRUNC | fs.OpenMode.WRITE_ONLY);
     try {
-      fs.writeSync(f.fd, text);
+      // short, it would take the place of the whole one
+      writeWhole((part: ArrayBuffer) => fs.writeSync(f.fd, part), new util.TextEncoder().encodeInto(text));
       fs.fsyncSync(f.fd);
     } finally {
       fs.closeSync(f);

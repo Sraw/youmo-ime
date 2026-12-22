@@ -1,5 +1,6 @@
 //! 连按两下空格 for Swift: the board crate's `double_space`, as Android's `RustDoubleSpace`.
 
+use crate::panics::calm;
 use youmo_board::double_space::{self, DoubleSpace};
 
 /// What a pair's second space does.
@@ -17,13 +18,13 @@ pub enum SecondSpace {
 /// no terminal's raw keys.
 #[uniffi::export]
 pub fn double_space_twice(since_last_ms: i64, english: bool, address: bool) -> bool {
-    double_space::twice(since_last_ms, true, english, false, address)
+    calm(|| false, || double_space::twice(since_last_ms, true, english, false, address))
 }
 
 /// Once the first space's commit landed: [before] the UTF-16 unit before the cursor, negative for none.
 #[uniffi::export]
 pub fn double_space_second(composing: bool, before: i32) -> SecondSpace {
-    match double_space::second(composing, u16::try_from(before).ok()) {
+    match calm(|| DoubleSpace::Space, || double_space::second(composing, u16::try_from(before).ok())) {
         DoubleSpace::Space => SecondSpace::Space,
         DoubleSpace::Replace => SecondSpace::Replace,
         DoubleSpace::Type => SecondSpace::Type,
@@ -33,7 +34,7 @@ pub fn double_space_second(composing: bool, before: i32) -> SecondSpace {
 /// The text of the setting's [choice] (`double_space`), half-width without [chinese_marks] (英文标点); none for off.
 #[uniffi::export]
 pub fn double_space_text(choice: String, chinese_marks: bool) -> Option<String> {
-    double_space::text_of(&choice, chinese_marks).map(String::from)
+    calm(|| None, || double_space::text_of(&choice, chinese_marks).map(String::from))
 }
 
 #[cfg(test)]

@@ -6,7 +6,7 @@ import { SwipeCommandGroup, TwoFingerShown, twoFingerOffered, twoFingerShown, tw
 import { CommandRow, CommandTabs } from '../common/CommandTabs';
 import { gestureSaid } from '../common/KeySwipes';
 import { Settings, SettingsStore, TWO_FINGER_GESTURES, Writer, ZONES_HINT_AGAIN } from '../common/Settings';
-import { BLUE, GREY, INSETS, MAX_WIDTH, PageBar, RED } from '../common/Look';
+import { GREY, INSETS, MAX_WIDTH, PageBar, RED, SwitchLine } from '../common/Look';
 
 const WAYS: string[][] = [['up', '两指上滑'], ['down', '两指下滑'], ['left', '两指左滑'], ['right', '两指右滑']];
 const NONE = 'none';
@@ -108,23 +108,10 @@ struct Gestures {
             if (!this.s.appOk) {
               Text('没能读出设置，这里先不能改，免得盖掉原来的。稍后重新打开这一页。').fontSize(13).fontColor(RED)
             }
-            Row() {
-              Column({ space: 2 }) {
-                Text('两指手势').fontSize(16)
-                Text('两指放在字母键上，朝同一个方向一起滑。两个拇指打字不会误触').fontSize(13).fontColor(GREY)
-              }
-              .alignItems(HorizontalAlign.Start)
-              .layoutWeight(1)
-              Toggle({ type: ToggleType.Switch, isOn: this.shown.on })
-                .onChange((on: boolean) => {
-                  if (on !== this.shown.on) {
-                    this.put('', on ? 'on' : 'off');
-                  }
-                })
-                .id('gestures-on')
-            }
-            .width('100%')
-            .padding({ top: 8, bottom: 8 })
+            SwitchLine({
+              title: '两指手势', summary: '两指放在字母键上，朝同一个方向一起滑。两个拇指打字不会误触', on: this.shown.on, name: 'gestures-on',
+              put: (on: boolean) => this.put('', on ? 'on' : 'off')
+            })
             ForEach(WAYS, (w: string[], i: number) => {
               Row() {
                 Text(w[1]).fontSize(16).layoutWeight(1)

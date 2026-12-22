@@ -213,7 +213,7 @@ final class Typing {
         engine.setWordHints(on: wordHints)
     }
 
-    /// A setting changed while the keyboard is shown, nothing typed. Not open: told as it opens.
+    /// A setting changed while the keyboard is shown. Not open: told as it opens.
     func settingsChanged() {
         if engine != nil { prepare() }
     }
@@ -231,6 +231,9 @@ final class Typing {
         self.password = password
         self.wordHints = wordHints
     }
+
+    /// Another keyboard picked: whether pinyin is typed by the nine keys now.
+    func keyboardPicked() { nine = UserLayouts.shared.nine }
 
     /// The engine on the input method typed with: what was typed there goes in, as Return commits it. Nil: nothing to show.
     /// [goesOn]: past those whose data does not open.
@@ -313,7 +316,15 @@ final class Typing {
         }
     }
 
+    #if DEBUG
+    /// The text last told, for the harness: the engine shows nobody what it was told.
+    var lastTold: String?
+    #endif
+
     func tell(before: String, started: Bool, learning: Bool) {
+        #if DEBUG
+        lastTold = before
+        #endif
         do {
             try engine?.field(before: before, started: started, learning: learning)
         } catch {
@@ -545,7 +556,7 @@ final class Typing {
     }
 
     /// The whole list's from the [from]th.
-    func candidates(from: Int, count: Int) -> [String] {
+    func candidates(from: Int, count: Int) -> [CandidateRead] {
         (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
     }
 
@@ -581,9 +592,10 @@ final class Typing {
         call { try $0.pickAt(index: Int32(index), text: text, learning: learning) }
     }
 
-    /// The list's first candidate committed whatever page is shown, the rest of what is typed dropped.
-    func commitFirst(learning: Bool) -> Shown? {
-        call { try $0.commitFirst(learning: learning) }
+    /// The list's first candidate committed whatever page is shown, the rest of what is typed dropped; [asLetters]: as
+    /// Return commits it.
+    func commitFirst(learning: Bool, asLetters: Bool) -> Shown? {
+        call { asLetters ? try $0.key(key: "enter", learning: learning) : try $0.commitFirst(learning: learning) }
     }
 
     /// Unicode input opened; nil without an engine.

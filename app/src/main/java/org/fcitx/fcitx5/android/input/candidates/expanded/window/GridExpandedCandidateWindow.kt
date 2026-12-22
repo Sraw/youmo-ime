@@ -183,7 +183,7 @@ class GridExpandedCandidateWindow :
     private fun filterTapped(id: String) {
         val code = when {
             // drawn as the engine answers: a tap it does not take changes nothing
-            id == "singles" -> if (EngineState.filter.value.singles) Keyboard.FILTER_SINGLES_OFF else Keyboard.FILTER_SINGLES_ON
+            id == "singles" -> KeyAction.SymAction.singlesKey()
             id == "kind" -> {
                 prefs.internal.expandedFilterKind.setValue(if (tonesShown) AppPrefs.FILTER_STROKE else AppPrefs.FILTER_TONE)
                 null
