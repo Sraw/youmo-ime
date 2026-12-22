@@ -10,6 +10,7 @@ use crate::jtext::{
     trim_end, trim_end_by, u16s,
 };
 use crate::live::Heard;
+use crate::numbers::{self, Kind};
 use crate::spaces;
 use crate::text;
 use crate::writing::VoiceWriting;
@@ -18,6 +19,9 @@ use crate::writing::VoiceWriting;
 const SAID_DIGITS: &str = "零〇一二两三四五六七八九十百千幺";
 // what the polish writes inside a number in digits
 const IN_NUMBERS: &str = ".:%/";
+// what is said inside a number beside its digits
+const SAID_IN_NUMBERS: &str = "万亿点分之比";
+const KINDS: [Kind; 6] = [Kind::Value, Kind::Digits, Kind::Time, Kind::Percent, Kind::Model, Kind::Ratio];
 const PERCENT: &str = "百分之";
 const UNITS: &str = "万亿";
 // a pause's mark left at the end goes for the stop; a colon, a question's or an exclamation's was meant
@@ -126,6 +130,11 @@ impl VoiceTalk {
         heard.settled > self.typed.len() && starts_with(&heard.whole, &self.typed)
     }
 
+    /// The whole heard text as last told.
+    pub fn last(&self) -> &[u16] {
+        &self.last
+    }
+
     /// Left in the field as text (input restarted, the cursor unknown): all heard counts as typed.
     pub fn kept(&mut self) {
         self.typed = self.last.clone();
@@ -181,6 +190,11 @@ impl VoiceTalk {
             } else if i == raw.len() {
                 return None;
             } else if ascii_digit(typed[j]) && (among(raw[i], SAID_DIGITS) || starts_with_at(raw, &percent, i)) {
+                if let Some((said, wrote)) = number_written(&raw[i..], &typed[j..]) {
+                    i += said;
+                    j += wrote;
+                    continue;
+                }
                 let from = j;
                 while j < typed.len() && (ascii_digit(typed[j]) || among(typed[j], IN_NUMBERS)) {
                     j += 1;
@@ -223,6 +237,19 @@ impl VoiceTalk {
         out.extend(u16s(if english { "." } else { "。" }));
         Some(out)
     }
+}
+
+// how much of [raw] was said for the number [typed] starts with, and its length there: the longest run some kind writes so
+fn number_written(raw: &[u16], typed: &[u16]) -> Option<(usize, usize)> {
+    let digits = typed.iter().take_while(|&&c| ascii_digit(c) || among(c, IN_NUMBERS)).count();
+    // a sentence's mark after it, not the number's
+    let digits = trim_end_by(&typed[..digits], |c| among(c, ".:")).len();
+    let wrote = digits + typed[digits..].iter().take_while(|&&c| among(c, UNITS)).count();
+    let most = raw.iter().take_while(|&&c| among(c, SAID_DIGITS) || among(c, SAID_IN_NUMBERS)).count();
+    (1..=most)
+        .rev()
+        .find(|&said| KINDS.iter().any(|&kind| numbers::written(&raw[..said], kind) == typed[..wrote]))
+        .map(|said| (said, wrote))
 }
 
 fn said_digit_at(raw: &[u16], at: usize) -> bool {

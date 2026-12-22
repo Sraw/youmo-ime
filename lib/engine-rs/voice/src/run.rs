@@ -13,7 +13,7 @@ use crate::fun::config::FunConfig;
 use crate::fun::talk::{FunCall, FunCtx, FunNotice, FunOut, FunResult, FunStep, FunTalk, FunWords};
 use crate::fun::timing::{CalibrationState, Tier};
 use crate::jtext::{Text, trim_end};
-use crate::live::{Heard, Mark, VoiceLive};
+use crate::live::{Heard, Mark, VoiceLive, join};
 use crate::polish::{Labels, Tagger, VoicePolishStream, VoicePolishTags, unmarked};
 use crate::quiet::{Sensitivity, VoiceQuiet};
 use crate::segments::{SegmentResult, VoiceSegments};
@@ -269,7 +269,8 @@ pub enum VoiceOp {
 // a polish step waiting its turn: each in order, the user words' put in as they were when it came
 enum Step {
     Heard(Text, Vec<Text>),
-    Closed(Text, bool, Vec<Text>),
+    /// Held for a seam, and whether more of what showed is unclosed yet.
+    Closed(Text, bool, bool, Vec<Text>),
     Finish(Vec<Text>),
 }
 
@@ -369,6 +370,8 @@ pub struct VoiceRun {
     listener_utterance: i32,
     // the session
     talk: VoiceTalk,
+    // the whole heard so far, left in the field as text: what is recognized after it is joined to it as it stands there
+    left: Text,
     heard_any: bool,
     utterance: i32,
     shown_up_to: Option<Mark>,
@@ -427,6 +430,7 @@ impl VoiceRun {
             said: None,
             listener_utterance: 0,
             talk: VoiceTalk::new(as_it_goes, VoiceWriting::none()).spaced(config.marks_as_spaces),
+            left: Text::new(),
             heard_any: false,
             utterance: 0,
             shown_up_to: None,
@@ -758,7 +762,7 @@ impl VoiceRun {
         });
         if let Some(text) = closed {
             m.talk.kept(&text);
-            self.polish(|put_in| Step::Closed(text, false, put_in));
+            self.polish(|put_in| Step::Closed(text, false, false, put_in));
         }
         if let Some(line) = segments_line {
             self.op(VoiceOp::Log(line));
@@ -848,12 +852,12 @@ impl VoiceRun {
                 self.live_pick();
                 self.polish(|put_in| Step::Heard(shown, put_in));
             }
-            FunOut::Closed(text, held) => {
+            FunOut::Closed { text, held, more } => {
                 let said = if strip { unmarked(&text) } else { text };
                 let m = self.models.as_mut().expect("loaded");
                 let kept = if said.is_empty() { Text::new() } else { m.talk.chosen(&said, self.language.as_mut()) };
                 m.talk.kept(&kept);
-                self.polish(|put_in| Step::Closed(kept, held, put_in));
+                self.polish(|put_in| Step::Closed(kept, held, more, put_in));
             }
             FunOut::Notice(n) => {
                 if self.over || self.stopped {
@@ -891,7 +895,7 @@ impl VoiceRun {
             let saved = m.live.clone();
             let step = self.steps.front().expect("a step");
             let words = match step {
-                Step::Heard(_, w) | Step::Closed(_, _, w) | Step::Finish(w) => w.clone(),
+                Step::Heard(_, w) | Step::Closed(_, _, _, w) | Step::Finish(w) => w.clone(),
             };
             if let Some(p) = m.live.polish.as_mut() {
                 p.words = words;
@@ -903,7 +907,8 @@ impl VoiceRun {
             }
             let done = match step {
                 Step::Heard(t, _) => Done::Heard(m.live.heard(t, &mut self.answers)),
-                Step::Closed(t, held, _) => Done::Heard(m.live.closed(t, *held, &mut self.answers)),
+                Step::Closed(t, held, true, _) => Done::Heard(m.live.closed_in_part(t, *held, &mut self.answers)),
+                Step::Closed(t, held, false, _) => Done::Heard(m.live.closed(t, *held, &mut self.answers)),
                 Step::Finish(_) => Done::Said(m.live.finished(&mut self.answers)),
             };
             let failed = self.answers.failure;
@@ -974,9 +979,14 @@ impl VoiceRun {
     }
 
     // the session's: what was heard composes in the field, the card shows it
-    fn show(&mut self, heard: Heard) {
+    fn show(&mut self, mut heard: Heard) {
         if self.over || heard.utterance < self.utterance {
             return;
+        }
+        if !self.left.is_empty() {
+            let whole = join(&self.left, &heard.whole);
+            let settled = if heard.settled > 0 { heard.settled + whole.len() - heard.whole.len() } else { 0 };
+            heard = Heard::new(whole, settled, heard.fallback, heard.utterance, heard.up_to);
         }
         self.heard_any = true;
         self.shown_up_to = heard.up_to.clone();
@@ -994,17 +1004,27 @@ impl VoiceRun {
         self.composing = false;
         match how {
             Taken::Away => {}
-            Taken::Left => self.talk.kept(),
+            Taken::Left => {
+                self.talk.kept();
+                self.left = self.talk.last().to_vec();
+                self.next_utterance();
+            }
             Taken::Gone => {
                 self.talk.consumed();
-                self.utterance += 1;
-                let up_to = self.shown_up_to.take();
-                // asked again before the recognizer took the last: the last one's mark still says what went
-                let last = self.restarting.take();
-                let up_to = up_to.or_else(|| last.and_then(|(to, m)| if to > self.live_utterance { m } else { None }));
-                self.restarting = Some((self.utterance, up_to));
+                self.left.clear();
+                self.next_utterance();
             }
         }
+    }
+
+    // recognized text against recognized text, whatever the polish makes of either
+    fn next_utterance(&mut self) {
+        self.utterance += 1;
+        let up_to = self.shown_up_to.take();
+        // asked again before the recognizer took the last: the last one's mark still says what went
+        let last = self.restarting.take();
+        let up_to = up_to.or_else(|| last.and_then(|(to, m)| if to > self.live_utterance { m } else { None }));
+        self.restarting = Some((self.utterance, up_to));
     }
 
     fn finish(&mut self, now: i64) {
@@ -1026,7 +1046,7 @@ impl VoiceRun {
         }
         let Some((heard, raw)) = self.said.clone() else { return };
         // all of it was said before the app took it: nothing of it left to type
-        let said = (self.listener_utterance >= self.utterance).then_some(heard);
+        let said = (self.listener_utterance >= self.utterance).then(|| join(&self.left, &heard));
         match self.typed(self.talk.rest(said.as_deref(), raw)) {
             Some(text) => {
                 self.put(text);

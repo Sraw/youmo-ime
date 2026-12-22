@@ -148,10 +148,20 @@ impl VoiceLive {
 
     /// A segment of a sound only (「嗯。」) is left out. [held]: FunTalk holds what follows, so the end mark stays.
     pub fn closed(&mut self, raw: &[u16], held: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
+        self.close(raw, held, false, tagger)
+    }
+
+    /// [closed] where some of what shows is unclosed yet (the enhanced voice's held end, its next blocks).
+    pub fn closed_in_part(&mut self, raw: &[u16], held: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
+        self.close(raw, held, true, tagger)
+    }
+
+    fn close(&mut self, raw: &[u16], held: bool, more: bool, tagger: &mut dyn Tagger) -> Option<Heard> {
         self.hearing.clear();
         self.hearing_raw.clear();
         let text = self.fresh(trim(raw));
-        self.gone.clear();
+        // all of it went with the last utterance, and what went reaches past it
+        self.gone = if more && text.is_empty() { cut(trim(raw), &self.gone) } else { Text::new() };
         self.closed_count += 1;
         let kept = text::clean(&text).is_some();
         self.closed_kept.push(kept);

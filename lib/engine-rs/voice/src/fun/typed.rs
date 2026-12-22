@@ -104,7 +104,7 @@ impl FunTyped {
 
     pub fn closed(&mut self, text: &[u16], held: bool, out: &mut Vec<FunOut>) {
         if !text.is_empty() || !self.shown.is_empty() {
-            out.push(FunOut::Closed(text.to_vec(), held));
+            out.push(FunOut::Closed { text: text.to_vec(), held, more: false });
         }
         self.shown.clear();
     }
