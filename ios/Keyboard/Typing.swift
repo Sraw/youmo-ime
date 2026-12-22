@@ -553,7 +553,7 @@ final class Typing {
     }
 
     /// The whole list's from the [from]th.
-    func candidates(from: Int, count: Int) -> [String] {
+    func candidates(from: Int, count: Int) -> [CandidateRead] {
         (try? engine?.candidatesFrom(from: Int32(from), count: Int32(count))) ?? []
     }
 

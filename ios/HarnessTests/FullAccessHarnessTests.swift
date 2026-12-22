@@ -151,7 +151,7 @@ final class FullAccessHarnessTests: HarnessCase {
         try launch(options: "AuxCode=Imported")
         // learned, and one pinned, by the keyboard itself
         type("shijie")
-        let words = Typing.shared.candidates(from: 0, count: 8)
+        let words = Typing.shared.candidates(from: 0, count: 8).map(\.text)
         let other = try XCTUnwrap(words.dropFirst().first { $0.count == 2 })
         let at = try XCTUnwrap(words.firstIndex(of: other))
         let line = try XCTUnwrap(Typing.shared.menu(at, other, paged: false, learning: true).first { $0.label.contains("固定") })
@@ -175,12 +175,12 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertTrue(candidate("莫猴键").waitForExistence(timeout: 5), "added: \(app.debugDescription)")
         for _ in 0..<9 { app.buttons["key-backspace"].tap() }
         type("shijie")
-        XCTAssertEqual(Typing.shared.candidates(from: 0, count: 1), [other], "pinned")
+        XCTAssertEqual(Typing.shared.candidates(from: 0, count: 1).map(\.text), [other], "pinned")
         for _ in 0..<6 { app.buttons["key-backspace"].tap() }
         type("ni")
         XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), "the imported table: \(app.debugDescription)")
         type("hao")
-        XCTAssertFalse(Typing.shared.candidates(from: 0, count: 60).contains("你好"), "blocked")
+        XCTAssertFalse(Typing.shared.candidates(from: 0, count: 60).map(\.text).contains("你好"), "blocked")
         app.buttons["key-space"].tap()
         XCTAssertFalse(Typing.shared.keeps)
         h.hide()

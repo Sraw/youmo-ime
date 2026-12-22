@@ -145,7 +145,7 @@ final class KeyboardPanels {
         let typedEmpty = r.preedit.isEmpty
         if let p = quickList {
             if quickListCloses(quick: r.quick, typedEmpty: typedEmpty) { closeQuickList() } else {
-                p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
+                p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
             }
         } else if clipboard == nil, r.quick, !wasQuick,
                   // only on the way in: the setting read and Rust asked once, not on every key
@@ -157,10 +157,12 @@ final class KeyboardPanels {
             quickList = p
             lay(p)
             bar.header = p.header
-            p.show(expanded.fetch, hints: r.hints, engine: Typing.shared.quickFolders)
+            p.show(phrases, hints: r.hints, engine: Typing.shared.quickFolders)
             update()
         }
     }
+
+    private func phrases(from: Int, count: Int) -> [String] { expanded.fetch(from, count).map(\.text) }
 
     static let quickListKey = "quick_phrase_list"
 
@@ -299,6 +301,7 @@ final class KeyboardPanels {
     /// The panel's view in the [frame] its [board] leaves it.
     func view(_ board: String, _ frame: CGRect, colors: [String: UInt32], landscape: Bool) -> UIView? {
         let look = PanelLook(colors: colors)
+        expanded.looks(like: bar)
         if expanded.open { return expanded.place(frame, look, landscape: landscape) }
         return emoji.board == nil ? nil : emoji.place(frame, look)
     }
@@ -707,6 +710,7 @@ final class KeyboardPanels {
 
     private func showExpanded() {
         // a later page's list starts at the first candidate, which the bar no longer shows
+        expanded.looks(like: bar)
         expanded.show(from: bar.shown.hasPreviousPage ? 0 : bar.firstOutOfView)
         expanded.zones = zones()
         if expanded.zones != nil { expanded.placed = { [weak self] in self?.showZonesHint() } }
