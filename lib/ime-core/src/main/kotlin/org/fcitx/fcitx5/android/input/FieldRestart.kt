@@ -1,0 +1,18 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.input
+
+/** Whether a restarted input is the same box still: what was written in it may then be put in with no tap. */
+object FieldRestart {
+
+    /**
+     * The boxes of one page or Compose screen share a view and restart into one another. Told apart by nothing, it counts as
+     * another: what was written is then offered, never lost nor put where it was not meant.
+     * [cursor]: last reported in the one before. [identical]: the same editor object (the screen turned), its cursor old.
+     */
+    fun same(was: PasswordField.Start?, now: PasswordField.Start, cursor: Int, identical: Boolean): Boolean = identical ||
+        (was != null && was.field == now.field && was.imeOptions == now.imeOptions &&
+            (PasswordField.alone(now.field) || cursor > 0 && now.cursor == cursor))
+}

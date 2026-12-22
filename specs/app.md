@@ -171,6 +171,12 @@ toward the screen's middle (`floating`, fed the keyboard's rect and the room by
 6. **In the keyboard only this notice**: no `Toast` (Android 13 drops an input method's, see
    [pitfalls](pitfalls.md)), no `Snackbar`. A toast only when no keyboard is shown to say it on.
 
+What a focus out commits (handwriting not yet put in) after another field has started is written into neither: the old
+field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
+field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
+A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
+goes and drops the rest.
+
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
 and OPPO's 后台弹出界面). Whether one of the app's own came is ime-core's `PageOpening`: an activity created, started or resumed (one
