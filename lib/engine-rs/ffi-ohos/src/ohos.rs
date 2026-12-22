@@ -1301,6 +1301,76 @@ impl Editing {
     }
 
     #[napi(catch_unwind)]
+    pub fn check_field(&mut self, on: bool, same: bool) {
+        self.inner.check_field(on, same);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn forget_unwritten(&mut self) {
+        self.inner.forget_unwritten();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn check_asks(&self) -> bool {
+        self.inner.check_asks()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn check_read(&mut self, before: Option<Utf16String>) {
+        self.inner.check_read(lossy(before).as_deref());
+    }
+
+    #[napi(catch_unwind)]
+    pub fn broke_off(&mut self, rest: String, whole: bool) {
+        self.inner.broke_off(&rest, whole);
+    }
+
+    #[napi(catch_unwind)]
+    pub fn drop_broken(&mut self) {
+        self.inner.drop_broken();
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wait_left(&mut self) -> i32 {
+        self.inner.wait_left()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn judge(&mut self, before: Option<Utf16String>, cursor: Option<i32>) {
+        self.inner.judge(editing::Read { before: lossy(before).as_deref(), cursor });
+    }
+
+    #[napi(catch_unwind)]
+    pub fn may_land(&mut self, begin: i32, end: i32) -> bool {
+        self.inner.may_land(begin, end)
+    }
+
+    #[napi(catch_unwind)]
+    pub fn landed(&mut self, at: i32, before: Option<Utf16String>) {
+        self.inner.landed(at, lossy(before).as_deref());
+    }
+
+    #[napi(catch_unwind)]
+    pub fn kept(&self) -> Option<String> {
+        self.inner.kept()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn kept_due(&self) -> bool {
+        self.inner.kept_due()
+    }
+
+    #[napi(catch_unwind)]
+    pub fn write_kept(&mut self, before: Option<Utf16String>) -> Vec<FieldEdit> {
+        self.inner.write_kept(lossy(before).as_deref())
+    }
+
+    #[napi(catch_unwind)]
+    pub fn wrote_past(&mut self, text: String) {
+        self.inner.wrote_past(&text);
+    }
+
+    #[napi(catch_unwind)]
     pub fn moved(&mut self, begin: i32, end: i32) -> bool {
         self.inner.moved(begin, end)
     }

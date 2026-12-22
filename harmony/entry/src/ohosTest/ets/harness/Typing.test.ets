@@ -212,6 +212,146 @@ export default function typingHarnessTest() {
         expect(text).assertEqual('');
         expect(late).assertEqual('');
       }));
+    // @Uat("HW-70")
+    it('whatWasLeftIsOfferedInItsOrderTillPutInOnce', 0, async () => harnessCase('TypingHarness/whatWasLeftIsOfferedInItsOrderTillPutInOnce',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        // a talk's told first, though what was written was typed before it; then another field's
+        Typing.offerAtNext('说的');
+        Typing.offerAtNext('写的', false);
+        const second = new FakeField();
+        h.switchField(second);
+        const first = Typing.shown.said;
+        Typing.offerAtNext('后来的', false);
+        h.clock.advance(7000);
+        const next = new FakeField();
+        h.switchField(next);
+        const all = Typing.shown.said;
+        h.hide();
+        const away = Typing.shown.said;
+        Typing.shownAgain();
+        const back = Typing.shown.said;
+        h.clock.advance(7900);
+        const stays = Typing.shown.said;
+        Typing.undoAct();
+        const text = next.text;
+        const last = new FakeField();
+        h.switchField(last);
+        const none = Typing.shown.said;
+        h.close();
+        expect(first).assertEqual('刚才没上屏的：写的说的');
+        expect(all).assertEqual('刚才没上屏的：写的说的后来的');
+        expect(away).assertEqual('');
+        expect(back).assertEqual(all);
+        expect(stays).assertEqual(all);
+        expect(text).assertEqual('写的说的后来的');
+        expect(second.text + last.text + none).assertEqual('');
+      }));
+    // @Uat("HW-70")
+    it('anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField', 0, async () => harnessCase('TypingHarness/anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const goes = (away: () => void): string => {
+          Typing.offerAtNext('写的', false);
+          h.switchField(new FakeField());
+          const said = Typing.shown.said;
+          away();
+          h.switchField(new FakeField());
+          return `${said}|${Typing.shown.said}`;
+        };
+        const left = [goes(() => h.clock.advance(8100)), goes(() => Typing.key('a')),
+          goes(() => h.switchField(new FakeField(inputMethodEngine.PATTERN_NUMBER)))];
+        h.close();
+        left.forEach((l: string) => expect(l).assertEqual('刚才没上屏的：写的|'));
+      }));
+    // @Uat("LC-60")
+    it('whatAFieldDoesNotTakeIsKeptAndPutInOnce', 0, async () => harnessCase('TypingHarness/whatAFieldDoesNotTakeIsKeptAndPutInOnce',
+      async () => {
+        const rows: string[] = [];
+        for (const way of ['deaf', 'throws'] as ('deaf' | 'throws')[]) {
+          const field = new FakeField();
+          const h = await KeyboardHarness.typing(field);
+          field.insertTextSync('甲');
+          h.settle();
+          field.inserts = way;
+          Typing.text('你');
+          h.clock.advance(200);
+          Typing.text('好');
+          const early = Typing.shown.kept;
+          h.clock.advance(900);
+          const kept = Typing.shown.kept;
+          Typing.writeKept();
+          h.clock.advance(900);
+          const again = Typing.shown.kept;
+          field.inserts = 'made';
+          Typing.writeKept();
+          h.settle();
+          h.clock.advance(900);
+          rows.push([early, kept, again, field.text, Typing.shown.kept].join('/'));
+          h.close();
+        }
+        rows.forEach((r: string) => expect(r)
+          .assertEqual('/没写进去：你好，点一下输入框/没写进去：你好，点一下输入框/甲你好/'));
+      }));
+    // @Uat("LC-60")
+    it('aFieldHeldUpThatTakesItLateHasItOnce', 0, async () => harnessCase('TypingHarness/aFieldHeldUpThatTakesItLateHasItOnce',
+      async () => {
+        const field = new FakeField();
+        const h = await KeyboardHarness.typing(field);
+        field.insertTextSync('甲');
+        h.settle();
+        field.inserts = 'late';
+        Typing.text('你好');
+        h.clock.advance(900);
+        const kept = Typing.shown.kept;
+        field.catchUp();
+        h.settle();
+        const told = Typing.shown.kept;
+        Typing.writeKept();
+        h.settle();
+        const text = field.text;
+        h.close();
+        expect(kept).assertEqual('没写进去：你好，点一下输入框');
+        expect(told).assertEqual('');
+        expect(text).assertEqual('甲你好');
+      }));
+    // @Uat("LC-60")
+    it('whatIsKeptGoesWithItsFieldAndIsNoneInAPassword', 0, async () => harnessCase('TypingHarness/whatIsKeptGoesWithItsFieldAndIsNoneInAPassword',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const kept = (pattern: number, away: () => void): string => {
+          const field = new FakeField(pattern);
+          h.switchField(field);
+          field.insertTextSync('1');
+          h.settle();
+          field.inserts = 'deaf';
+          Typing.text('2');
+          h.clock.advance(900);
+          const was = Typing.shown.kept.length > 0;
+          away();
+          return `${was} ${Typing.shown.kept.length > 0}`;
+        };
+        const text = inputMethodEngine.PATTERN_TEXT;
+        const rows = [kept(text, () => h.switchField(new FakeField(inputMethodEngine.PATTERN_EMAIL))),
+          kept(text, () => h.hide()), kept(inputMethodEngine.PATTERN_PASSWORD, () => {})];
+        h.close();
+        expect(rows.join()).assertEqual('true false,true false,false false');
+      }));
+    // @Uat("TB-400")
+    it('whatIsCopiedIsNotTypedOver', 0, async () => harnessCase('TypingHarness/whatIsCopiedIsNotTypedOver', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      field.insertTextSync('今天开会');
+      field.selectByRangeSync({ start: 0, end: 2 });
+      h.settle();
+      Typing.copyOut();
+      h.clock.advance(200);
+      h.settle();
+      Typing.text('，');
+      const text = field.text;
+      h.close();
+      expect(text).assertEqual('今天，开会');
+    }));
     // @Uat("VO-82")
     it('aTalkShowsInTheFieldAgainOnceNothingIsSelected', 0, async () => harnessCase('TypingHarness/aTalkShowsInTheFieldAgainOnceNothingIsSelected',
       async () => {

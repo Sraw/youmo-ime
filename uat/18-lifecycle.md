@@ -315,3 +315,9 @@
   3. 回到 `restart_target` 框打二十来个字母，按住 ⌫，删着的时候另一只手点 `restartInput`，再等一下松手。
 - **预期**：1：q 打出一次，不丢也不重。2：两个框里都没有多出 q。3：点了按钮以后还接着删，松手才停。
 - **JVM**：`FieldRestartTouchUatTest.aKeyHeldIsTypedAfterItsFieldsRestartAndNotInAnotherField`（1、2）、`FieldRestartTouchUatTest.aBackspaceHeldGoesOnDeletingAfterItsFieldsRestartAndStopsOnItsLift`（3）；笔画筛选、九键上等着的点按见 KB-101、T9-101。
+
+### LC-60 [P1] 鸿蒙：输入框收了字却没写进去，字留在键盘上，点一下写进去
+- **前提**：B0，鸿蒙；一个收下写入却不照办的框（系统浏览器里转屏时的网页框最容易碰到，造不出记为阻塞）。
+- **操作**：打两个词上屏，看键盘上方；点一下框，再点键盘上方那一行。另在普通框、微信、备忘录、浏览器里连着快打几句，发送几次。
+- **预期**：框里没有字时，编码行写着「没写进去：……，点一下输入框」（两个词按顺序都在）；框恢复后点它，写在光标处，只写一次，这一行消失；还没恢复时点它，字照旧留着。框只是慢：字晚到了，这一行自己消失，不会多一份。候选、手写、剪贴板、快速输入、符号、表情上屏的都一样。换到别的框、收起键盘后不再留；密码框、无痕框里不检查。照常收字的框、发送后清空的框里不出现这一行。
+- **自动**：`harness/Typing.test.ets` 的 `whatAFieldDoesNotTakeIsKeptAndPutInOnce`、`aFieldHeldUpThatTakesItLateHasItOnce`、`whatIsKeptGoesWithItsFieldAndIsNoneInAPassword`（`harmony/tools/harness.sh`）；规则见 Rust `unwritten::tests`。

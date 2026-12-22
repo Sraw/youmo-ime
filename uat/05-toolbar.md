@@ -911,6 +911,12 @@
 - **JVM**：`ToolbarPageUatTest.theHiddenAreFoundAndBroughtBack`、`aScreenReaderIsToldWhereEachIs`、`theLargestFontHasFewerToALineAndAllIsInReach`、`inLandscapeTheHeadingsAreInTheBarAndThePanelHasRoom`；设备上冒烟一遍。
 - **iOS**、**鸿蒙**：手工照做。
 
+### TB-400 [P1] 鸿蒙：文本编辑里点复制后接着打字，复制的字还在
+- **前提**：B0，鸿蒙；普通框和浏览器网页里的框各一次。
+- **操作**：打「今天开会」，工具栏 **文本编辑** 里用 **选择** 选中「今天」，点 **复制**，接着打一个逗号。
+- **预期**：框里是「今天，开会」，「今天」没有被换掉；剪贴板里有「今天」。点 **全选** 再复制也一样，光标在末尾。
+- **自动**：`harness/Typing.test.ets` 的 `whatIsCopiedIsNotTypedOver`（`harmony/tools/harness.sh`）；系统自己的框复制后收不收起选中要在设备上看。
+
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。
 - **操作**：回测试页点「句子」框看栏（截图）；在栏中间空白处往右横滑（截图）；从展开栏的 **重做** 上往右横滑；在空白处往下竖着滑；打开 TalkBack 再看。再在工具栏按钮里把「展开后」的按钮全部放回面板，回来在空白处横滑。点 **恢复默认** 再关掉 **显示展开按钮**，复制「散步」，马上点「句子」框打 3+3（栏上是算式结果），回到字母键盘两指下滑打开工具栏；复制后过了 25 秒，在空白处横滑收起，马上删掉最后的 3，看剪贴板提示留多久。

@@ -11,6 +11,9 @@ export class FakeField implements Field {
   start: number = 0;
   end: number = 0;
   preview: string = '';
+  // what an insertion does: goes in, is taken and never made, throws, or is made only as catchUp is called
+  inserts: 'made' | 'deaf' | 'throws' | 'late' = 'made';
+  private readonly held: string[] = [];
   readonly calls: string[] = [];
   // the lengths read before the cursor, each read being a call to the app on a device
   readonly reads: number[] = [];
@@ -43,7 +46,19 @@ export class FakeField implements Field {
 
   insertTextSync(text: string): void {
     this.calls.push(`insert ${text}`);
-    this.replace(text);
+    if (this.inserts === 'made') {
+      this.replace(text);
+    } else if (this.inserts === 'late') {
+      this.held.push(text);
+    } else if (this.inserts === 'throws') {
+      throw new Error('input method client error');
+    }
+  }
+
+  /** The app answers again: what was put in meanwhile is made. */
+  catchUp(): void {
+    this.inserts = 'made';
+    this.held.splice(0, this.held.length).forEach((t: string) => this.replace(t));
   }
 
   // IME Kit's forward is toward the text's start: the text before the cursor (measured: ⌫ calls deleteForwardSync)

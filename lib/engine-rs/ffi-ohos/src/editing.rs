@@ -13,6 +13,7 @@
 //! - where this leaves a key nothing else to do, it is typed as it is; a word that changes waits for the field first
 //!   (`owed.rs`), and what ⌫ takes of such a word is no deletion 恢复 puts back.
 use youmo_board::cleared_text::ClearedText;
+use youmo_board::commit_check::CommitCheck;
 use youmo_board::editor::Editor;
 use youmo_board::field::{EditorTraits, ReturnAction, on_return};
 use youmo_board::session::{CursorUpdate, EditingSession};
@@ -21,6 +22,8 @@ use youmo_board::session::{CursorUpdate, EditingSession};
 mod owed;
 #[path = "pairs.rs"]
 mod pairs;
+#[path = "unwritten.rs"]
+mod unwritten;
 pub use pairs::Asks;
 
 /// A field may tell several moves as one, so a place passed twice can stay predicted; moves are told at once, so after
@@ -69,6 +72,8 @@ pub(crate) struct Writes {
     pub(crate) count: i32,
     /// While a pair is typed: the text before the cursor and after it, None where not known.
     around: Option<(Vec<u16>, Option<Vec<u16>>)>,
+    /// The text before the cursor as read for [CommitCheck], whose reads are told by their length.
+    pub(crate) read: Option<Vec<u16>>,
 }
 
 impl Editor for Writes {
@@ -91,6 +96,9 @@ impl Editor for Writes {
     }
 
     fn text_before_cursor(&mut self, n: i32) -> Option<Vec<u16>> {
+        if n == CommitCheck::READ {
+            return self.read.as_ref().map(|t| t[t.len().saturating_sub(n as usize)..].to_vec());
+        }
         let (before, _) = self.around.as_ref()?;
         Some(before[before.len().saturating_sub(n as usize)..].to_vec())
     }
@@ -171,6 +179,7 @@ pub struct Editing {
     stepped: Option<i32>,
     inside: bool,
     pub(crate) code: crate::field_code::FieldCode,
+    unwritten: unwritten::Unwritten,
 }
 
 impl Default for Editing {
@@ -204,6 +213,7 @@ impl Default for Editing {
             stepped: None,
             inside: false,
             code: <_>::default(),
+            unwritten: <_>::default(),
         }
     }
 }
@@ -236,6 +246,7 @@ impl Editing {
         self.owed = None;
         self.forget_pairs();
         self.forget_code();
+        self.unwritten.started();
     }
 
     /// False before the first edit, for which the cursor is read whatever was told: that may be the last field's, late.
@@ -459,6 +470,7 @@ impl Editing {
         let selection = &self.session.selection;
         self.back_there = selection.current.range_equals(begin, end) && selection.latest().range_equals(begin, end);
         self.unheard = false;
+        self.unwritten.told();
         self.session.editor.made.clear();
         // a place it told already too: a field may tell one twice
         let waited = selection.predicts(begin, end) || selection.current.range_equals(begin, end);
@@ -486,6 +498,7 @@ impl Editing {
             self.own.clear();
             self.word.clear();
             self.cleared.moved();
+            self.unwritten.moved();
         }
         moved
     }
@@ -565,6 +578,8 @@ impl Editing {
     pub(crate) fn delete(&mut self, code_points: i32, before: &str) {
         let (count, units) = deletion(before, code_points);
         self.session.editor.count = count;
+        // what takes its place is in no field that still has it
+        self.session.editor.read = None;
         self.going();
         // ArkWeb deletes a character at a time and tells each place: the places on the way are predicted too, else the
         // first is a user's move and the word typed is dropped (a field telling only the last skips them)

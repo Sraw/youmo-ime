@@ -566,6 +566,30 @@ export class Editing {
   leave(): void;
   /** False while the field has not told a write made here: its text read is then from before it. */
   settled(): boolean;
+  /** A field started, on: checked (not a password's); same: what is kept stays. */
+  checkField(on: boolean, same: boolean): void;
+  /** Nothing kept of what the field did not take. */
+  forgetUnwritten(): void;
+  /** The text before the cursor is to be read before the next text is written, for checkRead. */
+  checkAsks(): boolean;
+  checkRead(before: string | null): void;
+  /** IME Kit threw at a write, rest of its text not in: the whole of it, or a part was made. */
+  brokeOff(rest: string, whole: boolean): void;
+  /** What was broken off is offered elsewhere. */
+  dropBroken(): void;
+  /** Milliseconds till judge is to be called with the field as read then; -1 where nothing waits. */
+  waitLeft(): number;
+  judge(before: string | null, cursor: number | null): void;
+  /** The field may have made late what is kept: landed is to be told the text before the cursor, before moved. */
+  mayLand(begin: number, end: number): boolean;
+  landed(at: number, before: string | null): void;
+  /** What the field did not take, as the code row shows it. */
+  kept(): string | null;
+  /** It was asked for while another write was waited for: writeKept now. */
+  keptDue(): boolean;
+  writeKept(before: string | null): FieldEdit[];
+  /** text was written by edits not made here. */
+  wrotePast(text: string): void;
   /** The field's enter key type; null for none: a new line. */
   enter(action: number | null): FieldEdit[];
   /** The field tells its selection: true where the user or the app moved it, not an edit made here. */

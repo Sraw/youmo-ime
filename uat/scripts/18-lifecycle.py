@@ -1018,3 +1018,8 @@ case("LC-53", platforms="harmony",
      needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 aPageTheSystemRefusesIsSaidAboveTheKeys")(lambda d: None)
 case("LC-54", needs="jvm:FieldRestartTouchUatTest.aKeyHeldIsTypedAfterItsFieldsRestartAndNotInAnotherField、"
      "FieldRestartTouchUatTest.aBackspaceHeldGoesOnDeletingAfterItsFieldsRestartAndStopsOnItsLift")(lambda d: None)
+
+
+case("LC-60", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 TypingHarness 的 whatAFieldDoesNotTakeIsKeptAndPutInOnce、"
+     "aFieldHeldUpThatTakesItLateHasItOnce、whatIsKeptGoesWithItsFieldAndIsNoneInAPassword")(lambda d: None)

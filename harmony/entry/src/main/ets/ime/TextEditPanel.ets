@@ -69,7 +69,7 @@ function act(key: string): void {
       return;
     }
     s.selecting = false;
-    Typing.command(key);
+    key === 'copy' ? Typing.copyOut() : Typing.command(key);
     if (!Typing.inPassword()) {
       Typing.tell(key === 'cut' ? '已剪切' : '已复制');
     }

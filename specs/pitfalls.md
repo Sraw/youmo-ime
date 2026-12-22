@@ -225,6 +225,14 @@ every commit typed on a hardware keyboard lost its wait and read before it. A re
 change the field is caught by its cursor report or by input started anew; a rewrite of the same
 length at the same cursor is not, as for any edit of the app's own.
 
+HarmonyOS makes the same check with the same `CommitCheck` (`ffi-ohos/src/unwritten.rs`, `Typing.awaitWrite`). Its own:
+IME Kit's `insertTextSync` may throw, which keeps the text at once (the part not made, of a text written in pieces); the
+read before a write is `getForwardSync`, made only where the text is not known; and a field's end is often not told, so
+what is kept goes with `attach` to a field of another kind or application.
+
+On HarmonyOS whether a box keeps its selection after a copy is the box's own affair, and where it does the next key types
+over what was copied. `Typing.copyOut` puts the cursor at its end where it still stands.
+
 ### `EditorInfo` decides a lot
 
 Password, URL, email, search, no-suggestions and no-personalized-learning flags change what the

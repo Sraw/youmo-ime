@@ -207,13 +207,29 @@ impl CommitCheck {
             }
             return false;
         }
-        let all = [self.kept.as_slice(), &asked.text].concat();
+        self.keep(&asked.text);
+        true
+    }
+
+    /// `text`, known not to have gone in, after what is kept.
+    pub fn keep(&mut self, text: &[u16]) {
+        let all = [self.kept.as_slice(), text].concat();
         let mut from = all.len().saturating_sub(Self::KEPT_MAX);
         if from > 0 && is_low_surrogate(all[from]) {
             from += 1;
         }
         self.set_kept(all[from..].to_vec());
-        true
+    }
+
+    /// The text before what waits and what waits, to be judged by the caller instead.
+    pub fn take_waiting(&mut self) -> Option<(Vec<u16>, Vec<u16>)> {
+        self.known = None;
+        self.waiting.take().map(|w| (w.before, w.text))
+    }
+
+    /// Whether [CommitCheck::before] would read the editor for a plain commit at `at`.
+    pub fn asks(&self, at: i32) -> bool {
+        self.on && self.waiting.is_none() && self.known.as_ref().is_none_or(|k| k.at != at)
     }
 
     /// No longer kept, unless that commit does not go in either.

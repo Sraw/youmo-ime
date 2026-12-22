@@ -249,7 +249,7 @@ export class Hardware {
   /** Nothing typed: the keyboard button alone, which a finger drags. */
   alone(): boolean {
     const s = Typing.shown;
-    return s.preedit === '' && s.aux === '' && s.code === '' && s.candidates.length === 0 && s.said === '' &&
+    return s.preedit === '' && s.aux === '' && s.code === '' && s.candidates.length === 0 && s.said === '' && s.kept === '' &&
       this.shown.said === '';
   }
 

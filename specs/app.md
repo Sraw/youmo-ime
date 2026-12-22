@@ -182,7 +182,8 @@ What a focus out commits (handwriting not yet put in) after another field has st
 field's connection is dead by then, the new one was not asked. `FcitxInputMethodService.focusOut` ties the commits to the
 field the focus out was posted for (`FieldRun`) and offers them with 放到这里, 8 s; dropped where either field is sensitive.
 A restart is the same field only where `FieldRestart` can tell; in doubt it is offered. HarmonyOS writes before its field
-goes and drops the rest.
+goes where IME Kit tells it so; what did not go in is offered the same (`Typing.offerAtNext`), never written at the
+start of a field: IME Kit gives a field no id, and tells no end between two boxes of one window.
 
 A page opened from the keyboard (`AppUtil`'s launches, the clipboard's share, the picker's system settings) goes through
 `utils/KeyboardPages.open`, since a system may drop it with no error (`startActivity` returns as if it had started; MIUI's, vivo's
