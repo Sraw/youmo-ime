@@ -448,7 +448,7 @@ final class CandidateBar: UIView {
             }
             return one
         }
-        if grown {
+        if grown, preedit.pastEnd > 0 {
             let end = CodeElement(accessibilityContainer: preedit)
             end.accessibilityLabel = "整句"
             end.accessibilityTraits = .button
@@ -477,7 +477,9 @@ final class CandidateBar: UIView {
     /// A tap at [x] in the code row's points.
     func tapCode(atX x: CGFloat) {
         guard let at = codeAt(x) else { return }
+        // with no room past the end, the last letter's right half is the end
         let past = x + cutOff > codeWidth(preedit.text ?? "")
+            || syllablesBeside && Int(at) == shown.preedit.unicodeScalars.count
         touched = true
         grow(true)
         if past { toEnd() } else { syllableTapped?(at) }
@@ -548,11 +550,13 @@ final class CandidateBar: UIView {
         codeGrown?(on)
     }
 
-    // room past the end to tap the whole input back: a long code would leave none. Kept with syllables beside it, which
-    // stay where they are as the row grows
+    // room past the end to tap the whole input back: a long code would leave none. None before syllables beside it, which
+    // it would push away
     private func spaceEnd() {
-        preedit.pastEnd = grown || !syllablesInWords && !syllables.isHidden ? 48 : 0
+        preedit.pastEnd = grown && !syllablesBeside ? 48 : 0
     }
+
+    private var syllablesBeside: Bool { !syllablesInWords && !syllables.isHidden }
 
     func candidate(_ i: Int) -> String? {
         shown.candidates.indices.contains(i) ? shown.candidates[i] : nil
