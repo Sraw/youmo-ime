@@ -332,7 +332,7 @@ struct KeySwipesPage {
     const z = this.s.size;
     const sizes: SizeSettings = {
       heightFollow: z.heightFollow, height: z.height, sideFollow: z.sideFollow, side: z.side, bottomFollow: z.bottomFollow,
-      bottom: z.bottom.slice(0, 2), bottomFlush: z.bottom[2] === 1,
+      bottom: z.bottom.slice(0, 2), bottomFlush: z.bottom[2] === 1, bottomOver: z.bottomOver,
       text: { textSp: z.candidateTextSp, reading: optionIn(this.s.options, CANDIDATE_READING) },
       codeDp: z.codeRow === 'Embedded' ? codeStripDp(letters) : undefined
     };

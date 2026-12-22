@@ -1918,10 +1918,11 @@ Rules for settings, all decided:
   number is the upright keyboard's too, which the dialog says. With the flag 0 the numbers are over the navigation bar:
   无, 少 and 多 of older versions, listed as 以前选的 till another is picked. The sums are the board crate's `keyboard_sizes`
   (`bottom_px`: what is in the bar's place, what is over it; `kept_over_dp`: what an unmoved slider keeps;
-  `from_edge_dp`: where the sliders start; `bottom_choice`). The live preview and 确定 are Android's. `InputView` works
-  them out again as the bar's inset changes; the page's preview has the inset the keyboard's window was last told
-  (`KeyboardArea.navUnder`), as an activity is told of a thinner strip. HarmonyOS and iOS cannot draw in the system's
-  row: `over_row_dp` takes it off.
+  `from_edge_dp`: where the sliders start; `bottom_choice`). The live preview and 确定 are Android's; HarmonyOS stores a
+  slider as it is let go, over the system's row its keyboard was last told of each way up (`system_row*`, the keyboard's
+  file). `InputView` works them out again as the bar's inset changes; the page's preview has the inset the keyboard's
+  window was last told (`KeyboardArea.navUnder`), as an activity is told of a thinner strip. HarmonyOS and iOS cannot
+  draw in the system's row: `over_row_dp` takes it off.
 - **跟随主题 of the keyboard's size** (060-render-p3 T5). 键盘高度, 两侧边距 and 底部边距 have 跟随主题 first
   (`levels(..., follow =)`: a `PBool` of `AppPrefs.Keyboard`, `keyboard_*_follow_theme`, default true,
   declared in `hidden {}`): picked, it is set and the ints are removed (their defaults); a level
