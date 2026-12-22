@@ -357,7 +357,7 @@ struct KeyboardPage {
         this.filterPressed = act.n === 1 ? key : undefined;
         break;
       case 'feel':
-        KeyFeedback.press(key.sound, key.kind);
+        KeyFeedback.press(key.sound, key.kind, key.ownSound);
         break;
       case 'click': {
         // by the key's action, as Android and iOS go: a theme's bar may name its keys otherwise
@@ -433,7 +433,7 @@ struct KeyboardPage {
         this.acts.pressedOn(this.acts.sideDown, act);
         break;
       case 'feel':
-        KeyFeedback.press(key.sound, key.kind);
+        KeyFeedback.press(key.sound, key.kind, key.ownSound);
         break;
       case 'click':
         if (key.id === 'page-up' || key.id === 'page-down') {
@@ -643,7 +643,7 @@ struct KeyboardPage {
         if (act.n === 1) {
           KeyFeedback.buzz(true);
         } else {
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
         }
         break;
       case 'click': {
@@ -768,7 +768,7 @@ struct KeyboardPage {
     const click = (key: KeyNode): void => {
       const b = key.bounds;
       const act: TouchAct = { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' };
-      KeyFeedback.press(key.sound, key.kind);
+      KeyFeedback.press(key.sound, key.kind, key.ownSound);
       if (side) {
         this.sideAct(key, act);
       } else {
@@ -789,7 +789,7 @@ struct KeyboardPage {
       const filtered = filters === undefined || this.filters === 0 ? keys : keys.concat(spoken(this.spokenKeys, filters.keys,
         false, left, this.barPxHeight + this.sidePxHeight, (key: KeyNode): void => {
           const b = key.bounds;
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
           this.filterAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
         }, () => [], 'filter:'));
       const wide = this.wideScene;
@@ -797,7 +797,7 @@ struct KeyboardPage {
       this.spokenKeys = side || wide === undefined || area === undefined ? filtered : filtered.concat(spoken(this.spokenKeys,
         wide.keys, false, this.getUIContext().vp2px(area.areaX), this.barPxHeight, (key: KeyNode): void => {
           const b = key.bounds;
-          KeyFeedback.press(key.sound, key.kind);
+          KeyFeedback.press(key.sound, key.kind, key.ownSound);
           this.wideAct(key, { key: 0, kind: 'click', x: (b.left + b.right) / 2, y: (b.top + b.bottom) / 2, n: 0, text: '' });
         }, () => [], 'wide:'));
     } catch (e) {
@@ -967,6 +967,7 @@ struct KeyboardPage {
       before?.release();
       this.themeKey = drawn.key;
       ThemeSounds.use(drawn.key, () => theme.sounds());
+      this.readySoundsDrawn();
       KEY_EFFECTS.stop();
     }
     this.themeAssets?.show(theme.picture());
@@ -1002,6 +1003,15 @@ struct KeyboardPage {
     if (drawn.key === this.themeKey && Typing.shown.showing && Typing.themes.begin(drawn, this.landscape())) {
       const ui = this.getUIContext();
       ui.postDelayedFrameCallback(new AfterFrame(() => this.themeDrawn(drawn.key, true)), THEME_FRAME_MS);
+    }
+  }
+
+  // after the theme's first frame, not before or in it; a hidden keyboard has none, and is not waited for
+  private readySoundsDrawn(): void {
+    if (Typing.shown.showing) {
+      this.getUIContext().postDelayedFrameCallback(new AfterFrame(() => KeyFeedback.readySounds()), THEME_FRAME_MS);
+    } else {
+      setTimeout(() => KeyFeedback.readySounds(), 0);
     }
   }
 

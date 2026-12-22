@@ -682,9 +682,10 @@
       E.paint(scene, ctx, Object.assign({}, state, { pressed: null }));
       drawPanel(ctx, looks.looks, scene.width, scene.height);
     } else E.paint(scene, ctx, state);
-    // the keys 按键 and 字和图标 change, framed, so a missed or doubled tap shows
+    // the keys 按键, 字和图标 and 按键音 change, framed, so a missed or doubled tap shows
     const keysPanel = PANELS.find((p) => p.id === 'keys');
-    const lined = (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
+    const lined = tab === 'sounds' ? picked && picked.board === boardName() && picked.keys
+      : (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
     if (lined && lined.length) {
       ctx.save();
       // white under the blue: seen on any key and any picture
@@ -949,11 +950,13 @@
   }
 
 
-  function pick(input) {
+  // [several]: any number of files, as a list
+  function pick(input, several = false) {
     return new Promise((ok) => {
       input.value = '';
-      input.onchange = () => ok(input.files[0] || null);
-      input.oncancel = () => ok(null);
+      input.multiple = several;
+      input.onchange = () => ok(several ? [...input.files] : input.files[0] || null);
+      input.oncancel = () => ok(several ? [] : null);
       input.click();
     });
   }
@@ -1323,6 +1326,18 @@
         return null;
       }
       return { name: f.name, bytes: await f.arrayBuffer() };
+    },
+    /** As [pickFile], any number at once: `[]` where one is refused. */
+    async pickFiles(check) {
+      const files = await pick($('any-input'), true);
+      for (const f of files) {
+        const no = check(f.name, f.size);
+        if (no) {
+          toast(f.name + ' 用不了：' + no);
+          return [];
+        }
+      }
+      return Promise.all(files.map(async (f) => ({ name: f.name, bytes: await f.arrayBuffer() })));
     },
     // each version's own picture's (`{light, dark}`; no samples for none or one that does not read), null where
     // neither has any or one is still being read

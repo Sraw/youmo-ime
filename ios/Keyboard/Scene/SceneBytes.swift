@@ -91,6 +91,8 @@ struct KeyNode {
     var letters = ""
     /// Its layout's `sound=`, and the theme's effect a press plays.
     var sound = ""
+    /// The file the theme gives this key alone.
+    var ownSound: String?
     var effect: KeyEffect?
     /// The theme's press motion, where it has one.
     var press: PressMotion?
@@ -219,7 +221,7 @@ struct SceneError: Error, CustomStringConvertible {
 
 struct SceneBytes {
     // youmo-scene's wire FORMAT, changed on both sides with the bytes
-    static let format: UInt8 = 1
+    static let format: UInt8 = 2
     // KeyState::ALL's order: pressed, shifted, locked, on, disabled, selected
     static let pressed: UInt8 = 0
 
@@ -413,6 +415,7 @@ struct SceneBytes {
         var menu: [String] = []
         for _ in 0..<max(0, Int(try i32())) { _ = try str(); _ = try optStr(); menu.append(try str()) }
         let sound = try str()
+        let ownSound = try optStr()
         let shortcut = try optStr()
         var letters = ""
         if try u8() != 0 { for _ in 0..<max(0, Int(try i32())) { letters += try str() } }
@@ -443,7 +446,8 @@ struct SceneBytes {
         _ = (try box(), try box()) // head, content
         return KeyNode(id: id, kind: kind, role: role, shape: outline, bounds: bounds, hit: hit, states: states, faces: faces,
                        a11y: a11y, actions: actions, label: label, shortcut: shortcut, popupFrom: popupFrom,
-                       popupItems: popupItems, menu: menu, letters: letters, sound: sound, effect: effect, press: press)
+                       popupItems: popupItems, menu: menu, letters: letters, sound: sound,
+                       ownSound: ownSound, effect: effect, press: press)
     }
 
     private mutating func slot() throws -> SlotNode {

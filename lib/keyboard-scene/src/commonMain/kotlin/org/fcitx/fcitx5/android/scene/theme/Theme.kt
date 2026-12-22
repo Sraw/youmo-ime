@@ -27,11 +27,25 @@ class Theme(
     /** Raster icons whose alpha alone is drawn, in `icon-color` (`tint="true"`). */
     val tintedIcons: Set<String> = emptySet(),
     val pet: org.fcitx.fcitx5.android.scene.pet.Pet? = null,
+    val keySounds: List<KeySound> = emptyList(),
 ) {
     /** The picture this version draws. */
     val shownPicture: Picture? get() = if (dark) darkPicture ?: picture else picture
 
     val sounds: Map<SoundKey, String> by lazy { soundFiles.mapNotNull { (k, f) -> SoundKey.of(k)?.let { it to f } }.toMap() }
+
+    /** The file [key] alone plays: of the heaviest selector that names it, the later of two, as styles go. */
+    fun keySound(key: Selector.Target): String? {
+        var best: String? = null
+        var weight = -1
+        for (k in keySounds) for (s in k.selectors) {
+            if (s.specificity >= weight && s.selects(key)) {
+                weight = s.specificity
+                best = k.file
+            }
+        }
+        return best
+    }
 
     // once, not a function object each colour
     private val variable: (String) -> Argb? = colors::get
@@ -50,7 +64,7 @@ class Theme(
         this
     } else {
         val drawn = if (dark) darkColors ?: baseColors else baseColors
-        Theme(name, dark, version, drawn, styles, fonts, icons, picture, variants, baseColors, darkColors, meta, systemColors, soundFiles, darkPicture, tintedIcons, pet)
+        Theme(name, dark, version, drawn, styles, fonts, icons, picture, variants, baseColors, darkColors, meta, systemColors, soundFiles, darkPicture, tintedIcons, pet, keySounds)
     }
 
     /** Every file it draws named through [path] (a pack's directory), the rest as it is; one place, so a field added is not dropped. */
@@ -71,6 +85,7 @@ class Theme(
         return Theme(
             name, dark, version, colors, styles, fonts.mapValues { path(it.value) }, icons.mapValues { path(it.value) }, picture?.at(), variants,
             baseColors, darkColors, meta, systemColors, soundFiles.map { (key, file) -> key to path(file) }, darkPicture?.at(), tintedIcons, pet?.withPaths(path),
+            keySounds.map { KeySound(it.selectors, path(it.file)) },
         )
     }
 }
@@ -85,6 +100,9 @@ data class SystemColors(val light: Map<String, Argb>, val dark: Map<String, Argb
 }
 
 data class KeyboardSizes(val height: Twin? = null, val sidePadding: Twin? = null, val bottomPadding: Twin? = null)
+
+/** The keys [selectors] name play [file]. */
+data class KeySound(val selectors: List<Selector>, val file: String)
 
 class Style(val selectors: List<Selector>, val values: Map<String, Value>, val order: Int, val line: Int)
 

@@ -962,6 +962,11 @@ final class TypingHarnessTests: HarnessCase {
         XCTAssertEqual(preedit.filter(\.isLetter), "changcheng")
         app.buttons["expand"].tap()
         waitFor(first, "label == '\(word)'", "all again")
+        XCTAssertEqual(h.controller.panels.flipSingles(), true)
+        XCTAssertEqual(h.controller.panels.flipSingles(), false)
+        h.controller.gesture(.command("quick_input"))
+        type("rq")
+        XCTAssertNil(h.controller.panels.flipSingles(), "快速输入 has none to flip: nothing is said")
     }
 
     /// Two thumbs down at once: both keys typed, in the order they lift. Down one after the other is for youmo-board's

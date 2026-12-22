@@ -32,7 +32,7 @@ class ToolbarButtonMenu(
         val popup = PopupMenu(context, anchor)
         button?.let { RustBarRules.toolbarMenu(toolbarButtons.getValue(), it, room(), here()) }?.let { menu ->
             for ((place, fits) in menu.places) if (place != menu.here) {
-                popup.menu.add(ToolbarPlaces.choice(context, place, fits)).setEnabled(fits).setOnMenuItemClickListener {
+                popup.menu.add(ToolbarPlaces.choice(context, menu, place, fits)).setEnabled(fits).setOnMenuItemClickListener {
                     choose(button, place, changed)
                     true
                 }

@@ -85,6 +85,10 @@ final class KeyboardPanels {
         toolbar.tapped = { [weak self] key in self?.act(key) }
         toolbar.pressed = { [weak self] key in self?.pressed(key) }
         toolbar.held = { [weak self] on in self?.keys.gesture(.held(on)) }
+        toolbar.backed = { [weak self] in
+            self?.offers.drop()
+            self?.update()
+        }
         offers.picked = { text, replacing in
             turn.run {
                 if replacing.isEmpty { host.type(text) } else {
@@ -300,11 +304,11 @@ final class KeyboardPanels {
     }
 
     /// 展开候选's 全/单, drawn as the engine answers: a tap it does not take changes nothing.
-    /// Whether lone characters only are asked for.
-    func flipSingles() -> Bool {
-        let on = !bar.shown.singlesOnly
-        filter("singles:\(on ? "on" : "off")")
-        return on
+    /// Whether lone characters only are listed now, nil if nothing changed.
+    func flipSingles() -> Bool? {
+        let was = bar.shown.singlesOnly
+        filter("singles:\(was ? "off" : "on")")
+        return bar.shown.singlesOnly == was ? nil : !was
     }
 
     private func filter(_ act: String) {
@@ -363,7 +367,8 @@ final class KeyboardPanels {
         } else {
             let idle = barIdle
             if !idle, moreOver == nil || moreOver != bar.shown.list { closeMore() }
-            bar.cover(idle ? (offers.isEmpty ? toolbar : offers) : nil)
+            toolbar.over = offers.isEmpty ? nil : offers
+            bar.cover(idle ? toolbar : nil)
         }
     }
 

@@ -124,6 +124,7 @@ internal class SceneBytes private constructor(bytes: ByteArray) {
         }
         val menu = list { MenuItem(str(), optStr(), str()) }
         val sound = str()
+        val ownSound = optStr()
         val shortcut = optStr()
         val letters = opt { Letters(list(::str)) }
         val lean = bool()
@@ -155,7 +156,7 @@ internal class SceneBytes private constructor(bytes: ByteArray) {
         }
         return KeyNode(
             id, copy, kind, role, shape, bounds, hit, anchor, up, states, faces, a11y, actions, label, alt, altRaw, popup, menu,
-            sound, shortcut, letters, lean, face, margin, motion, fates, head = box(), content = box(),
+            sound, shortcut, letters, lean, face, margin, motion, fates, head = box(), content = box(), ownSound = ownSound,
         )
     }
 
@@ -173,7 +174,7 @@ internal class SceneBytes private constructor(bytes: ByteArray) {
 
     companion object {
         // ffi's FORMAT: changed on both sides with the bytes
-        private const val FORMAT = 1
+        private const val FORMAT = 2
 
         // youmo-scene's orders (KeyState::ALL, Face, Direction)
         private val STATES = listOf("pressed", "shifted", "locked", "on", "disabled", "selected").map { x -> KeyState.entries.first { it.xml == x } }

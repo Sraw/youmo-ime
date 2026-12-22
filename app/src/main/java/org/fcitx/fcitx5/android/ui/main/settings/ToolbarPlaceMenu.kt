@@ -21,6 +21,7 @@ import android.widget.ScrollView
 import android.widget.TextView
 import androidx.annotation.ColorInt
 import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
 import androidx.core.view.drawToBitmap
 import com.google.android.material.R as MaterialR
 import org.fcitx.fcitx5.android.R
@@ -53,7 +54,7 @@ class ToolbarPlaceMenu(
 
     private val card = ScrollView(context).apply {
         background = GradientDrawable().apply {
-            setColor(context.styledColor(MaterialR.attr.colorSurfaceContainerLowest))
+            setColor(context.styledColor(MaterialR.attr.colorSurfaceBright))
             cornerRadius = dp(RADIUS_DP).toFloat()
         }
         clipToOutline = true
@@ -82,6 +83,12 @@ class ToolbarPlaceMenu(
         root.addView(card, FrameLayout.LayoutParams(width, WRAP_CONTENT))
         root.setOnClickListener { dismiss() }
         root.importantForAccessibility = View.IMPORTANT_FOR_ACCESSIBILITY_NO
+        // the menu stays off the system's bars, whose taps are not its own
+        ViewCompat.setOnApplyWindowInsetsListener(root) { v, insets ->
+            val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom)
+            insets
+        }
         dialog.setContentView(root, FrameLayout.LayoutParams(MATCH_PARENT, MATCH_PARENT))
         dialog.window?.setLayout(MATCH_PARENT, MATCH_PARENT)
         dialog.setCanceledOnTouchOutside(true)
@@ -114,19 +121,22 @@ class ToolbarPlaceMenu(
         val (view, _) = anchor() ?: return
         val (at, mine) = IntArray(2).also(view::getLocationOnScreen) to IntArray(2).also(root::getLocationOnScreen)
         val (x, y) = at[0] - mine[0] to at[1] - mine[1]
-        lit.translationX = x.toFloat()
-        lit.translationY = y.toFloat()
+        lit.translationX = (x - root.paddingLeft).toFloat()
+        lit.translationY = (y - root.paddingTop).toFloat()
         val gap = context.dp(GAP_DP)
         val margin = context.dp(MARGIN_DP)
         val below = y + view.height + gap
         val above = y - gap - card.height
+        val end = root.height - root.paddingBottom
         val top = when {
-            below + card.height + margin <= root.height -> below
-            above >= margin -> above
-            else -> (root.height - card.height - margin).coerceAtLeast(0)
+            below + card.height + margin <= end -> below
+            above >= root.paddingTop + margin -> above
+            else -> (end - card.height - margin).coerceAtLeast(root.paddingTop)
         }
-        card.translationX = (x + (view.width - card.width) / 2).coerceIn(margin, (root.width - card.width - margin).coerceAtLeast(margin)).toFloat()
-        card.translationY = top.toFloat()
+        val start = root.paddingLeft + margin
+        val left = (x + (view.width - card.width) / 2).coerceIn(start, (root.width - root.paddingRight - card.width - margin).coerceAtLeast(start))
+        card.translationX = (left - root.paddingLeft).toFloat()
+        card.translationY = (top - root.paddingTop).toFloat()
     }
 
     private fun content(now: ToolbarConfig.Menu) = LinearLayout(context).apply {
@@ -140,7 +150,7 @@ class ToolbarPlaceMenu(
             })
         }
         addView(View(context).apply { setBackgroundColor(context.styledColor(MaterialR.attr.colorOutlineVariant)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
-        now.places.forEach { (place, fits) -> addView(line(place, fits, here = place == now.here)) }
+        now.places.forEach { (place, fits) -> addView(line(now, place, fits)) }
     }
 
     private fun title() = LinearLayout(context).apply {
@@ -196,7 +206,8 @@ class ToolbarPlaceMenu(
         ColorStateList.valueOf(context.styledColor(android.R.attr.colorControlHighlight)), content, ColorDrawable(-1).takeIf { content == null },
     )
 
-    private fun line(place: Place, fits: Boolean, here: Boolean) = LinearLayout(context).apply {
+    private fun line(now: ToolbarConfig.Menu, place: Place, fits: Boolean) = LinearLayout(context).apply {
+        val here = place == now.here
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(LINE_DP)
         setPadding(dp(16), dp(6), dp(16), dp(6))
@@ -210,7 +221,7 @@ class ToolbarPlaceMenu(
         val name = text(context.getString(ToolbarPlaces.label(place)), LINE_SP, color)
         addView(name, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
         val note = when {
-            !fits -> R.string.toolbar_full
+            !fits -> ToolbarPlaces.noRoom(now, place)
             place == Place.Left || place == Place.Right -> R.string.toolbar_always
             else -> null
         }?.let(context::getString)

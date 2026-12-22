@@ -191,6 +191,8 @@
         "animatedFrameMs": 50,
         "effectImageSide": 256,
         "effectImageBytes": 131072,
+        "soundFiles": 64,
+        "soundsDecoded": 8388608,
         "themeXmlBytes": 1048576,
         "pet": {
             "sheetBytes": 524288,

@@ -508,3 +508,36 @@ fn with_sealed_skins_the_codec_opens_the_cipher_text() {
     assert!(open(&file, "a.ssf", &p.themes(), Import::default(), &asked).is_err());
     assert_eq!(*asked.0.lock().unwrap(), vec![vec![7u8; 32]]);
 }
+
+// @Uat("ST-530")
+#[test]
+fn a_themes_single_keys_sounds_come_in_and_too_many_are_refused() {
+    let p = Phone::new();
+    let example = example("uat/fixtures/theme-sounds-icons");
+    let of = |name: &str| example.iter().find(|(n, _)| n == name).unwrap().1.clone();
+    let text = String::from_utf8(of("theme.xml")).unwrap();
+    // the last: its comment names one too
+    let (before, rest) = text.rsplit_once("<sounds>").unwrap();
+    let after = rest.split_once("</sounds>").unwrap().1;
+    let wav = example.iter().find(|(n, _)| n.ends_with(".wav")).unwrap().1.clone();
+    let mut files: Vec<_> =
+        example.iter().filter(|(n, _)| n.ends_with(".svg") || n.ends_with(".png")).cloned().collect();
+    let names: Vec<String> = (0..65).map(|i| format!("k{i}.wav")).collect();
+    files.extend(names.iter().map(|n| (n.clone(), wav.clone())));
+    let theme = |count: usize| {
+        let keys: String = names[..count]
+            .iter()
+            .map(|n| format!("<key select=\"qwerty/{}\" src=\"{n}\"/>", &n[..n.len() - 4]))
+            .collect();
+        format!("{before}<sounds><sound key=\"keys\" src=\"k0.wav\">{keys}</sound></sounds>{after}")
+    };
+    let open = |xml: String, name: &str| {
+        let mut files = files.clone();
+        files.push(("theme.xml".into(), xml.into_bytes()));
+        p.open(&p.file(name, &refs(&files)))
+    };
+    let o = open(theme(64), "a.theme").unwrap();
+    assert!(o.key_sounds && o.sounds.is_empty());
+    assert!(said::confirm(&o, &IPHONE).contains("带按键音：单个按键"));
+    assert_eq!("主题的按键音文件超过 64 个", said::refused(&open(theme(65), "b.theme").unwrap_err(), "b.theme"));
+}

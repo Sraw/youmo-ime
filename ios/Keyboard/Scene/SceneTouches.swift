@@ -262,7 +262,7 @@ final class SceneTouches {
             if on, k.actions["send"] == "sym:BackSpace" { heldForBar = view.composing }
             if on, k.effect != nil, feedback.fx.moving { view.effects.press(k, scale: density, files: view.painter.files) }
         case let .feel(longPress):
-            if longPress { feedback.buzz(longPress: true) } else { feedback.press(sound(k), layoutSound: k.sound, kind: k.kind) }
+            if longPress { feedback.buzz(longPress: true) } else { feedback.press(sound(k), layoutSound: k.sound, kind: k.kind, own: k.ownSound) }
         case .reached: feedback.buzz(longPress: false)
         case let .click(x, y):
             down = CGPoint(x: CGFloat(x) / density, y: CGFloat(y) / density)

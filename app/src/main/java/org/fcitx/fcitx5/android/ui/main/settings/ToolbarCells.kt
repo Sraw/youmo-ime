@@ -12,6 +12,7 @@ import android.graphics.drawable.Drawable
 import android.graphics.drawable.GradientDrawable
 import android.graphics.drawable.LayerDrawable
 import android.text.TextUtils
+import android.util.TypedValue
 import android.view.Gravity
 import android.view.View
 import android.view.ViewGroup
@@ -24,11 +25,13 @@ import androidx.appcompat.widget.AppCompatTextView
 import com.google.android.material.R as MaterialR
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
+import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustMotion
 import org.fcitx.fcitx5.android.input.bar.BarIcons
 import org.fcitx.fcitx5.android.input.bar.KawaiiBarComponent
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarButtonLooks
+import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ToolbarPlaces
 import org.fcitx.fcitx5.android.input.bar.ui.ToolButton
 import org.fcitx.fcitx5.android.input.candidates.SceneBar
@@ -152,6 +155,10 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
 
     private var count = 1
 
+    // how many at the left and at the right: the slots are then theirs in order, evenly spaced
+    private var even: Pair<Int, Int>? = null
+    private var spots = emptyList<ToolbarConfig.Spot>()
+
     private val accent = context.styledColor(android.R.attr.colorPrimary)
     private val refusal = context.styledColor(androidx.appcompat.R.attr.colorError)
 
@@ -163,15 +170,22 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     @ColorInt
     val fill: Int = theme.barColor
 
+    /** The whole row red: evenly spaced it has no free part to say so in. */
+    fun refuses(on: Boolean) {
+        foreground = if (on) outline(context, refusal, veil(refusal), dp(RADIUS_DP).toFloat(), dashed = true) else null
+    }
+
     fun view(button: ToolbarButton): View? = buttons[button]?.takeIf { it.parent != null && it.isEnabled }
 
     fun buttonAt(x: Float, y: Float): Pair<ToolbarButton, View>? = buttons.entries.firstOrNull { (_, v) ->
         v.parent != null && v.isEnabled && x >= v.left && x < v.right && y >= v.top && y < v.bottom
     }?.let { it.key to it.value }
 
-    /** [open]: the arrow turned as it is over the open toolbar. */
-    fun show(count: Int, slots: Map<Int, Slot>, labels: List<Label>, open: Boolean, says: (ToolbarButton) -> CharSequence) {
+    /** [open]: the arrow turned as it is over the open toolbar. [even]: so many at the left and the right spread over the row, [slots] in their order. */
+    @Suppress("LongParameterList")
+    fun show(count: Int, slots: Map<Int, Slot>, labels: List<Label>, open: Boolean, even: Pair<Int, Int>? = null, says: (ToolbarButton) -> CharSequence) {
         this.count = count.coerceAtLeast(1)
+        this.even = even
         show(slots.map { (at, slot) ->
             when (slot) {
                 is Slot.Button -> Cell(slot.button, button(slot, says), Rect(at, 0, at + 1, 1))
@@ -233,10 +247,12 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     override fun onMeasure(widthMeasureSpec: Int, heightMeasureSpec: Int) {
         val width = MeasureSpec.getSize(widthMeasureSpec)
         labels.values.forEach { it.slotPx = width / count }
+        spots = even?.let { (left, right) -> RustBarRules.spread(width, width / count, left, right) }.orEmpty()
         setMeasuredDimension(width, dp(KawaiiBarComponent.heightDp(context)))
     }
 
     override fun place(cell: Rect): Rect {
+        spots.getOrNull(cell.left)?.let { return Rect(it.at, 0, it.at + width / count, height) }
         // zones and the gap stand off the row's edges and each other
         val inset = if (cell.width() > 1) dp(ZONE_INSET_DP) else 0
         return Rect(cell.left * width / count + inset, inset, cell.right * width / count - inset, height - inset)
@@ -322,7 +338,8 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
         }
         private val badge = TextView(context).apply {
             setText(R.string.toolbar_on_bar_landscape)
-            textSize = BADGE_SP
+            // no larger where the letters are, or it hides the picture
+            setTextSize(TypedValue.COMPLEX_UNIT_DIP, BADGE_SP * minOf(resources.configuration.fontScale, BADGE_SCALE))
             isSingleLine = true
             ellipsize = TextUtils.TruncateAt.END
             setPadding(dp(6), dp(1), dp(6), dp(1))
@@ -341,8 +358,8 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
                 addView(circle, LinearLayout.LayoutParams(dp(CIRCLE_DP), dp(CIRCLE_DP)))
                 addView(name, LinearLayout.LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT).apply { topMargin = dp(5) })
             }, LayoutParams(LayoutParams.MATCH_PARENT, LayoutParams.WRAP_CONTENT))
-            // over the circle's top right, on the next cell where its own is narrow
-            addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END).apply { topMargin = dp(3) })
+            // over the circle's top right, short of its picture
+            addView(badge, LayoutParams(LayoutParams.WRAP_CONTENT, LayoutParams.WRAP_CONTENT, Gravity.TOP or Gravity.END))
             isFocusable = true
             setOnClickListener { onButton?.invoke(button, this) }
             chooses(this)
@@ -379,6 +396,7 @@ class ToolbarGrid(context: Context) : ToolbarCells(context) {
         const val CIRCLE_DP = 40
         const val NAME_SP = 12f
         const val BADGE_SP = 10f
+        const val BADGE_SCALE = 1.2f
         const val BADGE_RADIUS_DP = 9
     }
 }

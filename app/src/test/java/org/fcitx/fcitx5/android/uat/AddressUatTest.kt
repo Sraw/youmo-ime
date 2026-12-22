@@ -79,6 +79,25 @@ class AddressUatTest {
 
     private fun field() = h.field.text.toString().let { it.substring(0, h.field.selectionStart) + "|" + it.substring(h.field.selectionStart) }
 
+    // the middle holds them where two slots are left there, not one; a bar never arranged in 0.8.0 always leaves two
+    @Test
+    @Uat("TB-395")
+    fun aBarWithTooLittleOfItsMiddleLeftOffersNone() {
+        val buttons = AppPrefs.getInstance().internal.toolbarButtons
+        val before = buttons.getValue()
+        try {
+            val six = "undo,|,emoji,handwriting,voice,hide,|,theme,globe,redo"
+            for ((stored, offered) in listOf("$six,+" to true, "$six,clipboard,+" to false, "$six,clipboard" to true, "" to true)) {
+                buttons.setValue(stored)
+                next(InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS)
+                h.relayout()
+                assertEquals(stored, offered, "@qq.com" in KeyboardHarness.all(h.bar).filter(h::shown).filterIsInstance<TextView>().map { it.text.toString() }.toList())
+            }
+        } finally {
+            buttons.setValue(before)
+        }
+    }
+
     @Test
     @Uat("KB-44")
     fun anEmptyEmailFieldOffersTheSuffixesTheCursorStaysBeforeTheAt() {

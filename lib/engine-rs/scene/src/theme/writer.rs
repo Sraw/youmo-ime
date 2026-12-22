@@ -6,6 +6,7 @@ use crate::theme::colors::{Argb, ColorExpr};
 use crate::theme::reader::{NAMESPACE, REQUIRED_COLORS};
 use crate::theme::selector::{SCENES, Selector};
 use crate::theme::shape_path::{Segment, ShapePath};
+use crate::theme::sound_key::SINGLE;
 use crate::theme::values::{self, Border, Effect, Fill, Inset, Radius, Shadow, Shown, Value};
 
 const CUTS: [&str; 2] = ["portrait", "landscape"];
@@ -111,7 +112,17 @@ fn written(theme: &Theme) -> Result<String, String> {
     if !theme.sound_files.is_empty() {
         o += "  <sounds>\n";
         for (key, src) in &theme.sound_files {
-            element(&mut o, "    ", "sound", &[("key", Some(key.clone())), ("src", Some(src.clone()))]);
+            let single = key == SINGLE && !theme.key_sounds.is_empty();
+            if !single {
+                element(&mut o, "    ", "sound", &[("key", Some(key.clone())), ("src", Some(src.clone()))]);
+                continue;
+            }
+            o += &format!("    <sound key=\"{SINGLE}\" src=\"{}\">\n", escape(src));
+            for k in theme.key_sounds.iter() {
+                let select = k.selectors.iter().map(selector).collect::<Vec<_>>().join(", ");
+                element(&mut o, "      ", "key", &[("select", Some(select)), ("src", Some(k.file.clone()))]);
+            }
+            o += "    </sound>\n";
         }
         o += "  </sounds>\n";
     }

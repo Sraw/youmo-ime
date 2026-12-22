@@ -14,7 +14,7 @@
     'ink-color': '笔迹颜色', 'ink-width': '笔迹粗细', 'label-style': '序号', value: '值', name: '名字', file: '文件', src: '图片', select: '用在哪里（select）', rect: '裁切的位置',
     'min-app': '需要的输入法版本', author: '作者', license: '许可', variants: '有哪几版', version: '格式版本', animated: '动态图',
   };
-  const TAG = { style: '一条样式', color: '颜色', colors: '颜色表', picture: '背景图', cut: '背景图的裁切', font: '字体', icon: '图标', sounds: '按键音', sound: '按键音', meta: '信息', theme: '主题', pet: '宠物', path: '图标的线条', svg: '图标', g: '图标' };
+  const TAG = { style: '一条样式', color: '颜色', colors: '颜色表', picture: '背景图', cut: '背景图的裁切', font: '字体', icon: '图标', sounds: '按键音', sound: '按键音', key: '单个按键的声音', meta: '信息', theme: '主题', pet: '宠物', path: '图标的线条', svg: '图标', g: '图标' };
   const WIDGET = {
     key: '全部键', keyboard: '键盘', popup: '长按弹出', preview: '按键气泡', menu: '长按菜单', bar: '候选栏', candidate: '候选词', 'candidates-divider': '候选的分隔线', 'candidates-panel': '展开候选的面板',
     preedit: '正在打的字', toolbar: '工具栏按钮', frame: '悬浮外框', handle: '悬浮拖动条', 'side-button': '旁边的按钮', 'split-gap': '分体中间', navbar: '导航栏', clipboard: '剪贴板的条目',
@@ -24,7 +24,7 @@
   const BOARD = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', k17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字键盘', symbol: '符号键盘', '*': '所有键盘' };
   const PART = { label: '的字', alt: '的角标', icon: '的图标', comment: '的注释', mic: '的话筒', categories: '的分类栏', swipe: '的滑动标' };
   const word = (list, v) => (list.find(([x]) => x === v) || [, v])[1];
-  const prop = (n, tag) => (n === 'src' && /^sound/.test(tag) ? '文件' : PROP[n] || '「' + n + '」');
+  const prop = (n, tag) => (n === 'src' && /^(sound|key)/.test(tag) ? '文件' : PROP[n] || '「' + n + '」');
   const color = (n) => (!n ? '' : F.COLOR_LABEL[n] ? '「' + F.COLOR_LABEL[n] + '」（' + n + '）' : '「' + n + '」');
 
   const SELECTOR = new RegExp(String.raw`^(?:([\w*-]+)\/)?(\*|(?:${F.KEY_NAME})?)(?:\.([\w-]+))?(?::([\w-]+))?$`);
@@ -115,6 +115,9 @@
     [/^a style that sets nothing$/, (m, at) => ({ nothing: true, text: where(at.select) + '有一条空的样式：什么也没设，删掉它就行' })],
     [/^unknown attribute (\S+)=$/, (m, at) => (at.tag === 'style' ? where(at.select) + '写了' : (TAG[at.tag] || '这里') + '写了') + '「' + m[1] + '」，没有这一项：是不是拼错了'],
     [/^select="(.*)" is no selector$/, (m) => '「' + m[1] + '」不知道是指哪些键：检查有没有拼错'],
+    [/^select="(.*)": a key's sound is chosen by the key alone/, (m) => ({ tab: 'sounds', text: '单个按键的声音里「' + m[1] + '」只能写是哪个键，不能带深浅色、按下这些' })],
+    [/^over (\d+) single keys' sounds$/, (m) => ({ tab: 'sounds', text: '单个按键的声音超过 ' + m[1] + ' 条' })],
+    [/^over (\d+) selectors in <sounds>$/, (m) => ({ tab: 'sounds', text: '单个按键的声音一共选了超过 ' + m[1] + ' 个键' })],
     [/^(\S+)="([^"]*)" is no <font>$/, (m) => '用到了字体「' + m[2] + '」，主题里没有：在「字和图标」里传这个字体，或换一个'],
     [/^(\S+)="icon\((.*)\)" is no icon/, (m) => '用到了图标「' + m[2] + '」，App 和主题里都没有'],
     [/^<icon name="(.*)"> is no icon/, (m) => '图标「' + m[1] + '」没有地方用到，不会画出来'],

@@ -1346,9 +1346,9 @@ export class Typing {
       strip.start(name, field, read, learns, s.addressEmail, s.addressUrl, s.rememberAddresses);
     });
     if (strip.reads) {
-      Typing.offerAddresses(strip, read ?? Typing.around(client, true));
+      Typing.offerAddresses(strip, read ?? Typing.around(client, true), true);
     } else {
-      ADDRESSES.offers = [];
+      ADDRESSES.offer([]);
     }
   }
 
@@ -1364,7 +1364,7 @@ export class Typing {
 
   private static endAddresses(): void {
     const strip = Typing.addresses;
-    ADDRESSES.offers = [];
+    ADDRESSES.offer([]);
     if (strip !== undefined) {
       Typing.edit(() => {
         strip.end(Typing.settings.rememberAddresses);
@@ -1384,11 +1384,11 @@ export class Typing {
     Typing.offerAddresses(strip, read);
   }
 
-  private static offerAddresses(strip: AddressStrip, read: AddressRead | undefined): void {
+  private static offerAddresses(strip: AddressStrip, read: AddressRead | undefined, anew: boolean = false): void {
     const s = Typing.settings;
     // what is typed is no address yet: the engine's, or a selection
-    ADDRESSES.offers = read === undefined || Typing.composing() || !strip.reads ? [] :
-      strip.suggest(read.before, read.after, s.useHabits, s.rememberAddresses);
+    ADDRESSES.offer(read === undefined || Typing.composing() || !strip.reads ? [] :
+      strip.suggest(read.before, read.after, s.useHabits, s.rememberAddresses), anew);
   }
 
   // undefined where the field gave nothing (a page's timeout), not an empty field
@@ -1956,8 +1956,8 @@ export class Typing {
     const quick = Typing.shown.quick;
     const client = Typing.client;
     if (client !== undefined) {
-      // what is typed in 快速输入 is not the field's
-      const word = Typing.english() && !reply.quickPhrase ? reply.preedit : '';
+      // what is typed in 快速输入 or Unicode input is not the field's
+      const word = Typing.english() && !reply.quickPhrase && reply.aux.length === 0 ? reply.preedit : '';
       // a session reset under the key has no word: the field's stays
       if (reply.handedBack && reply.deleteBefore === 0 && reply.commit.length + word.length === 0) {
         Typing.edit(() => Typing.editing.leave());
@@ -2281,6 +2281,10 @@ export class Typing {
 
   static toolbarExpand(): boolean {
     return Typing.settings.toolbarExpand;
+  }
+
+  static toolbarEven(): boolean {
+    return Typing.settings.toolbarEven;
   }
 
   // the harness's, in place of the system's
@@ -3111,7 +3115,7 @@ export class Typing {
   /** What is typed put in as its first candidate, in an address's field as its letters. */
   static commitFirst(): void {
     const engine = Typing.shownBy();
-    if (engine !== undefined && !Typing.leaveAsTyped(engine)) {
+    if (engine !== undefined && !Typing.leaveAsTyped(engine, Typing.learns())) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
   }
@@ -3238,7 +3242,7 @@ export class Typing {
       return;
     }
     // the sessions are made anew: what is half typed goes in first, not learned
-    if (Typing.composing()) {
+    if (Typing.composing() && !Typing.leaveAsTyped(engine, false)) {
       Typing.run('', () => engine.commitFirst(false));
     }
     Typing.clear();
@@ -3260,9 +3264,9 @@ export class Typing {
     }
   }
 
-  /** English's, but what 快速输入 looks up. */
+  /** English's, but what 快速输入 or Unicode input looks up. */
   static wordInField(): boolean {
-    return Typing.english() && !Typing.shown.quick;
+    return Typing.english() && !Typing.shown.quick && Typing.shown.aux.length === 0;
   }
 
   /** 重输: what is typed dropped. */
@@ -3429,11 +3433,11 @@ export class Typing {
 
   // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,
   // baidu.com, not 小明@); false where nothing was so put in
-  private static leaveAsTyped(engine: Engine): boolean {
+  private static leaveAsTyped(engine: Engine, learning: boolean): boolean {
     if (!Typing.addressField || !Typing.composing() || Typing.english()) {
       return false;
     }
-    Typing.run('enter', () => engine.key('enter', Typing.learns()));
+    Typing.run('enter', () => engine.key('enter', learning));
     return true;
   }
 

@@ -358,13 +358,16 @@ object RustKeySound {
         return bits
     }
 
-    /** As [ofTheme], [key] and [volume] read it. */
+    /** As [ofTheme], [ownOf], [key] and [volume] read it; [own]: whether the key's own sound is loaded, null where it has none. */
     @Suppress("LongParameterList")
-    fun choose(key: SoundKey, given: Set<SoundKey>, loaded: Set<SoundKey>, fromTheme: Boolean, volumePercent: Int, system: SoundKey = key): Long =
-        if (TouchLibrary.loaded) sound(key.ordinal, if (fromTheme) bits(given) else 0, bits(loaded), volumePercent, system.ordinal)
+    fun choose(key: SoundKey, given: Set<SoundKey>, loaded: Set<SoundKey>, fromTheme: Boolean, volumePercent: Int, system: SoundKey = key, own: Boolean? = null): Long =
+        if (TouchLibrary.loaded) sound(if (own == null || !fromTheme) 0 else if (own) 2 else 1, key.ordinal, if (fromTheme) bits(given) else 0, bits(loaded), volumePercent, system.ordinal)
         else (system.ordinal.toLong() shl Int.SIZE_BITS) or (SYSTEM_VOLUME.toRawBits().toLong() and 0xFFFFFFFFL)
 
     fun ofTheme(choice: Long): Boolean = choice shr THEME != 0L
+
+    /** The key's own, not its class's ([key]). */
+    fun ownOf(choice: Long): Boolean = choice shr THEME == 2L
 
     fun key(choice: Long): SoundKey = KEYS[choice.first and 0xFF]
 
@@ -377,6 +380,6 @@ object RustKeySound {
 
     private const val THEME = 40
 
-    @JvmStatic private external fun sound(key: Int, given: Int, loaded: Int, percent: Int, system: Int): Long
+    @JvmStatic private external fun sound(own: Int, key: Int, given: Int, loaded: Int, percent: Int, system: Int): Long
     @JvmStatic private external fun system(percent: Int): Float
 }

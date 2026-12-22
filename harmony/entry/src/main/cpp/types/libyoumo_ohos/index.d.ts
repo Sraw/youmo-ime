@@ -1109,27 +1109,30 @@ export class SceneTheme {
   pickerLook(side: boolean, scenes?: string[]): ScenePickerLook | null;
   /** Handwriting on the keys; null for a theme not read. scenes as barBase's. */
   written(scenes: string[]): SceneWritten | null;
-  /** The theme's key sounds by class (fx_door.rs), each with whether its file may be loaded. */
-  sounds(): ThemeSound[];
+  /** The theme's key sounds by class, then each file of single keys once (fx_door.rs), each with whether its file may be loaded:
+   *  read and checked off this thread. */
+  sounds(): Promise<ThemeSound[]>;
 }
 
-/** One of a theme's `<sound key=…>`: letter, function, space, enter or backspace. */
+/** One of a theme's sounds: letter, function, space, enter or backspace, or keys, a file of single keys. */
 export interface ThemeSound {
   key: string;
   path: string;
   ok: boolean;
 }
 
-/** What a press plays: the theme's sound of class key, else the keyboard's click; volume 0–1, below 0 the stream's own. */
+/** What a press plays: the key's own sound, else the theme's of class key, else the keyboard's click; volume 0–1, below 0 the stream's own. */
 export interface SoundChoice {
+  own: boolean;
   theme: boolean;
   key: string;
   volume: number;
 }
 
-/** A press of a key of layout sound= layoutSound and kind: given the theme's classes (none unless 按键音音色 follows the
- *  theme), loaded those loaded, percent 按键声音量 (0 the default). */
-export function keySound(layoutSound: string, kind: string, given: string[], loaded: string[], percent: number): SoundChoice;
+/** What a press of a key of layout sound= layoutSound and kind plays: own whether its own sound is loaded (none where
+ *  it has none), given the theme's classes (none unless 按键音音色 follows the theme), loaded those loaded, percent
+ *  按键声音量 (0 the default). */
+export function keySound(own: boolean | undefined, layoutSound: string, kind: string, given: string[], loaded: string[], percent: number): SoundChoice;
 
 /** Each particle's flight from the press, x then y in px, as Android draws it for the same seed. */
 export function particleEnds(count: number, spread: number, seed: number): number[];
@@ -2354,6 +2357,8 @@ export interface BarSlots {
   overflow: BarButton[];
   panel: BarButton[];
   moreOnly: boolean;
+  // room at rest for the address suggestions
+  addresses: boolean;
   menu: boolean;
 }
 
@@ -2369,10 +2374,12 @@ export interface BarPage {
   hidden: BarButton[];
 }
 
-// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'
+// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'; twoFree: no room for want of two free slots, of which one may
+// be in view
 export interface BarPlace {
   place: string;
   fits: boolean;
+  twoFree: boolean;
 }
 
 // where a button goes, the same on the bar, in ⋯'s panel and on the settings page. here: where it is, none for a toolbar
@@ -2398,6 +2405,12 @@ export interface BarHeld {
 // whether the toolbar is open, as the user left it
 export class BarFold {
   open(moreOnly: boolean): boolean;
+  /** 按钮均匀排开 now: told before open. */
+  evenly(even: boolean): void;
+  /** Other address suggestions than before, or none. */
+  addresses(offered: boolean): void;
+  /** Whether they cover the bar, after open: evenly spaced, it has no middle for them. */
+  addressesShown(): boolean;
   /** now: uptime ms, which a clip's hint is timed by */
   menuTapped(now?: number): void;
   /** A swipe across the empty bar or the open toolbar: the menu key's tap there; whether it changed anything. */
@@ -2465,9 +2478,19 @@ export const barMoved: (stored: string, works: string[], key: string, place: str
 /** key one to the left or the right on the settings page's bar; null at the end. */
 export const barStepped: (stored: string, works: string[], key: string, right: boolean, row: number, preferred: number,
   menu: boolean) => BarMoved | null;
-/** Where a button held over the settings page's bar would go, x (0 to 1) of the way along it; open: the lower one. */
-export const barHeld: (stored: string, works: string[], key: string, open: boolean, x: number, row: number, preferred: number,
-  menu: boolean) => BarHeld | null;
+/** Where a button held over the settings page's bar would go, x (0 to 1) of the way along it; open: the lower one; even: the
+ *  upper one's buttons evenly spaced. */
+export const barHeld: (stored: string, works: string[], key: string, open: boolean, even: boolean, x: number, row: number,
+  preferred: number, menu: boolean) => BarHeld | null;
+/** 按钮均匀排开's button: its slot begins at, and a touch from from until to is its. */
+export interface BarSpot {
+  at: number;
+  from: number;
+  to: number;
+}
+/** The closed bar's left and right buttons over all of it, row wide, each cell; petStart and petEnd: how far in from the
+ *  ends a pet in the bar reaches. */
+export const barSpread: (row: number, cell: number, left: number, right: number, petStart: number, petEnd: number) => BarSpot[];
 /** A finger moved x and y vp on the bar: a swipe across it. */
 export const barSwipedAcross: (x: number, y: number, threshold: number) => boolean;
 /** The bar's button of [key] drawn [on] (简繁, …); the others as they are. */

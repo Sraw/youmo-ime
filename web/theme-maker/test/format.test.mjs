@@ -318,9 +318,9 @@ test("the page made without --engine holds no engine; the page built holds the b
   const engine = blockOf(built(), 'youmo-engine');
   assert.equal(engine, engineText(), 'the page built has another engine');
   // no minifier without npm here: held some 10 KB above its size (zlibs differ by a few) so that it grows only on purpose
-  // (with 0.8.0's toolbar, gestures and commands: the skin converter's Kotlin/JS 1,770 KB, the wasm 601 KB in base64,
+  // (with 0.8.0's toolbar, gestures, commands and single keys' sounds, before the last of which: the skin converter's Kotlin/JS 1,770 KB, the wasm 601 KB in base64,
   // the page's side of it 39 KB)
-  assert.ok(Buffer.byteLength(engine) <= 2_440_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
+  assert.ok(Buffer.byteLength(engine) <= 2_456_000, 'the engine is ' + Buffer.byteLength(engine) + ' bytes');
   assert.match(engine, /globalThis\['youmo-engine'\] = engine;/);
   const rest = (page) => page.replace(/<script id="youmo-engine">[\s\S]*?<\/script>/, '').replace(/script-src [^;]*;/, '');
   assert.equal(rest(built()), rest(html));

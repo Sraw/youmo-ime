@@ -15,10 +15,14 @@ object ToolbarPlaces {
         context.getString(if (button == ToolbarButton.More) R.string.toolbar_more_button else ToolbarButtonLooks.of(button).label)
 
     /** On the keyboard's menu: one with no room says so, as its line is grey. */
-    fun choice(context: Context, place: Place, fits: Boolean): String {
+    fun choice(context: Context, menu: ToolbarConfig.Menu, place: Place, fits: Boolean): String {
         val label = context.getString(if (place == Place.Panel) R.string.toolbar_remove else label(place))
-        return if (fits) label else context.getString(R.string.toolbar_with_note, label, context.getString(R.string.toolbar_full))
+        return if (fits) label else context.getString(R.string.toolbar_with_note, label, context.getString(noRoom(menu, place)))
     }
+
+    /** Why [place] does not fit. */
+    fun noRoom(menu: ToolbarConfig.Menu, place: Place): Int =
+        if (place == Place.Toolbar && menu.twoFree) R.string.toolbar_two_free else R.string.toolbar_full
 
     fun label(place: Place): Int = when (place) {
         Place.Left -> R.string.toolbar_pin_left

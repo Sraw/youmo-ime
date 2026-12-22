@@ -8,6 +8,9 @@ pub enum SoundKey {
     Backspace,
 }
 
+/// The `<sound key=…>` whose `<key>`s give single keys their own: a word an older version ignores with a warning.
+pub const SINGLE: &str = "keys";
+
 impl SoundKey {
     pub const ALL: [SoundKey; 5] =
         [SoundKey::Letter, SoundKey::Function, SoundKey::Space, SoundKey::Enter, SoundKey::Backspace];
