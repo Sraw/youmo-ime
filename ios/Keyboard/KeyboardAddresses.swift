@@ -45,6 +45,15 @@ final class KeyboardAddresses {
         row?.offer(offers, anew: anew)
     }
 
+    /// The app may go without another word: the field learned as it is, till [resume].
+    func pause() { _ = Self.strip?.pause(remember: remembers) }
+
+    /// The same field goes on: learned as it is left.
+    func resume() { _ = Self.strip?.resume() }
+
+    /// The field turned secret.
+    func unlearn() { _ = Self.strip?.unlearn() }
+
     /// The keyboard goes: the field as left learned.
     func end() {
         row?.offer([])

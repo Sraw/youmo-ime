@@ -277,6 +277,10 @@ def ax25(d):
         check(second["text"] in d.cands(), f"双击撤销后「{second['text']}」没回来")
         r.twice(r.node("expand"))
         r.comes(lambda: len(r.keys()) < 20)
+        # kept in the keyboard's own preferences, which the reset does not reach
+        tones = next((a for a in r.keys().values() if a["text"].startswith("按声调筛选")), None)
+        if tones:
+            r.twice(tones)
         side = [a["text"] for a in r.keys().values()]
         check(side == ["上一页候选词", "更多候选词", "退格", "回车", "只列单字：关", "按笔画筛选，点按改按声调", "横", "竖", "撇", "点", "折",
                        "清空声调和笔画"], f"展开后旁边和底下的键读 {side}")

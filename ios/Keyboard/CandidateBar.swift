@@ -142,6 +142,8 @@ final class CandidateBar: UIView {
     var style = SizeStyle() {
         didSet { if style != oldValue { show(shown) } }
     }
+    /// The candidates' line, without the code row.
+    var lineHeight: CGFloat = 40
     /// The code row's height over the candidates.
     var codeHeight: CGFloat = 15 {
         didSet { preeditHeight.constant = codeHeight }

@@ -60,7 +60,7 @@
 - **升级到 0.6.1 时**：已经装着的主题带的这几块放进列表；正在用这个主题（跟随系统深色模式时浅色、深色两个都算）、而且选的正是被它顶替的那块键盘的输入法，换成用转出来的布局，看到的和 0.6.0 一样（缺 ⌫、回车、地球键、数字、九键左列或符号格的那块 0.6.0 不用它、画的是 App 自带的，0.6.3 起只放进列表，不换；只缺 Shift、空格、字母或「返回」的 0.6.0 照用，照样换），提示一次「主题「薄荷」带的17 键已放进 外观 → 布局，拼音正在用」（键盘上方显示 4 秒）。换上的那块就是正在用的，留在这个输入法的键盘选单里；只放进列表的不进选单（0.6.3 起）。从 0.6.1、0.6.2 升级到 0.6.3 时，每个输入法的键盘选单只留下正在用的那个导入布局（主题带的、自己导入的都一样），其余的在 布局 页用 **用在…** 再打开。转换在后台做，不拖慢启动：升级后第一次弹出键盘时如果还没转完，先画 App 自带的，转完马上换成主题的那块（数字键盘要到下一次开始打字才换）；这时恢复备份会等转换做完，并且不再换（以备份里的设置为准）。转换中途应用被关掉（离开设置页、内存不够），下次启动接着做，最多试 3 次。数字、符号键盘原来选的布局已经删了或换了种类的，按没选算，照样换成主题的；文件还在只是读不出的（卡片写「读不出，暂用内置的」）不换。双拼的分组和 14/18 键那些组不同时（0.6.0 示例「薄荷 17 键」的 17 键就是）不换，0.6.0 里双拼本来画的也是 App 自带的 18 键。浅色、深色主题带了同一块键盘时，用当时显示的那个，另一个只进列表，提示里加一句「深色主题「夜」带的18 键也在列表里，没有换上」。没在用的主题带的只放进列表。
 - **恢复备份时**：备份带进来的主题，在恢复后下次启动时放进列表；备份是 0.6.1 以前做的（0.6.0、0.6.1 测试版），选择也按上一条换，0.6.1 及以后做的只放进列表（备份里已经转过的不再转；导入时没勾 **一起导入** 的也不放进去）。
 
-26 键布局（`qwerty.xml`）里，滑行输入、笔画筛选、手写（写在字母键上）和按下时的气泡按键的 `send=` 找字母键：`send=` 是单个小写字母的键就是那个字母的键，键的 `id` 叫什么都行。两个键发同一个字母时只认布局里先出现的那个，后一个在这几项里不算字母键。写成 `code:U+0071` 的键原样打出那个字符，不随 Shift 变大小写，也不算字母键。
+26 键布局（`qwerty.xml`）里，滑行输入、笔画筛选、手写（写在字母键上）和按下时的气泡按键的 `send=` 找字母键：`send=` 是单个小写字母的键就是那个字母的键，键的 `id` 叫什么都行。两个键发同一个字母时只认布局里先出现的那个，后一个在这几项里不算字母键。写成 `code:U+0071` 的键原样打出那个字符，不随 Shift 变大小写，也不算字母键。主题或布局自己的笔画键盘（`stroke.xml`）上，手写按 `shortcut="stroke/N"`（`stroke/1` … `stroke/9`）找能写的键，键的 `id` 叫什么都行，没写这个名字的键上不能写。
 
 ## theme.xml 的结构
 
@@ -176,12 +176,12 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
   |---|---|
   | 回车（随输入框要的动作） | `enter`（换行）、`go`、`search`、`send`、`next`、`done`、`previous` |
   | 键 | `backspace`、`language`、`space`、`shift`、`shift-once`、`shift-locked`、`number-pad`、`lock`、`lock-open`（符号面板的锁；剪贴板条右边的锁也是这两个：锁着是 `lock`，没锁是 `lock-open`）、`emoji`、`voice`、`arrow-upward`、`arrow-downward`；自己设的下滑文字放不下时画的 `short-text`（两条横线，放不下就不画） |
-  | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`symbols`（符号面板）、`number-pad`（数字键盘）、`chaizi`（拆字）、`trad-simp`（繁体开着）、`full-width`（全角）、`punctuation`（中英文标点）、`candidate-reading`（候选词注音）、`handwriting`（手写）、`floating`（悬浮键盘）、`toolbar`（展开/收起工具栏）、`choose-keyboard`、`language`（切输入法，和地球键、工具栏的切换输入法同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`、`more`（打开 ⋯ 面板，和工具栏的 **⋯** 同一个）；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`；`filter-kind`（切换笔画/声调筛选）、`tone-1`、`tone-2`、`tone-3`、`tone-4`（一声…四声） |
+  | 快捷键的命令（工具栏、面板里做同一件事的按钮也是这个名字） | `select-all`、`content-copy`、`content-cut`、`content-paste`、`undo`、`redo`、`delete-sweep`、`restore`、`field-start`、`field-end`、`select-to-start`、`select-to-end`、`cursor-move`、`clipboard`、`quick-input`、`emoji`、`voice`、`symbols`（符号面板）、`number-pad`（数字键盘）、`chaizi`（拆字）、`trad-simp`（繁体开着）、`full-width`（全角）、`punctuation`（中英文标点）、`candidate-reading`（候选词注音）、`handwriting`（手写）、`floating`（悬浮键盘）、`toolbar`（展开/收起工具栏）、`choose-keyboard`、`language`（切输入法，和地球键、工具栏的切换输入法同一个）、`choose-input-method`、`hide-keyboard`、`swipe-select`、`more`（打开 ⋯ 面板，和工具栏的 **⋯** 同一个）；笔画横竖撇点折是 `stroke-h`、`stroke-s`、`stroke-p`、`stroke-n`、`stroke-z`；`filter-kind`（切换笔画/声调筛选）、`singles`（全/单）、`tone-1`、`tone-2`、`tone-3`、`tone-4`（一声…四声） |
   | 栏（候选栏、工具栏、剪贴板条、悬浮键盘的条，和键盘旁边的按钮） | 菜单键 `toolbar-expand`（收着）、`toolbar-collapse`（展开）；工具栏的 `trad-simp-off`（简体）、`one-handed`、`habits-off`、`clear-recent`、`theme`、`input-method-settings`、`word-hint`（单词提示开着）、`word-hint-off`（关着）、`number-row`（密码框里工具栏的 **数字行**）、`cursor-left`、`cursor-right`（**向左移动光标**、**向右移动光标**）、`key-sound`（工具栏的 **按键音** 开着）、`key-sound-off`（关着）、`vibration`（**振动** 开着）、`vibration-off`（关着）；剪贴板条的搜索（放大镜）`clipboard-search`；候选栏的 `candidates-expand`、`candidates-collapse`、`predictions-close`；悬浮键盘回到底部的 `floating-dock`、调大小的 `floating-resize`（按往左下变大画，比如 ⤢；键盘往左上长时左右翻过来画）；单手模式旁边退出单手的 `one-handed-exit`；接实体键盘时浮动候选窗的 `touch-keyboard`（显示触屏键盘）和翻页的 `candidates-prev`、`candidates-next`（只露出中间 10dp 宽，和自带的箭头一样） |
   | 状态面板 | `keyboard-settings`（虚拟键盘）、`app-settings`（右上角的齿轮）；输入法的开关各两个状态（前一个是开着）：`punctuation`（同上）、`punctuation-off`（中文标点）、`full-width`（同上）、`full-width-off`（全角）、`prediction`、`prediction-off`（联想）；中文标点、全角放到工具栏上时栏上的按钮也用这两对名字 |
 
   菜单键：主题两个都没写时，自带的 ⌄ 像以前一样转着变；写了其中一个，就不转，两个状态之间淡入淡出（150 ms，「禁用动画」开着时直接换），没写的那个状态画自带的 ⌄（收着时朝右，展开时朝左；从右往左排的语言反过来）。图标画在各处自带图标的位置和大小上，着色用那里的颜色：工具栏按钮开着时用 `toolbar:selected` 的 `icon-color`。没有意义名字的不换：状态面板里别的输入法自带的开关（比如 unikey 的）、编辑面板的方向键和单手、分体时旁边空白里左右挪键盘的箭头（指方向，不是一件事的图标）、标题栏的返回、剪贴板的全部删除。栏和状态面板的名字在键上也能用（主题自带布局的 `icon=`、`icon(名字)`），没换时画的是它在栏上自带的图。
-- `symbols`、`chaizi`、`candidate-reading`、`filter-kind`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`toolbar` 是 0.8.0 加的名字，更早的版本导入时警告「不会画」。
+- `symbols`、`chaizi`、`candidate-reading`、`filter-kind`、`singles`、`tone-1`、`tone-2`、`tone-3`、`tone-4`、`toolbar` 是 0.8.0 加的名字，更早的版本导入时警告「不会画」。
 - `cursor-left`、`cursor-right`、`key-sound`、`key-sound-off`、`vibration`、`vibration-off` 是 0.7.3 加的名字，更早的版本导入时警告「不会画」（那时工具栏没有这几个按钮）。
 - `number-row` 是 0.7.1 加的名字，更早的版本导入时警告「不会画」（那时密码框里没有这个按钮）。
 - `clipboard-search`、`word-hint`、`word-hint-off` 是 0.7.0 加的名字，更早的版本导入时警告「不会画」（剪贴板条照旧画自带的放大镜）；0.7.0 以前换了 `lock`、`lock-open` 的主题，升级后剪贴板条的锁也换成主题的图。
@@ -379,7 +379,7 @@ N 取：`0` `10` `50` `100` `200` `300` `400` `500` `600` `700` `800` `900` `100
 
 ## 别的输入法的皮肤怎么转
 
-App 的 **导入主题文件**（网页制作页的 **导入** 也一样）也收别的输入法的皮肤和主题（初步支持：有的皮肤可能显示得不对或导入不了，遇到请反馈）：百度输入法的皮肤（安卓的 `.bds`、iOS 的 `.bdi`，经典引擎的那种；新引擎的 `.bda`，初步）、搜狗输入法手机版的皮肤（`.ssf`，加密的、没加密的都行；加密的是初步支持）、讯飞输入法的 `.it`、同文输入法（Trime）的主题（`.trime.yaml` 或 `.yaml`，单个文件，或连同 `backgrounds/`、`fonts/` 打成的 `.zip`，从 GitHub 下载的整个仓库也行）、FlorisBoard 的主题扩展（`.flex`，或装着一个 `.flex` 的 `.zip`）。导入时先在手机上把皮肤转成一个 4.0 主题包，再按上面的规则检查，和导入 `.theme` 一样先显示预览、名字和作者，点 **导入** 才装上。转出来的主题：
+App 的 **导入主题文件**（网页制作页的 **导入** 也一样）也收别的输入法的皮肤和主题（初步支持：有的皮肤可能显示得不对或导入不了，遇到请反馈）：百度输入法的皮肤（安卓的 `.bds`、iOS 的 `.bdi`，经典引擎的那种；新引擎的 `.bda`，初步）、搜狗输入法手机版的皮肤（`.ssf`，加密的、没加密的都行；加密的是初步支持，鸿蒙版和 iPhone 版的 App 还不能导入加密的，先在网页制作页转成 `.theme`）、讯飞输入法的 `.it`、同文输入法（Trime）的主题（`.trime.yaml` 或 `.yaml`，单个文件，或连同 `backgrounds/`、`fonts/` 打成的 `.zip`，从 GitHub 下载的整个仓库也行）、FlorisBoard 的主题扩展（`.flex`，或装着一个 `.flex` 的 `.zip`）。导入时先在手机上把皮肤转成一个 4.0 主题包，再按上面的规则检查，和导入 `.theme` 一样先显示预览、名字和作者，点 **导入** 才装上。转出来的主题：
 
 - 名字和作者用皮肤自己写的（皮肤没写名字就用文件名），不加后缀；同名的主题会被替换，和导入 `.theme` 一样。
 - 版本：用到了 0.6.3 新加的写法（PNG 图标、`content`、贴纸、深色版背景图，或一起导入的键位）才写 `min-app="0.6.3"`，否则照旧写 `0.6.0`，转出来的包在 0.6.0–0.6.2 上也能导入。

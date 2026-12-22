@@ -438,6 +438,12 @@ const oldMint = () => M.exampleDoc({
 
 test('each example opens, passes the check before a save with no error, and saves to a pack that opens the same', async () => {
   assert.deepEqual(examples.map((e) => e.id), ['gradient', 'picture', 'mint']);
+  // a word on 晚霞's Return reads at both ends of its gradient, in both versions
+  const argb = (c) => { const v = parseInt(c.slice(-6), 16); return [255, v >> 16, (v >> 8) & 255, v & 255]; };
+  for (const v of ['light', 'dark']) {
+    const c = F.colors(examples[0].xml, v);
+    for (const end of ['accentKey', 'enterEnd']) assert.ok(M.contrast(argb(c.accentKeyText), argb(c[end] || c.skyBottom)) >= 4.5, v + ' ' + end);
+  }
   for (const ex of examples) {
     const d = M.exampleDoc(ex);
     const { errors, warnings } = M.exportCheck(E, L, FORMAT, d, E.layouts(), M.envJson(E, M.ENV));
@@ -845,4 +851,57 @@ test('空格上显示 is offered only where the selection is the space key\'s la
   const T = P.text.ops;
   for (const s of ['key.space label', '@im=pinyin @dark key.space:pressed label', 'qwerty/space label', 'nine/space label, qwerty/space label']) assert.ok(T.spaceLabel(s), s);
   for (const s of ['key label', 'key.space', 'key.space mark', 'qwerty/a label', 'qwerty/space label, qwerty/a label', 'key.enter label', null]) assert.ok(!T.spaceLabel(s), String(s));
+});
+
+test('a small broken theme.xml opens without holding the page; one past the app\'s 1 MB is refused, bare or zipped', async () => {
+  for (const s of ['<style ', '<cut ', '<picture src', '<!--', '<icon ']) {
+    const t = Date.now();
+    const { doc } = await M.open(E, L, FORMAT, enc('<theme name="x">' + s.repeat((1 << 18) / s.length)));
+    M.decodableImages(L, FORMAT, doc);
+    assert.ok(Date.now() - t < 5000, s + ': ' + (Date.now() - t) + ' ms');
+  }
+  assert.equal(FORMAT.limits.themeXmlBytes, 1 << 20, 'the 1 MB the message says');
+  const big = M.fromBuiltin(E, 'material').xml.replace('</theme>', '<!--' + 'x'.repeat(FORMAT.limits.themeXmlBytes) + '--></theme>');
+  await assert.rejects(M.open(E, L, FORMAT, enc(big)), (e) => e.code === 'limit' && M.openError(e) === 'theme.xml 超过 1 MB，App 收不了');
+  await assert.rejects(M.open(E, L, FORMAT, L.writeZip([['theme.xml', enc(big)]])), (e) => e.code === 'limit' && M.openError(e) === 'theme.xml 超过 1 MB，App 收不了');
+});
+
+test('the device a page is read on, by its user agent: HarmonyOS 4 runs Android\'s app, an iPad calls itself a Mac', () => {
+  assert.equal(M.deviceOf('Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome/140.0 Mobile'), 'android');
+  assert.equal(M.deviceOf('Mozilla/5.0 (Linux; Android 12; HarmonyOS; NOH-AN00) Mobile'), 'android');
+  assert.equal(M.deviceOf('Mozilla/5.0 (Phone; OpenHarmony 5.0) Chrome/114.0.0.0 Safari/537.36 ArkWeb/4.1.6.1 Mobile'), 'harmony');
+  assert.equal(M.deviceOf('Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) Safari/604.1'), 'iphone');
+  const mac = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari/605.1.15';
+  assert.equal(M.deviceOf(mac, 5), 'iphone');
+  assert.equal(M.deviceOf(mac, 0), 'computer');
+});
+
+test('a theme\'s name as given: what no file can be named and the app\'s own themes\' names are refused', () => {
+  for (const n of ['a/b', '.x', '..', 'x#dark', FORMAT.builtinNames[0]]) assert.notEqual(M.nameProblem(L, FORMAT, n), null, n);
+  assert.equal(M.nameProblem(L, FORMAT, '我的主题'), null);
+});
+
+test('letters hard to read: warned of as the app warns on import, by version, and as an iPhone shows them', () => {
+  const said = (xml) => M.check(E, M.doc(xml), 'qwerty', M.envJson(E, M.ENV), null).problems.filter((p) => /看清|看不清/.test(p.message)).map((p) => [p.level, p.message]);
+  for (const id of E.themes()) assert.deepEqual(said(E.themeSource(id)), [], id);
+  const xml = E.themeSource('material');
+  const pale = F.setColor(xml, 'keyText', '#eeeeee', 'light');
+  assert.deepEqual(said(pale), [['warning', '按键上的字可能不易看清（浅色版）']]);
+  assert.deepEqual(said(F.setColor(pale, 'keyText', '#505050', 'dark')), [['warning', '按键上的字可能不易看清（浅色和深色版）']]);
+  assert.equal(M.exportCheck(E, L, FORMAT, M.doc(pale), E.layouts(), M.envJson(E, M.ENV)).warnings.length, 1, 'said once, not a board');
+  // black on black: 1, black on white: 21
+  assert.equal(M.contrast([255, 0, 0, 0], [255, 0, 0, 0]), 1);
+  assert.equal(Math.round(M.contrast([255, 0, 0, 0], [255, 255, 255, 255])), 21);
+  // the key's own colour says enough, the ground it lets through on an iPhone does not
+  const theme = (picture) => ({ info: () => ({ variants: ['light'], picture, colors: { keyText: '#ffffffff', key: '#33000000', background: '#ffffffff' } }) });
+  assert.deepEqual(M.faint(theme({})), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
+  assert.deepEqual(M.faint(theme(null)), [], 'no picture: nothing the phones draw apart');
+});
+
+test('how a word reads: its strokes against what is under them, the worst fifth; nothing of it seen is 1', () => {
+  const px = (list) => Uint8ClampedArray.from(list.flatMap((v) => [v, v, v, 255]));
+  const ground = px([255, 255, 255, 255, 255, 0]);
+  assert.equal(Math.round(M.wordContrast(px([255, 0, 0, 128, 255, 0]), ground, 6, [0, 0, 6, 1])), 21, 'the soft edge (128) left out');
+  assert.equal(M.wordContrast(ground, ground, 6, [0, 0, 6, 1]), 1);
+  assert.equal(M.wordContrast(px([255, 0, 0, 128, 255, 0]), ground, 6, [4, 0, 6, 1]), 1, 'only its box');
 });

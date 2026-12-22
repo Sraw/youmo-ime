@@ -240,8 +240,11 @@ fn an_aux_code_begun_changes_nothing_of_what_picks_used_up() {
         let table = Rc::new(AuxTable::parse("养=ab\n羊=cd\n".as_bytes()).unwrap().table);
         let strokes = strokes(&[("hshpn", "样"), ("nphhh", "养")], Box::new(|_| 0.0));
         let filter = StrokeFilter::new(Some(strokes), LOOK_AHEAD, 0).with_mode(StrokeMode::PerChar);
-        let mut s = StrokeFilterSession::new(Pieces::default(), Some(filter), 3)
-            .with_aux(Box::new(move || Some(table.clone())), AuxKeys::Letters);
+        let mut s = StrokeFilterSession::new(Pieces::default(), Some(filter), 3).with_aux(
+            Box::new(move || Some(table.clone())),
+            AuxKeys::Letters,
+            StrokeMode::Head,
+        );
         s.apply(&Action::key(b'x' as u16));
         assert_eq!(texts(&s.apply(&Action::Stroke(b'n' as u16)).candidates), ["养"]);
         assert!(!s.filtering() || s.apply(&Action::Pick(0)).commit.is_empty());

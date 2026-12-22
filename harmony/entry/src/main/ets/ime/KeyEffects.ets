@@ -1,6 +1,6 @@
 // A theme's key effects (Android's KeyEffects): a ripple grown from the finger, clipped to the key's face, and particles
 // flying out, where the flights are the engine's (particleEnds). Pools never grow past Android's (the oldest taken); a
-// frame only draws what plays, and the frames stop when nothing does. On only with 键盘动效 on, 关闭动画 off and no
+// frame only draws what plays, and the frames stop when nothing does. On only with 键盘动效 on, 禁用动画 off and no
 // power saving, as Android's KeyMotionSwitch.
 import { displaySync } from '@kit.ArkGraphics2D';
 import { LengthMetricsUnit } from '@kit.ArkUI';

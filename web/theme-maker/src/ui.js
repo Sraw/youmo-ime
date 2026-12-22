@@ -34,7 +34,13 @@
 
   const THEME_LABEL = { material: 'Material', pixel: 'Pixel', nord: 'Nord', 'deep-blue': 'Deep Blue', monokai: 'Monokai', 'amoled-black': 'AMOLED', monet: '系统取色' };
   const BOARD_LABEL = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', luan17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字', symbols: '符号' };
+  // the keys that draw a picture, or a word that says little out of its place
+  const KEY_NAME = {
+    shift: '⇧', backspace: '⌫', enter: '回车', space: '空格', lang: '切换键', symbols: '符号键', numbers: '数字键', comma: '逗号', period: '句号',
+    apostrophe: '分词键', reset: '重输', back: '返回键', lock: '锁', emoji: '表情键', 'page-up': '上一页', 'page-down': '下一页',
+  };
   const FORM_LABEL = { normal: '普通', compact: '紧凑', floating: '悬浮', left: '单手（左）', right: '单手（右）', split: '分体', flat: '平铺' };
+  const NEW_NAME = '我的主题';
   const IMAGE = /\.(png|jpe?g|webp)$/i;
   const FONT = /\.(ttf|otf)$/i;
 
@@ -51,15 +57,18 @@
   const boardName = () => (env.board === OWN && own ? own.id : env.board);
   let theme = null;
   let tab = PANELS.length ? PANELS[0].id : 'source';
-  let assets = { key: null, images: {}, fonts: {}, cuts: {} };
+  let assets = { key: null, asked: new Set(), images: {}, fonts: {}, cuts: {} };
   let loading = 0; // which loadAssets is the latest: an older one finishing late is dropped
   let edited = false;
   let keeping = null;
   let problems = [];
+  let lastTheme = null; // the last that could be read
   // said in the problems till the next edit (min-app= filled in)
   let notice = null;
   let barH = 0;
+  let fontsLoaded = null;
   let playing = null;
+  const sameFiles = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
   // pictures picked this session: cuts are made from them, not from the re-encoded file
   const originals = new Map();
   const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
@@ -204,14 +213,14 @@
   // decoded only where the header says the app would take it: pack bytes are untrusted, and a huge decode kills the tab
   async function loadAssets(d) {
     // a theme.xml edit copies the object, not the bytes: nothing decoded again
-    const same = (a, b) => a === b || (a && Object.keys(a).length === Object.keys(b).length && Object.keys(b).every((k) => a[k] === b[k]));
-    if (same(assets.key, d.files)) { ++loading; return true; }
+    const safe = new Set(M.decodableImages(L, FORMAT, d));
+    // the same files, but one of them named only now is still to be decoded
+    if (sameFiles(assets.key, d.files) && [...safe].every((n) => assets.asked.has(n))) { ++loading; return true; }
     const mine = ++loading;
     const images = {};
     const fonts = {};
     const cuts = {};
     const added = new Set();
-    const safe = new Set(M.decodableImages(L, FORMAT, d));
     for (const [name, bytes] of Object.entries(d.files)) {
       try {
         if (IMAGE.test(name)) {
@@ -252,7 +261,7 @@
     for (const [family, face] of faces) {
       if (!families.has(family)) { document.fonts.delete(face); faces.delete(family); } else if (!document.fonts.has(face)) document.fonts.add(face);
     }
-    assets = { key: d.files, images, fonts, cuts };
+    assets = { key: d.files, asked: safe, images, fonts, cuts };
     return true;
   }
   const faces = new Map();
@@ -266,24 +275,29 @@
     return out;
   }
 
-  function pictureOf() {
+  /** The picture as the app lays it: under the bar and the keys as one; [above]: the bar's height. */
+  function pictureOf(above, at = { theme, scene, env }) {
+    const { theme, scene, env } = at;
+    const loaded = at.cuts || assets.cuts;
     const p = theme && theme.info(env.dark).picture;
     if (!p) return null;
     const cuts = p.cuts || {};
     // by the window's landscape (a tablet upright is), as the app picks the cut
     const file = cuts[M.shape(E, env).landscape ? 'landscape' : 'portrait'] || cuts.portrait || cuts.landscape;
-    const bmp = file && assets.cuts[file];
+    const bmp = file && loaded[file];
     if (!bmp || !scene) return null;
-    if (pictures.bmp !== bmp || pictures.w !== scene.width || pictures.h !== scene.height || pictures.density !== env.density) Object.assign(pictures, { bmp, w: scene.width, h: scene.height, density: env.density, made: new Map() });
-    const made = pictures.made;
+    const h = scene.height + above;
+    if (!pictures.has(bmp)) pictures.set(bmp, new Map());
+    const made = pictures.get(bmp);
     return (blurDp, brightness) => {
       const b = blurDp == null ? p.blurDp : blurDp;
       const l = brightness == null ? p.brightness : brightness;
-      const key = b + '/' + l;
+      const key = [b, l, scene.width, h, env.density].join('/');
       if (made.has(key)) return made.get(key);
+      if (made.size > 8) made.clear(); // each a canvas of the keyboard's size
       const c = document.createElement('canvas');
-      c.width = pictures.w;
-      c.height = pictures.h;
+      c.width = scene.width;
+      c.height = h;
       const g = c.getContext('2d');
       const px = b * env.density;
       // where the browser has no filter, unblurred
@@ -319,28 +333,100 @@
       return c;
     };
   }
-  const pictures = { bmp: null, w: 0, h: 0, density: 0, made: new Map() };
+  const pictures = new WeakMap(); // a picture's bitmap -> it as drawn, by blur, brightness and size
 
   function pictureAt(picture, x, y, w, h) {
     if (!picture) return null;
+    const cut = new Map(); // every key see-through to it asks
     return (blurDp, brightness) => {
       const whole = picture(blurDp, brightness);
+      if (cut.has(whole)) return cut.get(whole);
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(w));
       c.height = Math.max(1, Math.round(h));
       c.getContext('2d').drawImage(whole, -x, -y);
+      cut.set(whole, c);
       return c;
     };
   }
 
+  const barAbove = () => PANELS.find((p) => p.id === 'background').ops.barHeight(E, M.envJson(E, env));
+
+  /** The keyboard's own ground under the bar, as the app has it there: the picture, or the board's colour. */
+  function drawGround(ctx, picture, w, h) {
+    if (picture) { ctx.drawImage(picture(), 0, 0); return; }
+    const fill = F.parseFill(F.valueOf(history.current.xml, 'keyboard', 'fill'));
+    const c = (fill && fill.kind === 'solid' && colorOf(fill.color)) || colorOf('@background');
+    if (!c) return;
+    ctx.fillStyle = c.css;
+    ctx.fillRect(0, 0, w, h);
+  }
+
+  // half a phone's width: small enough for a card, and for ten of them at once
+  const SMALL = Object.assign({}, M.ENV, { device: 'custom', w: 540, h: 1170, density: 1.3125 });
+  /** [d]'s 26 keys drawn small on [canvas]. */
+  async function drawSmall(d, canvas) {
+    const cuts = {};
+    const images = {};
+    for (const name of M.decodableImages(L, FORMAT, d)) {
+      try {
+        const bmp = cuts[name] = await createImageBitmap(new Blob([d.files[name]]));
+        images[name] = { image: bmp, width: bmp.width, height: bmp.height };
+      } catch (e) {
+        // drawn without it
+      }
+    }
+    const g = canvas.getContext('2d');
+    const fonts = { key: '"Youmo Latin", "Youmo Han", sans-serif' };
+    const m = E.canvasMeasurer(g, fonts);
+    const j = M.envJson(E, SMALL);
+    const r = M.check(E, d, 'qwerty', j, m.ok ? m.measurer : null);
+    if (r.scene) {
+      canvas.width = r.scene.width;
+      canvas.height = r.scene.height;
+      const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
+      const picture = pictureAt(pictureOf(above, { theme: r.theme, scene: r.scene, env: SMALL, cuts }), 0, above, canvas.width, canvas.height);
+      E.paint(r.scene, g, Object.assign({ pressed: null, icons: M.iconsOf(E, ICONS, d, new Map(), images, FORMAT.limits.iconBytes), images, fonts }, picture && { picture }));
+    }
+    for (const b of Object.values(cuts)) b.close();
+  }
+
   const PREEDIT_DP = 24;
-  function barOf(m) {
+  /** [room] px of its right left to a pet. */
+  /** The bar shown; [room]: what a pet in it takes of its words at their left and right. */
+  function barOf(m, room = [0, 0]) {
     if (!env.bar || !theme) return null;
-    const r = E.buildBar(theme, M.envJson(E, env), m);
+    const j = M.envJson(E, env);
+    const r = E.buildBar(theme, Object.assign({}, j, { width: j.width - room[0] - room[1] }), m);
     const l = E.looks(theme, M.envJson(E, env));
     if (!r.ok || !l.ok) return null;
     const pre = env.bar === 'typing' ? Math.round(PREEDIT_DP * env.density) : 0;
-    return { scene: r.scene, looks: l.looks, pre, height: pre + r.scene.height };
+    return { scene: r.scene, looks: l.looks, pre, room, height: pre + r.scene.height };
+  }
+
+  PANELS.colorOf = (expr) => colorOf(expr);
+  let resolved = { xml: null, dark: null, of: new Map() };
+  /** The engine reads the expression as a colour of the theme's own. */
+  function colorOf(expr) {
+    // a theme with a mistake in it still shows its other colours: as they last were
+    const read = theme || lastTheme;
+    if (expr == null || !read) return null;
+    const xml = history.current.xml;
+    if (resolved.xml !== xml || resolved.dark !== env.dark) resolved = { xml, dark: env.dark, of: new Map() };
+    if (!resolved.of.has(expr)) {
+      const at = /^@([\w-]+)$/.exec(expr.trim());
+      const hex = F.parseHex(expr);
+      let argb = at ? read.info(env.dark).colors[at[1]] : hex ? expr.trim() : null;
+      if (!at && !hex) {
+        const probe = 'zzShown';
+        const vs = F.variants(xml);
+        const r = E.readTheme(F.setColor(xml, probe, expr, vs.length === 1 ? vs[0] : env.dark ? 'dark' : 'light'), null, null);
+        argb = r.ok ? r.theme.info(env.dark).colors[probe] : null;
+      }
+      const c = F.parseHex(argb);
+      resolved.of.set(expr, c && Object.assign(c, { css: css('#' + argb.slice(1).padStart(8, 'f')) }));
+    }
+    return resolved.of.get(expr);
   }
 
   const css = (argb) => {
@@ -374,11 +460,17 @@
       }
     }
     ctx.translate(0, bar.pre);
+    const h = bar.scene.height;
+    const [left, right] = bar.room;
+    if (lk.bar) {
+      // the words' own ground is the scene's
+      ctx.fillStyle = css(lk.bar);
+      for (const [x, w] of env.bar === 'typing' ? [[0, left], [left + bar.scene.width, right]] : [[0, left + bar.scene.width + right]]) ctx.fillRect(x, 0, w, h);
+    }
+    ctx.translate(left, 0);
     if (env.bar === 'typing') E.paint(bar.scene, ctx, state);
     else {
       // the menu key's ⌄ turned where it is the app's
-      const h = bar.scene.height;
-      if (lk.bar) { ctx.fillStyle = css(lk.bar); ctx.fillRect(0, 0, bar.scene.width, h); }
       const size = Math.min(h - 8 * dp, 36 * dp);
       const step = bar.scene.width / 6;
       const icons = barIconsNow();
@@ -486,7 +578,7 @@
   }
   function showPicked() {
     const where = picked && (BOARD_LABEL[picked.board] || (own && own.id === picked.board ? own.name : picked.board));
-    $('picked').textContent = !picked ? '' : picked.keys.length > 1 ? '选中的键：' + picked.keys.join('、') + '（' + where + '，' + picked.keys.length + ' 个）' : '选中的键：' + picked.key + '（' + where + '）';
+    $('picked').textContent = !picked ? '' : picked.keys.length > 1 ? '选中的键：' + picked.keys.map(api.keyName).join('、') + '（' + where + '，' + picked.keys.length + ' 个）' : '选中的键：' + api.keyName(picked.key) + '（' + where + '）';
   }
   const appBoards = () => { const has = new Set(E.layouts()); return M.BOARDS.filter((b) => has.has(b)); };
   /** The keyboards over the preview: the app's, a .layout opened, 打开 .layout…; the one drawn checked. */
@@ -505,9 +597,38 @@
       }
     }
     for (const b of el.children) b.setAttribute('aria-checked', String(b.dataset.board === env.board));
+    $('board-now').textContent = ((list.find(([v]) => v === env.board) || [])[1] || env.board) + ' ▾';
+  }
+
+  const NOW = { landscape: () => '横屏', dark: () => '深色', field: () => '密码框', shift: (v) => (v === 'lock' ? '大写锁定' : 'Shift 按过'),
+    form: (v) => ({ compact: '紧凑', flat: '平铺', floating: '悬浮', split: '分体', left: '单手', right: '单手' }[v]), pressed: () => '按下的样子',
+    returns: (v) => ({ send: '要发送的框里', search: '搜索框里', go: '要前往的框里', next: '还有下一项的框里', done: '要完成的框里' }[v]),
+    show: (v) => ({ preview: '按键气泡', keys: '长按弹出', menu: '菜单' }[v]), bar: (v) => ({ typing: '打字时的候选栏' }[v]),
+    panel: (v) => ({ clipboard: '剪贴板', picker: '符号、表情', editing: '编辑面板', voice: '语音面板' }[v]) };
+  let shownFor = '';
+  /** What the tab open shows over the env, its own choosers' and only while it is open: a change made there is seen. */
+  function showing() {
+    const panel = PANELS.find((p) => p.id === tab);
+    return (panel && panel.shows && panel.shows(api)) || {};
   }
 
   function preview() {
+    const over = showing();
+    const kept = [env, pressed];
+    shownFor = JSON.stringify(over);
+    const { pressed: down, ...e } = over;
+    const said = Object.entries(over).filter(([k, v]) => env[k] !== v && v !== false).map(([k, v]) => NOW[k] && NOW[k](v)).filter(Boolean);
+    $('showing').textContent = said.length ? '预览现在是：' + said.join('、') : '';
+    env = Object.assign({}, env, e);
+    if (down && !pressed) pressed = down;
+    try {
+      drawPreview();
+    } finally {
+      [env, pressed] = kept;
+    }
+  }
+
+  function drawPreview() {
     const d = history.current;
     const canvas = $('preview');
     const m = measurerFor(canvas, d.xml);
@@ -519,24 +640,41 @@
     checked = { d, env: envKey, board, m, r };
     scene = r.scene;
     theme = r.theme;
-    showProblems(r.problems);
+    if (theme) lastTheme = theme;
+    showProblems(PANELS.said.tidy(r.problems, d.xml));
     if (!scene) return;
     let bar = null;
     let popup = null;
+    const above = barAbove();
+    const pet = env.panel ? null : YoumoPet.placeIn(d.xml, FORMAT.limits.pet, {
+      width: scene.width, bar: above, keys: scene.height, density: env.density, tall: (env.landscape ? Math.min(env.w, env.h) : Math.max(env.w, env.h)) - scene.height - above,
+    });
+    const drawPet = pet && YoumoPet.resting(d, L, FORMAT.limits.pet, preview);
     try {
-      bar = barOf(m.ok ? m.measurer : null);
+      bar = barOf(m.ok ? m.measurer : null, drawPet ? pet.room : undefined);
       popup = popupOf(m.ok ? m.measurer : null);
     } catch (e) {
     }
-    barH = bar ? bar.height : 0;
+    // the code being typed and a pet both stand over the bar
+    const head = Math.max(bar ? bar.pre : 0, drawPet && bar ? pet.over : 0);
+    barH = bar ? head + bar.scene.height : 0;
     canvas.width = scene.width;
     canvas.height = scene.height + barH;
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const state = { pressed, icons: iconsNow(), images: assets.images, fonts };
-    const picture = pictureOf();
+    const whole = pictureOf(above);
+    const picture = pictureAt(whole, 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
-    if (bar) drawBar(ctx, bar, Object.assign({}, state, { pressed: null, picture: pictureAt(picture, 0, 0, scene.width, bar.height) }), fonts);
+    if (bar) {
+      const under = pictureAt(whole, 0, 0, scene.width, bar.scene.height);
+      ctx.save();
+      ctx.translate(0, head);
+      drawGround(ctx, under, scene.width, bar.scene.height);
+      ctx.translate(0, -bar.pre);
+      drawBar(ctx, bar, Object.assign({}, state, { pressed: null, picture: under }), fonts);
+      ctx.restore();
+    }
     ctx.save();
     ctx.translate(0, barH);
     const looks = env.panel && theme ? E.looks(theme, M.envJson(E, env)) : null;
@@ -544,25 +682,35 @@
       E.paint(scene, ctx, Object.assign({}, state, { pressed: null }));
       drawPanel(ctx, looks.looks, scene.width, scene.height);
     } else E.paint(scene, ctx, state);
-    // several keys picked, or a group, on 按键 and 字和图标: each outlined, so a missed or doubled tap shows
+    // the keys 按键 and 字和图标 change, framed, so a missed or doubled tap shows
     const keysPanel = PANELS.find((p) => p.id === 'keys');
-    const ranged = (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
-    const lined = ranged || ((tab === 'keys' || tab === 'text') && picked && picked.keys.length > 1 && picked.board === boardName() ? picked.keys : null);
+    const lined = (tab === 'keys' || tab === 'text') && keysPanel ? keysPanel.outlined(api, boardName()) : null;
     if (lined && lined.length) {
       ctx.save();
-      ctx.lineWidth = Math.max(2, env.density);
-      ctx.setLineDash([4 * env.density, 3 * env.density]);
-      ctx.strokeStyle = env.dark ? '#ffd54f' : '#e65100';
-      for (const k of scene.json().keys) {
-        if (!lined.includes(k.id)) continue;
-        const [l, t, r, b] = k.bounds;
-        ctx.strokeRect(l + 1, t + 1, r - l - 2, b - t - 2);
+      // white under the blue: seen on any key and any picture
+      for (const [color, width] of [['#ffffff', 3.5], ['#3b6fd8', 2]]) {
+        ctx.strokeStyle = color;
+        ctx.lineWidth = width * env.density;
+        for (const k of scene.json().keys) {
+          if (!lined.includes(k.id)) continue;
+          const [l, t, r, b] = k.shape.rect || k.bounds;
+          const out = env.density;
+          ctx.beginPath();
+          ctx.roundRect(l - out, t - out, r - l + 2 * out, b - t + 2 * out, ((k.shape.radii || [0])[0] || 0) + out);
+          ctx.stroke();
+        }
       }
+      ctx.restore();
+    }
+    if (drawPet && (bar || pet.top >= above)) {
+      ctx.save();
+      ctx.translate(0, -above);
+      drawPet(ctx, pet);
       ctx.restore();
     }
     if (popup) {
       ctx.translate(popup.x, popup.y);
-      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(picture, popup.x, popup.y, popup.scene.width, popup.scene.height) }));
+      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(whole, popup.x, above + popup.y, popup.scene.width, popup.scene.height) }));
     }
     ctx.restore();
   }
@@ -613,7 +761,8 @@
     // prepared once per play, not per frame (else frames drop on a phone)
     measurerFor($('preview'), history.current.xml);
     const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
-    const picture = pictureOf();
+    const above = barAbove();
+    const picture = pictureAt(pictureOf(above), 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     const layer = (pressedKey) => {
       const o = document.createElement('canvas');
@@ -657,6 +806,75 @@
     requestAnimationFrame(step);
   }
 
+  // ---- whether the letters read ----
+  let read = { d: null, board: null, said: null, asked: 0 };
+  /** The worst of the letters over the picture, null until it is measured (the tab is then drawn again). */
+  function legible() {
+    const d = history.current;
+    const board = boardDrawn();
+    if (read.d === d && read.board === board) return read.said;
+    clearTimeout(read.asked);
+    const mine = { d, board, said: null, asked: 0 };
+    const measure = () => {
+      if (history.current !== d || read !== mine) return;
+      // its pictures are still being read
+      if (!sameFiles(assets.key, d.files)) { mine.asked = setTimeout(measure, 100); return; }
+      mine.said = measureLetters(d, board);
+      if (tab === 'background') refreshTab();
+    };
+    mine.asked = setTimeout(measure, 150);
+    read = mine;
+    return null;
+  }
+
+  /**
+   * The lowest contrast of the words on [board] with what is under them, in each version and both ways up: the theme
+   * drawn with its words and without, a word's pixels where the two differ, so that every fill, picture and veil counts.
+   */
+  function measureLetters(d, board) {
+    const themes = [d.xml, F.wordless(d.xml)].map((x) => E.readTheme(x, null, null).theme);
+    if (!themes[0] || !themes[1]) return null;
+    const m = measurerFor($('preview'), d.xml);
+    const vs = F.variants(d.xml);
+    let worst = null;
+    const tell = (ratio, key, dark, landscape) => { if (!worst || ratio < worst.ratio) worst = { ratio, key, dark, landscape, of: vs.length }; };
+    for (const v of vs) {
+      for (const landscape of [false, true]) {
+        const e = Object.assign({}, env, { dark: v === 'dark', landscape });
+        const j = M.envJson(E, e);
+        const above = PANELS.find((p) => p.id === 'background').ops.barHeight(E, j);
+        const drawn = themes.map((t) => {
+          const s = typeof board === 'string' ? M.layoutOf(E, d, board, () => {}) : board;
+          const keys = E.buildScene(s, t, j, m.ok ? m.measurer : null);
+          const bar = E.buildBar(t, j, m.ok ? m.measurer : null);
+          if (!keys.ok || !bar.ok) return null;
+          const c = document.createElement('canvas');
+          c.width = keys.scene.width;
+          c.height = keys.scene.height + above;
+          const g = c.getContext('2d', { willReadFrequently: true });
+          const whole = pictureOf(above, { theme: t, scene: keys.scene, env: e });
+          const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
+          const at = (y, h) => { const p = pictureAt(whole, 0, y, c.width, h); return p ? { picture: p } : {}; };
+          if (whole) g.drawImage(whole(), 0, 0);
+          E.paint(bar.scene, g, Object.assign({}, state, at(0, above)));
+          g.translate(0, above);
+          E.paint(keys.scene, g, Object.assign({}, state, at(above, keys.scene.height)));
+          return { keys: keys.scene.json().keys, w: c.width, px: g.getImageData(0, 0, c.width, c.height).data };
+        });
+        if (drawn.some((x) => !x)) return null;
+        const [a, b] = drawn;
+        const all = [{ box: [0, 0, a.w, above] }];
+        // the middle of a key: its word, not the marks in its corners
+        for (const k of a.keys) {
+          const [l, t, r, bt] = k.bounds;
+          if (k.kind !== 'space' && (k.role || (k.label && k.label.trim()))) all.push({ key: (k.role && KEY_NAME[k.role]) || k.label, box: [l + (r - l) * 0.2, above + t + (bt - t) * 0.3, r - (r - l) * 0.2, above + bt - (bt - t) * 0.12] });
+        }
+        for (const x of all) tell(M.wordContrast(a.px, b.px, a.w, x.box.map(Math.round)), x.key, v === 'dark', landscape);
+      }
+    }
+    return worst;
+  }
+
   function showProblems(list) {
     problems = list;
     const ul = $('problems');
@@ -665,12 +883,58 @@
     for (const p of list) {
       const li = document.createElement('li');
       li.className = p.level;
-      li.textContent = (p.level === 'error' ? '错误' : '警告') + (p.line ? '（第 ' + p.line + ' 行）' : '') + '：' + p.message;
-      if (p.line) li.addEventListener('click', () => goToLine(p.line));
+      const text = (p.level === 'error' ? '错误' : '警告') + '：' + p.message;
+      const button = (t, cls, go) => { const b = Object.assign(document.createElement('button'), { type: 'button', className: cls, textContent: t }); b.addEventListener('click', go); return b; };
+      if (p.line || p.color || p.tab) li.append(button(text, 'said', () => goTo(p)));
+      else li.textContent = text;
+      if (p.line) li.append(button('源码第 ' + p.line + ' 行', 'link', () => goToLine(p.line)));
       ul.append(li);
     }
     const errors = list.filter((p) => p.level === 'error').length;
+    $('problems-area').classList.toggle('none', !list.length && !notice);
     $('count').textContent = list.length ? errors + ' 个错误，' + (list.length - errors) + ' 个警告' : '没有';
+  }
+
+  // where a property stands on the tabs, by its row's words
+  const ROW = {
+    fill: ['键面颜色', '键面', '底色', '颜色'], color: ['字的颜色', '文字颜色', '颜色'], 'icon-color': ['图标颜色', '字的颜色'], font: ['字体'], weight: ['字重'], scale: ['大小'], align: ['位置'],
+    'letter-spacing': ['字距'], stroke: ['描边'], 'text-shadow': ['投影'], visible: ['藏起来'], content: ['画的图标'], radius: ['圆角'], border: ['描边'], shadow: ['阴影'], 'inner-shadow': ['内阴影'],
+    depth: ['厚度'], inset: ['键缝', '键缝（每个键四边缩进）', '底色内缩'], shape: ['形状'], press: ['按下效果'], overlay: ['按下时盖的颜色', '盖的颜色'], sticker: ['贴纸'],
+  };
+
+  /** To the control that puts [p] (said.tidy's) right, focused; its line of the source where no tab has it. */
+  function goTo(p) {
+    const row = (t) => [...document.querySelectorAll('#tab-' + t + ' label.row')];
+    let at = null;
+    if (p.color && F.variants(history.current.xml).length) {
+      const vs = F.variants(history.current.xml);
+      const dark = /^<colors[^>]*variant="dark"/.test(F.elements(history.current.xml, 'colors').filter((e) => e.line <= p.line).at(-1)?.tag || '');
+      if (vs.length > 1 && env.dark !== dark) { env.dark = dark; fillEnvForm(); preview(); }
+      tab = 'colors';
+      showTab();
+      at = row('colors').find((r) => r.dataset.color === p.color);
+      if (!at) { goToLine(p.line); return; }
+    } else if (p.tab) {
+      tab = p.tab;
+      showTab();
+      at = row(tab)[0];
+    } else {
+      let to = null;
+      for (const panel of p.select ? PANELS : []) if (!to && panel.place) to = panel.place(p.select, p.prop, api);
+      if (!to) { goToLine(p.line); return; }
+      tab = to;
+      showTab();
+      const names = ROW[p.prop] || [PANELS.said.PROP[p.prop]];
+      for (const n of names) at = at || row(tab).find((r) => r.querySelector('.what').textContent === n);
+      preview();
+    }
+    if (!at) return;
+    for (let e = at.closest('details'); e; e = e.parentElement.closest('details')) e.open = true;
+    at.scrollIntoView({ block: 'center' });
+    const c = at.querySelector('input:not([type=range]):not(:disabled)') || at.querySelector('select, button');
+    if (c) c.focus({ preventScroll: true });
+    at.classList.add('spotted');
+    setTimeout(() => at.classList.remove('spotted'), 2000);
   }
 
   function goToLine(line) {
@@ -843,9 +1107,11 @@
 
   async function choosePicture() {
     const f = await pick($('image-input'));
-    if (!f) return null;
+    return f && pictureFrom(new Uint8Array(await f.arrayBuffer()));
+  }
+
+  async function pictureFrom(picked) {
     try {
-      const picked = new Uint8Array(await f.arrayBuffer());
       // decoded once, after pictureFile's header checks (never one too big)
       let bmp = null;
       const jpg = L.imageType(picked) === 'jpg';
@@ -888,25 +1154,47 @@
     return { bytes: made.bytes, type: made.type, rect };
   }
 
+  // the photo picked in 新建, and the theme made of it as its choices there have it
+  let photo = null;
   async function fromImage() {
-    const chosen = document.querySelector('input[name="image-base"]:checked');
     const made = await choosePicture();
     if (!made) return;
+    photo = made;
+    await drawPhoto();
+  }
+
+  async function drawPhoto() {
+    if (!photo) return;
+    const made = photo;
+    const dark = darkPhoto();
+    const doc = await photoDoc(made, dark);
+    // another picked while this one was being made
+    if (made !== photo || dark !== darkPhoto()) return;
+    const start = { id: 'photo', make: () => doc, done: () => {
+      env.dark = dark;
+      fillEnvForm();
+      tab = 'background';
+      toast('照片已垫在键盘下面，字的颜色和键底按它调好了');
+    } };
+    $('photo').hidden = false;
+    $('photo').replaceChildren();
+    $('photo').onclick = () => choose(start);
+    card($('photo'), '你的照片', () => doc);
+    drawCards();
+    $('from-image').textContent = '换一张照片…';
+    choose(start);
+  }
+
+  const darkPhoto = () => document.querySelector('input[name="image-tone"]:checked').value === 'dark';
+  async function photoDoc(made, dark) {
+    const chosen = document.querySelector('input[name="image-base"]:checked');
     const bg = PANELS.find((p) => p.id === 'background').ops;
     const colors = PANELS.find((p) => p.id === 'colors').ops;
-    const dark = !!(document.querySelector('input[name="image-tone"]:checked') || {}).value?.startsWith('dark');
-    env.dark = dark;
-    fillEnvForm();
     let d = bg.setPicture(M.fromBuiltin(E, chosen ? chosen.value : 'material'), made);
-    const cut = made.cuts.portrait || { bytes: made.src };
-    const bmp = await createImageBitmap(new Blob([cut.bytes]));
-    d = colors.fromPictureAll(d, samplesOf(bmp), dark);
-    bmp.close();
-    set(asDoc(d), { other: true });
-    $('new-panel').close();
-    tab = 'background';
-    showTab();
-    toast('图片已做键盘背景：在「背景」里调裁切，「配色」里可以从图片取色');
+    const bmps = await Promise.all(Object.values(made.cuts).map((c) => createImageBitmap(new Blob([c.bytes]))));
+    d = colors.fromPictureAll(d, groundOf(bmps, 100), dark);
+    for (const bmp of bmps) bmp.close();
+    return d;
   }
 
 
@@ -926,6 +1214,22 @@
     },
     theme: () => theme,
     picked: () => picked,
+    keys: () => (scene ? scene.json().keys : []),
+    key: (id) => api.keys().find((k) => k.id === id) || null,
+    /** The key [id] in words: what it is where it draws no word, else its word. */
+    keyName: (id) => { const k = api.key(id); return (k && k.role && KEY_NAME[k.role]) || (k && k.label && k.label.trim()) || KEY_NAME[id] || id; },
+    /** The colour [expr] is in the version shown: `{rgb, opacity, css}`, null where it is none. */
+    colorOf: (expr) => colorOf(expr),
+    drawn: () => boardDrawn(),
+    /** The preview on the app's board [id]; false where there is none. */
+    show: (id) => {
+      if (boardName() === id) return true;
+      if (![...$('boards').children].some((b) => b.dataset.board === id)) return false;
+      env.board = id;
+      fillEnvForm();
+      return true;
+    },
+    pick: (ids) => { picked = { key: ids[ids.length - 1], keys: ids, board: boardName(), layout: boardDrawn() }; showPicked(); },
     board: () => boardName(),
     /** The drawn board's keys by class (`{class: [key ids]}`), the layout's own `class=` names. */
     groups: () => (theme ? M.groups(E, history.current, boardDrawn(), theme, ownEnv(boardDrawn())) : {}),
@@ -944,6 +1248,9 @@
     rerender: () => showTab(),
     repaint: () => preview(),
     problems: () => problems,
+    save: () => save(),
+    /** How a theme saved gets onto a phone, this device's way first. */
+    ways: () => { const ul = $('saved-ways').cloneNode(true); ul.removeAttribute('id'); return waysHere(ul); },
     play,
     // PNG where it fits, else WebP at falling quality (a picture background's PNG is past the app's 512 KB)
     async previewImage(width, bytes = Infinity) {
@@ -971,7 +1278,36 @@
     limits: () => FORMAT.limits,
     goToLine,
     bitmap: (name) => assets.cuts[name] || null,
+    legible,
+    go: (id) => { tab = id; showTab(); preview(); $('edit').scrollTop = 0; },
+    /** The pixels a key may lie on in each version, both ways up, as dark as the picture is drawn; null until they are read. */
+    grounds: () => {
+      if (!theme || !sameFiles(assets.key, history.current.files)) return null;
+      const [light, dark] = [false, true].map((v) => {
+        const p = theme.info(v).picture;
+        return p ? groundOf([...new Set(Object.values(p.cuts || {}))].map((n) => assets.cuts[n]).filter(Boolean), p.brightness) : [];
+      });
+      return light.length || dark.length ? { light, dark } : null;
+    },
+    turnPicture: async (src) => {
+      const bytes = history.current.files[src];
+      const first = originals.get(L.contentId(bytes));
+      // from the picture as it was chosen each time: not a copy of a copy
+      const base = (first && first.base) || { bytes: first ? first.bytes : bytes, quarters: 0 };
+      const quarters = (base.quarters + 1) % 4;
+      try {
+        const turned = quarters ? await quarterTurned(base.bytes, quarters) : base.bytes;
+        const made = await pictureFrom(turned);
+        if (made) originals.get(L.contentId(made.src)).base = { bytes: base.bytes, quarters };
+        return made;
+      } catch (e) {
+        toast('这张图片转不了');
+        return null;
+      }
+    },
     iconGroups: () => BAR_ICONS.groups,
+    /** Every icon as drawn now, by name: the theme's, the keys', the bar's. */
+    icons: () => Object.assign({}, BAR_ICONS.toolbarFallback, iconsNow()),
     barOwnImage: (name) => name in BAR_ICONS.toolbarFallback,
     choosePicture,
     cutPicture: (src, rect) => cutOf(history.current.files[src], rect),
@@ -988,12 +1324,31 @@
       }
       return { name: f.name, bytes: await f.arrayBuffer() };
     },
+    // each version's own picture's (`{light, dark}`; no samples for none or one that does not read), null where
+    // neither has any or one is still being read
     async pictureSamples() {
-      const p = theme && theme.info(env.dark).picture;
-      const bmp = p && assets.cuts[(p.cuts || {}).portrait || p.src];
-      return bmp ? samplesOf(bmp) : null;
+      if (!theme) return null;
+      return api.grounds();
     },
   };
+
+  const groundOf = (bmps, brightness) => bmps.flatMap(samplesOf).map((px) => px.map((c) => c * brightness / 100));
+
+  async function quarterTurned(bytes, quarters) {
+    const bmp = await createImageBitmap(new Blob([bytes]));
+    try {
+      const c = document.createElement('canvas');
+      [c.width, c.height] = quarters % 2 ? [bmp.height, bmp.width] : [bmp.width, bmp.height];
+      const g = c.getContext('2d');
+      g.translate(c.width / 2, c.height / 2);
+      g.rotate(quarters * Math.PI / 2);
+      g.drawImage(bmp, -bmp.width / 2, -bmp.height / 2);
+      const blob = await new Promise((ok) => (L.imageType(bytes) === 'jpg' ? c.toBlob(ok, 'image/jpeg', 0.95) : c.toBlob(ok, 'image/png')));
+      return new Uint8Array(await blob.arrayBuffer());
+    } finally {
+      bmp.close();
+    }
+  }
 
   function samplesOf(bmp) {
     const c = document.createElement('canvas');
@@ -1008,7 +1363,10 @@
   }
 
   function showTab() {
-    for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === tab));
+    const under = PANELS.MORE.includes(tab);
+    for (const b of $('tabs').children) b.setAttribute('aria-selected', String(b.dataset.tab === (under ? 'more' : tab)));
+    $('sub').hidden = !under;
+    $('sub-name').textContent = under ? (PANELS.find((p) => p.id === tab) || { label: '源码' }).label : '';
     for (const el of document.querySelectorAll('#edit .tab')) el.hidden = el.id !== 'tab-' + tab;
     const panel = PANELS.find((p) => p.id === tab);
     if (!panel || !history) return;
@@ -1025,21 +1383,34 @@
     const again = key && [...el.querySelectorAll(CONTROLS)].find((c) => controlKey(c) === key);
     if (again) again.focus({ preventScroll: true });
     $('edit').scrollTop = scroll;
+    if (JSON.stringify(showing()) !== shownFor) preview();
   }
 
   // an error stops it; warnings are the user's to ignore
+  let typing = null;
+  /** 源码 as it is typed, read now and not a while after the last letter. */
+  function typed() {
+    if (!typing) return;
+    clearTimeout(typing);
+    typing = null;
+    if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
+  }
+
   async function save() {
     if (!history) return;
-    const { errors, warnings, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
+    typed();
+    const { errors: wrong, warnings: warned, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
     if (minApp) {
       set(minApp.doc);
       notice = M.minAppNotice(minApp.version);
       showProblems(problems);
     }
     const d = history.current;
+    const said = PANELS.said.tidy([...wrong, ...warned], d.xml);
+    const [errors, warnings] = ['error', 'warning'].map((l) => said.filter((p) => p.level === l));
     if (errors.length) {
       showProblems([...errors, ...warnings]);
-      $('problems-area').scrollIntoView({ block: 'nearest' });
+      $('problems-area').open = true;
       toast('有 ' + errors.length + ' 个错误，App 导入不了，先改好（见「问题」）');
       return;
     }
@@ -1060,9 +1431,30 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    toast(/Android|iPhone/.test(navigator.userAgent) ? '已保存 ' + name + '。打开幽默输入法 → 主题 → 新增主题 → 导入主题文件' : '已保存 ' + name);
+    showSaved(name, d);
   }
 
+  function waysHere(ways) {
+    const here = M.deviceOf(navigator.userAgent, navigator.maxTouchPoints);
+    const own = ways.querySelector('[data-on="' + here + '"]');
+    ways.prepend(own);
+    ways.querySelector('[data-on="computer"]').hidden = here !== 'computer';
+    for (const li of ways.children) li.classList.toggle('here', li === own);
+    return ways;
+  }
+
+  /** What to do with the file saved: this device's way first; on a phone the file is there already. */
+  function showSaved(name, d) {
+    waysHere($('saved-ways'));
+    $('saved-name').textContent = name;
+    const min = F.meta(d.xml)['min-app'];
+    const notes = [];
+    if (min && min !== '0.6.0') notes.push('手机上的幽默输入法要 ' + min + ' 或更新。');
+    if (F.picture(d.xml)) notes.push('iPhone 键盘不显示背景图，只用这套颜色和按键样子。');
+    $('saved-notes').textContent = notes.join('');
+    $('saved-notes').hidden = !notes.length;
+    $('saved-panel').showModal();
+  }
 
   function fillEnvForm() {
     $('env-device').value = env.device;
@@ -1102,6 +1494,57 @@
   }
 
 
+  // the new theme's name as given at the top of 新建, [fallback] where none is; null (said why) for one the app refuses
+  function newName(fallback) {
+    const given = $('new-name').value.trim();
+    const why = given && M.nameProblem(L, FORMAT, given);
+    if (!why) return given || fallback;
+    toast(why.replace(/^主题名/, '名字'));
+    $('new-name').focus();
+    return null;
+  }
+
+  // what 新建 will start from: `{id, make, name?, done?}`, [done] once it is the page's
+  let chosen = null;
+  function choose(it) {
+    chosen = it;
+    for (const b of document.querySelectorAll('#new-panel .shot')) b.setAttribute('aria-pressed', String((b.dataset.start || b.id) === it.id));
+    $('new-name').placeholder = it.name || NEW_NAME;
+  }
+
+  function makeNew() {
+    const name = newName(chosen.name || NEW_NAME);
+    if (name == null) return;
+    const d = chosen.make();
+    if (chosen.done) chosen.done();
+    set(M.doc(M.withName(d.xml, name), d.files, d.layouts), { other: true });
+    $('new-panel').close();
+    $('new-name').value = '';
+    showTab();
+  }
+
+  const cards = [];
+  /** [button] a card: [make]'s keyboard drawn small, over its [label]. */
+  function card(button, label, make) {
+    const canvas = Object.assign(document.createElement('canvas'), { width: 540, height: 380 });
+    canvas.setAttribute('aria-hidden', 'true');
+    button.className = 'shot';
+    button.append(canvas, Object.assign(document.createElement('span'), { textContent: label }));
+    cards.push([make, canvas]);
+  }
+  /** One at a time, the page left to answer between them; without the page's fonts, the phone's. */
+  async function drawCards() {
+    await fontsLoaded;
+    for (const [make, canvas] of cards.splice(0)) {
+      await new Promise((r) => setTimeout(r));
+      try {
+        await drawSmall(make(), canvas);
+      } catch (e) {
+        // its name is enough to choose by
+      }
+    }
+  }
+
   function wire() {
     // now, not debounced: a closed tab is gone by then
     window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
@@ -1112,6 +1555,8 @@
       const b = e.target.closest('button');
       if (!b) return;
       if (b.dataset.board === OPEN_LAYOUT) { openLayout(); return; }
+      // a key of the board that is gone from sight would still be the one changed
+      if (env.board !== b.dataset.board) picked = null;
       env.board = b.dataset.board;
       fillEnvForm();
       keep();
@@ -1131,41 +1576,58 @@
       r.name = 'image-base';
       r.value = id;
       r.checked = id === 'material';
+      r.addEventListener('change', drawPhoto);
       label.append(r, ' ' + (THEME_LABEL[id] || id));
       $('image-base').append(label);
     }
     for (const ex of EXAMPLES) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = ex.label;
+      card(b, ex.label, () => M.exampleDoc(ex));
       b.title = ex.note;
-      b.addEventListener('click', () => {
-        set(M.exampleDoc(ex), { other: true });
-        $('new-panel').close();
-        if (Object.keys(ex.layouts).length) toast('带自定义布局：' + Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、') + '，保存时原样保留');
-      });
+      const own = Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、');
+      b.dataset.start = 'example ' + M.themeName(ex.xml);
+      b.addEventListener('click', () => choose({ id: b.dataset.start, make: () => M.exampleDoc(ex), name: M.themeName(ex.xml), done: () => own && toast('带自定义布局：' + own + '，保存时原样保留') }));
       $('examples').append(b);
     }
     $('help-button').addEventListener('click', () => $('help-panel').showModal());
-    const cards = $('builtins');
     for (const id of E.themes()) {
       const b = document.createElement('button');
       b.type = 'button';
-      b.textContent = THEME_LABEL[id] || id;
-      b.addEventListener('click', () => { set(M.fromBuiltin(E, id), { other: true }); $('new-panel').close(); });
-      cards.append(b);
+      card(b, THEME_LABEL[id] || id, () => M.fromBuiltin(E, id));
+      b.dataset.start = id;
+      b.addEventListener('click', () => choose({ id, make: () => M.fromBuiltin(E, id) }));
+      $('builtins').append(b);
     }
+    for (const r of document.querySelectorAll('input[name="image-tone"]')) r.addEventListener('change', drawPhoto);
+    choose({ id: 'material', make: () => M.fromBuiltin(E, 'material') });
+    $('new-make').addEventListener('click', (e) => { e.preventDefault(); makeNew(); });
+    drawCards();
     for (const p of PANELS) {
-      const b = Object.assign(document.createElement('button'), { textContent: p.label });
-      b.setAttribute('role', 'tab');
-      b.dataset.tab = p.id;
-      $('tabs').lastElementChild.before(b);
       const el = document.createElement('div');
       el.id = 'tab-' + p.id;
       el.className = 'tab';
       $('tab-source').before(el);
     }
-    $('tabs').addEventListener('click', (e) => { if (e.target.dataset.tab) { tab = e.target.dataset.tab; showTab(); if (history) preview(); } });
+    const more = PANELS.find((p) => p.id === 'more');
+    more.render($('tab-more'), { doc: () => null });
+    $('main').addEventListener('click', (e) => {
+      const to = e.target.closest('[data-tab]');
+      if (!to) return;
+      tab = to.dataset.tab;
+      showTab();
+      $('edit').scrollTop = 0;
+      if (history) preview();
+    });
+    $('fold').addEventListener('click', () => {
+      const folded = $('preview-area').classList.toggle('folded');
+      $('fold').setAttribute('aria-expanded', String(!folded));
+      $('fold').textContent = folded ? '展开预览' : '收起预览';
+    });
+    const choosing = (on) => { $('preview-area').classList.toggle('choosing', on); $('board-now').setAttribute('aria-expanded', String(on)); };
+    $('board-now').addEventListener('click', () => choosing($('board-now').getAttribute('aria-expanded') !== 'true'));
+    $('boards').addEventListener('click', () => choosing(false));
+    if (window.matchMedia('(max-width: 899px)').matches) $('problems-area').open = false;
     showTab();
     $('from-image').addEventListener('click', fromImage);
     $('from-file').addEventListener('click', openFile);
@@ -1182,13 +1644,23 @@
     });
 
     $('file').addEventListener('click', () => { $('file-menu').hidden = !$('file-menu').hidden; });
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#file, #file-menu')) $('file-menu').hidden = true; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('file-menu').hidden) { $('file-menu').hidden = true; $('file').focus(); } });
+    $('name').addEventListener('click', () => {
+      tab = 'info';
+      showTab();
+      $('tab-info').querySelector('input').focus();
+    });
     $('file-menu').addEventListener('click', (e) => {
       const act = e.target.dataset.act;
       $('file-menu').hidden = true;
       if (act === 'new') $('new-panel').showModal();
       else if (act === 'open') openFile();
       else if (act === 'save') save();
+      else if (act === 'env') $('env-panel').showModal();
+      else if (act === 'help') $('help-panel').showModal();
     });
+    $('save').addEventListener('click', () => save());
     $('undo').addEventListener('click', () => { if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
     $('redo').addEventListener('click', () => { if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
@@ -1198,7 +1670,16 @@
     $('edit').addEventListener('focusin', (e) => { focusValue = e.target.value; });
     $('edit').addEventListener('focusout', (e) => { if (e.target === dirty && e.target.value === focusValue) dirty = null; });
     document.addEventListener('keydown', (e) => {
-      if (!(e.ctrlKey || e.metaKey) || e.target === $('source') || e.target === dirty) return;
+      if (!(e.ctrlKey || e.metaKey)) return;
+      if (e.key.toLowerCase() === 's' && !e.shiftKey && !e.altKey) {
+        e.preventDefault();
+        if (document.querySelector('dialog[open]')) return;
+        // what is still being typed is part of what is saved
+        if (typedIn(e.target)) e.target.blur();
+        save();
+        return;
+      }
+      if (e.target === $('source') || e.target === dirty) return;
       // the save would write what it checked, not what an undo made
       if (document.querySelector('dialog[open]')) return;
       // Shift and Caps Lock make it 'Z'
@@ -1206,13 +1687,13 @@
       if (k === 'z' && !e.shiftKey) { e.preventDefault(); $('undo').click(); }
       else if (k === 'y' || (k === 'z' && e.shiftKey)) { e.preventDefault(); $('redo').click(); }
     });
-    let typing = null;
     $('source').addEventListener('input', () => {
       clearTimeout(typing);
-      typing = setTimeout(() => { if (history) set(M.doc($('source').value, history.current.files, history.current.layouts)); }, 400);
+      typing = setTimeout(typed, 400);
     });
 
     const canvas = $('preview');
+    const keysPanel = PANELS.find((p) => p.id === 'keys');
     const keyAt = (e) => {
       if (!scene) return null;
       const r = canvas.getBoundingClientRect();
@@ -1223,14 +1704,39 @@
       if (!history) return;
       pressed = keyAt(e);
       const before = picked;
+      // a number still being typed goes to the key it was typed for: its change comes with the blur, before the pick
+      if (pressed && typedIn(document.activeElement)) document.activeElement.blur();
+      if (pressed && tab === 'keys' && keysPanel && keysPanel.take(pressed, boardName())) { preview(); refreshTab(); return; }
       if (pressed) picked = pickKey(picked, pressed, adding || e.shiftKey, { board: boardName(), layout: boardDrawn() });
+      if (pressed) {
+        if (keysPanel) keysPanel.onPick();
+        // the colours are the whole theme's: a key tapped there is one to change
+        if (tab === 'colors' && keysPanel) { tab = 'keys'; showTab(); }
+      }
       showPicked();
       preview();
-      if (picked !== before) refreshTab();
+      if (pressed || picked !== before) refreshTab();
     });
     const up = () => { if (pressed && history) { pressed = null; preview(); } };
     canvas.addEventListener('pointerup', up);
     canvas.addEventListener('pointerleave', up);
+    // the arrows go from key to key, to the nearest that way
+    canvas.addEventListener('keydown', (e) => {
+      const [dx, dy] = { ArrowLeft: [-1, 0], ArrowRight: [1, 0], ArrowUp: [0, -1], ArrowDown: [0, 1] }[e.key] || [];
+      if (dx == null || !scene || !history) return;
+      e.preventDefault();
+      const all = scene.json().keys.map((k) => ({ id: k.id, x: (k.bounds[0] + k.bounds[2]) / 2, y: (k.bounds[1] + k.bounds[3]) / 2 }));
+      const at = picked && all.find((k) => k.id === picked.key);
+      const far = (k) => { const along = (k.x - at.x) * dx + (k.y - at.y) * dy; const off = Math.abs((k.x - at.x) * dy) + Math.abs((k.y - at.y) * dx); return along > 1 && along >= off / 2 ? along + 2 * off : Infinity; };
+      const to = at ? all.reduce((a, b) => (far(b) < far(a) ? b : a)) : all[0];
+      if (!to || (at && far(to) === Infinity)) return;
+      if (keysPanel) keysPanel.onPick();
+      picked = pickKey(null, to.id, false, { board: boardName(), layout: boardDrawn() });
+      if (tab === 'colors') tab = 'keys';
+      showPicked();
+      showTab();
+      preview();
+    });
   }
 
   async function start() {
@@ -1241,43 +1747,58 @@
         : '这个页面没有带绘制引擎：./gradlew :lib:keyboard-scene:youmoEngine，再 node web/theme-maker/tools/assemble.mjs --engine';
       return;
     }
+    // where they do not load, the fallback font: measured the same, a little off from the phone's
+    fontsLoaded = Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')])).catch(() => null);
     wire();
-    try {
-      await Promise.all(['400', '700'].flatMap((w) => [document.fonts.load(w + ' 20px "Youmo Latin"', 'a'), document.fonts.load(w + ' 20px "Youmo Han"', '中')]));
-    } catch (e) {
-      // fallback font: measured the same, a little off from the phone's
-    }
-    const kept = store ? await M.draft(store) : null;
-    if (kept) {
+    await fontsLoaded;
+    let kept = store ? await M.draft(store) : null;
+    const ask = $('restore-panel');
+    ask.addEventListener('cancel', (e) => e.preventDefault());
+    // only a restore that worked or a draft dropped ends it: Esc or back closes the dialog on a page not touched yet,
+    // whatever `cancel` says (Chrome), and going on from there would write a new theme over the draft
+    while (kept) {
       $('restore-text').textContent = '上次的草稿「' + (M.themeName(kept.doc.xml) || '无名') + '」（' + new Date(kept.at).toLocaleString() + '）还在，恢复吗？';
-      // Esc or back keeps the draft: only 恢复 or an explicit 丢弃 answers
-      $('restore-panel').addEventListener('cancel', (e) => e.preventDefault());
-      $('restore-panel').returnValue = '';
-      $('restore-panel').showModal();
-      const answer = await new Promise((ok) => $('restore-panel').addEventListener('close', () => ok($('restore-panel').returnValue), { once: true }));
-      if (answer === 'restore') {
-        try {
-          // a board since gone would draw nothing
-          const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
-          if (kept.env) {
-            env = M.restoreEnv(kept.env, {
-              device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
-              field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
-            });
-          }
-          fillEnvForm();
-          history = new M.History(kept.doc);
-          await changed(true);
-          return;
-        } catch (e) {
-          history = null;
-          env = Object.assign({}, M.ENV);
-          if (confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) await M.dropDraft(store);
+      ask.returnValue = '';
+      ask.showModal();
+      const answer = await new Promise((ok) => ask.addEventListener('close', () => ok(ask.returnValue), { once: true }));
+      if (!answer) continue;
+      // another tab may have kept a newer one meanwhile: 恢复 takes it, 丢弃 asks about it
+      const shown = kept.at;
+      kept = (await M.draft(store)) || kept;
+      if (answer === 'discard') {
+        if (kept.at !== shown) continue;
+        await M.dropDraft(store);
+        break;
+      }
+      try {
+        // a board since gone would draw nothing
+        const offered = (id) => [...$(id).options].map((o) => o.value).filter((v) => v !== OWN && v !== OPEN_LAYOUT);
+        if (kept.env) {
+          env = M.restoreEnv(kept.env, {
+            device: offered('env-device'), board: appBoards(), form: offered('env-form-kind'), shift: offered('env-shift'),
+            field: offered('env-field'), ime: offered('env-ime'), show: offered('env-show'), bar: offered('env-bar'), panel: offered('env-sheet'),
+          });
         }
-      } else if (answer === 'discard') await M.dropDraft(store);
+        fillEnvForm();
+        history = new M.History(kept.doc);
+        await changed(true);
+        return;
+      } catch (e) {
+        history = null;
+        env = Object.assign({}, M.ENV);
+        $('top').inert = $('main').inert = true;
+        if (!confirm('草稿打不开（' + (e.message || e) + '），丢弃它吗？')) continue;
+        // the one said to be dropped, not a newer one another tab kept while this was asked
+        const failed = kept.at;
+        kept = (await M.draft(store)) || kept;
+        if (kept.at !== failed) continue;
+        await M.dropDraft(store);
+        break;
+      }
     }
     fillEnvForm();
-    set(M.fromBuiltin(E, 'material'), { fresh: true });
+    const first = M.fromBuiltin(E, 'material');
+    set(M.doc(M.withName(first.xml, NEW_NAME)), { fresh: true });
     $('new-panel').showModal();
   }
 

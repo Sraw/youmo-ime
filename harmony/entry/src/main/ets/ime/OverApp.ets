@@ -3,7 +3,7 @@
 import {
   codeMagnified, codeMagnifierAt, codeRowEnlarged, codeRowEnlargedSize, codeTapAt, labelTop, noticeRoom, NoticeRoom, syllableKey, syllableStripDp
 } from 'libyoumo_ohos.so';
-import { KeyFeedback } from './KeyFeedback';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
 import { nearestEdge } from './CodeEdges';
@@ -110,11 +110,8 @@ export struct OverApp {
     return this.shown.preedit.length > 0 && this.shown.status.length === 0 && !Typing.wordInField();
   }
 
-  // the code point under x (vp in the row), by the nearest character edge of what the row shows
-  private codeAt(x: number): number | undefined {
-    if (!this.editable()) {
-      return undefined;
-    }
+  // the character edge nearest x (vp in the row) of what the row shows
+  private edgeAt(x: number): number {
     const text = this.code();
     const measure = this.getUIContext().getMeasureUtils();
     const width = (t: string): number =>
@@ -122,12 +119,25 @@ export struct OverApp {
     // past the row's width the start is cut off
     const all = width(text);
     const x0 = x - CODE_PADDING + Math.max(0, all - (this.codeWidth - 2 * CODE_PADDING));
-    const best = nearestEdge(text, x0, (start: string): number => start.length === text.length ? all : width(start));
-    const aux = this.shown.aux.length;
+    return nearestEdge(text, x0, (start: string): number => start.length === text.length ? all : width(start));
+  }
+
+  // the code point under x
+  private codeAt(x: number): number | undefined {
+    if (!this.editable()) {
+      return undefined;
+    }
+    const best = this.edgeAt(x);
+    const aux = keptHead(this.shown).length + this.shown.aux.length;
     return codeTapAt(best, this.shown.codeCursor < 0 ? -1 : aux + this.shown.codeCursor, aux, this.shown.preedit);
   }
 
   private tap(x: number): void {
+    // that part of the row alone: the code beside it is a tap for its cursor
+    if (this.shown.kept.length > 0 && this.shown.status.length === 0 && this.edgeAt(x) <= this.shown.kept.length) {
+      Typing.writeKept();
+      return;
+    }
     const at = this.codeAt(x);
     if (at === undefined) {
       return;
@@ -264,6 +274,7 @@ export struct OverApp {
               })
               .accessibilityText(cellSaid('syllable', text, this.shown.syllablesSaid, i))
               .onClick(() => {
+                KeyFeedback.press();
                 const k = syllableKey(i, this.shown.syllablesId);
                 if (k !== null) {
                   this.picked(k);
@@ -293,7 +304,7 @@ export struct OverApp {
   }
 
   private label(): boolean {
-    return labelAlone(this.shown.status, this.shown.aux, this.shown.code);
+    return labelAlone(this.shown.status, this.shown.aux, this.shown.kept + this.shown.code);
   }
 
   private noticeRoom(): NoticeRoom {
@@ -495,6 +506,7 @@ export struct TitleRow {
       .height('100%')
       .accessibilityGroup(true)
       .accessibilityText('返回键盘')
+      .onTouch(pressFeel)
       .onClick(() => this.back())
       .id('title-back')
       Text(this.title).fontSize(16).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Bold).fontColor(css(this.colors['altKeyText'] ?? 0))
@@ -522,7 +534,13 @@ export function codeSyllables(shown: Shown): string[] {
   return shown.preedit.length > 0 && syllablesHigh(shown.letters) > 0 ? shown.syllables : [];
 }
 
+/** What the field did not take, before the rest of the code line. */
+export function keptHead(shown: Shown): string {
+  return shown.kept.length === 0 ? '' : shown.aux.length + shown.code.length > 0 ? `${shown.kept}  ` : shown.kept;
+}
+
 /** The code line over the bar as shown: the pack's status, English's aux, else the aux and the code with its cursor. */
 export function codeLine(shown: Shown): string {
-  return shown.status.length > 0 ? shown.status : shown.im === ENGLISH && !shown.quick ? shown.aux : shown.aux + shown.code;
+  return shown.status.length > 0 ? shown.status :
+    keptHead(shown) + (shown.im === ENGLISH && !shown.quick ? shown.aux : shown.aux + shown.code);
 }

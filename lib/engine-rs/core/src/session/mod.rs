@@ -145,6 +145,11 @@ pub trait Session {
         None
     }
 
+    /// [text]'s [hint] over its characters, one each, where it is of aux codes: letters, never pinyin (`la`, `ou`).
+    fn codes_over(&self, _text: &[u16], _hint: &[u16]) -> Vec<Text> {
+        Vec::new()
+    }
+
     fn block_scope(&mut self, _index: i32) -> Option<BlockScope> {
         None
     }
@@ -383,6 +388,8 @@ pub struct Context {
     pub selected: bool,
     pub offers: bool,
     pub said: bool,
+    /// The end of [before] a session dropped had just written, whose space the next mark may take back.
+    pub wrote: Text,
 }
 
 impl Context {
@@ -399,6 +406,7 @@ impl Context {
             selected: false,
             offers: true,
             said: false,
+            wrote: Text::new(),
         }
     }
 }
@@ -459,6 +467,8 @@ pub struct Snapshot {
     /// 辅助码: whether 形 would start an aux code now, and whether one is being typed.
     pub aux_code_offered: bool,
     pub aux_code_on: bool,
+    /// What shows is written over the keys, not typed.
+    pub inking: bool,
 }
 
 impl Snapshot {
@@ -502,6 +512,7 @@ impl Snapshot {
             singles_only: false,
             aux_code_offered: false,
             aux_code_on: false,
+            inking: false,
             preedit_marks: Vec::new(),
         }
     }

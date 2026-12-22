@@ -1,5 +1,5 @@
 // What the theme's sounds, key effects and pet go by, under Android's keys and defaults: 按键音音色 and 按键声音量
-// (InputFeedbacks), 键盘动效 and 关闭动画 (KeyMotionSwitch), 宠物站在键盘上方 (ThemePrefs), and the pet's gestures and
+// (InputFeedbacks), 键盘动效 and 禁用动画 (KeyMotionSwitch), 宠物站在键盘上方 (ThemePrefs), and the pet's gestures and
 // the spots it was dragged to (ime-core's PetActionStore, PetSpotStore: the board's pet_stores reads them).
 import { preferences } from '@kit.ArkData';
 
@@ -24,6 +24,9 @@ export class FxSettings {
   soundFromTheme: boolean = true;
   // 0: the default
   soundPercent: number = 0;
+  noAnimation: boolean = false;
+  keyMotion: boolean = true;
+  // a theme's effects play: both allow it
   motion: boolean = true;
   petAbove: boolean = true;
   petActions: string = '@1';
@@ -31,12 +34,19 @@ export class FxSettings {
   // BUZZ_KEYS' values
   buzz: number[] = [0, 0, 0, 0];
 
+  /** How long an animation of the keyboard's own of [ms] takes. */
+  lasts(ms: number): number {
+    return this.noAnimation ? 0 : ms;
+  }
+
   static from(get: Get): FxSettings {
     const s = new FxSettings();
     s.soundFromTheme = get(KEY_SOUND_SOURCE, FOLLOW_THEME) !== 'System';
     const v = get(SOUND_VOLUME, 0);
     s.soundPercent = typeof v === 'number' && Number.isInteger(v) && v >= 0 && v <= 100 ? v : 0;
-    s.motion = get(KEYBOARD_MOTION, true) !== false && get(NO_ANIMATION, false) !== true;
+    s.noAnimation = get(NO_ANIMATION, false) === true;
+    s.keyMotion = get(KEYBOARD_MOTION, true) !== false;
+    s.motion = s.keyMotion && !s.noAnimation;
     s.petAbove = get(PET_ABOVE, true) !== false;
     const text = (key: string): string => {
       const t = get(key, '@1');

@@ -32,7 +32,7 @@ Layout(toolbar=[NumberRow, More], pinned=[Theme, KeySound, ClearRecent, Globe, F
 Slots(count=0, cellPx=13, toolbar=[NumberRow, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 true
 Layout(toolbar=[NumberRow, Habits, Undo, FullWidth, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation, FullWidth], arranged=false)
-Slots(count=2, cellPx=141, toolbar=[More], overflow=[NumberRow, Habits, Undo, FullWidth, Globe], menu=false, moreOnly=false, addresses=false, digits=false)
+Slots(count=3, cellPx=94, toolbar=[More], overflow=[NumberRow, Habits, Undo, FullWidth, Globe], menu=false, moreOnly=false, addresses=false, digits=false)
 true
 Layout(toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
 Slots(count=19, cellPx=53, toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
@@ -58,63 +58,63 @@ true
 Layout(toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], pinned=[], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
 Slots(count=0, cellPx=90, toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 false
-61-260 c178736c9ab94de2
+61-260 e4344f12f223151f
 261-460 e472a5ba6320b9a9
-461-660 28f05047d3677a3f
-661-860 f2d8bcb932e4f9fe
-861-1060 257c450b513af2de
-1061-1260 3c98b1649bb07bac
-1261-1460 9f22b89913095ec2
-1461-1660 cc3ea72cb28c6468
+461-660 cba4355fb2119798
+661-860 cc88d95679f358cd
+861-1060 0f6ed125db4a1a6f
+1061-1260 82b16a51dc8344ba
+1261-1460 30f1a09496a90dcf
+1461-1660 45f2f0929922237f
 1661-1860 30262c1a43d67f17
 1861-2060 313406186a0312bd
-2061-2260 23022dcde502a779
+2061-2260 28cc4a677e3d5986
 2261-2460 b303dc960d803957
-2461-2660 fa806540b2e2c993
+2461-2660 923dfa4852cba02a
 2661-2860 ca504c4ab32a7aa0
 2861-3060 6fe642fe78d375fe
 3061-3260 6fb7631b2574970a
 3261-3460 2aad3f2dd9daf6a5
-3461-3660 44a33790a6c8b125
-3661-3860 d1a0e6317b9ff969
+3461-3660 18336d2ded46913e
+3661-3860 ae82ab0d9b491b1b
 3861-4060 bab331b1370e0140
 4061-4260 ab14c1ea59b6a238
 4261-4460 cd23341a1e6d0ff7
-4461-4660 ff628f2f652830d2
-4661-4860 0417a9a6610ec953
+4461-4660 7d622fd6867c815d
+4661-4860 93405ba7619ba2a4
 4861-5060 09e0e160cf16444a
 5061-5260 98393e4a91dd12dd
 5261-5460 b6eac3b233a76762
-5461-5660 9278b8771482592a
+5461-5660 7714fa69fe3a19e5
 5661-5860 33d0bfbef0520500
-5861-6060 241375a89fc4fa9c
+5861-6060 7115771b33a19756
 6061-6260 2832c4170842ac4e
 6261-6460 cc401c2752e5d8bb
-6461-6660 f5b00bfc47c123bc
+6461-6660 d04719efa6095343
 6661-6860 06ea096fb6fced31
 6861-7060 2535507bae197877
 7061-7260 53ee28487820ce1d
 7261-7460 e3330bbde17da49a
-7461-7660 58a5f5833e75fd7a
-7661-7860 e0c60c0c24ea13bf
+7461-7660 7fa2dc04c93a5657
+7661-7860 369ed116000819ff
 7861-8060 82fba21c15612cdd
 8061-8260 a7a8af041bf5d1c8
 8261-8460 da318e348c1e606e
 8461-8660 5427b3165911df3f
 8661-8860 ad0dd7aa8686595f
 8861-9060 263518e08e150894
-9061-9260 d0866eb3d566768b
+9061-9260 a618003fc8625b57
 9261-9460 725479028feed9c2
 9461-9660 391266d2af30ad56
-9661-9860 c20118d6bff5c2b5
+9661-9860 551d57d9ed3c3f8d
 9861-10060 ef9ef29e7e790f72
 10061-10260 d0e2f2ae1a948d70
 10261-10460 b13818c8467ab189
-10461-10660 08d67633ffa23af7
-10661-10860 a5121b0ba01565cd
-10861-11060 70fe584aa9a3e1d9
+10461-10660 f866c62294cf2018
+10661-10860 8e033654060c0b08
+10861-11060 2023c10d516af750
 11061-11260 0dc0ba7e3e525951
 11261-11460 4e0290cb65f84ac8
 11461-11660 c9691c3eab0fb55f
-11661-11860 89980b5294ce78fa
-11861-12000 34b124435df261be
+11661-11860 255085eadbf13e42
+11861-12000 7302771f540e37e1

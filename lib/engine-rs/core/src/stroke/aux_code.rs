@@ -6,6 +6,7 @@
 //! `ZRM-wanxiang.txt`) and one the user imports: UTF-8, a line `字=码` each, a character with several codes on as many
 //! lines.
 
+use crate::pinyin::NineKeyLetters;
 use std::rc::Rc;
 
 /// Which table the codes are read from: the setting `AuxCode`.
@@ -37,30 +38,57 @@ impl AuxScheme {
 }
 
 /// How a keyboard's keys type a code's letters.
-#[derive(Clone, Copy, Debug, Default, PartialEq, Eq)]
+#[derive(Clone, Debug, Default, PartialEq)]
 pub enum AuxKeys {
     /// Each letter by its own key, or by a grouped key it is on.
     #[default]
     Letters,
     /// 乱序17: a letter by the key labelled with the initial it stands for, shown as that key's whole label.
     Luan17,
+    /// The nine keys, pinyin's by the user's own letters or 双拼's: a letter by the key it is on, none on no key.
+    Nine(NineKeyLetters),
 }
 
 impl AuxKeys {
     /// The letters the key [c] (a–z) types.
-    pub fn letters(self, c: u16) -> Vec<u16> {
+    pub fn letters(&self, c: u16) -> Vec<u16> {
         let on_key = match self {
-            AuxKeys::Letters => None,
+            AuxKeys::Letters | AuxKeys::Nine(_) => None,
             AuxKeys::Luan17 => LUAN17_KEYS.iter().find(|k| u16::from(k.0) == c),
         };
         // a hardware key 乱序17 has not is the letter itself
         on_key.map_or_else(|| vec![c], |k| k.2.iter().map(|&l| u16::from(l)).collect())
     }
 
+    /// The letters of the nine keys' key [c], or of every key a letter is on; None for a key without any.
+    pub fn nine_letters(&self, c: u16) -> Option<Vec<u16>> {
+        let AuxKeys::Nine(nine) = self else { return None };
+        let keys = if nine.is_code(c) { vec![c] } else { nine.keys_of(c) };
+        let on = keys.iter().flat_map(|&k| nine.letters(k));
+        let letters: Vec<u16> = on.copied().filter(|l| (b'a' as u16..=b'z' as u16).contains(l)).collect();
+        (!letters.is_empty()).then_some(letters)
+    }
+
+    // [code] as far as the keys type it: a nine key's letters may leave some on no key
+    fn typable<'c>(&self, code: &'c [u8]) -> &'c [u8] {
+        let AuxKeys::Nine(nine) = self else { return code };
+        let on = code.iter().take_while(|&&l| !nine.keys_of(l.into()).is_empty()).count();
+        &code[..on]
+    }
+
+    // whether the same keys type both
+    fn same(&self, a: &[u8], b: &[u8]) -> bool {
+        let key = |l: u8| match self {
+            AuxKeys::Nine(nine) => nine.keys_of(l.into()),
+            _ => vec![l.into()],
+        };
+        a.len() == b.len() && a.iter().zip(b).all(|(&a, &b)| key(a) == key(b))
+    }
+
     /// [letters] of a code as the user is to press them.
-    pub fn shown(self, letters: &[u8]) -> String {
+    pub fn shown(&self, letters: &[u8]) -> String {
         let label = |l: u8| match self {
-            AuxKeys::Letters => (l as char).to_string(),
+            AuxKeys::Letters | AuxKeys::Nine(_) => (l as char).to_string(),
             AuxKeys::Luan17 => {
                 LUAN17_KEYS.iter().find(|k| k.2.contains(&l)).map_or_else(|| (l as char).to_string(), |k| k.1.into())
             }
@@ -219,9 +247,7 @@ impl AuxTable {
 
     /// Whether one of [c]'s codes starts with what was typed, each place any of its letters (a grouped key's).
     pub fn fits(&self, c: u32, typed: &[Vec<u16>]) -> bool {
-        self.codes(c).any(|code| {
-            code.len() >= typed.len() && code.iter().zip(typed).all(|(&l, keys)| keys.contains(&u16::from(l)))
-        })
+        self.codes(c).any(|code| starts(code, typed))
     }
 
     /// Whether its letters stand for initials, as 自然码's, 鹤形's and 墨奇's do: at least half of [NAMED_PARTS]'
@@ -252,11 +278,28 @@ impl AuxTable {
         out
     }
 
-    /// [c]'s codes as a candidate's hint shows them, typed on [keys], spaces between; empty for none.
-    pub fn hint(&self, c: u32, keys: AuxKeys) -> String {
-        let codes: Vec<String> = self.codes(c).map(|code| keys.shown(code)).collect();
-        codes.join(" ")
+    /// [c]'s codes as a candidate's hint shows them, typed on [keys], their first [most] letters, spaces between, those
+    /// typed by the same nine keys once; empty for none.
+    pub fn hint(&self, c: u32, keys: &AuxKeys, most: usize) -> String {
+        let mut codes: Vec<&[u8]> = Vec::new();
+        for code in self.codes(c) {
+            let code = keys.typable(&code[..code.len().min(most)]);
+            if !code.is_empty() && !codes.iter().any(|&other| keys.same(other, code)) {
+                codes.push(code);
+            }
+        }
+        codes.into_iter().map(|code| keys.shown(code)).collect::<Vec<_>>().join(" ")
     }
+
+    /// The code of [c] that [typed] starts, the first it has with nothing typed, as far as [keys] type it.
+    pub fn code_of(&self, c: u32, typed: &[Vec<u16>], keys: &AuxKeys) -> Option<&[u8]> {
+        let codes = self.codes(c).map(|code| (code, keys.typable(code)));
+        codes.filter(|(_, on)| !on.is_empty()).find(|(code, _)| starts(code, typed)).map(|(_, on)| on)
+    }
+}
+
+fn starts(code: &[u8], typed: &[Vec<u16>]) -> bool {
+    code.len() >= typed.len() && code.iter().zip(typed).all(|(&l, keys)| keys.contains(&u16::from(l)))
 }
 
 fn letters(code: &[u8; KEPT_LETTERS]) -> &[u8] {
@@ -410,9 +453,9 @@ mod tests {
         let r = table("\u{FEFF}镇=jv\r\n# 注释\n\n行=xd\n行=XI\n行=xd\n𠼞=hy\n");
         assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (3, 4, 0));
         assert_eq!(r.table.codes('行' as u32).collect::<Vec<_>>(), vec![b"xd".as_slice(), b"xi".as_slice()]);
-        assert_eq!(r.table.hint('行' as u32, AuxKeys::Letters), "xd xi");
-        assert_eq!(r.table.hint('𠼞' as u32, AuxKeys::Letters), "hy");
-        assert_eq!(r.table.hint('无' as u32, AuxKeys::Letters), "");
+        assert_eq!(r.table.hint('行' as u32, &AuxKeys::Letters, KEPT_LETTERS), "xd xi");
+        assert_eq!(r.table.hint('𠼞' as u32, &AuxKeys::Letters, KEPT_LETTERS), "hy");
+        assert_eq!(r.table.hint('无' as u32, &AuxKeys::Letters, KEPT_LETTERS), "");
         assert_eq!(r.table.longest(), 2);
     }
 
@@ -428,7 +471,7 @@ mod tests {
         let r = table("圕=ugr\n圕=ug\n镇=jvab\n");
         assert_eq!((r.table.chars(), r.table.codes_count(), r.skipped), (2, 2, 0));
         assert_eq!(r.table.longest(), 2);
-        assert_eq!(r.table.hint('圕' as u32, AuxKeys::Letters), "ug");
+        assert_eq!(r.table.hint('圕' as u32, &AuxKeys::Letters, KEPT_LETTERS), "ug");
         assert!(r.table.fits('镇' as u32, &keys("j,v")));
         assert_eq!(r.table.normalized(), "圕=ug\n镇=jv\n");
     }

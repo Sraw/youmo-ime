@@ -78,6 +78,9 @@ struct SettingSection: Identifiable {
 }
 
 enum SettingTexts {
+    // each filter's own: strokes, tones, aux letters
+    private static let filterWays: [(value: String, name: String)] = [("Head", "首字"), ("PerChar", "逐字"), ("Any", "任意字")]
+
     static var shared: [SettingSection] {
         let all = [
             SettingItem(id: "key_drawing", title: "在键上划",
@@ -89,8 +92,10 @@ enum SettingTexts {
                         summary: "开了以后，a、c、x、v、z、y 这类设了下滑、左滑或右滑命令的键上不画笔画，只用它的命令；从其他键起笔"),
             SettingItem(id: "StrokeSingles", title: "首页至少几个单字", summary: "画笔画或打辅助码后，紧跟在第一个候选后面放几个单字",
                         look: .levels([(0, "关")] + (1...5).map { (Int64($0), "\($0)") })),
-            SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画对第一个字的笔顺，还是每一笔对一个字的第一笔",
-                        look: .plain(names: [("Head", "首字笔顺"), ("PerChar", "逐字（每字一笔）")])),
+            SettingItem(id: "StrokeMode", title: "笔画筛选方式", summary: "画的笔画给哪个字。例：逐字画「丿丶」，第一个字丿起笔、第二个字丶起笔",
+                        look: .plain(names: filterWays)),
+            SettingItem(id: "ToneMode", title: "声调筛选方式", summary: "选的声调给哪个字。例：任意字选「ˊ」，有一个字是二声就留下",
+                        look: .plain(names: filterWays)),
             SettingItem(id: "auto_pairs", title: "括号和引号成对输入，光标停在中间"),
             SettingItem(id: "addresses", title: "网址和邮箱", summary: "网址框、邮箱框里候选栏给的建议",
                         look: .link { AnyView(AddressesView()) }),
@@ -124,8 +129,10 @@ enum SettingTexts {
             SettingItem(id: "Abbreviations", title: "简拼",
                         summary: "只打声母出词：zg 中国、wsm 为什么。关掉后只按完整拼音和最后没打完的拼音出词，九键也一样"),
             SettingItem(id: "AuxCode", title: "辅助码",
-                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留第一个字的辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键，和乱序17（照候选上方写的键按）",
+                        summary: "打完拼音点候选栏的「形」再打一两个字母，只留辅助码对得上的候选。全拼、双拼的 26 键、14 键、18 键、九键，和乱序17（照候选上方写的键按）",
                         look: .plain(names: [("Off", "关"), ("Ziranma", "自然码"), ("Imported", "导入的码表")])),
+            SettingItem(id: "AuxCodeMode", title: "辅助码方式", summary: "打的字母给哪个字。例：逐字打「jb」，j 给第一个字、b 给第二个字，留下「镇定」",
+                        look: .plain(names: filterWays)),
             SettingItem(id: "aux_code_import", title: "导入辅助码码表", summary: "每行一个「字=码」的文本文件",
                         look: .link { AnyView(AuxCodeView()) }),
             SettingItem(id: "Fuzzy", title: "模糊音", look: .flags(none: "未开启", [

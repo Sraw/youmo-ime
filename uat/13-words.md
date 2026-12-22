@@ -645,3 +645,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：点 c h i f a n，长按「痴饭」选 **屏蔽**；杀掉进程再弹出键盘，再点 c h i f a n，展开看；在 **屏蔽的词** 里恢复它，再打；再屏蔽一次，再打。
 - **预期**：屏蔽后和重启后都没有「痴饭」，**屏蔽的词** 里列着它；恢复后又出现；再屏蔽又没有了。
 - **JVM**：Rust `an_imported_word_blocked_stays_so_over_a_restart_till_unblocked`；设备上手工跑。
+
+### WD-95 [P1] 鸿蒙：基础词库里坏掉的、没转换成的词库写明，不显示词数
+- **前提**：鸿蒙；备份里带一个 `pinyin/dictionaries/` 下截断了的 `.txt.gz`，和一个完好的。
+- **操作**：恢复这份备份，打开 **基础词库**；关掉坏的那个再看；删掉重新导入。
+- **预期**：坏的那一行写「文件损坏，并入了 N 个词，可能不全：删掉后重新导入」，一个词都读不出的写「读不了，没有并入：删掉后重新导入」，关掉后也一样；完好的写词数；重新导入后写词数。
+- **自动**：Rust `a_damaged_dictionary_is_listed_so_on_or_off_and_one_not_converted`、`a_text_that_was_not_converted_is_listed_so_once_it_failed`；文字见 `entry/src/test/BaseDictionaries.test.ets`。

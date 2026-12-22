@@ -55,6 +55,49 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertEqual(files(), before)
     }
 
+    /// What the engine is told of a field that holds text, and of it again once the cursor moved there.
+    private func told(_ set: (FakeProxy) -> Void) -> [String?] {
+        Typing.shared.lastTold = nil
+        h.otherField(text: "前文") {
+            $0.textContentType = nil
+            $0.isSecureTextEntry = false
+            $0.secretUnsaid = false
+            set($0)
+        }
+        let opened = Typing.shared.lastTold
+        Typing.shared.lastTold = nil
+        // until then a change is taken for the field's start
+        h.advance(0.6)
+        h.proxy.tapCursor(at: 1)
+        h.settle()
+        h.advance(0.3)
+        return [opened, Typing.shared.lastTold]
+    }
+
+    private func readsOnlyPlainFields() {
+        let sensitive: [UITextContentType] = [.username, .password, .newPassword, .oneTimeCode, .creditCardNumber]
+        for c in sensitive { XCTAssertEqual(told { $0.textContentType = c }, [nil, nil], c.rawValue) }
+        XCTAssertEqual(told { $0.isSecureTextEntry = true }, [nil, nil], "secure")
+        XCTAssertEqual(told { $0.secretUnsaid = true }, [nil, nil], "does not say whether it is secret")
+        for c in [nil, .name, .emailAddress, .fullStreetAddress, .telephoneNumber, .URL] as [UITextContentType?] {
+            XCTAssertEqual(told { $0.textContentType = c }, ["前文", "前"], c?.rawValue ?? "none")
+        }
+    }
+
+    /// The text before the cursor ranks the words without 完全访问 too, but a sensitive field's is never read
+    /// (PRIVACY.md), with it or without.
+    // @Uat("PR-07")
+    func testASensitiveFieldIsNotReadWithoutFullAccess() throws {
+        try without()
+        readsOnlyPlainFields()
+    }
+
+    // @Uat("PR-07")
+    func testASensitiveFieldIsNotReadWithFullAccess() throws {
+        try launch()
+        readsOnlyPlainFields()
+    }
+
     /// 滑行输入 needs no learning: a line over nihao types 你好, as on Android.
     func testGlidesWithoutLearning() throws {
         try without(options: "key_drawing=Glide")
@@ -108,7 +151,7 @@ final class FullAccessHarnessTests: HarnessCase {
         try launch(options: "AuxCode=Imported")
         // learned, and one pinned, by the keyboard itself
         type("shijie")
-        let words = Typing.shared.candidates(from: 0, count: 8)
+        let words = Typing.shared.candidates(from: 0, count: 8).map(\.text)
         let other = try XCTUnwrap(words.dropFirst().first { $0.count == 2 })
         let at = try XCTUnwrap(words.firstIndex(of: other))
         let line = try XCTUnwrap(Typing.shared.menu(at, other, paged: false, learning: true).first { $0.label.contains("固定") })
@@ -132,12 +175,12 @@ final class FullAccessHarnessTests: HarnessCase {
         XCTAssertTrue(candidate("莫猴键").waitForExistence(timeout: 5), "added: \(app.debugDescription)")
         for _ in 0..<9 { app.buttons["key-backspace"].tap() }
         type("shijie")
-        XCTAssertEqual(Typing.shared.candidates(from: 0, count: 1), [other], "pinned")
+        XCTAssertEqual(Typing.shared.candidates(from: 0, count: 1).map(\.text), [other], "pinned")
         for _ in 0..<6 { app.buttons["key-backspace"].tap() }
         type("ni")
         XCTAssertTrue(app.buttons["aux-code"].waitForExistence(timeout: 5), "the imported table: \(app.debugDescription)")
         type("hao")
-        XCTAssertFalse(Typing.shared.candidates(from: 0, count: 60).contains("你好"), "blocked")
+        XCTAssertFalse(Typing.shared.candidates(from: 0, count: 60).map(\.text).contains("你好"), "blocked")
         app.buttons["key-space"].tap()
         XCTAssertFalse(Typing.shared.keeps)
         h.hide()

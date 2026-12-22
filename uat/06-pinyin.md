@@ -937,13 +937,13 @@
 ### PY-187 [P1] 键上画的笔画和底栏点的叠在一起；逐字时打词
 - **前提**：B0，**在键上划** 选笔画筛选。
 - **操作**：打 zhongguoren，在键上划一竖；点 ⌄ 展开，点 **调** 换成 **笔**，点 丨；收起。设置 **笔画筛选方式** 选「逐字」，回来打 zhongguoren，在键上划 丨，展开点 丨 丿。
-- **预期**：「首字笔顺」时键上的一竖和底栏的 丨 接着筛同一个字（编码行 `zhong guo ren 丨丨`，留下的第一个字都是 丨丨 起笔的）；收起再展开还是这样，⌫ 先撤底栏点的。「逐字」时三笔依次对三个字的第一笔，「中国人」留着。
+- **预期**：「首字」时键上的一竖和底栏的 丨 接着筛同一个字（编码行 `zhong guo ren 丨丨`，留下的第一个字都是 丨丨 起笔的）；收起再展开还是这样，⌫ 先撤底栏点的。「逐字」时三笔依次对三个字的第一笔，「中国人」留着。
 - **JVM**：typist `the_bar_lists_lone_characters_and_tones_till_the_input_ends` 等和 core `stroke/filter` 的逐字测试（`StrokeMode::PerChar`）；键上画和底栏进的是同一个筛选，设备上手工看。
 
 ### PY-347 [P1] 逐字时只选前面几个字：后面的字的笔画留着接着筛
-- **前提**：B0，**在键上划** 选笔画筛选；**笔画筛选方式** 选「逐字（每字一笔）」。
+- **前提**：B0，**在键上划** 选笔画筛选；**笔画筛选方式** 选「逐字」。
 - **操作**：打 zhongguoren，在键上划 丨 丨 丿；点候选「中国」；看编码行和候选；按 ⌫ 四下；再按 ⌫ 两下。删光重打，划同样三笔，点「中」，再点「国」，再点「人」。删光再打 zhongguoren，展开，点 ˉ ˊ ˊ，点「中国」。双拼（乱序17）再打 段长室（D X Zh Zh Sh JK）、划 丿 丿 丶，点「段长」。
-- **预期**：划完「中国人」「中国」都在。点「中国」后编码行是 `中国ren 丿`，只列撇起笔的字（人、任、仁，没有「认」「忍」），不用重画；⌫ 第一下撤掉 丿，接着三下删 ren，删完「中国」退回拼音、它用掉的两笔也回来（`zhong guo 丨丨`）；再 ⌫ 两下撤掉这两笔。一个一个选时每选一个字少一笔（`中guo ren 丨丿`、`中国ren 丿`），三个字上屏后再打字没有笔画。声调一样：点「中国」后剩 `中国ren ˊ`（「首字笔顺」时声调也这样）。双拼点「段长」后剩 `段长shi 丶`，列「市」「试」「室」…；这时（或再画到一个候选都没有时）长按逗号键选一个符号，「段长」和后一个字先上屏，再是符号。
+- **预期**：划完「中国人」「中国」都在。点「中国」后编码行是 `中国ren 丿`，只列撇起笔的字（人、任、仁，没有「认」「忍」），不用重画；⌫ 第一下撤掉 丿，接着三下删 ren，删完「中国」退回拼音、它用掉的两笔也回来（`zhong guo 丨丨`）；再 ⌫ 两下撤掉这两笔。一个一个选时每选一个字少一笔（`中guo ren 丨丿`、`中国ren 丿`），三个字上屏后再打字没有笔画。声调一样：点「中国」后剩 `中国ren ˊ`（「首字」时声调也这样）。双拼点「段长」后剩 `段长shi 丶`，列「市」「试」「室」…；这时（或再画到一个候选都没有时）长按逗号键选一个符号，「段长」和后一个字先上屏，再是符号。
 - **Rust**：`runtime::partial_picks` 的测试（`a_pick_uses_a_stroke_a_character_and_the_rest_filter_what_is_left_to_the_end`、`backspace_takes_the_kept_strokes_then_the_keys_and_the_used_return_with_the_pick`、`tones_go_a_character_each_in_either_mode_and_the_last_chosen_first`、`every_keyboard_keeps_the_rest_strokes` 等：九键、14 键、18 键、双拼、乱序17、码表的反查都一样）；typist `a_stroke_a_character_outlasts_the_picks_of_the_characters_before_it`、`committing_the_first_puts_in_what_was_picked_and_all_that_is_left`。
 - **JVM**：`AsIsPunctuationTypedTest.whatWasPickedGoesInWithAllThatIsLeft`。
 - **设备**：键上画的几笔手工看。
@@ -1018,6 +1018,7 @@
 - **操作**：点 j i a o s e，看候选栏；清空，点 u n v z i；清空，把 **候选字号** 依次调成最小、最大，各打一次 j i a o s e；横屏再打一次；打开悬浮候选窗再打一次。字号调回默认，竖屏打 j i a o s e 点 ⌄ 展开候选网格看「角色」那格；把 **候选词注音** 选「拼音」再看一次，候选字号最大时再看一次。**候选词注音** 仍是「拼音」，清空，打 u c h i c h u（彳 chi、亍 chu 拆「行」），看「行」。
 - **预期**：「角色」字的上方标着 jué sè，字体、颜色、居中和拼音注音一样，只是字小一些；它和旁边没有提示的候选字在同一条水平线上；候选栏的高度和不打字时一样，提示出现、消失时栏不跳。拆字出的「好」上方标 hǎo。字号最小时提示不小于 7sp，可能略碰到字顶。悬浮窗里每个候选一样高。码表的编码提示仍在候选右边。展开的网格里「角色」那格放得下上方的 jué sè，读音不截断、不和相邻格重叠（注音关、开拼音、字号最大三种都是）。拆出的「行」是多音字，开着注音时上方只标一个带调的读音 xíng，候选右边没有 `xing/hang` 这样的提示。
 - **JVM**：`CandidateHintsUatTest`（栏高、和旁边候选的基线一样、悬浮窗候选同高；浅色深色、竖屏横屏、14/20/28sp 的图）、`CandidateBarHeightTest.aHintsReadingFillsTheRoomBetweenItsBounds`；多音字的提示变成上方一个读音（按前面选定的字成词，否则最常见的）、`PolyphoneReadingUatTest.aPolyphoneIsReadOnceAboveAsItsWordHasIt`（真数据：了 le、能 néng、行 xíng，银之后 háng；好了、了解、银行、行走按词标）；展开网格的格宽按画出来的量 `GridReadingWidthTest.aWordWithReadingsIsMeasuredAsItIsDrawnInEachStyle`；设备上不跑。
+- **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirSizeIsTheBars`（字号 14、28，字宽和栏上一样、行高跟着变）；读音提示看图。
 
 ### PY-118 [P1] 笔画查字、拆字出的多音字只标一个读音，在字上方
 - **前提**：B0，**候选词注音** 选「拼音」。
@@ -1048,6 +1049,7 @@
 - **操作**：打 chun，点 ⌄ 展开候选，往后翻到有 䏝、䏰、䄝 的那页，截图；清空，打 haha，看候选栏里的表情和汉字候选。清空，接上实体键盘（脚本用模拟器的 USB 键盘），按 h a h a，看光标旁悬浮候选窗里的表情和汉字候选，截图；按 Esc，按 i p h o n e，看悬浮候选窗里的「iPhone」和别的候选，截图；按 Esc，拔掉实体键盘。（悬浮候选窗这两步在 Android 10 的 youmo29 上另跑一次，见 PY-121a：测试页在那里打不开。）把 **候选词注音** 换成「注音符号」，再打 chun 翻到同一页。
 - **预期**：拼音下 䏝、䏰、䄝 上方是不带声调的 chun（它们的声调查不到：词典把它们收在 chun 下，声调表里没有这个读音），别的字照旧带声调（春 chūn、纯 chún）；每一行里所有字的底边在一条线上，没有哪个格子的字比旁边高；表情这种没读音的候选也和有读音的候选底边对齐。注音符号下这几个字不标（不带调的注音会被读成一声），字仍和旁边对齐；拆字、笔画查字出的这类字，注音符号下读音提示同样不标。悬浮候选窗（实体键盘）里没读音的候选（表情、「iPhone」这种英文）和有读音的一样高、底边对齐：看图（JVM 上悬浮候选窗只断言没读音的汉字「好」和有读音的「你」，表情、英文只在设备的图上看）。用户 2026-11-14 定。
 - **JVM**：app `CandidateReadingsUatTest.aCandidateOfNoReadingStandsOnItsNeighboursBaseline`（候选栏，拼音和注音；图 `unread_pinyin_port`）、`ReadingBaselineTest.aGridCellOfNoReadingStandsOnItsNeighboursBaseline`（展开候选）、`ReadingBaselineTest.aFloatingCandidateOfNoReadingIsAsTallAndOnTheSameBaseline`（悬浮候选窗：只排没读音的汉字「好」和有读音的「你」，SDK 29 和 35 各跑一次，只守住算法：Robolectric 的字体没有不同高度的回退字体，撤掉修复也照过，Android 10–12 上的实际效果看 youmo29 上的截图，见 PY-121a；表情、英文不在里面，看设备的图）；真数据里的读音见 `:lib:ime-eval:uatTest` 的 `PinyinReadingUatTest.aCharacterOfNoKnownToneReadsToneless`（打 chun：拼音 䏝 是 chun、春 是 chūn；注音 䏝 不标、春 是 ㄔㄨㄣ）；读音本身已在 JVM 上用真数据断言，设备上照跑只看对齐（截图：每行的字底边在一条线上，没读音的候选和旁边的一样高；悬浮候选窗里的表情和英文只有这里看）。
+- **iOS**：展开的候选：`ExpandedLooksHarnessTests.testTheirReadings`（拼音、注音都标，拼音时高一行）；没读音的和旁边对齐看图。
 
 ### PY-121a [P1] 候选词注音：Android 10 上悬浮候选窗里没读音的候选和别的对齐（输入测试台，手工）
 - **前提**：youmo29 模拟器（Android 10，API 29），B0-设置，手工做到（运行器做 B0 时要打开测试页，这台上打不开）：系统语言简体中文、竖屏、不接实体键盘；`uat/tools/uat.py packs --port <youmo29 的端口> --no-voice`（装 debug 包、设为当前键盘、导入文字包）；装过、用过的再按 uat/README.md「重置」那三条 adb 命令重置（不要 `pm clear`，它连资源包一起删）；打开幽默输入法应用，停在设置首页。再装好输入测试台（`ANDROID_SERIAL=<youmo29> ./gradlew :testbed:installDebug`，uat/TESTBED.md）；在 **通用输入** 里把 **候选词注音** 选「拼音」。PY-121 的测试页要 API 34+，在这台上打不开，所以这一遍用测试台、手工做。
@@ -1202,12 +1204,37 @@
 - **设备**：脚本（点 形 前后各截一张图看它的样子）。
 - **iOS、鸿蒙**：形 的样子手工看，同上（iOS `CandidateBar.swift`、鸿蒙 `CandidateBar.ets` 同一套颜色）。
 
-### PY-341 [P2] 九键没有 形；18 键上键上哪个字母都算
+### PY-341 [P2] 18 键上键上哪个字母都算；注音没有 形
 - **前提**：B0；辅助码选「自然码」。
-- **操作**：拼音 **键盘** 选九键，打 9436（zhen），看 ⌄ 左边；换 18 键打 zhen，点 **形**，点 18 键上 j 所在的键（jk）。
-- **预期**：九键上没有 **形**。18 键上有；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。乱序17 见 SP-95。
-- **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（九键）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_14_and_18_keys_and_luan17s_but_not_the_nine`、`an_aux_codes_letters_are_a_key_s_own_or_a_grouped_keys_all`（cargo test）。
-- **设备**：脚本（九键、18 键）。
+- **操作**：换 18 键打 zhen，点 **形**，点 18 键上 j 所在的键（jk）。换成注音九键，打 ㄓㄣ，看 ⌄ 左边。
+- **预期**：18 键上有 **形**；点 jk 那个键，候选里留下第一个字码头是 j 或 k 的，编码行 `zhen ·j`（显示键上第一个字母）。注音上没有 **形**。九键见 PY-384，乱序17 见 SP-95。
+- **Rust**：`a_grave_starts_and_ends_an_aux_code_and_some_keyboards_have_none`（注音）、`an_aux_code_typed_on_the_18_keys_takes_any_letter_of_a_key`（18 键上打拼音和辅码，xc 的 c、bn 的 b 都算）、`aux_codes_are_typed_on_the_26_18_14_and_nine_keys_and_luan17s`。
+- **设备**：脚本（18 键）；注音手工。
+
+### PY-384 [P1] 九键的自然码辅助码：点 形 后按字母所在的键，候选上方写着字母
+- **前提**：B0-九键；辅助码选「自然码」。
+- **操作**：打 9436（zhen），看 ⌄ 左边；点 **形**；按 5（JKL），再按 8（TUV）；按 ⌫ 三下。再点 **形**、按 5，点左边一列的一个音节；再打一遍、点 **形**、按 5，按 1（分词）。换九键双拼（方案自然码）打 83（zhen 的 vf），点 **形**，按 5、8。
+- **预期**：九键上有 **形**。点了以后候选上方写的是字母（「镇」上 `jv`），不是数字。按 5 后留下第一个字码头是 j、k、l 的，「镇」「针」在，「真」uj 没了；编码行写留下的第一个候选的字母。再按 8 后「镇」在最前面几个里，编码行 `zhen ·jv`。⌫ 先删字母再退出。点音节、按 1 都先退出辅码（**形** 熄掉），再照常定音节、分词。九键双拼一样。
+- **Rust**：`typist` 的 `an_aux_code_on_the_nine_keys_takes_any_letter_of_a_key`、`…_takes_a_letter_pressed_again_as_its_key`（连按选字母）、`…_goes_by_the_users_own_letters`（按键字母改过的、哪个键上都没有的字母）、`an_aux_code_on_shuangpins_nine_keys_takes_any_letter_of_a_key`。
+- **设备**：脚本（九键 9436、形、5、8，截图看候选上方的字母）；左列、1、九键双拼手工。横屏也看一眼候选上方的字母放得下。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAuxCodeOnTheNineKeys。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 anAuxCodeOnTheNineKeysIsInLetters。
+
+### PY-385 [P1] 辅助码方式：逐字一个字一个字母，任意字哪个字对上都行
+- **前提**：B0；辅助码选「自然码」。
+- **操作**：**辅助码方式** 选「逐字」，打 zhending，点 **形**，打 j、b，看候选和上方的字母；点单字「镇」，看编码行；按 ⌫ 到「镇」退回拼音。选「任意字」，打 zhending，点 **形**，打 b、p。选回「首字」，打 zhending，点 **形**，打 b。九键、「逐字」下打 9426，点 **形**，按 2、2，再按一次 2。
+- **预期**：逐字：没打字母时「镇」上方写 `j`、「定」上方写 `b`；打 jb 后「镇定」在最前面，编码行 `zhen ding ·jb`。选「镇」后剩 `镇ding ·b`，只列码头是 b 的（「定」在）；⌫ 退回后字母也回来。任意字：没打时候选上方把每个字的码都写出来，打 bp 后「镇定」留着，只有「定」上方写 `bp`。首字：打 b 后「镇定」没了（和 0.7.3 一样）。九键：按 2、2 后「西安」留着，不管它原来在第几页；再按的 2 不算，候选和编码行不变。
+- **Rust**：`typist` 的 `an_aux_code_a_character_each_goes_on_past_a_pick`；`partial_picks` 的 `a_letter_each_goes_on_for_a_word_past_the_first_page`（9426 形 2 2）；`stroke::filter` 的 aux、任意字测试。
+- **设备**：脚本（三种各一遍，截图看候选上方的字母）；选「镇」以后和九键那一步手工。
+- **iOS**：`ios/tools/sim-test.sh` 的 testAuxCodeALetterACharacter。
+- **鸿蒙**：`harmony/tools/harness.sh` 的 anAuxCodeALetterACharacter。
+
+### PY-386 [P1] 笔画、声调也能选首字、逐字、任意字；几种一起用各算各的
+- **前提**：B0。
+- **操作**：打 yinhang，展开候选，底栏点 ˊ ˊ（默认）；点 ×。**通用输入 → 声调筛选方式** 选「首字」，同样点 ˊ 再点 ˇ；选「任意字」，打 zhongguo 点 ˊ。**笔画筛选方式** 选「任意字」，打 zhongguo，底栏点 丨 乛 一 一。再把 **辅助码** 选「自然码」、**辅助码方式** 选「任意字」，打 zhending，展开候选选 **调** 点 ˋ，收起，点 **形** 打 b、p。
+- **预期**：默认（逐字）ˊ ˊ 留「银行」，和以前一样。首字：点 ˇ 换掉 ˊ，只留第一个字读三声的。任意字：点 ˊ「中国」留着（国是二声）；点 丨 乛 一 一「中国」留着（国是这样起笔）。一起用时「镇定」留着：各按自己的方式对上。只选了前面几个字时，「首字」「任意字」的筛选跟着清掉。
+- **Rust**：`stroke::filter` 的任意字、声调首字、几种方式一起用的测试。
+- **设备**：手工。
 
 ### PY-313 [P2] 拼音 14 键：UI 键的音节条列出 U I，逐个定字母打出 ing
 - **前提**：B0，拼音的 **键盘** 选「14 键」。

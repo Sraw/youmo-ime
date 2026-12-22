@@ -112,6 +112,21 @@ impl AddressStrip {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).field().is_some()
     }
 
+    /// The app may go without another word, or be back at once: the field learned as it is, till [Self::resume].
+    pub fn pause(&self, remember: bool) -> bool {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).pause(remember).is_ok()
+    }
+
+    /// The same field goes on: what [Self::pause] learned taken back.
+    pub fn resume(&self) -> bool {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).resume().is_ok()
+    }
+
+    /// The field turned secret: nothing of it is learned.
+    pub fn unlearn(&self) -> bool {
+        self.0.lock().unwrap_or_else(|e| e.into_inner()).unlearn().is_ok()
+    }
+
     /// The keyboard going away: the field as left learned.
     pub fn end(&self, remember: bool) -> bool {
         self.0.lock().unwrap_or_else(|e| e.into_inner()).end(remember).is_ok()

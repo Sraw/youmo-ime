@@ -355,7 +355,7 @@ class FcitxInputMethodService : LifecycleInputMethodService() {
      * would speak every code as it is typed.
      */
     @Suppress("DEPRECATION")
-    private fun announce(line: String) {
+    internal fun announce(line: String) {
         listOfNotNull(inputView, candidatesView).firstOrNull { it.isAttachedToWindow && it.isShown }?.announceForAccessibility(line)
     }
 

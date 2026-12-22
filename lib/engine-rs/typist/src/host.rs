@@ -1,7 +1,7 @@
 //! The typist's host: the Rust host Android runs (`RustHost`), one input context always focused, what it tells
 //! gathered into the keyboard's [Reply]. Its large data is read where first needed, as Android's.
 
-use crate::typist::{CONTEXT, Level, PackListener, Reply};
+use crate::typist::{CONTEXT, Level, PackListener, Reply, WordPage};
 use std::collections::HashMap;
 use std::io::ErrorKind;
 use std::os::unix::fs::FileExt;
@@ -219,6 +219,7 @@ impl Reply {
             self.singles_only = a.singles_only;
             self.aux_code_offered = a.aux_code_offered;
             self.aux_code_on = a.aux_code_on;
+            self.inking = a.inking;
         }
         for e in out.events {
             match e {
@@ -277,17 +278,8 @@ impl Reply {
     }
 
     fn list(&mut self, candidates: &[RsCandidateEntry]) {
-        self.hints = if candidates.iter().all(|c| c.comment.0.is_empty()) {
-            Vec::new()
-        } else {
-            candidates.iter().map(|c| c.comment.lossy()).collect()
-        };
-        self.readings = if candidates.iter().all(|c| c.readings.is_empty()) {
-            Vec::new()
-        } else {
-            candidates.iter().map(|c| c.readings.iter().map(|r| r.lossy()).collect()).collect()
-        };
-        self.candidates = candidates.iter().map(|c| c.text.lossy()).collect();
+        let page = WordPage::of(candidates);
+        (self.hints, self.readings, self.candidates) = (page.hints, page.readings, page.words);
     }
 
     /// What stays shown for the next entry: all but what went into the field and was said once.

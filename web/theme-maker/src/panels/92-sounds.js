@@ -73,8 +73,8 @@
   function render(el, api) {
     const { h, row } = panels.ui;
     const d = api.doc();
-    el.append(h('p', { className: 'muted', textContent: '每类键一个声音：Ogg Vorbis、WAV（8/16 位 PCM）或 MP3，单个不超过 100 KB、1 秒，1–2 声道，8000–48000 Hz。' +
-      '主题没给的类别用字母键的声音。App 里要在「声音与振动」开着按键音、按键音音色选「跟随主题」才会响；预览上点键不出声。' }));
+    el.append(h('p', { className: 'muted', textContent: '每类键一个声音，没给的用字母键的。App 里要在「声音与振动」开着按键音、按键音音色选「跟随主题」才会响；预览上点键不出声。' }));
+    el.append(panels.ui.fold('什么样的声音能用', h('p', { className: 'muted', textContent: 'Ogg Vorbis、WAV（8/16 位 PCM）或 MP3，单个不超过 100 KB、1 秒，1–2 声道，8000–48000 Hz。' })));
     const own = F.sounds(d.xml);
     const known = KEYS.map((k) => k[0]);
     const rows = KEYS.concat(Object.keys(own).filter((k) => !known.includes(k)).map((k) => [k, k + '（这版 App 不认识，保留）']));
@@ -93,7 +93,12 @@
           // the message naming the file); an MP3's note shows under its row once the panel is drawn again
           api.apply((x) => ops.setSound(x, api.engine, key, f.name, picked));
         } } }) : null,
-        bytes ? h('button', { type: 'button', textContent: '试听', on: { click: () => listen(api, bytes) } }) : null,
+        bytes ? h('button', { type: 'button', textContent: '试听', on: { click: () => {
+          // the sound as it is now: this button stays when another file takes the place of [bytes]
+          const now = api.doc();
+          const sound = now.files[F.sounds(now.xml)[key]];
+          if (sound) listen(api, sound);
+        } } }) : null,
         file ? h('button', { type: 'button', textContent: '去掉', on: { click: () => api.apply((x) => ops.removeSound(x, key)) } }) : null));
       if (r && r.ok && r.info.format === 'mp3') el.append(h('p', { className: 'muted', textContent: '（' + label + '）' + MP3_NOTE }));
     }

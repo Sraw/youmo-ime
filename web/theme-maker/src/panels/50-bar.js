@@ -16,6 +16,7 @@
       { prop: 'inset', label: '底色内缩', kind: 'inset' },
       { prop: 'padding', label: '字两边留白', kind: 'inset', note: '只看左右' },
       { prop: 'gap', label: '间距', kind: 'dp', max: 24, step: 0.5 },
+      { prop: 'font', label: '字体', kind: 'font' },
       { prop: 'weight', label: '字重', kind: 'choice', options: [['300', '细'], ['400', '常规'], ['700', '粗']] },
       { prop: 'label-style', label: '序号', kind: 'choice', options: [['none', '没有'], ['number', '数字'], ['dot', '圆点']] },
     ] },
@@ -36,6 +37,8 @@
     { id: 'toolbar-on', title: '工具栏按钮开着', select: 'toolbar:selected', props: [fill, { prop: 'icon-color', label: '图标颜色', kind: 'color' }] },
   ];
 
+  for (const p of PARTS) p.shows = { bar: p.id.startsWith('toolbar') ? 'idle' : 'typing' };
+
   // the bar is one over every window form: only these scenes tell it apart (ThemeReader's unplacedBar)
-  panels.widgetTab({ id: 'bar', label: '栏', parts: PARTS, scenes: ['compact', 'landscape', 'flat', 'dark', 'field=password'] });
+  panels.widgetTab({ id: 'bar', label: '候选栏', parts: PARTS, scenes: ['compact', 'landscape', 'flat', 'dark', 'field=password'] });
 })(typeof window !== 'undefined' ? window : globalThis);

@@ -17,7 +17,7 @@ import { VOICE_IMPORTS, VoiceImports } from '../common/VoiceImports';
 import { VOICE_LAST } from '../common/VoiceLast';
 import { SPEED_IN_APP, SPEED_IN_KEYBOARD, speedOf, speedRows, speedSaid, STOPPED_LEFT, STOPPED_TALK } from '../common/VoiceSpeed';
 import { askSpeed, speedHere, speedOfKeyboard } from '../common/VoiceSpeedCalls';
-import { BLUE, Chevron, GREY, HINT_FILL, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow } from '../common/Look';
+import { BLUE, Chevron, GREY, HINT_FILL, INSETS, longChoices, MAX_WIDTH, PageBar, pickRow, SwitchLine } from '../common/Look';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -428,20 +428,10 @@ struct VoiceSettingsPage {
               value: HOLD_CHOICES[this.s.holdTalks ? 0 : 1][0], said: '', id: 'voice-how-to-talk', offered: true, wide: this.long(HOLD_CHOICES),
               pick: (i: number) => this.put(SPACE_LONG_PRESS, HOLD_CHOICES[i][0])
             })
-            Row({ space: 12 }) {
-              this.titled({ title: '说话时暂停播放', summary: '说话时其他应用的音乐、视频暂停，说完继续' })
-              Toggle({ type: ToggleType.Switch, isOn: this.s.voicePause })
-                .onChange((on: boolean) => {
-                  if (on !== this.s.voicePause) {
-                    this.put(VOICE_PAUSE, on);
-                  }
-                })
-                .id('voice-pause-playback')
-            }
-            .width('100%')
-            .padding({ top: 10, bottom: 10 })
-            .enabled(this.card.length === 0)
-            .opacity(this.card.length === 0 ? 1 : 0.4)
+            SwitchLine({
+              title: '说话时暂停播放', summary: '说话时其他应用的音乐、视频暂停，说完继续', on: this.s.voicePause, offered: this.card.length === 0, name: 'voice-pause-playback',
+              put: (on: boolean) => this.put(VOICE_PAUSE, on)
+            })
             pickRow({
               title: '灵敏度', summary: this.sensitivity()[2], choices: VOICE_SENSITIVITIES, value: this.sensitivity()[0], said: '',
               id: 'voice-sensitivity', offered: this.card.length === 0, wide: this.long(VOICE_SENSITIVITIES),
@@ -480,20 +470,10 @@ struct VoiceSettingsPage {
               offered: this.card.length === 0 && !this.s.voiceMarksAsSpaces, wide: this.long(VOICE_END_MARKS),
               pick: (i: number) => this.put(VOICE_END_MARK, VOICE_END_MARKS[i][0])
             })
-            Row({ space: 12 }) {
-              this.titled({ title: '标点换成空格', summary: '逗号、句号、问号这些都换成一个空格，句末不加标点' })
-              Toggle({ type: ToggleType.Switch, isOn: this.s.voiceMarksAsSpaces })
-                .onChange((on: boolean) => {
-                  if (on !== this.s.voiceMarksAsSpaces) {
-                    this.put(VOICE_MARKS_AS_SPACES, on);
-                  }
-                })
-                .id('voice-marks-as-spaces')
-            }
-            .width('100%')
-            .padding({ top: 10, bottom: 10 })
-            .enabled(this.card.length === 0)
-            .opacity(this.card.length === 0 ? 1 : 0.4)
+            SwitchLine({
+              title: '标点换成空格', summary: '逗号、句号、问号这些都换成一个空格，句末不加标点', on: this.s.voiceMarksAsSpaces, offered: this.card.length === 0, name: 'voice-marks-as-spaces',
+              put: (on: boolean) => this.put(VOICE_MARKS_AS_SPACES, on)
+            })
             Row() {
               this.titled({ title: '语音写法', summary: '语音写出来的字换个写法：单位写成符号，或你定的「说法 → 写法」' })
               Chevron()

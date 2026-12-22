@@ -5,6 +5,7 @@
 package org.fcitx.fcitx5.android.input.keyboard
 
 import android.view.MotionEvent
+import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.KeyStates
 import org.fcitx.fcitx5.android.core.KeySym
 import org.fcitx.fcitx5.android.core.ScancodeMapping
@@ -45,6 +46,9 @@ sealed class KeyAction {
 
             /** 1–4, as 展开候选's tone keys send it. */
             fun tone(tone: Int) = SymAction(KeySym(UNICODE + Keyboard.FILTER_TONES.first + tone - 1), KeyStates.Virtual)
+
+            /** 全/单 the other way, for the page's key and the command: as the engine answered last. */
+            fun singlesKey() = if (EngineState.filter.value.singles) Keyboard.FILTER_SINGLES_OFF else Keyboard.FILTER_SINGLES_ON
 
             /** A line drawn on the keys as 筛选方式 reads it; none where it is no stroke or tone. */
             fun drawn(path: FloatArray, tones: Boolean) =

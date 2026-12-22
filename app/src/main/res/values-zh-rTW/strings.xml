@@ -1120,12 +1120,19 @@
     <string name="stroke_singles">首頁至少幾個單字</string>
     <string name="stroke_singles_summary">畫筆畫或打輔助碼後，緊跟在第一個候選後面放幾個單字</string>
     <string name="stroke_mode">筆畫篩選方式</string>
-    <string name="stroke_mode_summary">畫的筆畫對第一個字的筆順，還是每一筆對一個字的第一筆</string>
+    <string name="stroke_mode_summary">畫的筆畫給哪個字。例：逐字畫「丿丶」，第一個字丿起筆、第二個字丶起筆</string>
+    <string name="tone_mode">聲調篩選方式</string>
+    <string name="tone_mode_summary">選的聲調給哪個字。例：任意字選「ˊ」，有一個字是二聲就留下</string>
+    <string name="filter_way_head">首字</string>
+    <string name="filter_way_per_char">逐字</string>
+    <string name="filter_way_any">任意字</string>
     <string name="aux_code">輔助碼</string>
-    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留第一個字的輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵，和亂序17（照候選上方寫的鍵按）</string>
+    <string name="aux_code_summary">打完拼音點候選欄的「形」（實體鍵盤按 `）再打一兩個字母，只留輔助碼對得上的候選。全拼、雙拼的 26 鍵、14 鍵、18 鍵、九鍵，和亂序17（照候選上方寫的鍵按）</string>
     <string name="aux_code_off">關</string>
     <string name="aux_code_ziranma">自然碼</string>
     <string name="aux_code_imported">匯入的碼表</string>
+    <string name="aux_mode">輔助碼方式</string>
+    <string name="aux_mode_summary">打的字母給哪個字。例：逐字打「jb」，j 給第一個字、b 給第二個字，留下「鎮定」</string>
     <string name="aux_code_import">匯入輔助碼碼表</string>
     <string name="aux_code_import_none">還沒有匯入：選一個每行一個「字=碼」的文字檔，取代上次匯入的</string>
     <string name="aux_code_import_count">已匯入 %1$d 個字；再匯入一個檔案就取代</string>
@@ -1138,10 +1145,10 @@
     <string name="aux_code_import_failed">沒有匯入：存不下</string>
     <string name="aux_code_button">輔助碼</string>
     <string name="filter_tones_said">在鍵上劃聲調篩選</string>
+    <string name="filter_singles_on">只列單字</string>
+    <string name="filter_singles_off">列全部</string>
     <string name="filter_kind_tones">聲調篩選</string>
     <string name="filter_kind_strokes">筆畫篩選</string>
-    <string name="stroke_mode_head">首字筆順</string>
-    <string name="stroke_mode_per_char">逐字（每字一筆）</string>
     <string name="status_punctuation_chinese">中文標點</string>
     <string name="status_punctuation_english">英文標點</string>
     <string name="status_full_width">全形</string>
@@ -1640,6 +1647,7 @@
     <string name="shortcut_stroke_n">筆畫：點</string>
     <string name="shortcut_stroke_z">筆畫：折</string>
     <string name="shortcut_filter_kind">切換筆畫/聲調篩選</string>
+    <string name="shortcut_singles">全/單（只列單字）</string>
     <string name="shortcut_tone_1">一聲</string>
     <string name="shortcut_tone_2">二聲</string>
     <string name="shortcut_tone_3">三聲</string>
@@ -1683,6 +1691,7 @@
     <string name="shortcut_mark_stroke_n">點</string>
     <string name="shortcut_mark_stroke_z">折</string>
     <string name="shortcut_mark_filter_kind">調筆</string>
+    <string name="shortcut_mark_singles">單</string>
     <string name="shortcut_mark_tone_1">ˉ</string>
     <string name="shortcut_mark_tone_2">ˊ</string>
     <string name="shortcut_mark_tone_3">ˇ</string>

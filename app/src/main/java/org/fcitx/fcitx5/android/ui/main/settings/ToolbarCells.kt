@@ -21,6 +21,7 @@ import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.TextView
 import androidx.annotation.ColorInt
+import androidx.appcompat.widget.AppCompatTextView
 import com.google.android.material.R as MaterialR
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
@@ -123,7 +124,7 @@ class ToolbarRow(context: Context, theme: Theme) : ToolbarCells(context) {
     )
 
     /** Its words whole or none, never cut; read out either way. */
-    class LabelView(context: Context) : TextView(context) {
+    class LabelView(context: Context) : AppCompatTextView(context) {
         /** Drawn at the first free slot, that wide, where the words are not. */
         var slot: Drawable? = null
         var slotPx = 0

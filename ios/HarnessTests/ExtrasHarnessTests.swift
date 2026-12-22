@@ -171,12 +171,40 @@ final class ExtrasHarnessTests: HarnessCase {
         XCTAssertEqual(h.controller.keys.board, "Text")
     }
 
-    /// A memory warning puts the pet's sheets on the low budget (3 MB) for the rest of the process, as HarmonyOS's.
+    /// A memory warning puts the pet's sheets on the low budget (3 MB of 6) for the rest of the process, as HarmonyOS's:
+    /// decoded anew at once, and so by the next keyboard too.
     func testMemoryWarningLowersThePetsBudget() throws {
-        try launch()
         defer { PetView.lowMemory = false }
-        XCTAssertFalse(PetView.lowMemory)
+        try launch(["-testTheme", "fx-above"], options: "keyboard_motion=true,disable_animation=false")
+        h.relaunched(text: "")
+        // idle and typing of 16 frames 64 dp large, 2.3 MB each at 3 px a dp
+        let theme = h.home.appendingPathComponent("test-themes/fx-above")
+        let xml = theme.appendingPathComponent("theme.xml")
+        var text = try String(contentsOf: xml, encoding: .utf8)
+        XCTAssertTrue(text.contains("size=\"40dp\""))
+        text = text.replacingOccurrences(of: "size=\"40dp\"", with: "size=\"64dp\"")
+        let size = CGSize(width: 8 * 192, height: 2 * 192)
+        let format = UIGraphicsImageRendererFormat()
+        format.scale = 1
+        for (state, frames) in [("idle", 4), ("typing", 2)] {
+            let was = "sheet=\"pet-\(state).png\" frames=\"\(frames)\""
+            XCTAssertTrue(text.contains(was), text)
+            text = text.replacingOccurrences(of: was, with: "sheet=\"pet-\(state).png\" columns=\"8\" frames=\"16\"")
+            try UIGraphicsImageRenderer(size: size, format: format).pngData {
+                UIColor.purple.setFill()
+                $0.fill(CGRect(origin: .zero, size: size))
+            }.write(to: theme.appendingPathComponent("pet-\(state).png"))
+        }
+        try text.write(to: xml, atomically: true, encoding: .utf8)
+        func bytes() -> Int { h.controller.pet?.sheets.values.reduce(0) { $0 + $1.width * $1.height * 4 } ?? 0 }
+        let low = 3 << 20
+        h.show()
+        XCTAssertTrue(h.until { bytes() > low }, "\(bytes()) bytes")
         h.controller.didReceiveMemoryWarning()
-        XCTAssertTrue(PetView.lowMemory)
+        XCTAssertTrue(h.until { bytes() > 0 && bytes() <= low }, "\(bytes()) bytes after the warning")
+        h.hide()
+        h.show()
+        XCTAssertTrue(h.until { bytes() > 0 }, "no pet")
+        XCTAssertLessThanOrEqual(bytes(), low)
     }
 }

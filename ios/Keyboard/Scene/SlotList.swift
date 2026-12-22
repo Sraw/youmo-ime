@@ -14,6 +14,8 @@ final class SlotList: UIScrollView {
         var span = 1
         /// What VoiceOver says where it is not the text.
         var said: String?
+        /// Drawn in the text's place.
+        var icon: UIImage?
     }
 
     var picked: (Int) -> Void = { _ in }
@@ -158,6 +160,7 @@ final class SlotList: UIScrollView {
         let row = (rowStarts.firstIndex { $0 > i } ?? rowStarts.count) - 1
         b.frame = CGRect(x: CGFloat(laneOf[i]) * w, y: CGFloat(row) * rowHeight, width: w * CGFloat(item.span), height: rowHeight)
         b.setTitle(item.text, for: .normal)
+        b.setImage(item.icon, for: .normal)
         b.setTitleColor(item.color, for: .normal)
         b.titleLabel?.font = .systemFont(ofSize: item.size, weight: item.bold ? .bold : .regular)
         b.titleLabel?.lineBreakMode = .byClipping

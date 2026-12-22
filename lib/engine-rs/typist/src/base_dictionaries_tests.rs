@@ -60,7 +60,7 @@ fn a_line_no_import_writes_is_skipped_and_those_beside_it_kept() {
         ] {
             let g = gzip(text.as_bytes());
             assert_eq!(lines_of(&g), kept);
-            assert_eq!(source_lines(&g, usize::MAX), kept.len());
+            assert_eq!(source_lines(&g, usize::MAX).0, kept.len());
         }
     }
 }
@@ -99,9 +99,9 @@ fn lines_are_counted_a_piece_at_a_time_as_the_whole_text_reads() {
 #[test]
 fn a_source_past_the_limit_is_counted_only_as_far_as_it() {
     let bomb = gzip("a\n".repeat(1 << 20).as_bytes());
-    assert_eq!(source_lines(&bomb, usize::MAX), 1 << 20);
+    assert_eq!(source_lines(&bomb, usize::MAX), (1 << 20, false));
     // inflate's pieces are at most 64 KiB: the one that passes 1 KiB is the last read
-    let n = source_lines(&bomb, 1 << 10);
+    let (n, _) = source_lines(&bomb, 1 << 10);
     assert!(n > 0 && n <= 1 << 15, "{n}");
 }
 
@@ -122,7 +122,7 @@ fn an_import_is_kept_compiled_read_by_the_engine_and_turned_off() {
     assert!(none.dictionary.is_none() && none.token.is_empty() && !none.stale && !none.pending, "{none:?}");
     let words = imported(&d, &at, "mine", "好你 ni hao 1\n乲义 ni hao 1\n").unwrap();
     assert_eq!(words, 2);
-    assert_eq!(d.list().unwrap(), [BaseDictionary { name: "mine".into(), on: true, words: 2 }]);
+    assert_eq!(d.list().unwrap(), [BaseDictionary { name: "mine".into(), on: true, words: 2, missing: Missing::None }]);
     let seen = d.seen(Some(&base())).unwrap();
     assert!(seen.pending && seen.dictionary.is_none(), "{seen:?}");
     let made = d.make(Some(&base())).unwrap().unwrap();
@@ -180,8 +180,8 @@ fn a_dictionary_kept_on_and_off_keeps_the_newer_and_an_older_text_is_converted()
     assert_eq!(
         list,
         [
-            BaseDictionary { name: "a".into(), on: false, words: 1 },
-            BaseDictionary { name: "b".into(), on: true, words: 2 }
+            BaseDictionary { name: "a".into(), on: false, words: 1, missing: Missing::None },
+            BaseDictionary { name: "b".into(), on: true, words: 2, missing: Missing::None }
         ]
     );
     let made = d.make(None).unwrap().unwrap();
@@ -305,4 +305,90 @@ fn the_keyboard_reads_only_the_compiled_files_header() {
     other[12] ^= 1;
     fs::write(&path, &other).unwrap();
     assert!(d.seen(Some(&base())).unwrap().dictionary.is_none());
+}
+
+#[test]
+fn a_damaged_dictionary_is_listed_so_on_or_off_and_one_not_converted() {
+    let at = scratch("base-dicts-damaged");
+    let d = Dictionaries::new(&at.join("pinyin/dictionaries"));
+    let text: String = (0..5000).map(|i| format!("好你 ni hao {i}\n")).collect();
+    imported(&d, &at, "cut", &text).unwrap();
+    imported(&d, &at, "none", &text).unwrap();
+    imported(&d, &at, "whole", "乲义 ni hao 1\n").unwrap();
+    let missing = || d.list().unwrap().into_iter().map(|d| (d.name, d.missing, d.words > 0)).collect::<Vec<_>>();
+    let is = |cut, none| {
+        [
+            ("cut".to_string(), cut, true),
+            ("none".to_string(), none, cut == Missing::None),
+            ("whole".into(), Missing::None, true),
+        ]
+    };
+    d.make(Some(&base())).unwrap().unwrap();
+    assert_eq!(missing(), is(Missing::None, Missing::None));
+    let gz = |name: &str| at.join("pinyin/dictionaries").join(format!("{name}.txt.gz"));
+    let bytes = fs::read(gz("cut")).unwrap();
+    fs::write(gz("cut"), &bytes[..bytes.len() / 2]).unwrap();
+    fs::write(gz("none"), "not a gzip").unwrap();
+    d.make(Some(&base())).unwrap().unwrap();
+    let damaged = is(Missing::Unreadable, Missing::Unreadable);
+    assert_eq!(missing(), damaged);
+    // compiled by a build that noted none
+    fs::remove_file(at.join("pinyin/dictionaries").join(UNREAD)).unwrap();
+    assert_eq!(missing(), damaged);
+    assert!(at.join("pinyin/dictionaries").join(UNREAD).exists());
+    d.turn("cut", false).unwrap();
+    d.make(Some(&base())).unwrap();
+    assert_eq!(missing(), damaged);
+    // its last bytes gone alone
+    fs::write(gz("whole"), &fs::read(gz("whole")).unwrap()[..20]).unwrap();
+    assert_eq!(missing()[2].1, Missing::None, "as compiled");
+    d.make(Some(&base())).unwrap();
+    assert_eq!(missing()[2].1, Missing::Unreadable);
+    d.delete("whole").unwrap();
+    imported(&d, &at, "whole", "乲义 ni hao 1\n").unwrap();
+    assert_eq!(missing()[2].1, Missing::None, "not compiled yet");
+    // put in again, it is whole
+    d.delete("cut").unwrap();
+    imported(&d, &at, "cut", &text).unwrap();
+    d.make(Some(&base())).unwrap();
+    assert_eq!(missing()[0].1, Missing::None);
+}
+
+#[test]
+fn a_bit_gone_wrong_in_a_dictionary_is_noticed() {
+    let text: String = (0..100).map(|i| format!("好你 ni hao {i}\n")).collect();
+    let good = gzip(text.as_bytes());
+    assert_eq!(source_lines(&good, MAX_KEPT_TEXT), (100, false));
+    // past the header, whose date and system say nothing of the text
+    let unnoticed = (80..good.len() * 8)
+        .filter(|bit| {
+            let mut bad = good.clone();
+            bad[bit / 8] ^= 1 << (bit % 8);
+            let mut read = Vec::new();
+            let damaged = inflated(&bad, &mut |piece| {
+                read.extend_from_slice(piece);
+                true
+            });
+            // the last bits of the last byte are nobody's
+            !damaged && read != text.as_bytes()
+        })
+        .count();
+    assert_eq!(unnoticed, 0);
+}
+
+#[test]
+fn a_text_that_was_not_converted_is_listed_so_once_it_failed() {
+    let at = scratch("base-dicts-unconverted");
+    let dir = at.join("pinyin/dictionaries");
+    let d = Dictionaries::new(&dir);
+    fs::create_dir_all(&dir).unwrap();
+    fs::write(dir.join("old.txt"), "好你 ni hao 1\n").unwrap();
+    assert_eq!(d.list().unwrap()[0].missing, Missing::None);
+    // where its gzip would be written
+    fs::create_dir(dir.join("old.txt.gz.tmp")).unwrap();
+    assert!(d.make(Some(&base())).is_err());
+    assert_eq!(d.list().unwrap()[0].missing, Missing::Unconverted);
+    fs::remove_dir(dir.join("old.txt.gz.tmp")).unwrap();
+    d.make(Some(&base())).unwrap();
+    assert_eq!(d.list().unwrap()[0].missing, Missing::None);
 }

@@ -2,7 +2,7 @@
 use crate::shape::Rect;
 
 pub const RETURN: [&str; 7] = ["enter", "go", "search", "send", "next", "done", "previous"];
-pub const COMMANDS: [&str; 43] = [
+pub const COMMANDS: [&str; 44] = [
     "select-all",
     "content-copy",
     "content-cut",
@@ -42,6 +42,7 @@ pub const COMMANDS: [&str; 43] = [
     "stroke-n",
     "stroke-z",
     "filter-kind",
+    "singles",
     "tone-1",
     "tone-2",
     "tone-3",
@@ -110,7 +111,7 @@ impl Ink {
 
 const UNITS: f64 = 24.0;
 
-pub const INK: [(&str, Ink); 93] = [
+pub const INK: [(&str, Ink); 94] = [
     ("app-settings", Ink(2.66, 2.4, 21.34, 21.6)),
     ("arrow-downward", Ink(4.0, 4.0, 20.0, 20.0)),
     ("arrow-upward", Ink(4.0, 4.0, 20.0, 20.0)),
@@ -179,6 +180,7 @@ pub const INK: [(&str, Ink); 93] = [
     ("shift-locked", Ink(1.42, 0.0, 22.46, 24.0)),
     ("shift-once", Ink(1.42, 2.0, 22.46, 22.0)),
     ("short-text", Ink(4.0, 9.0, 20.0, 15.0)),
+    ("singles", Ink(5.0, 5.0, 19.0, 19.0)),
     ("space", Ink(4.0, 9.0, 20.0, 15.0)),
     ("stroke-h", Ink(4.0, 10.75, 20.0, 13.25)),
     ("stroke-n", Ink(8.39, 5.99, 16.93, 16.42)),

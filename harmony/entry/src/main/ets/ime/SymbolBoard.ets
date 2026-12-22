@@ -8,6 +8,7 @@ import { RECENT, SymbolCategory, cellsOf } from './Symbols';
 import { Box, Scene } from './scene/SceneBytes';
 import { IconData, NoAssets, PaintAssets, ScenePainter, css } from './scene/ScenePainter';
 import { Typing } from './Typing';
+import { pressFeel } from './KeyFeedback';
 
 const COLUMNS = 4;
 // three rows, and a sliver of the next one to say there is more
@@ -53,6 +54,7 @@ struct SymbolCell {
       if (e.type !== TouchType.Move) {
         this.down = e.type === TouchType.Down;
       }
+      pressFeel(e);
     })
   }
 }
@@ -151,6 +153,7 @@ export struct SymbolBoard {
               .height(CATEGORY)
               .backgroundColor(css((c.at === this.category ? this.look?.shownSide : undefined) ?? 0))
               .accessibilitySelected(c.at === this.category)
+              .onTouch(pressFeel)
               .onClick(() => this.show(c.at))
           }
         }, (c: SideCategory) => c.category.id)

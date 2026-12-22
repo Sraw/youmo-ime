@@ -77,6 +77,7 @@
 - **操作**：在这个框里点 w a n g x i a o m i n g，依次点「汪」「小明」，清空，再这样做一次；第三次点 w a n g x i a o m i n g；然后打开 **词库与短语 → 用户词库**。
 - **预期**：第三次第一个仍是「王小明」（不学，排序照旧）；用户词库里没有「汪小明」。
 - **JVM**：`PrivacyUatTest.aFieldThatAsksNotToLearnLearnsNothing`（:lib:ime-eval:uatTest，真数据）（不要个性化学习的框里选两次后仍是王小明，用户词库没有汪小明）；设备上不跑。
+- **iOS**：`FullAccessHarnessTests.testASensitiveFieldIsNotReadWithFullAccess`、`testASensitiveFieldIsNotReadWithoutFullAccess`（用户名、密码、验证码、卡号框，和不说自己是不是密码框的框：光标前的字一律不读，开没开完全访问都一样；别的框照读，没开完全访问时也读）。
 
 ### PR-08 [P1] 敏感的剪贴板内容显示为圆点
 - **前提**：B0，**剪贴板与表情 → 隐藏敏感信息** 开着（默认）；设备是 Android 13 或更新。把一段标为敏感（`ClipDescription.EXTRA_IS_SENSITIVE`）的文字「mima1234」放上剪贴板，就像密码管理器复制密码：模拟器上用调试包的测试宿主 `TypingHostActivity` 带 `--es sensitiveClip mima1234`（见 README"测试宿主"），真机上也可以用 Bitwarden、Google 密码管理工具复制一个密码。

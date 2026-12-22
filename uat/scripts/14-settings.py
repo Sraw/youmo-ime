@@ -942,6 +942,7 @@ def region_has(rects, x, y):
 case("ST-56", needs="manual:主题制作网页 0.6.0 起提供；在电脑浏览器上手工跑（改名成内置主题的名字再保存）")(lambda d: None)
 
 case("ST-76", needs="manual:主题制作网页；在电脑浏览器上手工跑（要手改包里的 theme.xml 和特效图片）")(lambda d: None)
+case("ST-410", needs="manual:网页的 AI 技能包；在电脑上用一个 AI 工具手工跑，再把做好的文件导入手机")(lambda d: None)
 case("ST-25", needs="manual:Android 10–12 的中文手机或 youmo29 上应用选 English 后看语音输入页语音包那一行（其余在 JVM 上断言）")(lambda d: None)
 case("ST-252", needs="manual:主题制作网页；要安卓手机的 Chrome 看系统文件选择里 .theme 能不能选，规则由 node --test 查")(lambda d: None)
 case("ST-262", needs="manual:主题制作网页；预览上方的键盘一排在浏览器上看，能画哪些板由 node --test 查")(lambda d: None)
@@ -4906,6 +4907,12 @@ def st380(d):
     titles = _layout_texts(d.hdc.layout())
     ids = {i: d._node(i) for i in ("home-step-pack", "home-step-on", "home-step-current", "try-lines", "open-settings")}
     d.shot("full", "首页：开始使用三步（做完的打勾）、试一试、资源包、右上角设置")
+    d.fill("try-lines", "a long text that would run out of the card " * 3)
+    layout = d.hdc.layout()
+    box = lambda i: tuple(map(int, re.findall(r"-?\d+", d._node(i, layout)["bounds"])))
+    told, field = box("try-told"), box("try-lines")
+    d.clear()
+    d._home()
     # a phone's screen ends above the packs
     d._scroll_to("pack-state")
     ids["pack-state"] = d._node("pack-state")
@@ -4918,6 +4925,7 @@ def st380(d):
     check("已经可以用了" in titles, "三步都做完了，标题不是「已经可以用了」")
     check(pack.startswith("文字包 v"), f"文字包一行：{pack!r}")
     check(not d._node("home-system-settings"), "键盘已经打开，首页还在要「去系统设置」")
+    check(told[2] <= field[2] and told[3] <= field[1], f"「App 收到」{told} 超出卡片，输入框 {field}")
     return f"三步都在、打了勾；{pack}"
 
 
@@ -5243,3 +5251,17 @@ def st388(d):
     d.shot("full", "再点一下：结束，没有残留的「识别中」")
     check(d._node("keyboard") is not None, "语音后键盘不见了")
     return "三个状态都截了图"
+
+
+case("ST-480", needs="manual:主题制作网页；起名字、保存后的说明在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-481", needs="manual:主题制作网页；点键改键在浏览器上看，规则由 panels-smoke.mjs 查")(lambda d: None)
+case("ST-482", needs="manual:主题制作网页；预览和手机上的背景图、导入时的提醒对着看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-483", needs="manual:主题制作网页；照片主题看不看得清在浏览器和手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-484", needs="manual:主题制作网页；问题列表在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-485", needs="manual:主题制作网页；配色页在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-486", needs="manual:主题制作网页；预览在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-487", needs="manual:主题制作网页；手机、电脑浏览器各看一遍，规则由 panels-smoke.mjs 查")(lambda d: None)
+case("ST-488", needs="manual:主题制作网页；网页上做、手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+case("ST-500", platforms="harmony", needs="manual:鸿蒙真机上导出到一个快满的位置")(lambda d: None)
+case("ST-501", platforms="harmony", needs="manual:鸿蒙真机上手工照做：点行、读屏")(lambda d: None)
+case("ST-502", platforms="harmony", needs="manual:鸿蒙真机上看动效")(lambda d: None)
