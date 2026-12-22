@@ -4,6 +4,7 @@ import java.time.Duration
 import java.time.LocalDateTime
 import java.time.format.DateTimeFormatter
 import java.util.jar.JarFile
+import java.util.zip.ZipEntry
 import java.util.zip.ZipFile
 import javax.inject.Inject
 import org.gradle.process.ExecOperations
@@ -436,10 +437,16 @@ abstract class CargoNdkTask : DefaultTask() {
                     if (seams.get()) listOf("--features", "debug-seams") else emptyList(),
             )
             environment("ANDROID_NDK_HOME", ndk.get())
-            environment("RUSTFLAGS", (listOfNotNull(System.getenv("RUSTFLAGS")) + pathNames.get().map { "--remap-path-prefix=$it" }).joinToString(" "))
+            // the encoded form, since a path may have a space; cargo then reads no RUSTFLAGS, so what it says goes along
+            val given = System.getenv("CARGO_ENCODED_RUSTFLAGS")?.split(FLAG_END) ?: System.getenv("RUSTFLAGS").orEmpty().split(' ')
+            environment("CARGO_ENCODED_RUSTFLAGS", (given.filter { it.isNotEmpty() } + pathNames.get().map { "--remap-path-prefix=$it" }).joinToString(FLAG_END))
             // a toolchain's cargo given by path finds its rustc beside it; cargo-ndk is found in cargo's own bin
             File(cargo).parentFile?.let { environment("PATH", it.path + File.pathSeparator + System.getenv("PATH")) }
         }
+    }
+
+    private companion object {
+        const val FLAG_END = "\u001f"
     }
 }
 
@@ -461,10 +468,12 @@ abstract class CheckEngineLibsTask : DefaultTask() {
     @get:Internal
     abstract val loader: Property<com.android.build.api.variant.BuiltArtifactsLoader>
 
-    /** A released build's: this machine's home, which nothing in the package may name ([builtPathNames]); unset, not looked for. */
-    @get:Optional
+    /**
+     * A released build's: the directories it was built from, which nothing in the package may name ([builtPathNames]), and its
+     * libraries have to be stripped of their line tables. Empty for another build's: neither is looked for.
+     */
     @get:Input
-    abstract val home: Property<String>
+    abstract val directories: ListProperty<String>
 
     @get:OutputFile
     abstract val report: RegularFileProperty
@@ -475,18 +484,32 @@ abstract class CheckEngineLibsTask : DefaultTask() {
         val archives = aab?.let(::listOf) ?: loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
         if (archives.isEmpty()) throw GradleException("no APK in ${apkDir.get().asFile}")
         val problems = archives.flatMap { file -> problemsIn(file, if (aab == null) "lib" else "base/lib").map { "${file.name}: $it" } } +
-            home.orNull?.let { home -> archives.flatMap { file -> naming(file, home).map { "${file.name}: $it" } } }.orEmpty()
+            archives.flatMap { file -> naming(file).map { "${file.name}: $it" } }
         if (problems.isNotEmpty()) throw GradleException("the app's libraries:\n" + problems.joinToString("\n"))
         report.get().asFile.writeText(archives.joinToString("\n", postfix = "\n") { it.name })
     }
 
-    private fun naming(archive: File, home: String): List<String> = ZipFile(archive).use { zip ->
-        // a byte a character, so a path is found in any file
-        zip.entries().asSequence().filterNot { it.isDirectory }.mapNotNull { entry ->
-            val text = zip.getInputStream(entry).use { it.readBytes() }.toString(Charsets.ISO_8859_1)
-            val at = text.indexOf("$home/").takeIf { it >= 0 } ?: return@mapNotNull null
-            "${entry.name} names ${text.substring(at, minOf(text.length, at + 120)).takeWhile { it in ' '..'~' }}"
-        }.toList()
+    // a piece at a time, since the AAB's text pack is hundreds of MB; each begins with the last one's end, where a path may be cut
+    private fun naming(archive: File): List<String> = ZipFile(archive).use { zip ->
+        val sought = directories.get().map { "$it/" }
+        val chunk = ByteArray(CHUNK)
+        fun found(entry: ZipEntry): String? {
+            zip.getInputStream(entry).use { input ->
+                var end = ""
+                var read = input.readNBytes(chunk, 0, CHUNK)
+                while (read > 0) {
+                    // a byte a character, so a path is found in any file
+                    val text = end + String(chunk, 0, read, Charsets.ISO_8859_1)
+                    sought.map(text::indexOf).filter { it >= 0 }.minOrNull()?.let { at -> return text.drop(at).take(120).takeWhile { it in ' '..'~' } }
+                    end = text.takeLast(sought.maxOf { it.length } - 1)
+                    read = input.readNBytes(chunk, 0, CHUNK)
+                }
+            }
+            return null
+        }
+        if (sought.isEmpty()) return emptyList()
+        zip.entries().asSequence().filterNot { it.isDirectory || LISTS.matches(it.name) }
+            .mapNotNull { entry -> found(entry)?.let { "${entry.name} names $it" } }.toList()
     }
 
     private fun problemsIn(archive: File, root: String): List<String> = ZipFile(archive).use { zip ->
@@ -496,15 +519,34 @@ abstract class CheckEngineLibsTask : DefaultTask() {
         libs.flatMap { (abi, names) ->
             (LIBS + names).distinct().mapNotNull { name ->
                 val entry = zip.getEntry("$root/$abi/$name") ?: return@mapNotNull "$root/$abi/$name missing"
-                val aligns = loadAligns(zip.getInputStream(entry).use { it.readBytes() })
+                val library = zip.getInputStream(entry).use { it.readBytes() }
+                val aligns = loadAligns(library)
                 when {
                     aligns == null -> "$root/$abi/$name is no ELF"
                     aligns.isEmpty() -> "$root/$abi/$name has no PT_LOAD"
                     // 16 KB pages are 64-bit devices' alone; the NDK links 32-bit ABIs at 4 KB
                     "64" in abi && aligns.any { it < PAGE } -> "$root/$abi/$name PT_LOAD p_align ${aligns.min()} < $PAGE"
+                    // AGP packs a library as it is, with a warning alone, where it finds no strip
+                    directories.get().isNotEmpty() && hasLineTables(library) -> "$root/$abi/$name is not stripped"
                     else -> null
                 }
             }
+        }
+    }
+
+    // by the section's name in the table of names: the text ".debug_line" is in the engine's own data as well
+    private fun hasLineTables(b: ByteArray): Boolean {
+        val wide = b[4].toInt() == 2
+        val buf = ByteBuffer.wrap(b).order(if (b[5].toInt() == 2) ByteOrder.BIG_ENDIAN else ByteOrder.LITTLE_ENDIAN)
+        val headers = (if (wide) buf.getLong(40) else buf.getInt(32).toLong()).toInt()
+        fun half(at: Int) = buf.getShort(at).toInt() and 0xffff
+        val (size, count, names) = (if (wide) 58 else 46).let { Triple(half(it), half(it + 2), half(it + 4)) }
+        if (headers == 0 || count == 0) return false
+        fun word(section: Int, at: Int) = buf.getInt(headers + section * size + at)
+        val table = if (wide) buf.getLong(headers + names * size + 24).toInt() else word(names, 16)
+        return (0 until count).any { section ->
+            val at = table + word(section, 0)
+            LINES.indices.all { b[at + it] == LINES[it].code.toByte() }
         }
     }
 
@@ -523,6 +565,11 @@ abstract class CheckEngineLibsTask : DefaultTask() {
     }
 
     private companion object {
+        const val LINES = ".debug_line"
+        const val CHUNK = 1 shl 20
+
+        // the entries' own names, base/root/... among them, which a home of /root would find
+        val LISTS = Regex("META-INF/[^/]+\\.(MF|SF)")
         val LIBS = listOf("libyoumo_engine_ffi.so", "libjnidispatch.so")
         const val PAGE = 16_384L
         const val PT_LOAD = 1
@@ -573,13 +620,21 @@ abstract class KeepReleaseTask : DefaultTask() {
         val packages = bundle.orNull?.asFile?.let(::listOf) ?: loader.get().load(apkDir.get())?.elements?.map { File(it.outputFile) }.orEmpty()
         // several ABIs' APKs together, in their directory
         val kept = packages.singleOrNull() ?: apkDir.get().asFile
+        // an AAB's name is the same either way
+        val unsigned = if (bundle.isPresent) !signed(kept) else packages.any { it.name.endsWith("-unsigned.apk") }
         exec.exec {
             commandLine(
-                script.get().asFile.path, platform.get(), versionName.get(), versionCode.get(), kept.path,
+                script.get().asFile.path, platform.get(), versionName.get(), "${versionCode.get()}" + if (unsigned) "-unsigned" else "", kept.path,
                 mapping.get().asFile.path, libraries.get().asFile.path,
             )
             environment("KEEP_TOOLS", tools.get())
         }
+    }
+
+    private fun signed(bundle: File) = ZipFile(bundle).use { zip -> zip.entries().asSequence().any { SIGNATURE.matches(it.name) } }
+
+    private companion object {
+        val SIGNATURE = Regex("META-INF/[^/]+\\.(RSA|EC|DSA)")
     }
 }
 
@@ -587,6 +642,9 @@ abstract class KeepReleaseTask : DefaultTask() {
 // release's from cargo's release profile without the test seams
 run {
     val engineRs = rootProject.layout.projectDirectory.dir("lib/engine-rs")
+    // not a CI machine's home: the prebuilt onnxruntime was built in GitHub's /home/runner too
+    val builtFrom = builtPathNames.map { it.substringBeforeLast('=') }.filter { it != System.getProperty("user.home") || !providers.environmentVariable("CI").isPresent } +
+        gradle.gradleUserHomeDir.path
     val cargoNdk = mapOf("debug" to "android-dev", "benchmark" to "android-bench", "release" to "release", "play" to "release").mapValues { (buildType, cargoProfile) ->
         tasks.register<CargoNdkTask>("cargoNdk" + buildType.replaceFirstChar { it.uppercase() }) {
             description = "The Rust engine's binding for the $buildType build, cargo profile $cargoProfile."
@@ -613,7 +671,7 @@ run {
         val name = variant.name.replaceFirstChar { it.uppercase() }
         val released = variant.buildType == "release" || variant.buildType == "play"
         val check = tasks.register<CheckEngineLibsTask>("check${name}EngineLibs") {
-            if (released) home.set(System.getProperty("user.home"))
+            if (released) directories.set(builtFrom)
             description = "The $name APK's libraries: the engine's for each ABI, all 16 KB aligned."
             apkDir.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.APK))
             loader.set(variant.artifacts.getBuiltArtifactsLoader())
@@ -646,7 +704,7 @@ run {
             val bundleCheck = tasks.register<CheckEngineLibsTask>("check${name}BundleLibs") {
                 description = "The $name AAB's libraries: the engine's for each ABI, all 16 KB aligned."
                 bundle.set(variant.artifacts.get(com.android.build.api.artifact.SingleArtifact.BUNDLE))
-                home.set(System.getProperty("user.home"))
+                directories.set(builtFrom)
                 report.set(layout.buildDirectory.file("intermediates/engine-libs/${name}Bundle.txt"))
             }
             val keep = keep("keep${name}Bundle", "AAB") {

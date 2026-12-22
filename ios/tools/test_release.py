@@ -306,6 +306,34 @@ class ScriptTest(ScriptCase):
         self.assertEqual((code, said.splitlines()[0]), (0, "cargo 1.50.2"))
         self.assertIn("Rust 1.50.2: ", said)
 
+    def test_a_kept_release_stays_until_a_whole_one_takes_its_place(self):
+        for name in ["tools/keep-release.sh", "lib/engine-rs/rust-toolchain.toml"]:
+            (self.repo / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copy(REPO / name, self.repo / name)
+        kept = self.dir / "the releases"
+        package, library = self.dir / "a.apk", self.dir / "the libs/libyoumo_engine_ffi.so"
+        library.parent.mkdir()
+
+        def keep(text, lines, build="7"):
+            package.write_text(text)
+            library.write_text(lines)
+            return self.sh(f'tools/keep-release.sh android 1.2.3 {build} "{package}" "{library.parent}"', YOUMO_RELEASES=str(kept))
+
+        def there():
+            return {p.name: (p / "a.apk").read_text() for p in kept.iterdir()}
+        whole = "debug_line /youmo/lib/engine-rs/core"
+        self.assertEqual(keep("one", whole)[0], 0)
+        code, said = keep("two", "stripped")
+        self.assertNotEqual(code, 0)
+        self.assertIn("SYMBOLS MISSING", said)
+        self.assertEqual(there(), {"android-1.2.3-7": "one"})
+        self.assertEqual(keep("one", whole)[0], 0)
+        self.assertEqual(there(), {"android-1.2.3-7": "one"})
+        self.assertIn("ANOTHER PACKAGE", keep("two", whole)[1])
+        for text in ["three", "four"]:
+            self.assertEqual(keep(text, whole, "7-unsigned")[0], 0)
+        self.assertEqual(there(), {"android-1.2.3-7": "two", "android-1.2.3-7.1": "one", "android-1.2.3-7-unsigned": "four"})
+
     def test_app_refuses_an_engine_of_other_sources(self):
         script = (REPO / "ios/tools/build.sh").read_text()
         functions = script[script.index("engine_sources() {"):script.index("\nrust() {")]
@@ -386,6 +414,7 @@ class SignTest(ScriptCase):
         self.file("distribution.key", "k")
         self.tag = "ios-v1.2.3-10115.0"
         for name, text in [("ios/tools/build.sh", "mkdir -p ios/build/engine; touch ios/build/engine/charlevels.data"),
+                           ("tools/rust.sh", "CARGO=cargo"), ("tools/keep-release.sh", f'echo "$@" >> "{self.dir}/kept"'),
                            ("ios/tools/release-check.py", None), ("app/packs.properties", "text.version=1"),
                            ("ios/App/Youmo.entitlements", "$(YOUMO_APP_GROUP)"),
                            ("ios/Keyboard/YoumoKeyboard.entitlements", "$(YOUMO_APP_GROUP)")]:
@@ -405,7 +434,7 @@ class SignTest(ScriptCase):
         self.lists(self.login)
         for name, script in {
             "codesign": "true", "gradle": '[ -z "${DURING:-}" ] || eval "$DURING"', "xcrun": f'echo "$@" >> "{self.dir}/asked"',
-            "xcodebuild": """if [ "$1" = archive ]; then
+            "xcodebuild": """if [ "$1" = -version ]; then echo Xcode; elif [ "$1" = archive ]; then
                 app=ios/build/release/Youmo.xcarchive/Products/Applications/Youmo.app
                 mkdir -p $app/PlugIns/YoumoKeyboard.appex
                 for d in $app $app/PlugIns/YoumoKeyboard.appex; do plutil -create xml1 $d/Info.plist; plutil -insert YoumoAppGroup -string g $d/Info.plist; done
@@ -444,6 +473,7 @@ class SignTest(ScriptCase):
         self.assertEqual(code, 0, said)
         self.assertCleared()
         self.assertEqual(self.note().read_text(), f"{self.git('rev-parse', 'HEAD')} {hashlib.sha256(b'ipa').hexdigest()} {self.tag}\n")
+        self.assertEqual((self.dir / "kept").read_text(), f"ios 1.2.3 10115.0 {self.ipa} {self.ipa.parent}/Youmo.xcarchive/dSYMs\n")
         self.assertNotIn("authentication", (self.dir / "export").read_text(), "nothing asked of Apple")
         self.assertIn("add", (self.dir / "calls").read_text().split())
 

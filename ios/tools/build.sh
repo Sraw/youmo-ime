@@ -61,7 +61,7 @@ rust() {
   "$CARGO" rustc --locked --release -p youmo-engine-ios --target aarch64-apple-ios --crate-type staticlib
   "$CARGO" rustc --locked --release -p youmo-engine-ios --target aarch64-apple-ios-sim --features test-key \
     --crate-type staticlib
-  unset RUSTFLAGS CFLAGS
+  unset CARGO_ENCODED_RUSTFLAGS CFLAGS
   # UniFFI reads the interface from a host build of the same crate
   "$CARGO" build --locked -p youmo-engine-ios -p youmo-uniffi-bindgen
   rm -rf "$OUT/generated" "$OUT/headers" "$OUT/YoumoEngine.xcframework"

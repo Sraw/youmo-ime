@@ -18,7 +18,8 @@ class AndroidLibConventionPlugin : AndroidBaseConventionPlugin() {
 
         target.extensions.configure<LibraryExtension> {
             defaultConfig.externalNativeBuild.cmake {
-                val names = target.builtPathNames.map { "-ffile-prefix-map=$it" }
+                // quoted for the shell that ninja runs clang by: a path may have a space
+                val names = target.builtPathNames.map { "\"-ffile-prefix-map=$it\"" }
                 cFlags(*names.toTypedArray())
                 cppFlags(*names.toTypedArray())
             }

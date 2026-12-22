@@ -96,8 +96,9 @@ check() {
     "$YOUMO_VERSION" "$YOUMO_BUILD"
 }
 # <package>
+# <package> [-unsigned]
 keep() {
-  KEEP_TOOLS=$(xcodebuild -version | tr '\n' ' ') "$REPO/tools/keep-release.sh" ios "$YOUMO_VERSION" "$YOUMO_BUILD" "$1" "$ARCHIVE/dSYMs"
+  KEEP_TOOLS=$(xcodebuild -version | tr '\n' ' ') "$REPO/tools/keep-release.sh" ios "$YOUMO_VERSION" "$YOUMO_BUILD${2:-}" "$1" "$ARCHIVE/dSYMs"
 }
 # <bundle in the app> <its entitlements in ios/>: an ad hoc signature with them, from which the export takes what to sign for
 entitle() {
@@ -184,7 +185,7 @@ case $what in
     build
     archive CODE_SIGNING_ALLOWED=NO
     check
-    keep "$ARCHIVE/Products/Applications/Youmo.app" ;;
+    keep "$ARCHIVE/Products/Applications/Youmo.app" -unsigned ;;
   check) check "${2:-}" ;;
   sign)
     config "${2:-}"

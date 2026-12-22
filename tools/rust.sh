@@ -33,11 +33,13 @@ rust_targets() {
 
 # No path of this machine in what is built from here on, since a panic's place and an assert name their source file; a kept
 # symbol's file reads /youmo/lib/engine-rs/... The last that fits is taken. NO_PATHS_C: the same for a clang run apart.
+# Rust's are in cargo's encoded form, since a path may have a space; cargo then reads no RUSTFLAGS, so they go along.
 no_paths() {
-  NO_PATHS_C="" rust_flags=""
+  NO_PATHS_C="" rust_end=$(printf '\037') rust_flags=${CARGO_ENCODED_RUSTFLAGS:-}
+  [ -n "$rust_flags" ] || for rust_name in ${RUSTFLAGS:-}; do rust_flags="$rust_flags${rust_flags:+$rust_end}$rust_name"; done
   for rust_name in "$HOME=/build" "${CARGO_HOME:-$HOME/.cargo}=/cargo" "${RUSTUP_HOME:-$HOME/.rustup}=/rustup" "$repo=/youmo"; do
     NO_PATHS_C="$NO_PATHS_C -ffile-prefix-map=$rust_name"
-    rust_flags="$rust_flags --remap-path-prefix=$rust_name"
+    rust_flags="$rust_flags${rust_flags:+$rust_end}--remap-path-prefix=$rust_name"
   done
-  export RUSTFLAGS="${RUSTFLAGS:-}$rust_flags" CFLAGS="${CFLAGS:-}$NO_PATHS_C"
+  export CARGO_ENCODED_RUSTFLAGS="$rust_flags" CFLAGS="${CFLAGS:-}$NO_PATHS_C"
 }

@@ -19,6 +19,7 @@ on:
       - "lib/engine-rs/Cargo.lock"
       - "lib/engine-rs/rust-toolchain.toml"
       - "ios/tools/replay.sh"
+      - "tools/rust.sh"
       - ".github/workflows/swift_replay.yml"
   push:
     branches:
@@ -34,6 +35,7 @@ on:
       - "lib/keyboard-scene/src/commonMain/layouts/**"
       - "lib/keyboard-scene/src/commonMain/themes/**"
       - "ios/tools/replay.sh"
+      - "tools/rust.sh"
       - ".github/workflows/swift_replay.yml"
   workflow_dispatch:
 

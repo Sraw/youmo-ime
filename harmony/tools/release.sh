@@ -9,7 +9,8 @@
 # <config>: a file with the lines KEYSTORE=, KEY_ALIAS=, PASSWORD_FILE= (the keystore's and the key's password, its one line),
 # CERTIFICATE= and PROFILE= (AppGallery Connect's .cer and .p7b), absolute paths; it and what it names outside the repo, and all
 # but the certificate and the profile read by their owner alone (mode 600). The password is typed at hap-sign-tool's prompt:
-# never an argument, never printed.
+# never an argument, never printed. The paths of the four are hap-sign-tool's and python3's arguments, which `ps` shows to this
+# machine's other users while it signs: the tool takes them no other way.
 # DEVECO, YOUMO_ORT_DIR as for build-hap.sh; GRADLE: how Gradle is run (default ./gradlew); YOUMO_RELEASES as for keep-release.sh.
 set -eu
 here="$(cd "$(dirname "$0")" && pwd)"
@@ -27,6 +28,15 @@ outside() {
     stop "$2 is open to others: chmod 600"
 }
 conf() { sed -n "s/^$1=//p" "$config" | head -1; }
+
+# HEAD is the tagged commit with nothing beside it: asked before the build and again after it, which takes minutes
+committed() {
+  [ -z "$(git -C "$repo" status --porcelain)" ] || stop "uncommitted changes: a release is of a commit"
+  # git status says nothing of a file marked so, build-profile.json5 with a signing in it for one
+  hidden="$(git -C "$repo" ls-files -v | LC_ALL=C sed -n 's/^[Sa-z] //p')"
+  [ -z "$hidden" ] || stop "git is told not to look at $hidden: git update-index --no-skip-worktree --no-assume-unchanged"
+  git -C "$repo" tag --points-at HEAD | grep -qxF "$tag" || stop "HEAD is not tagged $tag: tag it if it is meant"
+}
 
 build() {
   . "$repo/tools/rust.sh"
@@ -48,10 +58,10 @@ build() {
   "$here/release-check.sh" "$unsigned"
 }
 
-# <package>: kept with the libraries as linked and ArkTS's source maps
+# <package> [-unsigned]: kept with the libraries as linked and ArkTS's source maps
 keep() {
   KEEP_TOOLS="DevEco Studio $(plutil -extract CFBundleShortVersionString raw "$deveco/Info.plist"), SDK $(sed -n 's/.*"version": "\([0-9.]*\)".*/\1/p' "$deveco/sdk/default/sdk-pkg.json" | tail -1)" \
-    "$repo/tools/keep-release.sh" harmony "$version" "$code" "$1" "$here/../.symbols/libyoumo_ohos.so" \
+    "$repo/tools/keep-release.sh" harmony "$version" "$code${2:-}" "$1" "$here/../.symbols/libyoumo_ohos.so" \
     "$here/../.symbols/libyoumo_voice.so" "$here/../.symbols/libyoumo_ink.so" "$here/../entry/build/default/outputs/default/mapping/sourceMaps.map"
 }
 
@@ -96,7 +106,7 @@ unsigned="$out/youmo-harmony-$version-$code-unsigned.app"
 case $what in
   app)
     build
-    keep "$unsigned" ;;
+    keep "$unsigned" -unsigned ;;
   sign)
     config="${2:?usage: release.sh sign <config>}"
     outside "$config" "the config"
@@ -107,9 +117,9 @@ case $what in
     outside "$(conf PASSWORD_FILE)" PASSWORD_FILE
     outside "$(conf CERTIFICATE)" CERTIFICATE open
     outside "$(conf PROFILE)" PROFILE open
-    [ -z "$(git -C "$repo" status --porcelain)" ] || stop "uncommitted changes: a release is of a commit"
-    git -C "$repo" tag --points-at HEAD | grep -qxF "$tag" || stop "HEAD is not tagged $tag: tag it if it is meant"
+    committed
     build
+    committed
     signed="$out/youmo-harmony-$version-$code.app"
     sign "$signed"
     "$here/release-check.sh" --signed "$signed"
