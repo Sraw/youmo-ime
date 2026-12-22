@@ -769,10 +769,38 @@ fn a_sentence_of_five_characters_is_the_users_only_as_picked_in_pieces() {
         let long = (5..=12).all(|n| typist.habits.typed_whole(n).is_empty()) || yes[..] == ["乵交乵亁交"];
         (why, (yes.iter().all(|t| mine(&typist, t)), no.iter().any(|t| mine(&typist, t)), long), (true, false, true))
     }));
+    // one the user has whole is a piece like any other, last or gone back to
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.own("乵交乵亁交", 40.0);
+    d.pick(&format!("ps'{FIVE}"), "人");
+    d.pick("", "乵交乵亁交");
+    assert!(mine(&typist, "人乵交乵亁交"));
     // under its own strokes it is remembered
     let typist = Typist::new();
     Drawing::new(&typist).pick(FIVE, "乵交乵亁交");
     assert_eq!(uses(&typist, FIVE, "乵交乵亁交"), 1);
+}
+
+#[test]
+fn the_word_of_the_pieces_stays_where_a_key_put_the_rest_in_and_all_is_deleted() {
+    let typist = Typist::new();
+    let mut d = Drawing::new(&typist);
+    d.pick("ps'szh'pn'nzh'szh", "人");
+    d.pick("", "交");
+    let put = d.act(Action::key(b'a' as u16));
+    assert_eq!(lossy(&put.commit), "人交乵亁交");
+    assert!(mine(&typist, "人交"));
+    // the host tells the text after each key
+    let told = |text: &str| Action::Context(Context { host: true, said: true, ..Context::of(u16s(text)) });
+    d.act(told("人交乵亁交a"));
+    for left in ["人交乵亁交", "人交乵亁", "人交乵", "人交", "人", ""] {
+        d.act(Action::Backspace);
+        d.act(told(left));
+    }
+    // what was deleted is settled at the next key
+    d.keys("h");
+    assert!(mine(&typist, "人交"));
 }
 
 // @Uat("TBL-124")

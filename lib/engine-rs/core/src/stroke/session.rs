@@ -545,13 +545,13 @@ impl<'d> StrokeSession<'d> {
     // a sentence counts as its words: whole it would be recalled as one the user put in
     fn as_words(&self, text: &[u16]) -> Vec<Word> {
         let text = (self.p.simplify)(text);
-        let known = self.p.words.id(&text) != NO_WORD || self.own.borrow().has(&text);
-        let ends = if known || code_point_count(&text) <= MAX_FORMED {
-            vec![0, text.len()]
-        } else {
-            self.p.words.boundaries(&text)
-        };
+        let ends = if self.a_word(&text) { vec![0, text.len()] } else { self.p.words.boundaries(&text) };
         ends.windows(2).map(|w| Word::new(text[w[0]..w[1]].to_vec(), Text::new())).collect()
+    }
+
+    // no sentence of the finder's making: short enough for one, or a word the dictionary or the user has
+    fn a_word(&self, text: &Text) -> bool {
+        code_point_count(text) <= MAX_FORMED || self.p.words.id(text) != NO_WORD || self.own.borrow().has(text)
     }
 
     fn learned(&mut self, rows: Vec<Row>) -> Option<Commit> {
@@ -817,7 +817,7 @@ impl<'d> StrokeSession<'d> {
         // one put in unseen corrects nothing
         let first = self.found[if seen { 0 } else { i as usize }].text.clone();
         let how = if i == 0 || !seen { Row::HOW_FIRST } else { Row::HOW_PICKED };
-        let few = |t: &[u16]| code_point_count(t) <= MAX_FORMED;
+        let made = !self.a_word(&(self.p.simplify)(&item.text));
         let typed = std::mem::take(&mut self.pattern);
         let mut cuts = (0..typed.len()).filter(|&at| typed[at] == StrokeKeys::SEPARATOR);
         let cut = cuts.nth(item.partial.map_or(0, |n| n - 1));
@@ -836,21 +836,22 @@ impl<'d> StrokeSession<'d> {
         if held.is_some() || left.is_some() {
             let keys = left.map_or(&typed[..], |at| &typed[..at]).to_vec();
             let left = left.map(|at| typed[at + 1..].to_vec());
-            let chosen = seen && !self.ending && !aside && (item.partial.is_some() || few(&item.text));
+            let chosen = seen && !self.ending && !aside && (item.partial.is_some() || !made);
             return self.keep_piece(Piece { text: item.text, keys, pick, chosen, aside }, left, held);
         }
         let before = self.predicting(|pr, p| pr.word_before(p));
         let (picked, mut rows, chosen) = self.pieces_wrote();
         let text = [&picked[..], &item.text].concat();
-        let word = if seen && !aside && chosen == picked && few(&item.text) && (!self.ending || few(&text)) {
-            (cut.is_some() || !picked.is_empty()).then(|| SplitWord { text: text.clone(), prev: before })
-        } else {
-            // a sentence is the finder's doing, as is what a key puts in: the pieces picked before it are the word
-            if !chosen.is_empty() {
-                rows.extend(self.rows_of(&[], None, Some(SplitWord { text: chosen, prev: before })));
-            }
-            None
-        };
+        let word =
+            if seen && !aside && chosen == picked && !made && (!self.ending || code_point_count(&text) <= MAX_FORMED) {
+                (cut.is_some() || !picked.is_empty()).then(|| SplitWord { text: text.clone(), prev: before })
+            } else {
+                // a sentence is the finder's doing, as is what a key puts in: the pieces picked before it are the word
+                if !chosen.is_empty() {
+                    rows.extend(self.rows_of(&[], None, Some(SplitWord { text: chosen, prev: before })));
+                }
+                None
+            };
         // several characters composed and never shown are no word either, not even one to recall
         let unseen = aside
             || !seen
