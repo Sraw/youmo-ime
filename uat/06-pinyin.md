@@ -336,9 +336,9 @@
 ### PY-117 [P1] 拼音下屏蔽的英文/拉丁词重启后还屏蔽着
 <!-- learning: U-82 -->
 - **前提**：B0；中英混输开着。
-- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。
-- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。
-- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`；设备上不跑。
+- **操作**：点 i p h o n e，长按候选「iPhone」选 **屏蔽**；杀掉进程再弹出键盘，再点 i p h o n e；在 **屏蔽的词** 里看它，恢复，再打。换成 w o d e i p h o n e 的「我的iPhone」再做一遍。
+- **预期**：重启后不出「iPhone」，屏蔽的词里列着它；恢复后又出现。「我的iPhone」一样，单打 iphone 照常出「iPhone」。
+- **JVM**：`EngineCasesUatTest.aLatinWordBlockedInPinyinStaysBlockedOverARestartTillRestored`，汉字夹英文的由 Rust `a_mixed_sentence_blocked_stays_so_over_a_restart_till_unblocked` 断言；设备上不跑。
 
 ### PY-31 [P1] 固定首位，再取消固定
 <!-- learning: U-83 -->

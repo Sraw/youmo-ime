@@ -264,6 +264,52 @@ fn an_imported_word_is_deleted_as_the_users() {
     });
 }
 
+// @Uat("WD-88")
+#[test]
+fn an_imported_word_blocked_stays_so_over_a_restart_till_unblocked() {
+    let dir = Dir::new();
+    let has = |w: &mut World, on: bool| assert_eq!(w.every("chifan").contains(&"痴饭".to_string()), on);
+    run(&files(), With::dir(&dir), |w| {
+        assert_eq!(w.import(&["痴饭 chi'fan 5"]).imported, 1);
+        w.keys(PINYIN, "chifan");
+        done(w.press(PINYIN, CandidateAct::Block, "痴饭"));
+        has(w, false);
+    });
+    run(&files(), With::dir(&dir), |w| {
+        has(w, false);
+        let blocked = w.engines.user_words(UserWordKind::Blocked);
+        w.engines.remove_words(&blocked);
+        has(w, true);
+        assert!(w.engines.block_word("痴饭", "chi fan"));
+        has(w, false);
+    });
+}
+
+// @Uat("PY-117")
+#[test]
+fn a_mixed_sentence_blocked_stays_so_over_a_restart_till_unblocked() {
+    let dir = Dir::new();
+    let files = Files::with_words(&[
+        ("我", -2.0, "wo"),
+        ("的", -2.0, "de"),
+        ("iPhone", -3.0, "I P H O N E"),
+        ("我的", -2.0, "wo de"),
+    ]);
+    run(&files, With::dir(&dir), |w| {
+        w.keys(PINYIN, "wodeiphone");
+        done(w.press(PINYIN, CandidateAct::Block, "我的iPhone"));
+        assert!(!w.every("wodeiphone").contains(&"我的iPhone".to_string()));
+    });
+    run(&files, With::dir(&dir), |w| {
+        assert_eq!(w.words(UserWordKind::Blocked), ["我的iPhone"]);
+        assert!(!w.every("wodeiphone").contains(&"我的iPhone".to_string()));
+        let blocked = w.engines.user_words(UserWordKind::Blocked);
+        w.engines.remove_words(&blocked);
+        assert!(w.words(UserWordKind::Blocked).is_empty());
+        assert!(w.every("wodeiphone").contains(&"我的iPhone".to_string()));
+    });
+}
+
 #[test]
 fn an_import_is_not_first_where_the_first_is_put_back_or_blocked() {
     let files = Files::with_words(&[("吃饭", -2.0, "chi fan"), ("迟饭", -3.0, "chi fan"), ("持饭", -4.0, "chi fan")]);

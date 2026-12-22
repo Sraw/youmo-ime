@@ -628,3 +628,9 @@ adb push uat/fixtures/userwords.txt uat/fixtures/shijian-words.txt uat/fixtures/
 - **操作**：回测试页打 tianqibucuo，看前八个候选；点第一个「天气不错」，清空，再打一遍。
 - **预期**：两遍「测试短语」都正好是第七个，前面六个里有「天气」（只用到 tianqi 的，不是整串拼音的），不会因为它少算一位排到第六。
 - **JVM**：Rust `a_phrase_and_the_emoji_keep_their_places_among_words_over_a_part_of_the_keys`、`LexiconUatTest.aPhraseKeepsItsPlaceAfterAWordOverPartOfTheKeys`（:lib:ime-eval:uatTest，真数据，第一遍）；设备上手工跑。
+
+### WD-88 [P1] 屏蔽只在导入的词库里的词，重启后还屏蔽着
+- **前提**：B0；把只有 `痴饭 chi'fan 5` 一行的 `.txt` 导入用户词库。
+- **操作**：点 c h i f a n，长按「痴饭」选 **屏蔽**；杀掉进程再弹出键盘，再点 c h i f a n，展开看；在 **屏蔽的词** 里恢复它，再打；再屏蔽一次，再打。
+- **预期**：屏蔽后和重启后都没有「痴饭」，**屏蔽的词** 里列着它；恢复后又出现；再屏蔽又没有了。
+- **JVM**：Rust `an_imported_word_blocked_stays_so_over_a_restart_till_unblocked`；设备上手工跑。

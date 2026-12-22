@@ -625,16 +625,26 @@ pub fn entry(text: &str, pinyin: &str) -> Option<Entry> {
     word_text::entry(word, &spelt.join("'"))
 }
 
-/// `blockedEntry`: a blocked [text] read as [pinyin]: as [entry], but a text with no Han (an emoji: 👍🏻 hao) takes
-/// the syllables given whatever its code points.
+/// `blockedEntry`: a blocked [text] read as [pinyin]: as [entry], but its letters may be of either case (我的iPhone
+/// wo'de'I'P'H'O'N'E), and a text with no Han (an emoji: 👍🏻 hao) takes the syllables given whatever its code points.
 pub fn blocked_entry(text: &str, pinyin: &str) -> Option<Entry> {
     let word = trim(text);
     let chars = word.chars().count();
+    let given = pieces(pinyin);
+    let spelt = |(c, p): (char, &String)| {
+        !p.chars().any(upper) || c.is_ascii_alphabetic() && p.eq_ignore_ascii_case(&c.to_string())
+    };
+    if given.len() == chars
+        && word.chars().zip(&given).all(spelt)
+        && let Some(e) = word_text::entry(word, &given.join("'"))
+    {
+        return Some(e);
+    }
     // only a text with no Han, ASCII letter or digit; a Latin candidate blocked in pinyin is its letters (hello
     // H'E'L'L'O)
     if !word.is_empty()
         && !word.chars().any(|c| is_han(c as u32))
-        && let Some(e) = word_text::entry(word, &pieces(pinyin).join("'"))
+        && let Some(e) = word_text::entry(word, &given.join("'"))
     {
         return Some(e);
     }
@@ -945,6 +955,21 @@ mod tests {
         assert_eq!(nis(MAX_SPLIT + 1, ""), None);
         assert_eq!(nis(MAX_SPLIT + 1, " "), read(MAX_SPLIT + 1));
         assert_eq!(super::entry("你好", &"a".repeat(100_000)), None);
+    }
+
+    #[test]
+    fn a_blocked_word_of_han_and_letters_is_read_back_as_written() {
+        let disk = Disk::new("mixed");
+        let letters = |s: &str| s.chars().map(|c| crate::pinyin::letter_syllable(c as u16)).collect::<Vec<_>>();
+        let phone = [entry("我的", "wo de").syllables, letters("iphone")].concat();
+        let e_ren = [letters("e"), entry("人", "ren").syllables].concat();
+        let written = [Entry::new(u16s("我的iPhone"), phone), Entry::new(u16s("e人"), e_ren)];
+        disk.lists().0.block_all(&written);
+        assert_eq!(disk.text(BLOCKED), "我的iPhone wo'de'I'P'H'O'N'E\ne人 E'ren\n");
+        assert_eq!(disk.lists().0.blocked_words(), written);
+        // typed in capitals, not by letters
+        assert_eq!(blocked_entry("我的", "WO DE"), Some(entry("我的", "wo de")));
+        assert_eq!(blocked_entry("啊", "A"), Some(entry("啊", "a")));
     }
 
     #[test]

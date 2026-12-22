@@ -1074,3 +1074,4 @@ def wd79(d):
     others = [x for x in c if len(x) == 4 and x.endswith("了") and not x.startswith("油墨后")]
     check(c[:1] == ["油墨后了"] and others, f"加了「油墨后」后打 youmohoule：{c[:8]}")
     d.clear()
+case("WD-88", needs="manual:屏蔽只在导入词库里的词，重启后再打；规则由 Rust 的测试断言")(lambda d: None)
