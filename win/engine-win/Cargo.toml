@@ -24,6 +24,12 @@ youmo-wire = { path = "../../lib/engine-rs/wire" }
 youmo-zip = { path = "../../lib/engine-rs/zip" }
 serde_json = "1"
 
+[dev-dependencies]
+ed25519-dalek = { version = "2", default-features = false }
+sha2 = { version = "0.10", default-features = false }
+# a test pack is signed with the repository's test key; no build but a test's has it
+youmo-pack = { path = "../../lib/engine-rs/pack", features = ["test-key"] }
+
 [target.'cfg(windows)'.dependencies]
 windows = { version = "0.101", features = [
     "Wdk_System_Threading",

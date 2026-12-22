@@ -61,8 +61,17 @@ struct Client {
     told: Option<(u32, Kind)>,
     // its own, as another's would tell how much was typed there
     page: Page,
-    // a terminal's window: a shell's words are no dictionary's, so English offers none there
-    terminal: bool,
+    program: Program,
+}
+
+#[derive(Clone, Copy, PartialEq, Eq)]
+enum Program {
+    /// a terminal's window: a shell's words are no dictionary's, so English offers none there
+    Terminal,
+    Other,
+    /// not told, or its file could not be read: it may be a terminal, so nothing typed there is learned, as in a
+    /// private field
+    Unknown,
 }
 
 /// What its number in the answers stands for.
@@ -469,11 +478,17 @@ impl Desk {
 
     // not what a program types that the user is not in, as any may where no field is held
     fn learns(&self) -> bool {
-        self.front && !self.kind().secret && !self.kind().private && !self.in_terminal()
+        self.front && !self.kind().secret && !self.kind().private && self.program() == Program::Other
+    }
+
+    // of the field typed in now
+    fn program(&self) -> Program {
+        let held = self.focus.and_then(|f| self.clients.values().find(|c| c.id == f.0));
+        held.map_or(Program::Unknown, |c| c.program)
     }
 
     fn in_terminal(&self) -> bool {
-        self.focus.is_some_and(|f| self.clients.values().any(|c| c.id == f.0 && c.terminal))
+        self.program() == Program::Terminal
     }
 
     // words offered and learning, as the field and its program are
@@ -503,7 +518,7 @@ impl Desk {
         self.clients.retain(|_, c| c.id != id);
         // past any number it had before: it heard no more pages than it asked
         let page = Page { number: seq as u32, words: Vec::new(), card: None };
-        self.clients.insert(connection, Client { id, last: seq, told: None, page, terminal: false });
+        self.clients.insert(connection, Client { id, last: seq, told: None, page, program: Program::Unknown });
         if self.focus.is_some_and(|f| f.0 == id) {
             self.leave();
         }
@@ -538,10 +553,11 @@ impl Desk {
         }
     }
 
-    /// The file of the program the connection is from, as the platform found it on its greeting.
+    /// The file of the program the connection is from, as the platform found it on its greeting. Until it is told,
+    /// nothing typed there is learned.
     pub fn told_program(&mut self, connection: u32, file: &str) {
         if let Some(c) = self.clients.get_mut(&connection) {
-            c.terminal = is_terminal(file);
+            c.program = if is_terminal(file) { Program::Terminal } else { Program::Other };
             let id = c.id;
             if self.focus.is_some_and(|f| f.0 == id) {
                 self.told_field();

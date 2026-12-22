@@ -283,7 +283,7 @@ impl Work {
             self.came(note)?;
         }
         // the theme in use may be the one put in anew, which no setting tells
-        if ask["do"] == "theme.import" {
+        if ask["do"] == "theme.import" && matches!(&answer, Answered::Now(said) if said.get("error").is_none()) {
             self.dress();
         }
         let _ = reply.send(answer);
@@ -481,7 +481,8 @@ fn serve(data: &Path, mut log: Option<Log>, heard: &Receiver<Heard>) -> Result<(
             let _ = reply.send(Reply { seq: envelope.seq, engine_us, answer });
             if hello {
                 note(format!("{connection} hello"));
-                // a terminal's: English offers no words there, and nothing typed there is learned
+                // a terminal's: English offers no words there, and nothing typed there is learned, as nothing is
+                // where the file is not told
                 let file = youmo_win_common::who::process(process).and_then(|p| youmo_win_common::engine::file(&p));
                 match (&mut work.desk, file.as_deref().map(Path::to_string_lossy)) {
                     (Some(desk), Ok(file)) => desk.told_program(connection, &file),
@@ -551,7 +552,104 @@ fn offset_ms() -> i32 {
 #[cfg(test)]
 mod tests {
     use super::*;
-    use youmo_pack::testing::{scratch, stored_zip};
+    use ed25519_dalek::{Signer, SigningKey};
+    use sha2::{Digest, Sha256};
+    use std::process::Stdio;
+    use youmo_pack::built::TEXT_MIN_VERSION;
+    use youmo_pack::testing::{scratch, stored_zip, test_seed};
+    use youmo_wire::PROTO;
+    use youmo_wire::message::{Field, Key};
+
+    fn said(answered: Answered) -> Json {
+        let said = match answered {
+            Answered::Now(said) => said,
+            Answered::Later(does) => does(),
+        };
+        assert!(said.get("error").is_none(), "{said}");
+        said
+    }
+
+    // a small text pack, signed with the test key
+    fn pack() -> Vec<u8> {
+        let data = include_bytes!("../../../lib/engine-rs/parity/fixture.data").as_slice();
+        let files = [("engine/pinyin.data", data), ("engine/english.data", b"none")];
+        let hex = |b: &[u8]| Sha256::digest(b).iter().map(|b| format!("{b:02x}")).collect::<String>();
+        let line = |(name, b): &(&str, &[u8])| json!({"path": name, "size": b.len(), "sha256": hex(b)});
+        let list: Vec<Json> = files.iter().map(line).collect();
+        let (version, format) = (TEXT_MIN_VERSION, built::TEXT_FORMAT);
+        let manifest =
+            json!({"pack": "text", "version": version, "format": format, "key": "test", "files": list}).to_string();
+        let sig = SigningKey::from_bytes(&test_seed()).sign(manifest.as_bytes()).to_bytes();
+        stored_zip(&[("manifest.json", manifest.as_bytes()), ("manifest.sig", &sig), files[0], files[1]])
+    }
+
+    #[test]
+    fn the_first_engine_after_an_import_is_timed_as_one_at_the_start_is() {
+        let data = scratch("engine-timed");
+        let file = data.join("a.youmopack");
+        std::fs::write(&file, pack()).unwrap();
+        let mut work = Work::new(&data, false, &mut |_| {}).unwrap();
+        // as the loop does, with no engine to time
+        work.time(&mut |_| {}).unwrap();
+        assert!(work.desk.is_none() && work.timing.is_none());
+        let ask = |work: &mut Work, ask: Json| {
+            let (reply, answer) = channel();
+            assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
+            said(answer.recv().unwrap())
+        };
+        let read = ask(&mut work, json!({"do": "pack.file", "path": file}));
+        ask(&mut work, json!({"do": "pack.use", "token": read["token"]}));
+        assert!(work.desk.is_some() && work.timing.is_some());
+    }
+
+    #[test]
+    fn a_terminal_open_before_the_first_pack_comes_is_one_after_it() {
+        let data = scratch("engine-terminal");
+        let file = data.join("a.youmopack");
+        std::fs::write(&file, pack()).unwrap();
+        // two programs of their own names, and one that is gone, of which no file is read
+        let mut programs = ["putty.exe", "notes.exe"].map(|name| {
+            let exe = data.join(name);
+            std::fs::copy(r"C:\Windows\System32\ping.exe", &exe).unwrap();
+            Command::new(exe).args(["-n", "120", "127.0.0.1"]).stdout(Stdio::null()).spawn().unwrap()
+        });
+        let (to, heard) = channel();
+        let folder = data.clone();
+        let serving = std::thread::spawn(move || serve(&folder, None, &heard));
+        let ask = |ask: Json| {
+            let (reply, answer) = channel();
+            to.send(Heard::Asked { ask, reply }).unwrap();
+            said(answer.recv().unwrap())
+        };
+        let say = |connection: u32, seq, request| {
+            let (reply, answer) = channel();
+            let process = programs.get(connection as usize).map_or(3, std::process::Child::id);
+            let envelope = Envelope { seq, expires_ms: u64::MAX, request };
+            to.send(Heard::Said { connection, process, sandboxed: false, envelope, reply }).unwrap();
+            answer.recv().unwrap().answer
+        };
+        for c in 0..3 {
+            let hello = Request::Hello { proto: PROTO, client: u64::from(c) + 10, version: String::new() };
+            assert!(matches!(say(c, 1, hello), Answer::Welcome { .. }));
+            say(c, 2, Request::Focus { context: Some(1), field: Field::default() });
+        }
+        let read = ask(json!({"do": "pack.file", "path": file}));
+        ask(json!({"do": "pack.use", "token": read["token"]}));
+        let marks = [0, 1, 2].map(|c| {
+            let key = Key { sym: ',' as i32, time_ms: 20 + i64::from(c), ..Key::default() };
+            match say(c, 3, Request::Key { context: 1, key }) {
+                Answer::Shown(shown) => shown.commit,
+                other => panic!("{other:?}"),
+            }
+        });
+        for p in &mut programs {
+            p.kill().unwrap();
+            p.wait().unwrap();
+        }
+        drop(to);
+        assert_eq!(serving.join().unwrap(), Ok(()));
+        assert!(marks[0] != "，" && marks[1] == "，" && marks[2] == "，", "{marks:?}");
+    }
 
     #[test]
     fn a_theme_in_use_put_in_anew_is_the_candidate_windows_at_once() {
@@ -561,12 +659,7 @@ mod tests {
         let ask = |work: &mut Work, ask: Json| {
             let (reply, answer) = channel();
             assert_eq!(work.asked(&ask, &reply, &mut |_| {}), Ok(true));
-            let said = match answer.recv().unwrap() {
-                Answered::Now(said) => said,
-                Answered::Later(does) => does(),
-            };
-            assert!(said.get("error").is_none(), "{said}");
-            said
+            said(answer.recv().unwrap())
         };
         let put_in = |work: &mut Work, paper: &str| {
             let xml = youmo_scene::built_in::theme("amoled-black").unwrap();
@@ -582,5 +675,10 @@ mod tests {
         assert_eq!(work.look.paper, 0xff10_2030);
         assert_eq!(put_in(&mut work, "#302010"), value);
         assert_eq!(work.look.paper, 0xff30_2010);
+        // one that failed changed nothing to show
+        work.look.paper = 0;
+        let (reply, _answer) = channel();
+        work.asked(&json!({"do": "theme.import", "token": "gone"}), &reply, &mut |_| {}).unwrap();
+        assert_eq!(work.look.paper, 0);
     }
 }

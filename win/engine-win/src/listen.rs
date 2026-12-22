@@ -46,7 +46,7 @@ pub fn ends(name: &str) -> Result<Vec<End>> {
 struct Caller {
     process: u32,
     sandboxed: bool,
-    // Nor is it known to be an ordinary program: one may keep its token from being read, as an elevated one's is. Both type
+    // Nor is it known to be an ordinary program: one may keep its token from being read, as one raised above it does. Both type
     // only in front, where the user types.
     unsure: bool,
 }
@@ -57,7 +57,7 @@ impl Caller {
         // SAFETY: an out parameter.
         unsafe { GetNamedPipeClientProcessId(end.handle(), &mut process)? };
         let handle = who::process(process)?;
-        // low integrity is as good as a sandbox; an elevated program's is not to be read
+        // low integrity is as good as a sandbox; that of a program raised above this one is not to be read
         let level = Token::of(HANDLE(handle.as_raw_handle())).and_then(|t| t.integrity());
         let unsure = level.as_ref().map_or(true, |l| *l < who::MEDIUM);
         Ok(Caller { process, sandboxed: level.is_ok_and(|l| l < who::MEDIUM), unsure })

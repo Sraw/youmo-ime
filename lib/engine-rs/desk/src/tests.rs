@@ -69,10 +69,12 @@ impl Room {
     // the mode it is greeted with
     fn hello(&mut self, connection: u32, client: u64) -> bool {
         let request = Request::Hello { proto: PROTO, client, version: String::new() };
-        match self.say(connection, request) {
+        let chinese = match self.say(connection, request) {
             Some(Answer::Welcome { proto: PROTO, version, chinese, notes: false }) if version == "0.8.0" => chinese,
             other => panic!("{other:?}"),
-        }
+        };
+        self.desk.told_program(connection, r"C:\Windows\notepad.exe");
+        chinese
     }
 
     fn say(&mut self, connection: u32, request: Request) -> Option<Answer> {
@@ -499,8 +501,6 @@ fn a_caller_of_a_version_not_spoken_is_told_so() {
     assert_eq!(r.say(4, Request::Focus { context: None, field: Kind::default() }), None);
 }
 
-// every input method with its tables, the toggles each on and off, quick input and Unicode input opened and left over
-// what is typed, the keypad, and settings changed in the middle, which makes the sessions anew
 #[test]
 fn a_page_is_turned_in_every_list_and_picked_from() {
     let mut r = Room::new("turns");
@@ -538,6 +538,8 @@ fn a_page_is_turned_in_every_list_and_picked_from() {
     }
 }
 
+// every input method with its tables, the toggles each on and off, quick input and Unicode input opened and left over
+// what is typed, the keypad, and settings changed in the middle, which makes the sessions anew
 #[test]
 fn it_would_take_what_it_takes_in_every_input_method() {
     let methods = typist("every-list").methods();
@@ -1555,9 +1557,23 @@ fn nothing_is_learned_in_a_terminal() {
 }
 
 #[test]
+fn nothing_is_learned_in_a_program_whose_file_is_not_known() {
+    let mut r = Room::new("unknown-learns");
+    // greeted anew, and its file not told this time
+    let hello = Request::Hello { proto: PROTO, client: 11, version: String::new() };
+    assert!(matches!(r.say(1, hello), Some(Answer::Welcome { .. })));
+    r.shown(1, told(1, false, false));
+    assert!(!r.desk.learns());
+    assert_eq!(r.press(1, ',' as i32, 0, false).commit, "，", "but it types as in any other");
+    r.desk.told_program(1, r"C:\Windows\notepad.exe");
+    assert!(r.desk.learns());
+}
+
+#[test]
 fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
     let mut blank = Blank::default();
-    let programs = [(1, r"C:\Windows\System32\conhost.exe"), (2, r"C:\Windows\notepad.exe")];
+    // the last one's file could not be read
+    let programs = [(1, r"C:\Windows\System32\conhost.exe"), (2, r"C:\Windows\notepad.exe"), (3, "")];
     let mut said = |connection, seq, request| {
         blank.hear(connection, &Envelope { seq, expires_ms: NOW, request }, "", "", &Look::default(), |_| true)
     };
@@ -1565,7 +1581,7 @@ fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
         said(c, 1, Request::Hello { proto: PROTO, client: u64::from(c) + 10, version: String::new() });
         said(c, 2, told(7, false, false));
     }
-    for (c, file) in programs {
+    for (c, file) in programs.into_iter().filter(|p| !p.1.is_empty()) {
         blank.told_program(c, file);
     }
     let mut desk = Desk::new(typist("terminal-before"), "0.8.0", false, Shortcuts::Shift).unwrap();
@@ -1576,4 +1592,6 @@ fn a_terminal_there_before_the_first_text_pack_is_known_as_one_after_it() {
     assert!(!r.desk.learns() && mark != "，", "{mark}");
     let mark = r.shown(2, Request::Key { context: 7, key: comma }).commit;
     assert!(r.desk.learns() && mark == "，", "{mark}");
+    let mark = r.shown(3, Request::Key { context: 7, key: comma }).commit;
+    assert!(!r.desk.learns() && mark == "，", "{mark}");
 }

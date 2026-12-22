@@ -5,7 +5,7 @@ use crate::place::Place;
 use crate::who::{self, Token};
 use std::os::windows::io::{AsRawHandle, OwnedHandle};
 use std::path::{Path, PathBuf};
-use windows::Win32::Foundation::{HANDLE, HLOCAL, LocalFree};
+use windows::Win32::Foundation::{ERROR_INSUFFICIENT_BUFFER, HANDLE, HLOCAL, LocalFree};
 use windows::Win32::Security::Authorization::{GetSecurityInfo, SE_KERNEL_OBJECT};
 use windows::Win32::Security::{
     ACL, GetAce, LABEL_SECURITY_INFORMATION, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
@@ -84,14 +84,26 @@ fn server(place: &Place, ours: &Path) -> Result<()> {
 
 /// The file a process was started from.
 pub fn file(process: &OwnedHandle) -> Result<PathBuf> {
-    let mut buffer = [0_u16; 1024];
-    let mut length = buffer.len() as u32;
-    // SAFETY: a buffer with its length.
-    unsafe {
-        let to = PWSTR(buffer.as_mut_ptr());
-        QueryFullProcessImageNameW(HANDLE(process.as_raw_handle()), PROCESS_NAME_WIN32, to, &mut length)?;
+    file_in(process, 1024)
+}
+
+// `room`: the characters tried with first
+fn file_in(process: &OwnedHandle, mut room: usize) -> Result<PathBuf> {
+    loop {
+        let mut buffer = vec![0_u16; room];
+        let mut length = room as u32;
+        // SAFETY: a buffer with its length.
+        let read = unsafe {
+            let to = PWSTR(buffer.as_mut_ptr());
+            QueryFullProcessImageNameW(HANDLE(process.as_raw_handle()), PROCESS_NAME_WIN32, to, &mut length)
+        };
+        match read {
+            // no path is longer than 32767
+            Err(e) if e.code() == ERROR_INSUFFICIENT_BUFFER.to_hresult() && room < 1 << 15 => room *= 2,
+            Err(e) => return Err(e),
+            Ok(()) => return Ok(PathBuf::from(String::from_utf16_lossy(&buffer[..length as usize]))),
+        }
     }
-    Ok(PathBuf::from(String::from_utf16_lossy(&buffer[..length as usize])))
 }
 
 /// …\<a build>\`name` and …\<a build>\tip.dll: the two need not be of one build, as a program keeps the DLL it has loaded
@@ -105,6 +117,27 @@ pub fn beside(file: &Path, name: &str, ours: &Path) -> bool {
 #[cfg(test)]
 mod tests {
     use super::*;
+    use std::process::{Command, Stdio};
+
+    #[test]
+    fn a_programs_file_is_read_however_long_its_path() {
+        let own = std::env::current_exe().unwrap();
+        // SAFETY: no arguments.
+        let me = who::process(unsafe { windows::Win32::System::Threading::GetCurrentProcessId() }).unwrap();
+        assert!(file_in(&me, 1).unwrap().as_os_str().eq_ignore_ascii_case(&own));
+        let top = std::env::temp_dir().join(format!("youmo-long-{}", std::process::id()));
+        let deep = (0..6).fold(PathBuf::from(format!(r"\\?\{}", top.display())), |p, _| p.join("d".repeat(200)));
+        std::fs::create_dir_all(&deep).unwrap();
+        let exe = deep.join("putty.exe");
+        std::fs::copy(r"C:\Windows\System32\ping.exe", &exe).unwrap();
+        let mut long = Command::new(&exe).args(["-n", "60", "127.0.0.1"]).stdout(Stdio::null()).spawn().unwrap();
+        let read = who::process(long.id()).and_then(|p| file(&p));
+        long.kill().unwrap();
+        long.wait().unwrap();
+        let _ = std::fs::remove_dir_all(format!(r"\\?\{}", top.display()));
+        let read = read.unwrap();
+        assert!(read.as_os_str().len() > 1024 && read.ends_with("putty.exe"), "{}", read.display());
+    }
 
     #[test]
     fn only_the_engine_of_a_build_beside_this_one_is_it() {
