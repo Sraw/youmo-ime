@@ -31,13 +31,13 @@ test('the page is made of src/layout/ and the shared scripts, runs only its own 
   assert.equal(blockOf(page, 'youmo-engine'), NO_ENGINE);
   assert.equal(blockOf(page, 'youmo-lib'), readFileSync(join(src, 'lib.js'), 'utf8').replace(/\n+$/, ''));
   assert.equal(JSON.parse(blockOf(page, 'youmo-format')).limits.fileBytes > 0, true);
-  for (const [id, file] of [['youmo-form', 'form.js'], ['youmo-maker', 'maker.js'], ['youmo-layout-maker', join('layout', 'layout-maker.js')], ['youmo-layout-edit', join('layout', 'layout-edit.js')], ['youmo-ui', join('layout', 'ui.js')]]) {
+  for (const [id, file] of [['youmo-ai', 'ai.js'], ['youmo-form', 'form.js'], ['youmo-maker', 'maker.js'], ['youmo-layout-maker', join('layout', 'layout-maker.js')], ['youmo-layout-edit', join('layout', 'layout-edit.js')], ['youmo-ui', join('layout', 'ui.js')]]) {
     assert.equal(blockOf(page, id), readFileSync(join(src, file), 'utf8').replace(/\n+$/, ''), id);
   }
   assert.ok(page.includes(readFileSync(join(src, 'style.css'), 'utf8').replace(/\n+$/, '') + '\n' + readFileSync(join(LAYOUT_SRC, 'style.css'), 'utf8').replace(/\n+$/, '')));
   const csp = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page)[1];
   const run = [...page.matchAll(/<script(?![^>]*type="application\/json")[^>]*>([\s\S]*?)<\/script>/g)].map((m) => m[1]);
-  assert.equal(run.length, 7);
+  assert.equal(run.length, 8);
   assert.match(csp, /default-src 'none'/);
   assert.ok(!/unsafe-inline'[^;]*;/.test(/script-src [^;]*;/.exec(csp)[0]));
   assert.deepEqual(/script-src ([^;]*);/.exec(csp)[1].split(' '), ["'wasm-unsafe-eval'"].concat(run.map((t) => "'sha256-" + createHash('sha256').update(t).digest('base64') + "'")));

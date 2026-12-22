@@ -1,0 +1,9 @@
+<li><b>下载技能包</b>
+        <p>一个 zip 文件，里面是写给 AI 看的说明书和检查工具，你不用看懂。</p>
+        <p><a class="button primary" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a></p></li>
+      <li><b>交给你用的 AI</b>
+        <dl>
+          <dt>Claude 网页版</dt><dd>左边栏 Plugins → Add → Upload plugin，上传这个 zip，不用解压。没有 Plugins 就找 Customize → Skills。设置里要打开代码执行（Code execution，也叫 Create and edit files）。</dd>
+          <dt>Claude Code、Codex、Cursor</dt><dd>解压，把 <code>youmo-theme-layout</code> 文件夹放进 <code>~/.claude/skills/</code>（Codex 是 <code>~/.agents/skills/</code>），没有就新建；<code>~</code> 是你的用户文件夹。</dd>
+          <dt>只能聊天的 AI</dt><dd>解压，把里面的 <code>SKILL.md</code> 发给它，或者打开全选、粘贴给它。它会写出一段代码，贴进这个页面的「源码」（做主题时在「更多」里）。</dd>
+        </dl></li>

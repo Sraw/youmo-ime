@@ -1367,7 +1367,7 @@
       const f = e.dataTransfer.files[0];
       if (!f) return;
       const asking = document.querySelector('dialog[open]');
-      if (asking && !['new-panel', 'help-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
+      if (asking && !['new-panel', 'help-panel', 'ai-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
       if (await openPicked(f) && asking && asking.open) asking.close();
     });
@@ -1384,6 +1384,7 @@
       else if (act === 'save') save();
       else if (act === 'phone') showPhone(history ? '先「文件 › 保存 .layout」，再照这里做：' : '');
     });
+    document.addEventListener('youmo-ai-closed', (e) => toast('收起了，以后要用在' + e.detail + '里点「' + (e.detail === '顶栏' ? '让 AI 做' : '让 AI 替你排键盘') + '」'));
     for (const b of $('tabs').children) {
       b.setAttribute('aria-controls', 'tab-' + b.dataset.tab);
       b.addEventListener('click', () => showTab(b.dataset.tab));

@@ -6,6 +6,7 @@ import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { serve } from '../dev/serve.mjs';
+import { aiTip } from './ai-tip.mjs';
 import { browser, chromium } from './cdp.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -897,6 +898,8 @@ async function main() {
     await answer('restore');
     await wait(500);
     check((await source()) === half, 'and 恢复 gives the draft');
+
+    await aiTip({ b, js, check, url, what: '键盘' });
   } finally {
     await b.close();
     server.close();

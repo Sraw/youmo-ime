@@ -74,11 +74,11 @@
 
 ## 用 AI 做主题和布局
 
-让 AI 替你做主题或键盘布局时，先给它一份技能包：https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip （两个制作页的 **新建** 和 **帮助** 里也有链接）。里面有格式参考、示例、怎么配得好看好用，和一个检查工具：按 App 导入的规则查 `.theme`、`.layout`，打包，还能画出预览图。
+让 AI 替你做主题或键盘布局时，先给它一份技能包：https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip （两个制作页最上面那一条、**新建** 里也能下载，旁边的 **怎么用** 是三步说明和一句可以照抄的话；点 × 收起后，从顶栏的 **让 AI 做**、手机上的 **文件** 菜单或 **帮助** 里再打开）。里面有格式参考、示例、怎么配得好看好用，和一个检查工具：按 App 导入的规则查 `.theme`、`.layout`，打包，还能画出预览图。
 
-- **Claude Code**：解压，把 `youmo-theme-layout` 文件夹放进 `~/.claude/skills/`。别的能用 Agent Skills 的 AI 工具，放进它自己的技能文件夹。
-- **Claude 的 App 和网页**：在设置里加技能的地方上传这个 zip，不用解压；要打开代码执行。
-- **只能聊天的 AI**：能收文件就把 zip 发给它；不能就把里面 `SKILL.md` 的内容贴进去。它检查不了文件，写好的 `theme.xml` 或布局要贴进制作页的 **源码** 页（主题制作页在 **更多** 里），看 **问题** 里有没有错误。
+- **Claude Code、Codex、Cursor**：解压，把 `youmo-theme-layout` 文件夹放进 `~/.claude/skills/`（Codex 是 `~/.agents/skills/`，Cursor 两个都认）。别的能用 Agent Skills 的 AI 工具，放进它自己的技能文件夹。
+- **Claude 网页版**：左边栏 Plugins → Add → Upload plugin 上传这个 zip，不用解压；没有 Plugins 就找 Customize → Skills。要在设置里打开代码执行（Code execution，也叫 Create and edit files）。
+- **只能聊天的 AI**：解压，把里面的 `SKILL.md` 发给它，或者把内容贴进去。它检查不了文件，写好的 `theme.xml` 或布局要贴进制作页的 **源码** 页（主题制作页在 **更多** 里），看 **问题** 里有没有错误。
 
 然后说想要什么，比如「做个抹茶色的主题，深色也要」「把 26 键的退格和回车挪到左边」。它做好的文件像别的主题、布局一样导入 App，也能在制作页打开接着改。
 

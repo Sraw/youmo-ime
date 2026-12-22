@@ -11,7 +11,7 @@ import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import { NAME, REFERENCE, reference, skillFiles, zip } from '../tools/pack-skill.mjs';
-import { ENGINE } from '../tools/assemble.mjs';
+import { assemble, ENGINE, LAYOUT_SRC } from '../tools/assemble.mjs';
 
 const here = dirname(fileURLToPath(import.meta.url));
 const repo = join(here, '..', '..', '..');
@@ -487,4 +487,16 @@ test('the lowest versions SKILL.md gives are those the engine writes', () => {
   assert.equal(theme('<style select="*/backspace:pressed icon" content="icon(undo)"/>'), '0.6.3');
   assert.equal(theme('<style select="picker categories:selected" color="@keyText"/>'), '0.7.1');
   assert.match(line, /content.*0\.6\.3.*0\.7\.0.*0\.7\.1/);
+});
+
+test('both pages recommend the skill the same way: one address, one banner in the page and in 新建, one set of steps', () => {
+  for (const page of [assemble(), assemble(LAYOUT_SRC)]) {
+    const tips = [...page.matchAll(/<aside class="ai-tip"[\s\S]*?<\/aside>/g)].map((m) => m[0].replace(/\n\s*/g, '\n'));
+    assert.equal(tips.length, 2);
+    assert.equal(tips[0], tips[1]);
+    const zips = [...page.matchAll(/href="([^"]*\.zip)"/g)].map((m) => m[1]);
+    assert.deepEqual(zips, Array(3).fill('https://sraw.github.io/youmo-ime/theme-maker/' + NAME + '.zip'));
+    const steps = /<dialog id="ai-panel"[\s\S]*?<\/dialog>/.exec(page)[0];
+    assert.ok(steps.includes('<code>' + NAME + '</code>'), 'the folder to copy is the one in the zip');
+  }
 });

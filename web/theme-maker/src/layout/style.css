@@ -13,7 +13,7 @@ dialog label { display: flex; align-items: center; gap: 6px; }
 dialog input:not([type]) { flex: 1; }
 @media (min-width: 900px) {
   #main { grid-template-rows: 1fr auto; }
-  #preview { max-height: calc(100vh - 230px); }
+  #preview { max-height: calc(100vh - 230px - var(--ai-tip)); }
 }
 /* the editing (W2): the tabs' forms, the group bar, the rows' list */
 .groups { display: flex; flex-wrap: wrap; gap: 2px; margin: 4px 0; font: 12px ui-monospace, Menlo, monospace; }
@@ -62,7 +62,7 @@ canvas.icon { width: 24px; height: 24px; border: 1px solid var(--line); border-r
 /* a phone: the tabs under the thumb, the preview its keyboard and one line, folded away when it is in the way */
 @media (max-width: 899px) {
   #top { flex-wrap: nowrap; }
-  #top .link, #help-button { display: none; }
+  #top .link, #ai-button, #help-button { display: none; }
   /* a phone turned, or the choices open: the page scrolls rather than the editing gone */
   #main { grid-template-rows: auto minmax(260px, 1fr) auto; overflow-y: auto; padding-bottom: calc(52px + env(safe-area-inset-bottom)); }
   #preview-area { padding: 6px; min-height: auto; justify-content: flex-start; }
