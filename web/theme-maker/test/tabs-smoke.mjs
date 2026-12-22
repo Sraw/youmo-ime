@@ -142,6 +142,24 @@ async function main() {
     check(midway && withPicture.files.length >= 1, 'a tab pressed while a big picture is drawn smaller: waited for, in the draft: ' + withPicture.files);
     check(await a.tab(THEME) === 'on' && /picture/.test(await a.source()) && String((await a.draft(THEME)).files) === String(withPicture.files), 'and back with it');
 
+    // ---- a crop just let go: the draft has it, cut or still to be, by the mouse and in the pause after a key ----
+    const rects = async () => String((await a.source()).match(/<cut[^>]*rect="[^"]*"/g));
+    for (const [how, zoom, by] of [['let go', 2, 'pointerdown'], ['by a key', 3, 'keydown']]) {
+      await a.js(`document.querySelector('#tabs [data-tab=background]').click()`);
+      await a.until(`!!document.querySelector('#tab-background .crop-canvas')`, 'the crop');
+      const whole = await rects();
+      const waiting = await a.js(`(async () => {
+        const z = document.querySelector('#tab-background .crop-canvas').parentNode.querySelector('input[type=range]');
+        z.dispatchEvent(new Event('${by}')); z.value = ${zoom}; z.dispatchEvent(new Event('input')); z.dispatchEvent(new Event('change'));
+        document.querySelector('#pages [data-page=layout]').click();
+        return document.getElementById('source').value.match(/<cut[^>]*rect="[^"]*"/g).join();
+      })()`);
+      await a.settled(LAYOUT);
+      await a.tab(THEME);
+      const cut = await rects();
+      check(waiting === whole && cut !== whole, 'a crop ' + how + ', the tab pressed before it is cut: there on coming back: ' + whole + ' → ' + cut);
+    }
+
     // ---- not from a tab: asked as ever ----
     await b.send('Page.reload');
     await wait(300);
@@ -259,7 +277,7 @@ async function main() {
     await wait(500);
 
     // ---- 后退 to a page left before this window went on: the newer draft, not the older page writing over it ----
-    await a.js(`(async () => { const M = window.YoumoMaker, s = ${STORE.theme}, d = await M.draft(s); await M.keepDraft(s, M.doc(M.withName(d.doc.xml, '后来的'), d.doc.files, d.doc.layouts), d.env, window.YoumoTabs.me); window.__old = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); })()`);
+    await a.js(`(async () => { const M = window.YoumoMaker, s = ${STORE.theme}, d = await M.draft(s); await M.keepDraft(s, M.doc(M.withName(d.doc.xml, '后来的'), d.doc.files, d.doc.layouts), d.env, [], window.YoumoTabs.me); window.__old = true; window.dispatchEvent(new PageTransitionEvent('pageshow', { persisted: true })); })()`);
     await a.until(`!window.__old`, 'the page taken up anew');
     check(await a.settled(THEME) === 'on' && await a.name() === '后来的', '后退 to an older page: the newer draft, nothing asked: ' + await a.name());
 

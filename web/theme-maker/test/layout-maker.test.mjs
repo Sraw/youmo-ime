@@ -830,6 +830,8 @@ test('a key\'s attributes: width (snapped as dragged), rows=, kind, label and ac
   assert.equal(LE.labelProblem('other', '{punct:,}{punct:.}'), null);
   assert.match(LE.labelProblem('text', 'a{b'), /不能有 \{ 或 \}/);
   assert.match(LE.labelProblem('case', 'x}'), /不能有/);
+  assert.match(LE.labelProblem('case', 'QW'), /一个字母/);
+  assert.equal(LE.labelText('case', 'Q'), '{case:q}');
   assert.equal(LE.labelProblem('other', '{ime-name}'), null);
   assert.equal(LE.labelProblem('text', '你好'), null);
   for (const raw of [null, 'q', 'commit:你好', 'sym:BackSpace', 'layout:Number', 'shortcut:stroke_h', 'keypad:3', 'lang']) {

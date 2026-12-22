@@ -170,6 +170,10 @@
   // shows it where it was left
   const moved = new Map();
 
+  // a key's change waits for the next: longer than one held takes to start repeating, or holding it is a step each time
+  const KEYED_MS = 700;
+  const cropName = (orientation, variant) => (variant ? '深色版' : '') + ORIENTATIONS.find(([o]) => o === orientation)[1];
+
   // the crop box on the picture: a canvas of it, the box dragged, a slider zooms
   function cropper(api, d, orientation, variant) {
     const { h, row } = panels.ui;
@@ -209,20 +213,7 @@
       g.strokeRect(l, t, r - l, b - t);
     };
     // cut when let go: one step each time, undone like any other
-    let cutting = Promise.resolve();
-    const cut = () => {
-      const at = rect();
-      if (was && at.every((v, i) => Math.abs(v - was[i]) < 0.5)) return;
-      cutting = cutting.then(async () => {
-        try {
-          const made = await api.cutPicture(p.src, at);
-          moved.delete(key);
-          api.apply((x) => ops.setCut(x, orientation, made, variant));
-        } catch (e) {
-          api.toast('裁切失败：' + (e.message || e));
-        }
-      });
-    };
+    const cut = (ms = 0) => api.crop({ src: p.src, bytes, orientation, variant, rect: rect() }, ms, () => moved.delete(key));
     let drag = null;
     c.addEventListener('pointerdown', (e) => { drag = { x: e.clientX, y: e.clientY, cx: state.cx, cy: state.cy }; c.setPointerCapture(e.pointerId); });
     c.addEventListener('pointermove', (e) => {
@@ -239,9 +230,15 @@
     const up = () => { if (!drag) return; drag = null; cut(); };
     c.addEventListener('pointerup', up);
     c.addEventListener('pointercancel', up);
-    const zoom = h('input', { type: 'range', min: 1, max: 4, step: 0.05, value: state.zoom, on: { input: () => { state.zoom = +zoom.value; draw(); }, change: cut } });
+    let keyed = false;
+    const zoom = h('input', { type: 'range', min: 1, max: 4, step: 0.05, value: state.zoom, on: {
+      input: () => { state.zoom = +zoom.value; draw(); },
+      keydown: () => { keyed = true; },
+      pointerdown: () => { keyed = false; },
+      change: () => cut(keyed ? KEYED_MS : 0),
+    } });
     draw();
-    box.append(c, row('放大', zoom));
+    box.append(c, row(cropName(orientation, variant) + '放大', zoom));
     // what its handlers hold (the picture decoded, its crop, the keyboard's shape): another, and the tab's in-place
     // update (ui.js sync) puts this box in whole instead of keeping the old one's canvas and handlers
     box.dataset.key = key;
@@ -278,11 +275,13 @@
     const { h, row, slider } = panels.ui;
     const p = F.picture(d.xml, variant);
     el.append(h('p', {}, h('button', { type: 'button', textContent: p ? '换一张图片…' : '选图片…', on: { click: async () => {
+      const apply = api.applyLater();
       const made = await api.choosePicture();
-      if (made) api.apply((x) => ops.setPicture(x, made, variant));
+      if (made) apply((x) => ops.setPicture(x, made, variant));
     } } }), ' ', p && !p.animated ? h('button', { type: 'button', textContent: '转 90°', title: '照片躺着时把它转正', on: { click: async () => {
+      const apply = api.applyLater();
       const made = await api.turnPicture(p.src);
-      if (made) api.apply((x) => ops.setPicture(x, made, variant));
+      if (made) apply((x) => ops.setPicture(x, made, variant));
     } } }) : null, ' ', p ? h('button', { type: 'button', textContent: variant ? '去掉深色版的图片' : '去掉图片', on: { click: () => api.apply((x) => ops.setPicture(x, null, variant)) } }) : null));
     if (!p) { if (note) el.append(h('p', { className: 'muted', textContent: note })); return; }
     if (!variant) {
@@ -299,7 +298,7 @@
       el.append(h('label', { className: 'check' }, box, ' 键透出背景（字母、功能、回车、空格键都半透明，透出图片）'));
     }
     for (const [o, label] of ORIENTATIONS) {
-      el.append(h('h3', { textContent: (variant ? '深色版' : '') + label + '裁切（框是' + label + '键盘的形状，拖动、放大，松手就用上）' }));
+      el.append(h('h3', { textContent: cropName(o, variant) + '裁切（框是' + label + '键盘的形状，拖动、放大，松手就用上）' }));
       el.append(cropper(api, d, o, variant));
     }
     if (note) el.append(h('p', { className: 'muted', textContent: note }));

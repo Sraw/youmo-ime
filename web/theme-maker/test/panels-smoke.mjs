@@ -7,6 +7,7 @@ import { browser, chromium } from './cdp.mjs';
 import { aiTip } from './ai-tip.mjs';
 import { newcomer } from './newcomer.mjs';
 import { usability } from './usability.mjs';
+import { late } from './late.mjs';
 import { skinFixtures } from '../tools/make-skin-fixtures.mjs';
 
 const wait = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -755,6 +756,7 @@ async function main() {
     await newcomer({ b, js, check, url });
     await aiTip({ b, js, check, url, what: '主题' });
     await usability({ b, js, check, url });
+    await late({ b, js, check, url });
   } finally {
     await b.close();
     server.close();
