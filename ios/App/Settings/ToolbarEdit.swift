@@ -15,10 +15,16 @@ final class ToolbarEdit: ObservableObject {
 
     enum Tone { case hint, said, refused }
 
-    /// [expand] nil: it was not touched.
+    /// 显示展开按钮 and 按钮均匀排开.
+    private struct Switches: Equatable {
+        var expand: Bool
+        var even: Bool
+    }
+
+    /// [switches] nil: they were not touched.
     private struct Before {
         let stored: String
-        let expand: Bool?
+        let switches: Switches?
     }
 
     static let button: Int32 = 44
@@ -36,6 +42,7 @@ final class ToolbarEdit: ObservableObject {
 
     @Published private(set) var stored = ""
     @Published private(set) var expand = true
+    @Published private(set) var even = false
     @Published private(set) var held: String?
     /// Nil over nothing, or over where it already is.
     @Published private(set) var drop: Drop?
@@ -61,6 +68,9 @@ final class ToolbarEdit: ObservableObject {
     }
 
     var menuKey: Bool { barMenuShown(setting: expand, screenReader: screenReader) }
+    /// The closed bar's buttons evenly over it now.
+    var evenly: Bool { even && !menuKey }
+    private var switches: Switches { Switches(expand: expand, even: even) }
     var canUndo: Bool { !undos.isEmpty && held == nil }
 
     /// As it is, or with the held button let go where it is.
@@ -77,6 +87,7 @@ final class ToolbarEdit: ObservableObject {
     private func read() {
         stored = settings?.string(forKey: ToolbarWorks.key) ?? ""
         expand = settings?.object(forKey: ToolbarWorks.expandKey) as? Bool ?? true
+        even = settings?.object(forKey: ToolbarWorks.evenKey) as? Bool ?? false
     }
 
     /// The keyboard moved a button beside the page: an undo here would put that back too.
@@ -107,34 +118,42 @@ final class ToolbarEdit: ObservableObject {
         announce(words)
     }
 
-    private func save(_ now: String, expand on: Bool? = nil) {
-        guard now != stored || (on != nil && on != expand) else { return }
-        undos.append(Before(stored: stored, expand: on == nil ? nil : expand))
-        put(now, on)
+    private func save(_ now: String, _ to: Switches? = nil) {
+        guard now != stored || (to != nil && to != switches) else { return }
+        undos.append(Before(stored: stored, switches: to == nil ? nil : switches))
+        put(now, to)
     }
 
-    private func put(_ now: String, _ on: Bool?) {
+    private func put(_ now: String, _ to: Switches?) {
         if now.isEmpty { settings?.removeObject(forKey: ToolbarWorks.key) } else { settings?.set(now, forKey: ToolbarWorks.key) }
-        if let on { settings?.set(on, forKey: ToolbarWorks.expandKey) }
+        if let to {
+            settings?.set(to.expand, forKey: ToolbarWorks.expandKey)
+            settings?.set(to.even, forKey: ToolbarWorks.evenKey)
+        }
         read()
     }
 
     func undo() {
         refresh()
         guard let last = undos.popLast() else { return }
-        put(last.stored, last.expand)
+        put(last.stored, last.switches)
         say("已撤销")
     }
 
     func reset() {
         refresh()
-        save("", expand: true)
+        save("", Switches(expand: true, even: false))
         say("已恢复默认")
     }
 
     func showExpand(_ on: Bool) {
         refresh()
-        put(stored, on)
+        put(stored, Switches(expand: on, even: even))
+    }
+
+    func spaceEvenly(_ on: Bool) {
+        refresh()
+        put(stored, Switches(expand: expand, even: on))
     }
 
     // MARK: the menu
@@ -173,7 +192,7 @@ final class ToolbarEdit: ObservableObject {
         var to: (place: String, at: Int32?)?
         switch now {
         case let .bar(open, x):
-            to = barHeld(stored: stored, works: works, key: key, open: open, x: x, row: row, preferred: Self.button, menu: menuKey)
+            to = barHeld(stored: stored, works: works, key: key, open: open, even: evenly, x: x, row: row, preferred: Self.button, menu: menuKey)
                 .map { ($0.place, Int32($0.at)) }
         // let go in the panel it came out of, or ⋯ in its own, it was not moved
         case .panel: to = key == "more" || all(page.panel) ? nil : ("panel", nil)

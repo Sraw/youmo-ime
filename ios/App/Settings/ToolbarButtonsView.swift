@@ -23,7 +23,7 @@ struct ToolbarButtonsView: View {
                 if !compact { heading("平时", "一直在栏上") }
                 bar(page, open: false).placed("shut", Self.space)
                 if compact { Color.clear.frame(height: 4) } else {
-                    heading("展开后", edit.menuKey ? "点最左边的箭头才出来" : "在栏上横滑才出来").placed("open-heading", Self.space)
+                    heading("展开后", opensBy(page)).placed("open-heading", Self.space)
                 }
                 bar(page, open: true).placed("open", Self.space)
                 line.placed("line", Self.space)
@@ -86,7 +86,7 @@ struct ToolbarButtonsView: View {
 
     // turned: no headings over the bars, the switch scrolls with the panel
     private var compact: Bool { size.height > 0 && size.height < 420 && size.width > size.height }
-    private var short: Bool { size.height > 0 && size.height / large < 560 }
+    private var short: Bool { size.height > 0 && size.height / large < 620 }
 
     // MARK: the bars
 
@@ -108,7 +108,27 @@ struct ToolbarButtonsView: View {
         buttons.filter { mine || $0.key != edit.held }.map { Slot(key: $0.key, mine: mine) }
     }
 
+    @ViewBuilder
     private func bar(_ page: BarPage, open: Bool) -> some View {
+        if !open, edit.evenly, !(page.left + page.pinned).isEmpty { evenBar(page) } else { sidedBar(page, open: open) }
+    }
+
+    // the closed bar's buttons evenly over it, in one order; one alone on its own side
+    private func evenBar(_ page: BarPage) -> some View {
+        let all = slots(page.left, mine: true) + slots(page.pinned, mine: true)
+        return HStack(spacing: 0) {
+            if all.count == 1, page.left.isEmpty { Spacer(minLength: 0) }
+            ForEach(all) { s in
+                if s.key != all[0].key { Spacer(minLength: 0) }
+                slot(s, CGFloat(page.cell))
+            }
+            if all.count == 1, !page.left.isEmpty { Spacer(minLength: 0) }
+        }
+        .frame(height: 46)
+        .background(look.ground)
+    }
+
+    private func sidedBar(_ page: BarPage, open: Bool) -> some View {
         let bare = !page.toolbar.contains { $0.key != Self.more }
         // ⋯ alone there is in the arrow's place; nothing there, nothing to open
         let alone = edit.menuKey && page.toolbar.map(\.key) == [Self.more]
@@ -177,6 +197,11 @@ struct ToolbarButtonsView: View {
     }
 
     // MARK: under them
+
+    private func opensBy(_ page: BarPage) -> String {
+        if page.toolbar.isEmpty || edit.menuKey && page.toolbar.map(\.key) == [Self.more] { return "现在没有能展开的" }
+        return edit.menuKey ? "点最左边的箭头才出来" : "在栏上横滑才出来"
+    }
 
     private func heading(_ title: String, _ note: String) -> some View {
         (Text(title).bold() + Text("  " + note).font(.footnote).foregroundColor(.secondary))
@@ -271,13 +296,33 @@ struct ToolbarButtonsView: View {
     }
 
     private var expandRow: some View {
+        VStack(spacing: 0) {
+            arrowSwitch
+            evenSwitch
+        }
+        .padding(.vertical, 4)
+    }
+
+    private var evenSwitch: some View {
+        Toggle(isOn: Binding(get: { edit.even }, set: { edit.spaceEvenly($0) })) {
+            VStack(alignment: .leading, spacing: 2) {
+                Text("按钮均匀排开").font(.subheadline).foregroundColor(edit.expand ? .secondary : .primary)
+                Text(edit.expand ? "关掉「显示展开按钮」后才能用" : "平时栏上的按钮排满一行，间隔一样宽").font(.footnote).foregroundColor(.secondary)
+            }
+        }
+        .disabled(edit.expand)
+        .padding(.horizontal, 16).padding(.vertical, 6)
+        .accessibilityIdentifier("toolbar-even-spacing")
+    }
+
+    private var arrowSwitch: some View {
         Toggle(isOn: Binding(get: { edit.expand }, set: { edit.showExpand($0) })) {
             VStack(alignment: .leading, spacing: 2) {
                 Text("显示展开按钮").font(.subheadline)
                 Text("关掉后，在栏上横滑来展开").font(.footnote).foregroundColor(.secondary)
             }
         }
-        .padding(.horizontal, 16).padding(.vertical, 10)
+        .padding(.horizontal, 16).padding(.vertical, 6)
         .accessibilityIdentifier("toolbar-expand-button")
     }
 

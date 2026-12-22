@@ -21,6 +21,7 @@ import android.widget.FrameLayout
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ViewAnimator
+import androidx.constraintlayout.widget.ConstraintLayout
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.data.theme.Theme
 import org.fcitx.fcitx5.android.engine.rs.RustBarRules
@@ -50,7 +51,6 @@ import splitties.dimensions.dp
 import splitties.views.dsl.constraintlayout.after
 import splitties.views.dsl.constraintlayout.before
 import splitties.views.dsl.constraintlayout.centerVertically
-import splitties.views.dsl.constraintlayout.constraintLayout
 import splitties.views.dsl.constraintlayout.endOfParent
 import splitties.views.dsl.constraintlayout.lParams
 import splitties.views.dsl.constraintlayout.matchConstraints
@@ -116,7 +116,8 @@ class IdleUi(
     var onAddressRoom: ((Boolean) -> Unit)? = null
 
     /** Over the whole bar, both sides' buttons too: the first slot is the arrow back, and the right's last stays (idle_bar.rs covers). */
-    val covered: Boolean get() = currentState == Display.Clipboard || currentState == Display.InlineSuggestion || currentState == Display.Calculation
+    val covered: Boolean get() = currentState == Display.Clipboard || currentState == Display.InlineSuggestion ||
+        currentState == Display.Calculation || currentState == Display.Addresses
 
     val menuButton = ToolButton(ctx, BarIcons.menu(menuOpen), theme, toolbar).apply {
         iconRotation = menuRotation(menuOpen)
@@ -183,6 +184,12 @@ class IdleUi(
 
     private var arranged: ToolbarConfig.Layout? = null
 
+    // 按钮均匀排开, with no menu key: at rest the buttons stand over the whole bar
+    private var even = false
+
+    // the left ones, then the right ones, where they stand so now; else none
+    private var spots = emptyList<ToolbarConfig.Spot>()
+
     private var slots: ToolbarConfig.Slots? = null
 
     // null while it holds an older arrangement's or none
@@ -199,7 +206,11 @@ class IdleUi(
     }
 
     /** The same ones but for which are greyed only greyed anew. */
-    fun arrange(layout: ToolbarConfig.Layout) {
+    fun arrange(layout: ToolbarConfig.Layout, evenly: Boolean = false) {
+        if (evenly != even) {
+            even = evenly
+            sizeCells()
+        }
         if (layout == arranged) return
         val placed = arranged?.let { it.toolbar == layout.toolbar && it.pinned == layout.pinned && it.left == layout.left && it.menu == layout.menu && it.arranged == layout.arranged } == true
         arranged = layout
@@ -254,7 +265,7 @@ class IdleUi(
         slots = s
         showDigits(s.digits)
         showMenuKey()
-        onAddressRoom?.invoke(s.addresses)
+        onAddressRoom?.invoke(currentState == Display.Addresses || s.addresses && !even)
         buttonsUi.cellPx = cell
         (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt) + (0 until leftBar.childCount).map(leftBar::getChildAt)).forEach {
             if (it.layoutParams.width != cell) {
@@ -262,19 +273,36 @@ class IdleUi(
                 it.requestLayout()
             }
         }
+        spread(cell, end)
         val last = pinnedBar.childCount - 1
-        for (i in 0..last) margin(pinnedBar.getChildAt(i), if (i == last) end else 0)
         val sides = (0 until last).map(pinnedBar::getChildAt) + (0 until leftBar.childCount).map(leftBar::getChildAt)
         sides.forEach { it.visibility = if (covered) View.GONE else View.VISIBLE }
         // none pinned to make way: the middle ends short of the end slot and the pet, as the numbers do
         val middleEnd = if (last < 0 && end > 0) cell + end else 0
         listOf(animator, workUi).forEach { margin(it, start, middleEnd) }
-        margin(pinnedBar, start)
+        margin(pinnedBar, if (spots.isEmpty()) start else 0)
         margin(numberRow, if (start > 0) cell + start else 0, if (end > 0) cell + end else 0)
         if (currentState == Display.Toolbar) showToolbar()
         val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(ICON_MARGIN_DP)).coerceAtLeast(1)
         (listOf(menuButton) + made.values).forEach { it.fixIconSize(icon) }
         if (moreOnly != wasMoreOnly) onMoreOnlyChanged?.invoke()
+    }
+
+    // each stands off the one before it: evenly, or the right's last alone off a pet of [end] at the bar's end
+    private fun spread(cell: Int, end: Int) {
+        val (left, right) = leftBar.childCount to pinnedBar.childCount
+        // what is said of the dictionaries stands in the middle
+        val spreads = even && currentState == Display.Empty && workShown == null
+        spots = if (spreads) RustBarRules.spread(root.width, cell, left, right, petStartPx, petEndPx) else emptyList()
+        for (i in 0 until left) margin(leftBar.getChildAt(i), gapBefore(i, cell))
+        for (i in 0 until right) {
+            val before = when {
+                spots.isEmpty() -> if (i == right - 1) end else 0
+                i == 0 -> 0
+                else -> gapBefore(left + i, cell)
+            }
+            margin(pinnedBar.getChildAt(i), before)
+        }
     }
 
     // after the left's, where nothing of theirs moves for it
@@ -287,6 +315,9 @@ class IdleUi(
         digits.visibility = View.VISIBLE
         if (on) leftBar.addView(digits, LinearLayout.LayoutParams(ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)), ctx.dp(KawaiiBarComponent.heightDp(ctx))))
     }
+
+    // the right's first stands off the left's last by the two layouts' own ends
+    private fun gapBefore(i: Int, cell: Int) = if (i == 0 || spots.isEmpty()) 0 else spots[i].at - spots[i - 1].at - cell
 
     // narrower slots for the pet's may make it as many more
     private fun slotsWithPet(layout: ToolbarConfig.Layout, preferred: Int): ToolbarConfig.Slots {
@@ -360,12 +391,14 @@ class IdleUi(
     private val swipesHere get() = currentState == Display.Toolbar ||
         currentState == Display.Empty && (0 until emptyBar.childCount).none { emptyBar.getChildAt(it).visibility == View.VISIBLE }
 
+    private fun across(x: Float, y: Float) =
+        RustBarRules.swipedAcross(x, y, cellPx.toFloat().coerceAtLeast(ctx.dp(SWIPE_DP).toFloat()))
+
     private val animator = object : ViewAnimator(ctx) {
         private var downX = 0f
         private var downY = 0f
 
-        private fun across(e: MotionEvent) =
-            RustBarRules.swipedAcross(e.x - downX, e.y - downY, cellPx.toFloat().coerceAtLeast(dp(SWIPE_DP).toFloat()))
+        private fun across(e: MotionEvent) = across(e.x - downX, e.y - downY)
 
         // taken from a button it began on once it is a swipe across: the button gets a cancel, no tap
         override fun onInterceptTouchEvent(e: MotionEvent): Boolean {
@@ -419,8 +452,10 @@ class IdleUi(
 
     /** Said only while the bar is empty: the toolbar, a clipboard or autofill suggestion keep their place. */
     fun showWork(text: String?, percent: Int) {
+        val shows = (text == null) != (workShown == null)
         workShown = text
         workBar.progress = percent
+        if (shows) sizeCells()
         layOutWork()
     }
 
@@ -451,7 +486,50 @@ class IdleUi(
         }
     }
 
-    private val idleBody = constraintLayout {
+    /**
+     * On the evenly spaced bar a touch between two buttons is the nearer's, slid onto it, and a swipe across may begin on
+     * any of them, there being no empty middle; but one on 收起 itself is its own.
+     */
+    private inner class Body : ConstraintLayout(ctx) {
+        private var slid = 0f
+        private var downX = 0f
+        private var downY = 0f
+        private var swipes = false
+
+        override fun dispatchTouchEvent(e: MotionEvent): Boolean {
+            if (e.actionMasked == MotionEvent.ACTION_DOWN) began(e)
+            e.offsetLocation(slid, 0f)
+            return super.dispatchTouchEvent(e).also { e.offsetLocation(-slid, 0f) }
+        }
+
+        private fun began(e: MotionEvent) {
+            downX = e.x
+            downY = e.y
+            slid = 0f
+            swipes = false
+            val rtl = layoutDirection == LAYOUT_DIRECTION_RTL
+            val x = if (rtl) width - e.x else e.x
+            val i = spots.indexOfFirst { x >= it.from && x < it.to }
+            if (i < 0) return
+            val at = spots[i].at.toFloat()
+            val on = x.coerceIn(at, at + cellPx - 1)
+            slid = if (rtl) x - on else on - x
+            val button = (if (i < leftBar.childCount) leftBar.getChildAt(i) else pinnedBar.getChildAt(i - leftBar.childCount)) as ToolButton
+            swipes = onSwipedAcross != null && (slid != 0f || !button.swipeEnabled)
+        }
+
+        private fun across(e: MotionEvent) = across(e.x - slid - downX, e.y - downY)
+
+        override fun onInterceptTouchEvent(e: MotionEvent) = swipes && e.actionMasked == MotionEvent.ACTION_MOVE && across(e)
+
+        @SuppressLint("ClickableViewAccessibility")
+        override fun onTouchEvent(e: MotionEvent): Boolean {
+            if (swipes && e.actionMasked == MotionEvent.ACTION_UP && across(e)) onSwipedAcross?.invoke()
+            return swipes
+        }
+    }
+
+    private val idleBody = Body().apply {
         // at a small 候选字号 still 40 dp wide, a finger's target
         val size = dp(KawaiiBarComponent.heightDp(ctx))
         val buttonWidth = dp(KawaiiBarComponent.buttonWidthDp(ctx))
@@ -604,7 +682,7 @@ class IdleUi(
             setAnimation(motion)
         }
         when (state) {
-            Display.Empty -> animator.displayedChild = 0
+            Display.Empty, Display.Addresses -> animator.displayedChild = 0
             Display.Toolbar -> {
                 showToolbar()
                 animator.displayedChild = 1

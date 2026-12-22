@@ -2,10 +2,10 @@
 // the toolbar's buttons while it is open, those pinned at the right; and ⋯'s panel over the keys. Which, where and how wide is the board crate's.
 import { inputMethodEngine } from '@kit.IMEKit';
 import {
-  AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, barSwipedAcross, BarToggle,
+  AddressOffer, barIcon, BarButton, BarFold, barMenu, barMenuShown, barMoved, BarPlace, barPressMenu, BarSlots, BarSpot, barSpread, barSwipedAcross, BarToggle,
   menuIcon, SceneBarLook, toolbarSlots
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barMovedSaid, barName } from '../common/BarButtons';
+import { BAR_BUTTON, BAR_NAMES, BAR_WORKS, barChoice, barMovedSaid, barName, barWithPins } from '../common/BarButtons';
 import { TouchGuide } from './Speech';
 import { ENGLISH, SETTINGS_PAGE, THEMES_PAGE, TOOLBAR_PAGE } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
@@ -103,6 +103,11 @@ function slotsNow(): BarSlots {
   return toolbarSlots(Typing.toolbar(), TOOLBAR.works, TOOLBAR.room, BAR_BUTTON, TOOLBAR.reserved, !TOOLBAR.menu);
 }
 
+function hereNow(): string[] {
+  const all = toolbarSlots(Typing.toolbar(), BAR_WORKS, TOOLBAR.room, BAR_BUTTON, 0, !TOOLBAR.menu);
+  return barWithPins(TOOLBAR.works, all.left.concat(all.pinned).map((b: BarButton) => b.key));
+}
+
 export function openToolbarPage(): void {
   TOOLBAR.pressing = '';
   TOOLBAR.more = false;
@@ -111,7 +116,7 @@ export function openToolbarPage(): void {
 
 // where a held button can go from here
 export function placesOf(key: string): BarPlace[] {
-  const menu = barMenu(Typing.toolbar(), TOOLBAR.works, key, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
+  const menu = barMenu(Typing.toolbar(), hereNow(), key, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
   return menu === null ? [] : menu.places.filter((p: BarPlace) => p.place !== menu.here);
 }
 
@@ -120,7 +125,7 @@ export function choose(key: string, place: string): void {
   TOOLBAR.pressing = '';
   TOOLBAR.more = TOOLBAR.pressingInPanel;
   const before = Typing.toolbar();
-  const moved = barMoved(before, TOOLBAR.works, key, place, undefined, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
+  const moved = barMoved(before, hereNow(), key, place, undefined, TOOLBAR.room, BAR_BUTTON, TOOLBAR.menu, TOOLBAR.reserved);
   if (moved === null) {
     Typing.tell('栏太窄，放不下');
     return;
@@ -294,6 +299,9 @@ export struct Toolbar {
   @Local pet: PetHost = PET;
   // cells a pet sunk into the bar's start and end takes
   private petRoom: number[] = [0, 0];
+  // 按钮均匀排开 at rest: the buttons' spots by their keys, else empty
+  private spots: Map<string, BarSpot> = new Map();
+  private even: boolean = false;
   // a button's width, as row() last laid the bar out: slots() is two calls into the engine's library
   private cell: number = 0;
   // an arrow's timer while it is held, on the keyboard's clock so a harness steps it; its touch stepped already, so the
@@ -399,6 +407,8 @@ export struct Toolbar {
     this.state.reserved = reserved;
     this.state.moreOnly = s.moreOnly;
     this.state.room = row;
+    this.even = hidden && Typing.toolbarEven();
+    this.state.fold.evenly(this.even);
     // s.menu is off too while there is nothing to open, which a button moved there brings back
     this.state.menu = !hidden;
     this.state.works = works(this.shown);
@@ -410,11 +420,25 @@ export struct Toolbar {
     return cells > 0 ? [{ key: key, icon: `${cells * cell}` }] : [];
   }
 
+  // the closed bar's buttons evenly over all of it, none under a pet
+  private spread(left: BarButton[], right: BarButton[]): BarButton[] {
+    const all = left.concat(right);
+    const inside = (reach: number): number => reach / PANEL_ROOM.density;
+    barSpread(this.wide, this.cell, left.length, right.length, inside(this.pet.reachStart), inside(this.pet.reachEnd))
+      .forEach((s: BarSpot, i: number) => this.spots.set(all[i].key, s));
+    return left.length === 0 && right.length === 1 ? [{ key: '', icon: '' }, right[0]] : all;
+  }
+
+  private spotOf(key: string): BarSpot {
+    return this.spots.get(key) ?? { at: 0, from: 0, to: this.cell };
+  }
+
   // the buttons left to right, '' for the room between the open toolbar and those at the right
   private row(): BarButton[] {
     const s = this.slots(this.state.turns + this.sums.turns);
     this.cell = s.cell;
     const open = this.state.fold.open(s.moreOnly);
+    this.spots.clear();
     const key: BarButton = { key: s.moreOnly ? MORE : 'menu', icon: s.moreOnly ? MORE : menuIcon(open) };
     const gap: BarButton = { key: '', icon: '' };
     const shown = (b: BarButton): BarButton => ({ key: b.key, icon: iconOf(b, this.shown) });
@@ -437,9 +461,15 @@ export struct Toolbar {
       const offer: BarButton = { key: CLIP, icon: clipPreview(CLIP_HINT.text, CLIP_HINT.masked) };
       return back.concat(start, [gap, offer, gap], last);
     }
+    const addresses: BarButton = { key: ADDRESS, icon: '' };
+    if (this.state.fold.addressesShown()) {
+      return back.concat(start, [addresses], last);
+    }
+    if (this.even && !open) {
+      return this.spread(s.left.map(shown), pinned);
+    }
     if ((!open || s.moreOnly) && s.addresses && this.addresses.offers.length > 0) {
-      const offer: BarButton = { key: ADDRESS, icon: '' };
-      return menu.concat(start, [offer], right);
+      return menu.concat(start, [addresses], right);
     }
     // ⋯ alone is the menu key itself
     return menu.concat(start, open && !s.moreOnly ? s.toolbar.map(shown) : [], [gap], right);
@@ -569,7 +599,8 @@ export struct Toolbar {
             BarIcon({ icon: this.icons.get(b.icon), color: lit(b.key, this.shown, this.colors, this.bar.look) })
           }
           .opacity(faint(b.key, this.shown))
-          .width(this.cell)
+          .width(this.spotOf(b.key).to - this.spotOf(b.key).from)
+          .padding({ left: this.spotOf(b.key).at - this.spotOf(b.key).from, right: this.spotOf(b.key).to - this.spotOf(b.key).at - this.cell })
           .height('100%')
           .accessibilityGroup(true)
           .accessibilityText(b.key === 'menu' ? (b.icon === menuIcon(true) ? '隐藏工具栏' : '展开工具栏') :
@@ -584,7 +615,7 @@ export struct Toolbar {
           .onDisAppear(() => this.arrowGone(b.key))
           .id(`bar-${b.key === BACK ? 'menu' : b.key}`)
         }
-      }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${this.cell}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)
+      }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${this.cell}:${JSON.stringify(this.spotOf(b.key))}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)
     }
     .width('100%')
     .height('100%')

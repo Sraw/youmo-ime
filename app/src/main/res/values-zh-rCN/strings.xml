@@ -556,10 +556,14 @@
     <string name="toolbar_said_undone">已撤销</string>
     <string name="toolbar_expand_button">显示展开按钮</string>
     <string name="toolbar_expand_button_summary">关掉后，在栏上横滑来展开</string>
+    <string name="toolbar_even_spacing">按钮均匀排开</string>
+    <string name="toolbar_even_spacing_summary">平时栏上的按钮排满一行，间隔一样宽</string>
+    <string name="toolbar_even_spacing_needs">关掉「显示展开按钮」后才能用</string>
     <string name="toolbar_section_shut">平时</string>
     <string name="toolbar_section_shut_note">一直在栏上</string>
     <string name="toolbar_section_open">展开后</string>
     <string name="toolbar_section_open_note">点最左边的箭头才出来</string>
+    <string name="toolbar_section_open_none">现在没有能展开的</string>
     <string name="toolbar_section_open_swipe">在栏上横滑才出来</string>
     <string name="toolbar_section_panel">面板</string>
     <string name="toolbar_section_panel_note">不在栏上的都在这里</string>

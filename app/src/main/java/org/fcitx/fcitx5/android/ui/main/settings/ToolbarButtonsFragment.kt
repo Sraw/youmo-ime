@@ -44,8 +44,10 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
     // as this page last read or wrote it: another value is the keyboard's, or a restored backup's
     private var stored = ""
 
-    /** [expand] null: it was not touched. */
-    private class Before(val stored: String, val expand: Boolean?)
+    private data class Switches(val expand: Boolean, val even: Boolean)
+
+    /** [switches] null: they were not touched. */
+    private class Before(val stored: String, val switches: Switches?)
 
     private val undos = ArrayDeque<Before>()
 
@@ -105,7 +107,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         val room = room()
         editor.show(
             ToolbarEditor.Shown(
-                RustBarRules.toolbarPage(now, room), room.menu, prefs.toolbarExpandButton.getValue(), hiddenOpen,
+                RustBarRules.toolbarPage(now, room), room.menu, prefs.toolbarExpandButton.getValue(), prefs.toolbarEvenSpacing.getValue(), hiddenOpen,
                 RustBarRules.toolbarPage(now, room(screens().second)).toolbar.toSet(),
                 held, goes.takeIf { moved != null }, moved?.displaced.orEmpty(), goes.takeIf { moved == null }, twoFree,
             )
@@ -117,17 +119,22 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     private fun idle() = editor.say(getString(R.string.toolbar_drag_hint), canUndo = undos.isNotEmpty())
 
-    private fun save(now: String, expand: Boolean? = null) {
-        val wasExpand = prefs.toolbarExpandButton.getValue()
-        if (now == stored && (expand == null || expand == wasExpand)) return
-        undos.addLast(Before(stored, expand?.let { wasExpand }))
-        put(now, expand)
+    private fun switches() = Switches(prefs.toolbarExpandButton.getValue(), prefs.toolbarEvenSpacing.getValue())
+
+    private fun save(now: String, switches: Switches? = null) {
+        val was = switches()
+        if (now == stored && (switches == null || switches == was)) return
+        undos.addLast(Before(stored, switches?.let { was }))
+        put(now, switches)
     }
 
-    private fun put(now: String, expand: Boolean?) {
+    private fun put(now: String, switches: Switches?) {
         stored = now
         prefs.toolbarButtons.setValue(now)
-        expand?.let(prefs.toolbarExpandButton::setValue)
+        switches?.let {
+            prefs.toolbarExpandButton.setValue(it.expand)
+            prefs.toolbarEvenSpacing.setValue(it.even)
+        }
         show()
     }
 
@@ -175,7 +182,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
             // ⋯ does not go in its own panel
             Over.Panel -> (Place.Panel to null).takeIf { button != ToolbarButton.More }
             Over.Hidden -> Place.Hidden to null
-            is Over.Bar -> RustBarRules.toolbarHeld(stored, button, over.open, over.x, room)
+            is Over.Bar -> RustBarRules.toolbarHeld(stored, button, over.open, over.x, room, even = prefs.toolbarEvenSpacing.getValue() && !room.menu)
         }
         // let go in the panel it came out of, it was not moved
         val page = RustBarRules.toolbarPage(stored, room)
@@ -218,13 +225,19 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     override fun undo() {
         val last = undos.removeLastOrNull() ?: return
-        put(last.stored, last.expand)
+        put(last.stored, last.switches)
         say(getString(R.string.toolbar_said_undone))
     }
 
     override fun expandButton(shown: Boolean) {
         if (prefs.toolbarExpandButton.getValue() == shown) return
         prefs.toolbarExpandButton.setValue(shown)
+        show()
+    }
+
+    override fun evenSpacing(on: Boolean) {
+        if (prefs.toolbarEvenSpacing.getValue() == on) return
+        prefs.toolbarEvenSpacing.setValue(on)
         show()
     }
 
@@ -235,13 +248,14 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     @VisibleForTesting
     internal fun reset() {
-        save("", expand = true)
+        save("", Switches(expand = true, even = false))
         say(getString(R.string.toolbar_said_reset))
     }
 
     override fun reveal(id: String, found: (View) -> Unit) {
         when (id) {
             EXPAND -> found(editor.expand)
+            EVEN -> found(editor.even)
             HIDDEN -> {
                 fold(true)
                 found(editor.hiddenTitle)
@@ -267,15 +281,18 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
         outState.putString(STORED, stored)
         outState.putBoolean(OPEN, hiddenOpen)
         outState.putStringArray(UNDOS, undos.map { it.stored }.toTypedArray())
-        outState.putStringArray(EXPANDS, undos.map { it.expand?.toString().orEmpty() }.toTypedArray())
+        outState.putStringArray(SWITCHES, undos.map { b -> b.switches?.let { "${it.expand} ${it.even}" }.orEmpty() }.toTypedArray())
     }
 
     private fun restore(state: Bundle) {
         hiddenOpen = state.getBoolean(OPEN)
         undos.clear()
         if (state.getString(STORED) != stored) return
-        val expands = state.getStringArray(EXPANDS).orEmpty()
-        state.getStringArray(UNDOS).orEmpty().forEachIndexed { i, s -> undos.addLast(Before(s, expands[i].toBooleanStrictOrNull())) }
+        val switches = state.getStringArray(SWITCHES).orEmpty()
+        state.getStringArray(UNDOS).orEmpty().forEachIndexed { i, s ->
+            val was = switches[i].split(' ').takeIf { it.size == 2 }
+            undos.addLast(Before(s, was?.let { (expand, even) -> Switches(expand.toBoolean(), even.toBoolean()) }))
+        }
     }
 
     override fun onDestroyView() {
@@ -286,15 +303,17 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     companion object : SearchablePage {
         private const val EXPAND = "view:toolbar/expand"
+        private const val EVEN = "view:toolbar/even"
         private const val HIDDEN = "view:toolbar/hidden"
         private const val STORED = "stored"
         private const val OPEN = "hiddenOpen"
         private const val UNDOS = "undos"
-        private const val EXPANDS = "expands"
+        private const val SWITCHES = "switches"
 
         override fun searchEntries(context: Context) = listOf(
             PageEntry(context.getString(R.string.toolbar_reset), "view:toolbar/reset", where = R.string.search_where_corner),
             PageEntry(context.getString(R.string.toolbar_expand_button), EXPAND),
+            PageEntry(context.getString(R.string.toolbar_even_spacing), EVEN, summary = context.getString(R.string.toolbar_even_spacing_summary)),
             PageEntry(context.getString(R.string.toolbar_hidden), HIDDEN, summary = context.getString(R.string.toolbar_section_hidden_note)),
         )
     }

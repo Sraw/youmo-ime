@@ -100,7 +100,7 @@ object ToolbarConfig {
         val menu: Boolean = true,
         /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
         val panel: List<ToolbarButton> = emptyList(),
-        /** The user has moved a button in 0.8.0 or later: before, two slots stay between the sides. */
+        /** The user has put a button on a side in 0.8.0 or later: before, two slots stay between the sides. */
         val arranged: Boolean = true,
     )
 
@@ -120,6 +120,9 @@ object ToolbarConfig {
         val addresses: Boolean = true,
         val digits: Boolean = false,
     )
+
+    /** A button of the evenly spaced bar: its slot begins at [at], and a touch from [from] until [to] is its. */
+    data class Spot(val at: Int, val from: Int, val to: Int)
 
     /** The bar a button has to fit on: the menu key there or not, [reserved] slots a pet's; [digits]: a password's 数字行 has one of the toolbar's. */
     data class Room(val rowPx: Int, val preferredPx: Int, val menu: Boolean, val reserved: Int = 0, val digits: Boolean = false)

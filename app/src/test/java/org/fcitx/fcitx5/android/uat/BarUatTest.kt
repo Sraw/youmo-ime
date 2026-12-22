@@ -370,7 +370,7 @@ class BarUatTest {
         respond()
         assertEquals("all back where they were", before, buttons())
         fun strips() = KeyboardHarness.all(h.bar).count { it is HorizontalScrollView && h.shown(it) }
-        // the arrow puts them away till the password manager answers anew
+        // the arrow puts them away for the field, however often the password manager answers again
         respond(login(false))
         h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
         h.after(500)
@@ -386,7 +386,15 @@ class BarUatTest {
         assertEquals("folded again", 0, strips())
         assertEquals(before, buttons())
         respond(login(false))
-        assertEquals("a new answer", 1, strips())
+        assertEquals("another answer as the user types", 0, strips())
+        h.service.onStartInput(h.info, true)
+        h.service.onStartInputView(h.info, true)
+        respond(login(false))
+        assertEquals("the field restarted in place", 0, strips())
+        h.start()
+        h.relayout()
+        respond(login(false))
+        assertEquals("a new field", 1, strips())
         // moved from the right to the toolbar while it made way: shown there once the logins go
         toolbarButtons.setValue("emoji,|,handwriting,voice,hide")
         h.idle()

@@ -121,21 +121,47 @@ final class ToolbarEditTests: XCTestCase {
         e.letGo()
     }
 
+    // @Uat("TB-372")
+    func testAPinAwayForNowKeepsItsSlot() {
+        let stored = "clipboard,|,emoji,word_hint,hide,|,theme,+"
+        let all = barSlots(stored: stored, works: ToolbarWorks.names.map(\.key), row: 390, preferred: ToolbarEdit.button, menuHidden: false)
+        XCTAssertEqual(ToolbarWorks.withPins(["emoji", "theme", "hide", "clipboard"], all), ["emoji", "theme", "hide", "clipboard", "word_hint"])
+    }
+
     // @Uat("TB-392")
     func testEachChangeIsUndoneInTurnAndTheDefaultToo() {
         let e = page()
         e.showExpand(false)
+        e.spaceEvenly(true)
         e.choose("clipboard", "hidden")
         let one = stored
         e.reset()
         XCTAssertEqual(stored, "")
-        XCTAssertTrue(e.expand, "the expand button with it")
+        XCTAssertTrue(e.expand && !e.even, "the switches with it")
         e.undo()
         XCTAssertEqual(stored, one)
-        XCTAssertFalse(e.expand)
+        XCTAssertTrue(!e.expand && e.even)
         e.undo()
         XCTAssertEqual(stored, "")
         XCTAssertFalse(e.canUndo)
+    }
+
+    // @Uat("TB-396")
+    func testEvenlySpacedOneIsDraggedAmongAllInOrder() {
+        settings.set("punctuation,|,emoji,quick_input,hide", forKey: ToolbarWorks.key)
+        let e = page()
+        e.spaceEvenly(true)
+        XCTAssertFalse(e.evenly, "not while the arrow is on the bar")
+        e.showExpand(false)
+        XCTAssertTrue(e.evenly)
+        e.lift("punctuation")
+        e.hold(over: .bar(open: false, x: 0.35))
+        e.dropped()
+        XCTAssertEqual(keys(e.before.pinned), ["emoji", "punctuation", "quick_input", "hide"])
+        e.screenReader = true
+        XCTAssertFalse(e.evenly, "a screen reader has the arrow")
+        e.showExpand(true)
+        XCTAssertTrue(e.even, "kept")
     }
 
     // @Uat("TB-392")

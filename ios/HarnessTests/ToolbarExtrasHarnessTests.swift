@@ -89,6 +89,43 @@ final class ToolbarExtrasHarnessTests: HarnessCase {
         step("49-toolbar-pinned")
     }
 
+    /// 按钮均匀排开 with no menu key: three buttons over the whole bar, which opened has its row as ever.
+    // @Uat("TB-396")
+    func testEvenSpacing() throws {
+        try launch()
+        idleBar()
+        h.hide()
+        h.settings.set("cursor_move,|,emoji,clipboard,hide", forKey: ToolbarWorks.key)
+        h.settings.set(false, forKey: ToolbarWorks.expandKey)
+        h.settings.set(true, forKey: ToolbarWorks.evenKey)
+        h.show()
+        XCTAssertTrue(app.buttons["bar-hide"].waitForExistence(timeout: 5), app.debugDescription)
+        if app.buttons["bar-cursor_move"].exists { flipBar() }
+        let row = app.otherElements["toolbar"].frame
+        let frames = ["emoji", "clipboard", "hide"].map { app.buttons["bar-\($0)"].frame }
+        XCTAssertEqual(frames[0].minX, row.minX, accuracy: 0.5)
+        XCTAssertEqual(frames[2].maxX, row.maxX, accuracy: 0.5)
+        XCTAssertEqual(frames[0].maxX, frames[1].minX, accuracy: 0.5, "no dead spot")
+        XCTAssertEqual(frames[1].midX, row.midX, accuracy: 0.5)
+        step("80-even-spacing")
+        flipBar()
+        XCTAssertTrue(app.buttons["bar-cursor_move"].waitForExistence(timeout: 5))
+        let cell = app.buttons["bar-hide"].frame.width
+        XCTAssertEqual(app.buttons["bar-emoji"].frame.minX, row.maxX - 3 * cell, accuracy: 0.5, "the opened row as ever")
+    }
+
+    // by the arrow, shown for the while: a swipe's recognizer is a UI test's
+    private func flipBar() {
+        h.settings.set(true, forKey: ToolbarWorks.expandKey)
+        h.hide()
+        h.show()
+        XCTAssertTrue(app.buttons["bar-menu"].waitForExistence(timeout: 5), app.debugDescription)
+        app.buttons["bar-menu"].tap()
+        h.settings.set(false, forKey: ToolbarWorks.expandKey)
+        h.hide()
+        h.show()
+    }
+
     /// A long press in ⋯'s panel: the bar's menu, the panel open under it and after it; 清掉最近 put on the toolbar, and back
     /// with the undo; hidden, gone from the panel.
     // @Uat("TB-381")

@@ -624,8 +624,8 @@
 ### TB-90 [P1] 密码管理器的建议很多时，栏上左右滑，内容跟着手指走，下面没有滚动条
 - **前提**：B0，Android 11 或更新；装上假的密码管理器 autofill-dummy（`~/workspace/android-test-tools/autofill-dummy`，见它的 README）并设成自动填充服务，给它 15 个账号和一个钉住的锁：`adb shell am broadcast -n dev.sraw.autofilldummy/.ConfigReceiver --ei count 15 --ez pinned true`。
 - **操作**：测试台打开登录页（`--es page login`），点「用户名」框；栏上出现账号建议后，在建议上按住往左划一段（截图）；松手后贴着栏的下沿（建议下面的空隙）按住往左划；再往右划回去；点第二个账号。
-- **预期**：建议出来时右边的表情、手写、语音让开，建议从左边的 › 一直排到最右边的 ⌄ 前面，⌄ 和没建议时在同一个位置（截图对比）；建议一个挨一个排在栏上，锁钉在 ⌄ 左边不动；往左划时建议跟着手指往左走、露出后面的账号，往右划跟着往右走，在建议上、建议之间、贴着下沿划都一样，没有反过来走的时候；栏下沿没有一条会动的细条（滚动条），划的时候、划完都没有。点第二个账号，用户名框填上 dsapp-test2、密码框填上密码，建议消失，表情、手写、语音回到原处。放在左边的按钮也一样让开、回来。再点「用户名」框，点最左的箭头：建议收起、工具栏展开；点 **123** 再点返回、点箭头收起工具栏，建议都不回来；离开这个框再点进来，建议又有了。
-- **JVM**：`InlineSuggestionsUiTest.theChipsStripHasNoScrollbar`（建议条里没有画滚动条的 View）、`BarUatTest.loginsTakeTheRightsButtonsRoomAndTheEndOneStays`（有建议时右边只剩 ⌄、位置不变，建议条往右伸过原来按钮的地方；建议没了按钮回原处；点箭头后不再自己回来，新的建议来了才有）；真的建议是密码管理器那边画的，要在模拟器或真机上手工跑。
+- **预期**：建议出来时右边的表情、手写、语音让开，建议从左边的 › 一直排到最右边的 ⌄ 前面，⌄ 和没建议时在同一个位置（截图对比）；建议一个挨一个排在栏上，锁钉在 ⌄ 左边不动；往左划时建议跟着手指往左走、露出后面的账号，往右划跟着往右走，在建议上、建议之间、贴着下沿划都一样，没有反过来走的时候；栏下沿没有一条会动的细条（滚动条），划的时候、划完都没有。点第二个账号，用户名框填上 dsapp-test2、密码框填上密码，建议消失，表情、手写、语音回到原处。放在左边的按钮也一样让开、回来。再点「用户名」框，点最左的箭头：建议收起、工具栏展开；点 **123** 再点返回、点箭头收起工具栏，再打两三个字母（密码管理器会再给一次），建议都不回来；离开这个框再点进来，建议又有了。
+- **JVM**：`InlineSuggestionsUiTest.theChipsStripHasNoScrollbar`（建议条里没有画滚动条的 View）、`BarUatTest.loginsTakeTheRightsButtonsRoomAndTheEndOneStays`（有建议时右边只剩 ⌄、位置不变，建议条往右伸过原来按钮的地方；建议没了按钮回原处；点箭头后这个框里再给一次建议、框原地重开都不回来，换了框才有）；真的建议是密码管理器那边画的，要在模拟器或真机上手工跑。
 
 
 ### TB-93 [P0] 鸿蒙：剪贴板面板里点「粘贴」上屏并记下，能收藏、搜索、切词、删除
@@ -869,7 +869,7 @@
 - **前提**：B0，没改过工具栏按钮。
 - **操作**：展开工具栏，长按 **剪贴板**（截图）；点 **放到左边**（截图）；点菜单键收起（截图）；再长按左边的 **剪贴板**（截图）；按返回关掉菜单，点提示条上的 **撤销**。再把 **撤销**、**重做**、**文本编辑** 都放到左边，再长按 **剪贴板** 看菜单。
 - **预期**：长按弹出 **放到左边**、**放到右边**、**从工具栏移除**、**隐藏**、**工具栏设置…**；点后马上存下，提示「剪贴板在左边了」带 **撤销**；收起后剪贴板在菜单键右边，右边的表情、手写、语音、收起不挪；长按左边的是 **放到右边**、**展开后显示**、**从工具栏移除**、**隐藏**、**工具栏设置…**；撤销后回到展开栏里原来的位置。两边放满（十格的栏放九个，留一格给 ⋯）时，**放到左边**、**放到右边** 是灰的，写着「（满了）」，**展开后显示** 是灰的，写着「（要空出两格）」，都点不了；拿下一个，放到两边的能点，**展开后显示** 还是灰的；拿下两个就都能点。展开栏里的 **向左 / 向右移动光标**、**切换输入法** 长按也是这个菜单；放到两边后长按还是一直移光标、弹输入法列表。iPhone、鸿蒙一样（菜单盖在键盘上，iPhone 的 **工具栏设置…** 提示去 App 里设置）。
-- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsGreyAndSaysSo`；规则见 Rust 的 `toolbar::tests` 和 `toolbar_edit_tests`；iPhone 见 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；设备上冒烟一遍。
+- **JVM**：`ToolbarPinUatTest.aLongPressPinsTheClipboardLeftWhereItStaysFoldedAndAnUndoPutsItBack`、`aPinTheBarHasNoRoomForIsGreyAndSaysSo`、`aPinAwayInAPasswordFieldKeepsItsSlot`；规则见 Rust 的 `toolbar::tests` 和 `toolbar_edit_tests`；iPhone 见 harness 的 `ToolbarExtrasHarnessTests.testToolbarPin`；设备上冒烟一遍。
 - **鸿蒙**：`harmony/tools/harness.sh` 的 TypingHarness.aPinWithNoRoomIsRefused（放不下时说一句、不改，有地方后放得上）、`entry/src/test/BarButtons.test.ets`（菜单的词）；设备上手工冒烟一遍。
 - **自动**：鸿蒙的键盘写进自己的设置文件，设置页再写时以设置页为准：`entry/src/test/Settings.test.ets` 的 `a_bar_a_long_press_arranged_is_the_keyboards_until_the_page_writes_one`。
 
@@ -884,7 +884,7 @@
 ### TB-390 [P1] 工具栏按钮页：拖到哪放到哪，拖空了回原处
 - **前提**：B0-设置，**恢复默认** 过；打开 **设置 → 按键 → 工具栏按钮**。
 - **操作**：按住面板里的 **主题** 拖到「展开后」那行（截图，别松手）；松手（截图）。把 **撤销** 从「展开后」拖到「平时」空处的左半边；把 **表情** 拖到面板，再拖到「已隐藏」那行。在面板里按住一个按钮马上往上划。按住 **撤销** 拖到标题栏上面松手；拖着的时候转屏。把两边放满（十格的栏一共九个），再拖一个到「平时」。把「展开后」拿空，关掉 **显示展开按钮**，两边先放到只剩一格，再放到只剩两格，再拿空，各看一眼「展开后」那行；系统字体最大时再看。
-- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。两边放八个（十格）再拖一个到「展开后」：只有「展开后」那行变红，说「展开后放不下，要空出两格」，「平时」那行不红、还能放。「展开后」空着时，放得下就一行写着「拖一个进来」；放不下就画一个带加号的虚线格，读屏还是读「拖一个进来」；没有半截的字；拖着时的「放左边」「放右边」在大字体下也一样，放不下就只有框。
+- **预期**：拖起来时有一个跟着手指的图标，在手指上方不被挡住，原来的地方留虚线圈；要放的地方空出一格，中间一行字说「放在这里，剪贴板会挪到面板」，被挤的剪贴板已经画在面板最前面、带一圈；松手才存。平时那行空着的地方分成「放左边」「放右边」两块。面板里马上划是滚动，不拖起按钮；拖到上下边时自己滚。拖到标题栏上、原来的面板里松手，或拖着时转屏，都回原处、什么都没存。两边满了时那块变红写「满了」，说「两边满了，先拿一个下来」，松手飞回原处。两边放八个（十格）再拖一个到「展开后」：只有「展开后」那行变红，说「展开后放不下，要空出两格」，「平时」那行不红、还能放；这时「展开后」旁边写着「现在没有能展开的」。「展开后」空着时，放得下就一行写着「拖一个进来」；放不下就画一个带加号的虚线格，读屏还是读「拖一个进来」；没有半截的字；拖着时的「放左边」「放右边」在大字体下也一样，放不下就只有框。
 - **JVM**：`ToolbarPageUatTest.aButtonHeldInThePanelIsDraggedOntoTheOpenBar`、`aButtonOnTheBarGoesToEitherSideToThePanelAndAway`、`onTheBarAMoveLiftsAtOnceInThePanelItScrolls`、`aDragThatEndsNowherePutsItBack`、`aFullBarRefusesAnotherAtItsSides`、`anOpenBarWithOneSlotFreeAsksForTwo`、`theHintOnTheOpenBarIsWholeOrAnEmptySlot`、`wordsTallerThanTheBarAreNotDrawnCut`；哪一格由 Rust 的 `toolbar_edit_tests` 管；设备上冒烟一遍。
 - **iOS**：`ToolbarEditTests.testAHeldButtonGoesWhereItIsLetGo`、`testADragThatEndsNowherePutsItBack`、`testTheHintOnTheOpenBarIsWholeOrNotDrawn`；手指拖动手工看。
 - **鸿蒙**：`BarButtons` 的 `words_on_the_bar_are_whole_or_not_there`；其余手工照做。
@@ -926,6 +926,14 @@
 - **JVM**：`ToolbarMoreUatTest.aFullBarMakesWayForAClipAndASumAndIsAsItWas`、`theArrowOverASumOpensTheToolbarAndTheSumIsGone`、`AddressUatTest.aBarWithTooLittleOfItsMiddleLeftOffersNone`；各种宽度见 Rust 的 `on_a_bar_of_any_width_no_pinned_button_goes_and_none_is_there_twice`，箭头见 `the_arrow_over_an_offer_goes_back_and_the_next_is_offered_again`；设备上照跑一遍。
 - **iOS**：`ExtrasHarnessTests` 的 `testCalculation`（没有剪贴板提示）；其余手工。
 - **鸿蒙**：TypingHarness.theArrowOverASumOpensTheToolbar；其余手工照做。
+
+### TB-396 [P1] 按钮均匀排开
+- **前提**：B0；**设置 → 按键 → 工具栏按钮**，左边放一个 **剪贴板**，右边留 **表情**、**收起**。
+- **操作**：看 **按钮均匀排开** 那一行，点它一下。关掉 **显示展开按钮**，再打开 **按钮均匀排开**，看「平时」那行（截图）；把 **表情** 拖到最左，再拖回中间。点「句子」框看栏（截图）；点 **剪贴板** 和 **表情** 之间靠 **表情** 的地方，回到键盘；从两个按钮之间往右横滑，再横滑一次收起；从 **表情** 上开始横滑；在 **收起** 上往下滑。右边放到四个、一共七个再看（截图），放满十个再看，只留一个再看。复制「散步」，点最左的箭头；邮箱框里看地址建议，点箭头，横滑收起，再打一个字母。悬浮、单手、分体、横屏，换站在栏里的宠物主题，各看一次。开读屏看一次。点 **恢复默认** 再点 **撤销**。重新打开 **显示展开按钮**。
+- **预期**：**显示展开按钮** 开着时 **按钮均匀排开** 是灰的，写着「关掉「显示展开按钮」后才能用」，点了不动；关掉后能开，「平时」那行马上变成从左到右隔开一样宽，拖的时候格子在按顺序让开。键盘上第一个贴着栏的左边、**收起** 贴着右边（在候选的 ⌄ 正下方），间隔一样；点两个按钮之间算近的那个；横滑展开工具栏，展开后的一排和没开这个开关时一样，收起后又隔开；**收起** 上往下滑还是收起键盘。放满时和原来一样，只有一个时在它原来那一边。复制后提示盖住整条栏，只剩箭头和 **收起**；地址建议也这样盖住，点箭头后不再出来，再打字母、建议变了又出来。宠物底下没有按钮。读屏开着时有菜单键，按钮回到两边。**恢复默认** 把它关掉，**撤销** 又打开；重新打开 **显示展开按钮** 后它变灰、还记着。
+- **JVM**：`ToolbarEvenUatTest`、`ToolbarPageUatTest.theEvenSpacingShowsAtOnceIsDraggedAndWaitsForTheArrowsSwitch`、`eachChangeIsUndoneInTurnAndTheDefaultToo`；位置见 Rust 的 `spread_out_the_first_and_last_keep_the_ends_and_the_gaps_are_equal`、`spread_out_none_lies_under_a_pet`；设备上照跑一遍。
+- **iOS**：`ToolbarExtrasHarnessTests.testEvenSpacing`，单元测试 `testEvenlySpacedOneIsDraggedAmongAllInOrder`；其余手工。
+- **鸿蒙**：手工照做。
 
 ### TB-373 [P1] 关掉「显示展开按钮」，在栏的空白处横滑打开工具栏
 - **前提**：B0；**设置 → 按键 → 工具栏按钮** 里关掉 **显示展开按钮**。

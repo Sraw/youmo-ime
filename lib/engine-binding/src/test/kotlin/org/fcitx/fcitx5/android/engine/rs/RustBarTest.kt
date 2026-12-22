@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.HideSwipe
+import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Place
@@ -284,7 +285,7 @@ class RustBarTest {
         assertEquals(listOf(clipboard), RustBarRules.toolbar(pinned, everywhere).left)
         assertEquals(Place.Left, RustBarRules.toolbarMenu(pinned, clipboard, room)!!.here)
         val narrow = Room(480, 120, menu = true)
-        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,globe"
+        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,globe,+"
         assertNull("no room on a narrow bar", RustBarRules.toolbarMoved(full, clipboard, Place.Left, narrow))
         assertEquals(false, RustBarRules.toolbarMenu(full, clipboard, narrow)!!.places.first().second)
         val two = RustBarRules.toolbarMenu("undo,|,emoji,handwriting,voice,hide,|,theme,+", clipboard, narrow)!!
@@ -311,6 +312,24 @@ class RustBarTest {
         assertEquals(emptyList<ToolbarButton>(), none.toolbar)
         val full = RustBarRules.toolbar("undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide", everywhere)
         assertEquals("with no slot of its own it takes the last", more, RustBarRules.slots(full, 1000, 100).toolbar.last())
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun evenlySpacedTheButtonsHaveTheirSpotsAndTheAddressesTheBar() {
+        val spots = RustBarRules.spread(1080, 108, left = 1, right = 2)
+        assertEquals(listOf(ToolbarConfig.Spot(0, 0, 297), ToolbarConfig.Spot(486, 297, 783), ToolbarConfig.Spot(972, 783, 1080)), spots)
+        assertEquals(listOf(0, 670, 972), RustBarRules.spread(1080, 108, 1, 2, petStartPx = 476).map { it.at })
+        assertEquals(listOf(0, 302, 972), RustBarRules.spread(1080, 108, 1, 2, petEndPx = 476).map { it.at })
+        assertEquals(Place.Right to 1, RustBarRules.toolbarHeld("undo,|,emoji,hide", ToolbarButton.Undo, open = false, 0.5f, room.copy(menu = false), even = true))
+        val bar = RustIdleBar()
+        bar.evenly(true)
+        bar.addresses(true)
+        assertEquals(Display.Addresses, bar.decide(moreOnly = true))
+        assertEquals(Display.Empty, bar.menuTapped(0))
+        bar.evenly(false)
+        bar.addresses(true)
+        assertNull(bar.decide(moreOnly = true))
     }
 
     @Test

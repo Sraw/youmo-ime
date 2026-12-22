@@ -567,10 +567,14 @@
     <string name="toolbar_said_undone">Undone</string>
     <string name="toolbar_expand_button">Show the expand button</string>
     <string name="toolbar_expand_button_summary">Off: swipe across the bar to expand it</string>
+    <string name="toolbar_even_spacing">Space the buttons evenly</string>
+    <string name="toolbar_even_spacing_summary">The closed bar\'s buttons fill the row, equally far apart</string>
+    <string name="toolbar_even_spacing_needs">Turn “Show the expand button” off first</string>
     <string name="toolbar_section_shut">Always</string>
     <string name="toolbar_section_shut_note">on the bar all the time</string>
     <string name="toolbar_section_open">Expanded</string>
     <string name="toolbar_section_open_note">after a tap on the arrow at the left</string>
+    <string name="toolbar_section_open_none">nothing to expand now</string>
     <string name="toolbar_section_open_swipe">after a swipe across the bar</string>
     <string name="toolbar_section_panel">Panel</string>
     <string name="toolbar_section_panel_note">what is not on the bar</string>

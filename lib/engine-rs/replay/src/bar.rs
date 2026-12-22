@@ -92,6 +92,7 @@ fn idle_policy(lines: &[&str]) -> Vec<String> {
             toolbar_toggled: b[5],
             calculation: b[6],
             toolbar_shut: b[7],
+            addresses: false,
         };
         said![format!("{:?}", idle_bar::decide(&inputs))]
     })
@@ -111,7 +112,7 @@ fn idle_bar(lines: &[&str]) -> Vec<String> {
             "menu" => answer = shown(idle.menu_tapped(op[1].parse().unwrap())),
             "copied" => idle.copied(op[2] == "1", op[1].parse().unwrap()),
             "clip" => idle.drop_clip(),
-            "field" => idle.field_started(on),
+            "field" => idle.field_started(on, false),
             "layout" => idle.layout_switched(on),
             "remade" => idle.keyboards_remade(),
             "row" => idle.ask_number_row(on),

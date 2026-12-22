@@ -229,6 +229,24 @@ pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, m
     }
 }
 
+/// 按钮均匀排开's button: its slot begins `at`, and a touch from `from` until `to` is its.
+#[derive(uniffi::Record, Debug, PartialEq)]
+pub struct BarSpot {
+    pub at: f64,
+    pub from: f64,
+    pub to: f64,
+}
+
+/// The closed bar's `left` and `right` buttons over all of it, `row` wide, each `cell` (`toolbar::spread`). `pet_start`
+/// and `pet_end`: how far in from the ends a pet in the bar reaches.
+#[uniffi::export]
+pub fn bar_spread(row: f64, cell: f64, left: u32, right: u32, pet_start: f64, pet_end: f64) -> Vec<BarSpot> {
+    toolbar::spread(row as f32, cell as f32, left as usize, right as usize, [pet_start as f32, pet_end as f32])
+        .iter()
+        .map(|s| BarSpot { at: s.at.into(), from: s.from.into(), to: s.to.into() })
+        .collect()
+}
+
 /// The menu key on the bar: as set, and always for VoiceOver.
 #[uniffi::export]
 pub fn bar_menu_shown(setting: bool, screen_reader: bool) -> bool {
@@ -365,7 +383,8 @@ pub fn bar_stepped(
     config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(|m| barred(m, &stored))
 }
 
-/// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one).
+/// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one;
+/// `even`: the upper one's buttons evenly spaced).
 #[derive(uniffi::Record, Debug, PartialEq, Eq)]
 pub struct BarHeld {
     pub place: String,
@@ -373,18 +392,20 @@ pub struct BarHeld {
 }
 
 #[uniffi::export]
+#[allow(clippy::too_many_arguments)]
 pub fn bar_held(
     stored: String,
     works: Vec<String>,
     key: String,
     open: bool,
+    even: bool,
     x: f64,
     row: i32,
     preferred: i32,
     menu: bool,
 ) -> Option<BarHeld> {
     let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false };
-    let (place, at) = config(&stored).held_over(Button::of_key(&key)?, open, x as f32, room, has(&works));
+    let (place, at) = config(&stored).held_over(Button::of_key(&key)?, open, even, x as f32, room, has(&works));
     Some(BarHeld { place: place.key().into(), at: at as u32 })
 }
 
@@ -411,13 +432,28 @@ impl BarFold {
         bar.shown() == Display::Toolbar
     }
 
+    /// 按钮均匀排开 now: told before [open](Self::open).
+    pub fn evenly(&self, even: bool) {
+        held(&self.0).evenly(even);
+    }
+
+    /// Other address suggestions than before, or none.
+    pub fn addresses(&self, offered: bool) {
+        held(&self.0).addresses(offered);
+    }
+
+    /// Whether they cover the bar, after [open](Self::open).
+    pub fn addresses_shown(&self) -> bool {
+        held(&self.0).shown() == Display::Addresses
+    }
+
     /// The menu key's tap and the 工具栏 command's.
     pub fn menu_tapped(&self) {
         held(&self.0).menu_tapped(0);
     }
 
     pub fn field_started(&self, password: bool) {
-        held(&self.0).field_started(password);
+        held(&self.0).field_started(password, false);
     }
 
     /// A swipe across the empty bar: the menu key's tap where the bar is empty or the toolbar open; whether it changed

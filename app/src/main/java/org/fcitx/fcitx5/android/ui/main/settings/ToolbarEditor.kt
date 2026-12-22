@@ -21,6 +21,7 @@ import android.view.HapticFeedbackConstants
 import android.view.MotionEvent
 import android.view.View
 import android.view.ViewConfiguration
+import android.view.ViewGroup
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import android.view.ViewGroup.LayoutParams.WRAP_CONTENT
 import android.widget.FrameLayout
@@ -71,18 +72,20 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         fun dropped(button: ToolbarButton, over: Over?): Boolean
         fun undo()
         fun expandButton(shown: Boolean)
+        fun evenSpacing(on: Boolean)
         fun fold(open: Boolean)
     }
 
     /**
      * [page]: as it is, or would be with [held] let go where it [goes] ([goes] null: nowhere); [displaced] by that. [refused]:
      * the place that has no room for it, for want of two slots where [twoFree]. [landscape]: on the bar with the phone turned. [menu]: the arrow is on the bar, as [expand]
-     * has it or for a screen reader.
+     * has it or for a screen reader. [even]: 按钮均匀排开 as set, which counts with neither.
      */
     data class Shown(
         val page: Page,
         val menu: Boolean,
         val expand: Boolean,
+        val even: Boolean,
         val hiddenOpen: Boolean,
         val landscape: Set<ToolbarButton> = emptySet(),
         val held: ToolbarButton? = null,
@@ -133,21 +136,31 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
     private val hidden = ToolbarGrid(context)
 
     val expand = MaterialSwitch(context).apply { setOnCheckedChangeListener { _, on -> page.expandButton(on) } }
+    val even = MaterialSwitch(context).apply { setOnCheckedChangeListener { _, on -> page.evenSpacing(on) } }
+    private val evenNote = text(R.string.toolbar_even_spacing_summary, NOTE_SP, android.R.attr.textColorSecondary)
+    private val evenRow = switchRow(even, R.string.toolbar_even_spacing, evenNote)
 
     private val footer = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(0, dp(4), 0, dp(4))
+        addView(switchRow(expand, R.string.toolbar_expand_button, text(R.string.toolbar_expand_button_summary, NOTE_SP, android.R.attr.textColorSecondary)))
+        addView(evenRow)
+    }
+
+    private fun switchRow(switch: MaterialSwitch, name: Int, note: View) = LinearLayout(context).apply {
         gravity = Gravity.CENTER_VERTICAL
-        setPadding(dp(SIDE_DP), dp(8), dp(SIDE_DP), dp(8))
+        setPadding(dp(SIDE_DP), dp(4), dp(SIDE_DP), dp(4))
         val texts = LinearLayout(context).apply {
             orientation = LinearLayout.VERTICAL
-            addView(text(R.string.toolbar_expand_button, FOOT_SP, android.R.attr.textColorPrimary))
-            addView(text(R.string.toolbar_expand_button_summary, NOTE_SP, android.R.attr.textColorSecondary))
+            addView(text(name, FOOT_SP, android.R.attr.textColorPrimary))
+            addView(note)
         }
         addView(texts, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginEnd = dp(12) })
-        addView(expand)
+        addView(switch)
         // one thing to a screen reader: the switch, named by the row
         texts.importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO_HIDE_DESCENDANTS
-        expand.contentDescription = context.getString(R.string.toolbar_expand_button)
-        setOnClickListener { expand.toggle() }
+        switch.contentDescription = context.getString(name)
+        setOnClickListener { switch.toggle() }
         importantForAccessibility = IMPORTANT_FOR_ACCESSIBILITY_NO
     }
 
@@ -214,7 +227,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         hiddenTitle.setOnClickListener { page.fold(!shown.hiddenOpen) }
     }
 
-    private var shown = Shown(Page(0, 0), menu = true, expand = true, hiddenOpen = false)
+    private var shown = Shown(Page(0, 0), menu = true, expand = true, even = false, hiddenOpen = false)
 
     // the last one shown with nothing held: the held one's own place among those that made way for it
     private var before = shown.page
@@ -236,8 +249,21 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         if (now.held == null) before = now.page
         showBar(now)
         showPanel(now)
-        openTitle.text = titled(R.string.toolbar_section_open, if (now.menu) R.string.toolbar_section_open_note else R.string.toolbar_section_open_swipe)
+        openTitle.text = titled(R.string.toolbar_section_open, opensBy(now))
         if (expand.isChecked != now.expand) expand.isChecked = now.expand
+        if (even.isChecked != now.even) even.isChecked = now.even
+        val needs = context.getString(if (now.expand) R.string.toolbar_even_spacing_needs else R.string.toolbar_even_spacing_summary)
+        evenNote.text = needs
+        even.isEnabled = !now.expand
+        evenRow.isEnabled = !now.expand
+        (evenRow.getChildAt(0) as ViewGroup).getChildAt(0).alpha = if (now.expand) GREYED else 1f
+        even.contentDescription = context.getString(R.string.toolbar_said_with, context.getString(R.string.toolbar_even_spacing), needs)
+    }
+
+    private fun opensBy(now: Shown) = when {
+        now.page.toolbar.isEmpty() || now.menu && now.page.toolbar == listOf(ToolbarButton.More) -> R.string.toolbar_section_open_none
+        now.menu -> R.string.toolbar_section_open_note
+        else -> R.string.toolbar_section_open_swipe
     }
 
     private fun showBar(now: Shown) {
@@ -252,9 +278,11 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         fun row(slots: List<Pair<Int, ToolbarRow.Slot?>>) = slots.mapNotNull { (at, s) -> s?.let { at to it } }.toMap()
         fun arrow(mine: Boolean) = if (menu == 0) emptyList() else listOf(0 to if (moreOnly) slot(ToolbarButton.More, mine) else ToolbarRow.Slot.Arrow)
         val free = menu + p.left.size
-        shut.show(p.count, row(arrow(mine = true) + sides(mine = true)), shutLabels(now, free, end), open = false, ::placeSaid)
+        val inOrder = (p.left + p.pinned).mapIndexed { i, b -> i to slot(b, mine = true) }
+        if (now.even && !now.menu && inOrder.isNotEmpty()) shut.show(p.count, row(inOrder), emptyList(), open = false, p.left.size to p.pinned.size, ::placeSaid)
+        else shut.show(p.count, row(arrow(mine = true) + sides(mine = true)), shutLabels(now, free, end), open = false, says = ::placeSaid)
         val openSlots = arrow(mine = false) + buttons.mapIndexed { i, b -> free + i to slot(b, true) } + sides(mine = false)
-        open.show(p.count, row(openSlots), openLabels(now, free + buttons.size, end, buttons.none { it != ToolbarButton.More }), open = true, ::placeSaid)
+        open.show(p.count, row(openSlots), openLabels(now, free + buttons.size, end, buttons.none { it != ToolbarButton.More }), open = true, says = ::placeSaid)
     }
 
     private fun shutLabels(now: Shown, from: Int, to: Int): List<ToolbarRow.Label> {
@@ -277,8 +305,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         // the arrow needs one of its own
         empty -> if (now.menu && to - from < 2) emptyList() else listOf(ToolbarRow.Label("empty", context.getString(R.string.toolbar_open_empty), from, to, slot = true))
         compact && to - from >= TITLE_SLOTS -> {
-            val note = if (now.menu) R.string.toolbar_section_open_note else R.string.toolbar_section_open_swipe
-            listOf(ToolbarRow.Label("title", titled(R.string.toolbar_section_open, note), from, to))
+            listOf(ToolbarRow.Label("title", titled(R.string.toolbar_section_open, opensBy(now)), from, to))
         }
         else -> emptyList()
     }
@@ -526,8 +553,9 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
     }
 
     private companion object {
+        const val GREYED = 0.38f
         const val COMPACT_DP = 480
-        const val SHORT_DP = 560
+        const val SHORT_DP = 620
         const val SIDE_DP = 16
         const val GRID_DP = 8
         const val LINE_DP = 48

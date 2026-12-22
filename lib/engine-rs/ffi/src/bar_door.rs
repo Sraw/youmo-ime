@@ -158,11 +158,18 @@ pub(crate) fn zones_answer(op: jint, i: &mut In) -> Out {
             let kind = if i.flag() { FilterKind::Tones } else { FilterKind::Strokes };
             o.maybe(zones::drawn(kind, &i.many(|i| i.float())).as_deref())
         }
-        // RustBarRules' last, past where its own numbers end
+        // RustBarRules' last two, past where its own numbers end
+        538 => {
+            let (row, cell, left, right) = (i.float(), i.float(), i.number() as usize, i.number() as usize);
+            // as many as Kotlin asked for
+            o.all(toolbar::spread(row, cell, left, right, [i.float(), i.float()]), |o, s| {
+                o.number(s.at.round() as i32).number(s.from.round() as i32).number(s.to.round() as i32)
+            })
+        }
         539 => {
             let (config, button) = (ToolbarConfig::parse(&i.text()), Button::ALL[i.number() as usize]);
-            let (open, x) = (i.flag(), i.float());
-            let (place, at) = config.held_over(button, open, x, i.room(), |_| true);
+            let (open, even, x) = (i.flag(), i.flag(), i.float());
+            let (place, at) = config.held_over(button, open, even, x, i.room(), |_| true);
             o.number(place as i32).number(at as i32)
         }
         534 => o.flag(ZonesHint::parse(&i.text()).due()),
@@ -290,7 +297,7 @@ fn told(s: &mut IdleBar, op: jint, a: i64, b: i64) -> i64 {
         1 => return shown(s.menu_tapped(a)),
         2 => s.copied(on, b),
         3 => s.drop_clip(),
-        4 => s.field_started(on),
+        4 => s.field_started(on, b != 0),
         5 => s.layout_switched(on),
         6 => s.keyboards_remade(),
         7 => s.ask_number_row(on),
@@ -300,6 +307,8 @@ fn told(s: &mut IdleBar, op: jint, a: i64, b: i64) -> i64 {
         10 => return s.drop_calculation().into(),
         11 => return s.cursor_moved(a as i32, b as i32).into(),
         12 => return s.offers_number_row().into(),
+        15 => s.evenly(on),
+        16 => s.addresses(on),
         14 => return shown(s.swiped(a)),
         _ => return s.wake_at(),
     }

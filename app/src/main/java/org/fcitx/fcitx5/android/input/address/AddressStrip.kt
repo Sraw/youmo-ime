@@ -119,7 +119,16 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
         }
     }
 
+    /** Others offered than before, or none. */
+    var onOffered: ((Boolean) -> Unit)? = null
+
+    private var shown = emptyList<AddressSuggestion>()
+
     private fun show(suggestions: List<AddressSuggestion>) {
+        if (suggestions != shown) {
+            shown = suggestions
+            onOffered?.invoke(suggestions.isNotEmpty())
+        }
         row.removeAllViews()
         for (s in suggestions) row.addView(chip(s), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
         showRow()

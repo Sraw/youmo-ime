@@ -10,10 +10,10 @@ import {
   barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
 } from 'libyoumo_ohos.so';
 import {
-  BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barDropRefused, barMovedSaid, barName, barNames, barNoRoom, barSteppedSaid, barWordsFit
+  BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barDropRefused, barMovedSaid, barName, barNames, barNoRoom, barRefusedRow, barSteppedSaid, barWantsTwo, barWordsFit
 } from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
-import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
+import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EVEN, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
 import { BarIcon } from '../ime/CandidateBar';
 import { css, IconData } from '../ime/scene/ScenePainter';
@@ -22,6 +22,8 @@ import { TouchGuide } from '../ime/Speech';
 const MORE = 'more';
 const EMPTY = '拖一个进来';
 const HINT = '按住拖到想放的地方，或点一下选位置';
+const EVEN = '按钮均匀排开';
+const EVEN_NEEDS = '关掉「显示展开按钮」后才能用';
 const BAR_WORDS = 13;
 const TILE = 46;
 // the held button stands this far over the finger, which would hide it
@@ -36,16 +38,27 @@ const SCROLL_BY = 6;
 const SCROLL_MS = 16;
 // turned: no headings beside the bars, and the switch scrolls with the panel
 const COMPACT = 480;
-const SHORT = 560;
+const SHORT = 620;
 
-// expand: as it was, undefined where it was not touched
+// 显示展开按钮 and 按钮均匀排开
+class Switches {
+  readonly expand: boolean;
+  readonly even: boolean;
+
+  constructor(expand: boolean, even: boolean) {
+    this.expand = expand;
+    this.even = even;
+  }
+}
+
+// switches: as they were, undefined where they were not touched
 class Before {
   readonly stored: string;
-  readonly expand: boolean | undefined;
+  readonly switches: Switches | undefined;
 
-  constructor(stored: string, expand: boolean | undefined) {
+  constructor(stored: string, switches: Switches | undefined) {
     this.stored = stored;
-    this.expand = expand;
+    this.switches = switches;
   }
 }
 
@@ -244,27 +257,38 @@ struct ToolbarButtons {
     TouchGuide.announce(words);
   }
 
-  private put(stored: string, expand: boolean | undefined): void {
+  private switches(): Switches {
+    return new Switches(this.s.toolbarExpand, this.s.toolbarEven);
+  }
+
+  // counts only with no arrow on the bar
+  private evenly(): boolean {
+    return this.s.toolbarEven && !this.menuKey;
+  }
+
+  private put(stored: string, switches: Switches | undefined): void {
     const failed = (e: Error) => {
       hilog.error(0x5970, 'youmo', 'toolbar: %{public}s', e.message);
       this.say(`没能保存：${e.message}`, true);
     };
     this.mine = stored;
     this.store?.put(TOOLBAR_BUTTONS, stored).catch(failed);
-    if (expand !== undefined) {
-      this.store?.put(TOOLBAR_EXPAND, expand).catch(failed);
+    if (switches !== undefined) {
+      this.store?.put(TOOLBAR_EXPAND, switches.expand).catch(failed);
+      this.store?.put(TOOLBAR_EVEN, switches.even).catch(failed);
     }
     this.s = this.store?.read() ?? this.s;
     this.lay();
   }
 
-  private save(stored: string, expand?: boolean): void {
+  private save(stored: string, switches?: Switches): void {
+    const was = this.switches();
     // settings not read are not written over
-    if (!this.s.appOk || stored === this.mine && (expand === undefined || expand === this.s.toolbarExpand)) {
+    if (!this.s.appOk || stored === this.mine && (switches === undefined || switches.expand === was.expand && switches.even === was.even)) {
       return;
     }
-    this.undos = this.undos.concat([new Before(this.mine, expand === undefined ? undefined : this.s.toolbarExpand)]);
-    this.put(stored, expand);
+    this.undos = this.undos.concat([new Before(this.mine, switches === undefined ? undefined : was)]);
+    this.put(stored, switches);
   }
 
   private undo(): void {
@@ -274,13 +298,13 @@ struct ToolbarButtons {
       return;
     }
     this.undos = this.undos.slice(0, -1);
-    this.put(last.stored, last.expand);
+    this.put(last.stored, last.switches);
     this.say('已撤销');
   }
 
   private reset(): void {
     this.fresh();
-    this.save('', true);
+    this.save('', new Switches(true, false));
     this.say('已恢复默认');
   }
 
@@ -440,7 +464,7 @@ struct ToolbarButtons {
     const row = this.row();
     let to: BarHeld | null = null;
     if (over.on === 'shut' || over.on === 'open') {
-      to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', over.x, row, BAR_BUTTON, this.menuKey);
+      to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', this.evenly(), over.x, row, BAR_BUTTON, this.menuKey);
     } else if (over.on === 'panel' && key !== MORE && !keysOf(this.before.panel).includes(key) ||
       over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
       to = { place: over.on, at: -1 };
@@ -464,7 +488,7 @@ struct ToolbarButtons {
 
   private wantsTwo(key: string, place: string, row: number): boolean {
     const menu = barMenu(this.mine, BAR_WORKS, key, row, BAR_BUTTON, this.menuKey, 0);
-    return menu !== null && menu.places.some((p: BarPlace) => p.place === place && p.twoFree);
+    return menu !== null && barWantsTwo(menu.places, place);
   }
 
   private scrollAtEdge(): void {
@@ -584,11 +608,20 @@ struct ToolbarButtons {
     return said;
   }
 
+  private opensBy(): string {
+    const toolbar = this.page.toolbar;
+    if (toolbar.length === 0 || this.menuKey && toolbar.length === 1 && toolbar[0].key === MORE) {
+      return '现在没有能展开的';
+    }
+    return this.menuKey ? '点最左边的箭头才出来' : '在栏上横滑才出来';
+  }
+
+  // no note: the opened row's, asked here, since what a builder is given is not drawn again as it changes
   @Builder
   heading(title: string, note: string, id: string) {
     Text() {
       Span(title).fontWeight(FontWeight.Bold).fontColor(TEXT)
-      Span(`  ${note}`).fontSize(13).fontColor(GREY)
+      Span(`  ${note || this.opensBy()}`).fontSize(13).fontColor(GREY)
     }
     .fontSize(15)
     .width('100%')
@@ -629,6 +662,11 @@ struct ToolbarButtons {
     }
   }
 
+  // the closed bar's buttons evenly over it, in one order
+  private spreads(): boolean {
+    return this.evenly() && this.page.left.length + this.page.pinned.length > 0;
+  }
+
   @Builder
   zone(words: string, parts: number, wrong: boolean = false) {
     Text(this.wordsFit(words, false, parts) ? words : '').fontSize(BAR_WORDS).maxLines(1).textAlign(TextAlign.Center).fontColor(wrong ? RED : BLUE).layoutWeight(1).height('90%')
@@ -639,7 +677,9 @@ struct ToolbarButtons {
   bar(open: boolean) {
     Row() {
       ForEach(this.start(open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
-      if (this.held.length > 0 && this.wrong && open === (this.drop.place === 'toolbar')) {
+      if (!open && this.spreads()) {
+        // the row's own spacing
+      } else if (this.held.length > 0 && this.wrong && barRefusedRow(this.drop.place, open)) {
         this.zone(barNoRoom(this.twoFree), 1, true)
       } else if (!open && this.held.length > 0) {
         this.zone('放左边', 2)
@@ -663,6 +703,8 @@ struct ToolbarButtons {
       }
       ForEach(this.slots(this.page.pinned, !open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
     }
+    .justifyContent(open || !this.spreads() ? FlexAlign.Start : this.page.left.length + this.page.pinned.length > 1 ? FlexAlign.SpaceBetween :
+      this.page.left.length > 0 ? FlexAlign.Start : FlexAlign.End)
     .width('100%')
     .height(BAR_BUTTON + 4)
     .backgroundColor(this.barGround)
@@ -717,25 +759,49 @@ struct ToolbarButtons {
 
   @Builder
   expandRow() {
-    Row({ space: 12 }) {
-      Column({ space: 2 }) {
-        Text('显示展开按钮').fontSize(15).fontColor(TEXT)
-        Text('关掉后，在栏上横滑来展开').fontSize(13).fontColor(GREY)
+    Column() {
+      Row({ space: 12 }) {
+        Column({ space: 2 }) {
+          Text('显示展开按钮').fontSize(15).fontColor(TEXT)
+          Text('关掉后，在栏上横滑来展开').fontSize(13).fontColor(GREY)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+        Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
+          .accessibilityText('显示展开按钮')
+          .onChange((on: boolean) => {
+            if (on !== this.s.toolbarExpand) {
+              this.fresh();
+              this.put(this.mine, new Switches(on, this.s.toolbarEven));
+            }
+          })
+          .id('toolbar-expand-button')
       }
-      .alignItems(HorizontalAlign.Start)
-      .layoutWeight(1)
-      Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarExpand })
-        .accessibilityText('显示展开按钮')
-        .onChange((on: boolean) => {
-          if (on !== this.s.toolbarExpand) {
-            this.fresh();
-            this.put(this.mine, on);
-          }
-        })
-        .id('toolbar-expand-button')
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 6, bottom: 6 })
+      Row({ space: 12 }) {
+        Column({ space: 2 }) {
+          Text(EVEN).fontSize(15).fontColor(TEXT).opacity(this.s.toolbarExpand ? 0.4 : 1)
+          Text(this.s.toolbarExpand ? EVEN_NEEDS : '平时栏上的按钮排满一行，间隔一样宽').fontSize(13).fontColor(GREY)
+        }
+        .alignItems(HorizontalAlign.Start)
+        .layoutWeight(1)
+        Toggle({ type: ToggleType.Switch, isOn: this.s.toolbarEven })
+          .enabled(!this.s.toolbarExpand)
+          .accessibilityText(this.s.toolbarExpand ? `${EVEN}，${EVEN_NEEDS}` : EVEN)
+          .onChange((on: boolean) => {
+            if (on !== this.s.toolbarEven) {
+              this.fresh();
+              this.put(this.mine, new Switches(this.s.toolbarExpand, on));
+            }
+          })
+          .id('toolbar-even-spacing')
+      }
+      .width('100%')
+      .padding({ left: 16, right: 16, top: 6, bottom: 6 })
     }
     .width('100%')
-    .padding({ left: 16, right: 16, top: 10, bottom: 10 })
+    .padding({ top: 4, bottom: 4 })
     .id('toolbar-footer')
   }
 
@@ -812,7 +878,7 @@ struct ToolbarButtons {
         if (this.compact()) {
           Blank().height(4)
         } else {
-          this.heading('展开后', this.menuKey ? '点最左边的箭头才出来' : '在栏上横滑才出来', 'toolbar-heading-open')
+          this.heading('展开后', '', 'toolbar-heading-open')
         }
         this.bar(true)
         Row() {

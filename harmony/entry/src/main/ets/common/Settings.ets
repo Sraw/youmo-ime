@@ -57,6 +57,7 @@ export const HAPTIC = 'haptic_on_keypress';
 export const TOOLBAR_BUTTONS = 'toolbar_buttons';
 // off: the menu key taken off the bar, the toolbar opened by a swipe across it or a command
 export const TOOLBAR_EXPAND = 'toolbar_expand_button';
+export const TOOLBAR_EVEN = 'toolbar_even_spacing';
 export const EMOJI_TONE = 'default_emoji_skin_tone';
 // EmojiModifier.SkinTone, by its place there
 export const EMOJI_TONES: string[][] = [['Default', '无'], ['Type_1_2', '🏻 浅肤色'], ['Type_3', '🏼 中等浅肤色'], ['Type_4', '🏽 中等肤色'],
@@ -307,6 +308,8 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
   haptic: string = FOLLOWING_SYSTEM;
   toolbar: string = '';
   toolbarExpand: boolean = true;
+  // counts only with no menu key on the bar
+  toolbarEven: boolean = false;
   // of EMOJI_TONES
   emojiTone: number = 0;
   sound: string = FOLLOWING_SYSTEM;
@@ -507,6 +510,7 @@ export class Settings implements WordMail, FileMail, LayoutChoice {
     // a long press on a button arranges it too
     s.toolbar = text(chosen(app, ime), TOOLBAR_BUTTONS);
     s.toolbarExpand = app(TOOLBAR_EXPAND, true) !== false;
+    s.toolbarEven = app(TOOLBAR_EVEN, false) === true;
     s.emojiTone = Math.max(0, EMOJI_TONES.findIndex((t: string[]) => t[0] === text(app, EMOJI_TONE)));
     s.sound = mode(SOUND);
     s.drawing = KEY_DRAWINGS.find((d: [string, string]) => d[0] === text(app, KEY_DRAWING))?.[0] ?? DRAWS_NOTHING;

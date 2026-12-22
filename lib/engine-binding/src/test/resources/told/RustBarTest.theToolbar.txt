@@ -32,7 +32,7 @@ Layout(toolbar=[NumberRow, More], pinned=[Theme, KeySound, ClearRecent, Globe, F
 Slots(count=0, cellPx=13, toolbar=[NumberRow, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 true
 Layout(toolbar=[NumberRow, Habits, Undo, FullWidth, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation, FullWidth], arranged=false)
-Slots(count=4, cellPx=70, toolbar=[NumberRow, More], overflow=[Habits, Undo, FullWidth, Globe], menu=false, moreOnly=false, addresses=true, digits=false)
+Slots(count=2, cellPx=141, toolbar=[More], overflow=[NumberRow, Habits, Undo, FullWidth, Globe], menu=false, moreOnly=false, addresses=false, digits=false)
 true
 Layout(toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
 Slots(count=19, cellPx=53, toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
@@ -41,7 +41,7 @@ Layout(toolbar=[Undo, Redo, CursorMove, Clipboard, Globe, More], pinned=[Emoji, 
 Slots(count=30, cellPx=40, toolbar=[Undo, Redo, CursorMove, Clipboard, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 false
 Layout(toolbar=[NumberRow, KeySettings, Vibration, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, Punctuation], arranged=false)
-Slots(count=4, cellPx=67, toolbar=[NumberRow, More], overflow=[KeySettings, Vibration, Globe], menu=true, moreOnly=false, addresses=true, digits=false)
+Slots(count=3, cellPx=90, toolbar=[More], overflow=[KeySettings, Vibration, Globe], menu=true, moreOnly=true, addresses=false, digits=true)
 false
 Layout(toolbar=[NumberRow, CursorMove, Habits, KeySound, KeySettings, Floating, Handwriting], pinned=[Redo, TradSimp], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Floating, Habits, ClearRecent, TradSimp], arranged=false)
 Slots(count=56, cellPx=26, toolbar=[NumberRow, CursorMove, Habits, KeySound, KeySettings, Floating, Handwriting], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
@@ -58,63 +58,63 @@ true
 Layout(toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], pinned=[], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
 Slots(count=0, cellPx=90, toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 false
-61-260 6e2b84466369fc66
-261-460 de80045ced35af41
-461-660 341436ed4bdabe5f
-661-860 acbf84497b81b2c0
-861-1060 616ece008fbeb6fb
-1061-1260 7c52b84d2b0297f7
-1261-1460 76a78de05adbb993
-1461-1660 c955864aefff54dd
-1661-1860 6104feae8b7d6679
-1861-2060 d3066ce611bba407
-2061-2260 16ff56556844ebf8
-2261-2460 191d7b07568a24c0
-2461-2660 0d1d841b0e8c4dc0
-2661-2860 eb074e1e6702b630
-2861-3060 d0f3f68773e4bd86
-3061-3260 6d0715882d72c96c
-3261-3460 1df2d67154bad640
-3461-3660 951c1d31c170f1cb
-3661-3860 79942168fed4cb70
-3861-4060 72db488677615ca6
+61-260 c178736c9ab94de2
+261-460 e472a5ba6320b9a9
+461-660 28f05047d3677a3f
+661-860 f2d8bcb932e4f9fe
+861-1060 257c450b513af2de
+1061-1260 3c98b1649bb07bac
+1261-1460 9f22b89913095ec2
+1461-1660 cc3ea72cb28c6468
+1661-1860 30262c1a43d67f17
+1861-2060 313406186a0312bd
+2061-2260 23022dcde502a779
+2261-2460 b303dc960d803957
+2461-2660 fa806540b2e2c993
+2661-2860 ca504c4ab32a7aa0
+2861-3060 6fe642fe78d375fe
+3061-3260 6fb7631b2574970a
+3261-3460 2aad3f2dd9daf6a5
+3461-3660 44a33790a6c8b125
+3661-3860 d1a0e6317b9ff969
+3861-4060 bab331b1370e0140
 4061-4260 ab14c1ea59b6a238
-4261-4460 16027152a05b72ea
-4461-4660 0e821733fd82aa74
-4661-4860 5f10cf7fb5453a79
-4861-5060 e0fe069a32753772
-5061-5260 13102f246125c271
-5261-5460 fa814b600675175a
-5461-5660 c70f20d7c079f58d
-5661-5860 8c557401efa9e1d3
-5861-6060 5938d5977df16b82
-6061-6260 292b70ba0a4adda2
+4261-4460 cd23341a1e6d0ff7
+4461-4660 ff628f2f652830d2
+4661-4860 0417a9a6610ec953
+4861-5060 09e0e160cf16444a
+5061-5260 98393e4a91dd12dd
+5261-5460 b6eac3b233a76762
+5461-5660 9278b8771482592a
+5661-5860 33d0bfbef0520500
+5861-6060 241375a89fc4fa9c
+6061-6260 2832c4170842ac4e
 6261-6460 cc401c2752e5d8bb
-6461-6660 8fca510047ee7ad0
-6661-6860 b676d12d48b5bd36
-6861-7060 3a21448c4e0f4387
-7061-7260 c2d87e555d5a888d
+6461-6660 f5b00bfc47c123bc
+6661-6860 06ea096fb6fced31
+6861-7060 2535507bae197877
+7061-7260 53ee28487820ce1d
 7261-7460 e3330bbde17da49a
-7461-7660 6f9b335b4d1b29b3
-7661-7860 18332047d9b652f3
-7861-8060 38d8c3e69ac193dd
-8061-8260 98a0340544805272
-8261-8460 97daf5722dcd189f
-8461-8660 90df81e043e32782
-8661-8860 a80570d77580eeea
-8861-9060 4047920094a3a460
-9061-9260 96dae64d1a227ed4
-9261-9460 a044f34f816e5bdd
-9461-9660 1a25b28ba3ef5517
-9661-9860 9ed1b958cee6e75b
-9861-10060 4053e2399429d1f9
-10061-10260 fecb32ace6395680
-10261-10460 cfb954e83ad2b7db
-10461-10660 8c4dcb62058d650b
-10661-10860 73b48965ada59f9e
-10861-11060 7379896b315f6964
-11061-11260 86da40915f62a07a
-11261-11460 21ff282922bb911d
-11461-11660 a81b01220c3f4f84
-11661-11860 8b4f62168260cba7
-11861-12000 f78216712ec1273f
+7461-7660 58a5f5833e75fd7a
+7661-7860 e0c60c0c24ea13bf
+7861-8060 82fba21c15612cdd
+8061-8260 a7a8af041bf5d1c8
+8261-8460 da318e348c1e606e
+8461-8660 5427b3165911df3f
+8661-8860 ad0dd7aa8686595f
+8861-9060 263518e08e150894
+9061-9260 d0866eb3d566768b
+9261-9460 725479028feed9c2
+9461-9660 391266d2af30ad56
+9661-9860 c20118d6bff5c2b5
+9861-10060 ef9ef29e7e790f72
+10061-10260 d0e2f2ae1a948d70
+10261-10460 b13818c8467ab189
+10461-10660 08d67633ffa23af7
+10661-10860 a5121b0ba01565cd
+10861-11060 70fe584aa9a3e1d9
+11061-11260 0dc0ba7e3e525951
+11261-11460 4e0290cb65f84ac8
+11461-11660 c9691c3eab0fb55f
+11661-11860 89980b5294ce78fa
+11861-12000 34b124435df261be

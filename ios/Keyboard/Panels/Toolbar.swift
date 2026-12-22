@@ -72,6 +72,10 @@ final class Toolbar: UIView {
         super.init(frame: .zero)
         accessibilityIdentifier = "toolbar"
         addresses.isHidden = true
+        addresses.offered = { [weak self] in
+            self?.fold.addresses(offered: $0)
+            self?.setNeedsLayout()
+        }
         addSubview(addresses)
         // VoiceOver's user has the menu key at once, not at the next layout
         NotificationCenter.default.addObserver(self, selector: #selector(voiceOverChanged), name: UIAccessibility.voiceOverStatusDidChangeNotification, object: nil)
@@ -115,17 +119,24 @@ final class Toolbar: UIView {
         let lit = toggles.map { "\($0.key)=\($0.on)" }.joined(separator: ",") + ",word_hint=\(wordHint),habits=\(habits)" +
             feedback.map { ",\($0.0)=\($0.1)" }.joined()
         // s.menu is off too while there is nothing to open, which a button moved there brings back
-        room = (works, Int32(bounds.width), menuShown)
+        let everything = barSlots(stored: stored, works: Self.names.keys.sorted(), row: Int32(bounds.width), preferred: Int32(Self.button), menuHidden: !menuShown)
+        room = (ToolbarWorks.withPins(works, everything), Int32(bounds.width), menuShown)
         moreOnly = s.moreOnly
+        // counts only with no menu key on the bar
+        let even = !menuShown && Shared.settings?.object(forKey: ToolbarWorks.evenKey) as? Bool ?? false
+        fold.evenly(even: even)
         let open = fold.open(moreOnly: s.moreOnly)
+        // evenly spaced, the bar has no middle for the address suggestions: they cover it
+        let covered = over != nil || fold.addressesShown()
         let cell = CGFloat(s.cell)
         if bounds.width > 0 { celled(cell) }
         let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
-        addresses.frame = CGRect(x: cell * lead, y: 0, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: bounds.height)
+        let all = CGRect(x: cell, y: 0, width: max(0, bounds.width - cell * (s.pinned.isEmpty ? 1 : 2)), height: bounds.height)
+        addresses.frame = covered ? all : CGRect(x: cell * lead, y: 0, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: bounds.height)
         // of the empty bar, where its buttons leave room
-        addresses.folded = !open && over == nil && s.addresses
-        over?.frame = CGRect(x: cell, y: 0, width: max(0, bounds.width - cell * (s.pinned.isEmpty ? 1 : 2)), height: bounds.height)
-        let state = "\(open),\(over != nil),\(menuShown)"
+        addresses.folded = over == nil && (covered || !open && !even && s.addresses)
+        over?.frame = all
+        let state = "\(open),\(over != nil),\(covered),\(menuShown),\(even)"
         if let shown, shown == (bounds.width, state, stored, works, lit) { return }
         guard bounds.width > 0 else { return }
         shown = (bounds.width, state, stored, works, lit)
@@ -136,10 +147,12 @@ final class Toolbar: UIView {
         if open { placed += s.toolbar.enumerated().map { ($1, cell * (lead + CGFloat($0))) } }
         let right = bounds.width - cell * CGFloat(s.pinned.count)
         placed += s.pinned.enumerated().map { ($1, right + cell * CGFloat($0)) }
-        if over != nil { placed = [(BarButton(key: Self.back, icon: menuIcon(open: false)), 0)] + placed.suffix(s.pinned.isEmpty ? 0 : 1) }
+        let spots = even && !open && !covered
+            ? barSpread(row: bounds.width, cell: cell, left: UInt32(s.left.count), right: UInt32(s.pinned.count), petStart: 0, petEnd: 0) : []
+        if covered { placed = [(BarButton(key: Self.back, icon: menuIcon(open: false)), 0)] + placed.suffix(s.pinned.isEmpty ? 0 : 1) }
         let sides = Set((s.left + s.pinned).map(\.key))
         var gone = buttons
-        for (b, x) in placed {
+        for (i, (b, x)) in placed.enumerated() {
             // an arrow made for the other place is made anew
             if Self.arrows.contains(b.key), repeating.contains(b.key) != sides.contains(b.key), let old = gone.removeValue(forKey: b.key) {
                 old.removeFromSuperview()
@@ -156,7 +169,15 @@ final class Toolbar: UIView {
             // habits off is lit, as Android's: the keyboard is not as the user left it
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
             v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet
-            v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
+            if spots.isEmpty {
+                v.contentEdgeInsets = .zero
+                v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
+            } else {
+                // the icon in its slot, the touch up to the middle of the gaps
+                let p = spots[i]
+                v.contentEdgeInsets = UIEdgeInsets(top: 0, left: p.at - p.from, bottom: 0, right: p.to - p.at - cell)
+                v.frame = CGRect(x: p.from, y: 0, width: p.to - p.from, height: bounds.height)
+            }
             if b.key == Self.back { v.accessibilityLabel = moreOnly ? "返回工具栏" : "展开工具栏" }
             if b.key == Self.menu { v.accessibilityLabel = open ? "隐藏工具栏" : "展开工具栏" }
         }
@@ -166,8 +187,8 @@ final class Toolbar: UIView {
         }
         // left to right, whatever was made first
         var read: [UIView] = placed.compactMap { buttons[$0.0.key] }
-        if let over { read.insert(over, at: 1) }
-        accessibilityElements = read + [addresses]
+        if covered { read.insert(over ?? addresses, at: 1) } else { read.append(addresses) }
+        accessibilityElements = read
     }
 
     /// The menu key's tap, there or taken off: the 工具栏 command's, ⋯'s panel where the toolbar has nothing else.
@@ -180,6 +201,10 @@ final class Toolbar: UIView {
 
     // to the toolbar, or the bar at rest where it has nothing to open
     private func goBack() {
+        guard over != nil else {
+            fold.menuTapped()
+            return setNeedsLayout()
+        }
         backed()
         if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped() }
         setNeedsLayout()

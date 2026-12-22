@@ -15,6 +15,11 @@ enum ToolbarWorks {
 
     static func name(_ key: String) -> String { names.first { $0.key == key }?.name ?? key }
 
+    /// [has], those here now, and the pins away for now (单词提示 in Chinese), which want their slots back.
+    static func withPins(_ has: [String], _ all: BarSlots) -> [String] {
+        has + (all.left + all.pinned).map(\.key).filter { !has.contains($0) }
+    }
+
     static func joined(_ keys: [String]) -> String { keys.map(name).joined(separator: "、") }
 
     /// Why a place does not fit; [twoFree]: the opened bar needs two free slots, of which one may be in view.
@@ -50,4 +55,6 @@ enum ToolbarWorks {
     static let key = "toolbar_buttons"
     /// Off: the menu key taken off the bar, the toolbar opened by a swipe across it or a command.
     static let expandKey = "toolbar_expand_button"
+    /// Counts only with no menu key on the bar.
+    static let evenKey = "toolbar_even_spacing"
 }

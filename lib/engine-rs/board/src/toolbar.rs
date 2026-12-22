@@ -156,7 +156,7 @@ impl Place {
 /// [AWAY] before the name of one off the bar (`-` in the list) whose place the user chose. Older versions skip those, so
 /// their `-` stays what it was: off the bar. Without one it is in the panel where the platform's [Own] has it, else
 /// hidden, as both were before there was a choice. [ONE_HOME] beside them: the user has moved one since, and each has
-/// one home; till then the panel repeats its own that are on the bar. A list without [More](Button::More) has it as every
+/// one home; till then the panel repeats its own that are on the bar. [TWO_KEPT] too: none put on a side yet. A list without [More](Button::More) has it as every
 /// one did before it could be moved: the open toolbar's last.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct ToolbarConfig {
@@ -170,6 +170,8 @@ pub struct ToolbarConfig {
     /// Hidden by the user.
     away: Vec<Button>,
     one_home: bool,
+    /// The user has put one on a side, which may take the middle's two slots since.
+    middle_free: bool,
     /// A newer version's names, of the toolbar's, the right's and the left's part of the list: written back as they were.
     unknown: [Vec<String>; 3],
     own: &'static Own,
@@ -190,6 +192,7 @@ const HIDDEN: char = '-';
 const IN_PANEL: char = '+';
 const AWAY: char = '!';
 const ONE_HOME: &str = "+";
+const TWO_KEPT: &str = "++";
 
 /// Android's.
 pub const PANEL: &Own = &Own { buttons: ANDROIDS, repeated: ANDROIDS, first: 0 };
@@ -239,6 +242,7 @@ impl Default for ToolbarConfig {
             in_panel: vec![],
             away: vec![],
             one_home: false,
+            middle_free: false,
             unknown: Default::default(),
             own: PANEL,
         }
@@ -336,13 +340,14 @@ impl ToolbarConfig {
         let mut missing: Vec<Button> = Button::settable().collect();
         let (mut in_panel, mut away) = (Vec::new(), Vec::new());
         let mut unknown: [Vec<String>; 3] = Default::default();
-        let (mut past, mut one_home) = (0, false);
+        let (mut past, mut one_home, mut two_kept) = (0, false, false);
         for token in raw.split(',') {
             if token == DIVIDER {
                 past = (past + 1).min(2);
                 continue;
             }
             one_home |= token == ONE_HOME;
+            two_kept |= token == TWO_KEPT;
             let bare = token.strip_prefix([HIDDEN, IN_PANEL, AWAY]).unwrap_or(token);
             let Some(button) = Button::of_key(bare) else {
                 let name = !bare.is_empty() && bare.bytes().all(|c| c.is_ascii_lowercase() || c == b'_');
@@ -370,7 +375,8 @@ impl ToolbarConfig {
         let globe_new = missing.contains(&Button::Globe);
         let off = |b: &Button| ![Button::Globe, Button::More].contains(b);
         toolbar.extend(missing.into_iter().filter(off).map(|button| Item { button, shown: false }));
-        let mut config = Self { toolbar, pinned, left, in_panel: vec![], away: vec![], one_home, unknown, own };
+        let mut config =
+            Self { toolbar, pinned, left, in_panel: vec![], away: vec![], one_home, middle_free: false, unknown, own };
         if globe_new {
             config.put_on_toolbar(Item { button: Button::Globe, shown: true });
         }
@@ -383,6 +389,7 @@ impl ToolbarConfig {
                 config.one_home = true;
             }
         }
+        config.middle_free = config.one_home && !two_kept;
         config
     }
 
@@ -400,6 +407,7 @@ impl ToolbarConfig {
             all.extend(left);
         }
         all.extend(self.one_home.then(|| ONE_HOME.to_owned()));
+        all.extend((self.one_home && !self.middle_free).then(|| TWO_KEPT.to_owned()));
         all.extend(self.in_panel.iter().map(|b| format!("{IN_PANEL}{}", b.key())));
         all.extend(self.away.iter().map(|b| format!("{AWAY}{}", b.key())));
         all.join(",")
@@ -434,7 +442,7 @@ impl ToolbarConfig {
             left: shown(&self.left),
             unavailable,
             menu,
-            arranged: self.one_home,
+            arranged: self.middle_free,
             panel,
             first,
         }
@@ -478,8 +486,8 @@ impl ToolbarConfig {
 
     /// With `button` put `to` a place, there before the `at`th of the buttons this keyboard `has` and shows in it (itself
     /// not counted); with no `at` the left's last, the right's first and the toolbar's last slot, never one past it,
-    /// where nobody would see it. None where it would have no slot. ⋯ is not
-    /// put in its own panel.
+    /// where nobody would see it. None where it would have no slot, or only with narrower ones than there are now. ⋯ is
+    /// not put in its own panel.
     pub fn moved(
         &self,
         button: Button,
@@ -514,6 +522,8 @@ impl ToolbarConfig {
             let mut others = c.toolbar.iter().filter(|i| i.shown && i.button != button && has(i.button));
             others.position(|i| i.button == Button::More)
         };
+        let side = |p: Place| matches!(p, Place::Left | Place::Right);
+        c.middle_free |= side(to) && !side(self.place(button));
         let was = c.take(button);
         let shown = Item { button, shown: true };
         let before = |items: &[Item], at: usize| {
@@ -538,7 +548,8 @@ impl ToolbarConfig {
                 (if to == Place::Panel { &mut c.in_panel } else { &mut c.away }).push(button);
             }
         }
-        if c.needs(&has) > self.needs(&has) && !c.fits(room, &has) {
+        let bare = Room { reserved: 0, ..room };
+        if !c.fits(room, &has) && c.slot_count(bare, &has).count > self.slot_count(bare, &has).count {
             return None;
         }
         let seen = self.seen_at(to, room, &has);
@@ -555,11 +566,13 @@ impl ToolbarConfig {
     }
 
     /// Where `button` held over the settings page's bar would go, `x` of the way along it: over the `open` one the slot
-    /// under the finger; over the shut one among the pinned, its empty middle half the left's and half the right's.
+    /// under the finger; over the shut one among the pinned, its empty middle half the left's and half the right's, or
+    /// with them `even` ([spread]) in the order of all, between the two sides the bar's half deciding.
     pub fn held_over(
         &self,
         button: Button,
         open: bool,
+        even: bool,
         x: f32,
         room: Room,
         has: impl Fn(Button) -> bool,
@@ -572,6 +585,13 @@ impl ToolbarConfig {
         }
         let page = rest.page(room, has);
         let (left, right) = (page.layout.left.len(), page.layout.pinned.len());
+        if even && !open {
+            let spots = spread(room.row_px as f32, page.slots.cell_px as f32, left, right + 1, [0.0; 2]);
+            let to = x.clamp(0.0, 1.0) * room.row_px as f32;
+            let at = spots.iter().position(|s| to < s.to).unwrap_or(left + right);
+            let lefts = at < left || at == left && x < 0.5;
+            return if lefts { (Place::Left, at) } else { (Place::Right, at - left) };
+        }
         let menu = page.slots.menu;
         let slot = x.clamp(0.0, 1.0) * page.slots.count as f32 - f32::from(u8::from(menu));
         if open {
@@ -615,8 +635,7 @@ impl ToolbarConfig {
     /// Every button this keyboard `has`, those only at times on offer too, on a bar of `room`.
     pub fn page(&self, room: Room, has: impl Fn(Button) -> bool) -> Page {
         let c = Self { one_home: true, ..self.clone() }.only(has);
-        let mut layout = c.layout(&Situation { number_row: room.digits, ..Situation::everything(room.menu) });
-        layout.arranged = self.one_home;
+        let layout = c.layout(&Situation { number_row: room.digits, ..Situation::everything(room.menu) });
         let slots = layout.slots(room.row_px, room.preferred_px, room.reserved);
         let hidden = c.toolbar.iter().map(|i| i.button).filter(|b| c.place(*b) == Place::Hidden).collect();
         Page { layout, slots, hidden }
@@ -644,10 +663,13 @@ impl ToolbarConfig {
             return usize::MAX;
         }
         let more = self.more_waits(&has);
-        let sides = self.sides(has);
-        let slots = slot_count(room.row_px, room.preferred_px, sides, room.menu, more, room.reserved, self.one_home);
-        let shown = shown_slots(slots, room.menu, more);
+        let shown = shown_slots(self.slot_count(room, has), room.menu, more);
         shown - usize::from(room.digits && shown > usize::from(more))
+    }
+
+    fn slot_count(&self, room: Room, has: impl Fn(Button) -> bool) -> SlotCount {
+        let (more, sides) = (self.more_waits(&has), self.sides(has));
+        slot_count(room.row_px, room.preferred_px, sides, room.menu, more, room.reserved, self.middle_free)
     }
 
     /// Whether the pinned that the keyboard `has` leave ⋯ its slot, where the toolbar has it; any fits a bar not yet
@@ -811,7 +833,8 @@ pub struct Layout {
     pub left: Vec<Button>,
     pub unavailable: Vec<Button>,
     pub menu: bool,
-    /// The user has moved a button in 0.8.0 or later: before, two slots stay between the sides whatever is pinned, as ever.
+    /// The user has put a button on a side in 0.8.0 or later: before, two slots stay between the sides whatever is pinned,
+    /// as ever, a pet's taken from the toolbar's.
     pub arranged: bool,
     /// ⋯'s, the toolbar's with no slot ([Slots::overflow]) after its `first`: [Slots::panel].
     pub panel: Vec<Button>,
@@ -835,7 +858,8 @@ fn slots_of(row_px: i32, preferred_px: i32) -> i32 {
     (row_px + preferred_px / 2) / preferred_px
 }
 
-// a pet coming into the bar makes the slots narrower rather than take the last there is to open, or the arrow with it
+// a pet coming into an arranged bar makes the slots narrower rather than take the last there is to open, or the arrow with
+// it; into one never arranged only where ⋯ is not there to stay
 fn slot_count(
     row_px: i32,
     preferred_px: i32,
@@ -849,7 +873,12 @@ fn slot_count(
     let two = sides + menu + 2;
     let bare = slots_of(row_px, preferred_px).max(sides + more).max(if arranged { two.min(LEAST_SLOTS) } else { two });
     let open = (bare - sides - menu).min(1 + more);
-    let count = bare.max(sides + reserved + if open > more { menu + open } else { more });
+    let with_pet = match (arranged, more) {
+        (true, _) => sides + reserved + if open > more { menu + open } else { more },
+        (false, 0) => sides + reserved + menu + 1,
+        (false, _) => 0,
+    };
+    let count = bare.max(with_pet);
     SlotCount { count, free: count - sides - reserved }
 }
 
@@ -931,6 +960,41 @@ pub struct Slots {
     pub digits: bool,
     /// Room in the middle at rest for the address suggestions, which stay for the whole field and so cover nothing.
     pub addresses: bool,
+}
+
+/// A button's place on the closed bar of 按钮均匀排开: its slot begins at `at`, and a touch from `from` until `to` is its.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub struct Spot {
+    pub at: f32,
+    pub from: f32,
+    pub to: f32,
+}
+
+/// 按钮均匀排开, with the menu key taken off: the `left` and then the `right` ones over the whole bar, the first in its
+/// first slot and the last in its last, the gaps equal and each half its neighbours'. One alone stays on its own side.
+/// `pet`: how far a pet in the bar reaches in from its start and its end, the slot there among it; the button there
+/// stays, and the others have the rest.
+pub fn spread(row: f32, cell: f32, left: usize, right: usize, pet: [f32; 2]) -> Vec<Spot> {
+    let count = left + right;
+    if count == 1 {
+        let at = if right == 1 { row - cell } else { 0.0 };
+        return vec![Spot { at, from: at, to: at + cell }];
+    }
+    let last = count.saturating_sub(1);
+    let [start, end] = pet.map(|reach| (reach - cell).max(0.0));
+    let gap = ((row - count as f32 * cell - start - end) / last as f32).max(0.0);
+    let at = |i: usize| match i {
+        0 => 0.0,
+        i if i == last => row - cell,
+        i => start + i as f32 * (cell + gap),
+    };
+    let between = |i: usize| (at(i) + cell + at(i + 1)) / 2.0;
+    let spot = |i: usize| Spot {
+        at: at(i),
+        from: if i == 0 { 0.0 } else { between(i - 1) },
+        to: if i == last { row } else { between(i) },
+    };
+    (0..count).map(spot).collect()
 }
 
 /// 单词提示, English's setting flipped on the bar: not in a code field, where the switch would change nothing.

@@ -126,7 +126,7 @@ fn a_hidden_one_and_one_put_in_the_panel_are_off_the_bar_for_an_older_version_an
         assert_eq!(c.place(button), to);
     }
     let stored = c.serialize();
-    assert!(stored.ends_with(",hide,+,+cursor_left,+clipboard,!floating,!theme"), "{stored}");
+    assert!(stored.ends_with(",hide,+,++,+cursor_left,+clipboard,!floating,!theme"), "{stored}");
     assert_eq!(ToolbarConfig::parse(&stored), c);
     let old = read_073(&stored);
     let was = read_073(ARRANGED_073);
@@ -269,6 +269,46 @@ fn a_bar_never_arranged_in_0_8_0_keeps_two_slots_to_open_and_the_first_move_free
 
 // @Uat("TB-392")
 #[test]
+fn a_move_is_refused_for_narrower_slots_than_are_drawn_and_only_a_side_that_gains_one_takes_the_middle() {
+    let eight = "undo,redo,cursor_move,|,emoji,handwriting,voice,hide,theme,floating,habits,clipboard";
+    let c = ToolbarConfig::parse(eight);
+    // 11 slots: the arrow's, 撤销's and ⋯'s before the eight
+    let menu = c.menu(Button::Globe, room(10), ALL).unwrap();
+    assert!(menu.places.iter().all(|(_, fits)| *fits) && !menu.two_free, "{menu:?}");
+    let over = c.moved(Button::Globe, Place::Toolbar, Some(0), room(10), ALL).unwrap();
+    assert_eq!(keys(&over.displaced), ["undo"]);
+    let page = over.config.page(room(10), ALL);
+    assert_eq!((page.slots.count, keys(&page.slots.toolbar)), (11, vec!["globe", "more"]));
+    let stored = over.config.serialize();
+    assert_eq!(ToolbarConfig::parse(&stored).page(room(10), ALL), page, "{stored}");
+    let right = over.config.moved(Button::Emoji, Place::Right, Some(2), room(10), ALL).unwrap().config;
+    let left = right.moved(Button::Emoji, Place::Left, None, room(10), ALL).unwrap().config;
+    assert_eq!(left.page(room(10), ALL).slots.count, 11, "none gained, the middle kept");
+    // nine: 12 slots, two of them free
+    let c = ToolbarConfig::parse(&format!("{eight},globe"));
+    assert_eq!(c.page(room(10), ALL).slots.count, 12);
+    let full = c.moved(Button::Undo, Place::Left, None, room(10), ALL).unwrap().config;
+    let page = full.page(room(10), ALL);
+    assert!(page.slots.count == 11 && page.slots.more_only, "no narrower than it was");
+    assert!(full.moved(Button::Redo, Place::Left, None, room(10), ALL).is_none());
+    // a floating one of seven slots, five pinned: two to open
+    let five = ToolbarConfig::parse("undo,|,emoji,handwriting,voice,hide,theme");
+    assert!(five.moved(Button::Clipboard, Place::Toolbar, None, room(7), ALL).is_some());
+}
+
+// @Uat("TB-392")
+#[test]
+fn a_pet_takes_the_toolbars_slots_of_a_bar_never_arranged_and_narrows_none() {
+    let layout = ToolbarConfig::parse("").layout(&Situation::everything(true));
+    for (slots, reserved, shown) in [(10, 2, 3), (10, 4, 1), (7, 3, 1)] {
+        let s = layout.slots(slots * 100, 100, reserved);
+        assert_eq!((s.count, s.toolbar.len()), (slots, shown), "{slots} with {reserved}");
+        assert_eq!(s.toolbar.last(), Some(&Button::More));
+    }
+}
+
+// @Uat("TB-392")
+#[test]
 fn a_slot_in_view_too_few_for_the_opened_bar_is_not_said_to_be_full() {
     // 10 slots, eight pinned and ⋯ in the arrow's place: one free
     let mut c = ToolbarConfig::parse("");
@@ -365,8 +405,15 @@ fn on_a_bar_of_any_width_no_pinned_button_goes_and_none_is_there_twice() {
         // ⋯ as the menu key shares its slot
         let toolbar = if p.slots.menu && p.slots.more_only { 0 } else { p.slots.toolbar.len() };
         let used = p.layout.left.len() + p.layout.pinned.len() + toolbar + usize::from(p.slots.menu);
-        assert!(used as i32 + reserved <= p.slots.count, "{said}: {used} of {}", p.slots.count);
-        assert!(p.slots.count <= slots.max(7).max(used as i32 + reserved), "{said}: narrower only for need");
+        // never arranged, the bar of 0.7.3: ⋯ stays where a pet takes its slot too
+        let over = i32::from(!p.layout.arranged && p.slots.toolbar == [Button::More]);
+        assert!(used as i32 + reserved <= p.slots.count + over, "{said}: {used} of {}", p.slots.count);
+        let sides = p.layout.left.len() + p.layout.pinned.len();
+        let two = if p.layout.arranged { 0 } else { sides + usize::from(menu) + 2 };
+        assert!(
+            p.slots.count <= slots.max(7).max(two as i32).max(used as i32 + reserved),
+            "{said}: narrower only for need"
+        );
         assert_eq!(c.place(Button::More) == Place::Toolbar, p.slots.toolbar.contains(&Button::More), "{said}");
         assert!(p.slots.menu || !menu || p.slots.toolbar.is_empty(), "{said}: no way to open");
     }
@@ -424,7 +471,7 @@ fn one_a_platform_has_in_its_panel_is_there_only_on_it() {
 #[test]
 fn a_held_button_goes_to_the_slot_under_the_finger_or_to_the_nearer_side() {
     let at = |raw: &str, button, open, slot: f32| {
-        ToolbarConfig::parse(raw).held_over(button, open, slot / 10.0, room(10), ALL)
+        ToolbarConfig::parse(raw).held_over(button, open, false, slot / 10.0, room(10), ALL)
     };
     for (slot, to) in [(0.2, 0), (1.5, 0), (3.5, 2), (5.5, 4), (9.9, 5)] {
         assert_eq!(at("", Button::Theme, true, slot), (Place::Toolbar, to), "{slot}");
@@ -501,7 +548,7 @@ fn more_steps_and_is_dropped_among_the_others() {
     let past = c.stepped(Button::Redo, true, room(10), ALL).unwrap().config;
     assert_eq!(open(&past, 10), ["undo", "more", "redo"], "another steps past it");
     // slots: the arrow, undo, redo, ⋯, five free, ⌄
-    let over = |b, x: f32| c.held_over(b, true, x / 10.0, room(10), ALL);
+    let over = |b, x: f32| c.held_over(b, true, false, x / 10.0, room(10), ALL);
     let drop = |b, x: f32| {
         let (place, at) = over(b, x);
         open(&c.moved(b, place, Some(at), room(10), ALL).unwrap().config, 10)
@@ -509,7 +556,11 @@ fn more_steps_and_is_dropped_among_the_others() {
     assert_eq!(drop(Button::Theme, 3.5), ["undo", "redo", "theme", "more"], "over it: before it");
     assert_eq!(drop(Button::Theme, 6.5), ["undo", "redo", "more", "theme"], "past it");
     assert_eq!(drop(Button::More, 1.5), ["more", "undo", "redo"]);
-    assert_eq!(left.held_over(Button::More, true, 0.95, room(10), ALL), (Place::Toolbar, 2), "itself not counted");
+    assert_eq!(
+        left.held_over(Button::More, true, false, 0.95, room(10), ALL),
+        (Place::Toolbar, 2),
+        "itself not counted"
+    );
     let same = put("undo,redo,-cursor_move,-clipboard,-globe,|,hide", Button::More, Place::Toolbar, Some(2), 10);
     assert_eq!(same.stored("as it was"), same.config.serialize());
     assert_eq!(same.config, c, "let go where it was");
@@ -589,8 +640,8 @@ fn nothing_on_the_toolbar_leaves_nothing_to_open() {
     );
     let password = c.layout(&Situation { number_row: true, ..Situation::everything(true) });
     assert!(!password.slots(1000, 100, 0).more_only && password.menu, "a password's 数字行 is there to open");
-    assert_eq!(c.held_over(Button::Undo, true, 0.3, room(10), ALL), (Place::Toolbar, 0));
-    assert_eq!(c.held_over(Button::Undo, false, 0.0, room(10), ALL), (Place::Left, 0));
+    assert_eq!(c.held_over(Button::Undo, true, false, 0.3, room(10), ALL), (Place::Toolbar, 0));
+    assert_eq!(c.held_over(Button::Undo, false, false, 0.0, room(10), ALL), (Place::Left, 0));
     let one = c.moved(Button::Undo, Place::Toolbar, None, room(10), ALL).unwrap().config;
     let layout = one.layout(&Situation::everything(true));
     assert!(layout.menu && !layout.slots(1000, 100, 0).more_only, "a button there brings the arrow");
@@ -607,7 +658,8 @@ fn a_pet_in_the_bar_leaves_the_open_toolbar_a_slot() {
         let layout = ToolbarConfig::parse(raw).layout(&Situation::everything(true));
         keys(&layout.slots(700, 100, reserved).toolbar).join(" ")
     };
-    assert_eq!([0, 1, 2].map(|r| slots("", r)), ["undo more"; 3]);
+    let arranged = "undo,redo,cursor_move,clipboard,globe,|,emoji,handwriting,voice,hide,+";
+    assert_eq!([0, 1, 2].map(|r| slots(arranged, r)), ["undo more"; 3]);
     let hidden = "undo,redo,-globe,-more,|,emoji,handwriting,voice,hide";
     assert_eq!([0, 1, 2].map(|r| slots(hidden, r)), ["undo redo", "undo", "undo"]);
 }
@@ -625,4 +677,63 @@ fn a_list_without_more_has_it_last_and_0_7_3_reads_the_rest_of_one_with_it() {
         assert!(stored.contains("more"), "{stored}");
         assert_eq!(read_073(&stored), read_073(ARRANGED_073), "{stored}");
     }
+}
+
+fn at(left: usize, right: usize, pet: [f32; 2]) -> Vec<f32> {
+    spread(400.0, 40.0, left, right, pet).iter().map(|s| s.at).collect()
+}
+
+// @Uat("TB-396")
+#[test]
+fn spread_out_the_first_and_last_keep_the_ends_and_the_gaps_are_equal() {
+    assert_eq!(at(1, 2, [0.0; 2]), [0.0, 180.0, 360.0]);
+    assert_eq!(at(0, 4, [0.0; 2]), [0.0, 120.0, 240.0, 360.0]);
+    assert_eq!(at(3, 4, [0.0; 2]), [0.0, 60.0, 120.0, 180.0, 240.0, 300.0, 360.0], "no whole slots");
+    assert_eq!(at(5, 5, [0.0; 2]), (0..10).map(|i| i as f32 * 40.0).collect::<Vec<_>>(), "a full bar is as it was");
+    assert_eq!((at(1, 0, [0.0; 2]), at(0, 1, [0.0; 2])), (vec![0.0], vec![360.0]), "alone, on its own side");
+    assert!(at(0, 0, [0.0; 2]).is_empty());
+}
+
+// @Uat("TB-396")
+#[test]
+fn spread_out_no_spot_between_two_is_dead() {
+    let spots = spread(393.0, 43.0, 2, 3, [0.0; 2]);
+    assert_eq!((spots[0].from, spots[4].to), (0.0, 393.0));
+    for w in spots.windows(2) {
+        assert_eq!(w[0].to, w[1].from);
+        assert!((w[0].to - (w[0].at + 43.0) - (w[1].at - w[1].from)).abs() < 0.01, "halved");
+    }
+    let alone = spread(393.0, 43.0, 0, 1, [0.0; 2])[0];
+    assert_eq!((alone.from, alone.to), (350.0, 393.0));
+}
+
+// @Uat("TB-396")
+#[test]
+fn spread_out_none_lies_under_a_pet() {
+    assert_eq!(at(2, 2, [100.0, 0.0]), [0.0, 160.0, 260.0, 360.0], "beside the first, which stays");
+    assert_eq!(at(2, 2, [0.0, 100.0]), [0.0, 100.0, 200.0, 360.0]);
+    assert_eq!(at(0, 2, [0.0, 100.0]), [0.0, 360.0]);
+    // narrower slots than its own reach: never past the last
+    for (left, right) in [(3, 4), (0, 10), (9, 0)] {
+        let spots = spread(400.0, 30.0, left, right, [70.0, 0.0]);
+        assert!(spots.windows(2).all(|w| w[0].at + 30.0 <= w[1].at + 0.01), "{spots:?}");
+        assert!(spots[1].at >= 70.0);
+    }
+}
+
+// @Uat("TB-396")
+#[test]
+fn held_over_the_evenly_spaced_bar_it_goes_among_all_in_order() {
+    let c = ToolbarConfig::parse("undo,|,emoji,hide,|,clipboard,voice");
+    let over = |x: f32| c.held_over(Button::Undo, false, true, x, Room { menu: false, ..room(10) }, ALL);
+    // five spots with it: 0, .225, .45, .675, .9 of the way
+    assert_eq!(over(0.0), (Place::Left, 0));
+    assert_eq!(over(0.27), (Place::Left, 1));
+    assert_eq!(over(0.49), (Place::Left, 2), "between the sides: the left's in the left half");
+    assert_eq!(over(0.51), (Place::Right, 0));
+    assert_eq!(over(0.72), (Place::Right, 1));
+    assert_eq!(over(1.0), (Place::Right, 2));
+    let c = ToolbarConfig::parse("undo,|,hide");
+    let over = |x: f32| c.held_over(Button::Hide, false, true, x, Room { menu: false, ..room(10) }, ALL);
+    assert_eq!((over(0.2), over(0.8)), ((Place::Left, 0), (Place::Right, 0)), "alone, the side it is over");
 }

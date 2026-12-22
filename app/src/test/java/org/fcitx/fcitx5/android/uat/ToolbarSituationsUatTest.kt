@@ -187,8 +187,6 @@ class ToolbarSituationsUatTest {
         assertTrue(has(R.string.hide_toolbar))
     }
 
-    // a password's toolbar folded: the one the user opened elsewhere is open again in the next field; one not opened
-    // there stays folded, also when opened inside the password field and folded again
     // no toolbar to open: the digits beside the left's where a slot is free (语音 leaves one), else first in ⋯'s panel
     @Test
     @Uat("PR-05")
@@ -226,6 +224,8 @@ class ToolbarSituationsUatTest {
         assertEquals(digits, ToolbarSpacingUatTest.panelEntries(h).first())
     }
 
+    // a password's toolbar folded: the one the user opened elsewhere is open again in the next field; one not opened
+    // there stays folded, also when opened inside the password field and folded again
     @Test
     @Uat("PR-05")
     fun foldingAPasswordsToolbarLeavesTheUsersOwnOpen() {

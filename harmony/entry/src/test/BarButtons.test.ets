@@ -1,5 +1,6 @@
 import { describe, expect, it } from '@ohos/hypium';
-import { BAR_NAMES, BAR_PLACES, barChoice, barMovedSaid, barSteppedSaid, barWordsFit } from '../main/ets/common/BarButtons';
+import type { BarPlace } from 'libyoumo_ohos.so';
+import { BAR_NAMES, BAR_PLACES, barChoice, barDropRefused, barMovedSaid, barRefusedRow, barSteppedSaid, barWantsTwo, barWithPins, barWordsFit } from '../main/ets/common/BarButtons';
 
 export default function barButtonsTest() {
   describe('BarButtons', () => {
@@ -9,6 +10,22 @@ export default function barButtonsTest() {
         .assertEqual('放到左边 放到右边 展开后显示 从工具栏移除 隐藏');
       expect(barChoice('left', false)).assertEqual('放到左边（满了）');
       expect(barChoice('toolbar', false, true)).assertEqual('展开后显示（要空出两格）');
+    });
+
+    // @Uat("TB-390")
+    it('a_refused_drop_turns_its_row_red_and_says_how_many_slots_it_wants', 0, () => {
+      const places = ['left', 'right', 'toolbar', 'panel', 'hidden'];
+      const one: BarPlace[] = places.map((place: string): BarPlace => ({ place: place, fits: place !== 'toolbar', twoFree: place === 'toolbar' }));
+      expect(places.map((p: string) => barWantsTwo(one, p)).join(' ')).assertEqual('false false true false false');
+      expect(barDropRefused(barWantsTwo(one, 'toolbar'))).assertEqual('展开后放不下，要空出两格');
+      expect(barDropRefused(barWantsTwo(one, 'left'))).assertEqual('两边满了，先拿一个下来');
+      expect(['left', 'right', 'toolbar'].map((p: string) => barRefusedRow(p, true)).join(' ')).assertEqual('false false true');
+      expect(['left', 'right', 'toolbar'].map((p: string) => barRefusedRow(p, false)).join(' ')).assertEqual('true true false');
+    });
+
+    // @Uat("TB-372")
+    it('a_pin_away_for_now_keeps_its_slot', 0, () => {
+      expect(barWithPins(['undo', 'emoji', 'more'], ['quick_input', 'emoji']).join(' ')).assertEqual('undo emoji more quick_input');
     });
 
     // @Uat("TB-392")

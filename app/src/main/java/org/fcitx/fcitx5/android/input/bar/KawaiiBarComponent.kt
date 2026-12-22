@@ -52,6 +52,7 @@ import org.fcitx.fcitx5.android.engine.rs.RustBarRules
 import org.fcitx.fcitx5.android.engine.rs.RustBarState
 import org.fcitx.fcitx5.android.engine.rs.RustCodeRowHeight
 import org.fcitx.fcitx5.android.engine.rs.RustExpandButton
+import org.fcitx.fcitx5.android.engine.rs.RustFieldTrack
 import org.fcitx.fcitx5.android.engine.rs.RustIdleBar
 import org.fcitx.fcitx5.android.host.HostEvent
 import org.fcitx.fcitx5.android.host.StatusEntry
@@ -73,6 +74,7 @@ import org.fcitx.fcitx5.android.input.dependency.UniqueViewComponent
 import org.fcitx.fcitx5.android.input.dependency.context
 import org.fcitx.fcitx5.android.input.dependency.fcitx
 import org.fcitx.fcitx5.android.input.dependency.imeScope
+import org.fcitx.fcitx5.android.input.fieldIdentity
 import org.fcitx.fcitx5.android.input.dependency.inputMethodService
 import org.fcitx.fcitx5.android.input.dependency.theme
 import org.fcitx.fcitx5.android.input.editing.TextEditingWindow
@@ -126,6 +128,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     private val toolbarExpandButton = prefs.internal.toolbarExpandButton
 
+    private val toolbarEvenSpacing = prefs.internal.toolbarEvenSpacing
+
     private val panelActions by lazy { PanelActions(context, service, fcitx, imeScope, windowManager) }
 
     // 简繁 is one of them, where the input method has it
@@ -135,7 +139,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private val onToolbarButtonsUpdateListener = ManagedPreference.OnChangeListener<String> { _, _ -> arrangeButtons() }
 
     @Keep
-    private val onToolbarExpandUpdateListener = ManagedPreference.OnChangeListener<Boolean> { _, _ -> arrangeButtons() }
+    private val onToolbarSwitchUpdateListener = ManagedPreference.OnChangeListener<Boolean> { _, _ ->
+        arrangeButtons()
+        evalIdleUiState()
+    }
 
     // set elsewhere too (the ⋯ panel, the one-handed full-width button): the buttons lit as it is
     @Keep
@@ -161,6 +168,7 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
     private var inlineSuggestionsJob: Job? = null
 
     private val idle = RustIdleBar()
+    private val fieldTrack = RustFieldTrack()
 
     private var capabilities = 0L
 
@@ -212,6 +220,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             }
         }
     }
+
+    @VisibleForTesting
+    internal fun sayWork(text: String?, percent: Int) = idleUi.showWork(text, percent)
 
     private fun timeClipboard() {
         clipboardTimeoutJob?.cancel()
@@ -277,6 +288,10 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             }
             onMoreOnlyChanged = { evalIdleUiState() }
             onAddressRoom = { addressStrip.hasRoom = it }
+            addressStrip.onOffered = {
+                idle.addresses(it)
+                evalIdleUiState()
+            }
             onSwipedAcross = {
                 panelActions.dismiss()
                 idle.swiped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
@@ -474,7 +489,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         ClipboardManager.addOnUpdateListener(onClipboardUpdateListener)
         clipboardSuggestion.registerOnChangeListener(onClipboardSuggestionUpdateListener)
         toolbarButtons.registerOnChangeListener(onToolbarButtonsUpdateListener)
-        toolbarExpandButton.registerOnChangeListener(onToolbarExpandUpdateListener)
+        toolbarExpandButton.registerOnChangeListener(onToolbarSwitchUpdateListener)
+        toolbarEvenSpacing.registerOnChangeListener(onToolbarSwitchUpdateListener)
         // 普通 and 单手 slid, not remade
         ThemeManager.prefs.keyboardStylePortrait.registerOnChangeListener(onToggleUpdateListener)
         ThemeManager.prefs.keyboardStyleLandscape.registerOnChangeListener(onToggleUpdateListener)
@@ -496,7 +512,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     override fun onStartInput(info: EditorInfo, capFlags: CapabilityFlags) {
         panelActions.dismiss()
-        idle.fieldStarted(capFlags.has(CapabilityFlag.Password))
+        val same = fieldTrack.started(info.fieldIdentity(), info === service.stickyInfo, service.restartingInput)
+        idle.fieldStarted(capFlags.has(CapabilityFlag.Password), again = same && service.restartingInput)
         capabilities = capFlags.toLong()
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.R) {
             inlineSuggestionsJob?.cancel()
@@ -638,7 +655,9 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     /** Not again as the 双拼 scheme changes: that changes which keyboards are offered, never whether any are. */
     private fun arrangeButtons() {
-        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)))
+        val even = toolbarEvenSpacing.getValue() && !menuShown(context)
+        idle.evenly(even)
+        idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)), even)
         idleUi.madeButtons.forEach { (button, made) -> setLongPress(button, made) }
         showToggles()
         showCandidateHandwriting()

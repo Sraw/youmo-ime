@@ -1,0 +1,198 @@
+/*
+ * SPDX-License-Identifier: LGPL-2.1-or-later
+ * SPDX-FileCopyrightText: Copyright 2026 Fcitx5 for Android Contributors
+ */
+package org.fcitx.fcitx5.android.uat
+
+import android.graphics.Rect
+import android.text.InputType
+import android.widget.TextView
+import org.fcitx.fcitx5.android.FcitxApplication
+import org.fcitx.fcitx5.android.R
+import org.fcitx.fcitx5.android.Uat
+import org.fcitx.fcitx5.android.data.prefs.AppPrefs
+import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.uat.ToolbarSpacingUatTest.Companion.barCells
+import org.junit.After
+import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
+import org.junit.Before
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+import org.robolectric.RobolectricTestRunner
+import org.robolectric.annotation.Config
+import org.robolectric.annotation.GraphicsMode
+import kotlin.math.abs
+
+/** 按钮均匀排开: the closed bar's buttons over all of it, with 显示展开按钮 off. */
+@RunWith(RobolectricTestRunner::class)
+@GraphicsMode(GraphicsMode.Mode.NATIVE)
+@Config(application = FcitxApplication::class, qualifiers = "zh-rCN-w393dp-h851dp-port-440dpi")
+class ToolbarEvenUatTest {
+    private val h = KeyboardHarness()
+
+    @get:Rule
+    val prefs = PrefsRule()
+
+    private val internal get() = AppPrefs.getInstance().internal
+
+    @Before
+    fun even() {
+        prefs.set(internal.toolbarExpandButton, false)
+        prefs.set(internal.toolbarEvenSpacing, true)
+    }
+
+    @After
+    fun close() = h.close()
+
+    private fun s(id: Int) = h.service.getString(id)
+
+    private fun start(stored: String, inputType: Int = InputType.TYPE_CLASS_TEXT) {
+        prefs.set(internal.toolbarButtons, stored)
+        h.start(inputType)
+        h.relayout()
+    }
+
+    private fun shown(text: String) = KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.startsWith(text) }
+
+    private fun offered(text: String) = h.waitFor("$text offered") { h.relayout(); shown(text) }
+
+    // 1080 px, ten slots of 108
+    @Test
+    @Uat("TB-396")
+    fun theButtonsStandEvenlyOverTheWholeBarInTheirOrder() {
+        for ((stored, count) in listOf(
+            "undo,|,emoji,hide,|,clipboard" to 3, "undo,|,emoji,handwriting,voice,hide" to 4,
+            "undo,|,emoji,handwriting,voice,hide,|,theme,globe,redo" to 7,
+        )) {
+            start(stored)
+            val cells = barCells(h)
+            assertEquals(stored, count, cells.size)
+            val bar = h.box(h.bar)
+            assertEquals(stored, listOf(bar.left, bar.right), listOf(cells.first().second.left, cells.last().second.right))
+            assertTrue(stored, cells.all { it.second.width() == 108 })
+            val gaps = cells.zipWithNext { a, b -> b.second.left - a.second.right }
+            assertTrue("$stored: $gaps", gaps.max() - gaps.min() <= 1)
+            assertEquals(s(R.string.hide_keyboard), cells.last().first)
+        }
+        // as without it where it does not count
+        prefs.set(internal.toolbarExpandButton, true)
+        h.relayout()
+        val sides = barCells(h)
+        assertEquals(s(R.string.expand_toolbar), sides.first().first)
+        prefs.set(internal.toolbarEvenSpacing, false)
+        h.relayout()
+        assertEquals(sides, barCells(h))
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun aFullBarOrOneButtonStandsAsBefore() {
+        for (stored in listOf("-more,|,emoji,handwriting,voice,hide,|,theme,globe,redo,undo,clipboard,cursor_move,+,!more", "undo,|,hide", "undo,|,|,clipboard")) {
+            start(stored)
+            val even = barCells(h)
+            prefs.set(internal.toolbarEvenSpacing, false)
+            h.relayout()
+            assertEquals(stored, barCells(h), even)
+            prefs.set(internal.toolbarEvenSpacing, true)
+        }
+    }
+
+    // 撤销 at 0, 收起 at 972: a finger at 400 is nearer the first
+    @Test
+    @Uat("TB-396")
+    fun aTapBetweenTwoIsTheNearersAndASwipeBegunThereOpensTheToolbar() {
+        start("undo,redo,|,clipboard,hide")
+        val rest = barCells(h)
+        val bar = h.box(h.bar)
+        fun at(x: Int) = Rect(bar.left + x, bar.top, bar.left + x + 1, bar.bottom)
+        h.drag(at(700), bar.left + 100f, bar.exactCenterY())
+        assertTrue(barCells(h).toString(), barCells(h).map { it.first }.containsAll(listOf(s(R.string.undo), s(R.string.redo))))
+        assertEquals("the opened row is as it is without", bar.right - 108, barCells(h).last().second.left)
+        assertEquals(bar.right - 216, barCells(h).single { it.first == s(R.string.clipboard) }.second.left)
+        h.drag(at(300), bar.left + 900f, bar.exactCenterY())
+        assertEquals(rest, barCells(h))
+        // from a button too, which is then not tapped
+        h.drag(at(50), bar.left + 600f, bar.exactCenterY())
+        assertTrue(s(R.string.undo) in barCells(h).map { it.first })
+        h.drag(at(300), bar.left + 900f, bar.exactCenterY())
+        h.drag(at(400), bar.left + 400f, bar.exactCenterY())
+        h.waitFor("the clipboard's page") { h.relayout(); h.bar.let { barCells(h).none { (name) -> name == s(R.string.clipboard) } } }
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun addressSuggestionsCoverTheBarTillTheArrowBack() {
+        val email = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_EMAIL_ADDRESS
+        start("undo,|,emoji,voice,hide,|,clipboard", email)
+        val names = barCells(h).map { it.first }
+        assertEquals(listOf(s(R.string.expand_toolbar), s(R.string.hide_keyboard)), names)
+        assertTrue(shown("@qq.com"))
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        assertFalse(shown("@qq.com"))
+        assertTrue(s(R.string.undo) in barCells(h).map { it.first })
+        h.drag(h.described(s(R.string.undo)), h.box(h.bar).exactCenterX(), h.box(h.bar).exactCenterY())
+        assertFalse("put away till others are offered", shown("@qq.com"))
+        assertEquals(4, barCells(h).size)
+        h.field.setText("a")
+        h.field.setSelection(1)
+        h.idle()
+        offered("@qq.com")
+        // with it off they stand in the middle again
+        prefs.set(internal.toolbarEvenSpacing, false)
+        h.relayout()
+        assertTrue(shown("@qq.com"))
+        assertTrue(s(R.string.clipboard) in barCells(h).map { it.first })
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun aClipCoversTheBarAndTheButtonsComeBackAsTheyWere() {
+        start("undo,-more,|,emoji,voice,hide,+,!more")
+        val rest = barCells(h)
+        h.copied("a clip")
+        offered("a clip")
+        assertEquals(listOf(s(R.string.expand_toolbar), s(R.string.hide_keyboard)), barCells(h).map { it.first })
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        h.drag(h.described(s(R.string.undo)), h.box(h.bar).exactCenterX(), h.box(h.bar).exactCenterY())
+        assertEquals(rest, barCells(h))
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun noButtonStandsUnderAPetInTheBar() {
+        start("undo,|,emoji,voice,hide")
+        val bar = h.box(h.bar)
+        for (start in listOf(true, false)) {
+            h.inputView.kawaiiBar.petRoom(start, 200)
+            h.relayout()
+            val reach = h.inputView.kawaiiBar.endSlotPx + 200
+            val cells = barCells(h).map { it.second }
+            assertEquals(3, cells.size)
+            assertEquals(listOf(bar.left, bar.right), listOf(cells.first().left, cells.last().right))
+            val pet = if (start) bar.left + cells.first().width() until bar.left + reach else bar.right - reach until bar.right - cells.last().width()
+            assertTrue("$pet: $cells", cells.none { it.left < pet.last && it.right > pet.first })
+        }
+    }
+
+    // what is said of the dictionaries needs the middle
+    @Test
+    @Uat("TB-396")
+    fun whileTheDictionariesAreMadeTheButtonsStandAtTheSides() {
+        start("undo,|,emoji,hide")
+        val rest = barCells(h)
+        assertEquals(h.box(h.bar).left, rest.first().second.left)
+        h.inputView.kawaiiBar.sayWork("正在升级词库", 10)
+        h.relayout()
+        assertTrue(abs(barCells(h).first().second.right - barCells(h).last().second.left) <= 1)
+        h.inputView.kawaiiBar.sayWork(null, 0)
+        h.relayout()
+        assertEquals(rest, barCells(h))
+    }
+}
