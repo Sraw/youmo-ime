@@ -316,6 +316,9 @@ class SettingsUatTest {
 
     private fun summary(title: Int) = st.pref(title).summary.toString()
 
+    /** 在键上划 with [choice] chosen: strokes are typed with the keys drawn on. */
+    private fun drawingSummary(choice: Int) = s(choice) + "\n" + notFor(InputMethodCatalog.STROKE)
+
     private fun im(uniqueName: String) = open(SettingsRoute.InputMethodConfig(uniqueName, uniqueName))
 
     private fun checked(title: Int) = (st.pref(title) as TwoStatePreference).isChecked
@@ -341,7 +344,7 @@ class SettingsUatTest {
         val groups = listOf(R.string.shared_section_all, R.string.shared_section_chinese, R.string.shared_section_pinyin).map(::s)
         assertEquals(groups, st.titles().filter { it in groups })
         assertTrue(st.titles().toString(), st.titles().none { "punctuation" in it.lowercase() || "标点" in it })
-        assertEquals(s(R.string.swipe_off), summary(R.string.key_drawing))
+        assertEquals(drawingSummary(R.string.swipe_off), summary(R.string.key_drawing))
         // every keyboard reads a slip, 注音九键 too: no 不适用 line
         assertEquals(s(R.string.im_typos_summary), summary(R.string.im_typos))
         // no 不适用 line names English: the Chinese section's title says it for its rows
@@ -445,7 +448,7 @@ class SettingsUatTest {
             idle()
             assertEquals(nine, setting.getValue())
             open(SettingsRoute.SharedInput)
-            assertEquals(s(R.string.swipe_off), summary(R.string.key_drawing))
+            assertEquals(drawingSummary(R.string.swipe_off), summary(R.string.key_drawing))
         } finally {
             setting.setValue(setting.defaultValue)
         }
@@ -465,13 +468,13 @@ class SettingsUatTest {
                 listOf(R.string.glide_typing, R.string.stroke_filter, R.string.swipe_off).map(::s),
                 drawing.entries.map { it.toString() },
             )
-            assertEquals(s(R.string.swipe_off), summary(R.string.key_drawing))
+            assertEquals(drawingSummary(R.string.swipe_off), summary(R.string.key_drawing))
             if (drawing.callChangeListener(KeyDrawing.StrokeFilter.name)) drawing.value = KeyDrawing.StrokeFilter.name
             idle()
             assertEquals(KeyDrawing.StrokeFilter, keyboard.keyDrawing.getValue())
-            assertEquals(s(R.string.stroke_filter), summary(R.string.key_drawing))
+            assertEquals(drawingSummary(R.string.stroke_filter), summary(R.string.key_drawing))
             open(SettingsRoute.SharedInput)
-            assertEquals(s(R.string.stroke_filter), summary(R.string.key_drawing))
+            assertEquals(drawingSummary(R.string.stroke_filter), summary(R.string.key_drawing))
         } finally {
             TestShelves.use()
             keyboard.keyDrawing.setValue(KeyDrawing.Off)
