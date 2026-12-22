@@ -8,6 +8,9 @@
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src blob: data:; font-src blob: data:; style-src 'unsafe-inline'; script-src 'wasm-unsafe-eval' {{script-hashes}}; connect-src blob: data:; base-uri 'none'; form-action 'none'">
 <meta name="color-scheme" content="light dark">
 <title>幽默输入法 · 主题制作</title>
+<script id="youmo-ai">
+{{ai}}
+</script>
 <style>
 {{css}}
 /* this page's own: five tabs, over the editing on a computer; the preview folds away on a phone */
@@ -47,7 +50,6 @@
 .color input[type="color"].unset { opacity: .3; }
 .color .follows { flex-basis: 100%; font-size: 12px; }
 .pick-row button { background: var(--panel); }
-h2:focus { outline: none; }
 :focus-visible:not(h2) { outline: 2px solid var(--accent); outline-offset: 2px; }
 #edit { padding: 12px 16px 24px; background: var(--panel); }
 #edit .tab { max-width: 720px; }
@@ -131,6 +133,7 @@ h2:focus { outline: none; }
     <button data-act="save" role="menuitem">保存 .theme</button>
     <button data-act="env" role="menuitem" class="narrow">预览环境…</button>
     <button data-act="help" role="menuitem" class="narrow">帮助</button>
+    <button data-ai="open" role="menuitem" class="narrow" aria-haspopup="dialog">让 AI 替你做主题…</button>
     <a role="menuitem" class="link narrow" href="layout/">做键盘布局</a>
   </div>
   <button id="undo" title="撤销" aria-label="撤销">↶</button>
@@ -143,6 +146,11 @@ h2:focus { outline: none; }
   <a class="link" href="layout/">键盘布局</a>
   <button id="save" class="primary" title="Ctrl+S">保存</button>
 </header>
+<aside class="ai-tip" aria-label="让 AI 替你做">
+  <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
+  <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
+  <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
+</aside>
 <div id="skin-note" class="skin-note" role="status" hidden>
   <p id="skin-head">从别的输入法的皮肤转换而来。以下没有转过来：</p>
   <ul id="skin-lines"></ul>
@@ -203,6 +211,11 @@ h2:focus { outline: none; }
 <dialog id="new-panel">
   <form method="dialog">
     <h2 tabindex="-1" autofocus>新建主题</h2>
+    <aside class="ai-tip" aria-label="让 AI 替你做">
+      <p><b>让 AI 替你做主题</b>：说出想要的样子，或给它一张图，它做好主题文件，在这里打开或导入 App 就能用。</p>
+      <a class="button" data-ai="download" href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip" download>下载技能包</a>
+      <button type="button" data-ai="open" aria-haspopup="dialog">怎么用</button>
+    </aside>
     <label class="row new-name">名字 <input id="new-name" type="text" maxlength="64" placeholder="我的主题" autocomplete="off"></label>
     <p class="muted">做第二个时换个名字：手机上有同名的主题，导入会把它换掉。</p>
     <h3>用一张照片</h3>
@@ -219,7 +232,6 @@ h2:focus { outline: none; }
     <h3>从内置主题改</h3>
     <div id="builtins" class="cards"></div>
     <p>或者 <button type="button" id="from-file">打开文件…</button>（.theme：4.0、3.0、2.1；别的输入法的皮肤：百度 .bds、.bdi、.bda，讯飞 .it，搜狗 .ssf，FlorisBoard .flex，同文 .yaml，以及装着它们的 .zip）</p>
-    <p>用 AI 做主题：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">下载给 AI 的技能包</a>（zip），装进 Claude 等能用 Skill 的 AI，或在对话里发给它，再说想要什么样的键盘；做好的 .theme 可以在这里打开接着改。</p>
     <div class="foot"><button id="new-make" class="primary" value="make">新建</button><button value="cancel">取消</button></div>
   </form>
 </dialog>
@@ -244,6 +256,18 @@ h2:focus { outline: none; }
     <button value="close">知道了</button>
   </form>
 </dialog>
+<dialog id="ai-panel" aria-labelledby="ai-title">
+  <form method="dialog">
+    <h2 id="ai-title" tabindex="-1" autofocus>让 AI 替你做主题</h2>
+    <ol class="ai-steps">
+      {{ai-steps}}
+      <li><b>说你想要什么</b>
+        <p class="ai-say"><q id="ai-say">用幽默输入法的技能，给我做一个抹茶色的键盘主题，浅色、深色都要，按键圆一点。</q><button type="button" data-ai="copy">复制</button><span id="ai-copied" class="sr" role="status"></span></p>
+        <p>也可以给它一张图，说「照这张图的颜色做」。做好的 .theme 文件，在这里用「文件 › 打开文件…」看效果、接着改，或者直接导入 App。</p></li>
+    </ol>
+    <button value="close">知道了</button>
+  </form>
+</dialog>
 <dialog id="help-panel">
   <form method="dialog">
     <h2>怎么做一个主题</h2>
@@ -256,8 +280,8 @@ h2:focus { outline: none; }
     </ol>
     <p>撤销、重做在顶栏；草稿自动存在这个浏览器里，下次打开会问要不要恢复。什么都不会上传。</p>
     <p>主题文件每个元素、每个属性的说明：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-format.md" target="_blank" rel="noopener">主题格式参考（docs/theme-format.md）</a>；
-      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md" target="_blank" rel="noopener">docs/theme-maker.md</a>。
-      让 AI 替你做：<a href="https://sraw.github.io/youmo-ime/theme-maker/youmo-theme-layout.zip">给 AI 的技能包（zip）</a>，<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md#用-ai-做主题和布局" target="_blank" rel="noopener">怎么装、怎么用</a>。</p>
+      这个页面的用法：<a href="https://github.com/Sraw/youmo-ime/blob/main/docs/theme-maker.md" target="_blank" rel="noopener">docs/theme-maker.md</a>。</p>
+    <p><button type="button" data-ai="open" aria-haspopup="dialog">让 AI 替你做主题…</button></p>
     <button value="close">知道了</button>
   </form>
 </dialog>

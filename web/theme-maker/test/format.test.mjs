@@ -399,7 +399,7 @@ test('an image is decoded only within what it may be: the source a photo, a cut 
 });
 
 test('each page runs only its own scripts, by their hashes, without the engine and as built', () => {
-  for (const [what, page, count] of [['the page', html, 6], ['the page built', built(), 6]]) {
+  for (const [what, page, count] of [['the page', html, 7], ['the page built', built(), 7]]) {
     const m = /<meta http-equiv="Content-Security-Policy" content="([^"]*)">/.exec(page);
     assert.ok(m, 'no CSP meta in ' + what);
     const csp = m[1];

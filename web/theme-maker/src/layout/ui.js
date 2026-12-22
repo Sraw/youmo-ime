@@ -1367,7 +1367,7 @@
       const f = e.dataTransfer.files[0];
       if (!f) return;
       const asking = document.querySelector('dialog[open]');
-      if (asking && !['new-panel', 'help-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
+      if (asking && !['new-panel', 'help-panel', 'ai-panel', 'saved-panel', 'theme-panel'].includes(asking.id)) return toast('先回答这个问题，再拖文件进来');
       if (asking && asking.id === 'theme-panel') asking.close();
       if (await openPicked(f) && asking && asking.open) asking.close();
     });

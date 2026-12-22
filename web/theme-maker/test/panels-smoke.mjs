@@ -4,6 +4,7 @@
 import { readFileSync } from 'node:fs';
 import { serve } from '../dev/serve.mjs';
 import { browser, chromium } from './cdp.mjs';
+import { aiTip } from './ai-tip.mjs';
 import { newcomer } from './newcomer.mjs';
 import { skinFixtures } from '../tools/make-skin-fixtures.mjs';
 
@@ -766,6 +767,7 @@ async function main() {
       check(!blank, board + ': the preview drawn: ' + await js(`document.getElementById('problems').textContent`));
     }
     await newcomer({ b, js, check, url });
+    await aiTip({ b, js, check, url, what: '主题' });
   } finally {
     await b.close();
     server.close();
