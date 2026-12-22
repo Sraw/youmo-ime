@@ -172,11 +172,11 @@ impl Timed<'_> {
         }
     }
 
-    /// [word] made the user's: typed twice in pinyin, by a table too (a made-up word is learned from runs only once
-    /// seen apart, which a few lines do not give; the words are one copy); split by strokes. Whether it is.
+    /// [word] made the user's: typed twice, split by strokes, else in pinyin, by a table too (a made-up word is learned
+    /// from runs only once seen apart, which a few lines do not give; the words are one copy). Whether it is.
     fn new_word(&mut self, method: &Method, (word, reading): &(Text, String)) -> bool {
         match method {
-            Method::Strokes => self.strokes(word),
+            Method::Strokes => (0..2).for_each(|_| self.strokes(word)),
             _ => {
                 let was = std::mem::replace(&mut self.k.im, im::PINYIN);
                 let text = youmo_engine::text::lossy(word);

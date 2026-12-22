@@ -11,7 +11,7 @@ use youmo_engine::learn::control::learning_op::{
 use youmo_engine::learn::record::{Code, kinds};
 use youmo_engine::runtime::assets::files;
 use youmo_engine::runtime::im::STROKE;
-use youmo_engine::runtime::keyboard::{INK, STROKE_KEYS, STROKE_ZERO, event, filter_key, stroke_key};
+use youmo_engine::runtime::keyboard::{INK, STROKE_KEYS, STROKE_ZERO, event, filter_key};
 use youmo_engine::runtime::settings::EngineSettings;
 use youmo_engine::runtime::{Engines, UserWordKind};
 use youmo_engine::session::{Action, Context, Snapshot};
