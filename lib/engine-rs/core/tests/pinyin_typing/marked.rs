@@ -668,6 +668,7 @@ fn a_reading_taken_is_one_syllable_with_its_separator_deleted_too() {
 }
 
 // as where the syllable taken is the only one
+// @Uat("PY-424")
 #[test]
 fn a_separator_typed_after_a_change_stays_when_the_reading_is_given_back() {
     let mut s = nine_keys();
@@ -678,6 +679,7 @@ fn a_separator_typed_after_a_change_stays_when_the_reading_is_given_back() {
     assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni hao ma'", "ni hao ma"]);
 }
 
+// @Uat("PY-425")
 #[test]
 fn what_is_chosen_or_taken_already_costs_no_backspace_again() {
     let mut s = nine_keys();
@@ -771,6 +773,71 @@ fn the_words_beside_a_phrase_s_character_are_learned_with_their_readings_and_it_
         s.take(chosen);
         assert_eq!(lossy(&s.act(Action::Pick(0)).commit), format!("你{chosen}吗"));
         assert_eq!(l.rows(), ["qp:ni||你(ni)|A|4".into(), format!("qp:ma|{chosen}|吗(ma)|A|4")]);
+    }
+}
+
+#[test]
+fn a_separator_typed_where_a_reading_edited_was_shows() {
+    let mut s = nine_keys();
+    let page = s.keys("64426");
+    s.bar(&page, "ni");
+    s.cursor(2);
+    s.backspace();
+    s.backspace();
+    s.keys("64");
+    s.end();
+    s.backspace();
+    s.backspace();
+    assert_eq!(code(&s.key('\'')), "ni'h'");
+}
+
+// @Uat("PY-424")
+#[test]
+fn one_backspace_takes_back_the_character_and_the_next_its_reading() {
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let tapped = s.mark(8);
+    s.bar(&tapped, "na");
+    s.mark(8);
+    s.take("那");
+    s.key('\'');
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni hao na'", "ni hao ma'"]);
+
+    let mut s = nine_keys();
+    s.keys("6442662");
+    let tapped = s.mark(4);
+    s.bar(&tapped, "gao");
+    s.mark(4);
+    s.take("高");
+    s.keys("2");
+    s.backspace();
+    assert_eq!([code(&s.backspace()), code(&s.backspace())], ["ni gao'ma", "ni hao ma"]);
+}
+
+#[test]
+fn a_phrase_s_character_picked_as_a_piece_is_not_learned_either() {
+    let ni = "qp:ni||你(ni)|C|5";
+    // a character of no reading is offered alone at the end only
+    for (keys, phrase, chosen, rest, rows) in [
+        ("nihao", "hao,2=囍", "囍", None, vec!["qp:ni||你(ni)|C|1"]),
+        ("nihao", "hao,2=那", "那", None, vec![ni]),
+        ("nihaoma", "hao,2=那", "那", Some("吗"), vec![ni, "qp:ma|那|吗(ma)|A|5"]),
+    ] {
+        let l = Learner::new(words());
+        let mut s = l.letters(|p| {
+            let own = CustomPhrases::parse(phrase);
+            p.phrase_book = PhraseBook::new(own, CustomPhrases::empty(), Box::new(|_| Ok(())));
+        });
+        s.keys(keys);
+        s.mark(4);
+        s.take(chosen);
+        s.take("你");
+        let mut last = s.take(chosen);
+        if let Some(rest) = rest {
+            last = s.take(rest);
+        }
+        assert_eq!(lossy(&last.commit), format!("你{chosen}{}", rest.unwrap_or_default()));
+        assert_eq!(l.rows(), rows, "{keys} {chosen}");
     }
 }
 

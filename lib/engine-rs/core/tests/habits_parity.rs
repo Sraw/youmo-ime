@@ -278,6 +278,7 @@ impl Runner {
                         shown: None,
                         own: string(&s[4]) == "true",
                         slips: Default::default(),
+                        in_parts: false,
                     });
                 }
                 "shown" => {

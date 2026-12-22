@@ -1262,3 +1262,15 @@
 - **前提**：B0-九键，TalkBack 开（鸿蒙、iPhone 用各自的读屏）。
 - **操作**：打 6442662，手指在编码行上移动，在 `hao` 上双击；再移到行末尾双击。
 - **预期**：念「hao，第 2 个音节，共 3 个」，双击后候选是它的字；末尾念「整句」，双击后回到整句候选。
+
+### PY-424 [P2] 改过音节再按分词，退格一次只撤一样
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点 `ma`，点 `na`；再点 `na`，选「那」；按 1（分词）；按 ⌫ 三次。
+- **预期**：分词按下后末尾显示 `'`；第一次 ⌫ 只撤「那」（`ni hao na'`），第二次撤 `na`（`ni hao ma'`），第三次才删 `'`；字母一个都不少。
+- **JVM**：core `pinyin_typing::marked` 的 `one_backspace_takes_back_the_character_and_the_next_its_reading`、`a_separator_typed_after_a_change_stays_when_the_reading_is_given_back`。
+
+### PY-425 [P2] 选的还是原来那个读法或字，不多占一次退格
+- **前提**：B0-九键。空框。
+- **操作**：打 6442662，点 `hao`，点 `gao`；再点 `gao`，左边一列还点 `gao`；按 ⌫。点 `hao` 选「号」，再点「号」还选「号」；按 ⌫。
+- **预期**：两回都是按一次 ⌫ 就回到 `ni hao ma`。
+- **JVM**：core `pinyin_typing::marked` 的 `what_is_chosen_or_taken_already_costs_no_backspace_again`。

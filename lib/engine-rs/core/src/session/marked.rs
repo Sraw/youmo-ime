@@ -346,7 +346,7 @@ impl PinyinSession<'_> {
     /// or typed on at its end, is free again.
     pub(super) fn edited(&mut self, at: usize, removed: usize, added: usize, separates: bool) {
         if let Some(n) = self.nine_keys.as_mut() {
-            n.shift(at + removed, added as i64 - removed as i64);
+            n.edited(at, removed, added);
         }
         self.fixes_edited(at, removed, added, separates);
     }
@@ -381,7 +381,24 @@ impl PinyinSession<'_> {
             self.cursor = self.input.len();
             return true;
         }
-        let added = self.nine_keys.as_ref().filter(|_| self.cursor > 0).is_some_and(|n| n.added_at(self.cursor - 1));
+        // the character chosen in the syllable whose reading would be given back goes first, alone
+        if self.cursor == self.input.len()
+            && self.fixes.iter().any(|f| f.chosen.is_some())
+            && let Some((at, ..)) = self
+                .nine_keys
+                .clone()
+                .and_then(|mut n| n.give_back(&mut self.input.clone(), &mut self.recorder.pressed.clone()))
+            && let Some(f) = self.fixes.iter_mut().find(|f| f.at == at && f.chosen.is_some())
+        {
+            f.chosen = None;
+            self.fix_log.clear();
+            return true;
+        }
+        let added = self
+            .nine_keys
+            .as_ref()
+            .filter(|_| self.cursor > 0)
+            .is_some_and(|n| n.added_at(&self.input, self.cursor - 1));
         let end = if added { self.cursor - 1 } else { self.cursor };
         match self.fixes.iter_mut().find(|f| f.end == end && f.chosen.is_some()) {
             Some(f) => {

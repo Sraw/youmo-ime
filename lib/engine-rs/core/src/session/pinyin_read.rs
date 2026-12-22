@@ -807,7 +807,7 @@ impl<'d> PinyinSession<'d> {
         // the cursor inside it, which must show where it is
         let at = self.cursor as i64 - base as i64;
         let keys_shown = self.p.keys_shown && self.keyed().is_some();
-        let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(at));
+        let added = |at: usize| self.nine_keys.as_ref().is_some_and(|n| n.added_at(&self.input, at));
         let chosen = |at: usize| self.chosen_at(at).is_some();
         joined(graph, &parts, &ends, base, &marked, &syllable, &chosen, &added, &|start, end, shown| {
             chosen(base + start)

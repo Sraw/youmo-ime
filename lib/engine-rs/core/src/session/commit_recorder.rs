@@ -363,6 +363,7 @@ impl CommitRecorder {
             shown,
             own,
             slips,
+            in_parts,
         })
     }
 

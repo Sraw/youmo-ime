@@ -535,6 +535,18 @@ final class TypingHarnessTests: HarnessCase {
         let hua = ("hua" as NSString).size(withAttributes: [.font: UIFont.systemFont(ofSize: 16)]).width
         XCTAssertGreaterThanOrEqual(app.buttons["code-syllable-0"].frame.width, hua + 16, "on one line: the strip scrolls")
         step("50-luan17-syllables")
+        // a screen reader's way back to the whole, over the last letter's right half
+        func end() -> UIAccessibilityElement? {
+            b.syllablesRead(b.shown)?.compactMap { $0 as? UIAccessibilityElement }.first { $0.accessibilityLabel == "整句" }
+        }
+        XCTAssertNil(end())
+        b.tapCode(atX: 4)
+        waitFor(app.staticTexts["preedit"], "label CONTAINS '|'")
+        XCTAssertFalse(b.syllables.isHidden)
+        let whole = try XCTUnwrap(end())
+        XCTAssertGreaterThan(whole.accessibilityFrameInContainerSpace.width, 1)
+        XCTAssertTrue(whole.accessibilityActivate())
+        waitFor(app.staticTexts["preedit"], "label == 'hua'")
         pa.tap()
         waitFor(app.staticTexts["preedit"], "label == 'pa'")
         XCTAssertTrue(b.syllables.isHidden, "nothing left to take")

@@ -965,7 +965,7 @@ impl<'d> PinyinSession<'d> {
         let before = self.cursor.checked_sub(1).filter(|&b| b >= from);
         if key == SEPARATOR
             && let Some(b) = before
-            && self.nine_keys.as_mut().is_some_and(|n| n.keep_added(b))
+            && self.nine_keys.as_mut().is_some_and(|n| n.keep_added(&self.input, b))
         {
             self.fix_log.clear();
             self.read();
@@ -1106,20 +1106,13 @@ impl<'d> PinyinSession<'d> {
             let letters = self.letters().cloned();
             self.recorder.pressed.delete(self.cursor - 1, &self.input, letters.as_ref());
             self.cursor -= 1;
-            if self.input.remove(self.cursor) == SEPARATOR
-                && let Some(n) = self.nine_keys.as_mut()
-            {
-                n.keep_added(self.cursor);
-            }
+            self.input.remove(self.cursor);
             self.edited(self.cursor, 1, 0, false);
             // two 分词 left side by side show as one: the one unseen goes too
             let c = self.cursor;
             if c > 0 && self.input[c - 1] == SEPARATOR && self.input.get(c) == Some(&SEPARATOR) {
                 self.recorder.pressed.delete(c - 1, &self.input, letters.as_ref());
                 self.cursor -= 1;
-                if let Some(n) = self.nine_keys.as_mut() {
-                    n.keep_added(self.cursor);
-                }
                 self.edited(self.cursor, 1, 0, false);
                 self.input.remove(self.cursor);
             }
@@ -1642,19 +1635,23 @@ impl<'d> PinyinSession<'d> {
 
     // a phrase, emoji or Chaizi character is no word picked: its commit learns nothing
     fn pick_of(&mut self, c: &Cand) -> Option<Pick> {
-        if !self.learning || !self.recorder.learns() || self.unlearned(c) {
+        if !self.learning || !self.recorder.learns() {
+            return None;
+        }
+        // a phrase's character chosen, picked alone, is a part of what is learned
+        let graph = self.last_read.decoded.as_ref().map(|d| d.graph.clone()).filter(|g| g.has_chosen());
+        if self.unlearned(c) && !graph.as_ref().is_some_and(|g| g.phrase_over(g.start, c.end).is_some()) {
             return None;
         }
         let (entries, mut slips) = self.entries_and_slips(c);
         let mut words = entries.as_deref().map(commit_recorder::words);
         let mut in_parts = false;
         if words.is_none()
-            && c.words.len() > 1
-            && let Some(d) = self.last_read.decoded.as_ref().filter(|d| d.graph.has_chosen())
+            && let Some(g) = &graph
         {
             in_parts = true;
             let read;
-            (read, slips) = self.words_in_parts(c, &d.graph);
+            (read, slips) = self.words_in_parts(c, g);
             words = Some(read);
         }
         let read = &self.last_read;
@@ -1776,6 +1773,7 @@ impl<'d> PinyinSession<'d> {
             shown: None,
             own: false,
             slips: BTreeMap::new(),
+            in_parts: false,
         };
         self.record((!keys_back).then_some(pick));
         self.drop_context();

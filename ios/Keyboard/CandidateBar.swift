@@ -427,11 +427,15 @@ final class CandidateBar: UIView {
         return at(place.lowerBound)..<at(place.upperBound) + 1
     }
 
-    // each syllable on its own to a screen reader, then the way back to the whole
-    private func syllablesRead(_ s: Typing.Shown) -> [Any]? {
+    /// Each syllable on its own to a screen reader, then the way back to the whole.
+    func syllablesRead(_ s: Typing.Shown) -> [Any]? {
         guard !isEmpty, !s.codeSyllables.isEmpty else { return nil }
         let row = s.aux + s.code
         let before = { (n: Int) in self.codeWidth(String(row.utf16.prefix(n)) ?? "") - self.cutOff }
+        // the end: the place past the code, or with syllables beside it the last letter's right half ([tapCode])
+        let ends = preedit.pastEnd > 0 ? preedit.bounds.width - preedit.pastEnd
+            : (before(row.utf16.count - 1) + before(row.utf16.count)) / 2
+        let toWhole = grown && (preedit.pastEnd > 0 || syllablesBeside)
         var all: [Any] = s.codeSyllables.enumerated().map { i, place in
             let said = String(s.preedit.utf16.prefix(place.upperBound + 1).dropFirst(place.lowerBound)) ?? ""
             let points = String(s.preedit.utf16.prefix(place.upperBound + 1))?.unicodeScalars.count ?? 0
@@ -440,7 +444,8 @@ final class CandidateBar: UIView {
             one.accessibilityTraits = i == s.syllableListed ? [.button, .selected] : .button
             let at = drawn(place, in: s)
             let left = max(0, before(at.lowerBound))
-            one.accessibilityFrameInContainerSpace = CGRect(x: left, y: 0, width: max(1, before(at.upperBound) - left),
+            let right = toWhole ? min(ends, before(at.upperBound)) : before(at.upperBound)
+            one.accessibilityFrameInContainerSpace = CGRect(x: left, y: 0, width: max(1, right - left),
                                                             height: preedit.bounds.height)
             one.act = { [weak self] in
                 self?.touched = true
@@ -448,12 +453,12 @@ final class CandidateBar: UIView {
             }
             return one
         }
-        if grown, preedit.pastEnd > 0 {
+        if toWhole {
             let end = CodeElement(accessibilityContainer: preedit)
             end.accessibilityLabel = "整句"
             end.accessibilityTraits = .button
-            end.accessibilityFrameInContainerSpace = CGRect(x: preedit.bounds.width - preedit.pastEnd, y: 0,
-                                                            width: preedit.pastEnd, height: preedit.bounds.height)
+            end.accessibilityFrameInContainerSpace = CGRect(x: ends, y: 0, width: preedit.bounds.width - ends,
+                                                            height: preedit.bounds.height)
             end.act = { [weak self] in
                 self?.touched = true
                 self?.toEnd()

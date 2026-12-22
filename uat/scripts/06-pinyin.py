@@ -1411,3 +1411,5 @@ def py422(d):
 
 
 case("PY-423", needs="manual:读屏的念法要人听；各音节的节点和点击由 FloatingCodeStripUatTest.aScreenReaderReachesEachSyllable 断言")(lambda d: None)
+case("PY-424", needs="jvm:core pinyin_typing::marked 的 one_backspace_takes_back_the_character_and_the_next_its_reading")(lambda d: None)
+case("PY-425", needs="jvm:core pinyin_typing::marked 的 what_is_chosen_or_taken_already_costs_no_backspace_again")(lambda d: None)
