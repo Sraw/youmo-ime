@@ -211,7 +211,7 @@ object RustBarRules {
 
     /** Where [button] held over the settings page's bar would go, [x] of the way along it, over the [open] one or the shut; for [toolbarMoved]. */
     fun toolbarHeld(stored: String, button: ToolbarButton, open: Boolean, x: Float, room: ToolbarConfig.Room): Pair<ToolbarConfig.Place, Int>? =
-        KeyPolicyDoor.ask(534) { text(stored).number(button.ordinal).flag(open).text(x.toString()).room(room) }?.run { ToolbarConfig.Place.entries[number()] to number() }
+        KeyPolicyDoor.ask(539) { text(stored).number(button.ordinal).flag(open).text(x.toString()).room(room) }?.run { ToolbarConfig.Place.entries[number()] to number() }
 
     /** Null for ⋯ and 数字行, or where the library did not load. */
     fun toolbarMenu(stored: String, button: ToolbarButton, room: ToolbarConfig.Room): ToolbarConfig.Menu? =

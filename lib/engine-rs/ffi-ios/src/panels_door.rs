@@ -5,7 +5,7 @@
 use std::sync::{Arc, Mutex, MutexGuard};
 use youmo_board::idle_bar::{self, Display, IdleBar};
 use youmo_board::picker::{EmojiSearchQuery, Outcome, RecentItems};
-use youmo_board::toolbar::{self, Button, Moved, Place, Room, Situation, ToolbarConfig};
+use youmo_board::toolbar::{self, Button, Moved, Own, Place, Room, Situation, ToolbarConfig};
 use youmo_board::{a11y_tree, bar_icons, emoji_tones};
 use youmo_engine::phrase::EmojiData;
 use youmo_scene::layout::model::Face;
@@ -156,7 +156,7 @@ impl From<Button> for BarButton {
     }
 }
 
-/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel, [panel] after them. [more_only]: the menu key is ⋯ itself.
+/// [cell] the width of each, as `row`; [overflow]: with no room, in ⋯'s panel; [panel]: all of it. [more_only]: the menu key is ⋯ itself.
 /// [menu]: the menu key has the first slot, [left] after it.
 #[derive(uniffi::Record)]
 pub struct BarSlots {
@@ -171,7 +171,20 @@ pub struct BarSlots {
 }
 
 /// ⋯'s panel here has these unless put elsewhere, in this order: 快速输入 has no key nor swipe to it.
-const PANEL: &[Button] = &[
+const PANEL: &Own = &Own {
+    buttons: BUTTONS,
+    repeated: &[
+        Button::Habits,
+        Button::ClearRecent,
+        Button::WordHint,
+        Button::TradSimp,
+        Button::FullWidth,
+        Button::Punctuation,
+    ],
+    first: 1,
+};
+
+const BUTTONS: &[Button] = &[
     Button::QuickPhrase,
     Button::Keyboard,
     Button::OneHanded,
@@ -207,7 +220,7 @@ pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, m
         pinned: told(&layout.pinned),
         left: told(&layout.left),
         overflow: told(&s.overflow),
-        panel: told(&layout.panel),
+        panel: told(&s.panel),
         more_only: layout.more_only(),
         menu: layout.menu,
     }
@@ -226,8 +239,8 @@ pub fn bar_press_menu(stored: String, key: String) -> bool {
     Button::of_key(&key).is_some_and(|b| toolbar::long_press_is_menu(b, c.place(b)))
 }
 
-/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`, ⋯ its last), what has no slot on it (`overflow`, first
-/// in ⋯'s panel), the panel's others and the hidden, of the buttons this keyboard [works] with.
+/// 工具栏按钮: the bar shut (`left`, `pinned`) and open (`toolbar`, ⋯ its last), what has no slot on it
+/// (`overflow`), all of ⋯'s panel and the hidden, of the buttons this keyboard [works] with.
 #[derive(uniffi::Record, Debug, PartialEq, Eq)]
 pub struct BarPage {
     pub cell: i32,
@@ -248,7 +261,7 @@ pub fn bar_page(stored: String, works: Vec<String>, row: i32, preferred: i32, me
         toolbar: told(&p.slots.toolbar),
         pinned: told(&p.layout.pinned),
         overflow: told(&p.slots.overflow),
-        panel: told(&p.layout.panel),
+        panel: told(&p.slots.panel),
         hidden: told(&p.hidden),
     }
 }

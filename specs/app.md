@@ -42,7 +42,8 @@ shown is still 联想's: `Action.DropPredictions`, the list alone put away, the 
 kept; Escape's reset lost them, and the context told again after it had English offer a correction's typed word; 0.6.1). Its buttons besides the menu key are the user's
 (`internal.toolbarButtons`, one string: `toolbar,|,right[,|,left]`, the third section only when something is at the
 left, `-name` for one off the bar; after the list `+name` for one put in ⋯'s panel, the newest last, and `!name` for one hidden; off the bar with
-neither mark it is in the panel where the platform's own panel has it, else hidden, so what 0.7.3 wrote looks as it did, and 0.7.3 skips the marks and keeps every
+neither mark it is in the panel where the platform's own panel has it, else hidden; `+` alone once the user has moved a button:
+from then on each has one place, till then the panel repeats its own that are on the bar. So what 0.7.3 wrote looks as it did, and 0.7.3 skips the marks and keeps every
 button; a name this version does not know is kept in its section): the board crate's `toolbar::ToolbarConfig`
 parses it through `RustBarRules` (empty is the v0.4 bar; 🌐 `globe` put in once, shown, after the toolbar's last shown; ime-core's `ToolbarConfig` holds the values alone) and, given the situation (not a password, chttrans, fullwidth, punctuation offered (the engine's status area has the action), one-handed
 offered, the input method with keyboards to pick from: `KeyboardPicker` through `PanelActions.chooseKeyboard`, the ⋯ panel's 键盘 too), says which go on the opened toolbar (⋯ fixed at its end),
@@ -53,7 +54,7 @@ kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap 
 changes: as many as fit at about a bar button's own width, never fewer than the menu key, the right's and two between; the
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
 between, ⋯ last, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
-(`StatusAreaWindow.entryOf`; a button on the bar is not there again; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
+(`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
 as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
 past ⋯ stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
 show (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,

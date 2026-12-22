@@ -31,7 +31,7 @@ struct ToolbarButtonsView: View {
                 ScrollView {
                     VStack(alignment: .leading, spacing: 0) {
                         heading("⋯ 面板", "不在栏上的都在这里")
-                        grid(cells(page.overflow + page.panel, was.overflow + was.panel, "panel"), overflow: Set(page.overflow.map(\.key)))
+                        grid(cells(page.panel, was.panel, "panel"), overflow: Set(page.overflow.map(\.key)))
                         Divider()
                         hiddenLine(page.hidden.count).placed("hidden", Self.space)
                         if hiddenOpen { grid(cells(page.hidden, was.hidden, "hidden"), overflow: []) }
@@ -94,7 +94,7 @@ struct ToolbarButtonsView: View {
         if key == Self.more { return Self.more }
         if key == Self.arrow { return menuIcon(open: false) }
         let p = edit.before
-        return (p.left + p.toolbar + p.pinned + p.overflow + p.panel + p.hidden).first { $0.key == key }?.icon ?? key
+        return (p.left + p.toolbar + p.pinned + p.panel + p.hidden).first { $0.key == key }?.icon ?? key
     }
 
     private struct Slot: Identifiable {

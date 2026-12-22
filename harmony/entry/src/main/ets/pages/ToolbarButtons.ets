@@ -427,7 +427,7 @@ struct ToolbarButtons {
     let to: BarHeld | null = null;
     if (over.on === 'shut' || over.on === 'open') {
       to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', over.x, row, BAR_BUTTON, this.menuKey);
-    } else if (over.on === 'panel' && !keysOf(this.before.overflow.concat(this.before.panel)).includes(key) ||
+    } else if (over.on === 'panel' && !keysOf(this.before.panel).includes(key) ||
       over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
       to = { place: over.on, at: -1 };
     }
@@ -506,7 +506,7 @@ struct ToolbarButtons {
   }
 
   private icon(key: string): IconData | undefined {
-    const all = [this.before.left, this.before.toolbar, this.before.pinned, this.before.overflow, this.before.panel, this.before.hidden];
+    const all = [this.before.left, this.before.toolbar, this.before.pinned, this.before.panel, this.before.hidden];
     for (const some of all) {
       const b = some.find((b: BarButton) => b.key === key);
       if (b !== undefined) {
@@ -543,7 +543,7 @@ struct ToolbarButtons {
     const p = this.page;
     const places: Map<string, BarButton[]> = new Map([
       ['左边', p.left], ['右边', p.pinned], ['展开后显示', p.toolbar.filter((b: BarButton) => b.key !== MORE)],
-      ['在面板里', p.overflow.concat(p.panel)], ['已隐藏', p.hidden]
+      ['在面板里', p.panel], ['已隐藏', p.hidden]
     ]);
     let said = barName(key);
     places.forEach((all: BarButton[], place: string) => {
@@ -564,7 +564,6 @@ struct ToolbarButtons {
     .fontSize(15)
     .width('100%')
     .padding({ left: 16, right: 16, top: 10, bottom: 8 })
-    .accessibilityRole(AccessibilityRoleType.TITLE)
     .id(id)
   }
 
@@ -792,7 +791,7 @@ struct ToolbarButtons {
         Scroll(this.scroller) {
           Column() {
             this.heading('⋯ 面板', '不在栏上的都在这里', 'toolbar-heading-panel')
-            this.grid(this.cells(this.page.overflow.concat(this.page.panel), this.before.overflow.concat(this.before.panel), 'panel'), true)
+            this.grid(this.cells(this.page.panel, this.before.panel, 'panel'), true)
             Divider().color(LINE)
             Row() {
               Text() {

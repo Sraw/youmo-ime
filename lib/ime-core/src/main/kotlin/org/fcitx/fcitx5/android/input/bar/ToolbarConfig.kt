@@ -98,7 +98,7 @@ object ToolbarConfig {
         val unavailable: Set<ToolbarButton> = emptySet(),
         val left: List<ToolbarButton> = emptyList(),
         val menu: Boolean = true,
-        /** ⋯'s, after [Slots.overflow]. */
+        /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
         val panel: List<ToolbarButton> = emptyList(),
     ) {
         /** Nothing of the toolbar's to show: the menu key is ⋯ itself. With no menu key the toolbar opens to ⋯ alone. */

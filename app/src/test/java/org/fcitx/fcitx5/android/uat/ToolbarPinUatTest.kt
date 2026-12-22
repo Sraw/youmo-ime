@@ -24,6 +24,8 @@ import org.fcitx.fcitx5.android.input.keyboard.KeyAction
 import org.fcitx.fcitx5.android.input.keyboard.KeyActionListener
 import org.fcitx.fcitx5.android.input.shortcut.KeyCommand
 import org.fcitx.fcitx5.android.input.shortcut.KeyShortcut
+import org.fcitx.fcitx5.android.ui.main.MainActivity
+import org.fcitx.fcitx5.android.ui.main.settings.SettingsRoute
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
@@ -206,21 +208,59 @@ class ToolbarPinUatTest {
         assertEquals(s(R.string.toolbar_move), named)
     }
 
-    // what the bar and the panel showed before there was a choice: 0.7.3's strings
+    // what the bar and the panel showed before there was a choice, for 0.7.3's strings: the panel's own there on the bar too
     @Test
     @Uat("TB-392")
     fun afterTheUpdateThePanelIsAsItWas() {
-        val own = listOf(R.string.theme, R.string.input_method_options, R.string.virtual_keyboard)
-        for (stored in listOf("", "undo,redo,-quick_input,-theme,-floating,|,emoji,-voice,hide")) {
+        val own = listOf(
+            R.string.theme, R.string.input_method_options, R.string.virtual_keyboard, R.string.one_handed, R.string.floating_keyboard,
+            R.string.learning_habits_off, R.string.learning_clear_recent,
+        ).map(::s)
+        val lists = mapOf(
+            "" to listOf(s(R.string.toolbar_globe)) + own,
+            "undo,redo,-quick_input,-theme,-floating,-globe,|,emoji,-voice,hide" to own,
+            "theme,undo,one_handed,habits,-globe,|,floating,emoji,-voice,hide" to own,
+            "undo,redo,cursor_move,clipboard,theme,habits,quick_input,-globe,|,floating,input_method_settings,emoji,hide,|,clear_recent" to
+                listOf(s(R.string.clipboard), s(R.string.quick_phrases)) + own,
+        )
+        for ((stored, panel) in lists) {
             prefs.set(toolbarButtons, stored)
             h.start()
             expand()
-            val cells = ToolbarSpacingUatTest.openMore(h)
-            assertEquals(stored, own.map(::s), cells.filter { it in own.map(::s) })
-            assertFalse(stored, listOf(R.string.quick_phrases, R.string.move_cursor_left, R.string.toolbar_key_sound, R.string.toolbar_vibration, R.string.im_word_hint).any { s(it) in cells })
+            assertEquals(stored, panel, ToolbarSpacingUatTest.openMore(h))
             harness?.close()
             harness = null
         }
+    }
+
+    @Test
+    @Uat("TB-381", "TB-392")
+    fun theFirstMoveGivesEachButtonOnePlace() {
+        prefs.set(toolbarButtons, "undo,theme,-globe,|,floating,emoji,hide")
+        h.start()
+        expand()
+        val was = ToolbarSpacingUatTest.openMore(h)
+        assertTrue(was.toString(), was.containsAll(listOf(R.string.theme, R.string.floating_keyboard).map(::s)))
+        holdCell(R.string.learning_clear_recent)
+        h.menuPick(s(R.string.toolbar_hide))
+        h.relayout()
+        assertEquals(was - listOf(R.string.theme, R.string.floating_keyboard, R.string.learning_clear_recent).map(::s).toSet(), panel())
+        undo()
+        assertEquals(was, panel())
+    }
+
+    @Test
+    @Uat("TB-381")
+    fun theGearsLongPressOpensTheButtonsPage() {
+        h.start()
+        expand()
+        ToolbarSpacingUatTest.openMore(h)
+        val gear = KeyboardHarness.all(h.inputView).first { h.shown(it) && it.contentDescription?.toString() == s(R.string.open_input_method_settings) }
+        val named = gear.createAccessibilityNodeInfo().actionList.single { it.id == AccessibilityNodeInfo.ACTION_LONG_CLICK }.label?.toString()
+        assertEquals(s(R.string.toolbar_settings), named)
+        assertTrue(gear.performLongClick())
+        val route = shadowOf(RuntimeEnvironment.getApplication()).nextStartedActivity.getParcelableExtra<SettingsRoute>(MainActivity.EXTRA_SETTINGS_ROUTE)
+        assertEquals(SettingsRoute.ToolbarButtons, route)
     }
 
     @Test
