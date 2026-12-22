@@ -292,6 +292,7 @@ fn reading(grid: &MenuGrid, items: &[String], but: &[&str]) -> [Vec<String>; 2] 
 }
 
 // every action on random lists: stored, read back and laid out by the keyboard's own resolver, only what it should moved
+// @Uat("ST-536")
 #[test]
 fn an_action_moves_only_what_it_should() {
     let pool =
