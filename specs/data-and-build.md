@@ -97,7 +97,8 @@ Downloads go to `.gradle/engine-downloads` at the root (survives `clean`). The b
 `lexicon/remove.tsv`, `reject.tsv`, `apart.tsv`, `together.tsv`, `readings.tsv`, `misreadings.tsv`, `tones.tsv`, `latin.words` and
 `emoji.tsv` when compiling. The first four clean the model as released: n-grams (unigrams too) of a word in remove.tsv,
 or in reject.tsv and in no dictionary, go, and so do those `apart.tsv` parts, but for what `together.tsv` keeps (a word or line of the two that does nothing fails the compile; `engine-data.sh` passes `--idle`, so a new model's are written to `out/idle.tsv` instead, to be taken out of the two lists once the app pins it); the backoff of each context that lost one
-is weighed anew, so what may follow it still adds up to one. The code tables take their words from that pinyin.data.
+is weighed anew, so what may follow it still adds up to one. The code tables take their words from that pinyin.data, and
+`remove.tsv`'s go from their own entries too (`table --remove`).
 
 To ship new data: run the job, check its `report.txt` against the last release's numbers, publish the
 files as a new release (public: the build downloads anonymously), update the tag and SHA-256 in
@@ -185,7 +186,7 @@ APK and the text pack follow the rule above. It is disclosed on the licences pag
 ### `lexicon/`
 
 The curated decisions: `add.tsv` (new words with readings), `reject.tsv` (never again),
-`remove.tsv` (libime words that should not be there), `apart.tsv` (words the model is not to join), `together.tsv` (what of those was read and kept), `readings.tsv` (libime words read wrongly),
+`remove.tsv` (words of libime or of a code table that should not be there), `apart.tsv` (words the model is not to join), `together.tsv` (what of those was read and kept), `readings.tsv` (libime words read wrongly, and the right forms of removed ones it lacks),
 `misreadings.tsv`, `tones.tsv` (words whose tones the downloaded lists get wrong), `latin.words`. See `lexicon/README.md` for how a candidate is judged and how a
 batch is curated. A word in either list is never put before a curator again.
 

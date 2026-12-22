@@ -1162,9 +1162,9 @@ Options per table are in the host's `EngineOptions` (`engineTable(...)`) and `Ta
 are the shared settings on the 通用输入 page (`InputMethodSettings.SHARED`, `SharedInputFragment`), page size
 on the hardware keyboard page (`HARDWARE_KEYBOARD`); each table's group in `androidengine.conf` still carries them.
 
-Every table's words follow one rule, set at build time (`table --words --pinyin`, decided on 五笔
+Every table's words follow one rule, set at build time (`table --remove --words --pinyin`, decided on 五笔
 86 and kept for all, `lexicon/README.md` "Words in the code tables"): the table keeps every entry
-it ships, only reordered, under each full code the commonest first; words added from pinyin.data go
+it ships but the typos, broken pieces and variants of `lexicon/remove.tsv` (one list for all tables, whatever the code), only reordered, under each full code the commonest first; words added from pinyin.data go
 when under a tenth as common as their code's commonest; new words (the pack's) never go and count
 ten times; characters never go; 简码 (codes shorter than the longest) stay as they are.
 
