@@ -1981,3 +1981,15 @@
   3. 照片顺时针转正，裁切框跟着；存下的主题里的图是正的。
   4. 手机上和预览一样，都看得清。
 - **设备**：网页手工照做，规则由 `panels-smoke.mjs`（`newcomer.mjs`）和 `node --test web/theme-maker/test/form.test.mjs` 查；第 4 步在设备上看。
+
+### ST-484 [P2] 主题制作网页：写错一处只提醒一条，点了到改它的地方
+- **前提**：同 ST-480 打开制作页，从 Material 新建，打开 **源码**。
+- **操作**：
+  1. 把 `altKey` 的颜色写成 `red`，看 **问题**；点那一条。
+  2. 改回来；在 `</theme>` 前加 `<style select="qwerty/q" radius="40dp"/>`；用 Tab 键走到那一条，按回车。
+  3. 点那条旁边的 **源码第 N 行**。
+- **预期**：
+  1. 只有一条，中文写着「功能键底色」写的是 red、颜色该怎么写；点了到 **配色** 页那一行，光标在里面。
+  2. 写着 26 键的 q 的圆角、可以写 0 到 24dp；到 **按键** 页，「只改 q」，光标在 **圆角**。
+  3. 到源码那一行。
+- **设备**：手工照做；规则由 `panels-smoke.mjs`（`newcomer.mjs`）和 `node --test web/theme-maker/test/form.test.mjs` 查。

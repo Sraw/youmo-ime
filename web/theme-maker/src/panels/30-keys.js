@@ -119,6 +119,45 @@
   // a kind of key as the buttons name it: every letter, every function key; a board has one Space and one Return
   const KIND = { letter: '所有字母键', function: '所有功能键', space: '每块键盘的空格', enter: '每块键盘的回车' };
 
+  /** Which keys, scene, state and part a select= of the form's own names (F.selector's inverse); null for one it cannot make. */
+  function parse(select) {
+    const items = String(select).split(',').map((s) => s.trim());
+    const found = items.map((s) => {
+      const m = /^((?:@\S+\s+)*)(?:([\w-]+|\*)\/)?(\*|[\w-]+)(?:\.([\w-]+))?(?::([\w-]+))?(?:\s+([\w-]+))?$/.exec(s);
+      if (!m) return null;
+      const at = m[1].trim() ? m[1].trim().split(/\s+/).map((x) => x.slice(1)) : [];
+      const im = at.filter((x) => x.startsWith('im=')).map((x) => x.slice(3));
+      const scene = at.filter((x) => !x.startsWith('im='));
+      if (im.length > 1 || scene.length > 1) return null;
+      const out = { im: im[0] || '', scene: scene[0] || '', state: m[5] || '', part: m[6] || '' };
+      if (!m[2]) return m[3] !== 'key' ? null : Object.assign(out, { range: m[4] || 'all' });
+      if (m[2] === '*') return m[3] === '*' || m[4] ? null : Object.assign(out, { range: 'role', role: m[3] });
+      if (m[3] === '*') return Object.assign(out, m[4] ? { range: 'class', board: m[2], group: m[4] } : { range: 'board', board: m[2] });
+      return m[4] ? null : Object.assign(out, { range: 'picked', board: m[2], key: m[3] });
+    });
+    const [one] = found;
+    if (!one || found.some((f) => !f)) return null;
+    if (found.length > 1 && found.some((f) => f.range !== 'picked' || f.board !== one.board)) return null;
+    const known = (list, v) => list.some(([x]) => x === v);
+    if (!known(F.SCENES, one.scene) || !known(F.STATES, one.state) || !known(F.IMS, one.im) || !known(F.RANGES, one.range)) return null;
+    return one.range === 'picked' ? Object.assign(one, { keys: found.map((f) => f.key) }) : one;
+  }
+
+  const TEXT_PROPS = ['color', 'icon-color', 'font', 'weight', 'scale', 'align', 'letter-spacing', 'stroke', 'text-shadow', 'visible', 'content'];
+  /** The choosers set to [select]'s, its keys picked on the preview: the tab that has its [prop], null where neither does. */
+  function place(select, prop, api) {
+    const to = parse(select);
+    if (!to) return null;
+    const id = to.range === 'role' ? (api.keys().find((k) => k.role === to.role) || {}).id : null;
+    if (to.range === 'role' && !id) return null;
+    if (to.board && !api.show(to.board)) return null;
+    if (to.range === 'picked' || id) api.pick(id ? [id] : to.keys);
+    Object.assign(chosen, { range: to.range, group: to.group || chosen.group, scene: to.scene, state: to.state, im: to.im });
+    more = more || !['picked', 'all', 'letter', 'role'].includes(to.range);
+    if (!to.part && !(TEXT_PROPS.includes(prop) && !['color', 'icon-color'].includes(prop))) return 'keys';
+    return panels.find((p) => p.id === 'text').part(to.part || 'label');
+  }
+
   /** The key tapped is the one changed, whatever the range was. */
   function onPick() { chosen.range = 'picked'; }
 
@@ -416,5 +455,5 @@
     return null;
   }
 
-  panels.push({ id: 'keys', label: '按键', ops, render, chooser, onPick, follows, colorRow, sourcesTable, outlined });
+  panels.push({ id: 'keys', label: '按键', ops, render, chooser, place, parse, onPick, follows, colorRow, sourcesTable, outlined });
 })(typeof window !== 'undefined' ? window : globalThis);

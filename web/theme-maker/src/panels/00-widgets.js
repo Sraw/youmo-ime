@@ -66,7 +66,15 @@
       propRows(el, api, F, sel, part.props);
       if (def.after) def.after(el, api, part);
     }
-    panels.push({ id: def.id, label: def.label, ops, render });
+    /** The part and scene of [select] chosen, where this tab has its [prop]: its own id then, else null. */
+    const place = (select, prop) => {
+      const m = /^(?:@(\S+)\s+)?(.*)$/.exec(select.trim());
+      const part = def.parts.find((x) => F.sameSelect(x.select, m[2]) && (!prop || x.props.some((q) => q.prop === prop)));
+      if (!part || (m[1] && (part.fixed || !scenes.some(([v]) => v === m[1])))) return null;
+      Object.assign(chosen, { part: part.id, scene: m[1] || '' });
+      return def.id;
+    };
+    panels.push({ id: def.id, label: def.label, ops, render, place });
     return ops;
   };
 

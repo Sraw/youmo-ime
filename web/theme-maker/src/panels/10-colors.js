@@ -122,6 +122,7 @@
     const d = api.doc();
     const which = version(d.xml, api.env().dark);
     const own = F.colors(d.xml, which);
+    const colorRow = (n, ...controls) => { const r = row(n, ...controls); r.dataset.color = n; return r; };
     const vs = F.variants(d.xml);
     // a dark-only theme offers a light version (both then of its colours), never to drop its dark one (R25 web-4)
     const darkOnly = vs.join() === 'dark';
@@ -142,12 +143,12 @@
       el.append(h('h3', { textContent: group }));
       for (const n of names) {
         named.add(n);
-        el.append(row(n, color(own[n] ?? null, (v) => api.apply((x) => ops.set(x, n, v, api.env().dark)), F)));
+        el.append(colorRow(n, color(own[n] ?? null, (v) => api.apply((x) => ops.set(x, n, v, api.env().dark)), F)));
       }
     }
     const extra = Object.keys(own).filter((n) => !named.has(n));
     el.append(h('h3', { textContent: '自己加的' }));
-    for (const n of extra) el.append(row(n, color(own[n], (v) => api.apply((x) => ops.set(x, n, v, api.env().dark)), F)));
+    for (const n of extra) el.append(colorRow(n, color(own[n], (v) => api.apply((x) => ops.set(x, n, v, api.env().dark)), F)));
     const name = h('input', { type: 'text', placeholder: '名字（字母开头）' });
     el.append(row('加一个', name, h('button', { type: 'button', textContent: '加', on: { click: () => {
       const n = name.value.trim();

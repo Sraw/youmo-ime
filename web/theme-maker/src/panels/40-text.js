@@ -273,5 +273,12 @@
     }
   }
 
-  panels.push({ id: 'text', label: '字和图标', ops, render });
+  /** [part] chosen; null where it is none of this tab's. */
+  function part(p) {
+    if (!PARTS.some(([v]) => v === p)) return null;
+    chosen.part = p;
+    return 'text';
+  }
+
+  panels.push({ id: 'text', label: '字和图标', ops, render, part });
 })(typeof window !== 'undefined' ? window : globalThis);
