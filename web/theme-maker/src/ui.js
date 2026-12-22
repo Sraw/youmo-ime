@@ -79,7 +79,7 @@
   const originals = new Map();
   const store = (() => { try { return M.idbStore(window.indexedDB); } catch (e) { return null; } })();
 
-  function toast(text) {
+  function toast(text, ms = 3500) {
     const t = $('toast');
     // inside an open dialog (the top layer): else a toast behind a tall dialog is never seen
     const host = document.querySelector('dialog[open]') || document.body;
@@ -87,7 +87,7 @@
     t.textContent = text;
     t.classList.add('on');
     clearTimeout(toast.timer);
-    toast.timer = setTimeout(() => t.classList.remove('on'), 3500);
+    toast.timer = setTimeout(() => t.classList.remove('on'), ms);
   }
 
 
@@ -127,7 +127,9 @@
 
   // the crops let go and not in the theme yet (a big picture takes a while): what is saved or undone waits for them
   const crops = new Map();
-  let cropping = null;
+  let cropping = null; // the run working through them: whether each was cut
+  const CROP_MS = 15000; // a decode may never end
+  const cropKey = (c) => c.orientation + '|' + (c.variant || '');
   const backgroundOps = () => PANELS.find((p) => p.id === 'background').ops;
   // the picture it was made on is still the one there
   function cropFits(c) {
@@ -136,7 +138,7 @@
   }
   /** [c] `{src, bytes, orientation, variant, rect}` cut and put in, in [ms] unless let go again before; [done] once it is over. */
   function crop(c, ms, done) {
-    const key = c.orientation + '|' + (c.variant || '');
+    const key = cropKey(c);
     if (crops.has(key)) clearTimeout(crops.get(key).timer);
     crops.delete(key);
     const p = F.picture(history.current.xml, c.variant);
@@ -150,30 +152,60 @@
     if (ms) it.timer = setTimeout(() => { it.timer = 0; cropping ||= cropAll(); }, ms);
     else cropping ||= cropAll();
   }
-  async function cropAll() {
-    await null;
-    for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
-      const [key, c] = next;
-      let made = null;
-      try {
-        if (cropFits(c)) made = await cutOf(c.bytes, c.rect);
-      } catch (e) {
-        toast('裁切失败：' + (e.message || e));
-      }
-      if (crops.get(key) !== c) continue; // let go again meanwhile
-      crops.delete(key);
-      c.done();
-      keep();
-      if (made && cropFits(c)) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
+  /** A restored draft's crops cut now. Its record has them till they are over, so it is not written here. */
+  function cropAgain(list) {
+    for (const c of list) {
+      const it = Object.assign({}, c, { theme: themeNow(), bytes: history.current.files[c.src], timer: 0, done: () => {}, lost: '上次的裁切没用上，再拖一下' });
+      if (cropFits(it)) crops.set(cropKey(it), it);
     }
-    cropping = null;
+    if (crops.size) cropping ||= cropAll();
   }
+  async function cropAll() {
+    let all = true;
+    try {
+      await null;
+      for (let next; (next = [...crops].find(([, c]) => !c.timer));) {
+        const [key, c] = next;
+        let made = null;
+        let limit = 0;
+        try {
+          if (cropFits(c)) made = await Promise.race([cutOf(c.bytes, c.rect), new Promise((ok) => { limit = setTimeout(ok, CROP_MS, null); })]);
+        } catch (e) {
+          // said below, as one that never ends
+        }
+        clearTimeout(limit);
+        if (crops.get(key) !== c) continue; // let go again meanwhile
+        crops.delete(key);
+        c.done();
+        keep();
+        if (!cropFits(c)) continue;
+        if (made) api.apply((x) => backgroundOps().setCut(x, c.orientation, made, c.variant));
+        else {
+          all = false;
+          toast(c.lost || '裁切没用上，框放回了原处，再拖一下');
+          if (tab === 'background') rebuildSoon(); // the box as the theme has it
+        }
+      }
+    } finally {
+      cropping = null;
+    }
+    return all;
+  }
+  /** The crops let go waited for; false where one could not be cut. */
   async function cropsDone() {
+    if (!crops.size) return true;
     for (const c of crops.values()) {
       clearTimeout(c.timer);
       c.timer = 0;
     }
-    if (crops.size) await (cropping ||= cropAll());
+    const words = '正在裁切…';
+    const slow = setTimeout(() => toast(words, 60000), 300);
+    try {
+      return await (cropping ||= cropAll());
+    } finally {
+      clearTimeout(slow);
+      if ($('toast').textContent === words) $('toast').classList.remove('on');
+    }
   }
 
   function changed(external = false) {
@@ -1514,10 +1546,22 @@
     if (history) set(M.doc($('source').value, history.current.files, history.current.layouts));
   }
 
+  let saving = false;
   async function save() {
-    if (!history) return;
+    if (!history || saving) return;
+    saving = true;
+    try {
+      await saveNow();
+    } finally {
+      saving = false;
+    }
+  }
+  async function saveNow() {
     typed();
-    await cropsDone();
+    if (!(await cropsDone())) {
+      toast('裁切没用上，这次没有保存：再拖一下，或者不改了直接再点「保存」');
+      return;
+    }
     const { errors: wrong, warnings: warned, minApp } = M.exportCheck(E, L, FORMAT, history.current, E.layouts(), M.envJson(E, env));
     if (minApp) {
       set(minApp.doc);
@@ -1783,8 +1827,8 @@
       else if (act === 'help') $('help-panel').showModal();
     });
     $('save').addEventListener('click', () => save());
-    $('undo').addEventListener('click', async () => { if (crops.size) await cropsDone(); if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
-    $('redo').addEventListener('click', async () => { if (crops.size) await cropsDone(); if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
+    $('undo').addEventListener('click', async () => { if (crops.size && !(await cropsDone())) return; if (history && history.canUndo) { history.undo(); edited = true; changed(true); } });
+    $('redo').addEventListener('click', async () => { if (crops.size && !(await cropsDone())) return; if (history && history.canRedo) { history.redo(); edited = true; changed(true); } });
     $('edit').addEventListener('input', (e) => { if (typedIn(e.target)) dirty = e.target; });
     $('edit').addEventListener('change', (e) => { if (e.target === dirty) dirty = null; }, true);
     // typed back to what it was: no change event, so the field is let go on leaving it
@@ -1902,15 +1946,13 @@
           });
         }
         fillEnvForm();
-        let doc = kept.doc;
-        for (const c of kept.crops) {
-          if (F.picture(doc.xml, c.variant)?.src === c.src && doc.files[c.src]) doc = asDoc(backgroundOps().setCut(doc, c.orientation, await cutOf(doc.files[c.src], c.rect), c.variant));
-        }
-        themeOf.set(doc, {});
-        history = new M.History(doc);
+        themeOf.set(kept.doc, {});
+        history = new M.History(kept.doc);
+        cropAgain(kept.crops);
         await changed(true);
         return;
       } catch (e) {
+        crops.clear();
         history = null;
         env = Object.assign({}, M.ENV, HERE ? { device: HERE.id, w: HERE.w, h: HERE.h, density: HERE.density } : {});
         $('top').inert = $('main').inert = true;
