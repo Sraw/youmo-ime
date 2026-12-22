@@ -328,11 +328,15 @@ fn a_share_in_percent_or_a_number_with_an_exponent_is_no_part_of_the_word() {
             at(&shown, "汪晓明") < at(&shown, "汪小鸣") && at(&shown, "汪小鸣") < at(&shown, "王晓明"),
             "{shown:?}"
         );
+        // as Python writes a large one
+        let done = w.import(&["旺小命 wang'xiao'ming 1e+05"]);
+        assert_eq!((done.imported, done.unread), (1, 0));
+        assert!(w.imported().contains(&"旺小命".into()));
         // the words of a Rime file, its header's lines apart
         let file = Path::new(env!("CARGO_MANIFEST_DIR")).join("../../../uat/fixtures/rime-percent.dict.yaml");
         let file = fs::read_to_string(file).unwrap();
         let lines: Vec<&str> = file.lines().collect();
-        assert_eq!((w.import(&lines).imported, w.imported().len()), (3, 6));
+        assert_eq!((w.import(&lines).imported, w.imported().len()), (3, 7));
         // a first field is the word, whatever it looks like
         let done = w.import(&["5% wu"]);
         assert_eq!((done.imported, done.unread), (0, 1));

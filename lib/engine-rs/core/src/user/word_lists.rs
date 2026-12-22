@@ -501,7 +501,7 @@ pub(crate) fn split_spaces(s: &str) -> Vec<&str> {
     out
 }
 
-/// `-?\d+(\.\d+)?` (and with [exponent], `([eE]-?\d+)?`), ASCII digits as Java's `\d`.
+/// `-?\d+(\.\d+)?` (and with [exponent], `([eE][+-]?\d+)?`), ASCII digits as Java's `\d`.
 pub(crate) fn is_number(s: &str, exponent: bool) -> bool {
     fn digits(b: &[u8], at: &mut usize) -> bool {
         let start = *at;
@@ -526,7 +526,7 @@ pub(crate) fn is_number(s: &str, exponent: bool) -> bool {
     }
     if exponent && matches!(b.get(at), Some(b'e' | b'E')) {
         at += 1;
-        if b.get(at) == Some(&b'-') {
+        if matches!(b.get(at), Some(b'+' | b'-')) {
             at += 1;
         }
         if !digits(b, &mut at) {
