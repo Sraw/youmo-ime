@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.uat
 
 import android.graphics.Rect
 import android.view.View
+import android.view.accessibility.AccessibilityEvent
+import android.view.accessibility.AccessibilityManager
 import android.widget.TextView
 import androidx.recyclerview.widget.RecyclerView
 import org.fcitx.fcitx5.android.FcitxApplication
@@ -44,6 +46,7 @@ import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
+import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
 import org.robolectric.annotation.GraphicsMode
 
@@ -290,7 +293,6 @@ class FilterBarUatTest {
         return generateSequence(text as View) { it.parent as? View }.first { it.hasOnClickListeners() }
     }
 
-    // 形 on the candidate bar: shown and lit as the engine answers, a tap the host's own key
     // one switch for the command and the key, whichever turned it; nothing typed or no such key, nothing sent
     @Test
     @Uat("KB-486")
@@ -304,13 +306,20 @@ class FilterBarUatTest {
             return sent()
         }
         start()
+        val am = h.service.getSystemService(AccessibilityManager::class.java)
+        shadowOf(am).setEnabled(true)
+        fun announced() = shadowOf(am).sentAccessibilityEvents
+            .filter { it.eventType == AccessibilityEvent.TYPE_ANNOUNCEMENT }.map { it.text.joinToString() }
         assertEquals("nothing typed", emptyList<Int>(), command())
         typed("hao")
         answered()
         candidates("好", "号")
         assertEquals(listOf(Keyboard.FILTER_SINGLES_ON), command())
         assertNull("still folded", layout())
+        val on = string(R.string.filter_singles_on)
+        assertFalse("not taken by the engine yet", on in announced())
         answered(singles = true)
+        assertTrue(on in announced())
         page()
         answered(singles = true)
         assertTrue(string(R.string.a11y_filter_singles_on) in said())
@@ -325,6 +334,7 @@ class FilterBarUatTest {
         assertEquals("English has no such key", emptyList<Int>(), command())
     }
 
+    // 形 on the candidate bar: shown and lit as the engine answers, a tap the host's own key
     @Test
     @Uat("PY-340")
     fun theAuxCodeButtonIsShownAndLitAsTheEngineSaysAndATapIsTheHostsKey() {

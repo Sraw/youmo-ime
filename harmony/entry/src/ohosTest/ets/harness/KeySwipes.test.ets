@@ -529,6 +529,18 @@ export default function keySwipesHarnessTest() {
       expect(cleared).assertEqual('你||0');
       expect(on).assertEqual('你好');
     }));
+    // in an address the letters go in, as before any panel: baidu, not 百度
+    // @Uat("KB-474")
+    it('clearingInAnAddressPutsTheLettersIn', 0, async () => harnessCase('KeySwipesHarness/clearingInAnAddressPutsTheLettersIn', async () => {
+      const field = new FakeField(inputMethodEngine.PATTERN_URI, inputMethodEngine.ENTER_KEY_TYPE_GO);
+      const h = await KeyboardHarness.typing(field);
+      h.type('baidu');
+      Typing.clearRecent('Hour');
+      h.settle();
+      const cleared = `${field.text}|${h.preedit()}|${Typing.shown.candidates.length}`;
+      h.close();
+      expect(cleared).assertEqual('baidu||0');
+    }));
     // @Uat("KB-453")
     it('twoThumbsTypingTypeBothKeysInTurn', 0, async () => harnessCase('KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn',
       async () => {

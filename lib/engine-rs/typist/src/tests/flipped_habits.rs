@@ -213,9 +213,12 @@ fn a_pin_is_kept_after_two_flips() {
 #[test]
 fn english_goes_on_after_its_word_across_a_flip() {
     let p = full_pack("flip-english", false);
-    let run = |flip: bool, told: bool, keys: &str, then: Key| {
+    let run = |spaces: bool, flip: bool, told: bool, keys: &str, then: Key| {
         let mut t = Typist::open(&p, None, ZONE, NOW).unwrap();
         t.set_method(im::ENGLISH, true).unwrap();
+        if !spaces {
+            t.set_options("HIGH", &options(&[("EnglishAutoSpace", "False")])).unwrap();
+        }
         if told {
             t.field("so ", true, true).unwrap();
         }
@@ -223,16 +226,22 @@ fn english_goes_on_after_its_word_across_a_flip() {
         if flip {
             t.set_use_habits(false).unwrap();
         }
-        let first = if then == Key::Space { t.key(Key::Space, true) } else { t.pick_nth(0, true) }.unwrap();
+        let first = if then == Key::Space && spaces { t.key(then, true) } else { t.pick_nth(0, true) }.unwrap();
+        if !spaces {
+            assert_eq!(t.key(Key::Space, true).unwrap().commit, " ");
+        }
         let next = t.key(then, true).unwrap();
         (first.commit, next.commit, next.delete_before)
     };
     for (keys, then) in [("th", Key::Char(',')), ("the", Key::Space)] {
-        let as_ever = run(false, true, keys, then);
+        let as_ever = run(true, false, true, keys, then);
         assert_eq!(as_ever.2, 1, "{as_ever:?}");
-        assert_eq!(run(true, true, keys, then), as_ever);
-        assert_eq!(run(true, false, keys, then).2, 0, "a field not read is not told of");
+        assert_eq!(run(true, true, true, keys, then), as_ever);
+        assert_eq!(run(true, true, false, keys, then).2, 0, "a field not read is not told of");
     }
+    let as_ever = run(false, false, true, "the", Key::Space);
+    assert_eq!(as_ever.2, 1, "{as_ever:?}");
+    assert_eq!(run(false, true, true, "the", Key::Space), as_ever);
 }
 
 #[test]

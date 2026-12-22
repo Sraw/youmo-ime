@@ -2743,7 +2743,7 @@ export class Typing {
   /** What is typed put in as its first candidate, in an address's field as its letters. */
   static commitFirst(): void {
     const engine = Typing.shownBy();
-    if (engine !== undefined && !Typing.leaveAsTyped(engine)) {
+    if (engine !== undefined && !Typing.leaveAsTyped(engine, Typing.learns())) {
       Typing.run('', () => engine.commitFirst(Typing.learns()));
     }
   }
@@ -2867,7 +2867,7 @@ export class Typing {
       return;
     }
     // the sessions are made anew: what is half typed goes in first, not learned
-    if (Typing.composing()) {
+    if (Typing.composing() && !Typing.leaveAsTyped(engine, false)) {
       Typing.run('', () => engine.commitFirst(false));
     }
     Typing.clear();
@@ -3057,11 +3057,11 @@ export class Typing {
 
   // PendingInputPolicy in an address's field: half-typed Chinese goes in as its letters, as Enter puts it (xiaoming@,
   // baidu.com, not 小明@); false where nothing was so put in
-  private static leaveAsTyped(engine: Engine): boolean {
+  private static leaveAsTyped(engine: Engine, learning: boolean): boolean {
     if (!Typing.addressField || !Typing.composing() || Typing.english()) {
       return false;
     }
-    Typing.run('enter', () => engine.key('enter', Typing.learns()));
+    Typing.run('enter', () => engine.key('enter', learning));
     return true;
   }
 
