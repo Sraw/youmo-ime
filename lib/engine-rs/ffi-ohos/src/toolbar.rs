@@ -225,6 +225,7 @@ pub struct BarHeld {
     pub at: i32,
 }
 
+#[allow(clippy::too_many_arguments)]
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_held(
     stored: String,

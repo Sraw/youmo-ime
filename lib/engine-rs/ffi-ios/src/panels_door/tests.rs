@@ -113,7 +113,9 @@ fn a_button_goes_where_the_menu_says_and_is_refused_where_nothing_fits() {
     assert_eq!((keys(&page.left), keys(&page.pinned)), ("globe undo".into(), "redo emoji voice hide".into()));
     assert_eq!((keys(&page.panel), keys(&page.hidden)), ("quick_input word_hint".into(), String::new()));
     let stepped = bar_stepped(String::new(), works.clone(), "undo".into(), true, 393, 44, true).unwrap();
-    assert!(stepped.stored.starts_with("redo,undo,") && stepped.displaced.is_empty());
+    // past ← →, which this keyboard does not have
+    assert!(stepped.stored.starts_with("redo,cursor_move,undo,") && stepped.displaced.is_empty());
+    assert!(keys(&bar_page(stepped.stored, works, 393, 44, true).toolbar).starts_with("redo undo "));
     assert!(bar_swiped_across(-40.0, 5.0, 30.0) && !bar_swiped_across(10.0, 0.0, 30.0));
 }
 
