@@ -796,7 +796,7 @@ class RustEditing internal constructor(private val editor: InputEditor, private 
             val flags = listOf(
                 t.isRawKeyInput, t.isUri, t.isEmail, t.isPassword, t.isNumber, t.isSearch, t.isSensitive,
                 t.acceptsDeleteSurrounding, t.noEnterAction, t.sends, t.isMultiLine, t.showsLines, t.isShortMessage,
-                t.isPlainText,
+                t.isPlainText, t.noSuggestions, t.takesContent,
             ).foldIndexed(0) { i, f, on -> if (on) f or (1 shl i) else f }
             val number = when (t.number) {
                 NumberKind.NUMBER -> 0
