@@ -60,6 +60,8 @@ class ClearURLs(rawRules: String) {
                         val start = match.groups[1]?.range?.first ?: 0
                         // a target that does not decode cleanly stays wrapped: the redirect still reaches it
                         val target = decodeURL(it, isQueryValue = current.getOrNull(start - 1) == '=')
+                            // an AMP link names its page without the scheme, which its `s` stands for
+                            ?.let { t -> if (!urlPattern.matchesAt(t, 0) && current.startsWith("/amp/s/", start - 7)) "https://$t" else t }
                             // a rule takes any `u=` for a wrapped link: `igsh=…U=`, `menu=1`
                             ?.takeIf { t -> urlPattern.matchesAt(t, 0) } ?: return@forEach
                         log(if (BuildConfig.DEBUG) "$url ~> $target" else "(redirect)")

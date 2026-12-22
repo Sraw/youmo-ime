@@ -49,6 +49,15 @@ fn what_a_redirection_names_is_taken_only_where_it_is_a_link() {
 }
 
 #[test]
+fn a_page_an_amp_link_names_without_its_scheme_is_a_link() {
+    assert_eq!(
+        "https://www.example.com/news/1?id=2",
+        t("https://www.google.com/amp/s/www.example.com/news/1?id=2&utm_source=x")
+    );
+    assert_eq!("https://example.com/a", t("https://www.google.com/amp/s/https://example.com/a"));
+}
+
+#[test]
 fn an_escaped_key_is_matched_as_it_reads() {
     assert_eq!("https://example.com/p?id=1", t("https://example.com/p?utm%5Fsource=x&id=1"));
 }

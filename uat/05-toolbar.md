@@ -90,8 +90,8 @@
 - **前提**：B0，点「链接」框（预先填好 `https://example.com/a?id=1&utm_source=x`），用文本编辑面板的 **全选**、**复制** 复制它。
 - **操作**：打开剪贴板面板看这一条；在「普通文本」框里用系统的粘贴（长按框选"粘贴"）。
 - **预期**：剪贴板面板里是 `https://example.com/a?id=1`（没有 utm_source）；系统粘贴出来的仍是原样带 utm_source 的。iPhone 上面板里也是原样（iPhone 版不带 ClearURLs 规则）。
-  链接里像跟踪参数、后面却不是一个网址的（比如 `https://www.instagram.com/p/AB1/?igsh=MTc4NQU=` 里的 `U=`）不能把整条链接换成那几个字符：面板里还是一条能打开的链接。
-- **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；`ClearURLsTest.whatARedirectionNamesIsTakenOnlyWhereItIsALink`、Rust 同名用例（鸿蒙）断言不是网址的不换；设备上不跑。
+  链接里像跟踪参数、后面却不是一个网址的（比如 `https://www.instagram.com/p/AB1/?igsh=MTc4NQU=` 里的 `U=`）不能把整条链接换成那几个字符：面板里还是一条能打开的链接。Google 的 AMP 链接（`https://www.google.com/amp/s/www.example.com/a`）换成原网页，带 `https://`。
+- **JVM**：`ClipboardUatTest.aCopiedLinkLosesItsTrackingParameters`（历史里是去掉 utm_source 的，系统剪贴板仍是原样）；`ClearURLsTest.whatARedirectionNamesIsTakenOnlyWhereItIsALink`、Rust 同名用例（鸿蒙）断言不是网址的不换；`aPageAnAmpLinkNamesWithoutItsSchemeIsALink`、Rust 同名用例断言 AMP 链接；设备上不跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 harness 测试 testACopiedLinkIsKeptAsItIs（ManualCasesHarnessTests：链接放上粘贴板，剪贴板面板里的 clip-0 和粘贴板都是原样，带 utm_source；iOS 的文本编辑面板没有全选）；包里没有规则由 `ios/tools/release-check.py` 看；安卓、鸿蒙备份里的这项设置在 iPhone 上跳过由 `youmo-backup` 的 `what_this_phone_has_no_setting_for_is_left` 断言。
 
 ### TB-14 [P1] 关掉剪贴板历史后不再记录
