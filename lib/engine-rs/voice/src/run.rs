@@ -354,6 +354,8 @@ pub struct VoiceRun {
     fed: VecDeque<Fed>,
     // recognizing
     models: Option<Models>,
+    // told before the models came in
+    heat: Option<Tier>,
     steps: VecDeque<Step>,
     answers: Answers,
     tagger_asked: bool,
@@ -416,6 +418,7 @@ impl VoiceRun {
             mic_open: true,
             fed: VecDeque::new(),
             models: None,
+            heat: None,
             steps: VecDeque::new(),
             answers: Answers::default(),
             tagger_asked: false,
@@ -553,6 +556,7 @@ impl VoiceRun {
                 Failure::Recognition => Message::RecognitionFailed,
                 Failure::FunUnavailable => Message::FunUnavailable,
             }),
+            VoiceEvent::Heat(tier) if self.models.is_none() => self.heat = Some(tier),
             VoiceEvent::Heat(tier) => self.with_fun(|fun, _| fun.heat(tier)),
         }
     }
@@ -583,6 +587,9 @@ impl VoiceRun {
             }),
         };
         self.models = Some(models);
+        if let Some(tier) = self.heat.take() {
+            self.with_fun(|fun, _| fun.heat(tier));
+        }
         let heard = |f: &Fed| if let Fed::Window(s, ..) = f { s.len() as i64 } else { 0 };
         let backlog = self.fed.iter().map(heard).sum();
         if self.loading || backlog >= BACKLOG {

@@ -12,8 +12,8 @@ use youmo_engine::voice::homophones::VoiceHomophones;
 use youmo_voice::choice::{Heard, Language};
 use youmo_voice::end::{Field, Mode};
 use youmo_voice::fun::config::FunConfig;
-use youmo_voice::fun::talk::{FunCallKind, FunResult};
-use youmo_voice::fun::timing::CalibrationState;
+use youmo_voice::fun::talk::{FunCallKind, FunNotice, FunResult};
+use youmo_voice::fun::timing::{CalibrationState, Tier};
 use youmo_voice::jtext::Text;
 use youmo_voice::live::VoiceLive;
 use youmo_voice::polish::{Tagger, VoicePolishStream};
@@ -1020,6 +1020,26 @@ fn text_left_in_the_field_is_not_typed_again_however_it_is_written_later() {
             x.till_over();
             assert_eq!(vec![t(typed)], x.committed(), "{left} as it goes {as_it_goes}");
         }
+    }
+}
+
+// the phone's heat is read as the models come in: told before them it holds for the talk
+#[test]
+fn a_hot_phone_told_before_the_models_ticks_nothing_live() {
+    for before in [true, false] {
+        let mut x = executor(Field::Other);
+        x.run = run_for(Field::Other, true);
+        if before {
+            x.push(VoiceEvent::Heat(Tier::PartByPart));
+        }
+        x.push(loaded(Engine::Fun));
+        if !before {
+            x.push(VoiceEvent::Heat(Tier::PartByPart));
+        }
+        x.talk(40);
+        assert!(!x.fun_calls.contains(&FunCallKind::Tick { is_final: false }), "{before}: {:?}", x.fun_calls);
+        let hot = x.log.iter().filter(|o| matches!(o, VoiceOp::Hint(Hint::Notice(FunNotice::Hot)))).count();
+        assert_eq!(1, hot, "{before}");
     }
 }
 
