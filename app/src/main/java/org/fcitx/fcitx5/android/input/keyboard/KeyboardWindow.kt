@@ -451,12 +451,14 @@ class KeyboardWindow : InputWindow.SimpleInputWindow<KeyboardWindow>(), Essentia
     /**
      * The service starting input, before it tells the engine ([restarting]: it focuses out and in). The same field's
      * restart keeps the ink: the piece written goes on under a new number, the engine to take back what it read of it.
+     * Not [sameField], the engine's focus out ends the piece, offered above the keyboard: on the pad too it would be typed.
      */
-    fun inputStarting(info: EditorInfo, restarting: Boolean): InkKeys.GoesOn? {
+    fun inputStarting(info: EditorInfo, restarting: Boolean, sameField: Boolean): InkKeys.GoesOn? {
         restartedSame = null
         if (!restarting || !::keyboardView.isInitialized) return null
         val ink = currentKeyboard?.ink?.takeIf { it.drawn } ?: return null
-        val same = fieldTrack.started(info.fieldIdentity(), info === service.stickyInfo, true)
+        // told every time: it goes by the start before
+        val same = fieldTrack.started(info.fieldIdentity(), info === service.stickyInfo, true) && sameField
         restartedSame = same
         return if (same) ink.goOn() else null
     }

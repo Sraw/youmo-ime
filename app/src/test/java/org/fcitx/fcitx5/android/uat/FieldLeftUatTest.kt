@@ -6,6 +6,8 @@ package org.fcitx.fcitx5.android.uat
 
 import android.text.InputType
 import android.view.inputmethod.EditorInfo
+import android.view.inputmethod.InputBinding
+import android.view.inputmethod.InputMethod
 import android.widget.TextView
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
@@ -37,6 +39,7 @@ class FieldLeftUatTest {
     /** The engine's part: a focus out commits what was written. */
     private val host = object : HostApi by fake {
         override suspend fun focusOutIn() = out { fake.focusOutIn() }
+        override suspend fun deactivate(uid: Int) = out { fake.deactivate(uid) }
         override suspend fun focus(focus: Boolean) = if (focus) fake.focus(true) else out { fake.focus(false) }
 
         private suspend fun out(focus: suspend () -> Unit) {
@@ -141,6 +144,47 @@ class FieldLeftUatTest {
         h.restart(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_WEB_EDIT_TEXT)
         assertEquals("", text)
         assertTrue(offer in h.noticeTexts())
+    }
+
+    // its input finished as the app's screen goes, the next box started a moment later
+    @Test
+    @Uat("HW-09")
+    fun leftWithNoBoxTheNextOneOffersIt() {
+        h.start(fieldId = FIRST)
+        written = "人"
+        h.finish()
+        assertFalse(offer in h.noticeTexts())
+        goTo()
+        assertEquals("", text)
+        assertTrue(h.noticeTexts().toString(), offer in h.noticeTexts())
+        insert()
+        assertEquals("人", text)
+    }
+
+    @Test
+    @Uat("HW-09")
+    fun leftWithNoBoxAPasswordNextDropsIt() {
+        h.start(fieldId = FIRST)
+        written = "人"
+        h.finish()
+        goTo(inputType = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD)
+        assertEquals("" to false, text to (offer in h.noticeTexts()))
+        goTo(fieldId = FIRST)
+        assertEquals("" to false, text to (offer in h.noticeTexts()))
+    }
+
+    // after a turn the focus out waits (resizeKept): the engine ends what was written only as the app is let go
+    @Test
+    @Uat("HW-09")
+    fun endedAsItsAppIsLetGoItStaysOutOfTheNextAppsBox() {
+        (h.service.onCreateInputMethodInterface() as InputMethod).bindInput(InputBinding(null, null, 1, 0))
+        h.start(fieldId = FIRST)
+        h.finish()
+        written = "人"
+        h.service.onUnbindInput()
+        goTo()
+        assertEquals("", text)
+        assertTrue(h.noticeTexts().toString(), offer in h.noticeTexts())
     }
 
     @Test

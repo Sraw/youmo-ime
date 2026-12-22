@@ -738,7 +738,7 @@ class InputView(
     }
 
     /** [KeyboardWindow.inputStarting]. */
-    fun inputStarting(info: EditorInfo, restarting: Boolean) = keyboardWindow.inputStarting(info, restarting)
+    fun inputStarting(info: EditorInfo, restarting: Boolean, sameField: Boolean) = keyboardWindow.inputStarting(info, restarting, sameField)
 
     fun startInput(info: EditorInfo, capFlags: CapabilityFlags) {
         hold?.inputEnded(Hold.InputEnd.STARTED)
