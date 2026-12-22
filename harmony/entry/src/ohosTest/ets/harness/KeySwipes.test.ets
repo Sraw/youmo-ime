@@ -6,6 +6,7 @@ import { KeyboardHarness } from './KeyboardHarness';
 import { harnessCase } from './Strict';
 import { Typing } from '../../../main/ets/ime/Typing';
 import { chooseTones, tonesChosen } from '../../../main/ets/ime/FilterBar';
+import { KEYBOARD_PICKER } from '../../../main/ets/ime/KeyboardPicker';
 import { STYLE } from '../../../main/ets/ime/KeyboardStyle';
 import { act, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { BarToggle } from 'libyoumo_ohos.so';
@@ -437,6 +438,52 @@ export default function keySwipesHarnessTest() {
         expect(again).assertTrue();
         expect(left).assertEqual('|ni');
       }));
+    // the pet's, 快速输入's list over the keys: it would lie over the panel
+    // @Uat("KB-474")
+    it('thePanelPutsTheQuickListAway', 0, async () => harnessCase('KeySwipesHarness/thePanelPutsTheQuickListAway', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      Typing.shown.quickList = true;
+      h.acts.command('panel');
+      const open = `${TOOLBAR.more}|${Typing.shown.quickList}`;
+      h.acts.command('panel');
+      h.close();
+      expect(open).assertEqual('true|false');
+    }));
+    // @Uat("KB-474")
+    it('thePanelsButtonsLeaveWhatIsTyped', 0, async () => harnessCase('KeySwipesHarness/thePanelsButtonsLeaveWhatIsTyped', async () => {
+      const field = new FakeField();
+      const h = await KeyboardHarness.typing(field);
+      const typed = (): string => `${field.text}|${h.preedit().replace('|', '')}|${TOOLBAR.more && TOOLBAR.moreTitled}`;
+      const toggled = (): string => Typing.shown.toggles.map((t: BarToggle) => `${t.on}`).join(',');
+      const left: string[] = [];
+      h.type('ni');
+      h.acts.command('panel');
+      for (const key of ['trad_simp', 'full_width', 'punctuation']) {
+        const was = toggled();
+        act(key, () => {});
+        h.settle();
+        if (toggled() === was || typed() !== '|ni|true') {
+          left.push(`${key}: ${toggled()} ${typed()}`);
+        }
+        act(key, () => {});
+        h.settle();
+      }
+      const habits = Typing.settingsNow().useHabits;
+      act('habits', () => {});
+      await h.until(() => Typing.settingsNow().useHabits !== habits, 5000);
+      h.settle();
+      if (typed() !== '|ni|true') {
+        left.push(`habits: ${typed()}`);
+      }
+      act('keyboard', () => {});
+      KEYBOARD_PICKER.pick('Keys18');
+      h.settle();
+      if (typed() !== '|ni|false') {
+        left.push(`keyboard: ${typed()}`);
+      }
+      h.close();
+      expect(left.join(' ')).assertEqual('');
+    }));
     // @Uat("KB-453")
     it('twoThumbsTypingTypeBothKeysInTurn', 0, async () => harnessCase('KeySwipesHarness/twoThumbsTypingTypeBothKeysInTurn',
       async () => {
