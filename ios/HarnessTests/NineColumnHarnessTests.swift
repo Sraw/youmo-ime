@@ -118,7 +118,8 @@ final class NineColumnHarnessTests: HarnessCase {
         let keys = try XCTUnwrap(h.controller.keys.scene?.keys)
         app.buttons["expand"].tap()
         XCTAssertFalse(app.cells["expanded-0"].exists)
-        return keys.sorted { $0.bounds.top < $1.bounds.top }.map(\.id)
+        // the bar of filters under the page is the same scene's
+        return keys.filter { Self.onTop.contains($0.id) }.sorted { $0.bounds.top < $1.bounds.top }.map(\.id)
     }
 
     /// ⌫ first in the right column over the boards that have it in their top row, and third as before over the others.
