@@ -5,11 +5,12 @@ import re
 import shlex
 import shutil
 import subprocess
+import sys
 import tempfile
 import time
 import zipfile
 
-from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
+from uat import (HARMONY_BUNDLE, PKG, Blocked, Fail, _layout_nodes, _layout_text, _layout_texts, _middle, app_prefs, case, check, choose, ensure_ime, first, mark_place, gear, grouped_keys, home, in_picker, pinyin_keyboard, script, to_downloads)
 
 
 def debuggable(d, what):
@@ -5262,3 +5263,88 @@ case("ST-485", needs="manual:主题制作网页；配色页在浏览器上看，
 case("ST-486", needs="manual:主题制作网页；预览在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
 case("ST-487", needs="manual:主题制作网页；手机、电脑浏览器各看一遍，规则由 panels-smoke.mjs 查")(lambda d: None)
 case("ST-488", needs="manual:主题制作网页；网页上做、手机上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+
+
+def key_sound_themes(d, *names):
+    """the packs of uat/tools/key_sounds_theme.py in 下载"""
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "key_sounds_theme.py")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, tool, tmp], check=True)
+        for n in names:
+            push_download(d, os.path.join(tmp, f"{n}.theme"), n)
+
+
+@case("ST-530", base="B0-设置", mutates=True)
+def st530(d):
+    key_sound_themes(d, "uat-key-sounds")
+    import_theme(d, "uat-key-sounds")
+    appearance_tab(d, "主题")
+    item = custom_item(d)
+    check(item, "导入后主题列表里没有它")
+    d.tap(item.c, 1.5)
+    app_prefs(d, {"sound_on_keypress": "Enabled", "key_sound_source": "FollowTheme"})
+    d.sh("logcat -c")
+    d.open_page("text")
+    d.type("asda")
+    k = d.keys()
+    d.tap(k["space"], 0.3)
+    d.tap(k["bksp"], 0.5)
+    log = d.sh("logcat -d | grep 'theme sound'")
+    loaded = re.findall(r"theme sound \S+ wav status=(-?\d+) (\S+)", log)
+    check(len(loaded) == 30 and len({n for _, n in loaded}) == 30 and all(s == "0" for s, _ in loaded), f"载进来的文件：{loaded}")
+    played = re.findall(r"theme sound played (\S+)", log)
+    check(played == ["a.wav", "s.wav", "d.wav", "a.wav", "space.wav", "backspace.wav"], f"放的文件：{played}")
+    delete_custom(d)
+    return f"30 个文件各载一次；依次放了 {'、'.join(played)}"
+
+
+@case("ST-531", base="B0-设置", mutates=True)
+def st531(d):
+    key_sound_themes(d, "uat-key-sounds-files", "uat-key-sounds-long", "uat-key-sounds-max")
+    for name, why in (("uat-key-sounds-files", "超过 64 个"), ("uat-key-sounds-long", "超过 8 MB")):
+        import_theme(d, name)
+        said = d.screen().texts("all")
+        check(any(why in t for t in said), f"{name}：{said}")
+        d.tap_text("确定", where="all", scroll=False)
+        check(not custom_item(d), f"{name} 被拒绝了却留在主题列表里")
+    import_theme(d, "uat-key-sounds-max")
+    item = custom_item(d)
+    check(item, "64 个文件的主题没导进来")
+    d.tap(item.c, 1.5)
+    app_prefs(d, {"sound_on_keypress": "Enabled", "key_sound_source": "FollowTheme"})
+    d.sh("logcat -c")
+    d.open_page("text")
+    d.type("ab")
+    log = d.sh("logcat -d | grep 'theme sound'")
+    loaded = re.findall(r"theme sound \S+ wav status=(-?\d+) \S+", log)
+    check(loaded == ["0"] * 64, f"载进来的文件：{loaded}")
+    played = re.findall(r"theme sound played (\S+)", log)
+    check(played == ["k0.wav", "k1.wav"], f"放的文件：{played}")
+    delete_custom(d)
+    return "两个超限的被拒并说了原因；64 个文件的能导入，都载进来了"
+
+
+case("ST-532", needs="manual:主题制作网页；网页上配、手机上听，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)
+
+
+@case("ST-533", mutates=True, platforms="harmony", needs="harmony:鸿蒙的主题页、按键音的日志")
+def st533(d):
+    s19 = sys.modules["uat_19_motion_notices"]
+    d.settings(sound_on_keypress="Enabled")
+    tool = os.path.join(os.path.dirname(os.path.abspath(__file__)), "..", "tools", "key_sounds_theme.py")
+    with tempfile.TemporaryDirectory() as tmp:
+        subprocess.run([sys.executable, tool, tmp], check=True)
+        said = s19._hm_use(d, os.path.join(tmp, "uat-key-sounds.theme"), "uat-key-sounds")
+    check("带按键音：字母键、空格、回车、退格、单个按键。" in said, f"确认框「{said}」")
+    d.open_field("text")
+    time.sleep(2)
+    # before any key
+    loaded = d.hdc.sh("hilog -x -D 0x5970 | grep 'youmo: theme sounds'")
+    check("backspace,enter,letter,space keys=26" in loaded, f"载进来的主题声音：{loaded}")
+    d.type("as", 2)
+    d.clear()
+    s19._hm_drop(d, "uat-key-sounds")
+    return "键盘一弹出就载进四类和 26 个单键的声音"
+
+
+case("ST-534", platforms="ios", needs="manual:iOS 导入 uat-key-sounds.theme 听按键音，看键盘日志 youmo theme sounds … keys=26")(lambda d: None)

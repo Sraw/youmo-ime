@@ -2220,3 +2220,41 @@
   4. 预览的回车键写着「发送」，预览下面写「预览现在是：要发送的框里」；图标表里每行画着图标、写着中文名字。
   5. 预览的候选词换了字体；手机上候选词是这个字体，聊天框里回车键写「发送」（聊天 App 让回车发送时），w、e、⌫ 和 q 一样。
 - **设备**：手工照做；规则由 `panels-smoke.mjs`（`newcomer.mjs`）和 `node --test web/theme-maker/test/form.test.mjs` 查。
+
+### ST-530 [P1] 主题给单个按键配的声音：每个键放自己的文件
+- **前提**：B0-设置，debug 版；「下载」里有 `uat/tools/key_sounds_theme.py` 做的 `uat-key-sounds.theme`（26 键的 A–Z 各一个音，从 `a.wav` 到 `z.wav`；18 键的键和数字键盘的 0–9 共用它们；空格、回车、退格各一个，其余按键放 `tap.wav`）；按键音 **启用**，按键音音色 **跟随主题**。
+- **操作**：导入，看确认框；选用；`adb logcat -c` 后弹出键盘，依次按 a、s、d、a、空格、退格、`123`，在数字键盘按 1。再选内置主题，按一个字母。
+- **预期**：确认框的「带按键音」里有「单个按键」。logcat 的 `theme sound played` 依次是 `a.wav`、`s.wav`、`d.wav`、`a.wav`、`space.wav`、`backspace.wav`、`tap.wav`、`b.wav`，第一下就是自己的声音；每个文件只有一行 `theme sound … status=0`。换回内置主题后按键没有 `theme sound played`。
+- **JVM**：`ThemeSoundsTest`、`ThemePackImportTest.singleKeysSoundsAreImportedKeptAndToldOf`；选哪个由 board 的 `key_sound` 测试查。
+
+### ST-531 [P2] 按键音文件太多、太大的主题导入被拒
+- **前提**：B0-设置；「下载」里有同一个脚本做的 `uat-key-sounds-files.theme`（65 个文件）、`uat-key-sounds-long.theme`（44 个，每个解码后 188 KB）、`uat-key-sounds-max.theme`（64 个，合计 7.7 MB）。
+- **操作**：逐个导入。
+- **预期**：前两个被拒绝，什么都不留下，提示分别说按键音文件超过 64 个、解码后加起来超过 8 MB；最后一个能导入，选用后打字正常、声音照放。
+- **JVM**：`ThemePackImportTest.aThemeOfTooManyKeySoundsIsRefused`、`ThemeSoundsTest.filesPastTheLimitsAreNotLoaded`、`ThemeSoundsIconsTest`。
+
+### ST-532 [P2] 主题制作网页：给单个按键配声音
+- **前提**：同 ST-480 打开制作页，从 Nord 新建；电脑上有 `a.wav`、`s.wav`、`nosuch.wav` 三个短声音；手机装着 0.8.0。
+- **操作**：
+  1. **更多 › 按键音**，在键盘上点 Q，**选文件…** 选 `a.wav`，点 **试听**。
+  2. 点 **选多个文件…**，三个一起选。
+  3. 打开 **有自己声音的键**，去掉 Q 的。看最下面一行。
+  4. 保存，导入手机，按 A、S、D。
+- **预期**：
+  1. Q 有蓝框，那一行写着它的文件，试听会响。
+  2. 提示「配好 2 个。这块键盘上没有对得上的键：nosuch.wav」；A 和 Q 内容一样，用同一个文件。
+  3. 列表里剩 A、S；最下面写着一共几个声音文件、解开后多大。
+  4. A、S 各放自己的声音，D 放字母键的（没给字母键时放系统的）。
+- **设备**：手工照做；规则由 `node --test web/theme-maker/test/form.test.mjs`、`maker.test.mjs` 和 `panels-smoke.mjs` 查。
+
+### ST-533 [P1] 鸿蒙：主题给单个按键配的声音
+- **前提**：鸿蒙模拟器，B0；`uat/tools/key_sounds_theme.py` 做的 `uat-key-sounds.theme`。
+- **操作**：导入，看确认框；选用；按键音 **启用**，回到框里弹出键盘，先不按键看日志，再按 a、s、空格。
+- **预期**：确认框写「带按键音：字母键、空格、回车、退格、单个按键。」。键盘一弹出（还没按键）日志就有 `theme sounds: backspace,enter,letter,space keys=26`；按键照常打字。
+- **鸿蒙**：设备上跑 `ST-533`（听不到声音，只核载进来的那行日志和确认框）；选哪个由 `ffi-ohos` 的 `fx::tests` 断言。
+
+### ST-534 [P1] iOS：主题给单个按键配的声音
+- **前提**：iOS 模拟器或 iPhone，B0；`uat-key-sounds.theme`。
+- **操作**：导入，看确认框；选用；按键音 **启用**，弹出键盘看日志，再按 a、s、空格。再换回内置主题按一个字母。
+- **预期**：确认框写「带按键音：字母键、空格、回车、退格、单个按键。」。键盘弹出后不用按键，日志就有 `youmo theme sounds: backspace,enter,letter,space keys=26`；A、S 各是自己的音，连着快按不卡。
+- **iOS**：选哪个由 `ffi-ios` 的 `fx_door::tests` 断言；声音在真机上听。
