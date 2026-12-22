@@ -20,6 +20,7 @@ import { phoneLine, TalkEnd, VOICE_LAST, voiceLastLine } from '../common/VoiceLa
 import { SpeedDesk } from '../common/VoiceSpeed';
 import { speedHere, tellSpeed } from '../common/VoiceSpeedCalls';
 import { Typing, VoiceHooks } from './Typing';
+import { KeyFeedback } from './KeyFeedback';
 
 const DOMAIN = 0x5970;
 const TAG = 'youmo';
@@ -163,7 +164,7 @@ class VoiceInput {
   holdMoved(dy: number): void {
     const zone = this.voice?.holdMoved(dy) ?? -1;
     if (zone >= 0) {
-      VOICE_SHOWN.cancelling = zone === 1;
+      KeyFeedback.buzz(this.held.zone(VOICE_SHOWN, zone === 1));
       VOICE_SHOWN.status = zone === 1 ? HOLD_CANCEL : HOLD_HINT;
     }
   }
@@ -618,7 +619,9 @@ class VoiceInput {
 
   private apply(t: VoiceTurn): void {
     if (t.kind === 'status') {
-      this.held.status(VOICE_SHOWN, t.text);
+      if (this.held.status(VOICE_SHOWN, t.text)) {
+        KeyFeedback.buzz(true);
+      }
     } else if (t.kind === 'show') {
       VOICE_SHOWN.heard = t.text;
     } else if (t.kind === 'level') {

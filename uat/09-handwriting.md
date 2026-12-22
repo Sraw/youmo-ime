@@ -302,7 +302,7 @@
 - **前提**：B0-手写，鸿蒙。
 - **操作**：1. 写「人」，停笔，直接点同一页的另一个普通框；点 **放到这里**。2. 再写「人」，点别的框，不点提示，接着打字。3. 再写「人」，收起键盘，5 分钟内点一个框；另做一遍，等过 5 分钟再点。4. 写「人」后点密码、数字、电话、日期框，再点普通框。5. 写「人」，换到第二个框写「天」（不点提示），再换到第三个框，点 **放到这里**。
 - **预期**：1. 「人」没有自己进新框；提示「刚才没上屏的：人」，点了才写，只写一次。2. 提示收起，「人」不再出现。3. 字要么已经上屏在原来的框里（不再提示），要么在下一个框里提示；过了 5 分钟不提示。4. 这些框里不提示、不写；之后的普通框也不再提示（无痕的框鸿蒙不告诉输入法，照普通框提示）。5. 「人天」按写的先后一起放进去。
-- **自动**：`harness/Typing.test.ets` 的 `whatIsWrittenIsOfferedInTheNextBoxNotPutIn`（真的写一笔再换框、收起）、`whatWasLeftIsOfferedInItsOrderTillPutInOnce`、`anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField`（`harmony/tools/harness.sh`）；认字要文字包，在键上手写再换框也在设备上试一遍。
+- **自动**：`harness/Typing.test.ets` 的 `whatIsWrittenIsOfferedInTheNextBoxNotPutIn`（真的写一笔再换框、收起）、`whatWasLeftIsOfferedInItsOrderTillPutInOnce`、`anOfferGoesAfterEightSecondsAtAKeyAndInANumbersField`（`harmony/tools/harness.sh`）；第一条真的认一个「一」，harness 装的 App 里要先导入带手写模型的完整文字包，没有就停在等识别的地方报错；在键上手写再换框也在设备上试一遍。
 
 ### HW-62 [P1] 写到一半 App 重启同一个输入框，已写的笔画还在
 - **前提**：B0-手写，**通用输入 → 停笔多久算写完一个字** 选「很长（1.5 秒）」；输入测试台 `behavior` 页的 `restart_target` 框（它下面的 `restartInput` 按钮点一下就重启它的输入）。

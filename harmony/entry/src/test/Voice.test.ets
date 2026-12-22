@@ -98,6 +98,27 @@ export default function voiceTest() {
       expect(shown.status).assertEqual('麦克风没有声音');
     });
 
+    // @Uat("VO-98")
+    it('speak_now_is_felt_once_a_talk_and_not_in_the_cancel_zone', 0, () => {
+      const shown: HeldShown = { status: '', level: 0, cancelling: false };
+      const held = new VoiceHeld();
+      for (const tapped of [false, true]) {
+        held.began(!tapped);
+        expect(['准备中…', '加载中…', '正在听…', '麦克风没有声音', '正在听…'].map((l: string) => held.status(shown, l)).join())
+          .assertEqual('false,false,true,false,false');
+      }
+      // slid up before it: felt as the finger is back
+      held.began(true);
+      expect(held.zone(shown, true)).assertFalse();
+      expect(shown.cancelling).assertTrue();
+      expect(held.status(shown, '正在听…')).assertFalse();
+      expect([held.zone(shown, false), held.zone(shown, true), held.zone(shown, false)].join()).assertEqual('true,false,false');
+      // let go first
+      held.began(true);
+      held.lift(shown);
+      expect(held.status(shown, '正在听…')).assertFalse();
+    });
+
     it('the_last_talk_is_a_line_to_screenshot', 0, () => {
       const cpu: VoiceCpu = { threads: 1, allowed: '0-15', mhz: '3100×1 2700×2 2200×4 1750×2', qos: 5 };
       const at = new Date(2026, 11, 7, 9, 5);

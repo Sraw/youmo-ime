@@ -3,7 +3,7 @@
 import {
   codeMagnified, codeMagnifierAt, codeRowEnlarged, codeRowEnlargedSize, codeTapAt, labelTop, noticeRoom, NoticeRoom, syllableKey, syllableStripDp
 } from 'libyoumo_ohos.so';
-import { KeyFeedback } from './KeyFeedback';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 import { ENGLISH } from '../common/InputMethods';
 import { BarIcon, CANDIDATES, CandidateState } from './CandidateBar';
 import { nearestEdge } from './CodeEdges';
@@ -274,6 +274,7 @@ export struct OverApp {
               })
               .accessibilityText(cellSaid('syllable', text, this.shown.syllablesSaid, i))
               .onClick(() => {
+                KeyFeedback.press();
                 const k = syllableKey(i, this.shown.syllablesId);
                 if (k !== null) {
                   this.picked(k);
@@ -505,6 +506,7 @@ export struct TitleRow {
       .height('100%')
       .accessibilityGroup(true)
       .accessibilityText('返回键盘')
+      .onTouch(pressFeel)
       .onClick(() => this.back())
       .id('title-back')
       Text(this.title).fontSize(16).maxFontScale(MOST_SCALE).fontWeight(FontWeight.Bold).fontColor(css(this.colors['altKeyText'] ?? 0))

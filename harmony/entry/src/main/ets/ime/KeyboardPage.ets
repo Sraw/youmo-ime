@@ -1463,6 +1463,7 @@ struct KeyboardPage {
   }
 
   private nineSidePicked(i: number, cell: ScrollCell): void {
+    KeyFeedback.press();
     // as tapped: its turn may come after another list's
     if (this.shown.preedit.length > 0 && this.shown.syllables.length > 0) {
       const k = syllableKey(i, this.shown.syllablesId);
@@ -1850,6 +1851,7 @@ struct KeyboardPage {
 
   // a scroll column's item tapped: typed as it is
   private columnPicked(cell: ScrollCell): void {
+    KeyFeedback.press();
     if (cell.how === 'keypad') {
       Typing.keypad(cell.text);
     } else {
@@ -2046,7 +2048,12 @@ struct KeyboardPage {
             cell: (w: number, h: number) => this.symbolCell(w, h), themes: `${this.shown.theme}:${this.shown.dark}`,
             scroller: this.symbols, show: (i: number) => this.showCategory(i), pick: (s: string) => this.pickSymbol(s),
             // the recently used are as they were picked
-            held: (s: string) => this.heldSymbols = this.category === RECENT ? [] : symbolPopup(s)
+            held: (s: string) => {
+              this.heldSymbols = this.category === RECENT ? [] : symbolPopup(s);
+              if (this.heldSymbols.length > 0) {
+                KeyFeedback.buzz(true);
+              }
+            }
           })
           if (this.heldSymbols.length > 0) {
             Choices({ colors: this.colors, items: this.heldSymbols, done: (text?: string) => {

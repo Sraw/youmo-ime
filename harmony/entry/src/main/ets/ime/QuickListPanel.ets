@@ -3,6 +3,7 @@
 // row of tabs over them shows one folder's at a time (全部 all of them), as the engine tells them.
 import { QuickRow, rowsAt } from './QuickRows';
 import { Shown, Typing } from './Typing';
+import { pressFeel } from './KeyFeedback';
 
 // fetched as it scrolls on, as Android's pages: an imported file's thousands and the 「＋添加」 after them all reached
 const BATCH = 100;
@@ -98,6 +99,7 @@ export struct QuickListPanel {
       .constraintSize({ maxWidth: 140 })
       .padding({ left: 10, right: 10 })
       .height('100%')
+      .onTouch(pressFeel)
       .onClick(pick)
       .accessibilitySelected(on)
       .id(`quick-tab-${id}`)
@@ -111,6 +113,7 @@ export struct QuickListPanel {
           .fontColor(colorOf(this.colors, 'altKeyText'))
           .padding({ left: 10, right: 10 })
           .height('100%')
+          .onTouch(pressFeel)
           .onClick(() => {
             this.shown.quickList = false;
           })
@@ -151,6 +154,7 @@ export struct QuickListPanel {
             .padding({ left: 8, right: 8, top: 4, bottom: 4 })
             .borderRadius(6)
             .backgroundColor(colorOf(this.colors, 'clipboardEntry'))
+            .onTouch(pressFeel)
             .onClick(() => Typing.pick(row.index, row.text))
             .gesture(LongPressGesture().onAction(() => this.held(row.index, row.text)))
             .id(`quick-list-${row.index}`)

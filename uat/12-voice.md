@@ -622,6 +622,12 @@
 - **预期**：先写「正在 App 里测…」，再自己调出键盘写「正在键盘里测…」，表里 App 和键盘各 6 列（1、2、3、4、2优、3优）填满，写「测完了…」；测着时 **开始** 点不动。增强包哪一列一次识别超过 15 秒，那一格写「太慢」，接着测下一列。别的输入法当键盘时 15 秒后写「键盘没有回应：先把幽默输入法设成当前键盘，再测一次」。
 - **自动**：`entry/src/test/Voice.test.ets` 的 `the_speeds_are_rows_of_the_app_and_the_keyboard`、`a_decode_cut_short_is_told_as_too_slow`、`the_page_stops_waiting_saying_why`；youmo-engine-ohos `voice_room::tests::a_recognition_is_cut_short_at_its_time_or_by_a_stop`、`voice::tests::a_measurement_waits_for_the_kept_models_to_be_let_go`。
 
+### VO-98 [P1] 鸿蒙：语音能说了振一下，滑进取消区也振
+- **前提**：鸿蒙真机，语音包已导入，**按键时振动** 启用。
+- **操作**：1. 按住空格，等「正在听…」，说一句，松手。2. 按住空格马上滑到取消区，等两秒再滑回来，再滑进去松手。3. 点工具栏的麦克风说一句。4. **按键时振动** 改成 **禁用** 再各做一遍。
+- **预期**：1. 变成「正在听…」时振一下（重一档），一次说话只有这一次。2. 滑进、滑出取消区各轻振一下；在取消区里时不提示能说了，滑回来那一下是重的。3. 盖层写「正在听…」时振一下。4. 都不振。
+- **自动**：`entry/src/test/Voice.test.ets` 的 `speak_now_is_felt_once_a_talk_and_not_in_the_cancel_zone`；振动手感要在真机上试。
+
 ### VO-97 [P1] 鸿蒙：键盘里说话和 App 里一样快
 - **前提**：鸿蒙真机（模拟器设不了 QoS），基础语音包、增强语音包各做一遍。
 - **操作**：在备忘录里按住空格连着说十秒左右，松开；到 **设置 → 关于 → 诊断** 看 **上次识别**；键盘收起等一分钟再说一次。

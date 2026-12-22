@@ -196,7 +196,7 @@ struct AddressesPage {
         Row() {
           Column({ space: 2 }) {
             Text('记住打过的邮箱地址').fontSize(16)
-            Text('在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。无痕框里不记')
+            Text('在邮箱框里按已打的开头再给出，排在后缀前面。关掉后不给也不记，已记住的留着，再打开就回来；要删掉用「全部清空」。鸿蒙不告诉输入法哪个框是无痕的，那里打的也会记')
               .fontSize(13).fontColor(GREY)
           }
           .alignItems(HorizontalAlign.Start)

@@ -3,6 +3,7 @@
 import { inputMethodEngine } from '@kit.IMEKit';
 import { css } from './scene/ScenePainter';
 import { Shown, Typing } from './Typing';
+import { KeyFeedback } from './KeyFeedback';
 
 // a held arrow or ⌫ goes on as a held key does
 export const REPEAT_AFTER_MS = 400;
@@ -129,6 +130,9 @@ export struct TextEditPanel {
       .accessibilityText(SAID.get(key) ?? LABELS.get(key) ?? '')
       .id(`edit-${key}`)
       .onTouch((e: TouchEvent) => {
+        if (e.type === TouchType.Down) {
+          KeyFeedback.press(key === 'backspace' ? 'delete' : '');
+        }
         if (!REPEATS.includes(key)) {
           return;
         }

@@ -22,6 +22,7 @@ import { barNow, CLIP_HINT, splitClipHint, takeClipHint, timeClipHint } from './
 import { VOICE } from './Voice';
 import { Clock } from './Touches';
 import { clipPreview } from 'libyoumo_ohos.so';
+import { KeyFeedback, pressFeel } from './KeyFeedback';
 
 const PET_START = 'pet-start';
 const PET_END = 'pet-end';
@@ -284,6 +285,7 @@ export struct Toolbar {
   private arrowTouched: boolean = false;
 
   private held(key: string, e: TouchEvent): void {
+    pressFeel(e);
     if (!ARROWS.has(key)) {
       return;
     }
@@ -447,8 +449,12 @@ export struct Toolbar {
     .flexShrink(1)
     .accessibilityGroup(true)
     .accessibilityText(CLIP_HINT.masked ? '剪贴板：已隐藏' : `剪贴板：${shown}`)
+    .onTouch(pressFeel)
     .onClick(() => Typing.inTurn('other', () => takeClipHint()))
-    .gesture(LongPressGesture().onAction(() => Typing.inTurn('other', () => splitClipHint())))
+    .gesture(LongPressGesture().onAction(() => {
+      KeyFeedback.buzz(true);
+      Typing.inTurn('other', () => splitClipHint());
+    }))
     .id('bar-clip')
   }
 
@@ -469,6 +475,7 @@ export struct Toolbar {
         .height('100%')
         .padding({ left: 8, right: 8 })
         .accessibilityText(`${result}，替换算式`)
+        .onTouch(pressFeel)
         .onClick(() => Typing.inTurn('other', () => Typing.takeSum(true)))
         .id('bar-sum')
       Divider()
@@ -486,6 +493,7 @@ export struct Toolbar {
         .height('100%')
         .padding({ left: 8, right: 8 })
         .accessibilityText(`${this.state.fold.sumWritten() ?? ''}，接在算式后面`)
+        .onTouch(pressFeel)
         .onClick(() => Typing.inTurn('other', () => Typing.takeSum(false)))
         .id('bar-sum-written')
     }
@@ -509,6 +517,7 @@ export struct Toolbar {
             .ellipsisMode(EllipsisMode.CENTER)
             .height('100%')
             .padding({ left: 12, right: 12 })
+            .onTouch(pressFeel)
             .onClick(() => Typing.inTurn('other', () => Typing.takeAddress(o)))
             .id(`address-${i}`)
         }, (o: AddressOffer, i: number) => `${i}:${o.shown}:${o.text}`)
@@ -549,6 +558,7 @@ export struct Toolbar {
           .onTouch((e: TouchEvent) => this.held(b.key, e))
           .gesture(LongPressGesture().onAction(() => {
             if (b.key !== 'menu' && b.key !== MORE) {
+              KeyFeedback.buzz(true);
               this.pressed(b.key);
             }
           }))
@@ -697,8 +707,10 @@ export struct MorePanel {
         .accessibilityGroup(true)
         .opacity(faint(b.key, this.shown))
         .accessibilityDescription(b.key === 'settings' ? '长按打开工具栏设置' : '长按改按钮位置')
+        .onTouch(pressFeel)
         .onClick(() => act(b.key, this.openPanel))
         .gesture(LongPressGesture().onAction(() => {
+          KeyFeedback.buzz(true);
           if (b.key === 'settings') {
             openToolbarPage();
           } else {
