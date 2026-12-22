@@ -818,16 +818,19 @@ final class TypingHarnessTests: HarnessCase {
     // @Uat("KB-474")
     func testClearOverQuickInputFromEnglish() throws {
         try launch(options: "key_swipes=@1\tfirst-up\nfull/q.up\tpanel")
+        let book = QuickPhrases(host: try XCTUnwrap(ClipStore.host))
+        XCTAssertTrue(try book.put(old: nil, phrase: QuickPhrase(key: "gh", content: "https://github.com/", note: "", folder: ""),
+                                   now: ClipStore.now))
         app.buttons["key-lang"].tap()
         h.controller.gesture(.command("quick_input"))
-        type("rq")
-        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5))
+        type("gh")
+        XCTAssertTrue(app.buttons["cand-0"].waitForExistence(timeout: 5), app.debugDescription)
         openPanel()
         app.buttons["more-clear_recent"].tap()
         app.buttons["clear-Hour"].tap()
         XCTAssertTrue(app.buttons["clear-confirm"].waitForExistence(timeout: 3))
         app.buttons["clear-confirm"].tap()
-        XCTAssertFalse(["", "rq", "在这里打字"].contains(fieldText()), fieldText())
+        XCTAssertEqual(fieldText(), "https://github.com/")
         XCTAssertFalse(app.buttons["cand-0"].exists)
     }
 
