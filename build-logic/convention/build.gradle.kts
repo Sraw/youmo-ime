@@ -70,5 +70,7 @@ tasks.named<Test>("test") {
         repo.resolve("lib/ime-core/src/main/kotlin/org/fcitx/fcitx5/android/pack/PackManifest.kt"),
         fileTree(repo.resolve("gradle")) { include("voice-pack-v*.sha256", "voice-fun-pack-v*.sha256") },
         fileTree(repo.resolve("app/pack-keys")),
+        repo.resolve("PRIVACY.md"),
+        repo.resolve("harmony/entry/src/main/module.json5"),
     ).withPropertyName("repoFiles").withPathSensitivity(PathSensitivity.RELATIVE)
 }

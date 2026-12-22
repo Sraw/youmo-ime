@@ -2397,9 +2397,11 @@ what was there or takes the restored one away.
 
 ## Permissions and privacy
 
-The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); nothing else. The build fails
-if the merged manifest asks for anything more (`PermissionCheckTask` in `build-logic`), so a
-dependency cannot add one unnoticed: if a feature needs a new permission, that is a product
+The app asks for `VIBRATE` and `RECORD_AUDIO` (the latter at runtime, on first voice use only); Google Play's build also for the five
+that Play's asset delivery and its WorkManager merge in (`PLAY_ALLOWED`), none of them the network. The build fails
+if the merged manifest asks for anything more, or for less (`PermissionCheckTask` in `build-logic`), so a
+dependency cannot add or drop one unnoticed, and `PrivacyPolicyTest` there holds both halves of `PRIVACY.md` to the same lists
+(and to HarmonyOS's `module.json5`): if a feature needs a new permission, that is a product
 decision for the owner, then the allowlist and `PRIVACY.md` change together. No network
 permission, ever: no cloud features, no analytics, no crash upload. No notifications.
 

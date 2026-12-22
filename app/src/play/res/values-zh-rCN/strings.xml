@@ -3,6 +3,7 @@
 <resources>
     <string name="data_outdated_summary">新词随新版本发布，点此去 Google Play 更新</string>
     <string name="voice_card_missing_detail">语音包是可选的，资源包页有语音包下载页的链接</string>
+    <string name="guide_welcome_body">离线使用，不联网。\n词典和模型在资源包里，文字包由 Google Play 下载并自动装好。\n接下来几步：启用、选为默认、文字包、选中文输入法。</string>
     <string name="guide_pack_body">%1$s\nGoogle Play 安装完会接着下载文字包并自动装好；这里可以导入别的版本。有语音包的话可以一起选。</string>
     <string name="play_pack_downloading">文字包下载中…</string>
     <string name="play_pack_downloading_percent">文字包下载中… %1$d%%</string>
