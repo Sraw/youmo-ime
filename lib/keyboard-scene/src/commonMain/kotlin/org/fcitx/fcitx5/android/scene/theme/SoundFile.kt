@@ -100,6 +100,7 @@ object SoundFile {
         var rate = 0
         var granule = -1L
         var pages = 0
+        val packets = Packets()
         while (at < b.size) {
             if (b.size - at < OGG_HEADER || !b.startsWith(at, "OggS")) bad("truncated or not an Ogg page at byte $at")
             if (b.u8(at + OGG_VERSION) != 0) bad("Ogg version ${b.u8(at + OGG_VERSION)}")
@@ -122,6 +123,11 @@ object SoundFile {
             } else if (pageSerial != serial) {
                 bad("more than one Ogg stream")
             }
+            // a decoder drops the packets round a missing page, so it would read other ones than these
+            if (b.u32(at + OGG_SEQUENCE) != pages.toLong() || (type and OGG_CONTINUED != 0) != packets.open) {
+                bad("Ogg page at byte $at: a page is missing before it")
+            }
+            packets.page(b, at + OGG_HEADER, segments, body)
             val g = b.i64(at + OGG_GRANULE)
             if (g != -1L) {
                 if (g < 0) bad("bad granule $g")
@@ -132,7 +138,31 @@ object SoundFile {
             at += length
         }
         if (granule <= 0) bad("no audio in the Ogg stream")
-        return Audio(channels, rate, granule)
+        val samples = Vorbis.samples(packets.bodies, packets.ends, channels) ?: bad("damaged Vorbis headers")
+        // the position its last page gives is only what the file says
+        return Audio(channels, rate, maxOf(granule, samples))
+    }
+
+    /** The pages' bodies end to end, and where each packet ends in them. */
+    private class Packets {
+        var bodies = ByteArray(0)
+            private set
+        val ends = ArrayList<Int>()
+
+        // a packet goes on in the next page
+        var open = false
+            private set
+
+        fun page(b: ByteArray, lacings: Int, segments: Int, body: Int) {
+            var end = bodies.size
+            for (i in 0 until segments) {
+                val lacing = b[lacings + i].toInt() and BYTE_MASK
+                end += lacing
+                open = lacing == BYTE_MASK
+                if (!open) ends += end
+            }
+            bodies += b.copyOfRange(lacings + segments, lacings + segments + body)
+        }
     }
 
     private fun vorbisId(b: ByteArray, first: Int, body: Int): Audio {
@@ -295,8 +325,10 @@ object SoundFile {
     private const val OGG_TYPE = 5
     private const val OGG_GRANULE = 6
     private const val OGG_SERIAL = 14
+    private const val OGG_SEQUENCE = 18
     private const val OGG_CRC = 22
     private const val OGG_SEGMENTS = 26
+    private const val OGG_CONTINUED = 1
     private const val OGG_BOS = 2
     private const val CRC_BYTES = 4
     private const val CRC_TOP = 24

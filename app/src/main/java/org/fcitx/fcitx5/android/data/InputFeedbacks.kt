@@ -136,11 +136,13 @@ object InputFeedbacks {
     private fun play(key: SoundKey, system: SoundKey, own: String?, fromTheme: Boolean, volume: Int) {
         val sounds = ThemeSounds.shared
         val choice = RustKeySound.choose(key, sounds.given, sounds.loaded, fromTheme, volume, system, own?.let(sounds::hasOwn))
-        if (!RustKeySound.ofTheme(choice)) {
-            playSystemClick(RustKeySound.key(choice), RustKeySound.volume(choice))
-        } else if (!(if (RustKeySound.ownOf(choice)) sounds.play(own, RustKeySound.volume(choice)) else sounds.play(RustKeySound.key(choice), RustKeySound.volume(choice)))) {
-            playSystemClick(system, RustKeySound.systemVolume(volume))
+        val loudness = RustKeySound.volume(choice)
+        val played = when {
+            !RustKeySound.ofTheme(choice) -> return playSystemClick(RustKeySound.key(choice), loudness)
+            RustKeySound.ownOf(choice) -> sounds.play(own, loudness)
+            else -> sounds.play(RustKeySound.key(choice), loudness)
         }
+        if (!played) playSystemClick(system, RustKeySound.systemVolume(volume))
     }
 
     private fun soundPlays(): Boolean = when (soundOnKeyPress) {

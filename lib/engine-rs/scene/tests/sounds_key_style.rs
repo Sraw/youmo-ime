@@ -606,6 +606,9 @@ fn a_single_keys_sound_that_does_not_say_which_is_refused() {
     one(problems(&keys("<key src=\"a.wav\"/>")), "select= is required");
     one(problems(&keys("<key select=\"qwerty/a\"/>")), "src= is required");
     one(problems(&keys("<key select=\"qwerty/a\" src=\"a/b.wav\"/>")), "src=");
+    // a name of 128 characters, one outside the BMP counted as one
+    let named = |n: usize| keys(&format!("<key select=\"qwerty/a\" src=\"{}.wav\"/>", "🎹".repeat(n)));
+    assert!(problems(&named(125)).len() == 1 && theme_plain(&named(124)).problems().is_empty());
     let many: String = (0..257).map(|i| format!("<key select=\"qwerty/k{i}\" src=\"a.wav\"/>")).collect();
     assert_eq!(vec!["over 256 single keys' sounds"], problems(&keys(&many)));
     let list = (0..1001).map(|i| format!("qwerty/k{i}")).collect::<Vec<_>>().join(", ");

@@ -11,7 +11,7 @@ import org.fcitx.fcitx5.android.scene.theme.ThemeReader.namespace
 import org.fcitx.fcitx5.android.scene.xml.Attributes
 import org.fcitx.fcitx5.android.scene.xml.XmlElement
 
-/** A theme's `<sounds>`: a kind of key's file, and under `keys` single keys' (080-key-sounds). */
+/** A theme's `<sounds>`: a kind of key's file, and under `keys` single keys'. */
 internal object SoundsReader {
     private const val MAX_KEY_SOUNDS = 256
     private const val MAX_SOUND_SELECTORS = 1000

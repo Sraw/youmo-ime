@@ -1,5 +1,6 @@
 //! Kotlin `SoundFile`: a theme's key sound, held to Ogg Vorbis, 8/16-bit PCM WAV or MP3 of up to a second, every length
 //! and offset checked against the bytes left before it is read.
+use super::vorbis;
 use crate::parsed::{Parsed, Problem};
 
 pub const MAX_BYTES: usize = 100 * 1024;
@@ -155,7 +156,10 @@ const OGG_HEADER: usize = 27;
 
 fn ogg(b: &[u8]) -> R<Audio> {
     let mut at = 0usize;
-    let (mut serial, mut channels, mut rate, mut granule, mut pages) = (0i64, 0i32, 0i32, -1i64, 0);
+    let (mut serial, mut channels, mut rate, mut granule, mut pages) = (0i64, 0i32, 0i32, -1i64, 0i64);
+    // the pages' bodies end to end, and where each packet ends in them
+    let (mut bodies, mut ends) = (Vec::new(), Vec::new());
+    let mut open = false;
     while at < b.len() {
         if b.len() - at < OGG_HEADER || !starts(b, at, "OggS") {
             return bad(format!("truncated or not an Ogg page at byte {at}"));
@@ -189,6 +193,20 @@ fn ogg(b: &[u8]) -> R<Audio> {
         } else if page_serial != serial {
             return bad("more than one Ogg stream");
         }
+        // a decoder drops the packets round a missing page, so it would read other ones than these
+        if u32_(b, at + 18) != pages || (kind & 1 != 0) != open {
+            return bad(format!("Ogg page at byte {at}: a page is missing before it"));
+        }
+        let mut end = bodies.len();
+        for i in 0..segments {
+            let lacing = u8_(b, at + OGG_HEADER + i) as usize;
+            end += lacing;
+            open = lacing == 255;
+            if !open {
+                ends.push(end);
+            }
+        }
+        bodies.extend_from_slice(&b[at + length - body..at + length]);
         let g = i64_(b, at + 6);
         if g != -1 {
             if g < 0 {
@@ -205,7 +223,11 @@ fn ogg(b: &[u8]) -> R<Audio> {
     if granule <= 0 {
         return bad("no audio in the Ogg stream");
     }
-    Ok((channels, rate, granule))
+    let packets: Vec<&[u8]> =
+        ends.iter().enumerate().map(|(i, e)| &bodies[if i == 0 { 0 } else { ends[i - 1] }..*e]).collect();
+    let Some(samples) = vorbis::samples(&packets, channels) else { return bad("damaged Vorbis headers") };
+    // the position its last page gives is only what the file says
+    Ok((channels, rate, granule.max(samples)))
 }
 
 fn vorbis_id(b: &[u8], first: usize, body: usize) -> R<Audio> {

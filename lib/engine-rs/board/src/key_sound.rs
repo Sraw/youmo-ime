@@ -38,8 +38,8 @@ fn volume(percent: i32, default: f32) -> f32 {
     if percent == 0 { default } else { percent as f32 / 100.0 }
 }
 
-/// `own`: whether the key's own sound is loaded, None where the theme gives it none; `given`: the theme's sounds, none unless 按键音音色 is 跟随主题; `system` the system click the key's layout `sound=`
-/// gives.
+/// `own`: whether the key's own sound is loaded, None where the theme gives it none; `given`: the theme's sounds, none
+/// unless 按键音音色 is 跟随主题; `system` the system click the key's layout `sound=` gives.
 pub fn choose(
     own: Option<bool>,
     key: SoundKey,

@@ -49,6 +49,10 @@ class ThemeSoundsIconsTest {
         assertEquals(listOf("<sound>: src= is required"), problems(with("<sounds><sound key=\"letter\"/></sounds>")))
         assertEquals(listOf("<sound>: key= is required"), problems(with("<sounds><sound src=\"a.wav\"/></sounds>")))
         assertTrue(problems(with("<sounds><sound key=\"letter\" src=\"a/b.wav\"/></sounds>")).single().contains("src="))
+        // a name of 128 characters, one outside the BMP counted as one
+        fun named(n: Int) = with("<sounds><sound key=\"letter\" src=\"${"\uD83C\uDFB9".repeat(n)}.wav\"/></sounds>")
+        assertEquals(1, problems(named(125)).size)
+        assertEquals(emptyList(), problems(named(124)))
         assertTrue(problems(with("<sounds><sound key=\"Letter!\" src=\"a.wav\"/></sounds>")).single().contains("key="))
         assertEquals(listOf("<noise> is not allowed in <sounds>"), problems(with("<sounds><noise/></sounds>")))
         // a <sound> of its own, out of <sounds>: no longer reserved
