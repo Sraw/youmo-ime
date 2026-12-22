@@ -6,6 +6,7 @@ use super::words::{BUCKETED, MAX_LOOKED as MAX_LOOKED_WORDS, MIN_LENGTH};
 use super::{StrokeIndex, StrokeKeys, StrokeWords, java_compare};
 use crate::data::NO_WORD;
 use crate::lattice::{ModelScores, TextWords, TextWordsScratch, WordScorer, previous};
+use crate::learn::habit_ranker::IMPORTS_AFTER;
 use crate::rerank::SentencePicker;
 use crate::text::code_point_count;
 use std::cell::RefCell;
@@ -32,6 +33,11 @@ pub trait StrokeUser {
 
     /// `StrokeSession.ownWords`: the user's words of [n] characters [matches] takes, most typed first.
     fn own_words(&self, _n: usize, _matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Vec<u16>> {
+        Vec::new()
+    }
+
+    /// The words of [n] characters the user imported that [matches] takes, in their files' order.
+    fn imported(&self, _n: usize, _matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Vec<u16>> {
         Vec::new()
     }
 
@@ -110,7 +116,7 @@ pub struct Found {
 }
 
 // how many candidates a pattern gathers: pages past these are seldom turned to
-const MAX_FOUND: usize = 300;
+pub(super) const MAX_FOUND: usize = 300;
 // the first ones the text before reorders, the rest as the frequencies have them
 const RERANKED: usize = 64;
 // the characters a pattern looks through
@@ -172,6 +178,13 @@ impl Listed {
 
     fn contains(&self, t: &[u16]) -> bool {
         self.has.contains(t)
+    }
+
+    // those not in it yet, right after the last of [after] in it; at the end where that is empty
+    fn put_in(&mut self, texts: Vec<Vec<u16>>, after: &[Vec<u16>]) {
+        let new: Vec<Vec<u16>> = texts.into_iter().filter(|t| self.has.insert(t.clone())).collect();
+        let at = self.texts.iter().rposition(|t| after.contains(t)).map_or(self.texts.len(), |at| at + 1);
+        self.texts.splice(at..at, new);
     }
 }
 
@@ -274,6 +287,7 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let apart = matching(self.user.typed_apart(parts.len()));
             // the user's typed most first, a few ahead of the dictionary's
             let mine = self.user.own_words(parts.len(), &mut fits);
+            let imported = self.user.imported(parts.len(), &mut fits);
             let dictionary: Vec<Vec<u16>> = if ended {
                 self.words.find(&parts, MAX_LOOKED_WORDS).filter(|t| ok(t)).take(MAX_FOUND).collect()
             } else {
@@ -281,7 +295,7 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
                 found.map(|id| self.words.text(id)).filter(|t| ok(t)).take(MAX_FOUND).collect()
             };
             let head = &dictionary[..dictionary.len().min(RERANKED)];
-            let top = if previous == (NO_WORD, NO_WORD) {
+            let ahead = if previous == (NO_WORD, NO_WORD) {
                 head.to_vec()
             } else {
                 by_score(head, |t| self.log_prob(t, previous))
@@ -289,7 +303,7 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             let mut texts = Listed::default();
             typed.iter().take(TYPED_FIRST).for_each(|t| texts.add(t));
             mine.iter().take(OWN_FIRST).for_each(|t| texts.add(t));
-            let (mut top, mut apart) = (top.iter(), apart.iter());
+            let (mut top, mut apart) = (ahead.iter(), apart.iter());
             for (dictionary, recalled) in APART_AMONG {
                 top.by_ref().take(dictionary).for_each(|t| texts.add(t));
                 apart.by_ref().take(recalled).for_each(|t| texts.add(t));
@@ -299,6 +313,16 @@ impl<'f, 's, 'a, S: WordScorer> StrokeFinder<'f, 's, 'a, S> {
             apart.for_each(|t| texts.add(t));
             mine.iter().skip(OWN_FIRST).for_each(|t| texts.add(t));
             dictionary[head.len()..].iter().for_each(|t| texts.add(t));
+            let of_part = |p: &Vec<u16>| self.index.whole(p, usize::MAX);
+            let wholes: Vec<_> = if imported.is_empty() { Vec::new() } else { parts.iter().map(of_part).collect() };
+            let written_out = |t: &[u16]| {
+                let chars = String::from_utf16_lossy(t);
+                chars.chars().zip(&wholes).all(|(c, whole)| whole.iter().any(|w| w[..] == *c.encode_utf16(&mut [0; 2])))
+            };
+            let (written, begun): (Vec<_>, Vec<_>) = imported.into_iter().partition(|t| written_out(t));
+            // as pinyin's, one its strokes only begin and one they write out; these first: where the dictionary has one word alone both go after it
+            texts.put_in(begun, &ahead[..ahead.len().min(IMPORTS_AFTER)]);
+            texts.put_in(written, &ahead[..ahead.len().min(1)]);
             // one the dictionary lacks, of each part's character of just its strokes (日'王): second, as such a
             // character is among characters, not past hundreds of the dictionary's or past a full list not at all
             let mut new_whole = self.of_wholes(&parts).filter(|w| !texts.contains(w) && ok(w));

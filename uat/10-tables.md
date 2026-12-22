@@ -610,3 +610,9 @@
 - **操作**：打 丶 乛 丶 丶，看候选，点 ❤️。用分词打「今天」每个字的全部笔画（丿丶丶乛 分词 一一丿丶），看候选。在 **通用输入** 关掉 **表情候选**，再打 丶 乛 丶 丶。
 - **预期**：「心」第一，❤️ 在笔画正好打全的字后面、第一页里；点它框里就是 ❤️，之后「心」照旧第一。「今天」后面有今天的日期。关掉以后没有表情。
 - **JVM**：`StrokeInputUatTest.emojiAndDatesFollowTheCompleteCharacters`（:lib:ime-eval:uatTest，真数据）、Rust `emoji_symbols_and_dates_stand_after_the_characters_whose_strokes_are_complete`、`an_aside_goes_in_as_text_no_word_and_nothing_of_a_word`；设备上不跑。
+
+### TBL-126 [P1] 导入的词用笔画分词打得出
+- **前提**：B0-笔画。导入一个词库文件（并入用户词库），里面有词典没有的词。空框。
+- **操作**：用分词打其中一个词，每个字打开头几笔，看候选；再把每个字的笔画打全。点它上屏，再打一次再点。长按另一个导入的词选 **屏蔽**，再打它。
+- **预期**：只打开头几笔时，它在词典的词（最多前 16 个）后面、拼出来的句子前面；打全时排第二。长按写着是导入的词，能 **删除**、**屏蔽**。上屏一次不进「自动学到的词」，第二次进，以后排在前面。屏蔽的不再出现。
+- **JVM**：Rust `an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice`；设备上不跑。

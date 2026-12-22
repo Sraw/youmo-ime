@@ -3,7 +3,7 @@
 
 //! `StrokeSession`: 笔画 as an input method, keys to snapshots.
 
-use super::finder::{Found, Picker, StrokeFinder, StrokeUser};
+use super::finder::{Found, MAX_FOUND, Picker, StrokeFinder, StrokeUser};
 use super::sentence::Spans;
 use super::words::MAX_LENGTH;
 use super::{StrokeIndex, StrokeKeys, StrokeWords, Strokes, TextSink, TextTo, java_compare};
@@ -11,7 +11,7 @@ use crate::data::{NO_WORD, PinyinData, WordIndex};
 use crate::lattice::{CharReadings, CoarseWords, PREDICTOR_USER_WEIGHT, Predictor, UserWords, char_readings_of};
 use crate::learn::habit_ranker::Tier;
 use crate::learn::keyed_rows::{self, Pick};
-use crate::learn::{Code, Commit, Habits, Row, Word};
+use crate::learn::{Code, Commit, Habits, ImportedWords, Row, Word};
 use crate::phrase::EmojiCandidates;
 use crate::session::field_journal::Record;
 use crate::session::predictions::{ModelWords, Parts, Predictions};
@@ -105,6 +105,8 @@ struct OwnWords {
     by: [Option<Vec<Text>>; MAX_LENGTH + 1],
     // those added by hand of each length in their order, and where their changes were
     added: Option<(i32, [Vec<Text>; MAX_LENGTH + 1])>,
+    // the places of the imported words of each length, and where the listed words' changes were
+    imports: Option<((i64, i32), [Vec<u32>; MAX_LENGTH + 1])>,
 }
 
 impl OwnWords {
@@ -145,6 +147,21 @@ impl OwnWords {
             }
         }
         self.added = Some((at, by));
+    }
+
+    // places alone: an import may be of tens of thousands of words
+    fn imports(&mut self, user: &UserModel, words: &ImportedWords, n: usize) -> &[u32] {
+        let now = (user.serial(), user.listings);
+        if self.imports.as_ref().is_none_or(|(was, _)| *was != now) {
+            let mut by: [Vec<u32>; MAX_LENGTH + 1] = Default::default();
+            for place in words.live_places(None) {
+                if let Some(places) = by.get_mut(code_point_count(words.text(place))) {
+                    places.push(place as u32);
+                }
+            }
+            self.imports = Some((now, by));
+        }
+        self.imports.as_ref().and_then(|(_, by)| by.get(n)).map_or(&[], Vec::as_slice)
     }
 
     fn adds(&self, text: &Text) -> bool {
@@ -829,6 +846,13 @@ impl<'d> StrokeSession<'d> {
     // [split]: the word typed split this pick ends, learned whole as the user's where no dictionary has it
     fn rows_of(&mut self, text: &[u16], pick: Option<Pick>, split: Option<SplitWord>) -> Vec<Row> {
         let prev = self.predicting(|pr, p| pr.word_before(p));
+        // as a table's: an import put in twice is the user's own wherever it was typed
+        let (said, before) = split.as_ref().map_or((text, &prev), |w| (&w.text, &w.prev));
+        let pending = self.habits().pending_reading(said);
+        if let Some(e) = self.model().and_then(|u| u.imported_entry_of(said, pending.as_deref())) {
+            let whole = [Word::new(said.to_vec(), e.spelled())];
+            return keyed_rows::of(&self.p.kind, pick.as_slice(), &whole, before, Row::IMPORTED);
+        }
         // looked up as it is learned: one deleted or blocked is so simplified
         let made = split.and_then(|w| {
             let word = (self.p.simplify)(&w.text);
@@ -1233,7 +1257,7 @@ impl Session for StrokeSession<'_> {
             self.learning,
             || {
                 if word {
-                    h.knows(&item.text) || self.own.borrow().adds(&item.text)
+                    h.knows(&item.text) || h.import_order(&item.text) >= 0 || self.own.borrow().adds(&item.text)
                 } else {
                     self.ranks.get(&item.text).is_some_and(|r| r.uses > 0)
                 }
@@ -1267,6 +1291,8 @@ impl Session for StrokeSession<'_> {
             Tier::Alone
         } else if self.own.borrow().has(&item.text) {
             Tier::Mine
+        } else if self.model().is_some_and(|u| u.imported_entry_of(&item.text, None).is_some()) {
+            Tier::Imported
         } else if item.partial.is_some() {
             // under no strokes of its own: no order by use
             Tier::Dictionary
@@ -1400,6 +1426,17 @@ impl StrokeUser for Learned<'_, '_> {
             }
         }
         texts
+    }
+
+    fn imported(&self, n: usize, matches: &mut dyn FnMut(&[u16]) -> bool) -> Vec<Text> {
+        let Some((user, words)) = self.user.and_then(|u| u.imported_words().map(|w| (u, w))) else { return Vec::new() };
+        let mut own = self.own.borrow_mut();
+        let fit = own.imports(user, words, n).iter().map(|&p| p as usize).filter(|&p| matches(words.text(p)));
+        let mut places: Vec<usize> = fit.collect();
+        places.sort_by_key(|&p| words.place_order(p));
+        let texts = places.into_iter().map(|p| words.text(p));
+        // one the user has made theirs, or the dictionary's, has its place already
+        texts.filter(|t| user.imported_entry_of(t, None).is_some()).take(MAX_FOUND).map(<[u16]>::to_vec).collect()
     }
 
     fn unasked(&self, word: i32) -> bool {

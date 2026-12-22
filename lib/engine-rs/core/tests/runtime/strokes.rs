@@ -389,3 +389,40 @@ fn five_parts_put_in_at_once_are_no_word_of_the_users() {
         assert_eq!(learned(e), ["好拟好拟好"]);
     });
 }
+
+// @Uat("TBL-126")
+#[test]
+fn an_imported_word_is_typed_by_strokes_after_the_dictionarys_and_the_users_once_put_in_twice() {
+    ten_words().run(|e| {
+        assert_eq!(e.import_words(&["木子 mu'jia".into(), "木丑 mu'jia".into()], "a.txt").imported, 2);
+        e.reset(STROKE);
+        e.context(STROKE, &Context { started: true, ..Context::of(Vec::new()) }, true);
+        // the strokes begin 木子's: it waits for the dictionary's, before what is only composed
+        e.keys(STROKE, "h's");
+        let listed = e.listed(STROKE);
+        let at = |t: &str| listed.iter().position(|c| c == t).unwrap_or_else(|| panic!("{t} in {listed:?}"));
+        assert!(at("木子") > at("木癸") && at("木丑") == at("木子") + 1, "{listed:?}");
+        e.reset(STROKE);
+        // each character written out: right after the dictionary's first
+        let whole = "hspn'shhhhhhhhhhh";
+        let typed = |e: &mut Engines<'_>| {
+            e.keys(STROKE, whole);
+            e.listed(STROKE)
+        };
+        assert_eq!(typed(e)[..2], ["木辰", "木子"]);
+        let LearningResult::Menu(menu) = e.act(STROKE, CandidateAct::Menu, 1, "木子") else { panic!() };
+        assert!(menu.kind == WordKind::Imported && menu.items.contains(&MenuItem::Delete), "{menu:?}");
+        assert_eq!(e.pick(STROKE, "木子"), "木子");
+        assert!(learned(e).is_empty(), "once: {:?}", learned(e));
+        typed(e);
+        e.pick(STROKE, "木子");
+        assert_eq!(learned(e), ["木子"]);
+        // one blocked is no longer listed
+        e.keys(STROKE, "h's");
+        let at = e.at(STROKE, "木丑");
+        e.act(STROKE, CandidateAct::Block, at, "木丑");
+        e.reset(STROKE);
+        e.keys(STROKE, "h's");
+        assert!(!e.listed(STROKE).contains(&"木丑".into()));
+    });
+}
