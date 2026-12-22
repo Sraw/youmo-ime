@@ -45,7 +45,6 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 乱序17 能用辅助码了：自然码辅助码按字母代表的声母打（v 是 Zh、i 是 Ch、u 是 Sh），候选上面提示按哪个键。自己导入的辅助码表要是按声母编的才能用。
 - **自定义短语**、长按和滑动的文字里能用农历变量：`$lunar_year_cn`（丙午）、`$zodiac_cn`（马）、`$lunar_month_cn`、`$lunar_day_cn`；打 `rq` 多了一行农历日期，自己加过或删过 `rq` 短语的不变。1900 到 2100 年能用。
 - 退格左滑选中删除时，手指再往上挪，一次多选上一行，往下挪退回来，松手一起删。安卓、鸿蒙有，iPhone 没有。
-- 安卓：新设置 **回车键直接发送**（**输入法 → 通用输入 → 所有输入法**，默认关）：短信这类回车是发送的框，点回车就发送；微信、QQ 的聊天框收到的是和实体键盘一样的回车，发不发由应用自己定。要换行长按回车。
 - 安卓：在 Termux、ConnectBot、远程桌面这类终端里，标点默认是半角（在那里切换只管终端），英文按键直接上屏，不自动配对括号，打的不学；**粘贴** 能用了，好几行的内容不打进去，提示改用终端自己的粘贴；**撤销** 不再把 Ctrl+Z 发给终端。见[常见问题](docs/faq.md#在终端里)。
 - 语音：刚打开键盘就说话、模型还在载入时，说的话不再丢，载入后照样识别，这时显示「识别中…」；还没出字就离开了输入框的，说一声「上次说的没有上屏」。安卓、鸿蒙都有。安卓上没有麦克风权限时，键盘上方写明为什么用不了、去哪里打开。
 - 网页主题制作页能设空格键上写什么（**空格上显示**）：输入法名、自己写的字、图标，或什么都不写。
@@ -107,7 +106,6 @@ Each release lists its **main changes** (new features, large improvements), its 
 - 乱序17 takes aux codes: 自然码's by the initial each letter stands for (v is Zh, i is Ch, u is Sh), the key to press shown above the candidates. A table you import works if it is coded by initials.
 - Lunar dates in **自定义短语** and in long-press and swipe texts: `$lunar_year_cn` (丙午), `$zodiac_cn` (马), `$lunar_month_cn`, `$lunar_day_cn`; `rq` offers a lunar date too, unless you have added or deleted an `rq` phrase of your own. For 1900 to 2100.
 - While swiping left from backspace to select and delete, move the finger up to take in the line above, one at a time, and down to give it back; lifting deletes it all. On Android and HarmonyOS, not iPhone.
-- Android: a new setting **回车键直接发送** (**输入法 → 通用输入 → 所有输入法**, off by default): Enter sends in fields whose Enter is send, as in text messages; WeChat's and QQ's chat fields get an Enter as from a hardware keyboard, and the app decides whether to send. Long-press Enter for a new line.
 - Android: in terminals (Termux, ConnectBot, remote desktops) punctuation is half width by default (switching it there holds for terminals alone), English keys are typed as they are, brackets are not paired and nothing is learned. **粘贴** works, but several lines are not typed in: a line above the keyboard says to use the terminal's own paste; **撤销** no longer sends the terminal Ctrl+Z. See the [FAQ](docs/faq.md#在终端里).
 - Voice: speak right after the keyboard opens, while the models load, and what you said is no longer lost: it is recognised once they are in, 「识别中…」 shown meanwhile. Leave the field before anything is typed and a line says that it was not. On Android and HarmonyOS. On Android, without the microphone permission, a line above the keyboard says why voice does not work and where to allow it.
 - The web theme maker sets what the space bar shows (**空格上显示**): the input method's name, words of your own, an icon, or nothing.
