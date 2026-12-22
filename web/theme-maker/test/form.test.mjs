@@ -472,6 +472,14 @@ test('the 背景 panel: a picture with a cut for each orientation, its crop kept
   for (const sel of ['key', 'key.function', 'key.enter', 'key.space']) assert.equal(F.valueOf(through.xml, sel, 'fill'), 'picture(0dp, 100%, #66ffffff)', sel);
   read(through.xml);
   assert.equal(b.through(through, false).xml, tuned.xml, 'off: as it was, every key');
+  assert.deepEqual([b.showsThrough(tuned.xml), b.showsThrough(through.xml)], [false, true]);
+  // keys see-through by their colour, as a theme made from a picture has them
+  const veiled = P.colors.ops.fromPictureAll(tuned, [[20, 30, 40]]);
+  assert.equal(b.showsThrough(veiled.xml), true);
+  const solid = b.through(veiled, false);
+  assert.equal(b.showsThrough(solid.xml), false);
+  assert.deepEqual(['light', 'dark'].map((v) => F.colors(solid.xml, v).key), ['#ffffff', '#000000'], 'off: the same colours, solid');
+  assert.equal(b.showsThrough(b.setPicture(veiled, null).xml), false, 'no picture to show');
   const dropped = b.setPicture(through, null);
   for (const sel of ['key', 'key.function', 'key.enter', 'key.space']) assert.equal(F.valueOf(dropped.xml, sel, 'fill'), F.valueOf(nord, sel, 'fill'), 'no picture: ' + sel + ' its colour again');
   read(dropped.xml);

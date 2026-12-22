@@ -35,6 +35,7 @@
   const THEME_LABEL = { material: 'Material', pixel: 'Pixel', nord: 'Nord', 'deep-blue': 'Deep Blue', monokai: 'Monokai', 'amoled-black': 'AMOLED', monet: '系统取色' };
   const BOARD_LABEL = { qwerty: '26 键', nine: '九键', k14: '14 键', k18: '18 键', luan17: '乱序17', zhuyin: '注音', 'zhuyin-nine': '注音九键', stroke: '笔画', number: '数字', symbols: '符号' };
   const FORM_LABEL = { normal: '普通', compact: '紧凑', floating: '悬浮', left: '单手（左）', right: '单手（右）', split: '分体', flat: '平铺' };
+  const NEW_NAME = '我的主题';
   const IMAGE = /\.(png|jpe?g|webp)$/i;
   const FONT = /\.(ttf|otf)$/i;
 
@@ -890,6 +891,8 @@
   }
 
   async function fromImage() {
+    // before the picture is chosen, not after
+    if (newName(NEW_NAME) == null) return;
     const chosen = document.querySelector('input[name="image-base"]:checked');
     const made = await choosePicture();
     if (!made) return;
@@ -903,8 +906,7 @@
     const bmp = await createImageBitmap(new Blob([cut.bytes]));
     d = colors.fromPictureAll(d, samplesOf(bmp), dark);
     bmp.close();
-    set(asDoc(d), { other: true });
-    $('new-panel').close();
+    startWith(() => d);
     tab = 'background';
     showTab();
     toast('图片已做键盘背景：在「背景」里调裁切，「配色」里可以从图片取色');
@@ -1066,9 +1068,26 @@
     a.click();
     a.remove();
     setTimeout(() => URL.revokeObjectURL(a.href), 10000);
-    toast(/Android|iPhone/.test(navigator.userAgent) ? '已保存 ' + name + '。打开幽默输入法 → 主题 → 新增主题 → 导入主题文件' : '已保存 ' + name);
+    showSaved(name, d);
   }
 
+  /** What to do with the file saved: this device's way first; on a phone the file is there already. */
+  function showSaved(name, d) {
+    const here = M.deviceOf(navigator.userAgent, navigator.maxTouchPoints);
+    const ways = $('saved-ways');
+    const own = ways.querySelector('[data-on="' + here + '"]');
+    ways.prepend(own);
+    ways.querySelector('[data-on="computer"]').hidden = here !== 'computer';
+    for (const li of ways.children) li.classList.toggle('here', li === own);
+    $('saved-name').textContent = name;
+    const min = F.meta(d.xml)['min-app'];
+    const notes = [];
+    if (min && min !== '0.6.0') notes.push('手机上的幽默输入法要 ' + min + ' 或更新。');
+    if (F.picture(d.xml)) notes.push('iPhone 键盘不显示背景图，只用这套颜色和按键样子。');
+    $('saved-notes').textContent = notes.join('');
+    $('saved-notes').hidden = !notes.length;
+    $('saved-panel').showModal();
+  }
 
   function fillEnvForm() {
     $('env-device').value = env.device;
@@ -1108,6 +1127,27 @@
   }
 
 
+  // the new theme's name as given at the top of 新建, [fallback] where none is; null (said why) for one the app refuses
+  function newName(fallback) {
+    const given = $('new-name').value.trim();
+    const why = given && M.nameProblem(L, FORMAT, given);
+    if (!why) return given || fallback;
+    toast(why.replace(/^主题名/, '名字'));
+    $('new-name').focus();
+    return null;
+  }
+
+  /** Starts on [make]'s document, named as 新建 asks. */
+  function startWith(make, fallback = NEW_NAME) {
+    const name = newName(fallback);
+    if (name == null) return false;
+    const d = make();
+    set(M.doc(M.withName(d.xml, name), d.files, d.layouts), { other: true });
+    $('new-panel').close();
+    $('new-name').value = '';
+    return true;
+  }
+
   function wire() {
     // now, not debounced: a closed tab is gone by then
     window.addEventListener('pagehide', () => { if (keeping) keepNow(); });
@@ -1146,9 +1186,7 @@
       b.textContent = ex.label;
       b.title = ex.note;
       b.addEventListener('click', () => {
-        set(M.exampleDoc(ex), { other: true });
-        $('new-panel').close();
-        if (Object.keys(ex.layouts).length) toast('带自定义布局：' + Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、') + '，保存时原样保留');
+        if (startWith(() => M.exampleDoc(ex), M.themeName(ex.xml)) && Object.keys(ex.layouts).length) toast('带自定义布局：' + Object.keys(ex.layouts).map((n) => n.replace(/\.xml$/, '')).join('、') + '，保存时原样保留');
       });
       $('examples').append(b);
     }
@@ -1158,7 +1196,7 @@
       const b = document.createElement('button');
       b.type = 'button';
       b.textContent = THEME_LABEL[id] || id;
-      b.addEventListener('click', () => { set(M.fromBuiltin(E, id), { other: true }); $('new-panel').close(); });
+      b.addEventListener('click', () => startWith(() => M.fromBuiltin(E, id)));
       cards.append(b);
     }
     for (const p of PANELS) {
@@ -1188,6 +1226,13 @@
     });
 
     $('file').addEventListener('click', () => { $('file-menu').hidden = !$('file-menu').hidden; });
+    document.addEventListener('pointerdown', (e) => { if (!e.target.closest('#file, #file-menu')) $('file-menu').hidden = true; });
+    document.addEventListener('keydown', (e) => { if (e.key === 'Escape' && !$('file-menu').hidden) { $('file-menu').hidden = true; $('file').focus(); } });
+    $('name').addEventListener('click', () => {
+      tab = 'info';
+      showTab();
+      $('tab-info').querySelector('input').focus();
+    });
     $('file-menu').addEventListener('click', (e) => {
       const act = e.target.dataset.act;
       $('file-menu').hidden = true;
@@ -1297,7 +1342,8 @@
       }
     }
     fillEnvForm();
-    set(M.fromBuiltin(E, 'material'), { fresh: true });
+    const first = M.fromBuiltin(E, 'material');
+    set(M.doc(M.withName(first.xml, NEW_NAME)), { fresh: true });
     $('new-panel').showModal();
   }
 

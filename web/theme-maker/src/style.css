@@ -90,3 +90,10 @@ dialog h2 { margin: 0; font-size: 16px; }
 
 /* the pet preview: device pixels from the canvas's whole-number blocks without the browser smoothing them again */
 .pet-preview { width: 96px; height: 96px; image-rendering: pixelated; }
+
+.ways { margin: 0; padding: 0; list-style: none; display: flex; flex-direction: column; gap: 6px; font-size: 13px; }
+.ways li { border: 1px solid var(--line); border-radius: 8px; padding: 6px 10px; }
+.ways li[hidden] { display: none; }
+.ways b { display: block; }
+.ways .here { border-color: var(--accent); }
+#top button.name { border-color: transparent; background: none; padding: 4px 6px; }

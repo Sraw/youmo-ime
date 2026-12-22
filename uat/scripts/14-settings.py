@@ -4796,3 +4796,6 @@ def st370(d):
     check(count is not None and kept is not None, f"导入后说明「{count.text if count else None}」，坏文件后「{kept.text if kept else None}」")
     check("镇" in c[:2] and "真" in c[:2] and "针" not in c, f"打 q 后 {c[:5]}")
     return f"导入 3 个字，坏文件后还是；q {c[:3]}"
+
+
+case("ST-480", needs="manual:主题制作网页；起名字、保存后的说明在浏览器上看，规则由 panels-smoke.mjs 和 node --test 查")(lambda d: None)

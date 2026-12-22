@@ -24,6 +24,18 @@
     return xml;
   }
 
+  // what a key's colour shows of the picture: a colour as `#aarrggbb`; an expression is taken as solid
+  const KEY_COLORS = [...new Set(THROUGH_KEYS.map(([, c]) => c)), 'spaceBar'];
+  const seen = (v) => { const c = F.parseHex(v); return !!c && c.opacity < 100; };
+
+  /** Whether the keys show the picture under them: by their fill, or by a see-through @key. */
+  function showsThrough(xml) {
+    if (!F.picture(xml)) return false;
+    const fill = F.parseFill(F.valueOf(xml, 'key', 'fill'));
+    if (!fill || fill.kind !== 'solid') return !!fill && fill.kind === 'picture';
+    return fill.color === '@key' ? F.variants(xml).some((v) => seen(F.colors(xml, v).key)) : seen(fill.color);
+  }
+
   // a file's content id, worked out once per bytes (the tab is drawn again after every change)
   const ids = new WeakMap();
   const contentIdOf = (lib, bytes) => { if (!ids.has(bytes)) ids.set(bytes, lib.contentId(bytes)); return ids.get(bytes); };
@@ -109,8 +121,16 @@
 
     /** [d] with every key see-through to the picture (a light veil over it), or its fill its colour again. */
     through(d, on) {
-      return panels.next(d, seeThrough(d.xml, on));
+      let xml = seeThrough(d.xml, on);
+      if (!on) {
+        for (const v of F.variants(xml)) {
+          const colors = F.colors(xml, v);
+          for (const n of KEY_COLORS) if (seen(colors[n])) xml = F.setColor(xml, n, F.parseHex(colors[n]).rgb, v);
+        }
+      }
+      return panels.next(d, xml);
     },
+    showsThrough,
 
     /** The keyboard's width over its height in [env] (the page's: its device and orientation; [E] the engine): the crop's shape. */
     ratio(E, env) {
@@ -208,7 +228,7 @@
       row('模糊', number(p.blur, (v) => api.apply((x) => ops.tune(x, { blur: Math.max(0, Math.min(25, v ?? 0)) }, variant)), { min: 0, max: 25, unit: 'dp' })),
     );
     if (!variant) {
-      const through = F.valueOf(d.xml, 'key', 'fill') === THROUGH;
+      const through = showsThrough(d.xml);
       const box = h('input', { type: 'checkbox', checked: through, on: { change: () => api.apply((x) => ops.through(x, box.checked)) } });
       el.append(row('键透出背景（字母、功能、回车、空格键都半透明，透出图片）', box));
     }
@@ -223,6 +243,7 @@
     const d = api.doc();
     const lim = api.limits();
     pictureForm(el, api, d, null, '图片：PNG、JPEG、WebP；保存时重新编码，长边不超过 2560，JPEG（有透明的用 PNG）。动画 WebP（在 App 的限制内：' + Math.round(lim.animatedBytes / 1048576) + ' MB、长边 ' + lim.animatedSide + '、' + lim.animatedFrames + ' 帧、每帧至少 ' + lim.animatedFrameMs + ' ms）原样保留成动态背景，App 里居中铺满播放、不按裁切框；裁切框只管静态图（第一帧，键盘不动时显示）。超过限制的存成静态图（第一帧）。');
+    el.append(h('p', { className: 'muted', textContent: 'iPhone 键盘不显示背景图，只用主题的颜色和按键样子；安卓、鸿蒙都显示。' }));
     if (!F.picture(d.xml)) return;
     el.append(h('h3', { textContent: '深色版背景图' }));
     if (!ops.darkPictureOffered(d.xml)) {
