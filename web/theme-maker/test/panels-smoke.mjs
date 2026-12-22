@@ -578,6 +578,28 @@ async function main() {
     await listen();
     await wait(300);
     check(String(await js(`window.__heard`)) === '1044,3044', '按键音: 试听 plays the file that took the other\'s place: ' + await js(`window.__heard`));
+    // 单个按键: the key tapped on the preview, then several files by their names
+    const files = async (find, names) => {
+      const was = await source();
+      await js(`(() => {
+        const input = document.getElementById('any-input');
+        const fs = ${JSON.stringify(names)}.map(([n, len]) => new File([window.__wav(len)], n));
+        input.click = () => { const dt = new DataTransfer(); fs.forEach((f) => dt.items.add(f)); input.files = dt.files; input.onchange(); };
+        ${find}.click();
+      })()`);
+      for (let i = 0; i < 50 && (await source()) === was; i++) await wait(100);
+      await wait(500);
+    };
+    await js(`document.querySelector('#boards [data-board="qwerty"]').click()`);
+    await tapAt(0.05, 0.2);
+    await wait(500);
+    const one = await js(`[!document.getElementById('tab-sounds').hidden, document.querySelector('#tab-sounds [data-key]').dataset.key]`);
+    check(one[0] === true && one[1] === 'qwerty/q', '按键音: a tap on the preview picks a key and stays here: ' + one);
+    await files(`[...document.querySelectorAll('#tab-sounds [data-key="qwerty/q"] button')].find((x) => x.textContent === '选文件…')`, [['ding.wav', 500]]);
+    check(/<sound key="keys" src="sound-q\.wav">\s*<key select="qwerty\/q" src="sound-q\.wav"\/>/.test(await source()), '按键音: its own sound: ' + /<sounds>[\s\S]*<\/sounds>/.exec(await source()));
+    await files(`[...document.querySelectorAll('#tab-sounds button')].find((x) => x.textContent === '选多个文件…')`, [['a.wav', 500], ['s.wav', 700], ['nosuch.wav', 700]]);
+    const many = [/<sounds>[\s\S]*<\/sounds>/.exec(await source())[0], await js(`document.getElementById('toast').textContent`)];
+    check(/select="qwerty\/a" src="sound-q\.wav"/.test(many[0]) && /select="qwerty\/s" src="sound-s\.wav"/.test(many[0]) && many[1] === '配好 2 个。这块键盘上没有对得上的键：nosuch.wav', '按键音: several by name, the same sound once: ' + many);
 
     await js(`document.querySelector('[data-tab=pet]').click()`);
     await wait(300);

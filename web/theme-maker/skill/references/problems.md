@@ -13,6 +13,8 @@
 | `colours missing: …` | 24 个必需的颜色少了，浅色那份 `<colors>` 要写全。颜色值写错的那个也会算作没写：先改 `is not a colour` 那条 |
 | `<x> is out of order` | 子元素要按 meta、colors、picture、font、style、icon、sounds、pet 的顺序 |
 | `select="…" is no selector` | 选择器写错：场景写在最前（`@dark key`），状态贴着部件（`key:pressed icon`），部位在最后 |
+| `select="…": a key's sound is chosen by the key alone` | `<sounds>` 里的 `<key select>` 只写是哪个键（`qwerty/a`），不带场景、状态、部位 |
+| 按键音的文件超过 64 个，或解开后超过 8 MB | 几个键共用一个文件，或改成单声道、截短、降到 22050 Hz |
 | `<theme> not closed`、`'&' not starting a reference` 一类 | XML 坏了：标签没关、`&` 没写成 `&amp;`、注释里有 `--` |
 | 缺少文件 x | `theme.xml` 提到的文件没放在最上层，或大小写不一样 |
 | 没有被 theme.xml 提到 | 文件在文件夹里，却没有哪里用它：不会打进包 |

@@ -370,6 +370,49 @@
     return { xml, gone: was && was !== src && !isNamed(xml, was) ? [was] : [] };
   }
 
+  // the <sound key="keys">, whose <key>s give single keys their own
+  const KEYS = 'keys';
+  const attr = (e, name) => (e.attrs.find((a) => a[0] === name) || [])[1];
+
+  /** The sounds of single keys, a selector each, in the file's order: `[{select, src}]`. */
+  function keySounds(xml) {
+    const box = soundOf(xml, KEYS);
+    if (!box) return [];
+    return elements(xml.slice(box.start, box.end), 'key').flatMap((e) => selectors(attr(e, 'select')).map((select) => ({ select, src: attr(e, 'src') })));
+  }
+
+  /**
+   * [xml] with each of [selects] (one key each, as [selector] writes it) playing [src], or with none of its own where
+   * null; what the file says of other keys is kept. `{xml, gone}` as removeSound's.
+   */
+  function setKeySound(xml, selects, src) {
+    const before = [...new Set([...keySounds(xml).map((k) => k.src), sounds(xml)[KEYS]])].filter(Boolean);
+    let box = soundOf(xml, KEYS);
+    if (box) {
+      let inner = xml.slice(box.start, box.end);
+      for (const e of elements(inner, 'key').reverse()) {
+        const all = selectors(attr(e, 'select'));
+        const left = all.filter((s) => !selects.includes(s));
+        if (left.length === all.length) continue;
+        inner = left.length ? inner.slice(0, e.start) + withAttr(e.tag, 'select', left.join(', ')) + inner.slice(e.start + e.tag.length) : splice(inner, e.start, e.end, '');
+      }
+      xml = xml.slice(0, box.start) + inner + xml.slice(box.end);
+    }
+    if (src != null) {
+      if (!box) xml = setSound(xml, KEYS, src).xml;
+      box = soundOf(xml, KEYS);
+      const lines = selects.map((s) => '      <key select="' + escape(s) + '" src="' + escape(src) + '"/>\n').join('');
+      const open = box.tag.replace(/\s*\/>$/, '>');
+      const rest = open === box.tag ? xml.slice(box.start + box.tag.length, box.end - '</sound>'.length).replace(/\s*$/, '') : '';
+      xml = xml.slice(0, box.start) + open + rest + '\n' + lines + '    </sound>' + xml.slice(box.end);
+    }
+    // its own src= is for the versions that know no <key>: one of the files there, none left takes it out
+    const now = keySounds(xml);
+    if (now.length) xml = setSound(xml, KEYS, now[0].src).xml;
+    else if (box) xml = removeSound(xml, KEYS).xml;
+    return { xml, gone: before.filter((f) => !isNamed(xml, f)) };
+  }
+
   /**
    * The crop on a picture [w]×[h] for a keyboard [ratio] (width / height): the biggest box of that ratio, made
    * [zoom] (≥ 1) times smaller, its centre at ([cx], [cy]) (0–1 of the picture) kept inside it. `[l, t, r, b]` px.
@@ -560,7 +603,7 @@
   root.YoumoForm = {
     uncommented, unescape, escape, attrsOf, styles, stickers, elements, valueOf, setProp, setProps, insert, sameSelect, sceneInsets, LIMITS, clamp,
     COLOR_GROUPS, COLOR_LABEL, colors, setColor, variants, withDark, hexOf, parseHex,
-    wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound,
+    wordless, picture, setPicture, cropRect, isNamed, sounds, setSound, removeSound, keySounds, setKeySound,
     fillText, parseFill, shadowText, parseShadow, borderText, parseBorder, parseInset, insetText, parseRadius, radiusText,
     meta, setMeta,
     keyName, KEY_NAME, keyOf, selectors, RANGES, SCENES, STATES, IMS, selector,
