@@ -44,6 +44,7 @@ import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertTrue
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -60,6 +61,9 @@ import java.util.concurrent.TimeUnit
 @GraphicsMode(GraphicsMode.Mode.NATIVE)
 @Config(application = FcitxApplication::class, qualifiers = "w393dp-h851dp-port-440dpi")
 class BarUatTest {
+
+    @get:Rule
+    val prefs = PrefsRule()
 
     private var harness: KeyboardHarness? = null
 
@@ -333,6 +337,9 @@ class BarUatTest {
     @Uat("TB-90")
     @Config(sdk = [35])
     fun loginsTakeTheRightsButtonsRoomAndTheEndOneStays() {
+        val toolbarButtons = AppPrefs.getInstance().internal.toolbarButtons
+        // both sides' make way
+        prefs.set(toolbarButtons, "undo,redo,|,emoji,handwriting,voice,hide,|,globe,theme,+")
         val h = harness().start()
         h.relayout()
         fun buttons() = KeyboardHarness.all(h.bar).filter { it is ToolButton && h.shown(it) }
@@ -359,25 +366,36 @@ class BarUatTest {
         respond(login(false), login(false), login(true))
         assertEquals("only the menu key and the end one", listOf(before.first(), before.last()), buttons())
         val strip = KeyboardHarness.all(h.bar).first { it is HorizontalScrollView && h.shown(it) }
-        assertTrue("the strip reaches the right's room: ${h.box(strip)}, ${before[1]}", h.box(strip).left < before[1].second.left)
+        assertEquals("both sides' room", before[1].second.left to before.last().second.left, h.box(strip).let { it.left to it.right })
         respond()
         assertEquals("all back where they were", before, buttons())
-        val toolbarButtons = AppPrefs.getInstance().internal.toolbarButtons
-        val stored = toolbarButtons.getValue()
-        try {
-            respond(login(false))
-            // moved from the right to the toolbar while it made way: shown there once the logins go
-            toolbarButtons.setValue("emoji,|,handwriting,voice,hide")
-            h.idle()
-            respond()
-            h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
-            h.after(500)
-            h.relayout()
-            val emoji = h.described(h.service.getString(R.string.a11y_key_emoji))
-            assertTrue("表情 on the toolbar", h.shown(emoji))
-        } finally {
-            toolbarButtons.setValue(stored)
-        }
+        fun strips() = KeyboardHarness.all(h.bar).count { it is HorizontalScrollView && h.shown(it) }
+        // the arrow puts them away till the password manager answers anew
+        respond(login(false))
+        h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        assertEquals("the toolbar", 0, strips())
+        h.tap(h.key("123"))
+        h.relayout()
+        h.tap(h.key(h.service.getString(R.string.picker_back)))
+        h.relayout()
+        h.tap(h.described(h.service.getString(R.string.hide_toolbar)))
+        h.after(500)
+        h.relayout()
+        assertEquals("folded again", 0, strips())
+        assertEquals(before, buttons())
+        respond(login(false))
+        assertEquals("a new answer", 1, strips())
+        // moved from the right to the toolbar while it made way: shown there once the logins go
+        toolbarButtons.setValue("emoji,|,handwriting,voice,hide")
+        h.idle()
+        respond()
+        h.tap(h.described(h.service.getString(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        val emoji = h.described(h.service.getString(R.string.a11y_key_emoji))
+        assertTrue("表情 on the toolbar", h.shown(emoji))
     }
 
     @Test

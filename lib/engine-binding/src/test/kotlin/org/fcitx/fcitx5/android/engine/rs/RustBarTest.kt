@@ -234,6 +234,21 @@ class RustBarTest {
     }
 
     @Test
+    @Uat("PR-05")
+    fun aPasswordsDigitsOnABarWithNothingToOpen() {
+        val nine = "undo,|,emoji,handwriting,voice,hide,|,theme,globe,redo,clipboard,cursor_move"
+        val password = everywhere.copy(voice = false, numberRow = true)
+        val s = RustBarRules.slots(RustBarRules.toolbar("$nine,+", password), 1000, 100)
+        assertTrue(s.digits && s.moreOnly && ToolbarButton.NumberRow !in s.overflow)
+        val full = RustBarRules.slots(RustBarRules.toolbar("$nine,+", password.copy(voice = true)), 1000, 100)
+        assertTrue(!full.digits && full.overflow.first() == ToolbarButton.NumberRow)
+        val old = RustBarRules.slots(RustBarRules.toolbar(nine, password.copy(voice = true)), 1000, 100)
+        assertEquals("never arranged in 0.8.0: two between as ever", 12 to false, old.count to old.moreOnly)
+        val moved = RustBarRules.toolbarMoved("undo,redo,cursor_move,|,emoji,handwriting,voice,hide,+", ToolbarButton.Theme, Place.Toolbar, Room(900, 100, menu = true, digits = true))!!
+        assertEquals(listOf(ToolbarButton.Redo), moved.displaced)
+    }
+
+    @Test
     fun everyButtonIsOnThePageOnceWhereTheListHasIt() = repeat(RUNS) {
         val marks = listOf("", "-", "+", "!")
         val stored = (ToolbarButton.entries.map { marks.random(random) + it.key } + "|" + "|" + "gone").shuffled(random).take(random.nextInt(1, 40)).joinToString(",")
@@ -272,6 +287,8 @@ class RustBarTest {
         val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,globe"
         assertNull("no room on a narrow bar", RustBarRules.toolbarMoved(full, clipboard, Place.Left, narrow))
         assertEquals(false, RustBarRules.toolbarMenu(full, clipboard, narrow)!!.places.first().second)
+        val two = RustBarRules.toolbarMenu("undo,|,emoji,handwriting,voice,hide,|,theme,+", clipboard, narrow)!!
+        assertTrue("one slot free, two wanted", two.places.first().second && !two.places[2].second && two.twoFree)
         assertNotNull("the slot left", RustBarRules.toolbarMoved("undo,|,emoji,handwriting,voice,hide,|,theme", clipboard, Place.Left, narrow))
         assertNull(RustBarRules.toolbarMenu("", ToolbarButton.NumberRow, room))
         assertTrue("on the toolbar every button has the menu", RustBarRules.longPressIsMenu("globe,|,hide", ToolbarButton.Globe))

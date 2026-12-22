@@ -73,6 +73,8 @@ pub struct IdleBar {
     wake_at: i64,
     calculation: Option<CalculationOffer>,
     has: Inputs,
+    // by the arrow, till a new answer or field: the ones there stay the password manager's to take back
+    logins_away: bool,
     // as last decided: nothing of the toolbar's to show, so a swipe opens nothing
     more_only: bool,
     // the toolbar the user had open before folding a password's: open again from the next field on
@@ -86,6 +88,7 @@ impl Default for IdleBar {
             wake_at: NEVER,
             calculation: None,
             has: Inputs::default(),
+            logins_away: false,
             more_only: false,
             open_past_shut: false,
         }
@@ -118,6 +121,7 @@ impl IdleBar {
             toolbar_toggled: self.has.toolbar_toggled && !more_only,
             password_field: self.has.password_field && !more_only,
             calculation: self.calculation.is_some(),
+            inline_suggestion: self.has.inline_suggestion && !self.logins_away,
             ..self.has
         });
         (std::mem::replace(&mut self.shown, display) != display).then_some(display)
@@ -127,13 +131,14 @@ impl IdleBar {
     /// where not). The [Display] as [decide](Self::decide)'s.
     pub fn menu_tapped(&mut self, now: i64) -> Option<Display> {
         let over = ![Display::Empty, Display::Toolbar].contains(&self.shown);
+        // put away for good, or the next evaluation would take the bar back to it; a clip under it, not yet seen, kept
+        match self.shown {
+            Display::Clipboard => self.drop_clip(),
+            Display::Calculation => self.calculation = None,
+            Display::InlineSuggestion => self.logins_away = true,
+            _ => {}
+        }
         if over && self.more_only {
-            // no toolbar to go back to, whose opening keeps a sum away: it would be back at once
-            match self.shown {
-                Display::Clipboard => self.drop_clip(),
-                Display::Calculation => self.calculation = None,
-                _ => {}
-            }
             self.shown = Display::Empty;
             return Some(self.shown);
         }
@@ -146,11 +151,6 @@ impl IdleBar {
             self.has.toolbar_shut = true;
         }
         self.has.toolbar_toggled = !fold;
-        // let go, or the next evaluation would take the toolbar back to it; one under a calculation or the number row,
-        // not yet seen, kept
-        if self.shown == Display::Clipboard {
-            self.drop_clip();
-        }
         // a clip not yet seen, its time anew
         if self.wake_at != NEVER {
             self.wake_at = now + CLIP_MS;
@@ -186,6 +186,7 @@ impl IdleBar {
 
     pub fn field_started(&mut self, password: bool) {
         self.calculation = None;
+        self.logins_away = false;
         self.has = Inputs {
             clipboard_fresh: self.has.clipboard_fresh,
             password_field: password,
@@ -211,6 +212,7 @@ impl IdleBar {
 
     pub fn inline_suggestions(&mut self, present: bool) {
         self.has.inline_suggestion = present;
+        self.logins_away = false;
     }
 
     /// Offered till the cursor leaves `at`, the sum's end (its `=` where typed). `reported`: the field told its cursor
@@ -284,13 +286,39 @@ mod tests {
             bar.copied(false, 2);
             assert_eq!(bar.decide(more_only), Some(Display::Clipboard), "a new one is offered");
         }
-        let mut bar = IdleBar::default();
-        let sum = || Worked { result: "6".into(), sum: "3+3".encode_utf16().collect() };
-        bar.offer(sum(), 3, true);
-        bar.decide(true);
-        assert_eq!((bar.menu_tapped(0), bar.decide(true)), (Some(Display::Empty), None));
-        bar.offer(sum(), 5, true);
-        assert_eq!(bar.decide(true), Some(Display::Calculation));
+        for (more_only, back) in [(true, Display::Empty), (false, Display::Toolbar)] {
+            let mut bar = IdleBar::default();
+            let sum = || Worked { result: "6".into(), sum: "3+3".encode_utf16().collect() };
+            bar.offer(sum(), 3, true);
+            bar.decide(more_only);
+            assert_eq!((bar.menu_tapped(0), bar.decide(more_only)), (Some(back), None));
+            bar.layout_switched(true);
+            assert_eq!(bar.decide(more_only), None, "nor by another keyboard");
+            bar.offer(sum(), 5, true);
+            assert_eq!(bar.decide(more_only), Some(Display::Calculation));
+        }
+    }
+
+    // @Uat("TB-90")
+    #[test]
+    fn logins_put_away_by_the_arrow_come_back_with_a_new_answer_or_field_alone() {
+        for (more_only, back) in [(true, Display::Empty), (false, Display::Toolbar)] {
+            let mut bar = IdleBar::default();
+            bar.inline_suggestions(true);
+            assert_eq!(bar.decide(more_only), Some(Display::InlineSuggestion));
+            assert_eq!((bar.menu_tapped(0), bar.decide(more_only)), (Some(back), None));
+            bar.layout_switched(true);
+            assert_eq!(bar.decide(more_only), None, "nor by another keyboard");
+            if !more_only {
+                assert_eq!(bar.menu_tapped(0), Some(Display::Empty), "nor by folding the toolbar");
+            }
+            bar.inline_suggestions(true);
+            assert_eq!(bar.decide(more_only), Some(Display::InlineSuggestion), "a new answer");
+            bar.menu_tapped(0);
+            bar.field_started(false);
+            bar.inline_suggestions(true);
+            assert_eq!(bar.decide(more_only), Some(Display::InlineSuggestion), "a new field's");
+        }
     }
 
     // @Uat("TB-395")

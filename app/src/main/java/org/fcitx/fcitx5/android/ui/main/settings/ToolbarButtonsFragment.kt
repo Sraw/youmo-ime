@@ -56,7 +56,7 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
     private var menu: ToolbarPlaceMenu? = null
 
     // what letting go now would do
-    private var dropping: Triple<Over?, Place, ToolbarConfig.Moved?>? = null
+    private var dropping: Triple<Over?, Place?, ToolbarConfig.Moved?>? = null
 
     // a button moved on the keyboard beside the page (a split screen, a pop-up): undoing here would put that back too
     private val onStored = ManagedPreference.OnChangeListener<String> { _, now -> if (now != stored) readAnew() }
@@ -100,14 +100,14 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     private fun room() = screens().let { (upright, turned) -> room(if (KeyboardArea.landscape(requireContext())) turned else upright) }
 
-    private fun show(held: ToolbarButton? = null, goes: Place? = null, moved: ToolbarConfig.Moved? = null, refused: Boolean = false) {
+    private fun show(held: ToolbarButton? = null, goes: Place? = null, moved: ToolbarConfig.Moved? = null, twoFree: Boolean = false) {
         val now = moved?.stored ?: stored
         val room = room()
         editor.show(
             ToolbarEditor.Shown(
                 RustBarRules.toolbarPage(now, room), room.menu, prefs.toolbarExpandButton.getValue(), hiddenOpen,
                 RustBarRules.toolbarPage(now, room(screens().second)).toolbar.toSet(),
-                held, goes, moved?.displaced.orEmpty(), refused,
+                held, goes.takeIf { moved != null }, moved?.displaced.orEmpty(), goes.takeIf { moved == null }, twoFree,
             )
         )
     }
@@ -186,13 +186,14 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     private fun would(over: Over?, place: Place?, moved: ToolbarConfig.Moved?, button: ToolbarButton) {
         val same = dropping?.let { (_, p, m) -> p == place && m == moved } == true
-        dropping = Triple(over, place ?: Place.Toolbar, moved)
+        dropping = Triple(over, place, moved)
         if (same) return
         val refused = place != null && moved == null
-        show(button, place.takeIf { moved != null }, moved, refused)
+        val twoFree = refused && place == Place.Toolbar && RustBarRules.toolbarMenu(stored, button, room())?.twoFree == true
+        show(button, place, moved, twoFree)
         val text = when {
             place == null -> getString(R.string.toolbar_drop_nowhere)
-            moved == null -> getString(R.string.toolbar_drop_full)
+            moved == null -> getString(if (twoFree) R.string.toolbar_drop_two_free else R.string.toolbar_drop_full)
             place == Place.Panel -> getString(R.string.toolbar_drop_panel)
             place == Place.Hidden -> getString(R.string.toolbar_drop_hidden)
             moved.displaced.isEmpty() -> getString(R.string.toolbar_drop_here)
@@ -203,9 +204,9 @@ class ToolbarButtonsFragment : Fragment(), ToolbarEditor.Actions, SearchAnchors 
 
     override fun dropped(button: ToolbarButton, over: Over?): Boolean {
         if (over != null) held(button, over)
-        val (place, moved) = dropping?.takeIf { over != null }?.let { it.second to it.third } ?: (Place.Toolbar to null)
+        val (place, moved) = dropping?.takeIf { over != null }?.let { it.second to it.third } ?: (null to null)
         dropping = null
-        if (moved == null || moved.stored == stored) {
+        if (place == null || moved == null || moved.stored == stored) {
             show()
             idle()
             return false

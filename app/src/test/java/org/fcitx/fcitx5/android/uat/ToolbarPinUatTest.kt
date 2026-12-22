@@ -124,7 +124,7 @@ class ToolbarPinUatTest {
     @Uat("TB-372")
     fun aPinTheBarHasNoRoomForIsGreyAndSaysSo() {
         // two slots free take two more
-        val eight = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,input_method_settings,key_sound,globe"
+        val eight = "undo,redo,|,emoji,handwriting,voice,hide,|,+,theme,input_method_settings,key_sound,globe"
         for (place in listOf(ToolbarConfig.Place.Left, ToolbarConfig.Place.Right)) {
             assertNotNull(RustBarRules.toolbarMoved(eight, ToolbarButton.Clipboard, place, ToolbarConfig.Room(100, 10, menu = true)))
         }
@@ -133,7 +133,7 @@ class ToolbarPinUatTest {
         h.tap(h.described(s(R.string.toolbar_more)))
         h.waitFor("⋯'s panel") { h.relayout(); panel().isNotEmpty() }
         assertEquals("all but ⋯'s slot is taken: none left to open", listOf(R.string.undo, R.string.redo).map(::s), panel().take(2))
-        assertEquals(listOf("放到左边（满了）", "放到右边（满了）", "展开后显示（满了）"), holdCell(R.string.undo).take(3))
+        assertEquals(listOf("放到左边（满了）", "放到右边（满了）", "展开后显示（要空出两格）"), holdCell(R.string.undo).take(3))
         val menu = ShadowPopupMenu.getLatestPopupMenu().menu
         assertEquals(listOf(false, false, false, true, true, true), (0 until menu.size()).map { menu.getItem(it).isEnabled })
     }

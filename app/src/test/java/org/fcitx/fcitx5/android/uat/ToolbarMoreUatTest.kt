@@ -111,7 +111,7 @@ class ToolbarMoreUatTest {
     @Uat("TB-395")
     fun aFullBarMakesWayForAClipAndASumAndIsAsItWas() {
         val pins = "emoji,handwriting,voice,hide,|,theme,globe,redo,clipboard,cursor_move"
-        for (stored in listOf("undo,|,$pins", "undo,-more,|,$pins,input_method_settings,+,!more")) {
+        for (stored in listOf("undo,|,$pins,+", "undo,-more,|,$pins,input_method_settings,+,!more")) {
             prefs.set(internal.toolbarButtons, stored)
             h.start()
             h.relayout()
@@ -137,10 +137,37 @@ class ToolbarMoreUatTest {
             h.emit(HostEvent.Commit("=", -1))
             offered("3+4=7")
             covered()
-            h.field.setSelection(0)
+            h.tap(h.described(s(R.string.toolbar_back)))
             h.relayout()
             assertEquals(stored, cells, ToolbarSpacingUatTest.barCells(h))
         }
+    }
+
+    // with a toolbar to open the arrow opens it, and what it put away does not come back by another keyboard or a fold
+    @Test
+    @Uat("TB-395")
+    fun theArrowOverASumOpensTheToolbarAndTheSumIsGone() {
+        h.start()
+        h.relayout()
+        val cells = ToolbarSpacingUatTest.barCells(h)
+        h.field.setText("3+4")
+        h.field.setSelection(3)
+        h.idle()
+        h.emit(HostEvent.Commit("=", -1))
+        offered("3+4=7")
+        h.tap(h.described(s(R.string.expand_toolbar)))
+        h.after(500)
+        h.relayout()
+        h.tap(h.key("123"))
+        h.relayout()
+        h.tap(h.key(s(R.string.picker_back)))
+        h.relayout()
+        assertTrue(has(R.string.hide_toolbar))
+        h.tap(h.described(s(R.string.hide_toolbar)))
+        h.after(500)
+        h.relayout()
+        assertEquals(cells, ToolbarSpacingUatTest.barCells(h))
+        assertFalse(KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.startsWith("3+4") })
     }
 
     @Test

@@ -2330,10 +2330,12 @@ export interface BarPage {
   hidden: BarButton[];
 }
 
-// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'
+// place: 'left', 'right', 'toolbar', 'panel' or 'hidden'; twoFree: no room for want of two free slots, of which one may
+// be in view
 export interface BarPlace {
   place: string;
   fits: boolean;
+  twoFree: boolean;
 }
 
 // where a button goes, the same on the bar, in ⋯'s panel and on the settings page. here: where it is, none for a toolbar

@@ -140,7 +140,7 @@ class ToolbarPlaceMenu(
             })
         }
         addView(View(context).apply { setBackgroundColor(context.styledColor(MaterialR.attr.colorOutlineVariant)) }, LinearLayout.LayoutParams(MATCH_PARENT, dp(1)))
-        now.places.forEach { (place, fits) -> addView(line(place, fits, here = place == now.here)) }
+        now.places.forEach { (place, fits) -> addView(line(now, place, fits)) }
     }
 
     private fun title() = LinearLayout(context).apply {
@@ -196,7 +196,8 @@ class ToolbarPlaceMenu(
         ColorStateList.valueOf(context.styledColor(android.R.attr.colorControlHighlight)), content, ColorDrawable(-1).takeIf { content == null },
     )
 
-    private fun line(place: Place, fits: Boolean, here: Boolean) = LinearLayout(context).apply {
+    private fun line(now: ToolbarConfig.Menu, place: Place, fits: Boolean) = LinearLayout(context).apply {
+        val here = place == now.here
         gravity = Gravity.CENTER_VERTICAL
         minimumHeight = dp(LINE_DP)
         setPadding(dp(16), dp(6), dp(16), dp(6))
@@ -210,7 +211,7 @@ class ToolbarPlaceMenu(
         val name = text(context.getString(ToolbarPlaces.label(place)), LINE_SP, color)
         addView(name, LinearLayout.LayoutParams(0, WRAP_CONTENT, 1f).apply { marginStart = dp(16) })
         val note = when {
-            !fits -> R.string.toolbar_full
+            !fits -> ToolbarPlaces.noRoom(now, place)
             place == Place.Left || place == Place.Right -> R.string.toolbar_always
             else -> null
         }?.let(context::getString)

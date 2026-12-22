@@ -450,7 +450,7 @@ class ToolbarUatTest {
         assertEquals("1994", h.field.text.toString())
     }
 
-    // a copy's suggestion under a sum's result: the toolbar expanded by hand keeps it, offered once the result goes
+    // a copy's suggestion under a sum's result: the toolbar expanded by hand keeps it, offered once it is folded
     @Test
     fun aClipUnderASumsResultOutlivesTheToolbarExpanded() {
         harness = KeyboardHarness(im = KeyboardHarness.ENGLISH)
@@ -464,8 +464,8 @@ class ToolbarUatTest {
         assertFalse("under the result", offered())
         h.tap(h.described(s(R.string.expand_toolbar)))
         h.relayout()
-        h.field.setSelection(0)
-        h.idle()
+        assertFalse("the toolbar as asked", offered())
+        h.tap(h.described(s(R.string.hide_toolbar)))
         h.relayout()
         assertTrue("offered again: ${h.texts()}", offered())
     }
@@ -633,12 +633,13 @@ class ToolbarUatTest {
     @Test
     @Uat("TB-43")
     fun floatingTheBarFitsAndHasNoOneHanded() {
-        // more at the right than a floating bar holds at a button's width: all there, narrower, none over ⋯, nothing to open
+        // more at the right than a floating bar holds at a button's width: all there, narrower, none over the menu key,
+        // which has something to open still on a bar never arranged in 0.8.0
         prefs.set(toolbarButtons, "undo,|,emoji,voice,hide,theme,floating,one_handed,habits,clear_recent,input_method_settings,redo")
         prefs.setStyle(KeyboardStyle.FLOATING)
         h.start()
         h.relayout()
-        val menu = h.box(h.described(s(R.string.toolbar_more)))
+        val menu = h.box(h.described(s(R.string.expand_toolbar)))
         val bar = h.box(h.bar)
         val right = barButtons()
         assertEquals(right.toString(), 9, right.size)
@@ -647,7 +648,10 @@ class ToolbarUatTest {
             assertTrue("$name $b over the menu key $menu", b.left >= menu.right && b.right <= bar.right)
         }
         assertFalse(s(R.string.one_handed) in right)
+        expand()
         assertTrue(lit(R.string.floating_keyboard))
-        assertTrue(right.toString(), s(R.string.input_method_options) in right)
+        val all = barButtons()
+        assertTrue(all.toString(), s(R.string.status_area) in all && s(R.string.input_method_options) in all)
+        assertFalse(all.toString(), s(R.string.one_handed) in all)
     }
 }

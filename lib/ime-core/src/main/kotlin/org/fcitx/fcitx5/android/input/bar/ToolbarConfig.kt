@@ -100,12 +100,15 @@ object ToolbarConfig {
         val menu: Boolean = true,
         /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
         val panel: List<ToolbarButton> = emptyList(),
+        /** The user has moved a button in 0.8.0 or later: before, two slots stay between the sides. */
+        val arranged: Boolean = true,
     )
 
     /**
      * [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. [menu]: the menu key has the first slot.
      * [moreOnly]: nothing of the toolbar's to show but ⋯, the menu key ⋯ itself; not even that, no menu key and nothing to
      * open. With the menu key taken off the toolbar opens to ⋯ alone. [addresses]: room at rest for the address suggestions.
+     * [digits]: a password's 数字行 beside the left's even at rest, as there is no toolbar to open for it.
      */
     data class Slots(
         val count: Int,
@@ -115,17 +118,19 @@ object ToolbarConfig {
         val menu: Boolean = true,
         val moreOnly: Boolean = false,
         val addresses: Boolean = true,
+        val digits: Boolean = false,
     )
 
-    /** The bar a button has to fit on: the menu key there or not, [reserved] slots a pet's. */
-    data class Room(val rowPx: Int, val preferredPx: Int, val menu: Boolean, val reserved: Int = 0)
+    /** The bar a button has to fit on: the menu key there or not, [reserved] slots a pet's; [digits]: a password's 数字行 has one of the toolbar's. */
+    data class Room(val rowPx: Int, val preferredPx: Int, val menu: Boolean, val reserved: Int = 0, val digits: Boolean = false)
 
     /**
      * Where a button may go, one menu for a long press on the keyboard and a tap on the settings page: [places] in order,
      * each with whether the bar has room for it there. [here] null: the toolbar's, with no slot. [toLeft] and [toRight]:
-     * whether it can go one on among those beside it.
+     * whether it can go one on among those beside it. [twoFree]: no room on the toolbar for want of two free slots, of which
+     * one may be in view.
      */
-    data class Menu(val here: Place?, val toLeft: Boolean, val toRight: Boolean, val places: List<Pair<Place, Boolean>>)
+    data class Menu(val here: Place?, val toLeft: Boolean, val toRight: Boolean, val places: List<Pair<Place, Boolean>>, val twoFree: Boolean = false)
 
     /** [displaced] lost their slot on the bar by it, now first in ⋯'s panel. */
     data class Moved(val stored: String, val displaced: List<ToolbarButton>)

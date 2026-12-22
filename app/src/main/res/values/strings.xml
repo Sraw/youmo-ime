@@ -547,6 +547,7 @@
     <string name="toolbar_more_button">The More button</string>
     <string name="toolbar_always">always shown</string>
     <string name="toolbar_full">full</string>
+    <string name="toolbar_two_free">needs two free slots</string>
     <string name="toolbar_with_note">%1$s (%2$s)</string>
     <string name="toolbar_names_between">, </string>
     <string name="toolbar_move">Move this button</string>
@@ -584,6 +585,7 @@
     <string name="toolbar_drop_hidden">Drop it here to hide it</string>
     <string name="toolbar_drop_nowhere">Let go to leave it where it was</string>
     <string name="toolbar_drop_full">Both sides are full: take one off first</string>
+    <string name="toolbar_drop_two_free">No room there once open: free two slots first</string>
     <string name="toolbar_zone_left">Left</string>
     <string name="toolbar_zone_right">Right</string>
     <string name="toolbar_open_empty">Drag one in</string>

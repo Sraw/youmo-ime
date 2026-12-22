@@ -121,7 +121,8 @@ pub struct BarPage {
 
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_page(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> BarPage {
-    let p = config(&stored).page(Room { row_px: row, preferred_px: preferred, menu, reserved: 0 }, has(&works));
+    let p = config(&stored)
+        .page(Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false }, has(&works));
     BarPage {
         cell: p.slots.cell_px as f64,
         left: told(&p.layout.left),
@@ -138,6 +139,8 @@ pub fn bar_page(stored: String, works: Vec<String>, row: i32, preferred: i32, me
 pub struct BarPlace {
     pub place: String,
     pub fits: bool,
+    /// No room for want of two free slots, of which one may be in view.
+    pub two_free: bool,
 }
 
 /// The one menu of where a button goes, on the bar, in ⋯'s panel and on the settings page. `here`: where it is, none for
@@ -161,11 +164,19 @@ pub fn bar_menu(
     menu: bool,
     reserved: i32,
 ) -> Option<BarMenu> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
     let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
     Some(BarMenu {
         here: m.here.map(|p| p.key().into()),
-        places: m.places.iter().map(|(p, fits)| BarPlace { place: p.key().into(), fits: *fits }).collect(),
+        places: m
+            .places
+            .iter()
+            .map(|(p, fits)| BarPlace {
+                place: p.key().into(),
+                fits: *fits,
+                two_free: m.two_free && *p == Place::Toolbar,
+            })
+            .collect(),
         to_left: m.steps[0],
         to_right: m.steps[1],
     })
@@ -199,7 +210,7 @@ pub fn bar_moved(
 ) -> Option<BarMoved> {
     let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
     let at = at.and_then(|at| usize::try_from(at).ok());
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
     config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
 }
 
@@ -214,7 +225,7 @@ pub fn bar_stepped(
     preferred: i32,
     menu: bool,
 ) -> Option<BarMoved> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false };
     config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(|m| barred(m, &stored))
 }
 
@@ -237,7 +248,7 @@ pub fn bar_held(
     preferred: i32,
     menu: bool,
 ) -> Option<BarHeld> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false };
     let (place, at) = config(&stored).held_over(Button::of_key(&key)?, open, x as f32, room, has(&works));
     Some(BarHeld { place: place.key().into(), at: at as i32 })
 }

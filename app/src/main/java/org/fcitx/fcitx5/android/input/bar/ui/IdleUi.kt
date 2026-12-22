@@ -201,7 +201,7 @@ class IdleUi(
     /** The same ones but for which are greyed only greyed anew. */
     fun arrange(layout: ToolbarConfig.Layout) {
         if (layout == arranged) return
-        val placed = arranged?.let { it.toolbar == layout.toolbar && it.pinned == layout.pinned && it.left == layout.left && it.menu == layout.menu } == true
+        val placed = arranged?.let { it.toolbar == layout.toolbar && it.pinned == layout.pinned && it.left == layout.left && it.menu == layout.menu && it.arranged == layout.arranged } == true
         arranged = layout
         made.forEach { (button, view) -> view.available = button !in layout.unavailable }
         if (placed) return
@@ -252,6 +252,7 @@ class IdleUi(
         val start = cells(petStartPx - cell, cell) * cell
         val end = cells(petEndPx - cell, cell) * cell
         slots = s
+        showDigits(s.digits)
         showMenuKey()
         onAddressRoom?.invoke(s.addresses)
         buttonsUi.cellPx = cell
@@ -274,6 +275,17 @@ class IdleUi(
         val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(ICON_MARGIN_DP)).coerceAtLeast(1)
         (listOf(menuButton) + made.values).forEach { it.fixIconSize(icon) }
         if (moreOnly != wasMoreOnly) onMoreOnlyChanged?.invoke()
+    }
+
+    // after the left's, where nothing of theirs moves for it
+    private fun showDigits(on: Boolean) {
+        val there = madeButton(ToolbarButton.NumberRow)?.parent === leftBar
+        if (on == there) return
+        val digits = button(ToolbarButton.NumberRow)
+        (digits.parent as? ViewGroup)?.removeView(digits)
+        toolbarShown = null
+        digits.visibility = View.VISIBLE
+        if (on) leftBar.addView(digits, LinearLayout.LayoutParams(ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx)), ctx.dp(KawaiiBarComponent.heightDp(ctx))))
     }
 
     // narrower slots for the pet's may make it as many more

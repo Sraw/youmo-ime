@@ -120,11 +120,11 @@ struct ToolbarButtonsView: View {
         return HStack(spacing: 0) {
             ForEach(start) { slot($0, cell) }
             Group {
-                if !open, edit.held != nil {
-                    if edit.tone == .refused { zone("满了", .red, free) } else {
-                        zone("放左边", .accentColor, free / 2)
-                        zone("放右边", .accentColor, free / 2)
-                    }
+                if let no = edit.noRoom, open == (edit.drop?.place == "toolbar") {
+                    zone(no, .red, free)
+                } else if !open, edit.held != nil {
+                    zone("放左边", .accentColor, free / 2)
+                    zone("放右边", .accentColor, free / 2)
                 } else if open && bare {
                     if ToolbarEdit.whole(ToolbarEdit.empty, free) {
                         Text(ToolbarEdit.empty).foregroundColor(look.ink).accessibilityIdentifier("toolbar-empty")
@@ -345,7 +345,7 @@ struct ToolbarButtonsView: View {
                 Image(systemName: "checkmark").frame(width: 24).opacity(here ? 1 : 0).accessibilityHidden(true)
                 Text(ToolbarWorks.places[p.place] ?? p.place).font(.subheadline)
                 Spacer(minLength: 0)
-                Text(!p.fits ? "满了" : p.place == "left" || p.place == "right" ? "一直显示" : "").font(.caption).foregroundColor(.secondary)
+                Text(!p.fits ? ToolbarWorks.noRoom(p.twoFree) : p.place == "left" || p.place == "right" ? "一直显示" : "").font(.caption).foregroundColor(.secondary)
             }
             .foregroundColor(here ? .accentColor : .primary)
             .padding(.horizontal, 16).frame(minHeight: 46).contentShape(Rectangle())

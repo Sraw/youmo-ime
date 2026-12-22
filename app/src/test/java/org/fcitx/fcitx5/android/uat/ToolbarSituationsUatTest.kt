@@ -189,6 +189,43 @@ class ToolbarSituationsUatTest {
 
     // a password's toolbar folded: the one the user opened elsewhere is open again in the next field; one not opened
     // there stays folded, also when opened inside the password field and folded again
+    // no toolbar to open: the digits beside the left's where a slot is free (语音 leaves one), else first in ⋯'s panel
+    @Test
+    @Uat("PR-05")
+    fun aFullBarHasAPasswordsDigitsInAFreeSlotOrInThePanel() {
+        val password = InputType.TYPE_CLASS_TEXT or InputType.TYPE_TEXT_VARIATION_PASSWORD
+        val digits = s(R.string.toolbar_number_row)
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "undo,|,emoji,handwriting,voice,hide,|,theme,globe,redo,clipboard,cursor_move,+")
+        h.start()
+        h.relayout()
+        val before = barButtons()
+        assertFalse(digits in before)
+        h.start(password)
+        h.relayout()
+        assertFalse("nothing to open", has(R.string.hide_toolbar) || has(R.string.expand_toolbar))
+        // 手写 is there, greyed and named so
+        assertEquals(before - s(R.string.voice_input) - s(R.string.handwriting), barButtons() - digits)
+        assertEquals("after the left's", before.indexOf(s(R.string.text_editing)) + 1, barButtons().indexOf(digits))
+        val row = KeyboardHarness.find<NumberRow>(h.bar)!!
+        h.tap(h.described(digits))
+        h.after(500)
+        h.relayout()
+        assertTrue(h.shown(row))
+        row.onCollapseListener!!.invoke()
+        h.after(500)
+        h.start()
+        h.relayout()
+        assertEquals("gone with the field", before, barButtons())
+
+        prefs.set(AppPrefs.getInstance().internal.toolbarButtons, "undo,|,emoji,handwriting,floating,hide,|,theme,globe,redo,clipboard,cursor_move,+")
+        h.start(password)
+        h.relayout()
+        assertFalse(digits in barButtons())
+        h.tap(h.described(s(R.string.toolbar_more)))
+        h.waitFor("⋯'s panel") { h.relayout(); ToolbarSpacingUatTest.panelEntries(h).isNotEmpty() }
+        assertEquals(digits, ToolbarSpacingUatTest.panelEntries(h).first())
+    }
+
     @Test
     @Uat("PR-05")
     fun foldingAPasswordsToolbarLeavesTheUsersOwnOpen() {

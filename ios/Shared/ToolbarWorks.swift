@@ -17,10 +17,13 @@ enum ToolbarWorks {
 
     static func joined(_ keys: [String]) -> String { keys.map(name).joined(separator: "、") }
 
+    /// Why a place does not fit; [twoFree]: the opened bar needs two free slots, of which one may be in view.
+    static func noRoom(_ twoFree: Bool) -> String { twoFree ? "要空出两格" : "满了" }
+
     /// On the keyboard's menu; one with no room says so, as its line is grey.
-    static func choice(_ place: String, fits: Bool) -> String {
+    static func choice(_ place: String, fits: Bool, twoFree: Bool = false) -> String {
         let said = place == "panel" ? "从工具栏移除" : places[place] ?? place
-        return fits ? said : said + "（满了）"
+        return fits ? said : said + "（\(noRoom(twoFree))）"
     }
 
     /// [key] now in [place], and whom it sent to the panel; [onPage]: a hidden one is found again right there.

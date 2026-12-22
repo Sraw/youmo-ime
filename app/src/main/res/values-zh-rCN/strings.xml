@@ -536,6 +536,7 @@
     <string name="toolbar_more_button">「更多」按钮</string>
     <string name="toolbar_always">一直显示</string>
     <string name="toolbar_full">满了</string>
+    <string name="toolbar_two_free">要空出两格</string>
     <string name="toolbar_with_note">%1$s（%2$s）</string>
     <string name="toolbar_names_between">、</string>
     <string name="toolbar_move">改按钮位置</string>
@@ -573,6 +574,7 @@
     <string name="toolbar_drop_hidden">松手就藏起来，只在这一页看得到</string>
     <string name="toolbar_drop_nowhere">松手放回原处</string>
     <string name="toolbar_drop_full">两边满了，先拿一个下来</string>
+    <string name="toolbar_drop_two_free">展开后放不下，要空出两格</string>
     <string name="toolbar_zone_left">放左边</string>
     <string name="toolbar_zone_right">放右边</string>
     <string name="toolbar_open_empty">拖一个进来</string>

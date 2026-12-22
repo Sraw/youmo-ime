@@ -76,7 +76,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
 
     /**
      * [page]: as it is, or would be with [held] let go where it [goes] ([goes] null: nowhere); [displaced] by that. [refused]:
-     * no room at the sides. [landscape]: on the bar with the phone turned. [menu]: the arrow is on the bar, as [expand]
+     * the place that has no room for it, for want of two slots where [twoFree]. [landscape]: on the bar with the phone turned. [menu]: the arrow is on the bar, as [expand]
      * has it or for a screen reader.
      */
     data class Shown(
@@ -88,7 +88,8 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         val held: ToolbarButton? = null,
         val goes: Place? = null,
         val displaced: List<ToolbarButton> = emptyList(),
-        val refused: Boolean = false,
+        val refused: Place? = null,
+        val twoFree: Boolean = false,
     )
 
     private val compact = resources.configuration.let {
@@ -259,7 +260,7 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
     private fun shutLabels(now: Shown, from: Int, to: Int): List<ToolbarRow.Label> {
         if (to <= from) return emptyList()
         if (now.held == null) return if (compact) listOf(ToolbarRow.Label("title", titled(R.string.toolbar_section_shut, R.string.toolbar_section_shut_note), from, to)) else emptyList()
-        if (now.refused) return listOf(ToolbarRow.Label("full", context.getString(R.string.toolbar_full), from, to, zone = true, refused = true))
+        if (now.refused == Place.Left || now.refused == Place.Right) return refusal(R.string.toolbar_full, from, to)
         val half = (from + to + 1) / 2
         return listOf(
             ToolbarRow.Label("left", context.getString(R.string.toolbar_zone_left), from, half, zone = true),
@@ -267,8 +268,12 @@ class ToolbarEditor(context: Context, private val page: Actions) : FrameLayout(c
         ).filter { it.to > it.from }
     }
 
+    private fun refusal(words: Int, from: Int, to: Int) =
+        listOf(ToolbarRow.Label("full", context.getString(words), from, to, zone = true, refused = true))
+
     private fun openLabels(now: Shown, from: Int, to: Int, empty: Boolean): List<ToolbarRow.Label> = when {
         to <= from -> emptyList()
+        now.refused == Place.Toolbar -> refusal(if (now.twoFree) R.string.toolbar_two_free else R.string.toolbar_full, from, to)
         // the arrow needs one of its own
         empty -> if (now.menu && to - from < 2) emptyList() else listOf(ToolbarRow.Label("empty", context.getString(R.string.toolbar_open_empty), from, to, slot = true))
         compact && to - from >= TITLE_SLOTS -> {

@@ -32,6 +32,7 @@ final class ToolbarEdit: ObservableObject {
 
     static let hint = "按住拖到想放的地方，或点一下选位置"
     static let full = "两边满了，先拿一个下来"
+    static let twoFree = "展开后放不下，要空出两格"
 
     @Published private(set) var stored = ""
     @Published private(set) var expand = true
@@ -40,6 +41,9 @@ final class ToolbarEdit: ObservableObject {
     @Published private(set) var drop: Drop?
     @Published private(set) var line = ToolbarEdit.hint
     @Published private(set) var tone = Tone.hint
+    private var twoFree = false
+    /// Said on the row that has no slot for the held one.
+    var noRoom: String? { held != nil && tone == .refused ? ToolbarWorks.noRoom(twoFree) : nil }
     @Published private(set) var row: Int32 = 0
     @Published var screenReader = false
     @Published private var undos: [Before] = []
@@ -193,7 +197,8 @@ final class ToolbarEdit: ObservableObject {
             default: line = moved.displaced.isEmpty ? "放在这里" : "放在这里，\(ToolbarWorks.joined(moved.displaced))会挪到面板"
             }
         } else {
-            line = Self.full
+            twoFree = menu(key)?.places.contains { $0.place == to.place && $0.twoFree } == true
+            line = twoFree ? Self.twoFree : Self.full
         }
     }
 

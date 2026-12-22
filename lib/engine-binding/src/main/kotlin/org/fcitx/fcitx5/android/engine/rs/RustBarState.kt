@@ -145,7 +145,7 @@ private fun Packed.buttons(buttons: List<ToolbarButton>) = apply {
 
 private fun Packed.Reader.buttons(): List<ToolbarButton> = List(number()) { ToolbarButton.entries[number()] }
 
-private fun Packed.room(room: ToolbarConfig.Room) = number(room.rowPx).number(room.preferredPx).flag(room.menu).number(room.reserved)
+private fun Packed.room(room: ToolbarConfig.Room) = number(room.rowPx).number(room.preferredPx).flag(room.menu).number(room.reserved).flag(room.digits)
 
 private fun Packed.Reader.moved(): ToolbarConfig.Moved? = text()?.let { ToolbarConfig.Moved(it, buttons()) }
 
@@ -190,7 +190,7 @@ object RustBarRules {
     fun toolbar(stored: String, s: ToolbarConfig.Situation): ToolbarConfig.Layout = KeyPolicyDoor.ask(45) {
         text(stored).flag(s.voice).flag(s.tradSimp).flag(s.oneHanded).flag(s.keyboards).flag(s.handwriting).flag(s.wordHint)
         flag(s.fullWidth).flag(s.punctuation).flag(s.numberRow).flag(s.menuHidden)
-    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag(), buttons()) }
+    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag(), buttons(), flag()) }
         ?: ToolbarConfig.Layout(listOf(ToolbarButton.More), listOf(ToolbarButton.Hide))
 
     /** Every button where [stored] has it on a bar of [room], those only at times on offer too; empty where the library did not load. */
@@ -220,7 +220,7 @@ object RustBarRules {
     /** Null for 数字行, or where the library did not load; ⋯'s has no [ToolbarConfig.Place.Panel]. [here]: as [toolbarMoved]'s. */
     fun toolbarMenu(stored: String, button: ToolbarButton, room: ToolbarConfig.Room, here: List<ToolbarButton> = emptyList()): ToolbarConfig.Menu? =
         KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal).room(room).buttons(here) }?.takeIf { it.flag() }?.run {
-            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(number()) { ToolbarConfig.Place.entries[number()] to flag() })
+            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(number()) { ToolbarConfig.Place.entries[number()] to flag() }, flag())
         }
 
     /** Whether a long press on [button] is the menu where [stored] has it, or (🌐 and the arrows pinned) its own. */
@@ -261,8 +261,8 @@ object RustBarRules {
 
     /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
-        buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu)
-    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons(), flag(), flag(), flag()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
+        buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu).flag(layout.arranged)
+    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons(), flag(), flag(), flag(), flag()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
 
     private const val CLIP_CHARS = 42
 }

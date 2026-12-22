@@ -5,7 +5,7 @@ import { afterCase, harnessCase } from './Strict';
 import { Typing, VoiceHooks } from '../../../main/ets/ime/Typing';
 import { ImeEvents } from '../../../main/ets/ime/ImeEvents';
 import { nearestEdge } from '../../../main/ets/ime/CodeEdges';
-import { choose, TOOLBAR } from '../../../main/ets/ime/Toolbar';
+import { choose, toggleToolbar, TOOLBAR } from '../../../main/ets/ime/Toolbar';
 import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { Want } from '@kit.AbilityKit';
@@ -493,6 +493,35 @@ export default function typingHarnessTest() {
       expect(was !== start).assertTrue();
       expect(said).assertEqual('栏太窄，放不下');
       expect(refused).assertEqual(was);
+    }));
+    // the arrow over a sum, with a toolbar to open: opened, and the sum does not cover it again as the bar is drawn anew
+    // @Uat("TB-395")
+    it('theArrowOverASumOpensTheToolbar', 0, async () => harnessCase('TypingHarness/theArrowOverASumOpensTheToolbar', async () => {
+      const h = await KeyboardHarness.typing(new FakeField());
+      const fold = TOOLBAR.fold;
+      const more = TOOLBAR.moreOnly;
+      afterCase(() => {
+        fold.dropSum();
+        TOOLBAR.moreOnly = more;
+      });
+      TOOLBAR.moreOnly = false;
+      if (fold.open(false)) {
+        toggleToolbar();
+      }
+      fold.offerSum('3+3', '', 3);
+      fold.open(false);
+      const sum = fold.sumShown();
+      // the menu key's tap, there or taken off
+      toggleToolbar();
+      const open = fold.open(false);
+      const after = fold.sumShown();
+      toggleToolbar();
+      const folded = !fold.open(false) && fold.sumShown() === null;
+      h.close();
+      expect(sum).assertEqual('6');
+      expect(open).assertTrue();
+      expect(after).assertNull();
+      expect(folded).assertTrue();
     }));
     // from ⋯'s panel onto a full toolbar: in its last button's slot, that one named, the panel open still
     // @Uat("TB-381")

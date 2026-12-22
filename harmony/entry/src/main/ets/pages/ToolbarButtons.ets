@@ -9,7 +9,9 @@ import { fileIo } from '@kit.CoreFileKit';
 import {
   barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid, barWordsFit } from '../common/BarButtons';
+import {
+  BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barDropRefused, barMovedSaid, barName, barNames, barNoRoom, barSteppedSaid, barWordsFit
+} from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
 import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, TEXT } from '../common/Look';
@@ -121,6 +123,8 @@ struct ToolbarButtons {
   @Local said: string = HINT;
   @Local strong: boolean = false;
   @Local wrong: boolean = false;
+  // why it is wrong: the opened bar needs two free slots
+  @Local twoFree: boolean = false;
   @Local undos: Before[] = [];
   @Local held: string = '';
   @Local tileX: number = 0;
@@ -316,7 +320,7 @@ struct ToolbarButtons {
     this.closeMenu();
     const moved = barMoved(this.mine, BAR_WORKS, key, place, undefined, this.row(), BAR_BUTTON, this.menuKey, 0);
     if (moved === null) {
-      this.say('两边满了，先拿一个下来', true);
+      this.say(barDropRefused(false), true);
       return;
     }
     this.save(moved.stored);
@@ -448,13 +452,19 @@ struct ToolbarButtons {
     } else {
       const moved = barMoved(this.mine, BAR_WORKS, key, to.place, to.at < 0 ? undefined : to.at, row, BAR_BUTTON, this.menuKey, 0);
       this.drop = new Drop(to.place, moved);
-      this.said = moved === null ? '两边满了，先拿一个下来' : to.place === 'panel' ? '松手放回面板' :
+      this.twoFree = moved === null && this.wantsTwo(key, to.place, row);
+      this.said = moved === null ? barDropRefused(this.twoFree) : to.place === 'panel' ? '松手放回面板' :
         to.place === 'hidden' ? '松手就藏起来，只在这一页看得到' :
           moved.displaced.length === 0 ? '放在这里' : `放在这里，${barNames(moved.displaced)}会挪到面板`;
     }
     this.wrong = to !== null && this.drop.moved === null;
     this.strong = !this.wrong;
     this.page = this.drop.moved === null ? this.before : this.pageOf(this.drop.moved.stored);
+  }
+
+  private wantsTwo(key: string, place: string, row: number): boolean {
+    const menu = barMenu(this.mine, BAR_WORKS, key, row, BAR_BUTTON, this.menuKey, 0);
+    return menu !== null && menu.places.some((p: BarPlace) => p.place === place && p.twoFree);
   }
 
   private scrollAtEdge(): void {
@@ -629,8 +639,8 @@ struct ToolbarButtons {
   bar(open: boolean) {
     Row() {
       ForEach(this.start(open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
-      if (!open && this.held.length > 0 && this.wrong) {
-        this.zone('满了', 1, true)
+      if (this.held.length > 0 && this.wrong && open === (this.drop.place === 'toolbar')) {
+        this.zone(barNoRoom(this.twoFree), 1, true)
       } else if (!open && this.held.length > 0) {
         this.zone('放左边', 2)
         this.zone('放右边', 2)
@@ -755,7 +765,7 @@ struct ToolbarButtons {
           Row({ space: 16 }) {
             Text('✓').fontSize(16).fontColor(BLUE).width(22).textAlign(TextAlign.Center).opacity(p.place === m.here ? 1 : 0).accessibilityLevel('no')
             Text(BAR_PLACES.get(p.place) ?? p.place).fontSize(15).fontColor(p.place === m.here ? BLUE : TEXT).layoutWeight(1)
-            Text(!p.fits ? '满了' : p.place === 'left' || p.place === 'right' ? '一直显示' : '').fontSize(12).fontColor(GREY)
+            Text(!p.fits ? barNoRoom(p.twoFree) : p.place === 'left' || p.place === 'right' ? '一直显示' : '').fontSize(12).fontColor(GREY)
           }
           .width('100%')
           .constraintSize({ minHeight: MENU_LINE })

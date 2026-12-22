@@ -656,7 +656,7 @@ export struct MorePanel {
     Scroll() {
       Column() {
         Text(barName(key)).fontSize(18).fontWeight(FontWeight.Bold).fontColor(colorOf(this.colors, 'keyText')).padding(16)
-        ForEach(placesOf(key), (p: BarPlace) => this.line(barChoice(p.place, p.fits), `toolbar-${p.place}`, () => choose(key, p.place), false, p.fits),
+        ForEach(placesOf(key), (p: BarPlace) => this.line(barChoice(p.place, p.fits, p.twoFree), `toolbar-${p.place}`, () => choose(key, p.place), false, p.fits),
           (p: BarPlace) => `${p.place}:${p.fits}`)
         this.line('工具栏设置…', 'toolbar-settings', () => openToolbarPage())
         this.line('取消', 'toolbar-menu-cancel', () => {

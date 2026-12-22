@@ -106,6 +106,21 @@ final class ToolbarEditTests: XCTestCase {
         XCTAssertEqual(keys(e.before.toolbar).last, "more")
     }
 
+    // @Uat("TB-390")
+    func testAnOpenBarWithOneSlotFreeAsksForTwo() {
+        settings.set("punctuation,|,emoji,quick_input,keyboard,hide,|,clipboard,trad_simp,full_width,globe,+", forKey: ToolbarWorks.key)
+        let e = page()
+        e.laid(440)
+        e.lift("punctuation")
+        e.hold(over: .bar(open: true, x: 0.5))
+        XCTAssertEqual(e.line, ToolbarEdit.twoFree)
+        XCTAssertEqual(e.noRoom, "要空出两格")
+        XCTAssertEqual(e.drop?.place, "toolbar")
+        e.hold(over: .bar(open: false, x: 0.2))
+        XCTAssertNil(e.noRoom, "one slot is enough at a side")
+        e.letGo()
+    }
+
     // @Uat("TB-392")
     func testEachChangeIsUndoneInTurnAndTheDefaultToo() {
         let e = page()

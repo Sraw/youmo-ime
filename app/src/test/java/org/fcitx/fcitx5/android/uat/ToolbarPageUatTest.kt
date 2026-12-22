@@ -203,7 +203,7 @@ class ToolbarPageUatTest {
     @Test
     @Uat("TB-390")
     fun aFullBarRefusesAnotherAtItsSides() {
-        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard,clipboard,globe"
+        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard,clipboard,globe,+"
         page(full) {
             hold(ToolbarButton.Undo)
             val (x, y) = slot(0, 4)
@@ -211,8 +211,29 @@ class ToolbarPageUatTest {
             says("两边满了，先拿一个下来")
             touch(MotionEvent.ACTION_UP, x, y)
             assertEquals(full, stored.getValue())
-            assertEquals(listOf("放到左边，满了", "放到右边，满了", "展开后显示，满了"), menu(ToolbarButton.Undo).map(::said).filter { "满了" in it })
-            assertTrue(lines().filter { "满了" in said(it) }.none { it.isEnabled })
+            assertEquals(listOf("放到左边，满了", "放到右边，满了", "展开后显示，要空出两格"), menu(ToolbarButton.Undo).map(::said).takeLast(5).take(3))
+            assertTrue(lines().takeLast(5).take(3).none { it.isEnabled })
+        }
+    }
+
+    // ten slots, eight pinned, ⋯ in the arrow's: the one free is not said to be none, and only the row that refuses is red
+    @Test
+    @Uat("TB-390")
+    fun anOpenBarWithOneSlotFreeAsksForTwo() {
+        val eight = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,clipboard,globe,+"
+        page(eight) {
+            hold(ToolbarButton.Undo)
+            val (x, y) = slot(1, 5)
+            touch(MotionEvent.ACTION_MOVE, x, y)
+            says("展开后放不下，要空出两格")
+            assertEquals(listOf(emptyList(), listOf("要空出两格")), rows.map { row ->
+                KeyboardHarness.all(row).filter { it is TextView && it.isShown }.map { (it as TextView).text.toString() }.filter { "放" !in it }.toList()
+            })
+            touch(MotionEvent.ACTION_UP, x, y)
+            assertEquals(eight, stored.getValue())
+            assertEquals(
+                listOf("放到左边，一直显示", "放到右边，一直显示", "展开后显示，要空出两格"), menu(ToolbarButton.Undo).map(::said).takeLast(5).take(3),
+            )
         }
     }
 

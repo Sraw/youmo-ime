@@ -1,120 +1,120 @@
-Layout(toolbar=[OneHanded, Clipboard, QuickPhrase, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, Punctuation])
-Slots(count=0, cellPx=86, toolbar=[OneHanded, Clipboard, QuickPhrase, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[OneHanded, Clipboard, QuickPhrase, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, Punctuation], arranged=false)
+Slots(count=0, cellPx=86, toolbar=[OneHanded, Clipboard, QuickPhrase, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[Redo, CursorMove, Hide, Globe, InputMethodSettings, Vibration, Habits, KeySound], pinned=[], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth])
-Slots(count=6, cellPx=96, toolbar=[Redo, CursorMove, Hide, Globe, InputMethodSettings, Vibration], overflow=[Habits, KeySound], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[Redo, CursorMove, Hide, Globe, InputMethodSettings, Vibration, Habits, KeySound], pinned=[], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
+Slots(count=6, cellPx=96, toolbar=[Redo, CursorMove, Hide, Globe, InputMethodSettings, Vibration], overflow=[Habits, KeySound], menu=false, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[Globe, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation])
-Slots(count=0, cellPx=113, toolbar=[Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[Globe, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation], arranged=false)
+Slots(count=0, cellPx=113, toolbar=[Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[NumberRow, Theme, Globe], pinned=[KeySettings, CursorMove, Handwriting, ClearRecent], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation, FullWidth])
-Slots(count=7, cellPx=49, toolbar=[NumberRow], overflow=[Theme, Globe], menu=true, moreOnly=false, addresses=false)
+Layout(toolbar=[NumberRow, Theme, Globe], pinned=[KeySettings, CursorMove, Handwriting, ClearRecent], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation, FullWidth], arranged=false)
+Slots(count=7, cellPx=49, toolbar=[NumberRow], overflow=[Theme, Globe], menu=true, moreOnly=false, addresses=false, digits=false)
 false
-Layout(toolbar=[Theme, Globe, More], pinned=[Undo, CursorLeft, Emoji, CursorRight, Handwriting], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, TradSimp, FullWidth])
-Slots(count=0, cellPx=21, toolbar=[Theme, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[Theme, Globe, More], pinned=[Undo, CursorLeft, Emoji, CursorRight, Handwriting], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, TradSimp, FullWidth], arranged=false)
+Slots(count=0, cellPx=21, toolbar=[Theme, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[Undo, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, Punctuation, FullWidth])
-Slots(count=8, cellPx=33, toolbar=[Undo, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[Undo, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, Punctuation, FullWidth], arranged=false)
+Slots(count=8, cellPx=33, toolbar=[Undo, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[Voice, OneHanded, More], pinned=[InputMethodSettings, Clipboard, Habits, QuickPhrase], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth])
-Slots(count=26, cellPx=43, toolbar=[Voice, OneHanded, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[Voice, OneHanded, More], pinned=[InputMethodSettings, Clipboard, Habits, QuickPhrase], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
+Slots(count=26, cellPx=43, toolbar=[Voice, OneHanded, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[CursorMove, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, Punctuation, FullWidth])
-Slots(count=0, cellPx=149, toolbar=[CursorMove, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[CursorMove, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, Punctuation, FullWidth], arranged=false)
+Slots(count=0, cellPx=149, toolbar=[CursorMove, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[OneHanded, Globe, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent])
-Slots(count=30, cellPx=43, toolbar=[OneHanded, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[OneHanded, Globe, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent], arranged=false)
+Slots(count=30, cellPx=43, toolbar=[OneHanded, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[NumberRow, ClearRecent, TradSimp, KeySound, CursorMove], pinned=[CursorRight, Undo, Redo, Handwriting, Habits, QuickPhrase, Theme], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Floating, Habits, ClearRecent, TradSimp])
-Slots(count=8, cellPx=94, toolbar=[], overflow=[NumberRow, ClearRecent, TradSimp, KeySound, CursorMove], menu=false, moreOnly=true, addresses=false)
+Layout(toolbar=[NumberRow, ClearRecent, TradSimp, KeySound, CursorMove], pinned=[CursorRight, Undo, Redo, Handwriting, Habits, QuickPhrase, Theme], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Floating, Habits, ClearRecent, TradSimp], arranged=false)
+Slots(count=10, cellPx=75, toolbar=[NumberRow], overflow=[ClearRecent, TradSimp, KeySound, CursorMove], menu=true, moreOnly=false, addresses=false, digits=false)
 false
-Layout(toolbar=[NumberRow, More], pinned=[Theme, KeySound, ClearRecent, Globe, Floating, Handwriting], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp])
-Slots(count=0, cellPx=13, toolbar=[NumberRow, More], overflow=[], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, More], pinned=[Theme, KeySound, ClearRecent, Globe, Floating, Handwriting], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp], arranged=false)
+Slots(count=0, cellPx=13, toolbar=[NumberRow, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[NumberRow, Habits, Undo, FullWidth, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation, FullWidth])
-Slots(count=4, cellPx=70, toolbar=[NumberRow, More], overflow=[Habits, Undo, FullWidth, Globe], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, Habits, Undo, FullWidth, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, Punctuation, FullWidth], arranged=false)
+Slots(count=4, cellPx=70, toolbar=[NumberRow, More], overflow=[Habits, Undo, FullWidth, Globe], menu=false, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, FullWidth])
-Slots(count=19, cellPx=53, toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], overflow=[], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
+Slots(count=19, cellPx=53, toolbar=[NumberRow, Habits, CursorRight, Hide, OneHanded, More, Globe], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[Undo, Redo, CursorMove, Clipboard, Globe, More], pinned=[Emoji, Handwriting, Hide], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, FullWidth])
-Slots(count=30, cellPx=40, toolbar=[Undo, Redo, CursorMove, Clipboard, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[Undo, Redo, CursorMove, Clipboard, Globe, More], pinned=[Emoji, Handwriting, Hide], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, TradSimp, FullWidth], arranged=false)
+Slots(count=30, cellPx=40, toolbar=[Undo, Redo, CursorMove, Clipboard, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[NumberRow, KeySettings, Vibration, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, Punctuation])
-Slots(count=4, cellPx=67, toolbar=[NumberRow, More], overflow=[KeySettings, Vibration, Globe], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, KeySettings, Vibration, Globe, More], pinned=[], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Keyboard, Floating, Habits, ClearRecent, Punctuation], arranged=false)
+Slots(count=4, cellPx=67, toolbar=[NumberRow, More], overflow=[KeySettings, Vibration, Globe], menu=true, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[NumberRow, CursorMove, Habits, KeySound, KeySettings, Floating, Handwriting], pinned=[Redo, TradSimp], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Floating, Habits, ClearRecent, TradSimp])
-Slots(count=56, cellPx=26, toolbar=[NumberRow, CursorMove, Habits, KeySound, KeySettings, Floating, Handwriting], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, CursorMove, Habits, KeySound, KeySettings, Floating, Handwriting], pinned=[Redo, TradSimp], unavailable=[Handwriting], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, Floating, Habits, ClearRecent, TradSimp], arranged=false)
+Slots(count=56, cellPx=26, toolbar=[NumberRow, CursorMove, Habits, KeySound, KeySettings, Floating, Handwriting], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[Habits, KeySound, Vibration, Voice, Globe, More], pinned=[Floating, KeySettings, Undo, Hide, InputMethodSettings, Emoji, Punctuation], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, TradSimp, Punctuation])
-Slots(count=0, cellPx=87, toolbar=[Habits, KeySound, Vibration, Voice, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[Habits, KeySound, Vibration, Voice, Globe, More], pinned=[Floating, KeySettings, Undo, Hide, InputMethodSettings, Emoji, Punctuation], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, TradSimp, Punctuation], arranged=false)
+Slots(count=0, cellPx=87, toolbar=[Habits, KeySound, Vibration, Voice, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 false
-Layout(toolbar=[KeySound, Punctuation, Clipboard], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, Punctuation, FullWidth])
-Slots(count=138, cellPx=3, toolbar=[KeySound, Punctuation, Clipboard], overflow=[], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[KeySound, Punctuation, Clipboard], pinned=[], unavailable=[Handwriting], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, Punctuation, FullWidth], arranged=false)
+Slots(count=138, cellPx=3, toolbar=[KeySound, Punctuation, Clipboard], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[NumberRow, Undo, Emoji, Globe, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, TradSimp, Punctuation])
-Slots(count=20, cellPx=55, toolbar=[NumberRow, Undo, Emoji, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, Undo, Emoji, Globe, More], pinned=[], unavailable=[], left=[], menu=true, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, TradSimp, Punctuation], arranged=false)
+Slots(count=20, cellPx=55, toolbar=[NumberRow, Undo, Emoji, Globe, More], overflow=[], menu=true, moreOnly=false, addresses=true, digits=false)
 true
-Layout(toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], pinned=[], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth])
-Slots(count=0, cellPx=90, toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true)
+Layout(toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], pinned=[], unavailable=[], left=[], menu=false, panel=[Theme, InputMethodSettings, KeySettings, OneHanded, Floating, Habits, ClearRecent, FullWidth], arranged=false)
+Slots(count=0, cellPx=90, toolbar=[NumberRow, Clipboard, FullWidth, Globe, More], overflow=[], menu=false, moreOnly=false, addresses=true, digits=false)
 false
-61-260 565e0ea326424129
-261-460 fe3088bdbe4901da
-461-660 4a112fa1fa896224
-661-860 2017d5466ceadd75
-861-1060 d50941faddf412e3
-1061-1260 5a942c18a7dfa50b
-1261-1460 7da47a9814a12966
-1461-1660 0ad6a41459dc3eef
-1661-1860 30be75b555123ff7
-1861-2060 73ba4e5f40e5e90f
-2061-2260 e16bfe33de96213a
-2261-2460 951258f1b3c40587
-2461-2660 a146c9986e794c20
-2661-2860 881fcf0f6679dc8c
-2861-3060 e1c75b7f04ce4df6
-3061-3260 1b314ebc3f3b9f10
-3261-3460 6318b1daf2736662
-3461-3660 1111fa24f3e8cfca
-3661-3860 984f2301046f8183
-3861-4060 1037e59df4c8cf95
-4061-4260 f003129f44382651
-4261-4460 824ddf3ae0fa7b3c
-4461-4660 8ede9a07412d0c45
-4661-4860 e903a7345a367199
-4861-5060 fc01ab76b2f766da
-5061-5260 d53ce3722b4e76c2
-5261-5460 93f31327d6343b0d
-5461-5660 fcdbb4ac7a2f340d
-5661-5860 da072a8a5aaf4df0
-5861-6060 f4411260bb11ea08
-6061-6260 4218ce1a573f7028
-6261-6460 a238bfb62efc97fa
-6461-6660 ef2b56158bfe5354
-6661-6860 f980bf117f6d56ce
-6861-7060 1add9cc3b688184c
-7061-7260 79277b2c69d62efb
-7261-7460 1885609d91e2dc8a
-7461-7660 0ab4089e9e84e440
-7661-7860 66632303cc996d8d
-7861-8060 e00b3f24f7cc32fc
-8061-8260 36dfef32b423f310
-8261-8460 b9beb9885e1666ea
-8461-8660 745baac1a015df6b
-8661-8860 6c38301fa35b2adb
-8861-9060 1a0eec60c7e8a5f0
-9061-9260 0a3b4bff65a2a8f1
-9261-9460 a76545607f64e384
-9461-9660 2ce5ded061475488
-9661-9860 b3c064bf5aec0d4a
-9861-10060 d2a27f68ba750263
-10061-10260 6f9249bd58541672
-10261-10460 c6827fcac69fe98f
-10461-10660 9e63209d627db871
-10661-10860 5253bf8743b1cc15
-10861-11060 308df4fcabe94e42
-11061-11260 3fd9ce6927f2b8eb
-11261-11460 b94eb20e383fbc2f
-11461-11660 9f8cbd8d323850e2
-11661-11860 558fbc72ddc3b42f
-11861-12000 ea5cad5fbd621152
+61-260 6e2b84466369fc66
+261-460 de80045ced35af41
+461-660 341436ed4bdabe5f
+661-860 acbf84497b81b2c0
+861-1060 616ece008fbeb6fb
+1061-1260 7c52b84d2b0297f7
+1261-1460 76a78de05adbb993
+1461-1660 c955864aefff54dd
+1661-1860 6104feae8b7d6679
+1861-2060 d3066ce611bba407
+2061-2260 16ff56556844ebf8
+2261-2460 191d7b07568a24c0
+2461-2660 0d1d841b0e8c4dc0
+2661-2860 eb074e1e6702b630
+2861-3060 d0f3f68773e4bd86
+3061-3260 6d0715882d72c96c
+3261-3460 1df2d67154bad640
+3461-3660 951c1d31c170f1cb
+3661-3860 79942168fed4cb70
+3861-4060 72db488677615ca6
+4061-4260 ab14c1ea59b6a238
+4261-4460 16027152a05b72ea
+4461-4660 0e821733fd82aa74
+4661-4860 5f10cf7fb5453a79
+4861-5060 e0fe069a32753772
+5061-5260 13102f246125c271
+5261-5460 fa814b600675175a
+5461-5660 c70f20d7c079f58d
+5661-5860 8c557401efa9e1d3
+5861-6060 5938d5977df16b82
+6061-6260 292b70ba0a4adda2
+6261-6460 cc401c2752e5d8bb
+6461-6660 8fca510047ee7ad0
+6661-6860 b676d12d48b5bd36
+6861-7060 3a21448c4e0f4387
+7061-7260 c2d87e555d5a888d
+7261-7460 e3330bbde17da49a
+7461-7660 6f9b335b4d1b29b3
+7661-7860 18332047d9b652f3
+7861-8060 38d8c3e69ac193dd
+8061-8260 98a0340544805272
+8261-8460 97daf5722dcd189f
+8461-8660 90df81e043e32782
+8661-8860 a80570d77580eeea
+8861-9060 4047920094a3a460
+9061-9260 96dae64d1a227ed4
+9261-9460 a044f34f816e5bdd
+9461-9660 1a25b28ba3ef5517
+9661-9860 9ed1b958cee6e75b
+9861-10060 4053e2399429d1f9
+10061-10260 fecb32ace6395680
+10261-10460 cfb954e83ad2b7db
+10461-10660 8c4dcb62058d650b
+10661-10860 73b48965ada59f9e
+10861-11060 7379896b315f6964
+11061-11260 86da40915f62a07a
+11261-11460 21ff282922bb911d
+11461-11660 a81b01220c3f4f84
+11661-11860 8b4f62168260cba7
+11861-12000 f78216712ec1273f

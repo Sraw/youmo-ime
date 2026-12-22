@@ -24,10 +24,19 @@ export function barName(key: string): string {
   return BAR_NAMES.get(key) ?? key;
 }
 
+// why a place does not fit; twoFree: the opened bar needs two free slots, of which one may be in view
+export function barNoRoom(twoFree: boolean): string {
+  return twoFree ? '要空出两格' : '满了';
+}
+
+export function barDropRefused(twoFree: boolean): string {
+  return twoFree ? '展开后放不下，要空出两格' : '两边满了，先拿一个下来';
+}
+
 // on the keyboard's menu; one with no room says so, as its line is grey
-export function barChoice(place: string, fits: boolean): string {
+export function barChoice(place: string, fits: boolean, twoFree: boolean = false): string {
   const said = place === 'panel' ? '从工具栏移除' : BAR_PLACES.get(place) ?? place;
-  return fits ? said : `${said}（满了）`;
+  return fits ? said : `${said}（${barNoRoom(twoFree)}）`;
 }
 
 export function barNames(keys: string[]): string {

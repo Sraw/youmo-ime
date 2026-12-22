@@ -31,7 +31,7 @@ The bar above is `KawaiiBarComponent`: idle (toolbar, number row, the result of 
 autofill (shown, it takes the right's pinned buttons' room but the end one's, `IdleUi.sizeCells`, so ⌄ stays put), decided by the board crate's `IdleBar` through engine-binding's `RustIdleBar`
 (a password field's bar is its toolbar, open unless the menu key folded it during this input (open again at the next input start), `idle_bar.rs`'s `toolbar_shut`; the number row is
 shown only when asked for, by the toolbar's first button there, `ToolbarButton.NumberRow` (`Situation.numberRow`, the board crate's `offers_number_row`, `idle_bar.rs`:
-a password field on a keyboard without digits; never stored nor on the buttons page; first so the narrowest bar has its slot, else ⋯'s panel), or ⌄ swiped
+a password field on a keyboard without digits; never stored nor on the buttons page; first on the open toolbar; with none to open beside the left's in a free slot, `Slots.digits`, else first in ⋯'s panel), or ⌄ swiped
 sideways, and goes as the row is swiped right, `NumberRow.checkGesture`); the sum is read off the field when what the service commits
 ends with a digit, `)`, `%` or `=` (`Calculation.mayEnd` in ime-core) or, after a Backspace, once the field has told of the last one (`selection.current == selection.latest`; a held one 200 ms after it), worked out by the board crate's `calculation` (with no `=` typed,
 nothing that may be a date, a phone number, a range, a size or an id; the text after the cursor read only for a sum found, none where it goes on with it), shown as 「6」 (`CalculationUi.resultView`, replacing the sum) beside 「3+3=6」
@@ -51,7 +51,7 @@ which at the left (after the menu key, or in its slot where 显示展开按钮, 
 is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
 `IdleUi.arrange` places them. The bar is split into slots of one width, `Layout::slots` (the board crate's `toolbar.rs`), again as its width
-changes: as many as fit at about a bar button's own width, narrower for at least seven and for every button at the sides, ⋯ and a pet's room; the sides may take every slot but ⋯'s (`Layout::slots`); the
+changes: as many as fit at about a bar button's own width, narrower for at least seven and for every button at the sides, ⋯ and a pet's room; the sides may take every slot but ⋯'s once the user moved a button in 0.8.0 (`Layout.arranged`, the list's `+`), before that two stay between them as ever (`Layout::slots`); the
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
 between, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`; never ⋯: past the last slot it takes that one), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
 (`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there

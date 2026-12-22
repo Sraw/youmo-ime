@@ -573,9 +573,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
         )
     }
 
-    // a password's 数字行 has one of the toolbar's slots
     private fun room() = ToolbarConfig.Room(
-        idleUi.root.width, context.dp(buttonWidthDp(context)), menuShown(context), idleUi.reserved + if (idle.offersNumberRow) 1 else 0,
+        idleUi.root.width, context.dp(buttonWidthDp(context)), menuShown(context), idleUi.reserved, digits = idle.offersNumberRow,
     )
 
     private fun here() = RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)).run { left + toolbar + pinned + panel }

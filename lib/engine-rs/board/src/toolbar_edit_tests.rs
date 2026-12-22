@@ -13,7 +13,7 @@ const ARRANGED_073: &str = "undo,-redo,cursor_move,clipboard,theme,-voice,-trad_
 -key_sound,-vibration,|,quick_input,emoji,handwriting,hide";
 
 fn room(slots: i32) -> Room {
-    Room { row_px: slots * 100, preferred_px: 100, menu: true, reserved: 0 }
+    Room { row_px: slots * 100, preferred_px: 100, menu: true, reserved: 0, digits: false }
 }
 
 fn keys(buttons: &[Button]) -> Vec<&'static str> {
@@ -242,6 +242,97 @@ fn a_pin_that_takes_the_last_slots_says_whom_it_sends_to_the_panel() {
     let page = m.config.page(room(7), ALL);
     assert_eq!((keys(&page.slots.toolbar), keys(&page.slots.overflow)), (vec!["more"], vec!["undo"]));
     assert!(page.slots.more_only);
+}
+
+// @Uat("TB-392")
+#[test]
+fn a_bar_never_arranged_in_0_8_0_keeps_two_slots_to_open_and_the_first_move_frees_them() {
+    let eight = "undo,redo,cursor_move,|,emoji,handwriting,voice,hide,theme,floating,habits,clipboard";
+    let six = "undo,redo,cursor_move,clipboard,|,emoji,handwriting,voice,hide,theme,floating";
+    for (raw, slots, count) in [(eight, 10, 11), (six, 8, 9), (six, 12, 12), ("", 7, 7), ("", 6, 7)] {
+        let page = ToolbarConfig::parse(raw).page(room(slots), ALL);
+        let shown = keys(&page.slots.toolbar);
+        assert_eq!(page.slots.count, count, "{raw} on {slots}");
+        assert!(page.slots.menu && !page.slots.more_only && page.slots.addresses, "{raw} on {slots}");
+        assert_eq!((shown[0], *shown.last().unwrap()), ("undo", "more"), "{raw} on {slots}");
+        let layout = ToolbarConfig::parse(raw).layout(&Situation::everything(true));
+        assert_eq!(layout.slots(slots * 100, 100, 0).count, count, "the keyboard's as the page's");
+    }
+    // one shut away and back again is the same bar, arranged: the pinned may have every slot now
+    let c = ToolbarConfig::parse(eight).moved(Button::Voice, Place::Hidden, None, room(10), ALL).unwrap().config;
+    assert_eq!(c.page(room(10), ALL).slots.count, 10);
+    let back = c.moved(Button::Voice, Place::Right, None, room(10), ALL).unwrap();
+    assert_eq!(keys(&back.displaced), ["undo"]);
+    let page = back.config.page(room(10), ALL);
+    assert!(page.slots.count == 10 && page.slots.more_only);
+}
+
+// @Uat("TB-392")
+#[test]
+fn a_slot_in_view_too_few_for_the_opened_bar_is_not_said_to_be_full() {
+    // 10 slots, eight pinned and ⋯ in the arrow's place: one free
+    let mut c = ToolbarConfig::parse("");
+    for b in [Button::Undo, Button::Redo, Button::Globe, Button::Clipboard] {
+        c = c.moved(b, Place::Left, None, room(10), ALL).unwrap().config;
+    }
+    let fits = |m: &Menu| m.places.iter().map(|(_, fits)| *fits).collect::<Vec<_>>();
+    let menu = c.menu(Button::Habits, room(10), ALL).unwrap();
+    assert_eq!((fits(&menu), menu.two_free), (vec![true, true, false, true, true], true));
+    let two = c.moved(Button::Undo, Place::Panel, None, room(10), ALL).unwrap().config;
+    let menu = two.menu(Button::Habits, room(10), ALL).unwrap();
+    assert!(fits(&menu)[2] && !menu.two_free, "with two free it opens");
+    // with the arrow taken off one is enough
+    let full = c.moved(Button::Habits, Place::Left, None, room(10), ALL).unwrap().config;
+    let swiped = Room { menu: false, ..room(10) };
+    let menu = full.menu(Button::Theme, swiped, ALL).unwrap();
+    assert_eq!((fits(&menu), menu.two_free), (vec![false, false, false, true, true], false));
+    let hidden = full.moved(Button::More, Place::Hidden, None, room(10), ALL).unwrap().config;
+    let hidden = hidden.moved(Button::Theme, Place::Left, None, room(10), ALL).unwrap().config;
+    assert!(!hidden.menu(Button::More, room(10), ALL).unwrap().two_free, "⋯ takes the arrow's place itself");
+}
+
+// @Uat("PR-05")
+#[test]
+fn a_passwords_digits_are_on_a_full_bar_wherever_a_slot_is_free_else_in_the_panel() {
+    // 10 slots: nine pinned, 语音 not in a password field
+    let nine = "undo,|,emoji,handwriting,voice,hide,theme,|,redo,clipboard,floating,habits";
+    let on = |raw: &str, voice: bool, reserved: i32| {
+        let c = ToolbarConfig::parse(raw);
+        c.layout(&Situation { number_row: true, voice, ..Situation::everything(true) }).slots(1000, 100, reserved)
+    };
+    let s = on(&format!("{nine},+"), false, 0);
+    assert!(s.digits && s.menu && s.more_only, "straight on the bar, ⋯ first");
+    assert_eq!((keys(&s.toolbar), keys(&s.overflow)), (vec!["more"], vec!["undo", "globe"]));
+    let s = on(&format!("{nine},+"), true, 0);
+    assert!(!s.digits && s.more_only && s.panel.contains(&Button::NumberRow), "no slot: in ⋯'s panel");
+    let hidden = nine.replace("undo,|", "undo,-more,|") + ",quick_input";
+    let s = on(&format!("{hidden},+,!more"), false, 0);
+    assert!(s.digits && !s.menu && s.more_only && s.toolbar.is_empty(), "ten pinned and ⋯ hidden");
+    let c = ToolbarConfig::parse("undo,|,emoji,hide,theme,|,redo,clipboard,floating,habits,globe,quick_input,+");
+    let s = c.layout(&Situation { number_row: true, ..Situation::everything(false) }).slots(1000, 100, 0);
+    assert!(
+        !s.digits && !s.more_only && keys(&s.toolbar) == ["more"],
+        "the arrow taken off, the slot is the open bar's"
+    );
+    let s = on("undo,redo,|,emoji,hide,+", false, 0);
+    assert!(!s.digits && keys(&s.toolbar)[0] == "number_row", "room to open: the opened toolbar's first");
+    assert!(!on(nine, false, 0).digits, "never arranged: always two to open");
+}
+
+// @Uat("PR-05")
+#[test]
+fn a_passwords_digits_take_one_of_the_toolbars_slots_and_make_none_narrower() {
+    let c = ToolbarConfig::parse("undo,redo,cursor_move,|,emoji,handwriting,voice,hide,+");
+    let password = Room { digits: true, ..room(9) };
+    assert_eq!(c.page(password, ALL).slots.count, c.page(room(9), ALL).slots.count);
+    // 9 slots: the arrow, four, 数字行, two and ⋯
+    let m = c.moved(Button::Theme, Place::Toolbar, None, password, ALL).unwrap();
+    assert_eq!(keys(&m.displaced), ["redo"]);
+    let steps = |b: Button| c.menu(b, password, ALL).unwrap().steps;
+    assert_eq!((steps(Button::Undo), steps(Button::Redo)), ([false, true], [true, true]), "not past 数字行");
+    let full = "undo,|,emoji,handwriting,hide,theme,|,redo,clipboard,floating,habits,globe,+";
+    let full = ToolbarConfig::parse(full);
+    assert_eq!(full.moved(Button::Undo, Place::Toolbar, None, Room { digits: true, ..room(10) }, ALL), None);
 }
 
 // @Uat("TB-392")

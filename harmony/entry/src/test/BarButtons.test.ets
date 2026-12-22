@@ -8,6 +8,7 @@ export default function barButtonsTest() {
       expect(Array.from(BAR_PLACES.keys()).map((p: string) => barChoice(p, true)).join(' '))
         .assertEqual('放到左边 放到右边 展开后显示 从工具栏移除 隐藏');
       expect(barChoice('left', false)).assertEqual('放到左边（满了）');
+      expect(barChoice('toolbar', false, true)).assertEqual('展开后显示（要空出两格）');
     });
 
     // @Uat("TB-392")
