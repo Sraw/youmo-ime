@@ -431,7 +431,15 @@ test('every font, every crate of the engine and every example has its licence in
   for (const f of ['LICENSE.txt', 'licenses/OFL-1.1.txt', 'licenses/Apache-2.0.txt', 'licenses/Rust.txt']) assert.ok(files.has(f) && files.get(f).length > 900, f);
   assert.match(text('licenses/OFL-1.1.txt'), /SIL OPEN FONT LICENSE\s+Version 1\.1/i);
   assert.match(text('licenses/Apache-2.0.txt'), /Apache License\s+Version 2\.0/);
-  for (const n of ['Roboto', 'Noto Sans CJK SC', 'Adobe', 'Google', 'assets/examples', 'CC0-1.0']) assert.ok(notice.includes(n), n);
+  for (const n of ['Roboto', 'Noto Sans CJK SC', 'Adobe', 'Google', 'assets/examples']) assert.ok(notice.includes(n), n);
+  // the examples' as their own files have it: CC0 is the layouts' alone
+  const line = (start) => notice.split('\n').find((l) => l.trim().startsWith(start)) || '';
+  assert.match(line('布局'), /CC0-1\.0/);
+  for (const [p, data] of files) if (p.endsWith('.layout')) assert.match(data.toString('utf8'), /license="CC0-1\.0"/, p);
+  assert.equal(notice.split('CC0').length, 2);
+  assert.match(text('assets/examples/picture/theme.xml'), /图片是程序画的，可以自由使用/);
+  assert.match(line('主题「夜湖」'), /图片是程序画的，可以自由使用/);
+  assert.match(line('其他主题'), /LGPL-2\.1-or-later.*https:\/\/github\.com\/Sraw\/youmo-ime/);
   for (const m of notice.matchAll(/licenses\/[\w.-]+\.txt/g)) assert.ok(files.has(m[0]), m[0]);
   // the crates linked in: the path ones are the project's own
   const lock = readFileSync(join(repo, 'lib', 'engine-rs', 'Cargo.lock'), 'utf8').split('[[package]]').slice(1);

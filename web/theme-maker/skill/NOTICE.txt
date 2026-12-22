@@ -17,5 +17,6 @@ The text, the scripts and the engine are part of youmo-ime, LGPL-2.1-or-later: L
   Material Icons（https://github.com/google/material-design-icons），有的改过或是自己画的。Apache License 2.0，licenses/Apache-2.0.txt。
 
 示例 assets/examples
-  主题和布局都是本项目自己写的，CC0-1.0：从它们改出来的，随便用、随便发，不用署名。
-  「夜湖」（picture）的背景图是用程序画的，不是照片，也是 CC0-1.0。
+  布局（layouts/）：CC0-1.0，每个文件的 <meta> 里写着。
+  主题「夜湖」（picture）：它的 theme.xml 里写着「图片是程序画的，可以自由使用」。
+  其他主题：随 App 的源码一起发布，LGPL-2.1-or-later，https://github.com/Sraw/youmo-ime，全文 LICENSE.txt。
