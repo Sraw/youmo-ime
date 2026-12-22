@@ -1155,7 +1155,6 @@ joy	J'O'Y	-6.87
 net	N'E'T	-6.87
 now	N'O'W	-6.87
 partners	P'A'R'T'N'E'R'S	-6.87
-Al	A'L	-6.88
 Brad	B'R'A'D	-6.88
 CMO	C'M'O	-6.88
 Donna	D'O'N'N'A	-6.88
@@ -1170,6 +1169,7 @@ TH	T'H	-6.88
 Vanke	V'A'N'K'E	-6.88
 XPS	X'P'S	-6.88
 YouTuber	Y'O'U'T'U'B'E'R	-6.88
+al	A'L	-6.88
 banner	B'A'N'N'E'R	-6.88
 bj	B'J	-6.88
 ch	C'H	-6.88
@@ -1445,13 +1445,13 @@ MMD	M'M'D	-7.06
 NHS	N'H'S	-7.06
 PCBA	P'C'B'A	-7.06
 TVOC	T'V'O'C	-7.06
-TWICE	T'W'I'C'E	-7.06
 VoIP	V'O'I'P	-7.06
 WSET	W'S'E'T	-7.06
 espresso	E'S'P'R'E'S'S'O	-7.06
 fusion	F'U'S'I'O'N	-7.06
 nm	N'M	-7.06
 podcast	P'O'D'C'A'S'T	-7.06
+twice	T'W'I'C'E	-7.06
 CentOS	C'E'N'T'O'S	-7.07
 Discuz	D'I'S'C'U'Z	-7.07
 HMI	H'M'I	-7.07
@@ -1968,6 +1968,7 @@ DLSS	D'L'S'S	-7.36
 Firebase	F'I'R'E'B'A'S'E	-7.36
 GMC	G'M'C	-7.36
 GTR	G'T'R	-7.36
+Hibernate	H'I'B'E'R'N'A'T'E	-7.36
 KOSE	K'O'S'E	-7.36
 MIPS	M'I'P'S	-7.36
 MotoGP	M'O'T'O'G'P	-7.36
@@ -1975,7 +1976,6 @@ OKCoin	O'K'C'O'I'N	-7.36
 PMS	P'M'S	-7.36
 SanDisk	S'A'N'D'I'S'K	-7.36
 download	D'O'W'N'L'O'A'D	-7.36
-hibernate	H'I'B'E'R'N'A'T'E	-7.36
 modem	M'O'D'E'M	-7.36
 Alcantara	A'L'C'A'N'T'A'R'A	-7.37
 Alipay	A'L'I'P'A'Y	-7.37
@@ -2270,6 +2270,7 @@ Mavic	M'A'V'I'C	-7.47
 Mbps	M'B'P'S	-7.47
 NodeJS	N'O'D'E'J'S	-7.47
 PPmoney	P'P'M'O'N'E'Y	-7.47
+Parallels	P'A'R'A'L'L'E'L'S	-7.47
 RabbitMQ	R'A'B'B'I'T'M'Q	-7.47
 Robotaxi	R'O'B'O'T'A'X'I	-7.47
 Stefan	S'T'E'F'A'N	-7.47
@@ -2281,7 +2282,6 @@ auto	A'U'T'O	-7.47
 cam	C'A'M	-7.47
 fantasy	F'A'N'T'A'S'Y	-7.47
 kayak	K'A'Y'A'K	-7.47
-parallels	P'A'R'A'L'L'E'L'S	-7.47
 queue	Q'U'E'U'E	-7.47
 webpack	W'E'B'P'A'C'K	-7.47
 AKIRA	A'K'I'R'A	-7.48
@@ -2664,6 +2664,7 @@ MBUX	M'B'U'X	-7.59
 NY	N'Y	-7.59
 NZ	N'Z	-7.59
 PES	P'E'S	-7.59
+Selenium	S'E'L'E'N'I'U'M	-7.59
 TSMC	T'S'M'C	-7.59
 ThinQ	T'H'I'N'Q	-7.59
 USCIS	U'S'C'I'S	-7.59
@@ -2680,7 +2681,6 @@ hotfix	H'O'T'F'I'X	-7.59
 move	M'O'V'E	-7.59
 phpMyAdmin	P'H'P'M'Y'A'D'M'I'N	-7.59
 pull	P'U'L'L	-7.59
-selenium	S'E'L'E'N'I'U'M	-7.59
 sonic	S'O'N'I'C	-7.59
 unreal	U'N'R'E'A'L	-7.59
 zone	Z'O'N'E	-7.59
@@ -3002,6 +3002,7 @@ Ahrefs	A'H'R'E'F'S	-7.69
 Arbitrum	A'R'B'I'T'R'U'M	-7.69
 BLDC	B'L'D'C	-7.69
 BRAVIA	B'R'A'V'I'A	-7.69
+CLANNAD	C'L'A'N'N'A'D	-7.69
 CPLD	C'P'L'D	-7.69
 Clarks	C'L'A'R'K'S	-7.69
 Dogecoin	D'O'G'E'C'O'I'N	-7.69
@@ -3031,7 +3032,6 @@ bear	B'E'A'R	-7.69
 byte	B'Y'T'E	-7.69
 cDNA	C'D'N'A	-7.69
 cable	C'A'B'L'E	-7.69
-clannad	C'L'A'N'N'A'D	-7.69
 deal	D'E'A'L	-7.69
 handler	H'A'N'D'L'E'R	-7.69
 kit	K'I'T	-7.69
@@ -3137,6 +3137,7 @@ total	T'O'T'A'L	-7.71
 void	V'O'I'D	-7.71
 wild	W'I'L'D	-7.71
 your	Y'O'U'R	-7.71
+ADHD	A'D'H'D	-7.72
 BitComet	B'I'T'C'O'M'E'T	-7.72
 BitLocker	B'I'T'L'O'C'K'E'R	-7.72
 COLMO	C'O'L'M'O	-7.72
@@ -3164,7 +3165,6 @@ TGI	T'G'I	-7.72
 Theranos	T'H'E'R'A'N'O'S	-7.72
 TradingView	T'R'A'D'I'N'G'V'I'E'W	-7.72
 VESA	V'E'S'A	-7.72
-adhd	A'D'H'D	-7.72
 axis	A'X'I'S	-7.72
 biubiu	B'I'U'B'I'U	-7.72
 blockchain	B'L'O'C'K'C'H'A'I'N	-7.72
@@ -3296,6 +3296,7 @@ Stelvio	S'T'E'L'V'I'O	-7.75
 Teambition	T'E'A'M'B'I'T'I'O'N	-7.75
 Vancouver	V'A'N'C'O'U'V'E'R	-7.75
 Vizio	V'I'Z'I'O	-7.75
+Whirlpool	W'H'I'R'L'P'O'O'L	-7.75
 WinPE	W'I'N'P'E	-7.75
 atmos	A'T'M'O'S	-7.75
 batch	B'A'T'C'H	-7.75
@@ -3315,7 +3316,6 @@ science	S'C'I'E'N'C'E	-7.75
 simple	S'I'M'P'L'E	-7.75
 tweet	T'W'E'E'T	-7.75
 very	V'E'R'Y	-7.75
-whirlpool	W'H'I'R'L'P'O'O'L	-7.75
 AirDrop	A'I'R'D'R'O'P	-7.76
 Altman	A'L'T'M'A'N	-7.76
 Bach	B'A'C'H	-7.76
@@ -3781,6 +3781,7 @@ Georgia	G'E'O'R'G'I'A	-7.85
 Harman	H'A'R'M'A'N	-7.85
 Intertek	I'N'T'E'R'T'E'K	-7.85
 JRPG	J'R'P'G	-7.85
+KOF	K'O'F	-7.85
 MacPro	M'A'C'P'R'O	-7.85
 Mondeo	M'O'N'D'E'O	-7.85
 OKLink	O'K'L'I'N'K	-7.85
@@ -3810,7 +3811,6 @@ indie	I'N'D'I'E	-7.85
 ink	I'N'K	-7.85
 ivy	I'V'Y	-7.85
 jewelry	J'E'W'E'L'R'Y	-7.85
-kof	K'O'F	-7.85
 million	M'I'L'L'I'O'N	-7.85
 prism	P'R'I'S'M	-7.85
 terminal	T'E'R'M'I'N'A'L	-7.85
@@ -3992,6 +3992,7 @@ RealSense	R'E'A'L'S'E'N'S'E	-7.88
 SmartThings	S'M'A'R'T'T'H'I'N'G'S	-7.88
 Sora	S'O'R'A	-7.88
 Steem	S'T'E'E'M	-7.88
+Submariner	S'U'B'M'A'R'I'N'E'R	-7.88
 TLD	T'L'D	-7.88
 Torvalds	T'O'R'V'A'L'D'S	-7.88
 Ulthera	U'L'T'H'E'R'A	-7.88
@@ -4020,7 +4021,6 @@ software	S'O'F'T'W'A'R'E	-7.88
 sound	S'O'U'N'D	-7.88
 standard	S'T'A'N'D'A'R'D	-7.88
 str	S'T'R	-7.88
-submariner	S'U'B'M'A'R'I'N'E'R	-7.88
 tapestry	T'A'P'E'S'T'R'Y	-7.88
 then	T'H'E'N	-7.88
 tok	T'O'K	-7.88
@@ -4077,6 +4077,7 @@ AVCHD	A'V'C'H'D	-7.9
 Algorand	A'L'G'O'R'A'N'D	-7.9
 Altaba	A'L'T'A'B'A	-7.9
 Boxster	B'O'X'S'T'E'R	-7.9
+Caterpillar	C'A'T'E'R'P'I'L'L'A'R	-7.9
 ChromeOS	C'H'R'O'M'E'O'S	-7.9
 CryptoKitties	C'R'Y'P'T'O'K'I'T'T'I'E'S	-7.9
 DEHP	D'E'H'P	-7.9
@@ -4097,6 +4098,7 @@ KingNet	K'I'N'G'N'E'T	-7.9
 MIIT	M'I'I'T	-7.9
 Matplotlib	M'A'T'P'L'O'T'L'I'B	-7.9
 Monero	M'O'N'E'R'O	-7.9
+NTP	N'T'P	-7.9
 PureVPN	P'U'R'E'V'P'N	-7.9
 PwC	P'W'C	-7.9
 Ricoh	R'I'C'O'H	-7.9
@@ -4107,7 +4109,6 @@ WebDAV	W'E'B'D'A'V	-7.9
 attention	A'T'T'E'N'T'I'O'N	-7.9
 baccarat	B'A'C'C'A'R'A'T	-7.9
 camp	C'A'M'P	-7.9
-caterpillar	C'A'T'E'R'P'I'L'L'A'R	-7.9
 compound	C'O'M'P'O'U'N'D	-7.9
 cosme	C'O'S'M'E	-7.9
 course	C'O'U'R'S'E	-7.9
@@ -4121,7 +4122,6 @@ inline	I'N'L'I'N'E	-7.9
 journal	J'O'U'R'N'A'L	-7.9
 keyword	K'E'Y'W'O'R'D	-7.9
 mmWave	M'M'W'A'V'E	-7.9
-ntp	N'T'P	-7.9
 okay	O'K'A'Y	-7.9
 property	P'R'O'P'E'R'T'Y	-7.9
 radio	R'A'D'I'O	-7.9
@@ -4726,6 +4726,7 @@ ReentrantLock	R'E'E'N'T'R'A'N'T'L'O'C'K	-8.04
 SOTA	S'O'T'A	-8.04
 SocialBeta	S'O'C'I'A'L'B'E'T'A	-8.04
 Sogou	S'O'G'O'U	-8.04
+TLC	T'L'C	-8.04
 Watsons	W'A'T'S'O'N'S	-8.04
 Wowhead	W'O'W'H'E'A'D	-8.04
 Xerox	X'E'R'O'X	-8.04
@@ -4749,7 +4750,6 @@ sort	S'O'R'T	-8.04
 spy	S'P'Y	-8.04
 tbc	T'B'C	-8.04
 threads	T'H'R'E'A'D'S	-8.04
-tlc	T'L'C	-8.04
 AVEDA	A'V'E'D'A	-8.05
 CLIO	C'L'I'O	-8.05
 CPBL	C'P'B'L	-8.05
@@ -5150,10 +5150,10 @@ webmail	W'E'B'M'A'I'L	-8.16
 Cinebench	C'I'N'E'B'E'N'C'H	-8.17
 CommonJS	C'O'M'M'O'N'J'S	-8.17
 Cygwin	C'Y'G'W'I'N	-8.17
-Deepfake	D'E'E'P'F'A'K'E	-8.17
 GSMArena	G'S'M'A'R'E'N'A	-8.17
 Longines	L'O'N'G'I'N'E'S	-8.17
 Macan	M'A'C'A'N	-8.17
+NFS	N'F'S	-8.17
 TechNet	T'E'C'H'N'E'T	-8.17
 Webtoon	W'E'B'T'O'O'N	-8.17
 XPath	X'P'A'T'H	-8.17
@@ -5165,6 +5165,7 @@ challenge	C'H'A'L'L'E'N'G'E	-8.17
 checking	C'H'E'C'K'I'N'G	-8.17
 commander	C'O'M'M'A'N'D'E'R	-8.17
 critical	C'R'I'T'I'C'A'L	-8.17
+deepfake	D'E'E'P'F'A'K'E	-8.17
 disable	D'I'S'A'B'L'E	-8.17
 dive	D'I'V'E	-8.17
 encore	E'N'C'O'R'E	-8.17
@@ -5175,7 +5176,6 @@ like	L'I'K'E	-8.17
 mapper	M'A'P'P'E'R	-8.17
 mission	M'I'S'S'I'O'N	-8.17
 mobile	M'O'B'I'L'E	-8.17
-nfs	N'F'S	-8.17
 payment	P'A'Y'M'E'N'T	-8.17
 planet	P'L'A'N'E'T	-8.17
 plurk	P'L'U'R'K	-8.17
@@ -5640,8 +5640,8 @@ ppl	P'P'L	-8.74
 wikia	W'I'K'I'A	-8.74
 Sanrio	S'A'N'R'I'O	-8.75
 pancake	P'A'N'C'A'K'E	-8.75
-Keepalive	K'E'E'P'A'L'I'V'E	-8.76
 awp	A'W'P	-8.76
+keepalive	K'E'E'P'A'L'I'V'E	-8.76
 monopoly	M'O'N'O'P'O'L'Y	-8.76
 smartphone	S'M'A'R'T'P'H'O'N'E	-8.76
 stats	S'T'A'T'S	-8.76

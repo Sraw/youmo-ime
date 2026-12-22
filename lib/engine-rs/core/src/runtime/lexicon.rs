@@ -742,7 +742,7 @@ impl<'d> Lexicon<'d> {
         }
         let mut latin = Vec::new();
         for e in entries {
-            if was.contains(&e) || !side.model.knows(&e) {
+            if was.contains(&e) || !side.model.knows(&e) || side.model.pinned_alone(&e) {
                 if !was.contains(&e) {
                     side.model.list_latin(&e);
                 }

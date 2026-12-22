@@ -639,9 +639,14 @@ impl LearnLog {
         self.write(LearnRecord::EnCorrect { minute, word: word.to_vec() });
     }
 
-    /// Forgets the English [word]: uses, pairs, and whether it was added or never corrected.
+    /// Forgets the English [word]: uses, pairs, whether it was added or never corrected, and its pins in pinyin,
+    /// which would show it on.
     pub fn forget_english(&mut self, word: &[u16]) {
-        let minute = self.stamp(false).minute;
+        let stamp = self.stamp(false);
+        let minute = stamp.minute;
+        for unpin in self.pins_of(word, minute, stamp.day) {
+            self.write(unpin);
+        }
         self.write(LearnRecord::EnForget { minute, word: word.to_vec() });
     }
 

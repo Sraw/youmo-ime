@@ -219,8 +219,8 @@
 
 ### PY-365 [P1] 换了文字包，自己固定过的英文写法还在
 - **前提**：旧的文字包，`store` 能打出 store 和 Store。
-- **操作**：打 `store`，长按「Store」选 **固定首位**；导入新的文字包（只有 store）；再打 `store`。
-- **预期**：「Store」还排第一，store 在它后面；只是选过、没固定的写法不再出。
+- **操作**：打 `store`，长按「Store」选 **固定首位**；再打 `wodestore` 固定「我的Store」；导入新的文字包（只有 store）；再打 `store`、`wodestore`；各自长按 **取消固定**，再打一次。
+- **预期**：「Store」「我的Store」还排第一，store、我的store 在后面；取消固定后马上不再出（英文词库里也有这个词时还出）；只是选过、没固定的写法不再出。固定过的英文词在英文词库或 App 的词表里删掉后，不再因为固定而出现，重启后也一样。
 - **JVM**：Rust `a_latin_words_form_the_pack_no_longer_has_is_still_typed_where_the_user_pinned_it`；设备上不跑。
 
 ### PY-163 [P1] 14 键音节条点定的音节照样按模糊音读

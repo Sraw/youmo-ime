@@ -188,13 +188,13 @@ impl HabitCounts {
     // pinned words count as typed at their pinned readings for good
     fn pinned(&mut self, user: &mut UserModel, state: &LearnState) {
         let mut words: HashMap<i32, Vec<Vec<i32>>> = HashMap::new();
+        // the pack has one form of a Latin word (store): another, pinned while a pack had it (Store), is the user's
+        let latin: Vec<Entry> =
+            state.pins.values().filter_map(|p| entry(&p.text, &p.reading)).flat_map(|e| latin_runs(&e)).collect();
+        user.list_pinned(&latin);
         for pin in state.pins.values() {
             let Some(e) = entry(&pin.text, &pin.reading) else { continue };
-            let mut id = self.id(user, state, &pin.text, &pin.reading);
-            // the pack has one form of a Latin word (store): another, pinned while a pack had it (Store), is the user's
-            if id == NO_WORD && e.syllables.iter().all(|&s| is_letter(s)) {
-                id = user.list_latin(&e);
-            }
+            let id = self.id(user, state, &pin.text, &pin.reading);
             if id != NO_WORD {
                 words.entry(id).or_default().push(e.syllables);
             }
@@ -336,6 +336,20 @@ fn find(user: &mut UserModel, state: &LearnState, text: &[u16], reading: &[u16])
         return first;
     }
     state.mine.get(text).and_then(|m| entry(text, &m.reading)).map_or(NO_WORD, |e| user.known(&e))
+}
+
+// the words of [e] spelt by letters, each run of them one: APP of 我的APP
+fn latin_runs(e: &Entry) -> Vec<Entry> {
+    let text = String::from_utf16_lossy(&e.text);
+    let chars: Vec<char> = text.chars().collect();
+    if chars.len() != e.syllables.len() {
+        return Vec::new();
+    }
+    let read: Vec<(char, i32)> = chars.into_iter().zip(e.syllables.iter().copied()).collect();
+    read.chunk_by(|a, b| is_letter(a.1) == is_letter(b.1))
+        .filter(|run| is_letter(run[0].1))
+        .map(|run| Entry::new(run.iter().map(|r| r.0 as u16).collect(), run.iter().map(|r| r.1).collect()))
+        .collect()
 }
 
 fn from(state: &LearnState) -> i32 {
