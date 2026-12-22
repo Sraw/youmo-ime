@@ -939,3 +939,11 @@ test('a select= read back into the choosers that wrote it; one they cannot make 
   }
   for (const s of ['bar', 'key, popup', 'qwerty/q, nine/q', '@landscape @dark key', '@nope key', 'key:first', 'kye']) assert.equal(parse(s), null, s);
 });
+
+test('a colour worked out from another, in words', () => {
+  const said = (v) => globalThis.YoumoPanels.expression(F, v);
+  assert.deepEqual(['@key', '@mine', 'darker(@key, 8%)', 'lighter(@bar, 5%)', 'alpha(@keyText, 40%)', 'mix(@key, @bar, 50%)', 'system(primary, #6750a4)', 'follow', 'darker(lighter(@key, 1%), 2%)'].map(said),
+    ['跟「字母键底色」走', '跟「mine」走', '比「字母键底色」深 8%', '比「候选栏底色」浅 5%', '「字母键的字」，不透明度 40%', '「字母键底色」和「候选栏底色」混在一起', '跟手机的主题色走', '跟键盘底色走', '算出来的颜色']);
+  // every colour the form lists has its words
+  for (const [, names] of F.COLOR_GROUPS) for (const n of names) assert.match(F.COLOR_LABEL[n] || '', /[\u4e00-\u9fff]/, n);
+});

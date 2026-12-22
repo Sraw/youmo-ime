@@ -15,6 +15,22 @@
     return out;
   };
 
+  /** A colour's expression in words: what it follows, and how it differs from that. */
+  panels.expression = (F, v) => {
+    const t = String(v).trim();
+    const name = (n) => '「' + (F.COLOR_LABEL[n] || n) + '」';
+    if (t === 'follow') return '跟键盘底色走';
+    if (t === 'transparent') return '透明';
+    let m = /^@([\w-]+)$/.exec(t);
+    if (m) return '跟' + name(m[1]) + '走';
+    m = /^(darker|lighter|alpha)\(\s*@([\w-]+)\s*,\s*([\d.]+%)\s*\)$/.exec(t);
+    if (m) return m[1] === 'alpha' ? name(m[2]) + '，不透明度 ' + m[3] : '比' + name(m[2]) + (m[1] === 'darker' ? '深 ' : '浅 ') + m[3];
+    m = /^mix\(\s*@([\w-]+)\s*,\s*@([\w-]+)\s*,\s*([\d.]+%)\s*\)$/.exec(t);
+    if (m) return name(m[1]) + '和' + name(m[2]) + '混在一起';
+    if (/^system\(/.test(t)) return '跟手机的主题色走';
+    return '算出来的颜色';
+  };
+
   /** A form's value as the text theme.xml has for a property of [kind]; null where it is not set. */
   panels.text = (F, kind, v, o = {}) => {
     if (v == null || v === '') return null;
@@ -123,19 +139,18 @@
   const color = (value, change, F) => {
     const hex = F.parseHex(value);
     const text = h('input', { type: 'text', className: 'expr', value: value ?? '', placeholder: '#rrggbb、@名字、darker(@key, 8%)…' });
-    const pick = h('input', { type: 'color', value: hex ? hex.rgb : '#000000' });
-    const alpha = h('input', { type: 'range', min: 0, max: 100, value: hex ? hex.opacity : 100, title: '不透明度' });
-    // an expression (`@key`, `darker(@key, 8%)`) is no colour the picker could show: touching it would write black
-    if (value != null && !hex) {
-      pick.disabled = true;
-      alpha.disabled = true;
-      pick.title = '这是表达式，在右边的文字框里改';
-    }
+    // an expression (`@key`, `darker(@key, 8%)`) shown as the colour it is; picking another writes that one in its place
+    const now = hex || (value != null && panels.colorOf ? panels.colorOf(value) : null);
+    const pick = h('input', { type: 'color', value: now ? now.rgb : '#000000', title: value == null ? '没有设：点一下选颜色' : '选颜色' });
+    const alpha = h('input', { type: 'range', min: 0, max: 100, value: now ? now.opacity : 100, title: '不透明度' });
+    // black here is no colour of the theme's, and the slider alone would write it
+    if (!now) { pick.className = 'unset'; alpha.disabled = true; }
+    const follows = value != null && !hex ? h('span', { className: 'muted follows', textContent: panels.expression(F, value) }) : null;
     const fromPicker = () => change(F.hexOf(pick.value, +alpha.value));
     pick.addEventListener('change', fromPicker);
     alpha.addEventListener('change', fromPicker);
     text.addEventListener('change', () => change(text.value.trim() === '' ? null : text.value.trim()));
-    return h('span', { className: 'color' }, pick, alpha, text);
+    return h('span', { className: 'color' }, pick, alpha, text, follows);
   };
 
   // which folded parts are open, kept while the page is

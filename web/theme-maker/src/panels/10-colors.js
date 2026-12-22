@@ -122,13 +122,13 @@
     const d = api.doc();
     const which = version(d.xml, api.env().dark);
     const own = F.colors(d.xml, which);
-    const colorRow = (n, ...controls) => { const r = row(n, ...controls); r.dataset.color = n; return r; };
+    const colorRow = (n, ...controls) => { const r = row(F.COLOR_LABEL[n] || n, ...controls); r.dataset.color = n; r.title = n; return r; };
     const vs = F.variants(d.xml);
     // a dark-only theme offers a light version (both then of its colours), never to drop its dark one (R25 web-4)
     const darkOnly = vs.join() === 'dark';
     const box = h('input', { type: 'checkbox', checked: darkOnly ? false : vs.includes('dark'), on: { change: () => api.apply((x) => ops.dark(x, darkOnly || box.checked)) } });
     el.append(
-      h('p', { className: 'muted' }, '写的是' + (which === 'dark' ? '深色' : '浅色') + '版的颜色' + (vs.length > 1 ? '（顶栏切浅/深）' : '') + '。可以用取色器，也可以写表达式：@key、darker(@key, 8%)、system(primary, #6750a4)。'),
+      h('p', { className: 'muted' }, '改的是' + (which === 'dark' ? '深色' : '浅色') + '版的颜色' + (vs.length > 1 ? '（顶栏切浅色、深色）' : '') + '。点色块选颜色，拖条调透明；写着「跟…走」的会跟着那个颜色变，选了新颜色就不跟了。'),
       row(darkOnly ? '这个主题有浅色版' : '这个主题有深色版', box),
     );
     const pictureButton = h('button', { type: 'button', textContent: '从背景图取色', disabled: !F.picture(d.xml), on: { click: async () => {

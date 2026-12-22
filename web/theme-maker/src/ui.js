@@ -62,6 +62,7 @@
   let edited = false;
   let keeping = null;
   let problems = [];
+  let lastTheme = null; // the last that could be read
   // said in the problems till the next edit (min-app= filled in)
   let notice = null;
   let barH = 0;
@@ -369,16 +370,19 @@
     return { scene: r.scene, looks: l.looks, pre, height: pre + r.scene.height };
   }
 
+  PANELS.colorOf = (expr) => colorOf(expr);
   let resolved = { xml: null, dark: null, of: new Map() };
   /** The engine reads the expression as a colour of the theme's own. */
   function colorOf(expr) {
-    if (expr == null || !theme) return null;
+    // a theme with a mistake in it still shows its other colours: as they last were
+    const read = theme || lastTheme;
+    if (expr == null || !read) return null;
     const xml = history.current.xml;
     if (resolved.xml !== xml || resolved.dark !== env.dark) resolved = { xml, dark: env.dark, of: new Map() };
     if (!resolved.of.has(expr)) {
       const at = /^@([\w-]+)$/.exec(expr.trim());
       const hex = F.parseHex(expr);
-      let argb = at ? theme.info(env.dark).colors[at[1]] : hex ? expr.trim() : null;
+      let argb = at ? read.info(env.dark).colors[at[1]] : hex ? expr.trim() : null;
       if (!at && !hex) {
         const probe = 'zzShown';
         const vs = F.variants(xml);
@@ -567,6 +571,7 @@
     checked = { d, env: envKey, board, m, r };
     scene = r.scene;
     theme = r.theme;
+    if (theme) lastTheme = theme;
     showProblems(PANELS.said.tidy(r.problems, d.xml));
     if (!scene) return;
     let bar = null;

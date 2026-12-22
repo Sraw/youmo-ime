@@ -164,7 +164,7 @@
 
   /** The app's colours in words; one of the theme's own has none. */
   const COLOR_LABEL = {
-    background: '键盘背景', keyboard: '键盘底色（平铺时）', spaceBar: '空格条（平铺时）',
+    background: '键盘背景', keyboard: '平铺的键盘', spaceBar: '平铺的空格条',
     key: '字母键底色', altKey: '功能键底色', accentKey: '回车键底色', keyPressHighlight: '按下时盖的颜色', keyShadow: '按键阴影', keyBorder: '按键描边',
     keyText: '字母键的字', altKeyText: '功能键的字', accentKeyText: '回车键的字', keyHint: '角标和小图标',
     bar: '候选栏底色', candidateText: '候选字', candidateLabel: '候选的序号', candidateComment: '候选的注释', toolbarIcon: '工具栏图标',

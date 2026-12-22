@@ -122,3 +122,5 @@ button.lead { background: var(--accent); color: var(--accent-ink); border-color:
 #problems button.link { color: var(--accent); margin-left: 12px; font-size: 12px; }
 #problems li { cursor: default; }
 .row.spotted { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 4px; }
+.color input[type="color"].unset { opacity: .3; }
+.color .follows { flex-basis: 100%; font-size: 12px; }
