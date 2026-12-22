@@ -1213,13 +1213,13 @@
 - **JVM**：`ToolbarCommandsHostTest.aCommandOfALaterVersionIsThePresetAndKept`；ime-core `SwipeSlotsTest.aLaterVersionsCommandIsKeptTillItsWayIsSet`、Rust 同名的一条；翻转的 `SwipeSlotsTest.aLaterVersionsCommandGoesWithItsSlotWhenFlipped`、Rust `a_later_versions_command_flips_with_its_way`； `every_command_is_read_back_as_stored`；`PopupOverridesFragmentTest.Dialog.theDialogsOkWritesTheWaysChangedAlone`、Rust `a_dialogs_ok_writes_the_ways_changed_alone`、`only_what_is_done_here_is_offered_and_one_stored_stays_shown`（iOS 和鸿蒙各一条）；鸿蒙的 harness `KeySwipesHarness/voiceCommandRunsVoice`；改名的键带着走：`RenamedKeysTest.aLaterVersionsCommandGoesAlongToTheNewName`。
 
 
-### KB-394 [P1] 选命令的列表分组：三个平台同一份分组
+### KB-394 [P1] 选命令时一组一个标签页：三个平台同一份分组
 - **前提**：B0。
-- **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，从头滚到尾看命令列表；再到滑动列里点一行，点 **加命令…** 看一遍。iPhone、鸿蒙上同样看。
-- **预期**：命令分在六个标题下，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标与选择」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「输入法与键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画与声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；标题点不了，当前的命令照旧选中。加命令… 一样分组，没有滑选和「笔画与声调」这一组。安卓界面是英文、繁体时标题跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组不出现。宠物的手势列表不分组，次序照旧。
-- **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
-- **iOS**：手工照做（命令的选择器和「加命令…」菜单里的分节标题）。
-- **鸿蒙**：手工照做（标题 id `swipes-group-<组>`）。
+- **操作**：在 **按键字符和快捷键** 里点 a，下滑点 **换**，逐个点标签看一遍，再左右滑换页，选「笔画声调」里的「四声」；再点 **换**；换到别的标签看哪个标签有圆点；再到滑动列里点一行，点 **加命令…** 看一遍；**手势** 页点 **两指上滑**，换几个标签，点 **无**。安卓上横屏、字体最大、深色下各看一次。iPhone、鸿蒙上同样看。
+- **预期**：命令分在六个标签页里，依次是「编辑」（复制、剪切、粘贴、撤销、重做、清除、恢复刚删除的、编辑菜单）、「光标」（全选、光标到开头、光标到结尾、选中至文首、选中至文尾、滑选）、「面板」（剪贴板、快速输入、表情、语音输入、符号面板、数字键盘、拆字）、「键盘」（悬浮键盘、切键盘、切输入法、选输入法、收起键盘、展开/收起工具栏）、「开关」（切简繁、全角、中英文标点、候选词注音、手写）、「笔画声调」（横竖撇点折、切换笔画/声调筛选、一声、二声、三声、四声）；每行有图标和名字。第一次打开停在「光标」，「全选」打着勾；第二次停在「笔画声调」，「四声」打着勾、看得见，换到别的标签时「笔画声调」上还有圆点。换页时对话框的高度、标签和按钮都不动。加命令… 一样分标签，没有滑选和「笔画声调」这一页，没有打勾的，停在第一页。**无** 在标签上面（安卓横屏时在 **取消** 那一行），换到哪一页都看得见，点了就选中。安卓界面是英文、繁体时标签跟着换（iPhone 版和鸿蒙版界面只有简体中文）。iPhone 和鸿蒙上只列做得到的，空的组没有标签。宠物的手势列表不分组，次序照旧。
+- **JVM**：`KeyShortcutsPageScreenshotTest.theDialogsAKeyOpens`（图 `dialog_commands`）、`PopupOverridesFragmentTest` 的加命令…、`GestureSettingsFragmentTest`（停在哪一页、各页的命令、高度不变、**无**、读屏念的、横屏最大字体）；binding `RustCommandGroupsTest`；Rust `the_commands_are_listed_under_six_groups_each_in_the_tables_order`、`the_pickers_commands_come_under_their_groups`（iOS）、`swipe_page_tests`（鸿蒙）；设备上看一遍。
+- **iOS**：手工照做（点 **命令** 一行、「加命令…」、手势页的一行，进去是标签和列表）。
+- **鸿蒙**：手工照做（标签 id `swipes-group-<组>`、`gestures-group-<组>`）。
 ### KB-377 [P1] 鸿蒙：多行框的回车是「完成」时，长按回车照样换行
 - **前提**：鸿蒙；一个报多行（inputPattern MULTILINE）、回车是「完成」的框。ArkUI 的 TextArea、TextInput 都报 inputPattern -1（见 KB-370 的记录），只有自己用 `inputMethod.getController().attach` 叫键盘的框能报 MULTILINE：把 `harmony-testbed` 里 custom 页的 `terminal` 临时改成 `TextInputType.MULTILINE`、`EnterKeyType.DONE` 编一份（不提交）照做。
 - **操作**：打几个字，长按回车，不挪手指松开；打 ni 不上屏，再长按回车不挪松开。
@@ -1270,7 +1270,7 @@
 - **前提**：B0，点「普通」框，没在打字。
 - **操作**：两指按在 s、k 上一起往下滑；再往下滑一次；两指往上滑；在 **按键 → 手势** 把 **两指下滑** 设成 **无**，往下滑；把 **两指上滑** 设成 **收起键盘**，往上滑；再把 **两指手势** 关掉，往上滑。
 - **预期**：第一次下滑工具栏展开，第二次收起；默认的上滑什么都不做；下滑设成无后工具栏不动；上滑设成收起键盘后键盘收起；关掉后不收。每次都什么也没打出。
-- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedUnderTheKeySwipesGroupsOrSetToNone`（命令按按键滑动的分组列出，**无** 是对话框的按钮）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
+- **JVM**：`TwoFingerUatTest.twoFingersDownOpenAndShutTheToolbarTillSetToNoneAndUpHidesWhenSetSo`、`GestureSettingsFragmentTest.aWaysCommandIsPickedFromItsGroupsTabOrSetToNone`（命令和按键滑动一样分标签页，**无** 在标签上面）；Rust `two_finger::tests` 的存取、各平台门的 `…offered_under_the_key_swipes_groups…`。
 - **iOS**：`TypingHarnessTests.testTwoFingerSwipes`（下滑出工具栏、上滑设成收起键盘那一半）。
 - **鸿蒙**：手工照做；两指滑的认法和 KB-451 的 `KeySwipesHarness/twoFingersLeftFlipToTonesAndALineIsATone` 是同一段代码。
 

@@ -1979,6 +1979,20 @@ case("ST-115", needs="jvm:PackLayoutRefusedTest.aLayoutTheEngineRefusesDrawsTheA
 case("ST-116", needs="manual:主题制作网页；在电脑浏览器上手工跑（只有深色版的主题从背景图取色、勾「这个主题有浅色版」）")(lambda d: None)
 
 
+def command_tab(d, command):
+    """the commands' picker turned to the tab [command] is on, scrolled to it: opened on the chosen one's, else the first"""
+    for tab in (None, "编辑", "光标", "面板", "键盘", "开关", "笔画声调"):
+        if tab and not d.screen().find(text=tab, where="all"):
+            continue
+        if tab:
+            d.tap_text(tab, where="all", scroll=False, after=0.6)
+        for _ in range(2):
+            if d.screen().find(text=command, where="all"):
+                return
+            dialog_scroll(d)
+    raise Blocked(f"命令的标签页里没有「{command}」")
+
+
 @case("ST-120", base="B0-设置", mutates=True, visual=True)
 def st120(d):
     pinyin_keyboard(d, "九键")
@@ -1991,11 +2005,7 @@ def st120(d):
     if len(change) != 1:
         raise Blocked(f"上滑卡片里的「换」不是一个：{s.texts()[-16:]}")
     d.tap(change[0].c, 0.8)
-    # the five strokes at the list's end
-    for _ in range(4):
-        if any(n.text == "笔画：折" for n in d.screen().app()):
-            break
-        dialog_scroll(d)
+    command_tab(d, "笔画：折")
     s = d.wait(lambda s: s if any(n.text == "笔画：折" for n in s.app()) else None, 5, what="命令列表里的笔画")
     strokes = [t for t in ("笔画：横", "笔画：竖", "笔画：撇", "笔画：点", "笔画：折") if any(n.text == t for n in s.app())]
     d.shot("app", "命令列表：五种笔画")

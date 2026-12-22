@@ -227,7 +227,7 @@ class PopupOverridesFragmentTest {
                 KeyboardHarness.all(dialog.window!!.decorView).filterIsInstance<MaterialButton>()
                     .filter { it.text == st.s(R.string.shortcut_change) }.toList().last().performClick()
                 st.idle()
-                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Cut), 0)
+                CommandPicks().pick(KeyCommand.Cut)
                 org.robolectric.shadows.ShadowLooper.idleMainLooper(1, java.util.concurrent.TimeUnit.SECONDS)
                 awaitNotes { note !in shown() }
                 assertFalse(shown().toString(), note in shown())
@@ -1133,7 +1133,7 @@ class PopupOverridesFragmentTest {
                 assertFalse("a stroke: greyed", box.isEnabled)
                 KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
                 st.idle()
-                (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(KeyCommand.Copy), 0)
+                CommandPicks().pick(KeyCommand.Copy)
                 st.idle()
                 assertTrue("Copy, named: it can be ticked", box.isEnabled)
                 dismiss()
@@ -1171,7 +1171,7 @@ class PopupOverridesFragmentTest {
                 fun change(to: KeyCommand) {
                     KeyboardHarness.all(window!!.decorView).filterIsInstance<TextView>().first { it.isShown && it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
                     st.idle()
-                    (ShadowDialog.getLatestDialog() as AlertDialog).listView.performItemClick(null, KeyCommand.entries.indexOf(to), 0)
+                    CommandPicks().pick(to)
                     st.idle()
                 }
                 change(KeyCommand.Paste)
@@ -1356,12 +1356,13 @@ class PopupOverridesFragmentTest {
                 assertTrue(texts().none { it == st.s(R.string.long_press_make_first) })
                 button(R.string.scroll_list_add_command)
                 val label = st.s(org.fcitx.fcitx5.android.input.keyboard.KeyShortcutLooks.of(command).label)
-                // under the groups' names, as a way's picker has them
-                val offered = (ShadowDialog.getLatestDialog() as AlertDialog).listView
-                val items = (0 until offered.adapter.count).map { offered.adapter.getItem(it).toString() }
-                assertEquals(items.toString(), st.s(R.string.shortcut_group_edit), items[0])
-                assertTrue(items.toString(), st.s(R.string.shortcut_group_stroke) !in items)
-                offered.performItemClick(null, items.indexOf(label), 0)
+                // a tab a group, as a way's picker has them; nothing chosen, so opened on the first
+                val picks = CommandPicks()
+                assertEquals(st.s(R.string.shortcut_group_edit), picks.openTab())
+                assertFalse(picks.tabNames().toString(), st.s(R.string.shortcut_group_stroke) in picks.tabNames())
+                assertNull(picks.none())
+                assertTrue(picks.marked().isEmpty() && (0 until picks.tabs.tabCount).all { picks.tabs.getTabAt(it)!!.badge == null })
+                picks.pick(command)
                 st.idle()
                 // drawn as its icon, said by its name; a text of the same name is another item
                 assertTrue(KeyboardHarness.all(window!!.decorView).any { it.contentDescription?.toString() == label && it.hasOnClickListeners() })

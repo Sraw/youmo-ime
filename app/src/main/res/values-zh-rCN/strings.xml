@@ -1635,11 +1635,12 @@
     <string name="paste_lines_in_terminal">多行内容请用终端自己的粘贴（长按）</string>
     <string name="nothing_to_cut">没有内容可以剪切</string>
     <string name="shortcut_group_edit">编辑</string>
-    <string name="shortcut_group_cursor">光标与选择</string>
+    <string name="shortcut_group_cursor">光标</string>
     <string name="shortcut_group_panel">面板</string>
-    <string name="shortcut_group_keyboard">输入法与键盘</string>
+    <string name="shortcut_group_keyboard">键盘</string>
     <string name="shortcut_group_switch">开关</string>
-    <string name="shortcut_group_stroke">笔画与声调</string>
+    <string name="shortcut_group_stroke">笔画声调</string>
+    <string name="shortcut_group_has_chosen">有选中的命令</string>
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>

@@ -1635,11 +1635,12 @@
     <string name="paste_lines_in_terminal">多行內容請用終端機自己的貼上（長按）</string>
     <string name="nothing_to_cut">沒有內容可以剪下</string>
     <string name="shortcut_group_edit">編輯</string>
-    <string name="shortcut_group_cursor">游標與選取</string>
+    <string name="shortcut_group_cursor">游標</string>
     <string name="shortcut_group_panel">面板</string>
-    <string name="shortcut_group_keyboard">輸入法與鍵盤</string>
+    <string name="shortcut_group_keyboard">鍵盤</string>
     <string name="shortcut_group_switch">開關</string>
-    <string name="shortcut_group_stroke">筆畫與聲調</string>
+    <string name="shortcut_group_stroke">筆畫聲調</string>
+    <string name="shortcut_group_has_chosen">有選中的命令</string>
     <string name="shortcut_command">命令</string>
     <string name="shortcut_command_is">%1$s：%2$s</string>
     <string name="shortcut_text">文字</string>

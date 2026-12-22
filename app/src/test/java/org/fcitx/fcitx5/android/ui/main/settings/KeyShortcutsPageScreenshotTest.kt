@@ -254,25 +254,15 @@ class KeyShortcutsPageScreenshotTest {
         KeyboardHarness.all(letter.window!!.decorView).filterIsInstance<TextView>()
             .first { it.text.toString() == st.s(R.string.shortcut_change) }.performClick()
         st.idle()
-        val commands = KeyboardHarness.all((ShadowDialog.getLatestDialog() as AlertDialog).window!!.decorView)
-            .filterIsInstance<TextView>().map { it.text.toString() }.toList()
-        // opened at the one chosen, under its group's name
-        assertTrue(commands.toString(), st.s(R.string.shortcut_select_all) in commands && st.s(R.string.shortcut_group_cursor) in commands)
-        // past the dialog's first screen: the list's own items, not the rows drawn
-        val offered = (ShadowDialog.getLatestDialog() as AlertDialog).listView.adapter.let { a -> (0 until a.count).map { a.getItem(it).toString() } }
-        assertTrue(offered.toString(), st.s(R.string.shortcut_voice) in offered)
-        assertEquals(offered.toString(), offered.indexOf(st.s(R.string.shortcut_clipboard)) + 1, offered.indexOf(st.s(R.string.quick_phrases)))
-        // the commands under their groups' names, which are no items to pick
+        // a tab a group, opened on the chosen one's
+        val picks = CommandPicks()
         val groups = listOf(
             R.string.shortcut_group_edit, R.string.shortcut_group_cursor, R.string.shortcut_group_panel,
             R.string.shortcut_group_keyboard, R.string.shortcut_group_switch, R.string.shortcut_group_stroke,
         ).map(st::s)
-        assertEquals(groups, offered.filter { it in groups })
-        assertEquals(listOf(groups[0], st.s(R.string.shortcut_copy)), offered.take(2))
-        assertEquals(offered.indexOf(groups[1]) + 1, offered.indexOf(st.s(R.string.shortcut_select_all)))
-        val listView = (ShadowDialog.getLatestDialog() as AlertDialog).listView
-        assertFalse(listView.adapter.isEnabled(0))
-        assertEquals("the command set is the one chosen", offered.indexOf(st.s(R.string.shortcut_select_all)), listView.checkedItemPosition)
+        assertEquals(groups, picks.tabNames())
+        assertEquals(st.s(R.string.shortcut_group_cursor), picks.openTab())
+        assertEquals("the command set is the one marked", listOf(st.s(R.string.shortcut_select_all)), picks.marked())
         captureScreen("dialog_commands")
         (ShadowDialog.getLatestDialog() as AlertDialog).dismiss()
         letter.dismiss()
