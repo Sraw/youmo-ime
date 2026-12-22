@@ -744,6 +744,7 @@ fn a_reading_taken_moves_with_one_taken_or_given_back_before_it() {
         let tapped = s.mark(4);
         s.bar(&tapped, reading);
     }
+    assert_eq!(code(&s.end()), "ni han'na");
     assert_eq!(code(&s.key('\'')), "ni han'na'");
 
     let (mut s, na) = changed();
