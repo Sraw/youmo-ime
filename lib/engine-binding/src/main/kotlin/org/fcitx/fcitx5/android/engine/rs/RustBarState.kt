@@ -262,7 +262,7 @@ object RustBarRules {
     /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
         buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu)
-    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
+    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons(), flag(), flag(), flag()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
 
     private const val CLIP_CHARS = 42
 }

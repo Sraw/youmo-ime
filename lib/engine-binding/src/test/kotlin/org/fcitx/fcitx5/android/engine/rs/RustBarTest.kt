@@ -20,6 +20,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -268,8 +269,10 @@ class RustBarTest {
         assertEquals(listOf(clipboard), RustBarRules.toolbar(pinned, everywhere).left)
         assertEquals(Place.Left, RustBarRules.toolbarMenu(pinned, clipboard, room)!!.here)
         val narrow = Room(480, 120, menu = true)
-        assertNull("no room on a narrow bar", RustBarRules.toolbarMoved("", clipboard, Place.Left, narrow))
-        assertEquals(false, RustBarRules.toolbarMenu("", clipboard, narrow)!!.places.first().second)
+        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,globe"
+        assertNull("no room on a narrow bar", RustBarRules.toolbarMoved(full, clipboard, Place.Left, narrow))
+        assertEquals(false, RustBarRules.toolbarMenu(full, clipboard, narrow)!!.places.first().second)
+        assertNotNull("the slot left", RustBarRules.toolbarMoved("undo,|,emoji,handwriting,voice,hide,|,theme", clipboard, Place.Left, narrow))
         assertNull(RustBarRules.toolbarMenu("", ToolbarButton.NumberRow, room))
         assertTrue("on the toolbar every button has the menu", RustBarRules.longPressIsMenu("globe,|,hide", ToolbarButton.Globe))
         assertFalse("🌐 pinned keeps its list of input methods", RustBarRules.longPressIsMenu("undo,|,globe", ToolbarButton.Globe))
@@ -286,8 +289,9 @@ class RustBarTest {
             assertEquals(to, listOf(Place.Left to page.left, Place.Right to page.pinned, Place.Hidden to page.hidden).single { more in it.second }.first)
         }
         val nothing = RustBarRules.toolbar("-undo,-redo,-cursor_move,-clipboard,-globe,|,hide,|,more", everywhere)
-        assertTrue(nothing.moreOnly && !nothing.menu)
-        assertEquals(emptyList<ToolbarButton>(), RustBarRules.slots(nothing, 1000, 100).toolbar)
+        val none = RustBarRules.slots(nothing, 1000, 100)
+        assertTrue(none.moreOnly && !none.menu)
+        assertEquals(emptyList<ToolbarButton>(), none.toolbar)
         val full = RustBarRules.toolbar("undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide", everywhere)
         assertEquals("with no slot of its own it takes the last", more, RustBarRules.slots(full, 1000, 100).toolbar.last())
     }

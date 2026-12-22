@@ -32,6 +32,10 @@ const ARROWS: Map<string, number> = new Map([
 ]);
 // the sum's result in the row, its text in the button's icon
 const SUM = 'sum';
+// the arrow back in the first slot, over what covers the bar
+const BACK = 'back';
+// more than any pet is wide
+const MOST_PET_CELLS = 8;
 // the address suggestions in the folded toolbar's room, as Android's emptyBar
 const ADDRESS = 'address';
 // what was just copied, in the toolbar's place as a sum's result, its text in the icon
@@ -378,14 +382,20 @@ export struct Toolbar {
   private slots(_turns: number): BarSlots {
     const row = Math.round(this.wide);
     const hidden = !barMenuShown(Typing.toolbarExpand(), TouchGuide.on());
-    const plain = toolbarSlots(Typing.toolbar(), works(this.shown), row, BAR_BUTTON, 0, hidden);
-    const cellPx = Math.round(plain.cell * PANEL_ROOM.density);
+    let s = toolbarSlots(Typing.toolbar(), works(this.shown), row, BAR_BUTTON, 0, hidden);
     // inside the end slots, as Android's IdleUi.petRoom: ⋯ and ⌄ stay where they are
-    const cells = (reach: number): number => cellPx <= 0 || reach <= cellPx ? 0 : Math.ceil((Math.round(reach) - cellPx) / cellPx);
+    const cells = (reach: number): number => {
+      const cellPx = Math.round(s.cell * PANEL_ROOM.density);
+      return cellPx <= 0 || reach <= cellPx ? 0 : Math.ceil((Math.round(reach) - cellPx) / cellPx);
+    };
+    const needed = (): number => cells(this.pet.reachStart) + cells(this.pet.reachEnd);
+    let reserved = 0;
+    // narrower slots for the pet's may make it as many more
+    while (needed() > reserved && reserved < MOST_PET_CELLS) {
+      reserved = needed();
+      s = toolbarSlots(Typing.toolbar(), works(this.shown), row, BAR_BUTTON, reserved, hidden);
+    }
     this.petRoom = [cells(this.pet.reachStart), cells(this.pet.reachEnd)];
-    const reserved = this.petRoom[0] + this.petRoom[1];
-    const s = reserved > 0 ? toolbarSlots(Typing.toolbar(), works(this.shown), row, BAR_BUTTON, reserved, hidden) : plain;
-    s.cell = plain.cell;
     this.state.reserved = reserved;
     this.state.moreOnly = s.moreOnly;
     this.state.room = row;
@@ -414,17 +424,20 @@ export struct Toolbar {
     const pinned = s.pinned.map(shown);
     const end = this.room(PET_END, this.petRoom[1] > 0 && pinned.length === 0 ? this.petRoom[1] + 1 : this.petRoom[1], s.cell);
     const right = pinned.slice(0, -1).concat(end, pinned.slice(-1));
-    // a sum's result in the toolbar's place till the cursor moves, as Android's IdleUi
+    // over the bar, both sides' buttons too: the arrow back is first and the right's last stays, as Android's IdleUi
+    const back: BarButton[] = [{ key: BACK, icon: menuIcon(false) }];
+    const last = end.concat(pinned.slice(-1));
+    // a sum's result till the cursor moves
     const sum = this.state.fold.sumShown();
     if (sum !== null) {
       const offer: BarButton = { key: SUM, icon: sum };
-      return menu.concat(start, [offer, gap], right);
+      return back.concat(start, [offer, gap], last);
     }
     if (this.state.fold.clipShown()) {
       const offer: BarButton = { key: CLIP, icon: clipPreview(CLIP_HINT.text, CLIP_HINT.masked) };
-      return menu.concat(start, [gap, offer, gap], right);
+      return back.concat(start, [gap, offer, gap], last);
     }
-    if ((!open || s.moreOnly) && this.addresses.offers.length > 0) {
+    if ((!open || s.moreOnly) && s.addresses && this.addresses.offers.length > 0) {
       const offer: BarButton = { key: ADDRESS, icon: '' };
       return menu.concat(start, [offer], right);
     }
@@ -435,7 +448,7 @@ export struct Toolbar {
   private tap(b: BarButton): void {
     if (this.arrowTouched && ARROWS.has(b.key)) {
       this.arrowTouched = false;
-    } else if (b.key === 'menu') {
+    } else if (b.key === 'menu' || b.key === BACK) {
       this.state.fold.menuTapped(barNow());
       timeClipHint();
       this.state.turns++;
@@ -560,16 +573,16 @@ export struct Toolbar {
           .height('100%')
           .accessibilityGroup(true)
           .accessibilityText(b.key === 'menu' ? (b.icon === menuIcon(true) ? '隐藏工具栏' : '展开工具栏') :
-            b.key === MORE ? '更多' : said(b.key, this.shown) ?? '')
+            b.key === BACK ? (this.state.moreOnly ? '返回工具栏' : '展开工具栏') : b.key === MORE ? '更多' : said(b.key, this.shown) ?? '')
           .onClick(() => this.tap(b))
           .onTouch((e: TouchEvent) => this.held(b.key, e))
           .gesture(LongPressGesture().onAction(() => {
-            if (b.key !== 'menu') {
+            if (b.key !== 'menu' && b.key !== BACK) {
               this.pressed(b.key);
             }
           }))
           .onDisAppear(() => this.arrowGone(b.key))
-          .id(`bar-${b.key}`)
+          .id(`bar-${b.key === BACK ? 'menu' : b.key}`)
         }
       }, (b: BarButton) => `${b.key}:${b.icon}:${this.wide}:${this.cell}:${b.key === ADDRESS ? JSON.stringify(this.addresses.offers) : ''}`)
     }

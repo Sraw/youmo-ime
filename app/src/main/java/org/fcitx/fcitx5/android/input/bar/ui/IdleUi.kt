@@ -100,11 +100,23 @@ class IdleUi(
 
     private var menuDrawnOpen = menuOpen
 
-    // ⋯ (ToolbarConfig.Layout.moreOnly)
+    // ⋯ (ToolbarConfig.Slots.moreOnly)
     private var menuDrawnMore = false
 
     /** Nothing to open: the menu key is ⋯, a tap opening its panel, or with ⋯ hidden there is none. */
-    val moreOnly: Boolean get() = arranged?.moreOnly == true
+    val moreOnly: Boolean get() = slots?.moreOnly == true
+
+    /** The bar arranged or as wide as it is now has something to open, or no longer. */
+    var onMoreOnlyChanged: (() -> Unit)? = null
+
+    /** Whether the menu key is drawn as ⋯. */
+    var onMenuKeyMore: ((Boolean) -> Unit)? = null
+
+    /** Whether the empty bar has room for the address suggestions. */
+    var onAddressRoom: ((Boolean) -> Unit)? = null
+
+    /** Over the whole bar, both sides' buttons too: the first slot is the arrow back, and the right's last stays (idle_bar.rs covers). */
+    val covered: Boolean get() = currentState == Display.Clipboard || currentState == Display.InlineSuggestion || currentState == Display.Calculation
 
     val menuButton = ToolButton(ctx, BarIcons.menu(menuOpen), theme, toolbar).apply {
         iconRotation = menuRotation(menuOpen)
@@ -191,11 +203,9 @@ class IdleUi(
         if (layout == arranged) return
         val placed = arranged?.let { it.toolbar == layout.toolbar && it.pinned == layout.pinned && it.left == layout.left && it.menu == layout.menu } == true
         arranged = layout
-        menuButton.visibility = if (layout.menu) View.VISIBLE else View.GONE
         made.forEach { (button, view) -> view.available = button !in layout.unavailable }
-        showMenuKey()
         if (placed) return
-        // one made way for a password manager's logins may go to the toolbar
+        // one made way for what covers the bar may go to the toolbar
         made.values.forEach {
             (it.parent as? ViewGroup)?.removeView(it)
             it.visibility = View.VISIBLE
@@ -222,7 +232,7 @@ class IdleUi(
 
     /**
      * A pet in the bar reaching [startPx] in from its start edge or [endPx] from its end: the menu key and the right's last
-     * button stay, the slots as wide, the middle gives it whole slots.
+     * button stay, the middle gives it whole slots, and all are narrower where it has too few.
      */
     fun petRoom(startPx: Int, endPx: Int) {
         if (startPx == petStartPx && endPx == petEndPx) return
@@ -236,14 +246,14 @@ class IdleUi(
     private fun sizeCells() {
         val layout = arranged ?: return
         val preferred = ctx.dp(KawaiiBarComponent.buttonWidthDp(ctx))
-        val cell = RustBarRules.slots(layout, root.width, preferred).cellPx
-        val startCells = cells(petStartPx - cell, cell)
-        val endCells = cells(petEndPx - cell, cell)
-        val start = startCells * cell
-        val end = endCells * cell
-        reserved = startCells + endCells
-        val s = RustBarRules.slots(layout, root.width, preferred, reserved)
+        val wasMoreOnly = moreOnly
+        val s = slotsWithPet(layout, preferred)
+        val cell = s.cellPx
+        val start = cells(petStartPx - cell, cell) * cell
+        val end = cells(petEndPx - cell, cell) * cell
         slots = s
+        showMenuKey()
+        onAddressRoom?.invoke(s.addresses)
         buttonsUi.cellPx = cell
         (listOf<View>(menuButton) + (0 until pinnedBar.childCount).map(pinnedBar::getChildAt) + (0 until leftBar.childCount).map(leftBar::getChildAt)).forEach {
             if (it.layoutParams.width != cell) {
@@ -253,9 +263,8 @@ class IdleUi(
         }
         val last = pinnedBar.childCount - 1
         for (i in 0..last) margin(pinnedBar.getChildAt(i), if (i == last) end else 0)
-        // a password manager's logins take the right's buttons' room, all but the rightmost (⌄ unless taken off), which stays put
-        val collapsed = currentState == Display.InlineSuggestion
-        for (i in 0 until last) pinnedBar.getChildAt(i).visibility = if (collapsed) View.GONE else View.VISIBLE
+        val sides = (0 until last).map(pinnedBar::getChildAt) + (0 until leftBar.childCount).map(leftBar::getChildAt)
+        sides.forEach { it.visibility = if (covered) View.GONE else View.VISIBLE }
         // none pinned to make way: the middle ends short of the end slot and the pet, as the numbers do
         val middleEnd = if (last < 0 && end > 0) cell + end else 0
         listOf(animator, workUi).forEach { margin(it, start, middleEnd) }
@@ -264,6 +273,18 @@ class IdleUi(
         if (currentState == Display.Toolbar) showToolbar()
         val icon = minOf(ctx.dp(KawaiiBarComponent.ICON_DP), cell - ctx.dp(ICON_MARGIN_DP)).coerceAtLeast(1)
         (listOf(menuButton) + made.values).forEach { it.fixIconSize(icon) }
+        if (moreOnly != wasMoreOnly) onMoreOnlyChanged?.invoke()
+    }
+
+    // narrower slots for the pet's may make it as many more
+    private fun slotsWithPet(layout: ToolbarConfig.Layout, preferred: Int): ToolbarConfig.Slots {
+        reserved = 0
+        while (true) {
+            val s = RustBarRules.slots(layout, root.width, preferred, reserved)
+            val needed = cells(petStartPx - s.cellPx, s.cellPx) + cells(petEndPx - s.cellPx, s.cellPx)
+            if (needed <= reserved || reserved >= MOST_PET_CELLS) return s
+            reserved = needed
+        }
     }
 
     private fun cells(px: Int, cell: Int) = if (px <= 0 || cell <= 0) 0 else (px + cell - 1) / cell
@@ -459,9 +480,11 @@ class IdleUi(
     }
 
     private fun showMenuKey() {
-        val more = moreOnly
+        menuButton.visibility = if (covered || slots?.menu != false) View.VISIBLE else View.GONE
+        val more = moreOnly && !covered
         if (more == menuDrawnMore) return
         menuDrawnMore = more
+        onMenuKeyMore?.invoke(more)
         menuButton.apply {
             iconAnimate().cancel()
             iconAlpha = 1f
@@ -480,6 +503,7 @@ class IdleUi(
     private fun updateMenuButtonContentDescription() {
         menuButton.contentDescription = when {
             menuDrawnMore -> ctx.getString(R.string.toolbar_more)
+            covered && moreOnly -> ctx.getString(R.string.toolbar_back)
             currentState == Display.Toolbar -> ctx.getString(R.string.hide_toolbar)
             else -> ctx.getString(R.string.expand_toolbar)
         }
@@ -605,6 +629,9 @@ class IdleUi(
 
     companion object {
         private const val WORK_BAR_DP = 2
+
+        // more than any pet is wide
+        private const val MOST_PET_CELLS = 8
 
         // a swipe across the bar at least this, or a slot's width where that is more
         private const val SWIPE_DP = 40

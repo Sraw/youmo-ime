@@ -32,6 +32,8 @@ pub struct BarSlots {
     pub overflow: Vec<BarButton>,
     pub panel: Vec<BarButton>,
     pub more_only: bool,
+    /// Room at rest for the address suggestions.
+    pub addresses: bool,
     pub menu: bool,
 }
 
@@ -85,8 +87,9 @@ pub fn toolbar_slots(
         left: told(&layout.left),
         overflow: told(&s.overflow),
         panel: told(&s.panel),
-        more_only: layout.more_only(),
-        menu: layout.menu,
+        more_only: s.more_only,
+        menu: s.menu,
+        addresses: s.addresses,
     }
 }
 
@@ -326,14 +329,17 @@ mod tests {
         assert!(bar_press_menu(String::new(), "globe".into()));
         let pinned = moved("", "globe", "left").unwrap();
         assert!(!bar_press_menu(pinned.clone(), "globe".into()), "its own long press: the list of input methods");
-        // 9 slots of 44 in 393: the menu key, 🌐, 表情 语音 ⌄ (手写 is not here), two between: two more fit, not three
+        // 9 slots of 44 in 393: ⋯'s, 🌐, 表情 语音 ⌄ (手写 is not here): four more fit, not five
         let two = moved(&pinned, "undo", "left").unwrap();
         let three = moved(&two, "redo", "right").unwrap();
-        assert_eq!(moved(&three, "clipboard", "left"), None);
-        let menu = bar_menu(three.clone(), works.clone(), "clipboard".into(), 393, 44, true, 0).unwrap();
-        assert_eq!(menu.here.as_deref(), Some("toolbar"));
+        let full = moved(&moved(&three, "clipboard", "left").unwrap(), "quick_input", "right").unwrap();
+        assert_eq!(moved(&full, "theme", "left"), None);
+        let menu = bar_menu(full.clone(), works.clone(), "theme".into(), 393, 44, true, 0).unwrap();
+        assert_eq!(menu.here.as_deref(), Some("panel"));
         let fits: Vec<&str> = menu.places.iter().filter(|p| p.fits).map(|p| p.place.as_str()).collect();
-        assert_eq!(fits, ["toolbar", "panel", "hidden"]);
+        assert_eq!(fits, ["panel", "hidden"]);
+        let s = toolbar_slots(full, works.clone(), 393, 44, None, None);
+        assert!(s.more_only && s.menu && !s.addresses, "the menu key is ⋯");
         assert!(bar_menu(three.clone(), works.clone(), "settings".into(), 393, 44, true, 0).is_none(), "the gear");
         let s = toolbar_slots(three, works.clone(), 393, 44, None, None);
         assert_eq!((of(&s.left), of(&s.pinned)), (vec!["globe", "undo"], vec!["redo", "emoji", "voice", "hide"]));

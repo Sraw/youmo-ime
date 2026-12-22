@@ -91,7 +91,8 @@ pub(crate) fn answer(op: jint, i: &mut In) -> Out {
             let layout =
                 toolbar::Layout { toolbar, pinned, left, unavailable: vec![], menu: i.flag(), panel: vec![], first: 0 };
             let slots = layout.slots(row, preferred, reserved);
-            o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow)
+            let o = o.number(slots.count).number(slots.cell_px).buttons(&slots.toolbar).buttons(&slots.overflow);
+            o.flag(slots.menu).flag(slots.more_only).flag(slots.addresses)
         }
         52 => {
             let config = ToolbarConfig::parse(&i.text());

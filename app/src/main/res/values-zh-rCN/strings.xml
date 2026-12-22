@@ -562,6 +562,7 @@
     <string name="toolbar_section_open_swipe">在栏上横滑才出来</string>
     <string name="toolbar_section_panel">面板</string>
     <string name="toolbar_section_panel_note">不在栏上的都在这里</string>
+    <string name="toolbar_back">返回工具栏</string>
     <string name="toolbar_hidden">已隐藏</string>
     <string name="toolbar_section_hidden">已隐藏（%1$d）</string>
     <string name="toolbar_section_hidden_note">键盘上都不出现</string>

@@ -264,11 +264,19 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
             menuButton.setOnClickListener {
                 // 清掉最近's spans, anchored to a button going away
                 panelActions.dismiss()
-                // ⋯ itself, over a clipboard suggestion too
-                if (idleUi.moreOnly) return@setOnClickListener windowManager.attachWindow(StatusAreaWindow())
+                // ⋯ itself, but the arrow back over a clipboard suggestion
+                if (idleUi.moreOnly && !idleUi.covered) return@setOnClickListener windowManager.attachWindow(StatusAreaWindow())
                 idle.menuTapped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
                 timeClipboard()
             }
+            // none on the arrow: held it would buzz and show nothing
+            onMenuKeyMore = { more ->
+                menuButton.setOnLongClickListener(
+                    if (more) View.OnLongClickListener { buttonMenu.show(ToolbarButton.More, it, panelActions).let { true } } else null
+                )
+            }
+            onMoreOnlyChanged = { evalIdleUiState() }
+            onAddressRoom = { addressStrip.hasRoom = it }
             onSwipedAcross = {
                 panelActions.dismiss()
                 idle.swiped(SystemClock.uptimeMillis())?.let { idleUi.updateState(it, fromUser = true) }
@@ -631,14 +639,8 @@ class KawaiiBarComponent : UniqueViewComponent<KawaiiBarComponent, FrameLayout>(
 
     /** Not again as the 双拼 scheme changes: that changes which keyboards are offered, never whether any are. */
     private fun arrangeButtons() {
-        val moreOnly = idleUi.moreOnly
         idleUi.arrange(RustBarRules.toolbar(toolbarButtons.getValue(), situation(statusEntries)))
-        if (idleUi.moreOnly != moreOnly) evalIdleUiState()
         idleUi.madeButtons.forEach { (button, made) -> setLongPress(button, made) }
-        // none on the arrow: held it would buzz and show nothing
-        idleUi.menuButton.setOnLongClickListener(
-            if (idleUi.moreOnly) View.OnLongClickListener { buttonMenu.show(ToolbarButton.More, it, panelActions).let { true } } else null
-        )
         showToggles()
         showCandidateHandwriting()
     }

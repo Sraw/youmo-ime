@@ -15,6 +15,7 @@ final class Toolbar: UIView {
         }
     }
     static let more = "more", menu = "menu"
+    private static let back = "back"
     static func feedbackSaid(_ key: String, on: Bool) -> String {
         (key == "key_sound" ? "按键音" : "振动") + (on ? "：开" : "：关")
     }
@@ -37,10 +38,21 @@ final class Toolbar: UIView {
     /// The address suggestions, in the room the folded toolbar leaves.
     let addresses = AddressRow()
 
-    private var shown: (width: CGFloat, open: Bool, stored: String, works: [String], lit: String, menu: Bool)?
+    private var shown: (width: CGFloat, state: String, stored: String, works: [String], lit: String)?
     /// What a long press's pin is measured against: the bar's buttons the keyboard has, its width, the menu key there.
     private(set) var room: (works: [String], row: Int32, menu: Bool) = ([], 0, true)
     private(set) var moreOnly = false
+    /// Over the whole bar, both sides' buttons too (idle_bar.rs covers): the first slot is the arrow back, [backed] told of
+    /// its tap, and the right's last stays.
+    var over: UIView? {
+        didSet {
+            guard over !== oldValue else { return }
+            oldValue?.removeFromSuperview()
+            if let over { addSubview(over) }
+            setNeedsLayout()
+        }
+    }
+    var backed: () -> Void = {}
     // arrows held repeat where pinned; on the toolbar they have the menu
     private var repeating: Set<String> = []
 
@@ -110,10 +122,13 @@ final class Toolbar: UIView {
         if bounds.width > 0 { celled(cell) }
         let lead = CGFloat((s.menu ? 1 : 0) + s.left.count)
         addresses.frame = CGRect(x: cell * lead, y: 0, width: max(0, bounds.width - cell * (lead + CGFloat(s.pinned.count))), height: bounds.height)
-        addresses.folded = !open
-        if let shown, shown == (bounds.width, open, stored, works, lit, menuShown) { return }
+        // of the empty bar, where its buttons leave room
+        addresses.folded = !open && over == nil && s.addresses
+        over?.frame = CGRect(x: cell, y: 0, width: max(0, bounds.width - cell * (s.pinned.isEmpty ? 1 : 2)), height: bounds.height)
+        let state = "\(open),\(over != nil),\(menuShown)"
+        if let shown, shown == (bounds.width, state, stored, works, lit) { return }
         guard bounds.width > 0 else { return }
-        shown = (bounds.width, open, stored, works, lit, menuShown)
+        shown = (bounds.width, state, stored, works, lit)
         panel = s.panel
         let first = s.moreOnly ? BarButton(key: Self.more, icon: Self.more) : BarButton(key: Self.menu, icon: menuIcon(open: open))
         var placed: [(BarButton, CGFloat)] = s.menu ? [(first, 0)] : []
@@ -121,6 +136,7 @@ final class Toolbar: UIView {
         if open { placed += s.toolbar.enumerated().map { ($1, cell * (lead + CGFloat($0))) } }
         let right = bounds.width - cell * CGFloat(s.pinned.count)
         placed += s.pinned.enumerated().map { ($1, right + cell * CGFloat($0)) }
+        if over != nil { placed = [(BarButton(key: Self.back, icon: menuIcon(open: false)), 0)] + placed.suffix(s.pinned.isEmpty ? 0 : 1) }
         let sides = Set((s.left + s.pinned).map(\.key))
         var gone = buttons
         for (b, x) in placed {
@@ -141,6 +157,7 @@ final class Toolbar: UIView {
             if b.key == "habits" { v.accessibilityLabel = habits ? "不用我的输入习惯" : "恢复我的输入习惯" }
             v.tintColor = b.key == "habits" && !habits ? look.accent : look.quiet
             v.frame = CGRect(x: x, y: 0, width: cell, height: bounds.height)
+            if b.key == Self.back { v.accessibilityLabel = moreOnly ? "返回工具栏" : "展开工具栏" }
             if b.key == Self.menu { v.accessibilityLabel = open ? "隐藏工具栏" : "展开工具栏" }
         }
         for (key, v) in gone {
@@ -148,13 +165,23 @@ final class Toolbar: UIView {
             buttons[key] = nil
         }
         // left to right, whatever was made first
-        accessibilityElements = placed.compactMap { buttons[$0.0.key] } + [addresses]
+        var read: [UIView] = placed.compactMap { buttons[$0.0.key] }
+        if let over { read.insert(over, at: 1) }
+        accessibilityElements = read + [addresses]
     }
 
     /// The menu key's tap, there or taken off: the 工具栏 command's, ⋯'s panel where the toolbar has nothing else.
     func menuTapped() {
         if moreOnly { return tapped(Self.more) }
+        if over != nil { return goBack() }
         fold.menuTapped()
+        setNeedsLayout()
+    }
+
+    // to the toolbar, or the bar at rest where it has nothing to open
+    private func goBack() {
+        backed()
+        if !moreOnly, !fold.open(moreOnly: false) { fold.menuTapped() }
         setNeedsLayout()
     }
 
@@ -186,7 +213,9 @@ final class Toolbar: UIView {
             b = UIButton(type: .system, primaryAction: UIAction { [weak self] _ in
                 guard let self else { return }
                 if self.hold.ended() { return }
-                if key == Self.menu {
+                if key == Self.back {
+                    self.goBack()
+                } else if key == Self.menu {
                     self.fold.menuTapped()
                     self.setNeedsLayout()
                 } else {
@@ -194,11 +223,11 @@ final class Toolbar: UIView {
                 }
             })
         }
-        if key != Self.menu && !(Self.arrows.contains(key) && repeats) {
+        if key != Self.menu && key != Self.back && !(Self.arrows.contains(key) && repeats) {
             hold.on(b) { [weak self] in self?.pressed(key) }
         }
         b.tintColor = look.quiet
-        b.accessibilityIdentifier = "bar-\(key)"
+        b.accessibilityIdentifier = "bar-\(key == Self.back ? Self.menu : key)"
         b.accessibilityLabel = key == Self.more ? "更多" : Self.names[key]
         buttons[key] = b
         addSubview(b)
@@ -234,7 +263,7 @@ extension Toolbar: UIGestureRecognizerDelegate {
     override func gestureRecognizerShouldBegin(_ g: UIGestureRecognizer) -> Bool {
         guard g === swipe else { return super.gestureRecognizerShouldBegin(g) }
         let t = swipe.translation(in: self)
-        guard timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
+        guard over == nil, timer == nil, abs(t.x) >= 2 * abs(t.y) else { return false }
         return addresses.isHidden || !addresses.frame.contains(g.location(in: self))
     }
 }

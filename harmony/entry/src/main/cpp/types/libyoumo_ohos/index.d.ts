@@ -2313,6 +2313,8 @@ export interface BarSlots {
   overflow: BarButton[];
   panel: BarButton[];
   moreOnly: boolean;
+  // room at rest for the address suggestions
+  addresses: boolean;
   menu: boolean;
 }
 

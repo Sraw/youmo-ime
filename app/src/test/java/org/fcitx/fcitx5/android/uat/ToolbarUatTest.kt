@@ -633,12 +633,12 @@ class ToolbarUatTest {
     @Test
     @Uat("TB-43")
     fun floatingTheBarFitsAndHasNoOneHanded() {
-        // more at the right than a floating bar holds at a button's width: all there, narrower, none over the menu key
+        // more at the right than a floating bar holds at a button's width: all there, narrower, none over ⋯, nothing to open
         prefs.set(toolbarButtons, "undo,|,emoji,voice,hide,theme,floating,one_handed,habits,clear_recent,input_method_settings,redo")
         prefs.setStyle(KeyboardStyle.FLOATING)
         h.start()
         h.relayout()
-        val menu = h.box(h.described(s(R.string.expand_toolbar)))
+        val menu = h.box(h.described(s(R.string.toolbar_more)))
         val bar = h.box(h.bar)
         val right = barButtons()
         assertEquals(right.toString(), 9, right.size)
@@ -647,10 +647,7 @@ class ToolbarUatTest {
             assertTrue("$name $b over the menu key $menu", b.left >= menu.right && b.right <= bar.right)
         }
         assertFalse(s(R.string.one_handed) in right)
-        expand()
         assertTrue(lit(R.string.floating_keyboard))
-        val all = barButtons()
-        assertTrue(all.toString(), s(R.string.status_area) in all && s(R.string.input_method_options) in all)
-        assertFalse(all.toString(), s(R.string.one_handed) in all)
+        assertTrue(right.toString(), s(R.string.input_method_options) in right)
     }
 }

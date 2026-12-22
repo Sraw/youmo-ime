@@ -51,15 +51,18 @@ which at the left (after the menu key, or in its slot where 显示展开按钮, 
 is on: `Situation.menuHidden`, `Layout.menu`) and which at the right, every one of those however narrow the bar, 手写 where it is not written (English, a password field)
 kept in its place greyed (`Layout.unavailable`, `ToolButton.available`; its tap says why), so nothing moves as 中/英 switch;
 `IdleUi.arrange` places them. The bar is split into slots of one width, `Layout::slots` (the board crate's `toolbar.rs`), again as its width
-changes: as many as fit at about a bar button's own width, never fewer than the menu key, the right's and two between; the
+changes: as many as fit at about a bar button's own width, narrower for at least seven and for every button at the sides, ⋯ and a pet's room; the sides may take every slot but ⋯'s (`Layout::slots`); the
 menu key in the first, the right's in the last, open or shut alike, so they never move; open, the toolbar's in the slots
 between, none scrolled (`ButtonsBarUi`); the ones with no slot (`Slots.overflow`; never ⋯: past the last slot it takes that one), then the panel's own (`Layout.panel`, the crate's order), are the ⋯ panel's entries
 (`StatusAreaWindow.entryOf`; a button on the bar is there again only till the user moves one, `toolbar::Own.repeated`; one that is only the bar's is `StatusAreaEntry.Bar`, tapped through `KawaiiBarComponent.press`; 手写 lit and greyed there
 as on the bar, `KawaiiBarComponent.lit`/`available`; a two-picture button's picture by its state from `BarIcons.of(button, on)`, the one rule for the bar's button and its cell); icons shrink in a slot too narrow for them. A landscape bar's slots
 past the toolbar's last stay empty, the toolbar at the left and the right's at the right (the user's call). With nothing of the toolbar's to
-show but ⋯ (`Layout.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
-read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion); with ⋯ elsewhere or hidden too there is no menu key (`Layout.menu`) nor
+show but ⋯ (`Slots.moreOnly`: none ticked or none of use; a greyed 手写 counts) the menu key is ⋯ itself (`IdleUi.showMenuKey`,
+read 「更多」), a tap opening the panel, the toolbar never opened (`evalIdleUiState` passes no expansion); with ⋯ elsewhere or hidden too there is no menu key (`Slots.menu`, counted with its slot taken, so the freed one does not bring it back) nor
 a swipe, and the 工具栏 command opens the panel.
+What covers the bar (`Display::covers`, `IdleUi.covered`: a clipboard suggestion, a sum's result, a password manager's logins) takes both sides' room
+too, all but the first slot, always the arrow then: it opens the toolbar, or with nothing to open goes back to the bar at rest (read 「返回工具栏」; `IdleBar::menu_tapped`), and the right's last; the buttons are in their slots
+after it. The address suggestions, there for the whole field, cover nothing: shown where the empty middle has two slots (`Slots.addresses`).
 A long press on a button of the bar's or of the panel's (`ToolbarButtonMenu`, `RustBarRules.toolbarMenu`) opens a `PopupMenu` of the crate's
 `ToolbarConfig::menu`: the places it is not in (left, right, on the toolbar, the panel, hidden), greyed where the bar has no room, and 工具栏设置…; saved at once with an undo
 chip that says whom it sent to the panel (`toolbarMoved`: a full toolbar's last shown makes way). The same menu is the settings page's. The gear has none but the way to that page, so

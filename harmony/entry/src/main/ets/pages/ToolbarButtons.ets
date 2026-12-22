@@ -637,7 +637,8 @@ struct ToolbarButtons {
       } else if (open && this.start(true).filter((s: Slot) => s.key !== 'menu' && s.key !== MORE && s.mine).length === 0) {
         if (this.wordsFit(EMPTY, true)) {
           Text(EMPTY).fontSize(BAR_WORDS).maxLines(1).fontColor(this.barInk).textAlign(TextAlign.Center).layoutWeight(1).id('toolbar-empty')
-        } else if (this.start(true).length + this.page.pinned.length < Math.round(this.wide / this.page.cell)) {
+          // the arrow needs a slot of its own
+        } else if (this.start(true).length + this.page.pinned.length + (this.menuKey ? 1 : 0) < Math.round(this.wide / this.page.cell)) {
           Text('+').fontSize('20vp').fontColor(this.barInk).textAlign(TextAlign.Center).width(this.page.cell).height('90%')
             .border({ width: 1, color: this.barInk, style: BorderStyle.Dashed, radius: 10 })
             .accessibilityText(EMPTY).id('toolbar-empty')

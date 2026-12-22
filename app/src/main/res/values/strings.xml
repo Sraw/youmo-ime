@@ -573,6 +573,7 @@
     <string name="toolbar_section_open_swipe">after a swipe across the bar</string>
     <string name="toolbar_section_panel">Panel</string>
     <string name="toolbar_section_panel_note">what is not on the bar</string>
+    <string name="toolbar_back">Back to toolbar</string>
     <string name="toolbar_hidden">Hidden</string>
     <string name="toolbar_section_hidden">Hidden (%1$d)</string>
     <string name="toolbar_section_hidden_note">nowhere on the keyboard</string>

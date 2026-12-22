@@ -71,7 +71,7 @@ class ToolbarMoreUatTest {
         h.relayout()
     }
 
-    // none of the toolbar's to show: the menu key is ⋯ itself, over a clipboard suggestion too; a greyed 手写 counts
+    // none of the toolbar's to show: the menu key is ⋯ itself, but the arrow back over a clipboard suggestion; a greyed 手写 counts
     @Test
     @Uat("TB-69")
     fun aToolbarWithNothingToShowHasMoreForTheMenuKey() {
@@ -86,9 +86,10 @@ class ToolbarMoreUatTest {
         backToKeyboard()
         h.copied("a clip to paste")
         h.waitFor("the clip offered") { h.relayout(); KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.toString() == "a clip to paste" } }
-        h.tap(h.described(s(R.string.toolbar_more)))
-        h.waitFor("⋯'s panel over the clip") { h.relayout(); panelOpen() }
-        backToKeyboard()
+        assertFalse(has(R.string.toolbar_more))
+        h.tap(h.described(s(R.string.toolbar_back)))
+        h.relayout()
+        assertEquals(cells, ToolbarSpacingUatTest.barCells(h))
         assertFalse(has(R.string.hide_toolbar))
         prefs.set(internal.toolbarButtons, "handwriting,|,emoji,voice,hide")
         h.emit(HostEvent.InputMethodChanged(KeyboardHarness.ENGLISH))
@@ -99,6 +100,47 @@ class ToolbarMoreUatTest {
         assertTrue(has(R.string.hide_toolbar))
         val greyed = h.described(h.service.getString(R.string.handwriting_unavailable, s(R.string.handwriting))) as ToolButton
         assertEquals(0.38f, greyed.alpha, 0.01f)
+    }
+
+    private fun offered(text: String) {
+        h.waitFor("$text offered") { h.relayout(); KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.startsWith(text) } }
+    }
+
+    // buttons in every slot: a clip and a sum over all but the first and the last, told to a screen reader, and back
+    @Test
+    @Uat("TB-395")
+    fun aFullBarMakesWayForAClipAndASumAndIsAsItWas() {
+        val pins = "emoji,handwriting,voice,hide,|,theme,globe,redo,clipboard,cursor_move"
+        for (stored in listOf("undo,|,$pins", "undo,-more,|,$pins,input_method_settings,+,!more")) {
+            prefs.set(internal.toolbarButtons, stored)
+            h.start()
+            h.relayout()
+            val cells = ToolbarSpacingUatTest.barCells(h)
+            assertEquals(stored, 10, cells.size)
+            assertFalse(stored, has(R.string.expand_toolbar))
+            fun covered() {
+                val now = ToolbarSpacingUatTest.barCells(h).map { it.first }
+                assertEquals(stored, listOf(s(R.string.toolbar_back), cells.last().first), listOf(now.first(), now.last()))
+                assertTrue("$stored: $now", now.none { n -> n in cells.dropLast(1).map { it.first } })
+            }
+            for (clip in listOf("one clip", "the next clip")) {
+                h.copied(clip)
+                offered(clip)
+                covered()
+                h.tap(h.described(s(R.string.toolbar_back)))
+                h.relayout()
+                assertEquals(stored, cells, ToolbarSpacingUatTest.barCells(h))
+            }
+            h.field.setText("3+4")
+            h.field.setSelection(3)
+            h.idle()
+            h.emit(HostEvent.Commit("=", -1))
+            offered("3+4=7")
+            covered()
+            h.field.setSelection(0)
+            h.relayout()
+            assertEquals(stored, cells, ToolbarSpacingUatTest.barCells(h))
+        }
     }
 
     @Test
@@ -149,29 +191,28 @@ class ToolbarMoreUatTest {
     private fun background(cell: View): Int =
         KeyboardHarness.all(cell).firstNotNullOf { (it.background as? ShapeDrawable)?.paint?.color }
 
-    // the floating keyboard at its narrowest (260 dp): a clipboard suggestion and a sum's result each shortened there
+    // the floating keyboard at its narrowest (260 dp): a clipboard suggestion and a sum's result each over all but the ends
     @Test
     @Uat("TB-68")
-    fun theSmallestBarsMiddleHoldsAClipAndASum() {
+    fun theSmallestBarHoldsAClipAndASum() {
         prefs.setStyle(KeyboardStyle.FLOATING)
         prefs.set(internal.floatingPortraitWidthDp, 260f)
         h.start()
         val cells = ToolbarSpacingUatTest.barCells(h)
-        val middle = Rect(cells.first().second.right, cells.first().second.top, cells[1].second.left, cells.first().second.bottom)
-        assertTrue("the middle about 74 dp: $middle", middle.width() / h.service.resources.displayMetrics.density in 60f..90f)
+        val middle = Rect(cells.first().second.right, cells.first().second.top, cells.last().second.left, cells.first().second.bottom)
+        val ends = listOf(cells.first(), cells.last())
         fun assertInMiddle(what: String, text: String) {
             val view = KeyboardHarness.all(h.bar).first { h.shown(it) && it is TextView && it.text.startsWith(text) } as TextView
             for (v in generateSequence<View>(view) { it.parent as? View }.takeWhile { it !== h.bar }.filter { it.hasOnClickListeners() } + view) {
                 val b = h.box(v)
                 assertTrue("$what $b in the middle $middle", b.left >= middle.left - 1 && b.right <= middle.right + 1)
             }
-            assertTrue("$what shortened", (view.layout?.getEllipsisCount(0) ?: 0) > 0)
+            assertEquals(what, ends, ToolbarSpacingUatTest.barCells(h))
         }
         val clip = "a clip far longer than the narrowest bar's"
         h.copied("$clip middle")
         h.waitFor("the clip offered") { h.relayout(); KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.startsWith(clip) } }
         assertInMiddle("the clip", clip)
-        assertEquals(cells, ToolbarSpacingUatTest.barCells(h))
         h.field.setText("123456789*987654321")
         h.field.setSelection(19)
         h.idle()
@@ -180,6 +221,13 @@ class ToolbarMoreUatTest {
         val sum = "123456789*987654321=1.21932631"
         h.waitFor("the sum offered") { h.relayout(); KeyboardHarness.all(h.bar).any { h.shown(it) && it is TextView && it.text.startsWith(sum) } }
         assertInMiddle("the sum", sum)
+        h.field.setSelection(0)
+        h.relayout()
+        // the clip is back from under the sum: the arrow lets it go
+        for (key in listOf(R.string.expand_toolbar, R.string.hide_toolbar)) {
+            h.tap(h.described(s(key)))
+            h.relayout()
+        }
         assertEquals(cells, ToolbarSpacingUatTest.barCells(h))
     }
 }

@@ -203,7 +203,7 @@ class ToolbarPageUatTest {
     @Test
     @Uat("TB-390")
     fun aFullBarRefusesAnotherAtItsSides() {
-        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard"
+        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,floating,keyboard,clipboard,globe"
         page(full) {
             hold(ToolbarButton.Undo)
             val (x, y) = slot(0, 4)
@@ -211,7 +211,7 @@ class ToolbarPageUatTest {
             says("两边满了，先拿一个下来")
             touch(MotionEvent.ACTION_UP, x, y)
             assertEquals(full, stored.getValue())
-            assertEquals(listOf("放到左边，满了", "放到右边，满了"), menu(ToolbarButton.Undo).map(::said).filter { "满了" in it })
+            assertEquals(listOf("放到左边，满了", "放到右边，满了", "展开后显示，满了"), menu(ToolbarButton.Undo).map(::said).filter { "满了" in it })
             assertTrue(lines().filter { "满了" in said(it) }.none { it.isEnabled })
         }
     }

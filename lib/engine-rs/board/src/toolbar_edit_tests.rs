@@ -204,20 +204,81 @@ fn a_pin_takes_a_slot_of_the_toolbars_and_says_whose() {
 
 // @Uat("TB-392")
 #[test]
-fn the_two_sides_leave_two_slots_and_one_more_is_refused() {
-    // 9 slots: the arrow, 4 at the right, 2 between: two more fit, a third does not
-    let c = put("", Button::Undo, Place::Left, None, 9).config;
-    let c = c.moved(Button::Redo, Place::Right, None, room(9), ALL).unwrap().config;
-    assert!(c.fits(room(9), ALL));
-    assert_eq!(c.moved(Button::Globe, Place::Left, Some(0), room(9), ALL), None);
-    let without = |b: Button| b != Button::Handwriting;
-    assert!(c.moved(Button::Globe, Place::Left, None, room(9), without).is_some(), "one it lacks takes no room");
-    let no_menu = Room { menu: false, ..room(9) };
-    assert!(c.moved(Button::Globe, Place::Left, None, no_menu, ALL).is_some(), "the arrow's slot");
-    assert!(c.moved(Button::Undo, Place::Right, None, room(9), ALL).is_some(), "across: no more pinned");
-    let menu = c.menu(Button::Globe, room(9), ALL).unwrap();
-    assert_eq!(menu.places.iter().map(|(_, fits)| *fits).collect::<Vec<_>>(), [false, false, true, true, true]);
-    assert!(c.menu(Button::Undo, room(9), ALL).unwrap().places.iter().all(|(_, fits)| *fits));
+fn the_two_sides_may_take_every_slot_and_one_more_is_refused() {
+    // 10 slots, the four at the right and ⋯'s: five more fit
+    let five = [Button::Undo, Button::Redo, Button::Globe, Button::Clipboard, Button::Theme];
+    let mut c = ToolbarConfig::parse("");
+    for b in five {
+        assert!(c.menu(b, room(10), ALL).unwrap().places[..2].iter().all(|(_, fits)| *fits), "{b:?}");
+        c = c.moved(b, Place::Left, None, room(10), ALL).unwrap().config;
+    }
+    let page = c.page(room(10), ALL);
+    assert_eq!((page.layout.left.len(), page.layout.pinned.len(), page.slots.count), (5, 4, 10));
+    assert!(page.slots.menu && page.slots.more_only, "no middle: the menu key is ⋯");
+    assert_eq!(keys(&page.slots.toolbar), ["more"]);
+    let full =
+        |c: &ToolbarConfig, b| c.menu(b, room(10), ALL).unwrap().places.iter().map(|(_, f)| *f).collect::<Vec<_>>();
+    assert_eq!(full(&c, Button::Habits), [false, false, false, true, true]);
+    assert_eq!(c.moved(Button::Habits, Place::Left, Some(0), room(10), ALL), None);
+    assert!(c.moved(Button::Undo, Place::Right, None, room(10), ALL).is_some(), "across: no more pinned");
+    // ⋯ hidden, its slot is free, and no other has one to open: the freed one stays empty till a pin takes it
+    let hidden = c.moved(Button::More, Place::Hidden, None, room(10), ALL).unwrap().config;
+    let page = hidden.page(room(10), ALL);
+    assert!(!page.slots.menu && page.slots.more_only && page.slots.toolbar.is_empty(), "no arrow, and none comes back");
+    let all = hidden.moved(Button::Habits, Place::Left, None, room(10), ALL).unwrap().config;
+    assert_eq!(all.page(room(10), ALL).slots.count, 10);
+    assert_eq!(full(&all, Button::Floating), [false, false, false, true, true]);
+    assert_eq!(full(&all, Button::More), [false, false, false, true], "nor has ⋯ a slot to come back to");
+}
+
+// @Uat("TB-392")
+#[test]
+fn a_pin_that_takes_the_last_slots_says_whom_it_sends_to_the_panel() {
+    // 7 slots: the arrow, undo, ⋯ and the four
+    let stored = "undo,|,emoji,handwriting,voice,hide";
+    assert_eq!(keys(&ToolbarConfig::parse(stored).page(room(7), ALL).slots.toolbar), ["undo", "more"]);
+    let m = put(stored, Button::Globe, Place::Left, None, 7);
+    assert_eq!(keys(&m.displaced), ["undo"]);
+    let page = m.config.page(room(7), ALL);
+    assert_eq!((keys(&page.slots.toolbar), keys(&page.slots.overflow)), (vec!["more"], vec!["undo"]));
+    assert!(page.slots.more_only);
+}
+
+// @Uat("TB-392")
+#[test]
+fn on_a_bar_of_any_width_no_pinned_button_goes_and_none_is_there_twice() {
+    let lists = [
+        "undo,redo,cursor_move,clipboard,|,emoji,handwriting,voice,hide",
+        "undo,redo,|,emoji,handwriting,voice,hide,|,globe,theme,clipboard,habits,cursor_move",
+        "undo,-more,|,emoji,handwriting,voice,hide,|,globe,theme,clipboard,habits,cursor_move,redo,+,!more",
+        "undo,redo,|,emoji,more,hide,|,globe",
+        "-more,|,|,+,!more",
+    ];
+    for (stored, slots, reserved, menu) in lists
+        .iter()
+        .flat_map(|l| (5..=18).map(move |n| (l, n)))
+        .flat_map(|(l, n)| (0..3).flat_map(move |r| [true, false].map(|menu| (*l, n, r, menu))))
+    {
+        let c = ToolbarConfig::parse(stored);
+        let row = Room { menu, reserved, ..room(slots) };
+        let p = c.page(row, ALL);
+        let said = format!("{stored} on {slots}, {reserved} a pet's, menu {menu}");
+        let mut all =
+            [&p.layout.left, &p.slots.toolbar, &p.layout.pinned, &p.slots.overflow, &p.layout.panel, &p.hidden]
+                .map(|l| l.clone())
+                .concat();
+        let n = all.len();
+        all.sort_by_key(|b| b.key());
+        all.dedup();
+        assert_eq!((n, n), (all.len(), Button::settable().count()), "{said}");
+        // ⋯ as the menu key shares its slot
+        let toolbar = if p.slots.menu && p.slots.more_only { 0 } else { p.slots.toolbar.len() };
+        let used = p.layout.left.len() + p.layout.pinned.len() + toolbar + usize::from(p.slots.menu);
+        assert!(used as i32 + reserved <= p.slots.count, "{said}: {used} of {}", p.slots.count);
+        assert!(p.slots.count <= slots.max(7).max(used as i32 + reserved), "{said}: narrower only for need");
+        assert_eq!(c.place(Button::More) == Place::Toolbar, p.slots.toolbar.contains(&Button::More), "{said}");
+        assert!(p.slots.menu || !menu || p.slots.toolbar.is_empty(), "{said}: no way to open");
+    }
 }
 
 // @Uat("TB-393")
@@ -427,22 +488,25 @@ fn nothing_on_the_toolbar_leaves_nothing_to_open() {
     let raw = "-undo,-redo,-cursor_move,-clipboard,-globe,|,emoji,hide,|,more";
     let c = ToolbarConfig::parse(raw);
     let layout = c.layout(&Situation::everything(true));
-    assert!(layout.more_only() && !layout.menu && layout.toolbar.is_empty(), "no arrow");
+    assert!(layout.slots(1000, 100, 0).more_only && !layout.menu && layout.toolbar.is_empty(), "no arrow");
     assert_eq!(layout.left, [Button::More]);
     let slots = layout.slots(1000, 100, 0);
     assert_eq!((slots.count, slots.toolbar.len()), (10, 0));
-    assert!(c.layout(&Situation::everything(false)).more_only(), "nor by a swipe where the arrow is taken off");
+    assert!(
+        c.layout(&Situation::everything(false)).slots(1000, 100, 0).more_only,
+        "nor by a swipe where the arrow is taken off"
+    );
     let password = c.layout(&Situation { number_row: true, ..Situation::everything(true) });
-    assert!(!password.more_only() && password.menu, "a password's 数字行 is there to open");
+    assert!(!password.slots(1000, 100, 0).more_only && password.menu, "a password's 数字行 is there to open");
     assert_eq!(c.held_over(Button::Undo, true, 0.3, room(10), ALL), (Place::Toolbar, 0));
     assert_eq!(c.held_over(Button::Undo, false, 0.0, room(10), ALL), (Place::Left, 0));
     let one = c.moved(Button::Undo, Place::Toolbar, None, room(10), ALL).unwrap().config;
     let layout = one.layout(&Situation::everything(true));
-    assert!(layout.menu && !layout.more_only(), "a button there brings the arrow");
+    assert!(layout.menu && !layout.slots(1000, 100, 0).more_only, "a button there brings the arrow");
     assert_eq!(open(&one, 10), ["undo"]);
     let alone = ToolbarConfig::parse("-undo,-redo,-cursor_move,-clipboard,-globe,more,|,emoji,hide");
     let layout = alone.layout(&Situation::everything(true));
-    assert!(layout.menu && layout.more_only(), "⋯ alone is the arrow");
+    assert!(layout.menu && layout.slots(1000, 100, 0).more_only, "⋯ alone is the arrow");
 }
 
 // @Uat("TB-394")
@@ -452,7 +516,7 @@ fn a_pet_in_the_bar_leaves_the_open_toolbar_a_slot() {
         let layout = ToolbarConfig::parse(raw).layout(&Situation::everything(true));
         keys(&layout.slots(700, 100, reserved).toolbar).join(" ")
     };
-    assert_eq!([0, 1, 2].map(|r| slots("", r)), ["undo more", "more", "more"]);
+    assert_eq!([0, 1, 2].map(|r| slots("", r)), ["undo more"; 3]);
     let hidden = "undo,redo,-globe,-more,|,emoji,handwriting,voice,hide";
     assert_eq!([0, 1, 2].map(|r| slots(hidden, r)), ["undo redo", "undo", "undo"]);
 }

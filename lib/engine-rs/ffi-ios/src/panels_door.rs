@@ -167,6 +167,8 @@ pub struct BarSlots {
     pub overflow: Vec<BarButton>,
     pub panel: Vec<BarButton>,
     pub more_only: bool,
+    /// Room at rest for the address suggestions.
+    pub addresses: bool,
     pub menu: bool,
 }
 
@@ -221,8 +223,9 @@ pub fn bar_slots(stored: String, works: Vec<String>, row: i32, preferred: i32, m
         left: told(&layout.left),
         overflow: told(&s.overflow),
         panel: told(&s.panel),
-        more_only: layout.more_only(),
-        menu: layout.menu,
+        more_only: s.more_only,
+        menu: s.menu,
+        addresses: s.addresses,
     }
 }
 

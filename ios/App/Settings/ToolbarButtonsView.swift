@@ -128,7 +128,8 @@ struct ToolbarButtonsView: View {
                 } else if open && bare {
                     if ToolbarEdit.whole(ToolbarEdit.empty, free) {
                         Text(ToolbarEdit.empty).foregroundColor(look.ink).accessibilityIdentifier("toolbar-empty")
-                    } else if cell > 0, free >= cell / 2 {
+                    // the arrow needs a slot of its own
+                    } else if cell > 0, free >= cell * (edit.menuKey ? 1.5 : 0.5) {
                         Image(systemName: "plus").foregroundColor(look.ink).frame(width: min(cell, free), height: 42)
                             .overlay(RoundedRectangle(cornerRadius: 10).strokeBorder(look.ink, style: StrokeStyle(lineWidth: 1, dash: [4, 3])))
                             .frame(maxWidth: .infinity, alignment: .leading)

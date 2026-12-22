@@ -472,17 +472,25 @@ export default function typingHarnessTest() {
       TOOLBAR.works = ['undo', 'redo', 'clipboard', 'globe', 'emoji', 'voice', 'hide'];
       TOOLBAR.menu = true;
       TOOLBAR.room = 100;
+      const start = Typing.toolbar();
+      // seven slots at the least: 表情 语音 收起, ⋯'s and three more
+      for (const key of ['globe', 'undo', 'redo']) {
+        const before = Typing.toolbar();
+        choose(key, 'left');
+        await h.until(() => Typing.toolbar() !== before, 5000);
+      }
       const was = Typing.toolbar();
-      choose('globe', 'left');
+      choose('clipboard', 'left');
       const said = Typing.shown.said;
       await new Promise<void>((done: () => void) => {
         setTimeout(done, 100);
       });
       const refused = Typing.toolbar();
       TOOLBAR.room = 393;
-      choose('globe', 'left');
+      choose('clipboard', 'left');
       await h.until(() => Typing.toolbar() !== was, 5000);
       h.close();
+      expect(was !== start).assertTrue();
       expect(said).assertEqual('栏太窄，放不下');
       expect(refused).assertEqual(was);
     }));

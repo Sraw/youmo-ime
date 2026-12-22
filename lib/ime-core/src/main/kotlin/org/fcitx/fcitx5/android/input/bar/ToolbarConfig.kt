@@ -91,7 +91,7 @@ object ToolbarConfig {
         val menuHidden: Boolean = false,
     )
 
-    /** [unavailable] drawn greyed in their place, a tap saying why; [menu]: the menu key has the first slot, [left] after it. */
+    /** [unavailable] drawn greyed in their place, a tap saying why; [menu]: the menu key, where a slot shows something to open ([Slots.menu]). */
     data class Layout(
         val toolbar: List<ToolbarButton>,
         val pinned: List<ToolbarButton>,
@@ -100,16 +100,22 @@ object ToolbarConfig {
         val menu: Boolean = true,
         /** ⋯'s, after those of [Slots.overflow] not in it: its own are, on the bar or not, till the user moves a button. */
         val panel: List<ToolbarButton> = emptyList(),
-    ) {
-        /**
-         * Nothing of the toolbar's to show but ⋯: the menu key is ⋯ itself. Not even that: no menu key, nothing to open.
-         * With the menu key taken off the toolbar opens to ⋯ alone.
-         */
-        val moreOnly: Boolean get() = toolbar.isEmpty() || menu && toolbar.all { it == ToolbarButton.More }
-    }
+    )
 
-    /** [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. */
-    data class Slots(val count: Int, val cellPx: Int, val toolbar: List<ToolbarButton>, val overflow: List<ToolbarButton>)
+    /**
+     * [overflow]: the toolbar's with no slot, in ⋯'s panel in this order. [menu]: the menu key has the first slot.
+     * [moreOnly]: nothing of the toolbar's to show but ⋯, the menu key ⋯ itself; not even that, no menu key and nothing to
+     * open. With the menu key taken off the toolbar opens to ⋯ alone. [addresses]: room at rest for the address suggestions.
+     */
+    data class Slots(
+        val count: Int,
+        val cellPx: Int,
+        val toolbar: List<ToolbarButton>,
+        val overflow: List<ToolbarButton>,
+        val menu: Boolean = true,
+        val moreOnly: Boolean = false,
+        val addresses: Boolean = true,
+    )
 
     /** The bar a button has to fit on: the menu key there or not, [reserved] slots a pet's. */
     data class Room(val rowPx: Int, val preferredPx: Int, val menu: Boolean, val reserved: Int = 0)

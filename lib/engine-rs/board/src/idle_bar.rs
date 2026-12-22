@@ -17,6 +17,14 @@ pub enum Display {
     Calculation,
 }
 
+impl Display {
+    /// Over the whole bar, both sides' buttons too, which are back in their places after it: only the first slot, the
+    /// arrow back even where the bar has no menu key, and the rightmost button stay.
+    pub fn covers(self) -> bool {
+        matches!(self, Display::Clipboard | Display::InlineSuggestion | Display::Calculation)
+    }
+}
+
 #[derive(Clone, Copy, Debug, Default)]
 pub struct Inputs {
     /// Asked for (the toolbar's 数字行, ⌄ swiped sideways) and not swiped away since.
@@ -108,15 +116,27 @@ impl IdleBar {
         self.more_only = more_only;
         let display = decide(&Inputs {
             toolbar_toggled: self.has.toolbar_toggled && !more_only,
+            password_field: self.has.password_field && !more_only,
             calculation: self.calculation.is_some(),
             ..self.has
         });
         (std::mem::replace(&mut self.shown, display) != display).then_some(display)
     }
 
-    /// Where the toolbar has buttons: else the menu key is ⋯. The [Display] as [decide](Self::decide)'s.
+    /// Over what [covers](Display::covers) the bar the arrow back, else the menu key where the toolbar has buttons (⋯
+    /// where not). The [Display] as [decide](Self::decide)'s.
     pub fn menu_tapped(&mut self, now: i64) -> Option<Display> {
         let over = ![Display::Empty, Display::Toolbar].contains(&self.shown);
+        if over && self.more_only {
+            // no toolbar to go back to, whose opening keeps a sum away: it would be back at once
+            match self.shown {
+                Display::Clipboard => self.drop_clip(),
+                Display::Calculation => self.calculation = None,
+                _ => {}
+            }
+            self.shown = Display::Empty;
+            return Some(self.shown);
+        }
         let fold = self.shown == Display::Toolbar;
         if fold {
             // the first fold only: a later one would take the user's expand in this field for one elsewhere
@@ -249,6 +269,37 @@ mod tests {
         bar.offer(sum(), 3, true);
         assert!(!bar.cursor_moved(3, 3), "told twice");
         assert!(bar.cursor_moved(2, 2));
+    }
+
+    // @Uat("TB-395")
+    #[test]
+    fn the_arrow_over_an_offer_goes_back_and_the_next_is_offered_again() {
+        for (more_only, back) in [(true, Display::Empty), (false, Display::Toolbar)] {
+            let mut bar = IdleBar::default();
+            bar.copied(false, 0);
+            assert_eq!(bar.decide(more_only), Some(Display::Clipboard));
+            assert!(bar.shown().covers() && !back.covers());
+            assert_eq!(bar.menu_tapped(1), Some(back));
+            assert_eq!(bar.decide(more_only), None, "gone for good");
+            bar.copied(false, 2);
+            assert_eq!(bar.decide(more_only), Some(Display::Clipboard), "a new one is offered");
+        }
+        let mut bar = IdleBar::default();
+        let sum = || Worked { result: "6".into(), sum: "3+3".encode_utf16().collect() };
+        bar.offer(sum(), 3, true);
+        bar.decide(true);
+        assert_eq!((bar.menu_tapped(0), bar.decide(true)), (Some(Display::Empty), None));
+        bar.offer(sum(), 5, true);
+        assert_eq!(bar.decide(true), Some(Display::Calculation));
+    }
+
+    // @Uat("TB-395")
+    #[test]
+    fn a_password_field_whose_toolbar_has_no_slot_stays_shut() {
+        let mut bar = IdleBar::default();
+        bar.field_started(true);
+        assert_eq!((bar.decide(true), bar.offers_number_row()), (None, true));
+        assert_eq!(bar.decide(false), Some(Display::Toolbar));
     }
 
     #[test]

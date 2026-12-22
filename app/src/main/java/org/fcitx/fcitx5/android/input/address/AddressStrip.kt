@@ -122,8 +122,19 @@ class AddressStrip(private val ctx: Context, private val theme: Theme, private v
     private fun show(suggestions: List<AddressSuggestion>) {
         row.removeAllViews()
         for (s in suggestions) row.addView(chip(s), LinearLayout.LayoutParams(LinearLayout.LayoutParams.WRAP_CONTENT, LinearLayout.LayoutParams.MATCH_PARENT))
-        view.visibility = if (suggestions.isEmpty()) View.GONE else View.VISIBLE
+        showRow()
         view.scrollTo(0, 0)
+    }
+
+    /** False on a bar whose buttons leave too little of it. */
+    var hasRoom = true
+        set(value) {
+            field = value
+            showRow()
+        }
+
+    private fun showRow() {
+        view.visibility = if (hasRoom && row.childCount > 0) View.VISIBLE else View.GONE
     }
 
     private fun chip(s: AddressSuggestion) = TextView(ctx).apply {
