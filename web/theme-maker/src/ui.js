@@ -989,15 +989,14 @@
       }
       return { name: f.name, bytes: await f.arrayBuffer() };
     },
-    // each version's own picture (`{light, dark}`; none: no samples), null while one is not read yet
+    // each version's own picture's (`{light, dark}`; no samples for none or one that does not read), null where
+    // neither has any or one is still being read
     async pictureSamples() {
       if (!theme) return null;
-      const bmps = [false, true].map((dark) => {
-        const p = theme.info(dark).picture;
-        return p ? assets.cuts[(p.cuts || {}).portrait || p.src] || null : undefined;
-      });
-      if (bmps.includes(null) || !bmps.some(Boolean)) return null;
-      const [light, dark] = bmps.map((bmp) => (bmp ? samplesOf(bmp) : []));
+      const names = [false, true].map((dark) => theme.info(dark).picture).map((p) => p && ((p.cuts || {}).portrait || p.src));
+      const now = history.current.files;
+      if (names.some((n) => n && now[n] && assets.key?.[n] !== now[n]) || !names.some((n) => assets.cuts[n])) return null;
+      const [light, dark] = names.map((n) => (assets.cuts[n] ? samplesOf(assets.cuts[n]) : []));
       return { light, dark };
     },
   };

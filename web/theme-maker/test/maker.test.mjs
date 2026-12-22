@@ -799,7 +799,8 @@ test('a small broken theme.xml opens without holding the page; one past the app\
     M.decodableImages(L, FORMAT, doc);
     assert.ok(Date.now() - t < 5000, s + ': ' + (Date.now() - t) + ' ms');
   }
+  assert.equal(FORMAT.limits.themeXmlBytes, 1 << 20, 'the 1 MB the message says');
   const big = M.fromBuiltin(E, 'material').xml.replace('</theme>', '<!--' + 'x'.repeat(FORMAT.limits.themeXmlBytes) + '--></theme>');
-  await assert.rejects(M.open(E, L, FORMAT, enc(big)), (e) => e.code === 'limit');
-  await assert.rejects(M.open(E, L, FORMAT, L.writeZip([['theme.xml', enc(big)]])), (e) => e.code === 'limit');
+  await assert.rejects(M.open(E, L, FORMAT, enc(big)), (e) => e.code === 'limit' && M.openError(e) === 'theme.xml 超过 1 MB，App 收不了');
+  await assert.rejects(M.open(E, L, FORMAT, L.writeZip([['theme.xml', enc(big)]])), (e) => e.code === 'limit' && M.openError(e) === 'theme.xml 超过 1 MB，App 收不了');
 });

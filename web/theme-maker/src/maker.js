@@ -216,7 +216,7 @@
   function openError(e) {
     if (e && e.reason) return skinError(e);
     switch (e && e.code) {
-      case 'limit': return '文件太大或文件太多，超过了 App 的限制';
+      case 'limit': return e.detail === 'themeXmlBytes' ? 'theme.xml 超过 1 MB，App 收不了' : '文件太大或文件太多，超过了 App 的限制';
       case 'newer': return '它是更新版本的幽默输入法做的（' + e.detail + '），先刷新这个网页再试';
       case 'older': return '它是很旧的版本（' + e.detail + '），先导入 App 再从 App 导出';
       case 'not-theme': return '这不是主题文件（.theme 或 theme.xml）';

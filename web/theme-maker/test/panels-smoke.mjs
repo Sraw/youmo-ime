@@ -616,7 +616,9 @@ async function main() {
       const p = (n) => ({ src: n + '.png', cuts: { portrait: { file: n + '.png' }, landscape: { file: n + '.png' } } });
       const e = globalThis['youmo-engine'].YoumoEngine;
       const xml = F.setPicture(F.setPicture(F.withDark(window.YoumoMaker.fromBuiltin(e, 'material').xml, true), p('white')).xml, p('black'), 'dark').xml;
-      window.__two = window.YoumoLib.writeZip([['theme.xml', new TextEncoder().encode(xml)], ['white.png', window.__white], ['black.png', window.__black]]);
+      // colours neither picture gives, to see which are written
+      window.__twoXml = new TextEncoder().encode(F.setColor(F.setColor(xml, 'keyText', '#112233', 'light'), 'keyText', '#445566', 'dark')); window.__junk = window.__white.slice(0, 64);
+      window.__two = window.YoumoLib.writeZip([['theme.xml', window.__twoXml], ['white.png', window.__white], ['black.png', window.__black]]);
     })()`);
     await openNow('two.theme', 'window.__two');
     await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
@@ -624,6 +626,22 @@ async function main() {
     await wait(800);
     const inks = await js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
     check(String(inks) === '#202124,#f1f3f4', '从背景图取色: each version by its own picture: ' + inks);
+
+    // one version's picture does not read: the other's colours are taken all the same; neither's: said so
+    const pack = (light, dark) => `(() => { const files = window.YoumoLib.writeZip([['theme.xml', window.__twoXml], ['white.png', ${light}], ['black.png', ${dark}]]); return files; })()`;
+    for (const [what, light, dark, want] of [['dark', 'window.__white', 'window.__junk', ['#202124', 'kept']], ['light', 'window.__junk', 'window.__black', ['kept', '#f1f3f4']], ['either', 'window.__junk', 'window.__junk', ['kept', 'kept']]]) {
+      await openNow('one.theme', pack(light, dark));
+      await js(`document.querySelector('#tabs [data-tab=colors]').click()`);
+      const inksNow = () => js(`['light', 'dark'].map((v) => window.YoumoForm.colors(document.getElementById('source').value, v).keyText)`);
+      const inksWere = await inksNow();
+      await js(`document.getElementById('toast').textContent = ''; [...document.querySelectorAll('#tab-colors button')].find((x) => x.textContent === '从背景图取色').click()`);
+      await wait(800);
+      const [inksAre, told] = [await inksNow(), await js(`document.getElementById('toast').textContent`)];
+      check(want.every((w, i) => inksAre[i] === (w === 'kept' ? inksWere[i] : w)) && (what === 'either' ? /还没读进来/ : /已按背景图/).test(told),
+        '从背景图取色, a picture that does not read (' + what + '): the other version by its own: ' + JSON.stringify([inksWere, inksAre, told]));
+      await js(`document.querySelector('#builtins button').click()`);
+      await wait(500);
+    }
 
     // a small file of one broken tag repeated: refused by the engine, the page still answering
     const broken = Date.now();

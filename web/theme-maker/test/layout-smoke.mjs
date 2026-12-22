@@ -592,6 +592,20 @@ async function main() {
     await wait(400);
     const lists = await js(`window.YoumoLayoutEdit.parse(document.getElementById('source').value).rows[0].cells.slice(0, 3).map((c) => c.name + ' ' + (c.a.list || ''))`);
     check(lists[0] === 'slot url' && lists[1] === 'slot nine' && lists[2] === 'key ', 'a key left of the columns undone: 类别 written on the column it stands by: ' + lists);
+
+    // the board's family changed under the tab: 加一列 is of the board's family now
+    await js(`document.querySelector('#file-menu [data-act=new]').click()`);
+    await make('k18', 'my-k18');
+    await wait(500);
+    await tabOf('source');
+    await type(`(t) => t.replace('family="grouped"', 'family="number"')`);
+    await tabOf('scroll');
+    await js(`document.getElementById('undo').click()`);
+    await wait(400);
+    await press('加一列');
+    await wait(400);
+    const added = await js(`(/<slot[^>]*kind="scroll"[^>]*>/.exec(document.getElementById('source').value) || [''])[0]`);
+    check(/family="grouped"/.test(await source()) && /list="nine"/.test(added), '加一列 after the family is undone: the column of the board there is now: ' + added);
   } finally {
     await b.close();
     server.close();

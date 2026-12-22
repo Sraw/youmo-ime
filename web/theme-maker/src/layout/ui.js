@@ -895,7 +895,8 @@
         ...scrollOptions(s.at, s.a)));
     }
     out.push(h('div', { 'data-key': at ? at.row + '.' + at.index : 'none' }, line('', button('加一列', () => {
-      const r = LE.addScroll(xmlNow(), at, family, FORMAT, source);
+      // the family of the board there is now: the button is kept over a change of it
+      const r = LE.addScroll(xmlNow(), at, (LM.info(xmlNow()) || {}).family, FORMAT, source);
       if (r.error) return toast(r.error);
       edit(r.xml, r.at);
       toast('在' + (at ? '选中的格子' : '第一行') + '左边加了一列（宽是整行的 16%、跨 ' + (LE.cellAt(LE.parse(r.xml), r.at).a.rows || 1) + ' 行）：到「键」页改宽度和跨几行');
