@@ -539,8 +539,8 @@ export function keptHead(shown: Shown): string {
   return shown.kept.length === 0 ? '' : shown.aux.length + shown.code.length > 0 ? `${shown.kept}  ` : shown.kept;
 }
 
-/** The code line over the bar as shown: the pack's status, English's aux, else the aux and the code with its cursor. */
+/** The code line over the bar as shown: the pack's status, else the aux and the code with its cursor, but English's word, which is in the field. */
 export function codeLine(shown: Shown): string {
   return shown.status.length > 0 ? shown.status :
-    keptHead(shown) + (shown.im === ENGLISH && !shown.quick ? shown.aux : shown.aux + shown.code);
+    keptHead(shown) + (shown.im === ENGLISH && !shown.quick && shown.aux.length === 0 ? '' : shown.aux + shown.code);
 }

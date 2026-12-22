@@ -595,6 +595,8 @@ export default function keySwipesHarnessTest() {
         if (!Typing.shown.handwriting) {
           Typing.flipHandwriting();
         }
+        // the keys made anew for writing before the first dot
+        h.settle();
         await h.until(() => Typing.shown.writing, 5000);
         // not tap, which wants the key pressed
         const dot = (id: string): void => {
