@@ -713,10 +713,11 @@ struct ToolbarButtons {
     .id(open ? 'toolbar-open' : 'toolbar-shut')
   }
 
+  // [page] and [menu] are read in the builders: one is not drawn again for what it was given by value
   @Builder
-  grid(cells: Cell[], panel: boolean) {
+  grid(panel: boolean) {
     Flex({ wrap: FlexWrap.Wrap }) {
-      ForEach(cells, (c: Cell) => {
+      ForEach(panel ? this.cells(this.page.panel, this.before.panel, 'panel') : this.cells(this.page.hidden, this.before.hidden, 'hidden'), (c: Cell) => {
         Column({ space: 6 }) {
           Stack() {
             BarIcon({ icon: this.icon(c.key), color: this.s.appOk ? this.ink() : '' })
@@ -784,7 +785,7 @@ struct ToolbarButtons {
   }
 
   @Builder
-  placeMenuCard(m: BarMenu) {
+  placeMenuCard() {
     Scroll() {
       Column() {
         Row({ space: 16 }) {
@@ -796,19 +797,19 @@ struct ToolbarButtons {
             }
           }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         }.width('100%').constraintSize({ minHeight: MENU_LINE }).padding({ left: 16, right: 16, top: 8, bottom: 8 })
-        if (this.onBar(m)) {
+        if (this.menu !== null && this.onBar(this.menu)) {
           Row({ space: 8 }) {
-            Button('← 往左挪').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(m.toLeft)
+            Button('← 往左挪').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(this.menu?.toLeft === true)
               .accessibilityText('往左挪').onClick(() => this.stepped(false)).id('toolbar-step-left')
-            Button('往右挪 →').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(m.toRight)
+            Button('往右挪 →').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(this.menu?.toRight === true)
               .accessibilityText('往右挪').onClick(() => this.stepped(true)).id('toolbar-step-right')
           }.width('100%').padding({ left: 12, right: 12, bottom: 8 })
         }
         Divider().color(LINE)
-        ForEach(m.places, (p: BarPlace) => {
+        ForEach(this.menu?.places ?? [], (p: BarPlace) => {
           Row({ space: 16 }) {
-            Text('✓').fontSize(16).fontColor(BLUE).width(22).textAlign(TextAlign.Center).opacity(p.place === m.here ? 1 : 0).accessibilityLevel('no')
-            Text(BAR_PLACES.get(p.place) ?? p.place).fontSize(15).fontColor(p.place === m.here ? BLUE : TEXT).layoutWeight(1)
+            Text('✓').fontSize(16).fontColor(BLUE).width(22).textAlign(TextAlign.Center).opacity(p.place === this.menu?.here ? 1 : 0).accessibilityLevel('no')
+            Text(BAR_PLACES.get(p.place) ?? p.place).fontSize(15).fontColor(p.place === this.menu?.here ? BLUE : TEXT).layoutWeight(1)
             Text(!p.fits ? barNoRoom(p.twoFree) : p.place === 'left' || p.place === 'right' ? '一直显示' : '').fontSize(12).fontColor(GREY)
           }
           .width('100%')
@@ -817,16 +818,16 @@ struct ToolbarButtons {
           .opacity(p.fits ? 1 : 0.4)
           .enabled(p.fits)
           .accessibilityGroup(true)
-          .accessibilitySelected(p.place === m.here)
+          .accessibilitySelected(p.place === this.menu?.here)
           .onClick(() => {
-            if (p.place === m.here) {
+            if (p.place === this.menu?.here) {
               this.closeMenu();
             } else {
               this.chosen(p.place);
             }
           })
           .id(`toolbar-to-${p.place}`)
-        }, (p: BarPlace) => `${p.place}:${p.fits}:${p.place === m.here}`)
+        }, (p: BarPlace) => `${p.place}:${p.fits}:${p.place === this.menu?.here}`)
       }
     }
     .width(MENU_WIDE)
@@ -874,7 +875,7 @@ struct ToolbarButtons {
         Scroll(this.scroller) {
           Column() {
             this.heading('⋯ 面板', '不在栏上的都在这里', 'toolbar-heading-panel')
-            this.grid(this.cells(this.page.panel, this.before.panel, 'panel'), true)
+            this.grid(true)
             Divider().color(LINE)
             Row() {
               Text() {
@@ -894,7 +895,7 @@ struct ToolbarButtons {
             })
             .id('toolbar-hidden')
             if (this.hiddenOpen) {
-              this.grid(this.cells(this.page.hidden, this.before.hidden, 'hidden'), false)
+              this.grid(false)
             }
             if (this.short()) {
               Divider().color(LINE)
@@ -930,7 +931,7 @@ struct ToolbarButtons {
       }
       if (this.menuOf.length > 0 && this.menu !== null) {
         Column().width('100%').height('100%').backgroundColor('#33000000').accessibilityLevel('no').onClick(() => this.closeMenu()).id('toolbar-menu-away')
-        this.placeMenuCard(this.menu)
+        this.placeMenuCard()
       }
     }
     .width('100%')
