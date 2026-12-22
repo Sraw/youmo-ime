@@ -9,9 +9,11 @@ import { fileIo } from '@kit.CoreFileKit';
 import {
   barHeld, BarHeld, barMenu, BarMenu, barMenuShown, BarButton, barMoved, BarMoved, barPage, BarPage, BarPlace, barStepped, menuIcon, SceneTheme
 } from 'libyoumo_ohos.so';
-import { BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barMovedSaid, barName, barNames, barSteppedSaid, barWordsFit } from '../common/BarButtons';
+import {
+  BAR_BUTTON, BAR_NOTES, BAR_PLACES, BAR_WORKS, barDropRefused, barMovedSaid, barName, barNames, barNoRoom, barRefusedRow, barSteppedSaid, barWantsTwo, barWordsFit
+} from '../common/BarButtons';
 import { SystemThemes, ThemeShelf } from '../common/DrawnTheme';
-import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EXPAND, Writer } from '../common/Settings';
+import { Settings, SettingsStore, TOOLBAR_BUTTONS, TOOLBAR_EVEN, TOOLBAR_EXPAND, Writer } from '../common/Settings';
 import { BLUE, CARD_FILL, GREY, INSETS, LINE, PageBar, RED, SOFT, SwitchLine, TEXT } from '../common/Look';
 import { BarIcon } from '../ime/CandidateBar';
 import { css, IconData } from '../ime/scene/ScenePainter';
@@ -20,6 +22,8 @@ import { TouchGuide } from '../ime/Speech';
 const MORE = 'more';
 const EMPTY = '拖一个进来';
 const HINT = '按住拖到想放的地方，或点一下选位置';
+const EVEN = '按钮均匀排开';
+const EVEN_NEEDS = '关掉「显示展开按钮」后才能用';
 const BAR_WORDS = 13;
 const TILE = 46;
 // the held button stands this far over the finger, which would hide it
@@ -34,16 +38,27 @@ const SCROLL_BY = 6;
 const SCROLL_MS = 16;
 // turned: no headings beside the bars, and the switch scrolls with the panel
 const COMPACT = 480;
-const SHORT = 560;
+const SHORT = 620;
 
-// expand: as it was, undefined where it was not touched
+// 显示展开按钮 and 按钮均匀排开
+class Switches {
+  readonly expand: boolean;
+  readonly even: boolean;
+
+  constructor(expand: boolean, even: boolean) {
+    this.expand = expand;
+    this.even = even;
+  }
+}
+
+// switches: as they were, undefined where they were not touched
 class Before {
   readonly stored: string;
-  readonly expand: boolean | undefined;
+  readonly switches: Switches | undefined;
 
-  constructor(stored: string, expand: boolean | undefined) {
+  constructor(stored: string, switches: Switches | undefined) {
     this.stored = stored;
-    this.expand = expand;
+    this.switches = switches;
   }
 }
 
@@ -121,6 +136,8 @@ struct ToolbarButtons {
   @Local said: string = HINT;
   @Local strong: boolean = false;
   @Local wrong: boolean = false;
+  // why it is wrong: the opened bar needs two free slots
+  @Local twoFree: boolean = false;
   @Local undos: Before[] = [];
   @Local held: string = '';
   @Local tileX: number = 0;
@@ -240,27 +257,38 @@ struct ToolbarButtons {
     TouchGuide.announce(words);
   }
 
-  private put(stored: string, expand: boolean | undefined): void {
+  private switches(): Switches {
+    return new Switches(this.s.toolbarExpand, this.s.toolbarEven);
+  }
+
+  // counts only with no arrow on the bar
+  private evenly(): boolean {
+    return this.s.toolbarEven && !this.menuKey;
+  }
+
+  private put(stored: string, switches: Switches | undefined): void {
     const failed = (e: Error) => {
       hilog.error(0x5970, 'youmo', 'toolbar: %{public}s', e.message);
       this.say(`没能保存：${e.message}`, true);
     };
     this.mine = stored;
     this.store?.put(TOOLBAR_BUTTONS, stored).catch(failed);
-    if (expand !== undefined) {
-      this.store?.put(TOOLBAR_EXPAND, expand).catch(failed);
+    if (switches !== undefined) {
+      this.store?.put(TOOLBAR_EXPAND, switches.expand).catch(failed);
+      this.store?.put(TOOLBAR_EVEN, switches.even).catch(failed);
     }
     this.s = this.store?.read() ?? this.s;
     this.lay();
   }
 
-  private save(stored: string, expand?: boolean): void {
+  private save(stored: string, switches?: Switches): void {
+    const was = this.switches();
     // settings not read are not written over
-    if (!this.s.appOk || stored === this.mine && (expand === undefined || expand === this.s.toolbarExpand)) {
+    if (!this.s.appOk || stored === this.mine && (switches === undefined || switches.expand === was.expand && switches.even === was.even)) {
       return;
     }
-    this.undos = this.undos.concat([new Before(this.mine, expand === undefined ? undefined : this.s.toolbarExpand)]);
-    this.put(stored, expand);
+    this.undos = this.undos.concat([new Before(this.mine, switches === undefined ? undefined : was)]);
+    this.put(stored, switches);
   }
 
   private undo(): void {
@@ -270,13 +298,13 @@ struct ToolbarButtons {
       return;
     }
     this.undos = this.undos.slice(0, -1);
-    this.put(last.stored, last.expand);
+    this.put(last.stored, last.switches);
     this.say('已撤销');
   }
 
   private reset(): void {
     this.fresh();
-    this.save('', true);
+    this.save('', new Switches(true, false));
     this.say('已恢复默认');
   }
 
@@ -316,7 +344,7 @@ struct ToolbarButtons {
     this.closeMenu();
     const moved = barMoved(this.mine, BAR_WORKS, key, place, undefined, this.row(), BAR_BUTTON, this.menuKey, 0);
     if (moved === null) {
-      this.say('两边满了，先拿一个下来', true);
+      this.say(barDropRefused(false), true);
       return;
     }
     this.save(moved.stored);
@@ -436,7 +464,7 @@ struct ToolbarButtons {
     const row = this.row();
     let to: BarHeld | null = null;
     if (over.on === 'shut' || over.on === 'open') {
-      to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', over.x, row, BAR_BUTTON, this.menuKey);
+      to = barHeld(this.mine, BAR_WORKS, key, over.on === 'open', this.evenly(), over.x, row, BAR_BUTTON, this.menuKey);
     } else if (over.on === 'panel' && key !== MORE && !keysOf(this.before.panel).includes(key) ||
       over.on === 'hidden' && !keysOf(this.before.hidden).includes(key)) {
       to = { place: over.on, at: -1 };
@@ -448,13 +476,19 @@ struct ToolbarButtons {
     } else {
       const moved = barMoved(this.mine, BAR_WORKS, key, to.place, to.at < 0 ? undefined : to.at, row, BAR_BUTTON, this.menuKey, 0);
       this.drop = new Drop(to.place, moved);
-      this.said = moved === null ? '两边满了，先拿一个下来' : to.place === 'panel' ? '松手放回面板' :
+      this.twoFree = moved === null && this.wantsTwo(key, to.place, row);
+      this.said = moved === null ? barDropRefused(this.twoFree) : to.place === 'panel' ? '松手放回面板' :
         to.place === 'hidden' ? '松手就藏起来，只在这一页看得到' :
           moved.displaced.length === 0 ? '放在这里' : `放在这里，${barNames(moved.displaced)}会挪到面板`;
     }
     this.wrong = to !== null && this.drop.moved === null;
     this.strong = !this.wrong;
     this.page = this.drop.moved === null ? this.before : this.pageOf(this.drop.moved.stored);
+  }
+
+  private wantsTwo(key: string, place: string, row: number): boolean {
+    const menu = barMenu(this.mine, BAR_WORKS, key, row, BAR_BUTTON, this.menuKey, 0);
+    return menu !== null && barWantsTwo(menu.places, place);
   }
 
   private scrollAtEdge(): void {
@@ -574,11 +608,20 @@ struct ToolbarButtons {
     return said;
   }
 
+  private opensBy(): string {
+    const toolbar = this.page.toolbar;
+    if (toolbar.length === 0 || this.menuKey && toolbar.length === 1 && toolbar[0].key === MORE) {
+      return '现在没有能展开的';
+    }
+    return this.menuKey ? '点最左边的箭头才出来' : '在栏上横滑才出来';
+  }
+
+  // no note: the opened row's, asked here, since what a builder is given is not drawn again as it changes
   @Builder
   heading(title: string, note: string, id: string) {
     Text() {
       Span(title).fontWeight(FontWeight.Bold).fontColor(TEXT)
-      Span(`  ${note}`).fontSize(13).fontColor(GREY)
+      Span(`  ${note || this.opensBy()}`).fontSize(13).fontColor(GREY)
     }
     .fontSize(15)
     .width('100%')
@@ -619,6 +662,11 @@ struct ToolbarButtons {
     }
   }
 
+  // the closed bar's buttons evenly over it, in one order
+  private spreads(): boolean {
+    return this.evenly() && this.page.left.length + this.page.pinned.length > 0;
+  }
+
   @Builder
   zone(words: string, parts: number, wrong: boolean = false) {
     Text(this.wordsFit(words, false, parts) ? words : '').fontSize(BAR_WORDS).maxLines(1).textAlign(TextAlign.Center).fontColor(wrong ? RED : BLUE).layoutWeight(1).height('90%')
@@ -629,15 +677,18 @@ struct ToolbarButtons {
   bar(open: boolean) {
     Row() {
       ForEach(this.start(open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
-      if (!open && this.held.length > 0 && this.wrong) {
-        this.zone('满了', 1, true)
+      if (!open && this.spreads()) {
+        // the row's own spacing
+      } else if (this.held.length > 0 && this.wrong && barRefusedRow(this.drop.place, open)) {
+        this.zone(barNoRoom(this.twoFree), 1, true)
       } else if (!open && this.held.length > 0) {
         this.zone('放左边', 2)
         this.zone('放右边', 2)
       } else if (open && this.start(true).filter((s: Slot) => s.key !== 'menu' && s.key !== MORE && s.mine).length === 0) {
         if (this.wordsFit(EMPTY, true)) {
           Text(EMPTY).fontSize(BAR_WORDS).maxLines(1).fontColor(this.barInk).textAlign(TextAlign.Center).layoutWeight(1).id('toolbar-empty')
-        } else if (this.start(true).length + this.page.pinned.length < Math.round(this.wide / this.page.cell)) {
+          // the arrow needs a slot of its own
+        } else if (this.start(true).length + this.page.pinned.length + (this.menuKey ? 1 : 0) < Math.round(this.wide / this.page.cell)) {
           Text('+').fontSize('20vp').fontColor(this.barInk).textAlign(TextAlign.Center).width(this.page.cell).height('90%')
             .border({ width: 1, color: this.barInk, style: BorderStyle.Dashed, radius: 10 })
             .accessibilityText(EMPTY).id('toolbar-empty')
@@ -652,16 +703,21 @@ struct ToolbarButtons {
       }
       ForEach(this.slots(this.page.pinned, !open), (s: Slot) => this.slot(s, open), (s: Slot) => `${s.kind}:${s.key}:${s.mine}:${this.page.cell}`)
     }
+    .justifyContent(open || !this.spreads() ? FlexAlign.Start : this.page.left.length + this.page.pinned.length > 1 ? FlexAlign.SpaceBetween :
+      this.page.left.length > 0 ? FlexAlign.Start : FlexAlign.End)
     .width('100%')
     .height(BAR_BUTTON + 4)
     .backgroundColor(this.barGround)
+    // evenly spaced it has no free part to say it in
+    .outline({ width: !open && this.spreads() && this.held.length > 0 && this.wrong && barRefusedRow(this.drop.place, open) ? 2 : 0, color: RED, style: OutlineStyle.DASHED, radius: 10 })
     .id(open ? 'toolbar-open' : 'toolbar-shut')
   }
 
+  // [page] and [menu] are read in the builders: one is not drawn again for what it was given by value
   @Builder
-  grid(cells: Cell[], panel: boolean) {
+  grid(panel: boolean) {
     Flex({ wrap: FlexWrap.Wrap }) {
-      ForEach(cells, (c: Cell) => {
+      ForEach(panel ? this.cells(this.page.panel, this.before.panel, 'panel') : this.cells(this.page.hidden, this.before.hidden, 'hidden'), (c: Cell) => {
         Column({ space: 6 }) {
           Stack() {
             BarIcon({ icon: this.icon(c.key), color: this.s.appOk ? this.ink() : '' })
@@ -706,19 +762,30 @@ struct ToolbarButtons {
 
   @Builder
   expandRow() {
-    SwitchLine({
-      title: '显示展开按钮', summary: '关掉后，在栏上横滑来展开', on: this.s.toolbarExpand, name: 'toolbar-expand-button',
-      put: (on: boolean) => {
-        this.fresh();
-        this.put(this.mine, on);
-      }
-    })
+    Column() {
+      SwitchLine({
+        title: '显示展开按钮', summary: '关掉后，在栏上横滑来展开', on: this.s.toolbarExpand, name: 'toolbar-expand-button',
+        put: (on: boolean) => {
+          this.fresh();
+          this.put(this.mine, new Switches(on, this.s.toolbarEven));
+        }
+      })
+      SwitchLine({
+        title: EVEN, summary: this.s.toolbarExpand ? EVEN_NEEDS : '平时栏上的按钮排满一行，间隔一样宽', on: this.s.toolbarEven,
+        offered: !this.s.toolbarExpand, name: 'toolbar-even-spacing',
+        put: (on: boolean) => {
+          this.fresh();
+          this.put(this.mine, new Switches(this.s.toolbarExpand, on));
+        }
+      })
+    }
+    .width('100%')
     .padding({ left: 16, right: 16, top: 2, bottom: 2 })
     .id('toolbar-footer')
   }
 
   @Builder
-  placeMenuCard(m: BarMenu) {
+  placeMenuCard() {
     Scroll() {
       Column() {
         Row({ space: 16 }) {
@@ -730,20 +797,20 @@ struct ToolbarButtons {
             }
           }.alignItems(HorizontalAlign.Start).layoutWeight(1)
         }.width('100%').constraintSize({ minHeight: MENU_LINE }).padding({ left: 16, right: 16, top: 8, bottom: 8 })
-        if (this.onBar(m)) {
+        if (this.menu !== null && this.onBar(this.menu)) {
           Row({ space: 8 }) {
-            Button('← 往左挪').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(m.toLeft)
+            Button('← 往左挪').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(this.menu?.toLeft === true)
               .accessibilityText('往左挪').onClick(() => this.stepped(false)).id('toolbar-step-left')
-            Button('往右挪 →').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(m.toRight)
+            Button('往右挪 →').layoutWeight(1).height(40).fontSize(14).buttonStyle(ButtonStyleMode.NORMAL).enabled(this.menu?.toRight === true)
               .accessibilityText('往右挪').onClick(() => this.stepped(true)).id('toolbar-step-right')
           }.width('100%').padding({ left: 12, right: 12, bottom: 8 })
         }
         Divider().color(LINE)
-        ForEach(m.places, (p: BarPlace) => {
+        ForEach(this.menu?.places ?? [], (p: BarPlace) => {
           Row({ space: 16 }) {
-            Text('✓').fontSize(16).fontColor(BLUE).width(22).textAlign(TextAlign.Center).opacity(p.place === m.here ? 1 : 0).accessibilityLevel('no')
-            Text(BAR_PLACES.get(p.place) ?? p.place).fontSize(15).fontColor(p.place === m.here ? BLUE : TEXT).layoutWeight(1)
-            Text(!p.fits ? '满了' : p.place === 'left' || p.place === 'right' ? '一直显示' : '').fontSize(12).fontColor(GREY)
+            Text('✓').fontSize(16).fontColor(BLUE).width(22).textAlign(TextAlign.Center).opacity(p.place === this.menu?.here ? 1 : 0).accessibilityLevel('no')
+            Text(BAR_PLACES.get(p.place) ?? p.place).fontSize(15).fontColor(p.place === this.menu?.here ? BLUE : TEXT).layoutWeight(1)
+            Text(!p.fits ? barNoRoom(p.twoFree) : p.place === 'left' || p.place === 'right' ? '一直显示' : '').fontSize(12).fontColor(GREY)
           }
           .width('100%')
           .constraintSize({ minHeight: MENU_LINE })
@@ -751,16 +818,16 @@ struct ToolbarButtons {
           .opacity(p.fits ? 1 : 0.4)
           .enabled(p.fits)
           .accessibilityGroup(true)
-          .accessibilitySelected(p.place === m.here)
+          .accessibilitySelected(p.place === this.menu?.here)
           .onClick(() => {
-            if (p.place === m.here) {
+            if (p.place === this.menu?.here) {
               this.closeMenu();
             } else {
               this.chosen(p.place);
             }
           })
           .id(`toolbar-to-${p.place}`)
-        }, (p: BarPlace) => `${p.place}:${p.fits}:${p.place === m.here}`)
+        }, (p: BarPlace) => `${p.place}:${p.fits}:${p.place === this.menu?.here}`)
       }
     }
     .width(MENU_WIDE)
@@ -790,7 +857,7 @@ struct ToolbarButtons {
         if (this.compact()) {
           Blank().height(4)
         } else {
-          this.heading('展开后', this.menuKey ? '点最左边的箭头才出来' : '在栏上横滑才出来', 'toolbar-heading-open')
+          this.heading('展开后', '', 'toolbar-heading-open')
         }
         this.bar(true)
         Row() {
@@ -808,7 +875,7 @@ struct ToolbarButtons {
         Scroll(this.scroller) {
           Column() {
             this.heading('⋯ 面板', '不在栏上的都在这里', 'toolbar-heading-panel')
-            this.grid(this.cells(this.page.panel, this.before.panel, 'panel'), true)
+            this.grid(true)
             Divider().color(LINE)
             Row() {
               Text() {
@@ -828,7 +895,7 @@ struct ToolbarButtons {
             })
             .id('toolbar-hidden')
             if (this.hiddenOpen) {
-              this.grid(this.cells(this.page.hidden, this.before.hidden, 'hidden'), false)
+              this.grid(false)
             }
             if (this.short()) {
               Divider().color(LINE)
@@ -864,7 +931,7 @@ struct ToolbarButtons {
       }
       if (this.menuOf.length > 0 && this.menu !== null) {
         Column().width('100%').height('100%').backgroundColor('#33000000').accessibilityLevel('no').onClick(() => this.closeMenu()).id('toolbar-menu-away')
-        this.placeMenuCard(this.menu)
+        this.placeMenuCard()
       }
     }
     .width('100%')

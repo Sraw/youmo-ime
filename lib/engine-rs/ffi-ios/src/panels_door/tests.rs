@@ -101,14 +101,17 @@ fn a_button_goes_where_the_menu_says_and_is_refused_where_nothing_fits() {
     assert!(bar_press_menu(String::new(), "globe".into()));
     let pinned = moved("", "globe", "left").unwrap();
     assert!(!bar_press_menu(pinned.clone(), "globe".into()), "its own long press: the list of input methods");
-    // 9 slots of 44 in 393: the menu key, 🌐, 表情 语音 ⌄ (手写 is not here), two between: two more fit, not three
+    // 9 slots of 44 in 393: ⋯'s, 🌐, 表情 语音 ⌄ (手写 is not here): four more fit, not five
     let two = moved(&pinned, "undo", "left").unwrap();
     let three = moved(&two, "redo", "right").unwrap();
-    assert_eq!(moved(&three, "clipboard", "left"), None);
-    let menu = bar_menu(three.clone(), works.clone(), "clipboard".into(), 393, 44, true, 0).unwrap();
-    assert_eq!(menu.here.as_deref(), Some("toolbar"));
+    let full = moved(&moved(&three, "clipboard", "left").unwrap(), "quick_input", "right").unwrap();
+    assert_eq!(moved(&full, "word_hint", "left"), None);
+    let menu = bar_menu(full.clone(), works.clone(), "word_hint".into(), 393, 44, true, 0).unwrap();
+    assert_eq!(menu.here.as_deref(), Some("panel"));
     let fits: Vec<&str> = menu.places.iter().filter(|p| p.fits).map(|p| p.place.as_str()).collect();
-    assert_eq!(fits, ["toolbar", "panel", "hidden"]);
+    assert_eq!(fits, ["panel", "hidden"]);
+    let s = bar_slots(full, works.clone(), 393, 44, false);
+    assert!(s.more_only && s.menu && !s.addresses, "the menu key is ⋯");
     let page = bar_page(three, works.clone(), 393, 44, true);
     assert_eq!((keys(&page.left), keys(&page.pinned)), ("globe undo".into(), "redo emoji voice hide".into()));
     assert_eq!((keys(&page.panel), keys(&page.hidden)), ("quick_input word_hint".into(), String::new()));

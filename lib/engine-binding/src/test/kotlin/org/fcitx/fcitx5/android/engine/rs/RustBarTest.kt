@@ -12,6 +12,7 @@ import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.reading.ReadingStyle
 import org.fcitx.fcitx5.android.input.bar.Calculation
 import org.fcitx.fcitx5.android.input.bar.HideSwipe
+import org.fcitx.fcitx5.android.input.bar.IdleUiPolicy.Display
 import org.fcitx.fcitx5.android.input.bar.ToolbarButton
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig
 import org.fcitx.fcitx5.android.input.bar.ToolbarConfig.Place
@@ -20,6 +21,7 @@ import org.fcitx.fcitx5.android.input.keyboard.ImKeyboards
 import org.fcitx.fcitx5.android.input.keyboard.KeyGesture
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
+import org.junit.Assert.assertNotNull
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Rule
@@ -233,6 +235,21 @@ class RustBarTest {
     }
 
     @Test
+    @Uat("PR-05")
+    fun aPasswordsDigitsOnABarWithNothingToOpen() {
+        val nine = "undo,|,emoji,handwriting,voice,hide,|,theme,globe,redo,clipboard,cursor_move"
+        val password = everywhere.copy(voice = false, numberRow = true)
+        val s = RustBarRules.slots(RustBarRules.toolbar("$nine,+", password), 1000, 100)
+        assertTrue(s.digits && s.moreOnly && ToolbarButton.NumberRow !in s.overflow)
+        val full = RustBarRules.slots(RustBarRules.toolbar("$nine,+", password.copy(voice = true)), 1000, 100)
+        assertTrue(!full.digits && full.overflow.first() == ToolbarButton.NumberRow)
+        val old = RustBarRules.slots(RustBarRules.toolbar(nine, password.copy(voice = true)), 1000, 100)
+        assertEquals("never arranged in 0.8.0: two between as ever", 12 to false, old.count to old.moreOnly)
+        val moved = RustBarRules.toolbarMoved("undo,redo,cursor_move,|,emoji,handwriting,voice,hide,+", ToolbarButton.Theme, Place.Toolbar, Room(900, 100, menu = true, digits = true))!!
+        assertEquals(listOf(ToolbarButton.Redo), moved.displaced)
+    }
+
+    @Test
     fun everyButtonIsOnThePageOnceWhereTheListHasIt() = repeat(RUNS) {
         val marks = listOf("", "-", "+", "!")
         val stored = (ToolbarButton.entries.map { marks.random(random) + it.key } + "|" + "|" + "gone").shuffled(random).take(random.nextInt(1, 40)).joinToString(",")
@@ -268,8 +285,12 @@ class RustBarTest {
         assertEquals(listOf(clipboard), RustBarRules.toolbar(pinned, everywhere).left)
         assertEquals(Place.Left, RustBarRules.toolbarMenu(pinned, clipboard, room)!!.here)
         val narrow = Room(480, 120, menu = true)
-        assertNull("no room on a narrow bar", RustBarRules.toolbarMoved("", clipboard, Place.Left, narrow))
-        assertEquals(false, RustBarRules.toolbarMenu("", clipboard, narrow)!!.places.first().second)
+        val full = "undo,redo,|,emoji,handwriting,voice,hide,|,theme,globe,+"
+        assertNull("no room on a narrow bar", RustBarRules.toolbarMoved(full, clipboard, Place.Left, narrow))
+        assertEquals(false, RustBarRules.toolbarMenu(full, clipboard, narrow)!!.places.first().second)
+        val two = RustBarRules.toolbarMenu("undo,|,emoji,handwriting,voice,hide,|,theme,+", clipboard, narrow)!!
+        assertTrue("one slot free, two wanted", two.places.first().second && !two.places[2].second && two.twoFree)
+        assertNotNull("the slot left", RustBarRules.toolbarMoved("undo,|,emoji,handwriting,voice,hide,|,theme", clipboard, Place.Left, narrow))
         assertNull(RustBarRules.toolbarMenu("", ToolbarButton.NumberRow, room))
         assertTrue("on the toolbar every button has the menu", RustBarRules.longPressIsMenu("globe,|,hide", ToolbarButton.Globe))
         assertFalse("🌐 pinned keeps its list of input methods", RustBarRules.longPressIsMenu("undo,|,globe", ToolbarButton.Globe))
@@ -286,10 +307,29 @@ class RustBarTest {
             assertEquals(to, listOf(Place.Left to page.left, Place.Right to page.pinned, Place.Hidden to page.hidden).single { more in it.second }.first)
         }
         val nothing = RustBarRules.toolbar("-undo,-redo,-cursor_move,-clipboard,-globe,|,hide,|,more", everywhere)
-        assertTrue(nothing.moreOnly && !nothing.menu)
-        assertEquals(emptyList<ToolbarButton>(), RustBarRules.slots(nothing, 1000, 100).toolbar)
+        val none = RustBarRules.slots(nothing, 1000, 100)
+        assertTrue(none.moreOnly && !none.menu)
+        assertEquals(emptyList<ToolbarButton>(), none.toolbar)
         val full = RustBarRules.toolbar("undo,redo,cursor_move,clipboard,globe,more,|,emoji,handwriting,voice,hide", everywhere)
         assertEquals("with no slot of its own it takes the last", more, RustBarRules.slots(full, 1000, 100).toolbar.last())
+    }
+
+    @Test
+    @Uat("TB-396")
+    fun evenlySpacedTheButtonsHaveTheirSpotsAndTheAddressesTheBar() {
+        val spots = RustBarRules.spread(1080, 108, left = 1, right = 2)
+        assertEquals(listOf(ToolbarConfig.Spot(0, 0, 297), ToolbarConfig.Spot(486, 297, 783), ToolbarConfig.Spot(972, 783, 1080)), spots)
+        assertEquals(listOf(0, 670, 972), RustBarRules.spread(1080, 108, 1, 2, petStartPx = 476).map { it.at })
+        assertEquals(listOf(0, 302, 972), RustBarRules.spread(1080, 108, 1, 2, petEndPx = 476).map { it.at })
+        assertEquals(Place.Right to 1, RustBarRules.toolbarHeld("undo,|,emoji,hide", ToolbarButton.Undo, open = false, 0.5f, room.copy(menu = false), even = true))
+        val bar = RustIdleBar()
+        bar.evenly(true)
+        bar.addresses(true)
+        assertEquals(Display.Addresses, bar.decide(moreOnly = true))
+        assertEquals(Display.Empty, bar.menuTapped(0))
+        bar.evenly(false)
+        bar.addresses(true)
+        assertNull(bar.decide(moreOnly = true))
     }
 
     @Test

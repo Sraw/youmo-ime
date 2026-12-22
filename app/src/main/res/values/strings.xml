@@ -552,6 +552,7 @@
     <string name="toolbar_more_button">The More button</string>
     <string name="toolbar_always">always shown</string>
     <string name="toolbar_full">full</string>
+    <string name="toolbar_two_free">needs two free slots</string>
     <string name="toolbar_with_note">%1$s (%2$s)</string>
     <string name="toolbar_names_between">, </string>
     <string name="toolbar_move">Move this button</string>
@@ -571,13 +572,18 @@
     <string name="toolbar_said_undone">Undone</string>
     <string name="toolbar_expand_button">Show the expand button</string>
     <string name="toolbar_expand_button_summary">Off: swipe across the bar to expand it</string>
+    <string name="toolbar_even_spacing">Space the buttons evenly</string>
+    <string name="toolbar_even_spacing_summary">The closed bar\'s buttons fill the row, equally far apart</string>
+    <string name="toolbar_even_spacing_needs">Turn “Show the expand button” off first</string>
     <string name="toolbar_section_shut">Always</string>
     <string name="toolbar_section_shut_note">on the bar all the time</string>
     <string name="toolbar_section_open">Expanded</string>
     <string name="toolbar_section_open_note">after a tap on the arrow at the left</string>
+    <string name="toolbar_section_open_none">nothing to expand now</string>
     <string name="toolbar_section_open_swipe">after a swipe across the bar</string>
     <string name="toolbar_section_panel">Panel</string>
     <string name="toolbar_section_panel_note">what is not on the bar</string>
+    <string name="toolbar_back">Back to toolbar</string>
     <string name="toolbar_hidden">Hidden</string>
     <string name="toolbar_section_hidden">Hidden (%1$d)</string>
     <string name="toolbar_section_hidden_note">nowhere on the keyboard</string>
@@ -588,6 +594,7 @@
     <string name="toolbar_drop_hidden">Drop it here to hide it</string>
     <string name="toolbar_drop_nowhere">Let go to leave it where it was</string>
     <string name="toolbar_drop_full">Both sides are full: take one off first</string>
+    <string name="toolbar_drop_two_free">No room there once open: free two slots first</string>
     <string name="toolbar_zone_left">Left</string>
     <string name="toolbar_zone_right">Right</string>
     <string name="toolbar_open_empty">Drag one in</string>

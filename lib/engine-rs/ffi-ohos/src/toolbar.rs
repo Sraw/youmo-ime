@@ -32,6 +32,8 @@ pub struct BarSlots {
     pub overflow: Vec<BarButton>,
     pub panel: Vec<BarButton>,
     pub more_only: bool,
+    /// Room at rest for the address suggestions.
+    pub addresses: bool,
     pub menu: bool,
 }
 
@@ -85,9 +87,28 @@ pub fn toolbar_slots(
         left: told(&layout.left),
         overflow: told(&s.overflow),
         panel: told(&s.panel),
-        more_only: layout.more_only(),
-        menu: layout.menu,
+        more_only: s.more_only,
+        menu: s.menu,
+        addresses: s.addresses,
     }
+}
+
+/// 按钮均匀排开's button: its slot begins `at`, and a touch from `from` until `to` is its.
+#[cfg_attr(target_env = "ohos", napi(object))]
+pub struct BarSpot {
+    pub at: f64,
+    pub from: f64,
+    pub to: f64,
+}
+
+/// The closed bar's `left` and `right` buttons over all of it, `row` wide, each `cell` (`toolbar::spread`). `pet_start`
+/// and `pet_end`: how far in from the ends a pet in the bar reaches.
+#[cfg_attr(target_env = "ohos", napi(catch_unwind))]
+pub fn bar_spread(row: f64, cell: f64, left: u32, right: u32, pet_start: f64, pet_end: f64) -> Vec<BarSpot> {
+    toolbar::spread(row as f32, cell as f32, left as usize, right as usize, [pet_start as f32, pet_end as f32])
+        .iter()
+        .map(|s| BarSpot { at: s.at.into(), from: s.from.into(), to: s.to.into() })
+        .collect()
 }
 
 /// The menu key on the bar: as set, and always for the screen reader.
@@ -118,7 +139,8 @@ pub struct BarPage {
 
 #[cfg_attr(target_env = "ohos", napi(catch_unwind))]
 pub fn bar_page(stored: String, works: Vec<String>, row: i32, preferred: i32, menu: bool) -> BarPage {
-    let p = config(&stored).page(Room { row_px: row, preferred_px: preferred, menu, reserved: 0 }, has(&works));
+    let p = config(&stored)
+        .page(Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false }, has(&works));
     BarPage {
         cell: p.slots.cell_px as f64,
         left: told(&p.layout.left),
@@ -135,6 +157,8 @@ pub fn bar_page(stored: String, works: Vec<String>, row: i32, preferred: i32, me
 pub struct BarPlace {
     pub place: String,
     pub fits: bool,
+    /// No room for want of two free slots, of which one may be in view.
+    pub two_free: bool,
 }
 
 /// The one menu of where a button goes, on the bar, in ⋯'s panel and on the settings page. `here`: where it is, none for
@@ -158,11 +182,19 @@ pub fn bar_menu(
     menu: bool,
     reserved: i32,
 ) -> Option<BarMenu> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
     let m = config(&stored).menu(Button::of_key(&key)?, room, has(&works))?;
     Some(BarMenu {
         here: m.here.map(|p| p.key().into()),
-        places: m.places.iter().map(|(p, fits)| BarPlace { place: p.key().into(), fits: *fits }).collect(),
+        places: m
+            .places
+            .iter()
+            .map(|(p, fits)| BarPlace {
+                place: p.key().into(),
+                fits: *fits,
+                two_free: m.two_free && *p == Place::Toolbar,
+            })
+            .collect(),
         to_left: m.steps[0],
         to_right: m.steps[1],
     })
@@ -196,7 +228,7 @@ pub fn bar_moved(
 ) -> Option<BarMoved> {
     let (button, to) = (Button::of_key(&key)?, Place::of_key(&place)?);
     let at = at.and_then(|at| usize::try_from(at).ok());
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved, digits: false };
     config(&stored).moved(button, to, at, room, has(&works)).map(|m| barred(m, &stored))
 }
 
@@ -211,11 +243,12 @@ pub fn bar_stepped(
     preferred: i32,
     menu: bool,
 ) -> Option<BarMoved> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false };
     config(&stored).stepped(Button::of_key(&key)?, right, room, has(&works)).map(|m| barred(m, &stored))
 }
 
-/// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one).
+/// Where a button held over the settings page's bar would go, `x` of the way along it (`open`: the lower one;
+/// `even`: the upper one's buttons evenly spaced).
 #[cfg_attr(target_env = "ohos", napi(object))]
 pub struct BarHeld {
     pub place: String,
@@ -229,13 +262,14 @@ pub fn bar_held(
     works: Vec<String>,
     key: String,
     open: bool,
+    even: bool,
     x: f64,
     row: i32,
     preferred: i32,
     menu: bool,
 ) -> Option<BarHeld> {
-    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0 };
-    let (place, at) = config(&stored).held_over(Button::of_key(&key)?, open, x as f32, room, has(&works));
+    let room = Room { row_px: row, preferred_px: preferred, menu, reserved: 0, digits: false };
+    let (place, at) = config(&stored).held_over(Button::of_key(&key)?, open, even, x as f32, room, has(&works));
     Some(BarHeld { place: place.key().into(), at: at as i32 })
 }
 
@@ -265,6 +299,24 @@ impl BarFold {
         self.0.shown() == Display::Toolbar
     }
 
+    /// 按钮均匀排开 now: told before `open`.
+    #[napi(catch_unwind)]
+    pub fn evenly(&mut self, even: bool) {
+        self.0.evenly(even);
+    }
+
+    /// Other address suggestions than before, or none.
+    #[napi(catch_unwind)]
+    pub fn addresses(&mut self, offered: bool) {
+        self.0.addresses(offered);
+    }
+
+    /// Whether they cover the bar, after `open`.
+    #[napi(catch_unwind)]
+    pub fn addresses_shown(&self) -> bool {
+        self.0.shown() == Display::Addresses
+    }
+
     /// The menu key's tap and the 工具栏 command's; `now`: uptime ms, which a clip's hint is timed by
     #[napi(catch_unwind)]
     pub fn menu_tapped(&mut self, now: Option<i64>) {
@@ -281,7 +333,7 @@ impl BarFold {
     /// A password field opens the toolbar for its number row's button alone, which this keyboard has not: told as any.
     #[napi(catch_unwind)]
     pub fn field_started(&mut self) {
-        self.0.field_started(false);
+        self.0.field_started(false, false);
     }
 }
 
@@ -326,14 +378,17 @@ mod tests {
         assert!(bar_press_menu(String::new(), "globe".into()));
         let pinned = moved("", "globe", "left").unwrap();
         assert!(!bar_press_menu(pinned.clone(), "globe".into()), "its own long press: the list of input methods");
-        // 9 slots of 44 in 393: the menu key, 🌐, 表情 语音 ⌄ (手写 is not here), two between: two more fit, not three
+        // 9 slots of 44 in 393: ⋯'s, 🌐, 表情 语音 ⌄ (手写 is not here): four more fit, not five
         let two = moved(&pinned, "undo", "left").unwrap();
         let three = moved(&two, "redo", "right").unwrap();
-        assert_eq!(moved(&three, "clipboard", "left"), None);
-        let menu = bar_menu(three.clone(), works.clone(), "clipboard".into(), 393, 44, true, 0).unwrap();
-        assert_eq!(menu.here.as_deref(), Some("toolbar"));
+        let full = moved(&moved(&three, "clipboard", "left").unwrap(), "quick_input", "right").unwrap();
+        assert_eq!(moved(&full, "theme", "left"), None);
+        let menu = bar_menu(full.clone(), works.clone(), "theme".into(), 393, 44, true, 0).unwrap();
+        assert_eq!(menu.here.as_deref(), Some("panel"));
         let fits: Vec<&str> = menu.places.iter().filter(|p| p.fits).map(|p| p.place.as_str()).collect();
-        assert_eq!(fits, ["toolbar", "panel", "hidden"]);
+        assert_eq!(fits, ["panel", "hidden"]);
+        let s = toolbar_slots(full, works.clone(), 393, 44, None, None);
+        assert!(s.more_only && s.menu && !s.addresses, "the menu key is ⋯");
         assert!(bar_menu(three.clone(), works.clone(), "settings".into(), 393, 44, true, 0).is_none(), "the gear");
         let s = toolbar_slots(three, works.clone(), 393, 44, None, None);
         assert_eq!((of(&s.left), of(&s.pinned)), (vec!["globe", "undo"], vec!["redo", "emoji", "voice", "hide"]));

@@ -26,7 +26,7 @@ final class KeyboardAddresses {
         _ = strip.start(name: name, kind: kind, around: kind == "text" || !learns ? nil : around, learns: learns,
                         email: s?.string(forKey: "address_email_suffixes"), url: s?.string(forKey: "address_url_suffixes"),
                         remember: remembers)
-        offer(around)
+        offer(around, anew: true)
     }
 
     /// The field changed, or its cursor moved.
@@ -36,13 +36,13 @@ final class KeyboardAddresses {
         offer(around)
     }
 
-    private func offer(_ around: Around) {
+    private func offer(_ around: Around, anew: Bool = false) {
         var offers: [AddressOffer] = []
         // a selection: nothing to put beside it
         if let strip = Self.strip, strip.reads(), around.selected.isEmpty {
             offers = strip.suggest(before: around.before, after: around.after, habits: Shared.useHabits, remembers: remembers)
         }
-        if row?.offers != offers { row?.show(offers) }
+        row?.offer(offers, anew: anew)
     }
 
     /// The app may go without another word: the field learned as it is, till [resume].
@@ -56,7 +56,7 @@ final class KeyboardAddresses {
 
     /// The keyboard goes: the field as left learned.
     func end() {
-        row?.show([])
+        row?.offer([])
         _ = Self.strip?.end(remember: remembers)
     }
 }

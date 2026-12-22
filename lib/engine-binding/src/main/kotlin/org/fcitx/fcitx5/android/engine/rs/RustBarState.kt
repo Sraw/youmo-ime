@@ -85,6 +85,16 @@ class RustIdleBar {
 
     fun decide(moreOnly: Boolean): Display? = display(kept.tell(0, moreOnly))
 
+    /** 按钮均匀排开 now: told before [decide]. */
+    fun evenly(even: Boolean) {
+        kept.tell(15, even)
+    }
+
+    /** Other address suggestions than before, or none; on an evenly spaced bar they cover it. */
+    fun addresses(offered: Boolean) {
+        kept.tell(16, offered)
+    }
+
     fun menuTapped(now: Long): Display? = display(kept.tell(1, now))
 
     fun copied(empty: Boolean, now: Long) {
@@ -95,8 +105,9 @@ class RustIdleBar {
         kept.tell(3)
     }
 
-    fun fieldStarted(isPassword: Boolean) {
-        kept.tell(4, isPassword)
+    /** [again]: the one it was in, restarted in place. */
+    fun fieldStarted(isPassword: Boolean, again: Boolean = false) {
+        kept.tell(4, isPassword, if (again) 1 else 0)
         calculation = null
     }
 
@@ -145,7 +156,7 @@ private fun Packed.buttons(buttons: List<ToolbarButton>) = apply {
 
 private fun Packed.Reader.buttons(): List<ToolbarButton> = List(number()) { ToolbarButton.entries[number()] }
 
-private fun Packed.room(room: ToolbarConfig.Room) = number(room.rowPx).number(room.preferredPx).flag(room.menu).number(room.reserved)
+private fun Packed.room(room: ToolbarConfig.Room) = number(room.rowPx).number(room.preferredPx).flag(room.menu).number(room.reserved).flag(room.digits)
 
 private fun Packed.Reader.moved(): ToolbarConfig.Moved? = text()?.let { ToolbarConfig.Moved(it, buttons()) }
 
@@ -190,7 +201,7 @@ object RustBarRules {
     fun toolbar(stored: String, s: ToolbarConfig.Situation): ToolbarConfig.Layout = KeyPolicyDoor.ask(45) {
         text(stored).flag(s.voice).flag(s.tradSimp).flag(s.oneHanded).flag(s.keyboards).flag(s.handwriting).flag(s.wordHint)
         flag(s.fullWidth).flag(s.punctuation).flag(s.numberRow).flag(s.menuHidden)
-    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag(), buttons()) }
+    }?.run { ToolbarConfig.Layout(buttons(), buttons(), buttons().toSet(), buttons(), flag(), buttons(), flag()) }
         ?: ToolbarConfig.Layout(listOf(ToolbarButton.More), listOf(ToolbarButton.Hide))
 
     /** Every button where [stored] has it on a bar of [room], those only at times on offer too; empty where the library did not load. */
@@ -213,14 +224,17 @@ object RustBarRules {
     fun toolbarStepped(stored: String, button: ToolbarButton, right: Boolean, room: ToolbarConfig.Room): ToolbarConfig.Moved? =
         KeyPolicyDoor.ask(54) { text(stored).number(button.ordinal).flag(right).room(room) }?.moved()
 
-    /** Where [button] held over the settings page's bar would go, [x] of the way along it, over the [open] one or the shut; for [toolbarMoved]. */
-    fun toolbarHeld(stored: String, button: ToolbarButton, open: Boolean, x: Float, room: ToolbarConfig.Room): Pair<ToolbarConfig.Place, Int>? =
-        KeyPolicyDoor.ask(539) { text(stored).number(button.ordinal).flag(open).text(x.toString()).room(room) }?.run { ToolbarConfig.Place.entries[number()] to number() }
+    /** Where [button] held over the settings page's bar would go, [x] of the way along it, over the [open] one or the shut, [even]: evenly spaced; for [toolbarMoved]. */
+    @Suppress("LongParameterList")
+    fun toolbarHeld(
+        stored: String, button: ToolbarButton, open: Boolean, x: Float, room: ToolbarConfig.Room, even: Boolean = false,
+    ): Pair<ToolbarConfig.Place, Int>? =
+        KeyPolicyDoor.ask(539) { text(stored).number(button.ordinal).flag(open).flag(even).text(x.toString()).room(room) }?.run { ToolbarConfig.Place.entries[number()] to number() }
 
     /** Null for 数字行, or where the library did not load; ⋯'s has no [ToolbarConfig.Place.Panel]. [here]: as [toolbarMoved]'s. */
     fun toolbarMenu(stored: String, button: ToolbarButton, room: ToolbarConfig.Room, here: List<ToolbarButton> = emptyList()): ToolbarConfig.Menu? =
         KeyPolicyDoor.ask(55) { text(stored).number(button.ordinal).room(room).buttons(here) }?.takeIf { it.flag() }?.run {
-            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(number()) { ToolbarConfig.Place.entries[number()] to flag() })
+            ToolbarConfig.Menu(ToolbarConfig.Place.entries.getOrNull(number()), flag(), flag(), List(number()) { ToolbarConfig.Place.entries[number()] to flag() }, flag())
         }
 
     /** Whether a long press on [button] is the menu where [stored] has it, or (🌐 and the arrows pinned) its own. */
@@ -261,8 +275,17 @@ object RustBarRules {
 
     /** The buttons squeezed side by side where the library did not load. */
     fun slots(layout: ToolbarConfig.Layout, rowPx: Int, preferredPx: Int, reserved: Int = 0): ToolbarConfig.Slots = KeyPolicyDoor.ask(47) {
-        buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu)
-    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
+        buttons(layout.toolbar).buttons(layout.pinned).buttons(layout.left).number(rowPx).number(preferredPx).number(reserved).flag(layout.menu).flag(layout.arranged)
+    }?.run { ToolbarConfig.Slots(number(), number(), buttons(), buttons(), flag(), flag(), flag(), flag()) } ?: ToolbarConfig.Slots(0, preferredPx, layout.toolbar, emptyList())
+
+    /**
+     * The closed bar's [left] and [right] buttons spread evenly over all [rowPx] of it, the first and the last at its ends;
+     * [petStartPx] and [petEndPx]: how far in from there a pet in the bar reaches. Empty where the library did not load.
+     */
+    @Suppress("LongParameterList")
+    fun spread(rowPx: Int, cellPx: Int, left: Int, right: Int, petStartPx: Int = 0, petEndPx: Int = 0): List<ToolbarConfig.Spot> = KeyPolicyDoor.ask(538) {
+        text("$rowPx").text("$cellPx").number(left).number(right).text("$petStartPx").text("$petEndPx")
+    }?.run { List(left + right) { ToolbarConfig.Spot(number(), number(), number()) } }.orEmpty()
 
     private const val CLIP_CHARS = 42
 }

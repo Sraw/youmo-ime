@@ -1349,9 +1349,9 @@ export class Typing {
       strip.start(name, field, read, learns, s.addressEmail, s.addressUrl, s.rememberAddresses);
     });
     if (strip.reads) {
-      Typing.offerAddresses(strip, read ?? Typing.around(client, true));
+      Typing.offerAddresses(strip, read ?? Typing.around(client, true), true);
     } else {
-      ADDRESSES.offers = [];
+      ADDRESSES.offer([]);
     }
   }
 
@@ -1367,7 +1367,7 @@ export class Typing {
 
   private static endAddresses(): void {
     const strip = Typing.addresses;
-    ADDRESSES.offers = [];
+    ADDRESSES.offer([]);
     if (strip !== undefined) {
       Typing.edit(() => {
         strip.end(Typing.settings.rememberAddresses);
@@ -1387,11 +1387,11 @@ export class Typing {
     Typing.offerAddresses(strip, read);
   }
 
-  private static offerAddresses(strip: AddressStrip, read: AddressRead | undefined): void {
+  private static offerAddresses(strip: AddressStrip, read: AddressRead | undefined, anew: boolean = false): void {
     const s = Typing.settings;
     // what is typed is no address yet: the engine's, or a selection
-    ADDRESSES.offers = read === undefined || Typing.composing() || !strip.reads ? [] :
-      strip.suggest(read.before, read.after, s.useHabits, s.rememberAddresses);
+    ADDRESSES.offer(read === undefined || Typing.composing() || !strip.reads ? [] :
+      strip.suggest(read.before, read.after, s.useHabits, s.rememberAddresses), anew);
   }
 
   // undefined where the field gave nothing (a page's timeout), not an empty field
@@ -2294,6 +2294,10 @@ export class Typing {
 
   static toolbarExpand(): boolean {
     return Typing.settings.toolbarExpand;
+  }
+
+  static toolbarEven(): boolean {
+    return Typing.settings.toolbarEven;
   }
 
   // the harness's, in place of the system's

@@ -152,6 +152,9 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
         /** The menu key at the bar's start; off, the toolbar opens by a swipe across the bar or a command. */
         val toolbarExpandButton = bool("toolbar_expand_button", true)
 
+        /** Counts only while [toolbarExpandButton] is off. */
+        val toolbarEvenSpacing = bool("toolbar_even_spacing", false)
+
         /** Whether [offerHandwriting] ran: its first look at [toolbarButtons], once. */
         val toolbarHandwritingLooked = bool("toolbar_handwriting_looked", false)
 
@@ -901,6 +904,7 @@ class AppPrefs(private val sharedPreferences: SharedPreferences) {
                 // the bar is there before the first unlock too
                 internal.toolbarButtons,
                 internal.toolbarExpandButton,
+                internal.toolbarEvenSpacing,
                 // the nine keys' and the number pad's column, there before the first unlock too
                 internal.scrollLists,
                 // the pet stands there before the first unlock too

@@ -28,6 +28,8 @@ function settings(...pairs: [string, preferences.ValueType][]): Map<string, pref
   return new Map<string, preferences.ValueType>(pairs);
 }
 
+export default function keySwipesHarnessTest() {
+  describe('KeySwipesHarness', () => {
     // 展开候选's 全/单: the folded bar lists lone characters, one switch with the page's key; English keeps its word
     // @Uat("KB-486")
     it('singlesIsTheExpandedBarsKey', 0, async () => harnessCase('KeySwipesHarness/singlesIsTheExpandedBarsKey', async () => {
@@ -49,9 +51,6 @@ function settings(...pairs: [string, preferences.ValueType][]): Map<string, pref
       expect(field.text).assertEqual('');
       h.close();
     }));
-
-export default function keySwipesHarnessTest() {
-  describe('KeySwipesHarness', () => {
     // @Uat("KB-148")
     // @From a42d77a68:uat/scripts/02-keyboard.py kb148
     it('letterSwipesHoldAndQuickTaps', 0, async () => harnessCase('KeySwipesHarness/letterSwipesHoldAndQuickTaps', async () => {
@@ -535,16 +534,17 @@ export default function keySwipesHarnessTest() {
       const field = new FakeField();
       const h = await KeyboardHarness.typing(field, settings(['input_methods', '["engine-pinyin","keyboard-us"]']));
       h.tap('lang');
+      h.settle();
       Typing.unicode();
       h.type('smile');
       h.settle();
-      const typed = `${field.text}|${h.preedit().replace(/[^a-z]/g, '')}`;
+      const typed = `${field.text}|${h.preedit()}`;
       const first = Typing.shown.candidates[0];
       Typing.clearRecent('Hour');
       h.settle();
       const cleared = `${field.text}|${h.preedit()}|${Typing.shown.candidates.length}`;
       h.close();
-      expect(typed).assertEqual('|smile');
+      expect(typed).assertEqual('|Unicode：smile');
       expect(cleared).assertEqual(`${first}||0`);
     }));
     // in an address the letters go in, as before any panel: baidu, not 百度
@@ -588,10 +588,15 @@ export default function keySwipesHarnessTest() {
     it('strokeKeysAreWrittenOnAndTypeAgain', 0, async () => harnessCase('KeySwipesHarness/strokeKeysAreWrittenOnAndTypeAgain',
       async () => {
         const field = new FakeField();
-        const h = await KeyboardHarness.typing(field, settings(['handwriting_open', true],
+        const h = await KeyboardHarness.typing(field, settings(
           // the clock goes on with the waits below: at 中 it could end the piece by itself
           ['handwriting_pause', 'Slowest'], ['input_methods', '["engine-pinyin","engine-stroke"]']));
         Typing.chooseMethod('engine-stroke');
+        h.settle();
+        if (!Typing.shown.handwriting) {
+          Typing.flipHandwriting();
+        }
+        // the keys made anew for writing before the first dot
         h.settle();
         await h.until(() => Typing.shown.writing, 5000);
         // not tap, which wants the key pressed
