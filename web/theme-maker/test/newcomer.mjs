@@ -142,4 +142,34 @@ export async function newcomer({ b, js, check, url }) {
   await tab('text');
   await tapKey('a');
   check((await scope())[0] === '*只改 a', '字和图标: the key tapped is the one changed there too');
+
+  // ---- the picture under the candidate bar, as the phone lays it ----
+  // red above, blue below: what the bar and the keys' ground show of it
+  const picked = async (draw) => {
+    await js(`(async () => {
+      const c = document.createElement('canvas'); c.width = 1080; c.height = 2400; const g = c.getContext('2d'); (${draw})(g);
+      const blob = await new Promise((r) => c.toBlob(r, 'image/png'));
+      document.getElementById('new-panel').showModal(); document.getElementById('new-name').value = '照片';
+      const i = document.getElementById('image-input');
+      i.click = () => { const t = new DataTransfer(); t.items.add(new File([blob], 'photo.png', { type: 'image/png' })); i.files = t.files; i.onchange(); };
+      document.getElementById('from-image').click();
+    })()`);
+    await until(`/<picture /.test(document.getElementById('source').value) && document.getElementById('name').textContent === '照片'`);
+    await wait(600);
+  };
+  await picked(`(g) => { g.fillStyle = '#d02020'; g.fillRect(0, 0, 1080, 1200); g.fillStyle = '#2020d0'; g.fillRect(0, 1200, 1080, 1200); }`);
+  const at = (x, y) => js(`[...document.getElementById('preview').getContext('2d').getImageData(${x}, ${y}, 1, 1).data].join()`);
+  const barPixel = await at(4, 4);
+  check(/^(1[5-9]\d|2\d\d),\d\d?,\d\d?,255$/.test(barPixel), 'the bar shows the top of the picture: ' + barPixel);
+  const cutRatio = await js(`(() => { const [w, h] = [...document.querySelectorAll('.crop-canvas')].slice(0, 1).map((c) => { const e = document.getElementById('source').value.match(/orientation="portrait"[^>]*rect="([^"]+)"/)[1].split(/[ ,]+/).map(Number); return [e[2] - e[0], e[3] - e[1]]; })[0]; const c = document.getElementById('preview'); return [w / h, c.width / c.height]; })()`);
+  check(Math.abs(cutRatio[0] - cutRatio[1]) < 0.01, 'the cut has the shape of the bar and the keys together: ' + cutRatio);
+
+  // ---- letters hard to read are said as the app says them on import ----
+  await js(`document.getElementById('new-panel').showModal(); [...document.querySelectorAll('#builtins button')].find((x) => x.textContent.includes('Material')).click()`);
+  await wait(300);
+  const listed = () => js(`document.getElementById('problems').textContent`);
+  check(!/看清/.test(await listed()), 'Material: nothing said of its letters');
+  await js(`(() => { const s = document.getElementById('source'); s.value = s.value.replace(/<color name="keyText" value="[^"]*"/, '<color name="keyText" value="#eeeeee"'); s.dispatchEvent(new Event('input', { bubbles: true })); })()`);
+  await wait(900);
+  check(/按键上的字可能不易看清（浅色版）/.test(await listed()), 'letters near their key\'s colour: said, and in which version: ' + await listed());
 }

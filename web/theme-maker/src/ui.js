@@ -273,7 +273,8 @@
     return out;
   }
 
-  function pictureOf() {
+  /** The picture as the app lays it: under the bar and the keys as one; [above]: the bar's height. */
+  function pictureOf(above) {
     const p = theme && theme.info(env.dark).picture;
     if (!p) return null;
     const cuts = p.cuts || {};
@@ -281,7 +282,8 @@
     const file = cuts[M.shape(E, env).landscape ? 'landscape' : 'portrait'] || cuts.portrait || cuts.landscape;
     const bmp = file && assets.cuts[file];
     if (!bmp || !scene) return null;
-    if (pictures.bmp !== bmp || pictures.w !== scene.width || pictures.h !== scene.height || pictures.density !== env.density) Object.assign(pictures, { bmp, w: scene.width, h: scene.height, density: env.density, made: new Map() });
+    const h = scene.height + above;
+    if (pictures.bmp !== bmp || pictures.w !== scene.width || pictures.h !== h || pictures.density !== env.density) Object.assign(pictures, { bmp, w: scene.width, h, density: env.density, made: new Map() });
     const made = pictures.made;
     return (blurDp, brightness) => {
       const b = blurDp == null ? p.blurDp : blurDp;
@@ -330,14 +332,29 @@
 
   function pictureAt(picture, x, y, w, h) {
     if (!picture) return null;
+    const cut = new Map(); // every key see-through to it asks
     return (blurDp, brightness) => {
       const whole = picture(blurDp, brightness);
+      if (cut.has(whole)) return cut.get(whole);
       const c = document.createElement('canvas');
       c.width = Math.max(1, Math.round(w));
       c.height = Math.max(1, Math.round(h));
       c.getContext('2d').drawImage(whole, -x, -y);
+      cut.set(whole, c);
       return c;
     };
+  }
+
+  const barAbove = () => PANELS.find((p) => p.id === 'background').ops.barHeight(E, M.envJson(E, env));
+
+  /** The keyboard's own ground under the bar, as the app has it there: the picture, or the board's colour. */
+  function drawGround(ctx, picture, w, h) {
+    if (picture) { ctx.drawImage(picture(), 0, 0); return; }
+    const fill = F.parseFill(F.valueOf(history.current.xml, 'keyboard', 'fill'));
+    const c = (fill && fill.kind === 'solid' && colorOf(fill.color)) || colorOf('@background');
+    if (!c) return;
+    ctx.fillStyle = c.css;
+    ctx.fillRect(0, 0, w, h);
   }
 
   const PREEDIT_DP = 24;
@@ -563,9 +580,18 @@
     const ctx = canvas.getContext('2d');
     ctx.clearRect(0, 0, canvas.width, canvas.height);
     const state = { pressed, icons: iconsNow(), images: assets.images, fonts };
-    const picture = pictureOf();
+    const above = barAbove();
+    const whole = pictureOf(above);
+    const picture = pictureAt(whole, 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
-    if (bar) drawBar(ctx, bar, Object.assign({}, state, { pressed: null, picture: pictureAt(picture, 0, 0, scene.width, bar.height) }), fonts);
+    if (bar) {
+      const under = pictureAt(whole, 0, 0, scene.width, bar.scene.height);
+      ctx.save();
+      ctx.translate(0, bar.pre);
+      drawGround(ctx, under, scene.width, bar.scene.height);
+      ctx.restore();
+      drawBar(ctx, bar, Object.assign({}, state, { pressed: null, picture: under }), fonts);
+    }
     ctx.save();
     ctx.translate(0, barH);
     const looks = env.panel && theme ? E.looks(theme, M.envJson(E, env)) : null;
@@ -595,7 +621,7 @@
     }
     if (popup) {
       ctx.translate(popup.x, popup.y);
-      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(picture, popup.x, popup.y, popup.scene.width, popup.scene.height) }));
+      E.paint(popup.scene, ctx, Object.assign({}, state, { picture: pictureAt(whole, popup.x, above + popup.y, popup.scene.width, popup.scene.height) }));
     }
     ctx.restore();
   }
@@ -646,7 +672,8 @@
     // prepared once per play, not per frame (else frames drop on a phone)
     measurerFor($('preview'), history.current.xml);
     const state = { pressed: null, icons: iconsNow(), images: assets.images, fonts: measured.fonts };
-    const picture = pictureOf();
+    const above = barAbove();
+    const picture = pictureAt(pictureOf(above), 0, above, scene.width, scene.height);
     if (picture) state.picture = picture;
     const layer = (pressedKey) => {
       const o = document.createElement('canvas');

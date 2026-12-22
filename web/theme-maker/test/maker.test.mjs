@@ -819,3 +819,20 @@ test('a theme\'s name as given: what no file can be named and the app\'s own the
   for (const n of ['a/b', '.x', '..', 'x#dark', FORMAT.builtinNames[0]]) assert.notEqual(M.nameProblem(L, FORMAT, n), null, n);
   assert.equal(M.nameProblem(L, FORMAT, '我的主题'), null);
 });
+
+test('letters hard to read: warned of as the app warns on import, by version, and as an iPhone shows them', () => {
+  const said = (xml) => M.check(E, M.doc(xml), 'qwerty', M.envJson(E, M.ENV), null).problems.filter((p) => /看清|看不清/.test(p.message)).map((p) => [p.level, p.message]);
+  for (const id of E.themes()) assert.deepEqual(said(E.themeSource(id)), [], id);
+  const xml = E.themeSource('material');
+  const pale = F.setColor(xml, 'keyText', '#eeeeee', 'light');
+  assert.deepEqual(said(pale), [['warning', '按键上的字可能不易看清（浅色版）']]);
+  assert.deepEqual(said(F.setColor(pale, 'keyText', '#505050', 'dark')), [['warning', '按键上的字可能不易看清（浅色和深色版）']]);
+  assert.equal(M.exportCheck(E, L, FORMAT, M.doc(pale), E.layouts(), M.envJson(E, M.ENV)).warnings.length, 1, 'said once, not a board');
+  // black on black: 1, black on white: 21
+  assert.equal(M.contrast([255, 0, 0, 0], [255, 0, 0, 0]), 1);
+  assert.equal(Math.round(M.contrast([255, 0, 0, 0], [255, 255, 255, 255])), 21);
+  // the key's own colour says enough, the ground it lets through on an iPhone does not
+  const theme = (picture) => ({ info: () => ({ variants: ['light'], picture, colors: { keyText: '#ffffffff', key: '#33000000', background: '#ffffffff' } }) });
+  assert.deepEqual(M.faint(theme({})), ['iPhone 不显示背景图，那时按键上的字可能看不清（浅色版）']);
+  assert.deepEqual(M.faint(theme(null)), [], 'no picture: nothing the phones draw apart');
+});

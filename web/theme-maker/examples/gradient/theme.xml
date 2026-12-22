@@ -36,7 +36,7 @@
     <color name="background" value="#263238"/>
     <color name="bar" value="#00000000"/>
     <color name="keyboard" value="#263238"/>
-    <color name="key" value="#33ffffff"/>
+    <color name="key" value="#598f74b0"/>
     <color name="keyText" value="#fff2f5"/>
     <color name="candidateText" value="#d9dbdc"/>
     <color name="candidateLabel" value="#d9dbdc"/>
@@ -48,7 +48,7 @@
     <color name="keyShadow" value="#00000000"/>
     <color name="popupBackground" value="#3c474c"/>
     <color name="popupText" value="#ffffff"/>
-    <color name="spaceBar" value="#33ffffff"/>
+    <color name="spaceBar" value="#598f74b0"/>
     <color name="divider" value="#1fffffff"/>
     <color name="clipboardEntry" value="#404a50"/>
     <color name="genericActiveBackground" value="#4db6ac"/>
