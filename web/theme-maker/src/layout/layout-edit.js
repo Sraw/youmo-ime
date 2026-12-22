@@ -384,9 +384,11 @@
     return LETTER.test(c.a.send || '') ? c.a.send : null;
   }
 
-  // a cell's width as written: its own, its row's defaults', the board's; '1' where none says
+  // a cell's width as written: its own, a key's its row's defaults', the board's; '1' where none says (a gap or a slot
+  // takes no defaults: the app's reader)
   function widthOf(xml, p, c) {
     if (c.a.width) return c.a.width;
+    if (c.name !== 'key') return '1';
     const row = p.rows[c.row];
     const d = F.elements(xml, 'defaults').map((x) => ({ ...x, a: attrs(x) }));
     const own = d.find((x) => x.start > row.start && x.start < row.end && x.a.width);
@@ -395,6 +397,13 @@
   }
 
   const num = (n) => String(Math.round(n * 100) / 100);
+
+  /** [xml] with the cell at [at] no longer filling: its width= taken out, or [units] where the <defaults> fill too. */
+  function unfill(xml, at, units) {
+    const out = setAttrs(xml, at, { width: null });
+    const p = parse(out);
+    return widthOf(out, p, cellAt(p, at)) === 'fill' ? setAttrs(xml, at, { width: num(units) }) : out;
+  }
 
   /**
    * [xml] with the letter keys at [ats] made one group key where the first of them is (§12.3): its letters theirs in
@@ -587,7 +596,7 @@
     PROBE, MERGED, ACTION_TYPES, ACTIONS, FN_LABEL,
     parse, cellAt, setAttrs, setLetters, setRow, insert, remove, move, step, addRow, removePart, movePart, partOfRow, ownRows, includeOf, locate, atLine,
     freeId, letterKey, groupLabel, lettersProblem, charKey, functionKeys, withFreeId, lettersOf, merge, coverage,
-    labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, snap, num, widthOf,
+    labelParts, labelProblem, labelText, actionParts, actionText, sharedName, popupOf, setPopup, snap, num, widthOf, unfill,
     scrolls, scrollProblem, addScroll,
   };
 })(typeof window !== 'undefined' ? window : globalThis);

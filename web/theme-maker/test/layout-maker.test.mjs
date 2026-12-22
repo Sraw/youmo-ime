@@ -895,3 +895,17 @@ test('输入框 数字 stands for a phone\'s and a date\'s', () => {
   assert.deepEqual(LM.envJson(E, { ...LM.ENV, field: 'number' }, 'nine', null).input, { ime: 'pinyin', field: 'number' });
   assert.deepEqual(M.envJson(E, { ...M.ENV, field: 'number' }).input, { field: 'number', ime: 'pinyin' });
 });
+
+test('占满 unticked: a number where the board\'s <defaults> fill, only width= taken out where they do not; a gap takes no defaults', () => {
+  const k17 = readFileSync(new URL('../examples/layouts/k17.layout', import.meta.url), 'utf8');
+  const at = { row: 0, index: 0 };
+  const width = (x, i = at) => LE.widthOf(x, LE.parse(x), LE.cellAt(LE.parse(x), i));
+  assert.equal(width(k17), 'fill');
+  const numbered = LE.unfill(k17, at, 1.5);
+  assert.equal(width(numbered), '1.5');
+  assert.ok(E.checkLayout(numbered, FORMAT.version, null).ok);
+  assert.equal(width(LE.unfill(LE.setAttrs(k17, at, { width: 'fill' }), at, 2)), '2', 'its own fill over the board\'s');
+  const gapped = LE.insert(k17, at, '<gap/>');
+  assert.equal(width(gapped), '1', 'the app gives a bare gap one unit');
+  assert.equal(LE.unfill(LE.setAttrs(gapped, at, { width: 'fill' }), at, 3), gapped);
+});
