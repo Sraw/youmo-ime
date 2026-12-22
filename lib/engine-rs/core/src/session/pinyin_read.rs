@@ -901,10 +901,13 @@ impl<'d> PinyinSession<'d> {
 }
 
 /// `misreading`: a word often misread typed by a misreading: the true reading with tones, else "". Syllables may be
-/// typed by their start, the last ones not at all, but the typing must not fit the true reading too.
+/// typed by their start, the last ones not at all, but the typing must not fit the true reading too, unless it is a
+/// misreading whole (嘞 le, a start of lei).
 pub(super) fn misreading(data: &PinyinData, text: &str, typed: &str) -> String {
     let Some(word) = data.misreadings.get(text) else { return String::new() };
-    if typed.is_empty() || fits(&aside_blocks::toneless(&word.reading), typed) {
+    let reading = aside_blocks::toneless(&word.reading);
+    let whole = |spelling: &str| spelling.replace('\'', "") == typed;
+    if typed.is_empty() || whole(&reading) || fits(&reading, typed) && !word.misread.iter().any(|m| whole(m)) {
         return String::new();
     }
     if word.misread.iter().any(|m| fits(m, typed)) { word.reading.clone() } else { String::new() }
