@@ -6,7 +6,7 @@
   if (!F) throw new Error('youmo-maker needs youmo-form loaded first');
   const { uncommented, unescape, escape } = F;
   // either quote, spaces around '=' (as XML allows and the app reads)
-  const srcOf = (tag, attr) => new RegExp('<(' + tag + ')\\b[^>]*?\\b(' + attr + ')\\s*=\\s*(?:"([^"]+)"|\'([^\']+)\')', 'g');
+  const srcOf = (tag, attr) => new RegExp('<(' + tag + ')\\b[^<>]*?\\b(' + attr + ')\\s*=\\s*(?:"([^"]+)"|\'([^\']+)\')', 'g');
   const fileOf = (m) => unescape(m[3] ?? m[4]);
   const IMAGE_FN = /(?<![\w-])(image|ripple-image|particles)\(\s*([^,)\s]+)/g;
 
@@ -246,7 +246,7 @@
   async function openAsIs(E, L, format, bytes, fileName, io) {
     if (fileName && isSkinFile(fileName) && extension(fileName) !== 'zip') return openSkin(E, L, bytes, fileName, io);
     if (!isZip(bytes)) {
-      if (bytes.length > format.limits.fileBytes) throw new L.ThemeError('limit', 'fileBytes');
+      if (bytes.length > format.limits.themeXmlBytes) throw new L.ThemeError('limit', 'themeXmlBytes');
       const text = decode(bytes).replace(/^﻿/, '');
       if (!/^\s*</.test(text)) throw new L.ThemeError('not-theme', 'not a theme file');
       // the picker offers every file, so a layout picked here is told where it opens rather than drawn as a broken theme
@@ -277,6 +277,7 @@
     const tops = entries.filter((e) => !e.name.endsWith('/') && L.entryPath(e.name).join('/') === THEME_XML);
     if (tops.length) {
       const lim = format.limits;
+      if (tops[tops.length - 1].size > lim.themeXmlBytes) throw new L.ThemeError('limit', 'themeXmlBytes');
       let total = 0;
       const files = Object.create(null);
       const layouts = Object.create(null);
