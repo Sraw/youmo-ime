@@ -163,6 +163,8 @@ export class KeyboardActs {
   builtMinute: number = 0;
   // SymbolPanel.returnsAfterPick: one symbol is what is wanted most often, unless locked
   locked: boolean = false;
+  // the board the symbols were opened over, which their back key gives back
+  private under: string = 'Text';
 
   constructor(view: ActsView) {
     this.view = view;
@@ -197,7 +199,7 @@ export class KeyboardActs {
     this.fragments = fragments;
     LAYOUTS.forEach((path: string, name: string) => this.layouts.set(name,
       new SceneLayout(isPanel(name) ? withPanel(name, textOf(res, path)) : textOf(res, path), fragments)));
-    this.board = this.shown.numberField ? 'Number' : 'Text';
+    this.board = this.fieldBoard();
   }
 
   measure(t: Lacking): SceneSize {
@@ -227,8 +229,8 @@ export class KeyboardActs {
   }
 
   /**
-   * NumberPad.of: a number's field opens on the pad, any other on the letters; not remembered as the user's choice. A
-   * new field's kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is).
+   * A number's field opens on the pad, any other on the letters unless the pad is kept (StickyNumbers). A new field's
+   * kind and Return are its own, and a Shift tapped once in the last one is not carried over (a lock is).
    */
   fieldStarted(): void {
     this.letGo();
@@ -240,7 +242,7 @@ export class KeyboardActs {
     }
     // another field: nothing typed there
     this.touches?.resetTyping();
-    const board = this.shown.numberField ? 'Number' : 'Text';
+    const board = this.fieldBoard();
     if (board !== this.board) {
       this.board = board;
       this.shift = 'none';
@@ -250,8 +252,18 @@ export class KeyboardActs {
     }
   }
 
+  // NumberPad.of, or the number keyboard kept from another field
+  private fieldBoard(): string {
+    return this.shown.numberField || this.shown.numbersKept ? 'Number' : 'Text';
+  }
+
   fieldStopped(): void {
     this.letGo();
+  }
+
+  /** Shown again: the lock goes on where no field started meanwhile. */
+  shownAgain(): void {
+    Typing.numbers.shownAgain(this.board === 'Number');
   }
 
   // the engine's marks on the keys once it opens (it may open after the field's first build) and as 中英文标点 flips
@@ -351,6 +363,9 @@ export class KeyboardActs {
     }
     this.fingers?.cancel();
     this.closePopup();
+    if (this.board === 'Number') {
+      Typing.numbers.switched(false);
+    }
     this.board = 'Text';
     this.shift = 'none';
     this.rebuild();
@@ -430,7 +445,7 @@ export class KeyboardActs {
     keys?.lists().forEach((l: KeyList) => this.lists.set(l.name, l));
     const corners = keys === null ? undefined : JSON.parse(keys.marks()) as Marks;
     const envOf = new Env(this.pxWidth, this.pxHeight, this.density, this.shown.dark, this.shift,
-      nameOf(this.shown.im), this.locked, corners);
+      nameOf(this.shown.im), this.board === 'Number' ? Typing.numbers.locked() : this.locked, corners);
     envOf.texts.shows(punctuation);
     if (STYLE.floating) {
       envOf.floating = STYLE.textScale;
@@ -567,12 +582,22 @@ export class KeyboardActs {
     k.first = this.firstOf(key) !== undefined;
     k.picks = this.listOf(key) !== undefined;
     k.long = send === 'lang' || HELD_RUNS.includes(functionLongPress(key.id)) || this.rootsOf(key) !== undefined ||
-      k.picks || send === 'sym:space' && VOICE.spaceTalks() || keyMenu(key.menu).items.length > 0;
+      k.picks || this.locksHeld(key) || send === 'sym:space' && VOICE.spaceTalks() || keyMenu(key.menu).items.length > 0;
     k.bubble = this.bubbleText(key) !== undefined;
     k.letters = this.lettersOf(key);
     k.writes = this.writesOn(key);
     k.stroked = NINES.includes(this.shownBoard()) && send === '1';
     return k;
+  }
+
+  // the number keyboard's alone: a letter layout's panel-lock locks nothing
+  private locksHeld(key: KeyNode): boolean {
+    return this.board === 'Number' && key.actions.get('long-press') === 'panel-lock';
+  }
+
+  private lockNumbers(): void {
+    Typing.numbers.toggleLock();
+    this.rebuild();
   }
 
   // what a glide, a stroke or handwriting is drawn over, by each keyboard's glideInput on Android
@@ -935,6 +960,10 @@ export class KeyboardActs {
       this.view.pick(Typing.enabledMethods());
       return;
     }
+    if (this.locksHeld(key)) {
+      this.lockNumbers();
+      return;
+    }
     const held = functionLongPress(key.id);
     if (held === 'unicode') {
       Typing.unicode();
@@ -1183,11 +1212,22 @@ export class KeyboardActs {
     }
     // another finger's key would be typed on the new board
     this.fingers?.cancel();
+    if (board === 'Symbol') {
+      this.under = this.board === 'Number' ? 'Number' : 'Text';
+    } else {
+      Typing.numbers.switched(board === 'Number');
+    }
     this.board = board;
     this.shift = 'none';
     if (board === 'Symbol') {
       this.view.openSymbols();
     }
+    this.rebuild();
+  }
+
+  /** The symbols put away: the keys they were opened over. */
+  closeSymbols(): void {
+    this.board = this.under;
     this.rebuild();
   }
 
@@ -1210,8 +1250,17 @@ export class KeyboardActs {
       return;
     }
     if (send === 'panel-lock') {
+      if (this.board === 'Number') {
+        this.lockNumbers();
+        return;
+      }
       this.locked = !this.locked;
       this.rebuild();
+      return;
+    }
+    if (send === 'panel-back' && this.board === 'Symbol') {
+      this.fingers?.cancel();
+      this.closeSymbols();
       return;
     }
     if (send.startsWith('layout:') || send === 'panel-back') {

@@ -315,3 +315,9 @@
 - **JVM**：`PickerDataTest.theAddressTabHasWholePiecesThenMarksAllHalfWidth`（内容和位置）、`PickerDataTest.iosAndHarmonyHaveTheSameSymbols`（iOS、鸿蒙的十个分类和安卓一字不差）、`PickerSceneCellTest.everyAddressPieceWholeAndNotShrunkAt360dp`（360 dp 宽每一项完整、不缩小，前三行）、`PanelUatTest.anAddressPieceGoesInWholeAndIsKeptWhole`（整段上屏、记住分类、最近、退格）、`BarUatTest.anAddressPieceIsHalfWidthWhateverTheModes`（真引擎，全角、中文标点开着）；设备上跑。
 - **iOS**：`ios/tools/sim-test.sh unit` 的 testAddressPieces（全角开着，两格宽、整段上屏、退格）、`SymbolPanelTests.testTheAddressPiecesWholeAfterEnglishAndRemembered`。
 - **鸿蒙**：`entry/src/test` 的 AddressPieces（内容、两格的几项、最近和分类的记住）；格子在设备上看。
+
+### PAN-70 [P1] 鸿蒙：点 123 打开的数字键盘跨框留着，长按返回锁住
+- **前提**：B0，鸿蒙；一个有几个普通框、一个数字框、一个邮箱框的页（备忘录、浏览器表单都行）。
+- **操作**：1. 普通框里点 123，换到另一个普通框、数字框、再回普通框；换到邮箱框，再回普通框。2. 点 123，长按 **返回**；收起键盘，点别的普通框、邮箱框、再点普通框；点 **符**，从符号面板返回；换到别的 App 的框。3. 锁着时再长按 **返回**；锁着时点一下 **返回**。
+- **预期**：1. 普通框、数字框里一直是数字键盘；邮箱框是字母，之后的普通框也是字母。2. 长按时震一下、不回字母，**返回** 角上出现小锁；收起再弹出、换普通框都是数字键盘带小锁，邮箱框是字母，之后的普通框又是数字键盘；从符号返回是数字键盘，还锁着；别的 App 里解开，是字母。3. 再长按小锁消失、键盘不变；点一下回到字母、锁解开。读屏把长按念成「锁定」「解锁」。
+- **自动**：`harness/Boards.test.ets` 的 `theNumberPadStaysAcrossFieldsAndItsLockThroughHiding`（`harmony/tools/harness.sh`）；规则见 Rust `sticky_door::tests`。

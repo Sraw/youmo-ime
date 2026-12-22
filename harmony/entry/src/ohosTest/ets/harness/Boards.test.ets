@@ -1,6 +1,7 @@
 import { describe, expect, it } from '@ohos/hypium';
 import { abilityDelegatorRegistry } from '@kit.TestKit';
 import { fileIo } from '@kit.CoreFileKit';
+import { inputMethodEngine } from '@kit.IMEKit';
 import { preferences } from '@kit.ArkData';
 import { UIUtils } from '@kit.ArkUI';
 import { FakeField } from './FakeField';
@@ -355,6 +356,53 @@ export default function boardsHarnessTest() {
         }
         expect(seen.join(' | ')).assertEqual('Number Text+quick Number+quick Number Text | ' +
           'Symbol Text+quick Number+quick Number Text | Number Nine+quick Number+quick Number Nine');
+      }));
+    // @Uat("PAN-70")
+    it('theNumberPadStaysAcrossFieldsAndItsLockThroughHiding', 0, async () => harnessCase('BoardsHarness/theNumberPadStaysAcrossFieldsAndItsLockThroughHiding',
+      async () => {
+        const h = await KeyboardHarness.typing(new FakeField());
+        const seen: string[] = [];
+        const goes = (pattern: number = inputMethodEngine.PATTERN_TEXT, app: string = ''): void => {
+          h.switchField(new FakeField(pattern, inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, `${seen.length}`, app));
+          seen.push(h.acts.board + (Typing.numbers.locked() ? '+' : ''));
+        };
+        const hides = (): void => {
+          h.hide();
+          h.acts.shownAgain();
+        };
+        taps(h, ['numbers']);
+        goes();
+        goes(inputMethodEngine.PATTERN_NUMBER);
+        goes();
+        goes(inputMethodEngine.PATTERN_EMAIL);
+        goes();
+        const kept = seen.splice(0).join(' ');
+        // held, 返回 locks and types nothing nor goes back
+        taps(h, ['numbers']);
+        h.hold('back', 700);
+        const locks = h.acts.board + (Typing.numbers.locked() ? '+' : '');
+        hides();
+        goes();
+        goes(inputMethodEngine.PATTERN_EMAIL);
+        goes();
+        // the symbols' own back gives the pad back, still locked
+        h.acts.showLayout('Symbol');
+        h.acts.closeSymbols();
+        seen.push(h.acts.board + (Typing.numbers.locked() ? '+' : ''));
+        goes(inputMethodEngine.PATTERN_TEXT, 'another.app');
+        const locked = seen.splice(0).join(' ');
+        taps(h, ['numbers']);
+        h.hold('back', 700);
+        h.hold('back', 700);
+        const unlocked = h.acts.board + (Typing.numbers.locked() ? '+' : '');
+        taps(h, ['back']);
+        goes();
+        h.close();
+        expect(kept).assertEqual('Number Number Number Text Text');
+        expect(locks).assertEqual('Number+');
+        expect(locked).assertEqual('Number+ Text+ Number+ Number+ Text');
+        expect(unlocked).assertEqual('Number');
+        expect(seen.join()).assertEqual('Text');
       }));
   });
 }

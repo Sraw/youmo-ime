@@ -1439,6 +1439,7 @@ struct KeyboardPage {
 
   @Monitor('shown.shows')
   showsAgain(): void {
+    this.acts.shownAgain();
     this.awaitThemeFrame();
     // BaseKeyboard.catchUpMinute
     if (this.acts.builtMinute !== 0 && this.acts.builtMinute !== minuteNow()) {
@@ -1721,7 +1722,7 @@ struct KeyboardPage {
       } else if (this.idle()) {
         Toolbar({ colors: this.colors, icons: this.barIcons, openPanel: (board: string) => this.acts.openPanel(board) })
       } else if (this.categoriesSlot !== undefined && !this.shown.clipboard) {
-        TitleRow({ title: '符号', colors: this.colors, back: () => this.closeSymbols() })
+        TitleRow({ title: '符号', colors: this.colors, back: () => this.acts.closeSymbols() })
       } else if (CANDIDATES.face === 'candidate' && !this.shown.clipboard) {
         CandidateBar({
           accent: this.color('accentKey'), accentText: this.color('accentKeyText'), alt: [this.color('altKey'), this.color('altKeyText')],
@@ -1753,11 +1754,6 @@ struct KeyboardPage {
     const built = buildScene(theme, this.symbolKey, JSON.stringify(env), this.acts.measurer, (t: Lacking) => this.measure(t));
     built.problems.forEach((p) => hilog.error(DOMAIN, TAG, 'symbol key refused: %{public}s', p.message));
     return built.scene;
-  }
-
-  private closeSymbols(): void {
-    this.acts.board = 'Text';
-    this.acts.rebuild();
   }
 
   // PickerWindow.onAttached: the panel opens where SymbolPanel says
@@ -1932,7 +1928,7 @@ struct KeyboardPage {
     Typing.text(symbol);
     if (!this.acts.locked) {
       this.acts.fingers?.cancel();
-      this.closeSymbols();
+      this.acts.closeSymbols();
     }
   }
 

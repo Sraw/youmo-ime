@@ -23,8 +23,9 @@ export class FakeField implements Field {
 
   // ability: the page's ability, as an ArkUI field tells it (a web page's tells none)
   constructor(pattern: number = inputMethodEngine.PATTERN_TEXT,
-    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '') {
-    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false, abilityName: ability };
+    enterKey: number = inputMethodEngine.ENTER_KEY_TYPE_UNSPECIFIED, ability: string = '', app: string = '') {
+    this.attribute = { inputPattern: pattern, enterKeyType: enterKey, isTextPreviewSupported: false, abilityName: ability,
+      bundleName: app };
   }
 
   private moved(start: number, end: number): void {

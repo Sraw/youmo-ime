@@ -3188,6 +3188,23 @@ export const splitPlace: (dock: string, side: string, window: string, lettersLas
 /** Android's KeyboardStyles.splitDockOffered: either shape of a screen shortDp by longDp splits by its stored style. */
 export const splitDockOffered: (portrait: StoredStyle, turned: StoredStyle, shortDp: number, longDp: number) => boolean;
 
+/** The number keyboard kept across fields and its lock (board's StickyNumbers). */
+export class NumbersKept {
+  constructor();
+  /**
+   * At each field's start, in app: plain text, or a field with a number pad of its own; same: all it tells of itself is
+   * the last one's. Whether the number keyboard shows, though the field has no pad.
+   */
+  started(app: string | null | undefined, plain: boolean, pad: boolean, same: boolean): boolean;
+  /** The user's switch shown. */
+  switched(numbers: boolean): void;
+  hidden(): void;
+  /** Shown again in the field it was hidden in, numbers on it. */
+  shownAgain(numbers: boolean): void;
+  toggleLock(): void;
+  locked(): boolean;
+}
+
 /** A fold, an unfold or a turn: the code kept through an app's stop and start of its same field (board's resized::Kept). */
 export class ResizeKept {
   constructor();

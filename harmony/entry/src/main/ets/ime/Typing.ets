@@ -10,7 +10,7 @@ import { AddressOffer, AddressRead, AddressStrip, capsWanted, CardHead, Clips, E
   learningFree, LentFile, MenuDone, MenuLine, Opener, packState, QuickPhrases, readLayout, restoreUnread, TableBoard,
   UserWord, Asks, boardShown, nineSpells, autoModelLevel, BarToggle, CandidatePage, nineLetters, backUpAddresses, sumRead,
   quickListCloses, quickListOpens, VoiceField, VoicePreviewWatch, filterBar, doubleSpaceTwice, doubleSpaceSecond,
-  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
+  doubleSpaceText, chaiziPick, feedbackFlipped, feedbackOn, newlineBy, NumbersKept, readingFlipped, ResizeKept, resizeField, typesAsIs } from 'libyoumo_ohos.so';
 import { CLIPBOARD_PAGE, ENGLISH, isTable, HOME_PAGE, STROKE, PHRASES_PAGE, METHODS_PAGE, nameOf, NINE, optionIn, PINYIN, SHUANGPIN_SCHEME,
   ENGLISH_SUGGEST, CANDIDATE_READING, CHAIZI, storedAs } from '../common/InputMethods';
 import { Wrote } from '../common/ClipTake';
@@ -185,6 +185,8 @@ export class Shown {
   // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
   @Trace flips: number = 0;
   numberField: boolean = false;
+  // the number keyboard shows in a field with no pad of its own
+  numbersKept: boolean = false;
   // the nine keys' syllables for what is typed, and the list's id a pick names
   @Trace syllables: string[] = [];
   syllablesId: number = 0;
@@ -317,6 +319,7 @@ export class Typing {
   private static attribute: inputMethodEngine.EditorAttribute | undefined = undefined;
   // a fold's finish and start again of the same field keep its code (board::resized::Kept, shared with Android); made at the first resize
   private static kept: ResizeKept | undefined = undefined;
+  static numbers: NumbersKept = new NumbersKept();
   // the field's, safe until it says otherwise
   private static plainField: boolean = true;
   // a URL's or an email's: English suggests, corrects, capitalises and glides nothing there (the board's english_field)
@@ -1020,6 +1023,7 @@ export class Typing {
     }
     Typing.edit(() => Typing.editing.forgetUnwritten());
     Typing.showKept();
+    Typing.numbers.hidden();
   }
 
   static shownAgain(): void {
@@ -1087,6 +1091,7 @@ export class Typing {
   }
 
   private static attributes(attribute: inputMethodEngine.EditorAttribute | undefined): void {
+    const same = attribute !== undefined && Typing.resizedField(Typing.attribute) === Typing.resizedField(attribute);
     Typing.attribute = attribute;
     Typing.sumAt = -1;
     TouchGuide.look();
@@ -1110,6 +1115,8 @@ export class Typing {
     Typing.tellBoard();
     Typing.shown.numberField = attribute !== undefined && NUMBER_PATTERNS.includes(attribute.inputPattern);
     Typing.shown.field = attribute === undefined ? 'text' : fieldOf(attribute.inputPattern);
+    Typing.shown.numbersKept = Typing.numbers.started(attribute?.bundleName ?? '', !Typing.plainField && !Typing.addressField,
+      Typing.shown.numberField, same);
     Typing.shown.action = actionOf(Typing.enterKeyType);
     Typing.shown.fieldStarts++;
     hilog.debug(DOMAIN, TAG, 'field: pattern %{public}d, enter %{public}d', attribute?.inputPattern ?? -1,
@@ -3479,6 +3486,7 @@ export class Typing {
     Typing.engine = undefined;
     Typing.client = undefined;
     Typing.kept = undefined;
+    Typing.numbers = new NumbersKept();
     Typing.heard = 0;
     Typing.filesDir = '';
     Typing.resources = undefined;

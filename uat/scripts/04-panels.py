@@ -817,3 +817,7 @@ def pan45(d):
 
 
 case("PAN-60", platforms="ios", needs="ios,iosunit:ios/tools/sim-test.sh 的 testEmojiPanel、testEmojiHeld、test5LevelsEmoji，harness 的 TypingHarnessTests.testEmojiNotKept，RecentStoreTests、EmojiInkTests")(lambda d: None)
+
+
+case("PAN-70", platforms="harmony",
+     needs="harmonyunit:鸿蒙 harness 的 BoardsHarness 的 theNumberPadStaysAcrossFieldsAndItsLockThroughHiding")(lambda d: None)
