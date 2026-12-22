@@ -268,9 +268,9 @@ fn what_pinyin_blocks_is_left_out_of_a_table_only_where_it_is_a_word() {
     World::new().run(|e| {
         let blocked = [("👍🏻", "hao"), ("你好", "ni hao"), ("ao", "a o"), ("好", "hao")];
         let blocked: Vec<_> = blocked.iter().map(|&(t, p)| (t.to_string(), p.to_string())).collect();
-        let (lexicon, learner) = (e.lexicon().clone(), e.learner().clone());
+        let lexicon = e.lexicon().clone();
         let mut lexicon = lexicon.borrow_mut();
-        lexicon.add_listed(&[], &blocked, &mut learner.borrow_mut());
+        lexicon.add_listed(&[], &blocked);
         for (text, in_a_table) in [("👍🏻", false), ("你好", true), ("ao", true), ("好", false)] {
             assert!(lexicon.is_blocked(&u16s(text)), "{text}");
             assert_eq!(lexicon.is_blocked_word(&u16s(text)), in_a_table, "{text}");

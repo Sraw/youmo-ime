@@ -539,3 +539,9 @@
 - **操作**：在 **学习备份** 里另存一份；打 n i h a o，展开候选，长按「妮浩」点 **删除**、确认，「拟好」同样删；从这份备份恢复；再打 n i h a o，展开看候选。另做一遍：重新导入、另存一份，在 **导入的词** 里点 **撤掉这批**，再从备份恢复。再从 B0 做一遍：同样导入「妮浩」、手动加「拟好」，各选用两次；记下 **用户词库 → 自动学到的词** 里「妮浩」写的「打过 N 次」，看 **手动添加的词** 里「拟好」写着「最近用于 <今天>」（这一页不写次数）；另存一份；在候选里把两个都删除；重新导入那份 `.txt`，重新手动加「拟好」，再看 **手动添加的词**；从备份恢复，再看这两页。
 - **预期**：删掉的「妮浩」不回来；「拟好」回来了。撤掉这批不是删词：恢复后这一批和「妮浩」都回来。最后一遍：重新加的「拟好」没有「最近用于」；恢复后两个词都在，「妮浩」又在 **自动学到的词** 里（不只在导入的词里），「打过 N 次」和另存之前一样，「拟好」又写着「最近用于 <今天>」。
 - **JVM**：Rust `what_was_learned_of_a_word_deleted_here_is_not_back_with_a_backup_unless_the_user_has_it_again`（重新有了的是「deleted, then added by hand here」「deleted, then imported here」「one deleted, imported again and that batch taken back」三行；用过两次的词比次数，手动加的词比最近一次用的日子：重新加的没有，恢复后回来）；设备上手工跑。
+
+### PR-118 [P1] 退回恢复前：恢复以前就有的词还在，备份带来的词走了以后还能再恢复回来
+- **前提**：B0。**手动添加的词** 里加「拟好」（ni hao），**学习备份** 里另存一份，记作甲；清空（勾 **全部清空**）。打 n i h a o，先点「拟」再点「好」，做两遍，「拟好」成为你的词。
+- **操作**：从甲恢复；看 **手动添加的词**；点 **退回恢复前**，确认；看 **手动添加的词** 和 **自动学到的词**；打 n i h a o。再从 B0 导入一份只有 `拟好 ni'hao` 的 `.txt` 到用户词库，代替打两遍，做同样的恢复和退回。
+- **预期**：恢复后 **手动添加的词** 里有「拟好」。退回后它不在 **手动添加的词** 里，但还是自动学到的词（第二遍：还在 **导入的词** 里），「打过 N 次」和恢复前一样，n i h a o 的候选也和恢复前一样，固定、屏蔽都没变。
+- **JVM**：Rust `a_word_the_user_had_before_a_restore_added_it_is_theirs_after_going_back`、`a_word_only_a_restore_brought_goes_with_it_and_comes_back_from_the_next`、`going_back_puts_the_lists_back_without_unblocking_or_unpinning`；设备上手工跑。
