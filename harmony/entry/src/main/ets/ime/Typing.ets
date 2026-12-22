@@ -167,6 +167,9 @@ export class Shown {
   @Trace code: string = '';
   // where code's cursor is drawn (UTF-16), -1 at the end
   codeCursor: number = -1;
+  // the syllables of preedit a tap lists (each one's first and last place), and which is listed, -1 for none
+  @Trace codeSyllables: number[] = [];
+  @Trace syllableListed: number = -1;
   // the engine opened (its count): the keys' marks are the engine's from then on
   @Trace opens: number = 0;
   // a bar toggle flipped (its count): 中英文标点 changes the marks the keys show
@@ -1708,6 +1711,8 @@ export class Typing {
     Typing.shown.aux = reply === undefined ? '' : reply.aux;
     Typing.placeCode(reply === undefined || Typing.wordInField() ? '' : reply.preedit);
     Typing.shown.codeCursor = reply === undefined || reply.preeditCursor >= reply.preedit.length ? -1 : reply.preeditCursor;
+    Typing.shown.codeSyllables = reply === undefined ? [] : reply.codeSyllables;
+    Typing.shown.syllableListed = reply === undefined ? -1 : reply.syllableListed;
     Typing.shown.code = reply === undefined || Typing.editing.codeInField() ? '' :
       withCursor(reply.preedit, reply.preeditCursor);
     Typing.shown.candidates = reply === undefined ? [] : reply.candidates;
@@ -1913,6 +1918,14 @@ export class Typing {
     const engine = Typing.plainField || Typing.wordInField() ? undefined : Typing.engine;
     if (engine !== undefined && Typing.client !== undefined && Typing.shown.preedit.length > 0) {
       Typing.run('', () => engine.moveCursor(at));
+    }
+  }
+
+  /** A tap within the code: the cursor there, and its syllable listed alone. */
+  static tapCode(at: number): void {
+    const engine = Typing.plainField || Typing.wordInField() ? undefined : Typing.engine;
+    if (engine !== undefined && Typing.client !== undefined && Typing.shown.preedit.length > 0) {
+      Typing.run('', () => engine.tapCode(at));
     }
   }
 
