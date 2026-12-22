@@ -4,8 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input
 
-import android.view.View
-import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
 import org.fcitx.fcitx5.android.core.EngineState
@@ -49,9 +47,6 @@ class T9ShuangpinIngTest {
         if (path == InputMethodCatalog.PINYIN_DATA) ByteBuffer.wrap(pinyin) else throw FileNotFoundException(path)
     })
 
-    private fun shownText(text: String): View? =
-        KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }
-
     @Test
     fun nineThenOneTypesYingOnMicrosofts() {
         keyboard.shuangpinKeyboard.setValue(ShuangpinKeyboard.NineKeys)
@@ -70,10 +65,8 @@ class T9ShuangpinIngTest {
         h.tap(h.nineKey("9"))
         host.until("y typed", { "preedit [${fcitx.inputPanelCached.preedit}]" }) { fcitx.inputPanelCached.preedit.isNotEmpty() }
         h.tap(h.nineKey("1"))
-        host.until("应 on the bar", { "preedit [${fcitx.inputPanelCached.preedit}] bar ${h.texts().take(12)}" }) { shownText("应") != null }
-        var tapped = shownText("应")!!
-        while (!tapped.isClickable) tapped = tapped.parent as View
-        h.tap(tapped)
+        // of x's list too, at another place
+        h.pick("应")
         host.until("应 in the field") { h.field.text.toString() == "应" }
         assertEquals("应", h.field.text.toString())
     }

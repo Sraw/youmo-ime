@@ -4,8 +4,6 @@
  */
 package org.fcitx.fcitx5.android.input
 
-import android.view.View
-import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.core.EngineState
 import org.fcitx.fcitx5.android.core.TinyEngine
@@ -54,19 +52,10 @@ class ShiftSeparatorTypedTest {
 
     private fun state() = "preedit [${fcitx.inputPanelCached.preedit}] field [${h.field.text}] syllables ${EngineState.syllables.value} im ${fcitx.inputMethodEntryCached.uniqueName} keys ${h.texts()}"
 
-    private fun shownText(text: String): View? =
-        KeyboardHarness.all(h.inputView).firstOrNull { it is TextView && it.text.toString() == text && h.shown(it) }
-
     private fun start() {
         host.up(::side)
         h.start()
         until("pinyin's letters") { fcitx.inputMethodEntryCached.uniqueName == InputMethodCatalog.PINYIN && "q" in h.texts() }
-    }
-
-    private fun pick(text: String) {
-        var v = shownText(text) ?: error("no candidate $text: ${state()}")
-        while (!v.isClickable) v = v.parent as View
-        h.tap(v)
     }
 
     // xi 分词 an is xi'an (西安), not xian (先 first); with nothing typed Shift is Shift again
@@ -83,7 +72,7 @@ class ShiftSeparatorTypedTest {
         h.tap(separator)
         "an".forEach { h.tap(h.key(it.toString())) }
         until("xi'an") { fcitx.inputPanelCached.preedit.toString() == "xi'an" }
-        pick("西安")
+        h.pick("西安")
         until("西安 committed, Shift again") { h.field.text.toString() == "西安" && h.keys().any { it.description == "Shift" } }
         assertNull(h.keys().firstOrNull { it.label == "分词" })
         assertEquals("q", h.keyNamed("q").label)
@@ -108,8 +97,7 @@ class ShiftSeparatorTypedTest {
         h.tap(h.key("分词"))
         until("the separator the engine's") { '\'' in fcitx.inputPanelCached.preedit.toString() }
         "aj".forEach { h.tap(h.key(it.toString())) }
-        until("西安 offered") { shownText("西安") != null }
-        pick("西安")
+        h.pick("西安")
         until("西安 committed, Shift again") { h.field.text.toString() == "西安" && h.keys().any { it.description == "Shift" } }
     }
 }

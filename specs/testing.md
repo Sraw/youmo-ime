@@ -82,6 +82,9 @@ change to how keys are laid out or marked (not with `-PskipExhaustive`: the excl
   `popupChoices()` (`focused`, `cell`, `size`) and a menu's icons `shownIcons()`. The tests that
   compared the scene with the key views keep the scene's side since S8a deleted the views
   (`*SceneGesturesTest`, `SceneTouchTest`, `SceneSpeechTest`).
+- On a real host (`HostKeyboardRule`, `keyboardOn`) a candidate is tapped with `h.pick(text)`, not a view found by its text:
+  the list before the last key stays drawn till the host is done with it and may have the word too, at another
+  index, and the host refuses such a tap (`HostCore::select`).
 - New logic gets a test in the same change, beside the logic: a Rust crate's, ime-core's.
 - Prefer fakes over mockk. `FakeEditor` (ime-core `testFixtures`) stands in for an
   `InputConnection` and is held to the real `BaseInputConnection` by a contract test. Its app-side

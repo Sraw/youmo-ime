@@ -4,7 +4,6 @@
  */
 package org.fcitx.fcitx5.android.uat
 
-import android.view.View
 import android.widget.TextView
 import org.fcitx.fcitx5.android.FcitxApplication
 import org.fcitx.fcitx5.android.R
@@ -16,6 +15,7 @@ import org.fcitx.fcitx5.android.core.startedHost
 import org.fcitx.fcitx5.android.engine.InputMethodCatalog
 import org.fcitx.fcitx5.android.engine.data.EngineTestData
 import org.fcitx.fcitx5.android.input.KeyboardHarness
+import org.fcitx.fcitx5.android.input.pick
 import org.fcitx.fcitx5.android.utils.appContext
 import org.junit.After
 import org.junit.Assert.assertEquals
@@ -65,9 +65,6 @@ class GridPickReadOnUatTest {
     private fun KeyboardHarness.shownText(text: String) =
         KeyboardHarness.all(inputView).any { shown(it) && it is TextView && it.text.toString() == text }
 
-    private fun KeyboardHarness.text(text: String): View =
-        KeyboardHarness.all(inputView).last { shown(it) && it is TextView && it.text.toString() == text }
-
     @Test
     @Uat("SP-91")
     fun aGridCellPutsInTheWordItShows() {
@@ -79,7 +76,7 @@ class GridPickReadOnUatTest {
         h.until("xi and its candidates") { h.shownText(character(0)) }
         h.tap(h.described(h.service.getString(R.string.expand_candidates_list)))
         h.until("the grid") { h.shownText(character(20)) }
-        h.tap(h.text(character(20)).let { (it.parent as? View)?.takeIf { p -> p.hasOnClickListeners() } ?: it })
+        h.pick(character(20))
         h.until("a word put in") { h.field.text.isNotEmpty() }
         assertEquals(character(20), h.field.text.toString())
     }
